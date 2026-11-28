@@ -2027,12 +2027,15 @@ function cadOpeningWallSegments(entities){
   if(e.cadHidden||e.autoOpeningRef!=null||e.autoOpeningJambRef!=null)continue;
   const layer=layerFor(e);if(!layer?.visible||layer.locked)continue;
   if(e.type==='line'){out.push(e);continue;}
-  if(e.type!=='polyline'||!Array.isArray(e.pts)||e.pts.length<2||e.pts.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||Math.abs(Number(p.bulge)||0)>1e-8)||e.bulges?.some?.(v=>Math.abs(Number(v)||0)>1e-8))continue;
-  // Rectangles are handled by the existing dedicated rectangle cutter.
-  if(cadRectangleGeometry(e))continue;
-  const n=e.pts.length-(e.closed?0:1);
+  const rectangle=cadRectangleGeometry(e);
+  // Thin rectangular wall solids use the dedicated cutter; broad room outlines
+  // can supply a face of a wall paired with another offset outline.
+  if(rectangle&&Math.min(rectangle.w,rectangle.h)<=.80*1000/U[state.unit])continue;
+  const pts=e.type==='rect'?[e.a,P(e.b.x,e.a.y),e.b,P(e.a.x,e.b.y)]:e.pts;
+  if(!['rect','polyline'].includes(e.type)||!Array.isArray(pts)||pts.length<2||pts.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||Math.abs(Number(p.bulge)||0)>1e-8)||e.bulges?.some?.(v=>Math.abs(Number(v)||0)>1e-8))continue;
+  const n=pts.length-((e.type==='rect'||e.closed)?0:1);
   for(let i=0;i<n;i++){
-   const a=e.pts[i],b=e.pts[(i+1)%e.pts.length];if(dist(a,b)<1e-8)continue;
+   const a=pts[i],b=pts[(i+1)%pts.length];if(dist(a,b)<1e-8)continue;
    out.push({type:'line',id:'poly:'+e.id+':'+i,layer:e.layer,a,b,openingSource:e,openingIndex:i});
   }
  }
@@ -2042,9 +2045,10 @@ function cadOpeningMaterializePair(pair){
  const sources=new Map();
  for(const seg of pair.segments){
   const e=seg.openingSource;if(!e||sources.has(e.id))continue;
-  const lines=[],ids=new Map(),n=e.pts.length-(e.closed?0:1);
+  const pts=e.type==='rect'?[e.a,P(e.b.x,e.a.y),e.b,P(e.a.x,e.b.y)]:e.pts;
+  const lines=[],ids=new Map(),n=pts.length-((e.type==='rect'||e.closed)?0:1);
   for(let i=0;i<n;i++){
-   const a=e.pts[i],b=e.pts[(i+1)%e.pts.length];if(dist(a,b)<1e-8)continue;
+   const a=pts[i],b=pts[(i+1)%pts.length];if(dist(a,b)<1e-8)continue;
    const line={...clone(e),type:'line',id:state.nextId++,a:clone(a),b:clone(b)};
    delete line.pts;delete line.closed;delete line.bulges;delete line.bulge;
    lines.push(line);ids.set(i,line.id);
@@ -2068,6 +2072,7 @@ function cadWallLikeLinePair(point,width){
    const b=nearby[j],bv=sub(b.b,b.a),bl=Math.hypot(bv.x,bv.y);
    // Both faces of one wall share a layer: never pair a wall face with an unrelated parallel line (electric, furniture).
    if(a.layer!==b.layer)continue;
+   if(a.openingSource&&a.openingSource===b.openingSource&&cadRectangleGeometry(a.openingSource))continue;
    if(bl<=width+.001||Math.abs((av.x*bv.y-av.y*bv.x)/(al*bl))>.008)continue;
    const perp=Math.abs((b.a.x-a.a.x)*n.x+(b.a.y-a.a.y)*n.y);
    if(perp<minThick||perp>maxThick)continue;
@@ -10802,6 +10807,8 @@ function autoCutWallForOpening(ref,block){
    const t0=((ref.p.x-a.x)*v.x+(ref.p.y-a.y)*v.y)/L,t1=t0+width*((ux*v.x+uy*v.y)/L);return Math.min(t0,t1)>-1e-6&&Math.max(t0,t1)<L+1e-6};
   for(const e of [...state.entities]){
    if(e.type!=='polyline'&&e.type!=='rect')continue;const l=layerFor(e);
+   // Unpaired rectangular outlines are not wall solids; never explode one on a guess.
+   if(cadRectangleGeometry(e))continue;
    if(!l.visible||l.locked||!(explicitWallLayerName(l.id)||explicitWallLayerName(l.name)))continue;
    const pts=e.type==='rect'?[e.a,P(e.b.x,e.a.y),e.b,P(e.a.x,e.b.y)]:e.pts;if(!(pts?.length>1))continue;
    const closed=e.type==='rect'||e.closed,segs=[];for(let i=0;i<pts.length-(closed?0:1);i++)segs.push([pts[i],pts[(i+1)%pts.length]]);
@@ -10929,7 +10936,22 @@ function relocateOpeningWithBlock(ref,previous){
   return {ok:false,cut:0,reason:'La nueva abertura se superpone con otra'};
  }
  const fragments=state.entities.filter(e=>e.autoOpeningRef===ref.id);
- if(!fragments.length)return {ok:true,cut:autoCutWallForOpening(ref,block)};
+ if(!fragments.length){
+  const width=Number(ref.params?.width??block.parametric.defaults?.width)*ref.scale;
+  if(!(width>0))return {ok:true,cut:0};
+  const entities=state.entities.slice(),nextId=state.nextId,old=clone(ref);
+  const center=add(ref.p,mul(P(rectAxisX(ref.rotation),rectAxisY(ref.rotation)),width/2));
+  const aligned=cadAlignOpeningToWall(ref,block,center);
+  if(!aligned)return {ok:true,cut:0};
+  const cut=openingOverlapsAnother(ref,block)?0:autoCutWallForOpening(ref,block);
+  if(cut<(ref.autoOpeningRectId?1:2)){
+   state.entities=entities;state.nextId=nextId;
+   for(const key of Object.keys(ref))if(!Object.hasOwn(old,key))delete ref[key];
+   Object.assign(ref,old,{p:P(previous.x,previous.y)});
+   return {ok:false,cut:0,reason:'No se pudo abrir el vano completo'};
+  }
+  return {ok:true,cut};
+ }
  // An edited or missing wall fragment must never be silently reconstructed.
  const groups=new Map();
  for(const f of fragments){

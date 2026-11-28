@@ -193,3 +193,27 @@ test('moving a parametric door rebuilds the two jambs at its new opening edges',
  const x=after.map(e=>e.a.x).sort((a,b)=>a-b);
  approx(x[0],1);approx(x[1],1.9);
 });
+
+function nestedRoom(app,poly=false){
+ const rect=(id,a,b)=>poly?{id,type:'polyline',layer:'walls',closed:true,pts:[a,P(b.x,a.y),b,P(a.x,b.y)]}:{id,type:'rect',layer:'walls',a,b};
+ app.state.entities=[rect(1,P(-2,-.1),P(5,4)),rect(2,P(-1.8,.1),P(4.8,3.8))];app.state.layers[0].name='0';
+}
+for(const poly of [false,true])test('nested '+(poly?'polylines':'rectangles')+' cut both faces and close jambs',()=>{
+ const app=start();nestedRoom(app,poly);app.insertSelectedBlock(P(0,0));
+ const ref=app.state.entities.find(e=>e.type==='blockRef');assert.ok(ref);
+ assert.equal(owned(app.state,ref.id).length,4);assert.equal(app.state.entities.filter(e=>e.autoOpeningJambRef===ref.id).length,2);
+ assert.equal(app.state.entities.filter(e=>e.type==='line'&&!e.autoOpeningRef&&!e.autoOpeningJambRef).length,6);
+ approx(ref.wallThickness,.2);approx(ref.p.x,-.45);
+});
+test('moving a free door into nested rectangles discovers host and cuts both faces',()=>{
+ const app=start();nestedRoom(app);app.insertSelectedBlock(P(0,-2));const ref=app.state.entities.find(e=>e.type==='blockRef');assert.ok(ref);
+ assert.equal(owned(app.state,ref.id).length,0);const outcome=app.move(ref,0,0);assert.equal(outcome.ok,true);assert.equal(outcome.cut,2);assert.equal(owned(app.state,ref.id).length,4);
+});
+test('single broad rectangle stays intact',()=>{
+ const app=start();nestedRoom(app);app.state.entities.pop();app.insertSelectedBlock(P(0,0));
+ assert.equal(app.state.entities.filter(e=>e.type==='rect').length,1);assert.equal(app.state.entities.filter(e=>e.autoOpeningRef!=null).length,0);
+});
+test('thin rectangular wall is split into two closed rectangles',()=>{
+ const app=start();app.state.entities=[{id:1,type:'rect',layer:'walls',a:P(-2,-.1),b:P(5,.1)}];app.insertSelectedBlock(P(0,0));
+ const ref=app.state.entities.find(e=>e.type==='blockRef');assert.ok(ref);assert.equal(owned(app.state,ref.id).length,2);assert.ok(owned(app.state,ref.id).every(e=>e.type==='rect'));approx(ref.wallThickness,.2);
+});
