@@ -9229,6 +9229,22 @@ async function cadOpenDXFAsync(text,name,options={}){
 /* Plano típico (DXF) insertado dentro del dibujo actual: muros y líneas sueltos, pero el mobiliario,
    los sanitarios, los árboles y el auto siguen siendo BLOQUES, con sus capas y propiedades.
    Se ubica con un clic (esquina inferior izquierda del plano) y respeta las unidades del dibujo. */
+// Catalogue associations are applied only to insertions from the measured bathroom sheets.
+// The DXF outline represents the reference until the user chooses a replacement.
+function cadBathroomSheetMetadata(name,unit){
+ const match=/^BL_BATH_([A-Z]+)_(\d+)_(\d+)(?:_|$)/.exec(name);
+ if(!match)return {};
+ const [,family,width,depth]=match,w=Number(width)/1000,d=Number(depth)/1000;
+ if(!(w>0&&d>0))return {};
+ if(['WINDOW','DOOR','GLASSLEAF'].includes(family)){
+  const factor=U.m/U[unit];
+  return {parametric:{kind:family==='WINDOW'?'framed-window':'swing-door',
+   defaults:{width:w*factor,frameWidth:Math.min(w*.08,.022)*factor,frameDepth:d*factor}}};
+ }
+ const id=({WC:'san-wc',BIDET:'san-bidet',BASIN:'san-lav',BASINOVAL:'san-lav-pie',BASINROUND:'san-lav-pie',
+  TUB:'san-banera',ALCOVETUB:'san-banera',FREETUB:'san-banera',WET:'san-ducha',CORNER:'san-ducha',WASHER:'kq-lavarropas'})[family];
+ return id?{arq:{id,w,d,unit,ext:{x0:0,y0:0,x1:w,y1:d}},dynamic2d:false,dynamicActions:true}:{};
+}
 let cadPendingPlanCancel=null;
 async function cadInsertDxfPlan(url,label,opts={}){
  cadPendingPlanCancel?.();
@@ -9292,11 +9308,17 @@ async function cadInsertDxfPlan(url,label,opts={}){
   const layerIdByName={};
   for(const L of parsed.layers){let ex=state.layers.find(l=>l.name===L.name);if(!ex){let id=L.id;while(state.layers.some(l=>l.id===id))id=L.id+'-'+Math.random().toString(36).slice(2,5);ex={...L,id};state.layers.push(ex)}layerIdByName[L.id]=ex.id}
   // Bloques: se agregan; si ya existe uno con el mismo nombre y distinto contenido, se renombra.
-  const rename={};
+  const rename=Object.create(null);
   for(const [name,def] of Object.entries(parsed.blocks)){
-   let n=name;const same=state.blocks[n]&&JSON.stringify(state.blocks[n].entities)===JSON.stringify(def.entities);
-   if(state.blocks[n]&&!same){let i=2;while(state.blocks[name+' ('+i+')'])i++;n=name+' ('+i+')'}
-   if(!same||!state.blocks[n])state.blocks[n]={...def,name:n,entities:def.entities.map(e=>k===1?e:BlacklineScaleMath.scaleEntity(e,P(0,0),k))};
+   const entities=k===1?def.entities:def.entities.map(e=>BlacklineScaleMath.scaleEntity(e,P(0,0),k));
+   const metadata=opts.referenceSheet?cadBathroomSheetMetadata(name,unit):{};
+   const geometry=JSON.stringify(entities);
+   const same=old=>JSON.stringify(old.entities)===geometry&&
+    (!metadata.arq||old.arq?.id===metadata.arq.id&&old.arq?.unit===unit)&&
+    (!metadata.parametric||JSON.stringify(old.parametric)===JSON.stringify(metadata.parametric));
+   let n=name,i=2;
+   while(Object.hasOwn(state.blocks,n)&&!same(state.blocks[n]))n=name+' ('+(i++)+')';
+   if(!Object.hasOwn(state.blocks,n))state.blocks[n]={...def,...metadata,name:n,entities};
    rename[name]=n;
   }
   const move=p=>P(base.x+(p.x-minX)*k,base.y+(p.y-minY)*k),added=[];
@@ -11592,14 +11614,15 @@ function initPermanentBlockGallery(){
  for(const w of [.70,.80,.90,1.00,1.20,1.50,1.80,2.40,3.00])
   addFreeOpening('Vano libre '+openingCm(w),'framed-window',w,{vano:true});
  const canUseLibraryPro=()=>!window.CAD2D_PLAN||window.CAD2D_PLAN.can('arq-pro');
- const cats=[...new Set(entries.map(x=>x.cat)),'Mis bloques'];
+ const sheetCategory='Bathroom DXFs';
+ const cats=[...new Set(entries.map(x=>x.cat)),sheetCategory,'Mis bloques'];
  let activeCategory=cats[0],personalGalleryRequest=0;
  document.addEventListener('cad-personal-blocks-changed',()=>{if(activeCategory==='Mis bloques')showCards()});
  const catIcons={Openings:'▯',Furniture:'▤',Sanitary:'◉',Vehicles:'▰',Landscape:'♧'};
  const chooser=$('blCategories');
  for(const cat of cats){
   const b=document.createElement('button');b.type='button';b.className='btn slim';
-  b.dataset.category=cat;b.textContent=cat;b.title=cat;b.style.cssText='padding:5px 6px;font-size:10px;';
+  b.dataset.category=cat;b.textContent=cat===sheetCategory&&cad2dAliasLanguage==='es'?'Baños DXF':cat;b.title=b.textContent;b.style.cssText='padding:5px 6px;font-size:10px;';
   b.onclick=()=>{activeCategory=cat;showCards()};
   chooser.append(b);
  }
@@ -11690,6 +11713,14 @@ function initPermanentBlockGallery(){
  function showCards(){
   for(const b of chooser.children){const active=b.dataset.category===activeCategory;b.setAttribute('aria-pressed',String(active));b.style.background=active?'#385263':'';b.style.borderColor=active?'#91bfd5':''}
   const cards=$('blCards');cards.replaceChildren();
+  if(activeCategory===sheetCategory){
+   const request=++personalGalleryRequest;
+   const current=()=>activeCategory===sheetCategory&&request===personalGalleryRequest&&cards.isConnected;
+   const draw=window.CAD2D_BLOCK_BROWSER?.showBathroomSheets;
+   if(draw)draw(cards,current);
+   else cards.textContent=cad2dAliasLanguage==='es'?'Cargando la galería…':'Loading the block gallery…';
+   return;
+  }
   if(activeCategory==='Mis bloques'){
    const request=++personalGalleryRequest;cards.textContent='Cargando biblioteca local…';
    cadPersonalBlocksRead().then(items=>{
@@ -13338,7 +13369,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script src="cad-aberturas.js?v=20261128-full-opening-catalogue1"></script>
 <script src="assets/cad-calco-ia.js?v=20261127-calcoia1"></script>
 <script src="cad-touch.js?v=20261120-1850"></script><script src="cad-quickbar.js?v=20261124-arq-toggle-v3"></script><script src="cad-cmd-resize.js?v=20261120-1850"></script><script src="cad-buy-guide.js?v=20261126-precios"></script>
-<script src="cad-arq-tools.js?v=20261120-2010"></script><script src="cad-block-browser.js?v=20261128-developed-typologies-only"></script><script src="cad2d-olimpiadas3-loader.js?v=20261124-demand-v11"></script>
+<script src="cad-arq-tools.js?v=20261120-2010"></script><script src="cad-block-browser.js?v=20261128-bath-sheets-58"></script><script src="cad2d-olimpiadas3-loader.js?v=20261124-demand-v11"></script>
 <script src="cad-local-vector-packs.js?v=20261124-demand-v11"></script>
 <script src="assets/blackline-original-review-viewers.js?v=20261122-5"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
