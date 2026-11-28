@@ -453,6 +453,11 @@ function replacementKey(item){
  const n=String(item.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),cat=String(item.cat||'');
  const projection=item.dynamicOpening?.projection||(/corte|seccion|section/.test(n)?'section':/vista frontal|alzado|elevation|front view/.test(n)||cat==='Alzados'?'front':/vista lateral|side view/.test(n)?'side':/vista posterior|rear view/.test(n)?'rear':/vista|view|Cortes y vistas|en vista/i.test(n+' '+cat)?'view':'plan');
  if(item.dynamicOpening)return 'opening:'+item.dynamicOpening.kind+':'+projection+':'+(projection==='plan'?(item.dynamicAxis||'w'):'');
+ // Recover legacy opening families without weakening projection or axis safety.
+ if(/^(?:puerta|door|porton|ventana|window|ventanal|pano fijo)\b/.test(n)&&/carpinter|abertur|puerta|opening|door|window/i.test(cat)){
+  const openingKind=/^(?:puerta|door|porton)\b/.test(n)?'door':'window';
+  return 'opening:'+openingKind+':'+projection+':'+(projection==='plan'?(item.dynamicAxis||'w'):'');
+ }
  if(!/^(?:Sanitarios|Mobiliario|Dormitorio|Oficina|Mobiliario en vista|Cortes y vistas)$/i.test(cat))return 'family:'+cat+':'+item.family+':'+projection;
  const kind=/^(?:cama\b|bed\b|cucheta\b|litera\b|bunk bed\b|cuna\b|crib\b)/.test(n)?'bed':/^(?:inodoro|wc\b|toilet|retrete)/.test(n)?'toilet':/^(?:bidet|bide\b)/.test(n)?'bidet':/^(?:sofa|sillon|butaca|couch|armchair)/.test(n)?'sofa':/^(?:silla\b(?! de ruedas)|chair\b)/.test(n)?'chair':null;
  return kind?'object:'+kind+':'+projection:'family:'+cat+':'+item.family+':'+projection;
@@ -543,7 +548,7 @@ function closeVariantMenu(dismiss=true){if(dismiss&&variantActive)variantDismiss
 EXT.overlays.push(()=>{
  const ref=S().tool==='select'&&S().selected.length===1&&!gripDrag&&!pick.active?selectedArqRef():null;
  const a=ref&&arqOf(ref),item=a&&byId(a.id);
- const eligible=ref&&item&&!S().blocks[ref.blockName]?.parametric&&!CORE.layerFor(ref).locked&&CORE.layerFor(ref).visible!==false&&replacementItems(item).length>1;
+ const eligible=ref&&item&&!S().blocks[ref.blockName]?.parametric&&!CORE.layerFor(ref).locked&&CORE.layerFor(ref).visible!==false&&replacementItems(item).length>0;
  if(!eligible){if(variantActive)closeVariantMenu(false);if(!ref||ref.id!==variantDismissed)variantDismissed='';return}
  if(variantActive===ref.id||variantDismissed===ref.id)return;
  variantMenu(ref,Math.max(8,innerWidth-400),155);
