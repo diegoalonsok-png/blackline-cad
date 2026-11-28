@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const src=fs.readFileSync('cad-arq-pro.js','utf8'),begin=src.indexOf('function arqPlaceRoomLabels('),end=src.indexOf('function applyArchitecture(',begin);
+const place=new Function(src.slice(begin,end)+';return arqPlaceRoomLabels;')();
+const lib={library:[{id:'bed',w:2,d:2}],build:()=>({entities:[]}),bounds:()=>({minX:0,minY:0,maxX:2,maxY:2})};
+const base={rooms:[{name:'DORM',clearBounds:[0,0,4,4]}],walls:[],openings:[],blocks:[{catalogId:'bed',point:[0,2],rotation:0}],labels:[{text:'DORM',sub:'16 m²',point:[1,3]}]};
+test('move labels away from furniture, retain text and surface',()=>{const l=place(base,lib).labels[0];assert.notDeepEqual(l.point,[1,3]);assert.equal(l.text,'DORM');assert.equal(l.sub,'16 m²');assert.ok(!l.outsideRoom);assert.deepEqual(base.labels[0].point,[1,3]);});
+test('no interior clearance uses external legend',()=>{const l=place({...base,rooms:[{name:'DORM',clearBounds:[0,2,2,2]}]},lib).labels[0];assert.ok(l.outsideRoom);assert.ok(l.point[1]+.24<1.92);});
+test('rotated furniture counts as an obstacle',()=>{assert.notDeepEqual(place({...base,blocks:[{catalogId:'bed',point:[2,2],rotation:90}]},lib).labels[0].point,[1,3]);});
+test('native CAD insertion and all gallery previews share placement',()=>{assert.ok(src.includes('plan=arqPlaceRoomLabels(plan,LIB);'));assert.match(src,/function arqPlanThumbnail\(plan\)\{\s*plan=arqPlaceRoomLabels/);assert.ok(fs.readFileSync('cad-block-browser.js','utf8').includes('function needsSanitaryPreview(item){return !!item.planId;}'));});

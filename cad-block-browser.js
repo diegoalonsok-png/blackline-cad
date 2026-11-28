@@ -848,7 +848,7 @@
  // Validate native plans before pagination: rejected plans never occupy a gallery slot.
  const sanitaryGalleryResults=new Map();
  let sanitaryGalleryRun=null;
- function needsSanitaryPreview(item){return !!(item.planId&&(item.tipo||item.category==='bathroom'||houseMode||roomQuery(st.q)?.category==='bathroom'||generalPlanQuery(st.q)));}
+ function needsSanitaryPreview(item){return !!item.planId;}
  function sanitaryGalleryResult(item){const r=sanitaryGalleryResults.get(item.planId);return r&&(!r.failed||r.epoch===webEpoch)?r:null;}
  function filterSanitaryGallery(){
   if(!window.CAD2D_SANITARY_PREVIEW)return true;

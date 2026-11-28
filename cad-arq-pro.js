@@ -1147,12 +1147,60 @@ function arqRequireHouseTopology(plan){
  if(issues.length)throw Error('ARQASSIST: '+issues.join(' · '));
 }
 
+function arqPlaceRoomLabels(plan,library){
+ if(!plan.labels?.length)return plan;
+ const walls=plan.walls||[],rooms=plan.rooms||[],obstacles=[],used=[],labels=[],fallback=[];
+ const bounds=pts=>[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))];
+ const expand=(b,d)=>[b[0]-d,b[1]-d,b[2]+d,b[3]+d];
+ const overlap=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+ const inside=(b,r)=>b[0]>=r[0]&&b[1]>=r[1]&&b[2]<=r[2]&&b[3]<=r[3];
+ let uncertain=false;
+ for(const b of plan.blocks||[]){
+  const it=library.library.find(x=>x.id===b.catalogId);if(!it||!b.point){uncertain=true;continue;}
+  const [w,d]=b.nominalSize||[it.w,it.d];let q;
+  try{q=library.bounds(library.build(it.id,w,d).entities)}catch(e){uncertain=true;continue;}
+  if(!q||![q.minX,q.minY,q.maxX,q.maxY,w,d].every(Number.isFinite)){uncertain=true;continue;}
+  const x0=Math.min(0,q.minX),x1=Math.max(w,q.maxX),y0=Math.min(0,q.minY),y1=Math.max(d,q.maxY),a=(b.rotation||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),k=b.scale||1;
+  obstacles.push(expand(bounds([[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>[b.point[0]+k*(x*c-y*s),b.point[1]+k*(x*s+y*c)])),.08));
+ }
+ for(const w of walls)if(w.a&&w.b)obstacles.push(expand(bounds([w.a,w.b]),w.thickness/2+.04));
+ for(const o of plan.openings||[]){
+  if(!/door/.test(o.kind||''))continue;const w=walls.find(w=>w.id===o.host);if(!w)continue;
+  const dx=w.b[0]-w.a[0],dy=w.b[1]-w.a[1],L=Math.hypot(dx,dy);if(!L)continue;
+  obstacles.push(expand(bounds([o.offset-o.width/2,o.offset+o.width/2].flatMap(t=>[-o.width,o.width].map(n=>[w.a[0]+(t*dx-n*dy)/L,w.a[1]+(t*dy+n*dx)/L]))),.04));
+ }
+ const norm=x=>String(x||'').trim().toUpperCase(), labelBox=(l,x,y)=>{
+  const w=Math.max(String(l.text||'').slice(0,40).length*.18*.50,String(l.sub||'').slice(0,24).length*.13*.55,.20)+.04;
+  return [x-w,y-.32,x+w,y+.24];
+ };
+ const valid=rooms.filter(r=>r.clearBounds?.length===4&&r.clearBounds.every(Number.isFinite)&&r.clearBounds[2]>0&&r.clearBounds[3]>0);
+ const roomBox=r=>{const [x,y,w,d]=r.clearBounds;return [x,y,x+w,y+d]};
+ for(const l of plan.labels){
+  if(!l.point?.every(Number.isFinite))continue;
+  const [ox,oy]=l.point,contains=r=>inside([ox,oy,ox,oy],roomBox(r)),named=r=>norm(r.name)===norm(l.text);
+  const room=valid.find(r=>named(r)&&contains(r))||valid.find(named)||valid.find(contains);
+  let best=null;
+  if(room&&!uncertain){
+   const [x,y,w,d]=room.clearBounds,r=roomBox(room);
+   const check=(cx,cy)=>{const b=labelBox(l,cx,cy);if(!inside(b,r)||obstacles.some(o=>overlap(o,b))||used.some(o=>overlap(o,b)))return;const score=(cx-ox)**2+(cy-oy)**2;if(!best||score<best.score)best={point:[cx,cy],box:b,score};};
+   check(ox,oy);
+   if(!best)for(let cy=y+.32;cy<=y+d-.24;cy+=Math.max(.08,d/65))for(let cx=x;cx<=x+w;cx+=Math.max(.08,w/65))check(cx,cy);
+  }
+  if(best){used.push(best.box);labels.push({...l,point:best.point});}else fallback.push(l);
+ }
+ // Keep room names and areas in a separate legend when no interior location is clear.
+ const all=obstacles.concat(used,valid.map(roomBox)),minX=all.length?Math.min(...all.map(b=>b[0])):0,maxX=all.length?Math.max(...all.map(b=>b[2])):0,minY=all.length?Math.min(...all.map(b=>b[1])):0;
+ for(let i=0;i<fallback.length;i++)labels.push({...fallback[i],point:[(minX+maxX)/2,minY-.6-i*.66],outsideRoom:true});
+ return {...plan,labels};
+}
+
 function applyArchitecture(plan,origin,replaceBatch=null){
  arqRequireHouseTopology(plan);
  if(plan?.schema==='blackline.architecture.detail.v1'){if(replaceBatch)throw Error('No se puede reemplazar un ambiente por un detalle.');return applyArchitectureDetail(plan,origin);}
  if(typeof CORE.wall.applyPlan!=='function')throw Error('Reload CAD2D3D to update the architecture engine.');
  // Validate individual library objects before touching the drawing.
  for(const b of plan.blocks){const it=byId(b.catalogId);if(!it||!allowed(it)||it.dxfPlan)throw Error('Block unavailable: '+b.catalogId)}
+ plan=arqPlaceRoomLabels(plan,LIB);
  return CORE.wall.applyPlan(plan,origin,b=>{const it=byId(b.catalogId);const [w,d]=b.nominalSize||[it.w,it.d];if(![w,d].every(Number.isFinite)||w<it.wMin-1e-8||w>it.wMax+1e-8||d<it.dMin-1e-8||d>it.dMax+1e-8)throw Error('Medidas de bloque fuera del catálogo: '+b.catalogId);return ensureDefinition(it,w,d,true)},replaceBatch);
 }
 
@@ -1300,8 +1348,10 @@ function arqCatalogueCategory(raw){
  return null;
 }
 function arqPlanThumbnail(plan){
+ plan=arqPlaceRoomLabels(plan,LIB);
  const xs=plan.walls.flatMap(w=>[w.a[0]-w.thickness/2,w.b[0]+w.thickness/2,w.a[0]+w.thickness/2,w.b[0]-w.thickness/2]),ys=plan.walls.flatMap(w=>[w.a[1]-w.thickness/2,w.b[1]+w.thickness/2,w.a[1]+w.thickness/2,w.b[1]-w.thickness/2]);
- const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),pad=.23,sw=.012;
+ let minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);const pad=.23,sw=.012;
+ for(const l of plan.labels||[]){const [x,y]=l.point;const w=Math.max(String(l.text||'').length*.18*.50,String(l.sub||'').length*.13*.55);minX=Math.min(minX,x-w);maxX=Math.max(maxX,x+w);minY=Math.min(minY,y-.32);maxY=Math.max(maxY,y+.24);}
  let body='';
  for(const w of plan.walls){
   const L=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]),ux=(w.b[0]-w.a[0])/L,uy=(w.b[1]-w.a[1])/L,pt=t=>[w.a[0]+ux*t,-w.a[1]-uy*t];
@@ -1320,7 +1370,7 @@ function arqPlanThumbnail(plan){
  }
  for(const b of plan.blocks){const it=byId(b.catalogId);if(!it)continue;const svg=svgFor(it,...(b.nominalSize||[it.w,it.d]),{height:110});const i=svg.indexOf('<g '),j=svg.lastIndexOf('</svg>');if(i<0||j<0)continue;
   body+='<g transform="translate('+b.point[0]+' '+(-b.point[1])+') rotate('+(-b.rotation)+')" color="#343e40">'+svg.slice(i,j)+'</g>';}
- for(const l of plan.labels||[]){if(!Array.isArray(l.point))continue;const [x,y]=l.point;body+='<g fill="#444" font-family="Arial,sans-serif" text-anchor="middle" font-size=".15"><text x="'+x+'" y="'+(-y)+'">'+esc(l.text||'')+'</text><text x="'+x+'" y="'+(-y+.18)+'">'+esc(l.sub||'')+'</text></g>';}
+ for(const l of plan.labels||[]){if(!Array.isArray(l.point))continue;const [x,y]=l.point;body+='<g fill="#444" font-family="Arial,sans-serif" text-anchor="middle"><text font-size=".18" font-weight="bold" x="'+x+'" y="'+(-y-.02)+'">'+esc(l.text||'')+'</text><text font-size=".13" x="'+x+'" y="'+(-y+.26)+'">'+esc(l.sub||'')+'</text></g>';}
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[minX-pad,-maxY-pad,maxX-minX+2*pad,maxY-minY+2*pad].join(' ')+'" style="width:100%;height:142px;display:block;background:#f4efe3;border-radius:4px" role="img" aria-label="Planta arquitectónica">'+body+'</svg>';
 }
 async function openArqPlanCatalogue(category,query=''){
@@ -1367,7 +1417,7 @@ async function openArqPlanCatalogue(category,query=''){
  const requestedArea=category==='house'?String(query).match(/\d+(?:[.,]\d+)?/):null;
  let filtered=items.filter(x=>x.category===category&&(!requestedArea||Math.abs(x.area-Number(requestedArea[0].replace(',','.')))<.5)).sort((a,b)=>a.area-b.area);
  const approvedPreviews=new Map();
- if(['house','bathroom'].includes(category)&&window.CAD2D_SANITARY_PREVIEW){
+ if(window.CAD2D_SANITARY_PREVIEW){
   status.textContent='Verificando plantas aprobadas…';let cursor=0;
   const worker=async()=>{while(dlg.isConnected&&cursor<filtered.length){const item=filtered[cursor++];try{const result=await window.CAD2D_SANITARY_PREVIEW(item.id);if(result&&!result.issues.length&&result.preview)approvedPreviews.set(item.id,result.preview);}catch(e){/* unavailable plans are omitted, not deleted */}}};
   await Promise.all(Array.from({length:Math.min(8,filtered.length)},worker));if(!dlg.isConnected)return;
