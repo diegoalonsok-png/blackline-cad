@@ -191,10 +191,10 @@
 #cadBlockBrowser.web-reference .web-card button,#cadBlockBrowser.web-reference .web-links button{border:1px solid #b8a17a;background:#fffaf0;color:#51432e;border-radius:6px;padding:3px 6px;cursor:pointer;font-size:11px}
 #cadBlockBrowser.web-reference.min .web-links{display:none}
 /* ArqAssist uses the same cream gallery cards, paper and ink as the full visual gallery. */
-#cadBlockBrowser.visual.arq-block-search .grid{gap:14px;padding:12px;grid-auto-rows:auto;align-content:start;overflow:auto}
-#cadBlockBrowser.visual.arq-block-search .card{min-height:0;padding:12px;gap:4px;overflow:visible}
-#cadBlockBrowser.visual.arq-block-search .card .preview{background:var(--paper-bg,#b7cfdc);border:1px solid #c8bca8;color:var(--paper-ink,#293238);padding:7px;flex:none;height:auto;aspect-ratio:1/1;min-height:0!important;overflow:hidden;isolation:isolate}
-#cadBlockBrowser.visual.arq-block-search .card .preview svg,#cadBlockBrowser.visual.arq-block-search .card .preview img{width:100%;height:100%!important;max-height:none!important;object-fit:contain;max-width:100%;min-width:0}
+#cadBlockBrowser.visual.arq-block-search .grid{gap:10px;padding:10px;grid-auto-rows:max-content;align-content:start;align-items:start;overflow:auto}
+#cadBlockBrowser.visual.arq-block-search .card{min-height:0;min-width:0;padding:8px;gap:4px;overflow:hidden}
+#cadBlockBrowser.visual.arq-block-search .card .preview{background:var(--paper-bg,#b7cfdc);border:1px solid #c8bca8;color:var(--paper-ink,#293238);padding:8px;flex:0 0 116px;height:116px;max-height:116px;min-height:0!important;overflow:hidden;isolation:isolate;grid-template: minmax(0,1fr)/minmax(0,1fr)}
+#cadBlockBrowser.visual.arq-block-search .card .preview svg,#cadBlockBrowser.visual.arq-block-search .card .preview img{display:block;width:100%;height:100%!important;max-height:100%!important;object-fit:contain;max-width:100%;min-width:0;min-height:0;overflow:hidden}
 #cadBlockBrowser.visual.arq-block-search .card .nm{font-size:12px;line-height:1.35}
 #cadBlockBrowser.visual.arq-block-search .card .mt{font-size:11px;line-height:1.35}
 #cadBlockBrowser.visual .card .preview .uploaded-cad-preview{background:transparent;mix-blend-mode:multiply;filter:contrast(1.4);object-fit:contain}
@@ -510,7 +510,7 @@
    const extra=e.target.closest('[data-extra-id]');
    if(extra){const item=extraMatches.get(extra.dataset.extraId);if(!item)return;const epoch=++selectionEpoch,initial=CORE.state;const entities=initial.entities,blocks=initial.blocks;const current=()=>epoch===selectionEpoch&&el?.style.display!=='none'&&CORE.state.entities===entities&&CORE.state.blocks===blocks&&CORE.state.tool==='select'&&!CORE.state.stage?.length;
     if(!current())return CORE.toast(T('Finish the current CAD command','Terminá el comando CAD actual'));
-    try{if(item.uploaded){extra.disabled=true;try{if(!window.cadInsertDxfPlan)throw Error('Importador DXF no disponible');const ok=await window.cadInsertDxfPlan(item.uploaded.cadUrl,item.name,{isCurrent:current});if(ok)close();}finally{extra.disabled=false;}}
+    try{if(item.uploaded){extra.disabled=true;try{if(!window.cadInsertDxfPlan)throw Error('Importador DXF no disponible');const ok=await window.cadInsertDxfPlan(item.uploaded.cadUrl,item.name,{isCurrent:current,asBlock:true});if(ok)close();}finally{extra.disabled=false;}}
      else if(item.personal){if(!CORE.personalBlocks?.insert)throw Error('Biblioteca no disponible');CORE.personalBlocks.insert(item.personal);close();}
      else{window.BlacklineBlockAPI.selectBlock(item.name);close();}
     }catch(err){CORE.toast(String(err?.message||err));}return;

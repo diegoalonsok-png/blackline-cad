@@ -9194,9 +9194,9 @@ function cadApplyParsedDXF(parsed,name){
 
 
 var cadDxfOpenSequence=0,cadDxfActiveJob=null;
-function cadParseDXFWorker(text,style,signal){
+function cadParseDXFWorker(text,style,signal,options={}){
  if(signal?.aborted)return Promise.reject(Error('Importación cancelada; dibujo anterior conservado'));
- if(typeof Worker==='undefined')return Promise.resolve().then(()=>{if(signal?.aborted)throw Error('Importación cancelada');return window.CAD2DDxfParser.parse(text,{},style)});
+ if(typeof Worker==='undefined')return Promise.resolve().then(()=>{if(signal?.aborted)throw Error('Importación cancelada');return window.CAD2DDxfParser.parse(text,options,style)});
  return new Promise((resolve,reject)=>{
   let worker,timer,finished=false;
   const finish=(error,result)=>{if(finished)return;finished=true;clearTimeout(timer);signal?.removeEventListener('abort',cancel);worker?.terminate();if(cadDxfActiveJob===cancel)cadDxfActiveJob=null;if(error)reject(error);else resolve(result)};
@@ -9210,7 +9210,7 @@ function cadParseDXFWorker(text,style,signal){
   worker.onmessage=e=>{const {error,result}=e.data||{};finish(error?Error(error):!result?Error('Respuesta inválida del lector DXF'):null,result)};
   worker.onerror=e=>finish(Error('Error del lector DXF local: '+(e.message||'recargá CAD2D3D')));
   worker.onmessageerror=()=>finish(Error('No se pudo recuperar el modelo del lector local'));
-  try{worker.postMessage({text,options:{},style});}catch(e){finish(e)}
+  try{worker.postMessage({text,options,style});}catch(e){finish(e)}
  });
 }
 async function cadOpenDXFAsync(text,name,options={}){
@@ -9240,11 +9240,30 @@ async function cadInsertDxfPlan(url,label,opts={}){
   place((snapPoint?snapPoint(raw):null)||raw);
  };
  cadPendingPlanCancel=cleanup;document.addEventListener('keydown',onKey,true);
- let parsed;
- try{const r=await fetch(url,{signal:planController.signal});if(!r.ok)throw Error('HTTP '+r.status);if(!valid()){cleanup();return false}const text=await cadDxfDecode(await r.arrayBuffer());if(!valid()){cleanup();return false}parsed=await cadParseDXFWorker(text,readDimensionStyle(),planController.signal)}
+ let parsed,text;
+ try{const r=await fetch(url,{signal:planController.signal});if(!r.ok)throw Error('HTTP '+r.status);if(!valid()){cleanup();return false}text=await cadDxfDecode(await r.arrayBuffer());if(!valid()){cleanup();return false}parsed=await cadParseDXFWorker(text,readDimensionStyle(),planController.signal)}
  catch(e){const report=valid();cleanup();if(report)toast('No se pudo cargar el plano: '+e.message);return false}
  if(!valid()){cleanup();return false}
  const fromUnit={1:'in',2:'ft',3:'mi',4:'mm',5:'cm',6:'m',7:'km',10:'yd'}[parsed.unitCode]||'m',k=U[fromUnit]/U[state.unit];
+ // Object-gallery DXFs must enter model space as a single INSERT. Keep a native
+ // single INSERT intact; only assemble a new definition for loose/mixed geometry.
+ let galleryBlock=null;
+ if(opts.asBlock&&!(parsed.entities.length===1&&parsed.entities[0].type==='blockRef'&&Object.hasOwn(parsed.blocks,parsed.entities[0].blockName))){
+  try{
+   if(parsed.entities.some(e=>e.type==='blockRef'))parsed=await cadParseDXFWorker(text,readDimensionStyle(),planController.signal,{explodeInserts:true});
+   if(!valid()){cleanup();return false}
+   if(!parsed.entities.length||parsed.entities.length>50000||parsed.entities.some(e=>e.type==='blockRef'))throw Error('No se pudo formar un bloque CAD válido');
+   const bounds=parsed.entities.map(boundsEntity).filter(Boolean);
+   if(!bounds.length)throw Error('El bloque no contiene geometría');
+   let x=Infinity,y=Infinity;for(const b of bounds){x=Math.min(x,b.minX);y=Math.min(y,b.minY)}
+   if(!Number.isFinite(x)||!Number.isFinite(y))throw Error('Origen de bloque inválido');
+   const entries=parsed.entities.map(e=>{
+    const c=transformEntity(BlacklineScaleMath.scaleEntity(e,P(x,y),k),p=>P(p.x-x,p.y-y));
+    delete c.id;delete c.blockName;c.layer='0';c.color='#ffffff';return c;
+   });
+   galleryBlock=cadPrepareDynamicBlock({name:'ARQ DXF · '+String(label||'Bloque').trim().slice(0,120),entities:entries,libraryLayer0:true,source:'dxf'});
+  }catch(e){const report=valid();cleanup();if(report)toast('No se pudo formar el bloque: '+e.message);return false}
+ }
  let minX=Infinity,minY=Infinity;
  for(const e of parsed.entities){const pts=e.type==='blockRef'?[e.p]:(e.pts||[e.a,e.b,e.c,e.p].filter(Boolean));for(const p of pts){if(p.x<minX)minX=p.x;if(p.y<minY)minY=p.y}}
  if(!Number.isFinite(minX)){cleanup();toast('El plano está vacío');return false}
@@ -9252,6 +9271,18 @@ async function cadInsertDxfPlan(url,label,opts={}){
  if(!opts.base)toast((label||'Plano')+' · clic en el dibujo para ubicar la esquina inferior izquierda · Esc cancela');
  const place=base=>{
   saveHistory();
+  if(galleryBlock){
+   let layer=state.layers.find(l=>l.id==='0'||l.name==='0');
+   if(!layer){layer={id:'0',name:'0',color:'#ffffff',visible:true,locked:false,width:.13};state.layers.unshift(layer)}
+   const stem=galleryBlock.name;let name=stem,i=2;
+   const same=d=>d?.libraryLayer0&&JSON.stringify(d.entities)===JSON.stringify(galleryBlock.entities);
+   while(Object.hasOwn(state.blocks,name)&&!same(state.blocks[name]))name=stem+' ('+(i++)+')';
+   if(!Object.hasOwn(state.blocks,name))state.blocks[name]={...galleryBlock,name};
+   const ref={id:state.nextId++,type:'blockRef',blockName:name,p:P(base.x,base.y),scale:1,rotation:0,layer:layer.id,color:'#ffffff'};
+   state.entities.push(ref);state.selected=[ref.id];renderLayers();renderBlockLibrary();updateAll();queueLocalBackup();
+   if(!opts.quiet)toast((label||'Bloque')+' · bloque insertado en capa 0');
+   return [ref.id];
+  }
   // Capas: se agregan las que faltan (por nombre).
   const layerIdByName={};
   for(const L of parsed.layers){let ex=state.layers.find(l=>l.name===L.name);if(!ex){let id=L.id;while(state.layers.some(l=>l.id===id))id=L.id+'-'+Math.random().toString(36).slice(2,5);ex={...L,id};state.layers.push(ex)}layerIdByName[L.id]=ex.id}
@@ -9268,11 +9299,13 @@ async function cadInsertDxfPlan(url,label,opts={}){
    let c;
    if(e.type==='blockRef')c={...clone(e),p:move(e.p),blockName:rename[e.blockName]||e.blockName};
    else{c=k===1?clone(e):BlacklineScaleMath.scaleEntity(clone(e),P(minX,minY),k);c=transformEntity(c,p=>P(base.x+(p.x-minX),base.y+(p.y-minY)))}
-   c.layer=layerIdByName[e.layer]||e.layer;delete c.id;c.id=state.nextId++;state.entities.push(c);added.push(c.id);
+   c.layer=layerIdByName[e.layer]||e.layer;
+   if(opts.asBlock&&c.type==='blockRef'){let zero=state.layers.find(l=>l.id==='0'||l.name==='0');if(!zero){zero={id:'0',name:'0',color:'#ffffff',visible:true,locked:false,width:.13};state.layers.unshift(zero)}c.layer=zero.id;delete c.color;}
+   delete c.id;c.id=state.nextId++;state.entities.push(c);added.push(c.id);
   }
-  state.selected=added;renderLayers?.();updateAll();
+  state.selected=added;renderLayers?.();if(opts.asBlock)renderBlockLibrary();updateAll();
   log((label||'Plano')+' insertado · '+added.length+' objetos · '+Object.keys(parsed.blocks).length+' bloques');
-  if(!opts.quiet)toast((label||'Plano')+' insertado: muebles, sanitarios, árboles y auto como bloques');
+  if(!opts.quiet)toast((label||'Plano')+(opts.asBlock?' · bloque insertado en capa 0':' insertado: muebles, sanitarios, árboles y auto como bloques'));
   return added;
  };
  if(opts.base){cleanup();return place(opts.base)}
@@ -13283,7 +13316,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script src="cad-aberturas.js?v=20261128-replace-palette1"></script>
 <script src="assets/cad-calco-ia.js?v=20261127-calcoia1"></script>
 <script src="cad-touch.js?v=20261120-1850"></script><script src="cad-quickbar.js?v=20261124-arq-toggle-v3"></script><script src="cad-cmd-resize.js?v=20261120-1850"></script><script src="cad-buy-guide.js?v=20261126-precios"></script>
-<script src="cad-arq-tools.js?v=20261120-2010"></script><script src="cad-block-browser.js?v=20261127-shared-paper21"></script><script src="cad2d-olimpiadas3-loader.js?v=20261124-demand-v11"></script>
+<script src="cad-arq-tools.js?v=20261120-2010"></script><script src="cad-block-browser.js?v=20261128-object-blocks1"></script><script src="cad2d-olimpiadas3-loader.js?v=20261124-demand-v11"></script>
 <script src="cad-local-vector-packs.js?v=20261124-demand-v11"></script>
 <script src="assets/blackline-original-review-viewers.js?v=20261122-5"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
