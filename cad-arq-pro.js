@@ -453,8 +453,13 @@ function replacementKey(item){
  const n=String(item.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),cat=String(item.cat||'');
  const projection=item.dynamicOpening?.projection||(/corte|seccion|section/.test(n)?'section':/vista frontal|alzado|elevation|front view/.test(n)||cat==='Alzados'?'front':/vista lateral|side view/.test(n)?'side':/vista posterior|rear view/.test(n)?'rear':/vista|view|Cortes y vistas|en vista/i.test(n+' '+cat)?'view':'plan');
  if(item.dynamicOpening)return 'opening:'+item.dynamicOpening.kind+':'+projection+':'+(projection==='plan'?(item.dynamicAxis||'w'):'');
+ // Recover legacy opening families without weakening projection or axis safety.
+ if(/^(?:puerta|door|porton|ventana|window|ventanal|pano fijo)\b/.test(n)&&/carpinter|abertur|puerta|opening|door|window/i.test(cat)){
+  const openingKind=/^(?:puerta|door|porton)\b/.test(n)?'door':'window';
+  return 'opening:'+openingKind+':'+projection+':'+(projection==='plan'?(item.dynamicAxis||'w'):'');
+ }
  if(!/^(?:Sanitarios|Mobiliario|Dormitorio|Oficina|Mobiliario en vista|Cortes y vistas)$/i.test(cat))return 'family:'+cat+':'+item.family+':'+projection;
- const kind=/^(?:cama\b|bed\b|cucheta\b|litera\b|bunk bed\b|cuna\b|crib\b)/.test(n)?'bed':/^(?:inodoro|wc\b|toilet|retrete)/.test(n)?'toilet':/^(?:bidet|bide\b)/.test(n)?'bidet':/^(?:sofa|sillon|butaca|couch|armchair)/.test(n)?'sofa':/^(?:silla\b(?! de ruedas)|chair\b)/.test(n)?'chair':null;
+ const kind=/^(?:banadera|banera|bathtub|bath tub|tub\b)/.test(n)?'bathtub':/^(?:lavatorio|lavabo|bacha|washbasin|wash basin|basin\b)/.test(n)?'washbasin':/^(?:anafe|cooktop|hob\b|placa de coccion)/.test(n)?'cooktop':/^(?:cama\b|bed\b|cucheta\b|litera\b|bunk bed\b|cuna\b|crib\b)/.test(n)?'bed':/^(?:inodoro|wc\b|toilet|retrete)/.test(n)?'toilet':/^(?:bidet|bide\b)/.test(n)?'bidet':/^(?:sofa|sillon|butaca|couch|armchair)/.test(n)?'sofa':/^(?:silla\b(?! de ruedas)|chair\b)/.test(n)?'chair':null;
  return kind?'object:'+kind+':'+projection:'family:'+cat+':'+item.family+':'+projection;
 }
 function replacementItems(item){
@@ -522,13 +527,14 @@ function variantMenu(ref,x,y){
  const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='×';close.setAttribute('aria-label',variantLang('Cerrar','Close'));close.onclick=()=>closeVariantMenu();menu.append(close);
  const grid=document.createElement('div');grid.className='arq-variant-grid';menu.append(grid);
  for(const v of replacementItems(item)){
-  if(item.dynamicOpening?.projection==='plan'&&variantSize(v,a).changed)continue;
+  // Show incompatible sizes too; the existing swap guard protects hosted openings.
   const b=document.createElement('button');b.type='button';b.className='btn';b.setAttribute('aria-pressed',String(v.id===item.id));
   const size=variantSize(v,a),label=document.createElement('span');label.textContent=v.name+' · '+cm(size.w)+'×'+cm(size.d)+' cm'+(v.pro?' · PRO':'')+(size.changed?variantLang(' · nueva medida',' · new size'):'');
   const preview=document.createElement('span');preview.className='arq-variant-preview';
   const unavailable=()=>{preview.replaceChildren();preview.textContent=variantLang('Vista previa no disponible','Preview unavailable');};
   try{const p=variantPreview(v,size);preview.innerHTML=p.html;const img=preview.querySelector('img');if(img)img.addEventListener('error',unavailable,{once:true});if(p.nominal&&(size.w!==v.w||size.d!==v.d)){const hint=document.createElement('small');hint.textContent=variantLang('Miniatura nominal','Nominal thumbnail');preview.append(hint)}}catch(e){unavailable()}
   b.append(preview,label);
+  if(item.dynamicOpening?.projection==='plan'&&(size.changed||item.dynamicAxis!==v.dynamicAxis)){b.disabled=true;b.title=variantLang('Requiere adaptar el vano antes de sustituir','Adapt the opening before replacing');const hint=document.createElement('small');hint.textContent=b.title;b.append(hint);}
   b.onclick=()=>{if(size.changed&&!window.confirm(variantLang('El nuevo bloque tiene otras medidas reales. ¿Reemplazar y revisar el espacio libre?','The new block has different real dimensions. Replace and review clearance?')))return;try{const result=swapVariant(ref,v.id);if(result&&typeof result.then==='function')result.then(ok=>{if(ok)closeVariantMenu()});else if(result)closeVariantMenu()}catch(e){CORE.toast(e.message)}};grid.append(b);
  }
  const note=document.createElement('div');note.className='arq-vt';note.textContent=variantLang('Conserva punto de inserción, giro y capa. Revisá el espacio libre si cambia el tamaño.','Preserves insertion point, rotation and layer. Review clearance if the size changes.');menu.append(note);
@@ -543,7 +549,7 @@ function closeVariantMenu(dismiss=true){if(dismiss&&variantActive)variantDismiss
 EXT.overlays.push(()=>{
  const ref=S().tool==='select'&&S().selected.length===1&&!gripDrag&&!pick.active?selectedArqRef():null;
  const a=ref&&arqOf(ref),item=a&&byId(a.id);
- const eligible=ref&&item&&!S().blocks[ref.blockName]?.parametric&&!CORE.layerFor(ref).locked&&CORE.layerFor(ref).visible!==false&&replacementItems(item).length>1;
+ const eligible=ref&&item&&!S().blocks[ref.blockName]?.parametric&&!CORE.layerFor(ref).locked&&CORE.layerFor(ref).visible!==false&&replacementItems(item).length>0;
  if(!eligible){if(variantActive)closeVariantMenu(false);if(!ref||ref.id!==variantDismissed)variantDismissed='';return}
  if(variantActive===ref.id||variantDismissed===ref.id)return;
  variantMenu(ref,Math.max(8,innerWidth-400),155);

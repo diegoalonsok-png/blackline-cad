@@ -30,5 +30,10 @@ test('Rejected patio house and same-layout U variant remain absent from gallery'
  const rows=JSON.parse(fs.readFileSync(base+'index.json'));
  for(const id of ['plan-901','plan-902'])assert(!rows.some(r=>r.id===id));
  assert(rows.some(r=>r.id==='plan-904'));
- assert(fs.readFileSync('cad-block-browser.js','utf8').includes("rows.filter(row=>!['plan-901','plan-902'].includes(row.id))"));
+ const source=fs.readFileSync('cad-block-browser.js','utf8');
+ const filter=source.match(/rows\.filter\(row=>!\[([^\]]+)\]\.includes\(row\.id\)\)/);
+ assert(filter,'explicit gallery exclusion filter exists');
+ const excluded=Array.from(filter[1].matchAll(/['"](plan-\d+)['"]/g),m=>m[1]);
+ for(const id of ['plan-901','plan-902'])assert(excluded.includes(id),id+' must remain excluded');
+ assert(!excluded.includes('plan-999999'),'unrelated plans remain eligible');
 });

@@ -298,6 +298,7 @@
  const wordForms=w=>[w,...(w.length>3&&w.endsWith('s')?[w.slice(0,-1)]:[]),...(w.length>4&&w.endsWith('es')?[w.slice(0,-2)]:[])];
  function editDistance(a,b){let row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(row[j]+1,next[j-1]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));row=next;}return row[b.length];}
  const extraAliases=[
+ ['escritorio escritorios desk desks','escritorio escritorios desk desks'],
  ['auto autos automovil automoviles coche coches car cars vehicle vehicles vehiculo vehiculos','auto autos automovil automoviles coche coches car cars vehicle vehicles vehiculo vehiculos'],
  ['bidet bidets bide bides','bidet bidets bide bides'],
  ['enchufe enchufes tomacorriente tomacorrientes toma socket outlet','enchufe enchufes tomacorriente tomacorrientes toma socket outlet'],
@@ -329,7 +330,7 @@
   }return rank+1;
  }
  function blockQuery(raw){
-  const q=normalizeTerm(raw).replace(/^\s*(?:(?:buscar|busca|mostrar|insertar|colocar|search|find|show|insert|place)\s+)?(?:bloques?|blocks?)\s+(?:de\s+|of\s+)?/,'').replace(/^\s*(?:buscar|busca|mostrar|insertar|colocar|search|find|show|insert|place)\s+/,'');
+  const q=normalizeTerm(raw).replace(/^\s*(?:(?:buscar|busca|mostrar|insertar|colocar|search|find|show|insert|place)\s+)?(?:bloques?|blocks?)\s+(?:de\s+|of\s+)?/,'').replace(/^\s*(?:buscar|busca|mostrar|insertar|colocar|search|find|show|insert|place)\s+/,'').replace(/\b(?:mesas? (?:de )?escritorios?|mesas? de trabajo|(?:office|writing|work) desks?|escritorios? de oficina)\b/g,'escritorio');
   const mode=/\b(?:cortes?|secciones?|seccion|sections?|sectional|cross.section)\b/.test(q)?'Corte':/\b(?:vistas?|alzados?|elevaciones?|elevacion|elevations?|front|side|frontal|laterales?|perfil|posterior|rear|costado|frente|trasera|trasero|atras|detras|back)\b/.test(q)?'Alzado':/\b(?:plantas?|top|plan|arriba|superior)\b/.test(q)?'Planta':null;
   const direction=/\b(?:laterales?|perfil|side|costado)\b/.test(q)?'side':/\b(?:frontal|front|frente)\b/.test(q)?'front':/\b(?:posterior|rear|trasera|trasero|atras|detras|back)\b/.test(q)?'rear':null;
   const text=q.replace(/\b(?:en|de|del|la|el|los|las|un|una|desde|visto|vista|in|of|the|from|cortes?|secciones?|seccion|sections?|sectional|cross.section|vistas?|alzados?|elevaciones?|elevacion|elevations?|front|side|frontal|laterales?|perfil|posterior|rear|costado|frente|trasera|trasero|atras|detras|back|plantas?|top|plan|arriba|superior|view)\b/g,' ').replace(/\s+/g,' ').trim();
