@@ -19,7 +19,7 @@ const TYPES=[
 ];
 const defOf=e=>S().blocks?.[e?.blockName];
 const isOpening=e=>e?.type==='blockRef'&&KINDS.includes(defOf(e)?.parametric?.kind);
-const selectedOpenings=()=>{const ids=new Set(S().selected);return S().entities.filter(e=>ids.has(e.id)&&isOpening(e)&&!CORE.layerFor(e).locked)};
+const selectedOpenings=()=>{const ids=new Set(S().selected);return S().entities.filter(e=>ids.has(e.id)&&isOpening(e)&&!CORE.layerFor(e).locked&&CORE.layerFor(e).visible!==false)};
 const family=e=>defOf(e)?.parametric?.kind==='framed-window'?'window':'door';
 const choices=refs=>TYPES.filter(t=>refs.every(r=>family(r)===(t.kind==='framed-window'?'window':'door')));
 const k=()=>1000/CORE.U[S().unit]; // metros → unidades del modelo
@@ -30,27 +30,30 @@ function typeOf(e){
  return p.vano?'vano':p.mullion?'mullion':'window';
 }
 // Use the actual permanent gallery model; no parallel ABERTURA definitions.
-function galleryModel(type,refs){
- const models=window.CAD2D_OPENING_CATALOGUE?.list?.()||[];
+function matchingModels(type){
+ return (window.CAD2D_OPENING_CATALOGUE?.list?.()||[]).filter(m=>m.kind===type.kind&&(type.kind==='swing-door'?m.reverse===!!type.set.mirror:type.kind==='framed-window'?m.vano===!!type.set.vano&&m.mullion===!!type.set.mullion:true));
+}
+function galleryModel(type,refs,modelId){
+ const models=matchingModels(type);
+ if(modelId!=null)return models.find(m=>m.id===modelId)||null;
  const first=refs[0],p=first?{...defOf(first).parametric.defaults,...first.params}:{width:.9*k()};
  const target=p.width*(Number(first?.scale)||1)/k();
- const matches=models.filter(m=>m.kind===type.kind&&(type.kind==='swing-door'?m.reverse===!!type.set.mirror:type.kind==='framed-window'?m.vano===!!type.set.vano&&m.mullion===!!type.set.mullion:true));
- return matches.sort((a,b)=>Math.abs(a.w-target)-Math.abs(b.w-target)||a.w-b.w)[0]||null;
+ return models.sort((a,b)=>Math.abs(a.w-target)-Math.abs(b.w-target)||a.w-b.w)[0]||null;
 }
-function definitionFor(type,refs){
- const model=galleryModel(type,refs);if(!model)return null;
+function definitionFor(type,refs,modelId){
+ const model=galleryModel(type,refs,modelId);if(!model)return null;
  return window.CAD2D_OPENING_CATALOGUE.ensure(model.id)||null;
 }
 // Reemplaza el tipo conservando lugar, rotación, ancho, espesor de muro y lado de apertura.
-function swap(typeId,refs=selectedOpenings()){
+function swap(typeId,refs=selectedOpenings(),modelId=null){
  const type=TYPES.find(t=>t.id===typeId);if(!type)return 0;
  refs=refs.filter(r=>S().entities.includes(r)&&isOpening(r)&&!CORE.layerFor(r).locked);
  if(!refs.length){CORE.toast(L('Seleccioná una o más puertas o ventanas.','Select one or more doors or windows.'));return 0}
  if(!choices(refs).includes(type)){CORE.toast(L('Elegí una abertura de la misma familia.','Choose an opening of the same family.'));return 0;}
  const narrow=type.kind==='double-door'&&refs.some(r=>({...defOf(r).parametric.defaults,...r.params}).width<1.0*k());
- if(!galleryModel(type,refs)){CORE.toast(L('Modelo de galería no disponible.','Gallery model unavailable.'));return 0}
+ if(!galleryModel(type,refs,modelId)){CORE.toast(L('Modelo de galería no disponible.','Gallery model unavailable.'));return 0}
  CORE.saveHistory();
- const name=definitionFor(type,refs);if(!name||!S().blocks[name]?.parametric)return 0;let n=0;
+ const name=definitionFor(type,refs,modelId);if(!name||!S().blocks[name]?.parametric)return 0;let n=0;
  for(const ref of refs){
   const def=defOf(ref),old={...def.parametric.defaults,...(ref.params||{})};
   const params={...S().blocks[name].parametric.defaults,...old,...type.set};
@@ -86,13 +89,16 @@ const bar=(()=>{
  }
  function paint(refs){
   const cur=new Set(refs.map(typeOf)),types=choices(refs).filter(t=>galleryModel(t,refs));
-  const w=refs.length===1?Number({...defOf(refs[0]).parametric.defaults,...refs[0].params}.width)/k():null;
-  el.innerHTML='<b>'+(refs.length===1?(family(refs[0])==='window'?L('Cambiar ventana','Replace window'):L('Cambiar puerta','Replace door')):refs.length+L(' aberturas seleccionadas',' selected openings'))+'</b><button type="button" data-close aria-label="'+L('Cerrar','Close')+'">×</button><span class="meta">'+(Number.isFinite(w)?L('Ancho: ','Width: ')+w.toFixed(2)+' m · ':'')+L('Conserva posición y hueco','Preserves position and wall opening')+'</span><div class="options">'+types.map(t=>'<button type="button" data-swap="'+t.id+'" class="'+(cur.size===1&&cur.has(t.id)?'cur':'')+'">'+(window.CAD2D_OPENING_CATALOGUE?.preview?.(galleryModel(t,refs).id)||preview(t))+L(t.es,t.en)+'</button>').join('')+'</div>'+
+  const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const currentWidth=refs.length===1?Number({...defOf(refs[0]).parametric.defaults,...refs[0].params}.width)*(Number(refs[0].scale)||1)/k():null;
+  const cards=types.flatMap(t=>matchingModels(t).map(m=>({t,m}))).sort((a,b)=>Number.isFinite(currentWidth)?Math.abs(a.m.w-currentWidth)-Math.abs(b.m.w-currentWidth)||a.m.id.localeCompare(b.m.id):a.m.id.localeCompare(b.m.id));
+  const w=refs.length===1?currentWidth:null;
+  el.innerHTML='<b>'+(refs.length===1?(family(refs[0])==='window'?L('Cambiar ventana','Replace window'):L('Cambiar puerta','Replace door')):refs.length+L(' aberturas seleccionadas',' selected openings'))+'</b><button type="button" data-close aria-label="'+L('Cerrar','Close')+'">×</button><span class="meta">'+(Number.isFinite(w)?L('Ancho: ','Width: ')+w.toFixed(2)+' m · ':'')+L('Conserva posición y hueco · el modelo se adapta al ancho existente','Preserves position and opening · model fits existing width')+'</span><div class="options">'+cards.map(({t,m})=>'<button type="button" data-swap="'+t.id+'" data-model="'+esc(m.id)+'" class="'+(refs.length===1&&refs[0].blockName.includes(m.id)&&cur.has(t.id)?'cur':'')+'">'+(window.CAD2D_OPENING_CATALOGUE?.preview?.(m.id)||preview(t))+'<span>'+esc(m.id)+'</span><small>'+esc(L(t.es,t.en))+' · '+m.w.toFixed(2)+' m '+L('nominal','nominal')+'</small></button>').join('')+'</div>'+
   (!types.length?'<span class="meta">'+L('Seleccioná solo puertas o solo ventanas.','Select only doors or only windows.')+'</span>':'')+
   (refs.every(r=>family(r)==='door')?'<button type="button" data-flip>⇅ '+L('Invertir apertura','Flip opening')+'</button>':'');
  }
  for(const ev of ['pointerdown','mousedown','wheel','contextmenu'])el.addEventListener(ev,e=>e.stopPropagation());
- el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.hasAttribute('data-close')){dismiss();}else if(b.dataset.swap)swap(b.dataset.swap);else if(b.hasAttribute('data-flip'))flipSide();});
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.hasAttribute('data-close')){dismiss();}else if(b.dataset.swap)swap(b.dataset.swap,selectedOpenings(),b.dataset.model||null);else if(b.hasAttribute('data-flip'))flipSide();});
  const api={refresh(force=false){
   const refs=S().tool==='select'?selectedOpenings():[],key=selectionKey(refs);
   if(!refs.length){hide();sig='';dismissed='';return}
@@ -111,7 +117,7 @@ EXT.overlays=EXT.overlays||[];EXT.overlays.push(()=>{try{bar.refresh()}catch(e){
 EXT.context=EXT.context||[];
 EXT.context.push(({item,active})=>{
  if(active)return [];const refs=selectedOpenings();if(!refs.length)return [];
- return choices(refs).filter(t=>galleryModel(t,refs)).map(t=>item('⇄ '+L('Cambiar por ','Change to ')+L(t.es,t.en),()=>swap(t.id,refs)));
+ return [item('⇄ '+L('Cambiar abertura · catálogo visual','Replace opening · visual catalogue'),()=>bar.refresh(true))];
 });
 EXT.commands=EXT.commands||{};
 const cmd=()=>{const refs=selectedOpenings();if(!refs.length)return CORE.toast(L('Seleccioná puertas o ventanas y repetí el comando (o usá la barra que aparece al seleccionarlas).','Select doors or windows and repeat the command (or use the bar that appears when they are selected).'));bar.refresh(true)};
