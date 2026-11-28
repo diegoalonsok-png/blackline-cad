@@ -1,0 +1,20 @@
+# Memoria técnica compartida — CAD2D3D BIM by Blackline
+Fecha inicial: 2026-11-28. Registro de coordinación, no auditoría exhaustiva.
+
+## Objetivo del responsable
+Elevar CAD2D3D BIM (https://blackline-cad.org/) de la valoración de referencia indicada por el usuario de 8,20/10 a 9,85/10. Ambas cifras son referencia y objetivo del responsable, no medición independiente. Comparar con CAD web y flujos profesionales CAD/BIM; conservar diseño, inglés predeterminado, rapidez y gratuidad.
+
+## Prioridades registradas (verificar estado actual antes de intervenir)
+- Bloques dinámicos de todas las galerías y ArqAssist: selección, sustitución con vista previa y conservación de propiedades; puertas y ventanas deben crear su abertura en muros compatibles y tener marco cuando falte. No asumir que una implementación previa esté publicada.
+- ArqAssist: comprender consultas compuestas, generar plantas funcionales y usar bloques reales en sus capas; resolver uniones de muros, escala, circulación, accesos, sanitarios y mobiliario.
+- BIM y 3D: escaleras y pasamanos, perforaciones de losas, booleanas, formatos de importación/exportación e interoperabilidad; comprobar herramientas ya existentes antes de agregar.
+- Estabilidad, velocidad con planos e imágenes grandes, pruebas de regresión y SEO.
+- Comprobar simetría entre GitHub y despliegue Cloudflare; no confundir commits con publicación.
+- Existe automatización de mejora horaria. Actualizar su objetivo a 9,85/10 manteniendo las restricciones existentes.
+
+## Protocolo de continuidad entre chats (Mac, celular y automatizaciones)
+- Leer este archivo, AGENTS.md si existe y el estado actual de main antes de iniciar. Comprobar commits recientes, PR abiertos y cambios concurrentes; no asumir que una conversación contiene el estado completo.
+- No duplicar módulos o tareas. Si dos ramas modifican el mismo componente, reconciliar cambios y probar antes de fusionar; no sobrescribir trabajo ajeno.
+- Separar diseño propuesto, código publicado en repositorio, pruebas unitarias, pruebas integrales y despliegue en producción.
+- Actualizar este registro al concluir cada cambio significativo: fecha UTC, objetivo, archivos, commit/PR, pruebas y resultados reales, limitaciones y próximo paso. Mantener un historial compacto, sin datos personales, claves o conversaciones privadas.
+- No atribuir una puntuación global a una prueba parcial ni declarar publicado lo no verificado. No realizar gastos no autorizados.
