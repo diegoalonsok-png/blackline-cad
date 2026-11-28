@@ -16,7 +16,7 @@
   {id:'white',label:'blanco',bg:'#ffffff',ink:'#20272d'},
   {id:'ivory',label:'marfil',bg:'#f4ecd8',ink:'#293238'},
   {id:'gray',label:'gris claro',bg:'#e5e7e9',ink:'#252b30'},
-  {id:'vintage-blue',label:'celeste viejo',bg:'#b7cfdc',ink:'#293238'},
+  {id:'vintage-blue',label:'celeste viejo',bg:'#f5f8f9',ink:'#293238'},
   {id:'kraft',label:'papel kraft',bg:'#d5c19e',ink:'#292929'},
   {id:'rose',label:'rosado',bg:'#f4ded8',ink:'#2a292b'},
   {id:'blue',label:'azul técnico',bg:'#28465c',ink:'#f5f8fc'},
@@ -193,7 +193,7 @@
 /* ArqAssist uses the same cream gallery cards, paper and ink as the full visual gallery. */
 #cadBlockBrowser.visual.arq-block-search .grid{gap:10px;padding:10px;grid-auto-rows:max-content;align-content:start;align-items:start;overflow:auto}
 #cadBlockBrowser.visual.arq-block-search .card{min-height:0;min-width:0;padding:8px;gap:4px;overflow:hidden}
-#cadBlockBrowser.visual.arq-block-search .card .preview{background:var(--paper-bg,#b7cfdc);border:1px solid #c8bca8;color:var(--paper-ink,#293238);padding:8px;flex:0 0 116px;height:116px;max-height:116px;min-height:0!important;overflow:hidden;isolation:isolate;grid-template: minmax(0,1fr)/minmax(0,1fr)}
+#cadBlockBrowser.visual.arq-block-search .card .preview{background:var(--paper-bg,#f5f8f9);border:1px solid #c8bca8;color:var(--paper-ink,#293238);padding:8px;flex:0 0 116px;height:116px;max-height:116px;min-height:0!important;overflow:hidden;isolation:isolate;grid-template: minmax(0,1fr)/minmax(0,1fr)}
 #cadBlockBrowser.visual.arq-block-search .card .preview svg,#cadBlockBrowser.visual.arq-block-search .card .preview img{display:block;width:100%;height:100%!important;max-height:100%!important;object-fit:contain;max-width:100%;min-width:0;min-height:0;overflow:hidden}
 #cadBlockBrowser.visual.arq-block-search .card .nm{font-size:12px;line-height:1.35}
 #cadBlockBrowser.visual.arq-block-search .card .mt{font-size:11px;line-height:1.35}
@@ -202,7 +202,7 @@
 #cadBlockBrowser.visual[data-paper-tone=light] .card .preview{isolation:isolate}
 #cadBlockBrowser.visual[data-paper-tone=light] .card .preview img{background:transparent;mix-blend-mode:multiply}
 #cadBlockBrowser.visual[data-paper-tone=dark] .card .preview .uploaded-cad-preview{mix-blend-mode:screen;filter:invert(1) contrast(1.4)}
-#cadBlockBrowser.visual.web-reference .web-card .plan-preview{background:#b7cfdc;border-color:#c8bca8;isolation:isolate}
+#cadBlockBrowser.visual.web-reference .web-card .plan-preview{background:#f5f8f9;border-color:#c8bca8;isolation:isolate}
 #cadBlockBrowser.visual.web-reference .web-card .plan-preview img{background:transparent;mix-blend-mode:multiply}
 
 `;document.head.append(css);
