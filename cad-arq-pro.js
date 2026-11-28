@@ -459,7 +459,7 @@ function replacementKey(item){
   return 'opening:'+openingKind+':'+projection+':'+(projection==='plan'?(item.dynamicAxis||'w'):'');
  }
  if(!/^(?:Sanitarios|Mobiliario|Dormitorio|Oficina|Mobiliario en vista|Cortes y vistas)$/i.test(cat))return 'family:'+cat+':'+item.family+':'+projection;
- const kind=/^(?:cama\b|bed\b|cucheta\b|litera\b|bunk bed\b|cuna\b|crib\b)/.test(n)?'bed':/^(?:inodoro|wc\b|toilet|retrete)/.test(n)?'toilet':/^(?:bidet|bide\b)/.test(n)?'bidet':/^(?:sofa|sillon|butaca|couch|armchair)/.test(n)?'sofa':/^(?:silla\b(?! de ruedas)|chair\b)/.test(n)?'chair':null;
+ const kind=/^(?:banadera|banera|bathtub|bath tub|tub\b)/.test(n)?'bathtub':/^(?:lavatorio|lavabo|bacha|washbasin|wash basin|basin\b)/.test(n)?'washbasin':/^(?:anafe|cooktop|hob\b|placa de coccion)/.test(n)?'cooktop':/^(?:cama\b|bed\b|cucheta\b|litera\b|bunk bed\b|cuna\b|crib\b)/.test(n)?'bed':/^(?:inodoro|wc\b|toilet|retrete)/.test(n)?'toilet':/^(?:bidet|bide\b)/.test(n)?'bidet':/^(?:sofa|sillon|butaca|couch|armchair)/.test(n)?'sofa':/^(?:silla\b(?! de ruedas)|chair\b)/.test(n)?'chair':null;
  return kind?'object:'+kind+':'+projection:'family:'+cat+':'+item.family+':'+projection;
 }
 function replacementItems(item){
