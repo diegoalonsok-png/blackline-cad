@@ -1587,6 +1587,38 @@ function arqCheckSanitary(plan,library){
   if(!best&&wet.length===1){const b=wet[0];for(const side of ['N','S','E','W']){if(doorSides.has(side))continue;const lo=horizontal(side)?x:y,hi=horizontal(side)?R[2]:R[3];for(let t=lo;t<=hi;t+=.05){const c=candidate(b,side,t,.45,true);if(!c||doors.some(o=>sweep(c.fp,o)||sweep(c.front,o))||conflict(c,other))continue;fixed=[...other,c.fp,c.front];search(false);if(best){best.layout.push(c);break;}}if(best)break;}}
   if(!best){issues.push(room.id+': no cabe inodoro + bidé juntos en pared lateral con lavatorio separado; redistribuir baño');continue}
   for(const b of bd)if(!clone.blocks.includes(b)){clone.blocks.push(b);moved.push('added:san-bidet');if(Array.isArray(clone.brief?.fixtures)&&!clone.brief.fixtures.includes('bidet'))clone.brief.fixtures.push('bidet');}
+  // Prefer a full-length tub in spacious residential bathrooms. Keep the
+  // shower when the actual geometry, door swing or fixture clearances forbid it.
+  if(w*h>=5&&/^(?:bath|bathroom|suite)$/.test(room.kind)&&wet.length===1&&wet[0].catalogId==='san-ducha'&&wc.length===1&&bd.length===1&&!own.some(b=>/acc|ducha-piso/.test(b.catalogId))){
+   const old=wet[0],obstacles=own.filter(b=>b!==old&&!best.layout.some(q=>q.b===b)).map(box).filter(Boolean).concat(best.layout.filter(q=>q.b!==old).map(q=>q.fp));
+   const fronts=best.layout.filter(q=>q.b!==old&&!q.keep).map(q=>q.front);
+   const tub=lib.get('san-banera');let chosen=null;
+   if(tub){
+    for(const side of ['N','S','W','E']){
+     if(doorSides.has(side))continue;
+     const lo=horizontal(side)?x:y,hi=horizontal(side)?R[2]:R[3],span=hi-lo;
+     for(const length of [...new Set([Math.min(2,Math.floor(span*100)/100),1.9,1.8,1.7,1.6,1.5])].filter(v=>v>=1.5&&v<=span+eps)){
+      const b={...old,catalogId:'san-banera',role:'san-banera',nominalSize:[length,.75]};
+      // Use a corner or fill the complete wall where the catalogue size allows.
+      for(const t of [lo,hi-length]){
+       const q=candidate(b,side,t,.60);
+       if(!q||conflict(q,obstacles)||fronts.some(z=>overlaps(q.fp,z))||doors.some(o=>sweep(q.fp,o)||sweep(q.front,o)))continue;
+       const score=(2-length)*4+Math.hypot(q.point[0]-old.point[0],q.point[1]-old.point[1])*.35;
+       if(!chosen||score<chosen.score)chosen={...q,score};
+      }
+     }
+    }
+   }
+   if(chosen){
+    const b=chosen.b;
+    old.catalogId=b.catalogId;old.role=b.role;old.nominalSize=b.nominalSize;
+    old.point=chosen.point;old.rotation=chosen.rotation;
+    if(old.footprint)old.footprint=chosen.fp;if(old.box)old.box=chosen.fp;
+    if(old.envelope)old.envelope=[chosen.fp[0],chosen.fp[1],chosen.fp[2]-chosen.fp[0],chosen.fp[3]-chosen.fp[1]];
+    best.layout=best.layout.filter(q=>q.b!==old);
+    moved.push('replaced:san-ducha->san-banera');
+   }
+  }
   for(const q of best.layout){if(q.keep)continue;const changed=q.b.rotation!==q.rotation||q.b.point.some((v,i)=>Math.abs(v-q.point[i])>eps);q.b.point=q.point;q.b.rotation=q.rotation;if(q.b.footprint)q.b.footprint=q.fp;if(q.b.box)q.b.box=q.fp;if(q.b.envelope)q.b.envelope=[q.fp[0],q.fp[1],q.fp[2]-q.fp[0],q.fp[3]-q.fp[1]];if(changed)moved.push(q.b.catalogId)}
  }
  for(const b of clone.blocks.filter(pairId))if(!assigned.has(b)&&clone.rooms?.some(r=>/^(?:bath|bathroom|suite|toil|toilette)$/.test(r.kind)))issues.push('Sanitario fuera de un baño identificado: '+b.catalogId);
