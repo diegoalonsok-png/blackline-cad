@@ -527,13 +527,14 @@ function variantMenu(ref,x,y){
  const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='×';close.setAttribute('aria-label',variantLang('Cerrar','Close'));close.onclick=()=>closeVariantMenu();menu.append(close);
  const grid=document.createElement('div');grid.className='arq-variant-grid';menu.append(grid);
  for(const v of replacementItems(item)){
-  if(item.dynamicOpening?.projection==='plan'&&variantSize(v,a).changed)continue;
+  // Show incompatible sizes too; the existing swap guard protects hosted openings.
   const b=document.createElement('button');b.type='button';b.className='btn';b.setAttribute('aria-pressed',String(v.id===item.id));
   const size=variantSize(v,a),label=document.createElement('span');label.textContent=v.name+' · '+cm(size.w)+'×'+cm(size.d)+' cm'+(v.pro?' · PRO':'')+(size.changed?variantLang(' · nueva medida',' · new size'):'');
   const preview=document.createElement('span');preview.className='arq-variant-preview';
   const unavailable=()=>{preview.replaceChildren();preview.textContent=variantLang('Vista previa no disponible','Preview unavailable');};
   try{const p=variantPreview(v,size);preview.innerHTML=p.html;const img=preview.querySelector('img');if(img)img.addEventListener('error',unavailable,{once:true});if(p.nominal&&(size.w!==v.w||size.d!==v.d)){const hint=document.createElement('small');hint.textContent=variantLang('Miniatura nominal','Nominal thumbnail');preview.append(hint)}}catch(e){unavailable()}
   b.append(preview,label);
+  if(item.dynamicOpening?.projection==='plan'&&(size.changed||item.dynamicAxis!==v.dynamicAxis)){b.disabled=true;b.title=variantLang('Requiere adaptar el vano antes de sustituir','Adapt the opening before replacing');const hint=document.createElement('small');hint.textContent=b.title;b.append(hint);}
   b.onclick=()=>{if(size.changed&&!window.confirm(variantLang('El nuevo bloque tiene otras medidas reales. ¿Reemplazar y revisar el espacio libre?','The new block has different real dimensions. Replace and review clearance?')))return;try{const result=swapVariant(ref,v.id);if(result&&typeof result.then==='function')result.then(ok=>{if(ok)closeVariantMenu()});else if(result)closeVariantMenu()}catch(e){CORE.toast(e.message)}};grid.append(b);
  }
  const note=document.createElement('div');note.className='arq-vt';note.textContent=variantLang('Conserva punto de inserción, giro y capa. Revisá el espacio libre si cambia el tamaño.','Preserves insertion point, rotation and layer. Review clearance if the size changes.');menu.append(note);
