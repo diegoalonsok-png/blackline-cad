@@ -27,3 +27,8 @@ Elevar CAD2D3D BIM (https://blackline-cad.org/) de la valoración de referencia 
 - **Entorno de ejecución:** verificar recursos, permisos, dependencias y ejecución real en el entorno de prueba y, cuando esté autorizado, producción.
 - **Bucles:** recuperar la memoria anterior, experimentar, corregir, medir y conservar únicamente mejoras verificadas; limitar iteraciones y recursos, descartar regresiones y evitar duplicaciones.
 - **Trabajo en el que puedes confiar:** exigir evidencia reproducible, trazabilidad de commits, pruebas y estado de despliegue; declarar incertidumbres y bloqueos. No equiparar autoevaluación con validación independiente.
+
+## 2026-11-28 — Cocinas residenciales DXF
+- Ocho variantes ref-kitchen-* añadidas en assets/arq-room-cad/v1, índice compartido por galería y ArqAssist; 826 entidades LINE/ARC/CIRCLE en metros, vistas SVG de la misma geometría. Reconstrucciones aproximadas de referencias, no calcos exactos. Capas A-WALLS, A-DOORS, A-WINDOWS, A-CASEWORK, A-EQUIPMENT, A-FIXTURES, A-FURNITURE. Entidades editables; no son bloques paramétricos nativos.
+- Índice 74cf164 y revisión de accesos 02c89c4; cad-block-browser.js 9b88839 actualiza caché del catálogo y ruta de búsquedas de ambientes. Las ocho plantas se leyeron con el parser real sin avisos, dos revisiones adicionales conservaron número de entidades y unidad.
+- Pendiente prueba visual y de inserción en navegador, verificación Cloudflare, validación funcional de circulación y sustitución por bloques dinámicos existentes. No afirmar que estén publicados hasta comprobarlo.
