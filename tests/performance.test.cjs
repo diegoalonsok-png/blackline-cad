@@ -63,3 +63,18 @@ test('full spatial query preserves source order and unknown entities',()=>{
  assert.deepEqual(result,items);assert.notEqual(result,items);
  result.pop();assert.equal(query({minX:-1,minY:-1,maxX:10001,maxY:1}).length,10000);
 });
+
+test('nonfinite viewport from finite extreme inputs disables culling',()=>{
+ assert.equal(viewport({scale:Number.MIN_VALUE,ox:0,oy:0},1000,1000),null);
+});
+test('overflowing primitive bounds do not incorrectly hide imported entities',()=>{
+ const e={type:'circle',c:{x:Number.MAX_VALUE,y:0},r:Number.MAX_VALUE};
+ assert.equal(inViewport(e,v),true);
+});
+test('spatial index with extreme finite coordinates matches linear search',()=>{
+ const {spatialIndex,overlap}=require('../cad-performance.js');
+ const items=Array.from({length:64},(_,i)=>({type:'point',id:i,p:{x:(i-32)/32*Number.MAX_VALUE,y:i}}));
+ const query=spatialIndex(items,basicBounds);
+ const box={minX:-Number.MAX_VALUE,maxX:0,minY:0,maxY:63};
+ assert.deepEqual(query(box),items.filter(e=>overlap(basicBounds(e),box)));
+});
