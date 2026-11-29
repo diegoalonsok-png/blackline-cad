@@ -2785,7 +2785,10 @@ function cad3dParse3DS(buffer,name){
  // Static Z-up vertex positions only; no keyframe transforms, original materials or textures.
  cad3dImportTriangles(verts,faces,name);
 }
-function cad3dParseSTL(buffer,name){
+function cad3dParseSTL(buffer,name,unit){
+ // STL stores no standard unit metadata. Never infer scale from model dimensions.
+ var scale={mm:0.001,cm:0.01,m:1,in:0.0254,ft:0.3048}[unit];
+ if(!Number.isFinite(scale))throw Error('STL: select source units before importing');
  var view=new DataView(buffer),binary=buffer.byteLength>=84&&84+view.getUint32(80,true)*50===buffer.byteLength;
  var verts=[],faces=[];
  if(binary){
@@ -2798,7 +2801,8 @@ function cad3dParseSTL(buffer,name){
   var txt=new TextDecoder().decode(buffer),re=/vertex\s+([+-]?[\d.eE+-]+)\s+([+-]?[\d.eE+-]+)\s+([+-]?[\d.eE+-]+)/ig,m;
   while((m=re.exec(txt))!==null&&verts.length<=360000){verts.push([+m[1],+m[2],+m[3]]);if(verts.length%3===0)faces.push([verts.length-3,verts.length-2,verts.length-1]);}
  }
- cad3dImportTriangles(verts,faces,name);
+ if(!verts.length||verts.length%3!==0||verts.length>360000||verts.some(v=>!v.every(Number.isFinite)))throw Error('STL: invalid or oversized triangle coordinates');
+ cad3dImportTriangles(verts.map(v=>v.map(x=>x*scale)),faces,name);
 }
 function cad3dParseOFF(textContent,name){
  var lines=textContent.split(/\r?\n/).map(s=>s.replace(/#.*/,'').trim()).filter(Boolean);
@@ -3000,7 +3004,11 @@ async function cad3dImportMeshFile(file){
  if(['step','stp','iges','igs','brep','brp'].includes(ext))return cad3dImportOCCT(file,ext);
  if(ext==='obj')return cad3dImportOBJ(await file.text(),name);
  if(ext==='3ds')return cad3dParse3DS(await file.arrayBuffer(),name);
- if(ext==='stl')return cad3dParseSTL(await file.arrayBuffer(),name);
+ if(ext==='stl'){
+  var unit=window.prompt('STL source units / Unidades del archivo STL: mm, cm, m, in, ft','mm');
+  if(unit===null){text('STL import cancelled');return;}
+  return cad3dParseSTL(await file.arrayBuffer(),name,unit.trim().toLowerCase());
+ }
  if(ext==='off')return cad3dParseOFF(await file.text(),name);
  if(ext==='ply')return cad3dParsePLY(await file.arrayBuffer(),name);
  if(ext==='glb'){
