@@ -86,7 +86,7 @@ function swap(typeId,refs=selectedOpenings(),modelId=null){
   params.frameDepth=Math.min(wall||Infinity,Number(old.frameDepth)||.12*k(),type.kind==='framed-window'?.15*k():Infinity);
   if(type.kind!=='framed-window'){delete params.mullion;delete params.vano}
   if(type.kind!=='swing-door')params.mirror=type.kind==='framed-window'?false:Boolean(old.mirror);
-  if(info.imported){ref.scale=1;delete ref.scaleX;delete ref.scaleY;delete ref.flipBlockX;delete ref.dynamic;ref.rotation=info.rotation;ref.flipOpeningSide=info.flip;ref.wallThickness=old.frameDepth;}
+  if(info.imported){ref.scale=1;delete ref.scaleX;delete ref.scaleY;delete ref.flipBlockX;delete ref.dynamic;Object.assign(ref,{rotation:info.rotation,flipOpeningSide:info.flip,wallThickness:old.frameDepth});}
   ref.blockName=name;ref.params=params;n++;
  }
  CORE.updateAll();CORE.queueLocalBackup?.();CORE.schedule?.();
