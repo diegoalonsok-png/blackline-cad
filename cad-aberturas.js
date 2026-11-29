@@ -150,5 +150,5 @@ EXT.context.push(({item,active})=>{
 EXT.commands=EXT.commands||{};
 const cmd=()=>{const refs=selectedOpenings();if(!refs.length)return CORE.toast(L('Seleccioná puertas o ventanas y repetí el comando (o usá la barra que aparece al seleccionarlas).','Select doors or windows and repeat the command (or use the bar that appears when they are selected).'));bar.refresh(true)};
 for(const c of ['CAMBIARABERTURA','CAMBIARABERTURAS','REEMPLAZARABERTURA','CAMBIARPUERTA','CAMBIARVENTANA','SWAPOPENING','REPLACEOPENING'])EXT.commands[c]=cmd;
-window.CAD2D_OPENINGS=Object.freeze({swap,open:()=>bar.refresh(true),types:TYPES.map(t=>t.id),selected:selectedOpenings});
+window.CAD2D_OPENINGS=Object.freeze({swap,open:()=>bar.refresh(true),types:TYPES.map(t=>t.id),selected:selectedOpenings,isOpening});
 })();
