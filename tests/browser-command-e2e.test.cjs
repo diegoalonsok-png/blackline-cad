@@ -145,6 +145,13 @@ test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and
   const suite=await evaluate("(()=>{const st=window.CAD2D_CORE.state,es=st.entities.filter(e=>e.arqBatch);return {total:st.entities.length,rooms:es.find(e=>e.arqPlan)?.arqPlan.rooms?.length,doors:es.filter(e=>e.type==='blockRef'&&st.blocks[e.blockName]?.parametric?.kind==='swing-door').length,windows:es.filter(e=>e.type==='blockRef'&&st.blocks[e.blockName]?.parametric?.kind==='framed-window').length}})()");
   assert.ok(suite.total>beforeSuite,JSON.stringify(suite));assert.equal(suite.rooms,2);assert.equal(suite.doors,2);assert.equal(suite.windows,2);
 
+  // Verify generated openings are real, independently selectable block references.
+  const integrity=await evaluate("(()=>{const s=CAD2D_CORE.state,refs=s.entities.filter(e=>e.arqBatch&&e.type==='blockRef'&&['swing-door','framed-window'].includes(s.blocks[e.blockName]?.parametric?.kind));return {count:refs.length,unique:new Set(refs.map(e=>e.id)).size,defined:refs.every(e=>!!s.blocks[e.blockName]),kinds:[...new Set(refs.map(e=>s.blocks[e.blockName].parametric.kind))].sort()}})()");
+  assert.equal(integrity.count,4);
+  assert.equal(integrity.unique,4,'each opening must have an independent entity ID');
+  assert.equal(integrity.defined,true,'every opening must resolve to a block definition');
+  assert.deepEqual(integrity.kinds,['framed-window','swing-door']);
+
   // Same live document: toggle the minimalist workspace, open help and return.
   for(let i=0;i<80&&!await evaluate("Boolean(window.CAD2D_SIMPLE_WORKSPACE && document.querySelector('#cadQuickBar [data-qb=voiceGuide]'))");i++)await sleep(100);
   assert.equal(await evaluate("Boolean(window.CAD2D_SIMPLE_WORKSPACE && document.querySelector('#cadQuickBar [data-qb=voiceGuide]'))"),true);
