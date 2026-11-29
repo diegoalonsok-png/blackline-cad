@@ -7,17 +7,82 @@
  const run=cmd=>()=>CORE.command(cmd);
  const click=id=>()=>document.getElementById(id)?.click();
  const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+ // Bilingual, on-demand explanations. Never sends drawing data to a voice service.
+ const voiceLessons=Object.freeze({
+  LINE:['Draw straight segments. Select the starting point, then the next point. Press Escape to finish.','Dibuja segmentos rectos. Seleccioná el punto inicial y después el siguiente. Presioná Escape para terminar.'],
+  PLINE:['Draw connected segments as one polyline. Choose successive vertices. Use Close to close the outline.','Dibuja segmentos unidos como una polilínea. Indicá los vértices sucesivos. Usá Cerrar para cerrar el perímetro.'],
+  WALL:['Start a wall by choosing its first point and direction. Set thickness and justification using the available wall options.','Iniciá un muro indicando el primer punto y la dirección. Ajustá el espesor y la justificación con las opciones del muro.'],
+  OFFSET:['Create a parallel or concentric copy. Set the offset distance, choose an object and the side.','Creá una copia paralela o concéntrica. Indicá la distancia, elegí el objeto y el lado.'],
+  TRIM:['Remove unwanted portions of objects. Choose the trimming operation and select the portion to remove.','Eliminá los tramos sobrantes. Activá el recorte y seleccioná la porción que querés quitar.'],
+  HATCH:['Apply a pattern or fill to a closed boundary. Select the region and review the pattern, scale and angle.','Aplicá un patrón o relleno a un contorno cerrado. Elegí la región y revisá el patrón, la escala y el ángulo.'],
+  DIM:['Create a dimension. Select the points or object to measure, then position the dimension line.','Creá una cota. Seleccioná los puntos o el objeto que querés medir y ubicá la línea de cota.'],
+  TEXT:['Insert a text annotation. Choose its position, enter the text and review its size and orientation.','Insertá una anotación. Elegí su posición, escribí el texto y revisá su tamaño y orientación.'],
+  BLOCKS:['Open the block library, choose a symbol and specify its insertion point. Review dimensions and rotation when available.','Abrí la biblioteca de bloques, elegí un símbolo e indicá su punto de inserción. Revisá dimensiones y giro cuando estén disponibles.'],
+  EXTRUDE:['In the 3D workspace, select a suitable closed profile and specify its extrusion height. Check the resulting solid.','En el espacio 3D, seleccioná un perfil cerrado adecuado e indicá la altura de extrusión. Revisá el sólido obtenido.'],
+  SUBTRACT:['In the 3D workspace, select the solid to keep and the cutting solid. Review the preview before confirming subtraction.','En el espacio 3D, seleccioná el sólido que querés conservar y el sólido de corte. Revisá la vista previa antes de confirmar la sustracción.'],
+  SELECT:['Use selection to choose existing objects before editing. Click an object or drag a selection window.','Usá Seleccionar para elegir objetos existentes antes de editarlos. Hacé clic en un objeto o arrastrá una ventana de selección.'],
+  RECTANG:['Choose two opposite corners to draw a rectangle. Check the resulting dimensions.','Elegí dos esquinas opuestas para dibujar un rectángulo. Comprobá las dimensiones resultantes.'],
+  CIRCLE:['Specify the centre and then the radius of the circle.','Indicá el centro y después el radio del círculo.'],
+  MOVE:['Select the objects to move, specify a base point and then the destination.','Seleccioná los objetos a mover, indicá un punto base y después el destino.'],
+  COPY:['Select the objects to duplicate and specify the base and destination points.','Seleccioná los objetos a duplicar e indicá el punto base y el destino.'],
+  ROTATE:['Select the objects, choose the rotation centre and enter or indicate the angle.','Seleccioná los objetos, elegí el centro de giro e ingresá o indicá el ángulo.'],
+  MIRROR:['Select objects and specify two points on the mirror axis. Review whether to keep the originals.','Seleccioná los objetos e indicá dos puntos del eje de simetría. Revisá si se conservan los originales.'],
+  SCALE:['Select objects and a base point, then specify a scale factor. A factor of two doubles the dimensions.','Seleccioná objetos y un punto base; después indicá un factor de escala. Un factor de dos duplica las dimensiones.'],
+  ERASE:['Select the objects to remove and confirm the operation if prompted. Use Undo if necessary.','Seleccioná los objetos a eliminar y confirmá si se solicita. Usá Deshacer si es necesario.'],
+  FILLET:['Set the desired rounding radius and select the two compatible objects. Check the junction.','Indicá el radio de redondeo y seleccioná los dos objetos compatibles. Revisá la unión.'],
+  UNDO:['Undo the latest drawing edit. Check the result before continuing.','Deshacé la última edición del dibujo. Comprobá el resultado antes de continuar.'],
+  REDO:['Restore an edit that was undone, when the history permits it.','Recuperá una edición deshecha cuando el historial lo permita.'],
+  ZOOMEXTENTS:['Fit the drawing geometry into the available viewport without changing its real dimensions.','Ajustá la geometría del dibujo al espacio visible sin cambiar sus dimensiones reales.'],
+  AUDIT:['Inspect the drawing for invalid geometry and missing references. Review the report before accepting repairs.','Revisá la geometría inválida y las referencias faltantes. Leé el informe antes de aceptar reparaciones.'],
+  SIMPLE:['Switch between the full workspace and the minimal floating toolbar with Control zero or Command zero on Mac.','Alterná entre el entorno completo y la barra flotante mínima con Control cero o Comando cero en Mac.'],
+  ARQASSIST:['Open ArqAssist and describe the room, dimensions or block you need. Review the proposal before inserting it.','Abrí ArqAssist y describí el ambiente, las dimensiones o el bloque que necesitás. Revisá la propuesta antes de insertarla.']
+ });
+ function localGuideVoice(voices,lang){
+  const code=lang.toLowerCase().split('-')[0];
+  return voices.find(v=>v.localService===true&&v.lang?.toLowerCase()===lang.toLowerCase())||voices.find(v=>v.localService===true&&v.lang?.toLowerCase().split('-')[0]===code)||null;
+ }
+ let guideDialog=null,guideUtterance=null;
+ function openVoiceGuide(){
+  if(!guideDialog){
+   const dlg=document.createElement('dialog');dlg.id='cadVoiceGuide';dlg.setAttribute('aria-label','Blackline Voice Guide');
+   dlg.style.cssText='width:min(440px,calc(100vw - 32px));padding:16px;border:1px solid #7c838a;border-radius:12px;background:#202326;color:#f2f5f7;font:14px Arial,sans-serif';
+   dlg.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><strong>Blackline Voice Guide</strong><button type="button" data-guide="close" aria-label="Close">×</button></div><div style="display:grid;gap:10px;margin-top:14px"><label>Command <select data-guide="command"></select></label><label>Language <select data-guide="language"><option value="en-US">English</option><option value="es-AR">Español</option></select></label><p data-guide="lesson" style="line-height:1.5;margin:4px 0;min-height:65px"></p><label>Speed <input data-guide="rate" type="range" min="0.7" max="1.3" step="0.1" value="1"></label><label>Volume <input data-guide="volume" type="range" min="0" max="1" step="0.1" value="1"></label><div style="display:flex;gap:8px"><button type="button" data-guide="play">▶ Listen</button><button type="button" data-guide="stop">■ Stop</button></div><small data-guide="status" role="status"></small></div>';
+   const get=k=>dlg.querySelector('[data-guide="'+k+'"]'),command=get('command'),language=get('language'),status=get('status');
+   for(const name of Object.keys(voiceLessons)){const opt=document.createElement('option');opt.value=name;opt.textContent=name;command.append(opt)}
+   const stop=()=>{if(guideUtterance){guideUtterance.onend=null;guideUtterance.onerror=null;window.speechSynthesis?.cancel();guideUtterance=null}};
+   const render=()=>{stop();get('lesson').textContent=voiceLessons[command.value][language.value==='es-AR'?1:0];status.textContent='';};
+   command.addEventListener('change',render);language.addEventListener('change',render);
+   get('play').addEventListener('click',()=>{
+    stop();const synth=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance;
+    const voice=synth&&Utterance&&localGuideVoice(synth.getVoices(),language.value);
+    if(!voice){status.textContent=language.value==='es-AR'?'No hay voz local disponible. Podés leer las instrucciones.':'No local voice available. Read the instructions above.';return;}
+    const u=new Utterance(get('lesson').textContent);guideUtterance=u;u.voice=voice;u.lang=voice.lang;u.rate=Number(get('rate').value);u.volume=Number(get('volume').value);
+    u.onend=()=>{if(guideUtterance===u){guideUtterance=null;status.textContent=''}};
+    u.onerror=()=>{if(guideUtterance===u){guideUtterance=null;status.textContent='Audio unavailable / Audio no disponible'}};
+    status.textContent=language.value==='es-AR'?'Reproduciendo…':'Playing…';try{synth.speak(u)}catch(e){guideUtterance=null;status.textContent='Audio unavailable / Audio no disponible'}
+   });
+   get('stop').addEventListener('click',()=>{stop();status.textContent=''});get('close').addEventListener('click',()=>dlg.close());
+   dlg.addEventListener('close',()=>{stop();status.textContent=''});document.body.append(dlg);guideDialog=dlg;render();
+  }
+  if(!guideDialog.open){if(typeof guideDialog.showModal==='function')guideDialog.showModal();else CORE.toast('Voice Guide dialog is unavailable in this browser');}
+ }
  const items=[
   ['zoomIn','Zoom +','<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M10 7v6M7 10h6"/>',click('zoomIn')],
   ['zoomOut','Zoom −','<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6"/>',click('zoomOut')],
   ['zoomExt','Zoom extents · ZE','<path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><rect x="8" y="8" width="8" height="8" rx="1"/>',run('ZOOMEXTENTS')],
   null,
+  ['simpleSelect','Select','<path d="M4 3v17l5-5 4 7 3-2-4-7 7-1Z"/>',()=>CORE.setTool('select')],
+  ['simpleLine','Line · L','<path d="M4 20 20 4"/>',run('LINE')],
+  ['simplePolyline','Polyline · PL','<path d="M3 18 9 6 15 14 21 4"/>',run('PLINE')],
+  ['simpleWall','Wall','<path d="M3 7h18v10H3zM3 12h18M9 7v5M15 12v5"/>',run('WALLADD')],
   ['text','Text · T','<path d="M5 5h14M12 5v14M9 19h6"/>',run('TEXT')],
   ['dimension','Cota / Dimension · DIM','<path d="M4 5v14M20 5v14M4 12h16m-13-3-3 3 3 3m10-6 3 3-3 3"/>',run('DIM')],
   ['hatch','Hatch · H (patterns & gradient)','<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 10 10 3.5M3.5 16.5 16.5 3.5M7 20.5 20.5 7M13.5 20.5l7-7"/>',run('HATCH')],
-  ['blocks','Blocks · gallery','<rect x="3" y="3" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1"/>',()=>{const b=document.querySelector('[data-tool="blockgallery"]');if(b)b.click();else window.CAD2D_ARQ?.openGallery?.()}],
+  ['blocks','Blocks · gallery','<rect x="3" y="3" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1"/>',()=>{if(window.CAD2D_SIMPLE_WORKSPACE?.active())return window.CAD2D_ARQ?.openGallery?.();const b=document.querySelector('[data-tool="blockgallery"]');if(b)b.click();else window.CAD2D_ARQ?.openGallery?.()}],
   ['pdf','Plot / PDF · Ctrl+P','<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><text x="7.3" y="17" font-size="5.4" font-weight="700" font-family="Arial" fill="currentColor" stroke="none">PDF</text>',run('PLOT')],
   null,
+  ['simple','Simple / full workspace · Ctrl+0 / Cmd+0','<path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><path d="M9 12h6"/>',()=>window.CAD2D_SIMPLE_WORKSPACE?.toggle()],
+  ['voiceGuide','Voice Guide · command explanations','<path d="M3 9v6h4l5 4V5L7 9H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',openVoiceGuide],
   ['arqassist','ARQASSIST · Show / hide architectural AI','<path d="M3 21V5h18v16H3zM3 13h8V5M11 13h10M11 13v4"/><path d="M15 21v-4h6"/>',()=>{const toggle=window.CAD2D_EXTENSIONS?.toggleArchitectureBar;if(toggle)toggle();else CORE.command('ARQASSIST')}]
  ];
  const css=document.createElement('style');
@@ -33,13 +98,17 @@
 :is(#cadQuickBar,#cadArqInstructionBar).qb-min button:not(.qb-handle):not(.qb-toggle),:is(#cadQuickBar,#cadArqInstructionBar).qb-min .qb-sep{display:none}
 .bl-light :is(#cadQuickBar,#cadArqInstructionBar){background:#ffffff;border-color:#9aa6ae}
 .bl-light :is(#cadQuickBar,#cadArqInstructionBar) button{color:#18232b}
-.bl-light :is(#cadQuickBar,#cadArqInstructionBar) button:hover{background:#e6edf2}`;
+ .bl-light :is(#cadQuickBar,#cadArqInstructionBar) button:hover{background:#e6edf2}
+#cadQuickBar button[data-qb^="simple"]:not([data-qb="simple"]){display:none}
+.app.cad-simple-drawing #cadQuickBar button[data-qb^="simple"]{display:grid}
+.app.cad-simple-drawing #cadQuickBar.qb-min button{display:grid}
+#cadQuickBar button[data-qb="simple"][aria-pressed="true"]{background:#3a4046;color:#9adff3}`;
  document.head.append(css);
  const bar=document.createElement('div');bar.id='cadQuickBar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Quick CAD bar');
  const handle=document.createElement('button');handle.className='qb-handle';handle.type='button';handle.title='Drag to move · double-click to collapse';handle.textContent='⠿';bar.append(handle);
  for(const it of items){
   if(!it){const s=document.createElement('span');s.className='qb-sep';bar.append(s);continue}
-  const [id,title,d,fn]=it,b=document.createElement('button');b.type='button';b.dataset.qb=id;b.title=title;b.setAttribute('aria-label',title);b.innerHTML=svg(d);
+  const [id,title,d,fn]=it,b=document.createElement('button');b.type='button';b.dataset.qb=id;if(id==='simple'){b.classList.add('qb-toggle');b.setAttribute('aria-pressed','false')}b.title=title;b.setAttribute('aria-label',title);b.innerHTML=svg(d);
   b.addEventListener('click',e=>{e.stopPropagation();try{fn()}catch(err){CORE.toast(String(err?.message||err))}});bar.append(b);
  }
  wrap.append(bar);
@@ -48,6 +117,7 @@
  let pos=null;try{pos=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  requestAnimationFrame(()=>{if(pos)place(pos[0],pos[1]);else place((wrap.clientWidth-bar.offsetWidth)/2,wrap.clientHeight-bar.offsetHeight-58)});
  window.addEventListener('resize',()=>{const r=[bar.offsetLeft,bar.offsetTop];place(r[0],r[1])});
+ window.addEventListener('cad-simple-workspace-change',()=>{const active=!!window.CAD2D_SIMPLE_WORKSPACE?.active();bar.querySelector('[data-qb="simple"]')?.setAttribute('aria-pressed',String(active));requestAnimationFrame(()=>place(bar.offsetLeft,bar.offsetTop))});
  let drag=null;
  handle.addEventListener('pointerdown',e=>{drag={dx:e.clientX-bar.offsetLeft,dy:e.clientY-bar.offsetTop};handle.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation()});
  handle.addEventListener('pointermove',e=>{if(drag)place(e.clientX-drag.dx,e.clientY-drag.dy)});

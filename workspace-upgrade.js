@@ -9,6 +9,7 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const storageKey='cad2d-workspace-v3';
 const original={left:true,right:false,ribbon:true,quick:false};
 const prefs=Object.assign({},original,read(storageKey,{}));
+let simpleDrawing=false; // Temporary view only; never overwrite the professional workspace preferences.
 const $=id=>doc.getElementById(id);
 const side={left:doc.querySelector('.workspace>.sidebar:not(.rightside)'),right:doc.querySelector('.workspace>.sidebar.rightside')};
 const palettes=Array.from(doc.querySelectorAll('.workspace .cad-palette'));
@@ -19,7 +20,11 @@ function applyPrefs(){
  app.classList.toggle('cad-hide-right',!prefs.right);
  app.classList.toggle('cad-hide-ribbon',!prefs.ribbon);
  app.classList.toggle('cad-hide-quick',!prefs.quick);
- app.classList.toggle('cad-focus',!!prefs.focus);
+ app.classList.toggle('cad-focus',!!prefs.focus||simpleDrawing);
+ app.classList.toggle('cad-simple-drawing',simpleDrawing);
+ $('cadSimpleDrawingButton')?.setAttribute('aria-pressed',String(simpleDrawing));
+ if($('cadSimpleDrawingButton'))$('cadSimpleDrawingButton').textContent=simpleDrawing?'Exit Simple':'Simple';
+ window.dispatchEvent(new Event('cad-simple-workspace-change'));
  $('cadFocusButton')?.setAttribute('aria-pressed',String(!!prefs.focus));
  $('cadFocusButton').textContent=prefs.focus?'⤢ Exit focus':'⛶ Focus';
  doc.querySelectorAll('[data-cad-section]').forEach(ch=>{ch.checked=!!prefs[ch.dataset.cadSection]});
@@ -28,7 +33,7 @@ function applyPrefs(){
 }
 const controls=doc.createElement('div');
 controls.className='cad-workspace-controls';
-controls.innerHTML='<button type="button" class="btn slim cad-full-canvas" id="cadFocusButton" aria-pressed="false" title="Maximum drawing area (F11 within CAD2D)">⛶ Focus</button><button type="button" class="btn slim cad-workspace-toggle" id="cadWorkspaceButton" aria-expanded="false">☷ Workspace</button><button type="button" class="btn slim cad-account-btn" id="cadAccountButton" title="Guest trial and account information">Guest</button>';
+controls.innerHTML='<button type="button" class="btn slim cad-full-canvas" id="cadFocusButton" aria-pressed="false" title="Maximum drawing area (F11 within CAD2D)">⛶ Focus</button><button type="button" class="btn slim" id="cadSimpleDrawingButton" aria-pressed="false" title="Simplified drawing workspace · Ctrl+0 / Cmd+0">Simple</button><button type="button" class="btn slim cad-workspace-toggle" id="cadWorkspaceButton" aria-expanded="false">☷ Workspace</button><button type="button" class="btn slim cad-account-btn" id="cadAccountButton" title="Guest trial and account information">Guest</button>';
 const right=doc.querySelector('.brandbar>.right');
 right?.parentElement.insertBefore(controls,right);
 const menu=doc.createElement('section');
@@ -73,12 +78,33 @@ palettes.forEach((panel,index)=>{
 });
 function closeMenu(){menu.hidden=true;$('cadWorkspaceButton').setAttribute('aria-expanded','false')}
 $('cadWorkspaceButton').addEventListener('click',()=>{menu.hidden=!menu.hidden;$('cadWorkspaceButton').setAttribute('aria-expanded',String(!menu.hidden))});
-$('cadFocusButton').addEventListener('click',()=>{prefs.focus=!prefs.focus;applyPrefs()});
+$('cadFocusButton').addEventListener('click',()=>{if(simpleDrawing)simpleDrawing=false;else prefs.focus=!prefs.focus;applyPrefs()});
+function setSimpleDrawing(on){simpleDrawing=!!on;closeMenu();applyPrefs()}
+$('cadSimpleDrawingButton').addEventListener('click',()=>setSimpleDrawing(!simpleDrawing));
+// The existing floating QuickBar is the only permanent control in Simple mode.
+window.CAD2D_SIMPLE_WORKSPACE=Object.freeze({active:()=>simpleDrawing,toggle:()=>setSimpleDrawing(!simpleDrawing)});
+function isSimpleShortcut(event){
+ return (event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&(event.key==='0'||event.code==='Numpad0');
+}
+// Capture before ordinary CAD key handlers and suppress browser zoom reset when possible.
+window.addEventListener('keydown',event=>{
+ if(!isSimpleShortcut(event)||!app.getClientRects().length)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ if(!event.repeat)setSimpleDrawing(!simpleDrawing);
+},true);
+const simpleCSS=doc.createElement('style');simpleCSS.textContent=`
+.app.cad-simple-drawing{grid-template-rows:0 0 0 minmax(0,1fr) 0 0!important;gap:0!important}
+.app.cad-simple-drawing :is(.brandbar,.tabbar,.ribbon-shell,.cmd,.status,#ribbonSizer,.bl-icon-rail,#cadFloatingTools,.cad-palette.floating,.canvas-overlay,#modelScaleBadge){display:none!important}
+.app.cad-simple-drawing .workspace{grid-template-columns:minmax(0,1fr)!important;min-height:0;background:#000!important}
+.app.cad-simple-drawing #canvasWrap{background:#000!important}
+.app.cad-simple-drawing #cadQuickBar{display:flex!important;visibility:visible!important;max-width:calc(100% - 8px);overflow-x:auto;scrollbar-width:none}
+body:has(.app.cad-simple-drawing)>.cad-palette.floating{display:none!important}
+`;doc.head.append(simpleCSS);
 menu.addEventListener('click',event=>{
  const action=event.target.closest('[data-cad-action]')?.dataset.cadAction;
- if(action==='focus'){prefs.focus=!prefs.focus;applyPrefs();closeMenu()}
+ if(action==='focus'){if(simpleDrawing)simpleDrawing=false;else prefs.focus=!prefs.focus;applyPrefs();closeMenu()}
  if(action==='reset'){
-  prefs.left=true;prefs.right=false;prefs.ribbon=true;prefs.quick=false;prefs.focus=false;
+  simpleDrawing=false;prefs.left=true;prefs.right=false;prefs.ribbon=true;prefs.quick=false;prefs.focus=false;
   $('resetWorkspace')?.click();
   hiddenPalettes.clear();store(paletteHiddenKey,[]);
   paletteInputs.forEach(([input,p])=>{input.checked=true;p.hidden=false});
@@ -90,7 +116,7 @@ doc.addEventListener('pointerdown',event=>{if(!menu.hidden&&!menu.contains(event
 doc.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&!menu.hidden)closeMenu();
  if(event.key==='F11'&&!(event.target instanceof HTMLInputElement)&&!(event.target instanceof HTMLTextAreaElement)){
-  event.preventDefault();prefs.focus=!prefs.focus;applyPrefs();
+  event.preventDefault();if(simpleDrawing)simpleDrawing=false;else prefs.focus=!prefs.focus;applyPrefs();
  }
 });
 applyPrefs();
@@ -100,7 +126,7 @@ const geometryKey='cad2d-palette-geometries-v1';
 let positions=read(geometryKey,{});
 let restoring=true;
 function capturePalette(panel){
- if(restoring)return;
+ if(restoring||simpleDrawing||!panel.getClientRects().length)return;
  const id=panel.dataset.palette;
  if(!id)return;
  const isFloating=panel.classList.contains('floating');
