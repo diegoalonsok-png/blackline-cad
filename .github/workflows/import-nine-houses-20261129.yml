@@ -1,0 +1,69 @@
+name: Import verified nine house DXFs
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-nine-houses-20261129.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: architecture-r2-sync
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.ARCHITECTURE_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.ARCHITECTURE_R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      R2_BUCKET: ${{ vars.ARCHITECTURE_R2_BUCKET }}
+      AWS_DEFAULT_REGION: auto
+      MPLBACKEND: Agg
+      REQUIRE_ALL_READY: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install boto3 ezdxf matplotlib Pillow
+      - name: Verify exact staged nine-house archive before any write
+        run: |
+          python - <<'PY'
+          import boto3, hashlib, os, json, zipfile, io, pathlib
+          expected='fcdf07eceeaa8e33cb91ae75103df0c96307080d9fe1cbabab467cf4cf2e1d28'
+          bucket=os.environ['R2_BUCKET']
+          assert bucket=='blackline-cad-library'
+          s3=boto3.client('s3',endpoint_url='https://'+os.environ['R2_ACCOUNT']+'.r2.cloudflarestorage.com')
+          staging='incoming/blackline_ready_package.zip'
+          obj=s3.get_object(Bucket=bucket,Key=staging)
+          if obj['ContentLength'] != 283047: raise SystemExit('Staged ZIP has a different size: no catalogue change')
+          data=obj['Body'].read()
+          if hashlib.sha256(data).hexdigest()!=expected: raise SystemExit('Staged ZIP differs: no catalogue change')
+          with zipfile.ZipFile(io.BytesIO(data)) as z:
+              assert z.testzip() is None
+              rows=json.loads(z.read('blackline_ready/manifests/block_catalog.json'))['items']
+              assert len(rows)==9 and len({r['id'] for r in rows})==9
+              assert all(r['id'].startswith('casas-20261129-') and r['category']=='house' and r['dwg'].endswith('.dxf') for r in rows)
+          target=pathlib.Path(os.environ['RUNNER_TEMP'])/'nine-houses.zip'
+          target.write_bytes(data)
+          with open(os.environ['GITHUB_ENV'],'a') as env: env.write('PACKAGE_FILE='+str(target)+'\n')
+          print('Verified exact package: nine DXF houses')
+          PY
+      - name: Import CAD and render miniatures using existing importer
+        run: python scripts/import-r2-cad-blocks.py
+      - name: Verify nine catalogue records and objects
+        run: |
+          python - <<'PY'
+          import boto3, json, os, zipfile
+          s3=boto3.client('s3',endpoint_url='https://'+os.environ['R2_ACCOUNT']+'.r2.cloudflarestorage.com')
+          bucket=os.environ['R2_BUCKET']
+          with zipfile.ZipFile(os.environ['PACKAGE_FILE']) as z:
+              expected={r['id'] for r in json.loads(z.read('blackline_ready/manifests/block_catalog.json'))['items']}
+          rows=json.loads(s3.get_object(Bucket=bucket,Key='assets/user-cad/v1/catalog.json')['Body'].read())['items']
+          found={r['id']:r for r in rows if r['id'] in expected and r.get('status')=='ready'}
+          assert set(found)==expected
+          for row in found.values():
+              for field in ('dxf','preview'): assert s3.head_object(Bucket=bucket,Key=row[field])['ContentLength']>0
+          print('9/9 catalogue records and files confirmed in R2')
+          PY
