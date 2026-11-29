@@ -6,23 +6,36 @@
 </style>
 <main><h1>BLACKLINE STRUCTURAL</h1><small>Laboratorio independiente · fase 1 · SI</small>
 <p><strong>Experimental, no apto para dimensionamiento ni ejecución.</strong> Análisis elástico de una viga simplemente apoyada, de rigidez constante. No incluye peso propio automático, combinaciones reglamentarias, armaduras ni comprobaciones de seguridad.</p>
-<form id="f" class="panel"><div class="fields">
+<form id="f" class="panel"><label>Unidades de fuerza <select id="forceUnit" name="unit"><option value="kN">Kilonewton (kN)</option><option value="tf">Tonelada-fuerza (tf)</option></select></label><p><small>1 tf = 9,80665 kN. La tonelada de masa (t) no es una fuerza. E permanece en kN/m²; longitud en m.</small></p><div class="fields">
 <label>Luz (m)<input name="L" type="number" step="any" min="0.000001" value="6" required></label>
-<label>Carga distribuida total (kN/m)<input name="w" type="number" step="any" min="0" value="12" required></label>
+<label>Carga distribuida total (<span id="wunit">kN</span>/m)<input name="w" type="number" step="any" min="0" value="12" required></label>
 <label>Módulo E (kN/m²)<input name="E" type="number" step="any" min="0.000001" value="30000000" required></label>
 <label>Inercia I (m⁴)<input name="I" type="number" step="any" min="0.000000001" value="0.002" required></label>
-<label>Carga puntual opcional (kN)<input name="P" type="number" step="any" min="0" value="0" required></label>
+<label>Carga puntual opcional (<span id="punit">kN</span>)<input name="P" type="number" step="any" min="0" value="0" required></label>
 <label>Posición desde apoyo izquierdo (m)<input name="x" type="number" step="any" min="0" value="3" required></label>
 </div><button type="submit">Resolver ejemplo elástico</button></form>
-<section class="panel" aria-live="polite"><h2>Resultados analíticos</h2><pre id="out">Introduzca los datos y resuelva.</pre><svg id="plot" viewBox="0 0 640 180" role="img" aria-label="Diagrama de momento flector"></svg><p><small>Curva normalizada de momento flector, sin escala vertical fija. Las unidades del resultado son explícitas.</small></p></section>
-</main><script src="struct-core.js"></script><script>
+<section class="panel" aria-live="polite"><h2>Resultados analíticos</h2><pre id="out">Introduzca los datos y resuelva.</pre><h3>Corte V</h3><svg id="shear" viewBox="0 0 640 180" role="img" aria-label="Diagrama de esfuerzo cortante"></svg><h3>Momento M</h3><svg id="plot" viewBox="0 0 640 180" role="img" aria-label="Diagrama de momento flector"></svg><h3>Deformación elástica</h3><svg id="deflection" viewBox="0 0 640 180" role="img" aria-label="Diagrama de deformación"></svg><p><small>Escalas verticales independientes. Corte positivo hacia arriba; momento positivo y flecha descendente hacia abajo. Resultados exclusivamente elásticos.</small></p></section>
+</main><script src="struct-core.js"></script><script src="struct-mechanics.js"></script><script>
 'use strict';
-const f=document.getElementById('f'),out=document.getElementById('out'),plot=document.getElementById('plot');
-f.addEventListener('submit',e=>{e.preventDefault();plot.replaceChildren();out.textContent='';
-try{const d=new FormData(f),n=k=>Number(d.get(k)),P=n('P'),L=n('L'),r=BlacklineStructural.solveBeam({support:'simple',length:L,E:n('E'),I:n('I'),uniformLoad:n('w'),pointLoads:P?[{x:n('x'),P}]:[]}),fmt=v=>v.toLocaleString('es',{maximumFractionDigits:6});
-out.textContent=['Reacción izquierda: '+fmt(r.reactions.left)+' kN','Reacción derecha: '+fmt(r.reactions.right)+' kN','Momento máximo: '+fmt(r.maxMoment.moment)+' kN·m','Posición del máximo: '+fmt(r.maxMoment.x)+' m','Flecha en el centro: '+fmt(r.at(L/2).deflection*1000)+' mm (no necesariamente máxima)','Modelo: elástico lineal; EI constante.'].join('\n');
-const make=(tag,attrs)=>{const p=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))p.setAttribute(k,v);plot.append(p);};
-make('path',{d:'M20 25H620',stroke:'#a8b9c5',fill:'none'});const pts=[...r.samples,r.maxMoment].sort((a,b)=>a.x-b.x);const scale=r.maxMoment.moment||1;make('polyline',{points:pts.map(p=>(20+600*p.x/L)+','+(25+130*p.moment/scale)).join(' '),stroke:'#76c5e1','stroke-width':2,fill:'none'});
+const f=document.getElementById('f'),out=document.getElementById('out'),plots=['shear','plot','deflection'].map(id=>document.getElementById(id)),units=document.getElementById('forceUnit'),U=BlacklineMechanics;
+let previous='kN';
+units.addEventListener('change',()=>{const unit=units.value;for(const name of ['w','P']){const el=f.elements[name];if(el.value!==''&&Number.isFinite(Number(el.value)))el.value=String(U.fromKN(U.toKN(Number(el.value),previous),unit));}previous=unit;document.getElementById('wunit').textContent=unit;document.getElementById('punit').textContent=unit;plots.forEach(p=>p.replaceChildren());out.textContent='Unidades cambiadas. Resuelva nuevamente.';});
+const fmt=v=>v.toLocaleString('es',{maximumFractionDigits:6});
+function plotDiagram(svg,points,L,unit,down){
+ const make=(tag,attrs,label)=>{const p=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))p.setAttribute(k,v);if(label!==undefined)p.textContent=label;svg.append(p);};
+ const peak=Math.max(...points.map(p=>Math.abs(p.y))),scale=peak||1,Y=y=>90+(down?1:-1)*60*y/scale;
+ make('path',{d:'M36 90H604',stroke:'#a8b9c5',fill:'none'});
+ make('polyline',{points:points.map(p=>(36+568*p.x/L)+','+Y(p.y)).join(' '),stroke:'#76c5e1','stroke-width':2,fill:'none'});
+ make('text',{x:36,y:18,fill:'#e0e9ef','font-size':12},'Escala ±'+fmt(peak)+' '+unit);
+ make('text',{x:36,y:169,fill:'#c6d0d8','font-size':12},'0 m');
+ make('text',{x:604,y:169,fill:'#c6d0d8','font-size':12,'text-anchor':'end'},fmt(L)+' m');
+}
+f.addEventListener('submit',e=>{e.preventDefault();plots.forEach(p=>p.replaceChildren());out.textContent='';
+try{const d=new FormData(f),n=k=>Number(d.get(k)),P=n('P'),L=n('L'),unit=units.value,conv=v=>U.fromKN(v,unit),r=BlacklineStructural.solveBeam({support:'simple',length:L,E:n('E'),I:n('I'),uniformLoad:U.toKN(n('w'),unit),pointLoads:P?[{x:n('x'),P:U.toKN(P,unit)}]:[]});
+out.textContent=['Reacción izquierda: '+fmt(conv(r.reactions.left))+' '+unit,'Reacción derecha: '+fmt(conv(r.reactions.right))+' '+unit,'Momento máximo: '+fmt(conv(r.maxMoment.moment))+' '+unit+'·m','Posición del máximo: '+fmt(r.maxMoment.x)+' m','Flecha en el centro: '+fmt(r.at(L/2).deflection*1000)+' mm (no necesariamente máxima)','Modelo: elástico lineal; EI constante.'].join('\n');
+const x0=n('x'),stations=[...new Set([...r.samples.map(p=>p.x),r.maxMoment.x,...(P?[x0]:[])])].sort((a,b)=>a-b);
+const shear=stations.flatMap(x=>P&&x===x0?[{x,y:conv(r.at(x,'left').shear)},{x,y:conv(r.at(x,'right').shear)}]:[{x,y:conv(r.at(x).shear)}]);
+plotDiagram(plots[0],shear,L,unit,false);plotDiagram(plots[1],stations.map(x=>({x,y:conv(r.at(x).moment)})),L,unit+'·m',true);plotDiagram(plots[2],stations.map(x=>({x,y:r.at(x).deflection*1000})),L,'mm',true);
 }catch(err){out.textContent='Cálculo rechazado: '+err.message;}
 });
 </script></html>
