@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {parcel,findFootprints}=require('../architecture/site-intelligence.js');
+const rectangle=[[0,0],[20,0],[20,30],[0,30]];
+test('closed and reversed parcel area, no mutation',()=>{const p=[...rectangle,rectangle[0]],before=structuredClone(p);assert.equal(parcel(p).area,600);assert.equal(parcel([...p].reverse()).area,600);assert.deepEqual(p,before)});
+test('invalid boundaries rejected',()=>{for(const p of [[[0,0],[10,10],[0,10],[10,0]],[[0,0],[0,0],[1,1]],[[0,0],[5,0],[2,0],[2,5]],[[0,0],[10,0],[NaN,10]]])assert.throws(()=>parcel(p))});
+test('150 m2 footprint fits rectangular parcel without rescaling',()=>{const r=findFootprints(rectangle,10,15);assert.equal(r.status,'candidate-found');assert.equal(r.candidates.length,3);for(const c of r.candidates){assert.equal(c.area,150);assert.ok(c.x>0&&c.y>0&&c.x+c.width<20&&c.y+c.depth<30)}});
+test('concave notch never crossed even if corner-only test would pass',()=>{const p=[[0,0],[20,0],[20,20],[12,20],[12,7],[8,7],[8,20],[0,20]];const r=findFootprints(p,9,9);assert.equal(r.status,'no-candidate-found');const q=findFootprints(p,5,10);assert.ok(q.candidates.length);for(const c of q.candidates)assert.ok(c.x+c.width<8||c.x>12||c.y+c.depth<7)});
+test('narrow parcel can select rotated footprint',()=>{const r=findFootprints([[0,0],[8,0],[8,20],[0,20]],12,6);assert.ok(r.candidates.length);assert.ok(r.candidates.every(c=>c.rotation===90))});
+test('oversized footprint reports no sampled candidate, not proven infeasibility',()=>{const r=findFootprints(rectangle,35,40);assert.equal(r.status,'no-candidate-found');assert.equal(r.candidates.length,0);assert.match(r.limitations[0],/not proof/);assert.throws(()=>findFootprints(rectangle,Infinity,5))});
