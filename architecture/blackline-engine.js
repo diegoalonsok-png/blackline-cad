@@ -1019,11 +1019,15 @@ function houseBrief(raw){
   .replace(/\bliving[- ]comedor\b/g,'living').replace(/\bestar\b/g,'living').replace(/\bcocina[- ]comedor\b/g,'cocina');
  const area=s.match(/\b(\d{2,3}(?:[.,]\d+)?)\s*(?:m2|m²|mts2|mts\.?|metros cuadrados|metros|m)\b(?!\s*(?:x|×|por))/);
  const target=area?Number(area[1].replace(',','.')):null;
- const bathsM=s.match(/\b(\d|un|una|dos|tres)\s+banos?\b/);const baths=bathsM?Number(numberWords[bathsM[1]]||bathsM[1]):1;
- const bedM=s.match(/\b(\d|un|una|dos|tres|cuatro|cinco|seis)\s+(?:habitaciones?|dormitorios?)\b/);const bedrooms=bedM?Number(numberWords[bedM[1]]||bedM[1]):null;
+ const bathsM=s.match(/\b(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte)\s+banos?\b/);const baths=bathsM?Number(numberWords[bathsM[1]]||bathsM[1]):1;
+ const bedM=s.match(/\b(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte)\s+(?:habitaciones?|dormitorios?)\b/);const bedrooms=bedM?Number(numberWords[bedM[1]]||bedM[1]):null;
  if(!target&&baths<2)return null; // sin superficie ni varios baños, el motor normal ya lo entiende
  if(!bedrooms&&!/\b(?:habitaciones?|dormitorios?)\b/.test(s))return null;
- return {target:target&&target>=25&&target<=600?target:null,bedrooms:Math.max(1,Math.min(6,bedrooms||2)),baths:Math.max(1,Math.min(2,baths)),
+ if(baths<1||baths>2)throw Error('El generador por superficie admite de uno a dos baños; no se reducirá la cantidad solicitada.');
+ if(bedrooms!==null&&(bedrooms<1||bedrooms>6))throw Error('El generador por superficie admite de uno a seis dormitorios; no se reducirá la cantidad solicitada.');
+ if(target!==null&&(target<25||target>600))throw Error('Superficie objetivo fuera del rango de 25 a 600 m².');
+ if(/\b(?:dos plantas|planta alta|garage|garaje|cochera|pileta|piscina|patio|jardin|vestidor|en suite|privad[oa]s?|escaleras?|pasamanos|cortes?|vistas?|fachadas?|lavaderos?|toilettes?)\b/.test(s))throw Error('El programa incluye ambientes o entregables aún no soportados por el generador de vivienda por superficie; no se omitirán.');
+ return {target,bedrooms:bedrooms||2,baths,
   variants:/\b(?:versiones|variantes|alternativas)\b/.test(s)?3:1};
 }
 function houseByArea(h){
