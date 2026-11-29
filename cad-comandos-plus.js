@@ -268,19 +268,31 @@ reg(['STATUS','ESTADO','TIME','TIEMPO'],()=>{
   '<tr><td>Bloques definidos</td><td>'+Object.keys(st.blocks||{}).length+'</td></tr><tr><td>Objetos ocultos</td><td>'+st.entities.filter(e=>e.cadHidden).length+'</td></tr>'+
   '<tr><td>Ahora</td><td>'+new Date().toLocaleString('es-AR')+'</td></tr><tr><th colspan=2 style="text-align:left;padding-top:8px">Objetos por tipo · '+st.entities.length+'</th></tr>'+rows+'</table>');
 });
-reg(['AUDIT','AUDITAR','REVISAR'],()=>{
- const st=S(),bad=[],fin=v=>v===undefined||(v&&Number.isFinite(v.x)&&Number.isFinite(v.y));
+function inspectDrawingAudit(st){
+ const bad=[],orphan=[],layers=new Set(st.layers.map(l=>l.id));
+ const point=p=>!!p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
  for(const e of st.entities){
-  let ok=fin(e.a)&&fin(e.b)&&fin(e.c)&&fin(e.p)&&(!e.pts||e.pts.every(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y)));
-  if(['circle','arc'].includes(e.type)&&!(e.r>0))ok=false;
-  if(e.type==='blockRef'&&!st.blocks?.[e.blockName])ok=false;
-  if(e.type==='line'&&ok&&CORE.dist(e.a,e.b)===0)ok=false;
-  if(!st.layers.some(l=>l.id===e.layer)){e.layer='0'}
+  if(!e||typeof e!=='object'){bad.push(e);continue;}
+  let ok=['a','b','c','p'].every(k=>e[k]===undefined||point(e[k]));
+  if(e.pts!==undefined)ok=ok&&Array.isArray(e.pts)&&e.pts.every(point);
+  if(['circle','arc'].includes(e.type))ok=ok&&point(e.c)&&Number.isFinite(e.r)&&e.r>0;
+  if(e.type==='arc')ok=ok&&Number.isFinite(e.a0)&&Number.isFinite(e.a1);
+  if(e.type==='line')ok=ok&&point(e.a)&&point(e.b)&&(e.a.x!==e.b.x||e.a.y!==e.b.y);
+  if(e.type==='blockRef'&&!Object.prototype.hasOwnProperty.call(st.blocks||{},e.blockName))ok=false;
   if(!ok)bad.push(e);
+  else if(!layers.has(e.layer))orphan.push(e);
  }
- if(!bad.length)return CORE.toast('AUDITAR: '+st.entities.length+' objetos revisados · sin errores');
- if(!window.confirm('AUDITAR: '+bad.length+' objeto(s) dañados (coordenadas inválidas, líneas de largo cero o bloques sin definición). ¿Eliminarlos? Ctrl+Z deshace.'))return;
- CORE.saveHistory();const ids=new Set(bad.map(e=>e.id));st.entities=st.entities.filter(e=>!ids.has(e.id));CORE.updateAll();CORE.toast('AUDITAR: '+bad.length+' objeto(s) corregidos');
+ return {bad,orphan,hasDefault:layers.has('0')};
+}
+reg(['AUDIT','AUDITAR','REVISAR'],()=>{
+ const st=S(),{bad,orphan,hasDefault}=inspectDrawingAudit(st);
+ if(!bad.length&&!orphan.length)return CORE.toast('AUDITAR: '+st.entities.length+' objetos revisados · sin errores');
+ if(orphan.length&&!hasDefault)return CORE.toast('AUDITAR: falta la capa 0; no se modificó el dibujo.');
+ if(!window.confirm('AUDITAR: '+bad.length+' objeto(s) dañados y '+orphan.length+' con capa inexistente. ¿Eliminar dañados y reasignar capas a 0? Ctrl+Z deshace.'))return;
+ CORE.saveHistory();
+ const damaged=new Set(bad);st.entities=st.entities.filter(e=>!damaged.has(e));
+ for(const e of orphan)e.layer='0';
+ CORE.updateAll();CORE.toast('AUDITAR: '+bad.length+' eliminados · '+orphan.length+' capas corregidas');
 });
 /* ---------- COTA DE LONGITUD DE ARCO (DIMARC) ---------- */
 function dimTextH(){const st=S(),ds=st.dimStyles?.[st.activeDimStyle];const h=Number(ds?.textHeight||ds?.height||0);return h>0?h:.20*f()}
