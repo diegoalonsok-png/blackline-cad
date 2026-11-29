@@ -1,0 +1,34 @@
+{
+  "method": "Local CPU execution, PyTorch 2.10.0, synthetic bilingual templates; intent classification only",
+  "runs": [
+    {
+      "train_examples": 564,
+      "epochs": 100,
+      "accuracy": 0.7083333
+    },
+    {
+      "train_examples": 564,
+      "epochs": 100,
+      "accuracy": 0.9583333
+    },
+    {
+      "train_examples": 672,
+      "epochs": 100,
+      "accuracy": 1
+    }
+  ],
+  "final": {
+    "train_templates": 56,
+    "development_templates": 24,
+    "development_examples": 96,
+    "development_correct": 96,
+    "additional_manual_checks": 16,
+    "additional_manual_correct": 16,
+    "limitations": [
+      "Development set was used during refinement; not an independent final benchmark.",
+      "Synthetic variants share templates and are not 672 independently authored requests.",
+      "Does not extract dimensions or generate geometry; not connected to production browser.",
+      "Bare category terms route to catalogue; generation commands are distinct."
+    ]
+  }
+}
