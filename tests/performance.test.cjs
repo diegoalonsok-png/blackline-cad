@@ -78,3 +78,19 @@ test('spatial index with extreme finite coordinates matches linear search',()=>{
  const box={minX:-Number.MAX_VALUE,maxX:0,minY:0,maxY:63};
  assert.deepEqual(query(box),items.filter(e=>overlap(basicBounds(e),box)));
 });
+
+test('100000 synthetic CAD entities: viewport index agrees with linear reference',()=>{
+ const {spatialIndex,overlap}=require('../cad-performance.js'),{performance}=require('node:perf_hooks');
+ const start=performance.now();
+ const items=Array.from({length:100000},(_,i)=>({type:'line',id:i,a:{x:i%400,y:Math.floor(i/400)},b:{x:i%400+.4,y:Math.floor(i/400)+.4}}));
+ const a=performance.now(),query=spatialIndex(items,basicBounds),b=performance.now(),times=[];
+ for(let i=0;i<20;i++){
+  const box={minX:(i*29)%390,minY:(i*19)%240,maxX:(i*29)%390+9,maxY:(i*19)%240+9};
+  const t=performance.now(),actual=query(box);times.push(performance.now()-t);
+  const expected=items.filter(e=>overlap(basicBounds(e),box));
+  assert.deepEqual(actual.map(e=>e.id),expected.map(e=>e.id));
+ }
+ times.sort((x,y)=>x-y);
+ assert.equal(items.length,100000);
+ console.log('CAD synthetic capacity: '+JSON.stringify({entities:items.length,queries:times.length,fixtureMs:Math.round(a-start),indexMs:Math.round(b-a),queryMedianMs:times[10],queryMaxMs:times.at(-1),node:process.version,platform:process.platform,heapUsedBytes:process.memoryUsage().heapUsed}));
+});

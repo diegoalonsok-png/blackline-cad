@@ -11,7 +11,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const findChrome=()=>['google-chrome','google-chrome-stable','chromium','chromium-browser']
  .map(bin=>spawnSync('which',[bin],{encoding:'utf8'})).find(r=>r.status===0)?.stdout.trim();
 
-test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and BIM workflow', {timeout:90000},async t=>{
+test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site, BIM and section bridge workflow', {timeout:90000},async t=>{
  const chrome=findChrome();
  if(!chrome){t.skip('Chrome not installed on the test runner');return;}
  const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'cad2d-browser-'));
@@ -176,6 +176,13 @@ test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and
   assert.ok(Math.abs(siteBim.siteArea-600)<1e-6);
   assert.ok(Math.abs(siteBim.bimArea-siteBim.siteArea)<1e-6,'site and native BIM must agree on area and units');
   assert.equal(await snapshot(),beforeSite,'site analysis and BIM inventory must not edit drawing');
+
+  // Exercise the production receiver of the 3D section bridge with a known
+  // rectangular wall section (0.20 x 2.60 m); no renderer or real cut asserted.
+  const section=await evaluate("(()=>{const c=CAD2D_CORE,s=c.state,b=window.BlacklineCAD3DBridge,prior=new Map(s.entities.map(e=>[e.id,JSON.stringify(e)]));if(!b?.addSection)throw Error('missing section bridge');const result=b.addSection({title:'Integration section fixture',axis:'x',loops:[{pts:[[0,0],[.2,0],[.2,2.6],[0,2.6]],closed:true,kind:'cut',fill:true,holes:[]}],levels:[0,2.6],openings:[],toLayout:false});const added=s.entities.filter(e=>!prior.has(e.id));const k=c.U[s.unit]/1000,contours=added.filter(e=>e.type==='polyline'&&e.closed&&e.pts?.length>=4).map(e=>{const xs=e.pts.map(p=>p.x),ys=e.pts.map(p=>p.y);return [(Math.max(...xs)-Math.min(...xs))*k,(Math.max(...ys)-Math.min(...ys))*k]});return {count:added.length,contours,preserved:[...prior].every(([id,v])=>s.entities.some(e=>e.id===id&&JSON.stringify(e)===v)),reported:result?.count??null}})()");
+  assert.ok(section.count>0,'section receiver creates editable drawing entities');
+  assert.ok(section.contours.some(([w,h])=>Math.abs(w-.2)<1e-6&&Math.abs(h-2.6)<1e-6),'section dimensions survive model-to-drawing conversion: '+JSON.stringify(section));
+  assert.equal(section.preserved,true,'existing project geometry remains unchanged');
  }finally{
   ws?.close();browser.kill('SIGKILL');await new Promise(resolve=>server.close(resolve));
   try{fs.rmSync(temp,{recursive:true,force:true,maxRetries:10,retryDelay:100})}catch(error){console.warn('Chrome test cleanup: '+error.message)}
