@@ -20,6 +20,21 @@
   BLOCKS:['Open the block library, choose a symbol and specify its insertion point. Review dimensions and rotation when available.','Abrí la biblioteca de bloques, elegí un símbolo e indicá su punto de inserción. Revisá dimensiones y giro cuando estén disponibles.'],
   EXTRUDE:['In the 3D workspace, select a suitable closed profile and specify its extrusion height. Check the resulting solid.','En el espacio 3D, seleccioná un perfil cerrado adecuado e indicá la altura de extrusión. Revisá el sólido obtenido.'],
   SUBTRACT:['In the 3D workspace, select the solid to keep and the cutting solid. Review the preview before confirming subtraction.','En el espacio 3D, seleccioná el sólido que querés conservar y el sólido de corte. Revisá la vista previa antes de confirmar la sustracción.'],
+  SELECT:['Use selection to choose existing objects before editing. Click an object or drag a selection window.','Usá Seleccionar para elegir objetos existentes antes de editarlos. Hacé clic en un objeto o arrastrá una ventana de selección.'],
+  RECTANG:['Choose two opposite corners to draw a rectangle. Check the resulting dimensions.','Elegí dos esquinas opuestas para dibujar un rectángulo. Comprobá las dimensiones resultantes.'],
+  CIRCLE:['Specify the centre and then the radius of the circle.','Indicá el centro y después el radio del círculo.'],
+  MOVE:['Select the objects to move, specify a base point and then the destination.','Seleccioná los objetos a mover, indicá un punto base y después el destino.'],
+  COPY:['Select the objects to duplicate and specify the base and destination points.','Seleccioná los objetos a duplicar e indicá el punto base y el destino.'],
+  ROTATE:['Select the objects, choose the rotation centre and enter or indicate the angle.','Seleccioná los objetos, elegí el centro de giro e ingresá o indicá el ángulo.'],
+  MIRROR:['Select objects and specify two points on the mirror axis. Review whether to keep the originals.','Seleccioná los objetos e indicá dos puntos del eje de simetría. Revisá si se conservan los originales.'],
+  SCALE:['Select objects and a base point, then specify a scale factor. A factor of two doubles the dimensions.','Seleccioná objetos y un punto base; después indicá un factor de escala. Un factor de dos duplica las dimensiones.'],
+  ERASE:['Select the objects to remove and confirm the operation if prompted. Use Undo if necessary.','Seleccioná los objetos a eliminar y confirmá si se solicita. Usá Deshacer si es necesario.'],
+  FILLET:['Set the desired rounding radius and select the two compatible objects. Check the junction.','Indicá el radio de redondeo y seleccioná los dos objetos compatibles. Revisá la unión.'],
+  UNDO:['Undo the latest drawing edit. Check the result before continuing.','Deshacé la última edición del dibujo. Comprobá el resultado antes de continuar.'],
+  REDO:['Restore an edit that was undone, when the history permits it.','Recuperá una edición deshecha cuando el historial lo permita.'],
+  ZOOMEXTENTS:['Fit the drawing geometry into the available viewport without changing its real dimensions.','Ajustá la geometría del dibujo al espacio visible sin cambiar sus dimensiones reales.'],
+  AUDIT:['Inspect the drawing for invalid geometry and missing references. Review the report before accepting repairs.','Revisá la geometría inválida y las referencias faltantes. Leé el informe antes de aceptar reparaciones.'],
+  SIMPLE:['Switch between the full workspace and the minimal floating toolbar with Control zero or Command zero on Mac.','Alterná entre el entorno completo y la barra flotante mínima con Control cero o Comando cero en Mac.'],
   ARQASSIST:['Open ArqAssist and describe the room, dimensions or block you need. Review the proposal before inserting it.','Abrí ArqAssist y describí el ambiente, las dimensiones o el bloque que necesitás. Revisá la propuesta antes de insertarla.']
  });
  function localGuideVoice(voices,lang){
