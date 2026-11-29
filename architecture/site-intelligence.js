@@ -115,5 +115,13 @@
    return {family,...result};
   });
  }
- return Object.freeze({parcel,findFootprints,findOutlinePlacements,findShapeFootprints});
+ // Convert an explicitly selected CAD polyline from drawing units to metres.
+ function parcelFromCad(entity,mmPerUnit){
+  if(!entity||entity.type!=='polyline'||entity.closed!==true||!Array.isArray(entity.pts))throw Error('Seleccioná una polilínea cerrada.');
+  if(!Number.isFinite(mmPerUnit)||mmPerUnit<=0)throw Error('Unidades de dibujo inválidas.');
+  if(entity.splineFit||entity.bulge||entity.bulges&&(!Array.isArray(entity.bulges)||entity.bulges.some(v=>v!==0))||entity.pts.some(p=>p?.bulge||p?.z))throw Error('Solo se admiten contornos rectos y planos.');
+  const k=mmPerUnit/1000;
+  return parcel(entity.pts.map(p=>[p?.x*k,p?.y*k]));
+ }
+ return Object.freeze({parcel,parcelFromCad,findFootprints,findOutlinePlacements,findShapeFootprints});
 });
