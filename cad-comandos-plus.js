@@ -314,6 +314,20 @@ reg(['DUPCHECK','REVISARDUPLICADOS'],()=>{
  const st=S(),selected=sel(),report=coincidentLineReport(selected.length?selected:st.entities);
  CORE.toast('DUPCHECK: '+report.inspected+' líneas · '+report.groups.length+' grupos coincidentes · '+report.excess+' coincidencias adicionales. Solo diagnóstico; no se eliminó nada.');
 });
+// Read-only site analysis: snapshot the selected polygon before loading the geometry module.
+reg(['SITEANALYZE','ANALIZARTERRENO'],async()=>{
+ try{
+  const st=S(),selected=sel();
+  if(selected.length!==1||selected[0].type!=='polyline')return CORE.toast('SITEANALYZE: seleccioná una sola polilínea cerrada.');
+  const e=selected[0],snapshot={type:e.type,closed:e.closed,pts:Array.isArray(e.pts)?e.pts.map(p=>p&&({...p})):null,bulge:e.bulge,bulges:Array.isArray(e.bulges)?e.bulges.slice():e.bulges,splineFit:!!e.splineFit};
+  const units=CORE.U[st.unit];
+  if(!window.BlacklineSiteIntelligence)await import('./architecture/site-intelligence.js');
+  const api=window.BlacklineSiteIntelligence;
+  if(!api?.parcelFromCad)throw Error('Motor de implantación no disponible.');
+  const p=api.parcelFromCad(snapshot,units),[x0,y0,x1,y1]=p.bounds;
+  CORE.toast('SITEANALYZE: '+p.area.toFixed(2)+' m² · '+p.vertices.length+' vértices · envolvente '+(x1-x0).toFixed(2)+' × '+(y1-y0).toFixed(2)+' m · sin verificar retiros.');
+ }catch(e){CORE.toast('SITEANALYZE: '+String(e?.message||e))}
+});
 /* ---------- COTA DE LONGITUD DE ARCO (DIMARC) ---------- */
 function dimTextH(){const st=S(),ds=st.dimStyles?.[st.activeDimStyle];const h=Number(ds?.textHeight||ds?.height||0);return h>0?h:.20*f()}
 function fmtLen(v){const pr=Math.max(0,Math.min(6,Number(S().precision??2)));return v.toFixed(pr)}
