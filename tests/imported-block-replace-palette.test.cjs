@@ -62,7 +62,8 @@ test('generic replacement swaps only the selected reference and preserves its pl
  const state={unit:'m',selected:['r1'],entities:[{id:'r1',type:'blockRef',blockName:'custom-object',p:{x:5,y:8},rotation:90,scale:1,scaleX:1,scaleY:1,layerId:'A-MOBILIARIO',params:{old:true},dynamic:{old:true}}],blocks:{'custom-object':{entities:[{type:'rect',a:{x:0,y:0},b:{x:1,y:1}}]}}};
  let saved=0,updated=0,created=null;
  const core={layerFor:()=>({locked:false,visible:true}),saveHistory:()=>saved++,updateAll:()=>updated++,queueLocalBackup:()=>{},schedule:()=>{},toast:()=>{}};
- const source=section(arq,'function replacementKey','function importedVariant')+
+ const source=section(arq,'function variantSize','// Group the existing catalogue')+
+  section(arq,'function replacementKey','function importedVariant')+
   section(arq,'function genericImportedVariant','function swapVariant')+
   section(arq,'function swapVariant','// One floating replacement palette');
  const ctx={LIB,S:()=>state,f:()=>1,byId:id=>LIB.library.find(x=>x.id===id),arqOf:()=>null,variantContext:null,allowed:()=>true,plan:()=>null,dkNeeds:()=>false,dkPrepare:async()=>{},ensureDefinition:(item,w,d)=>{created={id:item.id,w,d};state.blocks['replacement']={arq:{id:item.id,w,d}};return 'replacement'},CORE:core,syncSizeRow:()=>{}};
