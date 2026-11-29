@@ -58,7 +58,7 @@ async function convertOnce(file,direction,allowPartial,options={}){
  if(signal?.aborted)throw Error('Conversión cancelada');
 
  return new Promise((resolve,reject)=>{
-  const worker=new Worker(new URL('cad-dwg-local-worker.js?v=20261123-wasm-v4',document.baseURI),{type:'module'}),timer=setTimeout(()=>finish('Tiempo límite de conversión'),180000);
+  const worker=new Worker(new URL('cad-dwg-local-worker.js?v=20261128-trailer-v1',document.baseURI),{type:'module'}),timer=setTimeout(()=>finish('Tiempo límite de conversión'),180000);
   let done=false;
   const abort=()=>finish('Conversión cancelada');
   function finish(error,output){if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);worker.terminate();if(error)reject(Error(error));else resolve(output)}
