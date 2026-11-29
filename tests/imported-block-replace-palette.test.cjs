@@ -31,7 +31,7 @@ test('imported furniture and fixtures resolve actual catalogue variants without 
  const window={CAD2D_ARQ_LIBRARY:LIB};
  vm.runInNewContext(read('assets/cad2d-modern-pro-blocks.js'),{window});
  const names=['gal-bed-double','gal-chair-dining','gal-table-dining','san-wc','san-bidet','gal-sink-double','gal-cooktop'];
- const def={source:'dxf',entities:[{type:'rect',a:{x:0,y:0},b:{x:1,y:1}}]};
+ const def={entities:[{type:'rect',a:{x:0,y:0},b:{x:1,y:1}}]};
  const state={blocks:Object.fromEntries(names.map(n=>[n,def]))};
  const resolve=new Function('LIB','S','f',section(arq,'function importedVariant','function variantSelection')+';return importedVariant')(LIB,()=>state,()=>1);
  for(const n of names){
@@ -39,4 +39,37 @@ test('imported furniture and fixtures resolve actual catalogue variants without 
   const v=resolve(ref);assert(v?.items.length,n);assert.equal(v.a.w,.5);assert.equal(v.a.d,.6);assert.equal(JSON.stringify(ref),before);
  }
  assert.match(arq,/const eligible=ref&&ctx&&ctx.items.length>\(ctx.imported\?0:1\)/);
+});
+
+test('every ordinary block reference gets a searchable gallery fallback, even without source metadata',()=>{
+ const state={blocks:{
+  'custom-object':{entities:[{type:'rect',a:{x:0,y:0},b:{x:1.4,y:2}}]},
+  'custom-bed':{entities:[{type:'rect',a:{x:0,y:0},b:{x:1.4,y:2}}]},
+  'custom-xref':{xref:true,entities:[{type:'rect',a:{x:0,y:0},b:{x:1,y:1}}]},
+  'custom-door':{parametric:{kind:'swing-door'},entities:[{type:'rect',a:{x:0,y:0},b:{x:1,y:1}}]}
+ }};
+ const source=section(arq,'function replacementKey','function importedVariant')+
+  section(arq,'function genericImportedVariant','function swapVariant');
+ const resolve=new Function('LIB','S','f',source+';return genericImportedVariant')(LIB,()=>state,()=>1);
+ const any=resolve({type:'blockRef',blockName:'custom-object'});
+ assert(any);assert(any.generic);assert(any.items.length>100);assert.equal(any.a.w,1.4);assert.equal(any.a.d,2);
+ const bed=resolve({type:'blockRef',blockName:'custom-bed'});
+ for(const id of ['dor-cama1','dor-cama2','dor-queen','dor-king'])assert(bed.items.some(x=>x.id===id),id);
+ assert.equal(resolve({type:'blockRef',blockName:'custom-xref'}),null);
+ assert.equal(resolve({type:'blockRef',blockName:'custom-door'}),null);
+});
+test('generic replacement swaps only the selected reference and preserves its placement and transforms',()=>{
+ const state={unit:'m',selected:['r1'],entities:[{id:'r1',type:'blockRef',blockName:'custom-object',p:{x:5,y:8},rotation:90,scale:1,scaleX:1,scaleY:1,layerId:'A-MOBILIARIO',params:{old:true},dynamic:{old:true}}],blocks:{'custom-object':{entities:[{type:'rect',a:{x:0,y:0},b:{x:1,y:1}}]}}};
+ let saved=0,updated=0,created=null;
+ const core={layerFor:()=>({locked:false,visible:true}),saveHistory:()=>saved++,updateAll:()=>updated++,queueLocalBackup:()=>{},schedule:()=>{},toast:()=>{}};
+ const source=section(arq,'function replacementKey','function importedVariant')+
+  section(arq,'function genericImportedVariant','function swapVariant')+
+  section(arq,'function swapVariant','// One floating replacement palette');
+ const ctx={LIB,S:()=>state,f:()=>1,byId:id=>LIB.library.find(x=>x.id===id),arqOf:()=>null,variantContext:null,allowed:()=>true,plan:()=>null,dkNeeds:()=>false,dkPrepare:async()=>{},ensureDefinition:(item,w,d)=>{created={id:item.id,w,d};state.blocks['replacement']={arq:{id:item.id,w,d}};return 'replacement'},CORE:core,syncSizeRow:()=>{}};
+ const make=new Function('LIB','S','f','byId','arqOf','allowed','plan','dkNeeds','dkPrepare','ensureDefinition','CORE','syncSizeRow',source+';return {genericImportedVariant,variantContext,swapVariant}')(LIB,ctx.S,ctx.f,ctx.byId,ctx.arqOf,ctx.allowed,ctx.plan,ctx.dkNeeds,ctx.dkPrepare,ctx.ensureDefinition,ctx.CORE,ctx.syncSizeRow);
+ ctx.variantContext=make.variantContext;
+ const ref=state.entities[0],p={...ref.p};
+ assert.equal(make.swapVariant(ref,'dor-cama2'),true);
+ assert.equal(ref.blockName,'replacement');assert.deepEqual(ref.p,p);assert.equal(ref.rotation,90);assert.equal(ref.scale,1);assert.equal(ref.layerId,'A-MOBILIARIO');
+ assert.equal(ref.params,undefined);assert.equal(ref.dynamic,undefined);assert.equal(saved,1);assert.equal(updated,1);assert.equal(created.id,'dor-cama2');
 });
