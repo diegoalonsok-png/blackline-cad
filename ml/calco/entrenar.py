@@ -8,7 +8,7 @@ Uso (Colab con GPU o local):
   python3 entrenar.py --datos dataset --epocas 40 --salida calco.onnx
   python3 entrenar.py --datos dataset --epocas 1 --lado 256 --salida /tmp/prueba.onnx   (prueba rápida en CPU)
 """
-import math, argparse, json, math, os, random, time
+import math, argparse, json, os, random, time
 import numpy as np
 import torch, torch.nn as nn, torch.nn.functional as F
 from PIL import Image
@@ -92,7 +92,12 @@ class Planos(torch.utils.data.Dataset):
 
 def dividir(raiz, frac_val=0.08, semilla=0):
     ns = sorted(f[:-4] for f in os.listdir(os.path.join(raiz, "imagenes")) if f.endswith(".jpg"))
-    random.Random(semilla).shuffle(ns); k = max(1, int(len(ns) * frac_val)); return ns[k:], ns[:k]
+    if len(ns) < 2:
+        raise ValueError('Se necesitan al menos dos plantas para entrenamiento y validación')
+    missing = [n for n in ns if not os.path.isfile(os.path.join(raiz, 'mascaras', n + '.png'))]
+    if missing:
+        raise ValueError(f'Faltan máscaras para {len(missing)} plantas; primera: {missing[0]}')
+    random.Random(semilla).shuffle(ns); k = min(len(ns)-1, max(1, int(len(ns) * frac_val))); return ns[k:], ns[:k]
 
 
 # ---------------------------------------------------------------- entrenamiento
@@ -126,10 +131,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--datos", required=True); ap.add_argument("--epocas", type=int, default=40); ap.add_argument("--lado", type=int, default=512)
     ap.add_argument("--lote", type=int, default=16); ap.add_argument("--salida", default="calco.onnx"); ap.add_argument("--minutos", type=float, default=0)
+    ap.add_argument('--semilla', type=int, default=0)
     a = ap.parse_args()
-    disp = "cuda" if torch.cuda.is_available() else "cpu"; torch.manual_seed(0); random.seed(0)
-    tr, va = dividir(a.datos)
-    dl = torch.utils.data.DataLoader(Planos(a.datos, tr, a.lado, True), batch_size=a.lote, shuffle=True, num_workers=2 if disp == "cuda" else 0, drop_last=True)
+    if a.epocas < 1 or a.lote < 1 or a.lado < 64 or a.lado % 32 or not math.isfinite(a.minutos) or a.minutos < 0:
+        ap.error('épocas y lote positivos, lado múltiplo de 32 y >=64, minutos finitos no negativos')
+    disp = "cuda" if torch.cuda.is_available() else "cpu"; torch.manual_seed(a.semilla); random.seed(a.semilla); np.random.seed(a.semilla % (2**32))
+    tr, va = dividir(a.datos, semilla=a.semilla)
+    dl = torch.utils.data.DataLoader(Planos(a.datos, tr, a.lado, True), batch_size=a.lote, shuffle=True, num_workers=2 if disp == "cuda" else 0, drop_last=False, generator=torch.Generator().manual_seed(a.semilla))
     dv = torch.utils.data.DataLoader(Planos(a.datos, va, a.lado, False), batch_size=a.lote)
     modelo = CalcoNet().to(disp); print("parámetros:", sum(p.numel() for p in modelo.parameters()), "· dispositivo:", disp)
     # Pesos por clase: puertas, ventanas y muebles son pocos píxeles comparados con el fondo.
@@ -142,23 +150,25 @@ def main():
         return 2e-3 * min(1.0, (paso + 1) / 100) * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * frac)))
     t0 = time.time(); paso = 0; mejor = -1
     for ep in range(a.epocas):
-        suma = 0.0
+        suma = 0.0; lotes = 0
         for x, y in dl:
             x, y = x.to(disp), y.to(disp); loss = perdida(modelo(x), y, pesos)
             for g in opt.param_groups: g["lr"] = ritmo(paso, time.time() - t0)
-            opt.zero_grad(); loss.backward(); opt.step(); suma += loss.item(); paso += 1
+            if not torch.isfinite(loss).item():
+                raise RuntimeError('Pérdida no finita; revisar datos y entrenamiento antes de exportar')
+            opt.zero_grad(); loss.backward(); opt.step(); suma += loss.item(); paso += 1; lotes += 1
             if paso % 50 == 0: print(f"  paso {paso} · pérdida {loss.item():.3f} · {time.time() - t0:.0f} s", flush=True)
             if a.minutos and time.time() - t0 > a.minutos * 60:
                 break
         iou = evaluar(modelo, dv, disp); media = sum(list(iou.values())[1:]) / (NCLASES - 1)
-        print(f"época {ep + 1}/{a.epocas} · pérdida {suma / max(1, len(dl)):.3f} · IoU {iou} · media {media:.3f} · {time.time() - t0:.0f} s", flush=True)
+        print(f"época {ep + 1}/{a.epocas} · pérdida {suma / max(1, lotes):.3f} · IoU {iou} · media {media:.3f} · {time.time() - t0:.0f} s", flush=True)
         if media > mejor:
             mejor = media; torch.save(modelo.state_dict(), a.salida + ".pt")
         if a.minutos and time.time() - t0 > a.minutos * 60:
             break
     modelo.load_state_dict(torch.load(a.salida + ".pt", map_location="cpu"))
     print("ONNX:", a.salida, exportar(modelo, a.salida, a.lado) // 1024, "KB · mejor IoU medio", round(mejor, 3))
-    json.dump({"clases": NOMBRES, "lado": a.lado, "normalizacion": "(x/255-0.5)/0.5", "iou_medio": mejor}, open(a.salida + ".json", "w"), ensure_ascii=False)
+    json.dump({"clases": NOMBRES, "lado": a.lado, "normalizacion": "(x/255-0.5)/0.5", "iou_medio": mejor, "semilla": a.semilla, "plantas_entrenamiento": len(tr), "plantas_validacion": len(va), "pasos": paso}, open(a.salida + ".json", "w"), ensure_ascii=False)
 
 
 if __name__ == "__main__":
