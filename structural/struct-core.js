@@ -25,7 +25,7 @@
   const stations=[...new Set([0,...ps.map(p=>p.x),L])];const critical=stations.slice();
   if(w>0)for(let i=0;i<stations.length-1;i++){const a=stations[i],z=stations[i+1],x=a+at(a).shear/w;if(x>a&&x<z)critical.push(x);}
   const maxMoment=critical.map(x=>at(x)).reduce((a,b)=>b.moment>a.moment?b:a);
-  const samples=Array.from({length:101},(_,i)=>at(L*i/100)); 
+  const samples=Array.from({length:101},(_,i)=>at(L*(i/100))); 
   if(![RA,RB,total,maxMoment.moment,...samples.flatMap(p=>[p.shear,p.moment,p.deflection])].every(Number.isFinite))throw new RangeError('Calculation overflow');
   return {status:'experimental-elastic-analysis',units:{length:'m',force:'kN',moment:'kN·m',deflection:'m'},reactions:{left:RA,right:RB},totalLoad:total,maxMoment,samples,at,assumptions:['Simply supported','Linear elastic','Constant EI','Small deflections','Uniform full-span and interior downward point loads only','No automatic self-weight or load factors','No design-code checks']};
  }
