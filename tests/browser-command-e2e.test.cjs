@@ -11,7 +11,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const findChrome=()=>['google-chrome','google-chrome-stable','chromium','chromium-browser']
  .map(bin=>spawnSync('which',[bin],{encoding:'utf8'})).find(r=>r.status===0)?.stdout.trim();
 
-test('browser: combined PL, LINE, WALL, ArqAssist, Simple and Voice Guide workflow', {timeout:90000},async t=>{
+test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and BIM workflow', {timeout:90000},async t=>{
  const chrome=findChrome();
  if(!chrome){t.skip('Chrome not installed on the test runner');return;}
  const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'cad2d-browser-'));
@@ -165,6 +165,17 @@ test('browser: combined PL, LINE, WALL, ArqAssist, Simple and Voice Guide workfl
   await chord();await sleep(150);
   assert.equal(await evaluate("window.CAD2D_SIMPLE_WORKSPACE.active()"),false);
   assert.equal(await snapshot(),beforeSimple,'workspace and help must not modify the architectural drawing');
+
+  // Add a deterministic CAD test fixture in the same live model, in drawing units.
+  const fixture=await evaluate("(()=>{const c=CAD2D_CORE,s=c.state,k=1000/c.U[s.unit],p=(x,y)=>({x:x*k,y:y*k}),e={id:c.nextId(),type:'polyline',closed:true,layer:s.layerId,pts:[p(100,100),p(120,100),p(120,130),p(100,130)],bim:{class:'Space',level:'PB',name:'Integration terrain fixture'}};s.entities.push(e);s.selected=[e.id];c.updateAll();return e.id})()");
+  const beforeSite=await snapshot();
+  await evaluate("CAD2D_EXTENSIONS.commands.SITEANALYZE()");
+  assert.equal(await evaluate("Boolean(window.BlacklineSiteIntelligence?.parcelFromCad)"),true,'site engine lazy-loaded through registered command');
+  const siteBim=await evaluate("(()=>{const c=CAD2D_CORE,s=c.state,e=s.entities.find(e=>e.id==="+JSON.stringify(fixture)+"),site=BlacklineSiteIntelligence.parcelFromCad(e,c.U[s.unit]),row=BlacklineBIM.inventory(s,c.U[s.unit]).find(r=>r.entityIds.includes(e.id));return {siteArea:site.area,bimArea:row.footprintM2,vertices:site.vertices.length}})()");
+  assert.equal(siteBim.vertices,4);
+  assert.ok(Math.abs(siteBim.siteArea-600)<1e-6);
+  assert.ok(Math.abs(siteBim.bimArea-siteBim.siteArea)<1e-6,'site and native BIM must agree on area and units');
+  assert.equal(await snapshot(),beforeSite,'site analysis and BIM inventory must not edit drawing');
  }finally{
   ws?.close();browser.kill('SIGKILL');await new Promise(resolve=>server.close(resolve));
   try{fs.rmSync(temp,{recursive:true,force:true,maxRetries:10,retryDelay:100})}catch(error){console.warn('Chrome test cleanup: '+error.message)}
