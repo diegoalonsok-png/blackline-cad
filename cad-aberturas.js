@@ -45,7 +45,7 @@ function openingInfo(e){
  return {kind:door?'swing-door':'framed-window',params,scale:1,imported:true,rotation,flip};
 }
 const isOpening=e=>!!openingInfo(e);
-const selectedOpenings=()=>{const ids=new Set(S().selected);return S().entities.filter(e=>ids.has(e.id)&&isOpening(e)&&!CORE.layerFor(e).locked&&CORE.layerFor(e).visible!==false)};
+const selectedOpenings=()=>{const st=S();if(!st.selected.length)return [];const eligible=e=>e&&!e.cadHidden&&isOpening(e)&&!CORE.layerFor(e).locked&&CORE.layerFor(e).visible!==false;if(st.selected.length===1){const e=st.entities.find(e=>e.id===st.selected[0]);return eligible(e)?[e]:[]}const ids=new Set(st.selected);return st.entities.filter(e=>ids.has(e.id)&&eligible(e))};
 const family=e=>openingInfo(e)?.kind==='framed-window'?'window':'door';
 const choices=refs=>TYPES.filter(t=>refs.every(r=>family(r)===(t.kind==='framed-window'?'window':'door')));
 const k=()=>1000/CORE.U[S().unit]; // metros → unidades del modelo
@@ -133,9 +133,10 @@ const bar=(()=>{
   if(force||dismissed!==key)dismissed='';
   if(dismissed===key){hide();return}
   const s=refs.map(r=>r.id+':'+r.blockName+':'+JSON.stringify(r.params||{})).join('|')+document.documentElement.lang;
-  if(s!==sig||el.hidden){sig=s;paint(refs);el.hidden=false;shared?.show('opening',el,dismiss)}
+  if(s!==sig||el.hidden||!el.isConnected){sig=s;paint(refs);el.hidden=false;if(shared)shared.show('opening',el,dismiss);else if(!el.isConnected)document.body.append(el)}
  }};
  const mount=()=>{if(!shared)document.body.append(el)};if(document.body)mount();else addEventListener('DOMContentLoaded',mount);
+ CORE.canvas.addEventListener('pointerdown',e=>{if(e.button===0&&S().tool==='select')dismissed='';},true);
  return api;
 })();
 // La selección cambia con cada clic: la barra se sincroniza al dibujar cada cuadro (sin costo si no cambió).
