@@ -32,7 +32,7 @@ test('Courtyard typology searches retrieve matching native editable CAD plans in
  const s=fs.readFileSync('cad-block-browser.js','utf8');
  const typ=new Function(s.slice(s.indexOf('const ARQ_TYPOLOGIES='),s.indexOf('function typologyMatch('))+';return arqTypology;')();
  const tips=JSON.parse(fs.readFileSync('assets/arq-tipologias/v1/index.json'));
- const previews=new Function('arqTypology','generalPlanQuery','parseArea','localGallery','document','fetch','T',s.slice(s.indexOf('function localHouseTypologyMatch('),s.indexOf('// Interleave distinct architectural schemes'))+';return localHousePreviews;')(typ,()=>false,()=>null,async()=>catalogue,{baseURI:'https://blackline-cad.org/'},async()=>({ok:true,json:async()=>tips}),(en,es)=>es);
+ const previews=new Function('arqTypology','generalPlanQuery','parseArea','localGallery','document','fetch','T','let houseTypologyPromise=null;'+s.slice(s.indexOf('function houseTypologyIndex('),s.indexOf('function localGallery('))+s.slice(s.indexOf('function localHouseTypologyMatch('),s.indexOf('// Interleave distinct architectural schemes'))+';return localHousePreviews;')(typ,()=>false,()=>null,async()=>catalogue,{baseURI:'https://blackline-cad.org/'},async()=>({ok:true,json:async()=>tips}),(en,es)=>es);
  for(const q of ['casas con patio','courtyard houses','domus']){
   const r=await previews(q);
   assert(!r.some(x=>x.planId==='plan-901'));
