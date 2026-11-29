@@ -608,9 +608,9 @@ function variantPreview(item,size){
  if(dkNeeds(item))return {html:thumb(item,96),nominal:true};
  return {html:svgFor(item,size.w,size.d,{height:96}),nominal:false};
 }
-function variantMenu(ref,x,y,all=false){
+function variantMenu(ref,x,y,all=false,preparedContext=null){
  closeVariantMenu(false);
- const ctx=variantContext(ref,all),a=ctx?.a,item=ctx?.item;if(!item||CORE.layerFor(ref).locked)return;
+ const ctx=preparedContext||variantContext(ref,all),a=ctx?.a,item=ctx?.item;if(!item||CORE.layerFor(ref).locked)return;
  const menu=document.createElement('div');menu.id='arqVariantMenu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label',variantLang('Cambiar bloque','Replace block'));variantActive=ref.id;
  const title=document.createElement('div');title.className='arq-vt';title.textContent=variantLang('Cambiar bloque · ','Replace block · ')+item.name+(Number.isFinite(a.w)&&Number.isFinite(a.d)?' · '+cm(a.w)+'×'+cm(a.d)+' cm':'');menu.append(title);
  const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='×';close.setAttribute('aria-label',variantLang('Cerrar','Close'));close.onclick=()=>closeVariantMenu();menu.append(close);
@@ -631,7 +631,7 @@ function variantMenu(ref,x,y,all=false){
  const note=document.createElement('div');note.className='arq-vt';note.textContent=variantLang('Conserva punto de inserción, giro y capa. Revisá el espacio libre si cambia el tamaño.','Preserves insertion point, rotation and layer. Review clearance if the size changes.');menu.append(note);
  for(const ev of ['pointerdown','mousedown','click','wheel','contextmenu'])menu.addEventListener(ev,e=>e.stopPropagation());
  replacePalette.show('arq',menu,()=>closeVariantMenu());
- setTimeout(()=>{if(menu.isConnected)document.addEventListener('pointerdown',outsideMenu,true)},0);
+ // Selection changes control the palette lifetime.
 }
 function outsideMenu(e){const m=$('arqVariantMenu');if(m&&!replacePalette.contains(e.target))closeVariantMenu()}
 function closeVariantMenu(dismiss=true){if(dismiss&&variantActive)variantDismissed=variantActive;variantPreviewObserver?.disconnect();variantPreviewObserver=null;replacePalette.hide('arq');$('arqVariantMenu')?.remove();variantActive='';document.removeEventListener('pointerdown',outsideMenu,true)}
@@ -639,12 +639,13 @@ function closeVariantMenu(dismiss=true){if(dismiss&&variantActive)variantDismiss
 // dedicated opening editor independent, and never reopen a dismissed selection.
 EXT.overlays.push(()=>{
  const ref=S().tool==='select'&&S().selected.length===1&&!gripDrag&&!pick.active?variantSelection():null;
- if(ref&&(variantActive===ref.id||variantDismissed===ref.id))return;
+ if(ref&&variantDismissed===ref.id)return;
+  if(ref&&variantActive===ref.id&&$('arqVariantMenu')?.isConnected)return;
  const ctx=ref&&variantContext(ref);
  const eligible=ref&&ctx&&ctx.items.length>0;
  if(!eligible){if(variantActive)closeVariantMenu(false);if(!ref||ref.id!==variantDismissed)variantDismissed='';return}
- if(variantActive===ref.id||variantDismissed===ref.id)return;
- variantMenu(ref,Math.max(8,innerWidth-400),155);
+ 
+ variantMenu(ref,Math.max(8,innerWidth-400),155,false,ctx);
 });
 EXT.commands=EXT.commands||{};
 for(const key of ['CAMBIARBLOQUE','REEMPLAZARBLOQUE','SWAPBLOCK','REPLACEBLOCK'])EXT.commands[key]=()=>{
@@ -2042,6 +2043,7 @@ CORE.ribbon.rebuild();
 
 /* ---------- Conexión ---------- */
 const canvas=CORE.canvas;
+canvas.addEventListener('pointerdown',ev=>{if(ev.button===0&&S().tool==='select')variantDismissed='';},true);
 canvas.addEventListener('pointerdown',onPointerDown,true);
 canvas.addEventListener('pointermove',onPointerMove,true);
 canvas.addEventListener('pointerup',onPointerUp,true);
