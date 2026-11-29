@@ -294,6 +294,26 @@ reg(['AUDIT','AUDITAR','REVISAR'],()=>{
  for(const e of orphan)e.layer='0';
  CORE.updateAll();CORE.toast('AUDITAR: '+bad.length+' eliminados · '+orphan.length+' capas corregidas');
 });
+// Diagnostic only: coincidence is not proof that a BIM or drawing entity can be deleted.
+function coincidentLineReport(entities){
+ const groups=new Map();let inspected=0;
+ const point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+ for(const e of entities){
+  if(e?.type!=='line'||!point(e.a)||!point(e.b)||typeof e.layer!=='string')continue;
+  if(e.a.x===e.b.x&&e.a.y===e.b.y)continue;
+  inspected++;
+  const a=[e.a.x,e.a.y],b=[e.b.x,e.b.y];
+  const forward=a[0]<b[0]||(a[0]===b[0]&&a[1]<=b[1]);
+  const key=JSON.stringify([e.layer,...(forward?[a,b]:[b,a])]);
+  const g=groups.get(key);if(g)g.push(e);else groups.set(key,[e]);
+ }
+ const coincident=[...groups.values()].filter(g=>g.length>1);
+ return {inspected,groups:coincident,excess:coincident.reduce((n,g)=>n+g.length-1,0)};
+}
+reg(['DUPCHECK','REVISARDUPLICADOS'],()=>{
+ const st=S(),selected=sel(),report=coincidentLineReport(selected.length?selected:st.entities);
+ CORE.toast('DUPCHECK: '+report.inspected+' líneas · '+report.groups.length+' grupos coincidentes · '+report.excess+' coincidencias adicionales. Solo diagnóstico; no se eliminó nada.');
+});
 /* ---------- COTA DE LONGITUD DE ARCO (DIMARC) ---------- */
 function dimTextH(){const st=S(),ds=st.dimStyles?.[st.activeDimStyle];const h=Number(ds?.textHeight||ds?.height||0);return h>0?h:.20*f()}
 function fmtLen(v){const pr=Math.max(0,Math.min(6,Number(S().precision??2)));return v.toFixed(pr)}

@@ -4,7 +4,7 @@ const src=fs.readFileSync(require('node:path').join(__dirname,'..','cad-comandos
 const a=src.indexOf('function inspectDrawingAudit('),b=src.indexOf('/* ---------- COTA DE LONGITUD',a);
 function setup(entities,accept=true,layers=[{id:'0'}]){
  const st={entities,layers,blocks:{}},calls=[],CORE={saveHistory(){calls.push(['history',structuredClone(st.entities)])},updateAll(){calls.push(['update'])},toast(s){calls.push(['toast',s])}};
- let run;new Function('S','CORE','window','reg',src.slice(a,b))(()=>st,CORE,{confirm:()=>accept},(_,fn)=>{run=fn});
+ let run;new Function('S','CORE','window','reg',src.slice(a,b))(()=>st,CORE,{confirm:()=>accept},(names,fn)=>{if(names.includes('AUDIT'))run=fn});assert.equal(typeof run,'function');
  return {st,calls,run};
 }
 const line=(id,layer='0')=>({id,layer,type:'line',a:{x:0,y:0},b:{x:1,y:0}});

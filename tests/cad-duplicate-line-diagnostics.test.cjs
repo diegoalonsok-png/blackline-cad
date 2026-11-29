@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const src=fs.readFileSync(require('node:path').join(__dirname,'..','cad-comandos-plus.js'),'utf8');
+const a=src.indexOf('function coincidentLineReport('),b=src.indexOf("reg(['DUPCHECK'",a);
+const report=new Function(src.slice(a,b)+';return coincidentLineReport')();
+const line=(id,layer='0',a={x:0,y:0},b={x:2,y:1})=>({id,type:'line',layer,a,b});
+test('exact and reversed coincidences are found without mutation',()=>{const items=[line(1),line(2,'0',{x:2,y:1},{x:0,y:0}),line(3)];const before=structuredClone(items);const r=report(items);assert.equal(r.inspected,3);assert.equal(r.groups.length,1);assert.equal(r.excess,2);assert.deepEqual(items,before)});
+test('different layers and near coincidences remain separate',()=>{const r=report([line(1),line(2,'other'),line(3,'0',{x:0,y:0},{x:2,y:1.000001})]);assert.equal(r.groups.length,0)});
+test('invalid, zero length and nonline entities are skipped',()=>{const r=report([null,line(1),line(2,'0',{x:0,y:0},{x:0,y:0}),line(3,'0',{x:Infinity,y:0}),{type:'arc'}]);assert.equal(r.inspected,1);assert.equal(r.excess,0)});
+test('large groups preserve original objects and order',()=>{const items=Array.from({length:10000},(_,i)=>line(i));const r=report(items);assert.equal(r.excess,9999);assert.equal(r.groups[0][9999],items[9999])});
