@@ -1,6 +1,6 @@
 # CAD2D3D by Blackline — Online 2D & 3D CAD for Architecture
 
-**CAD2D3D by Blackline** (formerly CAD2D / Blackline CAD) is a browser-based application for 2D technical drafting and architectural 3D modeling. Remote DWG conversion is currently disabled; DXF remains the primary interchange workflow.
+**CAD2D3D by Blackline** (formerly CAD2D / Blackline CAD) is a browser-based application for 2D technical drafting and architectural 3D modeling. Open, edit and save supported DWG and DXF drawings with local browser-based conversion. Remote conversion is optional and not required by the local workflow.
 
 - **CAD 2D y 3D online (ES):** https://blackline-cad.org/cad-2d-3d-online
 - **Online 2D & 3D CAD (EN):** https://blackline-cad.org/online-2d-3d-cad
@@ -21,10 +21,10 @@
 - **Command reference / manual de comandos:** https://blackline-cad.org/manual-comandos
 - **CAD 2D online guide / guía de dibujo técnico:** https://blackline-cad.org/guia-cad-2d-online
 - **House-plan drawing exercise / plano de casa CAD 2D:** https://blackline-cad.org/plano-casa-cad-2d-online
-- **Features:** 2D drafting, layers, object snaps, associative dimensions and named dimension styles, blocks with attributes, dynamic architectural block library, XREF, layouts and plotting to PDF with CTB, DXF import/export, PDF import (vector, with layers), cloud projects
+- **Features:** 2D drafting, layers, object snaps, associative dimensions and named dimension styles, blocks with attributes, dynamic architectural block library, XREF, layouts and plotting to PDF with CTB, DWG/DXF import/export for supported drawings, PDF import (vector, with layers), cloud projects
 - **License:** Proprietary, all rights reserved. Public source visibility does not grant reuse rights; see [LICENSE](LICENSE).
 
-**Español:** Blackline CAD es un editor CAD 2D en el navegador para dibujo técnico, arquitectura y planos. Incluye dibujo 2D, capas, referencias a objetos, cotas asociativas con estilos, bloques con atributos y biblioteca de bloques dinámicos, XREF, presentaciones y ploteo a PDF con CTB, importación y exportación DXF, importación de PDF vectorial con capas y proyectos en la nube.
+**Español:** Blackline CAD es un editor CAD 2D en el navegador para dibujo técnico, arquitectura y planos. Incluye dibujo 2D, capas, referencias a objetos, cotas asociativas con estilos, bloques con atributos y biblioteca de bloques dinámicos, XREF, presentaciones y ploteo a PDF con CTB, importación y exportación DWG/DXF para archivos compatibles, importación de PDF vectorial con capas y proyectos en la nube.
 
 A browser-based CAD workspace with English and Spanish interface options, a command line, 2D drafting and architectural 3D modeling. Core drafting remains free; Pro features are subject to the current plan.
 
@@ -40,21 +40,21 @@ Open `index.html` in a modern Chromium, Firefox, or Safari browser. Or serve wit
 - 2D LINE, POLYLINE, RECTANGLE, CIRCLE, ARC, ELLIPSE, TEXT and DIMENSION
 - Selection, duplicate, delete, move, copy, rotate, scale, mirror, basic offset, basic trim, undo and redo
 - Editable drawing layers with color, visibility and locking
-- DXF R2000 import and export (blocks, attributes, MTEXT, hatches, dimensions), optional remote DWG conversion (currently disabled)
+- DWG/DXF local conversion for supported files; DXF R2000 import and export (blocks, attributes, MTEXT, hatches, dimensions)
 - Vector PDF export with ISO A0–A4, US Letter, Legal, ARCH D/E, custom page size, model-to-paper scale and title block
 - SVG and PNG exports; JSON project save/open
 - Bottom command bar, coordinate entry, selection properties and keyboard shortcuts
 
 ## Compatibilidad / Compatibility
 
-- **DWG:** la conversión remota está desactivada (`DWG_ACTIVO=false` en `cad2d-config.js`) para evitar costes. Usar DXF como intercambio principal; cualquier alternativa local debe verificarse con archivos reales.
+- **DWG:** apertura y guardado de dibujos compatibles mediante conversión local WebAssembly. La opción remota (`DWG_ACTIVO` en `cad2d-config.js`) es independiente; validar entidades avanzadas y unidades con archivos reales.
 - **DXF:** importación y exportación R2000 con capas, tipos de línea, bloques e INSERT, atributos, MTEXT, sombreados y cotas (lineales y alineadas como cotas nativas).
 - **PDF:** exportación vectorial con capas (OCG) y estilos de ploteo CTB; importación de PDF vectorial con capas y escala de ploteo.
 - **Recomendación:** como con cualquier intercambio entre programas CAD, revisá el archivo resultante antes de entregarlo.
 
 ## Deployment
 
-Upload `index.html` to a GitHub Pages repository or Cloudflare Pages. The hosted GitHub Pages frontend currently runs CAD drawing and ASCII DXF/SVG import locally, without a live conversion backend. The production-domain configuration currently disables remote DWG-to-DXF conversion to avoid hosting costs. GitHub Pages without that configuration works with DXF/SVG directly. See `backend/README.md`. Stripe and login can be integrated subsequently with a trusted server / verified webhook; never add Stripe secret keys to the frontend.
+Upload `index.html` to a GitHub Pages repository or Cloudflare Pages. The hosted frontend supports local CAD drawing, DXF/SVG import and DWG/DXF conversion through the versioned WebAssembly runtime. Remote conversion is an independent optional configuration. Deploy and verify GitHub and Cloudflare Pages assets, including the local runtime; separately verify Workers and R2 resources when affected. See `backend/README.md`. Stripe and login can be integrated subsequently with a trusted server / verified webhook; never add Stripe secret keys to the frontend.
 
 ## Intellectual property
 
@@ -74,7 +74,7 @@ DXF files with missing/unsupported `$INSUNITS` require explicit user unit select
 
 ## DWG import and DXF conversion
 
-Remote DWG-to-DXF conversion is currently disabled in `cad2d-config.js`. DXF is the recommended exchange format. Local DWG decoding and binary DWG writing are not certified by this documentation update. Advanced blocks, layouts, xrefs, hatches and proxy objects may not be preserved; test representative files and 1:1 units.
+The local DWG/DXF WebAssembly converter supports bidirectional exchange for compatible files. The remote endpoint configuration is independent. Verify each drawing after opening and saving; complete compatibility with proprietary DWG objects is not claimed. Advanced blocks, layouts, xrefs, hatches and proxy objects may not be preserved; test representative files and 1:1 units.
 
 ## Desktop-CAD interaction improvements (November 2026)
 
@@ -117,17 +117,17 @@ Remote DWG-to-DXF conversion is currently disabled in `cad2d-config.js`. DXF is 
 
 The floating **Text / Typography** palette offers browser-installed fonts (Arial, Helvetica, Georgia, Times New Roman, Courier New, monospace), text height in model units, rotation in degrees, bold and italic display. Click **Place text**, then the insertion point; or select existing text, adjust settings and **Apply to selected**. Double-click a text entity in Select mode to load its attributes in the typography editor. The project JSON retains these settings. SVG export carries font-family, weight, style and rotation. DXF export writes TEXT rotation and a simplified STYLE table for sans, serif and monospaced fonts; **not every CAD application will map fonts identically**. The custom vector PDF writer currently substitutes standard Helvetica/Times/Courier fonts; italic, Unicode and exact matching to installed desktop fonts are **not guaranteed**.
 
-The **File formats** palette indicates operational formats. Remote DWG upload/conversion is currently disabled by production-domain configuration. A recognized DWG header alone does not establish a successful import; verify the converted DXF geometry in the editor.
+The **File formats** palette indicates operational formats. Local DWG/DXF conversion is separate from remote endpoint configuration. A recognized DWG header alone does not establish a successful import; verify the converted geometry in the editor.
 
 ## Scaling to hundreds or thousands of simultaneous users
 
-The hosted app runs client-side (static assets on a CDN) with a separate billing/cloud API and an optional remote DWG conversion service (currently disabled). Hosting the HTML/JS/CSS assets through a CDN can distribute the same application to many visitors without running an individual CAD backend for each drawing. It does **not** guarantee that hundreds or thousands of users can work smoothly, nor that every browser can handle tens of thousands of entities. Validate hosting quotas and realistic concurrent load before release.
+The hosted app runs client-side (static assets on a CDN) with a separate billing/cloud API and a local DWG/DXF WebAssembly runtime and an optional remote conversion service. Hosting the HTML/JS/CSS assets through a CDN can distribute the same application to many visitors without running an individual CAD backend for each drawing. It does **not** guarantee that hundreds or thousands of users can work smoothly, nor that every browser can handle tens of thousands of entities. Validate hosting quotas and realistic concurrent load before release.
 
 The November 2026 rendering pass adds viewport culling, geometric bounding-box prechecks in object selection and OSNAP, and loop-based bounds for long polylines. These improvements lower unnecessary drawing work, but do not replace a proper spatial index. Still required before launch:
 
 - Profile and stress-test 1k, 10k, 50k and 100k entities on representative Windows, macOS and mobile devices; instrument p50/p95 interaction latency and memory.
 - Move expensive DWG/DXF parsing, block resolution and file conversion off the main UI thread using Web Workers and, where possible, free/open-source WebAssembly. Ship the decoder as versioned CDN assets with no per-user CAD conversion server if legally and technically practical.
-- Confirm converter service uptime, LibreDWG licensing, security, supported DWG versions, and the full DWG-to-DXF import round-trip on actual samples. The frontend does not parse binary DWG directly; it imports DXF returned by the configured service.
+- Verify the local converter's license, security, supported DWG versions, runtime asset availability and DWG-to-DXF-to-DWG round-trip on actual samples. Check optional remote services separately when enabled.
 - Lazy load heavyweight format decoders; cap file sizes and entity counts; allow users to cancel long imports. The browser-only design must not freeze on malformed or huge drawings.
 - Use an object spatial index (R-tree/quadtree), cached tessellation and layer-based dirty regions for large projects; avoid redrawing all geometry for each pointer movement.
 - Add browser-based regression tests for import/export of original DWG/DXF, text, blocks, dimensions, xrefs, lineweights and **1:1 model units**. Show explicit warnings when fidelity is incomplete; do not silently discard unsupported entities.
@@ -140,7 +140,7 @@ A static site is cheap to distribute, but bandwidth, server-side file conversion
 
 - CAD2D keeps one **browser-local IndexedDB** recovery snapshot, scheduled 1.8 s after completed model changes. The new Recovery palette can restore the latest snapshot (explicit confirmation) or delete it. This is best-effort only: browser storage may be disabled, cleared or unavailable. It is **not** cloud synchronization or a replacement for downloading .cadjson project files.
 - JSON projects preserve the active `layerId` and restore it when reopening. Blocks also trigger a new recovery snapshot when definitions are added/removed.
-- Picking a DWG reads only its first 32 bytes locally and displays a known `AC10xx` format header and file size. **No DWG geometry, layers, blocks, xrefs or dimensions are imported** by this diagnostic. The `DWG_CONVERTER_ENDPOINT` remains empty. Automatic DWG opening still requires a real, tested decoder.
+- Historical November 12 diagnostic: inspected the first 32 bytes and displayed the `AC10xx` header and file size, without importing geometry. The later local WebAssembly converter provides the actual conversion workflow; header inspection alone is not conversion.
 - No drawings are sent to a server by local recovery or DWG header inspection. Browser storage is origin-scoped, may have quotas, and may be wiped by private browsing or cleanup.
 - Before production use, add robust import tests, file-identity checks, worker-based decoding, stress benchmarks and licensing verification for any free DWG library.
 
