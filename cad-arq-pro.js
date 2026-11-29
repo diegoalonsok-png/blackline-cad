@@ -502,10 +502,45 @@ function variantSelection(){
  if(!ref||ref.type!=='blockRef'||CORE.layerFor(ref).locked||CORE.layerFor(ref).visible===false)return null;
  return ref;
 }
+function genericImportedVariant(ref){
+ const def=ref?.type==='blockRef'&&S().blocks[ref.blockName];
+ if(!def||def.xref||!Array.isArray(def.entities)||!def.entities.length)return null;
+ // Native doors and windows keep their dedicated opening editor.
+ if(['swing-door','double-door','framed-window'].includes(def.parametric?.kind))return null;
+ const bb=LIB.bounds(def.entities);if(!bb||![bb.minX,bb.minY,bb.maxX,bb.maxY].every(Number.isFinite))return null;
+ const w=Math.max(.01,Math.abs(bb.maxX-bb.minX))/f(),d=Math.max(.01,Math.abs(bb.maxY-bb.minY))/f();
+ if(!(Number.isFinite(w)&&Number.isFinite(d)&&w>0&&d>0))return null;
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const name=norm(ref.blockName+' '+(def.name||''));
+ const families=[
+  [/cama|bed|mattress|colchon|cucheta|litera|bunk|crib/,'Dormitorio','Cama importada','cama'],
+  [/inodoro|retrete|\bwc\b|toilet/,'Sanitarios','Inodoro importado','san-wc'],
+  [/bidet|bide/,'Sanitarios','Bidet importado','san-bidet'],
+  [/lavatorio|lavabo|vanitory|basin|sink/,'Sanitarios','Lavatorio importado','lav'],
+  [/ducha|shower/,'Sanitarios','Ducha importada','ducha'],
+  [/sofa|sillon|butaca|couch|armchair/,'Mobiliario','Sofá importado','sofa'],
+  [/silla|chair/,'Mobiliario','Silla importada','silla'],
+  [/mesa|table/,'Mobiliario','Mesa importada','mesa'],
+  [/placard|armario|wardrobe|closet/,'Mobiliario','Placard importado','placard'],
+  [/escritorio|desk/,'Oficina','Escritorio importado','mob-escritorio'],
+  [/anafe|cooktop/,'Cocina · equipos','Anafe importado','anafe'],
+  [/heladera|refrigerador|fridge|freezer/,'Cocina · equipos','Heladera importada','heladera'],
+  [/arbol|tree|arbusto|shrub/,'Exterior','Árbol importado','arbol']
+ ];
+ const match=families.find(([rx])=>rx.test(name));
+ const pseudo={id:'imported:'+ref.blockName,name:match?.[2]||('Bloque · '+ref.blockName),cat:match?.[1]||'',family:match?.[3]||'imported',w,d,wMin:w,wMax:w,dMin:d,dMax:d};
+ const usable=LIB.library.filter(v=>!v.hideFromGallery&&!v.dxfPlan&&!/^views26-/.test(v.id)&&!/^(?:Alzados|Cortes y vistas|Mobiliario en vista|Personas|Símbolos|Documentación)$/.test(v.cat||''));
+ const matched=match?usable.filter(v=>replacementKey(v)===replacementKey(pseudo)):[];
+ // Unknown blocks still get a replacement opportunity: the searchable
+ // visual catalogue is available rather than silently hiding the command.
+ const items=(matched.length?matched:usable).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'es'));
+ return {a:{id:pseudo.id,w,d},item:pseudo,items,imported:true,generic:true};
+}
 function variantContext(ref){
  const a=arqOf(ref),item=a&&byId(a.id);
  if(item&&!S().blocks[ref.blockName]?.parametric)return {a,item,items:replacementItems(item),imported:false};
- const imported=importedVariant(ref);return imported?{...imported,imported:true}:null;
+ const imported=importedVariant(ref);if(imported)return {...imported,imported:true};
+ return genericImportedVariant(ref);
 }
 function swapVariant(ref,id){
  const ctx=variantContext(ref),a=ctx?.a,item=byId(id),source=ctx?.item;
@@ -516,7 +551,7 @@ function swapVariant(ref,id){
  // Never change the span of a hosted opening through the model picker.
  if(source.dynamicOpening?.projection==='plan'&&(size.changed||source.dynamicAxis!==item.dynamicAxis))return false;
  CORE.saveHistory();ref.blockName=ensureDefinition(item,size.w,size.d);delete ref.dynamic;
- if(ctx.imported){ref.scale=1;delete ref.scaleX;delete ref.scaleY;}
+ if(ctx.imported&&!ctx.generic){ref.scale=1;delete ref.scaleX;delete ref.scaleY;}if(ctx.generic){delete ref.params;delete ref.dynamic;}
  CORE.updateAll();CORE.queueLocalBackup?.();CORE.schedule?.();syncSizeRow(item,S().blocks[ref.blockName].arq);CORE.toast('Variante: '+item.name+' · Ctrl+Z');return true;
 }
 // One floating replacement palette for native openings and architectural library blocks.
@@ -554,6 +589,7 @@ const replacePalette=(()=>{
 })();
 window.CAD2D_REPLACE_PALETTE=replacePalette;
 let variantDismissed='',variantActive='';
+let variantPreviewObserver=null;
 const variantLang=(es,en)=>document.documentElement.lang==='es'?es:en;
 function variantPreview(item,size){
  // Use the geometry at the exact replacement dimensions, not the default size.
@@ -568,13 +604,15 @@ function variantMenu(ref,x,y){
  const title=document.createElement('div');title.className='arq-vt';title.textContent=variantLang('Cambiar bloque · ','Replace block · ')+item.name+' · '+cm(a.w)+'×'+cm(a.d)+' cm';menu.append(title);
  const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='×';close.setAttribute('aria-label',variantLang('Cerrar','Close'));close.onclick=()=>closeVariantMenu();menu.append(close);
  const grid=document.createElement('div');grid.className='arq-variant-grid';menu.append(grid);
+ if(ctx.generic){const hint=document.createElement('div');hint.className='arq-vt';hint.textContent=variantLang('Buscá cualquier bloque de la galería. Se sustituye solo al confirmar.','Search any gallery block. Replacement occurs only after confirmation.');menu.append(hint)}
  for(const v of ctx.items){
   if(item.dynamicOpening?.projection==='plan'&&variantSize(v,a).changed)continue;
   const b=document.createElement('button');b.type='button';b.className='btn';b.setAttribute('aria-pressed',String(!ctx.imported&&v.id===item.id));
   const size=variantSize(v,a),label=document.createElement('span');label.textContent=v.name+' · '+cm(size.w)+'×'+cm(size.d)+' cm'+(v.pro?' · PRO':'')+(size.changed?variantLang(' · nueva medida',' · new size'):'');
   const preview=document.createElement('span');preview.className='arq-variant-preview';
   const unavailable=()=>{preview.replaceChildren();preview.textContent=variantLang('Vista previa no disponible','Preview unavailable');};
-  try{const p=variantPreview(v,size);preview.innerHTML=p.html;const img=preview.querySelector('img');if(img)img.addEventListener('error',unavailable,{once:true});if(p.nominal&&(size.w!==v.w||size.d!==v.d)){const hint=document.createElement('small');hint.textContent=variantLang('Miniatura nominal','Nominal thumbnail');preview.append(hint)}}catch(e){unavailable()}
+  const paintPreview=()=>{try{const p=variantPreview(v,size);preview.innerHTML=p.html;const img=preview.querySelector('img');if(img)img.addEventListener('error',unavailable,{once:true});if(p.nominal&&(size.w!==v.w||size.d!==v.d)){const hint=document.createElement('small');hint.textContent=variantLang('Miniatura nominal','Nominal thumbnail');preview.append(hint)}}catch(e){unavailable()}};
+  if(ctx.generic&&ctx.items.length>36&&typeof IntersectionObserver==='function'){preview.textContent='…';preview.__paintPreview=paintPreview;(variantPreviewObserver||(variantPreviewObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){variantPreviewObserver.unobserve(entry.target);entry.target.__paintPreview?.()}}))).observe(preview)}else paintPreview();
   b.append(preview,label);
   b.onclick=()=>{if((size.changed||ctx.imported)&&!window.confirm(variantLang('Se sustituirá por el bloque de galería mostrado. Revisá el espacio libre y los objetos incluidos en la vista previa. ¿Continuar?','Replace with the displayed gallery block? Review clearance and objects included in the preview.')))return;try{const result=swapVariant(ref,v.id);if(result&&typeof result.then==='function')result.then(ok=>{if(ok)closeVariantMenu()});else if(result)closeVariantMenu()}catch(e){CORE.toast(e.message)}};grid.append(b);
  }
@@ -584,7 +622,7 @@ function variantMenu(ref,x,y){
  setTimeout(()=>{if(menu.isConnected)document.addEventListener('pointerdown',outsideMenu,true)},0);
 }
 function outsideMenu(e){const m=$('arqVariantMenu');if(m&&!replacePalette.contains(e.target))closeVariantMenu()}
-function closeVariantMenu(dismiss=true){if(dismiss&&variantActive)variantDismissed=variantActive;replacePalette.hide('arq');$('arqVariantMenu')?.remove();variantActive='';document.removeEventListener('pointerdown',outsideMenu,true)}
+function closeVariantMenu(dismiss=true){if(dismiss&&variantActive)variantDismissed=variantActive;variantPreviewObserver?.disconnect();variantPreviewObserver=null;replacePalette.hide('arq');$('arqVariantMenu')?.remove();variantActive='';document.removeEventListener('pointerdown',outsideMenu,true)}
 // Automatically display variants on selecting one native library block; keep
 // dedicated opening editor independent, and never reopen a dismissed selection.
 EXT.overlays.push(()=>{
@@ -857,8 +895,8 @@ EXT.context.push(info=>{
   if(familyOf(it).length>1)top.push(item('▼ Cambiar variante ('+familyOf(it).length+')',()=>{st.selected=[ref.id];const p=CORE.screen(ref.p);const r=CORE.canvas.getBoundingClientRect();variantMenu(ref,r.left+p.x,r.top+p.y)}));
   top.push(item('↺ Restablecer tamaño original',()=>resizeRef(ref,it.w,it.d)));
  }
- const imported=info.blockTarget&&importedVariant(info.blockTarget)?info.blockTarget:variantSelection();
- if(imported&&importedVariant(imported))top.push(item('▼ '+variantLang('Cambiar bloque · catálogo visual','Replace block · visual catalogue'),()=>{st.selected=[imported.id];variantDismissed='';variantMenu(imported,0,0)}));
+ const replaceable=info.blockTarget&&variantContext(info.blockTarget)?info.blockTarget:variantSelection();
+ if(replaceable&&variantContext(replaceable))top.push(item('▼ '+variantLang('Cambiar bloque · catálogo visual','Replace block · visual catalogue'),()=>{st.selected=[replaceable.id];variantDismissed='';variantMenu(replaceable,0,0)}));
  if(count){
   out.push(item('Aislar objetos · AISLAR',()=>C.AISLAR()),item('Ocultar objetos · OCULTAR',()=>C.OCULTAR()));
   if(count>1)out.push(item('Agrupar · GRUPO',()=>C.GRUPO()));
