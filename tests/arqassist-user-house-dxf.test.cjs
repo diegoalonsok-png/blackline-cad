@@ -1,0 +1,33 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const src=fs.readFileSync('cad-block-browser.js','utf8');
+test('ArqAssist uploaded-house DXFs are editable floor plans and sort ahead of native plans',async()=>{
+ new vm.Script(src);
+ const first=src.indexOf(' async function userCadMatches('),last=src.indexOf(' let roomCADPromise=',first);
+ assert.ok(first>=0&&last>first);
+ const start=src.indexOf(' function approvedArchitecturalDrawing('),end=src.indexOf(' function houseRefCategory(',start);
+ assert.ok(start>=0&&end>start);
+ const rows=Array.from({length:9},(_,i)=>({id:'house-'+i,name:'Casa '+i,category:'house',category_title:'Casas / Houses',tags:['casa','planta','dxf'],dxf:'assets/user-cad/v1/house-'+i+'.dxf',preview:'assets/user-cad/v1/house-'+i+'.webp'}));
+ const ctx=vm.createContext({URL,document:{baseURI:'https://blackline-cad.org/'},userCadIndex:async()=>rows,ucNorm:x=>String(x).toLowerCase(),nameMatchRank:()=>0,T:(en,es)=>es});
+ vm.runInContext(src.slice(first,last)+src.slice(start,end)+';this.matches=userCadMatches;this.sortDrawings=onlyArchitecturalDrawings;',ctx);
+ const cards=await ctx.matches('casas',Infinity);
+ assert.equal(cards.length,9);
+ assert.ok(cards.every(x=>x.drawingType==='floor-plan'&&x.local&&x.roomCad&&x.cadUrl.endsWith('.dxf')));
+ const ordered=ctx.sortDrawings([{local:true,planId:'plan-999',title:'Native'},...cards]);
+ assert.equal(ordered.slice(0,9).filter(x=>x.cadUrl).length,9);
+ assert.equal(ordered[9].planId,'plan-999');
+});
+test('download uses a local CAD file, and the click resolves the indexed gallery item',()=>{
+ const first=src.indexOf(' function directCadDownloadUrl('),last=src.indexOf(' function paintWeb(',first);
+ assert.ok(first>=0&&last>first);
+ const ctx=vm.createContext({URL,document:{baseURI:'https://blackline-cad.org/'},location:{origin:'https://blackline-cad.org'}});
+ vm.runInContext(src.slice(first,last)+';this.direct=directCadDownloadUrl;',ctx);
+ assert.equal(ctx.direct({local:true,cadUrl:'/assets/user-cad/v1/house.dxf'}).href,'https://blackline-cad.org/assets/user-cad/v1/house.dxf');
+ assert.equal(ctx.direct({local:true,cadUrl:'https://other.example/house.dxf'}),null);
+ assert.equal(ctx.direct({local:true,cadUrl:'/house.jpg'}),null);
+ assert.equal(ctx.direct({local:false,cadUrl:'/house.dxf'}),null);
+ assert.ok(src.includes("d.dataset.web='dl-cad'"));
+ assert.ok(src.includes("a==='dl-cad'&&item"));
+ assert.ok(src.includes("||/^dl-(?:cad|jpg|dxf|dwg)$/.test(a)"));
+ assert.ok(src.includes("userCadPromise=null;const epoch=++webEpoch;webArea=parseArea(raw)"));
+});
