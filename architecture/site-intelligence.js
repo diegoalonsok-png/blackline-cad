@@ -120,6 +120,7 @@
   if(!entity||entity.type!=='polyline'||entity.closed!==true||!Array.isArray(entity.pts))throw Error('Seleccioná una polilínea cerrada.');
   if(!Number.isFinite(mmPerUnit)||mmPerUnit<=0)throw Error('Unidades de dibujo inválidas.');
   if(entity.splineFit||entity.bulge||entity.bulges&&(!Array.isArray(entity.bulges)||entity.bulges.some(v=>v!==0))||entity.pts.some(p=>p?.bulge||p?.z))throw Error('Solo se admiten contornos rectos y planos.');
+  if(entity.pts.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||(p.z!==undefined&&!Number.isFinite(p.z))||(p.bulge!==undefined&&!Number.isFinite(p.bulge))))throw Error('Coordenadas CAD inválidas.');
   const k=mmPerUnit/1000;
   return parcel(entity.pts.map(p=>[p?.x*k,p?.y*k]));
  }
