@@ -25,7 +25,9 @@ function openingInfo(e){
  if(e?.type!=='blockRef')return null;
  const def=defOf(e);
  if(KINDS.includes(def?.parametric?.kind))return {kind:def.parametric.kind,params:{...def.parametric.defaults,...e.params},scale:Number(e.scale)||1};
- if(def?.source!=='dxf')return null;
+ if(!def||def.arq||def.parametric)return null;
+ // The stable linked-block name plus verified jamb geometry is sufficient;
+ // exporters do not all preserve the same source metadata field.
  const m=/^BL_LINKED_(DOOR|WINDOW)_\d+(?: \(\d+\))?$/i.exec(e.blockName);
  if(!m)return null;
  const rects=(def.entities||[]).map(q=>q.type==='rect'?[q.a,q.b]:q.type==='polyline'&&q.closed&&q.pts?.length===4?q.pts:null).filter(Boolean).map(pts=>({x0:Math.min(...pts.map(p=>p.x)),x1:Math.max(...pts.map(p=>p.x)),y0:Math.min(...pts.map(p=>p.y)),y1:Math.max(...pts.map(p=>p.y))})).sort((a,b)=>a.x0-b.x0);
