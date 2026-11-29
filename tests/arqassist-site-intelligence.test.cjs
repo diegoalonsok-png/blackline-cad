@@ -33,3 +33,17 @@ test('shape search validates family, area and aspect parameters',()=>{
  for(const opt of [{families:['unknown']},{families:['L','L']},{aspect:0}])assert.throws(()=>findShapeFootprints(rectangle,100,opt));
  assert.throws(()=>findShapeFootprints(rectangle,NaN));
 });
+
+test('CAD polyline conversion preserves parcel area in metres, centimetres and millimetres',()=>{
+ const {parcelFromCad}=require('../architecture/site-intelligence.js');
+ for(const mm of [1000,10,1]){
+  const e={type:'polyline',closed:true,pts:rectangle.map(([x,y])=>({x:x*1000/mm,y:y*1000/mm}))},before=structuredClone(e);
+  assert.equal(parcelFromCad(e,mm).area,600);assert.deepEqual(e,before);
+ }
+});
+test('CAD adapter refuses open curves, curved segments, nonplanar points and unknown units',()=>{
+ const {parcelFromCad}=require('../architecture/site-intelligence.js');
+ const e={type:'polyline',closed:true,pts:rectangle.map(([x,y])=>({x,y}))};
+ for(const patch of [{closed:false},{type:'line'},{bulges:[0,1,0,0]},{splineFit:true},{pts:[{x:0,y:0,z:1},...e.pts.slice(1)]}])assert.throws(()=>parcelFromCad({...e,...patch},1000));
+ assert.throws(()=>parcelFromCad(e,0));
+});
