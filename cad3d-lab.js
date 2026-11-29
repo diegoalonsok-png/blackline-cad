@@ -2848,11 +2848,15 @@ function cad3dParsePLY(buffer,name){
 }
 function cad3dParseGLTFDocument(json,buffers,name){
  if(!json.meshes||!json.accessors||!json.bufferViews)throw Error('GLTF sin mallas');
- function access(index){
+ function access(index,kind){
   var a=json.accessors[index];if(!a||a.bufferView==null||a.sparse)throw Error('Accessor GLTF no compatible');var v=json.bufferViews[a.bufferView];if(!v)throw Error('BufferView GLTF inválida');
   var bytes=buffers[v.buffer],count={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],size={5121:1,5123:2,5125:4,5126:4}[a.componentType];
   if(!bytes||!count||!size)throw Error('Tipo GLTF no compatible');
-  var dv=new DataView(bytes),start=(v.byteOffset||0)+(a.byteOffset||0),stride=v.byteStride||count*size,out=[];
+  if(kind==='position'&&(a.type!=='VEC3'||a.componentType!==5126))throw Error('GLTF POSITION no compatible');
+  if(kind==='index'&&(a.type!=='SCALAR'||![5121,5123,5125].includes(a.componentType)))throw Error('GLTF índices no compatibles');
+  var base=v.byteOffset??0,relative=a.byteOffset??0,stride=v.byteStride??count*size,length=v.byteLength;
+  if(![base,relative,stride,length,a.count].every(Number.isSafeInteger)||base<0||relative<0||length<0||a.count<1||a.count>(kind==='position'?400000:360000)||stride<count*size||stride%size||relative%size||base%size||base+length>bytes.byteLength||relative+(a.count-1)*stride+count*size>length)throw Error('GLTF límites de acceso inválidos');
+  var dv=new DataView(bytes),start=base+relative,out=[];
   for(var i=0;i<a.count;i++){var row=[];for(var j=0;j<count;j++){var o=start+i*stride+j*size;if(o+size>dv.byteLength)throw Error('Datos GLTF incompletos');
    row.push(a.componentType===5126?dv.getFloat32(o,true):a.componentType===5125?dv.getUint32(o,true):a.componentType===5123?dv.getUint16(o,true):dv.getUint8(o));}out.push(row);}
   return out;
@@ -2860,8 +2864,9 @@ function cad3dParseGLTFDocument(json,buffers,name){
  var verts=[],faces=[];
  json.meshes.forEach(function(mesh){(mesh.primitives||[]).forEach(function(prim){
   if(prim.mode!=null&&prim.mode!==4)return;
-  if(prim.attributes.POSITION==null)return;
-  var position=access(prim.attributes.POSITION),indices=prim.indices==null?position.map((v,i)=>[i]):access(prim.indices);
+  if(prim.attributes?.POSITION==null)return;
+  var position=access(prim.attributes.POSITION,'position'),indices=prim.indices==null?position.map((v,i)=>[i]):access(prim.indices,'index');
+  if(position.some(v=>!v.every(Number.isFinite))||indices.length%3||indices.some(v=>!Number.isInteger(v[0])||v[0]<0||v[0]>=position.length))throw Error('GLTF geometría o índices inválidos');
   if(verts.length+position.length>400000)throw Error('Modelo GLTF demasiado grande');
   var offset=verts.length;for(var pi=0;pi<position.length;pi++)verts.push(position[pi]);
   for(var i=0;i+2<indices.length;i+=3){if(faces.length>=120000)throw Error('GLTF demasiado grande');faces.push([offset+indices[i][0],offset+indices[i+1][0],offset+indices[i+2][0]]);}
