@@ -1,8 +1,7 @@
 /* Local DWG/DXF converter. No model uploads. */
 let kernel;
-// Remove only the optional project trailer immediately following a DXF EOF line.
-// Search for the first matching marker. Return an offset,
-// so the caller copies only when a genuine trailer is present.
+// Preserve the existing EOF-marker detection in the worker.
+// Return an offset for a zero-copy view of the input bytes.
 function cadDwgTrailerOffset(raw){
  const marker=new TextEncoder().encode('CAD2D-PROJECT-JSON');
  const white=b=>b===10||b===13||b===32||b===9;
