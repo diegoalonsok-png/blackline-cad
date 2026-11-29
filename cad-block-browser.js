@@ -587,7 +587,7 @@
   }catch(e){}finally{if(epoch===webEpoch&&houseMode)scheduleHouseRefresh();}
  }
 
- function openSearch(term){if(generalPlanQuery(term)||roomQuery(term)||strictRoomCategory(term))return openWeb(term);stopHouseRefresh();classicMode=false;el?.querySelectorAll('.classic-links').forEach(n=>n.remove());houseMode=false;webMode=false;webController?.abort();st.view='all';st.cat='';st.q=term;visibleCount=4;searchPage=0;commandGallery=true;selectionEpoch++;const bar=document.getElementById('cadArqInstructionBar')?.getBoundingClientRect();compactRect={x:bar?bar.left:Math.max(8,(innerWidth-460)/2),y:bar?bar.bottom+8:80,w:460,h:580};open();const q=el?.querySelector('input[type=search]');if(q)q.value=term;el.querySelector('.grid').scrollTop=0}
+ function openSearch(term){if(/^\s*(?:(?:plantas?|planos?)\s+de\s+)?(?:casas?|viviendas?|houses?|homes?)(?:\s+(?:floor\s+)?plans?)?\s*$/i.test(String(term||'')))return openHouses(term);if(generalPlanQuery(term)||roomQuery(term)||strictRoomCategory(term))return openWeb(term);stopHouseRefresh();classicMode=false;el?.querySelectorAll('.classic-links').forEach(n=>n.remove());houseMode=false;webMode=false;webController?.abort();st.view='all';st.cat='';st.q=term;visibleCount=4;searchPage=0;commandGallery=true;selectionEpoch++;const bar=document.getElementById('cadArqInstructionBar')?.getBoundingClientRect();compactRect={x:bar?bar.left:Math.max(8,(innerWidth-460)/2),y:bar?bar.bottom+8:80,w:460,h:580};open();const q=el?.querySelector('input[type=search]');if(q)q.value=term;el.querySelector('.grid').scrollTop=0}
  
  // Tipologías del catálogo de referencias (Commons + propias). Orden: lo específico antes que lo genérico.
  const ARQ_TYPOLOGIES=[
@@ -685,7 +685,7 @@
  const MODERN_RE=/\b(?:le ?corbusier|corbu|mies|frank lloyd wright|gropius|aalto|louis kahn|niemeyer|tadao ando|zaha|gehry|koolhaas|siza|barragan|utzon|scarpa|botta|herzog|eisenman|venturi|aldo rossi)\b/i,DRAW_RE=/\b(?:plan|plans|planta|plantas|plano|planos|section|sections|corte|cortes|seccion|elevation|alzado|fachada|drawing|dibujo|sketch|croquis|grundriss|pianta)\b/i;
  let localGalleryPromise=null;
  function localGallery(){
-  if(!localGalleryPromise)localGalleryPromise=fetch(new URL('assets/arq-catalogue/v1/index.json?v=20261127-courtyard-review2',document.baseURI)).then(r=>{if(!r.ok)throw Error('Catálogo no disponible');return r.json()}).then(rows=>rows.filter(row=>!['plan-901','plan-902','plan-904','plan-066'].includes(row.id))).catch(e=>{localGalleryPromise=null;throw e});
+  if(!localGalleryPromise)localGalleryPromise=fetch(new URL('assets/arq-catalogue/v1/index.json?v=20261129-house-pilot905',document.baseURI)).then(r=>{if(!r.ok)throw Error('Catálogo no disponible');return r.json()}).then(rows=>rows.filter(row=>!['plan-901','plan-902','plan-904','plan-066'].includes(row.id))).catch(e=>{localGalleryPromise=null;throw e});
   return localGalleryPromise;
  }
  // Bilingual room search. Explicit raster requests keep the reference route.
