@@ -22,15 +22,15 @@ Principios:
 
 > **26 nov 2026: Pro pasa a 5,99 €/mes y 49,99 €/año** (IVA incluido). Precios nuevos creados en Stripe y cargados en el Worker `cad2d-billing`: `PRICE_PRO_MONTHLY` = `price_1UfqE3DY9yzl20JEmkgYK4i3` (5,99 €/mes), `PRICE_PRO_YEARLY` = `price_1UfqG7DY9yzl20JEUX8CpTq0` (49,99 €/año). Los de 3,99 € y 29,99 € quedan sin uso (no había suscriptores).
 >
-> **20 nov 2026: Pro pasa a 3,99 €/mes y 29,99 €/año** (IVA incluido). Precios nuevos creados en Stripe y cargados en el Worker `cad2d-billing`: `PRICE_PRO_MONTHLY` = `price_1UdvJLDY9yzl20JEloIXAm7X` (3,99 €/mes), `PRICE_PRO_YEARLY` = `price_1UdvQBDY9yzl20JEmqGHOe5O` (29,99 €/año, predeterminado). Los anteriores (1,59 €, 12,99 €, 22,99 €) quedan archivados.
+> **Histórico (20 nov 2026, no vigente): 3,99 €/mes y 29,99 €/año** (IVA incluido). Precios nuevos creados en Stripe y cargados en el Worker `cad2d-billing`: `PRICE_PRO_MONTHLY` = `price_1UdvJLDY9yzl20JEloIXAm7X` (3,99 €/mes), `PRICE_PRO_YEARLY` = `price_1UdvQBDY9yzl20JEmqGHOe5O` (29,99 €/año, predeterminado). Los anteriores (1,59 €, 12,99 €, 22,99 €) quedan archivados.
 
 Período gratuito: **3 meses (90 días)** desde el alta (`TRIAL_DAYS=90`). Plan Estudio (producto «Blackline CAD Estudio»): `PRICE_STUDIO_MONTHLY` = `price_1UdvZpDY9yzl20JEHAjWcfqZ` (9,99 €/mes), `PRICE_STUDIO_YEARLY` = `price_1UdvaKDY9yzl20JEFEt5AG1S` (89,99 €/año). El titular invita hasta 4 correos desde el cuadro de planes (`/api/team`); esas cuentas tienen Pro mientras la suscripción del titular esté vigente. La tabla `team_members` la crea el Worker si falta.
 
 | Plan | Precio (IVA incluido) | Te queda por cobro* |
 | --- | --- | --- |
 | Gratis | 0 € (dibujo, DXF, SVG, PNG, PDF A4, galería básica) | — |
-| Pro mensual | **3,99 €** | ≈ 2,94 € |
-| Pro anual | **29,99 €** (37 % menos que 12 meses) | ≈ 23,73 € |
+| Pro mensual | **5,99 €** | ≈ 4,54 € |
+| Pro anual | **49,99 €** (30 % menos que 12 meses) | ≈ 39,71 € |
 | Estudio mensual (5 usuarios) | 9,99 € | ≈ 7,74 € |
 | Estudio anual (5 usuarios) | 89,99 € | ≈ 71,69 € |
 
