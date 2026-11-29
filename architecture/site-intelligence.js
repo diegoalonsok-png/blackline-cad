@@ -56,6 +56,10 @@
   const [x0,y0,x1,y1]=site.bounds,found=[];
   for(const [w,h,rotation] of [[width,depth,0],...(Math.abs(width-depth)>EPS?[[depth,width,90]]:[])]){
    if(w>=x1-x0||h>=y1-y0)continue;
+   if(steps%2===0){
+    const x=x0+(x1-x0-w)/2,y=y0+(y1-y0-h)/2;
+    if(fits(site.vertices,x,y,w,h))found.push({x,y,width:w,depth:h,rotation,area:w*h});
+   }
    for(let i=0;i<steps;i++)for(let j=0;j<steps;j++){
     const x=x0+(x1-x0-w)*(i+.5)/steps,y=y0+(y1-y0-h)*(j+.5)/steps;
     if(fits(site.vertices,x,y,w,h))found.push({x,y,width:w,depth:h,rotation,area:w*h});
@@ -91,6 +95,11 @@
    const rotated=shape.vertices.map(([x,y])=>{x-=sx;y-=sy;return [[x,y],[-y,x],[-x,-y],[y,-x]][turn]});
    const xs=rotated.map(p=>p[0]),ys=rotated.map(p=>p[1]),mx=Math.min(...xs),my=Math.min(...ys),w=Math.max(...xs)-mx,h=Math.max(...ys)-my;
    if(w>=x1-x0||h>=y1-y0)continue;
+   if(steps%2===0){
+    const x=x0+(x1-x0-w)/2,y=y0+(y1-y0-h)/2;
+    const points=rotated.map(p=>[p[0]-mx+x,p[1]-my+y]);
+    if(fitsOutline(site.vertices,points))found.push({x,y,width:w,depth:h,rotation:turn*90,area:shape.area,outline:points});
+   }
    for(let i=0;i<steps;i++)for(let j=0;j<steps;j++){
     const x=x0+(x1-x0-w)*(i+.5)/steps,y=y0+(y1-y0-h)*(j+.5)/steps;
     const points=rotated.map(p=>[p[0]-mx+x,p[1]-my+y]);
