@@ -38,7 +38,7 @@ test('imported furniture and fixtures resolve actual catalogue variants without 
   const ref={type:'blockRef',blockName:n,scaleX:.5,scaleY:.6},before=JSON.stringify(ref);
   const v=resolve(ref);assert(v?.items.length,n);assert.equal(v.a.w,.5);assert.equal(v.a.d,.6);assert.equal(JSON.stringify(ref),before);
  }
- assert.match(arq,/const eligible=ref&&ctx&&ctx.items.length>\(ctx.imported\?0:1\)/);
+ assert.match(arq,/const eligible=ref&&ctx&&ctx.items.length>0/);
 });
 
 test('every ordinary block reference gets a searchable gallery fallback, even without source metadata',()=>{
@@ -74,4 +74,21 @@ test('generic replacement swaps only the selected reference and preserves its pl
  assert.equal(make.swapVariant(ref,'dor-cama2'),true);
  assert.equal(ref.blockName,'replacement');assert.deepEqual(ref.p,p);assert.equal(ref.rotation,90);assert.equal(ref.scale,1);assert.equal(ref.layerId,'A-MOBILIARIO');
  assert.equal(ref.params,undefined);assert.equal(ref.dynamic,undefined);assert.equal(saved,1);assert.equal(updated,1);assert.equal(created.id,'dor-cama2');
+});
+
+test('single native variants, nested blocks and unnamed imports all offer replacement; opening editor owns recognized doors',()=>{
+ const one=LIB.library.find(x=>x.id==='san-bidet');
+ const state={blocks:{native:{arq:{id:one.id,w:one.w,d:one.d}},nested:{entities:[{type:'blockRef',blockName:'other',p:{x:0,y:0}}]},custom:{entities:[{type:'rect',a:{x:0,y:0},b:{x:2,y:1}}]}}};
+ const source=section(arq,'function replacementKey','function variantSelection')+section(arq,'function genericImportedVariant','function swapVariant');
+ const openingRef={type:'blockRef',blockName:'custom'};
+ const window={CAD2D_OPENINGS:{isOpening:ref=>ref===openingRef}};
+ const resolve=new Function('LIB','S','f','byId','arqOf','window',source+';return variantContext')(LIB,()=>state,()=>1,id=>LIB.library.find(x=>x.id===id),ref=>state.blocks[ref.blockName]?.arq,window);
+ const native=resolve({type:'blockRef',blockName:'native'});
+ assert(native.items.some(x=>x.id!==one.id));assert(native.all);
+ const nested=resolve({type:'blockRef',blockName:'nested'});
+ assert(nested.items.length>100);
+ assert.equal(resolve(openingRef),null);
+ const custom=resolve({...openingRef,scale:2,scaleX:.5,scaleY:3});
+ assert.equal(custom.a.w,2);assert.equal(custom.a.d,6);
+ assert.match(arq,/Ver todos los modelos/);
 });
