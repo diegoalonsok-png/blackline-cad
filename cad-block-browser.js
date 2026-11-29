@@ -510,7 +510,7 @@
    const extra=e.target.closest('[data-extra-id]');
    if(extra){const item=extraMatches.get(extra.dataset.extraId);if(!item)return;const epoch=++selectionEpoch,initial=CORE.state;const entities=initial.entities,blocks=initial.blocks;const current=()=>epoch===selectionEpoch&&el?.style.display!=='none'&&CORE.state.entities===entities&&CORE.state.blocks===blocks&&CORE.state.tool==='select'&&!CORE.state.stage?.length;
     if(!current())return CORE.toast(T('Finish the current CAD command','Terminá el comando CAD actual'));
-    try{if(item.uploaded){extra.disabled=true;try{if(!window.cadInsertDxfPlan)throw Error('Importador DXF no disponible');const ok=await window.cadInsertDxfPlan(item.uploaded.cadUrl,item.name,{isCurrent:current,asBlock:true});if(ok)close();}finally{extra.disabled=false;}}
+    try{if(item.uploaded){extra.disabled=true;try{if(!window.cadInsertDxfPlan)throw Error('Importador DXF no disponible');const ok=await window.cadInsertDxfPlan(item.uploaded.cadUrl,item.name,uploadedInsertOptions(item.uploaded,current));if(ok)close();}finally{extra.disabled=false;}}
      else if(item.personal){if(!CORE.personalBlocks?.insert)throw Error('Biblioteca no disponible');CORE.personalBlocks.insert(item.personal);close();}
      else{window.BlacklineBlockAPI.selectBlock(item.name);close();}
     }catch(err){CORE.toast(String(err?.message||err));}return;
@@ -727,13 +727,27 @@
  function userCadIndex(){if(!userCadPromise)userCadPromise=fetch(new URL('assets/user-cad/v1/catalog.json',document.baseURI),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>(Array.isArray(d.items)?d.items:[]).filter(x=>x&&x.status==='ready'&&!rejectedUserCadIds.has(x.id)&&!/^simbocad/i.test(String(x.category||''))&&/^assets\/user-cad\/v1\/[a-z0-9_-]+-[0-9a-f]{12}\.dxf$/.test(x.dxf||'')&&/^assets\/user-cad\/v1\/[a-z0-9_-]+-[0-9a-f]{12}\.webp$/.test(x.preview||''))).then(rows=>{const seen=new Set();return rows.filter(x=>{const h=(String(x.dwg||x.dxf).match(/-([0-9a-f]{12})\.(?:dwg|dxf)$/)||[])[1];if(!h)return true;if(seen.has(h))return false;seen.add(h);return true;});}).catch(e=>{userCadPromise=null;return []});return userCadPromise;}
  const UCAD_SYN=[[/\bbanos?\b|\bsanitari\w*|\bbaths?\b|\bbathrooms?\b|\btoilets?\b/,'bano sanitario bathroom toilet'],[/\bdiscapacit\w*|\baccesib\w*|\bsilla de ruedas\b|\bwheelchair\b|\bdisabled\b|\bpmr\b/,'accesibilidad accesible discapacitados silla ruedas wheelchair'],[/\belectric\w*|\benchufes?\b|\btomas?\b|\bllaves?\b|\btomacorrientes?\b/,'electrica electrico toma llave'],[/\binodoros?\b|\bwc\b/,'inodoro wc'],[/\bbid[eé]s?\b/,'bidet bide'],[/\bba[nñ]e(?:ra|ras)\b|\bba[nñ]aderas?\b|\bbathtubs?\b/,'banera banadera'],[/\blavatorios?\b|\bpiletas?\b|\blavabos?\b/,'lavatorio pileta']];
  const ucNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[_-]+/g,' ').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+ // Uploaded architectural plans are assemblies, never single object blocks.
+ function uploadedIsFloorPlan(row){
+  const cat=ucNorm(row?.category),type=ucNorm(row?.drawingType||row?.drawing_type||row?.kind||row?.type);
+  if(/^(?:house|houses|casa|casas|vivienda|viviendas|house plans|floor plan|floor plans|room plan|room plans|planta|plantas)$/.test(cat)||/^(?:floor plan|room plan|house plan|planta|planta arquitectonica)$/.test(type))return true;
+  const title=ucNorm(row?.name||row?.title),tags=(Array.isArray(row?.tags)?row.tags:[row?.tags]).map(ucNorm);
+  if(tags.some(t=>/^(?:floor plan|room plan|house plan|planta arquitectonica|planta completa|editable plan)$/.test(t)))return true;
+  // A bathroom category may also contain an individual toilet or basin.
+  return /^(?:bathroom|kitchen|living|bedroom|bano|cocina|dormitorio|living comedor)$/.test(cat)&&
+   /(?:^|\s)(?:planta|plan|layout|complete room|completo|completa|distribucion)(?:\s|$)/.test(title)&&
+   !/(?:^|\s)(?:elevation|alzado|section|corte|detalle|detail)(?:\s|$)/.test(title);
+ }
+ function uploadedInsertOptions(item,isCurrent){
+  return {isCurrent,asBlock:!(item?.floorPlan===true||uploadedIsFloorPlan(item)),preservePlanBlocks:item?.floorPlan===true||uploadedIsFloorPlan(item)};
+ }
  async function userCadMatches(raw,max=60){
   const rows=await userCadIndex();if(!rows.length)return [];
   const q=ucNorm(raw).replace(/\b(?:de|del|para|con|en|un|una|el|la|los|las|y|o|ver|buscar|insertar|bloques?|blocks?|planta|plantas|cad|dwg|dxf|the|a|of|for|with)\b/g,' ').replace(/\s+/g,' ').trim();
   if(!q)return [];
   const scored=rows.map(x=>[nameMatchRank(q,x.name,[x.id,x.original_name,x.filename,Array.isArray(x.tags)?x.tags.join(' '):x.tags].filter(Boolean).join(' '),[x.category,x.category_title].join(' ')),x]).filter(([rank])=>rank>=0).sort((a,b)=>a[0]-b[0]||String(a[1].name).localeCompare(String(b[1].name))).slice(0,max);
   const root=new URL('./',document.baseURI);
-  return scored.map(([searchRank,x])=>({searchRank,title:x.name||x.id,category:x.category,drawingType:'cad-block',thumb:new URL(x.preview,root).href,cadUrl:new URL(x.dxf,root).href,source:new URL(x.dxf,root).href,license:T('DWG/DXF uploaded · ','DWG/DXF propio · ')+(x.category_title||x.category||''),roomCad:true,local:true}));
+  return scored.map(([searchRank,x])=>({searchRank,title:x.name||x.id,category:x.category,floorPlan:uploadedIsFloorPlan(x),drawingType:uploadedIsFloorPlan(x)?'floor-plan':'cad-block',thumb:new URL(x.preview,root).href,cadUrl:new URL(x.dxf,root).href,source:new URL(x.dxf,root).href,license:T('DWG/DXF uploaded · ','DWG/DXF propio · ')+(x.category_title||x.category||''),roomCad:true,local:true}));
  }
  let roomCADPromise=null;
  function roomCADIndex(){if(!roomCADPromise)roomCADPromise=fetch(new URL('assets/arq-room-cad/v1/index.json?v=20261128-bath-sheets-58',document.baseURI)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{if(d.schema!=='blackline-room-cad-v1'||d.units!=='m'||!Array.isArray(d.items))throw Error('Invalid CAD catalogue');return d.items}).catch(e=>{roomCADPromise=null;throw e});return roomCADPromise}
@@ -982,7 +996,7 @@
   const item=(a==='insert'||a==='cad'||a==='insert-trace')?webItems[Number(button.dataset.index)]:null;
   if(item&&!approvedArchitecturalDrawing(item))return CORE.toast(T('Only approved architectural drawings','Solo dibujos arquitectónicos aprobados'));
   if(a==='insert-trace'&&item?.local){button.disabled=true;try{if(!await insertLocalPreview(item))return;setTimeout(()=>{try{const S=CORE.state,im=S.entities.filter(e=>e.type==='image').at(-1);if(im){S.selected=[im.id];}if(window.CAD2D_CALCO)window.CAD2D_CALCO(true);else CORE.toast('CALCOPY');}catch(e){CORE.toast(e.message)}},400);}catch(e){CORE.toast(e.message)}finally{button.disabled=false}return;}
-  if(a==='cad'&&item?.cadUrl){button.disabled=true;const epoch=webEpoch;try{if(item.roomCad&&window.cadInsertDxfPlan){const ok=await window.cadInsertDxfPlan(item.cadUrl,item.title,{referenceSheet:!!item.sheet,isCurrent:()=>webMode&&epoch===webEpoch});if(ok)close();}else await importWebUrl(item.cadUrl)}catch(e){CORE.toast(e.message)}finally{button.disabled=false}return;}
+  if(a==='cad'&&item?.cadUrl){button.disabled=true;const epoch=webEpoch;try{if(item.roomCad&&window.cadInsertDxfPlan){const ok=await window.cadInsertDxfPlan(item.cadUrl,item.title,{referenceSheet:!!item.sheet,isCurrent:()=>webMode&&epoch===webEpoch,asBlock:false,preservePlanBlocks:true});if(ok)close();}else await importWebUrl(item.cadUrl)}catch(e){CORE.toast(e.message)}finally{button.disabled=false}return;}
   if(item?.tipo&&/^dl-(jpg|dxf|dwg)$/.test(a)){button.disabled=true;try{const kind=a.slice(3);let blob;if(kind==='dxf'){const r=await fetch(item.dxfGz);if(!r.ok)throw Error('DXF no disponible');blob=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).blob();blob=new Blob([blob],{type:'application/dxf'});}else{const r=await fetch(kind==='jpg'?item.url:item.dwg);if(!r.ok)throw Error(kind.toUpperCase()+' no disponible');blob=await r.blob();}const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=item.tipo+'.'+kind;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}catch(e){CORE.toast(e.message)}finally{button.disabled=false}return;}
   if(a==='cad'&&item?.planId){const epoch=webEpoch;button.disabled=true;try{if(!window.CAD2D_INSERT_CATALOGUE_PLAN)throw Error('Importador CAD no disponible');const ok=await window.CAD2D_INSERT_CATALOGUE_PLAN(item.planId,()=>webMode&&epoch===webEpoch);if(ok)close();}catch(e){CORE.toast(e.message)}finally{button.disabled=false}return;}
   if(item)return CORE.toast('Usá Insertar CAD.');
