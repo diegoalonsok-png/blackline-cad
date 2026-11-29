@@ -48,3 +48,18 @@ test('BIM refuses contradictory wall metadata and degenerate guide quantities',(
  assert.equal(r.quality,'invalid-wall-guide');assert.equal(r.lengthM,null);assert.equal(r.grossVolumeM3,null);
  assert(bim.audit([r])[0].issues.includes('invalid-wall-guide'));
 });
+
+
+test('BIM rejects overflowed and underflowed computed quantities',()=>{
+ const slab={id:1,type:'rect',a:{x:0,y:0},b:{x:5,y:4},bim:{class:'Slab',level:'PB',material:'Concrete',heightM:0.2}};
+ for(const units of [1e200,1e-200]){
+  const row=bim.inventory({entities:[slab]},units)[0];
+  assert.equal(row.footprintM2,null);assert.equal(row.grossVolumeM3,null);
+  assert.equal(row.quality,'invalid-computed-quantity');
+  assert(bim.audit([row])[0].issues.includes('invalid-computed-quantity'));
+ }
+ const s=state();for(const e of s.entities.slice(0,2))e.bim={class:'Wall',heightM:1e308,level:'PB',material:'Brick'};
+ const row=bim.inventory(s,1)[0];assert.equal(row.grossAreaM2,null);assert.equal(row.grossVolumeM3,null);
+ assert.equal(row.quality,'invalid-computed-quantity');
+ assert.equal(bim.inventory({entities:[slab]},1000)[0].grossVolumeM3,4);
+});
