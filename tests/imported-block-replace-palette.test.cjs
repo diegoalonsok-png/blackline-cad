@@ -31,7 +31,7 @@ test('imported furniture and fixtures resolve actual catalogue variants without 
  const window={CAD2D_ARQ_LIBRARY:LIB};
  vm.runInNewContext(read('assets/cad2d-modern-pro-blocks.js'),{window});
  const names=['gal-bed-double','gal-chair-dining','gal-table-dining','san-wc','san-bidet','gal-sink-double','gal-cooktop'];
- const def={entities:[{type:'rect',a:{x:0,y:0},b:{x:1,y:1}}]};
+ const def={source:'dxf',entities:[{type:'rect',a:{x:0,y:0},b:{x:1,y:1}}]};
  const state={blocks:Object.fromEntries(names.map(n=>[n,def]))};
  const resolve=new Function('LIB','S','f',section(arq,'function importedVariant','function variantSelection')+';return importedVariant')(LIB,()=>state,()=>1);
  for(const n of names){
@@ -64,6 +64,7 @@ test('generic replacement swaps only the selected reference and preserves its pl
  const core={layerFor:()=>({locked:false,visible:true}),saveHistory:()=>saved++,updateAll:()=>updated++,queueLocalBackup:()=>{},schedule:()=>{},toast:()=>{}};
  const source=section(arq,'function variantSize','// Group the existing catalogue')+
   section(arq,'function replacementKey','function importedVariant')+
+  section(arq,'function importedVariant','function variantSelection')+
   section(arq,'function genericImportedVariant','function swapVariant')+
   section(arq,'function swapVariant','// One floating replacement palette');
  const ctx={LIB,S:()=>state,f:()=>1,byId:id=>LIB.library.find(x=>x.id===id),arqOf:()=>null,variantContext:null,allowed:()=>true,plan:()=>null,dkNeeds:()=>false,dkPrepare:async()=>{},ensureDefinition:(item,w,d)=>{created={id:item.id,w,d};state.blocks['replacement']={arq:{id:item.id,w,d}};return 'replacement'},CORE:core,syncSizeRow:()=>{}};
