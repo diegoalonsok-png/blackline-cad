@@ -3,9 +3,9 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const src=fs.readFileSync(path.join(__dirname,'..','cad-quickbar.js'),'utf8');
 const a=src.indexOf('const voiceLessons='),b=src.indexOf('let guideDialog=',a);
 const {voiceLessons,localGuideVoice}=new Function(src.slice(a,b)+';return {voiceLessons,localGuideVoice}')();
-test('twelve bilingual command guides contain nonempty distinct descriptions',()=>{
- assert.equal(Object.keys(voiceLessons).length,12);
- for(const command of ['LINE','PLINE','WALL','OFFSET','TRIM','HATCH','DIM','TEXT','BLOCKS','EXTRUDE','SUBTRACT','ARQASSIST']){
+test('27 bilingual command guides contain nonempty distinct descriptions',()=>{
+ assert.equal(Object.keys(voiceLessons).length,27);
+ for(const command of ['LINE','PLINE','WALL','OFFSET','TRIM','HATCH','DIM','TEXT','BLOCKS','EXTRUDE','SUBTRACT','ARQASSIST','SELECT','RECTANG','CIRCLE','MOVE','COPY','ROTATE','MIRROR','SCALE','ERASE','FILLET','UNDO','REDO','ZOOMEXTENTS','AUDIT','SIMPLE']){
   const lesson=voiceLessons[command];assert.equal(lesson.length,2);assert.ok(lesson.every(x=>typeof x==='string'&&x.length>30));assert.notEqual(lesson[0],lesson[1]);
  }
 });
