@@ -24,7 +24,7 @@ function applyPrefs(){
  app.classList.toggle('cad-simple-drawing',simpleDrawing);
  $('cadSimpleDrawingButton')?.setAttribute('aria-pressed',String(simpleDrawing));
  if($('cadSimpleDrawingButton'))$('cadSimpleDrawingButton').textContent=simpleDrawing?'Exit Simple':'Simple';
- if($('cadSimpleDrawingBar'))$('cadSimpleDrawingBar').hidden=!simpleDrawing;
+ window.dispatchEvent(new Event('cad-simple-workspace-change'));
  $('cadFocusButton')?.setAttribute('aria-pressed',String(!!prefs.focus));
  $('cadFocusButton').textContent=prefs.focus?'⤢ Exit focus':'⛶ Focus';
  doc.querySelectorAll('[data-cad-section]').forEach(ch=>{ch.checked=!!prefs[ch.dataset.cadSection]});
@@ -81,25 +81,15 @@ $('cadWorkspaceButton').addEventListener('click',()=>{menu.hidden=!menu.hidden;$
 $('cadFocusButton').addEventListener('click',()=>{if(simpleDrawing)simpleDrawing=false;else prefs.focus=!prefs.focus;applyPrefs()});
 function setSimpleDrawing(on){simpleDrawing=!!on;closeMenu();applyPrefs()}
 $('cadSimpleDrawingButton').addEventListener('click',()=>setSimpleDrawing(!simpleDrawing));
-const simpleTools=[['Select','SELECT'],['Line','LINE'],['Polyline','PLINE'],['Rectangle','RECTANG'],['Circle','CIRCLE'],['Hatch','HATCH'],['Dimension','DIM'],['Text','TEXT'],['Wall','WALLADD'],['Blocks','BLOCKS'],['Undo','UNDO'],['Redo','REDO'],['Zoom extents','ZOOMEXTENTS']];
-function runSimpleTool(key,core,arq){
- if(!core)return;
- if(key==='BLOCKS'){if(typeof arq?.openGallery==='function')return arq.openGallery();return core.toast('Block gallery unavailable');}
- if(key==='SELECT')return core.setTool('select');
- return core.command(key);
-}
-const simpleBar=doc.createElement('nav');simpleBar.id='cadSimpleDrawingBar';simpleBar.hidden=true;simpleBar.setAttribute('role','toolbar');simpleBar.setAttribute('aria-label','Simplified drawing commands');
-for(const [label,key] of simpleTools){const b=doc.createElement('button');b.type='button';b.className='btn slim';b.textContent=label;b.title=label+' · '+key;b.dataset.simpleCommand=key;b.addEventListener('click',()=>runSimpleTool(key,window.CAD2D_CORE,window.CAD2D_ARQ));simpleBar.append(b)}
-const simpleExit=doc.createElement('button');simpleExit.type='button';simpleExit.className='btn slim';simpleExit.textContent='Full workspace';simpleExit.addEventListener('click',()=>setSimpleDrawing(false));simpleBar.append(simpleExit);
-$('canvasWrap')?.append(simpleBar);
-for(const ev of ['pointerdown','mousedown','contextmenu','wheel'])simpleBar.addEventListener(ev,e=>e.stopPropagation());
-const simpleCSS=doc.createElement('style');simpleCSS.textContent=`#cadSimpleDrawingBar[hidden]{display:none!important}
-.app.cad-simple-drawing #cadSimpleDrawingBar{position:absolute;top:8px;left:8px;right:8px;z-index:41;display:flex;align-items:center;gap:4px;padding:5px;overflow-x:auto;white-space:nowrap;background:var(--bl-surface,#252a30);border:1px solid var(--bl-line,#66727a);border-radius:7px;scrollbar-width:thin}
-#cadSimpleDrawingBar button{flex-shrink:0;min-height:32px;cursor:pointer}
-#cadSimpleDrawingBar button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
-.app.cad-simple-drawing :is(.bl-icon-rail,#cadQuickBar,#cadArqInstructionBar,#cadFloatingTools,.cad-palette.floating){display:none!important}
+// The existing floating QuickBar is the only permanent control in Simple mode.
+window.CAD2D_SIMPLE_WORKSPACE=Object.freeze({active:()=>simpleDrawing,toggle:()=>setSimpleDrawing(!simpleDrawing)});
+const simpleCSS=doc.createElement('style');simpleCSS.textContent=`
+.app.cad-simple-drawing{grid-template-rows:0 0 0 minmax(0,1fr) 0 0!important;gap:0!important}
+.app.cad-simple-drawing :is(.brandbar,.tabbar,.ribbon-shell,.cmd,.status,#ribbonSizer,.bl-icon-rail,#cadFloatingTools,.cad-palette.floating,.canvas-overlay,#modelScaleBadge){display:none!important}
+.app.cad-simple-drawing .workspace{grid-template-columns:minmax(0,1fr)!important;min-height:0;background:#000!important}
+.app.cad-simple-drawing #canvasWrap{background:#000!important}
+.app.cad-simple-drawing #cadQuickBar{display:flex!important;visibility:visible!important;max-width:calc(100% - 8px);overflow-x:auto;scrollbar-width:none}
 body:has(.app.cad-simple-drawing)>.cad-palette.floating{display:none!important}
-.app.cad-simple-drawing #cadSimpleDrawingButton[aria-pressed=true]{outline:1px solid currentColor}
 `;doc.head.append(simpleCSS);
 menu.addEventListener('click',event=>{
  const action=event.target.closest('[data-cad-action]')?.dataset.cadAction;
