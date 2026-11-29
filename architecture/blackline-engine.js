@@ -1013,7 +1013,7 @@ function collectiveCabins(spec){
    Abreviaturas (hab, dorm, mts, m2), "+" como separador, 2 baños = baño principal + baño de servicio y una
    superficie total objetivo: las medidas de los ambientes se ajustan en pocas iteraciones hasta acercarse. */
 function houseBrief(raw){
- let s=normalize(raw).replace(/[+;]/g,',').replace(/\s+/g,' ');
+ let s=internationalText(raw).replace(/[+;]/g,',').replace(/\s+/g,' ');
  if(!/\b(?:casa|vivienda|house|chalet|planta de casa)\b/.test(s))return null;
  s=s.replace(/\bhabs?\b\.?|\bhabitac\b\.?/g,'habitaciones').replace(/\bdorms?\b\.?/g,'dormitorios').replace(/\bbaños?\b/g,m=>m.replace('ñ','n'))
   .replace(/\bliving[- ]comedor\b/g,'living').replace(/\bestar\b/g,'living').replace(/\bcocina[- ]comedor\b/g,'cocina');
@@ -1026,7 +1026,7 @@ function houseBrief(raw){
  if(baths<1||baths>2)throw Error('El generador por superficie admite de uno a dos baños; no se reducirá la cantidad solicitada.');
  if(bedrooms!==null&&(bedrooms<1||bedrooms>6))throw Error('El generador por superficie admite de uno a seis dormitorios; no se reducirá la cantidad solicitada.');
  if(target!==null&&(target<25||target>600))throw Error('Superficie objetivo fuera del rango de 25 a 600 m².');
- if(/\b(?:dos plantas|planta alta|garage|garaje|cochera|pileta|piscina|patio|jardin|vestidor|en suite|privad[oa]s?|escaleras?|pasamanos|cortes?|vistas?|fachadas?|lavaderos?|toilettes?)\b/.test(s))throw Error('El programa incluye ambientes o entregables aún no soportados por el generador de vivienda por superficie; no se omitirán.');
+ if(/\b(?:dos plantas|planta alta|garage|garaje|cochera|pileta|piscina|patio|jardin|vestidor|en suite|privad[oa]s?|escaleras?|pasamanos|cortes?|vistas?|fachadas?|lavaderos?|toilettes?|garages?|carports?|swimming pools?|pools?|courtyards?|gardens?|stairs?|staircases?|railings?|sections?|elevations?|facades?|private|ensuite|second floor|two stor(?:ey|y)s?|dos stor(?:ey|y)s?|laundry)\b/.test(s))throw Error('El programa incluye ambientes o entregables aún no soportados por el generador de vivienda por superficie; no se omitirán.');
  return {target,bedrooms:bedrooms||2,baths,
   variants:/\b(?:versiones|variantes|alternativas)\b/.test(s)?3:1};
 }
