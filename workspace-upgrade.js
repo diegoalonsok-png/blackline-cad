@@ -33,7 +33,7 @@ function applyPrefs(){
 }
 const controls=doc.createElement('div');
 controls.className='cad-workspace-controls';
-controls.innerHTML='<button type="button" class="btn slim cad-full-canvas" id="cadFocusButton" aria-pressed="false" title="Maximum drawing area (F11 within CAD2D)">⛶ Focus</button><button type="button" class="btn slim" id="cadSimpleDrawingButton" aria-pressed="false" title="Simplified drawing workspace">Simple</button><button type="button" class="btn slim cad-workspace-toggle" id="cadWorkspaceButton" aria-expanded="false">☷ Workspace</button><button type="button" class="btn slim cad-account-btn" id="cadAccountButton" title="Guest trial and account information">Guest</button>';
+controls.innerHTML='<button type="button" class="btn slim cad-full-canvas" id="cadFocusButton" aria-pressed="false" title="Maximum drawing area (F11 within CAD2D)">⛶ Focus</button><button type="button" class="btn slim" id="cadSimpleDrawingButton" aria-pressed="false" title="Simplified drawing workspace · Ctrl+0 / Cmd+0">Simple</button><button type="button" class="btn slim cad-workspace-toggle" id="cadWorkspaceButton" aria-expanded="false">☷ Workspace</button><button type="button" class="btn slim cad-account-btn" id="cadAccountButton" title="Guest trial and account information">Guest</button>';
 const right=doc.querySelector('.brandbar>.right');
 right?.parentElement.insertBefore(controls,right);
 const menu=doc.createElement('section');
@@ -83,6 +83,15 @@ function setSimpleDrawing(on){simpleDrawing=!!on;closeMenu();applyPrefs()}
 $('cadSimpleDrawingButton').addEventListener('click',()=>setSimpleDrawing(!simpleDrawing));
 // The existing floating QuickBar is the only permanent control in Simple mode.
 window.CAD2D_SIMPLE_WORKSPACE=Object.freeze({active:()=>simpleDrawing,toggle:()=>setSimpleDrawing(!simpleDrawing)});
+function isSimpleShortcut(event){
+ return (event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&(event.key==='0'||event.code==='Numpad0');
+}
+// Capture before ordinary CAD key handlers and suppress browser zoom reset when possible.
+window.addEventListener('keydown',event=>{
+ if(!isSimpleShortcut(event)||!app.getClientRects().length)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ if(!event.repeat)setSimpleDrawing(!simpleDrawing);
+},true);
 const simpleCSS=doc.createElement('style');simpleCSS.textContent=`
 .app.cad-simple-drawing{grid-template-rows:0 0 0 minmax(0,1fr) 0 0!important;gap:0!important}
 .app.cad-simple-drawing :is(.brandbar,.tabbar,.ribbon-shell,.cmd,.status,#ribbonSizer,.bl-icon-rail,#cadFloatingTools,.cad-palette.floating,.canvas-overlay,#modelScaleBadge){display:none!important}
