@@ -56,19 +56,9 @@ async function convertOnce(file,direction,allowPartial,options={}){
  if(!file.size||file.size>64*1024*1024)throw Error('Archivo vacío o mayor a 64 MiB');
  let bytes=await file.arrayBuffer();
  if(signal?.aborted)throw Error('Conversión cancelada');
- if(direction==='dxf-dwg'){
-  const raw=new Uint8Array(bytes),marker=new TextEncoder().encode('CAD2D-PROJECT-JSON');
-  // Strip the app's optional embedded project only when directly after DXF EOF.
-  const eof=new TextEncoder().encode('EOF');
-  outer:for(let i=0;i<=raw.length-marker.length;i++){
-   if(raw[i]!==marker[0])continue;
-   for(let j=1;j<marker.length;j++)if(raw[i+j]!==marker[j])continue outer;
-   let k=i-1;while(k>=0&&(raw[k]===10||raw[k]===13||raw[k]===32||raw[k]===9))k--;
-   if(k>=2&&raw[k-2]===eof[0]&&raw[k-1]===eof[1]&&raw[k]===eof[2]){bytes=bytes.slice(0,i);break}
-  }
- }
+
  return new Promise((resolve,reject)=>{
-  const worker=new Worker(new URL('cad-dwg-local-worker.js?v=20261123-wasm-v4',document.baseURI),{type:'module'}),timer=setTimeout(()=>finish('Tiempo límite de conversión'),180000);
+  const worker=new Worker(new URL('cad-dwg-local-worker.js?v=20261128-trailer-v1',document.baseURI),{type:'module'}),timer=setTimeout(()=>finish('Tiempo límite de conversión'),180000);
   let done=false;
   const abort=()=>finish('Conversión cancelada');
   function finish(error,output){if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);worker.terminate();if(error)reject(Error(error));else resolve(output)}
