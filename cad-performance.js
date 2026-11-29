@@ -12,8 +12,9 @@
   const s=view?.scale,ox=view?.ox,oy=view?.oy;
   if(!(s>0)||w<0||h<0||pad<0)return null;
   if(!Number.isFinite(s)||!Number.isFinite(ox)||!Number.isFinite(oy)||!Number.isFinite(w)||!Number.isFinite(h)||!Number.isFinite(pad))return null;
-  return {minX:(-pad-ox)/s,maxX:(w+pad-ox)/s,
+  const b={minX:(-pad-ox)/s,maxX:(w+pad-ox)/s,
    minY:(oy-h-pad)/s,maxY:(oy+pad)/s};
+  return [b.minX,b.minY,b.maxX,b.maxY].every(Number.isFinite)?b:null;
  }
  function overlap(b,v){
   return b.maxX>=v.minX&&b.minX<=v.maxX&&b.maxY>=v.minY&&b.minY<=v.maxY;
@@ -55,6 +56,7 @@
   // A wide CAD polyline/rectangle may still paint inside the viewport even
   // when its centreline is outside. Preserve visibility at every zoom level.
   const halfWidth=(e?.type==='polyline'||e?.type==='rect')&&Number.isFinite(e.pwidth)&&e.pwidth>0?e.pwidth/2:0;
+  if(b&&(!Number.isFinite(b.minX)||!Number.isFinite(b.minY)||!Number.isFinite(b.maxX)||!Number.isFinite(b.maxY)))return true;
   if(b)return halfWidth?overlap({minX:b.minX-halfWidth,minY:b.minY-halfWidth,maxX:b.maxX+halfWidth,maxY:b.maxY+halfWidth},v):overlap(b,v);
   if(halfWidth)return true; // Complex wide geometry: conservative fallback.
   return typeof fallback==='function'?fallback(e):true;
@@ -77,7 +79,9 @@
    for(const e of list){const b=e.b;minX=Math.min(minX,b.minX);minY=Math.min(minY,b.minY);maxX=Math.max(maxX,b.maxX);maxY=Math.max(maxY,b.maxY);}
    const b={minX,minY,maxX,maxY};
    if(list.length<=16)return {b,list};
-   const x=maxX-minX>=maxY-minY;list.sort((a,c)=>x?(a.b.minX+a.b.maxX-c.b.minX-c.b.maxX):(a.b.minY+a.b.maxY-c.b.minY-c.b.maxY));
+   const x=maxX/2-minX/2>=maxY/2-minY/2;
+   const center=e=>x?e.b.minX/2+e.b.maxX/2:e.b.minY/2+e.b.maxY/2;
+   list.sort((a,c)=>center(a)-center(c)||a.i-c.i);
    const mid=list.length>>1;return {b,left:build(list.slice(0,mid)),right:build(list.slice(mid))};
   }
   const tree=build(entries);

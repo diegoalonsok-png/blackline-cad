@@ -3003,7 +3003,7 @@ function cad3dImportIFC(source){
 async function cad3dImportMeshFile(file){
  var name=file.name,ext=name.split('.').pop().toLowerCase();
  if(file.size>18000000)throw Error('Archivo mayor a 18 MB');
- if(ext==='max')throw Error('MAX es el formato nativo de 3ds Max. Exportá desde 3ds Max a 3DS, OBJ o GLB. No es lo mismo que 3DS.');
+ if(ext==='max')throw Error('MAX es un formato de escena propietario. Exportá desde la aplicación de origen a 3DS, OBJ o GLB. MAX y 3DS son formatos distintos.');
  if(ext==='ifc')return cad3dImportIFC(await file.text());
  if(ext==='rvt')throw Error('RVT: native import not supported. Export STEP, OBJ or GLB for geometry only.');
  if(['step','stp','iges','igs','brep','brp'].includes(ext))return cad3dImportOCCT(file,ext);
@@ -3033,7 +3033,7 @@ async function cad3dImportMeshFile(file){
   var buffers=(j.buffers||[]).map(function(b){var uri=b.uri.split(','),str=atob(uri[1]),buf=new Uint8Array(str.length);for(var i=0;i<str.length;i++)buf[i]=str.charCodeAt(i);return buf.buffer;});
   return cad3dParseGLTFDocument(j,buffers,name);
  }
- throw Error('Formato no admitido directamente. Para MAX (3ds Max), SKP, DAE o FBX exportá 3DS, GLB u OBJ; para RVT exportá IFC con un lector BIM externo o STEP/OBJ para geometría.');
+ throw Error('Formato no admitido directamente. Para MAX, SKP, DAE o FBX exportá 3DS, GLB u OBJ; para RVT exportá IFC con un lector BIM externo o STEP/OBJ para geometría.');
 }
 
 function cad3dImportOBJ(content,fileName){
@@ -11434,7 +11434,7 @@ window.addEventListener('keydown',function(ev){
    return;
   }
  }
- // 3ds Max-like shortcuts: F3 = 3D wireframe, F4 = shaded solids.
+ // 3D display shortcuts: F3 = 3D wireframe, F4 = shaded solids.
  // Only intercept within CAD3D, never while a text input is being edited.
  if((ev.key==='F3'||ev.key==='F4')&&!ev.isComposing&&!ev.altKey&&!ev.ctrlKey&&!ev.metaKey){
   ev.preventDefault();ev.stopImmediatePropagation();
