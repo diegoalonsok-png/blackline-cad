@@ -63,3 +63,39 @@ test('BIM rejects overflowed and underflowed computed quantities',()=>{
  assert.equal(row.quality,'invalid-computed-quantity');
  assert.equal(bim.inventory({entities:[slab]},1000)[0].grossVolumeM3,4);
 });
+
+test('BIM measures circular and elliptical native slab footprints in drawing units',()=>{
+ const tag={class:'Slab',level:'PB',material:'Concrete',heightM:.2};
+ for(const unit of [1000,10,1]){
+  const f=1000/unit;
+  const rows=bim.inventory({entities:[{id:1,type:'circle',c:{x:0,y:0},r:2*f,bim:tag},{id:2,type:'ellipse',c:{x:0,y:0},rx:3*f,ry:2*f,rotation:.7,bim:tag}]},unit);
+  assert.ok(Math.abs(rows[0].footprintM2-4*Math.PI)<1e-9);
+  assert.ok(Math.abs(rows[1].footprintM2-6*Math.PI)<1e-9);
+  assert.ok(Math.abs(rows[1].grossVolumeM3-1.2*Math.PI)<1e-9);
+ }
+});
+test('unsupported curved polygon segments, holes and nonplanar vertices are not silently measured',()=>{
+ const e={id:1,type:'polyline',closed:true,pts:[{x:0,y:0},{x:4,y:0},{x:4,y:4},{x:0,y:4}],bim:{class:'Slab',level:'PB',material:'Concrete',heightM:.2}};
+ for(const patch of [{bulges:[0,1,0,0]},{bulge:1},{splineFit:[{x:0,y:0}]},{holes:[[{x:5,y:1},{x:6,y:1},{x:5,y:2}]]},{pts:[{x:0,y:0,z:1},...e.pts.slice(1)]}]){
+  const row=bim.inventory({entities:[{...e,...patch}]},1000)[0];assert.equal(row.footprintM2,null);assert.equal(row.grossVolumeM3,null);assert.ok(bim.audit([row])[0].issues.includes('invalid-or-unsupported-footprint'));
+ }
+ assert.equal(bim.inventory({entities:[{...e,bulges:[0,0,0,0],holes:[]}]},1000)[0].footprintM2,16);
+});
+
+test('explicit interior holes produce separate net area and volume without changing gross fields or drawing',()=>{
+ const sq=(x,y,w)=>[{x,y},{x:x+w,y},{x:x+w,y:y+w},{x,y:y+w}];
+ const e={id:1,type:'polyline',closed:true,pts:sq(0,0,10),holes:[sq(1,1,2),sq(5,5,3).reverse()],bim:{class:'Slab',level:'PB',material:'Concrete',heightM:.2}};
+ const before=JSON.stringify(e),row=bim.inventory({entities:[e]},1000)[0];
+ assert.equal(row.quality,'net-perforated-footprint');assert.equal(row.netFootprintM2,87);assert.ok(Math.abs(row.netVolumeM3-17.4)<1e-9);
+ assert.equal(row.grossVolumeM3,null);assert.equal(row.footprintM2,null);assert.equal(bim.audit([row]).length,0);assert.equal(JSON.stringify(e),before);
+ assert.ok(bim.csv([row]).includes('netFootprintM2'));assert.equal(bim.summarize([row])[0].totals.netFootprintM2,87);
+});
+test('invalid hole sets are not double-deducted or accepted outside a concave footprint',()=>{
+ const sq=(x,y,w)=>[{x,y},{x:x+w,y},{x:x+w,y:y+w},{x,y:y+w}];
+ const e={id:1,type:'polyline',closed:true,pts:sq(0,0,10),bim:{class:'Slab',level:'PB',material:'Concrete',heightM:.2}};
+ for(const holes of [[sq(0,1,2)],[sq(9,9,2)],[sq(1,1,3),sq(2,2,3)],[sq(1,1,4),sq(2,2,1)],[sq(1,1,2),sq(3,1,2)]]){
+  const row=bim.inventory({entities:[{...e,holes}]},1000)[0];assert.equal(row.netFootprintM2,null);assert.equal(row.netVolumeM3,null);assert.ok(bim.audit([row])[0].issues.includes('invalid-or-unsupported-footprint'));
+ }
+ const concave=[[0,0],[8,0],[8,8],[5,8],[5,3],[3,3],[3,8],[0,8]].map(([x,y])=>({x,y}));
+ const row=bim.inventory({entities:[{...e,pts:concave,holes:[[{x:2,y:5},{x:6,y:5},{x:6,y:6},{x:2,y:6}]]}]},1000)[0];assert.equal(row.netFootprintM2,null);
+});
