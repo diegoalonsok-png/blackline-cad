@@ -660,7 +660,12 @@ function dirt(data,w,h,input){
 }
 function render(ctx,gb,input){
  var w=gb.w,h=gb.h,img=ctx.createImageData(w,h);
- img.data.set(warp(paint(gb,input),w,h,input));ctx.putImageData(img,0,0);
+ var pixels=paint(gb,input);
+ if(typeof input?.neuralTone==='function'&&!Number(input.warp)){
+  const adjusted=input.neuralTone(gb,pixels,prepare(gb).kind);
+  if(adjusted instanceof Uint8ClampedArray&&adjusted.length===pixels.length)pixels=adjusted;
+ }
+ img.data.set(warp(pixels,w,h,input));ctx.putImageData(img,0,0);
  var strokes=drawStrokes(ctx,gb,input,w,h);
  var done=ctx.getImageData(0,0,w,h);finish(done.data,w,h,input);dirt(done.data,w,h,input);ctx.putImageData(done,0,0);
  return {strokes:strokes,accentId:prepare(gb).accentId};
