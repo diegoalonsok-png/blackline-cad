@@ -176,6 +176,24 @@ test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and
   assert.ok(Math.abs(siteBim.siteArea-600)<1e-6);
   assert.ok(Math.abs(siteBim.bimArea-siteBim.siteArea)<1e-6,'site and native BIM must agree on area and units');
   assert.equal(await snapshot(),beforeSite,'site analysis and BIM inventory must not edit drawing');
+
+  // Invalid selection must be harmless, and the Spanish alias must remain usable afterwards.
+  await evaluate("CAD2D_CORE.state.selected=[]");
+  await evaluate("CAD2D_EXTENSIONS.commands.SITEANALYZE()");
+  assert.equal(await snapshot(),beforeSite,'empty selection must not edit drawing');
+  assert.deepEqual(await evaluate("CAD2D_CORE.state.selected"),[]);
+  await evaluate("CAD2D_CORE.state.selected=["+JSON.stringify(fixture)+"]");
+  await evaluate("CAD2D_EXTENSIONS.commands.ANALIZARTERRENO()");
+  assert.equal(await snapshot(),beforeSite,'Spanish alias must preserve drawing');
+  assert.deepEqual(await evaluate("CAD2D_CORE.state.selected"),[fixture]);
+  // Returning to Simple after analysis must retain the entire architectural/BIM document.
+  await evaluate("document.getElementById('cadCanvas').focus()");
+  await chord();await sleep(150);
+  assert.equal(await evaluate("CAD2D_SIMPLE_WORKSPACE.active()"),true);
+  await chord();await sleep(150);
+  assert.equal(await evaluate("CAD2D_SIMPLE_WORKSPACE.active()"),false);
+  assert.equal(await snapshot(),beforeSite,'repeated workspace toggle must preserve terrain and BIM model');
+
  }finally{
   ws?.close();browser.kill('SIGKILL');await new Promise(resolve=>server.close(resolve));
   try{fs.rmSync(temp,{recursive:true,force:true,maxRetries:10,retryDelay:100})}catch(error){console.warn('Chrome test cleanup: '+error.message)}
