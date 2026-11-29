@@ -63,3 +63,21 @@ test('BIM rejects overflowed and underflowed computed quantities',()=>{
  assert.equal(row.quality,'invalid-computed-quantity');
  assert.equal(bim.inventory({entities:[slab]},1000)[0].grossVolumeM3,4);
 });
+
+test('BIM measures circular and elliptical native slab footprints in drawing units',()=>{
+ const tag={class:'Slab',level:'PB',material:'Concrete',heightM:.2};
+ for(const unit of [1000,10,1]){
+  const f=1000/unit;
+  const rows=bim.inventory({entities:[{id:1,type:'circle',c:{x:0,y:0},r:2*f,bim:tag},{id:2,type:'ellipse',c:{x:0,y:0},rx:3*f,ry:2*f,rotation:.7,bim:tag}]},unit);
+  assert.ok(Math.abs(rows[0].footprintM2-4*Math.PI)<1e-9);
+  assert.ok(Math.abs(rows[1].footprintM2-6*Math.PI)<1e-9);
+  assert.ok(Math.abs(rows[1].grossVolumeM3-1.2*Math.PI)<1e-9);
+ }
+});
+test('unsupported curved polygon segments, holes and nonplanar vertices are not silently measured',()=>{
+ const e={id:1,type:'polyline',closed:true,pts:[{x:0,y:0},{x:4,y:0},{x:4,y:4},{x:0,y:4}],bim:{class:'Slab',level:'PB',material:'Concrete',heightM:.2}};
+ for(const patch of [{bulges:[0,1,0,0]},{bulge:1},{splineFit:[{x:0,y:0}]},{holes:[[{x:1,y:1},{x:2,y:1},{x:1,y:2}]]},{pts:[{x:0,y:0,z:1},...e.pts.slice(1)]}]){
+  const row=bim.inventory({entities:[{...e,...patch}]},1000)[0];assert.equal(row.footprintM2,null);assert.equal(row.grossVolumeM3,null);assert.ok(bim.audit([row])[0].issues.includes('invalid-or-unsupported-footprint'));
+ }
+ assert.equal(bim.inventory({entities:[{...e,bulges:[0,0,0,0],holes:[]}]},1000)[0].footprintM2,16);
+});
