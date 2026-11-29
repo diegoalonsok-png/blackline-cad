@@ -26,3 +26,11 @@ test('Simple leaves the original ArqAssist instruction control callable',()=>{
  assert.match(bar,/toggleArchitectureBar/);
  assert.doesNotMatch(src,/cad-simple-drawing[^\n]*#cadArqInstructionBar[^\n]*display:none/);
 });
+
+test('Ctrl+0 and Cmd+0 toggle Simple; other modifiers and keys do not',()=>{
+ const a=src.indexOf('function isSimpleShortcut('),b=src.indexOf('// Capture before',a);
+ const shortcut=new Function(src.slice(a,b)+';return isSimpleShortcut')();
+ for(const event of [{ctrlKey:true,key:'0'},{metaKey:true,key:'0'},{ctrlKey:true,code:'Numpad0'}])assert.ok(shortcut(event));
+ for(const event of [{key:'0'},{ctrlKey:true,key:'1'},{ctrlKey:true,key:'0',shiftKey:true},{metaKey:true,key:'0',altKey:true}])assert.equal(!!shortcut(event),false);
+ assert.match(src,/event.preventDefault\(\);event.stopImmediatePropagation\(\);\s*if\(!event.repeat\)setSimpleDrawing\(!simpleDrawing\)/);
+});
