@@ -11,7 +11,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const findChrome=()=>['google-chrome','google-chrome-stable','chromium','chromium-browser']
  .map(bin=>spawnSync('which',[bin],{encoding:'utf8'})).find(r=>r.status===0)?.stdout.trim();
 
-test('browser: desktop-CAD-style PL, LINE distance 5, WALL options and wall distance 5', {timeout:90000},async t=>{
+test('browser: combined PL, LINE, WALL, ArqAssist, Simple and Voice Guide workflow', {timeout:90000},async t=>{
  const chrome=findChrome();
  if(!chrome){t.skip('Chrome not installed on the test runner');return;}
  const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'cad2d-browser-'));
@@ -144,6 +144,27 @@ test('browser: desktop-CAD-style PL, LINE distance 5, WALL options and wall dist
   await click(Math.round(box.x+box.w*.35),Math.round(box.y+box.h*.35));
   const suite=await evaluate("(()=>{const st=window.CAD2D_CORE.state,es=st.entities.filter(e=>e.arqBatch);return {total:st.entities.length,rooms:es.find(e=>e.arqPlan)?.arqPlan.rooms?.length,doors:es.filter(e=>e.type==='blockRef'&&st.blocks[e.blockName]?.parametric?.kind==='swing-door').length,windows:es.filter(e=>e.type==='blockRef'&&st.blocks[e.blockName]?.parametric?.kind==='framed-window').length}})()");
   assert.ok(suite.total>beforeSuite,JSON.stringify(suite));assert.equal(suite.rooms,2);assert.equal(suite.doors,2);assert.equal(suite.windows,2);
+
+  // Same live document: toggle the minimalist workspace, open help and return.
+  for(let i=0;i<80&&!await evaluate("Boolean(window.CAD2D_SIMPLE_WORKSPACE && document.querySelector('#cadQuickBar [data-qb=voiceGuide]'))");i++)await sleep(100);
+  assert.equal(await evaluate("Boolean(window.CAD2D_SIMPLE_WORKSPACE && document.querySelector('#cadQuickBar [data-qb=voiceGuide]'))"),true);
+  const snapshot=()=>evaluate("JSON.stringify({entities:CAD2D_CORE.state.entities,blocks:CAD2D_CORE.state.blocks,unit:CAD2D_CORE.state.unit})");
+  const beforeSimple=await snapshot();
+  const chord=async()=>{const p={key:'0',code:'Digit0',windowsVirtualKeyCode:48,nativeVirtualKeyCode:48,modifiers:2};await call('Input.dispatchKeyEvent',{type:'keyDown',...p});await call('Input.dispatchKeyEvent',{type:'keyUp',...p});};
+  await evaluate("document.getElementById('cadCanvas').focus()");
+  await chord();await sleep(150);
+  assert.equal(await evaluate("window.CAD2D_SIMPLE_WORKSPACE.active()"),true);
+  const chromeState=await evaluate("(()=>{const visible=e=>!!e?.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';return {brand:visible(document.querySelector('.brandbar')),cmd:visible(document.querySelector('.cmd')),status:visible(document.querySelector('.status')),quick:visible(document.getElementById('cadQuickBar')),canvas:visible(document.getElementById('cadCanvas'))}})()");
+  assert.deepEqual(chromeState,{brand:false,cmd:false,status:false,quick:true,canvas:true});
+  await evaluate("document.querySelector('#cadQuickBar [data-qb=voiceGuide]').click()");
+  assert.equal(await evaluate("document.getElementById('cadVoiceGuide').open"),true);
+  assert.equal(await evaluate("document.querySelector('#cadVoiceGuide [data-guide=command]').options.length"),27);
+  await evaluate("(()=>{const d=document.getElementById('cadVoiceGuide'),l=d.querySelector('[data-guide=language]');l.value='es-AR';l.dispatchEvent(new Event('change'));})()");
+  assert.match(await evaluate("document.querySelector('#cadVoiceGuide [data-guide=lesson]').textContent"),/Dibuja/);
+  await evaluate("document.querySelector('#cadVoiceGuide [data-guide=close]').click()");
+  await chord();await sleep(150);
+  assert.equal(await evaluate("window.CAD2D_SIMPLE_WORKSPACE.active()"),false);
+  assert.equal(await snapshot(),beforeSimple,'workspace and help must not modify the architectural drawing');
  }finally{
   ws?.close();browser.kill('SIGKILL');await new Promise(resolve=>server.close(resolve));
   try{fs.rmSync(temp,{recursive:true,force:true,maxRetries:10,retryDelay:100})}catch(error){console.warn('Chrome test cleanup: '+error.message)}
