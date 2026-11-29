@@ -5158,7 +5158,7 @@ function build(){
  '<button type="button" class="btn" data-save-go>Guardar imagen / PDF</button>'+
  '</div></details>'+
  '<details class="ioMenu"><summary class="btn" title="Export" aria-label="Export">'+ico('export')+'<span>Export</span></summary><div>'+
- tool('json','Editable .3DJSON','export')+tool('obj','OBJ','export')+tool('dxf','DXF 3D','export')+
+ tool('json','Editable .3DJSON','export')+tool('obj','OBJ','export')+tool('dxf','DXF 3D','export')+tool('glb','GLB','export')+tool('ply','PLY','export')+tool('off','OFF','export')+tool('stl','STL','export')+tool('ifcout','IFC4','export')+
  tool('shot','PNG','export')+tool('sketchSvg','SVG Croquis','export')+'</div></details></div>'+
   cad3dMaterialMarkup()+
  '<div class="body">'+
