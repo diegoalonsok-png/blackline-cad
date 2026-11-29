@@ -44,5 +44,31 @@
   const inclinedLength=Math.hypot(horizontalRun,rise),volume=inclinedLength*width*waistThickness,weight=volume*unitWeight;
   return checked({status:'waist-self-weight-only',inclinedLength,volumeM3:volume,weightKN:weight,horizontalProjectedAreaLoadKPa:weight/(horizontalRun*width),warning:'Excludes steps, landings, finishes and imposed loads; not a stair analysis or design.'});
  }
- return Object.freeze({rectangularGrossSection,footingFullContact,simpleSlabStrip,stairWaistWeight});
+ // Rigid rectangular footing, one-axis eccentricity, compression-only
+ // linear pressure over the compressed length. No bearing capacity check.
+ function footingUniaxial({width,length,N,Mx,My}){
+  p(width,'width');p(length,'length');p(N,'N');n(Mx,'Mx');n(My,'My');
+  if(Mx!==0&&My!==0)return checked({status:'unsupported-biaxial-partial-contact',warning:'Use full-contact solver or a validated biaxial unilateral contact model.'});
+  const axis=Mx!==0?'y':'x',B=axis==='x'?width:length,A=axis==='x'?length:width,M=axis==='x'?My:Mx,e=M/N,ae=Math.abs(e);
+  if(!Number.isFinite(e))throw new RangeError('Eccentricity overflow');
+  if(ae>=B/2)return checked({status:'no-finite-compression-equilibrium',axis,e,warning:'Resultant at or beyond edge; no finite compressive pressure distribution.'});
+  const full=ae<=B/6,c=full?B:3*(B/2-ae);
+  if(!(c>0&&A*c>0))throw new RangeError('Invalid contact area');
+  const qmax=full?N/(A*B)*(1+6*ae/B):2*N/(A*c),qmin=full?N/(A*B)*(1-6*ae/B):0;
+  return checked({status:full?'full-contact-linear-only':'uniaxial-partial-contact-idealized',axis,e,contactLengthM:c,contactAreaM2:A*c,contactRatio:c/B,minKPa:Math.max(0,qmin),maxKPa:qmax,compressionEdge:M<0?'negative':'positive',warning:'Ideal rigid base, linear compression-only pressure; no soil resistance, settlement, sliding, overturning or structural design checks.'});
+ }
+ // Gross uncracked T section. Web depth excludes flange thickness.
+ // Flange may be on top (ordinary) or bottom (inverted geometric section).
+ function teeGrossSection({flangeWidth,flangeThickness,webWidth,webDepth,flange}){
+  p(flangeWidth,'flangeWidth');p(flangeThickness,'flangeThickness');p(webWidth,'webWidth');p(webDepth,'webDepth');
+  if(flangeWidth<webWidth||!['top','bottom'].includes(flange))throw new RangeError('Invalid flange geometry or orientation');
+  const H=flangeThickness+webDepth,Af=flangeWidth*flangeThickness,Aw=webWidth*webDepth,area=Af+Aw;
+  const yf=flange==='top'?webDepth+flangeThickness/2:flangeThickness/2,yw=flange==='top'?webDepth/2:flangeThickness+webDepth/2;
+  const centroid=(Af*yf+Aw*yw)/area;
+  const Ix=flangeWidth*flangeThickness**3/12+Af*(yf-centroid)**2+webWidth*webDepth**3/12+Aw*(yw-centroid)**2;
+  const Iy=flangeThickness*flangeWidth**3/12+webDepth*webWidth**3/12;
+  if(!(area>0&&Ix>0&&Iy>0&&centroid>0&&centroid<H))throw new RangeError('Invalid section');
+  return checked({status:'gross-uncracked-geometry-only',area,depth:H,centroidFromBottomM:centroid,Ix,Iy,topModulusM3:Ix/(H-centroid),bottomModulusM3:Ix/centroid,warning:'Explicit geometric flange width, not code effective width; no strength or cracked stiffness checks.'});
+ }
+ return Object.freeze({rectangularGrossSection,footingFullContact,footingUniaxial,teeGrossSection,simpleSlabStrip,stairWaistWeight});
 });
