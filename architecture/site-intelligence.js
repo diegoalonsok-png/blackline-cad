@@ -1,5 +1,5 @@
 /* Site Intelligence foundation. Coordinates in metres, simple straight-edged parcels.
- * Conservative rectangular footprint search. No inferred zoning, setbacks or room layout. */
+ * Conservative rectangular and polygonal footprint search. No inferred zoning, setbacks or room layout. */
 (function(root,factory){
  const api=factory();
  if(typeof module==='object'&&module.exports)module.exports=api;
@@ -65,5 +65,55 @@
   found.sort((a,b)=>Math.hypot(a.x+a.width/2-(x0+x1)/2,a.y+a.depth/2-(y0+y1)/2)-Math.hypot(b.x+b.width/2-(x0+x1)/2,b.y+b.depth/2-(y0+y1)/2));
   return {site,candidates:found.slice(0,limit),status:found.length?'candidate-found':'no-candidate-found',limitations:['Rectangular footprints only; 0/90 degrees; sampled search, not proof of infeasibility.','No building setbacks, access, room layout, or regulatory compliance inferred. Supply a verified buildable envelope.']};
  }
- return Object.freeze({parcel,findFootprints});
+ // General simple polygon containment, including concave parcel notches.
+ function fitsOutline(site,outline){
+  if(!outline.every(p=>contains(site,p)))return false;
+  for(let i=0;i<site.length;i++)for(let j=0;j<outline.length;j++)
+   if(intersects(site[i],site[(i+1)%site.length],outline[j],outline[(j+1)%outline.length]))return false;
+  return true;
+ }
+ const SHAPES={
+  rectangle:[[0,0],[1,0],[1,1],[0,1]],
+  trapezoid:[[0,0],[1,0],[.8,1],[.15,1]],
+  L:[[0,0],[1,0],[1,.42],[.42,.42],[.42,1],[0,1]],
+  T:[[0,0],[1,0],[1,.4],[.7,.4],[.7,1],[.3,1],[.3,.4],[0,.4]],
+  U:[[0,0],[1,0],[1,1],[.7,1],[.7,.4],[.3,.4],[.3,1],[0,1]]
+ };
+ // Place an existing arbitrary straight-edged footprint without scaling or deformation.
+ function findOutlinePlacements(vertices,outline,options={}){
+  const site=parcel(vertices),shape=parcel(outline),steps=options.steps??12,limit=options.limit??3;
+  if(!Number.isInteger(steps)||steps<2||steps>24||!Number.isInteger(limit)||limit<1||limit>10)throw Error('Parámetros de búsqueda inválidos.');
+  // Bound total edge-pair work before searching.
+  if(site.vertices.length*shape.vertices.length*steps*steps*4>12000000)throw Error('Contornos demasiado complejos para esta búsqueda; reducir muestreo.');
+  const [x0,y0,x1,y1]=site.bounds,found=[];
+  const [sx,sy]=shape.bounds;
+  for(let turn=0;turn<4;turn++){
+   const rotated=shape.vertices.map(([x,y])=>{x-=sx;y-=sy;return [[x,y],[-y,x],[-x,-y],[y,-x]][turn]});
+   const xs=rotated.map(p=>p[0]),ys=rotated.map(p=>p[1]),mx=Math.min(...xs),my=Math.min(...ys),w=Math.max(...xs)-mx,h=Math.max(...ys)-my;
+   if(w>=x1-x0||h>=y1-y0)continue;
+   for(let i=0;i<steps;i++)for(let j=0;j<steps;j++){
+    const x=x0+(x1-x0-w)*(i+.5)/steps,y=y0+(y1-y0-h)*(j+.5)/steps;
+    const points=rotated.map(p=>[p[0]-mx+x,p[1]-my+y]);
+    if(fitsOutline(site.vertices,points))found.push({x,y,width:w,depth:h,rotation:turn*90,area:shape.area,outline:points});
+   }
+  }
+  found.sort((a,b)=>Math.hypot(a.x+a.width/2-(x0+x1)/2,a.y+a.depth/2-(y0+y1)/2)-Math.hypot(b.x+b.width/2-(x0+x1)/2,b.y+b.depth/2-(y0+y1)/2));
+  const candidates=[];const seen=new Set();
+  for(const c of found){
+   const key=c.outline.map(p=>p.map(v=>v.toFixed(7)).join(',')).sort().join(';');
+   if(seen.has(key))continue;seen.add(key);candidates.push(c);if(candidates.length===limit)break;
+  }
+  return {site,candidates,status:candidates.length?'candidate-found':'no-candidate-found',limitations:['Straight edges, no interior holes; quarter-turn orientations and sampled search only.','Supply a verified buildable envelope; no room layout, access or legal compliance inferred.']};
+ }
+ function findShapeFootprints(vertices,targetArea,options={}){
+  if(!Number.isFinite(targetArea)||targetArea<1||targetArea>1e6)throw Error('Superficie objetivo inválida (m²).');
+  const families=options.families??Object.keys(SHAPES),aspect=options.aspect??1.3;
+  if(!Array.isArray(families)||!families.length||families.length>5||new Set(families).size!==families.length||!families.every(k=>Object.prototype.hasOwnProperty.call(SHAPES,k))||!Number.isFinite(aspect)||aspect<.25||aspect>4)throw Error('Tipologías o proporción inválidas.');
+  return families.map(family=>{
+   const pts=SHAPES[family].map(([x,y])=>[x*aspect,y]),k=Math.sqrt(targetArea/parcel(pts).area);
+   const result=findOutlinePlacements(vertices,pts.map(([x,y])=>[x*k,y*k]),options);
+   return {family,...result};
+  });
+ }
+ return Object.freeze({parcel,findFootprints,findOutlinePlacements,findShapeFootprints});
 });
