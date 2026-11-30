@@ -1,0 +1,111 @@
+name: Publish 64 free blocks and 4 sheets to ArqAssist R2
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-free-64-blocks-20261130.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: architecture-r2-sync
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.ARCHITECTURE_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.ARCHITECTURE_R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      R2_BUCKET: ${{ vars.ARCHITECTURE_R2_BUCKET }}
+      AWS_DEFAULT_REGION: auto
+      MPLBACKEND: Agg
+      REQUIRE_ALL_READY: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install boto3 ezdxf shapely matplotlib Pillow
+      - name: Rebuild and audit free DXF package
+        run: |
+          python - <<'PY'
+          import os, json, zipfile, pathlib, math, base64, zlib
+          import ezdxf
+          data=json.loads(r'''{"mobiliario":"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","sanitarios_cocina":"eNqtll1v2jAUhv9KxHUS+fvjknbVhNQVDdjFhKoqokxFqqBi3a7643fs2MQnJm3Qivg4J7FfP3ltH7NeryfL6d1sNV3M5suH6/n17G76QOikhBsv8F2RmpoSvsR9uT4TcxdXXQLZZDuBmJTuqg9IzYRw95VWQhNpzzeiijPXyHDDuOT3XusMHEvhWMfTCyMZGwGmJQzO7ftgWlpDuGWDYNyDhf7dhxk3hDTcv/AQRMQxLOs12kQdRpWLhscV742r2pd+d9y00fhxJZoIJsv2p52BPI1ZlaYJVjRbyRBaatybISr/8TrdNaql70PNIKtCrBrD5WnKqgdZGeGRFVaQEdD0M1h1ysoRW5YloHyYU9oQSUs05+0O/F9Mk2IKBJZlCaYYxISFHyIhrXurz8C0yM12qnXwL8tCUiVZhuk+yj+FkFwYw9NtAz2lX9yOdACJkjNIBiGZFMkgJDOApLmrV4IQypXpEdmPiFDBF65PW0hR2EZVDJ3U85ke2b2eWD6pYhiM5YssXWLJAkuXl0QAeUt8ty95ESBPAb2A8mIobKMqhsnwWTN0ryd2EZhAi6xsK1m7qnAS46pLwkDuDBR+1qg/AUlXN/B1jTtk13uX7SC0zNZhrCEoDmF1ivOSZ1UseVpwBu+Pa4n9oJRQlVnKO0P5yU7emcnzOWNEJHPsHWesmwrmzlvXaz3ZTcqBP2cUnrk0tWw3+iu0I7QoZvvD4+F4KEBJTdriWOpa0tZz6h0Y0IRtxqHY9TRZqimgajH4CzdaE3aGyjl5UVztHrcOEiZbXgIJK9rkkOIk6Aj1JYQyOKngX0cnKIvitvnbvB6OO//cMnoJsGNUVfASqyqsKmV0c6SqDm5iVY1VNYmWjlQ1wVKsarCqPfk6UtUGX8GGRNXCRDX77bEpaC1JNJXVeoSkOzK9qUiSkkRSn9bnSEkaHMWSsI++/Nk8NfDc5uTmSEUW3MSKrFPsnBypyIOTtOaJIo+KtCYnI2FDjVEUwUisCJtoum9+bQtRPB2O++b5ufkd7RwpLIOdWFi6GXKom8Nmt2+ioSM1VTAUa4atdDweXhylPksZCthb0ckWP4tW2FvGSltb488PETtMF9+ny+VsuYJ+V7fz7z9ulsV8MfsKfW4hfCu+3awWcx/ArdWiU1L+vKHEHR7/AH+CimY=","figuras_humanas":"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"}''')
+          groups={k:json.loads(zlib.decompress(base64.b64decode(v))) for k,v in data.items()}
+          # Reconstruct the exact parametric tree/ shrub geometry of the original sample.
+          blocks=[]; model=[]
+          def polar(r,a): return [r*math.cos(a),r*math.sin(a)]
+          for i,d in enumerate([2.4,3,3.6,4,4.6,5,5.6,6,6.6,7,7.4,8,1,1.5,2,2.5]):
+              n=f'PAISAJISMO_{i+1:02}';r=d/2
+              if i<12:
+                  es=[['p',*[polar(r*(1+.09*math.sin((5+i%4)*a+i)+.05*math.cos(11*a+i)),a) for a in [math.tau*j/48 for j in range(48)]]],['c',0,0,.08]]
+                  for j in range(5+i%3):
+                      a=.2*i+math.tau*j/(5+i%3);es.append(['l',[0,0],polar(.5*r,a),polar(.79*r,a+.12)])
+                  label=f'{i+1:02}  Arbol copa {d:.1f} m'
+              else:
+                  k=i-12; es=[['c',*polar(.48*r,math.tau*j/(5+k)),.48*r] for j in range(5+k)]+[['c',0,0,.33*r]]
+                  label=f'{i+1:02}  Arbusto {d:.1f} m'
+              blocks.append([n,es]); x=(i%4)*9.5;y=33.915-(i//4)*9.5
+              model.extend([['i',n,x+4.75,y],['t',label,x+.665,y-4.18,.361]])
+          model.extend([['t','03 | VEGETACION EN PLANTA',.12,39.52,.95],['t','ARQASSIST | BLOQUES ORIGINALES | METROS | MUESTRA',.12,38.38,.4275]])
+          groups['paisajismo']=[blocks,model]
+          def new():
+              d=ezdxf.new('R2010');d.units=6;d.header['$MEASUREMENT']=1
+              for n,c in [('BLOQUES',7),('ROTULOS',8),('MARCO',8)]:d.layers.new(n,dxfattribs={'color':c})
+              return d
+          def define(d,n,es):
+              b=d.blocks.new(n)
+              for t,*v in es:
+                  if t in ('p','l'):b.add_lwpolyline(v,close=t=='p')
+                  elif t=='c':b.add_circle(v[:2],v[2])
+                  elif t=='e':b.add_ellipse(v[:2],major_axis=v[2:4],ratio=v[4])
+                  else:raise ValueError(t)
+          def item(doc,ident,label,cat,title,tags,z,rows):
+              assert not doc.audit().errors
+              f=pathlib.Path(os.environ['RUNNER_TEMP'])/(ident+'.dxf');doc.saveas(f)
+              chk=ezdxf.readfile(f); assert chk.units==6 and not chk.audit().errors
+              assert len(chk.modelspace().query('INSERT'))==(16 if 'lamina' in tags else 1)
+              z.write(f,'blackline_ready/dwg/'+f.name)
+              rows.append(dict(id=ident,name=label,category=cat,category_title=title,tags=tags,dwg='dwg/'+f.name))
+          labels={'mobiliario':('furniture','Furniture / Mobiliario'),'sanitarios_cocina':('bathroom','Sanitarios y cocinas'),'paisajismo':('vegetation','Paisajismo / Vegetation'),'figuras_humanas':('people','Figuras humanas / People')}
+          pack=pathlib.Path(os.environ['RUNNER_TEMP'])/'arqassist-free-68.zip';rows=[]
+          with zipfile.ZipFile(pack,'w',zipfile.ZIP_DEFLATED) as z:
+              for group,(blocks,model) in groups.items():
+                  assert len(blocks)==16
+                  cat,title=labels[group]; d=new();m=d.modelspace()
+                  texts=[x[1] for x in model if x[0]=='t']
+                  for i,(n,es) in enumerate(blocks):
+                      define(d,n,es)
+                      single=new();define(single,n,es);single.modelspace().add_blockref(n,(0,0))
+                      label=texts[i].split('  ',1)[-1]
+                      individual_cat=cat
+                      if group=='sanitarios_cocina' and any(w in label.lower() for w in ('cocina','bacha','mesada','anaf','heladera')):individual_cat='kitchen'
+                      item(single,'arqassist-free-20261130-'+n.lower(),label,individual_cat,title,['free','gratis','editable','DXF',group,label,'bloque individual'],z,rows)
+                  for t,n,x,y,*h in model:
+                      if t=='i':m.add_blockref(n,(x,y),dxfattribs={'layer':'BLOQUES'})
+                      elif t=='t':m.add_text(n,dxfattribs={'insert':(x,y),'height':h[0],'layer':'ROTULOS'})
+                  item(d,'arqassist-free-20261130-sheet-'+group,'Lamina gratuita - '+title,'sheet','Laminas CAD gratuitas',['free','gratis','editable','DXF','lamina','16 bloques',group,title],z,rows)
+              assert len(rows)==68 and len({r['id'] for r in rows})==68
+              z.writestr('blackline_ready/manifests/block_catalog.json',json.dumps({'items':rows},ensure_ascii=False))
+          with open(os.environ['GITHUB_ENV'],'a') as f:f.write('PACKAGE_FILE='+str(pack)+'\n')
+          print('68 audited DXF files: 64 individual blocks and four sheets')
+          PY
+      - name: Publish using existing R2 catalogue importer
+        run: python scripts/import-r2-cad-blocks.py
+      - name: Verify 68 R2 entries and actual objects
+        run: |
+          python - <<'PY'
+          import boto3,os,json,zipfile
+          bucket=os.environ['R2_BUCKET'];assert bucket=='blackline-cad-library'
+          s3=boto3.client('s3',endpoint_url='https://'+os.environ['R2_ACCOUNT']+'.r2.cloudflarestorage.com')
+          with zipfile.ZipFile(os.environ['PACKAGE_FILE']) as z:
+              ids={r['id'] for r in json.loads(z.read('blackline_ready/manifests/block_catalog.json'))['items']}
+          rows=json.loads(s3.get_object(Bucket=bucket,Key='assets/user-cad/v1/catalog.json')['Body'].read())['items']
+          ready={r['id']:r for r in rows if r['id'] in ids and r.get('status')=='ready'}
+          assert len(ids)==68 and set(ready)==ids
+          for r in ready.values():
+              for field in ('dxf','preview'): assert s3.head_object(Bucket=bucket,Key=r[field])['ContentLength']>0
+          print('68/68 DXF and previews verified in R2')
+          PY
