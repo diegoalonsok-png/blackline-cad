@@ -23,6 +23,9 @@ urls.mp=urls.status?urls.status.replace(/\/status$/,'/mp-checkout'):'';
 urls.mpCancel=urls.status?urls.status.replace(/\/status$/,'/mp-cancel'):'';
 urls.student=urls.status?urls.status.replace(/\/status$/,'/student'):'';
 const enforce=cfg.enforce===true&&!!urls.status;
+// Desktop previews require an account-backed trial; ordinary web behavior is unchanged.
+const desktop=/\bElectron\//i.test(navigator.userAgent||'');
+let desktopNoticeShown=false;
 
 /* Matriz de planes. Las funciones básicas de dibujo NUNCA se bloquean: el usuario siempre
    puede abrir y exportar sus propios dibujos (evita "secuestrar" el trabajo del cliente). */
@@ -42,7 +45,7 @@ function firstUse(){
  return t;
 }
 const localTrialEnd=new Date(firstUse()+TRIAL_DAYS*864e5).toISOString();
-let status={plan:!enforce?'beta':Date.parse(localTrialEnd)>Date.now()?'trial':'free',trialEndsAt:enforce?localTrialEnd:null,email:null,source:'local'};
+let status={plan:!enforce?'beta':desktop?'free':Date.parse(localTrialEnd)>Date.now()?'trial':'free',trialEndsAt:enforce&&!desktop?localTrialEnd:null,email:null,source:'local'};
 const trialDays=()=>{
  if(!status.trialEndsAt)return null;
  return Math.ceil((new Date(status.trialEndsAt).getTime()-Date.now())/864e5);
@@ -68,7 +71,10 @@ async function refresh(){
   const j=await r.json();
   let plan=['free','pro','studio','trial'].includes(j.plan)?j.plan:'free',ends=j.trialEndsAt||null;
   // Sin suscripción paga: vale la prueba más larga entre la de la cuenta y la de este navegador.
-  if(plan==='free'||plan==='trial'){
+  if(desktop){
+   if(!j.email){plan='free';ends=null;}
+   else if(plan==='trial'&&!(Date.parse(ends)>Date.now()))plan='free';
+  }else if(plan==='free'||plan==='trial'){
    const best=[ends,localTrialEnd].filter(Boolean).sort().pop();
    if(Date.parse(best)>Date.now()){plan='trial';ends=best}else{plan='free';ends=best}
   }
@@ -78,7 +84,7 @@ async function refresh(){
   // Si el servidor no responde, NO se bloquea al usuario (fail-open): mejor perder un cobro que un dibujo.
   status={...status,source:'offline'};
  }
- paintBadge();resumePendingCheckout();return status;
+ paintBadge();resumePendingCheckout();maybeDesktopExpiryNotice();return status;
 }
 const PENDING_KEY='cad2d-pending-checkout';
 const PRICE_EUR={pro:5.99,'pro-yearly':49.99,studio:9.99,'studio-yearly':89.99};
@@ -228,6 +234,12 @@ function teamUI(box){
  });
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();box.querySelector('[data-team="add"]').click()}});
 }
+function maybeDesktopExpiryNotice(){
+ if(!desktop||!enforce||desktopNoticeShown||status.source!=='server'||!status.email||status.plan!=='free'||!status.trialEndsAt||!(Date.parse(status.trialEndsAt)<=Date.now()))return;
+ if(document.getElementById('cadPlanDlg'))return;
+ desktopNoticeShown=true;
+ showPlans(null,L('Tu período de prueba ha finalizado. Podés continuar dibujando gratis o activar Pro para las funciones profesionales.','Your trial has ended. Keep drafting for free or activate Pro for professional features.'));
+}
 function upsell(reason){showPlans(reason)}
 function paintBadge(){
  let b=document.getElementById('cadPlanBadge');
@@ -244,6 +256,6 @@ window.CAD2D_PLAN=Object.freeze({can,refresh,showPlans,upsell,plans:PLANS,get st
 paymentReturn();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{paintBadge();refresh()});else{paintBadge();refresh()}
 // The last-day label appears without requiring a page reload.
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintBadge()});
-setInterval(()=>{if(!document.hidden)paintBadge()},60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){paintBadge();if(desktop)refresh()}});
+setInterval(()=>{if(!document.hidden){paintBadge();if(desktop&&status.plan==='trial'&&(trialDays()??0)<=0)refresh()}},60*1000);
 })();
