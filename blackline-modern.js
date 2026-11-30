@@ -58,17 +58,6 @@ function revealBlocks(){
 }
 // Stop the legacy gallery command from moving the library into a hidden left sidebar.
 const ribbonDock=$('ribbon');
- // Standalone calculator: no calculator assets are loaded until the user opens it.
- const calcHost=d.querySelector('.brandbar');
- if(calcHost&&!$('blCalculatorPro')){
-  const nearby=[...calcHost.querySelectorAll('button,a')].find(el=>el.textContent.trim()==='Vitruvia');
-  const btn=d.createElement('button');btn.id='blCalculatorPro';btn.type='button';
-  btn.title='Scientific / Financial / Structural Calculator · Calculadora';btn.setAttribute('aria-label',btn.title);
-  btn.style.cssText='display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:42px;height:40px;padding:8px;color:inherit;background:transparent;border:1px solid #657480;border-radius:9px;cursor:pointer';
-  btn.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8v4H8zM8 14h1m6 0h1M8 18h1m6 0h1"/></svg>';
-  btn.addEventListener('click',()=>window.open(new URL('structural/calculator.html',document.baseURI).href,'_blank','noopener,noreferrer'));
-  if(nearby)nearby.after(btn);else (calcHost.querySelector('.right')||calcHost).append(btn);
- }
 
 ribbonDock?.addEventListener('click',event=>{
  const control=event.target.closest('[data-tool="blockgallery"]');
@@ -225,6 +214,19 @@ requestAnimationFrame(requestResize);
   if(duplicate!==b)duplicate.remove();
  }
  if(b.parentElement!==host)host.prepend(b);
+ // Standalone calculator: no calculator assets are loaded until the user opens it.
+ const calcHost=b.parentElement;
+ if(calcHost&&!$('blCalculatorPro')){
+
+  const btn=d.createElement('button');btn.id='blCalculatorPro';btn.type='button';btn.className='btn slim';
+  btn.title='Scientific / Financial / Structural Calculator · Calculadora';btn.setAttribute('aria-label',btn.title);
+  btn.style.cssText='display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:42px;height:40px;padding:8px;color:inherit;background:transparent;border:1px solid #657480;border-radius:9px;cursor:pointer';
+  btn.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8v4H8zM8 14h1m6 0h1M8 18h1m6 0h1"/></svg>';
+  btn.addEventListener('click',()=>window.open(new URL('structural/calculator.html',document.baseURI).href,'_blank','noopener,noreferrer'));
+  b.before(btn);
+ }
+
+
  // Always open in dark mode, while allowing a temporary light theme during the session.
  apply('dark',saved==='light');
 })();
