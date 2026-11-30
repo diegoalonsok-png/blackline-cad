@@ -221,6 +221,13 @@ requestAnimationFrame(requestResize);
   vitruvia.style.flexShrink='0';
   vitruvia.style.marginRight='8px';
  }
+ // Keep batch conversion next to Vitruvia and the theme switch; move the existing control only.
+ const batch=brandbar&&[...brandbar.querySelectorAll('button,a')].find(el=>/dwg\s*(?:↔|⇄|⇆|<->|to|a)\s*dxf|(?:dwg|dxf).*\b(?:lotes|batch)\b/i.test(el.textContent.trim()));
+ if(batch&&batch!==b&&batch!==vitruvia&&!batch.contains(b)){
+  (vitruvia&&vitruvia.parentElement===host?vitruvia:b).before(batch);
+  batch.style.flexShrink='0';
+ }
+
 
  // Always open in dark mode, while allowing a temporary light theme during the session.
  apply('dark',saved==='light');
