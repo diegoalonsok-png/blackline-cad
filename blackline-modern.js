@@ -254,6 +254,20 @@ requestAnimationFrame(requestResize);
 
 
 
+
+ // Use the browser's genuine PWA installation prompt when available.
+ let installPrompt=null;
+ const installHelp=()=>window.open('https://blackline-cad.org/instalar','_blank','noopener');
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();installPrompt=event;
+ });
+ window.addEventListener('appinstalled',()=>{installPrompt=null;});
+ window.CAD2D_INSTALL_APP=async function(){
+  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){installHelp();return;}
+  if(!installPrompt){installHelp();return;}
+  const prompt=installPrompt;installPrompt=null;
+  try{await prompt.prompt();await prompt.userChoice;}catch(error){console.warn('CAD installation prompt unavailable',error);installHelp();}
+ };
  // Install: locate the live header controls again after asynchronous header rendering.
  function ensureInstall(){
   const header=document.querySelector('.brandbar');if(!header)return;
@@ -265,7 +279,7 @@ requestAnimationFrame(requestResize);
    install=document.createElement('button');install.id='cadDesktopInstall';install.type='button';install.className='btn slim';
    install.textContent='Install';install.title='Install CAD2D3D on your computer';
    install.style.cssText='flex:0 0 auto;white-space:nowrap;display:inline-flex!important;visibility:visible!important;align-items:center';
-   install.addEventListener('click',()=>window.open('https://blackline-cad.org/instalar','_blank','noopener'));
+   install.addEventListener('click',()=>window.CAD2D_INSTALL_APP());
   }
   if(target){if(install.nextElementSibling!==target)target.before(install)}
   else if(converter){if(converter.nextElementSibling!==install)converter.after(install)}
@@ -361,7 +375,7 @@ requestAnimationFrame(requestResize);
   if(key==='file-cloudsave')runCommand('GUARDARNUBE');
   if(key==='file-cloud')runCommand('MISPROYECTOS');
   if(key==='file-bak')runCommand('COPIAS');
-  if(key==='file-install')window.open('https://blackline-cad.org/instalar','_blank','noopener');
+  if(key==='file-install'){if(window.CAD2D_INSTALL_APP)window.CAD2D_INSTALL_APP();else window.open('https://blackline-cad.org/instalar','_blank','noopener');}
  });
  document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!mark.contains(e.target))close()},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();close();mark.focus()}});
