@@ -22,3 +22,17 @@ for(const [area,bed,bath,integrated] of [[45,1,1,true],[60,2,1,true],[75,2,1,fal
  }
  test('Do not erase explicit site restriction '+area,()=>assert.throws(()=>A.run('casa de '+area+' m2 2 dormitorios 1 baño cocina living en L'),/no se omitirá/));
 }
+
+const fs=require('node:fs'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../cad-arq-pro.js'),'utf8');
+const body=source.slice(source.indexOf('function arqHouseDesignRequest('),source.indexOf('function arqLinkedRoomRequest('));
+const isDesign=new Function(body+';return arqHouseDesignRequest;')();
+for(const area of [45,60,75,90]){
+ test('Compact area command reaches generator '+area,()=>{
+  for(const q of ['casa '+area+' mts2','casa de '+area+' m²','dibujar una casa de '+area+' mts 2','house of '+area+' m2']){
+   assert.equal(isDesign(q),true,q);
+   assert.equal(A.run(q).areaFit.target,area);
+  }
+  for(const q of ['buscar casas de '+area+' m2','mostrar casa '+area+' mts2','casas de '+area+' m2','casa '+area+' m2 referencias'])assert.equal(isDesign(q),false,q);
+ });
+}
