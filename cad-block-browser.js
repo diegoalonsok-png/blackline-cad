@@ -498,7 +498,7 @@
   el.innerHTML=`<div class="hd"><b>BLACKLINE CAD · ${T('BLOCK BROWSER','EXPLORADOR DE BLOQUES')}</b><button data-a="min" title="${T('Collapse','Plegar')}">▁</button><button data-a="max" title="${T('Maximize','Maximizar')}">▢</button><button data-a="close" title="${T('Close · Esc','Cerrar · Esc')}">×</button></div>
 <div class="tabs">${Object.entries(VIEWS).map(([k,v])=>`<button data-v="${k}">${es()?v.es:v.en}</button>`).join('')}</div>
 <div class="tools"><input type="search" placeholder="${T('Search: toilet, kitchen, car, section, north…','Buscar: inodoro, cocina, auto, corte, norte…')}" value=""><label>${T('Size','Tamaño')} <input type="range" min="84" max="220" step="4" value="${st.size}"></label>${paperControls()}<button type="button" data-a="local-pack" title="Importar ZIP completos, DWG, DXF o paquete JSON local">${T("Import ZIP / DWG / DXF","Importar ZIP / DWG / DXF")}</button></div>
-<div class="arq-source-tabs" role="tablist" aria-label="ArqAssist source"><button type="button" role="tab" aria-selected="true" data-source-tab="cad">${T("Editable CAD","CAD editable")}</button><button type="button" role="tab" aria-selected="false" data-source-tab="live">${T("Online plan images","Imágenes de plantas")}</button></div><div class="arq-ref-filters"></div><div class="web-links"><button data-web="search">Buscar / Search</button><button data-web="file">Archivo / File</button><button data-web="url">URL</button></div><div class="area-links"><button data-web="all-houses">${T('All','Todas')}</button>${[['Baños','Bathrooms'],['Cocinas','Kitchens'],['Dormitorios','Bedrooms'],['Detalles','Details'],['Cotas','Dimensions'],['Bloques de documentación','Documentation blocks']].map(([es,en])=>`<button data-web="ref-type" data-ref-type="${es}">${T(en,es)}</button>`).join('')}${[30,45,60,70,75,90,100,120,150,180,200,250].map(n=>`<button data-web="area" data-area="${n}">${n} m²</button>`).join('')}${ARQ_TYPOLOGIES.filter(([k])=>DEVELOPED_ARQ_TYPOLOGIES.has(k)).map(([k,es,en])=>`<button data-web="typology" data-typology="${k}">${T(en,es)}</button>`).join('')}</div><div class="main"><div class="cats"></div><div class="grid"></div></div><div class="ft"></div>
+<div class="arq-source-tabs" role="tablist" aria-label="ArqAssist source"><button type="button" role="tab" aria-selected="true" data-source-tab="cad">${T("Editable CAD","CAD editable")}</button><button type="button" role="tab" aria-selected="false" data-source-tab="live">${T("Online images","Imágenes de arquitectura")}</button></div><div class="arq-ref-filters"></div><div class="web-links"><button data-web="search">Buscar / Search</button><button data-web="file">Archivo / File</button><button data-web="url">URL</button></div><div class="area-links"><button data-web="all-houses">${T('All','Todas')}</button>${[['Baños','Bathrooms'],['Cocinas','Kitchens'],['Dormitorios','Bedrooms'],['Detalles','Details'],['Cotas','Dimensions'],['Bloques de documentación','Documentation blocks']].map(([es,en])=>`<button data-web="ref-type" data-ref-type="${es}">${T(en,es)}</button>`).join('')}${[30,45,60,70,75,90,100,120,150,180,200,250].map(n=>`<button data-web="area" data-area="${n}">${n} m²</button>`).join('')}${ARQ_TYPOLOGIES.filter(([k])=>DEVELOPED_ARQ_TYPOLOGIES.has(k)).map(([k,es,en])=>`<button data-web="typology" data-typology="${k}">${T(en,es)}</button>`).join('')}</div><div class="main"><div class="cats"></div><div class="grid"></div></div><div class="ft"></div>
 <span class="rz n" data-r="n"></span><span class="rz e" data-r="e"></span><span class="rz s" data-r="s"></span><span class="rz w" data-r="w"></span><span class="rz se" data-r="se"></span>`;
   document.body.append(el);place();
   const q=el.querySelector('input[type=search]');q.value=st.q;
@@ -956,22 +956,29 @@
  }
 
  // Live raster references are a separate view. No file import, proxy or persistent storage.
- let liveRefs=false,refEpoch=0,refController=null,refRows=[],refStatus='',refPage=1,refMore=false,refArea='',refStyle='',refPrevious=null;
+ let liveRefs=false,refEpoch=0,refController=null,refRows=[],refStatus='',refPage=1,refMore=false,refArea='',refStyle='',refType='all',refPrevious=null;
  const REF_STYLES=[['','Any style','Todos los estilos'],['modern','Modern','Moderna'],['minimalist','Minimalist','Minimalista'],['brutalist','Brutalist','Brutalista'],['traditional','Traditional','Tradicional'],['courtyard','Courtyard','Patio central'],['L-shaped','L-shaped','En L'],['U-shaped','U-shaped','En U'],['T-shaped','T-shaped','En T'],['apartment','Apartment','Departamento'],['duplex','Duplex','Dúplex']];
- function liveQuery(raw,area,style){
+ const REF_TYPES=[['all','All','Todas'],['plan','Floor plans','Plantas'],['section','Sections','Cortes'],['detail','Construction details','Detalles constructivos'],['elevation','Elevations','Alzados'],['axon','Axonometric','Axonometrías']];
+ const DRAWING_PATTERNS={plan:/\b(?:floor\s*plans?|floorplans?|plans?|plantas?|planos?|grundriss|pianta|plattegrond|blueprint)\b/i,section:/\b(?:sections?|cross.section|cortes?|secci[oó]n(?:es)?|schnitt|sezione|coupe)\b/i,detail:/\b(?:details?|detalles?|d[eé]tails?|construction detail|baudetail)\b/i,elevation:/\b(?:elevations?|facades?|façades?|fachadas?|alzados?|ansicht|prospetto)\b/i,axon:/\b(?:axonometric|axonometry|axonometr[ií]a|isometric|exploded drawing)\b/i};
+ function liveQuery(raw,area,style,type='plan'){
   let q=String(raw||'').trim().slice(0,180).replace(/\b(?:m2|m²|sqm|square meters)\b/gi,' square meters');
   q=q.replace(/\b(?:casas?|viviendas?)\b/gi,'house').replace(/\b(?:plantas?|planos?)\b/gi,'floor plan').replace(/\b(?:cocinas?)\b/gi,'kitchen').replace(/\b(?:baños?|banos?)\b/gi,'bathroom').replace(/\b(?:dormitorios?)\b/gi,'bedroom').replace(/\b(?:moderna?|modernas?)\b/gi,'modern').replace(/\b(?:minimalista|minimalistas)\b/gi,'minimalist');
-  if(!q)q='house';if(!/\b(?:floor\s*plans?|floorplans?|blueprint)\b/i.test(q))q+=' floor plan';
+  if(!q)q='house';
+  q=q.replace(/\b(?:detalles? constructivos?|construction details?|detalles?)\b/gi,'construction detail').replace(/\b(?:cortes? arquitect[oó]nicos?|cortes?|secci[oó]n(?:es)?)\b/gi,'architectural section').replace(/\b(?:alzados?|fachadas?)\b/gi,'architectural elevation').replace(/\baxonometr[ií]as?\b/gi,'axonometric drawing');
+  const suffix={plan:'floor plan',section:'architectural section',detail:'construction detail',elevation:'architectural elevation',axon:'axonometric drawing',all:'architectural drawing'}[type]||'floor plan';
+  if(type!=='all'&&!DRAWING_PATTERNS[type]?.test(q))q+=' '+suffix;
+  else if(type==='all'&&!Object.values(DRAWING_PATTERNS).some(re=>re.test(q)))q+=' '+suffix;
   if(area&&!parseArea(q))q+=' '+area+' square meters';if(style&&!q.toLowerCase().includes(style.toLowerCase()))q+=' '+style;
   return q.replace(/\s+/g,' ').trim();
  }
  function liveThumb(u){const v=safeHttps(u);if(!v)return null;const p=new URL(v);return (p.hostname==='upload.wikimedia.org'||p.hostname==='api.openverse.org'&&/^\/v1\/images\/[a-f0-9-]+\/thumb\/?$/i.test(p.pathname))?v:null;}
- function normalizeLiveRows(openverse,commons){
+ function normalizeLiveRows(openverse,commons,type='plan'){
   const rows=[],seen=new Set();
   const add=(title,thumb,source,creator,license,tags='')=>{
    title=cleanMeta(title);thumb=liveThumb(thumb);source=safeHttps(source);
-   if(!title||!thumb||!source||seen.has(source)||seen.has(thumb)||!/\b(?:floor\s*plans?|floorplans?|plans?|planta|plano|grundriss|pianta|plattegrond|blueprint)\b/i.test(title+' '+tags))return;
-   seen.add(source);seen.add(thumb);rows.push({title,thumb,source,creator:cleanMeta(creator),license:cleanMeta(license)});
+   const kinds=Object.entries(DRAWING_PATTERNS).filter(([,re])=>re.test(title+' '+tags)).map(([k])=>k);
+   if(!title||!thumb||!source||seen.has(source)||seen.has(thumb)||!(type==='all'?kinds.length:kinds.includes(type)))return;
+   seen.add(source);seen.add(thumb);rows.push({title,thumb,source,creator:cleanMeta(creator),license:cleanMeta(license),kind:type==='all'?(['detail','section','elevation','axon','plan'].find(k=>kinds.includes(k))||'plan'):type});
   };
   for(const x of (Array.isArray(openverse?.results)?openverse.results:[])){if(x.mature)continue;add(x.title,x.thumbnail,x.foreign_landing_url,x.creator,x.license,(x.tags||[]).map(t=>t.name).join(' '));}
   for(const x of Object.values(commons?.query?.pages||{})){const m=x.imageinfo?.[0];if(!m||!/^image\//.test(m.mime||''))continue;add(String(x.title||'').replace(/^File:/,'').replace(/\.[a-z0-9]+$/i,''),m.thumburl,m.descriptionurl,m.extmetadata?.Artist?.value,m.extmetadata?.LicenseShortName?.value);}
@@ -981,37 +988,38 @@
  function leaveLiveRefs(){if(!liveRefs)return;liveRefs=false;refEpoch++;refController?.abort();refRows=[];refPrevious=null;el?.classList.remove('live-refs');}
  function switchReferenceTab(tab){
   if(tab==='live'&&!liveRefs){
-   refPrevious={query:st.q,house:houseMode,classic:classicMode};stopHouseRefresh();webController?.abort();webEpoch++;selectionEpoch++;liveRefs=true;refArea='';refStyle='';
+   refPrevious={query:st.q,house:houseMode,classic:classicMode};stopHouseRefresh();webController?.abort();webEpoch++;selectionEpoch++;liveRefs=true;refArea='';refStyle='';refType='all';
    const q=el.querySelector('input[type=search]');q.value=st.q||'';if(/^(?:casas?|houses?|viviendas?)$/i.test(q.value.trim()))q.value='';searchLiveRefs(q.value);
   }else if(tab==='cad'&&liveRefs){const previous=refPrevious;leaveLiveRefs();const q=previous?.query||'Casas';if(previous?.classic)openClassics(q);else if(previous?.house)openHouses(q);else openWeb(q);}
  }
  async function searchLiveRefs(raw,page=1){
   if(!liveRefs)return;refController?.abort();const ctrl=new AbortController();refController=ctrl;const epoch=++refEpoch;
   st.q=String(raw||'');refPage=page;refRows=[];refMore=false;refStatus=T('Searching online plan images…','Buscando imágenes de plantas en línea…');paintLiveRefs();
-  const q=liveQuery(raw,refArea,refStyle);
+  const q=liveQuery(raw,refArea,refStyle,refType);
   const ov=new URL('https://api.openverse.org/v1/images/');ov.search=new URLSearchParams({q,page:String(page),page_size:'24',mature:'false'}).toString();
   const co=new URL('https://commons.wikimedia.org/w/api.php');co.search=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrnamespace:'6',gsrsearch:q,gsrlimit:'24',gsroffset:String((page-1)*24),prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:'480'}).toString();
   const read=async u=>{const response=await fetch(u,{signal:ctrl.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('HTTP '+response.status);return response.json();};
   const timer=setTimeout(()=>ctrl.abort(),12000);
   try{const results=await Promise.allSettled([read(ov),read(co)]);if(epoch!==refEpoch||!liveRefs)return;
    const a=results[0].status==='fulfilled'?results[0].value:null,b=results[1].status==='fulfilled'?results[1].value:null;
-   refRows=normalizeLiveRows(a,b);refMore=!!(a&&Number(a.page_count)>page||b?.continue);
+   refRows=normalizeLiveRows(a,b,refType);refMore=!!(a&&Number(a.page_count)>page||b?.continue);
    refStatus=refRows.length?'':a||b?T('No matching images. Try a simpler search, or open Pinterest / Google Images.','No se encontraron imágenes. Probá una búsqueda más simple o abrí Pinterest / Google Imágenes.'):T('Online sources unavailable. Retry or open Pinterest / Google Images.','Fuentes en línea no disponibles. Reintentá o abrí Pinterest / Google Imágenes.');
   }finally{clearTimeout(timer);if(epoch===refEpoch&&liveRefs)paintLiveRefs();}
  }
  function handleLiveAction(b){
   const a=b.dataset.liveAction,q=el.querySelector('input[type=search]').value;
+  if(a==='type'){refType=b.dataset.drawingType;return searchLiveRefs(q);}
   if(a==='search')return searchLiveRefs(q);
   if(a==='page')return searchLiveRefs(q,Math.max(1,refPage+Number(b.dataset.direction)));
-  if(a==='google'||a==='pinterest'){const text=encodeURIComponent(liveQuery(q,refArea,refStyle));window.open(a==='google'?'https://www.google.com/search?tbm=isch&q='+text:'https://www.pinterest.com/search/pins/?q='+text,'_blank','noopener,noreferrer');}
+  if(a==='google'||a==='pinterest'){const text=encodeURIComponent(liveQuery(q,refArea,refStyle,refType));window.open(a==='google'?'https://www.google.com/search?tbm=isch&q='+text:'https://www.pinterest.com/search/pins/?q='+text,'_blank','noopener,noreferrer');}
  }
  function paintLiveRefs(){
   if(!el||!liveRefs||el.style.display==='none'||el.classList.contains('min'))return;
   resetPreviews();el.classList.remove('arq-block-search','house-gallery');el.classList.add('visual','compact-search','web-reference','live-refs');syncSourceTabs();
-  el.querySelector('.hd b').textContent='ARQASSIST · '+T('ONLINE PLAN IMAGES','IMÁGENES DE PLANTAS EN LÍNEA');
+  el.querySelector('.hd b').textContent='ARQASSIST · '+T('ONLINE ARCHITECTURAL IMAGES','IMÁGENES DE ARQUITECTURA EN LÍNEA');
   const filters=el.querySelector('.arq-ref-filters');filters.replaceChildren();
   const button=(label,action)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.liveAction=action;return b;};
-  filters.append(button(T('Search','Buscar'),'search'));
+  const types=document.createElement('div');types.style.cssText='display:flex;flex-wrap:wrap;gap:5px;flex-basis:100%';for(const [k,en,sp] of REF_TYPES){const b=button(T(en,sp),'type');b.dataset.drawingType=k;b.setAttribute('aria-pressed',String(refType===k));if(refType===k){b.style.background='#85683e';b.style.color='white';}types.append(b);}filters.append(types,button(T('Search','Buscar'),'search'));
   const area=document.createElement('select');area.setAttribute('aria-label',T('Area','Superficie'));area.append(new Option(T('Any area','Todas las superficies'),''));
   for(const n of [25,30,36,45,50,60,70,75,80,90,100,120,150,180,200,250,300,400,500])area.append(new Option(n+' m²',String(n)));area.value=refArea;area.onchange=()=>{refArea=area.value;searchLiveRefs(el.querySelector('input[type=search]').value)};filters.append(area);
   const style=document.createElement('select');style.setAttribute('aria-label',T('Style','Estilo'));for(const [k,en,sp] of REF_STYLES)style.append(new Option(T(en,sp),k));style.value=refStyle;style.onchange=()=>{refStyle=style.value;searchLiveRefs(el.querySelector('input[type=search]').value)};filters.append(style,button('Pinterest ↗','pinterest'),button('Google Images ↗','google'));
@@ -1021,7 +1029,7 @@
    const link=document.createElement('a');link.href=item.source;link.target='_blank';link.rel='noopener noreferrer';link.title=item.title;
    const img=document.createElement('img');img.alt=item.title;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{img.replaceWith(document.createTextNode(T('Image unavailable','Imagen no disponible')));};img.src=item.thumb;link.append(img);
    const title=document.createElement('a');title.href=item.source;title.target='_blank';title.rel='noopener noreferrer';title.textContent=item.title;
-   const credit=document.createElement('span');credit.style.fontSize='11px';credit.textContent=[item.creator,item.license,T('Area/style not verified','Superficie/estilo sin verificar')].filter(Boolean).join(' · ');
+   const credit=document.createElement('span');credit.style.fontSize='11px';credit.textContent=[(()=>{const t=REF_TYPES.find(r=>r[0]===item.kind);return t?T(t[1],t[2]):'';})(),item.creator,item.license,T('Area/style not verified','Superficie/estilo sin verificar')].filter(Boolean).join(' · ');
    card.append(link,title,credit);grid.append(card);
   }
   if(!refRows.length){const p=document.createElement('p');p.textContent=refStatus;p.style.cssText='column-span:all;padding:10px;color:#51432e';grid.append(p);}

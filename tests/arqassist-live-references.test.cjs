@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const source=fs.readFileSync('cad-block-browser.js','utf8');
 const meta=source.slice(source.indexOf(' function safeHttps('),source.indexOf(' function webQuery('));
-const part=source.slice(source.indexOf(' function liveQuery('),source.indexOf(' function syncSourceTabs('));
+const part=source.slice(source.indexOf(' const REF_TYPES='),source.indexOf(' function syncSourceTabs('));
 const {liveQuery,normalizeLiveRows}=new Function(meta+part+';return {liveQuery,normalizeLiveRows}')();
 test('area and style are included in architectural image query',()=>{
  assert.match(liveQuery('casas','45','minimalist'),/house floor plan 45 square meters minimalist/);
@@ -21,4 +21,14 @@ test('image references are separate and are never imported into the CAD or store
  assert.match(live,/cache:'no-store'/);assert.match(live,/img\.loading='lazy'/);
  assert.doesNotMatch(live,/localStorage|indexedDB|importReference\(|cadInsertDxfPlan\(|\.blob\(/);
  assert.match(live,/pinterest\.com\/search\/pins/);assert.match(live,/google\.com\/search\?tbm=isch/);
+});
+
+test('sections and construction details have independent search and result filters',()=>{
+ assert.match(liveQuery('casa','45','modern','section'),/architectural section/);
+ assert.match(liveQuery('casa','45','modern','detail'),/construction detail/);
+ const row=(title,id)=>({title,thumbnail:'https://upload.wikimedia.org/'+id+'.png',foreign_landing_url:'https://example.org/'+id});
+ const data={results:[row('House cross section','1'),row('Roof construction detail','2'),row('Apartment floor plan','3'),row('Garden photograph','4')]};
+ assert.equal(normalizeLiveRows(data,null,'section').length,1);
+ assert.equal(normalizeLiveRows(data,null,'detail').length,1);
+ assert.equal(normalizeLiveRows(data,null,'all').length,3);
 });
