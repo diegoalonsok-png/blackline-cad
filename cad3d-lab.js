@@ -2615,8 +2615,8 @@ function cad3dGalleryQualityFromManifest(v){
  var license=['CC0-1.0','CC-BY-4.0','Blackline original','Public Domain'].includes(v.license);
  return approved&&source&&author&&license&&['realistic','semirealistic'].includes(q)?q:'provisional';
 }
-function cad3dGalleryQuality(spec){return spec.quality==='realistic'?'Realista · revisado':spec.quality==='semirealistic'?'Semirrealista · revisado':spec.detail?'Detallado · pendiente de revisión':'Provisional · no realista';}
-function cad3dGalleryVisible(spec){return !spec.superseded&&!(spec.legacy&&window.BlacklineEntourage)&&(cad3dShowProvisional||spec.detail||['realistic','semirealistic'].includes(spec.quality));}
+function cad3dGalleryQuality(spec){if(spec.entourage)return 'Ilustración 2.5D original · no fotográfica';return spec.quality==='realistic'?'Realista · revisado':spec.quality==='semirealistic'?'Semirrealista · revisado':spec.detail?'Detallado · pendiente de revisión':'Provisional · no realista';}
+function cad3dGalleryVisible(spec){return !spec.superseded&&!(spec.legacy&&window.BlacklineEntourage)&&(spec.entourage||cad3dShowProvisional||spec.detail||['realistic','semirealistic'].includes(spec.quality));}
 function cad3dBlockKind(spec){return spec.cutout?'2.5d':'3d';}
 // Cap live gallery cards and local thumbnail generation per page, independent of catalogue size.
 function cad3dGalleryPageSlice(ids,page){
@@ -2633,7 +2633,8 @@ function cad3dBlockPreview(spec,id){
  var canvas=document.createElement('canvas');canvas.width=280;canvas.height=160;
  var c=canvas.getContext('2d');c.clearRect(0,0,280,160);
  if(spec.cutout){
-  var source=cad3dCutoutCanvas(spec.cutout,id);
+  var source=spec.entourage&&window.BlacklineEntourage?window.BlacklineEntourage.draw(id,192):cad3dCutoutCanvas(spec.cutout,id);
+  if(!source)return '';
   var ratio=Math.max(.18,Math.min(1.35,spec.w/spec.h));
   var h=144,w=Math.min(226,Math.max(28,h*ratio));
   c.drawImage(source,140-w/2,8,w,h);
