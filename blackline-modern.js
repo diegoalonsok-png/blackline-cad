@@ -440,7 +440,7 @@ requestAnimationFrame(requestResize);
   if(b.getAttribute('aria-pressed')==='true'){window.BlacklineEngineering?.close();return;}
   try{
    if(!window.BlacklineEngineering){
-    if(!loading)loading=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL('cad-engineering-studio.js?v=20261130-v1',document.baseURI).href;s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Engineering Studio could not load'));};document.head.append(s);}).catch(err=>{loading=null;throw err;});
+    if(!loading)loading=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL('cad-engineering-studio.js?v=20261130-scientific-v2',document.baseURI).href;s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Engineering Studio could not load'));};document.head.append(s);}).catch(err=>{loading=null;throw err;});
     b.setAttribute('aria-busy','true');await loading;
    }
    if(!window.BlacklineEngineering)throw Error('Engineering Studio unavailable');
