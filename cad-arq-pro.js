@@ -986,9 +986,13 @@ async function understandArchitecture(text){
   });
  }finally{worker?.terminate();arqSemanticBusy=false}
 }
+function arqRequireFeasibleArea(plan){
+ if(plan?.feasibility?.canInsert===false||plan?.areaFit?.withinTolerance===false)throw Error(plan.feasibility?.message||'La planta no ajusta a la superficie solicitada. Revisá el programa antes de insertar.');
+ return plan;
+}
 async function solveArchitecture(text,brief=null){
  // Own engine is always the default: no WebGPU, downloads or API charges.
- return solveGeometry(text,brief,false);
+ return arqRequireFeasibleArea(await solveGeometry(text,brief,false));
 }
 EXT.commands.ARQAI=async()=>{
  const bar=document.getElementById('cadArqInstructionBar'),raw=bar?.querySelector('[data-arq-text]')?.value.trim();
@@ -1308,6 +1312,7 @@ function arqPlaceRoomLabels(plan,library){
 }
 
 function applyArchitecture(plan,origin,replaceBatch=null){
+ arqRequireFeasibleArea(plan);
  arqRequireHouseTopology(plan);
  if(plan?.schema==='blackline.architecture.detail.v1'){if(replaceBatch)throw Error('No se puede reemplazar un ambiente por un detalle.');return applyArchitectureDetail(plan,origin);}
  if(typeof CORE.wall.applyPlan!=='function')throw Error('Reload CAD2D3D to update the architecture engine.');
@@ -1923,7 +1928,8 @@ function arqHouseDesignRequest(raw){
  // An unqualified singular compact-house area is a design request, not inventory search.
  const compact=q.normalize('NFKC').trim().replace(/\s+/g,' ').replace(/\b(?:house|maison|haus)\b/g,'casa').replace(/\b(?:of|di)\b/g,'de');
  if(/^(?:(?:crear|generar|dibujar|disenar|proyectar|draw|design|create|generate|necesito|quiero|hacer)\s+)?(?:(?:una|un|a)\s+)?(?:planta\s+de\s+(?:una\s+)?)?(?:casa|vivienda|chalet)\s+(?:de\s+)?(?:45|60|75|90)\s*(?:m\s*2|mts?\.?\s*2|metros cuadrados|mts\.?|metros)(?:\s+cubiertos)?[.!]?$/.test(compact))return true;
- return bed&&program>=2;
+ const area=/\d+(?:[.,]\d+)?\s*(?:m(?:ts?)?\.?\s*(?:2|²|\^2)|metros cuadrados)\b/.test(compact);
+ return bed&&(program>=2||area);
 }
 function arqLinkedRoomRequest(raw){
  const q=String(raw||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
