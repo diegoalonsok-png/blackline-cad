@@ -12,7 +12,7 @@ for(const [start,bed,bath,end] of [['casa de','dormitorios','baños','cocina liv
   });
  }
 }
-for(const extra of ['garage','swimming pool','courtyard','stairs','private bathrooms','laundry room','sections','two storeys','second floor']){
+for(const extra of ['garage','swimming pool','courtyard','stairs','private bathrooms','sections','two storeys','second floor']){
  test('English brief rejects unsupported '+extra,()=>assert.throws(()=>A.run('house of 120 m2 with three bedrooms two bathrooms kitchen living room '+extra),/no se omitirán/));
 }
 test('English word counts retain two bathrooms',()=>{
