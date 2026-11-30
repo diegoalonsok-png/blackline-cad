@@ -1,7 +1,7 @@
 /* Blackline CAD · service worker: permite instalar la app y abrirla sin conexión.
  * Estrategia «red primero»: siempre se usa la versión publicada más nueva; la copia guardada
  * solo se usa si no hay conexión. Nunca guarda llamadas a la API, pagos ni analítica. */
-const CACHE='blackline-cad-v10';
+const CACHE='blackline-cad-v11';
 const SCOPE=new URL(self.registration.scope).pathname;
 const CORE=['./','./index.html','./manifest.webmanifest','./assets/icons/icon-192.png','./assets/icons/icon-512.png'];
 self.addEventListener('install',ev=>{ev.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting()});
@@ -28,6 +28,7 @@ self.addEventListener('fetch',ev=>{
  if(relative===null)return;
  const appEntry=req.mode==='navigate'&&(relative===''||relative==='index.html');
  // Only cache public static resources and the app shell, never arbitrary same-origin endpoints.
+ if(/\/(?:blackline-modern|workspace-upgrade)\.(?:css|js)$/.test(url.pathname)){ev.respondWith(fetch(req,{cache:'reload'}).catch(()=>caches.match(req).then(r=>r||Response.error())));return;}
  const staticAsset=/\.(?:js|css|png|jpe?g|webp|svg|ico|woff2?|webmanifest)$/i.test(relative);
  if(!appEntry&&!staticAsset)return;
  ev.respondWith(fetch(req,appEntry?{cache:'reload'}:undefined).then(res=>{
