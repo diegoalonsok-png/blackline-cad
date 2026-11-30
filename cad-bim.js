@@ -73,7 +73,7 @@ function preparePatch(state,input,locked){
  for(const k of Object.keys(input))if(!allowed.has(k))throw Error('Unknown BIM field: '+k);
  if(!Object.keys(input).length)throw Error('No BIM fields selected');
  const chosen=selection(state,locked);if(!chosen.length)throw Error('Select editable objects');
- return chosen.map(g=>({items:g.items,values:g.items.map(e=>{const value={...(e.bim||{}),...input};value.class=str(value.class)||g.auto||'Other';
+ return chosen.map(g=>({items:g.items,values:g.items.map(e=>{const value={...(e.bim||g.items.find(x=>x.bim)?.bim||{}),...input};value.class=str(value.class)||g.auto||'Other';
  if(!classes[value.class]||g.auto==='Wall'&&value.class!=='Wall')throw Error('Invalid BIM class');
  for(const key of ['name','level','material','code'])if(Object.hasOwn(input,key))value[key]=str(input[key]);
  if(Object.hasOwn(input,'heightM')){const h=str(input.heightM);if(h&&(!pos(h)||Number(h)>1000))throw Error('Invalid height (m)');value.heightM=h?Number(h):null;}
