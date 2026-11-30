@@ -43,6 +43,20 @@ menu.hidden=true;
 menu.setAttribute('aria-label','Configure workspace');
 menu.innerHTML='<h2>Workspace configuration</h2><p>Make model space larger, move CAD toolbars, or show any palette. Your choices are saved in this browser.</p><div class="cad-workspace-actions"><button type="button" data-cad-action="focus">⛶ Toggle full canvas</button><button type="button" data-cad-action="reset">↺ Reset workspace</button></div><div class="cad-workspace-section">Display</div><div id="cadWorkspaceSections" class="cad-panel-options"></div><div class="cad-workspace-section">Palettes</div><div id="cadWorkspacePalettes" class="cad-panel-options"></div><p>Drag a palette title to float it, resize its bottom-right corner, or dock using ◀ and ▶. Drag the ⠿ ribbon grip to move the top toolbar; drag a group grip to reorder its commands.</p>';
 doc.body.appendChild(menu);
+/* Desktop installation entry: overlay only, never consumes ribbon or header width. */
+const installLink=doc.createElement('a');
+installLink.id='cadDesktopInstallLink';
+installLink.href='/instalar';
+installLink.target='_blank';
+installLink.rel='noopener';
+installLink.textContent='↓ Instalar CAD';
+installLink.title='Install CAD2D3D on Mac, Windows or Linux';
+installLink.setAttribute('aria-label','Instalar CAD2D3D');
+const installStyle=doc.createElement('style');
+installStyle.textContent='#cadDesktopInstallLink{position:fixed;right:12px;bottom:48px;z-index:40;display:inline-flex;align-items:center;padding:5px 10px;border:1px solid #8c795c;border-radius:4px;background:#20262b;color:#f2e2c6;font:600 12px system-ui,sans-serif;text-decoration:none;white-space:nowrap}#cadDesktopInstallLink:focus-visible{outline:2px solid #fff;outline-offset:2px}body:has(.app.cad-simple-drawing) #cadDesktopInstallLink,body:has(.app.cad-focus) #cadDesktopInstallLink{display:none}@media(display-mode:standalone){#cadDesktopInstallLink{display:none}}';
+doc.head.append(installStyle);
+if(!/Electron\//.test(navigator.userAgent))doc.body.append(installLink);
+
 const sections=$('cadWorkspaceSections');
 [['left','Left palettes'],['right','Right palettes'],['ribbon','Top ribbon'],['quick','Quick tools']].forEach(([key,label])=>{
  const lab=doc.createElement('label');lab.className='cad-toggle-row';
