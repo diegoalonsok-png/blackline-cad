@@ -659,12 +659,13 @@ function compoundPlan(spec){
   }else{
    const bedrooms=Array.from({length:spec.bedrooms},(_,i)=>fixture('bed'+i,'bedroom',spec.bedroomSize));
    const bath=fixture('sharedbath','bathroom',spec.bathSize);
-   const north=[...bedrooms];if(!spec.extended||spec.baths>spec.suites)north.splice(spec.extended?north.length:v%3===0?north.length:v%3===1?0:Math.floor(north.length/2),0,bath);
+   const north=[...bedrooms];if(!spec.extended||spec.baths>spec.suites)north.splice(v%3===0?north.length:v%3===1?0:Math.floor(north.length/2),0,bath);
    const south=spec.integrated?[fixture('living','living',spec.livingSize,spec.studio?['sink','range','fridge','singlebed','table4']:['sink','range','fridge','sofa','table4'])]:[fixture('living','living',spec.livingSize),fixture('kitchen','kitchen',spec.kitchenSize)];
    if(spec.extended){for(let j=0;j<spec.baths-spec.suites-1;j++)south.push(fixture('bath-extra'+j,'bathroom',spec.bathSize));}else if(spec.service)south.push(fixture('service','bathroom',spec.serviceSize,['toilet','basin']));
    for(let j=0;j<(spec.laundry||0);j++)south.push(fixture('laundry'+j,'laundry',[2.4,2.6],['washer','laundrySink']));
    for(let j=0;j<(spec.offices||0);j++)south.push(fixture('office'+j,'office',[3.5,4],['desk','bookshelf']));
-   if(v%2&&!spec.extended)south.reverse();
+   if(v%3===1&&!spec.extended)south.reverse();
+   if(v%3===2&&south.length>=3){const service=south.splice(2,1)[0];south.splice(1,0,service);}
    const cy=passage+t;
    for(const [list,side] of [[north,'S'],[south,'N']]){
     let x=0;
