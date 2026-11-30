@@ -246,7 +246,9 @@ requestAnimationFrame(requestResize);
   if(!tab||!cube||tab.dataset.blCube==='1')return;
   tab.dataset.blCube='1';tab.setAttribute('aria-label','3D');tab.title='3D';
   const icon=cube.cloneNode(true);icon.removeAttribute('class');icon.style.cssText='width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;flex-shrink:0;pointer-events:none';
-  tab.replaceChildren(icon);
+  const label=document.createElement('span');label.textContent='3D';
+  tab.style.display='inline-flex';tab.style.alignItems='center';tab.style.justifyContent='center';tab.style.gap='6px';
+  tab.replaceChildren(label,icon);
  };
  decorate3D();
  // Always open in dark mode, while allowing a temporary light theme during the session.
