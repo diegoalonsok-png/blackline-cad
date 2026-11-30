@@ -1039,6 +1039,13 @@ function houseBrief(raw){
   .replace(/\bliving[- ]comedor\b/g,'living').replace(/\bestar\b/g,'living').replace(/\bcocina[- ]comedor\b/g,'cocina');
  const area=s.match(/\b(\d{2,3}(?:[.,]\d+)?)\s*(?:m2|m²|mts2|mts\.?|metros cuadrados|metros|m)\b(?!\s*(?:x|×|por))/);
  const target=area?Number(area[1].replace(',','.')):null;
+ // Only infer a program for an unqualified compact-house request; explicit constraints retain the normal parser.
+ const compactDefaults={45:[1,1,true],60:[2,1,true],75:[2,1,false],90:[3,2,false]};
+ const simpleCompact=/^(?:(?:crear|generar|dibujar|disenar|proyectar|draw|design|create|generate|necesito|quiero|hacer)\s+)?(?:(?:una|un|a)\s+)?(?:planta\s+de\s+(?:una\s+)?)?(?:casa|vivienda|chalet)\s+(?:de\s+)?(?:45|60|75|90)\s*(?:m\s*2|mts?\.?\s*2|metros cuadrados|mts\.?|metros)(?:\s+cubiertos)?[.!]?$/.test(s);
+ if(simpleCompact&&Object.hasOwn(compactDefaults,target)){
+  const [bedrooms,baths,integrated]=compactDefaults[target];
+  return {target,bedrooms,baths,laundry:0,offices:0,integrated,studio:false,variants:1,assumedProgram:true};
+ }
  const bathsM=s.match(/\b(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte)\s+banos?\b/);const baths=bathsM?Number(numberWords[bathsM[1]]||bathsM[1]):1;
  const bedM=s.match(/\b(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte)\s+(?:habitaciones?|dormitorios?)\b/);const bedrooms=bedM?Number(numberWords[bedM[1]]||bedM[1]):null;
  const laundryMatches=[...s.matchAll(/\b(?:(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte)\s+)?(?:lavaderos?|laundry)\b/g)];
@@ -1100,6 +1107,7 @@ function houseByArea(h){
   plan.assumptions.push('Superficie objetivo '+h.target+' m² · propuesta ≈ '+Math.round(area)+' m² cubiertos (unión de locales, circulación y muros).');
   if(!plan.areaFit.withinTolerance){const note='NO AJUSTA a la superficie solicitada: diferencia '+Math.round(error*100)+'%. Revisar programa o superficie antes de utilizar.';plan.assumptions.push(note);plan.warning=(plan.warning||'APROXIMACIÓN:')+' '+note;}
  }
+ if(h.assumedProgram)plan.assumptions.push('Programa propuesto por superficie: '+h.bedrooms+' dormitorio(s), '+h.baths+' baño(s), cocina '+(h.integrated?'integrada':'independiente')+' y living-comedor. Editable; no son requisitos expresados por el usuario.');
  if(h.integrated)plan.assumptions.push('Cocina integrada al estar: equipamiento de cocina y mobiliario social en un ambiente sin muro separador.');
  if(h.baths===2)plan.assumptions.push('Dos baños: baño principal y baño de servicio.');else if(h.baths>2)plan.assumptions.push(h.baths+' baños completos con acceso común; sin suites privadas solicitadas.');
  plan.assumptions.push('Sin límite de terreno: implantación libre, editable con las herramientas de muro.');
