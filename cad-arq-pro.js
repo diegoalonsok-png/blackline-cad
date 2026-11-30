@@ -466,7 +466,7 @@ function replacementKey(item){
  const projection=item.dynamicOpening?.projection||(/corte|seccion|section/.test(n)?'section':/vista frontal|alzado|elevation|front view/.test(n)||cat==='Alzados'?'front':/vista lateral|side view/.test(n)?'side':/vista posterior|rear view/.test(n)?'rear':/vista|view|Cortes y vistas|en vista/i.test(n+' '+cat)?'view':'plan');
  if(item.dynamicOpening)return 'opening:'+item.dynamicOpening.kind+':'+projection+':'+(projection==='plan'?(item.dynamicAxis||'w'):'');
  if(!/^(?:Sanitarios|Mobiliario|Dormitorio|Oficina|Mobiliario en vista|Cortes y vistas)$/i.test(cat))return 'family:'+cat+':'+item.family+':'+projection;
- const kind=/^(?:cama\b|bed\b|cucheta\b|litera\b|bunk bed\b|cuna\b|crib\b)/.test(n)?'bed':/^(?:inodoro|wc\b|toilet|retrete)/.test(n)?'toilet':/^(?:bidet|bide\b)/.test(n)?'bidet':/^(?:sofa|sillon|butaca|couch|armchair)/.test(n)?'sofa':/^(?:silla\b(?! de ruedas)|chair\b)/.test(n)?'chair':null;
+ const kind=/^(?:cama\b|bed\b|cucheta\b|litera\b|bunk bed\b|cuna\b|crib\b)/.test(n)?'bed':/^(?:inodoro|wc\b|toilet|retrete)/.test(n)?'toilet':/^(?:bidet|bide\b)/.test(n)?'bidet':/^(?:sofa|sillon|butaca|couch|armchair|loveseat|settee)/.test(n)?'sofa':/^(?:silla\b(?! de ruedas)|chair\b)/.test(n)?'chair':null;
  return kind?'object:'+kind+':'+projection:'family:'+cat+':'+item.family+':'+projection;
 }
 function replacementItems(item){
@@ -524,14 +524,14 @@ function genericImportedVariant(ref){
  const finite=bb&&[bb.minX,bb.minY,bb.maxX,bb.maxY].every(Number.isFinite)&&f()>0;
  const w=finite?Math.max(.01,Math.abs(bb.maxX-bb.minX)*sx/f()):NaN,d=finite?Math.max(.01,Math.abs(bb.maxY-bb.minY)*sy/f()):NaN;
  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const name=norm(ref.blockName+' '+(def.name||''));
+ const name=norm(ref.blockName+' '+(def.name||'')).replace(/[_-]+/g,' ');
  const families=[
   [/cama|bed|mattress|colchon|cucheta|litera|bunk|crib/,'Dormitorio','Cama importada','cama'],
   [/inodoro|retrete|\bwc\b|toilet/,'Sanitarios','Inodoro importado','san-wc'],
   [/bidet|bide/,'Sanitarios','Bidet importado','san-bidet'],
   [/lavatorio|lavabo|vanitory|basin|sink/,'Sanitarios','Lavatorio importado','lav'],
   [/ducha|shower/,'Sanitarios','Ducha importada','ducha'],
-  [/sofa|sillon|butaca|couch|armchair/,'Mobiliario','Sofá importado','sofa'],
+  [/sofa|sillon|butaca|couch|armchair|loveseat|settee/,'Mobiliario','Sofá importado','sofa'],
   [/silla|chair/,'Mobiliario','Silla importada','silla'],
   [/mesa|table/,'Mobiliario','Mesa importada','mesa'],
   [/placard|armario|wardrobe|closet/,'Mobiliario','Placard importado','placard'],
@@ -546,7 +546,8 @@ function genericImportedVariant(ref){
  const matched=match?usable.filter(v=>replacementKey(v)===replacementKey(pseudo)):[];
  // Unknown blocks still get a replacement opportunity: the searchable
  // visual catalogue is available rather than silently hiding the command.
- const items=(matched.length?matched:usable).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'es'));
+ const strictSofa=match?.[3]==='sofa';
+ const items=(strictSofa?matched:matched.length?matched:usable).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'es'));
  return {a:{id:pseudo.id,w,d},item:pseudo,items,imported:true,generic:true};
 }
 function allReplacementModels(){
@@ -560,6 +561,11 @@ function variantContext(ref,all=false){
  let ctx=item&&!def.parametric?{a,item,items:replacementItems(item),imported:false}:null;
  if(!ctx){const imported=importedVariant(ref);ctx=imported?{...imported,imported:true}:genericImportedVariant(ref);}
  if(!ctx)return null;
+ // Upholstered seating must never fall back to the unrelated full catalogue.
+ const sofaKey=replacementKey(ctx.item),strictSofa=sofaKey.startsWith('object:sofa:');
+ if(strictSofa){const items=ctx.items.filter(v=>replacementKey(v)===sofaKey).slice().sort((a,b)=>Math.abs(a.w-ctx.a.w)+Math.abs(a.d-ctx.a.d)-Math.abs(b.w-ctx.a.w)-Math.abs(b.d-ctx.a.d)||String(a.name).localeCompare(String(b.name),'es'));return {...ctx,items,strictFamily:true};}
+ // A named but malformed opening must not offer furniture as a replacement.
+ if(/^(?:WINDOW|VENTANA|DOOR_SWING|PUERTA|SWING_DOOR)(?: \(\d+\))?$/i.test(ref.blockName))return null;
  const specialized=ctx.item.dynamicOpening?.projection==='plan';
  const alternatives=ctx.items.filter(v=>ctx.imported||v.id!==ctx.item.id);
  if(!specialized&&(all||!alternatives.length))return {...ctx,items:allReplacementModels(),all:true};
@@ -626,9 +632,9 @@ function variantMenu(ref,x,y,all=false,preparedContext=null){
  const menu=document.createElement('div');menu.id='arqVariantMenu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label',variantLang('Cambiar bloque','Replace block'));variantActive=ref.id;
  const title=document.createElement('div');title.className='arq-vt';title.textContent=variantLang('Cambiar bloque · ','Replace block · ')+item.name+(Number.isFinite(a.w)&&Number.isFinite(a.d)?' · '+cm(a.w)+'×'+cm(a.d)+' cm':'');menu.append(title);
  const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='×';close.setAttribute('aria-label',variantLang('Cerrar','Close'));close.onclick=()=>closeVariantMenu();menu.append(close);
- if(!ctx.all&&!item.dynamicOpening?.kind){const more=document.createElement('button');more.type='button';more.textContent=variantLang('Ver todos los modelos','Browse all models');more.style.cssText='margin:4px 0 8px;padding:6px 10px;border:1px solid #cbb796;border-radius:6px;background:#fffaf0;color:#293238;cursor:pointer';more.onclick=()=>variantMenu(ref,x,y,true);menu.append(more)}
+ if(!ctx.all&&!ctx.strictFamily&&!item.dynamicOpening?.kind){const more=document.createElement('button');more.type='button';more.textContent=variantLang('Ver todos los modelos','Browse all models');more.style.cssText='margin:4px 0 8px;padding:6px 10px;border:1px solid #cbb796;border-radius:6px;background:#fffaf0;color:#293238;cursor:pointer';more.onclick=()=>variantMenu(ref,x,y,true);menu.append(more)}
  const grid=document.createElement('div');grid.className='arq-variant-grid';menu.append(grid);
- if(ctx.generic){const hint=document.createElement('div');hint.className='arq-vt';hint.textContent=variantLang('Buscá cualquier bloque de la galería. Se sustituye solo al confirmar.','Search any gallery block. Replacement occurs only after confirmation.');menu.append(hint)}
+ if(ctx.generic&&!ctx.strictFamily){const hint=document.createElement('div');hint.className='arq-vt';hint.textContent=variantLang('Buscá cualquier bloque de la galería. Se sustituye solo al confirmar.','Search any gallery block. Replacement occurs only after confirmation.');menu.append(hint)}
  for(const v of ctx.items){
   if(item.dynamicOpening?.projection==='plan'&&variantSize(v,a).changed)continue;
   const b=document.createElement('button');b.type='button';b.className='btn';b.setAttribute('aria-pressed',String(!ctx.imported&&v.id===item.id));
