@@ -1862,6 +1862,14 @@ function cadApplyArchitecturePlan(plan,origin,resolveBlock,replaceBatch=null){
    const name=resolveBlock(b);if(!state.blocks[name])throw Error('Missing block: '+b.catalogId);
    state.entities.push({id:state.nextId++,type:'blockRef',blockName:name,p:point(...b.point),scale:1,rotation:b.rotation,layer:layer(b.layer),arqBatch:batch,arqRole:b.role});
   }
+  // Exterior geometry is inserted in the same undo transaction as the house.
+  if(plan.siteEntities!==undefined){
+   if(!Array.isArray(plan.siteEntities)||plan.siteEntities.length>100)throw Error('Invalid exterior geometry');
+   for(const e of plan.siteEntities){
+    if(e.type!=='polyline'||e.closed!==true||!['POOL-WATER','POOL-DECK'].includes(e.layer)||!Array.isArray(e.pts)||e.pts.length<3||e.pts.length>100||e.pts.some(q=>!Array.isArray(q)||q.length!==2))throw Error('Invalid pool geometry');
+    state.entities.push({id:state.nextId++,type:'polyline',closed:true,pts:e.pts.map(q=>point(...q)),layer:layer(e.layer),color:e.layer==='POOL-WATER'?'#60bce3':'#b0b0b0',arqBatch:batch});
+   }
+  }
   // Rótulos de locales (nombre + superficie), centrados en el punto indicado.
   if(Array.isArray(plan.labels)&&plan.labels.length<=200){
    const textLayer=plan.labels.length?layer('TEXTS'):null;
@@ -13384,7 +13392,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script src="assets/cad2d-quality-curation-20261123.js?v=20261123-curated1"></script>
 <script src="assets/cad2d-cc0-curated-web-20261123.js?v=20261123-v1"></script>
 <script src="assets/cad-arq-docs.js?v=20261126-1"></script>
-<script src="cad-arq-pro.js?v=20261129-universal-replace2"></script>
+<script src="cad-arq-pro.js?v=20261129-mixed-house1"></script>
 <script src="cad-dxf-proxy-2d.js?v=20261123-aec-v1"></script>
 <script src="cad-dxf-parser.js?v=20261126-layouts7"></script>
 <script src="cad-model-compare.js?v=20261124-compare-v1"></script>
