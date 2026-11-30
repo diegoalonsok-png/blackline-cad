@@ -5159,7 +5159,7 @@ function build(){
  ].map(function(st){return '<button type="button" data-render-family="'+st[0]+'" data-render-style="'+st[1]+'" aria-pressed="false" title="'+st[2]+' · '+st[3]+'"><span class="styleThumb" data-kind="'+st[1]+'"></span><span><strong>'+st[2]+'</strong><small>'+st[3]+'</small></span></button>';}).join('')+
  '</div></div><small class="styleGalleryNote">Los croquis usan sol, luz y sombras cuando WebGL está disponible. Los estilos no cambian la geometría.</small></div></div>'+
  '<details class="ioMenu"><summary class="btn" title="Import" aria-label="Import">'+ico('folder')+'<span>Import</span></summary><div>'+
- tool('open','Open .3DJSON','folder')+tool('cad','Import DWG / DXF','folder')+tool('plan','Use CAD2D plan','view')+'</div></details>'+
+ tool('open','Open .3DJSON','folder')+tool('cad','Import DWG / DXF','folder')+tool('plan','Use CAD2D plan','view')+tool('bimfrom2d','Build BIM from CAD2D','view')+'</div></details>'+
  '<details class="viewSaveMenu"><summary class="btn" title="Guardar vista en PNG, JPG o PDF" aria-label="Save view">'+ico('export')+'<span>Save view</span></summary>'+
  '<div class="viewSavePanel" role="group" aria-label="Exportar vista 3D" hidden><div class="viewSaveHeader" title="Arrastrar para desplazar el cuadro"><strong>GUARDAR IMAGEN / PDF</strong><button type="button" class="viewSaveClose" aria-label="Cerrar cuadro de exportación">×</button></div>'+
  '<label>Formato<select data-save-format><option value="png">PNG</option><option value="jpg">JPG</option><option value="pdf">PDF</option></select></label>'+
@@ -10989,6 +10989,7 @@ function action(a,presetId){
  else if(a==='open')root.querySelector('.fileInput').click();
  else if(a==='cad')root.querySelector('.cadInput').click();
  else if(a==='plan')useOpenCAD2D();
+ else if(a==='bimfrom2d')buildBimFromOpenCAD2D();
  else return false;
  return true;
 }
@@ -11245,6 +11246,80 @@ function setPlanReference(plan){
  underlay=plan;fitUnderlay();
  text(plan.name+' · '+plan.segments.length+' segmentos · elegí Parametric 3D para calcar el plano');
 }
+
+/* Convert live, semantic CAD2D geometry, not flattened display lines.
+ * Single-storey, append-only, explicit heights. No inference from arbitrary DXF strokes. */
+function cad3dPlanBimFrom2D(data,options={}){
+ const k={mm:.001,cm:.01,m:1,in:.0254,ft:.3048}[data.unit],height=Number(options.height??2.8),z=Number(options.elevation??0),slabH=Number(options.slabThickness??.2);
+ if(!k||![height,z,slabH].every(Number.isFinite)||height<.3||height>20||Math.abs(z)>10000||slabH<.01||slabH>5)throw Error('Invalid BIM conversion parameters');
+ const visible=new Set((data.layers||[]).filter(l=>l.visible!==false&&!l.frozen).map(l=>l.id)),all=(data.entities||[]).filter(e=>e&&!e.cadHidden&&!e.xref&&visible.has(e.layer));
+ const entities=options.selectionOnly?all.filter(e=>(data.selected||[]).includes(e.id)):all;
+ const pt=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y),positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+ const issues=[],out=[],groups=new Map(),hosted=new Map(),levels=new Set();
+ for(const e of entities)if(e.wall2d&&e.type==='line'){const m=e.wall2d;if(m.group==null||!pt(m.guideA)||!pt(m.guideB)||!positive(m.thickness))throw Error('Invalid wall guide '+e.id);const key=JSON.stringify([e.arqBatch??'',m.group]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);}
+ if(groups.size>1000)throw Error('Too many native wall groups');
+ for(const list of groups.values()){
+  const e=list[0],m=e.wall2d,a=m.guideA,b=m.guideB,L=Math.hypot(b.x-a.x,b.y-a.y);
+  if(!list.some(v=>v.wall2d.face===0)||!list.some(v=>v.wall2d.face===1)||!positive(L)||list.some(v=>{const n=v.wall2d;return n.thickness!==m.thickness||n.justify!==m.justify||n.guideA.x!==a.x||n.guideA.y!==a.y||n.guideB.x!==b.x||n.guideB.y!==b.y;}))throw Error('Incomplete or conflicting native wall '+m.group);
+  const tags=list.filter(v=>v.bim).map(v=>v.bim),tag=tags[0]||{};
+  if(tags.some(t=>JSON.stringify([t.heightM??null,t.level??'',t.material??'',t.wallLayers??[]])!==JSON.stringify([tag.heightM??null,tag.level??'',tag.material??'',tag.wallLayers??[]])))throw Error('Conflicting BIM wall metadata '+m.group);
+  if(tag.level)levels.add(String(tag.level));
+  const h=tag.heightM==null?height:Number(tag.heightM),w=L*k,d=m.thickness*k,ux=(b.x-a.x)/L,uy=(b.y-a.y)/L,side=m.justify==='left'?1:m.justify==='right'?-1:0;
+  if(![h,w,d].every(v=>Number.isFinite(v)&&v>=.01&&v<=1000))throw Error('Wall dimensions out of range');
+  const r={type:'wall',x:((a.x+b.x)/2-uy*side*m.thickness/2)*k,y:((a.y+b.y)/2+ux*side*m.thickness/2)*k,z,w,d,h,rot:Math.atan2(uy,ux)*180/Math.PI,openings:[]};
+  if(tag.wallLayers?.length)r.bimWallLayers=cad3dBimWallLayers(tag.wallLayers.map(l=>({material:l.material,thickness:l.thicknessM})),d);
+  else if(tag.material)r.bimWallLayers=cad3dBimWallLayers([{material:String(tag.material),thickness:d}],d);
+  out.push(r);for(const v of list){if(v.autoOpeningRef!=null){if(!hosted.has(v.autoOpeningRef))hosted.set(v.autoOpeningRef,new Set());hosted.get(v.autoOpeningRef).add(r);}}
+ }
+ let openings=0,assumedOpeningHeights=0,assumedWallHeights=0,slabs=0,columns=0,ignoredBlocks=0;
+ for(const list of groups.values())if(!list.some(e=>e.bim?.heightM!=null))assumedWallHeights++;
+ const byId=new Map(all.map(e=>[e.id,e]));
+ for(const [id,hosts] of hosted){
+  const e=byId.get(id),def=e&&data.blocks?.[e.blockName],kind=def?.parametric?.kind;
+  if(hosts.size!==1||!e||e.type!=='blockRef'||!['swing-door','double-door','framed-window','sliding-door','pocket-door'].includes(kind)||!pt(e.p))throw Error('Unresolved native opening '+id);
+  const r=[...hosts][0],scale=Number(e.scale??1),sx=Number(e.scaleX??1),theta=Number(e.rotation??0)*Math.PI/180,w=Number(e.params?.width??def.parametric.defaults?.width)*scale*Math.abs(sx)*k;
+  const door=kind!=='framed-window',h=e.bim?.heightM==null?(door?2.1:1.2):Number(e.bim.heightM),sill=door?0:e.bim?.sillM==null?.9:Number(e.bim.sillM);
+  if(e.bim?.heightM==null||!door&&e.bim?.sillM==null)assumedOpeningHeights++;
+  const angle=r.rot*Math.PI/180,ux=Math.cos(angle),uy=Math.sin(angle),cx=e.p.x*k+Math.cos(theta)*w/2,cy=e.p.y*k+Math.sin(theta)*w/2,dx=cx-r.x,dy=cy-r.y;
+  if(![w,h,sill,theta,dx,dy].every(Number.isFinite)||scale<=0||sx<=0||Math.abs(Math.sin(theta-angle))>1e-5||Math.abs(-dx*uy+dy*ux)>r.d/2+.005)throw Error('Opening does not match wall '+id);
+  const styleId=door?(kind==='double-door'?'double-swing':/sliding|pocket/.test(kind)?'sliding-door':'single-swing'):'fixed';
+  const op={id:-(openings+1),kind:door?'door':'window',styleId,offset:dx*ux+dy*uy,w,h,sill,...cad3DOpeningDefaults(door?'door':'window',styleId)};
+  if(door){op.leaves=kind==='double-door'?2:1;op.operation=/sliding|pocket/.test(kind)?'sliding':'hinged';op.hinge=Math.cos(theta-angle)<0?'right':'left';}
+  if(!openingFitsCADHost(r,op)||r.openings.length>=150)throw Error('Opening exceeds wall bounds or overlaps '+id);
+  r.openings.push(op);openings++;
+ }
+ for(const e of entities){
+  if(e.type==='blockRef'&&!hosted.has(e.id)){ignoredBlocks++;continue;}
+  const tag=e.bim||{};
+  if(!['Slab','Roof','Column'].includes(tag.class))continue;
+  if(tag.level)levels.add(String(tag.level));
+  if(e.type!=='rect'||!pt(e.a)||!pt(e.b)||e.holes?.length||e.bulges?.some(v=>v!==0)){issues.push('Unsupported tagged profile '+e.id);continue;}
+  const w=Math.abs(e.b.x-e.a.x)*k,d=Math.abs(e.b.y-e.a.y)*k,h=Number(tag.heightM??(tag.class==='Column'?height:slabH));
+  if(![w,d,h].every(v=>Number.isFinite(v)&&v>=.01&&v<=1000))throw Error('Invalid tagged profile '+e.id);
+  const common={x:(e.a.x+e.b.x)*k/2,y:(e.a.y+e.b.y)*k/2,w,d,h,rot:0,openings:[]};
+  if(tag.class==='Column'){out.push({...common,type:'box',bimClass:'Column',name:'Column',z});columns++;}
+  else{out.push({...common,type:'slab',slabKind:tag.class==='Roof'?'roof':'floor',pitch:0,z:tag.class==='Roof'?z+height:z-h});slabs++;}
+ }
+ if(levels.size>1)throw Error('Multiple BIM levels: convert one storey at a time');
+ const level=cad3dBimLevelValue([...levels][0]||options.level||'Ground floor',z);
+ for(const r of out){if(![r.x,r.y,r.z].every(v=>Number.isFinite(v)&&Math.abs(v)<=10000))throw Error('Model position out of range');r.bimLevel={...level};}
+ if(!out.length)throw Error('No native BIM walls or tagged rectangular slabs/columns; use CAD2D reference or native WALL tools first');
+ return {records:out,stats:{walls:groups.size,openings,slabs,columns,ignoredBlocks,assumedWallHeights,assumedOpeningHeights},issues};
+}
+function buildBimFromOpenCAD2D(){
+ const core=window.CAD2D_CORE;if(!core?.state||core.blockEdit?.())return text('Open a CAD2D model outside the block editor');
+ if(!editableRecord({layerId:currentLayer}))return text('Current 3D layer is not editable');
+ const input=window.prompt('Build 3D BIM from visible CAD2D geometry. Wall height; floor elevation; slab thickness (metres). Defaults apply only where metadata is absent.','2.8; 0; 0.20');if(input===null)return;
+ try{
+  const values=input.split(';').map(v=>v.trim()===''?NaN:Number(v.trim().replace(',','.')));if(values.length!==3||values.some(v=>!Number.isFinite(v)))throw Error('Enter three valid dimensions');
+  const result=cad3dPlanBimFrom2D(core.state,{height:values[0],elevation:values[1],slabThickness:values[2]});
+  if(records.length+result.records.length>1000)throw Error('3D model limit reached');
+  const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slabs/roofs · '+st.columns+' columns. Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.ignoredBlocks+' non-hosted blocks not converted. '+result.issues.length+' unsupported tagged profiles. Append to current 3D model? Existing objects and 2D drawing remain unchanged.';
+  if(!window.confirm(summary))return;
+  cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns · Ctrl+Z undo');
+ }catch(e){text('BIM 2D → 3D: '+(e.message||e));}
+}
+
 function useOpenCAD2D(){
  var bridge=window.BlacklineCAD3DBridge;
  if(!bridge||typeof bridge.snapshot!=='function')return text('Puente con CAD2D no disponible: recargá la página');
