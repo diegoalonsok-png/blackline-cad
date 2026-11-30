@@ -442,7 +442,8 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
 
 /* Desktop clearance: preserve the original styling and prevent rail/overlay collisions. */
 @media(min-width:1100px){
- .app.blackline-modern nav.bl-icon-rail{width:66px!important;max-height:calc(100% - 108px)!important;gap:4px!important;overflow-y:auto!important}
+ /* One extra full tool row (52px button + 4px gap); snap to complete rows when supported. */
+ .app.blackline-modern nav.bl-icon-rail{width:66px!important;max-height:calc(100% - 52px)!important;max-height:calc(round(down, calc(100% - 62px), 56px) + 10px)!important;gap:4px!important;overflow-y:auto!important}
  .app.blackline-modern nav.bl-icon-rail button{width:52px!important;height:52px!important;flex-shrink:0!important}
  .app.blackline-modern nav.bl-icon-rail button svg{width:31px!important;height:31px!important}
  .app.blackline-modern .canvas-overlay{left:88px!important}
