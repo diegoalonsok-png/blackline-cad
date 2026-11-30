@@ -387,14 +387,21 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
 .app.blackline-modern.bl-light #cad3dLab .archLaunch svg [fill="#e9f2f7"] {fill:#263b49}
 .app.blackline-modern.bl-light #cad3dLab :is(input:not([type=color]):not([type=range]):not([type=checkbox]):not([type=radio]),select) {background:#e0e4e7!important;color:#202c35!important;border-color:#aeb8c1!important}
 
-/* Approved desktop appearance reference, 2026-11-30 08:48 ART.
-   Explicit control sizes, no CSS zoom or canvas coordinate transformation. */
-@media (min-width: 1100px) {
- .app.blackline-modern:not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked):not(.cad-hide-cmd){
-  grid-template-rows:60px 37px max(69px,var(--ribbon-height,69px)) minmax(0,1fr) 54px 34px!important;
+/* Approved desktop UI, reference 08:48 ART: fixed readable control sizes,
+   preserve seven explicit grid tracks and drawing coordinates. */
+@media(min-width:1100px){
+ .app.blackline-modern:has(> #cadTextToolbar):not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked){
+  --bl-header-h:60px;--bl-tabs-h:36px;--bl-ribbon-h:max(67px,var(--ribbon-row-height,var(--ribbon-height,67px)));
+  grid-template-rows:var(--bl-header-h) var(--bl-tabs-h) var(--bl-ribbon-h) 42px minmax(0,1fr) 64px 34px!important;
  }
- .app.blackline-modern:not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked).cad-hide-cmd{
-  grid-template-rows:60px 37px max(69px,var(--ribbon-height,69px)) minmax(0,1fr) 0 34px!important;
+ .app.blackline-modern:has(> #cadTextToolbar):not(.cad-text-active):not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked){
+  grid-template-rows:var(--bl-header-h) var(--bl-tabs-h) var(--bl-ribbon-h) 0 minmax(0,1fr) 64px 34px!important;
+ }
+ .app.blackline-modern:has(> #cadTextToolbar).cad-hide-cmd:not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked){
+  grid-template-rows:var(--bl-header-h) var(--bl-tabs-h) var(--bl-ribbon-h) 42px minmax(0,1fr) 0 34px!important;
+ }
+ .app.blackline-modern:has(> #cadTextToolbar).cad-hide-cmd:not(.cad-text-active):not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked){
+  grid-template-rows:var(--bl-header-h) var(--bl-tabs-h) var(--bl-ribbon-h) 0 minmax(0,1fr) 0 34px!important;
  }
  .app.blackline-modern:not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked)>.brandbar{
   height:60px!important;min-height:60px!important;box-sizing:border-box!important;align-items:center!important;
@@ -402,22 +409,15 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
  .app.blackline-modern .brandbar .brand{font-size:20px!important;white-space:nowrap!important}
  .app.blackline-modern .brandbar .mark{width:42px!important;height:42px!important;min-width:42px!important}
  .app.blackline-modern .brandbar .filename{font-size:13px!important;max-width:205px!important}
- .app.blackline-modern .brandbar .btn,.app.blackline-modern:not(.bl-light) .brandbar .btn,
- .app.blackline-modern .cad-workspace-controls .btn{font-size:12px!important;min-height:35px!important;padding:5px 9px!important;flex-shrink:0!important}
+ .app.blackline-modern .brandbar .btn,.app.blackline-modern:not(.bl-light) .brandbar .btn,.app.blackline-modern .cad-workspace-controls .btn{font-size:12px!important;min-height:35px!important;padding:5px 9px!important;flex-shrink:0!important}
  .app.blackline-modern:not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked)>.tabbar{
-  height:37px!important;min-height:37px!important;box-sizing:border-box!important;align-items:center!important;padding:3px 12px!important;
+  height:36px!important;min-height:36px!important;box-sizing:border-box!important;align-items:center!important;padding:3px 12px!important;
  }
- .app.blackline-modern #tabs .tab,.app.blackline-modern #tabs button,
- .app.blackline-modern .tabbar .tab,.app.blackline-modern .tabbar button[data-tab]{
-  font-size:12px!important;height:29px!important;min-height:29px!important;line-height:19px!important;
-  padding:4px 12px!important;border-radius:9px!important;box-sizing:border-box!important;flex-shrink:0!important;white-space:nowrap!important;
+ .app.blackline-modern #tabs .tab,.app.blackline-modern:not(.bl-light) #tabs .tab.active{
+  font-size:12px!important;height:29px!important;min-height:29px!important;line-height:19px!important;padding:4px 12px!important;border-radius:9px!important;box-sizing:border-box!important;flex-shrink:0!important;white-space:nowrap!important;
  }
- .app.blackline-modern:not(.ribbon-undocked)>.ribbon-shell{
-  height:calc(max(69px,var(--ribbon-height,69px)) - 6px)!important;min-height:63px!important;max-height:none!important;box-sizing:border-box!important;margin:2px 9px 4px!important;
- }
- .app.blackline-modern #ribbon .group .tool,.app.blackline-modern.cad-ribbon-compact #ribbon .group .tool{
-  box-sizing:border-box!important;width:48px!important;min-width:48px!important;max-width:48px!important;height:48px!important;min-height:48px!important;flex-shrink:0!important;
- }
+ .app.blackline-modern:not(.ribbon-undocked)>.ribbon-shell{height:calc(max(67px,var(--ribbon-row-height,var(--ribbon-height,67px))) - 6px)!important;min-height:61px!important;max-height:none!important;box-sizing:border-box!important;margin:2px 9px 4px!important}
+ .app.blackline-modern #ribbon .group .tool,.app.blackline-modern.cad-ribbon-compact #ribbon .group .tool{box-sizing:border-box!important;width:48px!important;min-width:48px!important;max-width:48px!important;height:48px!important;min-height:48px!important;flex-shrink:0!important}
  .app.blackline-modern #ribbon .group .tool svg{width:28px!important;height:28px!important;flex-shrink:0!important}
  .app.blackline-modern #ribbon{overflow-x:auto!important}
  .app.blackline-modern nav.bl-icon-rail{width:58px!important;box-sizing:border-box!important}
@@ -425,13 +425,8 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
  .app.blackline-modern nav.bl-icon-rail button svg{width:27px!important;height:27px!important}
  .app.blackline-modern #cadQuickBar button:not(.qb-handle){width:41px!important;height:41px!important}
  .app.blackline-modern #cadQuickBar svg{width:25px!important;height:25px!important}
- .app.blackline-modern:not(.cad-hide-left):not(.cad-hide-right):not(.cad-focus)>.workspace:has(>#canvasWrap){
-  grid-template-columns:var(--left-width,215px) minmax(0,1fr) max(330px,var(--right-width,330px))!important;
- }
- .app.blackline-modern.cad-hide-left:not(.cad-hide-right):not(.cad-focus)>.workspace:has(>#canvasWrap){
-  grid-template-columns:minmax(0,1fr) max(330px,var(--right-width,330px))!important;
- }
+ .app.blackline-modern:not(.cad-hide-left):not(.cad-hide-right):not(.cad-focus)>.workspace:has(>#canvasWrap){grid-template-columns:var(--left-width,215px) minmax(0,1fr) max(330px,var(--right-width,330px))!important}
+ .app.blackline-modern.cad-hide-left:not(.cad-hide-right):not(.cad-focus)>.workspace:has(>#canvasWrap){grid-template-columns:minmax(0,1fr) max(330px,var(--right-width,330px))!important}
  .app.blackline-modern .workspace>.sidebar.rightside .panel-title{font-size:13px!important}
- .app.blackline-modern .workspace>.sidebar.rightside :is(button,select,input:not([type=color])){font-size:12px!important}
- .app.blackline-modern .workspace>.sidebar.rightside .arq-card{font-size:12px!important}
+ .app.blackline-modern .workspace>.sidebar.rightside :is(button,select,input:not([type=color])),.app.blackline-modern .workspace>.sidebar.rightside .arq-card{font-size:12px!important}
 }

@@ -18,7 +18,9 @@ function button(){
   v.href='https://vitruvius-digital-library.org/vitruvia';v.target='_blank';v.rel='noopener';
   v.textContent='Vitruvia';v.title='Vitruvia · buscador académico de arquitectura y humanidades (Vitruvius Digital Library)';
   v.style.cssText='margin:4px 0 4px 2px;padding:0 9px;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;flex-shrink:0;font-family:Georgia,serif;letter-spacing:.02em';
-  target.appendChild(v);
+  const appearance=$('cadAppearanceControls');
+  if(appearance)appearance.prepend(v);else target.appendChild(v);
+  v.style.marginRight='10px';
   const fit=()=>{if(target.scrollWidth>target.clientWidth+1)b.textContent='DWG ↔ DXF';else if(target.scrollWidth+60<target.clientWidth)b.textContent='DWG ↔ DXF · Lotes';};
   requestAnimationFrame(fit);addEventListener('resize',()=>{b.textContent='DWG ↔ DXF · Lotes';requestAnimationFrame(fit)});
  }
