@@ -249,7 +249,8 @@ requestAnimationFrame(requestResize);
   ['file-cloud','Mis proyectos en la nube…','cloud',''],
   ['file-dxf','Export DXF','download',''],
   ['file-bak','Copias de seguridad (.bak)…','save',''],
-  ['file-print','Plot / Export PDF…','printer','Ctrl+P']
+  ['file-print','Plot / Export PDF…','printer','Ctrl+P'],
+  ['file-install','Install CAD2D3D…','download','']
  ];
  const icons={
   'file-plus':'<path d="M4 3h11l5 5v13H4zM15 3v5h5M12 12v7m-3.5-3.5h7"/>',
@@ -293,6 +294,7 @@ requestAnimationFrame(requestResize);
   if(key==='file-cloudsave')runCommand('GUARDARNUBE');
   if(key==='file-cloud')runCommand('MISPROYECTOS');
   if(key==='file-bak')runCommand('COPIAS');
+  if(key==='file-install')window.open('https://blackline-cad.org/instalar','_blank','noopener');
  });
  document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!mark.contains(e.target))close()},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();close();mark.focus()}});
