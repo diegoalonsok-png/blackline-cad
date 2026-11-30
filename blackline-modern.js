@@ -284,13 +284,8 @@ requestAnimationFrame(requestResize);
   const icon=cube.cloneNode(true);icon.removeAttribute('class');icon.style.cssText='width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;flex-shrink:0;pointer-events:none';
   const label=document.createElement('span');label.textContent='3D';
   tab.style.display='inline-flex';tab.style.alignItems='center';tab.style.justifyContent='center';tab.style.gap='6px';
-  icon.style.color='#8bd5ed';
-  const faces=document.createElementNS('http://www.w3.org/2000/svg','g');
-  for(const [points,fill] of [['20,4 34,12 20,20 6,12','#83cbe6'],['6,12 20,20 20,36 6,28','#477baf'],['20,20 34,12 34,28 20,36','#388fa0']]){
-   const face=document.createElementNS('http://www.w3.org/2000/svg','polygon');
-   face.setAttribute('points',points);face.setAttribute('fill',fill);face.setAttribute('fill-opacity','.65');face.setAttribute('stroke','none');faces.append(face);
-  }
-  icon.prepend(faces);
+  // Match the original white wireframe Blackline brand cube.
+  icon.style.color='inherit';
   tab.replaceChildren(label,icon);
  };
  decorate3D();
