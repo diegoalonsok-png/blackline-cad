@@ -8223,12 +8223,6 @@ function addMesh(g,color,id,parent,x,y,z){
 /* Partition the wall elevation or slab plan at the edges of its rectangular openings. */
 /* Render-time ornamental glazing: pane divisions are local to each movable leaf.
    Geometry is not baked into the record; resizing and opening motion regenerate it. */
-function cad3DCarpentryFinish(id){
- id=String(id||'');
- if(!id.startsWith('bl-carp-'))return null;
- return /black/.test(id)?{frame:0x273139,leaf:0x354047}: /bronze/.test(id)?{frame:0x796047,leaf:0x947555}:
- /walnut/.test(id)?{frame:0x64452f,leaf:0x875c40}: /oak/.test(id)?{frame:0x9f8057,leaf:0xc5a171}:{frame:0xe1e2df,leaf:0xf0efeb};
-}
 function cad3DGlazingPattern(opening,door){
  var id=String(opening.styleId||'').toLowerCase();
  if(id.startsWith('bl-carp-')&&/grid/.test(id))return {cols:/black/.test(id)?2:1,rows:/glazed/.test(id)?4:3};
@@ -8242,6 +8236,12 @@ function cad3DGlazingPattern(opening,door){
  if(/neoclassical|renaissance|victorian|classic|french/.test(id))return {cols:2,rows:3};
  if(/modern-ribbon/.test(id))return {cols:1,rows:3};
  return null;
+}
+function cad3DCarpentryFinish(id){
+ id=String(id||'');
+ if(!id.startsWith('bl-carp-'))return null;
+ return /black/.test(id)?{frame:0x273139,leaf:0x354047}: /bronze/.test(id)?{frame:0x796047,leaf:0x947555}:
+ /walnut/.test(id)?{frame:0x64452f,leaf:0x875c40}: /oak/.test(id)?{frame:0x9f8057,leaf:0xc5a171}:{frame:0xe1e2df,leaf:0xf0efeb};
 }
 function cad3DPaneBars(carpPart,opening,door,x,leafW,z,leafH,motion){
  var p=cad3DGlazingPattern(opening,door);
