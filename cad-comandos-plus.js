@@ -514,6 +514,34 @@ reg(['IMAGE','IMAGEATTACH','ADJUNTARIMAGEN'],()=>{
  if(typeof window.CAD2D_IMPORT_FILE!=='function')return CORE.toast('Importador de imágenes no disponible');
  const input=document.createElement('input');input.type='file';input.accept='.png,.jpg,.jpeg,.webp,.gif,.bmp';input.addEventListener('change',async()=>{const f=input.files?.[0];if(f)await window.CAD2D_IMPORT_FILE(f)},{once:true});input.click();
 });
+// Clone paper-space settings without copying or transforming the model geometry.
+function duplicateLayoutSpec(layouts,index,live){
+ if(!Array.isArray(layouts)||!layouts[index]||!live||typeof live!=='object')throw Error('Invalid layout');
+ if(layouts.length>=20)throw Error('Layout limit: 20');
+ const used=new Set(layouts.map(l=>String(l.name).trim().toUpperCase()));
+ const base=String(layouts[index].name||'Layout').trim()||'Layout';
+ let name='';
+ for(let n=2;n<=21;n++){
+  const suffix=' ('+n+')';const candidate=base.slice(0,30-suffix.length)+suffix;
+  if(!used.has(candidate.toUpperCase())){name=candidate;break}
+ }
+ if(!name)throw Error('No unique layout name');
+ return {name,state:JSON.parse(JSON.stringify(live))};
+}
+if(typeof cadLayouts!=='undefined'&&typeof collectLayoutState==='function'&&typeof cadSwitchLayout==='function'){
+ reg(['LAYOUTCOPY','DUPLICARLAMINA','LAYOUTDUPLICATE'],()=>{
+  const lang=window.BlacklineUILanguage?.getLanguage()||'en';
+  const msg=(en,es,pt)=>lang==='es'?es:lang==='pt'?pt:en;
+  if(CORE.blockEdit?.()||S().tool!=='select'||S().stage?.length)return CORE.toast(msg('Finish the active command or block edit first.','Terminá el comando o la edición de bloque primero.','Finalize o comando ou a edição de bloco primeiro.'));
+  if(cadLayouts.length>=20)return CORE.toast(msg('Maximum: 20 layouts per project.','Máximo: 20 láminas por proyecto.','Máximo: 20 pranchas por projeto.'));
+  try{
+   const copy=duplicateLayoutSpec(cadLayouts,cadLayoutIdx,collectLayoutState());
+   cadLayouts.push(copy);cadSwitchLayout(cadLayouts.length-1);
+   if(typeof queueLocalBackup==='function')queueLocalBackup();
+   CORE.toast(msg('Layout duplicated: ','Lámina duplicada: ','Prancha duplicada: ')+copy.name);
+  }catch(e){CORE.toast('LAYOUTCOPY: '+String(e?.message||e))}
+ });
+}
 Object.assign(EXT.commands,C);
 // Use the existing command finder, not an additional toolbar or search interface.
 function cadCommandFinderShortcut(ev){
@@ -529,6 +557,7 @@ document.addEventListener('keydown',cadCommandFinderShortcut);
 // The registry is shared with the existing finder. Add only implemented commands.
 if(typeof CAD_COMMANDS!=='undefined'&&Array.isArray(CAD_COMMANDS)){
  for(const entry of [
+  ['LAYOUTCOPY','DUPLICARLAMINA','Duplicate active paper-space layout'],
   ['PRECISIONCHECK','PRECISION / CONTROL1A1','Read-only model precision audit'],
   ['DUPCHECK','REVISARDUPLICADOS','Find coincident lines'],
   ['STATUS','ESTADO','Drawing status'],
