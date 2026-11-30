@@ -414,3 +414,38 @@ requestAnimationFrame(requestResize);
  `;
  document.head.appendChild(style);
 })();
+
+
+/* Engineering Studio: native toolbar access beside 3D, without resizing existing controls. */
+(function engineeringLauncher(){
+ const anchor=document.getElementById('cad3dOpen');
+ if(!anchor||document.getElementById('cadEngineeringOpen'))return;
+ const b=document.createElement('button');b.type='button';b.id='cadEngineeringOpen';b.className='tab';
+ const title='Engineering & Financial Studio';b.title=title;b.setAttribute('aria-label',title);b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-pressed','false');
+ b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="2" width="15" height="20" rx="2"/><path d="M5 10h14M7.5 7.5l3-2 2.5 1.5 3.5-3m-3 0h3v3M8 13h1m2.5 0h1m-4.5 3h1m2.5 0h1m-4.5 3h1m2.5 0h1m2-1 3-4"/><circle cx="15.5" cy="14.2" r=".55"/><circle cx="17.5" cy="18.2" r=".55"/></svg>';
+ const style=document.createElement('style');style.textContent='.app #tabs #cadEngineeringOpen{display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:center!important;flex:0 0 auto!important;min-width:0!important;cursor:pointer!important}.app #tabs #cadEngineeringOpen:hover{filter:brightness(1.14)}.app #tabs #cadEngineeringOpen[aria-pressed=true]{outline:2px solid var(--bl-accent,#8bc7de)!important;outline-offset:-2px}';document.head.append(style);
+ anchor.after(b);
+ function sync(){
+  if(b.previousElementSibling!==anchor)anchor.after(b);
+  const s=getComputedStyle(anchor);
+  for(const p of ['height','min-height','max-height','border-radius','border-top','border-right','border-bottom','border-left','background-color','background-image','color','box-shadow','padding-top','padding-bottom','margin-top','margin-bottom'])b.style.setProperty(p,s.getPropertyValue(p),'important');
+  const h=anchor.getBoundingClientRect().height;if(h>0){b.style.setProperty('width',Math.max(30,h*1.15)+'px','important');b.style.setProperty('padding-left','0','important');b.style.setProperty('padding-right','0','important');const icon=b.firstElementChild;icon.style.width=icon.style.height=Math.max(16,Math.min(28,h*.6))+'px';}
+ }
+ sync();window.addEventListener('load',sync,{once:true});window.addEventListener('resize',sync);
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(sync).observe(anchor);
+ const app=anchor.closest('.app');if(app&&typeof MutationObserver!=='undefined')new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class','style','data-lexicon-background']});
+ let loading;
+ b.addEventListener('click',async e=>{
+  e.preventDefault();e.stopPropagation();
+  if(b.getAttribute('aria-pressed')==='true'){window.BlacklineEngineering?.close();return;}
+  try{
+   if(!window.BlacklineEngineering){
+    if(!loading)loading=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL('cad-engineering-studio.js?v=20261130-v1',document.baseURI).href;s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Engineering Studio could not load'));};document.head.append(s);}).catch(err=>{loading=null;throw err;});
+    b.setAttribute('aria-busy','true');await loading;
+   }
+   if(!window.BlacklineEngineering)throw Error('Engineering Studio unavailable');
+   window.BlacklineEngineering.open(b);
+  }catch(err){window.CAD2D_CORE?.toast?.('Engineering Studio: '+err.message);if(!window.CAD2D_CORE?.toast)alert(err.message);}
+  finally{b.removeAttribute('aria-busy');}
+ });
+})();
