@@ -11318,7 +11318,7 @@ function cad3dPlanBimFrom2D(data,options={}){
   else if(tag.material)r.bimWallLayers=cad3dBimWallLayers([{material:String(tag.material),thickness:d}],d);
   out.push(r);for(const v of list){if(v.autoOpeningRef!=null){if(!hosted.has(v.autoOpeningRef))hosted.set(v.autoOpeningRef,new Set());hosted.get(v.autoOpeningRef).add(r);}}
  }
- let openings=0,assumedOpeningHeights=0,assumedWallHeights=0,slabs=0,polygonSlabs=0,columns=0,interiors=0,ignoredBlocks=0;
+ let openings=0,assumedOpeningHeights=0,assumedWallHeights=0,slabs=0,polygonSlabs=0,columns=0,beams=0,interiors=0,ignoredBlocks=0;
  for(const list of groups.values())if(!list.some(e=>e.bim?.heightM!=null))assumedWallHeights++;
  const byId=new Map(all.map(e=>[e.id,e]));
  for(const [id,hosts] of hosted){
@@ -11338,7 +11338,7 @@ function cad3dPlanBimFrom2D(data,options={}){
  for(const e of entities){
   if(e.type==='blockRef'&&!hosted.has(e.id)){const r=cad3dBimInteriorSpec(e,data.blocks?.[e.blockName],data.unit,k,z,typeof CAD3D_COMPONENTS==='undefined'?{}:CAD3D_COMPONENTS);if(r){r.bimSource2D=sourceKey('entity',e.id);out.push(r);interiors++;if(e.bim?.level)levels.add(String(e.bim.level));}else ignoredBlocks++;continue;}
   const tag=e.bim||{};
-  if(!['Slab','Roof','Column'].includes(tag.class))continue;
+  if(!['Slab','Roof','Column','Beam'].includes(tag.class))continue;
   if(tag.level)levels.add(String(tag.level));
   if(e.type==='polyline'&&['Slab','Roof'].includes(tag.class)){
    const h=Number(tag.heightM??slabH);if(!Number.isFinite(h)||h<.01||h>1000)throw Error('Invalid slab thickness '+e.id);
@@ -11347,17 +11347,19 @@ function cad3dPlanBimFrom2D(data,options={}){
    polygonSlabs++;continue;
   }
   if(e.type!=='rect'||!pt(e.a)||!pt(e.b)||e.holes?.length||e.bulges?.some(v=>v!==0)){issues.push('Unsupported tagged profile '+e.id);continue;}
+  if(tag.class==='Beam'&&tag.heightM==null){issues.push('Beam depth missing '+e.id);continue;}
   const w=Math.abs(e.b.x-e.a.x)*k,d=Math.abs(e.b.y-e.a.y)*k,h=Number(tag.heightM??(tag.class==='Column'?height:slabH));
   if(![w,d,h].every(v=>Number.isFinite(v)&&v>=.01&&v<=1000))throw Error('Invalid tagged profile '+e.id);
   const common={bimSource2D:sourceKey('entity',e.id),x:(e.a.x+e.b.x)*k/2,y:(e.a.y+e.b.y)*k/2,w,d,h,rot:0,openings:[]};
   if(tag.class==='Column'){out.push({...common,type:'box',bimClass:'Column',name:'Column',z});columns++;}
+  else if(tag.class==='Beam'){if(h>height)throw Error('Beam depth exceeds storey height '+e.id);out.push({...common,type:'box',bimClass:'Beam',name:'Beam',z:z+height-h});beams++;}
   else{out.push({...common,type:'slab',slabKind:tag.class==='Roof'?'roof':'floor',pitch:0,z:tag.class==='Roof'?z+height:z-h});slabs++;}
  }
  if(levels.size>1)throw Error('Multiple BIM levels: convert one storey at a time');
  const level=cad3dBimLevelValue([...levels][0]||options.level||'Ground floor',z);
  for(const r of out){if(![r.x,r.y,r.z].every(v=>Number.isFinite(v)&&Math.abs(v)<=10000))throw Error('Model position out of range');r.bimLevel={...level};}
- if(!groups.size&&!slabs&&!columns)throw Error('No native BIM walls or tagged slabs/columns; use CAD2D reference or native WALL tools first');
- return {records:out,stats:{walls:groups.size,openings,slabs,polygonSlabs,columns,interiors,ignoredBlocks,assumedWallHeights,assumedOpeningHeights},issues};
+ if(!groups.size&&!slabs&&!columns&&!beams)throw Error('No native BIM walls or tagged slabs/columns/beams; use CAD2D reference or native WALL tools first');
+ return {records:out,stats:{walls:groups.size,openings,slabs,polygonSlabs,columns,beams,interiors,ignoredBlocks,assumedWallHeights,assumedOpeningHeights},issues};
 }
 function buildBimFromOpenCAD2D(){
  const core=window.CAD2D_CORE;if(!core?.state||core.blockEdit?.())return text('Open a CAD2D model outside the block editor');
@@ -11367,9 +11369,9 @@ function buildBimFromOpenCAD2D(){
   const values=input.split(';').map(v=>v.trim()===''?NaN:Number(v.trim().replace(',','.')));if(values.length!==3||values.some(v=>!Number.isFinite(v)))throw Error('Enter three valid dimensions');
   const result=cad3dPlanBimFrom2D(core.state,{height:values[0],elevation:values[1],slabThickness:values[2]});
   if(records.length+result.records.length>1000)throw Error('3D model limit reached');
-  const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slab/roof pieces ('+st.polygonSlabs+' orthogonal profiles) · '+st.columns+' columns. Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.interiors+' schematic interior objects · '+st.ignoredBlocks+' unrecognized blocks not converted. '+result.issues.length+' unsupported tagged profiles. Append to current 3D model? Existing objects and 2D drawing remain unchanged.';
+  const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slab/roof pieces ('+st.polygonSlabs+' orthogonal profiles) · '+st.columns+' columns · '+st.beams+' beams (top at storey ceiling). Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.interiors+' schematic interior objects · '+st.ignoredBlocks+' unrecognized blocks not converted. '+result.issues.length+' unsupported tagged profiles. Append to current 3D model? Existing objects and 2D drawing remain unchanged.';
   if(!window.confirm(summary))return;
-  cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns, '+st.interiors+' interior objects · Ctrl+Z undo');
+  cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns, '+st.beams+' beams, '+st.interiors+' interior objects · Ctrl+Z undo');
  }catch(e){text('BIM 2D → 3D: '+(e.message||e));}
 }
 
