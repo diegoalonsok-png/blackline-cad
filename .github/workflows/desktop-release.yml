@@ -1,0 +1,49 @@
+name: Prepare desktop release
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful desktop build run ID (all four packages)
+        required: true
+        type: string
+      version:
+        description: Desktop version, e.g. 0.1.0
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_RUN: ${{ inputs.build_run }}
+      VERSION: ${{ inputs.version }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Collect verified packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh run view "$BUILD_RUN" --repo "$REPO" --json conclusion,workflowName --jq 'select(.conclusion=="success" and .workflowName=="Desktop preview builds")' | grep -q .
+          mkdir -p packages
+          gh run download "$BUILD_RUN" --repo "$REPO" --dir artifacts
+          for item in mac-intel mac-arm64 windows-x64 linux-x64; do
+            case "$item" in
+              mac-*) ext=dmg ;;
+              windows-*) ext=exe ;;
+              linux-*) ext=AppImage ;;
+            esac
+            mapfile -t files < <(find "artifacts/blackline-preview-$item" -type f -name "*.$ext")
+            [[ ${#files[@]} -eq 1 ]]
+            cp "${files[0]}" "packages/CAD2D3D-$item.$ext"
+          done
+          (cd packages && sha256sum CAD2D3D-* > SHA256SUMS.txt)
+      - name: Create draft only; publish after signing and acceptance tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "desktop-v$VERSION" packages/* --repo "$REPO" --target "$GITHUB_SHA" --draft --title "CAD2D3D Desktop $VERSION" --notes "Candidate for desktop distribution. Do not publish until signing, notarization, account/payment and installation tests pass. Online desktop client; internet required."
