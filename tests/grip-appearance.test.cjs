@@ -32,7 +32,9 @@ test('both the drawn square and hit radius use one configuration',()=>{
  assert.match(html,/ctx\.fillRect\(p\.x-half,p\.y-half,gripSettings\.size,gripSettings\.size\)/);
 });
 test('preferences module loads before main startup code',()=>{
- assert.ok(html.indexOf('src="cad-grip-settings.js')<html.indexOf('<script>\n/* Diagnostic:'));
+ const modulePosition=html.indexOf('src="cad-grip-settings.js');
+ const startupPosition=html.search(/<script>\s*\/\* Diagnostics?:/);
+ assert.ok(modulePosition>=0&&startupPosition>=0&&modulePosition<startupPosition,'Module must load before CAD startup');
 });
 test('preferences do not mutate CAD geometry or saved project payload',()=>{
  const begin=html.indexOf('function initGripSettings(){'),end=html.indexOf('\nfunction ',begin+10);
