@@ -549,8 +549,9 @@ function cadCommandFinderShortcut(ev){
  const active=document.activeElement;
  if(active?.isContentEditable||active?.closest('textarea,input,select,[contenteditable="true"]'))return;
  if(document.querySelector('dialog[open],.modal-backdrop.show,[aria-modal="true"]:not([hidden])'))return;
- const input=$('cadCommandSearch');
- if(!input||input.disabled||!input.getClientRects().length)return;
+ // The top finder can be intentionally hidden by the current interface.
+ const input=[$('command'),$('cadCommandSearch')].find(el=>el&&!el.disabled&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+ if(!input)return;
  ev.preventDefault();input.focus();input.select();
 }
 document.addEventListener('keydown',cadCommandFinderShortcut);
