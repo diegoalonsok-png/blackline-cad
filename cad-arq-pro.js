@@ -1816,10 +1816,25 @@ function openArchitectureBar(focus=true){
   const KEY='cad2d-arqbar-pos';
   const place=(x,y)=>{const w=host.clientWidth,h=host.clientHeight;x=Math.max(4,Math.min(w-bar.offsetWidth-4,x));y=Math.max(4,Math.min(h-bar.offsetHeight-4,y));bar.style.left=x+'px';bar.style.top=y+'px'};
   // Match the visible outer width of the floating CAD toolbar; do not resize its icons.
-  const syncBarWidth=()=>{if(bar.classList.contains('arq-min')){bar.style.removeProperty('width');return;}const quick=document.getElementById('cadQuickBar');if(!quick||quick.classList.contains('qb-min'))return;const width=quick.getBoundingClientRect().width;if(width>0&&host.clientWidth>8){const target=Math.min(width,host.clientWidth-8)+'px';if(bar.style.getPropertyValue('width')!==target)bar.style.setProperty('width',target,'important');}};
+  const syncBarWidth=()=>{
+   const props=['width','min-width','max-width','box-sizing'];
+   if(bar.classList.contains('arq-min')){for(const p of props)bar.style.removeProperty(p);return;}
+   const quick=document.getElementById('cadQuickBar');
+   if(!quick||quick.classList.contains('qb-min')||!quick.offsetWidth||host.clientWidth<=8)return;
+   // Both bars share canvasWrap. Measure in local CSS pixels, not scaled viewport pixels.
+   const style=getComputedStyle(quick),px=p=>parseFloat(style.getPropertyValue(p))||0;
+   const measured=parseFloat(style.width);
+   const outer=Number.isFinite(measured)?measured+(style.boxSizing==='border-box'?0:px('padding-left')+px('padding-right')+px('border-left-width')+px('border-right-width')):quick.offsetWidth;
+   const target=Math.min(outer,host.clientWidth-8)+'px';
+   for(const [p,v] of [['box-sizing','border-box'],['width',target],['min-width',target],['max-width',target]])if(bar.style.getPropertyValue(p)!==v||bar.style.getPropertyPriority(p)!=='important')bar.style.setProperty(p,v,'important');
+  };
   const resizeText=()=>{if(bar.style.display==='none'||bar.classList.contains('arq-min'))return;syncBarWidth();input.style.height='30px';const h=Math.max(30,Math.min(192,input.scrollHeight));input.style.height=h+'px';input.style.overflowY=input.scrollHeight>h?'auto':'hidden';bar.classList.toggle('arq-expanded',h>34);place(bar.offsetLeft,bar.offsetTop)};
   input.addEventListener('input',updateCatalogue);bar.arqResize=updateCatalogue;
-  const quick=document.getElementById('cadQuickBar');if(quick&&typeof ResizeObserver==='function'){const widthObserver=new ResizeObserver(()=>resizeText());widthObserver.observe(quick);widthObserver.observe(host);}
+  if(typeof ResizeObserver==='function'){
+   const widthObserver=new ResizeObserver(()=>resizeText());widthObserver.observe(host);
+   const watchQuick=()=>{const quick=document.getElementById('cadQuickBar');if(!quick)return false;widthObserver.observe(quick);resizeText();return true;};
+   if(!watchQuick()){const waitQuick=new MutationObserver(()=>{if(watchQuick())waitQuick.disconnect()});waitQuick.observe(host,{childList:true,subtree:true});}
+  }
   let pos=null;try{pos=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   requestAnimationFrame(()=>{const quick=document.getElementById('cadQuickBar');if(Array.isArray(pos)&&pos.length===2&&pos.every(Number.isFinite))place(...pos);else if(quick&&quick.offsetWidth){const x=quick.offsetLeft+quick.offsetWidth+8;place(x+bar.offsetWidth<=host.clientWidth?x:quick.offsetLeft,x+bar.offsetWidth<=host.clientWidth?quick.offsetTop:quick.offsetTop+quick.offsetHeight+8)}else place((host.clientWidth-bar.offsetWidth)/2,60)});
   window.addEventListener('resize',()=>{if(bar.style.display!=='none')resizeText()});
