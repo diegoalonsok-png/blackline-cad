@@ -7146,7 +7146,7 @@ function placePoint(pt){
   records.filter(function(r){return ids.has(r.id)&&editableRecord(r);}).forEach(function(r){
    var dest=kind==='copy'?cad3dCloneRecord(r):r;
    if(kind==='copy'){
-    dest.id=serial++;delete dest.ifcGuid;if(dest.ifcNativeProps)delete dest.ifcNativeProps.NativeId;dest.openings?.forEach(function(o){o.id=serial++;});records.push(dest);
+    dest.id=serial++;delete dest.bimSource2D;dest.openings?.forEach(o=>delete o.bimSource2D);delete dest.ifcGuid;if(dest.ifcNativeProps)delete dest.ifcNativeProps.NativeId;dest.openings?.forEach(function(o){o.id=serial++;});records.push(dest);
    }
    dest.x+=dx;dest.y+=dy;moved.push(dest.id);
   });
@@ -9335,15 +9335,15 @@ function cad3dBimInventory(format='csv'){
  for(const r of records){
   const layer=layerForRecord(r),cls=r.type==='box'&&r.bimClass?r.bimClass:r.type==='slab'&&r.slabKind==='roof'?'Roof':r.type==='imported3d'&&r.ifcClass?r.ifcClass:types[r.type]||'Other';
   const id='3D:'+r.id, q=cad3dBimWallQuantities(r)||cad3dBimSlabQuantities(r), structural=r.type==='box'&&r.bimClass?cad3dMassProperties(r):null;
-  out.push({grossArea:q?.grossArea??null,netArea:q?.netArea??null,netVolume:q?.netVolume??structural?.volume??null,quantityStatus:q?.status||(structural?.volume!=null?'rectangular solid':''),wallLayers:q?.layers||[],id,host:'',class:cls,nativeType:r.type,name:String(r.name||r.type),layer:layer?.name||'',level:r.bimLevel?.name||'',levelElevation:n(r.bimLevel?.elevation),material:String(r.materialId||''),style:String(r.styleId||''),x:n(r.x),y:n(r.y),z:n(r.z),width:n(r.w),depth:n(r.d),height:n(r.h),sill:null,openingCount:(r.openings||[]).length+(r.slabPolyHoles||[]).length});
-  for(const o of r.openings||[]){out.push({id:id+':opening:'+o.id,host:id,class:o.kind==='door'?'Door':o.kind==='window'?'Window':'Opening',nativeType:o.kind||'opening',name:String(o.kind||'opening'),layer:layer?.name||'',level:r.bimLevel?.name||'',levelElevation:n(r.bimLevel?.elevation),material:'',style:String(o.styleId||''),...cad3dBimOpeningPosition(r,o),width:n(o.w),depth:r.type==='slab'?n(o.d):null,height:r.type==='slab'?n(r.h):n(o.h),sill:n(o.sill),openingCount:0});}
+  out.push({grossArea:q?.grossArea??null,netArea:q?.netArea??null,netVolume:q?.netVolume??structural?.volume??null,quantityStatus:q?.status||(structural?.volume!=null?'rectangular solid':''),wallLayers:q?.layers||[],id,source2D:r.bimSource2D||'',host:'',class:cls,nativeType:r.type,name:String(r.name||r.type),layer:layer?.name||'',level:r.bimLevel?.name||'',levelElevation:n(r.bimLevel?.elevation),material:String(r.materialId||''),style:String(r.styleId||''),x:n(r.x),y:n(r.y),z:n(r.z),width:n(r.w),depth:n(r.d),height:n(r.h),sill:null,openingCount:(r.openings||[]).length+(r.slabPolyHoles||[]).length});
+  for(const o of r.openings||[]){out.push({id:id+':opening:'+o.id,source2D:o.bimSource2D||'',host:id,class:o.kind==='door'?'Door':o.kind==='window'?'Window':'Opening',nativeType:o.kind||'opening',name:String(o.kind||'opening'),layer:layer?.name||'',level:r.bimLevel?.name||'',levelElevation:n(r.bimLevel?.elevation),material:'',style:String(o.styleId||''),...cad3dBimOpeningPosition(r,o),width:n(o.w),depth:r.type==='slab'?n(o.d):null,height:r.type==='slab'?n(r.h):n(o.h),sill:n(o.sill),openingCount:0});}
   if(r.type==='slab')for(const [i,p] of (r.slabPolyHoles||[]).entries()){
    const cut=cad3dBimPolygonCut(r,p,i);
    out.push({host:id,class:'Opening',nativeType:'polygon-cut',name:'Polygon cut '+(i+1),layer:layer?.name||'',level:r.bimLevel?.name||'',levelElevation:n(r.bimLevel?.elevation),material:'',style:'',sill:null,openingCount:0,...cut});
   }
  }
  if(!out.length)return text('BIM3D · No hay elementos en el modelo');
- const keys=['id','host','class','nativeType','name','layer','level','levelElevation','material','style','x','y','z','width','depth','height','sill','openingCount','grossArea','netArea','netVolume','quantityStatus','cutArea','cutVolume'];
+ const keys=['id','source2D','host','class','nativeType','name','layer','level','levelElevation','material','style','x','y','z','width','depth','height','sill','openingCount','grossArea','netArea','netVolume','quantityStatus','cutArea','cutVolume'];
  const content=format==='json'?JSON.stringify({schema:'blackline-bim-inventory-v1',unit:'m',source:'3D',note:'Native dimensions; walls have nominal net quantities excluding openings but not junctions. Hosted wall openings use wall-axis midpoint at sill elevation; rectangular slab openings use plan center on the underside. Slab areas are plan-projected; thickness is vertical. Polygon cuts are individually listed with plan-centroid coordinates, local bounding dimensions and removed area/volume in separate cut fields; IDs are positional within each host and not persistent across reordering. Not IFC.',elements:out},null,2):cad3dReportCSV([keys,...out.map(row=>keys.map(k=>row[k]??''))]);
  const blob=new Blob([content],{type:format==='json'?'application/json':'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='CAD2D3D-BIM-3D.'+format;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);text('BIM3D · '+out.length+' registros exportados; MASSPROP para volúmenes y superficies');
 }
@@ -9693,7 +9693,7 @@ function change(e){
 /* CAD3D_EDIT_ENHANCEMENTS_V1: duplicate, locate and recolor imported geometry. */
 function cad3dCloneObject(id){
  var source=records.find(function(r){return r.id===id&&editableRecord(r);});if(!source)return;
- var copy=cad3dCloneRecord(source);copy.id=serial++;delete copy.ifcGuid;if(copy.ifcNativeProps)delete copy.ifcNativeProps.NativeId;copy.x=(source.x||0)+.65;copy.y=(source.y||0)+.65;
+ var copy=cad3dCloneRecord(source);copy.id=serial++;delete copy.bimSource2D;copy.openings?.forEach(o=>delete o.bimSource2D);delete copy.ifcGuid;if(copy.ifcNativeProps)delete copy.ifcNativeProps.NativeId;copy.x=(source.x||0)+.65;copy.y=(source.y||0)+.65;
  // Ensure architectural openings receive unique object-local identifiers.
  if(copy.openings)copy.openings.forEach(function(o){o.id=serial++;});
  records.push(copy);selected=[copy.id];selectedOpeningId=null;
@@ -11300,6 +11300,8 @@ function cad3dPlanBimFrom2D(data,options={}){
  const visible=new Set((data.layers||[]).filter(l=>l.visible!==false&&!l.frozen).map(l=>l.id)),all=(data.entities||[]).filter(e=>e&&!e.cadHidden&&!e.xref&&visible.has(e.layer));
  const entities=options.selectionOnly?all.filter(e=>(data.selected||[]).includes(e.id)):all;
  const pt=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y),positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+ // Source references are scoped to the original 2D drawing, not global object IDs.
+ const sourceKey=(kind,...parts)=>{const key=JSON.stringify([kind,...parts]);if(key.length>512||parts.some(v=>typeof v!=='string'&&!(typeof v==='number'&&Number.isFinite(v))))throw Error('Invalid BIM source reference');return key;};
  const issues=[],out=[],groups=new Map(),hosted=new Map(),levels=new Set();
  for(const e of entities)if(e.wall2d&&e.type==='line'){const m=e.wall2d;if(m.group==null||!pt(m.guideA)||!pt(m.guideB)||!positive(m.thickness))throw Error('Invalid wall guide '+e.id);const key=JSON.stringify([e.arqBatch??'',m.group]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);}
  if(groups.size>1000)throw Error('Too many native wall groups');
@@ -11311,7 +11313,7 @@ function cad3dPlanBimFrom2D(data,options={}){
   if(tag.level)levels.add(String(tag.level));
   const h=tag.heightM==null?height:Number(tag.heightM),w=L*k,d=m.thickness*k,ux=(b.x-a.x)/L,uy=(b.y-a.y)/L,side=m.justify==='left'?1:m.justify==='right'?-1:0;
   if(![h,w,d].every(v=>Number.isFinite(v)&&v>=.01&&v<=1000))throw Error('Wall dimensions out of range');
-  const r={type:'wall',x:((a.x+b.x)/2-uy*side*m.thickness/2)*k,y:((a.y+b.y)/2+ux*side*m.thickness/2)*k,z,w,d,h,rot:Math.atan2(uy,ux)*180/Math.PI,openings:[]};
+  const r={type:'wall',x:((a.x+b.x)/2-uy*side*m.thickness/2)*k,y:((a.y+b.y)/2+ux*side*m.thickness/2)*k,z,w,d,h,rot:Math.atan2(uy,ux)*180/Math.PI,openings:[],bimSource2D:sourceKey('wall',e.arqBatch??'',m.group)};
   if(tag.wallLayers?.length)r.bimWallLayers=cad3dBimWallLayers(tag.wallLayers.map(l=>({material:l.material,thickness:l.thicknessM})),d);
   else if(tag.material)r.bimWallLayers=cad3dBimWallLayers([{material:String(tag.material),thickness:d}],d);
   out.push(r);for(const v of list){if(v.autoOpeningRef!=null){if(!hosted.has(v.autoOpeningRef))hosted.set(v.autoOpeningRef,new Set());hosted.get(v.autoOpeningRef).add(r);}}
@@ -11328,26 +11330,26 @@ function cad3dPlanBimFrom2D(data,options={}){
   const angle=r.rot*Math.PI/180,ux=Math.cos(angle),uy=Math.sin(angle),cx=e.p.x*k+Math.cos(theta)*w/2,cy=e.p.y*k+Math.sin(theta)*w/2,dx=cx-r.x,dy=cy-r.y;
   if(![w,h,sill,theta,dx,dy].every(Number.isFinite)||scale<=0||sx<=0||Math.abs(Math.sin(theta-angle))>1e-5||Math.abs(-dx*uy+dy*ux)>r.d/2+.005)throw Error('Opening does not match wall '+id);
   const styleId=door?(kind==='double-door'?'double-swing':/sliding|pocket/.test(kind)?'sliding-door':'single-swing'):'fixed';
-  const op={id:-(openings+1),kind:door?'door':'window',styleId,offset:dx*ux+dy*uy,w,h,sill,...cad3DOpeningDefaults(door?'door':'window',styleId)};
+  const op={id:-(openings+1),bimSource2D:sourceKey('opening',id),kind:door?'door':'window',styleId,offset:dx*ux+dy*uy,w,h,sill,...cad3DOpeningDefaults(door?'door':'window',styleId)};
   if(door){op.leaves=kind==='double-door'?2:1;op.operation=/sliding|pocket/.test(kind)?'sliding':'hinged';op.hinge=Math.cos(theta-angle)<0?'right':'left';}
   if(!openingFitsCADHost(r,op)||r.openings.length>=150)throw Error('Opening exceeds wall bounds or overlaps '+id);
   r.openings.push(op);openings++;
  }
  for(const e of entities){
-  if(e.type==='blockRef'&&!hosted.has(e.id)){const r=cad3dBimInteriorSpec(e,data.blocks?.[e.blockName],data.unit,k,z,typeof CAD3D_COMPONENTS==='undefined'?{}:CAD3D_COMPONENTS);if(r){out.push(r);interiors++;if(e.bim?.level)levels.add(String(e.bim.level));}else ignoredBlocks++;continue;}
+  if(e.type==='blockRef'&&!hosted.has(e.id)){const r=cad3dBimInteriorSpec(e,data.blocks?.[e.blockName],data.unit,k,z,typeof CAD3D_COMPONENTS==='undefined'?{}:CAD3D_COMPONENTS);if(r){r.bimSource2D=sourceKey('entity',e.id);out.push(r);interiors++;if(e.bim?.level)levels.add(String(e.bim.level));}else ignoredBlocks++;continue;}
   const tag=e.bim||{};
   if(!['Slab','Roof','Column'].includes(tag.class))continue;
   if(tag.level)levels.add(String(tag.level));
   if(e.type==='polyline'&&['Slab','Roof'].includes(tag.class)){
    const h=Number(tag.heightM??slabH);if(!Number.isFinite(h)||h<.01||h>1000)throw Error('Invalid slab thickness '+e.id);
    let tiles;try{tiles=cad3dBimSlabTiles(e,k);}catch(err){throw Error('Slab profile '+e.id+': '+err.message);}
-   for(const tile of tiles){if(tile.w>1000||tile.d>1000)throw Error('Slab dimensions out of range');out.push({...tile,type:'slab',h,rot:0,openings:[],slabKind:tag.class==='Roof'?'roof':'floor',pitch:0,z:tag.class==='Roof'?z+height:z-h});slabs++;}
+   for(const [tileIndex,tile] of tiles.entries()){if(tile.w>1000||tile.d>1000)throw Error('Slab dimensions out of range');out.push({...tile,bimSource2D:sourceKey('slab-piece',e.id,tileIndex),type:'slab',h,rot:0,openings:[],slabKind:tag.class==='Roof'?'roof':'floor',pitch:0,z:tag.class==='Roof'?z+height:z-h});slabs++;}
    polygonSlabs++;continue;
   }
   if(e.type!=='rect'||!pt(e.a)||!pt(e.b)||e.holes?.length||e.bulges?.some(v=>v!==0)){issues.push('Unsupported tagged profile '+e.id);continue;}
   const w=Math.abs(e.b.x-e.a.x)*k,d=Math.abs(e.b.y-e.a.y)*k,h=Number(tag.heightM??(tag.class==='Column'?height:slabH));
   if(![w,d,h].every(v=>Number.isFinite(v)&&v>=.01&&v<=1000))throw Error('Invalid tagged profile '+e.id);
-  const common={x:(e.a.x+e.b.x)*k/2,y:(e.a.y+e.b.y)*k/2,w,d,h,rot:0,openings:[]};
+  const common={bimSource2D:sourceKey('entity',e.id),x:(e.a.x+e.b.x)*k/2,y:(e.a.y+e.b.y)*k/2,w,d,h,rot:0,openings:[]};
   if(tag.class==='Column'){out.push({...common,type:'box',bimClass:'Column',name:'Column',z});columns++;}
   else{out.push({...common,type:'slab',slabKind:tag.class==='Roof'?'roof':'floor',pitch:0,z:tag.class==='Roof'?z+height:z-h});slabs++;}
  }
@@ -11449,6 +11451,7 @@ async function readJSON(e){
     w:clamp(finite(r.w,2),.01,1000),d:clamp(finite(r.d,2),.01,1000),h:clamp(finite(r.h,2),.01,1000),
     styleId:String(r.styleId||'').slice(0,60),pitch:clamp(finite(r.pitch,0),-45,45),slabKind:r.slabKind==='roof'?'roof':'floor',
     radius:clamp(finite(r.radius,1),.01,1000),openings:[]};
+   if(typeof r.bimSource2D==='string'&&r.bimSource2D.length<=512)o.bimSource2D=r.bimSource2D;
    if(r.type==='box'&&['Column','Beam','Footing'].includes(r.bimClass)){o.bimClass=r.bimClass;o.name=r.bimClass;}
    if(r.bimLevel){try{o.bimLevel=cad3dBimLevelValue(r.bimLevel.name,r.bimLevel.elevation);}catch(_){}}
    if(r.type==='wall'&&r.bimWallLayers){try{o.bimWallLayers=cad3dBimWallLayers(r.bimWallLayers,o.d);}catch(_){}}
@@ -11491,6 +11494,7 @@ async function readJSON(e){
     o.openings=r.openings.slice(0,150).filter(function(v){return v&&kinds.includes(v.kind);}).map(function(v){
      var op={id:finite(v.id,0),kind:v.kind,styleId:String(v.styleId||'').slice(0,60),
       offset:finite(v.offset,0),w:clamp(finite(v.w,1),.05,1000)};
+     if(typeof v.bimSource2D==='string'&&v.bimSource2D.length<=512)op.bimSource2D=v.bimSource2D;
      if(v.kind==='door'||v.kind==='window'){
       var defs=cad3DOpeningDefaults(v.kind,v.styleId);
       Object.assign(op,defs);
