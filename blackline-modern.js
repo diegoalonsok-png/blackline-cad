@@ -428,7 +428,7 @@ requestAnimationFrame(requestResize);
  function sync(){
   if(b.previousElementSibling!==anchor)anchor.after(b);
   const s=getComputedStyle(anchor);
-  for(const p of ['height','min-height','max-height','border-radius','border-top','border-right','border-bottom','border-left','background-color','background-image','color','box-shadow','padding-top','padding-bottom','margin-top','margin-bottom'])b.style.setProperty(p,s.getPropertyValue(p),'important');
+  for(const p of ['height','min-height','max-height','border-radius','padding-top','padding-bottom','margin-top','margin-bottom'])b.style.setProperty(p,s.getPropertyValue(p),'important');
   const h=anchor.getBoundingClientRect().height;if(h>0){b.style.setProperty('width',Math.max(30,h*1.15)+'px','important');b.style.setProperty('padding-left','0','important');b.style.setProperty('padding-right','0','important');const icon=b.firstElementChild;icon.style.width=icon.style.height=Math.max(16,Math.min(28,h*.6))+'px';}
  }
  sync();window.addEventListener('load',sync,{once:true});window.addEventListener('resize',sync);
