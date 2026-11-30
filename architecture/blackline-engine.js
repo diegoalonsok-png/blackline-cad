@@ -1055,21 +1055,40 @@ function houseBrief(raw){
 function houseByArea(h){
  const r1=x=>Math.round(x*20)/20,f=n=>String(n).replace('.',',');
  // Propuesta base (m): dormitorio 3,0×3,2 · baño 1,7×2,2 · servicio 1,5×1,8 · cocina 2,6×3,0 · living 3,8×4,4
- let k=1,plan=null,area=0;
+ let plan=null,area=0;
  const brief=k=>{const d=[Math.max(2.6,r1(3*k)),Math.max(2.8,r1(3.2*k))],b=[Math.max(1.5,r1(1.7*Math.sqrt(k))),Math.max(1.8,r1(2.2*Math.sqrt(k)))],
   c=[Math.max(2.2,r1(2.6*k)),Math.max(2.4,r1(3*k))],l=[Math.max(3,r1(3.8*k)),Math.max(3.2,r1(4.4*k))];
   return 'casa con '+h.bedrooms+' dormitorios de '+f(d[0])+' x '+f(d[1])+', bano de '+f(b[0])+' x '+f(b[1])+(h.baths>1?', bano de servicio de 1,5 x 1,8':'')+', cocina de '+f(c[0])+' x '+f(c[1])+', living de '+f(l[0])+' x '+f(l[1])+(h.variants>1?', 3 variantes':'')};
- const measure=p=>{let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const w of p.walls){for(const q of [w.a,w.b]){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}}
-  // Superficie cubierta: suma de locales + circulación, aproximada por la envolvente de cada variante.
-  const rooms=(p.rooms||[]).filter(r=>!p.variants?.length||String(r.id||'').startsWith('v0-'));
-  const sum=rooms.reduce((n,r)=>n+(Number(r.area)||((r.w||0)*(r.d||0))),0);return sum>0?sum*1.18:(x1-x0)*(y1-y0)};
- for(let i=0;i<5;i++){
-  plan=compoundPlan(compoundInstruction(brief(k)));area=measure(plan);
-  if(!h.target||Math.abs(area-h.target)/h.target<.05)break;
-  k=Math.max(.75,Math.min(1.8,k*Math.sqrt(h.target/area)));
+ // Estimate the covered footprint as the union of room wall envelopes.
+ // Do not include unbuilt corners in stepped layouts or multiple variants.
+ const measure=p=>{
+ const rooms=p.rooms.filter(r=>!p.variants?.length||String(r.id||'').startsWith('v0-'));
+ const t=.15,rects=rooms.map(r=>{const [x,y,w,d]=r.clearBounds;return [x-t,y-t,x+w+t,y+d+t]});
+ const xs=[...new Set(rects.flatMap(r=>[r[0],r[2]]))].sort((a,b)=>a-b);let sum=0;
+ for(let i=1;i<xs.length;i++){const x=(xs[i]+xs[i-1])/2,ys=rects.filter(r=>r[0]<x&&r[2]>x).map(r=>[r[1],r[3]]).sort((a,b)=>a[0]-b[0]);let lo=null,hi=null,length=0;
+  for(const [y,z] of ys){if(lo===null){lo=y;hi=z;}else if(y<=hi){hi=Math.max(hi,z);}else{length+=hi-lo;lo=y;hi=z;}}
+  if(lo!==null)length+=hi-lo;sum+=(xs[i]-xs[i-1])*length;
+ }return sum;
+};
+ const candidate=k=>{const p=compoundPlan(compoundInstruction(brief(k)));return {p,area:measure(p)}};
+ if(!h.target){const c=candidate(1);plan=c.p;area=c.area;}
+ else{
+  // Bracket the achievable area; cap the largest room at 15 m.
+  let lo=.5,hi=3.35,best=null;
+  for(let i=0;i<14;i++){
+   const scale=i===0?lo:i===1?hi:(lo+hi)/2;
+   const c=candidate(scale);
+   if(!best||Math.abs(c.area-h.target)<Math.abs(best.area-h.target))best=c;
+   if(Math.abs(best.area-h.target)/h.target<=.015)break;
+   if(i>=2){if(c.area<h.target)lo=scale;else hi=scale;}
+  }
+  plan=best.p;area=best.area;
  }
  plan.assumptions=plan.assumptions||[];
- if(h.target)plan.assumptions.push('Superficie objetivo '+h.target+' m² · propuesta ≈ '+Math.round(area)+' m² cubiertos (locales + circulación + muros).');
+ if(h.target){const error=(area-h.target)/h.target;plan.areaFit={target:h.target,estimatedCoveredArea:Math.round(area*100)/100,relativeError:error,withinTolerance:Math.abs(error)<=.05,method:'union-room-wall-envelope',variant:'v0'};
+  plan.assumptions.push('Superficie objetivo '+h.target+' m² · propuesta ≈ '+Math.round(area)+' m² cubiertos (unión de locales, circulación y muros).');
+  if(!plan.areaFit.withinTolerance){const note='NO AJUSTA a la superficie solicitada: diferencia '+Math.round(error*100)+'%. Revisar programa o superficie antes de utilizar.';plan.assumptions.push(note);plan.warning=(plan.warning||'APROXIMACIÓN:')+' '+note;}
+ }
  if(h.baths>1)plan.assumptions.push('Dos baños: baño principal y baño de servicio.');
  plan.assumptions.push('Sin límite de terreno: implantación libre, editable con las herramientas de muro.');
  plan.status='approximate';plan.brief={...plan.brief,request:h};return plan;
