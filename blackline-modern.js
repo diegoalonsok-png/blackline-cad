@@ -449,3 +449,70 @@ requestAnimationFrame(requestResize);
   finally{b.removeAttribute('aria-busy');}
  });
 })();
+
+
+/* Optional matte chalk themes, inside the existing Background menu only.
+   No geometry, toolbar dimensions, layout tracks, or CAD commands are changed. */
+(function initChalkPalettes(){
+ const app=document.querySelector('.app'),panel=document.getElementById('cadLexiconBackgroundPalette'),
+ swatches=document.getElementById('cadLexiconSwatches'),reset=document.getElementById('cadLexiconResetBackground'),
+ custom=document.getElementById('cadLexiconCustomBackground'),toggle=document.getElementById('blThemeToggle');
+ if(!app||!panel||!swatches||!reset||!custom||panel.querySelector('#blChalkPresets'))return;
+ // [id, English, Spanish, base, toolbar, button, input, edge, ink, muted, accent, selected, canvas, grid, axes]
+ const themes=[
+ ['chalk-pastel','Pastel chalk','Tiza pastel','#f2ede3','#eae5da','#faf6ed','#fffaf2','#c7c2b6','#253331','#4a605b','#4c7770','#c7e0df','#f5f2ea','#dfded4','#99a9a7'],
+ ['chalk-sage','Ivory & sage','Marfil y salvia','#f4f0e5','#eae7d9','#fcf8ee','#fffaf2','#c6c9b8','#243e37','#4a6155','#387467','#c3d9cb','#f8f5ed','#e1e0d3','#9cab9b'],
+ ['chalk-clay','Clay & plaster','Arcilla y yeso','#f2e3d1','#e9d6c0','#fcf0df','#fff7ed','#c9af97','#3c3027','#705b48','#975c3b','#e7bda5','#f8eee1','#e4d4c3','#b4a18d'],
+ ['chalk-pearl','Pearl & mist','Perla y celeste','#eef4f5','#e1ebed','#fbfdfd','#ffffff','#b6c9cf','#233744','#526b78','#246995','#c9e5f3','#f7fafb','#e1e8eb','#a4b8c2'],
+ ['chalk-teal','Stone & eucalyptus','Piedra y eucalipto','#f3eddf','#e8e3d7','#fcf7eb','#fffbf1','#b9c4b7','#203b3c','#49655e','#276c6c','#badcda','#f8f4e9','#e0e0d2','#99afac']
+ ];
+ const fields=['modelBgColor','modelGridColor','modelAxesColor','cursorColor','selectionColor'];
+ let prior=null;
+ function paintCanvas(values){
+  for(let i=0;i<fields.length;i++){
+   const el=document.getElementById(fields[i]);if(el&&values[i]){el.value=values[i];el.dispatchEvent(new Event('input',{bubbles:true}));}
+  }
+ }
+ function sessionCanvas(values){
+  // The existing display-color API persists input events; keep this theme preview session-only.
+  let saved=null,read=false;try{saved=localStorage.getItem('cad2d-display-colors');read=true}catch(e){}
+  paintCanvas(values);
+  if(read)try{if(saved===null)localStorage.removeItem('cad2d-display-colors');else localStorage.setItem('cad2d-display-colors',saved)}catch(e){}
+ }
+ const group=document.createElement('div');group.id='blChalkPresets';group.setAttribute('role','group');group.setAttribute('aria-label','Matte chalk themes');
+ const heading=document.createElement('strong');heading.textContent='Chalk · Tiza';group.append(heading);
+ const tiles=document.createElement('div');tiles.className='bl-chalk-tiles';group.append(tiles);
+ function clear(){
+  if(!app.dataset.blChalk)return;
+  delete app.dataset.blChalk;panel.removeAttribute('data-bl-chalk');
+  for(const key of ['base','toolbar','button','input','edge','ink','muted','accent','selected','canvas']){app.style.removeProperty('--chalk-'+key);panel.style.removeProperty('--chalk-'+key)}
+  window.cadResetPaletteBackground?.();
+  if(prior){sessionCanvas(prior);prior=null}
+  tiles.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+ }
+ function apply(t){
+  const [id,en,es,base,toolbar,button,input,edge,ink,muted,accent,selected,canvas,grid,axes]=t;
+  if(!window.cadSetPaletteBackground?.(base))return;
+  if(!prior)prior=fields.map(k=>document.getElementById(k)?.value);
+  app.dataset.blChalk=id;panel.dataset.blChalk=id;
+  const palette={base,toolbar,button,input,edge,ink,muted,accent,selected,canvas};
+  for(const [k,v] of Object.entries(palette)){app.style.setProperty('--chalk-'+k,v);panel.style.setProperty('--chalk-'+k,v)}
+  for(const [k,v] of Object.entries({base,toolbar,raised:button,input,edge,text:ink,muted})){app.style.setProperty('--cad-ui-'+k,v)}
+  for(const [k,v] of Object.entries({background:base,toolbar,raised:button,input,edge,text:ink})){app.style.setProperty('--lexicon-'+k,v)}
+  sessionCanvas([canvas,grid,axes,accent,accent]);
+  custom.value=base;swatches.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+  tiles.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.chalkPreset===id)));
+ }
+ for(const t of themes){
+  const [id,en,es,base,toolbar,button,input,edge,ink,muted,accent,selected]=t;
+  const b=document.createElement('button');b.type='button';b.dataset.chalkPreset=id;b.title=en+' / '+es;b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed','false');
+  const sample=document.createElement('span');sample.className='bl-chalk-sample';sample.style.background='linear-gradient(90deg,'+base+' 0 55%,'+selected+' 55% 80%,'+accent+' 80%)';sample.style.borderColor=edge;
+  const label=document.createElement('span');label.textContent=en;
+  b.append(sample,label);b.addEventListener('click',()=>apply(t));tiles.append(b);
+ }
+ swatches.after(group);
+ // Native color, Custom, Reset and day/night controls remain functional.
+ swatches.addEventListener('click',e=>{if(e.target.closest('button'))clear()},true);
+ custom.addEventListener('input',clear,true);reset.addEventListener('click',clear,true);
+ toggle?.addEventListener('click',clear,true);
+})();
