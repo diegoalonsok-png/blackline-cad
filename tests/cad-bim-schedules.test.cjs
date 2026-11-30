@@ -26,3 +26,11 @@ test('filter and room schedule preserve unknown quantities and neutralize spread
  const rows=B.inventory({entities:[rect(1,0,0,4,5,{class:'Space',name:'=CMD',level:'PB'}),{id:2,type:'line',bim:{class:'Space',name:'Unknown',level:'PA'}}]},1000);
  assert.equal(B.filterRows(rows,{level:'PB',query:'cmd'}).length,1);const g=B.scheduleSpaces(rows);assert.equal(g[1].areaM2,null);assert.equal(g[1].perimeterM,null);assert.ok(B.scheduleCSV(g,['name','areaM2']).includes("'=CMD"));
 });
+
+ test('space volume uses measured net footprint and explicit constant height, never invents missing volume',()=>{
+ const sq=(x,y,w)=>[{x,y},{x:x+w,y},{x:x+w,y:y+w},{x,y:y+w}];
+ const entities=[rect(1,0,0,4,5,{class:'Space',heightM:2.7}),rect(2,0,0,4,5,{class:'Space'}),{id:3,type:'polyline',closed:true,pts:sq(0,0,10),holes:[sq(2,2,2)],bim:{class:'Space',heightM:3}}];
+ const g=B.scheduleSpaces(B.inventory({entities},1000));
+ assert.equal(g[0].volumeM3,54);assert.equal(g[0].volumeBasis,'constant-height-prism');assert.equal(g[1].volumeM3,null);assert.equal(g[1].volumeBasis,'unmeasured');assert.equal(g[2].volumeM3,288);
+ assert.equal(B.scheduleSpaces([{class:'Space',footprintM2:1e308,heightM:10}])[0].volumeM3,null);
+ });
