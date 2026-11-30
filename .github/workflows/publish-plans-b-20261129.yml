@@ -162,8 +162,8 @@ jobs:
                   for ax,ay,bx,by in windows:
                       a=pt(ax,ay);b=pt(bx,by);dx=b[0]-a[0];dy=b[1]-a[1]
                       kind="PUERTA_CORREDIZA" if i==6 and ax==337 else "VENTANA"
-                  if kind not in d.blocks:makeblock(d,kind)
-                  m.add_blockref(kind,a,dxfattribs={"layer":"PUERTAS" if kind=="PUERTA_CORREDIZA" else "VENTANAS","xscale":math.hypot(dx,dy),"yscale":.12,"rotation":math.degrees(math.atan2(dy,dx))})
+                      if kind not in d.blocks:makeblock(d,kind)
+                      m.add_blockref(kind,a,dxfattribs={"layer":"PUERTAS" if kind=="PUERTA_CORREDIZA" else "VENTANAS","xscale":math.hypot(dx,dy),"yscale":.12,"rotation":math.degrees(math.atan2(dy,dx))})
                   for ax,ay,bx,by,sign in doors:
                       a=pt(ax,ay);b=pt(bx,by);dx=b[0]-a[0];dy=b[1]-a[1];r=math.hypot(dx,dy)
                       m.add_blockref("PUERTA",a,dxfattribs={"layer":"PUERTAS","xscale":r,"yscale":-sign*r,"rotation":math.degrees(math.atan2(dy,dx))})
