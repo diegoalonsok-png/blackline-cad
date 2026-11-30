@@ -3,6 +3,30 @@
  * Drawing content (texts, layer and block names typed by the user) is never translated. */
 window.CAD2D_UI_GLOSSARY={
  phrases:[
+ // Exact CAD workflow labels (EN / ES / PT).
+ ["Aislar","Isolate"],
+ ["Restaurar","Restore"],
+ ["Muros paramétricos","Parametric walls"],
+ ["Buscar comandos","Search commands"],
+ ["Buscar comandos…","Search commands…"],
+ ["Dibujar segmentos de línea consecutivos","Draw sequential line segments"],
+ ["Configuración de tipos de línea de capa","Layer linetype settings"],
+ ["Imprimir en PDF vectorial","Print to vector PDF"],
+ ["Abrir espacio papel","Open paper space"],
+ ["Exportar todos los atributos de bloques a CSV","Export all block attributes to CSV"],
+ ["Auditoría de precisión del modelo sin modificarlo","Read-only model precision audit"],
+ ["Buscar líneas coincidentes","Find coincident lines"],
+ ["Estado del dibujo","Drawing status"],
+ ["Editar estilos de impresión por color","Edit color-dependent plot styles"],
+ ["Editar patrón de sombreado","Edit hatch pattern"],
+ ["Galería de bloques arquitectónicos","Architectural block gallery"],
+ ["Exportar cómputos BIM a CSV","Export BIM quantities to CSV"],
+ ["ESTADO DEL DIBUJO","DRAWING STATUS"],
+ ["Solo diagnóstico. No modifica ni elimina objetos.","Diagnostic only. Does not modify or delete objects."],
+ ["Seleccioná una sola línea para medirla.","Select a single line to measure it."],
+ ["Se comparan extremos de líneas distintas en la misma capa. No se infiere que deban unirse.","Endpoints of different lines on the same layer are compared. This does not imply they must be joined."],
+ ["No verifica la escala impresa ni certifica la geometría BIM. Usá SCALECHECK y la vista previa de PLOT para el papel.","Does not verify print scale or certify BIM geometry. Use SCALECHECK and PLOT preview for paper."],
+ ["PRECISIONCHECK · control 1:1","PRECISIONCHECK · 1:1 check"],
  // PR portados 27/11/2026: PURGE, RECOVER, INTERFERE, LOFT y SWEEP.
  ["PURGE · Recursos sin uso", "PURGE · Unused resources"],
  ["Revisá el listado antes de eliminar. No borra objetos del dibujo, bloques de galería ni referencias externas.", "Review the list before deleting. It never removes drawing objects, gallery blocks or external references."],
