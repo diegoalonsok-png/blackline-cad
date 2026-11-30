@@ -138,6 +138,30 @@ if(gallery&&body&&categories&&cards&&select){
  }
  search.addEventListener('input',searchCards);
  categories.addEventListener('click',()=>{search.value='';requestAnimationFrame(searchCards);});
+
+ // Four-card paging, independent of native block insertion and search handlers.
+ const pager=d.createElement('div');pager.className='bl-gallery-pager';
+ const prev=d.createElement('button'),next=d.createElement('button'),count=d.createElement('span');
+ for(const [btn,label,aria] of [[prev,'‹','Previous four blocks'],[next,'›','Next four blocks']]){
+  btn.type='button';btn.className='btn slim';btn.textContent=label;btn.setAttribute('aria-label',aria);
+ }
+ count.setAttribute('aria-live','polite');pager.append(prev,count,next);cards.after(pager);
+ let page=0;
+ function paginate(){
+  const all=[...cards.children].filter(el=>el.matches('button'));
+  const eligible=all.filter(el=>!el.hidden);
+  page=Math.max(0,Math.min(page,Math.ceil(eligible.length/4)-1));
+  const visible=new Set(eligible.slice(page*4,page*4+4));
+  for(const el of all)el.classList.toggle('bl-page-hidden',!visible.has(el));
+  count.textContent=eligible.length?(page*4+1)+'–'+Math.min(page*4+4,eligible.length)+' / '+eligible.length:'0 / 0';
+  prev.disabled=page===0;next.disabled=(page+1)*4>=eligible.length;
+ }
+ prev.onclick=()=>{page--;paginate()};next.onclick=()=>{page++;paginate()};
+ search.addEventListener('input',()=>{page=0;paginate()});
+ body.addEventListener('change',()=>{page=0;requestAnimationFrame(paginate)});
+ categories.addEventListener('click',()=>{page=0;requestAnimationFrame(paginate)});
+ new MutationObserver(()=>{page=0;paginate()}).observe(cards,{childList:true});
+ paginate();
  const title=d.createElement('div');title.className='bl-imported-title';title.textContent='BLOQUES DE ESTE PROYECTO';
  const userBlocks=d.createElement('div');userBlocks.className='bl-user-blocks';userBlocks.id='blImportedBlocks';
  const archiveNote=d.createElement('p');archiveNote.className='bl-archive-note';
@@ -248,6 +272,13 @@ requestAnimationFrame(requestResize);
   const icon=cube.cloneNode(true);icon.removeAttribute('class');icon.style.cssText='width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;flex-shrink:0;pointer-events:none';
   const label=document.createElement('span');label.textContent='3D';
   tab.style.display='inline-flex';tab.style.alignItems='center';tab.style.justifyContent='center';tab.style.gap='6px';
+  icon.style.color='#8bd5ed';
+  const faces=document.createElementNS('http://www.w3.org/2000/svg','g');
+  for(const [points,fill] of [['20,4 34,12 20,20 6,12','#83cbe6'],['6,12 20,20 20,36 6,28','#477baf'],['20,20 34,12 34,28 20,36','#388fa0']]){
+   const face=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+   face.setAttribute('points',points);face.setAttribute('fill',fill);face.setAttribute('fill-opacity','.65');face.setAttribute('stroke','none');faces.append(face);
+  }
+  icon.prepend(faces);
   tab.replaceChildren(label,icon);
  };
  decorate3D();
