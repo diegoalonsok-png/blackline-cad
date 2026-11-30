@@ -77,6 +77,19 @@ test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and
    await sleep(100);
   }
   assert.ok(ready,'CAD engine initialized');
+
+  // Preserve the approved desktop toolbar geometry; wait for modern UI initialization.
+  let layout=null;
+  for(let i=0;i<60;i++){
+   layout=await evaluate(`(()=>{const app=document.querySelector('.app.blackline-modern'),tabs=document.querySelector('#tabs'),ribbon=document.querySelector('#ribbon'),tool=ribbon?.querySelector('.group .tool'),side=document.querySelector('.workspace>.sidebar.rightside'),tab3d=[...(tabs?.querySelectorAll('button,.tab')||[])].find(e=>e.textContent.trim()==='3D');if(!app||!tabs||!ribbon||!tool||!tab3d||!side)return null;const rect=e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width,height:r.height}};return {tabs:rect(tabs),tab3d:rect(tab3d),ribbon:rect(ribbon),tool:rect(tool),side:rect(side)}})()`);
+   if(layout&&layout.tool.width>=47&&layout.side.width>=325)break;
+   await sleep(100);
+  }
+  assert.ok(layout,'Modern CAD desktop toolbar geometry available');
+  assert.ok(layout.tool.width>=47&&layout.tool.height>=47,'Readable ribbon control size: '+JSON.stringify(layout));
+  assert.ok(layout.side.width>=325,'Right gallery width: '+JSON.stringify(layout.side));
+  assert.ok(layout.tab3d.top>=layout.tabs.top-1&&layout.tab3d.bottom<=layout.ribbon.top+1,'3D tab fits above ribbon: '+JSON.stringify(layout));
+
   const key=async name=>{
    const character=name.length===1;
    const code=character?(/[0-9]/.test(name)?'Digit':'Key')+name.toUpperCase():name;
