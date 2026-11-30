@@ -1920,6 +1920,9 @@ function arqHouseDesignRequest(raw){
  if(/\b(?:ejemplos?|referencias?|fotos?|imagenes?|jpg|png|galeria|catalogo|ver plantas|mostrame|mostrar|buscar|busca|modelos?)\b/.test(q))return false;
  const bed=/\b(?:\d+|un|una|dos|tres|cuatro|cinco|seis)\s*(?:hab\w*|dorm\w*|cuartos?|ambientes?)\b/.test(q)||/\b(?:habitacion|dormitorio)/.test(q);
  const program=(/\bban/.test(q)?1:0)+(/\bcocina/.test(q)?1:0)+(/\b(?:living|estar|comedor)\b/.test(q)?1:0);
+ // An unqualified singular compact-house area is a design request, not inventory search.
+ const compact=q.normalize('NFKC').trim().replace(/\s+/g,' ').replace(/\b(?:house|maison|haus)\b/g,'casa').replace(/\b(?:of|di)\b/g,'de');
+ if(/^(?:(?:crear|generar|dibujar|disenar|proyectar|draw|design|create|generate|necesito|quiero|hacer)\s+)?(?:(?:una|un|a)\s+)?(?:planta\s+de\s+(?:una\s+)?)?(?:casa|vivienda|chalet)\s+(?:de\s+)?(?:45|60|75|90)\s*(?:m\s*2|mts?\.?\s*2|metros cuadrados|mts\.?|metros)(?:\s+cubiertos)?[.!]?$/.test(compact))return true;
  return bed&&program>=2;
 }
 function arqLinkedRoomRequest(raw){
