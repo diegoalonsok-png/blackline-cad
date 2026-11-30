@@ -1,0 +1,21 @@
+name: Verify contextual window and sofa replacement
+on:
+  push:
+    branches: [main]
+    paths: ['cad-aberturas.js','cad-arq-pro.js','tests/arqassist-contextual-window-sofa.test.cjs','.github/workflows/contextual-window-sofa.yml']
+  pull_request:
+    branches: [main]
+    paths: ['cad-aberturas.js','cad-arq-pro.js','tests/arqassist-contextual-window-sofa.test.cjs','.github/workflows/contextual-window-sofa.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check cad-aberturas.js && node --check cad-arq-pro.js
+      - run: node --test tests/arqassist-contextual-window-sofa.test.cjs tests/arqassist-imported-door-swing-replace.test.cjs tests/imported-block-replace-palette.test.cjs tests/opening-replace-full-catalogue.test.cjs
