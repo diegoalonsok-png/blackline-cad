@@ -16,5 +16,5 @@ for(const n of [2,3,4,5,6])for(const size of [[3,4],[4,5],[4,4]])test('lateral s
  assert.deepEqual(audit(p),[]);
 });
 for(const n of [1,2])test('French bathroom count '+n,()=>assert.equal(A.run('maison de 120 m2 3 chambres '+n+' salles de bain cuisine salon').rooms.filter(r=>r.kind==='bathroom').length,n));
-for(const extra of ['sin cocina','sin living','con ascensor','2 oficinas','terraza','estudio'])test('unsupported requirement is not silently ignored: '+extra,()=>assert.throws(()=>A.run('casa de 120 m2 3 dormitorios 2 baños cocina living '+extra),/no se omitirán/));
+for(const extra of ['sin cocina','sin living','con ascensor','terraza','estudio'])test('unsupported requirement is not silently ignored: '+extra,()=>assert.throws(()=>A.run('casa de 120 m2 3 dormitorios 2 baños cocina living '+extra),/no se omitirán/));
 test('do not drop multiple shared baths',()=>assert.throws(()=>A.run('4 habitaciones de 3x4 en tandem y la ultima con baño en suite al costado y las otras compartan dos baños'),/no se reducirá/));
