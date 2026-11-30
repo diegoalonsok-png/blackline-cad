@@ -40,8 +40,22 @@ test('browser: CALCOPY reads walls, marks a typed block and commits native CAD e
   const portFile=path.join(temp,'DevToolsActivePort');
   for(let i=0;i<350&&!fs.existsSync(portFile)&&browser.exitCode===null;i++)await sleep(100);
   assert.ok(fs.existsSync(portFile),'headless Chrome started; exit='+browser.exitCode+'; stderr='+browserErrors.slice(-2400));
-  const port=fs.readFileSync(portFile,'utf8').split('\n')[0];
-  const res=await fetch('http://127.0.0.1:'+port+'/json/new?'+encodeURIComponent(url),{method:'PUT'});
+  // DevToolsActivePort can appear just before its HTTP server is ready.
+  // Probe a read-only endpoint; do not create duplicate tabs on retries.
+  let port='',lastError=null,devtoolsReady=false;
+  for(let i=0;i<40&&browser.exitCode===null;i++){
+   port=fs.readFileSync(portFile,'utf8').split('\n')[0].trim();
+   if(/^\d+$/.test(port)){
+    try{
+     const probe=await fetch('http://127.0.0.1:'+port+'/json/version',{signal:AbortSignal.timeout(500)});
+     if(probe.ok){await probe.json();devtoolsReady=true;break}
+     lastError=Error('DevTools HTTP '+probe.status);
+    }catch(error){lastError=error}
+   }
+   await sleep(100);
+  }
+  assert.ok(devtoolsReady,'Chrome DevTools ready; exit='+browser.exitCode+'; last error='+String(lastError)+'; stderr='+browserErrors.slice(-1200));
+  const res=await fetch('http://127.0.0.1:'+port+'/json/new?'+encodeURIComponent(url),{method:'PUT',signal:AbortSignal.timeout(5000)});
   assert.equal(res.ok,true,'Chrome DevTools target created');
   const target=await res.json();
   ws=new WebSocket(target.webSocketDebuggerUrl);

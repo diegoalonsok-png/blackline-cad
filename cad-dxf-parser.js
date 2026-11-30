@@ -70,7 +70,8 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
  const cleanMText=s=>s.replace(/\\P/g,'\n').replace(/\\[A-Za-z][^;\\{}]*;/g,'').replace(/\\[LlOoKk]/g,'').replace(/[{}]/g,'').replace(/%%[cC]/g,'Ø').replace(/%%[dD]/g,'°').replace(/%%[pP]/g,'±').trim();
  const patMap={SOLID:'solid','AR-SAND':'sand',SAND:'sand',EARTH:'earth','AR-CONC':'concrete',GRAVEL:'sand',LINE:'single',ANGLE:'steel',NET:'grid',NET3:'net3',HONEY:'honey',BRICK:'masonry','AR-B816':'masonry','AR-BRSTD':'masonry',STEEL:'steel',CROSS:'cross',DASH:'single'};
  const patFor=n=>{n=String(n||'').toUpperCase().split(',')[0].replace(/_O$/,'');if(patMap[n])return patMap[n];const own=/^CAD2D_([A-Z0-9]+)$/.exec(n),HP=root.BlacklineHatchPatterns;if(own&&HP?.patterns?.[own[1].toLowerCase()])return own[1].toLowerCase();if(/^ANSI3[1-8]$/.test(n))return n.toLowerCase();return 'ansi31'};
- const silent=new Set(['VIEWPORT','SEQEND','VERTEX','3DSOLID','REGION','IMAGE','WIPEOUT','OLE2FRAME']);
+ // Only structural records are intentionally silent. Unsupported drawing objects must be reported.
+ const silent=new Set(['SEQEND','VERTEX']);
  const note=t=>unsupported.set(t,(unsupported.get(t)||0)+1);
  // --- Read one record in block-local coordinates ---
  function readRecord(type,record,recs,idx){
@@ -291,7 +292,11 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
     }
     let ent=readRecord(type,record,recs,idx);
     if(ent===undefined){if(!silent.has(type))note(type);continue}
-    if(!ent)continue;
+    if(!ent){
+     // Empty text and invisible attributes are intentional; malformed geometry is not.
+     if(['POINT','LWPOLYLINE','POLYLINE','ELLIPSE','HATCH'].includes(type))note(type+' (sin geometría recuperable / no recoverable geometry)');
+     continue;
+    }
     for(const one of[].concat(ent)){const w=xform({...common,...one},m);budgetEntity(w);if(one.width&&one.type==='hatch')w.width=one.width;if(out){if(!w.color&&lname!==(ctx?.layer)&&layer.color)w.color=layer.color;out.push(w)}else entities.push({...w,id:entities.length+1})}
    }catch(error){if(error.cadImportFatal)throw error;note(type);if(unsupported.get(type)<=3)console.warn('Skipped DXF entity',type,error)}
   }

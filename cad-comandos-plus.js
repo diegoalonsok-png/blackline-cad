@@ -314,6 +314,77 @@ reg(['DUPCHECK','REVISARDUPLICADOS'],()=>{
  const st=S(),selected=sel(),report=coincidentLineReport(selected.length?selected:st.entities);
  CORE.toast('DUPCHECK: '+report.inspected+' líneas · '+report.groups.length+' grupos coincidentes · '+report.excess+' coincidencias adicionales. Solo diagnóstico; no se eliminó nada.');
 });
+
+/* Read-only, bounded precision diagnostics. Distances are measured in model space. */
+function precisionReport(st,unitMm,toleranceMm=1,selectedIds=[],limits={}) {
+ const maxEndpoints=limits.maxEndpoints??100000,maxComparisons=limits.maxComparisons??250000;
+ if(!Number.isFinite(unitMm)||unitMm<=0||!Number.isFinite(toleranceMm)||toleranceMm<=0)throw Error('Invalid units or tolerance');
+ const tolerance=toleranceMm/unitMm,point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+ if(!Number.isFinite(tolerance)||tolerance<=0)throw Error('Invalid tolerance');
+ const names=new Map(),duplicateLayers=[];
+ for(const l of st.layers||[]){const key=String(l.name??'').trim().normalize('NFC').toUpperCase();if(!key)continue;const a=names.get(key)||[];a.push(String(l.name));names.set(key,a)}
+ for(const a of names.values())if(a.length>1)duplicateLayers.push(a);
+ const selected=new Set(selectedIds),grid=new Map(),samples=[];
+ let lines=0,endpoints=0,comparisons=0,exact=0,near=0,complete=true,selectedLineCount=0,selectedLengthMm=null;
+ for(const e of st.entities||[]){
+  if(e?.type==='line'&&point(e.a)&&point(e.b)&&Math.hypot(e.a.x-e.b.x,e.a.y-e.b.y)>0){
+   lines++;if(selected.has(e.id)){selectedLineCount++;selectedLengthMm=Math.hypot(e.a.x-e.b.x,e.a.y-e.b.y)*unitMm}
+  }
+ }
+ outer: for(const e of st.entities||[]){
+  if(e?.type!=='line'||!point(e.a)||!point(e.b)||(e.a.x===e.b.x&&e.a.y===e.b.y))continue;
+  for(const p of [e.a,e.b]){
+   if(endpoints>=maxEndpoints){complete=false;break outer}
+   const x=Math.floor(p.x/tolerance),y=Math.floor(p.y/tolerance);
+   if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||Math.abs(x)>=Number.MAX_SAFE_INTEGER-1||Math.abs(y)>=Number.MAX_SAFE_INTEGER-1){complete=false;break outer}
+   const layer=String(e.layer??''),key=(i,j)=>JSON.stringify([layer,i,j]);
+   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const q of grid.get(key(x+dx,y+dy))||[]){
+    if(++comparisons>maxComparisons){complete=false;break outer}
+    if(q.entity===e)continue;
+    const d=Math.hypot(p.x-q.x,p.y-q.y);
+    if(d===0)exact++;else if(d<=tolerance){near++;if(samples.length<12)samples.push({layer,a:String(q.entity.id??'?'),b:String(e.id??'?'),gapMm:d*unitMm})}
+   }
+   const k=key(x,y),bucket=grid.get(k)||[];bucket.push({x:p.x,y:p.y,entity:e});grid.set(k,bucket);endpoints++;
+  }
+ }
+ return {lines,endpoints,comparisons,exact,near,complete,duplicateLayers,samples,selectedLengthMm:selectedLineCount===1?selectedLengthMm:null};
+}
+reg(['PRECISIONCHECK','PRECISION','CONTROL1A1'],()=>{
+ const st=S(),unitMm=CORE.U[st.unit];
+ try{
+  const raw=ask('PRECISIONCHECK · tolerancia de extremos (mm)','1');if(raw===null)return;
+  const tol=num(raw);if(!raw||!Number.isFinite(tol)||tol<=0||tol>1000)return CORE.toast('PRECISIONCHECK: ingresá una tolerancia entre 0 y 1000 mm.');
+  const r=precisionReport(st,unitMm,tol,st.selected||[]);
+  const audit=inspectDrawingAudit(st);
+  const dup=coincidentLineReport(st.entities.filter(Boolean));
+  const details=r.samples.map(p=>'<li>'+esc(layerById(p.layer)?.name||p.layer)+' · #'+esc(p.a)+' / #'+esc(p.b)+' · '+p.gapMm.toPrecision(5)+' mm</li>').join('');
+  const layerNames=r.duplicateLayers.slice(0,12).map(a=>'<li>'+esc(a.join(' / '))+'</li>').join('');
+  const length=r.selectedLengthMm===null?'Seleccioná una sola línea para medirla.':r.selectedLengthMm.toPrecision(9)+' mm';
+  let reference='';
+  if(r.selectedLengthMm!==null){
+   const raw=ask('Longitud de referencia en mm (opcional, vacío para omitir)','');
+   if(raw!==null&&raw.trim()!==''){
+    const expected=num(raw);
+    if(Number.isFinite(expected)&&expected>0){
+     const delta=Math.abs(r.selectedLengthMm-expected);
+     reference='<p>Referencia: '+expected+' mm · diferencia: '+delta.toPrecision(5)+' mm · '+(delta<=tol?'dentro de tolerancia':'fuera de tolerancia')+'</p>';
+    }else reference='<p>Referencia inválida; no se comparó.</p>';
+   }
+  }
+  dialog('PRECISIONCHECK · control 1:1',
+   '<p>Solo diagnóstico. No modifica ni elimina objetos.</p><p>Unidades: '+esc(st.unit)+' · 1 unidad = '+unitMm+' mm · tolerancia: '+tol+' mm</p>'+
+   '<p>Líneas válidas: '+r.lines+' · extremos procesados: '+r.endpoints+' · pares exactamente coincidentes: '+r.exact+' · pares próximos no idénticos: '+r.near+'</p>'+
+   (r.complete?'':'<p><strong>Diagnóstico de extremos parcial: se alcanzó el límite de seguridad. Los recuentos son mínimos.</strong></p>')+
+   '<p>Se comparan extremos de líneas distintas en la misma capa. No se infiere que deban unirse.</p>'+
+   '<p>Líneas duplicadas exactas: '+dup.groups.length+' grupos · objetos dañados: '+audit.bad.length+' · capas inexistentes: '+audit.orphan.length+' · capa 0: '+(audit.hasDefault?'presente':'ausente')+'</p>'+
+   '<p>Nombres de capa repetidos (ignorando mayúsculas y espacios exteriores): '+r.duplicateLayers.length+' grupos</p>'+
+   (layerNames?'<ul>'+layerNames+'</ul>':'')+
+   (details?'<p>Ejemplos de extremos próximos (hasta 12):</p><ul>'+details+'</ul>':'')+
+   '<p>Longitud seleccionada: '+length+'</p>'+reference+
+   '<p>No verifica la escala impresa ni certifica la geometría BIM. Usá SCALECHECK y la vista previa de PLOT para el papel.</p>');
+ }catch(e){CORE.toast('PRECISIONCHECK: '+String(e?.message||e))}
+});
+
 // Read-only site analysis: snapshot the selected polygon before loading the geometry module.
 reg(['SITEANALYZE','ANALIZARTERRENO'],async()=>{
  try{
@@ -443,7 +514,60 @@ reg(['IMAGE','IMAGEATTACH','ADJUNTARIMAGEN'],()=>{
  if(typeof window.CAD2D_IMPORT_FILE!=='function')return CORE.toast('Importador de imágenes no disponible');
  const input=document.createElement('input');input.type='file';input.accept='.png,.jpg,.jpeg,.webp,.gif,.bmp';input.addEventListener('change',async()=>{const f=input.files?.[0];if(f)await window.CAD2D_IMPORT_FILE(f)},{once:true});input.click();
 });
+// Clone paper-space settings without copying or transforming the model geometry.
+function duplicateLayoutSpec(layouts,index,live){
+ if(!Array.isArray(layouts)||!layouts[index]||!live||typeof live!=='object')throw Error('Invalid layout');
+ if(layouts.length>=20)throw Error('Layout limit: 20');
+ const used=new Set(layouts.map(l=>String(l.name).trim().toUpperCase()));
+ const base=String(layouts[index].name||'Layout').trim()||'Layout';
+ let name='';
+ for(let n=2;n<=21;n++){
+  const suffix=' ('+n+')';const candidate=base.slice(0,30-suffix.length)+suffix;
+  if(!used.has(candidate.toUpperCase())){name=candidate;break}
+ }
+ if(!name)throw Error('No unique layout name');
+ return {name,state:JSON.parse(JSON.stringify(live))};
+}
+if(typeof cadLayouts!=='undefined'&&typeof collectLayoutState==='function'&&typeof cadSwitchLayout==='function'){
+ reg(['LAYOUTCOPY','DUPLICARLAMINA','LAYOUTDUPLICATE'],()=>{
+  const lang=window.BlacklineUILanguage?.getLanguage()||'en';
+  const msg=(en,es,pt)=>lang==='es'?es:lang==='pt'?pt:en;
+  if(CORE.blockEdit?.()||S().tool!=='select'||S().stage?.length)return CORE.toast(msg('Finish the active command or block edit first.','Terminá el comando o la edición de bloque primero.','Finalize o comando ou a edição de bloco primeiro.'));
+  if(cadLayouts.length>=20)return CORE.toast(msg('Maximum: 20 layouts per project.','Máximo: 20 láminas por proyecto.','Máximo: 20 pranchas por projeto.'));
+  try{
+   const copy=duplicateLayoutSpec(cadLayouts,cadLayoutIdx,collectLayoutState());
+   cadLayouts.push(copy);cadSwitchLayout(cadLayouts.length-1);
+   if(typeof queueLocalBackup==='function')queueLocalBackup();
+   CORE.toast(msg('Layout duplicated: ','Lámina duplicada: ','Prancha duplicada: ')+copy.name);
+  }catch(e){CORE.toast('LAYOUTCOPY: '+String(e?.message||e))}
+ });
+}
 Object.assign(EXT.commands,C);
+// Use the existing command finder, not an additional toolbar or search interface.
+function cadCommandFinderShortcut(ev){
+ if(ev.defaultPrevented||ev.repeat||ev.isComposing||ev.altKey||ev.shiftKey||!(ev.ctrlKey||ev.metaKey)||String(ev.key).toLowerCase()!=='k')return;
+ const active=document.activeElement;
+ if(active?.isContentEditable||active?.closest('textarea,input,select,[contenteditable="true"]'))return;
+ if(document.querySelector('dialog[open],.modal-backdrop.show,[aria-modal="true"]:not([hidden])'))return;
+ // The top finder can be intentionally hidden by the current interface.
+ const input=[$('command'),$('cadCommandSearch')].find(el=>el&&!el.disabled&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+ if(!input)return;
+ ev.preventDefault();input.focus();input.select();
+}
+document.addEventListener('keydown',cadCommandFinderShortcut);
+// The registry is shared with the existing finder. Add only implemented commands.
+if(typeof CAD_COMMANDS!=='undefined'&&Array.isArray(CAD_COMMANDS)){
+ for(const entry of [
+  ['LAYOUTCOPY','DUPLICARLAMINA','Duplicate active paper-space layout'],
+  ['PRECISIONCHECK','PRECISION / CONTROL1A1','Read-only model precision audit'],
+  ['DUPCHECK','REVISARDUPLICADOS','Find coincident lines'],
+  ['STATUS','ESTADO','Drawing status'],
+  ['CTB','PLUMAS / PLOTSTYLE','Edit color-dependent plot styles'],
+  ['HATCHEDIT','EDITARSOMBREADO','Edit hatch pattern'],
+  ['GALERIA','GALLERY','Architectural block gallery'],
+  ['BIMCSV','COMPUTO BIM','Export BIM quantities to CSV']
+ ])if(!CAD_COMMANDS.some(row=>row[0]===entry[0])&&typeof EXT.commands[entry[0]]==='function')CAD_COMMANDS.push(entry);
+}
 
 /* ---------- Shift + clic derecho: referencias a objetos ---------- */
 const OSN={END:'Punto final',MID:'Punto medio',INT:'Intersección',CENTER:'Centro',QUAD:'Cuadrante',TAN:'Tangente',PERP:'Perpendicular',NEAREST:'Cercano',POINT:'Vértice / nodo',EXT:'Extensión',PAR:'Paralelo'};

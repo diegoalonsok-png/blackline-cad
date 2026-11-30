@@ -132,7 +132,32 @@ function summarize(rows){
 function audit(rows){
  return rows.map(r=>{const issues=[];if(!r.level)issues.push('missing-level');if(!r.material&&r.class!=='Space'&&r.wallLayerStatus!=='matched')issues.push('missing-material');if(r.class==='Wall'&&(!r.heightM||r.quality!=='gross-guide'))issues.push('unmeasured-wall');if(r.quality==='invalid-computed-quantity'||r.quality==='conflicting-wall-metadata'||r.quality==='invalid-wall-guide')issues.push(r.quality);if(['Slab','Roof','Space'].includes(r.class)&&r.footprintM2==null&&r.netFootprintM2==null)issues.push('invalid-or-unsupported-footprint');if(r.class==='Wall'&&r.wallLayerStatus&& !['none','matched'].includes(r.wallLayerStatus))issues.push('wall-layers-'+r.wallLayerStatus);if(r.class==='Column'&&!r.heightM)issues.push('missing-column-height');if(r.class==='Slab'&&!r.heightM)issues.push('missing-slab-thickness');return {id:r.id,entityIds:r.entityIds,issues};}).filter(r=>r.issues.length);
 }
-const api={classes,groups,inventory,prepare,preparePatch,csv,summarize,audit,liveTotals,openingDimensions,scheduleOpenings,scheduleSpaces,scheduleCSV,filterRows,scheduleMaterials,parseWallLayers,wallLayerData};if(typeof module!=='undefined'&&module.exports)module.exports=api;
+// Read-only measurement readiness: missing values are never replaced with zero.
+function quantityReadiness(rows){
+ const base=new Map(audit(rows).map(r=>[r.id,r.issues]));
+ const details=[];
+ for(const r of rows){
+  const issues=new Set(base.get(r.id)||[]);
+  const measured=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+  let basis='metadata-only',ready=null;
+  if(r.class==='Wall'){
+   basis='gross-guide';ready=r.quality==='gross-guide'&&[r.lengthM,r.thicknessM,r.heightM,r.grossAreaM2,r.grossVolumeM3].every(measured);
+   if(!ready)issues.add('missing-or-invalid-gross-wall-quantity');
+  }else if(['Door','Window'].includes(r.class)){
+   basis='opening-width-height';ready=measured(r.widthM)&&measured(r.openingHeightM);
+   if(!measured(r.widthM))issues.add('missing-opening-width');
+   if(!measured(r.openingHeightM))issues.add('missing-opening-height');
+  }else if(['Space','Roof','Slab','Column'].includes(r.class)){
+   basis=['Slab','Column'].includes(r.class)?'prismatic-volume':'planar-area';
+   ready=measured(r.netFootprintM2??r.footprintM2);
+   if(!ready)issues.add('missing-footprint');
+   if(basis==='prismatic-volume'&&!measured(r.netVolumeM3??r.grossVolumeM3)){ready=false;issues.add('missing-prismatic-volume');}
+  }
+  details.push({id:r.id,entityIds:(r.entityIds||[]).join(';'),level:r.level,class:r.class,name:r.name,material:r.material,basis,measurement:ready===null?'not-assessed':ready?'measured':'incomplete',issues:[...issues].join(';')});
+ }
+ return details;
+}
+const api={classes,groups,inventory,prepare,preparePatch,csv,summarize,audit,quantityReadiness,liveTotals,openingDimensions,scheduleOpenings,scheduleSpaces,scheduleCSV,filterRows,scheduleMaterials,parseWallLayers,wallLayerData};if(typeof module!=='undefined'&&module.exports)module.exports=api;
 const core=root?.CAD2D_CORE,ext=root?.CAD2D_EXTENSIONS;if(!core||!ext)return;
 const rows=()=>inventory(core.state,core.U[core.state.unit]);
 function download(data,ext,mime){const blob=new Blob([data],{type:mime});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=String(core.state.file||'project').replace(/[\\/:*?"<>|]/g,'_')+'-BIM.'+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -142,6 +167,12 @@ function openCost(){if(core.blockEdit?.())return core.toast('Close block editor 
  const script=document.createElement('script');script.src='cad-bim-5d.js?v=20261130-v1';
  costModulePromise=new Promise((resolve,reject)=>{script.onload=()=>root.BlacklineBIM5D?resolve():reject(Error('BIM 5D initialization failed'));script.onerror=()=>reject(Error('BIM 5D unavailable'));document.head.append(script);});
  costModulePromise.then(()=>root.BlacklineBIM5D.open(scheduleMaterials(rows()),core.state.file,scheduleCSV)).catch(e=>{script.remove();core.toast(e.message);}).finally(()=>{costModulePromise=null;});
+}
+function exportQuantityReadiness(){
+ if(core.blockEdit?.())return core.toast('Close block editor before BIM quantity audit');
+ const details=quantityReadiness(rows());
+ download('\ufeff'+scheduleCSV(details,['id','entityIds','level','class','name','material','basis','measurement','issues']),'quantity-audit.csv','text/csv;charset=utf-8');
+ core.toast('BIM · '+details.filter(r=>r.measurement==='incomplete').length+' / '+details.filter(r=>r.measurement!=='not-assessed').length+' incomplete quantities');
 }
 function exportMaterials(){download('\ufeff'+scheduleCSV(scheduleMaterials(rows()),['level','class','material','basis','unit','part','count','measured','unmeasured','quantity']),'materials.csv','text/csv;charset=utf-8');}
 function exportOpenings(){download('\ufeff'+scheduleCSV(scheduleOpenings(rows()),['level','class','code','name','material','widthM','heightM','count','openingAreaM2']),'openings.csv','text/csv;charset=utf-8');}
@@ -169,6 +200,6 @@ function open(){if(core.blockEdit?.())return core.toast('Cerrá el editor de blo
  function tick(){if(!p.isConnected){clearInterval(timer);return;}if(core.blockEdit?.())return;try{const data=liveTotals(rows()),sig=JSON.stringify(data);if(sig===last)return;last=sig;out.replaceChildren();for(const [label,value] of [['Locales / Spaces',data.rooms+' ('+data.roomsMeasured+' medidos)'],['Superficie / Area',data.roomAreaM2.toFixed(2)+' m²'],['Muros / Walls',data.walls+' ('+data.wallsMeasured+' medidos)'],['Longitud / Length',data.wallLengthM.toFixed(2)+' m'],['Puertas / Doors',data.doors],['Ventanas / Windows',data.windows],['Aberturas con ancho / Measured widths',data.openingsMeasured]]){const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #52616c';const a=document.createElement('span'),b=document.createElement('b');a.textContent=label;b.textContent=value;row.append(a,b);out.append(row);}}catch(e){out.textContent=String(e.message||e);}}
  p.querySelector('[data-close]').onclick=()=>{clearInterval(timer);p.remove()};document.body.append(p);const timer=setInterval(tick,1000);tick();
  }
- const cmds={BIMLIVE:openLive,COMPUTOLIVE:openLive,BIM:open,BIMPROPERTIES:open,BIMPROPIEDADES:open,BIMSCHEDULE:open,BIMCSV:exportCSV,BIMJSON:exportJSON,BIMSUMMARY:exportSummary,BIMOPENINGS:exportOpenings,BIMSPACES:exportSpaces,BIMMATERIALS:exportMaterials,BIM5D:openCost,BIMCOST:openCost,BIMRESUMEN:exportSummary,BIMAUDIT:selectMissing,BIMAUDITAR:selectMissing};for(const [k,v] of Object.entries(cmds))if(!ext.commands[k])ext.commands[k]=v;
+ const cmds={BIMQACSV:exportQuantityReadiness,BIMCONTROL:exportQuantityReadiness,BIMLIVE:openLive,COMPUTOLIVE:openLive,BIM:open,BIMPROPERTIES:open,BIMPROPIEDADES:open,BIMSCHEDULE:open,BIMCSV:exportCSV,BIMJSON:exportJSON,BIMSUMMARY:exportSummary,BIMOPENINGS:exportOpenings,BIMSPACES:exportSpaces,BIMMATERIALS:exportMaterials,BIM5D:openCost,BIMCOST:openCost,BIMRESUMEN:exportSummary,BIMAUDIT:selectMissing,BIMAUDITAR:selectMissing};for(const [k,v] of Object.entries(cmds))if(!ext.commands[k])ext.commands[k]=v;
  core.ribbon.add('annotate','BIM',[{id:'blBimProps',label:'BIM',run:open},{id:'blBimLive',label:'BIM Live',run:openLive},{id:'blBimAudit',label:'BIM Audit',run:selectMissing},{id:'blBimCSV',label:'BIM CSV',run:exportCSV},{id:'blBim5D',label:'BIM 5D',run:openCost}]);core.ribbon.rebuild();root.BlacklineBIM=Object.freeze({...api,open,openLive,exportCSV,exportJSON,exportSummary,exportOpenings,exportSpaces,exportMaterials});
 })(typeof window!=='undefined'?window:globalThis);
