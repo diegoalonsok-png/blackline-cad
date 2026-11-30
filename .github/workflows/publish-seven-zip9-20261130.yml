@@ -1,0 +1,158 @@
+name: Publish 7 traced editable floors to ArqAssist R2
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-seven-zip9-20261130.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: architecture-r2-sync
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.ARCHITECTURE_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.ARCHITECTURE_R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      R2_BUCKET: ${{ vars.ARCHITECTURE_R2_BUCKET }}
+      AWS_DEFAULT_REGION: auto
+      MPLBACKEND: Agg
+      REQUIRE_ALL_READY: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install boto3 ezdxf shapely matplotlib Pillow
+      - name: Build and audit independent DXF blocks
+        run: |
+          python - <<'PY'
+          import os,math,json,zipfile,pathlib
+          import ezdxf
+          from shapely.geometry import box,LineString
+          from shapely.ops import unary_union
+          plans=json.loads("[[\"01\",\"Vivienda longitudinal con retranqueo y terraza\",\"house\",7.05,[30,58,265,482],[[103,60,263,60,5],[103,60,103,246,5],[103,279,103,310,5],[103,279,136,279,5],[136,279,136,319,5],[33,287,60,287,5],[33,287,33,480,5],[33,480,106,480,5],[106,480,106,456,5],[106,456,263,456,5],[263,60,263,456,5],[181,60,181,274,4],[181,274,263,274,4],[103,120,149,120,3],[149,120,149,243,3],[103,153,149,153,3],[103,225,149,225,3],[181,196,263,196,3],[33,350,137,350,3],[72,350,72,365,3],[105,365,137,365,3],[137,319,137,456,4],[33,412,105,412,3],[105,365,105,456,3],[136,320,181,320,3]],[[114,60,139,60],[200,60,249,60],[263,81,263,170],[263,177,263,237],[263,291,263,322],[263,347,263,421],[202,456,244,456],[48,480,91,480],[33,427,33,466],[33,368,33,393],[33,300,33,342]],[[149,125,149,151,-1],[149,156,149,182,-1],[181,133,181,158,1],[181,198,181,223,1],[103,249,103,277,-1],[137,283,137,308,1],[72,350,99,350,1],[105,385,105,410,-1],[137,323,137,349,-1],[181,274,205,274,-1],[105,434,105,455,1]],[[\"CAMA\",108,68,135,112],[\"CAMA\",198,91,244,151],[\"CAMA\",193,206,243,250],[\"INODORO\",109,125,124,145],[\"LAVATORIO\",130,125,143,145],[\"DUCHA\",106,158,144,179],[\"BANERA\",108,181,143,221],[\"CAMA\",38,418,81,450,90],[\"INODORO\",111,369,126,388],[\"LAVATORIO\",116,390,132,407],[\"DUCHA\",109,413,132,447],[\"MESADA\",39,294,52,346],[\"COCINA\",40,317,51,329],[\"BACHA\",41,333,52,345],[\"SOFA\",181,289,241,310],[\"MESA\",185,323,244,340],[\"MESA\",183,378,232,403],[\"SILLA\",180,371,193,379],[\"SILLA\",200,371,213,379],[\"SILLA\",220,371,233,379],[\"SILLA\",180,404,193,412],[\"SILLA\",200,404,213,412],[\"SILLA\",220,404,233,412],[\"PLACARD\",153,153,169,237],[\"DECK\",269,63,309,499],[\"DECK\",112,460,268,499]],0],[\"02\",\"Casa de dos alas con dormitorio en diagonal\",\"house\",7.524,[71,96,269,583],[[149,115,244,115,7],[149,115,149,270,5],[265,99,265,386,9],[147,290,73,499,5],[73,499,141,523,6],[142,581,236,322,9],[147,290,212,314,4],[128,343,195,363,4],[111,389,175,412,4],[94,433,160,456,4],[140,394,123,441,3],[172,416,160,455,3],[149,270,195,270,4],[239,201,239,270,3],[208,201,239,201,3]],[[161,119,231,119],[149,135,149,199],[149,219,149,250],[138,313,132,331],[119,355,113,373],[101,404,96,421],[83,451,77,484],[153,501,166,467]],[[149,250,149,270,1],[202,309,212,314,-1],[188,343,181,360,1],[171,393,164,411,1],[160,434,153,451,1],[117,400,111,417,-1]],[[\"SOFA\",174,146,188,177],[\"SOFA\",217,146,232,177],[\"MESA\",169,218,190,252],[\"SILLA\",162,222,170,236],[\"SILLA\",190,222,198,236],[\"SILLA\",162,239,170,252],[\"SILLA\",190,239,198,252],[\"MESADA\",225,204,237,266],[\"COCINA\",225,229,237,244],[\"BACHA\",211,204,225,216],[\"CAMA\",150,312,180,341,-20],[\"CAMA\",129,358,160,386,-20],[\"CAMA\",103,462,137,493,-20],[\"INODORO\",108,402,120,419,-20],[\"LAVATORIO\",128,408,138,421,-20],[\"INODORO\",144,427,154,440,-20],[\"DUCHA\",140,438,158,451,-20],[\"ESCALERA\",169,271,209,308],[\"DECK\",103,116,147,269]],0],[\"03\",\"Vivienda en abanico con patio y garaje\",\"house\",14.100000000000001,[61,244,343,491],[[254,244,342,279,5],[342,279,274,434,5],[274,434,252,491,4],[252,491,238,491,3],[238,491,238,442,3],[238,442,274,434,4],[254,244,223,324,4],[223,324,258,332,4],[258,332,290,256,4],[274,294,329,315,3],[266,324,317,344,3],[258,349,305,368,3],[251,367,291,382,3],[244,400,278,411,3],[61,403,75,453,5],[61,403,235,365,5],[75,453,247,420,5],[247,420,254,402,4],[88,397,99,449,3],[119,391,131,443,3],[151,384,163,436,3],[76,454,84,491,3],[84,491,120,491,3],[120,491,120,446,3]],[[266,249,285,257],[302,264,326,273],[330,302,324,316],[317,335,311,348],[304,365,299,378],[82,407,88,429],[102,398,115,395],[132,392,145,389],[169,385,184,381],[186,433,212,428],[214,371,231,367]],[[254,319,259,306,1],[282,313,289,296,-1],[266,347,273,331,1],[259,369,265,355,1],[244,385,250,369,1],[99,434,96,419,-1],[131,427,128,414,-1],[162,420,159,405,-1],[238,442,250,440,1]],[[\"CAMA\",246,259,266,285,-22],[\"CAMA\",299,277,322,303,-22],[\"CAMA\",238,292,256,316,-22],[\"CAMA\",286,316,308,339,-22],[\"CAMA\",104,411,120,436,12],[\"CAMA\",134,406,150,430,12],[\"CAMA\",165,399,181,423,12],[\"INODORO\",274,348,282,359,-22],[\"LAVATORIO\",287,354,297,362,-22],[\"DUCHA\",264,371,277,386,-22],[\"INODORO\",253,379,264,391,-22],[\"LAVATORIO\",261,393,273,400,-22],[\"MESADA\",224,335,248,344,-22],[\"MESA\",216,354,248,368,-22],[\"SOFA\",207,392,230,409,12],[\"MESA\",179,399,195,411,12],[\"AUTO\",201,444,219,482],[\"DECK\",123,451,196,489]],0],[\"04\",\"Casa angular con dos cocheras y terraza\",\"house\",14.025,[91,98,346,314],[[91,198,222,198,4],[91,198,91,254,4],[91,254,234,254,4],[234,254,264,201,5],[264,201,307,126,5],[307,126,258,98,4],[258,98,229,151,4],[229,151,201,132,4],[201,132,197,140,4],[229,151,221,165,3],[241,152,281,175,3],[280,137,267,160,3],[152,210,152,254,3],[152,210,170,210,3],[170,210,170,254,3],[244,236,267,249,3],[253,221,275,233,3],[269,205,346,250,4],[346,250,339,314,4],[339,314,268,272,4]],[[93,198,138,198],[161,198,195,198],[94,254,146,254],[176,254,229,254],[262,100,282,112],[296,120,305,126],[300,139,293,151],[280,175,271,190]],[[152,226,152,242,1],[170,227,170,245,-1],[241,152,251,158,1],[273,163,282,168,-1],[248,238,258,244,1],[264,225,273,230,1]],[[\"CAMA\",106,212,129,236],[\"INODORO\",156,229,167,240],[\"LAVATORIO\",155,213,166,224],[\"DUCHA\",155,243,167,251],[\"CAMA\",258,124,277,151,-30],[\"INODORO\",286,135,295,145,-30],[\"LAVATORIO\",281,151,289,158,-30],[\"DUCHA\",274,159,284,171,-30],[\"SOFA\",174,216,190,240],[\"MESA\",194,220,213,236],[\"SILLON\",212,207,222,217],[\"MESADA\",219,185,255,194,-30],[\"COCINA\",235,188,246,199,-30],[\"BACHA\",221,182,233,192,-30],[\"INODORO\",255,230,263,239,-30],[\"LAVATORIO\",263,235,270,244,-30],[\"AUTO\",278,230,297,272,-8],[\"AUTO\",302,245,322,286,-8]],0],[\"05\",\"Casa con dos patios y garaje triple\",\"house\",12.212,[47,55,331,477],[[132,57,331,57,5],[132,57,132,137,5],[132,137,72,137,5],[72,137,72,223,5],[72,223,148,223,5],[137,223,137,280,5],[48,280,144,280,5],[48,280,48,475,5],[48,310,90,310,4],[106,310,106,340,4],[106,340,143,340,4],[143,310,143,373,4],[48,373,143,373,5],[106,355,106,373,3],[143,340,187,340,4],[187,309,187,401,5],[187,309,196,309,4],[196,137,196,287,5],[176,137,196,137,4],[171,223,171,287,4],[171,287,196,287,4],[171,251,196,251,3],[224,137,242,137,5],[224,137,224,231,5],[224,231,331,231,5],[331,57,331,231,5],[242,231,242,295,5],[242,295,323,295,5],[323,295,323,340,5],[243,340,331,340,5],[243,340,243,435,5],[331,340,331,435,5],[243,435,331,435,5],[187,372,207,372,4]],[[146,57,185,57],[210,57,250,57],[274,57,312,57],[331,145,331,170],[331,178,331,222],[247,231,310,231],[267,295,288,295],[310,295,319,295],[246,350,246,379],[331,353,331,424],[258,435,291,435],[72,155,72,193],[48,326,48,346],[48,387,48,455]],[[145,137,175,137,1],[90,137,113,137,1],[148,223,171,223,-1],[196,231,196,250,1],[171,252,171,272,-1],[224,172,224,207,1],[242,137,265,137,1],[143,318,143,339,1],[143,345,164,345,-1],[187,350,207,350,1],[207,372,228,372,-1],[243,340,263,340,-1]],[[\"MESA\",154,77,197,101],[\"SILLA\",157,69,167,78],[\"SILLA\",170,69,180,78],[\"SILLA\",184,69,194,78],[\"SILLA\",157,101,167,110],[\"SILLA\",170,101,180,110],[\"SILLA\",184,101,194,110],[\"SOFA\",247,69,260,127],[\"SOFA\",265,116,308,129],[\"MESA\",276,79,295,109],[\"MESADA\",78,150,86,213],[\"BACHA\",77,154,88,169],[\"COCINA\",77,191,88,204],[\"MESA\",107,170,166,195],[\"SILLA\",122,161,133,172],[\"SILLA\",142,161,153,172],[\"SILLA\",122,192,133,202],[\"SILLA\",142,192,153,202],[\"SOFA\",289,155,308,207],[\"SOFA\",239,207,283,222],[\"MESA_REDONDA\",243,153,265,178],[\"INODORO\",180,266,192,282],[\"LAVATORIO\",175,253,187,264],[\"DUCHA\",175,225,192,244],[\"CAMA\",54,319,96,354,90],[\"INODORO\",128,353,139,367],[\"LAVATORIO\",108,354,123,366],[\"DUCHA\",107,314,139,334],[\"MESA\",275,365,300,386],[\"SOFA\",250,394,265,420],[\"AUTO\",62,389,92,469],[\"AUTO\",100,389,130,469],[\"AUTO\",138,389,168,469],[\"ESCALERA\",194,411,234,475]],0],[\"06\",\"Vivienda lineal con patios y cochera doble\",\"house\",12.16,[34,17,338,520],[[151,18,315,18,5],[151,18,151,254,5],[151,254,226,254,4],[315,18,315,116,5],[249,116,315,116,5],[252,18,252,99,4],[252,51,315,51,3],[151,82,226,82,4],[226,82,226,116,3],[151,148,196,148,4],[196,148,196,193,4],[151,183,196,183,3],[212,136,226,136,3],[226,136,226,194,3],[212,136,212,194,3],[212,194,226,194,3],[255,116,255,215,4],[303,116,303,247,4],[248,215,303,215,4],[248,215,248,247,4],[248,247,338,247,4],[248,247,248,304,4],[294,247,294,306,4],[103,306,226,306,5],[103,306,103,398,5],[103,398,304,398,5],[248,306,303,306,5],[303,306,303,398,5],[34,423,106,423,4],[34,423,34,456,4],[34,456,126,456,4],[106,423,106,456,3],[126,398,126,456,4],[195,435,217,435,4],[195,435,195,520,4],[195,520,217,520,4]],[[151,22,151,51],[151,89,151,122],[151,201,151,237],[254,18,269,18],[315,60,315,99],[255,130,255,191],[303,125,303,205],[103,323,103,374],[152,306,205,306],[103,398,152,398],[175,398,236,398],[303,319,303,383],[34,438,34,452]],[[226,99,226,119,-1],[252,40,252,52,-1],[252,99,270,99,1],[196,153,196,169,1],[151,190,169,190,-1],[248,218,248,240,-1],[294,274,294,295,-1],[248,308,248,328,-1],[303,377,303,397,1],[106,442,124,442,1]],[[\"CAMA\",179,24,218,60],[\"CAMA\",170,93,204,121],[\"CAMA\",269,65,298,98],[\"CAMA\",169,215,205,247],[\"INODORO\",280,20,289,34],[\"BIDE\",291,20,300,34],[\"LAVATORIO\",256,22,273,37],[\"INODORO\",171,165,179,178],[\"BIDE\",181,165,190,178],[\"LAVATORIO\",155,154,167,170],[\"DUCHA\",155,149,171,163],[\"INODORO\",287,231,298,243],[\"LAVATORIO\",278,217,289,228],[\"SOFA\",117,326,160,343],[\"SILLON\",106,342,123,358],[\"MESA\",130,346,149,365],[\"SILLON\",155,348,172,365],[\"MESA\",188,340,232,362],[\"SILLA\",190,332,201,341],[\"SILLA\",205,332,216,341],[\"SILLA\",220,332,231,341],[\"SILLA\",190,363,201,373],[\"SILLA\",205,363,216,373],[\"SILLA\",220,363,231,373],[\"MESADA\",281,312,299,382],[\"BACHA\",283,325,298,342],[\"COCINA\",284,355,298,369],[\"MESA\",256,337,273,374],[\"AUTO\",240,427,311,459,90],[\"AUTO\",240,477,311,509,90],[\"INODORO\",113,443,122,454],[\"LAVATORIO\",109,426,121,437],[\"MESADA\",36,425,74,441],[\"BACHA\",79,425,101,440],[\"ESCALERA\",343,252,385,303]],0],[\"07\",\"Casa en V con terraza y sala integrada\",\"house\",12.87,[38,38,324,385],[[167,38,38,285,5],[38,285,112,325,5],[112,325,210,133,5],[241,77,196,166,5],[167,38,241,77,4],[154,61,229,102,4],[119,127,177,158,3],[105,155,160,184,4],[90,184,146,214,4],[77,212,132,242,4],[160,184,179,148,3],[146,214,160,184,3],[132,242,145,215,3],[210,133,239,149,4],[239,149,324,149,5],[324,149,324,385,5],[239,149,239,385,5],[239,385,324,385,5],[261,157,261,199,3],[261,199,277,199,3],[155,245,239,245,4],[180,196,238,225,3]],[[148,72,131,105],[221,105,210,127],[111,134,101,151],[95,161,89,176],[76,197,70,208],[62,237,47,267],[113,310,124,291],[263,149,301,149],[324,162,324,210],[324,261,324,331],[255,385,310,385],[239,249,239,331]],[[172,158,160,181,1],[146,211,137,230,-1],[132,241,122,262,1],[180,196,196,204,-1],[214,221,231,230,1],[239,199,239,221,1],[239,339,239,363,-1]],[[\"CAMA\",165,83,202,120,-28],[\"CAMA\",59,254,97,289,-28],[\"INODORO\",103,182,115,197,-28],[\"LAVATORIO\",114,184,126,196,-28],[\"DUCHA\",91,192,108,210,-28],[\"INODORO\",123,198,136,211,-28],[\"LAVATORIO\",112,213,124,225,-28],[\"DUCHA\",95,216,112,232,-28],[\"PLACARD\",121,138,164,150,-28],[\"PLACARD\",82,226,124,239,-28],[\"MESADA\",305,154,320,215],[\"COCINA\",307,169,319,182],[\"BACHA\",307,194,319,208],[\"MESA\",259,259,307,284],[\"SILLA\",262,251,274,260],[\"SILLA\",278,251,290,260],[\"SILLA\",294,251,306,260],[\"SILLA\",262,285,274,294],[\"SILLA\",278,285,290,294],[\"SILLA\",294,285,306,294],[\"SOFA\",261,312,313,334],[\"MESA\",268,337,304,351],[\"DECK\",135,385,238,490]],0]]")
+          sources=["3904ce70cd645d07648aaf4cf4f90a56","329c24c6649e7452dcebfb6019de6aab","4085751e6d298c9354b9656dff680476","b3e509c391e2b6b38b5233ab3fc01b25","23ea86d68bf063ff90f21eb861609c8c","7b670e57a3bcc3792bdbbd20235a3d6f","99af719a0cabddab0d260f40abff6596"]
+          layers={"MUROS":7,"PUERTAS":3,"VENTANAS":4,"SANITARIOS":5,"MOBILIARIO":8,"COCINA":2,"EXTERIOR":9}
+          san={"INODORO","BIDE","LAVATORIO","BANERA","DUCHA"}
+          kit={"BACHA","COCINA","MESADA","HELADERA","LAVARROPAS"}
+          def outline(b,x1,y1,x2,y2):
+              b.add_lwpolyline([(x1,y1),(x2,y1),(x2,y2),(x1,y2)],close=True)
+          def ln(b,a,c): b.add_line(a,c)
+          def oval(b,x,y,rx,ry):
+              if rx>=ry:b.add_ellipse((x,y),major_axis=(rx,0),ratio=ry/rx)
+              else:b.add_ellipse((x,y),major_axis=(0,ry),ratio=rx/ry)
+          def makeblock(d,n):
+              b=d.blocks.new(n)
+              if n=="PUERTA":
+                  ln(b,(0,0),(0,1)); b.add_arc((0,0),1,0,90)
+              elif n=="PUERTA_CORREDIZA":
+                  outline(b,0,-.5,1,.5);outline(b,.03,-.22,.53,.22);outline(b,.47,-.38,.97,.06)
+              elif n=="VENTANA":
+                  outline(b,0,-.5,1,.5);ln(b,(0,0),(1,0));ln(b,(.5,-.5),(.5,.5))
+              elif n=="INODORO":
+                  outline(b,.12,0,.88,.23);oval(b,.5,.57,.38,.40);oval(b,.5,.57,.25,.29)
+              elif n=="BIDE":
+                  oval(b,.5,.5,.39,.47);oval(b,.5,.5,.25,.32);b.add_circle((.5,.15),.035)
+              elif n in ("LAVATORIO","BACHA"):
+                  outline(b,0,0,1,1);oval(b,.5,.53,.39,.36);b.add_circle((.5,.12),.04)
+              elif n=="BANERA":
+                  outline(b,0,0,1,1);oval(b,.5,.5,.42,.46);b.add_circle((.5,.17),.035)
+              elif n=="DUCHA":
+                  outline(b,0,0,1,1);ln(b,(0,0),(1,1));ln(b,(0,1),(1,0));b.add_circle((.5,.5),.05)
+              elif n=="COCINA":
+                  outline(b,0,0,1,1)
+                  for x in (.27,.73):
+                      for y in (.27,.73): b.add_circle((x,y),.17)
+              elif n=="CAMA":
+                  outline(b,0,0,1,1);outline(b,.06,.04,.47,.23);outline(b,.53,.04,.94,.23);ln(b,(0,.29),(1,.29));ln(b,(.75,.29),(1,.48))
+              elif n=="SOFA":
+                  outline(b,0,0,1,1);outline(b,.12,.08,.88,.92);ln(b,(.12,.5),(.88,.5));ln(b,(.8,.08),(.8,.92))
+              elif n in ("SILLA","SILLON"):
+                  outline(b,.05,.05,.95,.95);outline(b,.15,.2,.85,.85)
+              elif n=="MESA_REDONDA":
+                  oval(b,.5,.5,.48,.48)
+              elif n=="PLACARD":
+                  outline(b,0,0,1,1);ln(b,(0,0),(1,1));ln(b,(0,1),(1,0))
+              elif n=="LAVARROPAS":
+                  outline(b,0,0,1,1);b.add_circle((.5,.5),.35)
+              elif n=="ESCALERA":
+                  outline(b,0,0,1,1)
+                  for j in range(1,12):ln(b,(0,j/12),(1,j/12))
+                  ln(b,(.5,.1),(.5,.9));ln(b,(.5,.9),(.35,.75));ln(b,(.5,.9),(.65,.75))
+              elif n=="AUTO":
+                  outline(b,.05,0,.95,1);outline(b,.15,.23,.85,.72);ln(b,(.15,.38),(.85,.38));ln(b,(.15,.65),(.85,.65))
+              else: outline(b,0,0,1,1)
+              return b
+          
+          layers["ESCALERAS"]=6
+          out=pathlib.Path(os.environ["RUNNER_TEMP"]); pack=out/"planos-zip9-20261130.zip";rows=[]
+          with zipfile.ZipFile(pack,"w",zipfile.ZIP_DEFLATED) as z:
+              for i,(slug,name,category,width,bounds,walls,windows,doors,fixtures,height) in enumerate(plans):
+                  x0,y0,x1,y1=bounds;sx=width/(x1-x0);sy=height/(y1-y0) if height else sx
+                  def pt(x,y):return ((x-x0)*sx,(y1-y)*sy)
+                  d=ezdxf.new("R2010");d.units=6;d.header["$MEASUREMENT"]=1
+                  for n,c in layers.items():d.layers.new(n,dxfattribs={"color":c})
+                  m=d.modelspace()
+                  # Union wall bands to eliminate doubled corners. Cut all window and door openings before drawing.
+                  geoms=[]
+                  for ax,ay,bx,by,t in walls:
+                      a=pt(ax,ay);b=pt(bx,by)
+                      geoms.append(LineString([a,b]).buffer(t*(sy if ay==by else sx)/2,cap_style=3,join_style=2))
+                  u=unary_union(geoms)
+                  for ax,ay,bx,by,*rest in windows+doors:
+                      a=pt(ax,ay);b=pt(bx,by)
+                      # Thickness of intersecting collinear wall, plus a very small margin.
+                      thick=max([t*sx for wx,wy,vx,vy,t in walls if LineString([pt(wx,wy),pt(vx,vy)]).distance(LineString([a,b]).interpolate(.5,normalized=True)) < t*sx/2+.015] or [.12])
+                      u=u.difference(LineString([a,b]).buffer(thick/2+.002,cap_style=2))
+                  assert u.is_valid and not u.is_empty
+                  for g in ([u] if u.geom_type=="Polygon" else u.geoms):
+                      if g.geom_type!="Polygon":continue
+                      for ring in [g.exterior,*g.interiors]:m.add_lwpolyline(list(ring.coords)[:-1],close=True,dxfattribs={"layer":"MUROS"})
+                  makeblock(d,"VENTANA");makeblock(d,"PUERTA")
+                  for ax,ay,bx,by in windows:
+                      a=pt(ax,ay);b=pt(bx,by);dx=b[0]-a[0];dy=b[1]-a[1]
+                      m.add_blockref("VENTANA",a,dxfattribs={"layer":"VENTANAS","xscale":math.hypot(dx,dy),"yscale":.12,"rotation":math.degrees(math.atan2(dy,dx))})
+                  for ax,ay,bx,by,sign in doors:
+                      a=pt(ax,ay);b=pt(bx,by);dx=b[0]-a[0];dy=b[1]-a[1];r=math.hypot(dx,dy)
+                      m.add_blockref("PUERTA",a,dxfattribs={"layer":"PUERTAS","xscale":r,"yscale":-sign*r,"rotation":math.degrees(math.atan2(dy,dx))})
+                  for n,ax,ay,bx,by,*rot in fixtures:
+                      a=pt(ax,by);b=pt(bx,ay);w=b[0]-a[0];h=b[1]-a[1];assert w>0 and h>0
+                      if n=="DECK":
+                          m.add_lwpolyline([a,(b[0],a[1]),b,(a[0],b[1])],close=True,dxfattribs={"layer":"EXTERIOR"});continue
+                      if n not in d.blocks:makeblock(d,n)
+                      angle=rot[0] if rot else 0
+                      if angle:
+                          theta=math.radians(angle);cx=(a[0]+b[0])/2;cy=(a[1]+b[1])/2
+                          a=(cx-(w*math.cos(theta)-h*math.sin(theta))/2,cy-(w*math.sin(theta)+h*math.cos(theta))/2)
+                      m.add_blockref(n,a,dxfattribs={"layer":"SANITARIOS" if n in san else "COCINA" if n in kit else "ESCALERAS" if n=="ESCALERA" else "MOBILIARIO","xscale":w,"yscale":h,"rotation":angle})
+                  expected=len(windows)+len(doors)+sum(f[0]!="DECK" for f in fixtures)
+                  f=out/(slug+".dxf");d.saveas(f);check=ezdxf.readfile(f)
+                  assert not check.audit().errors and len(check.modelspace().query("INSERT"))==expected
+                  ident="planos-20261130-zip9-"+slug
+                  rows.append({"id":ident,"name":name,"category":"house","category_title":"House plans","tags":["house","planta","editable","DXF","referencia","proyecto-"+slug.split("-")[0],"escala estimada no verificada","trazado manual aproximado","source-jpg-"+sources[i]],"dwg":"dwg/"+f.name})
+                  z.write(f,"blackline_ready/dwg/"+f.name)
+                  print(ident,expected,"INSERT audit OK",flush=True)
+              z.writestr("blackline_ready/manifests/block_catalog.json",json.dumps({"items":rows},ensure_ascii=False))
+          with open(os.environ["GITHUB_ENV"],"a") as f:f.write("PACKAGE_FILE="+str(pack)+"\n")
+          PY
+      - name: Publish using existing R2 catalogue importer
+        run: python scripts/import-r2-cad-blocks.py
+      - name: Verify seven R2 entries and actual objects
+        run: |
+          python - <<'PY'
+          import boto3,os,json,zipfile
+          bucket=os.environ['R2_BUCKET'];assert bucket=='blackline-cad-library'
+          s3=boto3.client('s3',endpoint_url='https://'+os.environ['R2_ACCOUNT']+'.r2.cloudflarestorage.com')
+          with zipfile.ZipFile(os.environ['PACKAGE_FILE']) as z:
+              ids={r['id'] for r in json.loads(z.read('blackline_ready/manifests/block_catalog.json'))['items']}
+          rows=json.loads(s3.get_object(Bucket=bucket,Key='assets/user-cad/v1/catalog.json')['Body'].read())['items']
+          ready={r['id']:r for r in rows if r['id'] in ids and r.get('status')=='ready'}
+          assert len(ids)==7 and set(ready)==ids
+          for r in ready.values():
+              for field in ('dxf','preview'): assert s3.head_object(Bucket=bucket,Key=r[field])['ContentLength']>0
+          print('7/7 DXF and previews verified in R2')
+          PY
