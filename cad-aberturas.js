@@ -31,7 +31,7 @@ function openingInfo(e){
  // Native DXF imports from ArqAssist's traced/compact plan packages use a
  // normalized swing symbol: origin hinge, unit-radius quarter arc and leaf.
  // Validate the geometry before transferring it to the opening editor.
- const simple=/^(?:DOOR_SWING|PUERTA|SWING_DOOR)(?: \\(\\d+\\))?$/i.test(e.blockName);
+ const simple=/^(?:DOOR_SWING|PUERTA|SWING_DOOR)(?: \(\d+\))?$/i.test(e.blockName);
  if(simple){
   const entities=def.entities||[],arcs=entities.filter(q=>q.type==='arc');
   if(arcs.length!==1)return null;
