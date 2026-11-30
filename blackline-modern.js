@@ -229,6 +229,26 @@ requestAnimationFrame(requestResize);
  }
 
 
+
+ // Install occupies the existing free space; never shrink neighboring controls.
+ if(brandbar&&vitruvia&&!document.getElementById('cadDesktopInstall')){
+  const install=document.createElement('button');
+  install.id='cadDesktopInstall';install.type='button';install.className='btn slim';
+  install.textContent='Install';install.title='Install CAD2D3D on your computer';
+  install.style.cssText='flex:0 0 auto;white-space:nowrap';
+  install.addEventListener('click',()=>window.open('https://blackline-cad.org/instalar','_blank','noopener'));
+  vitruvia.before(install);
+ }
+ // Use the existing Blackline cube artwork on the 3D tab, preserving the tab and its handler.
+ const decorate3D=()=>{
+  const tab=[...document.querySelectorAll('#tabs .tab,.tabbar button')].find(el=>el.dataset.tab==='3d'||el.textContent.trim()==='3D'||el.dataset.blCube==='1');
+  const cube=document.querySelector('.brandbar .mark svg');
+  if(!tab||!cube||tab.dataset.blCube==='1')return;
+  tab.dataset.blCube='1';tab.setAttribute('aria-label','3D');tab.title='3D';
+  const icon=cube.cloneNode(true);icon.removeAttribute('class');icon.style.cssText='width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;flex-shrink:0;pointer-events:none';
+  tab.replaceChildren(icon);
+ };
+ decorate3D();
  // Always open in dark mode, while allowing a temporary light theme during the session.
  apply('dark',saved==='light');
 })();
