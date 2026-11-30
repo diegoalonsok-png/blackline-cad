@@ -1065,7 +1065,7 @@ function mixedHouse(raw){
  const suite=s.match(/\b(\d+|un|una)\s+(?:bano\s+)?en suite\b/);
  const hasPool=/\b(?:pileta|piscina|pool)\b/.test(s);
  if(!amb&&!suite&&!hasPool)return null;
- if(/\b\d+(?:[.,]\d+)?\s*(?:m2|m²|mts2|metros cuadrados)\b/.test(s))throw Error('Programa mixto: todavía no se ajusta a una superficie total objetivo; no se ignorará la superficie.');
+ if(/\b\d+(?:[.,]\d+)?\s*(?:m2|m²|mts2|metros cuadrados)\b/.test(s))throw Error('Programa mixto: todavía no se ajusta a una superficie total objetivo; las restricciones no se omitirán.');
  if(!/\b(?:living|salon|estar)\b/.test(s)||!/\bbanos?\b/.test(s))return null;
  // Other site constraints are not silently dropped.
  if(/\b(?:cochera|garage|garaje|patio central|lavadero|planta alta|dos plantas|vestidor|terreno|lote|escalera|variantes|alternativas|cortes|fachadas)\b/.test(s))throw Error('Programa mixto: todavía no se admiten esas restricciones adicionales.');
