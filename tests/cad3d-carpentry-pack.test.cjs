@@ -3,7 +3,7 @@ const source=fs.readFileSync('cad3d-lab.js','utf8');
 const extract=(a,b)=>{const x=source.indexOf(a),y=source.indexOf(b,x+a.length);assert(x>=0&&y>x,a);return source.slice(x,y)};
 const ctx={clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),Math,Number,String,escapeHtml:String};
 vm.createContext(ctx);
-vm.runInContext(extract('const ARCH_STYLES=','/* Independent parametric leaf specification')+'\n'+extract('function cad3DOpeningDefaults','/* Component presets remain parametric')+'\n'+extract('function cad3DCarpentryFinish','/* Build a true miter')+'\n'+extract('function cad3dCatalogPreview','function renderArchPalette')+'\nthis.styles=ARCH_STYLES;',ctx);
+vm.runInContext(extract('const ARCH_STYLES=','/* Independent parametric leaf specification')+'\n'+extract('function cad3DOpeningDefaults','/* Component presets remain parametric')+'\n'+extract('function cad3DGlazingPattern','/* Build a true miter')+'\n'+extract('function cad3dCatalogPreview','function renderArchPalette')+'\nthis.styles=ARCH_STYLES;',ctx);
 test('24 new unique models augment the original architecture catalogue',()=>{
  assert.doesNotThrow(()=>new vm.Script(source));
  for(const kind of ['door','window']){
