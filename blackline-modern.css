@@ -450,3 +450,11 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
  .app.blackline-modern #cadQuickBar button:not(.qb-handle){width:48px!important;height:48px!important}
  .app.blackline-modern #cadQuickBar svg{width:29px!important;height:29px!important}
 }
+
+/* Keep both informational labels clear of the vertical tool rail at every viewport. */
+.app.blackline-modern #canvasWrap .canvas-overlay,
+.app.blackline-modern #canvasWrap #modelScaleBadge,
+.app.blackline-modern .workspace .canvas-overlay,
+.app.blackline-modern .workspace #modelScaleBadge,
+.app.blackline-modern .canvas-overlay,
+.app.blackline-modern #modelScaleBadge{left:110px!important;margin-left:0!important}
