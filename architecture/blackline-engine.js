@@ -645,14 +645,14 @@ function compoundPlan(spec){
   }else{
    const bedrooms=Array.from({length:spec.bedrooms},(_,i)=>fixture('bed'+i,'bedroom',spec.bedroomSize));
    const bath=fixture('sharedbath','bathroom',spec.bathSize);
-   const north=[...bedrooms];north.splice(v%3===0?north.length:v%3===1?0:Math.floor(north.length/2),0,bath);
+   const north=[...bedrooms];if(!spec.extended||spec.baths>spec.suites)north.splice(spec.extended?north.length:v%3===0?north.length:v%3===1?0:Math.floor(north.length/2),0,bath);
    const south=[fixture('living','living',spec.livingSize),fixture('kitchen','kitchen',spec.kitchenSize)];
-   if(spec.service)south.push(fixture('service','bathroom',spec.serviceSize,['toilet','basin']));
-   if(v%2)south.reverse();
+   if(spec.extended){for(let j=0;j<spec.baths-spec.suites-1;j++)south.push(fixture('bath-extra'+j,'bathroom',spec.bathSize));}else if(spec.service)south.push(fixture('service','bathroom',spec.serviceSize,['toilet','basin']));
+   if(v%2&&!spec.extended)south.reverse();
    const cy=passage+t;
    for(const [list,side] of [[north,'S'],[south,'N']]){
     let x=0;
-    for(const item of list){const [w,d]=item.size;const room=makeRoom(item.id,item.kind,x,side==='S'?cy:-d-t,w,d,side,item.items);out.connections.push({from:prefix+'hall',to:room.id,private:false});x+=w+t;}
+    for(const item of list){const [w,d]=item.size;const room=makeRoom(item.id,item.kind,x,side==='S'?cy:-d-t,w,d,side,item.items);out.connections.push({from:prefix+'hall',to:room.id,private:false});if(spec.extended&&item.id==='bed0'&&spec.suites){const bedSpec=roomSpecs.at(-1),[bw,bd]=spec.bathSize;const suiteW=Math.min(w,bw),suiteDepth=bd,center=suiteW/2;bedSpec.exitX=center;bedSpec.sideWindow=true;const suite=makeRoom('suite0','bathroom',x,cy+d+t,suiteW,suiteDepth,'S',DEFAULT.bathroom[2]);roomSpecs.at(-1).entryX=center;out.connections.push({from:room.id,to:suite.id,private:true});}x+=w+t;}
     total=Math.max(total,x);
    }
    rects.push({x:0,y:0,X:total,Y:cy});
@@ -673,7 +673,7 @@ function compoundPlan(spec){
    const cy=reverse?Y:y,wy=reverse?y:Y;
    requests.push({kind:'swing-door',a:reverse?[X,cy]:[x,cy],b:reverse?[x,cy]:[X,cy],center:[reverse?X-t/2-entry:x+t/2+entry,cy],width:door,...(entryX==null?{}:{connection:room.id})});
    if(sideWindow)requests.push({kind:'framed-window',a:[x,y],b:[x,Y],center:[x,(y+Y)/2],width:Math.min(1.5,d-.35)});
-   else requests.push({kind:'framed-window',a:[x,wy],b:[X,wy],center:[(x+X)/2,wy],width:Math.min(room.kind==='bathroom'?.8:1.5,w-.35)});
+   else requests.push({kind:'framed-window',a:[x,wy],b:[X,wy],center:[(x+X)/2,wy],width:Math.min(room.kind==='bathroom'?.8:spec.extended&&spec.pool&&room.kind==='living'?5:1.5,w-.35)});
   }
   for(const {x,y,X,Y} of rects)raw.push([[x,y],[X,y]],[[x,Y],[X,Y]],[[x,y],[x,Y]],[[X,y],[X,Y]]);
   // Split shared boundaries at every vertex; do not duplicate a wall.
@@ -701,7 +701,7 @@ function compoundPlan(spec){
   out.variants.push({id:'v'+v,number:v+1});
   dx+=total+2;
  }
- if(spec.kind==='compound_linked_pair')out.strictHouseTopology=true;
+ if(spec.kind==='compound_linked_pair'||spec.extended)out.strictHouseTopology=true;
  out.warning='APROXIMACIÓN: '+[...notes].join(' ');
  out.assumptions=[...notes];return out;
 }
@@ -1056,9 +1056,43 @@ function houseByArea(h){
  plan.assumptions.push('Sin límite de terreno: implantación libre, editable con las herramientas de muro.');
  plan.status='approximate';plan.brief={...plan.brief,request:h};return plan;
 }
+// Mixed residential brief: preserve explicit dimensions, counts and private access.
+// Initially limited to a single suite and an optional pool on the living facade.
+function mixedHouse(raw){
+ const s=internationalText(raw);
+ if(!/\b(?:casa|vivienda|house|chalet|departamento|depto)\b/.test(s))return null;
+ const amb=s.match(/\b(\d+|dos|tres|cuatro|cinco|seis|siete)\s+ambientes?\b/);
+ const suite=s.match(/\b(\d+|un|una)\s+(?:bano\s+)?en suite\b/);
+ const hasPool=/\b(?:pileta|piscina|pool)\b/.test(s);
+ if(!amb&&!suite&&!hasPool)return null;
+ if(!/\b(?:living|salon|estar)\b/.test(s)||!/\bbanos?\b/.test(s))return null;
+ // Other site constraints are not silently dropped.
+ if(/\b(?:cochera|garage|garaje|patio central|lavadero|planta alta|dos plantas|vestidor|terreno|lote|escalera|variantes|alternativas|cortes|fachadas)\b/.test(s))throw Error('Programa mixto: todavía no se admiten esas restricciones adicionales.');
+ const count=m=>m?Number(numberWords[m[1]]||m[1]):null;
+ const beds=s.match(/\b(\d+|un|una|dos|tres|cuatro|cinco|seis)\s+(?:dormitorios?|habitaciones?)\b/);
+ const bath=s.match(/\b(\d+|un|una|dos|tres|cuatro|cinco|seis)\s+banos?\b/);
+ const suites=count(suite)??(/\ben suite\b/.test(s)?1:0),bedrooms=count(beds)??(amb?count(amb)-1:2),baths=count(bath)??Math.max(1,suites);
+ if(!Number.isInteger(bedrooms)||bedrooms<1||bedrooms>6||!Number.isInteger(baths)||baths<1||baths>6||suites>1||suites>baths)throw Error('Programa mixto: 1–6 dormitorios, 1–6 baños y hasta una suite; no se reducirá lo solicitado.');
+ if(amb&&beds&&count(amb)!==bedrooms+1)throw Error('Cantidad de ambientes y dormitorios contradictoria.');
+ const take=(rx,def)=>{const m=s.match(rx);return m?dimensions(m[0])||def:def};
+ const dim='\\s*(?:de\\s+)?\\d+(?:[.,]\\d+)?\\s*(?:m\\s*)?(?:x|×|por|by)\\s*\\d+(?:[.,]\\d+)?';
+ const bedroomSize=take(new RegExp('(?:dormitorios?|habitaciones?)'+dim),[4,3.5]),livingSize=take(new RegExp('(?:living|salon|estar)'+dim),[5,4.5]),bathSize=take(new RegExp('banos?'+dim),[2.2,2.6]),kitchenSize=take(new RegExp('cocina'+dim),[3.2,3]);
+ if(![...bedroomSize,...livingSize,...bathSize,...kitchenSize].every(n=>Number.isFinite(n)&&n>=1.8&&n<=15))throw Error('Medidas fuera de rango: 1,80 a 15 m.');
+ const poolSize=hasPool?take(new RegExp('(?:pileta|piscina|pool)'+dim),[6,3]):null;
+ const p=compoundPlan({kind:'compound_house',extended:true,variants:1,bedrooms,baths,suites,bedroomSize,bathSize,kitchenSize,livingSize,pool:!!poolSize});
+ p.assumptions.push((amb&&!beds?'Ambientes: '+count(amb)+' = '+bedrooms+' dormitorios + living-comedor. ':'')+baths+' baños totales, '+suites+' en suite. Cocina propuesta si no indicada. Interpretación preliminar.');
+ if(poolSize){const living=p.rooms.find(r=>r.kind==='living'),[x,y,w,d]=living.clearBounds,[pl,pw]=poolSize;
+ const detail=solvePool({count:1,length:pl,width:pw,border:.25,stairs:false,gap:1});
+ const tx=x+(w-pl)/2-.25,ty=y-pw-2-.25;
+ const move=q=>[q[0]+tx,q[1]+ty];
+ p.siteEntities=detail.entities.map(e=>({...e,pts:e.pts.map(move)}));p.pools=detail.pools.map(a=>({...a,waterBounds:[a.waterBounds[0]+tx,a.waterBounds[1]+ty,pl,pw]}));
+ p.assumptions.push('Pileta hipotética '+pl+' × '+pw+' m frente al ventanal del living; separación aproximada 2 m. Sin verificación del terreno.');
+ }
+ return p;
+}
 function run(raw){
  if(typeof raw!=='string'||raw.length>4000)throw Error('Instrucción inválida.');
- {const h=houseBrief(raw);if(h)return houseByArea(h);}
+ {const mixed=mixedHouse(raw);if(mixed)return mixed;const h=houseBrief(raw);if(h)return houseByArea(h);}
  const pool=poolInstruction(raw);if(pool)return solvePool(pool);
  const parking=parkingInstruction(raw);if(parking)return solveParking(parking);
  const battery=sanitaryBatteryInstruction(raw);if(battery)return collectiveCabins(battery);
