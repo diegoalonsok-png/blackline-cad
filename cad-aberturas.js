@@ -51,6 +51,30 @@ function openingInfo(e){
   const frameDepth=Number.isFinite(knownWall)&&knownWall>0?knownWall:width*.12;
   return {kind:'swing-door',params:{width,frameWidth:width*.04,frameDepth,mirror:false},scale:1,imported:true,rotation,flip:xNeg!==yNeg};
  }
+ // ArqAssist exports WINDOW (lower edge origin) and VENTANA (centered).
+ // Require a rectangular outline and at least one full-width glazing line.
+ if(/^(?:WINDOW|VENTANA)(?: \(\d+\))?$/i.test(e.blockName)){
+  const entities=def.entities||[];
+  const outlines=entities.filter(q=>q.type==='rect'||q.type==='polyline'&&q.closed&&q.pts?.length===4);
+  if(outlines.length!==1)return null;
+  const outline=outlines[0],pts=outline.type==='rect'?[outline.a,outline.b]:outline.pts;
+  if(!pts.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)))return null;
+  const x0=Math.min(...pts.map(p=>p.x)),x1=Math.max(...pts.map(p=>p.x)),y0=Math.min(...pts.map(p=>p.y)),y1=Math.max(...pts.map(p=>p.y));
+  const w=x1-x0,d=y1-y0,eps=1e-5*Math.max(w,d,1);
+  if(!(w>0&&d>0&&Math.abs(x0)<eps))return null;
+  if(outline.type==='polyline'&&(!pts.every(p=>(Math.abs(p.x-x0)<eps||Math.abs(p.x-x1)<eps)&&(Math.abs(p.y-y0)<eps||Math.abs(p.y-y1)<eps))||new Set(pts.map(p=>String(p.x)+','+String(p.y))).size!==4))return null;
+  const glazing=entities.some(q=>q.type==='line'&&q.a&&q.b&&Math.abs(q.a.y-q.b.y)<eps&&Math.abs(Math.min(q.a.x,q.b.x)-x0)<eps&&Math.abs(Math.max(q.a.x,q.b.x)-x1)<eps&&q.a.y>y0+eps&&q.a.y<y1-eps);
+  if(!glazing)return null;
+  const base=Number(e.scale)||1,sx=base*Number(e.scaleX??1),sy=base*Number(e.scaleY??1);
+  if(!Number.isFinite(sx)||!Number.isFinite(sy)||!sx||!sy)return null;
+  const xNeg=(sx<0)!==!!e.flipBlockX,yNeg=sy<0;
+  const width=w*Math.abs(sx),depth=d*Math.abs(sy);
+  const rotation=(Number(e.rotation)||0)+(xNeg?180:0),angle=(Number(e.rotation)||0)*Math.PI/180;
+  const offset=(y0+y1)/2*sy;
+  const centerOffset={x:-Math.sin(angle)*offset,y:Math.cos(angle)*offset};
+  const mullion=entities.some(q=>q.type==='line'&&q.a&&q.b&&Math.abs(q.a.x-w/2)<eps&&Math.abs(q.b.x-w/2)<eps&&Math.abs(Math.min(q.a.y,q.b.y)-y0)<eps&&Math.abs(Math.max(q.a.y,q.b.y)-y1)<eps);
+  return {kind:'framed-window',params:{width,frameWidth:Math.min(width*.04,depth/2),frameDepth:depth,mullion,vano:false},scale:1,imported:true,rotation,flip:xNeg!==yNeg,centerOffset};
+ }
  const m=/^BL_LINKED_(DOOR|WINDOW)_\d+(?: \(\d+\))?$/i.exec(e.blockName);
  if(!m)return null;
  const rects=(def.entities||[]).map(q=>q.type==='rect'?[q.a,q.b]:q.type==='polyline'&&q.closed&&q.pts?.length===4?q.pts:null).filter(Boolean).map(pts=>({x0:Math.min(...pts.map(p=>p.x)),x1:Math.max(...pts.map(p=>p.x)),y0:Math.min(...pts.map(p=>p.y)),y1:Math.max(...pts.map(p=>p.y))})).sort((a,b)=>a.x0-b.x0);
@@ -108,10 +132,10 @@ function swap(typeId,refs=selectedOpenings(),modelId=null){
   const params={...S().blocks[name].parametric.defaults,...old,...type.set};
   // Profundidad del marco: ventana 12 cm, puerta 30 cm; nunca más que el muro.
   const wall=Number(ref.wallThickness)||old.frameDepth;
-  params.frameDepth=Math.min(wall||Infinity,Number(old.frameDepth)||.12*k(),type.kind==='framed-window'?.15*k():Infinity);
+  params.frameDepth=info.centerOffset?old.frameDepth:Math.min(wall||Infinity,Number(old.frameDepth)||.12*k(),type.kind==='framed-window'?.15*k():Infinity);
   if(type.kind!=='framed-window'){delete params.mullion;delete params.vano}
   if(type.kind!=='swing-door')params.mirror=type.kind==='framed-window'?false:Boolean(old.mirror);
-  if(info.imported){ref.scale=1;delete ref.scaleX;delete ref.scaleY;delete ref.flipBlockX;delete ref.dynamic;Object.assign(ref,{rotation:info.rotation,flipOpeningSide:info.flip,wallThickness:old.frameDepth});}
+  if(info.imported){if(info.centerOffset&&ref.p)ref.p={...ref.p,x:ref.p.x+info.centerOffset.x,y:ref.p.y+info.centerOffset.y};ref.scale=1;delete ref.scaleX;delete ref.scaleY;delete ref.flipBlockX;delete ref.dynamic;Object.assign(ref,{rotation:info.rotation,flipOpeningSide:info.flip,wallThickness:old.frameDepth});}
   ref.blockName=name;ref.params=params;n++;
  }
  CORE.updateAll();CORE.queueLocalBackup?.();CORE.schedule?.();
