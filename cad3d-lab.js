@@ -2919,7 +2919,10 @@ async function cad3dImportOCCT(file,ext){
 /* Read only the IFC4 tessellation subset emitted by Blackline, not general IFC.
  * Reject unsupported geometry/placements before changing the current drawing. */
 function cad3dDecodeIFC(source){
- if(typeof source!=='string'||source.length>18000000||!source.includes("FILE_DESCRIPTION(('Experimental tessellated exchange'),'2;1');")||!source.includes("FILE_SCHEMA(('IFC4'));"))throw Error('IFC import: only Blackline IFC4 tessellation files are supported at present');
+ if(typeof source!=='string'||source.length>18000000)throw Error('IFC import: invalid file or over 18 MB');
+ const header=/^\uFEFF?\s*ISO-10303-21;\s*HEADER\s*;([\s\S]*?)\bENDSEC\s*;/i.exec(source);
+ if(!header||!/\bFILE_SCHEMA\s*\(\s*\(\s*'IFC4'\s*\)\s*\)\s*;/i.test(header[1]))throw Error('IFC import: only Blackline IFC4 or compatible external IFC4 tessellation files are supported');
+ const native=header[1].includes("FILE_DESCRIPTION(('Experimental tessellated exchange'),'2;1');");
  source=source.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
  const section=/^DATA\s*;\s*/m.exec(source),start=section?section.index+section[0].length:-1,end=source.lastIndexOf('\nENDSEC;');
  if(start<0||end<=start||!source.trim().endsWith('END-ISO-10303-21;'))throw Error('IFC import: invalid DATA section');
@@ -2945,10 +2948,32 @@ function cad3dDecodeIFC(source){
  function label(v){if(!v?.startsWith("'")||!v.endsWith("'"))return '';return v.slice(1,-1).replace(/''/g,"'").replace(/\\X([24])\\([0-9A-F]+)\\X0\\/g,(_,k,h)=>{const n=Number.parseInt(h,16);return h.length===(k==='2'?4:8)&&n<=0x10ffff?String.fromCodePoint(n):'�';}).slice(0,120);}
  function value(s){if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:E[+-]?\d+)?$/i.test(s))throw Error('IFC import: invalid number');const n=Number(s);if(!Number.isFinite(n)||Math.abs(n)>1000000)throw Error('IFC import: coordinate out of range');return n;}
  const units=[...records.values()].filter(r=>r.type==='IFCSIUNIT'&&r.args.includes('.LENGTHUNIT.'));
- if(units.length!==1||split(units[0].args).join(',')!=='*,.LENGTHUNIT.,$,.METRE.')throw Error('IFC import: only metres supported');
- function identity(v){const p=ref(v,'IFCLOCALPLACEMENT');if(p.length!==2||p[0]!=='$')throw Error('IFC import: nested placements unsupported');const a=ref(p[1],'IFCAXIS2PLACEMENT3D');if(a.length!==3||a[1]!=='$'||a[2]!=='$'||list(ref(a[0],'IFCCARTESIANPOINT')[0]).map(value).some(x=>x!==0))throw Error('IFC import: nonidentity placement unsupported');}
+ const unit=units.length===1?split(units[0].args):[];
+ const scales={'$':1,'.MILLI.':.001,'.CENTI.':.01};
+ const scale=scales[unit[2]];
+ if(unit.length!==4||unit[0]!=='*'||unit[1]!=='.LENGTHUNIT.'||unit[3]!=='.METRE.'||!Object.prototype.hasOwnProperty.call(scales,unit[2])||(native&&scale!==1))throw Error('IFC import: supported length units are metres, centimetres and millimetres');
+ const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ function normalize(p){const d=Math.hypot(...p);if(p.length!==3||!Number.isFinite(d)||d<1e-10)throw Error('IFC import: invalid placement direction');return p.map(x=>x/d);}
+ function point(v,type){const p=list(ref(v,type)[0]).map(value);if(p.length!==3)throw Error('IFC import: expected 3D placement');return p;}
+ const identityPoint=p=>p.slice(),cache=new Map();
+ function placement(v,seen=new Set()){
+  if(v==='$'){if(native)throw Error('IFC import: missing placement');return identityPoint;}
+  if(cache.has(v))return cache.get(v);
+  if(seen.has(v)||seen.size>=64)throw Error('IFC import: cyclic or excessive placement hierarchy');
+  seen.add(v);
+  const p=ref(v,'IFCLOCALPLACEMENT');if(p.length!==2)throw Error('IFC import: invalid local placement');
+  const a=ref(p[1],'IFCAXIS2PLACEMENT3D');if(a.length!==3)throw Error('IFC import: invalid axis placement');
+  const o=point(a[0],'IFCCARTESIANPOINT');
+  if(native&&(p[0]!=='$'||a[1]!=='$'||a[2]!=='$'||o.some(x=>x!==0)))throw Error('IFC import: nonidentity placement unsupported');
+  const z=a[1]==='$'?[0,0,1]:normalize(point(a[1],'IFCDIRECTION'));
+  const refX=a[2]==='$'?(Math.abs(z[0])<.9?[1,0,0]:[0,1,0]):normalize(point(a[2],'IFCDIRECTION'));
+  const d=dot(refX,z),x=normalize(refX.map((v,i)=>v-d*z[i])),y=cross(z,x);
+  const parent=p[0]==='$'?identityPoint:placement(p[0],seen);
+  const transform=q=>parent(o.map((v,i)=>v+x[i]*q[0]+y[i]*q[1]+z[i]*q[2]));
+  cache.set(v,transform);seen.delete(v);return transform;
+ }
  const types={IFCWALL:'Wall',IFCSLAB:'Slab',IFCROOF:'Roof',IFCSTAIR:'Stair',IFCRAILING:'Railing',IFCCOLUMN:'Column',IFCBEAM:'Beam',IFCFOOTING:'Footing',IFCBUILDINGELEMENTPROXY:'Other'};
- const assigned=new Map();for(const r of records.values()){if(r.type!=='IFCRELCONTAINEDINSPATIALSTRUCTURE')continue;const a=split(r.args),st=ref(a[5],'IFCBUILDINGSTOREY');identity(st[5]);const level=st[9]==='$'?null:{name:label(st[2]),elevation:value(st[9])};for(const id of list(a[4])){if(assigned.has(id))throw Error('IFC import: duplicate storey assignment');assigned.set(id,level);}}
+ const assigned=new Map();for(const r of records.values()){if(r.type!=='IFCRELCONTAINEDINSPATIALSTRUCTURE')continue;const a=split(r.args),st=ref(a[5],'IFCBUILDINGSTOREY');placement(st[5]);const level=st[9]==='$'?null:{name:label(st[2]),elevation:value(st[9])*scale};for(const id of list(a[4])){if(assigned.has(id))throw Error('IFC import: duplicate storey assignment');assigned.set(id,level);}}
  // Preserve simple named IFC material associations as metadata, not as a render texture.
  const materials=new Map();
  for(const r of records.values()){
@@ -2980,21 +3005,22 @@ function cad3dDecodeIFC(source){
    nativeProps.set(id,{...prior,...values});
   }
  }
- const items=[];let total=0;
+ const items=[];let total=0;const consumedShapes=new Set(),consumedMeshes=new Set();
  for(const [id,r] of records){
   if(!Object.prototype.hasOwnProperty.call(types,r.type))continue;
-  const a=split(r.args);if(a.length!==9)throw Error('IFC import: invalid product');identity(a[5]);
+  const a=split(r.args);if(a.length!==9)throw Error('IFC import: invalid product');const transform=placement(a[5]);if(consumedShapes.has(a[6]))throw Error('IFC import: shared product shape unsupported');consumedShapes.add(a[6]);
   const shape=ref(a[6],'IFCPRODUCTDEFINITIONSHAPE'),reps=list(shape[2]);if(reps.length!==1)throw Error('IFC import: multiple representations unsupported');
   const rep=ref(reps[0],'IFCSHAPEREPRESENTATION'),meshes=list(rep[3]);if(rep[2]!=="'Tessellation'"||meshes.length!==1)throw Error('IFC import: only single triangulated representation supported');
-  const m=ref(meshes[0],'IFCTRIANGULATEDFACESET');if(m.length!==5||m[1]!=='$'||m[4]!=='$')throw Error('IFC import: indexed normal maps unsupported');
+  if(consumedMeshes.has(meshes[0]))throw Error('IFC import: shared mesh unsupported');consumedMeshes.add(meshes[0]);const m=ref(meshes[0],'IFCTRIANGULATEDFACESET');if(m.length!==5||m[4]!=='$')throw Error('IFC import: indexed normal maps unsupported');
   const coords=list(ref(m[0],'IFCCARTESIANPOINTLIST3D')[0]);if(coords.length>360000)throw Error('IFC import: too many vertices');
-  const vertices=coords.map(v=>{const p=list(v).map(value);if(p.length!==3)throw Error('IFC import: invalid point');return p;});
+  const vertices=coords.map(v=>{const p=list(v).map(value);if(p.length!==3)throw Error('IFC import: invalid point');const world=transform(p).map(x=>x*scale);if(world.some(x=>!Number.isFinite(x)||Math.abs(x)>1000000))throw Error('IFC import: transformed coordinate out of range');return world;});
   const faces=list(m[3]);total+=faces.length;if(total>120000||items.length>=1000)throw Error('IFC import: geometry limit exceeded');
   const triangles=faces.map(v=>{const inds=list(v).map(value);if(inds.length!==3||inds.some(n=>!Number.isInteger(n)||n<1||n>vertices.length))throw Error('IFC import: invalid triangle index');return inds.map(n=>vertices[n-1]);});
   items.push({name:label(a[2]),ifcClass:types[r.type],ifcGuid:label(a[0]),sourceId:id,level:assigned.get('#'+id)||null,...(materials.has('#'+id)?{material:materials.get('#'+id)}:{}),...(nativeProps.has('#'+id)?{nativeProps:nativeProps.get('#'+id)}:{}),triangles});
  }
  const allMeshes=[...records.values()].filter(r=>r.type==='IFCTRIANGULATEDFACESET').length;
- if(!items.length||allMeshes!==items.length)throw Error('IFC import: unsupported or unassigned geometry');
+ const allShapes=[...records.values()].filter(r=>r.type==='IFCPRODUCTDEFINITIONSHAPE').length;
+ if(!items.length||allMeshes!==consumedMeshes.size||allShapes!==consumedShapes.size)throw Error('IFC import: unsupported or unassigned geometry');
  return items;
 }
 function cad3dImportIFC(source){
@@ -3008,7 +3034,7 @@ function cad3dImportIFC(source){
   const meshVertices=item.triangles.flatMap(t=>t.flatMap(p=>p.map((v,k)=>(v-origin[k])/size[k])));
   return {name:item.name||item.ifcClass,ifcClass:item.ifcClass,ifcGuid:item.ifcGuid,...(item.material?{ifcMaterial:item.material}:{}),...(item.nativeProps?{ifcNativeProps:item.nativeProps}:{}),...(item.level?{bimLevel:cad3dBimLevelValue(item.level.name,item.level.elevation)}:{}),x:origin[0],y:origin[1],z:origin[2],w:size[0],d:size[1],h:size[2],meshVertices};
  });
- cad3dHistoryStart();const added=planned.map(p=>Object.assign(newRecord('imported3d'),p));records.push(...added);selected=added.map(r=>r.id);redraw();renderProps();text('IFC4 · '+added.length+' objects · Blackline tessellation subset; not parametric');
+ cad3dHistoryStart();const added=planned.map(p=>Object.assign(newRecord('imported3d'),p));records.push(...added);selected=added.map(r=>r.id);redraw();renderProps();text('IFC4 · '+added.length+' objects · IFC4 tessellation subset; not parametric');
 }
 async function cad3dImportMeshFile(file){
  var name=file.name,ext=name.split('.').pop().toLowerCase();
