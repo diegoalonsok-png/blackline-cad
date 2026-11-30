@@ -7,7 +7,8 @@ test('command finder shortcut uses the existing field, respects text editing and
  let focused=0,selected=0,blocked=0,modal=false;
  const input={disabled:false,getClientRects:()=>[{}],focus:()=>focused++,select:()=>selected++};
  const document={activeElement:{closest:()=>null},querySelector:()=>modal?{}:null};
- const shortcut=vm.runInNewContext(src.slice(start,end)+'\ncadCommandFinderShortcut;',{document,$:id=>id==='cadCommandSearch'?input:null});
+ const top={...input,getClientRects:()=>[]};
+ const shortcut=vm.runInNewContext(src.slice(start,end)+'\ncadCommandFinderShortcut;',{document,$:id=>id==='command'?input:id==='cadCommandSearch'?top:null,getComputedStyle:()=>({visibility:'visible'})});
  const event=(props={})=>({key:'k',ctrlKey:true,preventDefault:()=>blocked++,...props});
  shortcut(event());shortcut(event({ctrlKey:false,metaKey:true}));
  assert.equal(focused,2);assert.equal(selected,2);assert.equal(blocked,2);
