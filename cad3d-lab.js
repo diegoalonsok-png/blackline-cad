@@ -11282,7 +11282,7 @@ function cad3dPlanBimFrom2D(data,options={}){
   if(e.bim?.heightM==null||!door&&e.bim?.sillM==null)assumedOpeningHeights++;
   const angle=r.rot*Math.PI/180,ux=Math.cos(angle),uy=Math.sin(angle),cx=e.p.x*k+Math.cos(theta)*w/2,cy=e.p.y*k+Math.sin(theta)*w/2,dx=cx-r.x,dy=cy-r.y;
   if(![w,h,sill,theta,dx,dy].every(Number.isFinite)||scale<=0||sx<=0||Math.abs(Math.sin(theta-angle))>1e-5||Math.abs(-dx*uy+dy*ux)>r.d/2+.005)throw Error('Opening does not match wall '+id);
-  const styleId=door?(kind==='double-door'?'double-door':/sliding|pocket/.test(kind)?'sliding-door':'single-door'):'fixed';
+  const styleId=door?(kind==='double-door'?'double-swing':/sliding|pocket/.test(kind)?'sliding-door':'single-swing'):'fixed';
   const op={id:-(openings+1),kind:door?'door':'window',styleId,offset:dx*ux+dy*uy,w,h,sill,...cad3DOpeningDefaults(door?'door':'window',styleId)};
   if(door){op.leaves=kind==='double-door'?2:1;op.operation=/sliding|pocket/.test(kind)?'sliding':'hinged';op.hinge=Math.cos(theta-angle)<0?'right':'left';}
   if(!openingFitsCADHost(r,op)||r.openings.length>=150)throw Error('Opening exceeds wall bounds or overlaps '+id);
@@ -11316,7 +11316,7 @@ function buildBimFromOpenCAD2D(){
   if(records.length+result.records.length>1000)throw Error('3D model limit reached');
   const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slabs/roofs · '+st.columns+' columns. Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.ignoredBlocks+' non-hosted blocks not converted. '+result.issues.length+' unsupported tagged profiles. Append to current 3D model? Existing objects and 2D drawing remain unchanged.';
   if(!window.confirm(summary))return;
-  cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns · Ctrl+Z undo');
+  cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns · Ctrl+Z undo');
  }catch(e){text('BIM 2D → 3D: '+(e.message||e));}
 }
 
