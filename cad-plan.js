@@ -24,7 +24,7 @@ urls.mpCancel=urls.status?urls.status.replace(/\/status$/,'/mp-cancel'):'';
 urls.student=urls.status?urls.status.replace(/\/status$/,'/student'):'';
 const enforce=cfg.enforce===true&&!!urls.status;
 // Desktop previews require an account-backed trial; ordinary web behavior is unchanged.
-const desktop=/\bElectron\//i.test(navigator.userAgent||'');
+const desktop=typeof navigator!=='undefined'&&/\bElectron\//i.test(navigator.userAgent||'');
 let desktopNoticeShown=false;
 
 /* Matriz de planes. Las funciones básicas de dibujo NUNCA se bloquean: el usuario siempre
