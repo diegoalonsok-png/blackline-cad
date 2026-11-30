@@ -28,10 +28,10 @@ self.addEventListener('fetch',ev=>{
  if(relative===null)return;
  const appEntry=req.mode==='navigate'&&(relative===''||relative==='index.html');
  // Only cache public static resources and the app shell, never arbitrary same-origin endpoints.
- if(/\/(?:blackline-modern|workspace-upgrade)\.(?:css|js)$/.test(url.pathname)){ev.respondWith(fetch(req,{cache:'reload'}).catch(()=>caches.match(req).then(r=>r||Response.error())));return;}
+ const uiAsset=/\/(?:blackline-modern|workspace-upgrade)\.(?:css|js)$/.test(url.pathname);
  const staticAsset=/\.(?:js|css|png|jpe?g|webp|svg|ico|woff2?|webmanifest)$/i.test(relative);
  if(!appEntry&&!staticAsset)return;
- ev.respondWith(fetch(req,appEntry?{cache:'reload'}:undefined).then(res=>{
+ ev.respondWith(fetch(req,(appEntry||uiAsset)?{cache:'reload'}:undefined).then(res=>{
   if(res&&res.ok&&res.status===200&&res.type==='basic'&&!/\b(?:no-store|private)\b/i.test(res.headers.get('Cache-Control')||'')){const copy=res.clone();ev.waitUntil(caches.open(CACHE).then(c=>c.put(req,copy)).catch(()=>{}))}
   return res;
  }).catch(()=>caches.open(CACHE).then(async c=>(await c.match(req))||(appEntry?await c.match(new URL('index.html',self.registration.scope).href):null)||Response.error())));
