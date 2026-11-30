@@ -443,6 +443,84 @@ reg(['IMAGE','IMAGEATTACH','ADJUNTARIMAGEN'],()=>{
  if(typeof window.CAD2D_IMPORT_FILE!=='function')return CORE.toast('Importador de imágenes no disponible');
  const input=document.createElement('input');input.type='file';input.accept='.png,.jpg,.jpeg,.webp,.gif,.bmp';input.addEventListener('change',async()=>{const f=input.files?.[0];if(f)await window.CAD2D_IMPORT_FILE(f)},{once:true});input.click();
 });
+
+/* ---------- Blackline Script: bounded declarative CAD geometry, no eval ---------- */
+function parseBlacklineScript(source,layers,current){
+ const fail=(line,msg)=>{throw Error('Line / Línea '+line+': '+msg)};
+ if(typeof source!=='string'||source.length>100000)throw Error('Maximum script size: 100 KB');
+ const rows=source.split(/\r?\n/);if(rows.length>2000)throw Error('Maximum 2000 lines');
+ let layer=layers.find(l=>l.id===current);const entities=[];
+ const usable=(l,n)=>{if(!l||l.locked||l.visible===false)fail(n,'Layer missing, hidden or locked / Capa inexistente, oculta o bloqueada');return l};
+ const p=(x,y)=>({x,y});
+ for(let i=0;i<rows.length;i++){
+  const n=i+1,line=rows[i].trim();
+  if(!line||line.startsWith('#')||line.startsWith('//'))continue;
+  const m=line.match(/^(\S+)(?:\s+(.+))?$/),cmd=m[1].toUpperCase(),tail=(m[2]||'').trim();
+  if(cmd==='LAYER'||cmd==='CAPA'){
+   const name=tail.toLowerCase();if(!name)fail(n,'Layer name required');
+   layer=usable(layers.find(l=>String(l.name).toLowerCase()===name),n);continue;
+  }
+  const args=tail?tail.split(/\s+/):[];
+  if(args.some(a=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(a)))fail(n,'Use numeric coordinates separated by spaces (decimal point)');
+  const v=args.map(Number);if(v.some(a=>!Number.isFinite(a)||Math.abs(a)>1e9))fail(n,'Coordinate outside supported range');
+  const arity=k=>{if(v.length!==k)fail(n,'Expected '+k+' numeric values')};
+  let e;
+  switch(cmd){
+   case 'LINE':case 'LINEA':
+    arity(4);if(v[0]===v[2]&&v[1]===v[3])fail(n,'Zero-length line');
+    e={type:'line',a:p(v[0],v[1]),b:p(v[2],v[3])};break;
+   case 'RECT':case 'RECTANGLE':case 'RECTANGULO':
+    arity(4);if(v[0]===v[2]||v[1]===v[3])fail(n,'Zero-area rectangle');
+    e={type:'polyline',pts:[p(v[0],v[1]),p(v[2],v[1]),p(v[2],v[3]),p(v[0],v[3])],closed:true};break;
+   case 'CIRCLE':case 'CIRCULO':
+    arity(3);if(v[2]<=0)fail(n,'Radius must be positive');e={type:'circle',c:p(v[0],v[1]),r:v[2]};break;
+   case 'POINT':case 'PUNTO':
+    arity(2);e={type:'point',p:p(v[0],v[1])};break;
+   case 'POLYLINE':case 'PLINE':case 'POLILINEA':case 'POLYGON':case 'POLIGONO':{
+    const closed=cmd==='POLYGON'||cmd==='POLIGONO';
+    if(v.length%2||v.length<(closed?6:4)||v.length>400)fail(n,'Invalid vertex count (maximum 200)');
+    const pts=[];for(let j=0;j<v.length;j+=2){const q=p(v[j],v[j+1]);if(pts.length&&pts.at(-1).x===q.x&&pts.at(-1).y===q.y)fail(n,'Repeated consecutive vertex');pts.push(q);}
+    if(closed){if(pts[0].x===pts.at(-1).x&&pts[0].y===pts.at(-1).y)fail(n,'Do not repeat the first vertex');let area=0;for(let k=0;k<pts.length;k++){const a=pts[k],b=pts[(k+1)%pts.length];area+=a.x*b.y-a.y*b.x}if(Math.abs(area)<1e-12)fail(n,'Zero-area polygon');}
+    e={type:'polyline',pts,closed};break;
+   }
+   default:fail(n,'Unsupported command: '+cmd);
+  }
+  entities.push({...e,layer:usable(layer,n).id});if(entities.length>1000)fail(n,'Maximum 1000 entities');
+ }
+ if(!entities.length)throw Error('No geometry / Sin geometría');
+ return entities;
+}
+function runBlacklineScript(source){
+ const st=S();
+ if(pk.on||CORE.blockEdit?.()||st.tool!=='select'||st.stage.length)throw Error('Finish the active command / Terminá el comando activo');
+ const entities=parseBlacklineScript(source,st.layers,st.layerId);
+ CORE.saveHistory();
+ for(const e of entities)add(e);
+ CORE.updateAll();
+ return entities.length;
+}
+function openBlacklineScript(){
+ if($('cadBlacklineScript'))return;
+ const dialog=document.createElement('dialog');dialog.id='cadBlacklineScript';
+ dialog.style.cssText='width:min(680px,92vw);max-height:85vh;overflow:auto;background:var(--panel,#faf7ee);color:var(--text,#25313b);border:1px solid #82929b;border-radius:8px;padding:16px';
+ const es=()=>{try{return /^es/i.test(localStorage.getItem('cad2d-alias-language')||'')}catch(e){return false}};
+ const L=(a,b)=>es()?a:b;
+ const title=document.createElement('h2');title.textContent='Blackline Script';
+ const help=document.createElement('p');help.textContent=L('Coordenadas en unidades actuales. Una orden por línea, números separados por espacios y punto decimal. CAPA nombre, LINE, RECT, CIRCLE, POINT, POLYLINE, POLYGON. # comentario.','Current drawing units. One command per line, numbers separated by spaces and decimal point. LAYER name, LINE, RECT, CIRCLE, POINT, POLYLINE, POLYGON. # comment.');
+ const area=document.createElement('textarea');area.rows=12;area.setAttribute('aria-label','Blackline Script');area.spellcheck=false;area.style.cssText='box-sizing:border-box;width:100%;font:13px monospace;resize:vertical';area.placeholder='# Example / Ejemplo\nRECT 0 0 10 5\nLINE 0 0 10 5\nCIRCLE 2 2 0.5';
+ const status=document.createElement('p');status.setAttribute('role','status');
+ const button=(text,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=text;b.onclick=fn;return b};
+ const validate=()=>{try{const st=S(),v=parseBlacklineScript(area.value,st.layers,st.layerId);status.textContent=v.length+L(' entidades válidas (sin modificar el dibujo)',' valid entities (drawing unchanged)')}catch(e){status.textContent=e.message}};
+ const run=()=>{try{const n=runBlacklineScript(area.value);CORE.toast('Blackline Script · '+n+' entities');dialog.close()}catch(e){status.textContent=e.message}};
+ const load=document.createElement('input');load.type='file';load.accept='.txt,.bls,text/plain';load.setAttribute('aria-label',L('Abrir script','Open script'));
+ load.onchange=async()=>{try{const file=load.files?.[0];if(!file)return;if(file.size>100000)throw Error('Maximum script size: 100 KB');area.value=await file.text();validate()}catch(e){status.textContent=e.message}};
+ const save=()=>{try{if(area.value.length>100000)throw Error('Maximum script size: 100 KB');const url=URL.createObjectURL(new Blob([area.value],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download='blackline-script.bls';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){status.textContent=e.message}};
+ const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:8px';actions.append(button(L('Validar','Validate'),validate),button(L('Ejecutar','Run'),run),button(L('Guardar script','Save script'),save),button(L('Cerrar','Close'),()=>dialog.close()));
+ dialog.append(title,help,area,load,status,actions);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();area.focus();
+}
+reg(['BLSCRIPT','BLACKLINESCRIPT','MACROCAD'],openBlacklineScript);
+window.CAD2D_SCRIPT=Object.freeze({parse:parseBlacklineScript,run:runBlacklineScript});
+
 Object.assign(EXT.commands,C);
 
 /* ---------- Shift + clic derecho: referencias a objetos ---------- */
