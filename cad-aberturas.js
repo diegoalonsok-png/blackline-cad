@@ -28,6 +28,29 @@ function openingInfo(e){
  if(!def||def.arq||def.parametric)return null;
  // The stable linked-block name plus verified jamb geometry is sufficient;
  // exporters do not all preserve the same source metadata field.
+ // Native DXF imports from ArqAssist's traced/compact plan packages use a
+ // normalized swing symbol: origin hinge, unit-radius quarter arc and leaf.
+ // Validate the geometry before transferring it to the opening editor.
+ const simple=/^(?:DOOR_SWING|PUERTA|SWING_DOOR)(?: \(\d+\))?$/i.test(e.blockName);
+ if(simple){
+  const entities=def.entities||[],arcs=entities.filter(q=>q.type==='arc');
+  if(arcs.length!==1)return null;
+  const arc=arcs[0],r=Number(arc.r),eps=1e-5*Math.max(1,r);
+  if(!(r>0&&Number.isFinite(r)&&arc.c&&Math.abs(arc.c.x)<=eps&&Math.abs(arc.c.y)<=eps))return null;
+  const near=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))<1e-4;
+  if(!near(arc.a0,0)||!near(arc.a1,Math.PI/2))return null;
+  const leaf=entities.some(q=>q.type==='line'&&q.a&&q.b&&(
+    (Math.hypot(q.a.x,q.a.y)<=eps&&Math.hypot(q.b.x,q.b.y-r)<=eps)||
+    (Math.hypot(q.b.x,q.b.y)<=eps&&Math.hypot(q.a.x,q.a.y-r)<=eps)));
+  if(!leaf)return null;
+  const base=Number(e.scale)||1,sx=base*Number(e.scaleX??1),sy=base*Number(e.scaleY??1);
+  if(!Number.isFinite(sx)||!Number.isFinite(sy)||sx===0||sy===0)return null;
+  const xNeg=(sx<0)!==!!e.flipBlockX,yNeg=sy<0;
+  const width=r*Math.abs(sx),rotation=(Number(e.rotation)||0)+(xNeg?180:0);
+  const knownWall=Number(e.wallThickness);
+  const frameDepth=Number.isFinite(knownWall)&&knownWall>0?knownWall:width*.12;
+  return {kind:'swing-door',params:{width,frameWidth:width*.04,frameDepth,mirror:false},scale:1,imported:true,rotation,flip:xNeg!==yNeg};
+ }
  const m=/^BL_LINKED_(DOOR|WINDOW)_\d+(?: \(\d+\))?$/i.exec(e.blockName);
  if(!m)return null;
  const rects=(def.entities||[]).map(q=>q.type==='rect'?[q.a,q.b]:q.type==='polyline'&&q.closed&&q.pts?.length===4?q.pts:null).filter(Boolean).map(pts=>({x0:Math.min(...pts.map(p=>p.x)),x1:Math.max(...pts.map(p=>p.x)),y0:Math.min(...pts.map(p=>p.y)),y1:Math.max(...pts.map(p=>p.y))})).sort((a,b)=>a.x0-b.x0);

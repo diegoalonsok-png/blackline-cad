@@ -1,0 +1,21 @@
+name: Verify imported door replacement
+on:
+  push:
+    branches: [main]
+    paths: ['cad-aberturas.js','tests/arqassist-imported-door-swing-replace.test.cjs','.github/workflows/imported-door-replace.yml']
+  pull_request:
+    branches: [main]
+    paths: ['cad-aberturas.js','tests/arqassist-imported-door-swing-replace.test.cjs','.github/workflows/imported-door-replace.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check cad-aberturas.js
+      - run: node --test tests/arqassist-imported-door-swing-replace.test.cjs tests/imported-block-replace-palette.test.cjs tests/opening-replace-full-catalogue.test.cjs
