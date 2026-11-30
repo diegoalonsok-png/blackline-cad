@@ -1065,6 +1065,7 @@ function mixedHouse(raw){
  const suite=s.match(/\b(\d+|un|una)\s+(?:bano\s+)?en suite\b/);
  const hasPool=/\b(?:pileta|piscina|pool)\b/.test(s);
  if(!amb&&!suite&&!hasPool)return null;
+ if(/\b\d+(?:[.,]\d+)?\s*(?:m2|m²|mts2|metros cuadrados)\b/.test(s))throw Error('Programa mixto: todavía no se ajusta a una superficie total objetivo; no se ignorará la superficie.');
  if(!/\b(?:living|salon|estar)\b/.test(s)||!/\bbanos?\b/.test(s))return null;
  // Other site constraints are not silently dropped.
  if(/\b(?:cochera|garage|garaje|patio central|lavadero|planta alta|dos plantas|vestidor|terreno|lote|escalera|variantes|alternativas|cortes|fachadas)\b/.test(s))throw Error('Programa mixto: todavía no se admiten esas restricciones adicionales.');
@@ -1088,6 +1089,7 @@ function mixedHouse(raw){
  p.siteEntities=detail.entities.map(e=>({...e,pts:e.pts.map(move)}));p.pools=detail.pools.map(a=>({...a,waterBounds:[a.waterBounds[0]+tx,a.waterBounds[1]+ty,pl,pw]}));
  p.assumptions.push('Pileta hipotética '+pl+' × '+pw+' m frente al ventanal del living; separación aproximada 2 m. Sin verificación del terreno.');
  }
+ p.warning='APROXIMACIÓN: '+p.assumptions.join(' ');
  return p;
 }
 function run(raw){
