@@ -661,8 +661,8 @@ function compoundPlan(spec){
   }
   for(const {room,x,y,X,Y,w,d,side,fixtures,entryX,exitX,sideWindow,sideWindowRight} of roomSpecs){
    const reverse=side==='N',entry=entryX??w/2,zone=R(entry-door/2,0,door,door),zones=[zone,...(exitX==null?[]:[R(exitX-door/2,d-door,door,door)])];
-   let layout=null;for(const items of spec.kind==='compound_linked_pair'?[fixtures]:[fixtures,fixtures.filter(k=>k!=='bidet'),fixtures.slice(0,1),[]]){
-    try{layout=arrange(w,d,items,zones,v);if(items.length!==fixtures.length)notes.add(room.kind+': equipamiento reducido; revisar '+fixtures.filter(k=>!items.includes(k)).join(', '));break}catch(e){}
+   let layout=null;const options=spec.lastSuite&&room.kind==='bedroom'?[fixtures,['singlebed','wardrobe'],['bed'],['singlebed']]:spec.kind==='compound_linked_pair'||spec.lastSuite&&room.kind==='bathroom'?[fixtures]:[fixtures,fixtures.filter(k=>k!=='bidet'),fixtures.slice(0,1),[]];for(const items of options){
+    try{layout=arrange(w,d,items,zones,v);if(items.join(',')!==fixtures.join(','))notes.add(room.kind+': equipamiento adaptado ('+items.join(', ')+'); revisar '+fixtures.filter(k=>!items.includes(k)).join(', '));break}catch(e){}
    }
    if(!layout)throw Error('No se pudo preparar el ambiente.');
    const pt=(a,b)=>reverse?[dx+X-t/2-a,Y-t/2-b]:[dx+x+t/2+a,y+t/2+b];
