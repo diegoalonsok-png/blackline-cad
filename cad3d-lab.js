@@ -11274,6 +11274,40 @@ function cad3dBimInteriorSpec(e,def,unit,k,z,components){
  return {type:'block3d',blockId:id,x:e.p.x*k+cx*Math.cos(theta)-cy*Math.sin(theta),y:e.p.y*k+cx*Math.sin(theta)+cy*Math.cos(theta),z,w,d,h:spec.h,rot,openings:[]};
 }
 
+
+/* Exact orthogonal footprint decomposition into independent native slabs.
+   No bounding rectangle approximation; interior holes remain uncovered. */
+function cad3dBimSlabTiles(e,k){
+ const eps=1e-8,near=(a,b)=>Math.abs(a-b)<=eps;
+ if(e.type!=='polyline'||e.closed!==true||!Array.isArray(e.pts)||e.splineFit||e.bulge||e.bulges?.some(v=>v!==0)||e.holes!=null&&!Array.isArray(e.holes))throw Error('Requires a straight closed orthogonal profile');
+ const raw=[e.pts,...(e.holes||[])];if(raw.length>33||raw.some(p=>!Array.isArray(p))||raw.reduce((n,p)=>n+p.length,0)>512)throw Error('Profile complexity exceeds limit');
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const on=(a,b,c)=>Math.abs(cross(a,b,c))<=eps&&c[0]>=Math.min(a[0],b[0])-eps&&c[0]<=Math.max(a[0],b[0])+eps&&c[1]>=Math.min(a[1],b[1])-eps&&c[1]<=Math.max(a[1],b[1])+eps;
+ const hit=(a,b,c,d)=>{const u=cross(a,b,c),v=cross(a,b,d),w=cross(c,d,a),z=cross(c,d,b);return (u*v<0&&w*z<0)||on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b);};
+ const area=p=>{const o=p[0];return Math.abs(p.reduce((sum,a,i)=>{const b=p[(i+1)%p.length];return sum+(a[0]-o[0])*(b[1]-o[1])-(b[0]-o[0])*(a[1]-o[1]);},0))/2;};
+ const inside=(p,q)=>{let yes=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(on(a,b,q))return false;if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;};
+ const loops=raw.map(loop=>{
+  if(loop.some(p=>!p||![p.x,p.y].every(Number.isFinite)||p.z!=null&&p.z!==0||p.bulge!=null&&p.bulge!==0))throw Error('Invalid profile vertices');
+  const p=loop.map(v=>[v.x*k,v.y*k]);if(p.length>3&&near(p[0][0],p.at(-1)[0])&&near(p[0][1],p.at(-1)[1]))p.pop();
+  if(p.length<4||p.some(v=>v.some(q=>Math.abs(q)>10000))||area(p)<.0001)throw Error('Invalid profile area');
+  for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],c=p[(i+2)%p.length],horizontal=near(a[1],b[1]),vertical=near(a[0],b[0]);if(horizontal===vertical||Math.hypot(b[0]-a[0],b[1]-a[1])<.01||Math.abs(cross(a,b,c))<eps&&((a[0]-b[0])*(c[0]-b[0])+(a[1]-b[1])*(c[1]-b[1])>0))throw Error('Non-orthogonal or degenerate edge');
+   for(let j=i+1;j<p.length;j++)if(j!==i+1&&!(i===0&&j===p.length-1)&&hit(a,b,p[j],p[(j+1)%p.length]))throw Error('Self-intersecting profile');
+  }return p;
+ });
+ const intersects=(p,q)=>p.some((a,i)=>q.some((b,j)=>hit(a,p[(i+1)%p.length],b,q[(j+1)%q.length])));
+ for(let i=1;i<loops.length;i++){const h=loops[i];if(!h.every(p=>inside(loops[0],p))||intersects(loops[0],h))throw Error('Hole outside or touching perimeter');for(let j=1;j<i;j++)if(intersects(h,loops[j])||inside(h,loops[j][0])||inside(loops[j],h[0]))throw Error('Overlapping or nested holes');}
+ const xs=[...new Set(loops.flat().map(p=>p[0]))].sort((a,b)=>a-b),tiles=[],active=new Map();
+ for(let i=0;i<xs.length-1;i++){const a=xs[i],b=xs[i+1];if(b-a<.01)throw Error('Slab strip below native minimum');const mid=(a+b)/2,ys=[];
+  for(const p of loops)for(let j=0;j<p.length;j++){const u=p[j],v=p[(j+1)%p.length];if(near(u[1],v[1])&&mid>Math.min(u[0],v[0])&&mid<Math.max(u[0],v[0]))ys.push(u[1]);}
+  ys.sort((a,b)=>a-b);if(ys.length%2)throw Error('Invalid scanline intersections');const next=new Map();
+  for(let j=0;j<ys.length;j+=2){const lo=ys[j],hi=ys[j+1];if(hi-lo<.01)throw Error('Slab strip below native minimum');const key=JSON.stringify([lo,hi]),prev=active.get(key);if(prev){prev.x1=b;next.set(key,prev);}else{const tile={x0:a,x1:b,y0:lo,y1:hi};tiles.push(tile);next.set(key,tile);}}
+  active.clear();for(const [key,tile] of next)active.set(key,tile);
+ }
+ const expected=area(loops[0])-loops.slice(1).reduce((n,p)=>n+area(p),0),actual=tiles.reduce((n,r)=>n+(r.x1-r.x0)*(r.y1-r.y0),0);
+ if(!tiles.length||tiles.length>256||expected<=0||Math.abs(expected-actual)>Math.max(1e-6,expected*1e-8))throw Error('Slab area conservation failed');
+ return tiles.map(r=>({x:(r.x0+r.x1)/2,y:(r.y0+r.y1)/2,w:r.x1-r.x0,d:r.y1-r.y0}));
+}
+
 function cad3dPlanBimFrom2D(data,options={}){
  const k={mm:.001,cm:.01,m:1,in:.0254,ft:.3048}[data.unit],height=Number(options.height??2.8),z=Number(options.elevation??0),slabH=Number(options.slabThickness??.2);
  if(!k||![height,z,slabH].every(Number.isFinite)||height<.3||height>20||Math.abs(z)>10000||slabH<.01||slabH>5)throw Error('Invalid BIM conversion parameters');
@@ -11296,7 +11330,7 @@ function cad3dPlanBimFrom2D(data,options={}){
   else if(tag.material)r.bimWallLayers=cad3dBimWallLayers([{material:String(tag.material),thickness:d}],d);
   out.push(r);for(const v of list){if(v.autoOpeningRef!=null){if(!hosted.has(v.autoOpeningRef))hosted.set(v.autoOpeningRef,new Set());hosted.get(v.autoOpeningRef).add(r);}}
  }
- let openings=0,assumedOpeningHeights=0,assumedWallHeights=0,slabs=0,columns=0,interiors=0,ignoredBlocks=0;
+ let openings=0,assumedOpeningHeights=0,assumedWallHeights=0,slabs=0,polygonSlabs=0,columns=0,interiors=0,ignoredBlocks=0;
  for(const list of groups.values())if(!list.some(e=>e.bim?.heightM!=null))assumedWallHeights++;
  const byId=new Map(all.map(e=>[e.id,e]));
  for(const [id,hosts] of hosted){
@@ -11318,6 +11352,12 @@ function cad3dPlanBimFrom2D(data,options={}){
   const tag=e.bim||{};
   if(!['Slab','Roof','Column'].includes(tag.class))continue;
   if(tag.level)levels.add(String(tag.level));
+  if(e.type==='polyline'&&['Slab','Roof'].includes(tag.class)){
+   const h=Number(tag.heightM??slabH);if(!Number.isFinite(h)||h<.01||h>1000)throw Error('Invalid slab thickness '+e.id);
+   let tiles;try{tiles=cad3dBimSlabTiles(e,k);}catch(err){throw Error('Slab profile '+e.id+': '+err.message);}
+   for(const tile of tiles){if(tile.w>1000||tile.d>1000)throw Error('Slab dimensions out of range');out.push({...tile,type:'slab',h,rot:0,openings:[],slabKind:tag.class==='Roof'?'roof':'floor',pitch:0,z:tag.class==='Roof'?z+height:z-h});slabs++;}
+   polygonSlabs++;continue;
+  }
   if(e.type!=='rect'||!pt(e.a)||!pt(e.b)||e.holes?.length||e.bulges?.some(v=>v!==0)){issues.push('Unsupported tagged profile '+e.id);continue;}
   const w=Math.abs(e.b.x-e.a.x)*k,d=Math.abs(e.b.y-e.a.y)*k,h=Number(tag.heightM??(tag.class==='Column'?height:slabH));
   if(![w,d,h].every(v=>Number.isFinite(v)&&v>=.01&&v<=1000))throw Error('Invalid tagged profile '+e.id);
@@ -11328,8 +11368,8 @@ function cad3dPlanBimFrom2D(data,options={}){
  if(levels.size>1)throw Error('Multiple BIM levels: convert one storey at a time');
  const level=cad3dBimLevelValue([...levels][0]||options.level||'Ground floor',z);
  for(const r of out){if(![r.x,r.y,r.z].every(v=>Number.isFinite(v)&&Math.abs(v)<=10000))throw Error('Model position out of range');r.bimLevel={...level};}
- if(!groups.size&&!slabs&&!columns)throw Error('No native BIM walls or tagged rectangular slabs/columns; use CAD2D reference or native WALL tools first');
- return {records:out,stats:{walls:groups.size,openings,slabs,columns,interiors,ignoredBlocks,assumedWallHeights,assumedOpeningHeights},issues};
+ if(!groups.size&&!slabs&&!columns)throw Error('No native BIM walls or tagged slabs/columns; use CAD2D reference or native WALL tools first');
+ return {records:out,stats:{walls:groups.size,openings,slabs,polygonSlabs,columns,interiors,ignoredBlocks,assumedWallHeights,assumedOpeningHeights},issues};
 }
 function buildBimFromOpenCAD2D(){
  const core=window.CAD2D_CORE;if(!core?.state||core.blockEdit?.())return text('Open a CAD2D model outside the block editor');
@@ -11339,7 +11379,7 @@ function buildBimFromOpenCAD2D(){
   const values=input.split(';').map(v=>v.trim()===''?NaN:Number(v.trim().replace(',','.')));if(values.length!==3||values.some(v=>!Number.isFinite(v)))throw Error('Enter three valid dimensions');
   const result=cad3dPlanBimFrom2D(core.state,{height:values[0],elevation:values[1],slabThickness:values[2]});
   if(records.length+result.records.length>1000)throw Error('3D model limit reached');
-  const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slabs/roofs · '+st.columns+' columns. Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.interiors+' schematic interior objects · '+st.ignoredBlocks+' unrecognized blocks not converted. '+result.issues.length+' unsupported tagged profiles. Append to current 3D model? Existing objects and 2D drawing remain unchanged.';
+  const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slab/roof pieces ('+st.polygonSlabs+' orthogonal profiles) · '+st.columns+' columns. Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.interiors+' schematic interior objects · '+st.ignoredBlocks+' unrecognized blocks not converted. '+result.issues.length+' unsupported tagged profiles. Append to current 3D model? Existing objects and 2D drawing remain unchanged.';
   if(!window.confirm(summary))return;
   cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns, '+st.interiors+' interior objects · Ctrl+Z undo');
  }catch(e){text('BIM 2D → 3D: '+(e.message||e));}
