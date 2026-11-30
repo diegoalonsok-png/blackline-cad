@@ -2615,8 +2615,8 @@ function cad3dGalleryQualityFromManifest(v){
  var license=['CC0-1.0','CC-BY-4.0','Blackline original','Public Domain'].includes(v.license);
  return approved&&source&&author&&license&&['realistic','semirealistic'].includes(q)?q:'provisional';
 }
-function cad3dGalleryQuality(spec){return spec.quality==='realistic'?'Realista · revisado':spec.quality==='semirealistic'?'Semirrealista · revisado':spec.detail?'Detallado · pendiente de revisión':'Provisional · no realista';}
-function cad3dGalleryVisible(spec){return !spec.superseded&&!(spec.legacy&&window.BlacklineEntourage)&&(cad3dShowProvisional||spec.detail||['realistic','semirealistic'].includes(spec.quality));}
+function cad3dGalleryQuality(spec){if(spec.entourage)return 'Ilustración 2.5D original · no fotográfica';return spec.quality==='realistic'?'Realista · revisado':spec.quality==='semirealistic'?'Semirrealista · revisado':spec.detail?'Detallado · pendiente de revisión':'Provisional · no realista';}
+function cad3dGalleryVisible(spec){return !spec.superseded&&!(spec.legacy&&window.BlacklineEntourage)&&(spec.entourage||cad3dShowProvisional||spec.detail||['realistic','semirealistic'].includes(spec.quality));}
 function cad3dBlockKind(spec){return spec.cutout?'2.5d':'3d';}
 // Cap live gallery cards and local thumbnail generation per page, independent of catalogue size.
 function cad3dGalleryPageSlice(ids,page){
@@ -2633,7 +2633,8 @@ function cad3dBlockPreview(spec,id){
  var canvas=document.createElement('canvas');canvas.width=280;canvas.height=160;
  var c=canvas.getContext('2d');c.clearRect(0,0,280,160);
  if(spec.cutout){
-  var source=cad3dCutoutCanvas(spec.cutout,id);
+  var source=spec.entourage&&window.BlacklineEntourage?window.BlacklineEntourage.draw(id,192):cad3dCutoutCanvas(spec.cutout,id);
+  if(!source)return '';
   var ratio=Math.max(.18,Math.min(1.35,spec.w/spec.h));
   var h=144,w=Math.min(226,Math.max(28,h*ratio));
   c.drawImage(source,140-w/2,8,w,h);
@@ -2677,7 +2678,7 @@ function cad3dBlockCatalogItems(){
  });
  var norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
  var search=norm(root.querySelector('.cad3dBlockSearch').value).trim();
- var synonyms={sofa:'sofa couch living',silla:'chair seat',mesa:'table',cama:'bed',sillon:'armchair chair',inodoro:'toilet wc',lavatorio:'sink basin',auto:'car vehicle',arbol:'tree plant',heladera:'fridge refrigerator',escritorio:'desk office',banera:'bath bathtub',lampara:'lamp light',televisor:'tv television'};
+ var synonyms={sofa:'sofa couch living',silla:'chair seat',mesa:'table',cama:'bed',sillon:'armchair chair',inodoro:'toilet wc',lavatorio:'sink basin',auto:'car vehicle',arbol:'tree plant',heladera:'fridge refrigerator',escritorio:'desk office',banera:'bath bathtub',lampara:'lamp light',televisor:'tv television',personas:'people person human pedestrian',vegetacion:'vegetation landscape plant tree',palmera:'palm',pino:'pine',cipres:'cypress',olivo:'olive',abedul:'birch',arbusto:'shrub bush',maceta:'pot planter',gramineas:'grass',familia:'family',nino:'child kid'};
  ids=ids.filter(function(id){var d=CAD3D_COMPONENTS[id],label=norm(d.name+' '+d.group+' '+id);var words=Object.keys(synonyms).filter(k=>label.includes(k)).map(k=>synonyms[k]).join(' ');return search.split(/\s+/).every(w=>(label+' '+words).includes(w));});
  ids.sort(function(a,b){return cad3dGalleryRank(CAD3D_COMPONENTS[a])-cad3dGalleryRank(CAD3D_COMPONENTS[b])||CAD3D_COMPONENTS[a].name.localeCompare(CAD3D_COMPONENTS[b].name)||a.localeCompare(b);});
  var page=cad3dGalleryPageSlice(ids,cad3dGalleryPage);cad3dGalleryPage=page.index;
@@ -6675,8 +6676,14 @@ function cad3dRestorePerspective(){
  text('Perspectiva restaurada · lente arquitectónica 35° · cámara corregida sin cambiar el modelo');
  return true;
 }
+function cad3dSceneName(value,sequence){
+ var fallback='Cámara '+sequence;
+ return String(value==null?'':value).replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,80).trim()||fallback;
+}
 function cad3dCreateCamera(){
- var entry={id:'camera-'+camera3DSequence,name:'Cámara '+camera3DSequence,position:{x:target.x,y:target.y,z:target.z},az:orbit.az,el:orbit.el,dist:orbit.dist,mode:viewMode};
+ var proposed=window.prompt('Nombre de la escena / Scene name','Cámara '+camera3DSequence);
+ if(proposed===null)return false;
+ var entry={id:'camera-'+camera3DSequence,name:cad3dSceneName(proposed,camera3DSequence),position:{x:target.x,y:target.y,z:target.z},az:orbit.az,el:orbit.el,dist:orbit.dist,mode:viewMode};
  camera3DSequence++;saved3DCameras.push(entry);
  var list=root.querySelector('.camera3DList');
  list.add(new Option(entry.name,entry.id));list.value=entry.id;

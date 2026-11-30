@@ -26,7 +26,25 @@ var LIBRARY=[
  ['ent-boj','Arbusto de boj','2.5D Vegetación','bush',1.6,1.2,'cross'],
  ['ent-adelfa','Arbusto en flor','2.5D Vegetación','flowerbush',1.9,1.5,'cross'],
  ['ent-maceta','Planta en maceta','2.5D Vegetación','pot',.8,1.45,'cross'],
- ['ent-gramineas','Gramíneas ornamentales','2.5D Vegetación','grass',1.1,.85,'cross']
+ ['ent-gramineas','Gramíneas ornamentales','2.5D Vegetación','grass',1.1,.85,'cross'],
+ ["ent-sombra-joven","Árbol de sombra joven","2.5D Vegetación","tree",3.2,5.5,"cross"],
+ ["ent-sombra-maduro","Árbol de sombra maduro","2.5D Vegetación","tree",8,10,"cross"],
+ ["ent-copa-estrecha","Árbol de copa estrecha","2.5D Vegetación","tree",2.8,7,"cross"],
+ ["ent-cipres-joven","Ciprés joven","2.5D Vegetación","cypress",0.85,4.8,"cross"],
+ ["ent-pino-joven","Pino de copa extendida joven","2.5D Vegetación","pine",3.8,5.5,"cross"],
+ ["ent-olivo-maduro","Olivo de copa ancha","2.5D Vegetación","olive",6.1,5.2,"cross"],
+ ["ent-abedul-joven","Abedul joven","2.5D Vegetación","birch",2.1,4.8,"cross"],
+ ["ent-palmera-alta","Palmera alta","2.5D Vegetación","palm",4.8,10,"cross"],
+ ["ent-arbusto-bajo","Arbusto ornamental bajo","2.5D Vegetación","bush",1.4,0.6,"cross"],
+ ["ent-arbusto-flor-grande","Arbusto florido grande","2.5D Vegetación","flowerbush",2.6,1.9,"cross"],
+ ["ent-maceta-alta","Planta alta en maceta","2.5D Vegetación","pot",0.9,1.95,"cross"],
+ ["ent-gramineas-bajas","Macizo bajo de gramíneas","2.5D Vegetación","grass",1.4,0.48,"cross"],
+ ["ent-peaton-urbano","Peatón urbano","2.5D Personas","person",0.62,1.8,"face"],
+ ["ent-peatona-urbana","Peatona urbana","2.5D Personas","person",0.6,1.67,"face"],
+ ["ent-visitante","Visitante de pie","2.5D Personas","person",0.56,1.73,"face"],
+ ["ent-estudiante","Estudiante con bolso","2.5D Personas","person",0.62,1.72,"face"],
+ ["ent-conversacion","Dos visitantes conversando","2.5D Personas","person",1.22,1.78,"face"],
+ ["ent-familia","Adultos con niño","2.5D Personas","person",1.52,1.8,"face"]
 ].map(function(a){return {id:a[0],name:a[1],group:a[2],kind:a[3],w:a[4],h:a[5],mount:a[6]};});
 
 /* Legacy CAD3D cutouts (cutout1..cutout10) are redrawn with the new art. */
@@ -239,7 +257,7 @@ function drawPlant(pen,spec,W,H){
   m.sort(function(p,q){return p[1]-q[1];});return m;
  }
  if(k==='tree'){
-  var oval=spec.id==='ent-tilo',tips=[];
+  var oval=spec.id==='ent-tilo'||spec.id==='ent-copa-estrecha',tips=[];
   trunk(pen,cx,ground,H*(oval?.3:.3),-Math.PI/2,W*.07,oval?4:4,{taper:.68,split:oval?2:3,spread:oval?.28:.42,decay:.76,bark:bark},tips);
   var cy=oval?H*.4:H*.37;
   foliage(pen,tipMasses(tips,W*(oval?.15:.12),oval?10:12,cx,cy,W*.4,H*(oval?.3:.24)),{leaf:oval?'#728f55':'#7b9a5e'});
@@ -332,6 +350,17 @@ function draw(id,res){
    case 'ent-mujer-abrigo':figure(pen,W/2,ground,Hpx,{palette:P[3],female:true,longCoat:true,step:.8,lean:.1,scarf:true});break;
    case 'ent-nino':figure(pen,W/2,ground,Hpx,{palette:P[2],step:.7});break;
    case 'ent-anciano':figure(pen,W/2-W*.06,ground,Hpx*.97,{palette:P[5],grey:true,hat:true,step:.25,armPose:'cane',lean:.35,longCoat:true});break;
+   case 'ent-peaton-urbano':figure(pen,W/2,ground,Hpx,{palette:P[2],step:.75,armPose:'talk',lean:.08});break;
+   case 'ent-peatona-urbana':figure(pen,W/2,ground,Hpx,{palette:P[5],female:true,step:.6,longCoat:true});break;
+   case 'ent-visitante':figure(pen,W/2,ground,Hpx,{palette:P[3],step:.05,armPose:'talk'});break;
+   case 'ent-estudiante':figure(pen,W/2,ground,Hpx,{palette:P[0],female:true,step:.45,armPose:'bag'});break;
+   case 'ent-conversacion':
+    figure(pen,W*.28,ground,Hpx*.97,{palette:P[4],armPose:'talk',facing:1,step:.12});
+    figure(pen,W*.72,ground,Hpx,{palette:P[2],armPose:'talk',facing:-1,step:.15});break;
+   case 'ent-familia':
+    figure(pen,W*.2,ground,Hpx*.99,{palette:P[0],step:.3});
+    figure(pen,W*.8,ground,Hpx*.94,{palette:P[1],female:true,longCoat:true,step:.15});
+    figure(pen,W*.49,ground,Hpx*.67,{palette:P[3],step:.55});break;
    case 'ent-pareja':
     figure(pen,W*.3,ground,Hpx*.95,{palette:P[1],female:true,skirt:true,armPose:'talk',facing:1,step:.1});
     figure(pen,W*.7,ground,Hpx,{palette:P[0],armPose:'talk',facing:-1,step:.1});break;
@@ -356,7 +385,7 @@ function draw(id,res){
  return canvas;
 }
 
-var api={version:'1.0.0',LIBRARY:LIBRARY,LEGACY:LEGACY,draw:draw,
+var api={version:'1.1.0',LIBRARY:LIBRARY,LEGACY:LEGACY,draw:draw,
  spec:function(id){var k=LEGACY[id]||id;return LIBRARY.find(function(s){return s.id===k;})||null;}};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(global)global.BlacklineEntourage=Object.freeze(api);
