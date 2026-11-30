@@ -254,15 +254,27 @@ requestAnimationFrame(requestResize);
 
 
 
- // Install occupies the existing free space; never shrink neighboring controls.
- if(brandbar&&vitruvia&&!document.getElementById('cadDesktopInstall')){
-  const install=document.createElement('button');
-  install.id='cadDesktopInstall';install.type='button';install.className='btn slim';
-  install.textContent='Install';install.title='Install CAD2D3D on your computer';
-  install.style.cssText='flex:0 0 auto;white-space:nowrap';
-  install.addEventListener('click',()=>window.open('https://blackline-cad.org/instalar','_blank','noopener'));
-  vitruvia.before(install);
+ // Install: locate the live header controls again after asynchronous header rendering.
+ function ensureInstall(){
+  const header=document.querySelector('.brandbar');if(!header)return;
+  const controls=[...header.querySelectorAll('button,a')];
+  const target=controls.find(el=>el.textContent.trim().toLowerCase()==='vitruvia')||controls.find(el=>/vitruvia/i.test(el.getAttribute('href')||''));
+  const converter=controls.find(el=>/dwg.*dxf/i.test(el.textContent.trim()));
+  let install=document.getElementById('cadDesktopInstall');
+  if(!install){
+   install=document.createElement('button');install.id='cadDesktopInstall';install.type='button';install.className='btn slim';
+   install.textContent='Install';install.title='Install CAD2D3D on your computer';
+   install.style.cssText='flex:0 0 auto;white-space:nowrap;display:inline-flex!important;visibility:visible!important;align-items:center';
+   install.addEventListener('click',()=>window.open('https://blackline-cad.org/instalar','_blank','noopener'));
+  }
+  if(target){if(install.nextElementSibling!==target)target.before(install)}
+  else if(converter){if(converter.nextElementSibling!==install)converter.after(install)}
+  else if(!install.isConnected)b.before(install);
  }
+ ensureInstall();
+ const installHeader=document.querySelector('.brandbar');
+ if(installHeader)new MutationObserver(ensureInstall).observe(installHeader,{childList:true,subtree:true});
+ window.addEventListener('load',ensureInstall,{once:true});
  // Use the existing Blackline cube artwork on the 3D tab, preserving the tab and its handler.
  const decorate3D=()=>{
   const tab=[...document.querySelectorAll('#tabs .tab,.tabbar button')].find(el=>el.dataset.tab==='3d'||el.textContent.trim()==='3D'||el.dataset.blCube==='1');
