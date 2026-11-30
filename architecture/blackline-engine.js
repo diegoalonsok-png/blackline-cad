@@ -623,7 +623,7 @@ function compoundPlan(spec){
   const fixture=(id,kind,size,items=DEFAULT[kind][2])=>({id,kind,size,items});
   let total=0;
   if(spec.kind==='compound_bedrooms'){
-   let index=0;for(const group of spec.groups)for(let n=0;n<group.count;n++){makeRoom('bed'+index++,'bedroom',total,0,...group.size,'S',DEFAULT.bedroom[2]);total+=group.size[0]+t;}
+   let index=0;for(const group of spec.groups)for(let n=0;n<group.count;n++){const bed=makeRoom('bed'+index++,'bedroom',total,0,...group.size,'S',DEFAULT.bedroom[2]);if(spec.lastSuite&&index===spec.groups.reduce((sum,g)=>sum+g.count,0)){const [w,d]=group.size,[bw,bd]=spec.lastSuite,center=Math.min(w,bw)/2;const bs=roomSpecs.at(-1);bs.exitX=center;bs.sideWindowRight=true;const suite=makeRoom('suite-last','bathroom',total,d+t,bw,bd,'S',DEFAULT.bathroom[2]);roomSpecs.at(-1).entryX=center;out.connections.push({from:bed.id,to:suite.id,private:true});}total+=group.size[0]+t;}
   }else if(spec.kind==='compound_hall'){
    const cy=passage+t;
    let index=0;for(const group of spec.groups)for(let n=0;n<group.count;n++){const room=makeRoom('bed'+index++,'bedroom',total,cy,...group.size,'S',DEFAULT.bedroom[2]);out.connections.push({from:prefix+'hall',to:room.id,private:false});total+=group.size[0]+t;}
@@ -659,7 +659,7 @@ function compoundPlan(spec){
    out.rooms.push({id:prefix+'hall',kind:'circulation',clearBounds:[dx+t/2,t/2,total-t,passage]});
    requests.push({kind:'swing-door',a:[0,cy],b:[0,0],center:[0,cy/2],width:.9,entry:true});
   }
-  for(const {room,x,y,X,Y,w,d,side,fixtures,entryX,exitX,sideWindow} of roomSpecs){
+  for(const {room,x,y,X,Y,w,d,side,fixtures,entryX,exitX,sideWindow,sideWindowRight} of roomSpecs){
    const reverse=side==='N',entry=entryX??w/2,zone=R(entry-door/2,0,door,door),zones=[zone,...(exitX==null?[]:[R(exitX-door/2,d-door,door,door)])];
    let layout=null;for(const items of spec.kind==='compound_linked_pair'?[fixtures]:[fixtures,fixtures.filter(k=>k!=='bidet'),fixtures.slice(0,1),[]]){
     try{layout=arrange(w,d,items,zones,v);if(items.length!==fixtures.length)notes.add(room.kind+': equipamiento reducido; revisar '+fixtures.filter(k=>!items.includes(k)).join(', '));break}catch(e){}
@@ -672,7 +672,8 @@ function compoundPlan(spec){
    }
    const cy=reverse?Y:y,wy=reverse?y:Y;
    requests.push({kind:'swing-door',a:reverse?[X,cy]:[x,cy],b:reverse?[x,cy]:[X,cy],center:[reverse?X-t/2-entry:x+t/2+entry,cy],width:door,...(entryX==null?{}:{connection:room.id})});
-   if(sideWindow)requests.push({kind:'framed-window',a:[x,y],b:[x,Y],center:[x,(y+Y)/2],width:Math.min(1.5,d-.35)});
+   if(sideWindowRight)requests.push({kind:'framed-window',a:[X,y],b:[X,Y],center:[X,(y+Y)/2],width:Math.min(1.5,d-.35)});
+   else if(sideWindow)requests.push({kind:'framed-window',a:[x,y],b:[x,Y],center:[x,(y+Y)/2],width:Math.min(1.5,d-.35)});
    else requests.push({kind:'framed-window',a:[x,wy],b:[X,wy],center:[(x+X)/2,wy],width:Math.min(room.kind==='bathroom'?.8:spec.extended&&spec.pool&&room.kind==='living'?5:1.5,w-.35)});
   }
   for(const {x,y,X,Y} of rects)raw.push([[x,y],[X,y]],[[x,Y],[X,Y]],[[x,y],[x,Y]],[[X,y],[X,Y]]);
@@ -701,7 +702,8 @@ function compoundPlan(spec){
   out.variants.push({id:'v'+v,number:v+1});
   dx+=total+2;
  }
- if(spec.kind==='compound_linked_pair'||spec.extended)out.strictHouseTopology=true;
+ if(spec.kind==='compound_linked_pair'||spec.extended||spec.lastSuite)out.strictHouseTopology=true;
+ if(spec.lastSuite)notes.add('Solo el último dormitorio tiene baño privado. Baño '+spec.lastSuite.join(' × ')+' m; accesos independientes desde el exterior.');
  out.warning='APROXIMACIÓN: '+[...notes].join(' ');
  out.assumptions=[...notes];return out;
 }
@@ -1092,9 +1094,27 @@ function mixedHouse(raw){
  p.warning='APROXIMACIÓN: '+p.assumptions.join(' ');
  return p;
 }
+function lastSuiteRow(raw){
+ const s=internationalText(raw).replace(/\b(?:tamden|tandem|tanden|tamdem)\b/g,'tandem');
+ if(!/\b(?:ultima|ultimo|last)\b/.test(s)||!/\bbanos?\b/.test(s)||!/\b(?:habitacion(?:es)?|dormitorios?)\b/.test(s))return null;
+ if(/\b(?:casa|vivienda|house|existente|seleccionad[oa]|mueve|modifica|agranda|achica|elimina|borra|cambia|pasillo|corredor|compartid[oa]|comun|variantes|alternativas|vestidor|cocina|living|escalera)\b/.test(s))return null;
+ const marker=s.match(/\b(?:la\s+ultima|el\s+ultimo|the\s+last|ultima|ultimo|last)\b/);
+ const head=s.slice(0,marker.index),tail=s.slice(marker.index);
+ if(!/\b(?:con|with|tiene|lleva)\s+(?:un\s+)?bano\b/.test(tail))return null;
+ const q=head.match(/\b(\d+|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte)\s+(?:habitacion(?:es)?|dormitorios?)\b/)||head.match(/\b(?:habitacion(?:es)?|dormitorios?)\s*(?:en\s+tandem\s*)?(?:x|×|:|cantidad)\s*(\d+)\b/);
+ if(!q)throw Error('Indicá cuántas habitaciones tendrá el conjunto con baño en la última.');
+ const count=Number(numberWords[q[1]]||q[1]),size=dimensions(head)||[3,4];
+ if(!Number.isInteger(count)||count<2||count>30||!size.every(n=>Number.isFinite(n)&&n>=2.4&&n<=15))throw Error('Conjunto: de 2 a 30 dormitorios, lados de 2,40 a 15 m.');
+ const bath=dimensions(tail)||[Math.min(2.4,size[0]),2.6];
+ if(!bath.every(n=>Number.isFinite(n)&&n>=1.8&&n<=15)||bath[0]>size[0])throw Error('El baño privado debe caber en el ancho del último dormitorio.');
+ const p=compoundPlan({kind:'compound_bedrooms',variants:1,groups:[{count,size}],lastSuite:bath});
+ if(!dimensions(tail))p.assumptions.push('Medidas del baño propuestas: '+bath.join(' × ')+' m.');
+ if(!dimensions(head))p.assumptions.push('Medidas de dormitorios propuestas: '+size.join(' × ')+' m.');
+ p.warning='APROXIMACIÓN: '+p.assumptions.join(' ');return p;
+}
 function run(raw){
  if(typeof raw!=='string'||raw.length>4000)throw Error('Instrucción inválida.');
- {const mixed=mixedHouse(raw);if(mixed)return mixed;const h=houseBrief(raw);if(h)return houseByArea(h);}
+ {const row=lastSuiteRow(raw);if(row)return row;const mixed=mixedHouse(raw);if(mixed)return mixed;const h=houseBrief(raw);if(h)return houseByArea(h);}
  const pool=poolInstruction(raw);if(pool)return solvePool(pool);
  const parking=parkingInstruction(raw);if(parking)return solveParking(parking);
  const battery=sanitaryBatteryInstruction(raw);if(battery)return collectiveCabins(battery);
