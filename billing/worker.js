@@ -101,6 +101,8 @@ function cors(env,req,res){
 }
 
 /* ---------- Compresión de proyectos (gzip + base64) ---------- */
+// A revision identifies the exact stored project and title, not a wall-clock second.
+async function projectRevision(name,packed){return sha256(JSON.stringify([name,packed]));}
 async function zip(text){const s=new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));const u8=new Uint8Array(await new Response(s).arrayBuffer());let bin='';for(let i=0;i<u8.length;i+=0x8000)bin+=String.fromCharCode(...u8.subarray(i,i+0x8000));return btoa(bin)}
 async function unzip(b64){const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 
@@ -480,26 +482,38 @@ async function handle(req,env){
     const packed=await zip(body.data);if(packed.length>1900000)return cors(env,req,json({error:'proyecto demasiado grande para la nube (máx. ~1,9 MB comprimido)'},413));
     const plan=(await planFor(env,userId))?.plan||'free';
     let id=String(body.id||'').replace(/[^A-Za-z0-9-]/g,'').slice(0,40);
-    const own=id&&await env.DB.prepare('SELECT id,data FROM projects WHERE id=? AND user_id=?').bind(id,userId).first();
+    const own=id&&await env.DB.prepare('SELECT id,name,data,updated_at FROM projects WHERE id=? AND user_id=?').bind(id,userId).first();
+    if(id&&!own)return cors(env,req,json({error:'proyecto no encontrado'},404));
+    const stamp=now();
     if(!own){
      const n=(await env.DB.prepare('SELECT COUNT(*) AS n FROM projects WHERE user_id=?').bind(userId).first())?.n||0;
      if(plan==='free'&&n>=3)return cors(env,req,json({error:'El plan gratis guarda hasta 3 proyectos en la nube. Pasá a Pro para guardar más.',upgrade:true},402));
      if(n>=500)return cors(env,req,json({error:'límite de proyectos alcanzado'},400));
      id=crypto.randomUUID();
-     await env.DB.prepare('INSERT INTO projects(id,user_id,name,data,size,created_at,updated_at) VALUES(?,?,?,?,?,?,?)').bind(id,userId,name,packed,body.data.length,now(),now()).run();
+     await env.DB.prepare('INSERT INTO projects(id,user_id,name,data,size,created_at,updated_at) VALUES(?,?,?,?,?,?,?)').bind(id,userId,name,packed,body.data.length,stamp,stamp).run();
     }else{
-     await env.DB.prepare('INSERT INTO project_versions(project_id,data,created_at) VALUES(?,?,?)').bind(id,own.data,now()).run();
-     await env.DB.prepare('DELETE FROM project_versions WHERE project_id=? AND id NOT IN (SELECT id FROM project_versions WHERE project_id=? ORDER BY id DESC LIMIT ?)').bind(id,id,versionsFor(plan)).run();
-     await env.DB.prepare('UPDATE projects SET name=?,data=?,size=?,updated_at=? WHERE id=? AND user_id=?').bind(name,packed,body.data.length,now(),id,userId).run();
+     // Require the revision read by the client. Missing tokens from older clients fail safely.
+     const current=await projectRevision(own.name,own.data);
+     if(body.revision!==current)return cors(env,req,json({error:'El proyecto cambió o debe volver a abrirse antes de guardar.',conflict:true},409));
+     if(name===own.name&&packed===own.data)return cors(env,req,json({ok:true,id,updatedAt:own.updated_at,revision:current}));
+     // D1 batch is transactional. Both writes use the same compare-and-swap predicate;
+     // another request or rename cannot silently overwrite the newer project.
+     const result=await env.DB.batch([
+      env.DB.prepare('INSERT INTO project_versions(project_id,data,created_at) SELECT id,data,? FROM projects WHERE id=? AND user_id=? AND name=? AND data=?').bind(stamp,id,userId,own.name,own.data),
+      env.DB.prepare('UPDATE projects SET name=?,data=?,size=?,updated_at=? WHERE id=? AND user_id=? AND name=? AND data=?').bind(name,packed,body.data.length,stamp,id,userId,own.name,own.data)
+     ]);
+     if(result[1]?.meta?.changes!==1)return cors(env,req,json({error:'El proyecto cambió durante el guardado.',conflict:true},409));
+     // A cleanup error must not report the committed save as failed.
+     try{await env.DB.prepare('DELETE FROM project_versions WHERE project_id=? AND id NOT IN (SELECT id FROM project_versions WHERE project_id=? ORDER BY id DESC LIMIT ?)').bind(id,id,versionsFor(plan)).run()}catch(e){console.warn('Project version cleanup failed');}
     }
-    return cors(env,req,json({ok:true,id,updatedAt:now()}));
+    return cors(env,req,json({ok:true,id,updatedAt:stamp,revision:await projectRevision(name,packed)}));
    }
    {const m=path.match(/^\/api\/projects\/([A-Za-z0-9-]{8,40})(?:\/(share|delete|versions|rename|comments))?(?:\/(\d+))?(\/delete)?$/);
     if(m){
      const [,pid,action,vid,del]=m;
      const own=await env.DB.prepare('SELECT id,name,data,share_id FROM projects WHERE id=? AND user_id=?').bind(pid,userId).first();
      if(!own)return cors(env,req,json({error:'no encontrado'},404));
-     if(!action&&req.method==='GET')return cors(env,req,json({id:pid,name:own.name,data:await unzip(own.data)}));
+     if(!action&&req.method==='GET')return cors(env,req,json({id:pid,name:own.name,data:await unzip(own.data),revision:await projectRevision(own.name,own.data)}));
      if(action==='comments'){
       await ensureComments(env);
       if(req.method==='GET'&&!vid)return cors(env,req,json({comments:await commentRows(env,pid)}));
