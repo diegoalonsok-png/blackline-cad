@@ -212,16 +212,10 @@ requestAnimationFrame(requestResize);
  for(const duplicate of document.querySelectorAll('[id="blThemeToggle"]')){
   if(duplicate!==b)duplicate.remove();
  }
- if(b.parentElement!==host)host.prepend(b);
- // Keep the existing Vitruvia launcher next to appearance controls, as in the approved reference.
- const brandbar=host.closest('.brandbar');
- const vitruvia=brandbar&&[...brandbar.querySelectorAll('a,button')].find(el=>el.textContent.trim().toLowerCase()==='vitruvia');
- if(vitruvia&&vitruvia!==b&&!vitruvia.contains(b)){
-  b.before(vitruvia);
-  vitruvia.style.flexShrink='0';
-  vitruvia.style.marginRight='8px';
+ if(b.parentElement!==host){
+  const background=host.querySelector('#cadLexiconBackgroundBtn');
+  host.insertBefore(b,background);
  }
-
  // Always open in dark mode, while allowing a temporary light theme during the session.
  apply('dark',saved==='light');
 })();
