@@ -3,7 +3,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const {createLoader,files}=require('../cad3d-loader.js');
 test('startup HTML contains no eager 3D dependencies, launcher remains explicit',()=>{
  const html=fs.readFileSync('index.html','utf8');
- assert.match(html,/onclick="window\.BlacklineCAD3DLoader\?\.open\(\)"/);
+ assert.match(html,/onclick="if\(window\.BlacklineCAD3DLoader\)window\.BlacklineCAD3DLoader\.open\(\);else window\.BlacklineCAD3DOpenRequested=true"/);
  assert.match(html,/<script defer src="cad3d-loader\.js/);
  for(const [url] of files)assert.ok(!html.includes('src="'+url.split('?')[0]));
  assert.ok(!html.includes('src="assets/three-cad3d'));
