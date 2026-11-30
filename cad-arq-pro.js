@@ -169,7 +169,12 @@ css.textContent=`
 #arqPanel .arq-chips button[aria-pressed=true],#arqModal .arq-chips button[aria-pressed=true]{background:#385263;border-color:#91bfd5}
 #arqModal .arq-chips .bls-premium-tab{border-color:#ad843d;color:#f2d38f;font-weight:700}
 #arqModal .arq-chips .bls-premium-tab[aria-pressed=true]{background:#3a3122;border-color:#e2b65d;color:#fff1cf}
-#arqPanel .arq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:340px;overflow-y:auto}
+#arqPanel .arq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:none!important;overflow:visible!important}
+#arqPanelPager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+#arqPanelPager[hidden]{display:none!important}
+#arqPanelPager button{min-width:32px;flex:none}
+#arqPanelPager button:disabled{opacity:.4;cursor:default}
+#arqPanelCount{font-size:11px;white-space:nowrap}
 .arq-card{color:#dce9f2;position:relative;padding:4px!important;min-width:0;white-space:normal!important;text-align:left;display:flex!important;flex-direction:column;gap:2px;height:auto!important}
 .arq-card .arq-name{font-size:10px;line-height:1.25;color:#e5eef7}
 .arq-card .arq-meta{font-size:9px;color:#9cdeed}
@@ -241,21 +246,27 @@ function chips(container,onPick){
  }
 }
 window.CAD2D_ARQ_REFRESH=()=>{arqNamesLength=-1;const s=$('arqPanelCat');if(s)s.innerHTML='';renderPanel()};
-function fillPanelGrid(items){
+let arqPanelPage=0;
+const ARQ_PANEL_PAGE_SIZE=4;
+function fillPanelGrid(items,reset=false){
  const grid=$('arqPanelGrid');if(!grid)return;
- const cap=48;
- grid.replaceChildren(...items.slice(0,cap).map(x=>makeCard(x,74)));
- if(items.length>cap){
-  const more=document.createElement('button');more.type='button';more.className='btn slim';
-  more.style.gridColumn='1 / -1';more.textContent='Ver '+(items.length-cap)+' bloques más en el explorador';
-  more.onclick=()=>window.CAD2D_BLOCK_BROWSER?.open?.();
-  grid.appendChild(more);
- }
+ if(reset)arqPanelPage=0;
+ const size=ARQ_PANEL_PAGE_SIZE;
+ arqPanelPage=Math.max(0,Math.min(arqPanelPage,Math.ceil(items.length/size)-1));
+ const start=arqPanelPage*size,end=Math.min(start+size,items.length);
+ grid.replaceChildren(...items.slice(start,end).map(x=>makeCard(x,74)));
+ const pager=$('arqPanelPager'),prev=$('arqPanelPrev'),next=$('arqPanelNext'),count=$('arqPanelCount');
+ if(!pager||!prev||!next||!count)return;
+ pager.hidden=items.length<=size;
+ count.textContent=items.length?(start+1)+'–'+end+' / '+items.length:'0 / 0';
+ prev.disabled=arqPanelPage===0;next.disabled=end>=items.length;
+ prev.onclick=()=>{arqPanelPage--;fillPanelGrid(items)};
+ next.onclick=()=>{arqPanelPage++;fillPanelGrid(items)};
 }
 function renderPanel(){
  const grid=$('arqPanelGrid');if(!grid||$('arqPanelBody')?.hidden)return;
  const sel=$('arqPanelCat');
- if(!sel.options.length){for(const cat of ['Todos',...LIB.categories.filter(c=>LIB.library.some(x=>x.cat===c&&!x.hideFromGallery))]){const o=document.createElement('option');o.value=cat;o.textContent=cat+' ('+(cat==='Todos'?LIB.library.filter(x=>!x.hideFromGallery).length:LIB.library.filter(x=>x.cat===cat&&!x.hideFromGallery).length)+')';sel.append(o)}sel.onchange=()=>{activeCat=sel.value;query='';$('arqPanelSearch').value='';renderPanel()}}
+ if(!sel.options.length){for(const cat of ['Todos',...LIB.categories.filter(c=>LIB.library.some(x=>x.cat===c&&!x.hideFromGallery))]){const o=document.createElement('option');o.value=cat;o.textContent=cat+' ('+(cat==='Todos'?LIB.library.filter(x=>!x.hideFromGallery).length:LIB.library.filter(x=>x.cat===cat&&!x.hideFromGallery).length)+')';sel.append(o)}sel.onchange=()=>{activeCat=sel.value;query='';arqPanelPage=0;$('arqPanelSearch').value='';renderPanel()}}
  sel.value=activeCat;
  fillPanelGrid(cardsFor(activeCat,query));
 }
@@ -273,6 +284,7 @@ function buildPanel(){
   <div id="arqDrawingBlocksSlot"><button type="button" class="btn slim" id="arqDrawingBlocksFallback" style="display:block;width:100%;margin:3px 0 6px;text-align:center;font-weight:600">▦ BLOQUES DEL PLANO</button></div>
   <select id="arqPanelCat" aria-label="Categoría de bloques"></select>
   <div class="arq-grid" id="arqPanelGrid"></div>
+  <div id="arqPanelPager" hidden><button type="button" class="btn slim" id="arqPanelPrev" aria-label="Previous four blocks / Cuatro bloques anteriores">‹</button><span id="arqPanelCount" aria-live="polite"></span><button type="button" class="btn slim" id="arqPanelNext" aria-label="Next four blocks / Cuatro bloques siguientes">›</button></div>
   <div id="arqSizeRow" hidden><label>Ancho cm<input type="number" id="arqW" step="5"></label><label>Prof. cm<input type="number" id="arqD" step="5"></label><button type="button" class="btn" id="arqApplySize">Aplicar</button></div>
   <p id="arqHelp" style="font-size:10px;color:#9cb1bc;margin:7px 0 0">Clic en una miniatura y luego en el plano. Al seleccionar el bloque insertado: ▶ ancho, ▲ profundidad, ▼ variantes. Los artefactos se reubican, no se deforman.</p>
  </div>`;
@@ -286,7 +298,7 @@ function buildPanel(){
  mountDrawingBlocks();
  $('arqDrawingBlocksFallback')?.addEventListener('click',()=>{mountDrawingBlocks();const toggle=$('cadDocBlockToggle');if(toggle)toggle.click();else CORE.toast('Recargá CAD2D3D para activar los bloques del plano')});
  $('arqCollapse').onclick=()=>{const body=$('arqPanelBody');body.hidden=!body.hidden;$('arqCollapse').textContent=body.hidden?'+':'−';if(!body.hidden)renderPanel()};
- $('arqPanelSearch').oninput=e=>{query=e.target.value;fillPanelGrid(cardsFor(activeCat,query))};
+ $('arqPanelSearch').oninput=e=>{query=e.target.value;fillPanelGrid(cardsFor(activeCat,query),true)};
  $('arqOpenBig').onclick=()=>openModal();
  $('arqOpenVisual').onclick=()=>{const browser=window.CAD2D_BLOCK_BROWSER;
   if(browser?.openVisual)return browser.openVisual();
