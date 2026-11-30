@@ -115,7 +115,15 @@
  const KEY='cad2d-quickbar-pos';
  const place=(x,y)=>{const W=wrap.clientWidth,H=wrap.clientHeight,w=bar.offsetWidth,h=bar.offsetHeight;x=Math.max(4,Math.min(W-w-4,x));y=Math.max(4,Math.min(H-h-4,y));bar.style.left=x+'px';bar.style.top=y+'px';return [x,y]};
  let pos=null;try{pos=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
- requestAnimationFrame(()=>{if(pos)place(pos[0],pos[1]);else place((wrap.clientWidth-bar.offsetWidth)/2,wrap.clientHeight-bar.offsetHeight-58)});
+ requestAnimationFrame(()=>{
+  if(Array.isArray(pos) && pos.length===2 && pos.every(Number.isFinite)){place(pos[0],pos[1]);return}
+  const readout=wrap.querySelector('.canvas-overlay');
+  if(innerWidth>=1100 && readout && readout.offsetHeight){
+   place(readout.offsetLeft,readout.offsetTop+readout.offsetHeight+3);
+  }else{
+   place((wrap.clientWidth-bar.offsetWidth)/2,wrap.clientHeight-bar.offsetHeight-58);
+  }
+ });
  window.addEventListener('resize',()=>{const r=[bar.offsetLeft,bar.offsetTop];place(r[0],r[1])});
  window.addEventListener('cad-simple-workspace-change',()=>{const active=!!window.CAD2D_SIMPLE_WORKSPACE?.active();bar.querySelector('[data-qb="simple"]')?.setAttribute('aria-pressed',String(active));requestAnimationFrame(()=>place(bar.offsetLeft,bar.offsetTop))});
  let drag=null;

@@ -78,17 +78,36 @@ test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and
   }
   assert.ok(ready,'CAD engine initialized');
 
-  // Preserve the approved desktop toolbar geometry; wait for modern UI initialization.
-  let layout=null;
-  for(let i=0;i<60;i++){
-   layout=await evaluate(`(()=>{const app=document.querySelector('.app.blackline-modern'),tabs=document.querySelector('.tabbar'),ribbon=document.querySelector('#ribbon'),tool=ribbon?.querySelector('.group .tool'),side=document.querySelector('.workspace>.sidebar.rightside'),tab3d=[...(tabs?.querySelectorAll('button,.tab')||[])].find(e=>e.textContent.trim()==='3D');if(!app||!tabs||!ribbon||!tool||!tab3d||!side)return null;const rect=e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width,height:r.height}};return {tabs:rect(tabs),tab3d:rect(tab3d),ribbon:rect(ribbon),tool:rect(tool),side:rect(side)}})()`);
-   if(layout&&layout.tool.width>=47&&layout.side.width>=325)break;
-   await sleep(100);
+  // Compare CSS pixels at the reference width and at the wider layout seen at 80% browser zoom.
+  const readLayout=()=>evaluate(`(() => {
+   const rect=selector=>document.querySelector(selector)?.getBoundingClientRect();
+   const header=rect('.brandbar'),tabs=rect('#tabs'),three=rect('#cad3dOpen');
+   const ribbon=rect('#ribbon .group .tool'),icon=rect('#ribbon .group .tool svg');
+   const rail=rect('.bl-icon-rail button'),quick=rect('#cadQuickBar button:not(.qb-handle)');
+   const side=rect('.workspace>.sidebar.rightside'),canvas=rect('#cadCanvas');
+   const link=document.querySelector('#cadVitruviaLink'),sun=rect('#blThemeToggle');
+   if(!document.querySelector('.app.blackline-modern')||!ribbon||!icon||!rail||!quick||!link||!sun)return null;
+   return {
+    sizes:[header.height,tabs.height,ribbon.width,ribbon.height,icon.width,rail.width,quick.width,side.width],
+    canvasTop:canvas.top,tabFits:three.top>=tabs.top-1&&three.bottom<=tabs.bottom+1,
+    sunGap:sun.left-link.getBoundingClientRect().right,nextToSun:link.nextElementSibling?.id==='blThemeToggle',
+    documentWidth:document.documentElement.scrollWidth
+   };
+  })()`);
+  for(const width of [1800,1440]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
+   let layout=null;
+   for(let i=0;i<60&&!layout;i++){
+    layout=await readLayout();
+    if(!layout)await sleep(100);
+   }
+   assert.ok(layout,'Desktop controls initialized');
+   assert.deepEqual(layout.sizes,[48,29,39,39,23,38,34,280],'Native desktop sizes at '+width);
+   assert.equal(layout.canvasTop,129,'Drawing starts immediately below the default ribbon');
+   assert.ok(layout.tabFits,'3D tab fits within the tab row');
+   assert.ok(layout.nextToSun && Math.abs(layout.sunGap-29)<=1,'Vitruvia sits beside the sun');
+   assert.equal(layout.documentWidth,width,'Header fits the viewport');
   }
-  assert.ok(layout,'Modern CAD desktop toolbar geometry available');
-  assert.ok(layout.tool.width>=47&&layout.tool.height>=47,'Readable ribbon control size: '+JSON.stringify(layout));
-  assert.ok(layout.side.width>=325,'Right gallery width: '+JSON.stringify(layout.side));
-  assert.ok(layout.tab3d.top>=layout.tabs.top-1&&layout.tab3d.bottom<=layout.ribbon.top+1,'3D tab fits above ribbon: '+JSON.stringify(layout));
 
   const key=async name=>{
    const character=name.length===1;
