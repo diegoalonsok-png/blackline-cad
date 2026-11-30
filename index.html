@@ -7331,11 +7331,35 @@ if(cad2dLanguageSelect){
   })();
  });
 }
+const cadAliasKey='cad2d-custom-aliases-v1';
+function cadParseAliasText(text,commands){
+ const map=Object.create(null),allowed=new Set(commands);
+ for(const [i,line] of String(text).split(/\r?\n/).entries()){
+  const clean=line.split(';')[0].trim();if(!clean)continue;
+  const m=clean.toUpperCase().match(/^([A-Z][A-Z0-9]{0,15})\s*,\s*\*?([A-Z][A-Z0-9]{0,39})$/);
+  if(!m||!allowed.has(m[2])||allowed.has(m[1])||Object.hasOwn(map,m[1]))throw Error('PGP · línea '+(i+1)+': alias inválido, duplicado o comando protegido');
+  map[m[1]]=m[2];if(Object.keys(map).length>200)throw Error('PGP · máximo 200 alias');
+ }
+ return map;
+}
+let cadCustomAliases=Object.create(null);
+try{const saved=JSON.parse(localStorage.getItem(cadAliasKey)||'{}');for(const [k,v] of Object.entries(saved))if(/^[A-Z][A-Z0-9]{0,15}$/.test(k)&&typeof v==='string'&&/^[A-Z][A-Z0-9]{0,39}$/.test(v))cadCustomAliases[k]=v}catch(e){}
+function cadEditAliases(){
+ if(document.getElementById('cadAliasEditor'))return;
+ const commands=[...new Set([...CAD_COMMANDS.map(c=>c[0]),...Object.values(CAD2D_LANGUAGE_ALIASES.en),...Object.values(CAD2D_LANGUAGE_ALIASES.es),...Object.keys(window.CAD2D_EXTENSIONS?.commands||{}),'PGP','SAVETIME','AUTOSAVE'])];
+ const d=document.createElement('dialog');d.id='cadAliasEditor';d.style.cssText='width:min(560px,92vw);padding:18px;background:#20272e;color:#eaf1f5;border:1px solid #74818d;border-radius:8px';
+ d.innerHTML='<h3>PGP · Alias personalizados / Custom aliases</h3><p>Una línea por alias / One alias per line: <code>LL,*LINE</code>. No se reemplazan comandos completos.</p><textarea rows="12" style="width:100%;box-sizing:border-box;font:14px monospace" aria-label="PGP aliases"></textarea><p role="status"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-save>Guardar / Save</button><button data-import>Importar .pgp</button><button data-export>Exportar .pgp</button><button data-close>Cerrar / Close</button></div>';
+ const field=d.querySelector('textarea'),status=d.querySelector('[role=status]');field.value=Object.entries(cadCustomAliases).map(([k,v])=>k+',*'+v).join('\n');
+ d.querySelector('[data-save]').onclick=()=>{try{const next=cadParseAliasText(field.value,commands);localStorage.setItem(cadAliasKey,JSON.stringify(next));cadCustomAliases=next;d.close();toast('PGP · '+Object.keys(next).length+' alias guardados')}catch(e){status.textContent=e.message}};
+ d.querySelector('[data-import]').onclick=()=>{const input=document.createElement('input');input.type='file';input.accept='.pgp,.txt';input.onchange=async()=>{const f=input.files[0];if(f&&f.size<=200000)field.value=await f.text()};input.click()};
+ d.querySelector('[data-export]').onclick=()=>{try{const next=cadParseAliasText(field.value,commands);download('blackline.pgp',Object.entries(next).map(([k,v])=>k+',*'+v).join('\r\n'),'text/plain')}catch(e){status.textContent=e.message}};
+ d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+}
 function cad2dNormalizeCommand(value){
  const typed=String(value||'').trim(),forceEnglish=typed.startsWith('_');
  const raw=typed.replace(/^[_-]+/,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
  const profile=forceEnglish?'en':cad2dAliasLanguage;
- return CAD2D_LANGUAGE_ALIASES[profile][raw]||CAD2D_TYPED_ALIASES[raw]||raw;
+ return (!forceEnglish&&Object.hasOwn(cadCustomAliases,raw)?cadCustomAliases[raw]:null)||CAD2D_LANGUAGE_ALIASES[profile][raw]||CAD2D_TYPED_ALIASES[raw]||raw;
 }
 // Additional bilingual command synonyms; do not assign unsupported functionality.
 Object.assign(CAD2D_TYPED_ALIASES,{
@@ -7348,6 +7372,7 @@ Object.assign(CAD2D_TYPED_ALIASES,{
  SELECCIONARSIMILARES:'SELECTSIMILAR',SELECCIONINVERSA:'SELECTINVERT'
 });
 const CAD_COMMANDS=[
+ ['PGP','ALIASES','Editar, importar y exportar alias personalizados'],['BIMLIVE','COMPUTOLIVE','Cómputo BIM actualizado durante el dibujo'],
  ['AUDIT','AUDITAR','Comprobar integridad del dibujo e informar incidencias'],
  ['RECOVER','RECUPERAR','Analizar DWG/DXF y descargar copia recuperada sin sobrescribir'],['DRAWINGRECOVERY','COPIAS','Abrir copias de seguridad del dibujo'],
  ['LAYERSTATE','ESTADOSCAPAS','Guardar y restaurar estados de capas del dibujo'],
@@ -7804,6 +7829,7 @@ function cadDispatchImmediate(upper){
  if(['REGEN','REGENALL','REGENERAR','RE'].includes(upper)){schedule();return toast('REGEN: vista regenerada')}
  if(['BATCHPLOT','PUBLISH','PUBLICARLAMINAS'].includes(upper))return cadBatchPlot();
  if(['DWGCOMPARE','COMPARE','COMPARARPLANOS'].includes(upper))return cadComparePicker();
+ if(['PGP','ALIASES','EDITALIAS'].includes(upper))return cadEditAliases();
  if(['LAYERSTATE','LAYERSTATES','LAYSTATE','ESTADOSCAPAS'].includes(upper))return cadLayerStatesDialog();
  if(upper==='OVERKILL'||upper==='LIMPIARDUPLICADOS')return cadOverkill();
  if(['HIDEOBJECTS','OCULTAR','OCULTAROBJETOS'].includes(upper))return cadHideObjects(false);
@@ -8417,7 +8443,8 @@ function cadDxfWithProject(name){return buildDXFText(cadBlockEdit?cadBlockEdit.e
 // Guardado automático como SAVETIME: cada N minutos (5 por defecto) si hubo cambios.
 // Si el dibujo ya se guardó en un archivo (Save), se reescribe ese mismo .dxf; si no, copia en el navegador.
 let cad2dSaveMinutes=5,cad2dLastAutoSig='',cad2dLastAutoTime=Date.now();
-try{const m=Number(localStorage.getItem('cad2d-savetime'));if(m>=0&&m<=120)cad2dSaveMinutes=m}catch(e){}
+function cadReadSaveMinutes(raw){if(raw==null||String(raw).trim()==='')return 5;const n=Number(raw);return Number.isInteger(n)&&n>=0&&n<=120?n:5;}
+try{cad2dSaveMinutes=cadReadSaveMinutes(localStorage.getItem('cad2d-savetime'))}catch(e){}
 var cadAutoSaveBusy=false;
 function cad2dDrawingSignature(){return JSON.stringify([cadDrawEpoch,state.file,state.unit,state.entities.length,state.history.length,state.future.length,state.entities.at(-1)?.id||0])}
 async function cad2dAutoSave(force=false){
@@ -13365,7 +13392,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script src="cad-comandos-plus.js?v=20261127-bim-tools6"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
 <script src="cad-tablas.js?v=20261127-tablas3"></script>
-<script src="cad-bim.js?v=20261127-bim1"></script>
+<script src="cad-bim.js?v=20261129-bim-live"></script>
 <script src="cad-aberturas.js?v=20261129-opening-replace3"></script>
 <script src="assets/cad-calco-ia.js?v=20261127-calcoia1"></script>
 <script src="cad-touch.js?v=20261120-1850"></script><script src="cad-quickbar.js?v=20261124-arq-toggle-v3"></script><script src="cad-cmd-resize.js?v=20261120-1850"></script><script src="cad-buy-guide.js?v=20261126-precios"></script>
