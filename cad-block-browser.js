@@ -169,9 +169,9 @@
 #cadBlockBrowser .arq-source-tabs button[aria-selected=true]{background:#85683e;color:white}
 #cadBlockBrowser.live-refs .web-links,#cadBlockBrowser.live-refs .area-links{display:none!important}
 #cadBlockBrowser.live-refs .grid{display:block!important;columns:3 170px;column-gap:10px;padding:10px;overflow:auto}
-#cadBlockBrowser.live-refs .web-card{display:inline-flex;width:100%;box-sizing:border-box;break-inside:avoid;margin:0 0 10px;vertical-align:top}
-#cadBlockBrowser.live-refs .web-card img{width:100%;height:auto;min-height:0;max-height:290px;object-fit:contain;flex:none}
-#cadBlockBrowser.live-refs .web-card a{white-space:normal;overflow-wrap:anywhere;font-size:12px}
+#cadBlockBrowser.web-reference.live-refs .web-card{display:inline-flex;width:100%;box-sizing:border-box;break-inside:avoid;margin:0 0 10px;vertical-align:top}
+#cadBlockBrowser.web-reference.live-refs .web-card img{width:100%;height:auto;min-height:0;max-height:290px;object-fit:contain;flex:none;display:block}
+#cadBlockBrowser.web-reference.live-refs .web-card a{white-space:normal;overflow-wrap:anywhere;font-size:12px}
 #cadBlockBrowser .web-links{display:none}
 #cadBlockBrowser.web-reference .web-links{display:flex;gap:4px;flex-wrap:wrap;padding:5px 9px;background:#ede2cc}
 #cadBlockBrowser.web-reference .tools{padding:6px 9px}
@@ -982,7 +982,7 @@
  function switchReferenceTab(tab){
   if(tab==='live'&&!liveRefs){
    refPrevious={query:st.q,house:houseMode,classic:classicMode};stopHouseRefresh();webController?.abort();webEpoch++;selectionEpoch++;liveRefs=true;refArea='';refStyle='';
-   const q=el.querySelector('input[type=search]');q.value=st.q||'';searchLiveRefs(q.value);
+   const q=el.querySelector('input[type=search]');q.value=st.q||'';if(/^(?:casas?|houses?|viviendas?)$/i.test(q.value.trim()))q.value='';searchLiveRefs(q.value);
   }else if(tab==='cad'&&liveRefs){const previous=refPrevious;leaveLiveRefs();const q=previous?.query||'Casas';if(previous?.classic)openClassics(q);else if(previous?.house)openHouses(q);else openWeb(q);}
  }
  async function searchLiveRefs(raw,page=1){
@@ -1015,7 +1015,7 @@
   const area=document.createElement('select');area.setAttribute('aria-label',T('Area','Superficie'));area.append(new Option(T('Any area','Todas las superficies'),''));
   for(const n of [25,30,36,45,50,60,70,75,80,90,100,120,150,180,200,250,300,400,500])area.append(new Option(n+' m²',String(n)));area.value=refArea;area.onchange=()=>{refArea=area.value;searchLiveRefs(el.querySelector('input[type=search]').value)};filters.append(area);
   const style=document.createElement('select');style.setAttribute('aria-label',T('Style','Estilo'));for(const [k,en,sp] of REF_STYLES)style.append(new Option(T(en,sp),k));style.value=refStyle;style.onchange=()=>{refStyle=style.value;searchLiveRefs(el.querySelector('input[type=search]').value)};filters.append(style,button('Pinterest ↗','pinterest'),button('Google Images ↗','google'));
-  const grid=el.querySelector('.grid');grid.replaceChildren();grid.parentNode.querySelectorAll(':scope>.classic-links').forEach(n=>n.remove());
+  const grid=el.querySelector('.grid');grid.replaceChildren();grid.scrollTop=0;grid.parentNode.querySelectorAll(':scope>.classic-links').forEach(n=>n.remove());
   for(const item of refRows){
    const card=document.createElement('article');card.className='web-card';
    const link=document.createElement('a');link.href=item.source;link.target='_blank';link.rel='noopener noreferrer';link.title=item.title;
