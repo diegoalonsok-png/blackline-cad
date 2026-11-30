@@ -2465,6 +2465,16 @@ var CAD3D_COMPONENTS={
  sofa('detail-armchair','Sillón individual · tapizado',1,.95,.9,sage,1,'armchair1');
  sofa('detail-armchair-wide','Sillón lounge · lino',1.1,.95,.9,linen,1,'armchair2');
 })();
+
+/* Lightweight independent native furnishings for CAD2D conversion. */
+Object.assign(CAD3D_COMPONENTS,{
+ 'bim-bidet':{name:'Bidet',group:'Baños',w:.38,d:.58,h:.42,parts:[[0,.05,0,.23,.34,.35,0xe5e4df],[0,0,.32,.38,.58,.10,0xe5e4df],[0,-.02,.405,.24,.34,.015,0xadc1c9],[0,.22,.42,.035,.035,.08,0x505d64]]},
+ 'bim-sink':{name:'Kitchen sink',group:'Cocinas',w:.8,d:.6,h:.9,parts:[[0,0,0,.8,.6,.86,0xb5a28c],[0,0,.86,.8,.6,.04,0x777f83],[0,0,.896,.55,.40,.005,0xadc1c9],[0,.24,.9,.035,.035,.18,0x505d64]]},
+ 'bim-range':{name:'Range',group:'Cocinas',w:.6,d:.62,h:.9,parts:[[0,0,0,.6,.62,.87,0xd5d7d6],[0,0,.87,.6,.62,.03,0x30373e],[0,-.32,.17,.48,.02,.45,0x454f54],...[-.14,.14].flatMap(x=>[-.14,.14].map(y=>[x,y,.9,.17,.17,.02,0x505d64]))]},
+ 'bim-table6':{name:'Dining set for six',group:'Muebles',w:1.8,d:1.9,h:.95,parts:[[0,0,.71,1.5,.85,.05,0xad8c69],...[-.62,.62].flatMap(x=>[-.32,.32].map(y=>[x,y,0,.07,.07,.71,0x505d64])),...[-.52,0,.52].flatMap(x=>[-.69,.69].flatMap(y=>[[x,y,.43,.43,.43,.07,0x987456],[x,y+Math.sign(y)*.19,.43,.43,.05,.52,0x987456],...[-.16,.16].flatMap(dx=>[-.16,.16].map(dy=>[x+dx,y+dy,0,.04,.04,.43,0x505d64]))]))]},
+ 'bim-table4':{name:'Dining set for four',group:'Muebles',w:1.5,d:1.8,h:.95,parts:[[0,0,.71,1.25,.8,.05,0xad8c69],...[-.48,.48].flatMap(x=>[-.30,.30].map(y=>[x,y,0,.07,.07,.71,0x505d64])),...[-.3,.3].flatMap(x=>[-.65,.65].flatMap(y=>[[x,y,.43,.43,.43,.07,0x987456],[x,y+Math.sign(y)*.19,.43,.43,.05,.52,0x987456],...[-.16,.16].flatMap(dx=>[-.16,.16].map(dy=>[x+dx,y+dy,0,.04,.04,.43,0x505d64]))]))]}
+});
+
 function cad3dDetailedPartGeometry(p,sx,sy,sz){
  var w=p[3]*sx,d=p[4]*sy,h=p[5]*sz;
  var radius=Math.min(p[7]||0,p[3]*.48,p[4]*.48,p[5]*.48);
@@ -11249,6 +11259,21 @@ function setPlanReference(plan){
 
 /* Convert live, semantic CAD2D geometry, not flattened display lines.
  * Single-storey, append-only, explicit heights. No inference from arbitrary DXF strokes. */
+
+/* Map only explicitly recognized architecture roles and catalogue IDs.
+ * XY extent follows the actual 2D definition; Z and appearance are schematic. */
+function cad3dBimInteriorSpec(e,def,unit,k,z,components){
+ const roles={bed:'detail-bed-double',singlebed:'detail-bed-single',doublebed:'detail-bed-double',wardrobe:'detail-wardrobe',sofa:'detail-sofa-three',table4:'bim-table4',table6:'bim-table6',chair:'chair',desk:'desk',bookshelf:'shelf',fridge:'fridge1',sink:'bim-sink',range:'bim-range',washer:'washingMachine',laundrySink:'bim-sink',basin:'basin1',toilet:'toilet1',bidet:'bim-bidet',shower:'shower',shower75:'shower',bathtub:'bath1',bath:'bath1',island:'island1'};
+ const ids={'dor-queen':'detail-bed-queen','san-bidet':'bim-bidet','san-wc':'toilet1','san-lav':'basin1','san-ducha':'shower','kq-bacha':'bim-sink','kq-cocina':'bim-range','kq-heladera':'fridge1','kq-lavarropas':'washingMachine','kq-pileta':'bim-sink','mob-placard':'detail-wardrobe','mob-mesa6':'bim-table6','mob-sofa3':'detail-sofa-three','mob-escritorio':'desk','mob-biblioteca':'shelf'};
+ const a=def?.arq,id=ids[a?.id]||roles[e.arqRole],spec=components[id];
+ if(!a||a.unit!==unit||!spec||def.xref||e.xref||e.mirror||e.params?.mirror)return null;
+ const sx=Number(e.scale??1)*Number(e.scaleX??1),sy=Number(e.scale??1)*Number(e.scaleY??1),rot=Number(e.rotation??0),theta=rot*Math.PI/180;
+ const ext=a.ext||{x0:0,y0:0,x1:a.w,y1:a.d},w=(ext.x1-ext.x0)*sx,d=(ext.y1-ext.y0)*sy;
+ if(![sx,sy,rot,w,d,ext.x0,ext.y0,ext.x1,ext.y1,e.p?.x,e.p?.y,spec.h].every(Number.isFinite)||sx<=0||sy<=0||w<.05||d<.05||w>30||d>30)return null;
+ const cx=(ext.x0+ext.x1)*sx/2,cy=(ext.y0+ext.y1)*sy/2;
+ return {type:'block3d',blockId:id,x:e.p.x*k+cx*Math.cos(theta)-cy*Math.sin(theta),y:e.p.y*k+cx*Math.sin(theta)+cy*Math.cos(theta),z,w,d,h:spec.h,rot,openings:[]};
+}
+
 function cad3dPlanBimFrom2D(data,options={}){
  const k={mm:.001,cm:.01,m:1,in:.0254,ft:.3048}[data.unit],height=Number(options.height??2.8),z=Number(options.elevation??0),slabH=Number(options.slabThickness??.2);
  if(!k||![height,z,slabH].every(Number.isFinite)||height<.3||height>20||Math.abs(z)>10000||slabH<.01||slabH>5)throw Error('Invalid BIM conversion parameters');
@@ -11271,7 +11296,7 @@ function cad3dPlanBimFrom2D(data,options={}){
   else if(tag.material)r.bimWallLayers=cad3dBimWallLayers([{material:String(tag.material),thickness:d}],d);
   out.push(r);for(const v of list){if(v.autoOpeningRef!=null){if(!hosted.has(v.autoOpeningRef))hosted.set(v.autoOpeningRef,new Set());hosted.get(v.autoOpeningRef).add(r);}}
  }
- let openings=0,assumedOpeningHeights=0,assumedWallHeights=0,slabs=0,columns=0,ignoredBlocks=0;
+ let openings=0,assumedOpeningHeights=0,assumedWallHeights=0,slabs=0,columns=0,interiors=0,ignoredBlocks=0;
  for(const list of groups.values())if(!list.some(e=>e.bim?.heightM!=null))assumedWallHeights++;
  const byId=new Map(all.map(e=>[e.id,e]));
  for(const [id,hosts] of hosted){
@@ -11289,7 +11314,7 @@ function cad3dPlanBimFrom2D(data,options={}){
   r.openings.push(op);openings++;
  }
  for(const e of entities){
-  if(e.type==='blockRef'&&!hosted.has(e.id)){ignoredBlocks++;continue;}
+  if(e.type==='blockRef'&&!hosted.has(e.id)){const r=cad3dBimInteriorSpec(e,data.blocks?.[e.blockName],data.unit,k,z,typeof CAD3D_COMPONENTS==='undefined'?{}:CAD3D_COMPONENTS);if(r){out.push(r);interiors++;if(e.bim?.level)levels.add(String(e.bim.level));}else ignoredBlocks++;continue;}
   const tag=e.bim||{};
   if(!['Slab','Roof','Column'].includes(tag.class))continue;
   if(tag.level)levels.add(String(tag.level));
@@ -11303,8 +11328,8 @@ function cad3dPlanBimFrom2D(data,options={}){
  if(levels.size>1)throw Error('Multiple BIM levels: convert one storey at a time');
  const level=cad3dBimLevelValue([...levels][0]||options.level||'Ground floor',z);
  for(const r of out){if(![r.x,r.y,r.z].every(v=>Number.isFinite(v)&&Math.abs(v)<=10000))throw Error('Model position out of range');r.bimLevel={...level};}
- if(!out.length)throw Error('No native BIM walls or tagged rectangular slabs/columns; use CAD2D reference or native WALL tools first');
- return {records:out,stats:{walls:groups.size,openings,slabs,columns,ignoredBlocks,assumedWallHeights,assumedOpeningHeights},issues};
+ if(!groups.size&&!slabs&&!columns)throw Error('No native BIM walls or tagged rectangular slabs/columns; use CAD2D reference or native WALL tools first');
+ return {records:out,stats:{walls:groups.size,openings,slabs,columns,interiors,ignoredBlocks,assumedWallHeights,assumedOpeningHeights},issues};
 }
 function buildBimFromOpenCAD2D(){
  const core=window.CAD2D_CORE;if(!core?.state||core.blockEdit?.())return text('Open a CAD2D model outside the block editor');
@@ -11314,9 +11339,9 @@ function buildBimFromOpenCAD2D(){
   const values=input.split(';').map(v=>v.trim()===''?NaN:Number(v.trim().replace(',','.')));if(values.length!==3||values.some(v=>!Number.isFinite(v)))throw Error('Enter three valid dimensions');
   const result=cad3dPlanBimFrom2D(core.state,{height:values[0],elevation:values[1],slabThickness:values[2]});
   if(records.length+result.records.length>1000)throw Error('3D model limit reached');
-  const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slabs/roofs · '+st.columns+' columns. Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.ignoredBlocks+' non-hosted blocks not converted. '+result.issues.length+' unsupported tagged profiles. Append to current 3D model? Existing objects and 2D drawing remain unchanged.';
+  const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slabs/roofs · '+st.columns+' columns. Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.interiors+' schematic interior objects · '+st.ignoredBlocks+' unrecognized blocks not converted. '+result.issues.length+' unsupported tagged profiles. Append to current 3D model? Existing objects and 2D drawing remain unchanged.';
   if(!window.confirm(summary))return;
-  cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns · Ctrl+Z undo');
+  cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns, '+st.interiors+' interior objects · Ctrl+Z undo');
  }catch(e){text('BIM 2D → 3D: '+(e.message||e));}
 }
 
