@@ -93,13 +93,10 @@ window.addEventListener('keydown',event=>{
  if(!event.repeat)setSimpleDrawing(!simpleDrawing);
 },true);
 const simpleCSS=doc.createElement('style');simpleCSS.textContent=`
-/* Lite must not depend on the professional grid's row count or explicit row 5. */
-.app.cad-simple-drawing.cad-focus{position:relative!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;gap:0!important}
-.app.cad-simple-drawing :is(.brandbar,.tabbar,.ribbon-shell,.cmd,.status,#ribbonSizer,#cadTextToolbar,.bl-icon-rail,#cadFloatingTools,.cad-palette.floating,.canvas-overlay,#modelScaleBadge,#cadSpaceTabs,.view-tools){display:none!important}
-.app.cad-simple-drawing>.workspace{position:absolute!important;inset:0!important;display:block!important;grid-row:auto!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:#000!important;overflow:hidden!important}
-.app.cad-simple-drawing>.workspace>.sidebar,.app.cad-simple-drawing #leftDivider,.app.cad-simple-drawing #rightDivider{display:none!important}
-.app.cad-simple-drawing>.workspace>#canvasWrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;background:#000!important;overflow:hidden!important}
-.app.cad-simple-drawing #cadCanvas{display:block!important;width:100%!important;height:100%!important}
+.app.cad-simple-drawing{grid-template-rows:0 0 0 minmax(0,1fr) 0 0!important;gap:0!important}
+.app.cad-simple-drawing :is(.brandbar,.tabbar,.ribbon-shell,.cmd,.status,#ribbonSizer,.bl-icon-rail,#cadFloatingTools,.cad-palette.floating,.canvas-overlay,#modelScaleBadge){display:none!important}
+.app.cad-simple-drawing .workspace{grid-template-columns:minmax(0,1fr)!important;min-height:0;background:#000!important}
+.app.cad-simple-drawing #canvasWrap{background:#000!important}
 .app.cad-simple-drawing #cadQuickBar{display:flex!important;visibility:visible!important;max-width:calc(100% - 8px);overflow-x:auto;scrollbar-width:none}
 body:has(.app.cad-simple-drawing)>.cad-palette.floating{display:none!important}
 `;doc.head.append(simpleCSS);

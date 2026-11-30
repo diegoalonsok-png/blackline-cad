@@ -461,108 +461,15 @@ function replacementItems(item){
  const key=replacementKey(item);
  return LIB.library.filter(v=>!v.hideFromGallery&&!v.dxfPlan&&!/^views26-/.test(v.id)&&replacementKey(v)===key);
 }
-// Imported DXF symbols retain their drawing and scales until the user chooses
-// a real catalogue replacement. Use only known authored export names.
-function importedVariant(ref){
- const def=ref?.type==='blockRef'&&S().blocks[ref.blockName];
- if(!def||def.xref||def.arq||def.parametric)return null;
- const key=String(ref.blockName).toLowerCase().replace(/ \(\d+\)$/,'');
- const known={
-  'gal-bed-double':['dor-cama2',/^(?:cama|bed)\b/],
-  'gal-nightstand':['dor-mesa-luz',/^(?:mesa de luz|mesita de noche|nightstand)\b/],
-  'gal-wardrobe':['mob-placard',/^(?:placard|armario|wardrobe)\b/],
-  'gal-sofa':['mob-sofa3',/^(?:sofa|sillon|couch|armchair)\b/],
-  'gal-table-dining':['mob-mesa6',/^(?:mesa comedor|mesa de comedor|dining table|mesa rectangular)\b/],
-  'gal-chair-dining':['',/^(?:silla|chair)\b(?! de ruedas)/],
-  'san-wc':['san-wc',/^(?:inodoro|wc|toilet)\b/],
-  'san-bidet':['san-bidet',/^(?:bidet|bide)\b/],
-  'san-basin':['san-lav',/^(?:lavatorio|lavabo|vanitory|basin)\b/],
-  'san-shower':['san-ducha',/^(?:ducha|plato de ducha|shower)\b/],
-  'gal-counter':['kq-mesada',/^(?:mesada|countertop)\b/],
-  'gal-sink-double':['kq-bacha2',/^(?:bacha|fregadero|sink)\b/],
-  'gal-cooktop':['kq-anafe4',/^(?:anafe|cooktop)\b/],
-  'gal-desk':['mob-escritorio',/^(?:escritorio|desk)\b/],
-  'gal-tree':['ext-arbol',/^(?:arbol|tree)\b/]
- };
- const match=known[key];if(!match)return null;
- const norm=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const [id,rx]=match;
- const items=LIB.library.filter(it=>!it.hideFromGallery&&!it.dxfPlan&&!/^views26-/.test(it.id)&&!/(?:vista|alzado|corte|section|elevation|front view|side view)/.test(norm(it.name))&&!/Cortes y vistas|Alzados|Personas|Símbolos|Documentación/.test(it.cat||'')&&(it.id===id||rx.test(norm(it.name))));
- if(!items.length)return null;
- const bb=LIB.bounds(def.entities),scale=Number(ref.scale)||1,sx=scale*Number(ref.scaleX??1),sy=scale*Number(ref.scaleY??1);
- if(!bb||!(sx>0&&sy>0&&f()>0))return null;
- const w=(bb.maxX-bb.minX)*sx/f(),d=(bb.maxY-bb.minY)*sy/f();
- if(!(Number.isFinite(w)&&Number.isFinite(d)&&w>0&&d>0))return null;
- const item=items.find(it=>it.id===id)||items[0];
- return {item,items,a:{id:item.id,w,d}};
-}
-function variantSelection(){
- const st=S();if(st.selected.length!==1)return null;
- const ref=st.entities.find(e=>e.id===st.selected[0]&&!e.cadHidden);
- if(!ref||ref.type!=='blockRef'||CORE.layerFor(ref).locked||CORE.layerFor(ref).visible===false)return null;
- return ref;
-}
-function genericImportedVariant(ref){
- const def=ref?.type==='blockRef'&&S().blocks[ref.blockName];
- if(!def||def.xref)return null;
- // Native doors and windows keep their dedicated opening editor.
- if(['swing-door','double-door','framed-window'].includes(def.parametric?.kind))return null;
- const bb=LIB.bounds(def.entities||[]),scale=Number(ref.scale)||1;
- const sx=Math.abs(scale*Number(ref.scaleX??1)),sy=Math.abs(scale*Number(ref.scaleY??1));
- const finite=bb&&[bb.minX,bb.minY,bb.maxX,bb.maxY].every(Number.isFinite)&&f()>0;
- const w=finite?Math.max(.01,Math.abs(bb.maxX-bb.minX)*sx/f()):NaN,d=finite?Math.max(.01,Math.abs(bb.maxY-bb.minY)*sy/f()):NaN;
- const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const name=norm(ref.blockName+' '+(def.name||''));
- const families=[
-  [/cama|bed|mattress|colchon|cucheta|litera|bunk|crib/,'Dormitorio','Cama importada','cama'],
-  [/inodoro|retrete|\bwc\b|toilet/,'Sanitarios','Inodoro importado','san-wc'],
-  [/bidet|bide/,'Sanitarios','Bidet importado','san-bidet'],
-  [/lavatorio|lavabo|vanitory|basin|sink/,'Sanitarios','Lavatorio importado','lav'],
-  [/ducha|shower/,'Sanitarios','Ducha importada','ducha'],
-  [/sofa|sillon|butaca|couch|armchair/,'Mobiliario','Sofá importado','sofa'],
-  [/silla|chair/,'Mobiliario','Silla importada','silla'],
-  [/mesa|table/,'Mobiliario','Mesa importada','mesa'],
-  [/placard|armario|wardrobe|closet/,'Mobiliario','Placard importado','placard'],
-  [/escritorio|desk/,'Oficina','Escritorio importado','mob-escritorio'],
-  [/anafe|cooktop/,'Cocina · equipos','Anafe importado','anafe'],
-  [/heladera|refrigerador|fridge|freezer/,'Cocina · equipos','Heladera importada','heladera'],
-  [/arbol|tree|arbusto|shrub/,'Exterior','Árbol importado','arbol']
- ];
- const match=families.find(([rx])=>rx.test(name));
- const pseudo={id:'imported:'+ref.blockName,name:match?.[2]||('Bloque · '+ref.blockName),cat:match?.[1]||'',family:match?.[3]||'imported',w,d,wMin:w,wMax:w,dMin:d,dMax:d};
- const usable=allReplacementModels();
- const matched=match?usable.filter(v=>replacementKey(v)===replacementKey(pseudo)):[];
- // Unknown blocks still get a replacement opportunity: the searchable
- // visual catalogue is available rather than silently hiding the command.
- const items=(matched.length?matched:usable).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'es'));
- return {a:{id:pseudo.id,w,d},item:pseudo,items,imported:true,generic:true};
-}
-function allReplacementModels(){
- return LIB.library.filter(v=>!v.hideFromGallery&&!v.dxfPlan&&!/^views26-/.test(v.id)&&!v.dynamicOpening?.kind&&[v.w,v.d].every(x=>Number.isFinite(x)&&x>0));
-}
-function variantContext(ref,all=false){
- const def=ref?.type==='blockRef'&&S().blocks[ref.blockName];if(!def||def.xref)return null;
- // The opening palette has priority even on imported doors recognized by geometry.
- if(typeof window!=='undefined'&&window.CAD2D_OPENINGS?.isOpening?.(ref))return null;
- const a=arqOf(ref),item=a&&byId(a.id);
- let ctx=item&&!def.parametric?{a,item,items:replacementItems(item),imported:false}:null;
- if(!ctx){const imported=importedVariant(ref);ctx=imported?{...imported,imported:true}:genericImportedVariant(ref);}
- if(!ctx)return null;
- const specialized=ctx.item.dynamicOpening?.projection==='plan';
- const alternatives=ctx.items.filter(v=>ctx.imported||v.id!==ctx.item.id);
- if(!specialized&&(all||!alternatives.length))return {...ctx,items:allReplacementModels(),all:true};
- return ctx;
-}
-function swapVariant(ref,id,all=false){
- const ctx=variantContext(ref,all),a=ctx?.a,item=byId(id),source=ctx?.item;
- if(!source||!item||!S().entities.includes(ref)||CORE.layerFor(ref).locked||CORE.layerFor(ref).visible===false||!ctx.items.includes(item))return false;
+function swapVariant(ref,id){
+ const a=arqOf(ref),item=byId(id),source=a&&byId(a.id);
+ if(!source||!item||!S().entities.includes(ref)||CORE.layerFor(ref).locked||CORE.layerFor(ref).visible===false||!replacementItems(source).includes(item))return false;
  if(!allowed(item)){plan()?.upsell('Bloque Pro: '+item.name);return false}
- if(dkNeeds(item)){const old=ref.blockName;return dkPrepare(item).then(()=>{if(S().entities.includes(ref)&&ref.blockName===old&&!CORE.layerFor(ref).locked)return swapVariant(ref,id,all);return false}).catch(e=>CORE.toast(e.message))}
+ if(dkNeeds(item)){const old=ref.blockName;return dkPrepare(item).then(()=>{if(S().entities.includes(ref)&&ref.blockName===old&&!CORE.layerFor(ref).locked)return swapVariant(ref,id);return false}).catch(e=>CORE.toast(e.message))}
  const size=variantSize(item,a);
  // Never change the span of a hosted opening through the model picker.
  if(source.dynamicOpening?.projection==='plan'&&(size.changed||source.dynamicAxis!==item.dynamicAxis))return false;
  CORE.saveHistory();ref.blockName=ensureDefinition(item,size.w,size.d);delete ref.dynamic;
- if(ctx.imported){const signX=Math.sign((Number(ref.scale)||1)*Number(ref.scaleX??1)),signY=Math.sign((Number(ref.scale)||1)*Number(ref.scaleY??1));ref.scale=1;delete ref.scaleX;delete ref.scaleY;if(signX<0)ref.scaleX=-1;if(signY<0)ref.scaleY=-1;delete ref.params;delete ref.dynamic;delete ref.attrs;}
  CORE.updateAll();CORE.queueLocalBackup?.();CORE.schedule?.();syncSizeRow(item,S().blocks[ref.blockName].arq);CORE.toast('Variante: '+item.name+' · Ctrl+Z');return true;
 }
 // One floating replacement palette for native openings and architectural library blocks.
@@ -600,7 +507,6 @@ const replacePalette=(()=>{
 })();
 window.CAD2D_REPLACE_PALETTE=replacePalette;
 let variantDismissed='',variantActive='';
-let variantPreviewObserver=null;
 const variantLang=(es,en)=>document.documentElement.lang==='es'?es:en;
 function variantPreview(item,size){
  // Use the geometry at the exact replacement dimensions, not the default size.
@@ -608,49 +514,44 @@ function variantPreview(item,size){
  if(dkNeeds(item))return {html:thumb(item,96),nominal:true};
  return {html:svgFor(item,size.w,size.d,{height:96}),nominal:false};
 }
-function variantMenu(ref,x,y,all=false,preparedContext=null){
+function variantMenu(ref,x,y){
  closeVariantMenu(false);
- const ctx=preparedContext||variantContext(ref,all),a=ctx?.a,item=ctx?.item;if(!item||CORE.layerFor(ref).locked)return;
+ const a=arqOf(ref),item=a&&byId(a.id);if(!item||CORE.layerFor(ref).locked)return;
  const menu=document.createElement('div');menu.id='arqVariantMenu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label',variantLang('Cambiar bloque','Replace block'));variantActive=ref.id;
- const title=document.createElement('div');title.className='arq-vt';title.textContent=variantLang('Cambiar bloque · ','Replace block · ')+item.name+(Number.isFinite(a.w)&&Number.isFinite(a.d)?' · '+cm(a.w)+'×'+cm(a.d)+' cm':'');menu.append(title);
+ const title=document.createElement('div');title.className='arq-vt';title.textContent=variantLang('Cambiar bloque · ','Replace block · ')+item.name+' · '+cm(a.w)+'×'+cm(a.d)+' cm';menu.append(title);
  const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='×';close.setAttribute('aria-label',variantLang('Cerrar','Close'));close.onclick=()=>closeVariantMenu();menu.append(close);
- if(!ctx.all&&!item.dynamicOpening?.kind){const more=document.createElement('button');more.type='button';more.textContent=variantLang('Ver todos los modelos','Browse all models');more.style.cssText='margin:4px 0 8px;padding:6px 10px;border:1px solid #cbb796;border-radius:6px;background:#fffaf0;color:#293238;cursor:pointer';more.onclick=()=>variantMenu(ref,x,y,true);menu.append(more)}
  const grid=document.createElement('div');grid.className='arq-variant-grid';menu.append(grid);
- if(ctx.generic){const hint=document.createElement('div');hint.className='arq-vt';hint.textContent=variantLang('Buscá cualquier bloque de la galería. Se sustituye solo al confirmar.','Search any gallery block. Replacement occurs only after confirmation.');menu.append(hint)}
- for(const v of ctx.items){
+ for(const v of replacementItems(item)){
   if(item.dynamicOpening?.projection==='plan'&&variantSize(v,a).changed)continue;
-  const b=document.createElement('button');b.type='button';b.className='btn';b.setAttribute('aria-pressed',String(!ctx.imported&&v.id===item.id));
+  const b=document.createElement('button');b.type='button';b.className='btn';b.setAttribute('aria-pressed',String(v.id===item.id));
   const size=variantSize(v,a),label=document.createElement('span');label.textContent=v.name+' · '+cm(size.w)+'×'+cm(size.d)+' cm'+(v.pro?' · PRO':'')+(size.changed?variantLang(' · nueva medida',' · new size'):'');
   const preview=document.createElement('span');preview.className='arq-variant-preview';
   const unavailable=()=>{preview.replaceChildren();preview.textContent=variantLang('Vista previa no disponible','Preview unavailable');};
-  const paintPreview=()=>{try{const p=variantPreview(v,size);preview.innerHTML=p.html;const img=preview.querySelector('img');if(img)img.addEventListener('error',unavailable,{once:true});if(p.nominal&&(size.w!==v.w||size.d!==v.d)){const hint=document.createElement('small');hint.textContent=variantLang('Miniatura nominal','Nominal thumbnail');preview.append(hint)}}catch(e){unavailable()}};
-  if(ctx.items.length>36&&typeof IntersectionObserver==='function'){preview.textContent='…';preview.__paintPreview=paintPreview;(variantPreviewObserver||(variantPreviewObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){variantPreviewObserver.unobserve(entry.target);entry.target.__paintPreview?.()}}))).observe(preview)}else paintPreview();
+  try{const p=variantPreview(v,size);preview.innerHTML=p.html;const img=preview.querySelector('img');if(img)img.addEventListener('error',unavailable,{once:true});if(p.nominal&&(size.w!==v.w||size.d!==v.d)){const hint=document.createElement('small');hint.textContent=variantLang('Miniatura nominal','Nominal thumbnail');preview.append(hint)}}catch(e){unavailable()}
   b.append(preview,label);
-  b.onclick=()=>{if((size.changed||ctx.imported||ctx.all)&&!window.confirm(variantLang('Se sustituirá por el bloque de galería mostrado. Revisá el espacio libre y los objetos incluidos en la vista previa. ¿Continuar?','Replace with the displayed gallery block? Review clearance and objects included in the preview.')))return;try{const result=swapVariant(ref,v.id,!!ctx.all);if(result&&typeof result.then==='function')result.then(ok=>{if(ok)closeVariantMenu()});else if(result)closeVariantMenu()}catch(e){CORE.toast(e.message)}};grid.append(b);
+  b.onclick=()=>{if(size.changed&&!window.confirm(variantLang('El nuevo bloque tiene otras medidas reales. ¿Reemplazar y revisar el espacio libre?','The new block has different real dimensions. Replace and review clearance?')))return;try{const result=swapVariant(ref,v.id);if(result&&typeof result.then==='function')result.then(ok=>{if(ok)closeVariantMenu()});else if(result)closeVariantMenu()}catch(e){CORE.toast(e.message)}};grid.append(b);
  }
  const note=document.createElement('div');note.className='arq-vt';note.textContent=variantLang('Conserva punto de inserción, giro y capa. Revisá el espacio libre si cambia el tamaño.','Preserves insertion point, rotation and layer. Review clearance if the size changes.');menu.append(note);
  for(const ev of ['pointerdown','mousedown','click','wheel','contextmenu'])menu.addEventListener(ev,e=>e.stopPropagation());
  replacePalette.show('arq',menu,()=>closeVariantMenu());
- // Selection changes control the palette lifetime.
+ setTimeout(()=>{if(menu.isConnected)document.addEventListener('pointerdown',outsideMenu,true)},0);
 }
 function outsideMenu(e){const m=$('arqVariantMenu');if(m&&!replacePalette.contains(e.target))closeVariantMenu()}
-function closeVariantMenu(dismiss=true){if(dismiss&&variantActive)variantDismissed=variantActive;variantPreviewObserver?.disconnect();variantPreviewObserver=null;replacePalette.hide('arq');$('arqVariantMenu')?.remove();variantActive='';document.removeEventListener('pointerdown',outsideMenu,true)}
+function closeVariantMenu(dismiss=true){if(dismiss&&variantActive)variantDismissed=variantActive;replacePalette.hide('arq');$('arqVariantMenu')?.remove();variantActive='';document.removeEventListener('pointerdown',outsideMenu,true)}
 // Automatically display variants on selecting one native library block; keep
 // dedicated opening editor independent, and never reopen a dismissed selection.
 EXT.overlays.push(()=>{
- const ref=S().tool==='select'&&S().selected.length===1&&!gripDrag&&!pick.active?variantSelection():null;
- if(ref&&variantDismissed===ref.id)return;
-  if(ref&&variantActive===ref.id&&$('arqVariantMenu')?.isConnected)return;
- const ctx=ref&&variantContext(ref);
- const eligible=ref&&ctx&&ctx.items.length>0;
+ const ref=S().tool==='select'&&S().selected.length===1&&!gripDrag&&!pick.active?selectedArqRef():null;
+ const a=ref&&arqOf(ref),item=a&&byId(a.id);
+ const eligible=ref&&item&&!S().blocks[ref.blockName]?.parametric&&!CORE.layerFor(ref).locked&&CORE.layerFor(ref).visible!==false&&replacementItems(item).length>1;
  if(!eligible){if(variantActive)closeVariantMenu(false);if(!ref||ref.id!==variantDismissed)variantDismissed='';return}
- 
- variantMenu(ref,Math.max(8,innerWidth-400),155,false,ctx);
+ if(variantActive===ref.id||variantDismissed===ref.id)return;
+ variantMenu(ref,Math.max(8,innerWidth-400),155);
 });
 EXT.commands=EXT.commands||{};
 for(const key of ['CAMBIARBLOQUE','REEMPLAZARBLOQUE','SWAPBLOCK','REPLACEBLOCK'])EXT.commands[key]=()=>{
+ const ref=selectedArqRef();if(ref&&arqOf(ref)&&!CORE.layerFor(ref).locked&&!S().blocks[ref.blockName]?.parametric){variantDismissed='';variantMenu(ref,0,0);return}
  if(window.CAD2D_OPENINGS?.selected?.().length){window.CAD2D_OPENINGS.open?.();return}
- const ref=variantSelection();if(ref&&variantContext(ref)){variantDismissed='';variantMenu(ref,0,0);return}
  CORE.toast(variantLang('Seleccioná un bloque de la galería.','Select a gallery block.'));
 };
 function onPointerDown(ev){
@@ -909,8 +810,6 @@ EXT.context.push(info=>{
   if(familyOf(it).length>1)top.push(item('▼ Cambiar variante ('+familyOf(it).length+')',()=>{st.selected=[ref.id];const p=CORE.screen(ref.p);const r=CORE.canvas.getBoundingClientRect();variantMenu(ref,r.left+p.x,r.top+p.y)}));
   top.push(item('↺ Restablecer tamaño original',()=>resizeRef(ref,it.w,it.d)));
  }
- const replaceable=info.blockTarget&&variantContext(info.blockTarget)?info.blockTarget:variantSelection();
- if(replaceable&&variantContext(replaceable)&&(!arqOf(replaceable)||familyOf(byId(arqOf(replaceable).id)||{}).length<=1))top.push(item('▼ '+variantLang('Cambiar bloque · catálogo visual','Replace block · visual catalogue'),()=>{st.selected=[replaceable.id];variantDismissed='';variantMenu(replaceable,0,0)}));
  if(count){
   out.push(item('Aislar objetos · AISLAR',()=>C.AISLAR()),item('Ocultar objetos · OCULTAR',()=>C.OCULTAR()));
   if(count>1)out.push(item('Agrupar · GRUPO',()=>C.GRUPO()));
@@ -993,7 +892,7 @@ function solveGeometry(text,brief=null,semantic=false){
  if(arqPending)return Promise.reject(Error('Architecture engine is busy.'));
  if(!brief&&!text.trim())return Promise.reject(Error('Enter an architectural instruction.'));
  clearTimeout(arqIdle);
- if(!arqWorker)arqWorker=new Worker('architecture/solver-worker.js?v=20261129-last-suite1');
+ if(!arqWorker)arqWorker=new Worker('architecture/solver-worker.js?v=20261128-linked-room2');
  const worker=arqWorker,id=++arqSeq;
  return new Promise((resolve,reject)=>{
   const done=(err,value,terminate=false)=>{clearTimeout(timeout);arqPending=null;worker.onmessage=worker.onerror=null;
@@ -1875,10 +1774,9 @@ function arqPoolRequest(raw){
 function arqRoomSetRequest(raw){
  const s=String(raw||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  if(/\b(?:buscar|busca|mostrar|mostrame|search|find|show|fotos?|jpg|png|referencias?|references)\b/.test(s))return false;
- if(/\b(?:ultima|ultimo|last)\b/.test(s)&&/\b(?:habitacion(?:es)?|dormitorios?|bedrooms?)\b/.test(s)&&/\b(?:banos?|bathrooms?)\b/.test(s)&&/\b(?:\d+|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b/.test(s)&&!/\b(?:casa|vivienda|house|existente|seleccionad[oa]|mueve|modifica|agranda|achica|elimina|borra|cambia)\b/.test(s))return true;
  const room='(?:habitacion(?:es)?|dormitorios?|cuartos?|banos?|bedrooms?|bathrooms?|oficinas?|despachos?|offices?|aulas?|classrooms?|salones de clase|cocinas?|kitchens?|lavaderos?|laundry|depositos?|storerooms?|vestidores?|closets?|consultorios?|consulting rooms?|locales?|locales comerciales|shops?)';
  const quantity='(?:\\d+(?:[.,]\\d+)?|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|one|two|three|four|five|six|seven|eight|nine|ten)';
- const set='(?:tandem|tamden|tanden|tamdem|set|fila|row|conjunto|serie)';
+ const set='(?:tandem|set|fila|row|conjunto|serie)';
  return new RegExp('\\b'+room+'\\s*(?:(?:en|in|de)\\s+)?(?:'+set+'\\s*(?:(?:de|of)\\s+)?)?(?:[x×*]|:|cantidad\\s*[:=]?)\\s*'+quantity+'(?=\\s|$)').test(s)||
   (new RegExp('\\b'+room+'\\b').test(s)&&new RegExp('\\b'+set+'\\b').test(s)&&new RegExp('\\b'+quantity+'\\b').test(s));
 }
@@ -2044,7 +1942,6 @@ CORE.ribbon.rebuild();
 
 /* ---------- Conexión ---------- */
 const canvas=CORE.canvas;
-canvas.addEventListener('pointerdown',ev=>{if(ev.button===0&&S().tool==='select')variantDismissed='';},true);
 canvas.addEventListener('pointerdown',onPointerDown,true);
 canvas.addEventListener('pointermove',onPointerMove,true);
 canvas.addEventListener('pointerup',onPointerUp,true);

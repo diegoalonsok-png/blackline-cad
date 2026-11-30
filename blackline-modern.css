@@ -386,12 +386,3 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
 .app.blackline-modern.bl-light #cad3dLab .archLaunch svg [stroke="#e9f2f7"] {stroke:#263b49}
 .app.blackline-modern.bl-light #cad3dLab .archLaunch svg [fill="#e9f2f7"] {fill:#263b49}
 .app.blackline-modern.bl-light #cad3dLab :is(input:not([type=color]):not([type=range]):not([type=checkbox]):not([type=radio]),select) {background:#e0e4e7!important;color:#202c35!important;border-color:#aeb8c1!important}
-
-/* Keep the full tab row visible above the docked ribbon, including 3D. */
-.app.blackline-modern:not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked){
- grid-template-rows:64px 42px max(68px,var(--ribbon-height,68px)) minmax(0,1fr) 54px 34px!important;
-}
-.app.blackline-modern:not(.cad-focus) .brandbar{height:64px!important;min-height:64px!important;box-sizing:border-box!important}
-.app.blackline-modern:not(.cad-focus) .tabbar{height:42px!important;min-height:42px!important;align-items:center!important;padding:3px 12px!important;box-sizing:border-box!important;position:relative;z-index:5;overflow:visible!important}
-.app.blackline-modern .tabbar .tab,.app.blackline-modern .tabbar button[data-tab]{height:32px!important;min-height:32px!important;box-sizing:border-box!important;border-radius:9px!important;font-size:13px!important;padding:4px 12px!important;line-height:20px!important;white-space:nowrap!important;flex-shrink:0!important}
-.app.blackline-modern:not(.cad-focus):not(.ribbon-undocked) .ribbon-shell{height:calc(max(68px,var(--ribbon-height,68px)) - 6px)!important;margin:2px 9px 4px!important;box-sizing:border-box!important}

@@ -30,12 +30,9 @@ test('House gallery interleaves schemes before repeated graphic variants',()=>{
 });
 test('Courtyard typology searches retrieve matching native editable CAD plans in Spanish and English',async()=>{
  const s=fs.readFileSync('cad-block-browser.js','utf8');
- const {arqTypology:typ,typologyMatch}=new Function(s.slice(s.indexOf('const RESIDENTIAL_TYPES='),s.indexOf('function strictRoomCategory('))+';return {arqTypology,typologyMatch};')();
- assert.equal(typ('Casas con patio de 100 m²'),'casa-patio');
- assert.equal(typ('Dúplex de 80 m²'),'duplex');
- assert.equal(typ('Apartamentos de 45 m²'),'apartamento');
+ const typ=new Function(s.slice(s.indexOf('const ARQ_TYPOLOGIES='),s.indexOf('function typologyMatch('))+';return arqTypology;')();
  const tips=JSON.parse(fs.readFileSync('assets/arq-tipologias/v1/index.json'));
- const previews=new Function('arqTypology','typologyMatch','ucNorm','ARQ_TYPOLOGIES','generalPlanQuery','parseArea','localGallery','document','fetch','T','let houseTypologyPromise=null;'+s.slice(s.indexOf('function houseTypologyIndex('),s.indexOf('function localGallery('))+s.slice(s.indexOf('function localHouseTypologyMatch('),s.indexOf('// Interleave distinct architectural schemes'))+';return localHousePreviews;')(typ,typologyMatch,v=>String(v).toLowerCase().replace(/-/g,' '),[],()=>false,()=>null,async()=>catalogue,{baseURI:'https://blackline-cad.org/'},async()=>({ok:true,json:async()=>tips}),(en,es)=>es);
+ const previews=new Function('arqTypology','generalPlanQuery','parseArea','localGallery','document','fetch','T',s.slice(s.indexOf('function localHouseTypologyMatch('),s.indexOf('// Interleave distinct architectural schemes'))+';return localHousePreviews;')(typ,()=>false,()=>null,async()=>catalogue,{baseURI:'https://blackline-cad.org/'},async()=>({ok:true,json:async()=>tips}),(en,es)=>es);
  for(const q of ['casas con patio','courtyard houses','domus']){
   const r=await previews(q);
   assert(!r.some(x=>x.planId==='plan-901'));
