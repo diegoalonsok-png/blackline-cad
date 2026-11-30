@@ -993,7 +993,7 @@ function solveGeometry(text,brief=null,semantic=false){
  if(arqPending)return Promise.reject(Error('Architecture engine is busy.'));
  if(!brief&&!text.trim())return Promise.reject(Error('Enter an architectural instruction.'));
  clearTimeout(arqIdle);
- if(!arqWorker)arqWorker=new Worker('architecture/solver-worker.js?v=20261129-mixed-house1');
+ if(!arqWorker)arqWorker=new Worker('architecture/solver-worker.js?v=20261129-last-suite1');
  const worker=arqWorker,id=++arqSeq;
  return new Promise((resolve,reject)=>{
   const done=(err,value,terminate=false)=>{clearTimeout(timeout);arqPending=null;worker.onmessage=worker.onerror=null;
@@ -1875,9 +1875,10 @@ function arqPoolRequest(raw){
 function arqRoomSetRequest(raw){
  const s=String(raw||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  if(/\b(?:buscar|busca|mostrar|mostrame|search|find|show|fotos?|jpg|png|referencias?|references)\b/.test(s))return false;
+ if(/\b(?:ultima|ultimo|last)\b/.test(s)&&/\b(?:habitacion(?:es)?|dormitorios?|bedrooms?)\b/.test(s)&&/\b(?:banos?|bathrooms?)\b/.test(s)&&/\b(?:\d+|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b/.test(s)&&!/\b(?:casa|vivienda|house|existente|seleccionad[oa]|mueve|modifica|agranda|achica|elimina|borra|cambia)\b/.test(s))return true;
  const room='(?:habitacion(?:es)?|dormitorios?|cuartos?|banos?|bedrooms?|bathrooms?|oficinas?|despachos?|offices?|aulas?|classrooms?|salones de clase|cocinas?|kitchens?|lavaderos?|laundry|depositos?|storerooms?|vestidores?|closets?|consultorios?|consulting rooms?|locales?|locales comerciales|shops?)';
  const quantity='(?:\\d+(?:[.,]\\d+)?|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|one|two|three|four|five|six|seven|eight|nine|ten)';
- const set='(?:tandem|set|fila|row|conjunto|serie)';
+ const set='(?:tandem|tamden|tanden|tamdem|set|fila|row|conjunto|serie)';
  return new RegExp('\\b'+room+'\\s*(?:(?:en|in|de)\\s+)?(?:'+set+'\\s*(?:(?:de|of)\\s+)?)?(?:[x×*]|:|cantidad\\s*[:=]?)\\s*'+quantity+'(?=\\s|$)').test(s)||
   (new RegExp('\\b'+room+'\\b').test(s)&&new RegExp('\\b'+set+'\\b').test(s)&&new RegExp('\\b'+quantity+'\\b').test(s));
 }
