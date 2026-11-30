@@ -4,7 +4,7 @@ const src=fs.readFileSync('cad3d-lab.js','utf8'),A=require('../architecture/blac
 const part=(name,next)=>src.slice(src.indexOf('function '+name+'('),src.indexOf('function '+next+'('));
 const lib=src.slice(src.indexOf('var CAD3D_COMPONENTS='),src.indexOf('function cad3dDetailedPartGeometry('));
 const components=new Function('const window={};'+lib+';return CAD3D_COMPONENTS')();
-const interior=new Function(part('cad3dBimInteriorSpec','cad3dPlanBimFrom2D')+';return cad3dBimInteriorSpec')();
+const interior=new Function(part('cad3dBimInteriorSpec','cad3dBimSlabTiles')+part('cad3dBimSlabTiles','cad3dPlanBimFrom2D')+';return cad3dBimInteriorSpec')();
 const build=new Function('CAD3D_COMPONENTS',part('cad3DOpeningDefaults','cad3DOpeningConfig')+part('openingFitsCADHost','placeOpening')+part('cad3dBimLevelValue','cad3dAssignBimLevel')+part('cad3dBimWallLayers','cad3dBimWallQuantities')+part('cad3dBimInteriorSpec','cad3dPlanBimFrom2D')+part('cad3dPlanBimFrom2D','buildBimFromOpenCAD2D')+';return cad3dPlanBimFrom2D')(components);
 test('furniture conversion preserves insertion, rotation, extent and unit scale',()=>{
  const def={arq:{id:'san-bidet',unit:'mm',w:.38,d:.58,ext:{x0:0,y0:0,x1:.38,y1:.58}}},e={p:{x:2000,y:3000},rotation:90,scale:1,arqRole:'bidet'};
