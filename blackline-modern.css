@@ -391,7 +391,7 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
    preserve seven explicit grid tracks and drawing coordinates. */
 @media(min-width:1100px){
  .app.blackline-modern:has(> #cadTextToolbar):not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked){
-  --bl-header-h:60px;--bl-tabs-h:36px;--bl-ribbon-h:max(67px,var(--ribbon-row-height,var(--ribbon-height,67px)));
+  --bl-header-h:72px;--bl-tabs-h:43px;--bl-ribbon-h:max(80px,var(--ribbon-row-height,var(--ribbon-height,80px)));
   grid-template-rows:var(--bl-header-h) var(--bl-tabs-h) var(--bl-ribbon-h) 42px minmax(0,1fr) 64px 34px!important;
  }
  .app.blackline-modern:has(> #cadTextToolbar):not(.cad-text-active):not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked){
@@ -404,29 +404,38 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
   grid-template-rows:var(--bl-header-h) var(--bl-tabs-h) var(--bl-ribbon-h) 0 minmax(0,1fr) 0 34px!important;
  }
  .app.blackline-modern:not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked)>.brandbar{
-  height:60px!important;min-height:60px!important;box-sizing:border-box!important;align-items:center!important;
+  height:72px!important;min-height:72px!important;box-sizing:border-box!important;align-items:center!important;
  }
- .app.blackline-modern .brandbar .brand{font-size:20px!important;white-space:nowrap!important}
- .app.blackline-modern .brandbar .mark{width:42px!important;height:42px!important;min-width:42px!important}
- .app.blackline-modern .brandbar .filename{font-size:13px!important;max-width:205px!important}
- .app.blackline-modern .brandbar .btn,.app.blackline-modern:not(.bl-light) .brandbar .btn,.app.blackline-modern .cad-workspace-controls .btn{font-size:12px!important;min-height:35px!important;padding:5px 9px!important;flex-shrink:0!important}
+ .app.blackline-modern .brandbar .brand{font-size:24px!important;white-space:nowrap!important}
+ .app.blackline-modern .brandbar .mark{width:50px!important;height:50px!important;min-width:50px!important}
+ .app.blackline-modern .brandbar .filename{font-size:15px!important;max-width:205px!important}
+ .app.blackline-modern .brandbar .btn,.app.blackline-modern:not(.bl-light) .brandbar .btn,.app.blackline-modern .cad-workspace-controls .btn{font-size:14px!important;min-height:42px!important;padding:6px 9px!important;flex-shrink:0!important}
  .app.blackline-modern:not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked)>.tabbar{
-  height:36px!important;min-height:36px!important;box-sizing:border-box!important;align-items:center!important;padding:3px 12px!important;
+  height:43px!important;min-height:43px!important;box-sizing:border-box!important;align-items:center!important;padding:3px 12px!important;
  }
  .app.blackline-modern #tabs .tab,.app.blackline-modern:not(.bl-light) #tabs .tab.active{
-  font-size:12px!important;height:29px!important;min-height:29px!important;line-height:19px!important;padding:4px 12px!important;border-radius:9px!important;box-sizing:border-box!important;flex-shrink:0!important;white-space:nowrap!important;
+  font-size:14px!important;height:35px!important;min-height:35px!important;line-height:23px!important;padding:4px 12px!important;border-radius:9px!important;box-sizing:border-box!important;flex-shrink:0!important;white-space:nowrap!important;
  }
- .app.blackline-modern:not(.ribbon-undocked)>.ribbon-shell{height:calc(max(67px,var(--ribbon-row-height,var(--ribbon-height,67px))) - 6px)!important;min-height:61px!important;max-height:none!important;box-sizing:border-box!important;margin:2px 9px 4px!important}
- .app.blackline-modern #ribbon .group .tool,.app.blackline-modern.cad-ribbon-compact #ribbon .group .tool{box-sizing:border-box!important;width:48px!important;min-width:48px!important;max-width:48px!important;height:48px!important;min-height:48px!important;flex-shrink:0!important}
- .app.blackline-modern #ribbon .group .tool svg{width:28px!important;height:28px!important;flex-shrink:0!important}
+ .app.blackline-modern:not(.ribbon-undocked)>.ribbon-shell{height:calc(max(80px,var(--ribbon-row-height,var(--ribbon-height,80px))) - 6px)!important;min-height:74px!important;max-height:none!important;box-sizing:border-box!important;margin:2px 9px 4px!important}
+ .app.blackline-modern #ribbon .group .tool,.app.blackline-modern.cad-ribbon-compact #ribbon .group .tool{box-sizing:border-box!important;width:58px!important;min-width:58px!important;max-width:58px!important;height:58px!important;min-height:58px!important;flex-shrink:0!important}
+ .app.blackline-modern #ribbon .group .tool svg{width:34px!important;height:34px!important;flex-shrink:0!important}
  .app.blackline-modern #ribbon{overflow-x:auto!important}
- .app.blackline-modern nav.bl-icon-rail{width:58px!important;box-sizing:border-box!important}
- .app.blackline-modern nav.bl-icon-rail button{width:46px!important;height:46px!important;box-sizing:border-box!important}
- .app.blackline-modern nav.bl-icon-rail button svg{width:27px!important;height:27px!important}
- .app.blackline-modern #cadQuickBar button:not(.qb-handle){width:41px!important;height:41px!important}
- .app.blackline-modern #cadQuickBar svg{width:25px!important;height:25px!important}
- .app.blackline-modern:not(.cad-hide-left):not(.cad-hide-right):not(.cad-focus)>.workspace:has(>#canvasWrap){grid-template-columns:var(--left-width,215px) minmax(0,1fr) max(330px,var(--right-width,330px))!important}
- .app.blackline-modern.cad-hide-left:not(.cad-hide-right):not(.cad-focus)>.workspace:has(>#canvasWrap){grid-template-columns:minmax(0,1fr) max(330px,var(--right-width,330px))!important}
- .app.blackline-modern .workspace>.sidebar.rightside .panel-title{font-size:13px!important}
- .app.blackline-modern .workspace>.sidebar.rightside :is(button,select,input:not([type=color])),.app.blackline-modern .workspace>.sidebar.rightside .arq-card{font-size:12px!important}
+ .app.blackline-modern nav.bl-icon-rail{width:70px!important;box-sizing:border-box!important}
+ .app.blackline-modern nav.bl-icon-rail button{width:55px!important;height:55px!important;box-sizing:border-box!important}
+ .app.blackline-modern nav.bl-icon-rail button svg{width:32px!important;height:32px!important}
+ .app.blackline-modern #cadQuickBar button:not(.qb-handle){width:49px!important;height:49px!important}
+ .app.blackline-modern #cadQuickBar svg{width:30px!important;height:30px!important}
+ .app.blackline-modern:not(.cad-hide-left):not(.cad-hide-right):not(.cad-focus)>.workspace:has(>#canvasWrap){grid-template-columns:var(--left-width,215px) minmax(0,1fr) max(396px,var(--right-width,396px))!important}
+ .app.blackline-modern.cad-hide-left:not(.cad-hide-right):not(.cad-focus)>.workspace:has(>#canvasWrap){grid-template-columns:minmax(0,1fr) max(396px,var(--right-width,396px))!important}
+ .app.blackline-modern .workspace>.sidebar.rightside .panel-title{font-size:16px!important}
+ .app.blackline-modern .workspace>.sidebar.rightside :is(button,select,input:not([type=color])),.app.blackline-modern .workspace>.sidebar.rightside .arq-card{font-size:14px!important}
+}
+
+/* Larger gallery thumbnails; maintain two columns and a scrollable two-row preview. */
+@media(min-width:1100px){
+ .app.blackline-modern #blCards{grid-auto-rows:132px!important;gap:8px!important;max-height:272px!important;overflow-y:auto!important}
+ .app.blackline-modern #blCards button{min-height:132px!important;box-sizing:border-box!important;font-size:14px!important}
+ .app.blackline-modern #blCards button svg{height:76px!important;max-width:100%}
+ .app.blackline-modern #blCards button img{max-height:76px!important;object-fit:contain}
+ .app.blackline-modern .brandbar{overflow-x:auto!important;flex-wrap:nowrap!important}
 }
