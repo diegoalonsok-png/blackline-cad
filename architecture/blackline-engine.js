@@ -1105,7 +1105,8 @@ function houseByArea(h){
  plan.assumptions=plan.assumptions||[];
  if(h.target){const error=(area-h.target)/h.target;plan.areaFit={target:h.target,estimatedCoveredArea:Math.round(area*100)/100,relativeError:error,withinTolerance:Math.abs(error)<=.05,method:'union-room-wall-envelope',variant:'v0'};
   plan.assumptions.push('Superficie objetivo '+h.target+' m² · propuesta ≈ '+Math.round(area)+' m² cubiertos (unión de locales, circulación y muros).');
-  if(!plan.areaFit.withinTolerance){const note='NO AJUSTA a la superficie solicitada: diferencia '+Math.round(error*100)+'%. Revisar programa o superficie antes de utilizar.';plan.assumptions.push(note);plan.warning=(plan.warning||'APROXIMACIÓN:')+' '+note;}
+  plan.feasibility={canInsert:plan.areaFit.withinTolerance,reason:plan.areaFit.withinTolerance?'within-area-tolerance':'outside-area-tolerance'};
+  if(!plan.areaFit.withinTolerance){const note='No se encontró una distribución válida para '+h.target+' m² con '+h.bedrooms+' dormitorio(s) y '+h.baths+' baño(s). La propuesta más cercana de este motor ocupa '+area.toFixed(2)+' m² ('+Math.round(error*100)+'%). '+(error>0?'Aumentá la superficie o reducí el programa de ambientes.':'Revisá la superficie o ampliá el programa de ambientes.')+' No se insertará geometría fuera de tolerancia (5 %).';plan.feasibility.message=note;plan.assumptions.push(note);plan.warning=(plan.warning||'APROXIMACIÓN:')+' '+note;}
  }
  if(h.assumedProgram)plan.assumptions.push('Programa propuesto por superficie: '+h.bedrooms+' dormitorio(s), '+h.baths+' baño(s), cocina '+(h.integrated?'integrada':'independiente')+' y living-comedor. Editable; no son requisitos expresados por el usuario.');
  if(h.integrated)plan.assumptions.push('Cocina integrada al estar: equipamiento de cocina y mobiliario social en un ambiente sin muro separador.');
