@@ -1,0 +1,125 @@
+name: Publish 8 editable ZIP10 floor plans to ArqAssist R2
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-eight-zip10-20261130.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: architecture-r2-sync
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.ARCHITECTURE_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.ARCHITECTURE_R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      R2_BUCKET: ${{ vars.ARCHITECTURE_R2_BUCKET }}
+      AWS_DEFAULT_REGION: auto
+      MPLBACKEND: Agg
+      REQUIRE_ALL_READY: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install boto3 ezdxf matplotlib Pillow
+      - name: Rebuild and audit the eight original traced DXFs
+        run: |
+          python - <<'PY'
+          import os,json,hashlib,zipfile,pathlib,ezdxf
+          from ezdxf import units
+          data="[\"Vivienda rectangular con terraza y área privada\",0.043,[32,474],[[48,45,240],[129,43,63],[129,83,225],[129,232,241],[278,36,77],[278,116,237],[345,42,106],[345,115,154],[345,179,247],[380,47,105],[380,117,149],[380,177,242],[468,38,58],[468,77,104],[468,122,147],[468,165,191],[468,209,246],[305,115,154],[306,178,225],[379,106,153],[379,178,249]],[[45,49,62],[45,83,127],[239,49,129],[38,128,277],[240,129,274],[36,278,469],[247,279,469],[107,280,345],[154,306,378],[178,306,345],[224,306,345],[113,379,469],[178,381,467]],[[\"WINDOW\",73,129,20,0],[\"WINDOW\",228,129,8,0],[\"DOOR\",95,278,16,0],[\"DOOR\",166,305,15,0],[\"DOOR\",166,380,15,0],[\"DOOR\",117,345,14,0],[\"DOOR\",180,350,14,90],[\"WINDOW\",70,468,18,0],[\"WINDOW\",112,468,18,0],[\"WINDOW\",156,468,18,0],[\"WINDOW\",201,468,18,0],[\"WINDOW\",45,72,21,90]],[[\"BED\",81,430,37,44,0],[\"BED\",145,430,37,44,0],[\"BED\",222,437,36,43,0],[\"TABLE\",175,260,65,25,0],[\"TABLE\",106,92,47,20,0],[\"SOFA\",185,151,52,17,0],[\"SOFA\",184,215,52,16,0],[\"KITCHEN\",77,207,20,110,0],[\"TUB\",62,289,32,13,0],[\"TUB\",189,327,14,32,0],[\"WC\",48,310,8,12,0],[\"BASIN\",48,328,10,10,0],[\"WC\",210,316,8,12,0],[\"BASIN\",229,337,10,10,0]]]\n[\"Vivienda longitudinal con patio y área privada\",0.044,[350,462],[[62,352,389],[62,429,451],[133,352,429],[168,352,422],[199,350,421],[288,352,423],[304,352,423],[372,352,424],[123,450,555],[273,450,470],[320,471,489],[369,490,554],[454,450,487],[454,519,554]],[[352,62,171],[352,198,372],[450,62,273],[450,321,454],[555,123,454],[423,169,208],[423,228,285],[423,306,335],[423,353,372],[470,273,321],[489,320,369],[422,133,169],[450,273,304]],[[\"WINDOW\",409,62,40,0],[\"WINDOW\",550,200,32,90],[\"DOOR\",432,133,15,0],[\"DOOR\",425,216,16,90],[\"DOOR\",425,344,16,90],[\"DOOR\",450,296,17,90],[\"DOOR\",489,343,14,90],[\"WINDOW\",506,454,30,0],[\"WINDOW\",555,330,20,90]],[[\"BED\",404,91,35,48,0],[\"BED\",380,243,30,43,0],[\"BED\",379,345,32,43,0],[\"BED\",509,430,39,46,0],[\"TABLE\",507,237,45,25,0],[\"SOFA\",467,168,16,60,0],[\"KITCHEN\",521,292,63,20,0],[\"WC\",394,155,9,13,0],[\"BASIN\",412,155,11,10,0],[\"SHOWER\",369,151,27,29,0],[\"SHOWER\",503,350,28,32,0],[\"WC\",536,346,9,13,0]]]\n[\"Vivienda en L con ala privada\",0.06,[620,345],[[42,810,875],[97,827,875],[145,827,875],[157,827,875],[216,827,875],[227,810,875],[251,827,870],[265,810,830],[280,828,875],[344,810,875],[239,621,647],[239,672,695],[239,730,759],[239,790,810],[303,621,771],[256,771,790],[303,771,790]],[[810,42,240],[810,265,344],[875,42,97],[875,119,145],[875,159,190],[875,209,251],[875,280,344],[827,96,111],[827,130,145],[827,157,174],[827,194,216],[827,227,251],[827,266,280],[621,239,255],[621,272,303],[771,256,303],[789,256,280],[790,290,303]],[[\"WINDOW\",875,108,22,90],[\"WINDOW\",875,199,19,90],[\"WINDOW\",842,42,29,0],[\"DOOR\",827,121,19,90],[\"DOOR\",827,185,20,90],[\"DOOR\",810,252,21,90],[\"DOOR\",827,258,14,90],[\"DOOR\",789,284,10,90],[\"WINDOW\",660,239,25,0],[\"WINDOW\",711,239,35,0],[\"WINDOW\",774,239,30,0],[\"WINDOW\",621,263,16,90]],[[\"BED\",847,75,28,37,0],[\"BED\",849,180,28,37,0],[\"BED\",853,320,28,39,0],[\"TABLE\",691,271,26,40,0],[\"SOFA\",651,292,47,12,0],[\"KITCHEN\",745,265,58,17,0],[\"WC\",860,239,8,12,0],[\"BASIN\",839,240,12,9,0],[\"WC\",855,273,8,10,0]]]\n[\"Vivienda en L con ala privada y galería\",0.056,[910,344],[[33,1043,1140],[66,1043,1140],[120,1043,1140],[165,1043,1140],[212,1043,1140],[246,1043,1117],[251,912,942],[251,982,1043],[269,1043,1140],[298,1043,1140],[319,1043,1140],[340,912,940],[340,960,1012],[340,1034,1140]],[[1043,33,66],[1043,81,120],[1043,137,165],[1043,181,212],[1043,228,269],[1043,285,340],[1140,33,73],[1140,87,120],[1140,133,165],[1140,179,212],[1140,226,340],[912,251,275],[912,306,340],[1117,120,246],[1093,269,340],[1074,269,298],[1074,315,340]],[[\"DOOR\",1043,73,15,90],[\"DOOR\",1043,129,17,90],[\"DOOR\",1043,173,16,90],[\"DOOR\",1043,220,16,90],[\"DOOR\",1043,277,16,90],[\"DOOR\",1074,306,17,90],[\"WINDOW\",1140,80,14,90],[\"WINDOW\",1140,126,13,90],[\"WINDOW\",1140,172,14,90],[\"WINDOW\",1140,219,14,90],[\"WINDOW\",963,251,40,0],[\"WINDOW\",912,291,31,90],[\"WINDOW\",950,340,20,0],[\"WINDOW\",1023,340,22,0]],[[\"BED\",1090,91,40,35,0],[\"BED\",1090,142,38,31,0],[\"BED\",1090,188,38,33,0],[\"BED\",1090,235,38,30,0],[\"TABLE\",1017,302,24,39,0],[\"SOFA\",958,279,19,42,0],[\"KITCHEN\",1063,293,20,42,0],[\"WC\",1126,52,9,12,0],[\"BASIN\",1055,52,10,9,0],[\"WC\",1129,280,8,12,0],[\"WC\",1128,330,8,12,0]]]\n[\"Vivienda lineal compacta con terraza\",0.055,[10,671],[[568,10,45],[568,70,93],[568,116,138],[568,161,183],[568,207,236],[568,260,285],[599,10,74],[608,235,285],[625,235,285],[666,10,53],[666,72,101],[666,120,149],[666,168,203],[666,222,285]],[[10,568,598],[10,614,666],[73,568,599],[73,614,666],[234,568,608],[234,625,666],[285,568,598],[285,612,635],[285,649,666],[47,568,599],[34,599,666]],[[\"WINDOW\",57,568,25,0],[\"WINDOW\",104,568,23,0],[\"WINDOW\",149,568,23,0],[\"WINDOW\",195,568,24,0],[\"WINDOW\",248,568,24,0],[\"DOOR\",73,607,15,90],[\"DOOR\",234,616,17,90],[\"WINDOW\",62,666,19,0],[\"WINDOW\",110,666,19,0],[\"WINDOW\",158,666,19,0],[\"WINDOW\",212,666,19,0],[\"WINDOW\",285,605,14,90],[\"WINDOW\",285,642,14,90]],[[\"BED\",45,637,27,38,0],[\"BED\",258,590,25,34,0],[\"BED\",258,644,25,31,0],[\"TABLE\",179,637,24,35,0],[\"SOFA\",111,592,35,12,0],[\"SOFA\",111,617,34,11,0],[\"KITCHEN\",212,620,17,63,0],[\"WC\",25,580,8,11,0],[\"BASIN\",40,580,10,9,0]]]\n[\"Vivienda de tres niveles patio flex y suite\",0.057,[330,810],[[647,331,395],[805,331,371],[805,384,395],[553,331,395],[647,418,481],[692,418,481],[749,431,468],[805,418,481],[647,504,568],[700,519,553],[759,519,553],[779,504,568],[805,504,568]],[[331,553,805],[395,553,805],[418,647,805],[481,647,805],[431,692,749],[468,692,749],[504,647,805],[568,647,805],[519,700,759],[553,700,759],[377,700,756]],[[\"DOOR\",378,805,13,0],[\"WINDOW\",364,647,25,0],[\"DOOR\",431,693,12,0],[\"DOOR\",469,725,12,90],[\"WINDOW\",448,647,30,0],[\"WINDOW\",448,805,32,0],[\"DOOR\",519,730,12,90],[\"WINDOW\",537,647,31,0],[\"WINDOW\",537,805,31,0]],[[\"TABLE\",354,783,26,20,0],[\"SOFA\",343,675,12,27,0],[\"SOFA\",379,675,12,27,0],[\"KITCHEN\",358,730,25,40,0],[\"BED\",461,669,27,34,0],[\"SOFA\",439,779,12,30,0],[\"BED\",545,672,32,41,0],[\"WC\",451,710,8,11,0],[\"BASIN\",440,709,9,8,0],[\"SHOWER\",456,735,20,20,0],[\"WC\",532,718,8,11,0],[\"BASIN\",545,718,9,8,0],[\"SHOWER\",536,745,26,20,0]]]\n[\"Vivienda rectangular con dormitorios en extremos\",0.058,[632,650],[[561,633,662],[561,680,717],[561,734,771],[561,789,826],[561,844,866],[592,633,681],[591,818,866],[646,633,660],[646,682,716],[646,738,771],[646,793,827],[646,848,866]],[[633,561,592],[633,609,646],[681,561,576],[681,593,646],[818,561,575],[818,592,646],[866,561,591],[866,609,646],[654,561,592],[844,561,591]],[[\"WINDOW\",671,561,18,0],[\"WINDOW\",726,561,17,0],[\"WINDOW\",780,561,18,0],[\"WINDOW\",835,561,18,0],[\"WINDOW\",671,646,22,0],[\"WINDOW\",727,646,22,0],[\"WINDOW\",782,646,22,0],[\"WINDOW\",838,646,21,0],[\"DOOR\",681,584,17,90],[\"DOOR\",818,584,17,90],[\"WINDOW\",633,600,17,90],[\"WINDOW\",866,600,18,90]],[[\"BED\",656,618,27,37,0],[\"BED\",847,618,27,37,0],[\"SOFA\",697,612,13,37,0],[\"TABLE\",738,612,24,34,0],[\"KITCHEN\",788,608,18,54,0],[\"WC\",643,578,8,11,0],[\"BASIN\",665,578,10,8,0],[\"WC\",856,578,8,11,0],[\"BASIN\",835,578,10,8,0]]]\n[\"Vivienda en L con tres dormitorios y cochera doble\",0.052,[930,850],[[546,1054,1089],[546,1113,1165],[635,1054,1127],[679,1054,1127],[742,1054,1127],[741,932,946],[741,963,1054],[774,1053,1075],[774,1102,1165],[849,932,1016],[849,1042,1094],[849,1111,1165],[954,970,1105]],[[1054,546,581],[1054,600,635],[1054,635,679],[1054,679,742],[1165,546,635],[1165,635,679],[1165,699,774],[1165,774,810],[1165,829,849],[1128,635,650],[1128,663,679],[1128,679,694],[1128,710,742],[1111,546,565],[1111,582,635],[932,741,765],[932,782,810],[932,828,849],[1075,774,849],[1095,802,849],[1126,774,849],[1052,795,849]],[[\"WINDOW\",1100,546,24,0],[\"WINDOW\",1054,590,19,90],[\"WINDOW\",1165,689,20,90],[\"DOOR\",1128,657,13,90],[\"DOOR\",1128,702,16,90],[\"DOOR\",1111,574,17,90],[\"DOOR\",1088,774,27,0],[\"DOOR\",1102,849,17,0],[\"WINDOW\",954,741,17,0],[\"WINDOW\",932,773,17,90],[\"WINDOW\",932,819,18,90],[\"WINDOW\",1029,849,26,0],[\"WINDOW\",1165,819,19,90]],[[\"BED\",1083,583,38,47,0],[\"BED\",1095,660,29,34,0],[\"BED\",1095,720,29,34,0],[\"TABLE\",1015,775,37,24,0],[\"SOFA\",959,827,19,36,0],[\"KITCHEN\",988,751,69,12,0],[\"WC\",1148,567,9,12,0],[\"BASIN\",1130,567,11,8,0],[\"WC\",1110,833,8,12,0],[\"BASIN\",1149,793,11,8,0],[\"CAR\",1007,911,37,76,0],[\"CAR\",1061,911,37,76,0]]]"
+          hashes=['b0cf0bc0db0c','d8682203a819','8f845e3b2dbe','0a794265779f','fa01df13638b','07e0d0ae0f14','0e121ca7104b','57d2aa95681e']
+          expected_walls=[34,29,36,31,25,32,22,35]
+          expected_inserts=[26,21,21,25,22,22,21,25]
+          out=pathlib.Path(os.environ['RUNNER_TEMP']);pack=out/'arqassist-zip10.zip'
+          rows=[]
+          with zipfile.ZipFile(pack,'w',zipfile.ZIP_DEFLATED) as z:
+           for i,line in enumerate(data.splitlines(),1):
+            assert hashlib.sha256(line.encode()).hexdigest().startswith(hashes[i-1]),i
+            title,s,(ox,oy),horiz,vert,openings,fixtures=json.loads(line)
+            d=ezdxf.new('R2000');d.units=units.M;d.header['$MEASUREMENT']=1;m=d.modelspace()
+            for layer,color,lw in [('A-MUROS',1,35),('A-PUERTAS',3,18),('A-VENTANAS',4,18),('A-MOBILIARIO',7,13),('A-SANITARIOS',6,18),('A-EQUIPAMIENTO',8,13),('A-EXTERIOR',9,13),('A-ROTULOS',7,13)]:d.layers.new(layer,dxfattribs={'color':color,'lineweight':lw})
+            def xy(x,y):return ((x-ox)*s,(oy-y)*s)
+            def poly(pts,layer,close=True):return m.add_lwpolyline([xy(*v) for v in pts],close=close,dxfattribs={'layer':layer})
+            def wall(h,f,a,b):
+             if b-a<1:return
+             intervals=[(a,b)]
+             for k,x,y,w,ang in openings:
+              perp=y if h else x;mid=x if h else y
+              if (ang==0)!=h or abs(perp-f)>2.5:continue
+              lo,hi=mid-w/2,mid+w/2
+              intervals=[part for l,r in intervals for part in ([(l,r)] if hi<=l or lo>=r else [(l,min(r,lo)),(max(l,hi),r)]) if part[1]-part[0]>=1]
+             t=.20/s/2
+             for l,r in intervals:
+              pts=[(l,f-t),(r,f-t),(r,f+t),(l,f+t)] if h else [(f-t,l),(f+t,l),(f+t,r),(f-t,r)]
+              poly(pts,'A-MUROS')
+            for f,a,b in horiz:wall(True,f,a,b)
+            for f,a,b in vert:wall(False,f,a,b)
+            def makeblock(kind,w,h):
+             name=f'{kind}_{round(w*100):03d}_{round(h*100):03d}'
+             if name in d.blocks:return name
+             b=d.blocks.new(name);at={'layer':'0'}
+             def ln(a,c):b.add_line(a,c,dxfattribs=at)
+             def rect(x1,y1,x2,y2):b.add_lwpolyline([(x1,y1),(x2,y1),(x2,y2),(x1,y2)],close=True,dxfattribs=at)
+             def circ(x,y,r):b.add_circle((x,y),r,dxfattribs=at)
+             if kind=='DOOR':
+              ln((0,0),(0,w));b.add_arc((0,0),w,0,90,dxfattribs=at);ln((0,-.1),(0,.1));ln((w,-.1),(w,.1))
+             elif kind=='WINDOW':rect(0,-h/2,w,h/2);ln((0,0),(w,0));ln((0,-h/4),(w,-h/4))
+             elif kind=='BED':
+              rect(0,0,w,h);rect(.07*w,.72*h,.47*w,.92*h);rect(.53*w,.72*h,.93*w,.92*h);ln((0,.65*h),(w,.65*h))
+             elif kind=='SOFA':
+              rect(0,0,w,h);rect(.08*w,.17*h,.92*w,.85*h);ln((w/2,.17*h),(w/2,.85*h))
+             elif kind=='TABLE':
+              rect(.12*w,.12*h,.88*w,.88*h)
+              for x in (.25*w,.50*w,.75*w):rect(x-.075*w,0,x+.075*w,.10*h);rect(x-.075*w,.90*h,x+.075*w,h)
+             elif kind=='KITCHEN':
+              rect(0,0,w,h);n=max(1,round(max(w,h)/.6))
+              for j in range(1,n):
+               if w>=h:ln((w*j/n,0),(w*j/n,h))
+               else:ln((0,h*j/n),(w,h*j/n))
+             elif kind=='WC':
+              rect(.10*w,.68*h,.90*w,h);b.add_ellipse((w/2,.37*h),major_axis=(0,.32*h),ratio=min(.99,.42*w/(.32*h)),dxfattribs=at)
+             elif kind=='BASIN':rect(0,0,w,h);b.add_ellipse((w/2,h/2),major_axis=(max(w,h)*.33,0) if w>=h else (0,max(w,h)*.33),ratio=min(w,h)/max(w,h),dxfattribs=at)
+             elif kind=='TUB':rect(0,0,w,h);rect(.10*w,.10*h,.90*w,.90*h);circ(.5*w,.15*h,min(w,h)*.045)
+             elif kind=='SHOWER':rect(0,0,w,h);ln((0,0),(w,h));ln((0,h),(w,0));circ(w/2,h/2,min(w,h)*.05)
+             elif kind=='CAR':rect(.10*w,0,.90*w,h);rect(.20*w,.22*h,.80*w,.74*h);rect(.05*w,.17*h,.15*w,.32*h);rect(.85*w,.17*h,.95*w,.32*h)
+             else:raise ValueError(kind)
+             return name
+            for kind,x,y,width,ang in openings:
+             w=width*s;h=.20;name=makeblock(kind,w,h);loc=xy(x-width/2,y) if ang==0 else xy(x,y+width/2);m.add_blockref(name,loc,dxfattribs={'layer':'A-PUERTAS' if kind=='DOOR' else 'A-VENTANAS','rotation':0 if ang==0 else 90})
+            for kind,x,y,width,height,ang in fixtures:
+             w=width*s;h=height*s;name=makeblock(kind,w,h);layer='A-SANITARIOS' if kind in ('WC','BASIN','TUB','SHOWER') else 'A-EQUIPAMIENTO' if kind=='KITCHEN' else 'A-EXTERIOR' if kind=='CAR' else 'A-MOBILIARIO';m.add_blockref(name,xy(x-width/2,y+height/2),dxfattribs={'layer':layer,'rotation':-ang})
+            if i==6:
+             for x,label in [(331,'NIVEL 1'),(418,'NIVEL 2'),(504,'NIVEL 3')]:m.add_text(label,dxfattribs={'height':.16,'insert':xy(x,818),'layer':'A-ROTULOS'})
+            name=f'arq-20261130-zip10-{i:02d}';file=out/(name+'.dxf');d.saveas(file);chk=ezdxf.readfile(file);ms=chk.modelspace()
+            assert not chk.audit().errors and chk.units==units.M
+            assert len(ms.query('LWPOLYLINE'))==expected_walls[i-1] and len(ms.query('INSERT'))==expected_inserts[i-1],i
+            rows.append({'id':name,'name':title+' · escala estimada','category':'house','category_title':'Viviendas','tags':['casa','house','planta','floor plan','dxf','vectorial','escala-no-verificada','reconstruccion-aproximada']+(['tres niveles','three levels'] if i==6 else []),'dwg':'dwg/'+file.name})
+            z.write(file,'blackline_ready/dwg/'+file.name)
+            print(name,'verified',flush=True)
+           assert len(rows)==8
+           z.writestr('blackline_ready/manifests/block_catalog.json',json.dumps({'items':rows},ensure_ascii=False))
+          with open(os.environ['GITHUB_ENV'],'a') as f:f.write('PACKAGE_FILE='+str(pack)+'\n')
+          PY
+      - name: Import using existing ArqAssist R2 importer
+        run: python scripts/import-r2-cad-blocks.py
+      - name: Verify eight ready R2 entries and their actual objects
+        run: |
+          python - <<'PY'
+          import boto3,os,json,zipfile
+          bucket=os.environ['R2_BUCKET'];assert bucket=='blackline-cad-library'
+          s3=boto3.client('s3',endpoint_url='https://'+os.environ['R2_ACCOUNT']+'.r2.cloudflarestorage.com')
+          with zipfile.ZipFile(os.environ['PACKAGE_FILE']) as z:
+           ids={r['id'] for r in json.loads(z.read('blackline_ready/manifests/block_catalog.json'))['items']}
+          rows=json.loads(s3.get_object(Bucket=bucket,Key='assets/user-cad/v1/catalog.json')['Body'].read())['items']
+          ready={r['id']:r for r in rows if r['id'] in ids and r.get('status')=='ready'}
+          assert len(ids)==8 and set(ready)==ids
+          for r in ready.values():
+           for field in ('dxf','preview'):assert s3.head_object(Bucket=bucket,Key=r[field])['ContentLength']>0
+          print('8/8 DXF and previews verified in R2')
+          PY
