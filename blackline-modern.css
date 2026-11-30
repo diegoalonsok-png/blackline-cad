@@ -425,8 +425,8 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
  .app.blackline-modern nav.bl-icon-rail button svg{width:34px!important;height:34px!important}
  .app.blackline-modern #cadQuickBar button:not(.qb-handle){width:52px!important;height:52px!important}
  .app.blackline-modern #cadQuickBar svg{width:32px!important;height:32px!important}
- .app.blackline-modern:not(.cad-hide-left):not(.cad-hide-right):not(.cad-focus)>.workspace:has(>#canvasWrap){grid-template-columns:var(--left-width,215px) minmax(0,1fr) max(396px,var(--right-width,396px))!important}
- .app.blackline-modern.cad-hide-left:not(.cad-hide-right):not(.cad-focus)>.workspace:has(>#canvasWrap){grid-template-columns:minmax(0,1fr) max(396px,var(--right-width,396px))!important}
+ .app.blackline-modern:not(.cad-hide-left):not(.cad-hide-right):not(.cad-focus)>.workspace:has(>#canvasWrap){grid-template-columns:var(--left-width,215px) minmax(0,1fr) clamp(260px,var(--right-width,396px),48vw)!important}
+ .app.blackline-modern.cad-hide-left:not(.cad-hide-right):not(.cad-focus)>.workspace:has(>#canvasWrap){grid-template-columns:minmax(0,1fr) clamp(260px,var(--right-width,396px),48vw)!important}
  .app.blackline-modern .workspace>.sidebar.rightside .panel-title{font-size:16px!important}
  .app.blackline-modern .workspace>.sidebar.rightside :is(button,select,input:not([type=color])),.app.blackline-modern .workspace>.sidebar.rightside .arq-card{font-size:14px!important}
 }
@@ -458,3 +458,12 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
 .app.blackline-modern .workspace #modelScaleBadge,
 .app.blackline-modern .canvas-overlay,
 .app.blackline-modern #modelScaleBadge{left:110px!important;margin-left:0!important}
+
+/* Four-card gallery pagination; existing sidebar divider retains native drag handling. */
+.app.blackline-modern #blCards>.bl-page-hidden,.app.blackline-modern #blCards>[hidden]{display:none!important}
+.app.blackline-modern #blCards{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-height:none!important;overflow:visible!important}
+.app.blackline-modern .bl-gallery-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;flex-shrink:0}
+.app.blackline-modern .bl-gallery-pager button{min-width:32px;min-height:28px}
+.app.blackline-modern .bl-gallery-pager button:disabled{opacity:.35;cursor:default}
+.app.blackline-modern .bl-gallery-pager span{font-size:12px;white-space:nowrap}
+.app.blackline-modern #rightDivider{cursor:col-resize!important;touch-action:none}
