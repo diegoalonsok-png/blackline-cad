@@ -469,39 +469,6 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
 .app.blackline-modern .bl-gallery-pager span{font-size:12px;white-space:nowrap}
 .app.blackline-modern #rightDivider{cursor:col-resize!important;touch-action:none}
 
-/* Theme-only correction: do not change dimensions, docking, icon sizes or CAD geometry. */
-.app.blackline-modern #tabs #cadEngineeringOpen {
- background:#19232d!important;color:#e5edf3!important;border-color:#465766!important;
-}
-.app.blackline-modern.bl-light #tabs #cadEngineeringOpen,
-.app.blackline-modern.bl-light #cadSpaceTabs button,
-.app.blackline-modern.bl-light #cadPlanBadge{
- background:var(--bl-surface,#dce1e5)!important;color:var(--bl-ink,#202c35)!important;
- border-color:var(--bl-line,#aeb8c1)!important;
-}
-.app.blackline-modern.bl-light #tabs #cadEngineeringOpen:hover,
-.app.blackline-modern.bl-light #tabs #cadEngineeringOpen[aria-pressed="true"],
-.app.blackline-modern.bl-light #cadSpaceTabs button:hover,
-.app.blackline-modern.bl-light #cadSpaceTabs button.active{
- background:var(--bl-accent-soft,#c5d9eb)!important;color:var(--bl-accent,#1762a6)!important;
- border-color:var(--bl-accent,#1762a6)!important;
-}
-.app.blackline-modern.bl-light #cadSpaceTabs button.active{box-shadow:inset 0 -2px 0 var(--bl-accent,#1762a6)!important}
-.app.blackline-modern[data-lexicon-background] #tabs #cadEngineeringOpen,
-.app.blackline-modern[data-lexicon-background] #cadSpaceTabs button,
-.app.blackline-modern[data-lexicon-background] #cadPlanBadge{
- background:var(--lexicon-raised)!important;color:var(--lexicon-text)!important;border-color:var(--lexicon-edge)!important;
-}
-.app.blackline-modern[data-lexicon-background] #tabs #cadEngineeringOpen:hover,
-.app.blackline-modern[data-lexicon-background] #tabs #cadEngineeringOpen[aria-pressed="true"],
-.app.blackline-modern[data-lexicon-background] #cadSpaceTabs button:hover,
-.app.blackline-modern[data-lexicon-background] #cadSpaceTabs button.active{
- background:var(--lexicon-input)!important;color:var(--lexicon-text)!important;border-color:var(--lexicon-edge)!important;
- box-shadow:inset 0 -2px 0 var(--lexicon-text)!important;
-}
-.app.blackline-modern #tabs #cadEngineeringOpen svg{color:inherit!important;stroke:currentColor!important}
-
-
 /* Background menu: five chalk palettes. Scope every change to the selected theme. */
 #cadLexiconBackgroundPalette{max-height:calc(100dvh - 16px);overflow-y:auto;box-sizing:border-box}
 #blChalkPresets{margin-top:12px;border-top:1px solid #89949a;padding-top:10px}
@@ -559,3 +526,37 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
 .app.blackline-modern[data-bl-chalk][data-lexicon-background] #cad3dLab :is(.cad3dDockBar,.camera3DBar,.cad3dModelTools,.cad3dProfileTools,.cad3dBasicBars,.tools,.cad3dQuickViews,.cad3dNavToolbar,.cad3dStyleToolbar) :is(strong,label),.app.blackline-modern[data-bl-chalk][data-lexicon-background] #cad3dLab .archLaunch span{color:var(--chalk-ink)!important}
 .app.blackline-modern[data-bl-chalk][data-lexicon-background] #cad3dLab .archLaunch svg [stroke="#e9f2f7"]{stroke:var(--chalk-ink)!important}
 .app.blackline-modern[data-bl-chalk][data-lexicon-background] #cad3dLab .archLaunch svg [fill="#e9f2f7"]{fill:var(--chalk-ink)!important}
+
+/* Theme-only correction: do not change dimensions, docking, icon sizes or CAD geometry. */
+.app.blackline-modern #tabs #cadEngineeringOpen {
+ background:#19232d!important;color:#e5edf3!important;border-color:#465766!important;
+}
+.app.blackline-modern.bl-light #tabs #cadEngineeringOpen,
+.app.blackline-modern.bl-light #cadSpaceTabs button,
+.app.blackline-modern.bl-light #cadPlanBadge{
+ background:var(--bl-surface,#dce1e5)!important;color:var(--bl-ink,#202c35)!important;
+ border-color:var(--bl-line,#aeb8c1)!important;
+}
+.app.blackline-modern.bl-light #tabs #cadEngineeringOpen:hover,
+.app.blackline-modern.bl-light #tabs #cadEngineeringOpen[aria-pressed="true"],
+.app.blackline-modern.bl-light #cadSpaceTabs button:hover,
+.app.blackline-modern.bl-light #cadSpaceTabs button.active{
+ background:var(--bl-accent-soft,#c5d9eb)!important;color:var(--bl-accent,#1762a6)!important;
+ border-color:var(--bl-accent,#1762a6)!important;
+}
+.app.blackline-modern.bl-light #cadSpaceTabs button.active{box-shadow:inset 0 -2px 0 var(--bl-accent,#1762a6)!important}
+.app.blackline-modern[data-lexicon-background] #tabs #cadEngineeringOpen,
+.app.blackline-modern[data-lexicon-background] #cadSpaceTabs button,
+.app.blackline-modern[data-lexicon-background] #cadPlanBadge{
+ background:var(--lexicon-raised)!important;color:var(--lexicon-text)!important;border-color:var(--lexicon-edge)!important;
+}
+.app.blackline-modern[data-lexicon-background] #tabs #cadEngineeringOpen:hover,
+.app.blackline-modern[data-lexicon-background] #tabs #cadEngineeringOpen[aria-pressed="true"],
+.app.blackline-modern[data-lexicon-background] #cadSpaceTabs button:hover,
+.app.blackline-modern[data-lexicon-background] #cadSpaceTabs button.active{
+ background:var(--lexicon-input)!important;color:var(--lexicon-text)!important;border-color:var(--lexicon-edge)!important;
+ box-shadow:inset 0 -2px 0 var(--lexicon-text)!important;
+}
+.app.blackline-modern #tabs #cadEngineeringOpen svg{color:inherit!important;stroke:currentColor!important}
+
+
