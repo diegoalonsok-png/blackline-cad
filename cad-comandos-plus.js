@@ -515,6 +515,29 @@ reg(['IMAGE','IMAGEATTACH','ADJUNTARIMAGEN'],()=>{
  const input=document.createElement('input');input.type='file';input.accept='.png,.jpg,.jpeg,.webp,.gif,.bmp';input.addEventListener('change',async()=>{const f=input.files?.[0];if(f)await window.CAD2D_IMPORT_FILE(f)},{once:true});input.click();
 });
 Object.assign(EXT.commands,C);
+// Use the existing command finder, not an additional toolbar or search interface.
+function cadCommandFinderShortcut(ev){
+ if(ev.defaultPrevented||ev.repeat||ev.isComposing||ev.altKey||ev.shiftKey||!(ev.ctrlKey||ev.metaKey)||String(ev.key).toLowerCase()!=='k')return;
+ const active=document.activeElement;
+ if(active?.isContentEditable||active?.closest('textarea,input,select,[contenteditable="true"]'))return;
+ if(document.querySelector('dialog[open],.modal-backdrop.show,[aria-modal="true"]:not([hidden])'))return;
+ const input=$('cadCommandSearch');
+ if(!input||input.disabled||!input.getClientRects().length)return;
+ ev.preventDefault();input.focus();input.select();
+}
+document.addEventListener('keydown',cadCommandFinderShortcut);
+// The registry is shared with the existing finder. Add only implemented commands.
+if(typeof CAD_COMMANDS!=='undefined'&&Array.isArray(CAD_COMMANDS)){
+ for(const entry of [
+  ['PRECISIONCHECK','PRECISION / CONTROL1A1','Read-only model precision audit'],
+  ['DUPCHECK','REVISARDUPLICADOS','Find coincident lines'],
+  ['STATUS','ESTADO','Drawing status'],
+  ['CTB','PLUMAS / PLOTSTYLE','Edit color-dependent plot styles'],
+  ['HATCHEDIT','EDITARSOMBREADO','Edit hatch pattern'],
+  ['GALERIA','GALLERY','Architectural block gallery'],
+  ['BIMCSV','COMPUTO BIM','Export BIM quantities to CSV']
+ ])if(!CAD_COMMANDS.some(row=>row[0]===entry[0])&&typeof EXT.commands[entry[0]]==='function')CAD_COMMANDS.push(entry);
+}
 
 /* ---------- Shift + clic derecho: referencias a objetos ---------- */
 const OSN={END:'Punto final',MID:'Punto medio',INT:'Intersección',CENTER:'Centro',QUAD:'Cuadrante',TAN:'Tangente',PERP:'Perpendicular',NEAREST:'Cercano',POINT:'Vértice / nodo',EXT:'Extensión',PAR:'Paralelo'};
