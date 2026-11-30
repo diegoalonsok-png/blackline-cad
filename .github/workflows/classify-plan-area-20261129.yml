@@ -1,0 +1,101 @@
+name: Classify uploaded floor plans by measured or estimated area
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/classify-plan-area-20261129.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: architecture-r2-sync
+  cancel-in-progress: false
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.ARCHITECTURE_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.ARCHITECTURE_R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      R2_BUCKET: ${{ vars.ARCHITECTURE_R2_BUCKET }}
+      AWS_DEFAULT_REGION: auto
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install boto3 ezdxf
+      - name: Classify R2 plan catalogue without modifying drawings
+        run: |
+          python - <<'PY'
+          import os,json,re,tempfile,math,concurrent.futures,collections,unicodedata
+          import boto3,ezdxf
+          from ezdxf import bbox
+          bucket=os.environ["R2_BUCKET"];assert bucket=="blackline-cad-library"
+          s3=boto3.client("s3",endpoint_url="https://"+os.environ["R2_ACCOUNT"]+".r2.cloudflarestorage.com")
+          key="assets/user-cad/v1/catalog.json"
+          raw=s3.get_object(Bucket=bucket,Key=key)["Body"].read();cat=json.loads(raw);rows=cat["items"]
+          def norm(s):
+              return re.sub(r"[^a-z0-9]+"," ","".join(c for c in unicodedata.normalize("NFD",str(s or "").lower()) if not unicodedata.combining(c))).strip()
+          # Values expressly printed on the source images; do not use lot area.
+          reported={"planos-20261129-c-02":116.1,"planos-20261129-c-03":93.9,"planos-20261129-c-04":101.5,"planos-20261129-c-09":92.5,"planos-20261129-c-10":112.4,"planos-20261129-b-04-casa-lineal-911":32.0}
+          # Reference dimensions include the wall envelope, not terrace.
+          dims={"planos-20261129-b-03-casa-terraza-1124":(11.24,5.71),"planos-20261129-b-08-casa-veranda-52":(8,4.5),"planos-20261129-b-10-casa-885":(8.85,4.50)}
+          unit={1:.0254,2:.3048,4:.001,5:.01,6:1,7:1000,10:.9144,14:.1}
+          def valid(a):return isinstance(a,(int,float)) and not isinstance(a,bool) and math.isfinite(a) and a>0
+          def estimate(r):
+              ident=r["id"]
+              if ident in reported:return reported[ident],"reference-reported"
+              if ident in dims:
+                  a,b=dims[ident];return round(a*b,2),"wall-envelope-estimate"
+              if valid(r.get("area")):return r["area"],r.get("area_basis") or "catalogue-reported"
+              # Source 7 of the first batch was explicitly marked 45.6 sqm.
+              title=str(r.get("original_name") or "")
+              if "45,6" in title or "45.6" in title:
+                  if re.search(r"45[,.]6\s*(?:m2|m²|sqm)",title,re.I):return 45.6,"reference-reported"
+              try:
+                  o=s3.get_object(Bucket=bucket,Key=r["dxf"])
+                  if o["ContentLength"]>40_000_000:return None,"unverified"
+                  data=o["Body"].read()
+                  with tempfile.NamedTemporaryFile(suffix=".dxf") as f:
+                      f.write(data);f.flush();d=ezdxf.readfile(f.name)
+                  scale=unit.get(d.units)
+                  if not scale:return None,"unverified"
+                  # Only wall geometry, never furniture, carports, decks or all-model extents.
+                  walls=[e for e in d.modelspace() if re.search(r"\b(muros?|walls?|pared(?:es)?|masonry)\b",norm(e.dxf.get("layer",""))) and e.dxftype() in {"LINE","LWPOLYLINE","POLYLINE","ARC","HATCH","INSERT"}]
+                  if len(walls)<2:return None,"unverified"
+                  ext=bbox.extents(walls,fast=False)
+                  if not ext.has_data:return None,"unverified"
+                  w=ext.size.x*scale;h=ext.size.y*scale
+                  a=w*h
+                  if not (0.5<=w<=100 and 0.5<=h<=100 and 2<=a<=5000):return None,"unverified"
+                  return round(a,2),"wall-envelope-estimate"
+              except Exception as e:
+                  print("AREA_UNVERIFIED",ident,type(e).__name__,flush=True);return None,"unverified"
+          selected=[r for r in rows if r.get("status")=="ready" and r.get("drawingType")=="floor-plan"]
+          assert selected
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:results=list(ex.map(estimate,selected))
+          def group(a):
+              if a is None:return "unverified"
+              for high in (30,45,60,75,90,100,120,150,180,200,250):
+                  if a<high:return "lt-"+str(high)
+              return "250-plus"
+          for r,(a,basis) in zip(selected,results):
+              if a is not None:r["area"]=a
+              r["area_basis"]=basis;r["area_group"]=group(a)
+              ident=r["id"]
+              if ident=="planos-20261129-b-08-casa-veranda-52":r["reference_total_including_veranda"]=52.0
+              if re.match(r"planos-20261129-c-\d+-(pb|pa)$",ident):
+                  r["project_id"]=ident.rsplit("-",1)[0];r["level"]=ident.rsplit("-",1)[1]
+          # Retain non-plan ordering and positions; sort only plan slots.
+          ordered=iter(sorted(selected,key=lambda r:(r.get("area",math.inf),r["id"])))
+          ids={r["id"] for r in selected}
+          cat["items"]=[next(ordered) if r["id"] in ids else r for r in rows]
+          assert len(cat["items"])==len(rows)
+          assert s3.get_object(Bucket=bucket,Key=key)["Body"].read()==raw,"Concurrent change"
+          payload=json.dumps(cat,ensure_ascii=False).encode()
+          s3.put_object(Bucket=bucket,Key=key,Body=payload,ContentType="application/json")
+          assert s3.get_object(Bucket=bucket,Key=key)["Body"].read()==payload
+          counts=collections.Counter(b for a,b in results);groups=collections.Counter(r["area_group"] for r in selected)
+          print("AREA_AUDIT",json.dumps({"plans":len(selected),"basis":counts,"groups":groups},sort_keys=True),flush=True)
+          PY

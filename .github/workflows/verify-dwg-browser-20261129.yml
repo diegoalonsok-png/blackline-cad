@@ -1,0 +1,80 @@
+name: Verify deployed DWG browser engine and independent CAD roundtrip
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-dwg-browser-20261129.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install ezdxf
+      - name: Construct independent architectural DXF fixture
+        run: |
+          python - <<'PY'
+          import ezdxf
+          d=ezdxf.new('R2013');d.units=6
+          for name in ['MUROS','ABERTURAS','SANITARIOS']:d.layers.new(name)
+          m=d.modelspace()
+          m.add_line((0,0),(5,0),dxfattribs={'layer':'MUROS'})
+          m.add_lwpolyline([(0,0),(5,0),(5,4),(0,4)],close=True,dxfattribs={'layer':'MUROS'})
+          for name,layer,pos in [('PUERTA','ABERTURAS',(1,0)),('VENTANA','ABERTURAS',(3,4)),('INODORO','SANITARIOS',(4,2)),('BIDE','SANITARIOS',(4,3))]:
+              b=d.blocks.new(name);b.add_line((0,0),(.8,0));b.add_circle((.4,.2),.15)
+              m.add_blockref(name,pos,dxfattribs={'layer':layer})
+          d.saveas('/tmp/fixture.dxf')
+          PY
+      - name: Exercise the exact public browser runtime
+        run: |
+          npm install --prefix /tmp/dwg-browser playwright
+          /tmp/dwg-browser/node_modules/.bin/playwright install --with-deps chromium
+          NODE_PATH=/tmp/dwg-browser/node_modules node <<'JS'
+          const {chromium}=require('playwright'),fs=require('fs');
+          (async()=>{
+           const browser=await chromium.launch({headless:true});
+           try{
+            const page=await browser.newPage({acceptDownloads:true});
+            page.on('dialog',d=>d.accept());
+            await page.goto('https://blackline-cad.org/?dwg-audit=20261129',{waitUntil:'domcontentloaded',timeout:60000});
+            await page.waitForFunction(()=>typeof window.CAD2D_DWG_BATCH?.convertLocal==='function',{},{timeout:30000});
+            const src=Array.from(fs.readFileSync('/tmp/fixture.dxf'));
+            const result=await page.evaluate(async data=>{
+             const convert=window.CAD2D_DWG_BATCH.convertLocal;
+             const source=new File([new Uint8Array(data)],'fixture.dxf');
+             const dwg=await convert(source,'dxf-dwg');
+             const magic=new TextDecoder().decode(dwg.slice(0,6));
+             if(!/^AC10\d{2}$/.test(magic))throw Error('Not a binary DWG');
+             const back=await convert(new File([dwg],'fixture.dwg'),'dwg-dxf');
+             return {magic,bytes:dwg.byteLength,dwg:Array.from(new Uint8Array(dwg)),dxf:Array.from(new Uint8Array(back)),filePicker:document.querySelector('#fileInput')?.accept,formatText:document.querySelector('#formatPanel')?.innerText};
+            },src);
+            fs.writeFileSync('/tmp/roundtrip.dwg',Buffer.from(result.dwg));
+            fs.writeFileSync('/tmp/roundtrip.dxf',Buffer.from(result.dxf));
+            console.log('PUBLIC_WASM_ROUNDTRIP',result.magic,result.bytes,'bytes; picker',result.filePicker,'panel:',result.formatText);
+           }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - name: Independently verify units geometry layers and editable INSERTs
+        run: |
+          python - <<'PY'
+          import ezdxf,math
+          d=ezdxf.readfile('/tmp/roundtrip.dxf')
+          assert d.units==6,('units',d.units)
+          m=d.modelspace()
+          assert {'MUROS','ABERTURAS','SANITARIOS'}<=set(l.dxf.name for l in d.layers)
+          line=next(e for e in m.query('LINE') if e.dxf.layer=='MUROS')
+          assert math.isclose(line.dxf.start.distance(line.dxf.end),5,abs_tol=1e-7)
+          inserts={e.dxf.name:e for e in m.query('INSERT')}
+          assert set(inserts)=={'PUERTA','VENTANA','INODORO','BIDE'},list(inserts)
+          for name in inserts:assert len(d.blocks[name])>=2
+          assert len(m.query('LWPOLYLINE'))==1
+          print('INDEPENDENT_DXF_CHECK: metres, 5m reference, 3 layers, 4 independent blocks, closed polyline')
+          PY

@@ -1,0 +1,20 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const A=require('../architecture/blackline-engine.js');
+const src=fs.readFileSync('cad-arq-pro.js','utf8');
+const audit=new Function(src.slice(src.indexOf('function arqAuditHouseTopology('),src.indexOf('function arqRequireHouseTopology('))+';return arqAuditHouseTopology')();
+const route=new Function(src.slice(src.indexOf('function arqRoomSetRequest('),src.indexOf('// Programa de vivienda',src.indexOf('function arqRoomSetRequest(')))+';return arqRoomSetRequest')();
+for(const n of [2,3,4,5,6])for(const size of [[3,4],[4,5],[4,4]])test('lateral suite and shared bath: '+n+' '+size,()=>{
+ const q=n+' dormitorios de '+size.join('x')+' en tandem y el ultimo con baño en suite al costado y las otras '+(n-1)+' compartan un baño en esquina';
+ const p=A.run(q),beds=p.rooms.filter(r=>r.kind==='bedroom'),baths=p.rooms.filter(r=>r.kind==='bathroom'),last=beds.at(-1).clearBounds,suite=baths.find(r=>r.id.endsWith('suite-last')).clearBounds,shared=baths.find(r=>r.id.endsWith('sharedbath')).clearBounds;
+ assert(route(q));assert.equal(beds.length,n);assert.equal(baths.length,2);assert(beds.every(b=>b.clearBounds.slice(2).join(',')===size.join(',')));
+ assert(Math.abs(suite[0]-last[0]-last[2]-.15)<1e-6);assert.equal(suite[1],last[1]);assert(shared[0]<beds[0].clearBounds[0]);
+ assert.equal(p.connections.filter(c=>c.private).length,1);assert(p.connections.some(c=>c.from===beds.at(-1).id&&c.to.endsWith('suite-last')&&c.private));
+ assert(p.connections.some(c=>c.from.endsWith('hall')&&c.to.endsWith('sharedbath')&&!c.private));
+ assert(p.connections.every(c=>p.openings.some(o=>o.host===c.via&&o.kind==='swing-door')));
+ for(const role of ['toilet','bidet','basin','shower'])assert.equal(p.blocks.filter(b=>b.role===role).length,2);
+ assert.deepEqual(audit(p),[]);
+});
+for(const n of [1,2])test('French bathroom count '+n,()=>assert.equal(A.run('maison de 120 m2 3 chambres '+n+' salles de bain cuisine salon').rooms.filter(r=>r.kind==='bathroom').length,n));
+for(const extra of ['sin cocina','sin living','con ascensor','terraza','estudio'])test('unsupported requirement is not silently ignored: '+extra,()=>assert.throws(()=>A.run('casa de 120 m2 3 dormitorios 2 baños cocina living '+extra),/no se omitirán/));
+test('do not drop multiple shared baths',()=>assert.throws(()=>A.run('4 habitaciones de 3x4 en tandem y la ultima con baño en suite al costado y las otras compartan dos baños'),/no se reducirá/));
