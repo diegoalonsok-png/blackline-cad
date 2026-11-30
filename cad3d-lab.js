@@ -1618,7 +1618,19 @@ const ARCH_STYLES={
   {id:'single-glazed-door',name:'Puerta vidriada / glazed single · 100 cm',w:1,h:2.20,sill:0},
   {id:'double-glazed-door',name:'Doble vidriada / glazed double · 180 cm',w:1.80,h:2.30,sill:0},
   {id:'pivot-glazed-door',name:'Pivotante vidriada / glazed pivot · 140 cm',w:1.40,h:2.40,sill:0},
-  {id:'four-fixed-glazed-door',name:'Paño fijo vidriado / fixed glazed screen · 400 cm',w:4,h:2.40,sill:0}
+  {id:'four-fixed-glazed-door',name:'Paño fijo vidriado / fixed glazed screen · 400 cm',w:4,h:2.40,sill:0},
+  {"id":"bl-carp-swing-oak-panel","name":"Roble · tablero clásico / oak panel","w":0.9,"h":2.1,"sill":0},
+  {"id":"bl-carp-swing-walnut-panel","name":"Nogal · 3 tableros / walnut panel","w":0.95,"h":2.2,"sill":0},
+  {"id":"bl-carp-swing-white-panel","name":"Laqueada blanca / white panel","w":0.8,"h":2.1,"sill":0},
+  {"id":"bl-carp-swing-black-fluted","name":"Negra ranurada / black fluted","w":0.95,"h":2.25,"sill":0},
+  {"id":"bl-carp-pivot-oak-fluted","name":"Pivotante roble ranurado / fluted pivot","w":1.3,"h":2.4,"sill":0},
+  {"id":"bl-carp-pivot-black-glazed-grid","name":"Pivotante acero negro y vidrio / steel glass","w":1.4,"h":2.5,"sill":0},
+  {"id":"bl-carp-double-walnut-panel","name":"Doble nogal / double walnut","w":1.7,"h":2.25,"sill":0},
+  {"id":"bl-carp-double-white-glazed-grid","name":"Doble blanca vidriada / white glazed","w":1.6,"h":2.2,"sill":0},
+  {"id":"bl-carp-sliding-oak-panel","name":"Corrediza roble / oak sliding","w":1.1,"h":2.2,"sill":0},
+  {"id":"bl-carp-double-sliding-black-glazed-grid","name":"Corrediza negra vidriada / black sliding","w":2.4,"h":2.4,"sill":0},
+  {"id":"bl-carp-four-sliding-bronze-glazed","name":"Corrediza bronce 4 hojas / bronze sliding","w":3.6,"h":2.4,"sill":0},
+  {"id":"bl-carp-triple-fold-white-glazed","name":"Plegable blanca 3 hojas / folding glass","w":2.7,"h":2.3,"sill":0},
  ],
  window:[
   {id:'fixed',name:'Fixed glazing',w:1.20,h:1.20,sill:.90},
@@ -1660,7 +1672,19 @@ const ARCH_STYLES={
   {id:'four-fixed-window',name:'Paño fijo 4 módulos / 4-panel fixed · 400 cm',w:4,h:2.40,sill:0},
   {id:'six-fixed-window',name:'Paño fijo 6 módulos / 6-panel fixed · 600 cm',w:6,h:2.60,sill:0},
   {id:'double-awning-window',name:'Proyectante doble / double awning · 160 cm',w:1.60,h:.75,sill:1.40},
-  {id:'double-tilt-turn-window',name:'Oscilobatiente doble / double tilt-turn · 160 cm',w:1.60,h:1.40,sill:.85}
+  {id:'double-tilt-turn-window',name:'Oscilobatiente doble / double tilt-turn · 160 cm',w:1.60,h:1.40,sill:.85},
+  {"id":"bl-carp-fixed-black-grid","name":"Fija acero negro / black grid","w":1.2,"h":1.5,"sill":0.8},
+  {"id":"bl-carp-fixed-oak-grid","name":"Fija roble reticulada / oak grid","w":1.4,"h":1.5,"sill":0.75},
+  {"id":"bl-carp-fixed-bronze","name":"Fija bronce panorámica / bronze picture","w":2.8,"h":1.6,"sill":0.65},
+  {"id":"bl-carp-casement-white","name":"Abatible blanca / white casement","w":0.8,"h":1.2,"sill":0.95},
+  {"id":"bl-carp-double-casement-oak-grid","name":"Doble abatible roble / oak casement","w":1.5,"h":1.4,"sill":0.85},
+  {"id":"bl-carp-triple-casement-black-grid","name":"Triple acero negro / black casement","w":2.4,"h":1.5,"sill":0.8},
+  {"id":"bl-carp-sliding-bronze","name":"Corrediza bronce / bronze sliding","w":1.8,"h":1.3,"sill":0.9},
+  {"id":"bl-carp-double-sliding-white","name":"Corrediza blanca 2 hojas / white sliding","w":2,"h":1.4,"sill":0.85},
+  {"id":"bl-carp-four-sliding-black-grid","name":"Corrediza negra 4 hojas / black sliding","w":3.2,"h":1.5,"sill":0.8},
+  {"id":"bl-carp-double-awning-black","name":"Doble proyectante negra / black awning","w":1.6,"h":0.7,"sill":1.5},
+  {"id":"bl-carp-hopper-white","name":"Banderola blanca / white hopper","w":0.75,"h":0.5,"sill":1.8},
+  {"id":"bl-carp-double-tilt-turn-bronze","name":"Oscilobatiente doble bronce / bronze tilt-turn","w":1.6,"h":1.4,"sill":0.85},
  ],
  slab:[
   {id:'floor-20',name:'Concrete 20 cm',h:.20,pitch:0,slabKind:'floor'},
@@ -1882,6 +1906,14 @@ function cad3dDoorVoidThumbnail(kind,st){
 }
 
 function cad3dCatalogPreview(kind,st){
+ if((kind==='door'||kind==='window')&&String(st.id).startsWith('bl-carp-')){
+  var parts=[],scale=Math.min(124/st.w,84/st.h),left=80-st.w*scale/2,top=10+(84-st.h*scale)/2;
+  architectureParts({type:'wall',w:st.w+.4,d:.18,h:st.h+.4,openings:[{id:1,kind:kind,styleId:st.id,offset:0,w:st.w,h:st.h,sill:0}]},function(w,d,h,x,y,z,c,slope,id){if(id===1)parts.push({w:w,h:h,x:x,z:z,c:c,y:y});});
+  // Draw glass before front trim, preserving panel relief and glazing bars in the miniature.
+  parts.sort(function(a,b){return b.y-a.y;});
+  var body=parts.map(function(p){var c='#'+p.c.toString(16).padStart(6,'0');return '<rect x="'+(left+(p.x+st.w/2-p.w/2)*scale).toFixed(2)+'" y="'+(top+(st.h-p.z-p.h)*scale).toFixed(2)+'" width="'+(p.w*scale).toFixed(2)+'" height="'+(p.h*scale).toFixed(2)+'" fill="'+c+'" stroke="#48535a" stroke-width=".25"/>';}).join('');
+  return '<svg class="cad3dCatalogPreview" viewBox="0 0 160 108" role="img" aria-label="'+escapeHtml(st.name)+'">'+body+'</svg>';
+ }
  if(kind==='stair'||kind==='railing'){
   var step=kind==='stair',body='';
   if(step&&cad3dStairLayout(st)!=='straight'){
@@ -8191,8 +8223,15 @@ function addMesh(g,color,id,parent,x,y,z){
 /* Partition the wall elevation or slab plan at the edges of its rectangular openings. */
 /* Render-time ornamental glazing: pane divisions are local to each movable leaf.
    Geometry is not baked into the record; resizing and opening motion regenerate it. */
+function cad3DCarpentryFinish(id){
+ id=String(id||'');
+ if(!id.startsWith('bl-carp-'))return null;
+ return /black/.test(id)?{frame:0x273139,leaf:0x354047}: /bronze/.test(id)?{frame:0x796047,leaf:0x947555}:
+ /walnut/.test(id)?{frame:0x64452f,leaf:0x875c40}: /oak/.test(id)?{frame:0x9f8057,leaf:0xc5a171}:{frame:0xe1e2df,leaf:0xf0efeb};
+}
 function cad3DGlazingPattern(opening,door){
  var id=String(opening.styleId||'').toLowerCase();
+ if(id.startsWith('bl-carp-')&&/grid/.test(id))return {cols:/black/.test(id)?2:1,rows:/glazed/.test(id)?4:3};
  if(/gothic|lancet|rose|arched-style|mediterranean/.test(id))return {cols:/twin/.test(id)?2:1,rows:2,pointed:true};
  if(/tudor|diamond/.test(id))return {cols:4,rows:5,diamond:true};
  if(/georgian-twelve|twelve-pane|french-12/.test(id))return {cols:2,rows:6};
@@ -8209,7 +8248,7 @@ function cad3DPaneBars(carpPart,opening,door,x,leafW,z,leafH,motion){
  if(!p)return;
  var half=Math.max(.025,leafW-.11)/2,innerH=Math.max(.06,leafH-.14);
  var cols=Math.max(1,p.cols),rows=Math.max(1,p.rows),bar=Math.min(.022,leafW/35);
- var base=z+.07,depth=.073,tint=/industrial|steel|tudor/.test(opening.styleId||'')?0x384651:0xc8bdb0;
+ var finish=cad3DCarpentryFinish(opening.styleId),base=z+.07,depth=.073,tint=finish?finish.frame:/industrial|steel|tudor/.test(opening.styleId||'')?0x384651:0xc8bdb0;
  for(var col=1;col<cols;col++){
   carpPart(bar,depth,innerH,x-half+col*(2*half)/cols,0,base,tint,0,motion);
  }
@@ -8265,10 +8304,10 @@ function architectureParts(r,part){
   var leaves=Math.max(1,Math.min(6,cfg.leaves||1));
   var innerW=Math.max(.06,w-2*frame),leafW=innerW/leaves,leafH=Math.max(.06,h-2*frame);
   var left=o.left+frame,door=opening.kind==='door';
-  var color=door?0x88745e:0x528a9b;
+  var finish=cad3DCarpentryFinish(opening.styleId),color=finish?finish.leaf:door?0x88745e:0x528a9b;
   // The fixed perimeter frame belongs to both doors and windows.
   // Keep it separate from leaf motion so opening/closing never removes the jambs.
-  var frameColor=door?0xb4bec5:0xa9bec7;
+  var frameColor=finish?finish.frame:door?0xb4bec5:0xa9bec7;
   var frameDepth=thickness+.04;
   carpPart(w,frameDepth,frame,x,0,z+h-frame,frameColor,0);
   if(!door)carpPart(w,frameDepth,frame,x,0,z,frameColor,0);
@@ -8289,7 +8328,14 @@ function architectureParts(r,part){
      carpPart(Math.max(.01,dw-2*bar),.055,bottom,leafCenter,0,z+frame,color,0,motion);
      carpPart(Math.max(.01,dw-2*bar),.055,bar,leafCenter,0,z+frame+leafH-bar,color,0,motion);
      carpPart(Math.max(.01,dw-2*bar),.014,Math.max(.01,leafH-bottom-bar),leafCenter,0,z+frame+bottom,0x4d8297,0,motion);
-    }else carpPart(Math.max(.03,leafW-.013),.047,leafH,leafCenter,0,z+frame,color,0,motion);
+    }else {
+     carpPart(Math.max(.03,leafW-.013),.047,leafH,leafCenter,0,z+frame,color,0,motion);
+     if(finish){
+      var reliefW=Math.max(.02,leafW-.12),reliefH=Math.max(.04,leafH-.18);
+      if(/fluted/.test(opening.styleId)){for(var flute=1;flute<=9;flute++)carpPart(Math.min(.018,reliefW/15),.012,reliefH,leafCenter-reliefW/2+flute*reliefW/10,-.029,z+frame+.09,finish.frame,0,motion);}
+      else if(/panel/.test(opening.styleId)){var panels=/walnut/.test(opening.styleId)?3:2;for(var panelIndex=0;panelIndex<panels;panelIndex++)carpPart(reliefW,.014,Math.max(.02,reliefH/panels-.035),leafCenter,-.030,z+frame+.09+panelIndex*reliefH/panels,finish.frame,0,motion);}
+     }
+    }
     cad3DPaneBars(carpPart,opening,true,leafCenter,leafW,z+frame,leafH,motion);
     // A bar on each leaf makes its angle and opening direction legible in 3D.
     if(cfg.operation!=='fixed')carpPart(.024,.065,.08,leafCenter+(cfg.hinge==='left'?leafW*.30:-leafW*.30),
@@ -8299,10 +8345,10 @@ function architectureParts(r,part){
     // Window sash is an actual perimeter frame, not an opaque solid sheet.
     // Transparent glass is a separate mesh that does not cast an opaque shadow.
     var sashWidth=Math.max(.04,leafW-.018),sashBar=Math.min(.055,leafW*.16),sashHeight=leafH;
-    carpPart(sashBar,.075,sashHeight,leafCenter-sashWidth/2+sashBar/2,0,z+frame,0xa0b7c1,0,motion);
-    carpPart(sashBar,.075,sashHeight,leafCenter+sashWidth/2-sashBar/2,0,z+frame,0xa0b7c1,0,motion);
-    carpPart(sashWidth,.075,sashBar,leafCenter,0,z+frame,0xa0b7c1,0,motion);
-    carpPart(sashWidth,.075,sashBar,leafCenter,0,z+frame+sashHeight-sashBar,0xa0b7c1,0,motion);
+    carpPart(sashBar,.075,sashHeight,leafCenter-sashWidth/2+sashBar/2,0,z+frame,finish?finish.leaf:0xa0b7c1,0,motion);
+    carpPart(sashBar,.075,sashHeight,leafCenter+sashWidth/2-sashBar/2,0,z+frame,finish?finish.leaf:0xa0b7c1,0,motion);
+    carpPart(sashWidth,.075,sashBar,leafCenter,0,z+frame,finish?finish.leaf:0xa0b7c1,0,motion);
+    carpPart(sashWidth,.075,sashBar,leafCenter,0,z+frame+sashHeight-sashBar,finish?finish.leaf:0xa0b7c1,0,motion);
     carpPart(Math.max(.02,sashWidth-2*sashBar),.014,Math.max(.04,leafH-2*sashBar),
      leafCenter,0,z+frame+sashBar,0x4d8297,0,motion);
     cad3DPaneBars(carpPart,opening,false,leafCenter,leafW,z+frame,leafH,motion);
