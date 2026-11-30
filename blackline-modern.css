@@ -469,6 +469,64 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
 .app.blackline-modern .bl-gallery-pager span{font-size:12px;white-space:nowrap}
 .app.blackline-modern #rightDivider{cursor:col-resize!important;touch-action:none}
 
+/* Background menu: five chalk palettes. Scope every change to the selected theme. */
+#cadLexiconBackgroundPalette{max-height:calc(100dvh - 16px);overflow-y:auto;box-sizing:border-box}
+#blChalkPresets{margin-top:12px;border-top:1px solid #89949a;padding-top:10px}
+#blChalkPresets strong{display:block;font:600 12px/1.4 system-ui,sans-serif;margin-bottom:7px}
+#blChalkPresets .bl-chalk-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#blChalkPresets button{display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:left;padding:5px;border:1px solid #89949a;border-radius:7px;background:#f5f1e9;color:#243331;font:11px/1.25 system-ui,sans-serif;cursor:pointer}
+#blChalkPresets button[aria-pressed=true]{outline:2px solid #538d93;outline-offset:1px}
+#blChalkPresets .bl-chalk-sample{display:block;height:16px;border:1px solid;border-radius:4px}
+#cadLexiconBackgroundPalette[data-bl-chalk]{background:var(--chalk-base)!important;color:var(--chalk-ink)!important;border-color:var(--chalk-edge)!important}
+#cadLexiconBackgroundPalette[data-bl-chalk] #cadLexiconResetBackground{background:var(--chalk-button)!important;color:var(--chalk-ink)!important;border-color:var(--chalk-edge)!important}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] {
+ --bl-surface:var(--chalk-base);--bl-surface2:var(--chalk-toolbar);--bl-line:var(--chalk-edge);
+ --bl-ink:var(--chalk-ink);--bl-ink2:var(--chalk-muted);--bl-accent:var(--chalk-accent);--bl-accent-soft:var(--chalk-selected);
+ --bg:var(--chalk-canvas);--panel:var(--chalk-base);--panel2:var(--chalk-button);--panel3:var(--chalk-toolbar);
+ --border:var(--chalk-edge);--muted:var(--chalk-muted);--text:var(--chalk-ink);
+ background:var(--chalk-base)!important;color:var(--chalk-ink)!important;
+}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] :is(.brandbar,.tabbar,.ribbon-shell,.ribbon,.ribbon .group,.status,.cmd,.sidebar,.rightside,.panel,.cad-palette,.cad-workspace-controls,.canvas-bottom,.cad-text-toolbar,#cadTextToolbar,.cad-layout-toolbar,.cad-workspace-menu,.cad-status-menu,.cad-colors-popover,.cad-export-popover){
+ background:var(--chalk-toolbar)!important;color:var(--chalk-ink)!important;border-color:var(--chalk-edge)!important;
+}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] :is(.panel-title,.sidebar .panel .panel-title,#blacklineBlockGallery .panel-title,.palette-title,.canvas-overlay,#modelScaleBadge,.cad-floating-tools,.cad-floating-tool-list,.floating-tools-handle,#cadQuickbar,.cad-quickbar,nav.bl-icon-rail,.cad-quick-actions){
+ background:var(--chalk-base)!important;color:var(--chalk-ink)!important;border-color:var(--chalk-edge)!important;
+}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] :is(.btn,button.tool,#ribbon button.tool,.ribbon .group.stack .tool,.brandbar .btn,.status button,.tabbar button,.sidebar button,.cad-floating-tool-list button,.bl-icon-rail button,.view-tools button,.cad-quick-actions button,.canvas-bottom button,#cadSpaceTabs button,#tabs #cadEngineeringOpen,#cadPlanBadge,#blacklineBlockGallery #blCards .btn,#blacklineBlockGallery #blCategories .btn,#blCards button,.arq-card,.arq-chips button,.cad-layout-toolbar button){
+ background:var(--chalk-button)!important;color:var(--chalk-ink)!important;border-color:var(--chalk-edge)!important;box-shadow:none!important;
+}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] :is(.btn,button.tool,#ribbon button.tool,.status button,.sidebar button,.bl-icon-rail button,.arq-card):hover{
+ background:var(--chalk-selected)!important;color:var(--chalk-ink)!important;border-color:var(--chalk-accent)!important;
+}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] :is(button.tool.active,#ribbon button.tool.active,.status button.on,.tab.active,.btn[aria-pressed=true],.arq-card[aria-pressed=true],.bl-icon-rail button[aria-pressed=true],#cadSpaceTabs button.active){
+ background:var(--chalk-selected)!important;color:var(--chalk-ink)!important;border-color:var(--chalk-accent)!important;outline-color:var(--chalk-accent)!important;
+}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] :is(.tool svg,.ribbon .tool svg,.bl-icon-rail svg,.cad-floating-tools svg,.brandbar svg,.sidebar button svg,.cad-quickbar svg){color:var(--chalk-ink)!important;stroke:var(--chalk-ink)!important}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] #blCards button svg [stroke]:not([stroke="none"]){stroke:var(--chalk-ink)!important}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] #blCards button svg [fill]:not([fill="none"]):not([fill="transparent"]){fill:var(--chalk-ink)!important}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] :is(.tool span,.brand small,.panel .help,.hint,.cad-text-note,.cad-snap-live,.ribbon-grip,#blCards button > span){color:var(--chalk-muted)!important}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] :is(input:not([type=color]):not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,.filename,.cmd .command-row,.cad-command-finder){
+ background:var(--chalk-input)!important;color:var(--chalk-ink)!important;border-color:var(--chalk-edge)!important;
+}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] input::placeholder{color:var(--chalk-muted)!important;opacity:1}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] :is(.workspace,#canvasWrap,.canvas-wrap){background:var(--chalk-canvas)!important}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] #cad3dLab {
+ --cad-ui-base:var(--chalk-base);--cad-ui-raised:var(--chalk-button);--cad-ui-toolbar:var(--chalk-toolbar);--cad-ui-text:var(--chalk-ink);--cad-ui-muted:var(--chalk-muted);--cad-ui-edge:var(--chalk-edge);--cad-ui-input:var(--chalk-input);
+ background:var(--chalk-base)!important;color:var(--chalk-ink)!important;border-color:var(--chalk-edge)!important;
+}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] #cad3dLab :is(.head,.cad3dDockZone,.cad3dBasicBars,.cad3dNavToolbar,.cad3dStyleToolbar,.cad3dQuickViews,.camera3DBar,.cad3dModelTools,.cad3dProfileTools,.tools,.cad3dBar,.cad3dDockFloating,footer,.archPalette,.sunPanel,.cad3dMaterialsPanel,.viewSavePanel,.cad3dDetachedPanel,.cad3dGiroPalette,.side,.side>.panel,.cad3dStairsBeta,.cad3dMaterialCard,.cad3dMaterialEditor,.archTitle,.sunFloatingHeader,.cad3dMaterialsHeader,.viewSaveHeader,.panel-title){
+ background:var(--chalk-toolbar)!important;color:var(--chalk-ink)!important;border-color:var(--chalk-edge)!important;
+}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] #cad3dLab :is(button.btn,label.btn,summary.btn,button.cad3dQuickTool,button.cad3dToolbarGrip,.viewNav button,.archTools button){
+ background:var(--chalk-button)!important;color:var(--chalk-ink)!important;border-color:var(--chalk-edge)!important;
+}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] #cad3dLab :is(button.btn,button.cad3dQuickTool,.archTools button):is(.armed,.active,[aria-pressed=true],[aria-expanded=true],:hover){
+ background:var(--chalk-selected)!important;color:var(--chalk-ink)!important;border-color:var(--chalk-accent)!important;
+}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] #cad3dLab :is(.cad3dDockBar,.camera3DBar,.cad3dModelTools,.cad3dProfileTools,.cad3dBasicBars,.tools,.cad3dQuickViews,.cad3dNavToolbar,.cad3dStyleToolbar) :is(strong,label),.app.blackline-modern[data-bl-chalk][data-lexicon-background] #cad3dLab .archLaunch span{color:var(--chalk-ink)!important}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] #cad3dLab .archLaunch svg [stroke="#e9f2f7"]{stroke:var(--chalk-ink)!important}
+.app.blackline-modern[data-bl-chalk][data-lexicon-background] #cad3dLab .archLaunch svg [fill="#e9f2f7"]{fill:var(--chalk-ink)!important}
+
 /* Theme-only correction: do not change dimensions, docking, icon sizes or CAD geometry. */
 .app.blackline-modern #tabs #cadEngineeringOpen {
  background:#19232d!important;color:#e5edf3!important;border-color:#465766!important;
@@ -500,3 +558,5 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
  box-shadow:inset 0 -2px 0 var(--lexicon-text)!important;
 }
 .app.blackline-modern #tabs #cadEngineeringOpen svg{color:inherit!important;stroke:currentColor!important}
+
+
