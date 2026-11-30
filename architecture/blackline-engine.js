@@ -660,7 +660,7 @@ function compoundPlan(spec){
    const bedrooms=Array.from({length:spec.bedrooms},(_,i)=>fixture('bed'+i,'bedroom',spec.bedroomSize));
    const bath=fixture('sharedbath','bathroom',spec.bathSize);
    const north=[...bedrooms];if(!spec.extended||spec.baths>spec.suites)north.splice(spec.extended?north.length:v%3===0?north.length:v%3===1?0:Math.floor(north.length/2),0,bath);
-   const south=[fixture('living','living',spec.livingSize),fixture('kitchen','kitchen',spec.kitchenSize)];
+   const south=spec.integrated?[fixture('living','living',spec.livingSize,spec.studio?['sink','range','fridge','singlebed','table4']:['sink','range','fridge','sofa','table4'])]:[fixture('living','living',spec.livingSize),fixture('kitchen','kitchen',spec.kitchenSize)];
    if(spec.extended){for(let j=0;j<spec.baths-spec.suites-1;j++)south.push(fixture('bath-extra'+j,'bathroom',spec.bathSize));}else if(spec.service)south.push(fixture('service','bathroom',spec.serviceSize,['toilet','basin']));
    for(let j=0;j<(spec.laundry||0);j++)south.push(fixture('laundry'+j,'laundry',[2.4,2.6],['washer','laundrySink']));
    for(let j=0;j<(spec.offices||0);j++)south.push(fixture('office'+j,'office',[3.5,4],['desk','bookshelf']));
@@ -677,7 +677,7 @@ function compoundPlan(spec){
   }
   for(const {room,x,y,X,Y,w,d,side,fixtures,entryX,exitX,exitY,hallEntry,sideWindow,sideWindowRight} of roomSpecs){
    const reverse=side==='N',west=side==='W',entry=entryX??(west?d:w)/2,zone=R(entry-door/2,0,door,door),zones=[zone,...(exitX==null?[]:[R(exitX-door/2,d-door,door,door)]),...(exitY==null?[]:[R(w-door,exitY-door/2,door,door)])];
-   let layout=null;const options=spec.lastSuite&&room.kind==='bedroom'?[fixtures,['singlebed','wardrobe'],['bed'],['singlebed']]:spec.kind==='compound_linked_pair'||spec.lastSuite&&room.kind==='bathroom'||['laundry','office'].includes(room.kind)?[fixtures]:[fixtures,fixtures.filter(k=>k!=='bidet'),fixtures.slice(0,1),[]];for(const items of options){
+   let layout=null;const options=(spec.lastSuite||spec.integrated)&&room.kind==='bedroom'?[fixtures,['singlebed','wardrobe'],['bed'],['singlebed']]:spec.kind==='compound_linked_pair'||spec.lastSuite&&room.kind==='bathroom'||['laundry','office'].includes(room.kind)||spec.integrated&&room.kind==='living'?[fixtures]:spec.integrated&&room.kind==='bathroom'&&fixtures.includes('shower')?[fixtures,['toilet','basin','shower']]:[fixtures,fixtures.filter(k=>k!=='bidet'),fixtures.slice(0,1),[]];for(const items of options){
     try{layout=arrange(west?d:w,west?w:d,items,zones,v);if(items.join(',')!==fixtures.join(','))notes.add(room.kind+': equipamiento adaptado ('+items.join(', ')+'); revisar '+fixtures.filter(k=>!items.includes(k)).join(', '));break}catch(e){}
    }
    if(!layout)throw Error('No se pudo preparar el ambiente.');
@@ -1044,19 +1044,22 @@ function houseBrief(raw){
  const officeMatches=[...s.matchAll(/\b(?:(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte)\s+)?(?:oficinas?|offices?)\b/g)];
  const countExtra=(matches,label)=>{if(!matches.length)return 0;if(matches.length!==1)throw Error('Cantidad ambigua de '+label+'; no se omitirán.');const m=matches[0],n=m[1]?Number(numberWords[m[1]]||m[1]):1;if(!Number.isInteger(n)||n<1||n>3||(!m[1]&&/s$/.test(m[0])))throw Error('Indicá entre uno y tres '+label+'; no se omitirán.');return n;};
  const laundry=countExtra(laundryMatches,'lavaderos'),offices=countExtra(officeMatches,'oficinas');
+ const integrated=/\b(?:cocina integrada|cocina abierta|open[- ]plan kitchen|open kitchen)\b/.test(s);
+ const studio=/\b(?:monoambiente|studio apartment)\b/.test(s);
+ if(studio&&bedrooms!==null&&bedrooms!==0)throw Error('Monoambiente con dormitorios separados: programa contradictorio.');
  if(/\b(?:sin|no)\s+(?:(?:un|una|\d+)\s+)?(?:lavaderos?|laundry|oficinas?|offices?)\b/.test(s))throw Error('Exclusión de ambiente adicional no soportada; no se omitirán.');
- if(!target&&baths<2&&!laundry&&!offices)return null; // sin superficie ni varios baños, el motor normal ya lo entiende
- if(!bedrooms&&!/\b(?:habitaciones?|dormitorios?)\b/.test(s))return null;
+ if(!target&&baths<2&&!laundry&&!offices&&!integrated&&!studio)return null; // sin superficie ni varios baños, el motor normal ya lo entiende
+ if(!bedrooms&&!studio&&!/\b(?:habitaciones?|dormitorios?)\b/.test(s))return null;
  if(/\b(?:sin (?:cocina|living|banos?|dormitorios?)|no (?:cocina|living|banos?|dormitorios?)|ascensor(?:es)?|elevators?|estudios?|studies|terrazas?|terraces?|balcones?|balconies|despensas?|pantries|bibliotecas?|libraries|playroom|gimnasios?|gyms?)\b/.test(s))throw Error('El programa incluye exclusiones o ambientes adicionales aún no soportados; no se omitirán.');
  if(baths<1||baths>6)throw Error('El generador por superficie admite de uno a seis baños; no se reducirá la cantidad solicitada.');
- if(bedrooms!==null&&(bedrooms<1||bedrooms>6))throw Error('El generador por superficie admite de uno a seis dormitorios; no se reducirá la cantidad solicitada.');
+ if(bedrooms!==null&&(bedrooms<(studio?0:1)||bedrooms>6))throw Error('El generador por superficie admite de uno a seis dormitorios; no se reducirá la cantidad solicitada.');
  if(target!==null&&(target<25||target>600))throw Error('Superficie objetivo fuera del rango de 25 a 600 m².');
  if(/\b(?:dos plantas|planta alta|garage|garaje|cochera|pileta|piscina|patio|jardin|vestidor|en suite|privad[oa]s?|escaleras?|pasamanos|cortes?|vistas?|fachadas?|toilettes?|garages?|carports?|swimming pools?|pools?|courtyards?|gardens?|stairs?|staircases?|railings?|sections?|elevations?|facades?|private|ensuite|second floor|two stor(?:ey|y)s?|dos stor(?:ey|y)s?)\b/.test(s))throw Error('El programa incluye ambientes o entregables aún no soportados por el generador de vivienda por superficie; no se omitirán.');
  // The area solver does not consume a buildable envelope, footprint family or explicit room dimensions.
  const siteText=s.replace(/\b(?:sin (?:limites?|restricciones?) (?:de |del )?(?:terreno|parcela|lote)|sin (?:site|plot|parcel) (?:constraints?|limits?))\b/g,' ');
  if(/\b(?:terrenos?|parcelas?|lotes?|predios?|plots?|parcels?|sites?|footprints?|buildable envelope)\b|\b(?:en|forma de|in|shaped like)\s+(?:l|t|u)\b|\b(?:l|t|u)[ -]shaped\b|\b(?:trapezoidal|trapezoid|concav[oa]|concave|irregular)\b/.test(siteText))throw Error('Implantación o forma solicitada aún no soportada por este generador; no se omitirá.');
  if(/\b\d+(?:[.,]\d+)?\s*(?:m|mts?|metros?)?\s*(?:x|×|por|by)\s*\d+(?:[.,]\d+)?\b/.test(s))throw Error('Dimensiones explícitas no soportadas por el generador por superficie; no se modificarán silenciosamente.');
- return {target,bedrooms:bedrooms||2,baths,laundry,offices,
+ return {target,bedrooms:studio?0:bedrooms||2,baths,laundry,offices,integrated:integrated||studio,studio,
   variants:/\b(?:versiones|variantes|alternativas)\b/.test(s)?3:1};
 }
 function houseByArea(h){
@@ -1065,7 +1068,7 @@ function houseByArea(h){
  let plan=null,area=0;
  const brief=k=>{const d=[Math.max(2.6,r1(3*k)),Math.max(2.8,r1(3.2*k))],b=[Math.max(1.5,r1(1.7*Math.sqrt(k))),Math.max(1.8,r1(2.2*Math.sqrt(k)))],
   c=[Math.max(2.2,r1(2.6*k)),Math.max(2.4,r1(3*k))],l=[Math.max(3,r1(3.8*k)),Math.max(3.2,r1(4.4*k))];
-  return 'casa con '+h.bedrooms+' dormitorios de '+f(d[0])+' x '+f(d[1])+', bano de '+f(b[0])+' x '+f(b[1])+(h.baths>1?', bano de servicio de 1,5 x 1,8':'')+', cocina de '+f(c[0])+' x '+f(c[1])+', living de '+f(l[0])+' x '+f(l[1])+(h.variants>1?', 3 variantes':'')};
+  return 'casa con '+Math.max(1,h.bedrooms)+' dormitorios de '+f(d[0])+' x '+f(d[1])+', bano de '+f(b[0])+' x '+f(b[1])+(h.baths>1?', bano de servicio de 1,5 x 1,8':'')+', cocina de '+f(c[0])+' x '+f(c[1])+', living de '+f(l[0])+' x '+f(l[1])+(h.variants>1?', 3 variantes':'')};
  // Estimate the covered footprint as the union of room wall envelopes.
  // Do not include unbuilt corners in stepped layouts or multiple variants.
  const measure=p=>{
@@ -1077,25 +1080,26 @@ function houseByArea(h){
   if(lo!==null)length+=hi-lo;sum+=(xs[i]-xs[i-1])*length;
  }return sum;
 };
- const candidate=k=>{let spec=compoundInstruction(brief(k));if(h.baths>2)spec={...spec,extended:true,baths:h.baths,suites:0,bathSize:[Math.max(2.4,spec.bathSize[0]),Math.max(2.6,spec.bathSize[1])]};if(h.laundry||h.offices)spec={...spec,laundry:h.laundry,offices:h.offices};const p=compoundPlan(spec);return {p,area:measure(p)}};
+ const candidate=k=>{let spec=compoundInstruction(brief(k));if(h.integrated){const [w,d]=spec.livingSize;spec={...spec,bedrooms:h.bedrooms,integrated:true,studio:h.studio,livingSize:[Math.max(3.7,w),Math.max(4.0,d)],bathSize:[Math.max(1.8,spec.bathSize[0]),Math.max(2.1,spec.bathSize[1])]};}if(h.baths>2)spec={...spec,extended:true,baths:h.baths,suites:0,bathSize:[Math.max(2.4,spec.bathSize[0]),Math.max(2.6,spec.bathSize[1])]};if(h.laundry||h.offices)spec={...spec,laundry:h.laundry,offices:h.offices};const p=compoundPlan(spec);return {p,area:measure(p)}};
  if(!h.target){const c=candidate(1);plan=c.p;area=c.area;}
  else{
   // Bracket the achievable area; cap the largest room at 15 m.
   let lo=.5,hi=3.35,best=null;
   for(let i=0;i<14;i++){
    const scale=i===0?lo:i===1?hi:(lo+hi)/2;
-   const c=candidate(scale);
+   let c;try{c=candidate(scale);}catch(e){if(!h.integrated||i===1)throw e;lo=scale;continue;}
    if(!best||Math.abs(c.area-h.target)<Math.abs(best.area-h.target))best=c;
    if(Math.abs(best.area-h.target)/h.target<=.015)break;
    if(i>=2){if(c.area<h.target)lo=scale;else hi=scale;}
   }
-  plan=best.p;area=best.area;
+  if(!best)throw Error('No se pudo resolver el programa completo.');plan=best.p;area=best.area;
  }
  plan.assumptions=plan.assumptions||[];
  if(h.target){const error=(area-h.target)/h.target;plan.areaFit={target:h.target,estimatedCoveredArea:Math.round(area*100)/100,relativeError:error,withinTolerance:Math.abs(error)<=.05,method:'union-room-wall-envelope',variant:'v0'};
   plan.assumptions.push('Superficie objetivo '+h.target+' m² · propuesta ≈ '+Math.round(area)+' m² cubiertos (unión de locales, circulación y muros).');
   if(!plan.areaFit.withinTolerance){const note='NO AJUSTA a la superficie solicitada: diferencia '+Math.round(error*100)+'%. Revisar programa o superficie antes de utilizar.';plan.assumptions.push(note);plan.warning=(plan.warning||'APROXIMACIÓN:')+' '+note;}
  }
+ if(h.integrated)plan.assumptions.push('Cocina integrada al estar: equipamiento de cocina y mobiliario social en un ambiente sin muro separador.');
  if(h.baths===2)plan.assumptions.push('Dos baños: baño principal y baño de servicio.');else if(h.baths>2)plan.assumptions.push(h.baths+' baños completos con acceso común; sin suites privadas solicitadas.');
  plan.assumptions.push('Sin límite de terreno: implantación libre, editable con las herramientas de muro.');
  plan.status='approximate';plan.brief={...plan.brief,request:h};return plan;
