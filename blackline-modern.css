@@ -386,3 +386,19 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
 .app.blackline-modern.bl-light #cad3dLab .archLaunch svg [stroke="#e9f2f7"] {stroke:#263b49}
 .app.blackline-modern.bl-light #cad3dLab .archLaunch svg [fill="#e9f2f7"] {fill:#263b49}
 .app.blackline-modern.bl-light #cad3dLab :is(input:not([type=color]):not([type=range]):not([type=checkbox]):not([type=radio]),select) {background:#e0e4e7!important;color:#202c35!important;border-color:#aeb8c1!important}
+
+/* Readable desktop controls: restore larger targets without scaling CAD geometry. */
+@media(min-width:1100px){
+.app.blackline-modern:not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked){grid-template-rows:64px 36px max(72px,var(--ribbon-height,72px)) minmax(0,1fr) 60px 36px!important}
+.app.blackline-modern .brandbar{height:64px!important;gap:10px!important}
+.app.blackline-modern .brandbar .btn,.app.blackline-modern .cad-workspace-controls .btn{font-size:13px!important;min-height:37px!important;padding:6px 10px!important;flex-shrink:0!important}
+.app.blackline-modern .brand{font-size:20px!important}.app.blackline-modern .filename{font-size:13px!important;max-width:210px!important}
+.app.blackline-modern .tabbar{height:36px!important;min-height:36px!important}.app.blackline-modern .tabbar .tab{font-size:13px!important;padding:6px 13px!important}
+.app.blackline-modern:not(.ribbon-undocked) .ribbon-shell{height:calc(max(72px,var(--ribbon-height,72px)) - 6px)!important}
+.app.blackline-modern #ribbon .group .tool,.app.blackline-modern.cad-ribbon-compact #ribbon .group .tool{width:48px!important;min-width:48px!important;max-width:48px!important;height:48px!important;min-height:48px!important;flex-shrink:0!important}
+.app.blackline-modern #ribbon .group .tool svg{width:28px!important;height:28px!important}
+.app.blackline-modern #ribbon{overflow-x:auto!important}
+.app.blackline-modern nav.bl-icon-rail button{width:46px!important;height:46px!important;flex-shrink:0!important}.app.blackline-modern nav.bl-icon-rail button svg{width:27px!important;height:27px!important}
+.app.blackline-modern #cadQuickBar button:not(.qb-handle){width:42px!important;height:42px!important}.app.blackline-modern #cadQuickBar svg{width:25px!important;height:25px!important}
+.app.blackline-modern .panel-title{font-size:13px!important}
+}
