@@ -4,7 +4,7 @@ for(const [start,bed,bath,end] of [['casa de','dormitorios','baños','cocina liv
  for(const area of [90,120,150])for(const n of [2,3,4])for(const m of [1,2,3]){
   const q=start+' '+area+' m2 '+n+' '+bed+' '+m+' '+bath+' '+end;
   test(q,()=>{
-   if(m>2){assert.throws(()=>A.run(q),/no se reducirá/);return;}
+   
    const p=A.run(q);
    assert.equal(p.brief.request.target,area);
    assert.equal(p.rooms.filter(r=>r.kind==='bedroom').length,n);
