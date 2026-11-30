@@ -591,9 +591,9 @@
  async function refreshHouseGallery(){
   const epoch=webEpoch;if(!houseMode)return;
   try{if(!el||el.style.display==='none'||el.classList.contains('min')||document.hidden||el.querySelector('.grid button:disabled'))return;
-   const refsOnly=(/referencias|references/i.test(houseQuery)||!!houseRefCategory(houseQuery))&&!webArea;const next=(await archivedReferences(houseQuery)).filter(x=>(!refsOnly||!!houseRefCategory(houseQuery)||(!x.planId&&!x.cadUrl))&&houseAreaMatch(x,webArea));
+   const typ=arqTypology(houseQuery),refCategory=typ?'typology':houseRefCategory(houseQuery),refsOnly=(/referencias|references/i.test(houseQuery)||(!typ&&!!refCategory))&&!webArea;const [archive,mine]=await Promise.all([archivedReferences(houseQuery).catch(()=>[]),refsOnly||(typ&&!isResidentialType(typ))?Promise.resolve([]):uploadedHousePreviews(webArea,typ).catch(()=>[])]);const next=mine.concat(archive.filter(x=>(!refsOnly||!!refCategory||(!x.planId&&!x.cadUrl))&&houseAreaMatch(x,webArea)));
    if(epoch!==webEpoch||!houseMode)return;
-   const seen=new Set(webItems.map(x=>x.url||x.cadUrl||x.thumb));const added=next.filter(x=>!seen.has(x.url||x.cadUrl||x.thumb));
+   const seen=new Set(webItems.map(x=>x.url||x.cadUrl||x.thumb));const added=next.filter(x=>{const key=x.url||x.cadUrl||x.thumb;if(!key||seen.has(key))return false;seen.add(key);return true;});
    if(added.length){webItems=webItems.concat(added).sort(houseAreaSort);webStatus='';paintWeb();}
   }catch(e){}finally{if(epoch===webEpoch&&houseMode)scheduleHouseRefresh();}
  }
@@ -749,10 +749,10 @@
   return {category:hit[0],terms:matches};
  }
  // Bloques DWG/DXF subidos por el titular (R2 · assets/user-cad/v1, importados por import-r2-cad-blocks).
- let userCadPromise=null,userCadEpoch=0;
+ let userCadPromise=null,userCadFetchedAt=0;
  // User rejected these two CALCOPY houses (gallery positions 189–190). Keep original R2 assets, exclude from all gallery searches by stable ID.
  const rejectedUserCadIds=new Set(['calcopy-20261127-17','calcopy-20261127-h']);
- function userCadIndex(){if(!userCadPromise)userCadPromise=fetch(new URL('assets/user-cad/v1/catalog.json',document.baseURI),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>(Array.isArray(d.items)?d.items:[]).filter(x=>x&&x.status==='ready'&&!rejectedUserCadIds.has(x.id)&&!/^simbocad/i.test(String(x.category||''))&&/^assets\/user-cad\/v1\/[a-z0-9_-]+-[0-9a-f]{12}\.dxf$/.test(x.dxf||'')&&/^assets\/user-cad\/v1\/[a-z0-9_-]+-[0-9a-f]{12}\.webp$/.test(x.preview||''))).then(rows=>{const seen=new Set();return rows.filter(x=>{const h=(String(x.dwg||x.dxf).match(/-([0-9a-f]{12})\.(?:dwg|dxf)$/)||[])[1];if(!h)return true;if(seen.has(h))return false;seen.add(h);return true;});}).catch(e=>{userCadPromise=null;return []});return userCadPromise;}
+ function userCadIndex(){if(userCadPromise&&Date.now()-userCadFetchedAt>=60000)userCadPromise=null;if(!userCadPromise){userCadFetchedAt=Date.now();userCadPromise=fetch(new URL('assets/user-cad/v1/catalog.json',document.baseURI),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>(Array.isArray(d.items)?d.items:[]).filter(x=>x&&x.status==='ready'&&!rejectedUserCadIds.has(x.id)&&!/^simbocad/i.test(String(x.category||''))&&/^assets\/user-cad\/v1\/[a-z0-9_-]+-[0-9a-f]{12}\.dxf$/.test(x.dxf||'')&&/^assets\/user-cad\/v1\/[a-z0-9_-]+-[0-9a-f]{12}\.webp$/.test(x.preview||''))).then(rows=>{const seen=new Set();return rows.filter(x=>{const h=(String(x.dwg||x.dxf).match(/-([0-9a-f]{12})\.(?:dwg|dxf)$/)||[])[1];if(!h)return true;if(seen.has(h))return false;seen.add(h);return true;});}).catch(e=>{userCadPromise=null;return []});}return userCadPromise;}
  const UCAD_SYN=[[/\bbanos?\b|\bsanitari\w*|\bbaths?\b|\bbathrooms?\b|\btoilets?\b/,'bano sanitario bathroom toilet'],[/\bdiscapacit\w*|\baccesib\w*|\bsilla de ruedas\b|\bwheelchair\b|\bdisabled\b|\bpmr\b/,'accesibilidad accesible discapacitados silla ruedas wheelchair'],[/\belectric\w*|\benchufes?\b|\btomas?\b|\bllaves?\b|\btomacorrientes?\b/,'electrica electrico toma llave'],[/\binodoros?\b|\bwc\b/,'inodoro wc'],[/\bbid[eé]s?\b/,'bidet bide'],[/\bba[nñ]e(?:ra|ras)\b|\bba[nñ]aderas?\b|\bbathtubs?\b/,'banera banadera'],[/\blavatorios?\b|\bpiletas?\b|\blavabos?\b/,'lavatorio pileta']];
  const ucNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[_-]+/g,' ').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
  // Uploaded architectural plans are assemblies, never single object blocks.
