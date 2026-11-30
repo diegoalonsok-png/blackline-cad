@@ -37,4 +37,5 @@ root.BlacklineCAD3DLoader=Object.freeze({open(){
  if(!loader.loaded)root.CAD2D_CORE?.toast('Cargando módulo 3D / Loading 3D…');
  return loader.open().catch(e=>{root.CAD2D_CORE?.toast('CAD3D: '+e.message+' · Retry / Reintentar');}).finally(()=>btn?.removeAttribute('aria-busy'));
 }});
+if(root.BlacklineCAD3DOpenRequested){delete root.BlacklineCAD3DOpenRequested;root.BlacklineCAD3DLoader.open();}
 })(typeof window!=='undefined'?window:null);
