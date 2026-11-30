@@ -58,7 +58,6 @@ function revealBlocks(){
 }
 // Stop the legacy gallery command from moving the library into a hidden left sidebar.
 const ribbonDock=$('ribbon');
-
 ribbonDock?.addEventListener('click',event=>{
  const control=event.target.closest('[data-tool="blockgallery"]');
  if(control){event.preventDefault();event.stopImmediatePropagation();revealBlocks();}
