@@ -93,7 +93,7 @@ test('CAD3D integration: render panel restored, per-mesh passes keep cut-out alp
  const segments=lab.slice(lab.indexOf('function cad3dStudioSegments('),lab.indexOf('function cad3dStudioOptions('));
  assert(segments.includes('!o.userData?.cadCutout')&&segments.includes('visCount<depthVis*.55'));
  assert(lab.includes("plane.rotateX(Math.PI/2)")&&lab.includes('cadFaceCamera'));
- const html=fs.readFileSync('index.html','utf8');
+ const html=fs.readFileSync('cad3d-loader.js','utf8');
  const a=html.indexOf('cad3d-entourage.js'),b=html.indexOf('cad3d-croquis-studio.js'),c=html.indexOf('cad3d-lab.js?v=');
  assert(a>0&&a<b&&b<c,'engine scripts load before the CAD3D module');
 });
