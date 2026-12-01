@@ -40,6 +40,10 @@ jobs:
       - name: Train experimental checkpoint
         run: |
           python ml/calco/entrenar.py --datos /tmp/calconet-lab/dataset --epocas 3 --lado 192 --lote 8 --minutos 3 --semilla 17 --salida /tmp/calconet-lab/result/calco.onnx
+      - name: Resume experimental weights and retain best validation checkpoint
+        run: |
+          mkdir -p /tmp/calconet-lab/result/refined
+          python ml/calco/entrenar.py --datos /tmp/calconet-lab/dataset --epocas 12 --lado 192 --lote 8 --minutos 3 --semilla 17 --reanudar /tmp/calconet-lab/result/calco.onnx.pt --salida /tmp/calconet-lab/result/refined/calco.onnx
       - name: Validate exported model and record hashes
         run: |
           python - <<'PY'
@@ -49,6 +53,12 @@ jobs:
           assert report['pasos'] > 0 and report['plantas_validacion'] > 0
           assert math.isfinite(report['iou_medio']) and 0 <= report['iou_medio'] <= 1
           onnx.checker.check_model(str(root/'calco.onnx'))
+          refined=json.loads((root/'refined/calco.onnx.json').read_text())
+          assert refined['pasos'] > 0 and refined['iou_referencia'] is not None
+          assert refined['iou_medio'] >= report['iou_medio'] - 1e-6
+          onnx.checker.check_model(str(root/'refined/calco.onnx'))
+          report['refined']=refined
+          report['refined_sha256']={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (root/'refined').glob('calco.onnx*')}
           report['sha256']={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in root.glob('calco.onnx*')}
           report['status']='experimental synthetic validation only'
           (root/'lab-report.json').write_text(json.dumps(report,indent=2))

@@ -132,6 +132,7 @@ def main():
     ap.add_argument("--datos", required=True); ap.add_argument("--epocas", type=int, default=40); ap.add_argument("--lado", type=int, default=512)
     ap.add_argument("--lote", type=int, default=16); ap.add_argument("--salida", default="calco.onnx"); ap.add_argument("--minutos", type=float, default=0)
     ap.add_argument('--semilla', type=int, default=0)
+    ap.add_argument('--reanudar', help='Checkpoint experimental anterior (.pt); mismo conjunto de validación para comparar')
     a = ap.parse_args()
     if a.epocas < 1 or a.lote < 1 or a.lado < 64 or a.lado % 32 or not math.isfinite(a.minutos) or a.minutos < 0:
         ap.error('épocas y lote positivos, lado múltiplo de 32 y >=64, minutos finitos no negativos')
@@ -144,11 +145,19 @@ def main():
     pesos = torch.tensor([0.3, 1.0, 2.5, 2.5, 1.2, 1.0], device=disp)
     opt = torch.optim.AdamW(modelo.parameters(), lr=2e-3, weight_decay=1e-4)
     pasos = a.epocas * len(dl)
+    warmup = max(1, min(100, math.ceil(pasos * 0.1)))
     # Con límite de minutos (CPU), el ritmo de aprendizaje sigue el tiempo transcurrido: calentamiento corto y coseno hasta el final.
     def ritmo(paso, t):
         frac = min(1.0, (t / (a.minutos * 60)) if a.minutos else paso / max(1, pasos))
-        return 2e-3 * min(1.0, (paso + 1) / 100) * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * frac)))
-    t0 = time.time(); paso = 0; mejor = -1
+        return 2e-3 * min(1.0, (paso + 1) / warmup) * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * frac)))
+    t0 = time.time(); paso = 0; mejor = -1; mejor_iou = None; mejor_epoca = None; baseline = None
+    if a.reanudar:
+        modelo.load_state_dict(torch.load(a.reanudar, map_location=disp, weights_only=True))
+        baseline = evaluar(modelo, dv, disp)
+        mejor = sum(list(baseline.values())[1:]) / (NCLASES - 1)
+        mejor_iou = dict(baseline); mejor_epoca = 0
+        torch.save(modelo.state_dict(), a.salida + '.pt')
+        print('IoU de referencia:', baseline, '· media', round(mejor, 4), flush=True)
     for ep in range(a.epocas):
         suma = 0.0; lotes = 0
         for x, y in dl:
@@ -163,12 +172,12 @@ def main():
         iou = evaluar(modelo, dv, disp); media = sum(list(iou.values())[1:]) / (NCLASES - 1)
         print(f"época {ep + 1}/{a.epocas} · pérdida {suma / max(1, lotes):.3f} · IoU {iou} · media {media:.3f} · {time.time() - t0:.0f} s", flush=True)
         if media > mejor:
-            mejor = media; torch.save(modelo.state_dict(), a.salida + ".pt")
+            mejor = media; mejor_iou = dict(iou); mejor_epoca = ep + 1; torch.save(modelo.state_dict(), a.salida + ".pt")
         if a.minutos and time.time() - t0 > a.minutos * 60:
             break
-    modelo.load_state_dict(torch.load(a.salida + ".pt", map_location="cpu"))
+    modelo.load_state_dict(torch.load(a.salida + ".pt", map_location="cpu", weights_only=True))
     print("ONNX:", a.salida, exportar(modelo, a.salida, a.lado) // 1024, "KB · mejor IoU medio", round(mejor, 3))
-    json.dump({"clases": NOMBRES, "lado": a.lado, "normalizacion": "(x/255-0.5)/0.5", "iou_medio": mejor, "semilla": a.semilla, "plantas_entrenamiento": len(tr), "plantas_validacion": len(va), "pasos": paso}, open(a.salida + ".json", "w"), ensure_ascii=False)
+    json.dump({"clases": NOMBRES, "lado": a.lado, "normalizacion": "(x/255-0.5)/0.5", "iou_medio": mejor, "iou_por_clase": mejor_iou, "mejor_epoca": mejor_epoca, "iou_referencia": baseline, "semilla": a.semilla, "plantas_entrenamiento": len(tr), "plantas_validacion": len(va), "pasos": paso}, open(a.salida + ".json", "w"), ensure_ascii=False)
 
 
 if __name__ == "__main__":
