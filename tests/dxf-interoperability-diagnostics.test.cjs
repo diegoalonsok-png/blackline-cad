@@ -1,0 +1,12 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');require('../cad-dxf-parser.js');const parse=globalThis.CAD2DDxfParser.parse;
+const pairs=(...p)=>p.flat().join('\n')+'\n';
+const section=(name,records)=>[[0,'SECTION'],[2,name],...records,[0,'ENDSEC']];
+const line=[[0,'LINE'],[8,'0'],[10,0],[20,0],[11,2],[21,3]];
+const xref=[[0,'BLOCK'],[2,'Remote'],[70,4],[10,0],[20,0],[1,'remote.dwg'],[0,'ENDBLK']];
+const object=[[0,'ACAD_EVALUATION_GRAPH'],[5,'A1'],[0,'ACAD_PROXY_OBJECT'],[5,'A2']];
+const hatch=[[0,'HATCH'],[8,'0'],[2,'SOLID'],[70,1],[91,1],[92,3],[72,0],[73,1],[93,4],[10,0],[20,0],[10,4],[20,0],[10,4],[20,3],[10,0],[20,3],[97,0],[75,0],[76,1],[450,1]];
+const build=(blocks,objects,entities)=>pairs(...section('BLOCKS',blocks),...section('OBJECTS',objects),...section('ENTITIES',entities),[0,'EOF']);
+test('reports external references and unsupported dynamic/proxy objects while preserving editable geometry',()=>{const out=parse(build(xref,object,line));assert.equal(out.entities.length,1);assert.equal(out.entities[0].type,'line');assert.ok(out.warnings.some(w=>w.includes('XREF externa')));assert.ok(out.warnings.some(w=>w.includes('Bloque dinámico')));assert.ok(out.warnings.some(w=>w.includes('Objeto proxy auxiliar')));});
+test('gradient hatch reports fidelity limitation and preserves boundary',()=>{const out=parse(build([],[],hatch));assert.ok(out.entities.some(e=>e.type==='hatch'));assert.ok(out.warnings.some(w=>w.includes('HATCH degradado')));});
+test('plain geometry has no new interoperability warnings',()=>{const out=parse(build([],[],line));assert.equal(out.entities.length,1);assert.deepEqual(out.warnings,[]);});

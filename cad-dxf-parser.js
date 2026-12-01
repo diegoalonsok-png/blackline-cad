@@ -27,6 +27,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
  const getLayer=(name)=>{if(!layers.has(name))layers.set(name,{id:name,name,color:'#c6cbd1',visible:true,locked:false,width:.25,linetype:'CONTINUOUS'});return layers.get(name)};
  // --- Parse sections: tables, block definitions and model-space records ---
  const blocksDef=new Map(),modelRecs=[];let curBlock=null;
+ const interoperability=new Map();const issue=(key)=>interoperability.set(key,(interoperability.get(key)||0)+1);
  for(let i=0;i<pairs.length;){
   if((i&8191)===0)checkTime();const [code,val]=pairs[i];
   if(code===0&&val==='SECTION'){section=pairs[i+1]?.[0]===2?pairs[i+1][1]:'';table='';i+=2;continue}
@@ -46,8 +47,10 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
   }
   if(section==='TABLES'&&table==='BLOCK_RECORD'&&type==='BLOCK_RECORD'){const h=str(5,'');if(h)brNames.set(h.toUpperCase(),str(2,''));continue}
   if(section==='OBJECTS'&&type==='LAYOUT'){layoutRecs.push(record);continue}
+  if(section==='OBJECTS'&&type==='ACAD_PROXY_OBJECT')issue('Objeto proxy auxiliar: propiedades originales no conservadas');
+  if(section==='OBJECTS'&&/^(?:ACAD_EVALUATION_GRAPH|BLOCK(?:[A-Z]+)?(?:PARAMETER|ACTION|GRIP|DEPENDENCY))$/.test(type))issue('Bloque dinámico DWG/DXF: lógica paramétrica original no conservada');
   if(section==='BLOCKS'){
-   if(type==='BLOCK'){blockCount++;curBlock={name:str(2,''),base:P(get(10),get(20)),recs:[]};blocksDef.set(curBlock.name,curBlock);continue}
+   if(type==='BLOCK'){blockCount++;const flags=get(70,0),external=Boolean(flags&12);curBlock={name:str(2,''),base:P(get(10),get(20)),recs:[],external};if(external)issue('XREF externa: no se carga el archivo vinculado; solo geometría incluida en el DXF, si existe');blocksDef.set(curBlock.name,curBlock);continue}
    if(type==='ENDBLK'){curBlock=null;continue}
    if(curBlock)curBlock.recs.push([type,record]);
    continue;
@@ -116,6 +119,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
  }
  function readHatch(record){
   const {get,str}=fields(record),solid=get(70)===1;
+  if(get(450,0)===1)issue('HATCH degradado: se conserva el contorno, no el degradado original');
   let k=record.findIndex(q=>q[0]===91);if(k<0)return null;const nPaths=Number(record[k][1]);k++;
   const paths=[],num=()=>{if(!Number.isInteger(k)||k<0||k>=record.length)throw Error('HATCH truncado');const n=Number(record[k++][1]);if(!Number.isFinite(n))throw Error('HATCH valor inválido');return n},peek=()=>record[k]?.[0];
   const count=()=>{const n=num();if(!Number.isSafeInteger(n)||n<0||n>record.length-k)throw Error('HATCH cantidad inválida');return n};
@@ -131,7 +135,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
      if(et===1){const x1=num(),y1=num(),x2=num(),y2=num();if(!pts.length)pts.push(P(x1,y1));pts.push(P(x2,y2))}
      else if(et===2){const cx=num(),cy=num(),r=num(),a0=num()*Math.PI/180,a1=num()*Math.PI/180,ccw=num();let sw=a1-a0;if(sw<=0)sw+=Math.PI*2;const arc=ccw?arcPts(P(cx,cy),r,a0,sw):arcPts(P(cx,cy),r,-a0,-sw);pts.push(...(pts.length?arc.slice(1):arc))}
      else if(et===3){const cx=num(),cy=num(),mx=num(),my=num(),ra=num(),s0=num()*Math.PI/180,s1=num()*Math.PI/180,ccw=num();const rx=Math.hypot(mx,my),ry=rx*ra,rot=Math.atan2(my,mx);let sw=s1-s0;if(sw<=0)sw+=Math.PI*2;const n=24;for(let j=pts.length?1:0;j<=n;j++){let t=s0+sw*j/n;if(!ccw)t=-t;const x=rx*Math.cos(t),y=ry*Math.sin(t);pts.push(P(cx+x*Math.cos(rot)-y*Math.sin(rot),cy+x*Math.sin(rot)+y*Math.cos(rot)))}}
-     else if(et===4){k++;k++;k++;const nk=count(),nc=count();k+=nk;for(let j=0;j<nc;j++){while(k<record.length&&peek()!==10)k++;const x=num(),y=num();if(peek()===42)k++;if(j||!pts.length)pts.push(P(x,y))}if(peek()===97){const nf=count();if(nf*2>record.length-k)throw Error('HATCH spline truncado');k+=nf*2;if(peek()===12)k+=4}}
+     else if(et===4){issue('HATCH borde spline: aproximación mediante puntos de control');k++;k++;k++;const nk=count(),nc=count();k+=nk;for(let j=0;j<nc;j++){while(k<record.length&&peek()!==10)k++;const x=num(),y=num();if(peek()===42)k++;if(j||!pts.length)pts.push(P(x,y))}if(peek()===97){const nf=count();if(nf*2>record.length-k)throw Error('HATCH spline truncado');k+=nf*2;if(peek()===12)k+=4}}
     }
     if(pts.length>=3)paths.push({pts,outer:Boolean(flags&1)});
    }
@@ -154,7 +158,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
   // Patrón original del archivo (nombre, escala, ángulo y líneas): se devuelve tal cual al exportar si no se cambió el estilo.
   let dxfPattern=null;
   if(!solid&&li>=0&&name&&name.toUpperCase()!=='SOLID'){
-   const lines=[];let j=li,guard=0;
+   const lines=[];let j=li,guard=0;const declaredLines=get(78,0);if(declaredLines>64)issue('HATCH patrón: más de 64 familias de líneas; patrón parcial');if(record.some(q=>q[0]===79&&Number(q[1])>32))issue('HATCH patrón: más de 32 trazos por familia; patrón parcial');
    while(j<record.length&&record[j][0]===53&&lines.length<64&&guard++<200){
     const L={a:Number(record[j][1]),bx:0,by:0,ox:0,oy:0,d:[]};j++;
     while(j<record.length&&record[j][0]!==53&&record[j][0]!==98&&record[j][0]!==47){const [c,v]=record[j];const n=Number(v);if(c===43)L.bx=n;else if(c===44)L.by=n;else if(c===45)L.ox=n;else if(c===46)L.oy=n;else if(c===49&&L.d.length<32)L.d.push(n);j++}
@@ -333,7 +337,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
   }
   layouts.sort((a,b)=>a.order-b.order);
  }catch(err){layouts.length=0}
- return {entities,layers:[...layers.values()],blocks:importedBlocks,unitCode,dimStyles:importedDimStyles,layouts,warnings:[...unsupported].filter(([key])=>key!=='ENDSEC').map(([key,n])=>key+' ('+n+')').concat(paperCount?['Espacio papel / presentaciones: '+paperCount+' objeto(s) fuera del modelo (no se mezclan con el dibujo 1:1)']:[])};
+ return {entities,layers:[...layers.values()],blocks:importedBlocks,unitCode,dimStyles:importedDimStyles,layouts,warnings:[...unsupported].filter(([key])=>key!=='ENDSEC').map(([key,n])=>key+' ('+n+')').concat([...interoperability].map(([key,n])=>key+' ('+n+')')).concat(paperCount?['Espacio papel / presentaciones: '+paperCount+' objeto(s) fuera del modelo (no se mezclan con el dibujo 1:1)']:[])};
 }
 root.CAD2DDxfParser={parse};
 })(globalThis);
