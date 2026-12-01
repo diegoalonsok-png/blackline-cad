@@ -1693,6 +1693,12 @@ const ARCH_STYLES={
   {"id":"bl-carp-double-awning-black","name":"Doble proyectante negra / black awning","w":1.6,"h":0.7,"sill":1.5},
   {"id":"bl-carp-hopper-white","name":"Banderola blanca / white hopper","w":0.75,"h":0.5,"sill":1.8},
   {"id":"bl-carp-double-tilt-turn-bronze","name":"Oscilobatiente doble bronce / bronze tilt-turn","w":1.6,"h":1.4,"sill":0.85},
+  {"id":"bl-curved-round-fixed-black","name":"Circular fija · acero negro Ø 80 cm","w":0.8,"h":0.8,"sill":1.4},
+  {"id":"bl-curved-round-fixed-white","name":"Circular fija · blanca Ø 120 cm","w":1.2,"h":1.2,"sill":1.1},
+  {"id":"bl-curved-round-fixed-bronze","name":"Circular fija · bronce Ø 150 cm","w":1.5,"h":1.5,"sill":0.85},
+  {"id":"bl-curved-oval-fixed-black","name":"Oval horizontal · acero negro 160 × 90","w":1.6,"h":0.9,"sill":1.2},
+  {"id":"bl-curved-oval-fixed-white","name":"Oval vertical · blanca 85 × 150","w":0.85,"h":1.5,"sill":0.8},
+  {"id":"bl-curved-oval-fixed-bronze","name":"Oval horizontal · bronce 200 × 110","w":2,"h":1.1,"sill":1},
  ],
  slab:[
   {id:'floor-20',name:'Concrete 20 cm',h:.20,pitch:0,slabKind:'floor'},
@@ -1760,6 +1766,7 @@ function cad3DOpeningDefaults(kind,styleId){
 }
 function cad3DOpeningConfig(o){
  var d=cad3DOpeningDefaults(o.kind,o.styleId);
+ if(o.kind==='window'&&/^bl-curved-(?:round|oval)-/.test(o.styleId||''))return d;
  var permitted=o.kind==='door'?['fixed','hinged','sliding','folding','pivot','sectional']:
   ['fixed','casement','sliding','awning','hopper','tilt-turn'];
  var op=permitted.includes(o.operation)?o.operation:d.operation;
@@ -1914,6 +1921,10 @@ function cad3dDoorVoidThumbnail(kind,st){
 }
 
 function cad3dCatalogPreview(kind,st){
+ if(kind==='window'&&/^bl-curved-(?:round|oval)-/.test(st.id||'')){
+  var f= /black/.test(st.id)?'#273139':/bronze/.test(st.id)?'#947555':'#e1e2df',scale=Math.min(130/st.w,84/st.h),rx=st.w*scale/2,ry=st.h*scale/2;
+  return '<svg class="cad3dCatalogPreview" viewBox="0 0 160 108" role="img" aria-label="'+escapeHtml(st.name)+'"><ellipse cx="80" cy="54" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" stroke="#4e565a"/><ellipse cx="80" cy="54" rx="'+Math.max(1,rx-4)+'" ry="'+Math.max(1,ry-4)+'" fill="#7399ad" stroke="#c3d8df"/><path d="M'+(80-rx*.55)+' '+(54+ry*.2)+'l'+rx*.55+' '+(-ry*.7)+'" stroke="#dcebf0" stroke-width="2" opacity=".65"/></svg>';
+ }
  if((kind==='door'||kind==='window')&&/^bl-carp(?:2)?-/.test(String(st.id))){
   var parts=[],scale=Math.min(124/st.w,84/st.h),left=80-st.w*scale/2,top=10+(84-st.h*scale)/2;
   architectureParts({type:'wall',w:st.w+.4,d:.18,h:st.h+.4,openings:[{id:1,kind:kind,styleId:st.id,offset:0,w:st.w,h:st.h,sill:0}]},function(w,d,h,x,y,z,c,slope,id){if(id===1)parts.push({w:w,h:h,x:x,z:z,c:c,y:y});});
@@ -7135,6 +7146,10 @@ function openingFitsCADHost(host,item,excludeId){
  if(Math.abs(item.offset)+item.w/2>host.w/2+1e-6)return false;
  if(host.type==='wall'){
   if(!Number.isFinite(item.sill)||!Number.isFinite(item.h)||item.h<=0||item.sill<0||item.sill+item.h>host.h+1e-6)return false;
+  if(item.kind==='window'&&/^bl-curved-(?:round|oval)-/.test(item.styleId||'')){
+   if(Math.min(item.w,item.h)<.15||item.sill<.02||item.sill+item.h>host.h-.02||Math.abs(item.offset)+item.w/2>host.w/2-.02)return false;
+   if(/^bl-curved-round-/.test(item.styleId)&&Math.abs(item.w-item.h)>1e-6)return false;
+  }
  }else if(host.type==='slab'){
   if(!Number.isFinite(item.offsetY)||!Number.isFinite(item.d)||item.d<=0||Math.abs(item.offsetY)+item.d/2>host.d/2+1e-6)return false;
  }
@@ -8304,6 +8319,34 @@ function cad3DPaneBars(carpPart,opening,door,x,leafW,z,leafH,motion){
   }
  }
 }
+/* Curved openings: matching 96-edge ellipse, wall infill, annular frame and glass.
+   Descriptors are plain local elevation polygons, extruded across the actual wall depth. */
+function cad3dEllipseLoop(w,h,z=0){
+ return Array.from({length:96},(_,i)=>[w/2*Math.cos(i*Math.PI/48),z+h/2+h/2*Math.sin(i*Math.PI/48)]);
+}
+function cad3dCurvedOpeningParts(part,o,thickness,wallColor){
+ const opening=o.source,x=(o.left+o.right)/2,w=o.right-o.left,h=o.top-o.bottom,z=o.bottom;
+ const rx=w/2,ry=h/2,frame=Math.min(.065,w*.13,h*.13);
+ // Fill the four corners of the rectangular bounding cut with solid wall.
+ // Arc samples are identical to the circular frame perimeter.
+ for(let q=0;q<4;q++){
+  const a=q*Math.PI/2,b=a+Math.PI/2,corner=[Math.cos(a+Math.PI/4)>0?rx:-rx,ry+(Math.sin(a+Math.PI/4)>0?ry:-ry)];
+  const loop=[corner];
+  for(let i=0;i<=24;i++){const t=a+(b-a)*i/24;loop.push([rx*Math.cos(t),ry+ry*Math.sin(t)]);}
+  part(w,thickness,h,x,0,z,wallColor,0,undefined,undefined,{outer:loop,holes:[]});
+ }
+ const color=/black/.test(opening.styleId)?0x273139:/bronze/.test(opening.styleId)?0x947555:0xe1e2df;
+ const outer=cad3dEllipseLoop(w,h),inner=cad3dEllipseLoop(w-2*frame,h-2*frame,frame);
+ part(w,thickness+.04,h,x,0,z,color,0,opening.id,undefined,{outer,holes:[inner]});
+ part(w-2*frame,.014,h-2*frame,x,0,z,0x4d8297,0,opening.id,undefined,{outer:inner,holes:[]});
+}
+function cad3dElevationExtrusion(desc,depth){
+ function pathInto(path,loop){path.moveTo(loop[0][0],loop[0][1]);for(let i=1;i<loop.length;i++)path.lineTo(loop[i][0],loop[i][1]);path.closePath();return path;}
+ const shape=pathInto(new T.Shape(),desc.outer);
+ for(const hole of desc.holes)shape.holes.push(pathInto(new T.Path(),hole.slice().reverse()));
+ const g=new T.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:false});
+ g.rotateX(Math.PI/2);g.translate(0,depth/2,0);g.computeVertexNormals();return g;
+}
 function architectureParts(r,part){
  var wall=r.type==='wall',length=r.w,span=wall?r.h:r.d,base=wall?0:-span/2,top=base+span;
  var thickness=wall?r.d:r.h,slope=wall?0:Math.tan((r.pitch||0)*Math.PI/180);
@@ -8327,6 +8370,7 @@ function architectureParts(r,part){
   var opening=o.source;
   function carpPart(w,d,h,x,y,z,color,slope,motion){part(w,d,h,x,y,z,color,slope,opening.id,motion);}
   if(opening.kind==='opening'||opening.styleId==='open-door')return;
+  if(opening.kind==='window'&&/^bl-curved-(?:round|oval)-/.test(opening.styleId||'')){cad3dCurvedOpeningParts(part,o,thickness,color);return;}
   var x=(o.left+o.right)/2,w=o.right-o.left,h=o.top-o.bottom,z=o.bottom;
   var frame=Math.min(.055,w/4,h/4);
   var cfg=typeof cad3DOpeningConfig==='function'?cad3DOpeningConfig(opening):
@@ -8714,8 +8758,8 @@ function buildObject(r){
  if(r.type==='profile2d')cad3dBuildProfile(r,group);
  var wallJoin=r.type==='wall'?wallJoinOffsets(r):null;
  if(r.type==='slab'&&r.slabPolyHoles?.length)cad3dBuildSlabWithHoles(r,group);
- else if(r.type==='wall'||r.type==='slab')architectureParts(r,function(w,d,h,x,y,z,color,slope,openingId,motion){
-  var g=boxGeom(w,d,h);
+ else if(r.type==='wall'||r.type==='slab')architectureParts(r,function(w,d,h,x,y,z,color,slope,openingId,motion,shape){
+  var g=shape?cad3dElevationExtrusion(shape,d):boxGeom(w,d,h);
   if(wallJoin&&openingId==null)applyWallMiter(g,r,w,x,wallJoin);
   if(slope){
    var p=g.getAttribute('position');
@@ -8732,7 +8776,7 @@ function buildObject(r){
   var component=addMesh(g,color,r.id,group,x,y,z);
   if((r.type==='wall'||r.type==='slab')&&openingId==null){
    component.userData.cadWallPart=true;
-   cad3dAddWallTextures(r,component,g,x,y,z);
+   if(!shape)cad3dAddWallTextures(r,component,g,x,y,z);
   }
   if(openingId!=null)component.userData.openingId=openingId;
   if(openingId!=null&&color===0x4d8297){
@@ -9339,6 +9383,39 @@ function cad3dBimWallQuantities(r){
  if(r.bimWallLayers){try{layers=cad3dBimWallLayers(r.bimWallLayers,r.d).map(l=>({...l,netVolume:net*l.thickness}));}catch(_){return {status:'layer thickness mismatch',grossArea:gross,netArea:net,netVolume:mass.volume,layers:[]};}}
  return {status:layers.length?'nominal assembly':'nominal wall',grossArea:gross,netArea:net,netVolume:mass.volume,layers};
 }
+/* Convert a geometrically exact rectangular vertical extrusion to a native BIM wall.
+   Never flatten or replace an irregular solid with its bounding box. */
+function cad3dPlanWallConversion(r){
+ if(!r||!['box','profile2d','slab'].includes(r.type))return null;
+ if(r.type==='slab'&&(r.pitch||r.openings?.length||r.slabPolyHoles?.length))return null;
+ let w=r.w,d=r.d,h=r.h,x=r.x||0,y=r.y||0,rot=r.rot||0;
+ if(r.type==='profile2d'){
+  if(!r.profileClosed||!(r.extrudedHeight>0)||!Array.isArray(r.profilePoints))return null;
+  let p=r.profilePoints.map(v=>v.slice());
+  if(p.length===5&&Math.hypot(p[0][0]-p[4][0],p[0][1]-p[4][1])<1e-7)p.pop();
+  if(p.length!==4||!p.every(v=>v.length===2&&v.every(Number.isFinite)))return null;
+  let e=p.map((v,i)=>[p[(i+1)%4][0]-v[0],p[(i+1)%4][1]-v[1]]),l=e.map(v=>Math.hypot(...v));
+  if(l.some(v=>v<.01)||Math.abs(l[0]-l[2])>1e-6||Math.abs(l[1]-l[3])>1e-6)return null;
+  if(e.some((v,i)=>Math.abs(v[0]*e[(i+1)%4][0]+v[1]*e[(i+1)%4][1])>1e-7*l[i]*l[(i+1)%4]))return null;
+  if(Math.hypot(e[0][0]+e[2][0],e[0][1]+e[2][1])>1e-6||Math.hypot(e[1][0]+e[3][0],e[1][1]+e[3][1])>1e-6)return null;
+  let center=p.reduce((a,v)=>[a[0]+v[0]/4,a[1]+v[1]/4],[0,0]),ang=rot*Math.PI/180;
+  x+=center[0]*Math.cos(ang)-center[1]*Math.sin(ang);y+=center[0]*Math.sin(ang)+center[1]*Math.cos(ang);
+  w=l[0];d=l[1];h=r.extrudedHeight;rot+=Math.atan2(e[0][1],e[0][0])*180/Math.PI;
+ }
+ if(![w,d,h,x,y,rot,r.z||0].every(Number.isFinite)||Math.min(w,d,h)<.01)return null;
+ if(d>w){[w,d]=[d,w];rot+=90;}
+ return {type:'wall',w,d,h,x,y,z:r.z||0,rot,styleId:'',openings:[],name:'Wall',bimClass:undefined};
+}
+function cad3dConvertSelectionToWall(){
+ const chosen=records.filter(r=>selected.includes(r.id)&&editableRecord(r));
+ if(!chosen.length||chosen.length!==selected.length)return text('WALLFROM: seleccioná extrusiones editables');
+ const plans=chosen.map(cad3dPlanWallConversion);
+ if(plans.some(p=>!p))return text('WALLFROM: requiere prismas rectangulares verticales sin huecos; no se modifica un sólido irregular');
+ cad3dHistoryStart();chosen.forEach((r,i)=>{
+  Object.assign(r,plans[i]);for(const k of ['profilePoints','profileClosed','extrudedHeight','slabKind','pitch','slabPolyHoles','bimClass','ifcGuid','ifcNativeProps'])delete r[k];
+ });
+ selectedOpeningId=null;redraw();renderProps();text('WALLFROM · '+chosen.length+' muros BIM nativos · puertas y ventanas paramétricas habilitadas');
+}
 function cad3dEditBimWall(){
  const chosen=records.filter(r=>selected.includes(r.id)&&editableRecord(r)&&r.type==='wall');
  if(!chosen.length)return text('BIMWALL: select editable walls');
@@ -9525,6 +9602,7 @@ function renderProps(){
  var html=focus?'<strong>'+escapeHtml(focus.kind.toUpperCase()+' #'+focus.id)+'</strong><button type="button" class="btn" data-back-wall="1">← Wall properties</button>':
  '<strong>'+escapeHtml(r.type.toUpperCase()+' #'+r.id)+'</strong>'+
   '<label>Layer <select data-object-layer>'+layerOptions(r.layerId||'0')+'</select></label>';
+ if(!focus&&(['box','slab'].includes(r.type)||r.type==='profile2d'&&r.extrudedHeight>0))html+='<div class="detail"><button class="btn" type="button" data-convert-wall>Convert to Wall 3D</button></div>';
  if(!focus&&r.bimClass)html+='<div class="detail">BIM class: '+escapeHtml(r.bimClass)+'</div>';
  if(!focus)html+='<div class="detail">BIM level: '+escapeHtml(r.bimLevel?.name||'Unassigned')+' <button type="button" class="btn" data-bim-level>Assign level</button></div>';
  if(r.type==='wall'&&!focus){const q=cad3dBimWallQuantities(r);html+='<div class="detail">BIM wall · '+escapeHtml(q.status)+(Number.isFinite(q.netArea)?' · '+q.netArea.toFixed(2)+' m² net':'')+' <button type="button" class="btn" data-bim-wall>Wall assembly</button> <button type="button" class="btn" data-bim-qto>Quantities CSV</button></div>';}
@@ -9591,7 +9669,7 @@ function renderProps(){
     var available=o.kind==='opening'?ARCH_STYLES.opening.filter(function(st){return st.host===r.type;}):r.type==='wall'?ARCH_STYLES[o.kind]:[];
     if(available.length)html+='<label>'+(o.kind==='opening'?'Opening style':'Model')+' <select data-opening-style="'+o.id+'">'+available.map(function(st){return '<option value="'+st.id+'"'+(st.id===o.styleId?' selected':'')+'>'+escapeHtml(st.name)+'</option>';}).join('')+'</select></label>';
    }
-   if(r.type==='wall'&&o.kind!=='opening'){
+   if(r.type==='wall'&&o.kind!=='opening'&&!/^bl-curved-(?:round|oval)-/.test(o.styleId||'')){
     var fallback={operation:'fixed',leaves:1,hinge:'left',swing:'in',openAngle:0,openPercent:0};
     var cfg=typeof cad3DOpeningConfig==='function'?cad3DOpeningConfig(o):fallback;
     var operations=o.kind==='door'?
@@ -9684,6 +9762,7 @@ function change(e){
  if(input.matches('[data-opening-param]')){
   var op=(r.openings||[]).find(function(v){return v.id===Number(input.dataset.openingParam);});
   if(!op||!['door','window'].includes(op.kind))return;
+  if(/^bl-curved-(?:round|oval)-/.test(op.styleId||'')){renderProps();text('Ventana curva de paño fijo');return;}
   var key=input.dataset.param,allowed=['operation','leaves','hinge','swing','openAngle','openPercent'];
   if(!allowed.includes(key))return;
   var v=(key==='leaves'||key==='openAngle'||key==='openPercent')?Number(input.value):input.value;
@@ -9741,8 +9820,9 @@ function change(e){
   else if(key==='sill')val=clamp(val,0,1000);
   else val=clamp(val,-10000,10000);
   var proposal=Object.assign({},o,{[key]:val});
+  if(o.kind==='window'&&/^bl-curved-round-/.test(o.styleId||'')&&['w','h'].includes(key))proposal.w=proposal.h=val;
   if(!openingFitsCADHost(r,proposal,o.id)){renderProps();text('La abertura no entra en el muro o se superpone a otra');return;}
-  cad3dHistoryStart();o[key]=val;
+  cad3dHistoryStart();Object.assign(o,proposal);
  }else{
   var name=input.dataset.key;
   if(['w','d','radius'].includes(name))val=clamp(val,.01,1000);
@@ -9820,6 +9900,7 @@ function clickProps(e){
  if(chosen){selectedOpeningId=Number(chosen.dataset.selectOpeningId);renderProps();highlight();return;}
  var bimCreate=e.target.closest('[data-bim-create]');if(bimCreate){cad3dCreateBimStructure(bimCreate.dataset.bimCreate);return;}
  if(e.target.closest('[data-bim-level]')){cad3dAssignBimLevel();return;}
+ if(e.target.closest('[data-convert-wall]')){cad3dConvertSelectionToWall();return;}
  if(e.target.closest('[data-bim-wall]')){cad3dEditBimWall();return;}
  if(e.target.closest('[data-bim-qto]')){cad3dBimQTO();return;}
  if(e.target.closest('[data-back-wall]')){selectedOpeningId=null;renderProps();highlight();return;}
@@ -10778,6 +10859,13 @@ function cad3dMassProperties(r){
    for(const [a,b] of intervals){if(lo===null){lo=a;hi=b}else if(a<=hi)hi=Math.max(hi,b);else{covered+=hi-lo;lo=a;hi=b}}
    if(lo!==null)covered+=hi-lo;removed+=covered*(xs[i]-xs[i-1]);
   }
+  if(wall){
+   const curved=(r.openings||[]).filter(o=>o.kind==='window'&&/^bl-curved-(?:round|oval)-/.test(o.styleId||''));
+   for(const o of curved){
+    if(Math.abs(o.offset)+o.w/2>w/2||o.sill<0||o.sill+o.h>h||(r.openings||[]).some(v=>v!==o&&Math.abs(v.offset-o.offset)<(v.w+o.w)/2&&Math.max(v.sill,o.sill)<Math.min(v.sill+v.h,o.sill+o.h)))return unsupported('Vano curvo inválido o superpuesto');
+    const ratio=96*Math.sin(2*Math.PI/96)/8;removed-=o.w*o.h*(1-ratio);
+   }
+  }
   volume=Math.max(0,w*span-removed)*thickness;
   if(wall){kind='nominal';reason='Muro neto nominal, sin carpinterías ni ajustes de encuentros';surface=null;center=null}
   else if(cuts.length){kind='nominal';reason='Losa neta nominal con vanos rectangulares';surface=null;center=null}
@@ -11002,6 +11090,7 @@ function run3DCommand(){
  if(['bim','bim3d','bimcsv'].includes(command)){cad3dBimInventory('csv');return;}
  if(command==='bimjson'){cad3dBimInventory('json');return;}
  if(['bimlevel','bimnivel'].includes(command)){cad3dAssignBimLevel();return;}
+ if(['wallfrom','convertwall','objecttowall'].includes(command)){cad3dConvertSelectionToWall();return;}
  if(['bimwall','bimwalllayers'].includes(command)){cad3dEditBimWall();return;}
  if(command==='bimcolumn'){cad3dCreateBimStructure('Column');return;}
  if(command==='bimbeam'){cad3dCreateBimStructure('Beam');return;}
