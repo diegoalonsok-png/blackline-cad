@@ -606,7 +606,7 @@
   ['casa-compacta','Casas compactas','Compact houses',/\b(?:compact[ao]s?|compact houses?|tiny houses?|microcasas?)\b/],
   ['casa-cuadrada','Casas cuadradas','Square houses',/\b(?:cuadrad[ao]s?|square houses?)\b/],
   ['casa-rectangular','Casas rectangulares','Rectangular houses',/\b(?:rectangular(?:es)?|rectangular houses?)\b/],
-  ['casa-l','Casas en L','L-shaped houses',/\b(?:casas? en l|l shaped houses?|l-shape)\b/],
+  ['casa-l','Casas en L','L-shaped houses',/\b(?:casas? en l|plantas? en l|viviendas? en l|l shaped houses?|l-shape)\b/],
   ['casa-u','Casas en U','U-shaped houses',/\b(?:casas? en u|u shaped houses?|u-shape)\b/],
   ['casa-t','Casas en T','T-shaped houses',/\b(?:casas? en t|planta en t|t shaped houses?|t-shape)\b/],
   ['casa-pabellones','Casas de pabellones','Pavilion houses',/\b(?:pabellon(?:es)?|pavilions?)\b/],

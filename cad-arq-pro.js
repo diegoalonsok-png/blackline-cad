@@ -1011,7 +1011,7 @@ function solveGeometry(text,brief=null,semantic=false){
  if(arqPending)return Promise.reject(Error('Architecture engine is busy.'));
  if(!brief&&!text.trim())return Promise.reject(Error('Enter an architectural instruction.'));
  clearTimeout(arqIdle);
- if(!arqWorker)arqWorker=new Worker('architecture/solver-worker.js?v=20261129-last-suite1');
+ if(!arqWorker)arqWorker=new Worker('architecture/solver-worker.js?v=20261201-perimeter1');
  const worker=arqWorker,id=++arqSeq;
  return new Promise((resolve,reject)=>{
   const done=(err,value,terminate=false)=>{clearTimeout(timeout);arqPending=null;worker.onmessage=worker.onerror=null;
@@ -1404,7 +1404,39 @@ EXT.cancelArchitectureCommand=()=>{
  if(pick.active&&pick.mode==='arq-command'){pick.active=false;pick.points=[];CORE.schedule()}
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape')EXT.cancelArchitectureCommand()},true);
+
+function arqPerimeterRequest(raw){
+ return /^(?:arqplanta\b|generar planta en (?:el )?per[ií]metro\b|generate plan inside boundary\b)/i.test(String(raw||'').trim());
+}
+async function arqGeneratePerimeter(raw){
+ const st=S(),k=f(),selected=st.entities.filter(e=>st.selected.includes(e.id));
+ if(st.tool!=='select'||st.stage.length||selected.length!==1)return CORE.toast('Seleccioná un único perímetro cerrado con la herramienta de selección.');
+ const e=selected[0];let pts;
+ try{
+  if(e.type==='rect'){const b=CORE.boundsEntity(e);pts=[[b.minX,b.minY],[b.maxX,b.minY],[b.maxX,b.maxY],[b.minX,b.maxY]];}
+  else if(e.type==='polyline'&&e.closed===true&&Array.isArray(e.pts)&&!e.splineFit&&!e.bulge&&!e.bulges?.some(v=>v!==0)&&!e.pts.some(p=>p.bulge||p.z)){pts=e.pts.map(p=>[p.x,p.y]);}
+  else throw Error('Se requiere un rectángulo o una polilínea cerrada de segmentos rectos.');
+  if(!(k>0)||pts.some(p=>!p.every(Number.isFinite)))throw Error('Unidades o coordenadas inválidas.');
+  const minX=Math.min(...pts.map(p=>p[0])),minY=Math.min(...pts.map(p=>p[1])),maxX=Math.max(...pts.map(p=>p[0])),maxY=Math.max(...pts.map(p=>p[1]));
+  const occupied=()=>S().entities.some(x=>{if(x.id===e.id)return false;const b=CORE.boundsEntity(x);return b&&b.maxX>=minX&&b.minX<=maxX&&b.maxY>=minY&&b.minY<=maxY;});
+  if(occupied())throw Error('El espacio debe estar vacío; hay otras entidades dentro de sus límites.');
+  const epoch=++arqCommandEpoch,signature=JSON.stringify(e),origin=P(minX,minY);
+  CORE.toast('ARQASSIST · Python: buscando una distribución nueva…');
+  const plan=await solveGeometry('',{kind:'perimeter',boundary:pts.map(([x,y])=>[(x-minX)/k,(y-minY)/k]),program:raw});
+  if(epoch!==arqCommandEpoch||S().tool!=='select'||S().stage.length||S().selected.length!==1||!S().selected.includes(e.id)||JSON.stringify(S().entities.find(x=>x.id===e.id))!==signature||f()!==k||occupied())return CORE.toast('Cambió la selección o el dibujo; no se insertó la planta.');
+  arqRequireHouseTopology(plan);
+  if(!window.confirm(plan.warning+'\n\n¿Insertar la planta dentro del perímetro seleccionado?'))return;
+  const n=applyArchitecture(plan,origin);
+  CORE.toast('ARQASSIST · '+n+' entidades CAD generadas por Python.');
+ }catch(err){CORE.toast(err.message);CORE.log?.('ARQPLANTA: '+err.message)}
+}
+EXT.commands.ARQPLANTA=()=>{
+ const raw=window.prompt('Programa: dormitorios, baños, cocina, living-comedor','2 dormitorios, 1 baño, cocina y living-comedor');
+ if(raw)arqGeneratePerimeter('ARQPLANTA '+raw);
+};
+
 EXT.drawArchitectureCommand=async raw=>{
+ if(arqPerimeterRequest(raw))return arqGeneratePerimeter(raw);
  if(!arqRoomSetRequest(raw)&&!arqHouseDesignRequest(raw)){
  if(!arqLinkedRoomRequest(raw)){
  if(!arqPoolRequest(raw)){
@@ -1853,6 +1885,7 @@ function openArchitectureBar(focus=true){
    const raw=input.value.trim().replace(/\s+/g,' ');if(!raw){input.focus();return}
    if(S().tool!=='select'||S().stage.length){CORE.toast('Terminá el comando CAD actual o presioná Esc / Finish current CAD command first');return}
    const route=arqRouteOf(raw);
+   if(route.kind==='perimeter'){run.disabled=true;try{await arqGeneratePerimeter(raw)}finally{run.disabled=false}return;}
    if(route.kind==='calco'){EXT.cancelArchitectureCommand();if(window.CAD2D_CALCO)await window.CAD2D_CALCO();else CORE.toast('CALCO no disponible; actualizá la página.');return;}
    if(route.kind==='furnish'){EXT.cancelArchitectureCommand();arqFurnish(raw);return;}
    if(route.kind==='wall'){EXT.cancelArchitectureCommand();const v=route.length*1000/CORE.U[S().unit],txt=String(+v.toFixed(4)).replace('.',',');CORE.command('MURO');CORE.toast(T('WALL · click the start point, move in the direction and type '+txt+' ⏎','MURO · clic en el punto inicial, mové hacia la dirección y escribí '+txt+' ⏎'));return;}
@@ -1935,6 +1968,7 @@ function arqLinkedRoomRequest(raw){
 function arqRouteOf(raw){
  raw=String(raw||'').trim().replace(/\s+/g,' ');
  if(/^(?:calco|calcar|calcar planta|traceplan|trace plan)$/i.test(raw))return {kind:'calco'};
+ if(arqPerimeterRequest(raw))return {kind:'perimeter'};
  if(arqRestaurantRequest(raw))return {kind:'draw'};
  if(arqAuditoriumRequest(raw))return {kind:'draw'};
  if(arqClassroomRequest(raw))return {kind:'draw'};

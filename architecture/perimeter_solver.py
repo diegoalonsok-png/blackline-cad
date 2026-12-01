@@ -177,10 +177,10 @@ def build(corridor,placed,area,outline):
         plan["walls"].append({"id":id,"a":list(a),"b":list(b),"thickness":T,"layer":"WALLS","join":"native"})
     def opening(a,b,kind,width):
         a,b=sorted((a,b))
-        host=hosts.get((a,b))
-        if not host:raise ValueError("Abertura sin tramo continuo.")
-        if math.dist(a,b)<width+T:raise ValueError("Abertura insuficiente.")
-        plan["openings"].append({"host":host,"kind":kind,"offset":math.dist(a,b)/2,"width":width,"layer":"OPENINGS"})
+        parts=[(u,v,id) for (u,v),id in hosts.items() if on(a,b,u) and on(a,b,v) and math.dist(u,v)>=width+T-EPS]
+        if not parts:raise ValueError("Abertura sin tramo continuo suficiente.")
+        u,v,host=max(parts,key=lambda t:math.dist(t[0],t[1]))
+        plan["openings"].append({"host":host,"kind":kind,"offset":math.dist(u,v)/2,"width":width,"layer":"OPENINGS"})
         return host
     x,y,w,h=corridor
     opening(pt(x,y),pt(x,y+h),"swing-door",.9)
