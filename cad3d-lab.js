@@ -10097,7 +10097,9 @@ function cad3dSweepSelection(){
 }
 function cad3dMeshBoolean(kind,a,b,remove){
  try{
-  var k=cad3dSolidKernel(),A=cad3dSolidTriangles(a),B=cad3dSolidTriangles(b),t=k.boolean(A,B,kind);
+  var k=cad3dSolidKernel(),A=cad3dSolidTriangles(a),B=cad3dSolidTriangles(b);
+  if(k.audit(A).hardDefect||k.audit(B).hardDefect)throw Error('Malla de entrada con caras duplicadas, degeneradas o aristas incompatibles; objetos conservados');
+  var t=k.boolean(A,B,kind);
   var av=Math.abs(k.volume(A)),bv=Math.abs(k.volume(B)),v=Math.abs(k.volume(t)),tol=Math.max(1e-8,av*1e-5,bv*1e-5);
   if(kind==='subtract'&&(v>=av-tol||v<=tol))throw Error('La sustracción no deja un volumen nuevo válido; no se modificaron los objetos');
   if(kind==='intersect'&&v>Math.min(av,bv)+tol||kind==='union'&&(v<Math.max(av,bv)-tol||v>av+bv+tol))throw Error('Validación de volumen fallida; objetos conservados');
@@ -10768,18 +10770,24 @@ function checkVisibleShadows(){
  finally{sunLight.castShadow=lightWasCasting;renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);}
 }
 function verify3DSolids(){
- var supported=new Set(['box','sphere','cylinder','cone','wall','slab','boolean','stair','railing']);
- var invalid=records.filter(function(r){
-  if(!supported.has(r.type))return true;
-  var dims=r.type==='sphere'?[r.radius]:r.type==='cylinder'||r.type==='cone'?[r.radius,r.h]:r.type==='boolean'?[]:[r.w,r.d,r.h];
-  return dims.some(function(v){return !Number.isFinite(v)||v<=0;});
- });
- var meshCount=0,geometryValid=true;
- if(T&&modelRoot)modelRoot.traverse(function(o){if(o.isMesh){meshCount++;var p=o.geometry?.getAttribute('position');if(!p||p.count<3)geometryValid=false;}});
- var ok=!invalid.length&&geometryValid&&(records.length===0||!T||!modelRoot||meshCount>0);
- var message=records.length===0?'No 3D objects yet. Create a Box, Wall or Sphere.':
- (ok?'3D geometry OK: '+records.length+' object(s)'+(T&&modelRoot?' · '+meshCount+' mesh(es)':' · compatibility preview mode'):
- '3D geometry warning: '+invalid.length+' invalid record(s), '+meshCount+' mesh(es).');
+ var compatible=new Set(['box','sphere','cylinder','cone','boolean','profile2d']);
+ var targets=selected.length?records.filter(r=>selected.includes(r.id)):records;
+ var checked=0,skipped=0,defective=0,boundary=0,reversed=0,failed=0,budget=360000;
+ var kernel=window.CAD3DSolidOps;
+ for(var r of targets){
+  if(!T||!kernel?.audit||!compatible.has(r.type)||(r.type==='profile2d'&&!(r.extrudedHeight>0))){skipped++;continue;}
+  if(budget<=0){skipped++;continue;}
+  try{
+   var t=cad3dSolidTriangles(r);if(t.length>budget){skipped++;continue;}budget-=t.length;
+   var a=kernel.audit(t);checked++;
+   if(a.hardDefect||Math.abs(a.signedVolume)<=a.tolerance**3)defective++;
+   if(a.boundaryEdges)boundary++;
+   if(a.signedVolume<0)reversed++;
+  }catch(e){failed++;}
+ }
+ var ok=checked>0&&!defective&&!boundary&&!reversed&&!failed&&!skipped;
+ var message=targets.length===0?'Sin objetos 3D / No 3D objects':
+  'Solid audit · '+checked+' comprobados / checked · '+defective+' defectos / defects · '+boundary+' bordes abiertos o T-junctions · '+reversed+' orientación global inversa · '+failed+' errores · '+skipped+' no evaluados / unchecked. '+(ok?'Incidencia de aristas OK; no certifica autointersecciones.':'Revisar antes de operar; no se cambió la geometría.');
  root.querySelector('.solidCheck').textContent=message;text(message);return ok;
 }
 function updateDynamicReadout(e){

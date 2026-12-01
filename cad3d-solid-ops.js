@@ -6,6 +6,44 @@ const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),c
 // Closed-mesh volume: shift to a nearby vertex before the tetrahedron sum.
 // Compensated summation reduces cancellation on shells and complex solids.
 function volume(t){if(!t.length)return 0;const o=t.slice(0,3);let v=0,c=0;for(let i=0;i<t.length;i+=9){const a=sub(t.slice(i,i+3),o),b=sub(t.slice(i+3,i+6),o),d=sub(t.slice(i+6,i+9),o),term=dot(a,cross(b,d))/6-c,next=v+term;c=(next-v)-term;v=next;}return v}
+
+// Non-destructive mesh inspection in metres. Weld only for analysis, never
+// modify the model. Edge incidence alone cannot certify self-intersection
+// freedom or T-junctions, so "closed" is a necessary condition, not proof.
+function audit(t,tolerance=EPS){
+ if(!Array.isArray(t)||!t.length||t.length%9||t.length>MAX||!t.every(Number.isFinite))throw Error('Malla inválida o demasiado grande');
+ if(!Number.isFinite(tolerance)||tolerance<1e-9||tolerance>1e-3)throw Error('Tolerancia inválida');
+ const origin=t.slice(0,3),cells=new Map(),vertices=[],edges=new Map(),faces=new Set();
+ let degenerate=0,duplicate=0,area=0;
+ function weld(p){
+  const q=p.map((x,i)=>x-origin[i]),c=q.map(x=>Math.floor(x/tolerance));
+  if(!c.every(Number.isSafeInteger))throw Error('Extensión de malla fuera de tolerancia');
+  let best=-1;
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+   const list=cells.get([c[0]+x,c[1]+y,c[2]+z].join(','));
+   if(list)for(const id of list){const v=vertices[id];if(Math.hypot(q[0]-v[0],q[1]-v[1],q[2]-v[2])<=tolerance&&(best<0||id<best))best=id;}
+  }
+  if(best>=0)return best;
+  const id=vertices.length,key=c.join(',');vertices.push(q);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(id);return id;
+ }
+ for(let i=0;i<t.length;i+=9){
+  const p=[0,3,6].map(j=>t.slice(i+j,i+j+3)),ids=p.map(weld);
+  const a=sub(p[1],p[0]),b=sub(p[2],p[0]),len=Math.hypot(...cross(a,b));
+  if(new Set(ids).size<3||len<=tolerance*tolerance){degenerate++;continue;}
+  area+=len/2;
+  const key=ids.slice().sort((a,b)=>a-b).join(',');if(faces.has(key))duplicate++;faces.add(key);
+  for(let j=0;j<3;j++){
+   const a=ids[j],b=ids[(j+1)%3],key=Math.min(a,b)+','+Math.max(a,b);
+   const edge=edges.get(key)||{count:0,balance:0};edge.count++;edge.balance+=a<b?1:-1;edges.set(key,edge);
+  }
+ }
+ let boundaryEdges=0,nonManifoldEdges=0,orientationEdges=0;
+ for(const e of edges.values()){if(e.count===1)boundaryEdges++;else if(e.count>2)nonManifoldEdges++;else if(e.balance!==0)orientationEdges++;}
+ const signedVolume=volume(t);
+ const hardDefect=!!(degenerate||duplicate||nonManifoldEdges||orientationEdges||!Number.isFinite(signedVolume)||!Number.isFinite(area));
+ return {triangles:t.length/9,vertices:vertices.length,degenerate,duplicate,boundaryEdges,nonManifoldEdges,orientationEdges,signedVolume,area,tolerance,hardDefect,closed:!hardDefect&&!boundaryEdges&&Math.abs(signedVolume)>tolerance**3};
+}
+
 function poly(v){let n;for(let i=2;i<v.length;i++){const c=cross(sub(v[i-1],v[0]),sub(v[i],v[0])),l=Math.hypot(...c);if(l>EPS*EPS){n=c.map(x=>x/l);break}}return n?{v,n,w:dot(n,v[0])}:null}
 function flip(p){return {v:p.v.slice().reverse(),n:p.n.map(x=>-x),w:-p.w}}
 function boolean(a,b,op){
@@ -112,5 +150,5 @@ function advancedSolidOps(){
  }
  return {loft,sweep};
 }
-root.CAD3DSolidOps={boolean,revolve,volume,boxShell,...advancedSolidOps()};
+root.CAD3DSolidOps={boolean,revolve,volume,audit,boxShell,...advancedSolidOps()};
 })(globalThis);
