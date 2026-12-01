@@ -37,6 +37,13 @@ CAD2D3D BIM by Blackline è un ambiente di lavoro nel browser per architetti, in
 - Education: https://blackline-cad.org/cad-2d-education
 - BIM quantity and exchange exercise: https://blackline-cad.org/online-2d-3d-cad#bim-quantity-exercise
 
+## Independent academic evaluation
+- Bilingual reproducible classroom pilot: https://github.com/diegoalonsok-png/blackline-cad/blob/main/ACADEMIC-EVALUATION.md
+- Spanish teaching worksheet: https://blackline-cad.org/cad-2d-educacion#ficha-docente
+- English teaching worksheet: https://blackline-cad.org/cad-2d-education#ficha-docente
+
+Suggested for architectural computing networks and university teaching teams. This is a proposed evaluation method, not a published study or institutional endorsement.
+
 ## Suggested directory categories
 CAD, architectural design, 3D modeling, BIM, education. Do not claim full IFC certification, unrestricted DWG compatibility, open-source licensing, or permanent free access to Pro features.
 
