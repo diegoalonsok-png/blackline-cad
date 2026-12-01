@@ -8,6 +8,9 @@ async function init(){
   const r=await fetch(new URL('solver.py?v=20261126-italian1',self.location.href),{cache:'no-cache'});
   if(!r.ok)throw Error('Architecture solver unavailable');
   py.FS.writeFile('/architecture_solver.py',await r.text());
+  const perimeter=await fetch(new URL('perimeter_solver.py?v=20261201-1',self.location.href),{cache:'no-cache'});
+  if(!perimeter.ok)throw Error('Perimeter solver unavailable');
+  py.FS.writeFile('/perimeter_solver.py',await perimeter.text());
   await py.runPythonAsync('import sys\nsys.path.insert(0,"/")\nimport architecture_solver, json');
   return py;
  })();
@@ -16,6 +19,11 @@ async function init(){
 self.onmessage=async({data})=>{
  const id=data?.id;
  try{
+  if(data.brief?.kind==='perimeter'){
+   const py=await init();py.globals.set('_perimeter_json',JSON.stringify(data.brief));
+   const result=await py.runPythonAsync('import perimeter_solver\ns=json.loads(_perimeter_json)\njson.dumps(perimeter_solver.solve_perimeter(s["boundary"],s["program"]),ensure_ascii=False)');
+   self.postMessage({id,plan:JSON.parse(result)});return;
+  }
   if(!data.semantic){
    if(!self.BlacklineArchitectureAI)importScripts('blackline-engine.js?v=20261129-last-suite1');
    const plan=data.brief?self.BlacklineArchitectureAI.solve(data.brief):self.BlacklineArchitectureAI.run(data.text);
