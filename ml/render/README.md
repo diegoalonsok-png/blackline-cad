@@ -1,0 +1,5 @@
+# Render IA: laboratorio tonal PyTorch aislado
+
+Entrena una CNN de 11 canales con la misma disposición de tensores del prototipo sketch-cnn-11 de PR #340. Genera fachadas raster sintéticas propias, iluminación, máscaras de objeto y borde, cuatro estilos tonales y referencias analíticas. 128 escenas de entrenamiento, 32 de selección y 48 de test por semillas separadas; las familias procedimentales son compartidas. Evalúa MAE antes/después de un ajuste limitado, protección exacta de píxeles de fondo, bordes, puertas y ventanas, y efecto de cuantización int8. No mide fotorrealismo ni preferencia humana y no prueba el G-buffer real del CAD.
+
+El laboratorio puede reanudar pesos locales confiables mediante --reanudar. No recupera automáticamente pesos entre ejecuciones, no cambia la interfaz ni integra el modelo en producción. No reemplaza el trabajo anterior #263/#340. Prioridad siguiente: validar con escenas G-buffer reales autorizadas, evaluar visualmente y comparar con render local existente antes de cualquier integración. CI usa solo runner estándar público Linux CPU; sin claves ni servicios de pago. Retención experimental tres días.

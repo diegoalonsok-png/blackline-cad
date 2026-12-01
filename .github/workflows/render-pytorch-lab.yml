@@ -1,0 +1,39 @@
+name: Blackline render isolated PyTorch tone lab
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ml/render/**'
+      - '.github/workflows/render-pytorch-lab.yml'
+permissions:
+  contents: read
+concurrency:
+  group: render-pytorch-lab
+  cancel-in-progress: false
+jobs:
+  train:
+    if: ${{ github.event.repository.private == false && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      CUDA_VISIBLE_DEVICES: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU-only dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1
+          python -m pip install numpy==1.26.4
+      - name: Train and evaluate synthetic tonal model
+        run: python ml/render/train_tones.py --epocas 12 --salida /tmp/blackline-render-lab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blackline-render-experimental-tone-checkpoint
+          path: /tmp/blackline-render-lab/
+          retention-days: 3
+          if-no-files-found: error
