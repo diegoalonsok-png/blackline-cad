@@ -10114,6 +10114,46 @@ function cad3dVoidSelection(){
  if(a.type==='slab'){cad3dSubtractSlab(a,cutter);return;}
  return cad3dMeshBoolean('subtract',a,cutter,[a.id,p.id]);
 }
+function cad3dEdgeSelection(mode,value){
+ try{
+  const kernel=cad3dSolidKernel(),chosen=records.filter(r=>selected.includes(r.id)&&editableRecord(r));
+  if(!chosen.length||chosen.length!==selected.length||chosen.some(r=>r.type!=='box'||r.bimClass))throw Error('Seleccioná uno o varios BOX editables no estructurales. Esta versión modifica las 12 aristas.');
+  const label=mode==='fillet'?'FILLETEDGE':'CHAMFEREDGE';
+  const raw=value==null?window.prompt(label+' · '+(mode==='fillet'?'radio':'distancia')+' en metros (12 aristas):','0.05'):String(value);
+  if(raw===null)return false;
+  const t=Number(raw.replace(',','.'));if(!raw.trim()||!Number.isFinite(t))throw Error('Medida inválida');
+  // Validate every result before committing the complete selection.
+  const results=chosen.map(r=>{
+   const mesh=kernel.boxEdges(r.w,r.d,r.h,t,mode),a=(r.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+   for(let i=0;i<mesh.length;i+=3){const x=mesh[i],y=mesh[i+1];mesh[i]=(r.x||0)+x*c-y*s;mesh[i+1]=(r.y||0)+x*s+y*c;mesh[i+2]+=r.z||0;}
+   return cad3dMakeSolid(mesh,r,label+' '+t+' m');
+  });
+  return cad3dCommitSolids(chosen.map(r=>r.id),results,label+' · sólido cerrado generado');
+ }catch(e){text(e.message);return false;}
+}
+function cad3dMoveXYZ(dx,dy,dz){
+ const chosen=records.filter(r=>selected.includes(r.id)&&editableRecord(r));
+ if(!chosen.length||chosen.length!==selected.length||![dx,dy,dz].every(v=>Number.isFinite(v)&&Math.abs(v)<=10000))return text('3DMOVE: seleccioná objetos editables e ingresá desplazamientos XYZ válidos');
+ const positions=chosen.map(r=>[(r.x||0)+dx,(r.y||0)+dy,(r.z||0)+dz]);
+ if(positions.some(p=>p.some(v=>!Number.isFinite(v)||Math.abs(v)>10000)))return text('3DMOVE: posición fuera de rango');
+ cad3dHistoryStart();chosen.forEach((r,i)=>{[r.x,r.y,r.z]=positions[i];});
+ redraw();renderProps();text('3DMOVE · desplazamiento XYZ aplicado · Ctrl+Z deshace');
+ return true;
+}
+function cad3dMirrorSelection(axis,coordinate,copy){
+ try{
+  const chosen=records.filter(r=>selected.includes(r.id)&&editableRecord(r));
+  if(!chosen.length||chosen.length!==selected.length||chosen.some(r=>!['box','sphere','cylinder','cone','profile2d','boolean'].includes(r.type)||r.bimClass))throw Error('MIRROR3D: seleccioná sólidos editables no BIM');
+  const idx=['x','y','z'].indexOf(axis);if(idx<0||!Number.isFinite(coordinate)||Math.abs(coordinate)>10000)throw Error('Plano de simetría inválido');
+  const results=chosen.map(r=>{
+   const t=cad3dSolidTriangles(r);for(let i=idx;i<t.length;i+=3)t[i]=2*coordinate-t[i];
+   // Reflection reverses handedness; reverse each triangle to retain outward normals.
+   for(let i=0;i<t.length;i+=9)for(let k=0;k<3;k++)[t[i+3+k],t[i+6+k]]=[t[i+6+k],t[i+3+k]];
+   return cad3dMakeSolid(t,r,'Mirror '+axis.toUpperCase());
+  });
+  return cad3dCommitSolids(copy?[]:chosen.map(r=>r.id),results,'MIRROR3D · sólido reflejado');
+ }catch(e){text(e.message);return false;}
+}
 function cad3dShellSelection(){
  try{
   const k=cad3dSolidKernel(),r=records.find(v=>selected.length===1&&v.id===selected[0]&&editableRecord(v));
@@ -11039,6 +11079,12 @@ function run3DCommand(){
  var input=root.querySelector('#cad3dCommand'),raw=input.value.trim();input.value='';
  var radiusCommand=raw.match(/^(?:RADIO|RADIUS|RRECT|RECTREDONDEADO)\s+(\d+(?:[.,]\d+)?|[.,]\d+)$/i);
  if(radiusCommand){var radius=Number(radiusCommand[1].replace(',','.'));if(!Number.isFinite(radius)||radius<=0||radius>500)return text('Radio inválido');cad3dRoundRectRadius=radius;if(/^(RRECT|RECTREDONDEADO)/i.test(raw))action('roundrect');else text('Radio de esquinas: '+radius+' m');return;}
+ var edgeCommand=raw.match(/^(FILLETEDGE|CHAMFEREDGE)(?:\s+([0-9]+(?:[.,][0-9]+)?|[.,][0-9]+))?$/i);
+ if(edgeCommand){cad3dEdgeSelection(edgeCommand[1].toUpperCase()==='FILLETEDGE'?'fillet':'chamfer',edgeCommand[2]);return;}
+ var moveCommand=raw.match(/^3DMOVE\s+(.+)$/i);
+ if(moveCommand){var a=moveCommand[1].trim().split(/[\s;]+/);if(a.length!==3||a.some(v=>!/^[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(v)))return text('Uso: 3DMOVE dx dy dz (metros)');cad3dMoveXYZ(...a.map(v=>Number(v.replace(',','.'))));return;}
+ var mirrorCommand=raw.match(/^MIRROR3D\s+([XYZ])\s+([-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+))(?:\s+(COPY|REPLACE))?$/i);
+ if(mirrorCommand){cad3dMirrorSelection(mirrorCommand[1].toLowerCase(),Number(mirrorCommand[2].replace(',','.')),String(mirrorCommand[3]||'COPY').toUpperCase()!=='REPLACE');return;}
  if(cad3dViewAlias(raw))return;
  if(!raw){
   if(['line','polyline'].includes(placing)){cad3dFinishPolyline();return;}
@@ -11120,7 +11166,9 @@ function action(a,presetId){
  if(['voidextrude','extrusionvacia','vacio'].includes(a)){cad3dVoidSelection();return true;}
  if(['slice','cortesolido'].includes(a)){cad3dSliceSelection();return true;}
  if(['shell','vaciado','vaciar'].includes(a)){cad3dShellSelection();return true;}
- if(a==='extrudeface'){setPlacement('extrudeface');return true;}
+ if(['extrudeface','presspull','offsetface'].includes(a)){setPlacement('extrudeface');text(a.toUpperCase()+' · BOX: indicá distancia en Height (m) y elegí una cara');return true;}
+ if(a==='3dmove'){text('Uso: 3DMOVE dx dy dz (metros)');return true;}
+ if(a==='mirror3d'){text('Uso: MIRROR3D X|Y|Z coordenada [COPY|REPLACE]');return true;}
  if(['box','sphere','cylinder','cone','dist','floor','line','polyline','rectangle','ellipse','roundrect','circle','arc'].includes(a)||Object.prototype.hasOwnProperty.call(ARCH_STYLES,a)){
   if(!renderer&&!fallbackCanvas)text('Todavía se está iniciando el visor 3D');
   else{
