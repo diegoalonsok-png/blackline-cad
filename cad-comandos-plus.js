@@ -142,6 +142,124 @@ function dimSeries(kind){
 reg(['DIMCONTINUE','DCO','ACOCONT','COTACONTINUA'],()=>dimSeries('ACOCONT'));
 reg(['DIMBASELINE','DBA','ACOLINEABASE','COTABASE'],()=>dimSeries('ACOLINEABASE'));
 
+
+/* ---------- COTAS AUTOMÁTICAS DE SELECCIÓN ---------- */
+// Pure geometry: drawing units in, native editable DIMENSION entities out.
+// Explicit room contours or verified wall faces only; never infer rooms from furniture.
+function autoDimMode(raw){
+ const q=String(raw||'').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s_-]+/g,'');
+ if(/^(?:DIMEXT|COTASEXT|COTASEXTERIORES|DIMENSIONEXTERIOR|EXTERIORDIMENSIONS)$/.test(q))return 'exterior';
+ if(/^(?:DIMINT|COTASINT|COTASINTERIORES|DIMENSIONINTERIOR|INTERIORDIMENSIONS)$/.test(q))return 'interior';
+ if(/^(?:DIMAUTO|AUTODIM|AUTODIMENSION|COTAAUTO|COTAS|COTAR|ACOTAR|DIMENSION|DIMENSIONS|DIMENCION|COTASAMBAS|COTASCOMPLETAS|COTASAUTOMATICAS|COTARPLANTA|COTARSELECCION)$/.test(q))return 'both';
+ return null;
+}
+function autoDimGeometry(rows,k,mode,opts={}){
+ if(!Number.isFinite(k)||k<=0||!['exterior','interior','both'].includes(mode))throw Error('Unidades o modo inválidos.');
+ if(!Array.isArray(rows)||rows.length>12000)throw Error('Selección demasiado grande.');
+ const eps=.002*k,min=1*k,step=Math.max(.35*k,Number(opts.textHeight||0)*3),result=[],segments=[],contours=[],all=[],walls=[];
+ const point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+ const box=pts=>({minX:Math.min(...pts.map(p=>p.x)),maxX:Math.max(...pts.map(p=>p.x)),minY:Math.min(...pts.map(p=>p.y)),maxY:Math.max(...pts.map(p=>p.y))});
+ const valid=b=>b&&[b.minX,b.maxX,b.minY,b.maxY].every(Number.isFinite)&&b.maxX-b.minX>eps&&b.maxY-b.minY>eps;
+ const corners=b=>[P(b.minX,b.minY),P(b.maxX,b.minY),P(b.maxX,b.maxY),P(b.minX,b.maxY)];
+ const addSeg=(a,b)=>{if(!point(a)||!point(b))return;if(Math.abs(a.y-b.y)<=eps&&Math.abs(a.x-b.x)>eps)segments.push({h:true,c:(a.y+b.y)/2,lo:Math.min(a.x,b.x),hi:Math.max(a.x,b.x)});else if(Math.abs(a.x-b.x)<=eps&&Math.abs(a.y-b.y)>eps)segments.push({h:false,c:(a.x+b.x)/2,lo:Math.min(a.y,b.y),hi:Math.max(a.y,b.y)});};
+ const isRect=pts=>pts.length===4&&pts.every((p,i)=>{const q=pts[(i+1)%4];return (Math.abs(p.x-q.x)<=eps)!==(Math.abs(p.y-q.y)<=eps)})&&valid(box(pts))&&new Set(pts.map(p=>Math.round(p.x/eps)+','+Math.round(p.y/eps))).size===4;
+ for(const row of rows){
+  const e=row.entity||row,b=row.bounds,layer=String(row.layerName||'').toUpperCase();
+  if(e.cadHidden||['dimension','text','mtext','hatch','point','leader'].includes(e.type))continue;
+  const isWall=!!e.wall2d||/(?:^|[^A-Z])(?:WALLS?|MUROS?|PAREDES?|TABIQ(?:UE|UES)?|MURS?)(?:[^A-Z]|$)/.test(layer);
+  const isRoom=/(?:^|[^A-Z])(?:ROOMS?|AMBIENTES?|ESPACIOS?|SPACES?)(?:[^A-Z]|$)/.test(layer);
+  const skip=/(?:FURNITURE|FIXTURES|MOBILIARIO|MUEBLES|SANITARIOS|ABERTURAS|OPENINGS|DOORS|WINDOWS|PUERTAS|VENTANAS|COTAS|DIMENSION)/.test(layer);
+  if(skip&&!isWall&&!isRoom)continue;
+  let pts=e.type==='rect'&&valid(b)?corners(b):e.type==='polyline'&&e.closed&&Array.isArray(e.pts)&&!e.splineFit&&!e.bulge&&!e.bulges?.some(v=>v!==0)&&e.pts.every(p=>point(p)&&!p.bulge)?e.pts.slice():null;
+  if(pts&&pts.length>4&&Math.hypot(pts[0].x-pts.at(-1).x,pts[0].y-pts.at(-1).y)<=eps)pts.pop();
+  if(e.type==='line'&&point(e.a)&&point(e.b)){all.push(e.a,e.b);if(isWall){walls.push(e.a,e.b);addSeg(e.a,e.b)}}
+  else if(pts&&pts.length>=3){all.push(...pts);if(isWall){walls.push(...pts);pts.forEach((p,i)=>addSeg(p,pts[(i+1)%pts.length]))}if(isRoom&&isRect(pts))contours.push(box(pts));}
+  else if(e.type==='blockRef'&&valid(b)){all.push(...corners(b));if(isWall)walls.push(...corners(b));}
+ }
+ const source=walls.length?walls:all;
+ if(!source.length)throw Error('Seleccioná muros, un perímetro o una planta CAD.');
+ const outer=box(source);
+ if(!valid(outer))throw Error('La selección no tiene una envolvente 2D válida.');
+ const make=(a,b,p,mode,kind)=>({type:'dimension',a,b,p,mode,autoDimensionKind:kind});
+ if(mode!=='interior'){
+  const {minX:x,maxX:X,minY:y,maxY:Y}=outer;
+  result.push(make(P(x,y),P(X,y),P((x+X)/2,y-step*2),'horizontal','exterior'),make(P(x,y),P(x,Y),P(x-step*2,(y+Y)/2),'vertical','exterior'));
+ }
+ // Merge collinear wall coverage, allowing no fabricated door gaps in untagged DWG.
+ const axes=h=>{
+  const list=segments.filter(s=>s.h===h).sort((a,b)=>a.c-b.c),groups=[];
+  for(const s of list){let g=groups.at(-1);if(!g||Math.abs(g.c-s.c)>eps){g={c:s.c,r:[]};groups.push(g)}g.r.push([s.lo,s.hi]);}
+  for(const g of groups){g.r.sort((a,b)=>a[0]-b[0]);const merged=[];for(const r of g.r){const a=merged.at(-1);if(a&&r[0]<=a[1]+eps)a[1]=Math.max(a[1],r[1]);else merged.push(r.slice())}g.r=merged}
+  return groups;
+ };
+ const H=axes(true),V=axes(false);
+ const covers=(g,lo,hi)=>g&&g.r.some(r=>r[0]<=lo+eps&&r[1]>=hi-eps);
+ const support=(g,lo,hi)=>g?g.r.reduce((n,r)=>n+Math.max(0,Math.min(hi,r[1])-Math.max(lo,r[0])),0)/(hi-lo):0;
+ const near=(groups,v)=>groups.find(g=>Math.abs(g.c-v)<=eps);
+ const rooms=[];
+ const pushRoom=b=>{if(!valid(b)||b.maxX-b.minX<min||b.maxY-b.minY<min)return;if(rooms.some(r=>['minX','maxX','minY','maxY'].every(k=>Math.abs(r[k]-b[k])<=eps)))return;rooms.push(b)};
+ if(mode!=='exterior'){
+  for(const b of contours)pushRoom(b);
+  // Stored ARQASSIST clear dimensions must still agree with current wall faces.
+  for(const b of opts.rooms||[]){
+   if(!valid(b))continue;const {minX:x,maxX:X,minY:y,maxY:Y}=b;
+   if([support(near(H,y),x,X),support(near(H,Y),x,X),support(near(V,x),y,Y),support(near(V,X),y,Y)].every(v=>v>=.55))pushRoom(b);
+  }
+  // Find small, fully enclosed orthogonal cells from explicitly identified wall faces.
+  // Limit work on imported plans; no assumptions about door gaps or unlabeled furniture.
+  if(H.length<=45&&V.length<=45){
+   const candidates=[];
+   for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++){
+    const x=V[i].c,X=V[j].c;if(X-x<min)continue;
+    const hs=H.filter(g=>covers(g,x,X));
+    for(let a=0;a<hs.length;a++)for(let b=a+1;b<hs.length;b++){
+     const y=hs[a].c,Y=hs[b].c;if(Y-y<min||!covers(V[i],y,Y)||!covers(V[j],y,Y))continue;
+     if(hs.slice(a+1,b).some(g=>covers(g,x,X))||V.slice(i+1,j).some(g=>covers(g,y,Y)))continue;
+     candidates.push({minX:x,maxX:X,minY:y,maxY:Y});if(candidates.length>250)break;
+    }
+    if(candidates.length>250)break;
+   }
+   const area=b=>(b.maxX-b.minX)*(b.maxY-b.minY);
+   const overlap=(a,b)=>Math.min(a.maxX,b.maxX)-Math.max(a.minX,b.minX)>eps&&Math.min(a.maxY,b.maxY)-Math.max(a.minY,b.minY)>eps;
+   candidates.sort((a,b)=>area(a)-area(b));
+   for(const b of candidates){if(rooms.length>=100)break;if(!rooms.some(r=>overlap(r,b)))pushRoom(b)}
+  }
+  for(const b of rooms){
+   const {minX:x,maxX:X,minY:y,maxY:Y}=b,dy=Math.min(step,(Y-y)*.25),dx=Math.min(step,(X-x)*.25);
+   result.push(make(P(x,y),P(X,y),P((x+X)/2,y+dy),'horizontal','interior'),make(P(x,y),P(x,Y),P(x+dx,(y+Y)/2),'vertical','interior'));
+  }
+ }
+ return {dimensions:result,roomCount:rooms.length,exteriorBasis:walls.length?'wall-faces':'selected-geometry',warning:mode!=='exterior'&&!rooms.length?'No se identificaron ambientes cerrados verificables. En DWG, seleccioná muros identificados por capa o contornos de ambientes.':''};
+}
+function runAutoDimensions(mode){
+ const st=S(),selection=sel();
+ if(st.tool!=='select'||st.stage?.length)return CORE.toast('Terminá el comando actual antes de acotar.');
+ if(!selection.length)return CORE.toast('Seleccioná una planta o sus muros antes de acotar.');
+ try{
+  const k=f(),rows=selection.map(entity=>({entity,bounds:CORE.boundsEntity(entity),layerName:CORE.layerFor(entity)?.name||''}));
+  const rooms=[],batches=new Set(selection.map(e=>e.arqBatch).filter(Boolean));
+  for(const batch of batches){
+   const m=st.entities.find(e=>e.arqBatch===batch&&e.arqPlan)?.arqPlan;
+   if(!m?.origin||m.unit!==st.unit||!Array.isArray(m.rooms))continue;
+   for(const r of m.rooms){if(!Array.isArray(r.clearBounds)||r.clearBounds.length!==4)continue;const [x,y,w,d]=r.clearBounds;rooms.push({minX:m.origin.x+x*k,minY:m.origin.y+y*k,maxX:m.origin.x+(x+w)*k,maxY:m.origin.y+(y+d)*k})}
+  }
+  const style=st.dimStyles?.[st.activeDimStyle]||{},plan=autoDimGeometry(rows,k,mode,{rooms,textHeight:style.textHeight||style.height});
+  if(!plan.dimensions.length)return CORE.toast(plan.warning||'No se encontraron cotas verificables.');
+  const equal=(a,b)=>a&&b&&Math.hypot(a.x-b.x,a.y-b.y)<=.002*k;
+  const existing=st.entities.filter(e=>e.type==='dimension');
+  const fresh=plan.dimensions.filter(d=>!existing.some(e=>e.mode===d.mode&&((equal(e.a,d.a)&&equal(e.b,d.b))||(equal(e.b,d.a)&&equal(e.a,d.b)))&&equal(e.p,d.p)));
+  if(!fresh.length)return CORE.toast('Las cotas ya existen. '+plan.warning);
+  let layer=layerByName('DIMENSIONS')||layerByName('COTAS');
+  if(layer&&(layer.locked||layer.visible===false))return CORE.toast('Desbloqueá y mostrá la capa de cotas.');
+  CORE.saveHistory();
+  if(!layer){layer={id:'autodim-'+CORE.nextId(),name:'DIMENSIONS',color:'#a5d7e8',visible:true,locked:false,width:.13,linetype:'CONTINUOUS'};st.layers.push(layer)}
+  for(const d of fresh)add({...d,layer:layer.id,style:JSON.parse(JSON.stringify(style)),dimStyleName:st.activeDimStyle||''});
+  CORE.updateAll();CORE.toast('DIMAUTO · '+fresh.length+' cotas editables · '+plan.roomCount+' ambientes. '+(plan.exteriorBasis==='selected-geometry'&&mode!=='interior'?'Exterior = envolvente de selección. ':'')+plan.warning);
+ }catch(e){CORE.toast('DIMAUTO: '+e.message)}
+}
+for(const names of [['DIMEXT','COTASEXT','COTASEXTERIORES','COTAS EXTERIORES','EXTERIOR DIMENSIONS'],['DIMINT','COTASINT','COTASINTERIORES','COTAS INTERIORES','INTERIOR DIMENSIONS'],['DIMAUTO','AUTODIM','AUTODIMENSION','AUTO DIMENSION','COTAAUTO','COTAS','COTAR','ACOTAR','DIMENSION','DIMENSIONS','DIMENCION','COTASAMBAS','COTAS AMBAS','COTASCOMPLETAS','COTAS COMPLETAS','COTAS AUTOMATICAS','COTAR PLANTA','COTAR SELECCION']])reg(names,()=>runAutoDimensions(autoDimMode(names[0])));
+window.CAD2D_AUTO_DIM=Object.freeze({mode:autoDimMode,run:runAutoDimensions,geometry:autoDimGeometry});
+
 /* ---------- SPLINE (curva suave por puntos, guardada como polilínea editable) ---------- */
 function catmull(pts,closed=false,seg=12){
  if(pts.length<3)return pts.slice();
