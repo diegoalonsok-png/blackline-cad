@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use CAD2D3D BIM by Blackline in teaching or research, please cite the software and record the tested revision and access date."
+title: "CAD2D3D BIM by Blackline"
+type: software
+authors:
+  - family-names: "Kurilo"
+    given-names: "Diego"
+url: "https://blackline-cad.org/"
+repository-code: "https://github.com/diegoalonsok-png/blackline-cad"
+abstract: "Browser-based architectural CAD for technical drafting, 3D modelling and BIM workflows. Core drafting is free; Pro features follow the current plan. IFC4 exchange is limited and requires validation before professional use."
+keywords:
+  - architectural design
+  - computer-aided design
+  - BIM
+  - technical drawing
+  - architectural education
+  - DXF
+  - IFC
