@@ -17,3 +17,12 @@ test('reference DXFs import as CAD entities and retain individually editable doo
 test('gallery adds references to the editable house results and excludes them from verified area filters',()=>{
  const s=fs.readFileSync('cad-block-browser.js','utf8');assert.match(s,/async function referenceDxfHouses\(target,typ\)/);assert.match(s,/if\(target\)return \[\]/);assert.match(s,/reference\.concat\(\(await userCadIndex\(\)\)/);
 });
+
+test('incomplete references are held out of the public gallery without deleting source CAD',()=>{
+ const s=fs.readFileSync('cad-block-browser.js','utf8');
+ const gate=new Function(s.slice(s.indexOf(' function referenceDxfApproved'),s.indexOf(' async function referenceDxfHouses'))+';return referenceDxfApproved')();
+ assert.ok(rows.every(x=>!gate(x)&&x.status==='needs-redraw'));
+ const approved={status:'ready',review:{wallJoins:true,openingCompleteness:true,fixtureFidelity:true,sourceComparison:true,approved:true}};
+ assert.equal(gate(approved),true);assert.equal(gate({...approved,review:{...approved.review,wallJoins:false}}),false);
+ assert.match(s,/rows\.filter\(x=>referenceDxfApproved\(x\)/);
+});

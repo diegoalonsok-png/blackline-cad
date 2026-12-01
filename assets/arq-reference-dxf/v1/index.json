@@ -12,7 +12,16 @@
     "scaleNote": "Provisional scale from readable dimension or architectural reference; verify",
     "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
     "dxf": "assets/arq-reference-dxf/v1/ref-20261201-01.dxf",
-    "preview": "assets/arq-reference-dxf/v1/ref-20261201-01.svg"
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-01.svg",
+    "status": "needs-redraw",
+    "review": {
+      "wallJoins": false,
+      "openingCompleteness": false,
+      "fixtureFidelity": false,
+      "sourceComparison": false,
+      "approved": false
+    },
+    "reviewNote": "Excluded from public gallery pending complete architectural redraw and comparison with supplied reference."
   },
   {
     "id": "ref-20261201-02",
@@ -28,7 +37,16 @@
     "scaleNote": "Provisional scale from readable dimension or architectural reference; verify",
     "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
     "dxf": "assets/arq-reference-dxf/v1/ref-20261201-02.dxf",
-    "preview": "assets/arq-reference-dxf/v1/ref-20261201-02.svg"
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-02.svg",
+    "status": "needs-redraw",
+    "review": {
+      "wallJoins": false,
+      "openingCompleteness": false,
+      "fixtureFidelity": false,
+      "sourceComparison": false,
+      "approved": false
+    },
+    "reviewNote": "Excluded from public gallery pending complete architectural redraw and comparison with supplied reference."
   },
   {
     "id": "ref-20261201-03",
@@ -44,7 +62,16 @@
     "scaleNote": "Provisional scale from readable dimension or architectural reference; verify",
     "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
     "dxf": "assets/arq-reference-dxf/v1/ref-20261201-03.dxf",
-    "preview": "assets/arq-reference-dxf/v1/ref-20261201-03.svg"
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-03.svg",
+    "status": "needs-redraw",
+    "review": {
+      "wallJoins": false,
+      "openingCompleteness": false,
+      "fixtureFidelity": false,
+      "sourceComparison": false,
+      "approved": false
+    },
+    "reviewNote": "Excluded from public gallery pending complete architectural redraw and comparison with supplied reference."
   },
   {
     "id": "ref-20261201-04",
@@ -61,7 +88,16 @@
     "scaleNote": "Provisional scale from readable dimension or architectural reference; verify",
     "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
     "dxf": "assets/arq-reference-dxf/v1/ref-20261201-04.dxf",
-    "preview": "assets/arq-reference-dxf/v1/ref-20261201-04.svg"
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-04.svg",
+    "status": "needs-redraw",
+    "review": {
+      "wallJoins": false,
+      "openingCompleteness": false,
+      "fixtureFidelity": false,
+      "sourceComparison": false,
+      "approved": false
+    },
+    "reviewNote": "Excluded from public gallery pending complete architectural redraw and comparison with supplied reference."
   },
   {
     "id": "ref-20261201-05",
@@ -76,7 +112,16 @@
     "scaleNote": "Scale derived from 9.80 m overall dimension",
     "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
     "dxf": "assets/arq-reference-dxf/v1/ref-20261201-05.dxf",
-    "preview": "assets/arq-reference-dxf/v1/ref-20261201-05.svg"
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-05.svg",
+    "status": "needs-redraw",
+    "review": {
+      "wallJoins": false,
+      "openingCompleteness": false,
+      "fixtureFidelity": false,
+      "sourceComparison": false,
+      "approved": false
+    },
+    "reviewNote": "Excluded from public gallery pending complete architectural redraw and comparison with supplied reference."
   },
   {
     "id": "ref-20261201-06",
@@ -92,7 +137,16 @@
     "scaleNote": "Provisional scale from readable dimension or architectural reference; verify",
     "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
     "dxf": "assets/arq-reference-dxf/v1/ref-20261201-06.dxf",
-    "preview": "assets/arq-reference-dxf/v1/ref-20261201-06.svg"
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-06.svg",
+    "status": "needs-redraw",
+    "review": {
+      "wallJoins": false,
+      "openingCompleteness": false,
+      "fixtureFidelity": false,
+      "sourceComparison": false,
+      "approved": false
+    },
+    "reviewNote": "Excluded from public gallery pending complete architectural redraw and comparison with supplied reference."
   },
   {
     "id": "ref-20261201-07",
@@ -107,7 +161,16 @@
     "scaleNote": "Scale derived from indicated 10 m lot width",
     "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
     "dxf": "assets/arq-reference-dxf/v1/ref-20261201-07.dxf",
-    "preview": "assets/arq-reference-dxf/v1/ref-20261201-07.svg"
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-07.svg",
+    "status": "needs-redraw",
+    "review": {
+      "wallJoins": false,
+      "openingCompleteness": false,
+      "fixtureFidelity": false,
+      "sourceComparison": false,
+      "approved": false
+    },
+    "reviewNote": "Excluded from public gallery pending complete architectural redraw and comparison with supplied reference."
   },
   {
     "id": "ref-20261201-08",
@@ -123,7 +186,16 @@
     "scaleNote": "Provisional scale from readable dimension or architectural reference; verify",
     "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
     "dxf": "assets/arq-reference-dxf/v1/ref-20261201-08.dxf",
-    "preview": "assets/arq-reference-dxf/v1/ref-20261201-08.svg"
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-08.svg",
+    "status": "needs-redraw",
+    "review": {
+      "wallJoins": false,
+      "openingCompleteness": false,
+      "fixtureFidelity": false,
+      "sourceComparison": false,
+      "approved": false
+    },
+    "reviewNote": "Excluded from public gallery pending complete architectural redraw and comparison with supplied reference."
   },
   {
     "id": "ref-20261201-09",
@@ -140,7 +212,16 @@
     "scaleNote": "Provisional scale from readable dimension or architectural reference; verify",
     "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
     "dxf": "assets/arq-reference-dxf/v1/ref-20261201-09.dxf",
-    "preview": "assets/arq-reference-dxf/v1/ref-20261201-09.svg"
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-09.svg",
+    "status": "needs-redraw",
+    "review": {
+      "wallJoins": false,
+      "openingCompleteness": false,
+      "fixtureFidelity": false,
+      "sourceComparison": false,
+      "approved": false
+    },
+    "reviewNote": "Excluded from public gallery pending complete architectural redraw and comparison with supplied reference."
   },
   {
     "id": "ref-20261201-10",
@@ -155,6 +236,15 @@
     "scaleNote": "Scale derived from indicated 10 m lot width",
     "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
     "dxf": "assets/arq-reference-dxf/v1/ref-20261201-10.dxf",
-    "preview": "assets/arq-reference-dxf/v1/ref-20261201-10.svg"
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-10.svg",
+    "status": "needs-redraw",
+    "review": {
+      "wallJoins": false,
+      "openingCompleteness": false,
+      "fixtureFidelity": false,
+      "sourceComparison": false,
+      "approved": false
+    },
+    "reviewNote": "Excluded from public gallery pending complete architectural redraw and comparison with supplied reference."
   }
 ]

@@ -781,12 +781,13 @@
  function houseAreaMatch(item,target){return !target||(Number.isFinite(item.area)&&Math.abs(item.area-target)<=Math.max(5,target*.08));}
  function houseAreaSort(a,b){return (Number.isFinite(a.area)?a.area:Infinity)-(Number.isFinite(b.area)?b.area:Infinity)||String(a.title||'').localeCompare(String(b.title||''));}
 
+ function referenceDxfApproved(x){return x?.status==='ready'&&['wallJoins','openingCompleteness','fixtureFidelity','sourceComparison','approved'].every(k=>x.review?.[k]===true);}
  async function referenceDxfHouses(target,typ){
   if(target)return []; // no verified built area on these reference reconstructions
   const root=new URL('./',document.baseURI);
-  try{const r=await fetch(new URL('assets/arq-reference-dxf/v1/index.json?v=20261201',root));if(!r.ok)return [];
+  try{const r=await fetch(new URL('assets/arq-reference-dxf/v1/index.json?v=20261201-review-hold',root));if(!r.ok)return [];
    const rows=await r.json();if(!Array.isArray(rows))return [];
-   return rows.filter(x=>/^ref-20261201-\d{2}$/.test(x.id)&&x.dxf==='assets/arq-reference-dxf/v1/'+x.id+'.dxf'&&x.preview==='assets/arq-reference-dxf/v1/'+x.id+'.svg'&&(!typ||typologyMatch(x,typ))).map(x=>({title:x.name+' · '+T('estimated scale','escala estimada'),category:'house',typologies:x.typologies,area:null,areaBasis:x.area_basis,thumb:new URL(x.preview,root).href,cadUrl:new URL(x.dxf,root).href,source:new URL(x.dxf,root).href,license:T('User supplied reference · editable preliminary DXF','Referencia aportada · DXF preliminar editable'),roomCad:true,local:true,floorPlan:true,drawingType:'floor-plan'}));
+   return rows.filter(x=>referenceDxfApproved(x)&&/^ref-20261201-\d{2}$/.test(x.id)&&x.dxf==='assets/arq-reference-dxf/v1/'+x.id+'.dxf'&&x.preview==='assets/arq-reference-dxf/v1/'+x.id+'.svg'&&(!typ||typologyMatch(x,typ))).map(x=>({title:x.name+' · '+T('estimated scale','escala estimada'),category:'house',typologies:x.typologies,area:null,areaBasis:x.area_basis,thumb:new URL(x.preview,root).href,cadUrl:new URL(x.dxf,root).href,source:new URL(x.dxf,root).href,license:T('User supplied reference · editable preliminary DXF','Referencia aportada · DXF preliminar editable'),roomCad:true,local:true,floorPlan:true,drawingType:'floor-plan'}));
   }catch(e){return []}
  }
  async function uploadedHousePreviews(target,typ=null){const root=new URL('./',document.baseURI);const reference=await referenceDxfHouses(target,typ);return reference.concat((await userCadIndex()).filter(x=>uploadedIsFloorPlan(x)&&/^(house|houses|casa|casas|vivienda|viviendas|house plans)$/.test(ucNorm(x.category))).filter(x=>!typ||typologyMatch(x,typ)).map(x=>({title:x.name||x.id,category:x.category,typology:x.typology,typologies:x.typologies,projectId:x.project_id,level:x.level,area:uploadedArea(x),areaBasis:x.area_basis,areaGroup:x.area_group,floorPlan:true,drawingType:'floor-plan',thumb:new URL(x.preview,root).href,cadUrl:new URL(x.dxf,root).href,source:new URL(x.dxf,root).href,license:T('Editable DXF','DXF editable'),roomCad:true,local:true})).filter(x=>houseAreaMatch(x,target)).sort(houseAreaSort));}
