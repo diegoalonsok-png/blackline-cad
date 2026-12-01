@@ -105,7 +105,7 @@ function scheduleMaterials(rows){
  function add(r,material,basis,unit,qty,part){
  const key=JSON.stringify([r.level,r.class,material,basis,unit,part]);
  if(!out.has(key))out.set(key,{level:r.level,class:r.class,material,basis,unit,part,count:0,measured:0,unmeasured:0,quantity:null});
- const g=out.get(key);g.count++;if(typeof qty==='number'&&Number.isFinite(qty)&&qty>0){g.measured++;g.quantity=(g.quantity??0)+qty;}else g.unmeasured++;
+ const g=out.get(key);g.count++;if(typeof qty==='number'&&Number.isFinite(qty)&&qty>0){g.measured++;if(!g.quantityOverflow){const next=(g.quantity??0)+qty;if(Number.isFinite(next))g.quantity=next;else{g.quantity=null;g.quantityOverflow=true;}}}else g.unmeasured++;
  }
  for(const r of rows){
  if(r.class==='Space')continue;
@@ -158,7 +158,7 @@ function download(data,ext,mime){const blob=new Blob([data],{type:mime});const u
 let costModulePromise=null;
 function openCost(){if(core.blockEdit?.())return core.toast('Close block editor before BIM 5D');if(root.BlacklineBIM5D)return root.BlacklineBIM5D.open(scheduleMaterials(rows()),core.state.file,scheduleCSV);
  if(costModulePromise)return;
- const script=document.createElement('script');script.src='cad-bim-5d.js?v=20261201-v2';
+ const script=document.createElement('script');script.src='cad-bim-5d.js?v=20261201-v3';
  costModulePromise=new Promise((resolve,reject)=>{script.onload=()=>root.BlacklineBIM5D?resolve():reject(Error('BIM 5D initialization failed'));script.onerror=()=>reject(Error('BIM 5D unavailable'));document.head.append(script);});
  costModulePromise.then(()=>root.BlacklineBIM5D.open(scheduleMaterials(rows()),core.state.file,scheduleCSV)).catch(e=>{script.remove();core.toast(e.message);}).finally(()=>{costModulePromise=null;});
 }
