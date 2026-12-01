@@ -112,5 +112,49 @@ function advancedSolidOps(){
  }
  return {loft,sweep};
 }
-root.CAD3DSolidOps={boolean,revolve,volume,boxShell,...advancedSolidOps()};
+
+// Closed box-edge treatment, with exact planar chamfers or a tessellated round.
+// All twelve edges; local origin matches native BOX (center XY, base Z).
+function boxEdges(w,d,h,r,mode){
+ if(![w,d,h,r].every(Number.isFinite)||Math.min(w,d,h)<.01||r<.001||r>=Math.min(w,d,h)/2-1e-7||!['fillet','chamfer'].includes(mode))throw Error('Radio/distancia incompatible con BOX');
+ const half=[w/2,d/2,h/2],inner=half.map(v=>v-r),out=[];
+ function face(points,normal){
+  for(let i=1;i<points.length-1;i++){
+   let a=points[0],b=points[i],c=points[i+1];
+   const n=cross(sub(b,a),sub(c,a));if(Math.hypot(...n)<1e-14)throw Error('Cara degenerada');
+   if(dot(n,normal)<0)[b,c]=[c,b];
+   for(const p of [a,b,c])out.push(p[0],p[1],p[2]+half[2]);
+  }
+ }
+ const axes=[0,1,2],signs=[-1,1];
+ function v(ijk){return ijk.map((x,i)=>x*inner[i]);}
+ if(mode==='chamfer'){
+  // 6 planar faces, 12 edge facets and 8 triangular corner facets.
+  for(const a of axes)for(const sa of signs){
+   const [b,c]=axes.filter(i=>i!==a),p=[];
+   for(const [sb,sc] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const q=[0,0,0];q[a]=sa*half[a];q[b]=sb*inner[b];q[c]=sc*inner[c];p.push(q);}
+   const n=[0,0,0];n[a]=sa;face(p,n);
+  }
+  for(const a of axes)for(const b of axes.filter(i=>i>a))for(const sa of signs)for(const sb of signs){
+   const c=axes.find(i=>i!==a&&i!==b),p=[];
+   for(const [end,outer] of [[-1,a],[1,a],[1,b],[-1,b]]){const q=[0,0,0];q[a]=sa*(outer===a?half[a]:inner[a]);q[b]=sb*(outer===b?half[b]:inner[b]);q[c]=end*inner[c];p.push(q);}
+   const n=[0,0,0];n[a]=sa;n[b]=sb;face(p,n);
+  }
+  for(const sx of signs)for(const sy of signs)for(const sz of signs){const s=[sx,sy,sz];face(axes.map(a=>{const q=v(s);q[a]=s[a]*half[a];return q}),s);}
+ }else{
+  // Project shared cube-face grid onto the rounded Minkowski box.
+  // Identical grid positions on adjacent faces produce watertight seams.
+  const grid=half.map((a,k)=>{const b=inner[k],n=8,lo=Array.from({length:n+1},(_,i)=>-a+(a-b)*i/n);lo[n]=-b;return lo.concat([b],lo.slice(0,-1).reverse().map(x=>-x));});
+  function rounded(p){const q=p.map((v,i)=>Math.max(-inner[i],Math.min(inner[i],v))),d=sub(p,q),l=Math.hypot(...d);return q.map((v,i)=>v+r*d[i]/l);}
+  for(const a of axes)for(const sign of signs){
+   const [b,c]=axes.filter(i=>i!==a),n=[0,0,0];n[a]=sign;
+   function p(i,j){const q=[0,0,0];q[a]=sign*half[a];q[b]=grid[b][i];q[c]=grid[c][j];return rounded(q);}
+   for(let i=0;i<grid[b].length-1;i++)for(let j=0;j<grid[c].length-1;j++)face([p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)],n);
+  }
+ }
+ const vol=volume(out);
+ if(out.length>MAX||!out.every(Number.isFinite)||!(vol>0&&vol<w*d*h))throw Error('Tratamiento de aristas: volumen inválido');
+ return out;
+}
+root.CAD3DSolidOps={boolean,revolve,volume,boxShell,boxEdges,...advancedSolidOps()};
 })(globalThis);
