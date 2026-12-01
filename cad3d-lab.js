@@ -6458,8 +6458,12 @@ function fallbackDraw(){
   }else if(rec.type==='slab'&&rec.slabPolyHoles?.length){
    cad3dFallbackSlabHoles(projection,rec);
   }else if(rec.type==='wall'||rec.type==='slab'){
-   architectureParts(rec,function(w,d,h,x,y,z,color,slope){
-    fallbackBox(projection,rec,w,d,h,x,y,z,'#'+color.toString(16).padStart(6,'0'),slope);
+   architectureParts(rec,function(w,d,h,x,y,z,color,slope,id,motion,shape){
+    if(!shape){fallbackBox(projection,rec,w,d,h,x,y,z,'#'+color.toString(16).padStart(6,'0'),slope);return;}
+    const ang=(rec.rot||0)*Math.PI/180,c=Math.cos(ang),sn=Math.sin(ang);
+    const project=(p,side)=>projection(rec.x+(x+p[0])*c-(y+side*d/2)*sn,rec.y+(x+p[0])*sn+(y+side*d/2)*c,(rec.z||0)+z+p[1]);
+    ctx.save();ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.strokeStyle='#75818a';ctx.lineWidth=.7;ctx.globalAlpha=color===0x4d8297?.3:1;
+    for(const side of [-1,1]){ctx.beginPath();for(const loop of [shape.outer,...shape.holes]){loop.forEach((p,i)=>{const a=project(p,side);if(i)ctx.lineTo(a.x,a.y);else ctx.moveTo(a.x,a.y)});ctx.closePath();}if(!wire)ctx.fill('evenodd');ctx.stroke();}ctx.restore();
    });
   }else if(wire&&rec.type==='block3d'&&(rec.detailSpec||CAD3D_COMPONENTS[rec.blockId])?.parts){
    var def=rec.detailSpec||CAD3D_COMPONENTS[rec.blockId],sx=rec.w/def.w,sy=rec.d/def.d,sz=rec.h/def.h;
@@ -7332,8 +7336,8 @@ function cad3dFallbackSurfaceHit(rec,projection,x,y){
  if(rec.type==='stair')return box(rec.w,rec.d,rec.h,0,0,0,0);
  if(rec.type==='railing')return box(rec.w,Math.max(.08,rec.d),rec.h+Math.max(0,rec.railRise||0),0,0,0,0);
  if(rec.type==='wall'||rec.type==='slab'){
-  var hit=false;architectureParts(rec,function(w,d,h,ox,oy,oz,color,slope){
-   if(!hit)hit=box(w,d,h,ox,oy,oz,slope);
+  var hit=false;architectureParts(rec,function(w,d,h,ox,oy,oz,color,slope,id,motion,shape){
+   if(!hit&&!shape)hit=box(w,d,h,ox,oy,oz,slope);
   });return hit;
  }
  if(rec.type==='sphere'){
@@ -8370,7 +8374,7 @@ function architectureParts(r,part){
   var opening=o.source;
   function carpPart(w,d,h,x,y,z,color,slope,motion){part(w,d,h,x,y,z,color,slope,opening.id,motion);}
   if(opening.kind==='opening'||opening.styleId==='open-door')return;
-  if(opening.kind==='window'&&/^bl-curved-(?:round|oval)-/.test(opening.styleId||'')){cad3dCurvedOpeningParts(part,o,thickness,color);return;}
+  if(opening.kind==='window'&&/^bl-curved-(?:round|oval)-/.test(opening.styleId||'')){cad3dCurvedOpeningParts(part,o,thickness,0xaab0b5);return;}
   var x=(o.left+o.right)/2,w=o.right-o.left,h=o.top-o.bottom,z=o.bottom;
   var frame=Math.min(.055,w/4,h/4);
   var cfg=typeof cad3DOpeningConfig==='function'?cad3DOpeningConfig(opening):
