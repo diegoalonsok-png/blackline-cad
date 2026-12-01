@@ -1,0 +1,160 @@
+[
+  {
+    "id": "ref-20261201-01",
+    "name": "Vivienda en L · tres dormitorios y galería",
+    "category": "house",
+    "typologies": [
+      "casa-l",
+      "una-planta"
+    ],
+    "area": null,
+    "area_basis": "unverified-image-scale",
+    "scaleNote": "Provisional scale from readable dimension or architectural reference; verify",
+    "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
+    "dxf": "assets/arq-reference-dxf/v1/ref-20261201-01.dxf",
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-01.svg"
+  },
+  {
+    "id": "ref-20261201-02",
+    "name": "Vivienda en L · tres dormitorios y terraza",
+    "category": "house",
+    "typologies": [
+      "casa-l",
+      "una-planta",
+      "casa-terraza"
+    ],
+    "area": null,
+    "area_basis": "unverified-image-scale",
+    "scaleNote": "Provisional scale from readable dimension or architectural reference; verify",
+    "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
+    "dxf": "assets/arq-reference-dxf/v1/ref-20261201-02.dxf",
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-02.svg"
+  },
+  {
+    "id": "ref-20261201-03",
+    "name": "Vivienda angular · tres dormitorios y gran terraza",
+    "category": "house",
+    "typologies": [
+      "casa-l",
+      "casa-terraza",
+      "una-planta"
+    ],
+    "area": null,
+    "area_basis": "unverified-image-scale",
+    "scaleNote": "Provisional scale from readable dimension or architectural reference; verify",
+    "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
+    "dxf": "assets/arq-reference-dxf/v1/ref-20261201-03.dxf",
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-03.svg"
+  },
+  {
+    "id": "ref-20261201-04",
+    "name": "Vivienda angular · tres dormitorios, dos baños y deck",
+    "category": "house",
+    "typologies": [
+      "casa-l",
+      "casa-t",
+      "casa-terraza",
+      "una-planta"
+    ],
+    "area": null,
+    "area_basis": "unverified-image-scale",
+    "scaleNote": "Provisional scale from readable dimension or architectural reference; verify",
+    "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
+    "dxf": "assets/arq-reference-dxf/v1/ref-20261201-04.dxf",
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-04.svg"
+  },
+  {
+    "id": "ref-20261201-05",
+    "name": "Vivienda con dos patios · dos dormitorios y estudio",
+    "category": "house",
+    "typologies": [
+      "casa-patio",
+      "una-planta"
+    ],
+    "area": null,
+    "area_basis": "unverified-image-scale",
+    "scaleNote": "Scale derived from 9.80 m overall dimension",
+    "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
+    "dxf": "assets/arq-reference-dxf/v1/ref-20261201-05.dxf",
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-05.svg"
+  },
+  {
+    "id": "ref-20261201-06",
+    "name": "Vivienda compacta con patio central y cochera",
+    "category": "house",
+    "typologies": [
+      "casa-patio",
+      "casa-compacta",
+      "una-planta"
+    ],
+    "area": null,
+    "area_basis": "unverified-image-scale",
+    "scaleNote": "Provisional scale from readable dimension or architectural reference; verify",
+    "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
+    "dxf": "assets/arq-reference-dxf/v1/ref-20261201-06.dxf",
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-06.svg"
+  },
+  {
+    "id": "ref-20261201-07",
+    "name": "Vivienda con patio y cochera doble · lote 10 × 20 m",
+    "category": "house",
+    "typologies": [
+      "casa-patio",
+      "una-planta"
+    ],
+    "area": null,
+    "area_basis": "unverified-image-scale",
+    "scaleNote": "Scale derived from indicated 10 m lot width",
+    "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
+    "dxf": "assets/arq-reference-dxf/v1/ref-20261201-07.dxf",
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-07.svg"
+  },
+  {
+    "id": "ref-20261201-08",
+    "name": "Vivienda en L · tres dormitorios, patio y cochera doble",
+    "category": "house",
+    "typologies": [
+      "casa-l",
+      "casa-patio",
+      "una-planta"
+    ],
+    "area": null,
+    "area_basis": "unverified-image-scale",
+    "scaleNote": "Provisional scale from readable dimension or architectural reference; verify",
+    "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
+    "dxf": "assets/arq-reference-dxf/v1/ref-20261201-08.dxf",
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-08.svg"
+  },
+  {
+    "id": "ref-20261201-09",
+    "name": "Vivienda angular · tres dormitorios y terraza escalonada",
+    "category": "house",
+    "typologies": [
+      "casa-l",
+      "casa-t",
+      "casa-terraza",
+      "una-planta"
+    ],
+    "area": null,
+    "area_basis": "unverified-image-scale",
+    "scaleNote": "Provisional scale from readable dimension or architectural reference; verify",
+    "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
+    "dxf": "assets/arq-reference-dxf/v1/ref-20261201-09.dxf",
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-09.svg"
+  },
+  {
+    "id": "ref-20261201-10",
+    "name": "Vivienda de tres dormitorios con patio y cochera doble · lote 10 × 20 m",
+    "category": "house",
+    "typologies": [
+      "casa-patio",
+      "una-planta"
+    ],
+    "area": null,
+    "area_basis": "unverified-image-scale",
+    "scaleNote": "Scale derived from indicated 10 m lot width",
+    "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
+    "dxf": "assets/arq-reference-dxf/v1/ref-20261201-10.dxf",
+    "preview": "assets/arq-reference-dxf/v1/ref-20261201-10.svg"
+  }
+]
