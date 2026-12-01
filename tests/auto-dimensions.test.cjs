@@ -51,11 +51,19 @@ test('bathroom 01A imported wall polygon with a door gap yields true inner clear
  const p=autoDimGeometry([wall,door],1,'both');
  assert.equal(p.roomCount,1);assert.equal(p.dimensions.length,4);
  assert.deepEqual(p.dimensions.map(d=>+Math.hypot(d.b.x-d.a.x,d.b.y-d.a.y).toFixed(6)),[1.95,1.2,1.781823,1.061341]);
- assert.equal(autoDimGeometry([wall],1,'interior').roomCount,0);
- assert.equal(autoDimGeometry([wall,{...door,layerName:'FURNITURE'}],1,'interior').roomCount,0);
+ assert.equal(autoDimGeometry([wall],1,'interior').roomCount,1);
+ assert.equal(autoDimGeometry([wall,{...door,layerName:'FURNITURE'}],1,'interior').roomCount,1);
  assert.equal(autoDimMode('cota interior'),'interior');
 });
 test('searchable manual documents all three automatic dimension commands',()=>{
  const html=fs.readFileSync('manual-comandos.html','utf8');
  for(const cmd of ['DIMEXT','DIMINT','DIMAUTO'])assert.ok(html.includes('"cmd":"'+cmd+'"'));
+});
+
+test('an unverified open wall is not treated as a room, but a recognized layer-zero door is',()=>{
+ const walls=[line(0,0,0,2),line(2,0,2,2),line(0,2,2,2),line(0,0,.2,0),line(.9,0,2,0)];
+ const door={entity:{type:'blockRef',blockName:'Anonymous'},openingKind:'swing-door',layerName:'0',bounds:{minX:.2,minY:0,maxX:.9,maxY:.7}};
+ assert.equal(autoDimGeometry(walls,1,'interior').roomCount,0);
+ assert.equal(autoDimGeometry([...walls,door],1,'interior').roomCount,1);
+ assert.equal(autoDimGeometry([...walls,{...door,openingKind:'framed-window'}],1,'interior').roomCount,0);
 });
