@@ -59,3 +59,30 @@ test('searchable manual documents all three automatic dimension commands',()=>{
  const html=fs.readFileSync('manual-comandos.html','utf8');
  for(const cmd of ['DIMEXT','DIMINT','DIMAUTO'])assert.ok(html.includes('"cmd":"'+cmd+'"'));
 });
+
+const polygon=(coords,layerName='WALLS',closed=true)=>({entity:{type:'polyline',closed,pts:coords.map(([x,y])=>({x,y}))},layerName});
+const lengths=p=>p.dimensions.map(d=>+Math.hypot(d.b.x-d.a.x,d.b.y-d.a.y).toFixed(6)).sort((a,b)=>a-b);
+test('DIMINT detects a concave L without measuring across missing space',()=>{
+ const p=autoDimGeometry([polygon([[0,0],[6,0],[6,2],[2,2],[2,5],[0,5]])],1,'interior');
+ assert.equal(p.roomCount,1);assert.deepEqual(lengths(p),[2,2,5,6]);
+});
+test('DIMINT detects U and C orthogonal rooms with clear spans',()=>{
+ for(const coords of [[[0,0],[6,0],[6,5],[4,5],[4,2],[2,2],[2,5],[0,5]],[[0,0],[6,0],[6,2],[2,2],[2,4],[6,4],[6,6],[0,6]]]){
+  const p=autoDimGeometry([polygon(coords)],1,'interior');assert.equal(p.roomCount,1);assert(p.dimensions.length>=4);
+ }
+});
+test('DIMINT handles open wall polylines meeting at endpoints and rejects an actual open perimeter',()=>{
+ const a=polygon([[0,0],[6,0],[6,2],[2,2]],'WALLS',false),b=polygon([[2,2],[2,5],[0,5],[0,0]],'WALLS',false);
+ assert.equal(autoDimGeometry([a,b],1,'interior').roomCount,1);assert.equal(autoDimGeometry([a],1,'interior').roomCount,0);
+});
+test('DIMINT closes two tagged door gaps in a room, but not an unknown opening',()=>{
+ const wall=[line(0,0,2,0),line(2.8,0,6,0),line(6,0,6,5),line(6,5,4,5),line(3.2,5,0,5),line(0,5,0,0)];
+ const door=(x,y,X,Y)=>({entity:{type:'blockRef'},bounds:{minX:x,minY:y,maxX:X,maxY:Y},layerName:'A-DOORS'});
+ const doors=[door(2,-.05,2.8,.7),door(3.2,4.3,4,5.05)];
+ const p=autoDimGeometry([...wall,...doors],1,'interior');assert.equal(p.roomCount,1);assert.deepEqual(lengths(p),[5,6]);
+ assert.equal(autoDimGeometry([...wall,doors[0]],1,'interior').roomCount,0);
+});
+test('DIMINT supports concave explicit room contours and ignores furniture',()=>{
+ const p=autoDimGeometry([polygon([[0,0],[6,0],[6,2],[2,2],[2,5],[0,5]],'ROOMS'),rect(.2,.2,1.4,1.5,'FURNITURE')],1,'interior');
+ assert.equal(p.roomCount,1);assert.deepEqual(lengths(p),[2,2,5,6]);
+});
