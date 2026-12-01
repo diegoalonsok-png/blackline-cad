@@ -156,7 +156,7 @@ function autoDimMode(raw){
 function autoDimGeometry(rows,k,mode,opts={}){
  if(!Number.isFinite(k)||k<=0||!['exterior','interior','both'].includes(mode))throw Error('Unidades o modo inválidos.');
  if(!Array.isArray(rows)||rows.length>12000)throw Error('Selección demasiado grande.');
- const eps=.002*k,min=1*k,step=Math.max(.35*k,Number(opts.textHeight||0)*3),result=[],segments=[],contours=[],all=[],walls=[],doors=[];
+ const eps=.002*k,min=.75*k,step=Math.max(.35*k,Number(opts.textHeight||0)*3),result=[],segments=[],contours=[],all=[],walls=[],doors=[];
  const point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
  const box=pts=>({minX:Math.min(...pts.map(p=>p.x)),maxX:Math.max(...pts.map(p=>p.x)),minY:Math.min(...pts.map(p=>p.y)),maxY:Math.max(...pts.map(p=>p.y))});
  const valid=b=>b&&[b.minX,b.maxX,b.minY,b.maxY].every(Number.isFinite)&&b.maxX-b.minX>eps&&b.maxY-b.minY>eps;
@@ -168,13 +168,15 @@ function autoDimGeometry(rows,k,mode,opts={}){
   if(e.cadHidden||['dimension','text','mtext','hatch','point','leader'].includes(e.type))continue;
   const isWall=!!e.wall2d||/(?:^|[^A-Z])(?:WALLS?|MUROS?|PAREDES?|TABIQ(?:UE|UES)?|MURS?)(?:[^A-Z]|$)/.test(layer);
   const isRoom=/(?:^|[^A-Z])(?:ROOMS?|AMBIENTES?|ESPACIOS?|SPACES?)(?:[^A-Z]|$)/.test(layer);
-  if(/(?:^|[^A-Z])(?:DOORS?|PUERTAS?)(?:[^A-Z]|$)/.test(layer)&&e.type==='blockRef'&&valid(b))doors.push(b);
+  const isDoor=e.type==='blockRef'&&(row.openingKind==='swing-door'||row.openingKind==='double-door'||/(?:^|[^A-Z])(?:DOORS?|PUERTAS?)(?:[^A-Z]|$)/.test(layer)||/^(?:BL_BATH_DOOR_|BL_LINKED_DOOR_|DOOR_SWING|SWING_DOOR|DOOR_\d|PUERTA(?:\s|$))/i.test(e.blockName||''));
+  if(isDoor&&valid(b))doors.push(b);
+  if(isDoor&&!isWall)continue;
   const skip=/(?:FURNITURE|FIXTURES|MOBILIARIO|MUEBLES|SANITARIOS|ABERTURAS|OPENINGS|DOORS|WINDOWS|PUERTAS|VENTANAS|COTAS|DIMENSION)/.test(layer);
   if(skip&&!isWall&&!isRoom)continue;
-  let pts=e.type==='rect'&&valid(b)?corners(b):e.type==='polyline'&&e.closed&&Array.isArray(e.pts)&&!e.splineFit&&!e.bulge&&!e.bulges?.some(v=>v!==0)&&e.pts.every(p=>point(p)&&!p.bulge)?e.pts.slice():null;
+  let pts=e.type==='rect'&&valid(b)?corners(b):e.type==='polyline'&&(e.closed||isWall)&&Array.isArray(e.pts)&&!e.splineFit&&!e.bulge&&!e.bulges?.some(v=>v!==0)&&e.pts.every(p=>point(p)&&!p.bulge)?e.pts.slice():null;
   if(pts&&pts.length>4&&Math.hypot(pts[0].x-pts.at(-1).x,pts[0].y-pts.at(-1).y)<=eps)pts.pop();
   if(e.type==='line'&&point(e.a)&&point(e.b)){all.push(e.a,e.b);if(isWall){walls.push(e.a,e.b);addSeg(e.a,e.b)}}
-  else if(pts&&pts.length>=3){all.push(...pts);if(isWall){walls.push(...pts);pts.forEach((p,i)=>addSeg(p,pts[(i+1)%pts.length]))}if(isRoom&&isRect(pts))contours.push(box(pts));}
+  else if(pts&&pts.length>=3){all.push(...pts);if(isWall){walls.push(...pts);pts.forEach((p,i)=>{if(i+1<pts.length||e.closed||e.type==='rect')addSeg(p,pts[(i+1)%pts.length])})}if(isRoom&&isRect(pts))contours.push(box(pts));}
   else if(e.type==='blockRef'&&valid(b)){all.push(...corners(b));if(isWall)walls.push(...corners(b));}
  }
  const source=walls.length?walls:all;
@@ -200,14 +202,25 @@ function autoDimGeometry(rows,k,mode,opts={}){
  // A single interrupted wall face is allowed only when a selected door block
  // overlaps the one interior gap. Both jamb-side fragments must be present.
  const doorGap=(g,lo,hi,h)=>{
-  if(!g||support(g,lo,hi)<.40)return false;
+  if(!g||support(g,lo,hi)<.20)return false;
   const r=g.r.filter(a=>a[1]>lo+eps&&a[0]<hi-eps);
   if(r.length!==2||r[0][0]>lo+eps||r[1][1]<hi-eps)return false;
   const a=r[0][1],b=r[1][0],w=b-a;
   if(w<.45*k||w>1.3*k)return false;
-  return doors.some(d=>{
+  const recognized=doors.some(d=>{
    const along=h?[d.minX,d.maxX]:[d.minY,d.maxY],across=h?[d.minY,d.maxY]:[d.minX,d.maxX];
-   return across[0]<=g.c+.12*k&&across[1]>=g.c-.12*k&&along[0]<=a+.12*k&&along[1]>=b-.12*k;
+   return across[0]<=g.c+.12*k&&across[1]>=g.c-.12*k&&along[0]<=a+.16*k&&along[1]>=b-.16*k;
+  });
+  if(recognized)return true;
+  // Imported/exploded doors may have no block metadata. Require matching
+  // inner/outer wall gaps plus two perpendicular jambs of wall thickness.
+  const parallel=h?H:V,perp=h?V:H;
+  return parallel.some(q=>{
+   const thickness=Math.abs(q.c-g.c);
+   if(thickness<.035*k||thickness>.45*k)return false;
+   const gap=q.r.some((r,i)=>i+1<q.r.length&&Math.abs(r[1]-a)<=eps*2&&Math.abs(q.r[i+1][0]-b)<=eps*2);
+   if(!gap)return false;
+   return [a,b].every(v=>covers(near(perp,v),Math.min(g.c,q.c),Math.max(g.c,q.c)));
   });
  };
  const side=(g,lo,hi,h)=>covers(g,lo,hi)?2:doorGap(g,lo,hi,h)?1:0;
@@ -246,14 +259,14 @@ function autoDimGeometry(rows,k,mode,opts={}){
    result.push(make(P(x,y),P(X,y),P((x+X)/2,y+dy),'horizontal','interior'),make(P(x,y),P(x,Y),P(x+dx,(y+Y)/2),'vertical','interior'));
   }
  }
- return {dimensions:result,roomCount:rooms.length,exteriorBasis:walls.length?'wall-faces':'selected-geometry',warning:mode!=='exterior'&&!rooms.length?'No se identificaron ambientes cerrados verificables. En DWG, seleccioná muros identificados por capa o contornos de ambientes.':''};
+ return {dimensions:result,roomCount:rooms.length,exteriorBasis:walls.length?'wall-faces':'selected-geometry',warning:mode!=='exterior'&&!rooms.length?'No se identificaron ambientes cerrados verificables. Seleccioná todos los muros y puertas del ambiente; en DWG los muros deben estar identificados por capa.':''};
 }
 function runAutoDimensions(mode){
  const st=S(),selection=sel();
  if(st.tool!=='select'||st.stage?.length)return CORE.toast('Terminá el comando actual antes de acotar.');
  if(!selection.length)return CORE.toast('Seleccioná una planta o sus muros antes de acotar.');
  try{
-  const k=f(),rows=selection.map(entity=>({entity,bounds:CORE.boundsEntity(entity),layerName:CORE.layerFor(entity)?.name||''}));
+  const k=f(),rows=selection.map(entity=>({entity,bounds:CORE.boundsEntity(entity),layerName:CORE.layerFor(entity)?.name||'',openingKind:window.CAD2D_OPENINGS?.info?.(entity)?.kind}));
   const rooms=[],batches=new Set(selection.map(e=>e.arqBatch).filter(Boolean));
   for(const batch of batches){
    const m=st.entities.find(e=>e.arqBatch===batch&&e.arqPlan)?.arqPlan;
