@@ -1631,6 +1631,14 @@ const ARCH_STYLES={
   {"id":"bl-carp-double-sliding-black-glazed-grid","name":"Corrediza negra vidriada / black sliding","w":2.4,"h":2.4,"sill":0},
   {"id":"bl-carp-four-sliding-bronze-glazed","name":"Corrediza bronce 4 hojas / bronze sliding","w":3.6,"h":2.4,"sill":0},
   {"id":"bl-carp-triple-fold-white-glazed","name":"Plegable blanca 3 hojas / folding glass","w":2.7,"h":2.3,"sill":0},
+  {"id":"bl-carp2-swing-teak-slat","name":"Teca · listones horizontales / teak slats","w":1,"h":2.25,"sill":0},
+  {"id":"bl-carp2-swing-white-shaker","name":"Blanca · bastidor Shaker / shaker","w":0.85,"h":2.1,"sill":0},
+  {"id":"bl-carp2-swing-black-louver","name":"Negra · relieve de lamas / louver relief","w":0.9,"h":2.15,"sill":0},
+  {"id":"bl-carp2-double-walnut-shaker","name":"Doble nogal · bastidor clásico / walnut shaker","w":1.8,"h":2.3,"sill":0},
+  {"id":"bl-carp2-pivot-bronze-glazed-grid","name":"Pivotante bronce y vidrio reticulado / bronze pivot","w":1.5,"h":2.5,"sill":0},
+  {"id":"bl-carp2-single-black-glazed-grid","name":"Acero negro y vidrio · retícula / black steel","w":0.95,"h":2.2,"sill":0},
+  {"id":"bl-carp2-triple-sliding-white-glazed-grid","name":"Corrediza 3 hojas · blanca reticulada / white sliding","w":3,"h":2.4,"sill":0},
+  {"id":"bl-carp2-double-sliding-teak-slat","name":"Corrediza doble teca · listones / teak sliding","w":2.2,"h":2.3,"sill":0},
  ],
  window:[
   {id:'fixed',name:'Fixed glazing',w:1.20,h:1.20,sill:.90},
@@ -1906,7 +1914,7 @@ function cad3dDoorVoidThumbnail(kind,st){
 }
 
 function cad3dCatalogPreview(kind,st){
- if((kind==='door'||kind==='window')&&String(st.id).startsWith('bl-carp-')){
+ if((kind==='door'||kind==='window')&&/^bl-carp(?:2)?-/.test(String(st.id))){
   var parts=[],scale=Math.min(124/st.w,84/st.h),left=80-st.w*scale/2,top=10+(84-st.h*scale)/2;
   architectureParts({type:'wall',w:st.w+.4,d:.18,h:st.h+.4,openings:[{id:1,kind:kind,styleId:st.id,offset:0,w:st.w,h:st.h,sill:0}]},function(w,d,h,x,y,z,c,slope,id){if(id===1)parts.push({w:w,h:h,x:x,z:z,c:c,y:y});});
   // Draw glass before front trim, preserving panel relief and glazing bars in the miniature.
@@ -2440,7 +2448,7 @@ var CAD3D_COMPONENTS={
  });
  /* Biblioteca Blackline 2.5D: original ink-and-wash drawings (cad3d-entourage.js). */
  if(window.BlacklineEntourage)window.BlacklineEntourage.LIBRARY.forEach(function(e){
-  C[e.id]={name:e.name,group:e.group,w:e.w,d:.05,h:e.h,parts:[],cutout:e.kind,mount:e.mount,entourage:true};
+  C[e.id]={name:e.name,group:e.group,w:e.w,d:.05,h:e.h,parts:[],cutout:e.kind,mount:e.mount,entourage:true,detail:e.detail===true};
  });
 })();
 
@@ -8225,7 +8233,7 @@ function addMesh(g,color,id,parent,x,y,z){
    Geometry is not baked into the record; resizing and opening motion regenerate it. */
 function cad3DGlazingPattern(opening,door){
  var id=String(opening.styleId||'').toLowerCase();
- if(id.startsWith('bl-carp-')&&/grid/.test(id))return {cols:/black/.test(id)?2:1,rows:/glazed/.test(id)?4:3};
+ if(/^bl-carp(?:2)?-/.test(id)&&/grid/.test(id))return {cols:/black/.test(id)?2:1,rows:/glazed/.test(id)?4:3};
  if(/gothic|lancet|rose|arched-style|mediterranean/.test(id))return {cols:/twin/.test(id)?2:1,rows:2,pointed:true};
  if(/tudor|diamond/.test(id))return {cols:4,rows:5,diamond:true};
  if(/georgian-twelve|twelve-pane|french-12/.test(id))return {cols:2,rows:6};
@@ -8239,9 +8247,9 @@ function cad3DGlazingPattern(opening,door){
 }
 function cad3DCarpentryFinish(id){
  id=String(id||'');
- if(!id.startsWith('bl-carp-'))return null;
+ if(!/^bl-carp(?:2)?-/.test(id))return null;
  return /black/.test(id)?{frame:0x273139,leaf:0x354047}: /bronze/.test(id)?{frame:0x796047,leaf:0x947555}:
- /walnut/.test(id)?{frame:0x64452f,leaf:0x875c40}: /oak/.test(id)?{frame:0x9f8057,leaf:0xc5a171}:{frame:0xe1e2df,leaf:0xf0efeb};
+ /walnut/.test(id)?{frame:0x64452f,leaf:0x875c40}: /teak/.test(id)?{frame:0x765032,leaf:0xa8794c}: /oak/.test(id)?{frame:0x9f8057,leaf:0xc5a171}:{frame:0xe1e2df,leaf:0xf0efeb};
 }
 function cad3DPaneBars(carpPart,opening,door,x,leafW,z,leafH,motion){
  var p=cad3DGlazingPattern(opening,door);
@@ -8333,6 +8341,8 @@ function architectureParts(r,part){
      if(finish){
       var reliefW=Math.max(.02,leafW-.12),reliefH=Math.max(.04,leafH-.18);
       if(/fluted/.test(opening.styleId)){for(var flute=1;flute<=9;flute++)carpPart(Math.min(.018,reliefW/15),.012,reliefH,leafCenter-reliefW/2+flute*reliefW/10,-.029,z+frame+.09,finish.frame,0,motion);}
+      else if(/shaker/.test(opening.styleId)){var rails=3,rail=Math.min(.065,reliefW*.16,reliefH*.12);for(var j=0;j<rails;j++)carpPart(reliefW,.018,rail,leafCenter,-.032,z+frame+.09+j*(reliefH-rail)/(rails-1),finish.frame,0,motion);for(var side of [-1,1])carpPart(rail,.018,reliefH,leafCenter+side*(reliefW-rail)/2,-.032,z+frame+.09,finish.frame,0,motion);}
+      else if(/slat|louver/.test(opening.styleId)){var slats=/louver/.test(opening.styleId)?20:12;for(var j=0;j<slats;j++){var pitch=reliefH/slats;carpPart(reliefW,.016,Math.min(.024,pitch*.34),leafCenter,-.032,z+frame+.09+j*pitch+pitch*.3,finish.frame,0,motion);}}
       else if(/panel/.test(opening.styleId)){var panels=/walnut/.test(opening.styleId)?3:2;for(var panelIndex=0;panelIndex<panels;panelIndex++)carpPart(reliefW,.014,Math.max(.02,reliefH/panels-.035),leafCenter,-.030,z+frame+.09+panelIndex*reliefH/panels,finish.frame,0,motion);}
      }
     }
