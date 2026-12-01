@@ -43,3 +43,19 @@ test('command insertion uses history, a dedicated layer and suppresses exact dup
 test('ARQASSIST text routing invokes dimension command before catalogue routing',()=>{
  const a=fs.readFileSync('cad-arq-pro.js','utf8');assert.match(a,/CAD2D_AUTO_DIM\?\.mode\(raw\)/);assert.match(a,/CAD2D_AUTO_DIM\.run\(autoDim\)/);
 });
+
+test('bathroom 01A imported wall polygon with a door gap yields true inner clear dimensions',()=>{
+ const xs=[0,1.95,1.95,.843013,.843013,1.864847,1.864847,.083024,.083024,.142631,.142631,0],ys=[1.2,1.2,0,0,.063338,.063338,1.124679,1.124679,.063338,.063338,0,0];
+ const wall={entity:{type:'polyline',closed:true,pts:xs.map((x,i)=>({x,y:ys[i]}))},layerName:'A-WALLS'};
+ const door={entity:{type:'blockRef'},bounds:{minX:.118,minY:.031,maxX:.843,maxY:.763},layerName:'A-DOORS'};
+ const p=autoDimGeometry([wall,door],1,'both');
+ assert.equal(p.roomCount,1);assert.equal(p.dimensions.length,4);
+ assert.deepEqual(p.dimensions.map(d=>+Math.hypot(d.b.x-d.a.x,d.b.y-d.a.y).toFixed(6)),[1.95,1.2,1.781823,1.061341]);
+ assert.equal(autoDimGeometry([wall],1,'interior').roomCount,0);
+ assert.equal(autoDimGeometry([wall,{...door,layerName:'FURNITURE'}],1,'interior').roomCount,0);
+ assert.equal(autoDimMode('cota interior'),'interior');
+});
+test('searchable manual documents all three automatic dimension commands',()=>{
+ const html=fs.readFileSync('manual-comandos.html','utf8');
+ for(const cmd of ['DIMEXT','DIMINT','DIMAUTO'])assert.ok(html.includes('"cmd":"'+cmd+'"'));
+});
