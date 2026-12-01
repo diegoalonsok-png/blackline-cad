@@ -1852,6 +1852,7 @@ function openArchitectureBar(focus=true){
   const submit=async()=>{
    const raw=input.value.trim().replace(/\s+/g,' ');if(!raw){input.focus();return}
    if(S().tool!=='select'||S().stage.length){CORE.toast('Terminá el comando CAD actual o presioná Esc / Finish current CAD command first');return}
+   const autoDim=window.CAD2D_AUTO_DIM?.mode(raw);if(autoDim){EXT.cancelArchitectureCommand();window.CAD2D_AUTO_DIM.run(autoDim);return;}
    const route=arqRouteOf(raw);
    if(route.kind==='calco'){EXT.cancelArchitectureCommand();if(window.CAD2D_CALCO)await window.CAD2D_CALCO();else CORE.toast('CALCO no disponible; actualizá la página.');return;}
    if(route.kind==='furnish'){EXT.cancelArchitectureCommand();arqFurnish(raw);return;}
