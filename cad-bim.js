@@ -75,8 +75,8 @@ function wallLayerData(raw,thicknessM){
 }
 function inventory(state,unitMm){const k=Number(unitMm)/1000;if(!Number.isFinite(k)||!(k>0))throw Error('Unidades no válidas / Invalid units');const rows=[];for(const g of groups(state)){const e=g.items[0],tag=g.items.find(x=>x.bim)?.bim||{},cls=classes[tag.class]?tag.class:g.auto;if(!cls)continue;let length=null,thickness=null,footprint=null,height=pos(tag.heightM),grossArea=null,grossVolume=null,netFootprint=null,netVolume=null,perimeterM=null;let quality='metadata',layerData={layers:[],status:'none'};
  if(g.auto==='Wall'&&cls==='Wall'){const w=e.wall2d;length=Math.hypot(w.guideB.x-w.guideA.x,w.guideB.y-w.guideA.y)*k;thickness=w.thickness*k;quality=g.items.some(x=>x.wall2d.face===0)&&g.items.some(x=>x.wall2d.face===1)?'gross-guide':'incomplete-wall';if(!Number.isFinite(length)||length<=0||!Number.isFinite(thickness)||thickness<=0){length=null;thickness=null;quality='invalid-wall-guide';}else if(g.items.filter(x=>x.bim).some(x=>['class','level','material','code','name'].some(key=>str(x.bim[key])!==str(tag[key]))||pos(x.bim.heightM)!==height)){quality='conflicting-wall-metadata';}if(quality==='gross-guide'&&height){grossArea=length*height;grossVolume=grossArea*thickness;}layerData=wallLayerData(tag.wallLayers,thickness);if(g.items.filter(x=>x.bim).some(x=>JSON.stringify(wallLayerData(x.bim.wallLayers,thickness))!==JSON.stringify(layerData)))layerData={layers:[],status:'conflicting'};}
- else if(['Space','Slab','Roof','Column'].includes(cls)){const a=area(e);if(a!==null){footprint=a*k*k;quality='planar-area';if(['Slab','Column'].includes(cls)&&height)grossVolume=footprint*height;}else{const net=netPerforatedArea(e);if(net!==null){netFootprint=net*k*k;quality='net-perforated-footprint';if(['Slab','Column'].includes(cls)&&height)netVolume=netFootprint*height;}else quality='unmeasured-footprint';}}
- if(['Space','Slab','Roof','Column'].includes(cls)){const p=perimeter(e);if(p!==null)perimeterM=pos(p*k);}
+ else if(['Space','Slab','Roof','Column','Beam'].includes(cls)){const a=area(e);if(a!==null){footprint=a*k*k;quality='planar-area';if(['Slab','Column','Beam'].includes(cls)&&height)grossVolume=footprint*height;}else{const net=netPerforatedArea(e);if(net!==null){netFootprint=net*k*k;quality='net-perforated-footprint';if(['Slab','Column','Beam'].includes(cls)&&height)netVolume=netFootprint*height;}else quality='unmeasured-footprint';}}
+ if(['Space','Slab','Roof','Column','Beam'].includes(cls)){const p=perimeter(e);if(p!==null)perimeterM=pos(p*k);}
  // Never publish overflowed or underflowed computed quantities as valid measurements.
  if([footprint,grossArea,grossVolume,netFootprint,netVolume].some(v=>v!==null&&(!Number.isFinite(v)||v<=0))){footprint=pos(footprint);grossArea=pos(grossArea);grossVolume=pos(grossVolume);netFootprint=pos(netFootprint);netVolume=pos(netVolume);quality='invalid-computed-quantity';}
  rows.push({...(cls==='Door'||cls==='Window'?openingDimensions(e,state.blocks,k):{}),id:g.key,entityIds:g.items.map(x=>x.id),class:cls,name:str(tag.name||e.blockName||classes[cls]),level:str(tag.level),material:str(tag.material),code:str(tag.code),heightM:height,perimeterM,lengthM:length,thicknessM:thickness,footprintM2:footprint,grossAreaM2:grossArea,grossVolumeM3:grossVolume,netFootprintM2:netFootprint,netVolumeM3:netVolume,wallLayers:layerData.layers,wallLayerStatus:layerData.status,quality});}return rows;}
@@ -113,10 +113,10 @@ function scheduleMaterials(rows){
  if(r.class==='Wall'){
   if(r.wallLayerStatus==='matched'&&r.wallLayers.length){for(const l of r.wallLayers)add(r,l.material,'gross-layer-volume','m3',r.quality==='gross-guide'&&pos(r.grossAreaM2)?pos(r.grossAreaM2*l.thicknessM):null,'layer');}
   else add(r,mat,'gross-wall-volume','m3',r.wallLayerStatus==='none'&&r.quality==='gross-guide'?r.grossVolumeM3:null,'whole');
- }else if(['Slab','Column'].includes(r.class)){
+ }else if(['Slab','Column','Beam'].includes(r.class)){
   const net=r.quality==='net-perforated-footprint';add(r,mat,net?'net-prismatic-volume':'gross-prismatic-volume','m3',net?r.netVolumeM3:r.quality==='planar-area'?r.grossVolumeM3:null,'whole');
  }else if(r.class==='Roof'){add(r,mat,'horizontal-footprint','m2',r.netFootprintM2??r.footprintM2,'whole');}
- else if(['Door','Window','Furniture','Stair','Railing','Beam','Other'].includes(r.class)){add(r,mat,'element-count','ea',1,'whole');}
+ else if(['Door','Window','Furniture','Stair','Railing','Other'].includes(r.class)){add(r,mat,'element-count','ea',1,'whole');}
  }
  return [...out.values()].sort((a,b)=>a.level.localeCompare(b.level)||a.class.localeCompare(b.class)||a.material.localeCompare(b.material)||a.basis.localeCompare(b.basis));
 }
