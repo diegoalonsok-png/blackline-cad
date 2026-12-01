@@ -7153,7 +7153,7 @@ function placeOpening(e){
   return Math.max(other.sill||0,op.sill||0)<Math.min((other.sill||0)+(other.h||0),(op.sill||0)+op.h)+.015;
  });
  if(overlaps||!openingFitsCADHost(rec,op,op.id)){text('La abertura no entra o se superpone a otra existente.');return;}
- rec.openings.push(op);selected=[rec.id];selectedOpeningId=op.id;redraw();renderProps();
+ cad3dHistoryStart();rec.openings.push(op);selected=[rec.id];selectedOpeningId=op.id;redraw();renderProps();
  // Remain armed for another opening on this wall or a different wall.
  text((kind==='door'?'Puerta colocada':kind==='window'?'Ventana colocada':'Vano colocado')+
   ' · '+rec.openings.length+' abertura(s) en este elemento · clic para colocar otra · Enter / Esc termina');
@@ -9687,7 +9687,7 @@ function change(e){
   else {candidate.w=style.w;candidate.d=style.d;}
   if(!openingFitsCADHost(r,candidate,opening.id)){renderProps();text('El modelo elegido no entra en el muro o se superpone a otro vano');return;}
   if(opening.kind==='door'||opening.kind==='window')Object.assign(candidate,cad3DOpeningDefaults(opening.kind,style.id));
-  Object.assign(opening,candidate);selectedOpeningId=opening.id;redraw();renderProps();text('Modelo de carpintería actualizado');return;
+  cad3dHistoryStart();Object.assign(opening,candidate);selectedOpeningId=opening.id;redraw();renderProps();text('Modelo de carpintería actualizado');return;
  }
  if(input.matches('select[data-object-layer]')){
   if(layers.some(function(l){return l.id===input.value&&!l.frozen&&l.visible&&!l.locked;}))r.layerId=input.value;
@@ -9697,6 +9697,7 @@ function change(e){
  }
  if(input.matches('select[data-object-style]')){
   var st=ARCH_STYLES[r.type].find(function(s){return s.id===input.value;});
+  if(st&&r.type==='wall'&&(r.openings||[]).some(o=>!openingFitsCADHost({...r,h:st.h,d:st.d},o,o.id))){renderProps();text('El estilo de muro no admite los vanos existentes');return;}
   r.styleId=st?.id||'';
   if(st){
    r.h=st.h;
@@ -9719,7 +9720,7 @@ function change(e){
   else val=clamp(val,-10000,10000);
   var proposal=Object.assign({},o,{[key]:val});
   if(!openingFitsCADHost(r,proposal,o.id)){renderProps();text('La abertura no entra en el muro o se superpone a otra');return;}
-  o[key]=val;
+  cad3dHistoryStart();o[key]=val;
  }else{
   var name=input.dataset.key;
   if(['w','d','radius'].includes(name))val=clamp(val,.01,1000);
@@ -9741,6 +9742,7 @@ function change(e){
   else if(name==='rot')val=clamp(val,-3600,3600);
   else if(name==='pitch')val=clamp(val,-45,45);
   else val=clamp(val,-10000,10000);
+  if(r.type==='wall'&&name==='w'&&(r.openings||[]).some(o=>!openingFitsCADHost({...r,w:val},o,o.id))){renderProps();text('Longitud insuficiente: conservar todos los vanos dentro del muro');return;}
   if(r.type==='slab'&&r.slabPolyHoles?.length&&['w','d'].includes(name)&&!cad3dSlabHolesValid(Object.assign({},r,{[name]:val}))){renderProps();text('La nueva medida dejaría un corte fuera de la losa.');return;}
   r[name]=val;
  }
@@ -9800,8 +9802,8 @@ function clickProps(e){
  if(e.target.closest('[data-bim-qto]')){cad3dBimQTO();return;}
  if(e.target.closest('[data-back-wall]')){selectedOpeningId=null;renderProps();highlight();return;}
  var o=e.target.closest('[data-remove-opening]');if(o){
-  var host=records.find(function(r){return selected.includes(r.id)&&(r.type==='wall'||r.type==='slab');});if(!host)return;
-  host.openings=host.openings.filter(function(x){return x.id!==Number(o.dataset.removeOpening);});selectedOpeningId=null;
+  var host=records.find(function(r){return selected.includes(r.id)&&(r.type==='wall'||r.type==='slab')&&editableRecord(r);});if(!host)return;
+  cad3dHistoryStart();host.openings=host.openings.filter(function(x){return x.id!==Number(o.dataset.removeOpening);});selectedOpeningId=null;
   redraw();renderProps();text('Abertura desvinculada y vano cerrado');return;
  }
  var del=e.target.closest('[data-remove-object]');if(del){
