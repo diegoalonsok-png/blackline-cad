@@ -266,7 +266,7 @@ function runAutoDimensions(mode){
  if(st.tool!=='select'||st.stage?.length)return CORE.toast('Terminá el comando actual antes de acotar.');
  if(!selection.length)return CORE.toast('Seleccioná una planta o sus muros antes de acotar.');
  try{
-  const k=f(),rows=selection.map(entity=>({entity,bounds:CORE.boundsEntity(entity),layerName:CORE.layerFor(entity)?.name||'',openingKind:window.CAD2D_OPENINGS?.info?.(entity)?.kind}));
+  const k=f(),rows=selection.map(entity=>({entity,bounds:CORE.boundsEntity(entity),layerName:CORE.layerFor(entity)?.name||'',openingKind:typeof window!=='undefined'?window.CAD2D_OPENINGS?.info?.(entity)?.kind:undefined}));
   const rooms=[],batches=new Set(selection.map(e=>e.arqBatch).filter(Boolean));
   for(const batch of batches){
    const m=st.entities.find(e=>e.arqBatch===batch&&e.arqPlan)?.arqPlan;
