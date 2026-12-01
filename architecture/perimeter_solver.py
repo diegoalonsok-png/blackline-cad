@@ -205,7 +205,21 @@ def build(corridor,placed,area,outline):
 
 def solve_perimeter(raw,program):
     pts,edges,area=polygon(raw)
-    counts=parse_program(program)
+    auto=program.strip().lower() in ("arqplanta","arqplanta auto","auto","generar planta en el perímetro","generar planta en el perimetro")
+    if auto:
+        n=4 if area>=180 else 3 if area>=120 else 2 if area>=80 else 1
+        programs=[{"bedroom":i,"bathroom":2 if i>=3 else 1,"kitchen":1,"living":1} for i in range(n,0,-1)]
+    else: programs=[parse_program(program)]
+    for counts in programs:
+        try:
+            plan=solve_program(pts,edges,area,counts)
+            if auto:plan["assumptions"].append("Programa automático orientativo: %d dormitorios, %d baños."%(counts["bedroom"],counts["bathroom"]))
+            return plan
+        except ValueError:
+            if not auto:raise
+    raise ValueError("No se encontró una distribución automática compatible con este terreno.")
+
+def solve_program(pts,edges,area,counts):
     candidates=[]
     for turn in (0,1):
         rotated=[(-y,x) for x,y in pts] if turn else pts
