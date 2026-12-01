@@ -24,7 +24,12 @@ function setSection(key,checked){
 setSection('right',true);
 setSection('left',false);
 const workspace=d.querySelector('.workspace');
-try{if(workspace&&!localStorage.getItem('blackline-modern-right-v1')){const width=parseFloat(getComputedStyle(workspace).getPropertyValue('--right-width'))||202;if(width<260){workspace.style.setProperty('--right-width','280px');localStorage.setItem('cad2d-right-width','280');}localStorage.setItem('blackline-modern-right-v1','1')}}catch(e){}
+function initialGalleryWidth(viewportWidth,savedWidth){
+ // Never overwrite a user's saved panel width, including the former 280px default.
+ if(savedWidth!==null&&String(savedWidth).trim()!==''&&Number.isFinite(Number(savedWidth))&&Number(savedWidth)>0)return null;
+ return viewportWidth>=1100?396:280;
+}
+try{if(workspace){const width=initialGalleryWidth(window.innerWidth,localStorage.getItem('cad2d-right-width'));if(width!==null)workspace.style.setProperty('--right-width',width+'px');}}catch(e){}
 
 function movePanels(){
  if(!right)return;
