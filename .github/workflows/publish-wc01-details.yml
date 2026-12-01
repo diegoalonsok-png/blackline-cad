@@ -1,0 +1,55 @@
+name: Publish four WC01 editable construction details to ArqAssist
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-wc01-details.yml','scripts/build-wc01-detail-publication.py']
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/publish-wc01-details.yml','scripts/build-wc01-detail-publication.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: architecture-r2-sync
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.ARCHITECTURE_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.ARCHITECTURE_R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      R2_BUCKET: ${{ vars.ARCHITECTURE_R2_BUCKET }}
+      AWS_DEFAULT_REGION: auto
+      MPLBACKEND: Agg
+      REQUIRE_ALL_READY: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install boto3 ezdxf matplotlib Pillow
+      - name: Audit four editable drawings
+        run: python scripts/build-wc01-detail-publication.py
+      - name: Publish and preserve existing catalogue
+        if: github.event_name != 'pull_request'
+        run: python scripts/import-r2-cad-blocks.py
+      - name: Verify four R2 DXF and preview objects
+        if: github.event_name != 'pull_request'
+        run: |
+          python - <<'PY'
+          import os,json,boto3,zipfile,hashlib
+          bucket=os.environ['R2_BUCKET'];assert bucket=='blackline-cad-library'
+          s3=boto3.client('s3',endpoint_url='https://'+os.environ['R2_ACCOUNT']+'.r2.cloudflarestorage.com')
+          with zipfile.ZipFile(os.environ['PACKAGE_FILE']) as z:
+              expected={r['id']:hashlib.sha256(z.read('blackline_ready/'+r['dwg'])).hexdigest() for r in json.loads(z.read('blackline_ready/manifests/block_catalog.json'))['items']}
+          rows=json.loads(s3.get_object(Bucket=bucket,Key='assets/user-cad/v1/catalog.json')['Body'].read())['items']
+          found={r['id']:r for r in rows if r['id'] in expected and r.get('status')=='ready'}
+          assert len(expected)==4 and set(found)==set(expected)
+          for ident,r in found.items():
+              assert r['category']=='detail'
+              assert hashlib.sha256(s3.get_object(Bucket=bucket,Key=r['dxf'])['Body'].read()).hexdigest()==expected[ident]
+              assert s3.head_object(Bucket=bucket,Key=r['preview'])['ContentLength']>0
+          print('Verified 4/4 WC01 drawings and previews in R2; catalogue size:',len(rows))
+          PY
