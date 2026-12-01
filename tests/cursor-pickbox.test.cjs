@@ -43,5 +43,6 @@ test('pick uses enlarged hit radius only in selector mode',()=>{
  assert.match(html,/const tol=\(window\.BlacklineCursorMode\?\.selectorMode/);
 });
 test('cursor script loads before CAD initialization',()=>{
- assert.ok(html.indexOf('src="cad-cursor-mode.js')<html.indexOf('<script>\n/* Diagnostic:'));
+ const moduleStart=html.indexOf('src="cad-cursor-mode.js'),startup=html.indexOf('/* Diagnostics: only CAD errors belong in the CAD status bar.');
+ assert.ok(moduleStart>=0&&startup>=0&&moduleStart<startup,'module must be present before startup diagnostics');
 });
