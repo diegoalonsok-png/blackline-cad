@@ -1,0 +1,21 @@
+name: Verify curved windows and Wall conversion
+on:
+  push:
+    branches: [main]
+    paths: ['cad3d-lab.js','tests/cad3d-curved-window-wall-conversion.test.cjs','.github/workflows/cad3d-curved-window-wall-conversion.yml']
+  pull_request:
+    branches: [main]
+    paths: ['cad3d-lab.js','tests/cad3d-curved-window-wall-conversion.test.cjs','.github/workflows/cad3d-curved-window-wall-conversion.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check cad3d-lab.js
+      - run: node --test tests/cad3d-curved-window-wall-conversion.test.cjs tests/cad3d-hosted-opening-mesh.test.cjs tests/cad3d-direct-opening-properties.test.cjs tests/cad3d-operable-architectural-openings.test.cjs tests/cad3d-wall-joins.test.cjs
