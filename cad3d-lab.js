@@ -6124,7 +6124,7 @@ function worldPerPixel(view){
    Render-only; no changes to the underlying editable wall/opening objects. */
 var cad3dPlanBoundaryCache={key:null,edges:[]};
 function cad3dPlanBoundarySegments(){
- var walls=records.filter(function(r){return r.type==='wall'&&visibleRecord(r);});
+ var walls=records.filter(function(r){return r.type==='wall'&&!r.wallProfile&&visibleRecord(r);});
  var key=JSON.stringify(walls.map(function(r){return [r.id,r.x,r.y,r.z,r.w,r.d,r.rot,r.openings];}));
  if(cad3dPlanBoundaryCache.key===key)return cad3dPlanBoundaryCache.edges;
  var polys=[];
@@ -6223,7 +6223,7 @@ function cad3dRenderPlanWalls(){
  overlay.style.display=plan?'block':'none';
  if(modelRoot){
   // Build membership once instead of scanning all records for each scene group.
-  var wallIds=new Set();if(plan)records.forEach(function(r){if(r.type==='wall')wallIds.add(r.id);});
+  var wallIds=new Set();if(plan)records.forEach(function(r){if(r.type==='wall'&&!r.wallProfile)wallIds.add(r.id);});
   modelRoot.children.forEach(function(group){
    var wall=wallIds.has(group.userData.owner);
    group.traverse(function(o){if(o.userData&&o.userData.cadSketch)o.visible=!(plan&&wall);});
@@ -6250,7 +6250,7 @@ function cad3dRenderPlanWalls(){
    '" stroke="'+color+'" stroke-width="'+(selected.includes(seg.id)?'2.5':'1.6')+
    '" stroke-linecap="square"/>');
  });
- records.filter(function(r){return r.type==='wall'&&visibleRecord(r);}).forEach(function(r){
+ records.filter(function(r){return r.type==='wall'&&!r.wallProfile&&visibleRecord(r);}).forEach(function(r){
   var half=(r.w||0)/2,d=(r.d||.2)/2;
   var openings=(r.openings||[]).filter(function(o){
    return (o.kind==='door'||o.kind==='opening'||o.styleId==='open-door')&&(o.sill||0)<1.55;
@@ -6459,6 +6459,10 @@ function fallbackDraw(){
     var top=projection(rec.x+x*ca,rec.y+x*sa,rec.z+z+rec.h);
     ctx.beginPath();ctx.moveTo(foot.x,foot.y);ctx.lineTo(top.x,top.y);ctx.stroke();
    }
+  }else if(rec.type==='wall'&&rec.wallProfile){
+   const a=(rec.rot||0)*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),project=(p,z)=>projection(rec.x+p[0]*c-p[1]*sn,rec.y+p[0]*sn+p[1]*c,(rec.z||0)+z);
+   rec.wallProfile.forEach((p,i)=>{const q=rec.wallProfile[(i+1)%rec.wallProfile.length];fallbackPolygon([project(p,0),project(q,0),project(q,rec.h),project(p,rec.h)],'#aab0b5','#75818a',.8);});
+   fallbackPolygon(rec.wallProfile.map(p=>project(p,rec.h)),'#b5bdc3','#75818a',.8);
   }else if(rec.type==='slab'&&rec.slabPolyHoles?.length){
    cad3dFallbackSlabHoles(projection,rec);
   }else if(rec.type==='wall'||rec.type==='slab'){
@@ -7000,7 +7004,7 @@ function groundAt(e){
 function fallbackHostHit(e,type){
  var ray=fallbackRayAt(e),nearest=null,near=Infinity;
  records.forEach(function(r){
-  if(r.type!==type||!editableRecord(r))return;
+  if(r.type!==type||r.wallProfile||!editableRecord(r))return;
   var a=(r.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
   var x=ray.origin[0]-r.x,y=ray.origin[1]-r.y;
   var origin=[x*c+y*s,-x*s+y*c,ray.origin[2]-r.z];
@@ -7150,6 +7154,7 @@ function cad3dFallbackSlabHoles(projection,r){
  if(!wire){ctx.fillStyle='#b5bdc3';ctx.fill('evenodd');}ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();
 }
 function openingFitsCADHost(host,item,excludeId){
+ if(host?.wallProfile)return cad3dProfileOpeningFits(host,item,excludeId);
  if(!host||!Number.isFinite(item.offset)||!Number.isFinite(item.w)||item.w<=0)return false;
  if(Math.abs(item.offset)+item.w/2>host.w/2+1e-6)return false;
  if(host.type==='wall'){
@@ -7176,6 +7181,7 @@ function placeOpening(e){
  var hit=hostHitAt(e,type);
  if(!hit){text('Hacé clic sobre '+(type==='slab'?'una losa':'un muro')+' para colocar el vano');return;}
  var rec=hit.host,slab=type==='slab';
+ if(rec.wallProfile){cad3dPlaceProfileOpening(rec,hit.point,kind,style);return;}
  var span=slab?style.d:style.h;
  if(style.w>rec.w||span>(slab?rec.d:rec.h)){
   text('El vano es más grande que el elemento. Elegí otro estilo o ajustá el tamaño del elemento.');return;
@@ -8467,7 +8473,7 @@ function architectureParts(r,part){
    Join is derived at render time: original parametric endpoints, spans and
    door/window opening offsets remain editable and unchanged. */
 function wallJoinOffsets(wall){
- if(wall.type!=='wall')return {start:null,end:null};
+ if(wall.type!=='wall'||wall.wallProfile)return {start:null,end:null};
  var theta=(wall.rot||0)*Math.PI/180,u={x:Math.cos(theta),y:Math.sin(theta)};
  var normal={x:-u.y,y:u.x},half=(wall.w||0)/2;
  var ends=[
@@ -8478,7 +8484,7 @@ function wallJoinOffsets(wall){
  ends.forEach(function(end){
   var matches=[];
   records.forEach(function(other){
-   if(other===wall||other.type!=='wall'||other.id===wall.id||Math.abs((other.z||0)-(wall.z||0))>.025)return;
+   if(other===wall||other.type!=='wall'||other.wallProfile||other.id===wall.id||Math.abs((other.z||0)-(wall.z||0))>.025)return;
    var a=(other.rot||0)*Math.PI/180,d={x:Math.cos(a),y:Math.sin(a)},h=(other.w||0)/2;
    [{key:'start',point:{x:other.x-d.x*h,y:other.y-d.y*h}},
     {key:'end',point:{x:other.x+d.x*h,y:other.y+d.y*h}}].forEach(function(p){
@@ -8492,7 +8498,7 @@ function wallJoinOffsets(wall){
   if(matches.length===0){
    var branch=[];
    records.forEach(function(host){
-    if(host===wall||host.type!=='wall'||host.id===wall.id||Math.abs((host.z||0)-(wall.z||0))>.025)return;
+    if(host===wall||host.type!=='wall'||host.wallProfile||host.id===wall.id||Math.abs((host.z||0)-(wall.z||0))>.025)return;
     var a=(host.rot||0)*Math.PI/180,hu={x:Math.cos(a),y:Math.sin(a)},hn={x:-hu.y,y:hu.x};
     var dx=end.point.x-host.x,dy=end.point.y-host.y;
     var along=dx*hu.x+dy*hu.y,dist=dx*hn.x+dy*hn.y;
@@ -8775,6 +8781,76 @@ function cad3dBuildRailing(r,group){
  cad3dRailGeometry(r.id,group,{length:r.w,y:0,height:r.h,spacing:r.postSpacing,
   rise:r.railRise,style:r.railStyle,diameter:r.d,parts:r});
 }
+/* Face-local hosted voids on arbitrary simple vertical profile extrusions.
+   Cut through the first continuous span only; require stable parallel thickness.
+   Reject ambiguous tapered/curved face crossings, never alter the source contour. */
+function cad3dProfileOpeningFrame(r,o){
+ const p=r.wallProfile,i=o.wallFace;
+ if(!p||!Number.isInteger(i)||i<0||i>=p.length||![o.offset,o.w,o.h,o.sill].every(Number.isFinite)||o.w<.15||o.h<.15||o.sill<0||o.sill+o.h>r.h+1e-7)return null;
+ const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2;
+ if(Math.abs(o.offset)+o.w/2>L/2-.015)return null;
+ if(/^bl-curved-round-/.test(o.styleId||'')&&Math.abs(o.w-o.h)>1e-7)return null;
+ const orient=p.reduce((v,q,j)=>v+q[0]*p[(j+1)%p.length][1]-q[1]*p[(j+1)%p.length][0],0)>0?1:-1;
+ const nx=-uy*orient,ny=ux*orient,q=p.map(v=>[(v[0]-cx)*ux+(v[1]-cy)*uy,(v[0]-cx)*nx+(v[1]-cy)*ny]);
+ const lo=o.offset-o.w/2,hi=o.offset+o.w/2,breaks=[lo,hi,...q.map(v=>v[0]).filter(v=>v>lo&&v<hi)].sort((a,b)=>a-b);
+ const samples=[lo+1e-7,hi-1e-7];for(let j=1;j<breaks.length;j++)if(breaks[j]-breaks[j-1]>1e-7)samples.push((breaks[j]+breaks[j-1])/2);
+ let depth=null;
+ for(const x of samples){
+  const hits=[];for(let j=0;j<q.length;j++){const a=q[j],b=q[(j+1)%q.length];if((a[0]<=x&&x<b[0])||(b[0]<=x&&x<a[0]))hits.push(a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]));}
+  hits.sort((a,b)=>a-b);const k=hits.findIndex(y=>Math.abs(y)<1e-6);
+  if(k<0||k%2!==0||k+1>=hits.length||hits[k+1]<.01)return null;
+  const t=hits[k+1];if(depth!==null&&Math.abs(t-depth)>1e-5)return null;depth=t;
+ }
+ if(!Number.isFinite(depth))return null;
+ // Orient the right-handed face axes with local X along the selected edge.
+ return {x:cx+ux*o.offset+nx*depth/2,y:cy+uy*o.offset+ny*depth/2,angle:Math.atan2(uy,ux),depth,ux,uy,nx,ny,L};
+}
+function cad3dProfileOpeningFits(r,o,exclude){
+ const f=cad3dProfileOpeningFrame(r,o);if(!f)return false;
+ function rect(op,g){return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[g.x+a*g.ux*op.w/2+b*g.nx*g.depth/2,g.y+a*g.uy*op.w/2+b*g.ny*g.depth/2]);}
+ for(const other of r.openings||[]){if(other.id===exclude||Math.max(other.sill,o.sill)>=Math.min(other.sill+other.h,o.sill+o.h)+.001)continue;const g=cad3dProfileOpeningFrame(r,other);if(!g||cad3dPolyOverlaps(rect(o,f),rect(other,g)))return false;}
+ try{if(typeof T!=='undefined'&&T&&typeof window!=='undefined'&&window.CAD3DSolidOps)cad3dProfileWallTriangles({...r,openings:(r.openings||[]).filter(v=>v.id!==exclude).concat([o])});}catch(_){return false;}
+ return true;
+}
+function cad3dPlaceProfileOpening(r,point,kind,style){
+ if((r.openings||[]).length>=32)return text('Profile wall: límite de 32 aberturas');
+ const ang=(r.rot||0)*Math.PI/180,dx=point.x-r.x,dy=point.y-r.y,x=dx*Math.cos(ang)+dy*Math.sin(ang),y=-dx*Math.sin(ang)+dy*Math.cos(ang);
+ let best=null;for(let i=0;i<r.wallProfile.length;i++){const a=r.wallProfile[i],b=r.wallProfile[(i+1)%r.wallProfile.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,t=(x-a[0])*ux+(y-a[1])*uy,k=Math.max(0,Math.min(L,t)),dist=Math.hypot(x-a[0]-k*ux,y-a[1]-k*uy);if(!best||dist<best.dist)best={i,offset:t-L/2,dist};}
+ const o=Object.assign({id:serial++,kind,styleId:style.id,wallFace:best.i,offset:best.offset,w:style.w,h:style.h,sill:Math.min(style.sill,r.h-style.h)},kind==='door'||kind==='window'?cad3DOpeningDefaults(kind,style.id):{});
+ if(!cad3dProfileOpeningFits(r,o,o.id))return text('Vano no válido: elegí un tramo recto con espesor uniforme y espacio suficiente');
+ cad3dHistoryStart();r.openings.push(o);selected=[r.id];selectedOpeningId=o.id;redraw();renderProps();text('Abertura vinculada a la cara del muro de perfil');
+}
+function cad3dProfileWallTriangles(r){
+ const kernel=cad3dSolidKernel();
+ function toTriangles(g,angle=0,x=0,y=0,z=0){
+  const a=g.getAttribute('position'),idx=g.index,n=idx?idx.count:a.count,c=Math.cos(angle),s=Math.sin(angle),out=[];
+  for(let i=0;i<n;i++){const j=idx?idx.getX(i):i,u=a.getX(j),v=a.getY(j);out.push(x+c*u-s*v,y+s*u+c*v,z+a.getZ(j));}g.dispose();return out;
+ }
+ const shape=new T.Shape();r.wallProfile.forEach((v,i)=>i?shape.lineTo(...v):shape.moveTo(...v));shape.closePath();
+ let t=toTriangles(new T.ExtrudeGeometry(shape,{depth:r.h,steps:1,bevelEnabled:false}));
+ for(const o of r.openings||[]){
+  const f=cad3dProfileOpeningFrame(r,o);if(!f)throw Error('Invalid profile wall opening');
+  const curved=o.kind==='window'&&/^bl-curved-/.test(o.styleId||'');
+  const cutter=curved?cad3dElevationExtrusion({outer:cad3dEllipseLoop(o.w,o.h),holes:[]},f.depth+.004):boxGeom(o.w,f.depth+.004,o.h+(o.sill===0?.002:0));
+  const before=Math.abs(kernel.volume(t)),expected=f.depth*o.w*o.h*(curved?96*Math.sin(2*Math.PI/96)/8:1);
+  const next=kernel.boolean(t,toTriangles(cutter,f.angle,f.x,f.y,o.sill-(o.sill===0&&!curved?.002:0)),'subtract');
+  if(!next.length||Math.abs(before-Math.abs(kernel.volume(next))-expected)>Math.max(1e-6,expected*.0002))throw Error('Profile wall: through-cut validation failed');
+  t=next;
+ }return t;
+}
+function cad3dBuildProfileWall(r,group){
+ const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(cad3dProfileWallTriangles(r),3));geom.computeVertexNormals();
+ const mesh=addMesh(geom,0xaab0b5,r.id,group);mesh.userData.cadWallPart=true;
+ for(const o of r.openings||[]){const f=cad3dProfileOpeningFrame(r,o);if(!f)continue;
+  const sub=new T.Group();sub.position.set(f.x,f.y,0);sub.rotation.z=f.angle;group.add(sub);
+  architectureParts({type:'wall',w:o.w+.1,d:f.depth,h:r.h,openings:[{...o,offset:0}]},(w,d,h,x,y,z,color,slope,id,motion,shape)=>{
+   if(id==null)return;let g=shape?cad3dElevationExtrusion(shape,d):boxGeom(w,d,h);
+   if(motion){g.translate(x-motion.pivotX,y-motion.pivotY,z-motion.pivotZ);if(motion.axis==='x')g.rotateX(motion.angle||0);else g.rotateZ(motion.angle||0);g.translate(motion.pivotX+(motion.shiftX||0),motion.pivotY+(motion.shiftY||0),motion.pivotZ+(motion.shiftZ||0));x=y=z=0;}
+   const m=addMesh(g,color,r.id,sub,x,y,z);m.userData.openingId=id;
+   if(color===0x4d8297){m.userData.cadGlass=true;m.material.transparent=true;m.material.opacity=.28;m.material.depthWrite=false;m.castShadow=false;m.receiveShadow=false;}
+  });
+ }
+}
 function buildObject(r){
  var group=new T.Group();group.userData.owner=r.id;group.position.set(r.x||0,r.y||0,r.z||0);group.rotation.z=(r.rot||0)*Math.PI/180;
  if(r.type==='box')addMesh(boxGeom(r.w,r.d,r.h),0x9ea9b4,r.id,group);
@@ -8788,7 +8864,8 @@ function buildObject(r){
  }
  if(r.type==='profile2d')cad3dBuildProfile(r,group);
  var wallJoin=r.type==='wall'?wallJoinOffsets(r):null;
- if(r.type==='slab'&&r.slabPolyHoles?.length)cad3dBuildSlabWithHoles(r,group);
+ if(r.type==='wall'&&r.wallProfile)cad3dBuildProfileWall(r,group);
+ else if(r.type==='slab'&&r.slabPolyHoles?.length)cad3dBuildSlabWithHoles(r,group);
  else if(r.type==='wall'||r.type==='slab')architectureParts(r,function(w,d,h,x,y,z,color,slope,openingId,motion,shape){
   var g=shape?cad3dElevationExtrusion(shape,d):boxGeom(w,d,h);
   if(wallJoin&&openingId==null)applyWallMiter(g,r,w,x,wallJoin);
@@ -9406,6 +9483,7 @@ function cad3dBimWallLayers(input,thickness){
 }
 function cad3dBimWallQuantities(r){
  if(r.type!=='wall')return null;
+ if(r.wallProfile){const m=cad3dMassProperties(r);return {status:'profile wall · net volume',grossArea:null,netArea:null,netVolume:m.volume,layers:[]};}
  if(/^bl-curtain-/.test(r.styleId||'')){const gross=r.w*r.h,net=gross-(r.openings||[]).reduce((s,o)=>s+o.w*o.h,0);return {status:'curtain wall · facade area, not masonry volume',grossArea:gross,netArea:net,netVolume:null,layers:[]};}
  const gross=r.w*r.h;
  if(!Number.isFinite(gross)||gross<=0||!Number.isFinite(r.d)||r.d<=0)return {status:'invalid wall dimensions',grossArea:null,netArea:null,netVolume:null,layers:[]};
@@ -9417,6 +9495,21 @@ function cad3dBimWallQuantities(r){
 }
 /* Convert a geometrically exact rectangular vertical extrusion to a native BIM wall.
    Never flatten or replace an irregular solid with its bounding box. */
+function cad3dWallProfileValid(p){
+ if(!Array.isArray(p)||p.length<3||p.length>128||!p.every(v=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<=10000)))return false;
+ let area=0;const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const on=(a,b,c)=>Math.abs(cross(a,b,c))<1e-8&&c[0]>=Math.min(a[0],b[0])-1e-8&&c[0]<=Math.max(a[0],b[0])+1e-8&&c[1]>=Math.min(a[1],b[1])-1e-8&&c[1]<=Math.max(a[1],b[1])+1e-8;
+ for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if(Math.hypot(b[0]-a[0],b[1]-a[1])<1e-7)return false;area+=a[0]*b[1]-a[1]*b[0];
+  for(let j=i+2;j<p.length;j++){if(i===0&&j===p.length-1)continue;const c=p[j],d=p[(j+1)%p.length];if(cross(a,b,c)*cross(a,b,d)<-1e-14&&cross(c,d,a)*cross(c,d,b)<-1e-14||on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b))return false;}
+ }return Math.abs(area)>1e-7;
+}
+function cad3dIrregularWallPlan(r,p){
+ if(!cad3dWallProfileValid(p))return null;
+ const xs=p.map(v=>v[0]),ys=p.map(v=>v[1]),w=Math.max(...xs)-Math.min(...xs),d=Math.max(...ys)-Math.min(...ys),h=r.extrudedHeight;
+ if(![w,d,h].every(v=>Number.isFinite(v)&&v>=.01&&v<=1000))return null;
+ const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2,a=(r.rot||0)*Math.PI/180;
+ return {type:'wall',wallProfile:p.map(v=>[v[0]-cx,v[1]-cy]),w,d,h,x:(r.x||0)+cx*Math.cos(a)-cy*Math.sin(a),y:(r.y||0)+cx*Math.sin(a)+cy*Math.cos(a),z:r.z||0,rot:r.rot||0,styleId:'',openings:[],name:'Profile wall'};
+}
 function cad3dPlanWallConversion(r){
  if(!r||!['box','profile2d','slab'].includes(r.type))return null;
  if(r.type==='slab'&&(r.pitch||r.openings?.length||r.slabPolyHoles?.length))return null;
@@ -9424,12 +9517,13 @@ function cad3dPlanWallConversion(r){
  if(r.type==='profile2d'){
   if(!r.profileClosed||!(r.extrudedHeight>0)||!Array.isArray(r.profilePoints))return null;
   let p=r.profilePoints.map(v=>v.slice());
-  if(p.length===5&&Math.hypot(p[0][0]-p[4][0],p[0][1]-p[4][1])<1e-7)p.pop();
-  if(p.length!==4||!p.every(v=>v.length===2&&v.every(Number.isFinite)))return null;
+  if(p.length>3&&Math.hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1])<1e-7)p.pop();
+  if(!cad3dWallProfileValid(p))return null;
+  if(p.length!==4)return cad3dIrregularWallPlan(r,p);
   let e=p.map((v,i)=>[p[(i+1)%4][0]-v[0],p[(i+1)%4][1]-v[1]]),l=e.map(v=>Math.hypot(...v));
-  if(l.some(v=>v<.01)||Math.abs(l[0]-l[2])>1e-6||Math.abs(l[1]-l[3])>1e-6)return null;
-  if(e.some((v,i)=>Math.abs(v[0]*e[(i+1)%4][0]+v[1]*e[(i+1)%4][1])>1e-7*l[i]*l[(i+1)%4]))return null;
-  if(Math.hypot(e[0][0]+e[2][0],e[0][1]+e[2][1])>1e-6||Math.hypot(e[1][0]+e[3][0],e[1][1]+e[3][1])>1e-6)return null;
+  if(l.some(v=>v<.01)||Math.abs(l[0]-l[2])>1e-6||Math.abs(l[1]-l[3])>1e-6)return cad3dIrregularWallPlan(r,p);
+  if(e.some((v,i)=>Math.abs(v[0]*e[(i+1)%4][0]+v[1]*e[(i+1)%4][1])>1e-7*l[i]*l[(i+1)%4]))return cad3dIrregularWallPlan(r,p);
+  if(Math.hypot(e[0][0]+e[2][0],e[0][1]+e[2][1])>1e-6||Math.hypot(e[1][0]+e[3][0],e[1][1]+e[3][1])>1e-6)return cad3dIrregularWallPlan(r,p);
   let center=p.reduce((a,v)=>[a[0]+v[0]/4,a[1]+v[1]/4],[0,0]),ang=rot*Math.PI/180;
   x+=center[0]*Math.cos(ang)-center[1]*Math.sin(ang);y+=center[0]*Math.sin(ang)+center[1]*Math.cos(ang);
   w=l[0];d=l[1];h=r.extrudedHeight;rot+=Math.atan2(e[0][1],e[0][0])*180/Math.PI;
@@ -9442,7 +9536,7 @@ function cad3dConvertSelectionToWall(){
  const chosen=records.filter(r=>selected.includes(r.id)&&editableRecord(r));
  if(!chosen.length||chosen.length!==selected.length)return text('WALLFROM: seleccioná extrusiones editables');
  const plans=chosen.map(cad3dPlanWallConversion);
- if(plans.some(p=>!p))return text('WALLFROM: requiere prismas rectangulares verticales sin huecos; no se modifica un sólido irregular');
+ if(plans.some(p=>!p))return text('WALLFROM: requiere un prisma vertical de perfil cerrado simple, sin huecos; el objeto original no se modifica');
  cad3dHistoryStart();chosen.forEach((r,i)=>{
   Object.assign(r,plans[i]);for(const k of ['profilePoints','profileClosed','extrudedHeight','slabKind','pitch','slabPolyHoles','bimClass','ifcGuid','ifcNativeProps'])delete r[k];
  });
@@ -9497,6 +9591,7 @@ function cad3dBimOpeningPosition(r,o){
  if(r.type!=='wall'||![r.x,r.y,r.z,r.rot??0,r.w,r.h,o.offset,o.w,o.h,o.sill].every(Number.isFinite)||
     r.w<=0||r.h<=0||o.w<=0||o.h<=0||o.sill<0||Math.abs(o.offset)+o.w/2>r.w/2+1e-6||o.sill+o.h>r.h+1e-6)return {x:null,y:null,z:null};
  const a=(r.rot??0)*Math.PI/180;
+ if(r.wallProfile){const f=cad3dProfileOpeningFrame(r,o);return f?{x:r.x+Math.cos(a)*f.x-Math.sin(a)*f.y,y:r.y+Math.sin(a)*f.x+Math.cos(a)*f.y,z:r.z+o.sill}:{x:null,y:null,z:null};}
  const x=r.x+Math.cos(a)*o.offset,y=r.y+Math.sin(a)*o.offset,z=r.z+o.sill;
  return [x,y,z].every(Number.isFinite)?{x,y,z}:{x:null,y:null,z:null};
 }
@@ -9641,7 +9736,7 @@ function renderProps(){
  if(r.type==='wall'&&!focus){const q=cad3dBimWallQuantities(r);html+='<div class="detail">BIM wall · '+escapeHtml(q.status)+(Number.isFinite(q.netArea)?' · '+q.netArea.toFixed(2)+' m² net':'')+' <button type="button" class="btn" data-bim-wall>Wall assembly</button> <button type="button" class="btn" data-bim-qto>Quantities CSV</button></div>';}
  if(r.type==='slab'&&!focus)html+=cad3dSlabCutHTML(r);
  var host=['wall','slab','stair','railing'].includes(r.type);
- if(host&&!focus)html+='<label>Style <select data-object-style>'+styleOptions(r.type,r.styleId)+'</select></label>';
+ if(host&&!focus&&!r.wallProfile)html+='<label>Style <select data-object-style>'+styleOptions(r.type,r.styleId)+'</select></label>';
  if(!focus&&r.type==='profile2d')html+='<div class="detail">2D PROFILE: '+escapeHtml(r.name||'Profile')+
   ' · '+(r.profileClosed?'Closed':'Open')+' · '+(r.profilePoints||[]).length+' vertices'+
   (r.extrudedHeight?' · extruded '+r.extrudedHeight+' m':'')+'</div>';
@@ -9654,7 +9749,7 @@ function renderProps(){
  var keys=focus?[]:(heightEditable?['h']:[]);
  if(!focus)keys.push('x','y','z');
  if(!focus&&r.type!=='boolean')keys.push('rot');
- if(!focus&&['box','wall','slab','block3d','imported3d','stair','railing'].includes(r.type)){if(r.type!=='stair'||!cad3dStairRadial(r))keys.push('w');keys.push('d');}
+ if(!focus&&!r.wallProfile&&['box','wall','slab','block3d','imported3d','stair','railing'].includes(r.type)){if(r.type!=='stair'||!cad3dStairRadial(r))keys.push('w');keys.push('d');}
  if(!focus&&r.type==='slab')keys.push('pitch');
  if(!focus&&['sphere','cone','cylinder'].includes(r.type))keys.push('radius');
  var labels={x:'X (m)',y:'Y (m)',z:'Z (m)',rot:'Rotation (°)',w:['wall','stair','railing'].includes(r.type)?'Length (m)':'Width (m)',d:r.type==='wall'?'Thickness (m)':r.type==='stair'?'Ancho de escalera (m)':r.type==='railing'?'Diámetro pasamanos (m)':'Depth (m)',h:r.type==='slab'?'Slab thickness (m)':r.type==='stair'?'Desnivel total (m)':r.type==='railing'?'Altura de baranda (m)':r.type==='profile2d'?'Extrusion height (m)':'Height (m)',pitch:'Roof slope (°)',radius:'Radius (m)'};
@@ -9835,6 +9930,7 @@ function change(e){
   redraw();renderProps();text('Capa del objeto actualizada');return;
  }
  if(input.matches('select[data-object-style]')){
+  if(r.wallProfile)return text('Profile wall: footprint and style preserved');
   var st=ARCH_STYLES[r.type].find(function(s){return s.id===input.value;});
   if(st&&r.type==='wall'&&(r.openings||[]).some(o=>!openingFitsCADHost({...r,h:st.h,d:st.d,styleId:st.id},o,o.id))){renderProps();text('El estilo de muro no admite los vanos existentes');return;}
   r.styleId=st?.id||'';
@@ -9863,6 +9959,7 @@ function change(e){
   cad3dHistoryStart();Object.assign(o,proposal);
  }else{
   var name=input.dataset.key;
+  if(r.wallProfile&&['w','d'].includes(name))return text('Profile wall: edit height, position or rotation; footprint is preserved');
   if(['w','d','radius'].includes(name))val=clamp(val,.01,1000);
   if(name==='h'){
    val=clamp(val,r.type==='profile2d'?0:.01,1000);
@@ -10883,6 +10980,7 @@ function cad3dMassProperties(r){
  if(!validPosition)return unsupported('Posición inválida');
  let volume,surface,center=[0,0,0],kind='solid',reason='';
  const w=r.w,d=r.d,h=r.h,R=r.radius;
+ if(r.type==='wall'&&r.wallProfile){try{return {volume:Math.abs(cad3dSolidKernel().volume(cad3dProfileWallTriangles(r))),surface:null,center:null,kind:'nominal',reason:'Profile wall: net triangulated volume, excluding carpentry'};}catch(_){return unsupported('Invalid profile wall geometry');}}
  if(r.type==='wall'&&/^bl-curtain-/.test(r.styleId||''))return unsupported('Curtain wall: facade area available in BIM inventory; material volume not calculated');
  if(r.type==='box'&&positive(w,d,h)){
   volume=w*d*h;surface=2*(w*d+w*h+d*h);center[2]=h/2;
@@ -11715,6 +11813,7 @@ async function readJSON(e){
     radius:clamp(finite(r.radius,1),.01,1000),openings:[]};
    if(r.type==='box'&&['Column','Beam','Footing'].includes(r.bimClass)){o.bimClass=r.bimClass;o.name=r.bimClass;}
    if(r.bimLevel){try{o.bimLevel=cad3dBimLevelValue(r.bimLevel.name,r.bimLevel.elevation);}catch(_){}}
+   if(r.type==='wall'&&r.wallProfile){if(!cad3dWallProfileValid(r.wallProfile))throw Error('Perfil de muro inválido');o.wallProfile=r.wallProfile.map(p=>p.slice());o.styleId='';}
    if(r.type==='wall'&&/^bl-curtain-/.test(o.styleId)){const c=cad3dCurtainParams({...o,curtainCols:r.curtainCols,curtainRows:r.curtainRows,curtainMullion:r.curtainMullion,curtainGlass:r.curtainGlass});Object.assign(o,{curtainCols:c.cols,curtainRows:c.rows,curtainMullion:c.mullion,curtainGlass:c.glass});}
    if(r.type==='wall'&&r.bimWallLayers){try{o.bimWallLayers=cad3dBimWallLayers(r.bimWallLayers,o.d);}catch(_){}}
    if(r.type==='profile2d'){
@@ -11767,11 +11866,12 @@ async function readJSON(e){
       op.openAngle=clamp(finite(v.openAngle,0),0,120);
       op.openPercent=clamp(finite(v.openPercent,0),0,100);
      }
-     if(r.type==='wall'){op.h=clamp(finite(v.h,1),.05,1000);op.sill=clamp(finite(v.sill,0),0,1000);}
+     if(r.type==='wall'){op.h=clamp(finite(v.h,1),.05,1000);op.sill=clamp(finite(v.sill,0),0,1000);if(o.wallProfile)op.wallFace=v.wallFace;}
      else{op.offsetY=finite(v.offsetY,0);op.d=clamp(finite(v.d,1),.05,1000);}
      return op;
     });
    }
+   if(o.wallProfile){if(o.openings.length>32||o.openings.some(v=>!cad3dProfileOpeningFits(o,v,v.id)))throw Error('Aberturas de muro de perfil inválidas');}
    if(r.type==='slab'&&Array.isArray(r.slabPolyHoles)){
     o.slabPolyHoles=[];r.slabPolyHoles.slice(0,32).forEach(function(p){if(cad3dSlabHolesValid(Object.assign({},o,{slabPolyHoles:o.slabPolyHoles.concat([p])})))o.slabPolyHoles.push(p);});
    }
