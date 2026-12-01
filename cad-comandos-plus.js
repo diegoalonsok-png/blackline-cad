@@ -149,14 +149,14 @@ reg(['DIMBASELINE','DBA','ACOLINEABASE','COTABASE'],()=>dimSeries('ACOLINEABASE'
 function autoDimMode(raw){
  const q=String(raw||'').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s_-]+/g,'');
  if(/^(?:DIMEXT|COTASEXT|COTASEXTERIORES|DIMENSIONEXTERIOR|EXTERIORDIMENSIONS)$/.test(q))return 'exterior';
- if(/^(?:DIMINT|COTASINT|COTASINTERIORES|DIMENSIONINTERIOR|INTERIORDIMENSIONS)$/.test(q))return 'interior';
+ if(/^(?:DIMINT|COTASINT|COTASINTERIORES|COTAINTERIOR|COTARINTERIOR|DIMENSIONINTERIOR|DIMENSIONESINTERIORES|INTERIORDIMENSIONS)$/.test(q))return 'interior';
  if(/^(?:DIMAUTO|AUTODIM|AUTODIMENSION|COTAAUTO|COTAS|COTAR|ACOTAR|DIMENSION|DIMENSIONS|DIMENCION|COTASAMBAS|COTASCOMPLETAS|COTASAUTOMATICAS|COTARPLANTA|COTARSELECCION)$/.test(q))return 'both';
  return null;
 }
 function autoDimGeometry(rows,k,mode,opts={}){
  if(!Number.isFinite(k)||k<=0||!['exterior','interior','both'].includes(mode))throw Error('Unidades o modo inválidos.');
  if(!Array.isArray(rows)||rows.length>12000)throw Error('Selección demasiado grande.');
- const eps=.002*k,min=1*k,step=Math.max(.35*k,Number(opts.textHeight||0)*3),result=[],segments=[],contours=[],all=[],walls=[];
+ const eps=.002*k,min=1*k,step=Math.max(.35*k,Number(opts.textHeight||0)*3),result=[],segments=[],contours=[],all=[],walls=[],doors=[];
  const point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
  const box=pts=>({minX:Math.min(...pts.map(p=>p.x)),maxX:Math.max(...pts.map(p=>p.x)),minY:Math.min(...pts.map(p=>p.y)),maxY:Math.max(...pts.map(p=>p.y))});
  const valid=b=>b&&[b.minX,b.maxX,b.minY,b.maxY].every(Number.isFinite)&&b.maxX-b.minX>eps&&b.maxY-b.minY>eps;
@@ -168,6 +168,7 @@ function autoDimGeometry(rows,k,mode,opts={}){
   if(e.cadHidden||['dimension','text','mtext','hatch','point','leader'].includes(e.type))continue;
   const isWall=!!e.wall2d||/(?:^|[^A-Z])(?:WALLS?|MUROS?|PAREDES?|TABIQ(?:UE|UES)?|MURS?)(?:[^A-Z]|$)/.test(layer);
   const isRoom=/(?:^|[^A-Z])(?:ROOMS?|AMBIENTES?|ESPACIOS?|SPACES?)(?:[^A-Z]|$)/.test(layer);
+  if(/(?:^|[^A-Z])(?:DOORS?|PUERTAS?)(?:[^A-Z]|$)/.test(layer)&&e.type==='blockRef'&&valid(b))doors.push(b);
   const skip=/(?:FURNITURE|FIXTURES|MOBILIARIO|MUEBLES|SANITARIOS|ABERTURAS|OPENINGS|DOORS|WINDOWS|PUERTAS|VENTANAS|COTAS|DIMENSION)/.test(layer);
   if(skip&&!isWall&&!isRoom)continue;
   let pts=e.type==='rect'&&valid(b)?corners(b):e.type==='polyline'&&e.closed&&Array.isArray(e.pts)&&!e.splineFit&&!e.bulge&&!e.bulges?.some(v=>v!==0)&&e.pts.every(p=>point(p)&&!p.bulge)?e.pts.slice():null;
@@ -196,6 +197,20 @@ function autoDimGeometry(rows,k,mode,opts={}){
  const covers=(g,lo,hi)=>g&&g.r.some(r=>r[0]<=lo+eps&&r[1]>=hi-eps);
  const support=(g,lo,hi)=>g?g.r.reduce((n,r)=>n+Math.max(0,Math.min(hi,r[1])-Math.max(lo,r[0])),0)/(hi-lo):0;
  const near=(groups,v)=>groups.find(g=>Math.abs(g.c-v)<=eps);
+ // A single interrupted wall face is allowed only when a selected door block
+ // overlaps the one interior gap. Both jamb-side fragments must be present.
+ const doorGap=(g,lo,hi,h)=>{
+  if(!g||support(g,lo,hi)<.40)return false;
+  const r=g.r.filter(a=>a[1]>lo+eps&&a[0]<hi-eps);
+  if(r.length!==2||r[0][0]>lo+eps||r[1][1]<hi-eps)return false;
+  const a=r[0][1],b=r[1][0],w=b-a;
+  if(w<.45*k||w>1.3*k)return false;
+  return doors.some(d=>{
+   const along=h?[d.minX,d.maxX]:[d.minY,d.maxY],across=h?[d.minY,d.maxY]:[d.minX,d.maxX];
+   return across[0]<=g.c+.12*k&&across[1]>=g.c-.12*k&&along[0]<=a+.12*k&&along[1]>=b-.12*k;
+  });
+ };
+ const side=(g,lo,hi,h)=>covers(g,lo,hi)?2:doorGap(g,lo,hi,h)?1:0;
  const rooms=[];
  const pushRoom=b=>{if(!valid(b)||b.maxX-b.minX<min||b.maxY-b.minY<min)return;if(rooms.some(r=>['minX','maxX','minY','maxY'].every(k=>Math.abs(r[k]-b[k])<=eps)))return;rooms.push(b)};
  if(mode!=='exterior'){
@@ -211,9 +226,11 @@ function autoDimGeometry(rows,k,mode,opts={}){
    const candidates=[];
    for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++){
     const x=V[i].c,X=V[j].c;if(X-x<min)continue;
-    const hs=H.filter(g=>covers(g,x,X));
+    const hs=H.filter(g=>side(g,x,X,true));
     for(let a=0;a<hs.length;a++)for(let b=a+1;b<hs.length;b++){
-     const y=hs[a].c,Y=hs[b].c;if(Y-y<min||!covers(V[i],y,Y)||!covers(V[j],y,Y))continue;
+     const y=hs[a].c,Y=hs[b].c;if(Y-y<min)continue;
+     const sides=[side(hs[a],x,X,true),side(hs[b],x,X,true),side(V[i],y,Y,false),side(V[j],y,Y,false)];
+     if(sides.some(v=>!v)||sides.filter(v=>v===1).length>1)continue;
      if(hs.slice(a+1,b).some(g=>covers(g,x,X))||V.slice(i+1,j).some(g=>covers(g,y,Y)))continue;
      candidates.push({minX:x,maxX:X,minY:y,maxY:Y});if(candidates.length>250)break;
     }
@@ -257,7 +274,7 @@ function runAutoDimensions(mode){
   CORE.updateAll();CORE.toast('DIMAUTO · '+fresh.length+' cotas editables · '+plan.roomCount+' ambientes. '+(plan.exteriorBasis==='selected-geometry'&&mode!=='interior'?'Exterior = envolvente de selección. ':'')+plan.warning);
  }catch(e){CORE.toast('DIMAUTO: '+e.message)}
 }
-for(const names of [['DIMEXT','COTASEXT','COTASEXTERIORES','COTAS EXTERIORES','EXTERIOR DIMENSIONS'],['DIMINT','COTASINT','COTASINTERIORES','COTAS INTERIORES','INTERIOR DIMENSIONS'],['DIMAUTO','AUTODIM','AUTODIMENSION','AUTO DIMENSION','COTAAUTO','COTAS','COTAR','ACOTAR','DIMENSION','DIMENSIONS','DIMENCION','COTASAMBAS','COTAS AMBAS','COTASCOMPLETAS','COTAS COMPLETAS','COTAS AUTOMATICAS','COTAR PLANTA','COTAR SELECCION']])reg(names,()=>runAutoDimensions(autoDimMode(names[0])));
+for(const names of [['DIMEXT','COTASEXT','COTASEXTERIORES','COTAS EXTERIORES','EXTERIOR DIMENSIONS'],['DIMINT','COTASINT','COTASINTERIORES','COTAS INTERIORES','COTAINTERIOR','COTA INTERIOR','COTARINTERIOR','COTAR INTERIOR','DIMENSION INTERIOR','DIMENSIONES INTERIORES','INTERIOR DIMENSIONS'],['DIMAUTO','AUTODIM','AUTODIMENSION','AUTO DIMENSION','COTAAUTO','COTAS','COTAR','ACOTAR','DIMENSION','DIMENSIONS','DIMENCION','COTASAMBAS','COTAS AMBAS','COTASCOMPLETAS','COTAS COMPLETAS','COTAS AUTOMATICAS','COTAR PLANTA','COTAR SELECCION']])reg(names,()=>runAutoDimensions(autoDimMode(names[0])));
 window.CAD2D_AUTO_DIM=Object.freeze({mode:autoDimMode,run:runAutoDimensions,geometry:autoDimGeometry});
 
 /* ---------- SPLINE (curva suave por puntos, guardada como polilínea editable) ---------- */
