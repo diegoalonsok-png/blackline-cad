@@ -31,7 +31,7 @@ function openingInfo(e){
  // Native DXF imports from ArqAssist's traced/compact plan packages use a
  // normalized swing symbol: origin hinge, unit-radius quarter arc and leaf.
  // Validate the geometry before transferring it to the opening editor.
- const simple=/^(?:DOOR_SWING|PUERTA|SWING_DOOR)(?: \(\d+\))?$/i.test(e.blockName);
+ const simple=/^(?:DOOR_SWING|PUERTA|SWING_DOOR|DOOR_\d{3,5}_\d{3,5})(?: \(\d+\))?$/i.test(e.blockName);
  if(simple){
   const entities=def.entities||[],arcs=entities.filter(q=>q.type==='arc');
   if(arcs.length!==1)return null;
@@ -53,7 +53,7 @@ function openingInfo(e){
  }
  // ArqAssist exports WINDOW (lower edge origin) and VENTANA (centered).
  // Require a rectangular outline and at least one full-width glazing line.
- if(/^(?:WINDOW|VENTANA)(?: \(\d+\))?$/i.test(e.blockName)){
+ if(/^(?:WINDOW|VENTANA|WINDOW_\d{3,5}_\d{3,5})(?: \(\d+\))?$/i.test(e.blockName)){
   const entities=def.entities||[];
   const outlines=entities.filter(q=>q.type==='rect'||q.type==='polyline'&&q.closed&&q.pts?.length===4);
   if(outlines.length!==1)return null;

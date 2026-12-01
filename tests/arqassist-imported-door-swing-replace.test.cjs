@@ -18,7 +18,7 @@ function harness(d){
  return new Function('defOf','KINDS',code)(defOf,KINDS);
 }
 test('DXF DOOR_SWING from ArqAssist opens only the door family at actual span',()=>{
- for(const name of ['DOOR_SWING','PUERTA','DOOR_SWING (2)']){
+ for(const name of ['DOOR_SWING','PUERTA','DOOR_SWING (2)','DOOR_080_020','DOOR_080_020 (2)']){
   const d=fixture(name),ref=d.entities[0],before=JSON.stringify(d);
   const {openingInfo,choices}=harness(d),info=openingInfo(ref);
   assert.equal(info.kind,'swing-door',name);assert.ok(Math.abs(info.params.width-1.19)<1e-8);
