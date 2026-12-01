@@ -790,7 +790,7 @@
   if(!q)return [];
   const scored=rows.map(x=>[nameMatchRank(q,x.name,[x.id,x.original_name,x.filename,Array.isArray(x.tags)?x.tags.join(' '):x.tags].filter(Boolean).join(' '),[x.category,x.category_title].join(' ')),x]).filter(([rank])=>rank>=0).sort((a,b)=>a[0]-b[0]||String(a[1].name).localeCompare(String(b[1].name))).slice(0,max);
   const root=new URL('./',document.baseURI);
-  return scored.map(([searchRank,x])=>({searchRank,title:x.name||x.id,category:x.category,area:uploadedArea(x),areaBasis:x.area_basis,floorPlan:uploadedIsFloorPlan(x),drawingType:uploadedIsFloorPlan(x)?'floor-plan':'cad-block',thumb:new URL(x.preview,root).href,cadUrl:new URL(x.dxf,root).href,source:new URL(x.dxf,root).href,license:T('DWG/DXF uploaded · ','DWG/DXF propio · ')+(x.category_title||x.category||''),roomCad:true,local:true}));
+  return scored.map(([searchRank,x])=>({searchRank,title:x.name||x.id,category:x.category,area:uploadedArea(x),areaBasis:x.area_basis,floorPlan:uploadedIsFloorPlan(x),drawingType:uploadedIsFloorPlan(x)?'floor-plan':ucNorm(x.category)==='detail'?'technical-detail':'cad-block',thumb:new URL(x.preview,root).href,cadUrl:new URL(x.dxf,root).href,source:new URL(x.dxf,root).href,license:T('DWG/DXF uploaded · ','DWG/DXF propio · ')+(x.category_title||x.category||''),roomCad:true,local:true}));
  }
  let roomCADPromise=null;
  function roomCADIndex(){if(!roomCADPromise)roomCADPromise=fetch(new URL('assets/arq-room-cad/v1/index.json?v=20261128-bath-sheets-58',document.baseURI)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{if(d.schema!=='blackline-room-cad-v1'||d.units!=='m'||!Array.isArray(d.items))throw Error('Invalid CAD catalogue');return d.items}).catch(e=>{roomCADPromise=null;throw e});return roomCADPromise}
