@@ -13,4 +13,4 @@ Install Node.js LTS, then from this directory run `npm install` and `npm start`.
 - Test Intel and Apple Silicon separately. Check performance and file dialogs.
 - No public release before security review, code signing, notarization (macOS), and verification of billing and licenses. Offline packaging and secure updates are separate future milestones.
 
-Electron was selected for the first prototype to preserve Chromium rendering. No installer has been built or tested yet.
+Electron was selected for the first prototype to preserve Chromium rendering. The build workflow compiles four platform packages using standard GitHub-hosted runners; actual packages and installation must be verified before publication. The public installation guide is `/instalar-cad.html`. Electron 45 is the target; verify supported OS versions (older macOS versions may require a compatible web browser). CI copies the existing Blackline icon before packaging. No paid runner, certificate purchase or public native release is enabled by this change.

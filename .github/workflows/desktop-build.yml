@@ -2,6 +2,7 @@ name: Desktop preview builds
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'desktop/**'
       - '.github/workflows/desktop-build.yml'
@@ -38,6 +39,8 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: node --check main.cjs
+      - run: node -e "require('node:fs').copyFileSync('../assets/icons/icon-512.png','icon.png')"
+      - run: npm ls electron electron-builder --depth=0
       - run: npm run dist -- ${{ matrix.args }}
       - uses: actions/upload-artifact@v4
         with:
@@ -47,3 +50,4 @@ jobs:
             desktop/dist/*.exe
             desktop/dist/*.AppImage
           if-no-files-found: error
+          retention-days: 7
