@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),p
 const {DatabaseSync}=require('node:sqlite');const root=path.join(__dirname,'..');
 function d1(){const db=new DatabaseSync(':memory:');db.exec(fs.readFileSync(path.join(root,'billing/schema.sql'),'utf8'));
  const st=(sql,args=[])=>({bind:(...a)=>st(sql,a),first:async()=>db.prepare(sql).get(...args)??null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>{const r=db.prepare(sql).run(...args);return {meta:{changes:r.changes}}}});
- return {prepare:sql=>st(sql),raw:db}}
+ return {prepare:sql=>st(sql),raw:db,batch:async statements=>{db.exec('BEGIN');try{const out=[];for(const x of statements)out.push(await x.run());db.exec('COMMIT');return out}catch(e){db.exec('ROLLBACK');throw e}}}}
 const b64url=b=>Buffer.from(b).toString('base64').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 test('versiones por plan y comentarios en el enlace compartido',async()=>{
  const W=(await import(path.join(root,'billing/worker.js'))).default;
@@ -15,9 +15,14 @@ test('versiones por plan y comentarios en el enlace compartido',async()=>{
  const call=(p,body,u='u1')=>W.fetch(new Request('https://api.blackline-cad.org'+p,{method:body?'POST':'GET',headers:{...(u?{cookie:ck(u)}:{}),origin:env.APP_ORIGIN,'content-type':'application/json'},body:body?JSON.stringify(body):undefined}),env).then(async r=>({s:r.status,j:await r.json()}));
  const data=JSON.stringify({entities:[],layers:[]});
  let r=await call('/api/projects',{name:'A',data});const id=r.j.id;
- for(let i=0;i<35;i++)await call('/api/projects',{id,name:'A',data});
+ let revision=r.j.revision;assert.match(revision,/^[a-f0-9]{64}$/);
+ const observed=(await call('/api/projects/'+id)).j.revision;assert.strictEqual(observed,revision);
+ for(let i=0;i<35;i++){r=await call('/api/projects',{id,name:'A',data:JSON.stringify({entities:[],layers:[],step:i}),revision});assert.strictEqual(r.s,200);revision=r.j.revision;}
+ const stale=await call('/api/projects',{id,name:'A',data,revision:observed});assert.strictEqual(stale.s,409);
+ assert.strictEqual((await call('/api/projects/'+id)).j.revision,revision);
+ const noChange=await call('/api/projects',{id,name:'A',data:JSON.stringify({entities:[],layers:[],step:34}),revision});assert.strictEqual(noChange.s,200);assert.strictEqual(noChange.j.revision,revision);
  r=await call('/api/projects/'+id+'/versions');assert.strictEqual(r.j.keep,30);assert.strictEqual(r.j.versions.length,30);
- r=await call('/api/projects',{name:'B',data},'u2');const id2=r.j.id;for(let i=0;i<15;i++)await call('/api/projects',{id:id2,name:'B',data},'u2');
+ r=await call('/api/projects',{name:'B',data},'u2');const id2=r.j.id;revision=r.j.revision;for(let i=0;i<15;i++){r=await call('/api/projects',{id:id2,name:'B',data:JSON.stringify({entities:[],layers:[],step:i}),revision},'u2');assert.strictEqual(r.s,200);revision=r.j.revision;}
  r=await call('/api/projects/'+id2+'/versions',null,'u2');assert.strictEqual(r.j.versions.length,10);
  // Comentarios: el dueño (en prueba) comparte; un invitado comenta sin sesión con un punto del plano
  const sid=(await call('/api/projects/'+id+'/share',{on:true})).j.shareId;
