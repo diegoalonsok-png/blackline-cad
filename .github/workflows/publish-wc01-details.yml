@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/publish-wc01-details.yml','scripts/build-wc01-detail-publication.py']
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/publish-wc01-details.yml','scripts/build-wc01-detail-publication.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,8 +33,10 @@ jobs:
       - name: Audit four editable drawings
         run: python scripts/build-wc01-detail-publication.py
       - name: Publish and preserve existing catalogue
+        if: github.event_name != 'pull_request'
         run: python scripts/import-r2-cad-blocks.py
       - name: Verify four R2 DXF and preview objects
+        if: github.event_name != 'pull_request'
         run: |
           python - <<'PY'
           import os,json,boto3,zipfile,hashlib
