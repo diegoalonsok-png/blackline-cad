@@ -1,0 +1,62 @@
+name: CalcoNet isolated CPU training
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ml/calco/**'
+      - '.github/workflows/calconet-training-lab.yml'
+permissions:
+  contents: read
+concurrency:
+  group: calconet-training-lab
+  cancel-in-progress: false
+jobs:
+  train:
+    # Standard public-repository Linux runner only. No paid runners, cloud keys or deployment.
+    if: ${{ github.event.repository.private == false && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      CUDA_VISIBLE_DEVICES: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU-only PyTorch and local dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1
+          python -m pip install numpy==1.26.4 Pillow==11.0.0 onnx==1.17.0
+      - name: Validate training utilities
+        working-directory: ml/calco
+        run: python -m unittest test_entrenar.py
+      - name: Generate original synthetic plan pairs
+        run: |
+          mkdir -p /tmp/calconet-lab/result
+          python ml/calco/dibujar_dataset.py --salida /tmp/calconet-lab/dataset --cantidad 160 --lado 256 --semilla 61201
+      - name: Train experimental checkpoint
+        run: |
+          python ml/calco/entrenar.py --datos /tmp/calconet-lab/dataset --epocas 3 --lado 192 --lote 8 --minutos 3 --semilla 17 --salida /tmp/calconet-lab/result/calco.onnx
+      - name: Validate exported model and record hashes
+        run: |
+          python - <<'PY'
+          import json, pathlib, math, onnx, hashlib
+          root=pathlib.Path('/tmp/calconet-lab/result')
+          report=json.loads((root/'calco.onnx.json').read_text())
+          assert report['pasos'] > 0 and report['plantas_validacion'] > 0
+          assert math.isfinite(report['iou_medio']) and 0 <= report['iou_medio'] <= 1
+          onnx.checker.check_model(str(root/'calco.onnx'))
+          report['sha256']={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in root.glob('calco.onnx*')}
+          report['status']='experimental synthetic validation only'
+          (root/'lab-report.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calconet-experimental-metrics-and-checkpoint
+          path: /tmp/calconet-lab/result/
+          retention-days: 3
+          if-no-files-found: error
