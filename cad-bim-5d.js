@@ -4,8 +4,8 @@
 function key(r){return JSON.stringify([r.level,r.class,r.material,r.basis,r.unit,r.part]);}
 function rate(v){if(v==null||String(v).trim()==='')return null;const n=Number(String(v).trim().replace(',','.'));return Number.isFinite(n)&&n>=0&&n<=1e15?n:null;}
 function estimate(rows,rates={}){
- const lines=rows.map(r=>{const q=typeof r.quantity==='number'&&Number.isFinite(r.quantity)&&r.quantity>0?r.quantity:null,p=rate(rates[key(r)]),v=q!==null&&p!==null?q*p:null;
- return {...r,rate:p,subtotal:Number.isFinite(v)?v:null,status:q===null?'unmeasured':p===null?'unpriced':!Number.isFinite(v)?'overflow':r.unmeasured>0?'partial-quantity':!r.material?'unspecified-material':'priced'};
+ const lines=rows.map(r=>{const q=r.quantityOverflow!==true&&typeof r.quantity==='number'&&Number.isFinite(r.quantity)&&r.quantity>0?r.quantity:null,p=rate(rates[key(r)]),v=q!==null&&p!==null?q*p:null;
+ return {...r,rate:p,subtotal:Number.isFinite(v)?v:null,status:r.quantityOverflow===true?'overflow':q===null?'unmeasured':p===null?'unpriced':!Number.isFinite(v)?'overflow':r.unmeasured>0?'partial-quantity':!r.material?'unspecified-material':'priced'};
  });
  const total=lines.reduce((n,r)=>n+(r.subtotal??0),0);
  if(!Number.isFinite(total))throw Error('Estimate overflow');
