@@ -17,6 +17,15 @@ CAD2D3D BIM by Blackline es un entorno de trabajo en el navegador para arquitect
 ## Português
 CAD2D3D BIM by Blackline é um ambiente de trabalho no navegador para arquitetos, engenheiros, profissionais de projeto e estudantes. Integra desenho técnico 2D, modelagem arquitetônica 3D, blocos editáveis, ferramentas BIM e fluxos DWG/DXF compatíveis. O desenho básico é gratuito; os recursos Pro dependem do plano vigente. A troca IFC4 é limitada e deve ser validada antes do uso profissional.
 
+## Français
+CAD2D3D BIM by Blackline est un espace de travail dans le navigateur pour les architectes, ingénieurs et étudiants. Il réunit dessin technique 2D, modélisation architecturale 3D, blocs CAO modifiables et outils BIM. Le dessin de base est gratuit ; les fonctions Pro dépendent de l’offre en vigueur. L’échange IFC4 est limité et doit être vérifié avant un usage professionnel.
+
+## Deutsch
+CAD2D3D BIM by Blackline ist eine browserbasierte Arbeitsumgebung für Architekten, Ingenieure und Studierende. Sie verbindet technisches 2D-Zeichnen, architektonische 3D-Modellierung, bearbeitbare CAD-Blöcke und BIM-Werkzeuge. Grundlegende Zeichenfunktionen sind kostenlos; Pro-Funktionen richten sich nach dem aktuellen Tarif. Der IFC4-Austausch ist begrenzt und muss vor dem produktiven Einsatz geprüft werden.
+
+## Italiano
+CAD2D3D BIM by Blackline è un ambiente di lavoro nel browser per architetti, ingegneri e studenti. Integra disegno tecnico 2D, modellazione architettonica 3D, blocchi CAD modificabili e strumenti BIM. Il disegno di base è gratuito; le funzioni Pro dipendono dal piano vigente. Lo scambio IFC4 è limitato e va verificato prima dell'uso professionale.
+
 ## Try and learn
 - English: https://blackline-cad.org/online-2d-3d-cad
 - Español: https://blackline-cad.org/cad-2d-3d-online
