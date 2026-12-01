@@ -12,7 +12,7 @@ function fixture(name,centered,rot=0){
  return parse(dxf.join('\n'),{},{textHeight:.2});
 }
 test('WINDOW and VENTANA imports recognize actual 76x12 cm window, not a generic object',()=>{
- for(const [name,centered,rot] of [['WINDOW',false,90],['VENTANA',true,0],['WINDOW (2)',false,0]]){
+ for(const [name,centered,rot] of [['WINDOW',false,90],['VENTANA',true,0],['WINDOW (2)',false,0],['WINDOW_120_020',true,0],['WINDOW_120_020 (2)',true,90]]){
   const d=fixture(name,centered,rot),ref=d.entities[0],before=JSON.stringify(d);
   const source=section(opening,'const TYPES=','const defOf=')+section(opening,'function openingInfo','const isOpening=')+section(opening,'const family=','const k=');
   const {openingInfo,choices}=new Function('defOf','KINDS',source+';return {openingInfo,choices}')(e=>d.blocks[e.blockName],['swing-door','double-door','framed-window']);
