@@ -1,0 +1,21 @@
+name: Verify professional 3D solid commands
+on:
+  push:
+    branches: [main]
+    paths: ['cad3d-solid-ops.js','cad3d-lab.js','tests/cad3d-professional-solid-commands.test.cjs','.github/workflows/cad3d-professional-solid-commands.yml']
+  pull_request:
+    branches: [main]
+    paths: ['cad3d-solid-ops.js','cad3d-lab.js','tests/cad3d-professional-solid-commands.test.cjs','.github/workflows/cad3d-professional-solid-commands.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check cad3d-solid-ops.js && node --check cad3d-lab.js
+      - run: node --test tests/cad3d-professional-solid-commands.test.cjs tests/cad3d-shell.test.cjs tests/cad3d-hosted-opening-mesh.test.cjs tests/cad3d-curved-window-wall-conversion.test.cjs
