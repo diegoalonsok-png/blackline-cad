@@ -2,7 +2,7 @@
  * Not an IFC writer or a synchronized 2D/3D model. No automatic edits or network. */
 (function(root){
 'use strict';
-const classes={Wall:'Muro / Wall',Door:'Puerta / Door',Window:'Ventana / Window',Slab:'Losa / Slab',Column:'Columna / Column',Beam:'Viga / Beam',Space:'Espacio / Space',Stair:'Escalera / Stair',Railing:'Baranda / Railing',Furniture:'Mobiliario / Furniture',Roof:'Cubierta / Roof',Other:'Otro / Other'};
+const classes={Wall:'Muro / Wall',CurtainWall:'Muro cortina / Curtain wall',Door:'Puerta / Door',Window:'Ventana / Window',Slab:'Losa / Slab',Column:'Columna / Column',Beam:'Viga / Beam',Space:'Espacio / Space',Stair:'Escalera / Stair',Railing:'Baranda / Railing',Furniture:'Mobiliario / Furniture',Roof:'Cubierta / Roof',Other:'Otro / Other'};
 const str=(v,n=100)=>String(v??'').trim().slice(0,n);
 const pos=v=>Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
 const pt=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
