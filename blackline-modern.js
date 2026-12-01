@@ -261,17 +261,26 @@ requestAnimationFrame(requestResize);
 
 
  // Use the browser's genuine PWA installation prompt when available.
- let installPrompt=null;
- const installHelp=()=>window.open('https://blackline-cad.org/instalar','_blank','noopener');
+ let installPrompt=null,installing=false,installedThisPage=false;
+ const isInstalled=()=>installedThisPage||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const installHelp=()=>{
+  const es=(document.documentElement.lang||navigator.language||'en').toLowerCase().startsWith('es');
+  const message=isInstalled()?(es?'CAD2D3D ya está abierto como aplicación instalada.':'CAD2D3D is already running as an installed app.'):
+   (es?'Instalá CAD2D3D desde el menú del navegador: Chrome o Edge → Instalar aplicación (o Aplicaciones → Instalar este sitio). En Safari compatible: Archivo → Agregar al Dock. Si no aparece la opción, usá un navegador compatible y actualizado. No hace falta descargar un instalador ni pagar.':
+   'Install CAD2D3D from your browser menu: Chrome or Edge → Install app (or Apps → Install this site). On supported Safari: File → Add to Dock. If unavailable, use a supported, up-to-date browser. No installer download or payment is required.');
+  window.alert(message);
+ };
  window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();installPrompt=event;
  });
- window.addEventListener('appinstalled',()=>{installPrompt=null;});
+ window.addEventListener('appinstalled',()=>{installPrompt=null;installedThisPage=true;});
  window.CAD2D_INSTALL_APP=async function(){
-  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){installHelp();return;}
-  if(!installPrompt){installHelp();return;}
-  const prompt=installPrompt;installPrompt=null;
-  try{await prompt.prompt();await prompt.userChoice;}catch(error){console.warn('CAD installation prompt unavailable',error);installHelp();}
+  if(installing)return;
+  if(isInstalled()||!installPrompt){installHelp();return;}
+  const prompt=installPrompt;installPrompt=null;installing=true;
+  try{await prompt.prompt();const choice=await prompt.userChoice;if(choice?.outcome==='accepted')installedThisPage=true;}
+  catch(error){console.warn('CAD installation prompt unavailable',error);installHelp();}
+  finally{installing=false;}
  };
  // Install: locate the live header controls again after asynchronous header rendering.
  function ensureInstall(){
