@@ -27,7 +27,13 @@ var LIBRARY=[
  ['ent-adelfa','Arbusto en flor','2.5D Vegetación','flowerbush',1.9,1.5,'cross'],
  ['ent-maceta','Planta en maceta','2.5D Vegetación','pot',.8,1.45,'cross'],
  ['ent-gramineas','Gramíneas ornamentales','2.5D Vegetación','grass',1.1,.85,'cross']
-].map(function(a){return {id:a[0],name:a[1],group:a[2],kind:a[3],w:a[4],h:a[5],mount:a[6]};});
+ ,['ent-detail-monstera','Monstera · hojas fenestradas y maceta','2.5D Vegetación detallada','botanical',1.25,1.65,'cross',true]
+ ,['ent-detail-strelitzia','Strelitzia · hojas tropicales y maceta','2.5D Vegetación detallada','botanical',1.5,2.25,'cross',true]
+ ,['ent-detail-agave','Agave azul · roseta de hojas','2.5D Vegetación detallada','botanical',1.65,1.12,'cross',true]
+ ,['ent-detail-bamboo','Bambú · cañas y follaje fino','2.5D Vegetación detallada','botanical',1.8,3.4,'cross',true]
+ ,['ent-detail-pampas','Cortadera · espigas y gramíneas','2.5D Vegetación detallada','botanical',1.65,2.05,'cross',true]
+ ,['ent-detail-ficus','Ficus lyrata · hojas nervadas y maceta','2.5D Vegetación detallada','botanical',1.15,2.1,'cross',true]
+].map(function(a){return {id:a[0],name:a[1],group:a[2],kind:a[3],w:a[4],h:a[5],mount:a[6],detail:a[7]===true};});
 
 /* Legacy CAD3D cutouts (cutout1..cutout10) are redrawn with the new art. */
 var LEGACY={cutout1:'ent-tilo',cutout2:'ent-platano',cutout3:'ent-olivo',cutout4:'ent-palmera',cutout5:'ent-palmera',
@@ -310,6 +316,100 @@ function drawPlant(pen,spec,W,H){
  if(k==='tree'||k==='olive'||k==='birch'||k==='pine'||k==='palm'||k==='cypress')shadowBlob(pen,cx,ground,W*.12);
 }
 
+
+/* Botanical collection: original transparent 1024 px illustration.
+   Individual leaves, midribs, gradients, stems, veins and planters.
+   Work is deliberately done only when a visible thumbnail/instance requests it. */
+function drawBotanical(ctx,spec,W,H){
+ var R=rng(seedOf(spec.id)), ground=H*.98, key=spec.id, cx=W*.5;
+ var S=Math.min(W,H), green=['#213e29','#487044','#7c9c60','#abc48a'];
+ function stroke(x,y,X,Y,width,color){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();}
+ function stem(x,y,X,Y,width,color){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+(X-x)*.22,y+(Y-y)*.65,X,Y);
+  ctx.strokeStyle=color;ctx.lineCap='round';ctx.lineWidth=width;ctx.stroke();
+ }
+ function leaf(x,y,X,Y,width,pal,kind){
+  var L=Math.hypot(X-x,Y-y);if(L<1)return;
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(Y-y,X-x));
+  var g=ctx.createLinearGradient(0,-width,0,width);
+  g.addColorStop(0,pal[0]);g.addColorStop(.30,pal[1]);g.addColorStop(.48,pal[2]);g.addColorStop(.53,pal[1]);g.addColorStop(1,pal[0]);
+  ctx.beginPath();ctx.moveTo(0,0);
+  if(kind==='monstera'){
+   for(var i=1;i<=7;i++){var t=i/8, a=L*t, b=Math.sin(t*Math.PI)*width;
+    ctx.quadraticCurveTo(a-L*.08,-b*.88,a,-b);
+    ctx.lineTo(a+L*.045,-b*.36);
+   }ctx.quadraticCurveTo(L*.94,-width*.22,L,0);
+   for(var i=7;i>=1;i--){var t=i/8,a=L*t,b=Math.sin(t*Math.PI)*width;
+    ctx.lineTo(a+L*.045,b*.36);ctx.quadraticCurveTo(a+L*.015,b,a,b);
+   }ctx.quadraticCurveTo(L*.08,width*.12,0,0);
+  }else{
+   ctx.bezierCurveTo(L*.18,-width*.85,L*.72,-width*1.35,L,0);
+   ctx.bezierCurveTo(L*.72,width*1.2,L*.18,width*.95,0,0);
+  }
+  ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=pal[0];ctx.lineWidth=Math.max(.7,S*.0013);ctx.stroke();
+  stroke(0,0,L*.97,0,Math.max(1,S*.0022),pal[3]);
+  var veins=kind==='grass'?3:kind==='bamboo'?5:9;
+  for(var i=1;i<=veins;i++){var t=i/(veins+1),a=L*t,b=Math.sin(t*Math.PI)*width*.70;
+   for(var side of [-1,1]){
+    ctx.beginPath();ctx.moveTo(a,0);ctx.quadraticCurveTo(a+L*.09,side*b*.50,Math.min(L*.97,a+L*.13),side*b);
+    ctx.lineWidth=Math.max(.45,S*.00085);ctx.strokeStyle=pal[3];ctx.globalAlpha=.58;ctx.stroke();
+   }
+  }
+  ctx.globalAlpha=1;ctx.restore();
+ }
+ function pot(width,height){
+  var top=ground-height,left=cx-width/2,right=cx+width/2;
+  var g=ctx.createLinearGradient(left,0,right,0);g.addColorStop(0,'#584e43');g.addColorStop(.24,'#b4a28a');g.addColorStop(.48,'#e1d3bd');g.addColorStop(.80,'#9a8872');g.addColorStop(1,'#665b4d');
+  ctx.beginPath();ctx.moveTo(left,top);ctx.bezierCurveTo(left+width*.03,top+height*.42,left+width*.08,ground-height*.02,left+width*.18,ground);
+  ctx.lineTo(right-width*.18,ground);ctx.bezierCurveTo(right-width*.08,ground-height*.02,right-width*.03,top+height*.42,right,top);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#5d5042';ctx.lineWidth=S*.002;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx,top,width*.5,height*.09,0,0,Math.PI*2);ctx.fillStyle='#867662';ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx,top,width*.44,height*.055,0,0,Math.PI*2);ctx.fillStyle='#49392b';ctx.fill();
+  for(var i=0;i<34;i++){var x=left+width*(.12+.76*i/33);stroke(x,top+height*.17,x+(cx-x)*.12,ground-height*.08,S*.001,'rgba(83,66,47,.18)');}
+ }
+ if(/monstera|strelitzia|ficus/.test(key)){
+  var ph=H*.19,pw=Math.min(W*.52,H*.33),base=ground-ph;
+  var kind=/monstera/.test(key)?'monstera':/strelitzia/.test(key)?'strelitzia':'ficus';
+  var count=kind==='ficus'?18:kind==='monstera'?12:10,leaves=[];
+  for(var i=0;i<count;i++){
+   var side=i%2?-1:1,t=(i+1)/count,ex=cx+side*W*(.15+.24*R()),ey=H*(.13+.52*t),sx=cx+side*W*.025,sy=base;
+   if(kind==='ficus'){sy=H*(.23+.51*t);sx=cx+side*W*.025;ey=sy-H*(.08+.08*R());}
+   if(kind==='strelitzia'){ey=H*(.12+.44*t);ex=cx+side*W*(.18+.13*R());}
+   leaves.push({sx:sx,sy:sy,ex:ex,ey:ey,side:side,t:t});
+  }
+  if(kind==='ficus')stem(cx,base,cx,H*.12,S*.023,'#6b5237');
+  leaves.forEach(function(l){stem(l.sx,l.sy,l.ex,l.ey,S*(kind==='strelitzia'?.010:.007),'#53723c');});
+  leaves.forEach(function(l,i){
+   var x=l.ex,y=l.ey,X=x+l.side*W*(kind==='monstera'?.12:kind==='ficus'?.13:.06),Y=Math.max(H*.035,y-H*(kind==='strelitzia'?.23:.12));
+   leaf(x,y,X,Y,Math.min(W*(kind==='monstera'?.12:kind==='ficus'?.09:.085),H*.11),i%3===0?['#25452d','#426c40','#73915a','#a4b976']:green,kind);
+  });pot(pw,ph);
+ }else if(/agave/.test(key)){
+  var pal=['#274c4d','#608e88','#9fc3b3','#c0d6cb'];
+  for(var i=0;i<25;i++){var a=(i/24-.5)*Math.PI*.96,side=Math.sin(a),len=H*(.53+.34*R()),x=cx+side*W*.045,y=ground-H*.025,X=cx+side*W*.43*(.75+.25*R()),Y=Math.max(H*.055,y-Math.cos(a)*len);
+   leaf(x,y,X,Y,Math.min(W*.06,H*.11),pal,'agave');}
+ }else if(/bamboo/.test(key)){
+  for(var i=0;i<8;i++){
+   var x=cx+(i-3.5)*W*.074,top=H*(.05+R()*.22),X=x+(R()-.5)*W*.19;
+   stem(x,ground,X,top,S*.014,i%2?'#7f914a':'#55763c');
+   for(var j=1;j<10;j++){var t=j/10,y=ground+(top-ground)*t,bx=x+(X-x)*t;
+    stroke(bx-S*.008,y,bx+S*.008,y,S*.003,'#384b26');
+    if(j<3)continue;
+    for(var k=0;k<3;k++){var side=(i+j+k)%2?-1:1,ex=bx+side*W*(.09+R()*.12),ey=y-H*(.025+R()*.045);
+     stem(bx,y,ex,ey,S*.0025,'#607e47');
+     for(var q=0;q<3;q++){var qx=bx+(ex-bx)*(q+1)/3,qy=y+(ey-y)*(q+1)/3;leaf(qx,qy,qx+side*W*(.035+R()*.055),qy-H*.025*(q+1),S*.010,green,'bamboo');}
+    }
+   }
+  }
+ }else if(/pampas/.test(key)){
+  for(var i=0;i<80;i++){var x=cx+(R()-.5)*W*.30,X=cx+(R()-.5)*W*.85,Y=ground-H*(.27+R()*.43);
+   stem(x,ground,X,Y,S*(.0015+R()*.0025),i%2?'#8c9861':'#586d3f');}
+  for(var i=0;i<13;i++){var x=cx+(R()-.5)*W*.20,X=cx+(R()-.5)*W*.62,Y=H*(.08+R()*.25);
+   stem(x,ground,X,Y,S*.004,'#998a57');
+   for(var j=0;j<58;j++){var t=j/58,y=Y+H*.22*t,w=Math.sin(t*Math.PI)*W*.042,side=j%2?-1:1;
+    stroke(X,y,X+side*w*(.7+R()*.8),y-H*.027,S*(.0015+R()*.0015),j%3?'#dfcfaa':'#a8956c');}
+  }
+ }
+}
+
 function canvasFor(spec,res){
  var H=Math.round(res||1024),W=Math.max(64,Math.round(H*spec.w/spec.h));
  if(W>H*1.6){W=Math.round(H*1.6);}
@@ -323,6 +423,7 @@ function draw(id,res){
  if(!ctx)return null;
  var W=canvas.width,H=canvas.height,S=H/1024,pen=new Pen(ctx,rng(seedOf(key)),S);
  ctx.clearRect(0,0,W,H);
+ if(spec.kind==='botanical'){drawBotanical(ctx,spec,W,H);return canvas;}
  if(spec.kind==='person'){
   var ground=H-8*S,P=PALETTES,Hpx=H*.97;
   switch(key){
