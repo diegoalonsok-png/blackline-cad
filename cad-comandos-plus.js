@@ -174,7 +174,8 @@ function autoDimGeometry(rows,k,mode,opts={}){
   let pts=e.type==='rect'&&valid(b)?corners(b):e.type==='polyline'&&e.closed&&Array.isArray(e.pts)&&!e.splineFit&&!e.bulge&&!e.bulges?.some(v=>v!==0)&&e.pts.every(p=>point(p)&&!p.bulge)?e.pts.slice():null;
   if(pts&&pts.length>4&&Math.hypot(pts[0].x-pts.at(-1).x,pts[0].y-pts.at(-1).y)<=eps)pts.pop();
   if(e.type==='line'&&point(e.a)&&point(e.b)){all.push(e.a,e.b);if(isWall){walls.push(e.a,e.b);addSeg(e.a,e.b)}}
-  else if(pts&&pts.length>=3){all.push(...pts);if(isWall){walls.push(...pts);pts.forEach((p,i)=>addSeg(p,pts[(i+1)%pts.length]))}if(isRoom&&isRect(pts))contours.push(box(pts));}
+  else if(pts&&pts.length>=3){all.push(...pts);if(isWall){walls.push(...pts);pts.forEach((p,i)=>addSeg(p,pts[(i+1)%pts.length]))}if(isRoom){if(isRect(pts))contours.push(box(pts));else pts.forEach((p,i)=>addSeg(p,pts[(i+1)%pts.length]));}}
+  else if(e.type==='polyline'&&isWall&&Array.isArray(e.pts)&&!e.splineFit&&!e.bulge&&!e.bulges?.some(v=>v!==0)&&e.pts.every(p=>point(p)&&!p.bulge)){all.push(...e.pts);walls.push(...e.pts);for(let i=1;i<e.pts.length;i++)addSeg(e.pts[i-1],e.pts[i]);}
   else if(e.type==='blockRef'&&valid(b)){all.push(...corners(b));if(isWall)walls.push(...corners(b));}
  }
  const source=walls.length?walls:all;
@@ -246,7 +247,90 @@ function autoDimGeometry(rows,k,mode,opts={}){
    result.push(make(P(x,y),P(X,y),P((x+X)/2,y+dy),'horizontal','interior'),make(P(x,y),P(x,Y),P(x+dx,(y+Y)/2),'vertical','interior'));
   }
  }
- return {dimensions:result,roomCount:rooms.length,exteriorBasis:walls.length?'wall-faces':'selected-geometry',warning:mode!=='exterior'&&!rooms.length?'No se identificaron ambientes cerrados verificables. En DWG, seleccioná muros identificados por capa o contornos de ambientes.':''};
+
+ // Orthogonal bounded-face fallback: flood connected free cells, never use
+ // the bounding box of a concave room as its clear dimension.
+ let extraRoomCount=0;
+ if(mode!=='exterior'&&H.length>=2&&V.length>=2&&H.length<=100&&V.length<=100){
+  const xs=[V[0].c-k,...V.map(g=>g.c),V.at(-1).c+k],ys=[H[0].c-k,...H.map(g=>g.c),H.at(-1).c+k];
+  const nx=xs.length-1,ny=ys.length-1,seen=new Uint8Array(nx*ny);
+  const closed=(g,lo,hi,h)=>{
+   if(!g)return false;
+   if(covers(g,lo,hi))return true;
+   const r=g.r;
+   let end=-Infinity;
+   for(let i=0;i<r.length;i++){
+    const [a,b]=r[i];
+    if(a<=lo+eps&&b>=lo-eps)end=Math.max(end,b);
+    else if(end>=lo-eps&&a>end+eps&&a-end>=.45*k&&a-end<=1.3*k&&doors.some(d=>{
+      const along=h?[d.minX,d.maxX]:[d.minY,d.maxY],across=h?[d.minY,d.maxY]:[d.minX,d.maxX];
+      return across[0]<=g.c+.12*k&&across[1]>=g.c-.12*k&&along[0]<=end+.12*k&&along[1]>=a-.12*k;
+    }))end=b;
+    if(end>=hi-eps)return true;
+   }
+   // A grid edge can lie entirely inside a verified door gap.
+   for(let i=1;i<r.length;i++){
+    const a=r[i-1][1],b=r[i][0];
+    if(b-a<.45*k||b-a>1.3*k||lo<a-eps||hi>b+eps)continue;
+    if(doors.some(d=>{const along=h?[d.minX,d.maxX]:[d.minY,d.maxY],across=h?[d.minY,d.maxY]:[d.minX,d.maxX];return across[0]<=g.c+.12*k&&across[1]>=g.c-.12*k&&along[0]<=a+.12*k&&along[1]>=b-.12*k;}))return true;
+   }
+   return false;
+  };
+  // Cache barriers, with door closures restricted to tagged door blocks.
+  const vb=Array.from({length:nx-1},(_,x)=>Array.from({length:ny},(_,y)=>closed(V[x],ys[y],ys[y+1],false)));
+  const hb=Array.from({length:ny-1},(_,y)=>Array.from({length:nx},(_,x)=>closed(H[y],xs[x],xs[x+1],true)));
+  for(let sy=0;sy<ny&&extraRoomCount+rooms.length<100;sy++)for(let sx=0;sx<nx&&extraRoomCount+rooms.length<100;sx++){
+   const start=sy*nx+sx;if(seen[start])continue;
+   const q=[start];seen[start]=1;let exterior=false;
+   for(let i=0;i<q.length;i++){
+    const id=q[i],x=id%nx,y=Math.floor(id/nx);
+    if(x===0||y===0||x===nx-1||y===ny-1)exterior=true;
+    const add=(a,b,blocked)=>{if(a<0||b<0||a>=nx||b>=ny||blocked)return;const n=b*nx+a;if(!seen[n]){seen[n]=1;q.push(n)}};
+    add(x-1,y,x>0&&vb[x-1][y]);add(x+1,y,x<nx-1&&vb[x][y]);add(x,y-1,y>0&&hb[y-1][x]);add(x,y+1,y<ny-1&&hb[y][x]);
+   }
+   if(exterior)continue;
+   const cell=new Set(q),has=(x,y)=>cell.has(y*nx+x)&&x>=0&&x<nx&&y>=0&&y<ny;
+   // Skip rooms already measured by the existing rectangular detector.
+   if(q.some(id=>{const x=id%nx,y=Math.floor(id/nx),a=(xs[x]+xs[x+1])/2,b=(ys[y]+ys[y+1])/2;return rooms.some(r=>a>r.minX+eps&&a<r.maxX-eps&&b>r.minY+eps&&b<r.maxY-eps)}))continue;
+   // A valid space must contain at least a 1 m by 1 m clear orthogonal
+   // rectangle; thin wall cavities and rings must not become rooms.
+   let substantial=false;
+   for(let y=0;y<ny&&!substantial;y++){
+    let Y=y;while(Y<ny&&ys[Y+1]-ys[y]<min-eps)Y++;
+    if(Y>=ny)continue;
+    let width=0;
+    for(let x=0;x<nx;x++){
+     let ok=true;for(let j=y;j<=Y;j++){if(!has(x,j)||(j>y&&hb[j-1][x])){ok=false;break}}
+     if(ok&&width&&Array.from({length:Y-y+1},(_,j)=>vb[x-1][y+j]).some(Boolean))width=0;
+     width=ok?width+xs[x+1]-xs[x]:0;if(width>=min-eps){substantial=true;break}
+    }
+   }
+   if(!substantial)continue;
+   const spans=new Map();
+   const record=(h,a,b,c0,c1)=>{
+    if(b-a<min-eps)return;
+    const key=[h,a,b].join(':');const list=spans.get(key)||[];
+    const last=list.at(-1);if(last&&Math.abs(last.c1-c0)<=eps)last.c1=c1;else list.push({h,a,b,c0,c1});
+    spans.set(key,list);
+   };
+   for(let y=0;y<ny;y++)for(let x=0;x<nx;){
+    if(!has(x,y)){x++;continue}const a=x;while(x+1<nx&&has(x+1,y)&&!vb[x][y])x++;record(true,xs[a],xs[x+1],ys[y],ys[y+1]);x++;
+   }
+   for(let x=0;x<nx;x++)for(let y=0;y<ny;){
+    if(!has(x,y)){y++;continue}const a=y;while(y+1<ny&&has(x,y+1)&&!hb[y][x])y++;record(false,ys[a],ys[y+1],xs[x],xs[x+1]);y++;
+   }
+   // Use a real unobstructed cross-section, selecting its widest support band.
+   const chosen=[...spans.values()].map(a=>a.sort((u,v)=>(v.c1-v.c0)-(u.c1-u.c0))[0]);
+   if(!chosen.some(v=>v.h)||!chosen.some(v=>!v.h))continue;
+   // Bound clutter on very complex rooms; no fictional dimensions.
+   for(const v of chosen.sort((a,b)=>(b.b-b.a)-(a.b-a.a)).slice(0,24)){
+    const c=(v.c0+v.c1)/2,offset=Math.min(step,(v.c1-v.c0)*.2);
+    result.push(v.h?make(P(v.a,c),P(v.b,c),P((v.a+v.b)/2,c+offset),'horizontal','interior'):make(P(c,v.a),P(c,v.b),P(c+offset,(v.a+v.b)/2),'vertical','interior'));
+   }
+   extraRoomCount++;
+  }
+ }
+ return {dimensions:result,roomCount:rooms.length+extraRoomCount,exteriorBasis:walls.length?'wall-faces':'selected-geometry',warning:mode!=='exterior'&&!rooms.length&&!extraRoomCount?'No se identificaron ambientes cerrados verificables. En DWG, seleccioná muros identificados por capa o contornos de ambientes.':''};
 }
 function runAutoDimensions(mode){
  const st=S(),selection=sel();
