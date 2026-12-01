@@ -1,0 +1,21 @@
+name: Verify detailed carpentry and entourage
+on:
+  push:
+    branches: [main]
+    paths: ['cad3d-lab.js','cad3d-entourage.js','tests/cad3d-detailed-carpentry-entourage.test.cjs','.github/workflows/cad3d-detailed-carpentry-entourage.yml']
+  pull_request:
+    branches: [main]
+    paths: ['cad3d-lab.js','cad3d-entourage.js','tests/cad3d-detailed-carpentry-entourage.test.cjs','.github/workflows/cad3d-detailed-carpentry-entourage.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check cad3d-lab.js && node --check cad3d-entourage.js
+      - run: node --test tests/cad3d-detailed-carpentry-entourage.test.cjs tests/cad3d-carpentry-pack.test.cjs tests/cad3d-operable-architectural-openings.test.cjs tests/cad3d-direct-opening-properties.test.cjs
