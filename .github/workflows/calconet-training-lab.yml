@@ -44,6 +44,10 @@ jobs:
         run: |
           mkdir -p /tmp/calconet-lab/result/refined
           python ml/calco/entrenar.py --datos /tmp/calconet-lab/dataset --epocas 12 --lado 192 --lote 8 --minutos 3 --semilla 17 --reanudar /tmp/calconet-lab/result/calco.onnx.pt --salida /tmp/calconet-lab/result/refined/calco.onnx
+      - name: Evaluate both checkpoints on untouched synthetic holdout
+        run: |
+          python ml/calco/dibujar_dataset.py --salida /tmp/calconet-lab/holdout --cantidad 40 --lado 256 --semilla 90127
+          python ml/calco/evaluar_holdout.py --datos /tmp/calconet-lab/holdout --entrenamiento /tmp/calconet-lab/dataset --lado 192 --base /tmp/calconet-lab/result/calco.onnx.pt --candidato /tmp/calconet-lab/result/refined/calco.onnx.pt --salida /tmp/calconet-lab/result/holdout-report.json
       - name: Validate exported model and record hashes
         run: |
           python - <<'PY'

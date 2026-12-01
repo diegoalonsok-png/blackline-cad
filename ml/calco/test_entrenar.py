@@ -42,5 +42,19 @@ class DatasetSplitTests(unittest.TestCase):
         self.assertEqual(len(set(train + valid)), 20)
         self.assertFalse(set(train) & set(valid))
 
+
+class HoldoutMetricsTests(unittest.TestCase):
+    def test_absent_classes_are_not_confused_with_zero_recall(self):
+        import torch
+        from evaluar_holdout import metrics
+        cm = torch.zeros((6, 6), dtype=torch.int64)
+        cm[1, 1] = 5
+        cm[2, 0] = 5
+        r = metrics(cm)
+        self.assertEqual(r["por_clase"]["muro"]["iou"], 1.0)
+        self.assertEqual(r["por_clase"]["puerta"]["recall"], 0.0)
+        self.assertIsNone(r["por_clase"]["ventana"]["iou"])
+        self.assertEqual(r["iou_medio_presente"], 0.5)
+
 if __name__ == "__main__":
     unittest.main()
