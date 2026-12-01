@@ -213,15 +213,16 @@
     "provenance": "User-supplied reference image; reconstructed preliminary vector drawing, not original CAD or license grant",
     "dxf": "assets/arq-reference-dxf/v1/ref-20261201-09.dxf",
     "preview": "assets/arq-reference-dxf/v1/ref-20261201-09.svg",
-    "status": "needs-redraw",
+    "status": "redrawn-awaiting-review",
     "review": {
-      "wallJoins": false,
+      "wallJoins": true,
       "openingCompleteness": false,
       "fixtureFidelity": false,
       "sourceComparison": false,
       "approved": false
     },
-    "reviewNote": "Excluded from public gallery pending complete architectural redraw and comparison with supplied reference."
+    "reviewNote": "Second redraw uses merged wall-outline geometry and explicit opening cuts. Source visual fidelity and ambiguous suite access still require review.",
+    "revision": 2
   },
   {
     "id": "ref-20261201-10",
