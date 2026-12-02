@@ -18,3 +18,9 @@ test('BIM conversion and its planar reference are committed within one history o
  assert.match(body,/cad3dHistoryStart\(\)[\s\S]*underlay=plan;drawUnderlay\(\)[\s\S]*cad3dHistoryCapture\(\)/);
  assert.match(part('drawUnderlay','fitUnderlay'),/underlay.elevation\+\.006/);
 });
+
+test('reference elevation is persisted and used for view bounds and fallback',()=>{
+ assert.match(src,/segments:valid,elevation:Number.isFinite\(data.underlay.elevation\)/);
+ assert.match(src,/add\(p\[0\],p\[1\],planZ\)/);
+ assert.match(src,/projection\(p\[0\],p\[1\],z\)/);
+});

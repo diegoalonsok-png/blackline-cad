@@ -5872,7 +5872,8 @@ function cad3dBounds(modelOnly){
   }
  });
  if(!modelOnly&&underlay&&Array.isArray(underlay.segments)){
-  underlay.segments.forEach(function(p){if(p.length>=4){add(p[0],p[1],0);add(p[2],p[3],0);}});
+  var planZ=Number.isFinite(underlay.elevation)?underlay.elevation:0;
+  underlay.segments.forEach(function(p){if(p.length>=4){add(p[0],p[1],planZ);add(p[2],p[3],planZ);}});
  }
  if(!Number.isFinite(b.minX))return {x:0,y:0,z:0,span:24,width:24,depth:24,height:4,empty:true};
  var width=Math.max(.1,b.maxX-b.minX),depth=Math.max(.1,b.maxY-b.minY),height=Math.max(.1,b.maxZ-b.minZ);
@@ -6409,7 +6410,8 @@ function fallbackDraw(){
   ctx.strokeStyle=wire?'#ffffff':'#83a9c4';ctx.lineWidth=1.1;ctx.setLineDash([]);
   ctx.beginPath();
   underlay.segments.forEach(function(p){
-   var a=projection(p[0],p[1],0),b=projection(p[2],p[3],0);
+   var z=Number.isFinite(underlay.elevation)?underlay.elevation:0;
+   var a=projection(p[0],p[1],z),b=projection(p[2],p[3],z);
    if((a.x<0&&b.x<0)||(a.x>w&&b.x>w)||(a.y<0&&b.y<0)||(a.y>h&&b.y>h))return;
    ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
   });
@@ -10611,7 +10613,8 @@ function exportSketchSVG(){
   var point=new T.Vector3();
   underlay.segments.forEach(function(v){
    if(lines.length>=limit)return;
-   add(proj(point.set(v[0],v[1],0).clone()),proj(point.set(v[2],v[3],0).clone()));
+   var z=Number.isFinite(underlay.elevation)?underlay.elevation:0;
+   add(proj(point.set(v[0],v[1],z).clone()),proj(point.set(v[2],v[3],z).clone()));
   });
  }
  if(!lines.length)return text('La vista actual no contiene líneas visibles para SVG');
@@ -11771,7 +11774,7 @@ async function readJSON(e){
   renderLayerPanel();underlay=null;
   if(data.underlay&&Array.isArray(data.underlay.segments)&&data.underlay.segments.length<=30000){
    var valid=data.underlay.segments.filter(function(v){return Array.isArray(v)&&v.length===4&&v.every(function(n){return typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<1000000;});});
-   underlay={name:String(data.underlay.name||'Imported reference').slice(0,150),segments:valid};
+   underlay={name:String(data.underlay.name||'Imported reference').slice(0,150),segments:valid,elevation:Number.isFinite(data.underlay.elevation)&&Math.abs(data.underlay.elevation)<=10000?data.underlay.elevation:0};
   }
   setPlacement(null);showArchPalette(false);
   if(underlay?.segments.length)fitUnderlay();
