@@ -73,6 +73,8 @@ jobs:
               print('### Synthetic tonal regression (not photorealism)', file=f)
               print(f"Candidate accepted: {accepted}; quantized MAE: {report['quantized_test']['model_mae']:.6f}", file=f)
           PY
+      - name: Evaluate actual Croquis Studio paint with procedural 3D geometry
+        run: python ml/render/evaluate_gbuffer.py --checkpoint /tmp/blackline-render-lab/render.pt --salida /tmp/blackline-render-lab/gbuffer-report.json
       - name: Save only accepted experimental weights
         if: ${{ steps.train.outputs.accepted == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         uses: actions/cache/save@v4
