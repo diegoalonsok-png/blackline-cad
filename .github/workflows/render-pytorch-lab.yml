@@ -122,6 +122,8 @@ jobs:
         with:
           path: /tmp/blackline-rgb-accepted
           key: render-rgb-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Export selected RGB checkpoint for opt-in local beta
+        run: python ml/render/export_rgb.py --checkpoint /tmp/blackline-render-lab/rgb-finish.pt --out /tmp/blackline-render-lab/rgb-finish-beta.json --source "GitHub Actions $GITHUB_RUN_ID"
       - uses: actions/upload-artifact@v4
         with:
           name: blackline-render-experimental-tone-checkpoint
