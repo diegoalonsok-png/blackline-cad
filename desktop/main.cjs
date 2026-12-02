@@ -1,6 +1,10 @@
 const { app, BrowserWindow, shell, session } = require('electron');
 const ORIGIN = 'https://blackline-cad.org';
-function trusted(url) { try { return new URL(url).origin === ORIGIN; } catch { return false; } }
+// The sign-in page lives on the account API. It must open inside the app so the session cookie
+// lands in this app's profile (the trial and the paid plan are tied to that account).
+// Payment pages (Stripe, Mercado Pago) are not trusted here and open in the system browser.
+const API_ORIGIN = 'https://api.blackline-cad.org';
+function trusted(url) { try { const o = new URL(url).origin; return o === ORIGIN || o === API_ORIGIN; } catch { return false; } }
 function external(url) { try { if (new URL(url).protocol === 'https:') shell.openExternal(url).catch(console.error); } catch {} }
 function createWindow() {
   const win = new BrowserWindow({ width: 1440, height: 900, backgroundColor: '#0c1216', autoHideMenuBar: true, webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true } });
