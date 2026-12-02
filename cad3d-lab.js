@@ -5240,7 +5240,7 @@ function build(){
  ].map(function(st){return '<button type="button" data-render-family="'+st[0]+'" data-render-style="'+st[1]+'" aria-pressed="false" title="'+st[2]+' · '+st[3]+'"><span class="styleThumb" data-kind="'+st[1]+'"></span><span><strong>'+st[2]+'</strong><small>'+st[3]+'</small></span></button>';}).join('')+
  '</div></div><small class="styleGalleryNote">Los croquis usan sol, luz y sombras cuando WebGL está disponible. Los estilos no cambian la geometría.</small></div></div>'+
  '<details class="ioMenu"><summary class="btn" title="Import" aria-label="Import">'+ico('folder')+'<span>Import</span></summary><div>'+
- tool('open','Open .3DJSON','folder')+tool('cad','Import DWG / DXF','folder')+tool('plan','Use CAD2D plan','view')+tool('bimfrom2d','Build BIM from CAD2D','view')+'</div></details>'+
+ tool('open','Open .3DJSON','folder')+tool('cad','Import DWG / DXF','folder')+tool('plan','Use CAD2D plan','view','Open the current 2D drawing as a scaled 3D reference / Abrir planta 2D a escala')+tool('bimfrom2d','Build BIM from CAD2D','view','Load the 2D plan and build editable BIM walls, openings, slabs and columns / Abrir planta y construir BIM')+'</div></details>'+
  '<details class="viewSaveMenu"><summary class="btn" title="Guardar vista en PNG, JPG o PDF" aria-label="Save view">'+ico('export')+'<span>Save view</span></summary>'+
  '<div class="viewSavePanel" role="group" aria-label="Exportar vista 3D" hidden><div class="viewSaveHeader" title="Arrastrar para desplazar el cuadro"><strong>GUARDAR IMAGEN / PDF</strong><button type="button" class="viewSaveClose" aria-label="Cerrar cuadro de exportación">×</button></div>'+
  '<label>Formato<select data-save-format><option value="png">PNG</option><option value="jpg">JPG</option><option value="pdf">PDF</option></select></label>'+
@@ -11452,8 +11452,8 @@ function drawUnderlay(){
  if(!underlayGroup||!T)return;
  underlayGroup.children.forEach(function(o){o.geometry.dispose();o.material.dispose();});underlayGroup.clear();
  if(!underlay?.segments.length)return;
- var data=[];
- underlay.segments.forEach(function(seg){data.push(seg[0],seg[1],.006,seg[2],seg[3],.006);});
+ var data=[],z=Number.isFinite(underlay.elevation)?underlay.elevation+.006:.006;
+ underlay.segments.forEach(function(seg){data.push(seg[0],seg[1],z,seg[2],seg[3],z);});
  var geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(data,3));
  var line=new T.LineSegments(geo,new T.LineBasicMaterial());
  cad3dStyleUnderlay(line.material);
@@ -11466,13 +11466,13 @@ function fitUnderlay(){
   minY=Math.min(minY,v[1],v[3]);maxY=Math.max(maxY,v[1],v[3]);
  });
  var view=root.querySelector('.view'),aspect=view.clientWidth/Math.max(1,view.clientHeight);
- target.x=(minX+maxX)/2;target.y=(minY+maxY)/2;target.z=1;
+ target.x=(minX+maxX)/2;target.y=(minY+maxY)/2;target.z=(Number.isFinite(underlay.elevation)?underlay.elevation:0)+1;
  orbit.dist=clamp(Math.max((maxX-minX)/Math.max(aspect,.1),maxY-minY)*1.55,1.4,450);
  setViewPreset('top');drawUnderlay();
 }
 function setPlanReference(plan){
  setPlacement(null);showArchPalette(false);
- underlay=plan;fitUnderlay();
+ cad3dHistoryStart();underlay=plan;fitUnderlay();cad3dHistoryCapture();
  text(plan.name+' · '+plan.segments.length+' segmentos · elegí Parametric 3D para calcar el plano');
 }
 
@@ -11590,6 +11590,15 @@ function cad3dPlanBimFrom2D(data,options={}){
  if(!groups.size&&!slabs&&!columns)throw Error('No native BIM walls or tagged slabs/columns; use CAD2D reference or native WALL tools first');
  return {records:out,stats:{walls:groups.size,openings,slabs,polygonSlabs,columns,interiors,ignoredBlocks,assumedWallHeights,assumedOpeningHeights},issues};
 }
+function cad3dReferenceFromCAD2D(data,elevation=0){
+ const factor={mm:.001,cm:.01,m:1,in:.0254,ft:.3048}[data?.unit];
+ if(!Number.isFinite(factor)||factor<=0||!Number.isFinite(elevation)||Math.abs(elevation)>10000)throw Error('Unknown CAD2D units or elevation / Unidades o nivel inválidos');
+ const visible=new Set((data.layers||[]).filter(l=>l.visible!==false&&!l.frozen).map(l=>l.id));
+ const entities=(data.entities||[]).filter(e=>e&&visible.has(e.layer)&&!e.cadHidden);
+ const segments=segmentsFromEntities(entities,factor);
+ if(!segments.length)throw Error('No visible 2D reference geometry / No hay geometría 2D visible');
+ return {name:'Plano CAD2D abierto',segments,elevation};
+}
 function buildBimFromOpenCAD2D(){
  const core=window.CAD2D_CORE;if(!core?.state||core.blockEdit?.())return text('Open a CAD2D model outside the block editor');
  if(!editableRecord({layerId:currentLayer}))return text('Current 3D layer is not editable');
@@ -11597,10 +11606,12 @@ function buildBimFromOpenCAD2D(){
  try{
   const values=input.split(';').map(v=>v.trim()===''?NaN:Number(v.trim().replace(',','.')));if(values.length!==3||values.some(v=>!Number.isFinite(v)))throw Error('Enter three valid dimensions');
   const result=cad3dPlanBimFrom2D(core.state,{height:values[0],elevation:values[1],slabThickness:values[2]});
+  const bridge=window.BlacklineCAD3DBridge;if(typeof bridge?.snapshot!=='function')throw Error('CAD2D reference bridge unavailable');
+  const plan=cad3dReferenceFromCAD2D(bridge.snapshot(),values[1]);
   if(records.length+result.records.length>1000)throw Error('3D model limit reached');
-  const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slab/roof pieces ('+st.polygonSlabs+' orthogonal profiles) · '+st.columns+' columns. Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.interiors+' schematic interior objects · '+st.ignoredBlocks+' unrecognized blocks not converted. '+result.issues.length+' unsupported tagged profiles. Append to current 3D model? Existing objects and 2D drawing remain unchanged.';
+  const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slab/roof pieces ('+st.polygonSlabs+' orthogonal profiles) · '+st.columns+' columns. Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.interiors+' schematic interior objects · '+st.ignoredBlocks+' unrecognized blocks not converted. '+result.issues.length+' unsupported tagged profiles. Load the scaled reference at the selected elevation and append to current 3D model? Existing objects and 2D drawing remain unchanged. The previous 3D reference is replaced; Ctrl+Z restores it.';
   if(!window.confirm(summary))return;
-  cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns, '+st.interiors+' interior objects · Ctrl+Z undo');
+  cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);importSequence++;underlay=plan;drawUnderlay();selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns, '+st.interiors+' interior objects · Ctrl+Z undo');
  }catch(e){text('BIM 2D → 3D: '+(e.message||e));}
 }
 
@@ -11608,14 +11619,8 @@ function useOpenCAD2D(){
  var bridge=window.BlacklineCAD3DBridge;
  if(!bridge||typeof bridge.snapshot!=='function')return text('Puente con CAD2D no disponible: recargá la página');
  try{
-  var data=bridge.snapshot();
-  var factor={mm:.001,cm:.01,m:1,in:.0254,ft:.3048}[data.unit];
-  if(!Number.isFinite(factor)||factor<=0)throw Error('Unknown CAD2D units / Unidades CAD2D desconocidas');
-  var visible=new Set((data.layers||[]).filter(function(l){return l.visible!==false&&!l.frozen;}).map(function(l){return l.id;}));
-  var entities=(data.entities||[]).filter(function(e){return visible.has(e.layer)&&!e.cadHidden;});
-  var segments=segmentsFromEntities(entities,factor);
-  if(!segments.length)return text('El dibujo 2D abierto no contiene líneas o polilíneas para mostrar');
-  importSequence++;setPlanReference({name:'Plano CAD2D abierto',segments:segments});
+  var plan=cad3dReferenceFromCAD2D(bridge.snapshot());
+  importSequence++;setPlanReference(plan);
  }catch(e){text('No se pudo leer el plano 2D: '+(e.message||e));}
 }
 async function importCADFile(ev){

@@ -118,15 +118,24 @@ def main():
     ap.add_argument("--salida", required=True)
     ap.add_argument("--epocas", type=int, default=12)
     ap.add_argument("--reanudar", help="Trusted local experimental state_dict")
+    ap.add_argument("--train-seed", type=int, default=61201)
+    ap.add_argument("--guard-seed", type=int, default=61204)
     a = ap.parse_args()
     if not 1 <= a.epocas <= 40:
         ap.error("epocas must be between 1 and 40")
     torch.set_num_threads(2)
     torch.manual_seed(61201)
-    train, val, test = dataset(61201,128), dataset(61202,32), dataset(61203,48)
+    if len({a.train_seed, a.guard_seed, 61202, 61203}) != 4:
+        ap.error("Training, selection, regression and fixed reference seeds must differ")
+    train, val, test = dataset(a.train_seed,128), dataset(61202,32), dataset(61203,48)
+    guard = dataset(a.guard_seed,64)
     model = Sketch()
     if a.reanudar:
         model.load_state_dict(torch.load(a.reanudar,map_location="cpu",weights_only=True))
+    previous = {k:v.detach().clone() for k,v in model.state_dict().items()}
+    prior_quant, _ = quantize(model)
+    prior_guard = evaluate(prior_quant,guard)
+    prior_fixed = evaluate(prior_quant,test)
     initial = evaluate(model,val)
     best = initial["model_mae"]
     state = {k:v.detach().clone() for k,v in model.state_dict().items()}
@@ -148,6 +157,19 @@ def main():
             state={k:t.detach().clone() for k,t in model.state_dict().items()}
     model.load_state_dict(state)
     quant, pack = quantize(model)
+    candidate_guard = evaluate(quant,guard)
+    candidate_fixed = evaluate(quant,test)
+    # Fixed reference and fresh synthetic regression gate, not human photorealism.
+    accepted = (best < initial["model_mae"] - 1e-6 and
+                candidate_guard["model_mae"] < candidate_guard["baseline_mae"] and
+                candidate_guard["model_mae"] <= prior_guard["model_mae"] and
+                candidate_fixed["model_mae"] <= prior_fixed["model_mae"] and
+                candidate_guard["protected_pixels_changed"] == 0 and
+                candidate_fixed["protected_pixels_changed"] == 0)
+    if not accepted:
+        state = previous
+        model.load_state_dict(state)
+        quant, pack = quantize(model)
     result=evaluate(model,test)
     quantized=evaluate(quant,test)
     assert result["protected_pixels_changed"]==quantized["protected_pixels_changed"]==0
@@ -156,8 +178,11 @@ def main():
     (root/"render-int8.json").write_text(json.dumps(pack),encoding="utf-8")
     report={"status":"synthetic analytic tone benchmark only; not visual quality or photorealism",
             "train_scenes":128,"validation_scenes":32,"test_scenes":48,
-            "seeds":[61201,61202,61203],"epochs":a.epocas,"initial_validation":initial,
-            "validation_history":history,"selected_validation_mae":best,"test":result,
+            "seeds":[a.train_seed,61202,61203,a.guard_seed],"epochs":a.epocas,"initial_validation":initial,
+            "candidate_accepted":accepted,"resumed":bool(a.reanudar),
+            "candidate_guard":candidate_guard,"previous_guard":prior_guard,
+            "candidate_fixed_reference":candidate_fixed,"previous_fixed_reference":prior_fixed,
+            "validation_history":history,"candidate_validation_mae":best,"selected_validation_mae":evaluate(model,val)["model_mae"],"test":result,
             "quantized_test":quantized,"auto_deploy":False,
             "sha256":{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in root.iterdir() if p.is_file()}}
     (root/"report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")

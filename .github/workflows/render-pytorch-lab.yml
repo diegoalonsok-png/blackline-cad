@@ -1,6 +1,8 @@
 name: Blackline render isolated PyTorch tone lab
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '27 * * * *'
   pull_request:
     branches: [main]
     paths:
@@ -29,8 +31,47 @@ jobs:
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1
           python -m pip install numpy==1.26.4
+      - name: Restore trusted experimental checkpoint (default branch only)
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/blackline-render-accepted
+          key: render-tone-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            render-tone-v2-
       - name: Train and evaluate synthetic tonal model
-        run: python ml/render/train_tones.py --epocas 12 --salida /tmp/blackline-render-lab
+        id: train
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -f /tmp/blackline-render-accepted/render.pt ]]; then
+            args+=(--reanudar /tmp/blackline-render-accepted/render.pt)
+          fi
+          seed=$((100000 + GITHUB_RUN_ID % 1000000000))
+          python ml/render/train_tones.py --epocas 12 --train-seed "$seed" --guard-seed "$((seed+1000000001))" --salida /tmp/blackline-render-lab "${args[@]}"
+          python - <<'PY'
+          import json, os, pathlib, shutil
+          p = pathlib.Path('/tmp/blackline-render-lab')
+          report = json.loads((p/'report.json').read_text())
+          accepted = report['candidate_accepted']
+          if accepted:
+              target = pathlib.Path('/tmp/blackline-render-accepted')
+              target.mkdir(parents=True, exist_ok=True)
+              for name in ('render.pt', 'render-int8.json', 'report.json'):
+                  shutil.copy2(p/name, target/name)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('accepted='+str(accepted).lower(), file=f)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              print('### Synthetic tonal regression (not photorealism)', file=f)
+              print(f"Candidate accepted: {accepted}; quantized MAE: {report['quantized_test']['model_mae']:.6f}", file=f)
+          PY
+      - name: Save only accepted experimental weights
+        if: ${{ steps.train.outputs.accepted == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/blackline-render-accepted
+          key: render-tone-v2-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         with:
           name: blackline-render-experimental-tone-checkpoint
