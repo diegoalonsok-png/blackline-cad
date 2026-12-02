@@ -81,6 +81,47 @@ jobs:
         with:
           path: /tmp/blackline-render-accepted
           key: render-tone-v2-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Restore RGB-only finishing checkpoint
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/blackline-rgb-accepted
+          key: render-rgb-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            render-rgb-v1-
+      - name: Train RGB-only artistic finishing network
+        id: rgb
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -f /tmp/blackline-rgb-accepted/rgb-finish.pt ]]; then
+            args+=(--reanudar /tmp/blackline-rgb-accepted/rgb-finish.pt)
+          fi
+          seed=$((100000 + GITHUB_RUN_ID % 1000000000))
+          python -m py_compile ml/render/train_rgb.py
+          python ml/render/train_rgb.py --seed "$seed" --epocas 12 --salida /tmp/blackline-render-lab "${args[@]}"
+          python - <<'PY'
+          import json, pathlib, os, shutil
+          root=pathlib.Path('/tmp/blackline-render-lab')
+          r=json.loads((root/'rgb-report.json').read_text())
+          if r['accepted']:
+              p=pathlib.Path('/tmp/blackline-rgb-accepted')
+              p.mkdir(parents=True,exist_ok=True)
+              for name in ('rgb-finish.pt','rgb-report.json'):
+                  shutil.copy2(root/name,p/name)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('accepted='+str(r['accepted']).lower(),file=f)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              print('### RGB-only finishing (procedural teacher)',file=f)
+              print(f"Accepted: {r['accepted']}; resumed: {r['resumed']}; fixed MAE: {r['selected']['mae']:.6f}",file=f)
+          PY
+      - name: Save accepted RGB-only checkpoint
+        if: ${{ steps.rgb.outputs.accepted == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/blackline-rgb-accepted
+          key: render-rgb-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         with:
           name: blackline-render-experimental-tone-checkpoint
