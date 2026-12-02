@@ -42,7 +42,7 @@ function dimPreview(s){
 
 /* ---------- detalles ---------- */
 const BASE=new URL('assets/arq-details/v1/',document.baseURI);let detailsPromise=null;
-function details(){if(!detailsPromise)detailsPromise=fetch(new URL('index.json?v=20261202-detail-batch3-39',BASE)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{if(d.schema!=='blackline-details-v1'||!Array.isArray(d.items))throw Error('Catálogo inválido');return d.items}).catch(e=>{detailsPromise=null;throw e});return detailsPromise;}
+function details(){if(!detailsPromise)detailsPromise=fetch(new URL('index.json?v=20261202-detail-batch4-49',BASE)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{if(d.schema!=='blackline-details-v1'||!Array.isArray(d.items))throw Error('Catálogo inválido');return d.items}).catch(e=>{detailsPromise=null;throw e});return detailsPromise;}
 function filterDetails(items,raw){
  const q=norm(raw).replace(/\b(?:detalles?|constructivos?|construction|details?|de|del|la|el|los|las|un|una|corte|cortes|ver|mostrar|quiero|insertar)\b/g,' ').replace(/\s+/g,' ').trim();
  if(!q)return items;const words=q.split(' ').filter(w=>w.length>2);
