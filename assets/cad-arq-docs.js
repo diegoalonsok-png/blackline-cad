@@ -42,7 +42,7 @@ function dimPreview(s){
 
 /* ---------- detalles ---------- */
 const BASE=new URL('assets/arq-details/v1/',document.baseURI);let detailsPromise=null;
-function details(){if(!detailsPromise)detailsPromise=fetch(new URL('index.json?v=20261126-1',BASE)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{if(d.schema!=='blackline-details-v1'||!Array.isArray(d.items))throw Error('Catálogo inválido');return d.items}).catch(e=>{detailsPromise=null;throw e});return detailsPromise;}
+function details(){if(!detailsPromise)detailsPromise=fetch(new URL('index.json?v=20261202-detail-batch1',BASE)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{if(d.schema!=='blackline-details-v1'||!Array.isArray(d.items))throw Error('Catálogo inválido');return d.items}).catch(e=>{detailsPromise=null;throw e});return detailsPromise;}
 function filterDetails(items,raw){
  const q=norm(raw).replace(/\b(?:detalles?|constructivos?|construction|details?|de|del|la|el|los|las|un|una|corte|cortes|ver|mostrar|quiero|insertar)\b/g,' ').replace(/\s+/g,' ').trim();
  if(!q)return items;const words=q.split(' ').filter(w=>w.length>2);
@@ -54,7 +54,7 @@ function filterDetails(items,raw){
 function dialog(titleText){
  document.getElementById('arqDocsDialog')?.remove();
  const dlg=document.createElement('dialog');dlg.id='arqDocsDialog';
- dlg.style.cssText='position:fixed;inset:auto;left:max(8px,calc(50vw - 380px));top:64px;margin:0;z-index:1200;width:min(760px,94vw);height:min(620px,80vh);resize:both;overflow:hidden;background:#25282d;color:#e6e7eb;border:1px solid #777;border-radius:12px;padding:14px;box-sizing:border-box;display:flex;flex-direction:column';
+ dlg.style.cssText='position:fixed;inset:auto;left:max(8px,calc(50vw - 380px));top:64px;margin:0;z-index:1200;width:min(760px,94vw);height:min(620px,80vh);resize:both;overflow:hidden;background:#efe4cc;color:#51432e;border:1px solid #a88b60;border-radius:12px;padding:14px;box-sizing:border-box;display:flex;flex-direction:column';
  const head=document.createElement('div');head.style.cssText='display:flex;align-items:center;gap:12px;margin-bottom:10px;cursor:move;user-select:none';
  const title=document.createElement('strong');title.textContent=titleText;title.style.flex='1';
  const close=document.createElement('button');close.className='btn slim';close.textContent='×';close.setAttribute('aria-label',T('Close','Cerrar'));close.onclick=()=>dlg.close();
@@ -66,12 +66,12 @@ function dialog(titleText){
  return {dlg,grid,foot};
 }
 function card(grid,preview,name,sub,actions){
- const c=document.createElement('div');c.style.cssText='display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid #4a4e55;border-radius:8px;background:#2d3036';
+ const c=document.createElement('div');c.style.cssText='display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid #cbb796;border-radius:8px;background:#fffaf0';
  const pv=document.createElement('div');if(preview instanceof Node)pv.append(preview);else pv.innerHTML=preview;
  const n=document.createElement('div');n.textContent=name;n.style.cssText='font-size:13px;line-height:1.3';
  const s=document.createElement('div');s.textContent=sub;s.style.cssText='font-size:11px;opacity:.75';
  const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;margin-top:auto';
- for(const [label,fn,primary] of actions){const b=document.createElement(fn.href?'a':'button');b.className='btn slim';b.textContent=label;b.style.cssText='flex:1;text-align:center;text-decoration:none'+(primary?';font-weight:600':'');if(fn.href){b.href=fn.href;b.download=fn.download;}else b.onclick=fn;row.append(b);}
+ for(const [label,fn,primary] of actions){const b=document.createElement(fn.href?'a':'button');b.className='btn slim';b.textContent=label;b.style.cssText='flex:1;text-align:center;text-decoration:none;background:#fffaf0;color:#51432e;border:1px solid #b8a17a;min-height:30px'+(primary?';font-weight:600':'');if(fn.href){b.href=fn.href;b.download=fn.download;}else b.onclick=fn;row.append(b);}
  c.append(pv,n,s,row);grid.append(c);
 }
 function openDimStyles(){
