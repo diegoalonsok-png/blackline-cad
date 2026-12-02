@@ -1,4 +1,12 @@
-# Entrega técnica · CAD2D3D BIM Desktop 0.2.0
+# Entrega técnica · CAD2D3D BIM Desktop 0.3.0
+
+## Novedad 0.3.0 · cuenta y prueba en la app de escritorio
+- El correo de acceso trae, además del enlace, un **código de 8 cifras** (15 min, un solo uso, 5 errores lo anulan, solo se guarda su hash). Endpoint nuevo `POST /auth/code` en `billing/worker.js`; la tabla `login_codes` se crea sola.
+- La app abre la página de acceso (`api.blackline-cad.org`) **dentro de su ventana**, así la cookie de sesión queda en la app. Stripe y Mercado Pago siguen abriéndose en el navegador del sistema.
+- Al abrir la app sin cuenta, se ofrece una vez iniciar sesión para activar los 90 días (no bloquea el dibujo). Al volver a la ventana se vuelve a consultar el plan, así un pago hecho en el navegador se refleja solo.
+- Misma cuenta = misma fecha de prueba en web y escritorio; reinstalar no la reinicia. Al vencer, el diálogo de planes ofrece Pro con los precios vigentes; el webhook sigue siendo la fuente de verdad.
+- **Requiere volver a publicar el Worker** (`wrangler deploy` en `billing/`) para que el código aparezca en los correos.
+
 
 ## Estado comprobado
 - Commit de preparación: c7876376737951245dad8a49bc67406dae4d4263.
@@ -12,7 +20,7 @@
 No modificar Stripe, Mercado Pago, precios, secretos, webhooks ni registros de usuarios en este traspaso. Archivos a revisar: cad-plan.js, cad2d-config.js, billing/worker.js, billing/schema.sql y desktop/main.cjs.
 
 1. Cuenta única en web y escritorio. Usar trial_ends_at del servidor; 90 días desde la fecha autorizada, sin reiniciar por reinstalación, navegador, equipo o actualización. No requerir tarjeta para descargar o iniciar la prueba.
-2. Actualmente Electron abre la autenticación en navegador externo; la sesión no se transfiere automáticamente. Implementar autorización explícita de dispositivo con secreto aleatorio, desafío criptográfico, caducidad, redención de un solo uso, protección CSRF, límites de frecuencia y cookies seguras. No copiar cookies entre perfiles, exponer tokens en URL ni relajar aislamiento del renderer. Revisar seguridad antes de desplegar.
+2. (Resuelto en 0.3.0 con el código por correo.) Antes Electron abría la autenticación en navegador externo y la sesión no se transfería. Implementar autorización explícita de dispositivo con secreto aleatorio, desafío criptográfico, caducidad, redención de un solo uso, protección CSRF, límites de frecuencia y cookies seguras. No copiar cookies entre perfiles, exponer tokens en URL ni relajar aislamiento del renderer. Revisar seguridad antes de desplegar.
 3. Consultar estado al iniciar, volver al foco, recuperar conexión y periódicamente con límites razonables. La sesión actual tiene vencimiento de 30 días: prever renovación segura o reautenticación sin reiniciar la prueba.
 4. Al vencer: ofrecer Pro de forma voluntaria, sin iniciar checkout ni cobro automático. Conservar dibujo básico y exportación según condiciones vigentes. Nunca perder archivos ante caída de red o falta de sesión. Webhook confirmado por servidor, no URL de retorno, determina suscripción.
 5. Revisar flujos existentes de Stripe y Mercado Pago en entorno de prueba. No realizar pagos reales. Confirmar cancelación, retorno al CAD, expiración, renovación, cuenta ya paga y ausencia de doble cobro.

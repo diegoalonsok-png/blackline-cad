@@ -12,6 +12,14 @@ CREATE TABLE IF NOT EXISTS login_tokens (
   expires_at INTEGER NOT NULL,
   used INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS login_codes (     -- código de 8 cifras del correo (app de escritorio); el Worker la crea solo si falta
+  code_hash TEXT PRIMARY KEY,              -- hash SHA-256 de correo|código
+  email TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  used INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_login_codes_email ON login_codes(email);
 CREATE TABLE IF NOT EXISTS subscriptions (
   id TEXT PRIMARY KEY,                     -- id de suscripción de Stripe
   user_id TEXT NOT NULL REFERENCES users(id),

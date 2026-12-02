@@ -11,6 +11,8 @@
  *   POST /auth/request            {email} → envía enlace de un solo uso (15 min)
  *   GET  /auth/verify?token=      paso de confirmación (no consume el token; evita que antivirus de correo lo gasten)
  *   POST /auth/verify             crea la sesión (cookie HttpOnly, Secure, SameSite=Lax) y vuelve a la app
+ *   POST /auth/code               {email, code} → mismo acceso con el código de 8 cifras del correo (app de escritorio:
+ *                                 el enlace se abre en el navegador del sistema y la sesión no llegaría a la app)
  *
  * Protecciones: cabeceras de seguridad y CSP en todas las respuestas, POST solo desde la app (anti-CSRF),
  * límite de tamaño, máx. 3 enlaces vigentes por correo, límites por IP opcionales (AUTH_LIMITER, API_LIMITER).
@@ -211,6 +213,31 @@ async function planFor(env,userId){
  return {plan:user.trial_ends_at>now()?'trial':'free',email:user.email,trialEndsAt};
 }
 
+/* ---------- Código de acceso (app de escritorio) ----------
+   El correo trae, además del enlace, un código de 8 cifras de un solo uso (15 min, 5 intentos).
+   Se guarda solo su hash. Sirve para iniciar sesión dentro de la app de escritorio sin copiar cookies. */
+let codesReady=false;
+async function ensureCodes(env){
+ if(codesReady)return;
+ await env.DB.prepare('CREATE TABLE IF NOT EXISTS login_codes (code_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, used INTEGER NOT NULL DEFAULT 0)').run();
+ await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_login_codes_email ON login_codes(email)').run();
+ codesReady=true;
+}
+function randomCode(){
+ const u=new Uint32Array(1),lim=Math.floor(0x100000000/1e8)*1e8;
+ do{crypto.getRandomValues(u)}while(u[0]>=lim);
+ return String(u[0]%1e8).padStart(8,'0');
+}
+// Una cuenta por correo; la prueba de TRIAL_DAYS empieza la primera vez y nunca se reinicia.
+async function userForEmail(env,email){
+ let user=await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first();
+ if(!user){
+  const id=crypto.randomUUID(),trial=now()+86400*Number(env.TRIAL_DAYS||90);
+  await env.DB.prepare('INSERT INTO users(id,email,created_at,trial_ends_at) VALUES(?,?,?,?)').bind(id,email,now(),trial).run();user={id};
+ }
+ return user;
+}
+
 // Idioma de la persona (encabezado Accept-Language): español si lo pide, si no inglés.
 const isEs=req=>/^es\b/i.test(String(req.headers.get('accept-language')||'').trim());
 const loginPage=(env,es)=>`<!doctype html><html lang="${es?'es':'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CAD2D · ${es?'Acceso':'Sign in'}</title>
@@ -219,7 +246,12 @@ const loginPage=(env,es)=>`<!doctype html><html lang="${es?'es':'en'}"><meta cha
 <h2 style="margin-top:0">CAD2D</h2><p>${es?'Te enviamos un enlace de acceso a tu correo. Sin contraseñas.':'We will email you a sign-in link. No passwords.'}</p>
 <input name="email" type="email" required placeholder="${es?'tu@correo.com':'you@email.com'}" style="width:100%;padding:10px;box-sizing:border-box">
 <button style="margin-top:10px;width:100%;padding:10px">${es?'Enviar enlace':'Send link'}</button><p id="m"></p></form>
-<script>f.onsubmit=async e=>{e.preventDefault();const r=await fetch('/auth/request',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:f.email.value})});m.textContent=r.ok?${es?"'Revisá tu correo.'":"'Check your inbox.'"}:${es?"'No se pudo enviar.'":"'Could not send the email.'"}}</script>`;
+<form id="c" hidden style="background:#18222c;padding:24px;border-radius:12px;border:1px solid #3c5262;width:min(360px,90vw);margin-top:12px">
+<p style="margin-top:0">${es?'¿Estás en la app de escritorio? Escribí acá el código de 8 cifras del correo.':'Using the desktop app? Type the 8-digit code from the email here.'}</p>
+<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="9" required placeholder="1234 5678" style="width:100%;padding:10px;box-sizing:border-box;font-size:18px;letter-spacing:3px;text-align:center">
+<button style="margin-top:10px;width:100%;padding:10px">${es?'Ingresar':'Sign in'}</button><p id="cm"></p></form>
+<script>f.onsubmit=async e=>{e.preventDefault();const r=await fetch('/auth/request',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:f.email.value})});m.textContent=r.ok?${es?"'Revisá tu correo: abrí el enlace o usá el código.'":"'Check your inbox: open the link or use the code.'"}:${es?"'No se pudo enviar.'":"'Could not send the email.'"};if(r.ok){c.hidden=false;c.code.focus()}};
+c.onsubmit=async e=>{e.preventDefault();const r=await fetch('/auth/code',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:f.email.value,code:c.code.value})});const j=await r.json().catch(()=>({}));if(r.ok&&j.next){location.replace(j.next)}else{cm.textContent=j.error||${es?"'Código incorrecto o vencido.'":"'Wrong or expired code.'"}}}</script>`;
 
 export default {
  async fetch(req,env){return secure(await handle(req,env))}
@@ -247,8 +279,11 @@ async function handle(req,env){
     const token=randomToken();
     await env.DB.prepare('INSERT INTO login_tokens(token_hash,email,expires_at) VALUES(?,?,?)').bind(await sha256(token),mail,now()+900).run();
     const link=`${env.API_ORIGIN}/auth/verify?token=${token}`;
+    await ensureCodes(env);
+    const code=randomCode(),shown=code.slice(0,4)+' '+code.slice(4);
+    await env.DB.prepare('INSERT INTO login_codes(code_hash,email,expires_at) VALUES(?,?,?)').bind(await sha256(mail+'|'+code),mail,now()+900).run();
     await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:'Bearer '+env.RESEND_API_KEY,'content-type':'application/json'},
-     body:JSON.stringify({from:env.MAIL_FROM,to:mail,...(isEs(req)?{subject:'Tu acceso a CAD2D',html:`<p>Ingresá a CAD2D con este enlace (vence en 15 minutos):</p><p><a href="${link}">${link}</a></p>`}:{subject:'Your CAD2D sign-in link',html:`<p>Sign in to CAD2D with this link (it expires in 15 minutes):</p><p><a href="${link}">${link}</a></p>`})})});
+     body:JSON.stringify({from:env.MAIL_FROM,to:mail,...(isEs(req)?{subject:'Tu acceso a CAD2D',html:`<p>Ingresá a CAD2D con este enlace (vence en 15 minutos):</p><p><a href="${link}">${link}</a></p><p>¿Usás la app de escritorio? Escribí este código en la ventana de acceso:</p><p style="font-size:22px;letter-spacing:4px"><b>${shown}</b></p>`}:{subject:'Your CAD2D sign-in link',html:`<p>Sign in to CAD2D with this link (it expires in 15 minutes):</p><p><a href="${link}">${link}</a></p><p>Using the desktop app? Type this code in the sign-in window:</p><p style="font-size:22px;letter-spacing:4px"><b>${shown}</b></p>`})})});
     return json({ok:true}); // misma respuesta exista o no la cuenta
    }
    if(path==='/auth/verify'&&req.method==='GET'){
@@ -267,12 +302,30 @@ async function handle(req,env){
     if(!row||row.used||row.expires_at<now())return html('<p style="font-family:system-ui">'+(isEs(req)?'Enlace vencido o usado. Pedí uno nuevo.':'Link expired or already used. Request a new one.')+'</p>',400);
     const upd=await env.DB.prepare('UPDATE login_tokens SET used=1 WHERE token_hash=? AND used=0').bind(h).run();
     if(upd?.meta&&upd.meta.changes===0)return html('<p>'+(isEs(req)?'Enlace ya usado.':'Link already used.')+'</p>',400);
-    let user=await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(row.email).first();
-    if(!user){
-     const id=crypto.randomUUID(),trial=now()+86400*Number(env.TRIAL_DAYS||90);
-     await env.DB.prepare('INSERT INTO users(id,email,created_at,trial_ends_at) VALUES(?,?,?,?)').bind(id,row.email,now(),trial).run();user={id};
-    }
+    const user=await userForEmail(env,row.email);
     return new Response(null,{status:302,headers:{location:env.APP_ORIGIN+(env.APP_PATH||'/'),'set-cookie':cookie(env,await makeSession(env,user.id),60*60*24*30)}});
+   }
+   if(path==='/auth/code'&&req.method==='POST'){
+    const es=isEs(req);
+    if(!(req.headers.get('content-type')||'').includes('application/json'))return json({error:'formato inválido'},415);
+    if(await limited(env.AUTH_LIMITER,clientIp(req)))return json({error:es?'Demasiados intentos, probá en unos minutos.':'Too many attempts, try again in a few minutes.'},429);
+    const {email,code}=await req.json().catch(()=>({}));
+    const mail=String(email||'').trim().toLowerCase(),digits=String(code||'').replace(/\D/g,'');
+    const bad=()=>json({error:es?'Código incorrecto o vencido. Pedí uno nuevo si hace falta.':'Wrong or expired code. Request a new one if needed.'},400);
+    if(!mail||mail.length>200||digits.length!==8)return bad();
+    await ensureCodes(env);
+    const h=await sha256(mail+'|'+digits);
+    const row=await env.DB.prepare('SELECT email,expires_at,attempts,used FROM login_codes WHERE code_hash=?').bind(h).first();
+    if(!row||row.used||row.expires_at<now()||row.attempts>=5){
+     // Cada error cuenta contra todos los códigos vigentes de ese correo: 5 errores y quedan anulados.
+     await env.DB.prepare('UPDATE login_codes SET attempts=attempts+1 WHERE email=? AND used=0 AND expires_at>?').bind(mail,now()).run();
+     return bad();
+    }
+    const upd=await env.DB.prepare('UPDATE login_codes SET used=1 WHERE code_hash=? AND used=0').bind(h).run();
+    if(upd?.meta&&upd.meta.changes===0)return bad();
+    await env.DB.prepare('UPDATE login_codes SET used=1 WHERE email=? AND used=0').bind(mail).run(); // un acceso anula los demás códigos
+    const user=await userForEmail(env,row.email);
+    return json({ok:true,next:env.APP_ORIGIN+(env.APP_PATH||'/')},200,{'set-cookie':cookie(env,await makeSession(env,user.id),60*60*24*30)});
    }
    if(path==='/auth/logout'&&req.method==='POST')return cors(env,req,json({ok:true},200,{'set-cookie':cookie(env,'',0)}));
    if(path==='/api/stripe-webhook'&&req.method==='POST'){

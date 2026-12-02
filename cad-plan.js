@@ -84,7 +84,7 @@ async function refresh(){
   // Si el servidor no responde, NO se bloquea al usuario (fail-open): mejor perder un cobro que un dibujo.
   status={...status,source:'offline'};
  }
- paintBadge();resumePendingCheckout();maybeDesktopExpiryNotice();return status;
+ paintBadge();resumePendingCheckout();maybeDesktopExpiryNotice();maybeDesktopLoginNotice();return status;
 }
 const PENDING_KEY='cad2d-pending-checkout';
 const PRICE_EUR={pro:5.99,'pro-yearly':49.99,studio:9.99,'studio-yearly':89.99};
@@ -240,6 +240,15 @@ function maybeDesktopExpiryNotice(){
  desktopNoticeShown=true;
  showPlans(null,L('Tu período de prueba ha finalizado. Podés continuar dibujando gratis o activar Pro para las funciones profesionales.','Your trial has ended. Keep drafting for free or activate Pro for professional features.'));
 }
+// Desktop app without an account: ask once per launch to sign in, which starts (or resumes) the
+// server-side 90-day trial. Nothing is blocked: drafting with the free features keeps working.
+let desktopLoginShown=false;
+function maybeDesktopLoginNotice(){
+ if(!desktop||!enforce||desktopLoginShown||status.source!=='server'||status.email||!urls.login)return;
+ if(document.getElementById('cadPlanDlg'))return;
+ desktopLoginShown=true;
+ showPlans(null,L('Iniciá sesión con tu correo para activar tus 90 días de prueba con todo habilitado. Es la misma cuenta que en el sitio web: si ya la usaste, la prueba sigue donde estaba.','Sign in with your email to start your 90-day trial with everything enabled. It is the same account as on the website: if you already used it, your trial continues where it was.'));
+}
 function upsell(reason){showPlans(reason)}
 function paintBadge(){
  let b=document.getElementById('cadPlanBadge');
@@ -257,5 +266,8 @@ paymentReturn();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{paintBadge();refresh()});else{paintBadge();refresh()}
 // The last-day label appears without requiring a page reload.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){paintBadge();if(desktop)refresh()}});
+// Desktop: payment happens in the system browser; re-check the plan when the user comes back to the app.
+let lastFocusRefresh=0;
+if(desktop)window.addEventListener('focus',()=>{if(Date.now()-lastFocusRefresh>15000){lastFocusRefresh=Date.now();refresh()}});
 setInterval(()=>{if(!document.hidden){paintBadge();if(desktop&&status.plan==='trial'&&(trialDays()??0)<=0)refresh()}},60*1000);
 })();
