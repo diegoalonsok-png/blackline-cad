@@ -111,7 +111,15 @@ def evaluate(model, data):
     for i, name in enumerate(("ink", "graphite", "wash", "clear_line")):
         mask = eligible & (x[:,7+i:8+i] > .5)
         style_mae[name] = float((result[mask]-target[mask]).abs().mean())
+    # Best achievable tone under the current bounded browser blender; the gap
+    # distinguishes learning headroom from an exhausted correction budget.
+    oracle = torch.where(eligible, target.maximum(base-.2*30/255).minimum(base+.2*30/255), base)
+    oracle_mae = err(oracle)
+    if not bool(torch.isfinite(result).all()) or not bool(torch.isfinite(pred).all()):
+        raise RuntimeError("Nonfinite render prediction")
     return {"baseline_mae":err(base), "model_mae":err(result),
+            "oracle_bounded_mae":oracle_mae,
+            "remaining_bounded_mae_gap":max(0.,err(result)-oracle_mae),
             "style_mae":style_mae, "worst_style_mae":max(style_mae.values()),
             "raw_prediction_mae":err(pred),
             "protected_pixels_changed":int((result[~eligible]!=base[~eligible]).sum()),
@@ -166,7 +174,7 @@ def main():
         ap.error("epocas must be between 1 and 40")
     torch.set_num_threads(2)
     torch.manual_seed(61201)
-    if len({a.train_seed, a.guard_seed, 61202, 61203}) != 4:
+    if a.train_seed < 0 or a.guard_seed < 0 or len({a.train_seed, a.train_seed+2000000003, a.guard_seed, 61202, 61203, 61205}) != 6:
         ap.error("Training, selection, regression and fixed reference seeds must differ")
     train, val, test = dataset(a.train_seed,128), dataset(61202,32), dataset(61203,48)
     guard = dataset(a.guard_seed,64,8)
@@ -182,19 +190,27 @@ def main():
     prior_guard = evaluate(prior_quant,guard)
     prior_fixed = evaluate(prior_quant,test)
     prior_challenge = evaluate(prior_quant,challenge)
-    initial = evaluate(model,val)
+    initial = evaluate(prior_quant,val)
     best = initial["model_mae"]
     state = {k:v.detach().clone() for k,v in model.state_dict().items()}
-    opt = torch.optim.AdamW(model.parameters(),lr=.003)
+    opt = torch.optim.AdamW(model.parameters(),lr=.001 if a.reanudar else .003)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="min", factor=.5, patience=2, threshold=1e-6, threshold_mode="abs", min_lr=1e-5)
     x,y,base,m = train
-    # Prioritize hard scenes without discarding uniform coverage.
-    with torch.no_grad():
-        start_error = (blend(model(x),base,m)-y).abs()*m
-        hard = start_error.flatten(1).sum(1)/m.flatten(1).sum(1).clamp_min(1)
-        weights = (hard / hard.mean().clamp_min(1e-6)).clamp(.5,2.)
-    history = []
+    # Re-rank hard scenes every epoch. Measure distance to the attainable
+    # bounded target so scenes with irreducible clipping do not dominate.
+    reachable = y.maximum(base-.2*30/255).minimum(base+.2*30/255)
+    history, lr_history = [], []
     for epoch in range(a.epocas):
+        model.eval()
+        with torch.no_grad():
+            errors = []
+            for batch in torch.arange(len(x)).split(16):
+                error = (blend(model(x[batch]),base[batch],m[batch])-reachable[batch]).abs()*m[batch]
+                errors.append(error.flatten(1).sum(1)/m[batch].flatten(1).sum(1).clamp_min(1))
+            hard = torch.cat(errors)
+            weights = (hard / hard.mean().clamp_min(1e-6)).clamp(.5,2.)
         model.train()
+        lr_history.append(opt.param_groups[0]["lr"])
         hard_batch = torch.multinomial(weights,len(x)//4,replacement=True)
         order = torch.cat((torch.randperm(len(x)),hard_batch))
         for batch in order.split(8):
@@ -203,9 +219,11 @@ def main():
             loss=(pred[mask]-y[batch][mask]).abs().mean()+.5*(blended[mask]-y[batch][mask]).abs().mean()
             if not torch.isfinite(loss):
                 raise RuntimeError("nonfinite loss")
-            opt.zero_grad(); loss.backward(); opt.step()
-        v=evaluate(model,val)
+            opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(model.parameters(),1.,error_if_nonfinite=True); opt.step()
+        validation_quant, _ = quantize(model)
+        v=evaluate(validation_quant,val)
         history.append(v["model_mae"])
+        scheduler.step(v["model_mae"])
         if v["model_mae"] < best:
             best=v["model_mae"]
             state={k:t.detach().clone() for k,t in model.state_dict().items()}
@@ -247,7 +265,9 @@ def main():
             "candidate_accepted":accepted,"resumed":bool(a.reanudar),
             "candidate_guard":candidate_guard,"previous_guard":prior_guard,
             "candidate_fixed_reference":candidate_fixed,"previous_fixed_reference":prior_fixed,
-            "validation_history":history,"candidate_validation_mae":best,"selected_validation_mae":evaluate(model,val)["model_mae"],"test":result,
+            "validation_history":history,"learning_rate_history":lr_history,
+            "selection":"int8 validation MAE; adaptive hard-scene sampling and learning rate",
+            "candidate_validation_mae":best,"selected_validation_mae":evaluate(quant,val)["model_mae"],"test":result,
             "quantized_test":quantized,"auto_deploy":False,
             "sha256":{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in root.iterdir() if p.is_file()}}
     (root/"report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")

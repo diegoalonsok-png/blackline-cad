@@ -11,3 +11,7 @@ La ejecución horaria programada usa CPU estándar, sin servicios externos de in
 ## Evaluación adaptativa v3
 
 El entrenamiento incluye 256 escenas sintéticas de ocho familias, sobremuestreo de escenas con error alto, pérdida tonal combinada y una prueba de desafío fija de 96 escenas. Se conserva la prueba histórica original y se añade un control por estilo (tolerancia MAE 0,0005). El artefacto diagnostic.png presenta cuatro columnas (base, modelo seleccionado, referencia analítica y error absoluto amplificado ×4) para inspección humana. La ejecución se dispara también al modificar el laboratorio en main. El modelo no aprende fotorrealismo ni se autopublica; no modifica código de producción por sí mismo.
+
+## Ciclo adaptativo v4
+
+Se reordena la dificultad de las escenas en cada época respecto del objetivo tonal alcanzable con el límite de corrección del navegador. La selección de pesos se realiza en int8, no solamente con pesos flotantes. Al reanudar, se reduce la tasa de aprendizaje inicial y se aplica una reducción adicional cuando la validación se estanca; se limitan gradientes y se rechazan valores no finitos. El informe registra el límite de error alcanzable y la distancia residual respecto de él para distinguir estancamiento real de saturación de la corrección tonal. Se mantienen los controles anteriores y el checkpoint compatible v2. No se cambia el renderer de producción ni se presupone que una mejora sintética equivalga a fotorrealismo.
