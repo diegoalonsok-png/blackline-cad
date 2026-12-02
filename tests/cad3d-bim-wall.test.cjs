@@ -91,7 +91,11 @@ test('CAD2D reference transfer preserves metric scale and rejects silent truncat
  assert.throws(()=>api.segmentsFromEntities([{...line,b:{x:Number.MAX_VALUE,y:0}}],2),/Invalid CAD reference coordinates/);
  assert.ok(api.segmentsFromEntities([{type:'circle',c:{x:0,y:0},r:1}],1).length>100);
  assert.deepEqual(api.segmentsFromEntities([{type:'circle',c:{x:0,y:0},r:Infinity}],1),[]);
- assert.ok(section('function useOpenCAD2D(','async function importCADFile(').includes('Unknown CAD2D units'));
+ const ref=new Function(section('function segmentsFromEntities(','function dxfToUnderlay(')+section('function cad3dReferenceFromCAD2D(','function buildBimFromOpenCAD2D(')+';return cad3dReferenceFromCAD2D;')();
+ assert.throws(()=>ref({unit:'invalid',layers:[],entities:[]}),/Unknown CAD2D units/);
+ assert.deepEqual(ref({unit:'mm',layers:[{id:'a'}],entities:[{...line,layer:'a'}]},3).segments,[[0,0,5,0]]);
+ assert.equal(ref({unit:'mm',layers:[{id:'a'}],entities:[{...line,layer:'a'}]},3).elevation,3);
+ assert.ok(section('function useOpenCAD2D(','async function importCADFile(').includes('cad3dReferenceFromCAD2D(bridge.snapshot())'));
  assert.ok(section('function dxfToUnderlay(','function cad3dStyleUnderlay(').includes('!e.cadHidden'));
 });
 

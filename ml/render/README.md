@@ -7,3 +7,7 @@ El laboratorio puede reanudar pesos locales confiables mediante --reanudar. No r
 ## Ciclo recurrente con control de regresiones
 
 La ejecución horaria programada usa CPU estándar, sin servicios externos de inferencia. Reanuda el último checkpoint experimental aceptado de la rama principal si la caché está disponible, cambia semillas de entrenamiento y control, y conserva el anterior si no mejora la selección o empeora los controles cuantizados. La caché puede expirar; el artefacto por ejecución es temporal. No se despliegan pesos automáticamente al CAD. Los benchmarks son sintéticos de tono y no demuestran realismo fotográfico. La prueba visual con escenas reales autorizadas y un pipeline PBR sigue pendiente.
+
+## Evaluación adaptativa v3
+
+El entrenamiento incluye 256 escenas sintéticas de ocho familias, sobremuestreo de escenas con error alto, pérdida tonal combinada y una prueba de desafío fija de 96 escenas. Se conserva la prueba histórica original y se añade un control por estilo (tolerancia MAE 0,0005). El artefacto diagnostic.png presenta cuatro columnas (base, modelo seleccionado, referencia analítica y error absoluto amplificado ×4) para inspección humana. La ejecución se dispara también al modificar el laboratorio en main. El modelo no aprende fotorrealismo ni se autopublica; no modifica código de producción por sí mismo.

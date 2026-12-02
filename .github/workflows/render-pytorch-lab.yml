@@ -3,6 +3,11 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '27 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'ml/render/**'
+      - '.github/workflows/render-pytorch-lab.yml'
   pull_request:
     branches: [main]
     paths:
@@ -39,6 +44,8 @@ jobs:
           key: render-tone-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             render-tone-v2-
+      - name: Check Python syntax
+        run: python -m py_compile ml/render/train_tones.py
       - name: Train and evaluate synthetic tonal model
         id: train
         shell: bash
