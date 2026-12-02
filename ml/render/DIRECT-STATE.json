@@ -9,6 +9,9 @@
   "selected_mae": 0.047147732228040695,
   "visual_status": "experimental, halos visible, not professional or photoreal",
   "resume_from": "assets/cad3d-direct-model.js",
-  "next": "connect direct camera input and persistent training; authorized paired references",
-  "production_quality_approved": false
+  "next": "Continue from cached direct checkpoint or bundled int8 weights, inspect actual outputs, improve dataset with authorized paired reference images, preserve direct Render UI; no automatic production promotion",
+  "production_quality_approved": false,
+  "training_script": "ml/render/train_direct_rgb.py",
+  "recurrent_workflow": ".github/workflows/render-pytorch-lab.yml",
+  "ui_commit": "6b1aaa9b78c49fc1f8e2da5ccc5df5cdc9bbe06e"
 }
