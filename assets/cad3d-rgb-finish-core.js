@@ -4,9 +4,10 @@
 'use strict';
 const SHAPES=[[24,7,3,3],[24,24,3,3],[16,24,3,3],[3,16,1,1]];
 function decode(pack){
- if(!pack||pack.format!=='blackline-rgb-finish-v1'||pack.cap!==.18||!Array.isArray(pack.layers)||pack.layers.length!==4)throw Error('Modelo RGB incompatible');
+ const shapes=pack?.format==='blackline-direct-rgb-v1'&&pack.cap===.85?[[8,7,3,3],[8,8,3,3],[3,8,1,1]]:pack?.format==='blackline-rgb-finish-v1'&&pack.cap===.18?SHAPES:null;
+ if(!shapes||!Array.isArray(pack.layers)||pack.layers.length!==shapes.length)throw Error('Modelo RGB incompatible');
  return pack.layers.map((l,i)=>{
-  const shape=SHAPES[i],n=shape.reduce((a,b)=>a*b,1);
+  const shape=shapes[i],n=shape.reduce((a,b)=>a*b,1);
   if(!Array.isArray(l.shape)||JSON.stringify(l.shape)!==JSON.stringify(shape)||!Number.isFinite(l.scale)||l.scale<=0||l.scale>1||!Array.isArray(l.bias)||l.bias.length!==shape[0]||l.bias.some(x=>!Number.isFinite(x)||Math.abs(x)>32)||typeof l.weights!=='string'||l.weights.length>n*2)throw Error('Tensor inválido');
   const bytes=atob(l.weights);if(bytes.length!==n)throw Error('Longitud de tensor inválida');
   const weights=new Float32Array(n);
@@ -15,14 +16,14 @@ function decode(pack){
  });
 }
 function infer(pixels,w,h,style,pack){
- if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>192||h>192||!Number.isInteger(style)||style<0||style>3||pixels.length!==w*h*4)throw Error('Imagen de prueba inválida');
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>(pack?.format==='blackline-direct-rgb-v1'?384:192)||h>(pack?.format==='blackline-direct-rgb-v1'?384:192)||!Number.isInteger(style)||style<0||style>3||pixels.length!==w*h*4)throw Error('Imagen de prueba inválida');
  const layers=decode(pack),n=w*h,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
  let a=new Float32Array(7*n);
  for(let i=0;i<n;i++){for(let c=0;c<3;c++)a[c*n+i]=pixels[4*i+c]/255;a[(3+style)*n+i]=1;}
  const xprev=new Int32Array(w),xnext=new Int32Array(w),yprev=new Int32Array(h),ynext=new Int32Array(h);
  for(let x=0;x<w;x++){xprev[x]=Math.max(0,x-1);xnext[x]=Math.min(w-1,x+1);}
  for(let y=0;y<h;y++){yprev[y]=Math.max(0,y-1)*w;ynext[y]=Math.min(h-1,y+1)*w;}
- for(let layer=0;layer<4;layer++){
+ for(let layer=0;layer<layers.length;layer++){
   const L=layers[layer],[oc,ic,k]=L.shape,weights=L.weights,b=new Float32Array(oc*n);
   for(let o=0;o<oc;o++){
    const oo=o*n;
@@ -35,20 +36,20 @@ function infer(pixels,w,h,style,pack){
      for(let x=0;x<w;x++){const l=xprev[x],r=xnext[x];b[bo+x]+=a[u+l]*v0+a[u+x]*v1+a[u+r]*v2+a[m+l]*v3+a[m+x]*v4+a[m+r]*v5+a[d+l]*v6+a[d+x]*v7+a[d+r]*v8;}
     }
    }
-   if(layer<3)for(let j=oo;j<oo+n;j++)b[j]=Math.max(0,b[j]);
+   if(layer<layers.length-1)for(let j=oo;j<oo+n;j++)b[j]=Math.max(0,b[j]);
   }
   a=b;
  }
  const delta=new Float32Array(3*n);
- for(let c=0;c<3;c++)for(let j=0;j<n;j++){const v=pixels[j*4+c]/255;delta[c*n+j]=clamp(v+.18*Math.tanh(a[c*n+j]),0,1)-v;}
+ for(let c=0;c<3;c++)for(let j=0;j<n;j++){const v=pixels[j*4+c]/255;delta[c*n+j]=clamp(v+pack.cap*Math.tanh(a[c*n+j]),0,1)-v;}
  return delta;
 }
-function applyDelta(pixels,w,h,delta,sw,sh){
- if(pixels.length!==w*h*4||delta.length!==3*sw*sh||!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w*h>4000000||sw<1||sh<1||sw>192||sh>192)throw Error('Dimensiones inválidas');
+function applyDelta(pixels,w,h,delta,sw,sh,cap=.18){
+ if(pixels.length!==w*h*4||delta.length!==3*sw*sh||!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w*h>4000000||sw<1||sh<1||sw>384||sh>384||![.18,.85].includes(cap))throw Error('Dimensiones inválidas');
  const out=new Uint8ClampedArray(pixels),n=sw*sh;
  for(let y=0;y<h;y++){const sy=Math.max(0,Math.min(sh-1,(y+.5)*sh/h-.5)),a=Math.floor(sy),b=Math.min(sh-1,a+1),v=sy-a;
   for(let x=0;x<w;x++){const sx=Math.max(0,Math.min(sw-1,(x+.5)*sw/w-.5)),l=Math.floor(sx),r=Math.min(sw-1,l+1),u=sx-l,i=(y*w+x)*4;
-   for(let c=0;c<3;c++){const j=c*n,d=(1-v)*((1-u)*delta[j+a*sw+l]+u*delta[j+a*sw+r])+v*((1-u)*delta[j+b*sw+l]+u*delta[j+b*sw+r]);out[i+c]=pixels[i+c]+255*Math.max(-.18,Math.min(.18,d));}
+   for(let c=0;c<3;c++){const j=c*n,d=(1-v)*((1-u)*delta[j+a*sw+l]+u*delta[j+a*sw+r])+v*((1-u)*delta[j+b*sw+l]+u*delta[j+b*sw+r]);out[i+c]=pixels[i+c]+255*Math.max(-cap,Math.min(cap,d));}
   }
  }
  return out;

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "workflow": "raw camera RGB -> bundled PyTorch model -> preview/export",
+  "model_sha256": "b0df2b0d89d2ebcf6805b1d562deb7578080822618889cd7db1441a36ecb4275",
+  "train_images": 192,
+  "epochs": 24,
+  "test_images": 64,
+  "previous_mae": 0.13854707777500153,
+  "selected_mae": 0.047147732228040695,
+  "visual_status": "experimental, halos visible, not professional or photoreal",
+  "resume_from": "assets/cad3d-direct-model.js",
+  "next": "connect direct camera input and persistent training; authorized paired references",
+  "production_quality_approved": false
+}
