@@ -13,5 +13,7 @@
   "production_quality_approved": false,
   "training_script": "ml/render/train_direct_rgb.py",
   "recurrent_workflow": ".github/workflows/render-pytorch-lab.yml",
-  "ui_commit": "6b1aaa9b78c49fc1f8e2da5ccc5df5cdc9bbe06e"
+  "ui_commit": "6b1aaa9b78c49fc1f8e2da5ccc5df5cdc9bbe06e",
+  "default_in_ui": false,
+  "decision_2026_12_02": "El retoque IA solo-RGB deja de ser el modo por defecto del botón Render: el Estudio de croquis con geometría 3D (G-buffer) es el motor recomendado. El entrenamiento horario se pasa a manual hasta contar con imágenes reales de referencia del titular."
 }
