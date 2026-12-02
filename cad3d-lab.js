@@ -4144,7 +4144,7 @@ function cad3dSketchCapture(){
     camera.updateProjectionMatrix();
    }
    renderer.render(scene,camera);ctx.drawImage(renderer.domElement,0,0,w,h);
-   cad3dStudioGBuffer=cad3dStudioActive(panel)?cad3dStudioCapture(w,h,panel):null;cad3dStudioPreview=null;
+   cad3dStudioGBuffer=cad3dDirectMode(panel)===null&&cad3dStudioActive(panel)?cad3dStudioCapture(w,h,panel):null;cad3dStudioPreview=null;
   }else{fallbackDraw();ctx.drawImage(source,0,0,w,h);}
  }catch(err){text('Error de captura: '+String(err?.message||err));return;}
  finally{
@@ -4583,9 +4583,63 @@ function cad3dSketchRequestRedraw(){
   cad3dSketchProcess(false);
  });
 }
+/* RGB-only render: raw camera image, bundled model, no file picker. */
+var cad3dDirectJob=null,cad3dDirectResult=null;
+function cad3dDirectMode(panel){
+ var v=panel?.querySelector('[data-sketch-direct-mode]')?.value;
+ return /^[0-3]$/.test(v||'')?Number(v):null;
+}
+function cad3dDirectCancel(panel){
+ if(cad3dDirectJob){clearTimeout(cad3dDirectJob.timer);cad3dDirectJob.worker?.terminate();cad3dDirectJob=null;}
+ var dl=panel?.querySelector('.cad3dSketchDownload');if(dl)dl.disabled=false;
+}
+function cad3dDirectDisplay(panel,canvas,label){
+ var preview=panel.querySelector('.cad3dSketchCapturePreview'),f=Math.min(1,680/canvas.width,440/canvas.height);
+ preview.width=Math.max(1,Math.round(canvas.width*f));preview.height=Math.max(1,Math.round(canvas.height*f));
+ preview.getContext('2d').drawImage(canvas,0,0,preview.width,preview.height);
+ var title=panel.querySelector('.cad3dSketchCompare>div:last-child strong');if(title)title.textContent=label;
+}
+function cad3dDirectRender(panel,source,style){
+ if(cad3dDirectResult?.source===source&&cad3dDirectResult.style===style){cad3dDirectDisplay(panel,cad3dDirectResult.canvas,'Render IA RGB · experimental');return;}
+ if(cad3dDirectJob?.source===source&&cad3dDirectJob.style===style)return;
+ cad3dDirectCancel(panel);cad3dDirectResult=null;
+ var dl=panel.querySelector('.cad3dSketchDownload');dl.disabled=true;
+ cad3dDirectDisplay(panel,source,'IA procesando imagen…');
+ var job={source,style,worker:null,timer:null};cad3dDirectJob=job;
+ function finish(error,result){
+  if(cad3dDirectJob!==job)return;
+  cad3dDirectCancel(panel);
+  if(panel.hidden||cad3dSketchSource!==source||cad3dDirectMode(panel)!==style)return;
+  if(error){cad3dDirectDisplay(panel,source,'IA no disponible · imagen original');text('Render IA: '+error);return;}
+  try{
+   if(result.width!==source.width||result.height!==source.height||!(result.pixels instanceof ArrayBuffer)||result.pixels.byteLength!==source.width*source.height*4)throw Error('Resultado inválido');
+   var canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;
+   canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(result.pixels),canvas.width,canvas.height),0,0);
+   cad3dDirectResult={source,style,canvas};cad3dDirectDisplay(panel,canvas,'Render IA RGB · experimental');
+   text('Render IA local terminado · imagen original intacta');
+  }catch(e){cad3dDirectDisplay(panel,source,'IA no disponible · imagen original');text('Render IA: '+e.message);}
+ }
+ try{
+  if(source.width*source.height>4000000)throw Error('Imagen demasiado grande');
+  var small=document.createElement('canvas'),f=Math.min(1,384/Math.max(source.width,source.height));
+  small.width=Math.max(1,Math.round(source.width*f));small.height=Math.max(1,Math.round(source.height*f));
+  var ctx=small.getContext('2d',{willReadFrequently:true});ctx.drawImage(source,0,0,small.width,small.height);
+  var full=source.getContext('2d',{willReadFrequently:true}).getImageData(0,0,source.width,source.height),pix=ctx.getImageData(0,0,small.width,small.height);
+  job.worker=new Worker(new URL('assets/cad3d-rgb-finish-worker.js?v=2',document.baseURI));
+  job.timer=setTimeout(()=>finish('Tiempo máximo superado'),120000);
+  job.worker.onerror=e=>finish(e.message||'Motor local no disponible');
+  job.worker.onmessage=e=>e.data.error?finish(e.data.error):finish(null,e.data);
+  job.worker.postMessage({width:source.width,height:source.height,sw:small.width,sh:small.height,pixels:full.data.buffer,small:pix.data.buffer,style},[full.data.buffer,pix.data.buffer]);
+ }catch(e){finish(e.message);}
+}
 function cad3dSketchProcess(fullResolution,outputCanvas){
  var panel=root?.querySelector('.cad3dSketchCapturePanel'),source=cad3dSketchSource;
  if(!panel||!source||panel.hidden)return;
+ var directStyle=cad3dDirectMode(panel);
+ if(directStyle!==null){
+  if(outputCanvas){if(cad3dDirectResult?.source!==source||cad3dDirectResult.style!==directStyle)return false;var c=cad3dDirectResult.canvas;outputCanvas.width=c.width;outputCanvas.height=c.height;outputCanvas.getContext('2d').drawImage(c,0,0);return true;}
+  cad3dDirectRender(panel,source,directStyle);return;
+ }
  var exportMode=fullResolution===true;
  if(cad3dStudioActive(panel)&&cad3dStudioGBuffer&&cad3dStudioProcess(panel,source,exportMode,outputCanvas))return;
  var processing=source;
@@ -5033,7 +5087,8 @@ function cad3dSketchSetStyle(panel,o){
  if(cad3dStudioActive(panel)&&!cad3dStudioGBuffer)return cad3dSketchCapture();
  cad3dSketchProcess();
 }
-function cad3dSketchRenderMarkup(){return "<section class=\"cad3dSketchCapturePanel\" hidden role=\"dialog\" aria-label=\"Render arquitectónico Croquis\">\n <div class=\"cad3dSketchCaptureHead\"><strong>RENDER ARTÍSTICO · ESTUDIO DE CROQUIS</strong><button type=\"button\" class=\"cad3dSketchClose\" aria-label=\"Cerrar render\">×</button></div>\n <div class=\"cad3dSketchCaptureControls\">\n  <label>Estilo artístico<select data-sketch-preset aria-label=\"Estilo de render de croquis\">\n   <optgroup label=\"Estudio artístico · geometría real\"><option value=\"studio:estudio\" selected>Croquis de estudio · grafito (tipo SketchUp)</option><option value=\"studio:acuarela\">Acuarela de arquitecto</option><option value=\"studio:plumilla\">Plumilla densa · tinta</option><option value=\"studio:grabado\">Grabado a dos tintas</option><option value=\"studio:bicromia\">Bicromía de trama</option><option value=\"studio:aguada\">Aguada de tinta · ilustración 60</option><option value=\"studio:lineaclara\">Línea clara color</option><option value=\"studio:riso\">Póster risográfico</option><option value=\"studio:sucio\">Acuarela sucia · capas y deformación</option></optgroup>\n   <optgroup label=\"Croquis clásico · procesado de imagen\">\n   <option value=\"technical\">Técnico limpio</option><option value=\"ink\">Tinta arquitectónica</option>\n   <option value=\"pencil\">Lápiz y grafito</option><option value=\"charcoal\">Carboncillo</option>\n   <option value=\"engraving\">Grabado a plumilla</option><option value=\"watercolor\">Acuarela arquitectónica</option>\n   <option value=\"pastel\">Pastel sobre papel</option><option value=\"marker\">Marcadores</option>\n   <option value=\"wash\">Lavado ilustrado</option><option value=\"custom\">Personalizado</option>\n  </optgroup></select></label>\n  <label>Motor de acabado<select class=\"cad3dSketchCaptureStyle\" aria-label=\"Acabado de croquis\">\n   <option value=\"ink\">Tinta</option><option value=\"pencil\">Grafito</option>\n   <option value=\"charcoal\">Carboncillo</option><option value=\"engraving\">Grabado</option>\n   <option value=\"watercolor\" selected>Acuarela</option><option value=\"pastel\">Pastel</option>\n   <option value=\"marker\">Marcador</option><option value=\"wash\">Lavado</option>\n  </select></label>\n  <label>Base cromática<select data-sketch-setting=\"baseStyle\">\n   <option value=\"realistic\" selected>Materiales originales del 3D</option>\n   <option value=\"current\">Colores de la vista actual</option>\n  </select></label>\n  <label>Resolución WebGL<select data-sketch-setting=\"resolution\">\n   <option value=\"1\">Original</option><option value=\"1.5\" selected>Alta · 1,5×</option>\n   <option value=\"2\">Máxima · 2×</option></select></label>\n  <label>Fuerza del trazo<input class=\"cad3dSketchCaptureStrength\" type=\"range\" min=\"0\" max=\"100\" value=\"68\"></label>\n  <label>Papel<select data-sketch-setting=\"paper\">\n   <option value=\"white\">Blanco</option><option value=\"cream\">Crema</option>\n   <option value=\"watercolor\" selected>Algodón acuarela</option></select></label>\n  <label>Contorno<input type=\"range\" data-sketch-setting=\"profile\" min=\".4\" max=\"3.2\" step=\".1\" value=\"1.2\"></label>\n  <label>Trazo irregular<input type=\"range\" data-sketch-setting=\"jitter\" min=\"0\" max=\"3\" step=\".1\" value=\".55\"></label>\n  <label>Curvatura<input type=\"range\" data-sketch-setting=\"bowing\" min=\"0\" max=\"2\" step=\".1\" value=\".2\"></label>\n  <label>Detalle<input type=\"range\" data-sketch-setting=\"detail\" min=\"0\" max=\"100\" value=\"65\"></label>\n  <label>Grosor de tinta<input type=\"range\" data-sketch-setting=\"weight\" min=\"1\" max=\"6\" value=\"2\"></label>\n  <label>Sombras<input type=\"range\" data-sketch-setting=\"shadow\" min=\"0\" max=\"100\" value=\"55\"></label>\n  <label>Grano del papel<input type=\"range\" data-sketch-setting=\"grain\" min=\"0\" max=\"100\" value=\"58\"></label>\n  <label>Pinceladas<input type=\"range\" data-sketch-setting=\"brush\" min=\"0\" max=\"100\" value=\"50\"></label>\n  <label>Pigmento / agua<input type=\"range\" data-sketch-setting=\"pigment\" min=\"0\" max=\"100\" value=\"78\"></label>\n  <label>Acabado<input type=\"range\" data-sketch-setting=\"finish\" min=\"0\" max=\"100\" value=\"65\"></label>\n  <label>Color del trazo<input type=\"color\" data-sketch-setting=\"edgeColor\" value=\"#303843\"></label>\n  <label>Cielo<input type=\"color\" data-sketch-setting=\"skyColor\" value=\"#b9dbf2\"></label>\n  <label>Suelo<input type=\"color\" data-sketch-setting=\"groundColor\" value=\"#ddd6c8\"></label>\n  <label>Muros<input type=\"color\" data-sketch-setting=\"wallColor\" value=\"#e8d7b9\"></label>\n  <label>Muros coloreados<select data-sketch-setting=\"wallMode\"><option value=\"original\" selected>Material original</option><option value=\"tint\">Veladura suave</option></select></label>\n  <label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"passes\" checked> Pasadas artísticas</label>\n  <label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"geometry\" checked> Aristas visibles del 3D</label>\n  <label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"multiStroke\"> Doble trazo</label>\n  <label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"sky\" checked> Cielo pintado</label>\n  <label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"ground\" checked> Suelo pintado</label>\n  <input type=\"hidden\" data-sketch-setting=\"extension\" value=\"0\"><input type=\"hidden\" data-sketch-setting=\"endpoints\" value=\"0\">\n </div>\n <div class=\"cad3dStudioControls\" aria-label=\"Ajustes del estudio artístico\">\n  <input type=\"hidden\" data-sketch-setting=\"engine\" value=\"studio\"><input type=\"hidden\" data-sketch-setting=\"studioStyle\" value=\"estudio\">\n  <label>Tinta / grafito<input type=\"color\" data-sketch-setting=\"studioInk\" value=\"#33363a\"></label><label>Papel<input type=\"color\" data-sketch-setting=\"studioPaper\" value=\"#f5f0e3\"></label><label>Segunda tinta / acento<input type=\"color\" data-sketch-setting=\"studioAccent\" value=\"#c8643a\"></label><label>Cielo<input type=\"color\" data-sketch-setting=\"studioSky\" value=\"#b8cdd9\"></label>\n  <label>Color de materiales<input type=\"range\" data-sketch-setting=\"studioColor\" min=\"0\" max=\"100\" step=\"1\" value=\"38\"></label><label>Densidad de trama<input type=\"range\" data-sketch-setting=\"studioDensity\" min=\"0\" max=\"100\" step=\"1\" value=\"55\"></label><label>Sombras proyectadas<input type=\"range\" data-sketch-setting=\"studioShadow\" min=\"0\" max=\"100\" step=\"1\" value=\"70\"></label><label>Grano del papel<input type=\"range\" data-sketch-setting=\"studioGrain\" min=\"0\" max=\"100\" step=\"1\" value=\"55\"></label>\n  <label>Grosor de línea<input type=\"range\" data-sketch-setting=\"studioLineWeight\" min=\".4\" max=\"2.6\" step=\".05\" value=\"1\"></label><label>Prolongación de aristas<input type=\"range\" data-sketch-setting=\"studioExtension\" min=\"0\" max=\"20\" step=\".5\" value=\"7\"></label><label>Vibrado del trazo<input type=\"range\" data-sketch-setting=\"studioJitter\" min=\"0\" max=\"3\" step=\".05\" value=\".85\"></label><label>Profundidad atmosférica<input type=\"range\" data-sketch-setting=\"studioDepthCue\" min=\"0\" max=\"100\" step=\"1\" value=\"45\"></label><label>Deformación de la imagen<input type=\"range\" data-sketch-setting=\"studioWarp\" min=\"0\" max=\"100\" step=\"1\" value=\"0\"></label><label>Suciedad · manchas y frotado<input type=\"range\" data-sketch-setting=\"studioDirt\" min=\"0\" max=\"100\" step=\"1\" value=\"0\"></label>\n  <label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"studioVector\" checked> Aristas a mano alzada</label><label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"studioSun\" checked> Sol artístico (sombras)</label><label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"studioAccentAuto\" checked> Acento en material de color</label><label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"studioBorder\"> Margen de lámina</label>\n </div>\n <div class=\"cad3dSketchCaptureActions\">\n  <label class=\"cad3dSketchOutputLabel\">Salida\n    <select class=\"cad3dSketchOutputFormat\" aria-label=\"Formato para exportar el croquis\">\n      <option value=\"png\" selected>PNG</option><option value=\"jpg\">JPG</option><option value=\"pdf\">PDF</option>\n    </select>\n  </label>\n  <button type=\"button\" class=\"btn cad3dSketchRecapture\">Actualizar desde cámara</button>\n  <button type=\"button\" class=\"btn\" data-sketch-save-preset>Guardar ajustes</button>\n  <button type=\"button\" class=\"btn\" data-sketch-load-preset>Cargar ajustes</button>\n  <button type=\"button\" class=\"btn\" data-sketch-torch-import title=\"Cargar pesos experimentales RGB exportados por PyTorch\">Cargar modelo PyTorch RGB</button>\n  <input type=\"file\" accept=\".json,application/json\" data-sketch-torch-file hidden>\n  <button type=\"button\" class=\"btn\" data-sketch-torch-ai title=\"Retoque RGB experimental en el equipo, sin coste ni cambio del modelo 3D\">Retocar IA PyTorch (beta)</button>\n  <button type=\"button\" class=\"btn\" data-sketch-local-ai title=\"Superresolución neuronal en tu equipo, sin clave ni coste por imagen; descarga inicial del modelo\">IA local gratuita · nitidez 2× (beta)</button>\n  <button type=\"button\" class=\"btn cad3dSketchDownload\">Exportar croquis PNG</button>\n </div>\n <div class=\"cad3dSketchCompare\">\n  <div><strong>Vista 3D · origen</strong><canvas class=\"cad3dSketchCaptureOriginal\" aria-label=\"Captura original 3D\"></canvas></div>\n  <div><strong>Croquis · pasadas NPR</strong><canvas class=\"cad3dSketchCapturePreview\" aria-label=\"Vista previa del croquis\"></canvas></div>\n </div>\n <small>Render local en tu navegador: profundidad, normales, materiales, luz y sombras reales del modelo, más trazo, trama, pigmento y papel. No modifica objetos, capas ni herramientas CAD.</small>\n</section>";}
+function cad3dSketchRenderMarkup(){return "<section class=\"cad3dSketchCapturePanel\" hidden role=\"dialog\" aria-label=\"Render arquitectónico Croquis\">\n <div class=\"cad3dSketchCaptureHead\"><strong>RENDER ARTÍSTICO · ESTUDIO DE CROQUIS</strong><button type=\"button\" class=\"cad3dSketchClose\" aria-label=\"Cerrar render\">×</button></div>\n <div class=\"cad3dSketchCaptureControls\">\n  <label>Estilo artístico<select data-sketch-preset aria-label=\"Estilo de render de croquis\">\n   <optgroup label=\"Estudio artístico · geometría real\"><option value=\"studio:estudio\" selected>Croquis de estudio · grafito (tipo SketchUp)</option><option value=\"studio:acuarela\">Acuarela de arquitecto</option><option value=\"studio:plumilla\">Plumilla densa · tinta</option><option value=\"studio:grabado\">Grabado a dos tintas</option><option value=\"studio:bicromia\">Bicromía de trama</option><option value=\"studio:aguada\">Aguada de tinta · ilustración 60</option><option value=\"studio:lineaclara\">Línea clara color</option><option value=\"studio:riso\">Póster risográfico</option><option value=\"studio:sucio\">Acuarela sucia · capas y deformación</option></optgroup>\n   <optgroup label=\"Croquis clásico · procesado de imagen\">\n   <option value=\"technical\">Técnico limpio</option><option value=\"ink\">Tinta arquitectónica</option>\n   <option value=\"pencil\">Lápiz y grafito</option><option value=\"charcoal\">Carboncillo</option>\n   <option value=\"engraving\">Grabado a plumilla</option><option value=\"watercolor\">Acuarela arquitectónica</option>\n   <option value=\"pastel\">Pastel sobre papel</option><option value=\"marker\">Marcadores</option>\n   <option value=\"wash\">Lavado ilustrado</option><option value=\"custom\">Personalizado</option>\n  </optgroup></select></label>\n  <label>Motor de acabado<select class=\"cad3dSketchCaptureStyle\" aria-label=\"Acabado de croquis\">\n   <option value=\"ink\">Tinta</option><option value=\"pencil\">Grafito</option>\n   <option value=\"charcoal\">Carboncillo</option><option value=\"engraving\">Grabado</option>\n   <option value=\"watercolor\" selected>Acuarela</option><option value=\"pastel\">Pastel</option>\n   <option value=\"marker\">Marcador</option><option value=\"wash\">Lavado</option>\n  </select></label>\n  <label>Base cromática<select data-sketch-setting=\"baseStyle\">\n   <option value=\"realistic\" selected>Materiales originales del 3D</option>\n   <option value=\"current\">Colores de la vista actual</option>\n  </select></label>\n  <label>Resolución WebGL<select data-sketch-setting=\"resolution\">\n   <option value=\"1\">Original</option><option value=\"1.5\" selected>Alta · 1,5×</option>\n   <option value=\"2\">Máxima · 2×</option></select></label>\n  <label>Fuerza del trazo<input class=\"cad3dSketchCaptureStrength\" type=\"range\" min=\"0\" max=\"100\" value=\"68\"></label>\n  <label>Papel<select data-sketch-setting=\"paper\">\n   <option value=\"white\">Blanco</option><option value=\"cream\">Crema</option>\n   <option value=\"watercolor\" selected>Algodón acuarela</option></select></label>\n  <label>Contorno<input type=\"range\" data-sketch-setting=\"profile\" min=\".4\" max=\"3.2\" step=\".1\" value=\"1.2\"></label>\n  <label>Trazo irregular<input type=\"range\" data-sketch-setting=\"jitter\" min=\"0\" max=\"3\" step=\".1\" value=\".55\"></label>\n  <label>Curvatura<input type=\"range\" data-sketch-setting=\"bowing\" min=\"0\" max=\"2\" step=\".1\" value=\".2\"></label>\n  <label>Detalle<input type=\"range\" data-sketch-setting=\"detail\" min=\"0\" max=\"100\" value=\"65\"></label>\n  <label>Grosor de tinta<input type=\"range\" data-sketch-setting=\"weight\" min=\"1\" max=\"6\" value=\"2\"></label>\n  <label>Sombras<input type=\"range\" data-sketch-setting=\"shadow\" min=\"0\" max=\"100\" value=\"55\"></label>\n  <label>Grano del papel<input type=\"range\" data-sketch-setting=\"grain\" min=\"0\" max=\"100\" value=\"58\"></label>\n  <label>Pinceladas<input type=\"range\" data-sketch-setting=\"brush\" min=\"0\" max=\"100\" value=\"50\"></label>\n  <label>Pigmento / agua<input type=\"range\" data-sketch-setting=\"pigment\" min=\"0\" max=\"100\" value=\"78\"></label>\n  <label>Acabado<input type=\"range\" data-sketch-setting=\"finish\" min=\"0\" max=\"100\" value=\"65\"></label>\n  <label>Color del trazo<input type=\"color\" data-sketch-setting=\"edgeColor\" value=\"#303843\"></label>\n  <label>Cielo<input type=\"color\" data-sketch-setting=\"skyColor\" value=\"#b9dbf2\"></label>\n  <label>Suelo<input type=\"color\" data-sketch-setting=\"groundColor\" value=\"#ddd6c8\"></label>\n  <label>Muros<input type=\"color\" data-sketch-setting=\"wallColor\" value=\"#e8d7b9\"></label>\n  <label>Muros coloreados<select data-sketch-setting=\"wallMode\"><option value=\"original\" selected>Material original</option><option value=\"tint\">Veladura suave</option></select></label>\n  <label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"passes\" checked> Pasadas artísticas</label>\n  <label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"geometry\" checked> Aristas visibles del 3D</label>\n  <label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"multiStroke\"> Doble trazo</label>\n  <label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"sky\" checked> Cielo pintado</label>\n  <label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"ground\" checked> Suelo pintado</label>\n  <input type=\"hidden\" data-sketch-setting=\"extension\" value=\"0\"><input type=\"hidden\" data-sketch-setting=\"endpoints\" value=\"0\">\n </div>\n <div class=\"cad3dStudioControls\" aria-label=\"Ajustes del estudio artístico\">\n  <input type=\"hidden\" data-sketch-setting=\"engine\" value=\"studio\"><input type=\"hidden\" data-sketch-setting=\"studioStyle\" value=\"estudio\">\n  <label>Tinta / grafito<input type=\"color\" data-sketch-setting=\"studioInk\" value=\"#33363a\"></label><label>Papel<input type=\"color\" data-sketch-setting=\"studioPaper\" value=\"#f5f0e3\"></label><label>Segunda tinta / acento<input type=\"color\" data-sketch-setting=\"studioAccent\" value=\"#c8643a\"></label><label>Cielo<input type=\"color\" data-sketch-setting=\"studioSky\" value=\"#b8cdd9\"></label>\n  <label>Color de materiales<input type=\"range\" data-sketch-setting=\"studioColor\" min=\"0\" max=\"100\" step=\"1\" value=\"38\"></label><label>Densidad de trama<input type=\"range\" data-sketch-setting=\"studioDensity\" min=\"0\" max=\"100\" step=\"1\" value=\"55\"></label><label>Sombras proyectadas<input type=\"range\" data-sketch-setting=\"studioShadow\" min=\"0\" max=\"100\" step=\"1\" value=\"70\"></label><label>Grano del papel<input type=\"range\" data-sketch-setting=\"studioGrain\" min=\"0\" max=\"100\" step=\"1\" value=\"55\"></label>\n  <label>Grosor de línea<input type=\"range\" data-sketch-setting=\"studioLineWeight\" min=\".4\" max=\"2.6\" step=\".05\" value=\"1\"></label><label>Prolongación de aristas<input type=\"range\" data-sketch-setting=\"studioExtension\" min=\"0\" max=\"20\" step=\".5\" value=\"7\"></label><label>Vibrado del trazo<input type=\"range\" data-sketch-setting=\"studioJitter\" min=\"0\" max=\"3\" step=\".05\" value=\".85\"></label><label>Profundidad atmosférica<input type=\"range\" data-sketch-setting=\"studioDepthCue\" min=\"0\" max=\"100\" step=\"1\" value=\"45\"></label><label>Deformación de la imagen<input type=\"range\" data-sketch-setting=\"studioWarp\" min=\"0\" max=\"100\" step=\"1\" value=\"0\"></label><label>Suciedad · manchas y frotado<input type=\"range\" data-sketch-setting=\"studioDirt\" min=\"0\" max=\"100\" step=\"1\" value=\"0\"></label>\n  <label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"studioVector\" checked> Aristas a mano alzada</label><label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"studioSun\" checked> Sol artístico (sombras)</label><label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"studioAccentAuto\" checked> Acento en material de color</label><label class=\"cad3dSketchCheck\"><input type=\"checkbox\" data-sketch-setting=\"studioBorder\"> Margen de lámina</label>\n </div>\n <div class=\"cad3dSketchCaptureActions\">\n  <label class=\"cad3dSketchOutputLabel\">Salida\n    <select class=\"cad3dSketchOutputFormat\" aria-label=\"Formato para exportar el croquis\">\n      <option value=\"png\" selected>PNG</option><option value=\"jpg\">JPG</option><option value=\"pdf\">PDF</option>\n    </select>\n  </label>\n  <button type=\"button\" class=\"btn cad3dSketchRecapture\">Actualizar desde cámara</button>\n  <button type=\"button\" class=\"btn\" data-sketch-save-preset>Guardar ajustes</button>\n  <button type=\"button\" class=\"btn\" data-sketch-load-preset>Cargar ajustes</button>\n  <label>Render IA · estilo<select data-sketch-direct-mode><option value=\"0\" selected>Grafito IA (experimental)</option><option value=\"1\">Acuarela IA (experimental)</option><option value=\"2\">Tinta IA (experimental)</option><option value=\"3\">Color IA (experimental)</option><option value=\"legacy\">Croquis clásico sin IA</option></select></label>\n  <button type=\"button\" class=\"btn cad3dSketchDownload\">Exportar croquis PNG</button>\n </div>\n <div class=\"cad3dSketchCompare\">\n  <div><strong>Vista 3D · origen</strong><canvas class=\"cad3dSketchCaptureOriginal\" aria-label=\"Captura original 3D\"></canvas></div>\n  <div><strong>Croquis · pasadas NPR</strong><canvas class=\"cad3dSketchCapturePreview\" aria-label=\"Vista previa del croquis\"></canvas></div>\n </div>\n <small>Render local en tu navegador: profundidad, normales, materiales, luz y sombras reales del modelo, más trazo, trama, pigmento y papel. No modifica objetos, capas ni herramientas CAD.</small>\n</section>";}
+cad3dRenderPanelCSS+='\n#cad3dLab .cad3dDirectMode .cad3dSketchCaptureControls,#cad3dLab .cad3dDirectMode .cad3dStudioControls,#cad3dLab .cad3dDirectMode [data-sketch-save-preset],#cad3dLab .cad3dDirectMode [data-sketch-load-preset]{display:none!important}\n';
 function cad3dInitSketchCapture(){
  var panel=root.querySelector('.cad3dSketchCapturePanel');
  if(!panel)return;
@@ -5100,91 +5155,22 @@ function cad3dInitSketchCapture(){
   el.addEventListener('input',cad3dSketchRequestRedraw);
   el.addEventListener('change',cad3dSketchRequestRedraw);
  });
- var torchAI=panel.querySelector('[data-sketch-torch-ai]'),torchFile=panel.querySelector('[data-sketch-torch-file]'),torchImport=panel.querySelector('[data-sketch-torch-import]');
- var torchModel=null;
- try{torchModel=JSON.parse(localStorage.getItem('blackline-render-rgb-beta-v1')||'null');}catch(_e){}
- torchImport?.addEventListener('click',()=>torchFile?.click());
- torchFile?.addEventListener('change',async function(){
-  const file=torchFile.files?.[0];torchFile.value='';if(!file)return;
-  try{
-   if(file.size>100000)throw Error('Archivo de modelo demasiado grande');
-   const model=JSON.parse(await file.text());
-   if(model.format!=='blackline-rgb-finish-v1'||model.cap!==.18||!Array.isArray(model.layers)||model.layers.length!==4)throw Error('Formato de modelo incompatible');
-   // Validate the full tensor contract in an isolated module before persisting.
-   const testWorker=new Worker(new URL('assets/cad3d-rgb-finish-worker.js?v=1',document.baseURI));
-   try{await new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>reject(Error('Validación de modelo agotada')),15000);
-    testWorker.onerror=e=>{clearTimeout(timer);reject(Error(e.message||'Validación no disponible'));};
-    testWorker.onmessage=e=>{clearTimeout(timer);if(e.data.error)reject(Error(e.data.error));else resolve();};
-    testWorker.postMessage({width:1,height:1,sw:1,sh:1,pixels:new Uint8ClampedArray([128,128,128,255]).buffer,small:new Uint8ClampedArray([128,128,128,255]).buffer,style:0,model});
-   });}finally{testWorker.terminate();}
-   torchModel=model;try{localStorage.setItem('blackline-render-rgb-beta-v1',JSON.stringify(model));}catch(_e){}
-   text('Modelo experimental PyTorch RGB cargado · listo para retocar imágenes');
-  }catch(e){text('Modelo no cargado: '+e.message);}
+ var directSelect=panel.querySelector('[data-sketch-direct-mode]');
+ function directControls(){
+  var on=cad3dDirectMode(panel)!==null;
+  panel.classList.toggle('cad3dDirectMode',on);
+ }
+ directSelect.addEventListener('change',function(){
+  directControls();
+  if(cad3dDirectMode(panel)===null){cad3dDirectCancel(panel);cad3dSketchCapture();}
+  else cad3dSketchProcess();
  });
- torchAI?.addEventListener('click',async function(){
-  if(torchAI.disabled)return;
-  if(!torchModel){text('Cargá primero un modelo RGB JSON exportado por PyTorch');torchFile?.click();return;}
-  if(!cad3dSketchSource)return text('Primero generá un render');
-  var src=document.createElement('canvas');cad3dSketchProcess(true,src);
-  if(!src.width||!src.height||src.width*src.height>4000000)return text('Render demasiado grande o inválido');
-  var small=document.createElement('canvas'),f=Math.min(1,192/Math.max(src.width,src.height));
-  small.width=Math.max(1,Math.round(src.width*f));small.height=Math.max(1,Math.round(src.height*f));
-  var ctx=small.getContext('2d',{willReadFrequently:true});ctx.drawImage(src,0,0,small.width,small.height);
-  var full=src.getContext('2d',{willReadFrequently:true}).getImageData(0,0,src.width,src.height),pix=ctx.getImageData(0,0,small.width,small.height);
-  var preset=panel.querySelector('[data-sketch-preset]')?.value||'',style=/acuarela|watercolor|wash/.test(preset)?1:/plumilla|ink|engraving/.test(preset)?2:/lineaclara|marker/.test(preset)?3:0;
-  var worker,timer;torchAI.disabled=true;text('PyTorch RGB beta · retocando imagen localmente…');
-  try{
-   const result=await new Promise((resolve,reject)=>{
-    worker=new Worker(new URL('assets/cad3d-rgb-finish-worker.js?v=1',document.baseURI));
-    timer=setTimeout(()=>reject(Error('Tiempo máximo de retoque superado')),120000);
-    worker.onerror=e=>reject(Error(e.message||'Motor RGB no disponible'));
-    worker.onmessage=e=>e.data.error?reject(Error(e.data.error)):resolve(e.data);
-    worker.postMessage({width:src.width,height:src.height,sw:small.width,sh:small.height,pixels:full.data.buffer,small:pix.data.buffer,style,model:torchModel},[full.data.buffer,pix.data.buffer]);
-   });
-   if(result.width!==src.width||result.height!==src.height||result.pixels.byteLength!==src.width*src.height*4)throw Error('Resultado inválido');
-   var out=document.createElement('canvas');out.width=result.width;out.height=result.height;
-   out.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(result.pixels),out.width,out.height),0,0);
-   const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG no disponible');
-   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='CAD2D3D-PyTorch-RGB-beta.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
-   text('PyTorch RGB beta · PNG exportado a resolución original. Acabado experimental, no fotorrealismo validado.');
-  }catch(e){text('PyTorch RGB beta: '+e.message+' · render original intacto');}
-  finally{clearTimeout(timer);worker?.terminate();torchAI.disabled=false;}
- });
- var localAI=panel.querySelector('[data-sketch-local-ai]');
- localAI?.addEventListener('click',async function(){
-  if(localAI.disabled)return;
-  if(!cad3dSketchSource)return text('Primero renderizá un croquis');
-  var src=document.createElement('canvas');cad3dSketchProcess(true,src);
-  if(!src.width||!src.height)return text('No hay un render válido');
-  // Bound memory, and leave original render/CAD records unchanged.
-  var f=Math.min(1,640/Math.max(src.width,src.height)),input=document.createElement('canvas');
-  input.width=Math.max(1,Math.round(src.width*f));input.height=Math.max(1,Math.round(src.height*f));
-  var ctx=input.getContext('2d',{willReadFrequently:true});ctx.drawImage(src,0,0,input.width,input.height);
-  if(f<1&&!window.confirm('IA local beta: la entrada se reduce a '+input.width+' × '+input.height+' antes de mejorarla 2×. Se descargará el modelo la primera vez (varias decenas de MB). ¿Continuar?'))return;
-  var pix=ctx.getImageData(0,0,input.width,input.height),worker,timer;
-  localAI.disabled=true;text('IA local · cargando modelo Swin2SR (sin enviar el render)…');
-  try{
-   var result=await new Promise(function(resolve,reject){
-    worker=new Worker(new URL('assets/cad3d-local-render-ai-worker.js',document.baseURI),{type:'module'});
-    timer=setTimeout(()=>reject(Error('Tiempo máximo de IA local superado')),180000);
-    worker.onerror=e=>reject(Error(e.message||'Motor local no disponible'));
-    worker.onmessage=function(e){if(e.data.error)reject(Error(e.data.error));else if(e.data.status)text(e.data.status);else resolve(e.data);};
-    worker.postMessage({width:pix.width,height:pix.height,pixels:pix.data.buffer},[pix.data.buffer]);
-   });
-   if(!result.width||!result.height||result.width*result.height>640*640*4||result.pixels.byteLength!==result.width*result.height*4)throw Error('Respuesta de IA inválida');
-   var out=document.createElement('canvas');out.width=result.width;out.height=result.height;
-   out.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(result.pixels),out.width,out.height),0,0);
-   var blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'));if(!blob)throw Error('No se pudo exportar PNG');
-   var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='CAD2D3D-render-IA-local.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
-   text('IA local · PNG '+out.width+' × '+out.height+' exportado; revisá los detalles antes de usarlo.');
-  }catch(e){text('IA local no disponible: '+e.message+' · el render original sigue disponible sin clave.');}
-  finally{clearTimeout(timer);worker?.terminate();localAI.disabled=false;}
- });
+ panel.querySelector('.cad3dSketchClose').addEventListener('click',()=>cad3dDirectCancel(panel));
+ directControls();
  panel.querySelector('.cad3dSketchDownload').addEventListener('click',function(){
   if(!cad3dSketchSource)return text('Primero renderizá un croquis');
   var out=document.createElement('canvas'),fmt=panel.querySelector('.cad3dSketchOutputFormat')?.value||'png';
-  cad3dSketchProcess(true,out);
+  if(cad3dSketchProcess(true,out)===false)return text('Esperá a que termine el render IA o elegí Croquis clásico');
   var filename='cad2d3d-croquis-'+(activeView||'3d')+'.'+fmt;
   function saveBlob(blob){
    if(!blob)return text('No se pudo generar el archivo de croquis');
@@ -5226,7 +5212,7 @@ function build(){
  '<button type="button" class="btn" data-max title="Maximizar o restaurar ventana 3D">□</button>'+
  '<button type="button" class="btn" data-close title="Cerrar 3D">×</button></div>'+
  cad3dBasicBars()+cad3dCompact3DBar()+
- '<div class="camera3DBar" role="toolbar" aria-label="Cámaras 3D"><button type="button" class="btn cad3dRenderSketchLaunch" title="Abrir render artístico desde la geometría 3D" aria-label="Render artístico">'+ico('renderSketch')+'<span>Render artístico</span></button><strong>C · CÁMARAS</strong><button type="button" class="btn" data-camera-restore title="Corregir perspectiva y reducir distorsión óptica sin cambiar el modelo">Restaurar perspectiva</button><button type="button" class="btn" data-camera-create title="Guardar la cámara actual">＋ Crear cámara</button><select class="camera3DList" aria-label="Cámaras guardadas"><option value="">Seleccionar cámara…</option></select><button type="button" class="btn" data-camera-back title="Retroceder por el recorrido">◀ Atrás</button><button type="button" class="btn" data-camera-forward title="Avanzar por el recorrido">Adelante ▶</button></div>'+cad3dSketchRenderMarkup()+
+ '<div class="camera3DBar" role="toolbar" aria-label="Cámaras 3D"><button type="button" class="btn cad3dRenderSketchLaunch" title="Render IA desde la imagen de cámara" aria-label="Render artístico">'+ico('renderSketch')+'<span>Render artístico</span></button><strong>C · CÁMARAS</strong><button type="button" class="btn" data-camera-restore title="Corregir perspectiva y reducir distorsión óptica sin cambiar el modelo">Restaurar perspectiva</button><button type="button" class="btn" data-camera-create title="Guardar la cámara actual">＋ Crear cámara</button><select class="camera3DList" aria-label="Cámaras guardadas"><option value="">Seleccionar cámara…</option></select><button type="button" class="btn" data-camera-back title="Retroceder por el recorrido">◀ Atrás</button><button type="button" class="btn" data-camera-forward title="Avanzar por el recorrido">Adelante ▶</button></div>'+cad3dSketchRenderMarkup()+
 
  '<div class="cad3dModelTools" role="toolbar" aria-label="3D solid modeling" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 12px;border-bottom:1px solid #354552;background:#16232d">'+
  '<strong style="font-size:11px;margin-right:5px;color:#aabecb">3D MODEL</strong>'+

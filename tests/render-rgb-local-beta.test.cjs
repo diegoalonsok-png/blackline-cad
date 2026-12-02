@@ -12,8 +12,14 @@ test('RGB beta preserves original resolution and alpha; identity model is exact'
  assert(out[0]>p[0]);assert.equal(out[1],p[1]);assert.equal(out[7],123);
  assert.throws(()=>core.decode({...model(),cap:.9}),/incompatible/);
 });
-test('render panel imports explicitly selected local checkpoint and runs independent worker',()=>{
+test('Render uses bundled trained model directly on raw camera image',()=>{
  const src=fs.readFileSync('cad3d-lab.js','utf8');
- assert(src.includes('data-sketch-torch-ai'));assert(src.includes('data-sketch-torch-import'));assert(src.includes('cad3d-rgb-finish-worker.js'));assert(src.includes('blackline-render-rgb-beta-v1'));
+ assert(src.includes('data-sketch-direct-mode'));assert(!src.includes('data-sketch-torch-import'));assert(!src.includes('data-sketch-torch-file'));
+ assert(src.includes('cad3dDirectRender(panel,source,directStyle)'));assert(src.includes('cad3d-rgb-finish-worker.js?v=2'));
  const worker=fs.readFileSync('assets/cad3d-rgb-finish-worker.js','utf8');assert.doesNotMatch(worker,/fetch\s*\(|\/croquis\/render|Authorization/);
+ const model=JSON.parse(fs.readFileSync('assets/cad3d-direct-model.js','utf8').trim().slice('self.BlacklineDirectModel='.length,-1));
+ const pix=new Uint8ClampedArray([50,60,70,255,100,120,130,123,180,170,155,255,210,220,230,255]);
+ const a=core.infer(pix,2,2,0,model),b=core.infer(pix,2,2,1,model);
+ assert(a.some(x=>Math.abs(x)>.02));assert.notDeepEqual(a,b);
+ const out=core.applyDelta(pix,2,2,a,2,2,model.cap);assert.equal(out.length,pix.length);assert.equal(out[7],123);
 });

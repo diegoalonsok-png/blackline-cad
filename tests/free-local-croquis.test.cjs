@@ -5,8 +5,8 @@ test('render panel no longer requests a private key or uses the Cloudflare retou
  assert.doesNotMatch(lab,/croquis\/render|data-sketch-ai\b|cadCroquisAILaunch/);
  assert.doesNotMatch(retired,/fetch\s*\(|prompt\s*\(|addEventListener\s*\(/);
  assert.doesNotMatch(html,/src="cad3d-ai-croquis\.js/);
- assert.match(lab,/data-sketch-local-ai/);
- assert.match(lab,/cad3d-local-render-ai-worker\.js/);
+ assert.match(lab,/data-sketch-direct-mode/);
+ assert.match(lab,/cad3d-rgb-finish-worker\.js/);
  assert.match(lab,/cad3dSketchDownload/);
 });
 test('optional on-device worker retains bounded input and local inference',()=>{
