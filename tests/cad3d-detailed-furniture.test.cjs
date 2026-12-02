@@ -24,5 +24,5 @@ test('local AI is isolated and optional, without credentials or hosted inference
  assert(worker.includes("device:'wasm'"));
  assert(!/Authorization|apiKey|\/croquis\/render|fetch\(/.test(worker));
  assert(source.includes('worker?.terminate()'));
- assert(source.includes('data-sketch-local-ai'));
+ assert(source.includes('data-sketch-direct-mode'));
 });
