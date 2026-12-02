@@ -42,7 +42,7 @@ function dimPreview(s){
 
 /* ---------- detalles ---------- */
 const BASE=new URL('assets/arq-details/v1/',document.baseURI);let detailsPromise=null;
-function details(){if(!detailsPromise)detailsPromise=fetch(new URL('index.json?v=20261202-detail-batch2-29',BASE)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{if(d.schema!=='blackline-details-v1'||!Array.isArray(d.items))throw Error('Catálogo inválido');return d.items}).catch(e=>{detailsPromise=null;throw e});return detailsPromise;}
+function details(){if(!detailsPromise)detailsPromise=fetch(new URL('index.json?v=20261202-detail-batch3-39',BASE)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{if(d.schema!=='blackline-details-v1'||!Array.isArray(d.items))throw Error('Catálogo inválido');return d.items}).catch(e=>{detailsPromise=null;throw e});return detailsPromise;}
 function filterDetails(items,raw){
  const q=norm(raw).replace(/\b(?:detalles?|constructivos?|construction|details?|de|del|la|el|los|las|un|una|corte|cortes|ver|mostrar|quiero|insertar)\b/g,' ').replace(/\s+/g,' ').trim();
  if(!q)return items;const words=q.split(' ').filter(w=>w.length>2);
@@ -85,7 +85,7 @@ async function openDetails(raw){
  let items;try{items=filterDetails(await details(),raw)}catch(e){foot.textContent=T('Catalogue unavailable: ','Catálogo no disponible: ')+e.message;return}
  for(const x of items){
   const url=new URL(x.id+'.dxf',BASE).href;
-  card(grid,'<div style="background:#fbf8f1;border-radius:4px">'+x.preview+'</div>',T(x.en,x.es),'DXF · '+T('scale','esc.')+' '+x.scale+' · '+T('hatches, layers and notes','sombreados, capas y textos'),[
+  card(grid,'<div style="background:#fbf8f1;border-radius:4px">'+x.preview+'</div>',T(x.en,x.es),'DXF · '+T('scale','esc.')+' '+x.scale+' · '+(x.reviewStatus==='schematic-reference'?T('schematic reference · review required','referencia esquemática · requiere revisión'):T('hatches, layers and notes','sombreados, capas y textos')),[
    [T('Insert CAD','Insertar CAD'),async()=>{if(!window.cadInsertDxfPlan)return CORE.toast?.(T('DXF importer unavailable','Importador DXF no disponible'));dlg.close();await window.cadInsertDxfPlan(url,T(x.en,x.es));},true],
    ['DXF ↓',{href:url,download:x.id+'.dxf'}]]);
  }
