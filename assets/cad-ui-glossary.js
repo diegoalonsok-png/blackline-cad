@@ -3,6 +3,25 @@
  * Drawing content (texts, layer and block names typed by the user) is never translated. */
 window.CAD2D_UI_GLOSSARY={
  phrases:[
+ // BIM: panel de propiedades, escaleras IFC y cómputo métrico (03/12/2026).
+ ["Clase BIM", "BIM class"],
+ ["Automática", "Automatic"],
+ ["Portante", "Load-bearing"],
+ ["Resistencia al fuego", "Fire rating"],
+ ["Aislación acústica", "Acoustic rating"],
+ ["Transmitancia térmica U (W/m²K)", "Thermal transmittance U (W/m²K)"],
+ ["A demoler", "To demolish"],
+ ["Provisorio", "Temporary"],
+ ["Existente", "Existing"],
+ ["Datos BIM actualizados · se exportan en IFC", "BIM data updated · exported in IFC"],
+ ["Valor BIM no válido", "Invalid BIM value"],
+ ["Cómputo CSV", "Quantity take-off CSV"],
+ ["Cómputo: no hay objetos visibles", "Take-off: no visible objects"],
+ ["sólidos paramétricos", "parametric solids"],
+ ["tramos de escalera", "stair flights"],
+ ["Vegetación", "Vegetation"],
+ ["Revestimiento", "Covering"],
+ ["Fundación", "Footing"],
  // PR portados 27/11/2026: PURGE, RECOVER, INTERFERE, LOFT y SWEEP.
  ["PURGE · Recursos sin uso", "PURGE · Unused resources"],
  ["Revisá el listado antes de eliminar. No borra objetos del dibujo, bloques de galería ni referencias externas.", "Review the list before deleting. It never removes drawing objects, gallery blocks or external references."],

@@ -1,0 +1,5 @@
+web-ifc 0.0.66 — ThatOpen Company (https://github.com/ThatOpen/engine_web-ifc)
+Licensed under the Mozilla Public License 2.0 (MPL-2.0): https://www.mozilla.org/en-US/MPL/2.0/
+Files distributed unmodified: web-ifc-api-iife.js, web-ifc.wasm.
+Source code: https://github.com/ThatOpen/engine_web-ifc/tree/0.0.66
+Used by CAD2D3D only to read IFC files locally in the browser; no file is uploaded.
