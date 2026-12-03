@@ -12,14 +12,8 @@ on:
         description: Training minutes
         required: false
         default: '30'
-  schedule:
-    - cron: '41 */6 * * *'
-  push:
-    branches: [main]
-    paths:
-      - 'ml/render/example/*.py'
-      - 'ml/render/example/*.cjs'
-      - '.github/workflows/render-example-ai.yml'
+  # Paused by the owner's decision (02/12/2026): renders follow the SketchUp-style
+  # geometric studio. Kept as a manual experiment only.
 permissions:
   contents: read
 concurrency:
