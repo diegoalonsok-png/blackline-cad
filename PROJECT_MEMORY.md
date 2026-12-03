@@ -83,3 +83,6 @@ Usar las referencias aportadas por el usuario como patrón de reproducción, sin
 
 ## 2026-12-03 — DWG AEC / bloques dinámicos: recuperación y diagnóstico
 - PR #413 pasó regresión y capacidad, fusionado 5be1cb8. Nuevo cambio recupera arcos de gráficos proxy XY (incluidos 3 puntos) con procedencia, amplía diagnóstico AEC/objetos dinámicos, y distingue conversiones parciales en lotes. PURGE protege definiciones dyn. Matriz DWG-COMPATIBILITY.md. No cambia el WASM binario ni reconstruye semántica AEC o acciones DWG propietarias. Pruebas sintéticas agregadas, validación externa de DWG reales pendiente.
+
+## 2026-12-03 — Render: presentación de materiales
+Modo opcional Presentación en el mismo panel Render; iluminación ambiental procedural PMREM local, captura comparativa y exportación, restauración de escena/luz y recursos. Croquis sigue predeterminado y PyTorch beta no se reemplaza. Pruebas aisladas; no se afirma calidad visual sin inspección WebGL.
