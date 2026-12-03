@@ -11252,6 +11252,7 @@ function action(a,presetId){
  else if(['off','offout','exportoff'].includes(a))exportMeshExchange('off');
  else if(['glb','glbout','exportglb'].includes(a))exportMeshExchange('glb');
  else if(['ifcout','ifcexport','exportifc'].includes(a))exportIFC();
+ else if(['ifcmesh','ifcteselado'].includes(a))exportIFCMesh();
  else if(['stl','stlout','exportstl'].includes(a))exportSTL();
  else if(a==='dxf')exportDXF();
  else if(a==='json')exportJSON();
@@ -11351,7 +11352,250 @@ function cad3dEncodeIFC(items,randomBytes){
  for(const s of storeys.values())add('IFCRELCONTAINEDINSPATIALSTRUCTURE',guid()+',$,$,$,('+s.products.join(',')+'),'+s.id);
  return "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('Experimental tessellated exchange'),'2;1');\nFILE_NAME('CAD2D3D.ifc','"+new Date().toISOString().slice(0,19)+"',('CAD2D3D'),('Blackline'),'Blackline','CAD2D3D','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n"+data.join('\n')+'\nENDSEC;\nEND-ISO-10303-21;\n';
 }
+/* IFC4 BIM export (Design Transfer View). Semantic, not a mesh dump:
+   walls as extruded solids with axis, material layers, real openings (IfcOpeningElement)
+   filled by IfcDoor / IfcWindow with operation type; slabs/floors/roofs with holes;
+   stairs, railings, columns, beams, footings, furniture and vegetation in their own classes;
+   property sets, base quantities and surface colours. Pure function: testable outside the browser. */
+function cad3dEncodeIFCBim(model,randomBytes,meta){
+ const alphabet='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$',used=new Set();
+ const validGuid=g=>typeof g==='string'&&/^[0-3][A-Za-z0-9_$]{21}$/.test(g);
+ function guid(preferred){
+  if(validGuid(preferred)&&!used.has(preferred)){used.add(preferred);return "'"+preferred+"'";}
+  for(let attempt=0;attempt<64;attempt++){
+   const b=randomBytes();if(b.length!==16)throw Error('IFC GUID');let x=0n;for(const v of b)x=(x<<8n)|BigInt(v);x+=BigInt(attempt);
+   let n=x&((1n<<128n)-1n),g='';for(let i=0;i<22;i++){g=alphabet[Number(n&63n)]+g;n>>=6n;}
+   g=alphabet[Number(BigInt(alphabet.indexOf(g[0]))&3n)]+g.slice(1);
+   if(!used.has(g)){used.add(g);return "'"+g+"'";}
+  }
+  throw Error('IFC GUID allocation failed');
+ }
+ function str(v){let s="'";for(const c of String(v??'').slice(0,250)){const n=c.codePointAt(0);if(c==="'")s+="''";else if(n>=32&&n<=126&&c!=='\\')s+=c;else if(n<=65535)s+='\\X2\\'+n.toString(16).padStart(4,'0').toUpperCase()+'\\X0\\';else s+='\\X4\\'+n.toString(16).padStart(8,'0').toUpperCase()+'\\X0\\';}return s+"'";}
+ function num(v){if(!Number.isFinite(v))throw Error('IFC: valor numérico inválido');let n=Number((+v).toPrecision(12)).toString().toUpperCase();return n.includes('.')?n:n.includes('E')?n.replace('E','.E'):n+'.';}
+ const data=[],add=(type,args)=>{data.push('#'+(data.length+1)+'='+type+'('+args+');');return '#'+data.length;};
+ const pt3=p=>add('IFCCARTESIANPOINT','('+p.map(num).join(',')+')'),pt2=p=>add('IFCCARTESIANPOINT','('+p.map(num).join(',')+')');
+ const dir3=d=>add('IFCDIRECTION','('+d.map(num).join(',')+')');
+ const Z=dir3([0,0,1]),X=dir3([1,0,0]),O3=pt3([0,0,0]);
+ const ax3=(o,xd)=>add('IFCAXIS2PLACEMENT3D',(o?pt3(o):O3)+','+Z+','+(xd?dir3([xd[0],xd[1],0]):X));
+ const place=(parent,o,xd)=>add('IFCLOCALPLACEMENT',(parent||'$')+','+ax3(o,xd));
+ const world=ax3(null,null);
+ const context=add('IFCGEOMETRICREPRESENTATIONCONTEXT',"$,'Model',3,1.E-05,"+world+','+add('IFCDIRECTION','(0.,1.)'));
+ const bodyCtx=add('IFCGEOMETRICREPRESENTATIONSUBCONTEXT',"'Body','Model',*,*,*,*,"+context+',$,.MODEL_VIEW.,$');
+ const axisCtx=add('IFCGEOMETRICREPRESENTATIONSUBCONTEXT',"'Axis','Model',*,*,*,*,"+context+',$,.GRAPH_VIEW.,$');
+ const si=(t,n,p)=>add('IFCSIUNIT','*,.'+t+'.,'+(p?'.'+p+'.':'$')+',.'+n+'.');
+ const units=add('IFCUNITASSIGNMENT','('+[si('LENGTHUNIT','METRE'),si('AREAUNIT','SQUARE_METRE'),si('VOLUMEUNIT','CUBIC_METRE'),si('PLANEANGLEUNIT','RADIAN')].join(',')+')');
+ const project=add('IFCPROJECT',guid()+',$,'+str(meta?.project||'CAD2D3D')+',$,$,$,$,('+context+'),'+units);
+ const sitePl=place(null,null,null),bldPl=place(sitePl,null,null);
+ const site=add('IFCSITE',guid()+",$,'Site',$,$,"+sitePl+',$,$,.ELEMENT.,$,$,$,$,$');
+ const building=add('IFCBUILDING',guid()+",$,"+str(meta?.building||'Building')+",$,$,"+bldPl+',$,$,.ELEMENT.,$,$,$');
+ add('IFCRELAGGREGATES',guid()+',$,$,$,'+project+',('+site+')');add('IFCRELAGGREGATES',guid()+',$,$,$,'+site+',('+building+')');
+ const storeys=new Map();
+ function storey(level){
+  const name=level?.name||'Planta baja',elev=Number.isFinite(level?.elevation)?level.elevation:0,key=name+'|'+elev;
+  if(!storeys.has(key)){const pl=place(bldPl,[0,0,elev],null);storeys.set(key,{id:add('IFCBUILDINGSTOREY',guid()+',$,'+str(name)+',$,$,'+pl+',$,$,.ELEMENT.,'+num(elev)),pl,elev,items:[]});}
+  return storeys.get(key);
+ }
+ /* materials, styles, property sets, quantities */
+ const mats=new Map(),styles=new Map();
+ const material=name=>{const k=String(name||'Sin material');if(!mats.has(k))mats.set(k,add('IFCMATERIAL',str(k)+',$,$'));return mats.get(k);};
+ function style(rgb,opacity){
+  const c=(rgb||[180,180,180]).map(v=>Math.max(0,Math.min(1,v/255))),t=opacity==null?0:Math.max(0,Math.min(1,1-opacity)),key=c.map(v=>v.toFixed(3)).join(',')+'|'+t.toFixed(2);
+  if(!styles.has(key)){const col=add('IFCCOLOURRGB','$,'+c.map(num).join(','));styles.set(key,add('IFCSURFACESTYLE',"$,.BOTH.,("+add('IFCSURFACESTYLESHADING',col+','+num(t))+')'));}
+  return styles.get(key);
+ }
+ const paint=(item,rgb,opacity)=>add('IFCSTYLEDITEM',item+',('+style(rgb,opacity)+'),$');
+ const val=v=>typeof v==='boolean'?'IFCBOOLEAN(.'+(v?'T':'F')+'.)':typeof v==='number'?'IFCREAL('+num(v)+')':'IFCLABEL('+str(v)+')';
+ function pset(obj,name,props){
+  const ps=Object.entries(props).filter(([,v])=>v!=null&&v!=='').map(([k,v])=>add('IFCPROPERTYSINGLEVALUE',str(k)+',$,'+val(v)+',$'));
+  if(ps.length)add('IFCRELDEFINESBYPROPERTIES',guid()+',$,$,$,('+obj+'),'+add('IFCPROPERTYSET',guid()+',$,'+str(name)+',$,('+ps.join(',')+')'));
+ }
+ function qto(obj,name,q){
+  const kinds={Length:'IFCQUANTITYLENGTH',Width:'IFCQUANTITYLENGTH',Height:'IFCQUANTITYLENGTH',Depth:'IFCQUANTITYLENGTH',Perimeter:'IFCQUANTITYLENGTH',Area:'IFCQUANTITYAREA',Volume:'IFCQUANTITYVOLUME'};
+  const qs=Object.entries(q).filter(([,v])=>Number.isFinite(v)&&v>=0).map(([k,v])=>{const t=Object.keys(kinds).find(s=>k.endsWith(s));return add(kinds[t]||'IFCQUANTITYLENGTH',str(k)+',$,$,'+num(v)+',$');});
+  if(qs.length)add('IFCRELDEFINESBYPROPERTIES',guid()+',$,$,$,('+obj+'),'+add('IFCELEMENTQUANTITY',guid()+",$,"+str(name)+",$,'CAD2D3D',("+qs.join(',')+')'));
+ }
+ /* geometry helpers */
+ const rect=(cx,cy,x,y)=>add('IFCRECTANGLEPROFILEDEF','.AREA.,$,'+add('IFCAXIS2PLACEMENT2D',pt2([cx,cy])+',$')+','+num(x)+','+num(y));
+ const extrude=(profile,origin,depth)=>add('IFCEXTRUDEDAREASOLID',profile+','+ax3(origin,null)+','+Z+','+num(depth));
+ const poly2=pts=>add('IFCPOLYLINE','('+pts.concat([pts[0]]).map(p=>pt2(p)).join(',')+')');
+ function mesh(groups,toLocal){
+  const items=[];
+  for(const g of groups){
+   const key=new Map(),pts=[],faces=[];
+   for(const t of g.triangles){const f=[];for(const p0 of t){const p=toLocal?toLocal(p0):p0;const k=p.map(v=>Math.round(v*1e5)).join(',');let i=key.get(k);if(i==null){i=pts.length+1;key.set(k,i);pts.push(p);}f.push(i);}if(f[0]!==f[1]&&f[1]!==f[2]&&f[0]!==f[2])faces.push('('+f.join(',')+')');}
+   if(!faces.length)continue;
+   const fs=add('IFCTRIANGULATEDFACESET',add('IFCCARTESIANPOINTLIST3D','('+pts.map(p=>'('+p.map(num).join(',')+')').join(',')+')')+',$,.T.,('+faces.join(',')+'),$');
+   paint(fs,g.color,g.opacity);items.push(fs);
+  }
+  return items;
+ }
+ const shape=reps=>add('IFCPRODUCTDEFINITIONSHAPE','$,$,('+reps.join(',')+')');
+ const bodyRep=(items,type)=>add('IFCSHAPEREPRESENTATION',bodyCtx+",'Body',"+str(type)+',('+items.join(',')+')');
+ const contain=(lvl,obj)=>storey(lvl).items.push(obj);
+ const polyArea=p=>Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1];},0))/2;
+ const DOOR_OPS={hinged1left:'SINGLE_SWING_LEFT',hinged1right:'SINGLE_SWING_RIGHT',hinged2:'DOUBLE_DOOR_SINGLE_SWING',sliding1left:'SLIDING_TO_LEFT',sliding1right:'SLIDING_TO_RIGHT',sliding2:'DOUBLE_DOOR_SLIDING',folding1left:'FOLDING_TO_LEFT',folding1right:'FOLDING_TO_RIGHT',folding2:'DOUBLE_DOOR_FOLDING',revolving:'REVOLVING',rollingup:'ROLLINGUP'};
+ const WIN_PART=['NOTDEFINED','SINGLE_PANEL','DOUBLE_PANEL_VERTICAL','TRIPLE_PANEL_VERTICAL'];
+ const report={walls:0,openings:0,doors:0,windows:0,slabs:0,others:{}};
+ /* walls */
+ for(const w of model.walls||[]){
+  const a=(w.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),sx=w.x-c*w.w/2,sy=w.y-s*w.w/2,lvl=storey(w.level);
+  const pl=place(lvl.pl,[sx,sy,(w.z||0)-lvl.elev],[c,s]);
+  const axis=add('IFCSHAPEREPRESENTATION',axisCtx+",'Axis','Curve2D',("+add('IFCPOLYLINE','('+pt2([0,0])+','+pt2([w.w,0])+')')+'))');
+  const body=extrude(rect(w.w/2,0,w.w,w.d),null,w.h);paint(body,w.color||[200,200,196]);
+  const wall=add('IFCWALL',guid(w.guid)+',$,'+str(w.name||'Muro')+',$,'+str(w.style||'Muro')+','+pl+','+shape([axis,bodyRep([body],'SweptSolid')])+','+str(w.id)+',.STANDARD.');
+  contain(w.level,wall);report.walls++;
+  const layers=(w.layers?.length?w.layers:[{material:w.material||'Muro',thickness:w.d}]).map(l=>add('IFCMATERIALLAYER',material(l.material)+','+num(l.thickness)+',$,'+str(l.material)+',$,$,$'));
+  const set=add('IFCMATERIALLAYERSET','('+layers.join(',')+'),'+str((w.style||'Muro')+' '+Math.round(w.d*1000)+' mm')+',$');
+  add('IFCRELASSOCIATESMATERIAL',guid()+',$,$,$,('+wall+'),'+add('IFCMATERIALLAYERSETUSAGE',set+',.AXIS2.,.POSITIVE.,'+num(-w.d/2)+',$'));
+  let openArea=0;
+  for(const o of w.openings||[]){
+   const ox=w.w/2+o.offset-o.w/2,oz=o.sill||0;if(!(o.w>.01&&o.h>.01))continue;
+   const opl=place(pl,[ox,0,oz],null);
+   const vb=extrude(rect(o.w/2,0,o.w,w.d+.2),null,o.h);
+   const op=add('IFCOPENINGELEMENT',guid()+",$,'Hueco',$,$,"+opl+','+shape([bodyRep([vb],'SweptSolid')])+',$,.OPENING.');
+   add('IFCRELVOIDSELEMENT',guid()+',$,$,$,'+wall+','+op);report.openings++;openArea+=o.w*o.h;
+   if(o.kind!=='door'&&o.kind!=='window')continue;
+   const ow=[sx+c*ox,sy+s*ox,(w.z||0)+oz],toLocal=p=>{const dx=p[0]-ow[0],dy=p[1]-ow[1];return [dx*c+dy*s,-dx*s+dy*c,p[2]-ow[2]];};
+   const items=mesh(o.parts||[],toLocal);
+   const fpl=place(opl,null,null),rep=items.length?shape([bodyRep(items,'Tessellation')]):'$',name=o.name||(o.kind==='door'?'Puerta':'Ventana');
+   let el;
+   if(o.kind==='door'){
+    const k=(o.operation||'hinged')+(o.operation==='revolving'||o.operation==='rollingup'?'':o.leaves>1?'2':'1'+(o.hinge==='right'?'right':'left'));
+    el=add('IFCDOOR',guid()+',$,'+str(name)+',$,'+str(o.styleId||'Puerta')+','+fpl+','+rep+','+str(o.id)+','+num(o.h)+','+num(o.w)+',.DOOR.,.'+(DOOR_OPS[k]||'NOTDEFINED')+'.,$');
+    pset(el,'Pset_DoorCommon',{Reference:o.styleId});qto(el,'Qto_DoorBaseQuantities',{Width:o.w,Height:o.h,Area:o.w*o.h});report.doors++;
+   }else{
+    el=add('IFCWINDOW',guid()+',$,'+str(name)+',$,'+str(o.styleId||'Ventana')+','+fpl+','+rep+','+str(o.id)+','+num(o.h)+','+num(o.w)+',.WINDOW.,.'+(WIN_PART[Math.min(3,o.leaves||1)]||'NOTDEFINED')+'.,$');
+    pset(el,'Pset_WindowCommon',{Reference:o.styleId});qto(el,'Qto_WindowBaseQuantities',{Width:o.w,Height:o.h,Area:o.w*o.h});report.windows++;
+   }
+   add('IFCRELFILLSELEMENT',guid()+',$,$,$,'+op+','+el);contain(w.level,el);
+   if(o.material)add('IFCRELASSOCIATESMATERIAL',guid()+',$,$,$,('+el+'),'+material(o.material));
+  }
+  pset(wall,'Pset_WallCommon',{Reference:w.style});
+  qto(wall,'Qto_WallBaseQuantities',{Length:w.w,Width:w.d,Height:w.h,GrossSideArea:w.w*w.h,NetSideArea:Math.max(0,w.w*w.h-openArea),GrossVolume:w.w*w.h*w.d,NetVolume:Math.max(0,(w.w*w.h-openArea)*w.d)});
+  if(w.native)pset(wall,'Blackline_Native',w.native);
+ }
+ /* slabs, floors, roofs (flat: extruded profile with holes; pitched: tessellated) */
+ for(const sl of model.slabs||[]){
+  const lvl=storey(sl.level),a=(sl.rot||0)*Math.PI/180,roof=sl.kind==='roof';
+  let rep,area=sl.w*sl.d;
+  const pl=place(lvl.pl,[sl.x,sl.y,(sl.z||0)-lvl.elev],[Math.cos(a),Math.sin(a)]);
+  if(sl.pitch&&sl.parts?.length){const ca=Math.cos(a),sa=Math.sin(a);rep=bodyRep(mesh(sl.parts,p=>{const dx=p[0]-sl.x,dy=p[1]-sl.y;return [dx*ca+dy*sa,-dx*sa+dy*ca,p[2]-(sl.z||0)];}),'Tessellation');}
+  else{
+   const outer=sl.outer||[[-sl.w/2,-sl.d/2],[sl.w/2,-sl.d/2],[sl.w/2,sl.d/2],[-sl.w/2,sl.d/2]],holes=sl.holes||[];
+   const prof=holes.length?add('IFCARBITRARYPROFILEDEFWITHVOIDS',".AREA.,$,"+poly2(outer)+',('+holes.map(poly2).join(',')+')'):add('IFCARBITRARYCLOSEDPROFILEDEF',".AREA.,$,"+poly2(outer));
+   const solid=extrude(prof,null,sl.h);paint(solid,sl.color||(roof?[140,146,150]:[190,192,190]));rep=bodyRep([solid],'SweptSolid');
+   area=polyArea(outer)-holes.reduce((t,h)=>t+polyArea(h),0);
+  }
+  const el=add('IFCSLAB',guid(sl.guid)+',$,'+str(sl.name||(roof?'Techo':'Losa'))+',$,'+str(sl.style||'')+','+pl+','+shape([rep])+','+str(sl.id)+',.'+(roof?'ROOF':sl.kind==='landing'?'LANDING':'FLOOR')+'.');
+  contain(sl.level,el);report.slabs++;
+  add('IFCRELASSOCIATESMATERIAL',guid()+',$,$,$,('+el+'),'+add('IFCMATERIALLAYERSETUSAGE',add('IFCMATERIALLAYERSET','('+add('IFCMATERIALLAYER',material(sl.material||(roof?'Cubierta':'Hormigón'))+','+num(sl.h)+',$,$,$,$,$')+'),$,$')+',.AXIS3.,.POSITIVE.,0.,$'));
+  pset(el,'Pset_SlabCommon',{Reference:sl.style,});
+  qto(el,'Qto_SlabBaseQuantities',{Width:sl.h,Length:sl.w,GrossArea:sl.w*sl.d,NetArea:area,GrossVolume:sl.w*sl.d*sl.h,NetVolume:area*sl.h});
+  if(sl.native)pset(el,'Blackline_Native',sl.native);
+ }
+ /* spaces (rooms): extruded footprint, aggregated to their storey, with base quantities */
+ for(const sp of model.spaces||[]){
+  if(!(sp.outer?.length>=3))continue;
+  const lvl=storey(sp.level),area=polyArea(sp.outer),per=sp.outer.reduce((t,a,i)=>{const b=sp.outer[(i+1)%sp.outer.length];return t+Math.hypot(b[0]-a[0],b[1]-a[1]);},0);
+  const solid=extrude(add('IFCARBITRARYCLOSEDPROFILEDEF',".AREA.,$,"+poly2(sp.outer)),null,sp.h);paint(solid,[120,170,220],.25);
+  const el=add('IFCSPACE',guid(sp.guid)+',$,'+str(sp.number||sp.name)+',$,$,'+place(lvl.pl,[0,0,(sp.z||0)-lvl.elev],null)+','+shape([bodyRep([solid],'SweptSolid')])+','+str(sp.name)+',.ELEMENT.,.INTERNAL.,$');
+  lvl.spaces=(lvl.spaces||[]).concat(el);report.spaces=(report.spaces||0)+1;
+  pset(el,'Pset_SpaceCommon',{Reference:sp.kind});
+  qto(el,'Qto_SpaceBaseQuantities',{Height:sp.h,GrossPerimeter:per,NetFloorArea:area,GrossFloorArea:area,NetVolume:area*sp.h});
+ }
+ /* everything else, in its own BIM class, tessellated with colours */
+ const CLS={stair:['IFCSTAIR','.NOTDEFINED.'],railing:['IFCRAILING','.HANDRAIL.'],column:['IFCCOLUMN','.COLUMN.'],beam:['IFCBEAM','.BEAM.'],footing:['IFCFOOTING','.NOTDEFINED.'],furniture:['IFCFURNITURE','.NOTDEFINED.'],plant:['IFCGEOGRAPHICELEMENT','.NOTDEFINED.'],proxy:['IFCBUILDINGELEMENTPROXY','.NOTDEFINED.']};
+ for(const o of model.others||[]){
+  const items=mesh(o.parts||[]);if(!items.length)continue;
+  const [cls,pre]=CLS[o.cls]||CLS.proxy,lvl=storey(o.level);
+  const el=add(cls,guid(o.guid)+',$,'+str(o.name||o.cls)+',$,'+str(o.style||o.name||'')+','+place(lvl.pl,[0,0,-lvl.elev],null)+','+shape([bodyRep(items,'Tessellation')])+','+str(o.id)+','+pre);
+  contain(o.level,el);report.others[o.cls]=(report.others[o.cls]||0)+1;
+  if(o.material)add('IFCRELASSOCIATESMATERIAL',guid()+',$,$,$,('+el+'),'+material(o.material));
+  if(o.native)pset(el,'Blackline_Native',o.native);
+ }
+ if(!storeys.size)throw Error('IFC: sin objetos exportables');
+ add('IFCRELAGGREGATES',guid()+',$,$,$,'+building+',('+[...storeys.values()].map(s=>s.id).join(',')+')');
+ for(const s of storeys.values()){
+  if(s.items.length)add('IFCRELCONTAINEDINSPATIALSTRUCTURE',guid()+',$,$,$,('+s.items.join(',')+'),'+s.id);
+  if(s.spaces?.length)add('IFCRELAGGREGATES',guid()+',$,$,$,'+s.id+',('+s.spaces.join(',')+')');
+ }
+ const stamp=(meta?.date||new Date().toISOString()).slice(0,19);
+ return {report,content:"ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition [DesignTransferView]'),'2;1');\nFILE_NAME('CAD2D3D.ifc','"+stamp+"',('CAD2D3D'),('Blackline'),'Blackline CAD2D3D','CAD2D3D BIM','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n"+data.join('\n')+"\nENDSEC;\nEND-ISO-10303-21;\n"};
+}
+
+/* Colour-grouped world triangles per object and per door/window (IFC, DXF 3D). */
+function cad3dCollectParts(limit){
+ const parts=new Map();let count=0;
+ trianglesWorld((p,id,m)=>{
+  if(m?.userData?.cadCutout||m?.userData?.cadProfileFace)return;if(++count>limit)throw Error('Exportación: máximo '+limit+' caras');
+  const mat=Array.isArray(m?.material)?m.material[0]:m?.material,hex=mat?.color?mat.color.getHex():0xb4b4b4,op=mat?.transparent?mat.opacity:1;
+  const key=id+'|'+(m?.userData?.openingId??'')+'|'+hex+'|'+op;let g=parts.get(key);
+  if(!g){g={owner:id,opening:m?.userData?.openingId??null,color:[(hex>>16)&255,(hex>>8)&255,hex&255],opacity:op,triangles:[]};parts.set(key,g);}
+  g.triangles.push(p);
+ });
+ return [...parts.values()];
+}
+/* BIM category of a record, shared by every exporter. */
+function cad3dBimCategory(r){
+ const bc=String(r.bimClass||r.ifcClass||'').toLowerCase(),name=r.name||(r.type==='block3d'&&CAD3D_COMPONENTS[r.blockId]?.name)||r.type;
+ if(r.type==='wall')return 'wall';if(r.type==='slab')return r.slabKind==='roof'?'roof':'slab';
+ if(r.type==='stair')return 'stair';if(r.type==='railing')return 'railing';
+ if(['column','beam','footing'].includes(bc))return bc;
+ if(r.type==='block3d'||r.type==='imported3d')return /arbol|árbol|planta|tree|plant|palm|arbust|seto|hedge|cesped|césped|vegeta/i.test(name+' '+(CAD3D_COMPONENTS[r.blockId]?.group||''))?'plant':'furniture';
+ return 'proxy';
+}
+/* DXF 3D for visualisation programs: one polyface mesh per object and colour, layer per BIM category,
+   true colour per material. Units: metres. */
+const CAD3D_DXF_LAYERS={wall:['Muros',8],door:['Puertas',30],window:['Ventanas',5],slab:['Losas',9],roof:['Techos',250],stair:['Escaleras',33],railing:['Barandas',251],column:['Columnas',253],beam:['Vigas',252],footing:['Fundaciones',254],furniture:['Mobiliario',42],plant:['Vegetacion',96],proxy:['Otros',7]};
+function cad3dEncodeDXF3D(groups){
+ const L=[],out=(...v)=>{for(const x of v)L.push(String(x));},f=v=>String(Number((+v).toPrecision(10)));
+ const used=[...new Set(groups.map(g=>g.layer))];
+ out(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,6,0,'ENDSEC');
+ out(0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,used.length);
+ for(const name of used){const aci=Object.values(CAD3D_DXF_LAYERS).find(v=>v[0]===name)?.[1]||7;out(0,'LAYER',2,name,70,0,62,aci,6,'CONTINUOUS');}
+ out(0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
+ let faces=0;
+ for(const g of groups){
+  const tc=((g.color[0]&255)<<16)|((g.color[1]&255)<<8)|(g.color[2]&255);
+  for(let start=0;start<g.triangles.length;){
+   const key=new Map(),pts=[],fs=[];
+   while(start<g.triangles.length&&pts.length<32000){const t=g.triangles[start++],ix=t.map(p=>{const k=p.map(v=>Math.round(v*1e5)).join(',');let i=key.get(k);if(i==null){i=pts.length+1;key.set(k,i);pts.push(p);}return i;});if(ix[0]!==ix[1]&&ix[1]!==ix[2]&&ix[0]!==ix[2])fs.push(ix);}
+   if(!fs.length)continue;
+   out(0,'POLYLINE',8,g.layer,420,tc,66,1,10,0,20,0,30,0,70,64,71,pts.length,72,fs.length);
+   for(const p of pts)out(0,'VERTEX',8,g.layer,10,f(p[0]),20,f(p[1]),30,f(p[2]),70,192);
+   for(const t of fs)out(0,'VERTEX',8,g.layer,10,0,20,0,30,0,70,128,71,t[0],72,t[1],73,t[2]);
+   out(0,'SEQEND',8,g.layer);faces+=fs.length;
+  }
+ }
+ out(0,'ENDSEC',0,'EOF');
+ return {content:L.join('\n')+'\n',faces,layers:used};
+}
 function exportIFC(){
+ if(!T||!records.some(visibleRecord))return text('IFC: no hay geometría 3D visible');
+ try{
+  const groups=cad3dCollectParts(200000),of=(id,op)=>groups.filter(g=>g.owner===id&&(op===undefined||g.opening===op));
+  const model={walls:[],slabs:[],others:[]};
+  for(const r of records.filter(visibleRecord)){
+   const st=r.styleId?(archStyle(r.type,r.styleId)||{}):{},level=r.bimLevel||null,mat=r.ifcMaterial||r.materialId||null;
+   const native={NativeType:r.type,NativeId:String(r.id),Layer:layerForRecord(r)?.name};
+   if(r.type==='wall'){
+    model.walls.push({id:r.id,guid:r.ifcGuid,name:r.name||'Muro',style:st.name||r.styleId||'Muro',x:r.x,y:r.y,z:r.z||0,w:r.w,d:r.d,h:r.h,rot:r.rot||0,level,material:mat,layers:r.bimWallLayers,native,
+     openings:(r.openings||[]).map(o=>{const cfg=cad3DOpeningConfig(o);return {id:o.id,kind:o.kind,styleId:o.styleId,offset:o.offset,w:o.w,h:o.h,sill:o.sill||0,operation:cfg.operation,leaves:cfg.leaves||1,hinge:cfg.hinge,parts:of(r.id,o.id)};})});
+   }else if(r.type==='slab'){
+    const holes=r.slabPolyHoles?.length||r.openings?.length?cad3dSlabHoles(r):[];
+    model.slabs.push({id:r.id,guid:r.ifcGuid,name:r.name,style:st.name||r.styleId,kind:r.slabKind,x:r.x,y:r.y,z:r.z||0,w:r.w,d:r.d,h:r.h,rot:r.rot||0,pitch:r.pitch||0,level,material:mat,native,outer:holes.length?cad3dSlabOuter(r):null,holes,parts:r.pitch?of(r.id):null});
+   }else{
+    const name=r.name||(r.type==='block3d'&&CAD3D_COMPONENTS[r.blockId]?.name)||r.type,cls=cad3dBimCategory(r);
+    model.others.push({id:r.id,guid:r.ifcGuid,cls,name,style:st.name,level,material:mat,native,parts:of(r.id)});
+   }
+  }
+  model.spaces=cad3dSpacesFromCAD2D();
+  const out=cad3dEncodeIFCBim(model,()=>crypto.getRandomValues(new Uint8Array(16)),{project:'CAD2D3D'}),rp=out.report;
+  download('CAD2D3D-BIM.ifc',out.content,'application/x-step');
+  text('IFC4 BIM exportado · '+(rp.spaces?rp.spaces+' locales · ':'')+rp.walls+' muros · '+rp.doors+' puertas · '+rp.windows+' ventanas · '+rp.openings+' huecos · '+rp.slabs+' losas · '+Object.entries(rp.others).map(e=>e[1]+' '+e[0]).join(' · '));
+ }catch(e){text('IFC: '+(e.message||e));}
+}
+function exportIFCMesh(){
  if(!T||!records.some(visibleRecord))return text('IFC: no hay geometría 3D visible');
  try{
   const items=new Map(records.filter(visibleRecord).map(r=>[r.id,{id:r.id,name:r.name||r.type,type:r.type==='box'&&r.bimClass?r.bimClass.toLowerCase():r.type==='slab'&&r.slabKind==='roof'?'roof':r.type==='imported3d'&&r.ifcClass?r.ifcClass.toLowerCase():r.type,material:r.ifcMaterial||r.materialId,style:r.styleId,layer:layerForRecord(r)?.name,level:r.bimLevel,nativeProps:r.ifcNativeProps,ifcGuid:r.ifcGuid,triangles:[]}]));
@@ -11369,16 +11613,42 @@ function exportMeshExchange(format){
  text(format.toUpperCase()+' · '+triangles.length+' caras · metros · solo geometría');
  }catch(e){text(e.message||'Exportación interrumpida');}
 }
+/* OBJ + MTL for visualisation programs: one named object per element and per door/window,
+   one material per colour, shared vertices. Units: metres. */
+function cad3dEncodeOBJ(groups,mtlName){
+ const obj=['# CAD2D3D OBJ · metres · objects named by BIM category','mtllib '+mtlName],mtl=['# CAD2D3D materials'],mats=new Map();let base=1,faces=0;
+ const matName=(c,o)=>{const k=c.join('_')+(o<1?'_t'+Math.round(o*100):'');if(!mats.has(k)){mats.set(k,'mat_'+k);mtl.push('newmtl mat_'+k,'Kd '+c.map(v=>(v/255).toFixed(4)).join(' '),'Ka 0 0 0','d '+(o??1).toFixed(3),'illum 2','');}return mats.get(k);};
+ const byObj=new Map();for(const g of groups){if(!byObj.has(g.name))byObj.set(g.name,[]);byObj.get(g.name).push(g);}
+ for(const [name,list] of byObj){
+  obj.push('o '+name,'g '+name);
+  for(const g of list){
+   const key=new Map(),pts=[],fs=[];
+   for(const t of g.triangles){const ix=t.map(p=>{const k=p.map(v=>Math.round(v*1e5)).join(',');let i=key.get(k);if(i==null){i=pts.length;key.set(k,i);pts.push(p);}return i;});if(ix[0]!==ix[1]&&ix[1]!==ix[2]&&ix[0]!==ix[2])fs.push(ix);}
+   if(!fs.length)continue;
+   for(const p of pts)obj.push('v '+p.map(v=>(+v).toFixed(6)).join(' '));
+   obj.push('usemtl '+matName(g.color,g.opacity));
+   for(const f of fs)obj.push('f '+f.map(i=>i+base).join(' '));
+   base+=pts.length;faces+=fs.length;
+  }
+ }
+ return {obj:obj.join('\n')+'\n',mtl:mtl.join('\n')+'\n',faces,objects:byObj.size};
+}
 function exportOBJ(){
  if(!records.some(visibleRecord))return text('No hay objetos 3D visibles para exportar');
  if(!T)return text('El motor de geometría 3D todavía no está disponible');
- var result=['# BLACKLINE CAD3D OBJ · triangulated surface · meters','# CAD3D parametric metadata is preserved only in .3djson'];var index=1,previous=null;
- trianglesWorld(function(points,owner){
-  if(previous!==owner){result.push('o CAD3D_'+owner);previous=owner;}
-  points.forEach(function(v){result.push('v '+v.map(function(x){return x.toFixed(6);}).join(' '));});
-  result.push('f '+index+' '+(index+1)+' '+(index+2));index+=3;
- });
- download('blackline-cad3d.obj',result.join('\n')+'\n');text('OBJ exportado · '+(index-1)+' vértices');
+ try{
+  const byId=new Map(records.filter(visibleRecord).map(r=>[r.id,r])),label={wall:'Muro',door:'Puerta',window:'Ventana',slab:'Losa',roof:'Techo',stair:'Escalera',railing:'Baranda',column:'Columna',beam:'Viga',footing:'Fundacion',furniture:'Mobiliario',plant:'Vegetacion',proxy:'Objeto'},groups=[];
+  const clean=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40);
+  for(const g of cad3dCollectParts(400000)){
+   const r=byId.get(g.owner);if(!r)continue;let cat=cad3dBimCategory(r),suffix='';
+   if(cat==='wall'&&g.opening!=null){const o=(r.openings||[]).find(v=>v.id===g.opening);cat=o?.kind==='window'?'window':'door';suffix='_'+g.opening;}
+   const nm=(cat==='furniture'||cat==='plant')&&r.type==='block3d'?clean(CAD3D_COMPONENTS[r.blockId]?.name||r.name):clean(r.name&&r.name!==r.type?r.name:'');
+   groups.push({name:label[cat]+(nm?'_'+nm:'')+'_'+r.id+suffix,color:g.color,opacity:g.opacity,triangles:g.triangles});
+  }
+  const out=cad3dEncodeOBJ(groups,'CAD2D3D.mtl');
+  download('CAD2D3D.obj',out.obj,'text/plain');setTimeout(()=>download('CAD2D3D.mtl',out.mtl,'text/plain'),400);
+  text('OBJ + MTL exportados · '+out.objects+' objetos · '+out.faces+' caras · unidades m');
+ }catch(e){text('OBJ: '+(e.message||e));}
 }
 // ASCII STL: independent triangle exchange for fabrication and model checking.
 // STL is unitless; coordinates are explicitly converted from model metres to mm.
@@ -11407,15 +11677,18 @@ function exportSTL(){
 function exportDXF(){
  if(!records.some(visibleRecord))return text('No hay geometría 3D visible');
  if(!T)return text('El motor de geometría 3D todavía no está disponible');
- var lines=['0','SECTION','2','HEADER','9','$ACADVER','1','AC1015','9','$INSUNITS','70','6','0','ENDSEC','0','SECTION','2','ENTITIES'],count=0;
- trianglesWorld(function(points){
-  lines.push('0','3DFACE','8','CAD3D');
-  [10,11,12,13].forEach(function(code,n){
-   var p=points[Math.min(n,2)];
-   lines.push(String(code),String(p[0]),String(code+10),String(p[1]),String(code+20),String(p[2]));
-  });count++;
- });
- lines.push('0','ENDSEC','0','EOF');download('blackline-cad3d.dxf',lines.join('\n')+'\n');text('DXF 3D exportado · '+count+' caras · unidades m');
+ try{
+  const byId=new Map(records.filter(visibleRecord).map(r=>[r.id,r])),groups=[];
+  for(const g of cad3dCollectParts(400000)){
+   const r=byId.get(g.owner);if(!r)continue;
+   let cat=cad3dBimCategory(r);
+   if(cat==='wall'&&g.opening!=null){const o=(r.openings||[]).find(v=>v.id===g.opening);cat=o?.kind==='window'?'window':'door';}
+   groups.push({layer:(CAD3D_DXF_LAYERS[cat]||CAD3D_DXF_LAYERS.proxy)[0],color:g.color,triangles:g.triangles});
+  }
+  const out=cad3dEncodeDXF3D(groups);
+  download('CAD2D3D-3D.dxf',out.content,'application/dxf');
+  text('DXF 3D exportado · '+out.faces+' caras · capas: '+out.layers.join(', ')+' · unidades m');
+ }catch(e){text('DXF 3D: '+(e.message||e));}
 }
 
 /* Independent 2D underlay: reference geometry only, never part of the 3D solid model. */
@@ -11639,6 +11912,30 @@ function cad3dReferenceFromCAD2D(data,elevation=0){
  if(!segments.length)throw Error('No visible 2D reference geometry / No hay geometría 2D visible');
  return {name:'Plano CAD2D abierto',segments,elevation};
 }
+var cad3dLastBimImport=null;
+const CAD3D_ROOM_NAMES={bedroom:'Dormitorio',bed:'Dormitorio',suite:'Suite',bath:'Baño',bathroom:'Baño',toilette:'Toilette',toil:'Toilette',living:'Living',dining:'Comedor',kitchen:'Cocina',circulation:'Circulación',hall:'Hall',corridor:'Pasillo',laundry:'Lavadero',office:'Estudio',garage:'Cochera',storage:'Depósito',terrace:'Terraza'};
+/* Rooms of the open CAD2D plan, in 3D metres, only when the 3D walls were built from that plan. */
+function cad3dSpacesFromCAD2D(){
+ const st=window.CAD2D_CORE?.state,imp=cad3dLastBimImport;if(!st||!imp||!records.some(r=>r.type==='wall'))return [];
+ const k={mm:.001,cm:.01,m:1,in:.0254,ft:.3048}[st.unit];if(!k)return [];
+ const U=window.CAD2D_CORE.U,f=U?.[st.unit]?1000/U[st.unit]:1/k,out=[],count={};
+ const visible=new Set((st.layers||[]).filter(l=>l.visible!==false&&!l.frozen).map(l=>l.id));
+ const wallLevel=records.find(r=>r.type==='wall'&&r.bimLevel)?.bimLevel||null;
+ const name=kind=>{const base=CAD3D_ROOM_NAMES[kind]||String(kind||'Local');count[base]=(count[base]||0)+1;return {base,n:count[base]};};
+ for(const e of st.entities||[]){
+  if(!e||e.cadHidden||!visible.has(e.layer))continue;
+  if(e.arqPlan?.rooms&&e.arqPlan.origin&&e.arqPlan.unit===st.unit){
+   for(const r of e.arqPlan.rooms){const b=r.clearBounds;if(!(b?.length===4&&b.every(Number.isFinite)&&b[2]>0&&b[3]>0))continue;
+    const X=v=>(e.arqPlan.origin.x+v*f)*k,Y=v=>(e.arqPlan.origin.y+v*f)*k;
+    out.push({kind:r.kind,name:name(r.kind),number:String(out.length+1),outer:[[X(b[0]),Y(b[1])],[X(b[0]+b[2]),Y(b[1])],[X(b[0]+b[2]),Y(b[1]+b[3])],[X(b[0]),Y(b[1]+b[3])]],z:imp.elevation,h:imp.height,level:wallLevel});}
+  }
+  if(e.bim?.class==='Space'&&e.type==='polyline'&&e.closed&&Array.isArray(e.pts)&&e.pts.length>=3&&e.pts.length<=500&&e.pts.every(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y)&&!p.bulge)){
+   out.push({kind:e.bim.name||'space',name:e.bim.name?{base:String(e.bim.name),n:0}:name('Local'),number:String(out.length+1),outer:e.pts.map(p=>[p.x*k,p.y*k]),z:imp.elevation,h:Number(e.bim.heightM)||imp.height,level:e.bim.level?{name:String(e.bim.level),elevation:imp.elevation}:wallLevel});
+  }
+ }
+ for(const sp of out)sp.name=sp.name.n&&count[sp.name.base]>1?sp.name.base+' '+sp.name.n:sp.name.base;
+ return out.slice(0,500);
+}
 function buildBimFromOpenCAD2D(){
  const core=window.CAD2D_CORE;if(!core?.state||core.blockEdit?.())return text('Open a CAD2D model outside the block editor');
  if(!editableRecord({layerId:currentLayer}))return text('Current 3D layer is not editable');
@@ -11651,6 +11948,7 @@ function buildBimFromOpenCAD2D(){
   if(records.length+result.records.length>1000)throw Error('3D model limit reached');
   const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slab/roof pieces ('+st.polygonSlabs+' orthogonal profiles) · '+st.columns+' columns. Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.interiors+' schematic interior objects · '+st.ignoredBlocks+' unrecognized blocks not converted. '+result.issues.length+' unsupported tagged profiles. Load the scaled reference at the selected elevation and append to current 3D model? Existing objects and 2D drawing remain unchanged. The previous 3D reference is replaced; Ctrl+Z restores it.';
   if(!window.confirm(summary))return;
+  cad3dLastBimImport={elevation:values[1],height:values[0]};
   cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);importSequence++;underlay=plan;drawUnderlay();selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns, '+st.interiors+' interior objects · Ctrl+Z undo');
  }catch(e){text('BIM 2D → 3D: '+(e.message||e));}
 }
