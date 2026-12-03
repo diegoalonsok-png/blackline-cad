@@ -86,3 +86,8 @@ Usar las referencias aportadas por el usuario como patrón de reproducción, sin
 
 ## 2026-12-03 — Render: presentación de materiales
 Modo opcional Presentación en el mismo panel Render; iluminación ambiental procedural PMREM local, captura comparativa y exportación, restauración de escena/luz y recursos. Croquis sigue predeterminado y PyTorch beta no se reemplaza. Pruebas aisladas; no se afirma calidad visual sin inspección WebGL.
+
+## 2026-12-03 — Comparación de planos y restricciones: identidad y precisión
+- DWGCOMPARE reserva las coincidencias de geometría con ID idéntico antes de emparejar por geometría sola. Evita señalar como eliminado el objeto que sigue presente cuando existen entidades superpuestas. Los índices de identidad se reservan para grupos duplicados; se mantienen las comparaciones sin alineación, redondeo ni mutación del modelo.
+- Las restricciones coincidentes y concéntricas rechazan anclas representables distintas fuera de la tolerancia absoluta; radio y diámetro exigen valores numéricos positivos y finitos. No se amplía el solver a restricciones globales.
+- Ocho nuevas pruebas unitarias y revisión de versiones de caché. CI integral, navegador y despliegue pendientes; no se afirma validación DWG externa.
