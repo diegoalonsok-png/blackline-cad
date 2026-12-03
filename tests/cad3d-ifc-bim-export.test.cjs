@@ -88,3 +88,54 @@ test('OBJ: named objects, shared vertices and an MTL material per colour',()=>{
  assert.equal((out.obj.match(/\nv /g)||[]).length,16,'8 shared vertices per box');
  assert.match(out.mtl,/newmtl mat_77_130_151_t40\nKd 0\.3020 0\.5098 0\.5922/);assert.match(out.mtl,/\nd 0\.400\n/);
 });
+function bimExtrasModel(){
+ const m=sampleModel();
+ m.others=m.others.filter(o=>o.cls!=='stair'&&o.cls!=='column');
+ m.stairs=[{id:30,name:'Escalera en L',style:'stair-l',level:{name:'PB',elevation:0},layout:'l',risers:16,rise:.175,going:.26,width:1.1,height:2.8,railHeight:.95,props:{FireRating:'F30'},
+  flights:[{risers:8,parts:[part(box(0,5,0,2.08,6.1,1.4),[170,176,181])]},{risers:8,parts:[part(box(2.08,6.1,1.4,3.18,8.18,2.8),[170,176,181])]}],
+  landings:[part(box(2.08,5,1.2,3.18,6.1,1.4),[170,176,181])],rails:[part(box(0,4.97,1.4,2.08,5.01,2.35),[157,169,178])]}];
+ m.others.push({id:40,cls:'column',name:'Columna',level:{name:'PB',elevation:0},props:{FireRating:'F120'},parts:[part(box(0,0,0,.3,.3,3),[170,170,170])],solid:{kind:'rect',x:-1,y:-1,z:0,rot:0,w:.3,d:.3,h:3}},
+  {id:41,cls:'beam',name:'Viga',level:{name:'PB',elevation:0},parts:[part(box(0,0,0,1,1,1),[170,170,170])],solid:{kind:'rect',x:2,y:-1,z:2.55,rot:30,w:6,d:.2,h:.45}},
+  {id:42,cls:'column',name:'Columna circular',level:{name:'PB',elevation:0},parts:[part(box(0,0,0,1,1,1),[170,170,170])],solid:{kind:'circle',x:6,y:-1,z:0,rot:0,r:.15,h:3}},
+  {id:43,cls:'proxy',name:'Mesada',level:{name:'PB',elevation:0},parts:[part(box(0,0,0,1,1,1),[200,200,200])],solid:{kind:'poly',x:12,y:0,z:0,rot:0,pts:[[0,0],[1.2,0],[1.2,.6],[0,.6]],h:.9}});
+ m.walls[0].props={FireRating:'F60',AcousticRating:'Rw 48 dB',ThermalTransmittance:1.35};
+ return m;
+}
+test('IFC BIM: stairs decompose into flights, landing and handrail; structure is parametric SweptSolid',t=>{
+ const {content,report}=encoder()(bimExtrasModel(),random,{date:'2026-12-03T00:00:00'});
+ assert.match(content,/IFCSTAIR\('[^']+',\$,'Escalera en L'.*\.QUARTER_TURN_STAIR\.\)/);
+ assert.equal((content.match(/IFCSTAIRFLIGHT\(/g)||[]).length,2);assert.match(content,/IFCSTAIRFLIGHT\(.*,8,8,0\.175,0\.26,\.STRAIGHT\.\)/);
+ assert.match(content,/\.LANDING\.\)/);assert.match(content,/Pset_RailingCommon/);assert.match(content,/'FireRating',\$,IFCLABEL\('F30'\)/);
+ assert.equal(report.stairFlights,2);assert.equal(report.parametric,4);
+ assert.match(content,/IFCCIRCLEPROFILEDEF/);assert.match(content,/Qto_BeamBaseQuantities/);assert.match(content,/'LoadBearing',\$,IFCBOOLEAN\(\.T\.\)/);
+ assert.match(content,/'ThermalTransmittance',\$,IFCREAL\(1\.35\)/);
+ const py=spawnSync('python3',['-c','import ifcopenshell'],{encoding:'utf8'});
+ if(py.status!==0){t.skip('ifcopenshell not installed');return;}
+ const file=require('node:path').join(require('node:os').tmpdir(),'cad2d3d-bim-extras-test.ifc');fs.writeFileSync(file,content);
+ const script=`
+import sys,json,ifcopenshell,ifcopenshell.validate,ifcopenshell.geom,logging,io
+import ifcopenshell.util.element as ue
+f=ifcopenshell.open(sys.argv[1]);log=logging.getLogger('x');buf=io.StringIO();log.addHandler(logging.StreamHandler(buf));log.setLevel(logging.ERROR)
+ifcopenshell.validate.validate(f,log);s=ifcopenshell.geom.settings();bad=0
+for p in f.by_type('IfcProduct'):
+  if p.Representation:
+    try: ifcopenshell.geom.create_shape(s,p)
+    except Exception: bad+=1
+st=f.by_type('IfcStair')[0];kids=[k.is_a() for r in st.IsDecomposedBy for k in r.RelatedObjects]
+beam=f.by_type('IfcBeam')[0];w=ifcopenshell.geom.settings();w.set('use-world-coords',True);sh=ifcopenshell.geom.create_shape(w,beam);v=sh.geometry.verts;xs=v[0::3];ys=v[1::3];zs=v[2::3]
+print(json.dumps({'errors':len([l for l in buf.getvalue().splitlines() if l.strip()]),'bad':bad,'kids':sorted(kids),'stairContained':bool(st.ContainedInStructure),
+ 'kidsContained':any(k.ContainedInStructure for r in st.IsDecomposedBy for k in r.RelatedObjects),'beamLen':round(((max(xs)-min(xs))**2+(max(ys)-min(ys))**2)**.5,2),'beamH':round(max(zs)-min(zs),3),
+ 'col':ue.get_psets(f.by_type('IfcColumn')[0]).get('Pset_ColumnCommon',{}).get('FireRating')}))`;
+ const r=spawnSync('python3',['-c',script,file],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);
+ const out=JSON.parse(r.stdout.trim().split('\n').pop());
+ assert.equal(out.errors,0);assert.equal(out.bad,0);assert.deepEqual(out.kids,['IfcRailing','IfcSlab','IfcStairFlight','IfcStairFlight']);
+ assert.equal(out.stairContained,true);assert.equal(out.kidsContained,false);assert.equal(out.col,'F120');
+ assert.equal(out.beamH,.45);assert.ok(Math.abs(out.beamLen-Math.hypot(6*Math.cos(Math.PI/6)+.2*Math.sin(Math.PI/6),6*Math.sin(Math.PI/6)+.2*Math.cos(Math.PI/6)))<.01,'beam length along its axis: '+out.beamLen);
+});
+test('Cómputo CSV: semicolon separated, decimal comma, totals, BOM for spreadsheets',()=>{
+ const a='function cad3dScheduleCSV(data){',st=source.indexOf(a),en=source.indexOf('function cad3dExportSchedule(){',st);
+ const ctx={};vm.createContext(ctx);vm.runInContext(source.slice(st,en),ctx);
+ const csv=ctx.cad3dScheduleCSV({rows:[{cap:'Muros',item:'Muro "A"; norte',level:'PB',detail:'L 3.65',qty:10.2251,unit:'m² neto'}],totals:[{cap:'Muros',unit:'m² neto',qty:10.2251}]});
+ assert.ok(csv.startsWith('﻿Capítulo;Elemento;Nivel;Detalle;Cantidad;Unidad\r\n'));
+ assert.match(csv,/Muros;"Muro ""A""; norte";PB;L 3\.65;10,225;m² neto/);assert.match(csv,/Muros;Total;;;10,225;m² neto/);
+});

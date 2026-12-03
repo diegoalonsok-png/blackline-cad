@@ -5550,7 +5550,7 @@ function build(){
  '<button type="button" class="btn" data-save-go>Guardar imagen / PDF</button>'+
  '</div></details>'+
  '<details class="ioMenu"><summary class="btn" title="Export" aria-label="Export">'+ico('export')+'<span>Export</span></summary><div>'+
- tool('json','Editable .3DJSON','export')+tool('obj','OBJ','export')+tool('dxf','DXF 3D','export')+tool('glb','GLB','export')+tool('ply','PLY','export')+tool('off','OFF','export')+tool('stl','STL','export')+tool('ifcout','IFC4','export')+
+ tool('json','Editable .3DJSON','export')+tool('obj','OBJ','export')+tool('dxf','DXF 3D','export')+tool('glb','GLB','export')+tool('ply','PLY','export')+tool('off','OFF','export')+tool('stl','STL','export')+tool('fbx','FBX','export')+tool('dae','DAE','export')+tool('3ds','3DS','export')+tool('gltf','glTF','export')+tool('ifcout','IFC4','export')+tool('computo','Cómputo CSV','export')+
  tool('shot','PNG','export')+tool('sketchSvg','SVG Croquis','export')+'</div></details></div>'+
   cad3dMaterialMarkup()+
  '<div class="body">'+
@@ -8877,7 +8877,12 @@ function cad3dRailLine(group,id,a,b,radius,color){
  mesh.position.copy(start.add(end).multiplyScalar(.5));
  mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
 }
-function cad3dRailGeometry(id,parent,spec){
+/* BIM sub-parts of a stair: every mesh built after `from` children index gets the tag (flight, landing, railing). */
+function cad3dTagBimPart(group,from,part,extra){
+ for(var i=from;i<group.children.length;i++)group.children[i].traverse(function(m){if(!m.isMesh||m.userData.bimPart)return;m.userData.bimPart=part;if(extra)Object.assign(m.userData,extra);});
+}
+function cad3dRailGeometry(id,parent,spec){var mark=parent.children.length;var out=cad3dRailGeometryCore(id,parent,spec);cad3dTagBimPart(parent,mark,'railing');return out;}
+function cad3dRailGeometryCore(id,parent,spec){
  var length=Math.max(.20,finite(spec.length,3)),side=finite(spec.y,0),h=Math.max(.55,finite(spec.height,.95));
  var rise=finite(spec.rise,0),count=clamp(Math.ceil(length/clamp(finite(spec.spacing,1),.35,3)),1,48);
  var style=['metal','wood','glass','cable','picket'].includes(spec.style)?spec.style:'metal',parts=cad3dRailParts(spec.parts||spec);
@@ -8941,6 +8946,7 @@ function cad3dBuildRadialStair(r,group){
  if(cad3dStairLayout(r)==='spiral'){
  var pole=new T.CylinderGeometry(p.inner,p.inner,p.n*p.rise,24);pole.rotateX(Math.PI/2);pole.translate(0,0,p.n*p.rise/2);addMesh(pole,0x626f79,r.id,group);
  }
+ cad3dTagBimPart(group,0,'flight',{bimFlight:0});var railMark=group.children.length;
  ['left','right'].forEach(function(side){
  if(r.rails!=='both'&&r.rails!==side)return;
  var rail=cad3dRadialRailPoints(r,p,side),style=r.railStyle||'metal',col=style==='wood'?0x947252:0x9da9b2,parts=cad3dRailParts(r),rh=clamp(finite(r.railHeight,.95),.60,1.35);
@@ -8958,7 +8964,9 @@ function cad3dBuildRadialStair(r,group){
  cad3dRailLine(group,r.id,[x,y,base],[x,y,top],parts.railPostDiameter/2,col);
  }
  });
+ cad3dTagBimPart(group,railMark,'railing');
 }
+
 function cad3dFallbackRadialStair(projection,r){
  var p=cad3dRadialStairPlan(r),stroke=selected.includes(r.id)?'#efc978':'#5a7585';
  function project(v,z){var q=cad3dStairLocalWorld(r,v[0],v[1],z);return projection(q.x,q.y,q.z);}
@@ -9010,9 +9018,9 @@ function cad3dStairFlightRecord(r,f){
 function cad3dStairLandingThickness(r,p){return cad3dStairConstruction(r)==='solid'?p.z:Math.min(p.z,clamp(finite(r.waistThickness,.18),.08,.40));}
 function cad3dStairLocalWorld(r,x,y,z){var a=(r.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return {x:r.x+x*c-y*s,y:r.y+x*s+y*c,z:(r.z||0)+z};}
 function cad3dBuildTurnedStair(r,group,plan){
- plan.flights.forEach(function(f){var flight=new T.Group();flight.position.set(f.x,f.y,f.z);flight.rotation.z=f.rot*Math.PI/180;group.add(flight);cad3dBuildStair(cad3dStairFlightRecord(r,f),flight);});
+ plan.flights.forEach(function(f,fi){var flight=new T.Group();flight.position.set(f.x,f.y,f.z);flight.rotation.z=f.rot*Math.PI/180;group.add(flight);cad3dBuildStair(cad3dStairFlightRecord(r,f),flight);flight.traverse(function(m){if(m.isMesh&&m.userData.bimPart==='flight')m.userData.bimFlight=fi;});});
  var p=plan.landing,t=cad3dStairLandingThickness(r,p);
- addMesh(boxGeom(p.w,p.d,t),0xaab0b5,r.id,group,p.x,p.y,p.z-t);
+ addMesh(boxGeom(p.w,p.d,t),0xaab0b5,r.id,group,p.x,p.y,p.z-t).userData.bimPart='landing';
  plan.rails.forEach(function(e){if(r.rails!=='both'&&r.rails!==e.side)return;
  var dx=e.b[0]-e.a[0],dy=e.b[1]-e.a[1],len=Math.hypot(dx,dy);if(len<.20)return;
  var rail=new T.Group();rail.position.set((e.a[0]+e.b[0])/2,(e.a[1]+e.b[1])/2,p.z);rail.rotation.z=Math.atan2(dy,dx);group.add(rail);
@@ -9046,6 +9054,7 @@ function cad3dBuildStair(r,group){
    beam.rotation.y=-Math.atan2(rise,run);
   });
  }
+ cad3dTagBimPart(group,0,'flight',{bimFlight:0});
  if(!['left','right','both'].includes(r.rails))return;
  var sides=r.rails==='both'?[-1,1]:[r.rails==='left'?-1:1];
  sides.forEach(function(sign){
@@ -9921,6 +9930,7 @@ function renderProps(){
  if(!focus&&(['box','slab'].includes(r.type)||r.type==='profile2d'&&r.extrudedHeight>0))html+='<div class="detail"><button class="btn" type="button" data-convert-wall>Convert to Wall 3D</button></div>';
  if(!focus&&r.bimClass)html+='<div class="detail">BIM class: '+escapeHtml(r.bimClass)+'</div>';
  if(!focus)html+='<div class="detail">BIM level: '+escapeHtml(r.bimLevel?.name||'Unassigned')+' <button type="button" class="btn" data-bim-level>Assign level</button></div>';
+ if(!focus&&r.type!=='profile2d'||!focus&&r.extrudedHeight>0)html+=cad3dBimPropsHTML(r);
  if(r.type==='wall'&&!focus){const q=cad3dBimWallQuantities(r);html+='<div class="detail">BIM wall · '+escapeHtml(q.status)+(Number.isFinite(q.netArea)?' · '+q.netArea.toFixed(2)+' m² net':'')+' <button type="button" class="btn" data-bim-wall>Wall assembly</button> <button type="button" class="btn" data-bim-qto>Quantities CSV</button></div>';}
  if(r.type==='slab'&&!focus)html+=cad3dSlabCutHTML(r);
  var host=['wall','slab','stair','railing'].includes(r.type);
@@ -10035,6 +10045,11 @@ function cad3dRailPartsHTML(r){
 }
 function change(e){
  var input=e.target;
+ if(input.matches('[data-bim-class],[data-bim-prop]')){
+  var br=records.find(function(v){return selected.includes(v.id);});if(!br||!editableRecord(br))return;
+  cad3dHistoryStart();var ok=cad3dSetBimField(br,input);cad3dHistoryCapture();renderProps();
+  return text(ok?'Datos BIM actualizados · se exportan en IFC':'Valor BIM no válido');
+ }
  if(!input.matches('input[data-key],input[data-opening],select[data-object-style],select[data-object-layer],select[data-opening-style],[data-opening-param],[data-arch-param],input[data-object-color],input[data-slab-cut]'))return;
  var r=records.find(function(v){return selected.includes(v.id);});if(!r||!editableRecord(r))return;
  if(input.matches('input[data-slab-cut]')){
@@ -11513,6 +11528,7 @@ function action(a,presetId){
  else if(['off','offout','exportoff'].includes(a))exportMeshExchange('off');
  else if(['glb','glbout','exportglb'].includes(a))exportMeshExchange('glb');
  else if(['ifcout','ifcexport','exportifc'].includes(a))exportIFC();
+ else if(['computo','computos','computometrico','bimschedule'].includes(a))cad3dExportSchedule();
  else if(['ifcmesh','ifcteselado'].includes(a))exportIFCMesh();
  else if(['dae','daeout','collada'].includes(a))cad3dExportScene('dae');
  else if(['3ds','3dsout','export3ds'].includes(a))cad3dExportScene('3ds');
@@ -11736,7 +11752,7 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
    add('IFCRELFILLSELEMENT',guid()+',$,$,$,'+op+','+el);contain(w.level,el);
    if(o.material)add('IFCRELASSOCIATESMATERIAL',guid()+',$,$,$,('+el+'),'+material(o.material));
   }
-  pset(wall,'Pset_WallCommon',{Reference:w.style,IsExternal:typeof w.external==='boolean'?w.external:undefined});
+  pset(wall,'Pset_WallCommon',{Reference:w.style,IsExternal:typeof w.external==='boolean'?w.external:undefined,...(w.props||{})});
   qto(wall,'Qto_WallBaseQuantities',{Length:w.w,Width:w.d,Height:w.h,GrossSideArea:w.w*w.h,NetSideArea:Math.max(0,w.w*w.h-openArea),GrossVolume:w.w*w.h*w.d,NetVolume:Math.max(0,(w.w*w.h-openArea)*w.d)});
   if(w.native)pset(wall,'Blackline_Native',w.native);
  }
@@ -11756,7 +11772,7 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
    :add('IFCSLAB',guid(sl.guid)+',$,'+str(sl.name||(roof?'Techo':'Losa'))+',$,'+str(sl.style||'')+','+pl+','+shape([rep])+','+str(sl.id)+',.'+(roof?'ROOF':sl.kind==='landing'?'LANDING':'FLOOR')+'.');
   contain(sl.level,el);if(sl.covering)report.coverings=(report.coverings||0)+1;else report.slabs++;
   add('IFCRELASSOCIATESMATERIAL',guid()+',$,$,$,('+el+'),'+add('IFCMATERIALLAYERSETUSAGE',add('IFCMATERIALLAYERSET','('+add('IFCMATERIALLAYER',material(sl.material||(roof?'Cubierta':'Hormigón'))+','+num(sl.h)+',$,$,$,$,$')+'),$,$')+',.AXIS3.,.POSITIVE.,0.,$'));
-  pset(el,sl.covering?'Pset_CoveringCommon':'Pset_SlabCommon',{Reference:sl.style});
+  pset(el,sl.covering?'Pset_CoveringCommon':'Pset_SlabCommon',{Reference:sl.style,...(sl.props||{})});
   qto(el,'Qto_SlabBaseQuantities',{Width:sl.h,Length:sl.w,GrossArea:sl.w*sl.d,NetArea:area,GrossVolume:sl.w*sl.d*sl.h,NetVolume:area*sl.h});
   if(sl.native)pset(el,'Blackline_Native',sl.native);
  }
@@ -11770,15 +11786,61 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
   pset(el,'Pset_SpaceCommon',{Reference:sp.kind});
   qto(el,'Qto_SpaceBaseQuantities',{Height:sp.h,GrossPerimeter:per,NetFloorArea:area,GrossFloorArea:area,NetVolume:area*sp.h});
  }
+ /* stairs: IfcStair decomposed into flights, landings and handrails (IfcRelAggregates) */
+ const STAIR_TYPE={straight:'STRAIGHT_RUN_STAIR',landing:'TWO_STRAIGHT_RUN_STAIR',l:'QUARTER_TURN_STAIR',u:'HALF_TURN_STAIR',t:'DOUBLE_RETURN_STAIR',spiral:'SPIRAL_STAIR',curved:'CURVED_RUN_STAIR'};
+ for(const s of model.stairs||[]){
+  const lvl=storey(s.level),spl=place(lvl.pl,[0,0,-lvl.elev],null),kids=[];
+  const stair=add('IFCSTAIR',guid(s.guid)+',$,'+str(s.name)+',$,'+str(s.style||'')+','+spl+',$,'+str(s.id)+',.'+(STAIR_TYPE[s.layout]||'NOTDEFINED')+'.');
+  const common={NumberOfRiser:s.risers,NumberOfTreads:s.risers,RiserHeight:s.rise,TreadLength:s.going};
+  pset(stair,'Pset_StairCommon',{...common,...(s.props||{})});
+  s.flights.forEach((f,i)=>{
+   const items=mesh(f.parts);if(!items.length)return;
+   const el=add('IFCSTAIRFLIGHT',guid()+',$,'+str((s.flights.length>1?'Tramo '+(i+1):'Tramo'))+',$,$,'+place(spl,null,null)+','+shape([bodyRep(items,'Tessellation')])+','+str(s.id+'.'+(i+1))+','+f.risers+','+f.risers+','+num(s.rise)+','+num(s.going)+',.'+(s.layout==='spiral'?'SPIRAL':s.layout==='curved'?'CURVED':'STRAIGHT')+'.');
+   pset(el,'Pset_StairFlightCommon',{NumberOfRiser:f.risers,NumberOfTreads:f.risers,RiserHeight:s.rise,TreadLength:s.going});
+   qto(el,'Qto_StairFlightBaseQuantities',{Length:Math.hypot(f.risers*s.going,f.risers*s.rise),Width:s.width});
+   kids.push(el);report.stairFlights=(report.stairFlights||0)+1;
+  });
+  s.landings.forEach((g,i)=>{const items=mesh([g]);if(!items.length)return;
+   kids.push(add('IFCSLAB',guid()+',$,'+str('Descanso'+(s.landings.length>1?' '+(i+1):''))+',$,$,'+place(spl,null,null)+','+shape([bodyRep(items,'Tessellation')])+','+str(s.id+'.D'+(i+1))+',.LANDING.'));report.landings=(report.landings||0)+1;});
+  if(s.rails.length){const items=mesh(s.rails);if(items.length){
+   const el=add('IFCRAILING',guid()+',$,'+str('Baranda de '+s.name)+',$,$,'+place(spl,null,null)+','+shape([bodyRep(items,'Tessellation')])+','+str(s.id+'.B')+',.HANDRAIL.');
+   pset(el,'Pset_RailingCommon',{Height:s.railHeight});kids.push(el);report.railings=(report.railings||0)+1;}}
+  if(kids.length)add('IFCRELAGGREGATES',guid()+',$,$,$,'+stair+',('+kids.join(',')+')');
+  contain(s.level,stair);report.others.stair=(report.others.stair||0)+1;
+  if(s.material)add('IFCRELASSOCIATESMATERIAL',guid()+',$,$,$,('+stair+'),'+material(s.material));
+  if(s.native)pset(stair,'Blackline_Native',s.native);
+ }
  /* everything else, in its own BIM class, tessellated with colours */
- const CLS={wall:['IFCWALL','.NOTDEFINED.'],slab:['IFCSLAB','.FLOOR.'],roof:['IFCSLAB','.ROOF.'],stair:['IFCSTAIR','.NOTDEFINED.'],railing:['IFCRAILING','.HANDRAIL.'],column:['IFCCOLUMN','.COLUMN.'],beam:['IFCBEAM','.BEAM.'],footing:['IFCFOOTING','.NOTDEFINED.'],furniture:['IFCFURNITURE','.NOTDEFINED.'],plant:['IFCGEOGRAPHICELEMENT','.NOTDEFINED.'],proxy:['IFCBUILDINGELEMENTPROXY','.NOTDEFINED.']};
+ const CLS={wall:['IFCWALL','.NOTDEFINED.'],slab:['IFCSLAB','.FLOOR.'],roof:['IFCSLAB','.ROOF.'],stair:['IFCSTAIR','.NOTDEFINED.'],railing:['IFCRAILING','.HANDRAIL.'],column:['IFCCOLUMN','.COLUMN.'],beam:['IFCBEAM','.BEAM.'],footing:['IFCFOOTING','.NOTDEFINED.'],member:['IFCMEMBER','.NOTDEFINED.'],plate:['IFCPLATE','.NOTDEFINED.'],covering:['IFCCOVERING','.NOTDEFINED.'],furniture:['IFCFURNITURE','.NOTDEFINED.'],plant:['IFCGEOGRAPHICELEMENT','.NOTDEFINED.'],proxy:['IFCBUILDINGELEMENTPROXY','.NOTDEFINED.']};
  for(const o of model.others||[]){
-  const items=mesh(o.parts||[]);if(!items.length)continue;
-  const [cls,pre]=CLS[o.cls]||CLS.proxy,lvl=storey(o.level);
-  const pl=place(lvl.pl,[0,0,-lvl.elev],null),head=guid(o.guid)+',$,'+str(o.name||o.cls)+',$,'+str(o.style||o.name||'')+','+pl+','+shape([bodyRep(items,'Tessellation')])+','+str(o.id);
+  const [cls,pre]=CLS[o.cls]||CLS.proxy,lvl=storey(o.level),sd=o.solid;
+  let pl,rep,qty=null;
+  if(sd){
+   const a=sd.rot*Math.PI/180,col=o.parts?.[0]?.color||[160,160,160],op=o.parts?.[0]?.opacity;let solid;
+   pl=place(lvl.pl,[sd.x,sd.y,sd.z-lvl.elev],[Math.cos(a),Math.sin(a)]);
+   if(sd.kind==='rect'&&o.cls==='beam'&&sd.w>=sd.h){
+    // Beam: section d × h extruded along its length (local X), as structural programs expect.
+    const pos=add('IFCAXIS2PLACEMENT3D',pt3([-sd.w/2,0,sd.h/2])+','+dir3([1,0,0])+','+dir3([0,1,0]));
+    solid=add('IFCEXTRUDEDAREASOLID',rect(0,0,sd.d,sd.h)+','+pos+','+Z+','+num(sd.w));
+    qty={Length:sd.w,CrossSectionArea:sd.d*sd.h,GrossVolume:sd.w*sd.d*sd.h};
+   }else if(sd.kind==='rect'){solid=extrude(rect(0,0,sd.w,sd.d),null,sd.h);qty={Length:sd.h,Width:sd.w,Depth:sd.d,CrossSectionArea:sd.w*sd.d,GrossVolume:sd.w*sd.d*sd.h};}
+   else if(sd.kind==='circle'){solid=extrude(add('IFCCIRCLEPROFILEDEF','.AREA.,$,'+add('IFCAXIS2PLACEMENT2D',pt2([0,0])+',$')+','+num(sd.r)),null,sd.h);qty={Length:sd.h,CrossSectionArea:Math.PI*sd.r*sd.r,GrossVolume:Math.PI*sd.r*sd.r*sd.h};}
+   else{solid=extrude(add('IFCARBITRARYCLOSEDPROFILEDEF',".AREA.,$,"+poly2(sd.pts)),null,sd.h);const ar=polyArea(sd.pts);qty={Length:sd.h,CrossSectionArea:ar,GrossVolume:ar*sd.h};}
+   paint(solid,col,op);rep=bodyRep([solid],'SweptSolid');report.parametric=(report.parametric||0)+1;
+  }else{
+   const items=mesh(o.parts||[]);if(!items.length)continue;
+   pl=place(lvl.pl,[0,0,-lvl.elev],null);rep=bodyRep(items,'Tessellation');
+  }
+  const head=guid(o.guid)+',$,'+str(o.name||o.cls)+',$,'+str(o.style||o.name||'')+','+pl+','+shape([rep])+','+str(o.id);
   const el=o.cls==='door'||o.cls==='window'?add(o.cls==='door'?'IFCDOOR':'IFCWINDOW',head+','+num(o.h||2)+','+num(o.w||1)+(o.cls==='door'?',.DOOR.,.NOTDEFINED.,$':',.WINDOW.,.NOTDEFINED.,$')):add(cls,head+','+pre);
   contain(o.level,el);report.others[o.cls]=(report.others[o.cls]||0)+1;
   if(o.material)add('IFCRELASSOCIATESMATERIAL',guid()+',$,$,$,('+el+'),'+material(o.material));
+  const PSET={column:'Pset_ColumnCommon',beam:'Pset_BeamCommon',footing:'Pset_FootingCommon',member:'Pset_MemberCommon',plate:'Pset_PlateCommon',covering:'Pset_CoveringCommon',furniture:'Pset_FurnitureTypeCommon',railing:'Pset_RailingCommon',proxy:'Pset_BuildingElementProxyCommon',door:'Pset_DoorCommon',window:'Pset_WindowCommon',slab:'Pset_SlabCommon',roof:'Pset_SlabCommon',wall:'Pset_WallCommon',stair:'Pset_StairCommon'};
+  const structural=['column','beam','footing','member','plate'].includes(o.cls);
+  const common={...(structural?{LoadBearing:true}:{}),...(o.cls==='railing'?{Height:o.h}:{}),...(o.props||{})};
+  if(PSET[o.cls])pset(el,PSET[o.cls],common);
+  const QTO={column:'Qto_ColumnBaseQuantities',beam:'Qto_BeamBaseQuantities',footing:'Qto_FootingBaseQuantities',member:'Qto_MemberBaseQuantities',plate:'Qto_PlateBaseQuantities',proxy:'Qto_BuildingElementProxyQuantities'};
+  if(qty&&QTO[o.cls])qto(el,QTO[o.cls],qty);
   if(o.native)pset(el,'Blackline_Native',o.native);
  }
  if(!storeys.size)throw Error('IFC: sin objetos exportables');
@@ -11797,19 +11859,95 @@ function cad3dCollectParts(limit){
  trianglesWorld((p,id,m)=>{
   if(m?.userData?.cadCutout||m?.userData?.cadProfileFace)return;if(++count>limit)throw Error('Exportación: máximo '+limit+' caras');
   const mat=Array.isArray(m?.material)?m.material[0]:m?.material,hex=mat?.color?mat.color.getHex():0xb4b4b4,op=mat?.transparent?mat.opacity:1;
-  const key=id+'|'+(m?.userData?.openingId??'')+'|'+hex+'|'+op;let g=parts.get(key);
-  if(!g){g={owner:id,opening:m?.userData?.openingId??null,color:[(hex>>16)&255,(hex>>8)&255,hex&255],opacity:op,triangles:[]};parts.set(key,g);}
+  const bp=m?.userData?.bimPart||null,bf=m?.userData?.bimFlight??null;
+  const key=id+'|'+(m?.userData?.openingId??'')+'|'+hex+'|'+op+'|'+(bp||'')+'|'+(bf??'');let g=parts.get(key);
+  if(!g){g={owner:id,opening:m?.userData?.openingId??null,part:bp,flight:bf,color:[(hex>>16)&255,(hex>>8)&255,hex&255],opacity:op,triangles:[]};parts.set(key,g);}
   g.triangles.push(p);
  });
  return [...parts.values()];
 }
+const CAD3D_BIM_CLASS_NAMES={column:'Columna',beam:'Viga',footing:'Fundación',member:'Perfil',plate:'Placa',covering:'Revestimiento',furniture:'Mobiliario',plant:'Vegetación',wall:'Muro',slab:'Losa',roof:'Techo',railing:'Baranda',stair:'Escalera',door:'Puerta',window:'Ventana',proxy:'Elemento'};
+/* Exact parametric body of simple solids (box, cylinder, closed extruded profile) for IFC SweptSolid. */
+function cad3dParametricSolid(r){
+ const base={x:r.x||0,y:r.y||0,z:r.z||0,rot:r.rot||0};
+ if(r.type==='box'&&r.w>0&&r.d>0&&r.h>0)return {...base,kind:'rect',w:r.w,d:r.d,h:r.h};
+ if(r.type==='cylinder'&&r.radius>0&&r.h>0)return {...base,kind:'circle',r:r.radius,h:r.h};
+ if(r.type==='profile2d'&&r.profileClosed&&r.extrudedHeight>0&&r.profilePoints?.length>=3)return {...base,kind:'poly',pts:r.profilePoints.map(p=>[p[0],p[1]]),h:r.extrudedHeight};
+ return null;
+}
+/* BIM panel: export class and the common properties every BIM program reads (Pset_*Common). */
+const CAD3D_BIM_CLASS_CHOICES=['column','beam','footing','member','plate','covering','furniture','plant','proxy','wall','slab','roof','railing'];
+const CAD3D_BIM_PROPS=[['LoadBearing','Portante','bool'],['IsExternal','Exterior','bool'],['FireRating','Resistencia al fuego','text','F60'],['AcousticRating','Aislación acústica','text','Rw 45 dB'],['ThermalTransmittance','Transmitancia térmica U (W/m²K)','number','1.2'],['Status','Estado','status']];
+function cad3dBimPropsHTML(r){
+ const fixed=['wall','slab','stair'].includes(r.type),cat=cad3dBimCategory(r),p=r.bimProps||{};
+ let h='<details class="detail cad3dBimProps" open><summary>BIM · '+escapeHtml(CAD3D_BIM_CLASS_NAMES[cat]||cat)+'</summary>';
+ if(!fixed)h+='<label>Clase BIM <select data-bim-class><option value="">Automática ('+escapeHtml(CAD3D_BIM_CLASS_NAMES[cad3dBimCategory({...r,bimClassOverride:''})]||'')+')</option>'+CAD3D_BIM_CLASS_CHOICES.map(c=>'<option value="'+c+'"'+(r.bimClassOverride===c?' selected':'')+'>'+escapeHtml(CAD3D_BIM_CLASS_NAMES[c])+'</option>').join('')+'</select></label>';
+ for(const [k,label,type,ph] of CAD3D_BIM_PROPS){
+  const v=p[k];
+  if(type==='bool')h+='<label>'+label+' <select data-bim-prop="'+k+'"><option value="">—</option><option value="1"'+(v===true?' selected':'')+'>Sí</option><option value="0"'+(v===false?' selected':'')+'>No</option></select></label>';
+  else if(type==='status')h+='<label>'+label+' <select data-bim-prop="'+k+'"><option value="">—</option>'+[['NEW','Nuevo'],['EXISTING','Existente'],['DEMOLISH','A demoler'],['TEMPORARY','Provisorio']].map(([a,b])=>'<option value="'+a+'"'+(v===a?' selected':'')+'>'+b+'</option>').join('')+'</select></label>';
+  else h+='<label>'+label+' <input data-bim-prop="'+k+'" '+(type==='number'?'type="number" step="0.01" min="0"':'type="text" maxlength="40"')+' placeholder="'+(ph||'')+'" value="'+escapeHtml(v??'')+'"></label>';
+ }
+ return h+'</details>';
+}
+function cad3dSetBimField(r,input){
+ if(input.matches('[data-bim-class]')){const v=input.value;if(v&&!CAD3D_BIM_CLASS_CHOICES.includes(v))return false;if(v)r.bimClassOverride=v;else delete r.bimClassOverride;return true;}
+ const k=input.dataset.bimProp,def=CAD3D_BIM_PROPS.find(d=>d[0]===k);if(!def)return false;
+ const p={...(r.bimProps||{})},raw=String(input.value||'').trim().slice(0,40);
+ if(!raw)delete p[k];else if(def[2]==='bool')p[k]=raw==='1';else if(def[2]==='number'){const n=Number(raw);if(!Number.isFinite(n)||n<0)return false;p[k]=n;}else p[k]=raw;
+ if(Object.keys(p).length)r.bimProps=p;else delete r.bimProps;return true;
+}
+/* Quantity take-off (cómputo métrico) straight from the BIM model: one CSV the user opens in any spreadsheet. */
+function cad3dScheduleRows(list,spaces){
+ const rows=[],sum={};const add=(cap,item,unit,qty,extra)=>{if(!Number.isFinite(qty))return;rows.push({cap,item,unit,qty,...(extra||{})});const k=cap+'|'+unit;sum[k]=(sum[k]||0)+qty;};
+ const lvl=r=>r.bimLevel?.name||'';
+ for(const r of list){
+  if(r.type==='wall'){
+   const q=cad3dBimWallQuantities(r),name=(r.name||'Muro')+' #'+r.id,ext=r.bimProps?.IsExternal??r.bimExternal;
+   add('Muros',name,'m² bruto',q?.grossArea,{level:lvl(r),detail:'L '+r.w.toFixed(2)+' × H '+r.h.toFixed(2)+' × e '+r.d.toFixed(2)+(ext===true?' · exterior':ext===false?' · interior':'')});
+   add('Muros',name,'m² neto',q?.netArea,{level:lvl(r)});add('Muros',name,'m³',q?.netVolume,{level:lvl(r)});
+   for(const l of q?.layers||[])add('Capas de muro',l.material+' · '+name,'m³',l.netVolume,{level:lvl(r)});
+   for(const o of r.openings||[]){const cap=o.kind==='door'?'Puertas':o.kind==='window'?'Ventanas':'Vanos';add(cap,(o.styleId||o.kind)+' '+(+o.w).toFixed(2)+' × '+(+o.h).toFixed(2),'u',1,{level:lvl(r),detail:'en '+name});add(cap,(o.styleId||o.kind)+' '+(+o.w).toFixed(2)+' × '+(+o.h).toFixed(2),'m²',o.w*o.h,{level:lvl(r)});}
+  }else if(r.type==='slab'){
+   const q=cad3dBimSlabQuantities(r),cap=r.bimCovering?'Pisos y revestimientos':r.slabKind==='roof'?'Cubiertas':'Losas',name=(r.name||cap)+' #'+r.id;
+   add(cap,name,'m²',q?.netArea,{level:lvl(r),detail:'e '+r.h.toFixed(2)+(r.pitch?' · pendiente '+r.pitch+'°':'')});if(!r.bimCovering)add(cap,name,'m³',q?.netVolume,{level:lvl(r)});
+  }else if(r.type==='stair'){
+   const sp=cad3dStairSpec(r),blondel=2*sp.rise+sp.going;
+   add('Escaleras',(r.name||'Escalera')+' #'+r.id,'u',1,{level:lvl(r),detail:sp.n+' contrahuellas · alzada '+(sp.rise*100).toFixed(1)+' cm · huella '+(sp.going*100).toFixed(1)+' cm · ancho '+sp.width.toFixed(2)+' m'+(cad3dStairRadial(r)?' · '+(cad3dStairLayout(r)==='spiral'?'caracol':'curva'):' · 2a+p = '+(blondel*100).toFixed(1)+' cm'+(blondel<.60||blondel>.66?' (fuera de 60–66 cm)':' (cómoda)'))});
+  }else if(r.type==='railing'){add('Barandas',(r.name||'Baranda')+' #'+r.id,'m',r.w,{level:lvl(r),detail:'altura '+(+r.h).toFixed(2)+' m'});}
+  else{
+   const cat=cad3dBimCategory(r);if(cat==='plant'||cat==='furniture'){add(cat==='plant'?'Vegetación':'Mobiliario',r.name||(r.type==='block3d'&&CAD3D_COMPONENTS[r.blockId]?.name)||r.type,'u',1,{level:lvl(r)});continue;}
+   const sd=cad3dParametricSolid(r),cap=cat==='proxy'?'Otros elementos':'Estructura';
+   const vol=sd?(sd.kind==='rect'?sd.w*sd.d*sd.h:sd.kind==='circle'?Math.PI*sd.r*sd.r*sd.h:(()=>{const p=sd.pts;return Math.abs(p.reduce((t,a,i)=>{const b=p[(i+1)%p.length];return t+a[0]*b[1]-b[0]*a[1];},0))/2*sd.h;})()):null;
+   const name=(r.name||CAD3D_BIM_CLASS_NAMES[cat]||r.type)+' #'+r.id;
+   add(cap,name,'u',1,{level:lvl(r),detail:CAD3D_BIM_CLASS_NAMES[cat]||cat});if(vol!=null)add(cap,name,'m³',vol,{level:lvl(r)});
+  }
+ }
+ for(const sp of spaces||[]){if(!(sp.outer?.length>=3))continue;const a=Math.abs(sp.outer.reduce((t,p,i)=>{const b=sp.outer[(i+1)%sp.outer.length];return t+p[0]*b[1]-b[0]*p[1];},0))/2,per=sp.outer.reduce((t,p,i)=>{const b=sp.outer[(i+1)%sp.outer.length];return t+Math.hypot(b[0]-p[0],b[1]-p[1]);},0);
+  add('Locales',sp.name,'m²',a,{level:sp.level?.name||'',detail:'perímetro '+per.toFixed(2)+' m · altura '+(+sp.h||0).toFixed(2)+' m'});}
+ return {rows,totals:Object.entries(sum).map(([k,v])=>{const [cap,unit]=k.split('|');return {cap,unit,qty:v};})};
+}
+function cad3dScheduleCSV(data){
+ const n=v=>(Math.round(v*1000)/1000).toString().replace('.',','),q=v=>{const t=String(v??'');return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};
+ const L=['Capítulo;Elemento;Nivel;Detalle;Cantidad;Unidad'];
+ for(const r of data.rows)L.push([r.cap,r.item,r.level||'',r.detail||'',n(r.qty),r.unit].map(q).join(';'));
+ L.push('','Totales por capítulo;;;;;');
+ for(const t of data.totals)L.push([t.cap,'Total','','',n(t.qty),t.unit].map(q).join(';'));
+ return '\ufeff'+L.join('\r\n')+'\r\n';
+}
+function cad3dExportSchedule(){
+ const list=records.filter(visibleRecord);if(!list.length)return text('Cómputo: no hay objetos visibles');
+ try{const data=cad3dScheduleRows(list,cad3dSpacesFromCAD2D());download('CAD2D3D-computo.csv',cad3dScheduleCSV(data),'text/csv;charset=utf-8');
+  const t=k=>data.totals.filter(x=>x.cap===k);text('Cómputo exportado · '+data.rows.length+' renglones · '+data.totals.length+' totales'+(t('Muros').find(x=>x.unit==='m² neto')?' · muros '+t('Muros').find(x=>x.unit==='m² neto').qty.toFixed(1)+' m² netos':'')+(t('Locales')[0]?' · locales '+t('Locales')[0].qty.toFixed(1)+' m²':''));
+ }catch(e){text('Cómputo: '+(e.message||e));}
+}
 /* BIM category of a record, shared by every exporter. */
 function cad3dBimCategory(r){
- const bc=String(r.bimClass||r.ifcClass||'').toLowerCase(),name=r.name||(r.type==='block3d'&&CAD3D_COMPONENTS[r.blockId]?.name)||r.type;
+ const bc=String(r.bimClassOverride||r.bimClass||r.ifcClass||'').toLowerCase(),name=r.name||(r.type==='block3d'&&CAD3D_COMPONENTS[r.blockId]?.name)||r.type;
  if(r.type==='wall')return 'wall';if(r.type==='slab')return r.slabKind==='roof'?'roof':'slab';
  if(r.type==='stair')return 'stair';if(r.type==='railing')return 'railing';
- if(['column','beam','footing'].includes(bc))return bc;
- if(r.type==='imported3d'&&['wall','door','window','slab','roof','stair','railing','furniture','plant'].includes(bc))return bc;
+ if(['column','beam','footing','member','plate','covering','furniture','plant','proxy'].includes(bc))return bc;
+ if(['imported3d','box','profile2d','block3d'].includes(r.type)&&['wall','door','window','slab','roof','stair','railing'].includes(bc))return bc;
  if(r.type==='block3d'||r.type==='imported3d')return /arbol|árbol|planta|tree|plant|palm|arbust|seto|hedge|cesped|césped|vegeta/i.test(name+' '+(CAD3D_COMPONENTS[r.blockId]?.group||''))?'plant':'furniture';
  return 'proxy';
 }
@@ -11843,25 +11981,32 @@ function exportIFC(){
  if(!T||!records.some(visibleRecord))return text('IFC: no hay geometría 3D visible');
  try{
   const groups=cad3dCollectParts(200000),of=(id,op)=>groups.filter(g=>g.owner===id&&(op===undefined||g.opening===op));
-  const model={walls:[],slabs:[],others:[]};
+  const model={walls:[],slabs:[],others:[],stairs:[]};
   for(const r of records.filter(visibleRecord)){
    const st=r.styleId?(archStyle(r.type,r.styleId)||{}):{},level=r.bimLevel||null,mat=r.ifcMaterial||r.materialId||null;
    const native={NativeType:r.type,NativeId:String(r.id),Layer:layerForRecord(r)?.name};
    if(r.type==='wall'){
-    model.walls.push({id:r.id,guid:r.ifcGuid,name:r.name||'Muro',external:r.bimExternal,style:st.name||r.styleId||'Muro',x:r.x,y:r.y,z:r.z||0,w:r.w,d:r.d,h:r.h,rot:r.rot||0,level,material:mat,layers:r.bimWallLayers,native,
+    model.walls.push({id:r.id,guid:r.ifcGuid,props:r.bimProps,name:r.name||'Muro',external:r.bimExternal,style:st.name||r.styleId||'Muro',x:r.x,y:r.y,z:r.z||0,w:r.w,d:r.d,h:r.h,rot:r.rot||0,level,material:mat,layers:r.bimWallLayers,native,
      openings:(r.openings||[]).map(o=>{const cfg=cad3DOpeningConfig(o);return {id:o.id,kind:o.kind,styleId:o.styleId,offset:o.offset,w:o.w,h:o.h,sill:o.sill||0,operation:cfg.operation,leaves:cfg.leaves||1,hinge:cfg.hinge,swingSide:o.swingSide,parts:of(r.id,o.id)};})});
    }else if(r.type==='slab'){
     const holes=r.slabPolyHoles?.length||r.openings?.length?cad3dSlabHoles(r):[];
-    model.slabs.push({id:r.id,guid:r.ifcGuid,name:r.name,covering:!!r.bimCovering,style:st.name||r.styleId,kind:r.slabKind,x:r.x,y:r.y,z:r.z||0,w:r.w,d:r.d,h:r.h,rot:r.rot||0,pitch:r.pitch||0,level,material:mat,native,outer:holes.length?cad3dSlabOuter(r):null,holes,parts:r.pitch?of(r.id):null});
+    model.slabs.push({id:r.id,guid:r.ifcGuid,props:r.bimProps,name:r.name,covering:!!r.bimCovering,style:st.name||r.styleId,kind:r.slabKind,x:r.x,y:r.y,z:r.z||0,w:r.w,d:r.d,h:r.h,rot:r.rot||0,pitch:r.pitch||0,level,material:mat,native,outer:holes.length?cad3dSlabOuter(r):null,holes,parts:r.pitch?of(r.id):null});
+   }else if(r.type==='stair'&&of(r.id).some(g=>g.part==='flight')){
+    const sp=cad3dStairSpec(r),plan=cad3dStairLayoutPlan(r),ps=of(r.id),byFlight=new Map();
+    for(const g of ps.filter(g=>g.part==='flight')){const k=g.flight||0;if(!byFlight.has(k))byFlight.set(k,[]);byFlight.get(k).push(g);}
+    model.stairs.push({id:r.id,guid:r.ifcGuid,props:r.bimProps,name:r.name||st.name||'Escalera',style:st.name||r.styleId,level,material:mat,native,layout:cad3dStairLayout(r),construction:cad3dStairConstruction(r),
+     risers:sp.n,rise:sp.rise,going:sp.going,width:sp.width,height:r.h,run:sp.run,railHeight:clamp(finite(r.railHeight,.95),.60,1.35),
+     flights:[...byFlight.keys()].sort((a,b)=>a-b).map((k,i)=>({parts:byFlight.get(k),risers:plan?plan.flights[k]?.n||plan.flights[i]?.n:sp.n})),
+     landings:ps.filter(g=>g.part==='landing'),rails:ps.filter(g=>g.part==='railing')});
    }else{
     const name=r.name||(r.type==='block3d'&&CAD3D_COMPONENTS[r.blockId]?.name)||r.type,cls=cad3dBimCategory(r);
-    model.others.push({id:r.id,guid:r.ifcGuid,cls,name,style:st.name,level,material:mat,native,parts:of(r.id),w:Math.max(r.w||0,r.d||0),h:r.h});
+    model.others.push({id:r.id,guid:r.ifcGuid,cls,name:r.name||(cls!=='proxy'?CAD3D_BIM_CLASS_NAMES[cls]:null)||name,style:st.name,level,material:mat,native,props:r.bimProps,parts:of(r.id),w:Math.max(r.w||0,r.d||0),h:r.h,solid:cad3dParametricSolid(r)});
    }
   }
   model.spaces=cad3dSpacesFromCAD2D();
   const out=cad3dEncodeIFCBim(model,()=>crypto.getRandomValues(new Uint8Array(16)),{project:'CAD2D3D'}),rp=out.report;
   download('CAD2D3D-BIM.ifc',out.content,'application/x-step');
-  text('IFC4 BIM exportado · '+(rp.spaces?rp.spaces+' locales · ':'')+(rp.coverings?rp.coverings+' pisos · ':'')+rp.walls+' muros · '+rp.doors+' puertas · '+rp.windows+' ventanas · '+rp.openings+' huecos · '+rp.slabs+' losas · '+Object.entries(rp.others).map(e=>e[1]+' '+e[0]).join(' · '));
+  text('IFC4 BIM exportado · '+(rp.spaces?rp.spaces+' locales · ':'')+(rp.coverings?rp.coverings+' pisos · ':'')+rp.walls+' muros · '+rp.doors+' puertas · '+rp.windows+' ventanas · '+rp.openings+' huecos · '+rp.slabs+' losas · '+Object.entries(rp.others).map(e=>e[1]+' '+(CAD3D_BIM_CLASS_NAMES[e[0]]||e[0]).toLowerCase()).join(' · ')+(rp.stairFlights?' · '+rp.stairFlights+' tramos de escalera':'')+(rp.parametric?' · '+rp.parametric+' sólidos paramétricos':''));
  }catch(e){text('IFC: '+(e.message||e));}
 }
 function exportIFCMesh(){
@@ -12483,6 +12628,8 @@ async function readJSON(e){
     radius:clamp(finite(r.radius,1),.01,1000),openings:[]};
    if(r.type==='box'&&['Column','Beam','Footing'].includes(r.bimClass)){o.bimClass=r.bimClass;o.name=r.bimClass;}
    if(r.bimLevel){try{o.bimLevel=cad3dBimLevelValue(r.bimLevel.name,r.bimLevel.elevation);}catch(_){}}
+   if(CAD3D_BIM_CLASS_CHOICES.includes(r.bimClassOverride))o.bimClassOverride=r.bimClassOverride;
+   if(r.bimProps&&typeof r.bimProps==='object'){const bp={};for(const [k,,t] of CAD3D_BIM_PROPS){const v=r.bimProps[k];if(t==='bool'&&typeof v==='boolean')bp[k]=v;else if(t==='number'&&Number.isFinite(v)&&v>=0)bp[k]=v;else if((t==='text'||t==='status')&&typeof v==='string'&&v.trim())bp[k]=v.trim().slice(0,40);}if(Object.keys(bp).length)o.bimProps=bp;}
    if(r.type==='wall'&&r.bimWallLayers){try{o.bimWallLayers=cad3dBimWallLayers(r.bimWallLayers,o.d);}catch(_){}}
    if(r.type==='profile2d'){
     o.profilePoints=Array.isArray(r.profilePoints)?r.profilePoints.slice(0,512).filter(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<10000)):[];
@@ -12556,6 +12703,11 @@ async function readJSON(e){
     });
     o.faceMaterials=paint;
    }
+   // BIM metadata of architectural elements (floor finishes, exterior walls, names, materials).
+   if(r.type==='slab'&&r.bimCovering===true)o.bimCovering=true;
+   if(r.type==='wall'&&typeof r.bimExternal==='boolean')o.bimExternal=r.bimExternal;
+   if(!o.name&&typeof r.name==='string'&&r.name.trim())o.name=r.name.slice(0,120);
+   if(!o.ifcMaterial&&typeof r.ifcMaterial==='string'&&r.ifcMaterial.trim())o.ifcMaterial=r.ifcMaterial.slice(0,120);
    if(r.type==='boolean'){if(!Array.isArray(r.triangles)||!r.triangles.length||r.triangles.length>120000||r.triangles.length%9||!r.triangles.every(Number.isFinite))throw Error('Sólido de malla guardado inválido');o.triangles=r.triangles.slice();o.name=String(r.name||'Solid').slice(0,80);}
    return o;
   });
