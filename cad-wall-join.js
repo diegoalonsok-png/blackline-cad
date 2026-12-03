@@ -46,8 +46,8 @@
     // T intersection: keep the existing continuous wall untouched.
     if(crossing.s>=-1e-8&&crossing.s<=1+1e-8){
      const towardA=dist(wall.a,p),towardB=dist(wall.b,p);
-     const adjust=towardA<=tolerance&&towardA<=towardB?{id:wall.id,end:'a',point:p}:
-      towardB<=tolerance?{id:wall.id,end:'b',point:p}:null;
+     const adjust=towardA<=tolerance&&towardA<=towardB&&towardB>1e-8?{id:wall.id,end:'a',point:p}:
+      towardB<=tolerance&&towardA>1e-8&&towardB<towardA?{id:wall.id,end:'b',point:p}:null;
      if(!best||gap<best.gap)best={gap,p,wall:adjust};
     }else if(crossing.s<0&&crossing.s>=-wallTol){
      // L: both nearest tips meet at the mathematical intersection.
