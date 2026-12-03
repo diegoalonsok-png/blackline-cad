@@ -263,20 +263,83 @@ requestAnimationFrame(requestResize);
  // Use the browser's genuine PWA installation prompt when available.
  let installPrompt=null,installing=false,installedThisPage=false;
  const isInstalled=()=>installedThisPage||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
- const installHelp=()=>{
-  const es=(document.documentElement.lang||navigator.language||'en').toLowerCase().startsWith('es');
-  const message=isInstalled()?(es?'CAD2D3D ya está abierto como aplicación instalada.':'CAD2D3D is already running as an installed app.'):
-   (es?'Instalá CAD2D3D desde el menú del navegador: Chrome o Edge → Instalar aplicación (o Aplicaciones → Instalar este sitio). En Safari compatible: Archivo → Agregar al Dock. Si no aparece la opción, usá un navegador compatible y actualizado. No hace falta descargar un instalador ni pagar.':
-   'Install CAD2D3D from your browser menu: Chrome or Edge → Install app (or Apps → Install this site). On supported Safari: File → Add to Dock. If unavailable, use a supported, up-to-date browser. No installer download or payment is required.');
-  window.alert(message);
+ /* Install sheet: how to install, in Spanish, English and Portuguese (no browser alert). */
+ const INSTALL_TEXT={
+  es:{tab:'Castellano',title:'Cómo instalar CAD2D3D',lead:'Usá el mismo CAD en su propia ventana, con su ícono, en Mac, Windows o Linux. Instalarlo es gratis.',
+   now:'Instalar ahora',installed:'CAD2D3D ya está abierto como aplicación instalada.',
+   o1:'Opción 1 · Desde el navegador (recomendada)',o1n:'Sin avisos de seguridad y se actualiza sola.',
+   o1s:['<b>Chrome (Windows o Mac):</b> ícono de instalar en la barra de direcciones, o menú ⋮ → Transmitir, guardar y compartir → <b>Instalar página como aplicación</b>.','<b>Edge (Windows):</b> menú ⋯ → Aplicaciones → <b>Instalar este sitio como aplicación</b>.','<b>Safari (macOS 14 o posterior):</b> menú Archivo → <b>Añadir al Dock</b>.'],
+   o2:'Opción 2 · Instalador de escritorio',o2n:'Elegí el archivo según tu equipo:',
+   rows:[['Mac con chip Apple (M1, M2, M3, M4…)','CAD2D3D-mac-arm64.dmg'],['Mac con procesador Intel','CAD2D3D-mac-intel.dmg'],['Windows 10 / 11 (64 bits)','CAD2D3D-windows-x64.exe'],['Linux (64 bits)','CAD2D3D-linux-x64.AppImage']],
+   dl:'Descargar instaladores',warn:'<b>Es normal un aviso la primera vez</b> (el instalador aún no tiene firma comercial). <b>Windows:</b> «Más información» → «Ejecutar de todos modos». <b>Mac:</b> Ajustes del Sistema → Privacidad y seguridad → «Abrir igualmente». No hace falta desactivar protecciones.',
+   acc:'Cuenta y prueba',accs:['Misma cuenta que en el sitio web, con tu correo y sin contraseñas.','En la app de escritorio te llega un correo con un <b>código de 8 cifras</b>: escribilo en la ventana de acceso.','<b>90 días con todo habilitado</b>; después seguís dibujando gratis o activás Pro desde el botón de planes.','Requiere conexión a internet. Tus dibujos siempre se pueden abrir y exportar.'],
+   guide:'Guía completa',close:'Cerrar',col:['Equipo','Archivo']},
+  en:{tab:'English',title:'How to install CAD2D3D',lead:'Use the same CAD in its own window, with its own icon, on Mac, Windows or Linux. Installing is free.',
+   now:'Install now',installed:'CAD2D3D is already running as an installed app.',
+   o1:'Option 1 · From your browser (recommended)',o1n:'No security warnings and it updates itself.',
+   o1s:['<b>Chrome (Windows or Mac):</b> install icon in the address bar, or menu ⋮ → Cast, save and share → <b>Install page as app</b>.','<b>Edge (Windows):</b> menu ⋯ → Apps → <b>Install this site as an app</b>.','<b>Safari (macOS 14 or later):</b> File menu → <b>Add to Dock</b>.'],
+   o2:'Option 2 · Desktop installer',o2n:'Choose the file for your computer:',
+   rows:[['Mac with Apple chip (M1, M2, M3, M4…)','CAD2D3D-mac-arm64.dmg'],['Mac with Intel processor','CAD2D3D-mac-intel.dmg'],['Windows 10 / 11 (64-bit)','CAD2D3D-windows-x64.exe'],['Linux (64-bit)','CAD2D3D-linux-x64.AppImage']],
+   dl:'Download installers',warn:'<b>A warning the first time is normal</b> (the installer is not commercially signed yet). <b>Windows:</b> “More info” → “Run anyway”. <b>Mac:</b> System Settings → Privacy & Security → “Open Anyway”. No need to turn off any protection.',
+   acc:'Account and trial',accs:['Same account as on the website, with your email and no passwords.','In the desktop app you get an email with an <b>8-digit code</b>: type it in the sign-in window.','<b>90 days with everything enabled</b>; then keep drawing for free or activate Pro from the plans button.','Internet connection required. Your drawings can always be opened and exported.'],
+   guide:'Full guide',close:'Close',col:['Computer','File']},
+  pt:{tab:'Português',title:'Como instalar o CAD2D3D',lead:'Use o mesmo CAD em sua própria janela, com seu ícone, no Mac, Windows ou Linux. A instalação é gratuita.',
+   now:'Instalar agora',installed:'O CAD2D3D já está aberto como aplicativo instalado.',
+   o1:'Opção 1 · Pelo navegador (recomendada)',o1n:'Sem avisos de segurança e se atualiza sozinho.',
+   o1s:['<b>Chrome (Windows ou Mac):</b> ícone de instalar na barra de endereços, ou menu ⋮ → Transmitir, salvar e compartilhar → <b>Instalar página como app</b>.','<b>Edge (Windows):</b> menu ⋯ → Aplicativos → <b>Instalar este site como um aplicativo</b>.','<b>Safari (macOS 14 ou posterior):</b> menu Arquivo → <b>Adicionar ao Dock</b>.'],
+   o2:'Opção 2 · Instalador para desktop',o2n:'Escolha o arquivo de acordo com o seu computador:',
+   rows:[['Mac com chip Apple (M1, M2, M3, M4…)','CAD2D3D-mac-arm64.dmg'],['Mac com processador Intel','CAD2D3D-mac-intel.dmg'],['Windows 10 / 11 (64 bits)','CAD2D3D-windows-x64.exe'],['Linux (64 bits)','CAD2D3D-linux-x64.AppImage']],
+   dl:'Baixar instaladores',warn:'<b>Um aviso na primeira vez é normal</b> (o instalador ainda não tem assinatura comercial). <b>Windows:</b> “Mais informações” → “Executar assim mesmo”. <b>Mac:</b> Ajustes do Sistema → Privacidade e Segurança → “Abrir Mesmo Assim”. Não é preciso desativar proteções.',
+   acc:'Conta e teste',accs:['Mesma conta do site, com seu e-mail e sem senhas.','No app para desktop você recebe um e-mail com um <b>código de 8 dígitos</b>: digite-o na janela de acesso.','<b>90 dias com tudo liberado</b>; depois continue desenhando grátis ou ative o Pro pelo botão de planos.','Requer conexão com a internet. Seus desenhos sempre podem ser abertos e exportados.'],
+   guide:'Guia completo',close:'Fechar',col:['Computador','Arquivo']}
  };
+ const installLang=()=>{
+  try{if(localStorage.getItem('cad2d-ui-language')==='pt')return 'pt';const a=localStorage.getItem('cad2d-alias-language');if(a==='es'||a==='en')return a;}catch(e){}
+  const l=(document.documentElement.lang||navigator.language||'en').toLowerCase();return l.startsWith('pt')?'pt':l.startsWith('es')?'es':'en';
+ };
+ const installHelp=(lang)=>{
+  document.getElementById('cadInstallSheet')?.remove();
+  const d=document.createElement('div');d.id='cadInstallSheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('data-no-cad-translate','');d.setAttribute('translate','no');d.className='notranslate';
+  if(!document.getElementById('cadInstallSheetCSS')){const st=document.createElement('style');st.id='cadInstallSheetCSS';st.textContent=
+   '#cadInstallSheet{position:fixed;inset:0;z-index:100000;background:#0009;display:grid;place-items:center;font:13px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}'+
+   '#cadInstallSheet .box{background:#141c24;color:#e5eef7;border:1px solid #4d6676;border-radius:14px;width:min(760px,94vw);max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 24px 60px #000a}'+
+   '#cadInstallSheet .top{display:flex;align-items:center;gap:8px;justify-content:space-between}#cadInstallSheet h2{margin:0;font-size:19px}#cadInstallSheet h3{margin:16px 0 4px;font-size:14px;color:#d3b47a}'+
+   '#cadInstallSheet .tabs{display:flex;gap:4px}#cadInstallSheet .tabs button,#cadInstallSheet .act{background:#1d2833;color:#e5eef7;border:1px solid #4d6676;border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}'+
+   '#cadInstallSheet .tabs button[aria-selected=true]{background:#d3b47a;color:#14191d;border-color:#d3b47a;font-weight:600}#cadInstallSheet .act.main{background:#d3b47a;color:#14191d;border-color:#d3b47a;font-weight:700;text-decoration:none;display:inline-block}'+
+   '#cadInstallSheet table{width:100%;border-collapse:collapse;margin:6px 0}#cadInstallSheet td,#cadInstallSheet th{text-align:left;padding:5px 6px;border-bottom:1px solid #2c3b47}#cadInstallSheet code{color:#bfe1f2}'+
+   '#cadInstallSheet .note{background:#1a242e;border:1px solid #34434c;border-radius:8px;padding:8px 10px;margin-top:8px}#cadInstallSheet ul{margin:4px 0;padding-left:20px}#cadInstallSheet .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}';
+   document.head.append(st);}
+  const paint=(L)=>{
+   const T=INSTALL_TEXT[L]||INSTALL_TEXT.en,li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+   d.innerHTML='<div class="box"><div class="top"><h2>'+T.title+'</h2><div class="tabs" role="tablist">'+
+    ['es','en','pt'].map(k=>'<button type="button" role="tab" data-l="'+k+'" aria-selected="'+(k===L)+'">'+INSTALL_TEXT[k].tab+'</button>').join('')+
+    '<button type="button" class="x" data-close aria-label="'+T.close+'">×</button></div></div>'+
+    '<p>'+(isInstalled()?'<b>'+T.installed+'</b>':T.lead)+'</p>'+
+    (!isInstalled()&&installPrompt?'<div class="row"><button type="button" class="act main" data-now>'+T.now+'</button></div>':'')+
+    '<h3>'+T.o1+'</h3><p style="margin:0">'+T.o1n+'</p>'+li(T.o1s)+
+    '<h3>'+T.o2+'</h3><p style="margin:0">'+T.o2n+'</p><table><tr><th>'+T.col[0]+'</th><th>'+T.col[1]+'</th></tr>'+T.rows.map(r=>'<tr><td>'+r[0]+'</td><td><code>'+r[1]+'</code></td></tr>').join('')+'</table>'+
+    '<div class="row"><a class="act main" target="_blank" rel="noopener" href="https://github.com/diegoalonsok-png/blackline-cad/releases/latest">'+T.dl+'</a></div>'+
+    '<div class="note">'+T.warn+'</div>'+
+    '<h3>'+T.acc+'</h3>'+li(T.accs)+
+    '<div class="row"><a class="act" target="_blank" rel="noopener" href="/instalar-cad.html">'+T.guide+'</a><button type="button" class="act" data-close>'+T.close+'</button></div></div>';
+  };
+  paint(lang||installLang());
+  d.addEventListener('click',e=>{
+   if(e.target===d||e.target.closest('[data-close]')){d.remove();return;}
+   const t=e.target.closest('[data-l]');if(t){paint(t.dataset.l);return;}
+   if(e.target.closest('[data-now]')){d.remove();window.CAD2D_INSTALL_APP(true);}
+  });
+  d.addEventListener('keydown',e=>{if(e.key==='Escape')d.remove();});
+  document.body.append(d);d.querySelector('.tabs button[aria-selected=true]')?.focus();
+ };
+ window.CAD2D_INSTALL_SHEET=installHelp;
  window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();installPrompt=event;
  });
  window.addEventListener('appinstalled',()=>{installPrompt=null;installedThisPage=true;});
- window.CAD2D_INSTALL_APP=async function(){
+ window.CAD2D_INSTALL_APP=async function(direct){
   if(installing)return;
-  if(isInstalled()||!installPrompt){installHelp();return;}
+  if(direct!==true||isInstalled()||!installPrompt){installHelp();return;}
   const prompt=installPrompt;installPrompt=null;installing=true;
   try{await prompt.prompt();const choice=await prompt.userChoice;if(choice?.outcome==='accepted')installedThisPage=true;}
   catch(error){console.warn('CAD installation prompt unavailable',error);installHelp();}
@@ -291,7 +354,7 @@ requestAnimationFrame(requestResize);
   let install=document.getElementById('cadDesktopInstall');
   if(!install){
    install=document.createElement('button');install.id='cadDesktopInstall';install.type='button';install.className='btn slim';
-   install.textContent='Install';install.title='Install CAD2D3D on your computer';
+   install.textContent='Install';install.title='Instalar · Install · Instalar CAD2D3D';
    install.style.cssText='flex:0 0 auto;white-space:nowrap;display:inline-flex!important;visibility:visible!important;align-items:center';
    install.addEventListener('click',()=>window.CAD2D_INSTALL_APP());
   }
