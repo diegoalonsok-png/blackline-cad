@@ -48,7 +48,8 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
   if(section==='TABLES'&&table==='BLOCK_RECORD'&&type==='BLOCK_RECORD'){const h=str(5,'');if(h)brNames.set(h.toUpperCase(),str(2,''));continue}
   if(section==='OBJECTS'&&type==='LAYOUT'){layoutRecs.push(record);continue}
   if(section==='OBJECTS'&&type==='ACAD_PROXY_OBJECT')issue('Objeto proxy auxiliar: propiedades originales no conservadas');
-  if(section==='OBJECTS'&&/^(?:ACAD_EVALUATION_GRAPH|BLOCK(?:[A-Z]+)?(?:PARAMETER|ACTION|GRIP|DEPENDENCY))$/.test(type))issue('Bloque dinámico DWG/DXF: lógica paramétrica original no conservada');
+  if(section==='OBJECTS'&&/^(?:ACAD_EVALUATION_GRAPH|ACDB_EVALUATION_GRAPH|ACDBASSOC[A-Z0-9_]*|BLOCK[A-Z0-9_]*(?:PARAMETER|ACTION|GRIP|DEPENDENCY|REPRESENTATION|LOOKUP|VISIBILITY)[A-Z0-9_]*)$/i.test(type))issue('Bloque dinámico DWG/DXF: lógica paramétrica original no conservada · '+type);
+  if(section==='OBJECTS'&&/^AEC(?:_|[A-Z])/i.test(type))issue('Registro AEC auxiliar no interpretado · '+type);
   if(section==='BLOCKS'){
    if(type==='BLOCK'){blockCount++;const flags=get(70,0),external=Boolean(flags&12);curBlock={name:str(2,''),base:P(get(10),get(20)),recs:[],external};if(external)issue('XREF externa: no se carga el archivo vinculado; solo geometría incluida en el DXF, si existe');blocksDef.set(curBlock.name,curBlock);continue}
    if(type==='ENDBLK'){curBlock=null;continue}
@@ -73,15 +74,16 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
  const cleanMText=s=>s.replace(/\\P/g,'\n').replace(/\\[A-Za-z][^;\\{}]*;/g,'').replace(/\\[LlOoKk]/g,'').replace(/[{}]/g,'').replace(/%%[cC]/g,'Ø').replace(/%%[dD]/g,'°').replace(/%%[pP]/g,'±').trim();
  const patMap={SOLID:'solid','AR-SAND':'sand',SAND:'sand',EARTH:'earth','AR-CONC':'concrete',GRAVEL:'sand',LINE:'single',ANGLE:'steel',NET:'grid',NET3:'net3',HONEY:'honey',BRICK:'masonry','AR-B816':'masonry','AR-BRSTD':'masonry',STEEL:'steel',CROSS:'cross',DASH:'single'};
  const patFor=n=>{n=String(n||'').toUpperCase().split(',')[0].replace(/_O$/,'');if(patMap[n])return patMap[n];const own=/^CAD2D_([A-Z0-9]+)$/.exec(n),HP=root.BlacklineHatchPatterns;if(own&&HP?.patterns?.[own[1].toLowerCase()])return own[1].toLowerCase();if(/^ANSI3[1-8]$/.test(n))return n.toLowerCase();return 'ansi31'};
- const silent=new Set(['VIEWPORT','SEQEND','VERTEX','3DSOLID','REGION','IMAGE','WIPEOUT','OLE2FRAME']);
+ const silent=new Set(['VIEWPORT','SEQEND','VERTEX']);
  const note=t=>unsupported.set(t,(unsupported.get(t)||0)+1);
  // --- Read one record in block-local coordinates ---
  function readRecord(type,record,recs,idx){
   const {get,str}=fields(record);
-  if(type==='ACAD_PROXY_ENTITY'){
+  if(type==='ACAD_PROXY_ENTITY'||/^AEC(?:_|[A-Z])/i.test(type)){
    const recovered=root.CAD2DProxy2D?.decode(record)||[];
-   note(recovered.length?'Objeto proxy de otra aplicación (representación gráfica parcial, sin propiedades AEC)':'Objeto proxy de otra aplicación (sin geometría recuperable)');
-   return recovered.length?recovered:null;
+   note((type==='ACAD_PROXY_ENTITY'?'Objeto proxy de otra aplicación':type)+(recovered.length?' (representación gráfica parcial, sin propiedades AEC)':' (sin geometría recuperable)'));
+   const handle=str(5,'').slice(0,32);
+   return recovered.length?recovered.map(e=>({...e,sourceProxy:{class:type,handle,geometryOnly:true}})):null;
   }
   if(type==='LINE')return{type:'line',a:P(get(10),get(20)),b:P(get(11),get(21))};
   if(type==='POINT'){const x=get(10),y=get(20);return Number.isFinite(x)&&Number.isFinite(y)?{type:'point',p:P(x,y)}:null}

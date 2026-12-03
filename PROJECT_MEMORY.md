@@ -80,3 +80,6 @@ Usar las referencias aportadas por el usuario como patrón de reproducción, sin
 - PR #412 pasó regresión 47214386584 y capacidad 47214386637; fusionado c7b0e07. PR #411 en main: 1117 aprobadas, 0 fallos, 2 omitidas.
 - Criterios Gemini y usuario incorporados en QA-PILOT-HOUSE-120M2.md. Fixture sintético 2×60 m²; no equivale a vivienda constructiva ni navegador E2E.
 - XREF: XBIND conserva capas individuales, handles vinculados a la definición exacta, protección frente a cambios de dibujo durante I/O, no confundir actualización pospuesta con versión cargada, atenuación 0 válida. DWGCOMPARE incluye dyn, preserveLayers y arq. Pruebas nuevas y CI pendientes en la revisión.
+
+## 2026-12-03 — DWG AEC / bloques dinámicos: recuperación y diagnóstico
+- PR #413 pasó regresión y capacidad, fusionado 5be1cb8. Nuevo cambio recupera arcos de gráficos proxy XY (incluidos 3 puntos) con procedencia, amplía diagnóstico AEC/objetos dinámicos, y distingue conversiones parciales en lotes. PURGE protege definiciones dyn. Matriz DWG-COMPATIBILITY.md. No cambia el WASM binario ni reconstruye semántica AEC o acciones DWG propietarias. Pruebas sintéticas agregadas, validación externa de DWG reales pendiente.
