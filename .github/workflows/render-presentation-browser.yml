@@ -1,0 +1,32 @@
+name: Render presentation browser capture
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['cad3d-lab.js','tools/interop/render_presentation_browser.cjs','.github/workflows/render-presentation-browser.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser
+        run: |
+          npm install --prefix /tmp/render-test playwright
+          /tmp/render-test/node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise actual CAD3D render and export
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/render-http.log 2>&1 &
+          NODE_PATH=/tmp/render-test/node_modules node tools/interop/render_presentation_browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-presentation-comparison
+          path: /tmp/render-presentation/
+          if-no-files-found: warn
+          retention-days: 7

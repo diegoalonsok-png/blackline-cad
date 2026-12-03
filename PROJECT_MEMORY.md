@@ -86,3 +86,6 @@ Usar las referencias aportadas por el usuario como patrón de reproducción, sin
 
 ## 2026-12-03 — Render: presentación de materiales
 Modo opcional Presentación en el mismo panel Render; iluminación ambiental procedural PMREM local, captura comparativa y exportación, restauración de escena/luz y recursos. Croquis sigue predeterminado y PyTorch beta no se reemplaza. Pruebas aisladas; no se afirma calidad visual sin inspección WebGL.
+
+## 2026-12-03 — Presentación v2
+PR #415 fusionado 3bfc95e con ocho workflows aprobados. Iteración siguiente añade tres ambientes de reflexión procedural, exposición EV, resolución hasta 3840 px de lado mayor (límite 8.29 MP y GPU), controles visibles y prevención de exportación obsoleta tras fallo. Se añade prueba navegador real con fixture original y capturas; resultados visuales pendientes.

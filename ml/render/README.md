@@ -34,3 +34,6 @@ Decisión del titular: Render captura la imagen básica de cámara y aplica auto
 
 ## Modo Presentación · 03/12/2026
 Opción adicional en Render artístico: compara la captura original con una captura WebGL de materiales iluminados por un entorno procedural de estudio (PMREM, tres fuentes amplias, mundo Z-up). El entorno se genera localmente y se restaura tras la captura; no cambia la geometría ni los materiales guardados. Reduce el relleno plano durante la captura; conserva el sol configurado. Exporta PNG/JPG/PDF a la resolución de captura. Si no hay WebGL/PMREM muestra y etiqueta la captura original. El modo croquis predeterminado y las betas PyTorch siguen disponibles. No es path tracing, no es un modelo neuronal nuevo ni se ha certificado fotorrealismo. Requiere comparación visual en navegador real.
+
+## Presentación v2
+Controles independientes de luz ambiental (estudio, cubierta, cálida), exposición ±1 EV y resolución 1920/2560/3840 px lado mayor; conserva proporción y limita a 8.29 MP y capacidades WebGL. Los presets afectan el entorno de reflexión, no cambian el sol ni garantizan cielo físico. No se exporta una captura anterior tras fallo. Nuevo smoke test Chromium/SwiftShader con modelo original y comparación PNG; no constituye evaluación humana de fotorrealismo.
