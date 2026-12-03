@@ -5683,7 +5683,7 @@ function cadCompareModels(current,previous){
  return new Promise((resolve,reject)=>{
   let worker,timer,done=false;
   const finish=(error,result)=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();error?reject(Error(error)):resolve(result)};
-  try{worker=new Worker(new URL('cad-model-compare-worker.js?v=20261203-compare-v2',document.baseURI));
+  try{worker=new Worker(new URL('cad-model-compare-worker.js?v=20261203-compare-v3',document.baseURI));
    timer=setTimeout(()=>finish('Tiempo límite de comparación; planos conservados'),60000);
    worker.onmessage=e=>finish(e.data?.error||(!e.data?.result?'Respuesta inválida':null),e.data?.result);
    worker.onerror=e=>finish(e.message||'No se pudo iniciar la comparación');
@@ -9469,6 +9469,9 @@ window.cadShowPalettes=cadShowPalettes;window.cadResetInterface=cadResetInterfac
    y, al volver a la ventana, recarga solo las referencias cuyo archivo cambió. */
 let cadXrefFade=.6;
 const cadXrefHandles=new Map();
+// A file handle belongs to the exact attached definition, never to another drawing with the same name.
+function cadXrefHandle(key,def){const entry=cadXrefHandles.get(key);return entry?.def===def?entry.handle:null;}
+function cadXrefRememberHandle(key,handle){if(handle)cadXrefHandles.set(key,{handle,def:state.blocks[key]});else cadXrefHandles.delete(key);}
 const cadXrefSafe=n=>String(n||'REFX').replace(/\.(dxf|dwg)$/i,'').replace(/[<>\/\\":;?*|=`,]/g,'_').slice(0,60)||'REFX';
 async function cadXrefRead(file){
  let txt;
@@ -9501,11 +9504,12 @@ async function cadXrefAttach(){
  return cadXrefAttachFile(file,handle);
 }
 async function cadXrefAttachFile(file,handle){
- const name=cadXrefSafe(file.name);
+ const name=cadXrefSafe(file.name),blocks=state.blocks,expected=blocks['REFX:'+name];
  if(state.blocks['REFX:'+name]&&!window.confirm('Ya hay una referencia «'+name+'». ¿Reemplazarla con este archivo?'))return;
  let parsed;try{toast('Leyendo '+file.name+'…');parsed=await cadXrefRead(file)}catch(e){return alert('No se pudo vincular '+file.name+': '+e.message)}
+ if(state.blocks!==blocks||state.blocks['REFX:'+name]!==expected)return toast('El dibujo o la referencia cambió durante la lectura; repetí REFX.');
  saveHistory();
- const key=cadXrefApply(name,parsed,file);if(handle)cadXrefHandles.set(key,handle);else cadXrefHandles.delete(key);
+ const key=cadXrefApply(name,parsed,file);cadXrefRememberHandle(key,handle);
  if(!state.entities.some(e=>e.type==='blockRef'&&e.blockName===key)){
   const layer=(state.layers.find(l=>l.name==='XREF')||(state.layers.push({id:'xref',name:'XREF',color:'#9aa7b0',visible:true,locked:false,width:.18}),state.layers.at(-1))).id;
   state.entities.push({id:state.nextId++,type:'blockRef',blockName:key,p:P(0,0),scale:1,rotation:0,layer,xref:true});
@@ -9519,7 +9523,7 @@ async function cadXrefReload(only,quiet){
  let n=0;
  for(const key of keys){
   const def=state.blocks[key];if(!def?.xref)continue;
-  let file=null,h=cadXrefHandles.get(key);
+  let file=null,h=cadXrefHandle(key,def);
   if(def.xref?.cloudId){try{if(await cadXrefLoadCloud(def.xref.cloudId,key.slice(5),true))n++}catch(e){if(!quiet)toast('No se pudo recargar '+key.slice(5)+': '+e.message)}continue}
   try{
    if(h){if((await h.queryPermission?.({mode:'read'}))==='prompt'&&!quiet)await h.requestPermission({mode:'read'});file=await h.getFile()}
@@ -9532,7 +9536,7 @@ async function cadXrefReload(only,quiet){
    // A detach, bind, replacement or drawing switch during file I/O invalidates this reload.
    if(state.blocks[key]!==def)continue;
    saveHistory();cadXrefApply(key.slice(5),parsed,file);
-   if(h)cadXrefHandles.set(key,h);else cadXrefHandles.delete(key);
+   cadXrefRememberHandle(key,h);
    n++;
   }catch(e){if(!quiet)toast('No se pudo recargar '+key.slice(5)+': '+e.message)}
  }
@@ -9549,7 +9553,7 @@ function cadXrefDetach(){
 function cadXrefBind(){
  const keys=cadXrefSelectedKeys();if(!keys.length)return toast('Seleccioná la referencia externa que querés unir al dibujo');
  saveHistory();
- for(const key of keys){const nk=key.slice(5);let name=nk,i=2;while(state.blocks[name])name=nk+'_'+i++;state.blocks[name]={...state.blocks[key],name};delete state.blocks[name].xref;delete state.blocks[key];cadXrefHandles.delete(key);
+ for(const key of keys){const nk=key.slice(5);let name=nk,i=2;while(state.blocks[name])name=nk+'_'+i++;state.blocks[name]={...state.blocks[key],name,preserveLayers:true};delete state.blocks[name].xref;delete state.blocks[key];cadXrefHandles.delete(key);
   for(const e of state.entities)if(e.type==='blockRef'&&e.blockName===key){e.blockName=name;delete e.xref}}
  renderBlockLibrary?.();updateAll();toast('Referencia unida al dibujo como bloque normal');
 }
@@ -9561,14 +9565,15 @@ const cadApiBase=()=>{try{return new URL((window.CAD2D_AUTH_CONFIG||{}).statusUr
 async function cadApi(path){const b=cadApiBase();if(!b)throw Error('la nube no está configurada');const r=await fetch(b+path,{credentials:'include',headers:{accept:'application/json'}});const j=await r.json().catch(()=>({}));if(r.status===401)throw Error('iniciá sesión (Account) para usar la nube');if(!r.ok)throw Error(j.error||('HTTP '+r.status));return j}
 function cadFlattenProject(proj){const saved=state.blocks;state.blocks=proj.blocks||{};try{const out=[];const walk=(list,d)=>{for(const e of list||[]){if(e.type==='blockRef'){if(d<8)walk(blockChildren(e),d+1)}else out.push(e)}};walk(proj.entities,0);return out}finally{state.blocks=saved}}
 async function cadXrefLoadCloud(id,name,isReload){
- const expected=isReload?state.blocks['REFX:'+cadXrefSafe(name)]:null;
+ const blocks=state.blocks,expected=state.blocks['REFX:'+cadXrefSafe(name)];
  if(isReload&&(!expected?.xref||expected.xref.cloudId!==id))return false;
  const j=await cadApi('/api/xref/projects/'+encodeURIComponent(id));
- if(isReload&&state.blocks['REFX:'+cadXrefSafe(name)]!==expected)return false;
+ if(state.blocks!==blocks||state.blocks['REFX:'+cadXrefSafe(name)]!==expected)return false;
  let proj;try{proj=JSON.parse(j.data)}catch(e){throw Error('proyecto ilegible')}
  const parsed={entities:cadFlattenProject(proj),layers:proj.layers||[],unitCode:{in:1,ft:2,mi:3,mm:4,cm:5,m:6,km:7,yd:10}[proj.unit]||0};
  if(!parsed.entities.length)throw Error('el proyecto no tiene objetos');
- const nm=cadXrefSafe(name||j.name);saveHistory();
+ const nm=cadXrefSafe(name||j.name);if(!isReload&&state.blocks['REFX:'+nm]&&!window.confirm('Ya existe la referencia «'+nm+'». ¿Reemplazarla?'))return false;
+ saveHistory();
  const key=cadXrefApply(nm,parsed,{name:'☁ '+j.name,lastModified:j.updatedAt});
  Object.assign(state.blocks[key].xref,{cloudId:id,updatedAt:j.updatedAt,cloudName:j.name});
  if(!isReload&&!state.entities.some(e=>e.type==='blockRef'&&e.blockName===key)){
@@ -9598,10 +9603,10 @@ async function cadXrefAttachCloud(){
 setInterval(async()=>{
  if(document.hidden)return;const refs=Object.entries(state.blocks||{}).filter(([,d])=>d?.xref?.cloudId);if(!refs.length)return;
  let j;try{j=await cadApi('/api/xref/stamps?ids='+refs.map(([,d])=>d.xref.cloudId).join(','))}catch(e){return}
- const changed=refs.filter(([,d])=>(j.stamps||{})[d.xref.cloudId]>d.xref.updatedAt);if(!changed.length)return;
+ const changed=refs.filter(([key,d])=>state.blocks[key]===d&&(j.stamps||{})[d.xref.cloudId]>d.xref.updatedAt);if(!changed.length)return;
  let bn=document.getElementById('cadXrefBanner');if(!bn){bn=document.createElement('div');bn.id='cadXrefBanner';bn.setAttribute('role','status');bn.style.cssText='position:fixed;right:18px;bottom:96px;z-index:9300;background:#1e2f3a;color:#e5eef7;border:1px solid #6f9fb8;border-radius:12px;padding:10px 12px;font:13px system-ui;box-shadow:0 10px 30px #0008;display:flex;gap:10px;align-items:center';document.body.append(bn)}
  bn.innerHTML='<span>☁ Cambió '+changed.map(([k])=>'«'+escapeHTML(k.slice(5))+'»').join(', ')+'</span><button class="btn primary" data-r>Recargar</button><button class="btn" data-l>Después</button>';
- bn.onclick=e=>{if(e.target.closest('[data-r]')){bn.remove();cadXrefReload(changed.map(([k])=>k),true)}else if(e.target.closest('[data-l]')){bn.remove();for(const [,d] of changed)d.xref.updatedAt=j.stamps[d.xref.cloudId]}};
+ bn.onclick=e=>{if(e.target.closest('[data-r]')){bn.remove();cadXrefReload(changed.map(([k])=>k),true)}else if(e.target.closest('[data-l]')){bn.remove();/* Deferred is not loaded: preserve the real loaded revision. */}};
 },60000);
 {const X=window.CAD2D_EXTENSIONS=window.CAD2D_EXTENSIONS||{commands:{},context:[],overlays:[],ribbon:{}};X.commands=X.commands||{};for(const k of ['REFXNUBE','XREFNUBE','XREFCLOUD','XATTACHCLOUD'])X.commands[k]=()=>cadXrefAttachCloud()}
 window.CAD2D_XREF=Object.freeze({attachCloud:()=>cadXrefAttachCloud(),attachFile:(f,h)=>cadXrefAttachFile(f,h),reload:k=>cadXrefReload(k),detach:()=>cadXrefDetach(),bind:()=>cadXrefBind()});
@@ -9610,7 +9615,7 @@ window.CAD2D_XREF=Object.freeze({attachCloud:()=>cadXrefAttachCloud(),attachFile
  for(const k of['XRELOAD','XRECARGAR','RECARGARREFX'])X.commands[k]=()=>cadXrefReload(cadXrefSelectedKeys().length?cadXrefSelectedKeys():null);
  for(const k of['XDETACH','DESENLAZARREFX','QUITARREFX'])X.commands[k]=()=>cadXrefDetach();
  for(const k of['XBIND','UNIRREFX','BINDREFX'])X.commands[k]=()=>cadXrefBind();
- for(const k of['XFADE','ATENUARREFX'])X.commands[k]=()=>{const v=window.prompt('Atenuación de referencias externas (0 = invisible, 100 = normal):',String(Math.round(cadXrefFade*100)));if(v===null)return;cadXrefFade=Math.max(.05,Math.min(1,(Number(v)||60)/100));schedule()};
+ for(const k of['XFADE','ATENUARREFX'])X.commands[k]=()=>{const v=window.prompt('Atenuación de referencias externas (0 = invisible, 100 = normal):',String(Math.round(cadXrefFade*100)));if(v===null)return;if(!v.trim()||!Number.isFinite(Number(v)))return;cadXrefFade=Math.max(0,Math.min(1,Number(v)/100));schedule()};
  X.context.push(({item,active,count})=>{if(active||!count||!cadXrefSelectedKeys().length)return [];return [item('Recargar referencia externa · XRECARGAR',()=>cadXrefReload(cadXrefSelectedKeys())),item('Unir al dibujo · UNIRREFX',()=>cadXrefBind()),item('Quitar referencia · DESENLAZARREFX',()=>cadXrefDetach())]});
 }
 window.addEventListener('load',()=>{const b=$('resetWorkspace');if(!b)return;b.onclick=e=>{e?.preventDefault?.();cadResetInterface()};b.textContent='Restablecer interfaz';b.title='Vuelve a mostrar todas las paletas y barras y reacomoda las ventanas, sin tocar el dibujo (RESTABLECERINTERFAZ)'});
@@ -13437,7 +13442,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script src="cad-arq-pro.js?v=20261129-last-suite1"></script>
 <script src="cad-dxf-proxy-2d.js?v=20261123-aec-v1"></script>
 <script src="cad-dxf-parser.js?v=20261126-layouts7"></script>
-<script src="cad-model-compare.js?v=20261203-compare-v2"></script>
+<script src="cad-model-compare.js?v=20261203-compare-v3"></script>
 <script src="cad-dwg-batch.js?v=20261203-batch-v3"></script>
 <script src="cad-comandos-plus.js?v=20261127-bim-tools6"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>

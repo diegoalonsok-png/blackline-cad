@@ -75,3 +75,8 @@ Usar las referencias aportadas por el usuario como patrón de reproducción, sin
 - Restricciones analíticas verifican longitud, dirección y tangencia realmente representadas tras operar con coordenadas grandes; rechazan pérdida de precisión en vez de modificar el plano con un resultado incorrecto. No amplía el solver a grafos globales.
 - Conversión local por lotes conserva todos los archivos compatibles aun con nombre/tamaño iguales, asigna nombres de salida únicos, registra omitidos/pendientes y restaura controles al terminar. No modifica el motor DWG/WASM.
 - Ajuste conservador de puntas de muros cortos; siete casos nuevos, CI pendiente al crear la revisión.
+
+## 2026-12-03 — Auditoría piloto XREF / bloques
+- PR #412 pasó regresión 47214386584 y capacidad 47214386637; fusionado c7b0e07. PR #411 en main: 1117 aprobadas, 0 fallos, 2 omitidas.
+- Criterios Gemini y usuario incorporados en QA-PILOT-HOUSE-120M2.md. Fixture sintético 2×60 m²; no equivale a vivienda constructiva ni navegador E2E.
+- XREF: XBIND conserva capas individuales, handles vinculados a la definición exacta, protección frente a cambios de dibujo durante I/O, no confundir actualización pospuesta con versión cargada, atenuación 0 válida. DWGCOMPARE incluye dyn, preserveLayers y arq. Pruebas nuevas y CI pendientes en la revisión.
