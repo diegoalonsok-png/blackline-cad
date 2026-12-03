@@ -2879,7 +2879,7 @@ async function cad3dImportIFCWeb(buffer,fileName){
 }
 /* Static 3D Studio binary meshes; local import, no external dependencies. */
 function cad3dParse3DS(buffer,name){
- var dv=new DataView(buffer),verts=[],faces=[],objects=0;
+ var dv=new DataView(buffer),objects=[],mats={},total=0,nverts=0;
  function chunk(at,end){
   if(at+6>end)throw Error('Cabecera 3DS incompleta');
   var id=dv.getUint16(at,true),length=dv.getUint32(at+2,true);
@@ -2887,37 +2887,195 @@ function cad3dParse3DS(buffer,name){
   return {id:id,start:at+6,end:at+length};
  }
  function children(start,end,visit){for(var at=start;at<end;){var c=chunk(at,end);visit(c);at=c.end;}}
- function mesh(c){
-  var points=null,indices=null;
+ function cstr(at,end){var s='';while(at<end&&dv.getUint8(at)!==0)s+=String.fromCharCode(dv.getUint8(at++));if(at>=end)throw Error('Nombre 3DS truncado');return {s:s,next:at+1};}
+ function colour(c){var out=null;children(c.start,c.end,function(k){if((k.id===0x0011||k.id===0x0012)&&k.start+3<=k.end)out=(dv.getUint8(k.start)<<16)|(dv.getUint8(k.start+1)<<8)|dv.getUint8(k.start+2);else if((k.id===0x0010||k.id===0x0013)&&k.start+12<=k.end&&out==null)out=(Math.round(dv.getFloat32(k.start,true)*255)<<16)|(Math.round(dv.getFloat32(k.start+4,true)*255)<<8)|Math.round(dv.getFloat32(k.start+8,true)*255);});return out;}
+ function mesh(c,objName){
+  var points=null,indices=null,groups=[];
   children(c.start,c.end,function(part){
    var at=part.start;if(part.id!==0x4110&&part.id!==0x4120)return;
    if(at+2>part.end)throw Error('Malla 3DS incompleta');
    var n=dv.getUint16(at,true);at+=2;
    if(part.id===0x4110){
-    if(at+n*12>part.end||verts.length+n>400000)throw Error('Vértices 3DS inválidos o excesivos');
+    if(at+n*12>part.end||nverts+n>400000)throw Error('Vértices 3DS inválidos o excesivos');nverts+=n;
     points=[];for(var i=0;i<n;i++,at+=12){var v=[dv.getFloat32(at,true),dv.getFloat32(at+4,true),dv.getFloat32(at+8,true)];if(!v.every(Number.isFinite))throw Error('Coordenadas 3DS inválidas');points.push(v);}
    }else{
-    if(at+n*8>part.end||faces.length+n>120000)throw Error('Caras 3DS inválidas o excesivas');
+    if(at+n*8>part.end||total+n>120000)throw Error('Caras 3DS inválidas o excesivas');total+=n;
     indices=[];for(var i=0;i<n;i++,at+=8)indices.push([dv.getUint16(at,true),dv.getUint16(at+2,true),dv.getUint16(at+4,true)]);
+    if(at<part.end)children(at,part.end,function(g){if(g.id!==0x4130)return;var nm=cstr(g.start,g.end),k=dv.getUint16(nm.next,true),list=[];for(var j=0;j<k&&nm.next+2+j*2+2<=g.end;j++)list.push(dv.getUint16(nm.next+2+j*2,true));groups.push({mat:nm.s,faces:list});});
    }
   });
   if(!points||!indices||!indices.length)return;
   if(indices.some(f=>f.some(i=>i>=points.length)))throw Error('Índice de cara 3DS inválido');
-  var base=verts.length;points.forEach(v=>verts.push(v));indices.forEach(f=>faces.push(f.map(i=>base+i)));objects++;
+  if(!groups.length)groups=[{mat:null,faces:indices.map((_,i)=>i)}];
+  groups.forEach(function(g){var faces=g.faces.filter(i=>i<indices.length).map(i=>indices[i]);if(faces.length)objects.push({name:objName,vertices:points,faces:faces,color:g.mat!=null&&mats[g.mat]!=null?mats[g.mat]:null});});
  }
  var main=chunk(0,dv.byteLength);if(main.id!==0x4d4d)throw Error('Cabecera 3DS inválida');
  children(main.start,main.end,function(c){
   if(c.id!==0x3d3d)return;
   children(c.start,c.end,function(o){
+   if(o.id===0xAFFF){var mname=null,col=null;children(o.start,o.end,function(m){if(m.id===0xA000)mname=cstr(m.start,m.end).s;if(m.id===0xA020)col=colour(m);});if(mname!=null)mats[mname]=col;return;}
    if(o.id!==0x4000)return;
-   var at=o.start;while(at<o.end&&dv.getUint8(at)!==0)at++;
-   if(at>=o.end)throw Error('Nombre de objeto 3DS truncado');
-   children(at+1,o.end,function(m){if(m.id===0x4100)mesh(m);});
+   var nm=cstr(o.start,o.end);
+   children(nm.next,o.end,function(m){if(m.id===0x4100)mesh(m,nm.s);});
   });
  });
- if(!objects)throw Error('El archivo 3DS no contiene mallas estáticas válidas');
- // Static Z-up vertex positions only; no keyframe transforms, original materials or textures.
- cad3dImportTriangles(verts,faces,name);
+ if(!objects.length)throw Error('El archivo 3DS no contiene mallas estáticas válidas');
+ // Static Z-up vertex positions; keyframe transforms and textures are not part of this import.
+ if(objects.length===1)return cad3dImportTriangles(objects[0].vertices,objects[0].faces,name);
+ cad3dImportObjects(objects,name);
+}
+/* COLLADA (.dae, SketchUp, 3ds Max, Blender): geometries, nested nodes / instance_node, transforms,
+   material colours, unit and up axis. */
+function cad3dParseDAE(textContent,name){
+ const doc=new DOMParser().parseFromString(textContent,'application/xml');
+ if(doc.querySelector('parsererror'))throw Error('DAE: XML inválido');
+ const byId=new Map();doc.querySelectorAll('[id]').forEach(e=>byId.set(e.getAttribute('id'),e));
+ const ref=u=>byId.get(String(u||'').replace(/^#/,''));
+ const meter=Number(doc.querySelector('asset > unit')?.getAttribute('meter'))||1,up=(doc.querySelector('asset > up_axis')?.textContent||'Y_UP').trim();
+ const nums=t=>String(t||'').trim().split(/\s+/).filter(Boolean).map(Number);
+ const mul=(A,B)=>{const C=new Array(16).fill(0);for(let r=0;r<4;r++)for(let c=0;c<4;c++)for(let k=0;k<4;k++)C[r*4+c]+=A[r*4+k]*B[k*4+c];return C;};
+ const I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+ function nodeMatrix(n){let M=I;for(const t of n.children){const v=nums(t.textContent);let X=null;
+  if(t.localName==='matrix'&&v.length===16)X=v;
+  else if(t.localName==='translate'&&v.length===3)X=[1,0,0,v[0],0,1,0,v[1],0,0,1,v[2],0,0,0,1];
+  else if(t.localName==='scale'&&v.length===3)X=[v[0],0,0,0,0,v[1],0,0,0,0,v[2],0,0,0,0,1];
+  else if(t.localName==='rotate'&&v.length===4){const l=Math.hypot(v[0],v[1],v[2])||1,[x,y,z]=[v[0]/l,v[1]/l,v[2]/l],a=v[3]*Math.PI/180,c=Math.cos(a),s=Math.sin(a),k=1-c;X=[c+x*x*k,x*y*k-z*s,x*z*k+y*s,0,y*x*k+z*s,c+y*y*k,y*z*k-x*s,0,z*x*k-y*s,z*y*k+x*s,c+z*z*k,0,0,0,0,1];}
+  if(X)M=mul(M,X);}return M;}
+ function effectColor(matId){const m=ref(matId);const fx=ref(m?.querySelector('instance_effect')?.getAttribute('url'));const c=fx?.querySelector('diffuse color');if(!c)return null;const v=nums(c.textContent);return v.length>=3?(Math.round(v[0]*255)<<16)|(Math.round(v[1]*255)<<8)|Math.round(v[2]*255):null;}
+ const objects=[];let total=0;
+ function emit(geom,M,nodeName,binds){
+  const mesh=geom?.querySelector(':scope > mesh');if(!mesh)return;
+  const vtx=mesh.querySelector(':scope > vertices'),posSrc=ref(vtx?.querySelector('input[semantic="POSITION"]')?.getAttribute('source'));
+  const arr=nums(posSrc?.querySelector('float_array')?.textContent),stride=Number(posSrc?.querySelector('accessor')?.getAttribute('stride'))||3;
+  const pts=[];for(let i=0;i+2<arr.length;i+=stride){const x=arr[i],y=arr[i+1],z=arr[i+2];let X=M[0]*x+M[1]*y+M[2]*z+M[3],Y=M[4]*x+M[5]*y+M[6]*z+M[7],Z=M[8]*x+M[9]*y+M[10]*z+M[11];X*=meter;Y*=meter;Z*=meter;pts.push(up==='Y_UP'?[X,-Z,Y]:up==='X_UP'?[Y,Z,X]:[X,Y,Z]);}
+  mesh.querySelectorAll(':scope > triangles, :scope > polylist, :scope > polygons').forEach(prim=>{
+   const inputs=[...prim.querySelectorAll(':scope > input')],off=Number(inputs.find(i=>i.getAttribute('semantic')==='VERTEX')?.getAttribute('offset')||0),sz=Math.max(1,...inputs.map(i=>Number(i.getAttribute('offset')||0)+1));
+   const faces=[],counts=prim.localName==='polylist'?nums(prim.querySelector('vcount')?.textContent):null;
+   const ps=prim.localName==='polygons'?[...prim.querySelectorAll(':scope > p')].map(p=>nums(p.textContent)):[nums(prim.querySelector(':scope > p')?.textContent)];
+   for(const p of ps){
+    if(prim.localName==='triangles'){for(let i=0;i+3*sz-1<p.length;i+=3*sz)faces.push([p[i+off],p[i+sz+off],p[i+2*sz+off]]);}
+    else if(counts){let at=0;for(const n of counts){const f=[];for(let k=0;k<n;k++)f.push(p[(at+k)*sz+off]);at+=n;faces.push(f);}}
+    else{const f=[];for(let i=off;i<p.length;i+=sz)f.push(p[i]);faces.push(f);}
+   }
+   total+=faces.reduce((t,f)=>t+Math.max(0,f.length-2),0);if(total>120000)throw Error('DAE supera 120.000 triángulos');
+   const sym=prim.getAttribute('material'),target=binds.get(sym)||sym;
+   objects.push({name:nodeName||geom.getAttribute('name')||'Objeto',vertices:pts,faces,color:effectColor(target)});
+  });
+ }
+ function walk(n,P,depth){
+  if(depth>64)return;const M=mul(P,nodeMatrix(n)),nm=n.getAttribute('name')||n.getAttribute('id');
+  for(const ig of n.querySelectorAll(':scope > instance_geometry')){const binds=new Map();ig.querySelectorAll('instance_material').forEach(im=>binds.set(im.getAttribute('symbol'),im.getAttribute('target')));emit(ref(ig.getAttribute('url')),M,nm,binds);}
+  for(const inst of n.querySelectorAll(':scope > instance_node')){const t=ref(inst.getAttribute('url'));if(t)walk(t,M,depth+1);}
+  for(const c of n.querySelectorAll(':scope > node'))walk(c,M,depth+1);
+ }
+ const scene=ref(doc.querySelector('scene > instance_visual_scene')?.getAttribute('url'))||doc.querySelector('visual_scene');
+ if(!scene)throw Error('DAE sin escena visual');
+ scene.querySelectorAll(':scope > node').forEach(n=>walk(n,I,0));
+ if(!objects.length)throw Error('DAE sin geometría');
+ if(objects.length===1)return cad3dImportTriangles(objects[0].vertices,objects[0].faces,name);
+ cad3dImportObjects(objects,name);
+}
+/* DXF 3D (3DFACE, polyface mesh): one object per layer and colour, file units → metres. */
+function cad3dParseDXF3D(textContent,name){
+ const L=textContent.split(/\r?\n/),pairs=[];for(let i=0;i+1<L.length;i+=2)pairs.push([parseInt(L[i].trim(),10),L[i+1].replace(/\s+$/,'')]);
+ const unitsCode={1:.0254,2:.3048,4:.001,5:.01,6:1};let scale=1;
+ for(let i=0;i<pairs.length;i++)if(pairs[i][0]===9&&pairs[i][1]==='$INSUNITS'&&pairs[i+1])scale=unitsCode[parseInt(pairs[i+1][1],10)]||1;
+ const ACI={1:0xff0000,2:0xffff00,3:0x00ff00,4:0x00ffff,5:0x0000ff,6:0xff00ff,7:0xb4b4b4,8:0x808080,9:0xc0c0c0,30:0xff7f00,42:0x996633,96:0x339933,250:0x333333,251:0x505050,252:0x696969,253:0x828282,254:0xbebebe};
+ const groups=new Map();let total=0,i=pairs.findIndex(p=>p[0]===2&&p[1]==='ENTITIES');if(i<0)throw Error('DXF sin sección ENTITIES');
+ const read=start=>{const e={};let j=start+1;for(;j<pairs.length&&pairs[j][0]!==0;j++){const [c,v]=pairs[j];if(e[c]===undefined)e[c]=v;}return {e,next:j};};
+ const group=e=>{const layer=e[8]||'0',col=e[420]!=null?parseInt(e[420],10):ACI[parseInt(e[62],10)]??null,k=layer+'|'+col;if(!groups.has(k))groups.set(k,{name:layer,vertices:[],faces:[],color:col});return groups.get(k);};
+ const P=(e,a,b,c)=>[+e[a]*scale,+e[b]*scale,+(e[c]??0)*scale];
+ for(i=i+1;i<pairs.length;){
+  if(pairs[i][0]!==0){i++;continue;}const t=pairs[i][1];if(t==='ENDSEC')break;
+  const {e,next}=read(i);
+  if(t==='3DFACE'){const g=group(e),pts=[P(e,10,20,30),P(e,11,21,31),P(e,12,22,32),P(e,13,23,33)];if(pts.flat().every(Number.isFinite)){const b=g.vertices.length;g.vertices.push(...pts);const same=pts[2].every((v,k)=>Math.abs(v-pts[3][k])<1e-12);g.faces.push(same?[b,b+1,b+2]:[b,b+1,b+2,b+3]);total+=same?1:2;}i=next;}
+  else if(t==='POLYLINE'&&(parseInt(e[70]||0,10)&64)){
+   const g=group(e),verts=[],faces=[];let j=next;
+   while(j<pairs.length&&!(pairs[j][0]===0&&pairs[j][1]==='SEQEND')){if(pairs[j][0]===0&&pairs[j][1]==='VERTEX'){const r=read(j),f=parseInt(r.e[70]||0,10);if(f&128&&!(f&64)){const ix=[71,72,73,74].map(c=>Math.abs(parseInt(r.e[c]||0,10))).filter(v=>v>0).map(v=>v-1);if(ix.length>=3)faces.push(ix);}else verts.push(P(r.e,10,20,30));j=r.next;}else j++;}
+   const b=g.vertices.length;g.vertices.push(...verts);for(const f of faces){if(f.every(v=>v<verts.length)){g.faces.push(f.map(v=>v+b));total+=f.length-2;}}
+   i=j+1;
+  }else i=next;
+  if(total>120000)throw Error('DXF supera 120.000 triángulos');
+ }
+ const objects=[...groups.values()].filter(g=>g.faces.length);
+ if(!objects.length)throw Error('El DXF no contiene caras 3D ni mallas (3DFACE / polyface). Para planos 2D usá «Importar DWG / DXF».');
+ if(objects.length===1)return cad3dImportTriangles(objects[0].vertices,objects[0].faces,name);
+ cad3dImportObjects(objects,name);
+}
+/* FBX 7 binary (3ds Max default) and ASCII: geometry, model hierarchy with Lcl transforms,
+   material diffuse colours, up axis and unit scale. Compressed arrays use the browser's deflate stream. */
+async function cad3dParseFBX(buffer,name){
+ const u8=new Uint8Array(buffer),head=new TextDecoder().decode(u8.subarray(0,20));let root;
+ const inflate=async bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+ if(head.startsWith('Kaydara FBX Binary')){
+  const dv=new DataView(buffer),version=dv.getUint32(23,true),big=version>=7500,hl=big?25:13;
+  async function prop(at){const t=String.fromCharCode(u8[at]);at++;
+   const arr=async(size,read)=>{const n=dv.getUint32(at,true),encd=dv.getUint32(at+4,true),len=dv.getUint32(at+8,true);at+=12;if(n>3e6)throw Error('FBX: matriz demasiado grande');let d=new DataView(buffer,at,len);if(encd===1)d=new DataView(await inflate(u8.subarray(at,at+len)));at+=len;const o=new Array(n);for(let i=0;i<n;i++)o[i]=read(d,i*size);return o;};
+   switch(t){case 'Y':return [dv.getInt16(at,true),at+2];case 'C':return [!!u8[at],at+1];case 'I':return [dv.getInt32(at,true),at+4];case 'F':return [dv.getFloat32(at,true),at+4];case 'D':return [dv.getFloat64(at,true),at+8];case 'L':return [Number(dv.getBigInt64(at,true)),at+8];
+    case 'f':{const v=await arr(4,(d,o)=>d.getFloat32(o,true));return [v,at];}case 'd':{const v=await arr(8,(d,o)=>d.getFloat64(o,true));return [v,at];}case 'i':{const v=await arr(4,(d,o)=>d.getInt32(o,true));return [v,at];}case 'l':{const v=await arr(8,(d,o)=>Number(d.getBigInt64(o,true)));return [v,at];}case 'b':{const v=await arr(1,(d,o)=>d.getUint8(o));return [v,at];}
+    case 'S':case 'R':{const n=dv.getUint32(at,true);at+=4;const v=t==='S'?new TextDecoder().decode(u8.subarray(at,at+n)):u8.subarray(at,at+n);return [v,at+n];}
+    default:throw Error('FBX: propiedad desconocida '+t);}}
+  async function node(at,depth){
+   if(depth>64)throw Error('FBX demasiado anidado');
+   const end=big?Number(dv.getBigUint64(at,true)):dv.getUint32(at,true),np=big?Number(dv.getBigUint64(at+8,true)):dv.getUint32(at+4,true),nl=u8[at+(big?24:12)];
+   if(end===0)return [null,at+hl];
+   const nm=new TextDecoder().decode(u8.subarray(at+hl,at+hl+nl));let p=at+hl+nl;const props=[];
+   for(let i=0;i<np;i++){const [v,n]=await prop(p);props.push(v);p=n;}
+   const kids=[];while(p<end){const [k,n]=await node(p,depth+1);p=n;if(!k)break;kids.push(k);}
+   return [{name:nm,props,kids},end];
+  }
+  root={name:'',props:[],kids:[]};let at=27;
+  while(at+hl<=u8.length){const [k,n]=await node(at,0);at=n;if(!k)break;root.kids.push(k);}
+ }else{
+  const tok=new TextDecoder().decode(u8).replace(/;[^\n]*/g,'');if(!/Objects:/.test(tok))throw Error('FBX: formato no reconocido');
+  let i=0;
+  const ws=()=>{while(i<tok.length&&/[\s,]/.test(tok[i]))i++;};
+  function scalar(){ws();if(tok[i]==='"'){const j=tok.indexOf('"',i+1);const v=tok.slice(i+1,j);i=j+1;return v;}let j=i;while(j<tok.length&&!/[\s,{}]/.test(tok[j]))j++;const raw=tok.slice(i,j);i=j;if(raw[0]==='*')return {count:+raw.slice(1)};const n=Number(raw);return raw===''?undefined:Number.isNaN(n)?raw:n;}
+  function nodes(depth){
+   if(depth>64)throw Error('FBX demasiado anidado');const list=[];
+   for(;;){ws();if(i>=tok.length)return list;if(tok[i]==='}'){i++;return list;}
+    const m=/^([A-Za-z0-9_]+):/.exec(tok.slice(i,i+80));if(!m){i++;continue;}i+=m[0].length;
+    const n={name:m[1],props:[],kids:[]};
+    for(;;){let k=i;while(k<tok.length&&/[ \t,]/.test(tok[k]))k++;if(tok[k]==='\n'||tok[k]==='\r'||k>=tok.length){i=k;break;}
+     if(tok[k]==='{'){i=k+1;n.kids=nodes(depth+1);break;}
+     i=k;const v=scalar();if(v===undefined)break;
+     if(typeof v==='object'){ws();if(tok[i]==='{'){i++;const inner=nodes(depth+1),a=inner.find(q=>q.name==='a');n.props.push(a?a.props:[]);}continue;}
+     n.props.push(v);}
+    list.push(n);}
+  }
+  root={name:'',props:[],kids:nodes(0)};
+ }
+ const find=(n,nm)=>n?.kids.find(k=>k.name===nm),all=(n,nm)=>(n?.kids||[]).filter(k=>k.name===nm);
+ const arrOf=v=>Array.isArray(v)?v.flat():null;
+ const objs=find(root,'Objects');if(!objs)throw Error('FBX sin Objects');
+ const gs=find(find(root,'GlobalSettings'),'Properties70'),gp=k=>gs?.kids.find(p=>p.props[0]===k)?.props.slice(-1)[0];
+ const up=gp('UpAxis')??1,unit=(gp('UnitScaleFactor')??1)/100;
+ const clean=s=>String(s||'').split('\u0000')[0].replace(/^(Model|Geometry|Material)::/,'');
+ const geoms=new Map(),models=new Map(),mats=new Map();
+ for(const k of objs.kids){const id=k.props[0];
+  if(k.name==='Geometry'){const v=arrOf(find(k,'Vertices')?.props[0]),pi=arrOf(find(k,'PolygonVertexIndex')?.props[0]);if(v&&pi)geoms.set(id,{v,pi});}
+  else if(k.name==='Model'){const P=find(k,'Properties70'),g=nm=>{const r=P?.kids.find(p=>p.props[0]===nm);return r?r.props.slice(-3).map(Number):null;};models.set(id,{name:clean(k.props[1]),T:g('Lcl Translation')||[0,0,0],R:g('Lcl Rotation')||[0,0,0],S:g('Lcl Scaling')||[1,1,1],GT:g('GeometricTranslation')||[0,0,0],parent:0,geoms:[],mats:[]});}
+  else if(k.name==='Material'){const P=find(k,'Properties70'),r=P?.kids.find(p=>p.props[0]==='DiffuseColor'||p.props[0]==='Diffuse');const c=r?r.props.slice(-3).map(Number):null;mats.set(id,c&&c.every(Number.isFinite)?(Math.round(c[0]*255)<<16)|(Math.round(c[1]*255)<<8)|Math.round(c[2]*255):null);}
+ }
+ for(const c of all(find(root,'Connections'),'C')){const [type,child,parent]=c.props;if(type!=='OO')continue;
+  if(geoms.has(child)&&models.has(parent))models.get(parent).geoms.push(child);else if(mats.has(child)&&models.has(parent))models.get(parent).mats.push(child);else if(models.has(child)&&models.has(parent))models.get(child).parent=parent;}
+ const rad=Math.PI/180,mul=(A,B)=>{const C=new Array(16).fill(0);for(let r=0;r<4;r++)for(let c=0;c<4;c++)for(let k=0;k<4;k++)C[r*4+c]+=A[r*4+k]*B[k*4+c];return C;};
+ const local=m=>{const [x,y,z]=m.R.map(a=>a*rad),cx=Math.cos(x),sx=Math.sin(x),cy=Math.cos(y),sy=Math.sin(y),cz=Math.cos(z),sz=Math.sin(z);
+  const Rx=[1,0,0,0,0,cx,-sx,0,0,sx,cx,0,0,0,0,1],Ry=[cy,0,sy,0,0,1,0,0,-sy,0,cy,0,0,0,0,1],Rz=[cz,-sz,0,0,sz,cz,0,0,0,0,1,0,0,0,0,1];
+  return mul([1,0,0,m.T[0],0,1,0,m.T[1],0,0,1,m.T[2],0,0,0,1],mul(mul(Rz,mul(Ry,Rx)),[m.S[0],0,0,0,0,m.S[1],0,0,0,0,m.S[2],0,0,0,0,1]));};
+ const world=(id,d=0)=>{const m=models.get(id);if(!m||d>64)return [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];return m.parent&&models.has(m.parent)?mul(world(m.parent,d+1),local(m)):local(m);};
+ const objects=[];let total=0;
+ for(const [id,m] of models){
+  if(!m.geoms.length)continue;const W=world(id);
+  for(const gid of m.geoms){const g=geoms.get(gid),pts=[];
+   for(let i=0;i+2<g.v.length;i+=3){const x=g.v[i]+m.GT[0],y=g.v[i+1]+m.GT[1],z=g.v[i+2]+m.GT[2];const X=(W[0]*x+W[1]*y+W[2]*z+W[3])*unit,Y=(W[4]*x+W[5]*y+W[6]*z+W[7])*unit,Z=(W[8]*x+W[9]*y+W[10]*z+W[11])*unit;pts.push(up===2?[X,Y,Z]:[X,-Z,Y]);}
+   const faces=[];let f=[];for(const ix of g.pi){if(ix<0){f.push(-ix-1);faces.push(f);total+=Math.max(0,f.length-2);f=[];}else f.push(ix);}
+   if(total>120000)throw Error('FBX supera 120.000 triángulos');
+   objects.push({name:m.name,vertices:pts,faces,color:m.mats.length?mats.get(m.mats[0]):null});}
+ }
+ if(!objects.length)throw Error('FBX sin mallas');
+ if(objects.length===1)return cad3dImportTriangles(objects[0].vertices,objects[0].faces,name);
+ cad3dImportObjects(objects,name);
 }
 function cad3dParseSTL(buffer,name,unit){
  // STL stores no standard unit metadata. Never infer scale from model dimensions.
@@ -3195,6 +3353,9 @@ async function cad3dImportMeshFile(file){
  if(['step','stp','iges','igs','brep','brp'].includes(ext))return cad3dImportOCCT(file,ext);
  if(ext==='obj')return cad3dImportOBJ(await file.text(),name);
  if(ext==='3ds')return cad3dParse3DS(await file.arrayBuffer(),name);
+ if(ext==='dae')return cad3dParseDAE(await file.text(),name);
+ if(ext==='dxf')return cad3dParseDXF3D(await file.text(),name);
+ if(ext==='fbx')return cad3dParseFBX(await file.arrayBuffer(),name);
  if(ext==='stl'){
   var unit=window.prompt('STL source units / Unidades del archivo STL: mm, cm, m, in, ft','mm');
   if(unit===null){text('STL import cancelled');return;}
@@ -3219,7 +3380,7 @@ async function cad3dImportMeshFile(file){
   var buffers=(j.buffers||[]).map(function(b){var uri=b.uri.split(','),str=atob(uri[1]),buf=new Uint8Array(str.length);for(var i=0;i<str.length;i++)buf[i]=str.charCodeAt(i);return buf.buffer;});
   return cad3dParseGLTFDocument(j,buffers,name);
  }
- throw Error('Formato no admitido directamente. Para MAX, SKP, DAE o FBX exportá 3DS, GLB u OBJ; para RVT exportá IFC con un lector BIM externo o STEP/OBJ para geometría.');
+ throw Error('Formato no admitido directamente. Para MAX o SKP exportá FBX, DAE, 3DS, GLB u OBJ desde el programa de origen; para RVT exportá IFC.');
 }
 
 function cad3dImportOBJ(content,fileName){
@@ -5328,7 +5489,7 @@ function build(){
  '<button type="button" class="btn" data-solid-command="subtract" title="Subtract: select slab first, then a through-cutting box, cylinder or extruded profile; also supports two unrotated boxes">'+ico('subtract')+'<span>Subtract</span></button>'+
  '<button type="button" class="btn" data-solid-command="intersect" title="Intersection of two unrotated box solids">'+ico('intersect')+'<span>Intersect</span></button>'+
  '</div>'+
- '<div class="tools"><label class="btn" style="cursor:pointer" title="Import 3D · IFC4 (compatible tessellation subset), STEP, IGES, BREP, 3DS, OBJ, STL, OFF, PLY, GLB, glTF" aria-label="Import 3D">'+ico('folder')+'<span>Import 3D</span><input class="cad3dOBJInput" type="file" accept=".ifc,.step,.stp,.iges,.igs,.brep,.brp,.3ds,.obj,.stl,.off,.ply,.glb,.gltf" hidden></label>'+cad3DBlockCatalog()+'<button type="button" class="btn archLaunch" aria-controls="cad3dArchPalette" aria-expanded="false" title="Architecture · Muros, puertas, ventanas, escaleras y vanos paramétricos" aria-label="Herramientas paramétricas de arquitectura">'+'<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12v22H3z" stroke="#e9f2f7" stroke-width="2"/><path d="M6 8h6v16H6z" stroke="#75b5d0" stroke-width="1.3"/><circle cx="12.7" cy="17" r="1" fill="#e9f2f7"/><path d="M18 5h11v22H18zM23.5 5v22M18 16h11" stroke="#e9f2f7" stroke-width="2"/><path d="M20 8h7v6h-7M20 18h7v7h-7" stroke="#83cfed" stroke-width="1.2"/></svg>'+'<span>ARQ 3D</span></button>'+
+ '<div class="tools"><label class="btn" style="cursor:pointer" title="Import 3D · IFC4 (compatible tessellation subset), STEP, IGES, BREP, 3DS, OBJ, STL, OFF, PLY, GLB, glTF" aria-label="Import 3D">'+ico('folder')+'<span>Import 3D</span><input class="cad3dOBJInput" type="file" accept=".ifc,.step,.stp,.iges,.igs,.brep,.brp,.3ds,.obj,.stl,.off,.ply,.glb,.gltf,.dae,.fbx,.dxf" hidden></label>'+cad3DBlockCatalog()+'<button type="button" class="btn archLaunch" aria-controls="cad3dArchPalette" aria-expanded="false" title="Architecture · Muros, puertas, ventanas, escaleras y vanos paramétricos" aria-label="Herramientas paramétricas de arquitectura">'+'<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12v22H3z" stroke="#e9f2f7" stroke-width="2"/><path d="M6 8h6v16H6z" stroke="#75b5d0" stroke-width="1.3"/><circle cx="12.7" cy="17" r="1" fill="#e9f2f7"/><path d="M18 5h11v22H18zM23.5 5v22M18 16h11" stroke="#e9f2f7" stroke-width="2"/><path d="M20 8h7v6h-7M20 18h7v7h-7" stroke="#83cfed" stroke-width="1.2"/></svg>'+'<span>ARQ 3D</span></button>'+
  
  '<div class="sunControl"><button type="button" class="btn sunLaunch" aria-controls="cad3dSunPanel" aria-expanded="false" title="Sun and shadows">'+ico('sun')+'<span>Sol / Entorno</span></button>'+
  '<div class="sunPanel" id="cad3dSunPanel" hidden>'+ 
@@ -11353,6 +11514,10 @@ function action(a,presetId){
  else if(['glb','glbout','exportglb'].includes(a))exportMeshExchange('glb');
  else if(['ifcout','ifcexport','exportifc'].includes(a))exportIFC();
  else if(['ifcmesh','ifcteselado'].includes(a))exportIFCMesh();
+ else if(['dae','daeout','collada'].includes(a))cad3dExportScene('dae');
+ else if(['3ds','3dsout','export3ds'].includes(a))cad3dExportScene('3ds');
+ else if(['fbx','fbxout','exportfbx'].includes(a))cad3dExportScene('fbx');
+ else if(['gltf','gltfout'].includes(a))cad3dExportScene('gltf');
  else if(['stl','stlout','exportstl'].includes(a))exportSTL();
  else if(a==='dxf')exportDXF();
  else if(a==='json')exportJSON();
@@ -11750,6 +11915,120 @@ function cad3dNamedGroups(limit){
   groups.push({name:label[cat]+(nm?'_'+nm:'')+'_'+r.id+suffix,category:cat,color:g.color,opacity:g.opacity,triangles:g.triangles});
  }
  return groups;
+}
+/* Shared scene preparation for DAE / 3DS / FBX / glTF: per object, per colour, shared vertices + flat normals. */
+function cad3dSceneObjects(groups,flat){
+ const byName=new Map();for(const g of groups){if(!byName.has(g.name))byName.set(g.name,[]);byName.get(g.name).push(g);}
+ const out=[];
+ for(const [name,list] of byName){
+  const parts=[];
+  for(const g of list){
+   const key=new Map(),pos=[],nor=[],idx=[];
+   for(const t of g.triangles){
+    const u=[t[1][0]-t[0][0],t[1][1]-t[0][1],t[1][2]-t[0][2]],v=[t[2][0]-t[0][0],t[2][1]-t[0][1],t[2][2]-t[0][2]];
+    let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(n[0],n[1],n[2]);if(!(l>1e-12))continue;n=n.map(x=>x/l);
+    for(const p of t){const k=p.map(x=>Math.round(x*1e5)).join(',')+(flat?'|'+n.map(x=>Math.round(x*1e3)).join(','):'');let i=key.get(k);if(i==null){i=pos.length;key.set(k,i);pos.push(p);nor.push(n);}idx.push(i);}
+   }
+   if(idx.length)parts.push({color:g.color,opacity:g.opacity??1,positions:pos,normals:nor,indices:idx});
+  }
+  if(parts.length)out.push({name,parts});
+ }
+ return out;
+}
+const cad3dMatName=(c,o)=>'mat_'+c.join('_')+((o??1)<1?'_t'+Math.round(o*100):'');
+/* COLLADA 1.4.1 (Z up, metres). */
+function cad3dEncodeDAE(groups){
+ const objs=cad3dSceneObjects(groups,true),mats=new Map(),xml=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
+ const idOf=n=>'g_'+String(n).replace(/[^A-Za-z0-9_-]/g,'_');let geo='',nodes='',faces=0;
+ for(const o of objs)for(const p of o.parts){const m=cad3dMatName(p.color,p.opacity);if(!mats.has(m))mats.set(m,p);}
+ objs.forEach((o,oi)=>{
+  const id=idOf(o.name)+'_'+oi;
+  o.parts.forEach((p,pi)=>{
+   const pid=id+'_'+pi,m=cad3dMatName(p.color,p.opacity),arr=(sfx,list,dec)=>'<source id="'+pid+sfx+'"><float_array id="'+pid+sfx+'-a" count="'+list.length*3+'">'+list.map(v=>v.map(x=>+x.toFixed(dec)).join(' ')).join(' ')+'</float_array><technique_common><accessor source="#'+pid+sfx+'-a" count="'+list.length+'" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>';
+   geo+='<geometry id="'+pid+'" name="'+xml(o.name)+'"><mesh>'+arr('-pos',p.positions,6)+arr('-nor',p.normals,4)+'<vertices id="'+pid+'-vtx"><input semantic="POSITION" source="#'+pid+'-pos"/><input semantic="NORMAL" source="#'+pid+'-nor"/></vertices><triangles material="'+m+'" count="'+p.indices.length/3+'"><input semantic="VERTEX" source="#'+pid+'-vtx" offset="0"/><p>'+p.indices.join(' ')+'</p></triangles></mesh></geometry>';
+   faces+=p.indices.length/3;
+  });
+  nodes+='<node id="'+id+'" name="'+xml(o.name)+'">'+o.parts.map((p,pi)=>{const m=cad3dMatName(p.color,p.opacity);return '<instance_geometry url="#'+id+'_'+pi+'"><bind_material><technique_common><instance_material symbol="'+m+'" target="#'+m+'"/></technique_common></bind_material></instance_geometry>';}).join('')+'</node>';
+ });
+ let eff='',mat='';
+ for(const [m,p] of mats){const c=p.color.map(v=>(v/255).toFixed(4)).join(' ');
+  eff+='<effect id="'+m+'-fx"><profile_COMMON><technique sid="common"><lambert><diffuse><color>'+c+' 1</color></diffuse>'+((p.opacity??1)<1?'<transparent opaque="A_ONE"><color>0 0 0 '+(p.opacity).toFixed(3)+'</color></transparent><transparency><float>1</float></transparency>':'')+'</lambert></technique><extra><technique profile="GOOGLEEARTH"><double_sided>1</double_sided></technique></extra></profile_COMMON></effect>';
+  mat+='<material id="'+m+'" name="'+m+'"><instance_effect url="#'+m+'-fx"/></material>';}
+ const content='<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><contributor><authoring_tool>CAD2D3D</authoring_tool></contributor><created>'+new Date().toISOString().slice(0,19)+'</created><modified>'+new Date().toISOString().slice(0,19)+'</modified><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>'+eff+'</library_effects><library_materials>'+mat+'</library_materials><library_geometries>'+geo+'</library_geometries><library_visual_scenes><visual_scene id="Scene" name="CAD2D3D">'+nodes+'</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>\n';
+ return {content,objects:objs.length,materials:mats.size,faces};
+}
+/* 3D Studio (.3ds): binary, Z up, metres; object names limited to 10 characters by the format,
+   objects split at 65,535 vertices/faces; one material per colour. */
+function cad3dEncode3DS(groups){
+ const objs=cad3dSceneObjects(groups,false),mats=new Map(),chunks=[];let faces=0;
+ for(const o of objs)for(const p of o.parts){const m=cad3dMatName(p.color,p.opacity);if(!mats.has(m))mats.set(m,{p,short:'M'+mats.size});}
+ const enc=new TextEncoder();
+ function chunk(id,parts){let len=6;for(const x of parts)len+=x.byteLength;const h=new Uint8Array(6),dv=new DataView(h.buffer);dv.setUint16(0,id,true);dv.setUint32(2,len,true);return concat([h,...parts]);}
+ function concat(list){let n=0;for(const x of list)n+=x.byteLength;const o=new Uint8Array(n);let at=0;for(const x of list){o.set(new Uint8Array(x.buffer||x,x.byteOffset||0,x.byteLength),at);at+=x.byteLength;}return o;}
+ const cstr=s=>{const b=enc.encode(String(s).replace(/[^\x20-\x7e]/g,'_')),o=new Uint8Array(b.length+1);o.set(b);return o;};
+ const u16=v=>{const b=new Uint8Array(2);new DataView(b.buffer).setUint16(0,v,true);return b;},u32=v=>{const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,v,true);return b;};
+ const matChunks=[...mats.values()].map(({p,short})=>chunk(0xAFFF,[chunk(0xA000,[cstr(short)]),chunk(0xA020,[chunk(0x0011,[new Uint8Array(p.color.map(v=>v&255))])]),chunk(0xA050,[chunk(0x0030,[u16(Math.round((1-(p.opacity??1))*100))])])]));
+ const objChunks=[],names=[];let serial=0;
+ for(const o of objs){
+  for(const p of o.parts){
+   for(let start=0;start<p.indices.length;){
+    // remap a window of faces so each 3DS object has at most 65,535 vertices
+    const map=new Map(),pts=[],fs=[];
+    while(start<p.indices.length&&pts.length<65530&&fs.length<65530){const tri=[p.indices[start],p.indices[start+1],p.indices[start+2]];start+=3;fs.push(tri.map(i=>{let j=map.get(i);if(j==null){j=pts.length;map.set(i,j);pts.push(p.positions[i]);}return j;}));}
+    const fa=new Float32Array(pts.length*3);pts.forEach((v,i)=>{fa[i*3]=v[0];fa[i*3+1]=v[1];fa[i*3+2]=v[2];});
+    const fb=new Uint8Array(fs.length*8),dv=new DataView(fb.buffer);fs.forEach((f,i)=>{dv.setUint16(i*8,f[0],true);dv.setUint16(i*8+2,f[1],true);dv.setUint16(i*8+4,f[2],true);dv.setUint16(i*8+6,7,true);});
+    const mg=new Uint8Array(fs.length*2),mv=new DataView(mg.buffer);for(let i=0;i<fs.length;i++)mv.setUint16(i*2,i,true);
+    const short=(o.name.replace(/[^A-Za-z0-9]/g,'').slice(0,6)||'O')+(serial++).toString(36).slice(-3);names.push([short,o.name]);
+    objChunks.push(chunk(0x4000,[cstr(short.slice(0,10)),chunk(0x4100,[chunk(0x4110,[u16(pts.length),fa]),chunk(0x4120,[u16(fs.length),fb,chunk(0x4130,[cstr(mats.get(cad3dMatName(p.color,p.opacity)).short),u16(fs.length),mg])])])]));
+    faces+=fs.length;
+   }
+  }
+ }
+ const edit=chunk(0x3D3D,[chunk(0x3D3E,[u32(3)]),chunk(0x0100,[new Uint8Array(new Float32Array([1]).buffer)]),...matChunks,...objChunks]);
+ const content=chunk(0x4D4D,[chunk(0x0002,[u32(3)]),edit]);
+ return {content,objects:objChunks.length,materials:mats.size,faces,names};
+}
+/* Autodesk-compatible FBX 7.4 ASCII (interchange format read by many 3D programs): one Model + Geometry per
+   object, one Material per colour, Z up; coordinates in metres declared with UnitScaleFactor 100 (FBX counts centimetres). */
+function cad3dEncodeFBX(groups){
+ const objs=cad3dSceneObjects(groups,false);let uid=1000000,faces=0;const mats=new Map(),L=[],C=[];
+ const q=s=>'"'+String(s).replace(/"/g,"'")+'"';
+ for(const o of objs)for(const p of o.parts){const m=cad3dMatName(p.color,p.opacity);if(!mats.has(m))mats.set(m,{id:uid++,p});}
+ L.push('; FBX 7.4.0 project file','; CAD2D3D export · metres','FBXHeaderExtension:  {','\tFBXHeaderVersion: 1003','\tFBXVersion: 7400','\tCreator: "CAD2D3D"','}',
+  'GlobalSettings:  {','\tVersion: 1000','\tProperties70:  {','\t\tP: "UpAxis", "int", "Integer", "",2','\t\tP: "UpAxisSign", "int", "Integer", "",1','\t\tP: "FrontAxis", "int", "Integer", "",1','\t\tP: "FrontAxisSign", "int", "Integer", "",-1','\t\tP: "CoordAxis", "int", "Integer", "",0','\t\tP: "CoordAxisSign", "int", "Integer", "",1','\t\tP: "UnitScaleFactor", "double", "Number", "",100','\t}','}','Objects:  {');
+ for(const [m,{id,p}] of mats){const c=p.color.map(v=>(v/255).toFixed(4)).join(',');
+  L.push('\tMaterial: '+id+', '+q('Material::'+m)+', "" {','\t\tVersion: 102','\t\tShadingModel: "lambert"','\t\tProperties70:  {','\t\t\tP: "DiffuseColor", "Color", "", "A",'+c,'\t\t\tP: "Opacity", "double", "Number", "",'+(p.opacity??1).toFixed(3),'\t\t}','\t}');}
+ for(const o of objs)for(const [pi,p] of o.parts.entries()){
+  const gid=uid++,mid=uid++,name=o.name+(o.parts.length>1?'_'+pi:''),m=mats.get(cad3dMatName(p.color,p.opacity));
+  const poly=[];for(let i=0;i<p.indices.length;i+=3)poly.push(p.indices[i],p.indices[i+1],-p.indices[i+2]-1);
+  L.push('\tGeometry: '+gid+', '+q('Geometry::'+name)+', "Mesh" {','\t\tVertices: *'+p.positions.length*3+' {','\t\t\ta: '+p.positions.map(v=>v.map(x=>+x.toFixed(6)).join(',')).join(','),'\t\t}',
+   '\t\tPolygonVertexIndex: *'+poly.length+' {','\t\t\ta: '+poly.join(','),'\t\t}','\t\tGeometryVersion: 124',
+   '\t\tLayerElementMaterial: 0 {','\t\t\tVersion: 101','\t\t\tName: ""','\t\t\tMappingInformationType: "AllSame"','\t\t\tReferenceInformationType: "IndexToDirect"','\t\t\tMaterials: *1 {','\t\t\t\ta: 0','\t\t\t}','\t\t}',
+   '\t\tLayer: 0 {','\t\t\tVersion: 100','\t\t\tLayerElement:  {','\t\t\t\tType: "LayerElementMaterial"','\t\t\t\tTypedIndex: 0','\t\t\t}','\t\t}','\t}',
+   '\tModel: '+mid+', '+q('Model::'+name)+', "Mesh" {','\t\tVersion: 232','\t\tProperties70:  {','\t\t\tP: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1','\t\t}','\t\tShading: T','\t\tCulling: "CullingOff"','\t}');
+  C.push('\tC: "OO",'+mid+',0','\tC: "OO",'+gid+','+mid,'\tC: "OO",'+m.id+','+mid);faces+=p.indices.length/3;
+ }
+ L.push('}','Connections:  {',...C,'}');
+ return {content:L.join('\n')+'\n',objects:objs.reduce((t,o)=>t+o.parts.length,0),materials:mats.size,faces};
+}
+/* glTF 2.0 text (.gltf) with the binary buffer embedded as base64. */
+function cad3dEncodeGLTFText(groups){
+ const glb=cad3dEncodeGLBScene(groups),u8=glb.content,dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),jl=dv.getUint32(12,true);
+ const json=JSON.parse(new TextDecoder().decode(u8.subarray(20,20+jl))),bl=dv.getUint32(20+jl,true),bin=u8.subarray(28+jl,28+jl+bl);
+ let b64='';for(let i=0;i<bin.length;i+=0x8000)b64+=String.fromCharCode(...bin.subarray(i,i+0x8000));
+ json.buffers=[{byteLength:bin.length,uri:'data:application/octet-stream;base64,'+btoa(b64)}];
+ return {content:JSON.stringify(json),nodes:glb.nodes,materials:glb.materials,faces:glb.faces};
+}
+function cad3dExportScene(format){
+ if(!records.some(visibleRecord))return text('No hay objetos 3D visibles para exportar');
+ if(!T)return text('El motor de geometría 3D todavía no está disponible');
+ try{
+  const groups=cad3dNamedGroups(400000);
+  const enc={dae:[cad3dEncodeDAE,'CAD2D3D.dae','model/vnd.collada+xml'],'3ds':[cad3dEncode3DS,'CAD2D3D.3ds','application/x-3ds'],fbx:[cad3dEncodeFBX,'CAD2D3D.fbx','application/octet-stream'],gltf:[cad3dEncodeGLTFText,'CAD2D3D.gltf','model/gltf+json']}[format];
+  if(!enc)throw Error('Formato no disponible');
+  const out=enc[0](groups);download(enc[1],out.content,enc[2]);
+  text(format.toUpperCase()+' exportado · '+(out.objects??out.nodes)+' objetos · '+out.materials+' materiales · '+out.faces+' caras · metros');
+ }catch(e){text(format.toUpperCase()+': '+(e.message||e));}
 }
 function exportOBJ(){
  if(!records.some(visibleRecord))return text('No hay objetos 3D visibles para exportar');

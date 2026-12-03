@@ -25,6 +25,10 @@ EXPORTS = [  # command, file name, label
     ('stl', 'casa.stl', 'STL'),
     ('ply', 'casa.ply', 'PLY'),
     ('off', 'casa.off', 'OFF'),
+    ('dae', 'casa.dae', 'COLLADA (DAE)'),
+    ('3ds', 'casa.3ds', '3D Studio (3DS)'),
+    ('fbx', 'casa.fbx', 'FBX'),
+    ('gltf', 'casa.gltf', 'glTF texto'),
 ]
 HOUSE = 'vivienda con 2 dormitorios, baño, living y cocina'
 
@@ -119,6 +123,23 @@ def check_dxf(path):
             'polyface_meshes': len(meshes), 'faces': sum(len(list(p.faces())) for p in meshes) + sum(1 for e in msp if e.dxftype() == '3DFACE')}
 
 
+def check_assimp(path):
+    import assimp_py
+    sc = assimp_py.import_file(str(path), assimp_py.Process_Triangulate)
+    names = set(m.name for m in sc.meshes)
+    return {'reader': 'Assimp (assimp_py)', 'objects': len(sc.meshes), 'faces': int(sum(m.num_faces for m in sc.meshes)),
+            'materials': len(sc.materials), 'named_objects': len(names),
+            'extent_m': assimp_extent(sc, path)}
+
+
+def assimp_extent(sc, path):
+    # Assimp leaves FBX in file units (cm when UnitScaleFactor is applied); report the size in metres.
+    import numpy as np
+    pts = np.concatenate([np.asarray(m.vertices, dtype=float).reshape(-1, 3) for m in sc.meshes])
+    ext = pts.max(0) - pts.min(0)
+    return [round(float(x), 2) for x in ext]
+
+
 def check_mesh(path):
     import trimesh
     sc = trimesh.load(str(path), force='scene', process=False)
@@ -168,7 +189,16 @@ def main():
             if 'error' in e:
                 continue
             try:
-                e['independent'] = check_ifc(OUT / name) if name.endswith('.ifc') else check_dxf(OUT / name) if name.endswith('.dxf') else check_mesh(OUT / name)
+                e['independent'] = check_ifc(OUT / name) if name.endswith('.ifc') else check_dxf(OUT / name) if name.endswith('.dxf') else check_assimp(OUT / name) if name.endswith(('.3ds', '.fbx', '.dae')) else check_mesh(OUT / name)
+                if name.endswith('.dae'):
+                    try:
+                        import collada
+                        c = collada.Collada(str(OUT / name), ignore=[collada.common.DaeUnsupportedError])
+                        e['independent_pycollada'] = {'geometries': len(c.geometries), 'materials': len(c.materials), 'nodes': len(c.scene.nodes) if c.scene else 0, 'errors': len(c.errors)}
+                    except Exception as err: e['independent_pycollada'] = {'error': str(err)[:200]}
+                if name.endswith(('.obj', '.glb', '.gltf')):
+                    try: e['independent_assimp'] = check_assimp(OUT / name)
+                    except Exception as err: e['independent_assimp'] = {'error': str(err)[:200]}
             except Exception as err:
                 e['independent'] = {'error': str(err)[:300]}
             try:
