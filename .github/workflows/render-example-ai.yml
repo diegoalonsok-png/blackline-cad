@@ -1,0 +1,146 @@
+name: Render IA por ejemplo · auto-mejora (PyTorch)
+# Self-improving loop, zero cost (standard public runner, CPU):
+#  1. fresh procedural training pairs every run (camera image, example painting, target painting);
+#  2. resume the accepted checkpoint and train;
+#  3. accept ONLY if it beats the previous model on a fixed control set;
+#  4. publish the accepted int8 model to R2 → served at /assets/render-ai/v1/cad3d-example-model.js
+#     (no repo growth, no site redeploy). Without R2 credentials it keeps improving in the Actions cache.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Training minutes
+        required: false
+        default: '30'
+  schedule:
+    - cron: '41 */6 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'ml/render/example/*.py'
+      - 'ml/render/example/*.cjs'
+      - '.github/workflows/render-example-ai.yml'
+permissions:
+  contents: read
+concurrency:
+  group: render-example-ai
+  cancel-in-progress: false
+jobs:
+  train:
+    if: ${{ github.event.repository.private == false && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.ARCHITECTURE_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.ARCHITECTURE_R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      R2_BUCKET: ${{ vars.ARCHITECTURE_R2_BUCKET }}
+      AWS_DEFAULT_REGION: auto
+      MINUTES: ${{ inputs.minutes || '30' }}
+      NODE_PATH: /tmp/nm/node_modules
+      OMP_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU-only tools
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix /tmp/nm @napi-rs/canvas@1.2.1
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1
+          python -m pip install numpy==1.26.4
+      - name: Restore accepted checkpoint (R2, then Actions cache)
+        id: restore
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/state
+          if [[ -n "${AWS_ACCESS_KEY_ID:-}" && -n "${R2_BUCKET:-}" && -n "${R2_ACCOUNT:-}" ]]; then
+            echo "r2=true" >> "$GITHUB_OUTPUT"
+            endpoint="https://${R2_ACCOUNT}.r2.cloudflarestorage.com"
+            aws --endpoint-url "$endpoint" s3 cp "s3://$R2_BUCKET/render-ai/train/checkpoint.pt" /tmp/state/checkpoint.pt --only-show-errors || true
+            aws --endpoint-url "$endpoint" s3 cp "s3://$R2_BUCKET/render-ai/train/history.json" /tmp/state/history.json --only-show-errors || true
+          else
+            echo "r2=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [[ -f /tmp/state/checkpoint.pt ]]; then echo "found=true" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Restore checkpoint from cache when R2 has none
+        if: ${{ steps.restore.outputs.found != 'true' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/state
+          key: render-example-v1-${{ github.run_id }}
+          restore-keys: render-example-v1-
+      - name: Generate fresh training pairs and the fixed control set
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=$((GITHUB_RUN_ID % 100000000))
+          for k in 0 1 2 3; do node ml/render/example/make_pairs.cjs /tmp/train$k.bin 300 $((base*4+k)) 256 170 & done
+          node ml/render/example/make_pairs.cjs /tmp/control.bin 64 999 256 170 &
+          wait
+          python - <<'PY'
+          import json,pathlib,struct
+          parts=[pathlib.Path(f'/tmp/train{k}.bin') for k in range(4)]
+          head=json.loads(parts[0].read_bytes()[:4096].decode().strip());head['count']=sum(json.loads(p.read_bytes()[:4096].decode().strip())['count'] for p in parts);head['styles']=[]
+          with open('/tmp/train.bin','wb') as f:
+              f.write(json.dumps(head).ljust(4096).encode())
+              for p in parts: f.write(p.read_bytes()[4096:])
+          print('pairs',head['count'])
+          PY
+      - name: Train (accepted only if the control set improves)
+        id: train
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          [[ -f /tmp/state/checkpoint.pt ]] && args+=(--resume /tmp/state/checkpoint.pt)
+          python ml/render/example/train_example.py --train /tmp/train.bin --control /tmp/control.bin --minutes "$MINUTES" --seed "$GITHUB_RUN_ID" --out /tmp/run "${args[@]}"
+          python - <<'PY'
+          import json,os,pathlib,datetime
+          r=json.loads(pathlib.Path('/tmp/run/report.json').read_text())
+          hist_p=pathlib.Path('/tmp/state/history.json')
+          hist=json.loads(hist_p.read_text()) if hist_p.exists() else []
+          hist.append({'date':datetime.datetime.utcnow().isoformat(timespec='minutes')+'Z','run':os.environ['GITHUB_RUN_ID'],'before':r['control_before'],'after':r['control_after'],'accepted':r['accepted'],'steps':r['steps']})
+          pathlib.Path('/tmp/run/history.json').write_text(json.dumps(hist[-500:],indent=1))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: print('accepted='+str(r['accepted']).lower(),file=f)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              print('### Render IA por ejemplo',file=f)
+              print(f"Control: {r['control_before']:.5f} → {r['control_after']:.5f} · aceptado: {r['accepted']} · pasos: {r['steps']} · ejecuciones registradas: {len(hist)}",file=f)
+          PY
+      - name: Publish accepted model to R2
+        if: ${{ steps.train.outputs.accepted == 'true' && steps.restore.outputs.r2 == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="https://${R2_ACCOUNT}.r2.cloudflarestorage.com"
+          aws --endpoint-url "$endpoint" s3 cp /tmp/run/model.pt "s3://$R2_BUCKET/render-ai/train/checkpoint.pt" --only-show-errors
+          aws --endpoint-url "$endpoint" s3 cp /tmp/run/history.json "s3://$R2_BUCKET/render-ai/train/history.json" --content-type application/json --only-show-errors
+          aws --endpoint-url "$endpoint" s3 cp /tmp/run/cad3d-example-model.js "s3://$R2_BUCKET/assets/render-ai/v1/cad3d-example-model.js" --content-type 'text/javascript; charset=utf-8' --cache-control no-cache --only-show-errors
+      - name: Keep history even when not accepted
+        if: ${{ steps.train.outputs.accepted != 'true' && steps.restore.outputs.r2 == 'true' }}
+        shell: bash
+        run: aws --endpoint-url "https://${R2_ACCOUNT}.r2.cloudflarestorage.com" s3 cp /tmp/run/history.json "s3://$R2_BUCKET/render-ai/train/history.json" --content-type application/json --only-show-errors
+      - name: Save accepted checkpoint to cache (backup)
+        if: ${{ steps.train.outputs.accepted == 'true' }}
+        shell: bash
+        run: |
+          mkdir -p /tmp/state && cp /tmp/run/model.pt /tmp/state/checkpoint.pt && cp /tmp/run/history.json /tmp/state/history.json
+      - if: ${{ steps.train.outputs.accepted == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/state
+          key: render-example-v1-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-example-${{ github.run_id }}
+          path: |
+            /tmp/run/report.json
+            /tmp/run/history.json
+            /tmp/run/cad3d-example-model.js
+          retention-days: 7
+          if-no-files-found: ignore

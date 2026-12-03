@@ -15,5 +15,5 @@
   "recurrent_workflow": ".github/workflows/render-pytorch-lab.yml",
   "ui_commit": "6b1aaa9b78c49fc1f8e2da5ccc5df5cdc9bbe06e",
   "default_in_ui": false,
-  "decision_2026_12_02": "El retoque IA solo-RGB deja de ser el modo por defecto del botón Render: el Estudio de croquis con geometría 3D (G-buffer) es el motor recomendado. El entrenamiento horario se pasa a manual hasta contar con imágenes reales de referencia del titular."
+  "decision_2026_12_02": "Decisión del titular (02/12/2026): el botón Render usa por defecto la IA PyTorch «Render IA por ejemplo» (ml/render/example/): imagen de cámara + imagen de ejemplo (precargada o propia) → imagen nueva pintada en ese estilo, solo imagen, sin geometría ni C++. Se automejora cada 6 h en GitHub Actions (sin costo) y solo se acepta si mejora el conjunto de control. Este modelo RGB anterior queda como opción beta y su entrenamiento horario pasa a manual."
 }

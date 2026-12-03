@@ -203,14 +203,14 @@ function prepare(gb){
   if(sat>.16&&score>bestScore){bestScore=score;accentId=m;}
  }
  /* proximity of every pixel to the model (8 px cells), used to fade the ground */
- var cs=8,gw=Math.ceil(w/cs),gh=Math.ceil(h/cs),prox=new Uint16Array(gw*gh).fill(65535);
+ var cs=Math.max(2,Math.round(8*Math.max(.35,Math.max(w,h)/1400))),gw=Math.ceil(w/cs),gh=Math.ceil(h/cs),prox=new Uint16Array(gw*gh).fill(65535);
  for(i=0;i<n;i++){var mm=mats[id[i]];if(id[i]&&mm&&!mm.ground)prox[Math.floor((i/w|0)/cs)*gw+Math.floor((i%w)/cs)]=0;}
  for(y=0;y<gh;y++)for(x=0;x<gw;x++){var g=y*gw+x,vv=prox[g];if(x>0&&prox[g-1]+3<vv)vv=prox[g-1]+3;if(y>0){if(prox[g-gw]+3<vv)vv=prox[g-gw]+3;if(x>0&&prox[g-gw-1]+4<vv)vv=prox[g-gw-1]+4;if(x<gw-1&&prox[g-gw+1]+4<vv)vv=prox[g-gw+1]+4;}prox[g]=vv;}
  for(y=gh-1;y>=0;y--)for(x=gw-1;x>=0;x--){g=y*gw+x;vv=prox[g];if(x<gw-1&&prox[g+1]+3<vv)vv=prox[g+1]+3;if(y<gh-1){if(prox[g+gw]+3<vv)vv=prox[g+gw]+3;if(x<gw-1&&prox[g+gw+1]+4<vv)vv=prox[g+gw+1]+4;if(x>0&&prox[g+gw-1]+4<vv)vv=prox[g+gw-1]+4;}prox[g]=vv;}
  var zmin=Infinity,zmax=0;
  for(i=0;i<n;i++)if(id[i]&&!(mats[id[i]]&&(mats[id[i]].ground||mats[id[i]].cutout))){if(depth[i]<zmin)zmin=depth[i];if(depth[i]>zmax)zmax=depth[i];}
  gb._prep={w:w,h:h,edge:edge,kind:kind,dist:dist,light:light,shadow:shadow,region:region,regionZ:regionZ,
-  regionArea:regionArea,accentId:accentId,prox:prox,proxCell:8,proxW:gw,area:area,zmin:zmin===Infinity?1:zmin,zmax:zmax||1};
+  regionArea:regionArea,accentId:accentId,prox:prox,proxCell:cs,proxW:gw,area:area,zmin:zmin===Infinity?1:zmin,zmax:zmax||1};
  return gb._prep;
 }
 
