@@ -1,8 +1,8 @@
 name: Blackline render isolated PyTorch tone lab
 on:
+  # Manual only: hourly retraining on synthetic scenes was not improving the image.
+  # Run it by hand when there is new real training material (e.g. the owner's own sketches).
   workflow_dispatch:
-  schedule:
-    - cron: '27 * * * *'
   push:
     branches: [main]
     paths:

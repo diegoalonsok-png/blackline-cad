@@ -13,5 +13,7 @@
   "production_quality_approved": false,
   "training_script": "ml/render/train_direct_rgb.py",
   "recurrent_workflow": ".github/workflows/render-pytorch-lab.yml",
-  "ui_commit": "6b1aaa9b78c49fc1f8e2da5ccc5df5cdc9bbe06e"
+  "ui_commit": "6b1aaa9b78c49fc1f8e2da5ccc5df5cdc9bbe06e",
+  "default_in_ui": false,
+  "decision_2026_12_02": "Decisión del titular (02/12/2026): los renders van por un carril propio estilo SketchUp, croquis no realistas pero usables. Motor por defecto: Estudio de croquis (geometría 3D). La IA por ejemplo (ml/render/example) y este modelo RGB quedan como experimentos manuales, fuera del panel por defecto."
 }
