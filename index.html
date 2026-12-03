@@ -5683,7 +5683,7 @@ function cadCompareModels(current,previous){
  return new Promise((resolve,reject)=>{
   let worker,timer,done=false;
   const finish=(error,result)=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();error?reject(Error(error)):resolve(result)};
-  try{worker=new Worker(new URL('cad-model-compare-worker.js?v=20261124-compare-v1',document.baseURI));
+  try{worker=new Worker(new URL('cad-model-compare-worker.js?v=20261203-compare-v2',document.baseURI));
    timer=setTimeout(()=>finish('Tiempo límite de comparación; planos conservados'),60000);
    worker.onmessage=e=>finish(e.data?.error||(!e.data?.result?'Respuesta inválida':null),e.data?.result);
    worker.onerror=e=>finish(e.message||'No se pudo iniciar la comparación');
@@ -13437,7 +13437,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script src="cad-arq-pro.js?v=20261129-last-suite1"></script>
 <script src="cad-dxf-proxy-2d.js?v=20261123-aec-v1"></script>
 <script src="cad-dxf-parser.js?v=20261126-layouts7"></script>
-<script src="cad-model-compare.js?v=20261124-compare-v1"></script>
+<script src="cad-model-compare.js?v=20261203-compare-v2"></script>
 <script src="cad-dwg-batch.js?v=20261130-reference0848-v2"></script>
 <script src="cad-comandos-plus.js?v=20261127-bim-tools6"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
@@ -13445,7 +13445,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script src="cad-bim.js?v=20261129-bim-live"></script>
 <script src="cad-aberturas.js?v=20261129-opening-replace3"></script>
 <script src="assets/cad-calco-ia.js?v=20261127-calcoia1"></script>
-<script src="cad-touch.js?v=20261120-1850"></script><script src="cad-quickbar.js?v=20261124-arq-toggle-v3"></script><script src="cad-cmd-resize.js?v=20261120-1850"></script><script src="cad-buy-guide.js?v=20261126-precios"></script>
+<script src="cad-touch.js?v=20261203-gestures-v2"></script><script src="cad-quickbar.js?v=20261124-arq-toggle-v3"></script><script src="cad-cmd-resize.js?v=20261120-1850"></script><script src="cad-buy-guide.js?v=20261126-precios"></script>
 <script src="cad-arq-tools.js?v=20261120-2010"></script><script src="cad-block-browser.js?v=20261202-sheets-card-fit"></script><script src="cad2d-olimpiadas3-loader.js?v=20261124-demand-v11"></script>
 <script src="cad-local-vector-packs.js?v=20261124-demand-v11"></script>
 <script src="assets/blackline-original-review-viewers.js?v=20261122-5"></script>
