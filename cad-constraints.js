@@ -16,9 +16,10 @@
  const dot=(a,b)=>a.x*b.x+a.y*b.y;
  const unit=v=>{const l=norm(v);return Number.isFinite(l)&&l>EPS?{x:v.x/l,y:v.y/l}:null;};
  const near=(a,b)=>Math.abs(a-b)<=EPS*Math.max(1,Math.abs(a),Math.abs(b));
- // Coordinate coincidence needs an absolute tolerance plus floating-point resolution,
- // not a relative tolerance that grows to centimeters at georeferenced origins.
- const coordNear=(a,b)=>Math.abs(a-b)<=Math.max(EPS,4*Number.EPSILON*Math.max(Math.abs(a),Math.abs(b)));
+ // Compare represented anchor coordinates with a fixed model-space tolerance.
+ // Distinct representable positions at a large origin must not be treated as
+ // identical merely because their separation is a few floating-point ULPs.
+ const coordNear=(a,b)=>Math.abs(a-b)<=EPS;
  const same=(a,b)=>coordNear(a.x,b.x)&&coordNear(a.y,b.y);
  const goodLine=e=>e?.type==='line'&&point(e.a)&&point(e.b)&&!!unit(sub(e.b,e.a));
  const goodCircle=e=>e?.type==='circle'&&point(e.c)&&Number.isFinite(e.r)&&e.r>EPS;
@@ -68,8 +69,8 @@
   let radius=null,center=null,tangent=null;
   for(const c of rules){
    let r=null;
-   if(c.kind==='radius')r=c.value;
-   else if(c.kind==='diameter')r=c.value/2;
+   if(c.kind==='radius'){if(!positive(c.value))return fail('invalid radius');r=c.value;}
+   else if(c.kind==='diameter'){if(!positive(c.value))return fail('invalid diameter');r=c.value/2;}
    else if(c.kind==='equalRadius'){
     const ref=refs.get(c.ref);if(!goodCircle(ref)||ref.id===e.id)return fail('invalid circle reference');r=ref.r;
    }else if(c.kind==='concentric'){
