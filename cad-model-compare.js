@@ -17,10 +17,24 @@ function compare(current,previous){
  for(const e of current.entities){const item=old.get(canonical(e,true));if(item&&item.cursor<item.list.length){item.cursor++;unchanged++;}else{added.push(e.id);row(e,'added');}}
  for(const item of old.values())for(let i=item.cursor;i<item.list.length;i++){const e=item.list[i];removed.push(e.id);row(e,'removed');}
  const diff=(a,b,out)=>{const names=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);for(const name of names){const x=Object.prototype.hasOwnProperty.call(a||{},name),y=Object.prototype.hasOwnProperty.call(b||{},name);if(!x||!y||canonical(a[name])!==canonical(b[name]))out.push({name,kind:!x?'removed':!y?'added':'changed'});}};
- const defs=doc=>Object.fromEntries(Object.entries(doc.blocks||{}).map(([name,d])=>[name,{entities:d.entities||[],parametric:d.parametric||null,dynamic2d:d.dynamic2d||null}]));
+ const defs=doc=>Object.fromEntries(Object.entries(doc.blocks||{}).map(([name,d])=>[name,{entities:d.entities||[],parametric:d.parametric||null,dynamic2d:d.dynamic2d||null,base:d.base||null,libraryLayer0:!!d.libraryLayer0}]));
  const layers=doc=>Object.fromEntries((doc.layers||[]).map(l=>[l.id||l.name,l]));
  diff(defs(current),defs(previous),changedBlocks);diff(layers(current),layers(previous),changedLayers);
  const blockNames=new Set(changedBlocks.map(x=>x.name)),layerNames=new Set(changedLayers.map(x=>x.name));
+ // Propagate definition and layer changes through nested block references.
+ // Reverse dependencies keep the traversal linear and terminate on cycles.
+ const parents=new Map(),queue=[...blockNames];
+ const mark=name=>{if(!blockNames.has(name)){blockNames.add(name);queue.push(name);}};
+ for(const [name,def] of Object.entries(current.blocks||{})){
+  for(const e of def.entities||[]){
+   if(layerNames.has(e.layer))mark(name);
+   if(e.type==='blockRef'&&typeof e.blockName==='string'){
+    if(!parents.has(e.blockName))parents.set(e.blockName,new Set());
+    parents.get(e.blockName).add(name);
+   }
+  }
+ }
+ for(let i=0;i<queue.length;i++)for(const name of parents.get(queue[i])||[])mark(name);
  const affected=current.entities.filter(e=>(e.type==='blockRef'&&blockNames.has(e.blockName))||layerNames.has(e.layer)).map(e=>e.id);
  return {unchanged,added,removed,affected,rows:[...rows.values()].sort((a,b)=>a.layer.localeCompare(b.layer)||a.type.localeCompare(b.type)),changedBlocks,changedLayers};
 }

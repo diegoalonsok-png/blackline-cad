@@ -16,3 +16,5 @@ test('measurement gaps and unspecified materials are visible and input is not mu
 test('cost module is only requested by BIM5D command, not the startup HTML',()=>{
  const cad=fs.readFileSync('cad-bim.js','utf8'),html=fs.readFileSync('index.html','utf8');assert.match(cad,/BIM5D:openCost/);assert.match(cad,/script\.src='cad-bim-5d\.js/);assert.ok(!html.includes('src="cad-bim-5d.js'));
 });
+
+test('duplicate estimate line keys share the same visible unit rate',()=>{const src=fs.readFileSync('cad-bim-5d.js','utf8');assert.match(src,/cell\.key===k&&cell\.input!==input\)cell\.input\.value=input\.value/);const rows=[row,{...row,quantity:1.75}];assert.deepEqual(B.estimate(rows,{[B.key(row)]:10}).lines.map(r=>r.subtotal),[22.5,17.5]);});
