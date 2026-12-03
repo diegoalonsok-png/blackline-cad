@@ -16,22 +16,28 @@ function compare(current,previous){
  // Otherwise identical overlapping objects can highlight the wrong removed ID.
  for(const e of previous.entities){
   const key=canonical(e,true);let item=old.get(key);
-  if(!item){item={list:[],cursor:0,ids:new Map(),used:new Set()};old.set(key,item);}
-  const index=item.list.length;item.list.push(e);
-  if(e.id!=null){let same=item.ids.get(e.id);if(!same){same={list:[],cursor:0};item.ids.set(e.id,same);}same.list.push(index);}
+  if(!item){item={list:[],cursor:0};old.set(key,item);}
+  item.list.push(e);
+ }
+ // Allocate identity indexes only for duplicate signatures, not every entity.
+ for(const item of old.values())if(item.list.length>1){
+  item.ids=new Map();item.used=new Set();
+  item.list.forEach((e,index)=>{if(e.id==null)return;let same=item.ids.get(e.id);if(!same){same={list:[],cursor:0};item.ids.set(e.id,same);}same.list.push(index);});
  }
  const pending=[];let unchanged=0;
  for(const e of current.entities){
-  const item=old.get(canonical(e,true)),same=e.id!=null&&item?.ids.get(e.id);
+  const item=old.get(canonical(e,true));
+  if(item&&item.list.length===1&&item.cursor===0&&e.id!=null&&item.list[0].id===e.id){item.cursor=1;unchanged++;continue;}
+  const same=e.id!=null&&item?.ids?.get(e.id);
   if(same&&same.cursor<same.list.length){item.used.add(same.list[same.cursor++]);unchanged++;}
   else pending.push({e,item});
  }
  for(const {e,item} of pending){
-  if(item){while(item.cursor<item.list.length&&item.used.has(item.cursor))item.cursor++;}
-  if(item&&item.cursor<item.list.length){item.used.add(item.cursor++);unchanged++;}
+  if(item?.used){while(item.cursor<item.list.length&&item.used.has(item.cursor))item.cursor++;}
+  if(item&&item.cursor<item.list.length){item.used?.add(item.cursor);item.cursor++;unchanged++;}
   else{added.push(e.id);row(e,'added');}
  }
- for(const item of old.values())for(let i=0;i<item.list.length;i++)if(!item.used.has(i)){const e=item.list[i];removed.push(e.id);row(e,'removed');}
+ for(const item of old.values())for(let i=0;i<item.list.length;i++)if(item.used?!item.used.has(i):i>=item.cursor){const e=item.list[i];removed.push(e.id);row(e,'removed');}
  const diff=(a,b,out)=>{const names=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);for(const name of names){const x=Object.prototype.hasOwnProperty.call(a||{},name),y=Object.prototype.hasOwnProperty.call(b||{},name);if(!x||!y||canonical(a[name])!==canonical(b[name]))out.push({name,kind:!x?'removed':!y?'added':'changed'});}};
  const defs=doc=>Object.fromEntries(Object.entries(doc.blocks||{}).map(([name,d])=>[name,{entities:d.entities||[],parametric:d.parametric||null,dynamic2d:d.dynamic2d||null,base:d.base||null,libraryLayer0:!!d.libraryLayer0,preserveLayers:!!d.preserveLayers,dyn:d.dyn||null,arq:d.arq||null}]));
  const layers=doc=>Object.fromEntries((doc.layers||[]).map(l=>[l.id||l.name,l]));
