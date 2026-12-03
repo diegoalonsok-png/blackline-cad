@@ -71,6 +71,13 @@ async function convertOnce(file,direction,allowPartial,options={}){
   try{worker.postMessage({bytes,direction,allowPartial,preview:options.preview},[bytes])}catch(err){finish(err.message)}
  });
 }
+// Never deduplicate by filename and byte length: distinct drawings can match both.
+function outputName(name,reverse,used){
+ const base=name.replace(/\.(dwg|dwt|dxf)$/i,''),ext=reverse?'.dwg':'.dxf';
+ let candidate=base+ext,n=2;
+ while(used.has(candidate.toLowerCase()))candidate=base+' ('+n+++')'+ext;
+ used.add(candidate.toLowerCase());return candidate;
+}
 async function run(){
  const pane=$('cadDwgBatchPanel'),files=Array.from(pane.querySelector('[data-files]').files||[]);
  if(busy||!files.length)return;
@@ -78,12 +85,13 @@ async function run(){
  busy=true;cancel=false;
  const start=pane.querySelector('[data-start]'),stop=pane.querySelector('[data-stop]'),out=pane.querySelector('[data-results]'),status=pane.querySelector('[data-status]'),mode=pane.querySelector('[data-direction]');mode.disabled=true;
  start.disabled=true;stop.disabled=false;out.innerHTML='';
- let ok=0,fail=0,seen=new Set();
+ let ok=0,fail=0,skipped=0,processed=0;const used=new Set(),picker=pane.querySelector('[data-files]');picker.disabled=true;
+ try{
  for(let i=0;i<files.length;i++){
   if(cancel)break;
-  const f=files[i],name=f.name.replace(/\.(dwg|dwt|dxf)$/i,reverse?'.dwg':'.dxf');
-  if(!(reverse?/\.dxf$/i:/\.(dwg|dwt)$/i).test(f.name)||seen.has(f.name+'|'+f.size)){continue}
-  seen.add(f.name+'|'+f.size);
+  const f=files[i];processed++;
+  if(!(reverse?/\.dxf$/i:/\.(dwg|dwt)$/i).test(f.name)){skipped++;const line=document.createElement('div');line.textContent=f.name+' — formato omitido';out.appendChild(line);continue;}
+  const name=outputName(f.name,reverse,used);
   status.textContent='Convirtiendo '+(i+1)+' / '+files.length+': '+f.name;
   const line=document.createElement('div');line.style.cssText='padding:5px 0;border-top:1px solid #46525a';line.textContent=f.name+' — procesando…';out.appendChild(line);
   try{
@@ -94,8 +102,9 @@ async function run(){
    download(name,bytes);ok++;line.textContent=f.name+' — convertido, '+name+' descargado';
   }catch(e){fail++;line.textContent=f.name+' — ERROR: '+String(e.message||e).slice(0,150)}
  }
- status.textContent='Terminado: '+ok+' convertido(s), '+fail+' fallido(s)'+(cancel?', interrumpido por el usuario':'')+'. Revisar geometría, escala y licencia antes de incorporarlos a la biblioteca.';
- busy=false;start.disabled=false;stop.disabled=true;mode.disabled=false;
+ status.textContent='Terminado: '+ok+' convertido(s), '+fail+' fallido(s), '+skipped+' omitido(s), '+(files.length-processed)+' pendiente(s)'+(cancel?', interrumpido por el usuario':'')+'. Revisar geometría, escala y licencia antes de incorporarlos a la biblioteca.';
+ }catch(err){status.textContent='Conversión interrumpida: '+String(err.message||err);}
+ finally{busy=false;start.disabled=false;stop.disabled=true;mode.disabled=false;picker.disabled=false;}
 }
 window.CAD2D_DWG_BATCH={open:show,convertLocal};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',button);else button();

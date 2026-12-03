@@ -5828,7 +5828,7 @@ function cadLoadConstraintSolver(){
  if(window.BlacklineConstraints?.solve)return Promise.resolve(window.BlacklineConstraints);
  if(cadConstraintLoad)return cadConstraintLoad;
  cadConstraintLoad=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='./cad-constraints.js?v=20261124-analytic-v1';script.async=true;
+  const script=document.createElement('script');script.src='./cad-constraints.js?v=20261203-analytic-v2';script.async=true;
   script.onload=()=>{if(window.BlacklineConstraints?.solve)resolve(window.BlacklineConstraints);else{script.remove();reject(Error('Motor no disponible'));}};
   script.onerror=()=>{script.remove();reject(Error('No se pudo cargar el motor paramétrico'));};
   document.head.append(script);
@@ -13417,7 +13417,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script src="cad-scale-math.js?v=20261124-scale-v2"></script>
 <script src="cad-object-tracking.js?v=20261124-ortho-v3"></script>
 <script src="cad-auto-opening.js?v=20261120-1850"></script>
-<script src="cad-wall-join.js?v=20261124-join-v2"></script>
+<script src="cad-wall-join.js?v=20261203-join-v3"></script>
 <script src="cad-wall-grip.js?v=20261120-1850"></script>
 <script src="cad-hatch-patterns.js?v=20261120-1850"></script>
 <script src="cad-performance.js?v=20261125-spatial-v4"></script>
@@ -13438,7 +13438,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script src="cad-dxf-proxy-2d.js?v=20261123-aec-v1"></script>
 <script src="cad-dxf-parser.js?v=20261126-layouts7"></script>
 <script src="cad-model-compare.js?v=20261203-compare-v2"></script>
-<script src="cad-dwg-batch.js?v=20261130-reference0848-v2"></script>
+<script src="cad-dwg-batch.js?v=20261203-batch-v3"></script>
 <script src="cad-comandos-plus.js?v=20261127-bim-tools6"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
 <script src="cad-tablas.js?v=20261127-tablas3"></script>

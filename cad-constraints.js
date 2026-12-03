@@ -57,6 +57,11 @@
   if(b)a={x:b.x-d.x*l,y:b.y-d.y*l};
   else{a=a||{...e.a};b={x:a.x+d.x*l,y:a.y+d.y*l};}
   if(!point(a)||!point(b)||!unit(sub(b,a)))return fail('invalid solved line');
+  // A finite result may still lose the requested length or angle when added to
+  // a large coordinate origin. Validate the represented geometry, not the intent.
+  const actual=sub(b,a),actualLength=norm(actual),actualDir=unit(actual);
+  if(length!==null&&!near(actualLength,length))return fail('length not representable at coordinate precision');
+  if(direction&&Math.abs(cross(actualDir,direction))>ANG)return fail('direction not representable at coordinate precision');
   return {ok:true,entity:{...e,a,b}};
  }
  function solveCircle(e,rules,refs){
@@ -84,7 +89,8 @@
    if(center){if(!near(Math.abs(signed),r))return fail('center conflicts with tangency');}
    else {const shift=sign*r-signed;c={x:c.x+n.x*shift,y:c.y+n.y*shift};}
    // Tangency is to the finite segment, not merely its infinite supporting line.
-   const t=dot(sub(c,tangent.a),u);if(t<-EPS||t>norm(v)+EPS)return fail('tangency lies outside segment');
+   const t=dot(sub(c,tangent.a),u);if(!Number.isFinite(t)||t<-EPS||t>norm(v)+EPS)return fail('tangency lies outside segment');
+   const actualDistance=Math.abs(dot(sub(c,tangent.a),n));if(!Number.isFinite(actualDistance)||!near(actualDistance,r))return fail('tangency not representable at coordinate precision');
   }
   if(!point(c)||!positive(r))return fail('invalid solved circle');
   return {ok:true,entity:{...e,c,r}};

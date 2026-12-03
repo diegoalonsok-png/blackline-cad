@@ -69,3 +69,9 @@ Usar las referencias aportadas por el usuario como patrón de reproducción, sin
 - DWGCOMPARE: propagación de cambios de bloques y capas a referencias anidadas con recorrido inverso y protección de ciclos; incluye base y comportamiento de capa 0 en la comparación. Pruebas nuevas de geometría no mutada y dependencias.
 - Navegación táctil: doble toque confirmado al soltar, distancia y tiempo limitados, exclusión de arrastres/pellizcos y supresión de eventos tras multitouch hasta soltar el último dedo. No revierte una acción de dibujo ya iniciada por el primer dedo.
 - BIM5D: sincronización de tarifas visibles para filas con clave idéntica; monedas y sesiones permanecen aisladas. Pruebas agregadas; resultado CI y validación física táctil pendientes al crear la revisión.
+
+## 2026-12-03 — Precisión representable y conversión por lotes
+- PR #411: regresión 47213848996 y capacidad 47213848961 aprobadas; vista previa Cloudflare confirmada; fusionado b66c64c.
+- Restricciones analíticas verifican longitud, dirección y tangencia realmente representadas tras operar con coordenadas grandes; rechazan pérdida de precisión en vez de modificar el plano con un resultado incorrecto. No amplía el solver a grafos globales.
+- Conversión local por lotes conserva todos los archivos compatibles aun con nombre/tamaño iguales, asigna nombres de salida únicos, registra omitidos/pendientes y restaura controles al terminar. No modifica el motor DWG/WASM.
+- Ajuste conservador de puntas de muros cortos; siete casos nuevos, CI pendiente al crear la revisión.
