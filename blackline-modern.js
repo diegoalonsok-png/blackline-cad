@@ -318,7 +318,7 @@ requestAnimationFrame(requestResize);
     (!isInstalled()&&installPrompt?'<div class="row"><button type="button" class="act main" data-now>'+T.now+'</button></div>':'')+
     '<h3>'+T.o1+'</h3><p style="margin:0">'+T.o1n+'</p>'+li(T.o1s)+
     '<h3>'+T.o2+'</h3><p style="margin:0">'+T.o2n+'</p><table><tr><th>'+T.col[0]+'</th><th>'+T.col[1]+'</th></tr>'+T.rows.map(r=>'<tr><td>'+r[0]+'</td><td><code>'+r[1]+'</code></td></tr>').join('')+'</table>'+
-    '<div class="row"><a class="act main" target="_blank" rel="noopener" href="https://github.com/diegoalonsok-png/blackline-cad/releases/latest">'+T.dl+'</a></div>'+
+    '<div class="row"><a class="act main" target="_blank" rel="noopener" href="/descargas.html?lang='+L+'">'+T.dl+'</a></div>'+
     '<div class="note">'+T.warn+'</div>'+
     '<h3>'+T.acc+'</h3>'+li(T.accs)+
     '<div class="row"><a class="act" target="_blank" rel="noopener" href="/instalar-cad.html">'+T.guide+'</a><button type="button" class="act" data-close>'+T.close+'</button></div></div>';

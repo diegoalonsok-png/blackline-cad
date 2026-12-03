@@ -26,7 +26,7 @@ test('install button opens the in-app sheet, never an alert or another CAD windo
  assert.equal(h.alerts(),0);assert.equal(h.opened(),0);
  assert.match(h.last(),/How to install CAD2D3D/);
  assert.match(h.last(),/Castellano/);assert.match(h.last(),/English/);assert.match(h.last(),/Português/);
- assert.match(h.last(),/CAD2D3D-mac-arm64\.dmg/);assert.match(h.last(),/releases\/latest/);assert.match(h.last(),/8-digit code/);
+ assert.match(h.last(),/CAD2D3D-mac-arm64\.dmg/);assert.match(h.last(),/\/descargas\.html\?lang=en/);assert.doesNotMatch(h.last(),/github\.com/);assert.match(h.last(),/8-digit code/);
 });
 test('sheet language follows the program language: Spanish and Portuguese',async()=>{
  const es=setup(false,'en',{'cad2d-alias-language':'es'});await es.window.CAD2D_INSTALL_APP();assert.match(es.last(),/Cómo instalar CAD2D3D/);
@@ -51,3 +51,5 @@ test('dismissal does not claim installation',async()=>{
 test('appinstalled event is recognized even before standalone navigation',async()=>{
  const h=setup();h.events.appinstalled();await h.window.CAD2D_INSTALL_APP();assert.match(h.last(),/already running/);
 });
+
+test('public installer links go directly to versioned files, never GitHub control pages',()=>{const root=require('node:path').join(__dirname,'..');const page=fs.readFileSync(require('node:path').join(root,'descargas.html'),'utf8');const guide=fs.readFileSync(require('node:path').join(root,'instalar-cad.html'),'utf8');const legacy=fs.readFileSync(require('node:path').join(root,'instalar.html'),'utf8');for(const name of ['CAD2D3D-windows-x64.exe','CAD2D3D-mac-arm64.dmg','CAD2D3D-mac-intel.dmg','CAD2D3D-linux-x64.AppImage','SHA256SUMS.txt'])assert.ok(page.includes('/releases/download/desktop-v0.3.0/'+name));for(const html of [page,guide,legacy])assert.doesNotMatch(html,/github\.com\/[^\s"']+\/(?:actions\/|releases\/(?:latest|tag\/))/);for(const html of [guide,legacy])assert.match(html,/\/descargas\.html/);});
