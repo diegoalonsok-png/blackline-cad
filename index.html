@@ -5683,7 +5683,7 @@ function cadCompareModels(current,previous){
  return new Promise((resolve,reject)=>{
   let worker,timer,done=false;
   const finish=(error,result)=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();error?reject(Error(error)):resolve(result)};
-  try{worker=new Worker(new URL('cad-model-compare-worker.js?v=20261203-compare-v3',document.baseURI));
+  try{worker=new Worker(new URL('cad-model-compare-worker.js?v=20261203-compare-v4',document.baseURI));
    timer=setTimeout(()=>finish('Tiempo límite de comparación; planos conservados'),60000);
    worker.onmessage=e=>finish(e.data?.error||(!e.data?.result?'Respuesta inválida':null),e.data?.result);
    worker.onerror=e=>finish(e.message||'No se pudo iniciar la comparación');
@@ -5828,7 +5828,7 @@ function cadLoadConstraintSolver(){
  if(window.BlacklineConstraints?.solve)return Promise.resolve(window.BlacklineConstraints);
  if(cadConstraintLoad)return cadConstraintLoad;
  cadConstraintLoad=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='./cad-constraints.js?v=20261203-analytic-v2';script.async=true;
+  const script=document.createElement('script');script.src='./cad-constraints.js?v=20261203-analytic-v3';script.async=true;
   script.onload=()=>{if(window.BlacklineConstraints?.solve)resolve(window.BlacklineConstraints);else{script.remove();reject(Error('Motor no disponible'));}};
   script.onerror=()=>{script.remove();reject(Error('No se pudo cargar el motor paramétrico'));};
   document.head.append(script);
@@ -13442,7 +13442,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script src="cad-arq-pro.js?v=20261129-last-suite1"></script>
 <script src="cad-dxf-proxy-2d.js?v=20261203-aec-v2"></script>
 <script src="cad-dxf-parser.js?v=20261203-aec-diagnostics-v8"></script>
-<script src="cad-model-compare.js?v=20261203-compare-v3"></script>
+<script src="cad-model-compare.js?v=20261203-compare-v4"></script>
 <script src="cad-dwg-batch.js?v=20261203-batch-v4"></script>
 <script src="cad-comandos-plus.js?v=20261127-bim-tools6"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
