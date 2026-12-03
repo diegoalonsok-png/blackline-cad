@@ -203,14 +203,14 @@ function prepare(gb){
   if(sat>.16&&score>bestScore){bestScore=score;accentId=m;}
  }
  /* proximity of every pixel to the model (8 px cells), used to fade the ground */
- var cs=8,gw=Math.ceil(w/cs),gh=Math.ceil(h/cs),prox=new Uint16Array(gw*gh).fill(65535);
+ var cs=Math.max(2,Math.round(8*Math.max(.35,Math.max(w,h)/1400))),gw=Math.ceil(w/cs),gh=Math.ceil(h/cs),prox=new Uint16Array(gw*gh).fill(65535);
  for(i=0;i<n;i++){var mm=mats[id[i]];if(id[i]&&mm&&!mm.ground)prox[Math.floor((i/w|0)/cs)*gw+Math.floor((i%w)/cs)]=0;}
  for(y=0;y<gh;y++)for(x=0;x<gw;x++){var g=y*gw+x,vv=prox[g];if(x>0&&prox[g-1]+3<vv)vv=prox[g-1]+3;if(y>0){if(prox[g-gw]+3<vv)vv=prox[g-gw]+3;if(x>0&&prox[g-gw-1]+4<vv)vv=prox[g-gw-1]+4;if(x<gw-1&&prox[g-gw+1]+4<vv)vv=prox[g-gw+1]+4;}prox[g]=vv;}
  for(y=gh-1;y>=0;y--)for(x=gw-1;x>=0;x--){g=y*gw+x;vv=prox[g];if(x<gw-1&&prox[g+1]+3<vv)vv=prox[g+1]+3;if(y<gh-1){if(prox[g+gw]+3<vv)vv=prox[g+gw]+3;if(x<gw-1&&prox[g+gw+1]+4<vv)vv=prox[g+gw+1]+4;if(x>0&&prox[g+gw-1]+4<vv)vv=prox[g+gw-1]+4;}prox[g]=vv;}
  var zmin=Infinity,zmax=0;
  for(i=0;i<n;i++)if(id[i]&&!(mats[id[i]]&&(mats[id[i]].ground||mats[id[i]].cutout))){if(depth[i]<zmin)zmin=depth[i];if(depth[i]>zmax)zmax=depth[i];}
  gb._prep={w:w,h:h,edge:edge,kind:kind,dist:dist,light:light,shadow:shadow,region:region,regionZ:regionZ,
-  regionArea:regionArea,accentId:accentId,prox:prox,proxCell:8,proxW:gw,area:area,zmin:zmin===Infinity?1:zmin,zmax:zmax||1};
+  regionArea:regionArea,accentId:accentId,prox:prox,proxCell:cs,proxW:gw,area:area,zmin:zmin===Infinity?1:zmin,zmax:zmax||1};
  return gb._prep;
 }
 
@@ -254,9 +254,20 @@ function planeHit(cam,w,h,fx,fy,P,N,out,ray){
 }
 
 /* ------------------------------------------------------------------ paint */
-function paint(gb,input){
+function paint(gb,input){return paintLayers(gb,input).rgba;}
+/* Watercolour styles also return a wash map: which pigment layer each pixel
+   belongs to (0 = bare paper, 1 = sky wash, 2+ = face washes, odd = shadow glaze).
+   The pigment pass uses it to pool colour at the drying edge of every wash. */
+function proxAt(pre,x,y){
+ var c=pre.proxCell,gx=x/c-.5,gy=y/c-.5,gw=pre.proxW,gh=Math.ceil(pre.h/c);
+ var x0=Math.max(0,Math.min(gw-1,Math.floor(gx))),y0=Math.max(0,Math.min(gh-1,Math.floor(gy)));
+ var x1=Math.min(gw-1,x0+1),y1=Math.min(gh-1,y0+1),fx=clamp01(gx-x0),fy=clamp01(gy-y0),P=pre.prox;
+ return mix(mix(P[y0*gw+x0],P[y0*gw+x1],fx),mix(P[y1*gw+x0],P[y1*gw+x1],fx),fy)/3*c;
+}
+function paintLayers(gb,input){
  var opt=resolveOptions(input),pre=prepare(gb),w=gb.w,h=gb.h,n=w*h;
  var out=new Uint8ClampedArray(n*4),mats=gb.materials||[],cam=makeCamera(gb);
+ var wet=opt.style==='acuarela'||opt.style==='sucio',washMap=wet?new Int32Array(n):null,wid=0;
  var u=Math.max(.35,Math.max(w,h)/1400),seed=opt.seed,style=opt.style;
  var upW=gb.up||[0,0,1],accentId=opt.accentMode==='none'?0:pre.accentId;
  var paper=opt.paper,ink=opt.ink,accent=opt.accent,sky=opt.sky,dens=opt.density;
@@ -346,6 +357,13 @@ function paint(gb,input){
   if(glass)tone=clamp01(.3+.35*smooth(.35,.65,fbm((cx-cy*.55)/(70*u),0,seed+3,2))*(.6+.4*L));
   col[0]=paper[0];col[1]=paper[1];col[2]=paper[2];
   var glint=glass?smooth(.82,.9,vnoise((cx+cy*.9)/(26*u),0,seed+61)):0;
+  wid=bg?0:2*(pre.region[i]+1);
+  /* dry-brush reserve: ragged strips of bare paper beside lit model edges */
+  var edgeReserve=0;
+  if(wet&&!bg&&!glass&&!cut&&!ground&&L>.72){
+   var rw=(1.2+4.2*vnoise(cx/(16*u),cy/(16*u),seed+57))*u,rd=pre.dist[i]/3;
+   if(rd<rw&&vnoise(cx/(7*u),cy/(22*u),seed+59)>.42)edgeReserve=smooth(rw,rw*.45,rd)*smooth(.72,.9,L);
+  }
 
   if(cut&&(style==='estudio'||style==='plumilla'||style==='grabado')){
    var inkCol=style==='grabado'?lineInk:lineInk,dk=clamp01((.5-albL)/.28);
@@ -370,23 +388,24 @@ function paint(gb,input){
    }
   }else if(style==='acuarela'){
    if(bg){
+    /* wet-in-wet sky: soft inside, a ragged dried edge where the wash stops */
     var sw=clamp01(1-cy/(h*.58)+(fbm(cx/(120*u),cy/(55*u),seed+4,4)-.5)*.55);
-    var gran=1-(hash(x,y,seed+8)-.5)*.16*opt.grain;
-    inkOver([sky[0]*gran,sky[1]*gran,sky[2]*gran],sw*.62*opt.color/.72);
+    if(sw>.2+(fbm(cx/(34*u),cy/(18*u),seed+6,3)-.5)*.16){
+     wid=1;inkOver(sky,(.18+.82*sw)*.62*opt.color/.72);
+    }
    }else{
     var hue=(hash(pre.region[i],3,seed)-.5)*.07,base=saturate(alb,ground?.7:1.05);
     var wc=[clamp255(base[0]*(1+hue)),base[1],clamp255(base[2]*(1-hue))];
     var amt=(ground?.3:cut?.85:.66)*opt.color/.72;
     var bloom=fbm(cx/(60*u),cy/(60*u),seed+12,3);
-    var rnz=fbm(cx/(24*u),cy/(24*u),seed+13,2),reserve=!glass&&!cut&&!ground&&vertical&&L>.9&&rnz>.7?.35*smooth(.7,.78,rnz):0;
-    inkOver(wc,amt*(1-reserve));
+    inkOver(wc,amt*(1-.85*edgeReserve));
     var m=.5+.5*L;multiply([255*m,255*m,255*m*1.04],.85);
     var de=pre.dist[i]/3;
     if(de<3*u)multiply([228,224,232],(1-de/(3*u))*.65);
     multiply([255*(1-(hash(x,y,seed+19)-.5)*.2*opt.grain*(1.2-L)),255,255],1);
     col[0]*=1+(bloom-.5)*.08;col[1]*=1+(bloom-.5)*.07;col[2]*=1+(bloom-.5)*.05;
     var sg=smooth(.25,.45,S+(fbm(cx/(30*u),cy/(30*u),seed+41,2)-.5)*.28);
-    multiply([150,140,196],sg*.62);
+    multiply([150,140,196],sg*.62);if(sg>.5)wid|=1;
     if(glass){inkOver([92,124,150],.55);inkOver(paper,glint*.8);}
    }
   }else if(style==='plumilla'){
@@ -472,18 +491,17 @@ function paint(gb,input){
       respect the edges, cool shadow glaze and dry pigment granulation */
    var gr=hash(x,y,seed+19),blot=fbm(cx/(40*u),cy/(40*u),seed+12,4),drift=fbm(cx/(110*u),cy/(70*u),seed+33,3);
    if(bg){
-    var band=clamp01(1-cy/(h*.5)+(drift-.5)*.9),streak=vnoise(cx/(160*u),cy/(6*u),seed+3);
-    inkOver(sky,band*(.35+.4*streak)*opt.color);
+    var band=clamp01(1-cy/(h*.5)+(drift-.5)*.9),wet2=fbm(cx/(70*u),cy/(38*u),seed+3,3);
+    if(band>.16+(blot-.5)*.22){wid=1;inkOver(sky,band*(.3+.5*wet2)*opt.color);}
    }else{
     var wc2=ground?[214,190,150]:saturate(alb,1.3);
     if(cut)wc2=saturate(alb,1.15);
     var cover=ground?.32*(1-smooth(.35,.7,drift)):.62;
-    if(!cut&&!glass&&blot>.62&&L>.7)cover*=.25;
-    inkOver(wc2,cover*opt.color*(.75+.5*blot));
+    inkOver(wc2,cover*opt.color*(.75+.5*blot)*(1-.9*edgeReserve));
     var steps=L>.72?1:L>.42?.8:.62;
     multiply([255*steps,255*steps,255*steps*1.05],.95);
     var sg2=smooth(.22,.4,S+(blot-.5)*.3);
-    multiply([132,124,178],sg2*.7);
+    multiply([132,124,178],sg2*.7);if(sg2>.5)wid|=1;
     multiply([255*(1-(gr-.5)*.32*opt.grain*(1.15-L)),255*(1-(gr-.5)*.28*opt.grain*(1.15-L)),255],1);
     var de2=pre.dist[i]/3;if(de2<4*u)multiply([215,205,200],(1-de2/(4*u))*.5*blot);
     if(glass){inkOver([70,104,134],.6);inkOver(paper,glint*.85);}
@@ -502,10 +520,12 @@ function paint(gb,input){
    }
   }
   if(ground&&fadeStyle){
-   var pd=pre.prox[Math.floor(y/pre.proxCell)*pre.proxW+Math.floor(x/pre.proxCell)]/3*pre.proxCell,span=Math.max(w,h);
+   var pd=proxAt(pre,cx,cy),span=Math.max(w,h);
    var fz=1-smooth(span*.03,span*.15,pd+(fbm(cx/(70*u),cy/(40*u),seed+71,3)-.5)*span*.12);
+   if(wet){fz=fz<.42?0:Math.min(1,.35+fz);if(!fz)wid=0;}
    col[0]=mix(paper[0],col[0],fz);col[1]=mix(paper[1],col[1],fz);col[2]=mix(paper[2],col[2],fz);
   }
+  if(washMap)washMap[i]=wid;
   out[k]=clamp255(col[0]);out[k+1]=clamp255(col[1]);out[k+2]=clamp255(col[2]);out[k+3]=255;
  }
  /* raster model edges: exact silhouettes, creases and material changes */
@@ -532,7 +552,67 @@ function paint(gb,input){
    }
   }
  }
- return out;
+ return {rgba:out,wash:washMap};
+}
+
+/* ------------------------------------------------------------ pigment */
+/* Watercolour physics, approximated in image space on top of the geometric washes:
+   1. the washes slide a few pixels off the drawing (colour outside the lines);
+   2. pigment pools at the drying edge of every wash (edge darkening);
+   3. pigment settles in the paper tooth (granulation) and varies inside a wash;
+   4. occasional back-runs ("blooms") leave a pale patch with a dark fringe.
+   Colour is treated as paper transmittance: c = paper·(c/paper)^k, so pooling
+   deepens and saturates a colour instead of greying it. */
+function pigment(data,w,h,wash,input){
+ if(!wash)return data;
+ var opt=resolveOptions(input),u=Math.max(.35,Math.max(w,h)/1400),seed=opt.seed,sucio=opt.style==='sucio';
+ var amp=(sucio?5.5:3)*u,edgeK=sucio?1.15:.72,gran=opt.grain*(sucio?1.5:1.15),paper=opt.paper,n=w*h;
+ var src=new Uint8ClampedArray(data),wid=new Int32Array(n),x,y,i;
+ for(y=0;y<h;y++)for(x=0;x<w;x++){
+  var dx=(fbm(x/(38*u),y/(38*u),seed+401,3)-.5)*2*amp+(vnoise(x/(6*u),y/(6*u),seed+403)-.5)*amp*.5;
+  var dy=(fbm(x/(38*u)+31.7,y/(38*u)-12.9,seed+405,3)-.5)*2*amp+(vnoise(x/(6*u)+9.1,y/(6*u),seed+407)-.5)*amp*.5;
+  var sx=Math.max(0,Math.min(w-1,Math.round(x+dx))),sy=Math.max(0,Math.min(h-1,Math.round(y+dy))),s=sy*w+sx;
+  i=y*w+x;wid[i]=wash[s];data[i*4]=src[s*4];data[i*4+1]=src[s*4+1];data[i*4+2]=src[s*4+2];
+ }
+ /* distance to the edge of each wash (chamfer 3-4, in thirds of a pixel) */
+ var dist=new Uint8Array(n);
+ for(y=0;y<h;y++)for(x=0;x<w;x++){
+  i=y*w+x;var v=wid[i],b=(x>0&&wid[i-1]!==v)||(x<w-1&&wid[i+1]!==v)||(y>0&&wid[i-w]!==v)||(y<h-1&&wid[i+w]!==v);
+  dist[i]=b&&v?0:255;
+ }
+ for(y=0;y<h;y++)for(x=0;x<w;x++){
+  i=y*w+x;var d=dist[i];
+  if(x>0&&dist[i-1]+3<d)d=dist[i-1]+3;
+  if(y>0){if(dist[i-w]+3<d)d=dist[i-w]+3;if(x>0&&dist[i-w-1]+4<d)d=dist[i-w-1]+4;if(x<w-1&&dist[i-w+1]+4<d)d=dist[i-w+1]+4;}
+  dist[i]=d;
+ }
+ for(y=h-1;y>=0;y--)for(x=w-1;x>=0;x--){
+  i=y*w+x;d=dist[i];
+  if(x<w-1&&dist[i+1]+3<d)d=dist[i+1]+3;
+  if(y<h-1){if(dist[i+w]+3<d)d=dist[i+w]+3;if(x<w-1&&dist[i+w+1]+4<d)d=dist[i+w+1]+4;if(x>0&&dist[i+w-1]+4<d)d=dist[i+w-1]+4;}
+  dist[i]=d;
+ }
+ var pl=lum(paper)||1,width=(sucio?1.9:1.3)*u,count=new Map();
+ for(i=0;i<n;i++)if(wid[i]>1)count.set(wid[i]>>1,(count.get(wid[i]>>1)||0)+1);
+ for(i=0;i<n;i++){
+  if(!wid[i])continue;
+  var k=i*4,px=i%w,py=(i/w)|0;
+  var c0=data[k],c1=data[k+1],c2=data[k+2],conc=clamp01(1-lum([c0,c1,c2])/pl);
+  if(conc<.015)continue;
+  var edgeVar=.55+.9*vnoise(px/(18*u),py/(18*u),seed+409);
+  var pool=Math.exp(-(dist[i]/3)/width)*edgeK*edgeVar;
+  var tooth=fbm(px/(1.25*u),py/(1.25*u),seed+411,2)-.5,flow=fbm(px/(46*u),py/(46*u),seed+421,3)-.5;
+  var e=1+pool+(-tooth*gran*1.1)+flow*.45;
+  if(wid[i]>1&&count.get(wid[i]>>1)>n*.012){
+   var bl=fbm(px/(44*u),py/(44*u),seed+431+(wid[i]>>1)%7,4),th=sucio?.69:.74;
+   if(bl>th)e*=.7;else if(bl>th-.018)e+=sucio?.75:.5;
+  }
+  if(e<.2)e=.2;
+  data[k]=clamp255(paper[0]*Math.pow(clamp01(c0/Math.max(1,paper[0])),e));
+  data[k+1]=clamp255(paper[1]*Math.pow(clamp01(c1/Math.max(1,paper[1])),e));
+  data[k+2]=clamp255(paper[2]*Math.pow(clamp01(c2/Math.max(1,paper[2])),e));
+ }
+ return data;
 }
 
 /* ------------------------------------------------------- vector strokes */
@@ -645,7 +725,8 @@ function dirt(data,w,h,input){
   var rub=vnoise((x+y*.8)/(3*u),(y-x*.3)/(140*u),seed+311);
   f*=1-amt*.06*smooth(.7,.95,rub)*smooth(.4,.7,smudge);
   for(var k=0;k<stains.length;k++){var st=stains[k],d=Math.hypot(x-st[0],y-st[1])/st[2];
-   if(d<1.15){var ring=Math.exp(-Math.pow((d-1)/.04,2))*.1+(d<1?.02:0);f*=1-amt*ring*(.6+.4*vnoise(x/(9*u),y/(9*u),seed+k));}}
+   d+=(vnoise(x/(16*u),y/(16*u),seed+k*13+5)-.5)*.22;
+   if(d<1.15){var ring=Math.exp(-Math.pow((d-1)/.05,2))*.07+(d<1?.015:0);f*=1-amt*ring*(.6+.4*vnoise(x/(9*u),y/(9*u),seed+k));}}
   data[i]*=f;data[i+1]*=f*.985;data[i+2]*=f*.95;
  }
  spl.forEach(function(p){
@@ -659,8 +740,8 @@ function dirt(data,w,h,input){
  return data;
 }
 function render(ctx,gb,input){
- var w=gb.w,h=gb.h,img=ctx.createImageData(w,h);
- img.data.set(warp(paint(gb,input),w,h,input));ctx.putImageData(img,0,0);
+ var w=gb.w,h=gb.h,img=ctx.createImageData(w,h),layers=paintLayers(gb,input);
+ img.data.set(warp(pigment(layers.rgba,w,h,layers.wash,input),w,h,input));ctx.putImageData(img,0,0);
  var strokes=drawStrokes(ctx,gb,input,w,h);
  var done=ctx.getImageData(0,0,w,h);finish(done.data,w,h,input);dirt(done.data,w,h,input);ctx.putImageData(done,0,0);
  return {strokes:strokes,accentId:prepare(gb).accentId};
@@ -685,8 +766,8 @@ function resample(gb,W,H){
  return o;
 }
 
-var api={version:'1.0.0',STYLES:STYLES,DEFAULTS:DEFAULTS,resolveOptions:resolveOptions,prepare:prepare,
- paint:paint,warp:warp,dirt:dirt,strokePlan:strokePlan,drawStrokes:drawStrokes,finish:finish,render:render,resample:resample};
+var api={version:'1.1.0',STYLES:STYLES,DEFAULTS:DEFAULTS,resolveOptions:resolveOptions,prepare:prepare,
+ paint:paint,paintLayers:paintLayers,pigment:pigment,warp:warp,dirt:dirt,strokePlan:strokePlan,drawStrokes:drawStrokes,finish:finish,render:render,resample:resample};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(global)global.BlacklineCroquisStudio=Object.freeze(api);
 })(typeof window!=='undefined'?window:(typeof globalThis!=='undefined'?globalThis:this));

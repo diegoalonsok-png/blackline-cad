@@ -1,0 +1,47 @@
+[
+ {
+  "id": "acuarela",
+  "label": "Acuarela",
+  "file": "assets/render-examples/acuarela.png"
+ },
+ {
+  "id": "sucio",
+  "label": "Acuarela sucia",
+  "file": "assets/render-examples/sucio.png"
+ },
+ {
+  "id": "estudio",
+  "label": "Grafito de estudio",
+  "file": "assets/render-examples/estudio.png"
+ },
+ {
+  "id": "plumilla",
+  "label": "Plumilla",
+  "file": "assets/render-examples/plumilla.png"
+ },
+ {
+  "id": "aguada",
+  "label": "Aguada de tinta",
+  "file": "assets/render-examples/aguada.png"
+ },
+ {
+  "id": "lineaclara",
+  "label": "Línea clara",
+  "file": "assets/render-examples/lineaclara.png"
+ },
+ {
+  "id": "grabado",
+  "label": "Grabado",
+  "file": "assets/render-examples/grabado.png"
+ },
+ {
+  "id": "bicromia",
+  "label": "Bicromía",
+  "file": "assets/render-examples/bicromia.png"
+ },
+ {
+  "id": "riso",
+  "label": "Risografía",
+  "file": "assets/render-examples/riso.png"
+ }
+]
