@@ -49,7 +49,8 @@ async function convertLocal(file,direction,options={}){
   const reason=String(err.message||err);
   if(direction!=='dwg-dxf'||!reason.startsWith('AEC_OMISSIONS:'))throw err;
   if(!window.confirm(reason.replace('AEC_OMISSIONS: ','')+'\n\nLa copia DXF puede quedar incompleta y perder objetos o propiedades arquitectónicas. El DWG original no cambia. ¿Abrir o convertir solamente lo recuperable?'))throw Error('Conversión cancelada; DWG original conservado.');
-  return await convertOnce(file,direction,true,options);
+  const output=await convertOnce(file,direction,true,options);
+  options.onPartial?.(reason);return output;
  }
 }
 async function convertOnce(file,direction,allowPartial,options={}){
@@ -85,7 +86,7 @@ async function run(){
  busy=true;cancel=false;
  const start=pane.querySelector('[data-start]'),stop=pane.querySelector('[data-stop]'),out=pane.querySelector('[data-results]'),status=pane.querySelector('[data-status]'),mode=pane.querySelector('[data-direction]');mode.disabled=true;
  start.disabled=true;stop.disabled=false;out.innerHTML='';
- let ok=0,fail=0,skipped=0,processed=0;const used=new Set(),picker=pane.querySelector('[data-files]');picker.disabled=true;
+ let ok=0,partial=0,fail=0,skipped=0,processed=0;const used=new Set(),picker=pane.querySelector('[data-files]');picker.disabled=true;
  try{
  for(let i=0;i<files.length;i++){
   if(cancel)break;
@@ -95,14 +96,14 @@ async function run(){
   status.textContent='Convirtiendo '+(i+1)+' / '+files.length+': '+f.name;
   const line=document.createElement('div');line.style.cssText='padding:5px 0;border-top:1px solid #46525a';line.textContent=f.name+' — procesando…';out.appendChild(line);
   try{
-   const bytes=await convertLocal(f,direction);
+   let omission='';const bytes=await convertLocal(f,direction,{onPartial:reason=>{omission=reason}});
    if(!(bytes instanceof ArrayBuffer)||!bytes.byteLength)throw Error('Salida inválida');
    const header=new TextDecoder().decode(bytes.slice(0,20000));
    if(reverse?!/^AC10\d{2}/.test(header):!/\bSECTION\b/.test(header))throw Error('Formato de salida inválido');
-   download(name,bytes);ok++;line.textContent=f.name+' — convertido, '+name+' descargado';
+   download(name,bytes);if(omission){partial++;line.textContent=f.name+' — PARCIAL: '+name+' · '+omission;}else{ok++;line.textContent=f.name+' — convertido, '+name+' descargado';}
   }catch(e){fail++;line.textContent=f.name+' — ERROR: '+String(e.message||e).slice(0,150)}
  }
- status.textContent='Terminado: '+ok+' convertido(s), '+fail+' fallido(s), '+skipped+' omitido(s), '+(files.length-processed)+' pendiente(s)'+(cancel?', interrumpido por el usuario':'')+'. Revisar geometría, escala y licencia antes de incorporarlos a la biblioteca.';
+ status.textContent='Terminado: '+ok+' convertido(s) sin omisión señalada, '+partial+' parcial(es), '+fail+' fallido(s), '+skipped+' omitido(s), '+(files.length-processed)+' pendiente(s)'+(cancel?', interrumpido por el usuario':'')+'. Revisar geometría, escala y licencia antes de incorporarlos a la biblioteca.';
  }catch(err){status.textContent='Conversión interrumpida: '+String(err.message||err);}
  finally{busy=false;start.disabled=false;stop.disabled=true;mode.disabled=false;picker.disabled=false;}
 }

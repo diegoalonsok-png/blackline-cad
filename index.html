@@ -7681,7 +7681,7 @@ function cadPurgePlan(doc,viewportLayers,options){
  const visit=e=>{if(!e||typeof e!=='object')return;if(typeof e.blockName==='string')usedBlocks.add(e.blockName)};
  entities.forEach(visit);
  for(const [,def] of blockEntries)if(Array.isArray(def?.entities))def.entities.forEach(visit);
- const removeBlocks=options.blocks?blockEntries.filter(([name,d])=>d&&Array.isArray(d.entities)&&!usedBlocks.has(name)&&!name.startsWith('xref:')&&!name.startsWith('*')&&!d.xref&&!d.libraryLayer0&&!d.parametric&&!d.arq&&!d.dynamic2d&&!d.pro&&!d.protected).map(([name])=>name):[];
+ const removeBlocks=options.blocks?blockEntries.filter(([name,d])=>d&&Array.isArray(d.entities)&&!usedBlocks.has(name)&&!name.startsWith('xref:')&&!name.startsWith('*')&&!d.xref&&!d.libraryLayer0&&!d.parametric&&!d.arq&&!d.dynamic2d&&!d.dyn&&!d.pro&&!d.protected).map(([name])=>name):[];
  const removed=new Set(removeBlocks);
  const scan=e=>{
   if(!e||typeof e!=='object')return;
@@ -8340,7 +8340,7 @@ async function cadBuildDWG(name){
  return bytes;
 }
 function cadWarnDWG(){
- return window.confirm('Guardar la geometría 2D editable como DWG. Los objetos AEC originales no recuperados, las propiedades paramétricas propias de CAD2D3D y los layouts pueden no conservarse. Guardá también una copia DXF/proyecto y conservá el DWG original. ¿Continuar?');
+ return window.confirm('Guardar la geometría 2D editable como DWG. Los objetos AEC originales y los parámetros dinámicos propietarios DWG no se reconstruyen; las propiedades paramétricas propias de CAD2D3D y los layouts pueden no conservarse. Guardá también una copia DXF/proyecto y conservá el DWG original. ¿Continuar?');
 }
 // DWG backups are native binary files, independent of the DXF autosave.
 var cadDwgBakDir=null,cadDwgLastSaved=null;
@@ -8687,7 +8687,7 @@ async function convertDWGAutomatically(file,options={}){
  const started=performance.now();
  log('DWG [1/3] Conversión local · '+info.code+' (versión '+info.release+') · '+Math.round(file.size/1024)+' KiB');
  toast('DWG 1/3 · convirtiendo '+file.name+'…');
- const bytes=await local(file,'dwg-dxf',{signal});check();
+ const bytes=await local(file,'dwg-dxf',{signal,onPartial:reason=>log('DWG · CONVERSIÓN PARCIAL: '+reason)});check();
  if(!(bytes instanceof ArrayBuffer)||!bytes.byteLength)throw Error('El conversor no devolvió un archivo válido.');
  log('DWG [2/3] DXF generado · '+Math.round(bytes.byteLength/1024)+' KiB · '+((performance.now()-started)/1000).toFixed(1)+' s');
  if(bytes.byteLength>64*1024*1024)throw Error('El DXF convertido supera 64 MiB; dibujo anterior conservado');
@@ -9257,7 +9257,7 @@ function cadParseDXFWorker(text,style,signal,options={}){
   const finish=(error,result)=>{if(finished)return;finished=true;clearTimeout(timer);signal?.removeEventListener('abort',cancel);worker?.terminate();if(cadDxfActiveJob===cancel)cadDxfActiveJob=null;if(error)reject(error);else resolve(result)};
   const cancel=()=>finish(Error('Importación cancelada; dibujo anterior conservado'));
   if(cadDxfActiveJob)cadDxfActiveJob();
-  try{worker=new Worker(new URL('cad-dxf-import-worker.js?v=20261126-worker-v3',document.baseURI));}
+  try{worker=new Worker(new URL('cad-dxf-import-worker.js?v=20261203-aec-worker-v4',document.baseURI));}
   catch(e){return finish(Error('No se pudo iniciar el lector DXF local: '+e.message))}
   cadDxfActiveJob=cancel;
   if(signal?.aborted)return cancel();signal?.addEventListener('abort',cancel,{once:true});
@@ -13440,10 +13440,10 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script src="assets/cad2d-cc0-curated-web-20261123.js?v=20261123-v1"></script>
 <script src="assets/cad-arq-docs.js?v=20261202-details-49"></script>
 <script src="cad-arq-pro.js?v=20261129-last-suite1"></script>
-<script src="cad-dxf-proxy-2d.js?v=20261123-aec-v1"></script>
-<script src="cad-dxf-parser.js?v=20261126-layouts7"></script>
+<script src="cad-dxf-proxy-2d.js?v=20261203-aec-v2"></script>
+<script src="cad-dxf-parser.js?v=20261203-aec-diagnostics-v8"></script>
 <script src="cad-model-compare.js?v=20261203-compare-v3"></script>
-<script src="cad-dwg-batch.js?v=20261203-batch-v3"></script>
+<script src="cad-dwg-batch.js?v=20261203-batch-v4"></script>
 <script src="cad-comandos-plus.js?v=20261127-bim-tools6"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
 <script src="cad-tablas.js?v=20261127-tablas3"></script>
