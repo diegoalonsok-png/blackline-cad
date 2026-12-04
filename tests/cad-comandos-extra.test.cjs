@@ -90,3 +90,8 @@ test('extra commands never override commands the editor already has',()=>{
  assert.match(src,/hasOwnProperty\.call\(EXT\.commands,n\)/);
  assert.doesNotMatch(src,/reg\(\['REEMPLAZARBLOQUE'/);
 });
+test('CAD3D toolbar menus rise above floating palettes while open',()=>{
+ const lab=fs.readFileSync('cad3d-lab.js','utf8');
+ assert.match(lab,/root\.addEventListener\('toggle',function\(e\)\{[\s\S]{0,200}details\.ioMenu, details\.viewSaveMenu/);
+ assert.match(lab,/el\.style\.zIndex='400'/);
+});

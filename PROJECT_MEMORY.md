@@ -144,3 +144,7 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 ## 2026-12-04 — Página BIM existente ampliada (sin duplicar)
 - No se creó página nueva: cad-2d-3d-online (ES) y online-2d-3d-cad (EN) suman «Qué hace hoy el BIM» (10 funciones con su comando), clases IFC4 exportadas, límites actuales y la matriz DWG/DXF en lenguaje llano. tests/bim-landing.test.cjs exige que cada comando y clase IFC citados existan en el código.
 - Hallazgo de uso: en el 3D, la paleta «Parametric 3D Gallery» abierta tapa el menú Import y bloquea el clic en «Build BIM from CAD2D». Pendiente de corregir.
+
+## 2026-12-04 — Paleta 3D sobre menú Import y atajos faltantes
+- CAD3D: los menús Import y Guardar vista suben su barra (z-index 400) mientras están abiertos; la galería paramétrica ya no tapa «Build BIM from CAD2D» (comprobado con elementFromPoint en Chrome; antes «covered by btn»).
+- Atajos nuevos sobre órdenes existentes: Ctrl+8 CAL, Ctrl+Shift+C COPYBASE, Ctrl+Shift+V PASTEBLOCK. Ctrl+2/Ctrl+3 ya existían (panel ARQ y explorador de bloques): el manual los daba como pendientes por error. Manual y referencia: 40 atajos.

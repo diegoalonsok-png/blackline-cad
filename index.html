@@ -8243,6 +8243,13 @@ document.addEventListener('keydown',ev=>{
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='a'&&!isEditing&&document.activeElement===canvas){ev.preventDefault();selectAllCad();return}
  if((ev.ctrlKey||ev.metaKey)&&ev.key==='1'){ev.preventDefault();openCadQuickProperties();return}
  if((ev.ctrlKey||ev.metaKey)&&ev.key==='9'){ev.preventDefault();cad2dToggleCommandBar();return}
+ // Atajos de órdenes existentes (Ctrl+0..3 y 9 se atienden más abajo): Ctrl+8 calculadora, Ctrl+Shift+C copiar con base, Ctrl+Shift+V pegar como bloque.
+ if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!isEditing){
+  const k=ev.key.toLowerCase(),run=c=>{ev.preventDefault();$('command').value=c;runCommand()};
+  if(ev.shiftKey&&(ev.code==='KeyC'||k==='c'))return run('COPYBASE');
+  if(ev.shiftKey&&(ev.code==='KeyV'||k==='v'))return run('PASTEBLOCK');
+  if(!ev.shiftKey&&(ev.code==='Digit8'||ev.key==='8'))return run('CAL');
+ }
  // Conventional CAD mode shortcuts; do not override editing in text fields.
  if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.shiftKey&&!isEditing){
   const mode={b:['snapOn','snapToggle'],g:['gridOn','gridToggle'],l:['orthoOn','orthoToggle'],f:['osnapOn','osnapToggle']};

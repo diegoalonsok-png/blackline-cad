@@ -5,9 +5,12 @@ const root=path.join(__dirname,'..');
 const sources=['index.html',...fs.readdirSync(root).filter(f=>/\.js$/.test(f)),...fs.readdirSync(path.join(root,'assets')).filter(f=>/\.js$/.test(f)&&f!=='cad-command-reference.js').map(f=>'assets/'+f)]
  .map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
 const names=r=>[r.cmd,...(r.es+','+r.en).split(',').map(x=>x.trim()).filter(Boolean)];
-test('shortcuts only list keys the editor handles',()=>{
- for(const [k] of R.shortcuts)assert.doesNotMatch(k,/Ctrl\+(2|3|8)\b|Shift\+C|Shift\+V/);
- for(const c of R.commands)assert.doesNotMatch(c.key,/Ctrl\+(2|3|8)\b|Shift\+[CV]/,c.cmd);
+test('documented Ctrl shortcuts are wired in the editor keyboard handler',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ for(const [k,cmd] of [['KeyC','COPYBASE'],['KeyV','PASTEBLOCK'],['Digit8','CAL']])
+  assert.match(html,new RegExp("ev\\.code==='"+k+"'[^\\n]*run\\('"+cmd+"'\\)"),k+' → '+cmd);
+ assert.match(html,/if\(!\/\^\[0-3\]\$\|\^9\$\/\.test\(k\)\)return;/,'Ctrl+0..3 and Ctrl+9 handler');
+ assert.match(html,/key\.toLowerCase\(\)==='j'\)\{\s*ev\.preventDefault\(\);if\(cad2dLastCommand\)/);
 });
 test('reference is complete, alphabetical and has a description for every command',()=>{
  assert.ok(R.commands.length>=250,'at least 250 commands documented');
