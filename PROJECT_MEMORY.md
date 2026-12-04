@@ -135,3 +135,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Imagen social 1200×630 real del editor, og:image/twitter en index y 37 páginas; JSON-LD con featureList, capturas e idiomas, sin precios (la prueba SEO lo prohíbe).
 - Suite completa local: 1225 pruebas, 0 fallos tras repetir la prueba de acoplamiento 3D (la primera falla fue «fetch failed» de DevTools por concurrencia). Despliegue Cloudflare pendiente de verificar.
 - Próximo: diferir catálogos Olimpiadas (≈500 KB síncronos), sacar JS en línea de index.html, caché por mosaicos para vista total.
+
+## 2026-12-04 — Referencia alfabética de comandos
+- assets/cad-command-reference.js es la fuente única: 287 órdenes (comando, nombres/abreviaturas ES, abreviaturas EN, atajo, categoría, qué hace) y 33 atajos. scripts/build-command-reference.cjs genera la tabla A–Z estática de manual-comandos.html entre marcadores CMD-REF (indexable, imprimible, búsqueda sin tildes y filtro por categoría). Las fichas con ejemplo existentes se conservan debajo.
+- tests/command-reference.test.cjs exige orden alfabético, descripción, que cada nombre exista en el código del editor (no se documentan órdenes inventadas), que la página esté regenerada y que los atajos sean solo los que el teclado maneja (Ctrl+2/3/8 y Ctrl+Shift+C/V siguen pendientes).
+- Al agregar una orden: sumarla al archivo de referencia y correr node scripts/build-command-reference.cjs.
