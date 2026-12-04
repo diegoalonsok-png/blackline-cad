@@ -11,7 +11,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const findChrome=()=>['google-chrome','google-chrome-stable','chromium','chromium-browser']
  .map(bin=>spawnSync('which',[bin],{encoding:'utf8'})).find(r=>r.status===0)?.stdout.trim();
 
-test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and BIM workflow', {timeout:120000},async t=>{
+test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and BIM workflow', {timeout:240000},async t=>{
  const chrome=findChrome();
  if(!chrome){t.skip('Chrome not installed on the test runner');return;}
  const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'cad2d-browser-'));
@@ -169,6 +169,22 @@ test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and
   assert.equal(integrity.unique,4,'each opening must have an independent entity ID');
   assert.equal(integrity.defined,true,'every opening must resolve to a block definition');
   assert.deepEqual(integrity.kinds,['framed-window','swing-door']);
+
+  // Real UI residential requests: route, submit, click origin, inspect newly inserted geometry.
+  for(const [brief,beds,baths] of [['haceme una casa',2,1],['casa con 3 dormitorios',3,1],['hacer casa con 4 piezas y 2 baños',4,2],['casa con baño de servicio',2,2],['crear departamento',2,1]]){
+   await key('Escape');
+   assert.equal(await evaluate('CAD2D_ARQ_ROUTE('+JSON.stringify(brief)+').kind'),'draw',brief);
+   const prior=await evaluate('CAD2D_CORE.state.entities.map(e=>e.id)');
+   await evaluate("CAD2D_EXTENSIONS.commands.ARQASSIST()");
+   await evaluate("(()=>{const el=document.querySelector('#cadArqInstructionBar [data-arq-text]');el.value="+JSON.stringify(brief)+";el.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#cadArqInstructionBar [data-arq-run]').click()})()");
+   let placed=false;for(let i=0;i<150;i++){placed=await evaluate("document.getElementById('statusHint')?.textContent?.includes('click origin')");if(placed)break;await sleep(100);}
+   assert.ok(placed,'placement mode: '+brief+' · '+await evaluate("document.getElementById('statusHint')?.textContent"));
+   await click(Math.round(box.x+box.w*.45),Math.round(box.y+box.h*.45));
+   const result=await evaluate("(()=>{const old=new Set("+JSON.stringify(prior)+"),st=CAD2D_CORE.state,es=st.entities.filter(e=>!old.has(e.id)),p=es.find(e=>e.arqPlan)?.arqPlan;return {entities:es.length,rooms:p?.rooms?.map(r=>r.kind)||[],walls:es.filter(e=>e.wall2d).length,doors:es.filter(e=>e.type==='blockRef'&&st.blocks[e.blockName]?.parametric?.kind==='swing-door').length,windows:es.filter(e=>e.type==='blockRef'&&st.blocks[e.blockName]?.parametric?.kind==='framed-window').length}})()");
+   console.log('ARQ_UI '+JSON.stringify({brief,...result}));
+   assert.ok(result.entities>0&&result.walls>0&&result.doors>0&&result.windows>0,brief);
+   for(const [kind,n] of [['bedroom',beds],['bathroom',baths],['kitchen',1],['living',1]])assert.equal(result.rooms.filter(k=>k===kind).length,n,brief+' '+kind);
+  }
 
   // Same live document: toggle the minimalist workspace, open help and return.
   for(let i=0;i<80&&!await evaluate("Boolean(window.CAD2D_SIMPLE_WORKSPACE && document.querySelector('#cadQuickBar [data-qb=voiceGuide]'))");i++)await sleep(100);
