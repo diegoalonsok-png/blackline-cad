@@ -103,8 +103,9 @@ function scheduleOpenings(rows){
 function scheduleMaterials(rows){
  const out=new Map();
  function add(r,material,basis,unit,qty,part){
- const key=JSON.stringify([r.level,r.class,material,basis,unit,part]);
- if(!out.has(key))out.set(key,{level:r.level,class:r.class,material,basis,unit,part,count:0,measured:0,unmeasured:0,quantity:null});
+ const level=String(r.level??'');
+ const key=JSON.stringify([level,r.class,material,basis,unit,part]);
+ if(!out.has(key))out.set(key,{level,class:r.class,material,basis,unit,part,count:0,measured:0,unmeasured:0,quantity:null});
  const g=out.get(key);g.count++;if(typeof qty==='number'&&Number.isFinite(qty)&&qty>0){g.measured++;if(!g.quantityOverflow){const next=(g.quantity??0)+qty;if(Number.isFinite(next))g.quantity=next;else{g.quantity=null;g.quantityOverflow=true;}}}else g.unmeasured++;
  }
  for(const r of rows){
@@ -162,7 +163,21 @@ function validationReport(rows){
  const items=findings.flatMap(f=>f.issues.map(issue=>{counts[issue]=(counts[issue]||0)+1;const r=byId.get(f.id);return {id:f.id,entityIds:f.entityIds,class:r.class,level:r.level,name:r.name,issue};}));
  return {schema:'blackline-bim-validation-v1',elements:rows.length,affected:findings.length,observations:items.length,counts,items};
 }
-const api={validationReport,liveSchedule,classes,groups,inventory,prepare,preparePatch,csv,summarize,audit,liveTotals,openingDimensions,scheduleOpenings,scheduleSpaces,scheduleCSV,filterRows,scheduleMaterials,parseWallLayers,wallLayerData};if(typeof module!=='undefined'&&module.exports)module.exports=api;
+// SpreadsheetML 2003: a genuine multi-sheet Excel-readable XML file, not renamed CSV.
+function quantityWorkbook(rows){
+ const xml=v=>String(v??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+ const cell=v=>v==null||typeof v==='number'&&!Number.isFinite(v)?'<Cell/>':typeof v==='number'?'<Cell><Data ss:Type="Number">'+v+'</Data></Cell>':'<Cell><Data ss:Type="String">'+xml(v)+'</Data></Cell>';
+ const sheet=(name,keys,data)=>'<Worksheet ss:Name="'+xml(name)+'"><Table><Row>'+keys.map(cell).join('')+'</Row>'+data.map(r=>'<Row>'+keys.map(k=>cell(r[k])).join('')+'</Row>').join('')+'</Table></Worksheet>';
+ const notes=[{item:'Units',detail:'m, m², m³; quantities from BIM 2D inventory'},{item:'Unknown quantities',detail:'Blank cells mean unmeasured; not zero'},{item:'Walls',detail:'Gross quantities; openings and junctions not deducted'},{item:'Net quantities',detail:'Only verified explicit planar holes are deducted'}];
+ return '<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+
+ sheet('Notes',['item','detail'],notes)+
+ sheet('Spaces',['id','level','code','name','areaM2','perimeterM','heightM','volumeM3','quality'],scheduleSpaces(rows))+
+ sheet('Walls',['id','level','code','name','material','lengthM','heightM','grossAreaM2','grossVolumeM3','quality'],rows.filter(r=>r.class==='Wall'))+
+ sheet('Openings',['level','class','code','name','material','widthM','heightM','count','openingAreaM2'],scheduleOpenings(rows))+
+ sheet('Materials',['level','class','material','basis','unit','part','count','measured','unmeasured','quantity'],scheduleMaterials(rows))+
+ '</Workbook>';
+}
+const api={quantityWorkbook,validationReport,liveSchedule,classes,groups,inventory,prepare,preparePatch,csv,summarize,audit,liveTotals,openingDimensions,scheduleOpenings,scheduleSpaces,scheduleCSV,filterRows,scheduleMaterials,parseWallLayers,wallLayerData};if(typeof module!=='undefined'&&module.exports)module.exports=api;
 const core=root?.CAD2D_CORE,ext=root?.CAD2D_EXTENSIONS;if(!core||!ext)return;
 const rows=()=>inventory(core.state,core.U[core.state.unit]);
 function download(data,ext,mime){const blob=new Blob([data],{type:mime});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=String(core.state.file||'project').replace(/[\\/:*?"<>|]/g,'_')+'-BIM.'+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -173,6 +188,7 @@ function openCost(){if(core.blockEdit?.())return core.toast('Close block editor 
  costModulePromise=new Promise((resolve,reject)=>{script.onload=()=>root.BlacklineBIM5D?resolve():reject(Error('BIM 5D initialization failed'));script.onerror=()=>reject(Error('BIM 5D unavailable'));document.head.append(script);});
  costModulePromise.then(()=>root.BlacklineBIM5D.open(scheduleMaterials(rows()),core.state.file,scheduleCSV)).catch(e=>{script.remove();core.toast(e.message);}).finally(()=>{costModulePromise=null;});
 }
+function exportWorkbook(){download(quantityWorkbook(rows()),'quantities.xml','application/xml;charset=utf-8');}
 function exportMaterials(){download('\ufeff'+scheduleCSV(scheduleMaterials(rows()),['level','class','material','basis','unit','part','count','measured','unmeasured','quantity']),'materials.csv','text/csv;charset=utf-8');}
 function exportOpenings(){download('\ufeff'+scheduleCSV(scheduleOpenings(rows()),['level','class','code','name','material','widthM','heightM','count','openingAreaM2']),'openings.csv','text/csv;charset=utf-8');}
 function exportSpaces(){download('\ufeff'+scheduleCSV(scheduleSpaces(rows()),['id','level','code','name','areaM2','perimeterM','heightM','volumeM3','volumeBasis','quality']),'spaces.csv','text/csv;charset=utf-8');}
@@ -236,6 +252,6 @@ function open(){if(core.blockEdit?.())return core.toast('Cerrá el editor de blo
  const refresh=()=>{const report=validationReport(rows()),body=d.querySelector('tbody');body.replaceChildren();d.querySelector('[data-summary]').textContent=report.affected+' / '+report.elements+' elementos · '+report.observations+' observaciones · '+Math.min(250,report.items.length)+' visibles (JSON completo)';for(const item of report.items.slice(0,250)){const tr=document.createElement('tr');for(const k of ['class','level','name','issue']){const td=document.createElement('td');td.textContent=String(item[k]??'—');tr.append(td);}body.append(tr);}return report;};
  d.querySelector('[data-refresh]').onclick=refresh;d.querySelector('[data-json]').onclick=()=>download(JSON.stringify(refresh(),null,2),'validation.json','application/json');d.querySelector('[data-select]').onclick=()=>{selectMissing();d.close();};d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();refresh();
  }
- const cmds={ARQVALIDATE:openValidation,BIMVALIDATE:openValidation,BIMLIVETABLE:openLiveSchedule,BIMTABLAVIVA:openLiveSchedule,BIMLIVE:openLive,COMPUTOLIVE:openLive,BIM:open,BIMPROPERTIES:open,BIMPROPIEDADES:open,BIMSCHEDULE:open,BIMCSV:exportCSV,BIMJSON:exportJSON,BIMSUMMARY:exportSummary,BIMOPENINGS:exportOpenings,BIMSPACES:exportSpaces,BIMMATERIALS:exportMaterials,BIM5D:openCost,BIMCOST:openCost,BIMRESUMEN:exportSummary,BIMAUDIT:selectMissing,BIMAUDITAR:selectMissing};for(const [k,v] of Object.entries(cmds))if(!ext.commands[k])ext.commands[k]=v;
- core.ribbon.add('annotate','BIM',[{id:'blBimProps',label:'BIM',run:open},{id:'blBimLive',label:'BIM Live',run:openLive},{id:'blBimAudit',label:'BIM Audit',run:selectMissing},{id:'blBimValidate',label:'BIM Validate',run:openValidation},{id:'blBimCSV',label:'BIM CSV',run:exportCSV},{id:'blBim5D',label:'BIM 5D',run:openCost}]);core.ribbon.rebuild();root.BlacklineBIM=Object.freeze({...api,open,openLive,openLiveSchedule,exportCSV,exportJSON,exportSummary,exportOpenings,exportSpaces,exportMaterials});
+ const cmds={ARQVALIDATE:openValidation,BIMVALIDATE:openValidation,BIMLIVETABLE:openLiveSchedule,BIMTABLAVIVA:openLiveSchedule,BIMLIVE:openLive,COMPUTOLIVE:openLive,BIM:open,BIMPROPERTIES:open,BIMPROPIEDADES:open,BIMSCHEDULE:open,BIMEXCEL:exportWorkbook,BIMCOMPUTO:exportWorkbook,BIMCSV:exportCSV,BIMJSON:exportJSON,BIMSUMMARY:exportSummary,BIMOPENINGS:exportOpenings,BIMSPACES:exportSpaces,BIMMATERIALS:exportMaterials,BIM5D:openCost,BIMCOST:openCost,BIMRESUMEN:exportSummary,BIMAUDIT:selectMissing,BIMAUDITAR:selectMissing};for(const [k,v] of Object.entries(cmds))if(!ext.commands[k])ext.commands[k]=v;
+ core.ribbon.add('annotate','BIM',[{id:'blBimProps',label:'BIM',run:open},{id:'blBimLive',label:'BIM Live',run:openLive},{id:'blBimAudit',label:'BIM Audit',run:selectMissing},{id:'blBimValidate',label:'BIM Validate',run:openValidation},{id:'blBimCSV',label:'BIM CSV',run:exportCSV},{id:'blBimExcel',label:'BIM Excel',run:exportWorkbook},{id:'blBim5D',label:'BIM 5D',run:openCost}]);core.ribbon.rebuild();root.BlacklineBIM=Object.freeze({...api,open,openLive,openLiveSchedule,exportWorkbook,exportCSV,exportJSON,exportSummary,exportOpenings,exportSpaces,exportMaterials});
 })(typeof window!=='undefined'?window:globalThis);
