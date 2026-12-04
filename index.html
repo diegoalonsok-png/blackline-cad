@@ -803,7 +803,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
 @media(max-width:720px){.cad-wall-quick:not([hidden]){left:12px;right:12px;bottom:39px;max-width:none}}
 </style>
 <link rel="stylesheet" href="workspace-upgrade.css?v=20261120-1850">
-<link rel="stylesheet" href="blackline-modern.css?v=20261130-theme-controls-v1">
+<link rel="stylesheet" href="blackline-modern.css?v=20261204-compact-toolbar-v1">
 <style id="cad-text-layout-fix">
 /* The text bar is the fourth explicit grid track, never an implicit auto-sized row. */
 .app:has(> #cadTextToolbar):not(.cad-focus){grid-template-rows:48px 29px var(--ribbon-row-height,var(--ribbon-height,58px)) 39px minmax(0,1fr) 54px 34px!important}
@@ -10759,10 +10759,10 @@ function initAdjustableChrome(){
  const app=document.querySelector('.app'),ws=document.querySelector('.workspace');
  const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
  const saved=(key,defaultValue)=>{try{return Number(localStorage.getItem(key))||defaultValue}catch(e){return defaultValue}};
- function apply(key,val){if(key==='ribbon')app.style.setProperty('--ribbon-height',clamp(val,52,120)+'px');
+ function apply(key,val){if(key==='ribbon')app.style.setProperty('--ribbon-height',clamp(val,52,88)+'px');
  else ws.style.setProperty(key==='left'?'--left-width':'--right-width',clamp(val,160,440)+'px');
  resize()}
- apply('ribbon',saved('cad2d-ribbon-height',42));
+ apply('ribbon',saved('cad2d-ribbon-height',52));
  apply('left',saved('cad2d-left-width',window.innerWidth<1100?176:192));
  apply('right',saved('cad2d-right-width',window.innerWidth<1100?182:202));
  [['ribbonSizer','ribbon','y'],['leftDivider','left','x'],['rightDivider','right','x']].forEach(([id,key,axis])=>{
@@ -10784,17 +10784,17 @@ function initAdjustableChrome(){
  const app=document.querySelector('.app'),shell=$('ribbonShell');
  function read(){return parseFloat(getComputedStyle(app).getPropertyValue('--ribbon-height'))||42}
  function update(h){
-  const n=Math.max(52,Math.min(120,Math.round(h)));
+  const n=Math.max(52,Math.min(88,Math.round(h)));
   app.style.setProperty('--ribbon-height',n+'px');
   app.classList.toggle('cad-ribbon-compact',n<=67);
   if(shell.classList.contains('floating'))shell.style.height=Math.max(44,n)+'px';
   try{localStorage.setItem('cad2d-ribbon-height',String(n))}catch(e){}
   resize();
  }
- $('cadRibbonLess').onclick=()=>update(read()-18);
- $('cadRibbonMore').onclick=()=>update(read()+18);
+ $('cadRibbonLess').onclick=()=>update(read()-8);
+ $('cadRibbonMore').onclick=()=>update(read()+8);
  // One-time upgrade from the earlier oversized default to the drafting-first ribbon.
- try{if(localStorage.getItem('cad2d-compact-layout-v2')!=='1'){update(42);localStorage.setItem('cad2d-compact-layout-v2','1')}else update(read())}catch(e){update(42)}
+ try{if(localStorage.getItem('cad2d-compact-layout-v3')!=='1'){update(52);localStorage.setItem('cad2d-compact-layout-v3','1')}else update(read())}catch(e){update(52)}
  const reset=$('resetWorkspace');if(reset){const old=reset.onclick;reset.onclick=()=>{if(old)old();update(42)}}
  const ribbonSizer=$('ribbonSizer');
  if(ribbonSizer){
@@ -10802,15 +10802,15 @@ function initAdjustableChrome(){
   ribbonSizer.setAttribute('role','slider');
   ribbonSizer.setAttribute('tabindex','0');
   ribbonSizer.setAttribute('aria-label','Altura de la barra de herramientas');
-  ribbonSizer.setAttribute('aria-valuemin','38');
-  ribbonSizer.setAttribute('aria-valuemax','120');
+  ribbonSizer.setAttribute('aria-valuemin','52');
+  ribbonSizer.setAttribute('aria-valuemax','88');
   ribbonSizer.title='Arrastrá hacia arriba o abajo para cambiar la altura · doble clic: compacto';
   const syncValue=()=>ribbonSizer.setAttribute('aria-valuenow',String(Math.round(read())));
   ribbonSizer.addEventListener('dblclick',()=>{update(42);syncValue()});
   ribbonSizer.addEventListener('keydown',e=>{
    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();update(read()+(e.key==='ArrowDown'?4:-4));syncValue()}
-   if(e.key==='Home'){e.preventDefault();update(38);syncValue()}
-   if(e.key==='End'){e.preventDefault();update(120);syncValue()}
+   if(e.key==='Home'){e.preventDefault();update(52);syncValue()}
+   if(e.key==='End'){e.preventDefault();update(88);syncValue()}
   });
   new MutationObserver(syncValue).observe(app,{attributes:true,attributeFilter:['style']});
   syncValue();
