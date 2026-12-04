@@ -2836,7 +2836,7 @@ function cad3dImportObjects(objects,fileName){
  selected=added;redraw();renderProps();cad3dHistoryCapture?.();
  text(fileName+' importado · '+added.length+' objetos · '+total+' triángulos · posiciones y colores conservados');
 }
-/* Any IFC (IFC2X3 / IFC4 from Revit, ArchiCAD, CAD2D3D BIM…): web-ifc (MPL-2.0, local WASM) builds the
+/* Any IFC (IFC2X3 / IFC4 from any BIM program): web-ifc (MPL-2.0, local WASM) builds the
    geometry; each element becomes an editable object with its IFC class, name, GlobalId and colour. */
 let cad3dWebIfcPromise=null;
 function cad3dLoadWebIfc(){
@@ -2925,7 +2925,7 @@ function cad3dParse3DS(buffer,name){
  if(objects.length===1)return cad3dImportTriangles(objects[0].vertices,objects[0].faces,name);
  cad3dImportObjects(objects,name);
 }
-/* COLLADA (.dae, SketchUp, 3ds Max, Blender): geometries, nested nodes / instance_node, transforms,
+/* COLLADA (.dae from common 3D programs): geometries, nested nodes / instance_node, transforms,
    material colours, unit and up axis. */
 function cad3dParseDAE(textContent,name){
  const doc=new DOMParser().parseFromString(textContent,'application/xml');
@@ -3003,7 +3003,7 @@ function cad3dParseDXF3D(textContent,name){
  if(objects.length===1)return cad3dImportTriangles(objects[0].vertices,objects[0].faces,name);
  cad3dImportObjects(objects,name);
 }
-/* FBX 7 binary (3ds Max default) and ASCII: geometry, model hierarchy with Lcl transforms,
+/* FBX 7 binary and ASCII: geometry, model hierarchy with Lcl transforms,
    material diffuse colours, up axis and unit scale. Compressed arrays use the browser's deflate stream. */
 async function cad3dParseFBX(buffer,name){
  const u8=new Uint8Array(buffer),head=new TextDecoder().decode(u8.subarray(0,20));let root;
@@ -3346,7 +3346,7 @@ async function cad3dImportMeshFile(file){
  if(ext==='max')throw Error('MAX es un formato de escena propietario. Exportá desde la aplicación de origen a 3DS, OBJ o GLB. MAX y 3DS son formatos distintos.');
  if(ext==='ifc'){
   const buf=await file.arrayBuffer(),head=new TextDecoder().decode(buf.slice(0,4096));
-  // Own tessellated exchange keeps native properties; every other IFC (CAD2D3D BIM, Revit, ArchiCAD…) goes through web-ifc.
+  // Own tessellated exchange keeps native properties; every other IFC goes through web-ifc.
   if(/Experimental tessellated exchange/.test(head))return cad3dImportIFC(new TextDecoder().decode(buf));
   return cad3dImportIFCWeb(buf,name);
  }
@@ -12347,7 +12347,7 @@ function cad3dEncode3DS(groups){
  const content=chunk(0x4D4D,[chunk(0x0002,[u32(3)]),edit]);
  return {content,objects:objChunks.length,materials:mats.size,faces,names};
 }
-/* Autodesk-compatible FBX 7.4 ASCII (interchange format read by many 3D programs): one Model + Geometry per
+/* Standard FBX 7.4 ASCII (interchange format read by many 3D programs): one Model + Geometry per
    object, one Material per colour, Z up; coordinates in metres declared with UnitScaleFactor 100 (FBX counts centimetres). */
 function cad3dEncodeFBX(groups){
  const objs=cad3dSceneObjects(groups,false);let uid=1000000,faces=0;const mats=new Map(),L=[],C=[];
