@@ -87,18 +87,20 @@ test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and
   let layout=null;
   for(let i=0;i<60;i++){
    layout=await evaluate(`(()=>{const app=document.querySelector('.app.blackline-modern'),tabs=document.querySelector('.tabbar'),ribbon=document.querySelector('#ribbon'),tool=ribbon?.querySelector('.group .tool'),side=document.querySelector('.workspace>.sidebar.rightside'),tab3d=[...(tabs?.querySelectorAll('button,.tab')||[])].find(e=>e.textContent.trim()==='3D');if(!app||!tabs||!ribbon||!tool||!tab3d||!side)return null;const rect=e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width,height:r.height}};return {tabs:rect(tabs),tab3d:rect(tab3d),ribbon:rect(ribbon),tool:rect(tool),side:rect(side)}})()`);
-   if(layout&&layout.tool.width===46&&layout.side.width>=325)break;
+   if(layout&&layout.tool.width===49&&layout.side.width>=325)break;
    await sleep(100);
   }
   assert.ok(layout,'Modern CAD desktop toolbar geometry available');
-  assert.ok(layout.tool.width===46&&layout.tool.height===46,'Compact ribbon control size: '+JSON.stringify(layout));
+  assert.ok(layout.tool.width===49&&layout.tool.height===49,'Compact ribbon control size: '+JSON.stringify(layout));
   assert.ok(layout.side.width>=325,'Right gallery width: '+JSON.stringify(layout.side));
   assert.ok(layout.tab3d.top>=layout.tabs.top-1&&layout.tab3d.bottom<=layout.ribbon.top+1,'3D tab fits above ribbon: '+JSON.stringify(layout));
 
   // Exercise the real desktop +/- controls, restoring the initial height afterward.
   const ribbonMetrics=()=>evaluate(`(()=>{const app=document.querySelector('.app'),tool=document.querySelector('#ribbon .group .tool'),svg=tool.querySelector('svg'),shell=document.getElementById('ribbonShell');return {height:parseFloat(getComputedStyle(app).getPropertyValue('--ribbon-height')),tool:tool.getBoundingClientRect().width,icon:svg.getBoundingClientRect().width,shell:shell.getBoundingClientRect().height}})()`);
   const compact=await ribbonMetrics();
-  assert.equal(compact.height,64,'Comfortable ribbon preference');assert.equal(compact.tool,46);assert.equal(compact.icon,27);
+  assert.equal(compact.height,67,'User requested 25% larger ribbon');assert.equal(compact.tool,49);assert.equal(compact.icon,29);
+  const sideSizes=await evaluate(`(()=>{const rail=document.querySelector('nav.bl-icon-rail button'),quick=document.querySelector('#cadQuickBar button:not(.qb-handle)');return {rail:rail?.getBoundingClientRect().width,quick:quick?.getBoundingClientRect().width}})()`);
+  assert.deepEqual(sideSizes,{rail:48,quick:43},'Lateral and floating controls also enlarged');
   await evaluate("document.getElementById('cadRibbonMore').click()");
   await sleep(150);
   const larger=await ribbonMetrics();

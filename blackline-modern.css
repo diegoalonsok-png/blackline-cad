@@ -389,7 +389,7 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
 
 /* Compact desktop drafting UI: shared sizing variables keep toolbar controls and grid tracks synchronized. */
 @media(min-width:1100px){
- .app.blackline-modern{--bl-header-h:54px;--bl-tabs-h:34px;--bl-ribbon-h:clamp(52px,var(--ribbon-height,64px),88px);--bl-tool-h:clamp(34px,calc(var(--bl-ribbon-h) - 18px),54px);--bl-tool-icon:clamp(20px,calc(var(--bl-tool-h) - 19px),32px)}
+ .app.blackline-modern{--bl-header-h:54px;--bl-tabs-h:34px;--bl-ribbon-h:clamp(52px,var(--ribbon-height,67px),88px);--bl-tool-h:clamp(34px,calc(var(--bl-ribbon-h) - 18px),54px);--bl-tool-icon:clamp(20px,calc(var(--bl-tool-h) - 20px),32px)}
  .app.blackline-modern:has(> #cadTextToolbar):not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked){
   grid-template-rows:var(--bl-header-h) var(--bl-tabs-h) var(--bl-ribbon-h) 42px minmax(0,1fr) 64px 34px!important;
  }
@@ -438,13 +438,13 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
 /* Desktop clearance: preserve the original styling and prevent rail/overlay collisions. */
 @media(min-width:1100px){
  /* Compact rail: fit more complete tool rows without obscuring the canvas. */
- .app.blackline-modern nav.bl-icon-rail{width:58px!important;box-sizing:border-box!important;max-height:calc(100% - 52px)!important;max-height:calc(round(down, calc(100% - 62px), 50px) + 10px)!important;gap:4px!important;overflow-y:auto!important}
- .app.blackline-modern nav.bl-icon-rail button{width:46px!important;height:46px!important;box-sizing:border-box!important;flex-shrink:0!important}
- .app.blackline-modern nav.bl-icon-rail button svg{width:27px!important;height:27px!important}
+ .app.blackline-modern nav.bl-icon-rail{width:60px!important;box-sizing:border-box!important;max-height:calc(100% - 52px)!important;max-height:calc(round(down, calc(100% - 62px), 52px) + 10px)!important;gap:4px!important;overflow-y:auto!important}
+ .app.blackline-modern nav.bl-icon-rail button{width:48px!important;height:48px!important;box-sizing:border-box!important;flex-shrink:0!important}
+ .app.blackline-modern nav.bl-icon-rail button svg{width:28px!important;height:28px!important}
  .app.blackline-modern .canvas-overlay{left:88px!important}
  .app.blackline-modern #modelScaleBadge{left:88px!important}
-  .app.blackline-modern #cadQuickBar button:not(.qb-handle){width:42px!important;height:42px!important}
- .app.blackline-modern #cadQuickBar svg{width:26px!important;height:26px!important}
+  .app.blackline-modern #cadQuickBar button:not(.qb-handle){width:43px!important;height:43px!important}
+ .app.blackline-modern #cadQuickBar svg{width:26px!important;height:26px!important;flex-shrink:0!important}
 }
 
 /* Keep both informational labels clear of the vertical tool rail at every viewport. */

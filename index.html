@@ -803,7 +803,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
 @media(max-width:720px){.cad-wall-quick:not([hidden]){left:12px;right:12px;bottom:39px;max-width:none}}
 </style>
 <link rel="stylesheet" href="workspace-upgrade.css?v=20261120-1850">
-<link rel="stylesheet" href="blackline-modern.css?v=20261204-comfortable-icons">
+<link rel="stylesheet" href="blackline-modern.css?v=20261204-toolbar-25pct">
 <style id="cad-text-layout-fix">
 /* The text bar is the fourth explicit grid track, never an implicit auto-sized row. */
 .app:has(> #cadTextToolbar):not(.cad-focus){grid-template-rows:48px 29px var(--ribbon-row-height,var(--ribbon-height,58px)) 39px minmax(0,1fr) 54px 34px!important}
@@ -10791,20 +10791,21 @@ function auditModelScale(){
 $('scaleAuditBtn').onclick=auditModelScale;
 
 /* Stable CAD2D toolbar preference: one owner, no versioned startup size resets.
-   Comfortable desktop baseline: 46px tile, 27px icon, 64px ribbon. */
-const CAD_RIBBON_SIZE=Object.freeze({key:'cad2d-ui-ribbon-height',defaultHeight:64,min:52,max:88,step:8});
+   Approved target: 49px tile, 29px icon, 67px ribbon (25% above the 39px baseline). */
+const CAD_RIBBON_SIZE=Object.freeze({key:'cad2d-ui-ribbon-height',defaultHeight:67,min:52,max:88,step:8});
 function cadRibbonHeight(value){
  const n=Number(value);return value===null||value===''||!Number.isFinite(n)?CAD_RIBBON_SIZE.defaultHeight:Math.max(CAD_RIBBON_SIZE.min,Math.min(CAD_RIBBON_SIZE.max,Math.round(n)));
 }
 function cadReadRibbonPreference(storage){
  try{
   const current=storage.getItem(CAD_RIBBON_SIZE.key);
-  if(current!==null)return cadRibbonHeight(current);
-  const old=storage.getItem('cad2d-ui-ribbon-size')??storage.getItem('cad2d-ribbon-height');
-  // Previous automatic baselines were 52 and 57. Replace them once with 64;
-  // retain other legacy choices. Never override the new explicit preference.
-  const n=old===null||[52,57].includes(Number(old))?CAD_RIBBON_SIZE.defaultHeight:cadRibbonHeight(old);
-  storage.setItem(CAD_RIBBON_SIZE.key,String(n));return n;
+  // One-time user-requested correction of the preceding automatic 64px default.
+  // Afterwards retain the same preference key and never migrate it on startup.
+  const migration='cad2d-ui-ribbon-25pct-applied';
+  if(current!==null&&storage.getItem(migration)==='1')return cadRibbonHeight(current);
+  const old=current??storage.getItem('cad2d-ui-ribbon-size')??storage.getItem('cad2d-ribbon-height');
+  const n=old===null||[52,57,64].includes(Number(old))?CAD_RIBBON_SIZE.defaultHeight:cadRibbonHeight(old);
+  storage.setItem(CAD_RIBBON_SIZE.key,String(n));storage.setItem(migration,'1');return n;
  }catch(e){return CAD_RIBBON_SIZE.defaultHeight}
 }
 function initCadRibbonSize(){
