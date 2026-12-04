@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'ml/arqassist/*program_language.py'
+      - 'ml/arqassist/colloquial_program.py'
       - '.github/workflows/arqassist-language-lab.yml'
 permissions:
   contents: read
@@ -32,6 +33,8 @@ jobs:
           cp checkpoint.pt initial-checkpoint.pt
           cp report.json initial-report.json
           python refine_program_language.py
+          cp "$GITHUB_WORKSPACE/ml/arqassist/colloquial_program.py" .
+          python colloquial_program.py --base refined-checkpoint.pt --out colloquial
       - name: Report errors without promotion
         run: |
           python - <<'PY'
