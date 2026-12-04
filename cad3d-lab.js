@@ -4406,9 +4406,23 @@ function cad3dWithPresentationLight(draw){
   environment?.dispose();generator?.dispose();geometry?.dispose();materials.forEach(m=>m.dispose());
  }
 }
+function cad3dInvalidateCapture(panel){
+ // A failed new capture must never be exported as the previous camera view.
+ cad3dDirectCancel(panel);cad3dDirectResult=null;
+ cad3dSketchSource=null;cad3dPresentationSource=null;cad3dPresentationEnhanced=false;
+ cad3dStudioGBuffer=null;cad3dStudioPreview=null;
+ if(!panel)return;
+ var dl=panel.querySelector('.cad3dSketchDownload');if(dl)dl.disabled=true;
+ for(const selector of ['.cad3dSketchCaptureOriginal','.cad3dSketchCapturePreview']){
+  var canvas=panel.querySelector(selector);if(canvas){canvas.width=1;canvas.height=1;}
+ }
+ var title=panel.querySelector('.cad3dSketchCompare>div:last-child strong');if(title)title.textContent='Sin captura válida';
+}
 function cad3dSketchCapture(){
  var panel=root?.querySelector('.cad3dSketchCapturePanel'),source=renderer?.domElement||fallbackCanvas;
- if(!panel||!source)return text('No hay una vista 3D disponible para capturar');
+ if(!panel)return;
+ cad3dInvalidateCapture(panel);
+ if(!source)return text('No hay una vista 3D disponible para capturar');
  var scale=Number(panel.querySelector('[data-sketch-setting="resolution"]')?.value)||1;
  var sw=Math.max(1,source.width),sh=Math.max(1,source.height);
  var max=renderer?.capabilities?.maxTextureSize||4096;
@@ -4468,6 +4482,7 @@ function cad3dSketchCapture(){
   else if(fallbackCanvas)fallbackDraw();
  }
  cad3dSketchSource=canvas;
+ var dl=panel.querySelector('.cad3dSketchDownload');if(dl)dl.disabled=false;
  var original=panel.querySelector('.cad3dSketchCaptureOriginal');
  if(original){
   var f=Math.min(1,680/w,440/h);
@@ -5008,7 +5023,7 @@ function cad3dDirectRender(panel,source,style){
 }
 function cad3dSketchProcess(fullResolution,outputCanvas){
  var panel=root?.querySelector('.cad3dSketchCapturePanel'),source=cad3dSketchSource;
- if(!panel||!source||panel.hidden)return;
+ if(!panel||!source||panel.hidden)return false;
  if(cad3dPresentationMode(panel)){
   var image=cad3dPresentationSource||source,out=outputCanvas||panel.querySelector('.cad3dSketchCapturePreview');
   var f=fullResolution===true?1:Math.min(1,680/image.width,440/image.height);
