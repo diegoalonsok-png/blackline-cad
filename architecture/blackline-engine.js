@@ -666,7 +666,7 @@ function compoundPlan(spec){
    const bath=fixture('sharedbath','bathroom',spec.bathSize);
    const north=[...bedrooms];if(!spec.extended||spec.baths>spec.suites)north.splice(v%3===0?north.length:v%3===1?0:Math.floor(north.length/2),0,bath);
    const south=spec.integrated?[fixture('living','living',spec.livingSize,spec.studio?['sink','range','fridge','singlebed','table4']:['sink','range','fridge','sofa','table4'])]:[fixture('living','living',spec.livingSize),fixture('kitchen','kitchen',spec.kitchenSize)];
-   if(spec.extended){for(let j=0;j<spec.baths-spec.suites-1;j++)south.push(fixture('bath-extra'+j,'bathroom',spec.bathSize));}else if(spec.service)south.push(fixture('service','bathroom',spec.serviceSize,['toilet','basin']));
+   if(spec.extended){for(let j=0;j<spec.baths-spec.suites-1;j++)south.push(fixture('bath-extra'+j,'bathroom',spec.bathSize));}if(spec.service&&(!spec.extended||spec.explicitServiceExtra))south.push(fixture('service','bathroom',spec.serviceSize,['toilet','basin']));
    for(let j=0;j<(spec.laundry||0);j++)south.push(fixture('laundry'+j,'laundry',[2.4,2.6],['washer','laundrySink']));
    for(let j=0;j<(spec.offices||0);j++)south.push(fixture('office'+j,'office',[3.5,4],['desk','bookshelf']));
    if(v%3===1&&!spec.extended)south.reverse();
@@ -1221,9 +1221,21 @@ function lastSuiteRow(raw){
  if(!dimensions(head))p.assumptions.push('Medidas de dormitorios propuestas: '+size.join(' × ')+' m.');
  p.warning='APROXIMACIÓN: '+p.assumptions.join(' ');return p;
 }
+// Accept common compact residential briefs before the area solver rejects explicit dimensions.
+function colloquialServiceHouse(raw){
+ const s=internationalText(raw).replace(/\bhabitacionen\b/g,'habitaciones').replace(/\babitaciones\b/g,'habitaciones').replace(/\bcon(?=\d)/g,'con ').replace(/(\d)(?=(?:banos?|habitaciones?|dormitorios?)\b)/g,'$1 ').replace(/\b(habitaciones?|dormitorios?)\s+d\s+(?=\d)/g,'$1 de ').replace(/\bcomedor\s+living\b/g,'living');
+ // Deliberately narrow grammar: no unknown extra program constraints are dropped.
+ const m=s.match(/^(?:(?:realizar|hacer|haceme|dibujar|dibujame|crear|generar)\s+)?(?:una\s+)?(?:casa|vivienda)\s+con\s*(\d+)\s+(?:habitaciones|dormitorios)\s+de\s+(\d+(?:[.,]\d+)?)\s*(?:x|×|por)\s*(\d+(?:[.,]\d+)?)\s*(?:m|mts)?\s*(?:\+|,|y)\s*(\d+)\s+banos\s+(?:y|,|\+)\s*(?:un\s+)?(?:living(?:[- ]comedor)?|comedor)\s+(?:y|,|\+)\s*(?:un\s+)?bano de servicio[.!]?$/);
+ if(!m)return null;
+ const bedrooms=Number(m[1]),bedroomSize=[num(m[2]),num(m[3])],baths=Number(m[4]);
+ if(bedrooms<1||bedrooms>6||baths<1||baths>5||!bedroomSize.every(v=>Number.isFinite(v)&&v>=1.8&&v<=15))throw Error('Medidas o cantidades fuera de rango; no se reducirá el programa.');
+ const plan=compoundPlan({kind:'compound_house',variants:1,extended:true,bedrooms,bedroomSize,baths,suites:0,bathSize:[2.4,2.6],kitchenSize:[3.2,3],livingSize:[5,4.5],service:true,serviceSize:[1.5,2],explicitServiceExtra:true});
+ plan.assumptions.push(baths+' baños completos más un baño de servicio. Cocina y medidas no indicadas propuestas.');
+ return plan;
+}
 function run(raw){
  if(typeof raw!=='string'||raw.length>4000)throw Error('Instrucción inválida.');
- {const row=lastSuiteRow(raw);if(row)return row;const mixed=mixedHouse(raw);if(mixed)return mixed;const h=houseBrief(raw);if(h)return houseByArea(h);}
+ {const colloquial=colloquialServiceHouse(raw);if(colloquial)return colloquial;const row=lastSuiteRow(raw);if(row)return row;const mixed=mixedHouse(raw);if(mixed)return mixed;const h=houseBrief(raw);if(h)return houseByArea(h);}
  const pool=poolInstruction(raw);if(pool)return solvePool(pool);
  const parking=parkingInstruction(raw);if(parking)return solveParking(parking);
  const battery=sanitaryBatteryInstruction(raw);if(battery)return collectiveCabins(battery);
