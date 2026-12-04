@@ -560,3 +560,13 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
 .app.blackline-modern #tabs #cadEngineeringOpen svg{color:inherit!important;stroke:currentColor!important}
 
 
+
+/* Temas claros (modo claro y tizas): elementos que quedaban con fondo negro fijo. */
+:is(.app.bl-light,.app[data-bl-chalk]) :is(.palette-actions button,#paperSpaceTab span,#cadArqInstructionBar :is(input,textarea),#cadQuickBar .qb-toggle){
+ background:var(--chalk-button,#eef2f5)!important;color:var(--chalk-ink,#1d2a33)!important;border-color:var(--chalk-edge,#b8c4cc)!important;
+}
+:is(.app.bl-light,.app[data-bl-chalk]) :is(#cadQuickBar,#cadArqInstructionBar) button[aria-pressed="true"],
+:is(.app.bl-light,.app[data-bl-chalk]) .cad-space-tab.active{
+ background:var(--chalk-selected,#d6e7f3)!important;color:var(--chalk-ink,#0f3d5c)!important;border-color:var(--chalk-accent,#7aa7c7)!important;
+}
+:is(.app.bl-light,.app[data-bl-chalk]) #cadArqInstructionBar :is(input,textarea)::placeholder{color:var(--chalk-muted,#5d6f7b)!important}
