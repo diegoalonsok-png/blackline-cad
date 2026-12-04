@@ -1566,6 +1566,19 @@ css+=`
 #cad3dLab .cad3dMaterialColorPicker .cad3dColorActions {display:flex;gap:6px;flex-wrap:wrap;}
 #cad3dLab .cad3dMaterialColorPicker input[data-mat-hex] {width:100%!important;max-width:100%!important;min-width:0!important;}
 `;
+css+=`
+#cad3dLab{box-sizing:border-box;min-width:min(360px,100vw)!important;min-height:min(250px,100vh)!important}
+#cad3dLab>.head{position:relative;z-index:8;cursor:move!important;touch-action:none!important}
+#cad3dLab>.head>.stretch{min-width:24px;min-height:24px;cursor:move}
+#cad3dLab>.cad3dWindowGrip{position:absolute;z-index:170;touch-action:none}
+#cad3dLab>.cad3dWindowGrip.n{top:0;left:12px;right:12px;height:5px;cursor:ns-resize}
+#cad3dLab>.cad3dWindowGrip.w{left:0;top:12px;bottom:12px;width:5px;cursor:ew-resize}
+#cad3dLab>.cad3dWindowGrip.nw,#cad3dLab>.cad3dWindowGrip.ne,#cad3dLab>.cad3dWindowGrip.sw{width:12px;height:12px}
+#cad3dLab>.cad3dWindowGrip.nw{left:0;top:0;cursor:nwse-resize}
+#cad3dLab>.cad3dWindowGrip.ne{right:0;top:0;cursor:nesw-resize}
+#cad3dLab>.cad3dWindowGrip.sw{left:0;bottom:0;cursor:nesw-resize}
+#cad3dLab>.edgeResizeR,#cad3dLab>.edgeResizeB,#cad3dLab>.resizeGrip{z-index:170}
+`;
 var cssNode=document.createElement('style');cssNode.id='cad3dLabCSS';cssNode.textContent=css;document.head.appendChild(cssNode);
 function escapeHtml(a){return String(a).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function finite(a,f){var n=Number(a);return Number.isFinite(n)?n:f;}
@@ -5612,7 +5625,7 @@ function cad3dInitSketchCapture(){
 function build(){
  if(root)return;
  root=document.createElement('section');root.id='cad3dLab';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-label','Blackline CAD 3D');
- root.innerHTML='<div class="head"><strong>BLACKLINE · CAD3D</strong><div class="stretch"></div>'+
+ root.innerHTML='<div class="head" title="Arrastrar para mover · doble clic para maximizar"><strong>BLACKLINE · CAD3D</strong><div class="stretch"></div><button type="button" class="btn" data-window-center title="Centrar ventana 3D" aria-label="Centrar ventana 3D">◎</button>'+
  '<button type="button" class="btn" data-max title="Maximizar o restaurar ventana 3D">□</button>'+
  '<button type="button" class="btn" data-close title="Cerrar 3D">×</button></div>'+
  cad3dBasicBars()+cad3dCompact3DBar()+
@@ -5816,12 +5829,16 @@ function build(){
  root.querySelector('[data-max]').addEventListener('click',toggleMaximize);
  root.querySelector('.sideGrip').addEventListener('pointerdown',beginSideResize);
  root.querySelector('.head').addEventListener('pointerdown',moveWindow);
+ root.querySelector('.head').addEventListener('dblclick',e=>{if(!e.target.closest('button'))toggleMaximize();});
+ root.querySelector('[data-window-center]').addEventListener('click',()=>{if(restoredWindow)toggleMaximize();const r=root.getBoundingClientRect();cad3dApplyWindowRect(cad3dWindowRect({left:(window.innerWidth-r.width)/2,top:(window.innerHeight-r.height)/2,width:r.width,height:r.height},window.innerWidth,window.innerHeight));cad3dRememberWindow();resize();});
+ window.addEventListener('resize',()=>{if(!root.hidden){if(restoredWindow)cad3dApplyWindowRect({left:0,top:0,width:window.innerWidth,height:window.innerHeight});else cad3dApplyWindowRect(cad3dWindowRect(root.getBoundingClientRect(),window.innerWidth,window.innerHeight));resize();}});
  cad3dToolbarLayout=cad3dEnableMovableToolbars();
  cad3dBindCompactBars();
  cad3dInitGiroPalette();
  root.querySelector('.resizeGrip').addEventListener('pointerdown',beginResize);
  root.querySelector('.edgeResizeR').addEventListener('pointerdown',beginResize);
  root.querySelector('.edgeResizeB').addEventListener('pointerdown',beginResize);
+ for(const dir of ['n','w','nw','ne','sw']){const grip=document.createElement('div');grip.className='cad3dWindowGrip '+dir;grip.dataset.resize=dir;grip.title='Ajustar ventana 3D';root.append(grip);grip.addEventListener('pointerdown',beginResize);}
  root.addEventListener('click',function(e){
   var button=e.target.closest('.tools [data-action], .cad3dBar [data-action]'), menu=e.target.closest('.ioMenu');
   root.querySelectorAll('.ioMenu[open]').forEach(function(openMenu){if(button||openMenu!==menu)openMenu.open=false;});
@@ -6124,27 +6141,30 @@ function build(){
  observer=new ResizeObserver(function(){resize();});
  observer.observe(root.querySelector('.view'));
 }
-function moveWindow(e){
- if(e.button!==0||e.target.closest('button'))return;
- e.preventDefault();var head=root.querySelector('.head'),r=root.getBoundingClientRect();
- if(restoredWindow){var fraction=clamp((e.clientX-r.left)/Math.max(1,r.width),0,1);toggleMaximize();r=root.getBoundingClientRect();root.style.left=clamp(e.clientX-fraction*r.width,0,Math.max(0,window.innerWidth-r.width))+'px';root.style.top=clamp(e.clientY-16,0,Math.max(0,window.innerHeight-r.height))+'px';r=root.getBoundingClientRect();}
- winDrag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};head.setPointerCapture(e.pointerId);
- function move(ev){if(!winDrag||ev.pointerId!==winDrag.id)return;root.style.left=clamp(ev.clientX-winDrag.dx,0,window.innerWidth-80)+'px';root.style.top=clamp(ev.clientY-winDrag.dy,0,window.innerHeight-50)+'px';}
- function done(ev){if(!winDrag||ev.pointerId!==winDrag.id)return;winDrag=null;head.removeEventListener('pointermove',move);head.removeEventListener('pointerup',done);head.removeEventListener('pointercancel',done);head.removeEventListener('lostpointercapture',done);}
- head.addEventListener('pointermove',move);head.addEventListener('pointerup',done);head.addEventListener('pointercancel',done);head.addEventListener('lostpointercapture',done);
+function cad3dWindowRect(r,vw,vh){
+ const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const width=limit(r.width,Math.min(360,vw),vw),height=limit(r.height,Math.min(250,vh),vh);
+ return {left:limit(r.left,Math.min(0,80-width),Math.max(0,vw-80)),top:limit(r.top,0,Math.max(0,vh-36)),width,height};
 }
-
+function cad3dApplyWindowRect(r){
+ for(const k of ['left','top','width','height'])root.style.setProperty(k,r[k]+'px','important');
+ root.style.setProperty('position','fixed','important');root.style.setProperty('right','auto','important');root.style.setProperty('bottom','auto','important');root.style.setProperty('margin','0','important');
+}
+function cad3dRememberWindow(){if(restoredWindow)return;try{const {left,top,width,height}=root.getBoundingClientRect();localStorage.setItem('blackline.cad3d.window.v1',JSON.stringify({left,top,width,height}));}catch(_){}}
+function cad3dRestoreWindow(){try{const r=JSON.parse(localStorage.getItem('blackline.cad3d.window.v1'));if(r&&['left','top','width','height'].every(k=>Number.isFinite(r[k])))cad3dApplyWindowRect(cad3dWindowRect(r,window.innerWidth,window.innerHeight));}catch(_){}}
+function moveWindow(e){
+ if(e.button!==0||e.target.closest('button')||winDrag)return;
+ e.preventDefault();e.stopPropagation();const head=e.currentTarget;let r=root.getBoundingClientRect();
+ if(restoredWindow){const fraction=clamp((e.clientX-r.left)/Math.max(1,r.width),0,1);toggleMaximize();r=root.getBoundingClientRect();cad3dApplyWindowRect(cad3dWindowRect({left:e.clientX-fraction*r.width,top:e.clientY-16,width:r.width,height:r.height},window.innerWidth,window.innerHeight));r=root.getBoundingClientRect();}
+ winDrag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top,width:r.width,height:r.height};
+ const move=ev=>{if(!winDrag||ev.pointerId!==winDrag.id)return;cad3dApplyWindowRect(cad3dWindowRect({left:ev.clientX-winDrag.dx,top:ev.clientY-winDrag.dy,width:winDrag.width,height:winDrag.height},window.innerWidth,window.innerHeight));};
+ const done=ev=>{if(!winDrag||ev.pointerId!==winDrag.id)return;winDrag=null;window.removeEventListener('pointermove',move,true);window.removeEventListener('pointerup',done,true);window.removeEventListener('pointercancel',done,true);head.removeEventListener('lostpointercapture',done);cad3dRememberWindow();};
+ window.addEventListener('pointermove',move,true);window.addEventListener('pointerup',done,true);window.addEventListener('pointercancel',done,true);head.addEventListener('lostpointercapture',done);try{head.setPointerCapture(e.pointerId);}catch(_){}
+}
 function toggleMaximize(){
  if(!root)return;
- if(restoredWindow){
-  root.style.left=restoredWindow.left;root.style.top=restoredWindow.top;root.style.width=restoredWindow.width;root.style.height=restoredWindow.height;
-  restoredWindow=null;root.querySelector('[data-max]').textContent='□';
- }else{
-  const r=root.getBoundingClientRect();
-  restoredWindow={left:root.style.left||r.left+'px',top:root.style.top||r.top+'px',width:root.style.width||r.width+'px',height:root.style.height||r.height+'px'};
-  root.style.left='10px';root.style.top='10px';root.style.width='calc(100vw - 20px)';root.style.height='calc(100vh - 20px)';
-  root.querySelector('[data-max]').textContent='▣';
- }
+ if(restoredWindow){cad3dApplyWindowRect(cad3dWindowRect(restoredWindow,window.innerWidth,window.innerHeight));restoredWindow=null;root.querySelector('[data-max]').textContent='□';}
+ else{const {left,top,width,height}=root.getBoundingClientRect();restoredWindow={left,top,width,height};cad3dApplyWindowRect({left:0,top:0,width:window.innerWidth,height:window.innerHeight});root.querySelector('[data-max]').textContent='▣';}
  resize();
 }
 function beginSideResize(e){
@@ -6156,30 +6176,23 @@ function beginSideResize(e){
  function end(ev){if(ev.pointerId!==id)return;handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',end);handle.removeEventListener('pointercancel',end);}
  handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);
 }
+function cad3dResizeRect(r,dir,dx,dy,vw,vh){
+ const minW=Math.min(360,vw),minH=Math.min(250,vh);
+ let {left,top,width,height}=r;
+ if(dir.includes('w')){const right=left+width;left=Math.max(0,Math.min(right-minW,left+dx));width=right-left;}
+ if(dir.includes('n')){const bottom=top+height;top=Math.max(0,Math.min(bottom-minH,top+dy));height=bottom-top;}
+ if(dir.includes('e'))width=Math.max(minW,Math.min(vw-left,width+dx));
+ if(dir.includes('s'))height=Math.max(minH,Math.min(vh-top,height+dy));
+ return cad3dWindowRect({left,top,width,height},vw,vh);
+}
 function beginResize(e){
- if(e.button!==0)return;
+ if(e.button!==0||restoredWindow)return;
  e.preventDefault();e.stopPropagation();
- if(restoredWindow)toggleMaximize();
- var grip=e.currentTarget,rect=root.getBoundingClientRect();
- var axis=grip.dataset.resize||'xy';
- var start={id:e.pointerId,x:e.clientX,y:e.clientY,w:rect.width,h:rect.height};
- grip.setPointerCapture(e.pointerId);
- var move=function(ev){
-  if(ev.pointerId!==start.id)return;
-  var minW=Math.min(360,window.innerWidth-16),maxW=Math.max(minW,window.innerWidth-root.getBoundingClientRect().left-4);
-  var minH=Math.min(250,window.innerHeight-16),maxH=Math.max(minH,window.innerHeight-root.getBoundingClientRect().top-4);
-  if(axis.includes('x'))root.style.width=clamp(start.w+ev.clientX-start.x,minW,maxW)+'px';
-  if(axis.includes('y'))root.style.height=clamp(start.h+ev.clientY-start.y,minH,maxH)+'px';
-  resize();
- };
- var end=function(ev){
-  if(ev.pointerId!==start.id)return;
-  grip.removeEventListener('pointermove',move);grip.removeEventListener('pointerup',end);grip.removeEventListener('pointercancel',end);
-  resize();
- };
- grip.addEventListener('pointermove',move);
- grip.addEventListener('pointerup',end);
- grip.addEventListener('pointercancel',end);
+ const grip=e.currentTarget,rect=root.getBoundingClientRect(),axis=grip.dataset.resize||'xy',dir=({x:'e',y:'s',xy:'se'})[axis]||axis;
+ const start={id:e.pointerId,x:e.clientX,y:e.clientY};
+ const move=ev=>{if(ev.pointerId!==start.id)return;cad3dApplyWindowRect(cad3dResizeRect(rect,dir,ev.clientX-start.x,ev.clientY-start.y,window.innerWidth,window.innerHeight));resize();};
+ const end=ev=>{if(ev.pointerId!==start.id)return;window.removeEventListener('pointermove',move,true);window.removeEventListener('pointerup',end,true);window.removeEventListener('pointercancel',end,true);grip.removeEventListener('lostpointercapture',end);cad3dRememberWindow();resize();};
+ window.addEventListener('pointermove',move,true);window.addEventListener('pointerup',end,true);window.addEventListener('pointercancel',end,true);grip.addEventListener('lostpointercapture',end);try{grip.setPointerCapture(e.pointerId);}catch(_){}
 }
 function layerForRecord(r){return layers.find(function(l){return l.id===(r.layerId||'0');})||layers[0];}
 function visibleRecord(r){const layer=layerForRecord(r);return layer.visible&&!layer.frozen;}
@@ -6987,7 +7000,7 @@ function beginFallback(){
 async function open(){
  var firstOpen=!root;
  build();root.hidden=false;document.getElementById('cad3dOpen').setAttribute('aria-pressed','true');
- if(firstOpen)showArchPalette(true);
+ if(firstOpen){cad3dRestoreWindow();showArchPalette(true);}
  if(renderer){resize();loop();return;}
  if(!fallbackCanvas)beginFallback();
  resize();
