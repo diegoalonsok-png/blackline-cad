@@ -1836,12 +1836,30 @@ function openArchitectureBar(focus=true){
 #cadArqInstructionBar.arq-expanded{border-radius:22px;align-items:flex-start}
 #cadArqInstructionBar.arq-expanded b{margin-top:11px}
 #cadArqInstructionBar.arq-expanded .qb-sep{margin-top:6px}
-#cadArqInstructionBar.arq-min textarea,#cadArqInstructionBar.arq-min button[aria-label="Abrir catálogo de plantas"],#cadArqInstructionBar.arq-min [data-arq-run],#cadArqInstructionBar.arq-min .qb-sep{display:none}
+#cadArqInstructionBar.arq-min textarea,#cadArqInstructionBar.arq-min button[aria-label="Abrir catálogo de plantas"],#cadArqInstructionBar.arq-min [data-arq-run],#cadArqInstructionBar.arq-min [data-arq-voice],#cadArqInstructionBar.arq-min .qb-sep{display:none}
 `;document.head.append(css);
   bar=document.createElement('div');bar.id='cadArqInstructionBar';bar.setAttribute('role','region');bar.setAttribute('aria-label','ARQASSIST');
   bar.innerHTML='<button class="qb-handle" type="button" title="Arrastrar · doble clic para plegar / Drag · double-click to collapse">⠿</button><b>ARQASSIST</b><span class="qb-sep"></span><textarea rows="1" wrap="soft" data-arq-text aria-label="Architectural instruction" autocomplete="off" spellcheck="false" placeholder="Habitaciones x 5 · Pileta 8 x 4 · Cocheras x 6 de 2,5 x 5"></textarea><span class="qb-sep"></span><button type="button" data-arq-run title="Dibujar / Draw" aria-label="Dibujar / Draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button type="button" data-arq-close title="Ocultar / Hide ARQASSIST" aria-label="Ocultar / Hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>';
   host.append(bar);
   const input=bar.querySelector('[data-arq-text]'),run=bar.querySelector('[data-arq-run]'),handle=bar.querySelector('.qb-handle');
+  // Dictation uses the same editable instruction and submit path as typed input.
+  const mic=document.createElement('button');mic.type='button';mic.dataset.arqVoice='';mic.title='Dictar instrucción / Dictate instruction';mic.setAttribute('aria-label',mic.title);mic.setAttribute('aria-pressed','false');mic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8"/></svg>';bar.insertBefore(mic,run);
+  let recognition=null;
+  const stopDictation=()=>{const rec=recognition;recognition=null;mic.setAttribute('aria-pressed','false');if(rec)try{rec.abort()}catch(e){}};
+  mic.onclick=()=>{
+   if(recognition){stopDictation();return}
+   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(!Recognition){CORE.toast('Dictado no disponible en este navegador. Usá el teclado.');return}
+   try{
+    const rec=new Recognition();recognition=rec;let lang='es-AR';try{const l=localStorage.getItem('cad2d-alias-language');if(l==='en')lang='en-US';else if(l==='fr')lang='fr-FR';else if(l==='it')lang='it-IT';else if(l==='pt')lang='pt-BR'}catch(e){}
+    rec.lang=lang;rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;
+    mic.setAttribute('aria-pressed','true');
+    rec.onresult=e=>{if(recognition!==rec)return;const text=Array.from(e.results).filter(x=>x.isFinal!==false).map(x=>x[0]?.transcript||'').join(' ').trim();if(!text)return;input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();CORE.toast('Revisá el dictado y presioná Dibujar / Review and press Draw');};
+    rec.onend=()=>{if(recognition===rec){recognition=null;mic.setAttribute('aria-pressed','false')}};
+    rec.onerror=e=>{if(recognition!==rec)return;stopDictation();CORE.toast('Dictado: '+(e.error==='not-allowed'?'permití el micrófono':e.error==='no-speech'?'no se detectó voz':'no disponible; usá el teclado'));};
+    rec.start();
+   }catch(e){stopDictation();CORE.toast('No se pudo iniciar el dictado; usá el teclado.')}
+  };
   const catalogue=document.createElement('button');catalogue.type='button';catalogue.className='btn slim';catalogue.hidden=true;catalogue.style.cssText='white-space:nowrap;font-size:11px;flex:none;width:auto;min-width:max-content;padding:0 10px;margin-right:6px';catalogue.setAttribute('aria-label','Abrir catálogo de plantas');bar.insertBefore(catalogue,run);
   const updateCatalogue=()=>{if(arqHouseDesignRequest(input.value)||arqRestaurantRequest(input.value)||arqAuditoriumRequest(input.value)||arqClassroomRequest(input.value)||arqSanitaryBatteryRequest(input.value)||arqParkingRequest(input.value)||arqPoolRequest(input.value)||arqRoomSetRequest(input.value)){catalogue.hidden=true;catalogue.style.display='none';resizeText();return;}if(arqRoomCAD(input.value)){catalogue.hidden=false;catalogue.style.display='';let spanish=false;try{spanish=/^es/i.test(localStorage.getItem('cad2d-alias-language')||'')}catch(e){}catalogue.textContent=spanish?'Ver CAD':'View CAD';catalogue.title=spanish?'Plantas CAD editables':'Editable CAD plans';resizeText();return;}if(arqClassicQuery(input.value)){catalogue.hidden=false;catalogue.style.display='';catalogue.textContent=(()=>{try{return localStorage.getItem('cad2d-alias-language')==='es'?'Plantas clásicas':'Classic plans'}catch(e){return 'Classic plans'}})();catalogue.title='Plantas, cortes y vistas / Plans, sections and elevations';resizeText();return;}if(arqHouseGallery(input.value)){catalogue.hidden=false;catalogue.style.display='';catalogue.textContent='Viviendas';catalogue.title='Galería de viviendas por superficie';resizeText();return;}if(arqWebReference(input.value)){catalogue.hidden=false;catalogue.style.display='';catalogue.textContent='Ver web';catalogue.title='Referencias arquitectónicas';resizeText();return;}const category=arqCatalogueCategory(input.value);const object=!category&&arqObjectSearch(input.value);catalogue.hidden=!(category||object);catalogue.style.display=category||object?'':'none';if(object){catalogue.textContent='Ver bloques';catalogue.title='Buscar e insertar bloques';}if(category){catalogue.textContent=((category==='stairs'||category==='rails')?LIB.library.filter(x=>x.cat===(category==='rails'?'Pasamanos':'Escaleras')&&!x.hideFromGallery&&x.id!=='esc-rampa').length:(arqCatalogueCounts[category]||0))+' modelos';catalogue.title='Ver plantas y dimensiones';}resizeText();};
   catalogue.onclick=()=>{if(arqRoomCAD(input.value)){if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');arqOpenRoomCAD(input.value);return;}if(arqClassicQuery(input.value)){const b=window.CAD2D_BLOCK_BROWSER;if(b?.openClassics){EXT.cancelArchitectureCommand();b.openClassics(arqClassicExpand(input.value));}return;}if(arqHouseGallery(input.value)){if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');arqOpenHouseGallery(input.value);return;}if(arqWebReference(input.value)){if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');arqOpenWebReference(input.value);return;}const cat=arqCatalogueCategory(input.value);const object=!cat&&arqObjectSearch(input.value);if(!cat&&!object)return;if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');if(object){arqOpenObjectSearch(object);return;}EXT.cancelArchitectureCommand();openArqPlanCatalogue(cat,input.value);};
@@ -1877,7 +1895,7 @@ function openArchitectureBar(focus=true){
   handle.addEventListener('pointerup',endDrag);handle.addEventListener('pointercancel',endDrag);
   handle.addEventListener('dblclick',()=>{bar.classList.toggle('arq-min');if(!bar.classList.contains('arq-min'))resizeText();else{syncBarWidth();bar.classList.remove('arq-expanded');place(bar.offsetLeft,bar.offsetTop)}});
   const submit=async()=>{
-   const raw=input.value.trim().replace(/\s+/g,' ');if(!raw){input.focus();return}
+   if(run.disabled)return;stopDictation();const raw=input.value.trim().replace(/\s+/g,' ');if(!raw){input.focus();return}
    if(S().tool!=='select'||S().stage.length){CORE.toast('Terminá el comando CAD actual o presioná Esc / Finish current CAD command first');return}
    const autoDim=window.CAD2D_AUTO_DIM?.mode(raw);if(autoDim){EXT.cancelArchitectureCommand();window.CAD2D_AUTO_DIM.run(autoDim);return;}
    const route=arqRouteOf(raw);
@@ -1896,7 +1914,7 @@ function openArchitectureBar(focus=true){
   input.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}else if(e.key==='Escape'){EXT.cancelArchitectureCommand();input.blur()}});
   for(const type of ['pointerdown','pointerup','mousedown','click','wheel','contextmenu','keyup','keypress'])bar.addEventListener(type,e=>e.stopPropagation());
   run.addEventListener('click',submit);
-  bar.querySelector('[data-arq-close]').onclick=()=>{EXT.cancelArchitectureCommand();bar.style.display='none';syncArchitectureToggle()};
+  bar.querySelector('[data-arq-close]').onclick=()=>{stopDictation();EXT.cancelArchitectureCommand();bar.style.display='none';syncArchitectureToggle()};
  }
  bar.style.display='flex';if(focus){bar.classList.remove('arq-min');bar.querySelector('[data-arq-text]').focus();}bar.arqResize?.();syncArchitectureToggle();
 }
