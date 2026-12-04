@@ -279,6 +279,9 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
 .panel-title{padding:6px 9px}
 #cadContextMenu{max-height:calc(100vh - 16px);overflow-y:auto;position:fixed;z-index:999;background:#202428;border:1px solid #515962;box-shadow:0 12px 32px #000b;border-radius:7px;min-width:200px;padding:5px;display:none;color:#e4e8eb;font:12px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
 #cadContextMenu.open{display:block}
+#cadContextMenu.cad-context-right{width:246px;min-width:0;overscroll-behavior:contain}
+#cadContextMenu.cad-context-right button{min-height:30px;padding:6px 10px}
+#cadContextMenu.cad-context-right .context-title{position:sticky;top:-5px;background:#202428;z-index:1}
 #cadCmdSuggest{position:absolute;left:90px;bottom:calc(100% + 6px);z-index:200;min-width:320px;max-width:560px;background:#0f171d;border:1px solid #3d5361;border-radius:9px;box-shadow:0 -8px 24px rgba(0,0,0,.35);padding:4px;display:grid;gap:2px}
 #cadCmdSuggest[hidden]{display:none}
 .app .cmd .command-row{overflow:visible!important}
@@ -6886,6 +6889,7 @@ function cadRightClickEnter(){
 }
 function openCadSnapOverrideMenu(x,y){
  const menu=$('cadContextMenu');
+ menu.classList.remove('cad-context-right');menu.style.width='';menu.style.maxHeight='';
  menu.setAttribute('role','menu');
  menu.replaceChildren();
  const heading=document.createElement('div');heading.className='context-title';
@@ -6916,13 +6920,15 @@ canvas.addEventListener('contextmenu',ev=>{
  // Classic CAD gesture: Shift+right-click opens transient OSNAP choices.
  if(ev.shiftKey){openCadSnapOverrideMenu(ev.clientX,ev.clientY);return}
  const point=world(P(ev.offsetX,ev.offsetY));
- // Preserve Enter for pending typed commands, but prioritize the selection context menu.
- // A previous command must not suppress Properties on a multi-selection.
+ // Idle model space always opens the contextual palette, even without a selection.
+ // Preserve Enter for pending commands and in-progress drafting.
  const pendingInput=Boolean($('command').value.trim()||cad2dLtscalePending||cad2dSavetimePending);
  const hasSelection=state.selected.some(id=>state.entities.some(e=>e.id===id));
  const selectionMenu=hasSelection&&(state.tool==='select'||state.tool==='pan'||state.stage.length===0);
- if(ev.ctrlKey||(!pendingInput&&(selectionMenu||(state.tool==='select'&&(pick(point)||state.entities.some(e=>e.cadUserHidden)))))){
-  openCadContextMenu(ev.clientX,ev.clientY,point);return;
+ const idle=state.tool==='select'||state.tool==='pan';
+ const pendingPick=Boolean(cadBlockBaseJob||state.blockCreatePending||cadSelectionAnchor);
+ if(ev.ctrlKey||(!pendingInput&&!pendingPick&&(idle||selectionMenu))){
+  openCadContextMenu(ev.clientX,ev.clientY,point,true);return;
  }
  cadRightClickEnter();
 });
@@ -10641,8 +10647,17 @@ function cadBlockEditClose(save){
  window.CAD2D_DYNBLOCK?.onClose();
  updateAll();
 }
-function openCadContextMenu(x,y,worldPoint){
+function cadContextChooseBlock(){
+ const menu=$('cadContextMenu'),names=Object.keys(state.blocks||{}).filter(n=>!n.startsWith('__PRUEBA_')).sort((a,b)=>a.localeCompare(b));
+ if(!names.length)return toast(cad2dAliasLanguage==='es'?'BEDIT: no hay bloques en el dibujo':'BEDIT: no block definitions in this drawing');
+ menu.replaceChildren();const heading=document.createElement('div');heading.className='context-title';heading.textContent=cad2dAliasLanguage==='es'?'BEDIT · Elegir bloque':'BEDIT · Choose block';menu.append(heading);
+ for(const name of names){const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=name;b.setAttribute('data-no-cad-translate','');b.onclick=()=>{menu.classList.remove('open');cadEditBlockDefinition(name)};menu.append(b)}
+ menu.classList.add('open');menu.scrollTop=0;
+ const bounds=menu.getBoundingClientRect();menu.style.top=Math.max(4,Math.min(bounds.top,window.innerHeight-bounds.height-6))+'px';
+}
+function openCadContextMenu(x,y,worldPoint,dockRight=false){
  const menu=$('cadContextMenu');menu.setAttribute('role','menu');
+ menu.classList.toggle('cad-context-right',dockRight);menu.style.width='';menu.style.maxHeight='';
  const target=pick(worldPoint);
  // Right click on an unselected drawable makes that object available for contextual editing.
  if(target&&layerFor(target).visible&&!layerFor(target).locked&&!state.selected.length&&state.tool==='select'){
@@ -10655,6 +10670,8 @@ function openCadContextMenu(x,y,worldPoint){
  const selectedText=count===1?state.entities.find(e=>e.id===state.selected[0]&&e.type==='text'):null;
  const selectedDimension=count===1?state.entities.find(e=>e.id===state.selected[0]&&e.type==='dimension'):null;
  const selectedImage=count===1?state.entities.find(e=>e.id===state.selected[0]&&e.type==='image'):null;
+ const selectedPolyline=count===1&&Boolean(selectedEditablePolyline());
+ const selectedLine=count===1&&validEditSelection().some(e=>e.type==='line');
  const item=(label,action,disabled=false)=>({label:window.BlacklineUILanguage?.translate(label,cad2dAliasLanguage)||label,action,disabled});
  const command=(label,name,disabled=false)=>item(label,()=>cad2dExecuteContextCommand(name),disabled);
  // Comandos de contexto específicos para la herramienta activa, sin alterar la geometría.
@@ -10702,6 +10719,8 @@ function openCadContextMenu(x,y,worldPoint){
    command('Simetría · MI','MIRROR'),command('Desfase · O','OFFSET'),
    null,
    ...(blockTarget?[item('Editar bloque · BEDIT',()=>cadEditBlockDefinition(blockTarget.blockName)),item('Exportar bloque · W',()=>cadExportActiveBlock())]:[]),
+   ...(selectedPolyline?[command('Editar polilínea · PEDIT','PEDIT')]:[]),
+   ...(selectedLine?[command('Editar longitud de línea · LENGTHEN','LENGTHEN')]:[]),
    ...(selectedText?[item('Editar texto · ED',()=>{syncTextPanel(selectedText);openCadPaletteByTitle('Text / Typography');})]:[]),
     ...(selectedDimension?[item('Editar texto de cota · DEDIT',()=>editCadDimensionText(selectedDimension))]:[]),
     command('Seleccionar similares','SELECTSIMILAR'),
@@ -10727,6 +10746,10 @@ function openCadContextMenu(x,y,worldPoint){
    ...(cad2dLastCommand?[command('Repetir: '+cad2dLastCommand,cad2dLastCommand),null]:[]),
    command('Línea · L','LINE'),command('Polilínea · PL','PLINE'),
    command('Rectángulo · REC','RECTANGLE'),command('Círculo · C','CIRCLE'),
+   null,
+   item('Editar bloque · BEDIT…',()=>cadContextChooseBlock(),!Object.keys(state.blocks||{}).some(n=>!n.startsWith('__PRUEBA_'))),
+   command('Editar polilínea · PEDIT','PEDIT'),command('Editar longitud de línea · LENGTHEN','LENGTHEN'),
+   command('Mover · M','MOVE'),command('Copiar · CO','COPY'),
    command('Desfase · O','OFFSET'),command('Recortar · TR','TRIM'),
    null,
    item(cad2dAliasLanguage==='es'?'Desocultar todos · UNISOLATEOBJECTS':'Unhide all · UNISOLATEOBJECTS',()=>cadHideObjects(true),!state.entities.some(e=>e.cadUserHidden)),
@@ -10767,11 +10790,20 @@ function openCadContextMenu(x,y,worldPoint){
   button.onclick=()=>{menu.classList.remove('open');action.action()};
   menu.append(button);
  }
- menu.classList.add('open');
+ menu.classList.add('open');menu.scrollTop=0;
  menu.style.left='0px';menu.style.top='0px';
- const bounds=menu.getBoundingClientRect();
- menu.style.left=Math.max(4,Math.min(x,window.innerWidth-bounds.width-6))+'px';
- menu.style.top=Math.max(4,Math.min(y,window.innerHeight-bounds.height-6))+'px';
+ if(dockRight){
+  const area=canvas.getBoundingClientRect();
+  menu.style.width=Math.max(0,Math.min(246,area.width-16,window.innerWidth-12))+'px';
+  menu.style.maxHeight=Math.max(0,Math.min(area.height-16,window.innerHeight-16))+'px';
+  const bounds=menu.getBoundingClientRect();
+  menu.style.left=Math.max(4,Math.min(area.right-bounds.width-8,window.innerWidth-bounds.width-6))+'px';
+  menu.style.top=Math.max(4,Math.min(area.top+8,window.innerHeight-bounds.height-6))+'px';
+ }else{
+  const bounds=menu.getBoundingClientRect();
+  menu.style.left=Math.max(4,Math.min(x,window.innerWidth-bounds.width-6))+'px';
+  menu.style.top=Math.max(4,Math.min(y,window.innerHeight-bounds.height-6))+'px';
+ }
 }
 document.addEventListener('pointerdown',e=>{const menu=$('cadContextMenu');if(menu&&!menu.contains(e.target))menu.classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('cadContextMenu').classList.remove('open')});
