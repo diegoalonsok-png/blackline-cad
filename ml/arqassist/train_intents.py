@@ -39,9 +39,14 @@ def examples(templates,repeat,seed):
                 q=form.format(a=rng.choice([70,90,120,150,180,250]),n=rng.randint(2,5),b=rng.randint(1,4),w=rng.randint(2,5),d=rng.randint(3,7));out.append((q,LABELS.index(label)))
     rng.shuffle(out);return out
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--output',default='intent-model.json');p.add_argument('--epochs',type=int,default=100);args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--output',default='intent-model.json');p.add_argument('--epochs',type=int,default=100);p.add_argument('--colloquial-count',type=int,default=0);args=p.parse_args()
     torch.manual_seed(17);torch.set_num_threads(1)
     train=examples(TRAIN,12,17);test=examples(TEST,4,31)
+    colloquial_test=[]
+    if args.colloquial_count:
+        from colloquial_corpus import generate, TRAIN as C_TRAIN, HOLDOUT as C_TEST
+        train += [(r['prompt'],LABELS.index(r['label'])) for r in generate(C_TRAIN,args.colloquial_count,17,'train')]
+        colloquial_test = [(r['prompt'],LABELS.index(r['label'])) for r in generate(C_TEST,500,31,'holdout')]
     def tensor(rows):return torch.stack([features(q) for q,_ in rows]),torch.tensor([y for _,y in rows])
     X,Y=tensor(train);V,Z=tensor(test);m=nn.Sequential(nn.Linear(512+len(CONCEPTS),48),nn.ReLU(),nn.Linear(48,len(LABELS)));opt=torch.optim.AdamW(m.parameters(),lr=.012)
     for _ in range(args.epochs):
@@ -49,5 +54,11 @@ def main():
     with torch.no_grad():
         pred=m(V).argmax(1);acc=float((pred==Z).float().mean());wrong=[{'prompt':q,'expected':LABELS[y],'predicted':LABELS[int(k)]} for (q,y),k in zip(test,pred) if y!=int(k)]
         report={'train_examples':len(train),'heldout_examples':len(test),'train_templates':sum(map(len,TRAIN.values())),'heldout_templates':sum(map(len,TEST.values())),'epochs':args.epochs,'heldout_accuracy':acc,'errors':wrong,'labels':LABELS,'features':'hashed character/word grams plus architectural vocabulary'}
+        if colloquial_test:
+            C,T=tensor(colloquial_test); cp=m(C).argmax(1)
+            report['colloquial_holdout_accuracy']=float((cp==T).float().mean())
+            report['colloquial_holdout_examples']=len(colloquial_test)
+            report['colloquial_train_examples']=args.colloquial_count
+            report['colloquial_by_label']={label: {'correct':int(((cp==T)&(T==i)).sum()),'total':int((T==i).sum())} for i,label in enumerate(LABELS)}
         Path(args.output).write_text(json.dumps({'model':{k:v.tolist() for k,v in m.state_dict().items()},'report':report},ensure_ascii=False));print(json.dumps(report,ensure_ascii=False))
 if __name__=='__main__':main()
