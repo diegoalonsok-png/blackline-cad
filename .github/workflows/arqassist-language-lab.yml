@@ -1,0 +1,55 @@
+name: ArqAssist language comprehension pilot
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ml/arqassist/*program_language.py'
+      - 'ml/arqassist/colloquial_program.py'
+      - '.github/workflows/arqassist-language-lab.yml'
+permissions:
+  contents: read
+jobs:
+  train:
+    if: ${{ github.event.repository.private == false && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      CUDA_VISIBLE_DEVICES: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+      - name: Train baseline and refinement
+        run: |
+          mkdir -p /tmp/arqassist-language
+          cp ml/arqassist/*program_language.py /tmp/arqassist-language/
+          cd /tmp/arqassist-language
+          python train_program_language.py --out .
+          cp checkpoint.pt initial-checkpoint.pt
+          cp report.json initial-report.json
+          python refine_program_language.py
+          cp "$GITHUB_WORKSPACE/ml/arqassist/colloquial_program.py" .
+          python colloquial_program.py --base refined-checkpoint.pt --out colloquial
+      - name: Report errors without promotion
+        run: |
+          python - <<'PY'
+          import json, pathlib, math
+          p=pathlib.Path('/tmp/arqassist-language')
+          r=json.loads((p/'refinement-report.json').read_text())
+          assert r['challenge_briefs']==400 and r['new_train_briefs']==3600
+          for k in ('before','after'):
+              assert 0<=r[k]['exact_brief_accuracy']<=1
+              assert all(math.isfinite(r[k]['span'][v]) for v in ('precision','recall','f1'))
+          print('Challenge results:', {k:{'span':r[k]['span'],'exact':r[k]['exact_brief_accuracy']} for k in ('before','after')})
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arqassist-language-experimental
+          path: /tmp/arqassist-language/
+          retention-days: 7
+          if-no-files-found: error

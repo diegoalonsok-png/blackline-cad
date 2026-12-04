@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-04",
+  "torch": "2.10.0+cpu",
+  "initial": {
+    "train_briefs": 2400,
+    "epochs": 12,
+    "original_holdout_f1": 0.41025641025641024,
+    "original_holdout_exact": 0
+  },
+  "refinement": {
+    "additional_briefs": 3600,
+    "epochs": 10,
+    "challenge_examples": 400,
+    "before_f1": 0.36195883605393897,
+    "after_f1": 0.6208561313163824,
+    "exact_count": 9
+  },
+  "colloquial": {
+    "additional_briefs": 1800,
+    "replay": 400,
+    "epochs": 6,
+    "challenge_examples": 400,
+    "reference_spans": 2862,
+    "before": {
+      "f1": 0.6599757743554248,
+      "exact": 0.06
+    },
+    "after": {
+      "precision": 0.705979608707633,
+      "recall": 0.8951781970649895,
+      "f1": 0.789400708673548,
+      "exact": 0.0675
+    },
+    "manual": {
+      "examples": 10,
+      "before_exact": 3,
+      "after_exact": 5,
+      "before_f1": 0.6764705882352942,
+      "after_f1": 0.8266666666666667
+    },
+    "selected_slot_f1": {
+      "AREA": 0.995,
+      "BEDROOMS": 0.396,
+      "BATHROOMS": 0.989,
+      "SUITE": 0.047,
+      "SITE_WIDTH": 0.795,
+      "SITE_DEPTH": 0.652,
+      "RELATION": 0.811
+    },
+    "source_sha256": "cd69179cbf2130366a90930f9f71df36979a22a77c3c36a89c4c37cc5a3e0a0d"
+  },
+  "production": false,
+  "limitations": [
+    "Generated colloquial phrases, with mixed-language replay and some English building names inherited from generator; ten hand-written examples illustrative only.",
+    "Three distinct evaluation sets; only compare before/after within each set.",
+    "27/400 full brief extractions correct on colloquial challenge; not arbitrary language comprehension.",
+    "No complete semantic program, geometry, production insertion or automatic weight promotion."
+  ]
+}
