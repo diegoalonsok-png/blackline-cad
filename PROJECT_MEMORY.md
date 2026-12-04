@@ -91,3 +91,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - DWGCOMPARE reserva las coincidencias de geometría con ID idéntico antes de emparejar por geometría sola. Evita señalar como eliminado el objeto que sigue presente cuando existen entidades superpuestas. Los índices de identidad se reservan para grupos duplicados; se mantienen las comparaciones sin alineación, redondeo ni mutación del modelo.
 - Las restricciones coincidentes y concéntricas rechazan anclas representables distintas fuera de la tolerancia absoluta; radio y diámetro exigen valores numéricos positivos y finitos. No se amplía el solver a restricciones globales.
 - Ocho nuevas pruebas unitarias y revisión de versiones de caché. CI integral, navegador y despliegue pendientes; no se afirma validación DWG externa.
+
+## 2026-12-03 — ArqAssist: superficie y consistencia de capturas Render
+- PR #417 fusionado dbea9991424315e284d1f321da8c0a58ba439b9f tras 1145 pruebas aprobadas, 0 fallos, 2 omitidas y capacidad aprobada.
+- Se amplía la sintaxis de superficie métrica residencial (m²/m2/m^2/mts2, metros cuadrados, square meters/metres, sq m); se conserva la cifra completa y se rechazan valores fuera de rango y superficies explícitas distintas. El generador mixto mantiene su rechazo de superficie total no soportada. No se modifica el algoritmo geométrico ni se entrena una red neuronal en esta revisión.
+- Render invalida captura anterior, cachés de presentación/croquis y trabajos RGB pendientes antes de recapturar, y desactiva exportación hasta una captura válida. Evita exportar una cámara vieja tras un fallo. No mejora por sí solo el fotorrealismo. 17 pruebas nuevas, CI y comprobación visual pendientes.
