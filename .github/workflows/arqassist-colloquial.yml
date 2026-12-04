@@ -1,0 +1,49 @@
+name: ArqAssist colloquial intent evaluation
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ml/arqassist/train_intents.py'
+      - 'ml/arqassist/colloquial_corpus.py'
+      - '.github/workflows/arqassist-colloquial.yml'
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+      - name: Generate corpus and compare baseline and augmented models
+        run: |
+          mkdir -p /tmp/arqassist-intents
+          python ml/arqassist/colloquial_corpus.py --output /tmp/arqassist-intents/corpus.jsonl
+          python ml/arqassist/train_intents.py --output /tmp/arqassist-intents/baseline.json
+          python ml/arqassist/train_intents.py --colloquial-count 10000 --output /tmp/arqassist-intents/augmented.json
+      - name: Check regression and report independent template-family metrics
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          root=pathlib.Path('/tmp/arqassist-intents')
+          a=json.loads((root/'augmented.json').read_text())['report']
+          b=json.loads((root/'baseline.json').read_text())['report']
+          assert a['colloquial_train_examples']==10000
+          assert a['colloquial_holdout_examples']==500
+          assert sum(v['total'] for v in a['colloquial_by_label'].values())==500
+          assert a['heldout_accuracy'] >= b['heldout_accuracy'] - .05, 'Existing development accuracy regressed'
+          print(json.dumps({'baseline':b,'augmented':a},ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arqassist-colloquial-evaluation
+          path: /tmp/arqassist-intents/
+          retention-days: 7
