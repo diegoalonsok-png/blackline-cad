@@ -1,0 +1,97 @@
+{
+  "source_commit": "795d084a0e3109f0af7b0c024380afc7b19936bf",
+  "samples_sha256": "8293f16fa18e7663bd49ce5cf4786f27d6402a39b8fcde1a8142b0fb2d04f775",
+  "torch": "2.10.0+cpu",
+  "epochs_per_fold": 300,
+  "plans": 46,
+  "groups": 32,
+  "schemes": {
+    "M": 6,
+    "A": 16,
+    "B": 6,
+    "L": 9,
+    "H": 9
+  },
+  "fold_test_counts": [
+    10,
+    8,
+    10,
+    10,
+    8
+  ],
+  "model": {
+    "area_mae": 0.009256896562874317,
+    "centroid_mae": 0.0201862845569849
+  },
+  "nearest": {
+    "area_mae": 0.010306086391210556,
+    "centroid_mae": 0.01980617269873619
+  },
+  "forbidden_area_predictions": 0,
+  "by_scheme": {
+    "M": {
+      "count": 6,
+      "model": {
+        "area_mae": 0.00628269836306572,
+        "centroid_mae": 0.014067590236663818
+      },
+      "nearest": {
+        "area_mae": 0.004657382145524025,
+        "centroid_mae": 0.007651389576494694
+      }
+    },
+    "A": {
+      "count": 16,
+      "model": {
+        "area_mae": 0.013299347832798958,
+        "centroid_mae": 0.028446651995182037
+      },
+      "nearest": {
+        "area_mae": 0.013849464245140553,
+        "centroid_mae": 0.04327792301774025
+      }
+    },
+    "B": {
+      "count": 6,
+      "model": {
+        "area_mae": 0.005798799451440573,
+        "centroid_mae": 0.009379399009048939
+      },
+      "nearest": {
+        "area_mae": 0.007100953254848719,
+        "centroid_mae": 0.007503947708755732
+      }
+    },
+    "L": {
+      "count": 9,
+      "model": {
+        "area_mae": 0.006065191701054573,
+        "centroid_mae": 0.02144753560423851
+      },
+      "nearest": {
+        "area_mae": 0.0103990463539958,
+        "centroid_mae": 0.013584890402853489
+      }
+    },
+    "H": {
+      "count": 9,
+      "model": {
+        "area_mae": 0.009550218470394611,
+        "centroid_mae": 0.016602816060185432
+      },
+      "nearest": {
+        "area_mae": 0.009816349484026432,
+        "centroid_mae": 0.002283334033563733
+      }
+    }
+  },
+  "production": false,
+  "method": "Local CPU run from room rectangle descriptors extracted from 46 native catalogue JSON plans; five grouped folds, two executions with identical metrics, second saved five local model/optimizer checkpoints.",
+  "limitations": [
+    "Grouped area/bed/bath splits avoid same program and size across folds but share procedural templates; not real-world generalization.",
+    "The network predicts functional-zone areas and aggregate centroids; not editable CAD geometry.",
+    "Room counts and extra zone presence are inputs. Only rectangle overlap and count screening, not full topology or furniture compliance.",
+    "Area error improved but centroid error regressed versus nearest same-scheme baseline. No production promotion.",
+    "Repository extraction/workflow reproduction pending. Local checkpoints supplied separately; not committed to main."
+  ]
+}
