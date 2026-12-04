@@ -96,3 +96,12 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - PR #417 fusionado dbea9991424315e284d1f321da8c0a58ba439b9f tras 1145 pruebas aprobadas, 0 fallos, 2 omitidas y capacidad aprobada.
 - Se amplía la sintaxis de superficie métrica residencial (m²/m2/m^2/mts2, metros cuadrados, square meters/metres, sq m); se conserva la cifra completa y se rechazan valores fuera de rango y superficies explícitas distintas. El generador mixto mantiene su rechazo de superficie total no soportada. No se modifica el algoritmo geométrico ni se entrena una red neuronal en esta revisión.
 - Render invalida captura anterior, cachés de presentación/croquis y trabajos RGB pendientes antes de recapturar, y desactiva exportación hasta una captura válida. Evita exportar una cámara vieja tras un fallo. No mejora por sí solo el fotorrealismo. 18 pruebas nuevas, CI y comprobación visual pendientes.
+
+## 2026-12-03 — Cómputo BIM y DXF 3D
+- Protege las columnas de texto del CSV de cómputo contra interpretación como fórmulas; conserva cantidades numéricas y deja vacías cantidades no finitas. Escapa retornos de carro además de saltos de línea.
+- DXF 3D polyface: límite por malla de 32.000 caras y control de vértices; división de mallas densas sin perder caras válidas, rechazo de triángulos malformados/no finitos. No cambia la geometría fuente, el formato IFC ni la versión declarada del DXF.
+- Cuatro pruebas nuevas, incluida malla sintética de 65.001 caras. CI y validación en aplicaciones externas pendientes. No equivale a validación de interoperabilidad completa.
+
+- Integración: PR #418 fusionado 3176ea5 después de 1163 pruebas aprobadas, 0 fallos, 2 omitidas. PR #419 aprobó 1149 pruebas, 0 fallos, 2 omitidas sobre base anterior; se trasladaron sus dos funciones y cuatro pruebas sin cambios al main actual, conservando recaptura y ArqAssist. CI combinado pendiente; algunas verificaciones especializadas se cancelaron en ambas ramas.
+
+- Mejora adicional IFC4: índice de piezas por propietario y abertura en una sola pasada; conserva orden e IDs, evita filtrar toda la escena por cada elemento. Dos pruebas adicionales: equivalencia con filtro y 10.000 grupos sintéticos. No se mide todavía la aceleración de exportación completa en navegador.

@@ -12071,11 +12071,16 @@ function cad3dScheduleRows(list,spaces){
  return {rows,totals:Object.entries(sum).map(([k,v])=>{const [cap,unit]=k.split('|');return {cap,unit,qty:v};})};
 }
 function cad3dScheduleCSV(data){
- const n=v=>(Math.round(v*1000)/1000).toString().replace('.',','),q=v=>{const t=String(v??'');return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};
+ const n=v=>Number.isFinite(v)?(Math.round(v*1000)/1000).toString().replace('.',','):'';
+ const q=(v,numeric=false)=>{let t=String(v??'');
+  // Imported names, levels and materials are untrusted spreadsheet text.
+  if(!numeric&&(/^[\s\uFEFF]*[=+@-]/.test(t)||/^[\t\r\n]/.test(t)))t="'"+t;
+  return /[;"\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;
+ };
  const L=['Capítulo;Elemento;Nivel;Detalle;Cantidad;Unidad'];
- for(const r of data.rows)L.push([r.cap,r.item,r.level||'',r.detail||'',n(r.qty),r.unit].map(q).join(';'));
+ for(const r of data.rows)L.push([r.cap,r.item,r.level||'',r.detail||'',n(r.qty),r.unit].map((v,i)=>q(v,i===4)).join(';'));
  L.push('','Totales por capítulo;;;;;');
- for(const t of data.totals)L.push([t.cap,'Total','','',n(t.qty),t.unit].map(q).join(';'));
+ for(const t of data.totals)L.push([t.cap,'Total','','',n(t.qty),t.unit].map((v,i)=>q(v,i===4)).join(';'));
  return '\ufeff'+L.join('\r\n')+'\r\n';
 }
 function cad3dExportSchedule(){
@@ -12109,7 +12114,9 @@ function cad3dEncodeDXF3D(groups){
   const tc=((g.color[0]&255)<<16)|((g.color[1]&255)<<8)|(g.color[2]&255);
   for(let start=0;start<g.triangles.length;){
    const key=new Map(),pts=[],fs=[];
-   while(start<g.triangles.length&&pts.length<32000){const t=g.triangles[start++],ix=t.map(p=>{const k=p.map(v=>Math.round(v*1e5)).join(',');let i=key.get(k);if(i==null){i=pts.length+1;key.set(k,i);pts.push(p);}return i;});if(ix[0]!==ix[1]&&ix[1]!==ix[2]&&ix[0]!==ix[2])fs.push(ix);}
+   // Both vertex and face counts use signed 16-bit DXF group codes.
+   // Reused vertices can otherwise allow arbitrarily many faces in one mesh.
+   while(start<g.triangles.length&&pts.length<32000&&fs.length<32000){const t=g.triangles[start++];if(!Array.isArray(t)||t.length!==3||!t.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)))throw Error('DXF 3D: cara o coordenada inválida');const ix=t.map(p=>{const k=p.map(v=>Math.round(v*1e5)).join(',');let i=key.get(k);if(i==null){i=pts.length+1;key.set(k,i);pts.push(p);}return i;});if(ix[0]!==ix[1]&&ix[1]!==ix[2]&&ix[0]!==ix[2])fs.push(ix);}
    if(!fs.length)continue;
    out(0,'POLYLINE',8,g.layer,420,tc,66,1,10,0,20,0,30,0,70,64,71,pts.length,72,fs.length);
    for(const p of pts)out(0,'VERTEX',8,g.layer,10,f(p[0]),20,f(p[1]),30,f(p[2]),70,192);
@@ -12120,10 +12127,22 @@ function cad3dEncodeDXF3D(groups){
  out(0,'ENDSEC',0,'EOF');
  return {content:L.join('\n')+'\n',faces,layers:used};
 }
+// Index parts once per export. Preserve the original order and exact owner/opening IDs.
+function cad3dIndexExportParts(groups){
+ const owners=new Map();
+ for(const g of groups){
+  let owner=owners.get(g.owner);
+  if(!owner){owner={all:[],openings:new Map()};owners.set(g.owner,owner);}
+  owner.all.push(g);
+  if(!owner.openings.has(g.opening))owner.openings.set(g.opening,[]);
+  owner.openings.get(g.opening).push(g);
+ }
+ return (id,op)=>{const owner=owners.get(id);return owner?(op===undefined?owner.all:owner.openings.get(op)||[]):[];};
+}
 function exportIFC(){
  if(!T||!records.some(visibleRecord))return text('IFC: no hay geometría 3D visible');
  try{
-  const groups=cad3dCollectParts(200000),of=(id,op)=>groups.filter(g=>g.owner===id&&(op===undefined||g.opening===op));
+  const groups=cad3dCollectParts(200000),of=cad3dIndexExportParts(groups);
   const model={walls:[],slabs:[],others:[],stairs:[]};
   for(const r of records.filter(visibleRecord)){
    const st=r.styleId?(archStyle(r.type,r.styleId)||{}):{},level=r.bimLevel||null,mat=r.ifcMaterial||r.materialId||null;
