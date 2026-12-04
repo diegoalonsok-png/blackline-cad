@@ -304,6 +304,7 @@ const rows=[
 ['BIMCSV','','','','BIM','Exporta el cómputo BIM a CSV.'],
 ['BIMJSON','','','','BIM','Exporta los datos BIM a JSON.'],
 ['DATAEXTRACTION','COMPUTO','','','BIM','Cantidades, longitudes, superficies y atributos en CSV.'],
+['ACTUALIZARCORTES','','UPDATESECTIONS, REFRESHSECTIONS','','BIM','Regenera en su lugar los cortes que vinieron del 3D con el modelo actual; en el panel de sección también se pueden dejar «vivos» para que se actualicen solos.'],
 // ---------- Ayuda y cuenta ----------
 ['MANUAL','AYUDA, COMANDOS, ATAJOS','HELP','F1','Ayuda','Abre este manual de comandos.'],
 ['BLSCRIPT','BLACKLINESCRIPT, MACROCAD','','','Ayuda','Ejecuta una lista de comandos como macro.'],
