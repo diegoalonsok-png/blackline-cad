@@ -1094,8 +1094,8 @@ function houseByArea(h){
   return 'casa con '+Math.max(1,h.bedrooms)+' dormitorios de '+f(d[0])+' x '+f(d[1])+', bano de '+f(b[0])+' x '+f(b[1])+(h.baths>1?', bano de servicio de 1,5 x 1,8':'')+', cocina de '+f(c[0])+' x '+f(c[1])+', living de '+f(l[0])+' x '+f(l[1])+(h.variants>1?', '+h.variants+' variantes':'')};
  // Estimate the covered footprint as the union of room wall envelopes.
  // Do not include unbuilt corners in stepped layouts or multiple variants.
- const measure=p=>{
- const rooms=p.rooms.filter(r=>!p.variants?.length||String(r.id||'').startsWith('v0-'));
+ const measure=(p,id='v0')=>{
+ const rooms=p.rooms.filter(r=>!p.variants?.length||String(r.id||'').startsWith(id+'-'));
  const t=.15,rects=rooms.map(r=>{const [x,y,w,d]=r.clearBounds;return [x-t,y-t,x+w+t,y+d+t]});
  const xs=[...new Set(rects.flatMap(r=>[r[0],r[2]]))].sort((a,b)=>a-b);let sum=0;
  for(let i=1;i<xs.length;i++){const x=(xs[i]+xs[i-1])/2,ys=rects.filter(r=>r[0]<x&&r[2]>x).map(r=>[r[1],r[3]]).sort((a,b)=>a[0]-b[0]);let lo=null,hi=null,length=0;
@@ -1120,6 +1120,16 @@ function houseByArea(h){
  plan.assumptions=plan.assumptions||[];
  if(h.target){const error=(area-h.target)/h.target;plan.areaFit={target:h.target,estimatedCoveredArea:Math.round(area*100)/100,relativeError:error,withinTolerance:Math.abs(error)<=.05,method:'union-room-wall-envelope',variant:'v0'};
   plan.assumptions.push('Superficie objetivo '+h.target+' m² · propuesta ≈ '+Math.round(area)+' m² cubiertos (unión de locales, circulación y muros).');
+  // Keep the legacy v0 summary for existing consumers, and audit every alternative independently.
+  plan.areaFits=plan.variants.map(v=>{
+   const covered=measure(plan,v.id),delta=(covered-h.target)/h.target;
+   return {variant:v.id,target:h.target,estimatedCoveredArea:Math.round(covered*100)/100,relativeError:delta,withinTolerance:Math.abs(delta)<=.05,method:'union-room-wall-envelope'};
+  });
+  const outside=plan.areaFits.filter(f=>!f.withinTolerance);
+  if(outside.some(f=>f.variant!=='v0')){
+   const note='Variantes fuera de tolerancia de superficie (±5%): '+outside.map(f=>f.variant+' '+Math.round(f.relativeError*100)+'%').join(', ')+'.';
+   plan.assumptions.push(note);plan.warning=(plan.warning||'APROXIMACIÓN:')+' '+note;
+  }
   if(!plan.areaFit.withinTolerance){const note='NO AJUSTA a la superficie solicitada: diferencia '+Math.round(error*100)+'%. Revisar programa o superficie antes de utilizar.';plan.assumptions.push(note);plan.warning=(plan.warning||'APROXIMACIÓN:')+' '+note;}
  }
  if(h.integrated)plan.assumptions.push('Cocina integrada al estar: equipamiento de cocina y mobiliario social en un ambiente sin muro separador.');
