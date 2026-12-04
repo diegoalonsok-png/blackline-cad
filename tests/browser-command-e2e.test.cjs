@@ -98,11 +98,16 @@ test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and
   // Exercise the real desktop +/- controls, restoring the initial height afterward.
   const ribbonMetrics=()=>evaluate(`(()=>{const app=document.querySelector('.app'),tool=document.querySelector('#ribbon .group .tool'),svg=tool.querySelector('svg'),shell=document.getElementById('ribbonShell');return {height:parseFloat(getComputedStyle(app).getPropertyValue('--ribbon-height')),tool:tool.getBoundingClientRect().width,icon:svg.getBoundingClientRect().width,shell:shell.getBoundingClientRect().height}})()`);
   const compact=await ribbonMetrics();
-  assert.equal(compact.height,52,'Default ribbon preference');
+  assert.equal(compact.height,57,'Original ribbon preference');assert.equal(compact.tool,39);assert.equal(compact.icon,23);
   await evaluate("document.getElementById('cadRibbonMore').click()");
   await sleep(150);
   const larger=await ribbonMetrics();
   assert.ok(larger.height>compact.height&&larger.tool>compact.tool&&larger.icon>compact.icon&&larger.shell>compact.shell,'Plus increases actual button, icon and ribbon dimensions: '+JSON.stringify({compact,larger}));
+  // Reload with the changed preference and wait for the new document, not old DOM.
+  await call('Page.reload',{ignoreCache:true});
+  let persisted=null;
+  for(let i=0;i<180;i++){await sleep(100);try{persisted=await ribbonMetrics();if(persisted?.height===larger.height&&persisted.tool===larger.tool&&persisted.icon===larger.icon&&await evaluate("document.querySelector('.app')?.dataset.ribbonSizeReady==='1' && document.readyState==='complete'"))break;}catch(e){}}
+  assert.deepEqual(persisted,larger,'Ribbon preference and rendered geometry survive reload');
   await evaluate("document.getElementById('cadRibbonLess').click()");
   await sleep(150);
   const restored=await ribbonMetrics();

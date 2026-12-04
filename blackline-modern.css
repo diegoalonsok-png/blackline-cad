@@ -389,7 +389,7 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
 
 /* Compact desktop drafting UI: shared sizing variables keep toolbar controls and grid tracks synchronized. */
 @media(min-width:1100px){
- .app.blackline-modern{--bl-header-h:54px;--bl-tabs-h:34px;--bl-ribbon-h:clamp(52px,var(--ribbon-row-height,var(--ribbon-height,52px)),88px);--bl-tool-h:clamp(34px,calc(var(--bl-ribbon-h) - 18px),52px);--bl-tool-icon:clamp(20px,calc(var(--bl-tool-h) - 14px),30px)}
+ .app.blackline-modern{--bl-header-h:54px;--bl-tabs-h:34px;--bl-ribbon-h:clamp(52px,var(--ribbon-height,57px),88px);--bl-tool-h:clamp(34px,calc(var(--bl-ribbon-h) - 18px),52px);--bl-tool-icon:clamp(20px,calc(var(--bl-tool-h) - 16px),30px)}
  .app.blackline-modern:has(> #cadTextToolbar):not(.cad-focus):not(.cad-hide-ribbon):not(.ribbon-undocked){
   grid-template-rows:var(--bl-header-h) var(--bl-tabs-h) var(--bl-ribbon-h) 42px minmax(0,1fr) 64px 34px!important;
  }
@@ -420,11 +420,6 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
   .app.blackline-modern #ribbon .group .tool svg{width:var(--bl-tool-icon)!important;height:var(--bl-tool-icon)!important;flex-shrink:0!important}
  .app.blackline-modern:has(> #cadTextToolbar):not(.cad-hide-ribbon):not(.ribbon-undocked)>#ribbonSizer{top:calc(var(--bl-header-h) + var(--bl-tabs-h) + var(--bl-ribbon-h) - 3px)!important}
  .app.blackline-modern #ribbon{overflow-x:auto!important}
- .app.blackline-modern nav.bl-icon-rail{width:74px!important;box-sizing:border-box!important}
- .app.blackline-modern nav.bl-icon-rail button{width:58px!important;height:58px!important;box-sizing:border-box!important}
- .app.blackline-modern nav.bl-icon-rail button svg{width:34px!important;height:34px!important}
- .app.blackline-modern #cadQuickBar button:not(.qb-handle){width:52px!important;height:52px!important}
- .app.blackline-modern #cadQuickBar svg{width:32px!important;height:32px!important}
  .app.blackline-modern:not(.cad-hide-left):not(.cad-hide-right):not(.cad-focus)>.workspace:has(>#canvasWrap){grid-template-columns:var(--left-width,215px) minmax(0,1fr) clamp(260px,var(--right-width,396px),48vw)!important}
  .app.blackline-modern.cad-hide-left:not(.cad-hide-right):not(.cad-focus)>.workspace:has(>#canvasWrap){grid-template-columns:minmax(0,1fr) clamp(260px,var(--right-width,396px),48vw)!important}
  .app.blackline-modern .workspace>.sidebar.rightside .panel-title{font-size:16px!important}
@@ -443,13 +438,13 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
 /* Desktop clearance: preserve the original styling and prevent rail/overlay collisions. */
 @media(min-width:1100px){
  /* Compact rail: fit more complete tool rows without obscuring the canvas. */
- .app.blackline-modern nav.bl-icon-rail{width:50px!important;max-height:calc(100% - 52px)!important;max-height:calc(round(down, calc(100% - 62px), 42px) + 10px)!important;gap:4px!important;overflow-y:auto!important}
- .app.blackline-modern nav.bl-icon-rail button{width:38px!important;height:38px!important;flex-shrink:0!important}
+ .app.blackline-modern nav.bl-icon-rail{width:49px!important;box-sizing:border-box!important;max-height:calc(100% - 52px)!important;max-height:calc(round(down, calc(100% - 62px), 42px) + 10px)!important;gap:4px!important;overflow-y:auto!important}
+ .app.blackline-modern nav.bl-icon-rail button{width:38px!important;height:38px!important;box-sizing:border-box!important;flex-shrink:0!important}
  .app.blackline-modern nav.bl-icon-rail button svg{width:22px!important;height:22px!important}
  .app.blackline-modern .canvas-overlay{left:88px!important}
  .app.blackline-modern #modelScaleBadge{left:88px!important}
   .app.blackline-modern #cadQuickBar button:not(.qb-handle){width:34px!important;height:34px!important}
- .app.blackline-modern #cadQuickBar svg{width:22px!important;height:22px!important}
+ .app.blackline-modern #cadQuickBar svg{width:21px!important;height:21px!important}
 }
 
 /* Keep both informational labels clear of the vertical tool rail at every viewport. */

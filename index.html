@@ -803,7 +803,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
 @media(max-width:720px){.cad-wall-quick:not([hidden]){left:12px;right:12px;bottom:39px;max-width:none}}
 </style>
 <link rel="stylesheet" href="workspace-upgrade.css?v=20261120-1850">
-<link rel="stylesheet" href="blackline-modern.css?v=20261204-compact-toolbar-v1">
+<link rel="stylesheet" href="blackline-modern.css?v=20261204-original-icons-stable">
 <style id="cad-text-layout-fix">
 /* The text bar is the fourth explicit grid track, never an implicit auto-sized row. */
 .app:has(> #cadTextToolbar):not(.cad-focus){grid-template-rows:48px 29px var(--ribbon-row-height,var(--ribbon-height,58px)) 39px minmax(0,1fr) 54px 34px!important}
@@ -10790,69 +10790,76 @@ function auditModelScale(){
 }
 $('scaleAuditBtn').onclick=auditModelScale;
 
-/* CAD2D adjustable toolbar and dock widths */
-function initAdjustableChrome(){
- const app=document.querySelector('.app'),ws=document.querySelector('.workspace');
- const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
- const saved=(key,defaultValue)=>{try{return Number(localStorage.getItem(key))||defaultValue}catch(e){return defaultValue}};
- function apply(key,val){if(key==='ribbon')app.style.setProperty('--ribbon-height',clamp(val,52,88)+'px');
- else ws.style.setProperty(key==='left'?'--left-width':'--right-width',clamp(val,160,440)+'px');
- resize()}
- apply('ribbon',saved('cad2d-ribbon-height',52));
- apply('left',saved('cad2d-left-width',window.innerWidth<1100?176:192));
- apply('right',saved('cad2d-right-width',window.innerWidth<1100?182:202));
- [['ribbonSizer','ribbon','y'],['leftDivider','left','x'],['rightDivider','right','x']].forEach(([id,key,axis])=>{
- const el=$(id);if(!el)return;
- el.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;
-  ev.preventDefault();el.setPointerCapture(ev.pointerId);el.classList.add('resizing');
-  const start=axis==='y'?ev.clientY:ev.clientX;
-  const val=key==='ribbon'?parseFloat(getComputedStyle(app).getPropertyValue('--ribbon-height')):parseFloat(getComputedStyle(ws).getPropertyValue(key==='left'?'--left-width':'--right-width'));
-  const move=e=>{let delta=(axis==='y'?e.clientY:e.clientX)-start;if(key==='right')delta=-delta;apply(key,val+delta)};
-  const end=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);el.classList.remove('resizing');try{localStorage.setItem('cad2d-'+(key==='ribbon'?'ribbon-height':key+'-width'),key==='ribbon'?parseFloat(app.style.getPropertyValue('--ribbon-height')):parseFloat(ws.style.getPropertyValue(key==='left'?'--left-width':'--right-width')))}catch(e){}};
-  el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
- });
- });
- const reset=$('resetWorkspace'),previous=reset&&reset.onclick;
- if(reset)reset.onclick=()=>{if(previous)previous();try{['cad2d-ribbon-height','cad2d-left-width','cad2d-right-width'].forEach(k=>localStorage.removeItem(k))}catch(e){}apply('ribbon',42);apply('left',192);apply('right',202)};
+/* Stable CAD2D toolbar preference: one owner, no versioned startup size resets.
+   Original Blackline tile: 39px, icon: 23px. 57px ribbon provides its clearance. */
+const CAD_RIBBON_SIZE=Object.freeze({key:'cad2d-ui-ribbon-size',defaultHeight:57,min:52,max:88,step:8});
+function cadRibbonHeight(value){
+ const n=Number(value);return value===null||value===''||!Number.isFinite(n)?CAD_RIBBON_SIZE.defaultHeight:Math.max(CAD_RIBBON_SIZE.min,Math.min(CAD_RIBBON_SIZE.max,Math.round(n)));
 }
-/* Direct ribbon size buttons. Position drag remains available on the left grip. */
-(function(){
- const app=document.querySelector('.app'),shell=$('ribbonShell');
- function read(){return parseFloat(getComputedStyle(app).getPropertyValue('--ribbon-height'))||42}
- function update(h){
-  const n=Math.max(52,Math.min(88,Math.round(h)));
-  app.style.setProperty('--ribbon-height',n+'px');
-  app.classList.toggle('cad-ribbon-compact',n<=67);
-  if(shell.classList.contains('floating'))shell.style.height=Math.max(44,n)+'px';
-  try{localStorage.setItem('cad2d-ribbon-height',String(n))}catch(e){}
+function cadReadRibbonPreference(storage){
+ try{
+  const current=storage.getItem(CAD_RIBBON_SIZE.key);
+  if(current!==null)return cadRibbonHeight(current);
+  const old=storage.getItem('cad2d-ribbon-height');
+  // The previous release automatically imposed 52px. Restore original size once;
+  // retain other legacy choices. The unversioned new key is never migrated again.
+  const n=old===null||Number(old)===52?CAD_RIBBON_SIZE.defaultHeight:cadRibbonHeight(old);
+  storage.setItem(CAD_RIBBON_SIZE.key,String(n));return n;
+ }catch(e){return CAD_RIBBON_SIZE.defaultHeight}
+}
+function initCadRibbonSize(){
+ const app=document.querySelector('.app'),shell=$('ribbonShell'),handle=$('ribbonSizer');
+ if(!app||!shell||app.dataset.ribbonSizeReady==='1')return;
+ app.dataset.ribbonSizeReady='1';
+ let height=CAD_RIBBON_SIZE.defaultHeight;
+ function apply(value,persist=false){
+  height=cadRibbonHeight(value);
+  app.style.setProperty('--ribbon-height',height+'px');
+  app.classList.toggle('cad-ribbon-compact',height<=67);
+  if(shell.classList.contains('floating'))shell.style.height=height+'px';
+  handle?.setAttribute('aria-valuenow',String(height));
+  if(persist)try{localStorage.setItem(CAD_RIBBON_SIZE.key,String(height))}catch(e){}
   resize();
  }
- $('cadRibbonLess').onclick=()=>update(read()-8);
- $('cadRibbonMore').onclick=()=>update(read()+8);
- // One-time upgrade from the earlier oversized default to the drafting-first ribbon.
- try{if(localStorage.getItem('cad2d-compact-layout-v3')!=='1'){update(52);localStorage.setItem('cad2d-compact-layout-v3','1')}else update(read())}catch(e){update(52)}
- const reset=$('resetWorkspace');if(reset){const old=reset.onclick;reset.onclick=()=>{if(old)old();update(42)}}
- const ribbonSizer=$('ribbonSizer');
- if(ribbonSizer){
-  ribbonSizer.style.display='block';
-  ribbonSizer.setAttribute('role','slider');
-  ribbonSizer.setAttribute('tabindex','0');
-  ribbonSizer.setAttribute('aria-label','Altura de la barra de herramientas');
-  ribbonSizer.setAttribute('aria-valuemin','52');
-  ribbonSizer.setAttribute('aria-valuemax','88');
-  ribbonSizer.title='Arrastrá hacia arriba o abajo para cambiar la altura · doble clic: compacto';
-  const syncValue=()=>ribbonSizer.setAttribute('aria-valuenow',String(Math.round(read())));
-  ribbonSizer.addEventListener('dblclick',()=>{update(42);syncValue()});
-  ribbonSizer.addEventListener('keydown',e=>{
-   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();update(read()+(e.key==='ArrowDown'?4:-4));syncValue()}
-   if(e.key==='Home'){e.preventDefault();update(52);syncValue()}
-   if(e.key==='End'){e.preventDefault();update(88);syncValue()}
+ try{apply(cadReadRibbonPreference(localStorage))}catch(e){apply(CAD_RIBBON_SIZE.defaultHeight)}
+ $('cadRibbonLess').onclick=()=>apply(height-CAD_RIBBON_SIZE.step,true);
+ $('cadRibbonMore').onclick=()=>apply(height+CAD_RIBBON_SIZE.step,true);
+ if(!handle)return;
+ handle.style.display='block';handle.setAttribute('role','slider');handle.tabIndex=0;
+ handle.setAttribute('aria-label','Altura de la barra de herramientas');
+ handle.setAttribute('aria-valuemin',String(CAD_RIBBON_SIZE.min));handle.setAttribute('aria-valuemax',String(CAD_RIBBON_SIZE.max));
+ handle.title='Arrastrá para ajustar la barra · doble clic: tamaño original';
+ handle.addEventListener('dblclick',()=>apply(CAD_RIBBON_SIZE.defaultHeight,true));
+ handle.addEventListener('keydown',e=>{
+  const values={ArrowDown:height+4,ArrowUp:height-4,Home:CAD_RIBBON_SIZE.min,End:CAD_RIBBON_SIZE.max};
+  if(Object.prototype.hasOwnProperty.call(values,e.key)){e.preventDefault();apply(values[e.key],true)}
+ });
+ let drag=null;
+ handle.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();handle.setPointerCapture(e.pointerId);handle.classList.add('resizing');drag={id:e.pointerId,y:e.clientY,height}});
+ handle.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId)apply(drag.height+e.clientY-drag.y)});
+ const stop=e=>{if(drag?.id!==e.pointerId)return;drag=null;handle.classList.remove('resizing');apply(height,true)};
+ handle.addEventListener('pointerup',stop);handle.addEventListener('pointercancel',stop);handle.addEventListener('lostpointercapture',stop);
+}
+/* Independent sidebar widths; never write the ribbon preference here. */
+function initAdjustableChrome(){
+ initCadRibbonSize();
+ const ws=document.querySelector('.workspace');
+ const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+ const saved=(key,defaultValue)=>{try{return Number(localStorage.getItem(key))||defaultValue}catch(e){return defaultValue}};
+ function apply(key,val){ws.style.setProperty('--'+key+'-width',clamp(val,160,440)+'px');resize()}
+ apply('left',saved('cad2d-left-width',window.innerWidth<1100?176:192));
+ apply('right',saved('cad2d-right-width',window.innerWidth<1100?182:202));
+ [['leftDivider','left'],['rightDivider','right']].forEach(([id,key])=>{
+  const el=$(id);if(!el)return;
+  el.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;
+   ev.preventDefault();el.setPointerCapture(ev.pointerId);el.classList.add('resizing');
+   const start=ev.clientX,val=parseFloat(getComputedStyle(ws).getPropertyValue('--'+key+'-width'));
+   const move=e=>apply(key,val+(e.clientX-start)*(key==='right'?-1:1));
+   const end=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);el.classList.remove('resizing');try{localStorage.setItem('cad2d-'+key+'-width',parseFloat(ws.style.getPropertyValue('--'+key+'-width')))}catch(e){}};
+   el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
   });
-  new MutationObserver(syncValue).observe(app,{attributes:true,attributeFilter:['style']});
-  syncValue();
- }
- new MutationObserver(()=>app.classList.toggle('cad-ribbon-compact',read()<=67)).observe(app,{attributes:true,attributeFilter:['style']});
-})();
+ });
+}
 function renderBlockLibrary(){
  const sel=$('blockLibrary');if(!sel)return;const previous=sel.value;
  const names=Object.keys(state.blocks||{}).filter(n=>!n.startsWith('__PRUEBA_')).sort(),signature=JSON.stringify(names);
@@ -13481,7 +13488,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 })();
 </script>
 <script src="workspace-upgrade.js?v=20261129-lite-fullcanvas"></script>
-<script src="blackline-modern.js?v=20261204-compact-toolbar-v2"></script>
+<script src="blackline-modern.js?v=20261204-original-icons-stable"></script>
 <script defer src="assets/dxf-block-collection.js?v=20261120-1850"></script>
 <script defer src="assets/dxf-featured-blocks.js?v=20261120-1850"></script>
 <script defer src="assets/blackline-parametric-blocks.js?v=20261120-1850"></script>

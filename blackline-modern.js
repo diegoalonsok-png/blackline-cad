@@ -5,8 +5,7 @@ const d=document,app=d.querySelector('.app'),canvasWrap=d.getElementById('canvas
 if(!app||!canvasWrap)return;
 const $=id=>d.getElementById(id);
 app.classList.add('blackline-modern');
-// Retire the legacy auto-enlargement; the single ribbon-size migration in index.html owns the preference.
-try{localStorage.setItem('blackline-modern-ribbon-v1','1')}catch(e){}
+// Ribbon dimensions are owned exclusively by initCadRibbonSize in index.html.
 const brand=d.querySelector('.brand');
 if(brand){const n=[...brand.childNodes].find(x=>x.nodeType===Node.TEXT_NODE);if(n)n.textContent='CAD2D3D BIM';const sm=brand.querySelector('small');if(sm)sm.remove();}
 const mark=d.querySelector('.brandbar .mark');
