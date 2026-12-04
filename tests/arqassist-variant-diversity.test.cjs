@@ -18,3 +18,28 @@ test('60 multi-bath briefs yield three distinct functional sequences, excluding 
  for(const x of parts){assert.equal(x.rooms.filter(r=>r.kind==='bedroom').length,n,q);assert.equal(x.rooms.filter(r=>r.kind==='bathroom').length,b,q);assert.deepEqual(top(x),[],q);assert.deepEqual(P.audit(x).issues.filter(i=>i.severity==='error'||i.code==='block-overlap'),[],q);}
  }
 });
+
+test('five alternatives avoid mirrored functional repetitions for a typical two-bath house',()=>{
+ const p=A.run('casa de 120 m2 con tres dormitorios dos baños cocina living cinco variantes');
+ const parts=p.variants.map(v=>split(p,v.id));
+ assert.equal(new Set(parts.map(signature)).size,5);
+ assert.ok(p.variantDiversity.every(v=>v.distinct));
+ assert.ok(p.areaFits.every(f=>f.withinTolerance));
+});
+test('five multi-bath variants preserve program and pass independent topology and plan checks',()=>{
+ for(const n of [2,3,4,5,6])for(const b of [3,4,5,6])for(const area of [150,220,350]){
+  const q='casa de '+area+' m2 '+n+' dormitorios '+b+' baños cocina living 5 variantes',p=A.run(q);
+  assert.equal(p.variants.length,5,q);
+  const seen=new Set();
+  for(const v of p.variants){
+   const part=split(p,v.id),sig=signature(part);
+   assert.equal(p.variantDiversity.find(d=>d.variant===v.id).distinct,!seen.has(sig),q);
+   seen.add(sig);
+   assert.equal(part.rooms.filter(r=>r.kind==='bedroom').length,n,q);
+   assert.equal(part.rooms.filter(r=>r.kind==='bathroom').length,b,q);
+   assert.deepEqual(top(part),[],q);
+   assert.deepEqual(P.audit(part).issues.filter(i=>i.severity==='error'||i.code==='block-overlap'),[],q);
+  }
+  if(seen.size<5)assert.match(p.warning,/distribución funcional repetida/,q);
+ }
+});
