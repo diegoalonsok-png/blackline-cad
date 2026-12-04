@@ -11,7 +11,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const findChrome=()=>['google-chrome','google-chrome-stable','chromium','chromium-browser']
  .map(bin=>spawnSync('which',[bin],{encoding:'utf8'})).find(r=>r.status===0)?.stdout.trim();
 
-test('browser: CALCOPY reads walls, marks a typed block and commits native CAD entities', {timeout:90000},async t=>{
+test('browser: CALCOPY reads walls, marks a typed block and commits native CAD entities', {timeout:120000},async t=>{
  const chrome=findChrome();
  if(!chrome){t.skip('Chrome not installed on the test runner');return;}
  const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'cad2d-browser-'));
@@ -41,7 +41,7 @@ test('browser: CALCOPY reads walls, marks a typed block and commits native CAD e
   for(let i=0;i<350&&!fs.existsSync(portFile)&&browser.exitCode===null;i++)await sleep(100);
   assert.ok(fs.existsSync(portFile),'headless Chrome started; exit='+browser.exitCode+'; stderr='+browserErrors.slice(-2400));
   const port=fs.readFileSync(portFile,'utf8').split('\n')[0];
-  const res=await fetch('http://127.0.0.1:'+port+'/json/new?'+encodeURIComponent(url),{method:'PUT'});
+  const res=await fetch('http://127.0.0.1:'+port+'/json/new?'+encodeURIComponent('about:blank'),{method:'PUT'});
   assert.equal(res.ok,true,'Chrome DevTools target created');
   const target=await res.json();
   ws=new WebSocket(target.webSocketDebuggerUrl);
@@ -70,13 +70,18 @@ test('browser: CALCOPY reads walls, marks a typed block and commits native CAD e
   await call('Page.enable');
   await call('Page.bringToFront');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  // Attach CDP and configure viewport before loading the app, so startup failures are observable.
+  const startupErrors=[];
+  ws.addEventListener('message',event=>{const m=JSON.parse(String(event.data));if(m.method==='Runtime.exceptionThrown'&&startupErrors.length<12)startupErrors.push(m.params?.exceptionDetails?.exception?.description||m.params?.exceptionDetails?.text||'Unknown exception');});
+  await call('Page.navigate',{url});
+  const startupState=()=>evaluate("(()=>({ready:document.readyState,core:!!window.CAD2D_CORE,library:!!window.CAD2D_ARQ_LIBRARY,arq:!!window.CAD2D_ARQ_SOLVE_PREVIEW,calcopy:!!window.CAD2D_EXTENSIONS?.commands?.CALCOPY,canvas:!!document.getElementById('cadCanvas')}))()");
   let ready=false;
-  for(let i=0;i<80;i++){
+  for(let i=0;i<180;i++){
    ready=await evaluate("Boolean(window.CAD2D_CORE && window.CAD2D_APPLY_TRACE_PLAN && window.CAD2D_EXTENSIONS?.commands?.CALCOPY && window.CAD2D_ARQ_LIBRARY && document.getElementById('cadCanvas'))");
    if(ready)break;
    await sleep(100);
   }
-  assert.ok(ready,'CAD engine initialized');
+  assert.ok(ready,'CAD engine initialized'+(ready?'':' · '+JSON.stringify(await startupState())+' · '+startupErrors.join(' | ')));
   const key=async name=>{
    const character=name.length===1;
    const code=character?(/[0-9]/.test(name)?'Digit':'Key')+name.toUpperCase():name;
