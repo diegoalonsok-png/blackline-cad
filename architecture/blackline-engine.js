@@ -1132,15 +1132,33 @@ function houseByArea(h){
  if(!h.target){const c=candidate(1);plan=c.p;area=c.area;}
  else{
   // Bracket the achievable area; cap the largest room at 15 m.
-  let lo=.5,hi=3.35,best=null;
+  let lo=.5,hi=3.35,best=null,bestScale=null,attempts=0;
+  const tried=new Set();
+  const evaluate=scale=>{
+   if(tried.has(scale))return null;tried.add(scale);attempts++;
+   const c=candidate(scale);
+   if(!best||Math.abs(c.area-h.target)<Math.abs(best.area-h.target)){best=c;bestScale=scale;}
+   return c;
+  };
+  // Preserve the original search, then refine only if its area error remains high.
   for(let i=0;i<14;i++){
    const scale=i===0?lo:i===1?hi:(lo+hi)/2;
-   let c;try{c=candidate(scale);}catch(e){if(!h.integrated||i===1)throw e;lo=scale;continue;}
-   if(!best||Math.abs(c.area-h.target)<Math.abs(best.area-h.target))best=c;
+   let c;try{c=evaluate(scale);}catch(e){if(!h.integrated||i===1)throw e;lo=scale;continue;}
    if(Math.abs(best.area-h.target)/h.target<=.015)break;
+   if(!c)break;
    if(i>=2){if(c.area<h.target)lo=scale;else hi=scale;}
   }
+  // Dimensions snap to 5 cm, so inspect the neighbouring discrete candidates.
+  // All candidates use the same room count and dimensional floors.
+  if(best&&Math.abs(best.area-h.target)/h.target>.015){
+   const center=bestScale;
+   for(const offset of [-.04,-.02,-.01,.01,.02,.04]){
+    const scale=Math.min(3.35,Math.max(.5,center+offset));
+    try{evaluate(scale);}catch(e){/* Invalid alternatives are never selected. */}
+   }
+  }
   if(!best)throw Error('No se pudo resolver el programa completo.');plan=best.p;area=best.area;
+  plan.areaSearch={attempts,selectedScale:bestScale,method:'bounded-scale-and-neighbour-refinement'};
  }
  plan.assumptions=plan.assumptions||[];
  if(h.target){const error=(area-h.target)/h.target;plan.areaFit={target:h.target,estimatedCoveredArea:Math.round(area*100)/100,relativeError:error,withinTolerance:Math.abs(error)<=.05,method:'union-room-wall-envelope',variant:'v0'};
