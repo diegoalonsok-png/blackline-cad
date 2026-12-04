@@ -91,3 +91,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - DWGCOMPARE reserva las coincidencias de geometría con ID idéntico antes de emparejar por geometría sola. Evita señalar como eliminado el objeto que sigue presente cuando existen entidades superpuestas. Los índices de identidad se reservan para grupos duplicados; se mantienen las comparaciones sin alineación, redondeo ni mutación del modelo.
 - Las restricciones coincidentes y concéntricas rechazan anclas representables distintas fuera de la tolerancia absoluta; radio y diámetro exigen valores numéricos positivos y finitos. No se amplía el solver a restricciones globales.
 - Ocho nuevas pruebas unitarias y revisión de versiones de caché. CI integral, navegador y despliegue pendientes; no se afirma validación DWG externa.
+
+## 2026-12-03 — Cómputo BIM y DXF 3D
+- Protege las columnas de texto del CSV de cómputo contra interpretación como fórmulas; conserva cantidades numéricas y deja vacías cantidades no finitas. Escapa retornos de carro además de saltos de línea.
+- DXF 3D polyface: límite por malla de 32.000 caras y control de vértices; división de mallas densas sin perder caras válidas, rechazo de triángulos malformados/no finitos. No cambia la geometría fuente, el formato IFC ni la versión declarada del DXF.
+- Cuatro pruebas nuevas, incluida malla sintética de 65.001 caras. CI y validación en aplicaciones externas pendientes. No equivale a validación de interoperabilidad completa.
