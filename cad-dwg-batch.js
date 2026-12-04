@@ -5,14 +5,9 @@ if(window.CAD2D_DWG_BATCH)return;
 const $=id=>document.getElementById(id);
 let busy=false,cancel=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function button(){
- if($('cadDwgBatchButton'))return;
- const b=document.createElement('button');b.id='cadDwgBatchButton';b.type='button';b.textContent='DWG ↔ DXF · Lotes';
- b.className='btn slim';b.title='Conversor local gratuito DWG ↔ DXF, sin enviar archivos';
- b.style.cssText='margin:4px 2px;white-space:nowrap;flex-shrink:0';
- b.onclick=show;
+function setupHeader(){
+ $('cadDwgBatchButton')?.remove();
  const target=document.querySelector('.brandbar .right')||document.querySelector('.brandbar')||document.body;
- target.appendChild(b);
  if(!$('cadVitruviaLink')){
   const v=document.createElement('a');v.id='cadVitruviaLink';v.className='btn slim';
   v.href='https://vitruvius-digital-library.org/vitruvia';v.target='_blank';v.rel='noopener';
@@ -21,8 +16,6 @@ function button(){
   const appearance=$('cadAppearanceControls');
   if(appearance)appearance.prepend(v);else target.appendChild(v);
   v.style.marginRight='10px';
-  const fit=()=>{if(target.scrollWidth>target.clientWidth+1)b.textContent='DWG ↔ DXF';else if(target.scrollWidth+60<target.clientWidth)b.textContent='DWG ↔ DXF · Lotes';};
-  requestAnimationFrame(fit);addEventListener('resize',()=>{b.textContent='DWG ↔ DXF · Lotes';requestAnimationFrame(fit)});
  }
 }
 function show(){
@@ -108,5 +101,8 @@ async function run(){
  finally{busy=false;start.disabled=false;stop.disabled=true;mode.disabled=false;picker.disabled=false;}
 }
 window.CAD2D_DWG_BATCH={open:show,convertLocal};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',button);else button();
+const ext=window.CAD2D_EXTENSIONS=window.CAD2D_EXTENSIONS||{commands:{},context:[],overlays:[],ribbon:{}};
+ext.commands=ext.commands||{};
+for(const name of ['DWGCONVERT','DWGBATCH','CONVERTIRDWG'])ext.commands[name]=show;
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setupHeader);else setupHeader();
 })();
