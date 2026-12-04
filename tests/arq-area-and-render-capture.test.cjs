@@ -34,3 +34,5 @@ test('export processing rejects missing or hidden capture',()=>{
  vm.createContext(c);vm.runInContext(src.slice(src.indexOf('function cad3dSketchProcess('),src.indexOf('function cad3dSketchProcess(')+src.slice(src.indexOf('function cad3dSketchProcess(')).indexOf(' var directStyle='))+'}',c);
  assert.equal(c.cad3dSketchProcess(true,{}),false);
 });
+
+test('alternative areas with a shared trailing unit are ambiguous',()=>{for(const q of ['casa de 120 o 150 m² con tres dormitorios dos baños cocina living','house of 120 or 150 square metres with three bedrooms two bathrooms kitchen living room'])assert.throws(()=>A.run(q),/Superficies explícitas/);});
