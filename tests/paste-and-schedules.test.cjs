@@ -25,7 +25,7 @@ test('wiring: Ctrl+V decides between internal objects, text and tables; 3D sends
  assert.match(html,/if\(cadClipboard\.length&&!window\.CAD2D_TABLES\)/);assert.match(html,/window\.CAD2D_TABLES\?\.noteInternalCopy\(\)/);
  assert.match(html,/addSchedule:p=>window\.CAD2D_TABLES\?\.addSchedule\(p\)/);assert.match(html,/cad-tablas\.js\?v=/);
  assert.match(src,/document\.addEventListener\('paste'/);assert.match(src,/'PLANILLAABERTURAS'/);
- assert.match(lab,/function cad3dScheduleTo2D\(\)/);assert.match(lab,/'planillaaberturas','tablaaberturas','doorschedule'/);
+ assert.match(lab,/function cad3dScheduleTo2D\((opts)?\)/);assert.match(lab,/'planillaaberturas','tablaaberturas','doorschedule'/);
 });
 test('pasted text goes to the text layer and tables to a tables layer (existing ones are reused)',()=>{
  assert.match(src,/const TEXT_LAYER=\/\^\(TEXT\|TEXTS\|TEXTO\|TEXTOS/);assert.match(src,/const TABLE_LAYER=\/\^\(TABLES\?\|TABLAS\?\|PLANILLAS\?/);
