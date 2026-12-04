@@ -119,3 +119,7 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 ## 2026-12-03 — ArqAssist: diagnóstico de variantes visible
 - PR #421 fusionado ea67ce4; CI 47254073606: 1194 aprobadas, 0 fallos, 2 omitidas; prueba de galería aprobada sin modificar el ancho. No se verifica despliegue público.
 - Nuevo resumen de superficies estimadas por variante, desviación respecto al objetivo, tolerancia y secuencias repetidas; aviso antes de insertar por comando, ruta semántica y panel. API de preview expone diagnósticos. No cambia geometría ni certifica superficies. Comprobación directa con motor 120 y 25 m²; cuatro pruebas nuevas pendientes de CI. No entrenamiento neuronal.
+
+## 2026-12-04 — Consolidación ArqAssist y BIM 2D
+- CI previo #422: 1196 aprobadas, 2 fallos de inicialización de navegador, 2 omitidas. Capacidad y geometría aprobadas. Sin causa de arranque confirmada. En ambas pruebas E2E se conecta CDP antes de navegar y se registra estado de módulos/excepciones, con plazo de arranque ampliado; no se relajan aserciones funcionales.
+- BIM 2D: unifica celdas CSV de inventario, planillas y resumen; neutraliza texto con fórmulas y controles iniciales, conserva números finitos y deja en blanco no finitos. Resumen acumulado marca overflow y no reanuda un total parcial. 3/3 ejercicios directos aprobados. CI completo pendiente; no cambia geometría ni entrena PyTorch.
