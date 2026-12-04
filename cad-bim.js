@@ -163,7 +163,7 @@ function download(data,ext,mime){const blob=new Blob([data],{type:mime});const u
 let costModulePromise=null;
 function openCost(){if(core.blockEdit?.())return core.toast('Close block editor before BIM 5D');if(root.BlacklineBIM5D)return root.BlacklineBIM5D.open(scheduleMaterials(rows()),core.state.file,scheduleCSV);
  if(costModulePromise)return;
- const script=document.createElement('script');script.src='cad-bim-5d.js?v=20261201-v3';
+ const script=document.createElement('script');script.src='cad-bim-5d.js?v=20261204-v4';
  costModulePromise=new Promise((resolve,reject)=>{script.onload=()=>root.BlacklineBIM5D?resolve():reject(Error('BIM 5D initialization failed'));script.onerror=()=>reject(Error('BIM 5D unavailable'));document.head.append(script);});
  costModulePromise.then(()=>root.BlacklineBIM5D.open(scheduleMaterials(rows()),core.state.file,scheduleCSV)).catch(e=>{script.remove();core.toast(e.message);}).finally(()=>{costModulePromise=null;});
 }
