@@ -186,6 +186,18 @@ test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and
    for(const [kind,n] of [['bedroom',beds],['bathroom',baths],['kitchen',1],['living',1]])assert.equal(result.rooms.filter(k=>k===kind).length,n,brief+' '+kind);
   }
 
+  // XREF manager uses a real imported DXF fixture and the production layer controls.
+  const xrefFixture=await evaluate(`(async()=>{const f=new File(['0\\nSECTION\\n2\\nENTITIES\\n0\\nLINE\\n8\\nSTRUCTURE\\n10\\n0\\n20\\n0\\n11\\n100\\n21\\n100\\n0\\nENDSEC\\n0\\nEOF\\n'],'xref-manager-fixture.dxf');await CAD2D_XREF.attachFile(f,null);return Object.entries(CAD2D_CORE.state.blocks).find(([k,d])=>k==='REFX:xref-manager-fixture'&&d.xref)?.[0]||null})()`);
+  assert.ok(xrefFixture,'reference attached');
+  await evaluate("CAD2D_EXTENSIONS.commands.XREFMANAGER()");
+  assert.equal(await evaluate("document.getElementById('cadXrefManager').open"),true);
+  const layer=await evaluate("(()=>{const el=document.querySelector('#cadXrefManager input[data-layer]');const id=el.dataset.layer;el.click();return {id,visible:CAD2D_CORE.state.layers.find(l=>l.id===id).visible}})()");
+  assert.equal(layer.visible,false);
+  await evaluate("document.querySelector('#cadXrefManager input[data-layer]').click()");
+  assert.equal(await evaluate("CAD2D_CORE.state.layers.find(l=>l.id==="+JSON.stringify(layer.id)+").visible"),true);
+  await evaluate("document.querySelector('#cadXrefManager button[data-action=close]').click()");
+  assert.equal(await evaluate("Boolean(document.getElementById('cadXrefManager')?.open)"),false);
+
   // Same live document: toggle the minimalist workspace, open help and return.
   for(let i=0;i<80&&!await evaluate("Boolean(window.CAD2D_SIMPLE_WORKSPACE && document.querySelector('#cadQuickBar [data-qb=voiceGuide]'))");i++)await sleep(100);
   assert.equal(await evaluate("Boolean(window.CAD2D_SIMPLE_WORKSPACE && document.querySelector('#cadQuickBar [data-qb=voiceGuide]'))"),true);
