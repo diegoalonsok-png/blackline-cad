@@ -609,6 +609,11 @@ function compoundPlan(spec){
   if(spec.assumedBedrooms)notes.add('Cantidad no indicada: se proponen dos dormitorios.');
   notes.add('Circulación común de 1,20 m; medidas de ambientes no indicadas adoptadas como propuesta.');
  }else if(spec.kind==='compound_linked_pair')notes.add('Ambientes comunicados mediante puerta interior; medidas no indicadas adoptadas como propuesta.');else if(spec.kind==='compound_hall')notes.add('Pasillo común de '+passage+' m de ancho libre.');else if(spec.kind==='compound_bedrooms')notes.add('Habitaciones contiguas en fila; muro de 0,15 m y aberturas iniciales.');else notes.add('Baño y cocina como ambientes independientes; medidas no indicadas adoptadas como propuesta.');
+ const functionalSequences=new Set();
+ const functionalSignature=(north,south)=>{
+  const rows=[north,south].map(row=>row.map(r=>r.kind));
+  return [rows.map(row=>row.join(',')).join('|'),rows.map(row=>row.slice().reverse().join(',')).join('|')].sort()[0];
+ };
  let dx=0;
  for(let v=0;v<spec.variants;v++){
   const prefix='v'+v+'-',rects=[],requests=[],raw=[],roomSpecs=[];
@@ -666,6 +671,26 @@ function compoundPlan(spec){
    for(let j=0;j<(spec.offices||0);j++)south.push(fixture('office'+j,'office',[3.5,4],['desk','bookshelf']));
    if(v%3===1&&!spec.extended)south.reverse();
    if(v%3===2&&south.length>=3){const service=south.splice(2,1)[0];south.splice(1,0,service);}
+   if(spec.diversifyFunctionalRows){
+    let signature=functionalSignature(north,south);
+    if(functionalSequences.has(signature)){
+     const northOptions=[north.slice()];
+     if(north.includes(bath))for(let i=0;i<=bedrooms.length;i++){
+      const row=bedrooms.slice();row.splice(i,0,bath);northOptions.push(row);
+     }
+     const southOptions=[south.slice()];
+     for(const row of [south.slice(),south.slice().reverse()])for(let i=0;i<row.length;i++)southOptions.push(row.slice(i).concat(row.slice(0,i)));
+     search:for(const n of northOptions)for(const s of southOptions){
+      const next=functionalSignature(n,s);
+      if(functionalSequences.has(next))continue;
+      north.splice(0,north.length,...n);south.splice(0,south.length,...s);
+      signature=next;break search;
+     }
+    }
+    const distinct=!functionalSequences.has(signature);functionalSequences.add(signature);
+    (out.variantDiversity??=[]).push({variant:'v'+v,signature,distinct});
+    if(!distinct)notes.add('Variante '+(v+1)+': distribución funcional repetida; no hay otra secuencia en este esquema de pasillo.');
+   }
    const cy=passage+t;
    for(const [list,side] of [[north,'S'],[south,'N']]){
     let x=0;
@@ -1103,7 +1128,7 @@ function houseByArea(h){
   if(lo!==null)length+=hi-lo;sum+=(xs[i]-xs[i-1])*length;
  }return sum;
 };
- const candidate=k=>{let spec=compoundInstruction(brief(k));if(h.integrated){const [w,d]=spec.livingSize;spec={...spec,bedrooms:h.bedrooms,integrated:true,studio:h.studio,livingSize:[Math.max(3.7,w),Math.max(4.0,d)],bathSize:[Math.max(1.8,spec.bathSize[0]),Math.max(2.1,spec.bathSize[1])]};}if(h.baths>2)spec={...spec,extended:true,baths:h.baths,suites:0,bathSize:[Math.max(2.4,spec.bathSize[0]),Math.max(2.6,spec.bathSize[1])]};if(h.laundry||h.offices)spec={...spec,laundry:h.laundry,offices:h.offices};const p=compoundPlan(spec);return {p,area:measure(p)}};
+ const candidate=k=>{let spec=compoundInstruction(brief(k));if(h.integrated){const [w,d]=spec.livingSize;spec={...spec,bedrooms:h.bedrooms,integrated:true,studio:h.studio,livingSize:[Math.max(3.7,w),Math.max(4.0,d)],bathSize:[Math.max(1.8,spec.bathSize[0]),Math.max(2.1,spec.bathSize[1])]};}if(h.baths>2)spec={...spec,extended:true,baths:h.baths,suites:0,bathSize:[Math.max(2.4,spec.bathSize[0]),Math.max(2.6,spec.bathSize[1])]};if(h.laundry||h.offices)spec={...spec,laundry:h.laundry,offices:h.offices};if(h.variants>3)spec={...spec,diversifyFunctionalRows:true};const p=compoundPlan(spec);return {p,area:measure(p)}};
  if(!h.target){const c=candidate(1);plan=c.p;area=c.area;}
  else{
   // Bracket the achievable area; cap the largest room at 15 m.
