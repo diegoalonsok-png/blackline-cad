@@ -5,8 +5,8 @@ const d=document,app=d.querySelector('.app'),canvasWrap=d.getElementById('canvas
 if(!app||!canvasWrap)return;
 const $=id=>d.getElementById(id);
 app.classList.add('blackline-modern');
-// Raise legacy compact 42px ribbon once for the new 39px icon tiles; users can resize afterward.
-try{if(!localStorage.getItem('blackline-modern-ribbon-v1')){const current=parseFloat(getComputedStyle(app).getPropertyValue('--ribbon-height'))||42;if(current<58){app.style.setProperty('--ribbon-height','61px');localStorage.setItem('cad2d-ribbon-height','61');}localStorage.setItem('blackline-modern-ribbon-v1','1')}}catch(e){}
+// Retire the legacy auto-enlargement; the single ribbon-size migration in index.html owns the preference.
+try{localStorage.setItem('blackline-modern-ribbon-v1','1')}catch(e){}
 const brand=d.querySelector('.brand');
 if(brand){const n=[...brand.childNodes].find(x=>x.nodeType===Node.TEXT_NODE);if(n)n.textContent='CAD2D3D BIM';const sm=brand.querySelector('small');if(sm)sm.remove();}
 const mark=d.querySelector('.brandbar .mark');
