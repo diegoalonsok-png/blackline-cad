@@ -9638,6 +9638,7 @@ window.addEventListener('load',()=>{const b=$('resetWorkspace');if(!b)return;b.o
  for(const k of['COMMANDLINE','COMMANDLINEHIDE','LINEACOM','OCULTARLINEACOM'])X.commands[k]=()=>cadToggleCommandLine();
  for(const k of['RESETUI','RESTABLECERINTERFAZ','REINICIARINTERFAZ','RESETINTERFACE'])X.commands[k]=()=>cadResetInterface();
  for(const k of['TOOLPALETTES','PALETASHERR'])X.commands[k]=()=>window.CAD2D_BLOCK_BROWSER?.open?.();
+ for(const k of['ACTUALIZARCORTES','UPDATESECTIONS','REFRESHSECTIONS'])X.commands[k]=()=>{if(!cadSection3DList().length)return toast('No hay cortes del 3D en este dibujo');const m=window.BlacklineCAD3D;if(m?.refreshSections)return m.refreshSections();window.BlacklineCAD3DLoad?.();toast('Abrí el módulo 3D con el modelo para actualizar los cortes')};
 }
 document.addEventListener('keydown',ev=>{
  if(!(ev.ctrlKey||ev.metaKey)||ev.altKey||ev.shiftKey)return;
@@ -13357,17 +13358,35 @@ buildRibbon('home');renderLayers();updateProps();updateStats();prompt();resize()
 /* Read-only reference bridge for the isolated CAD3D lab. Never mutates the CAD2D drawing. */
 // Corte generado en el 3D → entidades 2D comunes (polilíneas, relleno sólido, textos y cotas), en metros
 // convertidos a la unidad del dibujo, colocadas a la derecha de lo existente. Sin vínculo con el modelo.
+function cadSection3DList(){
+ const seen=new Map();
+ for(const e of state.entities){const m=e.section3d;if(m&&typeof m.key==='string'&&!seen.has(m.key))seen.set(m.key,{key:m.key,axis:m.axis,offset:m.offset,reverse:!!m.reverse});}
+ return [...seen.values()];
+}
 function cadAddSectionFrom3D(p){
  const loops=Array.isArray(p?.loops)?p.loops.filter(l=>Array.isArray(l?.pts)&&l.pts.length>=2&&l.pts.every(q=>Array.isArray(q)&&Number.isFinite(q[0])&&Number.isFinite(q[1]))).slice(0,20000):[];
  if(!loops.length)return {count:0};
  const k=1000/U[state.unit];let minH=Infinity,maxH=-Infinity,minV=Infinity,maxV=-Infinity;
  for(const l of loops)for(const q of l.pts){if(q[0]<minH)minH=q[0];if(q[0]>maxH)maxH=q[0];if(q[1]<minV)minV=q[1];if(q[1]>maxV)maxV=q[1]}
- const had=state.entities.some(e=>!e.cadHidden),b=had?getBounds():null;
- const ox=b?b.maxX+5*k-minH*k:-minH*k,oy=b?b.minY-minV*k:-minV*k,Q=(h,v)=>P(ox+h*k,oy+v*k);
+ // Corte vivo: si este corte ya está en el 2D, se reemplaza en su lugar (siguiendo al rótulo si el usuario lo movió).
+ const meta=p.section&&typeof p.section.key==='string'?{key:p.section.key.slice(0,80),axis:String(p.section.axis||''),offset:Number(p.section.offset)||0,reverse:!!p.section.reverse}:null;
+ const previous=meta?state.entities.filter(e=>e.section3d?.key===meta.key):[];
+ let ox,oy;
+ if(previous.length){
+  const t=previous.find(e=>e.type==='text'&&e.section3d?.title&&e.section3d.origin);
+  const o=t?.section3d.origin||previous[0].section3d.origin;
+  ox=o.x;oy=o.y;
+  if(t&&t.section3d.anchor&&t.p){ox+=t.p.x-(o.x+t.section3d.anchor[0]*k);oy+=t.p.y-(o.y+t.section3d.anchor[1]*k)}
+ }else{
+  const had=state.entities.some(e=>!e.cadHidden),b=had?getBounds():null;
+  ox=b?b.maxX+5*k-minH*k:-minH*k;oy=b?b.minY-minV*k:-minV*k;
+ }
+ const Q=(h,v)=>P(ox+h*k,oy+v*k);
  const layer=(name,color,width)=>{let l=state.layers.find(x=>x.name===name);if(!l){let id='sec-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');while(state.layers.some(x=>x.id===id))id+='-';l={id,name,visible:true,locked:false,color,width,linetype:'CONTINUOUS'};state.layers.push(l)}return l.id};
  saveHistory();
+ if(previous.length){const gone=new Set(previous.map(e=>e.id));state.entities=state.entities.filter(e=>!gone.has(e.id));state.selected=state.selected.filter(id=>!gone.has(id))}
  const Lcut=layer('A-CORTE','#ffffff',.5),Lfill=layer('A-CORTE-RELLENO','#8a8a8a',.13),Lglass=layer('A-CORTE-VIDRIO','#7fd3ff',.13),Ldim=layer('A-CORTE-COTAS','#5ec8ff',.18),Lview=loops.some(l=>l.kind==='beyond')?layer('A-CORTE-VISTA','#9aa4ab',.13):null;
- const add=e=>{e.id=state.nextId++;state.entities.push(e);return e};let count=0;
+ const add=e=>{e.id=state.nextId++;if(meta)e.section3d={...meta,origin:{x:ox,y:oy}};state.entities.push(e);return e};let count=0;
  for(const l of loops){
   const pts=l.pts.map(q=>Q(q[0],q[1])),lay=l.kind==='glass'?Lglass:l.kind==='beyond'?Lview:Lcut;
   if(l.fill&&pts.length>=3){add({type:'hatch',pts:pts.map(q=>({...q})),...(l.holes?.length?{holes:l.holes.filter(h=>Array.isArray(h)&&h.length>=3).map(h=>h.map(q=>Q(q[0],q[1])))}:{}),hatchStyle:'solid',color:'#8a8a8a',layer:Lfill});count++}
@@ -13393,11 +13412,11 @@ function cadAddSectionFrom3D(p){
   if(o.z0-base>.1){add({type:'dimension',mode:'vertical',a:Q(x,base),b:Q(x,o.z0),p:Q(x+dx,(base+o.z0)/2),style:{},layer:Ldim});count++}
   add({type:'dimension',mode:'vertical',a:Q(x,o.z0),b:Q(x,o.z1),p:Q(x+dx,(o.z0+o.z1)/2),style:{},layer:Ldim});count++;
  }
- add({type:'text',text:String(p.title||'CORTE').slice(0,80),p:Q(minH,minV-.9),h:.3*k,rotation:0,layer:Ldim});count++;
- updateAll();zoomExtents();log('Corte desde 3D: '+count+' objetos 2D · '+String(p.title||''));toast(String(p.title||'Corte')+' · '+count+' objetos 2D');
+ {const title=add({type:'text',text:String(p.title||'CORTE').slice(0,80),p:Q(minH,minV-.9),h:.3*k,rotation:0,layer:Ldim});if(title.section3d){title.section3d.title=true;title.section3d.anchor=[minH,minV-.9]}}count++;
+ updateAll();if(!previous.length)zoomExtents();log((previous.length?'Corte actualizado desde 3D: ':'Corte desde 3D: ')+count+' objetos 2D · '+String(p.title||''));toast(String(p.title||'Corte')+' · '+count+' objetos 2D');
  const created=state.entities.slice(-count),bb=created.length?getBounds(created):null;
- if(p.toLayout&&bb)cadSectionToLayout(bb,String(p.title||'CORTE'));
- return {count,bounds:bb};
+ if(p.toLayout&&bb&&!previous.length)cadSectionToLayout(bb,String(p.title||'CORTE'));
+ return {count,bounds:bb,replaced:previous.length>0};
 }
 /* Corte → lámina nueva con una ventana a escala estándar centrada en el corte, debajo del rótulo libre. */
 function cadSectionToLayout(bb,title){
@@ -13415,6 +13434,7 @@ function cadSectionToLayout(bb,title){
 }
 window.BlacklineCAD3DBridge=Object.freeze({
  addSection:p=>cadAddSectionFrom3D(p),
+ listSections:()=>cadSection3DList(),
  addSchedule:p=>window.CAD2D_TABLES?.addSchedule(p)||{count:0},
  snapshot:()=>({unit:state.unit,layers:clone(state.layers),entities:clone(flattenCADEntities(state.entities))}),
  convertDWG: file=>convertDWGAutomatically(file,{textOnly:true}),

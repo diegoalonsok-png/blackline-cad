@@ -5770,6 +5770,8 @@ function build(){
  '<button type="button" class="btn" data-section-center>Situar en el modelo</button>'+
  '<button type="button" class="btn" data-section-to2d title="Genera el corte como dibujo 2D editable (polilíneas, relleno y cotas de nivel) al costado de la planta">Enviar corte a 2D</button>'+
  '<button type="button" class="btn" data-section-tolayout title="Envía el corte al 2D y arma una lámina nueva con su ventana a escala y el rótulo">Corte a lámina</button>'+
+ '<button type="button" class="btn" data-section-refresh title="Regenera en su lugar todos los cortes ya enviados al 2D con el modelo actual (ACTUALIZARCORTES)">Actualizar cortes en 2D</button>'+
+ '<label title="Al cambiar el modelo 3D, los cortes del 2D se regeneran solos"><input type="checkbox" data-section-live> Cortes vivos (se actualizan solos)</label>'+
  '<button type="button" class="btn" data-schedule-to2d title="Planilla de puertas y ventanas del modelo, con alto y antepecho, en el plano 2D">Planilla de aberturas</button>'+
  '<button type="button" class="btn" data-bim-inventory title="Exportar inventario BIM del modelo 3D y sus aberturas">BIM CSV</button>'+
  '<label><input type="checkbox" data-section-visible checked> Mostrar plano y flecha</label>'+
@@ -9323,6 +9325,7 @@ function cad3dHistoryStart(){
 }
 function cad3dHistoryCapture(){
  if(cad3dHistory.replaying||cad3dHistory.suspended||active3DGrip)return;
+ try{cad3dSectionsModelChanged();}catch(_e){}
  if(cad3dHistory.index<0)cad3dHistoryStart();
  var json;
  try{json=cad3dHistoryJSON();}catch(e){console.warn('CAD3D history snapshot error',e);return;}
@@ -9762,7 +9765,19 @@ function cad3dChainSegments(segs){
 }
 function cad3dPolyArea(pts){var a=0;for(var i=0;i<pts.length;i++){var p=pts[i],q=pts[(i+1)%pts.length];a+=p[0]*q[1]-q[0]*p[1];}return a/2;}
 function cad3dPointInPoly(pt,pts){var inside=false;for(var i=0,j=pts.length-1;i<pts.length;j=i++){var a=pts[i],b=pts[j];if(((a[1]>pt[1])!==(b[1]>pt[1]))&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;}return inside;}
+/* Corte vivo: cada corte enviado al 2D lleva su definición (eje, posición, sentido). Volver a enviar el mismo corte,
+   o ACTUALIZARCORTES, lo regenera en su lugar en vez de duplicarlo. opts.section permite regenerar sin tocar el corte activo. */
+function cad3dSectionKey(s){return String(s.axis)+':'+(Number(s.offset)||0).toFixed(3)+':'+(s.reverse?1:0);}
 function cad3dSectionTo2D(opts){
+ opts=opts||{};
+ if(opts.section){
+  var saved={axis:cad3dSection.axis,offset:cad3dSection.offset,reverse:cad3dSection.reverse};
+  cad3dSection.axis=['x','y','z'].includes(opts.section.axis)?opts.section.axis:'x';cad3dSection.offset=Number(opts.section.offset)||0;cad3dSection.reverse=!!opts.section.reverse;
+  try{return cad3dSectionTo2DNow(opts);}finally{cad3dSection.axis=saved.axis;cad3dSection.offset=saved.offset;cad3dSection.reverse=saved.reverse;}
+ }
+ return cad3dSectionTo2DNow(opts);
+}
+function cad3dSectionTo2DNow(opts){
  var bridge=window.BlacklineCAD3DBridge;
  if(!bridge||typeof bridge.addSection!=='function')return text('Puente con el 2D no disponible: recargá la página');
  if(!T||!modelRoot||!records.length)return text('No hay modelo 3D para cortar');
@@ -9797,9 +9812,29 @@ function cad3dSectionTo2D(opts){
  var name=cut.axis==='x'?'CORTE X = ':cut.axis==='y'?'CORTE Y = ':'PLANTA DE CORTE Z = ';
  var title=name+cut.offset.toFixed(2).replace('.',',')+' m';
  loops.forEach(function(l){delete l.opening;});
- var res=bridge.addSection({title:title,axis:cut.axis,loops:loops,levels:levels,openings:cut.axis==='z'?[]:openings,toLayout:!!(opts&&opts.toLayout)});
- text((res&&res.count?res.count+' objetos 2D · ':'')+title+' enviado al plano 2D (polilíneas editables, relleno y cotas de nivel)'+(cut.truncated?' · modelo muy grande: corte parcial':''));
+ var meta={key:cad3dSectionKey(cad3dSection),axis:cad3dSection.axis,offset:Number(cad3dSection.offset)||0,reverse:!!cad3dSection.reverse};
+ var res=bridge.addSection({title:title,axis:cut.axis,loops:loops,levels:levels,openings:cut.axis==='z'?[]:openings,toLayout:!!(opts&&opts.toLayout),section:meta});
+ if(opts&&opts.quiet)return res;
+ text((res&&res.replaced?'Corte actualizado en su lugar · ':'')+(res&&res.count?res.count+' objetos 2D · ':'')+title+' enviado al plano 2D (polilíneas editables, relleno y cotas de nivel)'+(cut.truncated?' · modelo muy grande: corte parcial':''));
  return res;
+}
+/* ACTUALIZARCORTES: regenera en el 2D todos los cortes que vinieron del 3D, con el modelo actual. */
+function cad3dSectionsRefresh(auto){
+ var bridge=window.BlacklineCAD3DBridge;
+ var list=bridge&&typeof bridge.listSections==='function'?bridge.listSections():[];
+ if(!list.length){if(!auto)text('No hay cortes enviados al 2D para actualizar');return 0;}
+ if(!T||!modelRoot||!records.length){if(!auto)text('Abrí el modelo 3D para actualizar los cortes');return 0;}
+ var n=0;list.forEach(function(s){var r=cad3dSectionTo2D({section:s,quiet:true});if(r&&r.count)n++;});
+ text(n+' de '+list.length+' cortes actualizados en el 2D'+(auto?' (automático)':''));
+ cad3dSectionsStale=false;return n;
+}
+var cad3dSectionsStale=false,cad3dSectionsAutoTimer=0,cad3dSectionsAuto=false;
+try{cad3dSectionsAuto=localStorage.getItem('blackline-cad3d-live-sections-v1')==='on';}catch(_e){}
+function cad3dSectionsModelChanged(){
+ var bridge=window.BlacklineCAD3DBridge;
+ if(!bridge||typeof bridge.listSections!=='function'||!bridge.listSections().length)return;
+ if(cad3dSectionsAuto){clearTimeout(cad3dSectionsAutoTimer);cad3dSectionsAutoTimer=setTimeout(function(){cad3dSectionsRefresh(true);},1200);return;}
+ if(!cad3dSectionsStale){cad3dSectionsStale=true;text('El modelo cambió: los cortes del 2D quedaron desactualizados · ACTUALIZARCORTES');}
 }
 /* Planilla de aberturas del modelo 3D (puertas y ventanas en muros y losas), enviada al 2D con alto y antepecho. */
 function cad3dBimLevelValue(name,elevation){
@@ -10010,6 +10045,8 @@ function cad3dSectionSetup(){
  p.querySelector('[data-section-visible]').addEventListener('change',function(){cad3dSection.showPlane=this.checked;update();});
  p.querySelector('[data-section-to2d]').addEventListener('click',function(){cad3dSectionTo2D();});
  p.querySelector('[data-section-tolayout]').addEventListener('click',function(){cad3dSectionTo2D({toLayout:true});});
+ p.querySelector('[data-section-refresh]').addEventListener('click',function(){cad3dSectionsRefresh(false);});
+ var live=p.querySelector('[data-section-live]');live.checked=cad3dSectionsAuto;live.addEventListener('change',function(){cad3dSectionsAuto=this.checked;try{localStorage.setItem('blackline-cad3d-live-sections-v1',this.checked?'on':'off');}catch(_e){}if(this.checked)cad3dSectionsRefresh(true);});
  p.querySelector('[data-schedule-to2d]').addEventListener('click',function(){cad3dScheduleTo2D();});
  p.querySelector('[data-bim-inventory]').addEventListener('click',function(){cad3dBimInventory('csv');});
  p.querySelector('[data-section-center]').addEventListener('click',function(){
@@ -11617,6 +11654,7 @@ function run3DCommand(){
  if(command==='check3d'||command==='verify3d'){verify3DSolids();return;}
  if(['corte2d','seccion2d','section2d','sectionto2d','cortea2d'].includes(command)){cad3dSectionTo2D();return;}
  if(['cortealamina','cortelamina','sectiontolayout','cortelam'].includes(command)){cad3dSectionTo2D({toLayout:true});return;}
+ if(['actualizarcortes','updatesections','refreshsections','cortesvivos'].includes(command)){cad3dSectionsRefresh(false);return;}
  if(['bim','bim3d','bimcsv'].includes(command)){cad3dBimInventory('csv');return;}
  if(command==='bimjson'){cad3dBimInventory('json');return;}
  if(['bimlevel','bimnivel'].includes(command)){cad3dAssignBimLevel();return;}
@@ -12979,7 +13017,7 @@ window.addEventListener('keydown',function(ev){
  }
 },true);
 
-window.BlacklineCAD3D=Object.freeze({open:open,close:close,get enabled(){return !!root&&!root.hidden;},get experimental(){return true;}});
+window.BlacklineCAD3D=Object.freeze({open:open,close:close,refreshSections:function(){return cad3dSectionsRefresh(false);},get enabled(){return !!root&&!root.hidden;},get experimental(){return true;}});
 /* Only install a launcher. Three.js is not requested until the explicit user click. */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch,{once:true});else launch();
 })();

@@ -148,3 +148,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 ## 2026-12-04 — Paleta 3D sobre menú Import y atajos faltantes
 - CAD3D: los menús Import y Guardar vista suben su barra (z-index 400) mientras están abiertos; la galería paramétrica ya no tapa «Build BIM from CAD2D» (comprobado con elementFromPoint en Chrome; antes «covered by btn»).
 - Atajos nuevos sobre órdenes existentes: Ctrl+8 CAL, Ctrl+Shift+C COPYBASE, Ctrl+Shift+V PASTEBLOCK. Ctrl+2/Ctrl+3 ya existían (panel ARQ y explorador de bloques): el manual los daba como pendientes por error. Manual y referencia: 40 atajos.
+
+## 2026-12-04 — Cortes vivos (mejora de la herramienta de corte 3D existente, sin crear otra)
+- Cada corte enviado al 2D lleva section3d {key eje:posición:sentido, origen}. Reenviar el mismo corte lo reemplaza en su lugar (antes se duplicaba al costado); si el usuario lo movió en 2D, el rótulo marca el desplazamiento y el nuevo corte lo respeta. No se crea una segunda lámina al actualizar.
+- ACTUALIZARCORTES / UPDATESECTIONS (3D y 2D) y botón «Actualizar cortes en 2D» regeneran todos con el modelo actual; casilla «Cortes vivos» (opcional, localStorage) los regenera 1,2 s después de cada cambio del modelo; si está apagada, avisa una vez que quedaron desactualizados.
+- Prueba en Chrome: muro 6×4 → BIM desde 2D → corte X: 31 objetos; reenviar: siguen 31; mover +10 m y actualizar: queda en el lugar movido. Las ediciones manuales sobre el corte se pierden al regenerar (lo regenera el modelo).
