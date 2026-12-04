@@ -992,7 +992,22 @@ async function understandArchitecture(text){
   });
  }finally{worker?.terminate();arqSemanticBusy=false}
 }
-async function solveArchitecture(text,brief=null){
+async // Diagnostics from the solver describe the generated proposal, not a surveyed area.
+function arqVariantSummary(plan){
+ const variants=Array.isArray(plan?.areaFits)?plan.areaFits:[],diversity=Array.isArray(plan?.variantDiversity)?plan.variantDiversity:[];
+ const lines=[];
+ for(const [i,f] of variants.entries()){
+  if(!Number.isFinite(f?.estimatedCoveredArea)||!Number.isFinite(f?.target)||f.target<=0||!Number.isFinite(f.relativeError))continue;
+  const d=diversity.find(v=>v.variant===f.variant);
+  const area=f.estimatedCoveredArea.toFixed(2).replace('.',','),target=f.target.toFixed(2).replace('.',','),delta=(f.relativeError*100).toFixed(1).replace('.',',');
+  lines.push('Variante '+(i+1)+': '+area+' m² / '+target+' m² ('+(f.relativeError>0?'+':'')+delta+'%; '+(f.withinTolerance===true?'dentro de tolerancia':'FUERA DE TOLERANCIA')+')'+(d?.distinct===false?' · distribución funcional repetida':''));
+ }
+ return lines.length?'Superficies cubiertas estimadas (±5%; no certificación):\n'+lines.join('\n'):'';
+}
+function arqProposalNotice(plan){
+ return [plan?.warning||'',arqVariantSummary(plan)].filter(Boolean).join('\n\n');
+}
+function solveArchitecture(text,brief=null){
  // Own engine is always the default: no WebGPU, downloads or API charges.
  return solveGeometry(text,brief,false);
 }
@@ -1004,6 +1019,7 @@ EXT.commands.ARQAI=async()=>{
  try{
   const brief=await understandArchitecture(raw);if(epoch!==arqCommandEpoch)return;
   const plan=await solveGeometry('',brief,true);if(epoch!==arqCommandEpoch)return;
+  const notice=arqProposalNotice(plan);if(notice&&!window.confirm(notice+'\n\n¿Insertar la propuesta editable?'))return;
   startPick(1,'ARQAI · clic en origen / click origin',([p])=>{if(epoch===arqCommandEpoch)try{applyArchitecture(plan,p)}catch(e){CORE.toast(e.message)}},'arq-command');
  }catch(e){if(epoch===arqCommandEpoch)CORE.toast(e.message)}
 };
@@ -1424,7 +1440,7 @@ EXT.drawArchitectureCommand=async raw=>{
   if(epoch!==arqCommandEpoch)return;
   if(S().tool!=='select'||S().stage.length)return CORE.toast('ARQASSIST · command cancelled');
   CORE.log('ARQASSIST · '+(plan.assumptions||[]).join(' · '));
-  if(plan.warning&&!window.confirm(plan.warning+'\n\n¿Insertar la propuesta editable?'))return;
+  const notice=arqProposalNotice(plan);if(notice){CORE.log('ARQASSIST · '+arqVariantSummary(plan));if(!window.confirm(notice+'\n\n¿Insertar la propuesta editable?'))return;}
   startPick(1,'ARQASSIST · clic en origen / click origin',([p])=>{
    if(epoch!==arqCommandEpoch)return;
    try{const n=applyArchitecture(plan,p);CORE.toast('ARQASSIST · '+n+' entidades CAD / entities drawn')}
@@ -1957,7 +1973,7 @@ function arqRouteOf(raw){
  return {kind:'draw'};
 }
 window.CAD2D_ARQ_ROUTE=raw=>{const r=arqRouteOf(raw);return {kind:r.kind,length:r.length||null,category:r.category||null,object:r.object||null,docs:r.docs?String(r.docs.kind||r.docs.type||r.docs):null}};
-window.CAD2D_ARQ_SOLVE_PREVIEW=async raw=>{const plan=await solveArchitecture(String(raw||''));return {walls:plan.walls?.length||0,openings:plan.openings?.length||0,blocks:plan.blocks?.length||0,rooms:plan.rooms?.length||0,assumptions:plan.assumptions||[],warning:plan.warning||''}};
+window.CAD2D_ARQ_SOLVE_PREVIEW=async raw=>{const plan=await solveArchitecture(String(raw||''));return {walls:plan.walls?.length||0,openings:plan.openings?.length||0,blocks:plan.blocks?.length||0,rooms:plan.rooms?.length||0,assumptions:plan.assumptions||[],warning:plan.warning||'',areaFits:plan.areaFits||[],variantDiversity:plan.variantDiversity||[],variantSummary:arqVariantSummary(plan)}};
 function syncArchitectureToggle(){
  const bar=document.getElementById('cadArqInstructionBar'),on=!!bar&&bar.style.display!=='none';
  for(const b of document.querySelectorAll('[data-tool="arqAssistantOpen"],[data-tool="arqAssistantHome"],[data-qb="arqassist"]')){b.setAttribute('aria-pressed',String(on));b.classList.toggle('arq-toggle-active',on)}
@@ -2011,7 +2027,8 @@ function openArchitectureAssistant(category){
    const raw=q('[data-command]').value.trim();if(!raw)return say('Escribí qué necesitás / Describe the layout.');
    drawButton.disabled=true;say('Calculando distribución / Calculating layout…');
    try{const plan=await solveArchitecture(raw);
-    say((plan.assumptions||[]).join(' · ')+' · Clic en el origen / Click insertion origin');
+    const notice=arqProposalNotice(plan);if(notice&&!window.confirm(notice+'\n\n¿Insertar la propuesta editable?')){say('Inserción cancelada.');return;}
+    say([...(plan.assumptions||[]),arqVariantSummary(plan),'Clic en el origen / Click insertion origin'].filter(Boolean).join(' · '));
     startPick(1,'ARQASSIST · origin / origen',([p])=>{try{const n=applyArchitecture(plan,p);say(n+' entidades CAD dibujadas / entities drawn.')}catch(e){say(e.message)}});
    }catch(e){say(e.message)}finally{drawButton.disabled=false}
   }
