@@ -7,6 +7,8 @@ on:
     branches: [main]
     paths:
       - 'ml/arqassist/daily_candidates.py'
+      - 'ml/arqassist/house_practice.cjs'
+      - 'ml/arqassist/train_house_quality.py'
       - '.github/workflows/arqassist-daily-learning.yml'
 permissions:
   contents: read
@@ -37,6 +39,10 @@ jobs:
         run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
       - name: Train and compare bounded candidates
         run: python ml/arqassist/daily_candidates.py --out /tmp/arqassist-daily --benchmark /tmp/arqassist-daily/geometry.json
+      - name: Practice 168 residential programs and train quality predictor
+        run: |
+          node ml/arqassist/house_practice.cjs /tmp/arqassist-daily/house-practice.json
+          python ml/arqassist/train_house_quality.py --input /tmp/arqassist-daily/house-practice.json --output /tmp/arqassist-daily
       - uses: actions/upload-artifact@v4
         if: always()
         with:

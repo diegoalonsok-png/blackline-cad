@@ -1,0 +1,26 @@
+'use strict';
+const A=require('../../architecture/blackline-engine.js'),P=require('../../architecture/plan-auditor.js');
+const fs=require('node:fs');
+const rows=[], failures=[];
+for(const beds of [1,2,3,4,5,6])for(const baths of [1,2,3,4])for(const area of [60,90,120,150,180,240,300]){
+ const prompt='casa de '+area+' m2 '+beds+' dormitorios '+baths+' baños cocina living';
+ try{
+  const p=A.run(prompt), entry=p.rooms.find(r=>r.kind==='circulation');
+  const audit=P.audit(p,{counts:{bedroom:beds,bathroom:baths,kitchen:1,living:1},...(entry?{entryRoom:entry.id}:{})});
+  const rooms=p.rooms, net=audit.metrics.netArea, corridor=audit.metrics.circulationArea;
+  const ratios=rooms.filter(r=>r.kind!=='circulation').map(r=>Math.min(...r.clearBounds.slice(2))/Math.max(...r.clearBounds.slice(2)));
+  const bedrooms=rooms.filter(r=>r.kind==='bedroom');
+  const minBedroom=Math.min(...bedrooms.map(r=>r.clearBounds[2]*r.clearBounds[3]));
+  const fit=p.areaFit?.relativeError;
+  const hard=audit.issues.filter(i=>i.severity==='error'||['unverified-access','unverified-connection','block-overlap'].includes(i.code));
+  const eligible=hard.length===0&&!!entry&&Number.isFinite(fit)&&Math.abs(fit)<=.05;
+  // Heuristic practice score, not a code-compliance or architectural certification.
+  const score=eligible?100*(.35*Math.max(0,1-Math.abs(fit)/.05)+.25*Math.min(1,net/area/.8)+.20*Math.max(0,1-Math.max(0,corridor/net-.12)/.25)+.10*ratios.reduce((a,b)=>a+b,0)/ratios.length+.10*Math.min(1,minBedroom/12)):null;
+  rows.push({prompt,beds,baths,area,eligible,score,net,corridor,fit,minBedroom,issues:audit.issues.map(i=>i.code)});
+ }catch(e){failures.push({prompt,beds,baths,area,error:String(e.message||e)})}
+}
+const eligible=rows.filter(r=>r.eligible);
+const report={attempted:168,generated:rows.length,eligible:eligible.length,rows,failures,limitations:['Synthetic residential briefs, not independent designs.','Score is a heuristic of area fit, net area, circulation, proportions and bedroom area.','No proof of daylight, ventilation, privacy, egress, wall topology or regulations.']};
+if(rows.length+failures.length!==168||!eligible.length)throw Error('Practice suite incomplete');
+fs.writeFileSync(process.argv[2],JSON.stringify(report,null,2));
+console.log(JSON.stringify({attempted:168,generated:rows.length,eligible:eligible.length}));
