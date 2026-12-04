@@ -853,8 +853,9 @@ function doubleSuiteCorridor(plan,passage){
 function restaurantInstruction(raw){
  const s=normalize(raw).trim().replace(/[.!]$/,'');
  const head=s.match(/^(?:(?:quiero|necesito|dibujar|dibuja|crear|generar|draw|create|generate)\s+)*(?:restaurantes?|restoran(?:es)?|restaurant(?:s)?|comedores gastronomicos?|salones gastronomicos?)\b/);
- if(!head)return null;
- let tail=s.slice(head[0].length).trim();
+ const direct=head||s.match(/^(?:casa|vivienda|departamento|depto)\b(?=\s+con\s+)/);
+ if(!direct)return null;
+ let tail=s.slice(direct[0].length).trim();
  if(!/\d/.test(tail))return null;
  const PU='(mm|cm|metros?|meters?|metres?|mts?|m|centimetros?|milimetros?)?';
  const dm=tail.match(new RegExp('^(?:de\\s+|of\\s+)?'+N+'\\s*'+PU+'\\s*(?:x|×|por|by)\\s*'+N+'\\s*'+PU+'(?=\\s|$)'));
