@@ -1032,13 +1032,21 @@ function collectiveCabins(spec){
 /* Pedido de vivienda escrito como lo hace un arquitecto: "casa de 75 mts 2 hab + 2 baños + cocina + living".
    Abreviaturas (hab, dorm, mts, m2), "+" como separador, 2 baños = baño principal + baño de servicio y una
    superficie total objetivo: las medidas de los ambientes se ajustan en pocas iteraciones hasta acercarse. */
+// NFKC normalizes m² to m2 before this helper. Capture the complete number
+// (including an invalid sign/range) rather than losing an explicit area.
+function houseAreaTargets(s){
+ return [...s.matchAll(/(?<![\w.,])(-?\d+(?:[.,]\d+)?)\s*(?:m(?:ts?)?\s*\^?\s*2|metros? cuadrados?|square (?:meters?|metres?)|sq\.?\s*m(?:eters?|etres?)?)\b/g)].map(m=>num(m[1]));
+}
 function houseBrief(raw){
  let s=internationalText(raw).replace(/[+;]/g,',').replace(/\s+/g,' ');
  if(!/\b(?:casa|vivienda|house|chalet|planta de casa)\b/.test(s))return null;
  s=s.replace(/\bhabs?\b\.?|\bhabitac\b\.?/g,'habitaciones').replace(/\bdorms?\b\.?/g,'dormitorios').replace(/\bbaños?\b/g,m=>m.replace('ñ','n'))
   .replace(/\bliving[- ]comedor\b/g,'living').replace(/\bestar\b/g,'living').replace(/\bcocina[- ]comedor\b/g,'cocina');
- const area=s.match(/\b(\d{2,3}(?:[.,]\d+)?)\s*(?:m2|m²|mts2|mts\.?|metros cuadrados|metros|m)\b(?!\s*(?:x|×|por))/);
- const target=area?Number(area[1].replace(',','.')):null;
+ const areas=houseAreaTargets(s);
+ if(areas.length>1&&areas.some(a=>a!==areas[0]))throw Error('Superficies explícitas contradictorias o ambiguas; indicá una sola superficie total.');
+ const legacy=s.match(/\b(\d{2,3}(?:[.,]\d+)?)\s*(?:mts\.?|metros|m)\b(?!\s*(?:x|×|por|by))/);
+ const target=areas.length?areas[0]:legacy?num(legacy[1]):null;
+ if(target!==null&&(!Number.isFinite(target)||target<25||target>600))throw Error('Superficie objetivo fuera del rango de 25 a 600 m².');
  const bathsM=s.match(/\b(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte)\s+banos?\b/);const baths=bathsM?Number(numberWords[bathsM[1]]||bathsM[1]):1;
  const bedM=s.match(/\b(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte)\s+(?:habitaciones?|dormitorios?)\b/);const bedrooms=bedM?Number(numberWords[bedM[1]]||bedM[1]):null;
  const laundryMatches=[...s.matchAll(/\b(?:(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte)\s+)?(?:lavaderos?|laundry)\b/g)];
@@ -1114,7 +1122,7 @@ function mixedHouse(raw){
  const suite=s.match(/\b(\d+|un|una)\s+(?:bano\s+)?en suite\b/);
  const hasPool=/\b(?:pileta|piscina|pool)\b/.test(s);
  if(!amb&&!suite&&!hasPool)return null;
- if(/\b\d+(?:[.,]\d+)?\s*(?:m2|m²|mts2|metros cuadrados)\b/.test(s))throw Error('Programa mixto: todavía no se ajusta a una superficie total objetivo; las restricciones no se omitirán.');
+ if(houseAreaTargets(s).length)throw Error('Programa mixto: todavía no se ajusta a una superficie total objetivo; las restricciones no se omitirán.');
  if(!/\b(?:living|salon|estar)\b/.test(s)||!/\bbanos?\b/.test(s))return null;
  // Other site constraints are not silently dropped.
  if(/\b(?:cochera|garage|garaje|patio central|lavadero|planta alta|dos plantas|vestidor|terreno|lote|escalera|variantes|alternativas|cortes|fachadas)\b/.test(s))throw Error('Programa mixto: todavía no se admiten esas restricciones adicionales.');
