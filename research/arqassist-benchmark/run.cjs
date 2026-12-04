@@ -38,6 +38,22 @@ for(const [n,a] of [[6,90],[12,90],[8,45],[10,60]])add('Estacionamiento','estaci
 for(const [w,d] of [[6,3],[8,4],[12,5]])add('Piscinas','pileta '+w+'x'+d,{pool:[w,d]});
 add('Piscinas','pileta 8x4 con escalera',{pool:[8,4],poolStairs:true});
 for(const [q,n,b] of [['house of 115 m2 3 bedrooms 2 bathrooms kitchen living room',3,2],['maison de 145 m2 3 chambres 3 salles de bain cuisine salon',3,3],['house of 180 m2 four bedrooms three bathrooms kitchen living room',4,3],['casa de 135 m2 3 hab 2 baños cocina living',3,2]])add('Idiomas y variantes',q,house(n,b,Number(q.match(/\d+/)[0])));
+// Eighteen additional natural-language design briefs (100 positive cases total).
+for(const [q,n,b] of [
+ ['haceme una casa',2,1],['casa con 3 dormitorios',3,1],['hacer casa con 4 piezas y 2 baños',4,2],['casa con baño de servicio',2,2],['crear departamento',2,1],['proyectar vivienda con tres cuartos y un baño',3,1],['hacer casa con 2 dormitorios de 5 x 4 y 2 baños',2,2],['dibujame una casa con 3 habitaciones de 4 x 3',3,1]
+])add('Pedidos cotidianos',q,{counts:{bedroom:n,bathroom:b,kitchen:1,living:1},access:true,...(q.includes('5 x 4')?{dims:{bedroom:[5,4]}}:q.includes('4 x 3')?{dims:{bedroom:[4,3]}}:{})});
+for(const [q,counts,feature] of [
+ ['departamento con 2 dormitorios, cocina, living y baño',{bedroom:2,kitchen:1,living:1,bathroom:1},null],
+ ['casa de 150 m2 con 3 dormitorios, 2 baños, cocina integrada, garaje y patio',{bedroom:3,bathroom:2,kitchen:1,living:1,garage:1,courtyard:1},'garaje y patio'],
+ ['diseñar casa en U con cuatro dormitorios y tres baños',{bedroom:4,bathroom:3},'forma U'],
+ ['edificio de 4 departamentos de dos dormitorios',{bedroom:8,kitchen:4,bathroom:4},'departamentos independientes'],
+ ['oficina con recepción y 3 despachos',{office:3,reception:1},'recepción'],
+ ['escuela con 4 aulas y 2 baños',{classroom:4,bathroom:2},'escuela completa'],
+ ['hotel con 8 habitaciones y recepción',{bedroom:8,reception:1},'hotel completo'],
+ ['local comercial con depósito y baño',{storage:1,bathroom:1},'local comercial'],
+ ['restaurante para 40 personas con cocina y 2 baños',{dining:1,kitchen:1,bathroom:2},'restaurante completo'],
+ ['consultorio con sala de espera y baño',{consulting:1,bathroom:1},'sala de espera']
+])add('Programas completos',q,{counts,access:true,...(feature?{unverifiedFeature:feature}:{})});
 const negative=['casa de 150 m2 9 dormitorios 2 baños cocina living','casa de 120 m2 3 dormitorios 8 baños cocina living','casa de 100 m2 2 dormitorios 0 baños cocina living','casa de 150 m2 3 dormitorios 2 baños cocina living sin cocina','baño -2x0 con inodoro','casa de 900 m2 3 dormitorios 2 baños cocina living'];
 const eq=(a,b)=>Math.abs(a-b)<1e-6,point=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite),rect=r=>Array.isArray(r)&&r.length===4&&r.every(Number.isFinite)&&r[2]>0&&r[3]>0;
 const rows=cases.map(c=>{
@@ -74,4 +90,4 @@ const families=Object.fromEntries([...new Set(rows.map(x=>x.family))].map(f=>{co
 return {metrics,scores:{capacity,code},families,rows,negative:neg,limitations:['Frozen synthetic scenario suite authored for this baseline; not a statistically representative or independently held-out sample.','Features with no independent checker are deliberately not credited; a refusal does not count as generation success.','Code score measures runtime robustness and native schema, not maintainability, browser behavior, DXF export or PyTorch learning.','Geometry audit does not certify architectural design, daylight, structure, or building regulations.','Parking angle checks metadata, not turning clearance; restaurant capacity uses generated tables and declared seats per table.']};
 }
 
-const report=benchmark(A,P,topology);console.log(JSON.stringify(report,null,2));
+if(require.main===module){const report=benchmark(A,P,topology);console.log(JSON.stringify(report,null,2));}else module.exports={benchmark,A,P,topology};
