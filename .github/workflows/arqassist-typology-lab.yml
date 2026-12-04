@@ -1,0 +1,58 @@
+name: ArqAssist typology and program PyTorch pilot
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ml/arqassist/train_typology_programs.py'
+      - 'ml/arqassist/extract_typology_samples.py'
+      - '.github/workflows/arqassist-typology-lab.yml'
+permissions:
+  contents: read
+concurrency:
+  group: arqassist-typology-lab
+  cancel-in-progress: true
+jobs:
+  train:
+    if: ${{ github.event.repository.private == false && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      CUDA_VISIBLE_DEVICES: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU-only PyTorch
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+      - name: Extract reference descriptors from native plans
+        run: |
+          mkdir -p /tmp/arqassist-typology
+          python ml/arqassist/extract_typology_samples.py --output /tmp/arqassist-typology/typology_samples.txt
+      - name: Train five grouped folds and save isolated checkpoints
+        run: |
+          python ml/arqassist/train_typology_programs.py --samples /tmp/arqassist-typology/typology_samples.txt --output /tmp/arqassist-typology/report.json --checkpoint-dir /tmp/arqassist-typology/checkpoints
+      - name: Verify report and hard program constraints
+        run: |
+          python - <<'PY'
+          import json, math, pathlib
+          root=pathlib.Path('/tmp/arqassist-typology')
+          r=json.loads((root/'report.json').read_text())
+          assert r['plans']==46 and r['groups']==32
+          assert r['forbidden_area_predictions']==0
+          assert sum(f['test'] for f in r['folds'])==r['plans']
+          assert len(list((root/'checkpoints').glob('fold-*.pt')))==5
+          assert all(math.isfinite(v) for k in ('model','nearest') for v in r[k].values())
+          # Comparison is reported, not a production-promotion gate.
+          print('Model and nearest-reference errors:',r['model'],r['nearest'])
+          print('Sample fingerprint:',r['samples_sha256'])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arqassist-typology-experimental-checkpoints
+          path: /tmp/arqassist-typology/
+          retention-days: 7
+          if-no-files-found: error
