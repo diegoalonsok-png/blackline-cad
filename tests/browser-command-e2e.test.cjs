@@ -175,6 +175,15 @@ test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and
   const suite=await evaluate("(()=>{const st=window.CAD2D_CORE.state,es=st.entities.filter(e=>e.arqBatch);return {total:st.entities.length,rooms:es.find(e=>e.arqPlan)?.arqPlan.rooms?.length,doors:es.filter(e=>e.type==='blockRef'&&st.blocks[e.blockName]?.parametric?.kind==='swing-door').length,windows:es.filter(e=>e.type==='blockRef'&&st.blocks[e.blockName]?.parametric?.kind==='framed-window').length}})()");
   assert.ok(suite.total>beforeSuite,JSON.stringify(suite));assert.equal(suite.rooms,2);assert.equal(suite.doors,2);assert.equal(suite.windows,2);
 
+  // Inject deterministic speech recognition events; no microphone hardware or external service in CI.
+  await evaluate("(()=>{window.SpeechRecognition=class {start(){window.__arqRecognition=this}abort(){this.onend?.()}};document.querySelector('#cadArqInstructionBar [data-arq-voice]').click()})()");
+  const dictationBefore=await evaluate("CAD2D_CORE.state.entities.length");
+  await evaluate("(()=>{const r=window.__arqRecognition;r.onresult({results:[Object.assign([{transcript:'casa con 3 dormitorios'}],{isFinal:true})]});r.onend()})()");
+  assert.equal(await evaluate("document.querySelector('#cadArqInstructionBar [data-arq-text]').value"),'casa con 3 dormitorios');
+  assert.equal(await evaluate("CAD2D_CORE.state.entities.length"),dictationBefore,'dictation must not draw before confirmation');
+  assert.equal(await evaluate("document.querySelector('#cadArqInstructionBar [data-arq-voice]').getAttribute('aria-pressed')"),'false');
+  assert.equal(await evaluate("CAD2D_ARQ_ROUTE(document.querySelector('#cadArqInstructionBar [data-arq-text]').value).kind"),'draw');
+
   // Verify generated openings are real, independently selectable block references.
   const integrity=await evaluate("(()=>{const s=CAD2D_CORE.state,refs=s.entities.filter(e=>e.arqBatch&&e.type==='blockRef'&&['swing-door','framed-window'].includes(s.blocks[e.blockName]?.parametric?.kind));return {count:refs.length,unique:new Set(refs.map(e=>e.id)).size,defined:refs.every(e=>!!s.blocks[e.blockName]),kinds:[...new Set(refs.map(e=>s.blocks[e.blockName].parametric.kind))].sort()}})()");
   assert.equal(integrity.count,4);
