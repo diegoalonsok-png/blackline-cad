@@ -11,3 +11,7 @@ test('public pages do not label features as unfinished',()=>{
  }
  assert.deepEqual(bad,[]);
 });
+test('public pages never name AutoCAD or Autodesk',()=>{
+ const bad=pages.filter(f=>/autocad|autodesk/i.test(fs.readFileSync(f,'utf8')));
+ assert.deepEqual(bad,[]);
+});
