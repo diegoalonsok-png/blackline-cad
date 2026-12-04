@@ -56,6 +56,14 @@ test('real browser: toolbars compact, drag to bottom, re-dock to top and keep co
   const initial=await evalJS(`(()=>{const r=document.getElementById('cad3dLab');const b=r.querySelector('.cad3dBar[aria-label="Draw"] [data-action="line"]');return {compact:r.classList.contains('cad3dCompactMode'),bars:r.querySelectorAll('.cad3dDockTop > .cad3dDockBar').length,width:b.getBoundingClientRect().width,hidden:getComputedStyle(b.querySelector('span')).display==='none'};})()`);
   assert.equal(initial.compact,true);assert.ok(initial.bars>=2,'Draw/Modify bars remain docked');
   assert.ok(initial.width<=40,'compact icon size = '+initial.width);assert.equal(initial.hidden,true);
+  // At a normal maximized desktop width the seven groups must fit at most two rows.
+  await evalJS("document.querySelector('#cad3dLab [data-max]').click()");
+  await sleep(200);
+  const dense=await evalJS(`(()=>{const r=document.getElementById('cad3dLab'),top=r.querySelector('.cad3dDockTop'),camera=r.querySelector('.camera3DBar');const groups=[...top.querySelectorAll(':scope>.cad3dDockBar')].map(e=>{const a=e.getBoundingClientRect();return {top:Math.round(a.top),bottom:Math.round(a.bottom),left:Math.round(a.left),right:Math.round(a.right)}});const bounds=top.getBoundingClientRect();return {groups,rows:new Set(groups.map(g=>g.top)).size,height:bounds.height,inside:groups.every(g=>g.right<=bounds.right+1&&g.left>=bounds.left-1),cameraAfter:camera.getBoundingClientRect().top>=bounds.bottom-1};})()`);
+  assert.equal(dense.groups.length,7,'All seven toolbar groups are available');
+  assert.ok(dense.rows<=2&&dense.height<=84&&dense.inside&&dense.cameraAfter,'Two compact rows, camera separate: '+JSON.stringify(dense));
+  await evalJS("document.querySelector('#cad3dLab [data-max]').click()");
+  await sleep(150);
   const result=await evalJS(`(()=>{
    const r=document.getElementById('cad3dLab'),el=r.querySelector('.cad3dBar[aria-label="Draw"]'),grip=el.querySelector('.cad3dToolbarGrip'),top=r.querySelector('.cad3dDockTop');
    const p=grip.getBoundingClientRect(),id=172,px=p.left+p.width/2,py=p.top+p.height/2;

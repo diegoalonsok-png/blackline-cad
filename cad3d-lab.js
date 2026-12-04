@@ -1567,6 +1567,46 @@ css+=`
 #cad3dLab .cad3dMaterialColorPicker .cad3dColorActions {display:flex;gap:6px;flex-wrap:wrap;}
 #cad3dLab .cad3dMaterialColorPicker input[data-mat-hex] {width:100%!important;max-width:100%!important;min-width:0!important;}
 `;
+
+/* Dense top dock: fit complete tool groups in two rows on desktop, without clipping popovers.
+   Side/bottom docks keep their previous dimensions and narrow windows may wrap naturally. */
+css+=`
+#cad3dLab.cad3dCompactMode .cad3dDockTop{gap:2px!important;padding:3px 5px!important;align-content:flex-start}
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.cad3dDockBar{
+ gap:2px!important;padding:2px 4px 2px 2px!important;min-height:34px!important;
+}
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.cad3dDockBar>.cad3dToolbarGrip{
+ width:14px!important;min-width:14px!important;max-width:14px!important;flex:0 0 14px!important;
+ height:28px!important;min-height:28px!important;max-height:28px!important;margin:0 1px 0 0!important
+}
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.cad3dDockBar>:is(button.btn,label.btn):not(.cad3dToolbarGrip),
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.tools>:is(.styleControl,.sunControl,.ioMenu,.viewSaveMenu)>:is(button.btn,summary.btn){
+ width:30px!important;min-width:30px!important;max-width:30px!important;flex:0 0 30px!important;
+ height:30px!important;min-height:30px!important;max-height:30px!important;padding:3px!important
+}
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.cad3dDockBar>:is(button.btn,label.btn)>svg,
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.tools>:is(.styleControl,.sunControl,.ioMenu,.viewSaveMenu,.block3DMenu)>:is(button.btn,summary.btn)>svg{
+ width:19px!important;height:19px!important;max-width:19px!important;max-height:19px!important;flex:0 0 19px!important
+}
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.cad3dDockBar.tools :is(.styleControl,.sunControl){min-width:30px!important}
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.tools .block3DMenu>summary.btn{
+ width:96px!important;min-width:96px!important;max-width:96px!important;height:30px!important;min-height:30px!important;max-height:30px!important;padding:2px 4px!important;gap:3px!important
+}
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.tools .block3DMenu>summary.btn>span{font-size:9px!important}
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.cad3dStyleToolbar>.cad3dQuickTool{
+ width:32px!important;min-width:32px!important;max-width:32px!important;height:30px!important;min-height:30px!important;max-height:30px!important
+}
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.cad3dStyleToolbar .cad3dApprovedCubeSvg{
+ width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important
+}
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.cad3dQuickViews>.cad3dQuickTool{
+ min-width:30px!important;height:30px!important;min-height:30px!important;padding:0 4px!important;font-size:10px!important
+}
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.cad3dNavToolbar>.cad3dQuickTool{height:30px!important;min-height:30px!important}
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.cad3dModelTools>label{margin:0 1px!important;gap:3px!important}
+#cad3dLab.cad3dCompactMode .cad3dDockTop>.cad3dModelTools .cad3dExtrudeHeight{width:46px!important}
+`;
+
 var cssNode=document.createElement('style');cssNode.id='cad3dLabCSS';cssNode.textContent=css;document.head.appendChild(cssNode);
 function escapeHtml(a){return String(a).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function finite(a,f){var n=Number(a);return Number.isFinite(n)?n:f;}
@@ -3648,13 +3688,12 @@ function cad3dEnableMovableToolbars(){
  // not discard pointer capture (the root cause of the old one-move-only behavior).
  const descriptors=[
   ['draw','.cad3dBasicBars .cad3dBar[aria-label="Draw"]'],
-  ['modify','.cad3dBasicBars .cad3dBar[aria-label="Modify"]'],
-  
   ['model3d','.cad3dModelTools'],
-  ['options','.tools'],
   ['navigation','.cad3dNavToolbar'],
+  ['options','.tools'],
   ['styles','.cad3dStyleToolbar'],
-  ['quickviews','.cad3dQuickViews']
+  ['quickviews','.cad3dQuickViews'],
+  ['modify','.cad3dBasicBars .cad3dBar[aria-label="Modify"]']
  ];
  const key='blackline-cad3d-dock-layout-v2';
  const top=root.querySelector('.cad3dBasicBars');
@@ -3701,6 +3740,11 @@ function cad3dEnableMovableToolbars(){
  };
  let saved={};
  try{const v=JSON.parse(localStorage.getItem(key)||'{}');if(v&&typeof v==='object')saved=v;}catch(_e){}
+ // One-time rebalance of top-docked groups; retain explicitly chosen side/bottom docks.
+ try{if(localStorage.getItem('blackline-cad3d-two-row-v1')!=='1'){
+  states.forEach((st,i)=>{if(!saved[st.id]||saved[st.id].zone==='top')saved[st.id]={zone:'top',index:i};});
+  localStorage.setItem(key,JSON.stringify(saved));localStorage.setItem('blackline-cad3d-two-row-v1','1');
+ }}catch(_e){}
  const order=[...states].sort((a,b)=>{
   const pa=saved[a.id],pb=saved[b.id];
   return (Number(pa?.index)||0)-(Number(pb?.index)||0);
