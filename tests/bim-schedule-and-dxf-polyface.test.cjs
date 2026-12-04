@@ -28,3 +28,20 @@ test('DXF mesh rejects nonfinite or malformed coordinates',()=>{
   assert.throws(()=>dxf([{layer:'Muros',color:[200,200,200],triangles:[triangle]}]),/cara o coordenada inválida/);
  }
 });
+
+test('IFC part index preserves filter semantics, order and typed IDs',()=>{
+ const index=encoder('cad3dIndexExportParts','function exportIFC(');
+ const groups=[{owner:1,opening:null,part:'wall'},{owner:2,opening:1},{owner:1,opening:1,part:'frame'},{owner:1,opening:0},{owner:1,opening:'1'},{owner:'1',opening:1},{owner:1,opening:1,part:'glass'}];
+ const before=JSON.stringify(groups),lookup=index(groups);
+ for(const id of [1,2,'1',99])for(const op of [undefined,null,0,1,'1',99]){
+  assert.deepEqual(Array.from(lookup(id,op)),groups.filter(g=>g.owner===id&&(op===undefined||g.opening===op)));
+ }
+ assert.equal(JSON.stringify(groups),before);
+});
+test('IFC part indexing scans group owners only once',()=>{
+ const index=encoder('cad3dIndexExportParts','function exportIFC(');let reads=0;
+ const groups=Array.from({length:10000},(_,i)=>({get owner(){reads++;return i%1000;},opening:i%3}));
+ const lookup=index(groups);const initial=reads;
+ for(let i=0;i<1000;i++){assert.equal(lookup(i).length,10);lookup(i,1);}
+ assert.equal(reads,initial);assert.ok(initial<=groups.length*2);
+});
