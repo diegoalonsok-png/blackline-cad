@@ -5014,7 +5014,7 @@ function cad3dDirectRender(panel,source,style){
   small.width=Math.max(1,Math.round(source.width*f));small.height=Math.max(1,Math.round(source.height*f));
   var ctx=small.getContext('2d',{willReadFrequently:true});ctx.drawImage(source,0,0,small.width,small.height);
   var full=source.getContext('2d',{willReadFrequently:true}).getImageData(0,0,source.width,source.height),pix=ctx.getImageData(0,0,small.width,small.height);
-  job.worker=new Worker(new URL('assets/cad3d-rgb-finish-worker.js?v=2',document.baseURI));
+  job.worker=new Worker(new URL('assets/cad3d-rgb-finish-worker.js?v=3',document.baseURI));
   job.timer=setTimeout(()=>finish('Tiempo máximo superado'),120000);
   job.worker.onerror=e=>finish(e.message||'Motor local no disponible');
   job.worker.onmessage=e=>e.data.error?finish(e.data.error):finish(null,e.data);
