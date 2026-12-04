@@ -1097,7 +1097,7 @@ function houseBrief(raw){
  if(studio&&bedrooms!==null&&bedrooms!==0)throw Error('Monoambiente con dormitorios separados: programa contradictorio.');
  if(/\b(?:sin|no)\s+(?:(?:un|una|\d+)\s+)?(?:lavaderos?|laundry|oficinas?|offices?)\b/.test(s))throw Error('Exclusión de ambiente adicional no soportada; no se omitirán.');
  if(!target&&baths<2&&!laundry&&!offices&&!integrated&&!studio)return null; // sin superficie ni varios baños, el motor normal ya lo entiende
- if(!bedrooms&&!studio&&!/\b(?:habitaciones?|dormitorios?)\b/.test(s))return null;
+ if(target===null&&!bedrooms&&!studio&&!/\b(?:habitaciones?|dormitorios?)\b/.test(s))return null;
  if(/\b(?:sin (?:cocina|living|banos?|dormitorios?)|no (?:cocina|living|banos?|dormitorios?)|ascensor(?:es)?|elevators?|estudios?|studies|terrazas?|terraces?|balcones?|balconies|despensas?|pantries|bibliotecas?|libraries|playroom|gimnasios?|gyms?)\b/.test(s))throw Error('El programa incluye exclusiones o ambientes adicionales aún no soportados; no se omitirán.');
  if(baths<1||baths>6)throw Error('El generador por superficie admite de uno a seis baños; no se reducirá la cantidad solicitada.');
  if(bedrooms!==null&&(bedrooms<(studio?0:1)||bedrooms>6))throw Error('El generador por superficie admite de uno a seis dormitorios; no se reducirá la cantidad solicitada.');
@@ -1108,7 +1108,7 @@ function houseBrief(raw){
  if(/\b(?:terrenos?|parcelas?|lotes?|predios?|plots?|parcels?|sites?|footprints?|buildable envelope)\b|\b(?:en|forma de|in|shaped like)\s+(?:l|t|u)\b|\b(?:l|t|u)[ -]shaped\b|\b(?:trapezoidal|trapezoid|concav[oa]|concave|irregular)\b/.test(siteText))throw Error('Implantación o forma solicitada aún no soportada por este generador; no se omitirá.');
  if(/\b\d+(?:[.,]\d+)?\s*(?:m|mts?|metros?)?\s*(?:x|×|por|by)\s*\d+(?:[.,]\d+)?\b/.test(s))throw Error('Dimensiones explícitas no soportadas por el generador por superficie; no se modificarán silenciosamente.');
  return {target,bedrooms:studio?0:bedrooms||2,baths,laundry,offices,integrated:integrated||studio,studio,
-  variants};
+  variants,assumedBedrooms:bedrooms===null&&!studio};
 }
 function houseByArea(h){
  const r1=x=>Math.round(x*20)/20,f=n=>String(n).replace('.',',');
@@ -1157,6 +1157,7 @@ function houseByArea(h){
   }
   if(!plan.areaFit.withinTolerance){const note='NO AJUSTA a la superficie solicitada: diferencia '+Math.round(error*100)+'%. Revisar programa o superficie antes de utilizar.';plan.assumptions.push(note);plan.warning=(plan.warning||'APROXIMACIÓN:')+' '+note;}
  }
+ if(h.assumedBedrooms)plan.assumptions.push('Programa preliminar: se proponen dos dormitorios al no indicarse cantidad.');
  if(h.integrated)plan.assumptions.push('Cocina integrada al estar: equipamiento de cocina y mobiliario social en un ambiente sin muro separador.');
  if(h.baths===2)plan.assumptions.push('Dos baños: baño principal y baño de servicio.');else if(h.baths>2)plan.assumptions.push(h.baths+' baños completos con acceso común; sin suites privadas solicitadas.');
  plan.assumptions.push('Sin límite de terreno: implantación libre, editable con las herramientas de muro.');
