@@ -7412,7 +7412,7 @@ const CAD_COMMANDS=[
  ['ZOOM','Z','Z Enter · - aleja · + acerca · E extensión · P anterior · 2x factor · W ventana'],['BOUNDARY','BO','Contorno: clic dentro de un área cerrada → polilínea con m² y perímetro'],['QDIM','QD','Cotas rápidas en cadena de la selección'],['OOPS','OOPS','Recupera lo último borrado'],['ZOOMEXTENTS','ZE','Encuadrar todo el dibujo'],['ZOOMPREVIOUS','ZP','Volver a la vista anterior'],['POLAR','F10','Toggle polar angular tracking'],['TIJERA','TS','Remove line portion between two clicks'],['LINE','L','Draw sequential line segments'],['PLINE','PL / POL','Connected editable polyline'],
  ['POLYGON','PG','Regular polygon'],['RECTANGLE','REC','Rectangle'],['CIRCLE','C','Center and radius'],
  ['ARC','A','Center and arc endpoints'],['ELLIPSE','EL','Ellipse'],['HATCH','H / SB / SOM','Relleno: H siempre activa HATCH; idioma ES o EN'],
- ['TABLE','','Insert editable table'],['TEXT','T','Insert single-line annotation'],['MTEXT','MT','Multiline text box: two corners, then type (Enter = new line)'],['DRAWORDER','DR','Draw order: bring selection to front or send it to back'],['XREF','REFX','Attach a DXF/DWG as external reference (linked, faded)'],['XRELOAD','XRECARGAR','Reload external references from their files'],['XDETACH','DESENLAZARREFX','Remove an external reference'],['XBIND','UNIRREFX','Bind an external reference into the drawing'],['XFADE','ATENUARREFX','Set external reference fading'],['SHOWPALETTES','MOSTRARPALETAS','Show all hidden palettes again'],['HIDEPALETTES','OCULTARPALETAS','Hide palettes to clear the view'],['CLEANSCREEN','Ctrl+0','Clean screen: maximize drawing area'],['COMMANDLINE','Ctrl+9','Show or hide the command line'],['RESETUI','RESTABLECERINTERFAZ','Reset the interface to defaults without touching the drawing'],['BRINGTOFRONT','','Bring selection in front of everything'],['SENDTOBACK','','Send selection behind everything'],['TEXTTOFRONT','','Bring all texts and dimensions to front'],['ATTDEF','ATT','Define a block attribute (tag, prompt, default value)'],['DIMREASSOCIATE','ASOCIARCOTA','Link dimensions to the measured objects (they follow when stretched)'],['DIMDISASSOCIATE','DDA','Unlink dimensions from objects'],['ATTEDIT','ATE','Edit the attribute values of a block'],['CONTARBLOQUES','BCOUNT / COUNT','Count block references by name and copy the list'],['BURST','DESCOMPONERATRIB','Explode blocks keeping attribute values as text'],['MAYUSMINUS','TCASE','Change text case: upper, lower, title, sentence'],['NUMERAR','TCOUNT','Number texts in reading order (rooms, openings, sheets)'],['ORIENTARTEXTO','TORIENT','Turn upside-down texts so they read correctly'],['TEXTOAMTEXTO','TXT2MTXT','Merge single-line texts into one paragraph'],['ALINEARTEXTO','TEXTALIGN','Align texts left, centre or right with equal spacing'],['PROPMASA','MASSPROP','Area, perimeter, centroid and bounds of closed outlines'],['ATTEXT','EXTRAERATRIB','Export all block attributes to CSV'],
+ ['TABLE','','Insert editable table'],['TEXT','T','Insert single-line annotation'],['MTEXT','MT','Multiline text box: two corners, then type (Enter = new line)'],['DRAWORDER','DR','Draw order: bring selection to front or send it to back'],['XREF','REFX','Attach a DXF/DWG as external reference (linked, faded)'],['XREFMANAGER','GESTORREFX','Manage linked references and their layers'],['XRELOAD','XRECARGAR','Reload external references from their files'],['XDETACH','DESENLAZARREFX','Remove an external reference'],['XBIND','UNIRREFX','Bind an external reference into the drawing'],['XFADE','ATENUARREFX','Set external reference fading'],['SHOWPALETTES','MOSTRARPALETAS','Show all hidden palettes again'],['HIDEPALETTES','OCULTARPALETAS','Hide palettes to clear the view'],['CLEANSCREEN','Ctrl+0','Clean screen: maximize drawing area'],['COMMANDLINE','Ctrl+9','Show or hide the command line'],['RESETUI','RESTABLECERINTERFAZ','Reset the interface to defaults without touching the drawing'],['BRINGTOFRONT','','Bring selection in front of everything'],['SENDTOBACK','','Send selection behind everything'],['TEXTTOFRONT','','Bring all texts and dimensions to front'],['ATTDEF','ATT','Define a block attribute (tag, prompt, default value)'],['DIMREASSOCIATE','ASOCIARCOTA','Link dimensions to the measured objects (they follow when stretched)'],['DIMDISASSOCIATE','DDA','Unlink dimensions from objects'],['ATTEDIT','ATE','Edit the attribute values of a block'],['CONTARBLOQUES','BCOUNT / COUNT','Count block references by name and copy the list'],['BURST','DESCOMPONERATRIB','Explode blocks keeping attribute values as text'],['MAYUSMINUS','TCASE','Change text case: upper, lower, title, sentence'],['NUMERAR','TCOUNT','Number texts in reading order (rooms, openings, sheets)'],['ORIENTARTEXTO','TORIENT','Turn upside-down texts so they read correctly'],['TEXTOAMTEXTO','TXT2MTXT','Merge single-line texts into one paragraph'],['ALINEARTEXTO','TEXTALIGN','Align texts left, centre or right with equal spacing'],['PROPMASA','MASSPROP','Area, perimeter, centroid and bounds of closed outlines'],['ATTEXT','EXTRAERATRIB','Export all block attributes to CSV'],
  ['MOVE','M / DESPL / D (ES)','Move selected entities'],['COPY','CO / CP','Duplicate selected entities'],
  ['ROTATE','RO','Rotate selected objects'],['SCALE','SC','Scale selected objects'],
  ['MIRROR','MI','Mirror entities'],['OFFSET','O / DF','Parallel line or circle · distance + Enter'],
@@ -9554,6 +9554,41 @@ async function cadXrefReload(only,quiet){
  }
  if(n){renderLayers?.();updateAll();toast(n+' referencia(s) externa(s) actualizada(s)')}else if(!quiet)toast('Las referencias ya estaban al día');
 }
+// Central reference manager: reuse the existing attach/reload/bind/detach operations.
+function cadXrefManager(){
+ document.getElementById('cadXrefManager')?.remove();
+ const d=document.createElement('dialog');d.id='cadXrefManager';d.style.cssText='width:min(760px,92vw);max-height:80vh;overflow:auto;padding:16px;border:1px solid #738493;border-radius:10px;background:#18232d;color:#eef4f8';
+ const initialBlocks=state.blocks;
+ const paint=()=>{
+  if(state.blocks!==initialBlocks){d.close();return}
+  const entries=Object.entries(state.blocks).filter(([,v])=>v?.xref);
+  d.innerHTML='<header style="display:flex;gap:8px;align-items:center"><strong style="flex:1">Referencias externas · XREF</strong><button class="btn" data-action="close">Cerrar</button></header><p><button class="btn" data-action="attach">Vincular archivo</button> <button class="btn" data-action="cloud">Vincular nube</button> <button class="btn" data-action="reload-all">Recargar todas</button></p><div data-list></div>';
+  const list=d.querySelector('[data-list]');
+  if(!entries.length)list.textContent='No hay referencias externas vinculadas.';
+  for(const [key,def] of entries){
+   const section=document.createElement('section');section.style.cssText='border-top:1px solid #52606d;padding:10px 0';
+   const title=document.createElement('strong');title.textContent=key.slice(5)+' · '+def.entities.length+' objetos';section.append(title);
+   const source=document.createElement('p');source.textContent=(def.xref.cloudId?'Nube: ':'Archivo: ')+def.xref.file;section.append(source);
+   for(const [action,label] of [['reload','Recargar'],['select','Seleccionar'],['bind','Unir'],['detach','Desvincular']]){const b=document.createElement('button');b.className='btn';b.dataset.action=action;b.dataset.key=key;b.textContent=label;section.append(b,document.createTextNode(' '));}
+   const ids=new Set(def.entities.map(e=>e.layer));const layers=state.layers.filter(l=>ids.has(l.id)&&l.name.startsWith(key.slice(5)+'|'));
+   const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Capas ('+layers.length+')';details.append(summary);
+   for(const l of layers){const label=document.createElement('label');label.style.display='block';const input=document.createElement('input');input.type='checkbox';input.checked=l.visible!==false;input.dataset.layer=l.id;input.dataset.key=key;label.append(input,document.createTextNode(' '+l.name));details.append(label);}
+   section.append(details);list.append(section);
+  }
+ };
+ d.addEventListener('change',e=>{const el=e.target;if(!el.dataset.layer||state.blocks!==initialBlocks)return;const def=state.blocks[el.dataset.key],l=state.layers.find(v=>v.id===el.dataset.layer);if(!def?.xref||!l||!def.entities.some(v=>v.layer===l.id))return;saveHistory();l.visible=el.checked;renderLayers?.();updateAll();});
+ d.addEventListener('click',async e=>{const b=e.target.closest('button[data-action]');if(!b)return;const action=b.dataset.action,key=b.dataset.key;if(action==='close'){d.close();return}if(state.blocks!==initialBlocks){d.close();return}b.disabled=true;try{
+  if(action==='attach'){d.close();await cadXrefAttach();return}
+  if(action==='cloud'){d.close();await cadXrefAttachCloud();return}
+  if(action==='reload-all')await cadXrefReload(null);
+  else if(state.blocks[key]?.xref){
+   if(action==='reload')await cadXrefReload([key]);
+   else {state.selected=state.entities.filter(v=>v.xref&&v.blockName===key).map(v=>v.id);if(action==='bind')cadXrefBind();else if(action==='detach')cadXrefDetach();else if(action==='select'){updateAll();d.close();return}}
+  }
+  if(d.open)paint();
+ }finally{b.disabled=false}});
+ d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);paint();d.showModal();
+}
 function cadXrefSelectedKeys(){return [...new Set(state.entities.filter(e=>state.selected.includes(e.id)&&e.xref).map(e=>e.blockName))]}
 function cadXrefDetach(){
  const keys=cadXrefSelectedKeys();if(!keys.length)return toast('Seleccioná la referencia externa que querés quitar');
@@ -9624,6 +9659,7 @@ setInterval(async()=>{
 window.CAD2D_XREF=Object.freeze({attachCloud:()=>cadXrefAttachCloud(),attachFile:(f,h)=>cadXrefAttachFile(f,h),reload:k=>cadXrefReload(k),detach:()=>cadXrefDetach(),bind:()=>cadXrefBind()});
 {const X=window.CAD2D_EXTENSIONS=window.CAD2D_EXTENSIONS||{commands:{},context:[],overlays:[],ribbon:{}};X.commands=X.commands||{};X.context=X.context||[];
  for(const k of['XREF','XATTACH','REFX','ADJUNTARREFX','REFEXTERNA'])X.commands[k]=()=>cadXrefAttach();
+ for(const k of['XREFMANAGER','GESTORREFX'])X.commands[k]=cadXrefManager;
  for(const k of['XRELOAD','XRECARGAR','RECARGARREFX'])X.commands[k]=()=>cadXrefReload(cadXrefSelectedKeys().length?cadXrefSelectedKeys():null);
  for(const k of['XDETACH','DESENLAZARREFX','QUITARREFX'])X.commands[k]=()=>cadXrefDetach();
  for(const k of['XBIND','UNIRREFX','BINDREFX'])X.commands[k]=()=>cadXrefBind();
