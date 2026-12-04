@@ -992,7 +992,7 @@ async function understandArchitecture(text){
   });
  }finally{worker?.terminate();arqSemanticBusy=false}
 }
-async // Diagnostics from the solver describe the generated proposal, not a surveyed area.
+// Diagnostics from the solver describe the generated proposal, not a surveyed area.
 function arqVariantSummary(plan){
  const variants=Array.isArray(plan?.areaFits)?plan.areaFits:[],diversity=Array.isArray(plan?.variantDiversity)?plan.variantDiversity:[];
  const lines=[];
@@ -1007,7 +1007,7 @@ function arqVariantSummary(plan){
 function arqProposalNotice(plan){
  return [plan?.warning||'',arqVariantSummary(plan)].filter(Boolean).join('\n\n');
 }
-function solveArchitecture(text,brief=null){
+async function solveArchitecture(text,brief=null){
  // Own engine is always the default: no WebGPU, downloads or API charges.
  return solveGeometry(text,brief,false);
 }
