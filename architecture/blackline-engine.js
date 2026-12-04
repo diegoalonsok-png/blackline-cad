@@ -853,9 +853,8 @@ function doubleSuiteCorridor(plan,passage){
 function restaurantInstruction(raw){
  const s=normalize(raw).trim().replace(/[.!]$/,'');
  const head=s.match(/^(?:(?:quiero|necesito|dibujar|dibuja|crear|generar|draw|create|generate)\s+)*(?:restaurantes?|restoran(?:es)?|restaurant(?:s)?|comedores gastronomicos?|salones gastronomicos?)\b/);
- const direct=head||s.match(/^(?:casa|vivienda|departamento|depto)\b(?=\s+con\s+)/);
- if(!direct)return null;
- let tail=s.slice(direct[0].length).trim();
+ if(!head)return null;
+ let tail=s.slice(head[0].length).trim();
  if(!/\d/.test(tail))return null;
  const PU='(mm|cm|metros?|meters?|metres?|mts?|m|centimetros?|milimetros?)?';
  const dm=tail.match(new RegExp('^(?:de\\s+|of\\s+)?'+N+'\\s*'+PU+'\\s*(?:x|×|por|by)\\s*'+N+'\\s*'+PU+'(?=\\s|$)'));
@@ -1238,8 +1237,9 @@ function colloquialServiceHouse(raw){
 function basicResidential(raw){
  let s=internationalText(raw).replace(/\bhabitacionen\b/g,'habitaciones').replace(/\b(?:piezas|cuartos)\b/g,'habitaciones').replace(/\bcon(?=\d)/g,'con ').replace(/(\d)(?=(?:banos?|habitaciones?|dormitorios?)\b)/g,'$1 ').replace(/\b(habitaciones?|dormitorios?)\s+d\s+(?=\d)/g,'$1 de ').replace(/\b(?:comedor living|living comedor|living-comedor)\b/g,'living').trim();
  const head=s.match(/^(?:(?:realizar|hacer|haceme|hacerme|dibujar|dibujame|crear|generar|proyectar|armar|armame|quiero|necesito|disenar|disename)\s+)(?:una?\s+)?(?:planta de (?:una?\s+)?)?(?:casa|vivienda|departamento|depto)\b/);
- if(!head)return null;
- let tail=s.slice(head[0].length).trim().replace(/[.!]$/,'').trim().replace(/^con\s+/,'');
+ const direct=head||s.match(/^(?:casa|vivienda|departamento|depto)\b(?=\s+con\s+)/);
+ if(!direct)return null;
+ let tail=s.slice(direct[0].length).trim().replace(/[.!]$/,'').trim().replace(/^con\s+/,'');
  const spec={kind:'compound_house',variants:1,extended:true,bedrooms:2,baths:1,suites:0,bedroomSize:[4,3],bathSize:[2.4,2.6],kitchenSize:[3.2,3],livingSize:[5,6],service:false,serviceSize:[1.5,2],explicitServiceExtra:true};
  const defaults=new Set(['dormitorios','baños','cocina','living']);const seen=new Set();
  const parts=tail?tail.split(/\s*(?:[+;]|\s+y\s+|,\s+(?=[a-z\d]))\s*/):[];
