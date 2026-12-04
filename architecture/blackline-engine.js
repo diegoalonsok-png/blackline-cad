@@ -1049,8 +1049,17 @@ function houseBrief(raw){
  const legacy=s.match(/\b(\d{2,3}(?:[.,]\d+)?)\s*(?:mts\.?|metros|m)\b(?!\s*(?:x|×|por|by))/);
  const target=areas.length?areas[0]:legacy?num(legacy[1]):null;
  if(target!==null&&(!Number.isFinite(target)||target<25||target>600))throw Error('Superficie objetivo fuera del rango de 25 a 600 m².');
- const bathsM=s.match(/\b(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte)\s+banos?\b/);const baths=bathsM?Number(numberWords[bathsM[1]]||bathsM[1]):1;
- const bedM=s.match(/\b(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte)\s+(?:habitaciones?|dormitorios?)\b/);const bedrooms=bedM?Number(numberWords[bedM[1]]||bedM[1]):null;
+ const countProgram=(noun,label)=>{
+  const rx=new RegExp('(?<![\\w.,])(-?\\d+(?:[.,]\\d+)?|'+Object.keys(numberWords).join('|')+')\\s+(?:'+noun+')\\b','g');
+  const counts=[...s.matchAll(rx)].map(m=>numberWords[m[1]]??num(m[1]));
+  if(counts.some(n=>!Number.isInteger(n))||counts.some(n=>n!==counts[0]))throw Error('Cantidad ambigua o no entera de '+label+'; no se omitirá.');
+  return counts.length?counts[0]:null;
+ };
+ const baths=countProgram('banos?','baños')??1;
+ const bedrooms=countProgram('habitaciones?|dormitorios?','dormitorios');
+ const explicitVariants=countProgram('version(?:es)?|variantes?|alternativas?|variants?|versions?|alternatives?','variantes');
+ const variants=explicitVariants??(/\b(?:versiones|variantes|alternativas)\b/.test(s)?3:1);
+ if(variants<1||variants>5)throw Error('Hasta cinco variantes de conjunto por pedido.');
  const laundryMatches=[...s.matchAll(/\b(?:(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte)\s+)?(?:lavaderos?|laundry)\b/g)];
  const officeMatches=[...s.matchAll(/\b(?:(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte)\s+)?(?:oficinas?|offices?)\b/g)];
  const countExtra=(matches,label)=>{if(!matches.length)return 0;if(matches.length!==1)throw Error('Cantidad ambigua de '+label+'; no se omitirán.');const m=matches[0],n=m[1]?Number(numberWords[m[1]]||m[1]):1;if(!Number.isInteger(n)||n<1||n>3||(!m[1]&&/s$/.test(m[0])))throw Error('Indicá entre uno y tres '+label+'; no se omitirán.');return n;};
@@ -1071,7 +1080,7 @@ function houseBrief(raw){
  if(/\b(?:terrenos?|parcelas?|lotes?|predios?|plots?|parcels?|sites?|footprints?|buildable envelope)\b|\b(?:en|forma de|in|shaped like)\s+(?:l|t|u)\b|\b(?:l|t|u)[ -]shaped\b|\b(?:trapezoidal|trapezoid|concav[oa]|concave|irregular)\b/.test(siteText))throw Error('Implantación o forma solicitada aún no soportada por este generador; no se omitirá.');
  if(/\b\d+(?:[.,]\d+)?\s*(?:m|mts?|metros?)?\s*(?:x|×|por|by)\s*\d+(?:[.,]\d+)?\b/.test(s))throw Error('Dimensiones explícitas no soportadas por el generador por superficie; no se modificarán silenciosamente.');
  return {target,bedrooms:studio?0:bedrooms||2,baths,laundry,offices,integrated:integrated||studio,studio,
-  variants:/\b(?:versiones|variantes|alternativas)\b/.test(s)?3:1};
+  variants};
 }
 function houseByArea(h){
  const r1=x=>Math.round(x*20)/20,f=n=>String(n).replace('.',',');
@@ -1079,7 +1088,7 @@ function houseByArea(h){
  let plan=null,area=0;
  const brief=k=>{const d=[Math.max(2.6,r1(3*k)),Math.max(2.8,r1(3.2*k))],b=[Math.max(1.5,r1(1.7*Math.sqrt(k))),Math.max(1.8,r1(2.2*Math.sqrt(k)))],
   c=[Math.max(2.2,r1(2.6*k)),Math.max(2.4,r1(3*k))],l=[Math.max(3,r1(3.8*k)),Math.max(3.2,r1(4.4*k))];
-  return 'casa con '+Math.max(1,h.bedrooms)+' dormitorios de '+f(d[0])+' x '+f(d[1])+', bano de '+f(b[0])+' x '+f(b[1])+(h.baths>1?', bano de servicio de 1,5 x 1,8':'')+', cocina de '+f(c[0])+' x '+f(c[1])+', living de '+f(l[0])+' x '+f(l[1])+(h.variants>1?', 3 variantes':'')};
+  return 'casa con '+Math.max(1,h.bedrooms)+' dormitorios de '+f(d[0])+' x '+f(d[1])+', bano de '+f(b[0])+' x '+f(b[1])+(h.baths>1?', bano de servicio de 1,5 x 1,8':'')+', cocina de '+f(c[0])+' x '+f(c[1])+', living de '+f(l[0])+' x '+f(l[1])+(h.variants>1?', '+h.variants+' variantes':'')};
  // Estimate the covered footprint as the union of room wall envelopes.
  // Do not include unbuilt corners in stepped layouts or multiple variants.
  const measure=p=>{
