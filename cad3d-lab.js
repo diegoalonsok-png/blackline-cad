@@ -5822,6 +5822,15 @@ function build(){
  root.querySelector('.resizeGrip').addEventListener('pointerdown',beginResize);
  root.querySelector('.edgeResizeR').addEventListener('pointerdown',beginResize);
  root.querySelector('.edgeResizeB').addEventListener('pointerdown',beginResize);
+ /* Menús desplegables de la barra (Import, Guardar vista): mientras están abiertos, su barra queda por encima
+    de las paletas flotantes (galería 3D, luces), que antes tapaban opciones como «Build BIM from CAD2D». */
+ root.addEventListener('toggle',function(e){
+  var menu=e.target;if(!menu||!menu.matches||!menu.matches('details.ioMenu, details.viewSaveMenu'))return;
+  for(var el=menu.parentElement;el&&el!==root;el=el.parentElement){
+   if(menu.open){if(el.dataset.cad3dMenuZ===undefined){el.dataset.cad3dMenuZ=el.style.zIndex||'';el.style.zIndex='400';}}
+   else if(!root.querySelector('details.ioMenu[open], details.viewSaveMenu[open]')&&el.dataset.cad3dMenuZ!==undefined){el.style.zIndex=el.dataset.cad3dMenuZ;delete el.dataset.cad3dMenuZ;}
+  }
+ },true);
  root.addEventListener('click',function(e){
   var button=e.target.closest('.tools [data-action], .cad3dBar [data-action]'), menu=e.target.closest('.ioMenu');
   root.querySelectorAll('.ioMenu[open]').forEach(function(openMenu){if(button||openMenu!==menu)openMenu.open=false;});
