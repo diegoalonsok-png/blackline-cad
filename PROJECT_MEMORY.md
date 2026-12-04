@@ -103,3 +103,5 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Cuatro pruebas nuevas, incluida malla sintética de 65.001 caras. CI y validación en aplicaciones externas pendientes. No equivale a validación de interoperabilidad completa.
 
 - Integración: PR #418 fusionado 3176ea5 después de 1163 pruebas aprobadas, 0 fallos, 2 omitidas. PR #419 aprobó 1149 pruebas, 0 fallos, 2 omitidas sobre base anterior; se trasladaron sus dos funciones y cuatro pruebas sin cambios al main actual, conservando recaptura y ArqAssist. CI combinado pendiente; algunas verificaciones especializadas se cancelaron en ambas ramas.
+
+- Mejora adicional IFC4: índice de piezas por propietario y abertura en una sola pasada; conserva orden e IDs, evita filtrar toda la escena por cada elemento. Dos pruebas adicionales: equivalencia con filtro y 10.000 grupos sintéticos. No se mide todavía la aceleración de exportación completa en navegador.
