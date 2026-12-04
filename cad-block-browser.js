@@ -454,7 +454,9 @@
   if(webMode){paintWeb();return;}
   resetPreviews();
   const allItems=items(),pool=allItems.filter(inView),names=simpleBlockNames(),counts=new Map();
-  for(const it of pool){const cat=groupOf(it);counts.set(cat,(counts.get(cat)||0)+1)}
+  // Con texto de búsqueda, los contadores muestran cuántos bloques coinciden (antes contaban la colección entera).
+  const countQuery=blockQuery(st.q);
+  for(const it of pool){if(countQuery.q&&blockMatchRank(it,countQuery)<0)continue;const cat=groupOf(it);counts.set(cat,(counts.get(cat)||0)+1)}
   const visual=commandGallery||st.view==='visual'||st.view==='olymp3'||st.view==='imported';
   const paper=PAPERS.find(p=>p.id===st.paper)||PAPERS[0];
   el.style.setProperty('--paper-bg',paper.bg);
@@ -468,10 +470,19 @@
   el.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.v===st.view);if(b.dataset.v==='imported')b.textContent=T('Imported blocks','Bloques importados')+' · '+allItems.filter(it=>/^userdx4-/.test(it.id)).length;});
   const cats=[...counts.keys()].sort((a,b)=>a.localeCompare(b,es()?'es':'en'));
   if(st.cat&&!cats.includes(st.cat))st.cat='';
-  const count=c=>c?(counts.get(c)||0):pool.length;
+  const count=c=>c?(counts.get(c)||0):[...counts.values()].reduce((x,y)=>x+y,0);
   el.querySelector('.cats').innerHTML=`<button data-c="" class="${st.cat?'':'on'}"><span>${T('All categories','Todas las categorías')}</span><small>${count('')}</small></button>`+
    cats.map(c=>`<button data-c="${c}" class="${st.cat===c?'on':''}"><span>${tr(c)}</span><small>${count(c)}</small></button>`).join('');
-  const list=filtered(pool),grid=el.querySelector('.grid');
+  let list=filtered(pool),widened=false;const grid=el.querySelector('.grid');
+  // Sin resultados en la colección elegida (p. ej. «Dormitorios» + «casas»): buscar en todas antes de decir que no hay.
+  if(!list.length&&countQuery.q&&st.view!=='all'){const wide=allItems.filter(it=>blockMatchRank(it,countQuery)>=0);if(wide.length){list=wide;widened=true;}}
+  // Plurales y sinónimos frecuentes: «casas» → casa / vivienda / house; «mesas» → mesa…
+  if(!list.length&&countQuery.q){
+   const SYN={casa:['vivienda','house','planta'],vivienda:['casa','house'],house:['casa','vivienda'],auto:['car','vehiculo'],arbol:['tree'],persona:['person','figura']};
+   const sing=String(st.q).trim().split(/\s+/).map(w=>w.length>4&&/es$/i.test(w)&&!/[aeiou]es$/i.test(w)?w.slice(0,-2):w.length>3&&/s$/i.test(w)?w.slice(0,-1):w).join(' ');
+   const key=sing.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+   for(const alt of [sing,...(SYN[key]||[])]){const qq=blockQuery(alt);if(!qq.q)continue;let hit=pool.filter(it=>blockMatchRank(it,qq)>=0);if(!hit.length){hit=allItems.filter(it=>blockMatchRank(it,qq)>=0);if(hit.length)widened=true;}if(hit.length){list=hit;break;}}
+  }
   const searchQuery=blockQuery(st.q);if(commandGallery&&searchQuery.q){loadPersonalBlocks();list.push(...extraSearch(searchQuery));}else extraMatches.clear();
   if(visual)list.sort((a,b)=>{
    const rank=x=>/^(?:dk-arbol|dk-dos-arboles|dk-arbusto-arbol)/.test(x.id)?0:familyOf(x)==='Exterior'?1:2;
@@ -480,6 +491,8 @@
   searchPage=Math.min(searchPage,Math.max(0,Math.ceil(list.length/4)-1));const shown=commandGallery?list.slice(searchPage*4,searchPage*4+4):list.slice(0,visibleCount),cardSize=visual?Math.max(170,st.size):st.size;
   grid.style.gridTemplateColumns=commandGallery?'repeat(2,minmax(0,1fr))':`repeat(auto-fill,minmax(${cardSize}px,1fr))`;
   grid.innerHTML=shown.map(it=>it.extra?`<button class="card" data-extra-id="${it.id}"></button>`:`<button class="card${it.id===armedId?' armed':''}" data-id="${it.id}" title="${simpleName(it,names)} · ${T('Click to select, then click on drawing','Clic para seleccionar, luego clic en el plano')}"><span class="preview" data-preview-id="${it.id}" data-preview-height="${visual?Math.max(145,Math.round(cardSize*.9)):Math.round(st.size*.72)}" style="min-height:${visual?Math.max(145,Math.round(cardSize*.9)):Math.round(st.size*.72)}px"></span>${it.pro?'<span class="pro">PRO</span>':''}${archivedView(it)?'<span class="archive-label" title="Bloque histórico o esquemático; verificar detalle y escala">'+T('HISTORICAL / SCHEMATIC','HISTÓRICO / ESQUEMÁTICO')+'</span>':''}<span class="nm">${simpleName(it,names)}</span>${commandGallery&&st.q?'<span class="mt">'+({Planta:T('Plan','Planta'),Corte:T('Section','Corte'),Alzado:T('Elevation','Alzado')}[modeOf(it)])+(blockMatchRank(it,searchQuery)%3===1?' · '+T('related view','vista relacionada'):'')+'</span>':''}<span class="mt">${cm(it.w)}×${cm(it.d)} cm${it.wMax>it.wMin||it.dMax>it.dMin?' · ↔':''}</span></button>`).join('')||`<p style="color:inherit;padding:20px">${T('No blocks match.','No hay bloques que coincidan.')}</p>`;
+  if(list.length&&!counts.size){const all=el.querySelector('.cats button[data-c=""] small');if(all)all.textContent=String(list.length);}
+  if(widened){const note=document.createElement('p');note.className='widened-note';note.style.cssText='grid-column:1/-1;margin:0 0 6px;font-size:12px;opacity:.85';note.textContent=T('No matches in this collection: showing results from all collections.','Sin resultados en esta colección: se muestran resultados de todas las colecciones.');grid.prepend(note);}
   for(const node of grid.querySelectorAll('[data-extra-id]')){
    const item=extraMatches.get(node.dataset.extraId);if(!item)continue;
    const preview=document.createElement('span');preview.className='preview';
