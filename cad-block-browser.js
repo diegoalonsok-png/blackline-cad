@@ -450,7 +450,7 @@
   const key=matchNorm(raw)||'casas';
   if(houseBlockRequest?.key===key)return houseBlockRequest;
   const request={key,rows:[],pending:true,error:false};houseBlockRequest=request;
-  const query=raw||'Casas',typ=arqTypology(query),area=parseArea(query);
+  const query=String(raw||'Casas').replace(/\bdwellings?\b/gi,'houses'),typ=arqTypology(query),area=parseArea(query);
   Promise.allSettled([localHousePreviews(query),uploadedHousePreviews(area,typ)]).then(results=>{
    request.rows=uniqueHouseBlockRows(results.flatMap(r=>r.status==='fulfilled'?r.value:[])).sort(houseAreaSort);
    request.error=results.some(r=>r.status==='rejected');
@@ -490,7 +490,7 @@
   el.setAttribute('aria-label',visual?T('Visual block gallery','Galería visual de bloques'):'Block browser');
   el.querySelector('.hd b').textContent=visual?'BLACKLINE CAD · '+T('VISUAL GALLERY','GALERÍA VISUAL'):'BLACKLINE CAD · '+T('BLOCK BROWSER','EXPLORADOR DE BLOQUES');
   el.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.v===st.view);if(b.dataset.v==='imported')b.textContent=T('Imported blocks','Bloques importados')+' · '+allItems.filter(it=>/^userdx4-/.test(it.id)).length;});
-  const wantsHouses=!commandGallery&&(st.view==='houses'||((st.view==='all'||st.view==='plan')&&isHouseBlockQuery(st.q)));
+  const wantsHouses=!commandGallery&&(!countQuery.mode||countQuery.mode==='Planta')&&(st.view==='houses'||((st.view==='all'||st.view==='plan')&&isHouseBlockQuery(st.q)));
   const houseRequest=wantsHouses?houseBlockRows(st.q||'Casas'):null;
   if(houseRequest?.rows.length){const cat=st.view==='houses'?'Planta':'Casas y viviendas';counts.set(cat,(counts.get(cat)||0)+houseRequest.rows.length);}
   const cats=[...counts.keys()].sort((a,b)=>a.localeCompare(b,es()?'es':'en'));

@@ -25,3 +25,12 @@ test('house catalogue deduplicates editable floor plans, rejects raster referenc
  assert.match(src,/data-house-catalogue/);
  assert.match(src,/CAD2D_INSERT_CATALOGUE_PLAN\(item\.planId,current\)/);
 });
+
+test('real native house indexes populate the toolbar for bilingual searches',async()=>{
+ const part=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)+1));
+ const rows=JSON.parse(fs.readFileSync('assets/arq-catalogue/v1/index.json','utf8')).filter(x=>!['plan-901','plan-902','plan-904','plan-066'].includes(x.id));
+ const ix=JSON.parse(fs.readFileSync('assets/arq-tipologias/v1/index.json','utf8'));
+ const get=new Function('rows','ix','const document={baseURI:"https://example.org/"};const T=(a,b)=>a;const arqTypology=()=>null,generalPlanQuery=()=>false,parseArea=()=>null,localHouseTypologyMatch=()=>true;const localGallery=async()=>rows,houseTypologyIndex=async()=>ix;'+part(' async function localHousePreviews(',' // Interleave distinct')+part(' function approvedArchitecturalDrawing(',' function cadFirst(')+part(' function isScaleFloorPlan(',' const rejectedRasterUrls')+part(' function uniqueHouseBlockRows(',' function houseBlockRows(')+';return async q=>uniqueHouseBlockRows(await localHousePreviews(q))')(rows,ix);
+ const count=(await get('casas')).length;assert(count>1);
+ for(const q of ['casa','vivienda','viviendas','house','houses','home','homes'])assert.equal((await get(q)).length,count);
+});
