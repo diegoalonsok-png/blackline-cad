@@ -103,8 +103,9 @@ function scheduleOpenings(rows){
 function scheduleMaterials(rows){
  const out=new Map();
  function add(r,material,basis,unit,qty,part){
- const key=JSON.stringify([r.level,r.class,material,basis,unit,part]);
- if(!out.has(key))out.set(key,{level:r.level,class:r.class,material,basis,unit,part,count:0,measured:0,unmeasured:0,quantity:null});
+ const level=String(r.level??'');
+ const key=JSON.stringify([level,r.class,material,basis,unit,part]);
+ if(!out.has(key))out.set(key,{level,class:r.class,material,basis,unit,part,count:0,measured:0,unmeasured:0,quantity:null});
  const g=out.get(key);g.count++;if(typeof qty==='number'&&Number.isFinite(qty)&&qty>0){g.measured++;if(!g.quantityOverflow){const next=(g.quantity??0)+qty;if(Number.isFinite(next))g.quantity=next;else{g.quantity=null;g.quantityOverflow=true;}}}else g.unmeasured++;
  }
  for(const r of rows){
