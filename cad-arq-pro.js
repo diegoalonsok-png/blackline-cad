@@ -605,7 +605,16 @@ const replacePalette=(()=>{
  `;document.head.append(css);
  let owner='',dismiss=null,drag=null;
  const norm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- function filter(){const q=norm(search.value).trim();for(const b of body.querySelectorAll('.options button,.arq-variant-grid button'))b.hidden=!!q&&!norm(b.textContent).includes(q)}
+ // Busca en castellano y en inglés: el texto visible puede estar traducido, pero cada botón guarda nombre, id, categoría y familia originales.
+ const SYN=[['mesa','table','desk','escritorio','comedor','dining'],['silla','chair','banqueta','stool'],['sillon','sofa','couch','armchair','butaca'],['cama','bed','colchon','mattress','cucheta','bunk'],
+  ['inodoro','toilet','wc','retrete'],['bidet','bide'],['lavatorio','lavabo','sink','basin','vanitory','bacha'],['ducha','shower'],['banera','banadera','bathtub','tina','tub'],
+  ['cocina','kitchen','anafe','cooktop','horno','oven'],['heladera','fridge','refrigerator','nevera'],['placard','wardrobe','closet','armario'],['mesada','counter','worktop'],
+  ['auto','car','coche','vehiculo'],['arbol','tree','planta','plant','vegetacion'],['persona','person','people','figura'],['puerta','door'],['ventana','window'],['escalera','stair','stairs']];
+ const expand=q=>{const out=new Set([q]);for(const g of SYN)if(g.some(w=>w.startsWith(q)||q.startsWith(w)))for(const w of g)out.add(w);return [...out]};
+ function filter(){const q=norm(search.value).trim();const terms=q?expand(q):[];
+  for(const b of body.querySelectorAll('.options button,.arq-variant-grid button')){const hay=norm(b.textContent)+' '+(b.dataset.q||'');b.hidden=!!q&&!terms.some(t=>hay.includes(t));
+   // Primero los modelos cuyo nombre empieza con lo buscado (Mesa comedor… antes que Lavatorio con mesada).
+   b.style.order=q&&terms.some(t=>(b.dataset.name||'').startsWith(t))?'0':'1'}}
  search.addEventListener('input',filter);close.onclick=()=>{const fn=dismiss;if(fn)fn();else hide(owner)};
  for(const ev of ['pointerdown','mousedown','click','wheel','contextmenu','keydown','keyup'])host.addEventListener(ev,e=>e.stopPropagation());
  head.addEventListener('pointerdown',e=>{if(e.button!==0||e.target===close)return;const r=host.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};head.setPointerCapture?.(e.pointerId)});
@@ -638,6 +647,8 @@ function variantMenu(ref,x,y,all=false,preparedContext=null){
  for(const v of ctx.items){
   if(item.dynamicOpening?.projection==='plan'&&variantSize(v,a).changed)continue;
   const b=document.createElement('button');b.type='button';b.className='btn';b.setAttribute('aria-pressed',String(!ctx.imported&&v.id===item.id));
+  b.dataset.name=String(v.name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  b.dataset.q=String([v.id,v.name,v.cat,v.family].filter(Boolean).join(' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[_-]+/g,' ');
   const size=variantSize(v,a),label=document.createElement('span');label.textContent=v.name+' · '+cm(size.w)+'×'+cm(size.d)+' cm'+(v.pro?' · PRO':'')+(size.changed?variantLang(' · nueva medida',' · new size'):'');
   const preview=document.createElement('span');preview.className='arq-variant-preview';
   const unavailable=()=>{preview.replaceChildren();preview.textContent=variantLang('Vista previa no disponible','Preview unavailable');};

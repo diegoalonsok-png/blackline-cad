@@ -49,9 +49,11 @@ function gridTable(origin,data,opt={}){
   cx+=widths[j]})});
  return out;
 }
-function commit(list,label){
+function commit(list,label,replaceIds){
  if(!list.length)return [];
  const st=S();CORE.saveHistory();const ids=[];
+ // Planilla viva: la versión anterior se quita en el mismo paso de historial (un solo Ctrl+Z vuelve atrás).
+ if(replaceIds&&replaceIds.size)st.entities=st.entities.filter(e=>!replaceIds.has(e.id));
  for(const e of list){e.id=CORE.nextId();if(e.width==null)e.width=.18;st.entities.push(e);ids.push(e.id)}
  st.selected=ids;CORE.updateAll();CORE.log?.(label+' · '+list.length+' objetos');
  return ids;
@@ -160,10 +162,19 @@ function addSchedule(p){
  const raw=Array.isArray(p?.items)?p.items.slice(0,5000):[];
  const items=raw.filter(i=>i&&(i.t==='P'||i.t==='V')&&Number(i.w)>0).map(i=>({t:i.t,w:Number(i.w),h:Number(i.h)||0,sill:Number(i.sill)||0,desc:String(i.desc||'').slice(0,48)}));
  if(!items.length)return {count:0};
- const {rows}=scheduleRows(items,true),k=1000/CORE.U[S().unit];
- const lay=tableLayer(),out=gridTable(placeBeside(),rows,{title:String(p.title||L('PLANILLA DE ABERTURAS (MODELO 3D)','OPENING SCHEDULE (3D MODEL)')).slice(0,80),layer:lay,h:.18*k});
- commit(out,'PLANILLA DE ABERTURAS 3D');CORE.zoomExtents?.();CORE.toast(L('Planilla de aberturas del 3D: ','3D opening schedule: ')+items.length+' '+L('abertura(s)','opening(s)'));
- return {count:items.length};
+ const {rows}=scheduleRows(items,true),k=1000/CORE.U[S().unit],h=.18*k;
+ // Planilla viva: si la planilla del modelo ya está en el 2D, se reemplaza en su lugar (siguiendo al título si se movió).
+ const KEY='openings3d',prev=S().entities.filter(e=>e.schedule3d?.key===KEY);
+ let origin=placeBeside();
+ if(prev.length){const t=prev.find(e=>e.schedule3d.title&&e.p),o=prev[0].schedule3d.origin;origin=P(o.x,o.y);
+  if(t)origin=P(o.x+t.p.x-(o.x+t.schedule3d.anchor[0]),o.y+t.p.y-(o.y+t.schedule3d.anchor[1]));}
+ const lay=tableLayer(),out=gridTable(origin,rows,{title:String(p.title||L('PLANILLA DE ABERTURAS (MODELO 3D)','OPENING SCHEDULE (3D MODEL)')).slice(0,80),layer:lay,h});
+ for(const e of out)e.schedule3d={key:KEY,origin:{x:origin.x,y:origin.y}};
+ if(out[0]?.type==='text'){out[0].schedule3d.title=true;out[0].schedule3d.anchor=[out[0].p.x-origin.x,out[0].p.y-origin.y]}
+ commit(out,prev.length?'PLANILLA DE ABERTURAS 3D (actualizada)':'PLANILLA DE ABERTURAS 3D',new Set(prev.map(e=>e.id)));
+ if(!prev.length)CORE.zoomExtents?.();
+ CORE.toast((prev.length?L('Planilla de aberturas actualizada: ','Opening schedule updated: '):L('Planilla de aberturas del 3D: ','3D opening schedule: '))+items.length+' '+L('abertura(s)','opening(s)'));
+ return {count:items.length,replaced:prev.length>0};
 }
 
 /* ---------- Órdenes ---------- */
@@ -175,5 +186,5 @@ reg(['PEGARTEXTO','PASTETEXT','PEGARTABLA','PASTETABLE','PEGAREXCEL'],async()=>{
  }catch(e){CORE.toast(L('Usá Ctrl+V con el cursor sobre el dibujo (el navegador no dio permiso para leer el portapapeles)','Use Ctrl+V over the drawing (clipboard permission denied)'))}
 });
 Object.assign(EXT.commands,C);
-window.CAD2D_TABLES=Object.freeze({noteInternalCopy,gridTable,parseTSV,parseHTMLTable,scheduleRows,addSchedule,MARK,commands:Object.keys(C)});
+window.CAD2D_TABLES=Object.freeze({noteInternalCopy,gridTable,parseTSV,parseHTMLTable,scheduleRows,addSchedule,hasLiveSchedule:()=>S().entities.some(e=>e.schedule3d?.key==='openings3d'),MARK,commands:Object.keys(C)});
 })();
