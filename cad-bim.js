@@ -93,6 +93,27 @@ function preparePatch(state,input,locked){
  if(Object.hasOwn(input,'heightM')){const h=str(input.heightM);if(h&&(!pos(h)||Number(h)>1000))throw Error('Invalid height (m)');value.heightM=h?Number(h):null;}
  if(Object.hasOwn(input,'wallLayers')){if(value.class!=='Wall')throw Error('Layer composition applies only to walls');value.wallLayers=parseWallLayers(input.wallLayers);}return value;})}));
 }
+// Plan type codes without changing geometry or overwriting manually assigned codes.
+// Unknown widths/heights never establish equivalence between different openings.
+function openingCodePlan(state,unitMm,locked=()=>false){
+ const rows=inventory(state,unitMm),byId=new Map((state.entities||[]).map(e=>[e.id,e])),selected=new Set(state.selected||[]);
+ const openings=rows.filter(r=>['Door','Window'].includes(r.class)&&r.entityIds.length===1).map(r=>({r,e:byId.get(r.entityIds[0])})).filter(({e})=>e&&e.type==='blockRef'&&!e.xref&&!state.blocks?.[e.blockName]?.xref);
+ const typeKey=({r,e})=>JSON.stringify([r.class,e.blockName,r.material,r.widthM,r.openingHeightM,...(r.widthM==null||r.openingHeightM==null?[e.id]:[])]);
+ const reserved=new Set(rows.map(r=>str(r.code).toUpperCase()).filter(Boolean)),codeTypes=new Map(),typeCodes=new Map();
+ for(const o of openings){const c=str(o.r.code).toUpperCase();if(!c)continue;const k=typeKey(o);if(!codeTypes.has(c))codeTypes.set(c,new Set());codeTypes.get(c).add(k);if(!typeCodes.has(k))typeCodes.set(k,new Set());typeCodes.get(k).add(c);}
+ const changes=[],skipped=[],generated=new Map(),counters={Door:1,Window:1};
+ const ordered=openings.slice().sort((a,b)=>typeKey(a).localeCompare(typeKey(b))||String(a.e.id).localeCompare(String(b.e.id)));
+ for(const o of ordered){
+  const {r,e}=o;if(r.code||selected.size&&!selected.has(e.id))continue;
+  if(locked(e)){skipped.push({id:e.id,reason:'locked-or-hidden'});continue}
+  const k=typeKey(o),existing=typeCodes.get(k);let code=generated.get(k);
+  if(!code&&existing?.size===1){const c=[...existing][0];if(codeTypes.get(c)?.size===1)code=c;}
+  if(!code&&existing?.size){skipped.push({id:e.id,reason:'ambiguous-existing-code'});continue}
+  if(!code){const prefix=r.class==='Door'?'P':'V';do{code=prefix+String(counters[r.class]++).padStart(2,'0')}while(reserved.has(code));reserved.add(code);generated.set(k,code);}
+  changes.push({id:e.id,value:{...(e.bim||{}),class:r.class,code}});
+ }
+ return {changes,skipped,conflicts:[...codeTypes].filter(([,types])=>types.size>1).map(([code])=>code)};
+}
 function scheduleOpenings(rows){
  const out=new Map();for(const r of rows){if(!['Door','Window'].includes(r.class))continue;
  const width=pos(r.widthM),height=pos(r.openingHeightM),key=JSON.stringify([r.level,r.class,r.code,r.name,r.material,width,height]);
@@ -177,7 +198,7 @@ function quantityWorkbook(rows){
  sheet('Materials',['level','class','material','basis','unit','part','count','measured','unmeasured','quantity'],scheduleMaterials(rows))+
  '</Workbook>';
 }
-const api={quantityWorkbook,validationReport,liveSchedule,classes,groups,inventory,prepare,preparePatch,csv,summarize,audit,liveTotals,openingDimensions,scheduleOpenings,scheduleSpaces,scheduleCSV,filterRows,scheduleMaterials,parseWallLayers,wallLayerData};if(typeof module!=='undefined'&&module.exports)module.exports=api;
+const api={openingCodePlan,quantityWorkbook,validationReport,liveSchedule,classes,groups,inventory,prepare,preparePatch,csv,summarize,audit,liveTotals,openingDimensions,scheduleOpenings,scheduleSpaces,scheduleCSV,filterRows,scheduleMaterials,parseWallLayers,wallLayerData};if(typeof module!=='undefined'&&module.exports)module.exports=api;
 const core=root?.CAD2D_CORE,ext=root?.CAD2D_EXTENSIONS;if(!core||!ext)return;
 const rows=()=>inventory(core.state,core.U[core.state.unit]);
 function download(data,ext,mime){const blob=new Blob([data],{type:mime});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=String(core.state.file||'project').replace(/[\\/:*?"<>|]/g,'_')+'-BIM.'+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -187,6 +208,14 @@ function openCost(){if(core.blockEdit?.())return core.toast('Close block editor 
  const script=document.createElement('script');script.src='cad-bim-5d.js?v=20261204-v4';
  costModulePromise=new Promise((resolve,reject)=>{script.onload=()=>root.BlacklineBIM5D?resolve():reject(Error('BIM 5D initialization failed'));script.onerror=()=>reject(Error('BIM 5D unavailable'));document.head.append(script);});
  costModulePromise.then(()=>root.BlacklineBIM5D.open(scheduleMaterials(rows()),core.state.file,scheduleCSV)).catch(e=>{script.remove();core.toast(e.message);}).finally(()=>{costModulePromise=null;});
+}
+function assignOpeningCodes(){
+ const p=openingCodePlan(core.state,core.U[core.state.unit],e=>core.layerFor(e).locked||!core.layerFor(e).visible);
+ if(!p.changes.length){core.toast('BIM · sin códigos nuevos; '+p.skipped.length+' omitidos, '+p.conflicts.length+' conflictos');return}
+ if(!window.confirm('Asignar '+p.changes.length+' códigos de carpinterías sin reemplazar los existentes? '+p.skipped.length+' omitidos; '+p.conflicts.length+' conflictos existentes.'))return;
+ const byId=new Map(core.state.entities.map(e=>[e.id,e]));core.saveHistory();
+ for(const c of p.changes)byId.get(c.id).bim=c.value;
+ core.updateAll();core.toast('BIM · '+p.changes.length+' códigos asignados; '+p.skipped.length+' omitidos');
 }
 function exportWorkbook(){download(quantityWorkbook(rows()),'quantities.xml','application/xml;charset=utf-8');}
 function exportMaterials(){download('\ufeff'+scheduleCSV(scheduleMaterials(rows()),['level','class','material','basis','unit','part','count','measured','unmeasured','quantity']),'materials.csv','text/csv;charset=utf-8');}
@@ -252,6 +281,6 @@ function open(){if(core.blockEdit?.())return core.toast('Cerrá el editor de blo
  const refresh=()=>{const report=validationReport(rows()),body=d.querySelector('tbody');body.replaceChildren();d.querySelector('[data-summary]').textContent=report.affected+' / '+report.elements+' elementos · '+report.observations+' observaciones · '+Math.min(250,report.items.length)+' visibles (JSON completo)';for(const item of report.items.slice(0,250)){const tr=document.createElement('tr');for(const k of ['class','level','name','issue']){const td=document.createElement('td');td.textContent=String(item[k]??'—');tr.append(td);}body.append(tr);}return report;};
  d.querySelector('[data-refresh]').onclick=refresh;d.querySelector('[data-json]').onclick=()=>download(JSON.stringify(refresh(),null,2),'validation.json','application/json');d.querySelector('[data-select]').onclick=()=>{selectMissing();d.close();};d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();refresh();
  }
- const cmds={ARQVALIDATE:openValidation,BIMVALIDATE:openValidation,BIMLIVETABLE:openLiveSchedule,BIMTABLAVIVA:openLiveSchedule,BIMLIVE:openLive,COMPUTOLIVE:openLive,BIM:open,BIMPROPERTIES:open,BIMPROPIEDADES:open,BIMSCHEDULE:open,BIMEXCEL:exportWorkbook,BIMCOMPUTO:exportWorkbook,BIMCSV:exportCSV,BIMJSON:exportJSON,BIMSUMMARY:exportSummary,BIMOPENINGS:exportOpenings,BIMSPACES:exportSpaces,BIMMATERIALS:exportMaterials,BIM5D:openCost,BIMCOST:openCost,BIMRESUMEN:exportSummary,BIMAUDIT:selectMissing,BIMAUDITAR:selectMissing};for(const [k,v] of Object.entries(cmds))if(!ext.commands[k])ext.commands[k]=v;
- core.ribbon.add('annotate','BIM',[{id:'blBimProps',label:'BIM',run:open},{id:'blBimLive',label:'BIM Live',run:openLive},{id:'blBimAudit',label:'BIM Audit',run:selectMissing},{id:'blBimValidate',label:'BIM Validate',run:openValidation},{id:'blBimCSV',label:'BIM CSV',run:exportCSV},{id:'blBimExcel',label:'BIM Excel',run:exportWorkbook},{id:'blBim5D',label:'BIM 5D',run:openCost}]);core.ribbon.rebuild();root.BlacklineBIM=Object.freeze({...api,open,openLive,openLiveSchedule,exportWorkbook,exportCSV,exportJSON,exportSummary,exportOpenings,exportSpaces,exportMaterials});
+ const cmds={ARQOPENINGCODE:assignOpeningCodes,BIMCODIGOS:assignOpeningCodes,ARQVALIDATE:openValidation,BIMVALIDATE:openValidation,BIMLIVETABLE:openLiveSchedule,BIMTABLAVIVA:openLiveSchedule,BIMLIVE:openLive,COMPUTOLIVE:openLive,BIM:open,BIMPROPERTIES:open,BIMPROPIEDADES:open,BIMSCHEDULE:open,BIMEXCEL:exportWorkbook,BIMCOMPUTO:exportWorkbook,BIMCSV:exportCSV,BIMJSON:exportJSON,BIMSUMMARY:exportSummary,BIMOPENINGS:exportOpenings,BIMSPACES:exportSpaces,BIMMATERIALS:exportMaterials,BIM5D:openCost,BIMCOST:openCost,BIMRESUMEN:exportSummary,BIMAUDIT:selectMissing,BIMAUDITAR:selectMissing};for(const [k,v] of Object.entries(cmds))if(!ext.commands[k])ext.commands[k]=v;
+ core.ribbon.add('annotate','BIM',[{id:'blBimProps',label:'BIM',run:open},{id:'blBimLive',label:'BIM Live',run:openLive},{id:'blBimAudit',label:'BIM Audit',run:selectMissing},{id:'blBimValidate',label:'BIM Validate',run:openValidation},{id:'blBimCSV',label:'BIM CSV',run:exportCSV},{id:'blBimExcel',label:'BIM Excel',run:exportWorkbook},{id:'blBimCodes',label:'BIM Codes',run:assignOpeningCodes},{id:'blBim5D',label:'BIM 5D',run:openCost}]);core.ribbon.rebuild();root.BlacklineBIM=Object.freeze({...api,open,openLive,openLiveSchedule,exportWorkbook,exportCSV,exportJSON,exportSummary,exportOpenings,exportSpaces,exportMaterials});
 })(typeof window!=='undefined'?window:globalThis);
