@@ -11641,8 +11641,59 @@ function cad3dInterferenceReport(){
  d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());root.append(d);d.showModal();
 }
 
+// Independent 3D copies, with a bounded transaction and no mutation of source records.
+function cad3dArrayPlan(sources,mode,args){
+ if(!Array.isArray(sources)||!sources.length||sources.some(r=>!r||!['box','sphere','cylinder','cone','profile2d','boolean'].includes(r.type)||r.bimClass||r.ifcGuid||r.ifcNativeProps||r.openings?.length))throw Error('ARRAY3D: seleccioná geometrías simples editables, sin vínculos BIM.');
+ if(args.some(v=>!Number.isFinite(v)))throw Error('ARRAY3D: parámetros numéricos inválidos');
+ const offsets=[];
+ if(mode==='rect'){
+  if(args.length!==6)throw Error('Uso: ARRAY3D nx ny nz dx dy dz (m)');
+  const [nx,ny,nz,dx,dy,dz]=args;
+  if(![nx,ny,nz].every(v=>Number.isInteger(v)&&v>=1&&v<=256)||nx*ny*nz<2||(nx*ny*nz-1)*sources.length>256||[dx,dy,dz].some((v,i)=>Math.abs(v)>10000||([nx,ny,nz][i]>1&&v===0)))throw Error('ARRAY3D: cantidades o separaciones inválidas (máx. 256 copias)');
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if(i||j||k)offsets.push([i*dx,j*dy,k*dz]);
+ }else if(mode==='polar'){
+  if(args.length!==4)throw Error('Uso: ARRAYPOLAR3D n ángulo cx cy (m)');
+  const [n,angle,cx,cy]=args;
+  if(!Number.isInteger(n)||n<2||(n-1)*sources.length>256||Math.abs(angle)>360||angle===0||Math.abs(cx)>10000||Math.abs(cy)>10000)throw Error('ARRAYPOLAR3D: parámetros inválidos (máx. 256 copias)');
+  const step=angle/(Math.abs(angle)===360?n:n-1);
+  for(let i=1;i<n;i++)offsets.push([i*step,cx,cy]);
+ }else throw Error('Tipo de matriz inválido');
+ const result=[];
+ let meshBudget=0;
+ for(const off of offsets)for(const r of sources){
+  const x=r.x??0,y=r.y??0,z=r.z??0,rot=r.rot??0;
+  if(![x,y,z,rot].every(Number.isFinite))throw Error('ARRAY3D: posición de origen inválida');
+  let next;
+  if(mode==='rect')next=[x+off[0],y+off[1],z+off[2],rot];
+  else {const [deg,cx,cy]=off,a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);next=[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c,z,((rot+deg)%360+360)%360];}
+  if(next.some(v=>!Number.isFinite(v))||next.slice(0,3).some(v=>Math.abs(v)>10000))throw Error('ARRAY3D: posición fuera de rango; no se modificó el modelo');
+  meshBudget+=(r.triangles?.length||0)+(r.profilePoints?.length||0)*9;
+  if(meshBudget>1200000)throw Error('ARRAY3D: la matriz excede el límite de geometría');
+  result.push({source:r,x:next[0],y:next[1],z:next[2],rot:next[3]});
+ }
+ return result;
+}
+function cad3dArraySelection(mode,args){
+ try{
+  const sources=selected.map(id=>records.find(r=>r.id===id&&editableRecord(r)));
+  const plan=cad3dArrayPlan(sources,mode,args);
+  const copies=plan.map(p=>{
+   const copy=cad3dCloneRecord(p.source);
+   Object.assign(copy,{x:p.x,y:p.y,z:p.z,rot:p.rot});
+   delete copy.id;
+   return copy;
+  });
+  return cad3dCommitSolids([],copies,(mode==='rect'?'ARRAY3D':'ARRAYPOLAR3D')+' · '+copies.length+' copias independientes');
+ }catch(e){text(e.message);return false;}
+}
 function run3DCommand(){
  var input=root.querySelector('#cad3dCommand'),raw=input.value.trim();input.value='';
+ var arrayCommand=raw.match(/^(ARRAY3D|ARRAYRECT3D|MATRIZ3D|ARRAYPOLAR3D|MATRIZPOLAR3D)(?:\s+(.*))?$/i);
+ if(arrayCommand){
+  const polar=/POLAR/i.test(arrayCommand[1]),args=(arrayCommand[2]||'').trim().split(/[\s;]+/).filter(Boolean);
+  if(args.length!==(polar?4:6)||args.some(v=>!/^[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(v)))return text(polar?'Uso: ARRAYPOLAR3D n ángulo cx cy (m)':'Uso: ARRAY3D nx ny nz dx dy dz (m)');
+  cad3dArraySelection(polar?'polar':'rect',args.map(v=>Number(v.replace(',','.'))));return;
+ }
  var radiusCommand=raw.match(/^(?:RADIO|RADIUS|RRECT|RECTREDONDEADO)\s+(\d+(?:[.,]\d+)?|[.,]\d+)$/i);
  if(radiusCommand){var radius=Number(radiusCommand[1].replace(',','.'));if(!Number.isFinite(radius)||radius<=0||radius>500)return text('Radio inválido');cad3dRoundRectRadius=radius;if(/^(RRECT|RECTREDONDEADO)/i.test(raw))action('roundrect');else text('Radio de esquinas: '+radius+' m');return;}
  var edgeCommand=raw.match(/^(FILLETEDGE|CHAMFEREDGE)(?:\s+([0-9]+(?:[.,][0-9]+)?|[.,][0-9]+))?$/i);
