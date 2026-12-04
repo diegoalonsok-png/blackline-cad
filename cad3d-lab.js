@@ -12127,10 +12127,22 @@ function cad3dEncodeDXF3D(groups){
  out(0,'ENDSEC',0,'EOF');
  return {content:L.join('\n')+'\n',faces,layers:used};
 }
+// Index parts once per export. Preserve the original order and exact owner/opening IDs.
+function cad3dIndexExportParts(groups){
+ const owners=new Map();
+ for(const g of groups){
+  let owner=owners.get(g.owner);
+  if(!owner){owner={all:[],openings:new Map()};owners.set(g.owner,owner);}
+  owner.all.push(g);
+  if(!owner.openings.has(g.opening))owner.openings.set(g.opening,[]);
+  owner.openings.get(g.opening).push(g);
+ }
+ return (id,op)=>{const owner=owners.get(id);return owner?(op===undefined?owner.all:owner.openings.get(op)||[]):[];};
+}
 function exportIFC(){
  if(!T||!records.some(visibleRecord))return text('IFC: no hay geometría 3D visible');
  try{
-  const groups=cad3dCollectParts(200000),of=(id,op)=>groups.filter(g=>g.owner===id&&(op===undefined||g.opening===op));
+  const groups=cad3dCollectParts(200000),of=cad3dIndexExportParts(groups);
   const model={walls:[],slabs:[],others:[],stairs:[]};
   for(const r of records.filter(visibleRecord)){
    const st=r.styleId?(archStyle(r.type,r.styleId)||{}):{},level=r.bimLevel||null,mat=r.ifcMaterial||r.materialId||null;
