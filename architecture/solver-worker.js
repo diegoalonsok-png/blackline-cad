@@ -17,7 +17,7 @@ self.onmessage=async({data})=>{
  const id=data?.id;
  try{
   if(!data.semantic){
-   if(!self.BlacklineArchitectureAI)importScripts('blackline-engine.js?v=20261203-program-counts-v2');
+   if(!self.BlacklineArchitectureAI)importScripts('blackline-engine.js?v=20261204-basic-houses-v1');
    const plan=data.brief?self.BlacklineArchitectureAI.solve(data.brief):self.BlacklineArchitectureAI.run(data.text);
    self.postMessage({id,plan});return;
   }
