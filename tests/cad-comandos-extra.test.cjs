@@ -70,7 +70,7 @@ test('editor wires the commands and loads the module after the core',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const a=html.indexOf('cad-comandos-plus.js'),b=html.indexOf('cad-comandos-extra.js');
  assert.ok(a>0&&b>a,'extra commands load after cad-comandos-plus.js');
- for(const k of ['CONTARBLOQUES','REEMPLAZARBLOQUE','NUMERAR','PROPMASA','TEXTOAMTEXTO'])assert.ok(html.includes(`'${k}'`),k+' listed in command help');
+ for(const k of ['CONTARBLOQUES','NUMERAR','PROPMASA','TEXTOAMTEXTO'])assert.ok(html.includes(`'${k}'`),k+' listed in command help');
 });
 test('CAD3D (~1 MB) is not parsed before the 2D editor opens',()=>{
  const html=fs.readFileSync('index.html','utf8');
@@ -84,4 +84,9 @@ test('social preview image exists with declared size',()=>{
  assert.match(html,/og:image" content="https:\/\/blackline-cad\.org\/assets\/social\/cad2d3d-editor-1200x630\.jpg"/);
  const b=fs.readFileSync('assets/social/cad2d3d-editor-1200x630.jpg');
  assert.equal(b[0],0xff);assert.equal(b[1],0xd8);assert.ok(b.length<200*1024,'preview under 200 KB');
+});
+test('extra commands never override commands the editor already has',()=>{
+ const src=fs.readFileSync('cad-comandos-extra.js','utf8');
+ assert.match(src,/hasOwnProperty\.call\(EXT\.commands,n\)/);
+ assert.doesNotMatch(src,/reg\(\['REEMPLAZARBLOQUE'/);
 });

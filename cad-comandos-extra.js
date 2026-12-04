@@ -1,6 +1,6 @@
 /* CAD2D · Órdenes de productividad para documentación arquitectónica (Dic 2026).
  * Implementación propia; nombres de comandos genéricos de dibujo, en castellano e inglés.
- * Bloques: CONTARBLOQUES / BCOUNT / COUNT, REEMPLAZARBLOQUE / BLOCKREPLACE, BURST (descompone conservando atributos como texto)
+ * Bloques: CONTARBLOQUES / BCOUNT / COUNT, BLOCKREPLACE (alias de CAMBIARBLOQUE), BURST (descompone conservando atributos como texto)
  * Texto:   MAYUSMINUS / TCASE, NUMERAR / TCOUNT, ORIENTARTEXTO / TORIENT, TEXTOAMTEXTO / TXT2MTXT, ALINEARTEXTO / TEXTALIGN
  * Consulta: PROPMASA / MASSPROP (área, perímetro, centroide y límites de contornos cerrados 2D)
  * Alias:   DIMCENTER → marca de centro.
@@ -135,7 +135,8 @@ const selected=()=>{const st=S(),ids=new Set(st.selected);return st.entities.fil
 const texts=()=>selected().filter(e=>e.type==='text'&&!e.attdef&&editable(e));
 function need(list,msg){if(list.length)return true;CORE.toast(msg);CORE.log(msg);return false}
 function done(msg){CORE.updateAll();CORE.log(msg);CORE.toast(msg)}
-function reg(names,fn){for(const n of names)EXT.commands[n]=fn}
+// Nunca reemplaza una orden que el editor ya tenga: solo agrega nombres libres.
+function reg(names,fn){for(const n of names)if(!Object.prototype.hasOwnProperty.call(EXT.commands,n))EXT.commands[n]=fn}
 
 /* CONTARBLOQUES: cuenta referencias por nombre (selección o todo el dibujo) y copia la lista. */
 reg(['CONTARBLOQUES','CONTAR','BCOUNT','COUNT'],()=>{
@@ -150,22 +151,8 @@ reg(['CONTARBLOQUES','CONTAR','BCOUNT','COUNT'],()=>{
  CORE.toast(`${total} bloques · ${rows.length} tipos · lista copiada para pegar en una planilla`);
 });
 
-/* REEMPLAZARBLOQUE: cambia todas las referencias de un bloque por otro, conservando punto, giro y escala. */
-reg(['REEMPLAZARBLOQUE','BLOCKREPLACE','REPLACEBLOCK'],()=>{
- const st=S(),names=Object.keys(st.blocks||{});
- if(names.length<2)return CORE.toast('Se necesitan al menos dos bloques definidos');
- const pre=selected().find(e=>e.type==='blockRef');
- const from=ask('Bloque a reemplazar:',pre?.blockName||'');if(!from)return;
- if(!st.blocks[from])return CORE.toast('No existe el bloque «'+from+'»');
- const to=ask('Reemplazar por el bloque:\n'+names.filter(n=>n!==from).slice(0,25).join(', '),'');if(!to)return;
- if(!st.blocks[to])return CORE.toast('No existe el bloque «'+to+'»');
- if(to===from)return;
- const refs=st.entities.filter(e=>e.type==='blockRef'&&e.blockName===from&&editable(e));
- if(!need(refs,'No hay referencias editables de «'+from+'»'))return;
- CORE.saveHistory();
- for(const e of refs){e.blockName=to;delete e.params;delete e.attrs}
- done(`REEMPLAZARBLOQUE · ${refs.length} × «${from}» → «${to}»`);
-});
+/* BLOCKREPLACE: alias de la orden existente CAMBIARBLOQUE (sustitución con vista previa). */
+reg(['BLOCKREPLACE'],()=>CORE.command('CAMBIARBLOQUE'));
 
 /* BURST: descompone bloques y deja los atributos visibles como texto. */
 reg(['BURST','DESCOMPONERATRIB'],()=>{
@@ -270,5 +257,5 @@ reg(['PROPMASA','MASSPROP','PROPIEDADESAREA'],()=>{
 /* Alias de marca de centro. */
 reg(['DIMCENTER','MARCACENTROCOTA'],()=>CORE.command('CENTERMARK'));
 
-window.CAD2D_EXTRA=Object.freeze({commands:['CONTARBLOQUES','REEMPLAZARBLOQUE','BURST','MAYUSMINUS','NUMERAR','ORIENTARTEXTO','TEXTOAMTEXTO','ALINEARTEXTO','PROPMASA','DIMCENTER']});
+window.CAD2D_EXTRA=Object.freeze({commands:['CONTARBLOQUES','BLOCKREPLACE','BURST','MAYUSMINUS','NUMERAR','ORIENTARTEXTO','TEXTOAMTEXTO','ALINEARTEXTO','PROPMASA','DIMCENTER']});
 })();
