@@ -9822,19 +9822,21 @@ function cad3dSectionTo2DNow(opts){
 function cad3dSectionsRefresh(auto){
  var bridge=window.BlacklineCAD3DBridge;
  var list=bridge&&typeof bridge.listSections==='function'?bridge.listSections():[];
- if(!list.length){if(!auto)text('No hay cortes enviados al 2D para actualizar');return 0;}
+ var sched=!!(bridge&&typeof bridge.hasLiveSchedule==='function'&&bridge.hasLiveSchedule());
+ if(!list.length&&!sched){if(!auto)text('No hay cortes ni planillas del 3D en el 2D para actualizar');return 0;}
  if(!T||!modelRoot||!records.length){if(!auto)text('Abrí el modelo 3D para actualizar los cortes');return 0;}
  var n=0;list.forEach(function(s){var r=cad3dSectionTo2D({section:s,quiet:true});if(r&&r.count)n++;});
- text(n+' de '+list.length+' cortes actualizados en el 2D'+(auto?' (automático)':''));
+ var sOk=sched&&cad3dScheduleTo2D({quiet:true});
+ text((list.length?n+' de '+list.length+' cortes':'')+(list.length&&sched?' y ':'')+(sched?(sOk?'planilla de aberturas':'planilla sin aberturas'):'')+' actualizados en el 2D'+(auto?' (automático)':''));
  cad3dSectionsStale=false;return n;
 }
 var cad3dSectionsStale=false,cad3dSectionsAutoTimer=0,cad3dSectionsAuto=false;
 try{cad3dSectionsAuto=localStorage.getItem('blackline-cad3d-live-sections-v1')==='on';}catch(_e){}
 function cad3dSectionsModelChanged(){
  var bridge=window.BlacklineCAD3DBridge;
- if(!bridge||typeof bridge.listSections!=='function'||!bridge.listSections().length)return;
+ if(!bridge||typeof bridge.listSections!=='function'||!(bridge.listSections().length||(bridge.hasLiveSchedule&&bridge.hasLiveSchedule())))return;
  if(cad3dSectionsAuto){clearTimeout(cad3dSectionsAutoTimer);cad3dSectionsAutoTimer=setTimeout(function(){cad3dSectionsRefresh(true);},1200);return;}
- if(!cad3dSectionsStale){cad3dSectionsStale=true;text('El modelo cambió: los cortes del 2D quedaron desactualizados · ACTUALIZARCORTES');}
+ if(!cad3dSectionsStale){cad3dSectionsStale=true;text('El modelo cambió: cortes y planillas del 2D quedaron desactualizados · ACTUALIZARCORTES');}
 }
 /* Planilla de aberturas del modelo 3D (puertas y ventanas en muros y losas), enviada al 2D con alto y antepecho. */
 function cad3dBimLevelValue(name,elevation){
@@ -10015,7 +10017,8 @@ function cad3dBimInventory(format='csv'){
  const blob=new Blob([content],{type:format==='json'?'application/json':'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='CAD2D3D-BIM-3D.'+format;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);text('BIM3D · '+out.length+' registros exportados; MASSPROP para volúmenes y superficies');
 }
 
-function cad3dScheduleTo2D(){
+function cad3dScheduleTo2D(opts){
+ opts=opts||{};
  var bridge=window.BlacklineCAD3DBridge;
  if(!bridge||typeof bridge.addSchedule!=='function')return text('Puente con el 2D no disponible: recargá la página');
  var items=[];
@@ -10024,9 +10027,10 @@ function cad3dScheduleTo2D(){
   var st=archStyle(o.kind,o.styleId);
   items.push({t:o.kind==='door'?'P':'V',w:Number(o.w)||0,h:Number(o.h)||Number(o.d)||0,sill:o.kind==='window'?Number(o.sill)||0:0,desc:st&&st.name?st.name:(o.kind==='door'?'Puerta':'Ventana')});
  });});
- if(!items.length)return text('El modelo no tiene puertas ni ventanas para la planilla');
+ if(!items.length){if(!opts.quiet)text('El modelo no tiene puertas ni ventanas para la planilla');return null;}
  var res=bridge.addSchedule({items:items});
- text((res&&res.count?res.count:items.length)+' abertura(s) enviadas al plano 2D como planilla (cerrá el 3D para verla)');
+ if(opts.quiet)return res;
+ text((res&&res.replaced?'Planilla actualizada en su lugar · ':'')+(res&&res.count?res.count:items.length)+' abertura(s) enviadas al plano 2D como planilla (cerrá el 3D para verla)');
  return res;
 }
 function cad3dSectionSetup(){

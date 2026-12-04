@@ -24,3 +24,12 @@ test('refresh is reachable from 3D, 2D command line and panel; live mode is opt-
  assert.match(lab,/try\{cad3dSectionsModelChanged\(\);\}catch\(_e\)\{\}/);
  assert.doesNotThrow(()=>new Function(lab));
 });
+test('opening schedule from 3D is live: replaced in place in one undo step',()=>{
+ const tab=fs.readFileSync('cad-tablas.js','utf8');
+ assert.match(tab,/const KEY='openings3d',prev=S\(\)\.entities\.filter\(e=>e\.schedule3d\?\.key===KEY\)/);
+ assert.match(tab,/function commit\(list,label,replaceIds\)\{\n if\(!list\.length\)return \[\];\n const st=S\(\);CORE\.saveHistory\(\);/);
+ assert.match(tab,/if\(replaceIds&&replaceIds\.size\)st\.entities=st\.entities\.filter/);
+ assert.match(lab,/var sOk=sched&&cad3dScheduleTo2D\(\{quiet:true\}\)/);
+ assert.match(html,/hasLiveSchedule:\(\)=>!!window\.CAD2D_TABLES\?\.hasLiveSchedule\?\.\(\)/);
+ assert.doesNotThrow(()=>new Function(tab));
+});
