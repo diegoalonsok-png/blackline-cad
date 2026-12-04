@@ -1035,7 +1035,9 @@ function collectiveCabins(spec){
 // NFKC normalizes m² to m2 before this helper. Capture the complete number
 // (including an invalid sign/range) rather than losing an explicit area.
 function houseAreaTargets(s){
- return [...s.matchAll(/(?<![\w.,])(-?\d+(?:[.,]\d+)?)\s*(?:m(?:ts?)?\s*\^?\s*2|metros? cuadrados?|square (?:meters?|metres?)|sq\.?\s*m(?:eters?|etres?)?)\b/g)].map(m=>num(m[1]));
+ const matches=[...s.matchAll(/(?<![\w.,])(-?\d+(?:[.,]\d+)?)\s*(?:m(?:ts?)?\s*\^?\s*2|metros? cuadrados?|square (?:meters?|metres?)|sq\.?\s*m(?:eters?|etres?)?)\b/g)];
+ for(const m of matches)if(/\b\d+(?:[.,]\d+)?\s+(?:o|or)\s*$/.test(s.slice(0,m.index)))throw Error('Superficies explícitas contradictorias o ambiguas; indicá una sola superficie total.');
+ return matches.map(m=>num(m[1]));
 }
 function houseBrief(raw){
  let s=internationalText(raw).replace(/[+;]/g,',').replace(/\s+/g,' ');
