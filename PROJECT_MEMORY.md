@@ -140,3 +140,7 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - assets/cad-command-reference.js es la fuente única: 287 órdenes (comando, nombres/abreviaturas ES, abreviaturas EN, atajo, categoría, qué hace) y 33 atajos. scripts/build-command-reference.cjs genera la tabla A–Z estática de manual-comandos.html entre marcadores CMD-REF (indexable, imprimible, búsqueda sin tildes y filtro por categoría). Las fichas con ejemplo existentes se conservan debajo.
 - tests/command-reference.test.cjs exige orden alfabético, descripción, que cada nombre exista en el código del editor (no se documentan órdenes inventadas), que la página esté regenerada y que los atajos sean solo los que el teclado maneja (Ctrl+2/3/8 y Ctrl+Shift+C/V siguen pendientes).
 - Al agregar una orden: sumarla al archivo de referencia y correr node scripts/build-command-reference.cjs.
+
+## 2026-12-04 — Página BIM existente ampliada (sin duplicar)
+- No se creó página nueva: cad-2d-3d-online (ES) y online-2d-3d-cad (EN) suman «Qué hace hoy el BIM» (10 funciones con su comando), clases IFC4 exportadas, límites actuales y la matriz DWG/DXF en lenguaje llano. tests/bim-landing.test.cjs exige que cada comando y clase IFC citados existan en el código.
+- Hallazgo de uso: en el 3D, la paleta «Parametric 3D Gallery» abierta tapa el menú Import y bloquea el clic en «Build BIM from CAD2D». Pendiente de corregir.
