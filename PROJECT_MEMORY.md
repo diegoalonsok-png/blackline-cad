@@ -105,3 +105,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Integración: PR #418 fusionado 3176ea5 después de 1163 pruebas aprobadas, 0 fallos, 2 omitidas. PR #419 aprobó 1149 pruebas, 0 fallos, 2 omitidas sobre base anterior; se trasladaron sus dos funciones y cuatro pruebas sin cambios al main actual, conservando recaptura y ArqAssist. CI combinado pendiente; algunas verificaciones especializadas se cancelaron en ambas ramas.
 
 - Mejora adicional IFC4: índice de piezas por propietario y abertura en una sola pasada; conserva orden e IDs, evita filtrar toda la escena por cada elemento. Dos pruebas adicionales: equivalencia con filtro y 10.000 grupos sintéticos. No se mide todavía la aceleración de exportación completa en navegador.
+
+## 2026-12-03 — ArqAssist: cantidades explícitas de programa
+- PR #420 fusionado 080b1e4 después de 1169 aprobadas, 0 fallos, 2 omitidas y siete workflows exitosos. Sin comprobación de producción.
+- El generador residencial por superficie respeta 1–5 variantes solicitadas (antes siempre tres cuando se pedían alternativas); mantiene tres por defecto para alternativas sin cantidad. Rechaza cantidades contradictorias, fraccionarias o alternativas ambiguas de dormitorios, baños y variantes. Se preserva el solver existente; no se garantiza que todas las variantes sean morfológicamente diferentes ni que todas ajusten superficie: el ajuste sigue midiendo v0.
+- 21 pruebas de regresión y caché del worker actualizado. CI pendiente. No hay entrenamiento PyTorch ni cambio de geometría del solver en esta revisión.
