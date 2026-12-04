@@ -1233,9 +1233,39 @@ function colloquialServiceHouse(raw){
  plan.assumptions.push(baths+' baños completos más un baño de servicio. Cocina y medidas no indicadas propuestas.');
  return plan;
 }
+// Basic residential requests: complete missing data only, never discard unknown constraints.
+function basicResidential(raw){
+ let s=internationalText(raw).replace(/\bhabitacionen\b/g,'habitaciones').replace(/\b(?:piezas|cuartos)\b/g,'habitaciones').replace(/\bcon(?=\d)/g,'con ').replace(/(\d)(?=(?:banos?|habitaciones?|dormitorios?)\b)/g,'$1 ').replace(/\b(habitaciones?|dormitorios?)\s+d\s+(?=\d)/g,'$1 de ').replace(/\b(?:comedor living|living comedor|living-comedor)\b/g,'living').trim();
+ const head=s.match(/^(?:(?:realizar|hacer|haceme|hacerme|dibujar|dibujame|crear|generar|proyectar|armar|armame|quiero|necesito|disenar|disename)\s+)(?:una?\s+)?(?:planta de (?:una?\s+)?)?(?:casa|vivienda|departamento|depto)\b/);
+ const direct=head||s.match(/^(?:casa|vivienda|departamento|depto)\b(?=\s+con\s+)/);
+ if(!direct)return null;
+ let tail=s.slice(direct[0].length).trim().replace(/[.!]$/,'').trim().replace(/^con\s+/,'');
+ const spec={kind:'compound_house',variants:1,extended:true,bedrooms:2,baths:1,suites:0,bedroomSize:[4,3],bathSize:[2.4,2.6],kitchenSize:[3.2,3],livingSize:[5,6],service:false,serviceSize:[1.5,2],explicitServiceExtra:true};
+ const defaults=new Set(['dormitorios','baños','cocina','living']);const seen=new Set();
+ const parts=tail?tail.split(/\s*(?:[+;]|\s+y\s+|,\s+(?=[a-z\d]))\s*/):[];
+ for(const part of parts){
+  const m=part.match(/^(?:(\d+|un|una|uno|dos|tres|cuatro|cinco|seis)\s+)?(habitaciones?|dormitorios?|banos? de servicio|banos?|cocina|living|comedor)(?:\s+(?:de\s+)?(\d+(?:[.,]\d+)?)\s*(?:x|×|por)\s*(\d+(?:[.,]\d+)?)\s*(?:m|mts|metros)?)?$/);
+  if(!m)return null;
+  const noun=m[2],kind=/^(habitacion|dormitorio)/.test(noun)?'dormitorios':noun.includes('servicio')?'servicio':noun.startsWith('bano')?'baños':noun==='cocina'?'cocina':'living';
+  if(seen.has(kind))return null;seen.add(kind);
+  const n=m[1]?(numberWords[m[1]]??Number(m[1])):1;
+  if(!Number.isInteger(n)||n<1||n>6||(!['dormitorios','baños'].includes(kind)&&n!==1))return null;
+  if(!m[1]&&/^(habitaciones|dormitorios|banos)$/.test(noun))return null;
+  const size=m[3]?[num(m[3]),num(m[4])]:null;
+  if(size&&!size.every(v=>Number.isFinite(v)&&v>=1.2&&v<=15))throw Error('Medidas fuera de rango; no se modificarán.');
+  if(kind==='dormitorios'){spec.bedrooms=n;if(size)spec.bedroomSize=size;}
+  if(kind==='baños'){spec.baths=n;if(size)spec.bathSize=size;}
+  if(kind==='servicio'){spec.service=true;if(size)spec.serviceSize=size;}
+  if(kind==='cocina'&&size)spec.kitchenSize=size;
+  if(kind==='living'&&size)spec.livingSize=size;
+  if(size)defaults.delete(kind);
+ }
+ const plan=compoundPlan(spec);plan.assumptions.push('Programa preliminar: cantidades omitidas y dimensiones no indicadas propuestas por ArqAssist. '+[...defaults].join(', ')+'. Sin verificación del terreno ni normativa.');
+ return plan;
+}
 function run(raw){
  if(typeof raw!=='string'||raw.length>4000)throw Error('Instrucción inválida.');
- {const colloquial=colloquialServiceHouse(raw);if(colloquial)return colloquial;const row=lastSuiteRow(raw);if(row)return row;const mixed=mixedHouse(raw);if(mixed)return mixed;const h=houseBrief(raw);if(h)return houseByArea(h);}
+ {const colloquial=colloquialServiceHouse(raw);if(colloquial)return colloquial;const basic=basicResidential(raw);if(basic)return basic;const row=lastSuiteRow(raw);if(row)return row;const mixed=mixedHouse(raw);if(mixed)return mixed;const h=houseBrief(raw);if(h)return houseByArea(h);}
  const pool=poolInstruction(raw);if(pool)return solvePool(pool);
  const parking=parkingInstruction(raw);if(parking)return solveParking(parking);
  const battery=sanitaryBatteryInstruction(raw);if(battery)return collectiveCabins(battery);

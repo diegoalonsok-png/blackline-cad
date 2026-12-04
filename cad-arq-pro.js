@@ -1038,7 +1038,7 @@ function solveGeometry(text,brief=null,semantic=false){
  if(arqPending)return Promise.reject(Error('Architecture engine is busy.'));
  if(!brief&&!text.trim())return Promise.reject(Error('Enter an architectural instruction.'));
  clearTimeout(arqIdle);
- if(!arqWorker)arqWorker=new Worker('architecture/solver-worker.js?v=20261203-program-counts-v2');
+ if(!arqWorker)arqWorker=new Worker('architecture/solver-worker.js?v=20261204-basic-houses-v1');
  const worker=arqWorker,id=++arqSeq;
  return new Promise((resolve,reject)=>{
   const done=(err,value,terminate=false)=>{clearTimeout(timeout);arqPending=null;worker.onmessage=worker.onerror=null;
@@ -1954,7 +1954,9 @@ function arqHouseDesignRequest(raw){
  if(/\b(?:ejemplos?|referencias?|fotos?|imagenes?|jpg|png|galeria|catalogo|ver plantas|mostrame|mostrar|buscar|busca|modelos?)\b/.test(q))return false;
  const bed=/\b(?:\d+|un|una|dos|tres|cuatro|cinco|seis)\s*(?:hab\w*|dorm\w*|cuartos?|ambientes?)\b/.test(q)||/\b(?:habitacion|dormitorio)/.test(q);
  const program=(/\bban/.test(q)?1:0)+(/\bcocina/.test(q)?1:0)+(/\b(?:living|estar|comedor)\b/.test(q)?1:0);
- return bed&&program>=2;
+ const create=/\b(?:hacer|haceme|hacerme|realizar|dibujar|dibujame|crear|generar|proyectar|armar|armame|disenar|disename|draw|design|generate|create)\b/.test(q);
+ const residential=/\b(?:con|with)\b/.test(q);
+ return create||(bed&&(program>=1||residential))||(residential&&program>=1);
 }
 function arqLinkedRoomRequest(raw){
  const q=String(raw||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
