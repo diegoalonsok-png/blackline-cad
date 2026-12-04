@@ -1,0 +1,10 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const s=fs.readFileSync(path.join(__dirname,'../cad3d-lab.js'),'utf8');
+const extract=(name,next)=>s.slice(s.indexOf('function '+name+'('),s.indexOf('function '+next+'('));
+const {rect,resize}=new Function(extract('cad3dWindowRect','cad3dApplyWindowRect')+extract('cad3dResizeRect','beginResize')+'return {rect:cad3dWindowRect,resize:cad3dResizeRect}')();
+const r={left:200,top:100,width:700,height:500};
+test('window may leave the upper-left corner',()=>{assert.deepEqual(rect(r,1400,900),r);assert.equal(rect({...r,left:-2000,top:2000},1400,900).left,-620);assert.equal(rect({...r,top:2000},1400,900).top,864);});
+test('eight resize directions preserve opposite edges for ordinary in-view windows',()=>{for(const d of ['n','s','e','w','ne','nw','se','sw']){const a=resize(r,d,30,20,1400,900);assert.equal(a.left,d.includes('w')?230:200);assert.equal(a.top,d.includes('n')?120:100);assert.equal(a.width,700+(d.includes('e')?30:d.includes('w')?-30:0));assert.equal(a.height,500+(d.includes('s')?20:d.includes('n')?-20:0));}});
+test('small screen bounds and minimum sizes',()=>{assert.deepEqual(rect(r,320,240),{left:200,top:100,width:320,height:240});const a=resize(r,'se',-1000,-1000,1400,900);assert.equal(a.width,360);assert.equal(a.height,250);});
+test('window placement and centering wired to controls',()=>{assert.match(s,/data-window-center/);assert.match(s,/blackline\.cad3d\.window\.v1/);assert.match(s,/cad3dRestoreWindow\(\);showArchPalette/);assert.match(s,/addEventListener\('dblclick',e=>\{if\(!e.target.closest\('button'\)\)\)toggleMaximize/);});
