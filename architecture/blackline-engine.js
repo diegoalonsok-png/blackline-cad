@@ -1155,7 +1155,12 @@ function houseByArea(h){
    const note='Variantes fuera de tolerancia de superficie (±5%): '+outside.map(f=>f.variant+' '+Math.round(f.relativeError*100)+'%').join(', ')+'.';
    plan.assumptions.push(note);plan.warning=(plan.warning||'APROXIMACIÓN:')+' '+note;
   }
-  if(!plan.areaFit.withinTolerance){const note='NO AJUSTA a la superficie solicitada: diferencia '+Math.round(error*100)+'%. Revisar programa o superficie antes de utilizar.';plan.assumptions.push(note);plan.warning=(plan.warning||'APROXIMACIÓN:')+' '+note;}
+  if(!plan.areaFit.withinTolerance){
+   const suggestedArea=Math.ceil(area);
+   plan.areaFit.feedback={kind:error>0?'target-too-small-for-proposal':'target-too-large-for-proposal',suggestedArea,requestedArea:h.target,bedrooms:h.bedrooms,bathrooms:h.baths,programPreserved:true,requiresReview:true};
+   const note='NO AJUSTA a la superficie solicitada: '+h.target+' m² solicitados, '+Math.round(area*100)/100+' m² estimados ('+Math.round(error*100)+'%). Con esta distribución, considerar aproximadamente '+suggestedArea+' m² o revisar el programa. No se redujo la cantidad de ambientes. No constituye una superficie mínima normativa.';
+   plan.assumptions.push(note);plan.warning=(plan.warning||'APROXIMACIÓN:')+' '+note;
+  }
  }
  if(h.integrated)plan.assumptions.push('Cocina integrada al estar: equipamiento de cocina y mobiliario social en un ambiente sin muro separador.');
  if(h.baths===2)plan.assumptions.push('Dos baños: baño principal y baño de servicio.');else if(h.baths>2)plan.assumptions.push(h.baths+' baños completos con acceso común; sin suites privadas solicitadas.');
