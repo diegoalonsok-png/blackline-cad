@@ -1140,6 +1140,57 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
 #blacklineBlockGallery #blCards button svg g[stroke] { stroke:var(--cad-gallery-ink)!important; }
 #blacklineBlockGallery #blCards button svg :is(path,line,rect,polyline,polygon,circle,ellipse) { stroke:var(--cad-gallery-ink)!important; }
 </style>
+<style id="cad-header-status-readable">
+/* Desktop header and status sizing are independent of the ribbon size preference.
+   Keep the seven layout tracks and every existing command/handler. */
+@media(min-width:1100px){
+ .app.blackline-modern:has(> #cadTextToolbar){
+  --bl-header-h:66px;--bl-tabs-h:42px;--cad-status-h:44px;
+  --cad-header-visible:var(--bl-header-h);--cad-tabs-visible:var(--bl-tabs-h);
+  --cad-ribbon-visible:var(--ribbon-row-height,var(--bl-ribbon-h,var(--ribbon-height,67px)));
+  --cad-text-visible:0px;--cad-command-visible:64px;
+ }
+ .app.blackline-modern:has(> #cadTextToolbar).cad-text-active{--cad-text-visible:42px}
+ .app.blackline-modern:has(> #cadTextToolbar).cad-hide-ribbon,
+ .app.blackline-modern:has(> #cadTextToolbar).ribbon-undocked{--cad-ribbon-visible:0px}
+ .app.blackline-modern:has(> #cadTextToolbar).cad-focus{--cad-tabs-visible:0px;--cad-ribbon-visible:0px;--cad-text-visible:0px}
+ .app.blackline-modern:has(> #cadTextToolbar).cad-hide-cmd{--cad-command-visible:0px}
+ .app.blackline-modern:has(> #cadTextToolbar):is(.cad-focus,:not(.cad-focus)):is(.cad-hide-ribbon,:not(.cad-hide-ribbon)):is(.ribbon-undocked,:not(.ribbon-undocked)):is(.cad-text-active,:not(.cad-text-active)):is(.cad-hide-cmd,:not(.cad-hide-cmd)){
+  grid-template-rows:var(--cad-header-visible) var(--cad-tabs-visible) var(--cad-ribbon-visible) var(--cad-text-visible) minmax(0,1fr) var(--cad-command-visible) var(--cad-status-h)!important;
+ }
+ .app.blackline-modern:has(> #cadTextToolbar)>.brandbar{
+  height:var(--bl-header-h)!important;min-height:var(--bl-header-h)!important;align-items:center!important;
+ }
+ .app.blackline-modern:has(> #cadTextToolbar)>.tabbar{
+  height:var(--bl-tabs-h)!important;min-height:var(--bl-tabs-h)!important;align-items:center!important;padding:2px 12px!important;
+ }
+ .app.blackline-modern .brandbar .brand{font-size:21px!important}
+ .app.blackline-modern .brandbar .mark{width:44px!important;height:44px!important;min-width:44px!important}
+ .app.blackline-modern .brandbar .cad-header-undo-redo button{width:41px;height:41px}
+ .app.blackline-modern .brandbar .cad-header-undo-redo button svg{width:25px;height:25px}
+ .app.blackline-modern .brandbar :is(.btn,button.cad-drawing-name,select),.app.blackline-modern:not(.bl-light) .brandbar .btn,.app.blackline-modern .cad-workspace-controls .btn{
+  font-size:14px!important;min-height:40px!important;padding:6px 10px!important;flex-shrink:0!important;white-space:nowrap;
+ }
+ .app.blackline-modern .brandbar .filename{max-width:250px!important}
+ .app.blackline-modern .brandbar label[for="cadAliasLanguage"]{font-size:13px!important}
+ .app.blackline-modern .brandbar > #cadAppearanceControls #blThemeToggle,
+ .app.blackline-modern .brandbar > #cadAppearanceControls #cadLexiconBackgroundBtn{min-height:42px!important;font-size:14px!important}
+ .app.blackline-modern .brandbar > #cadAppearanceControls #blThemeToggle{width:44px!important;min-width:44px!important;font-size:22px!important}
+ .app.blackline-modern #tabs .tab,.app.blackline-modern:not(.bl-light) #tabs .tab.active{
+  font-size:14px!important;height:35px!important;min-height:35px!important;line-height:22px!important;padding:4px 13px!important;
+ }
+ .app.blackline-modern #tabs #blToolStatus{font-size:12px!important;min-height:34px}
+ .app.blackline-modern>.status{padding:3px 7px!important;gap:4px!important;align-items:center!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin}
+ .app.blackline-modern>.status button{
+  font-size:12px!important;min-height:31px!important;height:31px!important;padding:4px 8px!important;line-height:18px!important;flex:0 0 auto!important;white-space:nowrap;
+ }
+ .app.blackline-modern>.status button.cad-status-arrow{min-width:22px!important;padding:4px 4px!important}
+ .app.blackline-modern>.status .coords{min-width:170px!important;font-size:13px!important}
+ .app.blackline-modern>.status .cad-snap-live{font-size:12px!important}
+ .app.blackline-modern .canvas-bottom button,.app.blackline-modern #cadSpaceTabs button{font-size:12px!important;min-height:29px!important;padding:4px 11px!important}
+ .app.blackline-modern .cmd #runCommand{font-size:16px!important;min-height:32px!important}
+}
+</style>
 </head>
 <body>
 <div class="app">
