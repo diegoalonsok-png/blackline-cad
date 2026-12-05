@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-const begin=html.indexOf('function openCadContextMenu(x,y,worldPoint){');
+const begin=html.indexOf('function openCadContextMenu(x,y,worldPoint,dockRight=false){');
 const end=html.indexOf('menu.replaceChildren();',begin);
 assert.ok(begin>=0&&end>begin,'the production context-menu builder is present');
 const menu=html.slice(begin,end);

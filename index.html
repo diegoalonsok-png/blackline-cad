@@ -279,6 +279,9 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
 .panel-title{padding:6px 9px}
 #cadContextMenu{max-height:calc(100vh - 16px);overflow-y:auto;position:fixed;z-index:999;background:#202428;border:1px solid #515962;box-shadow:0 12px 32px #000b;border-radius:7px;min-width:200px;padding:5px;display:none;color:#e4e8eb;font:12px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
 #cadContextMenu.open{display:block}
+#cadContextMenu.cad-context-right{width:246px;min-width:0;overscroll-behavior:contain}
+#cadContextMenu.cad-context-right button{min-height:30px;padding:6px 10px}
+#cadContextMenu.cad-context-right .context-title{position:sticky;top:-5px;background:#202428;z-index:1}
 #cadCmdSuggest{position:absolute;left:90px;bottom:calc(100% + 6px);z-index:200;min-width:320px;max-width:560px;background:#0f171d;border:1px solid #3d5361;border-radius:9px;box-shadow:0 -8px 24px rgba(0,0,0,.35);padding:4px;display:grid;gap:2px}
 #cadCmdSuggest[hidden]{display:none}
 .app .cmd .command-row{overflow:visible!important}
@@ -1139,6 +1142,57 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
 #blacklineBlockGallery #blCards button svg { color:var(--cad-gallery-ink)!important; }
 #blacklineBlockGallery #blCards button svg g[stroke] { stroke:var(--cad-gallery-ink)!important; }
 #blacklineBlockGallery #blCards button svg :is(path,line,rect,polyline,polygon,circle,ellipse) { stroke:var(--cad-gallery-ink)!important; }
+</style>
+<style id="cad-header-status-readable">
+/* Desktop header and status sizing are independent of the ribbon size preference.
+   Keep the seven layout tracks and every existing command/handler. */
+@media(min-width:1100px){
+ .app.blackline-modern:has(> #cadTextToolbar){
+  --bl-header-h:66px;--bl-tabs-h:42px;--cad-status-h:44px;
+  --cad-header-visible:var(--bl-header-h);--cad-tabs-visible:var(--bl-tabs-h);
+  --cad-ribbon-visible:var(--ribbon-row-height,var(--bl-ribbon-h,var(--ribbon-height,67px)));
+  --cad-text-visible:0px;--cad-command-visible:64px;
+ }
+ .app.blackline-modern:has(> #cadTextToolbar).cad-text-active{--cad-text-visible:42px}
+ .app.blackline-modern:has(> #cadTextToolbar).cad-hide-ribbon,
+ .app.blackline-modern:has(> #cadTextToolbar).ribbon-undocked{--cad-ribbon-visible:0px}
+ .app.blackline-modern:has(> #cadTextToolbar).cad-focus{--cad-tabs-visible:0px;--cad-ribbon-visible:0px;--cad-text-visible:0px}
+ .app.blackline-modern:has(> #cadTextToolbar).cad-hide-cmd{--cad-command-visible:0px}
+ .app.blackline-modern:has(> #cadTextToolbar):is(.cad-focus,:not(.cad-focus)):is(.cad-hide-ribbon,:not(.cad-hide-ribbon)):is(.ribbon-undocked,:not(.ribbon-undocked)):is(.cad-text-active,:not(.cad-text-active)):is(.cad-hide-cmd,:not(.cad-hide-cmd)){
+  grid-template-rows:var(--cad-header-visible) var(--cad-tabs-visible) var(--cad-ribbon-visible) var(--cad-text-visible) minmax(0,1fr) var(--cad-command-visible) var(--cad-status-h)!important;
+ }
+ .app.blackline-modern:has(> #cadTextToolbar)>.brandbar{
+  height:var(--bl-header-h)!important;min-height:var(--bl-header-h)!important;align-items:center!important;
+ }
+ .app.blackline-modern:has(> #cadTextToolbar)>.tabbar{
+  height:var(--bl-tabs-h)!important;min-height:var(--bl-tabs-h)!important;align-items:center!important;padding:2px 12px!important;
+ }
+ .app.blackline-modern .brandbar .brand{font-size:21px!important}
+ .app.blackline-modern .brandbar .mark{width:44px!important;height:44px!important;min-width:44px!important}
+ .app.blackline-modern .brandbar .cad-header-undo-redo button{width:41px;height:41px}
+ .app.blackline-modern .brandbar .cad-header-undo-redo button svg{width:25px;height:25px}
+ .app.blackline-modern .brandbar :is(.btn,button.cad-drawing-name,select),.app.blackline-modern:not(.bl-light) .brandbar .btn,.app.blackline-modern .cad-workspace-controls .btn{
+  font-size:14px!important;min-height:40px!important;padding:6px 10px!important;flex-shrink:0!important;white-space:nowrap;
+ }
+ .app.blackline-modern .brandbar .filename{max-width:250px!important}
+ .app.blackline-modern .brandbar label[for="cadAliasLanguage"]{font-size:13px!important}
+ .app.blackline-modern .brandbar > #cadAppearanceControls #blThemeToggle,
+ .app.blackline-modern .brandbar > #cadAppearanceControls #cadLexiconBackgroundBtn{min-height:42px!important;font-size:14px!important}
+ .app.blackline-modern .brandbar > #cadAppearanceControls #blThemeToggle{width:44px!important;min-width:44px!important;font-size:22px!important}
+ .app.blackline-modern #tabs .tab,.app.blackline-modern:not(.bl-light) #tabs .tab.active{
+  font-size:14px!important;height:35px!important;min-height:35px!important;line-height:22px!important;padding:4px 13px!important;
+ }
+ .app.blackline-modern #tabs #blToolStatus{font-size:12px!important;min-height:34px}
+ .app.blackline-modern>.status{padding:3px 7px!important;gap:4px!important;align-items:center!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin}
+ .app.blackline-modern>.status button{
+  font-size:12px!important;min-height:31px!important;height:31px!important;padding:4px 8px!important;line-height:18px!important;flex:0 0 auto!important;white-space:nowrap;
+ }
+ .app.blackline-modern>.status button.cad-status-arrow{min-width:22px!important;padding:4px 4px!important}
+ .app.blackline-modern>.status .coords{min-width:170px!important;font-size:13px!important}
+ .app.blackline-modern>.status .cad-snap-live{font-size:12px!important}
+ .app.blackline-modern .canvas-bottom button,.app.blackline-modern #cadSpaceTabs button{font-size:12px!important;min-height:29px!important;padding:4px 11px!important}
+ .app.blackline-modern .cmd #runCommand{font-size:16px!important;min-height:32px!important}
+}
 </style>
 </head>
 <body>
@@ -6886,6 +6940,7 @@ function cadRightClickEnter(){
 }
 function openCadSnapOverrideMenu(x,y){
  const menu=$('cadContextMenu');
+ menu.classList.remove('cad-context-right');menu.style.width='';menu.style.maxHeight='';
  menu.setAttribute('role','menu');
  menu.replaceChildren();
  const heading=document.createElement('div');heading.className='context-title';
@@ -6916,13 +6971,15 @@ canvas.addEventListener('contextmenu',ev=>{
  // Classic CAD gesture: Shift+right-click opens transient OSNAP choices.
  if(ev.shiftKey){openCadSnapOverrideMenu(ev.clientX,ev.clientY);return}
  const point=world(P(ev.offsetX,ev.offsetY));
- // Preserve Enter for pending typed commands, but prioritize the selection context menu.
- // A previous command must not suppress Properties on a multi-selection.
+ // Idle model space always opens the contextual palette, even without a selection.
+ // Preserve Enter for pending commands and in-progress drafting.
  const pendingInput=Boolean($('command').value.trim()||cad2dLtscalePending||cad2dSavetimePending);
  const hasSelection=state.selected.some(id=>state.entities.some(e=>e.id===id));
  const selectionMenu=hasSelection&&(state.tool==='select'||state.tool==='pan'||state.stage.length===0);
- if(ev.ctrlKey||(!pendingInput&&(selectionMenu||(state.tool==='select'&&(pick(point)||state.entities.some(e=>e.cadUserHidden)))))){
-  openCadContextMenu(ev.clientX,ev.clientY,point);return;
+ const idle=state.tool==='select'||state.tool==='pan';
+ const pendingPick=Boolean(cadBlockBaseJob||state.blockCreatePending||cadSelectionAnchor);
+ if(ev.ctrlKey||(!pendingInput&&!pendingPick&&(idle||selectionMenu))){
+  openCadContextMenu(ev.clientX,ev.clientY,point,true);return;
  }
  cadRightClickEnter();
 });
@@ -10641,8 +10698,17 @@ function cadBlockEditClose(save){
  window.CAD2D_DYNBLOCK?.onClose();
  updateAll();
 }
-function openCadContextMenu(x,y,worldPoint){
+function cadContextChooseBlock(){
+ const menu=$('cadContextMenu'),names=Object.keys(state.blocks||{}).filter(n=>!n.startsWith('__PRUEBA_')).sort((a,b)=>a.localeCompare(b));
+ if(!names.length)return toast(cad2dAliasLanguage==='es'?'BEDIT: no hay bloques en el dibujo':'BEDIT: no block definitions in this drawing');
+ menu.replaceChildren();const heading=document.createElement('div');heading.className='context-title';heading.textContent=cad2dAliasLanguage==='es'?'BEDIT · Elegir bloque':'BEDIT · Choose block';menu.append(heading);
+ for(const name of names){const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=name;b.setAttribute('data-no-cad-translate','');b.onclick=()=>{menu.classList.remove('open');cadEditBlockDefinition(name)};menu.append(b)}
+ menu.classList.add('open');menu.scrollTop=0;
+ const bounds=menu.getBoundingClientRect();menu.style.top=Math.max(4,Math.min(bounds.top,window.innerHeight-bounds.height-6))+'px';
+}
+function openCadContextMenu(x,y,worldPoint,dockRight=false){
  const menu=$('cadContextMenu');menu.setAttribute('role','menu');
+ menu.classList.toggle('cad-context-right',dockRight);menu.style.width='';menu.style.maxHeight='';
  const target=pick(worldPoint);
  // Right click on an unselected drawable makes that object available for contextual editing.
  if(target&&layerFor(target).visible&&!layerFor(target).locked&&!state.selected.length&&state.tool==='select'){
@@ -10655,6 +10721,8 @@ function openCadContextMenu(x,y,worldPoint){
  const selectedText=count===1?state.entities.find(e=>e.id===state.selected[0]&&e.type==='text'):null;
  const selectedDimension=count===1?state.entities.find(e=>e.id===state.selected[0]&&e.type==='dimension'):null;
  const selectedImage=count===1?state.entities.find(e=>e.id===state.selected[0]&&e.type==='image'):null;
+ const selectedPolyline=count===1&&Boolean(selectedEditablePolyline());
+ const selectedLine=count===1&&validEditSelection().some(e=>e.type==='line');
  const item=(label,action,disabled=false)=>({label:window.BlacklineUILanguage?.translate(label,cad2dAliasLanguage)||label,action,disabled});
  const command=(label,name,disabled=false)=>item(label,()=>cad2dExecuteContextCommand(name),disabled);
  // Comandos de contexto específicos para la herramienta activa, sin alterar la geometría.
@@ -10702,6 +10770,8 @@ function openCadContextMenu(x,y,worldPoint){
    command('Simetría · MI','MIRROR'),command('Desfase · O','OFFSET'),
    null,
    ...(blockTarget?[item('Editar bloque · BEDIT',()=>cadEditBlockDefinition(blockTarget.blockName)),item('Exportar bloque · W',()=>cadExportActiveBlock())]:[]),
+   ...(selectedPolyline?[command('Editar polilínea · PEDIT','PEDIT')]:[]),
+   ...(selectedLine?[command('Editar longitud de línea · LENGTHEN','LENGTHEN')]:[]),
    ...(selectedText?[item('Editar texto · ED',()=>{syncTextPanel(selectedText);openCadPaletteByTitle('Text / Typography');})]:[]),
     ...(selectedDimension?[item('Editar texto de cota · DEDIT',()=>editCadDimensionText(selectedDimension))]:[]),
     command('Seleccionar similares','SELECTSIMILAR'),
@@ -10727,6 +10797,10 @@ function openCadContextMenu(x,y,worldPoint){
    ...(cad2dLastCommand?[command('Repetir: '+cad2dLastCommand,cad2dLastCommand),null]:[]),
    command('Línea · L','LINE'),command('Polilínea · PL','PLINE'),
    command('Rectángulo · REC','RECTANGLE'),command('Círculo · C','CIRCLE'),
+   null,
+   item('Editar bloque · BEDIT…',()=>cadContextChooseBlock(),!Object.keys(state.blocks||{}).some(n=>!n.startsWith('__PRUEBA_'))),
+   command('Editar polilínea · PEDIT','PEDIT'),command('Editar longitud de línea · LENGTHEN','LENGTHEN'),
+   command('Mover · M','MOVE'),command('Copiar · CO','COPY'),
    command('Desfase · O','OFFSET'),command('Recortar · TR','TRIM'),
    null,
    item(cad2dAliasLanguage==='es'?'Desocultar todos · UNISOLATEOBJECTS':'Unhide all · UNISOLATEOBJECTS',()=>cadHideObjects(true),!state.entities.some(e=>e.cadUserHidden)),
@@ -10767,11 +10841,20 @@ function openCadContextMenu(x,y,worldPoint){
   button.onclick=()=>{menu.classList.remove('open');action.action()};
   menu.append(button);
  }
- menu.classList.add('open');
+ menu.classList.add('open');menu.scrollTop=0;
  menu.style.left='0px';menu.style.top='0px';
- const bounds=menu.getBoundingClientRect();
- menu.style.left=Math.max(4,Math.min(x,window.innerWidth-bounds.width-6))+'px';
- menu.style.top=Math.max(4,Math.min(y,window.innerHeight-bounds.height-6))+'px';
+ if(dockRight){
+  const area=canvas.getBoundingClientRect();
+  menu.style.width=Math.max(0,Math.min(246,area.width-16,window.innerWidth-12))+'px';
+  menu.style.maxHeight=Math.max(0,Math.min(area.height-16,window.innerHeight-16))+'px';
+  const bounds=menu.getBoundingClientRect();
+  menu.style.left=Math.max(4,Math.min(area.right-bounds.width-8,window.innerWidth-bounds.width-6))+'px';
+  menu.style.top=Math.max(4,Math.min(area.top+8,window.innerHeight-bounds.height-6))+'px';
+ }else{
+  const bounds=menu.getBoundingClientRect();
+  menu.style.left=Math.max(4,Math.min(x,window.innerWidth-bounds.width-6))+'px';
+  menu.style.top=Math.max(4,Math.min(y,window.innerHeight-bounds.height-6))+'px';
+ }
 }
 document.addEventListener('pointerdown',e=>{const menu=$('cadContextMenu');if(menu&&!menu.contains(e.target))menu.classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('cadContextMenu').classList.remove('open')});
@@ -13536,7 +13619,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261125-entourage-v1','cad3d-croquis-studio.js?v=20261202-pigment-v1','cad3d-lab.js?v=20261204-bim-source-beams-v1'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261125-entourage-v1','cad3d-croquis-studio.js?v=20261202-pigment-v1','cad3d-lab.js?v=20261205-render-3mf'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
