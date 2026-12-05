@@ -170,8 +170,36 @@ function summarize(rows){
  for(const r of rows){const key=JSON.stringify([r.level,r.class,r.material]);if(!out.has(key))out.set(key,{level:r.level,class:r.class,material:r.material,count:0,measured:{},totals:{},unmeasured:{}});const g=out.get(key);g.count++;for(const m of metrics){if(typeof r[m]==='number'&&Number.isFinite(r[m])){g.measured[m]=(g.measured[m]||0)+1;if(!g.overflow?.[m]){const next=(g.totals[m]??0)+r[m];if(Number.isFinite(next))g.totals[m]=next;else{g.totals[m]=null;(g.overflow??={})[m]=true;}}}else g.unmeasured[m]=(g.unmeasured[m]||0)+1;}}
  return [...out.values()].sort((a,b)=>a.level.localeCompare(b.level)||a.class.localeCompare(b.class)||a.material.localeCompare(b.material));
 }
+// Project-wide coordination checks. Opening codes identify types; space codes
+// identify individual rooms within a named level. Unknown dimensions are not conflicts.
+function bimCodeIssues(rows){
+ const openings=new Map(),spaces=new Map(),out=new Map();
+ const norm=v=>String(v??'').trim().normalize('NFC').toUpperCase();
+ const mark=(items,issue)=>{for(const r of items){if(!out.has(r))out.set(r,[]);out.get(r).push(issue);}};
+ for(const r of rows){
+  const code=norm(r.code),level=norm(r.level);if(!code)continue;
+  if(['Door','Window'].includes(r.class)){
+   if(!openings.has(code))openings.set(code,[]);openings.get(code).push(r);
+  }else if(r.class==='Space'&&level){
+   const key=JSON.stringify([level,code]);if(!spaces.has(key))spaces.set(key,[]);spaces.get(key).push(r);
+  }
+ }
+ for(const items of openings.values()){
+  const classes=new Set(),materials=new Set();let minW=Infinity,maxW=-Infinity,minH=Infinity,maxH=-Infinity;
+  for(const r of items){
+   classes.add(r.class);const mat=norm(r.material);if(mat)materials.add(mat);
+   const w=pos(r.widthM),h=pos(r.openingHeightM);
+   if(w!==null){minW=Math.min(minW,w);maxW=Math.max(maxW,w);}
+   if(h!==null){minH=Math.min(minH,h);maxH=Math.max(maxH,h);}
+  }
+  if(classes.size>1||materials.size>1||maxW-minW>0.001000000001||maxH-minH>0.001000000001)mark(items,'conflicting-opening-type-code');
+ }
+ for(const items of spaces.values())if(items.length>1)mark(items,'duplicate-space-code-on-level');
+ return out;
+}
 function audit(rows){
- return rows.map(r=>{const issues=[];if(!r.level)issues.push('missing-level');if(!r.material&&r.class!=='Space'&&r.wallLayerStatus!=='matched')issues.push('missing-material');if(r.class==='Wall'&&(!r.heightM||r.quality!=='gross-guide'))issues.push('unmeasured-wall');if(r.quality==='invalid-computed-quantity'||r.quality==='conflicting-wall-metadata'||r.quality==='invalid-wall-guide')issues.push(r.quality);if(['Slab','Roof','Space'].includes(r.class)&&r.footprintM2==null&&r.netFootprintM2==null)issues.push('invalid-or-unsupported-footprint');if(r.class==='Wall'&&r.wallLayerStatus&& !['none','matched'].includes(r.wallLayerStatus))issues.push('wall-layers-'+r.wallLayerStatus);if(['Door','Window'].includes(r.class)){
+ const codeIssues=bimCodeIssues(rows);
+ return rows.map(r=>{const issues=[...(codeIssues.get(r)||[])];if(!r.level)issues.push('missing-level');if(!r.material&&r.class!=='Space'&&r.wallLayerStatus!=='matched')issues.push('missing-material');if(r.class==='Wall'&&(!r.heightM||r.quality!=='gross-guide'))issues.push('unmeasured-wall');if(r.quality==='invalid-computed-quantity'||r.quality==='conflicting-wall-metadata'||r.quality==='invalid-wall-guide')issues.push(r.quality);if(['Slab','Roof','Space'].includes(r.class)&&r.footprintM2==null&&r.netFootprintM2==null)issues.push('invalid-or-unsupported-footprint');if(r.class==='Wall'&&r.wallLayerStatus&& !['none','matched'].includes(r.wallLayerStatus))issues.push('wall-layers-'+r.wallLayerStatus);if(['Door','Window'].includes(r.class)){
  const width=pos(r.widthM),height=pos(r.openingHeightM);
  if(width===null)issues.push('missing-opening-width');
  if(height===null)issues.push('missing-opening-height');
