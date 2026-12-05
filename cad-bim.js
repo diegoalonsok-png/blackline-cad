@@ -228,7 +228,7 @@ function quantityWorkbook(rows,mepRows=[]){
  sheet('Walls',['id','level','code','name','material','lengthM','heightM','grossAreaM2','grossVolumeM3','quality'],rows.filter(r=>r.class==='Wall'))+
  sheet('Openings',['level','class','code','name','material','widthM','heightM','count','openingAreaM2'],scheduleOpenings(rows))+
  sheet('Materials',['level','class','material','basis','unit','part','count','measured','unmeasured','quantity'],scheduleMaterials(rows))+
- sheet('MEP schematic',mepFields.map(f=>f[0]),mepRows)+
+ (mepRows.length?sheet('MEP schematic',mepFields.map(f=>f[0]),mepRows):'')+
  '</Workbook>';
 }
 function summaryCSV(rows){
