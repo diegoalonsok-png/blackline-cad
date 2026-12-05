@@ -11353,9 +11353,10 @@ function checkVisibleShadows(){
  function report(message){output.textContent=message;text(message);}
  if(!renderer||!sunLight||!modelRoot)return report('WebGL unavailable: cannot verify actual cast shadows in compatibility preview.');
  if(!records.some(visibleRecord))return report('Add a Wall or Box before checking shadows.');
- if(!sunSettings.enabled){sunSettings.enabled=true;applySunSettings();}
- var lightWasCasting=sunLight.castShadow;
+ var sunWasEnabled=sunSettings.enabled,lightWasCasting=sunLight.castShadow;
  try{
+  // The diagnostic is a temporary comparison, not a persistent lighting edit.
+  if(!sunWasEnabled){sunSettings.enabled=true;applySunSettings();}
   var source=renderer.domElement;
   var testCanvas=document.createElement('canvas'),w=160,h=100;
   testCanvas.width=w;testCanvas.height=h;
@@ -11380,7 +11381,15 @@ function checkVisibleShadows(){
   report(changed>25?'Visible cast shadows confirmed: '+changed+' changed pixels in sample.':
    'No visible cast shadow detected. Use Iso/3D view, turn On ground and On faces, and select Morning.');
  }catch(err){report('Shadow image comparison unavailable: '+String(err?.message||err));}
- finally{sunLight.castShadow=lightWasCasting;renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);}
+ finally{
+  try{
+   if(sunSettings.enabled!==sunWasEnabled){sunSettings.enabled=sunWasEnabled;applySunSettings();}
+  }finally{
+   sunLight.castShadow=lightWasCasting;
+   renderer.shadowMap.needsUpdate=true;
+   renderer.render(scene,camera);
+  }
+ }
 }
 function verify3DSolids(){
  var supported=new Set(['box','sphere','cylinder','cone','wall','slab','boolean','stair','railing']);
