@@ -33,7 +33,13 @@ test('room set bar routing takes priority without hijacking the gallery',()=>{
  for(const [raw] of cases)assert.equal(match(raw),true,raw);
  for(const raw of ['baños','buscar baños','baños jpg','dormitorio de 3 por 4 con puerta'])assert.equal(match(raw),false,raw);
  assert.match(source,/if\(arqRoomSetRequest\(raw\)\)return \{kind:'draw'\}/);
- assert.match(source,/EXT\.drawArchitectureCommand=async raw=>\{\s*if\(!arqRoomSetRequest\(raw\)(?:&&!arqHouseDesignRequest\(raw\))?\)/);
+ const start=source.indexOf('function arqSimpleHouseArea(raw)'),end=source.indexOf('function arqHouseDesignRequest(raw)',start);
+ assert.ok(start>=0&&end>start);
+ const saved=new Function(source.slice(start,end)+';return arqSavedHouseRequest;')();
+ for(const [raw] of cases)assert.equal(saved(raw),null,raw);
+ assert.equal(saved('insertar bloque de casa de 80 m2'),'Casas de 80 m²');
+ assert.equal(saved('dibujar casa de 80 m2'),null);
+ assert.match(source,/EXT\.drawArchitectureCommand=async raw=>\{\s*const savedHouse=arqSavedHouseRequest\(raw\);if\(savedHouse\)\{arqOpenHouseGallery\(savedHouse\);return;\}\s*if\(!arqRoomSetRequest\(raw\)&&!arqHouseDesignRequest\(raw\)\)/);
 });
 
 
