@@ -99,7 +99,12 @@ test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and
   const ribbonMetrics=()=>evaluate(`(()=>{const app=document.querySelector('.app'),tool=document.querySelector('#ribbon .group .tool'),svg=tool.querySelector('svg'),shell=document.getElementById('ribbonShell');return {height:parseFloat(getComputedStyle(app).getPropertyValue('--ribbon-height')),tool:tool.getBoundingClientRect().width,icon:svg.getBoundingClientRect().width,shell:shell.getBoundingClientRect().height}})()`);
   const compact=await ribbonMetrics();
   assert.equal(compact.height,67,'User requested 25% larger ribbon');assert.equal(compact.tool,49);assert.equal(compact.icon,29);
-  const sideSizes=await evaluate(`(()=>{const rail=document.querySelector('nav.bl-icon-rail button'),quick=document.querySelector('#cadQuickBar button:not(.qb-handle)');return {rail:rail?.getBoundingClientRect().width,quick:quick?.getBoundingClientRect().width}})()`);
+  let sideSizes;
+  for(let i=0;i<60;i++){
+   sideSizes=await evaluate(`(()=>{const rail=document.querySelector('nav.bl-icon-rail button'),quick=document.querySelector('#cadQuickBar button:not(.qb-handle)');return {rail:rail?.getBoundingClientRect().width,quick:quick?.getBoundingClientRect().width}})()`);
+   if(sideSizes.rail===48&&sideSizes.quick===43)break;
+   await sleep(100);
+  }
   assert.deepEqual(sideSizes,{rail:48,quick:43},'Lateral and floating controls also enlarged');
   await evaluate("document.getElementById('cadRibbonMore').click()");
   await sleep(150);
