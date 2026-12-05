@@ -11814,6 +11814,7 @@ function action(a,presetId){
  else if(a==='shot')exportViewPNG();
  else if(a==='sketchSvg')exportSketchSVG();
  else if(a==='obj')exportOBJ();
+ else if(['3mf','3mfout','export3mf'].includes(a))exportMeshExchange('3mf');
  else if(['ply','plyout','exportply'].includes(a))exportMeshExchange('ply');
  else if(['off','offout','exportoff'].includes(a))exportMeshExchange('off');
  else if(['glb','glbout','exportglb'].includes(a))exportMeshExchange('glb');
@@ -12328,10 +12329,34 @@ function exportIFCMesh(){
   text('IFC4 experimental · '+count+' caras · native classes and assigned levels · sin vanos IFC independientes');
  }catch(e){text(e.message||'IFC: exportación interrumpida');}
 }
+// 3MF Core package, stored ZIP entries: no external libraries, explicit millimetres.
+function cad3dEncode3MF(triangles){
+ if(!Array.isArray(triangles)||!triangles.length||triangles.length>120000)throw Error('3MF: cantidad de caras inválida');
+ const pts=[],faces=[],map=new Map();
+ for(const t of triangles){
+  if(!Array.isArray(t)||t.length!==3||t.some(p=>!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite)))throw Error('3MF: coordenada inválida');
+  const ix=t.map(p=>{const q=p.map(v=>v*1000);if(!q.every(Number.isFinite))throw Error('3MF: coordenada fuera de rango');const k=q.join(',');if(!map.has(k)){map.set(k,pts.length);pts.push(q);}return map.get(k);});
+  if(new Set(ix).size!==3)continue;
+  const [a,b,c]=ix.map(i=>pts[i]),u=b.map((v,i)=>v-a[i]),v=c.map((x,i)=>x-a[i]),n=Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]);if(!Number.isFinite(n)||n===0)continue;faces.push(ix);
+ }
+ if(!faces.length)throw Error('3MF: sin caras válidas');
+ const model='<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><object id="1" type="model"><mesh><vertices>'+pts.map(p=>'<vertex x="'+p[0]+'" y="'+p[1]+'" z="'+p[2]+'"/>').join('')+'</vertices><triangles>'+faces.map(f=>'<triangle v1="'+f[0]+'" v2="'+f[1]+'" v3="'+f[2]+'"/>').join('')+'</triangles></mesh></object></resources><build><item objectid="1"/></build></model>';
+ const entries=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'],['_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" Target="/3D/3dmodel.model"/></Relationships>'],['3D/3dmodel.model',model]];
+ const enc=new TextEncoder(),files=entries.map(([n,d])=>({n:enc.encode(n),d:enc.encode(d)}));
+ const crc=b=>{let c=0xffffffff;for(const x of b){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;};
+ const localSize=files.reduce((n,f)=>n+30+f.n.length+f.d.length,0),centralSize=files.reduce((n,f)=>n+46+f.n.length,0),out=new Uint8Array(localSize+centralSize+22),dv=new DataView(out.buffer);
+ const w16=(p,v)=>dv.setUint16(p,v,true),w32=(p,v)=>dv.setUint32(p,v,true);let at=0,ct=localSize;
+ for(const f of files){const sum=crc(f.d);w32(at,0x04034b50);w16(at+4,20);w16(at+12,33);w32(at+14,sum);w32(at+18,f.d.length);w32(at+22,f.d.length);w16(at+26,f.n.length);out.set(f.n,at+30);out.set(f.d,at+30+f.n.length);
+  w32(ct,0x02014b50);w16(ct+4,20);w16(ct+6,20);w16(ct+14,33);w32(ct+16,sum);w32(ct+20,f.d.length);w32(ct+24,f.d.length);w16(ct+28,f.n.length);w32(ct+42,at);out.set(f.n,ct+46);ct+=46+f.n.length;at+=30+f.n.length+f.d.length;
+ }
+ w32(ct,0x06054b50);w16(ct+8,files.length);w16(ct+10,files.length);w32(ct+12,centralSize);w32(ct+16,localSize);
+ return {content:out,faces:faces.length,vertices:pts.length};
+}
 function exportMeshExchange(format){
  if(!records.some(visibleRecord)||!T)return text('No hay geometría 3D visible disponible');
  if(format==='glb'){try{const out=cad3dEncodeGLBScene(cad3dNamedGroups(400000));download('CAD2D3D.glb',out.content,'model/gltf-binary');text('GLB · '+out.nodes+' objetos · '+out.materials+' materiales · '+out.faces+' caras · metros');}catch(e){text('GLB: '+(e.message||e));}return;}
  const triangles=[];try{trianglesWorld(p=>{if(triangles.length>=120000)throw Error('Límite de 120.000 caras');triangles.push(p);});
+ if(format==='3mf'){const out=cad3dEncode3MF(triangles);download('CAD2D3D-model.3mf',out.content,'model/3mf');text('3MF · '+out.faces+' caras · milímetros · solo geometría; verificar malla cerrada antes de imprimir');return;}
  const content=cad3dEncodeMesh(triangles,format);
  download('CAD2D3D-model.'+format,content,format==='glb'?'model/gltf-binary':'text/plain;charset=utf-8');
  text(format.toUpperCase()+' · '+triangles.length+' caras · metros · solo geometría');
