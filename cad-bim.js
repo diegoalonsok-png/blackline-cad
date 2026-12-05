@@ -144,10 +144,42 @@ function scheduleMaterials(rows){
 }
 function scheduleSpaces(rows){return rows.filter(r=>r.class==='Space').map(r=>{const areaM2=r.netFootprintM2??r.footprintM2,heightM=r.heightM;const volumeM3=pos(areaM2)&&pos(heightM)?pos(areaM2*heightM):null;return {id:r.id,entityIds:r.entityIds,level:r.level,code:r.code,name:r.name,areaM2,perimeterM:r.perimeterM??null,heightM,volumeM3,volumeBasis:volumeM3===null?'unmeasured':'constant-height-prism',quality:r.quality};});}
 
+// Read-only schematic MEP takeoff from explicitly named discipline layers.
+// Mixed symbol layers have no reliable route lengths. No network sizing or
+// 3D length is inferred. Layer quantities include hidden layers, as BIM inventory does.
+const mepLayers=Object.freeze({
+ 'P-COLD':['Agua fría / Cold water',true],'P-HOT':['Agua caliente / Hot water',true],
+ 'P-SAN':['Cloacal / Sanitary',true],'P-VENT':['Ventilación sanitaria / Vent',true],
+ 'P-RAIN':['Pluvial / Stormwater',true],'P-GAS':['Gas',true],
+ 'E-POWER':['Fuerza / Power',true],'E-LIGHT':['Iluminación / Lighting',false],
+ 'E-BOARD':['Tableros / Boards',false],'M-HVAC':['Climatización / HVAC',false],
+ 'F-FIRE':['Incendio / Fire',false]
+});
+function mepSchedule(state,unitMm){
+ const k=Number(unitMm)/1000;if(!Number.isFinite(k)||k<=0)throw Error('Invalid MEP units');
+ const out=new Map(),names=new Map((state.layers||[]).map(l=>[l.id,String(l.name??l.id).trim().toUpperCase()]));
+ for(const e of state.entities||[]){
+  if(e.cadHidden||e.xref||(e.type==='blockRef'&&state.blocks?.[e.blockName]?.xref))continue;
+  const layer=names.get(e.layer)??String(e.layer??'').trim().toUpperCase();
+  if(!Object.hasOwn(mepLayers,layer))continue;
+  const [system,linear]=mepLayers[layer],level=str(e.bim?.level),key=JSON.stringify([level,layer]);
+  if(!out.has(key))out.set(key,{level,layer,system,entityCount:0,segmentsMeasured:0,unmeasured:0,planLengthM:null,quality:linear?'schematic-2d-lines':'mixed-symbols-no-length'});
+  const row=out.get(key);row.entityCount++;
+  if(!linear||e.type!=='line'||!pt(e.a)||!pt(e.b)||[e.a,e.b].some(p=>p.z!=null&&p.z!==0)){row.unmeasured++;continue;}
+  const n=Math.hypot(e.b.x-e.a.x,e.b.y-e.a.y)*k;
+  if(!Number.isFinite(n)||n<=0){row.unmeasured++;continue;}
+  row.segmentsMeasured++;
+  if(row.quality!=='overflow'){const next=(row.planLengthM??0)+n;if(Number.isFinite(next))row.planLengthM=next;else{row.planLengthM=null;row.quality='overflow';}}
+ }
+ return [...out.values()].sort((a,b)=>a.level.localeCompare(b.level)||a.layer.localeCompare(b.layer));
+}
+const mepFields=[['level','Nivel / Level'],['layer','Capa / Layer'],['system','Sistema / System'],['entityCount','Entidades / Entities'],['segmentsMeasured','Líneas medidas / Measured'],['unmeasured','Sin medir / Unmeasured'],['planLengthM','Longitud gráfica 2D m'],['quality','Base / Basis']];
+
 // Detailed live schedule projections, derived from the same verified BIM inventory.
 function liveSchedule(rows,kind,level=''){
  const source=level?rows.filter(r=>r.level===level):rows;
  const defs={
+  mep:{fields:mepFields,build:r=>r},
   spaces:{fields:[['level','Nivel / Level'],['code','Código / Code'],['name','Local / Space'],['areaM2','Área m²'],['perimeterM','Perím. m'],['heightM','Altura m'],['volumeM3','Vol. m³'],['quality','Quality']],build:scheduleSpaces},
   openings:{fields:[['level','Nivel / Level'],['class','Clase / Class'],['code','Código / Code'],['name','Nombre / Name'],['widthM','Ancho m'],['heightM','Altura m'],['count','Cant. / Qty'],['openingAreaM2','Área m²']],build:scheduleOpenings},
   materials:{fields:[['level','Nivel / Level'],['class','Clase / Class'],['material','Material'],['basis','Base / Basis'],['unit','Unidad / Unit'],['quantity','Cant. / Qty'],['measured','Medidos / Measured'],['unmeasured','Sin medir / Unmeasured']],build:scheduleMaterials},
@@ -185,17 +217,18 @@ function validationReport(rows){
  return {schema:'blackline-bim-validation-v1',elements:rows.length,affected:findings.length,observations:items.length,counts,items};
 }
 // SpreadsheetML 2003: a genuine multi-sheet Excel-readable XML file, not renamed CSV.
-function quantityWorkbook(rows){
+function quantityWorkbook(rows,mepRows=[]){
  const xml=v=>String(v??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
  const cell=v=>v==null||typeof v==='number'&&!Number.isFinite(v)?'<Cell/>':typeof v==='number'?'<Cell><Data ss:Type="Number">'+v+'</Data></Cell>':'<Cell><Data ss:Type="String">'+xml(v)+'</Data></Cell>';
  const sheet=(name,keys,data)=>'<Worksheet ss:Name="'+xml(name)+'"><Table><Row>'+keys.map(cell).join('')+'</Row>'+data.map(r=>'<Row>'+keys.map(k=>cell(r[k])).join('')+'</Row>').join('')+'</Table></Worksheet>';
- const notes=[{item:'Units',detail:'m, m², m³; quantities from BIM 2D inventory'},{item:'Unknown quantities',detail:'Blank cells mean unmeasured; not zero'},{item:'Walls',detail:'Gross quantities; openings and junctions not deducted'},{item:'Net quantities',detail:'Only verified explicit planar holes are deducted'}];
+ const notes=[{item:'Units',detail:'m, m², m³; quantities from BIM 2D inventory'},{item:'Unknown quantities',detail:'Blank cells mean unmeasured; not zero'},{item:'Walls',detail:'Gross quantities; openings and junctions not deducted'},{item:'Net quantities',detail:'Only verified explicit planar holes are deducted'},{item:'MEP',detail:'Schematic 2D line lengths only; no pipe/cable quantities, sizing, fittings or elevations inferred'}];
  return '<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+
  sheet('Notes',['item','detail'],notes)+
  sheet('Spaces',['id','level','code','name','areaM2','perimeterM','heightM','volumeM3','quality'],scheduleSpaces(rows))+
  sheet('Walls',['id','level','code','name','material','lengthM','heightM','grossAreaM2','grossVolumeM3','quality'],rows.filter(r=>r.class==='Wall'))+
  sheet('Openings',['level','class','code','name','material','widthM','heightM','count','openingAreaM2'],scheduleOpenings(rows))+
  sheet('Materials',['level','class','material','basis','unit','part','count','measured','unmeasured','quantity'],scheduleMaterials(rows))+
+ (mepRows.length?sheet('MEP schematic',mepFields.map(f=>f[0]),mepRows):'')+
  '</Workbook>';
 }
 function summaryCSV(rows){
@@ -204,7 +237,7 @@ function summaryCSV(rows){
  const records=summarize(rows).map(g=>Object.fromEntries([['level',g.level],['class',g.class],['material',g.material],['count',g.count],...metrics.flatMap(m=>[[m,g.totals[m]??null],[m+'Measured',g.measured[m]||0],[m+'Unmeasured',g.unmeasured[m]||0],[m+'Overflow',g.overflow?.[m]===true?1:0]])]));
  return scheduleCSV(records,fields);
 }
-const api={openingCodePlan,quantityWorkbook,validationReport,liveSchedule,classes,groups,inventory,prepare,preparePatch,csv,summarize,summaryCSV,audit,liveTotals,openingDimensions,scheduleOpenings,scheduleSpaces,scheduleCSV,filterRows,scheduleMaterials,parseWallLayers,wallLayerData};if(typeof module!=='undefined'&&module.exports)module.exports=api;
+const api={mepSchedule,openingCodePlan,quantityWorkbook,validationReport,liveSchedule,classes,groups,inventory,prepare,preparePatch,csv,summarize,summaryCSV,audit,liveTotals,openingDimensions,scheduleOpenings,scheduleSpaces,scheduleCSV,filterRows,scheduleMaterials,parseWallLayers,wallLayerData};if(typeof module!=='undefined'&&module.exports)module.exports=api;
 const core=root?.CAD2D_CORE,ext=root?.CAD2D_EXTENSIONS;if(!core||!ext)return;
 const rows=()=>inventory(core.state,core.U[core.state.unit]);
 function download(data,ext,mime){const blob=new Blob([data],{type:mime});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=String(core.state.file||'project').replace(/[\\/:*?"<>|]/g,'_')+'-BIM.'+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -223,7 +256,7 @@ function assignOpeningCodes(){
  for(const c of p.changes)byId.get(c.id).bim=c.value;
  core.updateAll();core.toast('BIM · '+p.changes.length+' códigos asignados; '+p.skipped.length+' omitidos');
 }
-function exportWorkbook(){download(quantityWorkbook(rows()),'quantities.xml','application/xml;charset=utf-8');}
+function exportWorkbook(){download(quantityWorkbook(rows(),mepSchedule(core.state,core.U[core.state.unit])),'quantities.xml','application/xml;charset=utf-8');}
 function exportMaterials(){download('\ufeff'+scheduleCSV(scheduleMaterials(rows()),['level','class','material','basis','unit','part','count','measured','unmeasured','quantity']),'materials.csv','text/csv;charset=utf-8');}
 function exportOpenings(){download('\ufeff'+scheduleCSV(scheduleOpenings(rows()),['level','class','code','name','material','widthM','heightM','count','openingAreaM2']),'openings.csv','text/csv;charset=utf-8');}
 function exportSpaces(){download('\ufeff'+scheduleCSV(scheduleSpaces(rows()),['id','level','code','name','areaM2','perimeterM','heightM','volumeM3','volumeBasis','quality']),'spaces.csv','text/csv;charset=utf-8');}
@@ -256,22 +289,23 @@ function open(){if(core.blockEdit?.())return core.toast('Cerrá el editor de blo
   if(core.blockEdit?.())return core.toast('Close block editor before BIM schedules');
   const p=document.createElement('section');p.id=id;p.setAttribute('role','region');p.setAttribute('aria-label','Live BIM schedules');
   p.style.cssText='position:fixed;right:16px;top:145px;width:min(780px,calc(100vw - 32px));max-height:65vh;overflow:auto;z-index:10000;background:#20272e;color:#eef2f5;border:1px solid #77848d;border-radius:8px;padding:12px;font:13px system-ui;box-sizing:border-box;box-shadow:0 8px 24px #0006';
-  p.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px"><strong>BIM · Planillas en vivo / Live schedules</strong><button type="button" data-close aria-label="Close">×</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><select aria-label="Schedule type" data-kind><option value="spaces">Locales / Spaces</option><option value="openings">Aberturas / Openings</option><option value="materials">Materiales / Materials</option><option value="walls">Muros / Walls</option></select><select aria-label="Level" data-level></select><button type="button" data-csv>CSV</button><button type="button" data-more>Más / More</button></div><p data-status role="status"></p><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead></thead><tbody></tbody></table></div><small>Se actualiza mientras dibujás. — = sin medir. Muros: cantidades brutas, sin descuentos de vanos o encuentros. / Live model data; no guessed values.</small>';
+  p.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px"><strong>BIM · Planillas en vivo / Live schedules</strong><button type="button" data-close aria-label="Close">×</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><select aria-label="Schedule type" data-kind><option value="spaces">Locales / Spaces</option><option value="openings">Aberturas / Openings</option><option value="materials">Materiales / Materials</option><option value="walls">Muros / Walls</option><option value="mep">Instalaciones MEP / Schematic MEP</option></select><select aria-label="Level" data-level></select><button type="button" data-csv>CSV</button><button type="button" data-more>Más / More</button></div><p data-status role="status"></p><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead></thead><tbody></tbody></table></div><small>Se actualiza mientras dibujás. — = sin medir. Muros: cantidades brutas, sin descuentos de vanos o encuentros. / Live model data; no guessed values.</small>';
   const kind=p.querySelector('[data-kind]'),level=p.querySelector('[data-level]'),status=p.querySelector('[data-status]'),thead=p.querySelector('thead'),tbody=p.querySelector('tbody'),more=p.querySelector('[data-more]'),csvBtn=p.querySelector('[data-csv]');
   let last='',levelSig='',limit=100,timer;
   const text=v=>v==null?'—':typeof v==='number'?(Number.isFinite(v)?String(Number(v.toFixed(3))):'—'):String(v);
-  function current(){return liveSchedule(rows(),kind.value,level.value);}
+  function scheduleData(){return kind.value==='mep'?mepSchedule(core.state,core.U[core.state.unit]):rows();}
+  function current(){return liveSchedule(scheduleData(),kind.value,level.value);}
   function tick(){
    if(!p.isConnected){clearInterval(timer);return;}
    if(core.blockEdit?.()){status.textContent='Paused in block editor / Pausado en editor de bloques';last='';csvBtn.disabled=true;return;}
    try{
-    const data=rows(),levels=[...new Set(data.map(r=>r.level).filter(Boolean))].sort(),ls=JSON.stringify(levels);
+    const data=scheduleData(),levels=[...new Set(data.map(r=>r.level).filter(Boolean))].sort(),ls=JSON.stringify(levels);
     if(ls!==levelSig||!level.options.length){const prev=level.value;level.replaceChildren(new Option('Todos / All',''),...levels.map(v=>new Option(v,v)));level.value=levels.includes(prev)?prev:'';levelSig=ls;}
     const model=liveSchedule(data,kind.value,level.value),shown=model.data.slice(0,limit),sig=JSON.stringify([kind.value,level.value,limit,model.data.length,shown]);
     csvBtn.disabled=false;if(sig===last)return;last=sig;
     const header=document.createElement('tr');for(const [,label] of model.fields){const th=document.createElement('th');th.textContent=label;th.style.padding='5px';header.append(th);}thead.replaceChildren(header);tbody.replaceChildren();
     for(const r of shown){const tr=document.createElement('tr');for(const [k] of model.fields){const td=document.createElement('td');td.textContent=text(r[k]);td.style.cssText='padding:5px;border-top:1px solid #52616c';tr.append(td);}tbody.append(tr);}
-    status.textContent=shown.length+' / '+model.data.length+' · CSV completo / Full CSV';more.disabled=shown.length>=model.data.length;
+    status.textContent=shown.length+' / '+model.data.length+' · CSV completo / Full CSV'+(kind.value==='mep'?' · Longitud gráfica de líneas, no cómputo ejecutivo / Schematic line lengths only':'');more.disabled=shown.length>=model.data.length;
    }catch(e){last='';thead.replaceChildren();tbody.replaceChildren();csvBtn.disabled=true;more.disabled=true;status.textContent=e.message;}
   }
   for(const el of [kind,level])el.addEventListener('change',()=>{limit=100;last='';tick()});
