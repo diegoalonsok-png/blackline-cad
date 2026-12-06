@@ -50,7 +50,7 @@ header a{color:#c9ddeb;text-decoration:none}h1{font-size:24px;margin:6px 0}p{lin
 <tr data-cat="BIM"><td class="c"><code>BIMSPACES</code></td><td></td><td></td><td></td><td>Listado de locales con superficie. <span class="cat">BIM</span></td></tr>
 <tr data-cat="BIM"><td class="c"><code>BIMSUMMARY</code></td><td>BIMRESUMEN</td><td></td><td></td><td>Resumen: metros de muro, cantidad de aberturas, superficies. <span class="cat">BIM</span></td></tr>
 <tr data-cat="Arquitectura"><td class="c"><code>BLDGSECTIONLINEADD</code></td><td>CORTE, ALZADO</td><td>BLDGELEVATIONLINEADD</td><td></td><td>Línea de corte o de alzado del edificio. <span class="cat">Arquitectura</span></td></tr>
-<tr data-cat="Dibujo"><td class="c"><code>BLEND</code></td><td></td><td></td><td></td><td>Curva de transición suave entre los extremos de dos objetos. <span class="cat">Dibujo</span></td></tr>
+<tr data-cat="Dibujo"><td class="c"><code>BLEND</code></td><td></td><td></td><td></td><td>Crea una transición tangencial aproximada como polilínea editable entre extremos de dos líneas o polilíneas rectas abiertas. Conserva los originales. <span class="cat">Dibujo</span></td></tr>
 <tr data-cat="Bloques"><td class="c"><code>BLOCK</code></td><td>BLOQUE, BQ, BL</td><td>B, BL</td><td></td><td>Crea un bloque reutilizable con la selección. <span class="cat">Bloques</span></td></tr>
 <tr data-cat="Bloques"><td class="c"><code>BLOQUENUEVO</code></td><td>BLOQUEDINAMICO</td><td>NEWBLOCK, BNEW</td><td></td><td>Crea un bloque dinámico nuevo. <span class="cat">Bloques</span></td></tr>
 <tr data-cat="Ayuda"><td class="c"><code>BLSCRIPT</code></td><td>BLACKLINESCRIPT, MACROCAD</td><td></td><td></td><td>Ejecuta una lista de comandos como macro. <span class="cat">Ayuda</span></td></tr>
@@ -105,7 +105,7 @@ header a{color:#c9ddeb;text-decoration:none}h1{font-size:24px;margin:6px 0}p{lin
 <tr data-cat="Cotas"><td class="c"><code>DIMARC</code></td><td>ACOARCO, COTAARCO</td><td>DAR</td><td></td><td>Cota de longitud de arco. <span class="cat">Cotas</span></td></tr>
 <tr data-cat="Cotas"><td class="c"><code>DIMAUTO</code></td><td>COTAS, COTAR, COTAS COMPLETAS, COTAR PLANTA</td><td>AUTODIM</td><td></td><td>Acota la planta por dentro y por fuera. <span class="cat">Cotas</span></td></tr>
 <tr data-cat="Cotas"><td class="c"><code>DIMBASELINE</code></td><td>ACOLINEABASE, COTABASE</td><td>DBA</td><td></td><td>Cotas desde una misma línea base. <span class="cat">Cotas</span></td></tr>
-<tr data-cat="Cotas"><td class="c"><code>DIMBREAK</code></td><td></td><td></td><td></td><td>Corta líneas de cota donde se cruzan. <span class="cat">Cotas</span></td></tr>
+<tr data-cat="Cotas"><td class="c"><code>DIMBREAK</code></td><td></td><td></td><td></td><td>Reconoce el comando y muestra un aviso; no modifica todavía las líneas de cota. <span class="cat">Cotas</span></td></tr>
 <tr data-cat="Cotas"><td class="c"><code>DIMCONTINUE</code></td><td>ACOCONT, COTACONTINUA</td><td>DCO</td><td></td><td>Cota continua desde la última. <span class="cat">Cotas</span></td></tr>
 <tr data-cat="Cotas"><td class="c"><code>DIMDIAMETER</code></td><td>COTADIAMETRO</td><td>DDI</td><td></td><td>Cota de diámetro. <span class="cat">Cotas</span></td></tr>
 <tr data-cat="Cotas"><td class="c"><code>DIMDISASSOCIATE</code></td><td>DESASOCIARCOTA, DESASOCIARCOTAS</td><td>DDA</td><td></td><td>Desvincula cotas de los objetos. <span class="cat">Cotas</span></td></tr>
@@ -166,7 +166,7 @@ header a{color:#c9ddeb;text-decoration:none}h1{font-size:24px;margin:6px 0}p{lin
 <tr data-cat="Selección"><td class="c"><code>ISOLATEOBJECTS</code></td><td>AISLAR, AISLAROBJETOS</td><td>IO</td><td></td><td>Muestra solo los objetos seleccionados. <span class="cat">Selección</span></td></tr>
 <tr class="az-head" id="letra-J"><th colspan="5">J</th></tr>
 <tr data-cat="Modificar"><td class="c"><code>JOIN</code></td><td>UNIR, J</td><td>J</td><td></td><td>Une líneas conectadas en una polilínea. <span class="cat">Modificar</span></td></tr>
-<tr data-cat="Anotación"><td class="c"><code>JUSTIFYTEXT</code></td><td></td><td></td><td></td><td>Cambia la justificación de textos sin moverlos. <span class="cat">Anotación</span></td></tr>
+<tr data-cat="Anotación"><td class="c"><code>JUSTIFYTEXT</code></td><td></td><td></td><td></td><td>Remite al panel Propiedades para modificar la justificación de textos. <span class="cat">Anotación</span></td></tr>
 <tr class="az-head" id="letra-L"><th colspan="5">L</th></tr>
 <tr data-cat="Capas"><td class="c"><code>LAYCUR</code></td><td>CAPAAACTUAL, PASARACAPAACTUAL</td><td></td><td></td><td>Pasa la selección a la capa actual. <span class="cat">Capas</span></td></tr>
 <tr data-cat="Capas"><td class="c"><code>LAYDEL</code></td><td>CAPABORRAR, BORRARCAPA</td><td></td><td></td><td>Borra una capa con sus objetos (la capa 0 está protegida). <span class="cat">Capas</span></td></tr>
@@ -254,7 +254,7 @@ header a{color:#c9ddeb;text-decoration:none}h1{font-size:24px;margin:6px 0}p{lin
 <tr data-cat="Archivos"><td class="c"><code>RECOVER</code></td><td>RECUPERAR</td><td></td><td></td><td>Analiza un DWG/DXF dañado y descarga una copia recuperada. <span class="cat">Archivos</span></td></tr>
 <tr data-cat="Dibujo"><td class="c"><code>RECTANGLE</code></td><td>RECTANGULO, REC</td><td>REC, RECT</td><td></td><td>Rectángulo por dos esquinas o por dimensiones (opción D). <span class="cat">Dibujo</span></td></tr>
 <tr data-cat="Archivos"><td class="c"><code>REDO</code></td><td>REHACER</td><td></td><td><kbd>Ctrl+Y</kbd></td><td>Rehace lo deshecho. <span class="cat">Archivos</span></td></tr>
-<tr data-cat="Bloques"><td class="c"><code>REFEDIT</code></td><td></td><td></td><td></td><td>Edita un bloque o referencia en el lugar. <span class="cat">Bloques</span></td></tr>
+<tr data-cat="Bloques"><td class="c"><code>REFEDIT</code></td><td></td><td></td><td></td><td>Remite a BEDIT para editar bloques; no realiza edición de referencias en contexto. <span class="cat">Bloques</span></td></tr>
 <tr data-cat="Vista"><td class="c"><code>REGEN</code></td><td>REGENERAR, REDIBUJAR</td><td>RE</td><td></td><td>Redibuja la vista. <span class="cat">Vista</span></td></tr>
 <tr data-cat="Dibujo"><td class="c"><code>REGION</code></td><td>REG</td><td>REG</td><td></td><td>Convierte contornos cerrados en regiones. <span class="cat">Dibujo</span></td></tr>
 <tr data-cat="Vista"><td class="c"><code>RESETUI</code></td><td>RESTABLECERINTERFAZ, REINICIARINTERFAZ</td><td>RESETINTERFACE</td><td></td><td>Restablece la interfaz sin tocar el dibujo. <span class="cat">Vista</span></td></tr>
@@ -277,12 +277,12 @@ header a{color:#c9ddeb;text-decoration:none}h1{font-size:24px;margin:6px 0}p{lin
 <tr data-cat="Capas"><td class="c"><code>SETBYLAYER</code></td><td>PORCAPA</td><td></td><td></td><td>Color y tipo de línea por capa en la selección. <span class="cat">Capas</span></td></tr>
 <tr data-cat="Vista"><td class="c"><code>SHOWPALETTES</code></td><td>MOSTRARPALETAS, PALETAS</td><td></td><td></td><td>Vuelve a mostrar las paletas. <span class="cat">Vista</span></td></tr>
 <tr data-cat="Arquitectura"><td class="c"><code>SITEANALYZE</code></td><td>ANALIZARTERRENO</td><td></td><td></td><td>Analiza el terreno y propone implantaciones posibles. <span class="cat">Arquitectura</span></td></tr>
-<tr data-cat="Dibujo"><td class="c"><code>SKETCH</code></td><td>BOCETO</td><td></td><td></td><td>Trazo a mano alzada. <span class="cat">Dibujo</span></td></tr>
+<tr data-cat="Dibujo"><td class="c"><code>SKETCH</code></td><td>BOCETO</td><td></td><td></td><td>Dibuja a mano alzada: presioná, arrastrá y soltá para crear una polilínea editable; Esc cancela. <span class="cat">Dibujo</span></td></tr>
 <tr data-cat="Arquitectura"><td class="c"><code>SLABADD</code></td><td>LOSA</td><td></td><td></td><td>Losa a partir de un contorno. <span class="cat">Arquitectura</span></td></tr>
 <tr data-cat="Precisión"><td class="c"><code>SNAP</code></td><td></td><td>SN</td><td><kbd>F9</kbd> <kbd>Ctrl+B</kbd></td><td>Ajuste del cursor a la grilla. <span class="cat">Precisión</span></td></tr>
 <tr data-cat="Arquitectura"><td class="c"><code>SPACEADD</code></td><td></td><td>SPACEAUTOGENERATE</td><td></td><td>Genera espacios (locales) a partir de los muros. <span class="cat">Arquitectura</span></td></tr>
 <tr data-cat="Dibujo"><td class="c"><code>SPLINE</code></td><td>CURVA, SPL</td><td>SPL</td><td></td><td>Curva suave que pasa por los puntos indicados. <span class="cat">Dibujo</span></td></tr>
-<tr data-cat="Dibujo"><td class="c"><code>SPLINEDIT</code></td><td></td><td></td><td></td><td>Edita los puntos de una spline existente. <span class="cat">Dibujo</span></td></tr>
+<tr data-cat="Dibujo"><td class="c"><code>SPLINEDIT</code></td><td></td><td></td><td></td><td>Remite a los pinzamientos de la spline o a PEDIT para editar sus puntos. <span class="cat">Dibujo</span></td></tr>
 <tr data-cat="Arquitectura"><td class="c"><code>STAIRADD</code></td><td>ESCALERA, ESCALERAS</td><td>STAIR, STAIRS</td><td></td><td>Escalera paramétrica o bloques de escalera de la biblioteca. <span class="cat">Arquitectura</span></td></tr>
 <tr data-cat="Consulta"><td class="c"><code>STATUS</code></td><td>ESTADO, TIEMPO</td><td>TIME</td><td></td><td>Resumen del dibujo y tiempo de trabajo. <span class="cat">Consulta</span></td></tr>
 <tr data-cat="Modificar"><td class="c"><code>STRETCH</code></td><td>ESTIRAR, EI, S</td><td>S</td><td></td><td>Estira lo que capta una ventana de cruce. <span class="cat">Modificar</span></td></tr>
