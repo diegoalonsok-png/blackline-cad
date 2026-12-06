@@ -5747,7 +5747,7 @@ function build(){
  '<button type="button" class="btn" data-save-go>Guardar imagen / PDF</button>'+
  '</div></details>'+
  '<details class="ioMenu"><summary class="btn" title="Export" aria-label="Export">'+ico('export')+'<span>Export</span></summary><div>'+
- tool('json','Editable .3DJSON','export')+tool('obj','OBJ','export')+tool('dxf','DXF 3D','export')+tool('glb','GLB','export')+tool('ply','PLY','export')+tool('off','OFF','export')+tool('stl','STL','export')+tool('fbx','FBX','export')+tool('dae','DAE','export')+tool('3ds','3DS','export')+tool('gltf','glTF','export')+tool('ifcout','IFC4','export')+tool('computo','Cómputo CSV','export')+
+ tool('json','Editable .3DJSON','export')+tool('obj','OBJ','export')+tool('dxf','DXF 3D','export')+tool('glb','GLB','export')+tool('ply','PLY','export')+tool('off','OFF','export')+tool('3mf','3MF','export')+tool('wrl','VRML','export')+tool('xyz','XYZ points','export')+tool('stl','STL','export')+tool('fbx','FBX','export')+tool('dae','DAE','export')+tool('3ds','3DS','export')+tool('gltf','glTF','export')+tool('ifcout','IFC4','export')+tool('computo','Cómputo CSV','export')+
  tool('shot','PNG','export')+tool('sketchSvg','SVG Croquis','export')+'</div></details></div>'+
   cad3dMaterialMarkup()+
  '<div class="body">'+
@@ -11835,6 +11835,8 @@ function action(a,presetId){
  else if(['3mf','3mfout','export3mf'].includes(a))exportMeshExchange('3mf');
  else if(['ply','plyout','exportply'].includes(a))exportMeshExchange('ply');
  else if(['off','offout','exportoff'].includes(a))exportMeshExchange('off');
+ else if(['wrl','vrml','exportwrl'].includes(a))exportMeshExchange('wrl');
+ else if(['xyz','xyzout','exportxyz'].includes(a))exportMeshExchange('xyz');
  else if(['glb','glbout','exportglb'].includes(a))exportMeshExchange('glb');
  else if(['ifcout','ifcexport','exportifc'].includes(a))exportIFC();
  else if(['computo','computos','computometrico','bimschedule'].includes(a))cad3dExportSchedule();
@@ -11874,6 +11876,14 @@ function cad3dEncodeMesh(triangles,format){
  if(!triangles.length||triangles.length>120000)throw Error('Exportación: cantidad de caras no admitida (máx. 120.000)');
  if(triangles.some(t=>t.length!==3||t.some(p=>p.length!==3||!p.every(Number.isFinite))))throw Error('Coordenadas de exportación inválidas');
  const n=triangles.length*3;
+ // VRML 2 uses Y-up and metres; XYZ is a geometry-only vertex cloud in native Z-up metres.
+ if(format==='wrl'||format==='xyz'){
+  const pts=[],faces=[],ids=new Map();
+  for(const t of triangles){const ix=t.map(p=>{const q=format==='wrl'?[p[0],p[2],-p[1]]:p;const k=q.map(x=>String(x)).join(' ');if(!ids.has(k)){ids.set(k,pts.length);pts.push(k);}return ids.get(k);});if(new Set(ix).size===3)faces.push(ix);}
+  if(format==='xyz')return pts.join('\n')+'\n';
+  if(!faces.length)throw Error('VRML: sin caras válidas');
+  return '#VRML V2.0 utf8\n# CAD2D3D · metres · Y-up\nShape { geometry IndexedFaceSet { solid FALSE coord Coordinate { point [\n'+pts.join(',\n')+'\n] } coordIndex [\n'+faces.map(f=>f.join(', ')+', -1').join(',\n')+'\n] } }\n';
+ }
  if(format==='ply'||format==='off'){
   const vertices=triangles.flat().map(p=>p.map(x=>String(+x.toPrecision(12))).join(' '));
   const faces=triangles.map((_,i)=>'3 '+[3*i,3*i+1,3*i+2].join(' '));
@@ -12377,7 +12387,7 @@ function exportMeshExchange(format){
  if(format==='3mf'){const out=cad3dEncode3MF(triangles);download('CAD2D3D-model.3mf',out.content,'model/3mf');text('3MF · '+out.faces+' caras · milímetros · solo geometría; verificar malla cerrada antes de imprimir');return;}
  const content=cad3dEncodeMesh(triangles,format);
  download('CAD2D3D-model.'+format,content,format==='glb'?'model/gltf-binary':'text/plain;charset=utf-8');
- text(format.toUpperCase()+' · '+triangles.length+' caras · metros · solo geometría');
+ text(format==='xyz'?'XYZ · nube de vértices sin caras · metros · Z-up':format.toUpperCase()+' · '+triangles.length+' caras · metros · solo geometría');
  }catch(e){text(e.message||'Exportación interrumpida');}
 }
 /* OBJ + MTL for visualisation programs: one named object per element and per door/window,

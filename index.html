@@ -1269,7 +1269,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
 <p class="help">CAD2D utiliza sus propios recursos visuales y un formato de proyecto basado en JSON. La importación y exportación DXF admiten actualmente un subconjunto de entidades 2D; no se garantiza compatibilidad integral.</p>
 <p class="help">CAD2D3D permite abrir archivos DWG compatibles y guardar dibujos 2D como DWG binario mediante conversión local WebAssembly, sin enviar los planos a un servidor. También permite convertir DWG ↔ DXF por lotes. El conversor remoto está desactivado, no el motor local. Antes de entregar, verificá unidades, escala, capas y bloques, y conservá el original.</p>
 <p class="help"><a href="/cad-2d-3d-online" target="_blank" rel="noopener" style="color:#7cc4ff">CAD 2D y 3D online</a> · <a href="/online-2d-3d-cad" lang="en" target="_blank" rel="noopener" style="color:#7cc4ff">Online 2D and 3D CAD</a> · <a href="/editor-dxf-online" target="_blank" rel="noopener" style="color:#7cc4ff">Editor DXF online</a> · <a href="/online-dxf-editor" lang="en" target="_blank" rel="noopener" style="color:#7cc4ff">Online DXF editor</a> · <a href="/guias-cad" target="_blank" rel="noopener" style="color:#7cc4ff">Guías CAD</a> · <a href="/cad-guides" lang="en" target="_blank" rel="noopener" style="color:#7cc4ff">CAD guides</a> · <a href="/render-arquitectonico-online" target="_blank" rel="noopener" style="color:#7cc4ff">Render arquitectónico</a> · <a href="/online-architectural-rendering" lang="en" target="_blank" rel="noopener" style="color:#7cc4ff">Architectural rendering</a> · <a href="/acerca" target="_blank" rel="noopener" style="color:#7cc4ff">Acerca de y soporte</a> · <a href="/novedades" target="_blank" rel="noopener" style="color:#7cc4ff">Novedades</a> · <a href="/legal" target="_blank" rel="noopener" style="color:#7cc4ff">Aviso legal, términos de uso y privacidad</a> · © 2025-2026 Blackline CAD. Todos los derechos reservados.</p></section><p class="help">CAD2D trabaja en el navegador y guarda en DXF, el formato de intercambio CAD estándar. Como con cualquier programa, revisá la impresión y las cotas antes de emitir documentación de obra.</p></div></div>
-<input id="fileInput" type="file" accept=".dxf,.svg,.dwg,.dwt,.dws,.pdf,.bak,.sv$,.json,.cadjson,.png,.jpg,.jpeg,.webp,.gif,.bmp,.txt,.csv,.tsv,.xlsx,.docx" style="display:none">
+<input id="fileInput" type="file" accept=".dxf,.svg,.dwg,.dwt,.dws,.pdf,.bak,.sv$,.tmp,.json,.cadjson,.png,.jpg,.jpeg,.webp,.gif,.bmp,.txt,.csv,.tsv,.xlsx,.docx" style="display:none">
 <script src="cad2d-config.js?v=20261123-dwg-disabled"></script>
 <script src="cad-grip-settings.js?v=20261120-1850"></script>
 <script src="cad-cursor-mode.js?v=20261120-1850"></script>
@@ -12788,7 +12788,7 @@ function initCadExportPopover(){
  option('Lámina activa → .DXF','Hoja tal como se imprime, en mm de papel',()=>cadExportLayoutDXF());
  option('Guardar .DWG','DWG · conversión local + .bak',()=>saveJSON(true,'dwg'));
  option('Carpeta de copias DWG .BAK','Autorizar ubicación una vez',()=>cadDwgChooseBakDir());
- option('Guardar proyecto .CADJSON','Edición en CAD2D',()=>saveJSON());
+ option('Guardar proyecto .CADJSON','Copia local editable: capas, bloques, cotas, layouts y datos BIM 2D',()=>saveJSON());
  option('Exportar notas .TXT','Texto plano de anotaciones, sin geometría',()=>exportCADTextNotes());
  label('Gráficos e impresión');
  option('Exportar .SVG','Vector abierto',()=>exportCadOpenSVG());
@@ -12802,7 +12802,7 @@ function initCadExportPopover(){
  label('Importar');
  option('Importar imagen, Word, Excel, CSV o TXT','PNG · JPG · WEBP · GIF · BMP · DOCX · XLSX · CSV · TXT · DXF · SVG',()=>$('fileInput').click());
  label('Formato DWG');
- const note=document.createElement('div');note.className='cad-export-note';note.textContent='El DWG se genera localmente desde el modelo 2D editable. Conservá el original y una copia DXF/proyecto para mantener los datos específicos de CAD2D3D.';p.append(note);
+ const note=document.createElement('div');note.className='cad-export-note';note.textContent='Tus archivos guardados en la computadora permanecen allí aunque cierres el navegador o borres sus datos. Conservá una copia nativa .CADJSON (2D) y .3DJSON (3D) para reabrir y editar; guardá también referencias externas y texturas vinculadas. DWG, DXF, IFC y mallas pueden omitir propiedades. Verificá la descarga y mantené copias de seguridad.';p.append(note);
  btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-haspopup','dialog');
  btn.onclick=()=>p.hidden?openCadExportPopover():close();
  $('cadSaveDxfStatus').onclick=()=>exportDXF();
@@ -13619,7 +13619,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261125-entourage-v1','cad3d-croquis-studio.js?v=20261202-pigment-v1','cad3d-lab.js?v=20261205-render-3mf'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261125-entourage-v1','cad3d-croquis-studio.js?v=20261202-pigment-v1','cad3d-lab.js?v=20261206-formats-v1'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
