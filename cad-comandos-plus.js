@@ -640,7 +640,44 @@ reg(['WIPEOUT','COBERTURA','WO'],()=>{
 reg(['WIPEOUTFRAME','MARCOCOBERTURA'],()=>{const st=S();st.wipeoutFrame=!st.wipeoutFrame;CORE.schedule();CORE.toast('Marco de coberturas '+(st.wipeoutFrame?'visible':'oculto')+' (no se imprime)')});
 alt(['SKETCH','BOCETO'],'BOCETO no existe: usá SPLINE o POLILÍNEA.');
 alt(['SPLINEDIT'],'Las splines se editan con pinzamientos en sus puntos de ajuste o con PEDIT.');
-alt(['BLEND'],'BLEND no existe: usá EMPALME (FILLET) o SPLINE entre los extremos.');
+// BLEND: cubic Bezier with endpoint tangency, stored as an editable sampled polyline.
+function blendCurve(e1,p1,e2,p2){
+ const point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+ function end(e,p){
+  if(!point(p)||!e||e.closed||e.xref||e.wall2d||e.splineFit||e.bulge||e.bulges?.some(v=>v!==0)||e.holes?.length)throw Error('BLEND: elegí líneas o polilíneas abiertas rectas');
+  const a=e.type==='line'?[e.a,e.b]:e.type==='polyline'?e.pts:null;
+  if(!Array.isArray(a)||a.length<2||!a.every(q=>point(q)&&!q.z&&!q.bulge))throw Error('BLEND: geometría incompatible');
+  const dist=q=>Math.hypot(q.x-p.x,q.y-p.y);
+  const first=dist(a[0])<=dist(a.at(-1)),q=first?a[0]:a.at(-1),n=first?a[1]:a.at(-2);
+  const len=Math.hypot(q.x-n.x,q.y-n.y);
+  if(!Number.isFinite(len)||len<=0)throw Error('BLEND: extremo degenerado');
+  return {q:{x:q.x,y:q.y},u:{x:(q.x-n.x)/len,y:(q.y-n.y)/len}};
+ }
+ if(e1===e2||e1?.id!=null&&e1.id===e2?.id)throw Error('BLEND: seleccioná dos objetos diferentes');
+ const a=end(e1,p1),b=end(e2,p2),d=Math.hypot(b.q.x-a.q.x,b.q.y-a.q.y);
+ if(!Number.isFinite(d)||d<=0)throw Error('BLEND: los extremos coinciden');
+ const h=d/3,A=a.q,D=b.q,B={x:A.x+h*a.u.x,y:A.y+h*a.u.y},C={x:D.x+h*b.u.x,y:D.y+h*b.u.y};
+ if(![B,C].every(point))throw Error('BLEND: coordenadas fuera de rango');
+ const pts=[A];
+ for(let i=1;i<48;i++){const t=i/48,s=1-t;pts.push({x:s*s*s*A.x+3*s*s*t*B.x+3*s*t*t*C.x+t*t*t*D.x,y:s*s*s*A.y+3*s*s*t*B.y+3*s*t*t*C.y+t*t*t*D.y});}
+ pts.push(D);if(!pts.every(point)||pts.some((q,i)=>i>0&&q.x===pts[i-1].x&&q.y===pts[i-1].y))throw Error('BLEND: curva no representable');
+ return pts;
+}
+reg(['BLEND','UNIRCURVAS'],()=>{
+ const allowed=e=>e&&!e.cadHidden&&CORE.layerFor(e)?.visible!==false;
+ pick({mode:'object',label:'BLEND · elegí el primer objeto cerca del extremo',done:(a,p)=>{
+  if(!allowed(a))return CORE.toast('BLEND: objeto no disponible');
+  pick({mode:'object',label:'BLEND · elegí el segundo objeto cerca del extremo',done:(b,q)=>{
+   try{
+    if(!S().entities.includes(a)||!S().entities.includes(b)||!allowed(a)||!allowed(b))throw Error('BLEND: objeto no disponible');
+    const layer=S().layers.find(l=>l.id===S().layerId);
+    if(!layer||layer.locked||layer.visible===false)throw Error('BLEND: capa actual bloqueada u oculta');
+    const pts=blendCurve(a,p,b,q);
+    CORE.saveHistory();const entity=add({type:'polyline',pts,closed:false});S().selected=[entity.id];CORE.updateAll();CORE.toast('BLEND · curva tangencial aproximada; originales conservados');
+   }catch(e){CORE.toast(e.message)}
+  }});
+ }});
+});
 alt(['JUSTIFYTEXT'],'La justificación del texto se cambia en PROPIEDADES.');
 alt(['REFEDIT'],'Para editar un bloque usá BEDIT (EDITARBLOQUE).');
 alt(['DIMBREAK','TOLERANCE'],'Esta variante de cota todavía no está disponible.');
