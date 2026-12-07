@@ -12,11 +12,19 @@ var layers=[{id:'0',name:'0',visible:true,locked:false}],currentLayer='0';
 /* Document-only Undo/Redo, isolated from CAD2D. Memory bounded for large models. */
 var cad3dHistory={entries:[],index:-1,limit:45,charBudget:24*1024*1024,chars:0,replaying:false,suspended:0};
 // Visor gris neutro (estilo de los visores 3D de estudio): fondo, suelo y grilla en grises sin tinte.
-var MODEL_BACKGROUND='#444444', MODEL_GRID='#575757', MODEL_GROUND='#4e4e4e';
+var MODEL_BACKGROUND='#444444', MODEL_GRID='#777777', MODEL_GROUND='#5a5a5a';
+var CAD3D_ENV_THEMES={
+ 'gray-medium':{sky:'#444444',ground:'#5a5a5a',grid:'#777777',axis:'#a0a0a0'},
+ 'gray-dark':{sky:'#292929',ground:'#383838',grid:'#515151',axis:'#858585'},
+ 'gray-light':{sky:'#c8c8c8',ground:'#e1e1e1',grid:'#a5a5a5',axis:'#747474'},
+ 'white':{sky:'#f5f5f5',ground:'#ffffff',grid:'#c8c8c8',axis:'#8a8a8a'},
+ 'sketchup':{sky:'#dce8ef',ground:'#c8cbc8',grid:'#9ca5a1',axis:'#65706b'},
+ 'revit':{sky:'#f4f5f6',ground:'#ffffff',grid:'#c9ced2',axis:'#7c8790'}
+};
 function isCad3DWireframe(mode){return mode==='wire2d'||mode==='wire3d';}
 function cad3dShowsGrid(){return draftModes.grid&&!isCad3DSketch(renderStyle)&&renderStyle!=='hidden'&&!isCad3DWireframe(renderStyle);}
 var environmentSettings=read3DEnvironment(),cloudTexture=null,cloudTextureKey='';
-var sunSettings={enabled:false,azimuth:135,elevation:45,onGround:true,onFaces:true},sunLight=null,sunGround=null,sunAmbient=null,sunFill=null;
+var sunSettings={enabled:false,azimuth:135,elevation:45,onGround:true,onFaces:true},sunLight=null,sunGround=null,sunShadowGround=null,sunAmbient=null,sunFill=null;
 // BoxGeometry face groups +X,-X,+Y,-Y,+Z,-Z; Blackline uses Z as vertical.
 var CAD3D_WALL_FACE_KEYS=['right','left','front','back','top','bottom'];
 var CAD3D_MATERIALS=[
@@ -858,7 +866,7 @@ css+="\n#cad3dLab .cad3dSketchCaptureControls{max-height:182px;overflow:auto;ali
 css+="\n#cad3dLab .view.cad3dPanning canvas{cursor:grab!important;touch-action:none!important}\n#cad3dLab .view.cad3dPanning canvas:active{cursor:grabbing!important}\n";
 css+="\n/* The multicolour Croquis cube already opens Styles: hide its redundant black twin. */\n#cad3dLab .tools .styleControl,#cad3dLab .tools .styleControl > .styleLaunch{display:none!important;width:0!important;min-width:0!important;margin:0!important;padding:0!important}\n#cad3dLab .cad3dMarquee{position:absolute;z-index:28;pointer-events:none;box-sizing:border-box;border:1px solid #45a5ff;background:rgba(53,147,240,.21)}\n#cad3dLab .cad3dMarquee.crossing{border:1px dashed #45d780;background:rgba(52,190,103,.25)}\n#cad3dLab .cad3dMarquee[hidden]{display:none!important}\n";
 css+="\n#cad3dLab .view .cad3dDraftPreview{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:12;overflow:hidden}\n#cad3dLab .view .cad3dDraftPreview[hidden]{display:none!important}\n";
-css+="\n#cad3dLab .cad3dEnvironment{min-width:0;margin:8px 0;padding:10px;border:1px solid #638297;border-radius:8px;background:#1d303e;display:grid;gap:9px}\n#cad3dLab .cad3dEnvironment legend{color:#bce1f4;font:700 11px Inter,Arial,sans-serif;padding:0 5px}\n#cad3dLab .cad3dEnvironment .envRow{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e5edf2;font-size:12px}\n#cad3dLab .cad3dEnvironment input[type=color]{width:60px;height:30px;padding:2px;border:1px solid #7899a8;border-radius:5px;background:#0c1c27;cursor:pointer}\n#cad3dLab .cad3dEnvironment select{min-height:30px;width:126px;background:#172733;border:1px solid #667f90;color:#edf5f8;border-radius:5px}\n#cad3dLab .cad3dEnvironment .envSwitch{justify-content:flex-start}\n#cad3dLab .cad3dEnvironment small{font-size:10px;color:#a5bbca;line-height:1.3}\n";
+css+="\n#cad3dLab .cad3dEnvironment{min-width:0;margin:8px 0;padding:10px;border:1px solid #638297;border-radius:8px;background:#1d303e;display:grid;gap:9px}\n#cad3dLab .cad3dEnvironment legend{color:#bce1f4;font:700 11px Inter,Arial,sans-serif;padding:0 5px}\n#cad3dLab .cad3dEnvironment .envRow{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e5edf2;font-size:12px}\n#cad3dLab .cad3dEnvironment input[type=color]{width:60px;height:30px;padding:2px;border:1px solid #7899a8;border-radius:5px;background:#0c1c27;cursor:pointer}\n#cad3dLab .cad3dEnvironment select{min-height:30px;width:126px;background:#172733;border:1px solid #667f90;color:#edf5f8;border-radius:5px}\n#cad3dLab .cad3dEnvironment .envSwitch{justify-content:flex-start}\n#cad3dLab .cad3dEnvironment small{font-size:10px;color:#a5bbca;line-height:1.3}\n#cad3dLab .cad3dThemeQuick{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding-left:8px;border-left:1px solid #526472;color:#b9c8d3;font:700 9px Inter,Arial,sans-serif;white-space:nowrap}\n#cad3dLab .cad3dThemeQuick select{height:30px;max-width:150px;background:#09131b;color:#edf5f8;border:1px solid #617789;border-radius:5px;padding:3px 6px;font:11px Inter,Arial,sans-serif}\n#cad3dLab .cad3dQuickViews{overflow-x:auto;min-width:0;scrollbar-width:thin}\n";
 css+="\n#cad3dLab .cad3dMaterialsPanel{position:absolute;z-index:150;left:55px;top:160px;width:min(370px,calc(100% - 20px));max-height:calc(100% - 32px);overflow-y:auto;padding:12px;box-sizing:border-box;background:#142733;color:#eaf4fc;border:1px solid #789db2;border-radius:10px;box-shadow:0 16px 34px #0009;font:12px Inter,Arial,sans-serif}\n#cad3dLab .cad3dMaterialsPanel[hidden]{display:none!important}\n#cad3dLab .cad3dMaterialsHeader{margin:-12px -12px 12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;border-radius:10px 10px 0 0;background:#263f50;cursor:grab;touch-action:none;user-select:none}\n#cad3dLab .cad3dMaterialsHeader button{background:none;border:0;color:white;font-size:20px;cursor:pointer}\n#cad3dLab .cad3dMaterialsGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}\n#cad3dLab .cad3dMaterialCard{display:grid;gap:5px;padding:6px;background:#253744;border:1px solid #536e80;border-radius:8px;color:white;text-align:left;font-size:11px;cursor:pointer}\n#cad3dLab .cad3dMaterialCard canvas{width:100%;height:60px;object-fit:cover;border-radius:4px}\n#cad3dLab .cad3dMaterialCard[aria-pressed=true]{border:2px solid #8bd9f5;background:#315567}\n#cad3dLab .cad3dMaterialsControls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:9px 0}\n#cad3dLab .cad3dMaterialsControls label{display:flex;align-items:center;gap:4px}\n#cad3dLab .cad3dMaterialsControls input[type=number]{width:56px;padding:5px;background:#203747;border:1px solid #56788d;border-radius:4px;color:white}\n#cad3dLab .cad3dMaterialsPanel small{display:block;color:#acc3d1;line-height:1.4;margin-top:7px}\n#cad3dLab .view.cad3dMaterialPaint canvas{cursor:crosshair!important}\n";
 css+="\n#cad3dLab > .cad3dMaterialsPanel{\n  resize:both!important;overflow:auto!important;\n  width:min(370px,calc(100% - 24px));height:min(670px,calc(100% - 80px));\n  min-width:275px;min-height:240px;\n  max-width:calc(100% - 16px);max-height:calc(100% - 16px);\n  scrollbar-color:#8c9eaa #253744;\n}\n#cad3dLab .cad3dMaterialSizes{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 10px}\n#cad3dLab .cad3dMaterialSizes button{font:11px Inter,Arial,sans-serif;min-height:27px;padding:4px 7px;background:#274355;color:#eaf3f9;border:1px solid #6b91a6;border-radius:5px;cursor:pointer}\n#cad3dLab .cad3dMaterialSizes button:hover{background:#38647d}\n#cad3dLab .cad3dMaterialResizeTip{font-size:10px;color:#abc3d2;margin-left:auto}\n#cad3dLab .cad3dMaterialsPanel .cad3dMaterialStatus{display:block;min-height:26px;padding:6px 0;font-size:11px;color:#cde7f5}\n";
 css+="\n#cad3dLab .cad3dMaterialCategory{display:flex;align-items:center;gap:8px;font-size:11px;margin:0 0 9px}\n#cad3dLab .cad3dMaterialCategory select{flex:1;min-width:0;background:#243b4a;color:#f2f7fa;border:1px solid #728fa0;border-radius:5px;padding:6px}\n#cad3dLab .cad3dMaterialEditor{border:1px solid #5b7c91;border-radius:8px;padding:9px;margin:7px 0 11px;background:#1e3443}\n#cad3dLab .cad3dMaterialEditor summary{font:700 12px Inter,Arial,sans-serif;color:#d7edfc;cursor:pointer;user-select:none}\n#cad3dLab .cad3dMaterialEditorBody{display:grid;gap:8px;margin-top:10px}\n#cad3dLab .cad3dMaterialEditorBody label{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:11px}\n#cad3dLab .cad3dMaterialEditorBody label input[type=text]{min-width:0;flex:1}\n#cad3dLab .cad3dMaterialEditorBody input[type=text],#cad3dLab .cad3dMaterialEditorBody input[type=number]{background:#102835;color:#f6fbfe;border:1px solid #69869a;border-radius:4px;padding:6px}\n#cad3dLab .cad3dMaterialEditorBody input[type=color]{width:60px;height:29px;min-width:60px;border-radius:5px;border:1px solid #678ca2;background:#152736;padding:2px}\n#cad3dLab .cad3dMaterialEditorBody input[type=range]{width:145px;max-width:50%;accent-color:#74bfe8}\n#cad3dLab .cad3dMaterialEditorBody output{width:45px;font-variant-numeric:tabular-nums;color:#d1ebf9}\n#cad3dLab .cad3dMaterialEditorBody button{min-height:34px;background:#225976;border:1px solid #87c7e6;border-radius:6px;color:#fff;cursor:pointer;font-weight:700}\n#cad3dLab .cad3dMaterialGroupTitle{font:700 11px Inter,Arial,sans-serif;color:#a5c3d5;margin:4px 0}\n";
@@ -3903,7 +3911,8 @@ function cad3dCompact3DBar(){
   '<strong>ESTILOS</strong>'+styles.map(function(t){return b('quick-style',t[0],t[1],cad3dApprovedStyleCube(t[0]));}).join('')+'</div>'+
   '<div class="cad3dQuickViews" role="toolbar" aria-label="Vistas y brújula BIM">'+
   '<strong>VISTAS</strong>'+views.map(function(key){return b('quick-view',key,key.toUpperCase(),key.toUpperCase());}).join('')+
-  b('quick-view','iso','Isométrica','ISO')+b('quick-view','bim','Brújula BIM · alternar','N/E')+'</div>';
+  b('quick-view','iso','Isométrica','ISO')+b('quick-view','bim','Brújula BIM · alternar','N/E')+
+  '<label class="cad3dThemeQuick"><span>FONDO / BG</span><select data-environment-theme aria-label="Tema de fondo del visor 3D"><option value="gray-medium">Gris medio / Medium gray</option><option value="gray-dark">Gris oscuro / Dark gray</option><option value="gray-light">Gris claro / Light gray</option><option value="white">Blanco técnico / Technical white</option><option value="sketchup">SketchUp</option><option value="revit">BIM / Revit</option><option value="custom">Personalizado / Custom</option></select></label></div>';
 }
 function cad3dSyncCompactBars(){
  if(!root)return;
@@ -5699,7 +5708,7 @@ function build(){
  '<div class="sunPresetRow"><button type="button" class="btn" data-sun-preset="morning">Morning</button><button type="button" class="btn" data-sun-preset="noon">Noon</button><button type="button" class="btn" data-sun-preset="afternoon">Afternoon</button></div>'+
  '<button type="button" class="btn" data-check-shadows title="Compare render with shadows on and off">Check visible shadows</button>'+
  '<output class="shadowFeedback" role="status">Shadow check requires WebGL and visible objects.</output>'+
-  '<fieldset class="cad3dEnvironment"><legend>CIELO · SUELO · NUBES</legend>'+
+  '<fieldset class="cad3dEnvironment"><legend>FONDO · SUELO · NUBES</legend>'+
  '<label class="envRow">Color del cielo <input type="color" data-environment-color="sky" value="#444444" aria-label="Color del cielo"></label>'+
  '<label class="envRow">Color del suelo <input type="color" data-environment-color="ground" value="#4e4e4e" aria-label="Color del suelo"></label>'+
  '<label class="envRow envSwitch"><input type="checkbox" data-environment-ground checked> Mostrar suelo</label>'+
@@ -6059,11 +6068,26 @@ function build(){
   if(!preset)return;sunSettings.azimuth=preset[0];sunSettings.elevation=preset[1];sunSettings.enabled=true;applySunSettings();
  });});
  root.querySelectorAll('[data-sun-setting]').forEach(function(input){input.addEventListener('input',function(){sunSettings[this.dataset.sunSetting]=Number(this.value);applySunSettings();});});
-  root.querySelectorAll('[data-environment-color]').forEach(function(el){
+  root.querySelector('[data-environment-theme]').addEventListener('change',function(){
+  if(this.value==='custom'){
+   environmentSettings.theme='custom';environmentSettings.customSky=true;environmentSettings.customGround=true;
+  }else if(CAD3D_ENV_THEMES[this.value]){
+   environmentSettings.theme=this.value;environmentSettings.customSky=false;environmentSettings.customGround=false;
+   environmentSettings.sky=CAD3D_ENV_THEMES[this.value].sky;environmentSettings.ground=CAD3D_ENV_THEMES[this.value].ground;
+  }
+  save3DEnvironment();apply3DEnvironment();
+ });
+ root.querySelectorAll('[data-environment-color]').forEach(function(el){
   el.addEventListener('input',function(){
    var k=this.dataset.environmentColor;
    if(k!=='sky'&&k!=='ground')return;
    environmentSettings[k]=this.value;
+   if(environmentSettings.theme!=='custom'){
+    var theme=cad3dEnvironmentTheme();
+    if(!environmentSettings.customSky)environmentSettings.sky=theme.sky;
+    if(!environmentSettings.customGround)environmentSettings.ground=theme.ground;
+    environmentSettings.customSky=true;environmentSettings.customGround=true;environmentSettings.theme='custom';
+   }
    environmentSettings[k==='sky'?'customSky':'customGround']=true;
    save3DEnvironment();apply3DEnvironment();
   });
@@ -6075,7 +6099,7 @@ function build(){
   environmentSettings.clouds=this.value;save3DEnvironment();apply3DEnvironment();
  });
  root.querySelector('[data-environment-reset]').addEventListener('click',function(){
-  environmentSettings={sky:'#444444',ground:'#4e4e4e',customSky:false,customGround:false,showGround:true,clouds:'none'};
+  environmentSettings={sky:CAD3D_ENV_THEMES['gray-medium'].sky,ground:CAD3D_ENV_THEMES['gray-medium'].ground,theme:'gray-medium',customSky:false,customGround:false,showGround:true,clouds:'none'};
   save3DEnvironment();apply3DEnvironment();
  });
  apply3DEnvironment();
@@ -6408,12 +6432,14 @@ function fit3DModel(){
 }
 /* Atmosfera visual, sin alterar la geometría 2D o 3D. */
 function read3DEnvironment(){
- var v={sky:'#444444',ground:'#4e4e4e',customSky:false,customGround:false,showGround:true,clouds:'none'};
+ var v={sky:MODEL_BACKGROUND,ground:MODEL_GROUND,theme:'gray-medium',customSky:false,customGround:false,showGround:true,clouds:'none'};
  try{
   var p=JSON.parse(localStorage.getItem('blackline-cad3d-environment-v1')||'null');
   if(p&&typeof p==='object'){
    ['sky','ground'].forEach(function(k){if(typeof p[k]==='string'&&/^#[0-9a-f]{6}$/i.test(p[k]))v[k]=p[k];});
    v.customSky=p.customSky===true;v.customGround=p.customGround===true;
+   v.theme=Object.prototype.hasOwnProperty.call(CAD3D_ENV_THEMES,p.theme)?p.theme:'gray-medium';
+   if(!Object.prototype.hasOwnProperty.call(CAD3D_ENV_THEMES,p.theme)){v.customSky=false;v.customGround=false;v.sky=CAD3D_ENV_THEMES['gray-medium'].sky;v.ground=CAD3D_ENV_THEMES['gray-medium'].ground;}
    v.showGround=p.showGround!==false;
    if(['none','scattered','cloudy'].includes(p.clouds))v.clouds=p.clouds;
   }
@@ -6423,19 +6449,22 @@ function read3DEnvironment(){
 function save3DEnvironment(){
  try{localStorage.setItem('blackline-cad3d-environment-v1',JSON.stringify(environmentSettings));}catch(_e){}
 }
+function cad3dEnvironmentTheme(){return CAD3D_ENV_THEMES[environmentSettings.theme]||CAD3D_ENV_THEMES['gray-medium'];}
 function cad3dSkyColor(){
  var st=CAD3D_SKETCH_PRESETS[renderStyle];
  if(isCad3DWireframe(renderStyle))return '#000000';
  if(environmentSettings.customSky)return environmentSettings.sky;
  if(st)return '#'+st.bg.toString(16).padStart(6,'0');
  if(['hidden','monochrome'].includes(renderStyle))return '#f6f5f1';
- return MODEL_BACKGROUND;
+ return cad3dEnvironmentTheme().sky;
 }
 function cad3dGroundColor(){
  var st=CAD3D_SKETCH_PRESETS[renderStyle];
  if(environmentSettings.customGround)return environmentSettings.ground;
- return st?'#'+st.ground.toString(16).padStart(6,'0'):MODEL_GROUND;
+ return st?'#'+st.ground.toString(16).padStart(6,'0'):cad3dEnvironmentTheme().ground;
 }
+function cad3dGridColor(){var st=CAD3D_SKETCH_PRESETS[renderStyle];return st?('#'+st.edge.toString(16).padStart(6,'0')):cad3dEnvironmentTheme().grid;}
+function cad3dGridAxisColor(){return cad3dEnvironmentTheme().axis;}
 /* Panorama procedimental 360°, nubes al fondo y no sobre los objetos. */
 function cad3dMakeClouds(color,mode){
  var c=document.createElement('canvas');c.width=1536;c.height=768;
@@ -6472,6 +6501,8 @@ function apply3DEnvironment(){
   if(ground)ground.checked=environmentSettings.showGround;
   var clouds=root.querySelector('[data-environment-clouds]');
   if(clouds)clouds.value=environmentSettings.clouds;
+  var theme=root.querySelector('[data-environment-theme]');
+  if(theme)theme.value=environmentSettings.theme;
  }
  if(T&&scene){
   var sky=cad3dSkyColor(),on=environmentSettings.clouds!=='none'&&!['wire2d','wire3d','hidden'].includes(renderStyle);
@@ -6483,10 +6514,17 @@ function apply3DEnvironment(){
   }
   scene.background=cloudTexture&&on?cloudTexture:new T.Color(sky);
  }
+ if(gridHelper&&Array.isArray(gridHelper.material)){
+  gridHelper.material[0].color.set(cad3dGridAxisColor());
+  gridHelper.material[1].color.set(cad3dGridColor());
+ }
  if(sunGround){
   sunGround.material.color.set(cad3dGroundColor());
   sunGround.visible=environmentSettings.showGround&&!['hidden','wire2d','wire3d'].includes(renderStyle);
-  sunGround.receiveShadow=sunSettings.enabled&&sunSettings.onGround;
+ }
+ if(sunShadowGround){
+  sunShadowGround.visible=environmentSettings.showGround&&sunSettings.enabled&&sunSettings.onGround&&!['hidden','wire2d','wire3d'].includes(renderStyle);
+  sunShadowGround.receiveShadow=true;
  }
  if(fallbackCanvas)fallbackDraw();
 }
@@ -6900,9 +6938,14 @@ function fallbackDraw(){
  var ctx=fallbackCtx,w=fallbackCanvas.clientWidth,h=fallbackCanvas.clientHeight;
  if(w<=0||h<=0)return;
  var projection=fallbackProjector(),wire=isCad3DWireframe(renderStyle);
- ctx.clearRect(0,0,w,h);ctx.fillStyle=cad3dSkyColor();
+ ctx.clearRect(0,0,w,h);
+ if(environmentSettings.showGround&&!isCad3DWireframe(renderStyle)&&renderStyle!=='hidden'){
+  var bg=ctx.createLinearGradient(0,0,0,h),horizon=clamp(h*.48,0,h);
+  bg.addColorStop(0,cad3dSkyColor());bg.addColorStop(Math.max(0,Math.min(1,horizon/Math.max(1,h))),cad3dSkyColor());bg.addColorStop(Math.max(0,Math.min(1,(horizon+1)/Math.max(1,h))),cad3dGroundColor());bg.addColorStop(1,cad3dGroundColor());
+  ctx.fillStyle=bg;
+ }else ctx.fillStyle=cad3dSkyColor();
  ctx.fillRect(0,0,w,h);
- ctx.lineWidth=.65;ctx.strokeStyle=MODEL_GRID;
+ ctx.lineWidth=.65;ctx.strokeStyle=cad3dGridColor();
  if(!cad3dSketchCleanCapture&&cad3dShowsGrid())for(var i=-20;i<=20;i++){
   var a=projection(i,-20,0),b=projection(i,20,0),c=projection(-20,i,0),d=projection(20,i,0);
   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.moveTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.stroke();
@@ -7106,10 +7149,12 @@ function init(){
  cad3dLightsUpdateScene();
  // The grid is lines, not a shadow receiver. Keep visual ground separate from editable model.
  sunGround=new T.Mesh(new T.PlaneGeometry(2000,2000),
-  new T.MeshStandardMaterial({color:MODEL_GROUND,roughness:.98,metalness:0,side:T.DoubleSide}));
- sunGround.position.z=-.03;sunGround.receiveShadow=true;sunGround.castShadow=false;
+  new T.MeshBasicMaterial({color:MODEL_GROUND,side:T.DoubleSide,toneMapped:false}));
+ sunGround.position.z=-.03;sunGround.receiveShadow=false;sunGround.castShadow=false;
  sunGround.renderOrder=0;scene.add(sunGround);
- gridHelper=new T.GridHelper(60,60,0x6c6c6c,new T.Color(MODEL_GRID));gridHelper.rotation.x=Math.PI/2;scene.add(gridHelper);
+ sunShadowGround=new T.Mesh(new T.PlaneGeometry(2000,2000),new T.ShadowMaterial({color:0x000000,opacity:.22}));
+ sunShadowGround.position.z=-.028;sunShadowGround.receiveShadow=true;sunShadowGround.castShadow=false;sunShadowGround.renderOrder=1;scene.add(sunShadowGround);
+ gridHelper=new T.GridHelper(60,60,new T.Color(cad3dGridAxisColor()),new T.Color(cad3dGridColor()));gridHelper.rotation.x=Math.PI/2;scene.add(gridHelper);
  axesHelper=new T.AxesHelper(2);scene.add(axesHelper);
  modelRoot=new T.Group();scene.add(modelRoot);raycaster=new T.Raycaster();
  underlayGroup=new T.Group();scene.add(underlayGroup);if(underlay)drawUnderlay();
