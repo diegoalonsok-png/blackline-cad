@@ -18,7 +18,7 @@ function sandbox(){
  const fbxStart=source.indexOf('async function cad3dParseFBX(buffer,name){');
  vm.runInContext(source.slice(fbxStart,source.indexOf('\n}\n',fbxStart)+3),ctx);
  vm.runInContext(slice('const CAD3D_DXF_LAYERS','\n/*')+';',ctx);
- vm.runInContext(slice('function cad3dEncodeDXF3D(groups){','\nfunction ')+';',ctx);
+ vm.runInContext(slice('function cad3dEncodeDXF3D(','\nfunction ')+';',ctx);
  vm.runInContext(slice('function cad3dSceneObjects(groups,flat){','function cad3dExportScene(format){').replace('const cad3dMatName=','var cad3dMatName='),ctx);
  return {ctx,got};
 }
@@ -89,4 +89,15 @@ test('COLLADA and glTF text exports are well-formed and complete',()=>{
  assert.match(dae.content,/<COLLADA[^>]+version="1\.4\.1"/);assert.match(dae.content,/<up_axis>Z_UP<\/up_axis>/);
  assert.equal((dae.content.match(/<node /g)||[]).length,3);assert.equal(dae.faces,36);
  assert.match(dae.content,/name="Mobiliario_Silla_3"/);
+});
+
+test('DXF 3D: optional polyline export preserves 3D coordinates and closure',()=>{
+ const {ctx}=sandbox();
+ const out=ctx.cad3dEncodeDXF3D([], [{layer:'Paths',closed:true,points:[[1,2,3],[4,5,6],[7,8,9]]}]);
+ assert.equal(out.faces,0);assert.equal(out.polylines,1);assert.equal(Array.from(out.layers).join(','),'Paths');
+ const fields=out.content.trim().split('\n');
+ const at=fields.indexOf('POLYLINE');assert(at>0);
+ assert.deepEqual(fields.slice(at+1,at+16),['8','Paths','66','1','10','0','20','0','30','0','70','9','0','VERTEX','8']);
+ assert.match(out.content,/10\n1\n20\n2\n30\n3\n70\n32/);
+ assert.match(out.content,/10\n7\n20\n8\n30\n9\n70\n32/);
 });
