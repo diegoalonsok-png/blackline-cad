@@ -141,7 +141,15 @@ html[data-theme=light] .bim-card .tags span{border-color:#a9a4a4}
 #formats .format-note{font-size:17px;line-height:1.55;margin-top:22px;color:var(--muted)}
 html[data-theme=light] #formats .format-list span{border-color:#aaa5a5;background:#f3f1ef}
 @media(max-width:1050px){#formats .formats-grid{grid-template-columns:1fr}#formats .bim-card{border-right:0;border-bottom:1px solid var(--line)}#formats .bim-card:last-child{border-bottom:0}}
-.footer-links .contact-email{grid-column:1/-1;overflow-wrap:anywhere;font-size:16px;color:var(--white);text-decoration:underline;text-underline-offset:4px}.footer-links a[href^='mailto:']:focus-visible{outline:2px solid currentColor;outline-offset:4px}</style>
+.footer-links .contact-email{grid-column:1/-1;overflow-wrap:anywhere;font-size:16px;color:var(--white);text-decoration:underline;text-underline-offset:4px}.footer-links a[href^='mailto:']:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+/* Pure white light theme: no gray panel or raster-title background. */
+html[data-theme=light]{--bg:#fff;--black:#fff;--panel:#fff;--line:#e0e0e0;--line2:#c8c8c8;color-scheme:light;background:#fff}
+html[data-theme=light] :is(body,.page,.portal-header,.page-menu nav,.hero,.hero-left,.hero-title,.section,.editor-frame,.visual-panel,.tool-board,.tool-chip,.bim-grid,.bim-card,.block-card,.block-preview,.block-meta,.search,.filters button,.sentinel button,.download-section,.download-pill,.footer){background:#fff}
+html[data-theme=light] #formats .format-list span{background:#fff}
+html[data-theme=light] .hero-title img{filter:grayscale(1) invert(1) contrast(1.5);mix-blend-mode:multiply}
+html[data-theme=light] .block-preview img{filter:grayscale(1) invert(1) contrast(1.5);mix-blend-mode:multiply}
+html[data-theme=light] .filters button[aria-pressed=true]{border-color:#222;box-shadow:inset 0 0 0 1px #222}
+</style>
 </head>
 <body>
 <div class="page">
