@@ -3,13 +3,14 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const base='https://blackline-cad.org/';
 // Las páginas públicas son las del sitemap; las principales siempre deben estar.
-const paths=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]===base?'index.html':m[1].slice(base.length)+'.html');
+const urlToFile=url=>{assert(url.startsWith(base));const route=url.slice(base.length);return !route||route.endsWith('/')?route+'index.html':route+'.html';};
+const paths=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>urlToFile(m[1]));
 for(const must of ['index.html','manual-comandos.html','legal.html'])if(!paths.includes(must))throw new Error('Falta en sitemap: '+must);
 test('Blackline CAD public pages have canonical, description, and crawlable metadata',()=>{
  for(const path of paths){
   const html=fs.readFileSync(path,'utf8');
   const head=html.split(/<\/head>/i)[0];
-  const canonical=base+(path==='index.html'?'':path.replace(/\.html$/,''));
+  const canonical=base+(path==='index.html'?'':path.endsWith('/index.html')?path.slice(0,-'index.html'.length):path.replace(/\.html$/,''));
   assert(head.includes('<link rel="canonical" href="'+canonical+'">'),path+' canonical');
   assert(/<meta name="description" content="[^"]{65,}"/.test(head),path+' description');
   assert(!/name="robots"[^>]*noindex/i.test(head),path+' must not be excluded');
@@ -24,7 +25,7 @@ test('Blackline CAD sitemap lists only files that exist with matching canonicals
  for(const url of urls){
   assert(url.startsWith(base));
   assert(!url.endsWith('.html'),'Sitemap must use redirect-free public URLs: '+url);
-  const page=url===base?'index.html':url.slice(base.length)+'.html';
+  const page=urlToFile(url);
   assert(fs.existsSync(page),'Sitemap page not found: '+page);
   assert(fs.readFileSync(page,'utf8').includes('<link rel="canonical" href="'+url+'">'));
  }
@@ -106,5 +107,19 @@ test('Spanish and English guide hubs preserve reciprocal hreflang, social metada
   assert.equal(data.url,url);
   assert(html.includes('href="/'+editor+'"'),path+' localized DXF link');
   for(const term of ['OSNAP','DXF','DWG'])assert(html.includes(term),path+' missing quality guidance: '+term);
+ }
+});
+
+test('Localized CAD converter and block guides have reciprocal alternate links and self canonicals',()=>{
+ const groups=[['convertir-archivos-cad-online','cad-file-converter-online','converter-dwg-dxf-online-br','convertisseur-dwg-dxf-en-ligne','dwg-dxf-konverter-online'],['bloques-cad-online','online-cad-blocks','blocos-cad-online-br','blocs-cao-en-ligne','cad-bloecke-online-de']];
+ const langs=['es','en','pt-BR','fr','de'];
+ for(const group of groups)for(const [i,slug] of group.entries()){
+  const html=fs.readFileSync(slug+'.html','utf8'),head=html.split(/<\/head>/i)[0];
+  assert(head.includes('lang="'+langs[i]+'"'),slug+' document language');
+  assert(head.includes('rel="canonical" href="'+base+slug+'"'),slug+' canonical');
+  assert.equal((html.match(/<h1\b/g)||[]).length,1,slug+' heading');
+  assert(paths.includes(slug+'.html'),slug+' sitemap');
+  for(const [j,target] of group.entries())assert(head.includes('hreflang="'+langs[j]+'" href="'+base+target+'"'),slug+' alternate '+target);
+  assert(head.includes('hreflang="x-default" href="'+base+group[1]+'"'),slug+' default');
  }
 });
