@@ -39,3 +39,8 @@ Optional local Open3D registration/mesh adapter:
 python3 reality/open3d_register.py source.ply target.ply new-output --voxel 0.05 --max-distance 0.15 --mesh-depth 8
 ```
 Point-to-plane ICP requires initial overlap; optional initial transform JSON. Exports registered PLY, fitness/RMSE and optional untextured Poisson mesh. Fitness threshold is not a survey accuracy certification; validate independent checkpoints. Native engine and real data have not been tested here. Mesh is not yet viewable as faces in the browser. Browser cap remains 200,000 points; use preparation adapter when necessary.
+
+## GPU and binary PLY update (supersedes earlier viewer limits)
+REALITY now attempts WebGL2 with depth testing, GPU vertex buffers cached between camera updates, origin-centered coordinates and elevation shading. Canvas 2D remains the fallback (up to 60,000 sampled points per frame). Picking uses CPU projection on demand; no octree, streaming, WebGPU, or actual GPU performance benchmark yet. Browser/driver execution and context recovery still require validation. 
+
+Local PLY now accepts ASCII, binary little-endian and binary big-endian scalar vertex properties, including mixed types; only XYZ is retained, not colors, faces or textures. Vertex must be first. Guarded cap: 500,000 points, 64 MiB file size. Open3D adapters retain their earlier conservative 200,000 point threshold. The synthetic 500,000-point binary parser case and over-limit rejection passed, not a rendering speed test. Run `node reality/reality-core.test.cjs` for 35 regression assertions.
