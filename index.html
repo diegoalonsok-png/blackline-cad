@@ -1198,6 +1198,42 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
  .app.blackline-modern .cmd #runCommand{font-size:16px!important;min-height:32px!important}
 }
 </style>
+<style id="cad-four-header-controls-neutral">
+/* Four adjacent controls share one exact box, border and surface. */
+.app .brandbar :is(#cadDesktopInstall,#blThemeToggle,#cadLexiconBackgroundBtn,#cadPlanBadge):not([hidden]){
+ box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ height:35px!important;min-height:35px!important;max-height:35px!important;
+ flex:0 0 auto!important;gap:6px!important;padding:0 9px!important;
+ border:1px solid #828d98!important;border-radius:12px!important;
+ background:var(--cad-ui-raised,#22272c)!important;color:var(--cad-ui-text,#fff)!important;
+ font-family:inherit!important;font-size:13px!important;font-weight:400!important;line-height:1!important;
+ box-shadow:none!important;white-space:nowrap!important;margin:0!important;cursor:pointer;
+}
+.app .brandbar #blThemeToggle:not([hidden]){width:39px!important;min-width:39px!important;padding:0!important;font-size:21px!important}
+.app .brandbar :is(#cadDesktopInstall,#blThemeToggle,#cadLexiconBackgroundBtn,#cadPlanBadge):not([hidden]):hover{filter:brightness(1.12)}
+.app[data-lexicon-background] .brandbar :is(#cadDesktopInstall,#blThemeToggle,#cadLexiconBackgroundBtn,#cadPlanBadge):not([hidden]){
+ background:var(--lexicon-raised)!important;color:var(--lexicon-text)!important;border-color:var(--lexicon-edge)!important;
+}
+@media(min-width:1100px){
+ .app.blackline-modern .brandbar :is(#cadDesktopInstall,#blThemeToggle,#cadLexiconBackgroundBtn,#cadPlanBadge):not([hidden]){
+  height:42px!important;min-height:42px!important;max-height:42px!important;font-size:14px!important;
+ }
+ .app.blackline-modern .brandbar #blThemeToggle:not([hidden]){width:44px!important;min-width:44px!important;font-size:22px!important}
+}
+/* ArqAssist: keep active and keyboard-focus indications, in neutral gray only. */
+.app #cadQuickBar button[data-qb="arqassist"].arq-toggle-active,
+.app :is([data-tool="arqAssistantOpen"],[data-tool="arqAssistantHome"]).arq-toggle-active{
+ background:#3a3a3a!important;color:#d1d1d1!important;border-color:#858585!important;
+}
+.app #cadArqInstructionBar{border-color:#858585!important}
+.app #cadArqInstructionBar textarea:focus-visible,
+.app #cadArqInstructionBar button:focus-visible,
+.app #cadQuickBar button[data-qb="arqassist"]:focus-visible{outline:2px solid #a0a0a0!important}
+.app.bl-light #cadQuickBar button[data-qb="arqassist"].arq-toggle-active,
+.app.bl-light :is([data-tool="arqAssistantOpen"],[data-tool="arqAssistantHome"]).arq-toggle-active{
+ background:#dedede!important;color:#454545!important;border-color:#858585!important;
+}
+</style>
 </head>
 <body>
 <div class="app">
