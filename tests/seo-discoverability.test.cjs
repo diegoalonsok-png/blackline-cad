@@ -134,3 +134,11 @@ test('Localized CAD converter and block guides have reciprocal alternate links a
   assert(head.includes('hreflang="x-default" href="'+base+group[1]+'"'),slug+' default');
  }
 });
+
+test('Localized download pages retain installer links, checksums, canonicals and reciprocal language variants',()=>{
+ const langs=[["es","descargas"],["en","download-cad2d3d"],["pt-BR","baixar-cad2d3d"],["fr","telecharger-cad2d3d"],["de","cad2d3d-herunterladen"],["it","scaricare-cad2d3d"]];
+ const original=fs.readFileSync('descargas.html','utf8');
+ const assets=[...new Set([...original.matchAll(/href="([^"]+\/desktop-v[^"]+)"/g)].map(x=>x[1]))];
+ assert.equal(assets.length,5);
+ for(const [lang,slug] of langs){const html=fs.readFileSync(slug+'.html','utf8');assert(html.includes('rel="canonical" href="'+base+slug+'"'));assert(paths.includes(slug+'.html'));for(const [code,target] of langs)assert(html.includes('hreflang="'+code+'" href="'+base+target+'"'));for(const asset of assets)assert(html.includes(asset),slug+' missing '+asset);if(lang!=='es')assert.equal((html.match(/<h1\b/g)||[]).length,1);}
+});
