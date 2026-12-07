@@ -47,3 +47,16 @@ Local PLY now accepts ASCII, binary little-endian and binary big-endian scalar v
 
 ## LAS import
 The existing import button accepts uncompressed LAS files. XYZ is decoded from signed integer coordinates using per-axis scales and offsets; the quality report preserves source version, format, scales, offsets and aggregate classification counts. It does not retain per-point classification, RGB, waveform or CRS records. Units must be explicitly confirmed. LAZ is rejected with a conversion message. Limit 500,000 points / 64 MiB. Synthetic fixtures exercise LAS 1.2 format 0 and LAS 1.4 format 6; other supported formats require real-data interoperability tests. Run `node reality/reality-las.test.cjs`.
+
+
+## Professional photo alignment (local engine)
+The existing COLMAP adapter now separates sparse photo alignment from dense processing.
+For a first pass on a CPU-only computer:
+```sh
+python3 reality/colmap_reconstruct.py /path/photos /path/new-alignment --quality medium --sparse-only --cpu
+```
+Without --cpu, the installed COLMAP configuration can use GPU feature processing. Dense mode remains the default and may require CUDA. Each run requires a new workspace; no input images are uploaded or modified.
+
+The JSON report includes elapsed time, image count, registered-image fraction, tie-point count and mean reprojection error in pixels when reported by COLMAP. Each disconnected model has its own PLY preview and log. Import one PLY at a time using REALITY's existing RIMPORT command, subject to its file and point limits. Do not merge disconnected models without registration. A successful alignment does not prove dense reconstruction or survey accuracy. No CRS, camera georeferencing, or metric accuracy is claimed. Browser orchestration and actual dataset validation remain pending.
+
+Reference workflows (functional inspiration only; no third-party proprietary code or artwork): https://www.agisoft.com/features/professional-edition/ and https://colmap.github.io/cli.html
