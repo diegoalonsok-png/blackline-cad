@@ -12,3 +12,5 @@ body.app.blackline-modern.reality-app{height:100dvh;grid-template-rows:48px 29px
 .reality-app .cmd .command-row{margin:3px 0}.reality-app #cmd{width:100%;background:transparent;border:0}
 .reality-app .status{padding:0 12px}
 @media(max-width:800px){body.app.blackline-modern.reality-app .workspace{grid-template-columns:minmax(0,1fr) 165px!important}.reality-app .sidebar:first-child{display:none}}
+
+.reality-app #gpuViewport,.reality-app #viewport{position:absolute;inset:0;width:100%;height:100%}.reality-app #gpuViewport{visibility:hidden;pointer-events:none}.reality-app #viewport{z-index:1}.reality-app .canvas-overlay,.reality-app .instructions{z-index:2}
