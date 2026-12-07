@@ -30,7 +30,8 @@ test('saved user theme persists and legacy preferences migrate to neutral medium
 });
 test('ground color is not washed out by lighting and shadows remain a separate layer',()=>{
  assert.match(src,/new T\.MeshStandardMaterial\(\{color:MODEL_GROUND,roughness:\.98,metalness:0,side:T\.DoubleSide\}\)/);
- assert.match(src,/sunGround\.material\.color\.set\(cad3dGroundMaterialColor\(\)\)/);
+ assert.match(src,/sunGround\.material\.color\.set\(groundAlbedo\)/);
+ assert.match(src,/groundValue>>shift/);
  assert.match(src,/sunGround\.receiveShadow=sunSettings\.enabled&&sunSettings\.onGround/);
  assert.match(src,/function cad3dGroundMaterialColor\(\)/);
 });

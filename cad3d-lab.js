@@ -6463,10 +6463,6 @@ function cad3dGroundColor(){
  if(environmentSettings.customGround)return environmentSettings.ground;
  return st?'#'+st.ground.toString(16).padStart(6,'0'):cad3dEnvironmentTheme().ground;
 }
-function cad3dGroundMaterialColor(){
- var hex=cad3dGroundColor().replace('#',''),value=parseInt(hex,16),factor=.24;
- return '#'+[16,8,0].map(function(shift){return Math.round(((value>>shift)&255)*factor).toString(16).padStart(2,'0');}).join('');
-}
 function cad3dGridColor(){var st=CAD3D_SKETCH_PRESETS[renderStyle];return st?('#'+st.edge.toString(16).padStart(6,'0')):cad3dEnvironmentTheme().grid;}
 function cad3dGridAxisColor(){return cad3dEnvironmentTheme().axis;}
 /* Panorama procedimental 360°, nubes al fondo y no sobre los objetos. */
@@ -6523,7 +6519,8 @@ function apply3DEnvironment(){
   gridHelper.material[1].color.set(cad3dGridColor());
  }
  if(sunGround){
-  sunGround.material.color.set(cad3dGroundMaterialColor());
+  var groundHex=cad3dGroundColor().replace('#',''),groundValue=parseInt(groundHex,16),groundAlbedo='#'+[16,8,0].map(function(shift){return Math.round(((groundValue>>shift)&255)*.24).toString(16).padStart(2,'0');}).join('');
+  sunGround.material.color.set(groundAlbedo);
   sunGround.visible=environmentSettings.showGround&&!['hidden','wire2d','wire3d'].includes(renderStyle);
   sunGround.receiveShadow=sunSettings.enabled&&sunSettings.onGround;
  }
