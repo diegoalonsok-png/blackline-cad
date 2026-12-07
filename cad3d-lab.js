@@ -117,7 +117,7 @@ var css=`
 #cad3dLab .cad3dRibbonTabs button[aria-pressed=true]{background:#45484c;border-color:#777}
 #cad3dLab [data-ribbon-collapse]{margin-left:auto}
 #cad3dLab .cad3dRibbonPanel{display:flex;align-items:stretch;gap:4px;padding:4px 8px;overflow-x:auto;scrollbar-width:thin}
-#cad3dLab .cad3dRibbonPanel[hidden],#cad3dLab .cad3dUserHiddenBar{display:none!important}
+#cad3dLab .cad3dRibbonPanel[hidden],#cad3dLab#cad3dLab.cad3dCompactMode .cad3dDockZone>.cad3dDockBar.cad3dUserHiddenBar,#cad3dLab#cad3dLab .cad3dUserHiddenBar{display:none!important}
 #cad3dLab .cad3dRibbonPanel button{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;min-width:68px;min-height:66px;padding:4px 8px;gap:2px;background:#303337;border:1px solid #62666a;border-radius:5px;color:#f3f3f3;cursor:pointer;font:600 11px system-ui}
 #cad3dLab .cad3dRibbonPanel button:hover{background:#484b4e;border-color:#aaa}
 #cad3dLab .cad3dRibbonPanel svg{width:24px;height:24px}
