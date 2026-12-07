@@ -12910,6 +12910,10 @@ function cad3dBimCategory(r){
    true colour per material. Units: metres. */
 const CAD3D_DXF_LAYERS={wall:['Muros',8],door:['Puertas',30],window:['Ventanas',5],slab:['Losas',9],roof:['Techos',250],stair:['Escaleras',33],railing:['Barandas',251],column:['Columnas',253],beam:['Vigas',252],footing:['Fundaciones',254],furniture:['Mobiliario',42],plant:['Vegetacion',96],proxy:['Otros',7]};
 function cad3dEncodeDXF3D(groups,polylines=[]){
+ // Reject malformed paths before emitting any DXF records; never serialize NaN or Infinity.
+ for(const p of polylines){
+  if(!p||!Array.isArray(p.points)||p.points.length<(p.closed?3:2)||!p.points.every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)))throw Error('DXF 3D: polilínea o coordenada inválida');
+ }
  const L=[],out=(...v)=>{for(const x of v)L.push(String(x));},f=v=>String(Number((+v).toPrecision(10)));
  const used=[...new Set(groups.map(g=>g.layer).concat(polylines.map(p=>p.layer)))];
  out(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,6,0,'ENDSEC');
