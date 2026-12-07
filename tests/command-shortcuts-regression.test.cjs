@@ -43,10 +43,26 @@ test('idioma de alias: colisiones intencionales B D LI AR',()=>{
  assert.match(main,/en:\{\s*B:'BLOCK',E:'ERASE',D:'DIMSTYLE',LI:'LIST',AR:'ARRAY'/);
  assert.match(main,/es:\{\s*B:'ERASE',BOR:'ERASE',D:'MOVE',DESPL:'MOVE',LI:'LINE',AR:'ARC'/);
  assert.match(main,/const profile=forceEnglish\?'en':cad2dAliasLanguage/);
- assert.match(main,/typed\.startsWith\('_'\)/);
+ assert.ok(main.includes("forceEnglish=/^\\.?_/.test(typed)"));
 });
 test('selector de idioma visible y persistente',()=>{
  assert.match(html,/id="cadAliasLanguage"/);
  assert.match(main,/localStorage\.setItem\('cad2d-alias-language'/);
  assert.match(main,/cad2dAliasLanguage=ui==='es'\?'es':'en'/);
+});
+
+test('2D catalog advertises the actual English alias, and command prefixes resolve',()=>{
+ const vm=require('node:vm');
+ const a=main.indexOf('const CAD2D_TYPED_ALIASES='),b=main.indexOf('let cad2dAliasLanguage=',a);
+ const c=main.indexOf('function cad2dNormalizeCommand('),d=main.indexOf('// Additional bilingual command synonyms',c);
+ const ctx={cad2dAliasLanguage:'en',cadCustomAliases:{}};
+ vm.runInNewContext(main.slice(a,b)+main.slice(c,d),ctx);
+ for(const [alias,expected] of Object.entries({L:'LINE',PL:'PLINE',POL:'POLYGON',CP:'COPY',CO:'COPY',T:'MTEXT',DT:'TEXT',LT:'LTYPE',REC:'RECTANGLE','._LINE':'LINE','._POL':'POLYGON'})){
+  assert.equal(ctx.cad2dNormalizeCommand(alias),expected,alias);
+ }
+ ctx.cad2dAliasLanguage='es';
+ assert.equal(ctx.cad2dNormalizeCommand('._B'),'BLOCK');
+ assert.equal(ctx.cad2dNormalizeCommand('B'),'ERASE');
+ assert.ok(main.includes("['PLINE','PL',"));
+ assert.ok(main.includes("['MTEXT','MT / T',"));
 });
