@@ -5744,6 +5744,11 @@ function build(){
  '<div class="cad3dModelTools" role="toolbar" aria-label="3D solid modeling" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 12px;border-bottom:1px solid #354552;background:#16232d">'+
  '<strong style="font-size:11px;margin-right:5px;color:#aabecb">3D MODEL</strong>'+
  '<label style="font-size:11px;color:#b9c9d3">Height (m) <input class="cad3dExtrudeHeight" type="number" min="-1000" max="1000" step="0.1" value="2.8" aria-label="Extrude height or signed face distance in meters" style="width:68px;padding:5px;background:#263641;color:white;border:1px solid #536876;border-radius:5px"></label>'+
+ '<button type="button" class="btn" data-solid-command="wedge" title="WEDGE · Cuña" aria-label="WEDGE">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 18V6l18 12H3zm0-12 5-3 13 10v5M3 18l5-3"/></svg>'+'<span>WEDGE</span></button>'+
+ '<button type="button" class="btn" data-solid-command="pyramid" title="PYRAMID · Pirámide" aria-label="PYRAMID">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m12 2 10 16-10 4-10-4zM12 2v20M2 18l10-4 10 4"/></svg>'+'<span>PYRAMID</span></button>'+
+ '<button type="button" class="btn" data-solid-command="torus" title="TORUS · Toroide" aria-label="TORUS">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="12" rx="10" ry="7"/><ellipse cx="12" cy="12" rx="4" ry="2.5"/></svg>'+'<span>TORUS</span></button>'+
+ '<button type="button" class="btn" data-solid-command="3drotate" title="3DROTATE · Rotación XYZ por parámetros" aria-label="3DROTATE">'+ico('rotate')+'<span>3DROTATE</span></button>'+
+ '<button type="button" class="btn" data-solid-command="3dscale" title="3DSCALE · Escala XYZ por parámetros" aria-label="3DSCALE">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 21V8h13v13zM8 16 21 3M14 3h7v7"/></svg>'+'<span>3DSCALE</span></button>'+
  '<button type="button" class="btn" data-solid-command="extrude" title="Extrude · EXT + Enter" aria-label="Extrude">'+ico('extrude')+'<span>Extrude</span></button>'+
  '<button type="button" class="btn" data-solid-command="extrudeface" title="Extrude Face · empujar o tirar una cara" aria-label="Extrude Face">'+ico('extrudeface')+'<span>Extrude Face</span></button>'+
  '<button type="button" class="btn" data-solid-command="revolve" title="Revolve · perfil cerrado alrededor de un eje" aria-label="Revolve">'+ico('revolve')+'<span>Revolve</span></button>'+
@@ -5971,7 +5976,8 @@ function build(){
  root.querySelector('.cad3dModelTools').addEventListener('click',function(e){
   var button=e.target.closest('[data-solid-command]');if(!button)return;
   var command=button.dataset.solidCommand;
-  if(command==='extrude')cad3dExtrudeSelection();
+  if(['wedge','pyramid','torus','3drotate','3dscale'].includes(command)){const input=root.querySelector('#cad3dCommand');if(input.value.trim()){text('Finish or clear the current command first.');input.focus();return;}input.value=command.toUpperCase();run3DCommand();}
+  else if(command==='extrude')cad3dExtrudeSelection();
   else if(command==='extrudeface')action('extrudeface');
   else if(['union','subtract','intersect','revolve','voidextrude','slice','loft','sweep'].includes(command))action(command);
  });
