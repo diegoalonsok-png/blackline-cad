@@ -1,0 +1,21 @@
+# Blackline REALITY — initial workspace
+
+Independent browser tab, no modification of 2D/3D/BIM document state. Uses Blackline graphite tokens and typography. No upload of point-cloud data.
+
+## Working browser functions
+- Import XYZ/TXT/CSV (first three fields XYZ) and PLY ASCII 1.0 (vertex coordinates only); 200,000 point hard cap, 64 MiB file cap. PLY faces, RGB and binary are not preserved.
+- Orbit, pan, zoom, top/front/isometric views, elevation display; drawing samples up to 60,000 points per frame.
+- Non-destructive Z crop, restore, distance between two displayed sample points, bounds, CSV and DXF POINT export. DXF requires explicit source units. No georeferencing or automatic scale calibration.
+- Commands RIMPORT, RCLEAR, RFIT, RTOP, RFRONT, RISO, RCROP, RRESTORE, RMEASURE, RCSV, RDXF are scoped to REALITY, not added to the CAD registry.
+
+## Optional local photogrammetry engine
+Install COLMAP separately under its own license and run:
+```sh
+python3 reality/colmap_reconstruct.py /path/photos /path/new-workspace --quality medium
+```
+This invokes the real COLMAP automatic reconstructor, logs output and produces a JSON status report. Dense reconstruction requires a compatible environment (often NVIDIA CUDA). This CLI is not launched by the browser; the binary PLY output must be converted to ASCII and reduced below the viewer cap using an external tool. The model is not metrically scaled until independently calibrated. No real-photo reconstruction has been verified in this change.
+
+## Next professional milestones
+Open3D/PDAL for LAS/LAZ/E57 and registration, octree streaming for large data, scale bars/GCP and CRS, triangulated meshes and texture, DSM/DTM and orthomosaic, QA report with independent checkpoints, Scan-to-BIM candidate geometry with user confirmation and IFC integration. Do not expose unimplemented buttons as functional.
+
+Reference workflows: https://agisoft.freshdesk.com/support/solutions/articles/31000161959-script-with-general-processing-workflow ; https://support.pix4d.com/hc/en-us/articles/11188127036957 ; https://github.com/colmap/colmap/blob/main/doc/cli.rst
