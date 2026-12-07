@@ -7420,7 +7420,7 @@ const CAD2D_LANGUAGE_ALIASES={
   J:'JOIN',H:'HATCH',HE:'HATCHEDIT',LA:'LAYER',MA:'MATCHPROP',
   BAP:'BREAKATPOINT',AL:'ALIGN',QS:'QSELECT',RE:'REGEN',Z:'ZOOM',P:'PAN',
   DLI:'DIMLINEAR',DAL:'DIMALIGNED',DAN:'DIMANGULAR',DCO:'DIMCONTINUE',DBA:'DIMBASELINE',DRA:'DIMRADIUS',DDI:'DIMDIAMETER',
-  DI:'DIST',MT:'MTEXT',TXM:'MTEXT',TEXTOM:'MTEXT',T:'TEXT',DT:'TEXT',BR:'BREAK',LEN:'LENGTHEN',PE:'PEDIT',POL:'POLYGON',DO:'DONUT',
+  DI:'DIST',MT:'MTEXT',TXM:'MTEXT',TEXTOM:'MTEXT',T:'MTEXT',DT:'TEXT',BR:'BREAK',LEN:'LENGTHEN',PE:'PEDIT',POL:'POLYGON',DO:'DONUT',
   SPL:'SPLINE',XL:'XLINE',I:'INSERT',AA:'AREA',PR:'PROPERTIES',CH:'PROPERTIES',UN:'UNITS',PU:'PURGE',ST:'STYLE',
   DIV:'DIVIDE',ME:'MEASURE',ID:'ID',OS:'OSNAP',REVC:'REVCLOUD',W:'WBLOCK',G:'GROUP',MV:'MVIEW',LT:'TIPOLINEA',ML:'MLINE'
  },
@@ -10846,7 +10846,7 @@ function openCadContextMenu(x,y,worldPoint,dockRight=false){
    item(cad2dAliasLanguage==='es'?'Desocultar todos · UNISOLATEOBJECTS':'Unhide all · UNISOLATEOBJECTS',()=>cadHideObjects(true),!state.entities.some(e=>e.cadUserHidden)),
    item('Pegar objetos · Ctrl+V',()=>pasteCadObjects(),!cadClipboard.length),
     command('Seleccionar todo · Ctrl+A','SELECTALL'),
-    command('Agregar texto · T','TEXT'),
+    command('Agregar texto · DT','TEXT'),
    command('Insertar bloque · I','INSERT'),
    command('Capas · LA','LAYER'),
    item('Zoom ventana · Z',()=>setTool('zoomWindow')),
@@ -13659,7 +13659,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261125-entourage-v1','cad3d-croquis-studio.js?v=20261202-pigment-v1','cad3d-lab.js?v=20261207-command-parity-v1'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261125-entourage-v1','cad3d-croquis-studio.js?v=20261202-pigment-v1','cad3d-lab.js?v=20261207-command-parity-v2'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
