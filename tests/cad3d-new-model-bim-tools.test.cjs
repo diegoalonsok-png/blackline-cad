@@ -25,7 +25,7 @@ test('BIM selection uses actual editable objects and preserves selection on no m
  vm.runInNewContext(src.slice(a,b),c);c.cad3dBimSelectBy('level','l1');assert.equal(JSON.stringify(c.selected),'[1,2]');c.cad3dBimSelectBy('class','column');assert.equal(JSON.stringify(c.selected),'[2]');c.cad3dBimSelectBy('level','unknown');assert.equal(JSON.stringify(c.selected),'[2]');
 });
 test('commands route to real functions, ribbon and docked solid toolbar contain buttons',()=>{
- const c={root:{querySelector(){return input}},cad3dCreateNewPrimitive:(...x)=>calls.push(x),cad3dTransformSelection:(...x)=>calls.push(x),cad3dBimSelectBy:(...x)=>calls.push(x),cad3dBimLevelsReport:()=>calls.push(['levels'])},input={value:''},calls=[];
+ const c={window:{},placing:null,cad3dLastCommand:'',text(){},root:{querySelector(){return input}},cad3dCreateNewPrimitive:(...x)=>calls.push(x),cad3dTransformSelection:(...x)=>calls.push(x),cad3dBimSelectBy:(...x)=>calls.push(x),cad3dBimLevelsReport:()=>calls.push(['levels'])},input={value:''},calls=[];
  const i=src.indexOf('function run3DCommand(){'),j=src.indexOf('function action(a,presetId){',i);vm.runInNewContext(src.slice(i,j),c);
  for(const [cmd,expected] of [['WEDGE 2 3 4 0 0 0',['WEDGE','2 3 4 0 0 0']],['._TORUS',['TORUS','']],['ROTATE3D Z 90 0 0 0',['rotate','Z 90 0 0 0']],['3DSCALE',['scale','']],['BIMSELECTLEVEL First floor',['level','First floor']],['BIMSELECTCLASS Column',['class','Column']],['BIMLEVELS',['levels']]]){input.value=cmd;c.run3DCommand();assert.equal(JSON.stringify(calls.pop()),JSON.stringify(expected));}
  for(const cmd of ['WEDGE','PYRAMID','TORUS','3DROTATE','3DSCALE','BIMSELECTLEVEL','BIMSELECTCLASS','BIMLEVELS'])assert.ok(src.includes('["'+cmd+'",""'),cmd);
