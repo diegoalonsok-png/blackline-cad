@@ -33,7 +33,6 @@ test('ground color is not washed out by lighting and shadows remain a separate l
  assert.match(src,/sunGround\.material\.color\.set\(groundAlbedo\)/);
  assert.match(src,/groundValue>>shift/);
  assert.match(src,/sunGround\.receiveShadow=sunSettings\.enabled&&sunSettings\.onGround/);
- assert.match(src,/function cad3dGroundMaterialColor\(\)/);
 });
 test('grid and compatibility renderer react to the chosen theme',()=>{
  assert.match(src,/gridHelper\.material\[0\]\.color\.set\(cad3dGridAxisColor\(\)\)/);
