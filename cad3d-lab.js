@@ -12423,7 +12423,7 @@ function action(a,presetId){
  var lightCommands={pointlight:'point',spotlight:'spot',distantlight:'distant',downlight:'ceiling',luzcenital:'ceiling',luzglobular:'globe',globelight:'globe',panelight:'panel',panellight:'panel',linearlight:'linear'};
  if(Object.prototype.hasOwnProperty.call(lightCommands,a)){cad3dLightCreate(lightCommands[a]);return true;}
  if(a==='lightlist'){root.querySelector('.cad3dLightsPanel')?.scrollIntoView({block:'nearest'});root.querySelector('[data-light-select]')?.focus();return true;}
- if(a==='materials'){cad3dShowMaterials();return true;}
+ if(a==='materials'){cad3dShowMaterials(true);return true;}
  if(['new','qnew','save','qsave','saveas','import','plot','print','copias','backup'].includes(a)){cad3dFileAction(({qnew:'new',qsave:'save',print:'plot',copias:'bak',backup:'bak'})[a]||a);return true;}
  if(a==='select'){cad3dStopContinuous();cad3dOrbitStart=null;cad3dMaterialPaint=false;cad3dMaterialRender();cad3dNavigationTool='select';root.querySelector('.view')?.classList.remove('cad3dPanning');cad3dSyncCompactBars();setPlacement(null);text('Select · elegí un objeto 3D');return true;}
  if(a==='extrude'){cad3dExtrudeSelection();return true;}
