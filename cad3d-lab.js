@@ -4257,7 +4257,7 @@ const CAD3D_INDEPENDENT_BARS=[
  ['solid-edit3d','Solid Editing',['EXTRUDE','PRESSPULL','REVOLVE','LOFT','SWEEP','VOIDEXTRUDE','UNION','SUBTRACT','INTERSECT','SLICE','SHELL','EXTRUDEFACE','OFFSETFACE','FILLETEDGE','CHAMFEREDGE','CHECK3D','MASSPROP','SOLIDEDIT','THICKEN'],false],
  ['bim-model3d','BIM Modeling',['WALL','SLAB','FLOOR','DOOR','WINDOW','OPENING','STAIR','RAILING','BIMCOLUMN','BIMBEAM','BIMFOOTING','BIMWALL','WALLFROM','BIMFROM2D'],false],
  ['bim-levels3d','BIM Levels / Selection',['BIMLEVEL','BIMSELECTLEVEL','BIMSELECTCLASS','BIMLEVELS'],true],
- ['bim-docs3d','BIM Documentation / IFC',['BIMQTO','BIMSCHEDULE','DOORSCHEDULE','BIMCSV','BIMJSON','IFCOUT','IFCMESH','INTERFERE','CHECK3D','SECTIONPLANE','SECTION2D','SECTIONTOLAYOUT','UPDATESECTIONS','SLABCUT'],false],
+ ['bim-docs3d','BIM Documentation / IFC',['BIMQTO','BIMSCHEDULE','DOORSCHEDULE','BIMCSV','BIMJSON','IFCOUT','IFCMESH','INTERFERE','SECTIONPLANE','SECTION2D','SECTIONTOLAYOUT','UPDATESECTIONS','SLABCUT'],false],
  ['nav-extra3d','3D Navigation',['3DORBIT','3DWALK','PAN','ZOOM','ZOOMEXTENTS','ZOOMIN','ZOOMOUT','TOP','FRONT','LEFT','RIGHT','BACK','BOTTOM','ISO','PERSPECTIVE','ORTHOGRAPHIC','CAMERA'],false]
 ];
 function cad3dIndependentSelector(id){return '[data-independent-bar="'+id+'"]';}
@@ -7435,7 +7435,7 @@ function showObjectContextMenu(e){
    (placing==='polyline'&&cad3dDraftProfile.length>=3?button('closepoly','Close · C'):'')+
    (placing==='polyline'&&cad3dDraftProfile.length?button('undovertex','Undo · U'):'')+sep+button('fit','Zoom Extents')+cmd('ZOOM','Zoom');
  }else if(selected.length){
-  menu.innerHTML=header('Selection · '+selected.length)+repeat+button('properties','Properties · Ctrl+1')+(opening?button('wall','Select host wall'):'')+sep+
+  menu.innerHTML=header(opening?((opening.kind||'Opening').replace(/^./,c=>c.toUpperCase())+' #'+opening.id+' · Selection '+selected.length):'Selection · '+selected.length)+repeat+button('properties','Properties · Ctrl+1')+(opening?button('wall','Select host wall'):'')+sep+
   button('move','Move · M')+button('copy','Copy · CO')+button('rotate','Rotate · RO')+cmd('3DMOVE')+cmd('3DROTATE')+cmd('3DSCALE')+cmd('MIRROR3D')+cmd('3DARRAY')+cmd('3DALIGN')+button('erase','Erase · E')+sep+
   cmd('LIST','List · LI')+cmd('MASSPROP','Mass properties')+cmd('LAYISO','Isolate layer')+cmd('LAYUNISO','Unisolate layers')+button('deselect','Deselect')+sep+button('undo','Undo · Ctrl+Z')+button('redo','Redo · Ctrl+Y')+button('fit','Zoom Extents');
  }else{
@@ -12423,7 +12423,7 @@ function action(a,presetId){
  var lightCommands={pointlight:'point',spotlight:'spot',distantlight:'distant',downlight:'ceiling',luzcenital:'ceiling',luzglobular:'globe',globelight:'globe',panelight:'panel',panellight:'panel',linearlight:'linear'};
  if(Object.prototype.hasOwnProperty.call(lightCommands,a)){cad3dLightCreate(lightCommands[a]);return true;}
  if(a==='lightlist'){root.querySelector('.cad3dLightsPanel')?.scrollIntoView({block:'nearest'});root.querySelector('[data-light-select]')?.focus();return true;}
- if(a==='materials'){cad3dShowMaterials();return true;}
+ if(a==='materials'){cad3dShowMaterials(true);return true;}
  if(['new','qnew','save','qsave','saveas','import','plot','print','copias','backup'].includes(a)){cad3dFileAction(({qnew:'new',qsave:'save',print:'plot',copias:'bak',backup:'bak'})[a]||a);return true;}
  if(a==='select'){cad3dStopContinuous();cad3dOrbitStart=null;cad3dMaterialPaint=false;cad3dMaterialRender();cad3dNavigationTool='select';root.querySelector('.view')?.classList.remove('cad3dPanning');cad3dSyncCompactBars();setPlacement(null);text('Select · elegí un objeto 3D');return true;}
  if(a==='extrude'){cad3dExtrudeSelection();return true;}
@@ -12910,6 +12910,10 @@ function cad3dBimCategory(r){
    true colour per material. Units: metres. */
 const CAD3D_DXF_LAYERS={wall:['Muros',8],door:['Puertas',30],window:['Ventanas',5],slab:['Losas',9],roof:['Techos',250],stair:['Escaleras',33],railing:['Barandas',251],column:['Columnas',253],beam:['Vigas',252],footing:['Fundaciones',254],furniture:['Mobiliario',42],plant:['Vegetacion',96],proxy:['Otros',7]};
 function cad3dEncodeDXF3D(groups,polylines=[]){
+ // Reject malformed paths before emitting any DXF records; never serialize NaN or Infinity.
+ for(const p of polylines){
+  if(!p||!Array.isArray(p.points)||p.points.length<(p.closed?3:2)||!p.points.every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)))throw Error('DXF 3D: polilínea o coordenada inválida');
+ }
  const L=[],out=(...v)=>{for(const x of v)L.push(String(x));},f=v=>String(Number((+v).toPrecision(10)));
  const used=[...new Set(groups.map(g=>g.layer).concat(polylines.map(p=>p.layer)))];
  out(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,6,0,'ENDSEC');

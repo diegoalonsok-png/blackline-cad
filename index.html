@@ -6972,7 +6972,7 @@ function editCadTextInline(entity,anchor,opts={}){
 }
 canvas.addEventListener('dblclick',ev=>{ev.preventDefault();if(state.tool==='select'&&(cadSelectionAnchor||performance.now()-cadLastWindowSelectionAt<500))return;if((state.tool==='polyline'||state.tool==='line')&&state.stage.length){finishStage();return}if(state.tool!=='select'&&state.stage.length){finishStage();return}if(state.tool==='select'){const entity=pick(world(P(ev.offsetX,ev.offsetY)));if(entity?.type==='text'){state.selected=[entity.id];syncTextPanel(entity);updateProps();editCadTextInline(entity,{x:ev.clientX,y:ev.clientY});return}if(entity?.type==='dimension'){state.selected=[entity.id];updateProps();editCadDimensionText(entity,{x:ev.clientX,y:ev.clientY});return}if(entity?.type==='blockRef'&&cadBlockAttDefs(entity.blockName).length){state.selected=[entity.id];updateProps();cadEditBlockAttributes(entity);return}}zoomExtents();toast('Zoom extents')});canvas.addEventListener('auxclick',ev=>{if(ev.button===1)ev.preventDefault()});canvas.addEventListener('wheel',ev=>{ev.preventDefault();cadInteractiveUntil=performance.now()+160;centerZoom(Math.exp(-Math.sign(ev.deltaY)*.17),P(ev.offsetX,ev.offsetY))},{passive:false});// Right click submits the current input or repeats the last command.
 
-/* AutoCAD-compatible shared right-click policy. Bit values: 1 default, 2 edit, 4 command,
+/* Shared desktop CAD right-click policy. Bit values: 1 default, 2 edit, 4 command,
    8 command options only, 16 time-sensitive. Stored once for both CAD workspaces. */
 window.BlacklineShortcutMenu=Object.freeze({
  get(){try{const v=localStorage.getItem('blackline-shortcutmenu');return v===null?11:Number(v);}catch(e){return 11;}},
@@ -10795,7 +10795,7 @@ function openCadContextMenu(x,y,worldPoint,dockRight=false){
  menu.classList.toggle('cad-context-right',dockRight);menu.style.width='';menu.style.maxHeight='';
  const target=pick(worldPoint);
  // Right click on an unselected drawable makes that object available for contextual editing.
- // AutoCAD default/edit context depends on preselection, not the object under the cursor.
+ // Desktop CAD default/edit context depends on preselection, not the object under the cursor.
  // Contextual editing wins when a selection exists and no drawing step is pending.
  const count=state.selected.length,active=cad2dContextMode()==='command';
  const blockTarget=target?.type==='blockRef'?target:cadActiveBlockRef();
