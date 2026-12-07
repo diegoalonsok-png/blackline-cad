@@ -14,7 +14,7 @@ function parse(text,ext){
   for(let j=0;j<count;j++){const a=(lines[start+j]||'').trim().split(/\s+/);add(...idx.map(k=>a[k]));}
  }else if(['xyz','csv','txt'].includes(ext)){
   let first=true;
-  for(const line of lines){const t=line.trim();if(!t||t.startsWith('#'))continue;const a=t.split(/[\s,;]+/);if(first&&a.slice(0,3).join(',').toLowerCase()==='x,y,z'){first=false;continue;}first=false;if(a.length<3)throw Error('Se requieren tres coordenadas por fila');add(...a.slice(0,3));}
+  for(const line of lines){const t=line.trim();if(!t||t.startsWith('#'))continue;const a=t.includes(',')?t.split(',').map(s=>s.trim()):t.includes(';')?t.split(';').map(s=>s.trim()):t.split(/\s+/);if(first&&a.slice(0,3).join(',').toLowerCase()==='x,y,z'){first=false;continue;}first=false;if(a.length<3)throw Error('Se requieren tres coordenadas por fila');add(...a.slice(0,3));}
  }else throw Error('Formato no admitido');
  if(!points.length)throw Error('Nube vacía');return points;
 }
