@@ -11972,8 +11972,9 @@ function cad3dDrawUcsIcon(){
 function cad3dUcsMove(raw){
  try{
   if(!raw){if(!selected.length)return text('3DMOVE: select editable objects first');setPlacement('move3d');return text('3DMOVE · select base and destination on UCS plane, or type X,Y,Z then @dx,dy,dz');}
-  const comma=raw.trim().match(/^([-+]?(?:\d+(?:\.\d*)?|\.\d+)),\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)),\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+))$/);
-  const delta=cad3dUcsToWorld(comma?comma.slice(1).map(Number):cad3dNumericParameters(raw,3),cad3dUcs,true);
+  const axis=raw.trim().match(/^([XYZ])\s+(.+)$/i),comma=raw.trim().match(/^([-+]?(?:\d+(?:\.\d*)?|\.\d+)),\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)),\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+))$/);
+  const local=axis?[0,1,2].map(i=>i==='XYZ'.indexOf(axis[1].toUpperCase())?cad3dNumericParameters(axis[2],1)[0]:0):comma?comma.slice(1).map(Number):cad3dNumericParameters(raw,3);
+  const delta=cad3dUcsToWorld(local,cad3dUcs,true);
   const ok=cad3dMoveXYZ(...delta);if(ok===true&&placing==='move3d')setPlacement(null);return ok;
  }catch(e){text(e.message);return false;}
 }
@@ -11985,12 +11986,13 @@ function cad3dUcsPointInput(raw,base,f=cad3dUcs){
  const relative=raw.startsWith('@'),tokens=raw.replace(/^@/,'').split(',').map(v=>v.trim());
  if(tokens.length!==3||tokens.some(v=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)))return null;
  if(relative&&!base)throw Error('Specify base point first');
- const q=cad3dUcsToWorld(tokens.map(Number),f,relative);
- return {x:q[0]+(relative?base.x:0),y:q[1]+(relative?base.y:0),z:q[2]+(relative?base.z:0)};
+ const q=cad3dUcsToWorld(tokens.map(Number),f,relative).map((v,i)=>v+(relative?[base.x,base.y,base.z][i]:0));
+ if(q.some(v=>!Number.isFinite(v)||Math.abs(v)>10000))throw Error('Point outside model bounds');
+ return {x:q[0],y:q[1],z:q[2]};
 }
 
 function run3DCommand(){
- var input=root.querySelector('#cad3dCommand'),raw=input.value.trim().replace(/^\._?(?=[A-Za-z])|^_(?=[A-Za-z])/,'');input.value='';
+ var input=root.querySelector('#cad3dCommand'),raw=input.value.trim().replace(/^\._?(?=[A-Za-z]|3D)|^_(?=[A-Za-z]|3D)/i,'');input.value='';
  const ucsCommand=raw.match(/^(UCS|UCSMAN|UCSICON|3DMOVE|MOVE3D|ROTATEX|ROTATEY|ROTATEZ)(?:\s+(.+))?$/i);
  if(ucsCommand){const cmd=ucsCommand[1].toUpperCase(),arg=ucsCommand[2]||'';if(cmd==='UCS'||cmd==='UCSMAN')return cad3dUcsCommand(arg||(cmd==='UCSMAN'?'LIST':''));if(cmd==='UCSICON'){cad3dUcsIcon=arg.toUpperCase()==='ON'?true:arg.toUpperCase()==='OFF'?false:!cad3dUcsIcon;cad3dDrawUcsIcon();return text('UCSICON '+(cad3dUcsIcon?'ON':'OFF'));}if(cmd==='3DMOVE'||cmd==='MOVE3D')return cad3dUcsMove(arg);if(/^ROTATE[XYZ]$/.test(cmd)){let params=arg;if(!params){params=window.prompt(cmd+' · angle; base X; Y; Z (UCS)','90; 0; 0; 0');if(params===null)return;}return cad3dTransformSelection('rotate',cmd.at(-1)+' '+params);}}
  if(typeof placing!=='undefined'&&placing==='move3d'&&!raw){setPlacement(null);return text('3DMOVE cancelled');}
@@ -12007,11 +12009,10 @@ function run3DCommand(){
  if(radiusCommand){var radius=Number(radiusCommand[1].replace(',','.'));if(!Number.isFinite(radius)||radius<=0||radius>500)return text('Radio inválido');cad3dRoundRectRadius=radius;if(/^(RRECT|RECTREDONDEADO)/i.test(raw))action('roundrect');else text('Radio de esquinas: '+radius+' m');return;}
  var edgeCommand=raw.match(/^(FILLETEDGE|CHAMFEREDGE)(?:\s+([0-9]+(?:[.,][0-9]+)?|[.,][0-9]+))?$/i);
  if(edgeCommand){cad3dEdgeSelection(edgeCommand[1].toUpperCase()==='FILLETEDGE'?'fillet':'chamfer',edgeCommand[2]);return;}
- var moveCommand=raw.match(/^3DMOVE\s+(.+)$/i);
- if(moveCommand){var a=moveCommand[1].trim().split(/[\s;]+/);if(a.length!==3||a.some(v=>!/^[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(v)))return text('Uso: 3DMOVE dx dy dz (metros)');cad3dMoveXYZ(...a.map(v=>Number(v.replace(',','.'))));return;}
+
  var mirrorCommand=raw.match(/^MIRROR3D\s+([XYZ])\s+([-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+))(?:\s+(COPY|REPLACE))?$/i);
  if(mirrorCommand){cad3dMirrorSelection(mirrorCommand[1].toLowerCase(),Number(mirrorCommand[2].replace(',','.')),String(mirrorCommand[3]||'COPY').toUpperCase()!=='REPLACE');return;}
- if(/^3D(?:F|C)?ORBIT$/i.test(raw)){cad3dGiroSelect('free');return;}
+ if(/^3DF?ORBIT$/i.test(raw)){cad3dGiroSelect('free');return;}
  if(/^3DWALK$/i.test(raw)){setViewPreset('walk');return;}
  if(cad3dViewAlias(raw))return;
  if(!raw){
