@@ -7435,7 +7435,7 @@ function showObjectContextMenu(e){
    (placing==='polyline'&&cad3dDraftProfile.length>=3?button('closepoly','Close · C'):'')+
    (placing==='polyline'&&cad3dDraftProfile.length?button('undovertex','Undo · U'):'')+sep+button('fit','Zoom Extents')+cmd('ZOOM','Zoom');
  }else if(selected.length){
-  menu.innerHTML=header('Selection · '+selected.length)+repeat+button('properties','Properties · Ctrl+1')+(opening?button('wall','Select host wall'):'')+sep+
+  menu.innerHTML=header(opening?((opening.kind||'Opening').replace(/^./,c=>c.toUpperCase())+' #'+opening.id+' · Selection '+selected.length):'Selection · '+selected.length)+repeat+button('properties','Properties · Ctrl+1')+(opening?button('wall','Select host wall'):'')+sep+
   button('move','Move · M')+button('copy','Copy · CO')+button('rotate','Rotate · RO')+cmd('3DMOVE')+cmd('3DROTATE')+cmd('3DSCALE')+cmd('MIRROR3D')+cmd('3DARRAY')+cmd('3DALIGN')+button('erase','Erase · E')+sep+
   cmd('LIST','List · LI')+cmd('MASSPROP','Mass properties')+cmd('LAYISO','Isolate layer')+cmd('LAYUNISO','Unisolate layers')+button('deselect','Deselect')+sep+button('undo','Undo · Ctrl+Z')+button('redo','Redo · Ctrl+Y')+button('fit','Zoom Extents');
  }else{
