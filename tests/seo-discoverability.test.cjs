@@ -120,3 +120,17 @@ test('Sitemap resolves clean URLs and directory index pages without inventing .h
  assert.equal(sitemapPage(base+'manual-comandos'),'manual-comandos.html');
  assert.throws(()=>sitemapPage('https://example.org/portal/'));
 });
+
+test('Localized CAD converter and block guides have reciprocal alternate links and self canonicals',()=>{
+ const groups=[['convertir-archivos-cad-online','cad-file-converter-online','converter-dwg-dxf-online-br','convertisseur-dwg-dxf-en-ligne','dwg-dxf-konverter-online'],['bloques-cad-online','online-cad-blocks','blocos-cad-online-br','blocs-cao-en-ligne','cad-bloecke-online-de']];
+ const langs=['es','en','pt-BR','fr','de'];
+ for(const group of groups)for(const [i,slug] of group.entries()){
+  const html=fs.readFileSync(slug+'.html','utf8'),head=html.split(/<\/head>/i)[0];
+  assert(head.includes('lang="'+langs[i]+'"'),slug+' document language');
+  assert(head.includes('rel="canonical" href="'+base+slug+'"'),slug+' canonical');
+  assert.equal((html.match(/<h1\b/g)||[]).length,1,slug+' heading');
+  assert(paths.includes(slug+'.html'),slug+' sitemap');
+  for(const [j,target] of group.entries())assert(head.includes('hreflang="'+langs[j]+'" href="'+base+target+'"'),slug+' alternate '+target);
+  assert(head.includes('hreflang="x-default" href="'+base+group[1]+'"'),slug+' default');
+ }
+});
