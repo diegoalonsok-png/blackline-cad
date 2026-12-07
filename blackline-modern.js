@@ -241,18 +241,14 @@ requestAnimationFrame(requestResize);
   if(duplicate!==b)duplicate.remove();
  }
  if(b.parentElement!==host)host.prepend(b);
- // Keep the existing Vitruvia launcher next to appearance controls, as in the approved reference.
+ // Remove only the legacy Vitruvia launcher from the CAD header.
  const brandbar=host.closest('.brandbar');
- const vitruvia=brandbar&&[...brandbar.querySelectorAll('a,button')].find(el=>el.textContent.trim().toLowerCase()==='vitruvia');
- if(vitruvia&&vitruvia!==b&&!vitruvia.contains(b)){
-  b.before(vitruvia);
-  vitruvia.style.flexShrink='0';
-  vitruvia.style.marginRight='8px';
- }
- // Keep batch conversion next to Vitruvia and the theme switch; move the existing control only.
+ const isVitruvia=el=>/^(?:vitruvia|vitruvius)$/i.test(el.textContent.trim())||/vitruvia|vitruvius-digital-library/i.test(el.getAttribute('href')||'');
+ if(brandbar)for(const el of brandbar.querySelectorAll('a,button'))if(isVitruvia(el))el.remove();
+ // Keep batch conversion next to the theme switch; move the existing control only.
  const batch=brandbar&&[...brandbar.querySelectorAll('button,a')].find(el=>/dwg\s*(?:↔|⇄|⇆|<->|to|a)\s*dxf|(?:dwg|dxf).*\b(?:lotes|batch)\b/i.test(el.textContent.trim()));
- if(batch&&batch!==b&&batch!==vitruvia&&!batch.contains(b)){
-  (vitruvia&&vitruvia.parentElement===host?vitruvia:b).before(batch);
+ if(batch&&batch!==b&&!batch.contains(b)){
+  b.before(batch);
   batch.style.flexShrink='0';
  }
 
@@ -348,7 +344,7 @@ requestAnimationFrame(requestResize);
  function ensureInstall(){
   const header=document.querySelector('.brandbar');if(!header)return;
   const controls=[...header.querySelectorAll('button,a')];
-  const target=controls.find(el=>el.textContent.trim().toLowerCase()==='vitruvia')||controls.find(el=>/vitruvia/i.test(el.getAttribute('href')||''));
+  for(const el of controls)if(isVitruvia(el))el.remove();
   const converter=controls.find(el=>/dwg.*dxf/i.test(el.textContent.trim()));
   let install=document.getElementById('cadDesktopInstall');
   if(!install){
@@ -357,8 +353,7 @@ requestAnimationFrame(requestResize);
    install.style.cssText='flex:0 0 auto;white-space:nowrap;display:inline-flex!important;visibility:visible!important;align-items:center';
    install.addEventListener('click',()=>window.CAD2D_INSTALL_APP());
   }
-  if(target){if(install.nextElementSibling!==target)target.before(install)}
-  else if(converter){if(converter.nextElementSibling!==install)converter.after(install)}
+  if(converter){if(converter.nextElementSibling!==install)converter.after(install)}
   else if(!install.isConnected)b.before(install);
  }
  ensureInstall();
