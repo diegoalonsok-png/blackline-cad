@@ -171,6 +171,11 @@ html[data-theme=light] .portal-header .brand .cad2d-logo-symbol{color:#555}
 .download-pill .arrow{display:grid;place-items:center;padding:0;line-height:1;letter-spacing:0;transform:translateY(-50%)}
 .download-pill .arrow svg{display:block;width:46%;height:46%;margin:0;flex:none}
 .download-pill:hover .arrow{transform:translateY(-50%)}
+/* Enlarge only the original hero artwork and bring it to the lower edge. */
+@media(min-width:1051px){
+ .hero-title{width:min(100%,780px);align-self:end;margin-bottom:-30px}
+ .hero-title img{max-height:640px;object-fit:contain}
+}
 </style>
 </head>
 <body>
