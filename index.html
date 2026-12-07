@@ -13643,7 +13643,28 @@ function cadSectionToLayout(bb,title){
  cadLayouts[cadLayoutIdx].state=collectLayoutState();cadLayoutsPersist();renderLayoutTabs();renderLayoutWorkspace();
  toast('Lámina «'+cadLayouts[cadLayoutIdx].name+'» creada con el corte a '+(sc==='fit'?'escala ajustada':'1:'+sc));
 }
+function cadAddFlatshotFrom3D(segments){
+ if(cadBlockEdit||!Array.isArray(segments)||!segments.length||segments.length>20000)return {count:0};
+ const layer=state.layers.find(l=>l.id==='0');
+ if(!layer||layer.locked||layer.visible===false)return {count:0};
+ const k=1000/U[state.unit];if(!Number.isFinite(k)||k<=0)return {count:0};
+ const unique=new Map();let minX=Infinity,minY=Infinity;
+ for(const s of segments){
+  if(!Array.isArray(s)||s.length!==2||s.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(v)||Math.abs(v)>100000)))return {count:0};
+  if(Math.hypot(s[1][0]-s[0][0],s[1][1]-s[0][1])<1e-6)continue;
+  const key=s.map(p=>p.map(v=>Math.round(v*1e6)).join(',')).sort().join('|');if(unique.has(key))continue;unique.set(key,s);
+  for(const p of s){minX=Math.min(minX,p[0]);minY=Math.min(minY,p[1]);}
+ }
+ if(!unique.size)return {count:0};
+ const entities=[...unique.values()].map(s=>({type:'line',a:P((s[0][0]-minX)*k,(s[0][1]-minY)*k),b:P((s[1][0]-minX)*k,(s[1][1]-minY)*k),layer:'0'}));
+ let name='FLATSHOT',i=2;while(Object.hasOwn(state.blocks,name))name='FLATSHOT_'+i++;
+ const b=state.entities.some(e=>!e.cadHidden)?getBounds():null,p=b&&Number.isFinite(b.maxX)&&Number.isFinite(b.minY)?P(b.maxX+5*k,b.minY):P(0,0);
+ saveHistory();state.blocks[name]={name,base:P(0,0),entities};const id=state.nextId++;
+ state.entities.push({id,type:'blockRef',blockName:name,p,scale:1,rotation:0,layer:'0'});state.selected=[id];
+ updateAll();zoomExtents();return {count:entities.length,name};
+}
 window.BlacklineCAD3DBridge=Object.freeze({
+ addFlatshot:p=>cadAddFlatshotFrom3D(p),
  addSection:p=>cadAddSectionFrom3D(p),
  listSections:()=>cadSection3DList(),
  hasLiveSchedule:()=>!!window.CAD2D_TABLES?.hasLiveSchedule?.(),
@@ -13703,7 +13724,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261125-entourage-v1','cad3d-croquis-studio.js?v=20261202-pigment-v1','cad3d-lab.js?v=20261207-poly-solid-thicken-v7'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261125-entourage-v1','cad3d-croquis-studio.js?v=20261202-pigment-v1','cad3d-lab.js?v=20261207-flatshot-xedges-v1'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
