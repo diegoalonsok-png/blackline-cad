@@ -19,7 +19,7 @@ test('UCS axis rotation, named frames and previous frame are functional',()=>{
  x.cad3dUcsCommand('Z 90');x.cad3dUcsCommand('SAVE local');x.cad3dUcsCommand('WORLD');x.cad3dUcsCommand('RESTORE local');near(x.cad3dUcsToWorld([1,0,0]),[0,1,0]);x.cad3dUcsCommand('PREVIOUS');near(x.cad3dUcsToWorld([1,0,0]),[1,0,0]);
 });
 test('3DMOVE accepts direct local displacements and base/relative destination',()=>{
- const {ctx:x,calls}=make();x.cad3dUcsCommand('Z 90');x.cad3dUcsMove('2,0,0');near(calls.pop(),[0,2,0]);
+ const {ctx:x,calls}=make();x.cad3dUcsCommand('Z 90');x.cad3dUcsMove('2,0,0');near(calls.pop(),[0,2,0]);x.cad3dUcsMove('Z 3');near(calls.pop(),[0,0,3]);
  x.cad3dUcsMove('');assert.equal(x.placing,'move3d');x.cad3dUcsMovePoint(x.cad3dUcsPointInput('1,0,0'));x.cad3dUcsMovePoint(x.cad3dUcsPointInput('@2,0,3',x.firstPoint));near(calls.pop(),[0,2,3]);assert.equal(x.placing,null);
 });
 test('UCS mesh conversion preserves coordinates through inverse transform, and ribbon buttons are present',()=>{
