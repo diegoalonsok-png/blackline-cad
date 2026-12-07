@@ -3901,7 +3901,7 @@ function cad3dCompact3DBar(){
  var tools=[['select','Seleccionar objetos 3D','↖']];
  var styles=[
  ['shaded','Sólido'],['wire2d','Alámbrico'],['xray','Transparente'],
- ['realistic','Por colores'],['hidden','Contorno'],['sketch','Croquis'],['materials','Materiales · M · texturas JPG']
+ ['realistic','Por colores'],['hidden','Contorno'],['sketch','Croquis'],['materials','Materiales · MATERIALS · texturas JPG']
  ];
  var views=['top','front','right','left','back','bottom'];
  return '<div class="cad3dNavToolbar" role="toolbar" aria-label="Navegación 3D">'+
@@ -5795,7 +5795,7 @@ function build(){
  '<path d="M36 19l-5 6m5-6 5 6M36 53l-5-6m5 6 5-6M19 36l6-5m-6 5 6 5M53 36l-6-5m6 5-6 5" fill="none" stroke="#1b2835" stroke-width="2.6" stroke-linejoin="round"/>'+
  '<circle cx="36" cy="36" r="3" fill="#1b2835"/></svg></button></div><select class="cad3dViewSelect" aria-label="Vista de cámara CAD3D"></select></nav>'+
  '<div class="placementGuide" hidden aria-hidden="true"></div><output class="dynReadout" aria-live="off"></output><div class="cad3dContextMenu" role="menu" aria-label="CAD3D context menu" hidden></div>'+
- '<div class="viewShortcuts" role="group" aria-label="3D view shortcuts"><button type="button" data-view-shortcut="top">Top</button><button type="button" data-view-shortcut="front">Front · F</button><button type="button" data-view-shortcut="left">Left · L</button><button type="button" data-view-shortcut="right">Right · R</button><button type="button" data-view-shortcut="iso">Iso</button><button type="button" data-view-shortcut="perspective">3D</button><button type="button" data-view-shortcut="fit">Fit</button><button type="button" data-view-shortcut="zoom-in" aria-label="Zoom in">+</button><button type="button" data-view-shortcut="zoom-out" aria-label="Zoom out">−</button><button type="button" data-view-shortcut="views">Views · V</button></div></div>'+
+ '<div class="viewShortcuts" role="group" aria-label="3D view shortcuts"><button type="button" data-view-shortcut="top">Top</button><button type="button" data-view-shortcut="front">Front</button><button type="button" data-view-shortcut="left">Left</button><button type="button" data-view-shortcut="right">Right</button><button type="button" data-view-shortcut="iso">Iso</button><button type="button" data-view-shortcut="perspective">3D</button><button type="button" data-view-shortcut="fit">Fit</button><button type="button" data-view-shortcut="zoom-in" aria-label="Zoom in">+</button><button type="button" data-view-shortcut="zoom-out" aria-label="Zoom out">−</button><button type="button" data-view-shortcut="views">Views</button></div></div>'+
  '<div class="sideGrip" title="Arrastrar para cambiar el ancho de Properties"></div>'+
  '<aside class="side sidebar"><section class="panel"><header class="panel-title">Layers</header>'+
  '<div class="layerPanel panel-content"><select aria-label="Capa activa 3D"></select>'+
@@ -5847,7 +5847,7 @@ function build(){
  '<button type="button" class="btn" data-draft-mode="ortho" title="Ortogonalidad · F8">ORTHO</button>'+
  '<button type="button" class="btn" data-draft-mode="osnap" title="Extremos y puntos medios · F3">OSNAP</button>'+
  '<button type="button" class="btn" data-draft-mode="grid" title="Grilla · F7">GRID</button>'+ 
- '<button type="button" class="btn" data-draft-mode="dyn" title="Dynamic coordinate feedback · DYN">DYN</button>'+
+ '<button type="button" class="btn" data-draft-mode="dyn" title="Dynamic coordinate feedback · F12">DYN</button>'+
  '<button type="button" class="btn" data-draft-action="dist" title="Medir dos puntos">DIST</button>'+
  '<output class="draftCoordinates">X: 0.00 · Y: 0.00 · Z: 0.00 m</output></div>'+
  '<footer><span class="cad3dStatus" role="status"></span></footer>'+
@@ -6108,22 +6108,7 @@ function build(){
  root.querySelector('[data-save-go]').addEventListener('click',saveCAD3DView);
  updateSaveViewSettings();
  root.querySelector('.draftBar form').addEventListener('submit',function(e){e.preventDefault();run3DCommand();});
- root.querySelector('#cad3dCommand').addEventListener('keydown',function(ev){
-  // Immediate view shortcuts even with the Command field focused.
-  // Do not intercept numeric dimensions or modifier combinations.
-  if(ev.isComposing||ev.ctrlKey||ev.metaKey||ev.altKey||ev.repeat)return;
-  var key=ev.key.toUpperCase();
-  if(cad3dIsRectangle(placing)&&(key==='+'||key==='-'))return;
-  if(this.value.trim()===''&&['T','F','L','R','B','Z','V','P','I','O','C','M','+','-'].includes(key)){
-   ev.preventDefault();ev.stopPropagation();if(key==='M')cad3dShowMaterials(true);else cad3dViewAlias(key);
-  }
- });
- root.querySelector('#cad3dCommand').addEventListener('input',function(){
-  var value=this.value.trim().toUpperCase();
-  if(['T','F','L','R','B','Z','V','P','I','O','C','M','MATERIALES','MATERIALS','TOP','FRONT','LEFT','RIGHT','BACK','ZOOM','ZOOMEXTENTS'].includes(value)){
-   this.value='';if(['M','MATERIALES','MATERIALS'].includes(value))cad3dShowMaterials(true);else cad3dViewAlias(value);
-  }
- });
+ // Typed aliases are submitted with Enter; no single letter steals the input.
  root.querySelector('.draftBar').addEventListener('click',function(e){
   var mode=e.target.closest('[data-draft-mode]');
   if(mode)toggleDraftMode(mode.dataset.draftMode);
@@ -7353,16 +7338,15 @@ function cad3dWalkStep(direction){
  return true;
 }
 function cad3dViewAlias(word){
- var aliases={T:'top',TOP:'top',F:'front',FRONT:'front',L:'left',LEFT:'left',R:'right',RIGHT:'right',B:'back',BACK:'back',
-  P:'perspective',PERSPECTIVE:'perspective',I:'iso',ISO:'iso'};
+ var aliases={TOP:'top',FRONT:'front',LEFT:'left',RIGHT:'right',BACK:'back',PERSPECTIVE:'perspective',ISO:'iso'};
  var key=String(word||'').trim().toUpperCase();
- if(key==='C'||key==='CAMERA'||key==='CAMARAS'||key==='CÁMARAS')return cad3dCameraMenu();
- if(key==='Z'||key==='ZOOM'||key==='ZE'||key==='ZOOMEXTENTS'){cad3dEndZoom();fit3DModel();return true;}
- if(key==='ZI'||key==='ZOOMINTERACTIVE'){cad3dStartZoom();return true;}
+ if(key==='CAMERA'||key==='CAMARAS'||key==='CÁMARAS')return cad3dCameraMenu();
+ if(['ZE','ZOOMEXTENTS','ZOOM E','ZOOM EXTENTS'].includes(key)){cad3dEndZoom();fit3DModel();return true;}
+ if(['Z','ZOOM','ZI','ZOOMINTERACTIVE'].includes(key)){cad3dStartZoom();return true;}
  if(key==='RP'||key==='RESTOREPERSPECTIVE'||key==='RESTAURARPERSPECTIVA')return cad3dRestorePerspective();
  if(key==='V'||key==='VIEW'||key==='VIEWS'||key==='VISTA')return cad3dViewMenu();
- if(key==='O'||key==='ORTHO'||key==='ORTHOGRAPHIC')return cad3dOrthographicView();
- if(key==='P'||key==='PERSPECTIVE'||key==='PERSPECTIVA')return cad3dSetProjection('perspective');
+ if(key==='ORTHOGRAPHIC')return cad3dOrthographicView();
+ if(key==='PERSPECTIVE'||key==='PERSPECTIVA')return cad3dSetProjection('perspective');
  if(key==='+'||key==='PLUS'||key==='ZOOMIN'){cad3dZoomStep(1);return true;}
  if(key==='-'||key==='MINUS'||key==='ZOOMOUT'){cad3dZoomStep(-1);return true;}
  if(!Object.prototype.hasOwnProperty.call(aliases,key))return false;
@@ -8249,7 +8233,7 @@ function bind3DGripOverlay(layer){
 /* Texturas originales y fotos JPG por cara, independientes de geometría. */
 function cad3dMaterialMarkup(){
  return '<aside class="cad3dMaterialsPanel" id="cad3dMaterialsPanel" aria-label="Texturas de muros" hidden>'+
- '<div class="cad3dMaterialsHeader"><strong>▦ MATERIALES / TEXTURAS · M</strong><button type="button" data-mat-dock title="Acoplar Materiales debajo de Layers" aria-pressed="false">⇥</button><button type="button" data-mat-close title="Cerrar">×</button></div>'+
+ '<div class="cad3dMaterialsHeader"><strong>▦ MATERIALES / TEXTURAS</strong><button type="button" data-mat-dock title="Acoplar Materiales debajo de Layers" aria-pressed="false">⇥</button><button type="button" data-mat-close title="Cerrar">×</button></div>'+
  '<div class="cad3dMaterialSizes" role="group" aria-label="Tamaño de paleta de materiales">'+
  '<button type="button" data-mat-size="small">Pequeña</button>'+
  '<button type="button" data-mat-size="medium">Mediana</button>'+
@@ -8678,7 +8662,7 @@ function cad3dMaterialSetup(){
  cad3dSetupMaterialColor(p);
  var dockButton=p.querySelector('[data-mat-dock]');
  dockButton?.addEventListener('click',function(e){e.stopPropagation();cad3dMaterialsSetDocked(!p.classList.contains('cad3dMaterialsDocked'));});
- // The seventh cube and the M shortcut use cad3dShowMaterials; delegated click handler above.
+ // The seventh cube and MATERIALS command use cad3dShowMaterials; delegated click handler above.
  p.querySelector('[data-mat-close]').addEventListener('click',function(){cad3dShowMaterials(false);});
  p.querySelector('[data-mat-upload]').addEventListener('click',function(){p.querySelector('[data-mat-input]').click();});
  p.querySelector('[data-mat-input]').addEventListener('change',async function(){
@@ -11802,7 +11786,7 @@ function run3DCommand(){
   if(!Number.isFinite(distance)||distance<=0)return text('Ingresá una distancia positiva');
   placePoint({x:firstPoint.x+(len?dx/len:1)*distance,y:firstPoint.y+(len?dy/len:0)*distance,z:0});return;
  }
- var aliases={L:'line',PL:'polyline',POLI:'polyline',POLILINEA:'polyline',RECT:'rectangle',REC:'rectangle',EL:'ellipse',ELIPSE:'ellipse',OVALO:'ellipse',RRECT:'roundrect',RECTREDONDEADO:'roundrect',C:'circle',CIRCULO:'circle',ARC:'arc',ARCO:'arc',MURO:'wall',LOSA:'slab',PISO:'floor',PLATFORM:'floor',SOL:'sun',PUERTA:'door',VENTANA:'window',VANO:'opening',ESCALERA:'stair',BARANDA:'railing',PASAMANOS:'railing',SUSTRACCION:'subtract',RESTAR:'subtract',M:'materials',MV:'move',CO:'copy',RO:'rotate',E:'extrude',EXTRUDE:'extrude',EXTRUIR:'extrude',EF:'extrudeface',EXTRUDEFACE:'extrudeface',ER:'erase',BORRAR:'erase',DI:'dist'};
+ var aliases={L:'line',PL:'polyline',PLINE:'polyline',A:'arc',POLI:'polyline',POLILINEA:'polyline',RECT:'rectangle',REC:'rectangle',EL:'ellipse',ELIPSE:'ellipse',OVALO:'ellipse',RRECT:'roundrect',RECTREDONDEADO:'roundrect',C:'circle',CIRCULO:'circle',ARC:'arc',ARCO:'arc',MURO:'wall',LOSA:'slab',PISO:'floor',PLATFORM:'floor',SOL:'sun',PUERTA:'door',VENTANA:'window',VANO:'opening',ESCALERA:'stair',BARANDA:'railing',PASAMANOS:'railing',SUSTRACCION:'subtract',RESTAR:'subtract',M:'move',CO:'copy',RO:'rotate',E:'erase',EXT:'extrude',EXTRUDE:'extrude',EXTRUIR:'extrude',EF:'extrudeface',EXTRUDEFACE:'extrudeface',BORRAR:'erase',DI:'dist',UNI:'union',SU:'subtract',IN:'intersect',SL:'slice',INF:'interfere',P:'pan',LA:'layer',OS:'osnap',DYNMODE:'dyn',MATERIALES:'materials'};
  var command=Object.prototype.hasOwnProperty.call(aliases,upper)?aliases[upper]:upper.toLowerCase();
  if(Object.prototype.hasOwnProperty.call(draftModes,command)){toggleDraftMode(command);return;}
  if(['losacorte','slabcut','cortelosa'].includes(command)){cad3dCutSlabPolyline();return;}
@@ -11828,6 +11812,7 @@ function run3DCommand(){
  if(command==='layer'||command==='capas'){root.querySelector('.layerPanel select').focus();return;}
  if(command==='select'||command==='cancel'){setPlacement(null);text('Selección activa');return;}
  if(command==='pan'){text('Paneo: arrastrá con el botón central o derecho');return;}
+ if(command==='wireframe'||command==='shaded'){setVisualStyle(command==='wireframe'?'wire3d':'shaded');return;}
  if(!action(command))text('Comando 3D desconocido: '+raw);
 }
 function action(a,presetId){
@@ -13153,14 +13138,9 @@ window.addEventListener('keydown',function(ev){
    return;
   }
  }
- // 3D display shortcuts: F3 = 3D wireframe, F4 = shaded solids.
- // Only intercept within CAD3D, never while a text input is being edited.
- if((ev.key==='F3'||ev.key==='F4')&&!ev.isComposing&&!ev.altKey&&!ev.ctrlKey&&!ev.metaKey){
-  ev.preventDefault();ev.stopImmediatePropagation();
-  setVisualStyle(ev.key==='F3'?'wire3d':'shaded');return;
- }
- var mode={F7:'grid',F8:'ortho'}[ev.key];
- if(mode){ev.preventDefault();ev.stopImmediatePropagation();toggleDraftMode(mode);return;}
+ // Same precision keys as CAD2D; F4 (3D object snap) is not implemented.
+ var mode={F3:'osnap',F7:'grid',F8:'ortho',F12:'dyn'}[ev.key];
+ if(mode&&!ev.isComposing&&!ev.altKey&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();ev.stopImmediatePropagation();toggleDraftMode(mode);return;}
  if(ev.key==='Enter'&&['wall','door','window','opening','line','polyline'].includes(placing)&&!ev.target?.closest?.('input,textarea,select,[contenteditable=true]')){
   ev.preventDefault();ev.stopImmediatePropagation();
   if(['line','polyline'].includes(placing)){cad3dFinishPolyline();return;}
@@ -13189,10 +13169,6 @@ window.addEventListener('keydown',function(ev){
   ev.preventDefault();ev.stopImmediatePropagation();
   var command=root.querySelector('#cad3dCommand');command.focus({preventScroll:true});command.value=ev.key;return;
  }
- if(key==='m'&&!ev.repeat){ev.preventDefault();ev.stopImmediatePropagation();cad3dShowMaterials(true);return;}
- if(['t','l','r','v','p','o','c','z'].includes(key)&&!ev.repeat){
-  ev.preventDefault();ev.stopImmediatePropagation();cad3dViewAlias(key);return;
- }
  if(viewMode==='walk'&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)){
   ev.preventDefault();ev.stopImmediatePropagation();
   var step=ev.shiftKey?1:.25;
@@ -13210,9 +13186,6 @@ window.addEventListener('keydown',function(ev){
  }
  if(/^[a-z0-9@.,-]$/i.test(ev.key)){
   ev.preventDefault();ev.stopImmediatePropagation();
-  if(['T','F','L','R','Z','B','V','P','I','O'].includes(ev.key.toUpperCase())){
-   cad3dViewAlias(ev.key);return;
-  }
   var input=root.querySelector('#cad3dCommand');input.focus({preventScroll:true});input.value+=ev.key;
  }
 },true);
