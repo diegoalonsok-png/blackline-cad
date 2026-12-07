@@ -34,4 +34,19 @@ assert.equal(C.terrain(survey,1,'min').cells[0].z,2);
 assert.match(C.terrainCsv(g),/0.5,0.5,3,2/);
 assert.throws(()=>C.terrain(survey,0));
 assert.throws(()=>C.terrain([[0,0,0],[1e6,1e6,0]],1));
-console.log('29 assertions passed');
+
+function binaryFixture(little,count=1){
+ const header=Uint8Array.from('ply\nformat binary_'+(little?'little':'big')+'_endian 1.0\nelement vertex '+count+'\nproperty uchar red\nproperty double z\nproperty float x\nproperty short y\nend_header\n',v=>v.charCodeAt(0));
+ const buffer=new ArrayBuffer(header.length+count*15),d=new DataView(buffer);
+ new Uint8Array(buffer).set(header);
+ for(let i=0;i<count;i++){const at=header.length+i*15;d.setUint8(at,22);d.setFloat64(at+1,3.5,little);d.setFloat32(at+9,1.25,little);d.setInt16(at+13,-2,little);}
+ return buffer;
+}
+assert.deepEqual(C.parsePlyBuffer(binaryFixture(true)),[[1.25,-2,3.5]]);
+assert.deepEqual(C.parsePlyBuffer(binaryFixture(false)),[[1.25,-2,3.5]]);
+assert.throws(()=>C.parsePlyBuffer(binaryFixture(true).slice(0,-1)));
+assert.deepEqual(C.parsePlyBuffer(Uint8Array.from(C.ply(p),v=>v.charCodeAt(0)).buffer),p);
+assert.equal(C.parsePlyBuffer(binaryFixture(true,500000)).length,500000);
+assert.throws(()=>C.parsePlyBuffer(binaryFixture(true,500001)));
+console.log('35 assertions passed');
+
