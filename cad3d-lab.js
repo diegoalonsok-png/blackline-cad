@@ -5970,7 +5970,7 @@ function build(){
  '<input type="text" id="cad3dCommand" autocomplete="off" spellcheck="false" placeholder="WALL · X,Y · @ΔX,ΔY">'+
  '<button type="submit" class="btn" aria-label="Ejecutar comando 3D">↵</button></form>'+
  '<button type="button" class="btn" data-draft-mode="ortho" title="Ortogonalidad · F8">ORTHO</button>'+
- '<button type="button" class="btn" data-draft-mode="osnap" title="Extremos y puntos medios · F3">OSNAP</button>'+
+ '<button type="button" class="btn" data-draft-mode="osnap" title="Extremos y puntos medios · F3">OSNAP</button>'+'<button type="button" class="btn" data-3dosnap title="3D Object Snap · F4" aria-pressed="'+String(!(cad3dSnapMode&1)&&!!(cad3dSnapMode&78))+'">3DOSNAP</button>'+
  '<button type="button" class="btn" data-draft-mode="grid" title="Grilla · F7">GRID</button>'+ 
  '<button type="button" class="btn" data-draft-mode="dyn" title="Dynamic coordinate feedback · F12">DYN</button>'+
  '<button type="button" class="btn" data-draft-action="dist" title="Medir dos puntos">DIST</button>'+
@@ -6239,6 +6239,7 @@ function build(){
  root.querySelector('.draftBar').addEventListener('click',function(e){
   var mode=e.target.closest('[data-draft-mode]');
   if(mode)toggleDraftMode(mode.dataset.draftMode);
+  if(e.target.closest('[data-3dosnap]'))cad3dToggle3DSnap();
   if(e.target.closest('[data-draft-action="dist"]'))action('dist');
  });
  root.querySelector('.layerPanel select').addEventListener('change',function(){currentLayer=this.value;renderLayerPanel();});
@@ -6299,7 +6300,8 @@ function build(){
   if(!cmd)return;
   hideObjectContextMenu();
   if(cmd.startsWith('cmd:')){cad3dContextRun(cmd.slice(4));}
-  else if(cmd.startsWith('onesnap:')){cad3dOneShotSnap=cmd.slice(8);text('OSNAP '+cad3dOneShotSnap+' · next XY point');}
+  else if(cmd.startsWith('snap3d:')){cad3dSnapOverride=Number(cmd.slice(7));cad3dOneShotSnap=null;text('3D snap override · next XYZ point (WebGL)');}
+  else if(cmd.startsWith('onesnap:')){cad3dSnapOverride=0;cad3dOneShotSnap=cmd.slice(8);text('OSNAP '+cad3dOneShotSnap+' · next XY point');}
   else if(cmd==='repeat')cad3dRightEnter();
   else if(cmd==='navexit'){action('select');if(viewMode==='walk')cad3dRestorePerspective();cad3dEndZoom();}
   else if(cmd==='navpan')cad3dGiroSelect('hand');
@@ -7023,9 +7025,9 @@ function assistedPoint(p,view){
 }
 function updatePlacementGuide(e){
  var view=root.querySelector('.view'),marker=view.querySelector('.snapMarker'),guide=view.querySelector('.placementGuide');
- var raw=groundAt(e);
+ var snap3d=cad3dSnapAt(e),raw=snap3d||groundAt(e);
  if(!raw){marker.hidden=true;guide.hidden=true;if(cad3dIsRectangle(placing))cad3dUpdateDraftPreview();return;}
- cursorPoint=placing?assistedPoint(raw,view):raw;
+ cursorPoint=snap3d||(placing?assistedPoint(raw,view):raw);
  if(cad3dIsRectangle(placing)||cad3dDraftProfile.length)cad3dUpdateDraftPreview(cursorPoint);
  root.querySelector('.draftCoordinates').textContent='X: '+cursorPoint.x.toFixed(2)+' · Y: '+cursorPoint.y.toFixed(2)+' · Z: '+(cursorPoint.z||0).toFixed(2)+' m';
  if(!placing)return;
@@ -7396,7 +7398,7 @@ function showObjectContextMenu(e){
  const repeat=cad3dLastCommand?button('repeat','Repeat '+cad3dLastCommand)+sep:'';
  const nav=cad3dZoomActive||cad3dNavigationTool!=='select'||viewMode==='walk';
  if(e.shiftKey){
-  menu.innerHTML=header('Object snap · XY workplane')+button('onesnap:END','Endpoint')+button('onesnap:MID','Midpoint')+button('onesnap:CEN','Center')+button('onesnap:NONE','None')+sep+button('snap','OSNAP · F3 '+(draftModes.osnap?'✓':''));
+  menu.innerHTML=header('Object snap · XY workplane')+button('onesnap:END','Endpoint')+button('onesnap:MID','Midpoint')+button('onesnap:CEN','Center')+button('onesnap:NONE','None')+sep+header('3D object snap · XYZ')+button('snap3d:2','Vertex · ZVER')+button('snap3d:4','Midpoint on edge · ZMID')+button('snap3d:8','Center of face · ZCEN')+button('snap3d:64','Nearest to face · ZNEA')+cmd('3DOSNAP','3D Object Snap settings')+sep+button('snap','OSNAP · F3 '+(draftModes.osnap?'✓':''));
  }else if(nav){
   menu.innerHTML=header('3D Navigation')+button('navexit','Exit')+sep+cmd('3DORBIT','Orbit')+cmd('3DFORBIT','Free Orbit')+button('navpan','Pan')+cmd('3DWALK','Walk')+cmd('ZOOM','Zoom')+button('fit','Zoom Extents')+sep+cmd('ORTHOGRAPHIC','Parallel')+cmd('PERSPECTIVE','Perspective')+cmd('VIEW','Preset Views…')+cmd('CAMERA','Named Views / Cameras…')+button('visualstyles','Visual Styles…')+button('grid','Grid')+cmd('UCSICON','UCS Icon');
  }else if(cad3dContextMode()==='command'){
@@ -7716,6 +7718,60 @@ function rayAt(e){
  var rect=renderer.domElement.getBoundingClientRect();
  raycaster.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);
 }
+
+/* 3D snapping on visible WebGL mesh faces; planar tools remain on XY. */
+var cad3dSnapMode=15,cad3dSnapOverride=0,cad3dSnapCache=new WeakMap();
+try{const v=localStorage.getItem('blackline-3dosmode');if(v!==null&&/^\d+$/.test(v))cad3dSnapMode=Number(v)&79;}catch(e){}
+function cad3dSetSnapMode(n){
+ if(!Number.isInteger(n)||n<0||(n&~79)!==0){text('3DOSMODE: supported bits 1, 2, 4, 8, 64');return false;}
+ cad3dSnapMode=n;try{localStorage.setItem('blackline-3dosmode',String(n));}catch(e){}
+ const b=root?.querySelector('[data-3dosnap]');if(b)b.setAttribute('aria-pressed',String(!(n&1)&&!!(n&78)));
+ text('3DOSMODE = '+n);return true;
+}
+function cad3dToggle3DSnap(){cad3dSetSnapMode((cad3dSnapMode&1)?((cad3dSnapMode&78)||14):cad3dSnapMode|1);}
+function cad3dSnapSettings(){const n=window.prompt('3DOSMODE · 1=off, 2=vertex, 4=edge midpoint, 8=face center, 64=nearest face. Sum modes.',String(cad3dSnapMode));if(n!==null&&n.trim()!=='')cad3dSetSnapMode(Number(n));}
+function cad3dSnapTopology(g){
+ if(cad3dSnapCache.has(g))return cad3dSnapCache.get(g);
+ const p=g.getAttribute('position'),idx=g.getIndex(),count=Math.floor((idx?idx.count:p.count)/3);if(count>30000)return null;
+ const faces=[],edges=new Map(),vertices=new Map();
+ const vertex=i=>{const a=[p.getX(i),p.getY(i),p.getZ(i)],key=a.map(v=>Math.round(v*1e7)).join(',');if(!vertices.has(key))vertices.set(key,a);return key;};
+ for(let i=0;i<count;i++){
+  const k=[0,1,2].map(j=>vertex(idx?idx.getX(i*3+j):i*3+j)),a=k.map(v=>vertices.get(v));
+  const u=a[1].map((v,j)=>v-a[0][j]),v=a[2].map((q,j)=>q-a[0][j]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],area=Math.hypot(...n);
+  const normal=area>1e-12?n.map(v=>v/area):[0,0,0],e=k.map((v,j)=>[v,k[(j+1)%3]].sort().join('|'));
+  faces.push({a,normal,area,e});for(const edge of e){if(!edges.has(edge))edges.set(edge,[]);edges.get(edge).push(i);}
+ }
+ const result={faces,edges,vertices,patches:new Map()};cad3dSnapCache.set(g,result);return result;
+}
+function cad3dSnapPatch(t,face){
+ if(t.patches.has(face))return t.patches.get(face);const base=t.faces[face];if(!base||base.area<=1e-12)return null;
+ const seen=new Set([face]),queue=[face],boundary=new Map();let total=0,center=[0,0,0];
+ for(let qi=0;qi<queue.length;qi++){
+  const f=t.faces[queue[qi]];total+=f.area;for(let j=0;j<3;j++)center[j]+=f.area*(f.a[0][j]+f.a[1][j]+f.a[2][j])/3;
+  for(const e of f.e){boundary.set(e,(boundary.get(e)||0)+1);for(const next of t.edges.get(e)||[]){if(seen.has(next))continue;const other=t.faces[next],dot=other.normal.reduce((sum,v,j)=>sum+v*base.normal[j],0);if(dot>0.999999){seen.add(next);queue.push(next);}}}
+ }
+ const segments=[...boundary].filter(([,n])=>n===1).map(([e])=>e.split('|').map(k=>t.vertices.get(k)));
+ const result={segments,center:center.map(v=>v/total)};for(const i of seen)t.patches.set(i,result);return result;
+}
+function cad3dSnapAt(e){
+ const mask=cad3dSnapOverride||(!(cad3dSnapMode&1)?cad3dSnapMode&78:0);
+ if(!mask||!renderer||!T||!modelRoot||!camera||!['move3d','move','copy','dist','box','sphere','cylinder','cone'].includes(placing))return null;
+ const meshes=[];modelRoot.updateMatrixWorld(true);
+ modelRoot.traverse(o=>{if(!o.isMesh||o.userData.cadWallTexture||!o.geometry?.getAttribute('position'))return;for(let p=o;p;p=p.parent)if(!p.visible)return;meshes.push(o);});
+ rayAt(e);const hit=raycaster.intersectObjects(meshes,false).find(h=>h.face&&Number.isInteger(h.faceIndex));if(!hit)return null;
+ const view=root.querySelector('.view'),r=view.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,mesh=hit.object;
+ let best=null,distance=12;
+ function candidate(v,kind){const p=pointOnScreen(v,view),d=Math.hypot(p.x-px,p.y-py);if(d<=distance){distance=d;best={x:v.x,y:v.y,z:v.z,snapped:true,snap3d:kind};}}
+ const world=a=>new T.Vector3(...a).applyMatrix4(mesh.matrixWorld);
+ if(mask&14){const t=cad3dSnapTopology(mesh.geometry),patch=t&&cad3dSnapPatch(t,hit.faceIndex);if(patch){
+  if(mask&2)for(const [a,b] of patch.segments){candidate(world(a),'ZVER');candidate(world(b),'ZVER');}
+  if(mask&4)for(const [a,b] of patch.segments)candidate(world(a.map((v,i)=>(v+b[i])/2)),'ZMID');
+  if(mask&8)candidate(world(patch.center),'ZCEN');
+ }}
+ if(!best&&(mask&64))return {x:hit.point.x,y:hit.point.y,z:hit.point.z,snapped:true,snap3d:'ZNEA'};
+ return best;
+}
+
 function groundAt(e){
  if(placing==='move3d'){
   let o,d;if(fallbackCanvas){const ray=fallbackRayAt(e);o=ray.origin;d=ray.dir;}else{rayAt(e);o=raycaster.ray.origin.toArray();d=raycaster.ray.direction.toArray();}
@@ -7938,8 +7994,8 @@ function placeAt(e){
  if(['door','window','opening'].includes(placing)){placeOpening(e);return;}
  if(placing==='rotate'){root.querySelector('#cad3dCommand').focus();return;}
  if(placing==='extrudeface'){cad3dExtrudeFaceAt(e);return;}
- var pt=groundAt(e);if(!pt){text(placing==='move3d'?'Change view: ray parallel to UCS plane':'Elegí Planta o Isométrica para trabajar sobre Z=0');return;}
- const snapped=assistedPoint(pt,root.querySelector('.view'));cad3dOneShotSnap=null;placePoint(snapped);updatePlacementGuide(e);
+ var snap3d=cad3dSnapAt(e),pt=snap3d||groundAt(e);if(!pt){text(placing==='move3d'?'Change view: ray parallel to UCS plane':'Elegí Planta o Isométrica para trabajar sobre Z=0');return;}
+ const snapped=snap3d||assistedPoint(pt,root.querySelector('.view'));cad3dOneShotSnap=null;cad3dSnapOverride=0;placePoint(snapped);updatePlacementGuide(e);
 }
 function placePoint(pt){
  var kind=placing;
@@ -7954,17 +8010,17 @@ function placePoint(pt){
   text(kind==='wall'?'Muro: indicá el extremo final':kind==='stair'||kind==='railing'?'Indicá el extremo final: largo y dirección se calculan automáticamente':'Indicá el segundo punto o escribí sus coordenadas');return;
  }
  if(kind==='dist'){
-  var length=Math.hypot(pt.x-firstPoint.x,pt.y-firstPoint.y);
+  var length=Math.hypot(pt.x-firstPoint.x,pt.y-firstPoint.y,(pt.z||0)-(firstPoint.z||0));
   setPlacement(null);text('Distancia: '+length.toFixed(4)+' m');return;
  }
  if(kind==='move'||kind==='copy'){
-  var ids=new Set(selected),dx=pt.x-firstPoint.x,dy=pt.y-firstPoint.y,moved=[];
+  var ids=new Set(selected),dx=pt.x-firstPoint.x,dy=pt.y-firstPoint.y,dz=(pt.z||0)-(firstPoint.z||0),moved=[];
   records.filter(function(r){return ids.has(r.id)&&editableRecord(r);}).forEach(function(r){
    var dest=kind==='copy'?cad3dCloneRecord(r):r;
    if(kind==='copy'){
     dest.id=serial++;delete dest.bimSource2D;dest.openings?.forEach(o=>delete o.bimSource2D);delete dest.ifcGuid;if(dest.ifcNativeProps)delete dest.ifcNativeProps.NativeId;dest.openings?.forEach(function(o){o.id=serial++;});records.push(dest);
    }
-   dest.x+=dx;dest.y+=dy;moved.push(dest.id);
+   dest.x+=dx;dest.y+=dy;dest.z=(dest.z||0)+dz;moved.push(dest.id);
   });
   selected=moved;redraw();renderProps();setPlacement(null);text(moved.length+' objeto(s) '+(kind==='copy'?'copiados':'movidos'));return;
  }
@@ -8020,7 +8076,7 @@ function placePoint(pt){
    Object.assign(rec,{blockId:activeCAD3DBlock,x:pt.x,y:pt.y,z:0,w:spec.w,d:spec.d,h:spec.h});
   }
  }else if(['box','sphere','cylinder','cone'].includes(kind)){
-  rec=newRecord(kind);rec.x=pt.x;rec.y=pt.y;
+  rec=newRecord(kind);rec.x=pt.x;rec.y=pt.y;rec.z=pt.z||0;
  }
  if(!rec)return;
  records.push(rec);selected=[rec.id];redraw();renderProps();
@@ -12086,6 +12142,8 @@ function run3DCommand(){
  var input=root.querySelector('#cad3dCommand'),raw=input.value.trim().replace(/^\._?(?=[A-Za-z]|3D)|^_(?=[A-Za-z]|3D)/i,'');input.value='';
  if(window.BlacklineShortcutMenu?.command(raw,text))return;
  if(raw&&!placing&&/^[A-Z][A-Z0-9]*(?:\s+[A-Z]+)?$/i.test(raw)&&!/^SHORTCUTMENU/i.test(raw))cad3dLastCommand=raw.toUpperCase();
+ const snapCmd=raw.match(/^(3DOSMODE|3DOSNAP|-3DOSNAP)(?:\s+(\d+))?$/i);if(snapCmd){if(snapCmd[2]!==undefined)cad3dSetSnapMode(Number(snapCmd[2]));else cad3dSnapSettings();return;}
+ const snapOverride={ZVER:2,ZMID:4,ZCEN:8,ZNEA:64}[raw.toUpperCase()];if(snapOverride){cad3dSnapOverride=snapOverride;text('3D snap override · next XYZ point (WebGL)');return;}
  const saveTimeCommand=raw.match(/^SAVETIME(?:\s+(\d+))?$/i);if(saveTimeCommand){const v=saveTimeCommand[1]??window.prompt('SAVETIME (minutes)',String(cad3dSaveTime()));if(v!==null)cad3dSetSaveTime(v);return;}
  const ucsCommand=raw.match(/^(UCS|UCSMAN|UCSICON|3DMOVE|MOVE3D|ROTATEX|ROTATEY|ROTATEZ)(?:\s+(.+))?$/i);
  if(ucsCommand){const cmd=ucsCommand[1].toUpperCase(),arg=ucsCommand[2]||'';if(cmd==='UCS'||cmd==='UCSMAN')return cad3dUcsCommand(arg||(cmd==='UCSMAN'?'LIST':''));if(cmd==='UCSICON'){cad3dUcsIcon=arg.toUpperCase()==='ON'?true:arg.toUpperCase()==='OFF'?false:!cad3dUcsIcon;cad3dDrawUcsIcon();return text('UCSICON '+(cad3dUcsIcon?'ON':'OFF'));}if(cmd==='3DMOVE'||cmd==='MOVE3D')return cad3dUcsMove(arg);if(/^ROTATE[XYZ]$/.test(cmd)){let params=arg;if(!params){params=window.prompt(cmd+' · angle; base X; Y; Z (UCS)','90; 0; 0; 0');if(params===null)return;}return cad3dTransformSelection('rotate',cmd.at(-1)+' '+params);}}
@@ -13602,7 +13660,8 @@ window.addEventListener('keydown',function(ev){
    return;
   }
  }
- // Same precision keys as CAD2D; F4 (3D object snap) is not implemented.
+ if(ev.key==='F4'&&!ev.isComposing&&!ev.altKey&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();ev.stopImmediatePropagation();cad3dToggle3DSnap();return;}
+ // Precision keys shared with CAD2D.
  var mode={F3:'osnap',F7:'grid',F8:'ortho',F12:'dyn'}[ev.key];
  if(mode&&!ev.isComposing&&!ev.altKey&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();ev.stopImmediatePropagation();toggleDraftMode(mode);return;}
  if(ev.key==='Enter'&&['wall','door','window','opening','line','polyline'].includes(placing)&&!ev.target?.closest?.('input,textarea,select,[contenteditable=true]')){
@@ -13621,7 +13680,7 @@ window.addEventListener('keydown',function(ev){
    dragging=null;
   }
   setPlacement(null);
-  hideObjectContextMenu();cad3dOneShotSnap=null;
+  hideObjectContextMenu();cad3dOneShotSnap=null;cad3dSnapOverride=0;
   if(!root.querySelector('.archPalette').hidden)showArchPalette(false);
   var guide=root.querySelector('.placementGuide');if(guide)guide.hidden=true;
   text('Comando cancelado · Selection ready');
