@@ -13571,7 +13571,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 });
 })();
 </script>
-<script src="workspace-upgrade.js?v=20261129-lite-fullcanvas"></script>
+<script src="workspace-upgrade.js?v=20261207-distinct-entry"></script>
 <script src="blackline-modern.js?v=20261204-original-icons-stable"></script>
 <script defer src="assets/dxf-block-collection.js?v=20261120-1850"></script>
 <script defer src="assets/dxf-featured-blocks.js?v=20261120-1850"></script>
@@ -13648,8 +13648,9 @@ window.BlacklineCAD3DBridge=Object.freeze({
      if(mode==='3d'&&typeof window.BlacklineCAD3D?.open==='function'){window.BlacklineCAD3D.open();return;}
      if(mode==='blocks'&&window.CAD2D_BLOCK_BROWSER){const q=new URLSearchParams(location.search).get('block');if(q)window.CAD2D_BLOCK_BROWSER.openSearch(q.slice(0,200));else window.CAD2D_BLOCK_BROWSER.open();return;}
      if(mode==='single'||mode==='workspace'){
-       const target=document.getElementById(mode==='single'?'cadSimpleDrawingButton':'cadWorkspaceButton');
-       if(target){if(target.getAttribute('aria-pressed')!=='true'&&target.getAttribute('aria-expanded')!=='true')target.click();return;}
+       const ws=window.CAD2D_SIMPLE_WORKSPACE;
+       const open=mode==='single'?ws?.openSingle:ws?.openProfessional;
+       if(typeof open==='function'){open();return;}
      }
      elapsed+=100;if(elapsed<30000)setTimeout(tick,100);
    };tick();
