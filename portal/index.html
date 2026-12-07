@@ -141,7 +141,7 @@ html[data-theme=light] .bim-card .tags span{border-color:#a9a4a4}
 #formats .format-note{font-size:17px;line-height:1.55;margin-top:22px;color:var(--muted)}
 html[data-theme=light] #formats .format-list span{border-color:#aaa5a5;background:#f3f1ef}
 @media(max-width:1050px){#formats .formats-grid{grid-template-columns:1fr}#formats .bim-card{border-right:0;border-bottom:1px solid var(--line)}#formats .bim-card:last-child{border-bottom:0}}
-</style>
+.footer-links .contact-email{grid-column:1/-1;overflow-wrap:anywhere;font-size:16px;color:var(--white);text-decoration:underline;text-underline-offset:4px}.footer-links a[href^='mailto:']:focus-visible{outline:2px solid currentColor;outline-offset:4px}</style>
 </head>
 <body>
 <div class="page">
@@ -239,7 +239,7 @@ html[data-theme=light] #formats .format-list span{border-color:#aaa5a5;backgroun
     <nav class="footer-links" aria-label="Footer">
       <a href="#top">Home</a><a href="#features">Features</a><a href="https://api.blackline-cad.org/auth/login" target="_blank" rel="noopener">Pricing</a>
       <a href="https://blackline-cad.org/guias-cad" target="_blank" rel="noopener">Documentation</a><a href="https://github.com/diegoalonsok-png/blackline-cad" target="_blank" rel="noopener">GitHub Repository</a>
-      <a href="https://github.com/diegoalonsok-png/blackline-cad/issues" target="_blank" rel="noopener">Contact</a>
+      <a id="portal-contact" href="mailto:contacto@blackline-cad.org?subject=CAD2D3D%20BIM%20-%20Contact">Contact</a><a class="contact-email" href="mailto:contacto@blackline-cad.org">contacto@blackline-cad.org</a>
     </nav>
     <div class="footer-bottom"><span>CAD2D3D BIM · BLACKLINE</span><span>PORTAL PROMOCIONAL INDEPENDIENTE</span></div>
   </footer>
@@ -291,7 +291,7 @@ const pairs=[
 const dict=new Map(pairs);const nodes=[];const walker=document.createTreeWalker(document.querySelector('.page'),NodeFilter.SHOW_TEXT);while(walker.nextNode()){let n=walker.currentNode,t=n.textContent.trim();if(dict.has(t))nodes.push([n,n.textContent,t]);}
 const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const lang=document.getElementById('language'),theme=document.getElementById('theme');
-function setLang(v){v=v==='es'?'es':'en';document.documentElement.lang=v;lang.value=v;save('blackline-portal-lang',v);nodes.forEach(([n,orig,t])=>n.textContent=v==='es'?orig.replace(t,dict.get(t)):orig);document.getElementById('blocksSearch').placeholder=v==='es'?'Buscar bloques, baños, cocinas…':'Search blocks, bathrooms, kitchens…';document.querySelectorAll('a[href*="descargas.html"]').forEach(a=>a.href='https://blackline-cad.org/descargas.html?lang='+v);document.dispatchEvent(new Event('portal-language'))}
+function setLang(v){v=v==='es'?'es':'en';document.documentElement.lang=v;lang.value=v;save('blackline-portal-lang',v);nodes.forEach(([n,orig,t])=>n.textContent=v==='es'?orig.replace(t,dict.get(t)):orig);document.getElementById('blocksSearch').placeholder=v==='es'?'Buscar bloques, baños, cocinas…':'Search blocks, bathrooms, kitchens…';document.querySelectorAll('a[href*="descargas.html"]').forEach(a=>a.href='https://blackline-cad.org/descargas.html?lang='+v);document.getElementById('portal-contact').href='mailto:contacto@blackline-cad.org?subject='+encodeURIComponent(v==='es'?'CAD2D3D BIM - Consulta':'CAD2D3D BIM - Contact');document.dispatchEvent(new Event('portal-language'))}
 function setTheme(v){v=v==='light'?'light':'dark';document.documentElement.dataset.theme=v;theme.setAttribute('aria-pressed',String(v==='light'));save('blackline-portal-theme',v)}
 lang.addEventListener('change',()=>setLang(lang.value));theme.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light'));setTheme(read('blackline-portal-theme'));setLang(read('blackline-portal-lang')||'en');document.querySelectorAll('.page-menu nav a').forEach(a=>a.addEventListener('click',()=>a.closest('details').open=false));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.page-menu').open=false});
 })();
