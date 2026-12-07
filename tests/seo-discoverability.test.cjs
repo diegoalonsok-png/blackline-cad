@@ -3,13 +3,24 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const base='https://blackline-cad.org/';
 // Las páginas públicas son las del sitemap; las principales siempre deben estar.
-const paths=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]===base?'index.html':m[1].slice(base.length)+'.html');
+function pageFor(url){
+ assert(url.startsWith(base),'Unexpected sitemap origin: '+url);
+ const relative=url.slice(base.length);
+ return relative===''?'index.html':relative.endsWith('/')?relative+'index.html':relative+'.html';
+}
+const sitemapUrls=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+const paths=sitemapUrls.map(pageFor);
+test('Sitemap resolves both directory indexes and extensionless pages',()=>{
+ assert.equal(pageFor(base),'index.html');
+ assert.equal(pageFor(base+'portal/'),'portal/index.html');
+ assert.equal(pageFor(base+'legal'),'legal.html');
+});
 for(const must of ['index.html','manual-comandos.html','legal.html'])if(!paths.includes(must))throw new Error('Falta en sitemap: '+must);
 test('Blackline CAD public pages have canonical, description, and crawlable metadata',()=>{
  for(const path of paths){
   const html=fs.readFileSync(path,'utf8');
   const head=html.split(/<\/head>/i)[0];
-  const canonical=base+(path==='index.html'?'':path.replace(/\.html$/,''));
+  const canonical=sitemapUrls[paths.indexOf(path)];
   assert(head.includes('<link rel="canonical" href="'+canonical+'">'),path+' canonical');
   assert(/<meta name="description" content="[^"]{65,}"/.test(head),path+' description');
   assert(!/name="robots"[^>]*noindex/i.test(head),path+' must not be excluded');
@@ -24,7 +35,7 @@ test('Blackline CAD sitemap lists only files that exist with matching canonicals
  for(const url of urls){
   assert(url.startsWith(base));
   assert(!url.endsWith('.html'),'Sitemap must use redirect-free public URLs: '+url);
-  const page=url===base?'index.html':url.slice(base.length)+'.html';
+  const page=pageFor(url);
   assert(fs.existsSync(page),'Sitemap page not found: '+page);
   assert(fs.readFileSync(page,'utf8').includes('<link rel="canonical" href="'+url+'">'));
  }
