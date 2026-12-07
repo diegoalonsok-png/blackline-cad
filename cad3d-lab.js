@@ -10029,7 +10029,8 @@ function cad3dSectionCut(){
 }
 /* Lo que se ve más allá del corte: aristas del modelo del lado conservado, con líneas ocultas eliminadas
  * comparando contra un mapa de profundidad (cámara ortogonal sobre el plano, mirando hacia el modelo). */
-function cad3dSectionBeyond(projection){
+function cad3dSectionBeyond(){return cad3dProjectedEdges();}
+function cad3dProjectedEdges(projection){
  var axis=cad3dSection.axis,n=cad3dSectionNormal(),off=Number(cad3dSection.offset)||0;
  var unit={x:[1,0,0],y:[0,1,0],z:[0,0,1]}[axis],c=(n[0]*unit[0]+n[1]*unit[1]+n[2]*unit[2])*off;
  var up=axis==='z'?[0,1,0]:[0,0,1],right=axis==='z'?[1,0,0]:[n[1]*up[2]-n[2]*up[1],n[2]*up[0]-n[0]*up[2],n[0]*up[1]-n[1]*up[0]];
@@ -12235,8 +12236,29 @@ function cad3dSectionPlaneCommand(raw){
 
 
 /* SOLIDEDIT dispatches to the existing geometry kernels, not duplicate implementations. */
+function cad3dBoxCorners(r){
+ const a=(r.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),p=[];
+ for(const z of [0,r.h])for(const y of [-r.d/2,r.d/2])for(const x of [-r.w/2,r.w/2])p.push([(r.x||0)+x*c-y*s,(r.y||0)+x*s+y*c,(r.z||0)+z]);
+ return p;
+}
+function cad3dSolidEditCopy(kind,raw){
+ try{
+  const r=records.find(v=>selected.length===1&&v.id===selected[0]&&v.type==='box');
+  if(!r||!editableRecord({layerId:currentLayer})||records.length>=1000)throw Error('SOLIDEDIT Copy: select one BOX and activate an editable output layer');
+  const p=cad3dBoxCorners(r);
+  const faces={'-X':[0,4,6,2],'+X':[1,3,7,5],'-Y':[0,1,5,4],'+Y':[2,6,7,3],'-Z':[0,2,3,1],'+Z':[4,5,7,6]};
+  const edges=[];for(let i=0;i<8;i++)for(const bit of [1,2,4])if(!(i&bit))edges.push([i,i|bit]);
+  if(!raw){raw=window.prompt(kind==='face'?'Copy face: local +X / -X / +Y / -Y / +Z / -Z; then UCS displacement x,y,z (m)':'Copy edge: number 1–12 (corner order); then UCS displacement x,y,z (m)',kind==='face'?'+Z 0,0,1':'1 0,0,1');if(raw===null)return false;}
+  const args=raw.trim().split(/\s+/),ids=kind==='face'?faces[args[0]]:edges[Number(args[0])-1];
+  if(!ids||args.length!==2||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+),[-+]?(?:\d+(?:\.\d*)?|\.\d+),[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(args[1]))throw Error('SOLIDEDIT Copy: invalid face/edge or XYZ displacement');
+  const origin=cad3dUcsToWorld([0,0,0]),end=cad3dUcsToWorld(args[1].split(',').map(Number)),delta=end.map((v,i)=>v-origin[i]);
+  const points=ids.map(i=>p[i].map((v,j)=>v+delta[j]));
+  const result=kind==='face'?cad3dFaceRecord(cad3dFaceTriangles(points),{layerId:currentLayer},'3DFACE'):cad3dPolyline3DRecord(points,false,currentLayer);
+  return cad3dCommitSolids([], [result],'SOLIDEDIT · '+kind+' copied; original solid preserved');
+ }catch(e){text(e.message);return false;}
+}
 function cad3dSolidEdit(raw){
- if(!raw){raw=window.prompt('SOLIDEDIT · Face [Extrude/Move/Offset] or Body [Shell/Check]','Body Check');if(raw===null)return false;}
+ if(!raw){raw=window.prompt('SOLIDEDIT · Face [Extrude/Move/Offset/Copy], Edge [Copy], Body [Shell/Check]','Body Check');if(raw===null)return false;}
  const p=raw.trim().toUpperCase().split(/\s+/),a=p[0],b=p[1];
  if(['B','BODY'].includes(a)){
   if(!b){const v=window.prompt('Body · Shell / Check','Check');return v===null?false:cad3dSolidEdit('Body '+v);}
@@ -12244,14 +12266,19 @@ function cad3dSolidEdit(raw){
   if(['C','CHECK'].includes(b))return verify3DSolids();
  }
  if(['F','FACE'].includes(a)){
-  if(!b){const v=window.prompt('Face · Extrude / Move / Offset','Extrude');return v===null?false:cad3dSolidEdit('Face '+v);}
+  if(!b){const v=window.prompt('Face · Extrude / Move / Offset / Copy','Extrude');return v===null?false:cad3dSolidEdit('Face '+v);}
+  if(['C','COPY'].includes(b))return cad3dSolidEditCopy('face',p.slice(2).join(' '));
   if(['E','EXTRUDE','M','MOVE','O','OFFSET'].includes(b)){
    const field=root.querySelector('.cad3dExtrudeHeight'),v=window.prompt('Signed face-normal distance (m) · BOX only',field.value);if(v===null)return false;
    const n=Number(v);if(!v.trim()||!Number.isFinite(n)||n===0||Math.abs(n)>1000)return text('Invalid face distance');
    field.value=String(n);return action('extrudeface');
   }
  }
- text('SOLIDEDIT: available Face Extrude/Move/Offset (BOX normal only), Body Shell (BOX), Body Check. Other options not implemented.');return false;
+ if(['E','EDGE'].includes(a)){
+  if(!b){const v=window.prompt('Edge · Copy','Copy');return v===null?false:cad3dSolidEdit('Edge '+v);}
+  if(['C','COPY'].includes(b))return cad3dSolidEditCopy('edge',p.slice(2).join(' '));
+ }
+ text('SOLIDEDIT: Face Extrude/Move/Offset/Copy, Edge Copy, Body Shell (BOX), Body Check. Other options not implemented.');return false;
 }
 /* Planar face extrusion, preserving oriented boundary and excluding internal diagonals. */
 function cad3dThickenPlanar(t,d){
@@ -12323,9 +12350,7 @@ function cad3dExtractEdges(){
   if(records.length+chosen.length*12>1000)throw Error('XEDGES: model capacity exceeded');
   const results=[];
   for(const r of chosen){
-   const a=(r.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
-   const p=[];
-   for(const z of [0,r.h])for(const y of [-r.d/2,r.d/2])for(const x of [-r.w/2,r.w/2])p.push([(r.x||0)+x*c-y*s,(r.y||0)+x*s+y*c,(r.z||0)+z]);
+   const p=cad3dBoxCorners(r);
    for(let i=0;i<8;i++)for(const bit of [1,2,4])if(!(i&bit))results.push(cad3dPolyline3DRecord([p[i],p[i|bit]],false,currentLayer));
   }
   return cad3dCommitSolids([],results,'XEDGES · '+results.length+' straight edges extracted; source solids preserved');
@@ -12339,7 +12364,7 @@ function cad3dFlatshot(){
   if(!records.some(visibleRecord))throw Error('FLATSHOT: no visible model objects.');
   camera.updateMatrixWorld(true);
   const right=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,0).normalize().toArray(),up=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1).normalize().toArray(),n=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,2).normalize().negate().toArray();
-  const segments=cad3dSectionBeyond({right,up,n});
+  const segments=cad3dProjectedEdges({right,up,n});
   if(!segments.length||segments.length>20000)throw Error('FLATSHOT: no usable projected edges or model exceeds projection limit.');
   const res=bridge.addFlatshot(segments);
   if(!res?.count)throw Error('FLATSHOT: could not insert block into CAD2D.');
