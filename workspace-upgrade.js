@@ -84,7 +84,18 @@ $('cadFocusButton').addEventListener('click',()=>{if(simpleDrawing)simpleDrawing
 function setSimpleDrawing(on){simpleDrawing=!!on;closeMenu();applyPrefs()}
 $('cadSimpleDrawingButton').addEventListener('click',()=>setSimpleDrawing(!simpleDrawing));
 // The existing floating QuickBar is the only permanent control in Simple mode.
-window.CAD2D_SIMPLE_WORKSPACE=Object.freeze({active:()=>simpleDrawing,toggle:()=>setSimpleDrawing(!simpleDrawing)});
+// Explicit entry modes: Single is a distraction-free canvas; Workspace restores the full CAD interface.
+// Do not reset drawing data, floating palette positions, or individual palette visibility.
+function openProfessionalWorkspace(){
+ simpleDrawing=false;
+ prefs.focus=false;
+ prefs.left=true;
+ prefs.right=true;
+ prefs.ribbon=true;
+ closeMenu();
+ applyPrefs();
+}
+window.CAD2D_SIMPLE_WORKSPACE=Object.freeze({active:()=>simpleDrawing,toggle:()=>setSimpleDrawing(!simpleDrawing),openSingle:()=>setSimpleDrawing(true),openProfessional:openProfessionalWorkspace});
 function isSimpleShortcut(event){
  return (event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&(event.key==='0'||event.code==='Numpad0');
 }
