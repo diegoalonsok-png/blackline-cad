@@ -61,9 +61,10 @@ test('CAD3D palettes share CAD2D theme and support floating/resizable operation'
   assert(src.includes(phrase), phrase);
  }
 });
-test('M shortcut directly OPENS Materials without accidentally toggling it closed', () => {
- assert(src.includes("if(key==='m'&&!ev.repeat){ev.preventDefault();ev.stopImmediatePropagation();cad3dShowMaterials(true);return;}"));
- assert(src.includes("if(key==='M')cad3dShowMaterials(true)"));
+test('MAT opens Materials without toggling it closed; M remains the Move alias', () => {
+ assert.match(src,/\bM:'move'/);
+ assert.match(src,/\bMAT:'materials'/);
+ assert(src.includes("if(a==='materials'){cad3dShowMaterials(true);return true;}"));
 });
 
 test('CAD3D Undo/Redo icons match visible CAD2D SVGs and keep history bindings', () => {
