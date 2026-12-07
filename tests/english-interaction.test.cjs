@@ -15,8 +15,9 @@ test('CAD commands and interface default to English until user explicitly change
 });
 test('Desktop-CAD-style right click uses Enter, editing context, and one-time OSNAP',()=>{
  assert.match(html,/if\(ev\.shiftKey\)\{openCadSnapOverrideMenu/);
- assert.match(html,/if\(ev\.ctrlKey(?:\)\{|\|\|)[^\n]*\n?\s*openCadContextMenu/);
- assert.match(html,/selectionMenu=hasSelection&&/);
+ assert.match(html,/BlacklineShortcutMenu\.decide\(cad2dContextMode\(\),cad2dContextHasOptions\(\),elapsed,forced\|\|ev\.ctrlKey\)\)\{\s*openCadContextMenu/);
+ assert.match(html,/const selected=state\.selected\.some\(id=>state\.entities\.some\(e=>e\.id===id\)\)/);
+ assert.match(html,/return active\?'command':selected\?'edit':'default'/);
  assert.match(html,/cadRightClickEnter\(\);/);
  assert.match(html,/cadOneShotOsnap=kind/);
  assert.match(html,/cadOsnapEnabled\(kind\)\{return cadOneShotOsnap\?kind===cadOneShotOsnap:cadActiveOsnaps\.has\(kind\)/);
