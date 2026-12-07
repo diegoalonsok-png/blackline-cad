@@ -22,7 +22,7 @@ test('FLATSHOT rejects malformed projections and locked output layer before hist
 });
 test('FLATSHOT has one command handler and reuses projection engine; reference is unique',()=>{
  assert.equal((js.match(/function cad3dFlatshot\(/g)||[]).length,1);
- assert.ok(js.includes('cad3dSectionBeyond({right,up,n})'));
+ assert.ok(js.includes('cad3dProjectedEdges({right,up,n})'));
  assert.ok(js.includes('["FLATSHOT","","view"]'));
  assert.equal((read('bim-command-reference.html').match(/data-copy="FLATSHOT"/g)||[]).length,1);
 });
