@@ -503,7 +503,7 @@ body:has(.app.bl-light) #cad3dLab .cad3dToolbarMenu button:hover{background:#ccc
  width:100%; min-width:0; height:26px; padding:1px 4px;
  border:1px solid var(--cad-ui-edge); font:11px Inter,Arial,sans-serif; cursor:pointer;
 }
-#cad3dLab .cad3dContextMenu{position:absolute;z-index:30;min-width:170px;max-width:250px;padding:5px;border:1px solid #7993a7;border-radius:9px;background:#1d2a35;color:#ebf4fb;box-shadow:0 10px 25px #0009;font:12px Inter,Arial,sans-serif}
+#cad3dLab .cad3dContextMenu{position:absolute;z-index:30;max-height:calc(100% - 8px);overflow-y:auto;min-width:170px;max-width:250px;padding:5px;border:1px solid #7993a7;border-radius:9px;background:#1d2a35;color:#ebf4fb;box-shadow:0 10px 25px #0009;font:12px Inter,Arial,sans-serif}
 #cad3dLab .cad3dContextMenu[hidden]{display:none!important}
 #cad3dLab .cad3dContextMenu button{display:block;width:100%;text-align:left;padding:9px;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font:inherit}
 #cad3dLab .cad3dContextMenu button:hover{background:#3b566c}
@@ -4223,7 +4223,7 @@ function cad3dBindToolbarMenu(layout){
  function open(e){hideObjectContextMenu();render();menu.hidden=false;const r=root.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(e.clientX-r.left,r.width-menu.offsetWidth-4))+'px';menu.style.top=Math.max(4,Math.min(e.clientY-r.top,r.height-menu.offsetHeight-4))+'px';}
  menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-bar-all'))hidden.clear();else if(b.hasAttribute('data-bar-reset')){hidden.clear();layout.reset();}else if(b.dataset.barToggle){const id=b.dataset.barToggle;hidden.has(id)?hidden.delete(id):hidden.add(id);}apply();render();});
  root.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))close();},true);
- root.addEventListener('contextmenu',e=>{if(e.target.closest('.cad3dToolbarMenu')){e.preventDefault();return;}if(e.target.closest('.view,.props,input,textarea,select,[contenteditable],button,a,label,summary,dialog'))return;if(e.target.closest('.head,.cad3dDockZone,.cad3dCommandRibbon,.camera3DBar,.draftBar')){e.preventDefault();open(e);}});
+ root.addEventListener('contextmenu',e=>{if(e.target.closest('.cad3dToolbarMenu')){e.preventDefault();return;}if(e.target.closest('.view,.props,input,textarea,select,[contenteditable],dialog'))return;if(e.target.closest('.head,.cad3dDockZone,.cad3dCommandRibbon,.camera3DBar,.draftBar')){e.preventDefault();open(e);}});
  apply();return {open,close};
 }
 
@@ -6234,6 +6234,16 @@ function build(){
   hideObjectContextMenu();
   if(cmd==='wall'){selectedOpeningId=null;renderProps();highlight();}
   else if(cmd==='properties')focus3DProperties();
+  else if(cmd==='enter')run3DCommand();
+  else if(cmd==='cancel'){root.querySelector('#cad3dCommand').value='';setPlacement(null);cad3dEndZoom();text('Command cancelled');}
+  else if(cmd==='snap'||cmd==='ortho')toggleDraftMode(cmd==='snap'?'osnap':'ortho');
+  else if(cmd==='deselect'){selected=[];selectedOpeningId=null;highlight();renderProps();}
+  else if(cmd==='undo')cad3dUndo();
+  else if(cmd==='redo')cad3dRedo();
+  else if(cmd==='fit')fit3DModel();
+  else if(cmd==='massprop')cad3dMassReport();
+  else if(cmd==='toolbars')cad3dToolbarMenu?.open(e);
+  else if(['move','copy','rotate','erase'].includes(cmd))action(cmd);
  });
  root.addEventListener('pointerdown',function(e){
   if(!e.target.closest('.cad3dContextMenu'))hideObjectContextMenu();
@@ -7280,16 +7290,25 @@ function focus3DProperties(){
 }
 function showObjectContextMenu(e){
  if(!root)return;
- if(!selected.length){hideObjectContextMenu();cad3dToolbarMenu?.open(e);return;}
+ if(!placing&&!root.querySelector('#cad3dCommand').value.trim()&&!selected.length&&!e.shiftKey){hideObjectContextMenu();cad3dToolbarMenu?.open(e);return;}
  var menu=root.querySelector('.cad3dContextMenu'),view=root.querySelector('.view');
  if(!menu||!view)return;
  var host=records.find(function(r){return selected.includes(r.id);});
  var opening=host?.openings?.find(function(o){return o.id===selectedOpeningId;});
  var label=opening?(opening.kind==='door'?'Door':opening.kind==='window'?'Window':'Opening')+' #'+opening.id:
   (host?.type||'Object').toUpperCase()+' #'+(host?.id||'?');
- menu.innerHTML='<span class="contextObject">'+escapeHtml(label)+'</span>'+
-  '<button type="button" role="menuitem" data-context-action="properties">Properties</button>'+
-  (opening?'<button type="button" role="menuitem" data-context-action="wall">Select host wall</button>':'');
+ const button=(id,name)=>'<button type="button" role="menuitem" data-context-action="'+id+'">'+escapeHtml(name)+'</button>';
+ const active=!!placing||!!root.querySelector('#cad3dCommand').value.trim();
+ if(e.shiftKey){
+  menu.innerHTML='<span class="contextObject">3D · Object snap</span>'+button('snap','OSNAP · F3 '+(draftModes.osnap?'✓':''))+button('ortho','ORTHO · F8 '+(draftModes.ortho?'✓':''));
+ }else if(active){
+  menu.innerHTML='<span class="contextObject">Command · '+escapeHtml(placing||'Input')+'</span>'+button('enter','Enter / Finish')+button('cancel','Cancel · Esc');
+ }else{
+  menu.innerHTML='<span class="contextObject">'+escapeHtml(selected.length>1?'Selection · '+selected.length:label)+'</span>'+
+  button('properties','Properties')+(opening?button('wall','Select host wall'):'')+
+  button('move','Move · M')+button('copy','Copy · CO')+button('rotate','Rotate · RO')+button('erase','Erase · E')+
+  button('massprop','Mass properties · MASSPROP')+button('deselect','Deselect')+button('undo','Undo · Ctrl/Cmd+Z')+button('redo','Redo · Ctrl/Cmd+Y')+button('fit','Zoom extents · ZE')+button('toolbars','3D Toolbars…');
+ }
  var rect=view.getBoundingClientRect();
  menu.hidden=false;
  var maxX=Math.max(4,rect.width-menu.offsetWidth-5),maxY=Math.max(4,rect.height-menu.offsetHeight-5);
@@ -7481,7 +7500,8 @@ function bindCanvas(el){
  el.tabIndex=0;
  el.addEventListener('contextmenu',function(e){
   e.preventDefault();
-  if(!dragging&&!placing&&el.dataset.navigationDrag!=='true'){selectAt(e);showObjectContextMenu(e);}
+  // A physical right-click is dispatched exactly once on pointerup.
+  if(e.button===0&&!dragging)showObjectContextMenu(e);
  });
  el.addEventListener('pointerdown',function(e){
   if(dragging||e.button>2)return;
@@ -7569,7 +7589,7 @@ function bindCanvas(el){
     if(cad3dMaterialPaint&&!placing)cad3dApplyMaterialClick(e);
     else if(placing)placeAt(e);else selectAt(e);
    }
-  if(click&&e.button===2&&!placing){selectAt(e);showObjectContextMenu(e);}
+  if(click&&e.button===2){if(!placing&&!root.querySelector('#cad3dCommand').value.trim()&&!selected.length&&!e.shiftKey)selectAt(e);showObjectContextMenu(e);}
   if(draftModes.dyn)updateDynamicReadout(e);
  });
  function cancelGesture(e){
