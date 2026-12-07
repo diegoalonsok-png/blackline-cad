@@ -6971,6 +6971,34 @@ function editCadTextInline(entity,anchor,opts={}){
  field.focus();field.select();
 }
 canvas.addEventListener('dblclick',ev=>{ev.preventDefault();if(state.tool==='select'&&(cadSelectionAnchor||performance.now()-cadLastWindowSelectionAt<500))return;if((state.tool==='polyline'||state.tool==='line')&&state.stage.length){finishStage();return}if(state.tool!=='select'&&state.stage.length){finishStage();return}if(state.tool==='select'){const entity=pick(world(P(ev.offsetX,ev.offsetY)));if(entity?.type==='text'){state.selected=[entity.id];syncTextPanel(entity);updateProps();editCadTextInline(entity,{x:ev.clientX,y:ev.clientY});return}if(entity?.type==='dimension'){state.selected=[entity.id];updateProps();editCadDimensionText(entity,{x:ev.clientX,y:ev.clientY});return}if(entity?.type==='blockRef'&&cadBlockAttDefs(entity.blockName).length){state.selected=[entity.id];updateProps();cadEditBlockAttributes(entity);return}}zoomExtents();toast('Zoom extents')});canvas.addEventListener('auxclick',ev=>{if(ev.button===1)ev.preventDefault()});canvas.addEventListener('wheel',ev=>{ev.preventDefault();cadInteractiveUntil=performance.now()+160;centerZoom(Math.exp(-Math.sign(ev.deltaY)*.17),P(ev.offsetX,ev.offsetY))},{passive:false});// Right click submits the current input or repeats the last command.
+
+/* AutoCAD-compatible shared right-click policy. Bit values: 1 default, 2 edit, 4 command,
+   8 command options only, 16 time-sensitive. Stored once for both CAD workspaces. */
+window.BlacklineShortcutMenu=Object.freeze({
+ get(){try{const v=localStorage.getItem('blackline-shortcutmenu');return v===null?11:Number(v);}catch(e){return 11;}},
+ duration(){try{const v=localStorage.getItem('blackline-shortcutmenuduration');return v===null?250:Number(v);}catch(e){return 250;}},
+ set(value){const n=Number(value);if(!Number.isInteger(n)||n<0||n>31)return false;try{localStorage.setItem('blackline-shortcutmenu',String(n));return true;}catch(e){return false;}},
+ setDuration(value){const n=Number(value);if(!Number.isInteger(n)||n<0||n>10000)return false;try{localStorage.setItem('blackline-shortcutmenuduration',String(n));return true;}catch(e){return false;}},
+ decide(mode,options,elapsed,forced=false){if(forced)return true;const n=this.get();if(n&16)return elapsed>=this.duration();return mode==='default'?!!(n&1):mode==='edit'?!!(n&2):!!(n&4)||!!(n&8)&&options;},
+ command(raw,report){const m=String(raw).match(/^(SHORTCUTMENU|SHORTCUTMENUDURATION)(?:\s+(\d+))?$/i);if(!m)return false;const duration=m[1].toUpperCase()==='SHORTCUTMENUDURATION',get=duration?this.duration():this.get(),v=m[2]??window.prompt(m[1].toUpperCase()+' <'+get+'>',String(get));if(v!==null){const ok=duration?this.setDuration(v):this.set(v);report(ok?m[1].toUpperCase()+' = '+v:'Invalid '+m[1].toUpperCase());}return true;}
+});
+function cad2dContextMode(){
+ const pending=Boolean($('command').value.trim()||cad2dLtscalePending||cad2dSavetimePending||cadBlockBaseJob||state.blockCreatePending||cadSelectionAnchor);
+ const active=pending||!['select','pan'].includes(state.tool);
+ const selected=state.selected.some(id=>state.entities.some(e=>e.id===id));
+ return active?'command':selected?'edit':'default';
+}
+function cad2dContextHasOptions(){return !($('command').value.trim())&&(['line','polyline','wall2d'].includes(state.tool)&&state.stage.length>0||['offset','fillet','chamfer','trim','dimension','insertBlock','zoomWindow'].includes(state.tool));}
+function cad2dOpenToolbarContext(x,y){
+ const menu=$('cadContextMenu');menu.classList.remove('cad-context-right');menu.style.width='';menu.style.maxHeight='';menu.replaceChildren();
+ const title=document.createElement('div');title.className='context-title';title.textContent='CAD2D · Toolbars';menu.append(title);
+ const add=(label,fn,checked)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role',checked===undefined?'menuitem':'menuitemcheckbox');if(checked!==undefined)b.setAttribute('aria-checked',String(checked));b.textContent=(checked===undefined?'':checked?'✓  ':'□  ')+label;b.onclick=()=>{menu.classList.remove('open');fn();};menu.append(b);};
+ for(const c of document.querySelectorAll('[data-cad-section],#cadWorkspacePalettes input[type=checkbox]')){
+ if(!c.matches('input[type=checkbox]'))continue;const label=c.closest('label')?.textContent.trim()||c.getAttribute('aria-label')||c.dataset.cadSection;if(label)add(label,()=>{c.checked=!c.checked;c.dispatchEvent(new Event('change',{bubbles:true}));},c.checked);}
+ add('Show all palettes',cadShowPalettes);add('Clean Screen · Ctrl+0',cad2dToggleCleanScreen);add('Reset interface',cadResetInterface);
+ menu.classList.add('open');menu.style.left='0px';menu.style.top='0px';const b=menu.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(x,window.innerWidth-b.width-6))+'px';menu.style.top=Math.max(4,Math.min(y,window.innerHeight-b.height-6))+'px';
+}
+
 function cadRightClickEnter(){
  const command=$('command');
  // A pending numeric length must be committed just like keyboard Enter.
@@ -7006,19 +7034,14 @@ function openCadSnapOverrideMenu(x,y){
  menu.style.left=Math.max(4,Math.min(x,window.innerWidth-bounds.width-6))+'px';
  menu.style.top=Math.max(4,Math.min(y,window.innerHeight-bounds.height-6))+'px';
 }
-function cad2dHandleSecondaryClick(ev,held=false){
+function cad2dHandleSecondaryClick(ev,elapsed=0,forced=false){
  $('cadContextMenu')?.classList.remove('open');
  // Classic CAD gesture: Shift+right-click opens transient OSNAP choices.
  if(ev.shiftKey){openCadSnapOverrideMenu(ev.clientX,ev.clientY);return}
  const point=world(P(ev.offsetX,ev.offsetY));
  // Idle model space always opens the contextual palette, even without a selection.
  // Preserve Enter for pending commands and in-progress drafting.
- const pendingInput=Boolean($('command').value.trim()||cad2dLtscalePending||cad2dSavetimePending);
- const hasSelection=state.selected.some(id=>state.entities.some(e=>e.id===id));
- const selectionMenu=hasSelection&&(state.tool==='select'||state.tool==='pan');
- const idle=state.tool==='select'||state.tool==='pan';
- const pendingPick=Boolean(cadBlockBaseJob||state.blockCreatePending||cadSelectionAnchor);
- if(ev.ctrlKey||held||(!pendingInput&&!pendingPick&&(idle||selectionMenu))){
+ if(window.BlacklineShortcutMenu.decide(cad2dContextMode(),cad2dContextHasOptions(),elapsed,forced||ev.ctrlKey)){
   openCadContextMenu(ev.clientX,ev.clientY,point,false);return;
  }
  cadRightClickEnter();
@@ -7033,23 +7056,22 @@ canvas.addEventListener('pointerup',ev=>{
  if(ev.button!==2)return;
  const p=cadSecondaryPress;cadSecondaryPress=null;
  if(!p||p.id!==ev.pointerId||Math.hypot(ev.clientX-p.x,ev.clientY-p.y)>5)return;
- ev.preventDefault();cad2dHandleSecondaryClick(ev,performance.now()-p.time>=250);
+ ev.preventDefault();cad2dHandleSecondaryClick(ev,performance.now()-p.time);
 });
 canvas.addEventListener('pointercancel',()=>{cadSecondaryPress=null;});
 canvas.addEventListener('pointerleave',()=>{cadSecondaryPress=null;});
 canvas.addEventListener('contextmenu',ev=>{
  ev.preventDefault();
  // Keyboard context-menu key is not a physical secondary-button gesture.
- if(ev.button!==2&&!cadSecondaryPress)cad2dHandleSecondaryClick(ev,true);
+ if(ev.button!==2&&!cadSecondaryPress)cad2dHandleSecondaryClick(ev,0,true);
 });
 // Ribbon and toolbar buttons retain their CAD contextual commands.
 document.addEventListener('contextmenu',ev=>{
  // The 3D module owns its context gestures; never open a CAD2D menu over CAD3D.
  if(ev.defaultPrevented||ev.target.closest?.('#cad3dLab,input,textarea,select,[contenteditable]'))return;
- const button=ev.target.closest?.('button');
- if(!button||button.closest('#cadContextMenu')||button===canvas)return;
- ev.preventDefault();
- openCadContextMenu(ev.clientX,ev.clientY,state.mouse);
+ if(ev.target.closest?.('#cadContextMenu'))return;
+ if(!ev.target.closest?.('.brandbar,.tabbar,.ribbon-shell,.cad-floating-tools,.cad-layout-toolbar'))return;
+ ev.preventDefault();cad2dOpenToolbarContext(ev.clientX,ev.clientY);
 });
 function cadBoundsUnion(entities){
  let box=null;
@@ -8044,6 +8066,7 @@ function cadDispatchNamed(value){
  return CAD_COMMAND_UNMATCHED;
 }
 function runCommand(){let value=$('command').value.trim();$('command').value='';
+ if(window.BlacklineShortcutMenu.command(value,toast))return;
  if(cadBlockBaseJob){const p=value?parseCoordinate(value):cadBlockBaseJob.fallback;if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return toast(cad2dAliasLanguage==='es'?'Indicá un punto X,Y válido o hacé clic':'Enter valid X,Y coordinates or click');return cadBlockBaseJob.finish(p)}
  if(state.blockCreatePending){if(!value)return $('createBlockBtn').click();state.blockCreatePending=false;prompt()}
  if(value)window.CAD2D_EXTENSIONS?.cancelArchitectureCommand?.();
@@ -10772,11 +10795,9 @@ function openCadContextMenu(x,y,worldPoint,dockRight=false){
  menu.classList.toggle('cad-context-right',dockRight);menu.style.width='';menu.style.maxHeight='';
  const target=pick(worldPoint);
  // Right click on an unselected drawable makes that object available for contextual editing.
- if(target&&layerFor(target).visible&&!layerFor(target).locked&&!state.selected.length&&state.tool==='select'){
-  state.selected=[target.id];updateProps();schedule();
- }
+ // AutoCAD default/edit context depends on preselection, not the object under the cursor.
  // Contextual editing wins when a selection exists and no drawing step is pending.
- const count=state.selected.length,active=state.tool!=='select'&&state.tool!=='pan'&&(!count||state.stage.length>0);
+ const count=state.selected.length,active=cad2dContextMode()==='command';
  const blockTarget=target?.type==='blockRef'?target:cadActiveBlockRef();
  const title=active?(cad2dAliasLanguage==='en'?'Active command · ':'Comando activo · ')+state.tool:count?(cad2dAliasLanguage==='en'?'Selection · '+count+' object(s)':'Selección · '+count+' objeto(s)'):(cad2dAliasLanguage==='en'?'Model space':'Espacio modelo');
  const selectedText=count===1?state.entities.find(e=>e.id===state.selected[0]&&e.type==='text'):null;
@@ -10835,7 +10856,8 @@ function openCadContextMenu(x,y,worldPoint,dockRight=false){
    ...(selectedLine?[command('Editar longitud de línea · LENGTHEN','LENGTHEN')]:[]),
    ...(selectedText?[item('Editar texto · ED',()=>{syncTextPanel(selectedText);openCadPaletteByTitle('Text / Typography');})]:[]),
     ...(selectedDimension?[item('Editar texto de cota · DEDIT',()=>editCadDimensionText(selectedDimension))]:[]),
-    command('Seleccionar similares','SELECTSIMILAR'),
+    command('List · LI','LIST'),
+   command('Seleccionar similares','SELECTSIMILAR'),
     command('Invertir selección','SELECTINVERT'),
     command('Copiar a otra capa','COPYTOLAYER'),
     item('Cambiar capa…',()=>{openCadQuickProperties();$('cadPropsLayer')?.focus()}),
@@ -10889,6 +10911,7 @@ function openCadContextMenu(x,y,worldPoint,dockRight=false){
   item('SNAP · F9'+(state.snapOn?' ✓':''),()=>toggle('snapOn','snapToggle')),
   null,
   item('Historial de comandos · F2',()=>cad2dToggleCommandHistory()),
+  command('Right-click settings · SHORTCUTMENU','SHORTCUTMENU'),
   item('Ayuda · F1',()=>$('helpBackdrop').classList.add('show'))
  );
  cad2dExtendContextMenu(actions,{active,count,target,blockTarget,worldPoint,item});
@@ -13680,7 +13703,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261125-entourage-v1','cad3d-croquis-studio.js?v=20261202-pigment-v1','cad3d-lab.js?v=20261207-file-menu-v3'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261125-entourage-v1','cad3d-croquis-studio.js?v=20261202-pigment-v1','cad3d-lab.js?v=20261207-rightclick-v4'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
