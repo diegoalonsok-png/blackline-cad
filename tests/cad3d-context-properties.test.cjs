@@ -34,7 +34,8 @@ test('Secondary click selects and opens Properties, right-drag still pans',()=>{
 test('Properties action focuses selected carpentry edit fields',()=>{
  assert(segment.includes('renderProps();highlight()'));
  assert(segment.includes('select[data-opening-style],input[data-opening]'));
- assert(source.includes('data-context-action="properties"'));
+ assert(segment.includes("button('properties','Properties')"));
+ assert(source.includes("if(cmd==='properties')focus3DProperties()"));
 });
 
 test('Active command right-click exposes Enter and Cancel without selecting another object',()=>{
