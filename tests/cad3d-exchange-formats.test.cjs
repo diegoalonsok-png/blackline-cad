@@ -101,3 +101,9 @@ test('DXF 3D: optional polyline export preserves 3D coordinates and closure',()=
  assert.match(out.content,/10\n1\n20\n2\n30\n3\n70\n32/);
  assert.match(out.content,/10\n7\n20\n8\n30\n9\n70\n32/);
 });
+
+test('DXF 3D rejects nonfinite and incomplete polyline geometry',()=>{
+ const {ctx}=sandbox();
+ for(const points of [[],[[1,2,3]],[[1,2,3],[4,5,Infinity]],[[1,2,NaN],[4,5,6]],[[1,2],[4,5,6]]])assert.throws(()=>ctx.cad3dEncodeDXF3D([], [{layer:'Paths',closed:false,points}]),/polilínea o coordenada inválida/);
+ assert.throws(()=>ctx.cad3dEncodeDXF3D([], [{layer:'Paths',closed:true,points:[[1,2,3],[4,5,6]]}]),/polilínea o coordenada inválida/);
+});
