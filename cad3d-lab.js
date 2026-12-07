@@ -4071,7 +4071,30 @@ function cad3dCenterModelWithoutZoom(){
  else{target.x=b.x;target.y=b.y;target.z=b.z;}
  applyViewCamera();text('Vista centrada · distancia y escala conservadas');
 }
+
+var cad3dOrbitStart=null,cad3dOrbitAutoTarget=true,cad3dOrbitFrame=0,cad3dOrbitVelocity=0;
+function cad3dCaptureView(){return {az:orbit.az,el:orbit.el,dist:orbit.dist,target:{x:target.x,y:target.y,z:target.z},mode:viewMode,active:activeView};}
+function cad3dStopContinuous(){if(cad3dOrbitFrame)cancelAnimationFrame(cad3dOrbitFrame);cad3dOrbitFrame=0;cad3dOrbitVelocity=0;}
+function cad3dStartContinuous(v){
+ cad3dStopContinuous();cad3dOrbitVelocity=clamp(v,-.004,.004);if(Math.abs(cad3dOrbitVelocity)<.00004)return;
+ let last=0;function step(t){if(!root||root.hidden||cad3dNavigationTool!=='continuous'){cad3dStopContinuous();return;}if(last){orbit.az+=cad3dOrbitVelocity*Math.min(t-last,40);updateCamera();}last=t;cad3dOrbitFrame=requestAnimationFrame(step);}cad3dOrbitFrame=requestAnimationFrame(step);
+}
+function cad3dBeginOrbit(mode){
+ if(!cad3dOrbitStart||cad3dNavigationTool==='select')cad3dOrbitStart=cad3dCaptureView();
+ if(viewMode==='walk')cad3dRestorePerspective();
+ if(cad3dOrbitAutoTarget)cad3dCenterModelWithoutZoom();
+ cad3dGiroSelect(mode);
+ if(mode==='constrained')text('3DORBIT · constrained horizontal / vertical orbit');
+ if(mode==='continuous')text('3DCORBIT · drag horizontally and release to orbit continuously');
+}
+function cad3dResetOrbitView(){
+ const v=cad3dOrbitStart;if(!v)return text('No saved orbit view');cad3dStopContinuous();
+ Object.assign(orbit,{az:v.az,el:v.el,dist:v.dist});Object.assign(target,v.target);viewMode=v.mode;activeView=v.active;syncViewControls();applyViewCamera();text('Orbit view restored');
+}
+function cad3dSetAutoTarget(v){cad3dOrbitAutoTarget=!!v;text('ORBITAUTOTARGET = '+Number(cad3dOrbitAutoTarget));}
+
 function cad3dGiroSelect(mode){
+ cad3dStopContinuous();
  if(mode==='center'){cad3dCenterModelWithoutZoom();return;}
  if(mode==='fit'){fit3DModel();return;}
  cad3dNavigationTool=mode==='hand'?'pan':mode;
@@ -6303,7 +6326,9 @@ function build(){
   else if(cmd.startsWith('snap3d:')){cad3dSnapOverride=Number(cmd.slice(7));cad3dOneShotSnap=null;text('3D snap override · next XYZ point (WebGL)');}
   else if(cmd.startsWith('onesnap:')){cad3dSnapOverride=0;cad3dOneShotSnap=cmd.slice(8);text('OSNAP '+cad3dOneShotSnap+' · next XY point');}
   else if(cmd==='repeat')cad3dRightEnter();
-  else if(cmd==='navexit'){action('select');if(viewMode==='walk')cad3dRestorePerspective();cad3dEndZoom();}
+  else if(cmd==='orbitreset')cad3dResetOrbitView();
+  else if(cmd==='autotarget')cad3dSetAutoTarget(!cad3dOrbitAutoTarget);
+  else if(cmd==='navexit'){cad3dStopContinuous();action('select');if(viewMode==='walk')cad3dRestorePerspective();cad3dEndZoom();}
   else if(cmd==='navpan')cad3dGiroSelect('hand');
   else if(cmd==='visualstyles')root.querySelector('.styleLaunch')?.click();
   else if(cmd==='grid')toggleDraftMode('grid');
@@ -7260,6 +7285,7 @@ async function open(){
 }
 function close(){
  if(!root)return;
+ cad3dStopContinuous();
  var launcher=document.getElementById('cad3dOpen');
  var focused=root.contains(document.activeElement);
  cad3dCloseMaterialColor(root.querySelector('.cad3dMaterialsPanel'));
@@ -7400,7 +7426,7 @@ function showObjectContextMenu(e){
  if(e.shiftKey){
   menu.innerHTML=header('Object snap · XY workplane')+button('onesnap:END','Endpoint')+button('onesnap:MID','Midpoint')+button('onesnap:CEN','Center')+button('onesnap:NONE','None')+sep+header('3D object snap · XYZ')+button('snap3d:2','Vertex · ZVER')+button('snap3d:4','Midpoint on edge · ZMID')+button('snap3d:8','Center of face · ZCEN')+button('snap3d:64','Nearest to face · ZNEA')+cmd('3DOSNAP','3D Object Snap settings')+sep+button('snap','OSNAP · F3 '+(draftModes.osnap?'✓':''));
  }else if(nav){
-  menu.innerHTML=header('3D Navigation')+button('navexit','Exit')+sep+cmd('3DORBIT','Orbit')+cmd('3DFORBIT','Free Orbit')+button('navpan','Pan')+cmd('3DWALK','Walk')+cmd('ZOOM','Zoom')+button('fit','Zoom Extents')+sep+cmd('ORTHOGRAPHIC','Parallel')+cmd('PERSPECTIVE','Perspective')+cmd('VIEW','Preset Views…')+cmd('CAMERA','Named Views / Cameras…')+button('visualstyles','Visual Styles…')+button('grid','Grid')+cmd('UCSICON','UCS Icon');
+  menu.innerHTML=header('3D Navigation')+button('navexit','Exit')+sep+cmd('3DORBIT','Constrained Orbit')+cmd('3DFORBIT','Free Orbit')+cmd('3DCORBIT','Continuous Orbit')+button('orbitreset','Reset View')+button('autotarget','Orbit Auto Target '+(cad3dOrbitAutoTarget?'✓':''))+sep+button('navpan','Pan')+cmd('3DWALK','Walk')+cmd('ZOOM','Zoom')+button('fit','Zoom Extents')+sep+cmd('ORTHOGRAPHIC','Parallel')+cmd('PERSPECTIVE','Perspective')+cmd('VIEW','Preset Views…')+cmd('CAMERA','Named Views / Cameras…')+button('visualstyles','Visual Styles…')+button('grid','Grid')+cmd('UCSICON','UCS Icon');
  }else if(cad3dContextMode()==='command'){
   menu.innerHTML=header('Command · '+(placing||'Input'))+button('enter','Enter')+button('cancel','Cancel · Esc')+
    (placing==='polyline'&&cad3dDraftProfile.length>=3?button('closepoly','Close · C'):'')+
@@ -7610,6 +7636,7 @@ function bindCanvas(el){
  });
  el.addEventListener('pointerdown',function(e){
   if(dragging||e.button>2)return;
+  cad3dStopContinuous();
   e.preventDefault();el.focus({preventScroll:true});
   // Drawing takes precedence over navigation. Commit a point at pointerdown,
   // so a slight mouse movement or a lost pointerup cannot pan/orbit instead.
@@ -7661,6 +7688,7 @@ function bindCanvas(el){
     }else if(dragging.pan)panView(dx,dy,el);
     else{
      orbit.az-=dx*.007;orbit.el=clamp(orbit.el+dy*.007,-1.45,1.45);
+     if(cad3dNavigationTool==='continuous'){dragging.spin=-dx*.007/Math.max(8,performance.now()-(dragging.spinTime||performance.now()-16));dragging.spinTime=performance.now();}
      if(viewMode==='ortho')activeView='orbit';
      syncViewControls();
     }
@@ -7685,7 +7713,7 @@ function bindCanvas(el){
   }
   var click=!dragging.moved&&Math.hypot(e.clientX-dragging.x,e.clientY-dragging.y)<=5;
   var selectionWindow=dragging.select&&dragging.moved&&!placing;
-  var startX=dragging.x,startY=dragging.y,elapsed=performance.now()-(dragging.pressTime||performance.now());
+  var startX=dragging.x,startY=dragging.y,elapsed=performance.now()-(dragging.pressTime||performance.now()),spin=dragging.spin||0,spinRecent=performance.now()-(dragging.spinTime||0)<160;
   dragging=null;delete el.dataset.navigationDrag;
   if(selectionWindow){cad3dMarqueeFinish(startX,startY,e.clientX,e.clientY,e.shiftKey);return;}
   cad3dMarqueeHide();
@@ -7695,6 +7723,7 @@ function bindCanvas(el){
     else if(placing)placeAt(e);else selectAt(e);
    }
   if(click&&e.button===2)cad3dHandleSecondary(e,elapsed);
+  if(!click&&e.button===0&&cad3dNavigationTool==='continuous'&&spinRecent)cad3dStartContinuous(spin);
   if(draftModes.dyn)updateDynamicReadout(e);
  });
  function cancelGesture(e){
@@ -12164,7 +12193,8 @@ function run3DCommand(){
 
  var mirrorCommand=raw.match(/^MIRROR3D\s+([XYZ])\s+([-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+))(?:\s+(COPY|REPLACE))?$/i);
  if(mirrorCommand){cad3dMirrorSelection(mirrorCommand[1].toLowerCase(),Number(mirrorCommand[2].replace(',','.')),String(mirrorCommand[3]||'COPY').toUpperCase()!=='REPLACE');return;}
- if(/^3DF?ORBIT$/i.test(raw)){cad3dGiroSelect('free');return;}
+ if(/^3D[FC]?ORBIT$/i.test(raw)){cad3dBeginOrbit(/^3DC/i.test(raw)?'continuous':/^3DF/i.test(raw)?'free':'constrained');return;}
+ const autoTarget=raw.match(/^ORBITAUTOTARGET(?:\s+([01]))?$/i);if(autoTarget){const v=autoTarget[1]??window.prompt('ORBITAUTOTARGET (0/1)',String(Number(cad3dOrbitAutoTarget)));if(v==='0'||v==='1')cad3dSetAutoTarget(v==='1');return;}
  if(/^3DWALK$/i.test(raw)){setViewPreset('walk');return;}
  if(cad3dViewAlias(raw))return;
  if(!raw){
@@ -12245,7 +12275,7 @@ function action(a,presetId){
  if(a==='lightlist'){root.querySelector('.cad3dLightsPanel')?.scrollIntoView({block:'nearest'});root.querySelector('[data-light-select]')?.focus();return true;}
  if(a==='materials'){cad3dShowMaterials();return true;}
  if(['new','qnew','save','qsave','saveas','import','plot','print','copias','backup'].includes(a)){cad3dFileAction(({qnew:'new',qsave:'save',print:'plot',copias:'bak',backup:'bak'})[a]||a);return true;}
- if(a==='select'){cad3dMaterialPaint=false;cad3dMaterialRender();cad3dNavigationTool='select';root.querySelector('.view')?.classList.remove('cad3dPanning');cad3dSyncCompactBars();setPlacement(null);text('Select · elegí un objeto 3D');return true;}
+ if(a==='select'){cad3dStopContinuous();cad3dOrbitStart=null;cad3dMaterialPaint=false;cad3dMaterialRender();cad3dNavigationTool='select';root.querySelector('.view')?.classList.remove('cad3dPanning');cad3dSyncCompactBars();setPlacement(null);text('Select · elegí un objeto 3D');return true;}
  if(a==='extrude'){cad3dExtrudeSelection();return true;}
  if(['revolve','revolucion'].includes(a)){cad3dRevolveSelection();return true;}
  if(a==='loft'){cad3dLoftSelection();return true;}
@@ -13673,7 +13703,7 @@ window.addEventListener('keydown',function(ev){
  if(ev.key==='Escape'){
   cad3dToolbarMenu?.close();ev.preventDefault();ev.stopImmediatePropagation();
   if(cad3dMaterialPaint){cad3dMaterialPaint=false;cad3dMaterialRender();text('Pincel de texturas desactivado');return;}
-  cad3dEndZoom();
+  cad3dEndZoom();cad3dStopContinuous();if(cad3dNavigationTool!=='select')action('select');
   if(dragging){
    var canvas=renderer?.domElement||fallbackCanvas;
    if(canvas){delete canvas.dataset.navigationDrag;try{if(canvas.hasPointerCapture(dragging.id))canvas.releasePointerCapture(dragging.id);}catch(_e){}}
