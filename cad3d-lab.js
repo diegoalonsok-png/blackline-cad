@@ -7376,7 +7376,7 @@ function cad3dContextRun(name){const input=root.querySelector('#cad3dCommand');i
 function cad3dRightEnter(){
  const input=root.querySelector('#cad3dCommand');
  if(input.value.trim()||placing){run3DCommand();return;}
- if(cad3dZoomActive||cad3dNavigationTool!=='select'){cad3dGiroSelect('select');return;}
+ if(cad3dZoomActive||cad3dNavigationTool!=='select'){action('select');cad3dEndZoom();return;}
  if(cad3dLastCommand)cad3dContextRun(cad3dLastCommand);
 }
 function cad3dHandleSecondary(e,elapsed=0,forced=false){
@@ -12179,7 +12179,7 @@ function run3DCommand(){
  if(command==='select'||command==='cancel'){setPlacement(null);text('Selección activa');return;}
  if(command==='pan'){text('Paneo: arrastrá con el botón central o derecho');return;}
  if(command==='wireframe'||command==='shaded'){setVisualStyle(command==='wireframe'?'wire3d':'shaded');return;}
- if(!action(command))text('Comando 3D desconocido: '+raw);
+ if(!action(command)){if(cad3dLastCommand===raw.toUpperCase())cad3dLastCommand='';text('Comando 3D desconocido: '+raw);}
 }
 function action(a,presetId){
  var lightCommands={pointlight:'point',spotlight:'spot',distantlight:'distant',downlight:'ceiling',luzcenital:'ceiling',luzglobular:'globe',globelight:'globe',panelight:'panel',panellight:'panel',linearlight:'linear'};
@@ -13593,6 +13593,7 @@ window.addEventListener('keydown',function(ev){
  if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.isComposing){const k=String(ev.key||'').toLowerCase(),a=k==='s'?(ev.shiftKey?'saveas':'save'):!ev.shiftKey?({n:'new',o:'open',p:'plot'})[k]:null;if(a){ev.preventDefault();ev.stopImmediatePropagation();cad3dFileAction(a);return;}}
  if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&!ev.isComposing&&historyAllowed){
   var historyKey=String(ev.key||'').toLowerCase();
+  if(historyKey==='1'){ev.preventDefault();ev.stopImmediatePropagation();if(selected.length)focus3DProperties();else text('Properties: select a 3D object');return;}
   if(historyKey==='z'||historyKey==='y'||historyKey==='a'){
    ev.preventDefault();ev.stopImmediatePropagation();
    if(historyKey==='a')cad3dSelectAll();
