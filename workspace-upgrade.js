@@ -95,7 +95,15 @@ function openProfessionalWorkspace(){
  closeMenu();
  applyPrefs();
 }
-window.CAD2D_SIMPLE_WORKSPACE=Object.freeze({active:()=>simpleDrawing,toggle:()=>setSimpleDrawing(!simpleDrawing),openSingle:()=>setSimpleDrawing(true),openProfessional:openProfessionalWorkspace});
+function openSingleWorkspace(){
+ const layout=window.CAD2D_CORE?.layout;
+ if(layout&&layout.active!=='model')layout.switchTo('model');
+ setSimpleDrawing(true);
+ const bar=$('cadQuickBar');
+ if(bar){bar.hidden=false;bar.classList.remove('qb-min');bar.style.removeProperty('display');}
+ window.dispatchEvent(new Event('cad-single-entry'));
+}
+window.CAD2D_SIMPLE_WORKSPACE=Object.freeze({active:()=>simpleDrawing,toggle:()=>setSimpleDrawing(!simpleDrawing),openSingle:openSingleWorkspace,openProfessional:openProfessionalWorkspace});
 function isSimpleShortcut(event){
  return (event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&(event.key==='0'||event.code==='Numpad0');
 }
