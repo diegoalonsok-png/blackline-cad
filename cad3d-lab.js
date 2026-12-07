@@ -11812,7 +11812,7 @@ function cad3dArraySelection(mode,args){
  }catch(e){text(e.message);return false;}
 }
 function run3DCommand(){
- var input=root.querySelector('#cad3dCommand'),raw=input.value.trim();input.value='';
+ var input=root.querySelector('#cad3dCommand'),raw=input.value.trim().replace(/^\._?(?=[A-Za-z])|^_(?=[A-Za-z])/,'');input.value='';
  var arrayCommand=raw.match(/^(ARRAY3D|ARRAYRECT3D|MATRIZ3D|ARRAYPOLAR3D|MATRIZPOLAR3D)(?:\s+(.*))?$/i);
  if(arrayCommand){
   const polar=/POLAR/i.test(arrayCommand[1]),args=(arrayCommand[2]||'').trim().split(/[\s;]+/).filter(Boolean);
@@ -11868,8 +11868,11 @@ function run3DCommand(){
   if(!Number.isFinite(distance)||distance<=0)return text('Ingresá una distancia positiva');
   placePoint({x:firstPoint.x+(len?dx/len:1)*distance,y:firstPoint.y+(len?dy/len:0)*distance,z:0});return;
  }
- var aliases={L:'line',PL:'polyline',PLINE:'polyline',A:'arc',POLI:'polyline',POLILINEA:'polyline',RECT:'rectangle',REC:'rectangle',RECTANG:'rectangle',EL:'ellipse',ELIPSE:'ellipse',OVALO:'ellipse',RRECT:'roundrect',RECTREDONDEADO:'roundrect',C:'circle',CIRCULO:'circle',ARC:'arc',ARCO:'arc',MURO:'wall',LOSA:'slab',PISO:'floor',PLATFORM:'floor',SOL:'sun',PUERTA:'door',VENTANA:'window',VANO:'opening',ESCALERA:'stair',BARANDA:'railing',PASAMANOS:'railing',SUSTRACCION:'subtract',RESTAR:'subtract',M:'move',CO:'copy',RO:'rotate',E:'erase',EXT:'extrude',EXTRUDE:'extrude',EXTRUIR:'extrude',EF:'extrudeface',EXTRUDEFACE:'extrudeface',BORRAR:'erase',DI:'dist',UNI:'union',SU:'subtract',IN:'intersect',SL:'slice',INF:'interfere',P:'pan',LA:'layer',OS:'osnap',DYNMODE:'dyn',MATERIALES:'materials',MAT:'materials',REV:'revolve',CYL:'cylinder'};
+ var aliases={L:'line',PL:'polyline',PLINE:'polyline',A:'arc',POLI:'polyline',POLILINEA:'polyline',RECT:'rectangle',REC:'rectangle',RECTANG:'rectangle',EL:'ellipse',ELIPSE:'ellipse',OVALO:'ellipse',RRECT:'roundrect',RECTREDONDEADO:'roundrect',C:'circle',CIRCULO:'circle',ARC:'arc',ARCO:'arc',MURO:'wall',LOSA:'slab',PISO:'floor',PLATFORM:'floor',SOL:'sun',PUERTA:'door',VENTANA:'window',VANO:'opening',ESCALERA:'stair',BARANDA:'railing',PASAMANOS:'railing',SUSTRACCION:'subtract',RESTAR:'subtract',M:'move',CO:'copy',CP:'copy',RO:'rotate',E:'erase',EXT:'extrude',EXTRUDE:'extrude',EXTRUIR:'extrude',EF:'extrudeface',EXTRUDEFACE:'extrudeface',BORRAR:'erase',DI:'dist',UNI:'union',SU:'subtract',IN:'intersect',SL:'slice',INF:'interfere',P:'pan',LA:'layer',OS:'osnap',CH:'properties',PR:'properties',U:'undo',DYNMODE:'dyn',MATERIALES:'materials',MAT:'materials',REV:'revolve',CYL:'cylinder'};
  var command=Object.prototype.hasOwnProperty.call(aliases,upper)?aliases[upper]:upper.toLowerCase();
+ if(command==='undo'){cad3dUndo();return;}
+ if(command==='redo'){cad3dRedo();return;}
+ if(command==='properties'){if(!selected.length)return text('Select objects to inspect properties');focus3DProperties();return;}
  if(Object.prototype.hasOwnProperty.call(draftModes,command)){toggleDraftMode(command);return;}
  if(['losacorte','slabcut','cortelosa'].includes(command)){cad3dCutSlabPolyline();return;}
  if(['massprop','list','li','propiedades3d','list3d'].includes(command)){cad3dMassReport();return;}
