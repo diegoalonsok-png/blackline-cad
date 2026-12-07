@@ -30,3 +30,12 @@ Optional local Open3D bridge, not yet tested with the installed native engine:
 python3 reality/open3d_prepare.py /path/fused.ply /path/viewer.ply --voxel 0.05 --neighbors 20 --sigma 2
 ```
 Install Open3D separately. The bridge can convert supported binary PLY to ASCII, downsample by voxel and perform statistical outlier filtering. Import the resulting PLY manually in REALITY. This does not establish metric scale, CRS or survey accuracy. Reference: https://www.open3d.org/docs/release/tutorial/geometry/pointcloud_outlier_removal.html
+
+## Survey and registration update
+RSCALE applies a user-entered uniform scale about XYZ origin; RGRID exports occupied elevation cell centers and means/min/max as CSV; RVOLUME estimates volume above and below a horizontal reference over occupied cells only. These are not interpolated DSM/DTM, orthomosaics, certified cut/fill or georeferencing. Restore clears scale and units. The manual scale factor is reported in RQA.
+
+Optional local Open3D registration/mesh adapter:
+```sh
+python3 reality/open3d_register.py source.ply target.ply new-output --voxel 0.05 --max-distance 0.15 --mesh-depth 8
+```
+Point-to-plane ICP requires initial overlap; optional initial transform JSON. Exports registered PLY, fitness/RMSE and optional untextured Poisson mesh. Fitness threshold is not a survey accuracy certification; validate independent checkpoints. Native engine and real data have not been tested here. Mesh is not yet viewable as faces in the browser. Browser cap remains 200,000 points; use preparation adapter when necessary.
