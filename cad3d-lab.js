@@ -124,6 +124,13 @@ var css=`
 #cad3dLab .cad3dRibbonPanel small{font:10px monospace;color:#ccc}
 #cad3dLab .cad3dToolbarMenu{position:absolute;z-index:9999;min-width:270px;max-width:calc(100% - 8px);max-height:calc(100% - 8px);overflow:auto;padding:7px;background:#26282b;border:1px solid #868686;border-radius:7px;color:#eee;box-shadow:0 8px 25px #0008;font:14px system-ui}
 #cad3dLab .cad3dToolbarMenu[hidden]{display:none!important}
+#cad3dLab .cad3dIndependentBar{display:flex;align-items:center;gap:3px;flex:none;max-width:100%;overflow-x:auto;scrollbar-width:thin}
+#cad3dLab .cad3dIndependentBar .btn{display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;min-height:28px;padding:4px 6px;font-size:10px}
+#cad3dLab .cad3dIndependentBar .btn svg{width:17px;height:17px;flex:none}
+#cad3dLab#cad3dLab.cad3dCompactMode .cad3dDockZone:not(.cad3dDockSide)>.cad3dIndependentBar>strong{display:inline!important;font-size:10px;white-space:nowrap}
+#cad3dLab#cad3dLab.cad3dCompactMode .cad3dDockZone:not(.cad3dDockSide)>.cad3dIndependentBar>.btn{width:auto!important;max-width:none!important;min-width:30px!important;flex:0 0 auto!important}
+#cad3dLab#cad3dLab.cad3dCompactMode .cad3dDockZone:not(.cad3dDockSide)>.cad3dIndependentBar>.btn>span{display:inline!important;font-size:10px;line-height:1.1}
+#cad3dLab .cad3dDockSide>.cad3dIndependentBar{overflow:visible}
 #cad3dLab .cad3dToolbarMenu strong{display:block;font-size:12px;padding:7px 9px;border-bottom:1px solid #555}
 #cad3dLab .cad3dToolbarMenu button{display:flex;width:100%;align-items:center;gap:9px;border:0;background:transparent;color:inherit;text-align:left;padding:8px 9px;border-radius:4px;font:inherit;cursor:pointer}
 #cad3dLab .cad3dToolbarMenu button span{width:18px;text-align:center}
@@ -3726,8 +3733,11 @@ function cad3dEnableMovableToolbars(){
   ['options','.tools'],
   ['styles','.cad3dStyleToolbar'],
   ['quickviews','.cad3dQuickViews'],
-  ['modify','.cad3dBasicBars .cad3dBar[aria-label="Modify"]']
+  ['modify','.cad3dBasicBars .cad3dBar[aria-label="Modify"]'],
+  ...CAD3D_INDEPENDENT_BARS.map(([id])=>[id,cad3dIndependentSelector(id)])
  ];
+ const independentIds=new Set(CAD3D_INDEPENDENT_BARS.map(g=>g[0]));
+ const defaultZone=id=>independentIds.has(id)?'bottom':'top';
  const key='blackline-cad3d-dock-layout-v2';
  const top=root.querySelector('.cad3dBasicBars');
  const body=root.querySelector('.body');
@@ -3775,7 +3785,7 @@ function cad3dEnableMovableToolbars(){
  try{const v=JSON.parse(localStorage.getItem(key)||'{}');if(v&&typeof v==='object')saved=v;}catch(_e){}
  // One-time rebalance of top-docked groups; retain explicitly chosen side/bottom docks.
  try{if(localStorage.getItem('blackline-cad3d-two-row-v1')!=='1'){
-  states.forEach((st,i)=>{if(!saved[st.id]||saved[st.id].zone==='top')saved[st.id]={zone:'top',index:i};});
+  states.forEach((st,i)=>{if(!saved[st.id]||saved[st.id].zone==='top')saved[st.id]={zone:saved[st.id]?.zone||defaultZone(st.id),index:i};});
   localStorage.setItem(key,JSON.stringify(saved));localStorage.setItem('blackline-cad3d-two-row-v1','1');
  }}catch(_e){}
  const order=[...states].sort((a,b)=>{
@@ -3785,7 +3795,7 @@ function cad3dEnableMovableToolbars(){
  // Restore only explicitly known zones. Older version's detached coordinates
  // are deliberately ignored to avoid restoring the faulty loose layout.
  for(const st of order){
-  const pref=saved[st.id],zone=zones[pref?.zone]||top;
+  const pref=saved[st.id],zone=zones[pref?.zone]||zones[defaultZone(st.id)];
   zone.appendChild(st.el);
  }
  refresh();
@@ -3884,7 +3894,7 @@ function cad3dEnableMovableToolbars(){
   });
  }
  root.addEventListener('click',e=>{if(e.target.closest('.cad3dToolbarGrip'))e.stopPropagation();},true);
- return {reset(){for(const st of states)top.appendChild(st.el);persist();},
+ return {reset(){for(const st of states)zones[defaultZone(st.id)].appendChild(st.el);persist();},
   relayout(){refresh();}};
 }
 
@@ -4194,9 +4204,47 @@ function cad3dInitGiroPalette(){
 
 
 const CAD3D_RIBBON_GROUPS=[["Draw",[["LINE","l","line"],["PLINE","pl","polyline"],["RECTANG","rec","rectangle"],["ROUNDRECT","rrect","rectangle"],["CIRCLE","c","circle"],["ARC","a","arc"],["ELLIPSE","el","circle"],["DIST","di","dist"]]],["Solids",[["BOX","","cube"],["CYLINDER","cyl","cylinder"],["SPHERE","","sphere"],["CONE","","cone"],["WEDGE","","wedge"],["PYRAMID","","pyramid"],["TORUS","","torus"],["EXTRUDE","ext","extrude"],["PRESSPULL","","extrudeface"],["REVOLVE","rev","revolve"],["LOFT","","loft"],["SWEEP","","sweep"],["VOIDEXTRUDE","","voidextrude"]]],["Solid editing",[["UNION","uni","union"],["SUBTRACT","su","subtract"],["INTERSECT","in","intersect"],["SLICE","sl","slice"],["SHELL","","shell"],["EXTRUDEFACE","ef","extrudeface"],["OFFSETFACE","","extrudeface"],["FILLETEDGE","","fillet"],["CHAMFEREDGE","","chamfer"],["SLABCUT","","slice"],["INTERFERE","inf","intersect"],["CHECK3D","","check"],["MASSPROP","","dist"]]],["Modify",[["SELECT","","select"],["MOVE","m","move"],["COPY","co","copy"],["ROTATE","ro","rotate"],["ERASE","e","erase"],["3DMOVE","","move"],["3DROTATE","","rotate"],["ROTATEX","","rotate"],["ROTATEY","","rotate"],["ROTATEZ","","rotate"],["3DSCALE","","scale3d"],["MIRROR3D","","mirror"],["ARRAY3D","","array"],["ARRAYPOLAR3D","","array"]]],["BIM",[["WALL","","wall"],["SLAB","","slab"],["FLOOR","","floor"],["DOOR","","door"],["WINDOW","","window"],["OPENING","","opening"],["STAIR","","stair"],["RAILING","","railing"],["BIMCOLUMN","","cylinder"],["BIMBEAM","","cube"],["BIMFOOTING","","slab"],["BIMLEVEL","","layer"],["UCS","","snap"],["3DMOVE","","move"],["BIMSELECTLEVEL","","select"],["BIMSELECTCLASS","","select"],["BIMLEVELS","","array"],["BIMWALL","","wall"],["WALLFROM","","wall"],["BIMFROM2D","","cube"],["BIMQTO","","dist"],["BIMSCHEDULE","","array"],["DOORSCHEDULE","","door"],["BIMCSV","","export"],["BIMJSON","","export"],["IFCOUT","","export"],["INTERFERE","inf","intersect"],["CHECK3D","","check"],["SECTION2D","","slice"],["SECTIONTOLAYOUT","","rectangle"],["UPDATESECTIONS","","rotate"]]],["View & layers",[["TOP","","view"],["FRONT","","view"],["LEFT","","view"],["RIGHT","","view"],["BACK","","view"],["BOTTOM","","view"],["ISO","","cube"],["AXO","","cube"],["NE","","cube"],["NW","","cube"],["SE","","cube"],["SW","","cube"],["WALK","","move"],["PERSPECTIVE","","view"],["ORTHOGRAPHIC","","view"],["VIEW","v","view"],["CAMERA","","camera"],["PAN","p","move"],["ZOOM","z","zoom"],["ZOOMEXTENTS","ze","zoom"],["ZOOMIN","+","zoom"],["ZOOMOUT","-","zoom"],["RESTOREPERSPECTIVE","rp","view"],["WIREFRAME","","cube"],["SHADED","","cube"],["LAYER","la","layer"],["LAYISO","","layer"],["LAYUNISO","","layer"],["LAYMRG","","layer"],["LAYSELECT","","layer"],["OSNAP","f3","snap"],["GRID","f7","array"],["ORTHO","f8","rectangle"],["DYN","f12","dist"]]],["Materials & lights",[["MATERIALS","mat","sphere"],["SUN","","sun"],["SKETCH","","renderSketch"],["POINTLIGHT","","sun"],["SPOTLIGHT","","sun"],["DISTANTLIGHT","","sun"],["DOWNLIGHT","","sun"],["GLOBELIGHT","","sphere"],["PANELLIGHT","","rectangle"],["LINEARLIGHT","","line"],["LIGHTLIST","","layer"]]],["Import & export",[["OPEN","","folder"],["CAD","","folder"],["PLAN","","rectangle"],["IFCOUT","","export"],["IFCMESH","","export"],["JSON","","export"],["DXF","","export"],["OBJ","","export"],["STL","","export"],["3MF","","export"],["PLY","","export"],["OFF","","export"],["WRL","","export"],["XYZ","","export"],["GLB","","export"],["DAE","","export"],["3DS","","export"],["FBX","","export"],["GLTF","","export"],["SHOT","","export"]]],["UCS / XYZ",[["UCS","","snap"],["UCS WORLD","","snap"],["UCS PREVIOUS","","snap"],["UCS ORIGIN","","move"],["UCS X","","rotate"],["UCS Y","","rotate"],["UCS Z","","rotate"],["UCS 3POINT","","snap"],["UCS SAVE","","layer"],["UCS RESTORE","","layer"],["UCSMAN","","layer"],["UCSICON","","snap"],["3DMOVE","","move"],["3DROTATE","","rotate"],["ROTATEX","","rotate"],["ROTATEY","","rotate"],["ROTATEZ","","rotate"],["3DSCALE","","scale3d"],["3DORBIT","","view"],["3DWALK","","move"]]]];
-function cad3dCommandRibbon(){
+
+// Independent command bars share the ribbon catalog, icons and dispatcher.
+// New groups default to the lower dock; users can move each independently.
+const CAD3D_INDEPENDENT_BARS=[
+ ['primitives3d','3D Primitives',['BOX','CYLINDER','SPHERE','CONE','WEDGE','PYRAMID','TORUS'],true],
+ ['transform3d','3D Transform',['3DMOVE','3DROTATE','ROTATEX','ROTATEY','ROTATEZ','3DSCALE','MIRROR3D','ARRAY3D','ARRAYPOLAR3D'],true],
+ ['ucs3d','UCS / Coordinates',['UCS','UCS WORLD','UCS PREVIOUS','UCS ORIGIN','UCS X','UCS Y','UCS Z','UCS 3POINT','UCS SAVE','UCS RESTORE','UCSMAN','UCSICON'],true],
+ ['solid-edit3d','Solid Editing',['EXTRUDE','PRESSPULL','REVOLVE','LOFT','SWEEP','VOIDEXTRUDE','UNION','SUBTRACT','INTERSECT','SLICE','SHELL','EXTRUDEFACE','OFFSETFACE','FILLETEDGE','CHAMFEREDGE','CHECK3D','MASSPROP'],false],
+ ['bim-model3d','BIM Modeling',['WALL','SLAB','FLOOR','DOOR','WINDOW','OPENING','STAIR','RAILING','BIMCOLUMN','BIMBEAM','BIMFOOTING','BIMWALL','WALLFROM','BIMFROM2D'],false],
+ ['bim-levels3d','BIM Levels / Selection',['BIMLEVEL','BIMSELECTLEVEL','BIMSELECTCLASS','BIMLEVELS'],true],
+ ['bim-docs3d','BIM Documentation / IFC',['BIMQTO','BIMSCHEDULE','DOORSCHEDULE','BIMCSV','BIMJSON','IFCOUT','IFCMESH','INTERFERE','CHECK3D','SECTION2D','SECTIONTOLAYOUT','UPDATESECTIONS','SLABCUT'],false],
+ ['nav-extra3d','3D Navigation',['3DORBIT','3DWALK','PAN','ZOOM','ZOOMEXTENTS','ZOOMIN','ZOOMOUT','TOP','FRONT','LEFT','RIGHT','BACK','BOTTOM','ISO','PERSPECTIVE','ORTHOGRAPHIC','CAMERA'],false]
+];
+function cad3dIndependentSelector(id){return '[data-independent-bar="'+id+'"]';}
+function cad3dIndependentBars(){
+ const catalog=new Map(CAD3D_RIBBON_GROUPS.flatMap(g=>g[1]).map(row=>[row[0],row]));
+ return CAD3D_INDEPENDENT_BARS.map(([id,label,commands])=>'<div class="cad3dBar cad3dIndependentBar" data-independent-bar="'+id+'" role="toolbar" aria-label="'+label+'"><strong>'+label+'</strong>'+commands.map(cmd=>{
+  const row=catalog.get(cmd);if(!row)throw Error('Unregistered toolbar command: '+cmd);
+  const [,alias,icon]=row;
+  return '<button type="button" class="btn cad3dIndependentCommand" data-independent-command="'+cmd+'" aria-label="'+cmd+'" title="'+cmd+(alias?' · '+alias.toUpperCase():'')+'">'+cad3dRibbonIcon(icon)+'<span>'+cmd+'</span></button>';
+ }).join('')+'</div>').join('');
+}
+function cad3dDispatchToolbarCommand(cmd,input){
+ if(input.value.trim()){text('Finish or clear the current command first.');input.focus();return false;}
+ const usage={MIRROR3D:'MIRROR3D X/Y/Z coordinate [COPY/REPLACE]',ARRAY3D:'ARRAY3D nx ny nz dx dy dz (m)',ARRAYPOLAR3D:'ARRAYPOLAR3D n angle cx cy (m)'};
+ if(usage[cmd]){input.value=cmd+' ';input.focus();text(usage[cmd]);return true;}
+ input.value=cmd;run3DCommand();return true;
+}
+function cad3dBindIndependentBars(){
+ root.addEventListener('click',e=>{
+  const b=e.target.closest('[data-independent-command]');if(!b)return;
+  cad3dDispatchToolbarCommand(b.dataset.independentCommand,root.querySelector('#cad3dCommand'));
+ });
+}
+
+function cad3dRibbonIcon(k){
  const special={wedge:'<path d="M3 18V6l18 12H3zm0-12 5-3 13 10v5M3 18l5-3"/>',pyramid:'<path d="m12 2 10 16-10 4-10-4zM12 2v20M2 18l10-4 10 4"/>',torus:'<ellipse cx="12" cy="12" rx="10" ry="7"/><ellipse cx="12" cy="12" rx="4" ry="2.5"/>',scale3d:'<path d="M3 21V8h13v13zM8 16 21 3M14 3h7v7"/>',loft:'<path d="m3 18 9-4 9 4-9 4zM7 5l5-2 5 2-5 2zM3 18 7 5M21 18 17 5"/>',sweep:'<path d="m3 17 5-3 5 3-5 4zM8 14Q20 14 19 4l-4 3m4-3 3 4"/>',shell:'<path d="M3 4h18v16H3zM7 8h10v8H7z"/>',fillet:'<path d="M4 20V9a5 5 0 0 1 5-5h11"/>',chamfer:'<path d="M4 20V9l5-5h11"/>',check:'<path d="m4 12 5 5L20 6"/>',mirror:'<path d="M12 2v20M3 4v16l6-8zM21 4v16l-6-8z"/>',array:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',layer:'<path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',zoom:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',camera:'<rect x="2" y="5" width="15" height="14"/><path d="m17 10 5-4v12l-5-4"/>',select:'<path d="m4 3 16 12-7 1-3 6z"/>',snap:'<path d="M4 4h16v16H4zM12 2v20M2 12h20"/>'};
- const image=k=>special[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+special[k]+'</svg>':ico(k);
+ return special[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+special[k]+'</svg>':ico(k);
+}
+function cad3dCommandRibbon(){
+ const image=cad3dRibbonIcon;
  const limited=new Set(['PRESSPULL','EXTRUDEFACE','OFFSETFACE','UNION','SUBTRACT','INTERSECT','FILLETEDGE','CHAMFEREDGE','INTERFERE','IFCMESH','ROTATE','3DROTATE','3DSCALE']);
  return '<section class="cad3dCommandRibbon" aria-label="3D Modeling ribbon"><div class="cad3dRibbonTabs"><strong>3D MODELING</strong>'+CAD3D_RIBBON_GROUPS.map((g,i)=>'<button type="button" data-ribbon-tab="'+i+'" aria-pressed="'+(i===1)+'">'+g[0]+'</button>').join('')+'<button type="button" data-ribbon-collapse aria-expanded="true" title="Collapse or expand ribbon">▴</button></div>'+CAD3D_RIBBON_GROUPS.map((g,i)=>'<div class="cad3dRibbonPanel" role="toolbar" aria-label="'+g[0]+'" data-ribbon-panel="'+i+'"'+(i===1?'':' hidden')+'>'+g[1].map(([cmd,alias,k])=>'<button type="button" data-ribbon-command="'+cmd+'" title="'+cmd+(alias?' · '+alias.toUpperCase():'')+(limited.has(cmd)?' · limited implementation':'')+'">'+image(k)+'<span>'+cmd+'</span>'+(alias?'<small>'+alias.toUpperCase()+'</small>':'')+'</button>').join('')+'</div>').join('')+'</section>';
 }
@@ -4207,21 +4255,18 @@ function cad3dBindCommandRibbon(){
   const tab=e.target.closest('[data-ribbon-tab]');if(tab){active=+tab.dataset.ribbonTab;collapsed=false;sync();return;}
   if(e.target.closest('[data-ribbon-collapse]')){collapsed=!collapsed;sync();return;}
   const b=e.target.closest('[data-ribbon-command]');if(!b)return;
-  const cmd=b.dataset.ribbonCommand,input=root.querySelector('#cad3dCommand');
-  if(input.value.trim()){text('Finish or clear the current command first.');input.focus();return;}
-  if(['MIRROR3D','ARRAY3D','ARRAYPOLAR3D'].includes(cmd)){input.value=cmd+' ';input.focus();text({'3DMOVE':'3DMOVE dx dy dz (m)',MIRROR3D:'MIRROR3D X/Y/Z coordinate [COPY/REPLACE]',ARRAY3D:'ARRAY3D nx ny nz dx dy dz (m)',ARRAYPOLAR3D:'ARRAYPOLAR3D n angle cx cy (m)'}[cmd]);return;}
-  input.value=cmd;run3DCommand();
+  cad3dDispatchToolbarCommand(b.dataset.ribbonCommand,root.querySelector('#cad3dCommand'));
  });
 }
 function cad3dBindToolbarMenu(layout){
- const items=[['ribbon','3D Modeling ribbon','.cad3dCommandRibbon'],['draw','Draw','.cad3dBar[aria-label="Draw"]'],['model3d','3D Solid Modeling','.cad3dModelTools'],['modify','Modify','.cad3dBar[aria-label="Modify"]'],['navigation','Navigation','.cad3dNavToolbar'],['styles','Visual Styles','.cad3dStyleToolbar'],['quickviews','Views / BIM Compass','.cad3dQuickViews'],['options','Import / Export / Architecture','.tools'],['cameras','Cameras','.camera3DBar']];
- const key='blackline-cad3d-hidden-bars-v1';let hidden=new Set();try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))hidden=new Set(saved);}catch(_e){}
+ const items=[['ribbon','3D Modeling ribbon','.cad3dCommandRibbon'],['draw','Draw','.cad3dBar[aria-label="Draw"]'],['model3d','3D Solid Modeling','.cad3dModelTools'],['modify','Modify','.cad3dBar[aria-label="Modify"]'],['navigation','Navigation','.cad3dNavToolbar'],['styles','Visual Styles','.cad3dStyleToolbar'],['quickviews','Views / BIM Compass','.cad3dQuickViews'],['options','Import / Export / Architecture','.tools'],['cameras','Cameras','.camera3DBar'],...CAD3D_INDEPENDENT_BARS.map(([id,label])=>[id,label,cad3dIndependentSelector(id)])];
+ const key='blackline-cad3d-hidden-bars-v1',defaults=CAD3D_INDEPENDENT_BARS.filter(g=>!g[3]).map(g=>g[0]);let hidden=new Set(defaults);try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))hidden=new Set(saved);if(localStorage.getItem('blackline-cad3d-independent-bars-v1')!=='1'){defaults.forEach(id=>hidden.add(id));localStorage.setItem('blackline-cad3d-independent-bars-v1','1');}}catch(_e){}
  const menu=document.createElement('div');menu.className='cad3dToolbarMenu';menu.hidden=true;menu.setAttribute('role','menu');menu.setAttribute('aria-label','3D toolbars');root.append(menu);
  function apply(){for(const [id,label,selector] of items){const el=root.querySelector(selector);if(el)el.classList.toggle('cad3dUserHiddenBar',hidden.has(id));}try{localStorage.setItem(key,JSON.stringify([...hidden]));}catch(_e){}layout.relayout();}
  function render(){menu.innerHTML='<strong>3D TOOLBARS</strong><button type="button" role="menuitem" data-bar-all>Show all toolbars</button>'+items.map(([id,label,sel])=>root.querySelector(sel)?'<button type="button" role="menuitemcheckbox" aria-checked="'+!hidden.has(id)+'" data-bar-toggle="'+id+'"><span aria-hidden="true">'+(hidden.has(id)?'□':'✓')+'</span>'+label+'</button>':'').join('')+'<button type="button" role="menuitem" data-bar-reset>Restore default layout</button>';}
  function close(){menu.hidden=true;}
  function open(e){hideObjectContextMenu();render();menu.hidden=false;const r=root.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(e.clientX-r.left,r.width-menu.offsetWidth-4))+'px';menu.style.top=Math.max(4,Math.min(e.clientY-r.top,r.height-menu.offsetHeight-4))+'px';}
- menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-bar-all'))hidden.clear();else if(b.hasAttribute('data-bar-reset')){hidden.clear();layout.reset();}else if(b.dataset.barToggle){const id=b.dataset.barToggle;hidden.has(id)?hidden.delete(id):hidden.add(id);}apply();render();});
+ menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-bar-all'))hidden.clear();else if(b.hasAttribute('data-bar-reset')){hidden=new Set(defaults);layout.reset();}else if(b.dataset.barToggle){const id=b.dataset.barToggle;hidden.has(id)?hidden.delete(id):hidden.add(id);}apply();render();});
  root.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))close();},true);
  root.addEventListener('contextmenu',e=>{if(e.target.closest('.cad3dToolbarMenu')){e.preventDefault();return;}if(e.target.closest('.view,.props,input,textarea,select,[contenteditable],dialog'))return;if(e.target.closest('.head,.cad3dDockZone,.cad3dCommandRibbon,.camera3DBar,.draftBar')){e.preventDefault();open(e);}});
  apply();return {open,close};
@@ -5738,22 +5783,12 @@ function build(){
  root.innerHTML='<div class="head"><strong>BLACKLINE · CAD3D</strong><div class="stretch"></div>'+
  '<button type="button" class="btn" data-max title="Maximizar o restaurar ventana 3D">□</button>'+
  '<button type="button" class="btn" data-close title="Cerrar 3D">×</button></div>'+
- cad3dCommandRibbon()+cad3dBasicBars()+cad3dCompact3DBar()+
+ cad3dCommandRibbon()+cad3dBasicBars()+cad3dIndependentBars()+cad3dCompact3DBar()+
  '<div class="camera3DBar" role="toolbar" aria-label="Cámaras 3D"><button type="button" class="btn cad3dRenderSketchLaunch" title="Render IA desde la imagen de cámara" aria-label="Render artístico">'+ico('renderSketch')+'<span>Render artístico</span></button><strong>CÁMARAS · CAMERA</strong><button type="button" class="btn" data-camera-restore title="Corregir perspectiva y reducir distorsión óptica sin cambiar el modelo">Restaurar perspectiva</button><button type="button" class="btn" data-camera-create title="Guardar la cámara actual">＋ Crear cámara</button><select class="camera3DList" aria-label="Cámaras guardadas"><option value="">Seleccionar cámara…</option></select><button type="button" class="btn" data-camera-back title="Retroceder por el recorrido">◀ Atrás</button><button type="button" class="btn" data-camera-forward title="Avanzar por el recorrido">Adelante ▶</button></div>'+cad3dSketchRenderMarkup()+
 
  '<div class="cad3dModelTools" role="toolbar" aria-label="3D solid modeling" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 12px;border-bottom:1px solid #354552;background:#16232d">'+
  '<strong style="font-size:11px;margin-right:5px;color:#aabecb">3D MODEL</strong>'+
  '<label style="font-size:11px;color:#b9c9d3">Height (m) <input class="cad3dExtrudeHeight" type="number" min="-1000" max="1000" step="0.1" value="2.8" aria-label="Extrude height or signed face distance in meters" style="width:68px;padding:5px;background:#263641;color:white;border:1px solid #536876;border-radius:5px"></label>'+
- '<button type="button" class="btn" data-solid-command="wedge" title="WEDGE · Cuña" aria-label="WEDGE">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 18V6l18 12H3zm0-12 5-3 13 10v5M3 18l5-3"/></svg>'+'<span>WEDGE</span></button>'+
- '<button type="button" class="btn" data-solid-command="pyramid" title="PYRAMID · Pirámide" aria-label="PYRAMID">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m12 2 10 16-10 4-10-4zM12 2v20M2 18l10-4 10 4"/></svg>'+'<span>PYRAMID</span></button>'+
- '<button type="button" class="btn" data-solid-command="torus" title="TORUS · Toroide" aria-label="TORUS">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="12" rx="10" ry="7"/><ellipse cx="12" cy="12" rx="4" ry="2.5"/></svg>'+'<span>TORUS</span></button>'+
- '<button type="button" class="btn" data-solid-command="3drotate" title="3DROTATE · Rotación XYZ por parámetros" aria-label="3DROTATE">'+ico('rotate')+'<span>3DROTATE</span></button>'+
- '<button type="button" class="btn" data-solid-command="3dscale" title="3DSCALE · Escala XYZ por parámetros" aria-label="3DSCALE">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 21V8h13v13zM8 16 21 3M14 3h7v7"/></svg>'+'<span>3DSCALE</span></button>'+
- '<button type="button" class="btn" data-solid-command="ucs" title="UCS · UCS" aria-label="UCS">'+ico('move')+'<span>UCS</span></button>'+
- '<button type="button" class="btn" data-solid-command="3dmove" title="3DMOVE · UCS" aria-label="3DMOVE">'+ico('move')+'<span>3DMOVE</span></button>'+
- '<button type="button" class="btn" data-solid-command="rotatex" title="ROTATEX · UCS" aria-label="ROTATEX">'+ico('rotate')+'<span>ROTATEX</span></button>'+
- '<button type="button" class="btn" data-solid-command="rotatey" title="ROTATEY · UCS" aria-label="ROTATEY">'+ico('rotate')+'<span>ROTATEY</span></button>'+
- '<button type="button" class="btn" data-solid-command="rotatez" title="ROTATEZ · UCS" aria-label="ROTATEZ">'+ico('rotate')+'<span>ROTATEZ</span></button>'+
  '<button type="button" class="btn" data-solid-command="extrude" title="Extrude · EXT + Enter" aria-label="Extrude">'+ico('extrude')+'<span>Extrude</span></button>'+
  '<button type="button" class="btn" data-solid-command="extrudeface" title="Extrude Face · empujar o tirar una cara" aria-label="Extrude Face">'+ico('extrudeface')+'<span>Extrude Face</span></button>'+
  '<button type="button" class="btn" data-solid-command="revolve" title="Revolve · perfil cerrado alrededor de un eje" aria-label="Revolve">'+ico('revolve')+'<span>Revolve</span></button>'+
@@ -5952,7 +5987,7 @@ function build(){
  root.querySelector('.sideGrip').addEventListener('pointerdown',beginSideResize);
  root.querySelector('.head').addEventListener('pointerdown',moveWindow);
  cad3dToolbarLayout=cad3dEnableMovableToolbars();
- cad3dBindCommandRibbon();cad3dToolbarMenu=cad3dBindToolbarMenu(cad3dToolbarLayout);
+ cad3dBindCommandRibbon();cad3dBindIndependentBars();cad3dToolbarMenu=cad3dBindToolbarMenu(cad3dToolbarLayout);
  cad3dBindCompactBars();
  cad3dInitGiroPalette();
  root.querySelector('.resizeGrip').addEventListener('pointerdown',beginResize);
@@ -5981,8 +6016,7 @@ function build(){
  root.querySelector('.cad3dModelTools').addEventListener('click',function(e){
   var button=e.target.closest('[data-solid-command]');if(!button)return;
   var command=button.dataset.solidCommand;
-  if(['wedge','pyramid','torus','3drotate','3dscale','ucs','3dmove','rotatex','rotatey','rotatez'].includes(command)){const input=root.querySelector('#cad3dCommand');if(input.value.trim()){text('Finish or clear the current command first.');input.focus();return;}input.value=command.toUpperCase();run3DCommand();}
-  else if(command==='extrude')cad3dExtrudeSelection();
+  if(command==='extrude')cad3dExtrudeSelection();
   else if(command==='extrudeface')action('extrudeface');
   else if(['union','subtract','intersect','revolve','voidextrude','slice','loft','sweep'].includes(command))action(command);
  });

@@ -29,5 +29,6 @@ test('commands route to real functions, ribbon and docked solid toolbar contain 
  const i=src.indexOf('function run3DCommand(){'),j=src.indexOf('function action(a,presetId){',i);vm.runInNewContext(src.slice(i,j),c);
  for(const [cmd,expected] of [['WEDGE 2 3 4 0 0 0',['WEDGE','2 3 4 0 0 0']],['._TORUS',['TORUS','']],['ROTATE3D Z 90 0 0 0',['rotate','Z 90 0 0 0']],['3DSCALE',['scale','']],['BIMSELECTLEVEL First floor',['level','First floor']],['BIMSELECTCLASS Column',['class','Column']],['BIMLEVELS',['levels']]]){input.value=cmd;c.run3DCommand();assert.equal(JSON.stringify(calls.pop()),JSON.stringify(expected));}
  for(const cmd of ['WEDGE','PYRAMID','TORUS','3DROTATE','3DSCALE','BIMSELECTLEVEL','BIMSELECTCLASS','BIMLEVELS'])assert.ok(src.includes('["'+cmd+'",""'),cmd);
- for(const cmd of ['wedge','pyramid','torus','3drotate','3dscale'])assert.ok(src.includes('data-solid-command="'+cmd+'"'),cmd);
+ const start=src.indexOf('const CAD3D_RIBBON_GROUPS'),end=src.indexOf('function cad3dBindCommandRibbon',start),ui={ico:()=>'<svg/>'};vm.runInNewContext(src.slice(start,end)+';this.markup=cad3dIndependentBars()',ui);
+ for(const cmd of ['WEDGE','PYRAMID','TORUS','3DROTATE','3DSCALE'])assert.ok(ui.markup.includes('data-independent-command="'+cmd+'"'),cmd);
 });
