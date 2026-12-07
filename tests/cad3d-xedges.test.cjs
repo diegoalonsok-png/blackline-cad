@@ -14,7 +14,7 @@ function setup(boxes,{locked=false,recordCount=boxes.length}={}) {
  let committed=null, message='';
  const context=vm.createContext({records,selected:boxes.map(b=>b.id),currentLayer:'out',editableRecord:()=>!locked,
   cad3dCommitSolids:(remove,results)=>{committed={remove,results};return true;},text:s=>{message=s;}});
- vm.runInContext(get('cad3dSolidBounds','cad3dMakeSolid')+get('cad3dPolyline3DRecord','cad3dPolyline3DWorld')+get('cad3dPolyline3DWorld','cad3dCreatePolyline3D')+get('cad3dExtractEdges','run3DCommand'),context);
+ vm.runInContext(get('cad3dSolidBounds','cad3dMakeSolid')+get('cad3dPolyline3DRecord','cad3dPolyline3DWorld')+get('cad3dPolyline3DWorld','cad3dCreatePolyline3D')+get('cad3dBoxCorners','cad3dSolidEditCopy')+get('cad3dExtractEdges','cad3dFlatshot'),context);
  return {run:()=>vm.runInContext('cad3dExtractEdges()',context),result:()=>JSON.parse(JSON.stringify(committed)),message:()=>message};
 }
 const box={id:1,type:'box',x:10,y:20,z:3,w:2,d:4,h:6,rot:90};
