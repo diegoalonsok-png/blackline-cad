@@ -116,12 +116,12 @@ var css=`
 #cad3dLab .cad3dRibbonTabs button{flex:none;border:1px solid transparent;background:transparent;color:inherit;border-radius:4px;padding:5px 9px;font:13px system-ui;cursor:pointer}
 #cad3dLab .cad3dRibbonTabs button[aria-pressed=true]{background:#45484c;border-color:#777}
 #cad3dLab [data-ribbon-collapse]{margin-left:auto}
-#cad3dLab .cad3dRibbonPanel{display:flex;align-items:stretch;gap:4px;padding:4px 8px;overflow-x:auto;scrollbar-width:thin}
+#cad3dLab .cad3dRibbonPanel{display:flex;align-items:stretch;gap:3px;padding:3px 8px;overflow-x:auto;scrollbar-width:thin}
 #cad3dLab .cad3dRibbonPanel[hidden],#cad3dLab#cad3dLab.cad3dCompactMode .cad3dDockZone>.cad3dDockBar.cad3dUserHiddenBar,#cad3dLab#cad3dLab .cad3dUserHiddenBar{display:none!important}
-#cad3dLab .cad3dRibbonPanel button{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;min-width:68px;min-height:66px;padding:4px 8px;gap:2px;background:#303337;border:1px solid #62666a;border-radius:5px;color:#f3f3f3;cursor:pointer;font:600 11px system-ui}
+#cad3dLab .cad3dRibbonPanel button{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;min-width:48px;min-height:46px;padding:2px 5px;gap:1px;background:#303337;border:1px solid #62666a;border-radius:5px;color:#f3f3f3;cursor:pointer;font:600 11px system-ui}
 #cad3dLab .cad3dRibbonPanel button:hover{background:#484b4e;border-color:#aaa}
-#cad3dLab .cad3dRibbonPanel svg{width:24px;height:24px}
-#cad3dLab .cad3dRibbonPanel small{font:10px monospace;color:#ccc}
+#cad3dLab .cad3dRibbonPanel svg{width:18px;height:18px}
+#cad3dLab .cad3dRibbonPanel small{font:9px monospace;color:#ccc}
 #cad3dLab .cad3dToolbarMenu{position:absolute;z-index:9999;min-width:270px;max-width:calc(100% - 8px);max-height:calc(100% - 8px);overflow:auto;padding:7px;background:#26282b;border:1px solid #868686;border-radius:7px;color:#eee;box-shadow:0 8px 25px #0008;font:14px system-ui}
 #cad3dLab .cad3dToolbarMenu[hidden]{display:none!important}
 #cad3dLab .cad3dIndependentBar{display:flex;align-items:center;gap:3px;flex:none;max-width:100%;overflow-x:auto;scrollbar-width:thin}
