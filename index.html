@@ -13635,11 +13635,16 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script id="blackline-portal-deep-link">
 (function(){
  const mode=new URLSearchParams(location.search).get('mode');
- if(!['3d','single','workspace','blocks'].includes(mode))return;
+ if(!['3d','single','workspace','blocks','plans'].includes(mode))return;
  function activate(){
    let elapsed=0;
    if(mode==='3d')window.BlacklineCAD3DLoad?.();
    const tick=()=>{
+     if(mode==='plans'&&typeof window.CAD2D_PLAN?.showPlans==='function'){
+       // Wait briefly for the existing account status refresh (local currency and student options).
+       const plan=window.CAD2D_PLAN;
+       if(plan.status.source!=='local'||!plan.enforced||elapsed>=2500){plan.showPlans();return;}
+     }
      if(mode==='3d'&&typeof window.BlacklineCAD3D?.open==='function'){window.BlacklineCAD3D.open();return;}
      if(mode==='blocks'&&window.CAD2D_BLOCK_BROWSER){const q=new URLSearchParams(location.search).get('block');if(q)window.CAD2D_BLOCK_BROWSER.openSearch(q.slice(0,200));else window.CAD2D_BLOCK_BROWSER.open();return;}
      if(mode==='single'||mode==='workspace'){
