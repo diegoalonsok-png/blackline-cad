@@ -1101,9 +1101,10 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
 /* The bottom CAD command line is the single visible command input.
    Keep the top finder in DOM for compatibility, but reclaim its header space. */
 .app .brandbar #cadCommandFinder{display:none!important}
-/* Lexicon controls: only the theme and background palette buttons. */
+/* Lexicon controls and PRO plan button: shared header appearance. */
 .app .brandbar > #cadAppearanceControls #blThemeToggle,
-.app .brandbar > #cadAppearanceControls #cadLexiconBackgroundBtn{
+.app .brandbar > #cadAppearanceControls #cadLexiconBackgroundBtn,
+.app .brandbar #cadPlanBadge:not([hidden]){
  display:inline-flex!important;align-items:center!important;justify-content:center!important;
  flex:0 0 auto!important;gap:6px!important;min-height:35px!important;padding:5px 9px!important;
  border:1px solid #828d98!important;border-radius:12px!important;
@@ -1112,7 +1113,9 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
 }
 .app .brandbar > #cadAppearanceControls #blThemeToggle{min-width:39px!important;width:39px!important;padding:0!important;font-size:21px!important}
 .app .brandbar > #cadAppearanceControls #cadLexiconBackgroundBtn:hover,
-.app .brandbar > #cadAppearanceControls #blThemeToggle:hover{filter:brightness(1.12)}
+.app .brandbar > #cadAppearanceControls #blThemeToggle:hover,
+.app .brandbar #cadPlanBadge:not([hidden]):hover{filter:brightness(1.12)}
+.app .brandbar #cadPlanBadge:not([hidden]){white-space:nowrap;cursor:pointer;font-family:inherit;font-weight:inherit;margin-left:0}
 .app .brandbar > #cadAppearanceControls{min-width:150px}
 #cadLexiconBackgroundPalette #cadLexiconSwatches button[aria-pressed=true]{outline:2px solid #7ebaca;outline-offset:2px}
 /* Discreet copyright in the existing bottom status footer; no additional app row. */
@@ -1177,7 +1180,8 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
  .app.blackline-modern .brandbar .filename{max-width:250px!important}
  .app.blackline-modern .brandbar label[for="cadAliasLanguage"]{font-size:13px!important}
  .app.blackline-modern .brandbar > #cadAppearanceControls #blThemeToggle,
- .app.blackline-modern .brandbar > #cadAppearanceControls #cadLexiconBackgroundBtn{min-height:42px!important;font-size:14px!important}
+ .app.blackline-modern .brandbar > #cadAppearanceControls #cadLexiconBackgroundBtn,
+ .app.blackline-modern .brandbar #cadPlanBadge:not([hidden]){min-height:42px!important;font-size:14px!important}
  .app.blackline-modern .brandbar > #cadAppearanceControls #blThemeToggle{width:44px!important;min-width:44px!important;font-size:22px!important}
  .app.blackline-modern #tabs .tab,.app.blackline-modern:not(.bl-light) #tabs .tab.active{
   font-size:14px!important;height:35px!important;min-height:35px!important;line-height:22px!important;padding:4px 13px!important;
