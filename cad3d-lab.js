@@ -4246,7 +4246,7 @@ function cad3dInitGiroPalette(){
 }
 
 
-const CAD3D_RIBBON_GROUPS=[["Draw",[["LINE","l","line"],["PLINE","pl","polyline"],["RECTANG","rec","rectangle"],["ROUNDRECT","rrect","rectangle"],["CIRCLE","c","circle"],["ARC","a","arc"],["ELLIPSE","el","circle"],["DIST","di","dist"],["3DFACE","","slab"]]],["Solids",[["BOX","","cube"],["CYLINDER","cyl","cylinder"],["SPHERE","","sphere"],["CONE","","cone"],["WEDGE","","wedge"],["PYRAMID","","pyramid"],["TORUS","","torus"],["EXTRUDE","ext","extrude"],["PRESSPULL","","extrudeface"],["REVOLVE","rev","revolve"],["LOFT","","loft"],["SWEEP","","sweep"],["VOIDEXTRUDE","","voidextrude"],["THICKEN","","extrude"]]],["Solid editing",[["SOLIDEDIT","","extrudeface"],["UNION","uni","union"],["SUBTRACT","su","subtract"],["INTERSECT","in","intersect"],["SLICE","sl","slice"],["SHELL","","shell"],["EXTRUDEFACE","ef","extrudeface"],["OFFSETFACE","","extrudeface"],["FILLETEDGE","","fillet"],["CHAMFEREDGE","","chamfer"],["SLABCUT","","slice"],["INTERFERE","inf","intersect"],["CHECK3D","","check"],["MASSPROP","","dist"]]],["Modify",[["SELECT","","select"],["MOVE","m","move"],["COPY","co","copy"],["ROTATE","ro","rotate"],["ERASE","e","erase"],["3DMOVE","","move"],["3DROTATE","","rotate"],["ROTATEX","","rotate"],["ROTATEY","","rotate"],["ROTATEZ","","rotate"],["3DSCALE","","scale3d"],["MIRROR3D","","mirror"],["3DARRAY","","array"],["3DALIGN","","move"]]],["BIM",[["WALL","","wall"],["SLAB","","slab"],["FLOOR","","floor"],["DOOR","","door"],["WINDOW","","window"],["OPENING","","opening"],["STAIR","","stair"],["RAILING","","railing"],["BIMCOLUMN","","cylinder"],["BIMBEAM","","cube"],["BIMFOOTING","","slab"],["BIMLEVEL","","layer"],["UCS","","snap"],["3DMOVE","","move"],["BIMSELECTLEVEL","","select"],["BIMSELECTCLASS","","select"],["BIMLEVELS","","array"],["BIMWALL","","wall"],["WALLFROM","","wall"],["BIMFROM2D","","cube"],["BIMQTO","","dist"],["BIMSCHEDULE","","array"],["DOORSCHEDULE","","door"],["BIMCSV","","export"],["BIMJSON","","export"],["IFCOUT","","export"],["INTERFERE","inf","intersect"],["CHECK3D","","check"],["SECTIONPLANE","","slice"],["SECTION2D","","slice"],["SECTIONTOLAYOUT","","rectangle"],["UPDATESECTIONS","","rotate"]]],["View & layers",[["TOP","","view"],["FRONT","","view"],["LEFT","","view"],["RIGHT","","view"],["BACK","","view"],["BOTTOM","","view"],["ISO","","cube"],["AXO","","cube"],["NE","","cube"],["NW","","cube"],["SE","","cube"],["SW","","cube"],["WALK","","move"],["PERSPECTIVE","","view"],["ORTHOGRAPHIC","","view"],["VIEW","v","view"],["CAMERA","","camera"],["PAN","p","move"],["ZOOM","z","zoom"],["ZOOMEXTENTS","ze","zoom"],["ZOOMIN","+","zoom"],["ZOOMOUT","-","zoom"],["RESTOREPERSPECTIVE","rp","view"],["WIREFRAME","","cube"],["SHADED","","cube"],["LAYER","la","layer"],["LAYISO","","layer"],["LAYUNISO","","layer"],["LAYMRG","","layer"],["LAYSELECT","","layer"],["OSNAP","f3","snap"],["GRID","f7","array"],["ORTHO","f8","rectangle"],["DYN","f12","dist"]]],["Materials & lights",[["MATERIALS","mat","sphere"],["SUN","","sun"],["SKETCH","","renderSketch"],["POINTLIGHT","","sun"],["SPOTLIGHT","","sun"],["DISTANTLIGHT","","sun"],["DOWNLIGHT","","sun"],["GLOBELIGHT","","sphere"],["PANELLIGHT","","rectangle"],["LINEARLIGHT","","line"],["LIGHTLIST","","layer"]]],["Import & export",[["OPEN","","folder-open"],["CAD","","folder"],["PLAN","","rectangle"],["IFCOUT","","export"],["IFCMESH","","export"],["JSON","","export"],["DXF","","export"],["OBJ","","export"],["STL","","export"],["3MF","","export"],["PLY","","export"],["OFF","","export"],["WRL","","export"],["XYZ","","export"],["GLB","","export"],["DAE","","export"],["3DS","","export"],["FBX","","export"],["GLTF","","export"],["SHOT","","export"]]],["UCS / XYZ",[["UCS","","snap"],["UCS WORLD","","snap"],["UCS PREVIOUS","","snap"],["UCS ORIGIN","","move"],["UCS X","","rotate"],["UCS Y","","rotate"],["UCS Z","","rotate"],["UCS 3POINT","","snap"],["UCS SAVE","","layer"],["UCS RESTORE","","layer"],["UCSMAN","","layer"],["UCSICON","","snap"],["3DMOVE","","move"],["3DROTATE","","rotate"],["ROTATEX","","rotate"],["ROTATEY","","rotate"],["ROTATEZ","","rotate"],["3DSCALE","","scale3d"],["3DORBIT","","view"],["3DWALK","","move"]]]];
+const CAD3D_RIBBON_GROUPS=[["Draw",[["LINE","l","line"],["PLINE","pl","polyline"],["RECTANG","rec","rectangle"],["ROUNDRECT","rrect","rectangle"],["CIRCLE","c","circle"],["ARC","a","arc"],["ELLIPSE","el","circle"],["DIST","di","dist"],["3DPOLY","","polyline"],["3DFACE","","slab"]]],["Solids",[["BOX","","cube"],["CYLINDER","cyl","cylinder"],["SPHERE","","sphere"],["CONE","","cone"],["WEDGE","","wedge"],["PYRAMID","","pyramid"],["TORUS","","torus"],["EXTRUDE","ext","extrude"],["PRESSPULL","","extrudeface"],["REVOLVE","rev","revolve"],["LOFT","","loft"],["SWEEP","","sweep"],["VOIDEXTRUDE","","voidextrude"],["THICKEN","","extrude"]]],["Solid editing",[["SOLIDEDIT","","extrudeface"],["UNION","uni","union"],["SUBTRACT","su","subtract"],["INTERSECT","in","intersect"],["SLICE","sl","slice"],["SHELL","","shell"],["EXTRUDEFACE","ef","extrudeface"],["OFFSETFACE","","extrudeface"],["FILLETEDGE","","fillet"],["CHAMFEREDGE","","chamfer"],["SLABCUT","","slice"],["INTERFERE","inf","intersect"],["CHECK3D","","check"],["MASSPROP","","dist"]]],["Modify",[["SELECT","","select"],["MOVE","m","move"],["COPY","co","copy"],["ROTATE","ro","rotate"],["ERASE","e","erase"],["3DMOVE","","move"],["3DROTATE","","rotate"],["ROTATEX","","rotate"],["ROTATEY","","rotate"],["ROTATEZ","","rotate"],["3DSCALE","","scale3d"],["MIRROR3D","","mirror"],["3DARRAY","","array"],["3DALIGN","","move"]]],["BIM",[["WALL","","wall"],["SLAB","","slab"],["FLOOR","","floor"],["DOOR","","door"],["WINDOW","","window"],["OPENING","","opening"],["STAIR","","stair"],["RAILING","","railing"],["BIMCOLUMN","","cylinder"],["BIMBEAM","","cube"],["BIMFOOTING","","slab"],["BIMLEVEL","","layer"],["UCS","","snap"],["3DMOVE","","move"],["BIMSELECTLEVEL","","select"],["BIMSELECTCLASS","","select"],["BIMLEVELS","","array"],["BIMWALL","","wall"],["WALLFROM","","wall"],["BIMFROM2D","","cube"],["BIMQTO","","dist"],["BIMSCHEDULE","","array"],["DOORSCHEDULE","","door"],["BIMCSV","","export"],["BIMJSON","","export"],["IFCOUT","","export"],["INTERFERE","inf","intersect"],["CHECK3D","","check"],["SECTIONPLANE","","slice"],["SECTION2D","","slice"],["SECTIONTOLAYOUT","","rectangle"],["UPDATESECTIONS","","rotate"]]],["View & layers",[["TOP","","view"],["FRONT","","view"],["LEFT","","view"],["RIGHT","","view"],["BACK","","view"],["BOTTOM","","view"],["ISO","","cube"],["AXO","","cube"],["NE","","cube"],["NW","","cube"],["SE","","cube"],["SW","","cube"],["WALK","","move"],["PERSPECTIVE","","view"],["ORTHOGRAPHIC","","view"],["VIEW","v","view"],["CAMERA","","camera"],["PAN","p","move"],["ZOOM","z","zoom"],["ZOOMEXTENTS","ze","zoom"],["ZOOMIN","+","zoom"],["ZOOMOUT","-","zoom"],["RESTOREPERSPECTIVE","rp","view"],["WIREFRAME","","cube"],["SHADED","","cube"],["LAYER","la","layer"],["LAYISO","","layer"],["LAYUNISO","","layer"],["LAYMRG","","layer"],["LAYSELECT","","layer"],["OSNAP","f3","snap"],["GRID","f7","array"],["ORTHO","f8","rectangle"],["DYN","f12","dist"]]],["Materials & lights",[["MATERIALS","mat","sphere"],["SUN","","sun"],["SKETCH","","renderSketch"],["POINTLIGHT","","sun"],["SPOTLIGHT","","sun"],["DISTANTLIGHT","","sun"],["DOWNLIGHT","","sun"],["GLOBELIGHT","","sphere"],["PANELLIGHT","","rectangle"],["LINEARLIGHT","","line"],["LIGHTLIST","","layer"]]],["Import & export",[["OPEN","","folder-open"],["CAD","","folder"],["PLAN","","rectangle"],["IFCOUT","","export"],["IFCMESH","","export"],["JSON","","export"],["DXF","","export"],["OBJ","","export"],["STL","","export"],["3MF","","export"],["PLY","","export"],["OFF","","export"],["WRL","","export"],["XYZ","","export"],["GLB","","export"],["DAE","","export"],["3DS","","export"],["FBX","","export"],["GLTF","","export"],["SHOT","","export"]]],["UCS / XYZ",[["UCS","","snap"],["UCS WORLD","","snap"],["UCS PREVIOUS","","snap"],["UCS ORIGIN","","move"],["UCS X","","rotate"],["UCS Y","","rotate"],["UCS Z","","rotate"],["UCS 3POINT","","snap"],["UCS SAVE","","layer"],["UCS RESTORE","","layer"],["UCSMAN","","layer"],["UCSICON","","snap"],["3DMOVE","","move"],["3DROTATE","","rotate"],["ROTATEX","","rotate"],["ROTATEY","","rotate"],["ROTATEZ","","rotate"],["3DSCALE","","scale3d"],["3DORBIT","","view"],["3DWALK","","move"]]]];
 
 // Independent command bars share the ribbon catalog, icons and dispatcher.
 // New groups default to the lower dock; users can move each independently.
@@ -6544,6 +6544,7 @@ function cad3dBounds(modelOnly){
   b.minZ=Math.min(b.minZ,z);b.maxZ=Math.max(b.maxZ,z);
  }
  records.filter(visibleRecord).forEach(function(r){
+  if(r.type==='polyline3d'){cad3dPolyline3DWorld(r).forEach(p=>add(...p));return;}
   var halfW=(r.w||r.radius*2||2)/2,halfD=(r.d||r.radius*2||2)/2;
   if(r.type==='sphere')halfW=halfD=r.radius||1;
   var angle=(r.rot||0)*Math.PI/180;
@@ -7128,7 +7129,9 @@ function fallbackDraw(){
   ctx.stroke();
  }
  records.filter(visibleRecord).forEach(function(rec){
-  if(rec.type==='profile2d'){
+  if(rec.type==='polyline3d'){
+   const pts=cad3dPolyline3DWorld(rec).map(p=>projection(...p));ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));if(rec.closed3d)ctx.closePath();ctx.strokeStyle=wire?'#ffffff':selected.includes(rec.id)?'#ffcf60':'#82c6df';ctx.lineWidth=2;ctx.stroke();
+  }else if(rec.type==='profile2d'){
    var points=rec.profilePoints||[],angle=(rec.rot||0)*Math.PI/180,c=Math.cos(angle),sn=Math.sin(angle);
    ctx.beginPath();points.forEach(function(p,i){var x=rec.x+c*p[0]-sn*p[1],y=rec.y+sn*p[0]+c*p[1],v=projection(x,y,rec.z||0);if(i)ctx.lineTo(v.x,v.y);else ctx.moveTo(v.x,v.y);});
    if(rec.profileClosed)ctx.closePath();
@@ -7587,7 +7590,8 @@ function cad3dRecordScreenBounds(rec,view){
  var pts=[];
  if(fallbackCanvas){
   var project=fallbackProjector(),angle=(rec.rot||0)*Math.PI/180,c=Math.cos(angle),si=Math.sin(angle);
-  if(rec.type==='profile2d'&&rec.profilePoints?.length){
+  if(rec.type==='polyline3d'){cad3dPolyline3DWorld(rec).forEach(p=>pts.push(project(...p)));}
+  else if(rec.type==='profile2d'&&rec.profilePoints?.length){
    rec.profilePoints.forEach(function(v){pts.push(project(rec.x+v[0]*c-v[1]*si,rec.y+v[0]*si+v[1]*c,rec.z||0));});
   }else{
    var radius=rec.radius||1,w=rec.w||radius*2,d=rec.d||radius*2,h=rec.h||radius*2;
@@ -8188,10 +8192,10 @@ function selectAt(e){
   records.filter(editableRecord).forEach(function(rec){
    var p=projection(rec.x,rec.y,rec.type==='profile2d'?(rec.z||0):rec.z+(rec.h||rec.radius||1)*.5);
    var distance=Math.hypot((e.clientX-r.left)-p.x,(e.clientY-r.top)-p.y);
-   if(rec.type==='profile2d'&&rec.profilePoints?.length){
-    var pts=rec.profilePoints.map(function(v){var a=(rec.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+   if(rec.type==='polyline3d'||rec.type==='profile2d'&&rec.profilePoints?.length){
+    var pts=rec.type==='polyline3d'?cad3dPolyline3DWorld(rec).map(p=>projection(...p)):rec.profilePoints.map(function(v){var a=(rec.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
      return projection(rec.x+c*v[0]-s*v[1],rec.y+s*v[0]+c*v[1],rec.z||0);});
-    for(var j=0;j<pts.length-(rec.profileClosed?0:1);j++){
+    for(var j=0;j<pts.length-((rec.profileClosed||rec.closed3d)?0:1);j++){
      var a=pts[j],b=pts[(j+1)%pts.length],dx=b.x-a.x,dy=b.y-a.y,dd=dx*dx+dy*dy;
      var t=dd?Math.max(0,Math.min(1,((e.clientX-r.left-a.x)*dx+(e.clientY-r.top-a.y)*dy)/dd)):0;
      distance=Math.min(distance,Math.hypot(e.clientX-r.left-a.x-t*dx,e.clientY-r.top-a.y-t*dy));
@@ -9589,6 +9593,7 @@ function buildObject(r){
   group.userData.importMeshKey=cad3dImportMeshKey(r);
  }
  if(r.type==='profile2d')cad3dBuildProfile(r,group);
+ if(r.type==='polyline3d')cad3dBuildPolyline3D(r,group);
  var wallJoin=r.type==='wall'?wallJoinOffsets(r):null;
  if(r.type==='slab'&&r.slabPolyHoles?.length)cad3dBuildSlabWithHoles(r,group);
  else if(r.type==='wall'||r.type==='slab')architectureParts(r,function(w,d,h,x,y,z,color,slope,openingId,motion,shape){
@@ -11814,6 +11819,7 @@ function cad3dPropertyDetails(r,p){
  if(r.type==='sphere'||r.type==='cylinder'||r.type==='cone')add('Diámetro',fmt(2*r.radius)+' m');
  if(r.type==='wall'||r.type==='slab')add('Vanos',(r.openings?.length||0)+(r.type==='slab'?(r.slabPolyHoles?.length||0):0));
  if(r.type==='profile2d')add('Vértices de perfil',r.profilePoints?.length||0);
+ if(r.type==='polyline3d'){add('Vértices XYZ',r.points3d.length);add('Longitud 3D',fmt(cad3dPolyline3DLength(r))+' m');add('Cerrada',r.closed3d?'Sí':'No');}
  if(r.type==='imported3d')add('Triángulos',Math.floor((r.meshVertices?.length||0)/9));
  if(p.volume!==null)add(p.kind==='nominal'?'Volumen nominal':'Volumen',fmt(p.volume)+' m³');
  if(p.surface!==null)add('Superficie exterior',fmt(p.surface)+' m²');
@@ -12277,10 +12283,42 @@ function cad3dThickenSelection(raw){
  }catch(e){text(e.message);return false;}
 }
 
+
+function cad3dPolyline3DRecord(points,closed,layerId){
+ if(!Array.isArray(points)||points.length<(closed?3:2)||points.length>512||points.some(p=>!Array.isArray(p)||p.length!==3||p.some(v=>!Number.isFinite(v)||Math.abs(v)>10000)))throw Error('3DPOLY: invalid XYZ vertices');
+ if(points.some((p,i)=>i&&Math.hypot(...p.map((v,j)=>v-points[i-1][j]))<1e-8)||closed&&Math.hypot(...points[0].map((v,j)=>v-points.at(-1)[j]))<1e-8)throw Error('3DPOLY: consecutive vertices must differ; use Close instead of repeating the first point');
+ const b=cad3dSolidBounds(points.flat()),c=[(b.min[0]+b.max[0])/2,(b.min[1]+b.max[1])/2,b.min[2]],d=b.max.map((v,i)=>v-b.min[i]);
+ if(d.some(v=>v>1000))throw Error('3DPOLY: extent exceeds model limits');
+ return {type:'polyline3d',name:'3DPOLY',layerId,x:c[0],y:c[1],z:c[2],rot:0,w:Math.max(.01,d[0]),d:Math.max(.01,d[1]),h:Math.max(.01,d[2]),points3d:points.map(p=>p.map((v,i)=>v-c[i])),closed3d:!!closed};
+}
+function cad3dPolyline3DWorld(r){
+ const a=(r.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+ return r.points3d.map(p=>[r.x+p[0]*c-p[1]*s,r.y+p[0]*s+p[1]*c,r.z+p[2]]);
+}
+function cad3dCreatePolyline3D(raw){
+ try{
+  if(!editableRecord({layerId:currentLayer})||records.length>=1000)throw Error('Activate an editable layer');
+  if(!raw){raw=window.prompt('3DPOLY · UCS points x,y,z separated by spaces; finish with C to close','0,0,0 2,0,1 2,2,2');if(raw===null)return false;}
+  const closed=/\s+(C|CLOSE)$/i.test(raw.trim()),tokens=raw.trim().replace(/\s+(C|CLOSE)$/i,'').split(/\s+/);
+  if(tokens.some(p=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+),[-+]?(?:\d+(?:\.\d*)?|\.\d+),[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(p)))throw Error('3DPOLY: specify x,y,z coordinates');
+  const points=tokens.map(p=>cad3dUcsToWorld(p.split(',').map(Number)));
+  return cad3dCommitSolids([], [cad3dPolyline3DRecord(points,closed,currentLayer)],'3DPOLY · '+points.length+' XYZ vertices'+(closed?' · Closed':' · Open'));
+ }catch(e){text(e.message);return false;}
+}
+function cad3dBuildPolyline3D(r,group){
+ const p=r.points3d.map(v=>new T.Vector3(...v));if(r.closed3d)p.push(p[0].clone());
+ const line=new T.Line(new T.BufferGeometry().setFromPoints(p),new T.LineBasicMaterial({color:0x82c6df,depthTest:false,depthWrite:false}));
+ line.userData.owner=r.id;line.userData.cadProfileOutline=true;line.renderOrder=9;group.add(line);
+}
+function cad3dPolyline3DLength(r){
+ const p=r.points3d;let n=0;for(let i=0;i<p.length-(r.closed3d?0:1);i++)n+=Math.hypot(...p[(i+1)%p.length].map((v,j)=>v-p[i][j]));return n;
+}
+
 function run3DCommand(){
  var input=root.querySelector('#cad3dCommand'),raw=input.value.trim().replace(/^\._?(?=[A-Za-z]|3D)|^_(?=[A-Za-z]|3D)/i,'');input.value='';
  if(window.BlacklineShortcutMenu?.command(raw,text))return;
  if(raw&&!placing&&/^[A-Z][A-Z0-9]*(?:\s+[A-Z]+)?$/i.test(raw)&&!/^SHORTCUTMENU/i.test(raw))cad3dLastCommand=raw.toUpperCase();
+ const poly3=raw.match(/^3DPOLY(?:\s+(.+))?$/i);if(poly3)return cad3dCreatePolyline3D(poly3[1]||'');
  const editCmd=raw.match(/^(SOLIDEDIT|THICKEN)(?:\s+(.+))?$/i);if(editCmd)return editCmd[1].toUpperCase()==='SOLIDEDIT'?cad3dSolidEdit(editCmd[2]||''):cad3dThickenSelection(editCmd[2]||'');
  const pending3D=raw.match(/^(3DARRAY|3DALIGN|3DFACE|SECTIONPLANE)(?:\s+(.+))?$/i);if(pending3D){const cmd=pending3D[1].toUpperCase(),arg=pending3D[2]||'';return ({'3DARRAY':cad3dLegacyArray,'3DALIGN':cad3dAlignSelection,'3DFACE':cad3dCreateFace,SECTIONPLANE:cad3dSectionPlaneCommand})[cmd](arg);}
  const snapCmd=raw.match(/^(3DOSMODE|3DOSNAP|-3DOSNAP)(?:\s+(\d+))?$/i);if(snapCmd){if(snapCmd[2]!==undefined)cad3dSetSnapMode(Number(snapCmd[2]));else cad3dSnapSettings();return;}
@@ -12871,9 +12909,9 @@ function cad3dBimCategory(r){
 /* DXF 3D for visualisation programs: one polyface mesh per object and colour, layer per BIM category,
    true colour per material. Units: metres. */
 const CAD3D_DXF_LAYERS={wall:['Muros',8],door:['Puertas',30],window:['Ventanas',5],slab:['Losas',9],roof:['Techos',250],stair:['Escaleras',33],railing:['Barandas',251],column:['Columnas',253],beam:['Vigas',252],footing:['Fundaciones',254],furniture:['Mobiliario',42],plant:['Vegetacion',96],proxy:['Otros',7]};
-function cad3dEncodeDXF3D(groups){
+function cad3dEncodeDXF3D(groups,polylines=[]){
  const L=[],out=(...v)=>{for(const x of v)L.push(String(x));},f=v=>String(Number((+v).toPrecision(10)));
- const used=[...new Set(groups.map(g=>g.layer))];
+ const used=[...new Set(groups.map(g=>g.layer).concat(polylines.map(p=>p.layer)))];
  out(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,6,0,'ENDSEC');
  out(0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,used.length);
  for(const name of used){const aci=Object.values(CAD3D_DXF_LAYERS).find(v=>v[0]===name)?.[1]||7;out(0,'LAYER',2,name,70,0,62,aci,6,'CONTINUOUS');}
@@ -12893,8 +12931,9 @@ function cad3dEncodeDXF3D(groups){
    out(0,'SEQEND',8,g.layer);faces+=fs.length;
   }
  }
+ for(const p of polylines){out(0,'POLYLINE',8,p.layer,66,1,10,0,20,0,30,0,70,p.closed?9:8);for(const v of p.points)out(0,'VERTEX',8,p.layer,10,f(v[0]),20,f(v[1]),30,f(v[2]),70,32);out(0,'SEQEND',8,p.layer);}
  out(0,'ENDSEC',0,'EOF');
- return {content:L.join('\n')+'\n',faces,layers:used};
+ return {content:L.join('\n')+'\n',faces,layers:used,polylines:polylines.length};
 }
 // Index parts once per export. Preserve the original order and exact owner/opening IDs.
 function cad3dIndexExportParts(groups){
@@ -13210,9 +13249,10 @@ function exportDXF(){
    if(cat==='wall'&&g.opening!=null){const o=(r.openings||[]).find(v=>v.id===g.opening);cat=o?.kind==='window'?'window':'door';}
    groups.push({layer:(CAD3D_DXF_LAYERS[cat]||CAD3D_DXF_LAYERS.proxy)[0],color:g.color,triangles:g.triangles});
   }
-  const out=cad3dEncodeDXF3D(groups);
+  const polylines=records.filter(r=>visibleRecord(r)&&r.type==='polyline3d').map(r=>({layer:'3D-POLYLINE',closed:r.closed3d,points:cad3dPolyline3DWorld(r)}));
+  const out=cad3dEncodeDXF3D(groups,polylines);
   download('CAD2D3D-3D.dxf',out.content,'application/dxf');
-  text('DXF 3D exportado · '+out.faces+' caras · capas: '+out.layers.join(', ')+' · unidades m');
+  text('DXF 3D exportado · '+out.faces+' caras · '+out.polylines+' polilíneas 3D · capas: '+out.layers.join(', ')+' · unidades m');
  }catch(e){text('DXF 3D: '+(e.message||e));}
 }
 
@@ -13673,7 +13713,7 @@ async function readJSON(e){
    if(l.id==='0')importedLayers[0]=layer;
    else if(importedLayers.length<100&&!importedLayers.some(function(x){return x.id===l.id;}))importedLayers.push(layer);
   });
-  var accepted=['box','sphere','cone','cylinder','wall','slab','boolean','block3d','profile2d','stair','railing','imported3d'];
+  var accepted=['box','sphere','cone','cylinder','wall','slab','boolean','block3d','profile2d','stair','railing','imported3d','polyline3d'];
   var sanitized=data.records.filter(function(r){return r&&accepted.includes(r.type);}).map(function(r){
    var o={id:finite(r.id,0),type:r.type,layerId:importedLayers.some(function(l){return l.id===r.layerId;})?r.layerId:'0',x:finite(r.x,0),y:finite(r.y,0),z:finite(r.z,0),rot:finite(r.rot,0),
     w:clamp(finite(r.w,2),.01,1000),d:clamp(finite(r.d,2),.01,1000),h:clamp(finite(r.h,2),.01,1000),
@@ -13685,6 +13725,10 @@ async function readJSON(e){
    if(typeof r.bimSource2D==='string'&&r.bimSource2D.length<=512)o.bimSource2D=r.bimSource2D;
    if(r.bimProps&&typeof r.bimProps==='object'){const bp={};for(const [k,,t] of CAD3D_BIM_PROPS){const v=r.bimProps[k];if(t==='bool'&&typeof v==='boolean')bp[k]=v;else if(t==='number'&&Number.isFinite(v)&&v>=0)bp[k]=v;else if((t==='text'||t==='status')&&typeof v==='string'&&v.trim())bp[k]=v.trim().slice(0,40);}if(Object.keys(bp).length)o.bimProps=bp;}
    if(r.type==='wall'&&r.bimWallLayers){try{o.bimWallLayers=cad3dBimWallLayers(r.bimWallLayers,o.d);}catch(_){}}
+   if(r.type==='polyline3d'){
+    if(!Array.isArray(r.points3d)||r.points3d.length<(r.closed3d?3:2)||r.points3d.length>512||r.points3d.some(p=>!Array.isArray(p)||p.length!==3||p.some(v=>!Number.isFinite(v)||Math.abs(v)>1000)))throw Error('Invalid 3DPOLY');
+    o.points3d=r.points3d.map(p=>p.slice());o.closed3d=!!r.closed3d;o.name='3DPOLY';
+   }
    if(r.type==='profile2d'){
     o.profilePoints=Array.isArray(r.profilePoints)?r.profilePoints.slice(0,512).filter(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<10000)):[];
     o.profileClosed=!!r.profileClosed;
