@@ -13632,4 +13632,23 @@ window.BlacklineCAD3DBridge=Object.freeze({
  if(document.readyState==='complete')idle();else addEventListener('load',idle,{once:true});
 })();
 </script>
+<script id="blackline-portal-deep-link">
+(function(){
+ const mode=new URLSearchParams(location.search).get('mode');
+ if(!['3d','single','workspace'].includes(mode))return;
+ function activate(){
+   let elapsed=0;
+   if(mode==='3d')window.BlacklineCAD3DLoad?.();
+   const tick=()=>{
+     if(mode==='3d'&&typeof window.BlacklineCAD3D?.open==='function'){window.BlacklineCAD3D.open();return;}
+     if(mode!=='3d'){
+       const target=document.getElementById(mode==='single'?'cadSimpleDrawingButton':'cadWorkspaceButton');
+       if(target){if(target.getAttribute('aria-pressed')!=='true'&&target.getAttribute('aria-expanded')!=='true')target.click();return;}
+     }
+     elapsed+=100;if(elapsed<30000)setTimeout(tick,100);
+   };tick();
+ }
+ if(document.readyState==='complete')activate();else window.addEventListener('load',activate,{once:true});
+})();
+</script>
 </body></html>
