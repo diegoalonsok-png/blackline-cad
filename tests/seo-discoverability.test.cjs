@@ -3,13 +3,18 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const base='https://blackline-cad.org/';
 // Las páginas públicas son las del sitemap; las principales siempre deben estar.
-const paths=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]===base?'index.html':m[1].slice(base.length)+'.html');
+function sitemapPage(url){
+ assert(url.startsWith(base),'Unexpected sitemap origin: '+url);
+ const relative=url.slice(base.length);
+ return relative.endsWith('/')||relative===''?relative+'index.html':relative+'.html';
+}
+const entries=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>({url:m[1],path:sitemapPage(m[1])}));
+const paths=entries.map(entry=>entry.path);
 for(const must of ['index.html','manual-comandos.html','legal.html'])if(!paths.includes(must))throw new Error('Falta en sitemap: '+must);
 test('Blackline CAD public pages have canonical, description, and crawlable metadata',()=>{
- for(const path of paths){
+ for(const {path,url:canonical} of entries){
   const html=fs.readFileSync(path,'utf8');
   const head=html.split(/<\/head>/i)[0];
-  const canonical=base+(path==='index.html'?'':path.replace(/\.html$/,''));
   assert(head.includes('<link rel="canonical" href="'+canonical+'">'),path+' canonical');
   assert(/<meta name="description" content="[^"]{65,}"/.test(head),path+' description');
   assert(!/name="robots"[^>]*noindex/i.test(head),path+' must not be excluded');
@@ -24,7 +29,7 @@ test('Blackline CAD sitemap lists only files that exist with matching canonicals
  for(const url of urls){
   assert(url.startsWith(base));
   assert(!url.endsWith('.html'),'Sitemap must use redirect-free public URLs: '+url);
-  const page=url===base?'index.html':url.slice(base.length)+'.html';
+  const page=sitemapPage(url);
   assert(fs.existsSync(page),'Sitemap page not found: '+page);
   assert(fs.readFileSync(page,'utf8').includes('<link rel="canonical" href="'+url+'">'));
  }
@@ -107,4 +112,11 @@ test('Spanish and English guide hubs preserve reciprocal hreflang, social metada
   assert(html.includes('href="/'+editor+'"'),path+' localized DXF link');
   for(const term of ['OSNAP','DXF','DWG'])assert(html.includes(term),path+' missing quality guidance: '+term);
  }
+});
+
+test('Sitemap resolves clean URLs and directory index pages without inventing .html files',()=>{
+ assert.equal(sitemapPage(base),'index.html');
+ assert.equal(sitemapPage(base+'portal/'),'portal/index.html');
+ assert.equal(sitemapPage(base+'manual-comandos'),'manual-comandos.html');
+ assert.throws(()=>sitemapPage('https://example.org/portal/'));
 });
