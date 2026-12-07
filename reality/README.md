@@ -19,3 +19,14 @@ This invokes the real COLMAP automatic reconstructor, logs output and produces a
 Open3D/PDAL for LAS/LAZ/E57 and registration, octree streaming for large data, scale bars/GCP and CRS, triangulated meshes and texture, DSM/DTM and orthomosaic, QA report with independent checkpoints, Scan-to-BIM candidate geometry with user confirmation and IFC integration. Do not expose unimplemented buttons as functional.
 
 Reference workflows: https://agisoft.freshdesk.com/support/solutions/articles/31000161959-script-with-general-processing-workflow ; https://support.pix4d.com/hc/en-us/articles/11188127036957 ; https://github.com/colmap/colmap/blob/main/doc/cli.rst
+
+## Professional processing update
+The REALITY page directly loads the existing `blackline-modern.css` stylesheet used by CAD2D and adds scoped layout overrides; compact SVG buttons include titles and accessible names. Browser visual parity still requires inspection.
+
+New commands: RVOXEL (centroids of occupied voxels), RDENSITY (discard cells below occupancy threshold and output centroids; not statistical outlier removal), RPLY (ASCII XYZ PLY export), RQA (descriptive JSON report; no verified accuracy or CRS). All operate on the current cloud; Restore recovers the original. The grid is a screen reference, not a metric grid.
+
+Optional local Open3D bridge, not yet tested with the installed native engine:
+```sh
+python3 reality/open3d_prepare.py /path/fused.ply /path/viewer.ply --voxel 0.05 --neighbors 20 --sigma 2
+```
+Install Open3D separately. The bridge can convert supported binary PLY to ASCII, downsample by voxel and perform statistical outlier filtering. Import the resulting PLY manually in REALITY. This does not establish metric scale, CRS or survey accuracy. Reference: https://www.open3d.org/docs/release/tutorial/geometry/pointcloud_outlier_removal.html
