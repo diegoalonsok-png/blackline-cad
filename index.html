@@ -6831,6 +6831,7 @@ canvas.addEventListener('pointermove',ev=>{
  else if(d.type==='selection'){if(!d.path)d.path=[d.start];if(dist(d.path.at(-1),raw)>3)d.path.push(raw)}
  }schedule(!d&&state.tool==='select'&&!state.selected.length&&!state.stage.length)});
 canvas.addEventListener('pointerup',ev=>{
+ if(ev.button===2)return; // Right-click has its own command/context gesture.
  const raw=P(ev.offsetX,ev.offsetY),d=state.drag;state.drag=null;
  if(!d)return;
  if(d.type==='primitiveGripStart'){
@@ -7005,8 +7006,7 @@ function openCadSnapOverrideMenu(x,y){
  menu.style.left=Math.max(4,Math.min(x,window.innerWidth-bounds.width-6))+'px';
  menu.style.top=Math.max(4,Math.min(y,window.innerHeight-bounds.height-6))+'px';
 }
-canvas.addEventListener('contextmenu',ev=>{
- ev.preventDefault();
+function cad2dHandleSecondaryClick(ev,held=false){
  $('cadContextMenu')?.classList.remove('open');
  // Classic CAD gesture: Shift+right-click opens transient OSNAP choices.
  if(ev.shiftKey){openCadSnapOverrideMenu(ev.clientX,ev.clientY);return}
@@ -7018,10 +7018,29 @@ canvas.addEventListener('contextmenu',ev=>{
  const selectionMenu=hasSelection&&(state.tool==='select'||state.tool==='pan');
  const idle=state.tool==='select'||state.tool==='pan';
  const pendingPick=Boolean(cadBlockBaseJob||state.blockCreatePending||cadSelectionAnchor);
- if(ev.ctrlKey||(!pendingInput&&!pendingPick&&(idle||selectionMenu))){
+ if(ev.ctrlKey||held||(!pendingInput&&!pendingPick&&(idle||selectionMenu))){
   openCadContextMenu(ev.clientX,ev.clientY,point,false);return;
  }
  cadRightClickEnter();
+}
+// Dispatch physical secondary clicks once, on release, even on browsers that fire contextmenu on press.
+let cadSecondaryPress=null;
+canvas.addEventListener('pointerdown',ev=>{
+ if(ev.button!==2)return;
+ cadSecondaryPress={id:ev.pointerId,x:ev.clientX,y:ev.clientY,time:performance.now()};
+});
+canvas.addEventListener('pointerup',ev=>{
+ if(ev.button!==2)return;
+ const p=cadSecondaryPress;cadSecondaryPress=null;
+ if(!p||p.id!==ev.pointerId||Math.hypot(ev.clientX-p.x,ev.clientY-p.y)>5)return;
+ ev.preventDefault();cad2dHandleSecondaryClick(ev,performance.now()-p.time>=250);
+});
+canvas.addEventListener('pointercancel',()=>{cadSecondaryPress=null;});
+canvas.addEventListener('pointerleave',()=>{cadSecondaryPress=null;});
+canvas.addEventListener('contextmenu',ev=>{
+ ev.preventDefault();
+ // Keyboard context-menu key is not a physical secondary-button gesture.
+ if(ev.button!==2&&!cadSecondaryPress)cad2dHandleSecondaryClick(ev,true);
 });
 // Ribbon and toolbar buttons retain their CAD contextual commands.
 document.addEventListener('contextmenu',ev=>{
