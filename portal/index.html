@@ -101,7 +101,34 @@ h1,h2,h3,p{margin:0}
 .sentinel{display:flex;justify-content:center;align-items:center;gap:15px}.sentinel button{background:var(--panel);border:1px solid var(--line2);color:var(--white);padding:8px 14px;border-radius:4px;cursor:pointer}.sentinel button:disabled{opacity:.4;cursor:default}
 html[data-theme=light]{--bg:#f4f3f1;--black:#fff;--panel:#fff;--line:#d5d2cf;--line2:#bcb8b3;--white:#1b1a19;--muted:#53504e;--dim:#6c6864;color-scheme:light}html[data-theme=light] :is(.bim-grid,.block-card,.search,.filters button,.tool-chip,.download-section,.footer){background:#fff;color:var(--white);border-color:var(--line2)}html[data-theme=light] :is(.block-meta h3,.block-meta a,.tool-chip code,.footer-links a,.footer p,.download-pill,.bim-card .tags span){color:var(--white)}html[data-theme=light] :is(.block-meta p,.tool-chip span){color:var(--muted)}html[data-theme=light] .hero-title img{filter:invert(1)}html[data-theme=light] .filters button[aria-pressed=true]{border-color:#444;color:#000}html[data-theme=light] .button.outline{color:var(--white)}html[data-theme=light] .download-pill{border-color:var(--line2)}html[data-theme=light] .download-pill .arrow{background:#222;color:#fff}
 @media(max-width:720px){.portal-header .nav-spacer{display:none}.hero-left{min-height:230px}.portal-header{position:relative}.hero-title{margin-top:0}}
-html[data-theme=light] .block-preview{background:#f2f2f2;border-color:var(--line)}html[data-theme=light] .block-preview img{filter:grayscale(1) invert(1)}html[data-theme=light] .visual-panel{background:#e7e5e3}html[data-theme=light] .button:not(.outline),html[data-theme=light] .install-link{background:#252424;color:#fff;border-color:#252424}.portal-header .page-menu:not([open]) nav{display:none}.section{scroll-margin-top:85px}.portal-header .brand{flex-shrink:0}.portal-header a:hover,.portal-header button:hover{border-color:var(--white)}.download-pill:hover{border-color:var(--white)}.page-menu summary{list-style:none}.page-menu summary::-webkit-details-marker{display:none}</style>
+html[data-theme=light] .block-preview{background:#f2f2f2;border-color:var(--line)}html[data-theme=light] .block-preview img{filter:grayscale(1) invert(1)}html[data-theme=light] .visual-panel{background:#e7e5e3}html[data-theme=light] .button:not(.outline),html[data-theme=light] .install-link{background:#252424;color:#fff;border-color:#252424}.portal-header .page-menu:not([open]) nav{display:none}.section{scroll-margin-top:85px}.portal-header .brand{flex-shrink:0}.portal-header a:hover,.portal-header button:hover{border-color:var(--white)}.download-pill:hover{border-color:var(--white)}.page-menu summary{list-style:none}.page-menu summary::-webkit-details-marker{display:none}
+/* Portal readability: readable typography in both themes, without changing the module layout. */
+:root{--white:#f5f3f3;--muted:#dedada;--dim:#bdb8b8}
+.section h2{font-weight:400}
+.lead,.feature-copy p,.download-section p,.blocks-intro p{font-size:clamp(18px,1.35vw,23px);line-height:1.65}
+.lead{max-width:860px}
+.bim-card{padding:clamp(20px,2.1vw,40px);min-height:280px;display:flex;flex-direction:column;min-width:0}
+.bim-card .index{font:500 14px/1.45 var(--mono);color:var(--dim);letter-spacing:.45px}
+.bim-card h3{font-size:clamp(26px,2.05vw,36px);font-weight:400;line-height:1.18;margin-top:20px;letter-spacing:-.45px;color:var(--white)}
+.bim-card p{font-size:clamp(18px,1.25vw,22px);line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.bim-card .tags{margin-top:auto;padding-top:22px;gap:8px}
+.bim-card .tags span{font:400 13px/1.4 var(--mono);color:var(--white);border-color:#605b5b;padding:7px 9px}
+.tool-chip{min-height:78px;padding:12px;gap:7px}
+.tool-chip code{font:500 14px/1.4 var(--mono);color:var(--white);overflow-wrap:anywhere}
+.tool-chip span{font:400 16px/1.45 var(--sans);color:var(--muted)}
+.block-meta h3{font-size:17px;font-weight:500;color:var(--white)}
+.block-meta p,.block-meta a,.blocks-count,.editor-caption{font-size:13px;line-height:1.5;color:var(--muted)}
+.block-meta a{color:var(--white);padding-top:12px}
+.search,.filters button{font-size:14px;color:var(--white)}
+.search::placeholder{color:var(--dim);opacity:1}
+.portal-header a,.portal-header button,.portal-header label,.portal-header summary{font-size:14px}
+.download-pill{color:var(--white)}
+.footer p,.footer-links a{font-size:16px;color:var(--muted)}
+html[data-theme=light]{--white:#181717;--muted:#383535;--dim:#514c4c}
+html[data-theme=light] .bim-card .tags span{border-color:#a9a4a4}
+@media(max-width:1050px){.bim-card{padding:22px 18px}.bim-card h3{font-size:26px}.bim-card p{font-size:18px}}
+@media(max-width:820px){.bim-grid{grid-template-columns:1fr}.bim-card{min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:25px}.bim-card:last-child{border-bottom:0}}
+</style>
 </head>
 <body>
 <div class="page">
