@@ -810,6 +810,11 @@
    dimensions:searchSize?dims.slice(1,3).map(n=>Number(n.replace(',','.'))):null};
  }
  function roomQuery(raw){
+  const plumbing=String(raw||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  if(/\b(?:banos?|bathrooms?|sanitari\w*|cloacal\w*|plumbing)\b/.test(plumbing)&&/\b(?:instalacion(?:es)?|desagues?|cloacal\w*|sanitari\w*|plumbing|drainage|agua (?:fria|caliente))\b/.test(plumbing)&&!/\b(?:crear|generar|dibujar|draw|create|generate)\b/.test(plumbing)){
+   const code=plumbing.match(/\b(?:0?[1-7])\b/);
+   return {category:'bathroom',terms:['instalacion'],installationDetails:true,installationNumber:code?Number(code[0]):null};
+  }
   const sheet=referenceSheetQuery(raw);if(sheet)return sheet;
   const q=String(raw||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9×.]+/g,' ').trim();
   if(!q||/\b(?:jpg|jpeg|png|webp|imagenes?|images?|fotos?|photos?|referencias?|references?|web|dibujar|generar|crear|disenar|draw|generate|create|design)\b/.test(q)||/\d/.test(q))return null;
@@ -878,7 +883,7 @@
   return scored.map(([searchRank,x])=>({searchRank,title:x.name||x.id,category:x.category,area:uploadedArea(x),areaBasis:x.area_basis,floorPlan:uploadedIsFloorPlan(x),drawingType:uploadedIsFloorPlan(x)?'floor-plan':ucNorm(x.category)==='detail'?'technical-detail':'cad-block',thumb:new URL(x.preview,root).href,cadUrl:new URL(x.dxf,root).href,source:new URL(x.dxf,root).href,license:T('DWG/DXF uploaded · ','DWG/DXF propio · ')+(x.category_title||x.category||''),roomCad:true,local:true}));
  }
  let roomCADPromise=null;
- function roomCADIndex(){if(!roomCADPromise)roomCADPromise=fetch(new URL('assets/arq-room-cad/v1/index.json?v=20261201-restore-six',document.baseURI)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{if(d.schema!=='blackline-room-cad-v1'||d.units!=='m'||!Array.isArray(d.items))throw Error('Invalid CAD catalogue');return d.items}).catch(e=>{roomCADPromise=null;throw e});return roomCADPromise}
+ function roomCADIndex(){if(!roomCADPromise)roomCADPromise=fetch(new URL('assets/arq-room-cad/v1/index.json?v=20261207-bath-install',document.baseURI)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{if(d.schema!=='blackline-room-cad-v1'||d.units!=='m'||!Array.isArray(d.items))throw Error('Invalid CAD catalogue');return d.items}).catch(e=>{roomCADPromise=null;throw e});return roomCADPromise}
  function sheetDescriptor(row){
   if(!/^bath-[0-9]{2}[a-lv]$/.test(row.id)||!row.sheet)return null;
   const base=new URL('assets/arq-room-cad/v1/sheets/'+row.id,document.baseURI).href;
@@ -916,6 +921,10 @@
  }
  function roomTermsMatch(it,terms){if(!terms.length)return true;const t=(it.tags||'')+' '+(it.es||'')+' '+(it.en||'')+' '+(it.name||'');const q=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return terms.some(k=>q.includes(k)||k==='accessible'&&/accesible|accessible/.test(q)||k==='compact'&&/compact/.test(q)||k==='sectional'&&/sofa en l/.test(q)||k==='public'&&/public|colectiv/.test(q));}
  async function localRoomPreviews(query){
+  if(query.installationDetails){
+   const rows=await roomCADIndex(),base=new URL('assets/arq-room-cad/v1/',document.baseURI);
+   return rows.filter(r=>r.installationDetail===true&&/^bath-install-0[1-7]$/.test(r.id)&&(!query.installationNumber||Number(r.id.slice(-2))===query.installationNumber)).map(r=>{const u=new URL(r.id+'.dxf',base).href;return {title:T(r.en,r.es),searchText:r.tags,note:r.note,category:'bathroom',drawingType:'floor-plan',area:null,thumb:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(r.preview),cadUrl:u,source:u,license:T('User reference · preliminary editable DXF · verify scale','Referencia aportada · DXF preliminar editable · verificar escala'),roomCad:true,local:true};});
+  }
   if(query.referenceSheets)return matchingSheetRows(await roomCADIndex(),query);
   const cat=query.category,terms=query.terms,base=new URL('assets/arq-room-cad/v1/',document.baseURI),nativeBase=new URL('assets/arq-catalogue/v1/',document.baseURI);
   const [newRows,nativeRows]=await Promise.all([roomCADIndex().catch(()=>[]),cat==='living'?Promise.resolve([]):localGallery().catch(()=>[])]);
@@ -1040,7 +1049,7 @@
   const room=roomQuery(raw)||(strictCategory?{category:strictCategory,terms:strictCategory==='bedroom'&&/\b(?:suites?|ensuite)\b/i.test(raw)?['suite']:[]}:null);
   if(room){
    try{
-    const [own,archive]=await Promise.all([localRoomPreviews(room),(room.referenceSheets||room.category==='living')?Promise.resolve([]):archivedReferences('References '+room.category).catch(()=>[])]);
+    const [own,archive]=await Promise.all([localRoomPreviews(room),(room.referenceSheets||room.installationDetails||room.category==='living')?Promise.resolve([]):archivedReferences('References '+room.category).catch(()=>[])]);
     if(epoch!==webEpoch||!webMode||ctrl.signal.aborted)return;
     const refs=archive.filter(x=>(!strictCategory||verifiedRoomReference(x,strictCategory))&&(!room.terms.length||roomTermsMatch({name:x.title},room.terms)));
     webItems=own.concat(refs).filter(editableGalleryItem);webStatus=webItems.length?'':T('No matching editable plans yet. Try the room name alone.','Todavía no hay plantas editables para esa búsqueda. Probá el nombre del ambiente solo.');paintWeb();
