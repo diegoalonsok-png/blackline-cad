@@ -27,17 +27,20 @@ const C={};const reg=(names,fn)=>{for(const n of names)C[n]=fn};
 /* ---------- Selector de puntos / objetos (independiente) ---------- */
 const pk={on:false,mode:'points',pts:[],need:0,label:'',done:null,mouse:null,preview:null};
 function pick(opts){Object.assign(pk,{on:true,pts:[],mouse:null,preview:null,need:1,mode:'points',...opts});CORE.setTool('select');hint(pk.label+' · Esc cancela');CORE.toast(pk.label)}
-function endPick(){pk.on=false;pk.pts=[];CORE.schedule()}
+function endPick(){const id=pk.pointerId;pk.on=false;pk.pts=[];pk.pointerId=null;pk.lastScreen=null;if(id!=null&&CORE.canvas.hasPointerCapture?.(id))CORE.canvas.releasePointerCapture(id);CORE.schedule()}
 CORE.canvas.addEventListener('pointerdown',ev=>{
  if(!pk.on||ev.button!==0)return;ev.preventDefault();ev.stopImmediatePropagation();
  const w=CORE.world(P(ev.offsetX,ev.offsetY));
+ if(pk.mode==='sketch'){if(pk.pointerId!=null)return;pk.pointerId=ev.pointerId;pk.pts=[w];pk.lastScreen=P(ev.offsetX,ev.offsetY);CORE.canvas.setPointerCapture?.(ev.pointerId);CORE.schedule();return}
  if(pk.mode==='object'){const e=CORE.pick(w);if(!e)return CORE.toast('No hay objeto en ese punto');const done=pk.done;endPick();done(e,w);return}
  pk.pts.push(CORE.snapPoint(w));
  if(pk.mode==='multi'){hint(pk.label+' · '+pk.pts.length+' punto(s) · Enter termina');CORE.schedule();return}
  if(pk.pts.length>=pk.need){const pts=pk.pts.slice(),done=pk.done;if(pk.mode==='repeat'){pk.pts=[]}else endPick();done(pts)}
  CORE.schedule();
 },true);
-CORE.canvas.addEventListener('pointermove',ev=>{if(pk.on){pk.mouse=CORE.snapPoint(CORE.world(P(ev.offsetX,ev.offsetY)));CORE.schedule()}},true);
+CORE.canvas.addEventListener('pointermove',ev=>{if(!pk.on)return;if(pk.mode==='sketch'){if(pk.pointerId!==ev.pointerId)return;ev.preventDefault();ev.stopImmediatePropagation();const q=P(ev.offsetX,ev.offsetY);if(pk.pts.length<4095&&Math.hypot(q.x-pk.lastScreen.x,q.y-pk.lastScreen.y)>=3){pk.pts.push(CORE.world(q));pk.lastScreen=q}pk.mouse=CORE.world(q);CORE.schedule();return}pk.mouse=CORE.snapPoint(CORE.world(P(ev.offsetX,ev.offsetY)));CORE.schedule()},true);
+CORE.canvas.addEventListener('pointerup',ev=>{if(!pk.on||pk.mode!=='sketch'||pk.pointerId!==ev.pointerId)return;ev.preventDefault();ev.stopImmediatePropagation();const pts=[...pk.pts,CORE.world(P(ev.offsetX,ev.offsetY))],done=pk.done;endPick();done(pts)},true);
+for(const name of ['pointercancel','lostpointercapture'])CORE.canvas.addEventListener(name,ev=>{if(pk.on&&pk.mode==='sketch'&&pk.pointerId===ev.pointerId)endPick()},true);
 document.addEventListener('keydown',ev=>{
  if(!pk.on)return;
  if(ev.key==='Escape'){endPick();CORE.toast('Comando cancelado')}
@@ -638,9 +641,57 @@ reg(['WIPEOUT','COBERTURA','WO'],()=>{
  pick({mode:'multi',label:'COBERTURA · marcá el contorno (Enter cierra) · o seleccioná antes una polilínea cerrada',preview:(pts,m)=>pts.length?[...pts,m,pts[0]]:null,done:make});
 });
 reg(['WIPEOUTFRAME','MARCOCOBERTURA'],()=>{const st=S();st.wipeoutFrame=!st.wipeoutFrame;CORE.schedule();CORE.toast('Marco de coberturas '+(st.wipeoutFrame?'visible':'oculto')+' (no se imprime)')});
-alt(['SKETCH','BOCETO'],'BOCETO no existe: usá SPLINE o POLILÍNEA.');
+// Freehand strokes become bounded, editable polylines. No drawing mutation until release.
+function sketchStroke(pts){
+ if(!Array.isArray(pts)||pts.length<2||pts.length>4096||pts.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)))return null;
+ const out=[];for(const p of pts){const q=out.at(-1);if(!q||p.x!==q.x||p.y!==q.y)out.push({x:p.x,y:p.y})}
+ return out.length>=2?out:null;
+}
+reg(['SKETCH','BOCETO'],()=>pick({mode:'sketch',label:'SKETCH · presioná y arrastrá para dibujar · soltá para guardar',preview:(pts,m)=>pts.length?[...pts,m]:null,done:raw=>{
+ const pts=sketchStroke(raw),layer=layerById(S().layerId);
+ if(!pts)return CORE.toast('SKETCH: trazo demasiado corto');
+ if(!layer||layer.locked||layer.frozen||layer.visible===false)return CORE.toast('SKETCH: capa actual no editable');
+ CORE.saveHistory();const e=add({type:'polyline',pts,closed:false});S().selected=[e.id];CORE.updateAll();CORE.toast('SKETCH · polilínea editable · '+pts.length+' puntos');
+}}));
 alt(['SPLINEDIT'],'Las splines se editan con pinzamientos en sus puntos de ajuste o con PEDIT.');
-alt(['BLEND'],'BLEND no existe: usá EMPALME (FILLET) o SPLINE entre los extremos.');
+// BLEND: cubic Bezier with endpoint tangency, stored as an editable sampled polyline.
+function blendCurve(e1,p1,e2,p2){
+ const point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+ function end(e,p){
+  if(!point(p)||!e||e.closed||e.xref||e.wall2d||e.splineFit||e.bulge||e.bulges?.some(v=>v!==0)||e.holes?.length)throw Error('BLEND: elegí líneas o polilíneas abiertas rectas');
+  const a=e.type==='line'?[e.a,e.b]:e.type==='polyline'?e.pts:null;
+  if(!Array.isArray(a)||a.length<2||!a.every(q=>point(q)&&!q.z&&!q.bulge))throw Error('BLEND: geometría incompatible');
+  const dist=q=>Math.hypot(q.x-p.x,q.y-p.y);
+  const first=dist(a[0])<=dist(a.at(-1)),q=first?a[0]:a.at(-1),n=first?a[1]:a.at(-2);
+  const len=Math.hypot(q.x-n.x,q.y-n.y);
+  if(!Number.isFinite(len)||len<=0)throw Error('BLEND: extremo degenerado');
+  return {q:{x:q.x,y:q.y},u:{x:(q.x-n.x)/len,y:(q.y-n.y)/len}};
+ }
+ if(e1===e2||e1?.id!=null&&e1.id===e2?.id)throw Error('BLEND: seleccioná dos objetos diferentes');
+ const a=end(e1,p1),b=end(e2,p2),d=Math.hypot(b.q.x-a.q.x,b.q.y-a.q.y);
+ if(!Number.isFinite(d)||d<=0)throw Error('BLEND: los extremos coinciden');
+ const h=d/3,A=a.q,D=b.q,B={x:A.x+h*a.u.x,y:A.y+h*a.u.y},C={x:D.x+h*b.u.x,y:D.y+h*b.u.y};
+ if(![B,C].every(point))throw Error('BLEND: coordenadas fuera de rango');
+ const pts=[A];
+ for(let i=1;i<48;i++){const t=i/48,s=1-t;pts.push({x:s*s*s*A.x+3*s*s*t*B.x+3*s*t*t*C.x+t*t*t*D.x,y:s*s*s*A.y+3*s*s*t*B.y+3*s*t*t*C.y+t*t*t*D.y});}
+ pts.push(D);if(!pts.every(point)||pts.some((q,i)=>i>0&&q.x===pts[i-1].x&&q.y===pts[i-1].y))throw Error('BLEND: curva no representable');
+ return pts;
+}
+reg(['BLEND','UNIRCURVAS'],()=>{
+ const allowed=e=>e&&!e.cadHidden&&CORE.layerFor(e)?.visible!==false&&!CORE.layerFor(e)?.frozen;
+ pick({mode:'object',label:'BLEND · elegí el primer objeto cerca del extremo',done:(a,p)=>{
+  if(!allowed(a))return CORE.toast('BLEND: objeto no disponible');
+  pick({mode:'object',label:'BLEND · elegí el segundo objeto cerca del extremo',done:(b,q)=>{
+   try{
+    if(!S().entities.includes(a)||!S().entities.includes(b)||!allowed(a)||!allowed(b))throw Error('BLEND: objeto no disponible');
+    const layer=S().layers.find(l=>l.id===S().layerId);
+    if(!layer||layer.locked||layer.frozen||layer.visible===false)throw Error('BLEND: capa actual bloqueada u oculta');
+    const pts=blendCurve(a,p,b,q);
+    CORE.saveHistory();const entity=add({type:'polyline',pts,closed:false});S().selected=[entity.id];CORE.updateAll();CORE.toast('BLEND · curva tangencial aproximada; originales conservados');
+   }catch(e){CORE.toast(e.message)}
+  }});
+ }});
+});
 alt(['JUSTIFYTEXT'],'La justificación del texto se cambia en PROPIEDADES.');
 alt(['REFEDIT'],'Para editar un bloque usá BEDIT (EDITARBLOQUE).');
 alt(['DIMBREAK','TOLERANCE'],'Esta variante de cota todavía no está disponible.');
