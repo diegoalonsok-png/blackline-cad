@@ -29,16 +29,16 @@ test('saved user theme persists and legacy preferences migrate to neutral medium
  assert.equal(ctx.read().theme,'custom');assert.equal(ctx.read().sky,'#123456');
 });
 test('ground color is not washed out by lighting and shadows remain a separate layer',()=>{
- assert.match(src,/new T\.MeshBasicMaterial\(\{color:MODEL_GROUND,side:T\.DoubleSide,toneMapped:false\}\)/);
- assert.match(src,/new T\.ShadowMaterial\(\{color:0x000000,opacity:\.22\}\)/);
- assert.match(src,/sunShadowGround\.visible=environmentSettings\.showGround&&sunSettings\.enabled&&sunSettings\.onGround/);
- assert.match(src,/sunGround\.material\.color\.set\(cad3dGroundColor\(\)\)/);
+ assert.match(src,/new T\.MeshStandardMaterial\(\{color:MODEL_GROUND,roughness:\.98,metalness:0,side:T\.DoubleSide\}\)/);
+ assert.match(src,/sunGround\.material\.color\.set\(cad3dGroundMaterialColor\(\)\)/);
+ assert.match(src,/sunGround\.receiveShadow=sunSettings\.enabled&&sunSettings\.onGround/);
+ assert.match(src,/function cad3dGroundMaterialColor\(\)/);
 });
 test('grid and compatibility renderer react to the chosen theme',()=>{
  assert.match(src,/gridHelper\.material\[0\]\.color\.set\(cad3dGridAxisColor\(\)\)/);
  assert.match(src,/gridHelper\.material\[1\]\.color\.set\(cad3dGridColor\(\)\)/);
  assert.match(src,/ctx\.strokeStyle=cad3dGridColor\(\)/);
- assert.match(src,/ctx\.fillStyle=cad3dGroundColor\(\)/);
+ assert.match(src,/bg\.addColorStop\(1,cad3dGroundColor\(\)\)/);
  assert.match(src,/localStorage\.setItem\('blackline-cad3d-environment-v1'/);
  assert.doesNotThrow(()=>new vm.Script(src));
 });

@@ -24,7 +24,7 @@ var CAD3D_ENV_THEMES={
 function isCad3DWireframe(mode){return mode==='wire2d'||mode==='wire3d';}
 function cad3dShowsGrid(){return draftModes.grid&&!isCad3DSketch(renderStyle)&&renderStyle!=='hidden'&&!isCad3DWireframe(renderStyle);}
 var environmentSettings=read3DEnvironment(),cloudTexture=null,cloudTextureKey='';
-var sunSettings={enabled:false,azimuth:135,elevation:45,onGround:true,onFaces:true},sunLight=null,sunGround=null,sunShadowGround=null,sunAmbient=null,sunFill=null;
+var sunSettings={enabled:false,azimuth:135,elevation:45,onGround:true,onFaces:true},sunLight=null,sunGround=null,sunAmbient=null,sunFill=null;
 // BoxGeometry face groups +X,-X,+Y,-Y,+Z,-Z; Blackline uses Z as vertical.
 var CAD3D_WALL_FACE_KEYS=['right','left','front','back','top','bottom'];
 var CAD3D_MATERIALS=[
@@ -3909,7 +3909,7 @@ function cad3dCompact3DBar(){
   '<button type="button" class="cad3dQuickTool cad3dGiroLaunch" data-giro-open aria-expanded="false" aria-pressed="false" aria-controls="cad3dGiroPalette" title="Mostrar u ocultar la paleta Girar">⟳ Girar ▾</button></div>'+
   '<div class="cad3dStyleToolbar" role="toolbar" aria-label="Estilos visuales del modelo">'+
   '<strong>ESTILOS</strong>'+styles.map(function(t){return b('quick-style',t[0],t[1],cad3dApprovedStyleCube(t[0]));}).join('')+'</div>'+
-  '<div class="cad3dQuickViews" role="toolbar" aria-label="Vistas y brújula BIM">'+
+  '<div class="cad3dQuickViews" role="toolbar" aria-label="Vistas, brújula BIM y tema del visor">'+
   '<strong>VISTAS</strong>'+views.map(function(key){return b('quick-view',key,key.toUpperCase(),key.toUpperCase());}).join('')+
   b('quick-view','iso','Isométrica','ISO')+b('quick-view','bim','Brújula BIM · alternar','N/E')+
   '<label class="cad3dThemeQuick"><span>FONDO / BG</span><select data-environment-theme aria-label="Tema de fondo del visor 3D"><option value="gray-medium">Gris medio / Medium gray</option><option value="gray-dark">Gris oscuro / Dark gray</option><option value="gray-light">Gris claro / Light gray</option><option value="white">Blanco técnico / Technical white</option><option value="sketchup">SketchUp</option><option value="revit">BIM / Revit</option><option value="custom">Personalizado / Custom</option></select></label></div>';
@@ -6438,8 +6438,8 @@ function read3DEnvironment(){
   if(p&&typeof p==='object'){
    ['sky','ground'].forEach(function(k){if(typeof p[k]==='string'&&/^#[0-9a-f]{6}$/i.test(p[k]))v[k]=p[k];});
    v.customSky=p.customSky===true;v.customGround=p.customGround===true;
-   v.theme=Object.prototype.hasOwnProperty.call(CAD3D_ENV_THEMES,p.theme)?p.theme:'gray-medium';
-   if(!Object.prototype.hasOwnProperty.call(CAD3D_ENV_THEMES,p.theme)){v.customSky=false;v.customGround=false;v.sky=CAD3D_ENV_THEMES['gray-medium'].sky;v.ground=CAD3D_ENV_THEMES['gray-medium'].ground;}
+   v.theme=p.theme==='custom'?'custom':Object.prototype.hasOwnProperty.call(CAD3D_ENV_THEMES,p.theme)?p.theme:'gray-medium';
+   if(p.theme!=='custom'&&!Object.prototype.hasOwnProperty.call(CAD3D_ENV_THEMES,p.theme)){v.customSky=false;v.customGround=false;v.sky=CAD3D_ENV_THEMES['gray-medium'].sky;v.ground=CAD3D_ENV_THEMES['gray-medium'].ground;}
    v.showGround=p.showGround!==false;
    if(['none','scattered','cloudy'].includes(p.clouds))v.clouds=p.clouds;
   }
@@ -6462,6 +6462,10 @@ function cad3dGroundColor(){
  var st=CAD3D_SKETCH_PRESETS[renderStyle];
  if(environmentSettings.customGround)return environmentSettings.ground;
  return st?'#'+st.ground.toString(16).padStart(6,'0'):cad3dEnvironmentTheme().ground;
+}
+function cad3dGroundMaterialColor(){
+ var hex=cad3dGroundColor().replace('#',''),value=parseInt(hex,16),factor=.24;
+ return '#'+[16,8,0].map(function(shift){return Math.round(((value>>shift)&255)*factor).toString(16).padStart(2,'0');}).join('');
 }
 function cad3dGridColor(){var st=CAD3D_SKETCH_PRESETS[renderStyle];return st?('#'+st.edge.toString(16).padStart(6,'0')):cad3dEnvironmentTheme().grid;}
 function cad3dGridAxisColor(){return cad3dEnvironmentTheme().axis;}
@@ -6514,17 +6518,14 @@ function apply3DEnvironment(){
   }
   scene.background=cloudTexture&&on?cloudTexture:new T.Color(sky);
  }
- if(gridHelper&&Array.isArray(gridHelper.material)){
+ if(typeof gridHelper!=='undefined'&&gridHelper&&Array.isArray(gridHelper.material)){
   gridHelper.material[0].color.set(cad3dGridAxisColor());
   gridHelper.material[1].color.set(cad3dGridColor());
  }
  if(sunGround){
-  sunGround.material.color.set(cad3dGroundColor());
+  sunGround.material.color.set(cad3dGroundMaterialColor());
   sunGround.visible=environmentSettings.showGround&&!['hidden','wire2d','wire3d'].includes(renderStyle);
- }
- if(sunShadowGround){
-  sunShadowGround.visible=environmentSettings.showGround&&sunSettings.enabled&&sunSettings.onGround&&!['hidden','wire2d','wire3d'].includes(renderStyle);
-  sunShadowGround.receiveShadow=true;
+  sunGround.receiveShadow=sunSettings.enabled&&sunSettings.onGround;
  }
  if(fallbackCanvas)fallbackDraw();
 }
@@ -7149,11 +7150,9 @@ function init(){
  cad3dLightsUpdateScene();
  // The grid is lines, not a shadow receiver. Keep visual ground separate from editable model.
  sunGround=new T.Mesh(new T.PlaneGeometry(2000,2000),
-  new T.MeshBasicMaterial({color:MODEL_GROUND,side:T.DoubleSide,toneMapped:false}));
- sunGround.position.z=-.03;sunGround.receiveShadow=false;sunGround.castShadow=false;
+  new T.MeshStandardMaterial({color:MODEL_GROUND,roughness:.98,metalness:0,side:T.DoubleSide}));
+ sunGround.position.z=-.03;sunGround.receiveShadow=true;sunGround.castShadow=false;
  sunGround.renderOrder=0;scene.add(sunGround);
- sunShadowGround=new T.Mesh(new T.PlaneGeometry(2000,2000),new T.ShadowMaterial({color:0x000000,opacity:.22}));
- sunShadowGround.position.z=-.028;sunShadowGround.receiveShadow=true;sunShadowGround.castShadow=false;sunShadowGround.renderOrder=1;scene.add(sunShadowGround);
  gridHelper=new T.GridHelper(60,60,new T.Color(cad3dGridAxisColor()),new T.Color(cad3dGridColor()));gridHelper.rotation.x=Math.PI/2;scene.add(gridHelper);
  axesHelper=new T.AxesHelper(2);scene.add(axesHelper);
  modelRoot=new T.Group();scene.add(modelRoot);raycaster=new T.Raycaster();
