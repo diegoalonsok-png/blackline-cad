@@ -13,6 +13,13 @@ from ifcopenshell.util.element import get_psets
 wall=next(w for w in f.by_type("IfcWall") if w.Name=="South reference wall")
 q=get_psets(wall,qtos_only=True).get("Qto_WallBaseQuantities",{})
 assert math.isclose(q["NetVolume"],3.708,abs_tol=1e-6),q
+curved=next(w for w in f.by_type("IfcWall") if w.Name=="Upper south wall")
+cq=get_psets(curved,qtos_only=True).get("Qto_WallBaseQuantities",{})
+curved_area=3*1.4*96*math.sin(2*math.pi/96)/8
+assert math.isclose(cq["NetVolume"],(24-curved_area)*.2,abs_tol=1e-6),cq
+void=curved.HasOpenings[0].RelatedOpeningElement
+profile=void.Representation.Representations[0].Items[0].SweptArea
+assert profile.is_a("IfcArbitraryClosedProfileDef"),profile.is_a()
 settings=ifcopenshell.geom.settings()
 errors=[]
 for e in f.by_type("IfcElement"):
@@ -32,7 +39,7 @@ for name in ["daylight","overcast","warm","blue-hour","graphite","watercolor"]:
         assert max(stat.stddev)>5, (name,"flat image")
         renders.append({"name":name,"pixels":list(im.size),"channelStdDev":stat.stddev,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()})
 assert len({r["sha256"] for r in renders})==6
-report={"schema":f.schema,"counts":counts,"referenceWall":q,"geometryErrors":errors,"schemaErrors":len(schema_errors),"renders":renders,"limitations":"Image statistics detect blank/duplicate output, not visual quality or photorealism. Manual visual assessment required."}
+report={"schema":f.schema,"counts":counts,"referenceWall":q,"curvedWall":cq,"geometryErrors":errors,"schemaErrors":len(schema_errors),"renders":renders,"limitations":"Image statistics detect blank/duplicate output, not visual quality or photorealism. Manual visual assessment required."}
 (root/"independent-report.json").write_text(json.dumps(report,indent=2,default=str))
 print(json.dumps(report,default=str))
 assert not errors,errors

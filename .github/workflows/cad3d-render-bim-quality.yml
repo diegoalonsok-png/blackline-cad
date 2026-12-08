@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'cad3d-lab.js'
       - 'scripts/qa-render-bim-browser.cjs'
       - 'scripts/qa-render-bim-independent.py'
       - 'examples/qa-bim-render-house.3djson'

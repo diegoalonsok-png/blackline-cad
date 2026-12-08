@@ -236,8 +236,8 @@
           "w": 3,
           "h": 1.4,
           "sill": 0.9,
-          "styleId": "",
-          "operation": "hinged",
+          "styleId": "bl-curved-oval-fixed-black",
+          "operation": "fixed",
           "leaves": 1,
           "hinge": "left"
         }

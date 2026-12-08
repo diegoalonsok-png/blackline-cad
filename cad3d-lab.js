@@ -4576,18 +4576,19 @@ var cad3dSketchCleanCapture=false;
 // with no persistent changes to geometry, materials, sunlight settings or the CAD model.
 var cad3dPresentationSource=null,cad3dPresentationEnhanced=false;
 const CAD3D_PRESENTATION_STATES={
- presentation:{label:'Estudio',bg:0x9ba5ad,key:[2.1,2,1.85],fill:[.85,1.02,1.22],rim:[1.05,1.12,1.2],ambient:.52,fillScale:.58,exposure:.92},
- 'presentation-daylight':{label:'Luz diurna',bg:0xb7c9dc,key:[2.6,2.5,2.3],fill:[1.1,1.4,1.8],rim:[1.2,1.4,1.6],ambient:.65,fillScale:.65,exposure:1},
- 'presentation-overcast':{label:'Cielo cubierto',bg:0xc7cbd0,key:[1.5,1.55,1.6],fill:[1.3,1.4,1.5],rim:[1.4,1.45,1.5],ambient:.85,fillScale:.85,exposure:1.05},
- 'presentation-warm':{label:'Luz cálida',bg:0xc6a58d,key:[3,1.9,1.05],fill:[.65,.85,1.25],rim:[1.5,1.05,.7],ambient:.45,fillScale:.45,exposure:.9},
- 'presentation-blue':{label:'Hora azul',bg:0x657a9b,key:[.7,.95,1.7],fill:[.4,.6,1.1],rim:[1.4,.85,.45],ambient:.4,fillScale:.4,exposure:.8},
- 'presentation-interior':{label:'Interior cálido',bg:0x9b9183,key:[2.4,1.8,1.25],fill:[1.1,1,.85],rim:[1.7,1.35,.95],ambient:.7,fillScale:.6,exposure:1.02}
+ presentation:{label:'Estudio',bg:0x9ba5ad,key:[2.1,2,1.85],fill:[.85,1.02,1.22],rim:[1.05,1.12,1.2],ambient:.52,fillScale:.58,exposure:.92,sunScale:.85,sunRGB:[1,.94,.83]},
+ 'presentation-daylight':{label:'Luz diurna',bg:0xb7c9dc,key:[2.6,2.5,2.3],fill:[1.1,1.4,1.8],rim:[1.2,1.4,1.6],ambient:.65,fillScale:.65,exposure:1,sunScale:1,sunRGB:[1,.97,.9]},
+ 'presentation-overcast':{label:'Cielo cubierto',bg:0xc7cbd0,key:[1.5,1.55,1.6],fill:[1.3,1.4,1.5],rim:[1.4,1.45,1.5],ambient:.85,fillScale:.85,exposure:1.05,sunScale:.30,sunRGB:[.88,.93,1]},
+ 'presentation-warm':{label:'Luz cálida',bg:0xc6a58d,key:[3,1.9,1.05],fill:[.65,.85,1.25],rim:[1.5,1.05,.7],ambient:.45,fillScale:.45,exposure:.9,sunScale:.8,sunRGB:[1,.67,.38]},
+ 'presentation-blue':{label:'Hora azul',bg:0x657a9b,key:[.7,.95,1.7],fill:[.4,.6,1.1],rim:[1.4,.85,.45],ambient:.4,fillScale:.4,exposure:.8,sunScale:.15,sunRGB:[.46,.65,1]},
+ 'presentation-interior':{label:'Interior cálido',bg:0x9b9183,key:[2.4,1.8,1.25],fill:[1.1,1,.85],rim:[1.7,1.35,.95],ambient:.7,fillScale:.6,exposure:1.02,sunScale:.35,sunRGB:[1,.82,.62]}
 };
 function cad3dPresentationState(panel){const v=panel?.querySelector('[data-sketch-direct-mode]')?.value;return Object.hasOwn(CAD3D_PRESENTATION_STATES,v)?CAD3D_PRESENTATION_STATES[v]:null;}
 function cad3dPresentationMode(panel){return !!cad3dPresentationState(panel);}
 function cad3dWithPresentationLight(draw,preset=CAD3D_PRESENTATION_STATES.presentation){
  if(!renderer||!scene||!T?.PMREMGenerator)return false;
- var oldEnvironment=scene.environment,oldExposure=renderer.toneMappingExposure;
+ var oldEnvironment=scene.environment,oldBackground=scene.background,oldExposure=renderer.toneMappingExposure;
+ var keyLight=typeof sunLight!=='undefined'?sunLight:null,oldKey=keyLight?.intensity,oldKeyColor=keyLight?.color?.clone?.();
  var oldAmbient=sunAmbient?.intensity,oldFill=sunFill?.intensity;
  var generator=null,environment=null,geometry=null,materials=[];
  try{
@@ -4604,6 +4605,9 @@ function cad3dWithPresentationLight(draw,preset=CAD3D_PRESENTATION_STATES.presen
   generator=new T.PMREMGenerator(renderer);environment=generator.fromScene(rig,.04,.1,30);
   if(!environment?.texture)return false;
   scene.environment=environment.texture;
+  // Presentation sky and direct key are temporary; keep the authored viewport intact.
+  scene.background=new T.Color(preset.bg);
+  if(keyLight){keyLight.intensity=oldKey*(preset.sunScale??1);if(preset.sunRGB&&oldKeyColor)keyLight.color.setRGB(...preset.sunRGB);}
   // Reduce flat fill and retain direct sun and authored material maps.
   if(sunAmbient)sunAmbient.intensity=oldAmbient*preset.ambient;
   if(sunFill)sunFill.intensity=oldFill*preset.fillScale;
@@ -4611,7 +4615,8 @@ function cad3dWithPresentationLight(draw,preset=CAD3D_PRESENTATION_STATES.presen
   draw();return true;
  }catch(err){text('Presentación: iluminación ambiental no disponible · '+String(err?.message||err));return false;}
  finally{
-  scene.environment=oldEnvironment;renderer.toneMappingExposure=oldExposure;
+  scene.environment=oldEnvironment;scene.background=oldBackground;renderer.toneMappingExposure=oldExposure;
+  if(keyLight){keyLight.intensity=oldKey;if(oldKeyColor)keyLight.color.copy(oldKeyColor);}
   if(sunAmbient)sunAmbient.intensity=oldAmbient;
   if(sunFill)sunFill.intensity=oldFill;
   environment?.dispose();generator?.dispose();geometry?.dispose();materials.forEach(m=>m.dispose());
@@ -5251,7 +5256,9 @@ function cad3dSketchProcess(fullResolution,outputCanvas){
   cad3dDirectRender(panel,source,directStyle);return;
  }
  var exportMode=fullResolution===true;
- if(cad3dStudioActive(panel)&&cad3dStudioGBuffer&&cad3dStudioProcess(panel,source,exportMode,outputCanvas))return;
+ if(cad3dStudioActive(panel)&&cad3dStudioGBuffer&&cad3dStudioProcess(panel,source,exportMode,outputCanvas)){
+  var studioLabel=panel.querySelector('.cad3dSketchCompare>div:last-child strong');if(studioLabel)studioLabel.textContent='Render artístico · pases geométricos';return true;
+ }
  var processing=source;
  var downscale=exportMode?1:Math.min(1,680/source.width,440/source.height);
  if(downscale<1){
@@ -5266,7 +5273,8 @@ function cad3dSketchProcess(fullResolution,outputCanvas){
  var w=processing.width,h=processing.height;
  out.width=w;out.height=h;
  var ctx=out.getContext('2d',{willReadFrequently:true});
- if(!ctx)return;
+ if(!ctx)return false;
+ var classicLabel=panel.querySelector('.cad3dSketchCompare>div:last-child strong');if(classicLabel)classicLabel.textContent=cad3dStudioActive(panel)?'Croquis NPR · alternativa sin pases geométricos':'Croquis · pasadas NPR';
  var src=processing.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h);
  if(panel.querySelector('[data-sketch-setting="passes"]')?.checked){
   cad3dSketchRenderPasses(panel,ctx,src,w,h);return;
@@ -12682,9 +12690,18 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
   for(const o of w.openings||[]){
    const ox=w.w/2+o.offset-o.w/2,oz=o.sill||0;if(!(o.w>.01&&o.h>.01))continue;
    const opl=place(pl,[ox,0,oz],null);
-   const vb=extrude(rect(o.w/2,0,o.w,w.d+.2),null,o.h);
+   const curved=o.kind==='window'&&/^bl-curved-(?:round|oval)-/.test(o.styleId||'');
+   let vb,apertureArea=o.w*o.h;
+   if(curved){
+    const points=Array.from({length:96},(_,i)=>{const a=2*Math.PI*i/96;return [o.w/2*Math.cos(a),o.h/2*Math.sin(a)]});
+    const profile=add('IFCARBITRARYCLOSEDPROFILEDEF',".AREA.,$,"+poly2(points));
+    // Local profile axes +X/+Z, extrusion along -Y through the wall.
+    const pos=add('IFCAXIS2PLACEMENT3D',pt3([o.w/2,w.d/2+.1,o.h/2])+','+dir3([0,-1,0])+','+X);
+    vb=add('IFCEXTRUDEDAREASOLID',profile+','+pos+','+Z+','+num(w.d+.2));
+    apertureArea=polyArea(points);
+   }else vb=extrude(rect(o.w/2,0,o.w,w.d+.2),null,o.h);
    const op=add('IFCOPENINGELEMENT',guid()+",$,'Hueco',$,$,"+opl+','+shape([bodyRep([vb],'SweptSolid')])+',$,.OPENING.');
-   add('IFCRELVOIDSELEMENT',guid()+',$,$,$,'+wall+','+op);report.openings++;openArea+=o.w*o.h;
+   add('IFCRELVOIDSELEMENT',guid()+',$,$,$,'+wall+','+op);report.openings++;openArea+=apertureArea;
    if(o.kind!=='door'&&o.kind!=='window')continue;
    const ow=[sx+c*ox,sy+s*ox,(w.z||0)+oz],toLocal=p=>{const dx=p[0]-ow[0],dy=p[1]-ow[1];return [dx*c+dy*s,-dx*s+dy*c,p[2]-ow[2]];};
    const items=mesh(o.parts||[],toLocal);
@@ -12697,7 +12714,7 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
     pset(el,'Pset_DoorCommon',{Reference:o.styleId});qto(el,'Qto_DoorBaseQuantities',{Width:o.w,Height:o.h,Area:o.w*o.h});report.doors++;
    }else{
     el=add('IFCWINDOW',guid()+',$,'+str(name)+',$,'+str(o.styleId||'Ventana')+','+fpl+','+rep+','+str(o.id)+','+num(o.h)+','+num(o.w)+',.WINDOW.,.'+(WIN_PART[Math.min(3,o.leaves||1)]||'NOTDEFINED')+'.,$');
-    pset(el,'Pset_WindowCommon',{Reference:o.styleId});qto(el,'Qto_WindowBaseQuantities',{Width:o.w,Height:o.h,Area:o.w*o.h});report.windows++;
+    pset(el,'Pset_WindowCommon',{Reference:o.styleId});qto(el,'Qto_WindowBaseQuantities',{Width:o.w,Height:o.h,Area:apertureArea});report.windows++;
    }
    add('IFCRELFILLSELEMENT',guid()+',$,$,$,'+op+','+el);contain(w.level,el);
    if(o.material)add('IFCRELASSOCIATESMATERIAL',guid()+',$,$,$,('+el+'),'+material(o.material));

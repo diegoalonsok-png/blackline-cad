@@ -32,6 +32,7 @@ const report={commit:process.env.GITHUB_SHA||null,fixture:'examples/qa-bim-rende
   await page.waitForFunction(()=>{const p=document.querySelector('.cad3dSketchCapturePreview'),d=document.querySelector('.cad3dSketchDownload');return p?.width>100&&p?.height>100&&!d?.disabled},{},{timeout:60000});
   const label=await panel.locator('.cad3dSketchCompare>div:last-child strong').innerText();
   if(engine.startsWith('presentation')&&/captura original/.test(label))throw Error('Presentation light unavailable: '+label);
+  if(engine==='legacy'&&!/pases geométricos/.test(label))throw Error('Geometric studio unavailable: '+label);
   await download(()=>panel.locator('.cad3dSketchDownload').click(),name+'.png');
   report.captures.push({name,mode:engine,style,label,elapsedMs:Date.now()-before});
  }
