@@ -39,3 +39,6 @@ Source: https://github.com/diegoalonsok-png/blackline-cad/actions/runs/479664439
 | 100000 | 66.7 | 62.6 | 318.7 | 551.4 | no |
 
 All three retained entity counts and metre units with zero parse warnings or page errors. This is not geometric equivalence. Next revision removes primitive culling allocation while preserving conservative bounds, adds error logging and calls plot configuration through the CAD core. 20,000 deterministic equivalence checks passed against prior culling implementation. New measurements pending. Undo history reference accounting was independently corrected in ca4b09c25cfcd9890a5cdf8ec21f689ecaa433f6.
+
+## Primitive path rendering follow-up
+Eliminate temporary screen point allocations in line, rectangle, circle, ellipse, arc and polyline drawing. Keep dimension path unchanged, preserve drawing order and existing subpixel display-only simplification. Compared 14,000 deterministic mixed primitive traces to the previous implementation with identical Canvas call sequences. Cache version advanced for the culling module. Browser performance measurements after this change are pending.

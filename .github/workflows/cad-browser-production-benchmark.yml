@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/benchmark-browser-production.cjs'
+      - 'cad-performance.js'
+      - 'tests/trace-path-performance.test.cjs'
       - '.github/workflows/cad-browser-production-benchmark.yml'
       - 'scripts/verify-production-pdf-scale.py'
 permissions:

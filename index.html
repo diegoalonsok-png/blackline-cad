@@ -2759,11 +2759,24 @@ function drawSnapMarker(){
  ctx.fill();ctx.stroke();ctx.restore();
 }
 function arcSweep(a0,a1){let delta=((a1-a0)%TAU+TAU)%TAU;return delta<1e-8?TAU:delta}
-function tracePath(e,c=ctx){const s=screen;let a,b,d;switch(e.type){case 'line':a=s(e.a);b=s(e.b);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);break;case 'polyline':{if(!e.pts?.length)break;const pts=e.pts,n=pts.length;a=s(pts[0]);c.moveTo(a.x,a.y);
- // Sólo en pantalla: vértices a menos de medio píxel del último trazado se omiten (la geometría no cambia).
- if(n>6){let lx=a.x,ly=a.y;for(let i=1;i<n;i++){b=s(pts[i]);const dx=b.x-lx,dy=b.y-ly;if(i===n-1||dx*dx+dy*dy>=.25){c.lineTo(b.x,b.y);lx=b.x;ly=b.y}}}
- else for(let i=1;i<n;i++){b=s(pts[i]);c.lineTo(b.x,b.y)}
- if(e.closed)c.closePath();break;}case 'rect':a=s(e.a);b=s(e.b);c.rect(a.x,a.y,b.x-a.x,b.y-a.y);break;case 'circle':a=s(e.c);c.moveTo(a.x+e.r*state.view.scale,a.y);c.arc(a.x,a.y,Math.abs(e.r*state.view.scale),0,TAU);break;case 'ellipse':{a=s(e.c);const rx=Math.abs(e.rx*state.view.scale),rr=-(e.rotation||0);c.moveTo(a.x+rx*Math.cos(rr),a.y+rx*Math.sin(rr));c.ellipse(a.x,a.y,rx,Math.abs(e.ry*state.view.scale),rr,0,TAU);break;}case 'arc':{a=s(e.c);const R=Math.abs(e.r*state.view.scale);c.moveTo(a.x+R*Math.cos(-e.a0),a.y+R*Math.sin(-e.a0));c.arc(a.x,a.y,R,-e.a0,-(e.a0+arcSweep(e.a0,e.a1)),true);break;}case 'dimension':a=s(e.a);b=s(e.b);d=s(e.p);let vx=e.b.x-e.a.x,vy=e.b.y-e.a.y,L=Math.hypot(vx,vy)||1;let nx=-vy/L,ny=vx/L,off=(e.p.x-e.a.x)*nx+(e.p.y-e.a.y)*ny;let p1=s(add(e.a,P(nx*off,ny*off))),p2=s(add(e.b,P(nx*off,ny*off)));c.moveTo(a.x,a.y);c.lineTo(p1.x,p1.y);c.moveTo(b.x,b.y);c.lineTo(p2.x,p2.y);c.moveTo(p1.x,p1.y);c.lineTo(p2.x,p2.y);break;}}
+function tracePath(e,c=ctx){
+ // Screen-space primitive tracing: no temporary point objects in the hot path.
+ // Keep identical coordinate arithmetic, stroke widths and subpixel simplification.
+ const {scale:k,ox,oy}=state.view,s=screen;let a,b,d;
+ switch(e.type){
+ case 'line':c.moveTo(ox+e.a.x*k,oy-e.a.y*k);c.lineTo(ox+e.b.x*k,oy-e.b.y*k);break;
+ case 'polyline':{
+  if(!e.pts?.length)break;const pts=e.pts,n=pts.length;
+  let lx=ox+pts[0].x*k,ly=oy-pts[0].y*k;c.moveTo(lx,ly);
+  if(n>6){for(let i=1;i<n;i++){const x=ox+pts[i].x*k,y=oy-pts[i].y*k,dx=x-lx,dy=y-ly;if(i===n-1||dx*dx+dy*dy>=.25){c.lineTo(x,y);lx=x;ly=y}}}
+  else for(let i=1;i<n;i++)c.lineTo(ox+pts[i].x*k,oy-pts[i].y*k);
+  if(e.closed)c.closePath();break;
+ }
+ case 'rect':{const x=ox+e.a.x*k,y=oy-e.a.y*k,X=ox+e.b.x*k,Y=oy-e.b.y*k;c.rect(x,y,X-x,Y-y);break;}
+ case 'circle':{const x=ox+e.c.x*k,y=oy-e.c.y*k,r=e.r*k;c.moveTo(x+r,y);c.arc(x,y,Math.abs(r),0,TAU);break;}
+ case 'ellipse':{const x=ox+e.c.x*k,y=oy-e.c.y*k,rx=Math.abs(e.rx*k),rr=-(e.rotation||0);c.moveTo(x+rx*Math.cos(rr),y+rx*Math.sin(rr));c.ellipse(x,y,rx,Math.abs(e.ry*k),rr,0,TAU);break;}
+ case 'arc':{const x=ox+e.c.x*k,y=oy-e.c.y*k,R=Math.abs(e.r*k);c.moveTo(x+R*Math.cos(-e.a0),y+R*Math.sin(-e.a0));c.arc(x,y,R,-e.a0,-(e.a0+arcSweep(e.a0,e.a1)),true);break;}
+ case 'dimension':a=s(e.a);b=s(e.b);d=s(e.p);let vx=e.b.x-e.a.x,vy=e.b.y-e.a.y,L=Math.hypot(vx,vy)||1;let nx=-vy/L,ny=vx/L,off=(e.p.x-e.a.x)*nx+(e.p.y-e.a.y)*ny;let p1=s(add(e.a,P(nx*off,ny*off))),p2=s(add(e.b,P(nx*off,ny*off)));c.moveTo(a.x,a.y);c.lineTo(p1.x,p1.y);c.moveTo(b.x,b.y);c.lineTo(p2.x,p2.y);c.moveTo(p1.x,p1.y);c.lineTo(p2.x,p2.y);break;}}
 
 let cadDimExtra={arrowType:'tick',color:'',extOffset:0,extBeyond:-1};
 function readDimensionStyle(){
@@ -13705,7 +13718,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script src="cad-wall-join.js?v=20261203-join-v3"></script>
 <script src="cad-wall-grip.js?v=20261120-1850"></script>
 <script src="cad-hatch-patterns.js?v=20261120-1850"></script>
-<script src="cad-performance.js?v=20261125-spatial-v4"></script>
+<script src="cad-performance.js?v=20261207-culling-v5"></script>
 <script src="assets/cad-calcopy-assist.js?v=20261126-walljoin1"></script><script src="assets/cad-pdf-import.js?v=20261127-calcopy-curated1"></script><script src="cad-plan.js?v=20261126-sin-marca"></script><script src="cad-cloud.js?v=20261127-comentarios1"></script>
 <script src="assets/cad2d-arq-generators.js?v=20261124-industrial-v1"></script><script src="assets/cad2d-doc-blocks.js?v=20261123-user-dxf-complete"></script><script src="cad-dk-demand.js?v=20261124-demand-complete-v1"></script>
 <script src="assets/cad2d-dk-blocks.js?v=20261124-demand-complete-v1"></script>

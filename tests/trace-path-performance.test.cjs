@@ -1,0 +1,9 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const html=fs.readFileSync('index.html','utf8'),a=html.indexOf('function tracePath(e,c=ctx)'),b=html.indexOf('\n\nlet cadDimExtra=',a);
+const state={view:{scale:2,ox:10,oy:20}},P=(x,y)=>({x,y}),screen=p=>P(state.view.ox+p.x*state.view.scale,state.view.oy-p.y*state.view.scale),TAU=2*Math.PI;
+const trace=new Function('state','screen','TAU','arcSweep','P','add','mul',html.slice(a,b)+';return tracePath')(state,screen,TAU,(a,b)=>(b-a+TAU)%TAU,P,(a,b)=>P(a.x+b.x,a.y+b.y),(a,k)=>P(a.x*k,a.y*k));
+function path(e){const o=[],c={};for(const k of ['moveTo','lineTo','rect','arc','ellipse','closePath'])c[k]=(...v)=>o.push([k,...v]);trace(e,c);return o;}
+test('screen primitive coordinates preserve scale, Y inversion and order',()=>{assert.deepEqual(path({type:'line',a:P(1,2),b:P(-3,4)}),[['moveTo',12,16],['lineTo',4,12]]);assert.deepEqual(path({type:'rect',a:P(3,4),b:P(1,2)}),[['rect',16,12,-4,4]]);assert.deepEqual(path({type:'circle',c:P(1,2),r:3}),[['moveTo',18,16],['arc',12,16,6,0,TAU]]);});
+test('short and closed polylines preserve vertices; long ones keep final point',()=>{assert.deepEqual(path({type:'polyline',pts:[P(0,0),P(1,1),P(2,0)],closed:true}),[['moveTo',10,20],['lineTo',12,18],['lineTo',14,20],['closePath']]);const pts=Array.from({length:8},(_,i)=>P(i*.01,0));const p=path({type:'polyline',pts});assert.deepEqual(p,[['moveTo',10,20],['lineTo',10+7*.01*2,20]]);});
+test('arc and rotated ellipse keep correct start and orientation',()=>{assert.deepEqual(path({type:'arc',c:P(0,0),r:2,a0:0,a1:Math.PI/2}),[['moveTo',14,20],['arc',10,20,4,-0,-Math.PI/2,true]]);const o=path({type:'ellipse',c:P(1,1),rx:2,ry:1,rotation:Math.PI/2});assert.deepEqual(o[1],['ellipse',12,18,4,2,-Math.PI/2,0,TAU]);});
