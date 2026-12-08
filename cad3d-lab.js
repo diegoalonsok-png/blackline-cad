@@ -4628,6 +4628,7 @@ function cad3dInvalidateCapture(panel){
  cad3dSketchSource=null;cad3dPresentationSource=null;cad3dPresentationEnhanced=false;
  cad3dStudioGBuffer=null;cad3dStudioPreview=null;
  if(!panel)return;
+ panel.dataset.captureKind='none';
  var dl=panel.querySelector('.cad3dSketchDownload');if(dl)dl.disabled=true;
  for(const selector of ['.cad3dSketchCaptureOriginal','.cad3dSketchCapturePreview']){
   var canvas=panel.querySelector(selector);if(canvas){canvas.width=1;canvas.height=1;}
@@ -4706,7 +4707,7 @@ function cad3dSketchCapture(){
   original.height=Math.max(1,Math.round(h*f));
   original.getContext('2d').drawImage(canvas,0,0,original.width,original.height);
  }
- cad3dSketchProcess();
+ try{cad3dSketchProcess();}catch(err){cad3dInvalidateCapture(panel);text('Error procesando render: '+String(err?.message||err));}
 }
 function cad3dSketchGeometryEdges(ctx,w,h,opts){
  if(!T||!renderer||!camera||!modelRoot)return;
@@ -5246,6 +5247,7 @@ function cad3dSketchProcess(fullResolution,outputCanvas){
   out.width=Math.max(1,Math.round(image.width*f));out.height=Math.max(1,Math.round(image.height*f));
   var ctx=out.getContext('2d');if(!ctx)return false;
   ctx.drawImage(image,0,0,out.width,out.height);
+  panel.dataset.captureKind=cad3dPresentationEnhanced?'presentation':'presentation-fallback';
   var label=panel.querySelector('.cad3dSketchCompare>div:last-child strong');
   if(label)label.textContent=cad3dPresentationEnhanced?'Presentación · '+cad3dPresentationState(panel).label:'Presentación · captura original (sin iluminación ambiental)';
   return true;
@@ -5257,6 +5259,7 @@ function cad3dSketchProcess(fullResolution,outputCanvas){
  }
  var exportMode=fullResolution===true;
  if(cad3dStudioActive(panel)&&cad3dStudioGBuffer&&cad3dStudioProcess(panel,source,exportMode,outputCanvas)){
+  panel.dataset.captureKind='geometry';
   var studioLabel=panel.querySelector('.cad3dSketchCompare>div:last-child strong');if(studioLabel)studioLabel.textContent='Render artístico · pases geométricos';return true;
  }
  var processing=source;
@@ -5274,6 +5277,7 @@ function cad3dSketchProcess(fullResolution,outputCanvas){
  out.width=w;out.height=h;
  var ctx=out.getContext('2d',{willReadFrequently:true});
  if(!ctx)return false;
+ panel.dataset.captureKind=cad3dStudioActive(panel)?'geometry-fallback':'classic';
  var classicLabel=panel.querySelector('.cad3dSketchCompare>div:last-child strong');if(classicLabel)classicLabel.textContent=cad3dStudioActive(panel)?'Croquis NPR · alternativa sin pases geométricos':'Croquis · pasadas NPR';
  var src=processing.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h);
  if(panel.querySelector('[data-sketch-setting="passes"]')?.checked){

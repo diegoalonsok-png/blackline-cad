@@ -31,11 +31,16 @@ const report={commit:process.env.GITHUB_SHA||null,fixture:'examples/qa-bim-rende
   await panel.locator('.cad3dSketchRecapture').click();
   await page.waitForFunction(()=>{const p=document.querySelector('.cad3dSketchCapturePreview'),d=document.querySelector('.cad3dSketchDownload');return p?.width>100&&p?.height>100&&!d?.disabled},{},{timeout:60000});
   const label=await panel.locator('.cad3dSketchCompare>div:last-child strong').innerText();
-  if(engine.startsWith('presentation')&&/captura original/.test(label))throw Error('Presentation light unavailable: '+label);
-  if(engine==='legacy'&&!/pases geométricos/.test(label))throw Error('Geometric studio unavailable: '+label);
+  const kind=await panel.getAttribute('data-capture-kind');
+  assert.equal(kind,engine.startsWith('presentation')?'presentation':'geometry','Wrong actual capture path: '+label);
   await download(()=>panel.locator('.cad3dSketchDownload').click(),name+'.png');
-  report.captures.push({name,mode:engine,style,label,elapsedMs:Date.now()-before});
+  report.captures.push({name,mode:engine,style,label,kind,elapsedMs:Date.now()-before});
  }
- await panel.locator('.cad3dSketchClose').click();await page.screenshot({path:path.join(out,'model-ui.png')});
+ await panel.locator('.cad3dSketchClose').click();
+ await download(async()=>{await cmd.fill('JSON');await cmd.press('Enter')},'after-render.3djson');
+ const after=JSON.parse(fs.readFileSync(path.join(out,'after-render.3djson'),'utf8'));
+ for(const key of ['records','layers','materials','lights','underlay'])assert.deepEqual(after[key],saved[key],'Render changed model '+key);
+ report.modelUnchanged=true;
+ await page.screenshot({path:path.join(out,'model-ui.png')});
  assert.equal(report.errors.length,0,JSON.stringify(report.errors));
 }catch(e){report.failure=String(e.stack||e);console.error(report.failure);process.exitCode=1;}finally{if(browser)await browser.close();server.close();fs.writeFileSync(path.join(out,'browser-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));}})();
