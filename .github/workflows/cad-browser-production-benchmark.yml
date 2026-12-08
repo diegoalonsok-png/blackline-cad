@@ -6,6 +6,7 @@ on:
     paths:
       - 'scripts/benchmark-browser-production.cjs'
       - '.github/workflows/cad-browser-production-benchmark.yml'
+      - 'scripts/verify-production-pdf-scale.py'
 permissions:
   contents: read
 jobs:
@@ -21,8 +22,17 @@ jobs:
       - run: /tmp/cad-benchmark/node_modules/.bin/playwright install --with-deps chromium
       - name: Measure local CAD rendering and DXF exchange
         run: NODE_PATH=/tmp/cad-benchmark/node_modules node scripts/benchmark-browser-production.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pymupdf
+      - name: Independently verify exported vector PDF paper scale
+        run: python scripts/verify-production-pdf-scale.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: cad-browser-performance
-          path: cad-browser-performance.json
+          path: |
+            cad-browser-performance.json
+            cad-scale-1-*.pdf
+            cad-pdf-scale-verification.json

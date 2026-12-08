@@ -17,3 +17,14 @@ Proposed initial acceptance at 5,000 entities: p95 frame interval ≤33.4 ms, p9
 - P1: link evidence and explicit trial terms from existing portal without altering layout or pricing.
 
 Do not upgrade a numerical product rating merely because a test is added. Publish measured results, failures and limitations.
+
+## Baseline measured — 7 December 2026 (Argentina)
+Source: https://github.com/diegoalonsok-png/blackline-cad/actions/runs/47953459147, commit 80a470c37b50ab90854924c385145989b6fcfa12. All three synthetic cases met proposed targets. Values in milliseconds:
+
+| Entities | p95 frame interval | p95 full draw | DXF encode | DXF parse | Entity count retained | Errors |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1000 | 16.7 | 2.4 | 11.6 | 10.3 | 1000 | 0 |
+| 5000 | 16.7 | 5.5 | 17.9 | 33.3 | 5000 | 0 |
+| 10000 | 16.7 | 8.2 | 46.7 | 64.8 | 10000 | 0 |
+
+The extended benchmark adds 25000, 50000 and 100000 mixed primitive entities and a 5 m vector PDF line on A3 at 1:20, 1:50, and 1:100. PDF scale is independently inspected using PyMuPDF (tolerance 0.1 mm in the digital PDF). This is not physical printer validation and does not certify dimensional fidelity of all entities. Extended results pending workflow. No production limits inferred before measurement.
