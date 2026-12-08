@@ -1,0 +1,40 @@
+'use strict';
+const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),out=path.join(root,'qa-render-bim');fs.mkdirSync(out,{recursive:true});
+const mime={'.html':'text/html','.js':'application/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.wasm':'application/wasm','.woff2':'font/woff2'};
+const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname));if(!file.startsWith(root+path.sep))return res.writeHead(403).end();fs.readFile(file,(e,b)=>{if(e)return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');res.end(b);});});
+const report={commit:process.env.GITHUB_SHA||null,fixture:'examples/qa-bim-render-house.3djson',captures:[],errors:[]};
+(async()=>{let browser;try{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+ report.browser=browser.version();const page=await browser.newPage({viewport:{width:1600,height:1000},acceptDownloads:true});
+ page.on('pageerror',e=>report.errors.push(e.message));page.on('dialog',d=>d.accept());
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?mode=3d',{waitUntil:'load',timeout:90000});
+ await page.waitForFunction(()=>window.BlacklineCAD3D?.enabled&&document.querySelector('#cad3dLab .view canvas'),{},{timeout:60000});
+ const lab=page.locator('#cad3dLab'),status=lab.locator('.cad3dStatus');
+ await lab.locator('.fileInput').setInputFiles(path.join(root,'examples/qa-bim-render-house.3djson'));
+ await page.waitForFunction(()=>/12 objetos 3D cargados/.test(document.querySelector('#cad3dLab .cad3dStatus')?.textContent||''),{},{timeout:60000});
+ const cmd=lab.locator('#cad3dCommand');await cmd.fill('ZOOMEXTENTS');await cmd.press('Enter');
+ await page.waitForTimeout(800);
+ async function download(trigger,file){const p=page.waitForEvent('download',{timeout:90000});await trigger();const d=await p;await d.saveAs(path.join(out,file));}
+ await download(async()=>{await cmd.fill('IFCOUT');await cmd.press('Enter')},'house.ifc');
+ await download(async()=>{await cmd.fill('JSON');await cmd.press('Enter')},'roundtrip.3djson');
+ const saved=JSON.parse(fs.readFileSync(path.join(out,'roundtrip.3djson'),'utf8'));assert.equal(saved.records.length,12);assert.equal(saved.records.filter(r=>r.type==='wall').length,8);assert.equal(saved.records.flatMap(r=>r.openings||[]).length,6);
+ report.native={records:saved.records.length,walls:8,openings:6,levels:[...new Set(saved.records.map(r=>r.bimLevel?.name))]};
+ // Use real exported PNGs, not an AI-generated illustration or a mocked renderer.
+ await lab.locator('.cad3dRenderSketchLaunch').click();
+ const panel=lab.locator('.cad3dSketchCapturePanel');
+ const mode=panel.locator('[data-sketch-direct-mode]'),preset=panel.locator('[data-sketch-preset]');
+ await panel.locator('.cad3dSketchOutputFormat').selectOption('png');
+ for(const [name,engine,style] of [['daylight','presentation-daylight',null],['overcast','presentation-overcast',null],['warm','presentation-warm',null],['blue-hour','presentation-blue',null],['graphite','legacy','studio:estudio'],['watercolor','legacy','studio:acuarela']]){
+  const before=Date.now();await mode.selectOption(engine);if(style)await preset.selectOption(style);
+  await panel.locator('.cad3dSketchRecapture').click();
+  await page.waitForFunction(()=>{const p=document.querySelector('.cad3dSketchCapturePreview'),d=document.querySelector('.cad3dSketchDownload');return p?.width>100&&p?.height>100&&!d?.disabled},{},{timeout:60000});
+  const label=await panel.locator('.cad3dSketchCompare>div:last-child strong').innerText();
+  if(engine.startsWith('presentation')&&/captura original/.test(label))throw Error('Presentation light unavailable: '+label);
+  await download(()=>panel.locator('.cad3dSketchDownload').click(),name+'.png');
+  report.captures.push({name,mode:engine,style,label,elapsedMs:Date.now()-before});
+ }
+ await panel.locator('.cad3dSketchClose').click();await page.screenshot({path:path.join(out,'model-ui.png')});
+ assert.equal(report.errors.length,0,JSON.stringify(report.errors));
+}catch(e){report.failure=String(e.stack||e);console.error(report.failure);process.exitCode=1;}finally{if(browser)await browser.close();server.close();fs.writeFileSync(path.join(out,'browser-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));}})();

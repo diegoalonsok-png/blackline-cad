@@ -1,0 +1,36 @@
+name: CAD3D BIM and render visual quality pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/qa-render-bim-browser.cjs'
+      - 'scripts/qa-render-bim-independent.py'
+      - 'examples/qa-bim-render-house.3djson'
+      - '.github/workflows/cad3d-render-bim-quality.yml'
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --prefix /tmp/cad-render-bim playwright
+      - run: /tmp/cad-render-bim/node_modules/.bin/playwright install --with-deps chromium
+      - run: pip install ifcopenshell pillow
+      - name: Render native BIM fixture in actual browser
+        run: NODE_PATH=/tmp/cad-render-bim/node_modules node scripts/qa-render-bim-browser.cjs
+      - name: Independently validate IFC4 geometry and exported PNGs
+        run: python scripts/qa-render-bim-independent.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cad-render-bim-pilot
+          path: qa-render-bim/

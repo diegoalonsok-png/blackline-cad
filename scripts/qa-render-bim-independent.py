@@ -1,0 +1,39 @@
+import json, pathlib, hashlib, math, sys
+from PIL import Image, ImageStat
+import ifcopenshell, ifcopenshell.geom, ifcopenshell.validate
+root=pathlib.Path("qa-render-bim")
+f=ifcopenshell.open(str(root/"house.ifc"))
+assert f.schema=="IFC4", f.schema
+expected={"IfcWall":8,"IfcDoor":1,"IfcWindow":5,"IfcOpeningElement":6,"IfcBuildingStorey":2,"IfcColumn":1}
+counts={k:len(f.by_type(k)) for k in expected}
+assert counts==expected,(counts,expected)
+assert len(f.by_type("IfcRelVoidsElement"))==6
+assert len(f.by_type("IfcRelFillsElement"))==6
+from ifcopenshell.util.element import get_psets
+wall=next(w for w in f.by_type("IfcWall") if w.Name=="South reference wall")
+q=get_psets(wall,qtos_only=True).get("Qto_WallBaseQuantities",{})
+assert math.isclose(q["NetVolume"],3.708,abs_tol=1e-6),q
+settings=ifcopenshell.geom.settings()
+errors=[]
+for e in f.by_type("IfcElement"):
+    if e.is_a("IfcOpeningElement"): continue
+    try: ifcopenshell.geom.create_shape(settings,e)
+    except Exception as exc: errors.append({"id":e.id(),"class":e.is_a(),"error":str(exc)})
+logger=ifcopenshell.validate.json_logger()
+ifcopenshell.validate.validate(f,logger)
+schema_errors=[x for x in logger.statements if x.get("level")=="error"]
+renders=[]
+for name in ["daylight","overcast","warm","blue-hour","graphite","watercolor"]:
+    p=root/(name+".png")
+    with Image.open(p) as im:
+        im=im.convert("RGB")
+        stat=ImageStat.Stat(im)
+        assert min(im.size)>=100
+        assert max(stat.stddev)>5, (name,"flat image")
+        renders.append({"name":name,"pixels":list(im.size),"channelStdDev":stat.stddev,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()})
+assert len({r["sha256"] for r in renders})==6
+report={"schema":f.schema,"counts":counts,"referenceWall":q,"geometryErrors":errors,"schemaErrors":len(schema_errors),"renders":renders,"limitations":"Image statistics detect blank/duplicate output, not visual quality or photorealism. Manual visual assessment required."}
+(root/"independent-report.json").write_text(json.dumps(report,indent=2,default=str))
+print(json.dumps(report,default=str))
+assert not errors,errors
+assert not schema_errors, schema_errors[:3]
