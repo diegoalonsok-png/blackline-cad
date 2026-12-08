@@ -41,3 +41,8 @@ else{
 }
 fs.writeFileSync(file,html);
 console.log('manual-comandos.html: '+commands.length+' comandos, '+shortcuts.length+' atajos');
+
+// Rebuild the English reference from the same inventory; changed descriptions are flagged for translation review.
+const enFile=path.join(root,'cad-command-reference.html');
+const {render}=require('./build-command-reference-en.cjs');
+fs.writeFileSync(enFile,render(fs.readFileSync(enFile,'utf8'),commands,shortcuts,require(path.join(root,'assets/cad-command-reference-en.json'))));

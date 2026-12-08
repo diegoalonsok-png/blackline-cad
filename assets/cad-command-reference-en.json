@@ -1,0 +1,1375 @@
+{
+  "descriptions": {
+    "ACTUALIZARCORTES": {
+      "source": "Regenera en su lugar los cortes y la planilla de aberturas que vinieron del 3D con el modelo actual; con «Cortes vivos» se actualizan solos.",
+      "en": "Regenerates sections and the opening schedule from the current 3D model in place; Live sections update automatically."
+    },
+    "ADDTOMYBLOCKS": {
+      "source": "Guarda la selección en «Mis bloques».",
+      "en": "Saves the selection to My blocks."
+    },
+    "AECDIMADD": {
+      "source": "Cotas automáticas de objetos de arquitectura.",
+      "en": "Automatic dimensions for architectural objects."
+    },
+    "AECSCHEDULEADD": {
+      "source": "Inserta una planilla de objetos de arquitectura.",
+      "en": "Inserts an architectural object schedule."
+    },
+    "ALIGN": {
+      "source": "Alinea objetos por dos pares de puntos sin escalar.",
+      "en": "Aligns objects using two point pairs without scaling."
+    },
+    "ALINEARTEXTO": {
+      "source": "Alinea textos a la izquierda, centro o derecha con interlineado igual.",
+      "en": "Aligns text left, centre or right with equal line spacing."
+    },
+    "ANGLE": {
+      "source": "Mide el ángulo entre dos líneas.",
+      "en": "Measures the angle between two lines."
+    },
+    "ARC": {
+      "source": "Arco por tres puntos o por centro y extremos.",
+      "en": "Arc through three points or by centre and endpoints."
+    },
+    "AREA": {
+      "source": "Área y perímetro de un polígono cerrado o seleccionado.",
+      "en": "Area and perimeter of a closed or selected polygon."
+    },
+    "ARQAI": {
+      "source": "Asistente de arquitectura con inteligencia artificial.",
+      "en": "AI-powered architectural assistant."
+    },
+    "ARQASSIST": {
+      "source": "Asistente de arquitectura: describe una planta o un ambiente y propone variantes con bloques reales.",
+      "en": "Architectural assistant: describe a plan or room and get variants with real blocks."
+    },
+    "ARQPARAM": {
+      "source": "Cambia las medidas de un bloque arquitectónico paramétrico.",
+      "en": "Changes the dimensions of a parametric architectural block."
+    },
+    "ARQPOCHE": {
+      "source": "Rellena (poché) el espesor de los muros.",
+      "en": "Fills wall thickness with poche."
+    },
+    "ARQVALIDATE": {
+      "source": "Inspecciona la planta: uniones de muros, aberturas, locales y errores frecuentes.",
+      "en": "Checks wall joins, openings, rooms and common plan errors."
+    },
+    "ARRAY": {
+      "source": "Matriz rectangular de copias.",
+      "en": "Rectangular array of copies."
+    },
+    "ARRAYPATH": {
+      "source": "Copias distribuidas a lo largo de un recorrido.",
+      "en": "Copies distributed along a path."
+    },
+    "ARRAYPOLAR": {
+      "source": "Matriz polar alrededor de un centro.",
+      "en": "Polar array around a centre."
+    },
+    "ARRAYRECT": {
+      "source": "Matriz rectangular con filas y columnas.",
+      "en": "Rectangular array with rows and columns."
+    },
+    "ATTDEF": {
+      "source": "Define un atributo de bloque: etiqueta, mensaje y valor por defecto.",
+      "en": "Defines a block attribute: tag, prompt and default."
+    },
+    "ATTEDIT": {
+      "source": "Edita los valores de los atributos de un bloque.",
+      "en": "Edits block attribute values."
+    },
+    "ATTEXT": {
+      "source": "Exporta todos los atributos de bloques a CSV.",
+      "en": "Exports all block attributes to CSV."
+    },
+    "AUDIT": {
+      "source": "Comprueba la integridad del dibujo.",
+      "en": "Checks drawing integrity."
+    },
+    "BANO": {
+      "source": "Galería de baños y sanitarios.",
+      "en": "Bathroom and sanitary fixture gallery."
+    },
+    "BATCHPLOT": {
+      "source": "Exporta varias láminas a un PDF multipágina.",
+      "en": "Exports multiple layouts to a multipage PDF."
+    },
+    "BEDIT": {
+      "source": "Abre el editor de bloques.",
+      "en": "Opens the block editor."
+    },
+    "BIM": {
+      "source": "Propiedades BIM de muros, aberturas y locales: tipo, material, nivel e identificador.",
+      "en": "BIM properties for walls, openings and rooms: type, material, level and identifier."
+    },
+    "BIM5D": {
+      "source": "Presupuesto: cantidades por precio unitario.",
+      "en": "Cost estimate: quantities multiplied by unit prices."
+    },
+    "BIMAUDIT": {
+      "source": "Revisa datos BIM faltantes o incoherentes.",
+      "en": "Checks missing or inconsistent BIM data."
+    },
+    "BIMCSV": {
+      "source": "Exporta el cómputo BIM a CSV.",
+      "en": "Exports BIM quantities to CSV."
+    },
+    "BIMJSON": {
+      "source": "Exporta los datos BIM a JSON.",
+      "en": "Exports BIM data to JSON."
+    },
+    "BIMLIVE": {
+      "source": "Cómputo actualizado mientras dibujás.",
+      "en": "Updates quantities while drafting."
+    },
+    "BIMLIVETABLE": {
+      "source": "Tabla de cómputo viva insertada en el plano.",
+      "en": "Inserts a live quantity table into the drawing."
+    },
+    "BIMMATERIALS": {
+      "source": "Cantidades por material.",
+      "en": "Quantities by material."
+    },
+    "BIMOPENINGS": {
+      "source": "Listado de puertas y ventanas por tipo.",
+      "en": "Door and window schedule by type."
+    },
+    "BIMSPACES": {
+      "source": "Listado de locales con superficie.",
+      "en": "Room schedule with floor areas."
+    },
+    "BIMSUMMARY": {
+      "source": "Resumen: metros de muro, cantidad de aberturas, superficies.",
+      "en": "Summary of wall lengths, opening counts and areas."
+    },
+    "BLDGSECTIONLINEADD": {
+      "source": "Línea de corte o de alzado del edificio.",
+      "en": "Building section or elevation line."
+    },
+    "BLEND": {
+      "source": "Crea una transición tangencial aproximada como polilínea editable entre extremos de dos líneas o polilíneas rectas abiertas. Conserva los originales.",
+      "en": "Creates an approximate tangent transition as an editable polyline between endpoints of two open straight lines or polylines. Preserves originals."
+    },
+    "BLOCK": {
+      "source": "Crea un bloque reutilizable con la selección.",
+      "en": "Creates a reusable block from the selection."
+    },
+    "BLOQUENUEVO": {
+      "source": "Crea un bloque dinámico nuevo.",
+      "en": "Creates a new dynamic block."
+    },
+    "BLSCRIPT": {
+      "source": "Ejecuta una lista de comandos como macro.",
+      "en": "Runs a command list as a macro."
+    },
+    "BOUNDARY": {
+      "source": "Clic dentro de un área cerrada: crea la polilínea del contorno e informa m² y perímetro.",
+      "en": "Click inside a closed area to create its boundary polyline and report area and perimeter."
+    },
+    "BPARAMLINEAL": {
+      "source": "Agrega un parámetro lineal (estiramiento) a un bloque dinámico.",
+      "en": "Adds a linear stretch parameter to a dynamic block."
+    },
+    "BPARAMMOVER": {
+      "source": "Agrega un parámetro de desplazamiento a un bloque dinámico.",
+      "en": "Adds a movement parameter to a dynamic block."
+    },
+    "BPARAMROTACION": {
+      "source": "Agrega un parámetro de rotación a un bloque dinámico.",
+      "en": "Adds a rotation parameter to a dynamic block."
+    },
+    "BPARAMSIMETRIA": {
+      "source": "Agrega un parámetro de simetría (giro de hoja) a un bloque dinámico.",
+      "en": "Adds a mirror parameter to a dynamic block (leaf swing)."
+    },
+    "BREAK": {
+      "source": "Quita la parte de una línea entre dos puntos.",
+      "en": "Removes the part of a line between two points."
+    },
+    "BREAKATPOINT": {
+      "source": "Parte una línea en un punto sin quitar tramo.",
+      "en": "Splits a line at a point without removing a segment."
+    },
+    "BRINGTOFRONT": {
+      "source": "Trae la selección delante de todo.",
+      "en": "Brings the selection to the front."
+    },
+    "BTESTBLOCK": {
+      "source": "Prueba un bloque dinámico antes de guardarlo.",
+      "en": "Tests a dynamic block before saving."
+    },
+    "BURST": {
+      "source": "Descompone bloques dejando los valores de sus atributos como texto.",
+      "en": "Explodes blocks while retaining attribute values as text."
+    },
+    "BVSTATE": {
+      "source": "Estados de visibilidad de un bloque dinámico.",
+      "en": "Dynamic block visibility states."
+    },
+    "CAL": {
+      "source": "Calculadora con unidades.",
+      "en": "Calculator with units."
+    },
+    "CALCO": {
+      "source": "Calca una planta desde una imagen.",
+      "en": "Traces a floor plan from an image."
+    },
+    "CALCOIA": {
+      "source": "Calco de plantas asistido por inteligencia artificial.",
+      "en": "AI-assisted floor plan tracing."
+    },
+    "CALCOPY": {
+      "source": "Convierte una imagen de planta en muros y bloques editables.",
+      "en": "Converts a plan image into editable walls and blocks."
+    },
+    "CALCOPYCONTORNO": {
+      "source": "Calca solo el contorno exterior de una planta.",
+      "en": "Traces only the exterior outline of a floor plan."
+    },
+    "CALIBRAR": {
+      "source": "Escala una imagen a medida real con dos puntos.",
+      "en": "Calibrates image scale to actual size using two points."
+    },
+    "CAMBIARABERTURA": {
+      "source": "Cambia el tipo de puerta o ventana seleccionada conservando su lugar en el muro.",
+      "en": "Changes the selected door or window type while preserving its position in the wall."
+    },
+    "CAMBIARBLOQUE": {
+      "source": "Sustituye un bloque por otro con vista previa, conservando posición y propiedades.",
+      "en": "Replaces a block with another using a preview, retaining position and properties."
+    },
+    "CARPETABAK": {
+      "source": "Carpeta de copias de seguridad.",
+      "en": "Backup folder."
+    },
+    "CENTERLINE": {
+      "source": "Línea de eje entre dos líneas.",
+      "en": "Centreline between two lines."
+    },
+    "CENTERMARK": {
+      "source": "Marca de centro en círculos y arcos.",
+      "en": "Centre mark for circles and arcs."
+    },
+    "CHAMFER": {
+      "source": "Chaflán a distancias iguales.",
+      "en": "Equal-distance chamfer."
+    },
+    "CHANGELAYER": {
+      "source": "Cambia la selección de capa.",
+      "en": "Changes the selection's layer."
+    },
+    "CIRCLE": {
+      "source": "Círculo por centro y radio, o diámetro con la opción D.",
+      "en": "Circle by centre and radius, or diameter using D."
+    },
+    "CLEANSCREEN": {
+      "source": "Maximiza el área de dibujo.",
+      "en": "Maximizes the drawing area."
+    },
+    "COCINA": {
+      "source": "Galería de cocinas.",
+      "en": "Kitchen gallery."
+    },
+    "COLOR": {
+      "source": "Asigna un color a la selección.",
+      "en": "Assigns a colour to the selection."
+    },
+    "COLUMNGRIDADD": {
+      "source": "Grilla de columnas.",
+      "en": "Column grid."
+    },
+    "COMENTARIOS": {
+      "source": "Comentarios sobre el plano.",
+      "en": "Drawing comments."
+    },
+    "COMMANDLINE": {
+      "source": "Muestra u oculta la línea de comandos.",
+      "en": "Shows or hides the command line."
+    },
+    "CONTARBLOQUES": {
+      "source": "Cuenta los bloques por nombre (selección o todo el dibujo) y copia la lista para pegar en una planilla.",
+      "en": "Counts blocks by name in the selection or drawing and copies the list for a spreadsheet."
+    },
+    "COPY": {
+      "source": "Copia la selección una o varias veces.",
+      "en": "Copies the selection once or multiple times."
+    },
+    "COPYBASE": {
+      "source": "Copia con punto base.",
+      "en": "Copies with a base point."
+    },
+    "COPYCLIP": {
+      "source": "Copia la selección al portapapeles.",
+      "en": "Copies the selection to the clipboard."
+    },
+    "COPYM": {
+      "source": "Copias múltiples con distancia o en serie.",
+      "en": "Multiple copies by distance or in series."
+    },
+    "COPYTOLAYER": {
+      "source": "Copia la selección a otra capa.",
+      "en": "Copies the selection to another layer."
+    },
+    "CTB": {
+      "source": "Tabla de plumas: grosor y color de impresión.",
+      "en": "Pen table: plot lineweight and colour."
+    },
+    "CTBOUT": {
+      "source": "Guarda la tabla de plumas.",
+      "en": "Saves the pen table."
+    },
+    "CURTAINWALLADD": {
+      "source": "Muro cortina.",
+      "en": "Curtain wall."
+    },
+    "CUTCLIP": {
+      "source": "Corta la selección al portapapeles.",
+      "en": "Cuts the selection to the clipboard."
+    },
+    "DATAEXTRACTION": {
+      "source": "Cantidades, longitudes, superficies y atributos en CSV.",
+      "en": "Exports quantities, lengths, areas and attributes to CSV."
+    },
+    "DEDIT": {
+      "source": "Edita el texto de una cota (<> = medida real).",
+      "en": "Edits dimension text (<> = actual measurement)."
+    },
+    "DESELECT": {
+      "source": "Quita la selección.",
+      "en": "Clears selection."
+    },
+    "DIMALIGNED": {
+      "source": "Cota alineada con el objeto.",
+      "en": "Dimension aligned with the object."
+    },
+    "DIMANGULAR": {
+      "source": "Cota de ángulo.",
+      "en": "Angular dimension."
+    },
+    "DIMARC": {
+      "source": "Cota de longitud de arco.",
+      "en": "Arc length dimension."
+    },
+    "DIMAUTO": {
+      "source": "Acota la planta por dentro y por fuera.",
+      "en": "Dimensions the interior and exterior of a floor plan."
+    },
+    "DIMBASELINE": {
+      "source": "Cotas desde una misma línea base.",
+      "en": "Dimensions from a common baseline."
+    },
+    "DIMBREAK": {
+      "source": "Reconoce el comando y muestra un aviso; no modifica todavía las líneas de cota.",
+      "en": "Recognizes the command and displays a notice; does not yet alter dimension lines."
+    },
+    "DIMCONTINUE": {
+      "source": "Cota continua desde la última.",
+      "en": "Continuous dimension from the previous one."
+    },
+    "DIMDIAMETER": {
+      "source": "Cota de diámetro.",
+      "en": "Diameter dimension."
+    },
+    "DIMDISASSOCIATE": {
+      "source": "Desvincula cotas de los objetos.",
+      "en": "Detaches dimensions from objects."
+    },
+    "DIMEXT": {
+      "source": "Acota automáticamente el exterior de la planta.",
+      "en": "Automatically dimensions the exterior of a plan."
+    },
+    "DIMHORIZONTAL": {
+      "source": "Cota horizontal.",
+      "en": "Horizontal dimension."
+    },
+    "DIMINT": {
+      "source": "Acota automáticamente los locales interiores.",
+      "en": "Automatically dimensions interior rooms."
+    },
+    "DIMLINEAR": {
+      "source": "Cota lineal horizontal o vertical.",
+      "en": "Horizontal or vertical linear dimension."
+    },
+    "DIMORDINATE": {
+      "source": "Cota de ordenada X o Y.",
+      "en": "X or Y ordinate dimension."
+    },
+    "DIMRADIUS": {
+      "source": "Cota de radio.",
+      "en": "Radius dimension."
+    },
+    "DIMREASSOCIATE": {
+      "source": "Vincula cotas a los objetos medidos: siguen al estirarlos.",
+      "en": "Associates dimensions with measured objects so they follow stretching."
+    },
+    "DIMSPACE": {
+      "source": "Iguala la separación de cotas paralelas.",
+      "en": "Equalizes spacing of parallel dimensions."
+    },
+    "DIMSTYLE": {
+      "source": "Estilos de cota: texto, flechas, unidades.",
+      "en": "Dimension styles: text, arrows and units."
+    },
+    "DIMSTYLEFROM": {
+      "source": "Crea un estilo de cota a partir de una cota existente.",
+      "en": "Creates a dimension style from an existing dimension."
+    },
+    "DIMVERTICAL": {
+      "source": "Cota vertical.",
+      "en": "Vertical dimension."
+    },
+    "DIST": {
+      "source": "Distancia y ángulo entre dos puntos.",
+      "en": "Distance and angle between two points."
+    },
+    "DIVIDE": {
+      "source": "Divide un objeto en partes iguales con puntos.",
+      "en": "Divides an object into equal parts using points."
+    },
+    "DONUT": {
+      "source": "Anillo relleno por diámetro interior y exterior.",
+      "en": "Filled ring by inner and outer diameter."
+    },
+    "DOORADD": {
+      "source": "Inserta puertas y ventanas dinámicas que cortan el muro y se estiran.",
+      "en": "Inserts dynamic doors and windows that cut walls and can stretch."
+    },
+    "DRAWINGRECOVERY": {
+      "source": "Abre las copias de seguridad automáticas.",
+      "en": "Opens automatic backups."
+    },
+    "DRAWORDER": {
+      "source": "Orden de dibujo: traer al frente o enviar atrás.",
+      "en": "Draw order: bring forward or send backward."
+    },
+    "DSETTINGS": {
+      "source": "Parámetros de grilla, ajuste y rastreo.",
+      "en": "Grid, snap and tracking settings."
+    },
+    "DUPCHECK": {
+      "source": "Informa objetos duplicados sin borrarlos.",
+      "en": "Reports duplicate objects without deleting them."
+    },
+    "DWGCOMPARE": {
+      "source": "Compara dos versiones DWG, DXF o CADJSON sin alterar el dibujo.",
+      "en": "Compares two DWG, DXF or CADJSON versions without modifying the drawing."
+    },
+    "DXFOUT": {
+      "source": "Exporta DXF.",
+      "en": "Exports DXF."
+    },
+    "DYN": {
+      "source": "Medidas temporales junto al cursor mientras dibujás.",
+      "en": "Temporary measurements next to the cursor while drafting."
+    },
+    "ELLIPSE": {
+      "source": "Elipse por centro y semiejes.",
+      "en": "Ellipse by centre and semi-axes."
+    },
+    "EPDF": {
+      "source": "Exporta PDF imprimible.",
+      "en": "Exports printable PDF."
+    },
+    "ERASE": {
+      "source": "Borra la selección.",
+      "en": "Erases selection."
+    },
+    "EXPLODE": {
+      "source": "Descompone polilíneas y bloques en objetos simples.",
+      "en": "Explodes polylines and blocks into simple objects."
+    },
+    "EXPORTLAYOUT": {
+      "source": "Exporta la lámina a DXF.",
+      "en": "Exports a layout to DXF."
+    },
+    "EXPORTMENU": {
+      "source": "Exportar a DXF, DWG, PDF, SVG, PNG o CSV.",
+      "en": "Exports to DXF, DWG, PDF, SVG, PNG or CSV."
+    },
+    "EXTEND": {
+      "source": "Alarga hasta un borde.",
+      "en": "Extends to an edge."
+    },
+    "FILLET": {
+      "source": "Empalme con radio entre dos objetos (radio 0 = esquina).",
+      "en": "Radius fillet between two objects (0 = corner)."
+    },
+    "FIND": {
+      "source": "Busca y reemplaza texto en el dibujo.",
+      "en": "Finds and replaces drawing text."
+    },
+    "GALERIA": {
+      "source": "Abre la galería visual de bloques y la biblioteca arquitectónica.",
+      "en": "Opens the visual block gallery and architectural library."
+    },
+    "GALERIACASAS": {
+      "source": "Galería de plantas de viviendas completas.",
+      "en": "Gallery of complete house floor plans."
+    },
+    "GRADIENT": {
+      "source": "Relleno con degradado de color.",
+      "en": "Gradient fill."
+    },
+    "GRID": {
+      "source": "Muestra u oculta la grilla.",
+      "en": "Shows or hides the grid."
+    },
+    "GROUP": {
+      "source": "Agrupa objetos para seleccionarlos juntos.",
+      "en": "Groups objects for joint selection."
+    },
+    "GUARDARNUBE": {
+      "source": "Guarda el dibujo en la nube.",
+      "en": "Saves the drawing to the cloud."
+    },
+    "HATCH": {
+      "source": "Sombreado o relleno de un área cerrada con patrón, color o degradado.",
+      "en": "Hatches or fills a closed area with pattern, colour or gradient."
+    },
+    "HATCHEDIT": {
+      "source": "Cambia patrón, escala y ángulo de un sombreado existente.",
+      "en": "Changes an existing hatch's pattern, scale and angle."
+    },
+    "HIDEOBJECTS": {
+      "source": "Oculta los objetos seleccionados.",
+      "en": "Hides selected objects."
+    },
+    "HIDEPALETTES": {
+      "source": "Oculta las paletas.",
+      "en": "Hides palettes."
+    },
+    "HOWTOBUY": {
+      "source": "Cómo pasar a Pro.",
+      "en": "How to upgrade to Pro."
+    },
+    "ID": {
+      "source": "Coordenada X,Y exacta de un punto.",
+      "en": "Exact X,Y coordinates of a point."
+    },
+    "IMAGE": {
+      "source": "Inserta una imagen de fondo.",
+      "en": "Inserts a background image."
+    },
+    "IMPORT": {
+      "source": "Importa un archivo al dibujo actual.",
+      "en": "Imports a file into the current drawing."
+    },
+    "IMPORTBLOCK": {
+      "source": "Importa un bloque desde un archivo de tu equipo.",
+      "en": "Imports a block from a local file."
+    },
+    "IMPORTBLOCKPACK": {
+      "source": "Importa un paquete ZIP de bloques DWG/DXF.",
+      "en": "Imports a ZIP package of DWG/DXF blocks."
+    },
+    "INODORO": {
+      "source": "Escribí el nombre de un objeto (inodoro, ducha, cama, árbol…) y la galería muestra los bloques que coinciden.",
+      "en": "Type an object name (toilet, shower, bed, tree) to see matching blocks."
+    },
+    "INSERT": {
+      "source": "Inserta un bloque de la biblioteca o del dibujo.",
+      "en": "Inserts a block from the library or drawing."
+    },
+    "ISOLATEOBJECTS": {
+      "source": "Muestra solo los objetos seleccionados.",
+      "en": "Shows only selected objects."
+    },
+    "JOIN": {
+      "source": "Une líneas conectadas en una polilínea.",
+      "en": "Joins connected lines into a polyline."
+    },
+    "JUSTIFYTEXT": {
+      "source": "Remite al panel Propiedades para modificar la justificación de textos.",
+      "en": "Directs users to Properties to change text justification."
+    },
+    "LAYCUR": {
+      "source": "Pasa la selección a la capa actual.",
+      "en": "Moves selection to the current layer."
+    },
+    "LAYDEL": {
+      "source": "Borra una capa con sus objetos (la capa 0 está protegida).",
+      "en": "Deletes a layer and its objects (layer 0 is protected)."
+    },
+    "LAYER": {
+      "source": "Administrador de capas.",
+      "en": "Layer manager."
+    },
+    "LAYERSTATE": {
+      "source": "Guarda y restaura estados de capas.",
+      "en": "Saves and restores layer states."
+    },
+    "LAYISO": {
+      "source": "Deja visibles solo las capas de la selección.",
+      "en": "Shows only selected layers."
+    },
+    "LAYLCK": {
+      "source": "Bloquea la capa del objeto.",
+      "en": "Locks the object's layer."
+    },
+    "LAYMCH": {
+      "source": "Pasa la selección a la capa de otro objeto.",
+      "en": "Moves selection to another object's layer."
+    },
+    "LAYMCUR": {
+      "source": "Hace actual la capa del objeto elegido.",
+      "en": "Makes the selected object's layer current."
+    },
+    "LAYMRG": {
+      "source": "Fusiona una capa en otra.",
+      "en": "Merges one layer into another."
+    },
+    "LAYOFF": {
+      "source": "Apaga o congela la capa del objeto.",
+      "en": "Turns off or freezes the object's layer."
+    },
+    "LAYON": {
+      "source": "Enciende todas las capas.",
+      "en": "Turns on all layers."
+    },
+    "LAYOUT": {
+      "source": "Abre el espacio papel.",
+      "en": "Opens paper space."
+    },
+    "LAYULK": {
+      "source": "Desbloquea una capa o todas (*).",
+      "en": "Unlocks one layer or all (*)."
+    },
+    "LAYUNISO": {
+      "source": "Restaura las capas después de aislar.",
+      "en": "Restores layers after isolation."
+    },
+    "LAYWALK": {
+      "source": "Recorre las capas mostrando una por vez.",
+      "en": "Walks through layers one at a time."
+    },
+    "LEADER": {
+      "source": "Directriz con texto.",
+      "en": "Leader with text."
+    },
+    "LENGTHEN": {
+      "source": "Cambia el largo de una línea desde el extremo elegido.",
+      "en": "Changes line length from the selected endpoint."
+    },
+    "LIMITS": {
+      "source": "Límites del dibujo.",
+      "en": "Drawing limits."
+    },
+    "LINE": {
+      "source": "Dibuja segmentos de línea consecutivos; escribí una distancia para fijar el largo exacto.",
+      "en": "Draws consecutive line segments; type a distance to set exact length."
+    },
+    "LIST": {
+      "source": "Geometría y propiedades de la selección.",
+      "en": "Geometry and properties of selected objects."
+    },
+    "LOCAL": {
+      "source": "Clic dentro de un local: lo nombra y calcula su superficie en m².",
+      "en": "Click inside a room to name it and calculate its area in square metres."
+    },
+    "LWEIGHT": {
+      "source": "Grosor de línea.",
+      "en": "Lineweight."
+    },
+    "MANUAL": {
+      "source": "Abre este manual de comandos.",
+      "en": "Opens this command reference."
+    },
+    "MATCHPROP": {
+      "source": "Copia capa, color y tipo de línea de un objeto a otros.",
+      "en": "Copies layer, colour and linetype from one object to others."
+    },
+    "MAYUSMINUS": {
+      "source": "Mayúsculas, minúsculas, tipo título, oración o invertidas.",
+      "en": "Uppercase, lowercase, title case, sentence case or inverted case."
+    },
+    "MEASURE": {
+      "source": "Coloca puntos a intervalos fijos sobre un objeto.",
+      "en": "Places points at fixed intervals along an object."
+    },
+    "MEASUREGEOM": {
+      "source": "Medición rápida de distancia, radio, ángulo y área.",
+      "en": "Quick distance, radius, angle and area measurement."
+    },
+    "MIRROR": {
+      "source": "Copia o refleja la selección respecto de un eje.",
+      "en": "Copies or mirrors the selection across an axis."
+    },
+    "MISPROYECTOS": {
+      "source": "Proyectos en la nube: abrir, compartir y versiones.",
+      "en": "Cloud projects: open, share and versions."
+    },
+    "MLINE": {
+      "source": "Líneas paralelas múltiples dibujadas a la vez.",
+      "en": "Draws multiple parallel lines at once."
+    },
+    "MOBILIARIO": {
+      "source": "Galería de mobiliario.",
+      "en": "Furniture gallery."
+    },
+    "MOVE": {
+      "source": "Mueve la selección de un punto base a un destino.",
+      "en": "Moves selection from a base point to a destination."
+    },
+    "MSPACE": {
+      "source": "Entra al modelo dentro de una ventana gráfica.",
+      "en": "Enters model space within a viewport."
+    },
+    "MTEXT": {
+      "source": "Texto de párrafo: dos esquinas y escribís; Enter = nueva línea.",
+      "en": "Paragraph text: pick two corners and type; Enter starts a new line."
+    },
+    "MVIEW": {
+      "source": "Ventanas gráficas en la lámina, cada una con su escala.",
+      "en": "Layout viewports, each with its own scale."
+    },
+    "NEW": {
+      "source": "Dibujo nuevo (pide confirmación).",
+      "en": "New drawing (asks for confirmation)."
+    },
+    "NUEVALAMINA": {
+      "source": "Crea una lámina nueva.",
+      "en": "Creates a new layout."
+    },
+    "NUMERAR": {
+      "source": "Numera textos en orden de lectura: locales, aberturas, láminas.",
+      "en": "Numbers texts in reading order: rooms, openings and sheets."
+    },
+    "OFFSET": {
+      "source": "Línea, círculo o polilínea paralela a una distancia.",
+      "en": "Offsets a line, circle or polyline at a specified distance."
+    },
+    "OOPS": {
+      "source": "Recupera lo último borrado.",
+      "en": "Restores the last erased object or objects."
+    },
+    "OPEN": {
+      "source": "Abre DXF, DWG, SVG o proyecto CAD.",
+      "en": "Opens DXF, DWG, SVG or CAD project."
+    },
+    "OPENING": {
+      "source": "Abre un vano en un muro.",
+      "en": "Creates an opening in a wall."
+    },
+    "OPENINGS": {
+      "source": "Elige la capa de aberturas o la aplica a la selección.",
+      "en": "Selects the openings layer or applies it to the selection."
+    },
+    "OPTIONS": {
+      "source": "Opciones del editor.",
+      "en": "Editor settings."
+    },
+    "ORIENTARTEXTO": {
+      "source": "Da vuelta los textos que quedaron cabeza abajo.",
+      "en": "Turns upside-down text upright."
+    },
+    "ORTHO": {
+      "source": "Restringe el cursor a horizontal y vertical.",
+      "en": "Restricts cursor movement to horizontal and vertical."
+    },
+    "OSNAP": {
+      "source": "Referencias a objetos: extremo, medio, centro, intersección, perpendicular, tangente.",
+      "en": "Object snaps: endpoint, midpoint, centre, intersection, perpendicular, tangent."
+    },
+    "OTRACK": {
+      "source": "Rastreo de referencias: alineaciones desde puntos adquiridos.",
+      "en": "Object snap tracking from acquired points."
+    },
+    "OVERKILL": {
+      "source": "Borra líneas duplicadas o superpuestas.",
+      "en": "Removes duplicate or overlapping lines."
+    },
+    "PAGESETUP": {
+      "source": "Tamaño de hoja y orientación.",
+      "en": "Paper size and orientation."
+    },
+    "PAN": {
+      "source": "Desplaza la vista.",
+      "en": "Pans the view."
+    },
+    "PARAMETRIC": {
+      "source": "Restricciones geométricas opcionales de líneas y círculos.",
+      "en": "Optional geometric constraints for lines and circles."
+    },
+    "PASTEBLOCK": {
+      "source": "Pega como bloque.",
+      "en": "Pastes as a block."
+    },
+    "PASTECLIP": {
+      "source": "Pega en la posición del cursor.",
+      "en": "Pastes at the cursor."
+    },
+    "PDFIMPORT": {
+      "source": "Importa un PDF vectorial como geometría.",
+      "en": "Imports vector PDF as geometry."
+    },
+    "PEDIT": {
+      "source": "Edita vértices de una polilínea: mover, insertar, cerrar.",
+      "en": "Edits polyline vertices: move, insert, close."
+    },
+    "PEGARTEXTO": {
+      "source": "Pega texto o una tabla copiada de una planilla.",
+      "en": "Pastes text or a copied spreadsheet table."
+    },
+    "PERFORMANCE": {
+      "source": "Diagnóstico de tiempos de dibujo, objetos e historial.",
+      "en": "Diagnostics for drawing time, objects and history."
+    },
+    "PGP": {
+      "source": "Edita, importa y exporta alias de comandos personalizados.",
+      "en": "Edits, imports and exports custom command aliases."
+    },
+    "PLAN": {
+      "source": "Estado de la prueba gratuita y del plan.",
+      "en": "Free trial and plan status."
+    },
+    "PLANILLAABERTURAS": {
+      "source": "Tabla de puertas y ventanas con tipos, medidas y cantidades.",
+      "en": "Door and window schedule with types, dimensions and quantities."
+    },
+    "PLINE": {
+      "source": "Polilínea continua y editable, con tramos rectos y opción Cerrar.",
+      "en": "Continuous editable polyline with straight segments and Close option."
+    },
+    "PLOT": {
+      "source": "Imprime en PDF vectorial con escala real.",
+      "en": "Prints to vector PDF at actual scale."
+    },
+    "POINT": {
+      "source": "Inserta puntos de referencia.",
+      "en": "Inserts reference points."
+    },
+    "POLAR": {
+      "source": "Rastreo polar por ángulos.",
+      "en": "Polar angle tracking."
+    },
+    "POLYGON": {
+      "source": "Polígono regular inscrito o circunscrito.",
+      "en": "Regular inscribed or circumscribed polygon."
+    },
+    "PROPERTIES": {
+      "source": "Panel de propiedades de la selección.",
+      "en": "Properties panel for selection."
+    },
+    "PROPMASA": {
+      "source": "Área, perímetro, centroide y límites de contornos cerrados, con arcos exactos.",
+      "en": "Area, perimeter, centroid and bounds of closed outlines, with exact arcs."
+    },
+    "PRUEBA5X4": {
+      "source": "Carga un cuarto de verificación de 5×4 m con puerta y ventana.",
+      "en": "Loads a 5 × 4 m test room with a door and window."
+    },
+    "PSPACE": {
+      "source": "Vuelve al papel.",
+      "en": "Returns to paper space."
+    },
+    "PURGE": {
+      "source": "Limpia capas, bloques y estilos sin uso, con vista previa.",
+      "en": "Purges unused layers, blocks and styles with preview."
+    },
+    "QDIM": {
+      "source": "Cotas rápidas en cadena de la selección.",
+      "en": "Quick chain dimensions for selection."
+    },
+    "QLEADER": {
+      "source": "Directriz rápida.",
+      "en": "Quick leader."
+    },
+    "QSAVE": {
+      "source": "Guarda el dibujo (DXF por defecto).",
+      "en": "Saves drawing (DXF by default)."
+    },
+    "QSELECT": {
+      "source": "Selección por propiedades y medidas.",
+      "en": "Selects by properties and dimensions."
+    },
+    "RAILINGADD": {
+      "source": "Baranda sobre un recorrido.",
+      "en": "Railing along a path."
+    },
+    "RAY": {
+      "source": "Semirrecta constructiva desde un punto en una dirección.",
+      "en": "Construction ray from a point in a direction."
+    },
+    "RECOVER": {
+      "source": "Analiza un DWG/DXF dañado y descarga una copia recuperada.",
+      "en": "Analyzes a damaged DWG/DXF and downloads a recovered copy."
+    },
+    "RECTANGLE": {
+      "source": "Rectángulo por dos esquinas o por dimensiones (opción D).",
+      "en": "Rectangle by two corners or dimensions (D option)."
+    },
+    "REDO": {
+      "source": "Rehace lo deshecho.",
+      "en": "Redoes the undone action."
+    },
+    "REFEDIT": {
+      "source": "Remite a BEDIT para editar bloques; no realiza edición de referencias en contexto.",
+      "en": "Directs users to BEDIT for block editing; does not perform in-context reference editing."
+    },
+    "REGEN": {
+      "source": "Redibuja la vista.",
+      "en": "Redraws the view."
+    },
+    "REGION": {
+      "source": "Convierte contornos cerrados en regiones.",
+      "en": "Converts closed contours to regions."
+    },
+    "RESETUI": {
+      "source": "Restablece la interfaz sin tocar el dibujo.",
+      "en": "Resets interface without changing the drawing."
+    },
+    "REVCLOUD": {
+      "source": "Nube de revisión para marcar cambios en un plano.",
+      "en": "Revision cloud to mark drawing changes."
+    },
+    "REVERSE": {
+      "source": "Invierte el sentido de líneas y polilíneas.",
+      "en": "Reverses direction of lines and polylines."
+    },
+    "ROOFADD": {
+      "source": "Techo a partir de un contorno.",
+      "en": "Roof from a contour."
+    },
+    "ROTATE": {
+      "source": "Gira la selección; opción Referencia para alinear con otro objeto.",
+      "en": "Rotates selection; Reference option aligns with another object."
+    },
+    "ROTULO": {
+      "source": "Datos del rótulo de la lámina.",
+      "en": "Layout title block data."
+    },
+    "SAVEAS": {
+      "source": "Guarda una copia con otro nombre (DXF, DWG o proyecto).",
+      "en": "Saves a copy under another name (DXF, DWG or project)."
+    },
+    "SAVEDWG": {
+      "source": "Guarda como DWG binario editable (conversión local).",
+      "en": "Saves editable binary DWG using local conversion."
+    },
+    "SAVETIME": {
+      "source": "Minutos entre autoguardados (0 = apagado).",
+      "en": "Minutes between autosaves (0 = off)."
+    },
+    "SCALE": {
+      "source": "Escala la selección; opción Referencia para escalar a una medida conocida.",
+      "en": "Scales selection; Reference option scales to a known dimension."
+    },
+    "SCALETEXT": {
+      "source": "Cambia la altura de varios textos a la vez.",
+      "en": "Changes the height of several texts at once."
+    },
+    "SELECT": {
+      "source": "Selección por clic, ventana azul (encierro) o verde (cruce); Shift suma.",
+      "en": "Select by click, blue enclosure window or green crossing window; Shift adds."
+    },
+    "SELECTALL": {
+      "source": "Selecciona todo lo visible y desbloqueado.",
+      "en": "Selects all visible and unlocked objects."
+    },
+    "SELECTINVERT": {
+      "source": "Invierte la selección.",
+      "en": "Inverts selection."
+    },
+    "SELECTSIMILAR": {
+      "source": "Selecciona objetos del mismo tipo y capa.",
+      "en": "Selects objects of the same type and layer."
+    },
+    "SENDTOBACK": {
+      "source": "Envía la selección detrás de todo.",
+      "en": "Sends selection behind all objects."
+    },
+    "SETBYLAYER": {
+      "source": "Color y tipo de línea por capa en la selección.",
+      "en": "Sets selection colour and linetype by layer."
+    },
+    "SHOWPALETTES": {
+      "source": "Vuelve a mostrar las paletas.",
+      "en": "Shows palettes again."
+    },
+    "SITEANALYZE": {
+      "source": "Analiza el terreno y propone implantaciones posibles.",
+      "en": "Analyzes the site and proposes possible building placements."
+    },
+    "SKETCH": {
+      "source": "Dibuja a mano alzada: presioná, arrastrá y soltá para crear una polilínea editable; Esc cancela.",
+      "en": "Freehand drawing: press, drag and release to create an editable polyline; Esc cancels."
+    },
+    "SLABADD": {
+      "source": "Losa a partir de un contorno.",
+      "en": "Slab from a contour."
+    },
+    "SNAP": {
+      "source": "Ajuste del cursor a la grilla.",
+      "en": "Snaps cursor to the grid."
+    },
+    "SPACEADD": {
+      "source": "Genera espacios (locales) a partir de los muros.",
+      "en": "Creates rooms or spaces from walls."
+    },
+    "SPLINE": {
+      "source": "Curva suave que pasa por los puntos indicados.",
+      "en": "Smooth curve through specified points."
+    },
+    "SPLINEDIT": {
+      "source": "Remite a los pinzamientos de la spline o a PEDIT para editar sus puntos.",
+      "en": "Directs users to spline grips or PEDIT to edit points."
+    },
+    "STAIRADD": {
+      "source": "Escalera paramétrica o bloques de escalera de la biblioteca.",
+      "en": "Parametric stair or library stair blocks."
+    },
+    "STATUS": {
+      "source": "Resumen del dibujo y tiempo de trabajo.",
+      "en": "Drawing summary and working time."
+    },
+    "STRETCH": {
+      "source": "Estira lo que capta una ventana de cruce.",
+      "en": "Stretches geometry captured by a crossing window."
+    },
+    "STYLE": {
+      "source": "Estilos de texto y tipografías.",
+      "en": "Text styles and fonts."
+    },
+    "SUPERFICIES": {
+      "source": "Planilla de locales y superficies, con muros y aberturas.",
+      "en": "Room and area schedule with walls and openings."
+    },
+    "SVG": {
+      "source": "Exporta SVG vectorial.",
+      "en": "Exports vector SVG."
+    },
+    "TABLE": {
+      "source": "Inserta una tabla editable.",
+      "en": "Inserts an editable table."
+    },
+    "TEDIT": {
+      "source": "Edita un texto seleccionado.",
+      "en": "Edits selected text."
+    },
+    "TEXT": {
+      "source": "Texto de una línea.",
+      "en": "Single-line text."
+    },
+    "TEXTOAMTEXTO": {
+      "source": "Une textos de una línea en un párrafo.",
+      "en": "Combines single-line texts into a paragraph."
+    },
+    "TEXTTOFRONT": {
+      "source": "Trae todos los textos y cotas al frente.",
+      "en": "Brings all texts and dimensions to front."
+    },
+    "TIJERA": {
+      "source": "Quita el tramo de línea entre dos clics.",
+      "en": "Removes the line segment between two clicks."
+    },
+    "TIPOLINEA": {
+      "source": "Tipo de línea continua, discontinua, punteada o eje.",
+      "en": "Continuous, dashed, dotted or centre linetype."
+    },
+    "TRIM": {
+      "source": "Recorta con clic o barrido de dos puntos contra los bordes.",
+      "en": "Trims by click or two-point sweep against edges."
+    },
+    "UNDO": {
+      "source": "Deshace la última acción.",
+      "en": "Undoes last action."
+    },
+    "UNGROUP": {
+      "source": "Deshace un grupo.",
+      "en": "Disbands a group."
+    },
+    "UNISOLATEOBJECTS": {
+      "source": "Vuelve a mostrar los objetos ocultos.",
+      "en": "Shows hidden objects again."
+    },
+    "UNITS": {
+      "source": "Unidades del modelo conservando el tamaño físico.",
+      "en": "Model units while preserving physical size."
+    },
+    "VP50": {
+      "source": "Fija la escala de la ventana gráfica en 1:50, 1:20 o 1:100.",
+      "en": "Sets viewport scale to 1:50, 1:20 or 1:100."
+    },
+    "WALL": {
+      "source": "Muro con espesor real y justificación izquierda, centro o derecha; se une solo con los muros vecinos.",
+      "en": "Wall with actual thickness and left, centre or right justification; joins adjacent walls automatically."
+    },
+    "WBLOCK": {
+      "source": "Exporta un bloque seleccionado a un archivo propio.",
+      "en": "Exports a selected block to its own file."
+    },
+    "WIPEOUT": {
+      "source": "Área opaca que tapa lo que hay detrás (para limpiar fondos de textos).",
+      "en": "Opaque area masking objects behind it (for cleaning text backgrounds)."
+    },
+    "WIPEOUTFRAME": {
+      "source": "Muestra u oculta el marco de las coberturas.",
+      "en": "Shows or hides wipeout frames."
+    },
+    "XBIND": {
+      "source": "Incorpora una referencia externa al dibujo.",
+      "en": "Incorporates an external reference into the drawing."
+    },
+    "XDETACH": {
+      "source": "Quita una referencia externa.",
+      "en": "Detaches an external reference."
+    },
+    "XFADE": {
+      "source": "Atenuación de referencias externas.",
+      "en": "External reference fading."
+    },
+    "XLINE": {
+      "source": "Línea constructiva infinita para trazar ejes y referencias.",
+      "en": "Infinite construction line for axes and references."
+    },
+    "XREF": {
+      "source": "Adjunta un DXF/DWG como referencia externa vinculada.",
+      "en": "Attaches DXF/DWG as a linked external reference."
+    },
+    "XREFNUBE": {
+      "source": "Adjunta como referencia un dibujo guardado en la nube.",
+      "en": "Attaches a cloud drawing as a reference."
+    },
+    "XRELOAD": {
+      "source": "Recarga las referencias externas.",
+      "en": "Reloads external references."
+    },
+    "ZOOM": {
+      "source": "Z Enter: − aleja, + acerca, E extensión, P anterior, W ventana, 2x factor.",
+      "en": "Z Enter: minus zooms out, plus zooms in, E extents, P previous, W window, 2x factor."
+    },
+    "ZOOMEXTENTS": {
+      "source": "Encuadra todo el dibujo.",
+      "en": "Fits the entire drawing."
+    },
+    "ZOOMOBJECT": {
+      "source": "Encuadra los objetos seleccionados.",
+      "en": "Fits selected objects."
+    },
+    "ZOOMPREVIOUS": {
+      "source": "Vuelve a la vista anterior.",
+      "en": "Returns to previous view."
+    }
+  },
+  "categories": {
+    "BIM": "BIM",
+    "Bloques": "Blocks",
+    "Arquitectura": "Architecture",
+    "Modificar": "Modify",
+    "Anotación": "Annotation",
+    "Consulta": "Inquiry",
+    "Dibujo": "Draw",
+    "Archivos": "Files",
+    "Láminas": "Layouts",
+    "Ayuda": "Help",
+    "Selección": "Selection",
+    "Cotas": "Dimensions",
+    "Capas": "Layers",
+    "Vista": "View",
+    "Precisión": "Precision"
+  },
+  "shortcuts": {
+    "F1": {
+      "source": "Ayuda y manual de comandos",
+      "key": "F1",
+      "en": "Help and command reference"
+    },
+    "F2": {
+      "source": "Historial de comandos",
+      "key": "F2",
+      "en": "Command history"
+    },
+    "F3": {
+      "source": "Referencias a objetos (OSNAP)",
+      "key": "F3",
+      "en": "Object snaps (OSNAP)"
+    },
+    "F7": {
+      "source": "Grilla",
+      "key": "F7",
+      "en": "Grid"
+    },
+    "F8": {
+      "source": "Orto",
+      "key": "F8",
+      "en": "Ortho"
+    },
+    "F9": {
+      "source": "Ajuste a grilla (SNAP)",
+      "key": "F9",
+      "en": "Grid snap (SNAP)"
+    },
+    "F10": {
+      "source": "Rastreo polar",
+      "key": "F10",
+      "en": "Polar tracking"
+    },
+    "F11": {
+      "source": "Rastreo de referencias (OTRACK)",
+      "key": "F11",
+      "en": "Object snap tracking (OTRACK)"
+    },
+    "F12": {
+      "source": "Medidas junto al cursor (DYN)",
+      "key": "F12",
+      "en": "Cursor measurements (DYN)"
+    },
+    "Ctrl+A": {
+      "source": "Seleccionar todo",
+      "key": "Ctrl+A",
+      "en": "Select all"
+    },
+    "Ctrl+C": {
+      "source": "Copiar",
+      "key": "Ctrl+C",
+      "en": "Copy"
+    },
+    "Ctrl+V": {
+      "source": "Pegar",
+      "key": "Ctrl+V",
+      "en": "Paste"
+    },
+    "Ctrl+X": {
+      "source": "Cortar",
+      "key": "Ctrl+X",
+      "en": "Cut"
+    },
+    "Ctrl+Z": {
+      "source": "Deshacer",
+      "key": "Ctrl+Z",
+      "en": "Undo"
+    },
+    "Ctrl+Y": {
+      "source": "Rehacer",
+      "key": "Ctrl+Y",
+      "en": "Redo"
+    },
+    "Ctrl+N": {
+      "source": "Dibujo nuevo",
+      "key": "Ctrl+N",
+      "en": "New drawing"
+    },
+    "Ctrl+O": {
+      "source": "Abrir",
+      "key": "Ctrl+O",
+      "en": "Open"
+    },
+    "Ctrl+S": {
+      "source": "Guardar",
+      "key": "Ctrl+S",
+      "en": "Save"
+    },
+    "Ctrl+P": {
+      "source": "Imprimir / PDF",
+      "key": "Ctrl+P",
+      "en": "Print / PDF"
+    },
+    "Ctrl+0": {
+      "source": "Pantalla limpia",
+      "key": "Ctrl+0",
+      "en": "Clean screen"
+    },
+    "Ctrl+1": {
+      "source": "Propiedades",
+      "key": "Ctrl+1",
+      "en": "Properties"
+    },
+    "Ctrl+9": {
+      "source": "Mostrar u ocultar la línea de comandos",
+      "key": "Ctrl+9",
+      "en": "Show or hide command line"
+    },
+    "Ctrl+2": {
+      "source": "Panel de galería arquitectónica",
+      "key": "Ctrl+2",
+      "en": "Architectural gallery panel"
+    },
+    "Ctrl+3": {
+      "source": "Explorador de bloques",
+      "key": "Ctrl+3",
+      "en": "Block browser"
+    },
+    "Ctrl+8": {
+      "source": "Calculadora",
+      "key": "Ctrl+8",
+      "en": "Calculator"
+    },
+    "Ctrl+J": {
+      "source": "Repetir el último comando",
+      "key": "Ctrl+J",
+      "en": "Repeat last command"
+    },
+    "Ctrl+Shift+S": {
+      "source": "Guardar como",
+      "key": "Ctrl+Shift+S",
+      "en": "Save as"
+    },
+    "Ctrl+Shift+C": {
+      "source": "Copiar con punto base",
+      "key": "Ctrl+Shift+C",
+      "en": "Copy with base point"
+    },
+    "Ctrl+Shift+V": {
+      "source": "Pegar como bloque",
+      "key": "Ctrl+Shift+V",
+      "en": "Paste as block"
+    },
+    "Ctrl+B": {
+      "source": "Ajuste a grilla",
+      "key": "Ctrl+B",
+      "en": "Grid snap"
+    },
+    "Ctrl+F": {
+      "source": "Referencias a objetos",
+      "key": "Ctrl+F",
+      "en": "Object snaps"
+    },
+    "Ctrl+G": {
+      "source": "Grilla",
+      "key": "Ctrl+G",
+      "en": "Grid"
+    },
+    "Ctrl+L": {
+      "source": "Orto",
+      "key": "Ctrl+L",
+      "en": "Ortho"
+    },
+    "Ctrl+U": {
+      "source": "Rastreo polar",
+      "key": "Ctrl+U",
+      "en": "Polar tracking"
+    },
+    "Esc": {
+      "source": "Cancela el comando y quita la selección",
+      "key": "Esc",
+      "en": "Cancel command and clear selection"
+    },
+    "Enter / Espacio": {
+      "source": "Confirma; sin comando activo, repite el último",
+      "key": "Enter / Space",
+      "en": "Confirm; repeat last command if none is active"
+    },
+    "Supr": {
+      "source": "Borra la selección",
+      "key": "Delete",
+      "en": "Erase selection"
+    },
+    "Shift + clic derecho": {
+      "source": "Menú de referencias a objetos",
+      "key": "Shift + right click",
+      "en": "Object snap menu"
+    },
+    "Rueda del mouse": {
+      "source": "Zoom",
+      "key": "Mouse wheel",
+      "en": "Zoom"
+    },
+    "Botón central o Espacio + arrastre": {
+      "source": "Desplazar la vista",
+      "key": "Middle button or Space + drag",
+      "en": "Pan view"
+    }
+  }
+}

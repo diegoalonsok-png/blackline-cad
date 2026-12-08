@@ -1,0 +1,392 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CAD command reference A–Z and keyboard shortcuts | CAD2D3D</title><meta name="description" content="Search the CAD2D3D command reference with English explanations, exact command aliases and keyboard shortcuts for drafting, architecture and BIM."><meta name="robots" content="index,follow"><link rel="canonical" href="https://blackline-cad.org/cad-command-reference"><link rel="alternate" hreflang="es" href="https://blackline-cad.org/manual-comandos"><link rel="alternate" hreflang="en" href="https://blackline-cad.org/cad-command-reference"><link rel="alternate" hreflang="x-default" href="https://blackline-cad.org/cad-command-reference"><style>
+:root{color-scheme:dark;--bg:#1d1b1b;--panel:#111;--surface:#242222;--ink:#f5f3f3;--muted:#dedada;--line:#414040;--strong:#706b6b;--active:#f5f3f3;--active-ink:#171616;--sans:Roboto,Arial,sans-serif;--mono:"Roboto Mono",ui-monospace,SFMono-Regular,Consolas,monospace;font-family:var(--sans);background:var(--bg);color:var(--ink)}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--panel:#fff;--surface:#fff;--ink:#181717;--muted:#393636;--line:#d6d6d6;--strong:#8c8888;--active:#242222;--active-ink:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:400 18px/1.55 var(--sans)}a{color:var(--ink);text-underline-offset:4px}button,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+header{position:sticky;top:0;z-index:3;padding:12px clamp(18px,4vw,70px) 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.manual-nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 18px}.manual-nav a,.manual-nav button{display:inline-flex;align-items:center;min-height:38px;padding:7px 13px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;font-size:15px;text-decoration:none}.manual-nav .brand{font-weight:700;font-size:17px}.manual-nav .space{flex:1}
+h1{font-size:clamp(27px,3vw,46px);line-height:1.15;font-weight:400;letter-spacing:-.7px;margin:8px 0 16px}
+p{line-height:1.6;color:var(--muted)}main{width:100%;max-width:1920px;margin:auto;padding:24px clamp(18px,4vw,70px) 60px}.manual-intro{max-width:1100px;margin:0 0 24px}.manual-intro p{font-size:17px;margin:0 0 9px}
+input[type=search]{width:100%;min-height:48px;padding:10px 15px;border:1px solid var(--strong);border-radius:5px;background:var(--panel);color:var(--ink);font-size:18px}input::placeholder{color:var(--muted);opacity:1}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}nav button,.cats button{border:1px solid var(--line);color:var(--ink);background:var(--panel);padding:8px 12px;border-radius:4px;cursor:pointer;font-size:15px}nav button.active,.cats button.active{background:var(--active);color:var(--active-ink);border-color:var(--active)}
+.ref{margin-bottom:32px}.ref h2{font-size:clamp(26px,2.3vw,36px);font-weight:400;line-height:1.2;margin:22px 0 12px}.ref>p{font-size:18px;max-width:1100px}
+#az{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 12px}#az a{min-width:36px;text-align:center;padding:4px 9px;border:1px solid var(--line);border-radius:4px;color:var(--ink);text-decoration:none;font-size:19px;font-weight:500}#az a:hover{border-color:var(--ink)}.cats{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 20px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:5px;background:var(--panel)}.ref table{border-collapse:collapse;width:100%;min-width:1050px;font-size:clamp(16px,1.05vw,19px);line-height:1.55;table-layout:fixed}
+.ref th,.ref td{padding:14px 15px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.ref thead th{background:var(--surface);color:var(--ink);font-size:16px;font-weight:600}
+#reftable th:nth-child(1){width:18%}#reftable th:nth-child(2){width:23%}#reftable th:nth-child(3){width:17%}#reftable th:nth-child(4){width:12%}#reftable th:nth-child(5){width:30%}
+.ref td.c code{font:600 clamp(17px,1.16vw,20px)/1.5 var(--mono);color:var(--ink);white-space:normal;overflow-wrap:anywhere}.ref tr.az-head th{background:var(--surface);color:var(--ink);font-size:20px;padding:10px 15px;scroll-margin-top:220px}.ref .cat{display:inline-block;margin:5px 0 0 5px;font-size:13px;color:var(--muted);border:1px solid var(--strong);border-radius:4px;padding:1px 7px}.ref tr[hidden]{display:none}.ref tbody tr:not(.az-head):hover{background:var(--surface)}
+.ref .keys{min-width:500px;table-layout:auto}.ref .keys th:first-child{width:32%}kbd{display:inline-block;padding:2px 6px;border:1px solid var(--strong);border-radius:4px;font:14px/1.5 var(--mono);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:22px}.item{border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:20px}.item h2{font-size:21px;margin:0 0 8px;font-weight:500}.item .cmd{font:600 17px/1.5 var(--mono);color:var(--ink);margin-bottom:9px;overflow-wrap:anywhere}.item .category{font-size:14px;color:var(--muted)}.item p{font-size:16px;margin:8px 0}.item .example{border:1px solid var(--line);border-radius:4px;padding:10px;background:var(--bg);color:var(--ink);font-size:15px;overflow-wrap:anywhere}.item button{background:none;color:var(--ink);border:0;cursor:pointer;margin:12px 0 0;padding:0;font-size:15px;text-decoration:underline;text-underline-offset:3px}.count{font-size:15px;margin-top:12px;color:var(--muted)}footer{padding:30px;text-align:center;color:var(--muted);font-size:15px;border-top:1px solid var(--line)}
+@media(max-width:720px){header{padding:10px 16px 14px}.manual-nav{margin-bottom:10px}.manual-nav .space{display:none}main{padding:16px}.manual-intro p,.ref>p{font-size:16px}.ref table{font-size:16px}.ref td.c code{font-size:17px}.ref th,.ref td{padding:10px}.grid{grid-template-columns:1fr}}
+@media print{:root,:root[data-theme=light]{color-scheme:light;--bg:#fff;--panel:#fff;--surface:#eee;--ink:#111;--muted:#333;--line:#bbb;--strong:#888}header{position:static}.manual-nav,#az,.cats,#q,#filters{display:none}main{padding:0;max-width:none}.table-wrap{overflow:visible}.ref table{min-width:0;font-size:10pt}.ref td.c code{font-size:10pt}.ref th,.ref td{padding:5px}.ref tr{break-inside:avoid}}
+</style><script defer src="assets/cad-analytics.js?v=20261120-1450"></script></head><body><header><nav class="manual-nav" aria-label="Manual navigation"><a class="brand" href="./">◇ CAD2D3D BIM</a><a href="./">Back to editor</a><a href="portal/">Product portal</a><a href="manual-comandos" lang="es">Español</a><span class="space"></span><button id="manual-theme" type="button" aria-pressed="false">◐ Background</button></nav><h1>CAD commands, aliases and keyboard shortcuts</h1><input id="q" type="search" placeholder="Search command, alias or shortcut: line, Ctrl+S, F10, BIM…" aria-label="Search commands"></header><main><div class="manual-intro"><p>Practise with the <a href="house-floor-plan-cad-online">house floor plan exercise</a> or the <a href="online-2d-cad-guide">DXF and scale guide</a>.</p><p>Reference of recognized editor commands. Type a command or alias and press Enter. Some commands have limited implementations; read their descriptions. Short aliases depend on the selected ES / EN profile. For 3D and BIM commands see the <a href="bim-command-reference.html">3D and BIM reference</a>.</p></div><!--EN-REF:START--><section aria-labelledby="ref-titulo" class="ref"><h2 id="ref-titulo">Commands A–Z</h2><p>288 recognized 2D, architectural and BIM commands. Descriptions follow the source inventory; short aliases depend on your language profile.</p><nav id="az" aria-label="Jump to letter"><a href="#letra-A">A</a><a href="#letra-B">B</a><a href="#letra-C">C</a><a href="#letra-D">D</a><a href="#letra-E">E</a><a href="#letra-F">F</a><a href="#letra-G">G</a><a href="#letra-H">H</a><a href="#letra-I">I</a><a href="#letra-J">J</a><a href="#letra-L">L</a><a href="#letra-M">M</a><a href="#letra-N">N</a><a href="#letra-O">O</a><a href="#letra-P">P</a><a href="#letra-Q">Q</a><a href="#letra-R">R</a><a href="#letra-S">S</a><a href="#letra-T">T</a><a href="#letra-U">U</a><a href="#letra-V">V</a><a href="#letra-W">W</a><a href="#letra-X">X</a><a href="#letra-Z">Z</a></nav><div class="cats" id="refcats" role="group" aria-label="Filter by category"><button type="button" data-cat="" class="active">All</button><button type="button" data-cat="Annotation">Annotation</button><button type="button" data-cat="Architecture">Architecture</button><button type="button" data-cat="BIM">BIM</button><button type="button" data-cat="Blocks">Blocks</button><button type="button" data-cat="Dimensions">Dimensions</button><button type="button" data-cat="Draw">Draw</button><button type="button" data-cat="Files">Files</button><button type="button" data-cat="Help">Help</button><button type="button" data-cat="Inquiry">Inquiry</button><button type="button" data-cat="Layers">Layers</button><button type="button" data-cat="Layouts">Layouts</button><button type="button" data-cat="Modify">Modify</button><button type="button" data-cat="Precision">Precision</button><button type="button" data-cat="Selection">Selection</button><button type="button" data-cat="View">View</button></div><div class="table-wrap"><table id="reftable"><thead><tr><th scope="col">Command</th><th scope="col">Spanish names and aliases</th><th scope="col">English aliases</th><th scope="col">Keyboard shortcut</th><th scope="col">Description</th></tr></thead><tbody>
+<tr class="az-head" id="letra-A"><th colspan="5">A</th></tr>
+<tr data-cat="BIM"><td class="c"><code>ACTUALIZARCORTES</code></td><td></td><td>UPDATESECTIONS, REFRESHSECTIONS</td><td></td><td>Regenerates sections and the opening schedule from the current 3D model in place; Live sections update automatically. <span class="cat">BIM</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>ADDTOMYBLOCKS</code></td><td>AGREGARBLOQUE, GUARDARBLOQUE, MISBLOQUES+</td><td></td><td></td><td>Saves the selection to My blocks. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>AECDIMADD</code></td><td></td><td></td><td></td><td>Automatic dimensions for architectural objects. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>AECSCHEDULEADD</code></td><td></td><td></td><td></td><td>Inserts an architectural object schedule. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>ALIGN</code></td><td>ALINEAR, ALN</td><td>AL</td><td></td><td>Aligns objects using two point pairs without scaling. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>ALINEARTEXTO</code></td><td>ALINEARTEXTOS</td><td>TEXTALIGN</td><td></td><td>Aligns text left, centre or right with equal line spacing. <span class="cat">Annotation</span></td></tr>
+<tr data-cat="Inquiry"><td class="c"><code>ANGLE</code></td><td>ANGULO, ANG</td><td></td><td></td><td>Measures the angle between two lines. <span class="cat">Inquiry</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>ARC</code></td><td>ARCO, AR, A</td><td>A</td><td></td><td>Arc through three points or by centre and endpoints. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Inquiry"><td class="c"><code>AREA</code></td><td></td><td>AA</td><td></td><td>Area and perimeter of a closed or selected polygon. <span class="cat">Inquiry</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>ARQAI</code></td><td></td><td></td><td></td><td>AI-powered architectural assistant. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>ARQASSIST</code></td><td>ASISTENTEARQ</td><td></td><td></td><td>Architectural assistant: describe a plan or room and get variants with real blocks. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>ARQPARAM</code></td><td>DIMBLOQUE</td><td>BPARAM</td><td></td><td>Changes the dimensions of a parametric architectural block. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>ARQPOCHE</code></td><td>ARQRELLENO</td><td></td><td></td><td>Fills wall thickness with poche. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>ARQVALIDATE</code></td><td></td><td>BIMVALIDATE</td><td></td><td>Checks wall joins, openings, rooms and common plan errors. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>ARRAY</code></td><td>MATRIZ, AR</td><td>AR</td><td></td><td>Rectangular array of copies. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>ARRAYPATH</code></td><td>MATRIZCAMINO, MATRIZTRAYECTORIA</td><td></td><td></td><td>Copies distributed along a path. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>ARRAYPOLAR</code></td><td>MATRIZPOLAR</td><td></td><td></td><td>Polar array around a centre. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>ARRAYRECT</code></td><td>MATRIZRECT</td><td></td><td></td><td>Rectangular array with rows and columns. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>ATTDEF</code></td><td>DEFATRIB, ATRIBDEF, DEFINIRATRIBUTO</td><td>ATT</td><td></td><td>Defines a block attribute: tag, prompt and default. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>ATTEDIT</code></td><td>EDITATRIB, EDITARATRIBUTOS</td><td>ATE, EATTEDIT</td><td></td><td>Edits block attribute values. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>ATTEXT</code></td><td>EXTRAERATRIB, EXTRAERATRIBUTOS</td><td>EATTEXT</td><td></td><td>Exports all block attributes to CSV. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>AUDIT</code></td><td>AUDITAR, REVISAR</td><td></td><td></td><td>Checks drawing integrity. <span class="cat">Files</span></td></tr>
+<tr class="az-head" id="letra-B"><th colspan="5">B</th></tr>
+<tr data-cat="Blocks"><td class="c"><code>BANO</code></td><td>BAÑO, BAÑOS, BANOS, SANITARIOS</td><td></td><td></td><td>Bathroom and sanitary fixture gallery. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Layouts"><td class="c"><code>BATCHPLOT</code></td><td>PUBLICARLAMINAS</td><td>PUBLISH</td><td></td><td>Exports multiple layouts to a multipage PDF. <span class="cat">Layouts</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>BEDIT</code></td><td>EDITARBLOQUE</td><td>BE</td><td></td><td>Opens the block editor. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="BIM"><td class="c"><code>BIM</code></td><td>BIMPROPIEDADES</td><td>BIMPROPERTIES, BIMSCHEDULE</td><td></td><td>BIM properties for walls, openings and rooms: type, material, level and identifier. <span class="cat">BIM</span></td></tr>
+<tr data-cat="BIM"><td class="c"><code>BIM5D</code></td><td></td><td>BIMCOST</td><td></td><td>Cost estimate: quantities multiplied by unit prices. <span class="cat">BIM</span></td></tr>
+<tr data-cat="BIM"><td class="c"><code>BIMAUDIT</code></td><td>BIMAUDITAR</td><td></td><td></td><td>Checks missing or inconsistent BIM data. <span class="cat">BIM</span></td></tr>
+<tr data-cat="BIM"><td class="c"><code>BIMCSV</code></td><td></td><td></td><td></td><td>Exports BIM quantities to CSV. <span class="cat">BIM</span></td></tr>
+<tr data-cat="BIM"><td class="c"><code>BIMJSON</code></td><td></td><td></td><td></td><td>Exports BIM data to JSON. <span class="cat">BIM</span></td></tr>
+<tr data-cat="BIM"><td class="c"><code>BIMLIVE</code></td><td>COMPUTOLIVE</td><td></td><td></td><td>Updates quantities while drafting. <span class="cat">BIM</span></td></tr>
+<tr data-cat="BIM"><td class="c"><code>BIMLIVETABLE</code></td><td>BIMTABLAVIVA</td><td></td><td></td><td>Inserts a live quantity table into the drawing. <span class="cat">BIM</span></td></tr>
+<tr data-cat="BIM"><td class="c"><code>BIMMATERIALS</code></td><td></td><td></td><td></td><td>Quantities by material. <span class="cat">BIM</span></td></tr>
+<tr data-cat="BIM"><td class="c"><code>BIMOPENINGS</code></td><td></td><td></td><td></td><td>Door and window schedule by type. <span class="cat">BIM</span></td></tr>
+<tr data-cat="BIM"><td class="c"><code>BIMSPACES</code></td><td></td><td></td><td></td><td>Room schedule with floor areas. <span class="cat">BIM</span></td></tr>
+<tr data-cat="BIM"><td class="c"><code>BIMSUMMARY</code></td><td>BIMRESUMEN</td><td></td><td></td><td>Summary of wall lengths, opening counts and areas. <span class="cat">BIM</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>BLDGSECTIONLINEADD</code></td><td>CORTE, ALZADO</td><td>BLDGELEVATIONLINEADD</td><td></td><td>Building section or elevation line. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>BLEND</code></td><td></td><td></td><td></td><td>Creates an approximate tangent transition as an editable polyline between endpoints of two open straight lines or polylines. Preserves originals. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>BLOCK</code></td><td>BLOQUE, BQ, BL</td><td>B, BL</td><td></td><td>Creates a reusable block from the selection. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>BLOQUENUEVO</code></td><td>BLOQUEDINAMICO</td><td>NEWBLOCK, BNEW</td><td></td><td>Creates a new dynamic block. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Help"><td class="c"><code>BLSCRIPT</code></td><td>BLACKLINESCRIPT, MACROCAD</td><td></td><td></td><td>Runs a command list as a macro. <span class="cat">Help</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>BOUNDARY</code></td><td>CONTORNO, DELIMITAR, LIMITE, BO</td><td>BO</td><td></td><td>Click inside a closed area to create its boundary polyline and report area and perimeter. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>BPARAMLINEAL</code></td><td>PARAMLINEAL</td><td>BPARAMETER</td><td></td><td>Adds a linear stretch parameter to a dynamic block. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>BPARAMMOVER</code></td><td>PARAMMOVER</td><td></td><td></td><td>Adds a movement parameter to a dynamic block. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>BPARAMROTACION</code></td><td>PARAMROTACION</td><td>BROTATE</td><td></td><td>Adds a rotation parameter to a dynamic block. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>BPARAMSIMETRIA</code></td><td>PARAMSIMETRIA</td><td>BFLIP</td><td></td><td>Adds a mirror parameter to a dynamic block (leaf swing). <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>BREAK</code></td><td>PARTIR, BR</td><td>BR</td><td></td><td>Removes the part of a line between two points. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>BREAKATPOINT</code></td><td>PARTIRENPUNTO, BAP</td><td>BAP</td><td></td><td>Splits a line at a point without removing a segment. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Selection"><td class="c"><code>BRINGTOFRONT</code></td><td>TRAERALFRENTE, ALFRENTE, PONERDELANTE</td><td></td><td></td><td>Brings the selection to the front. <span class="cat">Selection</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>BTESTBLOCK</code></td><td>PROBARBLOQUE</td><td></td><td></td><td>Tests a dynamic block before saving. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>BURST</code></td><td>DESCOMPONERATRIB</td><td></td><td></td><td>Explodes blocks while retaining attribute values as text. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>BVSTATE</code></td><td>ESTADOVISIBILIDAD</td><td></td><td></td><td>Dynamic block visibility states. <span class="cat">Blocks</span></td></tr>
+<tr class="az-head" id="letra-C"><th colspan="5">C</th></tr>
+<tr data-cat="Inquiry"><td class="c"><code>CAL</code></td><td>CALC, CALCULADORA</td><td>QUICKCALC, QC</td><td><kbd>Ctrl+8</kbd></td><td>Calculator with units. <span class="cat">Inquiry</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>CALCO</code></td><td>CALCAR, CALCARPLANTA</td><td>TRACEPLAN</td><td></td><td>Traces a floor plan from an image. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>CALCOIA</code></td><td>CALCARIA</td><td>TRACEAI, AITRACE</td><td></td><td>AI-assisted floor plan tracing. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>CALCOPY</code></td><td></td><td>TRACEPYTHON</td><td></td><td>Converts a plan image into editable walls and blocks. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>CALCOPYCONTORNO</code></td><td></td><td>CALCOPYCONTOUR</td><td></td><td>Traces only the exterior outline of a floor plan. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>CALIBRAR</code></td><td>CALIBRARIMAGEN, CALIBRARPLANTA, ESCALAREAL</td><td>CALIBRATE, IMAGESCALE, IMAGECALIBRATE</td><td></td><td>Calibrates image scale to actual size using two points. <span class="cat">Files</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>CAMBIARABERTURA</code></td><td>CAMBIARPUERTA, CAMBIARVENTANA, REEMPLAZARABERTURA</td><td>SWAPOPENING, REPLACEOPENING</td><td></td><td>Changes the selected door or window type while preserving its position in the wall. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>CAMBIARBLOQUE</code></td><td>REEMPLAZARBLOQUE</td><td>SWAPBLOCK, REPLACEBLOCK, BLOCKREPLACE</td><td></td><td>Replaces a block with another using a preview, retaining position and properties. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>CARPETABAK</code></td><td>CARPETADWGBAK</td><td></td><td></td><td>Backup folder. <span class="cat">Files</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>CENTERLINE</code></td><td>LINEACENTRO, EJE</td><td>CL</td><td></td><td>Centreline between two lines. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>CENTERMARK</code></td><td>MARCACENTRO</td><td>CM, DIMCENTER</td><td></td><td>Centre mark for circles and arcs. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>CHAMFER</code></td><td>CHAFLAN, CHA</td><td>CHA</td><td></td><td>Equal-distance chamfer. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>CHANGELAYER</code></td><td>CAMBIARCAPA</td><td></td><td></td><td>Changes the selection's layer. <span class="cat">Layers</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>CIRCLE</code></td><td>CIRCULO, C</td><td>C</td><td></td><td>Circle by centre and radius, or diameter using D. <span class="cat">Draw</span></td></tr>
+<tr data-cat="View"><td class="c"><code>CLEANSCREEN</code></td><td>LIMPIARPANTALLA</td><td>CLEANSCREENON, CLEANSCREENOFF</td><td><kbd>Ctrl+0</kbd></td><td>Maximizes the drawing area. <span class="cat">View</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>COCINA</code></td><td>COCINAS</td><td></td><td></td><td>Kitchen gallery. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>COLOR</code></td><td>COLOROBJETO</td><td>COLOUR</td><td></td><td>Assigns a colour to the selection. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>COLUMNGRIDADD</code></td><td>COLUMNA</td><td></td><td></td><td>Column grid. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>COMENTARIOS</code></td><td></td><td>COMMENTS, MARKUP</td><td></td><td>Drawing comments. <span class="cat">Files</span></td></tr>
+<tr data-cat="View"><td class="c"><code>COMMANDLINE</code></td><td>LINEACOM, OCULTARLINEACOM</td><td>COMMANDLINEHIDE</td><td><kbd>Ctrl+9</kbd></td><td>Shows or hides the command line. <span class="cat">View</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>CONTARBLOQUES</code></td><td>CONTAR</td><td>BCOUNT, COUNT</td><td></td><td>Counts blocks by name in the selection or drawing and copies the list for a spreadsheet. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>COPY</code></td><td>COPIAR, CO, CP, COP</td><td>CO</td><td></td><td>Copies the selection once or multiple times. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>COPYBASE</code></td><td></td><td></td><td><kbd>Ctrl+Shift+C</kbd></td><td>Copies with a base point. <span class="cat">Files</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>COPYCLIP</code></td><td>COPIARCLIP</td><td></td><td><kbd>Ctrl+C</kbd></td><td>Copies the selection to the clipboard. <span class="cat">Files</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>COPYM</code></td><td>COPIAMULTIPLE</td><td></td><td></td><td>Multiple copies by distance or in series. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>COPYTOLAYER</code></td><td>COPIARACAPA</td><td></td><td></td><td>Copies the selection to another layer. <span class="cat">Layers</span></td></tr>
+<tr data-cat="Layouts"><td class="c"><code>CTB</code></td><td>PLUMAS, ESTILOSIMPRESION</td><td>PLOTSTYLE, STYLESMANAGER</td><td></td><td>Pen table: plot lineweight and colour. <span class="cat">Layouts</span></td></tr>
+<tr data-cat="Layouts"><td class="c"><code>CTBOUT</code></td><td>GUARDARCTB, EXPORTARCTB</td><td></td><td></td><td>Saves the pen table. <span class="cat">Layouts</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>CURTAINWALLADD</code></td><td></td><td></td><td></td><td>Curtain wall. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>CUTCLIP</code></td><td>CORTAR</td><td></td><td><kbd>Ctrl+X</kbd></td><td>Cuts the selection to the clipboard. <span class="cat">Files</span></td></tr>
+<tr class="az-head" id="letra-D"><th colspan="5">D</th></tr>
+<tr data-cat="BIM"><td class="c"><code>DATAEXTRACTION</code></td><td>COMPUTO</td><td></td><td></td><td>Exports quantities, lengths, areas and attributes to CSV. <span class="cat">BIM</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DEDIT</code></td><td>EDITARCOTA, DED</td><td></td><td></td><td>Edits dimension text (&lt;&gt; = actual measurement). <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Selection"><td class="c"><code>DESELECT</code></td><td></td><td></td><td><kbd>Esc</kbd></td><td>Clears selection. <span class="cat">Selection</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMALIGNED</code></td><td>COTAALINEADA, DAL</td><td>DAL</td><td></td><td>Dimension aligned with the object. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMANGULAR</code></td><td>COTAANGULAR</td><td>DAN</td><td></td><td>Angular dimension. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMARC</code></td><td>ACOARCO, COTAARCO</td><td>DAR</td><td></td><td>Arc length dimension. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMAUTO</code></td><td>COTAS, COTAR, COTAS COMPLETAS, COTAR PLANTA</td><td>AUTODIM</td><td></td><td>Dimensions the interior and exterior of a floor plan. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMBASELINE</code></td><td>ACOLINEABASE, COTABASE</td><td>DBA</td><td></td><td>Dimensions from a common baseline. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMBREAK</code></td><td></td><td></td><td></td><td>Recognizes the command and displays a notice; does not yet alter dimension lines. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMCONTINUE</code></td><td>ACOCONT, COTACONTINUA</td><td>DCO</td><td></td><td>Continuous dimension from the previous one. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMDIAMETER</code></td><td>COTADIAMETRO</td><td>DDI</td><td></td><td>Diameter dimension. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMDISASSOCIATE</code></td><td>DESASOCIARCOTA, DESASOCIARCOTAS</td><td>DDA</td><td></td><td>Detaches dimensions from objects. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMEXT</code></td><td>COTASEXT, COTAS EXTERIORES</td><td></td><td></td><td>Automatically dimensions the exterior of a plan. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMHORIZONTAL</code></td><td>COTAHORIZONTAL</td><td></td><td></td><td>Horizontal dimension. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMINT</code></td><td>COTASINT, COTAS INTERIORES, COTA INTERIOR</td><td></td><td></td><td>Automatically dimensions interior rooms. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMLINEAR</code></td><td>COTALINEAL, ACOTAR, COTA, ACO, DLI</td><td>DLI, DIM</td><td></td><td>Horizontal or vertical linear dimension. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMORDINATE</code></td><td></td><td>DIMORDINATEX, DIMORDINATEY</td><td></td><td>X or Y ordinate dimension. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMRADIUS</code></td><td>COTARADIO</td><td>DRA</td><td></td><td>Radius dimension. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMREASSOCIATE</code></td><td>ASOCIARCOTA, ASOCIARCOTAS</td><td>DIMREASSOC</td><td></td><td>Associates dimensions with measured objects so they follow stretching. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMSPACE</code></td><td>ESPACIOCOTA, ACOESPACIO</td><td></td><td></td><td>Equalizes spacing of parallel dimensions. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMSTYLE</code></td><td>ESTILODECOTA</td><td>D</td><td></td><td>Dimension styles: text, arrows and units. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMSTYLEFROM</code></td><td>ESTILOCOTA+</td><td></td><td></td><td>Creates a dimension style from an existing dimension. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Dimensions"><td class="c"><code>DIMVERTICAL</code></td><td>COTAVERTICAL</td><td></td><td></td><td>Vertical dimension. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Inquiry"><td class="c"><code>DIST</code></td><td>DISTANCIA, MEDIR, MED, DI</td><td>DI</td><td></td><td>Distance and angle between two points. <span class="cat">Inquiry</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>DIVIDE</code></td><td>DIVIDIR, DIV</td><td>DIV</td><td></td><td>Divides an object into equal parts using points. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>DONUT</code></td><td>ARANDELA, DO</td><td>DO</td><td></td><td>Filled ring by inner and outer diameter. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>DOORADD</code></td><td>PUERTA, PUERTAS, VENTANAS</td><td>WINDOWADD</td><td></td><td>Inserts dynamic doors and windows that cut walls and can stretch. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>DRAWINGRECOVERY</code></td><td>COPIAS</td><td>BACKUPS, BAK</td><td></td><td>Opens automatic backups. <span class="cat">Files</span></td></tr>
+<tr data-cat="Selection"><td class="c"><code>DRAWORDER</code></td><td>ORDENDIBUJO, ORDENAR, DR</td><td>DR</td><td></td><td>Draw order: bring forward or send backward. <span class="cat">Selection</span></td></tr>
+<tr data-cat="Precision"><td class="c"><code>DSETTINGS</code></td><td></td><td>DS</td><td></td><td>Grid, snap and tracking settings. <span class="cat">Precision</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>DUPCHECK</code></td><td>REVISARDUPLICADOS</td><td></td><td></td><td>Reports duplicate objects without deleting them. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Inquiry"><td class="c"><code>DWGCOMPARE</code></td><td>COMPARARPLANOS</td><td>COMPARE</td><td></td><td>Compares two DWG, DXF or CADJSON versions without modifying the drawing. <span class="cat">Inquiry</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>DXFOUT</code></td><td>EXPORTARDXF</td><td>DXF</td><td></td><td>Exports DXF. <span class="cat">Files</span></td></tr>
+<tr data-cat="Precision"><td class="c"><code>DYN</code></td><td>DYNON, DYNOFF</td><td></td><td><kbd>F12</kbd></td><td>Temporary measurements next to the cursor while drafting. <span class="cat">Precision</span></td></tr>
+<tr class="az-head" id="letra-E"><th colspan="5">E</th></tr>
+<tr data-cat="Draw"><td class="c"><code>ELLIPSE</code></td><td>ELIPSE, EL</td><td>EL</td><td></td><td>Ellipse by centre and semi-axes. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>EPDF</code></td><td>EXPORTARPDF</td><td>PDF</td><td></td><td>Exports printable PDF. <span class="cat">Files</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>ERASE</code></td><td>BORRAR, BORRA, ELIMINAR, SUPRIMIR, BOR, B</td><td>E</td><td><kbd>Delete</kbd></td><td>Erases selection. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>EXPLODE</code></td><td>DESCOMPONER, DP, X</td><td>X</td><td></td><td>Explodes polylines and blocks into simple objects. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Layouts"><td class="c"><code>EXPORTLAYOUT</code></td><td>EXPORTARLAMINA, LAMINADXF</td><td></td><td></td><td>Exports a layout to DXF. <span class="cat">Layouts</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>EXPORTMENU</code></td><td>EXPORTAR, EXPORTARFORMATOS</td><td>EXPORT</td><td></td><td>Exports to DXF, DWG, PDF, SVG, PNG or CSV. <span class="cat">Files</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>EXTEND</code></td><td>ALARGAR, EXTENDER, AL, EX</td><td>EX</td><td></td><td>Extends to an edge. <span class="cat">Modify</span></td></tr>
+<tr class="az-head" id="letra-F"><th colspan="5">F</th></tr>
+<tr data-cat="Modify"><td class="c"><code>FILLET</code></td><td>EMPALME, MP, F</td><td>F</td><td></td><td>Radius fillet between two objects (0 = corner). <span class="cat">Modify</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>FIND</code></td><td>BUSCAR, REEMPLAZAR</td><td></td><td></td><td>Finds and replaces drawing text. <span class="cat">Annotation</span></td></tr>
+<tr class="az-head" id="letra-G"><th colspan="5">G</th></tr>
+<tr data-cat="Blocks"><td class="c"><code>GALERIA</code></td><td>GALERIAVISUAL, EXPLORADORBLOQUES, BIBLIOTECA, BLOQUESARQ, ARQ</td><td>GALLERY, BLOCKBROWSER, BB, DESIGNCENTER, ADC, TOOLPALETTES, TP</td><td><kbd>Ctrl+2</kbd> <kbd>Ctrl+3</kbd></td><td>Opens the visual block gallery and architectural library. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>GALERIACASAS</code></td><td>VIVIENDAS</td><td>HOUSEGALLERY</td><td></td><td>Gallery of complete house floor plans. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>GRADIENT</code></td><td></td><td></td><td></td><td>Gradient fill. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Precision"><td class="c"><code>GRID</code></td><td>GRILLA</td><td></td><td><kbd>F7</kbd> <kbd>Ctrl+G</kbd></td><td>Shows or hides the grid. <span class="cat">Precision</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>GROUP</code></td><td>GRUPO, AGRUPAR</td><td>G</td><td></td><td>Groups objects for joint selection. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>GUARDARNUBE</code></td><td></td><td>CLOUDSAVE, SAVECLOUD</td><td></td><td>Saves the drawing to the cloud. <span class="cat">Files</span></td></tr>
+<tr class="az-head" id="letra-H"><th colspan="5">H</th></tr>
+<tr data-cat="Draw"><td class="c"><code>HATCH</code></td><td>SOMBREADO, SOMBREAR, SB, SOM, H</td><td>H</td><td></td><td>Hatches or fills a closed area with pattern, colour or gradient. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>HATCHEDIT</code></td><td>EDITARSOMBREADO, HE</td><td>HE</td><td></td><td>Changes an existing hatch's pattern, scale and angle. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Selection"><td class="c"><code>HIDEOBJECTS</code></td><td>OCULTAR, OCULTAROBJETOS</td><td>HO</td><td></td><td>Hides selected objects. <span class="cat">Selection</span></td></tr>
+<tr data-cat="View"><td class="c"><code>HIDEPALETTES</code></td><td>OCULTARPALETAS</td><td></td><td></td><td>Hides palettes. <span class="cat">View</span></td></tr>
+<tr data-cat="Help"><td class="c"><code>HOWTOBUY</code></td><td>COMOCOMPRAR, COMOPAGAR</td><td>HOWTOPRO, UPGRADEHELP</td><td></td><td>How to upgrade to Pro. <span class="cat">Help</span></td></tr>
+<tr class="az-head" id="letra-I"><th colspan="5">I</th></tr>
+<tr data-cat="Inquiry"><td class="c"><code>ID</code></td><td></td><td>ID</td><td></td><td>Exact X,Y coordinates of a point. <span class="cat">Inquiry</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>IMAGE</code></td><td>ADJUNTARIMAGEN</td><td>IMAGEATTACH</td><td></td><td>Inserts a background image. <span class="cat">Files</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>IMPORT</code></td><td>IMPORTAR, INSERTARARCHIVO</td><td></td><td></td><td>Imports a file into the current drawing. <span class="cat">Files</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>IMPORTBLOCK</code></td><td>IMPORTARBLOQUE</td><td></td><td></td><td>Imports a block from a local file. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>IMPORTBLOCKPACK</code></td><td>BLOQUESIMPORTADOS</td><td>IMPORTEDBLOCKS</td><td></td><td>Imports a ZIP package of DWG/DXF blocks. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>INODORO</code></td><td>BIDET, DUCHA, BANADERA, LAVABO, HELADERA, ANAFE, HORNO, CAMA, SILLA, MESA, SOFA, ARBOL, AUTO, PERSONA</td><td>TOILET, SHOWER, SINK, BED, CHAIR, TREE, CAR, PERSON</td><td></td><td>Type an object name (toilet, shower, bed, tree) to see matching blocks. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>INSERT</code></td><td>INSERTAR, INSERTARBLOQUE, INS</td><td>I</td><td></td><td>Inserts a block from the library or drawing. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Selection"><td class="c"><code>ISOLATEOBJECTS</code></td><td>AISLAR, AISLAROBJETOS</td><td>IO</td><td></td><td>Shows only selected objects. <span class="cat">Selection</span></td></tr>
+<tr class="az-head" id="letra-J"><th colspan="5">J</th></tr>
+<tr data-cat="Modify"><td class="c"><code>JOIN</code></td><td>UNIR, J</td><td>J</td><td></td><td>Joins connected lines into a polyline. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>JUSTIFYTEXT</code></td><td></td><td></td><td></td><td>Directs users to Properties to change text justification. <span class="cat">Annotation</span></td></tr>
+<tr class="az-head" id="letra-L"><th colspan="5">L</th></tr>
+<tr data-cat="Layers"><td class="c"><code>LAYCUR</code></td><td>CAPAAACTUAL, PASARACAPAACTUAL</td><td></td><td></td><td>Moves selection to the current layer. <span class="cat">Layers</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>LAYDEL</code></td><td>CAPABORRAR, BORRARCAPA</td><td></td><td></td><td>Deletes a layer and its objects (layer 0 is protected). <span class="cat">Layers</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>LAYER</code></td><td>CAPAS, CAPA, CA</td><td>LA</td><td></td><td>Layer manager. <span class="cat">Layers</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>LAYERSTATE</code></td><td>ESTADOSCAPAS</td><td></td><td></td><td>Saves and restores layer states. <span class="cat">Layers</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>LAYISO</code></td><td>CAPAISO, AISLARCAPA</td><td></td><td></td><td>Shows only selected layers. <span class="cat">Layers</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>LAYLCK</code></td><td>CAPABLOQ, BLOQUEARCAPA</td><td></td><td></td><td>Locks the object's layer. <span class="cat">Layers</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>LAYMCH</code></td><td>CAPACAMBIAR, IGUALARCAPA</td><td></td><td></td><td>Moves selection to another object's layer. <span class="cat">Layers</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>LAYMCUR</code></td><td>CAPAACTUAL, CAPAOBJ</td><td></td><td></td><td>Makes the selected object's layer current. <span class="cat">Layers</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>LAYMRG</code></td><td>CAPAFUSION, FUSIONARCAPAS</td><td></td><td></td><td>Merges one layer into another. <span class="cat">Layers</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>LAYOFF</code></td><td>CAPADES, DESACTIVARCAPA, CAPACONG</td><td>LAYFRZ</td><td></td><td>Turns off or freezes the object's layer. <span class="cat">Layers</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>LAYON</code></td><td>CAPAACT, ACTIVARCAPAS, CAPADESCONG</td><td>LAYTHW</td><td></td><td>Turns on all layers. <span class="cat">Layers</span></td></tr>
+<tr data-cat="Layouts"><td class="c"><code>LAYOUT</code></td><td>LAMINA</td><td></td><td></td><td>Opens paper space. <span class="cat">Layouts</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>LAYULK</code></td><td>CAPADESBLOQ, DESBLOQUEARCAPA</td><td></td><td></td><td>Unlocks one layer or all (*). <span class="cat">Layers</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>LAYUNISO</code></td><td>CAPAUNISO, RESTAURARCAPAS</td><td></td><td></td><td>Restores layers after isolation. <span class="cat">Layers</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>LAYWALK</code></td><td>RECORRERCAPAS</td><td></td><td></td><td>Walks through layers one at a time. <span class="cat">Layers</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>LEADER</code></td><td></td><td>LE, MLEADER</td><td></td><td>Leader with text. <span class="cat">Annotation</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>LENGTHEN</code></td><td>LONGITUD, LEN</td><td>LEN</td><td></td><td>Changes line length from the selected endpoint. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Precision"><td class="c"><code>LIMITS</code></td><td></td><td></td><td></td><td>Drawing limits. <span class="cat">Precision</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>LINE</code></td><td>LINEA, LI, L</td><td>L</td><td></td><td>Draws consecutive line segments; type a distance to set exact length. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Inquiry"><td class="c"><code>LIST</code></td><td>LISTAR, LI</td><td>LI</td><td></td><td>Geometry and properties of selected objects. <span class="cat">Inquiry</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>LOCAL</code></td><td>ETIQUETALOCAL, ETIQUETA, SUPERFICIE</td><td>ROOM, ROOMTAG</td><td></td><td>Click inside a room to name it and calculate its area in square metres. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>LWEIGHT</code></td><td></td><td>LW</td><td></td><td>Lineweight. <span class="cat">Annotation</span></td></tr>
+<tr class="az-head" id="letra-M"><th colspan="5">M</th></tr>
+<tr data-cat="Help"><td class="c"><code>MANUAL</code></td><td>AYUDA, COMANDOS, ATAJOS</td><td>HELP</td><td><kbd>F1</kbd></td><td>Opens this command reference. <span class="cat">Help</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>MATCHPROP</code></td><td>IG, MA</td><td>MA</td><td></td><td>Copies layer, colour and linetype from one object to others. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>MAYUSMINUS</code></td><td>MAYUSCULAS, CAMBIARMAYUS</td><td>TCASE</td><td></td><td>Uppercase, lowercase, title case, sentence case or inverted case. <span class="cat">Annotation</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>MEASURE</code></td><td>GRADUAR</td><td>ME</td><td></td><td>Places points at fixed intervals along an object. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Inquiry"><td class="c"><code>MEASUREGEOM</code></td><td>MEDIR</td><td>MEA</td><td></td><td>Quick distance, radius, angle and area measurement. <span class="cat">Inquiry</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>MIRROR</code></td><td>SIMETRIA, ESPEJO, SI, MI</td><td>MI</td><td></td><td>Copies or mirrors the selection across an axis. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>MISPROYECTOS</code></td><td>PROYECTOS, PROYECTOSNUBE</td><td>CLOUD</td><td></td><td>Cloud projects: open, share and versions. <span class="cat">Files</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>MLINE</code></td><td>LINEAMULTIPLE, MULTILINEA</td><td>ML</td><td></td><td>Draws multiple parallel lines at once. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>MOBILIARIO</code></td><td>MUEBLES</td><td>FURNITURE</td><td></td><td>Furniture gallery. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>MOVE</code></td><td>MOVER, DESPLAZAR, DESPL, D, M</td><td>M</td><td></td><td>Moves selection from a base point to a destination. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Layouts"><td class="c"><code>MSPACE</code></td><td></td><td>MS</td><td></td><td>Enters model space within a viewport. <span class="cat">Layouts</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>MTEXT</code></td><td>TEXTOM, MTEXTO, TEXTOMULTILINEA, TXM</td><td>MT</td><td></td><td>Paragraph text: pick two corners and type; Enter starts a new line. <span class="cat">Annotation</span></td></tr>
+<tr data-cat="Layouts"><td class="c"><code>MVIEW</code></td><td>VENTANA, VENTANAGRAFICA</td><td>MV, VPORTS</td><td></td><td>Layout viewports, each with its own scale. <span class="cat">Layouts</span></td></tr>
+<tr class="az-head" id="letra-N"><th colspan="5">N</th></tr>
+<tr data-cat="Files"><td class="c"><code>NEW</code></td><td>NUEVO</td><td></td><td><kbd>Ctrl+N</kbd></td><td>New drawing (asks for confirmation). <span class="cat">Files</span></td></tr>
+<tr data-cat="Layouts"><td class="c"><code>NUEVALAMINA</code></td><td></td><td>LAYOUTNEW, LAYOUT+</td><td></td><td>Creates a new layout. <span class="cat">Layouts</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>NUMERAR</code></td><td>NUMERARTEXTOS</td><td>TCOUNT</td><td></td><td>Numbers texts in reading order: rooms, openings and sheets. <span class="cat">Annotation</span></td></tr>
+<tr class="az-head" id="letra-O"><th colspan="5">O</th></tr>
+<tr data-cat="Modify"><td class="c"><code>OFFSET</code></td><td>DESFASE, EQUIDISTANCIA, DF, O</td><td>O</td><td></td><td>Offsets a line, circle or polyline at a specified distance. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>OOPS</code></td><td>RECUPERARBORRADO, DESHACERBORRAR</td><td></td><td></td><td>Restores the last erased object or objects. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>OPEN</code></td><td>ABRIR</td><td></td><td><kbd>Ctrl+O</kbd></td><td>Opens DXF, DWG, SVG or CAD project. <span class="cat">Files</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>OPENING</code></td><td>HUECO, VANO</td><td>OPENINGADD</td><td></td><td>Creates an opening in a wall. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>OPENINGS</code></td><td>ABERTURAS</td><td></td><td></td><td>Selects the openings layer or applies it to the selection. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="View"><td class="c"><code>OPTIONS</code></td><td></td><td>OP</td><td></td><td>Editor settings. <span class="cat">View</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>ORIENTARTEXTO</code></td><td>TEXTOLEGIBLE</td><td>TORIENT</td><td></td><td>Turns upside-down text upright. <span class="cat">Annotation</span></td></tr>
+<tr data-cat="Precision"><td class="c"><code>ORTHO</code></td><td>ORTOGONAL</td><td></td><td><kbd>F8</kbd> <kbd>Ctrl+L</kbd></td><td>Restricts cursor movement to horizontal and vertical. <span class="cat">Precision</span></td></tr>
+<tr data-cat="Precision"><td class="c"><code>OSNAP</code></td><td></td><td>OS</td><td><kbd>F3</kbd> <kbd>Ctrl+F</kbd></td><td>Object snaps: endpoint, midpoint, centre, intersection, perpendicular, tangent. <span class="cat">Precision</span></td></tr>
+<tr data-cat="Precision"><td class="c"><code>OTRACK</code></td><td>RASTREO, RASTREOOBJ</td><td></td><td><kbd>F11</kbd></td><td>Object snap tracking from acquired points. <span class="cat">Precision</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>OVERKILL</code></td><td>LIMPIARDUPLICADOS</td><td></td><td></td><td>Removes duplicate or overlapping lines. <span class="cat">Modify</span></td></tr>
+<tr class="az-head" id="letra-P"><th colspan="5">P</th></tr>
+<tr data-cat="Layouts"><td class="c"><code>PAGESETUP</code></td><td></td><td></td><td></td><td>Paper size and orientation. <span class="cat">Layouts</span></td></tr>
+<tr data-cat="View"><td class="c"><code>PAN</code></td><td>ENCUADRAR</td><td>P</td><td><kbd>Botón central</kbd> <kbd>Espacio + arrastre</kbd></td><td>Pans the view. <span class="cat">View</span></td></tr>
+<tr data-cat="Precision"><td class="c"><code>PARAMETRIC</code></td><td>RESTRICCIONES</td><td></td><td></td><td>Optional geometric constraints for lines and circles. <span class="cat">Precision</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>PASTEBLOCK</code></td><td></td><td></td><td><kbd>Ctrl+Shift+V</kbd></td><td>Pastes as a block. <span class="cat">Files</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>PASTECLIP</code></td><td>PEGAR, PEGARCLIP</td><td></td><td><kbd>Ctrl+V</kbd></td><td>Pastes at the cursor. <span class="cat">Files</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>PDFIMPORT</code></td><td>IMPORTARPDF, PDFIMPORTAR</td><td></td><td></td><td>Imports vector PDF as geometry. <span class="cat">Files</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>PEDIT</code></td><td>EDITPOL, PE</td><td>PE</td><td></td><td>Edits polyline vertices: move, insert, close. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>PEGARTEXTO</code></td><td>PEGARTABLA, PEGAREXCEL</td><td>PASTETEXT, PASTETABLE</td><td></td><td>Pastes text or a copied spreadsheet table. <span class="cat">Annotation</span></td></tr>
+<tr data-cat="Inquiry"><td class="c"><code>PERFORMANCE</code></td><td>RENDIMIENTO</td><td></td><td></td><td>Diagnostics for drawing time, objects and history. <span class="cat">Inquiry</span></td></tr>
+<tr data-cat="View"><td class="c"><code>PGP</code></td><td>ALIASES</td><td></td><td></td><td>Edits, imports and exports custom command aliases. <span class="cat">View</span></td></tr>
+<tr data-cat="Help"><td class="c"><code>PLAN</code></td><td>LICENCIA, SUSCRIPCION, CUENTA</td><td></td><td></td><td>Free trial and plan status. <span class="cat">Help</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>PLANILLAABERTURAS</code></td><td>TABLAABERTURAS, PLANILLAPUERTAS, TABLAPUERTAS</td><td>DOORSCHEDULE, WINDOWSCHEDULE, OPENINGSCHEDULE</td><td></td><td>Door and window schedule with types, dimensions and quantities. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>PLINE</code></td><td>POLILINEA, PL, POL</td><td>PL</td><td></td><td>Continuous editable polyline with straight segments and Close option. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Layouts"><td class="c"><code>PLOT</code></td><td>IMPRIMIR, TRAZAR</td><td>PRINT</td><td><kbd>Ctrl+P</kbd></td><td>Prints to vector PDF at actual scale. <span class="cat">Layouts</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>POINT</code></td><td>PUNTO, PUNTOS, PO</td><td>PO</td><td></td><td>Inserts reference points. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Precision"><td class="c"><code>POLAR</code></td><td></td><td></td><td><kbd>F10</kbd> <kbd>Ctrl+U</kbd></td><td>Polar angle tracking. <span class="cat">Precision</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>POLYGON</code></td><td>POLIGONO, PG</td><td>POL, PG</td><td></td><td>Regular inscribed or circumscribed polygon. <span class="cat">Draw</span></td></tr>
+<tr data-cat="View"><td class="c"><code>PROPERTIES</code></td><td>PROPIEDADES, PROP, PR</td><td>PR, CH</td><td><kbd>Ctrl+1</kbd></td><td>Properties panel for selection. <span class="cat">View</span></td></tr>
+<tr data-cat="Inquiry"><td class="c"><code>PROPMASA</code></td><td>PROPIEDADESAREA</td><td>MASSPROP</td><td></td><td>Area, perimeter, centroid and bounds of closed outlines, with exact arcs. <span class="cat">Inquiry</span></td></tr>
+<tr data-cat="Help"><td class="c"><code>PRUEBA5X4</code></td><td></td><td></td><td></td><td>Loads a 5 × 4 m test room with a door and window. <span class="cat">Help</span></td></tr>
+<tr data-cat="Layouts"><td class="c"><code>PSPACE</code></td><td></td><td>PS</td><td></td><td>Returns to paper space. <span class="cat">Layouts</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>PURGE</code></td><td>LIMPIAR</td><td>PU</td><td></td><td>Purges unused layers, blocks and styles with preview. <span class="cat">Files</span></td></tr>
+<tr class="az-head" id="letra-Q"><th colspan="5">Q</th></tr>
+<tr data-cat="Dimensions"><td class="c"><code>QDIM</code></td><td>COTARAPIDA, ACOTARRAPIDO</td><td>QD</td><td></td><td>Quick chain dimensions for selection. <span class="cat">Dimensions</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>QLEADER</code></td><td>DIRECTRIZRAPIDA, MLD</td><td>QLE</td><td></td><td>Quick leader. <span class="cat">Annotation</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>QSAVE</code></td><td>GUARDAR</td><td>SAVE</td><td><kbd>Ctrl+S</kbd></td><td>Saves drawing (DXF by default). <span class="cat">Files</span></td></tr>
+<tr data-cat="Inquiry"><td class="c"><code>QSELECT</code></td><td>SELECCIONRAPIDA, QS</td><td>QS, FILTER</td><td></td><td>Selects by properties and dimensions. <span class="cat">Inquiry</span></td></tr>
+<tr class="az-head" id="letra-R"><th colspan="5">R</th></tr>
+<tr data-cat="Architecture"><td class="c"><code>RAILINGADD</code></td><td>BARANDA</td><td></td><td></td><td>Railing along a path. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>RAY</code></td><td>SEMIRRECTA, RAYO</td><td></td><td></td><td>Construction ray from a point in a direction. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>RECOVER</code></td><td>RECUPERAR</td><td></td><td></td><td>Analyzes a damaged DWG/DXF and downloads a recovered copy. <span class="cat">Files</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>RECTANGLE</code></td><td>RECTANGULO, REC</td><td>REC, RECT</td><td></td><td>Rectangle by two corners or dimensions (D option). <span class="cat">Draw</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>REDO</code></td><td>REHACER</td><td></td><td><kbd>Ctrl+Y</kbd></td><td>Redoes the undone action. <span class="cat">Files</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>REFEDIT</code></td><td></td><td></td><td></td><td>Directs users to BEDIT for block editing; does not perform in-context reference editing. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="View"><td class="c"><code>REGEN</code></td><td>REGENERAR, REDIBUJAR</td><td>RE</td><td></td><td>Redraws the view. <span class="cat">View</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>REGION</code></td><td>REG</td><td>REG</td><td></td><td>Converts closed contours to regions. <span class="cat">Draw</span></td></tr>
+<tr data-cat="View"><td class="c"><code>RESETUI</code></td><td>RESTABLECERINTERFAZ, REINICIARINTERFAZ</td><td>RESETINTERFACE</td><td></td><td>Resets interface without changing the drawing. <span class="cat">View</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>REVCLOUD</code></td><td>NUBEREV, NUBE</td><td>REVC</td><td></td><td>Revision cloud to mark drawing changes. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>REVERSE</code></td><td>INVERTIR</td><td></td><td></td><td>Reverses direction of lines and polylines. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>ROOFADD</code></td><td>TECHO</td><td></td><td></td><td>Roof from a contour. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>ROTATE</code></td><td>GIRAR, ROTAR, GI, RO</td><td>RO</td><td></td><td>Rotates selection; Reference option aligns with another object. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Layouts"><td class="c"><code>ROTULO</code></td><td>DATOSROTULO</td><td>TITLEBLOCK</td><td></td><td>Layout title block data. <span class="cat">Layouts</span></td></tr>
+<tr class="az-head" id="letra-S"><th colspan="5">S</th></tr>
+<tr data-cat="Files"><td class="c"><code>SAVEAS</code></td><td></td><td></td><td><kbd>Ctrl+Shift+S</kbd></td><td>Saves a copy under another name (DXF, DWG or project). <span class="cat">Files</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>SAVEDWG</code></td><td>GUARDARDWG</td><td></td><td></td><td>Saves editable binary DWG using local conversion. <span class="cat">Files</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>SAVETIME</code></td><td>AUTOGUARDADO</td><td>AUTOSAVE</td><td></td><td>Minutes between autosaves (0 = off). <span class="cat">Files</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>SCALE</code></td><td>ESCALAR, ESCALA, ES, SC</td><td>SC</td><td></td><td>Scales selection; Reference option scales to a known dimension. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>SCALETEXT</code></td><td>ESCALATEXTO</td><td>TEXTSCALE</td><td></td><td>Changes the height of several texts at once. <span class="cat">Annotation</span></td></tr>
+<tr data-cat="Selection"><td class="c"><code>SELECT</code></td><td>SELECCIONAR, SELECCION, SEL</td><td></td><td></td><td>Select by click, blue enclosure window or green crossing window; Shift adds. <span class="cat">Selection</span></td></tr>
+<tr data-cat="Selection"><td class="c"><code>SELECTALL</code></td><td>SELECCIONARTODO, TODO</td><td></td><td><kbd>Ctrl+A</kbd></td><td>Selects all visible and unlocked objects. <span class="cat">Selection</span></td></tr>
+<tr data-cat="Selection"><td class="c"><code>SELECTINVERT</code></td><td></td><td></td><td></td><td>Inverts selection. <span class="cat">Selection</span></td></tr>
+<tr data-cat="Selection"><td class="c"><code>SELECTSIMILAR</code></td><td></td><td></td><td></td><td>Selects objects of the same type and layer. <span class="cat">Selection</span></td></tr>
+<tr data-cat="Selection"><td class="c"><code>SENDTOBACK</code></td><td>ENVIARATRAS, ALFONDO, PONERDETRAS</td><td></td><td></td><td>Sends selection behind all objects. <span class="cat">Selection</span></td></tr>
+<tr data-cat="Layers"><td class="c"><code>SETBYLAYER</code></td><td>PORCAPA</td><td></td><td></td><td>Sets selection colour and linetype by layer. <span class="cat">Layers</span></td></tr>
+<tr data-cat="View"><td class="c"><code>SHOWPALETTES</code></td><td>MOSTRARPALETAS, PALETAS</td><td></td><td></td><td>Shows palettes again. <span class="cat">View</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>SITEANALYZE</code></td><td>ANALIZARTERRENO</td><td></td><td></td><td>Analyzes the site and proposes possible building placements. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>SKETCH</code></td><td>BOCETO</td><td></td><td></td><td>Freehand drawing: press, drag and release to create an editable polyline; Esc cancels. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>SLABADD</code></td><td>LOSA</td><td></td><td></td><td>Slab from a contour. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Precision"><td class="c"><code>SNAP</code></td><td></td><td>SN</td><td><kbd>F9</kbd> <kbd>Ctrl+B</kbd></td><td>Snaps cursor to the grid. <span class="cat">Precision</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>SPACEADD</code></td><td></td><td>SPACEAUTOGENERATE</td><td></td><td>Creates rooms or spaces from walls. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>SPLINE</code></td><td>CURVA, SPL</td><td>SPL</td><td></td><td>Smooth curve through specified points. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>SPLINEDIT</code></td><td></td><td></td><td></td><td>Directs users to spline grips or PEDIT to edit points. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>STAIRADD</code></td><td>ESCALERA, ESCALERAS</td><td>STAIR, STAIRS</td><td></td><td>Parametric stair or library stair blocks. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Inquiry"><td class="c"><code>STATUS</code></td><td>ESTADO, TIEMPO</td><td>TIME</td><td></td><td>Drawing summary and working time. <span class="cat">Inquiry</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>STRETCH</code></td><td>ESTIRAR, EI, S</td><td>S</td><td></td><td>Stretches geometry captured by a crossing window. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>STYLE</code></td><td>ESTILO</td><td>ST</td><td></td><td>Text styles and fonts. <span class="cat">Annotation</span></td></tr>
+<tr data-cat="Architecture"><td class="c"><code>SUPERFICIES</code></td><td>PLANILLA, PLANILLALOCALES, LOCALES</td><td>SCHEDULE, AREASCHEDULE</td><td></td><td>Room and area schedule with walls and openings. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>SVG</code></td><td>EXPORTSVG</td><td></td><td></td><td>Exports vector SVG. <span class="cat">Files</span></td></tr>
+<tr class="az-head" id="letra-T"><th colspan="5">T</th></tr>
+<tr data-cat="Annotation"><td class="c"><code>TABLE</code></td><td>TABLA, TB</td><td>TB</td><td></td><td>Inserts an editable table. <span class="cat">Annotation</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>TEDIT</code></td><td>EDITARTEXTO, ED</td><td>TEXTEDIT</td><td></td><td>Edits selected text. <span class="cat">Annotation</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>TEXT</code></td><td>TEXTO, T, DT</td><td>T, DT</td><td></td><td>Single-line text. <span class="cat">Annotation</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>TEXTOAMTEXTO</code></td><td>UNIRTEXTOS</td><td>TXT2MTXT</td><td></td><td>Combines single-line texts into a paragraph. <span class="cat">Annotation</span></td></tr>
+<tr data-cat="Selection"><td class="c"><code>TEXTTOFRONT</code></td><td>TEXTOALFRENTE, TEXTOSALFRENTE</td><td></td><td></td><td>Brings all texts and dimensions to front. <span class="cat">Selection</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>TIJERA</code></td><td></td><td>TS</td><td></td><td>Removes the line segment between two clicks. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Annotation"><td class="c"><code>TIPOLINEA</code></td><td>PUNTEADA, DISCONTINUA</td><td>LT, LTYPE, LINETYPE</td><td></td><td>Continuous, dashed, dotted or centre linetype. <span class="cat">Annotation</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>TRIM</code></td><td>RECORTAR, RR, TR</td><td>TR</td><td></td><td>Trims by click or two-point sweep against edges. <span class="cat">Modify</span></td></tr>
+<tr class="az-head" id="letra-U"><th colspan="5">U</th></tr>
+<tr data-cat="Files"><td class="c"><code>UNDO</code></td><td>DESHACER, U</td><td></td><td><kbd>Ctrl+Z</kbd></td><td>Undoes last action. <span class="cat">Files</span></td></tr>
+<tr data-cat="Modify"><td class="c"><code>UNGROUP</code></td><td>DESAGRUPAR</td><td></td><td></td><td>Disbands a group. <span class="cat">Modify</span></td></tr>
+<tr data-cat="Selection"><td class="c"><code>UNISOLATEOBJECTS</code></td><td>MOSTRARTODO, MOSTRAR, FINAISLAR, DESOCULTAR</td><td>UNHIDE, UO</td><td></td><td>Shows hidden objects again. <span class="cat">Selection</span></td></tr>
+<tr data-cat="Precision"><td class="c"><code>UNITS</code></td><td>UNIDADES</td><td>UN</td><td></td><td>Model units while preserving physical size. <span class="cat">Precision</span></td></tr>
+<tr class="az-head" id="letra-V"><th colspan="5">V</th></tr>
+<tr data-cat="Layouts"><td class="c"><code>VP50</code></td><td>VP20, VP100</td><td></td><td></td><td>Sets viewport scale to 1:50, 1:20 or 1:100. <span class="cat">Layouts</span></td></tr>
+<tr class="az-head" id="letra-W"><th colspan="5">W</th></tr>
+<tr data-cat="Architecture"><td class="c"><code>WALL</code></td><td>MURO</td><td>WALLADD</td><td></td><td>Wall with actual thickness and left, centre or right justification; joins adjacent walls automatically. <span class="cat">Architecture</span></td></tr>
+<tr data-cat="Blocks"><td class="c"><code>WBLOCK</code></td><td></td><td>W</td><td></td><td>Exports a selected block to its own file. <span class="cat">Blocks</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>WIPEOUT</code></td><td>COBERTURA, WO</td><td>WO</td><td></td><td>Opaque area masking objects behind it (for cleaning text backgrounds). <span class="cat">Draw</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>WIPEOUTFRAME</code></td><td>MARCOCOBERTURA</td><td></td><td></td><td>Shows or hides wipeout frames. <span class="cat">Draw</span></td></tr>
+<tr class="az-head" id="letra-X"><th colspan="5">X</th></tr>
+<tr data-cat="Files"><td class="c"><code>XBIND</code></td><td>UNIRREFX</td><td>BINDREFX</td><td></td><td>Incorporates an external reference into the drawing. <span class="cat">Files</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>XDETACH</code></td><td>DESENLAZARREFX, QUITARREFX</td><td></td><td></td><td>Detaches an external reference. <span class="cat">Files</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>XFADE</code></td><td>ATENUARREFX</td><td></td><td></td><td>External reference fading. <span class="cat">Files</span></td></tr>
+<tr data-cat="Draw"><td class="c"><code>XLINE</code></td><td>LINEACONST, LC, XL</td><td>XL</td><td></td><td>Infinite construction line for axes and references. <span class="cat">Draw</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>XREF</code></td><td>REFX, ADJUNTARREFX, REFEXTERNA</td><td>XATTACH, XR, ATTACH</td><td></td><td>Attaches DXF/DWG as a linked external reference. <span class="cat">Files</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>XREFNUBE</code></td><td>REFXNUBE</td><td>XREFCLOUD, XATTACHCLOUD</td><td></td><td>Attaches a cloud drawing as a reference. <span class="cat">Files</span></td></tr>
+<tr data-cat="Files"><td class="c"><code>XRELOAD</code></td><td>XRECARGAR, RECARGARREFX</td><td></td><td></td><td>Reloads external references. <span class="cat">Files</span></td></tr>
+<tr class="az-head" id="letra-Z"><th colspan="5">Z</th></tr>
+<tr data-cat="View"><td class="c"><code>ZOOM</code></td><td></td><td>Z</td><td><kbd>Mouse wheel</kbd></td><td>Z Enter: minus zooms out, plus zooms in, E extents, P previous, W window, 2x factor. <span class="cat">View</span></td></tr>
+<tr data-cat="View"><td class="c"><code>ZOOMEXTENTS</code></td><td>ZOOMEXTENSION</td><td>ZE</td><td></td><td>Fits the entire drawing. <span class="cat">View</span></td></tr>
+<tr data-cat="View"><td class="c"><code>ZOOMOBJECT</code></td><td>ZOOMOBJETO</td><td>ZO</td><td></td><td>Fits selected objects. <span class="cat">View</span></td></tr>
+<tr data-cat="View"><td class="c"><code>ZOOMPREVIOUS</code></td><td></td><td>ZP</td><td></td><td>Returns to previous view. <span class="cat">View</span></td></tr>
+</tbody></table></div><h2 id="atajos">Keyboard shortcuts</h2><div class="table-wrap"><table class="keys"><thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead><tbody><tr><td><kbd>F1</kbd></td><td>Help and command reference</td></tr>
+<tr><td><kbd>F2</kbd></td><td>Command history</td></tr>
+<tr><td><kbd>F3</kbd></td><td>Object snaps (OSNAP)</td></tr>
+<tr><td><kbd>F7</kbd></td><td>Grid</td></tr>
+<tr><td><kbd>F8</kbd></td><td>Ortho</td></tr>
+<tr><td><kbd>F9</kbd></td><td>Grid snap (SNAP)</td></tr>
+<tr><td><kbd>F10</kbd></td><td>Polar tracking</td></tr>
+<tr><td><kbd>F11</kbd></td><td>Object snap tracking (OTRACK)</td></tr>
+<tr><td><kbd>F12</kbd></td><td>Cursor measurements (DYN)</td></tr>
+<tr><td><kbd>Ctrl+A</kbd></td><td>Select all</td></tr>
+<tr><td><kbd>Ctrl+C</kbd></td><td>Copy</td></tr>
+<tr><td><kbd>Ctrl+V</kbd></td><td>Paste</td></tr>
+<tr><td><kbd>Ctrl+X</kbd></td><td>Cut</td></tr>
+<tr><td><kbd>Ctrl+Z</kbd></td><td>Undo</td></tr>
+<tr><td><kbd>Ctrl+Y</kbd></td><td>Redo</td></tr>
+<tr><td><kbd>Ctrl+N</kbd></td><td>New drawing</td></tr>
+<tr><td><kbd>Ctrl+O</kbd></td><td>Open</td></tr>
+<tr><td><kbd>Ctrl+S</kbd></td><td>Save</td></tr>
+<tr><td><kbd>Ctrl+P</kbd></td><td>Print / PDF</td></tr>
+<tr><td><kbd>Ctrl+0</kbd></td><td>Clean screen</td></tr>
+<tr><td><kbd>Ctrl+1</kbd></td><td>Properties</td></tr>
+<tr><td><kbd>Ctrl+9</kbd></td><td>Show or hide command line</td></tr>
+<tr><td><kbd>Ctrl+2</kbd></td><td>Architectural gallery panel</td></tr>
+<tr><td><kbd>Ctrl+3</kbd></td><td>Block browser</td></tr>
+<tr><td><kbd>Ctrl+8</kbd></td><td>Calculator</td></tr>
+<tr><td><kbd>Ctrl+J</kbd></td><td>Repeat last command</td></tr>
+<tr><td><kbd>Ctrl+Shift+S</kbd></td><td>Save as</td></tr>
+<tr><td><kbd>Ctrl+Shift+C</kbd></td><td>Copy with base point</td></tr>
+<tr><td><kbd>Ctrl+Shift+V</kbd></td><td>Paste as block</td></tr>
+<tr><td><kbd>Ctrl+B</kbd></td><td>Grid snap</td></tr>
+<tr><td><kbd>Ctrl+F</kbd></td><td>Object snaps</td></tr>
+<tr><td><kbd>Ctrl+G</kbd></td><td>Grid</td></tr>
+<tr><td><kbd>Ctrl+L</kbd></td><td>Ortho</td></tr>
+<tr><td><kbd>Ctrl+U</kbd></td><td>Polar tracking</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Cancel command and clear selection</td></tr>
+<tr><td><kbd>Enter</kbd> <kbd>Space</kbd></td><td>Confirm; repeat last command if none is active</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Erase selection</td></tr>
+<tr><td><kbd>Shift + right click</kbd></td><td>Object snap menu</td></tr>
+<tr><td><kbd>Mouse wheel</kbd></td><td>Zoom</td></tr>
+<tr><td><kbd>Middle button or Space + drag</kbd></td><td>Pan view</td></tr></tbody></table></div></section><!--EN-REF:END--></main><footer>CAD2D3D by Blackline · <a href="cad-guides">CAD guides</a> · <a href="downloads">Downloads</a> · <a href="cad-release-notes">Release notes</a></footer><script>
+(function(){
+ const q=document.getElementById('q'),rows=[...document.querySelectorAll('#reftable tbody tr:not(.az-head)')],heads=[...document.querySelectorAll('#reftable tr.az-head')],cats=document.getElementById('refcats');
+ let cat='';
+ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ function apply(){
+  const n=norm(q.value.trim());let shown=0;
+  for(const r of rows){const ok=(!cat||r.dataset.cat===cat)&&(!n||norm(r.textContent).includes(n));r.hidden=!ok;if(ok)shown++}
+  for(const h of heads){let x=h.nextElementSibling,any=false;while(x&&!x.classList.contains('az-head')){if(!x.hidden){any=true;break}x=x.nextElementSibling}h.hidden=!any}
+  document.getElementById('ref-titulo').dataset.count=shown;
+ }
+ cats.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.cat;for(const x of cats.children)x.classList.toggle('active',x===b);apply()});
+ q.addEventListener('input',apply);
+ // Las filas de tabla ignoran scroll-margin: el salto por letra se compensa con la altura de la cabecera fija.
+ document.getElementById('az').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const row=document.querySelector(a.getAttribute('href'));if(!row)return;e.preventDefault();const top=row.getBoundingClientRect().top+scrollY-(document.querySelector('header').offsetHeight+8);scrollTo({top,behavior:'auto'});history.replaceState(null,'',a.getAttribute('href'))});
+})();
+</script><script>
+(function(){const root=document.documentElement,button=document.getElementById('manual-theme'),key='blackline-portal-theme';function apply(v){v=v==='light'?'light':'dark';root.dataset.theme=v;button.setAttribute('aria-pressed',String(v==='light'));}try{apply(localStorage.getItem(key))}catch(e){apply('dark')}button.addEventListener('click',()=>{const v=root.dataset.theme==='light'?'dark':'light';apply(v);try{localStorage.setItem(key,v)}catch(e){}});window.addEventListener('storage',e=>{if(e.key===key)apply(e.newValue)})})();
+</script></body></html>
