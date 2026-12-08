@@ -45,14 +45,14 @@ const pdf=await page.evaluate(async()=>{
   if(!paper||!orientation||!ps)throw Error('Plot controls missing');
   paper.value='A3';orientation.value='landscape';
   if([...ps.options].some(o=>o.value===String(scale)))ps.value=String(scale);else{ps.value='custom';custom.value=String(scale);}
-  const opts=plotOptions();if(Math.abs(opts.factor-1000/scale)>1e-9)throw Error('Plot factor mismatch '+opts.factor);
+  const opts=C.plotOptions();if(Math.abs(opts.factor-1000/scale)>1e-9)throw Error('Plot factor mismatch '+opts.factor);
   opts.title='none';opts.style='mono';opts.paperColor='#ffffff';opts.margin=10;
   const blob=C.layout.pdf(opts);out.push({scale,w:opts.w,h:opts.h,expectedMm:5000/scale,bytes:Array.from(new Uint8Array(await blob.arrayBuffer()))});
  }
  return out;
 });
 report.pdfScale=pdf.map(({bytes,...p})=>{const file='cad-scale-1-'+p.scale+'.pdf';fs.writeFileSync(file,Buffer.from(bytes));return {...p,file};});await page.close();
-}catch(e){report.error=String(e.stack||e);process.exitCode=1;}finally{if(browser)await browser.close();server.close();fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');}
+}catch(e){report.error=String(e.stack||e);console.error(report.error);process.exitCode=1;}finally{if(browser)await browser.close();server.close();fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');}
 if(report.cases.length!==sizes.length||report.pdfScale?.length!==3)process.exitCode=1;
 if(process.env.CAD_BENCH_STRICT==='1'&&report.cases.filter(c=>c.count===5000).some(c=>!c.targetMet))process.exitCode=1;
 })();

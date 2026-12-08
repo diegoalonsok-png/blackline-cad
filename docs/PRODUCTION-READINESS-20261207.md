@@ -28,3 +28,14 @@ Source: https://github.com/diegoalonsok-png/blackline-cad/actions/runs/479534591
 | 10000 | 16.7 | 8.2 | 46.7 | 64.8 | 10000 | 0 |
 
 The extended benchmark adds 25000, 50000 and 100000 mixed primitive entities and a 5 m vector PDF line on A3 at 1:20, 1:50, and 1:100. PDF scale is independently inspected using PyMuPDF (tolerance 0.1 mm in the digital PDF). This is not physical printer validation and does not certify dimensional fidelity of all entities. Extended results pending workflow. No production limits inferred before measurement.
+
+## Extended baseline measured
+Source: https://github.com/diegoalonsok-png/blackline-cad/actions/runs/47966443929 (commit 1991bc7d3c8d5d4584b32465e04cda84f5af0ddd). Geometry cases all completed, but the overall workflow failed before independent PDF verification. 
+
+| Entities | p95 frame interval ms | p95 full draw ms | DXF encode ms | DXF parse ms | Target met |
+|---:|---:|---:|---:|---:|---|
+| 25000 | 16.8 | 19.2 | 81.0 | 158.6 | yes |
+| 50000 | 49.9 | 36.7 | 218.4 | 282.3 | no |
+| 100000 | 66.7 | 62.6 | 318.7 | 551.4 | no |
+
+All three retained entity counts and metre units with zero parse warnings or page errors. This is not geometric equivalence. Next revision removes primitive culling allocation while preserving conservative bounds, adds error logging and calls plot configuration through the CAD core. 20,000 deterministic equivalence checks passed against prior culling implementation. New measurements pending. Undo history reference accounting was independently corrected in ca4b09c25cfcd9890a5cdf8ec21f689ecaa433f6.

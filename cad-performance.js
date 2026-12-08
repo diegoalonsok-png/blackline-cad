@@ -51,15 +51,26 @@
  }
  function inViewport(e,v,fallback){
   if(!v)return true;
-  const b=basicBounds(e);
-  // Keep the existing exact bounds calculator for complex CAD entities.
-  // A wide CAD polyline/rectangle may still paint inside the viewport even
-  // when its centreline is outside. Preserve visibility at every zoom level.
-  const halfWidth=(e?.type==='polyline'||e?.type==='rect')&&Number.isFinite(e.pwidth)&&e.pwidth>0?e.pwidth/2:0;
-  if(b&&(!Number.isFinite(b.minX)||!Number.isFinite(b.minY)||!Number.isFinite(b.maxX)||!Number.isFinite(b.maxY)))return true;
-  if(b)return halfWidth?overlap({minX:b.minX-halfWidth,minY:b.minY-halfWidth,maxX:b.maxX+halfWidth,maxY:b.maxY+halfWidth},v):overlap(b,v);
-  if(halfWidth)return true; // Complex wide geometry: conservative fallback.
-  return typeof fallback==='function'?fallback(e):true;
+  // Hot path: compare primitive bounds without allocating a bounding box per entity per frame.
+  // Invalid/complex entities retain the conservative existing fallback.
+  const type=e?.type,halfWidth=(type==='polyline'||type==='rect')&&Number.isFinite(e.pwidth)&&e.pwidth>0?e.pwidth/2:0;
+  let x0,y0,x1,y1;
+  if((type==='line'||type==='rect')&&finite(e.a)&&finite(e.b)){
+   x0=Math.min(e.a.x,e.b.x);y0=Math.min(e.a.y,e.b.y);x1=Math.max(e.a.x,e.b.x);y1=Math.max(e.a.y,e.b.y);
+   if(finite(e.p)){x0=Math.min(x0,e.p.x);y0=Math.min(y0,e.p.y);x1=Math.max(x1,e.p.x);y1=Math.max(y1,e.p.y)}
+  }else if((type==='circle'||type==='arc')&&finite(e.c)&&Number.isFinite(e.r)&&e.r>=0){
+   x0=e.c.x-e.r;y0=e.c.y-e.r;x1=e.c.x+e.r;y1=e.c.y+e.r;
+  }else if(type==='point'&&finite(e.p)){x0=x1=e.p.x;y0=y1=e.p.y;
+  }else if(type==='polyline'&&Array.isArray(e.pts)&&e.pts.length&&!e.bulges&&!e.bulge){
+   x0=y0=Infinity;x1=y1=-Infinity;
+   for(const p of e.pts){if(!finite(p))return halfWidth?true:typeof fallback==='function'?fallback(e):true;if(p.x<x0)x0=p.x;if(p.x>x1)x1=p.x;if(p.y<y0)y0=p.y;if(p.y>y1)y1=p.y}
+  }else{
+   const b=basicBounds(e);
+   if(!b)return halfWidth?true:typeof fallback==='function'?fallback(e):true;
+   x0=b.minX;y0=b.minY;x1=b.maxX;y1=b.maxY;
+  }
+  if(!Number.isFinite(x0)||!Number.isFinite(y0)||!Number.isFinite(x1)||!Number.isFinite(y1))return true;
+  return x1+halfWidth>=v.minX&&x0-halfWidth<=v.maxX&&y1+halfWidth>=v.minY&&y0-halfWidth<=v.maxY;
  }
 
  // Read-only bounding-volume hierarchy. Built for a single calculation,

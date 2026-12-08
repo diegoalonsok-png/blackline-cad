@@ -13371,6 +13371,7 @@ function cad2dDrawExtensions(){
 window.CAD2D_CORE=Object.freeze({
  get state(){return state},get canvas(){return canvas},zoomShortcut:cadZoomShortcut,get ctx(){return ctx},U,
  perfFrames:()=>cadPerfFrames.slice(),
+ plotOptions:()=>plotOptions(),
  dxf:Object.freeze({build:(entities,name,layers)=>buildDXFText(entities,name,layers),parse:(text,opts={})=>importDXF(text,'',{...opts,parseOnly:true})}),
  blockEdit:()=>cadBlockEdit,hasCadClipboard:()=>cadClipboard.length>0,editBlock:name=>cadEditBlockDefinition(name),
  P,dist,clone,world,screen,pick,snapPoint,layerFor,boundsEntity,getBounds,getVertices,blockChildren,
