@@ -22,7 +22,7 @@ function setup(){
  const root={querySelectorAll(){return [];},querySelector(selector){
   return {checked:false,value:0,textContent:'',setAttribute(){}};
  }};
- const ctx={root,sunSettings,sunGround,sunAmbient,sunFill,modelRoot,sunLight,renderer,scene,T:{Color:class{constructor(c){this.c=c}}},renderStyle:'shaded-edges',
+ const ctx={cad3dHeavyViewport:false,root,sunSettings,sunGround,sunAmbient,sunFill,modelRoot,sunLight,renderer,scene,T:{Color:class{constructor(c){this.c=c}}},renderStyle:'shaded-edges',
   records:[{id:1,type:'box',x:1,y:2,z:0,w:2,d:2,h:2}],
   visibleRecord:()=>true,Math,Number,Infinity,environmentSettings:{showGround:true,clouds:'none',sky:'#8fb7d9',ground:'#7f8a6f',customSky:false,customGround:false},cloudTexture:null,cloudTextureKey:''};
  // Sólo las funciones que se prueban (el tramo intermedio del módulo creció con escaleras, cielo, etc.).
@@ -46,6 +46,15 @@ test('Sun actually enables real casting light, face receiving, and ground receiv
  assert(renderer.shadowMap.needsUpdate);
  assert(Number.isFinite(sunLight.position.xyz[2]));
  assert(sunLight.position.xyz[2]>0);
+});
+test('Adaptive shadow resolution respects GPU limits and heavy scenes',()=>{
+ const {ctx,renderer,sunLight}=setup();
+ renderer.capabilities={maxTextureSize:8192};ctx.applySunSettings();
+ assert.deepEqual(Array.from(sunLight.shadow.mapSize.xy),[4096,4096]);
+ ctx.cad3dHeavyViewport=true;ctx.applySunSettings();
+ assert.deepEqual(Array.from(sunLight.shadow.mapSize.xy),[2048,2048]);
+ renderer.capabilities.maxTextureSize=1024;ctx.applySunSettings();
+ assert.deepEqual(Array.from(sunLight.shadow.mapSize.xy),[1024,1024]);
 });
 test('Ground and face shadow settings are independent',()=>{
  const {ctx,meshes,sunLight,sunGround,sunSettings}=setup();
@@ -76,7 +85,7 @@ test('Every CAD3D mesh is configured to cast a shadow',()=>{
 test('Solar contrast, tight projection, and long shadows are preserved at different elevations',()=>{
  const {ctx,sunLight,sunSettings}=setup();
  ctx.applySunSettings();
- assert.equal(sunLight.intensity,3);
+ assert.equal(sunLight.intensity,2.6);
  assert.equal(ctx.sunAmbient.intensity,.52);
  assert.equal(ctx.sunFill.intensity,.12);
  assert.ok(sunLight.shadow.camera.right<7);
