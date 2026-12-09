@@ -3842,7 +3842,7 @@ function cad3dEnableMovableToolbars(){
  const zoneFor=(px,py)=>{
   const t=top.getBoundingClientRect(),bt=bottom.getBoundingClientRect(),bd=body.getBoundingClientRect();
   if(py<t.bottom+35)return top;
-  if(py>bt.top-35)return bottom;
+  if(py>(bt.height?bt.top:bd.bottom)-35)return bottom;
   if(px<bd.left+80)return left;
   if(px>bd.right-80)return right;
   return null; // Interior: keep the actual toolbar floating at the drop point.
@@ -4339,7 +4339,7 @@ function cad3dBindToolbarMenu(layout){
  function render(){menu.innerHTML='<strong>3D TOOLBARS</strong><button type="button" role="menuitem" data-bar-all>Show all toolbars</button>'+items.map(([id,label,sel])=>root.querySelector(sel)?'<button type="button" role="menuitemcheckbox" aria-checked="'+!hidden.has(id)+'" data-bar-toggle="'+id+'"><span aria-hidden="true">'+(hidden.has(id)?'□':'✓')+'</span>'+label+'</button>':'').join('')+'<button type="button" role="menuitem" data-bar-reset>Restore default layout</button>';}
  function close(){menu.hidden=true;}
  let menuPoint=null;
- function open(e){hideObjectContextMenu();const rr=root.getBoundingClientRect();menuPoint={x:e.clientX-rr.left,y:e.clientY-rr.top};render();menu.hidden=false;const r=root.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(e.clientX-r.left,r.width-menu.offsetWidth-4))+'px';menu.style.top=Math.max(4,Math.min(e.clientY-r.top,r.height-menu.offsetHeight-4))+'px';}
+ function open(e){hideObjectContextMenu();const rr=root.getBoundingClientRect(),vr=root.querySelector('.view').getBoundingClientRect();menuPoint={x:Math.max(vr.left+8,e.clientX)-rr.left,y:Math.max(vr.top+8,e.clientY)-rr.top};render();menu.hidden=false;const r=root.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(e.clientX-r.left,r.width-menu.offsetWidth-4))+'px';menu.style.top=Math.max(4,Math.min(e.clientY-r.top,r.height-menu.offsetHeight-4))+'px';}
  menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-bar-all'))hidden.clear();else if(b.hasAttribute('data-bar-reset')){hidden=new Set(defaults);layout.reset();}else if(b.dataset.barToggle){const id=b.dataset.barToggle;if(hidden.has(id)){hidden.delete(id);apply();if(menuPoint)layout.floatAt(id,menuPoint.x,menuPoint.y);}else hidden.add(id);}apply();render();});
  root.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))close();},true);
  root.addEventListener('contextmenu',e=>{if(e.target.closest('.cad3dToolbarMenu')){e.preventDefault();return;}if(e.target.closest('.view,.props,input,textarea,select,[contenteditable],dialog'))return;if(e.target.closest('.head,.cad3dDockZone,.cad3dFloatingBar,.cad3dCommandRibbon,.camera3DBar,.draftBar')){e.preventDefault();open(e);}});
