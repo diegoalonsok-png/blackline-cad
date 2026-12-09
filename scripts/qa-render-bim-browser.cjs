@@ -105,6 +105,15 @@ const report={commit:process.env.GITHUB_SHA||null,fixture:'examples/qa-bim-rende
   assert.equal(kind,engine.startsWith('presentation')?'presentation':'geometry','Wrong actual capture path: '+label);
   await download(()=>panel.locator('.cad3dSketchDownload').click(),name+'.png');
   report.captures.push({name,mode:engine,style,label,kind,elapsedMs:Date.now()-before});
+  if(name==='graphite'){
+   await download(()=>panel.locator('.cad3dSketchTorchExport').click(),'blackline-gbuffer.json');
+   const g=JSON.parse(fs.readFileSync(path.join(out,'blackline-gbuffer.json'),'utf8'));
+   assert.equal(g.schema,'blackline-gbuffer-v1');
+   assert.equal(Buffer.from(g.depth,'base64').length,g.width*g.height*4);
+   assert.equal(Buffer.from(g.id,'base64').length,g.width*g.height*2);
+   report.torchGeometryPasses={width:g.width,height:g.height,materials:g.materials.length};
+  }
+
  }
  await panel.locator('.cad3dSketchClose').click();
  await download(async()=>{await cmd.fill('JSON');await cmd.press('Enter')},'after-render.3djson');
