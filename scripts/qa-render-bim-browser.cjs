@@ -53,6 +53,33 @@ const report={commit:process.env.GITHUB_SHA||null,fixture:'examples/qa-bim-rende
  await download(async()=>{await cmd.fill('JSON');await cmd.press('Enter')},'roundtrip.3djson');
  const saved=JSON.parse(fs.readFileSync(path.join(out,'roundtrip.3djson'),'utf8'));assert.equal(saved.records.length,12);assert.equal(saved.records.filter(r=>r.type==='wall').length,8);assert.equal(saved.records.flatMap(r=>r.openings||[]).length,6);
  report.native={records:saved.records.length,walls:8,openings:6,levels:[...new Set(saved.records.map(r=>r.bimLevel?.name))]};
+ // Verify the compact selector controls the same state as the style gallery.
+ const viewportStyle=lab.locator('.cad3dViewportStyleSelect'),cameraView=lab.locator('.cad3dViewSelect');
+ const originalView=await cameraView.inputValue();
+ for(const key of ['wire3d','shaded','realistic','shaded-edges']){
+  await viewportStyle.selectOption(key);
+  assert.equal(await viewportStyle.inputValue(),key);
+  assert.equal(await lab.locator('[data-render-style="'+key+'"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await cameraView.inputValue(),originalView,'3D style should preserve camera');
+ }
+ await page.evaluate(()=>document.querySelector('#cad3dLab [data-render-style="sketch-presentation"]').click());
+ assert.equal(await viewportStyle.inputValue(),'sketch-presentation');
+ await viewportStyle.selectOption('shaded-edges');
+ report.viewportStyleSelector={synced:true,cameraPreserved:true,styles:await viewportStyle.locator('option').count()};
+ const tray=lab.locator('.sidebar > .stylePanel.cad3dStyleTray');
+ assert.equal(await tray.count(),1,'existing gallery moved to sidebar');
+ assert.equal(await lab.locator('.stylePanel').count(),1,'no duplicate style gallery');
+ await viewportStyle.selectOption('sketch-watercolor');
+ const edge=tray.locator('[data-sketch-adjust="edge"]'),wash=tray.locator('[data-sketch-adjust="wash"]');
+ await edge.evaluate(e=>{e.value='40';e.dispatchEvent(new Event('change',{bubbles:true}));});
+ await wash.evaluate(e=>{e.value='60';e.dispatchEvent(new Event('change',{bubbles:true}));});
+ assert.equal(await edge.inputValue(),'40');assert.equal(await wash.inputValue(),'60');
+ await tray.locator('[data-sketch-adjust-reset]').evaluate(e=>e.click());
+ assert.equal(await edge.inputValue(),'100');assert.equal(await wash.inputValue(),'100');
+ await viewportStyle.selectOption('shaded-edges');
+ report.sketchTray={unique:true,adjustmentsReset:true};
+
+ await page.screenshot({path:path.join(out,'viewport-style-selector.png')});
  // Exercise editable live model styles without opening the render panel.
  report.liveViewport=[];
  for(const style of ['shaded-edges','sketch-presentation','sketch-white-model']){
@@ -78,6 +105,15 @@ const report={commit:process.env.GITHUB_SHA||null,fixture:'examples/qa-bim-rende
   assert.equal(kind,engine.startsWith('presentation')?'presentation':'geometry','Wrong actual capture path: '+label);
   await download(()=>panel.locator('.cad3dSketchDownload').click(),name+'.png');
   report.captures.push({name,mode:engine,style,label,kind,elapsedMs:Date.now()-before});
+  if(name==='graphite'){
+   await download(()=>panel.locator('.cad3dSketchTorchExport').click(),'blackline-gbuffer.json');
+   const g=JSON.parse(fs.readFileSync(path.join(out,'blackline-gbuffer.json'),'utf8'));
+   assert.equal(g.schema,'blackline-gbuffer-v1');
+   assert.equal(Buffer.from(g.depth,'base64').length,g.width*g.height*4);
+   assert.equal(Buffer.from(g.id,'base64').length,g.width*g.height*2);
+   report.torchGeometryPasses={width:g.width,height:g.height,materials:g.materials.length};
+  }
+
  }
  await panel.locator('.cad3dSketchClose').click();
  await download(async()=>{await cmd.fill('JSON');await cmd.press('Enter')},'after-render.3djson');
