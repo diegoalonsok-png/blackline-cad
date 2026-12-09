@@ -16,6 +16,28 @@ const report={commit:process.env.GITHUB_SHA||null,fixture:'examples/qa-bim-rende
  await page.waitForFunction(()=>/12 objetos 3D cargados/.test(document.querySelector('#cad3dLab .cad3dStatus')?.textContent||''),{},{timeout:60000});
  const cmd=lab.locator('#cad3dCommand');await cmd.fill('ZOOMEXTENTS');await cmd.press('Enter');
  await page.waitForTimeout(800);
+ // Open the model-space context menu and float the existing navigation toolbar.
+ await page.evaluate(()=>{const c=document.querySelector('#cad3dLab .view canvas'),r=c.getBoundingClientRect();c.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:0,clientX:r.left+r.width*.4,clientY:r.top+r.height*.4}));});
+ await lab.locator('.cad3dContextMenu [data-context-action="toolbars"]').click();
+ const toolbarMenu=lab.locator('.cad3dToolbarMenu'),toggle=toolbarMenu.locator('[data-bar-toggle="nav-extra3d"]');
+ if(await toggle.getAttribute('aria-checked')==='true')await toggle.click();
+ await toggle.click();
+ const floating=lab.locator('[data-independent-bar="nav-extra3d"]');
+ assert.equal(await floating.count(),1);
+ assert.match(await floating.getAttribute('class'),/cad3dFloatingBar/);
+ const before=await floating.boundingBox();assert.ok(before&&before.width>0);
+ await page.keyboard.press('Escape');
+ await page.screenshot({path:path.join(out,'floating-toolbar.png')});
+ const grip=await floating.locator('.cad3dToolbarGrip').boundingBox(),view=await lab.locator('.view').boundingBox();
+ await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);await page.mouse.down();
+ await page.mouse.move(view.x+view.width*.55,view.y+view.height*.55,{steps:10});await page.mouse.up();
+ assert.match(await floating.getAttribute('class'),/cad3dFloatingBar/);
+ const pref=await page.evaluate(()=>JSON.parse(localStorage.getItem('blackline-cad3d-dock-layout-v2'))['nav-extra3d']);
+ assert.equal(pref.zone,'float');assert.ok(Number.isFinite(pref.x)&&Number.isFinite(pref.y));
+ report.floatingToolbar={persisted:pref,unique:true};
+ // Hide the bar before the unrelated render quality checks.
+ await page.evaluate(()=>{const head=document.querySelector('#cad3dLab .head'),r=head.getBoundingClientRect();head.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.left+20,clientY:r.top+12}));});
+ await toggle.click();await page.keyboard.press('Escape');
  // Exercise the actual WebGL shadow diagnostic at three sun angles, not only source assertions.
  report.solar=[];
  for(const preset of ['morning','noon','afternoon']){
