@@ -531,6 +531,9 @@ body:has(.app.bl-light) #cad3dLab .cad3dFileMenu button:not(:disabled):is(:hover
  width:100%; min-width:0; height:26px; padding:1px 4px;
  border:1px solid var(--cad-ui-edge); font:11px Inter,Arial,sans-serif; cursor:pointer;
 }
+#cad3dLab#cad3dLab .cad3dViewportStyleSelect{box-sizing:border-box;display:block;width:100%;min-width:0;height:23px;min-height:0;padding:1px 5px;border:1px solid var(--cad-ui-edge);border-radius:3px;background:var(--cad-ui-toolbar);color:var(--cad-ui-text,#e9eef2);font:11px Inter,Arial,sans-serif;cursor:pointer;pointer-events:auto;}
+#cad3dLab .cad3dViewportStyleSelect:focus-visible{outline:2px solid #83b8d4;outline-offset:1px;}
+body:has(.app.bl-light) #cad3dLab#cad3dLab .cad3dViewportStyleSelect{background:#e6e9ec;color:#28333b;}
 #cad3dLab .cad3dContextMenu{position:absolute;z-index:10000;max-height:calc(100% - 8px);overflow-y:auto;min-width:170px;max-width:250px;padding:5px;border:1px solid #7993a7;border-radius:9px;background:#1d2a35;color:#ebf4fb;box-shadow:0 10px 25px #0009;font:12px Inter,Arial,sans-serif}
 #cad3dLab .cad3dContextMenu[hidden]{display:none!important}
 #cad3dLab .cad3dContextMenu button{display:block;width:100%;text-align:left;padding:9px;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font:inherit}
@@ -6017,7 +6020,7 @@ function build(){
  '<path d="M9 36l3-7 5 6" fill="none" stroke="#27a444" stroke-width="2.9" stroke-linejoin="round"/>'+
  '<path d="M36 19v34M19 36h34" fill="none" stroke="#1b2835" stroke-width="3" stroke-linecap="round"/>'+
  '<path d="M36 19l-5 6m5-6 5 6M36 53l-5-6m5 6 5-6M19 36l6-5m-6 5 6 5M53 36l-6-5m6 5-6 5" fill="none" stroke="#1b2835" stroke-width="2.6" stroke-linejoin="round"/>'+
- '<circle cx="36" cy="36" r="3" fill="#1b2835"/></svg></button></div><select class="cad3dViewSelect" aria-label="Vista de cámara CAD3D"></select></nav>'+
+ '<circle cx="36" cy="36" r="3" fill="#1b2835"/></svg></button></div><select class="cad3dViewSelect" aria-label="Vista de cámara CAD3D"></select><select class="cad3dViewportStyleSelect" aria-label="Estilo visual activo del visor 3D" title="Visual Style · Wireframe, Solid, Realistic y croquis"></select></nav>'+
  '<div class="placementGuide" hidden aria-hidden="true"></div><output class="dynReadout" aria-live="off"></output><div class="cad3dContextMenu" role="menu" aria-label="CAD3D context menu" hidden></div>'+
  '<div class="viewShortcuts" role="group" aria-label="3D view shortcuts"><button type="button" data-view-shortcut="top">Top</button><button type="button" data-view-shortcut="front">Front</button><button type="button" data-view-shortcut="left">Left</button><button type="button" data-view-shortcut="right">Right</button><button type="button" data-view-shortcut="iso">Iso</button><button type="button" data-view-shortcut="perspective">3D</button><button type="button" data-view-shortcut="fit">Fit</button><button type="button" data-view-shortcut="zoom-in" aria-label="Zoom in">+</button><button type="button" data-view-shortcut="zoom-out" aria-label="Zoom out">−</button><button type="button" data-view-shortcut="views">Views</button></div></div>'+
  '<div class="sideGrip" title="Arrastrar para cambiar el ancho de Properties"></div>'+
@@ -6086,6 +6089,9 @@ function build(){
   viewPresets.map(function(v){return '<option value="'+v[0]+'">'+v[1]+'</option>';}).join('');
  syncViewControls();renderNavigationCube();
  viewSelect.addEventListener('change',function(){setViewPreset(this.value);});
+ const styleSelect=root.querySelector('.cad3dViewportStyleSelect');
+ styleSelect.innerHTML=cad3dViewportStyleOptions();styleSelect.value=renderStyle;
+ styleSelect.addEventListener('change',function(){setVisualStyle(this.value);});
  root.querySelector('[data-camera-restore]').addEventListener('click',cad3dRestorePerspective);
  root.querySelector('[data-camera-create]').addEventListener('click',cad3dCreateCamera);
  root.querySelector('[data-camera-back]').addEventListener('click',function(){cad3dWalkStep(-1);});
@@ -11238,8 +11244,15 @@ const CAD3D_SKETCH_PRESETS={
 };
 function isCad3DSketch(mode){return Object.prototype.hasOwnProperty.call(CAD3D_SKETCH_PRESETS,mode);}
 
+function cad3dViewportStyleOptions(){
+ const names={wire3d:'Wireframe (3D)',wire2d:'Wireframe (2D / Top)',shaded:'Solid','shaded-edges':'Solid + Edges',realistic:'Realistic',hidden:'Hidden Line',monochrome:'Monochrome',xray:'X-Ray'};
+ const order=['wire3d','shaded','shaded-edges','realistic','hidden','monochrome','xray','wire2d'];
+ const option=key=>'<option value="'+key+'">'+(names[key]||CAD3D_VISUAL_STYLES[key])+'</option>';
+ return '<optgroup label="Viewport">'+order.map(option).join('')+'</optgroup><optgroup label="Architectural sketches">'+Object.keys(CAD3D_VISUAL_STYLES).filter(key=>!order.includes(key)).map(option).join('')+'</optgroup>';
+}
 function renderStyleControls(){
  if(!root)return;
+ var viewportStyle=root.querySelector('.cad3dViewportStyleSelect');if(viewportStyle)viewportStyle.value=renderStyle;
  cad3dSyncCompactBars();
  root.querySelectorAll('[data-render-style]').forEach(function(button){
   button.setAttribute('aria-pressed',String(button.dataset.renderStyle===renderStyle));
