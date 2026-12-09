@@ -31,6 +31,16 @@ const report={commit:process.env.GITHUB_SHA||null,fixture:'examples/qa-bim-rende
  await download(async()=>{await cmd.fill('JSON');await cmd.press('Enter')},'roundtrip.3djson');
  const saved=JSON.parse(fs.readFileSync(path.join(out,'roundtrip.3djson'),'utf8'));assert.equal(saved.records.length,12);assert.equal(saved.records.filter(r=>r.type==='wall').length,8);assert.equal(saved.records.flatMap(r=>r.openings||[]).length,6);
  report.native={records:saved.records.length,walls:8,openings:6,levels:[...new Set(saved.records.map(r=>r.bimLevel?.name))]};
+ // Exercise editable live model styles without opening the render panel.
+ report.liveViewport=[];
+ for(const style of ['shaded-edges','sketch-presentation','sketch-white-model']){
+  await page.evaluate(style=>{const button=document.querySelector('#cad3dLab [data-render-style="'+style+'"]');if(!button)throw Error('Missing live style '+style);button.click();},style);
+  await page.waitForFunction(style=>document.querySelector('#cad3dLab [data-render-style="'+style+'"]')?.getAttribute('aria-pressed')==='true',style);
+  await page.waitForTimeout(350);
+  const png=await lab.locator('.view canvas').first().screenshot({path:path.join(out,'live-'+style+'.png')});
+  assert.ok(png.length>1000,'Live viewport screenshot empty');report.liveViewport.push({style,bytes:png.length});
+ }
+ await page.evaluate(()=>document.querySelector('#cad3dLab [data-render-style="shaded-edges"]').click());
  // Use real exported PNGs, not an AI-generated illustration or a mocked renderer.
  await lab.locator('.cad3dRenderSketchLaunch').click();
  const panel=lab.locator('.cad3dSketchCapturePanel');
