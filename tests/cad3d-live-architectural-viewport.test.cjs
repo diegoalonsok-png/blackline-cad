@@ -1,0 +1,40 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const s=fs.readFileSync('cad3d-lab.js','utf8');
+function block(a,b){const i=s.indexOf(a),j=s.indexOf(b,i+1);assert(i>=0&&j>i);return s.slice(i,j);}
+test('live shaded and presentation preserve material color, texture and precise depth-tested lines',async()=>{
+ const T=await import('../assets/three-cad3d-r160.module.js');
+ const modelRoot=new T.Group(),gridHelper=new T.GridHelper(20,20);
+ const tex=new T.Texture();tex.isCanvasTexture=true;
+ const wall=new T.Mesh(new T.BoxGeometry(4,.2,3),new T.MeshStandardMaterial({color:0xa07852,map:tex}));
+ const overlay=new T.Mesh(new T.PlaneGeometry(4,3),new T.MeshStandardMaterial({map:tex}));overlay.userData.cadWallTexture=true;wall.add(overlay);
+ const tree=new T.Mesh(new T.PlaneGeometry(1,2),new T.MeshStandardMaterial({map:tex,alphaTest:.45}));tree.userData.cadCutout=true;
+ modelRoot.add(wall,tree);
+ const c={T,modelRoot,gridHelper,axesHelper:null,underlayGroup:null,renderStyle:'shaded-edges',sunSettings:{enabled:true,onFaces:true},renderStyleControls(){},cad3dShowsGrid(){return true;},isCad3DWireframe(){return false;},apply3DEnvironment(){}};
+ vm.createContext(c);
+ vm.runInContext(block('const CAD3D_VISUAL_STYLES=','function renderStyleControls()')+block('function applyRenderStyle(){','function setVisualStyle(mode){'),c);
+ function mode(v){c.renderStyle=v;c.applyRenderStyle();}
+ mode('shaded-edges');
+ assert.equal(wall.userData.cadOriginalMaterial.isCutout,false);
+ assert.equal(wall.material.alphaTest,0);
+ assert.equal(wall.material.polygonOffset,true);
+ const edge=wall.children.find(x=>x.isLineSegments);
+ assert.ok(edge&&edge.material.depthTest&&!edge.material.toneMapped);
+ assert.equal(edge.material.opacity,.86);
+ assert.equal(wall.material.color.getHex(),0xa07852);
+ assert.ok(!tree.children.some(x=>x.isLineSegments));
+ mode('sketch-presentation');
+ assert.equal(wall.material.color.getHex(),0xa07852);
+ assert.equal(wall.material.map,tex);
+ assert.ok(overlay.visible);
+ mode('sketch-white-model');
+ assert.equal(wall.material.map,null);
+ assert.equal(overlay.visible,false);
+ assert.equal(tree.material.map,tex);
+ mode('realistic');
+ assert.equal(wall.material.map,tex);
+ assert.equal(wall.material.polygonOffset,false);
+ assert.equal(wall.material.color.getHex(),0xa07852);
+ assert.equal(overlay.visible,true);
+ assert.equal(modelRoot.children.length,2);
+});
