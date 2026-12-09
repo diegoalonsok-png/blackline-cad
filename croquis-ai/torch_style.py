@@ -55,9 +55,8 @@ def compose(passes, mode="white", edge=0.8, color=0.8, shadow=1.0, seed=23, devi
     h,w = ids.shape
     outlines = torch.zeros_like(depth)
     for dim in (0,1):
-        a,b = (slice(None,-1),slice(1,None)) if dim==0 else (slice(None),slice(None))
-        left = (a,slice(None)) if dim==0 else (slice(None),slice(None,-1))
-        right = (b,slice(None)) if dim==0 else (slice(None),slice(1,None))
+        left = (slice(None,-1),slice(None)) if dim==0 else (slice(None),slice(None,-1))
+        right = (slice(1,None),slice(None)) if dim==0 else (slice(None),slice(1,None))
         z0,z1 = depth[left],depth[right]
         discontinuity = ((z0-z1).abs() / torch.minimum(z0.abs(),z1.abs()).clamp_min(.1) > .025)
         crease = (normal[left]-normal[right]).square().sum(-1) > .25
@@ -82,7 +81,7 @@ def compose(passes, mode="white", edge=0.8, color=0.8, shadow=1.0, seed=23, devi
     out[mask]=face[mask]
     if passes.get("cut") is not None:
         cm=t("cutmask").bool() & mask
-        out[cm]=t("cut").float()[cm]/255*tone[cm,None]
+        out[cm]=t("cut").float()[cm]/255*tone[cm][:,None]
     strength = edge*(.25 if mode=="materials" else .65)
     out = out*(1-strength*outlines[...,None])
     return (out.clamp(0,1)*255).round().to(torch.uint8).cpu().numpy()
