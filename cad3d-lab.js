@@ -6805,7 +6805,8 @@ function applySunSettings(){
  sunLight.color?.setHex(sunSettings.enabled?0xfff5e7:0xfffaf2);
  sunLight.castShadow=sunSettings.enabled;
  // Prefer higher detail for normal architectural models; bound GPU memory for heavy scenes.
- var shadowSize=renderer&&renderer.capabilities.maxTextureSize>=4096&&!cad3dHeavyViewport?4096:Math.min(2048,renderer?.capabilities.maxTextureSize||2048);
+ var maxShadowSize=renderer?.capabilities?.maxTextureSize||2048;
+ var shadowSize=maxShadowSize>=4096&&!cad3dHeavyViewport?4096:Math.min(2048,maxShadowSize);
  if(sunLight.shadow.mapSize.x!==shadowSize){
   sunLight.shadow.map?.dispose();sunLight.shadow.map=null;
   sunLight.shadow.mapSize.set(shadowSize,shadowSize);
@@ -11420,7 +11421,8 @@ function setVisualStyle(mode){
  if(isCad3DSketch(mode)||['realistic','monochrome'].includes(mode)){sunSettings.enabled=true;sunSettings.onGround=true;sunSettings.onFaces=true;}
  if(renderer){applyRenderStyle();highlight();}
  else renderStyleControls();
- if(isCad3DSketch(mode)||['realistic','monochrome'].includes(mode))applySunSettings();
+ if(isCad3DSketch(mode))applySunSettings();
+ else if(['realistic','monochrome'].includes(mode))applySunSettings();
  if(mode==='wire2d')setViewPreset('top');
  else cad3dRenderPlanWalls();
  if(renderer)renderer.shadowMap.needsUpdate=true;
