@@ -4074,6 +4074,30 @@ function cad3dCenterModelWithoutZoom(){
 
 var cad3dOrbitStart=null,cad3dOrbitAutoTarget=true,cad3dOrbitFrame=0,cad3dOrbitVelocity=0;
 function cad3dCaptureView(){return {az:orbit.az,el:orbit.el,dist:orbit.dist,target:{x:target.x,y:target.y,z:target.z},mode:viewMode,active:activeView};}
+var cad3dViewHistory=[],cad3dLastWheelView=0,cad3dAnglePoints=[];
+function cad3dRememberView(){
+ if(!target)return;const v=cad3dCaptureView(),last=cad3dViewHistory.at(-1);
+ if(!last||JSON.stringify(last)!==JSON.stringify(v)){cad3dViewHistory.push(v);if(cad3dViewHistory.length>40)cad3dViewHistory.shift();}
+}
+function cad3dPreviousView(){
+ if(!target)return;const current=JSON.stringify(cad3dCaptureView());let v;
+ do{v=cad3dViewHistory.pop();}while(v&&JSON.stringify(v)===current);
+ if(!v)return text('VIEWPREVIOUS · no previous camera view');
+ cad3dStopContinuous();cad3dEndZoom();setPlacement(null);Object.assign(orbit,{az:v.az,el:v.el,dist:v.dist});Object.assign(target,v.target);viewMode=v.mode;activeView=v.active;syncViewControls();applyViewCamera();text('VIEWPREVIOUS · camera restored; model unchanged');
+}
+function cad3dPositionCamera(pt){
+ if(!pt||![pt.x,pt.y].every(Number.isFinite))return text('POSITIONCAMERA · invalid position');
+ cad3dRememberView();setPlacement(null);target.x=pt.x;target.y=pt.y;target.z=1.65;viewMode='walk';activeView='walk';orbit.el=0;cad3dGiroSelect('free');syncViewControls();applyViewCamera();text('POSITIONCAMERA · eye at 1.65 m above Z=0 · drag to look around');
+}
+function cad3dLookAround(){
+ if(!target)return;if(viewMode!=='walk'){cad3dRememberView();if(camera?.position){target.x=camera.position.x;target.y=camera.position.y;}target.z=1.65;viewMode='walk';activeView='walk';orbit.el=0;}
+ cad3dGiroSelect('free');syncViewControls();applyViewCamera();text('LOOKAROUND · drag to look around from the fixed pedestrian position');
+}
+function cad3dMeasureAngle(a,b,c){
+ const u=[a.x-b.x,a.y-b.y,(a.z||0)-(b.z||0)],v=[c.x-b.x,c.y-b.y,(c.z||0)-(b.z||0)];
+ const m=Math.hypot(...u),n=Math.hypot(...v);if(!Number.isFinite(m*n)||m<1e-9||n<1e-9)return null;
+ return Math.acos(Math.max(-1,Math.min(1,u.reduce((d,x,i)=>d+x*v[i],0)/(m*n))))*180/Math.PI;
+}
 function cad3dStopContinuous(){if(cad3dOrbitFrame)cancelAnimationFrame(cad3dOrbitFrame);cad3dOrbitFrame=0;cad3dOrbitVelocity=0;}
 function cad3dStartContinuous(v){
  cad3dStopContinuous();cad3dOrbitVelocity=clamp(v,-.004,.004);if(Math.abs(cad3dOrbitVelocity)<.00004)return;
@@ -4246,7 +4270,7 @@ function cad3dInitGiroPalette(){
 }
 
 
-const CAD3D_RIBBON_GROUPS=[["Draw",[["LINE","l","line"],["PLINE","pl","polyline"],["RECTANG","rec","rectangle"],["ROUNDRECT","rrect","rectangle"],["CIRCLE","c","circle"],["ARC","a","arc"],["ELLIPSE","el","circle"],["DIST","di","dist"],["3DPOLY","","polyline"],["3DFACE","","slab"]]],["Solids",[["BOX","","cube"],["CYLINDER","cyl","cylinder"],["SPHERE","","sphere"],["CONE","","cone"],["WEDGE","","wedge"],["PYRAMID","","pyramid"],["TORUS","","torus"],["EXTRUDE","ext","extrude"],["PRESSPULL","","extrudeface"],["REVOLVE","rev","revolve"],["LOFT","","loft"],["SWEEP","","sweep"],["VOIDEXTRUDE","","voidextrude"],["THICKEN","","extrude"]]],["Solid editing",[["SOLIDEDIT","","extrudeface"],["UNION","uni","union"],["SUBTRACT","su","subtract"],["INTERSECT","in","intersect"],["SLICE","sl","slice"],["SHELL","","shell"],["EXTRUDEFACE","ef","extrudeface"],["OFFSETFACE","","extrudeface"],["FILLETEDGE","","fillet"],["CHAMFEREDGE","","chamfer"],["SLABCUT","","slice"],["INTERFERE","inf","intersect"],["CHECK3D","","check"],["MASSPROP","","dist"]]],["Modify",[["SELECT","","select"],["MOVE","m","move"],["COPY","co","copy"],["ROTATE","ro","rotate"],["ERASE","e","erase"],["3DMOVE","","move"],["3DROTATE","","rotate"],["ROTATEX","","rotate"],["ROTATEY","","rotate"],["ROTATEZ","","rotate"],["3DSCALE","","scale3d"],["MIRROR3D","","mirror"],["3DARRAY","","array"],["3DALIGN","","move"]]],["BIM",[["WALL","","wall"],["SLAB","","slab"],["FLOOR","","floor"],["DOOR","","door"],["WINDOW","","window"],["OPENING","","opening"],["STAIR","","stair"],["RAILING","","railing"],["BIMCOLUMN","","cylinder"],["BIMBEAM","","cube"],["BIMFOOTING","","slab"],["BIMLEVEL","","layer"],["UCS","","snap"],["3DMOVE","","move"],["BIMSELECTLEVEL","","select"],["BIMSELECTCLASS","","select"],["BIMLEVELS","","array"],["BIMWALL","","wall"],["WALLFROM","","wall"],["BIMFROM2D","","cube"],["BIMQTO","","dist"],["BIMSCHEDULE","","array"],["DOORSCHEDULE","","door"],["BIMCSV","","export"],["BIMJSON","","export"],["IFCOUT","","export"],["INTERFERE","inf","intersect"],["CHECK3D","","check"],["SECTIONPLANE","","slice"],["SECTION2D","","slice"],["SECTIONTOLAYOUT","","rectangle"],["UPDATESECTIONS","","rotate"]]],["View & layers",[["TOP","","view"],["FRONT","","view"],["LEFT","","view"],["RIGHT","","view"],["BACK","","view"],["BOTTOM","","view"],["ISO","","cube"],["AXO","","cube"],["NE","","cube"],["NW","","cube"],["SE","","cube"],["SW","","cube"],["WALK","","move"],["PERSPECTIVE","","view"],["ORTHOGRAPHIC","","view"],["VIEW","v","view"],["CAMERA","","camera"],["PAN","p","move"],["ZOOM","z","zoom"],["ZOOMEXTENTS","ze","zoom"],["ZOOMIN","+","zoom"],["ZOOMOUT","-","zoom"],["RESTOREPERSPECTIVE","rp","view"],["WIREFRAME","","cube"],["SHADED","","cube"],["LAYER","la","layer"],["LAYISO","","layer"],["LAYUNISO","","layer"],["LAYMRG","","layer"],["LAYSELECT","","layer"],["OSNAP","f3","snap"],["GRID","f7","array"],["ORTHO","f8","rectangle"],["DYN","f12","dist"]]],["Materials & lights",[["MATERIALS","mat","sphere"],["SUN","","sun"],["SKETCH","","renderSketch"],["POINTLIGHT","","sun"],["SPOTLIGHT","","sun"],["DISTANTLIGHT","","sun"],["DOWNLIGHT","","sun"],["GLOBELIGHT","","sphere"],["PANELLIGHT","","rectangle"],["LINEARLIGHT","","line"],["LIGHTLIST","","layer"]]],["Import & export",[["OPEN","","folder-open"],["CAD","","folder"],["PLAN","","rectangle"],["IFCOUT","","export"],["IFCMESH","","export"],["JSON","","export"],["DXF","","export"],["OBJ","","export"],["STL","","export"],["3MF","","export"],["PLY","","export"],["OFF","","export"],["WRL","","export"],["XYZ","","export"],["GLB","","export"],["DAE","","export"],["3DS","","export"],["FBX","","export"],["GLTF","","export"],["SHOT","","export"]]],["UCS / XYZ",[["UCS","","snap"],["UCS WORLD","","snap"],["UCS PREVIOUS","","snap"],["UCS ORIGIN","","move"],["UCS X","","rotate"],["UCS Y","","rotate"],["UCS Z","","rotate"],["UCS 3POINT","","snap"],["UCS SAVE","","layer"],["UCS RESTORE","","layer"],["UCSMAN","","layer"],["UCSICON","","snap"],["3DMOVE","","move"],["3DROTATE","","rotate"],["ROTATEX","","rotate"],["ROTATEY","","rotate"],["ROTATEZ","","rotate"],["3DSCALE","","scale3d"],["3DORBIT","","view"],["3DWALK","","move"]]]];
+const CAD3D_RIBBON_GROUPS=[["Draw",[["LINE","l","line"],["PLINE","pl","polyline"],["RECTANG","rec","rectangle"],["ROUNDRECT","rrect","rectangle"],["CIRCLE","c","circle"],["ARC","a","arc"],["ELLIPSE","el","circle"],["DIST","di","dist"],["MEASUREANGLE","","arc"],["3DPOLY","","polyline"],["3DFACE","","slab"]]],["Solids",[["BOX","","cube"],["CYLINDER","cyl","cylinder"],["SPHERE","","sphere"],["CONE","","cone"],["WEDGE","","wedge"],["PYRAMID","","pyramid"],["TORUS","","torus"],["EXTRUDE","ext","extrude"],["PRESSPULL","","extrudeface"],["REVOLVE","rev","revolve"],["LOFT","","loft"],["SWEEP","","sweep"],["VOIDEXTRUDE","","voidextrude"],["THICKEN","","extrude"]]],["Solid editing",[["SOLIDEDIT","","extrudeface"],["UNION","uni","union"],["SUBTRACT","su","subtract"],["INTERSECT","in","intersect"],["SLICE","sl","slice"],["SHELL","","shell"],["EXTRUDEFACE","ef","extrudeface"],["OFFSETFACE","","extrudeface"],["FILLETEDGE","","fillet"],["CHAMFEREDGE","","chamfer"],["SLABCUT","","slice"],["INTERFERE","inf","intersect"],["CHECK3D","","check"],["MASSPROP","","dist"]]],["Modify",[["SELECT","","select"],["MOVE","m","move"],["COPY","co","copy"],["ROTATE","ro","rotate"],["ERASE","e","erase"],["3DMOVE","","move"],["3DROTATE","","rotate"],["ROTATEX","","rotate"],["ROTATEY","","rotate"],["ROTATEZ","","rotate"],["3DSCALE","","scale3d"],["MIRROR3D","","mirror"],["3DARRAY","","array"],["3DALIGN","","move"]]],["BIM",[["WALL","","wall"],["SLAB","","slab"],["FLOOR","","floor"],["DOOR","","door"],["WINDOW","","window"],["OPENING","","opening"],["STAIR","","stair"],["RAILING","","railing"],["BIMCOLUMN","","cylinder"],["BIMBEAM","","cube"],["BIMFOOTING","","slab"],["BIMLEVEL","","layer"],["UCS","","snap"],["3DMOVE","","move"],["BIMSELECTLEVEL","","select"],["BIMSELECTCLASS","","select"],["BIMLEVELS","","array"],["BIMWALL","","wall"],["WALLFROM","","wall"],["BIMFROM2D","","cube"],["BIMQTO","","dist"],["BIMSCHEDULE","","array"],["DOORSCHEDULE","","door"],["BIMCSV","","export"],["BIMJSON","","export"],["IFCOUT","","export"],["INTERFERE","inf","intersect"],["CHECK3D","","check"],["SECTIONPLANE","","slice"],["SECTIONCUT","","slice"],["SECTIONDISPLAY","","view"],["SECTION2D","","slice"],["SECTIONTOLAYOUT","","rectangle"],["UPDATESECTIONS","","rotate"]]],["View & layers",[["TOP","","view"],["FRONT","","view"],["LEFT","","view"],["RIGHT","","view"],["BACK","","view"],["BOTTOM","","view"],["ISO","","cube"],["AXO","","cube"],["NE","","cube"],["NW","","cube"],["SE","","cube"],["SW","","cube"],["WALK","","move"],["PERSPECTIVE","","view"],["ORTHOGRAPHIC","","view"],["VIEW","v","view"],["CAMERA","","camera"],["POSITIONCAMERA","","camera"],["LOOKAROUND","","view"],["VIEWPREVIOUS","","view"],["PAN","p","move"],["ZOOM","z","zoom"],["ZOOMEXTENTS","ze","zoom"],["ZOOMIN","+","zoom"],["ZOOMOUT","-","zoom"],["RESTOREPERSPECTIVE","rp","view"],["WIREFRAME","","cube"],["SHADED","","cube"],["LAYER","la","layer"],["LAYISO","","layer"],["LAYUNISO","","layer"],["LAYMRG","","layer"],["LAYSELECT","","layer"],["OSNAP","f3","snap"],["GRID","f7","array"],["ORTHO","f8","rectangle"],["DYN","f12","dist"]]],["Materials & lights",[["MATERIALS","mat","sphere"],["SUN","","sun"],["SKETCH","","renderSketch"],["POINTLIGHT","","sun"],["SPOTLIGHT","","sun"],["DISTANTLIGHT","","sun"],["DOWNLIGHT","","sun"],["GLOBELIGHT","","sphere"],["PANELLIGHT","","rectangle"],["LINEARLIGHT","","line"],["LIGHTLIST","","layer"]]],["Import & export",[["OPEN","","folder-open"],["CAD","","folder"],["PLAN","","rectangle"],["IFCOUT","","export"],["IFCMESH","","export"],["JSON","","export"],["DXF","","export"],["OBJ","","export"],["STL","","export"],["3MF","","export"],["PLY","","export"],["OFF","","export"],["WRL","","export"],["XYZ","","export"],["GLB","","export"],["DAE","","export"],["3DS","","export"],["FBX","","export"],["GLTF","","export"],["SHOT","","export"]]],["UCS / XYZ",[["UCS","","snap"],["UCS WORLD","","snap"],["UCS PREVIOUS","","snap"],["UCS ORIGIN","","move"],["UCS X","","rotate"],["UCS Y","","rotate"],["UCS Z","","rotate"],["UCS 3POINT","","snap"],["UCS SAVE","","layer"],["UCS RESTORE","","layer"],["UCSMAN","","layer"],["UCSICON","","snap"],["3DMOVE","","move"],["3DROTATE","","rotate"],["ROTATEX","","rotate"],["ROTATEY","","rotate"],["ROTATEZ","","rotate"],["3DSCALE","","scale3d"],["3DORBIT","","view"],["3DWALK","","move"]]]];
 
 // Independent command bars share the ribbon catalog, icons and dispatcher.
 // New groups default to the lower dock; users can move each independently.
@@ -4257,8 +4281,9 @@ const CAD3D_INDEPENDENT_BARS=[
  ['solid-edit3d','Solid Editing',['EXTRUDE','PRESSPULL','REVOLVE','LOFT','SWEEP','VOIDEXTRUDE','UNION','SUBTRACT','INTERSECT','SLICE','SHELL','EXTRUDEFACE','OFFSETFACE','FILLETEDGE','CHAMFEREDGE','CHECK3D','MASSPROP','SOLIDEDIT','THICKEN'],false],
  ['bim-model3d','BIM Modeling',['WALL','SLAB','FLOOR','DOOR','WINDOW','OPENING','STAIR','RAILING','BIMCOLUMN','BIMBEAM','BIMFOOTING','BIMWALL','WALLFROM','BIMFROM2D'],false],
  ['bim-levels3d','BIM Levels / Selection',['BIMLEVEL','BIMSELECTLEVEL','BIMSELECTCLASS','BIMLEVELS'],true],
- ['bim-docs3d','BIM Documentation / IFC',['BIMQTO','BIMSCHEDULE','DOORSCHEDULE','BIMCSV','BIMJSON','IFCOUT','IFCMESH','INTERFERE','SECTIONPLANE','SECTION2D','SECTIONTOLAYOUT','UPDATESECTIONS','SLABCUT'],false],
- ['nav-extra3d','3D Navigation',['3DORBIT','3DWALK','PAN','ZOOM','ZOOMEXTENTS','ZOOMIN','ZOOMOUT','TOP','FRONT','LEFT','RIGHT','BACK','BOTTOM','ISO','PERSPECTIVE','ORTHOGRAPHIC','CAMERA'],false]
+ ['bim-docs3d','BIM Documentation / IFC',['BIMQTO','BIMSCHEDULE','DOORSCHEDULE','BIMCSV','BIMJSON','IFCOUT','IFCMESH','INTERFERE','SECTIONPLANE','SECTIONCUT','SECTIONDISPLAY','SECTION2D','SECTIONTOLAYOUT','UPDATESECTIONS','SLABCUT'],false],
+ ['nav-extra3d','3D Navigation',['3DORBIT','3DWALK','PAN','ZOOM','ZOOMEXTENTS','ZOOMIN','ZOOMOUT','TOP','FRONT','LEFT','RIGHT','BACK','BOTTOM','ISO','PERSPECTIVE','ORTHOGRAPHIC','CAMERA','POSITIONCAMERA','LOOKAROUND','VIEWPREVIOUS'],false],
+ ['measure-extra3d','3D Precision',['MEASUREANGLE'],true]
 ];
 function cad3dIndependentSelector(id){return '[data-independent-bar="'+id+'"]';}
 function cad3dIndependentBars(){
@@ -6776,7 +6801,7 @@ function setPlacement(which){
  }
  if(which)cad3dEndZoom();
  cad3dRemoteEpoch++;cad3dRemotePending=false;
- placing=which;firstPoint=null;cursorPoint=null;cad3dDraftProfile=[];
+ placing=which;firstPoint=null;cursorPoint=null;cad3dDraftProfile=[];cad3dAnglePoints=[];
  if(which){
   // All placement commands, including hosted doors/windows, own the left click.
   cad3dNavigationTool='select';root?.querySelector('.view')?.classList.remove('cad3dPanning');cad3dSyncCompactBars();
@@ -6808,6 +6833,7 @@ function setPlacement(which){
   opening:'Vanos continuos: clic sobre '+(openingHost==='slab'?'la losa':'el muro')+' · Enter o Esc termina',
   move:'Move: elegí punto base y destino',copy:'Copy: elegí punto base y destino',
   rotate:'Rotate: escribí los grados en Command y pulsá Enter',dist:'Distancia: elegí dos puntos',
+  measureangle:'MEASUREANGLE · elegí primer punto, vértice y segundo punto · ángulo XYZ',positioncamera:'POSITIONCAMERA · clic para ubicar cámara peatonal a 1,65 m sobre Z=0',
   extrudeface:'Extrude Face: indicá la distancia en Height (m) y hacé clic en una cara de BOX · Esc cancela'
  };
  text((instructions[which]||which.toUpperCase()+': clic en el plano de trabajo para colocar')+' · Esc cancela');
@@ -7485,13 +7511,13 @@ function cad3dEndZoom(){
  if(root)root.querySelector('.view').style.cursor='';
 }
 function cad3dStartZoom(){
- setPlacement(null);
+ cad3dRememberView();setPlacement(null);
  cad3dZoomActive=true;
  root.querySelector('.view').style.cursor='zoom-in';
  text('ZOOM · clic para acercar · Shift+clic para alejar · arrastrar verticalmente para zoom · Esc para salir');
 }
 function cad3dZoomStep(direction){
- orbit.dist=clamp(orbit.dist*(direction>0?.8:1.25),1.4,450);
+ cad3dRememberView();orbit.dist=clamp(orbit.dist*(direction>0?.8:1.25),1.4,450);
  if(viewMode==='walk'){
   target.x-=Math.cos(orbit.az)*(direction>0?.7:-.7);
   target.y-=Math.sin(orbit.az)*(direction>0?.7:-.7);
@@ -7513,7 +7539,7 @@ function cad3dViewMenu(){
 }
 function cad3dSetProjection(mode){
  if(mode!=='ortho'&&mode!=='perspective')return false;
- if(viewMode==='walk')viewMode='perspective';
+ cad3dRememberView();if(viewMode==='walk')viewMode='perspective';
  viewMode=mode;activeView=mode==='perspective'?'perspective':'orbit';
  syncViewControls();applyViewCamera();
  text(mode==='ortho'?'Orthographic · proyección paralela con orientación conservada':'Perspective · proyección cónica con orientación conservada');
@@ -7524,7 +7550,7 @@ function cad3dOrthographicView(){return cad3dSetProjection('ortho');}
    angle. Walking mode is converted to an orbit around a point in front of the
    existing eye, preserving the eye position and facing direction. */
 function cad3dRestorePerspective(){
- cad3dEndZoom();
+ cad3dRememberView();cad3dEndZoom();
  var wasWalk=viewMode==='walk';
  var oldEye=wasWalk?{x:target.x,y:target.y,z:1.65}:null;
  if(perspectiveCamera){perspectiveCamera.fov=35;perspectiveCamera.zoom=1;perspectiveCamera.filmOffset=0;perspectiveCamera.updateProjectionMatrix();}
@@ -7552,7 +7578,7 @@ function cad3dActivateCamera(id){
  if(!id){cad3dViewMenu();return true;}
  var entry=saved3DCameras.find(function(c){return c.id===id;});
  if(!entry)return false;
- target.x=entry.position.x;target.y=entry.position.y;target.z=entry.position.z;
+ cad3dRememberView();target.x=entry.position.x;target.y=entry.position.y;target.z=entry.position.z;
  orbit.az=entry.az;orbit.el=entry.el;orbit.dist=entry.dist;
  viewMode=entry.mode;activeView='orbit';
  syncViewControls();applyViewCamera();
@@ -7668,6 +7694,7 @@ function bindCanvas(el){
  el.addEventListener('pointerdown',function(e){
   if(dragging||e.button>2)return;
   cad3dStopContinuous();
+  if(!placing)cad3dRememberView();
   e.preventDefault();el.focus({preventScroll:true});
   // Drawing takes precedence over navigation. Commit a point at pointerdown,
   // so a slight mouse movement or a lost pointerup cannot pan/orbit instead.
@@ -7766,6 +7793,7 @@ function bindCanvas(el){
  el.addEventListener('pointercancel',cancelGesture);
  el.addEventListener('wheel',function(e){
   e.preventDefault();
+  var now=performance.now();if(!cad3dLastWheelView||now-cad3dLastWheelView>300)cad3dRememberView();cad3dLastWheelView=now;
   if(viewMode==='walk'){
    var step=clamp(Math.abs(e.deltaY)*.004,.08,1.4)*(e.deltaY>0?1:-1);
    target.x+=Math.cos(orbit.az)*step;target.y+=Math.sin(orbit.az)*step;
@@ -8059,6 +8087,12 @@ function placeAt(e){
 }
 function placePoint(pt){
  var kind=placing;
+ if(kind==='positioncamera'){cad3dPositionCamera(pt);return;}
+ if(kind==='measureangle'){
+  cad3dAnglePoints.push({x:pt.x,y:pt.y,z:pt.z||0});
+  if(cad3dAnglePoints.length<3)return text(cad3dAnglePoints.length===1?'MEASUREANGLE · elegí el vértice':'MEASUREANGLE · elegí el segundo extremo');
+  const degrees=cad3dMeasureAngle(...cad3dAnglePoints);setPlacement(null);return text(degrees===null?'MEASUREANGLE · puntos coincidentes o inválidos':'MEASUREANGLE · '+degrees.toFixed(3)+'°');
+ }
  if(kind==='move3d'){cad3dUcsMovePoint(pt);return;}
  if(['line','polyline','circle','arc'].includes(kind)){cad3dDrawProfilePoint(pt);return;}
  if(cad3dIsRectangle(kind)&&!firstPoint){
@@ -11686,7 +11720,7 @@ function syncViewControls(){
 function setViewPreset(key){
  var v=viewPresets.find(function(p){return p[0]===key;});
  if(!v)return;
- activeView=v[0];viewMode=v[2];orbit.az=v[3];orbit.el=v[4];
+ cad3dRememberView();activeView=v[0];viewMode=v[2];orbit.az=v[3];orbit.el=v[4];
  if(viewMode==='walk')target.z=1.65;
  syncViewControls();applyViewCamera();
  if(key==='top')fit3DModel();
@@ -12464,6 +12498,14 @@ function action(a,presetId){
  if(Object.prototype.hasOwnProperty.call(lightCommands,a)){cad3dLightCreate(lightCommands[a]);return true;}
  if(a==='lightlist'){root.querySelector('.cad3dLightsPanel')?.scrollIntoView({block:'nearest'});root.querySelector('[data-light-select]')?.focus();return true;}
  if(a==='materials'){cad3dShowMaterials(true);return true;}
+ if(a==='measureangle'||a==='positioncamera'){if(!renderer&&!fallbackCanvas)text('3D viewport is not ready');else setPlacement(a);return true;}
+ if(a==='lookaround'){cad3dLookAround();return true;}
+ if(a==='viewprevious'){cad3dPreviousView();return true;}
+ if(a==='sectioncut'||a==='sectiondisplay'){
+  if(a==='sectioncut')cad3dSection.enabled=!cad3dSection.enabled;
+  else{if(!cad3dSection.enabled){text('SECTIONDISPLAY · enable SECTIONCUT first');return true;}cad3dSection.showPlane=!cad3dSection.showPlane;}
+  cad3dSectionApply();text(a.toUpperCase()+' · '+((a==='sectioncut'?cad3dSection.enabled:cad3dSection.showPlane)?'ON':'OFF'));return true;
+ }
  if(['new','qnew','save','qsave','saveas','import','plot','print','copias','backup'].includes(a)){cad3dFileAction(({qnew:'new',qsave:'save',print:'plot',copias:'bak',backup:'bak'})[a]||a);return true;}
  if(a==='select'){cad3dStopContinuous();cad3dOrbitStart=null;cad3dMaterialPaint=false;cad3dMaterialRender();cad3dNavigationTool='select';root.querySelector('.view')?.classList.remove('cad3dPanning');cad3dSyncCompactBars();setPlacement(null);text('Select · elegí un objeto 3D');return true;}
  if(a==='extrude'){cad3dExtrudeSelection();return true;}
