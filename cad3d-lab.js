@@ -5486,14 +5486,18 @@ function cad3dStudioReadPass(w,h,clear,draw){
   renderer.setRenderTarget(rt);renderer.setClearColor(clear,1);renderer.clear(true,true,true);
   draw();renderer.readRenderTargetPixels(rt,0,0,w,h,raw);
  }finally{renderer.setRenderTarget(oldTarget);renderer.setClearColor(oldColor,oldAlpha);rt.dispose();}
- var out=new Uint8Array(w*h*4),row=w*4;
- for(var y=0;y<h;y++)out.set(raw.subarray((h-1-y)*row,(h-y)*row),y*row);
- return out;
+ // Flip in place: one scanline of scratch instead of a second full RGBA buffer.
+ var row=w*4,scratch=new Uint8Array(row);
+ for(var y=0;y<Math.floor(h/2);y++){
+  var top=y*row,bottom=(h-1-y)*row;
+  scratch.set(raw.subarray(top,top+row));raw.copyWithin(top,bottom,bottom+row);raw.set(scratch,bottom);
+ }
+ return raw;
 }
 function cad3dStudioCapture(w,h,panel){
  var engine=cad3dStudioEngine();
  if(!engine||!T||!renderer||!scene||!camera)return null;
- var n=w*h,hidden=[],swapped=[],oldBackground=scene.background,oldFog=scene.fog,oldOverride=scene.overrideMaterial;
+ var n=w*h,hidden=[],swapped=[],masks=new Map(),oldBackground=scene.background,oldFog=scene.fog,oldOverride=scene.overrideMaterial;
  var forceSun=!!panel?.querySelector('[data-sketch-setting="studioSun"]')?.checked;
  var oldSun={enabled:sunSettings.enabled,onFaces:sunSettings.onFaces,onGround:sunSettings.onGround},sunChanged=false;
  var clip=cad3dSection.enabled&&cad3dSectionPlane?[cad3dSectionPlane]:null;
@@ -5516,7 +5520,6 @@ function cad3dStudioCapture(w,h,panel){
   });
   /* Every pass swaps materials per mesh (no global override), so 2.5D cut-outs
      keep their transparent silhouette in ids, normals, depth, light and shadows. */
-  var masks=new Map();
   function isCut(m,o){return !!(m&&m.map&&(o.userData?.cadCutout||m.alphaTest>0||m.transparent));}
   function maskOf(tex){
    if(masks.has(tex))return masks.get(tex);
@@ -5614,7 +5617,6 @@ function cad3dStudioCapture(w,h,panel){
    gb.cut=new Uint8Array(n*3);
    for(i=0;i<n;i++)for(var ch=0;ch<3;ch++)gb.cut[i*3+ch]=Math.round(Math.pow(cPix[i*4+ch]/255,1/2.2)*255);
   }
-  masks.forEach(function(t){t.dispose();});
   /* camera for world reconstruction inside the art engine */
   var cam={pos:[e[12],e[13],e[14]],right:R,up:U,back:B,ortho:!!camera.isOrthographicCamera};
   if(camera.isOrthographicCamera){
@@ -5631,6 +5633,7 @@ function cad3dStudioCapture(w,h,panel){
   text('Estudio artístico: pases no disponibles ('+String(err?.message||err)+'). Se usa el motor clásico.');
   gb=null;
  }finally{
+  masks.forEach(function(t){t.dispose();});
   scene.overrideMaterial=oldOverride;scene.background=oldBackground;scene.fog=oldFog;
   for(var hdx=hidden.length-1;hdx>=0;hdx--)hidden[hdx].visible=true;
   if(sunChanged){sunSettings.enabled=oldSun.enabled;sunSettings.onFaces=oldSun.onFaces;sunSettings.onGround=oldSun.onGround;applySunSettings();}
