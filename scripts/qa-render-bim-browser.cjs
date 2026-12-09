@@ -66,6 +66,19 @@ const report={commit:process.env.GITHUB_SHA||null,fixture:'examples/qa-bim-rende
  assert.equal(await viewportStyle.inputValue(),'sketch-presentation');
  await viewportStyle.selectOption('shaded-edges');
  report.viewportStyleSelector={synced:true,cameraPreserved:true,styles:await viewportStyle.locator('option').count()};
+ const tray=lab.locator('.sidebar > .stylePanel.cad3dStyleTray');
+ assert.equal(await tray.count(),1,'existing gallery moved to sidebar');
+ assert.equal(await lab.locator('.stylePanel').count(),1,'no duplicate style gallery');
+ await viewportStyle.selectOption('sketch-watercolor');
+ const edge=tray.locator('[data-sketch-adjust="edge"]'),wash=tray.locator('[data-sketch-adjust="wash"]');
+ await edge.evaluate(e=>{e.value='40';e.dispatchEvent(new Event('change',{bubbles:true}));});
+ await wash.evaluate(e=>{e.value='60';e.dispatchEvent(new Event('change',{bubbles:true}));});
+ assert.equal(await edge.inputValue(),'40');assert.equal(await wash.inputValue(),'60');
+ await tray.locator('[data-sketch-adjust-reset]').evaluate(e=>e.click());
+ assert.equal(await edge.inputValue(),'100');assert.equal(await wash.inputValue(),'100');
+ await viewportStyle.selectOption('shaded-edges');
+ report.sketchTray={unique:true,adjustmentsReset:true};
+
  await page.screenshot({path:path.join(out,'viewport-style-selector.png')});
  // Exercise editable live model styles without opening the render panel.
  report.liveViewport=[];
