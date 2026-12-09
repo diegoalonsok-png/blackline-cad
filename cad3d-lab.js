@@ -6788,7 +6788,7 @@ function applySunSettings(){
   o.receiveShadow=sunSettings.enabled&&sunSettings.onFaces&&!['wire2d','wire3d','hidden'].includes(renderStyle);
   o.castShadow=!['wire2d','wire3d','hidden'].includes(renderStyle);
   // Texture overlays and drafting profiles are presentation surfaces, not new solids.
-  if(o.userData?.cadWallTexture)o.castShadow=false;
+  if(o.userData?.cadWallTexture||o.userData?.cadCutout)o.castShadow=false;
   if(o.userData?.cadGlass||o.userData?.cadProfileFace){o.receiveShadow=false;o.castShadow=false;}
  }});
  if(!sunLight||!T||!scene)return;
@@ -6801,16 +6801,21 @@ function applySunSettings(){
  sunLight.position.set(bounds.x+radius*Math.cos(el)*Math.cos(az),
   bounds.y+radius*Math.cos(el)*Math.sin(az),bounds.z+radius*Math.sin(el));
  sunLight.target.updateMatrixWorld(true);sunLight.updateMatrixWorld(true);
- sunLight.intensity=sunSettings.enabled?3.0:2.1;
- sunLight.color?.setHex(sunSettings.enabled?0xffeed1:0xfffaf2);
+ sunLight.intensity=sunSettings.enabled?2.6:2.1;
+ sunLight.color?.setHex(sunSettings.enabled?0xfff5e7:0xfffaf2);
  sunLight.castShadow=sunSettings.enabled;
- sunLight.shadow.mapSize.set(2048,2048);
+ // Prefer higher detail for normal architectural models; bound GPU memory for heavy scenes.
+ var shadowSize=renderer&&renderer.capabilities.maxTextureSize>=4096&&!cad3dHeavyViewport?4096:Math.min(2048,renderer?.capabilities.maxTextureSize||2048);
+ if(sunLight.shadow.mapSize.x!==shadowSize){
+  sunLight.shadow.map?.dispose();sunLight.shadow.map=null;
+  sunLight.shadow.mapSize.set(shadowSize,shadowSize);
+ }
  var shadowCamera=sunLight.shadow.camera;
  shadowCamera.left=-range;shadowCamera.right=range;
  shadowCamera.top=range;shadowCamera.bottom=-range;
  shadowCamera.near=Math.max(.05,radius-diagonal*.75);shadowCamera.far=radius+diagonal*.75+Math.max(0,bounds.z+bounds.height*.5+.03)/Math.max(.025,Math.sin(el));
  // Scale the normal offset to the shadow texel: retain thin BIM elements.
- sunLight.shadow.bias=-.00008;sunLight.shadow.normalBias=Math.max(.001,Math.min(.025,range/2048));sunLight.shadow.radius=2;
+ sunLight.shadow.bias=-.00008;sunLight.shadow.normalBias=Math.max(.0005,Math.min(.018,range/shadowSize));sunLight.shadow.radius=2;
  shadowCamera.updateProjectionMatrix();
  if(renderer){renderer.shadowMap.enabled=true;renderer.shadowMap.needsUpdate=true;sunLight.shadow.needsUpdate=true;}
  cad3dSyncCompactBars();
@@ -7394,7 +7399,7 @@ function init(){
  var initialTarget=target||{x:0,y:0,z:1};target=new T.Vector3(initialTarget.x,initialTarget.y,initialTarget.z);updateCamera();
  renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  renderer.localClippingEnabled=true;
- renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+ renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
  root.querySelector('.view').appendChild(renderer.domElement);
  sunAmbient=new T.HemisphereLight(0xdceefb,0x918c83,1.15);scene.add(sunAmbient);
  sunLight=new T.DirectionalLight(0xffeed1,2.1);sunLight.position.set(-8,-6,16);scene.add(sunLight);
@@ -11330,7 +11335,6 @@ function applyRenderStyle(){
     return;
    }
   if(m.parent?.userData.importMeshSource){
-   if(m.userData.importStyle===renderStyle)return;
    m.userData.importStyle=renderStyle;
   }
   if(m.userData.cadBaseColor===undefined)m.userData.cadBaseColor=m.material.color.getHex();
