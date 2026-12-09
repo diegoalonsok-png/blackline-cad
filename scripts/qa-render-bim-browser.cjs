@@ -41,6 +41,7 @@ const report={commit:process.env.GITHUB_SHA||null,fixture:'examples/qa-bim-rende
   assert.ok(png.length>1000,'Live viewport screenshot empty');report.liveViewport.push({style,bytes:png.length});
  }
  await page.evaluate(()=>document.querySelector('#cad3dLab [data-render-style="shaded-edges"]').click());
+ await page.evaluate(()=>{const input=document.querySelector('#cad3dLab [data-sun-enabled]');input.checked=false;input.dispatchEvent(new Event('change',{bubbles:true}));});
  // Use real exported PNGs, not an AI-generated illustration or a mocked renderer.
  await lab.locator('.cad3dRenderSketchLaunch').click();
  const panel=lab.locator('.cad3dSketchCapturePanel');
