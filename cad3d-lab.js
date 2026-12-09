@@ -22,9 +22,9 @@ var CAD3D_ENV_THEMES={
  'revit':{sky:'#f4f5f6',ground:'#ffffff',grid:'#c9ced2',axis:'#7c8790'}
 };
 function isCad3DWireframe(mode){return mode==='wire2d'||mode==='wire3d';}
-function cad3dShowsGrid(){return draftModes.grid&&!isCad3DSketch(renderStyle)&&renderStyle!=='hidden'&&!isCad3DWireframe(renderStyle);}
+function cad3dShowsGrid(){return draftModes.grid&&!['realistic','monochrome'].includes(renderStyle)&&!isCad3DSketch(renderStyle)&&renderStyle!=='hidden'&&!isCad3DWireframe(renderStyle);}
 var environmentSettings=read3DEnvironment(),cloudTexture=null,cloudTextureKey='';
-var sunSettings={enabled:false,azimuth:135,elevation:45,onGround:true,onFaces:true},sunLight=null,sunGround=null,sunAmbient=null,sunFill=null;
+var sunSettings={enabled:true,azimuth:135,elevation:45,onGround:true,onFaces:true},sunLight=null,sunGround=null,sunAmbient=null,sunFill=null;
 // BoxGeometry face groups +X,-X,+Y,-Y,+Z,-Z; Blackline uses Z as vertical.
 var CAD3D_WALL_FACE_KEYS=['right','left','front','back','top','bottom'];
 var CAD3D_MATERIALS=[
@@ -55,7 +55,7 @@ var cad3dMaterialId='brick',cad3dMaterialPaint=false,cad3dLastPaintFace=null;
 var cad3dMaterialBrush={scaleX:1,scaleY:1,rotation:0,repeat:true,tint:'#ffffff',mix:0,bump:1,roughness:85,bumpMode:'auto'};
 var cad3dMaterialCategory='Todos';
 var saved3DCameras=[],camera3DSequence=1;
-var viewMode='perspective',activeView='perspective',renderStyle='shaded-edges',perspectiveCamera=null,orthographicCamera=null,gridHelper=null,axesHelper=null;
+var viewMode='perspective',activeView='perspective',renderStyle='realistic',perspectiveCamera=null,orthographicCamera=null,gridHelper=null,axesHelper=null;
 var viewPresets=[
  ['perspective','Perspectiva libre','perspective',-.85,.55],
  ['iso','Isométrica','ortho',-Math.PI/4,Math.atan(1/Math.sqrt(2))],
@@ -5948,8 +5948,8 @@ function build(){
  '<div class="styleGalleryScroll"><div class="styleGrid" role="group" aria-label="Galería de estilos visuales">'+
  [
  ['Técnico','wire2d','2D Wireframe','Planta · blanco sobre negro'],['Técnico','wire3d','3D Wireframe','Aristas blancas sobre negro'],['Técnico','hidden','Ocultas','Líneas visibles'],
- ['Técnico','shaded','Sombreado','Colores sólidos'],['Técnico','shaded-edges','Sólido + aristas','Arquitectura'],['Técnico','realistic','Realista','Materiales'],
- ['Técnico','monochrome','Monocromo','Blanco neutro'],['Técnico','xray','Rayos X','Transparencia'],
+ ['Técnico','shaded','Sombreado','Colores sólidos'],['Técnico','shaded-edges','Sólido + aristas','Arquitectura'],['Luz y presentación','realistic','Materials + Shadows','Materiales y sombras solares'],
+ ['Luz y presentación','monochrome','White + Shadows','Maqueta blanca con sombras solares'],['Técnico','xray','Rayos X','Transparencia'],
  ['Luz y presentación','sketch-sunlit','Interior soleado','Sol y sombras'],['Luz y presentación','sketch-sunset','Atardecer ilustrado','Luz cálida'],
  ['Luz y presentación','sketch-white-model','Maqueta blanca','Volumen y sombra'],['Luz y presentación','sketch-presentation','Presentación','Líneas y luz'],
  ['Luz y presentación','sketch-concept','Conceptual','Croquis de proyecto'],['Luz y presentación','sketch','Técnico ilustrado','Tinta y sol'],
@@ -6694,11 +6694,14 @@ function cad3dSkyColor(){
  if(environmentSettings.customSky)return environmentSettings.sky;
  if(st)return '#'+st.bg.toString(16).padStart(6,'0');
  if(['hidden','monochrome'].includes(renderStyle))return '#f6f5f1';
+ if(renderStyle==='realistic')return '#b4d8ed';
  return cad3dEnvironmentTheme().sky;
 }
 function cad3dGroundColor(){
  var st=CAD3D_SKETCH_PRESETS[renderStyle];
  if(environmentSettings.customGround)return environmentSettings.ground;
+ if(renderStyle==='monochrome')return '#e4e4e0';
+ if(renderStyle==='realistic')return '#9ba888';
  return st?'#'+st.ground.toString(16).padStart(6,'0'):cad3dEnvironmentTheme().ground;
 }
 function cad3dGridColor(){var st=CAD3D_SKETCH_PRESETS[renderStyle];return st?('#'+st.edge.toString(16).padStart(6,'0')):cad3dEnvironmentTheme().grid;}
@@ -11194,8 +11197,8 @@ function booleanBox(kind){
    may include obscured edges, intentionally disclosed in the toolbar status. */
 const CAD3D_VISUAL_STYLES={
  wire2d:'2D Wireframe',wire3d:'3D Wireframe',hidden:'Hidden',
- shaded:'Shaded','shaded-edges':'Solid + Edges',realistic:'Realistic',
- monochrome:'Monochrome',xray:'X-Ray',sketch:'Croquis técnico',
+ shaded:'Shaded','shaded-edges':'Solid + Edges',realistic:'Materials + Shadows',
+ monochrome:'White + Shadows',xray:'X-Ray',sketch:'Croquis técnico',
  'sketch-pencil':'Croquis lápiz','sketch-ink':'Croquis tinta','sketch-marker':'Croquis marcador',
  'sketch-watercolor':'Croquis acuarela','sketch-mono':'Croquis monocromo','sketch-blueprint':'Croquis blueprint',
  'sketch-charcoal':'Carbón arquitectónico','sketch-sepia':'Plumilla sepia','sketch-bluewash':'Lavado azul','sketch-presentation':'Croquis presentación',
@@ -11245,7 +11248,7 @@ function renderStyleControls(){
   button.setAttribute('aria-pressed',String(button.dataset.renderStyle===renderStyle));
  });
  var launcher=root.querySelector('.styleLaunch');
- if(launcher){launcher.innerHTML='<span class="styleColorCube" aria-hidden="true"></span><span>Visual Style</span>';
+ if(launcher){launcher.innerHTML='<span class="styleColorCube" aria-hidden="true"></span><span>'+(CAD3D_VISUAL_STYLES[renderStyle]||'Shaded')+'</span>';
   launcher.title='Visual Style · '+(CAD3D_VISUAL_STYLES[renderStyle]||'Shaded');
   launcher.setAttribute('aria-label',launcher.title);
  }
@@ -11313,12 +11316,12 @@ function applyRenderStyle(){
   // Keep the drafting grid available, but subordinate it to the live architectural model.
   if(gridHelper.material)(Array.isArray(gridHelper.material)?gridHelper.material:[gridHelper.material]).forEach(function(mat){mat.transparent=true;mat.opacity=renderStyle==='shaded-edges'?.28:.65;mat.depthWrite=false;mat.toneMapped=false;});
  }
- if(axesHelper)axesHelper.visible=!sketch&&!wire&&renderStyle!=='hidden';
+ if(axesHelper)axesHelper.visible=!sketch&&!wire&&!['hidden','realistic','monochrome'].includes(renderStyle);
  if(underlayGroup)underlayGroup.children.forEach(function(line){cad3dStyleUnderlay(line.material);});
  apply3DEnvironment();
  if(!modelRoot)return;
  var plainLines=wire||renderStyle==='hidden';
- var withEdges=!!sketch||plainLines||['shaded-edges','monochrome'].includes(renderStyle);
+ var withEdges=!!sketch||plainLines||['shaded-edges'].includes(renderStyle);
  modelRoot.traverse(function(m){
   if(!m.isMesh||!m.material||!m.geometry||m.userData.cadProfileFace)return;
    if(m.userData.cadWallTexture){
@@ -11349,7 +11352,7 @@ function applyRenderStyle(){
   var original=m.userData.cadOriginalMaterial;
   var cutout=original.isCutout,glass=!!m.userData.cadGlass;
   // Realistic lighting must not silently recolor authored BIM materials.
-  var color=sketch&&!sketch.materialColors?sketch.fill:renderStyle==='monochrome'?0xe8e8e3:base;
+  var color=sketch&&!sketch.materialColors?sketch.fill:renderStyle==='monochrome'&&!glass?0xffffff:base;
   // CanvasTexture alone does not imply a cutout: bricks and wood are opaque surfaces.
   var whiteModel=renderStyle==='monochrome'||renderStyle==='sketch-white-model';
   for(var key of ['map','bumpMap','normalMap'])if(key in mat)mat[key]=whiteModel&&!cutout&&!glass?null:original[key];
@@ -11410,10 +11413,10 @@ function applyRenderStyle(){
 function setVisualStyle(mode){
  if(!Object.prototype.hasOwnProperty.call(CAD3D_VISUAL_STYLES,mode))return false;
  renderStyle=mode;
- if(isCad3DSketch(mode)){sunSettings.enabled=true;sunSettings.onGround=true;sunSettings.onFaces=true;}
+ if(isCad3DSketch(mode)||['realistic','monochrome'].includes(mode)){sunSettings.enabled=true;sunSettings.onGround=true;sunSettings.onFaces=true;}
  if(renderer){applyRenderStyle();highlight();}
  else renderStyleControls();
- if(isCad3DSketch(mode))applySunSettings();
+ if(isCad3DSketch(mode)||['realistic','monochrome'].includes(mode))applySunSettings();
  if(mode==='wire2d')setViewPreset('top');
  else cad3dRenderPlanWalls();
  if(renderer)renderer.shadowMap.needsUpdate=true;
