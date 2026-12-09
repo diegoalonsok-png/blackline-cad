@@ -35,3 +35,10 @@ test('five additional lighting states select distinct exposures and restore scen
  assert.equal(seen.size,5);
  for(const value of ['legacy','0','constructor','__proto__'])assert.equal(c.cad3dPresentationMode({querySelector:()=>({value})}),false);
 });
+
+test('daylight captures request temporary sun and restore authored settings',()=>{
+ const capture=src.slice(src.indexOf('function cad3dSketchCapture(){'),src.indexOf('function cad3dSketchGeometryEdges('));
+ assert.match(capture,/captureMode==='presentation-daylight'/);
+ assert.match(capture,/sunSettings.enabled=true;sunSettings.onGround=true;sunSettings.onFaces=true;applySunSettings\(\)/);
+ assert.match(capture,/if\(captureSunChanged\)\{Object.assign\(sunSettings,oldCaptureSun\);applySunSettings\(\);\}/);
+});
