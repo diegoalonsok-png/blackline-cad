@@ -869,6 +869,13 @@ body:has(.app.bl-light) #cad3dLab .cad3dFileMenu button:not(:disabled):is(:hover
  pointer-events:none!important;
 }
 #cad3dLab.cad3dCompactMode .cad3dDockDraggingBar > strong{display:none!important}
+#cad3dLab#cad3dLab.cad3dCompactMode .cad3dDockBar.cad3dFloatingBar{position:absolute!important;z-index:140!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:3px!important;width:max-content!important;max-width:min(540px,calc(100% - 12px))!important;min-height:34px!important;padding:4px!important;margin:0!important;border:1px solid #778c99!important;border-radius:5px!important;background:#26343eeF!important;box-shadow:0 4px 14px #0006;pointer-events:auto;}
+#cad3dLab#cad3dLab.cad3dCompactMode .cad3dFloatingBar.cad3dUserHiddenBar{display:none!important}
+#cad3dLab .cad3dFloatingBar>strong{font-size:10px!important;white-space:nowrap}
+#cad3dLab .cad3dFloatingBar>.btn:not(.cad3dToolbarGrip){min-width:30px!important;min-height:28px!important;padding:3px!important}
+#cad3dLab .cad3dFloatingBar>.btn>span{display:none!important}
+#cad3dLab .cad3dFloatingBar>.btn svg{width:17px!important;height:17px!important}
+body:has(.app.bl-light) #cad3dLab#cad3dLab.cad3dCompactMode .cad3dDockBar.cad3dFloatingBar{background:#e4e7e9!important;color:#28333b!important}
 #cad3dLab.cad3dCompactMode .cad3dDockLeft .stylePanel,
 #cad3dLab.cad3dCompactMode .cad3dDockLeft .sunPanel,
 #cad3dLab.cad3dCompactMode .cad3dDockLeft .viewSavePanel,
@@ -3743,9 +3750,7 @@ function cad3dBuildProfile(r,group){
  */
 var cad3dToolbarLayout=null,cad3dToolbarMenu=null;
 function cad3dEnableMovableToolbars(){
- // Docking model: the four zones own the real toolbar nodes. No loose floating bars
- // are left behind on pointer release. Track dragging on window so reparenting does
- // not discard pointer capture (the root cause of the old one-move-only behavior).
+ // Four docking zones plus root-relative floating bars. Move the original node, never clone commands.
  const descriptors=[
   ['draw','.cad3dBasicBars .cad3dBar[aria-label="Draw"]'],
   ['model3d','.cad3dModelTools'],
@@ -3779,12 +3784,20 @@ function cad3dEnableMovableToolbars(){
   const el=root.querySelector(selector);if(!el)continue;
   const grip=document.createElement('button');grip.type='button';
   grip.className='cad3dToolbarGrip';grip.dataset.cad3dToolbar=id;
-  grip.title='Arrastrar y acoplar arriba, abajo o a los lados. Doble clic: volver arriba.';
+  grip.title='Arrastrar al espacio 3D o acoplar a un borde. Doble clic: volver arriba.';
   grip.setAttribute('aria-label','Mover barra '+id);
   grip.innerHTML='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1"/><circle cx="11" cy="3" r="1"/><circle cx="5" cy="8" r="1"/><circle cx="11" cy="8" r="1"/><circle cx="5" cy="13" r="1"/><circle cx="11" cy="13" r="1"/></svg>';
   el.prepend(grip);el.classList.add('cad3dDockBar');top.appendChild(el);
   const state={id,el,grip};states.push(state);byId.set(id,state);
  }
+ const clampFloat=(el,x,y)=>{
+  const rr=root.getBoundingClientRect(),vr=root.querySelector('.view').getBoundingClientRect();
+  const minX=Math.max(4,vr.left-rr.left+4),minY=Math.max(4,vr.top-rr.top+4);
+  const maxX=Math.max(minX,vr.right-rr.left-el.offsetWidth-4),maxY=Math.max(minY,vr.bottom-rr.top-el.offsetHeight-4);
+  el.style.left=Math.round(Math.min(maxX,Math.max(minX,Number.isFinite(x)?x:minX)))+'px';el.style.top=Math.round(Math.min(maxY,Math.max(minY,Number.isFinite(y)?y:minY)))+'px';
+ };
+ const float=(st,x,y)=>{st.el.classList.add('cad3dFloatingBar');st.grip.dataset.floating='true';root.appendChild(st.el);clampFloat(st.el,x,y);};
+ const dock=(st,zone,before=null)=>{st.el.classList.remove('cad3dFloatingBar');delete st.grip.dataset.floating;st.el.style.left='';st.el.style.top='';zone.insertBefore(st.el,before);};
  const refresh=()=>{
   for(const zone of Object.values(zones)){
    const count=zone.querySelectorAll(':scope > .cad3dDockBar:not(.cad3dUserHiddenBar)').length;
@@ -3798,6 +3811,7 @@ function cad3dEnableMovableToolbars(){
     const st=states.find(x=>x.el===el);if(st)layout[st.id]={zone:zoneName,index};
    });
   }
+  for(const st of states)if(st.el.classList.contains('cad3dFloatingBar'))layout[st.id]={zone:'float',x:parseFloat(st.el.style.left),y:parseFloat(st.el.style.top)};
   try{localStorage.setItem(key,JSON.stringify(layout));}catch(_e){}
   refresh();
  };
@@ -3812,11 +3826,9 @@ function cad3dEnableMovableToolbars(){
   const pa=saved[a.id],pb=saved[b.id];
   return (Number(pa?.index)||0)-(Number(pb?.index)||0);
  });
- // Restore only explicitly known zones. Older version's detached coordinates
- // are deliberately ignored to avoid restoring the faulty loose layout.
  for(const st of order){
   const pref=saved[st.id],zone=zones[pref?.zone]||zones[defaultZone(st.id)];
-  zone.appendChild(st.el);
+  if(pref?.zone==='float'&&Number.isFinite(pref.x)&&Number.isFinite(pref.y))float(st,pref.x,pref.y);else dock(st,zone);
  }
  refresh();
  const placeBefore=(zone,px,py,exclude)=>{
@@ -3833,14 +3845,7 @@ function cad3dEnableMovableToolbars(){
   if(py>bt.top-35)return bottom;
   if(px<bd.left+80)return left;
   if(px>bd.right-80)return right;
-  // Release in canvas interior? Snap to nearest dock; never abandon a loose bar.
-  const distances=[
-   [Math.abs(py-t.bottom),top],
-   [Math.abs(py-bt.top),bottom],
-   [Math.abs(px-bd.left),left],
-   [Math.abs(px-bd.right),right]
-  ];
-  distances.sort((a,b)=>a[0]-b[0]);return distances[0][1];
+  return null; // Interior: keep the actual toolbar floating at the drop point.
  };
  let drag=null;
  function cleanup(){
@@ -3857,12 +3862,11 @@ function cad3dEnableMovableToolbars(){
   if(d.active){
    d.el.classList.remove('cad3dDockDraggingBar');
    d.el.style.left='';d.el.style.top='';d.el.style.width='';
-   const zone=cancelled?d.originZone:(d.placeholder.parentNode||d.originZone);
-   const next=d.placeholder.parentNode===zone?d.placeholder:null;
-   if(next)zone.insertBefore(d.el,next);
-   else zone.insertBefore(d.el,zone.children[d.originIndex]||null);
-   d.placeholder.remove();
-   persist();
+   const st=byId.get(d.el.querySelector('.cad3dToolbarGrip').dataset.cad3dToolbar);
+   if(cancelled&&d.originFloat)float(st,d.originX,d.originY);
+   else if(!cancelled&&!d.dropZone)float(st,d.dropX,d.dropY);
+   else {const zone=cancelled?d.originZone:d.dropZone;const next=d.placeholder.parentNode===zone?d.placeholder:null;dock(st,zone,next||zone.children[d.originIndex]||null);}
+   d.placeholder.remove();persist();
   }
  }
  function onMove(e){
@@ -3875,7 +3879,8 @@ function cad3dEnableMovableToolbars(){
    d.placeholder.className='cad3dDockPlaceholder';
    d.placeholder.style.width=d.rect.width+'px';
    d.placeholder.style.height=d.rect.height+'px';
-   d.el.before(d.placeholder);
+   if(!d.originFloat)d.el.before(d.placeholder);
+   d.el.classList.remove('cad3dFloatingBar');
    d.el.classList.add('cad3dDockDraggingBar');
    d.el.style.width=d.rect.width+'px';
    root.appendChild(d.el);
@@ -3883,12 +3888,10 @@ function cad3dEnableMovableToolbars(){
   }
   d.el.style.left=Math.round(d.rect.left-d.rootRect.left+dx)+'px';
   d.el.style.top=Math.round(d.rect.top-d.rootRect.top+dy)+'px';
-  const zone=zoneFor(e.clientX,e.clientY);
+  const zone=zoneFor(e.clientX,e.clientY);d.dropZone=zone;d.dropX=d.rect.left-d.rootRect.left+dx;d.dropY=d.rect.top-d.rootRect.top+dy;
   Object.values(zones).forEach(z=>z.classList.toggle('cad3dDockCandidate',z===zone));
-  const before=placeBefore(zone,e.clientX,e.clientY,d.el);
-  zone.insertBefore(d.placeholder,before);
-  d.placeholder.style.width=zone.classList.contains('cad3dDockSide')?'43px':Math.min(d.rect.width,260)+'px';
-  d.placeholder.style.height=zone.classList.contains('cad3dDockSide')?'44px':'36px';
+  if(zone){const before=placeBefore(zone,e.clientX,e.clientY,d.el);zone.insertBefore(d.placeholder,before);
+   d.placeholder.style.width=zone.classList.contains('cad3dDockSide')?'43px':Math.min(d.rect.width,260)+'px';d.placeholder.style.height=zone.classList.contains('cad3dDockSide')?'44px':'36px';}else d.placeholder.remove();
   e.preventDefault();
  }
  function onUp(e){if(drag&&e.pointerId===drag.pointer)finish(false);}
@@ -3902,7 +3905,7 @@ function cad3dEnableMovableToolbars(){
    const rootRect=root.getBoundingClientRect();
    drag={el,originZone:zone,originIndex:[...zone.children].indexOf(el),
     startX:e.clientX,startY:e.clientY,pointer:e.pointerId,rect,rootRect,
-    active:false,placeholder:null};
+    active:false,placeholder:null,originFloat:el.classList.contains('cad3dFloatingBar'),originX:parseFloat(el.style.left),originY:parseFloat(el.style.top)};
    window.addEventListener('pointermove',onMove,true);
    window.addEventListener('pointerup',onUp,true);
    window.addEventListener('pointercancel',onCancel,true);
@@ -3910,11 +3913,13 @@ function cad3dEnableMovableToolbars(){
   });
   st.grip.addEventListener('dblclick',e=>{
    e.preventDefault();e.stopPropagation();if(drag)finish(true);
-   top.appendChild(st.el);persist();
+   dock(st,top);persist();
   });
  }
  root.addEventListener('click',e=>{if(e.target.closest('.cad3dToolbarGrip'))e.stopPropagation();},true);
- return {reset(){for(const st of states)zones[defaultZone(st.id)].appendChild(st.el);persist();},
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(root.hidden)return;for(const st of states)if(st.el.classList.contains('cad3dFloatingBar')&&!st.el.classList.contains('cad3dUserHiddenBar'))clampFloat(st.el,parseFloat(st.el.style.left),parseFloat(st.el.style.top));}).observe(root);
+ return {reset(){for(const st of states)dock(st,zones[defaultZone(st.id)]);persist();},
+  floatAt(id,x,y){const st=byId.get(id);if(!st)return false;float(st,x,y);persist();return true;},
   relayout(){refresh();}};
 }
 
@@ -4333,10 +4338,11 @@ function cad3dBindToolbarMenu(layout){
  function apply(){for(const [id,label,selector] of items){const el=root.querySelector(selector);if(el)el.classList.toggle('cad3dUserHiddenBar',hidden.has(id));}try{localStorage.setItem(key,JSON.stringify([...hidden]));}catch(_e){}layout.relayout();}
  function render(){menu.innerHTML='<strong>3D TOOLBARS</strong><button type="button" role="menuitem" data-bar-all>Show all toolbars</button>'+items.map(([id,label,sel])=>root.querySelector(sel)?'<button type="button" role="menuitemcheckbox" aria-checked="'+!hidden.has(id)+'" data-bar-toggle="'+id+'"><span aria-hidden="true">'+(hidden.has(id)?'□':'✓')+'</span>'+label+'</button>':'').join('')+'<button type="button" role="menuitem" data-bar-reset>Restore default layout</button>';}
  function close(){menu.hidden=true;}
- function open(e){hideObjectContextMenu();render();menu.hidden=false;const r=root.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(e.clientX-r.left,r.width-menu.offsetWidth-4))+'px';menu.style.top=Math.max(4,Math.min(e.clientY-r.top,r.height-menu.offsetHeight-4))+'px';}
- menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-bar-all'))hidden.clear();else if(b.hasAttribute('data-bar-reset')){hidden=new Set(defaults);layout.reset();}else if(b.dataset.barToggle){const id=b.dataset.barToggle;hidden.has(id)?hidden.delete(id):hidden.add(id);}apply();render();});
+ let menuPoint=null;
+ function open(e){hideObjectContextMenu();const rr=root.getBoundingClientRect();menuPoint={x:e.clientX-rr.left,y:e.clientY-rr.top};render();menu.hidden=false;const r=root.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(e.clientX-r.left,r.width-menu.offsetWidth-4))+'px';menu.style.top=Math.max(4,Math.min(e.clientY-r.top,r.height-menu.offsetHeight-4))+'px';}
+ menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-bar-all'))hidden.clear();else if(b.hasAttribute('data-bar-reset')){hidden=new Set(defaults);layout.reset();}else if(b.dataset.barToggle){const id=b.dataset.barToggle;if(hidden.has(id)){hidden.delete(id);apply();if(menuPoint)layout.floatAt(id,menuPoint.x,menuPoint.y);}else hidden.add(id);}apply();render();});
  root.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))close();},true);
- root.addEventListener('contextmenu',e=>{if(e.target.closest('.cad3dToolbarMenu')){e.preventDefault();return;}if(e.target.closest('.view,.props,input,textarea,select,[contenteditable],dialog'))return;if(e.target.closest('.head,.cad3dDockZone,.cad3dCommandRibbon,.camera3DBar,.draftBar')){e.preventDefault();open(e);}});
+ root.addEventListener('contextmenu',e=>{if(e.target.closest('.cad3dToolbarMenu')){e.preventDefault();return;}if(e.target.closest('.view,.props,input,textarea,select,[contenteditable],dialog'))return;if(e.target.closest('.head,.cad3dDockZone,.cad3dFloatingBar,.cad3dCommandRibbon,.camera3DBar,.draftBar')){e.preventDefault();open(e);}});
  apply();return {open,close};
 }
 
@@ -7496,6 +7502,7 @@ function showObjectContextMenu(e){
    button('selectall','Select All · Ctrl+A')+cmd('LINE','Line · L')+cmd('PLINE','Polyline · PL')+cmd('RECTANG','Rectangle · REC')+cmd('CIRCLE','Circle · C')+sep+
    button('navpan','Pan')+cmd('ZOOM','Zoom')+button('fit','Zoom Extents')+cmd('3DORBIT','3D Orbit')+cmd('VIEW','Views…')+button('visualstyles','Visual Styles…')+sep+button('toolbars','3D Toolbars…')+cmd('SHORTCUTMENU','Right-click settings');
  }
+ if(!e.shiftKey&&!menu.innerHTML.includes('data-context-action="toolbars"'))menu.innerHTML+=sep+button('toolbars','3D Toolbars…');
  var rect=view.getBoundingClientRect();
  menu.hidden=false;menu.scrollTop=0;
  var maxX=Math.max(4,rect.width-menu.offsetWidth-5),maxY=Math.max(4,rect.height-menu.offsetHeight-5);
