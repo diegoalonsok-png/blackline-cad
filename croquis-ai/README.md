@@ -52,3 +52,19 @@ El propietario tiene un cupo propio de 60 retoques por día (separado de los 20 
 La tabla `croquis_daily` admite hasta 60 intentos por fila porque el cupo del propietario se guarda en la fila `owner:AAAA-MM-DD`.
 
 _Activación: 25 nov 2026 — base croquis-quota, binding CROQUIS_QUOTA y secreto CROQUIS_PILOT_KEY configurados en Production._
+
+
+## Local PyTorch reference compositor (experimental)
+
+In CAD3D, open Render artístico, choose an **Estudio artístico** style and recapture. Select **Pases PyTorch** to save `blackline-gbuffer.json`. The package contains the existing WebGL material IDs, base colors, normals, linear depth, and Lambert illumination with/without cast shadows. No geometry generation or new ray tracing is performed.
+
+On a local computer with Python 3.10+:
+```sh
+python -m pip install torch numpy pillow
+python croquis-ai/torch_style.py blackline-gbuffer.json white.png --mode white
+python croquis-ai/torch_style.py blackline-gbuffer.json graphite.png --mode graphite
+python croquis-ai/torch_style.py blackline-gbuffer.json watercolor.png --mode watercolor --color .65
+python croquis-ai/torch_style.py blackline-gbuffer.json materials.png --mode materials
+python -m unittest discover -s croquis-ai -p 'test_torch_style.py'
+```
+Controls: `--edge`, `--color`, `--shadow` (0–1); CPU default; `--device cuda` only when CUDA is available. The current algorithm is a deterministic tensor compositor, not a trained AI model. It uses base material colors (not full texture maps/PBR). The interactive browser still uses its existing WebGL renderer; the Python renderer runs separately, not in the browser. The output is a stylized image, not a modified BIM model. Current tests use synthetic geometry passes; browser exports need end-to-end visual validation.
