@@ -44,12 +44,28 @@ function infer(pixels,w,h,style,pack){
  for(let c=0;c<3;c++)for(let j=0;j<n;j++){const v=pixels[j*4+c]/255;delta[c*n+j]=clamp(v+pack.cap*Math.tanh(a[c*n+j]),0,1)-v;}
  return delta;
 }
-function applyDelta(pixels,w,h,delta,sw,sh,cap=.18){
+function applyDelta(pixels,w,h,delta,sw,sh,cap=.18,guide=null){
  if(pixels.length!==w*h*4||delta.length!==3*sw*sh||!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w*h>4000000||sw<1||sh<1||sw>384||sh>384||![.18,.85].includes(cap))throw Error('Dimensiones inválidas');
+ if(!Number.isInteger(sw)||!Number.isInteger(sh)||guide!==null&&guide.length!==sw*sh*4)throw Error('Guía RGB inválida');
  const out=new Uint8ClampedArray(pixels),n=sw*sh;
+ // Cache horizontal sample coordinates once per column, not once per pixel.
+ const xl=new Int32Array(w),xr=new Int32Array(w),xu=new Float64Array(w);
+ for(let x=0;x<w;x++){const sx=Math.max(0,Math.min(sw-1,(x+.5)*sw/w-.5));xl[x]=Math.floor(sx);xr[x]=Math.min(sw-1,xl[x]+1);xu[x]=sx-xl[x];}
+ // RGB-guided residual upsampling: suppress interpolation from differently
+ // colored neighboring samples. No geometry, depth or edge buffer is used.
+ const weights=new Float64Array(4),indices=new Int32Array(4);
+ const colorWeight=(i,j)=>{
+  const k=j*4,dr=pixels[i]-guide[k],dg=pixels[i+1]-guide[k+1],db=pixels[i+2]-guide[k+2];
+  const q=(dr*dr+dg*dg+db*db)/(3*36*36);
+  return 1/(1+q*q);
+ };
  for(let y=0;y<h;y++){const sy=Math.max(0,Math.min(sh-1,(y+.5)*sh/h-.5)),a=Math.floor(sy),b=Math.min(sh-1,a+1),v=sy-a;
-  for(let x=0;x<w;x++){const sx=Math.max(0,Math.min(sw-1,(x+.5)*sw/w-.5)),l=Math.floor(sx),r=Math.min(sw-1,l+1),u=sx-l,i=(y*w+x)*4;
-   for(let c=0;c<3;c++){const j=c*n,d=(1-v)*((1-u)*delta[j+a*sw+l]+u*delta[j+a*sw+r])+v*((1-u)*delta[j+b*sw+l]+u*delta[j+b*sw+r]);out[i+c]=pixels[i+c]+255*Math.max(-cap,Math.min(cap,d));}
+  for(let x=0;x<w;x++){const l=xl[x],r=xr[x],u=xu[x],i=(y*w+x)*4;
+   indices[0]=a*sw+l;indices[1]=a*sw+r;indices[2]=b*sw+l;indices[3]=b*sw+r;
+   weights[0]=(1-v)*(1-u);weights[1]=(1-v)*u;weights[2]=v*(1-u);weights[3]=v*u;
+   let sum=1;
+   if(guide){sum=0;for(let k=0;k<4;k++){weights[k]*=colorWeight(i,indices[k]);sum+=weights[k];}}
+   for(let c=0;c<3;c++){const j=c*n;let d=0;for(let k=0;k<4;k++)d+=weights[k]*delta[j+indices[k]];d/=sum;out[i+c]=pixels[i+c]+255*Math.max(-cap,Math.min(cap,d));}
   }
  }
  return out;
