@@ -6072,6 +6072,8 @@ function build(){
  '<button type="button" class="btn" data-draft-mode="ortho" title="Ortogonalidad · F8">ORTHO</button>'+
  '<button type="button" class="btn" data-draft-mode="osnap" title="Extremos y puntos medios · F3">OSNAP</button>'+'<button type="button" class="btn" data-3dosnap title="3D Object Snap · F4" aria-pressed="'+String(!(cad3dSnapMode&1)&&!!(cad3dSnapMode&78))+'">3DOSNAP</button>'+
  '<button type="button" class="btn" data-draft-mode="grid" title="Grilla · F7">GRID</button>'+ 
+ '<button type="button" class="btn" data-draft-mode="snap" title="Forzado de cursor XY · F9">SNAP</button>'+
+ '<button type="button" class="btn" data-draft-mode="polar" title="Rastreo polar XY · F10">POLAR</button>'+
  '<button type="button" class="btn" data-draft-mode="dyn" title="Dynamic coordinate feedback · F12">DYN</button>'+
  '<button type="button" class="btn" data-draft-action="dist" title="Medir dos puntos">DIST</button>'+
  '<output class="draftCoordinates">X: 0.00 · Y: 0.00 · Z: 0.00 m</output></div>'+
@@ -12444,6 +12446,15 @@ function cad3dPolyline3DLength(r){
 function run3DCommand(){
  var input=root.querySelector('#cad3dCommand'),typed=input.value.trim(),raw=typed.replace(/^\._?(?=[A-Za-z]|3D)|^_(?=[A-Za-z]|3D)/i,'');input.value='';
  if(window.BlacklineShortcutMenu?.command(raw,text))return;
+ const precision=raw.match(/^(SNAPUNIT|POLARANG)(?:\s+(.+))?$/i);
+ if(precision){
+  const snap=precision[1].toUpperCase()==='SNAPUNIT',value=precision[2]??window.prompt(snap?'SNAPUNIT · X,Y (m) · equal spacing':'POLARANG · increment (degrees)',String(snap?cad3dSnapSpacing:cad3dPolarIncrement));
+  if(value===null)return;
+  const parts=value.trim().split(/[,;\s]+/).map(Number),n=parts[0];
+  if(!value.trim()||!Number.isFinite(n)||n<=0||(snap?n>1000:n>180)||parts.length> (snap?2:1)||(parts.length===2&&parts[1]!==n))return text('Invalid value · XY snap currently requires equal spacing');
+  if(snap)cad3dSnapSpacing=n;else cad3dPolarIncrement=n;
+  return text(precision[1].toUpperCase()+' = '+n);
+ }
  if(raw&&!placing&&/^[A-Z][A-Z0-9]*(?:\s+[A-Z]+)?$/i.test(raw)&&!/^SHORTCUTMENU/i.test(raw))cad3dLastCommand=raw.toUpperCase();
  const poly3=raw.match(/^3DPOLY(?:\s+(.+))?$/i);if(poly3)return cad3dCreatePolyline3D(poly3[1]||'');
  const editCmd=raw.match(/^(SOLIDEDIT|THICKEN)(?:\s+(.+))?$/i);if(editCmd)return editCmd[1].toUpperCase()==='SOLIDEDIT'?cad3dSolidEdit(editCmd[2]||''):cad3dThickenSelection(editCmd[2]||'');
@@ -12473,10 +12484,10 @@ function run3DCommand(){
  if(/^3D[FC]?ORBIT$/i.test(raw)){cad3dBeginOrbit(/^3DC/i.test(raw)?'continuous':/^3DF/i.test(raw)?'free':'constrained');return;}
  const autoTarget=raw.match(/^ORBITAUTOTARGET(?:\s+([01]))?$/i);if(autoTarget){const v=autoTarget[1]??window.prompt('ORBITAUTOTARGET (0/1)',String(Number(cad3dOrbitAutoTarget)));if(v==='0'||v==='1')cad3dSetAutoTarget(v==='1');return;}
  if(/^3DWALK$/i.test(raw)){setViewPreset('walk');return;}
- if(cad3dViewAlias(raw))return;
  if(cad3dZoomActive&&/^(E|EXTENTS|P|PREVIOUS|[+-])$/i.test(raw)){
   var zoomOption=raw.toUpperCase();if(zoomOption==='E'||zoomOption==='EXTENTS'){cad3dEndZoom();fit3DModel();}else if(zoomOption==='P'||zoomOption==='PREVIOUS'){cad3dEndZoom();cad3dPreviousView();}else cad3dZoomStep(zoomOption==='+'?1:-1);return;
  }
+ if(cad3dViewAlias(raw))return;
  if(!raw){
   if(['line','polyline'].includes(placing)){cad3dFinishPolyline();return;}
   if(['wall','door','window','opening'].includes(placing)){
@@ -12535,6 +12546,10 @@ function run3DCommand(){
   selected=invert?records.filter(r=>editableRecord(r)&&!selected.includes(r.id)).map(r=>r.id):[];
   selectedOpeningId=null;setPlacement(null);renderProps();highlight();render3DGrips();text(selected.length+' objetos 3D seleccionados');return;
  }
+ if(command==='zoom'){cad3dStartZoom();return;}
+ if(command==='zoomprevious'){cad3dEndZoom();cad3dPreviousView();return;}
+ if(command==='zoomextents'){cad3dEndZoom();fit3DModel();return;}
+ if(command==='regen'||command==='regenall'){if(renderer){renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);}else if(fallbackCanvas)fallbackDraw();return text('REGEN · viewport refreshed');}
  if(command==='undo'){cad3dUndo();return;}
  if(command==='redo'){cad3dRedo();return;}
  if(command==='properties'){if(!selected.length)return text('Select objects to inspect properties');focus3DProperties();return;}
@@ -14063,7 +14078,7 @@ window.addEventListener('keydown',function(ev){
  if(key==='+'||key==='='||key==='add'||key==='numpadadd'||key==='-'||key==='subtract'||key==='numpadsubtract'){
   ev.preventDefault();ev.stopImmediatePropagation();cad3dZoomStep(['+','=','add','numpadadd'].includes(key)?1:-1);return;
  }
- if(/^[a-z0-9@.,-]$/i.test(ev.key)){
+ if(/^[a-z0-9@.,_<>-]$/i.test(ev.key)){
   ev.preventDefault();ev.stopImmediatePropagation();
   var input=root.querySelector('#cad3dCommand');input.focus({preventScroll:true});input.value+=ev.key;
  }
