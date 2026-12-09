@@ -1,16 +1,16 @@
-/* Blackline Convert: strict, local CSV / TSV / JSON table conversion. */
+/* Blackline Convert: CSV / TSV / JSON locales, tolerantes con planillas reales. */
 (function(root){'use strict';
-const MAX=200000;
-function parse(text,sep=','){
-if(sep!==','&&sep!=='\t')throw Error('Unsupported delimiter');
-text=String(text).replace(/^\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false,started=false;
-function endField(){row.push(field);if(row.length>10000)throw Error('Too many columns');field='';closed=false;started=false}
-function endRow(){endField();rows.push(row);row=[];if(rows.length>MAX)throw Error('Too many rows')}
-for(let i=0;i<text.length;i++){let c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){field+='"';i++}else{quoted=false;closed=true}}else field+=c;continue}
-if(c===sep){endField();continue}if(c==='\r'||c==='\n'){if(c==='\r'&&text[i+1]==='\n')i++;endRow();continue}if(closed)throw Error('Unexpected characters after quoted field');if(c==='"'){if(started)throw Error('Unexpected quote');quoted=true;started=true}else{field+=c;started=true}}
-if(quoted)throw Error('Unclosed quoted field');if(started||closed||field||row.length)endRow();if(!rows.length)throw Error('Empty table');return rows}
-function csvToJSON(text,sep=','){const [headers,...rows]=parse(text,sep);if(headers.some(h=>!h.trim())||new Set(headers).size!==headers.length)throw Error('Header names must be unique and nonempty');return rows.map((row,i)=>{if(row.length!==headers.length)throw Error('Column count mismatch at row '+(i+2));return Object.fromEntries(headers.map((h,j)=>[h,row[j]]))})}
-function encode(rows,sep=','){return rows.map(row=>row.map(v=>{let s=String(v??'');if(s.includes(sep)||/["\r\n]/.test(s))s='"'+s.replace(/"/g,'""')+'"';return s}).join(sep)).join('\r\n')+'\r\n'}
-function jsonToCSV(value,sep=','){if(!Array.isArray(value)||!value.length||value.length>MAX||value.some(x=>!x||typeof x!=='object'||Array.isArray(x)))throw Error('Expected a nonempty array of flat objects');let headers=[...new Set(value.flatMap(Object.keys))];if(!headers.length||headers.length>10000||headers.some(h=>!h.trim()))throw Error('Invalid headers');let rows=value.map(x=>headers.map(h=>{let v=Object.prototype.hasOwnProperty.call(x,h)?x[h]:null;if(v!==null&&typeof v==='object')throw Error('Nested JSON is not supported');return v}));return encode([headers,...rows],sep)}
-root.BlacklineTables={parse,csvToJSON,jsonToCSV,encode};
+const MAX=1000000;
+function decode(buf){const a=new Uint8Array(buf);if(a[0]===0xff&&a[1]===0xfe)return new TextDecoder('utf-16le').decode(a);if(a[0]===0xfe&&a[1]===0xff)return new TextDecoder('utf-16be').decode(a);try{return new TextDecoder('utf-8',{fatal:true}).decode(a)}catch{return new TextDecoder('windows-1252').decode(a)}}
+/* Separador más probable, ignorando lo que está entre comillas. */
+function sniff(text){const m=/^﻿?sep=(.)\r?\n/i.exec(text);if(m)return m[1];const lines=text.slice(0,65536).replace(/"(?:[^"]|"")*"/g,'').split(/\r?\n/).filter(l=>l.trim()).slice(0,30);let best=',',top=0;for(const s of [',',';','\t','|']){const n=lines.map(l=>l.split(s).length-1),first=n[0]||0;if(!first)continue;const score=n.filter(x=>x===first).length/n.length*10+Math.min(first,20)/10;if(score>top){top=score;best=s}}return best}
+function parse(text,sep=','){text=String(text).replace(/^﻿/,'').replace(/^sep=.\r?\n/i,'');const rows=[];let row=[],field='',q=false,was=false;const endF=()=>{row.push(field);field='';was=false;if(row.length>16384)throw Error('Too many columns')},endR=()=>{endF();if(row.length>1||row[0]!=='')rows.push(row);row=[];if(rows.length>MAX)throw Error('Too many rows')};
+for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){field+='"';i++}else q=false}else field+=c;continue}if(c===sep)endF();else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;endR()}else if(c==='"'&&field===''&&!was){q=true;was=true}else field+=c}
+if(q)throw Error('Unclosed quoted field');if(field||row.length)endR();if(!rows.length)throw Error('Empty table');return rows}
+function heads(h,n){const used=new Set(),out=[];for(let i=0;i<n;i++){let b=String(h[i]??'').trim()||'columna_'+(i+1),x=b,k=2;while(used.has(x))x=b+'_'+k++;used.add(x);out.push(x)}return out}
+function rowsToJSON(rows){const n=rows.reduce((a,r)=>Math.max(a,r.length),0),h=heads(rows[0],n);return rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>Object.defineProperty(o,k,{value:r[i]??'',enumerable:true,configurable:true,writable:true}));return o})}
+function flat(v,p,out){if(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length){for(const k of Object.keys(v))flat(v[k],p?p+'.'+k:k,out)}else out.set(p||'valor',v===null||v===undefined?'':typeof v==='object'?JSON.stringify(v):v);return out}
+function jsonToRows(j){if(!Array.isArray(j)&&j&&typeof j==='object'){const k=Object.keys(j).filter(x=>Array.isArray(j[x])&&j[x].some(y=>y&&typeof y==='object'));j=k.length===1?j[k[0]]:[j]}if(!Array.isArray(j)||!j.length||j.length>MAX)throw Error('Expected a nonempty array of flat objects');const maps=j.map(x=>Array.isArray(x)?new Map(x.map((y,i)=>['columna_'+(i+1),y&&typeof y==='object'?JSON.stringify(y):y??''])):flat(x,'',new Map())),h=new Set();for(const m of maps)for(const k of m.keys())h.add(k);const cols=[...h];return[cols,...maps.map(m=>cols.map(k=>m.get(k)??''))]}
+function encode(rows,sep=','){return rows.map(r=>r.map(v=>{let s=String(v??'');if(s.includes(sep)||/["\r\n]/.test(s))s='"'+s.replace(/"/g,'""')+'"';return s}).join(sep)).join('\r\n')+'\r\n'}
+root.BlacklineTables={decode,sniff,parse,rowsToJSON,jsonToRows,encode};
 })(globalThis);
