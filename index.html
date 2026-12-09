@@ -7507,6 +7507,7 @@ const CAD2D_LANGUAGE_ALIASES={
   B:'BLOCK',E:'ERASE',D:'DIMSTYLE',LI:'LIST',AR:'ARRAY',ES:'SCALE',IG:'MATCHPROP',
   L:'LINE',PL:'PLINE',REC:'RECTANGLE',C:'CIRCLE',A:'ARC',EL:'ELLIPSE',
   M:'MOVE',CO:'COPY',RO:'ROTATE',SC:'SCALE',MI:'MIRROR',O:'OFFSET',
+  EXT:'EXTRUDE',IN:'INTERSECT',UNI:'UNION',SU:'SUBTRACT',REV:'REVOLVE',CYL:'CYLINDER',
   TR:'TRIM',EX:'EXTEND',F:'FILLET',CHA:'CHAMFER',S:'STRETCH',X:'EXPLODE',
   J:'JOIN',H:'HATCH',HE:'HATCHEDIT',LA:'LAYER',MA:'MATCHPROP',
   BAP:'BREAKATPOINT',AL:'ALIGN',QS:'QSELECT',RE:'REGEN',Z:'ZOOM',P:'PAN',
@@ -13693,6 +13694,7 @@ function cadSectionToLayout(bb,title){
  toast('Lámina «'+cadLayouts[cadLayoutIdx].name+'» creada con el corte a '+(sc==='fit'?'escala ajustada':'1:'+sc));
 }
 window.BlacklineCAD3DBridge=Object.freeze({
+ normalizeCommand:value=>cad2dNormalizeCommand(value),
  addSection:p=>cadAddSectionFrom3D(p),
  listSections:()=>cadSection3DList(),
  hasLiveSchedule:()=>!!window.CAD2D_TABLES?.hasLiveSchedule?.(),
