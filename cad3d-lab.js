@@ -4074,7 +4074,7 @@ function cad3dCenterModelWithoutZoom(){
 
 var cad3dOrbitStart=null,cad3dOrbitAutoTarget=true,cad3dOrbitFrame=0,cad3dOrbitVelocity=0;
 function cad3dCaptureView(){return {az:orbit.az,el:orbit.el,dist:orbit.dist,target:{x:target.x,y:target.y,z:target.z},mode:viewMode,active:activeView};}
-var cad3dViewHistory=[],cad3dLastWheelView=0;
+var cad3dViewHistory=[],cad3dLastWheelView=0,cad3dAnglePoints=[];
 function cad3dRememberView(){
  if(!target)return;const v=cad3dCaptureView(),last=cad3dViewHistory.at(-1);
  if(!last||JSON.stringify(last)!==JSON.stringify(v)){cad3dViewHistory.push(v);if(cad3dViewHistory.length>40)cad3dViewHistory.shift();}
@@ -6799,7 +6799,7 @@ function setPlacement(which){
  }
  if(which)cad3dEndZoom();
  cad3dRemoteEpoch++;cad3dRemotePending=false;
- placing=which;firstPoint=null;cursorPoint=null;cad3dDraftProfile=[];
+ placing=which;firstPoint=null;cursorPoint=null;cad3dDraftProfile=[];cad3dAnglePoints=[];
  if(which){
   // All placement commands, including hosted doors/windows, own the left click.
   cad3dNavigationTool='select';root?.querySelector('.view')?.classList.remove('cad3dPanning');cad3dSyncCompactBars();
@@ -8087,9 +8087,9 @@ function placePoint(pt){
  var kind=placing;
  if(kind==='positioncamera'){cad3dPositionCamera(pt);return;}
  if(kind==='measureangle'){
-  cad3dDraftProfile.push({x:pt.x,y:pt.y,z:pt.z||0});
-  if(cad3dDraftProfile.length<3)return text(cad3dDraftProfile.length===1?'MEASUREANGLE · elegí el vértice':'MEASUREANGLE · elegí el segundo extremo');
-  const degrees=cad3dMeasureAngle(...cad3dDraftProfile);setPlacement(null);return text(degrees===null?'MEASUREANGLE · puntos coincidentes o inválidos':'MEASUREANGLE · '+degrees.toFixed(3)+'°');
+  cad3dAnglePoints.push({x:pt.x,y:pt.y,z:pt.z||0});
+  if(cad3dAnglePoints.length<3)return text(cad3dAnglePoints.length===1?'MEASUREANGLE · elegí el vértice':'MEASUREANGLE · elegí el segundo extremo');
+  const degrees=cad3dMeasureAngle(...cad3dAnglePoints);setPlacement(null);return text(degrees===null?'MEASUREANGLE · puntos coincidentes o inválidos':'MEASUREANGLE · '+degrees.toFixed(3)+'°');
  }
  if(kind==='move3d'){cad3dUcsMovePoint(pt);return;}
  if(['line','polyline','circle','arc'].includes(kind)){cad3dDrawProfilePoint(pt);return;}
