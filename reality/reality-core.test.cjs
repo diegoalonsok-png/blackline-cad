@@ -50,3 +50,19 @@ assert.equal(C.parsePlyBuffer(binaryFixture(true,500000)).length,500000);
 assert.throws(()=>C.parsePlyBuffer(binaryFixture(true,500001)));
 console.log('35 assertions passed');
 
+
+const rgbP=C.parse('ply\nformat ascii 1.0\nelement vertex 2\nproperty uchar blue\nproperty float x\nproperty uchar red\nproperty float y\nproperty float z\nproperty uchar green\nend_header\n0 0 255 0 0 10\n200 .2 5 .4 .6 20\n','ply');
+assert.deepEqual(rgbP,[[0,0,0],[.2,.4,.6]]);
+assert.deepEqual(C.color(rgbP[0]),[255,10,0]);
+assert.deepEqual(C.color(C.scale(rgbP,1,2)[1]),[5,20,200]);
+assert.deepEqual(C.color(C.voxel(rgbP,1)[0]),[130,15,100]);
+assert.deepEqual(C.color(C.parse(C.ply(rgbP),'ply')[1]),[5,20,200]);
+assert.deepEqual(C.color(C.crop(rgbP,.5,1)[0]),[5,20,200]);
+for(const little of [true,false]){
+ const hdr=new TextEncoder().encode('ply\nformat binary_'+(little?'little':'big')+'_endian 1.0\nelement vertex 1\nproperty uchar red\nproperty float x\nproperty uchar green\nproperty float y\nproperty float z\nproperty uchar blue\nend_header\n');
+ const buf=new ArrayBuffer(hdr.length+15),dv=new DataView(buf);new Uint8Array(buf).set(hdr);
+ const i=hdr.length;dv.setUint8(i,25);dv.setFloat32(i+1,1,little);dv.setUint8(i+5,100);dv.setFloat32(i+6,2,little);dv.setFloat32(i+10,3,little);dv.setUint8(i+14,250);
+ const point=C.parsePlyBuffer(buf)[0];assert.deepEqual(point,[1,2,3]);assert.deepEqual(C.color(point),[25,100,250]);
+}
+assert.equal(C.color(C.parsePlyBuffer(binaryFixture(true))[0]),null);
+console.log('RGB fidelity tests passed');
