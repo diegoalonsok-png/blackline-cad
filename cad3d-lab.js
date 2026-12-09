@@ -6746,7 +6746,7 @@ function applySunSettings(){
  var shadowCamera=sunLight.shadow.camera;
  shadowCamera.left=-range;shadowCamera.right=range;
  shadowCamera.top=range;shadowCamera.bottom=-range;
- shadowCamera.near=Math.max(.05,radius-diagonal*.75);shadowCamera.far=radius+diagonal*.75;
+ shadowCamera.near=Math.max(.05,radius-diagonal*.75);shadowCamera.far=radius+diagonal*.75+Math.max(0,bounds.z+bounds.height*.5+.03)/Math.max(.025,Math.sin(el));
  // Scale the normal offset to the shadow texel: retain thin BIM elements.
  sunLight.shadow.bias=-.00008;sunLight.shadow.normalBias=Math.max(.001,Math.min(.025,range/2048));sunLight.shadow.radius=2;
  shadowCamera.updateProjectionMatrix();
