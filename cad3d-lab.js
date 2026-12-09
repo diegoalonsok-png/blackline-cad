@@ -11244,7 +11244,7 @@ function applyRenderStyle(){
  var wire=isCad3DWireframe(renderStyle);
  if(gridHelper){gridHelper.visible=cad3dShowsGrid();
   // Keep the drafting grid available, but subordinate it to the live architectural model.
-  if(Array.isArray(gridHelper.material))gridHelper.material.forEach(function(mat){mat.transparent=true;mat.opacity=renderStyle==='shaded-edges'?.28:.65;mat.depthWrite=false;mat.toneMapped=false;});
+  if(gridHelper.material)(Array.isArray(gridHelper.material)?gridHelper.material:[gridHelper.material]).forEach(function(mat){mat.transparent=true;mat.opacity=renderStyle==='shaded-edges'?.28:.65;mat.depthWrite=false;mat.toneMapped=false;});
  }
  if(axesHelper)axesHelper.visible=!sketch&&!wire&&renderStyle!=='hidden';
  if(underlayGroup)underlayGroup.children.forEach(function(line){cad3dStyleUnderlay(line.material);});
