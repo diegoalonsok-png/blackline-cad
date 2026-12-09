@@ -15,6 +15,7 @@ test('live shaded and presentation preserve material color, texture and precise 
  vm.runInContext(block('const CAD3D_VISUAL_STYLES=','function renderStyleControls()')+block('function applyRenderStyle(){','function setVisualStyle(mode){'),c);
  function mode(v){c.renderStyle=v;c.applyRenderStyle();}
  mode('shaded-edges');
+ assert.equal(gridHelper.material.opacity,.28);
  assert.equal(wall.userData.cadOriginalMaterial.isCutout,false);
  assert.equal(wall.material.alphaTest,0);
  assert.equal(wall.material.polygonOffset,true);
