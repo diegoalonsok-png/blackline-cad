@@ -1,0 +1,36 @@
+name: Blackline Convert browser regression
+on:
+  push:
+    paths:
+      - 'convert/**'
+      - 'cad-dwg-local-worker.js'
+      - 'dwg-wasm/**'
+      - 'cad-dxf-parser.js'
+      - '.github/workflows/convert-regression.yml'
+  pull_request:
+    paths:
+      - 'convert/**'
+      - 'cad-dwg-local-worker.js'
+      - 'dwg-wasm/**'
+      - 'cad-dxf-parser.js'
+      - '.github/workflows/convert-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  convert-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node convert/mesh.test.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Serve static site and run real conversions
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/convert-http.log 2>&1 &
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/convert/ > /dev/null && break; sleep 1; done
+          node convert/browser-smoke.cjs
