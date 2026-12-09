@@ -92,5 +92,30 @@ test('real browser: toolbars compact, drag to bottom, re-dock to top and keep co
   assert.equal(result.docked,'bottom');assert.equal(result.commandWorked,true);
   assert.equal(result.returned,'top');assert.equal(result.lateral,'left');
   assert.equal(result.reset,'top');assert.equal(result.saved,true);
+  const floating=await evalJS(`(()=>{
+   const r=document.getElementById('cad3dLab'),el=r.querySelector('.cad3dBar[aria-label="Draw"]'),grip=el.querySelector('.cad3dToolbarGrip'),v=r.querySelector('.view').getBoundingClientRect();
+   const g=grip.getBoundingClientRect(),x=g.left+g.width/2,y=g.top+g.height/2,tx=v.left+v.width*.45,ty=v.top+v.height*.45;
+   const fire=(type,px,py,target)=>target.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:181,button:0,clientX:px,clientY:py}));
+   fire('pointerdown',x,y,grip);fire('pointermove',tx,ty,window);fire('pointerup',tx,ty,window);
+   const saved=JSON.parse(localStorage.getItem('blackline-cad3d-dock-layout-v2')).draw;
+   const rect=el.getBoundingClientRect();
+   const sameNode=el===r.querySelector('.cad3dBar[aria-label="Draw"]');
+   el.querySelector('[data-action="line"]').click();
+   const worked=el.querySelector('[data-action="line"]').classList.contains('armed');
+   const p=grip.getBoundingClientRect();fire('pointerdown',p.left+10,p.top+10,grip);fire('pointermove',tx+25,ty+30,window);fire('pointercancel',tx+25,ty+30,window);
+   return {floating:el.classList.contains('cad3dFloatingBar'),zone:saved.zone,inside:rect.left>=v.left&&rect.top>=v.top,worked,sameNode,cancelRestored:parseFloat(el.style.left)===saved.x&&parseFloat(el.style.top)===saved.y};
+  })()`);
+  assert.equal(floating.floating,true);assert.equal(floating.zone,'float');assert.ok(floating.inside&&floating.worked&&floating.sameNode&&floating.cancelRestored,JSON.stringify(floating));
+  const opened=await evalJS(`(()=>{
+   const r=document.getElementById('cad3dLab'),head=r.querySelector('.head'),h=head.getBoundingClientRect();
+   head.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:h.left+30,clientY:h.top+12}));
+   const menu=r.querySelector('.cad3dToolbarMenu'),b=menu.querySelector('[data-bar-toggle="nav-extra3d"]');
+   if(b.getAttribute('aria-checked')==='true')b.click();
+   const b2=menu.querySelector('[data-bar-toggle="nav-extra3d"]');b2.click();
+   const bar=r.querySelector('[data-independent-bar="nav-extra3d"]');
+   return {menu:!menu.hidden,floating:bar.classList.contains('cad3dFloatingBar'),visible:!bar.classList.contains('cad3dUserHiddenBar'),count:r.querySelectorAll('[data-independent-bar="nav-extra3d"]').length};
+  })()`);
+  assert.ok(opened.menu&&opened.floating&&opened.visible);assert.equal(opened.count,1);
+
  }finally{try{ws?.close();}catch(_){}proc.kill('SIGTERM');server.close();try{fs.rmSync(tmp,{recursive:true,force:true,maxRetries:8,retryDelay:100});}catch(_){} }
 });
