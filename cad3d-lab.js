@@ -11774,12 +11774,12 @@ function checkVisibleShadows(){
  function report(message){output.textContent=message;text(message);}
  if(!renderer||!sunLight||!modelRoot)return report('WebGL unavailable: cannot verify actual cast shadows in compatibility preview.');
  if(!records.some(visibleRecord))return report('Add a Wall or Box before checking shadows.');
- var sunWasEnabled=sunSettings.enabled,lightWasCasting=sunLight.castShadow;
+ var sunWasEnabled=sunSettings.enabled,groundWasEnabled=sunSettings.onGround,facesWereEnabled=sunSettings.onFaces,lightWasCasting=sunLight.castShadow;
  try{
   // The diagnostic is a temporary comparison, not a persistent lighting edit.
-  if(!sunWasEnabled){sunSettings.enabled=true;applySunSettings();}
+  if(!sunWasEnabled||!groundWasEnabled||!facesWereEnabled){sunSettings.enabled=true;sunSettings.onGround=true;sunSettings.onFaces=true;applySunSettings();}
   var source=renderer.domElement;
-  var testCanvas=document.createElement('canvas'),w=160,h=100;
+  var testCanvas=document.createElement('canvas'),w=320,h=Math.max(1,Math.round(320*source.height/Math.max(1,source.width)));
   testCanvas.width=w;testCanvas.height=h;
   var ctx=testCanvas.getContext('2d',{willReadFrequently:true});
   if(!ctx)throw Error('2D sample canvas unavailable');
@@ -11799,12 +11799,12 @@ function checkVisibleShadows(){
    if(d>24)changed++;
    difference+=d;
   }
-  report(changed>25?'Visible cast shadows confirmed: '+changed+' changed pixels in sample.':
+  report(changed>Math.max(25,w*h*.0015)?'Visible cast shadows confirmed: '+changed+' changed pixels ('+(100*changed/(w*h)).toFixed(2)+'% of sample).':
    'No visible cast shadow detected. Use Iso/3D view, turn On ground and On faces, and select Morning.');
  }catch(err){report('Shadow image comparison unavailable: '+String(err?.message||err));}
  finally{
   try{
-   if(sunSettings.enabled!==sunWasEnabled){sunSettings.enabled=sunWasEnabled;applySunSettings();}
+   if(sunSettings.enabled!==sunWasEnabled||sunSettings.onGround!==groundWasEnabled||sunSettings.onFaces!==facesWereEnabled){sunSettings.enabled=sunWasEnabled;sunSettings.onGround=groundWasEnabled;sunSettings.onFaces=facesWereEnabled;applySunSettings();}
   }finally{
    sunLight.castShadow=lightWasCasting;
    renderer.shadowMap.needsUpdate=true;
