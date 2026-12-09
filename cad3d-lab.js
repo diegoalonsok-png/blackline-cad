@@ -6721,8 +6721,9 @@ function applySunSettings(){
  }
  apply3DEnvironment();
  // A single dominant direct sun; keep enough sky fill to read shaded BIM faces.
- if(sunAmbient)sunAmbient.intensity=sunSettings.enabled?.52:1.15;
- if(sunFill)sunFill.intensity=sunSettings.enabled?.12:0.7;
+ // Neutral studio shading remains readable even with cast sunlight disabled.
+ if(sunAmbient){sunAmbient.intensity=sunSettings.enabled?.52:.82;sunAmbient.color?.setHex(sunSettings.enabled?0xdceefb:0xf0f4f7);sunAmbient.groundColor?.setHex(sunSettings.enabled?0x918c83:0xb0aba2);}
+ if(sunFill){sunFill.intensity=sunSettings.enabled?.12:.32;sunFill.color?.setHex(sunSettings.enabled?0xc4e4fa:0xe6eff6);}
  if(modelRoot)modelRoot.traverse(function(o){if(o.isMesh){
   o.receiveShadow=sunSettings.enabled&&sunSettings.onFaces&&!['wire2d','wire3d','hidden'].includes(renderStyle);
   o.castShadow=!['wire2d','wire3d','hidden'].includes(renderStyle);
@@ -6741,6 +6742,7 @@ function applySunSettings(){
   bounds.y+radius*Math.cos(el)*Math.sin(az),bounds.z+radius*Math.sin(el));
  sunLight.target.updateMatrixWorld(true);sunLight.updateMatrixWorld(true);
  sunLight.intensity=sunSettings.enabled?3.0:2.1;
+ sunLight.color?.setHex(sunSettings.enabled?0xffeed1:0xfffaf2);
  sunLight.castShadow=sunSettings.enabled;
  sunLight.shadow.mapSize.set(2048,2048);
  var shadowCamera=sunLight.shadow.camera;
@@ -11146,7 +11148,7 @@ const CAD3D_SKETCH_PRESETS={
  'sketch-charcoal':{bg:0xe9e7df,ground:0xdad7cd,fill:0xcac9c3,edge:0x303235,alpha:.90},
  'sketch-sepia':{bg:0xf5ead3,ground:0xe7dac2,fill:0xf0e4cb,edge:0x70553d,alpha:.95},
  'sketch-bluewash':{bg:0xf0f5f6,ground:0xd9e5e8,fill:0xc2d7df,edge:0x455b70,alpha:.82},
- 'sketch-presentation':{bg:0xfcfaf3,ground:0xe8e7de,fill:0xd7ddd5,edge:0x344953,alpha:.80},
+ 'sketch-presentation':{bg:0xf8f8f4,ground:0xe3e5e1,fill:0xd7ddd5,edge:0x292d30,alpha:.88,materialColors:true},
  'sketch-engraving':{bg:0xfff8e5,ground:0xeee5cf,fill:0xf5e9d5,edge:0x233c57,alpha:.98,hatch:true,hatchColor:0x31455e,hatchDensity:1.7},
  'sketch-urban':{bg:0xfffdf8,ground:0xf5f0e7,fill:0xfaf7ef,edge:0x323838,alpha:.79,hatch:true,hatchColor:0x697075,hatchDensity:.75},
  'sketch-graphic':{bg:0xfff8e9,ground:0xf4e6cf,fill:0xf3c4aa,edge:0x1f4b78,alpha:.95,hatch:true,hatchColor:0x1a557f,hatchDensity:1},
@@ -11240,7 +11242,10 @@ function applyRenderStyle(){
  if(!T)return;
  var sketch=CAD3D_SKETCH_PRESETS[renderStyle]||null;
  var wire=isCad3DWireframe(renderStyle);
- if(gridHelper)gridHelper.visible=cad3dShowsGrid();
+ if(gridHelper){gridHelper.visible=cad3dShowsGrid();
+  // Keep the drafting grid available, but subordinate it to the live architectural model.
+  if(Array.isArray(gridHelper.material))gridHelper.material.forEach(function(mat){mat.transparent=true;mat.opacity=renderStyle==='shaded-edges'?.28:.65;mat.depthWrite=false;mat.toneMapped=false;});
+ }
  if(axesHelper)axesHelper.visible=!sketch&&!wire&&renderStyle!=='hidden';
  if(underlayGroup)underlayGroup.children.forEach(function(line){cad3dStyleUnderlay(line.material);});
  apply3DEnvironment();
@@ -11250,7 +11255,7 @@ function applyRenderStyle(){
  modelRoot.traverse(function(m){
   if(!m.isMesh||!m.material||!m.geometry||m.userData.cadProfileFace)return;
    if(m.userData.cadWallTexture){
-    m.visible=!['wire2d','wire3d','hidden'].includes(renderStyle);
+    m.visible=!['wire2d','wire3d','hidden','monochrome','sketch-white-model'].includes(renderStyle);
     m.castShadow=false;m.receiveShadow=sunSettings.enabled&&sunSettings.onFaces;
     return;
    }
@@ -11269,13 +11274,23 @@ function applyRenderStyle(){
    m.userData.cadOriginalMaterial={
     transparent:!!mat.transparent,opacity:mat.opacity,depthWrite:mat.depthWrite,
     alphaTest:mat.alphaTest||0,roughness:mat.roughness,metalness:mat.metalness,
-    isCutout:!!(m.userData.cadCutout||(mat.map&&mat.map.isCanvasTexture))
+    map:mat.map,bumpMap:mat.bumpMap,normalMap:mat.normalMap,
+    polygonOffset:!!mat.polygonOffset,polygonOffsetFactor:mat.polygonOffsetFactor||0,polygonOffsetUnits:mat.polygonOffsetUnits||0,
+    isCutout:!!(m.userData.cadCutout||(mat.map&&mat.alphaTest>0))
    };
   }
   var original=m.userData.cadOriginalMaterial;
   var cutout=original.isCutout,glass=!!m.userData.cadGlass;
   // Realistic lighting must not silently recolor authored BIM materials.
-  var color=sketch?sketch.fill:renderStyle==='monochrome'?0xe8e8e3:base;
+  var color=sketch&&!sketch.materialColors?sketch.fill:renderStyle==='monochrome'?0xe8e8e3:base;
+  // CanvasTexture alone does not imply a cutout: bricks and wood are opaque surfaces.
+  var whiteModel=renderStyle==='monochrome'||renderStyle==='sketch-white-model';
+  for(var key of ['map','bumpMap','normalMap'])if(key in mat)mat[key]=whiteModel&&!cutout&&!glass?null:original[key];
+  // Offset opaque solid faces behind their own outlines to avoid depth flicker.
+  var offsetEdges=withEdges&&!wire&&!plainLines&&!glass&&!cutout&&!original.transparent;
+  mat.polygonOffset=offsetEdges||original.polygonOffset;
+  mat.polygonOffsetFactor=offsetEdges?1:original.polygonOffsetFactor;
+  mat.polygonOffsetUnits=offsetEdges?1:original.polygonOffsetUnits;
   // Cutout imagery retains its intended colors even in sketch and monochrome modes.
   mat.color.setHex(cutout?base:color);
   mat.colorWrite=!plainLines;
@@ -11296,10 +11311,10 @@ function applyRenderStyle(){
   mat.needsUpdate=true;
   if(withEdges&&(!cutout||wire)){
    var edge=new T.EdgesGeometry(m.geometry,wire?1:22);
-   var colorEdge=wire?0xffffff:sketch?sketch.edge:renderStyle==='shaded-edges'?0x394954:0x43535e;
+   var colorEdge=wire?0xffffff:sketch?sketch.edge:renderStyle==='shaded-edges'?0x282d30:0x43535e;
    var line=new T.LineSegments(edge,new T.LineBasicMaterial({
-    color:colorEdge,depthTest:!wire,depthWrite:false,toneMapped:!wire,
-    transparent:!!sketch||renderStyle==='shaded-edges',opacity:sketch?sketch.alpha:renderStyle==='shaded-edges'?.68:1
+    color:colorEdge,depthTest:!wire,depthWrite:false,toneMapped:false,
+    transparent:!!sketch||renderStyle==='shaded-edges',opacity:sketch?sketch.alpha:renderStyle==='shaded-edges'?.86:1
    }));
    line.userData.cadSketch=true;line.renderOrder=5;m.add(line);
    if(sketch?.hatch)cad3DSketchHatch(m,sketch);
