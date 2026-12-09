@@ -28,10 +28,11 @@ test('saved user theme persists and legacy preferences migrate to neutral medium
  ctx.localStorage.value=JSON.stringify({theme:'custom',sky:'#123456',ground:'#654321',customSky:true,customGround:true});
  assert.equal(ctx.read().theme,'custom');assert.equal(ctx.read().sky,'#123456');
 });
-test('ground color is not washed out by lighting and shadows remain a separate layer',()=>{
+test('ground retains authored albedo and shadows remain a separate layer',()=>{
  assert.match(src,/new T\.MeshStandardMaterial\(\{color:MODEL_GROUND,roughness:\.98,metalness:0,side:T\.DoubleSide\}\)/);
  assert.match(src,/sunGround\.material\.color\.set\(groundAlbedo\)/);
- assert.match(src,/groundValue>>shift/);
+ assert.match(src,/var groundAlbedo=cad3dGroundColor\(\)/);
+ assert.doesNotMatch(src,/groundValue>>shift/);
  assert.match(src,/sunGround\.receiveShadow=sunSettings\.enabled&&sunSettings\.onGround/);
 });
 test('grid and compatibility renderer react to the chosen theme',()=>{

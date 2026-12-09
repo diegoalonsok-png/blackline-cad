@@ -18,7 +18,8 @@ test('Natural sunlight uses warm direct light, skylight and color-managed render
  }
  const sun=block('function applySunSettings(){','function renderDraftModes(){');
  assert(sun.includes("sunLight.shadow.mapSize.set(2048,2048)"));
- assert(sun.includes('bounds.span*1.25'));
+ assert(sun.includes('Math.hypot(bounds.width,bounds.depth,bounds.height)'));
+ assert(sun.includes('diagonal*.62'));
  assert(sun.includes("sunLight.castShadow=sunSettings.enabled"));
  assert(fs.readFileSync('cad3d-lab.js','utf8').includes('sunGround.receiveShadow=sunSettings.enabled&&sunSettings.onGround'));
  assert(sun.includes("sunSettings.elevation*Math.PI/180"));

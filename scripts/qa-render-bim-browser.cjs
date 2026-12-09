@@ -16,6 +16,16 @@ const report={commit:process.env.GITHUB_SHA||null,fixture:'examples/qa-bim-rende
  await page.waitForFunction(()=>/12 objetos 3D cargados/.test(document.querySelector('#cad3dLab .cad3dStatus')?.textContent||''),{},{timeout:60000});
  const cmd=lab.locator('#cad3dCommand');await cmd.fill('ZOOMEXTENTS');await cmd.press('Enter');
  await page.waitForTimeout(800);
+ // Exercise the actual WebGL shadow diagnostic at three sun angles, not only source assertions.
+ report.solar=[];
+ for(const preset of ['morning','noon','afternoon']){
+  const feedback=await page.evaluate(preset=>{const root=document.querySelector('#cad3dLab');root.querySelector('[data-sun-preset="'+preset+'"]').click();root.querySelector('[data-check-shadows]').click();return root.querySelector('.shadowFeedback').textContent;},preset);
+  report.solar.push({preset,feedback});
+  assert.match(feedback,/Visible cast shadows confirmed: [0-9]+ changed pixels/,preset+' did not produce visible cast shadows');
+  await page.screenshot({path:path.join(out,'solar-'+preset+'.png')});
+ }
+ // Keep the drafting preference off so the presentation capture must enable its own sunlight.
+ await page.evaluate(()=>{const input=document.querySelector('#cad3dLab [data-sun-enabled]');input.checked=false;input.dispatchEvent(new Event('change',{bubbles:true}));});
  async function download(trigger,file){const p=page.waitForEvent('download',{timeout:90000});await trigger();const d=await p;await d.saveAs(path.join(out,file));}
  await download(async()=>{await cmd.fill('IFCOUT');await cmd.press('Enter')},'house.ifc');
  await download(async()=>{await cmd.fill('JSON');await cmd.press('Enter')},'roundtrip.3djson');
