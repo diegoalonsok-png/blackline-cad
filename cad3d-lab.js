@@ -3792,6 +3792,7 @@ function cad3dEnableMovableToolbars(){
  }
  const clampFloat=(el,x,y)=>{
   const rr=root.getBoundingClientRect(),vr=root.querySelector('.view').getBoundingClientRect();
+  if(vr.width<20||vr.height<20||el.classList.contains('cad3dUserHiddenBar')){el.style.left=(Number.isFinite(x)?x:8)+'px';el.style.top=(Number.isFinite(y)?y:8)+'px';return;}
   const minX=Math.max(4,vr.left-rr.left+4),minY=Math.max(4,vr.top-rr.top+4);
   const maxX=Math.max(minX,vr.right-rr.left-el.offsetWidth-4),maxY=Math.max(minY,vr.bottom-rr.top-el.offsetHeight-4);
   el.style.left=Math.round(Math.min(maxX,Math.max(minX,Number.isFinite(x)?x:minX)))+'px';el.style.top=Math.round(Math.min(maxY,Math.max(minY,Number.isFinite(y)?y:minY)))+'px';
@@ -3919,7 +3920,7 @@ function cad3dEnableMovableToolbars(){
  root.addEventListener('click',e=>{if(e.target.closest('.cad3dToolbarGrip'))e.stopPropagation();},true);
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(root.hidden)return;for(const st of states)if(st.el.classList.contains('cad3dFloatingBar')&&!st.el.classList.contains('cad3dUserHiddenBar'))clampFloat(st.el,parseFloat(st.el.style.left),parseFloat(st.el.style.top));}).observe(root);
  return {reset(){for(const st of states)dock(st,zones[defaultZone(st.id)]);persist();},
-  floatAt(id,x,y){const st=byId.get(id);if(!st)return false;float(st,x,y);persist();return true;},
+  floatAt(id,x,y){const st=byId.get(id);if(!st)return false;if(st.el.classList.contains('cad3dFloatingBar'))clampFloat(st.el,parseFloat(st.el.style.left),parseFloat(st.el.style.top));else float(st,x,y);persist();return true;},
   relayout(){refresh();}};
 }
 
