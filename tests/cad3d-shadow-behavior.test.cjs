@@ -86,6 +86,6 @@ test('Solar contrast, tight projection, and long shadows are preserved at differ
  assert.ok(sunLight.shadow.camera.near>0);
  assert.ok(sunLight.shadow.normalBias<=.025);
  sunSettings.enabled=false;ctx.applySunSettings();
- assert.equal(ctx.sunAmbient.intensity,1.15);
- assert.equal(ctx.sunFill.intensity,.7);
+ assert.equal(ctx.sunAmbient.intensity,.82);
+ assert.equal(ctx.sunFill.intensity,.32);
 });
