@@ -72,3 +72,20 @@ test('Every CAD3D mesh is configured to cast a shadow',()=>{
  assert.equal(parent.object.castShadow,true);
  assert.equal(parent.object.receiveShadow,true);
 });
+
+test('Solar contrast, tight projection, and long shadows are preserved at different elevations',()=>{
+ const {ctx,sunLight,sunSettings}=setup();
+ ctx.applySunSettings();
+ assert.equal(sunLight.intensity,3);
+ assert.equal(ctx.sunAmbient.intensity,.52);
+ assert.equal(ctx.sunFill.intensity,.12);
+ assert.ok(sunLight.shadow.camera.right<7);
+ const far45=sunLight.shadow.camera.far;
+ sunSettings.elevation=5;ctx.applySunSettings();
+ assert.ok(sunLight.shadow.camera.far>far45);
+ assert.ok(sunLight.shadow.camera.near>0);
+ assert.ok(sunLight.shadow.normalBias<=.025);
+ sunSettings.enabled=false;ctx.applySunSettings();
+ assert.equal(ctx.sunAmbient.intensity,1.15);
+ assert.equal(ctx.sunFill.intensity,.7);
+});
