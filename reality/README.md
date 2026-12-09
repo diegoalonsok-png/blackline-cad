@@ -1,3 +1,15 @@
+# Blackline REALITY — fotogrametría en el navegador
+
+## Fotos a 3D (RFOTO)
+Motor propio en JavaScript (`photo-sfm.js`, `photo-worker.js`), sin dependencias ni servidor: SIFT, orientación relativa de 5 puntos, P3P, ajuste de haces con focal y distorsión, y nube densa multivista. De 3 a 40 fotos de la misma cámara. Las fotos no salen del equipo.
+
+Comprobado: escena sintética de 8 m vista a 13,5 m (8 fotos), error mediano de la nube 4,4 mm y 12 mm en el percentil 90; fotos reales ImageDataset_SceauxCastle (11 fotos), 11/11 orientadas, 0,53 px, 470.000 puntos. El modelo no tiene escala hasta usar RESCALA y no equivale a un relevamiento certificado.
+
+## Otras herramientas
+RFACHADA (rectifica una foto y dibuja a escala, DXF/PNG), RESCALA (dos puntos), RNIVEL (tres puntos del piso), RLIMPIAR (puntos sueltos), RCORTE (planta o sección a DXF con líneas detectadas), RORTO (ortofoto PNG).
+
+Pruebas: `node reality/reality-photo.test.cjs`. Lo que sigue documenta las etapas anteriores.
+
 # Blackline REALITY — initial workspace
 
 Independent browser tab, no modification of 2D/3D/BIM document state. Uses Blackline graphite tokens and typography. No upload of point-cloud data.
