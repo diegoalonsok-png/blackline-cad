@@ -12432,7 +12432,7 @@ function cad3dPolyline3DLength(r){
 }
 
 function run3DCommand(){
- var input=root.querySelector('#cad3dCommand'),raw=input.value.trim().replace(/^\._?(?=[A-Za-z]|3D)|^_(?=[A-Za-z]|3D)/i,'');input.value='';
+ var input=root.querySelector('#cad3dCommand'),typed=input.value.trim(),raw=typed.replace(/^\._?(?=[A-Za-z]|3D)|^_(?=[A-Za-z]|3D)/i,'');input.value='';
  if(window.BlacklineShortcutMenu?.command(raw,text))return;
  if(raw&&!placing&&/^[A-Z][A-Z0-9]*(?:\s+[A-Z]+)?$/i.test(raw)&&!/^SHORTCUTMENU/i.test(raw))cad3dLastCommand=raw.toUpperCase();
  const poly3=raw.match(/^3DPOLY(?:\s+(.+))?$/i);if(poly3)return cad3dCreatePolyline3D(poly3[1]||'');
@@ -12505,7 +12505,9 @@ function run3DCommand(){
   placePoint({x:firstPoint.x+(len?dx/len:1)*distance,y:firstPoint.y+(len?dy/len:0)*distance,z:0});return;
  }
  var aliases={L:'line',PL:'polyline',PLINE:'polyline',A:'arc',POLI:'polyline',POLILINEA:'polyline',RECT:'rectangle',REC:'rectangle',RECTANG:'rectangle',EL:'ellipse',ELIPSE:'ellipse',OVALO:'ellipse',RRECT:'roundrect',RECTREDONDEADO:'roundrect',C:'circle',CIRCULO:'circle',ARC:'arc',ARCO:'arc',MURO:'wall',LOSA:'slab',PISO:'floor',PLATFORM:'floor',SOL:'sun',PUERTA:'door',VENTANA:'window',VANO:'opening',ESCALERA:'stair',BARANDA:'railing',PASAMANOS:'railing',SUSTRACCION:'subtract',RESTAR:'subtract',M:'move',CO:'copy',CP:'copy',RO:'rotate',E:'erase',EXT:'extrude',EXTRUDE:'extrude',EXTRUIR:'extrude',EF:'extrudeface',EXTRUDEFACE:'extrudeface',BORRAR:'erase',DI:'dist',UNI:'union',SU:'subtract',IN:'intersect',SL:'slice',INF:'interfere',P:'pan',LA:'layer',OS:'osnap',CH:'properties',PR:'properties',U:'undo',DYNMODE:'dyn',MATERIALES:'materials',MAT:'materials',REV:'revolve',CYL:'cylinder'};
- var command=Object.prototype.hasOwnProperty.call(aliases,upper)?aliases[upper]:upper.toLowerCase();
+ // Shared PGP profile for common CAD aliases; never reinterpret a resolved command as a different local alias.
+ var canonical=window.BlacklineCAD3DBridge?.normalizeCommand?.(typed)||upper;
+ var command=canonical!==upper?({PLINE:'polyline',RECTANGLE:'rectangle',ERASE:'erase',QSAVE:'save'})[canonical]||canonical.toLowerCase():Object.prototype.hasOwnProperty.call(aliases,upper)?aliases[upper]:upper.toLowerCase();
  if(['selectall','seleccionartodo'].includes(command)){cad3dSelectAll();return;}
  if(['selectinvert','invsel','invertselection','invertirseleccion','invertir','seleccioninversa','deselect','deselectall','deseleccionar','desmarcar','ninguno'].includes(command)){
   var invert=!['deselect','deselectall','deseleccionar','desmarcar','ninguno'].includes(command);
