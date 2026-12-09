@@ -1,6 +1,14 @@
 name: CAD3D BIM and render visual quality pilot
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'cad3d-lab.js'
+      - 'scripts/qa-render-bim-browser.cjs'
+      - 'scripts/qa-render-bim-independent.py'
+      - 'examples/qa-bim-render-house.3djson'
+      - '.github/workflows/cad3d-render-bim-quality.yml'
   push:
     branches: [main]
     paths:
