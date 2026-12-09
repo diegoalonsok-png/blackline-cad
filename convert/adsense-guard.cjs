@@ -1,5 +1,5 @@
-/* AdSense release guard. Deliberately fails closed until account approval,
- * manual unit IDs, consent and a separately reviewed scoped CSP are ready. */
+/* AdSense isolation guard. Ads were activated by the site owner (2026-12-09) for
+ * /convert/ only. Any marker elsewhere (CAD2D3D, Portal, global headers) fails. */
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -12,6 +12,7 @@ const marker=/(?:adsbygoogle|pagead2\.googlesyndication\.com|googleads\.g\.doubl
 const verification=/<meta\s+name=["']google-adsense-account["']\s+content=["']ca-pub-3749469018894262["']\s*\/?>/gi;
 function violations(name,source){
   if(name==='convert/index.html')source=source.replace(verification,'');
+  if(name==='convert/ads.js')return [];
   return marker.test(source)?[name]:[];
 }
 assert.deepEqual(violations('index.html','<script src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>'),['index.html']);
@@ -33,6 +34,11 @@ const ads=fs.readFileSync(path.join(root,'ads.txt'),'utf8');
 assert.ok(ads.split(/\r?\n/).some(x=>x.trim()==='google.com, '+publisher+', DIRECT, f08c47fec0942fa0'),'ads.txt publisher missing');
 const headers=fs.readFileSync(path.join(root,'_headers'),'utf8');
 assert.ok(/\/\*\s*\n\s*Content-Security-Policy:/i.test(headers),'Global CSP missing');
-assert.ok(!marker.test(headers)&&!/googlesyndication\.com|doubleclick\.net/i.test(headers),'Ad endpoints must not be enabled in global headers');
+const scoped=headers.split(/^(?=\/)/m);
+const adsHost=/googlesyndication|doubleclick|googleadservices|adtrafficquality/i;
+for(const block of scoped)if(adsHost.test(block))assert.equal(block.split('\n')[0].trim(),'/convert/','Ad endpoints are only allowed in the /convert/ header block');
+const loader=fs.readFileSync(path.join(root,'convert/ads.js'),'utf8');
+assert.ok(loader.includes("/^\\/convert\\/(?:index\\.html)?$/.test(location.pathname)"),'Path gate missing in convert/ads.js');
+for(const name of files)if(/\.html?$/i.test(name)&&name!=='convert/index.html')assert.ok(!/convert\/ads\.js/.test(fs.readFileSync(path.join(root,name),'utf8')),name+' must not load ads');
 assert.deepEqual(issues,[],'Unexpected advertising marker in runtime files; do not publish');
-console.log('PASS AdSense disabled: '+scanned+' tracked runtime files checked; Convert verification only; global CSP retained.');
+console.log('PASS AdSense limited to /convert/: '+scanned+' tracked runtime files checked; global CSP retained.');

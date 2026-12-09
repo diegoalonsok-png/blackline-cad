@@ -13,3 +13,8 @@
 - Keep Auto ads disabled in the private AdSense account. This cannot be validated by repository inspection. Do not activate until account/site approval, phone/payment setup, valid manual unit IDs and consent requirements are confirmed.
 - Activation requires a separate reviewed change: allow only the specific Convert entrypoint, add a default-off switch and a strict pathname gate, test network requests on CAD and Portal, and retain a restrictive global CSP. The current guard intentionally blocks activation until revised with those controls. Disable the Convert switch or revert the advertising-only change if a regression appears.
 - This source check is not proof of live Cloudflare deployment or account configuration. Never click live ads during QA.
+
+## Activación (9 dic 2026, pedida por el dueño del sitio)
+- `convert/ads.js` carga AdSense solo en `/convert/` de blackline-cad.org. Apagado: `enabled:false`.
+- `slot` vacío: no hay bloque manual hasta contar con el número de unidad. `europe:false`: no carga en Europa hasta publicar el mensaje de consentimiento certificado.
+- La CSP ampliada vale solo para `/convert/`; el guard falla si la publicidad aparece en otro archivo o cabecera. Reemplaza el "Release lock" anterior.
