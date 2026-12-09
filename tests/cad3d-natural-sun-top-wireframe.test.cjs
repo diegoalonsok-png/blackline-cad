@@ -17,7 +17,8 @@ test('Natural sunlight uses warm direct light, skylight and color-managed render
   assert(init.includes(term),term);
  }
  const sun=block('function applySunSettings(){','function renderDraftModes(){');
- assert(sun.includes("sunLight.shadow.mapSize.set(2048,2048)"));
+ assert(sun.includes("sunLight.shadow.mapSize.set(shadowSize,shadowSize)"));
+ assert(sun.includes("maxShadowSize>=4096"));
  assert(sun.includes('Math.hypot(bounds.width,bounds.depth,bounds.height)'));
  assert(sun.includes('diagonal*.62'));
  assert(sun.includes("sunLight.castShadow=sunSettings.enabled"));
