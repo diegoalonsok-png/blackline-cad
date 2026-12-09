@@ -413,6 +413,27 @@ body:has(.app.bl-light) #cad3dLab .cad3dFileMenu button:not(:disabled):is(:hover
 #cad3dLab .styleGrid [data-render-style][hidden]{display:none!important}
 #cad3dLab .styleGrid button{min-height:58px}
 #cad3dLab .styleGalleryNote{display:block;margin-top:8px;color:#96aab7;font-size:10px;line-height:1.5}
+#cad3dLab#cad3dLab .sidebar>.stylePanel.cad3dStyleTray{position:relative!important;inset:auto!important;width:auto!important;min-width:0!important;max-width:none!important;max-height:none!important;height:auto!important;overflow:visible!important;resize:none!important;margin:8px 0;padding:9px;box-shadow:none;background:var(--cad-ui-panel,#17232b);border:1px solid var(--cad-ui-edge);border-radius:8px;color:inherit;z-index:1!important;}
+#cad3dLab .cad3dStyleTray header{font-size:11px;flex-wrap:wrap;gap:4px;cursor:default;margin:0 0 6px;}
+#cad3dLab .cad3dStyleTray header small{display:none;}
+#cad3dLab#cad3dLab .cad3dStyleTray .styleGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#cad3dLab#cad3dLab .cad3dStyleTray .styleGrid button{flex-direction:column;align-items:stretch;gap:3px;padding:4px;text-align:center;font-size:10px}
+#cad3dLab .cad3dStyleTray .styleGrid button small{display:none;}
+#cad3dLab .cad3dStyleTray .styleThumb{width:100%;height:auto;aspect-ratio:1.45;border:0}
+#cad3dLab .styleThumb:has(svg)::before{display:none}
+#cad3dLab .styleThumb svg{width:100%;height:100%;display:block}
+#cad3dLab .cad3dStyleTray .styleGallerySearch{padding:5px;font-size:10px}
+#cad3dLab .cad3dStyleTray .styleGalleryScroll{max-height:270px;overflow:auto}
+#cad3dLab .cad3dStyleTrayCollapsed :is(.styleGalleryControls,.styleGalleryScroll,.styleGalleryNote,.cad3dSketchAdjust){display:none!important}
+#cad3dLab .cad3dSketchAdjust{display:grid;gap:4px;margin-top:8px;border:0;border-top:1px solid var(--cad-ui-edge);padding:7px 0 0;min-width:0}
+#cad3dLab .cad3dSketchAdjust legend{font-size:10px;font-weight:600}
+#cad3dLab .cad3dSketchAdjust label{display:grid;grid-template-columns:minmax(55px,1fr) minmax(45px,1fr) 25px;gap:4px;align-items:center;margin:0;font-size:10px}
+#cad3dLab .cad3dSketchAdjust input[type=range]{width:100%;max-width:none;padding:0;margin:0}
+#cad3dLab .cad3dSketchAdjust output{font-size:10px;text-align:right}
+#cad3dLab .cad3dSketchAdjust button{font-size:10px;padding:4px}
+body:has(.app.bl-light) #cad3dLab .cad3dStyleTray .styleGrid button{background:#f2f3f4;color:#25323b;border-color:#a5b1b9}
+body:has(.app.bl-light) #cad3dLab .cad3dStyleTray .styleGrid button[aria-pressed=true]{background:#d8e8f2;border-color:#5288a5}
+body:has(.app.bl-light) #cad3dLab .cad3dStyleTray .styleGallerySearch{background:white;color:#25323b}
 #cad3dLab .styleThumb[data-kind="sketch-blue-engraving"],#cad3dLab .styleThumb[data-kind="sketch-comic-teal"]{background:repeating-linear-gradient(135deg,#f6edda 0 3px,#92abbc 3px 4px)}
 #cad3dLab .styleThumb[data-kind="sketch-red-ochre"],#cad3dLab .styleThumb[data-kind="sketch-technical-red"]{background:linear-gradient(125deg,#c65e43 0 38%,#f1dcb8 38% 100%)}
 #cad3dLab .styleThumb[data-kind="sketch-vintage-print"],#cad3dLab .styleThumb[data-kind="sketch-engraving"]{background:repeating-linear-gradient(145deg,#f5ebd5 0 4px,#b1a895 4px 5px)}
@@ -5968,8 +5989,8 @@ function build(){
  ['Color y acuarela','sketch-bluewash','Lavado azul','Tonos fríos'],['Color y acuarela','sketch-red-ochre','Rojo y ocre','Lámina cálida'],
  ['Color y acuarela','sketch-graphic','Rojo y azul','Ilustración gráfica'],['Color y acuarela','sketch-technical-red','Tinta roja','Plano ilustrado'],
  ['Urbano','sketch-urban','Urbano rápido','Líneas y tramas'],['Urbano','sketch-blueprint','Blueprint','Azul técnico']
- ].map(function(st){return '<button type="button" data-render-family="'+st[0]+'" data-render-style="'+st[1]+'" aria-pressed="false" title="'+st[2]+' · '+st[3]+'"><span class="styleThumb" data-kind="'+st[1]+'"></span><span><strong>'+st[2]+'</strong><small>'+st[3]+'</small></span></button>';}).join('')+
- '</div></div><small class="styleGalleryNote">Los croquis usan sol, luz y sombras cuando WebGL está disponible. Los estilos no cambian la geometría.</small></div></div>'+
+ ].map(function(st){return '<button type="button" data-render-family="'+st[0]+'" data-render-style="'+st[1]+'" aria-pressed="false" title="'+st[2]+' · '+st[3]+'"><span class="styleThumb" data-kind="'+st[1]+'">'+cad3dStylePreview(st[1])+'</span><span><strong>'+st[2]+'</strong><small>'+st[3]+'</small></span></button>';}).join('')+
+ '</div></div><fieldset class="cad3dSketchAdjust"><legend>Ajustes de croquis</legend><label>Trazo<input type="range" min="0" max="100" value="100" data-sketch-adjust="edge" aria-label="Intensidad de trazo"><output data-sketch-adjust-value="edge">100</output></label><label>Color<input type="range" min="0" max="100" value="100" data-sketch-adjust="wash" aria-label="Intensidad de color"><output data-sketch-adjust-value="wash">100</output></label><button type="button" class="btn" data-sketch-adjust-reset>Restaurar estilo</button></fieldset><small class="styleGalleryNote">Miniaturas ilustrativas · estilos del visor en vivo, sin cambiar geometría.</small></div></div>'+
  '<details class="ioMenu"><summary class="btn" title="Import" aria-label="Import">'+ico('folder')+'<span>Import</span></summary><div>'+
  tool('open','Open…','folder-open','OPEN · Ctrl+O / Cmd+O · Abrir archivo local')+tool('cad','Import DWG / DXF','folder')+tool('plan','Use CAD2D plan','view','Open the current 2D drawing as a scaled 3D reference / Abrir planta 2D a escala')+tool('bimfrom2d','Build BIM from CAD2D','view','Load the 2D plan and build editable BIM walls, openings, slabs and columns / Abrir planta y construir BIM')+'</div></details>'+
  '<details class="viewSaveMenu"><summary class="btn" title="Guardar vista en PNG, JPG o PDF" aria-label="Save view">'+ico('export')+'<span>Save view</span></summary>'+
@@ -6203,23 +6224,27 @@ function build(){
   var tools=document.createElement('span');tools.className='cad3dStylePaletteActions';
   tools.innerHTML='<button type="button" data-style-palette="compact" title="Cambiar entre lista compacta y galería" aria-label="Alternar tamaño">▤</button><button type="button" data-style-palette="left" title="Acoplar a la izquierda" aria-label="Acoplar a la izquierda">◧</button><button type="button" data-style-palette="right" title="Acoplar a la derecha" aria-label="Acoplar a la derecha">◨</button><button type="button" data-style-palette="float" title="Desacoplar y mover" aria-label="Desacoplar">▣</button><button type="button" data-style-palette="close" title="Cerrar" aria-label="Cerrar">×</button>';
   head.appendChild(tools);
-  var mode='float',compact=false;
-  try{mode=localStorage.getItem('blackline-cad3d-style-palette-mode')||'float';compact=localStorage.getItem('blackline-cad3d-style-palette-compact')==='true';}catch(_e){}
+  var mode='right',compact=false;
+  try{mode=localStorage.getItem('blackline-cad3d-style-tray-v1')==='1'?(localStorage.getItem('blackline-cad3d-style-palette-mode')||'right'):'right';compact=localStorage.getItem('blackline-cad3d-style-palette-compact')==='true';localStorage.setItem('blackline-cad3d-style-tray-v1','1');}catch(_e){}
   function applyMode(next){
    if(next)mode=next;
-   panel.classList.toggle('cad3dStyleDocked',mode!=='float');
+   const side=root.querySelector('.side.sidebar'),tray=mode==='right'&&!!side;
+   panel.classList.toggle('cad3dStyleTray',tray);
+   if(tray){if(panel.parentNode!==side){const anchor=side.querySelector(':scope > .sunPanel')||side.querySelector(':scope > .panel');side.insertBefore(panel,anchor?.nextSibling||null);}}
+   else if(panel.parentNode!==root)root.appendChild(panel);
+   panel.classList.toggle('cad3dStyleDocked',mode==='left');
    panel.classList.toggle('cad3dStyleDockLeft',mode==='left');
-   panel.classList.toggle('cad3dStyleDockRight',mode==='right');
+   panel.classList.remove('cad3dStyleDockRight');
    panel.classList.toggle('cad3dStyleCompact',compact);
    panel.dataset.paletteMode=mode;
    if(mode!=='float'){panel.style.removeProperty('left');panel.style.removeProperty('top');}
    try{localStorage.setItem('blackline-cad3d-style-palette-mode',mode);localStorage.setItem('blackline-cad3d-style-palette-compact',String(compact));}catch(_e){}
   }
-  applyMode();
+  applyMode();if(mode==='right'){panel.hidden=false;root.querySelector('.styleLaunch').setAttribute('aria-expanded','true');}
   tools.addEventListener('click',function(ev){
    var b=ev.target.closest('[data-style-palette]');if(!b)return;ev.stopPropagation();
    var a=b.dataset.stylePalette;
-   if(a==='close'){panel.hidden=true;var launch=root.querySelector('.styleLaunch');if(launch)launch.setAttribute('aria-expanded','false');return;}
+   if(a==='close'){if(mode==='right'){panel.classList.toggle('cad3dStyleTrayCollapsed');return;}panel.hidden=true;var launch=root.querySelector('.styleLaunch');if(launch)launch.setAttribute('aria-expanded','false');return;}
    if(a==='compact'){compact=!compact;applyMode();return;}
    applyMode(a);
   });
@@ -6248,6 +6273,7 @@ function build(){
  })();
  root.querySelector('.styleLaunch').addEventListener('click',function(){
   var panel=root.querySelector('.stylePanel'),opening=panel.hidden;
+  if(panel.classList.contains('cad3dStyleTray')){panel.hidden=false;panel.classList.remove('cad3dStyleTrayCollapsed');panel.scrollIntoView({block:'nearest'});this.setAttribute('aria-expanded','true');return;}
   panel.hidden=!opening;
   this.setAttribute('aria-expanded',String(opening));
   if(opening){
@@ -6271,9 +6297,10 @@ function build(){
  gallerySearch.dispatchEvent(new Event('input'));
  root.querySelector('.styleGrid').addEventListener('click',function(e){
   var button=e.target.closest('[data-render-style]');if(!button)return;
-  setVisualStyle(button.dataset.renderStyle);root.querySelector('.stylePanel').hidden=true;
-  root.querySelector('.styleLaunch').setAttribute('aria-expanded','false');
+  setVisualStyle(button.dataset.renderStyle);if(!fullStylePanel.classList.contains('cad3dStyleTray')){fullStylePanel.hidden=true;root.querySelector('.styleLaunch').setAttribute('aria-expanded','false');}
  });
+ fullStylePanel.querySelectorAll('[data-sketch-adjust]').forEach(input=>input.addEventListener('change',()=>{cad3dSketchSetAdjustment(input.dataset.sketchAdjust,Number(input.value));}));
+ fullStylePanel.querySelector('[data-sketch-adjust-reset]').addEventListener('click',()=>{cad3dSketchSetAdjustment('reset',100);});
  renderStyleControls();
  cad3dMaterialSetup();
  cad3dSectionSetup();
@@ -11244,6 +11271,24 @@ const CAD3D_SKETCH_PRESETS={
 };
 function isCad3DSketch(mode){return Object.prototype.hasOwnProperty.call(CAD3D_SKETCH_PRESETS,mode);}
 
+// Style-only settings; never write BIM geometry or materials.
+const cad3dSketchAdjustments=new Map();
+function cad3dSketchValues(mode){return cad3dSketchAdjustments.get(mode)||{edge:100,wash:100};}
+function cad3dSketchMix(color,wash){const t=Math.max(0,Math.min(100,wash))/100;return [16,8,0].reduce((v,b)=>v|(Math.round(255+(((color>>b)&255)-255)*t)<<b),0);}
+function cad3dSketchSetAdjustment(key,value){
+ if(!isCad3DSketch(renderStyle))return;
+ const next={...cad3dSketchValues(renderStyle)};
+ if(key==='reset'){cad3dSketchAdjustments.delete(renderStyle);}
+ else if(['edge','wash'].includes(key)&&Number.isFinite(value)){next[key]=Math.max(0,Math.min(100,value));cad3dSketchAdjustments.set(renderStyle,next);}
+ else return;
+ if(modelRoot)modelRoot.traverse(m=>{if(m.userData)delete m.userData.importStyle;});
+ setVisualStyle(renderStyle);
+}
+function cad3dStylePreview(mode){
+ const st=CAD3D_SKETCH_PRESETS[mode],hex=n=>'#'+n.toString(16).padStart(6,'0');
+ const wire=mode==='wire2d'||mode==='wire3d',bg=wire?'#15191e':st?hex(st.bg):'#eef0ed',edge=wire?'#fff':st?hex(st.edge):'#48535a',fill=wire?'none':st?hex(st.fill):mode==='realistic'?'#c9b29a':'#d8dcda';
+ return '<svg viewBox="0 0 100 68" aria-hidden="true"><rect width="100" height="68" fill="'+bg+'"/><path d="M5 52L53 28L96 48L48 67Z" fill="'+(wire?'none':st?hex(st.ground):'#c6ceca')+'"/><g fill="'+fill+'" stroke="'+edge+'" stroke-width="1.1" stroke-linejoin="round"><path d="M13 29L49 11L85 27L49 46Z"/><path d="M13 29V49L49 65V46Z"/><path d="M49 46L85 27V48L49 65Z"/><path d="M54 48L78 35V48L54 60Z" fill="'+(wire?'none':'#9eb8c0')+'"/><path d="M21 34L34 40V48L21 42Z" fill="'+(wire?'none':'#a8bdc3')+'"/></g></svg>';
+}
 function cad3dViewportStyleOptions(){
  const names={wire3d:'Wireframe (3D)',wire2d:'Wireframe (2D / Top)',shaded:'Solid','shaded-edges':'Solid + Edges',realistic:'Realistic',hidden:'Hidden Line',monochrome:'Monochrome',xray:'X-Ray'};
  const order=['wire3d','shaded','shaded-edges','realistic','hidden','monochrome','xray','wire2d'];
@@ -11253,6 +11298,7 @@ function cad3dViewportStyleOptions(){
 function renderStyleControls(){
  if(!root)return;
  var viewportStyle=root.querySelector('.cad3dViewportStyleSelect');if(viewportStyle)viewportStyle.value=renderStyle;
+ const adjust=cad3dSketchValues(renderStyle);root.querySelectorAll('[data-sketch-adjust]').forEach(input=>{input.disabled=!isCad3DSketch(renderStyle);input.value=adjust[input.dataset.sketchAdjust];});root.querySelectorAll('[data-sketch-adjust-value]').forEach(o=>o.textContent=adjust[o.dataset.sketchAdjust]);
  cad3dSyncCompactBars();
  root.querySelectorAll('[data-render-style]').forEach(function(button){
   button.setAttribute('aria-pressed',String(button.dataset.renderStyle===renderStyle));
@@ -11321,6 +11367,8 @@ function applyRenderStyle(){
  renderStyleControls();
  if(!T)return;
  var sketch=CAD3D_SKETCH_PRESETS[renderStyle]||null;
+ const adjustment=sketch?cad3dSketchValues(renderStyle):{edge:100,wash:100};
+ if(sketch)sketch={...sketch,alpha:sketch.alpha*adjustment.edge/100};
  var wire=isCad3DWireframe(renderStyle);
  if(gridHelper){gridHelper.visible=cad3dShowsGrid();
   // Keep the drafting grid available, but subordinate it to the live architectural model.
@@ -11363,6 +11411,7 @@ function applyRenderStyle(){
   var cutout=original.isCutout,glass=!!m.userData.cadGlass;
   // Realistic lighting must not silently recolor authored BIM materials.
   var color=sketch&&!sketch.materialColors?sketch.fill:renderStyle==='monochrome'?0xe8e8e3:base;
+  if(sketch&&adjustment.wash!==100)color=cad3dSketchMix(color,adjustment.wash);
   // CanvasTexture alone does not imply a cutout: bricks and wood are opaque surfaces.
   var whiteModel=renderStyle==='monochrome'||renderStyle==='sketch-white-model';
   for(var key of ['map','bumpMap','normalMap'])if(key in mat)mat[key]=whiteModel&&!cutout&&!glass?null:original[key];
