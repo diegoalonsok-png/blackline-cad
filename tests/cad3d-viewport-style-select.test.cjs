@@ -15,3 +15,14 @@ test('the viewport dropdown delegates to the existing visual style engine and sy
  assert.ok(s.includes('class="cad3dViewportStyleSelect"'));
  assert.match(s,/function applyRenderStyle\(\)\{\s*renderStyleControls\(\);/);
 });
+
+test('sketch previews and controls use existing styles with neutral defaults',()=>{
+ const c={};vm.createContext(c);vm.runInContext(block('const CAD3D_VISUAL_STYLES=','function renderStyleControls()'),c);
+ assert.equal(c.cad3dSketchMix(0x123456,100),0x123456);
+ assert.equal(c.cad3dSketchMix(0x123456,0),0xffffff);
+ assert.equal(c.cad3dSketchMix(0x000000,50),0x808080);
+ assert.equal(c.cad3dSketchValues('sketch-watercolor').edge,100);
+ assert.match(c.cad3dStylePreview('sketch-watercolor'),/<svg/);
+ assert.ok(s.includes("side.insertBefore(panel,anchor?.nextSibling||null)"));
+ assert.ok(s.includes("if(!fullStylePanel.classList.contains('cad3dStyleTray'))"));
+});
