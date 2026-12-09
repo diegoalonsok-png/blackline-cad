@@ -6,3 +6,10 @@
 - Review Cloudflare Content-Security-Policy for the actual Google ad/CMP endpoints and test the smallest scoped change; do not disable CSP globally. No advertising scripts in the CAD editor. Verify consent and no accidental clicks before release.
 - Google policies: https://support.google.com/adsense/answer/13554116 and https://support.google.com/adsense/answer/7584263.
 - Conversion QA: run `node convert/mesh.test.cjs`, then install Playwright and Chromium and run `node convert/browser-smoke.cjs` against a local static server. Browser suite checks real downloads, including image size, file signatures, CSV, GLB, DXF SVG, DWG round trip, and PDF. No test ad clicks.
+
+## Release lock (2026-12-09)
+- Run `node convert/adsense-guard.cjs` from the repository checkout. The independent **Blackline AdSense isolation** workflow runs on every push and pull request, including CAD changes.
+- Current release is verification-only: ads.txt at the domain root, one meta tag in Convert, zero live Google ad loaders or slots. Any detected advertising marker in tracked runtime files fails the check.
+- Keep Auto ads disabled in the private AdSense account. This cannot be validated by repository inspection. Do not activate until account/site approval, phone/payment setup, valid manual unit IDs and consent requirements are confirmed.
+- Activation requires a separate reviewed change: allow only the specific Convert entrypoint, add a default-off switch and a strict pathname gate, test network requests on CAD and Portal, and retain a restrictive global CSP. The current guard intentionally blocks activation until revised with those controls. Disable the Convert switch or revert the advertising-only change if a regression appears.
+- This source check is not proof of live Cloudflare deployment or account configuration. Never click live ads during QA.
