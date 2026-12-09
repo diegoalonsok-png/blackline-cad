@@ -6152,8 +6152,7 @@ function build(){
   var button=e.target.closest('.tools [data-action], .cad3dBar [data-action]'), menu=e.target.closest('.ioMenu');
   root.querySelectorAll('.ioMenu[open]').forEach(function(openMenu){if(button||openMenu!==menu)openMenu.open=false;});
   if(button){if(menu)menu.querySelector('summary').focus();if(button.dataset.action==='sketch'){
-   var panel=root.querySelector('.stylePanel');panel.hidden=!panel.hidden;
-   root.querySelector('.styleLaunch').setAttribute('aria-expanded',String(!panel.hidden));
+   root.querySelector('.styleLaunch').click();
   }else if(['stair-gallery','railing-gallery'].includes(button.dataset.action)){
    cad3dStairsBetaEnabled=true;try{localStorage.setItem('blackline-cad3d-stairs-beta-v1','on');}catch(_e){}
    setPlacement(null);activeCategory=button.dataset.action==='stair-gallery'?'stair':'railing';showArchPalette(true);
@@ -6237,6 +6236,7 @@ function build(){
    panel.classList.remove('cad3dStyleDockRight');
    panel.classList.toggle('cad3dStyleCompact',compact);
    panel.dataset.paletteMode=mode;
+   const close=tools.querySelector('[data-style-palette="close"]');close.textContent=tray?'−':'×';close.title=tray?'Contraer estilos':'Cerrar';close.setAttribute('aria-label',close.title);if(tray)close.setAttribute('aria-expanded','true');else close.removeAttribute('aria-expanded');panel.classList.remove('cad3dStyleTrayCollapsed');
    if(mode!=='float'){panel.style.removeProperty('left');panel.style.removeProperty('top');}
    try{localStorage.setItem('blackline-cad3d-style-palette-mode',mode);localStorage.setItem('blackline-cad3d-style-palette-compact',String(compact));}catch(_e){}
   }
@@ -6244,7 +6244,7 @@ function build(){
   tools.addEventListener('click',function(ev){
    var b=ev.target.closest('[data-style-palette]');if(!b)return;ev.stopPropagation();
    var a=b.dataset.stylePalette;
-   if(a==='close'){if(mode==='right'){panel.classList.toggle('cad3dStyleTrayCollapsed');return;}panel.hidden=true;var launch=root.querySelector('.styleLaunch');if(launch)launch.setAttribute('aria-expanded','false');return;}
+   if(a==='close'){if(mode==='right'){const collapsed=panel.classList.toggle('cad3dStyleTrayCollapsed');b.textContent=collapsed?'+':'−';b.title=collapsed?'Expandir estilos':'Contraer estilos';b.setAttribute('aria-expanded',String(!collapsed));return;}panel.hidden=true;var launch=root.querySelector('.styleLaunch');if(launch)launch.setAttribute('aria-expanded','false');return;}
    if(a==='compact'){compact=!compact;applyMode();return;}
    applyMode(a);
   });
@@ -6273,7 +6273,7 @@ function build(){
  })();
  root.querySelector('.styleLaunch').addEventListener('click',function(){
   var panel=root.querySelector('.stylePanel'),opening=panel.hidden;
-  if(panel.classList.contains('cad3dStyleTray')){panel.hidden=false;panel.classList.remove('cad3dStyleTrayCollapsed');panel.scrollIntoView({block:'nearest'});this.setAttribute('aria-expanded','true');return;}
+  if(panel.classList.contains('cad3dStyleTray')){panel.hidden=false;panel.classList.remove('cad3dStyleTrayCollapsed');const collapse=panel.querySelector('[data-style-palette="close"]');collapse.textContent='−';collapse.setAttribute('aria-expanded','true');panel.scrollIntoView({block:'nearest'});this.setAttribute('aria-expanded','true');return;}
   panel.hidden=!opening;
   this.setAttribute('aria-expanded',String(opening));
   if(opening){
@@ -11298,7 +11298,7 @@ function cad3dViewportStyleOptions(){
 function renderStyleControls(){
  if(!root)return;
  var viewportStyle=root.querySelector('.cad3dViewportStyleSelect');if(viewportStyle)viewportStyle.value=renderStyle;
- const adjust=cad3dSketchValues(renderStyle);root.querySelectorAll('[data-sketch-adjust]').forEach(input=>{input.disabled=!isCad3DSketch(renderStyle);input.value=adjust[input.dataset.sketchAdjust];});root.querySelectorAll('[data-sketch-adjust-value]').forEach(o=>o.textContent=adjust[o.dataset.sketchAdjust]);
+ const adjust=cad3dSketchValues(renderStyle);root.querySelectorAll('[data-sketch-adjust]').forEach(input=>{input.disabled=!isCad3DSketch(renderStyle);input.value=adjust[input.dataset.sketchAdjust];});root.querySelectorAll('[data-sketch-adjust-value]').forEach(o=>o.textContent=adjust[o.dataset.sketchAdjust]);const reset=root.querySelector('[data-sketch-adjust-reset]');if(reset)reset.disabled=!isCad3DSketch(renderStyle);
  cad3dSyncCompactBars();
  root.querySelectorAll('[data-render-style]').forEach(function(button){
   button.setAttribute('aria-pressed',String(button.dataset.renderStyle===renderStyle));
