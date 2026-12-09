@@ -15,7 +15,7 @@ test('RGB beta preserves original resolution and alpha; identity model is exact'
 test('Render uses bundled trained model directly on raw camera image',()=>{
  const src=fs.readFileSync('cad3d-lab.js','utf8');
  assert(src.includes('data-sketch-direct-mode'));assert(!src.includes('data-sketch-torch-import'));assert(!src.includes('data-sketch-torch-file'));
- assert(src.includes('cad3dDirectRender(panel,source,directStyle)'));assert(src.includes('cad3d-rgb-finish-worker.js?v=2'));
+ assert(src.includes('cad3dDirectRender(panel,source,directStyle)'));assert(src.includes('cad3d-rgb-finish-worker.js?v=3'));
  const worker=fs.readFileSync('assets/cad3d-rgb-finish-worker.js','utf8');assert.doesNotMatch(worker,/fetch\s*\(|\/croquis\/render|Authorization/);
  const model=JSON.parse(fs.readFileSync('assets/cad3d-direct-model.js','utf8').trim().slice('self.BlacklineDirectModel='.length,-1));
  const pix=new Uint8ClampedArray([50,60,70,255,100,120,130,123,180,170,155,255,210,220,230,255]);

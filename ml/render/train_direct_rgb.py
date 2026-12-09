@@ -43,15 +43,20 @@ def dataset(seed,families,n):
     for j in range(n):
         x=scene(rng,families[j%len(families)]);st=j//len(families)%4;code=torch.zeros(4,S,S);code[st]=1;xs.append(torch.cat((x,code)));ys.append(teacher(x[None],st)[0])
     return torch.stack(xs),torch.stack(ys)
+def edge_mae(p,y,source):
+    # Measure errors on both sides of visible architectural boundaries.
+    g=gray(source);dx=(g[:,:,:,1:]-g[:,:,:,:-1]).abs();dy=(g[:,:,1:,:]-g[:,:,:-1,:]).abs()
+    mask=(F.pad(dx,(0,1,0,0))+F.pad(dx,(1,0,0,0))+F.pad(dy,(0,0,0,1))+F.pad(dy,(0,0,1,0))>.06).to(p.dtype)
+    return ((p-y).abs()*mask).sum()/(mask.sum()*p.shape[1]).clamp_min(1)
 def grad(a,b):
     a,b=gray(a),gray(b);return ((a[:,:,:,1:]-a[:,:,:,:-1])-(b[:,:,:,1:]-b[:,:,:,:-1])).abs().mean()+((a[:,:,1:,:]-a[:,:,:-1,:])-(b[:,:,1:,:]-b[:,:,:-1,:])).abs().mean()
 @torch.no_grad()
 def evaluate(m,data):
-    x,y=data;p=torch.cat([m(z) for z in x.split(16)]);assert torch.isfinite(p).all();return {'mae':float((p-y).abs().mean()),'base_mae':float((x[:,:3]-y).abs().mean()),'gradient_error':float(grad(p,y)),'styles':{name:float((p[x[:,i+3,0,0]>.5]-y[x[:,i+3,0,0]>.5]).abs().mean()) for i,name in enumerate(STYLES)}}
+    x,y=data;p=torch.cat([m(z) for z in x.split(16)]);assert torch.isfinite(p).all();return {'mae':float((p-y).abs().mean()),'base_mae':float((x[:,:3]-y).abs().mean()),'gradient_error':float(grad(p,y)),'edge_mae':float(edge_mae(p,y,x[:,:3])),'styles':{name:float((p[x[:,i+3,0,0]>.5]-y[x[:,i+3,0,0]>.5]).abs().mean()) for i,name in enumerate(STYLES)}}
 def pack(m):
     layers=[];q=Net();state={}
     for i in (0,2,4):
-        w=m.state_dict()[f'net.{i}.weight'];b=m.state_dict()[f'net.{i}.bias'];scale=max(float(w.abs().max())/127,1e-8);v=(w/scale).round().clamp(-127,127).to(torch.int8);state[f'net.{i}.weight']=v.float()*scale;state[f'net.{i}.bias']=b;layers.append({'shape':list(w.shape),'scale':round(scale,9),'weights':base64.b64encode(v.numpy().tobytes()).decode(),'bias':[round(float(z),7) for z in b]})
+        w=m.state_dict()[f'net.{i}.weight'];b=m.state_dict()[f'net.{i}.bias'];scale=round(max(float(w.abs().max())/127,1e-8),9);v=(w/scale).round().clamp(-127,127).to(torch.int8);bias=[round(float(z),7) for z in b];state[f'net.{i}.weight']=v.float()*scale;state[f'net.{i}.bias']=torch.tensor(bias,dtype=b.dtype);layers.append({'shape':list(w.shape),'scale':scale,'weights':base64.b64encode(v.numpy().tobytes()).decode(),'bias':bias})
     q.load_state_dict(state);return q,{'format':'blackline-direct-rgb-v1','cap':CAP,'layers':layers,'styles':list(STYLES)}
 def load_bundled(model,path):
     raw=Path(path).read_text().strip();prefix='self.BlacklineDirectModel='
@@ -84,12 +89,12 @@ def main():
     history=[]
     for epoch in range(a.epocas):
         for j in torch.randperm(len(x)).split(8):
-            z=m(x[j]);loss=(z-y[j]).abs().mean()+.3*grad(z,y[j]);assert torch.isfinite(loss);opt.zero_grad();loss.backward();nn.utils.clip_grad_norm_(m.parameters(),1.);opt.step()
+            z=m(x[j]);loss=(z-y[j]).abs().mean()+.3*grad(z,y[j])+.2*edge_mae(z,y[j],x[j,:3]);assert torch.isfinite(loss);opt.zero_grad();loss.backward();nn.utils.clip_grad_norm_(m.parameters(),1.);opt.step()
         q,_=pack(m);v=evaluate(q,val)['mae'];history.append(v)
         if v<best:best=v;state=snap()
     m.load_state_dict(state);q,payload=pack(m);candidate=evaluate(q,test);cf=evaluate(q,fresh)
-    safe=lambda c,b:c['mae']<c['base_mae'] and c['mae']<=b['mae'] and all(c['styles'][k]<=v+.0001 for k,v in b['styles'].items()) and c['gradient_error']<=b['gradient_error']+.001
+    safe=lambda c,b:c['mae']<c['base_mae'] and c['mae']<=b['mae'] and all(c['styles'][k]<=v+.0001 for k,v in b['styles'].items()) and c['gradient_error']<=b['gradient_error']+.001 and c['edge_mae']<=b['edge_mae']+.0001
     accepted=best<initial-1e-6 and safe(candidate,base) and safe(cf,basefresh)
     if not accepted:m.load_state_dict(prev);q,payload=pack(m)
-    root=Path(a.salida);root.mkdir(parents=True,exist_ok=True);torch.save(m.state_dict(),root/'direct.pt');report={'accepted':accepted,'resumed':bool(a.reanudar or a.initial_js),'resume_source':'checkpoint' if a.reanudar else 'bundled' if a.initial_js else 'new','previous':base,'candidate':candidate,'selected':evaluate(q,test),'fresh_candidate':cf,'train_images':len(x),'epochs':a.epocas,'seed':a.seed,'validation_history':history,'synthetic_only':True,'production_approved':False};payload['checkpoint_sha256']=hashlib.sha256((root/'direct.pt').read_bytes()).hexdigest();(root/'direct-model.json').write_text(json.dumps(payload,separators=(',',':')));(root/'direct-report.json').write_text(json.dumps(report,indent=2));diagnostic(q,test,root/'direct-comparison.png');print(json.dumps(report))
+    root=Path(a.salida);root.mkdir(parents=True,exist_ok=True);torch.save(m.state_dict(),root/'direct.pt');report={'accepted':accepted,'resumed':bool(a.reanudar or a.initial_js),'resume_source':'checkpoint' if a.reanudar else 'bundled' if a.initial_js else 'new','previous':base,'candidate':candidate,'selected':evaluate(q,test),'fresh_candidate':cf,'previous_fresh':basefresh,'selected_fresh':evaluate(q,fresh),'edge_guard_tolerance':.0001,'train_images':len(x),'epochs':a.epocas,'seed':a.seed,'validation_history':history,'synthetic_only':True,'production_approved':False};payload['checkpoint_sha256']=hashlib.sha256((root/'direct.pt').read_bytes()).hexdigest();(root/'direct-model.json').write_text(json.dumps(payload,separators=(',',':')));(root/'direct-report.json').write_text(json.dumps(report,indent=2,allow_nan=False));diagnostic(q,test,root/'direct-comparison.png');print(json.dumps(report))
 if __name__=='__main__':main()
