@@ -7653,6 +7653,7 @@ function cad3dViewAlias(word){
  if(key==='CAMERA'||key==='CAMARAS'||key==='CÁMARAS')return cad3dCameraMenu();
  if(['ZE','ZOOMEXTENTS','ZOOM E','ZOOM EXTENTS'].includes(key)){cad3dEndZoom();fit3DModel();return true;}
  if(['Z','ZOOM','ZI','ZOOMINTERACTIVE'].includes(key)){cad3dStartZoom();return true;}
+ if(['ZP','ZOOMPREVIOUS','ZOOM P','ZOOM PREVIOUS','ZOOMANTERIOR','VISTAANTERIOR'].includes(key)){cad3dEndZoom();cad3dPreviousView();return true;}
  if(key==='RP'||key==='RESTOREPERSPECTIVE'||key==='RESTAURARPERSPECTIVA')return cad3dRestorePerspective();
  if(key==='V'||key==='VIEW'||key==='VIEWS'||key==='VISTA')return cad3dViewMenu();
  if(key==='ORTHOGRAPHIC')return cad3dOrthographicView();
@@ -12505,6 +12506,12 @@ function run3DCommand(){
  }
  var aliases={L:'line',PL:'polyline',PLINE:'polyline',A:'arc',POLI:'polyline',POLILINEA:'polyline',RECT:'rectangle',REC:'rectangle',RECTANG:'rectangle',EL:'ellipse',ELIPSE:'ellipse',OVALO:'ellipse',RRECT:'roundrect',RECTREDONDEADO:'roundrect',C:'circle',CIRCULO:'circle',ARC:'arc',ARCO:'arc',MURO:'wall',LOSA:'slab',PISO:'floor',PLATFORM:'floor',SOL:'sun',PUERTA:'door',VENTANA:'window',VANO:'opening',ESCALERA:'stair',BARANDA:'railing',PASAMANOS:'railing',SUSTRACCION:'subtract',RESTAR:'subtract',M:'move',CO:'copy',CP:'copy',RO:'rotate',E:'erase',EXT:'extrude',EXTRUDE:'extrude',EXTRUIR:'extrude',EF:'extrudeface',EXTRUDEFACE:'extrudeface',BORRAR:'erase',DI:'dist',UNI:'union',SU:'subtract',IN:'intersect',SL:'slice',INF:'interfere',P:'pan',LA:'layer',OS:'osnap',CH:'properties',PR:'properties',U:'undo',DYNMODE:'dyn',MATERIALES:'materials',MAT:'materials',REV:'revolve',CYL:'cylinder'};
  var command=Object.prototype.hasOwnProperty.call(aliases,upper)?aliases[upper]:upper.toLowerCase();
+ if(['selectall','seleccionartodo'].includes(command)){cad3dSelectAll();return;}
+ if(['selectinvert','invsel','invertselection','invertirseleccion','invertir','seleccioninversa','deselect','deselectall','deseleccionar','desmarcar','ninguno'].includes(command)){
+  var invert=!['deselect','deselectall','deseleccionar','desmarcar','ninguno'].includes(command);
+  selected=invert?records.filter(r=>editableRecord(r)&&!selected.includes(r.id)).map(r=>r.id):[];
+  selectedOpeningId=null;setPlacement(null);renderProps();highlight();render3DGrips();text(selected.length+' objetos 3D seleccionados');return;
+ }
  if(command==='undo'){cad3dUndo();return;}
  if(command==='redo'){cad3dRedo();return;}
  if(command==='properties'){if(!selected.length)return text('Select objects to inspect properties');focus3DProperties();return;}
@@ -14023,6 +14030,9 @@ window.addEventListener('keydown',function(ev){
   target.x+=(-Math.cos(orbit.az)*fwd+Math.sin(orbit.az)*side)*step;
   target.y+=(-Math.sin(orbit.az)*fwd-Math.cos(orbit.az)*side)*step;
   applyViewCamera();return;
+ }
+ if((key==='enter'||key===' ')&&!placing&&!cad3dZoomActive&&cad3dNavigationTool==='select'&&cad3dLastCommand&&!ev.target?.closest?.('button,a,[role="button"]')){
+  ev.preventDefault();ev.stopImmediatePropagation();cad3dRightEnter();return;
  }
  if(key==='delete'||key==='backspace'){
   ev.preventDefault();ev.stopImmediatePropagation();action('erase');return;
