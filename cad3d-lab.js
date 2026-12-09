@@ -4649,6 +4649,7 @@ function cad3dSketchCapture(){
  var ctx=canvas.getContext('2d',{willReadFrequently:true});
  if(!ctx)return text('Canvas para render no disponible');
  var oldStyle=renderStyle,changedStyle=false,hidden=[],oldClean=cad3dSketchCleanCapture;
+ var oldCaptureSun={enabled:sunSettings.enabled,onGround:sunSettings.onGround,onFaces:sunSettings.onFaces},captureSunChanged=false;
  cad3dPresentationSource=null;cad3dPresentationEnhanced=false;
  var oldPixelRatio=renderer?.getPixelRatio(),oldAspect=camera?.aspect;
  var oldLeft=camera?.left,oldRight=camera?.right,oldTop=camera?.top,oldBottom=camera?.bottom;
@@ -4659,6 +4660,11 @@ function cad3dSketchCapture(){
   if(renderer&&scene&&camera){
    if((cad3dPresentationMode(panel)||panel.querySelector('[data-sketch-setting="baseStyle"]')?.value==='realistic')&&
     renderStyle!=='realistic'){renderStyle='realistic';changedStyle=true;applyRenderStyle();}
+   // Explicit daylight/presentation captures need shadows even if drafting sun is off.
+   var captureMode=panel.querySelector('[data-sketch-direct-mode]')?.value;
+   if((captureMode==='presentation'||captureMode==='presentation-daylight'||captureMode==='presentation-warm')&&(!sunSettings.enabled||!sunSettings.onGround||!sunSettings.onFaces)){
+    captureSunChanged=true;sunSettings.enabled=true;sunSettings.onGround=true;sunSettings.onFaces=true;applySunSettings();
+   }
    hide(gridHelper);hide(axesHelper);hide(underlayGroup);
    if(modelRoot)modelRoot.traverse(function(o){
     if(o.userData?.cadSketch||o.userData?.cadSelectionHelper||o.userData?.cadDraftGuide)hide(o);
@@ -4694,6 +4700,7 @@ function cad3dSketchCapture(){
   }
   for(var n=hidden.length-1;n>=0;n--)hidden[n][0].visible=hidden[n][1];
   if(changedStyle){renderStyle=oldStyle;applyRenderStyle();}
+  if(captureSunChanged){Object.assign(sunSettings,oldCaptureSun);applySunSettings();}
   cad3dSketchCleanCapture=oldClean;
   if(renderer&&scene&&camera)renderer.render(scene,camera);
   else if(fallbackCanvas)fallbackDraw();
@@ -6693,7 +6700,8 @@ function apply3DEnvironment(){
   gridHelper.material[1].color.set(cad3dGridColor());
  }
  if(sunGround){
-  var groundHex=cad3dGroundColor().replace('#',''),groundValue=parseInt(groundHex,16),groundAlbedo='#'+[16,8,0].map(function(shift){return Math.round(((groundValue>>shift)&255)*.24).toString(16).padStart(2,'0');}).join('');
+  // Authored sRGB albedo: the renderer already performs linear-light conversion.
+  var groundAlbedo=cad3dGroundColor();
   sunGround.material.color.set(groundAlbedo);
   sunGround.visible=environmentSettings.showGround&&!['hidden','wire2d','wire3d'].includes(renderStyle);
   sunGround.receiveShadow=sunSettings.enabled&&sunSettings.onGround;
@@ -6712,8 +6720,9 @@ function applySunSettings(){
   root.querySelector('.sunLaunch')?.setAttribute('aria-pressed',String(sunSettings.enabled));
  }
  apply3DEnvironment();
- if(sunAmbient)sunAmbient.intensity=sunSettings.enabled?1.05:1.15;
- if(sunFill)sunFill.intensity=sunSettings.enabled?0.38:0.7;
+ // A single dominant direct sun; keep enough sky fill to read shaded BIM faces.
+ if(sunAmbient)sunAmbient.intensity=sunSettings.enabled?.52:1.15;
+ if(sunFill)sunFill.intensity=sunSettings.enabled?.12:0.7;
  if(modelRoot)modelRoot.traverse(function(o){if(o.isMesh){
   o.receiveShadow=sunSettings.enabled&&sunSettings.onFaces&&!['wire2d','wire3d','hidden'].includes(renderStyle);
   o.castShadow=!['wire2d','wire3d','hidden'].includes(renderStyle);
@@ -6723,19 +6732,23 @@ function applySunSettings(){
  }});
  if(!sunLight||!T||!scene)return;
  var bounds=cad3dBounds(true),az=sunSettings.azimuth*Math.PI/180,el=sunSettings.elevation*Math.PI/180;
- var radius=Math.max(45,bounds.span*2),range=Math.max(7,Math.min(280,bounds.span*1.25));
+ // Fit the shadow camera to the model, not the world grid. The bounding sphere
+ // covers every light-space orientation, including diagonal morning shadows.
+ var diagonal=Math.hypot(bounds.width,bounds.depth,bounds.height);
+ var radius=Math.max(12,diagonal*1.5),range=Math.max(2,diagonal*.62);
  sunLight.target.position.set(bounds.x,bounds.y,bounds.z);if(sunLight.target.parent!==scene)scene.add(sunLight.target);
  sunLight.position.set(bounds.x+radius*Math.cos(el)*Math.cos(az),
   bounds.y+radius*Math.cos(el)*Math.sin(az),bounds.z+radius*Math.sin(el));
  sunLight.target.updateMatrixWorld(true);sunLight.updateMatrixWorld(true);
- sunLight.intensity=sunSettings.enabled?2.35:2.1;
+ sunLight.intensity=sunSettings.enabled?3.0:2.1;
  sunLight.castShadow=sunSettings.enabled;
  sunLight.shadow.mapSize.set(2048,2048);
  var shadowCamera=sunLight.shadow.camera;
  shadowCamera.left=-range;shadowCamera.right=range;
  shadowCamera.top=range;shadowCamera.bottom=-range;
- shadowCamera.near=.5;shadowCamera.far=radius*3.5;
- sunLight.shadow.bias=-.00012;sunLight.shadow.normalBias=.014;sunLight.shadow.radius=2;
+ shadowCamera.near=Math.max(.05,radius-diagonal*.75);shadowCamera.far=radius+diagonal*.75;
+ // Scale the normal offset to the shadow texel: retain thin BIM elements.
+ sunLight.shadow.bias=-.00008;sunLight.shadow.normalBias=Math.max(.001,Math.min(.025,range/2048));sunLight.shadow.radius=2;
  shadowCamera.updateProjectionMatrix();
  if(renderer){renderer.shadowMap.enabled=true;renderer.shadowMap.needsUpdate=true;sunLight.shadow.needsUpdate=true;}
  cad3dSyncCompactBars();
@@ -11261,8 +11274,8 @@ function applyRenderStyle(){
   }
   var original=m.userData.cadOriginalMaterial;
   var cutout=original.isCutout,glass=!!m.userData.cadGlass;
-  var color=sketch?sketch.fill:renderStyle==='monochrome'?0xe8e8e3:
-   renderStyle==='realistic'?(base===0xaab0b5?0xb9b7af:base===0x8b725e?0xa07852:base):base;
+  // Realistic lighting must not silently recolor authored BIM materials.
+  var color=sketch?sketch.fill:renderStyle==='monochrome'?0xe8e8e3:base;
   // Cutout imagery retains its intended colors even in sketch and monochrome modes.
   mat.color.setHex(cutout?base:color);
   mat.colorWrite=!plainLines;
