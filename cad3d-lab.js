@@ -125,6 +125,7 @@ var css=`
 #cad3dLab .cad3dRibbonPanel small{font:9px monospace;color:#ccc}
 #cad3dLab .cad3dToolbarMenu{position:absolute;z-index:9999;min-width:270px;max-width:calc(100% - 8px);max-height:calc(100% - 8px);overflow:auto;padding:7px;background:#26282b;border:1px solid #868686;border-radius:7px;color:#eee;box-shadow:0 8px 25px #0008;font:14px system-ui}
 #cad3dLab .cad3dToolbarMenu[hidden]{display:none!important}
+#cad3dLab#cad3dLab .cad3dDuplicateTool{display:none!important}
 #cad3dLab .cad3dIndependentBar{display:flex;align-items:center;gap:3px;flex:none;max-width:100%;overflow-x:auto;scrollbar-width:thin}
 #cad3dLab .cad3dIndependentBar .btn{display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;min-height:28px;padding:4px 6px;font-size:10px}
 #cad3dLab .cad3dIndependentBar .btn svg{width:17px;height:17px;flex:none}
@@ -4291,6 +4292,29 @@ const CAD3D_INDEPENDENT_BARS=[
  ['nav-extra3d','3D Navigation',['3DORBIT','3DWALK','PAN','ZOOM','ZOOMEXTENTS','ZOOMIN','ZOOMOUT','TOP','FRONT','LEFT','RIGHT','BACK','BOTTOM','ISO','PERSPECTIVE','ORTHOGRAPHIC','CAMERA','POSITIONCAMERA','LOOKAROUND','VIEWPREVIOUS'],false],
  ['measure-extra3d','3D Precision',['MEASUREANGLE'],true]
 ];
+// A command may have aliases, but only one visible toolbar owner.
+function cad3dToolbarCommandKey(value){
+ const k=String(value||'').trim().toUpperCase();
+ return ({RECTANG:'RECTANGLE',POLYLINE:'PLINE',PRESSPULL:'EXTRUDEFACE',OFFSETFACE:'EXTRUDEFACE',WALK:'3DWALK','STAIR-GALLERY':'STAIR','RAILING-GALLERY':'RAILING'})[k]||k;
+}
+function cad3dUniqueToolbarRows(groups){
+ const seen=new Set();
+ return groups.map(([name,rows])=>[name,rows.filter(row=>{const key=cad3dToolbarCommandKey(row[0]);if(seen.has(key))return false;seen.add(key);return true;})]);
+}
+function cad3dSyncUniqueToolbarTools(host){
+ const seen=new Set();
+ const selectors=['.cad3dBasicBars .cad3dBar button[data-action]', '.cad3dDockBar[aria-label="Draw"] button[data-action]', '.cad3dDockBar[aria-label="Modify"] button[data-action]', '.cad3dModelTools [data-solid-command]', '.cad3dNavToolbar [data-nav-tool]', '.cad3dStyleToolbar [data-quick-style]', '.cad3dQuickViews [data-quick-view]', '.tools button[data-action]', '.cad3dIndependentBar [data-independent-command]', '.cad3dCommandRibbon [data-ribbon-command]'];
+ const visited=new Set();
+ for(const selector of selectors)for(const button of host.querySelectorAll(selector)){
+  if(visited.has(button))continue;visited.add(button);
+  const raw=button.dataset.action||button.dataset.solidCommand||button.dataset.navTool||button.dataset.quickStyle||button.dataset.quickView||button.dataset.independentCommand||button.dataset.ribbonCommand;
+  const key=cad3dToolbarCommandKey(raw);
+  const ownerHidden=!!button.closest('.cad3dUserHiddenBar');
+  const duplicate=!ownerHidden&&seen.has(key);
+  button.classList.toggle('cad3dDuplicateTool',duplicate);
+  if(!ownerHidden&&!duplicate)seen.add(key);
+ }
+}
 function cad3dIndependentSelector(id){return '[data-independent-bar="'+id+'"]';}
 function cad3dIndependentBars(){
  const catalog=new Map(CAD3D_RIBBON_GROUPS.flatMap(g=>g[1]).map(row=>[row[0],row]));
@@ -4319,8 +4343,9 @@ function cad3dRibbonIcon(k){
 }
 function cad3dCommandRibbon(){
  const image=cad3dRibbonIcon;
+ const groups=cad3dUniqueToolbarRows(CAD3D_RIBBON_GROUPS);
  const limited=new Set(['PRESSPULL','EXTRUDEFACE','OFFSETFACE','UNION','SUBTRACT','INTERSECT','FILLETEDGE','CHAMFEREDGE','INTERFERE','IFCMESH','ROTATE','3DROTATE','3DSCALE']);
- return '<section class="cad3dCommandRibbon" aria-label="3D Modeling ribbon"><div class="cad3dRibbonTabs"><strong>3D MODELING</strong>'+CAD3D_RIBBON_GROUPS.map((g,i)=>'<button type="button" data-ribbon-tab="'+i+'" aria-pressed="'+(i===1)+'">'+g[0]+'</button>').join('')+'<button type="button" data-ribbon-collapse aria-expanded="true" title="Collapse or expand ribbon">▴</button></div>'+CAD3D_RIBBON_GROUPS.map((g,i)=>'<div class="cad3dRibbonPanel" role="toolbar" aria-label="'+g[0]+'" data-ribbon-panel="'+i+'"'+(i===1?'':' hidden')+'>'+g[1].map(([cmd,alias,k])=>'<button type="button" data-ribbon-command="'+cmd+'" title="'+cmd+(alias?' · '+alias.toUpperCase():'')+(limited.has(cmd)?' · limited implementation':'')+'">'+image(k)+'<span>'+cmd+'</span>'+(alias?'<small>'+alias.toUpperCase()+'</small>':'')+'</button>').join('')+'</div>').join('')+'</section>';
+ return '<section class="cad3dCommandRibbon" aria-label="3D Modeling ribbon"><div class="cad3dRibbonTabs"><strong>3D MODELING</strong>'+groups.map((g,i)=>'<button type="button" data-ribbon-tab="'+i+'" aria-pressed="'+(i===1)+'">'+g[0]+'</button>').join('')+'<button type="button" data-ribbon-collapse aria-expanded="true" title="Collapse or expand ribbon">▴</button></div>'+groups.map((g,i)=>'<div class="cad3dRibbonPanel" role="toolbar" aria-label="'+g[0]+'" data-ribbon-panel="'+i+'"'+(i===1?'':' hidden')+'>'+g[1].map(([cmd,alias,k])=>'<button type="button" data-ribbon-command="'+cmd+'" title="'+cmd+(alias?' · '+alias.toUpperCase():'')+(limited.has(cmd)?' · limited implementation':'')+'">'+image(k)+'<span>'+cmd+'</span>'+(alias?'<small>'+alias.toUpperCase()+'</small>':'')+'</button>').join('')+'</div>').join('')+'</section>';
 }
 function cad3dBindCommandRibbon(){
  const bar=root.querySelector('.cad3dCommandRibbon');let active=1,collapsed=false;
@@ -4336,7 +4361,7 @@ function cad3dBindToolbarMenu(layout){
  const items=[['ribbon','3D Modeling ribbon','.cad3dCommandRibbon'],['draw','Draw','.cad3dBar[aria-label="Draw"]'],['model3d','3D Solid Modeling','.cad3dModelTools'],['modify','Modify','.cad3dBar[aria-label="Modify"]'],['navigation','Navigation','.cad3dNavToolbar'],['styles','Visual Styles','.cad3dStyleToolbar'],['quickviews','Views / BIM Compass','.cad3dQuickViews'],['options','Import / Export / Architecture','.tools'],['cameras','Cameras','.camera3DBar'],...CAD3D_INDEPENDENT_BARS.map(([id,label])=>[id,label,cad3dIndependentSelector(id)])];
  const key='blackline-cad3d-hidden-bars-v1',defaults=CAD3D_INDEPENDENT_BARS.filter(g=>!g[3]).map(g=>g[0]);let hidden=new Set(defaults);try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))hidden=new Set(saved);if(localStorage.getItem('blackline-cad3d-independent-bars-v1')!=='1'){defaults.forEach(id=>hidden.add(id));localStorage.setItem('blackline-cad3d-independent-bars-v1','1');}}catch(_e){}
  const menu=document.createElement('div');menu.className='cad3dToolbarMenu';menu.hidden=true;menu.setAttribute('role','menu');menu.setAttribute('aria-label','3D toolbars');root.append(menu);
- function apply(){for(const [id,label,selector] of items){const el=root.querySelector(selector);if(el)el.classList.toggle('cad3dUserHiddenBar',hidden.has(id));}try{localStorage.setItem(key,JSON.stringify([...hidden]));}catch(_e){}layout.relayout();}
+ function apply(){for(const [id,label,selector] of items){const el=root.querySelector(selector);if(el)el.classList.toggle('cad3dUserHiddenBar',hidden.has(id));}cad3dSyncUniqueToolbarTools(root);try{localStorage.setItem(key,JSON.stringify([...hidden]));}catch(_e){}layout.relayout();}
  function render(){menu.innerHTML='<strong>3D TOOLBARS</strong><button type="button" role="menuitem" data-bar-all>Show all toolbars</button>'+items.map(([id,label,sel])=>root.querySelector(sel)?'<button type="button" role="menuitemcheckbox" aria-checked="'+!hidden.has(id)+'" data-bar-toggle="'+id+'"><span aria-hidden="true">'+(hidden.has(id)?'□':'✓')+'</span>'+label+'</button>':'').join('')+'<button type="button" role="menuitem" data-bar-reset>Restore default layout</button>';}
  function close(){menu.hidden=true;}
  let menuPoint=null;
