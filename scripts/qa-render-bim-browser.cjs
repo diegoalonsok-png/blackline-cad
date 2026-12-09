@@ -53,6 +53,20 @@ const report={commit:process.env.GITHUB_SHA||null,fixture:'examples/qa-bim-rende
  await download(async()=>{await cmd.fill('JSON');await cmd.press('Enter')},'roundtrip.3djson');
  const saved=JSON.parse(fs.readFileSync(path.join(out,'roundtrip.3djson'),'utf8'));assert.equal(saved.records.length,12);assert.equal(saved.records.filter(r=>r.type==='wall').length,8);assert.equal(saved.records.flatMap(r=>r.openings||[]).length,6);
  report.native={records:saved.records.length,walls:8,openings:6,levels:[...new Set(saved.records.map(r=>r.bimLevel?.name))]};
+ // Verify the compact selector controls the same state as the style gallery.
+ const viewportStyle=lab.locator('.cad3dViewportStyleSelect'),cameraView=lab.locator('.cad3dViewSelect');
+ const originalView=await cameraView.inputValue();
+ for(const key of ['wire3d','shaded','realistic','shaded-edges']){
+  await viewportStyle.selectOption(key);
+  assert.equal(await viewportStyle.inputValue(),key);
+  assert.equal(await lab.locator('[data-render-style="'+key+'"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await cameraView.inputValue(),originalView,'3D style should preserve camera');
+ }
+ await page.evaluate(()=>document.querySelector('#cad3dLab [data-render-style="sketch-presentation"]').click());
+ assert.equal(await viewportStyle.inputValue(),'sketch-presentation');
+ await viewportStyle.selectOption('shaded-edges');
+ report.viewportStyleSelector={synced:true,cameraPreserved:true,styles:await viewportStyle.locator('option').count()};
+ await page.screenshot({path:path.join(out,'viewport-style-selector.png')});
  // Exercise editable live model styles without opening the render panel.
  report.liveViewport=[];
  for(const style of ['shaded-edges','sketch-presentation','sketch-white-model']){
