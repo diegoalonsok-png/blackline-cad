@@ -5,7 +5,8 @@ if(window.BlacklineCAD3D)return;
 var T=null, root=null, renderer=null, scene=null, camera=null, modelRoot=null, raycaster=null;
 var selectedOpeningId=null;
 var records=[], selected=[], serial=1, orbit={az:-.85,el:.55,dist:17}, target=null, frame=0, fallbackFrame=0, dragging=null, winDrag=null, observer=null, placing=null, firstPoint=null, cursorPoint=null, underlay=null, underlayGroup=null, restoredWindow=null, fallbackCanvas=null, fallbackCtx=null, cad3dLoading=false, activeCategory='wall', activePreset={wall:'exterior-20',door:'single-swing',window:'fixed',slab:'floor-20',opening:'wall-opening',stair:'stair-concrete',railing:'rail-metal'};
-var draftModes={ortho:true,osnap:true,grid:true,dyn:false};
+var draftModes={ortho:true,osnap:true,grid:true,dyn:false,snap:false,polar:false};
+var cad3dSnapSpacing=.5,cad3dPolarIncrement=90;
 var cad3dStairsBetaEnabled=true;
 try{cad3dStairsBetaEnabled=localStorage.getItem('blackline-cad3d-stairs-beta-v1')!=='off';}catch(_e){}
 var layers=[{id:'0',name:'0',visible:true,locked:false}],currentLayer='0';
@@ -6827,7 +6828,10 @@ function renderDraftModes(){
  });
 }
 function toggleDraftMode(mode){
- draftModes[mode]=!draftModes[mode];renderDraftModes();
+ draftModes[mode]=!draftModes[mode];
+ if(draftModes[mode]&&mode==='polar')draftModes.ortho=false;
+ if(draftModes[mode]&&mode==='ortho')draftModes.polar=false;
+ renderDraftModes();
  if(mode==='grid'){if(gridHelper)gridHelper.visible=cad3dShowsGrid();fallbackDraw();}
  if(mode==='dyn'&&!draftModes.dyn)root?.querySelector('.dynReadout')?.removeAttribute('data-show');
  text(mode.toUpperCase()+(draftModes[mode]?' activado':' desactivado'));
@@ -7138,6 +7142,12 @@ function assistedPoint(p,view){
    }else consider(r.x,r.y,'CEN');
   });
   cad3dDraftProfile.forEach(function(pt){consider(pt[0],pt[1]);});
+ }
+ if(!snapped&&draftModes.snap){x=Math.round(x/cad3dSnapSpacing)*cad3dSnapSpacing;y=Math.round(y/cad3dSnapSpacing)*cad3dSnapSpacing;}
+ if(!snapped&&!axis&&draftModes.polar&&base&&['wall','move','copy','line','polyline'].includes(placing)){
+  var dx=x-base.x,dy=y-base.y,step=cad3dPolarIncrement*Math.PI/180,angle=Math.round(Math.atan2(dy,dx)/step)*step;
+  var distance=dx*Math.cos(angle)+dy*Math.sin(angle),px=base.x+distance*Math.cos(angle),py=base.y+distance*Math.sin(angle);
+  if(Math.hypot(px-x,py-y)<=tol){x=px;y=py;}
  }
  if(axis==='x')y=base.y;
  if(axis==='y')x=base.x;
@@ -12464,6 +12474,9 @@ function run3DCommand(){
  const autoTarget=raw.match(/^ORBITAUTOTARGET(?:\s+([01]))?$/i);if(autoTarget){const v=autoTarget[1]??window.prompt('ORBITAUTOTARGET (0/1)',String(Number(cad3dOrbitAutoTarget)));if(v==='0'||v==='1')cad3dSetAutoTarget(v==='1');return;}
  if(/^3DWALK$/i.test(raw)){setViewPreset('walk');return;}
  if(cad3dViewAlias(raw))return;
+ if(cad3dZoomActive&&/^(E|EXTENTS|P|PREVIOUS|[+-])$/i.test(raw)){
+  var zoomOption=raw.toUpperCase();if(zoomOption==='E'||zoomOption==='EXTENTS'){cad3dEndZoom();fit3DModel();}else if(zoomOption==='P'||zoomOption==='PREVIOUS'){cad3dEndZoom();cad3dPreviousView();}else cad3dZoomStep(zoomOption==='+'?1:-1);return;
+ }
  if(!raw){
   if(['line','polyline'].includes(placing)){cad3dFinishPolyline();return;}
   if(['wall','door','window','opening'].includes(placing)){
@@ -12498,6 +12511,14 @@ function run3DCommand(){
   if(relative&&!base)return text('Indicá primero un punto base para usar coordenadas relativas');
   if(relative){x+=base.x;y+=base.y;}
   placePoint({x:x,y:y,z:0});return;
+ }
+ var polarInput=raw.match(/^@([+]?(?:\d+(?:\.\d*)?|\.\d+))<([+-]?(?:\d+(?:\.\d*)?|\.\d+))$/);
+ if(polarInput&&['wall','move','copy','line','polyline'].includes(placing)){
+  var last=cad3dDraftProfile.at(-1),origin=last?{x:last[0],y:last[1]}:firstPoint;
+  if(!origin)return text('Specify base point first');
+  var length=Number(polarInput[1]),rad=Number(polarInput[2])*Math.PI/180;
+  if(!Number.isFinite(length)||!Number.isFinite(rad)||length<=0||length>10000)return text('Invalid polar coordinate');
+  placePoint({x:origin.x+length*Math.cos(rad),y:origin.y+length*Math.sin(rad),z:0});return;
  }
  if(firstPoint&&number.test(raw)&&['wall','move','copy','dist'].includes(placing)){
   var distance=Number(raw),p=cursorPoint||firstPoint,dx=p.x-firstPoint.x,dy=p.y-firstPoint.y,len=Math.hypot(dx,dy);
@@ -13994,7 +14015,7 @@ window.addEventListener('keydown',function(ev){
  }
  if(ev.key==='F4'&&!ev.isComposing&&!ev.altKey&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();ev.stopImmediatePropagation();cad3dToggle3DSnap();return;}
  // Precision keys shared with CAD2D.
- var mode={F3:'osnap',F7:'grid',F8:'ortho',F12:'dyn'}[ev.key];
+ var mode={F3:'osnap',F7:'grid',F8:'ortho',F9:'snap',F10:'polar',F12:'dyn'}[ev.key];
  if(mode&&!ev.isComposing&&!ev.altKey&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();ev.stopImmediatePropagation();toggleDraftMode(mode);return;}
  if(ev.key==='Enter'&&['wall','door','window','opening','line','polyline'].includes(placing)&&!ev.target?.closest?.('input,textarea,select,[contenteditable=true]')){
   ev.preventDefault();ev.stopImmediatePropagation();
