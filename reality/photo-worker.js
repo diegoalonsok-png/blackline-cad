@@ -8,5 +8,5 @@ self.onmessage=e=>{const {id,type,d}=e.data;try{const S=self.BlacklineSfM;let ou
  else if(type==='pairs')out=S.candidates(d.feats);
  else if(type==='setup'){rec=d.rec;small=d.small;out=true}
  else if(type==='depth'){out=S.dense(rec,small,{only:d.i,planes:d.planes,radius:d.radius});if(out)tr=[out.F.buffer]}
- else if(type==='fuse'){const q=S.dense(rec,small,{maps:d.maps}),l=S.level(rec,q.pos);out={pos:l.pos,col:new Uint8Array(q.col),cams:rec.cams.map(c=>c&&S.sub(S.mv(l.R,S.mul(S.tmv(c.R,c.t),-1)),l.c))};tr=[out.pos.buffer,out.col.buffer]}
+ else if(type==='fuse'){const q=S.dense(rec,small,{maps:d.maps}),l=S.level(rec,q.pos,d.pitch);out={pos:l.pos,col:new Uint8Array(q.col),cams:rec.cams.map(c=>c&&S.sub(S.mv(l.R,S.mul(S.tmv(c.R,c.t),-1)),l.c))};tr=[out.pos.buffer,out.col.buffer]}
  self.postMessage({id,out},tr)}catch(err){self.postMessage({id,error:String(err&&err.message||err)})}};
