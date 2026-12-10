@@ -20,6 +20,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-107956997",
+    "name": "Die Gartenlaube (1890) b 578 3",
+    "en": "Die Gartenlaube (1890) b 578 3",
+    "author": "",
+    "period": "unknown",
+    "cat": "bedroom",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "various",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADie_Gartenlaube_%281890%29_b_578_3.jpg",
+    "preview": "/assets/plans-archive/v1/commons-107956997-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-107956997.jpg"
+    },
+    "sha256": "88e701722075f4a900422e8d6b586c9133a79ac7016f4a54d00ef8b456828cf4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-1087896",
     "name": "Columbine library fbi diagram",
     "en": "Columbine library fbi diagram",
@@ -120,6 +140,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-119221397",
+    "name": "Floor plan01",
+    "en": "Floor plan01",
+    "author": "",
+    "period": "unknown",
+    "cat": "bedroom",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Bajoga2021",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFloor_plan01.jpg",
+    "preview": "/assets/plans-archive/v1/commons-119221397-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-119221397.jpg"
+    },
+    "sha256": "16136f0af32d0624f69cf15c178e594a01bc20692f9bea14c6810afa86dc1550",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-121264947",
     "name": "Casa Morse-Libby · lámina",
     "en": "Morse-Libby House · drawing sheet",
@@ -177,6 +217,26 @@
       "JPG": "/assets/plans-archive/v1/commons-123061269.jpg"
     },
     "sha256": "5220f9c89fff45d671b83a12f8859d5332f42cbca17e574c9c86df544df221fd",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-125082244",
+    "name": "Floor plan 01",
+    "en": "Floor plan 01",
+    "author": "",
+    "period": "unknown",
+    "cat": "bedroom",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Bajoga2021",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFloor_plan_01.jpg",
+    "preview": "/assets/plans-archive/v1/commons-125082244-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-125082244.jpg"
+    },
+    "sha256": "14e965e54b8d2e9788c967eb4eed8b6dde46866717167f3698c51941aa51a5e1",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -260,6 +320,86 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-15078307",
+    "name": "Fallingwaterfloorplan",
+    "en": "Fallingwaterfloorplan",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Arsenalbubs",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFallingwaterfloorplan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-15078307-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-15078307.jpg"
+    },
+    "sha256": "11cd5a188f891aa7a7842cc89d57f2f02ce057c8d472259e651700191d758bef",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-158973160",
+    "name": "Contract No. 80, High Level Distribution Reservoir, Weston, Olive F. Thornton Residence, photo no. 28, high level distribution reservoir, Weston, Mass., Jul. 20, 1939 - DPLA - 27f0d908fcd0942dbbc5b4f7da842b15",
+    "en": "Contract No. 80, High Level Distribution Reservoir, Weston, Olive F. Thornton Residence, photo no. 28, high level distribution reservoir, Weston, Mass., Jul. 20, 1939 - DPLA - 27f0d908fcd0942dbbc5b4f7da842b15",
+    "author": "",
+    "period": "unknown",
+    "cat": "bedroom",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Massachusetts. Metropolitan District Water Supply Commission, Cushman, Allerton R., 1907-1999",
+    "source": "https://commons.wikimedia.org/wiki/File%3AContract_No._80%2C_High_Level_Distribution_Reservoir%2C_Weston%2C_Olive_F._Thornton_Residence%2C_photo_no._28%2C_high_level_distribution_reservoir%2C_Weston%2C_Mass.%2C_Jul._20%2C_1939_-_DPLA_-_27f0d908fcd0942dbbc5b4f7da842b15.jpg",
+    "preview": "/assets/plans-archive/v1/commons-158973160-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-158973160.jpg"
+    },
+    "sha256": "48b2a29b7be10e3c8760ee32c85973c07fe03ce85e5024bb59dd93026feb6962",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-159419009",
+    "name": "Contract No. 80, High Level Distribution Reservoir, Weston, Olive F. Thornton Residence, photo no. 19, high level distribution reservoir, Weston, Mass., Jul. 19, 1939 - DPLA - 40daa66d90d0fc30225fa0eb0a8ab145",
+    "en": "Contract No. 80, High Level Distribution Reservoir, Weston, Olive F. Thornton Residence, photo no. 19, high level distribution reservoir, Weston, Mass., Jul. 19, 1939 - DPLA - 40daa66d90d0fc30225fa0eb0a8ab145",
+    "author": "",
+    "period": "unknown",
+    "cat": "bedroom",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Massachusetts. Metropolitan District Water Supply Commission, Cushman, Allerton R., 1907-1999",
+    "source": "https://commons.wikimedia.org/wiki/File%3AContract_No._80%2C_High_Level_Distribution_Reservoir%2C_Weston%2C_Olive_F._Thornton_Residence%2C_photo_no._19%2C_high_level_distribution_reservoir%2C_Weston%2C_Mass.%2C_Jul._19%2C_1939_-_DPLA_-_40daa66d90d0fc30225fa0eb0a8ab145.jpg",
+    "preview": "/assets/plans-archive/v1/commons-159419009-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-159419009.jpg"
+    },
+    "sha256": "1994c003dad22110daa511df6e5e46bee035f237ffd8429d24c55f4c52c10a95",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-161291903",
+    "name": "Contract No. 80, High Level Distribution Reservoir, Weston, Olive F. Thornton Residence, photo no. 11, living room, high level distribution reservoir, Weston, Mass., Jul. 19, 1939 - DPLA - c4dc692d53b7618ddd849861fecc5c17",
+    "en": "Contract No. 80, High Level Distribution Reservoir, Weston, Olive F. Thornton Residence, photo no. 11, living room, high level distribution reservoir, Weston, Mass., Jul. 19, 1939 - DPLA - c4dc692d53b7618ddd849861fecc5c17",
+    "author": "",
+    "period": "unknown",
+    "cat": "living",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Massachusetts. Metropolitan District Water Supply Commission, Cushman, Allerton R., 1907-1999",
+    "source": "https://commons.wikimedia.org/wiki/File%3AContract_No._80%2C_High_Level_Distribution_Reservoir%2C_Weston%2C_Olive_F._Thornton_Residence%2C_photo_no._11%2C_living_room%2C_high_level_distribution_reservoir%2C_Weston%2C_Mass.%2C_Jul._19%2C_1939_-_DPLA_-_c4dc692d53b7618ddd849861fecc5c17.jpg",
+    "preview": "/assets/plans-archive/v1/commons-161291903-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-161291903.jpg"
+    },
+    "sha256": "9955003f685f2518629f794cd51168005f441c939dd2ccc3a93a2e069143d986",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-16198337",
     "name": "Iglesia romano-británica de Silchester · planta",
     "en": "Silchester Romano-British church · plan",
@@ -297,6 +437,26 @@
       "JPG": "/assets/plans-archive/v1/commons-16351509.jpg"
     },
     "sha256": "b9a27298f943d694f2b753822477627b195a934cc3efac44fe8e93c5e2dc116b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-170813760",
+    "name": "Contract No. 80, High Level Distribution Reservoir, Weston, Olive F. Thornton Residence, photo no. 10, living room, high level distribution reservoir, Weston, Mass., Jul. 19, 1939 - DPLA - 6ef81f5f5d924c9b8a8a33e2ce088dfe",
+    "en": "Contract No. 80, High Level Distribution Reservoir, Weston, Olive F. Thornton Residence, photo no. 10, living room, high level distribution reservoir, Weston, Mass., Jul. 19, 1939 - DPLA - 6ef81f5f5d924c9b8a8a33e2ce088dfe",
+    "author": "",
+    "period": "unknown",
+    "cat": "living",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Massachusetts. Metropolitan District Water Supply Commission, Cushman, Allerton R., 1907-1999",
+    "source": "https://commons.wikimedia.org/wiki/File%3AContract_No._80%2C_High_Level_Distribution_Reservoir%2C_Weston%2C_Olive_F._Thornton_Residence%2C_photo_no._10%2C_living_room%2C_high_level_distribution_reservoir%2C_Weston%2C_Mass.%2C_Jul._19%2C_1939_-_DPLA_-_6ef81f5f5d924c9b8a8a33e2ce088dfe.jpg",
+    "preview": "/assets/plans-archive/v1/commons-170813760-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-170813760.jpg"
+    },
+    "sha256": "7d26292f786bc267bbf6de9aadce2df09329f88a2b2ce22996f91b615ad11892",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -597,6 +757,26 @@
       "PNG": "/assets/plans-archive/v1/commons-23181186.png"
     },
     "sha256": "abedc1254cc369fbfa57a46fe549c67f146d0263f263b91f3b4cd83dc93653f6",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-24822507",
+    "name": "Glasbausteine von Gustave Falconnier",
+    "en": "Glasbausteine von Gustave Falconnier",
+    "author": "",
+    "period": "unknown",
+    "cat": "construction",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Otto Lueger (1843-1911)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGlasbausteine_von_Gustave_Falconnier.jpg",
+    "preview": "/assets/plans-archive/v1/commons-24822507-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-24822507.jpg"
+    },
+    "sha256": "b0b0691bbdf4382dbb0057f90930812fd693cfc85d49a8ce61f03b43ca16f35d",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1020,6 +1200,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-36316815",
+    "name": "The cafateria servic; layout and plan of kitchen. Wellcome M0003404",
+    "en": "The cafateria servic; layout and plan of kitchen. Wellcome M0003404",
+    "author": "",
+    "period": "unknown",
+    "cat": "kitchen",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/91/d7/2c13ed531dec4a3d1ce5b2a91b64.jpg Gallery: https://wellcomeimages.org/indexplus/image/M0003404.html Wellcome Collection gallery (2018-04-03): https://wellcomecollection.org/works/shzg6u2d CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_cafateria_servic%3B_layout_and_plan_of_kitchen._Wellcome_M0003404.jpg",
+    "preview": "/assets/plans-archive/v1/commons-36316815-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-36316815.jpg"
+    },
+    "sha256": "4c8de4c7a0b407d62a284f11a16367e95156c18a02b1a15ad3b169878e5bb153",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-36466579",
     "name": "Hospital de Beaune · detalles de cubierta",
     "en": "Beaune Hospital · roof details",
@@ -1097,6 +1297,26 @@
       "JPG": "/assets/plans-archive/v1/commons-38447174.jpg"
     },
     "sha256": "506e9a5751ef1655dd6cd14761244696cc823f60c98f2ab9a0db29028d8602db",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-4092593",
+    "name": "BedroomHandDrawnPlan",
+    "en": "BedroomHandDrawnPlan",
+    "author": "",
+    "period": "unknown",
+    "cat": "bedroom",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "CyberThing",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABedroomHandDrawnPlan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-4092593-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-4092593.jpg"
+    },
+    "sha256": "e7c27e7b9ab653104edffea3b9c32e5076039370f810134610923a59007d86dc",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1540,6 +1760,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-67597189",
+    "name": "Floor plan of kitchen and stove room LCCN2006682531",
+    "en": "Floor plan of kitchen and stove room LCCN2006682531",
+    "author": "",
+    "period": "unknown",
+    "cat": "kitchen",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Miscellaneous Items in High Demand, PPOC, Library of Congress",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFloor_plan_of_kitchen_and_stove_room_LCCN2006682531.jpg",
+    "preview": "/assets/plans-archive/v1/commons-67597189-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-67597189.jpg"
+    },
+    "sha256": "3e212655cfcd4cb0de4e90e5f654ad52ede687896a2dbb99586ef351533252b4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-67597236",
+    "name": "Floor plan of upstairs bedroom areas LCCN2006682533",
+    "en": "Floor plan of upstairs bedroom areas LCCN2006682533",
+    "author": "",
+    "period": "unknown",
+    "cat": "bedroom",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Miscellaneous Items in High Demand, PPOC, Library of Congress",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFloor_plan_of_upstairs_bedroom_areas_LCCN2006682533.jpg",
+    "preview": "/assets/plans-archive/v1/commons-67597236-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-67597236.jpg"
+    },
+    "sha256": "e59810836e8ab1aad38f5aecf991bc1afa4977fe5d5af6a1934d2593af9e07a5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-69298017",
     "name": "Casa de campo en ladrillo · proyecto de 1923",
     "en": "Brick Country House · 1923 design",
@@ -1737,6 +1997,26 @@
       "PNG": "/assets/plans-archive/v1/commons-80573853.png"
     },
     "sha256": "acff474da4edab5598c288472466b57c57e8b44b2aa4ba16d0ab9e4705dc6389",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-81733",
+    "name": "Gotic3d2",
+    "en": "Gotic3d2",
+    "author": "",
+    "period": "unknown",
+    "cat": "construction",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGotic3d2.jpg",
+    "preview": "/assets/plans-archive/v1/commons-81733-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-81733.jpg"
+    },
+    "sha256": "6c0d10ef2678a19362822c45e6eda4766c1d913aee9020a5dc146a03f81e106c",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
