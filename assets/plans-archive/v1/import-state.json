@@ -33,7 +33,7 @@
   },
   "category:Floor plans of houses": {
     "continuation": {
-      "gcmcontinue": "file|48555655445249544e494e4720323030302e4a5047|4336420",
+      "gcmcontinue": "file|4c41322d424c49545a2d303132352e4a5047|36672037",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -48,7 +48,7 @@
   },
   "category:Architectural elevations": {
     "continuation": {
-      "gcmcontinue": "file|4ce28099415243484954454354555245204445204c412052454e41495353414e4345202d204649472e2031342e504e47|14524410",
+      "gcmcontinue": "file|4d4559455253204231302053303134392042322e504e47|67649958",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -91,7 +91,7 @@
   },
   "category:Floor plans of hotels": {
     "continuation": {
-      "gcmcontinue": "file|524f4f534556454c5420484f54454c205345434f4e4420424153454d454e5420464c4f4f5220504c414e2e504e47|98925657",
+      "gcmcontinue": "file|535441544c455220484f54454c2042554646414c4f205459504943414c20464c4f4f5220504c414e2e4a5047|32981811",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -130,7 +130,7 @@
   },
   "search:\"floor plan\" \"apartment building\"": {
     "continuation": {
-      "gsroffset": 96,
+      "gsroffset": 108,
       "continue": "gsroffset||"
     },
     "done": false
@@ -141,42 +141,42 @@
   },
   "search:\"floor plan\" \"office building\"": {
     "continuation": {
-      "gsroffset": 96,
+      "gsroffset": 108,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"hospital\" architecture": {
     "continuation": {
-      "gsroffset": 96,
+      "gsroffset": 108,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"school building\"": {
     "continuation": {
-      "gsroffset": 96,
+      "gsroffset": 108,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"museum\" architecture": {
     "continuation": {
-      "gsroffset": 96,
+      "gsroffset": 108,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"library\" architecture": {
     "continuation": {
-      "gsroffset": 96,
+      "gsroffset": 108,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"hotel\" architecture": {
     "continuation": {
-      "gsroffset": 96,
+      "gsroffset": 108,
       "continue": "gsroffset||"
     },
     "done": false
@@ -187,7 +187,7 @@
   },
   "search:\"floor plan\" \"factory\" architecture": {
     "continuation": {
-      "gsroffset": 96,
+      "gsroffset": 108,
       "continue": "gsroffset||"
     },
     "done": false
@@ -202,7 +202,7 @@
   },
   "search:\"floor plan\" \"Frank Lloyd Wright\"": {
     "continuation": {
-      "gsroffset": 96,
+      "gsroffset": 108,
       "continue": "gsroffset||"
     },
     "done": false
@@ -257,7 +257,7 @@
   },
   "search:\"living room\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 72,
+      "gsroffset": 84,
       "continue": "gsroffset||"
     },
     "done": false
@@ -268,21 +268,21 @@
   },
   "search:\"kitchen\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 84,
+      "gsroffset": 96,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"bedroom\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 84,
+      "gsroffset": 96,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"bathroom\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 84,
+      "gsroffset": 96,
       "continue": "gsroffset||"
     },
     "done": false
@@ -329,7 +329,7 @@
   },
   "search:\"Sydney Opera House\" \"section\"": {
     "continuation": {
-      "gsroffset": 84,
+      "gsroffset": 96,
       "continue": "gsroffset||"
     },
     "done": false
@@ -352,14 +352,14 @@
   },
   "search:\"architectural section\" \"house\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"house\" \"cross section\" architecture": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
@@ -373,29 +373,26 @@
     "done": true
   },
   "search:\"school\" \"architectural section\"": {
-    "continuation": {
-      "gsroffset": 48,
-      "continue": "gsroffset||"
-    },
-    "done": false
+    "continuation": {},
+    "done": true
   },
   "search:\"museum\" \"architectural section\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"office building\" \"cross section\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"church\" \"longitudinal section\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
@@ -406,7 +403,7 @@
   },
   "search:\"house\" \"front elevation\" drawing": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
@@ -421,38 +418,35 @@
   },
   "search:\"school\" \"elevation drawing\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"museum\" \"elevation drawing\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"church\" \"elevation drawing\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"railway station\" \"elevation\" drawing": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"Frank Lloyd Wright\" \"section\" drawing": {
-    "continuation": {
-      "gsroffset": 48,
-      "continue": "gsroffset||"
-    },
-    "done": false
+    "continuation": {},
+    "done": true
   },
   "search:\"Le Corbusier\" \"section\" drawing": {
     "continuation": {},
@@ -464,7 +458,7 @@
   },
   "search:\"Palladio\" \"elevation\" drawing": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
@@ -474,11 +468,8 @@
     "done": true
   },
   "search:\"floor plan\" \"duplex\" architecture": {
-    "continuation": {
-      "gsroffset": 48,
-      "continue": "gsroffset||"
-    },
-    "done": false
+    "continuation": {},
+    "done": true
   },
   "search:\"floor plan\" \"courtyard house\"": {
     "continuation": {},
@@ -486,28 +477,28 @@
   },
   "search:\"floor plan\" \"kindergarten\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"theatre\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"restaurant\" architecture": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"university\" architecture": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
@@ -522,21 +513,21 @@
   },
   "search:\"floor plan\" \"town hall\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"art gallery\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"warehouse\" architecture": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false

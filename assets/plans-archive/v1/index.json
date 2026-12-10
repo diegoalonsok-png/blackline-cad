@@ -60,6 +60,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-103262503",
+    "name": "Shang Architectural Section (44053126500)",
+    "en": "Shang Architectural Section (44053126500)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Gary Todd from Xinzheng, China",
+    "source": "https://commons.wikimedia.org/wiki/File%3AShang_Architectural_Section_%2844053126500%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-103262503-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-103262503.jpg"
+    },
+    "sha256": "21db84bda872777af0754b8bfbb561d594d8fb76ddad86e13546aa7c09835fd5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-103266929",
     "name": "Hotel Jamestown mezzanine floor plan",
     "en": "Hotel Jamestown mezzanine floor plan",
@@ -160,6 +180,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-109162100",
+    "name": "Athens Acropolis Museum Marble Architectural Section (27825333293)",
+    "en": "Athens Acropolis Museum Marble Architectural Section (27825333293)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Gary Todd from Xinzheng, China",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAthens_Acropolis_Museum_Marble_Architectural_Section_%2827825333293%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-109162100-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-109162100.jpg"
+    },
+    "sha256": "66256bd7d7c934962394ef836188b837c958bca6cc25c228e60037066b8cdcc4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-109283674",
     "name": "5 rue de la Tour-des-Dames (Paris) - plan",
     "en": "5 rue de la Tour-des-Dames (Paris) - plan",
@@ -197,6 +237,46 @@
       "JPG": "/assets/plans-archive/v1/commons-11183581.jpg"
     },
     "sha256": "6e68f590a0ff69328b418c9f3c388ecbafe16331022e430792f7ab471fc3bcf9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-112594696",
+    "name": "Illus p. 139--Plan 2nd floor of Crispin's House",
+    "en": "Illus p. 139--Plan 2nd floor of Crispin's House",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Hugh Walpole",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIllus_p._139--Plan_2nd_floor_of_Crispin%27s_House.png",
+    "preview": "/assets/plans-archive/v1/commons-112594696-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-112594696.png"
+    },
+    "sha256": "5b965de3b02503d28cd59c9893f43496bd2011d7476f0a8aa64ef170b328a835",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-112594697",
+    "name": "Illus p. 139a--rough plan-elev of Crispin's House",
+    "en": "Illus p. 139a--rough plan-elev of Crispin's House",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Hugh Walpole",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIllus_p._139a--rough_plan-elev_of_Crispin%27s_House.png",
+    "preview": "/assets/plans-archive/v1/commons-112594697-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-112594697.png"
+    },
+    "sha256": "4a678e4caec934b2c55dc1584c57c6a7e6a8d68ef3412c79eb5e885c6fa66a75",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -460,6 +540,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-1172987",
+    "name": "Karczma1 0211",
+    "en": "Karczma1 0211",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKarczma1_0211.JPG",
+    "preview": "/assets/plans-archive/v1/commons-1172987-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-1172987.jpg"
+    },
+    "sha256": "a32a7cde18697c275eaddb6f8d11bdb0961490d361f06db654326b3908d513f2",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-1172995",
+    "name": "Karczma2 0211",
+    "en": "Karczma2 0211",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKarczma2_0211.jpg",
+    "preview": "/assets/plans-archive/v1/commons-1172995-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-1172995.jpg"
+    },
+    "sha256": "c64b8b8f047093d869e96c9abc77d5f5930bf9db31b82146f9d0a0faf2f673c1",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-117718183",
     "name": "Prospetto architettonico 89",
     "en": "Prospetto architettonico 89",
@@ -537,6 +657,26 @@
       "JPG": "/assets/plans-archive/v1/commons-117804929.jpg"
     },
     "sha256": "efcea2ab7326049491cfdcfc3e98ff8b6364bc4b314f09f530470675848da7f0",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-118263497",
+    "name": "Kaki or the house of me",
+    "en": "Kaki or the house of me",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Youneslouhichi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKaki_or_the_house_of_me.jpg",
+    "preview": "/assets/plans-archive/v1/commons-118263497-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-118263497.jpg"
+    },
+    "sha256": "f866182f3b214c8389148ed23fc89277ec1e871ef9e08af25ecdeccb7319e8e0",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -717,6 +857,86 @@
       "JPG": "/assets/plans-archive/v1/commons-12736519.jpg"
     },
     "sha256": "5cc6b35e2805a464d497bbc61f7291c3319de5e85af17280e4f2dc6adda0c6d5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-12739944",
+    "name": "L’Architecture de la Renaissance - Fig. 41",
+    "en": "L’Architecture de la Renaissance - Fig. 41",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Léon Palustre",
+    "source": "https://commons.wikimedia.org/wiki/File%3AL%E2%80%99Architecture_de_la_Renaissance_-_Fig._41.PNG",
+    "preview": "/assets/plans-archive/v1/commons-12739944-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-12739944.png"
+    },
+    "sha256": "95df70adc488825f377d51c882be48f069646e5912bafed531d090fee6c82fbb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-12740078",
+    "name": "L’Architecture de la Renaissance - Fig. 44",
+    "en": "L’Architecture de la Renaissance - Fig. 44",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Léon Palustre",
+    "source": "https://commons.wikimedia.org/wiki/File%3AL%E2%80%99Architecture_de_la_Renaissance_-_Fig._44.PNG",
+    "preview": "/assets/plans-archive/v1/commons-12740078-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-12740078.png"
+    },
+    "sha256": "8ea3ec0d6be4820d19a936391fd15a5538cb93f7c0063cc66e17dbd3e12a73e6",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-12765969",
+    "name": "L’Architecture de la Renaissance - Fig. 93",
+    "en": "L’Architecture de la Renaissance - Fig. 93",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Léon Palustre",
+    "source": "https://commons.wikimedia.org/wiki/File%3AL%E2%80%99Architecture_de_la_Renaissance_-_Fig._93.PNG",
+    "preview": "/assets/plans-archive/v1/commons-12765969-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-12765969.png"
+    },
+    "sha256": "c32ab1fded568756fb8cb6ecf841de6bfca61b2969129220e1d72e1e175a92c2",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-12765982",
+    "name": "L’Architecture de la Renaissance - Fig. 94",
+    "en": "L’Architecture de la Renaissance - Fig. 94",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Léon Palustre",
+    "source": "https://commons.wikimedia.org/wiki/File%3AL%E2%80%99Architecture_de_la_Renaissance_-_Fig._94.PNG",
+    "preview": "/assets/plans-archive/v1/commons-12765982-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-12765982.png"
+    },
+    "sha256": "d0d7988d792d5733a87262a2085b0ba4e3952c85687c0004ad9353f1cb824e4e",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -980,6 +1200,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-1374817",
+    "name": "Berlin Palais Strousberg Grundriss Erdgeschoss coloured",
+    "en": "Berlin Palais Strousberg Grundriss Erdgeschoss coloured",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "August Orth",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABerlin_Palais_Strousberg_Grundriss_Erdgeschoss_coloured.jpg",
+    "preview": "/assets/plans-archive/v1/commons-1374817-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-1374817.jpg"
+    },
+    "sha256": "6666708161c3cc9a1f8409b5728fdd765f0388eefc6857b341515ed071f36730",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-137586419",
+    "name": "Jídelna a její umístění",
+    "en": "Jídelna a její umístění",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Tomáš Fassati",
+    "source": "https://commons.wikimedia.org/wiki/File%3AJ%C3%ADdelna_a_jej%C3%AD_um%C3%ADst%C4%9Bn%C3%AD.jpg",
+    "preview": "/assets/plans-archive/v1/commons-137586419-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-137586419.jpg"
+    },
+    "sha256": "65995cd5791307ec94efd09e86aa577b801a275541dd12699e14e48e63cdcaff",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-141122934",
     "name": "Proyecto de edificio · alzado y planta",
     "en": "Building project · elevation and plan",
@@ -1057,6 +1317,26 @@
       "JPG": "/assets/plans-archive/v1/commons-146750241.jpg"
     },
     "sha256": "e70268cddc80d1cead06de903916fe5837596683d35ac73d4b4538ba553b6c74",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149141634",
+    "name": "Lagos State Model Primary School Nigeria 1971 Designed by Michael Olutusen Onafowokan Elevations Section Drwg 002-1 004",
+    "en": "Lagos State Model Primary School Nigeria 1971 Designed by Michael Olutusen Onafowokan Elevations Section Drwg 002-1 004",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_State_Model_Primary_School_Nigeria_1971_Designed_by_Michael_Olutusen_Onafowokan_Elevations_Section_Drwg_002-1_004.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149141634-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149141634.jpg"
+    },
+    "sha256": "e83b78130ba698ec9fd513a291f738405dce7d0223378c123561062f778f7741",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1177,6 +1457,26 @@
       "JPG": "/assets/plans-archive/v1/commons-149141741.jpg"
     },
     "sha256": "ebfc190274b3d16d5ce5d12b9d8642da9ab3e24f238c7b4b9dc9ac7f887f114a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149141777",
+    "name": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Ground Floor Elevation Section 007",
+    "en": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Ground Floor Elevation Section 007",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_State_Comprehensive_High_Sch_Prelim_Sketches_Nigeria_1971_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Elevation_Section_007.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149141777-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149141777.jpg"
+    },
+    "sha256": "59a068c7790fc28ca24efd80faee7dd684391cb94327c18d19261fc1ffd30058",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1357,6 +1657,66 @@
       "JPG": "/assets/plans-archive/v1/commons-149143111.jpg"
     },
     "sha256": "4b118b0df7c789cfdd1b8d14efb3b2d1922c6d856e7b4172ab8d6a8f8e0abdc6",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149143112",
+    "name": "Lagos New Site Development Scheme Methodist Boys High School Nigeria 1984 Designed by Michael Olutusen Onafowokan West Elevation Class Room Block Drwg06 006",
+    "en": "Lagos New Site Development Scheme Methodist Boys High School Nigeria 1984 Designed by Michael Olutusen Onafowokan West Elevation Class Room Block Drwg06 006",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_New_Site_Development_Scheme_Methodist_Boys_High_School_Nigeria_1984_Designed_by_Michael_Olutusen_Onafowokan_West_Elevation_Class_Room_Block_Drwg06_006.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149143112-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149143112.jpg"
+    },
+    "sha256": "ff542c15a3a8042b6983ef7bafd32825f1f0ffcb68c22396bf9aa00e67f4d8c6",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149159661",
+    "name": "Otapete Ilesha Methodist Church Nigeria Designed by Michael Olutusen Onafowokan Elevations 002",
+    "en": "Otapete Ilesha Methodist Church Nigeria Designed by Michael Olutusen Onafowokan Elevations 002",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOtapete_Ilesha_Methodist_Church_Nigeria_Designed_by_Michael_Olutusen_Onafowokan_Elevations_002.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149159661-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149159661.jpg"
+    },
+    "sha256": "77a1508c8383b1fb2c0ef5852b37c69f0d8b0287405dd168752f2b7d92b41f11",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149162389",
+    "name": "Egba Igbore Abeokuta St Paul Anglican Church Nigeria 1985 Designed by Michael Olutusen Onafowokan Elevations 002",
+    "en": "Egba Igbore Abeokuta St Paul Anglican Church Nigeria 1985 Designed by Michael Olutusen Onafowokan Elevations 002",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AEgba_Igbore_Abeokuta_St_Paul_Anglican_Church_Nigeria_1985_Designed_by_Michael_Olutusen_Onafowokan_Elevations_002.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149162389-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149162389.jpg"
+    },
+    "sha256": "7fae7c0d8a296e7ca461a04daa577128a5a931e90d8c4613e75780a84741a7c7",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1740,6 +2100,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-151705294",
+    "name": "Lagos State Primary Sch Building Plan Nigeria Designed by Michael Olutusen Onafowokan Ground Floor Elevation Section 002",
+    "en": "Lagos State Primary Sch Building Plan Nigeria Designed by Michael Olutusen Onafowokan Ground Floor Elevation Section 002",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_State_Primary_Sch_Building_Plan_Nigeria_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Elevation_Section_002.jpg",
+    "preview": "/assets/plans-archive/v1/commons-151705294-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-151705294.jpg"
+    },
+    "sha256": "4816c532aa20d746326085501d46bd69e508e44ee9f6835ff361a59e7b62dbe6",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-1543611",
     "name": "Ladovsky sketch",
     "en": "Ladovsky sketch",
@@ -1817,6 +2197,26 @@
       "JPG": "/assets/plans-archive/v1/commons-156475162.jpg"
     },
     "sha256": "243af4f037a9fa9375ae2c487d352ffcfd689c57f354354fd57e5153e3a362fa",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-156803101",
+    "name": "Ikeja Local Govt Area Orphanage Full Salvation Church Iju Railway Station Agege Nigeria 1986 Designed by Michael Olutusen Onafowokan Elevations Drwg 07 006",
+    "en": "Ikeja Local Govt Area Orphanage Full Salvation Church Iju Railway Station Agege Nigeria 1986 Designed by Michael Olutusen Onafowokan Elevations Drwg 07 006",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkeja_Local_Govt_Area_Orphanage_Full_Salvation_Church_Iju_Railway_Station_Agege_Nigeria_1986_Designed_by_Michael_Olutusen_Onafowokan_Elevations_Drwg_07_006.jpg",
+    "preview": "/assets/plans-archive/v1/commons-156803101-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-156803101.jpg"
+    },
+    "sha256": "5d05545f457bdb4a2d9d628410998e9bf12fc35af7defba70d7bfdf921680f2b",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2360,6 +2760,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-18794194",
+    "name": "Karel de Bazel 001",
+    "en": "Karel de Bazel 001",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Karel de Bazel",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKarel_de_Bazel_001.jpg",
+    "preview": "/assets/plans-archive/v1/commons-18794194-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-18794194.jpg"
+    },
+    "sha256": "55af9f720c4746bb818b4ddafc3eabf910807af7affc9f61f38e799e2a9a7503",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-188561996",
     "name": "Charles E. Keene House, London, Ontario, front elevation (blueprint), signed Moore and Munro, 1912-1913",
     "en": "Charles E. Keene House, London, Ontario, front elevation (blueprint), signed Moore and Munro, 1912-1913",
@@ -2657,6 +3077,46 @@
       "JPG": "/assets/plans-archive/v1/commons-2158382.jpg"
     },
     "sha256": "938cd70a70acf1e73dc58b317dc707ed3a178cc849719b03191d7b2ad67d1799",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-21714819",
+    "name": "Sporthotel Grundriss Erdgeschoss",
+    "en": "Sporthotel Grundriss Erdgeschoss",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASporthotel_Grundriss_Erdgeschoss.jpg",
+    "preview": "/assets/plans-archive/v1/commons-21714819-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-21714819.jpg"
+    },
+    "sha256": "87358ab30c3a4653e031753a29e4ea931318868f9326c4ecb7d1988ee1db2bcb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-22118747",
+    "name": "Suvretta House Grundriss Erdgeschoss",
+    "en": "Suvretta House Grundriss Erdgeschoss",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Karl Koller",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASuvretta_House_Grundriss_Erdgeschoss.jpg",
+    "preview": "/assets/plans-archive/v1/commons-22118747-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-22118747.jpg"
+    },
+    "sha256": "ff13abab2d5f4c1e4ac11fa889a6250fc7a5f1ee7b7adef32f507ab21b076f5f",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3240,6 +3700,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-3279691",
+    "name": "Mathurin Crucy Bains 1774",
+    "en": "Mathurin Crucy Bains 1774",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Philippe Gaboriau",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMathurin_Crucy_Bains_1774.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3279691-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3279691.jpg"
+    },
+    "sha256": "d24e884c4b727aa0a34ab4705cbf18b5d2e52688af10a9dead515f7f563f72ca",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-32981812",
     "name": "Hotel Pennsylvania typical floor plan",
     "en": "Hotel Pennsylvania typical floor plan",
@@ -3317,6 +3797,26 @@
       "JPG": "/assets/plans-archive/v1/commons-3509609.jpg"
     },
     "sha256": "c0bf192b5ba531272c1e7759c8a04b0d6d4bdfa7f107a582931c9bea4a3af760",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3536374",
+    "name": "Irvington Nuits floorplan",
+    "en": "Irvington Nuits floorplan",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "A.A. Turner",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIrvington_Nuits_floorplan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3536374-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3536374.jpg"
+    },
+    "sha256": "2620994df565db9562bee19104b926093484e4e88fb4ada47bc6b4faad0b92cf",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3740,6 +4240,66 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-3774485",
+    "name": "Casa Cogollo · corte (Bertotti Scamozzi, 1776)",
+    "en": "Casa Cogollo · section (Bertotti Scamozzi, 1776)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACasa_Cogollo_Palladio_sezione_Bertotti_Scamozzi_1776.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3774485-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3774485.jpg"
+    },
+    "sha256": "8d8cc3b02ae5b5b2836edc556d00398c548567a6030e69225fc77879da3c1411",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3817350",
+    "name": "Villa Cornaro · planta (Bertotti Scamozzi, 1781)",
+    "en": "Villa Cornaro · plan (Bertotti Scamozzi, 1781)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Cornaro_pianta_Bertotti_Scamozzi_1781.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3817350-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3817350.jpg"
+    },
+    "sha256": "5c98bfa2f3ba0e845eb92b49785247a559d47a54e000377111e1c0144f24bbad",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3817351",
+    "name": "Villa Cornaro · corte (Bertotti Scamozzi, 1781)",
+    "en": "Villa Cornaro · section (Bertotti Scamozzi, 1781)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Cornaro_sezione_Bertotti_Scamozzi_1781.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3817351-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3817351.jpg"
+    },
+    "sha256": "36dad146b12e8535cfe42e57dc17739ba180e2b57d600c72f81eeebfdc793ee2",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-3829265",
     "name": "Villa Saraceno pianta Bertotti Scamozzi 1778",
     "en": "Villa Saraceno pianta Bertotti Scamozzi 1778",
@@ -3757,6 +4317,26 @@
       "JPG": "/assets/plans-archive/v1/commons-3829265.jpg"
     },
     "sha256": "4a298ee021cc5b89c7d131215db7647fa28a88c28bd05cef3aa67daea9ece072",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3829266",
+    "name": "Villa Saraceno · corte (Bertotti Scamozzi, 1778)",
+    "en": "Villa Saraceno · section (Bertotti Scamozzi, 1778)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Saraceno_sezione_Bertotti_Scamozzi_1778.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3829266-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3829266.jpg"
+    },
+    "sha256": "0178ba4d43c8210a362b4bb9309ab3401cbe998e19133a9f7b058ddcf2ac0999",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3820,6 +4400,206 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-3863459",
+    "name": "Villa Barbaro · planta (Bertotti Scamozzi, 1781)",
+    "en": "Villa Barbaro · plan (Bertotti Scamozzi, 1781)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Barbaro_Maser_pianta_Bertotti_Scamozzi_1781.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3863459-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3863459.jpg"
+    },
+    "sha256": "b805cafb0b1302348f75b7d5a185a7819c7bccf2c8cd5afcb1efdc46ee5607a8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3863460",
+    "name": "Villa Barbaro · corte (Bertotti Scamozzi, 1781)",
+    "en": "Villa Barbaro · section (Bertotti Scamozzi, 1781)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Barbaro_Maser_sezione_Bertotti_Scamozzi_1781.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3863460-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3863460.jpg"
+    },
+    "sha256": "ef27563655821179bce5d0ac188c668cf6f53a85fa63bc883ff986ebfbf62368",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-38678015",
+    "name": "Ritz London floor plan",
+    "en": "Ritz London floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "The Architectural Record Company, New York",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARitz_London_floor_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-38678015-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-38678015.jpg"
+    },
+    "sha256": "a3211502265993f5cfd9cb675bea5d8e8140d7eccc1446bdc44061c053021c1e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3872693",
+    "name": "Villa Emo · planta (Bertotti Scamozzi, 1781)",
+    "en": "Villa Emo · plan (Bertotti Scamozzi, 1781)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Emo_pianta_Bertotti_Scamozzi_1781.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3872693-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3872693.jpg"
+    },
+    "sha256": "a3e68d95b5120908e98185ddb1777d6fc81078576bfaf9ddf90044736b6fc047",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3872695",
+    "name": "Villa Emo · corte (Bertotti Scamozzi, 1781)",
+    "en": "Villa Emo · section (Bertotti Scamozzi, 1781)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Emo_sezione_prospetto_Bertotti_Scamozzi_1781.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3872695-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3872695.jpg"
+    },
+    "sha256": "f28eb8f043c633556bdfd18a962c2919190603751e63c01289e1d841e068b178",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3946473",
+    "name": "Villa Foscari · planta (Bertotti Scamozzi, 1781)",
+    "en": "Villa Foscari · plan (Bertotti Scamozzi, 1781)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Foscari_Malcontenta_pianta_Bertotti_Scamozzi_1781.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3946473-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3946473.jpg"
+    },
+    "sha256": "ee04516aa2402f761fc2907fb1998eaabfa116e7fce8725571788cb6cb06d701",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3946474",
+    "name": "Villa Foscari · corte (Bertotti Scamozzi, 1781)",
+    "en": "Villa Foscari · section (Bertotti Scamozzi, 1781)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Foscari_Malcontenta_sezione_Bertotti_Scamozzi_1781.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3946474-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3946474.jpg"
+    },
+    "sha256": "35a9dd0f901ec9e804eba303c6eec98f0115ac946ee95ca9a78acd695d0967b2",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3952883",
+    "name": "Villa Rotonda · planta (Bertotti Scamozzi, 1778)",
+    "en": "Villa Rotonda · plan (Bertotti Scamozzi, 1778)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Rotonda_pianta_Bertotti_Scamozzi_1778.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3952883-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3952883.jpg"
+    },
+    "sha256": "8b5e61078a932f263a4ad53192e2c9c6f08fa6deb50ab062be8e1f1ca92f45ac",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3952884",
+    "name": "Villa Rotonda · corte (Bertotti Scamozzi, 1778)",
+    "en": "Villa Rotonda · section (Bertotti Scamozzi, 1778)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Rotonda_sezione_Bertotti_Scamozzi_1778.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3952884-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3952884.jpg"
+    },
+    "sha256": "a3758ed3b971e07dbce9e4ccbd3081bec6d680ce3c69498d6273dc341abbbde5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3961478",
+    "name": "Villa Godi · planta (Bertotti Scamozzi, 1778)",
+    "en": "Villa Godi · plan (Bertotti Scamozzi, 1778)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Godi_pianta_Bertotti_Scamozzi_1778.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3961478-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3961478.jpg"
+    },
+    "sha256": "5908a5039d0e5fc3b1ec3febeb9d7ad9ce4c6b8c4bfff39a4b54bd5e733b140d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-40179948",
     "name": "How to Build $700 Summer Cottage (1904)",
     "en": "How to Build $700 Summer Cottage (1904)",
@@ -3880,6 +4660,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-41435512",
+    "name": "J W Keith house (summer cottage - floor plans)",
+    "en": "J W Keith house (summer cottage - floor plans)",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "JW Keith Company, of Minneapolis, Minnesota",
+    "source": "https://commons.wikimedia.org/wiki/File%3AJ_W_Keith_house_%28summer_cottage_-_floor_plans%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-41435512-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-41435512.jpg"
+    },
+    "sha256": "e719002d9ec633b45aad5e4b0262b0106bc52df4ee31190c9bcc32ab9a0fdbf8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-4147350",
     "name": "Vermeys Hospital Utrecht NL 0",
     "en": "Vermeys Hospital Utrecht NL 0",
@@ -3897,6 +4697,26 @@
       "JPG": "/assets/plans-archive/v1/commons-4147350.jpg"
     },
     "sha256": "4e5062ba13cd2d1d2a0e83a02fd90492ea4c8a890294f2bd86bdf8dda912e06c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-4217876",
+    "name": "Ill 104",
+    "en": "Ill 104",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Henry Roberts (1803-1876)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIll_104.jpg",
+    "preview": "/assets/plans-archive/v1/commons-4217876-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-4217876.jpg"
+    },
+    "sha256": "be0e879e8d12bfed2dd26cc078340167de822454b1d70001930e70cab7f78428",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3937,6 +4757,26 @@
       "JPG": "/assets/plans-archive/v1/commons-4281900.jpg"
     },
     "sha256": "0179fb7a639b33806e05aee5d71977347c6af89279d625506dda6eaa9cd7aa94",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-4336420",
+    "name": "Huvudritning 2000",
+    "en": "Huvudritning 2000",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Holger.Ellgaard",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHuvudritning_2000.jpg",
+    "preview": "/assets/plans-archive/v1/commons-4336420-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-4336420.jpg"
+    },
+    "sha256": "73d154d83480ea8f4c36aba4675bc1dd008735565ba0b64df42bba39135ff325",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -4017,6 +4857,106 @@
       "JPG": "/assets/plans-archive/v1/commons-4397021.jpg"
     },
     "sha256": "313b9cfa85a6f5f1a3d0127d112f65bb487f43b88f25428a4818e7dd3c8595c4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-44229223",
+    "name": "Javanese nobility house compound",
+    "en": "Javanese nobility house compound",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Rochelimit",
+    "source": "https://commons.wikimedia.org/wiki/File%3AJavanese_nobility_house_compound.jpg",
+    "preview": "/assets/plans-archive/v1/commons-44229223-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-44229223.jpg"
+    },
+    "sha256": "575a6ac6db445e2966174813bc28c813e96144ad40176005bbf15efc64e7ab3a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-45086423",
+    "name": "Kauffman floor plan 1",
+    "en": "Kauffman floor plan 1",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Thepunalsorises",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKauffman_floor_plan_1.jpg",
+    "preview": "/assets/plans-archive/v1/commons-45086423-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-45086423.jpg"
+    },
+    "sha256": "09e45798129e670e8e99df4b8156c83da12603ef23701d283f3d0731ad8086af",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-45086447",
+    "name": "Kauffman floor plan 2",
+    "en": "Kauffman floor plan 2",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Thepunalsorises",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKauffman_floor_plan_2.jpg",
+    "preview": "/assets/plans-archive/v1/commons-45086447-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-45086447.jpg"
+    },
+    "sha256": "5d4fc8ada32aa01b4e5f2dddf150dda673b815994e410fd296bac2901c23ba83",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-45920351",
+    "name": "Ambassador Hotel floor plan 1",
+    "en": "Ambassador Hotel floor plan 1",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "W. T. Comstock Company, New York",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAmbassador_Hotel_floor_plan_1.jpg",
+    "preview": "/assets/plans-archive/v1/commons-45920351-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-45920351.jpg"
+    },
+    "sha256": "0df3ee2ea06f07e45b60de2f03ceeeb452278b18e2c023e52cb4771ca7e94fe7",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-45920372",
+    "name": "Ambassador Hotel floor plan 2",
+    "en": "Ambassador Hotel floor plan 2",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "W. T. Comstock Company, New York",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAmbassador_Hotel_floor_plan_2.jpg",
+    "preview": "/assets/plans-archive/v1/commons-45920372-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-45920372.jpg"
+    },
+    "sha256": "02e2c6ffa3669a494455d1500b29fdc5fd342e723782840031c9335e189811ea",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -4177,6 +5117,26 @@
       "JPG": "/assets/plans-archive/v1/commons-48278459.jpg"
     },
     "sha256": "ed31ad50a4776a7479033142b3d6cab1b8d18489a055162e4cfbae3e6bb269e1",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-48309444",
+    "name": "Church at Dana Longitudinal section Columns in nave - Texier Charles - 1864",
+    "en": "Church at Dana Longitudinal section Columns in nave - Texier Charles - 1864",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Félix Marie Charles Texier",
+    "source": "https://commons.wikimedia.org/wiki/File%3AChurch_at_Dana_Longitudinal_section_Columns_in_nave_-_Texier_Charles_-_1864.jpg",
+    "preview": "/assets/plans-archive/v1/commons-48309444-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-48309444.jpg"
+    },
+    "sha256": "2b6653ad2e010b2eb883b9d9e47c6eb83be203db02cc50313124dd58893ddbc3",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -4380,6 +5340,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-57093035",
+    "name": "Kämpingebacken 3 rok",
+    "en": "Kämpingebacken 3 rok",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Holger.Ellgaard",
+    "source": "https://commons.wikimedia.org/wiki/File%3AK%C3%A4mpingebacken_3_rok.jpg",
+    "preview": "/assets/plans-archive/v1/commons-57093035-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-57093035.jpg"
+    },
+    "sha256": "1adf4bf1004d584b3cac34ab371347abee5a575be3546864150fe72051ba8550",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-57685946",
     "name": "Basílica de San Pedro · planta",
     "en": "St Peter's Basilica · plan",
@@ -4557,6 +5537,46 @@
       "JPG": "/assets/plans-archive/v1/commons-6379150.jpg"
     },
     "sha256": "300a0e6993bcab45345c6494868f75224bc1436a0db29574e1ff9b785d660820",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-6379179",
+    "name": "K-beauvais-plan-1",
+    "en": "K-beauvais-plan-1",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "J. Marot",
+    "source": "https://commons.wikimedia.org/wiki/File%3AK-beauvais-plan-1.jpg",
+    "preview": "/assets/plans-archive/v1/commons-6379179-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-6379179.jpg"
+    },
+    "sha256": "910d2934fb9c037940fd189b3327dcfd4a7e32f9407ffbe2fadf56ebf2442e92",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-6379187",
+    "name": "K-beauvais-plan-2",
+    "en": "K-beauvais-plan-2",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "J. Marot",
+    "source": "https://commons.wikimedia.org/wiki/File%3AK-beauvais-plan-2.jpg",
+    "preview": "/assets/plans-archive/v1/commons-6379187-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-6379187.jpg"
+    },
+    "sha256": "2296899c780fa506b3d7767d936e3e98ec4cd831948c3e8c57bdafc00d314d98",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -4740,6 +5760,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-64367861",
+    "name": "Photograph, Photograph of a Floor Plan for an Apartment Building Designed by Hector Guimard (No. 7), 1911 (CH 18387429-2)",
+    "en": "Photograph, Photograph of a Floor Plan for an Apartment Building Designed by Hector Guimard (No. 7), 1911 (CH 18387429-2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "apartment",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3APhotograph%2C_Photograph_of_a_Floor_Plan_for_an_Apartment_Building_Designed_by_Hector_Guimard_%28No._7%29%2C_1911_%28CH_18387429-2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64367861-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64367861.jpg"
+    },
+    "sha256": "3d4eb4bac6bd844774c2da4d38303ad7ee0b3d3d9b7479d88411ed2b6b72af51",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-64396344",
     "name": "Drawing, Front Elevation of a House for Mr. John Gregory, 1807–10 (CH 18609669)",
     "en": "Drawing, Front Elevation of a House for Mr. John Gregory, 1807–10 (CH 18609669)",
@@ -4777,6 +5817,46 @@
       "JPG": "/assets/plans-archive/v1/commons-64402597.jpg"
     },
     "sha256": "d258c8e3c5fd7f352e98f5529a946435669590cfb4b86f204bb28973f5830e94",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64501918",
+    "name": "Drawing, Plan and Elevation of Two Family House (Type No. 4), ca. 1921 (CH 18385011)",
+    "en": "Drawing, Plan and Elevation of Two Family House (Type No. 4), ca. 1921 (CH 18385011)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Plan_and_Elevation_of_Two_Family_House_%28Type_No._4%29%2C_ca._1921_%28CH_18385011%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64501918-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64501918.jpg"
+    },
+    "sha256": "429c031b0f1267897d0e7bab703000a00442970fa30957b4ee0b858d7edfcf2d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64501924",
+    "name": "Drawing, Plan and Elevation of Two Family House (Type No. 4), ca. 1921 (CH 18385011-2)",
+    "en": "Drawing, Plan and Elevation of Two Family House (Type No. 4), ca. 1921 (CH 18385011-2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Plan_and_Elevation_of_Two_Family_House_%28Type_No._4%29%2C_ca._1921_%28CH_18385011-2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64501924-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64501924.jpg"
+    },
+    "sha256": "d09c42d2ea46bf0e71ce9944ef3d4fed22326cfe20336e8c56e7890f9ae862f6",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -4937,6 +6017,26 @@
       "JPG": "/assets/plans-archive/v1/commons-64736014.jpg"
     },
     "sha256": "383da2c277d82f947569250d0ec2f6cfee25c6e016c4a614f1458447cb3be45c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64736017",
+    "name": "Photograph, Photograph of a Floor Plan of an Apartment Building Designed by Hector Guimard (No. 6), 1911 (CH 18387427-2)",
+    "en": "Photograph, Photograph of a Floor Plan of an Apartment Building Designed by Hector Guimard (No. 6), 1911 (CH 18387427-2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "apartment",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3APhotograph%2C_Photograph_of_a_Floor_Plan_of_an_Apartment_Building_Designed_by_Hector_Guimard_%28No._6%29%2C_1911_%28CH_18387427-2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64736017-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64736017.jpg"
+    },
+    "sha256": "ea73b5c9db61a88452d591bd900ac3c7877393c63b3f659126bf8a78b10b6716",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5357,6 +6457,26 @@
       "JPG": "/assets/plans-archive/v1/commons-70936217.jpg"
     },
     "sha256": "df8f155b39bca94fe46d3fe64d03e26a1acaed752bda7d4d3f8256c3366406e8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-7187534",
+    "name": "Kök 1968a",
+    "en": "Kök 1968a",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Holger.Ellgaard",
+    "source": "https://commons.wikimedia.org/wiki/File%3AK%C3%B6k_1968a.jpg",
+    "preview": "/assets/plans-archive/v1/commons-7187534-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-7187534.jpg"
+    },
+    "sha256": "83c4cfbe1c581b2498b0e1fe698b13e4471a2fa1eb6a4f8f95af296871eb246c",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5800,6 +6920,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-80143602",
+    "name": "File-20313.BL-Orange, NJ--Center Street Bridge -1916- (74ab602f-965f-46f9-a5c8-dcb6add4d642)",
+    "en": "File-20313.BL-Orange, NJ--Center Street Bridge -1916- (74ab602f-965f-46f9-a5c8-dcb6add4d642)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFile-20313.BL-Orange%2C_NJ--Center_Street_Bridge_-1916-_%2874ab602f-965f-46f9-a5c8-dcb6add4d642%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-80143602-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-80143602.jpg"
+    },
+    "sha256": "5ca7af6e53b6bbc7617d85be960c4d9a27a1fc421a8cd3c16ff18db3909d85a4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-80146184",
     "name": "File-20365.BL-Short Hills, NJ--Bridge no. 17.60 over private road -1923- (9074e370-9fab-4c5d-9e46-2d23a3fb774c)",
     "en": "File-20365.BL-Short Hills, NJ--Bridge no. 17.60 over private road -1923- (9074e370-9fab-4c5d-9e46-2d23a3fb774c)",
@@ -5960,6 +7100,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-80640444",
+    "name": "Kitchen Wing to Hospital - NARA - 140696306",
+    "en": "Kitchen Wing to Hospital - NARA - 140696306",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author or not provided",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKitchen_Wing_to_Hospital_-_NARA_-_140696306.jpg",
+    "preview": "/assets/plans-archive/v1/commons-80640444-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-80640444.jpg"
+    },
+    "sha256": "2fe489f48d611192eea7c877b5ad45cd1c2da27ff453b322c0ae7f401eb1485a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-80976731",
+    "name": "New Amsterdam Theatre first floor plan",
+    "en": "New Amsterdam Theatre first floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "public",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architects: Herts and Tallant (Henry Beaumont Herts)",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANew_Amsterdam_Theatre_first_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-80976731-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-80976731.png"
+    },
+    "sha256": "cbf4c97368467b1e0c197d26be0c5f7a59d2e35485af24f35e14f234ead3c896",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-81474426",
     "name": "Havana central railway station floor plan",
     "en": "Havana central railway station floor plan",
@@ -5977,6 +7157,26 @@
       "PNG": "/assets/plans-archive/v1/commons-81474426.png"
     },
     "sha256": "c1f300e7bbe4000496ab37775f68f5c53854c66e79e12451c4a7368560d85856",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-81526617",
+    "name": "File-20215.BL-Linwood, NY -1.78 miles west---Unit slab bridges no. 338.73 and no. 347.09 -1918- (82356c9f-47ff-4f88-9a78-7d464e257bb8)",
+    "en": "File-20215.BL-Linwood, NY -1.78 miles west---Unit slab bridges no. 338.73 and no. 347.09 -1918- (82356c9f-47ff-4f88-9a78-7d464e257bb8)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFile-20215.BL-Linwood%2C_NY_-1.78_miles_west---Unit_slab_bridges_no._338.73_and_no._347.09_-1918-_%2882356c9f-47ff-4f88-9a78-7d464e257bb8%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-81526617-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-81526617.jpg"
+    },
+    "sha256": "d6f769dfbd800da193e12982c543ae2427bd764a18140069497ebe5ddf8c904f",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -6017,6 +7217,26 @@
       "JPG": "/assets/plans-archive/v1/commons-81529192.jpg"
     },
     "sha256": "849d890c87684d3ce5f793a5e1ef5ba1f138b4ec3124d81f972a7be0acfebd38",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-81529503",
+    "name": "File-20287.BL-Morris Plains, NJ--Overhead arch bridge at Hanover Avenue -1915- (f2d75ac8-b020-4a42-bcd0-55069e8e0ab6)",
+    "en": "File-20287.BL-Morris Plains, NJ--Overhead arch bridge at Hanover Avenue -1915- (f2d75ac8-b020-4a42-bcd0-55069e8e0ab6)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFile-20287.BL-Morris_Plains%2C_NJ--Overhead_arch_bridge_at_Hanover_Avenue_-1915-_%28f2d75ac8-b020-4a42-bcd0-55069e8e0ab6%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-81529503-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-81529503.jpg"
+    },
+    "sha256": "bc108b23d05b66cc0761e3e8cc2d4e47e8d70454d3f737b6dfe2b6d5c130b907",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -6240,6 +7460,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-89711682",
+    "name": "William Morrison Residence, Rear Elevation and Front Elevation, architectural drawing, 1906 - DPLA - ea2dd6fb1b372991256be06ad50c194c",
+    "en": "William Morrison Residence, Rear Elevation and Front Elevation, architectural drawing, 1906 - DPLA - ea2dd6fb1b372991256be06ad50c194c",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "George S. Mills, Architect (Toledo, Ohio)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWilliam_Morrison_Residence%2C_Rear_Elevation_and_Front_Elevation%2C_architectural_drawing%2C_1906_-_DPLA_-_ea2dd6fb1b372991256be06ad50c194c.jpg",
+    "preview": "/assets/plans-archive/v1/commons-89711682-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-89711682.jpg"
+    },
+    "sha256": "3b35e9b80f6a79203c74465eb0e719e57f5c566cbea800a3eb96b743e223fdf1",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-89770935",
+    "name": "William Morrison Residence, Detail of Ornamental Grating, architectural drawing, 1906 - DPLA - 7798f3659479f64378183e6ed3e02b8e",
+    "en": "William Morrison Residence, Detail of Ornamental Grating, architectural drawing, 1906 - DPLA - 7798f3659479f64378183e6ed3e02b8e",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "The Toledo Wire & Iron Works (Toledo, Ohio)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWilliam_Morrison_Residence%2C_Detail_of_Ornamental_Grating%2C_architectural_drawing%2C_1906_-_DPLA_-_7798f3659479f64378183e6ed3e02b8e.jpg",
+    "preview": "/assets/plans-archive/v1/commons-89770935-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-89770935.jpg"
+    },
+    "sha256": "ca1bd4d8477e8cf1097d1d242751d08f2d3b60d1a27cc6189be1deaa0417ec15",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-90118944",
     "name": "Chartres · planta",
     "en": "Chartres Cathedral · plan",
@@ -6257,6 +7517,26 @@
       "JPG": "/assets/plans-archive/v1/commons-90118944.jpg"
     },
     "sha256": "d5d5b421297099d828e8e1350d0e0c8ea9a5a5023bca7f5eebaea0606cec0508",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-90229353",
+    "name": "William Morrison Residence, Rear Elevation and Front Elevation, architectural drawing, 1906 - DPLA - 31621a2aaa015879ac96391713199610",
+    "en": "William Morrison Residence, Rear Elevation and Front Elevation, architectural drawing, 1906 - DPLA - 31621a2aaa015879ac96391713199610",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "George S. Mills, Architect (Toledo, Ohio)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWilliam_Morrison_Residence%2C_Rear_Elevation_and_Front_Elevation%2C_architectural_drawing%2C_1906_-_DPLA_-_31621a2aaa015879ac96391713199610.jpg",
+    "preview": "/assets/plans-archive/v1/commons-90229353-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-90229353.jpg"
+    },
+    "sha256": "67235854ab6022cdcf68fcf6feb27bd32a8450070b033dfbcd3c25f657affb48",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -6357,6 +7637,26 @@
       "PNG": "/assets/plans-archive/v1/commons-92501821.png"
     },
     "sha256": "4d1b1675b4a4050b37cb045d7fef24a3a47b6dd43c035151e56f7ffc41d1e3d5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-93168987",
+    "name": "William Morrison Residence, Rear Elevation and Front Elevation, architectural drawing, 1906 - DPLA - 31621a2aaa015879ac96391713199610 (cropped)",
+    "en": "William Morrison Residence, Rear Elevation and Front Elevation, architectural drawing, 1906 - DPLA - 31621a2aaa015879ac96391713199610 (cropped)",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "George S. Mills, Architect (Toledo, Ohio)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWilliam_Morrison_Residence%2C_Rear_Elevation_and_Front_Elevation%2C_architectural_drawing%2C_1906_-_DPLA_-_31621a2aaa015879ac96391713199610_%28cropped%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-93168987-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-93168987.jpg"
+    },
+    "sha256": "e36518624ad235eda2dc79c4832681f5ad11e61fc94523f5a4f2a1398941d8de",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -6657,6 +7957,26 @@
       "JPG": "/assets/plans-archive/v1/commons-9907557.jpg"
     },
     "sha256": "0890c9bce31c0e878a49d802bf5653bda2d5494fd94e8663096c7dacfa5e2630",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-99585858",
+    "name": "Fes marinid house by Alfred Bel (1919) from Golvin et al - facade and floor plan",
+    "en": "Fes marinid house by Alfred Bel (1919) from Golvin et al - facade and floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Alfred Bel (1873–1945)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFes_marinid_house_by_Alfred_Bel_%281919%29_from_Golvin_et_al_-_facade_and_floor_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-99585858-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-99585858.jpg"
+    },
+    "sha256": "f9209f7515ebb649a74e5b8d815f694d218c3443337a9119c886b1209c85fef2",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
