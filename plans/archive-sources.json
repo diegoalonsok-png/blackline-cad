@@ -1,6 +1,60 @@
 {
   "named": [
     [
+      "George Kinnear plan.png",
+      "Casa George Kinnear · planta de 1888",
+      "George Kinnear House · 1888 plan",
+      "Kirby and Randall",
+      "nineteenth",
+      "house",
+      "floor"
+    ],
+    [
+      "Floor plan1.jpg",
+      "Vivienda · planta de distribución",
+      "House · floor plan",
+      "",
+      "contemporary",
+      "house",
+      "floor"
+    ],
+    [
+      "Floor plan and elevation of a classical style house LCCN2004682217.jpg",
+      "Vivienda clásica · planta y fachada",
+      "Classical-style house · plan and elevation",
+      "",
+      "unknown",
+      "house",
+      "sheet"
+    ],
+    [
+      "Drawing, Alternate Scheme for Ground Floor Plan of a Country House, ca. 1781 (CH 18449353-2).jpg",
+      "Casa de campo · proyecto de planta de 1781",
+      "Country house · alternative ground floor scheme, 1781",
+      "",
+      "neoclassical",
+      "house",
+      "floor"
+    ],
+    [
+      "Plan of Alhambra.jpg",
+      "Alhambra de Granada · planta histórica",
+      "Alhambra of Granada · historical plan",
+      "",
+      "unknown",
+      "monument",
+      "floor"
+    ],
+    [
+      "StateLibQld 2 228954 Drawing and floor plan of house design no.172 from the Queensland Housing Commission, 1950.jpg",
+      "Vivienda Queensland · modelo 172 (1950)",
+      "Queensland Housing Commission · house design 172 (1950)",
+      "Queensland Housing Commission",
+      "modern",
+      "house",
+      "sheet"
+    ],
+    [
       "Plantas esc 1.100..jpg",
       "Villa La Roche · plantas a escala 1:100 (redibujo)",
       "Villa La Roche · 1:100 plans (redrawing)",
@@ -1335,6 +1389,12 @@
   ],
   "collections": [
     [
+      "Floor plans of Alhambra",
+      "unknown",
+      "monument",
+      "floor"
+    ],
+    [
       "Floor plans of ancient Greek temples",
       "greek",
       "temple",
@@ -1558,6 +1618,102 @@
     ]
   ],
   "searches": [
+    [
+      "\"Alhambra\" \"floor plan\"",
+      "unknown",
+      "monument",
+      "floor"
+    ],
+    [
+      "\"Alhambra\" \"section\" drawing",
+      "unknown",
+      "monument",
+      "section"
+    ],
+    [
+      "\"mosque\" \"ground plan\"",
+      "unknown",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Japanese house\" \"floor plan\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Chinese courtyard house\" \"plan\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Indian temple\" \"ground plan\"",
+      "unknown",
+      "temple",
+      "floor"
+    ],
+    [
+      "\"Mayan temple\" \"plan\"",
+      "unknown",
+      "temple",
+      "floor"
+    ],
+    [
+      "\"row house\" \"floor plan\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"bungalow\" \"floor plan\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"accessible housing\" \"floor plan\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"small house\" \"floor plan\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"house\" \"floor plan\" \"100 m²\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"house\" \"floor plan\" \"125 m²\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"house\" \"floor plan\" \"250 m²\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"market hall\" \"floor plan\"",
+      "unknown",
+      "commercial",
+      "floor"
+    ],
+    [
+      "\"community center\" \"floor plan\"",
+      "unknown",
+      "public",
+      "floor"
+    ],
     [
       "\"house\" \"floor plan\" filetype:pdf",
       "unknown",
