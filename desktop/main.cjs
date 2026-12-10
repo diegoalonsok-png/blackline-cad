@@ -17,6 +17,8 @@ function createWindow() {
     if (!isMainFrame || code === -3) return;
     win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<meta charset="utf-8"><body style="margin:0;height:100vh;display:grid;place-content:center;text-align:center;background:#0c1216;color:#edf1f5;font:18px system-ui"><h1>CAD2D3D BIM</h1><p>Sin conexión a Internet. / No Internet connection.</p><p><a style="color:#8fd0ff" href="' + ORIGIN + '">Reintentar / Retry</a></p>')).catch(console.error);
   });
+  // Interfaz un 4 % más chica que el tamaño del navegador (pedido del usuario); nítida porque la escala es nativa.
+  win.webContents.on('did-finish-load', () => { if (win.webContents.getZoomFactor() === 1) win.webContents.setZoomFactor(0.96); });
   win.loadURL(ORIGIN).catch(console.error);
 }
 app.whenReady().then(() => {
