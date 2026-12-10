@@ -321,6 +321,238 @@
       "prefixes": [
         "Carpenters' Hall"
       ]
+    },
+    {
+      "id": "acropolis",
+      "es": "Acrópolis de Atenas",
+      "en": "Acropolis of Athens",
+      "authors": [],
+      "period": "greek",
+      "cat": "monument",
+      "place": "Atenas, Grecia",
+      "prefixes": [
+        "Acrópolis de Atenas"
+      ],
+      "files": []
+    },
+    {
+      "id": "jacobins",
+      "es": "Iglesia de los Jacobinos de Toulouse",
+      "en": "Church of the Jacobins",
+      "authors": [],
+      "period": "gothic",
+      "cat": "religious",
+      "place": "Toulouse, Francia",
+      "prefixes": [
+        "Iglesia de los Jacobinos de Toulouse"
+      ],
+      "files": []
+    },
+    {
+      "id": "notre-dame",
+      "es": "Notre-Dame de París",
+      "en": "Notre-Dame de Paris",
+      "authors": [],
+      "period": "gothic",
+      "cat": "religious",
+      "place": "París, Francia",
+      "prefixes": [
+        "Notre-Dame de París"
+      ],
+      "files": []
+    },
+    {
+      "id": "st-pauls",
+      "es": "Catedral de San Pablo",
+      "en": "St Paul's Cathedral",
+      "authors": [
+        "Christopher Wren"
+      ],
+      "period": "baroque",
+      "cat": "religious",
+      "place": "Londres, Reino Unido",
+      "prefixes": [
+        "Catedral de San Pablo"
+      ],
+      "files": []
+    },
+    {
+      "id": "villa-saraceno",
+      "es": "Villa Saraceno",
+      "en": "Villa Saraceno",
+      "authors": [
+        "Andrea Palladio"
+      ],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Agugliaro, Italia",
+      "prefixes": [
+        "Villa Saraceno"
+      ],
+      "files": []
+    },
+    {
+      "id": "villa-gazzotti",
+      "es": "Villa Gazzotti",
+      "en": "Villa Gazzotti",
+      "authors": [
+        "Andrea Palladio"
+      ],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Vicenza, Italia",
+      "prefixes": [
+        "Villa Gazzotti"
+      ],
+      "files": []
+    },
+    {
+      "id": "villa-badoer",
+      "es": "Villa Badoer",
+      "en": "Villa Badoer",
+      "authors": [
+        "Andrea Palladio"
+      ],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Fratta Polesine, Italia",
+      "prefixes": [
+        "Villa Badoer"
+      ],
+      "files": []
+    },
+    {
+      "id": "villa-barbaro",
+      "es": "Villa Barbaro",
+      "en": "Villa Barbaro",
+      "authors": [
+        "Andrea Palladio"
+      ],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Maser, Italia",
+      "prefixes": [
+        "Villa Barbaro"
+      ],
+      "files": []
+    },
+    {
+      "id": "villa-forni",
+      "es": "Villa Forni Cerato",
+      "en": "Villa Forni Cerato",
+      "authors": [
+        "Andrea Palladio (atribución)"
+      ],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Montecchio Precalcino, Italia",
+      "prefixes": [
+        "Villa Forni Cerato"
+      ],
+      "files": []
+    },
+    {
+      "id": "villa-farnese",
+      "es": "Villa Farnese de Caprarola",
+      "en": "Villa Farnese",
+      "authors": [
+        "Giacomo Barozzi da Vignola"
+      ],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Caprarola, Italia",
+      "prefixes": [
+        "Villa Farnese de Caprarola"
+      ],
+      "files": []
+    },
+    {
+      "id": "moorhaven",
+      "es": "Hospital Moorhaven",
+      "en": "Moorhaven Hospital",
+      "authors": [],
+      "period": "nineteenth",
+      "cat": "hospital",
+      "place": "Devon, Reino Unido",
+      "prefixes": [
+        "Hospital Moorhaven"
+      ],
+      "files": []
+    },
+    {
+      "id": "addenbrooke",
+      "es": "Hospital Addenbrooke",
+      "en": "Addenbrooke's Hospital",
+      "authors": [],
+      "period": "unknown",
+      "cat": "hospital",
+      "place": "Cambridge, Reino Unido",
+      "prefixes": [
+        "Hospital Addenbrooke"
+      ],
+      "files": []
+    },
+    {
+      "id": "london-hospital",
+      "es": "London Hospital",
+      "en": "London Hospital",
+      "authors": [],
+      "period": "unknown",
+      "cat": "hospital",
+      "place": "Londres, Reino Unido",
+      "prefixes": [
+        "London Hospital"
+      ],
+      "files": []
+    },
+    {
+      "id": "ewelme",
+      "es": "Hospital Ewelme",
+      "en": "Ewelme Hospital",
+      "authors": [],
+      "period": "unknown",
+      "cat": "hospital",
+      "place": "Oxfordshire, Reino Unido",
+      "prefixes": [
+        "Hospital Ewelme"
+      ],
+      "files": []
+    },
+    {
+      "id": "fajardo-hospital",
+      "es": "Hospital municipal de Fajardo",
+      "en": "Fajardo Municipal Hospital",
+      "authors": [],
+      "period": "modern",
+      "cat": "hospital",
+      "place": "Fajardo, Puerto Rico",
+      "prefixes": [
+        "Hospital municipal de Fajardo"
+      ],
+      "files": []
+    },
+    {
+      "id": "brick-country-house",
+      "es": "Casa de campo en ladrillo",
+      "en": "Brick Country House",
+      "authors": [
+        "Ludwig Mies van der Rohe"
+      ],
+      "period": "modern",
+      "cat": "house",
+      "place": "",
+      "prefixes": [
+        "Casa de campo en ladrillo"
+      ],
+      "files": [],
+      "date": "1923",
+      "dateType": "project",
+      "noteEs": "Proyecto no construido.",
+      "noteEn": "Unbuilt project.",
+      "aliases": [
+        "mies van de rohe",
+        "mies"
+      ]
     }
   ]
 }
