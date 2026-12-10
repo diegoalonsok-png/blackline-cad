@@ -20,6 +20,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-101404840",
+    "name": "Ruda Slaska St Paul church project 1910",
+    "en": "Ruda Slaska St Paul church project 1910",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Johannes Franziskus Klomp",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARuda_Slaska_St_Paul_church_project_1910.jpg",
+    "preview": "/assets/plans-archive/v1/commons-101404840-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-101404840.jpg"
+    },
+    "sha256": "ba30fb27c358e0bf838ae168817d4550af835a3164e1f8fcb483d8fce9df0665",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-10271590",
     "name": "TheaterAufDerWiedenFloorplans",
     "en": "TheaterAufDerWiedenFloorplans",
@@ -120,6 +140,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-108950882",
+    "name": "Tang Architectural Section (10108050506)",
+    "en": "Tang Architectural Section (10108050506)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Gary Todd from Xinzheng, China",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATang_Architectural_Section_%2810108050506%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-108950882-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-108950882.jpg"
+    },
+    "sha256": "71a620b5c2817de8233347e5c941e8d7e29a05bb6a5d6052a3a234ed0ed901ea",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-109283674",
     "name": "5 rue de la Tour-des-Dames (Paris) - plan",
     "en": "5 rue de la Tour-des-Dames (Paris) - plan",
@@ -157,6 +197,26 @@
       "PNG": "/assets/plans-archive/v1/commons-114092177.png"
     },
     "sha256": "0042690e1d975722dd2dd2fefa321e64a869856e40829e6cf7eb944948a5e7bb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-114307100",
+    "name": "Vancouver CPR station floor plan",
+    "en": "Vancouver CPR station floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "transport",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architects: Barott, Blackader and Webster",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVancouver_CPR_station_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-114307100-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-114307100.png"
+    },
+    "sha256": "f7dd4cc0e9d843f3ae821c985d94d721f4092faef9405dc910282eb6a7cb0bfc",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -237,6 +297,26 @@
       "JPG": "/assets/plans-archive/v1/commons-1172546.jpg"
     },
     "sha256": "d6235db1b1ccc5989ea88167a98f5679659cd2fa08305bc11bde571b1c64fdc8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-117804929",
+    "name": "Petroleum Museum of Venezuela project drawing by Jorge Rigamonti - Facade - 1984",
+    "en": "Petroleum Museum of Venezuela project drawing by Jorge Rigamonti - Facade - 1984",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Jorge Rigamonti",
+    "source": "https://commons.wikimedia.org/wiki/File%3APetroleum_Museum_of_Venezuela_project_drawing_by_Jorge_Rigamonti_-_Facade_-_1984.jpg",
+    "preview": "/assets/plans-archive/v1/commons-117804929-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-117804929.jpg"
+    },
+    "sha256": "efcea2ab7326049491cfdcfc3e98ff8b6364bc4b314f09f530470675848da7f0",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -340,6 +420,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-129200102",
+    "name": "Castlemaine Art Gallery and Museum facade",
+    "en": "Castlemaine Art Gallery and Museum facade",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Harold Herbert (1892–1945)",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACastlemaine_Art_Gallery_and_Museum_facade.jpg",
+    "preview": "/assets/plans-archive/v1/commons-129200102-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-129200102.jpg"
+    },
+    "sha256": "aa4efc146c22a712aff2666da5d0fb8eae6c13a41dce76ad6722eded54e6238b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-129490058",
     "name": "Boston Statler Hotel basement floor plan",
     "en": "Boston Statler Hotel basement floor plan",
@@ -360,6 +460,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-129490066",
+    "name": "Boston Statler Hotel ground floor plan",
+    "en": "Boston Statler Hotel ground floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "office",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: George B. Post",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABoston_Statler_Hotel_ground_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-129490066-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-129490066.png"
+    },
+    "sha256": "afd952770ed51c70761733fb93295ff7d2a9cec566a64d378039b6d1df1b81b4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-131516756",
+    "name": "First design drawing by William Playfair of front elevation of Donaldson's Hospital, West Coates, Edinburgh",
+    "en": "First design drawing by William Playfair of front elevation of Donaldson's Hospital, West Coates, Edinburgh",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "credit": "University of Edinburgh Heritage Collections",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFirst_design_drawing_by_William_Playfair_of_front_elevation_of_Donaldson%27s_Hospital%2C_West_Coates%2C_Edinburgh.jpg",
+    "preview": "/assets/plans-archive/v1/commons-131516756-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-131516756.jpg"
+    },
+    "sha256": "c93a78584a55de1bb6880a65c85e7f566a2c764f6fee8090515769ddf184e798",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-133118983",
     "name": "Villa Gazzotti · planta de proyecto",
     "en": "Villa Gazzotti · design plan",
@@ -377,6 +517,46 @@
       "JPG": "/assets/plans-archive/v1/commons-133118983.jpg"
     },
     "sha256": "d20a569970f94327ec669dd67d431707911c94ace013576963b09f6eea805c5e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-13502060",
+    "name": "Fairbanks House, Dedham - Floor plan",
+    "en": "Fairbanks House, Dedham - Floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "American Architect and Building News",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFairbanks_House%2C_Dedham_-_Floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-13502060-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-13502060.png"
+    },
+    "sha256": "229e3d3d425fb8788b82e0f2a0ca7d7a807ac2bb0f7a294daa8554b954c6891e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-135292297",
+    "name": "Montefiore Home for Chronic Invalids, The Bronx (Detail 04) (The Brickbuilder, 1913)",
+    "en": "Montefiore Home for Chronic Invalids, The Bronx (Detail 04) (The Brickbuilder, 1913)",
+    "author": "",
+    "period": "unknown",
+    "cat": "construction",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "The Brickbuilder",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMontefiore_Home_for_Chronic_Invalids%2C_The_Bronx_%28Detail_04%29_%28The_Brickbuilder%2C_1913%29.png",
+    "preview": "/assets/plans-archive/v1/commons-135292297-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-135292297.png"
+    },
+    "sha256": "1a0932f00747932573e06cf233ff1047f0e92696620f3eae8f6851ee454af165",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -440,6 +620,66 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-149141713",
+    "name": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Elevations Sections 006",
+    "en": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Elevations Sections 006",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_State_Comprehensive_High_Sch_Prelim_Sketches_Nigeria_1971_Designed_by_Michael_Olutusen_Onafowokan_Elevations_Sections_006.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149141713-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149141713.jpg"
+    },
+    "sha256": "491e3ec5af0cf7fa6ec3ffde94777800fa566433e671154e1ccf8f4bd42aec02",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149141788",
+    "name": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Ground Floor Plan Elevation Section A-A 009",
+    "en": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Ground Floor Plan Elevation Section A-A 009",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_State_Comprehensive_High_Sch_Prelim_Sketches_Nigeria_1971_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Plan_Elevation_Section_A-A_009.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149141788-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149141788.jpg"
+    },
+    "sha256": "b6ec14b1075007bd090d9faa2102c32a605d7b97b82d7ae11a1947fec7dd9efe",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149141797",
+    "name": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Ground Floor Plan Elevation Sections 008",
+    "en": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Ground Floor Plan Elevation Sections 008",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_State_Comprehensive_High_Sch_Prelim_Sketches_Nigeria_1971_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Plan_Elevation_Sections_008.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149141797-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149141797.jpg"
+    },
+    "sha256": "beede7a80714c1b9fe1d34270fe50fc41558a69004695c7143606d2e90dbf9b5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-149174043",
     "name": "Ikorodu Industrial Development Phase 1 Paterson Zochons Industries Ltd Detergent Factory Nigeria 1980 Designed by Michael Olutusen Onafowokan Staff Canteen Ground Floor Plan Sections Only Drwg C002 002",
     "en": "Ikorodu Industrial Development Phase 1 Paterson Zochons Industries Ltd Detergent Factory Nigeria 1980 Designed by Michael Olutusen Onafowokan Staff Canteen Ground Floor Plan Sections Only Drwg C002 002",
@@ -457,6 +697,26 @@
       "JPG": "/assets/plans-archive/v1/commons-149174043.jpg"
     },
     "sha256": "6d97243d262beebf69a80e0d8c4b5d4643fe7c60c476580e376c94e04be3f4c9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149183830",
+    "name": "Ikorodu Lagos State Factory For Textile Specialists Nigeria Limited Nigeria 1989 Designed by Michael Olutusen Onafowokan First Floor Plan Drwg 03 002",
+    "en": "Ikorodu Lagos State Factory For Textile Specialists Nigeria Limited Nigeria 1989 Designed by Michael Olutusen Onafowokan First Floor Plan Drwg 03 002",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkorodu_Lagos_State_Factory_For_Textile_Specialists_Nigeria_Limited_Nigeria_1989_Designed_by_Michael_Olutusen_Onafowokan_First_Floor_Plan_Drwg_03_002.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149183830-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149183830.jpg"
+    },
+    "sha256": "4c29ef9770ca3ef3b3e0e250700123600f63e2f7a91383bb195bcdaa977dc1fb",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -500,6 +760,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-149185557",
+    "name": "Ikorodu Road Existing Rivoli Metro Cinema Nigeria 1975 Designed by Michael Olutusen Onafowokan First Floor Plan Drwg 2 006",
+    "en": "Ikorodu Road Existing Rivoli Metro Cinema Nigeria 1975 Designed by Michael Olutusen Onafowokan First Floor Plan Drwg 2 006",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkorodu_Road_Existing_Rivoli_Metro_Cinema_Nigeria_1975_Designed_by_Michael_Olutusen_Onafowokan_First_Floor_Plan_Drwg_2_006.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149185557-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149185557.jpg"
+    },
+    "sha256": "1208186223281ea645d47a8f0b32d5d5c429b660ed083b8e3ffd5aab2cdc0b7c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-149185565",
     "name": "Ikorodu Road Existing Rivoli Metro Cinema Nigeria 1975 Designed by Michael Olutusen Onafowokan Ground Floor Plan 005",
     "en": "Ikorodu Road Existing Rivoli Metro Cinema Nigeria 1975 Designed by Michael Olutusen Onafowokan Ground Floor Plan 005",
@@ -517,6 +797,26 @@
       "JPG": "/assets/plans-archive/v1/commons-149185565.jpg"
     },
     "sha256": "2f463f93d3464cc3656397cd78c3737b48c16ca1dd2ceb3b5c6c5d038a147453",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149185571",
+    "name": "Ikorodu Road Existing Rivoli Metro Cinema Nigeria 1975 Designed by Michael Olutusen Onafowokan Ground Floor Plan Drwg B-2 001",
+    "en": "Ikorodu Road Existing Rivoli Metro Cinema Nigeria 1975 Designed by Michael Olutusen Onafowokan Ground Floor Plan Drwg B-2 001",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkorodu_Road_Existing_Rivoli_Metro_Cinema_Nigeria_1975_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Plan_Drwg_B-2_001.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149185571-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149185571.jpg"
+    },
+    "sha256": "b1992da7a759b607cd375e97094cb5d4d57d794989ca360a12c21d148c4d796e",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -640,6 +940,66 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-151639859",
+    "name": "Ijede Rd Ikorodu Pharmaceuticals Factory For Crsterlight Overseas Agency Ltd Nigeria 1985 Designed by Michael Olutusen Onafowokan Warehouse Ground Floor Plan Drwg 03 017",
+    "en": "Ijede Rd Ikorodu Pharmaceuticals Factory For Crsterlight Overseas Agency Ltd Nigeria 1985 Designed by Michael Olutusen Onafowokan Warehouse Ground Floor Plan Drwg 03 017",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIjede_Rd_Ikorodu_Pharmaceuticals_Factory_For_Crsterlight_Overseas_Agency_Ltd_Nigeria_1985_Designed_by_Michael_Olutusen_Onafowokan_Warehouse_Ground_Floor_Plan_Drwg_03_017.jpg",
+    "preview": "/assets/plans-archive/v1/commons-151639859-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-151639859.jpg"
+    },
+    "sha256": "1351f9d2d1d0800556c11d0634018dd15e814bdaa9beea4c0563e28b1ace06ab",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-151642488",
+    "name": "Ikorodu Lagos State Town Hall Nigeria 1972 Designed by Michael Olutusen Onafowokan Ground Floor Plan Drwg Aa-012-2 022",
+    "en": "Ikorodu Lagos State Town Hall Nigeria 1972 Designed by Michael Olutusen Onafowokan Ground Floor Plan Drwg Aa-012-2 022",
+    "author": "",
+    "period": "unknown",
+    "cat": "public",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkorodu_Lagos_State_Town_Hall_Nigeria_1972_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Plan_Drwg_Aa-012-2_022.jpg",
+    "preview": "/assets/plans-archive/v1/commons-151642488-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-151642488.jpg"
+    },
+    "sha256": "e63af6797752b78721da1641959b214b709886768fd918e6a6d4f91f14131694",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-156475162",
+    "name": "Ikeja Local Govt Area Orphanage Full Salvation Church Iju Railway Station Agege Nigeria 1986 Designed by Michael Olutusen Onafowokan First Floor Plan Drwg 03 002",
+    "en": "Ikeja Local Govt Area Orphanage Full Salvation Church Iju Railway Station Agege Nigeria 1986 Designed by Michael Olutusen Onafowokan First Floor Plan Drwg 03 002",
+    "author": "",
+    "period": "unknown",
+    "cat": "transport",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkeja_Local_Govt_Area_Orphanage_Full_Salvation_Church_Iju_Railway_Station_Agege_Nigeria_1986_Designed_by_Michael_Olutusen_Onafowokan_First_Floor_Plan_Drwg_03_002.jpg",
+    "preview": "/assets/plans-archive/v1/commons-156475162-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-156475162.jpg"
+    },
+    "sha256": "243af4f037a9fa9375ae2c487d352ffcfd689c57f354354fd57e5153e3a362fa",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-158973160",
     "name": "Contract No. 80, High Level Distribution Reservoir, Weston, Olive F. Thornton Residence, photo no. 28, high level distribution reservoir, Weston, Mass., Jul. 20, 1939 - DPLA - 27f0d908fcd0942dbbc5b4f7da842b15",
     "en": "Contract No. 80, High Level Distribution Reservoir, Weston, Olive F. Thornton Residence, photo no. 28, high level distribution reservoir, Weston, Mass., Jul. 20, 1939 - DPLA - 27f0d908fcd0942dbbc5b4f7da842b15",
@@ -737,6 +1097,46 @@
       "JPG": "/assets/plans-archive/v1/commons-16351509.jpg"
     },
     "sha256": "b9a27298f943d694f2b753822477627b195a934cc3efac44fe8e93c5e2dc116b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-167060147",
+    "name": "Molete Ibadan Factory Building-Dev For Alh J A Odutola Nigeria 1965 Designed by Michael Olutusen Onafowokan Elevations Ground Floor Plan Sheet 1 013",
+    "en": "Molete Ibadan Factory Building-Dev For Alh J A Odutola Nigeria 1965 Designed by Michael Olutusen Onafowokan Elevations Ground Floor Plan Sheet 1 013",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMolete_Ibadan_Factory_Building-Dev_For_Alh_J_A_Odutola_Nigeria_1965_Designed_by_Michael_Olutusen_Onafowokan_Elevations_Ground_Floor_Plan_Sheet_1_013.jpg",
+    "preview": "/assets/plans-archive/v1/commons-167060147-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-167060147.jpg"
+    },
+    "sha256": "cc917eef262d64ca4835cb0ca02ff21939edba8b32967ec03cca16730a44dbbe",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-167060163",
+    "name": "Molete Ibadan Factory Building-Dev For Alh J A Odutola Nigeria 1965 Designed by Michael Olutusen Onafowokan Left Right Elevations Basement Floor Plan Section A-A Drwg Sheet 1 006",
+    "en": "Molete Ibadan Factory Building-Dev For Alh J A Odutola Nigeria 1965 Designed by Michael Olutusen Onafowokan Left Right Elevations Basement Floor Plan Section A-A Drwg Sheet 1 006",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMolete_Ibadan_Factory_Building-Dev_For_Alh_J_A_Odutola_Nigeria_1965_Designed_by_Michael_Olutusen_Onafowokan_Left_Right_Elevations_Basement_Floor_Plan_Section_A-A_Drwg_Sheet_1_006.jpg",
+    "preview": "/assets/plans-archive/v1/commons-167060163-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-167060163.jpg"
+    },
+    "sha256": "5bf17f5e4c6f90f88aa372495ec278c0f9dddfddeabb77f20243a2c68e5f905a",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1020,6 +1420,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-195184783",
+    "name": "Kempas Baru KTM Station floor plan (260705)",
+    "en": "Kempas Baru KTM Station floor plan (260705)",
+    "author": "",
+    "period": "unknown",
+    "cat": "transport",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "*angys*",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKempas_Baru_KTM_Station_floor_plan_%28260705%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-195184783-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-195184783.jpg"
+    },
+    "sha256": "54f5ad54061183ffbd294bbb836ab507532d6bceea239399b9dec0aaa213a39e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-195677",
     "name": "Arc.boutant.cathedrale.Troyes",
     "en": "Arc.boutant.cathedrale.Troyes",
@@ -1100,6 +1520,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-203633699",
+    "name": "Kiraethana Muslim Reading Hall Sarajevo Josip Vancas 1888 elevation, Bosnia and Herzegovina (bs)",
+    "en": "Kiraethana Muslim Reading Hall Sarajevo Josip Vancas 1888 elevation, Bosnia and Herzegovina (bs)",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Josip Vancaš (1859–1932)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKiraethana_Muslim_Reading_Hall_Sarajevo_Josip_Vancas_1888_elevation%2C_Bosnia_and_Herzegovina_%28bs%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-203633699-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-203633699.jpg"
+    },
+    "sha256": "9c1da983bb39354aca1ee02f0ece8df52da650d43bb8f8a8b248aa3ade9f84f3",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-20666824",
     "name": "Plate B. Ground Plan of the Retreat, engraving by William Miller",
     "en": "Plate B. Ground Plan of the Retreat, engraving by William Miller",
@@ -1177,6 +1617,46 @@
       "JPG": "/assets/plans-archive/v1/commons-25875916.jpg"
     },
     "sha256": "67f94b96a87b832ba5dac16fe8382b5ebf9766ddc3928ce6228cb41466b7d588",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-27340736",
+    "name": "Architectural Section with Heroic Figures LACMA M.75.115.2 (4 of 4)",
+    "en": "Architectural Section with Heroic Figures LACMA M.75.115.2 (4 of 4)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Image: http://collections.lacma.org/sites/default/files/remote_images/piction/ma-17275235-O3.jpg Gallery: http://collections.lacma.org/node/241265 archive copy at the Wayback Machine",
+    "source": "https://commons.wikimedia.org/wiki/File%3AArchitectural_Section_with_Heroic_Figures_LACMA_M.75.115.2_%284_of_4%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-27340736-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-27340736.jpg"
+    },
+    "sha256": "c5ab49d378282065d9a9d47d674ab9d4fc9971b77742c58be8fadc662136471a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-27340754",
+    "name": "Architectural Section with Heroic Figures LACMA M.75.115.1 (2 of 4)",
+    "en": "Architectural Section with Heroic Figures LACMA M.75.115.1 (2 of 4)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Image: http://collections.lacma.org/sites/default/files/remote_images/piction/ma-17275220-O3.jpg Gallery: http://collections.lacma.org/node/241290 archive copy at the Wayback Machine",
+    "source": "https://commons.wikimedia.org/wiki/File%3AArchitectural_Section_with_Heroic_Figures_LACMA_M.75.115.1_%282_of_4%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-27340754-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-27340754.jpg"
+    },
+    "sha256": "cf9eccf07c8e41852376c0c964a87df16f014f37192c13f0fd4b3821a5648ed7",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1860,6 +2340,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-36475315",
+    "name": "King's College Hospital, Denmark Hill, London; elevation of Wellcome V0013165",
+    "en": "King's College Hospital, Denmark Hill, London; elevation of Wellcome V0013165",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/09/04/03a33d2cb3fee220e822841c97af.jpg Gallery: https://wellcomeimages.org/indexplus/image/V0013165.html Wellcome Collection gallery (2018-03-30): https://wellcomecollection.org/works/hwbsauxh CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKing%27s_College_Hospital%2C_Denmark_Hill%2C_London%3B_elevation_of_Wellcome_V0013165.jpg",
+    "preview": "/assets/plans-archive/v1/commons-36475315-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-36475315.jpg"
+    },
+    "sha256": "61d18665223c2fc018b6d24f11967a6069ec602871aab62c0288725ff65f766c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-3829265",
     "name": "Villa Saraceno pianta Bertotti Scamozzi 1778",
     "en": "Villa Saraceno pianta Bertotti Scamozzi 1778",
@@ -1917,6 +2417,26 @@
       "JPG": "/assets/plans-archive/v1/commons-4092593.jpg"
     },
     "sha256": "e7c27e7b9ab653104edffea3b9c32e5076039370f810134610923a59007d86dc",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-4147350",
+    "name": "Vermeys Hospital Utrecht NL 0",
+    "en": "Vermeys Hospital Utrecht NL 0",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Cornelis Vermeijs (1828-1889)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVermeys_Hospital_Utrecht_NL_0.jpg",
+    "preview": "/assets/plans-archive/v1/commons-4147350-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-4147350.jpg"
+    },
+    "sha256": "4e5062ba13cd2d1d2a0e83a02fd90492ea4c8a890294f2bd86bdf8dda912e06c",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1980,6 +2500,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-4602562",
+    "name": "Villa Museumplein front elevation",
+    "en": "Villa Museumplein front elevation",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "A.L. van Gendt & Zonen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Museumplein_front_elevation.jpg",
+    "preview": "/assets/plans-archive/v1/commons-4602562-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-4602562.jpg"
+    },
+    "sha256": "5860337c537d30a5a0700c024dfd8fb8390d2fe0042e7b4d2985aa7e73724636",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-47205659",
     "name": "Ventana saliente · corte constructivo",
     "en": "Box window · construction section",
@@ -2017,6 +2557,26 @@
       "JPG": "/assets/plans-archive/v1/commons-4740016.jpg"
     },
     "sha256": "0c8c2c726cb9b2c98bce6ce998ec1c50e0d4bcbd718d854d3b4f65ee8b2a76ea",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-47575654",
+    "name": "Architectural drawing by Henry Keene of facade of Ealing Grove, built for Joseph Gulston II",
+    "en": "Architectural drawing by Henry Keene of facade of Ealing Grove, built for Joseph Gulston II",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Henry Keene (Life time: 1726 – 8 January 1776)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AArchitectural_drawing_by_Henry_Keene_of_facade_of_Ealing_Grove%2C_built_for_Joseph_Gulston_II.jpg",
+    "preview": "/assets/plans-archive/v1/commons-47575654-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-47575654.jpg"
+    },
+    "sha256": "abfb67ecf69a916d036c741fff142582a5fc5ec89f370e58c775cbcc845707c5",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2160,6 +2720,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-53595919",
+    "name": "Leeds Town Hall plan",
+    "en": "Leeds Town Hall plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "public",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Cuthbert Brodrick (original drawing)",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeeds_Town_Hall_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-53595919-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-53595919.jpg"
+    },
+    "sha256": "43d4ae8c3951f90d058b460ca9883e1d58e146e83835f542fb623d08bedf533b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-56402944",
     "name": "Ospedale Maggiore de Milán · planta",
     "en": "Ospedale Maggiore · plan",
@@ -2280,6 +2860,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-63962122",
+    "name": "Bergen Airport Flesland terminal 3 departure floor plan information wall board NORWAY 2017-11-02",
+    "en": "Bergen Airport Flesland terminal 3 departure floor plan information wall board NORWAY 2017-11-02",
+    "author": "",
+    "period": "unknown",
+    "cat": "transport",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Wolfmann",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABergen_Airport_Flesland_terminal_3_departure_floor_plan_information_wall_board_NORWAY_2017-11-02.jpg",
+    "preview": "/assets/plans-archive/v1/commons-63962122-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-63962122.jpg"
+    },
+    "sha256": "da00aa54014a2387a8231516c94ee8619c24f39b8ac207bc532521d19ad426a4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-6408879",
     "name": "Apartment",
     "en": "Apartment",
@@ -2317,6 +2917,66 @@
       "JPG": "/assets/plans-archive/v1/commons-6410728.jpg"
     },
     "sha256": "f28e752eaae93f96b651dddc5baf6b5d5ffb391f7c8ccd661e29b94a26be2fc7",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64402597",
+    "name": "Drawing, Elevation of Mansion, ca. 1894 (CH 18570341)",
+    "en": "Drawing, Elevation of Mansion, ca. 1894 (CH 18570341)",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Whitney Warren Jr.",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Elevation_of_Mansion%2C_ca._1894_%28CH_18570341%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64402597-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64402597.jpg"
+    },
+    "sha256": "d258c8e3c5fd7f352e98f5529a946435669590cfb4b86f204bb28973f5830e94",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64525266",
+    "name": "Drawing, First Designs for Ickworth House, Suffolk, England, ca. 1800 (CH 18550443)",
+    "en": "Drawing, First Designs for Ickworth House, Suffolk, England, ca. 1800 (CH 18550443)",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_First_Designs_for_Ickworth_House%2C_Suffolk%2C_England%2C_ca._1800_%28CH_18550443%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64525266-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64525266.jpg"
+    },
+    "sha256": "066292cf319585046111fb8791b4a76c109a3a7059f3cb729dfe09549c95a0fd",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64610943",
+    "name": "Drawing, Design for a fire house- front elevation, ca. 1905 (CH 18397761)",
+    "en": "Drawing, Design for a fire house- front elevation, ca. 1905 (CH 18397761)",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Design_for_a_fire_house-_front_elevation%2C_ca._1905_%28CH_18397761%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64610943-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64610943.jpg"
+    },
+    "sha256": "d3457272bccfb67cc2b5d1b16539ba1c74f2a223a49219c4c3e5601a046fbfba",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2377,6 +3037,26 @@
       "JPG": "/assets/plans-archive/v1/commons-64736014.jpg"
     },
     "sha256": "383da2c277d82f947569250d0ec2f6cfee25c6e016c4a614f1458447cb3be45c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64791396",
+    "name": "Drawing, Elevation of House for J. Gregory, Chelsea, 1807–10 (CH 18609667)",
+    "en": "Drawing, Elevation of House for J. Gregory, Chelsea, 1807–10 (CH 18609667)",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Elevation_of_House_for_J._Gregory%2C_Chelsea%2C_1807%E2%80%9310_%28CH_18609667%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64791396-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64791396.jpg"
+    },
+    "sha256": "f923daf9613f952d891b5bc16f64d607f59f88e5724ba03bad1e76f049062943",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2580,6 +3260,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-78977609",
+    "name": "Singer typical tower floor plan",
+    "en": "Singer typical tower floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "office",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: Ernest Flagg; Author of book: Otto Francis Semsch",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASinger_typical_tower_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-78977609-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-78977609.png"
+    },
+    "sha256": "4ad9c233f67885da6d9d098fa6b4696d9b71edc12e20fe9b6a7324e8d193fc8f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-79103533",
     "name": "3d-design-floor-plan",
     "en": "3d-design-floor-plan",
@@ -2680,6 +3380,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-81474426",
+    "name": "Havana central railway station floor plan",
+    "en": "Havana central railway station floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "transport",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: Kenneth M. Murchison",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHavana_central_railway_station_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-81474426-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-81474426.png"
+    },
+    "sha256": "c1f300e7bbe4000496ab37775f68f5c53854c66e79e12451c4a7368560d85856",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-81733",
     "name": "Gotic3d2",
     "en": "Gotic3d2",
@@ -2700,6 +3420,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-81961859",
+    "name": "Malmö Museum South Facade Drawing (1901)",
+    "en": "Malmö Museum South Facade Drawing (1901)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect John Smedberg",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMalm%C3%B6_Museum_South_Facade_Drawing_%281901%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-81961859-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-81961859.jpg"
+    },
+    "sha256": "1d9d81542f778df64635e9f82cbce548f4abe2a9f1dccf34b56c7d3100192d9b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-8437387",
     "name": "Pl.semisótano y PB H.Elche",
     "en": "Pl.semisótano y PB H.Elche",
@@ -2717,6 +3457,46 @@
       "JPG": "/assets/plans-archive/v1/commons-8437387.jpg"
     },
     "sha256": "4400e2cb6a0dc2498f98aaa9c9c0c671f6dbbd0e8049524fec0073e9d94da3c1",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-84846932",
+    "name": "Victory Building Pittsburgh typical floor plan",
+    "en": "Victory Building Pittsburgh typical floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "office",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architects: Alden & Harlow",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVictory_Building_Pittsburgh_typical_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-84846932-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-84846932.png"
+    },
+    "sha256": "8724ae3e7a6f60a2e11240d7e510ce4d5370cfd7a0c241aebd9dbd8f29bd9e0d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-85813556",
+    "name": "Panel (PSF)",
+    "en": "Panel (PSF)",
+    "author": "",
+    "period": "unknown",
+    "cat": "construction",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Pearson Scott Foresman",
+    "source": "https://commons.wikimedia.org/wiki/File%3APanel_%28PSF%29.png",
+    "preview": "/assets/plans-archive/v1/commons-85813556-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-85813556.png"
+    },
+    "sha256": "b7ec056f6a1b662aabdd53fbeaee0a521ca9fdce639842bebce4146ff7b460dd",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2817,6 +3597,26 @@
       "JPG": "/assets/plans-archive/v1/commons-9455896.jpg"
     },
     "sha256": "4918cd9374e6ef060d0f4acae09611ebb63a0df099ffa4ce2e7458f0b69b8c6e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-9501335",
+    "name": "Floor plan 1",
+    "en": "Floor plan 1",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ashlynn Schindler",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFloor_plan_1.jpg",
+    "preview": "/assets/plans-archive/v1/commons-9501335-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-9501335.jpg"
+    },
+    "sha256": "f1c7d5f3bbc3abbe4395166ed92224c07ef588a3ff4ce7470980a6cfd2c89625",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {

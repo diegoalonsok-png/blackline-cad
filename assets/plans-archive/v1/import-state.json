@@ -21,7 +21,7 @@
   },
   "category:Floor plans of hospitals": {
     "continuation": {
-      "gcmcontinue": "file|53542e2043524f535320484f53504954414c2c2057494e434845535445522c2048414d5053484952453b20464c4f4f5220504c414e2e205452414e532057454c4c434f4d452056303031343631382e4a5047|36488107",
+      "gcmcontinue": "file|57414b454649454c44204c554e41544943204153594c554d2c20504c414e2e2057454c4c434f4d45204c303032333937322e4a5047|36000686",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -36,28 +36,28 @@
   },
   "category:Floor plans of houses": {
     "continuation": {
-      "gcmcontinue": "file|454e4b454c535455474120504c414e2e4a5047|24906795",
+      "gcmcontinue": "file|464c4f4f5220504c414e312e4a5047|9501411",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Floor plans of office buildings": {
     "continuation": {
-      "gcmcontinue": "file|524553544f52454420464952535420464c4f4f522044524157494e472e4a5047|10015114",
+      "gcmcontinue": "file|574f4f4c574f52544820424c4447203153542e504e47|78778894",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Architectural sections": {
     "continuation": {
-      "gcmcontinue": "file|5245434f4e535449545554494f4e204445204c2741504144414e41204427415052c38853204c41204d495353494f4e2044454c41464f5920313838352d3138383620283136292e4a5047|14984241",
+      "gcmcontinue": "file|535ac3815a4f535a4c4f504f5320435341524e4f4b204348495049455a2052454b4f4e53545252414a5a412e4a5047|89470212",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Architectural elevations": {
     "continuation": {
-      "gcmcontinue": "file|474f5645524e4d454e5420484f53504954414c20464f522054484520494e53414e4520285341494e5420454c495a41424554485320484f53504954414c292c2057415348494e47544f4e2c20442e432e20484f574152442048414c4c20284255494c44494e47204e4f2e203132292e20434f5552545941524420564552414e444120414e44205354414952434153452e20504c414e2c2053454354494f4e2d454c45564154494f4e2c20414e44205045525350454354495645204c43434e323031333634383637302e4a5047|67993214",
+      "gcmcontinue": "file|48414d494c4c20484f5553452c2050524956592c2033303520415247454e54494e45205354524545542c2047454f524745544f574e2c20434c45415220435245454b20434f554e54592c20434f204841425320434f4c4f2c31302d47454f2c31442d202853484545542032204f462032292e544946|33795213",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -68,7 +68,7 @@
   },
   "category:Drawings of architectural elements": {
     "continuation": {
-      "gcmcontinue": "file|4d494348454c414e47454c4f2c2050524f4a45435420464f522053414e2047494f56414e4e49204445272046494f52454e54494e492030342e4a5047|7344796",
+      "gcmcontinue": "file|504552524f4e2028505346292e504e47|80196287",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -103,7 +103,7 @@
   },
   "category:Floor plans of hotels": {
     "continuation": {
-      "gcmcontinue": "file|484f54454c20534156414e4e4148204649525354205345434f4e4420464c4f4f5220504c414e2e504e47|80355733",
+      "gcmcontinue": "file|484f54454c2056494b544f52494120494e205354555454474152542c20415243484954454b54454e204249484c202620574f4c545a2c20544146454c2032362c204b49434b204a41485247414e472049492c204752554e44524953532e4a5047|11651278",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -134,7 +134,7 @@
   },
   "search:\"floor plan\" \"modern house\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
@@ -145,7 +145,7 @@
   },
   "search:\"floor plan\" \"apartment building\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
@@ -156,42 +156,42 @@
   },
   "search:\"floor plan\" \"office building\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"hospital\" architecture": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"school building\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"museum\" architecture": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"library\" architecture": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"hotel\" architecture": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
@@ -202,14 +202,14 @@
   },
   "search:\"floor plan\" \"factory\" architecture": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"railway station\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
@@ -220,7 +220,7 @@
   },
   "search:\"floor plan\" \"Frank Lloyd Wright\"": {
     "continuation": {
-      "gsroffset": 48,
+      "gsroffset": 60,
       "continue": "gsroffset||"
     },
     "done": false
@@ -275,7 +275,7 @@
   },
   "search:\"living room\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 24,
+      "gsroffset": 36,
       "continue": "gsroffset||"
     },
     "done": false
@@ -286,21 +286,21 @@
   },
   "search:\"kitchen\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"bedroom\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"bathroom\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
@@ -323,7 +323,7 @@
   },
   "search:\"Fallingwater\" \"plan\"": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
@@ -350,7 +350,7 @@
   },
   "search:\"Sydney Opera House\" \"section\"": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
@@ -368,6 +368,244 @@
     "done": true
   },
   "search:\"National Congress of Brazil\" \"plan\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"architectural section\" \"house\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"house\" \"cross section\" architecture": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"apartment building\" \"section drawing\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"hospital\" \"section drawing\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"school\" \"architectural section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"museum\" \"architectural section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"office building\" \"cross section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"church\" \"longitudinal section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"villa\" \"architectural elevation\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"house\" \"front elevation\" drawing": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"apartment building\" \"elevation drawing\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"hospital\" \"elevation drawing\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"school\" \"elevation drawing\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"museum\" \"elevation drawing\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"church\" \"elevation drawing\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"railway station\" \"elevation\" drawing": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Frank Lloyd Wright\" \"section\" drawing": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Le Corbusier\" \"section\" drawing": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Mies van der Rohe\" \"elevation\" drawing": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Palladio\" \"elevation\" drawing": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"penthouse\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"duplex\" architecture": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"courtyard house\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"floor plan\" \"kindergarten\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"theatre\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"restaurant\" architecture": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"university\" architecture": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"airport terminal\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"fire station\" architecture": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"town hall\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"art gallery\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"warehouse\" architecture": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "category:Architectural sections of churches": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Architectural elevations of churches": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Architectural elevations of houses": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Floor plans of restaurants": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Floor plans of airport terminals": {
     "continuation": {},
     "done": true
   }
