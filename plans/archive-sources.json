@@ -1178,6 +1178,96 @@
       "modern",
       "house",
       "detail"
+    ],
+    [
+      "Gottlieb House Ground Floor Plan.pdf",
+      "Casa Gottlieb · planta baja",
+      "Gottlieb House · ground floor",
+      "",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "Gottlieb House Level 1 Floor Plan.pdf",
+      "Casa Gottlieb · planta alta",
+      "Gottlieb House · upper floor",
+      "",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "Kew Ground Floor.pdf",
+      "Casa Kew · planta baja",
+      "Kew House · ground floor",
+      "",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "Clifford O, Reid Architect SAME House Design 2011 19.jpg",
+      "Casa SAME · planta de 2011",
+      "SAME House · 2011 floor plan",
+      "Clifford O. Reid",
+      "contemporary",
+      "house",
+      "floor"
+    ],
+    [
+      "2 Dariush Borbor (Architect and Urban Planner), House Nahavandi, Ground Floor Plan, Tehran, 1965.jpg",
+      "Casa Nahavandi · planta baja",
+      "Nahavandi House · ground floor",
+      "Dariush Borbor",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "HouseFlrPlan.JPG",
+      "Vivienda · distribución típica",
+      "Typical house floor plan",
+      "",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "Arlington House, ground Floor plan.jpg",
+      "Casa Arlington · planta baja",
+      "Arlington House · ground floor",
+      "",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "Mercer House ground floor plan.png",
+      "Casa Mercer · planta baja",
+      "Mercer House · ground floor",
+      "",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "Hall and parlor house floor plan.png",
+      "Vivienda con sala y salón · planta",
+      "Hall and parlor house · plan",
+      "",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "Shotgun house plan.jpg",
+      "Vivienda lineal · planta",
+      "Shotgun house · plan",
+      "",
+      "unknown",
+      "house",
+      "floor"
     ]
   ],
   "collections": [
@@ -1405,6 +1495,54 @@
     ]
   ],
   "searches": [
+    [
+      "\"house\" \"floor plan\" filetype:pdf",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"house\" \"floor plan\" \"75 m²\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"house\" \"floor plan\" \"150 m²\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"house\" \"floor plan\" \"200 m²\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"ground floor plan\" \"residential house\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"modern house\" \"floor plan\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"house plan\" \"bedroom\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"house\" \"first floor plan\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
     [
       "\"architectural section\" \"house\"",
       "unknown",
