@@ -152,6 +152,186 @@
       "unknown",
       "hospital",
       "detail"
+    ],
+    [
+      "Hills-Decaro House First Floor Plan 1906.jpg",
+      "Casa Hills-DeCaro · planta baja",
+      "Hills-DeCaro House · ground floor",
+      "Frank Lloyd Wright",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "Hills-Decaro House Second Floor Plan 1906.jpg",
+      "Casa Hills-DeCaro · planta alta",
+      "Hills-DeCaro House · upper floor",
+      "Frank Lloyd Wright",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "Wright-Hickox Ground Floor Plan 01.png",
+      "Casa Hickox · planta baja",
+      "Hickox House · ground floor",
+      "Frank Lloyd Wright",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "Wright-Hickox Second Floor Plan.png",
+      "Casa Hickox · planta alta",
+      "Hickox House · upper floor",
+      "Frank Lloyd Wright",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "Wright-Heurtley House Lower Floor.png",
+      "Casa Heurtley · planta baja",
+      "Heurtley House · lower floor",
+      "Frank Lloyd Wright",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "Wright-Heurtley House Upper Floor.png",
+      "Casa Heurtley · planta alta",
+      "Heurtley House · upper floor",
+      "Frank Lloyd Wright",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "Wright-Willey.png",
+      "Casa Willey · planta",
+      "Willey House · plan",
+      "Frank Lloyd Wright",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "Wright-DeRhodes EG OG.png",
+      "Casa DeRhodes · plantas",
+      "DeRhodes House · plans",
+      "Frank Lloyd Wright",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "D. D. Martin House EG.png",
+      "Casa Darwin D. Martin · planta baja",
+      "Darwin D. Martin House · ground floor",
+      "Frank Lloyd Wright",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "Plan Barcelona Pavillon.png",
+      "Pabellón de Barcelona · planta",
+      "Barcelona Pavilion · plan",
+      "Ludwig Mies van der Rohe y Lilly Reich",
+      "modern",
+      "public",
+      "floor"
+    ],
+    [
+      "Seagram Building Floor Plan.png",
+      "Edificio Seagram · planta baja",
+      "Seagram Building · ground floor",
+      "Ludwig Mies van der Rohe y Philip Johnson",
+      "modern",
+      "office",
+      "floor"
+    ],
+    [
+      "First floor drawing.jpg",
+      "Guaranty Building · planta baja",
+      "Guaranty Building · ground floor",
+      "Adler & Sullivan",
+      "nineteenth",
+      "office",
+      "floor"
+    ],
+    [
+      "CUT HABS plan 02.jpg",
+      "Cincinnati Union Terminal · plantas",
+      "Cincinnati Union Terminal · floor plans",
+      "Fellheimer & Wagner",
+      "modern",
+      "transport",
+      "floor"
+    ],
+    [
+      "Morse-Libby House architectural plans.png",
+      "Casa Morse-Libby · lámina",
+      "Morse-Libby House · drawing sheet",
+      "Henry Austin",
+      "nineteenth",
+      "house",
+      "sheet"
+    ],
+    [
+      "Elevations plans and details by C. L. Hillman and John McClintlock ca. 1898 HABS PA,51-PHILA,229-8.jpg",
+      "Carpenters' Hall · alzados y detalles",
+      "Carpenters' Hall · elevations and details",
+      "",
+      "unknown",
+      "public",
+      "detail"
+    ],
+    [
+      "Michelangelo - Section through the dom of Saint Peter's.jpg",
+      "Basílica de San Pedro · sección de la cúpula",
+      "St Peter's Basilica · dome section",
+      "Miguel Ángel",
+      "renaissance",
+      "religious",
+      "section"
+    ],
+    [
+      "Box window section drawing.jpg",
+      "Ventana saliente · corte constructivo",
+      "Box window · construction section",
+      "",
+      "unknown",
+      "construction",
+      "detail"
+    ],
+    [
+      "United States Capitol, Washington, D.C. House of Representatives dome - section & detail, cornices LCCN2001697327.jpg",
+      "Capitolio de Estados Unidos · cúpula y cornisas",
+      "US Capitol · dome section and cornices",
+      "",
+      "nineteenth",
+      "public",
+      "detail"
+    ],
+    [
+      "Elevations, floor plan, site plan, details including profile of island, column and beam axon - Lee House , 3714 Country Ridge Road, Charlotte, Mecklenburg County, NC HABS NC-415 (sheet 1 of 1).png",
+      "Casa Lee · plantas, fachadas y detalles",
+      "Lee House · plans, elevations and details",
+      "",
+      "modern",
+      "house",
+      "sheet"
+    ],
+    [
+      "Drawing, Design for a small library- front elevation, section, plan, ca. 1905 (CH 18397755-2).jpg",
+      "Biblioteca pequeña · planta, corte y fachada",
+      "Small library · plan, section and elevation",
+      "",
+      "unknown",
+      "library",
+      "sheet"
     ]
   ],
   "collections": [
@@ -208,6 +388,42 @@
       "unknown",
       "house",
       "floor"
+    ],
+    [
+      "Floor plans of office buildings",
+      "unknown",
+      "office",
+      "floor"
+    ],
+    [
+      "Architectural sections",
+      "unknown",
+      "other",
+      "section"
+    ],
+    [
+      "Architectural elevations",
+      "unknown",
+      "other",
+      "elevation"
+    ],
+    [
+      "Office building sections",
+      "unknown",
+      "office",
+      "section"
+    ],
+    [
+      "Drawings of architectural elements",
+      "unknown",
+      "construction",
+      "detail"
+    ],
+    [
+      "Blueprints of architectural drawings",
+      "unknown",
+      "other",
+      "sheet"
     ]
   ]
 }
