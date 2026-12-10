@@ -1,6 +1,33 @@
 {
   "named": [
     [
+      "Arc-et-Senans - Plan de la saline royale.jpg",
+      "Salina de Chaux · planta general",
+      "Royal Saltworks · general plan",
+      "Claude-Nicolas Ledoux",
+      "neoclassical",
+      "industrial",
+      "floor"
+    ],
+    [
+      "Rucellai.jpg",
+      "Palacio Rucellai · alzado histórico",
+      "Palazzo Rucellai · historic elevation",
+      "Leon Battista Alberti",
+      "renaissance",
+      "house",
+      "elevation"
+    ],
+    [
+      "74 - AS II.13. S elevation.jpg",
+      "Catedral de San Pablo · alzado del Warrant Design (proyecto no construido)",
+      "St Paul's Cathedral · Warrant Design elevation (unbuilt design)",
+      "Christopher Wren",
+      "baroque",
+      "religious",
+      "elevation"
+    ],
+    [
       "Villa Pisani Montagnana pianta Bertotti Scamozzi 1778.jpg",
       "Villa Pisani de Montagnana · planta (1778)",
       "Villa Pisani, Montagnana · plan (1778)",
@@ -1888,6 +1915,456 @@
     ]
   ],
   "searches": [
+    [
+      "\"San Carlo alle Quattro Fontane\" \"plan\"",
+      "baroque",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"San Carlo alle Quattro Fontane\" \"section\"",
+      "baroque",
+      "religious",
+      "section"
+    ],
+    [
+      "\"San Carlo alle Quattro Fontane\" \"elevation\"",
+      "baroque",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Sant'Ivo alla Sapienza\" \"plan\"",
+      "baroque",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Sant'Ivo alla Sapienza\" \"section\"",
+      "baroque",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Sant'Ivo alla Sapienza\" \"elevation\"",
+      "baroque",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Sant'Andrea Mantua\" \"plan\"",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Sant'Andrea Mantua\" \"section\"",
+      "renaissance",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Sant'Andrea Mantua\" \"elevation\"",
+      "renaissance",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Palazzo Rucellai\" \"plan\"",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Palazzo Rucellai\" \"section\"",
+      "renaissance",
+      "house",
+      "section"
+    ],
+    [
+      "\"Palazzo Rucellai\" \"elevation\"",
+      "renaissance",
+      "house",
+      "elevation"
+    ],
+    [
+      "\"Santa Maria Novella\" \"plan\"",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Santa Maria Novella\" \"section\"",
+      "renaissance",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Santa Maria Novella\" \"elevation\"",
+      "renaissance",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"San Sebastiano Mantua\" \"plan\"",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"San Sebastiano Mantua\" \"section\"",
+      "renaissance",
+      "religious",
+      "section"
+    ],
+    [
+      "\"San Sebastiano Mantua\" \"elevation\"",
+      "renaissance",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"San Lorenzo Florence\" \"plan\"",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"San Lorenzo Florence\" \"section\"",
+      "renaissance",
+      "religious",
+      "section"
+    ],
+    [
+      "\"San Lorenzo Florence\" \"elevation\"",
+      "renaissance",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Santo Spirito Florence\" \"plan\"",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Santo Spirito Florence\" \"section\"",
+      "renaissance",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Santo Spirito Florence\" \"elevation\"",
+      "renaissance",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Ospedale degli Innocenti\" \"plan\"",
+      "renaissance",
+      "public",
+      "floor"
+    ],
+    [
+      "\"Ospedale degli Innocenti\" \"section\"",
+      "renaissance",
+      "public",
+      "section"
+    ],
+    [
+      "\"Ospedale degli Innocenti\" \"elevation\"",
+      "renaissance",
+      "public",
+      "elevation"
+    ],
+    [
+      "\"Villa Giulia\" \"plan\"",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Villa Giulia\" \"section\"",
+      "renaissance",
+      "house",
+      "section"
+    ],
+    [
+      "\"Villa Giulia\" \"elevation\"",
+      "renaissance",
+      "house",
+      "elevation"
+    ],
+    [
+      "\"Il Gesù Rome\" \"plan\"",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Il Gesù Rome\" \"section\"",
+      "renaissance",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Il Gesù Rome\" \"elevation\"",
+      "renaissance",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Palazzo Te Mantua\" \"plan\"",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Palazzo Te Mantua\" \"section\"",
+      "renaissance",
+      "house",
+      "section"
+    ],
+    [
+      "\"Palazzo Te Mantua\" \"elevation\"",
+      "renaissance",
+      "house",
+      "elevation"
+    ],
+    [
+      "\"Laurentian Library\" \"plan\"",
+      "renaissance",
+      "library",
+      "floor"
+    ],
+    [
+      "\"Laurentian Library\" \"section\"",
+      "renaissance",
+      "library",
+      "section"
+    ],
+    [
+      "\"Laurentian Library\" \"elevation\"",
+      "renaissance",
+      "library",
+      "elevation"
+    ],
+    [
+      "\"Sagrestia Nuova\" \"plan\"",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Sagrestia Nuova\" \"section\"",
+      "renaissance",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Sagrestia Nuova\" \"elevation\"",
+      "renaissance",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Cesare Cesariano Vitruvius\" \"plan\"",
+      "renaissance",
+      "other",
+      "floor"
+    ],
+    [
+      "\"Cesare Cesariano Vitruvius\" \"section\"",
+      "renaissance",
+      "other",
+      "section"
+    ],
+    [
+      "\"Cesare Cesariano Vitruvius\" \"elevation\"",
+      "renaissance",
+      "other",
+      "elevation"
+    ],
+    [
+      "\"Sebastiano Serlio architecture\" \"plan\"",
+      "renaissance",
+      "other",
+      "floor"
+    ],
+    [
+      "\"Sebastiano Serlio architecture\" \"section\"",
+      "renaissance",
+      "other",
+      "section"
+    ],
+    [
+      "\"Sebastiano Serlio architecture\" \"elevation\"",
+      "renaissance",
+      "other",
+      "elevation"
+    ],
+    [
+      "\"Jean-Jacques Lequeu\" \"plan\"",
+      "neoclassical",
+      "other",
+      "floor"
+    ],
+    [
+      "\"Jean-Jacques Lequeu\" \"section\"",
+      "neoclassical",
+      "other",
+      "section"
+    ],
+    [
+      "\"Jean-Jacques Lequeu\" \"elevation\"",
+      "neoclassical",
+      "other",
+      "elevation"
+    ],
+    [
+      "\"Boullée bibliothèque\" \"plan\"",
+      "neoclassical",
+      "library",
+      "floor"
+    ],
+    [
+      "\"Boullée bibliothèque\" \"section\"",
+      "neoclassical",
+      "library",
+      "section"
+    ],
+    [
+      "\"Boullée bibliothèque\" \"elevation\"",
+      "neoclassical",
+      "library",
+      "elevation"
+    ],
+    [
+      "\"Ledoux saline Chaux\" \"plan\"",
+      "neoclassical",
+      "industrial",
+      "floor"
+    ],
+    [
+      "\"Ledoux saline Chaux\" \"section\"",
+      "neoclassical",
+      "industrial",
+      "section"
+    ],
+    [
+      "\"Ledoux saline Chaux\" \"elevation\"",
+      "neoclassical",
+      "industrial",
+      "elevation"
+    ],
+    [
+      "\"St Paul's Cathedral Wren\" \"plan\"",
+      "baroque",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"St Paul's Cathedral Wren\" \"section\"",
+      "baroque",
+      "religious",
+      "section"
+    ],
+    [
+      "\"St Paul's Cathedral Wren\" \"elevation\"",
+      "baroque",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Blenheim Palace\" \"plan\"",
+      "baroque",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Blenheim Palace\" \"section\"",
+      "baroque",
+      "house",
+      "section"
+    ],
+    [
+      "\"Blenheim Palace\" \"elevation\"",
+      "baroque",
+      "house",
+      "elevation"
+    ],
+    [
+      "\"Karl Friedrich Schinkel\" \"plan\"",
+      "nineteenth",
+      "other",
+      "floor"
+    ],
+    [
+      "\"Karl Friedrich Schinkel\" \"section\"",
+      "nineteenth",
+      "other",
+      "section"
+    ],
+    [
+      "\"Karl Friedrich Schinkel\" \"elevation\"",
+      "nineteenth",
+      "other",
+      "elevation"
+    ],
+    [
+      "\"Gian Lorenzo Bernini\" \"plan\"",
+      "baroque",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Gian Lorenzo Bernini\" \"section\"",
+      "baroque",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Gian Lorenzo Bernini\" \"elevation\"",
+      "baroque",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Guarino Guarini\" \"plan\"",
+      "baroque",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Guarino Guarini\" \"section\"",
+      "baroque",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Guarino Guarini\" \"elevation\"",
+      "baroque",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Andrea Palladio villa\" \"plan\"",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Andrea Palladio villa\" \"section\"",
+      "renaissance",
+      "house",
+      "section"
+    ],
+    [
+      "\"Andrea Palladio villa\" \"elevation\"",
+      "renaissance",
+      "house",
+      "elevation"
+    ],
     [
       "\"Alhambra\" \"floor plan\"",
       "unknown",
