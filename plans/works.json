@@ -1304,7 +1304,14 @@
       "aliases": [
         "San Carlino"
       ],
-      "files": []
+      "files": [
+        "commons-133445411",
+        "commons-117528791",
+        "commons-117528800",
+        "commons-659138",
+        "commons-659143",
+        "commons-133445456"
+      ]
     },
     {
       "id": "sant-ivo-sapienza",
@@ -1321,7 +1328,11 @@
         "Sant'Ivo alla Sapienza"
       ],
       "aliases": [],
-      "files": []
+      "files": [
+        "commons-53161619",
+        "commons-636127",
+        "commons-658736"
+      ]
     },
     {
       "id": "hathor-dendera",
@@ -1442,7 +1453,8 @@
       ],
       "files": [
         "commons-117279154",
-        "commons-2139285"
+        "commons-2139285",
+        "commons-748639"
       ],
       "date": "1775",
       "dateType": "constructionStart",
@@ -1506,6 +1518,173 @@
         "commons-5668621",
         "commons-67513576"
       ]
+    },
+    {
+      "id": "san-lorenzo-florence",
+      "es": "San Lorenzo de Florencia",
+      "en": "San Lorenzo, Florence",
+      "authors": [
+        "Filippo Brunelleschi"
+      ],
+      "period": "renaissance",
+      "cat": "religious",
+      "place": "Florencia, Italia",
+      "date": "Siglo XV",
+      "dateType": "historical",
+      "prefixes": [
+        "San Lorenzo de Florencia"
+      ],
+      "files": [],
+      "aliases": []
+    },
+    {
+      "id": "santo-spirito-florence",
+      "es": "Santo Spirito de Florencia",
+      "en": "Santo Spirito, Florence",
+      "authors": [
+        "Filippo Brunelleschi"
+      ],
+      "period": "renaissance",
+      "cat": "religious",
+      "place": "Florencia, Italia",
+      "date": "Siglo XV",
+      "dateType": "historical",
+      "prefixes": [
+        "Santo Spirito de Florencia"
+      ],
+      "files": [],
+      "aliases": []
+    },
+    {
+      "id": "laurentian-library",
+      "es": "Biblioteca Laurenciana",
+      "en": "Laurentian Library",
+      "authors": [
+        "Miguel Ángel"
+      ],
+      "period": "renaissance",
+      "cat": "library",
+      "place": "Florencia, Italia",
+      "date": "Siglo XVI",
+      "dateType": "historical",
+      "prefixes": [
+        "San Lorenzo, Library, plan; reflected ceiling plan"
+      ],
+      "files": [
+        "commons-60857753",
+        "commons-60857786"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "san-lorenzo-turin",
+      "es": "San Lorenzo de Turín",
+      "en": "San Lorenzo, Turin",
+      "authors": [
+        "Guarino Guarini"
+      ],
+      "period": "baroque",
+      "cat": "religious",
+      "place": "Turín, Italia",
+      "date": "Siglo XVII",
+      "dateType": "historical",
+      "prefixes": [
+        "San Lorenzo de Turín"
+      ],
+      "files": [],
+      "aliases": []
+    },
+    {
+      "id": "san-filippo-neri-turin",
+      "es": "San Filippo Neri de Turín · proyecto",
+      "en": "San Filippo Neri, Turin · design",
+      "authors": [
+        "Guarino Guarini"
+      ],
+      "period": "baroque",
+      "cat": "religious",
+      "place": "Turín, Italia",
+      "date": "Siglo XVII",
+      "dateType": "historical",
+      "prefixes": [
+        "San Filippo Neri de Turín"
+      ],
+      "files": [],
+      "aliases": []
+    },
+    {
+      "id": "il-gesu",
+      "es": "Il Gesù",
+      "en": "Church of the Gesù",
+      "authors": [
+        "Giacomo Barozzi da Vignola"
+      ],
+      "period": "renaissance",
+      "cat": "religious",
+      "place": "Roma, Italia",
+      "date": "Siglo XVI",
+      "dateType": "historical",
+      "prefixes": [
+        "Il Gesù ·"
+      ],
+      "files": [],
+      "aliases": []
+    },
+    {
+      "id": "sant-andrea-vignola",
+      "es": "Sant’Andrea del Vignola",
+      "en": "Sant'Andrea del Vignola",
+      "authors": [
+        "Giacomo Barozzi da Vignola"
+      ],
+      "period": "renaissance",
+      "cat": "religious",
+      "place": "Roma, Italia",
+      "date": "Siglo XVI",
+      "dateType": "historical",
+      "prefixes": [
+        "Sant’Andrea del Vignola"
+      ],
+      "files": [],
+      "aliases": []
+    },
+    {
+      "id": "sant-andrea-quirinale",
+      "es": "Sant’Andrea al Quirinale",
+      "en": "Sant'Andrea al Quirinale",
+      "authors": [
+        "Gian Lorenzo Bernini"
+      ],
+      "period": "baroque",
+      "cat": "religious",
+      "place": "Roma, Italia",
+      "date": "Siglo XVII",
+      "dateType": "historical",
+      "prefixes": [
+        "Sant’Andrea al Quirinale"
+      ],
+      "files": [],
+      "aliases": []
+    },
+    {
+      "id": "palazzo-rucellai",
+      "es": "Palacio Rucellai",
+      "en": "Palazzo Rucellai",
+      "authors": [
+        "Leon Battista Alberti"
+      ],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Florencia, Italia",
+      "date": "Siglo XV",
+      "dateType": "historical",
+      "prefixes": [
+        "Palacio Rucellai"
+      ],
+      "files": [
+        "commons-218928"
+      ],
+      "aliases": []
     }
   ],
   "editorial": {
