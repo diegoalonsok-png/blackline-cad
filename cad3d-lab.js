@@ -148,6 +148,13 @@ body:has(.app.bl-light) #cad3dLab .cad3dToolbarMenu button:hover{background:#ccc
 /* Dockable/floating CAD3D toolbars. The canvas and commands remain untouched. */
 #cad3dLab .cad3dToolbarGrip{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 22px!important;width:22px!important;min-width:22px!important;max-width:22px!important;height:28px!important;min-height:28px!important;margin:0 3px 0 0!important;padding:0!important;border:1px solid #557080!important;border-radius:5px!important;background:#253b49!important;color:#b8d2df!important;cursor:grab!important;touch-action:none;user-select:none}
 #cad3dLab .cad3dToolbarGrip:active{cursor:grabbing!important}
+#cad3dLab .cad3dBarClose{flex:0 0 15px!important;width:15px!important;min-width:15px!important;height:18px!important;align-self:center;margin:0 1px!important;padding:0!important;border:1px solid #5b6d79!important;border-radius:5px!important;background:#24323c!important;color:#e8f1f6!important;font:600 13px/16px system-ui!important;cursor:pointer;display:inline-flex!important;align-items:center;justify-content:center}
+#cad3dLab .cad3dBarClose:hover{background:#7a2e2e!important;border-color:#c46a6a!important}
+/* Barras acopladas: la × aparece al pasar el mouse y no ocupa lugar; en barras flotantes queda fija al final. */
+#cad3dLab :not(.cad3dFloatingBar):has(>.cad3dBarClose){position:relative}
+#cad3dLab :not(.cad3dFloatingBar)>.cad3dBarClose{position:absolute!important;right:1px;top:1px;z-index:5;opacity:0;transition:opacity .12s}
+#cad3dLab :not(.cad3dFloatingBar):hover>.cad3dBarClose,#cad3dLab .cad3dBarClose:focus-visible{opacity:1}
+#cad3dLab .cad3dBarClose svg{display:none}
 #cad3dLab .cad3dToolbarGrip:focus-visible{outline:2px solid #a2d8ed}
 #cad3dLab .cad3dToolbarGrip svg{width:15px!important;height:15px!important;flex:none!important}
 #cad3dLab .cad3dBar{gap:4px}
@@ -4369,7 +4376,10 @@ function cad3dBindToolbarMenu(layout){
  const items=[['ribbon','3D Modeling ribbon','.cad3dCommandRibbon'],['draw','Draw','.cad3dBar[aria-label="Draw"]'],['model3d','3D Solid Modeling','.cad3dModelTools'],['modify','Modify','.cad3dBar[aria-label="Modify"]'],['navigation','Navigation','.cad3dNavToolbar'],['styles','Visual Styles','.cad3dStyleToolbar'],['quickviews','Views / BIM Compass','.cad3dQuickViews'],['options','Import / Export / Architecture','.tools'],['cameras','Cameras','.camera3DBar'],...CAD3D_INDEPENDENT_BARS.map(([id,label])=>[id,label,cad3dIndependentSelector(id)])];
  const key='blackline-cad3d-hidden-bars-v1',defaults=CAD3D_INDEPENDENT_BARS.filter(g=>!g[3]).map(g=>g[0]);let hidden=new Set(defaults);try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))hidden=new Set(saved);if(localStorage.getItem('blackline-cad3d-independent-bars-v1')!=='1'){defaults.forEach(id=>hidden.add(id));localStorage.setItem('blackline-cad3d-independent-bars-v1','1');}}catch(_e){}
  const menu=document.createElement('div');menu.className='cad3dToolbarMenu';menu.hidden=true;menu.setAttribute('role','menu');menu.setAttribute('aria-label','3D toolbars');root.append(menu);
- function apply(){for(const [id,label,selector] of items){const el=root.querySelector(selector);if(el)el.classList.toggle('cad3dUserHiddenBar',hidden.has(id));}cad3dSyncUniqueToolbarTools(root);try{localStorage.setItem(key,JSON.stringify([...hidden]));}catch(_e){}layout.relayout();}
+ function apply(){for(const [id,label,selector] of items){const el=root.querySelector(selector);if(el){el.classList.toggle('cad3dUserHiddenBar',hidden.has(id));
+  // Cada barra se cierra con una × al final; se vuelve a abrir con clic derecho sobre otra barra.
+  if(id!=='ribbon'&&!el.querySelector(':scope>.cad3dBarClose')){const x=document.createElement('button');x.type='button';x.className='cad3dBarClose';x.textContent='×';x.title='Cerrar barra · clic derecho sobre otra barra para volver a abrirla';x.setAttribute('aria-label','Cerrar barra '+label);
+   x.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();hidden.add(id);apply();text('Barra cerrada: '+label+' · clic derecho sobre otra barra para volver a abrirla');});el.append(x);}}}cad3dSyncUniqueToolbarTools(root);try{localStorage.setItem(key,JSON.stringify([...hidden]));}catch(_e){}layout.relayout();}
  function render(){menu.innerHTML='<strong>3D TOOLBARS</strong><button type="button" role="menuitem" data-bar-all>Show all toolbars</button>'+items.map(([id,label,sel])=>root.querySelector(sel)?'<button type="button" role="menuitemcheckbox" aria-checked="'+!hidden.has(id)+'" data-bar-toggle="'+id+'"><span aria-hidden="true">'+(hidden.has(id)?'□':'✓')+'</span>'+label+'</button>':'').join('')+'<button type="button" role="menuitem" data-bar-reset>Restore default layout</button>';}
  function close(){menu.hidden=true;}
  let menuPoint=null;
