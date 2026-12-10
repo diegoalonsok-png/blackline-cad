@@ -260,6 +260,66 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-29978328",
+    "name": "Casa Darwin D. Martin · planta baja",
+    "en": "Darwin D. Martin House · ground floor",
+    "author": "Frank Lloyd Wright",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Freiluft",
+    "source": "https://commons.wikimedia.org/wiki/File%3AD._D._Martin_House_EG.png",
+    "preview": "/assets/plans-archive/v1/commons-29978328-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-29978328.png"
+    },
+    "sha256": "250fb6e14c087b9b366692a8a9325fd2f7dba3e919d170fc802d457de218316b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-30005838",
+    "name": "Casa DeRhodes · plantas",
+    "en": "DeRhodes House · plans",
+    "author": "Frank Lloyd Wright",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Freiluft",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWright-DeRhodes_EG_OG.png",
+    "preview": "/assets/plans-archive/v1/commons-30005838-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-30005838.png"
+    },
+    "sha256": "858292129fad3b55d013d5c5ec620c19b95bec3aae96a4da50ced2021c19cbee",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-30096863",
+    "name": "Casa Willey · planta",
+    "en": "Willey House · plan",
+    "author": "Frank Lloyd Wright",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Freiluft",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWright-Willey.png",
+    "preview": "/assets/plans-archive/v1/commons-30096863-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-30096863.png"
+    },
+    "sha256": "ec31f9746c93b794d355930d7a5d8e2c61ebbf5921e59f51ad9a09ccd29f16cb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-31743469",
     "name": "Santa Maria del Fiore · planta parcial",
     "en": "Florence Cathedral · partial plan",
@@ -300,6 +360,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-330461",
+    "name": "Base.colonne.choeur.cathedrale.Chartres",
+    "en": "Base.colonne.choeur.cathedrale.Chartres",
+    "author": "",
+    "period": "gothic",
+    "cat": "religious",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABase.colonne.choeur.cathedrale.Chartres.png",
+    "preview": "/assets/plans-archive/v1/commons-330461-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-330461.png"
+    },
+    "sha256": "0dbc0a44c2a740b71b3fa6fa58742e7df32f2fd7115b9d08aac83b8b23a81694",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-36466579",
     "name": "Hospital de Beaune · detalles de cubierta",
     "en": "Beaune Hospital · roof details",
@@ -317,6 +397,26 @@
       "JPG": "/assets/plans-archive/v1/commons-36466579.jpg"
     },
     "sha256": "ed7dd43c1280911b7a86290d3c3ebe24b08457991652703489c05ebf7faa01f4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3829265",
+    "name": "Villa Saraceno pianta Bertotti Scamozzi 1778",
+    "en": "Villa Saraceno pianta Bertotti Scamozzi 1778",
+    "author": "",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Saraceno_pianta_Bertotti_Scamozzi_1778.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3829265-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3829265.jpg"
+    },
+    "sha256": "4a298ee021cc5b89c7d131215db7647fa28a88c28bd05cef3aa67daea9ece072",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -360,6 +460,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-48023863",
+    "name": "Partenón · planta de Stuart y Revett",
+    "en": "Parthenon · Stuart and Revett plan",
+    "author": "Ictino y Calícrates / Ictinus & Callicrates",
+    "period": "greek",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "James Stuart / Nicholas Revett",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_plan_of_the_Parthenon_-_Stuart_James_%26_Revett_Nicholas_-_1787.jpg",
+    "preview": "/assets/plans-archive/v1/commons-48023863-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-48023863.jpg"
+    },
+    "sha256": "eb29595292118922ac0c0f34bbcc3b2388a5b71b929b9c20cecbf57b116fc999",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-48024699",
+    "name": "Acrópolis de Atenas · planta general",
+    "en": "Acropolis of Athens · site plan",
+    "author": "",
+    "period": "greek",
+    "cat": "monument",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "James Stuart / Nicholas Revett",
+    "source": "https://commons.wikimedia.org/wiki/File%3AA_plan_of_the_Acropolis_-_Stuart_James_%26_Revett_Nicholas_-_1787.jpg",
+    "preview": "/assets/plans-archive/v1/commons-48024699-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-48024699.jpg"
+    },
+    "sha256": "ac95345816f953dbe920cfb33f97b8cf79d78e974f2c28abd003af414f785129",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-513227",
     "name": "Hospital Gertrauden · detalles",
     "en": "Gertrauden Hospital · details",
@@ -400,6 +540,106 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-56402944",
+    "name": "Ospedale Maggiore de Milán · planta",
+    "en": "Ospedale Maggiore · plan",
+    "author": "Filarete",
+    "period": "renaissance",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Filarete",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFilarete_ospedale.jpg",
+    "preview": "/assets/plans-archive/v1/commons-56402944-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-56402944.jpg"
+    },
+    "sha256": "e2df88e1f47197958d264fe09be98de83866491e26d08c34d20250c413173327",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60864698",
+    "name": "Panteón · sección de cúpula y detalles",
+    "en": "Pantheon · dome section and details",
+    "author": "",
+    "period": "roman",
+    "cat": "temple",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3APantheon%2C_dome%2C_section_details%3B_alcove%2C_section_and_details_%28recto%29_Pantheon%2C_rotonda%2C_upper_order%2C_elevation_and_details_%28verso%29_MET_DP247639.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60864698-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60864698.jpg"
+    },
+    "sha256": "fc5325a6b2ab1ac2b2b271ff4edeff640b388b8b7154aa2888cc6d2d0d3c49f5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60864747",
+    "name": "Panteón · orden superior y detalles",
+    "en": "Pantheon · upper order and details",
+    "author": "",
+    "period": "roman",
+    "cat": "temple",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3APantheon%2C_dome%2C_section_details%3B_alcove%2C_section_and_details_%28recto%29_Pantheon%2C_rotonda%2C_upper_order%2C_elevation_and_details_%28verso%29_MET_DP247640.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60864747-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60864747.jpg"
+    },
+    "sha256": "a9c7de9e905903b07431d7d9ba8227f254b102ff05e30c593d8a338519a9e484",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-67046154",
+    "name": "Capitolio de Estados Unidos · cúpula y cornisas",
+    "en": "US Capitol · dome section and cornices",
+    "author": "",
+    "period": "nineteenth",
+    "cat": "public",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Latrobe, Benjamin Henry, 1764-1820, architect",
+    "source": "https://commons.wikimedia.org/wiki/File%3AUnited_States_Capitol%2C_Washington%2C_D.C._House_of_Representatives_dome_-_section_%26_detail%2C_cornices_LCCN2001697327.jpg",
+    "preview": "/assets/plans-archive/v1/commons-67046154-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-67046154.jpg"
+    },
+    "sha256": "7869f5f74cfa9f8b37162f7ab16b63c2cdc81592ba762db2cf92b8b19ab72b00",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-75624587",
+    "name": "Partenón · comparación de plantas",
+    "en": "Parthenon · comparative plans",
+    "author": "Ictino y Calícrates",
+    "period": "greek",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "D'Ooge, Martin Luther, 1839-1915",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGround_plan_of_the_Earlier_and_Later_Parthenon.jpg",
+    "preview": "/assets/plans-archive/v1/commons-75624587-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-75624587.jpg"
+    },
+    "sha256": "c7ceb87bfb4fc63bdd5ffc4c4b4105ae4eec438dcad02ec39456b4b78fb03958",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-7925256",
     "name": "178 Central Street Somerville MA",
     "en": "178 Central Street Somerville MA",
@@ -417,6 +657,26 @@
       "PNG": "/assets/plans-archive/v1/commons-7925256.png"
     },
     "sha256": "17cdd1a149a943e0f029b78d096d70675896ad80ba0b9966d93110b64b4c0354",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-79723841",
+    "name": "Cincinnati Union Terminal · plantas",
+    "en": "Cincinnati Union Terminal · floor plans",
+    "author": "Fellheimer & Wagner",
+    "period": "modern",
+    "cat": "transport",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "U.S. Government",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACUT_HABS_plan_02.jpg",
+    "preview": "/assets/plans-archive/v1/commons-79723841-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-79723841.jpg"
+    },
+    "sha256": "f9208260752fdad56290864f3f9b771ca7b34a229d1c5a0085e8937bc581f92b",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
