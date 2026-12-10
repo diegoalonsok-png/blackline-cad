@@ -33,6 +33,8 @@ def clean(s): return re.sub(r"\s+"," ",unescape(re.sub(r"<[^>]*>"," ",str(s or "
 def ingest(p,period,cat,drawing,exact=None):
     global new_bytes
     if len(rows)-INITIAL_COUNT>=MAX_NEW or new_bytes>=MAX_NEW_BYTES:return
+    title=p.get("title","").lower()
+    if re.search(r"\bphoto no\.|\bai.generated\b|\binterior render\b|\bexterior render\b",title):return
     i=(p.get("imageinfo") or [{}])[0]; m=i.get("extmetadata",{})
     def meta(k): return clean(m.get(k,{}).get("value",""))
     lic=meta("LicenseShortName")
@@ -93,6 +95,9 @@ def run():
                 # Do not import unrelated photos based solely on search relevance.
                 pattern={"floor":r"\b(?:floor\s*plan|ground\s*plan|plan|grundriss|grundriß|planta|pianta)\b","section":r"\b(?:section|schnitt|coupe|corte|sezione)\b","detail":r"\b(?:detail|detalhe|detalle|détail|schnitt)\b"}.get(drawing,r"\b(?:drawing|plan|section)\b")
                 if not re.search(pattern,evidence):continue
+                title=p.get("title","").lower()
+                if drawing=="floor" and not re.search(r"\b(?:floor\s*plan|ground\s*plan|plan|grundriss|grundriß|planta|pianta|blueprint)\b",title):continue
+                if re.search(r"\bphoto no\.|\bai.generated\b|\binterior render\b|\bexterior render\b",title):continue
                 try:
                     ingest(p,"unknown",cat,drawing)
                 except Exception as e:print("Search result skipped",p.get("title"),e)
