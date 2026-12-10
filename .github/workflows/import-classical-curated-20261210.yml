@@ -1,0 +1,61 @@
+name: Import six curated classical architectural drawings
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-classical-curated-20261210.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: blackline-plans-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow pypdfium2
+      - name: Import exact curated drawings
+        env:
+          BLACKLINE_ARCHIVE_MODE: manual
+          BLACKLINE_APPROVED_FILES: 'AmphitheatrumFlavium.jpg|Fig 225 Cross section of Colosseum, Rome.jpg|Section and elevation of the Colosseum in Rome MET DP847229.jpg|Panteón de Roma alzado.jpg|The elevation of the Portico of the Parthenon - Stuart James & Revett Nicholas - 1787.jpg|Coupe.transversale.cathedrale.Paris.png'
+        run: python scripts/import-plans-archive.py
+      - run: python scripts/organize-plans.py
+      - name: Verify all selected sources have local images
+        env:
+          BLACKLINE_APPROVED_FILES: 'AmphitheatrumFlavium.jpg|Fig 225 Cross section of Colosseum, Rome.jpg|Section and elevation of the Colosseum in Rome MET DP847229.jpg|Panteón de Roma alzado.jpg|The elevation of the Portico of the Parthenon - Stuart James & Revett Nicholas - 1787.jpg|Coupe.transversale.cathedrale.Paris.png'
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, urllib.parse
+          rows=json.loads(pathlib.Path('assets/plans-archive/v1/index.json').read_text())
+          found={}
+          for x in rows:
+              source=urllib.parse.unquote(x.get('source','')).split('File:')[-1].replace('_',' ')
+              paths=[x.get('preview',''),*x.get('files',{}).values()]
+              if paths and all(p and pathlib.Path(p.lstrip('/')).is_file() for p in paths):
+                  found[source]=x['id']
+          missing=[s for s in os.environ['BLACKLINE_APPROVED_FILES'].split('|') if s not in found]
+          print('Missing:',missing)
+          if missing: raise SystemExit('Incomplete curated batch')
+          PY
+      - name: Publish original images and catalog
+        run: |
+          git config user.name 'blackline-archive[bot]'
+          git config user.email 'blackline-archive[bot]@users.noreply.github.com'
+          git add assets/plans-archive/v1 plans/catalog.json sitemap-plans.xml
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish six curated drawings of Colosseum, Pantheon, Parthenon and Notre-Dame"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main || exit 1
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
