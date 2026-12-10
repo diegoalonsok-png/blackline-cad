@@ -935,6 +935,249 @@
       "renaissance",
       "religious",
       "sheet"
+    ],
+    [
+      "Plan-Saint-Sernin-2005-09-19.png",
+      "Saint-Sernin de Toulouse · planta",
+      "Saint-Sernin of Toulouse · plan",
+      "",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Coupe.eglise.Saint.Sernin.Toulouse.png",
+      "Saint-Sernin de Toulouse · corte",
+      "Saint-Sernin of Toulouse · section",
+      "",
+      "romanesque",
+      "religious",
+      "section"
+    ],
+    [
+      "Plan.abbaye.Cluny.png",
+      "Abadía de Cluny · planta",
+      "Cluny Abbey · plan",
+      "",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Conspectus ecclesiæ Cluniacensis.png",
+      "Abadía de Cluny · planta y alzado histórico",
+      "Cluny Abbey · plan and historic elevation",
+      "",
+      "romanesque",
+      "religious",
+      "sheet"
+    ],
+    [
+      "Cluny Grundriss.jpg",
+      "Abadía de Cluny · planta histórica",
+      "Cluny Abbey · historic plan",
+      "",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Durham Cathedral Reconstructed Plan.png",
+      "Catedral de Durham · reconstrucción de planta",
+      "Durham Cathedral · reconstructed plan",
+      "",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Dehio Pisa Kathedrale.png",
+      "Catedral de Pisa · plantas a varios niveles",
+      "Pisa Cathedral · plans at various levels",
+      "",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Plan.abbaye.Caen.png",
+      "Saint-Étienne de Caen · planta",
+      "Saint-Étienne of Caen · plan",
+      "",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Fig 07 -Section of Abbaye-aux-Hommes.png",
+      "Saint-Étienne de Caen · corte",
+      "Saint-Étienne of Caen · section",
+      "",
+      "romanesque",
+      "religious",
+      "section"
+    ],
+    [
+      "Abbdames plan.png",
+      "Abbaye aux Dames de Caen · planta",
+      "Abbaye aux Dames of Caen · plan",
+      "",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Fig 08 -section of Abbaye-aux-Dames.png",
+      "Abbaye aux Dames de Caen · corte",
+      "Abbaye aux Dames of Caen · section",
+      "",
+      "romanesque",
+      "religious",
+      "section"
+    ],
+    [
+      "Plan de la Basilique Saint-Sernin de Toulouse et de la Cathédrale de Saint-Jacques-de-Compostelle - J-A Brutails - Université Bordeaux Montaigne - 2422.jpg",
+      "Saint-Sernin y Santiago de Compostela · comparación de plantas",
+      "Saint-Sernin and Santiago de Compostela · comparative plans",
+      "",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Plan of the chapel of the Pazzi (Character of Renaissance Architecture).png",
+      "Capilla Pazzi · planta",
+      "Pazzi Chapel · plan",
+      "Filippo Brunelleschi",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "Section of vault of the Pazzi chapel (Character of Renaissance Architecture).png",
+      "Capilla Pazzi · corte de bóveda",
+      "Pazzi Chapel · vault section",
+      "Filippo Brunelleschi",
+      "renaissance",
+      "religious",
+      "section"
+    ],
+    [
+      "Facade of the Pazzi chapel (Character of Renaissance Architecture).png",
+      "Capilla Pazzi · fachada",
+      "Pazzi Chapel · elevation",
+      "Filippo Brunelleschi",
+      "renaissance",
+      "religious",
+      "elevation"
+    ],
+    [
+      "Floorplan of Sant' Andrea, Mantua (Character of Renaissance Architecture).png",
+      "Sant'Andrea de Mantua · planta",
+      "Sant'Andrea, Mantua · plan",
+      "Leon Battista Alberti",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "Plan of Bramante's dome, from Serlio (Character of Renaissance Architecture).png",
+      "Basílica de San Pedro · planta de cúpula según Serlio",
+      "St Peter's Basilica · dome plan after Serlio",
+      "Donato Bramante",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "Tempietto - Plattegrond Serlio.jpeg",
+      "Tempietto de San Pietro in Montorio · planta según Serlio",
+      "Tempietto · plan after Serlio",
+      "Donato Bramante",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "Serlio Tempietto (Kernbau).jpg",
+      "Tempietto de San Pietro in Montorio · lámina de Serlio",
+      "Tempietto · Serlio drawing",
+      "Donato Bramante",
+      "renaissance",
+      "religious",
+      "sheet"
+    ],
+    [
+      "Plan.chateau.Chambord.png",
+      "Castillo de Chambord · planta",
+      "Château de Chambord · plan",
+      "",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "Fallingwaterfloorplan.jpg",
+      "Casa de la Cascada · planta redibujada (2010)",
+      "Fallingwater · redrawn plan (2010)",
+      "Frank Lloyd Wright",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "Plan - Edith Farnsworth House, 14520 River Road, Plano, Kendall County, IL HABS ILL,47-PLAN.V,1- (sheet 3 of 8).tif",
+      "Casa Farnsworth · planta (HABS)",
+      "Farnsworth House · plan (HABS)",
+      "Ludwig Mies van der Rohe",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "South and North Elevations - Edith Farnsworth House, 14520 River Road, Plano, Kendall County, IL HABS ILL,47-PLAN.V,1- (sheet 4 of 8).tif",
+      "Casa Farnsworth · alzados norte y sur (HABS)",
+      "Farnsworth House · north and south elevations (HABS)",
+      "Ludwig Mies van der Rohe",
+      "modern",
+      "house",
+      "elevation"
+    ],
+    [
+      "West and East Elevations and Sections - Edith Farnsworth House, 14520 River Road, Plano, Kendall County, IL HABS ILL,47-PLAN.V,1- (sheet 5 of 8).tif",
+      "Casa Farnsworth · alzados y cortes (HABS)",
+      "Farnsworth House · elevations and sections (HABS)",
+      "Ludwig Mies van der Rohe",
+      "modern",
+      "house",
+      "section"
+    ],
+    [
+      "Plan and North, East and South Elevations of Core, and Section - Edith Farnsworth House, 14520 River Road, Plano, Kendall County, IL HABS ILL,47-PLAN.V,1- (sheet 6 of 8).tif",
+      "Casa Farnsworth · núcleo de servicios: planta, alzados y corte (HABS)",
+      "Farnsworth House · service core: plan, elevations and section (HABS)",
+      "Ludwig Mies van der Rohe",
+      "modern",
+      "house",
+      "sheet"
+    ],
+    [
+      "Bathroom Elevations, Wardrobe Plans and Details, and Stair Section Details - Edith Farnsworth House, 14520 River Road, Plano, Kendall County, IL HABS ILL,47-PLAN.V,1- (sheet 7 of 8).tif",
+      "Casa Farnsworth · baño, armarios y escalera (HABS)",
+      "Farnsworth House · bathroom, wardrobe and stair details (HABS)",
+      "Ludwig Mies van der Rohe",
+      "modern",
+      "house",
+      "detail"
+    ],
+    [
+      "Details of Walls, Window and Columns - Edith Farnsworth House, 14520 River Road, Plano, Kendall County, IL HABS ILL,47-PLAN.V,1- (sheet 8 of 8).tif",
+      "Casa Farnsworth · muros, ventanas y columnas (HABS)",
+      "Farnsworth House · wall, window and column details (HABS)",
+      "Ludwig Mies van der Rohe",
+      "modern",
+      "house",
+      "detail"
     ]
   ],
   "collections": [
@@ -1135,6 +1378,30 @@
       "unknown",
       "transport",
       "floor"
+    ],
+    [
+      "Plans of Romanesque churches in Germany",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Plans of Speyer Cathedral",
+      "romanesque",
+      "religious",
+      "sheet"
+    ],
+    [
+      "Floor plans of the Robie House",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "Plans of Farnsworth House",
+      "modern",
+      "house",
+      "sheet"
     ]
   ],
   "searches": [
