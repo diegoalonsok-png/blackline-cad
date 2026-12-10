@@ -566,7 +566,9 @@
       "prefixes": [
         "Casa de campo en ladrillo"
       ],
-      "files": [],
+      "files": [
+        "commons-69298017"
+      ],
       "date": "1923",
       "dateType": "project",
       "noteEs": "Proyecto no construido.",
@@ -589,7 +591,9 @@
       "prefixes": [
         "Casa Darwin D. Martin"
       ],
-      "files": []
+      "files": [
+        "commons-29978328"
+      ]
     },
     {
       "id": "derhodes",
@@ -604,7 +608,9 @@
       "prefixes": [
         "Casa DeRhodes"
       ],
-      "files": []
+      "files": [
+        "commons-30005838"
+      ]
     },
     {
       "id": "willey",
@@ -619,7 +625,9 @@
       "prefixes": [
         "Casa Willey"
       ],
-      "files": []
+      "files": [
+        "commons-30096863"
+      ]
     },
     {
       "id": "ospedale-maggiore",
@@ -848,7 +856,14 @@
       "prefixes": [
         "Casa Farnsworth"
       ],
-      "files": [],
+      "files": [
+        "commons-34032819",
+        "commons-34032823",
+        "commons-34032824",
+        "commons-34032891",
+        "commons-34032892",
+        "commons-34032893"
+      ],
       "source": "https://commons.wikimedia.org/wiki/Category:Plans_of_Farnsworth_House"
     },
     {
@@ -1010,7 +1025,9 @@
         "Convento de La Tourette",
         "Sainte-Marie de La Tourette"
       ],
-      "files": [],
+      "files": [
+        "commons-146882944"
+      ],
       "source": "https://whc.unesco.org/en/list/1321/",
       "date": "1953–1960",
       "dateType": "historical",
@@ -1210,7 +1227,13 @@
       "prefixes": [
         "Villa La Roche"
       ],
-      "files": [],
+      "files": [
+        "commons-25925479",
+        "commons-25950798",
+        "commons-25951759",
+        "commons-25951813",
+        "commons-25952352"
+      ],
       "source": "https://whc.unesco.org/en/list/1321/",
       "date": "1923–1925",
       "dateType": "historical",

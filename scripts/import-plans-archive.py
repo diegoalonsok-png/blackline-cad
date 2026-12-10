@@ -43,6 +43,8 @@ def api(**params):
     if "error" in d: raise ValueError(d["error"])
     return d.get("query",{}).get("pages",[])
 def clean(s): return re.sub(r"\s+"," ",unescape(re.sub(r"<[^>]*>"," ",str(s or "")))).strip()[:700]
+# Individually identified high-resolution architectural sheets; preserve originals.
+LARGE_REVIEWED_PLATES=["Frederick C. Robie House, 5757 Woodlawn Avenue, Chicago, Cook County, IL HABS ILL,16-CHIG,33- (sheet 1 of 10).png","Frederick C. Robie House, 5757 Woodlawn Avenue, Chicago, Cook County, IL HABS ILL,16-CHIG,33- (sheet 2 of 10).png","Frederick C. Robie House, 5757 Woodlawn Avenue, Chicago, Cook County, IL HABS ILL,16-CHIG,33- (sheet 3 of 10).png","Plantas esc 1.100..jpg"]
 def ingest(p,period,cat,drawing,exact=None):
     global new_bytes
     if len(rows)-INITIAL_COUNT>=MAX_NEW or new_bytes>=MAX_NEW_BYTES:return
@@ -54,7 +56,7 @@ def ingest(p,period,cat,drawing,exact=None):
     if lic in {"PDM","Public domain mark","Public Domain Mark 1.0"}:lic="Public domain"
     if not re.fullmatch(r"(?:Public domain(?: mark)?|PDM(?: 1\.0)?|PD(?:-[A-Za-z]+)?|CC0(?: 1\.0)?|CC BY(?:-SA)? [234](?:\.[0-9])?(?: [A-Z]{2})?)",lic,re.I): return
     fmt={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/tiff":"tif","application/pdf":"pdf"}.get(i.get("mime"))
-    if not fmt or i.get("size",0)>12000000 or (fmt!="pdf" and (i.get("width",0)<250 or i.get("height",0)<200 or i.get("width",0)*i.get("height",0)>50000000)):return
+    if not fmt or i.get("size",0)>12000000 or (fmt!="pdf" and (i.get("width",0)<250 or i.get("height",0)<200 or i.get("width",0)*i.get("height",0)>(80_000_000 if exact and exact[0] in LARGE_REVIEWED_PLATES else 50_000_000))):return
     ident="commons-"+str(p["pageid"]); original=ROOT/(ident+"."+fmt); thumb=ROOT/(ident+"-preview.jpg")
     if ident in rows and original.exists() and thumb.exists():return
     url=i["url"]
