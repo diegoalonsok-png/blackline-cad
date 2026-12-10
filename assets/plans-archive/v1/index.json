@@ -1120,6 +1120,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-117252778",
+    "name": "One North Dearborn Street first floor plan",
+    "en": "One North Dearborn Street first floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "office",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architects: Holabird & Roche",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOne_North_Dearborn_Street_first_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-117252778-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-117252778.png"
+    },
+    "sha256": "845f5d38825efed0dff5d321c8f5d219f2a6abe8578e414fc440077894757c32",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-1172546",
     "name": "Catedral de San Pablo · planta y corte",
     "en": "St Paul's Cathedral · plan and section",
@@ -1400,6 +1420,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-121190072",
+    "name": "Carl Hårleman - Design for a School Building in Karlstad. Front elevation - NMH CC 3180 - Nationalmuseum",
+    "en": "Carl Hårleman - Design for a School Building in Karlstad. Front elevation - NMH CC 3180 - Nationalmuseum",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Carl Hårleman",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACarl_H%C3%A5rleman_-_Design_for_a_School_Building_in_Karlstad._Front_elevation_-_NMH_CC_3180_-_Nationalmuseum.jpg",
+    "preview": "/assets/plans-archive/v1/commons-121190072-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-121190072.jpg"
+    },
+    "sha256": "e01e1cbc9a39831c4882b61254b364566b9160b1b6fe9f96ab0fcf675649ddfa",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-121264947",
     "name": "Casa Morse-Libby · lámina",
     "en": "Morse-Libby House · drawing sheet",
@@ -1677,6 +1717,26 @@
       "PNG": "/assets/plans-archive/v1/commons-12765982.png"
     },
     "sha256": "d0d7988d792d5733a87262a2085b0ba4e3952c85687c0004ad9353f1cb824e4e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-127685676",
+    "name": "Architectural drawing of the Fox Theatre showing the first floor plan, nd (SEATTLE 2483)",
+    "en": "Architectural drawing of the Fox Theatre showing the first floor plan, nd (SEATTLE 2483)",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AArchitectural_drawing_of_the_Fox_Theatre_showing_the_first_floor_plan%2C_nd_%28SEATTLE_2483%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-127685676-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-127685676.jpg"
+    },
+    "sha256": "4c49a8892ba1ce8547b13557c6373dab4b0a7bcb7508683f2b911634cd497ccf",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2000,6 +2060,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-136234266",
+    "name": "Head house and greenhouses for the Bussey Institute of Harvard University Front Elevation",
+    "en": "Head house and greenhouses for the Bussey Institute of Harvard University Front Elevation",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Peabody and Stearns",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHead_house_and_greenhouses_for_the_Bussey_Institute_of_Harvard_University_Front_Elevation.png",
+    "preview": "/assets/plans-archive/v1/commons-136234266-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-136234266.png"
+    },
+    "sha256": "83da8d52c2b4c3e339c75d5ea65c3a8ea7930462deb744f165c6192c89423ffb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-136528278",
     "name": "Κατάστημα οφθαλμιώντων",
     "en": "Κατάστημα οφθαλμιώντων",
@@ -2180,6 +2260,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-146253896",
+    "name": "Dilworth School Pittsburgh Drawing 1916",
+    "en": "Dilworth School Pittsburgh Drawing 1916",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Vrydaugh and Wolfe",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADilworth_School_Pittsburgh_Drawing_1916.jpg",
+    "preview": "/assets/plans-archive/v1/commons-146253896-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-146253896.jpg"
+    },
+    "sha256": "6669002c8f490a53aef7d71940c4f4ac7eaaf159c97db01df7f4578b7aa7ae40",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-146750241",
     "name": "Haus Behrens Pläne DKD 1901 02",
     "en": "Haus Behrens Pläne DKD 1901 02",
@@ -2197,6 +2297,26 @@
       "JPG": "/assets/plans-archive/v1/commons-146750241.jpg"
     },
     "sha256": "e70268cddc80d1cead06de903916fe5837596683d35ac73d4b4538ba553b6c74",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-146882944",
+    "name": "Convento de La Tourette · cortes, planta y axonometría (redibujo de Santiago Carvajal)",
+    "en": "Sainte-Marie de La Tourette · sections, plan and axonometric (Santiago Carvajal redrawing)",
+    "author": "Le Corbusier",
+    "period": "modern",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Santiago Carvajal (permission granted by mail 28.03.2024, 18:32",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALa_Tourette%2C_Sections_East-West%2C_Plan_%2B_Axon.jpg",
+    "preview": "/assets/plans-archive/v1/commons-146882944-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-146882944.jpg"
+    },
+    "sha256": "63934a24f6df6dbf9c37507d57c5f14a0d6bb0013616038c060add07169229f8",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2980,6 +3100,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-149162383",
+    "name": "Egba Igbore Abeokuta St Paul Anglican Church Nigeria 1985 Designed by Michael Olutusen Onafowokan Back And Right Side Elevation 003",
+    "en": "Egba Igbore Abeokuta St Paul Anglican Church Nigeria 1985 Designed by Michael Olutusen Onafowokan Back And Right Side Elevation 003",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AEgba_Igbore_Abeokuta_St_Paul_Anglican_Church_Nigeria_1985_Designed_by_Michael_Olutusen_Onafowokan_Back_And_Right_Side_Elevation_003.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149162383-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149162383.jpg"
+    },
+    "sha256": "596110ac5173be65769fa68a6961b9ae02e84abe6f72da3d49aeadd9d470aef2",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-149162389",
     "name": "Egba Igbore Abeokuta St Paul Anglican Church Nigeria 1985 Designed by Michael Olutusen Onafowokan Elevations 002",
     "en": "Egba Igbore Abeokuta St Paul Anglican Church Nigeria 1985 Designed by Michael Olutusen Onafowokan Elevations 002",
@@ -3360,6 +3500,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-151642431",
+    "name": "Ikorodu Lagos State Town Hall Nigeria 1972 Designed by Michael Olutusen Onafowokan First Floor Plan Drwg 2 041",
+    "en": "Ikorodu Lagos State Town Hall Nigeria 1972 Designed by Michael Olutusen Onafowokan First Floor Plan Drwg 2 041",
+    "author": "",
+    "period": "unknown",
+    "cat": "public",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkorodu_Lagos_State_Town_Hall_Nigeria_1972_Designed_by_Michael_Olutusen_Onafowokan_First_Floor_Plan_Drwg_2_041.jpg",
+    "preview": "/assets/plans-archive/v1/commons-151642431-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-151642431.jpg"
+    },
+    "sha256": "99a944e9b23a0073102e2f4aad6a0c0b04d86865966f93ae6f2e3c1ad46d152c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-151642479",
     "name": "Ikorodu Lagos State Town Hall Nigeria 1972 Designed by Michael Olutusen Onafowokan Ground Floor Plan Drwg 02 018",
     "en": "Ikorodu Lagos State Town Hall Nigeria 1972 Designed by Michael Olutusen Onafowokan Ground Floor Plan Drwg 02 018",
@@ -3397,6 +3557,26 @@
       "JPG": "/assets/plans-archive/v1/commons-151642488.jpg"
     },
     "sha256": "e63af6797752b78721da1641959b214b709886768fd918e6a6d4f91f14131694",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-151642491",
+    "name": "Ikorodu Lagos State Town Hall Nigeria 1972 Designed by Michael Olutusen Onafowokan Ground Floor Plan Srqwg 001-1 048",
+    "en": "Ikorodu Lagos State Town Hall Nigeria 1972 Designed by Michael Olutusen Onafowokan Ground Floor Plan Srqwg 001-1 048",
+    "author": "",
+    "period": "unknown",
+    "cat": "public",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkorodu_Lagos_State_Town_Hall_Nigeria_1972_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Plan_Srqwg_001-1_048.jpg",
+    "preview": "/assets/plans-archive/v1/commons-151642491-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-151642491.jpg"
+    },
+    "sha256": "2c36e6b688ebcbdef5ceead2d0894b9dc989d34936b822923080bc2a7c2517c6",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5160,6 +5340,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-2527484",
+    "name": "Planta de la Casa de los Morillos",
+    "en": "Planta de la Casa de los Morillos",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "credit": "J. J. Cepeda.",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlanta_de_la_Casa_de_los_Morillos.jpg",
+    "preview": "/assets/plans-archive/v1/commons-2527484-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-2527484.jpg"
+    },
+    "sha256": "1e29fe6f47a82a36fe6a7986b54c9698f5a81220732c50871c8497380960e241",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-2537084",
+    "name": "Planta de las Casas de La Llanuca",
+    "en": "Planta de las Casas de La Llanuca",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "credit": "J. J. Cepeda.",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlanta_de_las_Casas_de_La_Llanuca.jpg",
+    "preview": "/assets/plans-archive/v1/commons-2537084-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-2537084.jpg"
+    },
+    "sha256": "f484ea49942a34bcfadeebb19715aee84459b8946543ebdc813131a0af9f3af4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-25737730",
     "name": "GROUND FLOOR PLAN - FITZGERALD HOUSE",
     "en": "GROUND FLOOR PLAN - FITZGERALD HOUSE",
@@ -5197,6 +5417,106 @@
       "JPG": "/assets/plans-archive/v1/commons-25875916.jpg"
     },
     "sha256": "67f94b96a87b832ba5dac16fe8382b5ebf9766ddc3928ce6228cb41466b7d588",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-25925479",
+    "name": "Villa La Roche · análisis de planta libre",
+    "en": "Villa La Roche · free plan analysis",
+    "author": "Le Corbusier y Pierre Jeanneret",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Casa le roche",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlanta_Libre.jpg",
+    "preview": "/assets/plans-archive/v1/commons-25925479-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-25925479.jpg"
+    },
+    "sha256": "d72e845a9fee0fa6b521713e74282df28401bfebbf7eeb852a6593eec7e58861",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-25950798",
+    "name": "Villa La Roche · planta de galería",
+    "en": "Villa La Roche · gallery plan",
+    "author": "Le Corbusier y Pierre Jeanneret",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Casa le roche",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlanta_de_la_Galer%C3%ADa_de_Cuadros.jpg",
+    "preview": "/assets/plans-archive/v1/commons-25950798-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-25950798.jpg"
+    },
+    "sha256": "b3690ea04bdb5ec5dba917f83e263707d2394cfe8d60c81c2df5383f826f9feb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-25951759",
+    "name": "Villa La Roche · planta del vestíbulo",
+    "en": "Villa La Roche · entrance hall plan",
+    "author": "Le Corbusier y Pierre Jeanneret",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Casa le roche",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlanta_Vestibulo.jpg",
+    "preview": "/assets/plans-archive/v1/commons-25951759-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-25951759.jpg"
+    },
+    "sha256": "c11e7b766aee03421d2e801db7ddbe6ba46d8b6a9c2016d308d660c66005be1d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-25951813",
+    "name": "Villa La Roche · planta de rampa interior",
+    "en": "Villa La Roche · interior ramp plan",
+    "author": "Le Corbusier y Pierre Jeanneret",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Casa le roche",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlanta_Rampa_Interior.jpg",
+    "preview": "/assets/plans-archive/v1/commons-25951813-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-25951813.jpg"
+    },
+    "sha256": "12111d568ebf0d26b482220b353be3c61eb76adc9d5db62628d3d38f69dfb4c9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-25952352",
+    "name": "Villa La Roche · planta del comedor",
+    "en": "Villa La Roche · dining room plan",
+    "author": "Le Corbusier y Pierre Jeanneret",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Casa le roche",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlanta_Comedor.jpg",
+    "preview": "/assets/plans-archive/v1/commons-25952352-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-25952352.jpg"
+    },
+    "sha256": "5aa884a8fe3b1d07273cda21102ddc756a15dc990580e5bec7a0e8a4cc282912",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5400,6 +5720,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-27962234",
+    "name": "Plan of Holland House, 1875 - first floor",
+    "en": "Plan of Holland House, 1875 - first floor",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Princess Marie of Liechtenstein",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_Holland_House%2C_1875_-_first_floor.png",
+    "preview": "/assets/plans-archive/v1/commons-27962234-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-27962234.png"
+    },
+    "sha256": "ef24fcb34ab392c0d9a7d7ae36fc36e009e88f48aa7ebd29b5febc410eeb85a7",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-2827364",
     "name": "OsgoodeHallElevation1855",
     "en": "OsgoodeHallElevation1855",
@@ -5417,6 +5757,26 @@
       "JPG": "/assets/plans-archive/v1/commons-2827364.jpg"
     },
     "sha256": "5f22a53409434b8a56e748ea9fce8fa9cf9d1cc9650bd5e8f466a87c6cdeb551",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-28325441",
+    "name": "Plan UK100",
+    "en": "Plan UK100",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Parcdesoye",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_UK100.jpg",
+    "preview": "/assets/plans-archive/v1/commons-28325441-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-28325441.jpg"
+    },
+    "sha256": "135e1a532f17bc4b6be1cd0432dc51c9409b889a85b28d96d59a72de5b26182d",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5780,6 +6140,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-31157026",
+    "name": "Mayo glebe house by Joseph Welland",
+    "en": "Mayo glebe house by Joseph Welland",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Joseph Welland (1798–1860)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMayo_glebe_house_by_Joseph_Welland.jpg",
+    "preview": "/assets/plans-archive/v1/commons-31157026-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-31157026.jpg"
+    },
+    "sha256": "634865333e951617eb53a5a88f9f54f626fcb27d6b5649698a08bac78b0cd27b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-3130497",
     "name": "Panopticon",
     "en": "Panopticon",
@@ -5797,6 +6177,46 @@
       "JPG": "/assets/plans-archive/v1/commons-3130497.jpg"
     },
     "sha256": "8b85ba709621da3802d815b0948a8897b93900b5d396296b9063b878ad0aa787",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-315196",
+    "name": "Plan.autel.Saint.Laurent.hors.les.murs",
+    "en": "Plan.autel.Saint.Laurent.hors.les.murs",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan.autel.Saint.Laurent.hors.les.murs.png",
+    "preview": "/assets/plans-archive/v1/commons-315196-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-315196.png"
+    },
+    "sha256": "fd71575b82749af4c4d84cf5c3acdf520da5fe61048b5da896fa631e5e8baf1d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-31682296",
+    "name": "Primo piano Gamble House",
+    "en": "Primo piano Gamble House",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Ppong.it",
+    "source": "https://commons.wikimedia.org/wiki/File%3APrimo_piano_Gamble_House.pdf",
+    "preview": "/assets/plans-archive/v1/commons-31682296-preview.jpg",
+    "files": {
+      "PDF": "/assets/plans-archive/v1/commons-31682296.pdf"
+    },
+    "sha256": "a081f3ceaca9f92cfaf9fe950169e9b01313d754f6be669279d9d2c4d2dad165",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -6640,6 +7060,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-35870450",
+    "name": "Plan of Eliza Ross's house Wellcome L0005717",
+    "en": "Plan of Eliza Ross's house Wellcome L0005717",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/b3/e7/90c1216479ed4c54063b04ff2cb9.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0005717.html Wellcome Collection gallery (2018-04-01): https://wellcomecollection.org/works/d8marck6 CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_Eliza_Ross%27s_house_Wellcome_L0005717.jpg",
+    "preview": "/assets/plans-archive/v1/commons-35870450-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-35870450.jpg"
+    },
+    "sha256": "4ddad2e6d2280f134ec4cab7e8fe16b9554380c5a549bb8fb9c96703795b775d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-35955005",
     "name": "Plan of Great Northern Central hospital, London, 1893. Wellcome L0011766",
     "en": "Plan of Great Northern Central hospital, London, 1893. Wellcome L0011766",
@@ -7040,6 +7480,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-3693331",
+    "name": "Plan of Holkham Hall",
+    "en": "Plan of Holkham Hall",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Matthew Brettingham (1699–1769)",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_Holkham_Hall.png",
+    "preview": "/assets/plans-archive/v1/commons-3693331-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-3693331.png"
+    },
+    "sha256": "147ccdeb04d5c2ea134eb18d1d87288900dad2af38dd2498c33e6be1fcffd65c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-37432969",
     "name": "Plan du premier étage du Petit Luxembourg au XVIIIe siècle - Hustin 1910 p77",
     "en": "Plan du premier étage du Petit Luxembourg au XVIIIe siècle - Hustin 1910 p77",
@@ -7257,6 +7717,46 @@
       "JPG": "/assets/plans-archive/v1/commons-3829266.jpg"
     },
     "sha256": "0178ba4d43c8210a362b4bb9309ab3401cbe998e19133a9f7b058ddcf2ac0999",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3830168",
+    "name": "Plan of the First Floor of the Felix Vallee House in Ste Genevieve MO",
+    "en": "Plan of the First Floor of the Felix Vallee House in Ste Genevieve MO",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Drawn by R. Evan Wall",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_the_First_Floor_of_the_Felix_Vallee_House_in_Ste_Genevieve_MO.png",
+    "preview": "/assets/plans-archive/v1/commons-3830168-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-3830168.png"
+    },
+    "sha256": "c89eef31fb606bc46f07e3ea87beefc3ace45eb026db208b017c037616f5de39",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3830169",
+    "name": "Plan of the Second Floor of the Felix Vallee House in Ste Genevieve MO",
+    "en": "Plan of the Second Floor of the Felix Vallee House in Ste Genevieve MO",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Drawn by R. Evan Wall",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_the_Second_Floor_of_the_Felix_Vallee_House_in_Ste_Genevieve_MO.png",
+    "preview": "/assets/plans-archive/v1/commons-3830169-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-3830169.png"
+    },
+    "sha256": "8f83e9ed0331d58a7e8d96d725176ee1548c91e0af419d2c2a241401042b2719",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -8200,6 +8700,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-470440",
+    "name": "Plan.cuisine.abbaye.Vendome",
+    "en": "Plan.cuisine.abbaye.Vendome",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan.cuisine.abbaye.Vendome.png",
+    "preview": "/assets/plans-archive/v1/commons-470440-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-470440.png"
+    },
+    "sha256": "be0093fb222a8b73ef410ae18439bfadc174f52afb39fbc6ce873dd058ec87a3",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-47205659",
     "name": "Ventana saliente · corte constructivo",
     "en": "Box window · construction section",
@@ -8797,6 +9317,26 @@
       "JPG": "/assets/plans-archive/v1/commons-57685946.jpg"
     },
     "sha256": "ace6fbd37cdc67158f67e695eb53d590030354a84e925cdd1c7b9d376a294d86",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-579847",
+    "name": "Powis House Anonymous 18th century edited",
+    "en": "Powis House Anonymous 18th century edited",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3APowis_House_Anonymous_18th_century_edited.jpg",
+    "preview": "/assets/plans-archive/v1/commons-579847-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-579847.jpg"
+    },
+    "sha256": "7284c18fd4ad07a501d491ceacc3dd62ed24766ea5e9ac1467a35ba2af8d8a07",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -9600,6 +10140,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-63340120",
+    "name": "First Floor Plan of Government House, Brisbane, c 1940",
+    "en": "First Floor Plan of Government House, Brisbane, c 1940",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFirst_Floor_Plan_of_Government_House%2C_Brisbane%2C_c_1940.jpg",
+    "preview": "/assets/plans-archive/v1/commons-63340120-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-63340120.jpg"
+    },
+    "sha256": "ac152864e3a60cfb9b8183aa1ddda2590c9335e182fd2fa8819cfab712675c48",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-6379150",
     "name": "Hotel-beauvais-foundations",
     "en": "Hotel-beauvais-foundations",
@@ -9737,6 +10297,26 @@
       "JPG": "/assets/plans-archive/v1/commons-6410728.jpg"
     },
     "sha256": "f28e752eaae93f96b651dddc5baf6b5d5ffb391f7c8ccd661e29b94a26be2fc7",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64261735",
+    "name": "Drawing, Villa of M. Hemsy, St. Cloud, Plan du Premier Etage, 1913 (CH 18384899)",
+    "en": "Drawing, Villa of M. Hemsy, St. Cloud, Plan du Premier Etage, 1913 (CH 18384899)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Villa_of_M._Hemsy%2C_St._Cloud%2C_Plan_du_Premier_Etage%2C_1913_%28CH_18384899%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64261735-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64261735.jpg"
+    },
+    "sha256": "53d0d863bd228e17a4a5a7ca90c1da36939c2d1d936b0a6f658ffcd4c2db4e29",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -10100,6 +10680,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-64501861",
+    "name": "Blueprint, Villa of M. Hemsy, St. Cloud, Plan du 1e Etage, 1913 (CH 18384917)",
+    "en": "Blueprint, Villa of M. Hemsy, St. Cloud, Plan du 1e Etage, 1913 (CH 18384917)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABlueprint%2C_Villa_of_M._Hemsy%2C_St._Cloud%2C_Plan_du_1e_Etage%2C_1913_%28CH_18384917%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64501861-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64501861.jpg"
+    },
+    "sha256": "9bdee313e248259b7f4b2c0ee94f90b4fc7232052d0f5d3460471b1b12f5b0be",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-64501918",
     "name": "Drawing, Plan and Elevation of Two Family House (Type No. 4), ca. 1921 (CH 18385011)",
     "en": "Drawing, Plan and Elevation of Two Family House (Type No. 4), ca. 1921 (CH 18385011)",
@@ -10240,6 +10840,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-64613195",
+    "name": "Drawing, Villa of M. Hemsy, Plan du Premier Etage, 1913 (CH 18384903-2)",
+    "en": "Drawing, Villa of M. Hemsy, Plan du Premier Etage, 1913 (CH 18384903-2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Villa_of_M._Hemsy%2C_Plan_du_Premier_Etage%2C_1913_%28CH_18384903-2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64613195-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64613195.jpg"
+    },
+    "sha256": "02d136592861e87044b3a3820cc3af5c310d81e05049c7697716a1e096c8da18",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-64613207",
     "name": "Blueprint, Villa of M. Hemsy, St. Cloud, Plan du Rez de Chaussee, 1913 (CH 18384915)",
     "en": "Blueprint, Villa of M. Hemsy, St. Cloud, Plan du Rez de Chaussee, 1913 (CH 18384915)",
@@ -10257,6 +10877,26 @@
       "JPG": "/assets/plans-archive/v1/commons-64613207.jpg"
     },
     "sha256": "710c76ccc35014ca312baa9d549d3307436e715a16e89ff46e275460c95a4e1e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64613292",
+    "name": "Drawing, Rendering of Elevation and Floor Plan of a Two Family Mass-operation House (Type No. 2), ca. 1921 (CH 18385007)",
+    "en": "Drawing, Rendering of Elevation and Floor Plan of a Two Family Mass-operation House (Type No. 2), ca. 1921 (CH 18385007)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Rendering_of_Elevation_and_Floor_Plan_of_a_Two_Family_Mass-operation_House_%28Type_No._2%29%2C_ca._1921_%28CH_18385007%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64613292-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64613292.jpg"
+    },
+    "sha256": "a34504d6ff9b58a70f879b84dfd1ed4e16b174fb8aa5653d68c00d9e78afbd4b",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -10317,6 +10957,26 @@
       "JPG": "/assets/plans-archive/v1/commons-64633400.jpg"
     },
     "sha256": "c6d06d849da73b9257610dff6e5bf99d31c0b52f4336f5d9d75563e03f703014",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64735405",
+    "name": "Drawing, Societe Immobliere de la rue Moderne, Plan du Rez de Chaussee, ca. 1907 (CH 18384891)",
+    "en": "Drawing, Societe Immobliere de la rue Moderne, Plan du Rez de Chaussee, ca. 1907 (CH 18384891)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Societe_Immobliere_de_la_rue_Moderne%2C_Plan_du_Rez_de_Chaussee%2C_ca._1907_%28CH_18384891%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64735405-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64735405.jpg"
+    },
+    "sha256": "acc5f30b6fddb3da7b60fca5d0079f69ff502aba169eca0e3043111b54aa1be3",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -10917,6 +11577,26 @@
       "PNG": "/assets/plans-archive/v1/commons-680137.png"
     },
     "sha256": "04cb1f743e875aa3f6add30ab7e9a704d57d57ea6a2c0865ec16f6c91cff1b99",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-68054804",
+    "name": "Government Hospital for the Insane (Saint Elizabeths Hospital), Washington, D.C. Laboratory building. Ground floor plan including autopsy theater and electrocardiograph room LCCN2016649930",
+    "en": "Government Hospital for the Insane (Saint Elizabeths Hospital), Washington, D.C. Laboratory building. Ground floor plan including autopsy theater and electrocardiograph room LCCN2016649930",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Miscellaneous Items in High Demand, PPOC, Library of Congress",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGovernment_Hospital_for_the_Insane_%28Saint_Elizabeths_Hospital%29%2C_Washington%2C_D.C._Laboratory_building._Ground_floor_plan_including_autopsy_theater_and_electrocardiograph_room_LCCN2016649930.jpg",
+    "preview": "/assets/plans-archive/v1/commons-68054804-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-68054804.jpg"
+    },
+    "sha256": "f454f7564223137bddc18aa4cf5fbead7babfdb38fc22f9a8c0a81c21631dd60",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -11600,6 +12280,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-80101244",
+    "name": "File-20319.BL-Orange, NJ--Joyce Street Bridge -1916- (42f5a983-d802-4c8a-bc20-fe4f05a726dd)",
+    "en": "File-20319.BL-Orange, NJ--Joyce Street Bridge -1916- (42f5a983-d802-4c8a-bc20-fe4f05a726dd)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFile-20319.BL-Orange%2C_NJ--Joyce_Street_Bridge_-1916-_%2842f5a983-d802-4c8a-bc20-fe4f05a726dd%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-80101244-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-80101244.jpg"
+    },
+    "sha256": "ac983e53233d5c204cc503853bf3b74cb078a9d2c4d87a8dd97d435a3894e4be",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-80101332",
     "name": "File-20220.BL-4 miles west of Dalton, PA--Chrisman overhead highway arch bridge no. 6.42 -1915- (933ecf1b-f02c-4dc0-abe3-0dd561afad95)",
     "en": "File-20220.BL-4 miles west of Dalton, PA--Chrisman overhead highway arch bridge no. 6.42 -1915- (933ecf1b-f02c-4dc0-abe3-0dd561afad95)",
@@ -11677,6 +12377,26 @@
       "JPG": "/assets/plans-archive/v1/commons-80124538.jpg"
     },
     "sha256": "685bc4d9c3f52c954cc212d8be476f64776050243a7fcb495536de0eafb37221",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-80128959",
+    "name": "File-20318.BL-Orange, NJ--Carey Street Bridge -1917- (5576edee-5838-49cf-b258-fed55a507a96)",
+    "en": "File-20318.BL-Orange, NJ--Carey Street Bridge -1917- (5576edee-5838-49cf-b258-fed55a507a96)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFile-20318.BL-Orange%2C_NJ--Carey_Street_Bridge_-1917-_%285576edee-5838-49cf-b258-fed55a507a96%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-80128959-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-80128959.jpg"
+    },
+    "sha256": "9825cc11e6b48cb3fe084e828a4bffd477eb82b4af1e824c56a2c12b340efad7",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -12377,6 +13097,26 @@
       "JPG": "/assets/plans-archive/v1/commons-86173285.jpg"
     },
     "sha256": "e872b7f0743d31cea8de798da5f057582e63c3d2751ff8230a062de80d537169",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-87881896",
+    "name": "Teatro Onigo, floor plan by Antonio Galli Bibiena, 1763",
+    "en": "Teatro Onigo, floor plan by Antonio Galli Bibiena, 1763",
+    "author": "",
+    "period": "unknown",
+    "cat": "public",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Antonio Galli da Bibiena",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATeatro_Onigo%2C_floor_plan_by_Antonio_Galli_Bibiena%2C_1763.png",
+    "preview": "/assets/plans-archive/v1/commons-87881896-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-87881896.png"
+    },
+    "sha256": "e21b780ca42bf7400d5b58283b888a9ce876f4817b51f1736152e2d4690df858",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
