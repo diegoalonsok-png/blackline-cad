@@ -1,6 +1,195 @@
 {
   "named": [
     [
+      "Arc.boutant.Notre.Dame.de.Paris.png",
+      "Notre-Dame de París · arbotante",
+      "Notre-Dame Paris · flying buttress",
+      "",
+      "gothic",
+      "religious",
+      "detail"
+    ],
+    [
+      "Arcature.ornement.cathedrale.Paris.2.png",
+      "Notre-Dame de París · arquería ornamental",
+      "Notre-Dame Paris · ornamental arcade",
+      "",
+      "gothic",
+      "religious",
+      "detail"
+    ],
+    [
+      "Balustrade.cathedrale.Paris.2.png",
+      "Notre-Dame de París · balaustrada II",
+      "Notre-Dame Paris · balustrade II",
+      "",
+      "gothic",
+      "religious",
+      "detail"
+    ],
+    [
+      "Balustrade.cathedrale.Paris.3.png",
+      "Notre-Dame de París · balaustrada III",
+      "Notre-Dame Paris · balustrade III",
+      "",
+      "gothic",
+      "religious",
+      "detail"
+    ],
+    [
+      "Balustrade.cathedrale.Paris.5.png",
+      "Notre-Dame de París · balaustrada V",
+      "Notre-Dame Paris · balustrade V",
+      "",
+      "gothic",
+      "religious",
+      "detail"
+    ],
+    [
+      "Balustrade.cathedrale.Paris.png",
+      "Notre-Dame de París · balaustrada",
+      "Notre-Dame Paris · balustrade",
+      "",
+      "gothic",
+      "religious",
+      "detail"
+    ],
+    [
+      "Base.colonne.choeur.cathedrale.Paris.png",
+      "Notre-Dame de París · basa de columna del coro",
+      "Notre-Dame Paris · choir column base",
+      "",
+      "gothic",
+      "religious",
+      "detail"
+    ],
+    [
+      "Charpente.fleche.Notre.Dame.Paris.png",
+      "Notre-Dame de París · estructura de la aguja",
+      "Notre-Dame Paris · spire framing",
+      "",
+      "gothic",
+      "religious",
+      "detail"
+    ],
+    [
+      "Charpente.fleche.Notre.Dame.Paris.2.png",
+      "Notre-Dame de París · corte de la estructura de la aguja",
+      "Notre-Dame Paris · spire framing section",
+      "",
+      "gothic",
+      "religious",
+      "detail"
+    ],
+    [
+      "Charpente.Notre.Dame.Paris.2.png",
+      "Notre-Dame de París · armadura de cubierta",
+      "Notre-Dame Paris · roof framing",
+      "",
+      "gothic",
+      "religious",
+      "detail"
+    ],
+    [
+      "Plan.fleche.Notre.Dame.Paris.png",
+      "Notre-Dame de París · planta de la estructura de la aguja",
+      "Notre-Dame Paris · spire framing plan",
+      "",
+      "gothic",
+      "religious",
+      "detail"
+    ],
+    [
+      "Coupe.beffroi.cathedrale.Paris.2.png",
+      "Notre-Dame de París · corte del campanario II",
+      "Notre-Dame Paris · belfry section II",
+      "",
+      "gothic",
+      "religious",
+      "section"
+    ],
+    [
+      "Coupe.beffroi.cathedrale.Paris.png",
+      "Notre-Dame de París · corte del campanario",
+      "Notre-Dame Paris · belfry section",
+      "",
+      "gothic",
+      "religious",
+      "section"
+    ],
+    [
+      "Coupe.transversale.cathedrale.Paris.png",
+      "Notre-Dame de París · corte transversal",
+      "Notre-Dame Paris · cross section",
+      "",
+      "gothic",
+      "religious",
+      "section"
+    ],
+    [
+      "Coupe.voutes.cathedrale.Paris.png",
+      "Notre-Dame de París · corte de bóvedas",
+      "Notre-Dame Paris · vault section",
+      "",
+      "gothic",
+      "religious",
+      "section"
+    ],
+    [
+      "Fleche.Notre.Dame.Paris.png",
+      "Notre-Dame de París · aguja, levantamiento",
+      "Notre-Dame Paris · spire drawing",
+      "",
+      "gothic",
+      "religious",
+      "elevation"
+    ],
+    [
+      "Coupe et élevation Cathedrale Notre Dame de Paris Archives nationales Z-1j-825.jpg",
+      "Notre-Dame de París · corte y alzado de archivo",
+      "Notre-Dame Paris · archival section and elevation",
+      "",
+      "gothic",
+      "religious",
+      "sheet"
+    ],
+    [
+      "Casarobiepa.jpg",
+      "Casa Robie · planta alta",
+      "Robie House · upper floor",
+      "Frank Lloyd Wright",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "RobieNorthElevation.jpg",
+      "Casa Robie · fachada norte",
+      "Robie House · north elevation",
+      "Frank Lloyd Wright",
+      "modern",
+      "house",
+      "elevation"
+    ],
+    [
+      "The elevation of the Portico of the Parthenon - Stuart James & Revett Nicholas - 1787.jpg",
+      "Partenón · alzado del pórtico (Stuart y Revett, 1787)",
+      "Parthenon · portico elevation (Stuart and Revett, 1787)",
+      "Ictino y Calícrates",
+      "greek",
+      "temple",
+      "elevation"
+    ],
+    [
+      "Monografie de la Cathedrale de Chartres - Atlas - Coupe sur le Transsepte e le porches.jpg",
+      "Chartres · corte del transepto y pórticos",
+      "Chartres · transept and porch section",
+      "",
+      "gothic",
+      "religious",
+      "section"
+    ],
+    [
       "Borromini SantIvo Cut.jpg",
       "Sant’Ivo alla Sapienza · corte",
       "Sant'Ivo alla Sapienza · section",
@@ -2005,6 +2194,162 @@
     ]
   ],
   "searches": [
+    [
+      "\"Farnsworth House\" \"detail\" \"drawing\"",
+      "modern",
+      "house",
+      "detail"
+    ],
+    [
+      "\"Farnsworth House\" \"section\" \"drawing\"",
+      "modern",
+      "house",
+      "section"
+    ],
+    [
+      "\"Robie House\" \"detail\" \"drawing\"",
+      "modern",
+      "house",
+      "detail"
+    ],
+    [
+      "\"Robie House\" \"section\" \"drawing\"",
+      "modern",
+      "house",
+      "section"
+    ],
+    [
+      "\"Fallingwater\" \"detail\" \"drawing\"",
+      "modern",
+      "house",
+      "detail"
+    ],
+    [
+      "\"Fallingwater\" \"section\" \"drawing\"",
+      "modern",
+      "house",
+      "section"
+    ],
+    [
+      "\"Notre-Dame de Paris\" \"detail\" \"drawing\"",
+      "gothic",
+      "religious",
+      "detail"
+    ],
+    [
+      "\"Notre-Dame de Paris\" \"section\" \"drawing\"",
+      "gothic",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Chartres Cathedral\" \"detail\" \"drawing\"",
+      "gothic",
+      "religious",
+      "detail"
+    ],
+    [
+      "\"Chartres Cathedral\" \"section\" \"drawing\"",
+      "gothic",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Pantheon Rome\" \"detail\" \"drawing\"",
+      "roman",
+      "temple",
+      "detail"
+    ],
+    [
+      "\"Pantheon Rome\" \"section\" \"drawing\"",
+      "roman",
+      "temple",
+      "section"
+    ],
+    [
+      "\"Parthenon\" \"detail\" \"drawing\"",
+      "greek",
+      "temple",
+      "detail"
+    ],
+    [
+      "\"Parthenon\" \"section\" \"drawing\"",
+      "greek",
+      "temple",
+      "section"
+    ],
+    [
+      "\"Florence Cathedral\" \"detail\" \"drawing\"",
+      "renaissance",
+      "religious",
+      "detail"
+    ],
+    [
+      "\"Florence Cathedral\" \"section\" \"drawing\"",
+      "renaissance",
+      "religious",
+      "section"
+    ],
+    [
+      "\"San Pietro in Montorio\" \"detail\" \"drawing\"",
+      "renaissance",
+      "religious",
+      "detail"
+    ],
+    [
+      "\"San Pietro in Montorio\" \"section\" \"drawing\"",
+      "renaissance",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Villa Rotonda\" \"detail\" \"drawing\"",
+      "renaissance",
+      "house",
+      "detail"
+    ],
+    [
+      "\"Villa Rotonda\" \"section\" \"drawing\"",
+      "renaissance",
+      "house",
+      "section"
+    ],
+    [
+      "\"Sagrada Familia\" \"detail\" \"drawing\"",
+      "modern",
+      "religious",
+      "detail"
+    ],
+    [
+      "\"Sagrada Familia\" \"section\" \"drawing\"",
+      "modern",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Brooklyn Bridge\" \"detail\" \"drawing\"",
+      "nineteenth",
+      "transport",
+      "detail"
+    ],
+    [
+      "\"Brooklyn Bridge\" \"section\" \"drawing\"",
+      "nineteenth",
+      "transport",
+      "section"
+    ],
+    [
+      "\"Eiffel Tower\" \"detail\" \"drawing\"",
+      "nineteenth",
+      "monument",
+      "detail"
+    ],
+    [
+      "\"Eiffel Tower\" \"section\" \"drawing\"",
+      "nineteenth",
+      "monument",
+      "section"
+    ],
     [
       "\"San Carlo alle Quattro Fontane\" \"plan\"",
       "baroque",
