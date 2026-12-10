@@ -114,6 +114,29 @@ async function stripe(env,path,params){
  const r=await fetch('https://api.stripe.com/v1/'+path,{method:'POST',headers:{authorization:'Bearer '+env.STRIPE_SECRET_KEY,'content-type':'application/x-www-form-urlencoded'},body});
  const j=await r.json();if(!r.ok)throw Error(j.error?.message||'Stripe '+r.status);return j;
 }
+// Guarda el estado de una suscripción de Stripe. Los avisos pueden llegar desordenados: la persona se busca por
+// cliente de Stripe y, si todavía no está vinculado, por metadata.user_id (lo pone /api/checkout).
+// Se consulta el estado real a Stripe para que un aviso viejo no pise uno nuevo; si esa consulta falla, se usa el del aviso.
+async function stripeSync(env,subId,fallback,deleted){
+ let o=null;
+ try{
+  const r=await fetch('https://api.stripe.com/v1/subscriptions/'+encodeURIComponent(subId),{headers:{authorization:'Bearer '+env.STRIPE_SECRET_KEY}});
+  if(r.ok)o=await r.json();else console.error('stripeSync: Stripe respondió',r.status);
+ }catch(e){console.error('stripeSync:',e&&e.message)}
+ if(!o&&!fallback)throw Error('no se pudo leer la suscripción '+subId); // 500 → Stripe reintenta
+ o=o||fallback;
+ const metaId=o.metadata?.user_id||'',customer=typeof o.customer==='string'?o.customer:o.customer?.id||'';
+ let user=customer?await env.DB.prepare('SELECT id FROM users WHERE stripe_customer_id=?').bind(customer).first():null;
+ if(!user&&metaId){
+  user=await env.DB.prepare('SELECT id FROM users WHERE id=?').bind(metaId).first();
+  if(user&&customer)await env.DB.prepare('UPDATE users SET stripe_customer_id=? WHERE id=? AND stripe_customer_id IS NULL').bind(customer,user.id).run();
+ }
+ if(!user){console.error('stripeSync: suscripción sin cuenta asociada',subId);return}
+ const price=o.items?.data?.[0]?.price?.id,plan=PLAN_BY_PRICE(env)[price]||'pro';
+ await env.DB.prepare(`INSERT INTO subscriptions(id,user_id,plan,status,current_period_end,updated_at) VALUES(?,?,?,?,?,?)
+  ON CONFLICT(id) DO UPDATE SET plan=excluded.plan,status=excluded.status,current_period_end=excluded.current_period_end,updated_at=excluded.updated_at`)
+  .bind(o.id,user.id,plan,deleted?'canceled':o.status,o.current_period_end||o.items?.data?.[0]?.current_period_end||0,now()).run();
+}
 async function verifyStripe(env,req,raw){
  const header=req.headers.get('stripe-signature')||'';
  const parts=Object.fromEntries(header.split(',').map(x=>x.split('=')));
@@ -128,7 +151,7 @@ const mpReady=env=>!!env.MP_ACCESS_TOKEN&&Object.keys(MP_PLANS).some(k=>mpPrice(
 const discountPct=env=>{const n=Number(env.STUDENT_DISCOUNT||50);return n>0&&n<100?n:50};
 async function mp(env,path,method='GET',body){
  const r=await fetch('https://api.mercadopago.com'+path,{method,headers:{authorization:'Bearer '+env.MP_ACCESS_TOKEN,'content-type':'application/json',...(method==='POST'?{'x-idempotency-key':crypto.randomUUID()}:{})},body:body?JSON.stringify(body):undefined});
- const j=await r.json().catch(()=>({}));if(!r.ok)throw Error([j.message,j.error,(j.cause||[]).map(c=>c.description||c.code).join('; ')].filter(Boolean).join(' · ')||'Mercado Pago '+r.status);return j;
+ const j=await r.json().catch(()=>({}));if(!r.ok){const err=Error([j.message,j.error,(j.cause||[]).map(c=>c.description||c.code).join('; ')].filter(Boolean).join(' · ')||'Mercado Pago '+r.status);err.status=r.status;throw err}return j;
 }
 // Firma de Mercado Pago: x-signature "ts=…,v1=…" sobre "id:<data.id>;request-id:<x-request-id>;ts:<ts>;"
 async function verifyMp(env,req,dataId){
@@ -149,7 +172,7 @@ async function mpSync(env,pre){
  const next=Math.floor(Date.parse(pre.next_payment_date||'')/1000)||0;
  let status,end;
  if(pre.status==='authorized'){status='active';end=Math.max(next,row?.current_period_end||0,now()+86400)}
- else if(pre.status==='cancelled'||pre.status==='paused'){status=row?'active':'canceled';end=row?.current_period_end||0} // lo pagado se respeta hasta el fin del período
+ else if(pre.status==='cancelled'||pre.status==='paused'){end=row?.current_period_end||0;status=end>now()?'active':'canceled'} // lo pagado se respeta hasta el fin del período
  else{status='incomplete';end=row?.current_period_end||0}
  await env.DB.prepare(`INSERT INTO subscriptions(id,user_id,plan,status,current_period_end,updated_at) VALUES(?,?,?,?,?,?)
   ON CONFLICT(id) DO UPDATE SET plan=excluded.plan,status=excluded.status,current_period_end=excluded.current_period_end,updated_at=excluded.updated_at`)
@@ -332,19 +355,14 @@ async function handle(req,env){
     const raw=await req.text();if(!await verifyStripe(env,req,raw))return new Response('firma inválida',{status:400});
     let event;try{event=JSON.parse(raw)}catch(e){return json({error:'json inválido'},400)}const o=event?.data?.object||{};
     const seen=await env.DB.prepare('SELECT id FROM stripe_events WHERE id=?').bind(event.id).first();if(seen)return json({ok:true});
-    await env.DB.prepare('INSERT INTO stripe_events(id,type,created_at) VALUES(?,?,?)').bind(event.id,event.type,now()).run();
     if(event.type==='checkout.session.completed'&&o.client_reference_id){
-     await env.DB.prepare('UPDATE users SET stripe_customer_id=? WHERE id=?').bind(o.customer,o.client_reference_id).run();
+     if(o.customer)await env.DB.prepare('UPDATE users SET stripe_customer_id=? WHERE id=?').bind(o.customer,o.client_reference_id).run();
+     const subId=typeof o.subscription==='string'?o.subscription:o.subscription?.id;
+     if(subId)await stripeSync(env,subId);
     }
-    if(event.type.startsWith('customer.subscription.')){
-     const user=await env.DB.prepare('SELECT id FROM users WHERE stripe_customer_id=?').bind(o.customer).first();
-     if(user){
-      const price=o.items?.data?.[0]?.price?.id,plan=PLAN_BY_PRICE(env)[price]||'pro';
-      await env.DB.prepare(`INSERT INTO subscriptions(id,user_id,plan,status,current_period_end,updated_at) VALUES(?,?,?,?,?,?)
-       ON CONFLICT(id) DO UPDATE SET plan=excluded.plan,status=excluded.status,current_period_end=excluded.current_period_end,updated_at=excluded.updated_at`)
-       .bind(o.id,user.id,plan,event.type==='customer.subscription.deleted'?'canceled':o.status,o.current_period_end||o.items?.data?.[0]?.current_period_end||0,now()).run();
-     }
-    }
+    if(event.type?.startsWith('customer.subscription.'))await stripeSync(env,o.id,o,event.type==='customer.subscription.deleted');
+    // Se marca como procesado recién al final: si algo falla antes, Stripe reintenta y no se pierde el aviso.
+    await env.DB.prepare('INSERT OR IGNORE INTO stripe_events(id,type,created_at) VALUES(?,?,?)').bind(event.id,event.type,now()).run();
     return json({ok:true});
    }
    if(path==='/api/mp-webhook'&&req.method==='POST'){
@@ -445,7 +463,17 @@ async function handle(req,env){
    if(path==='/api/mp-cancel'&&req.method==='POST'){
     const {results}=await env.DB.prepare("SELECT id FROM subscriptions WHERE user_id=? AND id LIKE 'mp_%' AND status IN ('active','incomplete')").bind(userId).all();
     if(!results?.length)return cors(env,req,json({error:'sin suscripción de Mercado Pago'},400));
-    for(const r of results){const pre=await mp(env,'/preapproval/'+encodeURIComponent(r.id.slice(3)),'PUT',{status:'cancelled'});await mpSync(env,pre)}
+    // Una suscripción vieja que Mercado Pago ya no deja tocar no debe impedir que se cancele la vigente.
+    let failed=0;
+    for(const r of results){
+     const ref='/preapproval/'+encodeURIComponent(r.id.slice(3));
+     try{
+      let pre=await mp(env,ref);
+      if(pre.status!=='cancelled'&&pre.status!=='finished')pre=await mp(env,ref,'PUT',{status:'cancelled'});
+      await mpSync(env,pre);
+     }catch(err){if(err?.status!==404){failed++;console.error('mp-cancel:',r.id,err&&err.message)}}
+    }
+    if(failed)return cors(env,req,json({error:isEs(req)?'Mercado Pago no confirmó la cancelación. Probá de nuevo en unos minutos o cancelala desde Mercado Pago → Suscripciones.':'Mercado Pago did not confirm the cancellation. Try again in a few minutes or cancel it in Mercado Pago → Subscriptions.'},502));
     return cors(env,req,json({ok:true}));
    }
    // ---------- Estudiantes ----------

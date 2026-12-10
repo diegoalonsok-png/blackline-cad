@@ -86,6 +86,7 @@ async function refresh(){
  }
  paintBadge();resumePendingCheckout();maybeDesktopExpiryNotice();maybeDesktopLoginNotice();return status;
 }
+const LAST_KEY='cad2d-last-checkout';
 const PENDING_KEY='cad2d-pending-checkout';
 const PRICE_EUR={pro:5.99,'pro-yearly':49.99,studio:9.99,'studio-yearly':89.99};
 const track=(n,p)=>{try{window.cad2dTrack?.(n,p)}catch(e){}};
@@ -93,7 +94,11 @@ async function go(kind,plan='pro'){
  const url=urls[kind];if(!url){toast(L('No se pudo abrir la página de pago. Probá de nuevo en un momento.','The payment page could not be opened. Please try again in a moment.'));return}
  if(kind==='login'){track('login_start');location.assign(url);return}
  if(kind==='mp'){track('begin_checkout',{currency:'ARS',value:status.mercadoPago?.prices?.[plan]||0,items:[{item_id:plan,item_name:plan}]})}
- if(kind==='checkout'){track('begin_checkout',{currency:'EUR',value:PRICE_EUR[plan]||0,items:[{item_id:plan,item_name:plan}]});try{sessionStorage.setItem('cad2d-last-plan',plan)}catch(e){}}
+ if(kind==='checkout'){track('begin_checkout',{currency:'EUR',value:PRICE_EUR[plan]||0,items:[{item_id:plan,item_name:plan}]})}
+ if(kind==='checkout'||kind==='mp'){
+  const pct=kind==='mp'&&status.studentUntil?status.studentDiscount||50:0,full=kind==='mp'?status.mercadoPago?.prices?.[plan]||0:PRICE_EUR[plan]||0;
+  try{sessionStorage.setItem(LAST_KEY,JSON.stringify({plan,currency:kind==='mp'?'ARS':'EUR',value:full*(100-pct)/100}))}catch(e){}
+ }
  try{
   const r=await fetch(url,{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify({plan,returnUrl:location.href})});
   // Sin sesión: se recuerda el plan elegido, se inicia sesión con el enlace por mail y la compra sigue sola al volver.
@@ -109,11 +114,24 @@ function resumePendingCheckout(){
  if(status.plan==='pro'||status.plan==='studio')return;
  go(p.kind==='mp'?'mp':'checkout',['pro','pro-yearly','studio','studio-yearly'].includes(p.plan)?p.plan:'pro');
 }
-function paymentReturn(){
+const paid=()=>status.source==='server'&&(status.plan==='pro'||status.plan==='studio');
+// Al volver del pago nunca se da por hecho: se pregunta al servidor hasta que el plan figure activo (≈ 1 min).
+async function paymentReturn(){
  const q=new URLSearchParams(location.search).get('pago');if(!q)return;
  history.replaceState(null,'',location.pathname+location.hash);
- if(q==='ok'){let plan='pro';try{plan=sessionStorage.getItem('cad2d-last-plan')||'pro'}catch(e){}track('purchase',{currency:'EUR',value:PRICE_EUR[plan]||0,transaction_id:'cad2d-'+Date.now(),items:[{item_id:plan,item_name:plan}]})}
- setTimeout(()=>toast(q==='ok'?L('¡Gracias! Tu plan ya está activo.','Thank you! Your plan is now active.'):L('Pago cancelado. Podés seguir usando CAD2D.','Payment cancelled. You can keep using CAD2D.')),900);
+ let last=null;try{last=JSON.parse(sessionStorage.getItem(LAST_KEY)||'null');sessionStorage.removeItem(LAST_KEY)}catch(e){}
+ // Mercado Pago puede agregar sus propios datos detrás de «ok».
+ if(!/^ok\b/.test(q)){setTimeout(()=>toast(L('Pago cancelado. Podés seguir usando CAD2D.','Payment cancelled. You can keep using CAD2D.')),900);return}
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ await wait(900);toast(L('Estamos confirmando tu pago…','Confirming your payment…'));
+ for(const ms of [0,2000,3000,5000,10000,15000,25000]){
+  await wait(ms);await refresh();
+  if(paid()){
+   if(last)track('purchase',{currency:last.currency,value:last.value,transaction_id:'cad2d-'+Date.now(),items:[{item_id:last.plan,item_name:last.plan}]});
+   toast(L('¡Gracias! Tu plan ya está activo.','Thank you! Your plan is now active.'));return;
+  }
+ }
+ toast(L('El pago todavía no figura confirmado. Si lo completaste, tu plan se activa solo en cuanto llegue la confirmación.','Your payment is not confirmed yet. If you completed it, your plan will activate as soon as the confirmation arrives.'));
 }
 function L(es,en){let lang='en';try{lang=localStorage.getItem('cad2d-alias-language')||document.documentElement.lang||'en'}catch(e){}return /^es/i.test(lang)?es:en}
 function toast(t){if(window.CAD2D_CORE?.toast)window.CAD2D_CORE.toast(t);const h=document.getElementById('statusHint');if(h)h.textContent=t}
