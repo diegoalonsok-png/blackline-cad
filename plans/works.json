@@ -2018,6 +2018,89 @@
       "prefixes": [
         "Templo de Hera en Olimpia"
       ]
+    },
+    {
+      "id": "kom-ombo",
+      "es": "Templo doble de Kom Ombo",
+      "en": "Double Temple at Kom Ombo",
+      "place": "Kom Ombo, Egipto",
+      "date": "Época ptolemaica y romana",
+      "dateType": "historical",
+      "period": "egyptian",
+      "cat": "temple",
+      "authors": [],
+      "files": [],
+      "prefixes": [
+        "Templo doble de Kom Ombo"
+      ]
+    },
+    {
+      "id": "san-miguel-lillo",
+      "es": "San Miguel de Lillo",
+      "en": "San Miguel de Lillo",
+      "place": "Oviedo, Asturias, España",
+      "date": "Siglo IX",
+      "dateType": "historical",
+      "period": "preromanesque",
+      "cat": "religious",
+      "authors": [],
+      "files": [],
+      "prefixes": [
+        "San Miguel de Lillo"
+      ],
+      "styleEs": "Prerrománico asturiano",
+      "styleEn": "Asturian Pre-Romanesque"
+    },
+    {
+      "id": "san-salvador-valdedios",
+      "es": "San Salvador de Valdediós",
+      "en": "San Salvador de Valdediós",
+      "place": "Villaviciosa, Asturias, España",
+      "date": "893 d. C.",
+      "dateType": "historical",
+      "period": "preromanesque",
+      "cat": "religious",
+      "authors": [],
+      "files": [],
+      "prefixes": [
+        "San Salvador de Valdediós"
+      ],
+      "styleEs": "Prerrománico asturiano",
+      "styleEn": "Asturian Pre-Romanesque"
+    },
+    {
+      "id": "santa-maria-naranco",
+      "es": "Santa María del Naranco",
+      "en": "Santa María del Naranco",
+      "place": "Oviedo, Asturias, España",
+      "date": "848 d. C.",
+      "dateType": "historical",
+      "period": "preromanesque",
+      "cat": "public",
+      "authors": [],
+      "files": [],
+      "prefixes": [
+        "Santa María del Naranco"
+      ],
+      "styleEs": "Prerrománico asturiano",
+      "styleEn": "Asturian Pre-Romanesque"
+    },
+    {
+      "id": "san-julian-prados",
+      "es": "San Julián de los Prados",
+      "en": "San Julián de los Prados",
+      "place": "Oviedo, Asturias, España",
+      "date": "Primera mitad del siglo IX",
+      "dateType": "historical",
+      "period": "preromanesque",
+      "cat": "religious",
+      "authors": [],
+      "files": [],
+      "prefixes": [
+        "San Julián de los Prados"
+      ],
+      "styleEs": "Prerrománico asturiano",
+      "styleEn": "Asturian Pre-Romanesque"
     }
   ],
   "editorial": {

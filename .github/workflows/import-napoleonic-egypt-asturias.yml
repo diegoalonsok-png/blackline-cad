@@ -1,0 +1,43 @@
+name: Import temple atlas curated Egypt and Asturias
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-napoleonic-egypt-asturias.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: blackline-plans-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow pypdfium2
+      - name: Download only individually named architectural drawings
+        env:
+          BLACKLINE_ARCHIVE_MODE: manual
+          BLACKLINE_APPROVED_FILES: 'Edfou (Idfû) (Apollinopolis Magna). 1.2. Plan et coupe générale du Grand Temple; 3.4. Détails de constructions intérieures (NYPL b14212718-1267879).jpg|Thèbes. Louqsor (Luxor). Plan et coupe logitudinale du palais (NYPL b14212718-1268028).jpg|Thèbes. Louqsor (Luxor). Élévation de la façade du palais (NYPL b14212718-1268029).jpg|Thèbes. Karnak. 1-3. Plan, coupe générale et élévation du palais; 4. Plan d''un petit temple près de l''enceinte du palais (NYPL b14212718-1268044).jpg|Thèbes. Karnak. Première partie de la coupe longitudinale du palais (NYPL b14212718-1268045).jpg|Koum Omboû (Ombos). 1-3. Plan, coupe, et élévation du Grand Temple; 4. Bas-reliefs du même temple; 5.6. Détails d''hieroglyphes (NYPL b14212718-1267870).jpg|Lillo ground plan.jpg|Planta valdedios.jpg'
+        run: python scripts/import-plans-archive.py
+      - run: python scripts/organize-plans.py
+      - name: Publish local originals and previews
+        run: |
+          git config user.name 'blackline-archive[bot]'
+          git config user.email 'blackline-archive[bot]@users.noreply.github.com'
+          git add assets/plans-archive/v1 plans/catalog.json sitemap-plans.xml
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish curated temple atlas Egypt and Asturias"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main || exit 1
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1

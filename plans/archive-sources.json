@@ -2159,6 +2159,78 @@
       "greek",
       "temple",
       "floor"
+    ],
+    [
+      "Edfou (Idfû) (Apollinopolis Magna). 1.2. Plan et coupe générale du Grand Temple; 3.4. Détails de constructions intérieures (NYPL b14212718-1267879).jpg",
+      "Templo de Horus en Edfu · planta y corte general (Description de l’Égypte)",
+      "Temple of Horus at Edfu · plan and general section (Description de l’Égypte)",
+      "",
+      "egyptian",
+      "temple",
+      "sheet"
+    ],
+    [
+      "Thèbes. Louqsor (Luxor). Plan et coupe logitudinale du palais (NYPL b14212718-1268028).jpg",
+      "Templo de Luxor · planta y corte longitudinal (Description de l’Égypte)",
+      "Luxor Temple · plan and longitudinal section (Description de l’Égypte)",
+      "",
+      "egyptian",
+      "temple",
+      "sheet"
+    ],
+    [
+      "Thèbes. Louqsor (Luxor). Élévation de la façade du palais (NYPL b14212718-1268029).jpg",
+      "Templo de Luxor · alzado (Description de l’Égypte)",
+      "Luxor Temple · elevation (Description de l’Égypte)",
+      "",
+      "egyptian",
+      "temple",
+      "elevation"
+    ],
+    [
+      "Thèbes. Karnak. 1-3. Plan, coupe générale et élévation du palais; 4. Plan d'un petit temple près de l'enceinte du palais (NYPL b14212718-1268044).jpg",
+      "Gran templo de Amón en Karnak · planta, corte y alzado (Description de l’Égypte)",
+      "Great Temple of Amun at Karnak · plan, section and elevation (Description de l’Égypte)",
+      "",
+      "egyptian",
+      "temple",
+      "sheet"
+    ],
+    [
+      "Thèbes. Karnak. Première partie de la coupe longitudinale du palais (NYPL b14212718-1268045).jpg",
+      "Gran templo de Amón en Karnak · corte longitudinal I (Description de l’Égypte)",
+      "Great Temple of Amun at Karnak · longitudinal section I (Description de l’Égypte)",
+      "",
+      "egyptian",
+      "temple",
+      "section"
+    ],
+    [
+      "Koum Omboû (Ombos). 1-3. Plan, coupe, et élévation du Grand Temple; 4. Bas-reliefs du même temple; 5.6. Détails d'hieroglyphes (NYPL b14212718-1267870).jpg",
+      "Templo doble de Kom Ombo · planta, corte y alzado (Description de l’Égypte)",
+      "Double Temple at Kom Ombo · plan, section and elevation (Description de l’Égypte)",
+      "",
+      "egyptian",
+      "temple",
+      "sheet"
+    ],
+    [
+      "Lillo ground plan.jpg",
+      "San Miguel de Lillo · planta original reconstruida",
+      "San Miguel de Lillo · reconstructed original plan",
+      "",
+      "preromanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Planta valdedios.jpg",
+      "San Salvador de Valdediós · planta",
+      "San Salvador de Valdediós · floor plan",
+      "",
+      "preromanesque",
+      "religious",
+      "floor"
     ]
   ],
   "collections": [
