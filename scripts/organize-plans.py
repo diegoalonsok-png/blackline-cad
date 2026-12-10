@@ -54,6 +54,9 @@ CENTURY_OF_AUTHOR = {"Filippo Brunelleschi": 15, "Leon Battista Alberti": 15, "F
 CENTURY_OF_SOURCE = [(r"moderne bauformen|chrysler|statler|roosevelt hotel|william penn hotel|beverly hotel|warwick-|ambassador hotel|astoria hotel|plaza hotel", 20)]
 ROMAN = {"IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10, "XI": 11, "XII": 12, "XIII": 13, "XIV": 14, "XV": 15, "XVI": 16, "XVII": 17, "XVIII": 18, "XIX": 19, "XX": 20, "XXI": 21}
 
+MODERN = {"Frank Lloyd Wright", "Le Corbusier", "Ludwig Mies van der Rohe", "Marcel Breuer", "Dariush Borbor", "Jorge Rigamonti", "Abdel-Moneim Mustafa", "Michael Olutusen Onafowokan"}
+EARLY = r"chrysler|cincinnati union|moderne bauformen|edgewood|fajardo|government house, brisbane"
+
 
 def century(year):
     return -1 if year < 0 else (year - 1) // 100 + 1
@@ -129,6 +132,12 @@ def build():
             cent = next((CENTURY_OF_AUTHOR[a] for a in who if a in CENTURY_OF_AUTHOR), None) or next((c for p, c in CENTURY_OF_SOURCE if re.search(p, title)), None) or CENTURY_OF_PERIOD.get(period)
             approx = cent is not None
         if not period or period == "unknown": period = PERIOD_OF_CENTURY.get(cent, "unknown")
+        # Siglo XX: movimiento moderno y contemporáneo por un lado; historicistas, art nouveau y art déco por otro
+        if (cent or 0) >= 20:
+            who = (work or {}).get("authors") or [author]
+            early = re.search(EARLY, plain(name))
+            modern = not early and (period in ("modern", "contemporary") or (year or 0) >= 1940 or any(n in MODERN for n in who))
+            out["group"] = "modern" if modern else "early"
         # Tipo de edificio y de dibujo: solo se corrige lo no revisado
         kind, drawing = fix.get("cat"), fix.get("drawing")
         auto = not fix and not work and x["period"] == "unknown" and not x.get("author")
