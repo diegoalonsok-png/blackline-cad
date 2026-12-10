@@ -7,8 +7,15 @@ from PIL import Image, ImageStat
 ROOT=pathlib.Path("assets/plans-archive/v1")
 ROOT.mkdir(parents=True,exist_ok=True)
 INDEX=ROOT/"index.json"
+STATE=ROOT/"import-state.json"
+state=json.loads(STATE.read_text()) if STATE.exists() else {}
+INITIAL_COUNT=0
+MAX_NEW=100
+MAX_NEW_BYTES=140_000_000
+new_bytes=0
 cfg=json.loads(pathlib.Path("plans/archive-sources.json").read_text())
 rows={x["id"]:x for x in json.loads(INDEX.read_text())} if INDEX.exists() else {}
+INITIAL_COUNT=len(rows)
 UA="BlacklinePlans/1.0 (https://blackline-cad.org/plans/; contacto@blackline-cad.org)"
 def get(url,limit=12000000):
     req=urllib.request.Request(url,headers={"User-Agent":UA})
@@ -24,6 +31,8 @@ def api(**params):
     return d.get("query",{}).get("pages",[])
 def clean(s): return re.sub(r"\s+"," ",unescape(re.sub(r"<[^>]*>"," ",str(s or "")))).strip()[:700]
 def ingest(p,period,cat,drawing,exact=None):
+    global new_bytes
+    if len(rows)-INITIAL_COUNT>=MAX_NEW or new_bytes>=MAX_NEW_BYTES:return
     i=(p.get("imageinfo") or [{}])[0]; m=i.get("extmetadata",{})
     def meta(k): return clean(m.get(k,{}).get("value",""))
     lic=meta("LicenseShortName")
@@ -35,6 +44,7 @@ def ingest(p,period,cat,drawing,exact=None):
     if ident in rows and original.exists() and thumb.exists():return
     url=i["url"]
     if urllib.parse.urlparse(url).hostname!="upload.wikimedia.org":return
+    if new_bytes+i.get("size",0)>MAX_NEW_BYTES:return
     data=get(url); digest=hashlib.sha256(data).hexdigest()
     if any(x.get("sha256")==digest for x in rows.values()):return
     im=Image.open(io.BytesIO(data));im.load()
@@ -45,6 +55,7 @@ def ingest(p,period,cat,drawing,exact=None):
     else:bg.paste(im.convert("RGB"))
     if ImageStat.Stat(bg.convert("L")).stddev[0]<3:return
     original.write_bytes(data);bg.save(thumb,"JPEG",quality=88)
+    new_bytes+=len(data)+thumb.stat().st_size
     title=p["title"].removeprefix("File:").rsplit(".",1)[0]
     rows[ident]={"id":ident,"name":exact[1] if exact else title,"en":exact[2] if exact else title,"author":exact[3] if exact else "","period":exact[4] if exact else period,"cat":exact[5] if exact else cat,"drawing":exact[6] if exact else drawing,"kind":"historic","license":lic,"licenseUrl":meta("LicenseUrl"),"credit":meta("Artist") or meta("Credit") or "Wikimedia Commons","source":"https://commons.wikimedia.org/wiki/"+urllib.parse.quote(p["title"].replace(" ","_")),"preview":"/"+str(thumb),"files":{fmt.upper():"/"+str(original)},"sha256":hashlib.sha256(data).hexdigest(),"previewChanges":"Resized JPEG preview; original unchanged"}
     print("Imported",ident,title,flush=True)
@@ -62,13 +73,28 @@ def run():
                 exact=named.get(p.get("title","").removeprefix("File:").replace("_"," "))
                 if exact and p.get("pageid"):ingest(p,"unknown","other","floor",exact)
             except Exception as e:print("Skipped",p.get("title"),e)
+    # Resume each collection at its last completed page rather than re-reading the first ten.
     for category,period,cat,drawing in cfg["collections"]:
+        if len(rows)-INITIAL_COUNT>=MAX_NEW or new_bytes>=MAX_NEW_BYTES:break
+        key="category:"+category
+        marker=state.get(key,{})
+        if marker.get("done"):continue
         try:
-            for p in api(generator="categorymembers",gcmtitle="Category:"+category,gcmtype="file",gcmlimit="10"):
+            params={"action":"query","format":"json","formatversion":"2","prop":"imageinfo","iiprop":"url|size|mime|extmetadata","iiextmetadatafilter":"LicenseShortName|LicenseUrl|Artist|Credit","generator":"categorymembers","gcmtitle":"Category:"+category,"gcmtype":"file","gcmlimit":"25",**marker.get("continuation",{})}
+            data=json.loads(get("https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params),3000000))
+            if "error" in data:raise ValueError(data["error"])
+            pages=data.get("query",{}).get("pages",[])
+            finished=True
+            for p in pages:
+                if len(rows)-INITIAL_COUNT>=MAX_NEW or new_bytes>=MAX_NEW_BYTES:
+                    finished=False;break
                 try:ingest(p,period,cat,drawing)
                 except Exception as e:print("Skipped",p.get("title"),e)
+            if finished:
+                state[key]={"continuation":data.get("continue",{}),"done":not bool(data.get("continue"))}
         except Exception as e:print("Collection unavailable",category,e)
     if not rows:raise SystemExit("No files imported")
     INDEX.write_text(json.dumps(sorted(rows.values(),key=lambda x:x["id"]),ensure_ascii=False,indent=2)+"\n")
-    print("Local files indexed:",len(rows))
+    STATE.write_text(json.dumps(state,ensure_ascii=False,indent=2)+"\n")
+    print("Local files indexed:",len(rows),"new:",len(rows)-INITIAL_COUNT,"bytes:",new_bytes)
 if __name__=="__main__":run()
