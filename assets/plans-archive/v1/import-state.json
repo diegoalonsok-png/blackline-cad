@@ -1,0 +1,121 @@
+{
+  "category:Floor plans of ancient Greek temples": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Floor plans of ancient Roman buildings": {
+    "continuation": {
+      "gcmcontinue": "file|504f524f4c495353554d202d205052494e4349504941202d20504c414e2e535647|24274934",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Plans of Romanesque churches": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Plans of Gothic churches": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Plans of Renaissance churches": {
+    "continuation": {
+      "gcmcontinue": "file|504c414e204445204c412043415448454452414c4520424c4f49532031383633204152434849564553204e4154494f4e414c4553204652414e43452e4a5047|70264958",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Floor plans of hospitals": {
+    "continuation": {
+      "gcmcontinue": "file|4348494c4452454e275320494e4649524d4152592c204c49564552504f4f4c2c204d4552534559534944453b20464c4f4f5220504c414e532e2050482057454c4c434f4d452056303031323834392e4a5047|36470960",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Floor plans of schools": {
+    "continuation": {
+      "gcmcontinue": "file|4e4d464c4f4f52504c414e2e4a5047|151624902",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Floor plans of museums": {
+    "continuation": {
+      "gcmcontinue": "file|464952535420534d495448534f4e49414e204755494445424f4f4b205055424c49534845442e4a5047|19316334",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Floor plans of houses": {
+    "continuation": {
+      "gcmcontinue": "file|353420515545454e2053545245455420464c4f4f5220504c414e532e4a5047|33080256",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Floor plans of office buildings": {
+    "continuation": {
+      "gcmcontinue": "file|44494d45204255494c44494e472031535420464c4f4f5220504c414e2e504e47|79769592",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Architectural sections": {
+    "continuation": {
+      "gcmcontinue": "file|42554e4445534152434849562042494c44203130322d30373533342c20454e54575552462045494e4553204155544f4d4f42494c484f54454c532e4a5047|5480010",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Architectural elevations": {
+    "continuation": {
+      "gcmcontinue": "file|41524348495445435420444156494420532e20425553484e454c4c27532052454e444552494e47204f462054484520574849545449455220424f554c455641524420454c45564154494f4e204f462054484520574849545449455220544845415452452c2031393238202d20574849545449455220544845415452452c2031313630322d3131363132204541535420574849545449455220424f554c45564152442c2057484954544945522c204c4f5320484142532043414c2c31392d574849542c322d33342e544946|33731852",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Office building sections": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Drawings of architectural elements": {
+    "continuation": {
+      "gcmcontinue": "file|4252554e49555320504c414e5343482049562e4a5047|36662080",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Blueprints of architectural drawings": {
+    "continuation": {
+      "gcmcontinue": "file|424c41555041555345332e4a5047|29258138",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Floor plans of Parthenon": {
+    "continuation": {
+      "gcmcontinue": "file|d0a1d09ad0a3d09bd0acd09fd0a2d0a3d0a0d09dd090d09520d090d097d094d090d091d09bd095d09dd09dd09520d09fd090d0a0d0a4d095d09dd09ed09dd0902e4a5047|132326838",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Plans of the Pantheon (Rome)": {
+    "continuation": {
+      "gcmcontinue": "file|454c454d454e5449204152434849544554544f4e4943492044454c2050414e5448454f4e2c2031373930202d20415243484956494f204143434144454d49412044454c4c4520534349454e5a4520544f52494e4f2c204d494c4c4f4e203438203133203133342e4a5047|132269800",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Plans of Cathédrale Notre-Dame de Chartres by Viollet-le-Duc": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Plans of Villa Saraceno": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Plans of Villa Gazzotti": {
+    "continuation": {},
+    "done": true
+  }
+}

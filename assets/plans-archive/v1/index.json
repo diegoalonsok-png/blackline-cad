@@ -20,6 +20,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-109283674",
+    "name": "5 rue de la Tour-des-Dames (Paris) - plan",
+    "en": "5 rue de la Tour-des-Dames (Paris) - plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Louis Pierre Haudebourt",
+    "source": "https://commons.wikimedia.org/wiki/File%3A5_rue_de_la_Tour-des-Dames_%28Paris%29_-_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-109283674-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-109283674.jpg"
+    },
+    "sha256": "33421295f01607eaec7cfc189f9f6e53595b3ad942d7e83f095121732755f1a4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-11439530",
     "name": "Partenón · sección",
     "en": "Parthenon · section",
@@ -37,6 +57,66 @@
       "JPG": "/assets/plans-archive/v1/commons-11439530.jpg"
     },
     "sha256": "5665cc9e78194d0e1244266caa0410e7e939cbcb76b24a9fb026638b2a481a83",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-11627380",
+    "name": "Mondanock 1964 Elevation Plan and Section of Typical Bay",
+    "en": "Mondanock 1964 Elevation Plan and Section of Typical Bay",
+    "author": "",
+    "period": "unknown",
+    "cat": "office",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Historic American Buildings Survey",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMondanock_1964_Elevation_Plan_and_Section_of_Typical_Bay.jpg",
+    "preview": "/assets/plans-archive/v1/commons-11627380-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-11627380.jpg"
+    },
+    "sha256": "f3c8c84a2a8ebb6d3367cbacedb739f71e3c7073ba0344187c01e4b1cbdd6a6f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-1172546",
+    "name": "Catedral de San Pablo · planta y corte",
+    "en": "St Paul's Cathedral · plan and section",
+    "author": "Christopher Wren",
+    "period": "baroque",
+    "cat": "religious",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3AChristopher_Wren%2C_Saint_Paul%27s_Cathedral%2C_London_%28plan_and_section%29.JPG",
+    "preview": "/assets/plans-archive/v1/commons-1172546-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-1172546.jpg"
+    },
+    "sha256": "d6235db1b1ccc5989ea88167a98f5679659cd2fa08305bc11bde571b1c64fdc8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-121264947",
+    "name": "Casa Morse-Libby · lámina",
+    "en": "Morse-Libby House · drawing sheet",
+    "author": "Henry Austin",
+    "period": "nineteenth",
+    "cat": "house",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Photos from Survey HABS ME-53 Morse, Ruggles R Austin, Henry Guidirini, Giovanni DePeter, Joseph Joyce, Martin A Farrington, Albert R",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMorse-Libby_House_architectural_plans.png",
+    "preview": "/assets/plans-archive/v1/commons-121264947-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-121264947.png"
+    },
+    "sha256": "b7df88f9d9e2e4a9095a684f6b2ceac8a43de52b00d46679346ddc865b2e747e",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -60,6 +140,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-175820",
+    "name": "CorinthianOrderPantheon",
+    "en": "CorinthianOrderPantheon",
+    "author": "",
+    "period": "roman",
+    "cat": "temple",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACorinthianOrderPantheon.jpg",
+    "preview": "/assets/plans-archive/v1/commons-175820-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-175820.jpg"
+    },
+    "sha256": "874a6c81c16e87e70dfdb05da4e77e55f384dcc7570878366eef506cd0979aa3",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-1779569",
     "name": "Carpenters' Hall · alzados y detalles",
     "en": "Carpenters' Hall · elevations and details",
@@ -77,6 +177,26 @@
       "JPG": "/assets/plans-archive/v1/commons-1779569.jpg"
     },
     "sha256": "e6971f2140c0e3e111e9ec939d57007fdbc2cc2e16eb2d2bdbb9c1ca5ef825f9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-178587972",
+    "name": "Partenón · planta histórica",
+    "en": "Parthenon · historical ground plan",
+    "author": "Ictino y Calícrates",
+    "period": "greek",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Sir William Smith (1813–1893)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGround_Plan_of_the_Parthenon_DGRG.png",
+    "preview": "/assets/plans-archive/v1/commons-178587972-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-178587972.png"
+    },
+    "sha256": "485e8b77879d9e4278389277703a546fb9a3ca4bec1536c8b52bd6b683d975df",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -100,6 +220,106 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-185026491",
+    "name": "Chrysler Building lower level floor plan",
+    "en": "Chrysler Building lower level floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "office",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: William Van Alen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AChrysler_Building_lower_level_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-185026491-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-185026491.png"
+    },
+    "sha256": "604077883c5458171c05a0db4864731e417e2da3ff15264987b3b35944fdea75",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-185026492",
+    "name": "Chrysler Building first floor plan",
+    "en": "Chrysler Building first floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "office",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: William Van Alen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AChrysler_Building_first_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-185026492-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-185026492.png"
+    },
+    "sha256": "06205629af4b7e083e878c9a4dea18d4d5a98f871f6a6755b1d5c3af36dc5ab9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-185026510",
+    "name": "Chrysler Building 31st to 41st floor plan",
+    "en": "Chrysler Building 31st to 41st floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "office",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: William Van Alen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AChrysler_Building_31st_to_41st_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-185026510-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-185026510.png"
+    },
+    "sha256": "9c0fc4abc21bf9e85fa0100f1d39b281f52628e37cbea97a6c8c7e0088b27076",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-185026511",
+    "name": "Chrysler Building 6th to 10th floor plan",
+    "en": "Chrysler Building 6th to 10th floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "office",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: William Van Alen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AChrysler_Building_6th_to_10th_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-185026511-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-185026511.png"
+    },
+    "sha256": "69da87146b2c3c85539652967833926351875cd388bd93929fab86f8ed84013b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-185026512",
+    "name": "Chrysler Building 51st to 55th floor plan",
+    "en": "Chrysler Building 51st to 55th floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "office",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: William Van Alen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AChrysler_Building_51st_to_55th_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-185026512-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-185026512.png"
+    },
+    "sha256": "9d9e8e3b3c96d175bdba7940ebfb9eb67a57a55841deee44ec7cf0675d4b9233",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-195677",
     "name": "Arc.boutant.cathedrale.Troyes",
     "en": "Arc.boutant.cathedrale.Troyes",
@@ -117,6 +337,26 @@
       "PNG": "/assets/plans-archive/v1/commons-195677.png"
     },
     "sha256": "8b11b57485010213917e68caae50ed81ec5bd54f1c35ecbb0f0b81881207ac04",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-1970800",
+    "name": "Panteón de Roma · planta",
+    "en": "Pantheon of Rome · plan",
+    "author": "",
+    "period": "roman",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "No machine-readable author provided. Joris assumed (based on copyright claims).",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_Rome-_Pantheon.png",
+    "preview": "/assets/plans-archive/v1/commons-1970800-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-1970800.png"
+    },
+    "sha256": "9a8f62cea50aca0edb76cdf0b1dc5e494e83dd7629ef79a903be6a0c524c258f",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -160,6 +400,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-28546911",
+    "name": "Dt Kameramuseum Plech Museumsplan 2013",
+    "en": "Dt Kameramuseum Plech Museumsplan 2013",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Kurt Tauber ( http://www.kameramuseum.de )",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADt_Kameramuseum_Plech_Museumsplan_2013.png",
+    "preview": "/assets/plans-archive/v1/commons-28546911-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-28546911.png"
+    },
+    "sha256": "591d2d822b54ab867a6b5600eb594c0ad6e467d8494ffa80b6ab06941567ce97",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-287032",
     "name": "Chartres · planta del coro",
     "en": "Chartres · choir plan",
@@ -177,6 +437,26 @@
       "PNG": "/assets/plans-archive/v1/commons-287032.png"
     },
     "sha256": "b34be84595582b632bd9a3144be07dbb7dffdb9020cfca9acf4827e76705c2cb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-292707",
+    "name": "Iglesia de los Jacobinos de Toulouse · planta",
+    "en": "Church of the Jacobins · floor plan",
+    "author": "",
+    "period": "gothic",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Eugène Viollet-Le-Duc",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan.eglise.Jacobins.Toulouse.png",
+    "preview": "/assets/plans-archive/v1/commons-292707-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-292707.png"
+    },
+    "sha256": "0ecc5efea2c8a111c250a5216e55b8ddde631b28d722903dbd3e58cbbdbdffb8",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -380,6 +660,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-35855866",
+    "name": "Burnley Hospital. Ground floor plan. Wellcome L0000315",
+    "en": "Burnley Hospital. Ground floor plan. Wellcome L0000315",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/e4/4a/3d11223b0fb030521e5d8163d4a8.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0000315.html Wellcome Collection gallery (2018-03-27): https://wellcomecollection.org/works/pka36472 CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABurnley_Hospital._Ground_floor_plan._Wellcome_L0000315.jpg",
+    "preview": "/assets/plans-archive/v1/commons-35855866-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-35855866.jpg"
+    },
+    "sha256": "4c2650977aa0196c4bc87439bced90ed9c4221f3ff002416705af21b5ec4b51c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-36466579",
     "name": "Hospital de Beaune · detalles de cubierta",
     "en": "Beaune Hospital · roof details",
@@ -420,6 +720,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-38447174",
+    "name": "Parthenon ancient & Pericles, Maxime Collignon",
+    "en": "Parthenon ancient & Pericles, Maxime Collignon",
+    "author": "",
+    "period": "greek",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Maxime Collignon",
+    "source": "https://commons.wikimedia.org/wiki/File%3AParthenon_ancient_%26_Pericles%2C_Maxime_Collignon.jpg",
+    "preview": "/assets/plans-archive/v1/commons-38447174-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-38447174.jpg"
+    },
+    "sha256": "506e9a5751ef1655dd6cd14761244696cc823f60c98f2ab9a0db29028d8602db",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-4378682",
     "name": "Villa Rotonda · planta",
     "en": "Villa Rotonda · plan",
@@ -437,6 +757,26 @@
       "JPG": "/assets/plans-archive/v1/commons-4378682.jpg"
     },
     "sha256": "f8ad64b9ccdddeab4fad374e98613d89727c76b5bb4c19d48675fe858f9b5138",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-4397021",
+    "name": "Chartres · planta general",
+    "en": "Chartres Cathedral · floor plan",
+    "author": "",
+    "period": "gothic",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "Hasameach Bechelko השמח בחלקו :-)",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACathedral-plan-blue01.jpg",
+    "preview": "/assets/plans-archive/v1/commons-4397021-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-4397021.jpg"
+    },
+    "sha256": "313b9cfa85a6f5f1a3d0127d112f65bb487f43b88f25428a4818e7dd3c8595c4",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -500,6 +840,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-48278459",
+    "name": "K. International School Map",
+    "en": "K. International School Map",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Miss-annaa",
+    "source": "https://commons.wikimedia.org/wiki/File%3AK._International_School_Map.jpg",
+    "preview": "/assets/plans-archive/v1/commons-48278459-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-48278459.jpg"
+    },
+    "sha256": "ed31ad50a4776a7479033142b3d6cab1b8d18489a055162e4cfbae3e6bb269e1",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-513227",
     "name": "Hospital Gertrauden · detalles",
     "en": "Gertrauden Hospital · details",
@@ -540,6 +900,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-518054",
+    "name": "Arquitrabe",
+    "en": "Arquitrabe",
+    "author": "",
+    "period": "unknown",
+    "cat": "construction",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Locutus Borg",
+    "source": "https://commons.wikimedia.org/wiki/File%3AArquitrabe.png",
+    "preview": "/assets/plans-archive/v1/commons-518054-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-518054.png"
+    },
+    "sha256": "4b40b02a53a31d29ab6ad980bb59fb629e8fc189cdda313ee22d7fb927bbf582",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-522888",
+    "name": "Dehio 1 Pantheon Floor plan",
+    "en": "Dehio 1 Pantheon Floor plan",
+    "author": "",
+    "period": "roman",
+    "cat": "temple",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Georg Dehio / Gustav von Bezold",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADehio_1_Pantheon_Floor_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-522888-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-522888.jpg"
+    },
+    "sha256": "d0cee07cdb7a9f309541037bc3137c19d1727ae5bd040f98f7a16bab7eb96ca1",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-56402944",
     "name": "Ospedale Maggiore de Milán · planta",
     "en": "Ospedale Maggiore · plan",
@@ -557,6 +957,26 @@
       "JPG": "/assets/plans-archive/v1/commons-56402944.jpg"
     },
     "sha256": "e2df88e1f47197958d264fe09be98de83866491e26d08c34d20250c413173327",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-565947",
+    "name": "Panteón · sección transversal",
+    "en": "Pantheon · cross section",
+    "author": "",
+    "period": "roman",
+    "cat": "temple",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3APantheon_Cross_section_edited.jpg",
+    "preview": "/assets/plans-archive/v1/commons-565947-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-565947.jpg"
+    },
+    "sha256": "3b3b996853c2326dc977ac509a3d83b6ded68a603c347b762f4629dc3f37572e",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -640,6 +1060,66 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-7694205",
+    "name": "Villa Forni Cerato · planta y fachada",
+    "en": "Villa Forni Cerato · plan and elevation",
+    "author": "Andrea Palladio (atribución)",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Oxxo . Plan dû à Ottavio Bertotti-Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Forni_Cerato_-_plan_et_fa%C3%A7ade_Bertotti_Scamozzi.jpg",
+    "preview": "/assets/plans-archive/v1/commons-7694205-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-7694205.jpg"
+    },
+    "sha256": "612be66ab33d1ba89b106b0321af21b2221e8d5ef516879c3f48774693fbc1d0",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-7698909",
+    "name": "Villa Gazzotti · levantamiento",
+    "en": "Villa Gazzotti · measured plan",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Oxxo . Plan dû à Ottavio Bertotti-Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Gazzotti_-_plan_Bertotti_Scamozzi.jpg",
+    "preview": "/assets/plans-archive/v1/commons-7698909-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-7698909.jpg"
+    },
+    "sha256": "4dad99e886ae3c3f3a05fc092ed67baf95f209de61d846e82519fb00954d5cf6",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-7699003",
+    "name": "Villa Saraceno · planta y fachada",
+    "en": "Villa Saraceno · plan and elevation",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Oxxo",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Saraceno_-_plan_Quattro_Libri.jpg",
+    "preview": "/assets/plans-archive/v1/commons-7699003-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-7699003.jpg"
+    },
+    "sha256": "17de7d3e08b6604ce862ee04864310e8993d5305d52916f8be8eb4b288ca358b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-7925256",
     "name": "178 Central Street Somerville MA",
     "en": "178 Central Street Somerville MA",
@@ -697,6 +1177,66 @@
       "PNG": "/assets/plans-archive/v1/commons-80573853.png"
     },
     "sha256": "acff474da4edab5598c288472466b57c57e8b44b2aa4ba16d0ab9e4705dc6389",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-879073",
+    "name": "Notre-Dame de París · detalle de portada",
+    "en": "Notre-Dame Paris · portal detail",
+    "author": "",
+    "period": "gothic",
+    "cat": "religious",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan.porte.de.la.Vierge.cathedrale.Paris.png",
+    "preview": "/assets/plans-archive/v1/commons-879073-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-879073.png"
+    },
+    "sha256": "2e65496ccf904cb53e8e63d0b89400bc117f4fa7c152632e6706d80e79569419",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-9455896",
+    "name": "Basílica de San Pedro · proyecto de Bramante",
+    "en": "St Peter's Basilica · Bramante plan",
+    "author": "Donato Bramante",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Donato Bramante",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASheet_with_Bramante%27s_first_plans.jpg",
+    "preview": "/assets/plans-archive/v1/commons-9455896-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-9455896.jpg"
+    },
+    "sha256": "4918cd9374e6ef060d0f4acae09611ebb63a0df099ffa4ce2e7458f0b69b8c6e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-9682151",
+    "name": "Holzhausen II Ev. Kirche Grundriss Ludorff",
+    "en": "Holzhausen II Ev. Kirche Grundriss Ludorff",
+    "author": "",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Albert Ludorff",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHolzhausen_II_Ev._Kirche_Grundriss_Ludorff.png",
+    "preview": "/assets/plans-archive/v1/commons-9682151-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-9682151.png"
+    },
+    "sha256": "7a580f2e2311e476f69d1878ca2c8e3917e4d2d4c53f3bd66cccd4056a0afa86",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
