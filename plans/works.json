@@ -1,0 +1,326 @@
+{
+  "schema": 1,
+  "target": 500,
+  "works": [
+    {
+      "id": "barcelona-pavilion",
+      "es": "Pabellón de Barcelona",
+      "en": "Barcelona Pavilion",
+      "authors": [
+        "Ludwig Mies van der Rohe",
+        "Lilly Reich"
+      ],
+      "aliases": [
+        "mies van de rohe",
+        "mies"
+      ],
+      "period": "modern",
+      "cat": "public",
+      "place": "Barcelona, España",
+      "date": "1929",
+      "dateType": "construction",
+      "noteEs": "Reconstrucción inaugurada en 1986.",
+      "noteEn": "Reconstruction opened in 1986.",
+      "source": "https://miesbcn.com/calendar/we-celebrate-the-90th-anniversary-of-the-pavilion-with-the-reissue-of-mies-van-der-rohe-barcelona-pavilion/",
+      "files": [
+        "commons-9765135"
+      ],
+      "prefixes": [
+        "Pabellón de Barcelona"
+      ]
+    },
+    {
+      "id": "seagram",
+      "es": "Edificio Seagram",
+      "en": "Seagram Building",
+      "authors": [
+        "Ludwig Mies van der Rohe",
+        "Philip Johnson"
+      ],
+      "aliases": [
+        "mies van de rohe",
+        "mies"
+      ],
+      "period": "modern",
+      "cat": "office",
+      "place": "Nueva York, Estados Unidos",
+      "date": "1956–1958",
+      "dateType": "construction",
+      "noteEs": "Proyecto desde 1954.",
+      "noteEn": "Design began in 1954.",
+      "source": "https://www.docomomo-us.org/register/seagram-building",
+      "files": [
+        "commons-80573853"
+      ],
+      "prefixes": [
+        "Edificio Seagram"
+      ]
+    },
+    {
+      "id": "heurtley",
+      "es": "Casa Arthur Heurtley",
+      "en": "Arthur Heurtley House",
+      "authors": [
+        "Frank Lloyd Wright"
+      ],
+      "period": "modern",
+      "cat": "house",
+      "place": "Oak Park, Illinois, Estados Unidos",
+      "date": "1902",
+      "dateType": "project",
+      "source": "https://franklloydwright.org/site/arthur-heurtley-house/",
+      "files": [
+        "commons-29840427",
+        "commons-29840428"
+      ],
+      "prefixes": [
+        "Casa Heurtley"
+      ]
+    },
+    {
+      "id": "hickox",
+      "es": "Casa Warren Hickox",
+      "en": "Warren Hickox House",
+      "authors": [
+        "Frank Lloyd Wright"
+      ],
+      "period": "modern",
+      "cat": "house",
+      "place": "Kankakee, Illinois, Estados Unidos",
+      "date": "1900",
+      "dateType": "project",
+      "source": "https://flwright.org/explore/buildings-wrights-chicago-years",
+      "files": [
+        "commons-29914897",
+        "commons-29914898"
+      ],
+      "prefixes": [
+        "Casa Hickox"
+      ]
+    },
+    {
+      "id": "hills-decaro",
+      "es": "Casa Hills-DeCaro",
+      "en": "Hills-DeCaro House",
+      "authors": [
+        "Frank Lloyd Wright"
+      ],
+      "period": "modern",
+      "cat": "house",
+      "place": "Oak Park, Illinois, Estados Unidos",
+      "date": "1906",
+      "dateType": "remodel",
+      "source": "https://www.flwright.org/explore/hills-house",
+      "files": [
+        "commons-9978183",
+        "commons-9978917"
+      ],
+      "prefixes": [
+        "Casa Hills-DeCaro"
+      ]
+    },
+    {
+      "id": "parthenon",
+      "es": "Partenón",
+      "en": "Parthenon",
+      "authors": [
+        "Ictino",
+        "Calícrates"
+      ],
+      "period": "greek",
+      "cat": "temple",
+      "place": "Atenas, Grecia",
+      "files": [
+        "commons-11439530"
+      ],
+      "prefixes": [
+        "Partenón"
+      ]
+    },
+    {
+      "id": "pantheon",
+      "es": "Panteón de Roma",
+      "en": "Pantheon of Rome",
+      "authors": [],
+      "period": "roman",
+      "cat": "temple",
+      "place": "Roma, Italia",
+      "files": [
+        "commons-1815491"
+      ],
+      "prefixes": [
+        "Panteón de Roma",
+        "Panteón ·"
+      ]
+    },
+    {
+      "id": "florence-cathedral",
+      "es": "Santa Maria del Fiore",
+      "en": "Florence Cathedral",
+      "authors": [
+        "Arnolfo di Cambio",
+        "Filippo Brunelleschi"
+      ],
+      "period": "renaissance",
+      "cat": "religious",
+      "place": "Florencia, Italia",
+      "noteEs": "Brunelleschi: cúpula.",
+      "noteEn": "Brunelleschi: dome.",
+      "files": [
+        "commons-31743469",
+        "commons-31743471"
+      ],
+      "prefixes": [
+        "Santa Maria del Fiore",
+        "Cúpula de Florencia"
+      ]
+    },
+    {
+      "id": "villa-rotonda",
+      "es": "Villa Rotonda",
+      "en": "Villa Rotonda",
+      "authors": [
+        "Andrea Palladio"
+      ],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Vicenza, Italia",
+      "files": [
+        "commons-4378682"
+      ],
+      "prefixes": [
+        "Villa Rotonda"
+      ]
+    },
+    {
+      "id": "chartres",
+      "es": "Catedral de Chartres",
+      "en": "Chartres Cathedral",
+      "authors": [],
+      "period": "gothic",
+      "cat": "religious",
+      "place": "Chartres, Francia",
+      "files": [
+        "commons-287032"
+      ],
+      "prefixes": [
+        "Chartres"
+      ]
+    },
+    {
+      "id": "gertrauden",
+      "es": "Hospital Gertrauden",
+      "en": "Gertrauden Hospital",
+      "authors": [
+        "Friedrich Koch"
+      ],
+      "period": "nineteenth",
+      "cat": "hospital",
+      "place": "Berlín, Alemania",
+      "files": [
+        "commons-513227",
+        "commons-514035"
+      ],
+      "prefixes": [
+        "Hospital Gertrauden"
+      ]
+    },
+    {
+      "id": "beaune",
+      "es": "Hospital de Beaune",
+      "en": "Hôtel-Dieu de Beaune",
+      "authors": [],
+      "cat": "hospital",
+      "place": "Beaune, Francia",
+      "files": [
+        "commons-36466579"
+      ],
+      "prefixes": [
+        "Hospital de Beaune"
+      ]
+    },
+    {
+      "id": "silchester",
+      "es": "Iglesia romano-británica de Silchester",
+      "en": "Silchester Romano-British church",
+      "authors": [],
+      "period": "preromanesque",
+      "cat": "religious",
+      "place": "Silchester, Reino Unido",
+      "files": [
+        "commons-16198337"
+      ],
+      "prefixes": [
+        "Iglesia romano-británica de Silchester"
+      ]
+    },
+    {
+      "id": "holland-house",
+      "es": "Holland House",
+      "en": "Holland House",
+      "authors": [],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Londres, Reino Unido",
+      "noteEs": "La lámina de John Thorpe está fechada en 1605; no se confunde con la fecha de construcción.",
+      "noteEn": "John Thorpe's drawing is dated 1605, distinct from construction.",
+      "files": [
+        "commons-23181186"
+      ],
+      "prefixes": [
+        "Holland House"
+      ]
+    },
+    {
+      "id": "st-peters",
+      "es": "Basílica de San Pedro",
+      "en": "St Peter's Basilica",
+      "authors": [
+        "Donato Bramante",
+        "Miguel Ángel",
+        "Carlo Maderno"
+      ],
+      "period": "renaissance",
+      "cat": "religious",
+      "place": "Ciudad del Vaticano",
+      "files": [
+        "commons-25875916"
+      ],
+      "prefixes": [
+        "Basílica de San Pedro"
+      ]
+    },
+    {
+      "id": "guaranty",
+      "es": "Guaranty Building",
+      "en": "Guaranty Building",
+      "authors": [
+        "Dankmar Adler",
+        "Louis Sullivan"
+      ],
+      "period": "nineteenth",
+      "cat": "office",
+      "place": "Buffalo, Nueva York, Estados Unidos",
+      "files": [
+        "commons-10015015"
+      ],
+      "prefixes": [
+        "Guaranty Building"
+      ]
+    },
+    {
+      "id": "carpenters-hall",
+      "es": "Carpenters' Hall",
+      "en": "Carpenters' Hall",
+      "authors": [],
+      "cat": "public",
+      "place": "Filadelfia, Estados Unidos",
+      "files": [
+        "commons-1779569"
+      ],
+      "prefixes": [
+        "Carpenters' Hall"
+      ]
+    }
+  ]
+}
