@@ -2740,6 +2740,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-1398861",
+    "name": "Egina, Grecia · santuario de Afaia · planta arqueológica (1911)",
+    "en": "Aegina, Greece · sanctuary of Aphaia · archaeological plan (1911)",
+    "author": "",
+    "period": "greek",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Cédric Boissière at French Wikipedia",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_temple_Apha%C3%AFa.jpg",
+    "preview": "/assets/plans-archive/v1/commons-1398861-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-1398861.jpg"
+    },
+    "sha256": "b68cb1bbe43042a9de76cea5cc8a877f8d7cc8414a6a742bbc82568bec258ebb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-140555022",
     "name": "San Miguel de Lillo · planta original reconstruida",
     "en": "San Miguel de Lillo · reconstructed original plan",
@@ -6120,6 +6140,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-23007656",
+    "name": "Nîmes, Francia · Maison Carrée · planta y alzado (1911)",
+    "en": "Nîmes, France · Maison Carrée · plan and elevation (1911)",
+    "author": "",
+    "period": "roman",
+    "cat": "temple",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Encyclopædia Britannica, 1911",
+    "source": "https://commons.wikimedia.org/wiki/File%3A1911_Britannica-Architecture-Maison_Carr%C3%A9e.png",
+    "preview": "/assets/plans-archive/v1/commons-23007656-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-23007656.png"
+    },
+    "sha256": "9496e449d7faa68cb44f3bbfd2f889958b19c399f50b3161ad5f8094842b58bc",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-23056709",
     "name": "Molla Abdollah-Home-Mjkavian",
     "en": "Molla Abdollah-Home-Mjkavian",
@@ -6960,6 +7000,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-29563750",
+    "name": "Roma, Italia · templo de Venus Genetrix · planta reconstruida",
+    "en": "Rome, Italy · Temple of Venus Genetrix · reconstructed plan",
+    "author": "",
+    "period": "roman",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Cassius Ahenobarbus",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATemple_venus_genitrix_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-29563750-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-29563750.png"
+    },
+    "sha256": "147dfc782bae3f3dbb2c22c990ac9f4c2513090e0163b7352e01f357f709d36c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-29666835",
     "name": "Plan ancien colline de Bourlémont",
     "en": "Plan ancien colline de Bourlémont",
@@ -7157,6 +7217,26 @@
       "PNG": "/assets/plans-archive/v1/commons-30096863.png"
     },
     "sha256": "ec31f9746c93b794d355930d7a5d8e2c61ebbf5921e59f51ad9a09ccd29f16cb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3035044",
+    "name": "Roma, Italia · templo de Venus y Roma · planta histórica (Chauvet, 1830)",
+    "en": "Rome, Italy · Temple of Venus and Roma · historic plan (Chauvet, 1830)",
+    "author": "",
+    "period": "roman",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Chauvet",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATemple_of_Venus_and_Roma_-_groundplan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3035044-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3035044.jpg"
+    },
+    "sha256": "5c6ab1c8e61e04a4afe79363b2f524c9f620a2102d20f2d0fc528ee2345fa4ce",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -9557,6 +9637,26 @@
       "JPG": "/assets/plans-archive/v1/commons-4281900.jpg"
     },
     "sha256": "0179fb7a639b33806e05aee5d71977347c6af89279d625506dda6eaa9cd7aa94",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-42823850",
+    "name": "Roma, Italia · templo de Marte in Circo · planta reconstruida",
+    "en": "Rome, Italy · Temple of Mars in Circo · reconstructed plan",
+    "author": "",
+    "period": "roman",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Cassius Ahenobarbus",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_mars_temple.png",
+    "preview": "/assets/plans-archive/v1/commons-42823850-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-42823850.png"
+    },
+    "sha256": "d8b19c3a3a30b4df649e9bb50795d9b74c01c576ea721eb65cd22fad23601bce",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
