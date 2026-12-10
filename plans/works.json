@@ -131,11 +131,17 @@
       "cat": "temple",
       "place": "Atenas, Grecia",
       "files": [
-        "commons-11439530"
+        "commons-11439530",
+        "commons-48024859"
       ],
       "prefixes": [
         "Partenón"
-      ]
+      ],
+      "date": "447–432 a. C. / BC",
+      "dateType": "historical",
+      "dateSource": "https://whc.unesco.org/en/list/404/",
+      "styleEs": "Grecia clásica · orden dórico",
+      "styleEn": "Classical Greece · Doric order"
     },
     {
       "id": "pantheon",
@@ -146,12 +152,18 @@
       "cat": "temple",
       "place": "Roma, Italia",
       "files": [
-        "commons-1815491"
+        "commons-1815491",
+        "commons-65465"
       ],
       "prefixes": [
         "Panteón de Roma",
         "Panteón ·"
-      ]
+      ],
+      "date": "c. 125 d. C. / AD",
+      "dateType": "historical",
+      "dateSource": "https://smarthistory.org/the-pantheon/",
+      "styleEs": "Arquitectura romana imperial",
+      "styleEn": "Imperial Roman architecture"
     },
     {
       "id": "florence-cathedral",
@@ -362,7 +374,14 @@
       "prefixes": [
         "Notre-Dame de París"
       ],
-      "files": []
+      "files": [
+        "commons-346062"
+      ],
+      "date": "1163–siglo XIV / 14th century",
+      "dateType": "historical",
+      "dateSource": "https://www.notredamedeparis.fr/en/understand/architecture/",
+      "styleEs": "Gótico francés",
+      "styleEn": "French Gothic"
     },
     {
       "id": "st-pauls",
@@ -1790,6 +1809,28 @@
       "prefixes": [
         "Persépolis"
       ]
+    },
+    {
+      "id": "colosseum",
+      "es": "Coliseo de Roma",
+      "en": "Colosseum of Rome",
+      "authors": [],
+      "period": "roman",
+      "cat": "public",
+      "place": "Roma, Italia",
+      "files": [
+        "commons-2693928",
+        "commons-60892047",
+        "commons-74095875"
+      ],
+      "prefixes": [
+        "Coliseo de Roma"
+      ],
+      "date": "70–80 d. C. / AD",
+      "dateType": "construction",
+      "dateSource": "https://turismoroma.it/en/node/1155",
+      "styleEs": "Arquitectura romana imperial",
+      "styleEn": "Imperial Roman architecture"
     }
   ],
   "editorial": {
