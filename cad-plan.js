@@ -188,7 +188,7 @@ function showPlans(reason,notice){
     '<div class="opts">'+
      '<button class="opt" data-go="checkout" data-plan="pro"><span class="per">'+L('Mensual','Monthly')+'</span><span class="amt">5,99 €</span><span class="sub">'+L('por mes','per month')+'</span></button>'+
      '<button class="opt best" data-go="checkout" data-plan="pro-yearly"><span class="tag">'+L('Ahorrás 30 %','Save 30 %')+'</span><span class="per">'+L('Anual','Yearly')+'</span><span class="amt">49,99 €</span><span class="sub">'+L('por año · ≈ 4,17 € / mes','per year · ≈ €4.17 / month')+'</span></button>'+
-    '</div>'+pro+'<p class="fine">'+L('IVA incluido · tarjeta, PayPal y otros medios · cancelás cuando quieras','VAT included · card, PayPal and more · cancel anytime')+'</p></div>'+
+    '</div>'+pro+'<p class="fine">'+L('IVA incluido · tarjeta, Apple Pay, Google Pay · cancelás cuando quieras','VAT included · card, Apple Pay, Google Pay · cancel anytime')+'</p></div>'+
    '<div class="col studio'+(cur==='studio'?' cur':'')+'"><h3>'+L('Estudio','Studio')+' · '+L('5 personas','5 people')+'</h3>'+
     '<div class="opts">'+
      '<button class="opt" data-go="checkout" data-plan="studio"><span class="per">'+L('Mensual','Monthly')+'</span><span class="amt">9,99 €</span><span class="sub">'+L('por mes','per month')+'</span></button>'+
