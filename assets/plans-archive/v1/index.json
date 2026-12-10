@@ -1,5 +1,25 @@
 [
   {
+    "id": "commons-10015015",
+    "name": "Guaranty Building · planta baja",
+    "en": "Guaranty Building · ground floor",
+    "author": "Adler & Sullivan",
+    "period": "nineteenth",
+    "cat": "office",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Javier Salzar- Cannon",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFirst_floor_drawing.jpg",
+    "preview": "/assets/plans-archive/v1/commons-10015015-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-10015015.jpg"
+    },
+    "sha256": "cea72c81642b783d0cf3b579555fb86aa77834a46cedeb40ae1acfc91074574d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-11439530",
     "name": "Partenón · sección",
     "en": "Parthenon · section",
@@ -40,6 +60,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-1779569",
+    "name": "Carpenters' Hall · alzados y detalles",
+    "en": "Carpenters' Hall · elevations and details",
+    "author": "",
+    "period": "unknown",
+    "cat": "public",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "C.L. HILLMAN AND JOHN McCLINTOCK",
+    "source": "https://commons.wikimedia.org/wiki/File%3AElevations_plans_and_details_by_C._L._Hillman_and_John_McClintlock_ca._1898_HABS_PA%2C51-PHILA%2C229-8.jpg",
+    "preview": "/assets/plans-archive/v1/commons-1779569-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-1779569.jpg"
+    },
+    "sha256": "e6971f2140c0e3e111e9ec939d57007fdbc2cc2e16eb2d2bdbb9c1ca5ef825f9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-1815491",
     "name": "Panteón de Roma · planta según Palladio",
     "en": "Pantheon · plan after Palladio",
@@ -57,6 +97,26 @@
       "JPG": "/assets/plans-archive/v1/commons-1815491.jpg"
     },
     "sha256": "888b62cb17818680c4bd6fc286bf792c0dd5fff3ebe28fb8cb5207330e5045bc",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-195677",
+    "name": "Arc.boutant.cathedrale.Troyes",
+    "en": "Arc.boutant.cathedrale.Troyes",
+    "author": "",
+    "period": "unknown",
+    "cat": "construction",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3AArc.boutant.cathedrale.Troyes.png",
+    "preview": "/assets/plans-archive/v1/commons-195677-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-195677.png"
+    },
+    "sha256": "8b11b57485010213917e68caae50ed81ec5bd54f1c35ecbb0f0b81881207ac04",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -80,6 +140,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-25875916",
+    "name": "Basílica de San Pedro · sección de la cúpula",
+    "en": "St Peter's Basilica · dome section",
+    "author": "Miguel Ángel",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Michelangelo",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMichelangelo_-_Section_through_the_dom_of_Saint_Peter%27s.jpg",
+    "preview": "/assets/plans-archive/v1/commons-25875916-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-25875916.jpg"
+    },
+    "sha256": "67f94b96a87b832ba5dac16fe8382b5ebf9766ddc3928ce6228cb41466b7d588",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-287032",
     "name": "Chartres · planta del coro",
     "en": "Chartres · choir plan",
@@ -97,6 +177,86 @@
       "PNG": "/assets/plans-archive/v1/commons-287032.png"
     },
     "sha256": "b34be84595582b632bd9a3144be07dbb7dffdb9020cfca9acf4827e76705c2cb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-29840427",
+    "name": "Casa Heurtley · planta alta",
+    "en": "Heurtley House · upper floor",
+    "author": "Frank Lloyd Wright",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Freiluft",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWright-Heurtley_House_Upper_Floor.png",
+    "preview": "/assets/plans-archive/v1/commons-29840427-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-29840427.png"
+    },
+    "sha256": "12fad09f18810bd28dc67ef2b6de9814cae445950ce4ddea07a6922f30617174",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-29840428",
+    "name": "Casa Heurtley · planta baja",
+    "en": "Heurtley House · lower floor",
+    "author": "Frank Lloyd Wright",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Freiluft",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWright-Heurtley_House_Lower_Floor.png",
+    "preview": "/assets/plans-archive/v1/commons-29840428-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-29840428.png"
+    },
+    "sha256": "efeb93817b280fdc76f75c7f965dba618b259e23717f99930892e91fe31914e5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-29914897",
+    "name": "Casa Hickox · planta baja",
+    "en": "Hickox House · ground floor",
+    "author": "Frank Lloyd Wright",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Freiluft",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWright-Hickox_Ground_Floor_Plan_01.png",
+    "preview": "/assets/plans-archive/v1/commons-29914897-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-29914897.png"
+    },
+    "sha256": "d0d9ebb9158434b6f86042b42c0612bd456c87ceb0d23d1f96ab7234eb23daef",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-29914898",
+    "name": "Casa Hickox · planta alta",
+    "en": "Hickox House · upper floor",
+    "author": "Frank Lloyd Wright",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Freiluft",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWright-Hickox_Second_Floor_Plan.png",
+    "preview": "/assets/plans-archive/v1/commons-29914898-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-29914898.png"
+    },
+    "sha256": "d499a44e5f35eaf557ebbe39b36960253723ca00e43d2f71cb0fe8aded7aa536",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -180,6 +340,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-47205659",
+    "name": "Ventana saliente · corte constructivo",
+    "en": "Box window · construction section",
+    "author": "",
+    "period": "unknown",
+    "cat": "construction",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Christophe Krief",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABox_window_section_drawing.jpg",
+    "preview": "/assets/plans-archive/v1/commons-47205659-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-47205659.jpg"
+    },
+    "sha256": "422c43f3c20d17842ced8394f2da862f4559c84466ca8b07271c3d51c89bdbd9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-513227",
     "name": "Hospital Gertrauden · detalles",
     "en": "Gertrauden Hospital · details",
@@ -237,6 +417,86 @@
       "PNG": "/assets/plans-archive/v1/commons-7925256.png"
     },
     "sha256": "17cdd1a149a943e0f029b78d096d70675896ad80ba0b9966d93110b64b4c0354",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-80573853",
+    "name": "Edificio Seagram · planta baja",
+    "en": "Seagram Building · ground floor",
+    "author": "Ludwig Mies van der Rohe y Philip Johnson",
+    "period": "modern",
+    "cat": "office",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Ludwig Mies van der Rohe",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASeagram_Building_Floor_Plan.png",
+    "preview": "/assets/plans-archive/v1/commons-80573853-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-80573853.png"
+    },
+    "sha256": "acff474da4edab5598c288472466b57c57e8b44b2aa4ba16d0ab9e4705dc6389",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-9765135",
+    "name": "Pabellón de Barcelona · planta",
+    "en": "Barcelona Pavilion · plan",
+    "author": "Ludwig Mies van der Rohe y Lilly Reich",
+    "period": "modern",
+    "cat": "public",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "TomAlt",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_Barcelona_Pavillon.png",
+    "preview": "/assets/plans-archive/v1/commons-9765135-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-9765135.png"
+    },
+    "sha256": "bd29e675f7efb8ea49875138fbc53017796e73085ccc98637c10c8856227b621",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-9978183",
+    "name": "Casa Hills-DeCaro · planta baja",
+    "en": "Hills-DeCaro House · ground floor",
+    "author": "Frank Lloyd Wright",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Fox69",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHills-Decaro_House_First_Floor_Plan_1906.jpg",
+    "preview": "/assets/plans-archive/v1/commons-9978183-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-9978183.jpg"
+    },
+    "sha256": "a61ae86540a9a447f458d80b9aabc3495de39c46898258a6d894d90152dc7dc9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-9978917",
+    "name": "Casa Hills-DeCaro · planta alta",
+    "en": "Hills-DeCaro House · upper floor",
+    "author": "Frank Lloyd Wright",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Fox69",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHills-Decaro_House_Second_Floor_Plan_1906.jpg",
+    "preview": "/assets/plans-archive/v1/commons-9978917-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-9978917.jpg"
+    },
+    "sha256": "678cda4ac3723f97815525014d438031746ab7441af4fbf722c8480a2b4fd819",
     "previewChanges": "Resized JPEG preview; original unchanged"
   }
 ]
