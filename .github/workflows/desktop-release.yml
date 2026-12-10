@@ -31,7 +31,7 @@ jobs:
           gh run view "$BUILD_RUN" --repo "$REPO" --json conclusion,workflowName --jq 'select(.conclusion=="success" and .workflowName=="Desktop preview builds")' | grep -q .
           mkdir -p packages
           gh run download "$BUILD_RUN" --repo "$REPO" --dir artifacts
-          for item in mac-intel mac-arm64 windows-x64 linux-x64; do
+          for item in mac-intel mac-legacy mac-arm64 windows-x64 linux-x64; do
             case "$item" in
               mac-*) ext=dmg ;;
               windows-*) ext=exe ;;

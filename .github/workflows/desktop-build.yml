@@ -20,6 +20,10 @@ jobs:
           - os: macos-15-intel
             args: --mac --x64
             label: mac-intel
+          - os: macos-15-intel
+            args: --mac --x64 -c.mac.minimumSystemVersion=10.15
+            label: mac-legacy
+            electron: '32'
           - os: windows-latest
             args: --win --x64
             label: windows-x64
@@ -41,8 +45,9 @@ jobs:
       - run: node --check main.cjs
       - run: node -e "require('node:fs').copyFileSync('../assets/icons/icon-512.png','icon.png')"
       # Electron 44 y posteriores exigen macOS 13. La 43 es la última que abre en Macs con macOS 12 (2015-2017).
+      # Electron 44+ exige macOS 13; la 43 abre desde macOS 12 y la 32 desde macOS 10.15 (Mac 2012-2017 sin actualizar).
       - if: runner.os == 'macOS'
-        run: npm install --no-audit --no-fund --save-dev electron@43
+        run: npm install --no-audit --no-fund --save-dev electron@${{ matrix.electron || '43' }}
       - run: npm ls electron electron-builder --depth=0
       - run: npm run dist -- ${{ matrix.args }}
       - name: Verify the Mac app (macOS 12, signature seal, launch)
