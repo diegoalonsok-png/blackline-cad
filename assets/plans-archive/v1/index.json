@@ -100,6 +100,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-10408008",
+    "name": "Life of William Blake (1880), volume 1, page 322",
+    "en": "Life of William Blake (1880), volume 1, page 322",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Frederick James Shields",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALife_of_William_Blake_%281880%29%2C_volume_1%2C_page_322.png",
+    "preview": "/assets/plans-archive/v1/commons-10408008-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-10408008.png"
+    },
+    "sha256": "e057c0be93e5c9bea70e76513013f1970e51058530ca4410586d5f505eaa26a4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-10542223",
     "name": "Farnam Hall by architect Russell Sturgis",
     "en": "Farnam Hall by architect Russell Sturgis",
@@ -117,6 +137,26 @@
       "JPG": "/assets/plans-archive/v1/commons-10542223.jpg"
     },
     "sha256": "53ceac6bd3cbc2811688cc2e19361699e9d1d55d0d58b818276063b40aa2eee3",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-107209341",
+    "name": "Abadía de Cluny · planta y alzado histórico",
+    "en": "Cluny Abbey · plan and historic elevation",
+    "author": "",
+    "period": "romanesque",
+    "cat": "religious",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Pierre Giffart",
+    "source": "https://commons.wikimedia.org/wiki/File%3AConspectus_ecclesi%C3%A6_Cluniacensis.png",
+    "preview": "/assets/plans-archive/v1/commons-107209341-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-107209341.png"
+    },
+    "sha256": "399a7495f0a9e94ac8a4ec3e8274471dcc5d25c73246ae574cdd39c1da186b35",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -220,6 +260,66 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-11101671",
+    "name": "Nationalmuseumfasad",
+    "en": "Nationalmuseumfasad",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Friedrich August Stüler",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANationalmuseumfasad.jpg",
+    "preview": "/assets/plans-archive/v1/commons-11101671-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-11101671.jpg"
+    },
+    "sha256": "62e551c062d839bc992f0b35a3f1731535a8cd8577f1cbd8d74c703c5d4d01ff",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-11127831",
+    "name": "SZ Dongguan 東莞太子酒店 Crown Prince Hotel base mall floorplan directory Aug-2010",
+    "en": "SZ Dongguan 東莞太子酒店 Crown Prince Hotel base mall floorplan directory Aug-2010",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Winghoomai",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASZ_Dongguan_%E6%9D%B1%E8%8E%9E%E5%A4%AA%E5%AD%90%E9%85%92%E5%BA%97_Crown_Prince_Hotel_base_mall_floorplan_directory_Aug-2010.jpg",
+    "preview": "/assets/plans-archive/v1/commons-11127831-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-11127831.jpg"
+    },
+    "sha256": "670cb8a7894c22f9a3ad8e6eec41b25ec8eb677676fe9a2c1091b490608164ae",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-11127925",
+    "name": "SZ Dongguan 東莞太子酒店 Crown Prince Hotel fire case escape route map floorplan Aug-2010 a",
+    "en": "SZ Dongguan 東莞太子酒店 Crown Prince Hotel fire case escape route map floorplan Aug-2010 a",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Winghoomai",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASZ_Dongguan_%E6%9D%B1%E8%8E%9E%E5%A4%AA%E5%AD%90%E9%85%92%E5%BA%97_Crown_Prince_Hotel_fire_case_escape_route_map_floorplan_Aug-2010_a.jpg",
+    "preview": "/assets/plans-archive/v1/commons-11127925-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-11127925.jpg"
+    },
+    "sha256": "0e21d8cc320b9b821e120d9a35d859747e659b6218eb172c03e2a4b43b4f3c31",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-11183581",
     "name": "New Theatre - ground floor plan - The Architect 1909",
     "en": "New Theatre - ground floor plan - The Architect 1909",
@@ -300,6 +400,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-113190550",
+    "name": "Michael Angelo Rooker - Gateway and Facade of a House - B1975.4.1719 - Yale Center for British Art",
+    "en": "Michael Angelo Rooker - Gateway and Facade of a House - B1975.4.1719 - Yale Center for British Art",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Michael Angelo Rooker",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMichael_Angelo_Rooker_-_Gateway_and_Facade_of_a_House_-_B1975.4.1719_-_Yale_Center_for_British_Art.jpg",
+    "preview": "/assets/plans-archive/v1/commons-113190550-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-113190550.jpg"
+    },
+    "sha256": "f3306ee667f109eab74a119dfb73b053438c2ec5b9b3811f77195d0a6545ffa3",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-114092177",
     "name": "Mount Royal Hotel second bedroom floor plan",
     "en": "Mount Royal Hotel second bedroom floor plan",
@@ -357,6 +477,86 @@
       "JPG": "/assets/plans-archive/v1/commons-11439530.jpg"
     },
     "sha256": "5665cc9e78194d0e1244266caa0410e7e939cbcb76b24a9fb026638b2a481a83",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-114801136",
+    "name": "Moderne Bauformen JG 5 - 0026",
+    "en": "Moderne Bauformen JG 5 - 0026",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Herausgeberː M J Gradl",
+    "source": "https://commons.wikimedia.org/wiki/File%3AModerne_Bauformen_JG_5_-_0026.jpg",
+    "preview": "/assets/plans-archive/v1/commons-114801136-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-114801136.jpg"
+    },
+    "sha256": "df61939e29a7d206c9bdff2f3d6ae61607a5392d0c1a53be4a55861c335979ff",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-114801142",
+    "name": "Moderne Bauformen JG 5 - 0032",
+    "en": "Moderne Bauformen JG 5 - 0032",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Herausgeberː M J Gradl",
+    "source": "https://commons.wikimedia.org/wiki/File%3AModerne_Bauformen_JG_5_-_0032.jpg",
+    "preview": "/assets/plans-archive/v1/commons-114801142-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-114801142.jpg"
+    },
+    "sha256": "ce7c8f68ad2652254826c81041015388f930eb85b079c5abea6b6b3d48806a34",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-114801529",
+    "name": "Moderne Bauformen JG 5 - 0048",
+    "en": "Moderne Bauformen JG 5 - 0048",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Herausgeberː M J Gradl",
+    "source": "https://commons.wikimedia.org/wiki/File%3AModerne_Bauformen_JG_5_-_0048.jpg",
+    "preview": "/assets/plans-archive/v1/commons-114801529-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-114801529.jpg"
+    },
+    "sha256": "fdf41b2953b68aa348e36e6510e72c319c5b83885fd9808356625282d7364b96",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-114801533",
+    "name": "Moderne Bauformen JG 5 - 0050",
+    "en": "Moderne Bauformen JG 5 - 0050",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Herausgeberː M J Gradl",
+    "source": "https://commons.wikimedia.org/wiki/File%3AModerne_Bauformen_JG_5_-_0050.jpg",
+    "preview": "/assets/plans-archive/v1/commons-114801533-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-114801533.jpg"
+    },
+    "sha256": "a220148b7e8ef0f2c9192becb516336cf450df56c8b8a6d36f19c48b3bd0f96e",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -457,6 +657,26 @@
       "JPG": "/assets/plans-archive/v1/commons-11627380.jpg"
     },
     "sha256": "f3c8c84a2a8ebb6d3367cbacedb739f71e3c7073ba0344187c01e4b1cbdd6a6f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-116381173",
+    "name": "Moores, Albert - Fassade des Prediger- und Schulhauses der Nikolaikirche, Am Alten Markt 4",
+    "en": "Moores, Albert - Fassade des Prediger- und Schulhauses der Nikolaikirche, Am Alten Markt 4",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Albert Moores Porträt- und Architekturmaler, nachgew. in Potsdam um 1850 - 1860",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMoores%2C_Albert_-_Fassade_des_Prediger-_und_Schulhauses_der_Nikolaikirche%2C_Am_Alten_Markt_4.jpg",
+    "preview": "/assets/plans-archive/v1/commons-116381173-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-116381173.jpg"
+    },
+    "sha256": "3f28d2c14a7f7eadf47cbc1805f7062ab66797235b89028cce872f38c4986097",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -820,6 +1040,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-123941223",
+    "name": "Maison du François Bassaget",
+    "en": "Maison du François Bassaget",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Sarang",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMaison_du_Fran%C3%A7ois_Bassaget.jpg",
+    "preview": "/assets/plans-archive/v1/commons-123941223-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-123941223.jpg"
+    },
+    "sha256": "40344ce9041f68734dd98d9d1344e3617c8f402f4d74a9f69c6d030c2590183a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-125082244",
     "name": "Floor plan 01",
     "en": "Floor plan 01",
@@ -957,6 +1197,26 @@
       "JPG": "/assets/plans-archive/v1/commons-129200102.jpg"
     },
     "sha256": "aa4efc146c22a712aff2666da5d0fb8eae6c13a41dce76ad6722eded54e6238b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-129386529",
+    "name": "Renovation of Capehart Apartment Building 844 Second thru Seventh Floor Plan - Special Systems, June 2, 1993 - DPLA - f92dec7d94d01dfc4bcde52b9a6fb609",
+    "en": "Renovation of Capehart Apartment Building 844 Second thru Seventh Floor Plan - Special Systems, June 2, 1993 - DPLA - f92dec7d94d01dfc4bcde52b9a6fb609",
+    "author": "",
+    "period": "unknown",
+    "cat": "apartment",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Department of Homeland Security. U.S. Coast Guard. 3/1/2003",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARenovation_of_Capehart_Apartment_Building_844_Second_thru_Seventh_Floor_Plan_-_Special_Systems%2C_June_2%2C_1993_-_DPLA_-_f92dec7d94d01dfc4bcde52b9a6fb609.tiff",
+    "preview": "/assets/plans-archive/v1/commons-129386529-preview.jpg",
+    "files": {
+      "TIF": "/assets/plans-archive/v1/commons-129386529.tif"
+    },
+    "sha256": "1ee26b8b71e42ce15859da998a4b0ae8a2d48e0b9644f2e77f7a036221ee7493",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1600,6 +1860,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-149142813",
+    "name": "Lagos Assembly Hall Methodist Boys High School Nigeria 1979 Designed by Michael Olutusen Onafowokan Elevations Only Drwg05 006",
+    "en": "Lagos Assembly Hall Methodist Boys High School Nigeria 1979 Designed by Michael Olutusen Onafowokan Elevations Only Drwg05 006",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_Assembly_Hall_Methodist_Boys_High_School_Nigeria_1979_Designed_by_Michael_Olutusen_Onafowokan_Elevations_Only_Drwg05_006.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149142813-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149142813.jpg"
+    },
+    "sha256": "ef62b5498d3022ef035e5f470bec6094060dd8c59c28f598118a850f9f95a590",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-149143102",
     "name": "Lagos New Site Development Scheme Methodist Boys High School Nigeria Designed by Michael Olutusen Onafowokan Front Elevation Centenary Hall Drwg04 004",
     "en": "Lagos New Site Development Scheme Methodist Boys High School Nigeria Designed by Michael Olutusen Onafowokan Front Elevation Centenary Hall Drwg04 004",
@@ -1757,6 +2037,26 @@
       "JPG": "/assets/plans-archive/v1/commons-149175801.jpg"
     },
     "sha256": "d9fc235d6a277d3db383e67b297cb559d48974381a44d20ac7a66f8c1b78eaa4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149175814",
+    "name": "Ile Ife The New Salem Church Obawirin Layout Nigeria 1974 Designed by Michael Olutusen Onafowokan Right Side Elevation Drwg 001-6 007",
+    "en": "Ile Ife The New Salem Church Obawirin Layout Nigeria 1974 Designed by Michael Olutusen Onafowokan Right Side Elevation Drwg 001-6 007",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIle_Ife_The_New_Salem_Church_Obawirin_Layout_Nigeria_1974_Designed_by_Michael_Olutusen_Onafowokan_Right_Side_Elevation_Drwg_001-6_007.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149175814-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149175814.jpg"
+    },
+    "sha256": "de6b3b19b37e834654a522f7ce1a1e0ae19a1e23d3c7a806388b421ce5fc8659",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2540,6 +2840,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-1763380",
+    "name": "Mezquita4 2",
+    "en": "Mezquita4 2",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lo Guilhem",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMezquita4_2.jpg",
+    "preview": "/assets/plans-archive/v1/commons-1763380-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-1763380.jpg"
+    },
+    "sha256": "7e8a2bc26ca103ff2f59d4d3a4315d8ce5628dd7a05e0a90d719dc1b924e275b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-1779569",
     "name": "Carpenters' Hall · alzados y detalles",
     "en": "Carpenters' Hall · elevations and details",
@@ -2560,6 +2880,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-17813127",
+    "name": "Moorish architecture",
+    "en": "Moorish architecture",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Mauro Cateb",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMoorish_architecture.JPG",
+    "preview": "/assets/plans-archive/v1/commons-17813127-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-17813127.jpg"
+    },
+    "sha256": "02c44d5f5b6d8c3fbc24a84201e6bd6d0f83439809e01e61b644b10a6764abfd",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-178587972",
     "name": "Partenón · planta histórica",
     "en": "Parthenon · historical ground plan",
@@ -2577,6 +2917,86 @@
       "PNG": "/assets/plans-archive/v1/commons-178587972.png"
     },
     "sha256": "485e8b77879d9e4278389277703a546fb9a3ca4bec1536c8b52bd6b683d975df",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-18041861",
+    "name": "Basílica de Fano · reconstrucción vitruviana, planta, alzado y corte (1521)",
+    "en": "Basilica of Fano · Vitruvian reconstruction, plan, elevation and section (1521)",
+    "author": "Cesare Cesariano",
+    "period": "renaissance",
+    "cat": "public",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Cesare Cesariano",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACesare_Cesariano%2C_Basilika_von_Fano%2C_Aufriss.jpg",
+    "preview": "/assets/plans-archive/v1/commons-18041861-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-18041861.jpg"
+    },
+    "sha256": "669ee43babac5ec63cbbef4a2ddbc1ab5c7c7707d8eaf576849a53f42dcb3d16",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-18041865",
+    "name": "Basílica de Fano · reconstrucción de 1521",
+    "en": "Basilica of Fano · 1521 reconstruction",
+    "author": "Cesare Cesariano",
+    "period": "renaissance",
+    "cat": "public",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Cesare Cesariano",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACesare_Cesariano%2C_Basilika_von_Fano%2C_Entwurf.jpg",
+    "preview": "/assets/plans-archive/v1/commons-18041865-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-18041865.jpg"
+    },
+    "sha256": "eb7036266ad1d50033599517bd128158d3d1c0eebb632d47bc59a1eb2340738a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-180567557",
+    "name": "Gane Pavilion, Bristol (1936) – exterior view and floor plan, photograph from MoMA catalogue",
+    "en": "Gane Pavilion, Bristol (1936) – exterior view and floor plan, photograph from MoMA catalogue",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Museum of Modern Art, New York",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGane_Pavilion%2C_Bristol_%281936%29_%E2%80%93_exterior_view_and_floor_plan%2C_photograph_from_MoMA_catalogue.jpg",
+    "preview": "/assets/plans-archive/v1/commons-180567557-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-180567557.jpg"
+    },
+    "sha256": "d49d598909a7df068060984cb960686dba315a1fa507cbfe108518e325a905e6",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-18059759",
+    "name": "Little White House floor plan",
+    "en": "Little White House floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Bedford at English Wikipedia",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALittle_White_House_floor_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-18059759-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-18059759.jpg"
+    },
+    "sha256": "a0eb0c28a465a2f19e360b41f626fab9216ac3188aaa7f8f2da0931614edd976",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2617,6 +3037,26 @@
       "PNG": "/assets/plans-archive/v1/commons-18331298.png"
     },
     "sha256": "2e990894aae85c2b067581b3258b9702252eb126774add523ba0a00b7464276d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-183419467",
+    "name": "Ground Floor Plan of the NT and PT",
+    "en": "Ground Floor Plan of the NT and PT",
+    "author": "",
+    "period": "unknown",
+    "cat": "public",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Josef Zítek / Josef Schulz",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGround_Floor_Plan_of_the_NT_and_PT.png",
+    "preview": "/assets/plans-archive/v1/commons-183419467-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-183419467.png"
+    },
+    "sha256": "17e0fb7dd96b2d2853a0e77394bac89100d31365503ed3c503fec2feb54dedba",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2797,6 +3237,26 @@
       "JPG": "/assets/plans-archive/v1/commons-188561996.jpg"
     },
     "sha256": "5aec6df3073e8b915913f98c430b3f21a170f7bccd76b5bb26ce5036df9bee50",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-19131765",
+    "name": "McCraith House Floor Plans",
+    "en": "McCraith House Floor Plans",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Sean Guy",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMcCraith_House_Floor_Plans.jpg",
+    "preview": "/assets/plans-archive/v1/commons-19131765-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-19131765.jpg"
+    },
+    "sha256": "f7bee766bfba4a7b168e9132f8110665a1e5bb6741c30ff4c2c9bbae94650368",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3000,6 +3460,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-203163250",
+    "name": "Catedral de Durham · reconstrucción de planta",
+    "en": "Durham Cathedral · reconstructed plan",
+    "author": "",
+    "period": "romanesque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "John Bilson (architect)",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADurham_Cathedral_Reconstructed_Plan.png",
+    "preview": "/assets/plans-archive/v1/commons-203163250-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-203163250.png"
+    },
+    "sha256": "f5a832fcadc6c531b0f23f88275316b3b55c591b09f07f3cc63026974ddc32ad",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-20326979",
+    "name": "Lidová Architektura - struktura stavení",
+    "en": "Lidová Architektura - struktura stavení",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Edisteewr",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALidov%C3%A1_Architektura_-_struktura_staven%C3%AD.JPG",
+    "preview": "/assets/plans-archive/v1/commons-20326979-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-20326979.jpg"
+    },
+    "sha256": "8697ea2e2b2ec2811d7671fc6eac827a6e84cc43a47b8e997bf79488d50ad95f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-203633699",
     "name": "Kiraethana Muslim Reading Hall Sarajevo Josip Vancas 1888 elevation, Bosnia and Herzegovina (bs)",
     "en": "Kiraethana Muslim Reading Hall Sarajevo Josip Vancas 1888 elevation, Bosnia and Herzegovina (bs)",
@@ -3120,6 +3620,86 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-22921697",
+    "name": "MZK 001 Nr 10 Charakteristik der Baudenkmale Böhmens - Fig. 02 Romanischer Fries - Lisenen",
+    "en": "MZK 001 Nr 10 Charakteristik der Baudenkmale Böhmens - Fig. 02 Romanischer Fries - Lisenen",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Herausgeber: Karl Freiherr von Czoernig",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMZK_001_Nr_10_Charakteristik_der_Baudenkmale_B%C3%B6hmens_-_Fig._02_Romanischer_Fries_-_Lisenen.jpg",
+    "preview": "/assets/plans-archive/v1/commons-22921697-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-22921697.jpg"
+    },
+    "sha256": "513dc3adee10ecaf34f22ec9aa7247f90426fc8ed119d5c36fb5db21c6e2a673",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-22983902",
+    "name": "Grandjean de Montigny - Projeto de casa com jardim - elevação 2",
+    "en": "Grandjean de Montigny - Projeto de casa com jardim - elevação 2",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Grandjean de Montigny",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGrandjean_de_Montigny_-_Projeto_de_casa_com_jardim_-_eleva%C3%A7%C3%A3o_2.jpg",
+    "preview": "/assets/plans-archive/v1/commons-22983902-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-22983902.jpg"
+    },
+    "sha256": "97ff31594bd47a364d09bc99696781ba07b4a549962b88db93b2158ad3182044",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-23106124",
+    "name": "Grandjean de Montigny - Projeto de embelezamento da avenida Champs Elysées, Paris, França",
+    "en": "Grandjean de Montigny - Projeto de embelezamento da avenida Champs Elysées, Paris, França",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Grandjean de Montigny",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGrandjean_de_Montigny_-_Projeto_de_embelezamento_da_avenida_Champs_Elys%C3%A9es%2C_Paris%2C_Fran%C3%A7a.jpg",
+    "preview": "/assets/plans-archive/v1/commons-23106124-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-23106124.jpg"
+    },
+    "sha256": "8adff613424d641c4a7f3f1928e380fb1c2198a610dd6ff9abc08cdbeea731bb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-23143333",
+    "name": "Grandjean de Montigny - Elevação do pórtico do Panteon em Roma, Itália",
+    "en": "Grandjean de Montigny - Elevação do pórtico do Panteon em Roma, Itália",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Grandjean de Montigny",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGrandjean_de_Montigny_-_Eleva%C3%A7%C3%A3o_do_p%C3%B3rtico_do_Panteon_em_Roma%2C_It%C3%A1lia.jpg",
+    "preview": "/assets/plans-archive/v1/commons-23143333-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-23143333.jpg"
+    },
+    "sha256": "8b66bd062fd23669d4a2ba2a59161818c427ff0c3f7a667650aedf94a21ea0ff",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-23181186",
     "name": "Holland House · planta de 1605",
     "en": "Holland House · 1605 plan",
@@ -3160,6 +3740,86 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-24397737",
+    "name": "Grandjean de Montigny - Biblioteca Imperial (Rio de Janeiro, RJ)",
+    "en": "Grandjean de Montigny - Biblioteca Imperial (Rio de Janeiro, RJ)",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Grandjean de Montigny",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGrandjean_de_Montigny_-_Biblioteca_Imperial_%28Rio_de_Janeiro%2C_RJ%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-24397737-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-24397737.jpg"
+    },
+    "sha256": "0c9e2198dce7f0eb5825f26e1b2e1e04d7e4418b7618c0eab9cdd3d4cd9ba6c5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-24397823",
+    "name": "Grandjean de Montigny - Projeto de chafariz para a rua São Clemente, Rio de Janeiro",
+    "en": "Grandjean de Montigny - Projeto de chafariz para a rua São Clemente, Rio de Janeiro",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Grandjean de Montigny",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGrandjean_de_Montigny_-_Projeto_de_chafariz_para_a_rua_S%C3%A3o_Clemente%2C_Rio_de_Janeiro.jpg",
+    "preview": "/assets/plans-archive/v1/commons-24397823-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-24397823.jpg"
+    },
+    "sha256": "2679879fd9ce161f1c01e0bc82abe45c4f3fcc5af1841143b702c381167f4057",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-24413703",
+    "name": "José Rodrigues Moreira - Projeto de um templo",
+    "en": "José Rodrigues Moreira - Projeto de um templo",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Creator:José Rodrigues Moreira",
+    "source": "https://commons.wikimedia.org/wiki/File%3AJos%C3%A9_Rodrigues_Moreira_-_Projeto_de_um_templo.jpg",
+    "preview": "/assets/plans-archive/v1/commons-24413703-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-24413703.jpg"
+    },
+    "sha256": "39ace92063f3b59251be5b97c978c051e51fc74a5020756986e1fa44b68bda36",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-24413773",
+    "name": "José Rodrigues Moreira - Projeto de um Observatório Astronômico",
+    "en": "José Rodrigues Moreira - Projeto de um Observatório Astronômico",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Creator:José Rodrigues Moreira",
+    "source": "https://commons.wikimedia.org/wiki/File%3AJos%C3%A9_Rodrigues_Moreira_-_Projeto_de_um_Observat%C3%B3rio_Astron%C3%B4mico.jpg",
+    "preview": "/assets/plans-archive/v1/commons-24413773-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-24413773.jpg"
+    },
+    "sha256": "d3ac9f0cc5a0970b75f6bdb3c6b2535e95ae84624b5a426f59537f9abf07e0f9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-24822507",
     "name": "Glasbausteine von Gustave Falconnier",
     "en": "Glasbausteine von Gustave Falconnier",
@@ -3177,6 +3837,26 @@
       "JPG": "/assets/plans-archive/v1/commons-24822507.jpg"
     },
     "sha256": "b0b0691bbdf4382dbb0057f90930812fd693cfc85d49a8ce61f03b43ca16f35d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-24841941",
+    "name": "Palace Hotel Copenhagen - floor plan",
+    "en": "Palace Hotel Copenhagen - floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Anton Rosen (Life time: 13 September 1859 – 2 July 1928)",
+    "source": "https://commons.wikimedia.org/wiki/File%3APalace_Hotel_Copenhagen_-_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-24841941-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-24841941.png"
+    },
+    "sha256": "dd40aa6f62936b6b4ac167c17eb8f65abfffebb66e655f17e90012f8e1379483",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3377,6 +4057,46 @@
       "PNG": "/assets/plans-archive/v1/commons-287032.png"
     },
     "sha256": "b34be84595582b632bd9a3144be07dbb7dffdb9020cfca9acf4827e76705c2cb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-289126",
+    "name": "Abadía de Cluny · planta",
+    "en": "Cluny Abbey · plan",
+    "author": "",
+    "period": "romanesque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan.abbaye.Cluny.png",
+    "preview": "/assets/plans-archive/v1/commons-289126-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-289126.png"
+    },
+    "sha256": "de48c5cdc0dc2e5c23539c9fc78715c55da56be6c67e24489e5d06594acf0a23",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-289134",
+    "name": "Saint-Étienne de Caen · planta",
+    "en": "Saint-Étienne of Caen · plan",
+    "author": "",
+    "period": "romanesque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan.abbaye.Caen.png",
+    "preview": "/assets/plans-archive/v1/commons-289134-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-289134.png"
+    },
+    "sha256": "6e98ff3aecb828b084287c0ba100911cea1b0543ce5b0f20b93d0eb6f86bf68f",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3700,6 +4420,126 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-31744330",
+    "name": "Capilla Pazzi · planta",
+    "en": "Pazzi Chapel · plan",
+    "author": "Filippo Brunelleschi",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Charles Herbert Moore",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_the_chapel_of_the_Pazzi_%28Character_of_Renaissance_Architecture%29.png",
+    "preview": "/assets/plans-archive/v1/commons-31744330-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-31744330.png"
+    },
+    "sha256": "3df5a1c4dd126ccc0cba42f387f8e4f385120d7323fd37ecf7fff25cc8b5f67a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-31744448",
+    "name": "Capilla Pazzi · corte de bóveda",
+    "en": "Pazzi Chapel · vault section",
+    "author": "Filippo Brunelleschi",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Charles Herbert Moore",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASection_of_vault_of_the_Pazzi_chapel_%28Character_of_Renaissance_Architecture%29.png",
+    "preview": "/assets/plans-archive/v1/commons-31744448-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-31744448.png"
+    },
+    "sha256": "422169e2eaba0add65f9ae4889da51afc50ad270f522de040fc3492c92384caf",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-31754773",
+    "name": "Capilla Pazzi · fachada",
+    "en": "Pazzi Chapel · elevation",
+    "author": "Filippo Brunelleschi",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Charles Herbert Moore",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFacade_of_the_Pazzi_chapel_%28Character_of_Renaissance_Architecture%29.png",
+    "preview": "/assets/plans-archive/v1/commons-31754773-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-31754773.png"
+    },
+    "sha256": "e867680c1c4cb64cf34a7afde158e9a9aebf48ead9e5b9055f37281f622935df",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-31756649",
+    "name": "Sant'Andrea de Mantua · planta",
+    "en": "Sant'Andrea, Mantua · plan",
+    "author": "Leon Battista Alberti",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Charles Herbert Moore",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFloorplan_of_Sant%27_Andrea%2C_Mantua_%28Character_of_Renaissance_Architecture%29.png",
+    "preview": "/assets/plans-archive/v1/commons-31756649-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-31756649.png"
+    },
+    "sha256": "a48c5f689d79560ed3b4d27f9dce6a05e923cece16eb8dae76dad9674fdbfffe",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-31774227",
+    "name": "Basílica de San Pedro · planta de cúpula según Serlio",
+    "en": "St Peter's Basilica · dome plan after Serlio",
+    "author": "Donato Bramante",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Charles Herbert Moore",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_Bramante%27s_dome%2C_from_Serlio_%28Character_of_Renaissance_Architecture%29.png",
+    "preview": "/assets/plans-archive/v1/commons-31774227-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-31774227.png"
+    },
+    "sha256": "0f7f6bf92132c9f62613f2b960677c8c099300eae9050bafdcf76d49b06b798e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3250614",
+    "name": "Liwan",
+    "en": "Liwan",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Tim1965",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALiwan.PNG",
+    "preview": "/assets/plans-archive/v1/commons-3250614-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-3250614.png"
+    },
+    "sha256": "9f3c4473e88f0de26a21485b17e7cd31f4b8722395ab37775e4678de80a2826c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-3279691",
     "name": "Mathurin Crucy Bains 1774",
     "en": "Mathurin Crucy Bains 1774",
@@ -3717,6 +4557,46 @@
       "JPG": "/assets/plans-archive/v1/commons-3279691.jpg"
     },
     "sha256": "d24e884c4b727aa0a34ab4705cbf18b5d2e52688af10a9dead515f7f563f72ca",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-32981809",
+    "name": "Statler Hotel Buffao mezz floor plan",
+    "en": "Statler Hotel Buffao mezz floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "John Willy (editor and publisher of journal)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AStatler_Hotel_Buffao_mezz_floor_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-32981809-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-32981809.jpg"
+    },
+    "sha256": "016fd4c83d9aeda4b698a467a041f5f21312ba53c0bb36f95a09c92ce4235d57",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-32981811",
+    "name": "Statler Hotel Buffalo typical floor plan",
+    "en": "Statler Hotel Buffalo typical floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "John Willy (editor and publisher of journal)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AStatler_Hotel_Buffalo_typical_floor_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-32981811-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-32981811.jpg"
+    },
+    "sha256": "ab0bdc23ee5c1d9263e24c3335f9106895756b6b5be11c1ced97806322a2a0f2",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3760,6 +4640,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-331703",
+    "name": "Saint-Sernin de Toulouse · planta",
+    "en": "Saint-Sernin of Toulouse · plan",
+    "author": "",
+    "period": "romanesque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "credit": "Made by user Pinpin with InkScape",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan-Saint-Sernin-2005-09-19.png",
+    "preview": "/assets/plans-archive/v1/commons-331703-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-331703.png"
+    },
+    "sha256": "0c59d064c6145921cf97776c39618a99cf808103ee235e7c2b6980535d2a730c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-33313437",
     "name": "AMH-2578-NA Floor plan for the new lodge to be built at Brotchia",
     "en": "AMH-2578-NA Floor plan for the new lodge to be built at Brotchia",
@@ -3777,6 +4677,126 @@
       "JPG": "/assets/plans-archive/v1/commons-33313437.jpg"
     },
     "sha256": "04c589882299f33005fc41c4fcb80fe8255041b5dbed2c007ac4848e08dd2fb7",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-34032819",
+    "name": "Casa Farnsworth · planta (HABS)",
+    "en": "Farnsworth House · plan (HABS)",
+    "author": "Ludwig Mies van der Rohe",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Milnarik, Elizabeth, creator",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_-_Edith_Farnsworth_House%2C_14520_River_Road%2C_Plano%2C_Kendall_County%2C_IL_HABS_ILL%2C47-PLAN.V%2C1-_%28sheet_3_of_8%29.tif",
+    "preview": "/assets/plans-archive/v1/commons-34032819-preview.jpg",
+    "files": {
+      "TIF": "/assets/plans-archive/v1/commons-34032819.tif"
+    },
+    "sha256": "421cc1712ef0ce08a14912e5d5c78f1c3247e9bd19fcb1f13ca98982ee0dba3b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-34032823",
+    "name": "Casa Farnsworth · alzados norte y sur (HABS)",
+    "en": "Farnsworth House · north and south elevations (HABS)",
+    "author": "Ludwig Mies van der Rohe",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Milnarik, Elizabeth, creator",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASouth_and_North_Elevations_-_Edith_Farnsworth_House%2C_14520_River_Road%2C_Plano%2C_Kendall_County%2C_IL_HABS_ILL%2C47-PLAN.V%2C1-_%28sheet_4_of_8%29.tif",
+    "preview": "/assets/plans-archive/v1/commons-34032823-preview.jpg",
+    "files": {
+      "TIF": "/assets/plans-archive/v1/commons-34032823.tif"
+    },
+    "sha256": "b45878218fdfafbc7696656ed65a6efde3899f54a123895e64f4251275d33afb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-34032824",
+    "name": "Casa Farnsworth · alzados y cortes (HABS)",
+    "en": "Farnsworth House · elevations and sections (HABS)",
+    "author": "Ludwig Mies van der Rohe",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Milnarik, Elizabeth, creator",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWest_and_East_Elevations_and_Sections_-_Edith_Farnsworth_House%2C_14520_River_Road%2C_Plano%2C_Kendall_County%2C_IL_HABS_ILL%2C47-PLAN.V%2C1-_%28sheet_5_of_8%29.tif",
+    "preview": "/assets/plans-archive/v1/commons-34032824-preview.jpg",
+    "files": {
+      "TIF": "/assets/plans-archive/v1/commons-34032824.tif"
+    },
+    "sha256": "fe6cf9472e547ae99d02b9a21c5fcf380001149fab67aaaaad9d637a7db62f08",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-34032891",
+    "name": "Casa Farnsworth · núcleo de servicios: planta, alzados y corte (HABS)",
+    "en": "Farnsworth House · service core: plan, elevations and section (HABS)",
+    "author": "Ludwig Mies van der Rohe",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Milnarik, Elizabeth, creator",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_and_North%2C_East_and_South_Elevations_of_Core%2C_and_Section_-_Edith_Farnsworth_House%2C_14520_River_Road%2C_Plano%2C_Kendall_County%2C_IL_HABS_ILL%2C47-PLAN.V%2C1-_%28sheet_6_of_8%29.tif",
+    "preview": "/assets/plans-archive/v1/commons-34032891-preview.jpg",
+    "files": {
+      "TIF": "/assets/plans-archive/v1/commons-34032891.tif"
+    },
+    "sha256": "6c012a69077f884bff88c986dc9aa50e5222ff1191b2d444689bfa93c0a96c89",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-34032892",
+    "name": "Casa Farnsworth · muros, ventanas y columnas (HABS)",
+    "en": "Farnsworth House · wall, window and column details (HABS)",
+    "author": "Ludwig Mies van der Rohe",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Milnarik, Elizabeth",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADetails_of_Walls%2C_Window_and_Columns_-_Edith_Farnsworth_House%2C_14520_River_Road%2C_Plano%2C_Kendall_County%2C_IL_HABS_ILL%2C47-PLAN.V%2C1-_%28sheet_8_of_8%29.tif",
+    "preview": "/assets/plans-archive/v1/commons-34032892-preview.jpg",
+    "files": {
+      "TIF": "/assets/plans-archive/v1/commons-34032892.tif"
+    },
+    "sha256": "ff20b17ecdad189a0717932c74f2388329c4765c11406254af8e3c9481d8f19e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-34032893",
+    "name": "Casa Farnsworth · baño, armarios y escalera (HABS)",
+    "en": "Farnsworth House · bathroom, wardrobe and stair details (HABS)",
+    "author": "Ludwig Mies van der Rohe",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Milnarik, Elizabeth",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABathroom_Elevations%2C_Wardrobe_Plans_and_Details%2C_and_Stair_Section_Details_-_Edith_Farnsworth_House%2C_14520_River_Road%2C_Plano%2C_Kendall_County%2C_IL_HABS_ILL%2C47-PLAN.V%2C1-_%28sheet_7_of_8%29.tif",
+    "preview": "/assets/plans-archive/v1/commons-34032893-preview.jpg",
+    "files": {
+      "TIF": "/assets/plans-archive/v1/commons-34032893.tif"
+    },
+    "sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -4180,6 +5200,66 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-36488200",
+    "name": "The lazaretto at Foce; section, facade and floor plan of par Wellcome V0014654",
+    "en": "The lazaretto at Foce; section, facade and floor plan of par Wellcome V0014654",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/68/a6/3a3dff84f3c8a45a52b6f06df5eb.jpg Gallery: https://wellcomeimages.org/indexplus/image/V0014654.html Wellcome Collection gallery (2018-04-03): https://wellcomecollection.org/works/sb32754b CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_lazaretto_at_Foce%3B_section%2C_facade_and_floor_plan_of_par_Wellcome_V0014654.jpg",
+    "preview": "/assets/plans-archive/v1/commons-36488200-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-36488200.jpg"
+    },
+    "sha256": "114466a71ad2e4efe7ad84ba449093d36eb4ccd1af3df0863d6d6603af1bad70",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-36488219",
+    "name": "Small hospital at Camogli port; facade, floor plan. Pen draw Wellcome V0014664",
+    "en": "Small hospital at Camogli port; facade, floor plan. Pen draw Wellcome V0014664",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/b3/51/e85e30ff126fb3d690eb62cc179c.jpg Gallery: https://wellcomeimages.org/indexplus/image/V0014664.html Wellcome Collection gallery (2018-04-03): https://wellcomecollection.org/works/skdgchsr CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASmall_hospital_at_Camogli_port%3B_facade%2C_floor_plan._Pen_draw_Wellcome_V0014664.jpg",
+    "preview": "/assets/plans-archive/v1/commons-36488219-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-36488219.jpg"
+    },
+    "sha256": "fee620e4b2005b8041292145359a756584ec4b74725250b1e18a304ab5874e6e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-36672037",
+    "name": "LA2-Blitz-0125",
+    "en": "LA2-Blitz-0125",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Anonymous",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALA2-Blitz-0125.jpg",
+    "preview": "/assets/plans-archive/v1/commons-36672037-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-36672037.jpg"
+    },
+    "sha256": "c4e3a92e2808d3c06e64814d51f5c5f6c523fd4d976f82426a346a28de0967bc",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-3675429",
     "name": "Lasource-Durand House Log Walls--Ste Genevieve MO",
     "en": "Lasource-Durand House Log Walls--Ste Genevieve MO",
@@ -4297,6 +5377,26 @@
       "JPG": "/assets/plans-archive/v1/commons-3817351.jpg"
     },
     "sha256": "36dad146b12e8535cfe42e57dc17739ba180e2b57d600c72f81eeebfdc793ee2",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-382396",
+    "name": "Castillo de Chambord · planta",
+    "en": "Château de Chambord · plan",
+    "author": "",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Eugène Viollet-le-Duc",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan.chateau.Chambord.png",
+    "preview": "/assets/plans-archive/v1/commons-382396-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-382396.png"
+    },
+    "sha256": "8ffdb1f49a56d81fb1979cb40aa2935390d2fadc0072f7ac390f337f7103bf6c",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -4600,6 +5700,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-3961479",
+    "name": "Villa Godi · corte (Bertotti Scamozzi, 1778)",
+    "en": "Villa Godi · section (Bertotti Scamozzi, 1778)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Godi_sezione_Bertotti_Scamozzi_1778.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3961479-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3961479.jpg"
+    },
+    "sha256": "58a3518719b8bdcdcfe44e4c6ccbe2fd3ceaba10f4dffd7e2cb528792952e9a9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-40179948",
     "name": "How to Build $700 Summer Cottage (1904)",
     "en": "How to Build $700 Summer Cottage (1904)",
@@ -4617,6 +5737,46 @@
       "JPG": "/assets/plans-archive/v1/commons-40179948.jpg"
     },
     "sha256": "fe6b1123be6515f2c90718e8ea9b012d816d7bc70ec10cc75c35d5abd3416182",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-40480402",
+    "name": "Abadía de Cluny · planta histórica",
+    "en": "Cluny Abbey · historic plan",
+    "author": "",
+    "period": "romanesque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACluny_Grundriss.jpg",
+    "preview": "/assets/plans-archive/v1/commons-40480402-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-40480402.jpg"
+    },
+    "sha256": "fe9703a53efc64066834076527f7c448cfbfc62ef908083d41a75e1f4831fc8d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-40617410",
+    "name": "Catedral de Pisa · plantas a varios niveles",
+    "en": "Pisa Cathedral · plans at various levels",
+    "author": "",
+    "period": "romanesque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Georg Dehio (1850–1932), screenshot & upload Ulamm ( talk ) 09:51, 31 May 2015 (UTC)",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADehio_Pisa_Kathedrale.png",
+    "preview": "/assets/plans-archive/v1/commons-40617410-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-40617410.png"
+    },
+    "sha256": "e81ad352500224c4d910115937ba0e55962d08982a1a72e3a1bf961215685565",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -4697,6 +5857,26 @@
       "JPG": "/assets/plans-archive/v1/commons-4147350.jpg"
     },
     "sha256": "4e5062ba13cd2d1d2a0e83a02fd90492ea4c8a890294f2bd86bdf8dda912e06c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-4210082",
+    "name": "Abbaye aux Dames de Caen · planta",
+    "en": "Abbaye aux Dames of Caen · plan",
+    "author": "",
+    "period": "romanesque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Karldupart",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAbbdames_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-4210082-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-4210082.png"
+    },
+    "sha256": "97ff4938fcafffadab78b8c9e5b2f2cc45f1c7dca02e9397f46710bb90fba3c0",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5140,6 +6320,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-5119009",
+    "name": "Lorride2",
+    "en": "Lorride2",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Erik Lundroth",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALorride2.jpg",
+    "preview": "/assets/plans-archive/v1/commons-5119009-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-5119009.jpg"
+    },
+    "sha256": "51d9396c6d59a6f1c7f3311bdd59679ff3a8b8468d3279c4ca092d94d1672b65",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-513227",
     "name": "Hospital Gertrauden · detalles",
     "en": "Gertrauden Hospital · details",
@@ -5197,6 +6397,26 @@
       "PNG": "/assets/plans-archive/v1/commons-518054.png"
     },
     "sha256": "4b40b02a53a31d29ab6ad980bb59fb629e8fc189cdda313ee22d7fb927bbf582",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-5225155",
+    "name": "Nijo Castle 4",
+    "en": "Nijo Castle 4",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "投稿者がファイル作成",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANijo_Castle_4.jpg",
+    "preview": "/assets/plans-archive/v1/commons-5225155-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-5225155.jpg"
+    },
+    "sha256": "7fee732edc7f11a3cfb7a15a0affead2e402c4ffd832763503cefcdaf8e4c0e3",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5280,6 +6500,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-54979778",
+    "name": "Tempietto de San Pietro in Montorio · lámina de Serlio",
+    "en": "Tempietto · Serlio drawing",
+    "author": "Donato Bramante",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Peter1936F",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASerlio_Tempietto_%28Kernbau%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-54979778-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-54979778.jpg"
+    },
+    "sha256": "b23a4699a273b5d17b4b361bf47f5cb85ad5bf016d4feadffedcdbae4bfb1a9b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-551370",
     "name": "H7g-fowler-plan-small",
     "en": "H7g-fowler-plan-small",
@@ -5340,6 +6580,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-5668621",
+    "name": "Catedral de Milán · lámina del tratado (1521)",
+    "en": "Milan Cathedral · treatise plate (1521)",
+    "author": "Cesare Cesariano",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Cesare Cesariano",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMilano_-_Duomo_-_Illustrazione_dal_De_architectura_di_Vitruvio%2C_edizione_del_1521_di_Cesare_Cesariano.jpg",
+    "preview": "/assets/plans-archive/v1/commons-5668621-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-5668621.jpg"
+    },
+    "sha256": "2784d89e272daa21ea9f990e551aba511d6432adee8c3f5ed2939ec1fcb115bd",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-57093035",
     "name": "Kämpingebacken 3 rok",
     "en": "Kämpingebacken 3 rok",
@@ -5380,6 +6640,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-580189",
+    "name": "Marlborough House Crace",
+    "en": "Marlborough House Crace",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMarlborough_House_Crace.jpg",
+    "preview": "/assets/plans-archive/v1/commons-580189-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-580189.jpg"
+    },
+    "sha256": "0fd0e9c6e8c2c9cd1cc36599a5239e155862312bbdd1747dd2015eb8776edc1a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-58613229",
     "name": "Villa Farnese de Caprarola · planta",
     "en": "Villa Farnese · plan",
@@ -5400,6 +6680,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-587862",
+    "name": "Lindsey House Crace Collection",
+    "en": "Lindsey House Crace Collection",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALindsey_House_Crace_Collection.jpg",
+    "preview": "/assets/plans-archive/v1/commons-587862-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-587862.jpg"
+    },
+    "sha256": "fe03ddb6f42f8761a3888073cfffab87018de78836ee42ac5f23479a337568c6",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-59002247",
     "name": "H Black and Company floor plan",
     "en": "H Black and Company floor plan",
@@ -5417,6 +6717,166 @@
       "JPG": "/assets/plans-archive/v1/commons-59002247.jpg"
     },
     "sha256": "c947fc7b558acf9799a90ec767130eef3fe1d04ab1f2735e09ca6412a22d0fb7",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60276049",
+    "name": "Villa Barbaro · planta y alzado (1570)",
+    "en": "Villa Barbaro · plan and elevation (1570)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Creator:Johann Chrieger",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Barbaro%2C_from_I_quattro_libri_dell%27architettura_di_Andrea_Palladio_%28Book_2%2C_page_51%29_MET_DP109543.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60276049-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60276049.jpg"
+    },
+    "sha256": "47890a98ddc2f8330480d36a055e4b52d6ba9f4fd4d2b84c58273672faef1b65",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60276052",
+    "name": "Villa Rotonda · lámina de 1570",
+    "en": "Villa Rotonda · 1570 plate",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Andrea Palladio",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Almerico_%28Villa_Rotunda%29%2C_from_I_quattro_libri_dell%27architettura_di_Andrea_Palladio_%28Book_2%2C_page_19%29_MET_DP109542.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60276052-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60276052.jpg"
+    },
+    "sha256": "f0c8ce01eafeaa2b11df4bbe27df3d1f8e819eda20e075732944dbb7108f49a4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60566827",
+    "name": "The builder's chest-book; or, a complete key to the five orders in architecture Fleuron T120750-5",
+    "en": "The builder's chest-book; or, a complete key to the five orders in architecture Fleuron T120750-5",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Langley, Batty",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_builder%27s_chest-book%3B_or%2C_a_complete_key_to_the_five_orders_in_architecture_Fleuron_T120750-5.png",
+    "preview": "/assets/plans-archive/v1/commons-60566827-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-60566827.png"
+    },
+    "sha256": "2f8b9f8cf6c99881c52fe34d66f058f8708898761aae1ea9999d30f71284b17e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60566902",
+    "name": "The builder's chest-book; or, a complete key to the five orders in architecture Fleuron T120750-23",
+    "en": "The builder's chest-book; or, a complete key to the five orders in architecture Fleuron T120750-23",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Langley, Batty",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_builder%27s_chest-book%3B_or%2C_a_complete_key_to_the_five_orders_in_architecture_Fleuron_T120750-23.png",
+    "preview": "/assets/plans-archive/v1/commons-60566902-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-60566902.png"
+    },
+    "sha256": "935ca1a79f2c69f034622b4a0e302b8d69ff49a2bc83ef4507509e601af00ed0",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60566957",
+    "name": "The builder's chest-book; or, a complete key to the five orders in architecture Fleuron T120750-36",
+    "en": "The builder's chest-book; or, a complete key to the five orders in architecture Fleuron T120750-36",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Langley, Batty",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_builder%27s_chest-book%3B_or%2C_a_complete_key_to_the_five_orders_in_architecture_Fleuron_T120750-36.png",
+    "preview": "/assets/plans-archive/v1/commons-60566957-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-60566957.png"
+    },
+    "sha256": "b9c8a74c3d5a15cd853658324d9b3f1b99acee4e9c997213115164dfd10ba3aa",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60566963",
+    "name": "The builder's chest-book; or, a complete key to the five orders in architecture Fleuron T120750-47",
+    "en": "The builder's chest-book; or, a complete key to the five orders in architecture Fleuron T120750-47",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Langley, Batty",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_builder%27s_chest-book%3B_or%2C_a_complete_key_to_the_five_orders_in_architecture_Fleuron_T120750-47.png",
+    "preview": "/assets/plans-archive/v1/commons-60566963-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-60566963.png"
+    },
+    "sha256": "62fbbeb0a47cdba20920c6f36f3425dec10a574c18325120e5124bf6e9d0d7ad",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60566995",
+    "name": "The builder's chest-book; or, a complete key to the five orders in architecture Fleuron T120750-52",
+    "en": "The builder's chest-book; or, a complete key to the five orders in architecture Fleuron T120750-52",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Langley, Batty",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_builder%27s_chest-book%3B_or%2C_a_complete_key_to_the_five_orders_in_architecture_Fleuron_T120750-52.png",
+    "preview": "/assets/plans-archive/v1/commons-60566995-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-60566995.png"
+    },
+    "sha256": "46362db6c3e3586b059f71d2021dc6526831db846493e629fea38f4dc013723a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60567005",
+    "name": "The builder's chest-book; or, a complete key to the five orders in architecture Fleuron T120750-54",
+    "en": "The builder's chest-book; or, a complete key to the five orders in architecture Fleuron T120750-54",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Langley, Batty",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_builder%27s_chest-book%3B_or%2C_a_complete_key_to_the_five_orders_in_architecture_Fleuron_T120750-54.png",
+    "preview": "/assets/plans-archive/v1/commons-60567005-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-60567005.png"
+    },
+    "sha256": "0991eeb8926fd2d2861ca80b19704eb6ceab53f38996d1696b5107fd2aa33b47",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5457,6 +6917,66 @@
       "JPG": "/assets/plans-archive/v1/commons-60864747.jpg"
     },
     "sha256": "a9c7de9e905903b07431d7d9ba8227f254b102ff05e30c593d8a338519a9e484",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60869091",
+    "name": "Bungalow drawing -- Floor Plan MET DP804276",
+    "en": "Bungalow drawing -- Floor Plan MET DP804276",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Ernest Geldart",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABungalow_drawing_--_Floor_Plan_MET_DP804276.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60869091-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60869091.jpg"
+    },
+    "sha256": "27588113174091c38a34eccdf5b1e5667af510cb2fee9fca5546171d1ffbdf84",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60889373",
+    "name": "Design for a Double Townhouse (front elevation) MET DP819806",
+    "en": "Design for a Double Townhouse (front elevation) MET DP819806",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Alexander Jackson Davis",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADesign_for_a_Double_Townhouse_%28front_elevation%29_MET_DP819806.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60889373-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60889373.jpg"
+    },
+    "sha256": "c651f60928172852a25c1173387c432f9567a0b46bd388a3860db77f630f6542",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-61888684",
+    "name": "Saint-Sernin y Santiago de Compostela · comparación de plantas",
+    "en": "Saint-Sernin and Santiago de Compostela · comparative plans",
+    "author": "",
+    "period": "romanesque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Jean-Auguste Brutails",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_de_la_Basilique_Saint-Sernin_de_Toulouse_et_de_la_Cath%C3%A9drale_de_Saint-Jacques-de-Compostelle_-_J-A_Brutails_-_Universit%C3%A9_Bordeaux_Montaigne_-_2422.jpg",
+    "preview": "/assets/plans-archive/v1/commons-61888684-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-61888684.jpg"
+    },
+    "sha256": "d437e1a9834b495f5bfecf25c0d3cdbae87d24663d1663f05865a46552ca733a",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5517,6 +7037,26 @@
       "JPG": "/assets/plans-archive/v1/commons-632516.jpg"
     },
     "sha256": "a54184e567930fac1d0d1f91ebf4b5b893868ec3cad005b1fcf244e0d57b2106",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-63327218",
+    "name": "Liwan-ar",
+    "en": "Liwan-ar",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "Liwan.PNG : Tim1965 derivative work: Freedom's Falcon",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALiwan-ar.png",
+    "preview": "/assets/plans-archive/v1/commons-63327218-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-63327218.png"
+    },
+    "sha256": "552948218b956f468741eac6cd971b4aea4b518962155daad8a18a351a21bef6",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5660,6 +7200,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-64261761",
+    "name": "Blueprint, Villa of M. Hemsy, St. Cloud, Facade Principale, 1913 (CH 18384919)",
+    "en": "Blueprint, Villa of M. Hemsy, St. Cloud, Facade Principale, 1913 (CH 18384919)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABlueprint%2C_Villa_of_M._Hemsy%2C_St._Cloud%2C_Facade_Principale%2C_1913_%28CH_18384919%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64261761-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64261761.jpg"
+    },
+    "sha256": "acbaf3aa6a100093c30436079d5a46e3697e361a89fef2dcb63f9cc4e2ba6de8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-64262269",
     "name": "Photograph, Photograph of a Floor Plan for an Apartment Building Designed by Hector Guimard (No. 5), 1911 (CH 18387425)",
     "en": "Photograph, Photograph of a Floor Plan for an Apartment Building Designed by Hector Guimard (No. 5), 1911 (CH 18387425)",
@@ -5677,6 +7237,26 @@
       "JPG": "/assets/plans-archive/v1/commons-64262269.jpg"
     },
     "sha256": "f2329dfdc50762e509a13065de467fd95b5a3ad2887f039938de35adb1883530",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64262273",
+    "name": "Photograph, Photograph of a Floor Plan for an Apartment Building Designed by Hector Guimard (No. 5), 1911 (CH 18387425-2)",
+    "en": "Photograph, Photograph of a Floor Plan for an Apartment Building Designed by Hector Guimard (No. 5), 1911 (CH 18387425-2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "apartment",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3APhotograph%2C_Photograph_of_a_Floor_Plan_for_an_Apartment_Building_Designed_by_Hector_Guimard_%28No._5%29%2C_1911_%28CH_18387425-2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64262273-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64262273.jpg"
+    },
+    "sha256": "8a2893e2e1eacb997e52a71efa01323f58d712431600d5c817097731aa912882",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5960,6 +7540,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-64613207",
+    "name": "Blueprint, Villa of M. Hemsy, St. Cloud, Plan du Rez de Chaussee, 1913 (CH 18384915)",
+    "en": "Blueprint, Villa of M. Hemsy, St. Cloud, Plan du Rez de Chaussee, 1913 (CH 18384915)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABlueprint%2C_Villa_of_M._Hemsy%2C_St._Cloud%2C_Plan_du_Rez_de_Chaussee%2C_1913_%28CH_18384915%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64613207-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64613207.jpg"
+    },
+    "sha256": "710c76ccc35014ca312baa9d549d3307436e715a16e89ff46e275460c95a4e1e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-64615236",
     "name": "Photograph, Photograph of a Floor Plan of an Apartment Building Designed by Hector Guimard (No. 8), 1911 (CH 18387433)",
     "en": "Photograph, Photograph of a Floor Plan of an Apartment Building Designed by Hector Guimard (No. 8), 1911 (CH 18387433)",
@@ -5997,6 +7597,26 @@
       "JPG": "/assets/plans-archive/v1/commons-64615248.jpg"
     },
     "sha256": "9ce81d278bd1aaf2242363e32f24982a6821776a2faced9aaf8695f50dc7da95",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64633400",
+    "name": "Drawing, Plan, J.P Morgan Library Museum, New York, ca. 1900 (CH 18570139)",
+    "en": "Drawing, Plan, J.P Morgan Library Museum, New York, ca. 1900 (CH 18570139)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Plan%2C_J.P_Morgan_Library_Museum%2C_New_York%2C_ca._1900_%28CH_18570139%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64633400-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64633400.jpg"
+    },
+    "sha256": "c6d06d849da73b9257610dff6e5bf99d31c0b52f4336f5d9d75563e03f703014",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -6240,6 +7860,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-67177972",
+    "name": "Monuments, Washington, D.C. Sketch - elevation rendering of circular structure LCCN2002711970",
+    "en": "Monuments, Washington, D.C. Sketch - elevation rendering of circular structure LCCN2002711970",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Thornton, William, 1759-1828, architect",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMonuments%2C_Washington%2C_D.C._Sketch_-_elevation_rendering_of_circular_structure_LCCN2002711970.jpg",
+    "preview": "/assets/plans-archive/v1/commons-67177972-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-67177972.jpg"
+    },
+    "sha256": "addd456e70793e800f109931e3bb504bbdd7e3fb8159156fe3d566d4edbd029e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-67177984",
+    "name": "Monuments, Washington, D.C. Sketch - elevation rendering of circular structure LCCN2002711970",
+    "en": "Monuments, Washington, D.C. Sketch - elevation rendering of circular structure LCCN2002711970",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Thornton, William, 1759-1828, architect",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMonuments%2C_Washington%2C_D.C._Sketch_-_elevation_rendering_of_circular_structure_LCCN2002711970.tif",
+    "preview": "/assets/plans-archive/v1/commons-67177984-preview.jpg",
+    "files": {
+      "TIF": "/assets/plans-archive/v1/commons-67177984.tif"
+    },
+    "sha256": "da65fef902c204f7b16ff41e12fe5a8d7f8e2f501f39f113f6db41fb721aad22",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-67513548",
     "name": "Architectural elements, floor plan, and elevation from handbook on classical architecture LCCN2004682214",
     "en": "Architectural elements, floor plan, and elevation from handbook on classical architecture LCCN2004682214",
@@ -6257,6 +7917,26 @@
       "JPG": "/assets/plans-archive/v1/commons-67513548.jpg"
     },
     "sha256": "f5a3c6be78e4756cd3496640f8f35b4c223156b5a23690237aea93a28798b966",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-67513576",
+    "name": "Catedral de Milán · planta, alzado y elementos (1521)",
+    "en": "Milan Cathedral · plan, elevation and elements (1521)",
+    "author": "Cesare Cesariano",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Vitruvius Pollio.; Cesariano, Cesare, 1475-1543.",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMilan_Cathedral%2C_plan%2C_elevation%2C_and_architectural_elements_from_handbook_on_classical_architecture_LCCN2004682215.jpg",
+    "preview": "/assets/plans-archive/v1/commons-67513576-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-67513576.jpg"
+    },
+    "sha256": "59831abd4f6e56fa5d8ff838de144d56c40acac36781ca761efc196455958aa4",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -6340,6 +8020,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-67795609",
+    "name": "Monument à la trinité (project). Perspective elevation. Rendering LCCN2010649592",
+    "en": "Monument à la trinité (project). Perspective elevation. Rendering LCCN2010649592",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Hunt, Richard Morris, 1828-1895, architect",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMonument_%C3%A0_la_trinit%C3%A9_%28project%29._Perspective_elevation._Rendering_LCCN2010649592.jpg",
+    "preview": "/assets/plans-archive/v1/commons-67795609-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-67795609.jpg"
+    },
+    "sha256": "c001e9e13edbb9530c9ae1b3e17431a6edd9ac55ebf45b1f50b13c3e77dc0167",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-680127",
     "name": "Frankfurt Altstadt-Goldene Waage-Schnitt-A",
     "en": "Frankfurt Altstadt-Goldene Waage-Schnitt-A",
@@ -6397,6 +8097,26 @@
       "PNG": "/assets/plans-archive/v1/commons-69298017.png"
     },
     "sha256": "10d59481451211e30b0ad33816ed44393e196f2349edb8e635f917f33638086a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-6996108",
+    "name": "Tempietto de San Pietro in Montorio · planta según Serlio",
+    "en": "Tempietto · plan after Serlio",
+    "author": "Donato Bramante",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Sebastiano Serlio",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATempietto_-_Plattegrond_Serlio.jpeg",
+    "preview": "/assets/plans-archive/v1/commons-6996108-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-6996108.jpg"
+    },
+    "sha256": "74afac88b5eaf63b9211f9a3f34fe02db8d579bca070216a96ebe0b3d2a60a1b",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -6480,6 +8200,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-7253216",
+    "name": "Lägenhet 1970",
+    "en": "Lägenhet 1970",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Holger.Ellgaard",
+    "source": "https://commons.wikimedia.org/wiki/File%3AL%C3%A4genhet_1970.jpg",
+    "preview": "/assets/plans-archive/v1/commons-7253216-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-7253216.jpg"
+    },
+    "sha256": "b3e2293b0ebef56a29e80e2455d07cadb572b529b82f1a77bb76a0ed708932b2",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-7255509",
+    "name": "Museum Fodor Amsterdam front elevation",
+    "en": "Museum Fodor Amsterdam front elevation",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Cornelis Outshoorn (1812-1875)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMuseum_Fodor_Amsterdam_front_elevation.jpg",
+    "preview": "/assets/plans-archive/v1/commons-7255509-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-7255509.jpg"
+    },
+    "sha256": "3cf50f4a26496aaa6f9b66f52c6d13f36b4c7dad84aba22ac2d27e7eeabd8a31",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-7349432",
     "name": "Nederlandsch-Israëlitisch krankzinnigengesticht 1",
     "en": "Nederlandsch-Israëlitisch krankzinnigengesticht 1",
@@ -6497,6 +8257,46 @@
       "JPG": "/assets/plans-archive/v1/commons-7349432.jpg"
     },
     "sha256": "788e2a8ae96efab8adb44b623283659b554ebb415031fa7cf6e1f26360ba98ac",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-74570701",
+    "name": "Abbaye aux Dames de Caen · corte",
+    "en": "Abbaye aux Dames of Caen · section",
+    "author": "",
+    "period": "romanesque",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Charles Herbert Moore",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFig_08_-section_of_Abbaye-aux-Dames.png",
+    "preview": "/assets/plans-archive/v1/commons-74570701-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-74570701.png"
+    },
+    "sha256": "9db29e61da9d8122a0a58f7fe3d1376c607cedd699c8cb624ba262e1463634a1",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-74570703",
+    "name": "Saint-Étienne de Caen · corte",
+    "en": "Saint-Étienne of Caen · section",
+    "author": "",
+    "period": "romanesque",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Charles Herbert Moore",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFig_07_-Section_of_Abbaye-aux-Hommes.png",
+    "preview": "/assets/plans-archive/v1/commons-74570703-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-74570703.png"
+    },
+    "sha256": "a3c4c93b53051877925bfad5de69ef09a0ebbb805ea6df4eab5a684c792f5e61",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -6577,6 +8377,26 @@
       "JPG": "/assets/plans-archive/v1/commons-748824.jpg"
     },
     "sha256": "d5cc2f7b3ea5a05f237879d39311e158d39642e5eeb87f90fd49e630a5525c1a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-75496604",
+    "name": "Longitudinal section, Holyoke Opera House",
+    "en": "Longitudinal section, Holyoke Opera House",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "C. S. Luce, Architect",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALongitudinal_section%2C_Holyoke_Opera_House.jpg",
+    "preview": "/assets/plans-archive/v1/commons-75496604-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-75496604.jpg"
+    },
+    "sha256": "04f6e40fb7d2763a26a1c192d5617f98123e1a6685cae4795c61ab7e200a41da",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -7160,6 +8980,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-81513199",
+    "name": "File-20353.BL-East Orange, NJ--East Orange Improvements--Grove Street Bridge--Montclair Branch -1921- (2244ae8f-4aca-4146-ba16-4ae11f38aab2)",
+    "en": "File-20353.BL-East Orange, NJ--East Orange Improvements--Grove Street Bridge--Montclair Branch -1921- (2244ae8f-4aca-4146-ba16-4ae11f38aab2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFile-20353.BL-East_Orange%2C_NJ--East_Orange_Improvements--Grove_Street_Bridge--Montclair_Branch_-1921-_%282244ae8f-4aca-4146-ba16-4ae11f38aab2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-81513199-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-81513199.jpg"
+    },
+    "sha256": "9c081b59464c3867ffc2ea19666771e100f2c58f80ab3a11cb789bfc4dc2ed90",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-81525239",
+    "name": "File-20296.BL-Orange, NJ--Manholes for electric wire conduit east of Hickory Street -1918- (427a0e71-b45c-4530-a15c-4734972c4f2e)",
+    "en": "File-20296.BL-Orange, NJ--Manholes for electric wire conduit east of Hickory Street -1918- (427a0e71-b45c-4530-a15c-4734972c4f2e)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFile-20296.BL-Orange%2C_NJ--Manholes_for_electric_wire_conduit_east_of_Hickory_Street_-1918-_%28427a0e71-b45c-4530-a15c-4734972c4f2e%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-81525239-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-81525239.jpg"
+    },
+    "sha256": "cdf423fc6a916b1d68d7ab5c12c38cf19110614ad651d0169820c3c3e1e71424",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-81526617",
     "name": "File-20215.BL-Linwood, NY -1.78 miles west---Unit slab bridges no. 338.73 and no. 347.09 -1918- (82356c9f-47ff-4f88-9a78-7d464e257bb8)",
     "en": "File-20215.BL-Linwood, NY -1.78 miles west---Unit slab bridges no. 338.73 and no. 347.09 -1918- (82356c9f-47ff-4f88-9a78-7d464e257bb8)",
@@ -7400,6 +9260,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-851121",
+    "name": "Saint-Sernin de Toulouse · corte",
+    "en": "Saint-Sernin of Toulouse · section",
+    "author": "",
+    "period": "romanesque",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACoupe.eglise.Saint.Sernin.Toulouse.png",
+    "preview": "/assets/plans-archive/v1/commons-851121-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-851121.png"
+    },
+    "sha256": "4fe432421f364667fd26f1b9dd1e2b111dcfaf0b93c1774bed61ef61f080f163",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-85813556",
     "name": "Panel (PSF)",
     "en": "Panel (PSF)",
@@ -7457,6 +9337,26 @@
       "JPG": "/assets/plans-archive/v1/commons-8797545.jpg"
     },
     "sha256": "c0e584f6ea37c439265a488730a775b40ad0dcacf645efbb0217f12431abbe17",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-8891486",
+    "name": "Lq 2347710.KA 1 1256555919",
+    "en": "Lq 2347710.KA 1 1256555919",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "ei tiedossa",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALq_2347710.KA_1_1256555919.jpg",
+    "preview": "/assets/plans-archive/v1/commons-8891486-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-8891486.jpg"
+    },
+    "sha256": "4e6f0922e9b72a7e9d48c611e45f480be8e42ce66944c81237b4059d8ee63184",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -7597,6 +9497,26 @@
       "PNG": "/assets/plans-archive/v1/commons-91464948.png"
     },
     "sha256": "94deba16233535c77236921f840ee511fc2823ac415e0b64e37360628b46848a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-91627513",
+    "name": "Planta del hospital de San Marcos de Apalache",
+    "en": "Planta del hospital de San Marcos de Apalache",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Luis de Bertucat (?) http://pares.mcu.es/ParesBusquedas20/catalogo/description/19296",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlanta_del_hospital_de_San_Marcos_de_Apalache.jpg",
+    "preview": "/assets/plans-archive/v1/commons-91627513-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-91627513.jpg"
+    },
+    "sha256": "1394241835150e70cb06231b02278027055a79cbb6dd018fb26a09f13efd2d37",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -7760,6 +9680,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-95265988",
+    "name": "Atrios vitruvianos · ilustración del libro VI (1521)",
+    "en": "Vitruvian atria · Book VI illustration (1521)",
+    "author": "Cesare Cesariano",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Cesare Cesariano",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACesariano_De_Architectura_VI_cavaedi.jpg",
+    "preview": "/assets/plans-archive/v1/commons-95265988-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-95265988.jpg"
+    },
+    "sha256": "021dc350f1e6061e63abe7fa21d669565882aa1f39a607e8584aea87e2d29443",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-9617598",
     "name": "Graceland Memphis TN Floorplan 2nd Floor",
     "en": "Graceland Memphis TN Floorplan 2nd Floor",
@@ -7797,6 +9737,66 @@
       "JPG": "/assets/plans-archive/v1/commons-9617650.jpg"
     },
     "sha256": "8e16ee6d7ec6cf20edce11ca3e04418f530ba7f9f60b48988bef238065e4f4fa",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-96252367",
+    "name": "Mezzanine floor plan, Coliseum Theater, Seattle, 1915 (MOHAI 13253)",
+    "en": "Mezzanine floor plan, Coliseum Theater, Seattle, 1915 (MOHAI 13253)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "B. Marcus Priteca",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMezzanine_floor_plan%2C_Coliseum_Theater%2C_Seattle%2C_1915_%28MOHAI_13253%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-96252367-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-96252367.jpg"
+    },
+    "sha256": "76c1db67711b6b3e9f0083b2581a719fb5a593e20d8c171244c28b10b6ca52ce",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-96252372",
+    "name": "Auditorium floor plan, supplementary version, Coliseum Theater, Seattle, 1915 (MOHAI 13256)",
+    "en": "Auditorium floor plan, supplementary version, Coliseum Theater, Seattle, 1915 (MOHAI 13256)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "B. Marcus Priteca",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAuditorium_floor_plan%2C_supplementary_version%2C_Coliseum_Theater%2C_Seattle%2C_1915_%28MOHAI_13256%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-96252372-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-96252372.jpg"
+    },
+    "sha256": "7e23fa08e3a702b19e030321ccb548436528adc703147ebea372d7c111eebb0c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-96252415",
+    "name": "Mezzanine floor plan, supplementary version, Coliseum Theater, Seattle, 1915 (MOHAI 13268)",
+    "en": "Mezzanine floor plan, supplementary version, Coliseum Theater, Seattle, 1915 (MOHAI 13268)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "B. Marcus Priteca",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMezzanine_floor_plan%2C_supplementary_version%2C_Coliseum_Theater%2C_Seattle%2C_1915_%28MOHAI_13268%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-96252415-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-96252415.jpg"
+    },
+    "sha256": "da33acedc3878de0bca73771f233936fab9369acf84ab1fa7fd7894014b7e808",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
