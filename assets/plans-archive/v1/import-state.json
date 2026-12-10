@@ -536,7 +536,7 @@
   },
   "search:\"house\" \"floor plan\" filetype:pdf": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
@@ -559,21 +559,21 @@
   },
   "search:\"modern house\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"house plan\" \"bedroom\"": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"house\" \"first floor plan\"": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
@@ -629,7 +629,7 @@
   },
   "search:\"community center\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 12,
+      "gsroffset": 24,
       "continue": "gsroffset||"
     },
     "done": false
@@ -909,6 +909,40 @@
     "done": true
   },
   "search:\"Sebastiano Serlio architecture\" \"elevation\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"bungalow\" \"floor plan\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"accessible housing\" \"floor plan\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"small house\" \"floor plan\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"house\" \"floor plan\" \"100 m²\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"house\" \"floor plan\" \"125 m²\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"house\" \"floor plan\" \"250 m²\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"market hall\" \"floor plan\"": {
     "continuation": {},
     "done": true
   }

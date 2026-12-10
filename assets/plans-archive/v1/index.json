@@ -2380,6 +2380,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-134532998",
+    "name": "Sant’Andrea al Quirinale · planta y fachada",
+    "en": "Sant'Andrea al Quirinale · plan and elevation",
+    "author": "Gian Lorenzo Bernini",
+    "period": "baroque",
+    "cat": "religious",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Domenico de Rossi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AProspetto_della_facciata_di_Sant%27Andrea_del_Noviziato_e_pianta%2C_about_1700_-_Archivio_Accademia_delle_Scienze_Torino%2C_Millon_66_28_070.jpg",
+    "preview": "/assets/plans-archive/v1/commons-134532998-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-134532998.jpg"
+    },
+    "sha256": "e195da1aee5754f859b32ef4be33a81f76ea7fc01b223cd1629ce4dddc1f8586",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-13502060",
     "name": "Fairbanks House, Dedham - Floor plan",
     "en": "Fairbanks House, Dedham - Floor plan",
@@ -2397,6 +2417,26 @@
       "PNG": "/assets/plans-archive/v1/commons-13502060.png"
     },
     "sha256": "229e3d3d425fb8788b82e0f2a0ca7d7a807ac2bb0f7a294daa8554b954c6891e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-135068043",
+    "name": "Il Gesù · planta y fachada del proyecto de Vignola (1573)",
+    "en": "Il Gesù · Vignola design plan and elevation (1573)",
+    "author": "Giacomo Barozzi da Vignola",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Mario Cartaro",
+    "source": "https://commons.wikimedia.org/wiki/File%3APianta_e_prospetto_della_facciata_della_chiesa_del_Ges%C3%B9_secondo_il_progetto_di_Vignola%2C_1573_-_Archivio_Accademia_delle_Scienze_Torino%2C_Millon_66_29_465.jpg",
+    "preview": "/assets/plans-archive/v1/commons-135068043-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-135068043.jpg"
+    },
+    "sha256": "37a08aea70e90926963f72545a9c2e3b589a1d0bbd305ea46a853130aba8c17d",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -8880,6 +8920,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-40070455",
+    "name": "Layout Plan of the Bungalow",
+    "en": "Layout Plan of the Bungalow",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Jasperho95",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALayout_Plan_of_the_Bungalow.JPG",
+    "preview": "/assets/plans-archive/v1/commons-40070455-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-40070455.jpg"
+    },
+    "sha256": "5a6f95574f3b857dbb59d6136f2eec41d73ac894697de40c00243fe413ee4c52",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-40179948",
     "name": "How to Build $700 Summer Cottage (1904)",
     "en": "How to Build $700 Summer Cottage (1904)",
@@ -9197,6 +9257,26 @@
       "JPG": "/assets/plans-archive/v1/commons-4378682.jpg"
     },
     "sha256": "f8ad64b9ccdddeab4fad374e98613d89727c76b5bb4c19d48675fe858f9b5138",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-4394899",
+    "name": "San Lorenzo de Florencia · planta",
+    "en": "San Lorenzo, Florence · plan",
+    "author": "Filippo Brunelleschi",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Gryffindor",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo_Firenze_plan.JPG",
+    "preview": "/assets/plans-archive/v1/commons-4394899-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-4394899.jpg"
+    },
+    "sha256": "f9c3fd9a6bc81551d35d5ad012356905537c1dab823db8b50b7a591b9766994b",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -9840,6 +9920,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-50360601",
+    "name": "San Filippo Neri de Turín · planta de proyecto",
+    "en": "San Filippo Neri, Turin · design plan",
+    "author": "Guarino Guarini",
+    "period": "baroque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Guarino Guarini",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGuarini_-_Dissegni_d%27architettura_civile_et_ecclesiastica_0058.jpg",
+    "preview": "/assets/plans-archive/v1/commons-50360601-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-50360601.jpg"
+    },
+    "sha256": "ebbc2eded18726bf942c84db2ee03528abefec9535d8eecd68853ad52b01a940",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-5119009",
     "name": "Lorride2",
     "en": "Lorride2",
@@ -10197,6 +10297,26 @@
       "JPG": "/assets/plans-archive/v1/commons-551370.jpg"
     },
     "sha256": "7c35496db161f2dc89e65760ac9e90601ff924eac5ba1f56c003cd80a1ec1aa1",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-56211585",
+    "name": "San Lorenzo de Turín · planta",
+    "en": "San Lorenzo, Turin · plan",
+    "author": "Guarino Guarini",
+    "period": "baroque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Guarino Guarini",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGuarini_Lorenzo.jpg",
+    "preview": "/assets/plans-archive/v1/commons-56211585-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-56211585.jpg"
+    },
+    "sha256": "28b11ac4c9cc636c95f81d1956f62457dd031399c0ab07b27eaf1fe012a5a4a3",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -11960,6 +12080,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-637388",
+    "name": "Sant’Ivo alla Sapienza · corte",
+    "en": "Sant'Ivo alla Sapienza · section",
+    "author": "Francesco Borromini",
+    "period": "baroque",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "From his collected architectural works, 1720.",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABorromini_SantIvo_Cut.jpg",
+    "preview": "/assets/plans-archive/v1/commons-637388-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-637388.jpg"
+    },
+    "sha256": "0dd094c9e6176c81eab083a3522ebd44fb97a553d9a81814b79ecb6ae361fe3e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-6379150",
     "name": "Hotel-beauvais-foundations",
     "en": "Hotel-beauvais-foundations",
@@ -13117,6 +13257,46 @@
       "JPG": "/assets/plans-archive/v1/commons-658736.jpg"
     },
     "sha256": "6dab7f6fbc400c3311a2ca49849a246acd1f50e726b0f5d0f50a8ca3c0409375",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-658862",
+    "name": "Sant’Ivo alla Sapienza · planta (Giannini, 1720)",
+    "en": "Sant'Ivo alla Sapienza · plan (Giannini, 1720)",
+    "author": "Francesco Borromini",
+    "period": "baroque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASantIvo_Drawing_05.jpg",
+    "preview": "/assets/plans-archive/v1/commons-658862-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-658862.jpg"
+    },
+    "sha256": "e8e82c93edf758f7127ab0e0514336b1a6217ff15edb4c7b622c5ed0af722990",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-658997",
+    "name": "Sant’Ivo alla Sapienza · planta (Giannini, 1720)",
+    "en": "Sant'Ivo alla Sapienza · plan (Giannini, 1720)",
+    "author": "Francesco Borromini",
+    "period": "baroque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASantIvo_Drawing_08.jpg",
+    "preview": "/assets/plans-archive/v1/commons-658997-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-658997.jpg"
+    },
+    "sha256": "98e7aaac66fa5c9168ba12c8ffe3b237c5405003675217ab12765d1e7f4a0f89",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -15160,6 +15340,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-88655823",
+    "name": "First Floor Plan, Reynolda House - DPLA - a09123c61c9bc893c6c00a68369acbb1",
+    "en": "First Floor Plan, Reynolda House - DPLA - a09123c61c9bc893c6c00a68369acbb1",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Keen, Charles Barton, 1868-1931",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFirst_Floor_Plan%2C_Reynolda_House_-_DPLA_-_a09123c61c9bc893c6c00a68369acbb1.jpg",
+    "preview": "/assets/plans-archive/v1/commons-88655823-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-88655823.jpg"
+    },
+    "sha256": "85fb382c5b6391b9cdbc366addcaeab31f481ced9e750266d33513b7373adb04",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-8891486",
     "name": "Lq 2347710.KA 1 1256555919",
     "en": "Lq 2347710.KA 1 1256555919",
@@ -15820,6 +16020,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-97632749",
+    "name": "How to select a plan and how to build a house by R.W. Shoppell. (IA howtoselectplanh00shop)",
+    "en": "How to select a plan and how to build a house by R.W. Shoppell. (IA howtoselectplanh00shop)",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Shoppell, R. W. (Robert W.)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHow_to_select_a_plan_and_how_to_build_a_house_by_R.W._Shoppell._%28IA_howtoselectplanh00shop%29.pdf",
+    "preview": "/assets/plans-archive/v1/commons-97632749-preview.jpg",
+    "files": {
+      "PDF": "/assets/plans-archive/v1/commons-97632749.pdf"
+    },
+    "sha256": "fa648c131b0f7a30f3e8d4281a7d0e21c822f930e07b0dc0c94bdd354476a36b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-9765135",
     "name": "Pabellón de Barcelona · planta",
     "en": "Barcelona Pavilion · plan",
@@ -15977,6 +16197,26 @@
       "JPG": "/assets/plans-archive/v1/commons-99585858.jpg"
     },
     "sha256": "f9209f7515ebb649a74e5b8d815f694d218c3443337a9119c886b1209c85fef2",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-99621785",
+    "name": "2 bhk Bungalow floor plan",
+    "en": "2 bhk Bungalow floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Jithurad4539",
+    "source": "https://commons.wikimedia.org/wiki/File%3A2_bhk_Bungalow_floor_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-99621785-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-99621785.jpg"
+    },
+    "sha256": "70cb6d6328df17dfa624913b43291f35e3e043586493698a5241dd665b646b15",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
