@@ -12,6 +12,11 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({url}) => { if (trusted(url)) return {action:'allow',overrideBrowserWindowOptions:{webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true}}}; external(url); return {action:'deny'}; });
   win.webContents.on('will-redirect', (event, url) => { if (!trusted(url)) { event.preventDefault(); external(url); } });
   win.webContents.on('render-process-gone', (_event, details) => { console.error('CAD renderer exited:', details.reason); });
+  // Sin conexión: explica el motivo y deja reintentar, en lugar de una ventana vacía.
+  win.webContents.on('did-fail-load', (_event, code, _desc, _url, isMainFrame) => {
+    if (!isMainFrame || code === -3) return;
+    win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<meta charset="utf-8"><body style="margin:0;height:100vh;display:grid;place-content:center;text-align:center;background:#0c1216;color:#edf1f5;font:18px system-ui"><h1>CAD2D3D BIM</h1><p>Sin conexión a Internet. / No Internet connection.</p><p><a style="color:#8fd0ff" href="' + ORIGIN + '">Reintentar / Retry</a></p>')).catch(console.error);
+  });
   win.loadURL(ORIGIN).catch(console.error);
 }
 app.whenReady().then(() => {

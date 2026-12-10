@@ -1,6 +1,6 @@
 {
   "name": "blackline-cad-desktop",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "private": true,
   "description": "CAD2D3D BIM by Blackline CAD",
   "author": "Blackline CAD",
@@ -47,10 +47,13 @@
     "icon": "icon.png",
     "copyright": "Copyright © 2025-2026 Blackline CAD",
     "appx": {
-      "identityName": "BlacklineCAD.CAD2D3DBIM",
-      "publisherDisplayName": "Blackline CAD",
+      "identityName": "CAD2D3DBIM.CAD2D3DBIM",
+      "publisher": "CN=ADD5E997-A7BA-4686-B64A-740021F5560C",
+      "publisherDisplayName": "CAD2D3D BIM",
       "displayName": "CAD2D3D BIM",
       "applicationId": "CAD2D3D",
+      "backgroundColor": "#10171c",
+      "showNameOnTiles": true,
       "languages": [
         "es",
         "en",
