@@ -160,6 +160,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-107138791",
+    "name": "Catedral de San Pablo · alzado del Warrant Design (proyecto no construido)",
+    "en": "St Paul's Cathedral · Warrant Design elevation (unbuilt design)",
+    "author": "Christopher Wren",
+    "period": "baroque",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Christopher Wren",
+    "source": "https://commons.wikimedia.org/wiki/File%3A74_-_AS_II.13._S_elevation.jpg",
+    "preview": "/assets/plans-archive/v1/commons-107138791-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-107138791.jpg"
+    },
+    "sha256": "c3c0713c228f77e3858a4fc40a1f0372904bb3e78f736943af42c4bc97ccf2a8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-107209341",
     "name": "Abadía de Cluny · planta y alzado histórico",
     "en": "Cluny Abbey · plan and historic elevation",
@@ -1380,6 +1400,166 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-117528791",
+    "name": "Prospetto della chiesa di San Carlo alle quattro fontane",
+    "en": "Prospetto della chiesa di San Carlo alle quattro fontane",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AProspetto_della_chiesa_di_San_Carlo_alle_quattro_fontane.jpg",
+    "preview": "/assets/plans-archive/v1/commons-117528791-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-117528791.jpg"
+    },
+    "sha256": "bd5b4db53d903308b8141b033457cbfe33706cc0f17546e23a04d90fcff1abab",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-117528799",
+    "name": "Dettagli della chiesa di San Carlo alle quattro fontane",
+    "en": "Dettagli della chiesa di San Carlo alle quattro fontane",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Unknown Unknown",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADettagli_della_chiesa_di_San_Carlo_alle_quattro_fontane.jpg",
+    "preview": "/assets/plans-archive/v1/commons-117528799-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-117528799.jpg"
+    },
+    "sha256": "21481af2ca6361403a4d81451bdca904dc6afe80ec310efc46b77aac1addcc3b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-117528800",
+    "name": "San Carlo alle Quattro Fontane · alzado arquitectónico",
+    "en": "San Carlo alle Quattro Fontane · architectural elevation",
+    "author": "Francesco Borromini",
+    "period": "baroque",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Unknown Unknown",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADettagli_della_chiesa_di_San_Carlo_alle_quattro_fontane_02.jpg",
+    "preview": "/assets/plans-archive/v1/commons-117528800-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-117528800.jpg"
+    },
+    "sha256": "37183a50444311775b34bb25a4bd19a609bf35461434e52554b8f07fa309919b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-117528815",
+    "name": "Prospetto dell'altare della cappella annessa alla chiesa di San Carlo alle quattro fontane",
+    "en": "Prospetto dell'altare della cappella annessa alla chiesa di San Carlo alle quattro fontane",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Unknown Unknown",
+    "source": "https://commons.wikimedia.org/wiki/File%3AProspetto_dell%27altare_della_cappella_annessa_alla_chiesa_di_San_Carlo_alle_quattro_fontane.jpg",
+    "preview": "/assets/plans-archive/v1/commons-117528815-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-117528815.jpg"
+    },
+    "sha256": "9b74606b44b04e5c200c324e0f7e08b51a314e360e57ec82d5e155b6d29effd5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-117528816",
+    "name": "Dettagli della cappella annessa alla chiesa di San Carlo alle quattro fontane",
+    "en": "Dettagli della cappella annessa alla chiesa di San Carlo alle quattro fontane",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Unknown Unknown",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADettagli_della_cappella_annessa_alla_chiesa_di_San_Carlo_alle_quattro_fontane.jpg",
+    "preview": "/assets/plans-archive/v1/commons-117528816-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-117528816.jpg"
+    },
+    "sha256": "9bbdf3699ff9bd7b1f570a597248c51589e5651ee7c7aeebb96c53950c9e496f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-117528817",
+    "name": "Dettagli della cappella annessa alla chiesa di San Carlo alle quattro fontane 02",
+    "en": "Dettagli della cappella annessa alla chiesa di San Carlo alle quattro fontane 02",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Unknown Unknown",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADettagli_della_cappella_annessa_alla_chiesa_di_San_Carlo_alle_quattro_fontane_02.jpg",
+    "preview": "/assets/plans-archive/v1/commons-117528817-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-117528817.jpg"
+    },
+    "sha256": "8e40ca45bb6806842a56050f8df7d1b9100a995b0a22c66b43be48dfc97f5264",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-117528828",
+    "name": "Dettagli architettonici religiosi",
+    "en": "Dettagli architettonici religiosi",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Unknown Unknown",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADettagli_architettonici_religiosi.jpg",
+    "preview": "/assets/plans-archive/v1/commons-117528828-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-117528828.jpg"
+    },
+    "sha256": "52c591d9301b6ac90ecb9cc021cbe99f90b3cb7efe9564449c94c6f76559c81c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-117528844",
+    "name": "Dettagli architettonici religiosi 02",
+    "en": "Dettagli architettonici religiosi 02",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Unknown Unknown",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADettagli_architettonici_religiosi_02.jpg",
+    "preview": "/assets/plans-archive/v1/commons-117528844-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-117528844.jpg"
+    },
+    "sha256": "0aa4a816bae18b1c642786e260d8fabcca89efb43ccd22e1313354c478233f0d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-117718183",
     "name": "Prospetto architettonico 89",
     "en": "Prospetto architettonico 89",
@@ -1457,6 +1637,46 @@
       "JPG": "/assets/plans-archive/v1/commons-117804929.jpg"
     },
     "sha256": "efcea2ab7326049491cfdcfc3e98ff8b6364bc4b314f09f530470675848da7f0",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-117926919",
+    "name": "Finestrone e ringhiera del Palazzo dello studio all Sapienza",
+    "en": "Finestrone e ringhiera del Palazzo dello studio all Sapienza",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Unknown Unknown",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFinestrone_e_ringhiera_del_Palazzo_dello_studio_all_Sapienza.jpg",
+    "preview": "/assets/plans-archive/v1/commons-117926919-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-117926919.jpg"
+    },
+    "sha256": "daca242fada737572baf3e01ed58f50134de67ddf437f31c1a4c943195ff2232",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-117926921",
+    "name": "Porta del Palazzo dello studio all Sapienza",
+    "en": "Porta del Palazzo dello studio all Sapienza",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Unknown Unknown",
+    "source": "https://commons.wikimedia.org/wiki/File%3APorta_del_Palazzo_dello_studio_all_Sapienza.jpg",
+    "preview": "/assets/plans-archive/v1/commons-117926921-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-117926921.jpg"
+    },
+    "sha256": "668f210640122b5995353c0eaee082f1979b9b1633b36627d2e1d3c615659eea",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2097,6 +2317,46 @@
       "JPG": "/assets/plans-archive/v1/commons-133118983.jpg"
     },
     "sha256": "d20a569970f94327ec669dd67d431707911c94ace013576963b09f6eea805c5e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-133445411",
+    "name": "Pianta della chiesa di San Carlo alle Quattro Fontane, about 1720-1721 - Archivio Accademia delle Scienze Torino, Millon 49 18 160",
+    "en": "Pianta della chiesa di San Carlo alle Quattro Fontane, about 1720-1721 - Archivio Accademia delle Scienze Torino, Millon 49 18 160",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Pietro Bracci",
+    "source": "https://commons.wikimedia.org/wiki/File%3APianta_della_chiesa_di_San_Carlo_alle_Quattro_Fontane%2C_about_1720-1721_-_Archivio_Accademia_delle_Scienze_Torino%2C_Millon_49_18_160.jpg",
+    "preview": "/assets/plans-archive/v1/commons-133445411-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-133445411.jpg"
+    },
+    "sha256": "e8fc452b4b9fc4a5ed9e785b96376db7e14cf12d1877dcff543ad983b47fb986",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-133445456",
+    "name": "San Carlo alle Quattro Fontane · proyecto original",
+    "en": "San Carlo alle Quattro Fontane · original design",
+    "author": "Francesco Borromini",
+    "period": "baroque",
+    "cat": "religious",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Francesco Borromini",
+    "source": "https://commons.wikimedia.org/wiki/File%3AProgetto_per_la_chiesa_di_San_Carlo_alle_Quattro_Fontane_a_Roma%2C_1634-1638_-_Archivio_Accademia_delle_Scienze_Torino%2C_Millon_49_18_168.jpg",
+    "preview": "/assets/plans-archive/v1/commons-133445456-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-133445456.jpg"
+    },
+    "sha256": "1b10bbfa43a2679f49f1d5b6e061d3f1100db4498190da04d701d0d00e021186",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3800,6 +4060,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-154297087",
+    "name": "Plan d'une charpente d'un clocher. Eglise de Mézières-en-Vexin ? - dessin - non signé - btv1b53166107x (2 of 2)",
+    "en": "Plan d'une charpente d'un clocher. Eglise de Mézières-en-Vexin ? - dessin - non signé - btv1b53166107x (2 of 2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lequeu, Jean-Jacques (1757-1826). Dessinateur",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_d%27une_charpente_d%27un_clocher._Eglise_de_M%C3%A9zi%C3%A8res-en-Vexin_%3F_-_dessin_-_non_sign%C3%A9_-_btv1b53166107x_%282_of_2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-154297087-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-154297087.jpg"
+    },
+    "sha256": "d6901482de604012157ad589777ab7257c374774a86ff3471b2484fb49da5775",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-1543611",
     "name": "Ladovsky sketch",
     "en": "Ladovsky sketch",
@@ -3817,6 +4097,86 @@
       "JPG": "/assets/plans-archive/v1/commons-1543611.jpg"
     },
     "sha256": "fa2af9963fc19dcef63ca45a1de220402c73a01c72ac42a42fad2b087015b7de",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-154374794",
+    "name": "Roue à piler des pommes, exécuté dans le Vexin Normand ; Plan de la roue à piler les pommes - btv1b531643125",
+    "en": "Roue à piler des pommes, exécuté dans le Vexin Normand ; Plan de la roue à piler les pommes - btv1b531643125",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lequeu, Jean-Jacques (1757-1826). Dessinateur",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARoue_%C3%A0_piler_des_pommes%2C_ex%C3%A9cut%C3%A9_dans_le_Vexin_Normand_%3B_Plan_de_la_roue_%C3%A0_piler_les_pommes_-_btv1b531643125.jpg",
+    "preview": "/assets/plans-archive/v1/commons-154374794-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-154374794.jpg"
+    },
+    "sha256": "1ca9384c6cc31198b334299dd5e043dafd67196a9d078525caa10af730f536d0",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-154408057",
+    "name": "Plan de fortifications - btv1b53164257p",
+    "en": "Plan de fortifications - btv1b53164257p",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lequeu, Jean-Jacques (1757-1826). Dessinateur",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_de_fortifications_-_btv1b53164257p.jpg",
+    "preview": "/assets/plans-archive/v1/commons-154408057-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-154408057.jpg"
+    },
+    "sha256": "439a7fdad6121ef8af6bde1751e7feae6f4a69f676d582d88f855e06cab26b1c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-154438747",
+    "name": "(Croquis de détails du Temple du Soleil à Palmyre) ; Plan détaillé du premier étage du nouvel Hôtel-Dieu proposé par le s.r L. - dessin - non signé - btv1b531656580",
+    "en": "(Croquis de détails du Temple du Soleil à Palmyre) ; Plan détaillé du premier étage du nouvel Hôtel-Dieu proposé par le s.r L. - dessin - non signé - btv1b531656580",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lequeu, Jean-Jacques (1757-1826). Dessinateur",
+    "source": "https://commons.wikimedia.org/wiki/File%3A%28Croquis_de_d%C3%A9tails_du_Temple_du_Soleil_%C3%A0_Palmyre%29_%3B_Plan_d%C3%A9taill%C3%A9_du_premier_%C3%A9tage_du_nouvel_H%C3%B4tel-Dieu_propos%C3%A9_par_le_s.r_L._-_dessin_-_non_sign%C3%A9_-_btv1b531656580.jpg",
+    "preview": "/assets/plans-archive/v1/commons-154438747-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-154438747.jpg"
+    },
+    "sha256": "ccf6501d37184b7513e45168261b8f5649223a5cb3382a487f77fe97a7da9b83",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-154469074",
+    "name": "44.Orthographie de deux des 12 pavillons isolés, sous le nom des 12 Apôtres du Lazaret qui est hors la ville et près de Port-Royal ; Plan des logemens séparés de quarantaine ; Profil des chambres sur la... - btv1b531659510 (2 of 2)",
+    "en": "44.Orthographie de deux des 12 pavillons isolés, sous le nom des 12 Apôtres du Lazaret qui est hors la ville et près de Port-Royal ; Plan des logemens séparés de quarantaine ; Profil des chambres sur la... - btv1b531659510 (2 of 2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lequeu, Jean-Jacques (1757-1826). Dessinateur",
+    "source": "https://commons.wikimedia.org/wiki/File%3A44.Orthographie_de_deux_des_12_pavillons_isol%C3%A9s%2C_sous_le_nom_des_12_Ap%C3%B4tres_du_Lazaret_qui_est_hors_la_ville_et_pr%C3%A8s_de_Port-Royal_%3B_Plan_des_logemens_s%C3%A9par%C3%A9s_de_quarantaine_%3B_Profil_des_chambres_sur_la..._-_btv1b531659510_%282_of_2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-154469074-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-154469074.jpg"
+    },
+    "sha256": "15e2dfc952a3291e18280805e53b607a2d725919673144a2070ef023ca5712a0",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3860,6 +4220,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-15539555",
+    "name": "Alhambra de Granada · planta histórica",
+    "en": "Alhambra of Granada · historical plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "monument",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Openlibrary.org",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_Alhambra.jpg",
+    "preview": "/assets/plans-archive/v1/commons-15539555-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-15539555.jpg"
+    },
+    "sha256": "d083dc7154e2c1e7e06ad39c96836124820f250a00b827ff3e0a1cc117ba2f36",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-156475162",
     "name": "Ikeja Local Govt Area Orphanage Full Salvation Church Iju Railway Station Agege Nigeria 1986 Designed by Michael Olutusen Onafowokan First Floor Plan Drwg 03 002",
     "en": "Ikeja Local Govt Area Orphanage Full Salvation Church Iju Railway Station Agege Nigeria 1986 Designed by Michael Olutusen Onafowokan First Floor Plan Drwg 03 002",
@@ -3897,6 +4277,46 @@
       "JPG": "/assets/plans-archive/v1/commons-156803101.jpg"
     },
     "sha256": "5d05545f457bdb4a2d9d628410998e9bf12fc35af7defba70d7bfdf921680f2b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-157278984",
+    "name": "Pianta del buonsignori, 1594, 39 (lungarno e via santo spirito)",
+    "en": "Pianta del buonsignori, 1594, 39 (lungarno e via santo spirito)",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Stefano Bonsignori",
+    "source": "https://commons.wikimedia.org/wiki/File%3APianta_del_buonsignori%2C_1594%2C_39_%28lungarno_e_via_santo_spirito%29.JPG",
+    "preview": "/assets/plans-archive/v1/commons-157278984-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-157278984.jpg"
+    },
+    "sha256": "b143bbf91acc83eb07990c43092943b3b4bf724a91c5d0417d08a47b6bc86913",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-157562220",
+    "name": "Pianta del buonsignori, 1594, via Maffia e s. spirito",
+    "en": "Pianta del buonsignori, 1594, via Maffia e s. spirito",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Stefano Bonsignori",
+    "source": "https://commons.wikimedia.org/wiki/File%3APianta_del_buonsignori%2C_1594%2C_via_Maffia_e_s._spirito.JPG",
+    "preview": "/assets/plans-archive/v1/commons-157562220-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-157562220.jpg"
+    },
+    "sha256": "5ca3de5f4f166ffeac1e3b70d45393516cabc5fd09276fc4944dea1d682a2f9c",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3997,6 +4417,26 @@
       "JPG": "/assets/plans-archive/v1/commons-161291903.jpg"
     },
     "sha256": "9955003f685f2518629f794cd51168005f441c939dd2ccc3a93a2e069143d986",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-161509269",
+    "name": "Templo de Hathor en Dendera · alzado histórico",
+    "en": "Hathor Temple at Dendera · historical elevation",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Jollois, Jean-Baptiste-Prosper (1776-1842). Dessinateur Villiers du Terrage, Édouard de (1780-1855). Dessinateur",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADenderah_-_%C3%A9l%C3%A9vation_du_grand_temple_-_dessin_-_Jollois_et_Devilliers_del._-_btv1b53096713g.jpg",
+    "preview": "/assets/plans-archive/v1/commons-161509269-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-161509269.jpg"
+    },
+    "sha256": "418cdc45c80193bd4bfb42eb177899409f5afd2a69437c4f1f3a631da46bab4b",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5020,6 +5460,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-201465051",
+    "name": "Escuela Edgewood · planta baja (1917)",
+    "en": "Edgewood High School · first floor (1917)",
+    "author": "",
+    "period": "modern",
+    "cat": "education",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ingham & Boyd",
+    "source": "https://commons.wikimedia.org/wiki/File%3A1917-04_Floor_plan_of_Edgewood_High_School_in_Architectural_Forum%E2%80%94first_floor.webp",
+    "preview": "/assets/plans-archive/v1/commons-201465051-preview.jpg",
+    "files": {
+      "WEBP": "/assets/plans-archive/v1/commons-201465051.webp"
+    },
+    "sha256": "9ea7746ead6838132b81491c62a4aa881734c10891a3adab5e03d9a476b887db",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-203163250",
     "name": "Catedral de Durham · reconstrucción de planta",
     "en": "Durham Cathedral · reconstructed plan",
@@ -5177,6 +5637,26 @@
       "JPG": "/assets/plans-archive/v1/commons-21714819.jpg"
     },
     "sha256": "87358ab30c3a4653e031753a29e4ea931318868f9326c4ecb7d1988ee1db2bcb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-218928",
+    "name": "Palacio Rucellai · alzado histórico",
+    "en": "Palazzo Rucellai · historic elevation",
+    "author": "Leon Battista Alberti",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "User:Rainer Zenz",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARucellai.jpg",
+    "preview": "/assets/plans-archive/v1/commons-218928-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-218928.jpg"
+    },
+    "sha256": "6fd99b1ae1275217a3f32255f830cf407fd1cc3b62eda372fea2764e91059270",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5937,6 +6417,26 @@
       "JPG": "/assets/plans-archive/v1/commons-27340784.jpg"
     },
     "sha256": "8a0fe2e48b05dd3b4c82affbb64cc7fe5fd99b8f997ce7ba442af7eeeab6f336",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-27630543",
+    "name": "Pianta del buonsignori, dettaglio 178 santo spirito",
+    "en": "Pianta del buonsignori, dettaglio 178 santo spirito",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Stefano Bonsignori",
+    "source": "https://commons.wikimedia.org/wiki/File%3APianta_del_buonsignori%2C_dettaglio_178_santo_spirito.jpg",
+    "preview": "/assets/plans-archive/v1/commons-27630543-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-27630543.jpg"
+    },
+    "sha256": "f4c34c116bad39889e479a54c58d1935b94d04cff8a527a34cf3a560ad56e987",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -7780,6 +8280,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-3770433",
+    "name": "Villa Pisani de Bagnolo · corte (1778)",
+    "en": "Villa Pisani, Bagnolo · section (1778)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Pisani_Bagnolo_sezione_Bertotti_Scamozzi_1778.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3770433-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3770433.jpg"
+    },
+    "sha256": "aa9d59f0d0f395894490dbe1132a40d378ab7afbba89aac26a2ebf4cfab92038",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-37713093",
     "name": "Astoria Hotel - First Floor Plan",
     "en": "Astoria Hotel - First Floor Plan",
@@ -7817,6 +8337,26 @@
       "PNG": "/assets/plans-archive/v1/commons-37713100.png"
     },
     "sha256": "d7323d3558f280260cbae7999310c8e37c292e89a17f23f7e7471cbdb93aaf71",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3774484",
+    "name": "Casa Cogollo · planta (1776)",
+    "en": "Casa Cogollo · floor plan (1776)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACasa_Cogollo_Palladio_pianta_Bertotti_Scamozzi_1776.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3774484-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3774484.jpg"
+    },
+    "sha256": "f4e140fe6d255e6f42d384121d37e9ce37668068dd21b9afe7888ad3cf3ba96e",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -8257,6 +8797,86 @@
       "JPG": "/assets/plans-archive/v1/commons-3961479.jpg"
     },
     "sha256": "58a3518719b8bdcdcfe44e4c6ccbe2fd3ceaba10f4dffd7e2cb528792952e9a9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3962168",
+    "name": "Palazzo Te Mantova 7gen06 corte",
+    "en": "Palazzo Te Mantova 7gen06 corte",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "Marcok di it:wikipedia",
+    "source": "https://commons.wikimedia.org/wiki/File%3APalazzo_Te_Mantova_7gen06_corte.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3962168-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3962168.jpg"
+    },
+    "sha256": "c9fc110a0c45458aacabd66d2ff03507a6f675e54f22605fadeb8bad2de00808",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3963177",
+    "name": "Villa Pisani de Montagnana · planta (1778)",
+    "en": "Villa Pisani, Montagnana · plan (1778)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Pisani_Montagnana_pianta_Bertotti_Scamozzi_1778.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3963177-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3963177.jpg"
+    },
+    "sha256": "8e0e94233404e8817dc60bf4a751be98d2a993e15d41de245dca067daadbcd3d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3963178",
+    "name": "Villa Pisani de Montagnana · corte I (1778)",
+    "en": "Villa Pisani, Montagnana · section I (1778)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Pisani_Montagnana_sezione1_Bertotti_Scamozzi_1778.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3963178-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3963178.jpg"
+    },
+    "sha256": "10aeaa9f9c63e52b4881dd24de5693e8dcf28a64db6dd3afd3da0e5f0009597e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3963179",
+    "name": "Villa Pisani de Montagnana · corte II (1778)",
+    "en": "Villa Pisani, Montagnana · section II (1778)",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ottavio Bertotti Scamozzi",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Pisani_Montagnana_sezione2_Bertotti_Scamozzi_1778.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3963179-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3963179.jpg"
+    },
+    "sha256": "29d80bd5a6de978e26863feee4a1106ca115bab1c69036fa2acdb147639949b7",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -9200,6 +9820,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-49918068",
+    "name": "Templo de Hathor en Dendera · corte longitudinal y alzado (1809)",
+    "en": "Hathor Temple at Dendera · longitudinal section and elevation (1809)",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Impr. impériale",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADenderah_%28Dandara%29_%28Tentyris%29._%C3%89l%C3%A9vation_lat%C3%A9rale_et_coupe_longitudinale_du_Grand_Temple_%28NYPL_b14212718-1268103%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-49918068-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-49918068.jpg"
+    },
+    "sha256": "104a5bd3edd717394eecc50a55df74dd8f76d0c0202d071b66f37481d8ad760d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-5119009",
     "name": "Lorride2",
     "en": "Lorride2",
@@ -9360,6 +10000,66 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-52500712",
+    "name": "Templo de Hathor en Dendera · planta histórica",
+    "en": "Hathor Temple at Dendera · historical plan",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Scan by NYPL",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADenderah._Grand_temple._%28Plan.%29_%28NYPL_b16461786-1547850%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-52500712-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-52500712.jpg"
+    },
+    "sha256": "10145d9198cc5035217f50c14efd794b2a550faaf84960f3331e8fbf9e640f36",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-52507719",
+    "name": "Templo de Hathor en Dendera · planta de criptas",
+    "en": "Hathor Temple at Dendera · crypt plan",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Scan by NYPL",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADenderah._Grand_temple._Cryptes._Plan_de_l%27%C3%A9tage_souterrain_%28NYPL_b16461786-1548019%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-52507719-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-52507719.jpg"
+    },
+    "sha256": "3a9b69d8e7006a9ead1723d2c9eab424a85ab37e11cb63ce39f1f86cbc5aac3f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-52528037",
+    "name": "Templo de Hathor en Dendera · corte de criptas",
+    "en": "Hathor Temple at Dendera · crypt section",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Scan by NYPL",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADenderah._Grand_temple._Cryptes._Coupe_sur_la_ligne_AB_du_plan_%28NYPL_b16461786-1548018%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-52528037-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-52528037.jpg"
+    },
+    "sha256": "4e73f4dc52ebbbaca16781fcb40eac2900422f5344b7067e0b9e331559865f72",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-530848",
     "name": "Dehio 50 Augsburg Dom",
     "en": "Dehio 50 Augsburg Dom",
@@ -9377,6 +10077,26 @@
       "JPG": "/assets/plans-archive/v1/commons-530848.jpg"
     },
     "sha256": "bd03785c518045c69361b6b52fe8a8965dd4079a3c520fc5c956fd3f2e35e12a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-53161619",
+    "name": "Borromini SantIvo Plan",
+    "en": "Borromini SantIvo Plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABorromini_SantIvo_Plan.png",
+    "preview": "/assets/plans-archive/v1/commons-53161619-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-53161619.png"
+    },
+    "sha256": "f6c0292ba0262591393e0753c5ac19b26d99fba7eeb89bd344079fdadc06eee0",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -10000,6 +10720,546 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-60848802",
+    "name": "San Lorenzo, New Sacristy, window, plan; elevation (recto) San Lorenzo, New Sacristy, window, plan; elevation (verso) MET DP810636",
+    "en": "San Lorenzo, New Sacristy, window, plan; elevation (recto) San Lorenzo, New Sacristy, window, plan; elevation (verso) MET DP810636",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_window%2C_plan%3B_elevation_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_window%2C_plan%3B_elevation_%28verso%29_MET_DP810636.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848802-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848802.jpg"
+    },
+    "sha256": "729bf6c6bc61a9caa2eb4c7ad046c3e87d2f0a4a56f1d6779ff3d2ae2e94a65b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848829",
+    "name": "San Lorenzo, New Sacristy, window, plan; elevation (recto) San Lorenzo, New Sacristy, window, plan; elevation (verso) MET sf49 92 34-watermark",
+    "en": "San Lorenzo, New Sacristy, window, plan; elevation (recto) San Lorenzo, New Sacristy, window, plan; elevation (verso) MET sf49 92 34-watermark",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_window%2C_plan%3B_elevation_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_window%2C_plan%3B_elevation_%28verso%29_MET_sf49_92_34-watermark.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848829-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848829.jpg"
+    },
+    "sha256": "9abdfec3d4e8939b2dab0597f9298f1678f0c37d1a70f54806b470bc51b2290a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848857",
+    "name": "San Lorenzo, Library, Ricetto, portal from cloister, elevation; plan (recto) San Lorenzo, Library, Ricetto, portal from cloister, section; details (verso) MET sf49 92 35r-MM35205",
+    "en": "San Lorenzo, Library, Ricetto, portal from cloister, elevation; plan (recto) San Lorenzo, Library, Ricetto, portal from cloister, section; details (verso) MET sf49 92 35r-MM35205",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_Ricetto%2C_portal_from_cloister%2C_elevation%3B_plan_%28recto%29_San_Lorenzo%2C_Library%2C_Ricetto%2C_portal_from_cloister%2C_section%3B_details_%28verso%29_MET_sf49_92_35r-MM35205.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848857-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848857.jpg"
+    },
+    "sha256": "6f09e223f4c6b70a61d786fbd9c964b4a519e5d0dbdf837056dae6b95e382d28",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848864",
+    "name": "San Lorenzo, Library, Ricetto, upper window, elevation; niche,elevation, plan, and section (recto) San Lorenzo, Library, Ricetto, niche, details; upper window, details, elevation (verso) MET MM33704",
+    "en": "San Lorenzo, Library, Ricetto, upper window, elevation; niche,elevation, plan, and section (recto) San Lorenzo, Library, Ricetto, niche, details; upper window, details, elevation (verso) MET MM33704",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_Ricetto%2C_upper_window%2C_elevation%3B_niche%2Celevation%2C_plan%2C_and_section_%28recto%29_San_Lorenzo%2C_Library%2C_Ricetto%2C_niche%2C_details%3B_upper_window%2C_details%2C_elevation_%28verso%29_MET_MM33704.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848864-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848864.jpg"
+    },
+    "sha256": "048b61cd46c2f2e733549e7663dc74d686de26668325e29e5c92448bfa22d32c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848884",
+    "name": "San Lorenzo, Library, Ricetto, upper window, elevation; niche,elevation, plan, and section (recto) San Lorenzo, Library, Ricetto, niche, details; upper window, details, elevation (verso) MET DP235095",
+    "en": "San Lorenzo, Library, Ricetto, upper window, elevation; niche,elevation, plan, and section (recto) San Lorenzo, Library, Ricetto, niche, details; upper window, details, elevation (verso) MET DP235095",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_Ricetto%2C_upper_window%2C_elevation%3B_niche%2Celevation%2C_plan%2C_and_section_%28recto%29_San_Lorenzo%2C_Library%2C_Ricetto%2C_niche%2C_details%3B_upper_window%2C_details%2C_elevation_%28verso%29_MET_DP235095.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848884-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848884.jpg"
+    },
+    "sha256": "139b319b6b3a8802efcd3892dc1d1b69366e143fbdf39c2e2c6c8b7c93157eca",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848894",
+    "name": "San Lorenzo, Library, Ricetto, upper window, elevation; niche,elevation, plan, and section (recto) San Lorenzo, Library, Ricetto, niche, details; upper window, details, elevation (verso) MET DP235096",
+    "en": "San Lorenzo, Library, Ricetto, upper window, elevation; niche,elevation, plan, and section (recto) San Lorenzo, Library, Ricetto, niche, details; upper window, details, elevation (verso) MET DP235096",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_Ricetto%2C_upper_window%2C_elevation%3B_niche%2Celevation%2C_plan%2C_and_section_%28recto%29_San_Lorenzo%2C_Library%2C_Ricetto%2C_niche%2C_details%3B_upper_window%2C_details%2C_elevation_%28verso%29_MET_DP235096.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848894-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848894.jpg"
+    },
+    "sha256": "7166aab2aecfeb7902c2a7455752b445952351e5ed1439e0f1a1d7ec7121dc79",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848900",
+    "name": "San Lorenzo, Library, Ricetto, portal from cloister, elevation; plan (recto) San Lorenzo, Library, Ricetto, portal from cloister, section; details (verso) MET sf49 92 35v-MM35206",
+    "en": "San Lorenzo, Library, Ricetto, portal from cloister, elevation; plan (recto) San Lorenzo, Library, Ricetto, portal from cloister, section; details (verso) MET sf49 92 35v-MM35206",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_Ricetto%2C_portal_from_cloister%2C_elevation%3B_plan_%28recto%29_San_Lorenzo%2C_Library%2C_Ricetto%2C_portal_from_cloister%2C_section%3B_details_%28verso%29_MET_sf49_92_35v-MM35206.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848900-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848900.jpg"
+    },
+    "sha256": "64c9b3249a8dd368dd25f105481847994b4701c335b35574f6d1b9246aeeb5ae",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848916",
+    "name": "San Lorenzo, New Sacristy, plan (recto) San Lorenzo, New Sacristy, details, elevation and section (verso) MET DP810637",
+    "en": "San Lorenzo, New Sacristy, plan (recto) San Lorenzo, New Sacristy, details, elevation and section (verso) MET DP810637",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_plan_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_details%2C_elevation_and_section_%28verso%29_MET_DP810637.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848916-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848916.jpg"
+    },
+    "sha256": "ef3e901c60b683237515cb9166db1b50983def0d88ee88a176d9a4b32a21f980",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848920",
+    "name": "San Lorenzo, New Sacristy, plan (recto) San Lorenzo, New Sacristy, details, elevation and section (verso) MET DP147185",
+    "en": "San Lorenzo, New Sacristy, plan (recto) San Lorenzo, New Sacristy, details, elevation and section (verso) MET DP147185",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_plan_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_details%2C_elevation_and_section_%28verso%29_MET_DP147185.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848920-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848920.jpg"
+    },
+    "sha256": "da3ee1724d1073bfefd44f379c2a9f771929f35f7c0b31f589dc9132994fd165",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848922",
+    "name": "San Lorenzo, New Sacristy, plan (recto) San Lorenzo, New Sacristy, details, elevation and section (verso) MET DP147184",
+    "en": "San Lorenzo, New Sacristy, plan (recto) San Lorenzo, New Sacristy, details, elevation and section (verso) MET DP147184",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_plan_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_details%2C_elevation_and_section_%28verso%29_MET_DP147184.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848922-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848922.jpg"
+    },
+    "sha256": "d270f6846c824606242512b3b4b27a638f1c786cd48239aedadf6b458f75a995",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848923",
+    "name": "San Lorenzo, Library, Ricetto, portal to Ricetto, elevation; plan (recto) San Lorenzo, Library, Ricetto, portal to Ricetto, section; details (verso) MET DP810565",
+    "en": "San Lorenzo, Library, Ricetto, portal to Ricetto, elevation; plan (recto) San Lorenzo, Library, Ricetto, portal to Ricetto, section; details (verso) MET DP810565",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_Ricetto%2C_portal_to_Ricetto%2C_elevation%3B_plan_%28recto%29_San_Lorenzo%2C_Library%2C_Ricetto%2C_portal_to_Ricetto%2C_section%3B_details_%28verso%29_MET_DP810565.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848923-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848923.jpg"
+    },
+    "sha256": "4767af6a18ba51bcf802c9eaf9ceed23509047617de51fd707bc13cae22e8c54",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848929",
+    "name": "San Lorenzo, New Sacristy, plan (recto) San Lorenzo, New Sacristy, details, elevation and section (verso) MET sf49 92 39r-MM34167",
+    "en": "San Lorenzo, New Sacristy, plan (recto) San Lorenzo, New Sacristy, details, elevation and section (verso) MET sf49 92 39r-MM34167",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_plan_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_details%2C_elevation_and_section_%28verso%29_MET_sf49_92_39r-MM34167.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848929-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848929.jpg"
+    },
+    "sha256": "9afc9fea5d9e9ddc1aac74e12f805d66e9b0485bf9019bc71479dec7b205e56e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848942",
+    "name": "San Lorenzo, New Sacristy, plan (recto) San Lorenzo, New Sacristy, details, elevation and section (verso) MET DP810638",
+    "en": "San Lorenzo, New Sacristy, plan (recto) San Lorenzo, New Sacristy, details, elevation and section (verso) MET DP810638",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_plan_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_details%2C_elevation_and_section_%28verso%29_MET_DP810638.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848942-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848942.jpg"
+    },
+    "sha256": "f87faa54a9ddfbece04dce8618cf267cd13c2d0f88d666291451f50a4823a366",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848944",
+    "name": "San Lorenzo, New Sacristy, plan (recto) San Lorenzo, New Sacristy, details, elevation and section (verso) MET sf49 92 39v-MM34168",
+    "en": "San Lorenzo, New Sacristy, plan (recto) San Lorenzo, New Sacristy, details, elevation and section (verso) MET sf49 92 39v-MM34168",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_plan_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_details%2C_elevation_and_section_%28verso%29_MET_sf49_92_39v-MM34168.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848944-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848944.jpg"
+    },
+    "sha256": "1fa9c45687c2899732767be59d4724b2419504dbcd47767535206fed4960846f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848950",
+    "name": "San Lorenzo, New Sacristy, plan (recto) San Lorenzo, New Sacristy, details, elevation and section (verso) MET sf49 92 39-watermark",
+    "en": "San Lorenzo, New Sacristy, plan (recto) San Lorenzo, New Sacristy, details, elevation and section (verso) MET sf49 92 39-watermark",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_plan_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_details%2C_elevation_and_section_%28verso%29_MET_sf49_92_39-watermark.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848950-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848950.jpg"
+    },
+    "sha256": "a46beb56bd3d3726dd12a6923193b0edba26fbc323ea6facf85f9a9330ede5cb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60848954",
+    "name": "San Lorenzo, Library, Ricetto, portal to Ricetto, elevation; plan (recto) San Lorenzo, Library, Ricetto, portal from cloister, details (verso) MET sf49 92 37r-MM37892",
+    "en": "San Lorenzo, Library, Ricetto, portal to Ricetto, elevation; plan (recto) San Lorenzo, Library, Ricetto, portal from cloister, details (verso) MET sf49 92 37r-MM37892",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_Ricetto%2C_portal_to_Ricetto%2C_elevation%3B_plan_%28recto%29_San_Lorenzo%2C_Library%2C_Ricetto%2C_portal_from_cloister%2C_details_%28verso%29_MET_sf49_92_37r-MM37892.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848954-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848954.jpg"
+    },
+    "sha256": "70cf19926022cd729b843746d724a9f0827ba0f566dea565fccaf50abd1cd2b6",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60849019",
+    "name": "San Lorenzo, Library, Ricetto, upper window, elevation; niche,elevation, plan, and section (recto) San Lorenzo, Library, Ricetto, niche, details; upper window, details, elevation (verso) MET DP238396",
+    "en": "San Lorenzo, Library, Ricetto, upper window, elevation; niche,elevation, plan, and section (recto) San Lorenzo, Library, Ricetto, niche, details; upper window, details, elevation (verso) MET DP238396",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_Ricetto%2C_upper_window%2C_elevation%3B_niche%2Celevation%2C_plan%2C_and_section_%28recto%29_San_Lorenzo%2C_Library%2C_Ricetto%2C_niche%2C_details%3B_upper_window%2C_details%2C_elevation_%28verso%29_MET_DP238396.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60849019-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60849019.jpg"
+    },
+    "sha256": "9f753cffe1977c72d122f1990f28a7eadb676c80c8358966965b96dc9226617c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60851481",
+    "name": "Villa Giulia, Casino, elevation MET DP819314",
+    "en": "Villa Giulia, Casino, elevation MET DP819314",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Giulia%2C_Casino%2C_elevation_MET_DP819314.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60851481-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60851481.jpg"
+    },
+    "sha256": "43b090d32074f172b654eb44aa62c4bf539c419b1f123a9aadb3885fe66f4e46",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60851507",
+    "name": "Villa Giulia, Casino, elevation MET sf49 92 58r-MM30654",
+    "en": "Villa Giulia, Casino, elevation MET sf49 92 58r-MM30654",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Giulia%2C_Casino%2C_elevation_MET_sf49_92_58r-MM30654.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60851507-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60851507.jpg"
+    },
+    "sha256": "8adf74da7f9240e8a71fd70b4b4b6ff79f35d23850087817284f326eeec3836e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60851510",
+    "name": "Villa Giulia, Casino, elevation MET MM30654",
+    "en": "Villa Giulia, Casino, elevation MET MM30654",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Giulia%2C_Casino%2C_elevation_MET_MM30654.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60851510-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60851510.jpg"
+    },
+    "sha256": "cd71609bd236134b6cbed35cc0ef735a17e9de6c4614c1ec3ac1c2f47018fe2f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60851527",
+    "name": "Villa Giulia, Casino, elevation MET sf49 92 58-watermark",
+    "en": "Villa Giulia, Casino, elevation MET sf49 92 58-watermark",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Giulia%2C_Casino%2C_elevation_MET_sf49_92_58-watermark.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60851527-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60851527.jpg"
+    },
+    "sha256": "45ff9794866a1a4208e795c3b4ec0bc680a3e911b7920b9fa02c0dcc03a47286",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60851535",
+    "name": "San Lorenzo, New Sacristy, niche frame, tabernacle, plan and elevation (recto) San Lorenzo, New Sacristy, entablature, cornice, and base of niche, profiles (verso) MET DP810572",
+    "en": "San Lorenzo, New Sacristy, niche frame, tabernacle, plan and elevation (recto) San Lorenzo, New Sacristy, entablature, cornice, and base of niche, profiles (verso) MET DP810572",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_niche_frame%2C_tabernacle%2C_plan_and_elevation_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_entablature%2C_cornice%2C_and_base_of_niche%2C_profiles_%28verso%29_MET_DP810572.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60851535-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60851535.jpg"
+    },
+    "sha256": "5cbf0a34116e0de48e02016a25b19aba370d9d3c4aadc92816d1fec085306ba6",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60851654",
+    "name": "San Lorenzo, New Sacristy, niche frame, tabernacle, plan and elevation (recto) San Lorenzo, New Sacristy, entablature, cornice, and base of niche, profiles (verso) MET sf49 92 59-watermark",
+    "en": "San Lorenzo, New Sacristy, niche frame, tabernacle, plan and elevation (recto) San Lorenzo, New Sacristy, entablature, cornice, and base of niche, profiles (verso) MET sf49 92 59-watermark",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_niche_frame%2C_tabernacle%2C_plan_and_elevation_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_entablature%2C_cornice%2C_and_base_of_niche%2C_profiles_%28verso%29_MET_sf49_92_59-watermark.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60851654-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60851654.jpg"
+    },
+    "sha256": "dbe55fb69cebfd7abdb586e7a3401b2f08ffdfe1cdedf4d1953c150c3e4d77e4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60854020",
+    "name": "Villa Giulia, plan (composite) MET MM33690",
+    "en": "Villa Giulia, plan (composite) MET MM33690",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Giulia%2C_plan_%28composite%29_MET_MM33690.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60854020-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60854020.jpg"
+    },
+    "sha256": "ef759442b325ba2a93d634f6398ae6b22f43bef02f23e3af54bc4366b8f32a5a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60854080",
+    "name": "Villa Giulia, plan (composite) MET sf49 92 73a-watermark",
+    "en": "Villa Giulia, plan (composite) MET sf49 92 73a-watermark",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Giulia%2C_plan_%28composite%29_MET_sf49_92_73a-watermark.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60854080-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60854080.jpg"
+    },
+    "sha256": "54b52b14788222152e22d1f17356942dff9a953e770340bd55d2215a269de798",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60857753",
+    "name": "San Lorenzo, Library, plan; reflected ceiling plan; stair, detail (recto) San Lorenzo, Ricetto, plan (verso) MET DP147187",
+    "en": "San Lorenzo, Library, plan; reflected ceiling plan; stair, detail (recto) San Lorenzo, Ricetto, plan (verso) MET DP147187",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_plan%3B_reflected_ceiling_plan%3B_stair%2C_detail_%28recto%29_San_Lorenzo%2C_Ricetto%2C_plan_%28verso%29_MET_DP147187.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60857753-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60857753.jpg"
+    },
+    "sha256": "c3b531423833e2946fedc3d6cb6871687538c2866c8b0c0f5f1c61043d06eefb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60857786",
+    "name": "San Lorenzo, Library, plan; reflected ceiling plan; stair, detail (recto) San Lorenzo, Ricetto, plan (verso) MET sf49 92 90v-MM35377",
+    "en": "San Lorenzo, Library, plan; reflected ceiling plan; stair, detail (recto) San Lorenzo, Ricetto, plan (verso) MET sf49 92 90v-MM35377",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_plan%3B_reflected_ceiling_plan%3B_stair%2C_detail_%28recto%29_San_Lorenzo%2C_Ricetto%2C_plan_%28verso%29_MET_sf49_92_90v-MM35377.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60857786-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60857786.jpg"
+    },
+    "sha256": "dfdabb0dc96c74819c5a56c9287fd1eb7e51e89039877ef40f4cc23d26f939c7",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-60862805",
     "name": "The J. C. Baughman (Scotten) House, Detroit, Michigan (front elevation and plan) MET MM92288",
     "en": "The J. C. Baughman (Scotten) House, Detroit, Michigan (front elevation and plan) MET MM92288",
@@ -10200,6 +11460,106 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-60888176",
+    "name": "San Lorenzo, Library, pilaster, elevation; soffit, detail, plan (recto) San Lorenzo, Library, entablature, section (verso) MET sf49 92 24-watermark",
+    "en": "San Lorenzo, Library, pilaster, elevation; soffit, detail, plan (recto) San Lorenzo, Library, entablature, section (verso) MET sf49 92 24-watermark",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_pilaster%2C_elevation%3B_soffit%2C_detail%2C_plan_%28recto%29_San_Lorenzo%2C_Library%2C_entablature%2C_section_%28verso%29_MET_sf49_92_24-watermark.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60888176-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60888176.jpg"
+    },
+    "sha256": "4796539f175c7bbda7306123e3d3a4e9d4030091fd075c3e1aec2a89bc89c210",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60888210",
+    "name": "San Lorenzo, Library, Ricetto, window, elevation (recto) San Lorenzo, Library, Ricetto, column, elevation; details, elevation (verso) MET DP810574",
+    "en": "San Lorenzo, Library, Ricetto, window, elevation (recto) San Lorenzo, Library, Ricetto, column, elevation; details, elevation (verso) MET DP810574",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_Ricetto%2C_window%2C_elevation_%28recto%29_San_Lorenzo%2C_Library%2C_Ricetto%2C_column%2C_elevation%3B_details%2C_elevation_%28verso%29_MET_DP810574.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60888210-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60888210.jpg"
+    },
+    "sha256": "e0d53936bb308c25184d415b1509e1d641cdc8caa0eea1611193ffd6fd0134c1",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60888211",
+    "name": "San Lorenzo, Library, window, elevation (recto) San Lorenzo, Library, window, cornice, section; cornice, section (verso) MET DP810569",
+    "en": "San Lorenzo, Library, window, elevation (recto) San Lorenzo, Library, window, cornice, section; cornice, section (verso) MET DP810569",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_window%2C_elevation_%28recto%29_San_Lorenzo%2C_Library%2C_window%2C_cornice%2C_section%3B_cornice%2C_section_%28verso%29_MET_DP810569.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60888211-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60888211.jpg"
+    },
+    "sha256": "489999bc5163119e88d19b29c45b09e8f5d9bacb55a166b980f9fc8135976998",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60888224",
+    "name": "San Lorenzo, Library, Ricetto, window, elevation (recto) San Lorenzo, Library, Ricetto, column, elevation; details, elevation (verso) MET DP810575",
+    "en": "San Lorenzo, Library, Ricetto, window, elevation (recto) San Lorenzo, Library, Ricetto, column, elevation; details, elevation (verso) MET DP810575",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_Ricetto%2C_window%2C_elevation_%28recto%29_San_Lorenzo%2C_Library%2C_Ricetto%2C_column%2C_elevation%3B_details%2C_elevation_%28verso%29_MET_DP810575.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60888224-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60888224.jpg"
+    },
+    "sha256": "38f2b11589d9058437325a39557225161565548475c7d66e9557bdcb972669ef",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60888337",
+    "name": "San Lorenzo, Library, entry portal to library, elevation (recto) San Lorenzo, Library, entry portal to library, section; entry portal to library, side elevation (verso) MET DP810629",
+    "en": "San Lorenzo, Library, entry portal to library, elevation (recto) San Lorenzo, Library, entry portal to library, section; entry portal to library, side elevation (verso) MET DP810629",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_entry_portal_to_library%2C_elevation_%28recto%29_San_Lorenzo%2C_Library%2C_entry_portal_to_library%2C_section%3B_entry_portal_to_library%2C_side_elevation_%28verso%29_MET_DP810629.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60888337-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60888337.jpg"
+    },
+    "sha256": "283a1411d146b30f791e9b7303d8a0b62b03b41e37a9bffd1934248a2bd94fe5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-60889370",
     "name": "Grace Hill for Edwin C. Litchfield, Brooklyn, New York (front elevation) MET DP370756",
     "en": "Grace Hill for Edwin C. Litchfield, Brooklyn, New York (front elevation) MET DP370756",
@@ -10240,6 +11600,146 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-60890210",
+    "name": "San Lorenzo, New Sacristy, window, plan; elevation (recto) San Lorenzo, New Sacristy, window, plan; elevation (verso) MET sf49 92 34r-MM35203",
+    "en": "San Lorenzo, New Sacristy, window, plan; elevation (recto) San Lorenzo, New Sacristy, window, plan; elevation (verso) MET sf49 92 34r-MM35203",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_window%2C_plan%3B_elevation_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_window%2C_plan%3B_elevation_%28verso%29_MET_sf49_92_34r-MM35203.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60890210-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60890210.jpg"
+    },
+    "sha256": "8eb24cddfab7a7f8ceebecab359e56730e0917bbe825a1d47d19de7c08b1cbda",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60890876",
+    "name": "San Lorenzo, Library, portal, section (recto) San Lorenzo, Library, Ricetto, portal, elevation (verso) MET DP810633",
+    "en": "San Lorenzo, Library, portal, section (recto) San Lorenzo, Library, Ricetto, portal, elevation (verso) MET DP810633",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_portal%2C_section_%28recto%29_San_Lorenzo%2C_Library%2C_Ricetto%2C_portal%2C_elevation_%28verso%29_MET_DP810633.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60890876-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60890876.jpg"
+    },
+    "sha256": "438db3bd07bb0ffba14527922d95804faefc021c573d62f79baa539666b16374",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60890913",
+    "name": "San Lorenzo, Library, portal, section (recto) San Lorenzo, Library, Ricetto, portal, elevation (verso) MET sf49 92 31v-MM37885",
+    "en": "San Lorenzo, Library, portal, section (recto) San Lorenzo, Library, Ricetto, portal, elevation (verso) MET sf49 92 31v-MM37885",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_portal%2C_section_%28recto%29_San_Lorenzo%2C_Library%2C_Ricetto%2C_portal%2C_elevation_%28verso%29_MET_sf49_92_31v-MM37885.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60890913-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60890913.jpg"
+    },
+    "sha256": "d4496cd066cd89896ef3d97bb20d42311e98c29af88ee357ae5a5426e677feff",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60890981",
+    "name": "San Lorenzo, Library, Ricetto, entry portal from library, elevation (recto) San Lorenzo, Library, Ricetto, entry portal from library, plan and section (verso) MET DP810567",
+    "en": "San Lorenzo, Library, Ricetto, entry portal from library, elevation (recto) San Lorenzo, Library, Ricetto, entry portal from library, plan and section (verso) MET DP810567",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_Library%2C_Ricetto%2C_entry_portal_from_library%2C_elevation_%28recto%29_San_Lorenzo%2C_Library%2C_Ricetto%2C_entry_portal_from_library%2C_plan_and_section_%28verso%29_MET_DP810567.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60890981-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60890981.jpg"
+    },
+    "sha256": "14b2cd989840c744cac3455ea570da674f6651870bec43d33df010c6ffba58f0",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60891036",
+    "name": "San Lorenzo, New Sacristy, portal, plan; elevation (recto) San Lorenzo, New Sacristy, portal, details (verso) MET DP810627",
+    "en": "San Lorenzo, New Sacristy, portal, plan; elevation (recto) San Lorenzo, New Sacristy, portal, details (verso) MET DP810627",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_portal%2C_plan%3B_elevation_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_portal%2C_details_%28verso%29_MET_DP810627.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60891036-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60891036.jpg"
+    },
+    "sha256": "aca190012402eb639655eb0cf175966d4af4c9fc0251dc5cfc31c8e7bcf526b1",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60891041",
+    "name": "San Lorenzo, New Sacristy, portal, plan; elevation (recto) San Lorenzo, New Sacristy, portal, details (verso) MET sf49 92 33r-MM37888",
+    "en": "San Lorenzo, New Sacristy, portal, plan; elevation (recto) San Lorenzo, New Sacristy, portal, details (verso) MET sf49 92 33r-MM37888",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_portal%2C_plan%3B_elevation_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_portal%2C_details_%28verso%29_MET_sf49_92_33r-MM37888.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60891041-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60891041.jpg"
+    },
+    "sha256": "6ce9120216e9fb9152af5423ca05c111ae1f24b0f5d3fc9b804fccf1594c63ac",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60891050",
+    "name": "San Lorenzo, New Sacristy, portal, plan; elevation (recto) San Lorenzo, New Sacristy, portal, details (verso) MET DP810628",
+    "en": "San Lorenzo, New Sacristy, portal, plan; elevation (recto) San Lorenzo, New Sacristy, portal, details (verso) MET DP810628",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_portal%2C_plan%3B_elevation_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_portal%2C_details_%28verso%29_MET_DP810628.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60891050-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60891050.jpg"
+    },
+    "sha256": "a6a4f8c37ca82880b5c827d52fa1a9dc04339feeeb9ffae24b7da123c6d07ec0",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-60891194",
     "name": "Wall Elevation with Three Chapels; Floor Plan with Columns (Verso) MET DP801965",
     "en": "Wall Elevation with Three Chapels; Floor Plan with Columns (Verso) MET DP801965",
@@ -10277,6 +11777,26 @@
       "JPG": "/assets/plans-archive/v1/commons-60891204.jpg"
     },
     "sha256": "6b264741b1f9c80c3a1df05eb9745fbaaf24cb03fa5eb1361673893a42463b91",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-61136883",
+    "name": "Speculum Romanae Magnificentiae- Ground plan of a building with the arms of Pope Julius III engraved at the center MET DP870352",
+    "en": "Speculum Romanae Magnificentiae- Ground plan of a building with the arms of Pope Julius III engraved at the center MET DP870352",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "anonymous",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASpeculum_Romanae_Magnificentiae-_Ground_plan_of_a_building_with_the_arms_of_Pope_Julius_III_engraved_at_the_center_MET_DP870352.jpg",
+    "preview": "/assets/plans-archive/v1/commons-61136883-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-61136883.jpg"
+    },
+    "sha256": "a068b2243d2e9a32a30838fd854e218a93dcfaee0cf6d905c84319a4da456ca5",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -10420,6 +11940,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-636127",
+    "name": "Sant’Ivo alla Sapienza · planta",
+    "en": "Sant'Ivo alla Sapienza · plan",
+    "author": "Francesco Borromini",
+    "period": "baroque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABorromini_SantIvo_Plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-636127-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-636127.jpg"
+    },
+    "sha256": "0f1985e52ecb414b817a436dfa1a6bd12ca5dcd7e5f896ba4de627a8f18221e3",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-6379150",
     "name": "Hotel-beauvais-foundations",
     "en": "Hotel-beauvais-foundations",
@@ -10557,6 +12097,26 @@
       "JPG": "/assets/plans-archive/v1/commons-6410728.jpg"
     },
     "sha256": "f28e752eaae93f96b651dddc5baf6b5d5ffb391f7c8ccd661e29b94a26be2fc7",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-6417453",
+    "name": "Escuela de Cirugía de París · planta",
+    "en": "Paris School of Surgery · floor plan",
+    "author": "Jacques Gondouin",
+    "period": "neoclassical",
+    "cat": "education",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Jacques Gondouin / Claude-René-Gabriel Poulleau",
+    "source": "https://commons.wikimedia.org/wiki/File%3AEcoledeChirurgiePlan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-6417453-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-6417453.jpg"
+    },
+    "sha256": "11859563d525c8a256215a243eebdc61de9ff1876737afe26a738ae2995ce830",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -11540,6 +13100,66 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-658736",
+    "name": "Sant’Ivo alla Sapienza · alzado de la linterna (Giannini, 1720)",
+    "en": "Sant'Ivo alla Sapienza · lantern elevation (Giannini, 1720)",
+    "author": "Francesco Borromini",
+    "period": "baroque",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASantIvo_Drawing_01.jpg",
+    "preview": "/assets/plans-archive/v1/commons-658736-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-658736.jpg"
+    },
+    "sha256": "6dab7f6fbc400c3311a2ca49849a246acd1f50e726b0f5d0f50a8ca3c0409375",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-659138",
+    "name": "San Carlo alle Quattro Fontane · corte (Giannini)",
+    "en": "San Carlo alle Quattro Fontane · section (Giannini)",
+    "author": "Francesco Borromini",
+    "period": "baroque",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABorromini_Drawing_02.jpg",
+    "preview": "/assets/plans-archive/v1/commons-659138-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-659138.jpg"
+    },
+    "sha256": "42abba982cda80c1085763aaa3f286b15f817a0bd0211858dcabb5785cf1d435",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-659143",
+    "name": "San Carlo alle Quattro Fontane · planta (Giannini)",
+    "en": "San Carlo alle Quattro Fontane · plan (Giannini)",
+    "author": "Francesco Borromini",
+    "period": "baroque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABorromini_Drawing_03.jpg",
+    "preview": "/assets/plans-archive/v1/commons-659143-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-659143.jpg"
+    },
+    "sha256": "534cbe7c66915e25059f4fb309d669efc52f6049447e22d70676c505166a2d9c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-67046154",
     "name": "Capitolio de Estados Unidos · cúpula y cornisas",
     "en": "US Capitol · dome section and cornices",
@@ -12257,6 +13877,26 @@
       "JPG": "/assets/plans-archive/v1/commons-747701.jpg"
     },
     "sha256": "c7d61e6d08322cbff5657bc2a7f227163aa6557381fe8181871eb123ace7f05a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-748639",
+    "name": "Salina de Chaux · planta general",
+    "en": "Royal Saltworks · general plan",
+    "author": "Claude-Nicolas Ledoux",
+    "period": "neoclassical",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Claude Nicolas Ledoux / François-Noël Sellier",
+    "source": "https://commons.wikimedia.org/wiki/File%3AArc-et-Senans_-_Plan_de_la_saline_royale.jpg",
+    "preview": "/assets/plans-archive/v1/commons-748639-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-748639.jpg"
+    },
+    "sha256": "76e3f158b15c0bc946a3fc0ab698e7b5a35e22ed8f70f35c4f333c4067c3fc17",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -13680,6 +15320,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-9096894",
+    "name": "01 Innocent VI, Gil Albernoz & Charles IV (au premier plan, Simone Saltarelli, archevêque de Pise, Césène et Occam)",
+    "en": "01 Innocent VI, Gil Albernoz & Charles IV (au premier plan, Simone Saltarelli, archevêque de Pise, Césène et Occam)",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Andrea di Bonaiuto",
+    "source": "https://commons.wikimedia.org/wiki/File%3A01_Innocent_VI%2C_Gil_Albernoz_%26_Charles_IV_%28au_premier_plan%2C_Simone_Saltarelli%2C_archev%C3%AAque_de_Pise%2C_C%C3%A9s%C3%A8ne_et_Occam%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-9096894-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-9096894.jpg"
+    },
+    "sha256": "b6484ee013d948e17ff4fa8692e9069e27aecabbdaa54e90c98901ddc0529cc4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-91464948",
     "name": "HUSB 1914, Band 1, Abbildung 1055, Villa Süchting - Grundriss",
     "en": "HUSB 1914, Band 1, Abbildung 1055, Villa Süchting - Grundriss",
@@ -13877,6 +15537,26 @@
       "JPG": "/assets/plans-archive/v1/commons-9501335.jpg"
     },
     "sha256": "f1c7d5f3bbc3abbe4395166ed92224c07ef588a3ff4ce7470980a6cfd2c89625",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-9501411",
+    "name": "Vivienda · planta de distribución",
+    "en": "House · floor plan",
+    "author": "",
+    "period": "contemporary",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ashlynn Schindler",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFloor_plan1.jpg",
+    "preview": "/assets/plans-archive/v1/commons-9501411-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-9501411.jpg"
+    },
+    "sha256": "7d7451bc575f0076fa5c5e181b232c2e096e17b30da9124a0215ef0208efdafd",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {

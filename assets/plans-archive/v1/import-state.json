@@ -647,5 +647,269 @@
       "continue": "gsroffset||"
     },
     "done": false
+  },
+  "search:\"San Carlo alle Quattro Fontane\" \"plan\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"San Carlo alle Quattro Fontane\" \"section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"San Carlo alle Quattro Fontane\" \"elevation\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Sant'Ivo alla Sapienza\" \"plan\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Sant'Ivo alla Sapienza\" \"section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Sant'Ivo alla Sapienza\" \"elevation\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Sant'Andrea Mantua\" \"plan\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Sant'Andrea Mantua\" \"section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Sant'Andrea Mantua\" \"elevation\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Palazzo Rucellai\" \"plan\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Palazzo Rucellai\" \"section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Palazzo Rucellai\" \"elevation\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Santa Maria Novella\" \"plan\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Santa Maria Novella\" \"section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Santa Maria Novella\" \"elevation\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"San Sebastiano Mantua\" \"plan\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"San Sebastiano Mantua\" \"section\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"San Sebastiano Mantua\" \"elevation\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"San Lorenzo Florence\" \"plan\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"San Lorenzo Florence\" \"section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"San Lorenzo Florence\" \"elevation\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Santo Spirito Florence\" \"plan\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Santo Spirito Florence\" \"section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Santo Spirito Florence\" \"elevation\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Ospedale degli Innocenti\" \"plan\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Ospedale degli Innocenti\" \"section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Ospedale degli Innocenti\" \"elevation\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Villa Giulia\" \"plan\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Villa Giulia\" \"section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Villa Giulia\" \"elevation\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Il Gesù Rome\" \"plan\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Il Gesù Rome\" \"section\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Il Gesù Rome\" \"elevation\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Palazzo Te Mantua\" \"plan\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Palazzo Te Mantua\" \"section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Palazzo Te Mantua\" \"elevation\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Laurentian Library\" \"plan\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Laurentian Library\" \"section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Laurentian Library\" \"elevation\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Sagrestia Nuova\" \"plan\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Sagrestia Nuova\" \"section\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Sagrestia Nuova\" \"elevation\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Cesare Cesariano Vitruvius\" \"plan\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Cesare Cesariano Vitruvius\" \"section\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Cesare Cesariano Vitruvius\" \"elevation\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Sebastiano Serlio architecture\" \"plan\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Sebastiano Serlio architecture\" \"section\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Sebastiano Serlio architecture\" \"elevation\"": {
+    "continuation": {},
+    "done": true
   }
 }
