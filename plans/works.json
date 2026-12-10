@@ -1831,6 +1831,148 @@
       "dateSource": "https://turismoroma.it/en/node/1155",
       "styleEs": "Arquitectura romana imperial",
       "styleEn": "Imperial Roman architecture"
+    },
+    {
+      "id": "karnak",
+      "es": "Gran templo de Amón en Karnak",
+      "en": "Great Temple of Amun at Karnak",
+      "place": "Karnak, Egipto",
+      "period": "egyptian",
+      "cat": "temple",
+      "authors": [],
+      "date": "II milenio a. C. y etapas posteriores",
+      "dateType": "historical",
+      "files": [],
+      "prefixes": [
+        "Gran templo de Amón en Karnak"
+      ]
+    },
+    {
+      "id": "luxor",
+      "es": "Templo de Luxor",
+      "en": "Luxor Temple",
+      "place": "Luxor, Egipto",
+      "period": "egyptian",
+      "cat": "temple",
+      "authors": [],
+      "date": "Siglos XIV–XIII a. C. y etapas posteriores",
+      "dateType": "historical",
+      "files": [],
+      "prefixes": [
+        "Templo de Luxor"
+      ]
+    },
+    {
+      "id": "edfu",
+      "es": "Templo de Horus en Edfu",
+      "en": "Temple of Horus at Edfu",
+      "place": "Edfu, Egipto",
+      "period": "egyptian",
+      "cat": "temple",
+      "authors": [],
+      "date": "237–57 a. C.",
+      "dateType": "historical",
+      "files": [],
+      "prefixes": [
+        "Templo de Horus en Edfu"
+      ]
+    },
+    {
+      "id": "aphaia",
+      "es": "Templo de Afaya en Egina",
+      "en": "Temple of Aphaia at Aegina",
+      "place": "Egina, Grecia",
+      "period": "greek",
+      "cat": "temple",
+      "authors": [],
+      "date": "c. 500–480 a. C.",
+      "dateType": "historical",
+      "files": [],
+      "prefixes": [
+        "Templo de Afaya en Egina"
+      ]
+    },
+    {
+      "id": "bassae",
+      "es": "Templo de Apolo en Bassae",
+      "en": "Temple of Apollo at Bassae",
+      "place": "Bassae, Grecia",
+      "period": "greek",
+      "cat": "temple",
+      "authors": [],
+      "date": "Siglo V a. C.",
+      "dateType": "historical",
+      "files": [],
+      "prefixes": [
+        "Templo de Apolo en Bassae"
+      ]
+    },
+    {
+      "id": "zeus-olympia",
+      "es": "Templo de Zeus en Olimpia",
+      "en": "Temple of Zeus at Olympia",
+      "place": "Olimpia, Grecia",
+      "period": "greek",
+      "cat": "temple",
+      "authors": [
+        "Libón de Élide"
+      ],
+      "date": "c. 470–456 a. C.",
+      "dateType": "historical",
+      "files": [],
+      "prefixes": [
+        "Templo de Zeus en Olimpia"
+      ]
+    },
+    {
+      "id": "hagia-sophia",
+      "es": "Santa Sofía de Constantinopla",
+      "en": "Hagia Sophia of Constantinople",
+      "place": "Estambul, Turquía",
+      "period": "byzantine",
+      "cat": "religious",
+      "authors": [
+        "Antemio de Tralles",
+        "Isidoro de Mileto"
+      ],
+      "date": "532–537 d. C.",
+      "dateType": "historical",
+      "files": [],
+      "prefixes": [
+        "Santa Sofía de Constantinopla"
+      ]
+    },
+    {
+      "id": "borobudur",
+      "es": "Borobudur",
+      "en": "Borobudur",
+      "place": "Java, Indonesia",
+      "period": "unknown",
+      "cat": "temple",
+      "authors": [],
+      "date": "Siglos VIII–IX d. C.",
+      "dateType": "historical",
+      "files": [],
+      "prefixes": [
+        "Borobudur"
+      ],
+      "styleEs": "Budista de Java central",
+      "styleEn": "Central Javanese Buddhist architecture"
+    },
+    {
+      "id": "cordoba-mosque",
+      "es": "Mezquita de Córdoba",
+      "en": "Mosque of Córdoba",
+      "place": "Córdoba, España",
+      "period": "islamic",
+      "cat": "religious",
+      "authors": [],
+      "date": "Siglos VIII–X d. C.",
+      "dateType": "historical",
+      "files": [],
+      "prefixes": [
+        "Mezquita de Córdoba"
+      ]
     }
   ],
   "editorial": {

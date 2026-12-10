@@ -1,0 +1,907 @@
+{
+  "schema": 1,
+  "target": 100,
+  "selection": "Editorial comparative selection, not objective ranking. Pending works are not published drawings.",
+  "works": [
+    {
+      "name": "Gran templo de Amón en Karnak",
+      "group": "Egipto y Nubia",
+      "workId": "karnak",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Luxor",
+      "group": "Egipto y Nubia",
+      "workId": "luxor",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Hatshepsut en Deir el-Bahari",
+      "group": "Egipto y Nubia",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Gran templo de Abu Simbel",
+      "group": "Egipto y Nubia",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Pequeño templo de Abu Simbel",
+      "group": "Egipto y Nubia",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Horus en Edfu",
+      "group": "Egipto y Nubia",
+      "workId": "edfu",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Hathor en Dendera",
+      "group": "Egipto y Nubia",
+      "workId": "hathor-dendera",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Isis en File",
+      "group": "Egipto y Nubia",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo doble de Kom Ombo",
+      "group": "Egipto y Nubia",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Seti I en Abidos",
+      "group": "Egipto y Nubia",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Partenón",
+      "group": "Grecia y mundo helenístico",
+      "workId": "parthenon",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Erecteion",
+      "group": "Grecia y mundo helenístico",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Atenea Niké",
+      "group": "Grecia y mundo helenístico",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Hefesto en Atenas",
+      "group": "Grecia y mundo helenístico",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Afaya en Egina",
+      "group": "Grecia y mundo helenístico",
+      "workId": "aphaia",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Apolo en Bassae",
+      "group": "Grecia y mundo helenístico",
+      "workId": "bassae",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Zeus en Olimpia",
+      "group": "Grecia y mundo helenístico",
+      "workId": "zeus-olympia",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Hera en Olimpia",
+      "group": "Grecia y mundo helenístico",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Apolo en Delfos",
+      "group": "Grecia y mundo helenístico",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Poseidón en Sunión",
+      "group": "Grecia y mundo helenístico",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Hera I en Paestum",
+      "group": "Mediterráneo antiguo",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Hera II en Paestum",
+      "group": "Mediterráneo antiguo",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Atenea en Paestum",
+      "group": "Mediterráneo antiguo",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de la Concordia en Agrigento",
+      "group": "Mediterráneo antiguo",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Segesta",
+      "group": "Mediterráneo antiguo",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Artemisa en Éfeso",
+      "group": "Mediterráneo antiguo",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Apolo en Dídima",
+      "group": "Mediterráneo antiguo",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Panteón de Roma",
+      "group": "Mediterráneo antiguo",
+      "workId": "pantheon",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Maison Carrée de Nîmes",
+      "group": "Mediterráneo antiguo",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Baco en Baalbek",
+      "group": "Mediterráneo antiguo",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Bel en Palmira",
+      "group": "Próximo Oriente y Bizancio",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Júpiter en Baalbek",
+      "group": "Próximo Oriente y Bizancio",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Segundo Templo de Jerusalén",
+      "group": "Próximo Oriente y Bizancio",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Zigurat de Ur",
+      "group": "Próximo Oriente y Bizancio",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de la Roca de Jerusalén",
+      "group": "Próximo Oriente y Bizancio",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Santa Sofía de Constantinopla",
+      "group": "Próximo Oriente y Bizancio",
+      "workId": "hagia-sophia",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "San Vital de Rávena",
+      "group": "Próximo Oriente y Bizancio",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Santos Sergio y Baco de Constantinopla",
+      "group": "Próximo Oriente y Bizancio",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Santa Irene de Constantinopla",
+      "group": "Próximo Oriente y Bizancio",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "San Marcos de Venecia",
+      "group": "Próximo Oriente y Bizancio",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Mezquita de Córdoba",
+      "group": "Islam",
+      "workId": "cordoba-mosque",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Gran Mezquita de Kairuán",
+      "group": "Islam",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Gran Mezquita de Damasco",
+      "group": "Islam",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Mezquita de Ibn Tulun",
+      "group": "Islam",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Mezquita de Al-Azhar",
+      "group": "Islam",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Mezquita de Sultan Hassan",
+      "group": "Islam",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Mezquita de Süleymaniye",
+      "group": "Islam",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Mezquita de Selimiye",
+      "group": "Islam",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Mezquita del Shah en Isfahán",
+      "group": "Islam",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Mezquita del Jeque Lotfollah",
+      "group": "Islam",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Borobudur",
+      "group": "Asia meridional y sudoriental",
+      "workId": "borobudur",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Angkor Wat",
+      "group": "Asia meridional y sudoriental",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Bayon de Angkor Thom",
+      "group": "Asia meridional y sudoriental",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Prambanan",
+      "group": "Asia meridional y sudoriental",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Kailasa en Ellora",
+      "group": "Asia meridional y sudoriental",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Brihadisvara en Thanjavur",
+      "group": "Asia meridional y sudoriental",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo del Sol de Konark",
+      "group": "Asia meridional y sudoriental",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Kandariya Mahadeva",
+      "group": "Asia meridional y sudoriental",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Meenakshi",
+      "group": "Asia meridional y sudoriental",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo Mahabodhi de Bodh Gaya",
+      "group": "Asia meridional y sudoriental",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Hōryū-ji",
+      "group": "Asia oriental y América precolombina",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Tōdai-ji",
+      "group": "Asia oriental y América precolombina",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Kiyomizu-dera",
+      "group": "Asia oriental y América precolombina",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo del Cielo de Pekín",
+      "group": "Asia oriental y América precolombina",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Confucio de Qufu",
+      "group": "Asia oriental y América precolombina",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de Kukulkán en Chichén Itzá",
+      "group": "Asia oriental y América precolombina",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo Mayor de Tenochtitlan",
+      "group": "Asia oriental y América precolombina",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de la Serpiente Emplumada de Teotihuacán",
+      "group": "Asia oriental y América precolombina",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo I de Tikal",
+      "group": "Asia oriental y América precolombina",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo de las Inscripciones de Palenque",
+      "group": "Asia oriental y América precolombina",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Abadía de Cluny",
+      "group": "Románico y gótico",
+      "workId": "cluny",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Saint-Sernin de Toulouse",
+      "group": "Románico y gótico",
+      "workId": "saint-sernin",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Catedral de Durham",
+      "group": "Románico y gótico",
+      "workId": "durham",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Catedral de Pisa",
+      "group": "Románico y gótico",
+      "workId": "pisa-cathedral",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Catedral de Santiago de Compostela",
+      "group": "Románico y gótico",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Catedral de Chartres",
+      "group": "Románico y gótico",
+      "workId": "chartres",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Notre-Dame de París",
+      "group": "Románico y gótico",
+      "workId": "notre-dame",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Catedral de Reims",
+      "group": "Románico y gótico",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Catedral de Amiens",
+      "group": "Románico y gótico",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Catedral de Colonia",
+      "group": "Románico y gótico",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Santa Maria del Fiore",
+      "group": "Renacimiento y Barroco",
+      "workId": "florence-cathedral",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "San Lorenzo de Florencia",
+      "group": "Renacimiento y Barroco",
+      "workId": "san-lorenzo-florence",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Santo Spirito de Florencia",
+      "group": "Renacimiento y Barroco",
+      "workId": "santo-spirito-florence",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Sant’Andrea de Mantua",
+      "group": "Renacimiento y Barroco",
+      "workId": "sant-andrea-mantua",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Tempietto de San Pietro in Montorio",
+      "group": "Renacimiento y Barroco",
+      "workId": "tempietto",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Basílica de San Pedro",
+      "group": "Renacimiento y Barroco",
+      "workId": "st-peters",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Il Gesù",
+      "group": "Renacimiento y Barroco",
+      "workId": "il-gesu",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "San Carlo alle Quattro Fontane",
+      "group": "Renacimiento y Barroco",
+      "workId": "san-carlo-quattro-fontane",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Sant’Ivo alla Sapienza",
+      "group": "Renacimiento y Barroco",
+      "workId": "sant-ivo-sapienza",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Catedral de San Pablo",
+      "group": "Renacimiento y Barroco",
+      "workId": "st-pauls",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Iglesia de la Madeleine de París",
+      "group": "Siglos XVIII a XXI",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Panteón de París",
+      "group": "Siglos XVIII a XXI",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Iglesia de San Francisco de Paula en Nápoles",
+      "group": "Siglos XVIII a XXI",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Sagrada Familia",
+      "group": "Siglos XVIII a XXI",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Capilla de Ronchamp",
+      "group": "Siglos XVIII a XXI",
+      "workId": "ronchamp",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Convento de La Tourette",
+      "group": "Siglos XVIII a XXI",
+      "workId": "la-tourette",
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Iglesia de la Luz de Ibaraki",
+      "group": "Siglos XVIII a XXI",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Catedral de Brasilia",
+      "group": "Siglos XVIII a XXI",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Templo del Loto de Nueva Delhi",
+      "group": "Siglos XVIII a XXI",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    },
+    {
+      "name": "Catedral de Cristo de Liverpool",
+      "group": "Siglos XVIII a XXI",
+      "workId": null,
+      "required": [
+        "floor",
+        "section"
+      ]
+    }
+  ]
+}

@@ -1997,6 +1997,114 @@
       "roman",
       "temple",
       "elevation"
+    ],
+    [
+      "Plan of the Temple of Edfu.png",
+      "Templo de Horus en Edfu · planta histórica",
+      "Temple of Horus at Edfu · historical plan",
+      "",
+      "egyptian",
+      "temple",
+      "floor"
+    ],
+    [
+      "A Plan of the Temple at Etfou and an Elevation and Section of the Great Gateway to it - Pococke Richard - 1743.jpg",
+      "Templo de Horus en Edfu · planta, alzado y corte del pilono (Pococke, 1743)",
+      "Temple of Horus at Edfu · plan, elevation and gateway section (Pococke, 1743)",
+      "",
+      "egyptian",
+      "temple",
+      "sheet"
+    ],
+    [
+      "Plan of Karnak.png",
+      "Gran templo de Amón en Karnak · planta",
+      "Great Temple of Amun at Karnak · plan",
+      "",
+      "egyptian",
+      "temple",
+      "floor"
+    ],
+    [
+      "Plan of Luxor temple.png",
+      "Templo de Luxor · planta (Maspero, 1895)",
+      "Luxor Temple · plan (Maspero, 1895)",
+      "",
+      "egyptian",
+      "temple",
+      "floor"
+    ],
+    [
+      "EB1911 Temple - Temple of Aphaea at Aegina - Section.jpg",
+      "Templo de Afaya en Egina · corte de reconstrucción",
+      "Temple of Aphaia at Aegina · reconstructed section",
+      "",
+      "greek",
+      "temple",
+      "section"
+    ],
+    [
+      "Bassae.jpg",
+      "Templo de Apolo en Bassae · planta y reconstrucción interior",
+      "Temple of Apollo at Bassae · plan and interior reconstruction",
+      "",
+      "greek",
+      "temple",
+      "floor"
+    ],
+    [
+      "Temple-of-Zeus plan.jpg",
+      "Templo de Zeus en Olimpia · planta",
+      "Temple of Zeus at Olympia · floor plan",
+      "Libón de Élide",
+      "greek",
+      "temple",
+      "floor"
+    ],
+    [
+      "Hagia-Sophia-Laengsschnitt.jpg",
+      "Santa Sofía de Constantinopla · corte longitudinal de reconstrucción",
+      "Hagia Sophia of Constantinople · reconstructed longitudinal section",
+      "Antemio de Tralles e Isidoro de Mileto",
+      "byzantine",
+      "religious",
+      "section"
+    ],
+    [
+      "A short history of art (1913) (14793467853).jpg",
+      "Santa Sofía de Constantinopla · planta histórica (1913)",
+      "Hagia Sophia of Constantinople · historical plan (1913)",
+      "Antemio de Tralles e Isidoro de Mileto",
+      "byzantine",
+      "religious",
+      "floor"
+    ],
+    [
+      "Borobudur Half Cross Section.png",
+      "Borobudur · medio corte",
+      "Borobudur · half cross section",
+      "",
+      "unknown",
+      "temple",
+      "section"
+    ],
+    [
+      "Plánek Borobuduru.png",
+      "Borobudur · planta",
+      "Borobudur · plan",
+      "",
+      "unknown",
+      "temple",
+      "floor"
+    ],
+    [
+      "Floor plan of Mosque of Córdoba (rotated and labelled).png",
+      "Mezquita de Córdoba · planta",
+      "Mosque of Córdoba · floor plan",
+      "",
+      "islamic",
+      "religious",
+      "floor"
     ]
   ],
   "collections": [
