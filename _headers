@@ -53,3 +53,16 @@
 
 /blocks
   Cache-Control: no-store, max-age=0, must-revalidate
+
+# Plans viewer and catalogue metadata must revalidate after publication.
+/plans/
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/plans/index.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/plans
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/plans/*.json
+  Cache-Control: no-cache, max-age=0, must-revalidate
