@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://blackline-cad.org/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://blackline-cad.org/portal/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://blackline-cad.org/portal/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://blackline-cad.org/manual-comandos</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://blackline-cad.org/legal</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://blackline-cad.org/acerca</loc><lastmod>2026-12-06</lastmod></url>
@@ -56,4 +56,25 @@
   <url><loc>https://blackline-cad.org/cad-release-notes</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://blackline-cad.org/cad-command-reference</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/reality/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/dwg-a-pdf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/dwg-to-pdf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/dwg-a-dxf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/dwg-to-dxf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/pdf-a-dxf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/pdf-to-dxf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/dxf-a-pdf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/dxf-to-pdf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/unir-pdf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/merge-pdf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/comprimir-pdf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/compress-pdf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/pdf-a-docx</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/pdf-to-docx</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/docx-a-pdf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/docx-to-pdf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/jpg-a-pdf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/jpg-to-pdf</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/heic-a-jpg</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/heic-to-jpg</loc><lastmod>2026-12-09</lastmod></url>
 </urlset>

@@ -1139,7 +1139,7 @@ EXT.applyTracePlan=applyTracePlan;
 function insertReviewedTrace(raw){
  if(S().entities.length)throw Error('Abrí un dibujo vacío para esta prueba.');
  const {plan,custom}=prepareReviewedTrace(raw);
- if(!window.confirm('Calco experimental revisado manualmente. Escala provisional, sin cotas. ¿Insertar en el dibujo vacío?'))return;
+ if(!window.confirm('Calco revisado manualmente. Escala provisional, sin cotas. ¿Insertar en el dibujo vacío?'))return;
  const n=CORE.wall.applyPlan(plan,P(0,0),b=>{
   if(!custom.has(b.catalogId)){const it=byId(b.catalogId);return ensureDefinition(it,it.w,it.d,true);}
   const def=custom.get(b.catalogId),k=f(),name='CALCO · '+b.catalogId+' · '+JSON.stringify(def)+' · '+S().unit;

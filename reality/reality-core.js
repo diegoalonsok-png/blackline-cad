@@ -56,5 +56,5 @@ function parsePlyBuffer(buffer){
  for(let i=0;i<count;i++){const q=xyz.map(a=>view[a.get](start+i*stride+a.offset,little));if(!q.every(Number.isFinite))throw Error('Coordenada PLY no finita');points[i]=withColor(q,rgb.every(Boolean)?rgb8(rgb.map(a=>view[a.get](start+i*stride+a.offset,little))):null);}
  return points;
 }
-root.BlacklineRealityCore={color,parsePlyBuffer,scale,terrain,terrainCsv,volume,parse,bounds,crop,distance,csv,dxf,voxel,ply,quality,LIMIT};
+root.BlacklineRealityCore={color,withColor,parsePlyBuffer,scale,terrain,terrainCsv,volume,parse,bounds,crop,distance,csv,dxf,voxel,ply,quality,LIMIT};
 })(typeof globalThis!=='undefined'?globalThis:this);

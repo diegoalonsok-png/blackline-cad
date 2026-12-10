@@ -90,7 +90,7 @@ const PENDING_KEY='cad2d-pending-checkout';
 const PRICE_EUR={pro:5.99,'pro-yearly':49.99,studio:9.99,'studio-yearly':89.99};
 const track=(n,p)=>{try{window.cad2dTrack?.(n,p)}catch(e){}};
 async function go(kind,plan='pro'){
- const url=urls[kind];if(!url){toast(L('El cobro todavía no está activado: la beta es gratuita.','Payments are not active yet: the beta is free.'));return}
+ const url=urls[kind];if(!url){toast(L('No se pudo abrir la página de pago. Probá de nuevo en un momento.','The payment page could not be opened. Please try again in a moment.'));return}
  if(kind==='login'){track('login_start');location.assign(url);return}
  if(kind==='mp'){track('begin_checkout',{currency:'ARS',value:status.mercadoPago?.prices?.[plan]||0,items:[{item_id:plan,item_name:plan}]})}
  if(kind==='checkout'){track('begin_checkout',{currency:'EUR',value:PRICE_EUR[plan]||0,items:[{item_id:plan,item_name:plan}]});try{sessionStorage.setItem('cad2d-last-plan',plan)}catch(e){}}
@@ -151,7 +151,7 @@ function showPlans(reason,notice){
  const d=document.createElement('div');d.id='cadPlanDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
  const cur=status.plan,days=trialDays(),lastDay=finalTrialDay(cur,days);
  const head=(notice?'<p class="note">'+notice+'</p>':'')+(reason?'<p class="note">'+reason+L(' es parte del plan Pro.',' is part of the Pro plan.')+'</p>':'');
- const state=!enforce?'<p>'+L('Estás usando la <b>beta abierta</b>: todo está habilitado sin cargo.','You are using the <b>open beta</b>: everything is enabled for free.')+'</p>'
+ const state=!enforce?'<p>'+L('Tenés todas las herramientas habilitadas.','All tools are enabled.')+'</p>'
   :cur==='trial'?(lastDay
    ?'<p>'+L('Último día de la prueba PRO.','Final day of your PRO trial.')+'</p><p class="note">'+L('Después podés seguir dibujando con las funciones gratuitas o elegir un plan, como prefieras.','Afterwards you can keep drawing with the free features or choose a plan, whichever you prefer.')+'</p>'
    :'<p>'+L('Tu prueba PRO está activa. Disfrutá las herramientas sin interrupciones.','Your PRO trial is active. Enjoy the tools without interruption.')+'</p>')

@@ -1,0 +1,27 @@
+/* Páginas de descarga: misma estética que /portal/ */
+@font-face{font-family:Roboto;font-weight:100 900;font-display:swap;src:url(fonts/roboto-latin-wght-normal.woff2) format('woff2')}
+@font-face{font-family:'Roboto Mono';font-weight:100 700;font-display:swap;src:url(fonts/roboto-mono-latin-wght-normal.woff2) format('woff2')}
+:root{--bg:#1d1b1b;--panel:#202020;--line:#333131;--line2:#414040;--white:#f5f3f3;--muted:#dedada;--dim:#bdb8b8;--sans:'Roboto',Arial,sans-serif;--mono:'Roboto Mono',monospace;color-scheme:dark}
+html[data-theme=light]{--bg:#fff;--panel:#fff;--line:#e0e0e0;--line2:#c8c8c8;--white:#181717;--muted:#383535;--dim:#514c4c;color-scheme:light}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--white);font:300 18px/1.5 var(--sans);-webkit-font-smoothing:antialiased}[hidden]{display:none!important}a{color:inherit;text-decoration:none}h1,h2,h3,p{margin:0}
+main{max-width:1885px;margin:auto;padding:0 12px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:7px;min-height:60px;padding:10px 4px;background:var(--bg);line-height:1.2}
+.brand{display:inline-flex;align-items:center;gap:7px;margin-right:auto;padding:7px 11px;font-weight:700;font-size:17px;white-space:nowrap}
+.brand svg{width:24px;height:24px;flex:none;fill:none;stroke:#c7c7c7;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}html[data-theme=light] .brand svg{stroke:#555}
+nav{display:flex;gap:7px}nav a,#theme{display:inline-flex;align-items:center;gap:7px;min-height:36px;border:1px solid var(--line2);border-radius:5px;padding:7px 11px;background:transparent;color:var(--white);font:400 14px var(--sans);cursor:pointer;white-space:nowrap}nav a:hover,#theme:hover{border-color:var(--white)}
+nav a[aria-current=page]{background:#efeded;color:#171616;border-color:#efeded}html[data-theme=light] nav a[aria-current=page]{background:#252424;color:#fff;border-color:#252424}
+section{padding:clamp(40px,5vw,84px) 4.5% 80px;border-top:1px solid var(--line)}
+h1{font-size:clamp(38px,4.4vw,76px);line-height:1.05;font-weight:400;letter-spacing:-1.8px}
+.version{font:400 15px/1.5 var(--mono);color:var(--dim);margin-top:20px}.version+p{max-width:860px;margin-top:10px;color:var(--muted);font-size:clamp(18px,1.35vw,23px);line-height:1.65}
+.downloads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:36px}
+article{position:relative;display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--line2);border-radius:10px;padding:24px;background:var(--panel)}article.mine{border-color:var(--white);box-shadow:inset 0 0 0 1px var(--white)}
+article svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+h2{font-size:24px;font-weight:400;line-height:1.3;margin-top:18px}.sys{font-size:16px;color:var(--muted);margin-top:6px}.file{font:400 13px/1.6 var(--mono);color:var(--dim);margin:12px 0 26px;overflow-wrap:anywhere}
+.badge{position:absolute;top:24px;right:20px;font:500 13px/1 var(--mono);border:1px solid var(--line2);border-radius:99px;padding:7px 11px}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:auto;border:1px solid var(--line2);border-radius:6px;font-size:16px;font-weight:400}.cta:hover{border-color:var(--white)}
+.mine .cta{background:#efeded;color:#171616;border-color:#efeded}html[data-theme=light] .mine .cta{background:#252424;color:#fff;border-color:#252424}
+aside{max-width:860px;margin-top:36px;padding-top:18px;border-top:1px solid var(--line2);font-size:16px;line-height:1.6;color:var(--dim)}
+.links{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:26px;font-size:16px}.links a{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,button:focus-visible{outline:2px solid #48a3c6;outline-offset:3px}
+@media(max-width:1050px){.downloads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){header{flex-wrap:wrap}.brand{flex:1;padding:4px;font-size:16px}header nav{order:3;width:100%}nav a{flex:1;justify-content:center;min-height:42px}#theme{min-height:42px}#theme span{display:none}section{padding:38px 4% 56px}.downloads{grid-template-columns:1fr}}
