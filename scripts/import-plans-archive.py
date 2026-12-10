@@ -1,7 +1,7 @@
 """Download open-license architectural drawings, with provenance and local previews.
 Only original JPEG/PNG/WebP files; SVG originals require separate security review.
 No external hotlinks are published in the catalogue."""
-import hashlib, io, json, pathlib, re, time, urllib.parse, urllib.request
+import hashlib, io, json, os, pathlib, re, time, urllib.parse, urllib.request
 from html import unescape
 from PIL import Image, ImageStat
 ROOT=pathlib.Path("assets/plans-archive/v1")
@@ -14,10 +14,16 @@ MAX_NEW=100
 MAX_NEW_BYTES=140_000_000
 new_bytes=0
 cfg=json.loads(pathlib.Path("plans/archive-sources.json").read_text())
+if os.getenv("BLACKLINE_ARCHIVE_MODE")=="historic":
+    night=json.loads(pathlib.Path("plans/night-historical-sources.json").read_text())
+    cfg={"named":[],"searches":night["searches"],"collections":night["collections"]}
+    MAX_NEW=60
+    MAX_NEW_BYTES=80_000_000
 rows={x["id"]:x for x in json.loads(INDEX.read_text())} if INDEX.exists() else {}
 INITIAL_COUNT=len(rows)
 UA="BlacklinePlans/1.0 (https://blackline-cad.org/plans/; contacto@blackline-cad.org)"
 def get(url,limit=12000000):
+    time.sleep(.5)
     req=urllib.request.Request(url,headers={"User-Agent":UA})
     with urllib.request.urlopen(req,timeout=40) as res:
         if urllib.parse.urlparse(res.url).hostname not in {"commons.wikimedia.org","upload.wikimedia.org"}: raise ValueError("unexpected host")
