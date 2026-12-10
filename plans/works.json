@@ -190,7 +190,10 @@
       ],
       "prefixes": [
         "Villa Rotonda"
-      ]
+      ],
+      "date": "1566",
+      "dateType": "project",
+      "dateSource": "https://mediateca.palladiomuseum.org/palladio/opera.php?id=41"
     },
     {
       "id": "chartres",
@@ -889,7 +892,10 @@
         "Villa Savoye"
       ],
       "files": [],
-      "source": "https://whc.unesco.org/en/list/1321/"
+      "source": "https://whc.unesco.org/en/list/1321/",
+      "date": "1928–1931",
+      "dateType": "historical",
+      "dateSource": "https://www.fondationlecorbusier.fr/le-corbusier/oeuvres/architecture/realisations/"
     },
     {
       "id": "curutchet",
@@ -911,7 +917,10 @@
         "Curutchet House"
       ],
       "files": [],
-      "source": "https://whc.unesco.org/en/list/1321/"
+      "source": "https://whc.unesco.org/en/list/1321/",
+      "date": "1949",
+      "dateType": "project",
+      "dateSource": "https://www.fondationlecorbusier.fr/le-corbusier/oeuvres/architecture/realisations/"
     },
     {
       "id": "ronchamp",
@@ -933,7 +942,10 @@
         "Notre-Dame-du-Haut chapel"
       ],
       "files": [],
-      "source": "https://whc.unesco.org/en/list/1321/"
+      "source": "https://whc.unesco.org/en/list/1321/",
+      "date": "1950–1955",
+      "dateType": "historical",
+      "dateSource": "https://www.fondationlecorbusier.fr/le-corbusier/oeuvres/architecture/realisations/"
     },
     {
       "id": "unite-marseille",
@@ -955,7 +967,10 @@
         "Unité d'habitation, Marseille"
       ],
       "files": [],
-      "source": "https://whc.unesco.org/en/list/1321/"
+      "source": "https://whc.unesco.org/en/list/1321/",
+      "date": "1945–1952",
+      "dateType": "historical",
+      "dateSource": "https://www.fondationlecorbusier.fr/le-corbusier/oeuvres/architecture/realisations/"
     },
     {
       "id": "la-tourette",
@@ -977,7 +992,10 @@
         "Sainte-Marie de La Tourette"
       ],
       "files": [],
-      "source": "https://whc.unesco.org/en/list/1321/"
+      "source": "https://whc.unesco.org/en/list/1321/",
+      "date": "1953–1960",
+      "dateType": "historical",
+      "dateSource": "https://www.fondationlecorbusier.fr/le-corbusier/oeuvres/architecture/realisations/"
     },
     {
       "id": "cabanon",
@@ -999,7 +1017,10 @@
         "Le Corbusier's Cabanon"
       ],
       "files": [],
-      "source": "https://whc.unesco.org/en/list/1321/"
+      "source": "https://whc.unesco.org/en/list/1321/",
+      "date": "1951",
+      "dateType": "project",
+      "dateSource": "https://www.fondationlecorbusier.fr/le-corbusier/oeuvres/architecture/realisations/"
     },
     {
       "id": "chandigarh-capitol",
@@ -1044,7 +1065,10 @@
         "Weissenhof houses by Le Corbusier"
       ],
       "files": [],
-      "source": "https://whc.unesco.org/en/list/1321/"
+      "source": "https://whc.unesco.org/en/list/1321/",
+      "date": "1927",
+      "dateType": "historical",
+      "dateSource": "https://www.fondationlecorbusier.fr/le-corbusier/oeuvres/architecture/realisations/"
     },
     {
       "id": "cite-fruges",
@@ -1067,7 +1091,10 @@
         "Cité Frugès"
       ],
       "files": [],
-      "source": "https://whc.unesco.org/en/list/1321/"
+      "source": "https://whc.unesco.org/en/list/1321/",
+      "date": "1924–1926",
+      "dateType": "historical",
+      "dateSource": "https://www.fondationlecorbusier.fr/le-corbusier/oeuvres/architecture/realisations/"
     },
     {
       "id": "molitor",
@@ -1090,7 +1117,10 @@
         "Immeuble Molitor"
       ],
       "files": [],
-      "source": "https://whc.unesco.org/en/list/1321/"
+      "source": "https://whc.unesco.org/en/list/1321/",
+      "date": "1931–1934",
+      "dateType": "historical",
+      "dateSource": "https://www.fondationlecorbusier.fr/le-corbusier/oeuvres/architecture/realisations/"
     },
     {
       "id": "tokyo-western-art",
@@ -1112,7 +1142,10 @@
         "National Museum of Western Art"
       ],
       "files": [],
-      "source": "https://whc.unesco.org/en/list/1321/"
+      "source": "https://whc.unesco.org/en/list/1321/",
+      "date": "1955",
+      "dateType": "project",
+      "dateSource": "https://www.fondationlecorbusier.fr/le-corbusier/oeuvres/architecture/realisations/"
     },
     {
       "id": "firminy-culture",
@@ -1134,7 +1167,10 @@
         "Firminy House of Culture"
       ],
       "files": [],
-      "source": "https://whc.unesco.org/en/list/1321/"
+      "source": "https://whc.unesco.org/en/list/1321/",
+      "date": "1953–1965",
+      "dateType": "historical",
+      "dateSource": "https://www.fondationlecorbusier.fr/le-corbusier/oeuvres/architecture/realisations/"
     },
     {
       "id": "villa-la-roche",
@@ -1156,7 +1192,10 @@
         "Villa La Roche"
       ],
       "files": [],
-      "source": "https://whc.unesco.org/en/list/1321/"
+      "source": "https://whc.unesco.org/en/list/1321/",
+      "date": "1923–1925",
+      "dateType": "historical",
+      "dateSource": "https://www.fondationlecorbusier.fr/le-corbusier/oeuvres/architecture/realisations/"
     },
     {
       "id": "villa-pisani-montagnana",
@@ -1174,7 +1213,10 @@
       "aliases": [
         "Villa Pisani Montagnana"
       ],
-      "files": []
+      "files": [],
+      "date": "1552",
+      "dateType": "constructionStart",
+      "dateSource": "https://mediateca.palladiomuseum.org/palladio/opera.php?id=58"
     },
     {
       "id": "villa-pisani-bagnolo",
@@ -1192,7 +1234,10 @@
       "aliases": [
         "Villa Pisani Bagnolo"
       ],
-      "files": []
+      "files": [],
+      "date": "1542",
+      "dateType": "constructionStart",
+      "dateSource": "https://mediateca.palladiomuseum.org/palladio/opera.php?id=59"
     },
     {
       "id": "villa-emo",
@@ -1211,14 +1256,19 @@
       "files": [
         "commons-3872693",
         "commons-3872695"
-      ]
+      ],
+      "date": "c. 1558",
+      "dateType": "historical",
+      "dateSource": "https://mediateca.palladiomuseum.org/palladio/opera.php?id=50",
+      "noteEs": "Datación aproximada y discutida.",
+      "noteEn": "Approximate, debated dating."
     },
     {
       "id": "casa-cogollo",
       "es": "Casa Cogollo",
       "en": "Casa Cogollo",
       "authors": [
-        "Andrea Palladio"
+        "Andrea Palladio (atribución / attributed)"
       ],
       "period": "renaissance",
       "cat": "house",
@@ -1226,10 +1276,17 @@
       "prefixes": [
         "Casa Cogollo"
       ],
-      "aliases": [],
+      "aliases": [
+        "Andrea Palladio"
+      ],
       "files": [
         "commons-3774485"
-      ]
+      ],
+      "date": "1559–1562",
+      "dateType": "remodel",
+      "dateSource": "https://mediateca.palladiomuseum.org/palladio/opera.php?id=6",
+      "noteEs": "Atribución de la fachada discutida; no se conservan dibujos autógrafos.",
+      "noteEn": "Façade attribution is debated; no autograph drawings survive."
     },
     {
       "id": "san-carlo-quattro-fontane",
@@ -1304,7 +1361,10 @@
         "commons-40680709",
         "commons-625800",
         "commons-625802"
-      ]
+      ],
+      "date": "1784",
+      "dateType": "project",
+      "dateSource": "https://catalogue.bnf.fr/ark:/12148/cb12184825s"
     },
     {
       "id": "boullee-royal-library",
@@ -1340,7 +1400,10 @@
       "aliases": [],
       "files": [
         "commons-632516"
-      ]
+      ],
+      "date": "1781–1782",
+      "dateType": "project",
+      "dateSource": "https://gallica.bnf.fr/accueil/fr/html/etienne-louis-boullee-larchitecte-peintre"
     },
     {
       "id": "boullee-carrousel",
@@ -1380,7 +1443,10 @@
       "files": [
         "commons-117279154",
         "commons-2139285"
-      ]
+      ],
+      "date": "1775",
+      "dateType": "constructionStart",
+      "dateSource": "https://whc.unesco.org/en/list/203/"
     },
     {
       "id": "ferme-generale",
