@@ -350,7 +350,7 @@
   },
   "search:\"house\" \"cross section\" architecture": {
     "continuation": {
-      "gsroffset": 108,
+      "gsroffset": 120,
       "continue": "gsroffset||"
     },
     "done": false
@@ -373,14 +373,14 @@
   },
   "search:\"office building\" \"cross section\"": {
     "continuation": {
-      "gsroffset": 108,
+      "gsroffset": 120,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"church\" \"longitudinal section\"": {
     "continuation": {
-      "gsroffset": 108,
+      "gsroffset": 120,
       "continue": "gsroffset||"
     },
     "done": false
@@ -391,7 +391,7 @@
   },
   "search:\"house\" \"front elevation\" drawing": {
     "continuation": {
-      "gsroffset": 108,
+      "gsroffset": 120,
       "continue": "gsroffset||"
     },
     "done": false
@@ -536,7 +536,7 @@
   },
   "search:\"house\" \"floor plan\" filetype:pdf": {
     "continuation": {
-      "gsroffset": 24,
+      "gsroffset": 36,
       "continue": "gsroffset||"
     },
     "done": false
@@ -559,21 +559,21 @@
   },
   "search:\"modern house\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 24,
+      "gsroffset": 36,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"house plan\" \"bedroom\"": {
     "continuation": {
-      "gsroffset": 24,
+      "gsroffset": 36,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"house\" \"first floor plan\"": {
     "continuation": {
-      "gsroffset": 24,
+      "gsroffset": 36,
       "continue": "gsroffset||"
     },
     "done": false
@@ -624,6 +624,13 @@
     "done": true
   },
   "search:\"Indian temple\" \"ground plan\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"community center\" \"floor plan\"": {
     "continuation": {
       "gsroffset": 12,
       "continue": "gsroffset||"

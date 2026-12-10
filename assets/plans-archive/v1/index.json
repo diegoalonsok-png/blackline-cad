@@ -120,6 +120,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-105248110",
+    "name": "Augustus Pugin - Tribunal House, Glastonbury, Somerset, Wall Plan and Front Elevation - B1977.8.19 - Yale Center for British Art",
+    "en": "Augustus Pugin - Tribunal House, Glastonbury, Somerset, Wall Plan and Front Elevation - B1977.8.19 - Yale Center for British Art",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Augustus Pugin",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAugustus_Pugin_-_Tribunal_House%2C_Glastonbury%2C_Somerset%2C_Wall_Plan_and_Front_Elevation_-_B1977.8.19_-_Yale_Center_for_British_Art.jpg",
+    "preview": "/assets/plans-archive/v1/commons-105248110-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-105248110.jpg"
+    },
+    "sha256": "51e1edef7c656723b115e5afd31ab5f1651c57b9066dfc383d4d8ab408cd2913",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-10542223",
     "name": "Farnam Hall by architect Russell Sturgis",
     "en": "Farnam Hall by architect Russell Sturgis",
@@ -520,6 +540,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-113468648",
+    "name": "Colen Campbell - Unidentified Town House, Front Elevation - B1975.2.341 - Yale Center for British Art",
+    "en": "Colen Campbell - Unidentified Town House, Front Elevation - B1975.2.341 - Yale Center for British Art",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Colen Campbell",
+    "source": "https://commons.wikimedia.org/wiki/File%3AColen_Campbell_-_Unidentified_Town_House%2C_Front_Elevation_-_B1975.2.341_-_Yale_Center_for_British_Art.jpg",
+    "preview": "/assets/plans-archive/v1/commons-113468648-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-113468648.jpg"
+    },
+    "sha256": "fbfd6a89f9f23f8051dde46dc2eb76196cd73892d4cd5f38640302fe9f177628",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-113469771",
     "name": "Anonymous - Fortified House with Four Octagonal Courts, First Floor Plan - B1975.2.491 - Yale Center for British Art",
     "en": "Anonymous - Fortified House with Four Octagonal Courts, First Floor Plan - B1975.2.491 - Yale Center for British Art",
@@ -537,6 +577,26 @@
       "JPG": "/assets/plans-archive/v1/commons-113469771.jpg"
     },
     "sha256": "35dc3ec199a9926e3b60d5e6b010dab84d9530c693facb3af523455a2d2b1893",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-113470725",
+    "name": "Isaac Johnson - Earlham House, Front Elevation and Footprint - B1975.2.730 - Yale Center for British Art",
+    "en": "Isaac Johnson - Earlham House, Front Elevation and Footprint - B1975.2.730 - Yale Center for British Art",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Isaac Johnson",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIsaac_Johnson_-_Earlham_House%2C_Front_Elevation_and_Footprint_-_B1975.2.730_-_Yale_Center_for_British_Art.jpg",
+    "preview": "/assets/plans-archive/v1/commons-113470725-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-113470725.jpg"
+    },
+    "sha256": "0db9294b8c941f427fc86191dcfdbeca4236f1dee90da6c1175379125ec6a17d",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -4540,6 +4600,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-188561745",
+    "name": "Arthur E. McClary House, London, Ontario, front elevation, signed Moore, Henry, and Munro, c1909",
+    "en": "Arthur E. McClary House, London, Ontario, front elevation, signed Moore, Henry, and Munro, c1909",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "John Mackenzie Moore (d. 1930), Fred Henry (d. 1929), and John Vicar Munro (d. 1936)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AArthur_E._McClary_House%2C_London%2C_Ontario%2C_front_elevation%2C_signed_Moore%2C_Henry%2C_and_Munro%2C_c1909.jpg",
+    "preview": "/assets/plans-archive/v1/commons-188561745-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-188561745.jpg"
+    },
+    "sha256": "839fab226385c7d367b49e3d58efd9fea394c528ca7b7d78706a50afd0b06e25",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-188561996",
     "name": "Charles E. Keene House, London, Ontario, front elevation (blueprint), signed Moore and Munro, 1912-1913",
     "en": "Charles E. Keene House, London, Ontario, front elevation (blueprint), signed Moore and Munro, 1912-1913",
@@ -8300,6 +8380,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-4245290",
+    "name": "Ed. Cuypers house Marnixstraat \"De Opmerker\", Marnixstraat 396, 6 June 1885, Amsterdam",
+    "en": "Ed. Cuypers house Marnixstraat \"De Opmerker\", Marnixstraat 396, 6 June 1885, Amsterdam",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Eduard Cuypers (1859-1927)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AEd._Cuypers_house_Marnixstraat_%22De_Opmerker%22%2C_Marnixstraat_396%2C_6_June_1885%2C_Amsterdam.jpg",
+    "preview": "/assets/plans-archive/v1/commons-4245290-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-4245290.jpg"
+    },
+    "sha256": "285543306e8b2474b597958ad5aae8deaaa0be83624cccc004f63bf207b228bd",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-42472702",
     "name": "Opelturm Zeichnung",
     "en": "Opelturm Zeichnung",
@@ -9017,6 +9117,26 @@
       "JPG": "/assets/plans-archive/v1/commons-48760163.jpg"
     },
     "sha256": "60c8070798e6f880d591df865e3c1a3a9c77e4f87e5a9861e3e2244102996c11",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-498531",
+    "name": "Millingen H. Eirene section",
+    "en": "Millingen H. Eirene section",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMillingen_H._Eirene_section.jpg",
+    "preview": "/assets/plans-archive/v1/commons-498531-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-498531.jpg"
+    },
+    "sha256": "24abf4bca68e615d2e49e4836aa467504d5e220d35dd9e05a44d57382117c10d",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -11457,6 +11577,46 @@
       "TIF": "/assets/plans-archive/v1/commons-67177984.tif"
     },
     "sha256": "da65fef902c204f7b16ff41e12fe5a8d7f8e2f501f39f113f6db41fb721aad22",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-67384928",
+    "name": "Knox County Court House, at Knoxville, Tenn.- Cross section and longitudinal section - plate 36 LCCN2003654655",
+    "en": "Knox County Court House, at Knoxville, Tenn.- Cross section and longitudinal section - plate 36 LCCN2003654655",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Miscellaneous Items in High Demand, PPOC, Library of Congress",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKnox_County_Court_House%2C_at_Knoxville%2C_Tenn.-_Cross_section_and_longitudinal_section_-_plate_36_LCCN2003654655.jpg",
+    "preview": "/assets/plans-archive/v1/commons-67384928-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-67384928.jpg"
+    },
+    "sha256": "0d2d04dad392a433d2c703c36ec0198207ebaf536c8948542e43e7fe683e715e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-67384937",
+    "name": "Knox County Court House, at Knoxville, Tenn.- Cross section and longitudinal section - plate 36 LCCN2003654655",
+    "en": "Knox County Court House, at Knoxville, Tenn.- Cross section and longitudinal section - plate 36 LCCN2003654655",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Miscellaneous Items in High Demand, PPOC, Library of Congress",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKnox_County_Court_House%2C_at_Knoxville%2C_Tenn.-_Cross_section_and_longitudinal_section_-_plate_36_LCCN2003654655.tif",
+    "preview": "/assets/plans-archive/v1/commons-67384937-preview.jpg",
+    "files": {
+      "TIF": "/assets/plans-archive/v1/commons-67384937.tif"
+    },
+    "sha256": "fd56fbb3000a3d763b85f2c2d2ddecd2b8d801646990712227fe45cdfba8793a",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
