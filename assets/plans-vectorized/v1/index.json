@@ -70,5 +70,163 @@
     "credit": "Autor no documentado; referencia duplicada en captura de Pinterest / Author not documented; duplicate Pinterest screenshot omitted",
     "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
     "note": "Escala aproximada, no apto para ejecución sin cotejo / Approximate scale, verify dimensions before use"
+  },
+  {
+    "id": "trace-20261210-05",
+    "name": "Vivienda de 140 m² en lote 10 × 20 m · tres dormitorios y patios",
+    "en": "140 m² house on 10 × 20 m lot · three bedrooms and courtyards",
+    "cat": "house",
+    "scheme": "Patio interior",
+    "dorms": 3,
+    "area": 140,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261210-05.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261210-05.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261210-05.svg"
+    },
+    "credit": "Autor no documentado / Author not documented",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Escala gráfica 5 m y lote 10 × 20 m; superficie 140 m² declarada en la imagen · redibujo simplificado, verificar dimensiones",
+    "scaleReference": "visible reference",
+    "partial": false
+  },
+  {
+    "id": "trace-20261210-06",
+    "name": "Estudio abierto con cocina, estar, vestidor y baño zonificado",
+    "en": "Open-plan studio with kitchen, lounge, dressing area and zoned bath",
+    "cat": "apartment",
+    "scheme": "Planta abierta",
+    "dorms": 1,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261210-06.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261210-06.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261210-06.svg"
+    },
+    "credit": "Henry Design · octubre 2024 (crédito visible)",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Escala aproximada por mobiliario · verificar dimensiones",
+    "scaleReference": "approximate",
+    "partial": false
+  },
+  {
+    "id": "trace-20261210-07",
+    "name": "Sector de dormitorios y baño compartido junto a jardín · fragmento",
+    "en": "Bedroom wing and shared bath beside garden · partial plan",
+    "cat": "bedroom",
+    "scheme": "Sector de dormitorios",
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261210-07.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261210-07.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261210-07.svg"
+    },
+    "credit": "Autor no documentado / Author not documented",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Fragmento de planta, no representa vivienda completa · Escala aproximada por mobiliario · verificar dimensiones",
+    "scaleReference": "approximate",
+    "partial": true
+  },
+  {
+    "id": "trace-20261210-08",
+    "name": "Dormitorio principal con baño, vestidor y escritorio · planta acotada",
+    "en": "Primary suite with bath, wardrobe and desk · dimensioned plan",
+    "cat": "bedroom",
+    "scheme": "Suite",
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261210-08.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261210-08.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261210-08.svg"
+    },
+    "credit": "Autor no documentado / Author not documented",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Calibrada con cota horizontal 1850 mm; comprobar otras cotas · redibujo simplificado, verificar dimensiones",
+    "scaleReference": "visible reference",
+    "partial": false
+  },
+  {
+    "id": "trace-20261210-09",
+    "name": "Vivienda de dos pabellones privados y estar central con terrazas",
+    "en": "Two private wings with central living and terraces",
+    "cat": "house",
+    "scheme": "Dos pabellones",
+    "dorms": 2,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261210-09.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261210-09.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261210-09.svg"
+    },
+    "credit": "Autor no documentado / Author not documented",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Escala aproximada por mobiliario · verificar dimensiones",
+    "scaleReference": "approximate",
+    "partial": false
+  },
+  {
+    "id": "trace-20261210-10",
+    "name": "Suite con vestidor en L, baño con ducha y balcón · planta acotada",
+    "en": "Suite with L-shaped walk-in closet, shower bath and balcony · dimensioned plan",
+    "cat": "bedroom",
+    "scheme": "Suite",
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261210-10.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261210-10.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261210-10.svg"
+    },
+    "credit": "kelas drafter / kelasdrafter (crédito visible en captura)",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Calibrada con cota horizontal 1850 mm; verificar otras cotas · redibujo simplificado, verificar dimensiones",
+    "scaleReference": "visible reference",
+    "partial": false
+  },
+  {
+    "id": "trace-20261210-11",
+    "name": "Casa lineal de tres dormitorios con dos terrazas y salón central",
+    "en": "Linear three-bedroom house with two decks and central living room",
+    "cat": "house",
+    "scheme": "Lineal",
+    "dorms": 3,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261210-11.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261210-11.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261210-11.svg"
+    },
+    "credit": "Autor no documentado / Author not documented",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Escala aproximada por mobiliario · verificar dimensiones",
+    "scaleReference": "approximate",
+    "partial": false
+  },
+  {
+    "id": "trace-20261210-12",
+    "name": "Vivienda longitudinal de dos dormitorios y galería perimetral",
+    "en": "Long two-bedroom house with perimeter gallery",
+    "cat": "house",
+    "scheme": "Lineal",
+    "dorms": 2,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261210-12.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261210-12.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261210-12.svg"
+    },
+    "credit": "Autor no documentado / Author not documented",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Calibrada con escala gráfica 10 m; lámina pequeña, geometría simplificada · redibujo simplificado, verificar dimensiones",
+    "scaleReference": "visible reference",
+    "partial": false
   }
 ]
