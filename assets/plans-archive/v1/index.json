@@ -1220,6 +1220,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-116582605",
+    "name": "Plan of three story House of the Lion (VI ins occid 19-26) Pompeii Overbeck-Mau 1884",
+    "en": "Plan of three story House of the Lion (VI ins occid 19-26) Pompeii Overbeck-Mau 1884",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Johannes Overbeck and August Mau (1884)",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_three_story_House_of_the_Lion_%28VI_ins_occid_19-26%29_Pompeii_Overbeck-Mau_1884.png",
+    "preview": "/assets/plans-archive/v1/commons-116582605-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-116582605.png"
+    },
+    "sha256": "6f9504234e9b7d7e9584ce33cfd1d15278f9e9864aaadd24262a1854c97345f3",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-116818147",
     "name": "Milam Residence cross section architectural plan",
     "en": "Milam Residence cross section architectural plan",
@@ -2017,6 +2037,26 @@
       "PNG": "/assets/plans-archive/v1/commons-129490066.png"
     },
     "sha256": "afd952770ed51c70761733fb93295ff7d2a9cec566a64d378039b6d1df1b81b4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-131416101",
+    "name": "Malabry Court Chicago ground floor plan",
+    "en": "Malabry Court Chicago ground floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: Philip B. Maher",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMalabry_Court_Chicago_ground_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-131416101-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-131416101.png"
+    },
+    "sha256": "d5d46fffd7a1f3c84896f5c475e81668649643b3490859ed7539ec0787ece4cf",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -4437,6 +4477,26 @@
       "PNG": "/assets/plans-archive/v1/commons-183419467.png"
     },
     "sha256": "17e0fb7dd96b2d2853a0e77394bac89100d31365503ed3c503fec2feb54dedba",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-18466542",
+    "name": "Twin pyramid complex plan",
+    "en": "Twin pyramid complex plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Simon Burchell",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATwin_pyramid_complex_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-18466542-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-18466542.png"
+    },
+    "sha256": "3564a6fa2153f9067bae04ee0408d9b1537b5b9057e85191a55f885784d864a2",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -11777,6 +11837,66 @@
       "JPG": "/assets/plans-archive/v1/commons-67845158.jpg"
     },
     "sha256": "212227e77aaaccec00fc22d79e40beb3cf9d068c4807f469af8611a2c7af8a0d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-68000638",
+    "name": "Row house for the Misses Buford (or Beauford), 2134 Leroy Place, N.W., Washington, D.C. 1st floor plan LCCN2013650381",
+    "en": "Row house for the Misses Buford (or Beauford), 2134 Leroy Place, N.W., Washington, D.C. 1st floor plan LCCN2013650381",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Waggaman, Clarke, 1877-1919, architect",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARow_house_for_the_Misses_Buford_%28or_Beauford%29%2C_2134_Leroy_Place%2C_N.W.%2C_Washington%2C_D.C._1st_floor_plan_LCCN2013650381.jpg",
+    "preview": "/assets/plans-archive/v1/commons-68000638-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-68000638.jpg"
+    },
+    "sha256": "1810201fa7da233a3fa86eaf0d4d23ea966d1dbf6517e60013ab0f863fa80cca",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-68000655",
+    "name": "Row house for the Misses Buford (or Beauford), 2134 Leroy Place, N.W., Washington, D.C. 2nd floor plan LCCN2013650382",
+    "en": "Row house for the Misses Buford (or Beauford), 2134 Leroy Place, N.W., Washington, D.C. 2nd floor plan LCCN2013650382",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Waggaman, Clarke, 1877-1919, architect",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARow_house_for_the_Misses_Buford_%28or_Beauford%29%2C_2134_Leroy_Place%2C_N.W.%2C_Washington%2C_D.C._2nd_floor_plan_LCCN2013650382.jpg",
+    "preview": "/assets/plans-archive/v1/commons-68000655-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-68000655.jpg"
+    },
+    "sha256": "ff39d980d3f735863d574bfb763cad64b8a458eb85cc497b27108a1061acceea",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-68000663",
+    "name": "Row house for the Misses Buford (or Beauford), 2134 Leroy Place, N.W., Washington, D.C. 3d floor plan LCCN2013650383",
+    "en": "Row house for the Misses Buford (or Beauford), 2134 Leroy Place, N.W., Washington, D.C. 3d floor plan LCCN2013650383",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Waggaman, Clarke, 1877-1919, architect",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARow_house_for_the_Misses_Buford_%28or_Beauford%29%2C_2134_Leroy_Place%2C_N.W.%2C_Washington%2C_D.C._3d_floor_plan_LCCN2013650383.jpg",
+    "preview": "/assets/plans-archive/v1/commons-68000663-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-68000663.jpg"
+    },
+    "sha256": "421eda2def648f3d03dee7f8483aae18bfe77e0f66ce1fe5ba27536f23298151",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {

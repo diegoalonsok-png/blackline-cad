@@ -596,21 +596,21 @@
   },
   "search:\"Alhambra\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 12,
+      "gsroffset": 24,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"Alhambra\" \"section\" drawing": {
     "continuation": {
-      "gsroffset": 12,
+      "gsroffset": 24,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"mosque\" \"ground plan\"": {
     "continuation": {
-      "gsroffset": 12,
+      "gsroffset": 24,
       "continue": "gsroffset||"
     },
     "done": false
@@ -624,13 +624,24 @@
     "done": true
   },
   "search:\"Indian temple\" \"ground plan\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"community center\" \"floor plan\"": {
     "continuation": {
       "gsroffset": 12,
       "continue": "gsroffset||"
     },
     "done": false
   },
-  "search:\"community center\" \"floor plan\"": {
+  "search:\"Mayan temple\" \"plan\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"row house\" \"floor plan\"": {
     "continuation": {
       "gsroffset": 12,
       "continue": "gsroffset||"
