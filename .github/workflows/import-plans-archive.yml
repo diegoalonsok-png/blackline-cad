@@ -38,5 +38,11 @@ jobs:
           git add assets/plans-archive/v1
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Import original architectural archival drawings"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          # Other CAD and archive updates may advance main during an import.
+          # Never force-push: rebase and retry only on a clean reconciliation.
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main || exit 1
+            if git push origin HEAD:main; then exit 0; fi
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            sleep $((attempt * 5))
+          done
