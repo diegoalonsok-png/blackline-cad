@@ -332,6 +332,249 @@
       "unknown",
       "library",
       "sheet"
+    ],
+    [
+      "Ground Plan of the Parthenon DGRG.png",
+      "Partenón · planta histórica",
+      "Parthenon · historical ground plan",
+      "Ictino y Calícrates",
+      "greek",
+      "temple",
+      "floor"
+    ],
+    [
+      "Ground plan of the Earlier and Later Parthenon.jpg",
+      "Partenón · comparación de plantas",
+      "Parthenon · comparative plans",
+      "Ictino y Calícrates",
+      "greek",
+      "temple",
+      "floor"
+    ],
+    [
+      "A plan of the Acropolis - Stuart James & Revett Nicholas - 1787.jpg",
+      "Acrópolis de Atenas · planta general",
+      "Acropolis of Athens · site plan",
+      "",
+      "greek",
+      "monument",
+      "floor"
+    ],
+    [
+      "Pantheon Cross section edited.jpg",
+      "Panteón · sección transversal",
+      "Pantheon · cross section",
+      "",
+      "roman",
+      "temple",
+      "section"
+    ],
+    [
+      "Plan Rome- Pantheon.png",
+      "Panteón de Roma · planta",
+      "Pantheon of Rome · plan",
+      "",
+      "roman",
+      "temple",
+      "floor"
+    ],
+    [
+      "Plan.eglise.Jacobins.Toulouse.png",
+      "Iglesia de los Jacobinos de Toulouse · planta",
+      "Church of the Jacobins · floor plan",
+      "",
+      "gothic",
+      "religious",
+      "floor"
+    ],
+    [
+      "Cathedral-plan-blue01.jpg",
+      "Chartres · planta general",
+      "Chartres Cathedral · floor plan",
+      "",
+      "gothic",
+      "religious",
+      "floor"
+    ],
+    [
+      "Plan de la cathédrale Notre-Dame de Chartres.org.jpg",
+      "Chartres · planta",
+      "Chartres Cathedral · plan",
+      "",
+      "gothic",
+      "religious",
+      "floor"
+    ],
+    [
+      "Plan.porte.de.la.Vierge.cathedrale.Paris.png",
+      "Notre-Dame de París · detalle de portada",
+      "Notre-Dame Paris · portal detail",
+      "",
+      "gothic",
+      "religious",
+      "detail"
+    ],
+    [
+      "Christopher Wren, Saint Paul's Cathedral, London (plan and section).JPG",
+      "Catedral de San Pablo · planta y corte",
+      "St Paul's Cathedral · plan and section",
+      "Christopher Wren",
+      "baroque",
+      "religious",
+      "sheet"
+    ],
+    [
+      "Sheet with Bramante's first plans.jpg",
+      "Basílica de San Pedro · proyecto de Bramante",
+      "St Peter's Basilica · Bramante plan",
+      "Donato Bramante",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "StPetersplan OttoLeuger1904rotated.jpg",
+      "Basílica de San Pedro · planta",
+      "St Peter's Basilica · plan",
+      "",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "Villa Saraceno - plan Quattro Libri.jpg",
+      "Villa Saraceno · planta y fachada",
+      "Villa Saraceno · plan and elevation",
+      "Andrea Palladio",
+      "renaissance",
+      "house",
+      "sheet"
+    ],
+    [
+      "Progetto per Villa Almerico Capra, 1570 - Archivio Accademia delle Scienze Torino, Millon 64 05 093.jpg",
+      "Villa Rotonda · planta y alzado",
+      "Villa Rotonda · plan and elevation",
+      "Andrea Palladio",
+      "renaissance",
+      "house",
+      "sheet"
+    ],
+    [
+      "Pianta Progetto Andrea Palladio.jpg",
+      "Villa Gazzotti · planta de proyecto",
+      "Villa Gazzotti · design plan",
+      "Andrea Palladio",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "Villa Gazzotti - plan Bertotti Scamozzi.jpg",
+      "Villa Gazzotti · levantamiento",
+      "Villa Gazzotti · measured plan",
+      "Andrea Palladio",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "Plan by Palladio of Villa Badoer.jpg",
+      "Villa Badoer · planta",
+      "Villa Badoer · floor plan",
+      "Andrea Palladio",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "Villa Maser plan.jpg",
+      "Villa Barbaro · planta",
+      "Villa Barbaro · floor plan",
+      "Andrea Palladio",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "Villa Forni Cerato - plan et façade Bertotti Scamozzi.jpg",
+      "Villa Forni Cerato · planta y fachada",
+      "Villa Forni Cerato · plan and elevation",
+      "Andrea Palladio (atribución)",
+      "renaissance",
+      "house",
+      "sheet"
+    ],
+    [
+      "Villa Farnese plan 1720 par Daviler.jpg",
+      "Villa Farnese de Caprarola · planta",
+      "Villa Farnese · plan",
+      "",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "Hospital plan Wellcome L0023833.jpg",
+      "Hospital histórico · planta de pabellones",
+      "Historic hospital · ward plan",
+      "",
+      "unknown",
+      "hospital",
+      "floor"
+    ],
+    [
+      "Plymouth Asylum - floor plan.png",
+      "Hospital Moorhaven · planta",
+      "Moorhaven Hospital · plan",
+      "",
+      "nineteenth",
+      "hospital",
+      "floor"
+    ],
+    [
+      "Hospital; ground floor plan of Addenbrookes Hospital. Wellcome L0000314.jpg",
+      "Hospital Addenbrooke · planta baja",
+      "Addenbrooke's Hospital · ground floor",
+      "",
+      "unknown",
+      "hospital",
+      "floor"
+    ],
+    [
+      "Ground floor plan of the London Hospital. Wellcome L0000313.jpg",
+      "London Hospital · planta baja",
+      "London Hospital · ground floor",
+      "",
+      "unknown",
+      "hospital",
+      "floor"
+    ],
+    [
+      "Ewelme Hospital, Oxford; architectural details and floor pla Wellcome V0012644.jpg",
+      "Hospital Ewelme · planta y detalles",
+      "Ewelme Hospital · plan and details",
+      "",
+      "unknown",
+      "hospital",
+      "sheet"
+    ],
+    [
+      "Floor plan Municipal Hospital in Fajardo, Puerto Rico (1920) - illustration - page 154.jpg",
+      "Hospital municipal de Fajardo · planta histórica",
+      "Fajardo Municipal Hospital · historical plan",
+      "",
+      "modern",
+      "hospital",
+      "floor"
+    ],
+    [
+      "MiesMaison1923.png",
+      "Casa de campo en ladrillo · proyecto de 1923",
+      "Brick Country House · 1923 design",
+      "Ludwig Mies van der Rohe",
+      "modern",
+      "house",
+      "floor"
     ]
   ],
   "collections": [
@@ -424,6 +667,36 @@
       "unknown",
       "other",
       "sheet"
+    ],
+    [
+      "Floor plans of Parthenon",
+      "greek",
+      "temple",
+      "floor"
+    ],
+    [
+      "Plans of the Pantheon (Rome)",
+      "roman",
+      "temple",
+      "sheet"
+    ],
+    [
+      "Plans of Cathédrale Notre-Dame de Chartres by Viollet-le-Duc",
+      "gothic",
+      "religious",
+      "sheet"
+    ],
+    [
+      "Plans of Villa Saraceno",
+      "renaissance",
+      "house",
+      "sheet"
+    ],
+    [
+      "Plans of Villa Gazzotti",
+      "renaissance",
+      "house",
+      "floor"
     ]
   ]
 }
