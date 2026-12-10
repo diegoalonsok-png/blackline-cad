@@ -136,7 +136,7 @@ const CADSEC=x=>{if(x.block)return ['9'+{bathroom:'7',kitchen:'8',bedroom:'9'}[x
 function sectionOf(x){
  if(order==='type')return [String(Object.keys(cats).indexOf(x.cat)).padStart(2,'0')+(x.block?'b':''),(cats[x.cat]||cats.other)[lang==='es'?0:1]+(x.block?' · '+T('bloques CAD','CAD blocks'):'')];
  if(order==='drawing'&&x.block)return ['8',T('Bloques CAD','CAD blocks')];if(order==='drawing'){const k=x.drawing||'floor';return [String(Object.keys(drawings).indexOf(k)),drawings[k][lang==='es'?0:1]]}
- if(x.kind==='image')return ['98referencias',T('Referencias gráficas · viviendas','Graphic references · houses')];
+ if(x.kind==='image'&&/^aporte-\d{8}-\d{2,4}$/.test(x.id))return ['98referencias',T('Referencias gráficas · viviendas','Graphic references · houses')];
  if(x.kind!=='historic')return CADSEC(x);
  if(order==='century')return x.century?[String(x.century<0?0:x.century+10),centuryName(x.century)]:NODATE();
  if(order==='author'){const p=peopleFor(x);return p.length?['1'+norm(authorKey(p[0])),authorKey(p[0])]:['99z',T('Autor sin documentar','Unattributed')]}
