@@ -603,6 +603,7 @@ body:has(.app.bl-light) #cad3dLab .cad3dFileMenu button:not(:disabled):is(:hover
  margin:0 7px 0 2px!important;
  white-space:nowrap!important;
 }
+#cad3dLab .camera3DBar button.cad3dRenderSketchLaunch{display:none!important}
 #cad3dLab .camera3DBar button.cad3dRenderSketchLaunch,
 #cad3dLab .cad3dBar button.btn,
 #cad3dLab .cad3dProfileTools button.btn,
@@ -3926,6 +3927,7 @@ function cad3dEnableMovableToolbars(){
   relayout(){refresh();}};
 }
 
+var cad3dOpaqueGlass=(()=>{try{return localStorage.getItem('blackline-cad3d-white-glass')==='opaque'}catch(e){return false}})();
 var cad3dNavigationTool='select',cad3dBIMCompass=false;
 
 function cad3dApprovedStyleCube(mode){
@@ -3972,7 +3974,7 @@ function cad3dCompact3DBar(){
   '<strong>NAVEGACIÓN</strong>'+tools.map(function(t){return b('nav-tool',t[0],t[1],t[2]);}).join('')+
   '<button type="button" class="cad3dQuickTool cad3dGiroLaunch" data-giro-open aria-expanded="false" aria-pressed="false" aria-controls="cad3dGiroPalette" title="Mostrar u ocultar la paleta Girar">⟳ Girar ▾</button></div>'+
   '<div class="cad3dStyleToolbar" role="toolbar" aria-label="Estilos visuales del modelo">'+
-  '<strong>ESTILOS</strong>'+styles.map(function(t){return b('quick-style',t[0],t[1],cad3dApprovedStyleCube(t[0]));}).join('')+'</div>'+
+  '<strong>ESTILOS</strong>'+styles.map(function(t){return b('quick-style',t[0],t[1],cad3dApprovedStyleCube(t[0]));}).join('')+'<button type="button" class="cad3dQuickTool cad3dGlassToggle" data-glass-toggle aria-pressed="'+String(!cad3dOpaqueGlass)+'" title="Vidrios en estilos blancos: transparentes u opacos" aria-label="Vidrios transparentes u opacos"><svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><rect x="9" y="7" width="30" height="34" fill="#9ccbe8" fill-opacity=".45" stroke="#e9f3f9" stroke-width="2.4"/><path d="M24 7v34M9 24h30" stroke="#e9f3f9" stroke-width="2"/><path d="M14 19l7-7M27 34l7-7" stroke="#fff" stroke-width="1.6" opacity=".8"/></svg></button>'+'</div>'+
   '<div class="cad3dQuickViews" role="toolbar" aria-label="Vistas, brújula BIM y tema del visor">'+
   '<strong>VISTAS</strong>'+views.map(function(key){return b('quick-view',key,key.toUpperCase(),key.toUpperCase());}).join('')+
   b('quick-view','iso','Isométrica','ISO')+b('quick-view','bim','Brújula BIM · alternar','N/E')+
@@ -4009,6 +4011,10 @@ function cad3dBindCompactBars(){
    else root.querySelector('.view canvas')?.focus({preventScroll:true});
    text(kind==='select'?'Seleccionar: clic sobre una cara del objeto 3D · Shift + clic selección múltiple':kind==='pan'||kind==='hand'?'Mover vista: arrastrá sobre el dibujo':'Girar vista: arrastrá sobre el dibujo');return;
   }
+  var glassToggle=e.target.closest('[data-glass-toggle]');
+  if(glassToggle){cad3dOpaqueGlass=!cad3dOpaqueGlass;try{localStorage.setItem('blackline-cad3d-white-glass',cad3dOpaqueGlass?'opaque':'clear')}catch(_){}
+   glassToggle.setAttribute('aria-pressed',String(!cad3dOpaqueGlass));applyRenderStyle();if(renderer)renderer.shadowMap.needsUpdate=true;
+   text(cad3dOpaqueGlass?'Vidrios opacos en los estilos blancos (Maqueta con sol, White + Shadows, Maqueta blanca)':'Vidrios transparentes en los estilos blancos');return;}
   if(style){
    var mode=style.dataset.quickStyle;
    if(mode==='materials'){cad3dShowMaterials();cad3dSyncCompactBars();return;}
@@ -11409,6 +11415,8 @@ function applyRenderStyle(){
   // Hidden-line mode uses an invisible depth prepass for proper edge occlusion.
   mat.depthWrite=plainLines?renderStyle==='hidden'&&!glass&&!cutout:
    !glass&&renderStyle!=='xray'&&(cutout||original.depthWrite);
+  // Estilos blancos: el usuario elige vidrios transparentes u opacos (maqueta de cartón).
+  if(glass&&whiteModel&&!plainLines){if(cad3dOpaqueGlass){mat.color.setHex(0xe6e9eb);mat.transparent=false;mat.opacity=1;mat.depthWrite=true;}else{mat.color.setHex(0xcfe0ea);mat.opacity=.32;}}
   // Only the untextured generic CAD finish receives the legacy realistic-style preset.
   // Glass, textured materials and explicit physical finishes retain their authored values.
   var genericFinish=!glass&&!cutout&&!mat.map&&!mat.roughnessMap&&!mat.metalnessMap&&original.roughness===.8&&original.metalness===.04;
