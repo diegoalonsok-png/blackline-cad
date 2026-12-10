@@ -1,0 +1,23 @@
+name: Atlas · descubrir por obra
+on:
+  workflow_dispatch:
+  push:
+    branches: [atlas-mundial]
+    paths: ['scripts/atlas/discover2.py']
+permissions:
+  contents: write
+concurrency: {group: atlas-discover2, cancel-in-progress: true}
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: scripts/atlas}
+      - run: python3 scripts/atlas/discover2.py
+      - name: Publicar metadatos en la rama de datos
+        run: |
+          cd out && ls -la && gzip -9 *.json
+          git init -q -b atlas-data2 && git config user.name 'blackline-archive[bot]' && git config user.email 'blackline-archive[bot]@users.noreply.github.com'
+          git add . && git commit -qm 'Atlas: metadatos descubiertos'
+          git -c http.extraheader="AUTHORIZATION: basic $(echo -n x-access-token:${{ github.token }} | base64 -w0)" push -qf https://github.com/${{ github.repository }} atlas-data2
