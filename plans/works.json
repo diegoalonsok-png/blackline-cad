@@ -1135,6 +1135,28 @@
       ],
       "files": [],
       "source": "https://whc.unesco.org/en/list/1321/"
+    },
+    {
+      "id": "villa-la-roche",
+      "es": "Villa La Roche",
+      "en": "Villa La Roche",
+      "place": "París, Francia",
+      "period": "modern",
+      "cat": "house",
+      "authors": [
+        "Le Corbusier",
+        "Pierre Jeanneret"
+      ],
+      "aliases": [
+        "LeCorbusier",
+        "Charles-Édouard Jeanneret",
+        "Corbusier"
+      ],
+      "prefixes": [
+        "Villa La Roche"
+      ],
+      "files": [],
+      "source": "https://whc.unesco.org/en/list/1321/"
     }
   ],
   "editorial": {
