@@ -81,4 +81,5 @@ function main() {
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
   console.log('\n' + index.length + ' tipologías');
 }
-main();
+module.exports = { drawing, SCHEME };
+if (require.main === module) main();

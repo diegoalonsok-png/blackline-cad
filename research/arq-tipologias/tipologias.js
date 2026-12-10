@@ -109,7 +109,7 @@ function schemeL(p) {
   windows.push({ room: 'living', side: 'S', width: Math.min(2.6, Wl * 0.5), at: 'end' });
   windows.push({ room: 'living', side: 'N', width: Math.min(3.0, Wl - 1.2), at: 'end' });
   windows.push({ room: 'living', side: 'E', width: Math.min(1.8, Ds - 1.4) });
-  for (const q of col) windows.push({ room: q.id, side: 'W', width: q.type === 'dorm' || q.type === 'estudio' ? 1.5 : q.type === 'kitchen' ? 1.2 : 0.6 });
+  for (const q of col) windows.push({ room: q.id, side: 'W', width: q.type === 'dorm' || q.type === 'estudio' ? 1.5 : q.type === 'kitchen' ? 1.2 : 0.6, ...(q.type === 'bath' ? { at: 'end', margin: 0.15 } : {}) });
   windows.push({ room: col[col.length - 1].id, side: 'N', width: 1.4 });
   windows.push({ room: 'hall', side: 'N', width: 0.6 });
   return { rooms, doors, windows, passages, W, D, patio: [r3(Wc + c), Ds, W, D] };
@@ -128,7 +128,7 @@ function schemeH(p) {
   passages.push({ a: 'hallA', b: 'living', width: 1.0, at: 'end' }, { a: 'hallB', b: 'living', width: 1.0, at: 'end' });
   const stack = (list, x0, x1, hall, side) => { let y = 0; list.forEach((q, i) => { rooms.push({ id: q.id, type: q.type, x0, y0: r3(y), x1, y1: i === list.length - 1 ? D : r3(y + q.d), main: q.main }); y += q.d;
     if (q.type === 'suite') doors.push({ a: q.id, b: q.suiteOf, width: 0.7, at: 'start', into: q.id }); else doors.push({ a: q.id, b: hall, width: q.type === 'dorm' || q.type === 'estudio' ? 0.8 : 0.7, at: 'start', into: q.id });
-    windows.push({ room: q.id, side, width: q.type === 'dorm' || q.type === 'estudio' ? 1.5 : 0.6 }); }); };
+    windows.push({ room: q.id, side, width: q.type === 'dorm' || q.type === 'estudio' ? 1.5 : 0.6, ...(q.type === 'bath' ? { at: 'start', margin: 0.15 } : {}) }); }); };
   stack(left, 0, Wa, 'hallA', 'W'); stack(right, r3(xc1 + c), W, 'hallB', 'E');
   doors.push({ a: 'living', b: 'EXT', side: 'S', width: 1.2, kind: 'double-door', margin: 0.3 });
   windows.push({ room: 'kitchen', side: 'N', width: Math.min(1.6, Wc - 1.4) });
@@ -190,7 +190,7 @@ function furnish(house) {
       let pair = false;
       { // Residential WC + bidet are mandatory regardless of room size.
         const wc = require('./blocks.js').item('san-wc'), bd = require('./blocks.js').item('san-bidet');
-        for (const side of ['W']) {
+        for (const side of ['W', 'E', 'N', 'S']) {
           const L = side === 'W' || side === 'E' ? cd : cw;
           for (const order of [[wc, bd], [bd, wc]]) {
             if (pair) break;
@@ -209,7 +209,7 @@ function furnish(house) {
         need(pair, 'par inodoro + bidé sobre misma pared; revisar distribución si no cabe');
       }
       // No single-WC fallback: the generator rejects this variant through warn.
-      need(F.wall(full && Math.max(cw, cd) > 2.9 && Math.min(cw, cd) > 1.9 ? 'san-lav2' : 'san-lav', { w: full && Math.max(cw, cd) > 2.9 && Math.min(cw, cd) > 1.9 ? 1.2 : 0.6, use: 0.55, sides: ['E','N','S'] }) || F.wall('san-lav-pie', { use: 0.5, sides: ['E','N','S'] }), 'lavatorio');
+      need(F.wall(full && Math.max(cw, cd) > 2.9 && Math.min(cw, cd) > 1.9 ? 'san-lav2' : 'san-lav', { w: full && Math.max(cw, cd) > 2.9 && Math.min(cw, cd) > 1.9 ? 1.2 : 0.6, use: 0.55  }) || F.wall('san-lav-pie', { use: 0.5  }), 'lavatorio');
     } else if (r.type === 'lav') {
       need(F.wall('kq-lavarropas', { use: 0.6 }), 'lavarropas'); F.wall('kq-pileta', { use: 0.5 }); F.wall('kq-termo', { use: 0.3 });
     } else if (r.type === 'kitchen' || r.type === 'kitchenette') {

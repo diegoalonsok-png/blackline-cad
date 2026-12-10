@@ -30,11 +30,13 @@ jobs:
         env:
           BLACKLINE_ARCHIVE_MODE: manual
           BLACKLINE_APPROVED_FILES: ${{ inputs.approved_files }}
+      - name: Organize by architect, century and style
+        run: python scripts/organize-plans.py
       - name: Commit local images and manifest
         run: |
           git config user.name 'blackline-archive[bot]'
           git config user.email 'blackline-archive[bot]@users.noreply.github.com'
-          git add assets/plans-archive/v1
+          git add assets/plans-archive/v1 plans/catalog.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Import original architectural archival drawings"
           # Other CAD and archive updates may advance main during an import.

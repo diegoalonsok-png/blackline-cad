@@ -1,0 +1,1421 @@
+{
+ "hide": {
+  "commons-10408008": "dibujo muy deficiente",
+  "commons-107956997": "dibujo muy deficiente",
+  "commons-1087896": "no es un dibujo de arquitectura",
+  "commons-11127831": "no es un dibujo de arquitectura",
+  "commons-11127925": "no es un dibujo de arquitectura",
+  "commons-112594696": "dibujo muy deficiente",
+  "commons-112594697": "dibujo muy deficiente",
+  "commons-113469771": "dibujo muy deficiente",
+  "commons-1172987": "dibujo muy deficiente",
+  "commons-1172995": "dibujo muy deficiente",
+  "commons-118263497": "dibujo muy deficiente",
+  "commons-119221397": "dibujo muy deficiente",
+  "commons-121290202": "no es un dibujo de arquitectura",
+  "commons-123941223": "no es un dibujo de arquitectura",
+  "commons-124212108": "no es un dibujo de arquitectura",
+  "commons-125082244": "dibujo muy deficiente",
+  "commons-126665341": "dibujo muy deficiente",
+  "commons-126665347": "dibujo muy deficiente",
+  "commons-12872742": "dibujo muy deficiente",
+  "commons-129200102": "no es un dibujo de arquitectura",
+  "commons-129386529": "solo instalaciones",
+  "commons-129396962": "solo instalaciones",
+  "commons-134237499": "solo instalaciones",
+  "commons-137586419": "dibujo muy deficiente",
+  "commons-142729566": "no es un dibujo de arquitectura",
+  "commons-1456262": "dibujo muy deficiente",
+  "commons-154297087": "dibujo muy deficiente",
+  "commons-1543611": "no es un dibujo de arquitectura",
+  "commons-154374794": "no es un dibujo de arquitectura",
+  "commons-154408057": "no es un dibujo de arquitectura",
+  "commons-154438747": "no es un dibujo de arquitectura",
+  "commons-154469074": "dibujo muy deficiente",
+  "commons-157278984": "no es un dibujo de arquitectura",
+  "commons-157562220": "no es un dibujo de arquitectura",
+  "commons-158973160": "no es un dibujo de arquitectura",
+  "commons-159419009": "no es un dibujo de arquitectura",
+  "commons-161291903": "no es un dibujo de arquitectura",
+  "commons-16351509": "no es un dibujo de arquitectura",
+  "commons-167597751": "no es un dibujo de arquitectura",
+  "commons-170813760": "no es un dibujo de arquitectura",
+  "commons-171442078": "no es un dibujo de arquitectura",
+  "commons-1763380": "no es un dibujo de arquitectura",
+  "commons-18059759": "dibujo muy deficiente",
+  "commons-18331298": "dibujo muy deficiente",
+  "commons-18466542": "dibujo muy deficiente",
+  "commons-185344277": "no es un dibujo de arquitectura",
+  "commons-195184783": "no es un dibujo de arquitectura",
+  "commons-20326979": "no es un dibujo de arquitectura",
+  "commons-21366149": "dibujo muy deficiente",
+  "commons-24726376": "no es un dibujo de arquitectura",
+  "commons-26438985": "dibujo muy deficiente",
+  "commons-27630543": "no es un dibujo de arquitectura",
+  "commons-28325441": "dibujo muy deficiente",
+  "commons-28546911": "no es un dibujo de arquitectura",
+  "commons-29666835": "no es un dibujo de arquitectura",
+  "commons-30774211": "dibujo muy deficiente",
+  "commons-31682296": "dibujo muy deficiente",
+  "commons-3250614": "dibujo muy deficiente",
+  "commons-33034495": "dibujo muy deficiente",
+  "commons-33584326": "digitalización repetida",
+  "commons-3509609": "no es un dibujo de arquitectura",
+  "commons-38447174": "digitalización repetida",
+  "commons-40070455": "dibujo muy deficiente",
+  "commons-4092593": "dibujo muy deficiente",
+  "commons-4337487": "dibujo muy deficiente",
+  "commons-44229223": "dibujo muy deficiente",
+  "commons-443894": "no es un dibujo de arquitectura",
+  "commons-4740016": "no es un dibujo de arquitectura",
+  "commons-48278459": "no es un dibujo de arquitectura",
+  "commons-518054": "no es un dibujo de arquitectura",
+  "commons-5225155": "dibujo muy deficiente",
+  "commons-60566823": "no es un dibujo de arquitectura",
+  "commons-60566827": "no es un dibujo de arquitectura",
+  "commons-60566831": "no es un dibujo de arquitectura",
+  "commons-60566902": "dibujo muy deficiente",
+  "commons-60566938": "no es un dibujo de arquitectura",
+  "commons-60566957": "no es un dibujo de arquitectura",
+  "commons-60566963": "dibujo muy deficiente",
+  "commons-60566985": "dibujo muy deficiente",
+  "commons-60566995": "dibujo muy deficiente",
+  "commons-60567005": "dibujo muy deficiente",
+  "commons-60848817": "digitalización repetida",
+  "commons-60848829": "digitalización repetida",
+  "commons-60848864": "digitalización repetida",
+  "commons-60848894": "digitalización repetida",
+  "commons-60848922": "digitalización repetida",
+  "commons-60848929": "digitalización repetida",
+  "commons-60848950": "digitalización repetida",
+  "commons-60849019": "digitalización repetida",
+  "commons-60851507": "digitalización repetida",
+  "commons-60851510": "digitalización repetida",
+  "commons-60851527": "digitalización repetida",
+  "commons-60851647": "digitalización repetida",
+  "commons-60851654": "digitalización repetida",
+  "commons-60854080": "digitalización repetida",
+  "commons-60854094": "digitalización repetida",
+  "commons-60857786": "digitalización repetida",
+  "commons-60876131": "digitalización repetida",
+  "commons-60876141": "digitalización repetida",
+  "commons-60876146": "digitalización repetida",
+  "commons-60888176": "digitalización repetida",
+  "commons-60890913": "digitalización repetida",
+  "commons-60891041": "digitalización repetida",
+  "commons-60891204": "dibujo muy deficiente",
+  "commons-63327218": "dibujo muy deficiente",
+  "commons-63962122": "no es un dibujo de arquitectura",
+  "commons-6408879": "no es un dibujo de arquitectura",
+  "commons-64261839": "digitalización repetida",
+  "commons-64262273": "digitalización repetida",
+  "commons-64308937": "no es un dibujo de arquitectura",
+  "commons-64366155": "digitalización repetida",
+  "commons-64367847": "digitalización repetida",
+  "commons-64367861": "digitalización repetida",
+  "commons-64501924": "digitalización repetida",
+  "commons-64502690": "digitalización repetida",
+  "commons-64615248": "digitalización repetida",
+  "commons-64735493": "digitalización repetida",
+  "commons-64736017": "digitalización repetida",
+  "commons-64796451": "no es un dibujo de arquitectura",
+  "commons-64796470": "no es un dibujo de arquitectura",
+  "commons-67128939": "dibujo muy deficiente",
+  "commons-67177984": "digitalización repetida",
+  "commons-67384937": "digitalización repetida",
+  "commons-67845158": "no es un dibujo de arquitectura",
+  "commons-69948673": "dibujo muy deficiente",
+  "commons-70413869": "dibujo muy deficiente",
+  "commons-70936217": "no es un dibujo de arquitectura",
+  "commons-79103533": "dibujo muy deficiente",
+  "commons-80044028": "puentes ferroviarios",
+  "commons-80053485": "puentes ferroviarios",
+  "commons-80053854": "puentes ferroviarios",
+  "commons-80055642": "puentes ferroviarios",
+  "commons-80101244": "puentes ferroviarios",
+  "commons-80101332": "puentes ferroviarios",
+  "commons-80101745": "puentes ferroviarios",
+  "commons-80124145": "puentes ferroviarios",
+  "commons-80124538": "puentes ferroviarios",
+  "commons-80128959": "puentes ferroviarios",
+  "commons-80132425": "puentes ferroviarios",
+  "commons-80133578": "puentes ferroviarios",
+  "commons-80143602": "puentes ferroviarios",
+  "commons-80146184": "puentes ferroviarios",
+  "commons-80147893": "puentes ferroviarios",
+  "commons-80150100": "puentes ferroviarios",
+  "commons-80160278": "puentes ferroviarios",
+  "commons-80161862": "puentes ferroviarios",
+  "commons-80169561": "puentes ferroviarios",
+  "commons-80213149": "puentes ferroviarios",
+  "commons-81513199": "puentes ferroviarios",
+  "commons-81525239": "puentes ferroviarios",
+  "commons-81526617": "puentes ferroviarios",
+  "commons-81527255": "puentes ferroviarios",
+  "commons-81529192": "puentes ferroviarios",
+  "commons-81529503": "puentes ferroviarios",
+  "commons-81733": "dibujo muy deficiente",
+  "commons-832972": "digitalización repetida",
+  "commons-8437387": "dibujo muy deficiente",
+  "commons-85813556": "no es un dibujo de arquitectura",
+  "commons-8797545": "no es un dibujo de arquitectura",
+  "commons-89770935": "no es un dibujo de arquitectura",
+  "commons-90229353": "digitalización repetida",
+  "commons-9096894": "no es un dibujo de arquitectura",
+  "commons-92290276": "no es un dibujo de arquitectura",
+  "commons-93168987": "digitalización repetida",
+  "commons-93876529": "dibujo muy deficiente",
+  "commons-94254718": "digitalización repetida",
+  "commons-948823": "dibujo muy deficiente",
+  "commons-9501335": "dibujo muy deficiente",
+  "commons-9501433": "dibujo muy deficiente",
+  "commons-95210165": "puentes ferroviarios",
+  "commons-9617598": "dibujo muy deficiente",
+  "commons-9617650": "dibujo muy deficiente",
+  "commons-96252379": "digitalización repetida",
+  "commons-96252415": "digitalización repetida",
+  "commons-97632749": "no es un dibujo de arquitectura"
+ },
+ "set": {
+  "commons-105248110": {
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Tribunal de Glastonbury (dibujo de A. Pugin)",
+   "period": "gothic",
+   "year": 1500
+  },
+  "commons-10542223": {
+   "author": "Russell Sturgis",
+   "cat": "education",
+   "drawing": "elevation",
+   "es": "Farnam Hall, Yale · fachada",
+   "period": "nineteenth",
+   "year": 1869
+  },
+  "commons-109144614": {
+   "cat": "temple",
+   "drawing": "floor",
+   "es": "Templo Panchalingeshvara · planta",
+   "period": "indian",
+   "year": 1238
+  },
+  "commons-109824772": {
+   "cat": "temple",
+   "drawing": "floor",
+   "es": "Templo Kailasanatha, Kanchipuram · planta",
+   "period": "indian",
+   "year": 700
+  },
+  "commons-110372189": {
+   "cat": "monument",
+   "drawing": "floor",
+   "es": "Pozo escalonado de Vayad · planta",
+   "period": "indian"
+  },
+  "commons-110399797": {
+   "cat": "temple",
+   "drawing": "floor",
+   "es": "Templo Mahadeva, Parauri · planta circular",
+   "period": "indian"
+  },
+  "commons-11101671": {
+   "author": "Friedrich August Stüler",
+   "cat": "museum",
+   "drawing": "elevation",
+   "es": "Nationalmuseum, Estocolmo · fachada",
+   "period": "nineteenth",
+   "year": 1850
+  },
+  "commons-112624566": {
+   "author": "Gesellius, Lindgren y Saarinen",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Suur-Merijoki · planta",
+   "year": 1903
+  },
+  "commons-113190550": {
+   "author": "Michael Angelo Rooker",
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Portada y fachada de una casa",
+   "period": "eighteenth",
+   "year": 1770
+  },
+  "commons-113468648": {
+   "author": "Colen Campbell",
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Casa urbana · fachada",
+   "period": "neoclassical",
+   "year": 1720
+  },
+  "commons-113472205": {
+   "author": "Roger Morris",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Whitton House · planta principal",
+   "period": "neoclassical",
+   "year": 1732
+  },
+  "commons-114914220": {
+   "author": "Edwin Lutyens",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "New Place · planta baja",
+   "year": 1906
+  },
+  "commons-114919746": {
+   "author": "Edwin Lutyens",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Greywalls, Gullane · planta",
+   "year": 1901
+  },
+  "commons-11583182": {
+   "cat": "hospital",
+   "drawing": "elevation",
+   "es": "Lazareto de Verona · templete",
+   "period": "renaissance",
+   "year": 1549
+  },
+  "commons-115883276": {
+   "author": "Alexander Jackson Davis",
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Casa Dabney · fachada",
+   "period": "nineteenth",
+   "year": 1845
+  },
+  "commons-11627380": {
+   "author": "Burnham & Root",
+   "cat": "office",
+   "drawing": "section",
+   "es": "Edificio Monadnock · alzado, planta y corte",
+   "period": "nineteenth",
+   "year": 1889
+  },
+  "commons-116582605": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Casas de Pompeya · plantas (1884)",
+   "period": "roman",
+   "year": 79
+  },
+  "commons-117528799": {
+   "author": "Francesco Borromini",
+   "cat": "religious",
+   "drawing": "detail",
+   "es": "San Carlo alle Quattro Fontane · detalles",
+   "period": "baroque",
+   "year": 1638
+  },
+  "commons-117528815": {
+   "author": "Francesco Borromini",
+   "cat": "religious",
+   "drawing": "elevation",
+   "es": "San Carlo alle Quattro Fontane · altar de la capilla",
+   "period": "baroque",
+   "year": 1638
+  },
+  "commons-117528816": {
+   "author": "Francesco Borromini",
+   "cat": "religious",
+   "drawing": "detail",
+   "es": "San Carlo alle Quattro Fontane · detalles",
+   "period": "baroque",
+   "year": 1638
+  },
+  "commons-117528817": {
+   "author": "Francesco Borromini",
+   "cat": "religious",
+   "drawing": "detail",
+   "es": "San Carlo alle Quattro Fontane · detalles",
+   "period": "baroque",
+   "year": 1638
+  },
+  "commons-117528828": {
+   "cat": "religious",
+   "drawing": "detail",
+   "es": "Detalles arquitectónicos religiosos",
+   "period": "baroque",
+   "year": 1720
+  },
+  "commons-117528844": {
+   "cat": "religious",
+   "drawing": "detail",
+   "es": "Detalles arquitectónicos religiosos",
+   "period": "baroque",
+   "year": 1720
+  },
+  "commons-117718183": {
+   "cat": "religious",
+   "drawing": "sheet",
+   "es": "Iglesia barroca · lámina",
+   "period": "baroque",
+   "year": 1720
+  },
+  "commons-117718188": {
+   "cat": "religious",
+   "drawing": "sheet",
+   "es": "Iglesia barroca · lámina",
+   "period": "baroque",
+   "year": 1720
+  },
+  "commons-117718189": {
+   "cat": "religious",
+   "drawing": "sheet",
+   "es": "Iglesia barroca · lámina",
+   "period": "baroque",
+   "year": 1720
+  },
+  "commons-117926919": {
+   "author": "Francesco Borromini",
+   "cat": "public",
+   "drawing": "detail",
+   "es": "Palazzo della Sapienza · detalle",
+   "period": "baroque",
+   "year": 1642
+  },
+  "commons-117926921": {
+   "author": "Francesco Borromini",
+   "cat": "public",
+   "drawing": "detail",
+   "es": "Palazzo della Sapienza · detalle",
+   "period": "baroque",
+   "year": 1642
+  },
+  "commons-12077177": {
+   "cat": "temple",
+   "drawing": "section",
+   "es": "Panteón de Roma · interior dibujado por Rafael",
+   "period": "roman",
+   "year": 125
+  },
+  "commons-1208020": {
+   "author": "Vladyslav Horodecki",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Casa de las Quimeras, Kiev · planta",
+   "year": 1901
+  },
+  "commons-121158721": {
+   "author": "Carl Hårleman",
+   "cat": "education",
+   "drawing": "floor",
+   "es": "Escuela en Karlstad · planta y cubierta",
+   "period": "baroque",
+   "year": 1750
+  },
+  "commons-121190072": {
+   "author": "Carl Hårleman",
+   "cat": "education",
+   "drawing": "elevation",
+   "es": "Escuela en Karlstad · fachada",
+   "period": "baroque",
+   "year": 1750
+  },
+  "commons-12736519": {
+   "author": "Horace Walpole",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Strawberry Hill · planta de 1781",
+   "period": "eighteenth",
+   "year": 1749
+  },
+  "commons-12739944": {
+   "cat": "other",
+   "drawing": "elevation",
+   "es": "Arquitectura del Renacimiento · lámina",
+   "period": "renaissance",
+   "year": 1550
+  },
+  "commons-12740078": {
+   "cat": "other",
+   "drawing": "elevation",
+   "es": "Arquitectura del Renacimiento · lámina",
+   "period": "renaissance",
+   "year": 1550
+  },
+  "commons-12765969": {
+   "cat": "other",
+   "drawing": "elevation",
+   "es": "Arquitectura del Renacimiento · lámina",
+   "period": "renaissance",
+   "year": 1550
+  },
+  "commons-12765982": {
+   "cat": "other",
+   "drawing": "elevation",
+   "es": "Arquitectura del Renacimiento · lámina",
+   "period": "renaissance",
+   "year": 1550
+  },
+  "commons-131516756": {
+   "author": "William Playfair",
+   "cat": "hospital",
+   "drawing": "elevation",
+   "es": "Hospital Donaldson, Edimburgo · fachada",
+   "period": "nineteenth",
+   "year": 1835
+  },
+  "commons-1355050": {
+   "cat": "monument",
+   "drawing": "detail",
+   "es": "Persépolis · cubierta reconstruida (Chipiez)",
+   "period": "persian",
+   "year": -500
+  },
+  "commons-1355056": {
+   "cat": "monument",
+   "drawing": "detail",
+   "es": "Persépolis · axonometría constructiva (Chipiez)",
+   "period": "persian",
+   "year": -500
+  },
+  "commons-1374817": {
+   "author": "August Orth",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Palais Strousberg, Berlín · planta",
+   "period": "nineteenth",
+   "year": 1867
+  },
+  "commons-14185867": {
+   "author": "Marcus Tuscher",
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Palacio · fachada y corte (1729)",
+   "period": "baroque",
+   "year": 1729
+  },
+  "commons-146750241": {
+   "author": "Peter Behrens",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Casa Behrens, Darmstadt · plantas",
+   "year": 1901
+  },
+  "commons-15078307": {
+   "author": "Frank Lloyd Wright",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Casa de la Cascada · planta",
+   "period": "modern",
+   "year": 1935
+  },
+  "commons-155163314": {
+   "author": "Joseph Maria Olbrich",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Casa Olbrich, Darmstadt · plantas",
+   "year": 1900
+  },
+  "commons-15539555": {
+   "period": "islamic",
+   "year": 1350
+  },
+  "commons-175820": {
+   "cat": "temple",
+   "drawing": "detail",
+   "es": "Panteón de Roma · orden corintio",
+   "period": "roman",
+   "year": 125
+  },
+  "commons-17813127": {
+   "cat": "monument",
+   "drawing": "elevation",
+   "es": "Arquitectura morisca · alzado",
+   "period": "islamic"
+  },
+  "commons-180567557": {
+   "author": "Marcel Breuer",
+   "cat": "museum",
+   "drawing": "floor",
+   "es": "Pabellón Gane, Bristol",
+   "period": "modern",
+   "year": 1936
+  },
+  "commons-185026491": {
+   "author": "William Van Alen",
+   "cat": "office",
+   "drawing": "floor",
+   "es": "Edificio Chrysler · nivel inferior",
+   "period": "modern",
+   "year": 1928
+  },
+  "commons-185026492": {
+   "author": "William Van Alen",
+   "cat": "office",
+   "drawing": "floor",
+   "es": "Edificio Chrysler · planta baja",
+   "period": "modern",
+   "year": 1928
+  },
+  "commons-185026510": {
+   "author": "William Van Alen",
+   "cat": "office",
+   "drawing": "floor",
+   "es": "Edificio Chrysler · pisos 31 a 41",
+   "period": "modern",
+   "year": 1928
+  },
+  "commons-185026511": {
+   "author": "William Van Alen",
+   "cat": "office",
+   "drawing": "floor",
+   "es": "Edificio Chrysler · pisos 6 a 10",
+   "period": "modern",
+   "year": 1928
+  },
+  "commons-185026512": {
+   "author": "William Van Alen",
+   "cat": "office",
+   "drawing": "floor",
+   "es": "Edificio Chrysler · pisos 51 a 55",
+   "period": "modern",
+   "year": 1928
+  },
+  "commons-195677": {
+   "cat": "religious",
+   "drawing": "detail",
+   "es": "Catedral de Troyes · arbotante (Viollet-le-Duc)",
+   "period": "gothic",
+   "year": 1208
+  },
+  "commons-203633699": {
+   "author": "Josip Vancaš",
+   "cat": "library",
+   "drawing": "elevation",
+   "es": "Kiraethana de Sarajevo · fachada",
+   "period": "nineteenth",
+   "year": 1888
+  },
+  "commons-22215432": {
+   "author": "Paul Sandby",
+   "cat": "religious",
+   "drawing": "elevation",
+   "es": "Iglesia · proyecto de fachada",
+   "period": "neoclassical",
+   "year": 1780
+  },
+  "commons-22983902": {
+   "author": "Grandjean de Montigny",
+   "cat": "public",
+   "drawing": "elevation",
+   "es": "Casa con jardín · alzado",
+   "period": "neoclassical",
+   "year": 1820
+  },
+  "commons-23106124": {
+   "author": "Grandjean de Montigny",
+   "cat": "public",
+   "drawing": "elevation",
+   "es": "Campos Elíseos · proyecto",
+   "period": "neoclassical",
+   "year": 1820
+  },
+  "commons-23143333": {
+   "cat": "temple",
+   "drawing": "elevation",
+   "es": "Panteón de Roma · pórtico",
+   "period": "roman",
+   "year": 125
+  },
+  "commons-24397737": {
+   "author": "Grandjean de Montigny",
+   "cat": "public",
+   "drawing": "elevation",
+   "es": "Biblioteca Imperial de Río de Janeiro · proyecto",
+   "period": "neoclassical",
+   "year": 1820
+  },
+  "commons-24397823": {
+   "author": "Grandjean de Montigny",
+   "cat": "public",
+   "drawing": "elevation",
+   "es": "Fuente en Río de Janeiro · proyecto",
+   "period": "neoclassical",
+   "year": 1820
+  },
+  "commons-24413703": {
+   "author": "José Rodrigues Moreira",
+   "cat": "public",
+   "drawing": "elevation",
+   "es": "Proyecto académico",
+   "period": "neoclassical",
+   "year": 1840
+  },
+  "commons-24413773": {
+   "author": "José Rodrigues Moreira",
+   "cat": "public",
+   "drawing": "elevation",
+   "es": "Proyecto académico",
+   "period": "neoclassical",
+   "year": 1840
+  },
+  "commons-27962234": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Holland House · planta principal",
+   "period": "renaissance",
+   "year": 1605
+  },
+  "commons-2827364": {
+   "cat": "public",
+   "drawing": "elevation",
+   "es": "Osgoode Hall, Toronto · fachada",
+   "period": "nineteenth",
+   "year": 1855
+  },
+  "commons-3130497": {
+   "author": "Willey Reveley y Jeremy Bentham",
+   "cat": "public",
+   "drawing": "section",
+   "es": "Panóptico · corte y planta",
+   "period": "neoclassical",
+   "year": 1791
+  },
+  "commons-315196": {
+   "cat": "religious",
+   "drawing": "detail",
+   "es": "San Lorenzo Extramuros · altar (Viollet-le-Duc)",
+   "period": "romanesque"
+  },
+  "commons-3279691": {
+   "author": "Mathurin Crucy",
+   "cat": "public",
+   "drawing": "elevation",
+   "es": "Baños públicos · proyecto de 1774",
+   "period": "neoclassical",
+   "year": 1774
+  },
+  "commons-330461": {
+   "cat": "religious",
+   "drawing": "detail",
+   "es": "Catedral de Chartres · base de columna (Viollet-le-Duc)",
+   "period": "gothic",
+   "year": 1194
+  },
+  "commons-33584000": {
+   "author": "Gabriel-Hippolyte Destailleur",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Palais Albert Rothschild, Viena · planta",
+   "period": "nineteenth",
+   "year": 1876
+  },
+  "commons-35855871": {
+   "cat": "hospital",
+   "drawing": "floor",
+   "es": "Hospital Civil de Amberes · planta",
+   "period": "nineteenth",
+   "year": 1884
+  },
+  "commons-35955005": {
+   "cat": "hospital",
+   "drawing": "floor",
+   "es": "Great Northern Central Hospital · planta (1893)",
+   "period": "nineteenth",
+   "year": 1893
+  },
+  "commons-35955087": {
+   "cat": "hospital",
+   "drawing": "floor",
+   "es": "Hospital Addenbrooke · planta (1893)",
+   "period": "nineteenth",
+   "year": 1893
+  },
+  "commons-35955095": {
+   "cat": "hospital",
+   "drawing": "floor",
+   "es": "Hospital de Norfolk y Norwich · planta (1893)",
+   "period": "nineteenth",
+   "year": 1893
+  },
+  "commons-35955097": {
+   "cat": "hospital",
+   "drawing": "floor",
+   "es": "King's College Hospital · planta (1893)",
+   "period": "nineteenth",
+   "year": 1893
+  },
+  "commons-36000686": {
+   "cat": "hospital",
+   "drawing": "floor",
+   "es": "Asilo de Wakefield · planta",
+   "period": "nineteenth",
+   "year": 1816
+  },
+  "commons-3693331": {
+   "author": "William Kent",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Holkham Hall · planta",
+   "period": "neoclassical",
+   "year": 1734
+  },
+  "commons-37432969": {
+   "author": "Germain Boffrand",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Petit Luxembourg · planta principal",
+   "period": "baroque",
+   "year": 1709
+  },
+  "commons-37477797": {
+   "author": "Germain Boffrand",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Petit Luxembourg · proyecto de 1709",
+   "period": "baroque",
+   "year": 1709
+  },
+  "commons-37478338": {
+   "author": "Germain Boffrand",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Petit Luxembourg · patio de servicio",
+   "period": "baroque",
+   "year": 1709
+  },
+  "commons-3844142": {
+   "author": "Cram & Ferguson",
+   "cat": "museum",
+   "drawing": "floor",
+   "es": "Currier Art Gallery · proyecto",
+   "year": 1920
+  },
+  "commons-45212736": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Vivienda con patio · planta 1",
+   "period": "contemporary"
+  },
+  "commons-45212780": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Vivienda con patio · planta 2",
+   "period": "contemporary"
+  },
+  "commons-45212806": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Vivienda con patio · planta 3",
+   "period": "contemporary"
+  },
+  "commons-45212833": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Vivienda con patio · planta 4",
+   "period": "contemporary"
+  },
+  "commons-45212873": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Vivienda con patio · planta 5",
+   "period": "contemporary"
+  },
+  "commons-45212893": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Vivienda con patio · planta 6",
+   "period": "contemporary"
+  },
+  "commons-45212920": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Vivienda con patio · planta 7",
+   "period": "contemporary"
+  },
+  "commons-46933838": {
+   "author": "Henry J. Hardenbergh",
+   "cat": "commercial",
+   "drawing": "floor",
+   "es": "Waldorf-Astoria, Nueva York · plantas",
+   "period": "nineteenth",
+   "year": 1893
+  },
+  "commons-470440": {
+   "cat": "other",
+   "drawing": "floor",
+   "es": "Abadía de Vendôme · planta de la cocina",
+   "period": "romanesque",
+   "year": 1150
+  },
+  "commons-47575654": {
+   "author": "Henry Keene",
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Ealing Grove · fachada",
+   "period": "eighteenth",
+   "year": 1760
+  },
+  "commons-48309444": {
+   "cat": "religious",
+   "drawing": "section",
+   "es": "Iglesia de Dana · corte (Texier)",
+   "period": "byzantine",
+   "year": 550
+  },
+  "commons-48309450": {
+   "cat": "religious",
+   "drawing": "section",
+   "es": "San Nicolás de Mira · corte y planta (Texier)",
+   "period": "byzantine",
+   "year": 550
+  },
+  "commons-498531": {
+   "cat": "religious",
+   "drawing": "section",
+   "es": "Santa Irene, Constantinopla · corte",
+   "period": "byzantine",
+   "year": 548
+  },
+  "commons-522275": {
+   "cat": "religious",
+   "drawing": "floor",
+   "es": "Abadía de Hersfeld · planta (Dehio)",
+   "period": "romanesque",
+   "year": 1038
+  },
+  "commons-522888": {
+   "cat": "temple",
+   "drawing": "floor",
+   "es": "Panteón de Roma · planta (Dehio)",
+   "period": "roman",
+   "year": 125
+  },
+  "commons-523352": {
+   "cat": "religious",
+   "drawing": "floor",
+   "es": "Reichenau-Mittelzell · planta (Dehio)",
+   "period": "preromanesque",
+   "year": 816
+  },
+  "commons-530848": {
+   "cat": "religious",
+   "drawing": "floor",
+   "es": "Catedral de Augsburgo · planta (Dehio)",
+   "period": "romanesque",
+   "year": 1065
+  },
+  "commons-53595919": {
+   "author": "Cuthbert Brodrick",
+   "cat": "public",
+   "drawing": "floor",
+   "es": "Ayuntamiento de Leeds · planta",
+   "period": "nineteenth",
+   "year": 1853
+  },
+  "commons-579847": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Powis House, Londres · planta",
+   "period": "eighteenth",
+   "year": 1714
+  },
+  "commons-580189": {
+   "author": "Christopher Wren",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Marlborough House · planta",
+   "period": "baroque",
+   "year": 1711
+  },
+  "commons-60276339": {
+   "author": "Alexander Jackson Davis",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Lyndhurst · planta baja",
+   "period": "nineteenth",
+   "year": 1845
+  },
+  "commons-60848802": {
+   "author": "Miguel Ángel",
+   "cat": "religious",
+   "drawing": "elevation",
+   "es": "Sacristía Nueva de San Lorenzo · ventana",
+   "period": "renaissance",
+   "year": 1520
+  },
+  "commons-60848857": {
+   "author": "Miguel Ángel",
+   "cat": "library",
+   "drawing": "elevation",
+   "es": "Biblioteca Laurenciana · portal desde el claustro",
+   "period": "renaissance",
+   "year": 1524
+  },
+  "commons-60848884": {
+   "author": "Miguel Ángel",
+   "cat": "library",
+   "drawing": "elevation",
+   "es": "Biblioteca Laurenciana · ventana superior y nicho",
+   "period": "renaissance",
+   "year": 1524
+  },
+  "commons-60848900": {
+   "author": "Miguel Ángel",
+   "cat": "library",
+   "drawing": "detail",
+   "es": "Biblioteca Laurenciana · perfiles del portal",
+   "period": "renaissance",
+   "year": 1524
+  },
+  "commons-60848916": {
+   "author": "Miguel Ángel",
+   "cat": "religious",
+   "drawing": "floor",
+   "es": "Sacristía Nueva de San Lorenzo · planta",
+   "period": "renaissance",
+   "year": 1520
+  },
+  "commons-60848920": {
+   "author": "Miguel Ángel",
+   "cat": "religious",
+   "drawing": "detail",
+   "es": "Sacristía Nueva de San Lorenzo · perfiles",
+   "period": "renaissance",
+   "year": 1520
+  },
+  "commons-60848923": {
+   "author": "Miguel Ángel",
+   "cat": "library",
+   "drawing": "detail",
+   "es": "Biblioteca Laurenciana · perfiles del vestíbulo",
+   "period": "renaissance",
+   "year": 1524
+  },
+  "commons-60848942": {
+   "author": "Miguel Ángel",
+   "cat": "religious",
+   "drawing": "detail",
+   "es": "Sacristía Nueva de San Lorenzo · perfiles II",
+   "period": "renaissance",
+   "year": 1520
+  },
+  "commons-60848944": {
+   "author": "Miguel Ángel",
+   "cat": "religious",
+   "drawing": "detail",
+   "es": "Sacristía Nueva de San Lorenzo · molduras",
+   "period": "renaissance",
+   "year": 1520
+  },
+  "commons-60848954": {
+   "author": "Miguel Ángel",
+   "cat": "library",
+   "drawing": "elevation",
+   "es": "Biblioteca Laurenciana · portal del vestíbulo",
+   "period": "renaissance",
+   "year": 1524
+  },
+  "commons-60851481": {
+   "author": "Vignola, Ammannati y Vasari",
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Villa Giulia · alzado del casino",
+   "period": "renaissance",
+   "year": 1551
+  },
+  "commons-60851535": {
+   "author": "Miguel Ángel",
+   "cat": "religious",
+   "drawing": "elevation",
+   "es": "Sacristía Nueva de San Lorenzo · nicho y tabernáculo",
+   "period": "renaissance",
+   "year": 1520
+  },
+  "commons-60851599": {
+   "author": "Miguel Ángel",
+   "cat": "religious",
+   "drawing": "detail",
+   "es": "Sacristía Nueva de San Lorenzo · perfiles del nicho",
+   "period": "renaissance",
+   "year": 1520
+  },
+  "commons-60854020": {
+   "author": "Vignola, Ammannati y Vasari",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Villa Giulia · planta",
+   "period": "renaissance",
+   "year": 1551
+  },
+  "commons-60854034": {
+   "author": "Vignola, Ammannati y Vasari",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Villa Giulia · planta general",
+   "period": "renaissance",
+   "year": 1551
+  },
+  "commons-60854061": {
+   "author": "Vignola, Ammannati y Vasari",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Villa Giulia · planta del ninfeo",
+   "period": "renaissance",
+   "year": 1551
+  },
+  "commons-60857753": {
+   "author": "Miguel Ángel",
+   "cat": "library",
+   "es": "Biblioteca Laurenciana · planta y escalera del vestíbulo"
+  },
+  "commons-60876124": {
+   "author": "Alexander Jackson Davis",
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Casa Rotch · fachada",
+   "period": "nineteenth",
+   "year": 1845
+  },
+  "commons-60884751": {
+   "author": "Alexander Jackson Davis",
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Casa Rhinelander · fachada",
+   "period": "nineteenth",
+   "year": 1845
+  },
+  "commons-60888210": {
+   "author": "Miguel Ángel",
+   "cat": "library",
+   "drawing": "elevation",
+   "es": "Biblioteca Laurenciana · ventana del vestíbulo",
+   "period": "renaissance",
+   "year": 1524
+  },
+  "commons-60888211": {
+   "author": "Miguel Ángel",
+   "cat": "library",
+   "drawing": "detail",
+   "es": "Biblioteca Laurenciana · cornisa",
+   "period": "renaissance",
+   "year": 1524
+  },
+  "commons-60888224": {
+   "author": "Miguel Ángel",
+   "cat": "library",
+   "drawing": "detail",
+   "es": "Biblioteca Laurenciana · columna y perfiles",
+   "period": "renaissance",
+   "year": 1524
+  },
+  "commons-60888337": {
+   "author": "Miguel Ángel",
+   "cat": "library",
+   "drawing": "elevation",
+   "es": "Biblioteca Laurenciana · alzado del portal",
+   "period": "renaissance",
+   "year": 1524
+  },
+  "commons-60889370": {
+   "author": "Alexander Jackson Davis",
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Grace Hill · fachada",
+   "period": "nineteenth",
+   "year": 1845
+  },
+  "commons-60890210": {
+   "author": "Miguel Ángel",
+   "cat": "religious",
+   "drawing": "elevation",
+   "es": "Sacristía Nueva de San Lorenzo · ventana III",
+   "period": "renaissance",
+   "year": 1520
+  },
+  "commons-60890876": {
+   "author": "Miguel Ángel",
+   "cat": "library",
+   "drawing": "detail",
+   "es": "Biblioteca Laurenciana · detalle del portal",
+   "period": "renaissance",
+   "year": 1524
+  },
+  "commons-60890981": {
+   "author": "Miguel Ángel",
+   "cat": "library",
+   "drawing": "elevation",
+   "es": "Biblioteca Laurenciana · portal de acceso",
+   "period": "renaissance",
+   "year": 1524
+  },
+  "commons-60891036": {
+   "author": "Miguel Ángel",
+   "cat": "religious",
+   "drawing": "elevation",
+   "es": "Sacristía Nueva de San Lorenzo · portal",
+   "period": "renaissance",
+   "year": 1520
+  },
+  "commons-60891050": {
+   "author": "Miguel Ángel",
+   "cat": "religious",
+   "drawing": "detail",
+   "es": "Sacristía Nueva de San Lorenzo · perfiles del portal",
+   "period": "renaissance",
+   "year": 1520
+  },
+  "commons-60891053": {
+   "author": "Miguel Ángel",
+   "cat": "religious",
+   "drawing": "elevation",
+   "es": "Sacristía Nueva de San Lorenzo · ventana II",
+   "period": "renaissance",
+   "year": 1520
+  },
+  "commons-625964": {
+   "cat": "religious",
+   "drawing": "floor",
+   "es": "Iglesia de Hersfeld · planta y etapas",
+   "period": "gothic",
+   "year": 1350
+  },
+  "commons-6379150": {
+   "author": "Antoine Le Pautre",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Hôtel de Beauvais · fundaciones",
+   "period": "baroque",
+   "year": 1655
+  },
+  "commons-6379179": {
+   "author": "Antoine Le Pautre",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Hôtel de Beauvais · planta baja",
+   "period": "baroque",
+   "year": 1655
+  },
+  "commons-6379187": {
+   "author": "Antoine Le Pautre",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Hôtel de Beauvais · planta principal",
+   "period": "baroque",
+   "year": 1655
+  },
+  "commons-64039589": {
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Casa Mallet, Ginebra · fachada",
+   "period": "baroque",
+   "year": 1721
+  },
+  "commons-64261735": {
+   "author": "Hector Guimard",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Villa Hemsy, Saint-Cloud · planta",
+   "year": 1913
+  },
+  "commons-64261753": {
+   "author": "Hector Guimard",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Villa Hemsy, Saint-Cloud · planta",
+   "year": 1913
+  },
+  "commons-64261761": {
+   "author": "Hector Guimard",
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Villa Hemsy, Saint-Cloud · fachada",
+   "year": 1913
+  },
+  "commons-64261797": {
+   "author": "Hector Guimard",
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Villa Hemsy, Saint-Cloud · fachada",
+   "year": 1913
+  },
+  "commons-64366073": {
+   "author": "Hector Guimard",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Villa Hemsy, Saint-Cloud · planta",
+   "year": 1913
+  },
+  "commons-64396344": {
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Casa Gregory, Chelsea · fachada",
+   "period": "neoclassical",
+   "year": 1807
+  },
+  "commons-64501861": {
+   "author": "Hector Guimard",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Villa Hemsy, Saint-Cloud · planta",
+   "year": 1913
+  },
+  "commons-64525266": {
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Ickworth House · primeros diseños",
+   "period": "neoclassical",
+   "year": 1800
+  },
+  "commons-64613195": {
+   "author": "Hector Guimard",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Villa Hemsy, Saint-Cloud · planta",
+   "year": 1913
+  },
+  "commons-64613207": {
+   "author": "Hector Guimard",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Villa Hemsy, Saint-Cloud · planta",
+   "year": 1913
+  },
+  "commons-64735421": {
+   "author": "Hector Guimard",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Villa Hemsy, Saint-Cloud · planta",
+   "year": 1913
+  },
+  "commons-64735426": {
+   "author": "Hector Guimard",
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Villa Hemsy, Saint-Cloud · planta",
+   "year": 1913
+  },
+  "commons-6476549": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Tratado de arquitectura · plantas",
+   "period": "baroque"
+  },
+  "commons-6476552": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Tratado de arquitectura · plantas",
+   "period": "baroque"
+  },
+  "commons-6476555": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Tratado de arquitectura · plantas",
+   "period": "baroque"
+  },
+  "commons-6476556": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Tratado de arquitectura · plantas",
+   "period": "baroque"
+  },
+  "commons-6476557": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Tratado de arquitectura · plantas",
+   "period": "baroque"
+  },
+  "commons-64791396": {
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Casa Gregory, Chelsea · fachada",
+   "period": "neoclassical",
+   "year": 1807
+  },
+  "commons-65751": {
+   "cat": "religious",
+   "drawing": "floor",
+   "es": "Catedral de Magdeburgo · planta",
+   "period": "gothic",
+   "year": 1209
+  },
+  "commons-67077775": {
+   "author": "Benjamin Henry Latrobe",
+   "cat": "public",
+   "drawing": "floor",
+   "es": "Teatro y hotel de Richmond · planta",
+   "period": "neoclassical",
+   "year": 1797
+  },
+  "commons-746840": {
+   "author": "Claude-Nicolas Ledoux",
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Hôtel d'Hallwyll · fachada",
+   "period": "neoclassical",
+   "year": 1770
+  },
+  "commons-748824": {
+   "author": "Claude-Nicolas Ledoux",
+   "cat": "house",
+   "drawing": "elevation",
+   "es": "Hôtel d'Espinchal · fachada",
+   "period": "neoclassical",
+   "year": 1770
+  },
+  "commons-78977609": {
+   "author": "Ernest Flagg",
+   "cat": "office",
+   "drawing": "floor",
+   "es": "Edificio Singer · planta tipo",
+   "year": 1906
+  },
+  "commons-8530269": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Villa de Popea, Oplontis · planta",
+   "period": "roman",
+   "year": 79
+  },
+  "commons-85567275": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Palais Reitzes, Viena · plantas",
+   "period": "nineteenth",
+   "year": 1881
+  },
+  "commons-87881896": {
+   "author": "Antonio Galli Bibiena",
+   "cat": "public",
+   "drawing": "floor",
+   "es": "Teatro Onigo, Treviso · planta",
+   "period": "baroque",
+   "year": 1763
+  },
+  "commons-9048475": {
+   "author": "William Henry Crossland",
+   "cat": "public",
+   "drawing": "floor",
+   "es": "Ayuntamiento de Rochdale · planta",
+   "period": "nineteenth",
+   "year": 1866
+  },
+  "commons-9048486": {
+   "author": "William Henry Crossland",
+   "cat": "public",
+   "drawing": "floor",
+   "es": "Ayuntamiento de Rochdale · planta",
+   "period": "nineteenth",
+   "year": 1866
+  },
+  "commons-9948276": {
+   "author": "Thomas Jefferson",
+   "cat": "education",
+   "drawing": "elevation",
+   "es": "Pabellón III, Universidad de Virginia",
+   "period": "neoclassical",
+   "year": 1818
+  },
+  "commons-99585858": {
+   "cat": "house",
+   "drawing": "floor",
+   "es": "Casa meriní de Fez · alzado y planta",
+   "period": "islamic",
+   "year": 1350
+  }
+ }
+}

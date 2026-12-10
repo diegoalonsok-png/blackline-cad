@@ -1568,11 +1568,11 @@
       "date": "Siglo XVI",
       "dateType": "historical",
       "prefixes": [
-        "San Lorenzo, Library, plan; reflected ceiling plan"
+        "San Lorenzo, Library, plan; reflected ceiling plan",
+        "Biblioteca Laurenciana ·"
       ],
       "files": [
-        "commons-60857753",
-        "commons-60857786"
+        "commons-60857753"
       ],
       "aliases": []
     },
@@ -1685,6 +1685,111 @@
         "commons-218928"
       ],
       "aliases": []
+    },
+    {
+      "id": "new-sacristy",
+      "es": "Sacristía Nueva de San Lorenzo",
+      "en": "New Sacristy, San Lorenzo",
+      "authors": [
+        "Miguel Ángel"
+      ],
+      "period": "renaissance",
+      "cat": "religious",
+      "place": "Florencia, Italia",
+      "files": [],
+      "prefixes": [
+        "Sacristía Nueva de San Lorenzo"
+      ]
+    },
+    {
+      "id": "villa-giulia",
+      "es": "Villa Giulia",
+      "en": "Villa Giulia",
+      "authors": [
+        "Giacomo Barozzi da Vignola",
+        "Bartolomeo Ammannati",
+        "Giorgio Vasari"
+      ],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Roma, Italia",
+      "files": [],
+      "prefixes": [
+        "Villa Giulia ·"
+      ]
+    },
+    {
+      "id": "hotel-beauvais",
+      "es": "Hôtel de Beauvais",
+      "en": "Hôtel de Beauvais",
+      "authors": [
+        "Antoine Le Pautre"
+      ],
+      "period": "baroque",
+      "cat": "house",
+      "place": "París, Francia",
+      "files": [],
+      "prefixes": [
+        "Hôtel de Beauvais"
+      ]
+    },
+    {
+      "id": "petit-luxembourg",
+      "es": "Petit Luxembourg",
+      "en": "Petit Luxembourg",
+      "authors": [
+        "Germain Boffrand"
+      ],
+      "period": "baroque",
+      "cat": "house",
+      "place": "París, Francia",
+      "files": [],
+      "prefixes": [
+        "Petit Luxembourg"
+      ]
+    },
+    {
+      "id": "villa-hemsy",
+      "es": "Villa Hemsy",
+      "en": "Villa Hemsy",
+      "authors": [
+        "Hector Guimard"
+      ],
+      "period": "twentieth",
+      "cat": "house",
+      "place": "Saint-Cloud, Francia",
+      "files": [],
+      "prefixes": [
+        "Villa Hemsy"
+      ]
+    },
+    {
+      "id": "chrysler",
+      "es": "Edificio Chrysler",
+      "en": "Chrysler Building",
+      "authors": [
+        "William Van Alen"
+      ],
+      "period": "modern",
+      "cat": "office",
+      "place": "Nueva York, Estados Unidos",
+      "files": [],
+      "prefixes": [
+        "Edificio Chrysler"
+      ]
+    },
+    {
+      "id": "persepolis",
+      "es": "Persépolis",
+      "en": "Persepolis",
+      "authors": [],
+      "period": "persian",
+      "cat": "monument",
+      "place": "Fars, Irán",
+      "files": [],
+      "prefixes": [
+        "Persépolis"
+      ]
     }
   ],
   "editorial": {

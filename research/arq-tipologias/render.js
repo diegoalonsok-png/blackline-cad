@@ -57,6 +57,7 @@ function render(house, meta, opts = {}) {
   }
   // Sombra suave exterior
   // Muros (poché)
+  const firstWall = out.length;
   const wr = wallRects(house); for (const r of wr) out.push(rect(r, 'fill="#1f1f1d"'));
   // Ventanas
   for (const w of house.windows) { const t = w.t; if (w.h) { out.push(rect([w.a, w.c - t / 2, w.b, w.c + t / 2], 'fill="#fff" stroke="#1f1f1d" stroke-width="1.2"')); out.push(line([w.a, w.c - 0.02], [w.b, w.c - 0.02], 'stroke="#1f1f1d" stroke-width="0.9"')); out.push(line([w.a, w.c + 0.02], [w.b, w.c + 0.02], 'stroke="#1f1f1d" stroke-width="0.9"')); } else { out.push(rect([w.c - t / 2, w.a, w.c + t / 2, w.b], 'fill="#fff" stroke="#1f1f1d" stroke-width="1.2"')); out.push(line([w.c - 0.02, w.a], [w.c - 0.02, w.b], 'stroke="#1f1f1d" stroke-width="0.9"')); out.push(line([w.c + 0.02, w.a], [w.c + 0.02, w.b], 'stroke="#1f1f1d" stroke-width="0.9"')); } }
@@ -107,8 +108,18 @@ function render(house, meta, opts = {}) {
   const nx = X0 + 1.2, ny = Y0 + 1.0; out.push(`<circle cx="${tx(nx)}" cy="${ty(ny)}" r="${0.42 * S}" fill="none" stroke="#1f1f1d" stroke-width="1.3"/>`, poly([[nx, ny + 0.38], [nx - 0.14, ny - 0.2], [nx, ny - 0.08], [nx + 0.14, ny - 0.2]], 'fill="#1f1f1d"'), `<text x="${tx(nx)}" y="${ty(ny + 0.5)}" font-family="Helvetica,Arial" font-size="${0.2 * S}" font-weight="700" text-anchor="middle">N</text>`);
   out.push(`<text x="${tx(X1 - 0.5)}" y="${ty(Y0 + 0.2)}" font-family="Helvetica,Arial" font-size="${0.13 * S}" text-anchor="end" fill="#8a877d">CAD2D3D · blackline-cad.org · ${esc(meta.code)}</text>`);
   const MAP = { linea: { '#f7f5ef': '#ffffff', '#e8ecdc': '#ffffff', '#9aa486': '#bbbbbb', '#b9c39f': '#dadada', '#ddd8cb': '#ffffff', '#b9b2a2': '#9a9a9a', '#e9dfc8': '#ffffff', '#8d7f63': '#555555', '#c8b994': '#c4c4c4', '#c9d2b0': '#ffffff', '#7d8b62': '#555555', '#8f9c74': '#a5a5a5', '#5f6b47': '#333333', '#cfd7b6': '#ffffff', '#f1efe9': '#ffffff', '#d7d3c8': '#d6d6d6', '#f3ead9': '#ffffff', '#e2d4b8': '#e6e6e6', '#1f1f1d': '#111111' },
-    gris: { '#f7f5ef': '#f1f1ef', '#e8ecdc': '#e4e4e1', '#9aa486': '#a5a5a0', '#b9c39f': '#c8c8c3', '#ddd8cb': '#d5d5d1', '#e9dfc8': '#dddcd7', '#8d7f63': '#7b7b76', '#c8b994': '#bebeb8', '#c9d2b0': '#d3d3ce', '#7d8b62': '#7a7a74', '#8f9c74': '#9c9c96', '#5f6b47': '#555552', '#cfd7b6': '#cfcfca', '#f1efe9': '#ebebe8', '#d7d3c8': '#cfcfcb', '#f3ead9': '#e8e6e1', '#e2d4b8': '#d6d3cb', '#1f1f1d': '#4d4d4a' } }[opts.style];
+    gris: { '#f7f5ef': '#f1f1ef', '#e8ecdc': '#e4e4e1', '#9aa486': '#a5a5a0', '#b9c39f': '#c8c8c3', '#ddd8cb': '#d5d5d1', '#e9dfc8': '#dddcd7', '#8d7f63': '#7b7b76', '#c8b994': '#bebeb8', '#c9d2b0': '#d3d3ce', '#7d8b62': '#7a7a74', '#8f9c74': '#9c9c96', '#5f6b47': '#555552', '#cfd7b6': '#cfcfca', '#f1efe9': '#ebebe8', '#d7d3c8': '#cfcfcb', '#f3ead9': '#e8e6e1', '#e2d4b8': '#d6d3cb', '#1f1f1d': '#4d4d4a' },
+    // Plano azul técnico
+    tecnico: { '#f7f5ef': '#123a66', '#e8ecdc': '#153f6e', '#9aa486': '#6f9ccb', '#b9c39f': '#2b5a8c', '#ddd8cb': '#1a4778', '#b9b2a2': '#7ea7d2', '#e9dfc8': '#1a4778', '#8d7f63': '#a9c8e6', '#c8b994': '#3c6ba0', '#c9d2b0': '#1d4c7f', '#7d8b62': '#8fb5dc', '#8f9c74': '#5c8abc', '#5f6b47': '#dcebfa', '#cfd7b6': '#1d4c7f', '#f1efe9': '#1b4a7c', '#d7d3c8': '#34639a', '#f3ead9': '#174373', '#e2d4b8': '#24558a', '#1f1f1d': '#ffffff', '#ffffff': '#174373', '#3b3b37': '#cfe3f7', '#55554f': '#cfe3f7', '#2b2b28': '#ffffff', '#6b6b66': '#9fc3e8', '#8a877d': '#9fc3e8', '#3a3a36': '#ffffff' },
+    // Acuarela sencilla: papel crema, tinta sepia, rojos tierra, ocres y verdes oliva
+    acuarela: { '#f7f5ef': '#f5edda', '#e8ecdc': '#c9cf9e', '#9aa486': '#8a8f5c', '#b9c39f': '#a8b077', '#ddd8cb': '#e3cfa6', '#b9b2a2': '#a98f5f', '#e9dfc8': '#d9a77f', '#8d7f63': '#8a4b32', '#c8b994': '#c58b64', '#c9d2b0': '#94a35c', '#7d8b62': '#5e6b34', '#8f9c74': '#6f7c40', '#5f6b47': '#7a2e1f', '#cfd7b6': '#8f9e52', '#f1efe9': '#dbe3df', '#d7d3c8': '#b9c9c6', '#f3ead9': '#f0d9a8', '#e2d4b8': '#dfbf84', '#1f1f1d': '#4b2e20', '#3b3b37': '#6a4632', '#55554f': '#7a5a44', '#2b2b28': '#4b2e20', '#6b6b66': '#8a6a52', '#8a877d': '#a08a70', '#3a3a36': '#7a2e1f', '#ffffff': '#fbf6ea' } }[opts.style];
   if (MAP) for (let i = 0; i < out.length; i++) out[i] = out[i].replace(/#[0-9a-f]{6}/g, (h) => MAP[h] || h);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(vw * S)}" height="${Math.round(vh * S)}" viewBox="0 0 ${(vw * S).toFixed(0)} ${(vh * S).toFixed(0)}">${out.join('\n')}</svg>`;
+  let defs = '';
+  if (opts.style === 'acuarela') {
+    // Pincelada: borde irregular y carga de pigmento despareja; la tinta de muros y muebles queda nítida encima.
+    defs = `<defs><filter id="wash" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="${(meta.seed || 7) % 97}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${(S * 0.22).toFixed(0)}" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="4" seed="3" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .86  1.5 0 0 0 -.42" result="light"/><feComposite in="light" in2="d" operator="in" result="lit"/><feMerge><feMergeNode in="d"/><feMergeNode in="lit"/></feMerge></filter></defs>`;
+    out.splice(firstWall, 0, '</g>'); out.splice(1, 0, '<g filter="url(#wash)">');
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(vw * S)}" height="${Math.round(vh * S)}" viewBox="0 0 ${(vw * S).toFixed(0)} ${(vh * S).toFixed(0)}">${defs}${out.join('\n')}</svg>`;
 }
 module.exports = { render, wallRects };
