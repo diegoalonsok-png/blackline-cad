@@ -180,6 +180,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-11183581",
+    "name": "New Theatre - ground floor plan - The Architect 1909",
+    "en": "New Theatre - ground floor plan - The Architect 1909",
+    "author": "",
+    "period": "unknown",
+    "cat": "public",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Carrère & Hastings, architects",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANew_Theatre_-_ground_floor_plan_-_The_Architect_1909.jpg",
+    "preview": "/assets/plans-archive/v1/commons-11183581-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-11183581.jpg"
+    },
+    "sha256": "6e68f590a0ff69328b418c9f3c388ecbafe16331022e430792f7ab471fc3bcf9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-114092177",
     "name": "Mount Royal Hotel second bedroom floor plan",
     "en": "Mount Royal Hotel second bedroom floor plan",
@@ -260,6 +280,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-1152995",
+    "name": "Zuerich Altes Kantonsspital ZfB",
+    "en": "Zuerich Altes Kantonsspital ZfB",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "de:Gustav Albert Wegmann",
+    "source": "https://commons.wikimedia.org/wiki/File%3AZuerich_Altes_Kantonsspital_ZfB.jpg",
+    "preview": "/assets/plans-archive/v1/commons-1152995-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-1152995.jpg"
+    },
+    "sha256": "2404575b0cf5fca285113f1a3795e0641e0d4b148687bf0a30867bbd1f99d5ae",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-11627380",
     "name": "Mondanock 1964 Elevation Plan and Section of Typical Bay",
     "en": "Mondanock 1964 Elevation Plan and Section of Typical Bay",
@@ -280,6 +320,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-117065568",
+    "name": "Neighbourhood Design Khartoum Sudan Designed By Abdel-Moneim Mustafa - Typical Primary School Elevations Site Plan",
+    "en": "Neighbourhood Design Khartoum Sudan Designed By Abdel-Moneim Mustafa - Typical Primary School Elevations Site Plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Abdel-Moneim Mustafa",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANeighbourhood_Design_Khartoum_Sudan_Designed_By_Abdel-Moneim_Mustafa_-_Typical_Primary_School_Elevations_Site_Plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-117065568-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-117065568.jpg"
+    },
+    "sha256": "ffc1baf594b84a031c106946acd9fb0d6ca07258e5da49bb59eac059171cde67",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-1172546",
     "name": "Catedral de San Pablo · planta y corte",
     "en": "St Paul's Cathedral · plan and section",
@@ -297,6 +357,46 @@
       "JPG": "/assets/plans-archive/v1/commons-1172546.jpg"
     },
     "sha256": "d6235db1b1ccc5989ea88167a98f5679659cd2fa08305bc11bde571b1c64fdc8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-117718183",
+    "name": "Prospetto architettonico 89",
+    "en": "Prospetto architettonico 89",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Unknown Unknown",
+    "source": "https://commons.wikimedia.org/wiki/File%3AProspetto_architettonico_89.jpg",
+    "preview": "/assets/plans-archive/v1/commons-117718183-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-117718183.jpg"
+    },
+    "sha256": "2783febd181fb0660df98cf3b8896c7606d67a35c1090901af2e71f06d543626",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-117718188",
+    "name": "Prospetto architettonico 90",
+    "en": "Prospetto architettonico 90",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Unknown Unknown",
+    "source": "https://commons.wikimedia.org/wiki/File%3AProspetto_architettonico_90.jpg",
+    "preview": "/assets/plans-archive/v1/commons-117718188-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-117718188.jpg"
+    },
+    "sha256": "2db758cc57ff669aadcb5f052d2eb648adb83bb24a96612205dd259c2e786651",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -337,6 +437,26 @@
       "JPG": "/assets/plans-archive/v1/commons-119221397.jpg"
     },
     "sha256": "16136f0af32d0624f69cf15c178e594a01bc20692f9bea14c6810afa86dc1550",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-12077177",
+    "name": "Raffaello, interno del pantheon",
+    "en": "Raffaello, interno del pantheon",
+    "author": "",
+    "period": "unknown",
+    "cat": "construction",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Raphael",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARaffaello%2C_interno_del_pantheon.jpg",
+    "preview": "/assets/plans-archive/v1/commons-12077177-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-12077177.jpg"
+    },
+    "sha256": "d2e14af0a6af98712428ad4e7fb77f074e7a3db9b510811fc1cade26844618dc",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -580,6 +700,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-1355050",
+    "name": "Persepolis Rec Iso Toit Tach Chipiez",
+    "en": "Persepolis Rec Iso Toit Tach Chipiez",
+    "author": "",
+    "period": "unknown",
+    "cat": "construction",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Charles Chipiez",
+    "source": "https://commons.wikimedia.org/wiki/File%3APersepolis_Rec_Iso_Toit_Tach_Chipiez.jpg",
+    "preview": "/assets/plans-archive/v1/commons-1355050-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-1355050.jpg"
+    },
+    "sha256": "7a4b4a5bd5fb8278743fcf4bab5d84c8832e03d371e9ee85ff075635df807b2f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-1355056",
+    "name": "Persepolis Rec iso Toit P100C Chipiez",
+    "en": "Persepolis Rec iso Toit P100C Chipiez",
+    "author": "",
+    "period": "unknown",
+    "cat": "construction",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Charles Chipiez",
+    "source": "https://commons.wikimedia.org/wiki/File%3APersepolis_Rec_iso_Toit_P100C_Chipiez.jpg",
+    "preview": "/assets/plans-archive/v1/commons-1355056-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-1355056.jpg"
+    },
+    "sha256": "000b15b802880d3d2864fa020d9525da3377cf34023606f759205c24d6b00ea0",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-135985300",
     "name": "As Oy Koskenkuohu, Myllytulli, Oulu, 1972, neliön pohjapiirros, B-rappu",
     "en": "As Oy Koskenkuohu, Myllytulli, Oulu, 1972, neliön pohjapiirros, B-rappu",
@@ -597,6 +757,26 @@
       "JPG": "/assets/plans-archive/v1/commons-135985300.jpg"
     },
     "sha256": "8ec63c8a1ad176000cf9e5d678729525760ccb5e548543ccb231b9a30e615054",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-136528278",
+    "name": "Κατάστημα οφθαλμιώντων",
+    "en": "Κατάστημα οφθαλμιώντων",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Hans Christian Hansen",
+    "source": "https://commons.wikimedia.org/wiki/File%3A%CE%9A%CE%B1%CF%84%CE%AC%CF%83%CF%84%CE%B7%CE%BC%CE%B1_%CE%BF%CF%86%CE%B8%CE%B1%CE%BB%CE%BC%CE%B9%CF%8E%CE%BD%CF%84%CF%89%CE%BD.png",
+    "preview": "/assets/plans-archive/v1/commons-136528278-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-136528278.png"
+    },
+    "sha256": "89de15686240e1e073e73f40247ef6f2652ac1acda7154dcef8dc4449d57e247",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -620,6 +800,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-149141637",
+    "name": "Lagos State Model Primary School Nigeria 1971 Designed by Michael Olutusen Onafowokan Floor Plan Elevations Section Aa 005",
+    "en": "Lagos State Model Primary School Nigeria 1971 Designed by Michael Olutusen Onafowokan Floor Plan Elevations Section Aa 005",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_State_Model_Primary_School_Nigeria_1971_Designed_by_Michael_Olutusen_Onafowokan_Floor_Plan_Elevations_Section_Aa_005.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149141637-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149141637.jpg"
+    },
+    "sha256": "7667082abd659f142fb9922a9de631a293d3e4bad8883e9d5e6b2d8e5d8279e2",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-149141713",
     "name": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Elevations Sections 006",
     "en": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Elevations Sections 006",
@@ -637,6 +837,26 @@
       "JPG": "/assets/plans-archive/v1/commons-149141713.jpg"
     },
     "sha256": "491e3ec5af0cf7fa6ec3ffde94777800fa566433e671154e1ccf8f4bd42aec02",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149141741",
+    "name": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Floor Plan Elevations Section A-A 019",
+    "en": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Floor Plan Elevations Section A-A 019",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_State_Comprehensive_High_Sch_Prelim_Sketches_Nigeria_1971_Designed_by_Michael_Olutusen_Onafowokan_Floor_Plan_Elevations_Section_A-A_019.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149141741-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149141741.jpg"
+    },
+    "sha256": "ebfc190274b3d16d5ce5d12b9d8642da9ab3e24f238c7b4b9dc9ac7f887f114a",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -680,6 +900,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-149141810",
+    "name": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Ground Floor Plan Elevations Section A-A 013",
+    "en": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Ground Floor Plan Elevations Section A-A 013",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_State_Comprehensive_High_Sch_Prelim_Sketches_Nigeria_1971_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Plan_Elevations_Section_A-A_013.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149141810-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149141810.jpg"
+    },
+    "sha256": "967c604519b202f23ab3ac382b71c6bbcf6c6d617ac8eee3e06342ebb5b43733",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-149174043",
     "name": "Ikorodu Industrial Development Phase 1 Paterson Zochons Industries Ltd Detergent Factory Nigeria 1980 Designed by Michael Olutusen Onafowokan Staff Canteen Ground Floor Plan Sections Only Drwg C002 002",
     "en": "Ikorodu Industrial Development Phase 1 Paterson Zochons Industries Ltd Detergent Factory Nigeria 1980 Designed by Michael Olutusen Onafowokan Staff Canteen Ground Floor Plan Sections Only Drwg C002 002",
@@ -697,6 +937,26 @@
       "JPG": "/assets/plans-archive/v1/commons-149174043.jpg"
     },
     "sha256": "6d97243d262beebf69a80e0d8c4b5d4643fe7c60c476580e376c94e04be3f4c9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149175801",
+    "name": "Ile Ife The New Salem Church Obawirin Layout Nigeria 1974 Designed by Michael Olutusen Onafowokan Rear Elevation Drwg 001-5 006",
+    "en": "Ile Ife The New Salem Church Obawirin Layout Nigeria 1974 Designed by Michael Olutusen Onafowokan Rear Elevation Drwg 001-5 006",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIle_Ife_The_New_Salem_Church_Obawirin_Layout_Nigeria_1974_Designed_by_Michael_Olutusen_Onafowokan_Rear_Elevation_Drwg_001-5_006.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149175801-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149175801.jpg"
+    },
+    "sha256": "d9fc235d6a277d3db383e67b297cb559d48974381a44d20ac7a66f8c1b78eaa4",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -960,6 +1220,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-151642479",
+    "name": "Ikorodu Lagos State Town Hall Nigeria 1972 Designed by Michael Olutusen Onafowokan Ground Floor Plan Drwg 02 018",
+    "en": "Ikorodu Lagos State Town Hall Nigeria 1972 Designed by Michael Olutusen Onafowokan Ground Floor Plan Drwg 02 018",
+    "author": "",
+    "period": "unknown",
+    "cat": "public",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkorodu_Lagos_State_Town_Hall_Nigeria_1972_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Plan_Drwg_02_018.jpg",
+    "preview": "/assets/plans-archive/v1/commons-151642479-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-151642479.jpg"
+    },
+    "sha256": "4edf3022c90f40b092cbb568533521fddf1605e364a509bfea6b7a7c6b1c77f0",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-151642488",
     "name": "Ikorodu Lagos State Town Hall Nigeria 1972 Designed by Michael Olutusen Onafowokan Ground Floor Plan Drwg Aa-012-2 022",
     "en": "Ikorodu Lagos State Town Hall Nigeria 1972 Designed by Michael Olutusen Onafowokan Ground Floor Plan Drwg Aa-012-2 022",
@@ -1100,6 +1380,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-1654826",
+    "name": "To scale cutaway U of I round barn",
+    "en": "To scale cutaway U of I round barn",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Elizabeth Campbell",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATo_scale_cutaway_U_of_I_round_barn.jpg",
+    "preview": "/assets/plans-archive/v1/commons-1654826-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-1654826.jpg"
+    },
+    "sha256": "e5ba58e71e58b5db805d8cb91ccf7efda93ac06603a37317a026e0c8540d01ea",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-167060147",
     "name": "Molete Ibadan Factory Building-Dev For Alh J A Odutola Nigeria 1965 Designed by Michael Olutusen Onafowokan Elevations Ground Floor Plan Sheet 1 013",
     "en": "Molete Ibadan Factory Building-Dev For Alh J A Odutola Nigeria 1965 Designed by Michael Olutusen Onafowokan Elevations Ground Floor Plan Sheet 1 013",
@@ -1157,6 +1457,26 @@
       "JPG": "/assets/plans-archive/v1/commons-170813760.jpg"
     },
     "sha256": "7d26292f786bc267bbf6de9aadce2df09329f88a2b2ce22996f91b615ad11892",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-171442078",
+    "name": "HK KCD Kln City 高山道公園 Ko Shan Road Park 高山劇場 Ko Shan Theatre Old Wing floor plan sign July 2025 N13P 08",
+    "en": "HK KCD Kln City 高山道公園 Ko Shan Road Park 高山劇場 Ko Shan Theatre Old Wing floor plan sign July 2025 N13P 08",
+    "author": "",
+    "period": "unknown",
+    "cat": "public",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "DskoShieng KuaomeN",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHK_KCD_Kln_City_%E9%AB%98%E5%B1%B1%E9%81%93%E5%85%AC%E5%9C%92_Ko_Shan_Road_Park_%E9%AB%98%E5%B1%B1%E5%8A%87%E5%A0%B4_Ko_Shan_Theatre_Old_Wing_floor_plan_sign_July_2025_N13P_08.jpg",
+    "preview": "/assets/plans-archive/v1/commons-171442078-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-171442078.jpg"
+    },
+    "sha256": "6aac9ee6cf40fe45d563d655691a838ef260aeac3cbf9f0646ffd2794ecd87d8",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2260,6 +2580,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-36000686",
+    "name": "Wakefield Lunatic Asylum, plan. Wellcome L0023972",
+    "en": "Wakefield Lunatic Asylum, plan. Wellcome L0023972",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/38/cf/7169cd1dfb92384dea66253e37b8.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0023972.html Wellcome Collection gallery (2018-04-06): https://wellcomecollection.org/works/b2x5wpyb CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWakefield_Lunatic_Asylum%2C_plan._Wellcome_L0023972.jpg",
+    "preview": "/assets/plans-archive/v1/commons-36000686-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-36000686.jpg"
+    },
+    "sha256": "34e198d4a34b274014595c629e2889013dfcf2e20045e71df2e0e5950066ec1a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-36040535",
+    "name": "WMS 5484, Florence Nightingale Wellcome L0030578",
+    "en": "WMS 5484, Florence Nightingale Wellcome L0030578",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/b6/28/cb39c4e9ec5645adf2a2e60ef56d.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0030578.html",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWMS_5484%2C_Florence_Nightingale_Wellcome_L0030578.jpg",
+    "preview": "/assets/plans-archive/v1/commons-36040535-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-36040535.jpg"
+    },
+    "sha256": "96da44682aeb0da5bfa85f72f5f66dd608991f553203379b387c81584f82bb31",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-36050680",
     "name": "MS 6786, Ticehurst Asylum, Sussex; floor pla Wellcome L0032047",
     "en": "MS 6786, Ticehurst Asylum, Sussex; floor pla Wellcome L0032047",
@@ -2277,6 +2637,46 @@
       "JPG": "/assets/plans-archive/v1/commons-36050680.jpg"
     },
     "sha256": "203a9f2ceb6223b38f9c7ca7ab3849c3ce3b3a5ab5e64d6daa50b152fabe3915",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-36053248",
+    "name": "WMS 6783, Ticehurst Private Asylum for Insan Wellcome L0032458",
+    "en": "WMS 6783, Ticehurst Private Asylum for Insan Wellcome L0032458",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/e7/6b/618aa2a79425fb22c11355994be8.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0032458.html",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWMS_6783%2C_Ticehurst_Private_Asylum_for_Insan_Wellcome_L0032458.jpg",
+    "preview": "/assets/plans-archive/v1/commons-36053248-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-36053248.jpg"
+    },
+    "sha256": "55621d264481ae94cc25b5c7a16c7cc27dd56eb7cef12752cbcbcb8286e31b71",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-36053258",
+    "name": "WMS 6783, Ticehurst Private Asylum for Insan Wellcome L0032459",
+    "en": "WMS 6783, Ticehurst Private Asylum for Insan Wellcome L0032459",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/66/f2/13986461e515888db7050c848cdb.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0032459.html",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWMS_6783%2C_Ticehurst_Private_Asylum_for_Insan_Wellcome_L0032459.jpg",
+    "preview": "/assets/plans-archive/v1/commons-36053258-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-36053258.jpg"
+    },
+    "sha256": "25da43488878036590ae49ebb0822c1ac8dd8c90104bf402e9f1393909475e14",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2740,6 +3140,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-543966",
+    "name": "Geesthardenhaus",
+    "en": "Geesthardenhaus",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "Begw",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGeesthardenhaus.png",
+    "preview": "/assets/plans-archive/v1/commons-543966-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-543966.png"
+    },
+    "sha256": "be525081c05ce29640afbf2edd26063ef5fa8457cf8350df7bd2a64392b82dd1",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-543969",
+    "name": "Geesthardenhausleer",
+    "en": "Geesthardenhausleer",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGeesthardenhausleer.png",
+    "preview": "/assets/plans-archive/v1/commons-543969-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-543969.png"
+    },
+    "sha256": "a4f7ef2c306a65830c5e04fead212f75c75d659f23f79e7a59cc505fa257cb17",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-56402944",
     "name": "Ospedale Maggiore de Milán · planta",
     "en": "Ospedale Maggiore · plan",
@@ -2817,6 +3257,26 @@
       "JPG": "/assets/plans-archive/v1/commons-58613229.jpg"
     },
     "sha256": "f09e822a4d4149fbce80b2fa6267102977b0cae2a98a8a9ad3645add7b0b052a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-59002247",
+    "name": "H Black and Company floor plan",
+    "en": "H Black and Company floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Kohn, Robert D. \"Architecture and Factories\". The Architectural Record . February 1909, p. 130.",
+    "source": "https://commons.wikimedia.org/wiki/File%3AH_Black_and_Company_floor_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-59002247-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-59002247.jpg"
+    },
+    "sha256": "c947fc7b558acf9799a90ec767130eef3fe1d04ab1f2735e09ca6412a22d0fb7",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2917,6 +3377,46 @@
       "JPG": "/assets/plans-archive/v1/commons-6410728.jpg"
     },
     "sha256": "f28e752eaae93f96b651dddc5baf6b5d5ffb391f7c8ccd661e29b94a26be2fc7",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64262269",
+    "name": "Photograph, Photograph of a Floor Plan for an Apartment Building Designed by Hector Guimard (No. 5), 1911 (CH 18387425)",
+    "en": "Photograph, Photograph of a Floor Plan for an Apartment Building Designed by Hector Guimard (No. 5), 1911 (CH 18387425)",
+    "author": "",
+    "period": "unknown",
+    "cat": "apartment",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3APhotograph%2C_Photograph_of_a_Floor_Plan_for_an_Apartment_Building_Designed_by_Hector_Guimard_%28No._5%29%2C_1911_%28CH_18387425%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64262269-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64262269.jpg"
+    },
+    "sha256": "f2329dfdc50762e509a13065de467fd95b5a3ad2887f039938de35adb1883530",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64396344",
+    "name": "Drawing, Front Elevation of a House for Mr. John Gregory, 1807–10 (CH 18609669)",
+    "en": "Drawing, Front Elevation of a House for Mr. John Gregory, 1807–10 (CH 18609669)",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Front_Elevation_of_a_House_for_Mr._John_Gregory%2C_1807%E2%80%9310_%28CH_18609669%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64396344-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64396344.jpg"
+    },
+    "sha256": "c46ec85ae7d6771e9c0e4b397a6f44ab69d7a9f3c281755f8d8a06b68461ec29",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3040,6 +3540,106 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-6476549",
+    "name": "Fotothek df tg 0005405 Architektur ^ Geometrie ^ Gebäude ^ Ornamentik ^ Wappen",
+    "en": "Fotothek df tg 0005405 Architektur ^ Geometrie ^ Gebäude ^ Ornamentik ^ Wappen",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Deutsche Fotothek",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFotothek_df_tg_0005405_Architektur_%5E_Geometrie_%5E_Geb%C3%A4ude_%5E_Ornamentik_%5E_Wappen.jpg",
+    "preview": "/assets/plans-archive/v1/commons-6476549-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-6476549.jpg"
+    },
+    "sha256": "612482607f2a3af95e2aeeb12ce39d993db9e7a2add763c090c616c9e243b0ab",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-6476552",
+    "name": "Fotothek df tg 0005408 Architektur ^ Geometrie ^ Gebäude",
+    "en": "Fotothek df tg 0005408 Architektur ^ Geometrie ^ Gebäude",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Deutsche Fotothek",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFotothek_df_tg_0005408_Architektur_%5E_Geometrie_%5E_Geb%C3%A4ude.jpg",
+    "preview": "/assets/plans-archive/v1/commons-6476552-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-6476552.jpg"
+    },
+    "sha256": "bb69bd62e94818bc9c11ac8f818e5ce03a4e3120b0b7f38d722627e3c0c7c31f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-6476555",
+    "name": "Fotothek df tg 0005411 Architektur ^ Geometrie ^ Gebäude ^ Ornamentik ^ Wappen",
+    "en": "Fotothek df tg 0005411 Architektur ^ Geometrie ^ Gebäude ^ Ornamentik ^ Wappen",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Deutsche Fotothek",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFotothek_df_tg_0005411_Architektur_%5E_Geometrie_%5E_Geb%C3%A4ude_%5E_Ornamentik_%5E_Wappen.jpg",
+    "preview": "/assets/plans-archive/v1/commons-6476555-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-6476555.jpg"
+    },
+    "sha256": "e090ed1a2759cb9e98cbe4ebcfd5f3cde635873266d3cfc90daf9f0a44960801",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-6476556",
+    "name": "Fotothek df tg 0005412 Architektur ^ Geometrie ^ Gebäude ^ Ornamentik ^ Gesicht",
+    "en": "Fotothek df tg 0005412 Architektur ^ Geometrie ^ Gebäude ^ Ornamentik ^ Gesicht",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Deutsche Fotothek",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFotothek_df_tg_0005412_Architektur_%5E_Geometrie_%5E_Geb%C3%A4ude_%5E_Ornamentik_%5E_Gesicht.jpg",
+    "preview": "/assets/plans-archive/v1/commons-6476556-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-6476556.jpg"
+    },
+    "sha256": "1a7910452065eae0aa72dc9812326708456df777eb61416ddda7d461d8934981",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-6476557",
+    "name": "Fotothek df tg 0005413 Architektur ^ Geometrie ^ Gebäude ^ Ornamentik ^ Wappen",
+    "en": "Fotothek df tg 0005413 Architektur ^ Geometrie ^ Gebäude ^ Ornamentik ^ Wappen",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Deutsche Fotothek",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFotothek_df_tg_0005413_Architektur_%5E_Geometrie_%5E_Geb%C3%A4ude_%5E_Ornamentik_%5E_Wappen.jpg",
+    "preview": "/assets/plans-archive/v1/commons-6476557-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-6476557.jpg"
+    },
+    "sha256": "1dda22a96071cd389b70bd360acc552c02b8b470c5faf0596aac18bdc30d4b55",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-64791396",
     "name": "Drawing, Elevation of House for J. Gregory, Chelsea, 1807–10 (CH 18609667)",
     "en": "Drawing, Elevation of House for J. Gregory, Chelsea, 1807–10 (CH 18609667)",
@@ -3057,6 +3657,46 @@
       "JPG": "/assets/plans-archive/v1/commons-64791396.jpg"
     },
     "sha256": "f923daf9613f952d891b5bc16f64d607f59f88e5724ba03bad1e76f049062943",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64796451",
+    "name": "Drawing, Living Room Davenport, Henry J. Allen Residence, Wichita, Kansas, 1917 (CH 18800265)",
+    "en": "Drawing, Living Room Davenport, Henry J. Allen Residence, Wichita, Kansas, 1917 (CH 18800265)",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Living_Room_Davenport%2C_Henry_J._Allen_Residence%2C_Wichita%2C_Kansas%2C_1917_%28CH_18800265%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64796451-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64796451.jpg"
+    },
+    "sha256": "84e35fe02a86e06070c8585490ebfc083554956b63d9c57b0ebf1b32d35ac4ed",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64796470",
+    "name": "Drawing, Living Room Davenport, Henry J. Allen Residence, Wichita, Kansas, 1917 (CH 18800265-2)",
+    "en": "Drawing, Living Room Davenport, Henry J. Allen Residence, Wichita, Kansas, 1917 (CH 18800265-2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Living_Room_Davenport%2C_Henry_J._Allen_Residence%2C_Wichita%2C_Kansas%2C_1917_%28CH_18800265-2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64796470-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64796470.jpg"
+    },
+    "sha256": "37972856860fb90e99c76aa34208709e281952b7a4e607f6b41d4b5976ce34ec",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3120,6 +3760,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-680127",
+    "name": "Frankfurt Altstadt-Goldene Waage-Schnitt-A",
+    "en": "Frankfurt Altstadt-Goldene Waage-Schnitt-A",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFrankfurt_Altstadt-Goldene_Waage-Schnitt-A.png",
+    "preview": "/assets/plans-archive/v1/commons-680127-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-680127.png"
+    },
+    "sha256": "a78fdc088a4a2de7870288375384b8c302eeb5d2d4969d92d8ce543eff719e7d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-680137",
+    "name": "Frankfurt Altstadt-Goldene Waage-Schnitt-C",
+    "en": "Frankfurt Altstadt-Goldene Waage-Schnitt-C",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFrankfurt_Altstadt-Goldene_Waage-Schnitt-C.png",
+    "preview": "/assets/plans-archive/v1/commons-680137-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-680137.png"
+    },
+    "sha256": "04cb1f743e875aa3f6add30ab7e9a704d57d57ea6a2c0865ec16f6c91cff1b99",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-69298017",
     "name": "Casa de campo en ladrillo · proyecto de 1923",
     "en": "Brick Country House · 1923 design",
@@ -3177,6 +3857,26 @@
       "JPG": "/assets/plans-archive/v1/commons-746840.jpg"
     },
     "sha256": "1000aead35b2bdf91b15e78fc7de901de9269f8ac1156ab9fdff79b4eae3e6e5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-748824",
+    "name": "Hotel d'Espinchal - Paris",
+    "en": "Hotel d'Espinchal - Paris",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHotel_d%27Espinchal_-_Paris.jpg",
+    "preview": "/assets/plans-archive/v1/commons-748824-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-748824.jpg"
+    },
+    "sha256": "d5cc2f7b3ea5a05f237879d39311e158d39642e5eeb87f90fd49e630a5525c1a",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3360,6 +4060,126 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-80044028",
+    "name": "File-20210.BL-Dalton, PA--30-foot semicircular arch bridge no. 2.47 over highway -1913- (abecf0e7-87cf-4ecc-851c-e528f02c0509)",
+    "en": "File-20210.BL-Dalton, PA--30-foot semicircular arch bridge no. 2.47 over highway -1913- (abecf0e7-87cf-4ecc-851c-e528f02c0509)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ray, George J. ( Delaware, Lackawanna & Western Railroad )",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFile-20210.BL-Dalton%2C_PA--30-foot_semicircular_arch_bridge_no._2.47_over_highway_-1913-_%28abecf0e7-87cf-4ecc-851c-e528f02c0509%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-80044028-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-80044028.jpg"
+    },
+    "sha256": "a41dfa97f1f8a9df7a1936379bcfc5d6ee5f12ca22b899b694412b1a088e6b68",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-80101332",
+    "name": "File-20220.BL-4 miles west of Dalton, PA--Chrisman overhead highway arch bridge no. 6.42 -1915- (933ecf1b-f02c-4dc0-abe3-0dd561afad95)",
+    "en": "File-20220.BL-4 miles west of Dalton, PA--Chrisman overhead highway arch bridge no. 6.42 -1915- (933ecf1b-f02c-4dc0-abe3-0dd561afad95)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFile-20220.BL-4_miles_west_of_Dalton%2C_PA--Chrisman_overhead_highway_arch_bridge_no._6.42_-1915-_%28933ecf1b-f02c-4dc0-abe3-0dd561afad95%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-80101332-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-80101332.jpg"
+    },
+    "sha256": "5684a6ef7d9e7e23044f4938dbae86bdd605fced75a444071f46d5efb5ffe15e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-80101745",
+    "name": "File-20252.BL-Alford, PA--Highway arch bridge no. 23.44 -1913- (0895e39f-8f2f-4d7b-af5f-d62ec2bd5dd4)",
+    "en": "File-20252.BL-Alford, PA--Highway arch bridge no. 23.44 -1913- (0895e39f-8f2f-4d7b-af5f-d62ec2bd5dd4)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ray, George J. ( Delaware, Lackawanna & Western Railroad )",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFile-20252.BL-Alford%2C_PA--Highway_arch_bridge_no._23.44_-1913-_%280895e39f-8f2f-4d7b-af5f-d62ec2bd5dd4%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-80101745-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-80101745.jpg"
+    },
+    "sha256": "abf35669c5cc4dee19acca7a9cb8bd496410ea5d478fd8bcaba1c3c485ca3b6a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-80161862",
+    "name": "File-20306.BL-Madison, NJ--Madison Avenue Bridge (undercrossing) -1915- (8eec93b7-1839-4641-819a-0b4cbf610423)",
+    "en": "File-20306.BL-Madison, NJ--Madison Avenue Bridge (undercrossing) -1915- (8eec93b7-1839-4641-819a-0b4cbf610423)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFile-20306.BL-Madison%2C_NJ--Madison_Avenue_Bridge_%28undercrossing%29_-1915-_%288eec93b7-1839-4641-819a-0b4cbf610423%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-80161862-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-80161862.jpg"
+    },
+    "sha256": "b767d1082d44d07eabaccbc040902363f82ea09ab1d81c4d3be4bdf7aadc030b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-80549475",
+    "name": "Floor Plan for the Post Office and Custom House in El Paso, Texas - NARA - 6082272",
+    "en": "Floor Plan for the Post Office and Custom House in El Paso, Texas - NARA - 6082272",
+    "author": "",
+    "period": "unknown",
+    "cat": "office",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author or not provided",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFloor_Plan_for_the_Post_Office_and_Custom_House_in_El_Paso%2C_Texas_-_NARA_-_6082272.jpg",
+    "preview": "/assets/plans-archive/v1/commons-80549475-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-80549475.jpg"
+    },
+    "sha256": "bdfa99aae119657fe1cbf44684b38227b1e11ab4f50addf2f03233a51acdc904",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-80555982",
+    "name": "Presentation drawing of the Jackson, MS Court House and Post Office - NARA - 3281890",
+    "en": "Presentation drawing of the Jackson, MS Court House and Post Office - NARA - 3281890",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author or not provided",
+    "source": "https://commons.wikimedia.org/wiki/File%3APresentation_drawing_of_the_Jackson%2C_MS_Court_House_and_Post_Office_-_NARA_-_3281890.jpg",
+    "preview": "/assets/plans-archive/v1/commons-80555982-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-80555982.jpg"
+    },
+    "sha256": "44374fc4e0b8b8c2447ae35359cf1c02fc9d2b41a8b0d745dfc4c616ee8647ca",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-80573853",
     "name": "Edificio Seagram · planta baja",
     "en": "Seagram Building · ground floor",
@@ -3400,6 +4220,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-81529192",
+    "name": "File-20361.BL-East Orange NJ--Coal trestle--D.W. Ball Company -1921- (e83c707e-868c-40b8-bb69-2b294d848ae3)",
+    "en": "File-20361.BL-East Orange NJ--Coal trestle--D.W. Ball Company -1921- (e83c707e-868c-40b8-bb69-2b294d848ae3)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFile-20361.BL-East_Orange_NJ--Coal_trestle--D.W._Ball_Company_-1921-_%28e83c707e-868c-40b8-bb69-2b294d848ae3%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-81529192-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-81529192.jpg"
+    },
+    "sha256": "849d890c87684d3ce5f793a5e1ef5ba1f138b4ec3124d81f972a7be0acfebd38",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-81733",
     "name": "Gotic3d2",
     "en": "Gotic3d2",
@@ -3437,6 +4277,26 @@
       "JPG": "/assets/plans-archive/v1/commons-81961859.jpg"
     },
     "sha256": "1d9d81542f778df64635e9f82cbce548f4abe2a9f1dccf34b56c7d3100192d9b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-832972",
+    "name": "Berlin Palais Strousberg Grundriss Erdgeschoss",
+    "en": "Berlin Palais Strousberg Grundriss Erdgeschoss",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "August Orth",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABerlin_Palais_Strousberg_Grundriss_Erdgeschoss.jpg",
+    "preview": "/assets/plans-archive/v1/commons-832972-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-832972.jpg"
+    },
+    "sha256": "26d89600486c6d3c96a43b71bf0d586dc4f8c86404120f8ba2f4fe083bb1e3a4",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -3540,6 +4400,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-9048486",
+    "name": "Rochdale Town Hall - 1st floor plan",
+    "en": "Rochdale Town Hall - 1st floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "public",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Alfred Waterhouse",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARochdale_Town_Hall_-_1st_floor_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-9048486-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-9048486.jpg"
+    },
+    "sha256": "bac6e6eb4cbfbc733b0c2d10bb2c8edca3b330be21b534dfa9907dfb23422fec",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-92290276",
     "name": "Frank Hower House, Amherst, New York - 20200706",
     "en": "Frank Hower House, Amherst, New York - 20200706",
@@ -3617,6 +4497,46 @@
       "JPG": "/assets/plans-archive/v1/commons-9501335.jpg"
     },
     "sha256": "f1c7d5f3bbc3abbe4395166ed92224c07ef588a3ff4ce7470980a6cfd2c89625",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-9501433",
+    "name": "Floor plan2",
+    "en": "Floor plan2",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Ashlynn Schindler",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFloor_plan2.jpg",
+    "preview": "/assets/plans-archive/v1/commons-9501433-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-9501433.jpg"
+    },
+    "sha256": "e9231c6dff437e55d6b44524e4836a2d51b8d6fdc0d0a57aebf3fc65f48ab16a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-95210165",
+    "name": "File-20393.BL-North Arlington, NJ--Culvert over North Arlington sewer -1924- (ae8c7f4c-d227-499f-8d40-a39bb5dc99a9)",
+    "en": "File-20393.BL-North Arlington, NJ--Culvert over North Arlington sewer -1924- (ae8c7f4c-d227-499f-8d40-a39bb5dc99a9)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFile-20393.BL-North_Arlington%2C_NJ--Culvert_over_North_Arlington_sewer_-1924-_%28ae8c7f4c-d227-499f-8d40-a39bb5dc99a9%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-95210165-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-95210165.jpg"
+    },
+    "sha256": "6d5983482c4e5ff1f4ae3d99a6ab5394fbf1d1a0174b1e0ae3b5506c7735cd16",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
