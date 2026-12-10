@@ -1,1 +1,275 @@
-[]
+[
+  {
+    "id": "aporte-20261210-01",
+    "name": "Casa compacta con patio central y garaje",
+    "en": "Compact courtyard house with garage",
+    "scheme": "Patio central",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-01.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-01.jpg"
+    },
+    "dorms": 2
+  },
+  {
+    "id": "aporte-20261210-02",
+    "name": "Casa en L con terraza y tres dormitorios",
+    "en": "L-shaped three-bedroom house with terrace",
+    "scheme": "En L",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-02.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-02.jpg"
+    },
+    "dorms": 3
+  },
+  {
+    "id": "aporte-20261210-03",
+    "name": "Tonga Kit · planta baja",
+    "en": "Tonga Kit · ground floor",
+    "scheme": "En L",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Tonga Kit (rótulo de la lámina)",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-03.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-03.jpg"
+    },
+    "dorms": 3
+  },
+  {
+    "id": "aporte-20261210-04",
+    "name": "Casa en L con patio de luz y galería",
+    "en": "L-shaped house with light court and deck",
+    "scheme": "En L",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-04.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-04.jpg"
+    },
+    "dorms": 3
+  },
+  {
+    "id": "aporte-20261210-05",
+    "name": "Casa con ala privada y gran terraza",
+    "en": "House with private wing and large deck",
+    "scheme": "En L",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-05.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-05.jpg"
+    },
+    "dorms": 4
+  },
+  {
+    "id": "aporte-20261210-06",
+    "name": "Casa con patio y cochera doble · 142 m²",
+    "en": "Courtyard house with double parking · 142 m²",
+    "scheme": "Lote 10 × 20 m",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Marca de agua visible; autor por verificar",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-06.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-06.jpg"
+    },
+    "dorms": 3,
+    "area": 142
+  },
+  {
+    "id": "aporte-20261210-07",
+    "name": "Casa con patio longitudinal · 155 m²",
+    "en": "Longitudinal courtyard house · 155 m²",
+    "scheme": "Lote 10 × 20 m",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-07.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-07.jpg"
+    },
+    "dorms": 3,
+    "area": 155
+  },
+  {
+    "id": "aporte-20261210-08",
+    "name": "Casa en L con galería y patio exterior",
+    "en": "L-shaped house with deck and outdoor court",
+    "scheme": "En L",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "arkular_ (cuenta visible en captura)",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-08.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-08.jpg"
+    },
+    "dorms": 3
+  },
+  {
+    "id": "aporte-20261210-09",
+    "name": "Casa con patio de luz, galería y estacionamiento",
+    "en": "House with light court, deck and parking",
+    "scheme": "En L",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-09.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-09.jpg"
+    },
+    "dorms": 3
+  },
+  {
+    "id": "aporte-20261210-10",
+    "name": "Casa entre patios con estudio y cochera",
+    "en": "House between courtyards with study and garage",
+    "scheme": "Patios",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "MON arquitectura (firma visible)",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-10.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-10.jpg"
+    },
+    "dorms": 2
+  },
+  {
+    "id": "aporte-20261210-11",
+    "name": "Casa longitudinal con terraza envolvente",
+    "en": "Linear house with wraparound deck",
+    "scheme": "Lineal",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-11.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-11.jpg"
+    },
+    "dorms": 3
+  },
+  {
+    "id": "aporte-20261210-12",
+    "name": "Casa con patio lateral y cochera doble",
+    "en": "House with side courtyard and double parking",
+    "scheme": "Patio lateral",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-12.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-12.jpg"
+    },
+    "dorms": 3
+  },
+  {
+    "id": "aporte-20261210-13",
+    "name": "Casa con jardín, escalera y estacionamiento",
+    "en": "House with garden, staircase and parking",
+    "scheme": "Planta baja",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-13.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-13.jpg"
+    }
+  },
+  {
+    "id": "aporte-20261210-14",
+    "name": "Casa lineal con terraza y área social integrada",
+    "en": "Linear house with deck and open-plan living",
+    "scheme": "Lineal",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-14.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-14.jpg"
+    },
+    "dorms": 2
+  },
+  {
+    "id": "aporte-20261210-15",
+    "name": "Casa de dos pabellones con pasarela",
+    "en": "Two-pavilion house with connecting walkway",
+    "scheme": "Dos pabellones",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-15.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-15.jpg"
+    },
+    "dorms": 2
+  },
+  {
+    "id": "aporte-20261210-16",
+    "name": "Casa con patio de luz y tres dormitorios",
+    "en": "House with light court and three bedrooms",
+    "scheme": "En L",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-16.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-16.jpg"
+    },
+    "dorms": 3
+  }
+]
