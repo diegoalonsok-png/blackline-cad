@@ -93,7 +93,7 @@ def run():
                 meta=(p.get("imageinfo") or [{}])[0].get("extmetadata",{})
                 evidence=clean(p.get("title","")+" "+str(meta.get("ImageDescription",{}).get("value",""))).lower()
                 # Do not import unrelated photos based solely on search relevance.
-                pattern={"floor":r"\b(?:floor\s*plan|ground\s*plan|plan|grundriss|grundriß|planta|pianta)\b","section":r"\b(?:section|schnitt|coupe|corte|sezione)\b","detail":r"\b(?:detail|detalhe|detalle|détail|schnitt)\b"}.get(drawing,r"\b(?:drawing|plan|section)\b")
+                pattern={"floor":r"\b(?:floor\s*plan|ground\s*plan|plan|grundriss|grundriß|planta|pianta)\b","section":r"\b(?:section|schnitt|coupe|corte|sezione|sección)\b","elevation":r"\b(?:elevation|elevations|ansicht|façade|facade|fachada|alzado|prospetto)\b","sheet":r"\b(?:drawing|drawings|plan|section|elevation|plate|lámina|blueprint)\b","detail":r"\b(?:detail|detalhe|detalle|détail|schnitt)\b"}.get(drawing,r"\b(?:drawing|plan|section)\b")
                 if not re.search(pattern,evidence):continue
                 title=p.get("title","").lower()
                 if drawing=="floor" and not re.search(r"\b(?:floor\s*plan|ground\s*plan|plan|grundriss|grundriß|planta|pianta|blueprint)\b",title):continue
