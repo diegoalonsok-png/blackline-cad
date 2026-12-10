@@ -1,0 +1,702 @@
+{
+  "searches": [
+    [
+      "\"Parthenon\" \"plan\"",
+      "greek",
+      "temple",
+      "floor"
+    ],
+    [
+      "\"Parthenon\" \"section\"",
+      "greek",
+      "temple",
+      "section"
+    ],
+    [
+      "\"Parthenon\" \"elevation\"",
+      "greek",
+      "temple",
+      "elevation"
+    ],
+    [
+      "\"Erechtheion\" \"plan\"",
+      "greek",
+      "temple",
+      "floor"
+    ],
+    [
+      "\"Erechtheion\" \"section\"",
+      "greek",
+      "temple",
+      "section"
+    ],
+    [
+      "\"Erechtheion\" \"elevation\"",
+      "greek",
+      "temple",
+      "elevation"
+    ],
+    [
+      "\"Temple of Hephaestus\" \"plan\"",
+      "greek",
+      "temple",
+      "floor"
+    ],
+    [
+      "\"Temple of Hephaestus\" \"section\"",
+      "greek",
+      "temple",
+      "section"
+    ],
+    [
+      "\"Temple of Hephaestus\" \"elevation\"",
+      "greek",
+      "temple",
+      "elevation"
+    ],
+    [
+      "\"Temple of Apollo Bassae\" \"plan\"",
+      "greek",
+      "temple",
+      "floor"
+    ],
+    [
+      "\"Temple of Apollo Bassae\" \"section\"",
+      "greek",
+      "temple",
+      "section"
+    ],
+    [
+      "\"Temple of Apollo Bassae\" \"elevation\"",
+      "greek",
+      "temple",
+      "elevation"
+    ],
+    [
+      "\"Pantheon Rome\" \"plan\"",
+      "roman",
+      "temple",
+      "floor"
+    ],
+    [
+      "\"Pantheon Rome\" \"section\"",
+      "roman",
+      "temple",
+      "section"
+    ],
+    [
+      "\"Pantheon Rome\" \"elevation\"",
+      "roman",
+      "temple",
+      "elevation"
+    ],
+    [
+      "\"Basilica of Maxentius\" \"plan\"",
+      "roman",
+      "monument",
+      "floor"
+    ],
+    [
+      "\"Basilica of Maxentius\" \"section\"",
+      "roman",
+      "monument",
+      "section"
+    ],
+    [
+      "\"Basilica of Maxentius\" \"elevation\"",
+      "roman",
+      "monument",
+      "elevation"
+    ],
+    [
+      "\"Baths of Caracalla\" \"plan\"",
+      "roman",
+      "monument",
+      "floor"
+    ],
+    [
+      "\"Baths of Caracalla\" \"section\"",
+      "roman",
+      "monument",
+      "section"
+    ],
+    [
+      "\"Baths of Caracalla\" \"elevation\"",
+      "roman",
+      "monument",
+      "elevation"
+    ],
+    [
+      "\"Colosseum\" \"plan\"",
+      "roman",
+      "monument",
+      "floor"
+    ],
+    [
+      "\"Colosseum\" \"section\"",
+      "roman",
+      "monument",
+      "section"
+    ],
+    [
+      "\"Colosseum\" \"elevation\"",
+      "roman",
+      "monument",
+      "elevation"
+    ],
+    [
+      "\"Villa Adriana\" \"plan\"",
+      "roman",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Villa Adriana\" \"section\"",
+      "roman",
+      "house",
+      "section"
+    ],
+    [
+      "\"Villa Adriana\" \"elevation\"",
+      "roman",
+      "house",
+      "elevation"
+    ],
+    [
+      "\"Temple of Luxor\" \"plan\"",
+      "egyptian",
+      "temple",
+      "floor"
+    ],
+    [
+      "\"Temple of Luxor\" \"section\"",
+      "egyptian",
+      "temple",
+      "section"
+    ],
+    [
+      "\"Temple of Luxor\" \"elevation\"",
+      "egyptian",
+      "temple",
+      "elevation"
+    ],
+    [
+      "\"Karnak\" \"plan\"",
+      "egyptian",
+      "temple",
+      "floor"
+    ],
+    [
+      "\"Karnak\" \"section\"",
+      "egyptian",
+      "temple",
+      "section"
+    ],
+    [
+      "\"Karnak\" \"elevation\"",
+      "egyptian",
+      "temple",
+      "elevation"
+    ],
+    [
+      "\"Temple of Edfu\" \"plan\"",
+      "egyptian",
+      "temple",
+      "floor"
+    ],
+    [
+      "\"Temple of Edfu\" \"section\"",
+      "egyptian",
+      "temple",
+      "section"
+    ],
+    [
+      "\"Temple of Edfu\" \"elevation\"",
+      "egyptian",
+      "temple",
+      "elevation"
+    ],
+    [
+      "\"Hagia Sophia\" \"plan\"",
+      "unknown",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Hagia Sophia\" \"section\"",
+      "unknown",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Hagia Sophia\" \"elevation\"",
+      "unknown",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"San Vitale Ravenna\" \"plan\"",
+      "unknown",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"San Vitale Ravenna\" \"section\"",
+      "unknown",
+      "religious",
+      "section"
+    ],
+    [
+      "\"San Vitale Ravenna\" \"elevation\"",
+      "unknown",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Santa Maria del Naranco\" \"plan\"",
+      "preromanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Santa Maria del Naranco\" \"section\"",
+      "preromanesque",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Santa Maria del Naranco\" \"elevation\"",
+      "preromanesque",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Aachen Cathedral\" \"plan\"",
+      "unknown",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Aachen Cathedral\" \"section\"",
+      "unknown",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Aachen Cathedral\" \"elevation\"",
+      "unknown",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Speyer Cathedral\" \"plan\"",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Speyer Cathedral\" \"section\"",
+      "romanesque",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Speyer Cathedral\" \"elevation\"",
+      "romanesque",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Durham Cathedral\" \"plan\"",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Durham Cathedral\" \"section\"",
+      "romanesque",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Durham Cathedral\" \"elevation\"",
+      "romanesque",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Santiago de Compostela cathedral\" \"plan\"",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Santiago de Compostela cathedral\" \"section\"",
+      "romanesque",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Santiago de Compostela cathedral\" \"elevation\"",
+      "romanesque",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Chartres Cathedral\" \"plan\"",
+      "gothic",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Chartres Cathedral\" \"section\"",
+      "gothic",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Chartres Cathedral\" \"elevation\"",
+      "gothic",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Notre-Dame Paris\" \"plan\"",
+      "gothic",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Notre-Dame Paris\" \"section\"",
+      "gothic",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Notre-Dame Paris\" \"elevation\"",
+      "gothic",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Reims Cathedral\" \"plan\"",
+      "gothic",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Reims Cathedral\" \"section\"",
+      "gothic",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Reims Cathedral\" \"elevation\"",
+      "gothic",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Amiens Cathedral\" \"plan\"",
+      "gothic",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Amiens Cathedral\" \"section\"",
+      "gothic",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Amiens Cathedral\" \"elevation\"",
+      "gothic",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Salisbury Cathedral\" \"plan\"",
+      "gothic",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Salisbury Cathedral\" \"section\"",
+      "gothic",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Salisbury Cathedral\" \"elevation\"",
+      "gothic",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Florence Cathedral\" \"plan\"",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Florence Cathedral\" \"section\"",
+      "renaissance",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Florence Cathedral\" \"elevation\"",
+      "renaissance",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"St Peter's Basilica\" \"plan\"",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"St Peter's Basilica\" \"section\"",
+      "renaissance",
+      "religious",
+      "section"
+    ],
+    [
+      "\"St Peter's Basilica\" \"elevation\"",
+      "renaissance",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Villa Rotonda\" \"plan\"",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Villa Rotonda\" \"section\"",
+      "renaissance",
+      "house",
+      "section"
+    ],
+    [
+      "\"Villa Rotonda\" \"elevation\"",
+      "renaissance",
+      "house",
+      "elevation"
+    ],
+    [
+      "\"Villa Barbaro\" \"plan\"",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Villa Barbaro\" \"section\"",
+      "renaissance",
+      "house",
+      "section"
+    ],
+    [
+      "\"Villa Barbaro\" \"elevation\"",
+      "renaissance",
+      "house",
+      "elevation"
+    ],
+    [
+      "\"Palazzo Farnese\" \"plan\"",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Palazzo Farnese\" \"section\"",
+      "renaissance",
+      "house",
+      "section"
+    ],
+    [
+      "\"Palazzo Farnese\" \"elevation\"",
+      "renaissance",
+      "house",
+      "elevation"
+    ],
+    [
+      "\"Ospedale Maggiore\" \"plan\"",
+      "renaissance",
+      "hospital",
+      "floor"
+    ],
+    [
+      "\"Ospedale Maggiore\" \"section\"",
+      "renaissance",
+      "hospital",
+      "section"
+    ],
+    [
+      "\"Ospedale Maggiore\" \"elevation\"",
+      "renaissance",
+      "hospital",
+      "elevation"
+    ],
+    [
+      "\"San Carlo alle Quattro Fontane\" \"plan\"",
+      "baroque",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"San Carlo alle Quattro Fontane\" \"section\"",
+      "baroque",
+      "religious",
+      "section"
+    ],
+    [
+      "\"San Carlo alle Quattro Fontane\" \"elevation\"",
+      "baroque",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Sant'Ivo alla Sapienza\" \"plan\"",
+      "baroque",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Sant'Ivo alla Sapienza\" \"section\"",
+      "baroque",
+      "religious",
+      "section"
+    ],
+    [
+      "\"Sant'Ivo alla Sapienza\" \"elevation\"",
+      "baroque",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"St Paul's Cathedral London\" \"plan\"",
+      "baroque",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"St Paul's Cathedral London\" \"section\"",
+      "baroque",
+      "religious",
+      "section"
+    ],
+    [
+      "\"St Paul's Cathedral London\" \"elevation\"",
+      "baroque",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"Palace of Versailles\" \"plan\"",
+      "baroque",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Palace of Versailles\" \"section\"",
+      "baroque",
+      "house",
+      "section"
+    ],
+    [
+      "\"Palace of Versailles\" \"elevation\"",
+      "baroque",
+      "house",
+      "elevation"
+    ],
+    [
+      "\"Altes Museum\" \"plan\"",
+      "nineteenth",
+      "museum",
+      "floor"
+    ],
+    [
+      "\"Altes Museum\" \"section\"",
+      "nineteenth",
+      "museum",
+      "section"
+    ],
+    [
+      "\"Altes Museum\" \"elevation\"",
+      "nineteenth",
+      "museum",
+      "elevation"
+    ],
+    [
+      "\"Bibliotheque Sainte Genevieve\" \"plan\"",
+      "nineteenth",
+      "library",
+      "floor"
+    ],
+    [
+      "\"Bibliotheque Sainte Genevieve\" \"section\"",
+      "nineteenth",
+      "library",
+      "section"
+    ],
+    [
+      "\"Bibliotheque Sainte Genevieve\" \"elevation\"",
+      "nineteenth",
+      "library",
+      "elevation"
+    ]
+  ],
+  "collections": [
+    [
+      "Floor plans of ancient Greek temples",
+      "greek",
+      "temple",
+      "floor"
+    ],
+    [
+      "Floor plans of ancient Roman buildings",
+      "roman",
+      "monument",
+      "floor"
+    ],
+    [
+      "Plans of Romanesque churches",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Plans of Gothic churches",
+      "gothic",
+      "religious",
+      "floor"
+    ],
+    [
+      "Plans of Renaissance churches",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "Plans of the Pantheon (Rome)",
+      "roman",
+      "temple",
+      "sheet"
+    ],
+    [
+      "Architectural sections of churches",
+      "unknown",
+      "religious",
+      "section"
+    ],
+    [
+      "Architectural elevations of churches",
+      "unknown",
+      "religious",
+      "elevation"
+    ]
+  ]
+}
