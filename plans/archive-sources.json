@@ -1,6 +1,150 @@
 {
   "named": [
     [
+      "Villa Pisani Montagnana pianta Bertotti Scamozzi 1778.jpg",
+      "Villa Pisani de Montagnana · planta (1778)",
+      "Villa Pisani, Montagnana · plan (1778)",
+      "Andrea Palladio",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "Villa Pisani Montagnana sezione1 Bertotti Scamozzi 1778.jpg",
+      "Villa Pisani de Montagnana · corte I (1778)",
+      "Villa Pisani, Montagnana · section I (1778)",
+      "Andrea Palladio",
+      "renaissance",
+      "house",
+      "section"
+    ],
+    [
+      "Villa Pisani Montagnana sezione2 Bertotti Scamozzi 1778.jpg",
+      "Villa Pisani de Montagnana · corte II (1778)",
+      "Villa Pisani, Montagnana · section II (1778)",
+      "Andrea Palladio",
+      "renaissance",
+      "house",
+      "section"
+    ],
+    [
+      "Villa Pisani Bagnolo sezione Bertotti Scamozzi 1778.jpg",
+      "Villa Pisani de Bagnolo · corte (1778)",
+      "Villa Pisani, Bagnolo · section (1778)",
+      "Andrea Palladio",
+      "renaissance",
+      "house",
+      "section"
+    ],
+    [
+      "Casa Cogollo Palladio pianta Bertotti Scamozzi 1776.jpg",
+      "Casa Cogollo · planta (1776)",
+      "Casa Cogollo · floor plan (1776)",
+      "Andrea Palladio",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "Borromini Drawing 02.jpg",
+      "San Carlo alle Quattro Fontane · corte (Giannini)",
+      "San Carlo alle Quattro Fontane · section (Giannini)",
+      "Francesco Borromini",
+      "baroque",
+      "religious",
+      "section"
+    ],
+    [
+      "Borromini Drawing 03.jpg",
+      "San Carlo alle Quattro Fontane · planta (Giannini)",
+      "San Carlo alle Quattro Fontane · plan (Giannini)",
+      "Francesco Borromini",
+      "baroque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Progetto per la chiesa di San Carlo alle Quattro Fontane a Roma, 1634-1638 - Archivio Accademia delle Scienze Torino, Millon 49 18 168.jpg",
+      "San Carlo alle Quattro Fontane · proyecto original",
+      "San Carlo alle Quattro Fontane · original design",
+      "Francesco Borromini",
+      "baroque",
+      "religious",
+      "sheet"
+    ],
+    [
+      "Dettagli della chiesa di San Carlo alle quattro fontane 02.jpg",
+      "San Carlo alle Quattro Fontane · alzado arquitectónico",
+      "San Carlo alle Quattro Fontane · architectural elevation",
+      "Francesco Borromini",
+      "baroque",
+      "religious",
+      "elevation"
+    ],
+    [
+      "Borromini SantIvo Plan.jpg",
+      "Sant’Ivo alla Sapienza · planta",
+      "Sant'Ivo alla Sapienza · plan",
+      "Francesco Borromini",
+      "baroque",
+      "religious",
+      "floor"
+    ],
+    [
+      "SantIvo Drawing 01.jpg",
+      "Sant’Ivo alla Sapienza · alzado de la linterna (Giannini, 1720)",
+      "Sant'Ivo alla Sapienza · lantern elevation (Giannini, 1720)",
+      "Francesco Borromini",
+      "baroque",
+      "religious",
+      "elevation"
+    ],
+    [
+      "Denderah. Grand temple. (Plan.) (NYPL b16461786-1547850).jpg",
+      "Templo de Hathor en Dendera · planta histórica",
+      "Hathor Temple at Dendera · historical plan",
+      "",
+      "egyptian",
+      "temple",
+      "floor"
+    ],
+    [
+      "Denderah (Dandara) (Tentyris). Élévation latérale et coupe longitudinale du Grand Temple (NYPL b14212718-1268103).jpg",
+      "Templo de Hathor en Dendera · corte longitudinal y alzado (1809)",
+      "Hathor Temple at Dendera · longitudinal section and elevation (1809)",
+      "",
+      "egyptian",
+      "temple",
+      "section"
+    ],
+    [
+      "Denderah - élévation du grand temple - dessin - Jollois et Devilliers del. - btv1b53096713g.jpg",
+      "Templo de Hathor en Dendera · alzado histórico",
+      "Hathor Temple at Dendera · historical elevation",
+      "",
+      "egyptian",
+      "temple",
+      "elevation"
+    ],
+    [
+      "Denderah. Grand temple. Cryptes. Plan de l'étage souterrain (NYPL b16461786-1548019).jpg",
+      "Templo de Hathor en Dendera · planta de criptas",
+      "Hathor Temple at Dendera · crypt plan",
+      "",
+      "egyptian",
+      "temple",
+      "floor"
+    ],
+    [
+      "Denderah. Grand temple. Cryptes. Coupe sur la ligne AB du plan (NYPL b16461786-1548018).jpg",
+      "Templo de Hathor en Dendera · corte de criptas",
+      "Hathor Temple at Dendera · crypt section",
+      "",
+      "egyptian",
+      "temple",
+      "section"
+    ],
+    [
       "1917-04 Floor plan of Edgewood High School in Architectural Forum—first floor.webp",
       "Escuela Edgewood · planta baja (1917)",
       "Edgewood High School · first floor (1917)",
