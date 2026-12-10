@@ -420,6 +420,66 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-113443420",
+    "name": "Casa Mercer · planta baja",
+    "en": "Mercer House · ground floor",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Seasider53",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMercer_House_ground_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-113443420-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-113443420.png"
+    },
+    "sha256": "8068ac48708b33a4ef5a2aff30f10d9d3aa1c7f7e995c999db6273b5fb6c990c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-113469771",
+    "name": "Anonymous - Fortified House with Four Octagonal Courts, First Floor Plan - B1975.2.491 - Yale Center for British Art",
+    "en": "Anonymous - Fortified House with Four Octagonal Courts, First Floor Plan - B1975.2.491 - Yale Center for British Art",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "anonymous",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAnonymous_-_Fortified_House_with_Four_Octagonal_Courts%2C_First_Floor_Plan_-_B1975.2.491_-_Yale_Center_for_British_Art.jpg",
+    "preview": "/assets/plans-archive/v1/commons-113469771-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-113469771.jpg"
+    },
+    "sha256": "35dc3ec199a9926e3b60d5e6b010dab84d9530c693facb3af523455a2d2b1893",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-113472205",
+    "name": "Roger Morris - Whitton House, Middlesex, First Floor Plan - B1977.14.1144 - Yale Center for British Art",
+    "en": "Roger Morris - Whitton House, Middlesex, First Floor Plan - B1977.14.1144 - Yale Center for British Art",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Roger Morris",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARoger_Morris_-_Whitton_House%2C_Middlesex%2C_First_Floor_Plan_-_B1977.14.1144_-_Yale_Center_for_British_Art.jpg",
+    "preview": "/assets/plans-archive/v1/commons-113472205-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-113472205.jpg"
+    },
+    "sha256": "b03ea95a6b1d5c7573945046985cf5f48486bb5ec23b55bd992cdd347bf798d6",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-114092177",
     "name": "Mount Royal Hotel second bedroom floor plan",
     "en": "Mount Royal Hotel second bedroom floor plan",
@@ -960,6 +1020,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-115883276",
+    "name": "House for R. Dabney, Powhatan, Virginia (front elevation) MET DP147202",
+    "en": "House for R. Dabney, Powhatan, Virginia (front elevation) MET DP147202",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Alexander Jackson Davis",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHouse_for_R._Dabney%2C_Powhatan%2C_Virginia_%28front_elevation%29_MET_DP147202.jpg",
+    "preview": "/assets/plans-archive/v1/commons-115883276-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-115883276.jpg"
+    },
+    "sha256": "43951821e3b1b8312e48c3a75ae336d15f18d391e2937a43b2e855882d86db16",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-11627380",
     "name": "Mondanock 1964 Elevation Plan and Section of Typical Bay",
     "en": "Mondanock 1964 Elevation Plan and Section of Typical Bay",
@@ -1417,6 +1497,26 @@
       "JPG": "/assets/plans-archive/v1/commons-123941223.jpg"
     },
     "sha256": "40344ce9041f68734dd98d9d1344e3617c8f402f4d74a9f69c6d030c2590183a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-124212108",
+    "name": "Plan de division François Bassaget",
+    "en": "Plan de division François Bassaget",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Sarang",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_de_division_Fran%C3%A7ois_Bassaget.jpg",
+    "preview": "/assets/plans-archive/v1/commons-124212108-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-124212108.jpg"
+    },
+    "sha256": "d3c706ea7fb38304fb10f52e471cee690e59e827e2a4a1f0fab6ed6f1df1dd04",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2100,6 +2200,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-147289207",
+    "name": "Ikeja General Hospital Nigeria 1972 Designed by Michael Olutusen Onafowokan First Floor Plan Admin Block 017",
+    "en": "Ikeja General Hospital Nigeria 1972 Designed by Michael Olutusen Onafowokan First Floor Plan Admin Block 017",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkeja_General_Hospital_Nigeria_1972_Designed_by_Michael_Olutusen_Onafowokan_First_Floor_Plan_Admin_Block_017.jpg",
+    "preview": "/assets/plans-archive/v1/commons-147289207-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-147289207.jpg"
+    },
+    "sha256": "08c7adb19de93d476e6886a7363c4f3e41b7967fdb6e74fde9c838904d41f0cd",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-148761055",
     "name": "Warwick-typical-floor-plan",
     "en": "Warwick-typical-floor-plan",
@@ -2180,6 +2300,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-148880215",
+    "name": "Ikorodu General Hospital Nigeria 1972 Designed by Michael Olutusen Onafowokan Outpatient Casualty Blocks Ground Floor Plan 006",
+    "en": "Ikorodu General Hospital Nigeria 1972 Designed by Michael Olutusen Onafowokan Outpatient Casualty Blocks Ground Floor Plan 006",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkorodu_General_Hospital_Nigeria_1972_Designed_by_Michael_Olutusen_Onafowokan_Outpatient_Casualty_Blocks_Ground_Floor_Plan_006.jpg",
+    "preview": "/assets/plans-archive/v1/commons-148880215-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-148880215.jpg"
+    },
+    "sha256": "c0df05a933626ff5cdde0dadb433a91cddb5490dc03237f530b56cf035d21f9a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-149141634",
     "name": "Lagos State Model Primary School Nigeria 1971 Designed by Michael Olutusen Onafowokan Elevations Section Drwg 002-1 004",
     "en": "Lagos State Model Primary School Nigeria 1971 Designed by Michael Olutusen Onafowokan Elevations Section Drwg 002-1 004",
@@ -2257,6 +2397,26 @@
       "JPG": "/assets/plans-archive/v1/commons-149141647.jpg"
     },
     "sha256": "57c53004a7666fd1da7865ee275f826926d2abaa2c6ce6c8d60cde6cacc5dc67",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149141653",
+    "name": "Lagos State Model Primary School Nigeria 1971 Designed by Michael Olutusen Onafowokan Ground Floor Plan Elevations Section Aa Drwg 001-1 003",
+    "en": "Lagos State Model Primary School Nigeria 1971 Designed by Michael Olutusen Onafowokan Ground Floor Plan Elevations Section Aa Drwg 001-1 003",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_State_Model_Primary_School_Nigeria_1971_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Plan_Elevations_Section_Aa_Drwg_001-1_003.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149141653-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149141653.jpg"
+    },
+    "sha256": "cb9dea07699de88682fc7919c9fa1ef8917b16b5fbc79c28c8a82f3e21ea278c",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2480,6 +2640,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-149141838",
+    "name": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Ground Floor Plan Section B-B Elevations 014",
+    "en": "Lagos State Comprehensive High Sch Prelim Sketches Nigeria 1971 Designed by Michael Olutusen Onafowokan Ground Floor Plan Section B-B Elevations 014",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_State_Comprehensive_High_Sch_Prelim_Sketches_Nigeria_1971_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Plan_Section_B-B_Elevations_014.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149141838-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149141838.jpg"
+    },
+    "sha256": "d9739f1f4a15ba20676b04c91eef713863e98452b06a06fc3ed7dcee4007b56b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-149142136",
     "name": "Ita Elewa Ikorodu Methodist Church Nigeria Designed by Michael Olutusen Onafowokan Elevation And Section Plan 030",
     "en": "Ita Elewa Ikorodu Methodist Church Nigeria Designed by Michael Olutusen Onafowokan Elevation And Section Plan 030",
@@ -2520,6 +2700,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-149142602",
+    "name": "Lagos Centinary Hall Methodist Boys High School Nigeria Designed by Michael Olutusen Onafowokan Rear And Right Side Elevation Drwg07 007",
+    "en": "Lagos Centinary Hall Methodist Boys High School Nigeria Designed by Michael Olutusen Onafowokan Rear And Right Side Elevation Drwg07 007",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_Centinary_Hall_Methodist_Boys_High_School_Nigeria_Designed_by_Michael_Olutusen_Onafowokan_Rear_And_Right_Side_Elevation_Drwg07_007.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149142602-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149142602.jpg"
+    },
+    "sha256": "cd2413e892929e99fc173663af63bfa4d77a5e5f1047a1e7c5806b34d904ab91",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149142780",
+    "name": "Lagos Assembly Hall Methodist Boys High School Nigeria 1979 Designed by Michael Olutusen Onafowokan Front And Left Side Elevation Drwg05 005",
+    "en": "Lagos Assembly Hall Methodist Boys High School Nigeria 1979 Designed by Michael Olutusen Onafowokan Front And Left Side Elevation Drwg05 005",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_Assembly_Hall_Methodist_Boys_High_School_Nigeria_1979_Designed_by_Michael_Olutusen_Onafowokan_Front_And_Left_Side_Elevation_Drwg05_005.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149142780-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149142780.jpg"
+    },
+    "sha256": "f2a0c459d75396f00b7e2ee05cdfbb7fb4331f74079a5d537f671b5f2f6e97ee",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-149142813",
     "name": "Lagos Assembly Hall Methodist Boys High School Nigeria 1979 Designed by Michael Olutusen Onafowokan Elevations Only Drwg05 006",
     "en": "Lagos Assembly Hall Methodist Boys High School Nigeria 1979 Designed by Michael Olutusen Onafowokan Elevations Only Drwg05 006",
@@ -2537,6 +2757,26 @@
       "JPG": "/assets/plans-archive/v1/commons-149142813.jpg"
     },
     "sha256": "ef62b5498d3022ef035e5f470bec6094060dd8c59c28f598118a850f9f95a590",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149142821",
+    "name": "Lagos Assembly Hall Methodist Boys High School Nigeria 1984 Designed by Michael Olutusen Onafowokan Rear And Right Elevation Drwg06 007",
+    "en": "Lagos Assembly Hall Methodist Boys High School Nigeria 1984 Designed by Michael Olutusen Onafowokan Rear And Right Elevation Drwg06 007",
+    "author": "",
+    "period": "unknown",
+    "cat": "education",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALagos_Assembly_Hall_Methodist_Boys_High_School_Nigeria_1984_Designed_by_Michael_Olutusen_Onafowokan_Rear_And_Right_Elevation_Drwg06_007.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149142821-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149142821.jpg"
+    },
+    "sha256": "f23923f46ddae910ce53a14724e96af075e0af80e5fa8312f6626e0c92e3821f",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2640,6 +2880,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-149159677",
+    "name": "Otapete Ilesha Methodist Church Nigeria Designed by Michael Olutusen Onafowokan Elevations-Sections-Plan Of Windows-Hfs Destails At Dd Ee 006",
+    "en": "Otapete Ilesha Methodist Church Nigeria Designed by Michael Olutusen Onafowokan Elevations-Sections-Plan Of Windows-Hfs Destails At Dd Ee 006",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOtapete_Ilesha_Methodist_Church_Nigeria_Designed_by_Michael_Olutusen_Onafowokan_Elevations-Sections-Plan_Of_Windows-Hfs_Destails_At_Dd_Ee_006.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149159677-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149159677.jpg"
+    },
+    "sha256": "36cef18ebf32ae8c3b1711eb533481ec7206010697159f4ac77ce6d1b6059132",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-149159695",
     "name": "Otapete Ilesha Methodist Church Nigeria 1964 Designed by Michael Olutusen Onafowokan Elevations-Sections-Panel Swing Door-Other Flush Door Sheet6 003",
     "en": "Otapete Ilesha Methodist Church Nigeria 1964 Designed by Michael Olutusen Onafowokan Elevations-Sections-Panel Swing Door-Other Flush Door Sheet6 003",
@@ -2657,6 +2917,26 @@
       "JPG": "/assets/plans-archive/v1/commons-149159695.jpg"
     },
     "sha256": "c0ae1c604d2d0c984e0372829e3b61d6ee4abc99743e621c474da9df0f56db87",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149159773",
+    "name": "Ogbomosho Methodist Church Nigeria Designed by Michael Olutusen Onafowokan Rear Elevation Drwg 001-6 012",
+    "en": "Ogbomosho Methodist Church Nigeria Designed by Michael Olutusen Onafowokan Rear Elevation Drwg 001-6 012",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOgbomosho_Methodist_Church_Nigeria_Designed_by_Michael_Olutusen_Onafowokan_Rear_Elevation_Drwg_001-6_012.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149159773-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149159773.jpg"
+    },
+    "sha256": "d5df5eb446dc1688bdfbf0988c929389779f65cf67255651a4f9f1e34a3e8eae",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -4020,6 +4300,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-19056788",
+    "name": "Casa Gottlieb · planta baja",
+    "en": "Gottlieb House · ground floor",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "AAALH",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGottlieb_House_Ground_Floor_Plan.pdf",
+    "preview": "/assets/plans-archive/v1/commons-19056788-preview.jpg",
+    "files": {
+      "PDF": "/assets/plans-archive/v1/commons-19056788.pdf"
+    },
+    "sha256": "db1b66890384caa2214c96d4195c5f0f49a93a9944f12e72862362f56d0e9ff3",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-19056807",
+    "name": "Casa Gottlieb · planta alta",
+    "en": "Gottlieb House · upper floor",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "AAALH",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGottlieb_House_Level_1_Floor_Plan.pdf",
+    "preview": "/assets/plans-archive/v1/commons-19056807-preview.jpg",
+    "files": {
+      "PDF": "/assets/plans-archive/v1/commons-19056807.pdf"
+    },
+    "sha256": "d50c32fa67563431fb886c5429337f44005e263a6743cc7f0325412b1f36b1b3",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-19131765",
     "name": "McCraith House Floor Plans",
     "en": "McCraith House Floor Plans",
@@ -4037,6 +4357,26 @@
       "JPG": "/assets/plans-archive/v1/commons-19131765.jpg"
     },
     "sha256": "f7bee766bfba4a7b168e9132f8110665a1e5bb6741c30ff4c2c9bbae94650368",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-19131954",
+    "name": "Casa Kew · planta baja",
+    "en": "Kew House · ground floor",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Williams Chien",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKew_Ground_Floor.pdf",
+    "preview": "/assets/plans-archive/v1/commons-19131954-preview.jpg",
+    "files": {
+      "PDF": "/assets/plans-archive/v1/commons-19131954.pdf"
+    },
+    "sha256": "fa15124a65f1d4af1d35d5c82967df11200bc39c59a6e685809d67c9cd0decec",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -4077,6 +4417,46 @@
       "JPG": "/assets/plans-archive/v1/commons-195184783.jpg"
     },
     "sha256": "54f5ad54061183ffbd294bbb836ab507532d6bceea239399b9dec0aaa213a39e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-195632994",
+    "name": "3 Dariush Borbor (Architect and Urban Planner), House Gharagozlou First Floor Plan, Latgah Village, Hamadan, 1967",
+    "en": "3 Dariush Borbor (Architect and Urban Planner), House Gharagozlou First Floor Plan, Latgah Village, Hamadan, 1967",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "Dariushborbor",
+    "source": "https://commons.wikimedia.org/wiki/File%3A3_Dariush_Borbor_%28Architect_and_Urban_Planner%29%2C_House_Gharagozlou_First_Floor_Plan%2C_Latgah_Village%2C_Hamadan%2C_1967.jpg",
+    "preview": "/assets/plans-archive/v1/commons-195632994-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-195632994.jpg"
+    },
+    "sha256": "fabee4eb69814c0da7a1c4639246aa3df06dc620838bd90dd62707e878e2620f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-195633796",
+    "name": "Casa Nahavandi · planta baja",
+    "en": "Nahavandi House · ground floor",
+    "author": "Dariush Borbor",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "Dariushborbor",
+    "source": "https://commons.wikimedia.org/wiki/File%3A2_Dariush_Borbor_%28Architect_and_Urban_Planner%29%2C_House_Nahavandi%2C_Ground_Floor_Plan%2C_Tehran%2C_1965.jpg",
+    "preview": "/assets/plans-archive/v1/commons-195633796-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-195633796.jpg"
+    },
+    "sha256": "20e974029f32feb17d56c13ebc06c3241a876ab10e705fabb24108a7878f19e7",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -4680,6 +5060,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-24726376",
+    "name": "Parent-Child Room Numbering System",
+    "en": "Parent-Child Room Numbering System",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Cosmo1976",
+    "source": "https://commons.wikimedia.org/wiki/File%3AParent-Child_Room_Numbering_System.jpg",
+    "preview": "/assets/plans-archive/v1/commons-24726376-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-24726376.jpg"
+    },
+    "sha256": "ce9399788682190374f0c654aed1731e591ab7f5d2f2705e47ba3d1075c8c552",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-24822507",
     "name": "Glasbausteine von Gustave Falconnier",
     "en": "Glasbausteine von Gustave Falconnier",
@@ -4717,6 +5117,46 @@
       "PNG": "/assets/plans-archive/v1/commons-24841941.png"
     },
     "sha256": "dd40aa6f62936b6b4ac167c17eb8f65abfffebb66e655f17e90012f8e1379483",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-24907057",
+    "name": "Parstuga 1908",
+    "en": "Parstuga 1908",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Uppmätning från 1908, ingen uppgift",
+    "source": "https://commons.wikimedia.org/wiki/File%3AParstuga_1908.jpg",
+    "preview": "/assets/plans-archive/v1/commons-24907057-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-24907057.jpg"
+    },
+    "sha256": "df3743601fb0628b065d8025c8356014da82da95b24f0e3ef740f7f61aaea5db",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-24923928",
+    "name": "Gordon Hall Dexter MI 1934 front elevation",
+    "en": "Gordon Hall Dexter MI 1934 front elevation",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Frank H Wright, Robert Dedgert",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGordon_Hall_Dexter_MI_1934_front_elevation.jpg",
+    "preview": "/assets/plans-archive/v1/commons-24923928-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-24923928.jpg"
+    },
+    "sha256": "57df4f8ba7b7721e0c1e20ec5a13ea52b6d76467d54b33fd4198e80b0cfb0fcd",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -4780,6 +5220,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-26438985",
+    "name": "Museum House Front Elevation",
+    "en": "Museum House Front Elevation",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "credit": "Clifford O. Reid Architect",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMuseum_House_Front_Elevation.jpg",
+    "preview": "/assets/plans-archive/v1/commons-26438985-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-26438985.jpg"
+    },
+    "sha256": "2433f9d3c344e461150aa2e82618dfe3f57c58025506cc9ab5c56dcca59a2d8a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-26564871",
     "name": "OrigplanPE2009",
     "en": "OrigplanPE2009",
@@ -4797,6 +5257,26 @@
       "JPG": "/assets/plans-archive/v1/commons-26564871.jpg"
     },
     "sha256": "70a00e4a5fa2cc1b3b196a858c931021b764664a24d5fd59df38ec843c84712f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-26981636",
+    "name": "Casa SAME · planta de 2011",
+    "en": "SAME House · 2011 floor plan",
+    "author": "Clifford O. Reid",
+    "period": "contemporary",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Reidclifford",
+    "source": "https://commons.wikimedia.org/wiki/File%3AClifford_O%2C_Reid_Architect_SAME_House_Design_2011_19.jpg",
+    "preview": "/assets/plans-archive/v1/commons-26981636-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-26981636.jpg"
+    },
+    "sha256": "1bf51629950c8a26f650e0103840fb50d6cb5c0938d46f03ebbdd68f6ed75487",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5480,6 +5960,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-32633851",
+    "name": "Andriesse House Elevation",
+    "en": "Andriesse House Elevation",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Arthur Baldwinson",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAndriesse_House_Elevation.png",
+    "preview": "/assets/plans-archive/v1/commons-32633851-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-32633851.png"
+    },
+    "sha256": "24cf57913ec4648e9b97dd519f3486cc469af1bb35ed9fc5f392fa096af1f350",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-3279691",
     "name": "Mathurin Crucy Bains 1774",
     "en": "Mathurin Crucy Bains 1774",
@@ -5680,6 +6180,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-33048689",
+    "name": "HAHL D155 Ground plan and cross section of a Onondaga Long-House",
+    "en": "HAHL D155 Ground plan and cross section of a Onondaga Long-House",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHAHL_D155_Ground_plan_and_cross_section_of_a_Onondaga_Long-House.png",
+    "preview": "/assets/plans-archive/v1/commons-33048689-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-33048689.png"
+    },
+    "sha256": "d22f8992cac5b05b92fcf391bdaef31c4bd1cb317a90f8317d0f1a86231e4498",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-331703",
     "name": "Saint-Sernin de Toulouse · planta",
     "en": "Saint-Sernin of Toulouse · plan",
@@ -5717,6 +6237,26 @@
       "JPG": "/assets/plans-archive/v1/commons-33313437.jpg"
     },
     "sha256": "04c589882299f33005fc41c4fcb80fe8255041b5dbed2c007ac4848e08dd2fb7",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-33584000",
+    "name": "Palais Albert Rothschild first-floor plan - Kortz 1906 p397",
+    "en": "Palais Albert Rothschild first-floor plan - Kortz 1906 p397",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Hippolyte Destailleur",
+    "source": "https://commons.wikimedia.org/wiki/File%3APalais_Albert_Rothschild_first-floor_plan_-_Kortz_1906_p397.png",
+    "preview": "/assets/plans-archive/v1/commons-33584000-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-33584000.png"
+    },
+    "sha256": "34f8b6ecf5e84e147a6246e7534db7b564c34bd3d8d499214f563c05dd50eb6e",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5857,6 +6397,106 @@
       "TIF": "/assets/plans-archive/v1/commons-34032893.tif"
     },
     "sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-34460763",
+    "name": "The Grove Floorplan 1 Bedroom Flat 68sqm",
+    "en": "The Grove Floorplan 1 Bedroom Flat 68sqm",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Rockwell Land",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_Grove_Floorplan_1_Bedroom_Flat_68sqm.jpg",
+    "preview": "/assets/plans-archive/v1/commons-34460763-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-34460763.jpg"
+    },
+    "sha256": "b39a7f228a82d10cc7a8d370e7e0616dc3361151df1b9a656e98853da356002a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-34460764",
+    "name": "The Grove Floorplan 2 Bedroom Flat 97 Sqm",
+    "en": "The Grove Floorplan 2 Bedroom Flat 97 Sqm",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Rockwell Land",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_Grove_Floorplan_2_Bedroom_Flat_97_Sqm.jpg",
+    "preview": "/assets/plans-archive/v1/commons-34460764-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-34460764.jpg"
+    },
+    "sha256": "ac253098d8ddbe3c57c36c4149136907b1a3327f8ec3017714a8419938fee6b5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-34460765",
+    "name": "The Grove Floorplan 3 Bedroom Garen Unit 182 Sqm lower",
+    "en": "The Grove Floorplan 3 Bedroom Garen Unit 182 Sqm lower",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Rockwell Land",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_Grove_Floorplan_3_Bedroom_Garen_Unit_182_Sqm_lower.jpg",
+    "preview": "/assets/plans-archive/v1/commons-34460765-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-34460765.jpg"
+    },
+    "sha256": "ee77edd0bd15a51ccf1275eb3cc94cfd23d02a97412be5e47997edee69706bb1",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-34460766",
+    "name": "The Grove Floorplan 3 Bedroom Garen Unit 182 Sqm Upper",
+    "en": "The Grove Floorplan 3 Bedroom Garen Unit 182 Sqm Upper",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Rockwell Land",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_Grove_Floorplan_3_Bedroom_Garen_Unit_182_Sqm_Upper.jpg",
+    "preview": "/assets/plans-archive/v1/commons-34460766-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-34460766.jpg"
+    },
+    "sha256": "164e0c81fd963b6cf61ffcc5932c36bd3c2e5033e4281237464eec3944980d34",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-34460767",
+    "name": "The Grove Floorplan 3 Bedroom Flat 111 Sqm",
+    "en": "The Grove Floorplan 3 Bedroom Flat 111 Sqm",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Rockwell Land",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_Grove_Floorplan_3_Bedroom_Flat_111_Sqm.jpg",
+    "preview": "/assets/plans-archive/v1/commons-34460767-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-34460767.jpg"
+    },
+    "sha256": "4f3f015423676577031b40daad3f9dd42cece1507e571b871115342bc2e7a49b",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -6397,6 +7037,66 @@
       "JPG": "/assets/plans-archive/v1/commons-3675429.jpg"
     },
     "sha256": "86b625eaebedbb900dde8e60fff4939c43bdd6df2219152392ff795767bb0359",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-37432969",
+    "name": "Plan du premier étage du Petit Luxembourg au XVIIIe siècle - Hustin 1910 p77",
+    "en": "Plan du premier étage du Petit Luxembourg au XVIIIe siècle - Hustin 1910 p77",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Arthur Hustin (1850–1924) VIAF",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_du_premier_%C3%A9tage_du_Petit_Luxembourg_au_XVIIIe_si%C3%A8cle_-_Hustin_1910_p77.jpg",
+    "preview": "/assets/plans-archive/v1/commons-37432969-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-37432969.jpg"
+    },
+    "sha256": "1b65f117b865e993a1d8c85ca2298faabb01dc66920cdad3c06e5e4101385648",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-37477797",
+    "name": "Plan du premier étage du Petit Luxembourg, 1709 project - Gallica 2011-09 (adjusted)",
+    "en": "Plan du premier étage du Petit Luxembourg, 1709 project - Gallica 2011-09 (adjusted)",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Germain Boffrand",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_du_premier_%C3%A9tage_du_Petit_Luxembourg%2C_1709_project_-_Gallica_2011-09_%28adjusted%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-37477797-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-37477797.jpg"
+    },
+    "sha256": "cdad16c23de4008ce2d489ece31b49d3b8fc31ab044a787a5b8e09468876065f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-37478338",
+    "name": "Plan du premier étage de la basse-cour du Petit Luxembourg, 1709 project var1 - Gallica 2011-09 (cropped)",
+    "en": "Plan du premier étage de la basse-cour du Petit Luxembourg, 1709 project var1 - Gallica 2011-09 (cropped)",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Germain Boffrand",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_du_premier_%C3%A9tage_de_la_basse-cour_du_Petit_Luxembourg%2C_1709_project_var1_-_Gallica_2011-09_%28cropped%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-37478338-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-37478338.jpg"
+    },
+    "sha256": "167a08763b634ad881735f4fa4a3180f322c8ab4cdad37ffce3b4ebc4af9f72e",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -7560,6 +8260,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-47685332",
+    "name": "Plan 1 Villa Delin",
+    "en": "Plan 1 Villa Delin",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Buster Delin",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_1_Villa_Delin.jpg",
+    "preview": "/assets/plans-archive/v1/commons-47685332-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-47685332.jpg"
+    },
+    "sha256": "97358eef5d6d287102f3b8e3557a9f112a5060d41f85cef272b1eb9261c56319",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-47685333",
+    "name": "Plan 2 Villa Delin",
+    "en": "Plan 2 Villa Delin",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Buster Delin",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_2_Villa_Delin.jpg",
+    "preview": "/assets/plans-archive/v1/commons-47685333-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-47685333.jpg"
+    },
+    "sha256": "6f6b5214b627ab2756cdbf53d88802ef1842612de1a92277b6e5b4baa6693e48",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-48023863",
     "name": "Partenón · planta de Stuart y Revett",
     "en": "Parthenon · Stuart and Revett plan",
@@ -7637,6 +8377,26 @@
       "JPG": "/assets/plans-archive/v1/commons-48309444.jpg"
     },
     "sha256": "2b6653ad2e010b2eb883b9d9e47c6eb83be203db02cc50313124dd58893ddbc3",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-48309450",
+    "name": "Church of St Nicolas Myra Longitudinal section Plan - Texier Charles - 1864",
+    "en": "Church of St Nicolas Myra Longitudinal section Plan - Texier Charles - 1864",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Félix Marie Charles Texier",
+    "source": "https://commons.wikimedia.org/wiki/File%3AChurch_of_St_Nicolas_Myra_Longitudinal_section_Plan_-_Texier_Charles_-_1864.jpg",
+    "preview": "/assets/plans-archive/v1/commons-48309450-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-48309450.jpg"
+    },
+    "sha256": "23cac5573f59f48bf76d17397f7a7cd2bda6ca6e9f8ace8144da9740a90f9491",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -8060,6 +8820,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-5821007",
+    "name": "Plan af ett s. k. landshöfdingehus, Nordisk familjebok",
+    "en": "Plan af ett s. k. landshöfdingehus, Nordisk familjebok",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Nordisk familjebok",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_af_ett_s._k._landsh%C3%B6fdingehus%2C_Nordisk_familjebok.png",
+    "preview": "/assets/plans-archive/v1/commons-5821007-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-5821007.png"
+    },
+    "sha256": "b2a99269d088ead8f0b225d6331dc68ab45993d9eba414db7efcb16bc718c706",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-58613229",
     "name": "Villa Farnese de Caprarola · planta",
     "en": "Villa Farnese · plan",
@@ -8177,6 +8957,46 @@
       "JPG": "/assets/plans-archive/v1/commons-60276052.jpg"
     },
     "sha256": "f0c8ce01eafeaa2b11df4bbe27df3d1f8e819eda20e075732944dbb7108f49a4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60276339",
+    "name": "Lyndhurst for George Merritt, Tarrytown, New York (first floor plan) MET DP370721",
+    "en": "Lyndhurst for George Merritt, Tarrytown, New York (first floor plan) MET DP370721",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Alexander Jackson Davis",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALyndhurst_for_George_Merritt%2C_Tarrytown%2C_New_York_%28first_floor_plan%29_MET_DP370721.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60276339-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60276339.jpg"
+    },
+    "sha256": "3f2b44c46b310f45d97e1c20c0916dbba8cfa6df4d36c1d782b4d7a2c5a8ff02",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-6042181",
+    "name": "Plan dworu w Kowalewszczyźnie z wieku XVII",
+    "en": "Plan dworu w Kowalewszczyźnie z wieku XVII",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Z. Gloger",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_dworu_w_Kowalewszczy%C5%BAnie_z_wieku_XVII.jpg",
+    "preview": "/assets/plans-archive/v1/commons-6042181-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-6042181.jpg"
+    },
+    "sha256": "8b0660e7a154859b6c809f6cac2e13211c22be0db3f88ff2a33945e90b768b94",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -8380,6 +9200,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-60862805",
+    "name": "The J. C. Baughman (Scotten) House, Detroit, Michigan (front elevation and plan) MET MM92288",
+    "en": "The J. C. Baughman (Scotten) House, Detroit, Michigan (front elevation and plan) MET MM92288",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Alexander Jackson Davis",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_J._C._Baughman_%28Scotten%29_House%2C_Detroit%2C_Michigan_%28front_elevation_and_plan%29_MET_MM92288.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60862805-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60862805.jpg"
+    },
+    "sha256": "6e9206f3f825d98d22248e887f7d2391ccd760f8e28a4a892b25928b0b13b66f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-60864698",
     "name": "Panteón · sección de cúpula y detalles",
     "en": "Pantheon · dome section and details",
@@ -8460,6 +9300,86 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-60876124",
+    "name": "House for William J. Rotch, New Bedford, Massachusetts (front elevation) MET DT239695",
+    "en": "House for William J. Rotch, New Bedford, Massachusetts (front elevation) MET DT239695",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Alexander Jackson Davis",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHouse_for_William_J._Rotch%2C_New_Bedford%2C_Massachusetts_%28front_elevation%29_MET_DT239695.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60876124-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60876124.jpg"
+    },
+    "sha256": "8d68195fc0221e16e4231625be34d85da4ed35beebecd333648fb6ac1cfc27cb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60876131",
+    "name": "House for William J. Rotch, New Bedford, Massachusetts (front elevation) MET 264699 24.66.20",
+    "en": "House for William J. Rotch, New Bedford, Massachusetts (front elevation) MET 264699 24.66.20",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Alexander Jackson Davis",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHouse_for_William_J._Rotch%2C_New_Bedford%2C_Massachusetts_%28front_elevation%29_MET_264699_24.66.20.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60876131-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60876131.jpg"
+    },
+    "sha256": "2cf73ca72d7e786aa0d4b5d43ec10e927207e14df820279ec5bd967829708afa",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60876141",
+    "name": "House for William J. Rotch, New Bedford, Massachusetts (front elevation) MET 264699",
+    "en": "House for William J. Rotch, New Bedford, Massachusetts (front elevation) MET 264699",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Alexander Jackson Davis",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHouse_for_William_J._Rotch%2C_New_Bedford%2C_Massachusetts_%28front_elevation%29_MET_264699.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60876141-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60876141.jpg"
+    },
+    "sha256": "163322e0135fac716ccde9fb834d96e58d7dd5e91caee30ec0c8c76ce58d461e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60876146",
+    "name": "House for William J. Rotch, New Bedford, Massachusetts (front elevation) MET MM6355",
+    "en": "House for William J. Rotch, New Bedford, Massachusetts (front elevation) MET MM6355",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Alexander Jackson Davis",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHouse_for_William_J._Rotch%2C_New_Bedford%2C_Massachusetts_%28front_elevation%29_MET_MM6355.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60876146-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60876146.jpg"
+    },
+    "sha256": "ed4ef811d493298ed84c88ba1de50ce4fe979ac466edfb1698c13285e4a08d51",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-60884751",
     "name": "House for William C. Rhinelander, No. 1 Fifth Avenue, New York (front elevation and partial section, project) MET 185387",
     "en": "House for William C. Rhinelander, No. 1 Fifth Avenue, New York (front elevation and partial section, project) MET 185387",
@@ -8477,6 +9397,26 @@
       "JPG": "/assets/plans-archive/v1/commons-60884751.jpg"
     },
     "sha256": "f39ac57d021f5e8c62851c99b2416c453d22ab15c0c024291efa8ced0be0cd6f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60889370",
+    "name": "Grace Hill for Edwin C. Litchfield, Brooklyn, New York (front elevation) MET DP370756",
+    "en": "Grace Hill for Edwin C. Litchfield, Brooklyn, New York (front elevation) MET DP370756",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Alexander Jackson Davis",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGrace_Hill_for_Edwin_C._Litchfield%2C_Brooklyn%2C_New_York_%28front_elevation%29_MET_DP370756.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60889370-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60889370.jpg"
+    },
+    "sha256": "c932a0c0f6fb929d312aa4e4599722bb819361a2ac1a25bba311dea35df8f060",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -8800,6 +9740,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-64261753",
+    "name": "Blueprint, Villa od M. Hemsy, St. Cloud, Plan du Rez de Chaussee, 1913 (CH 18384907-2)",
+    "en": "Blueprint, Villa od M. Hemsy, St. Cloud, Plan du Rez de Chaussee, 1913 (CH 18384907-2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABlueprint%2C_Villa_od_M._Hemsy%2C_St._Cloud%2C_Plan_du_Rez_de_Chaussee%2C_1913_%28CH_18384907-2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64261753-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64261753.jpg"
+    },
+    "sha256": "11b7edf21b138ba6cf0570c842577d588cb6f3e19b768b340f371efb5dbd6c91",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-64261761",
     "name": "Blueprint, Villa of M. Hemsy, St. Cloud, Facade Principale, 1913 (CH 18384919)",
     "en": "Blueprint, Villa of M. Hemsy, St. Cloud, Facade Principale, 1913 (CH 18384919)",
@@ -8837,6 +9797,46 @@
       "JPG": "/assets/plans-archive/v1/commons-64261818.jpg"
     },
     "sha256": "4d4565dd5d7e9a0e522892a1642ac286eb36252bef479b8dfbc4d7feac741bca",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64261829",
+    "name": "Drawing, Two Elevations and Floor Plan of a Two Family Mass-Operational House (Type No. 5), ca. 1921 (CH 18385013)",
+    "en": "Drawing, Two Elevations and Floor Plan of a Two Family Mass-Operational House (Type No. 5), ca. 1921 (CH 18385013)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Two_Elevations_and_Floor_Plan_of_a_Two_Family_Mass-Operational_House_%28Type_No._5%29%2C_ca._1921_%28CH_18385013%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64261829-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64261829.jpg"
+    },
+    "sha256": "c503872e35ff765dfc387cd78528a8853b26d06f4482d991d21d7cc2ae7de177",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64261839",
+    "name": "Drawing, Two Elevations and Floor Plan of a Two Family Mass-Operational House (Type No. 5), ca. 1921 (CH 18385013-2)",
+    "en": "Drawing, Two Elevations and Floor Plan of a Two Family Mass-Operational House (Type No. 5), ca. 1921 (CH 18385013-2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Two_Elevations_and_Floor_Plan_of_a_Two_Family_Mass-Operational_House_%28Type_No._5%29%2C_ca._1921_%28CH_18385013-2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64261839-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64261839.jpg"
+    },
+    "sha256": "d6eaca0cd9d41b1f9d1e6c7e432925c1cceca72be8e0bebb7badb96a5501ab60",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -8900,6 +9900,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-64366073",
+    "name": "Blueprint, Villa of M. Hemsy, St. Cloud, Plan du Premier Etage, 1913 (CH 18384913)",
+    "en": "Blueprint, Villa of M. Hemsy, St. Cloud, Plan du Premier Etage, 1913 (CH 18384913)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABlueprint%2C_Villa_of_M._Hemsy%2C_St._Cloud%2C_Plan_du_Premier_Etage%2C_1913_%28CH_18384913%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64366073-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64366073.jpg"
+    },
+    "sha256": "5e02897b147bdcceabbbaf7afce4d39f3075c08eae129bef8310e26a6fd18eb4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-64366136",
     "name": "Drawing, Rendering of the Floor Plan of a Two Family Mass-operational House (Type No. 7), ca. 1921 (CH 18385017)",
     "en": "Drawing, Rendering of the Floor Plan of a Two Family Mass-operational House (Type No. 7), ca. 1921 (CH 18385017)",
@@ -8917,6 +9937,26 @@
       "JPG": "/assets/plans-archive/v1/commons-64366136.jpg"
     },
     "sha256": "bc0b08de216f541b03efe0cfb74f3447719b645c2b02d0bd8e78000318f7c9b2",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64366155",
+    "name": "Drawing, Rendering of the Floor Plan of a Two Family Mass-operational House (Type No. 7), ca. 1921 (CH 18385017-2)",
+    "en": "Drawing, Rendering of the Floor Plan of a Two Family Mass-operational House (Type No. 7), ca. 1921 (CH 18385017-2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADrawing%2C_Rendering_of_the_Floor_Plan_of_a_Two_Family_Mass-operational_House_%28Type_No._7%29%2C_ca._1921_%28CH_18385017-2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64366155-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64366155.jpg"
+    },
+    "sha256": "b86681974abd94c38aefce06eee889c758445167ad6f8c9e6a29f0ebe7eed5b0",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -9277,6 +10317,46 @@
       "JPG": "/assets/plans-archive/v1/commons-64633400.jpg"
     },
     "sha256": "c6d06d849da73b9257610dff6e5bf99d31c0b52f4336f5d9d75563e03f703014",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64735421",
+    "name": "Blueprint, Villa of M. Hemsy, St. Cloud, Plan du Premier Etage, 1913 (CH 18384911)",
+    "en": "Blueprint, Villa of M. Hemsy, St. Cloud, Plan du Premier Etage, 1913 (CH 18384911)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABlueprint%2C_Villa_of_M._Hemsy%2C_St._Cloud%2C_Plan_du_Premier_Etage%2C_1913_%28CH_18384911%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64735421-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64735421.jpg"
+    },
+    "sha256": "51004f11ec312f2a9f77280a74b4d906ea2df8ea8deada15f5b06d67c4af2df1",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64735426",
+    "name": "Blueprint, Villa of M. Hemsy, St. Cloud, Plan du Premier Etage, 1913 (CH 18384911-2)",
+    "en": "Blueprint, Villa of M. Hemsy, St. Cloud, Plan du Premier Etage, 1913 (CH 18384911-2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABlueprint%2C_Villa_of_M._Hemsy%2C_St._Cloud%2C_Plan_du_Premier_Etage%2C_1913_%28CH_18384911-2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64735426-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64735426.jpg"
+    },
+    "sha256": "77c52c22de4034f5f4b6b221e20674ecb7b7988155e859b10c61ac2f2d10213e",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -9860,6 +10940,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-69948673",
+    "name": "Casa Arlington · planta baja",
+    "en": "Arlington House · ground floor",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Giano",
+    "source": "https://commons.wikimedia.org/wiki/File%3AArlington_House%2C_ground_Floor_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-69948673-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-69948673.jpg"
+    },
+    "sha256": "b46c8652d58436b2aecee822ca9faacaf7d4b98b89fa75d2d480383c7d92e53f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-6996108",
     "name": "Tempietto de San Pietro in Montorio · planta según Serlio",
     "en": "Tempietto · plan after Serlio",
@@ -9877,6 +10977,26 @@
       "JPG": "/assets/plans-archive/v1/commons-6996108.jpg"
     },
     "sha256": "74afac88b5eaf63b9211f9a3f34fe02db8d579bca070216a96ebe0b3d2a60a1b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-70413869",
+    "name": "Plan maison maroc",
+    "en": "Plan maison maroc",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "nassit",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_maison_maroc.png",
+    "preview": "/assets/plans-archive/v1/commons-70413869-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-70413869.png"
+    },
+    "sha256": "51eb9bce2dea7e01a55dc8c0e53497c0a88299a56797ee6cba21e709d2390b9e",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -11200,6 +12320,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-85567275",
+    "name": "Palais Reitzes, Vienna, 1881 (1)",
+    "en": "Palais Reitzes, Vienna, 1881 (1)",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wilhelm Fraenkel (1844–1916)",
+    "source": "https://commons.wikimedia.org/wiki/File%3APalais_Reitzes%2C_Vienna%2C_1881_%281%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-85567275-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-85567275.jpg"
+    },
+    "sha256": "716717ff26686b852806850da970e05b2e11fd640e6705765a5f09985e9add77",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-85813556",
     "name": "Panel (PSF)",
     "en": "Panel (PSF)",
@@ -11217,6 +12357,26 @@
       "PNG": "/assets/plans-archive/v1/commons-85813556.png"
     },
     "sha256": "b7ec056f6a1b662aabdd53fbeaee0a521ca9fdce639842bebce4146ff7b460dd",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-86173285",
+    "name": "Plan de la maison Raze",
+    "en": "Plan de la maison Raze",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Georges-Eric Lantair",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_de_la_maison_Raze.jpg",
+    "preview": "/assets/plans-archive/v1/commons-86173285-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-86173285.jpg"
+    },
+    "sha256": "e872b7f0743d31cea8de798da5f057582e63c3d2751ff8230a062de80d537169",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -11400,6 +12560,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-90759547",
+    "name": "Plan d'une maison, rez de chaussée M-PI-AL-00001-144",
+    "en": "Plan d'une maison, rez de chaussée M-PI-AL-00001-144",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "https://galeries.limedia.fr/ark:/31124/dzbg3g217wj71bpf/",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_d%27une_maison%2C_rez_de_chauss%C3%A9e_M-PI-AL-00001-144.jpg",
+    "preview": "/assets/plans-archive/v1/commons-90759547-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-90759547.jpg"
+    },
+    "sha256": "ed6ba67548945958ba26eaef77c2a88721960f21c3b410c67bbc106881337753",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-91464948",
     "name": "HUSB 1914, Band 1, Abbildung 1055, Villa Süchting - Grundriss",
     "en": "HUSB 1914, Band 1, Abbildung 1055, Villa Süchting - Grundriss",
@@ -11500,6 +12680,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-93876529",
+    "name": "Plan Layout (PSF)",
+    "en": "Plan Layout (PSF)",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Pearson Scott Foresman",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_Layout_%28PSF%29.png",
+    "preview": "/assets/plans-archive/v1/commons-93876529-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-93876529.png"
+    },
+    "sha256": "7b904c9d9f5f9398c01556c87b8bdc0fe08046c519360bd8a156eb2fb93df434",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-94254718",
     "name": "Marine Hospital, Chelsea, Mass. Front Elevation, drawing no. 5 LCCN2005689185 crop",
     "en": "Marine Hospital, Chelsea, Mass. Front Elevation, drawing no. 5 LCCN2005689185 crop",
@@ -11537,6 +12737,26 @@
       "JPG": "/assets/plans-archive/v1/commons-9455896.jpg"
     },
     "sha256": "4918cd9374e6ef060d0f4acae09611ebb63a0df099ffa4ce2e7458f0b69b8c6e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-948823",
+    "name": "Vivienda lineal · planta",
+    "en": "Shotgun house · plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "US user:futurebird (Susan Murray)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AShotgun_house_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-948823-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-948823.jpg"
+    },
+    "sha256": "5f7cf84a1f8ba8a3dfbef3c96fa47690e9b8b0f39e84d6ac30d46c757192c3df",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
