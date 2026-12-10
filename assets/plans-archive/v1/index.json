@@ -20,6 +20,66 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-10271590",
+    "name": "TheaterAufDerWiedenFloorplans",
+    "en": "TheaterAufDerWiedenFloorplans",
+    "author": "",
+    "period": "unknown",
+    "cat": "public",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATheaterAufDerWiedenFloorplans.png",
+    "preview": "/assets/plans-archive/v1/commons-10271590-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-10271590.png"
+    },
+    "sha256": "e3cad6e57a0c85da8a3ea571d0ae74adc260bac7bd6886b23d7b91c4b71f1430",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-103266929",
+    "name": "Hotel Jamestown mezzanine floor plan",
+    "en": "Hotel Jamestown mezzanine floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: William Lee Stoddart",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHotel_Jamestown_mezzanine_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-103266929-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-103266929.png"
+    },
+    "sha256": "ea925debda18d03d35a5c427a53cca195753fc93a50fb6c2d72eaec546f52b6e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-10542223",
+    "name": "Farnam Hall by architect Russell Sturgis",
+    "en": "Farnam Hall by architect Russell Sturgis",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Russell Sturgis",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFarnam_Hall_by_architect_Russell_Sturgis.jpg",
+    "preview": "/assets/plans-archive/v1/commons-10542223-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-10542223.jpg"
+    },
+    "sha256": "53ceac6bd3cbc2811688cc2e19361699e9d1d55d0d58b818276063b40aa2eee3",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-107956997",
     "name": "Die Gartenlaube (1890) b 578 3",
     "en": "Die Gartenlaube (1890) b 578 3",
@@ -97,6 +157,26 @@
       "JPG": "/assets/plans-archive/v1/commons-11439530.jpg"
     },
     "sha256": "5665cc9e78194d0e1244266caa0410e7e939cbcb76b24a9fb026638b2a481a83",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-115042313",
+    "name": "Hotel Californian typical floor plan",
+    "en": "Hotel Californian typical floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: Edward E. Young",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHotel_Californian_typical_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-115042313-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-115042313.png"
+    },
+    "sha256": "042b9796caf7b98455a337621faaa2f5a848984aed53ae11b497efe342f323a0",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -480,6 +560,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-17597727",
+    "name": "Chodowiecki Basedow Tafel 35",
+    "en": "Chodowiecki Basedow Tafel 35",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "H. F. Schlegel",
+    "source": "https://commons.wikimedia.org/wiki/File%3AChodowiecki_Basedow_Tafel_35.jpg",
+    "preview": "/assets/plans-archive/v1/commons-17597727-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-17597727.jpg"
+    },
+    "sha256": "24cba6a9f297ad90d08c61ec9ae1f78c67c1d1794f96f5013965e6c7f8fe009d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-1779569",
     "name": "Carpenters' Hall · alzados y detalles",
     "en": "Carpenters' Hall · elevations and details",
@@ -680,6 +780,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-19213528",
+    "name": "Plan tschallener",
+    "en": "Plan tschallener",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Johann Tschallener",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_tschallener.jpg",
+    "preview": "/assets/plans-archive/v1/commons-19213528-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-19213528.jpg"
+    },
+    "sha256": "ec1493b770e2a33881109861627974275dea0d4af8bbd9cad70c1e4f82484eed",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-195677",
     "name": "Arc.boutant.cathedrale.Troyes",
     "en": "Arc.boutant.cathedrale.Troyes",
@@ -837,6 +957,26 @@
       "PNG": "/assets/plans-archive/v1/commons-287032.png"
     },
     "sha256": "b34be84595582b632bd9a3144be07dbb7dffdb9020cfca9acf4827e76705c2cb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-28970811",
+    "name": "Plan of Brislington House",
+    "en": "Plan of Brislington House",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_Brislington_House.jpg",
+    "preview": "/assets/plans-archive/v1/commons-28970811-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-28970811.jpg"
+    },
+    "sha256": "6c1e15810b1eae30c9917dbcdf7e44576f7ede6a887ff01f583f5f7d4be1dbed",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1180,6 +1320,106 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-35855871",
+    "name": "Plan of Civil Hospital, Antwerp, Belgium. Wellcome L0000316",
+    "en": "Plan of Civil Hospital, Antwerp, Belgium. Wellcome L0000316",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/ef/fa/860eb13ab95547b1801c922f37cd.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0000316.html Wellcome Collection gallery (2018-04-01): https://wellcomecollection.org/works/euu4r4af CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_Civil_Hospital%2C_Antwerp%2C_Belgium._Wellcome_L0000316.jpg",
+    "preview": "/assets/plans-archive/v1/commons-35855871-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-35855871.jpg"
+    },
+    "sha256": "5543d2ec24ba6b7544fc1ccf07c81b46f3161ef40a3c71ba9e888b273cbb0673",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-35955005",
+    "name": "Plan of Great Northern Central hospital, London, 1893. Wellcome L0011766",
+    "en": "Plan of Great Northern Central hospital, London, 1893. Wellcome L0011766",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/5a/08/7c3ced0c68b40251ef0132e2bb75.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0011766.html Wellcome Collection gallery (2018-04-01): https://wellcomecollection.org/works/zkpnfz2y CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_Great_Northern_Central_hospital%2C_London%2C_1893._Wellcome_L0011766.jpg",
+    "preview": "/assets/plans-archive/v1/commons-35955005-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-35955005.jpg"
+    },
+    "sha256": "ceae86dbfc6e05d689b128bb4f9a89d18fe3f5718985f4b03b7ca56b601a0644",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-35955087",
+    "name": "Plan of Addenbrookes hospital, Cambridge, 1893. Wellcome L0011801",
+    "en": "Plan of Addenbrookes hospital, Cambridge, 1893. Wellcome L0011801",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/66/fc/8949165090d1b0e9ffcdde770323.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0011801.html Wellcome Collection gallery (2018-04-01): https://wellcomecollection.org/works/hhhfgchy CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_Addenbrookes_hospital%2C_Cambridge%2C_1893._Wellcome_L0011801.jpg",
+    "preview": "/assets/plans-archive/v1/commons-35955087-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-35955087.jpg"
+    },
+    "sha256": "6cd2e1a572a98ca4779e1ae6646f6546115803dfe82975a0d45c37537997fd3e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-35955095",
+    "name": "Plan of Norfolk and Norwich Hospital, 1893. Wellcome L0011805",
+    "en": "Plan of Norfolk and Norwich Hospital, 1893. Wellcome L0011805",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/8b/61/00ef3b043391038ab5b4a6318d78.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0011805.html Wellcome Collection gallery (2018-04-01): https://wellcomecollection.org/works/cjrp93tj CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_Norfolk_and_Norwich_Hospital%2C_1893._Wellcome_L0011805.jpg",
+    "preview": "/assets/plans-archive/v1/commons-35955095-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-35955095.jpg"
+    },
+    "sha256": "7be39e3ceb1b37710ac92ec163c4a779ca528f4727e23a597a8b4e72df16fed4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-35955097",
+    "name": "Plan of King's College hospital, London, 1893. Wellcome L0011806",
+    "en": "Plan of King's College hospital, London, 1893. Wellcome L0011806",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/05/6f/3c59a125f8faa067118de88be889.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0011806.html Wellcome Collection gallery (2018-04-01): https://wellcomecollection.org/works/evtamdug CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_King%27s_College_hospital%2C_London%2C_1893._Wellcome_L0011806.jpg",
+    "preview": "/assets/plans-archive/v1/commons-35955097-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-35955097.jpg"
+    },
+    "sha256": "1d122cd365fdb9c348360760f41fa5b5f416adbda11a1e416d06106e5604c1cb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-36000202",
     "name": "Hospital histórico · planta de pabellones",
     "en": "Historic hospital · ward plan",
@@ -1197,6 +1437,26 @@
       "JPG": "/assets/plans-archive/v1/commons-36000202.jpg"
     },
     "sha256": "06b6a4ff994eeac9c372d0ca45b67fde26bcf9581e295bad1939e817bb9d6444",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-36050680",
+    "name": "MS 6786, Ticehurst Asylum, Sussex; floor pla Wellcome L0032047",
+    "en": "MS 6786, Ticehurst Asylum, Sussex; floor pla Wellcome L0032047",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/71/20/c4155ca1ed099af38cce4f5d99a2.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0032047.html",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMS_6786%2C_Ticehurst_Asylum%2C_Sussex%3B_floor_pla_Wellcome_L0032047.jpg",
+    "preview": "/assets/plans-archive/v1/commons-36050680-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-36050680.jpg"
+    },
+    "sha256": "203a9f2ceb6223b38f9c7ca7ab3849c3ce3b3a5ab5e64d6daa50b152fabe3915",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1820,6 +2080,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-7349432",
+    "name": "Nederlandsch-Israëlitisch krankzinnigengesticht 1",
+    "en": "Nederlandsch-Israëlitisch krankzinnigengesticht 1",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wilhelmus Jacobus Johannes Offenberg (1813-1873)",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANederlandsch-Isra%C3%ABlitisch_krankzinnigengesticht_1.jpg",
+    "preview": "/assets/plans-archive/v1/commons-7349432-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-7349432.jpg"
+    },
+    "sha256": "788e2a8ae96efab8adb44b623283659b554ebb415031fa7cf6e1f26360ba98ac",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-746840",
     "name": "Claude-Nicolas Ledoux - Hotel d'Hallwyll - Paris",
     "en": "Claude-Nicolas Ledoux - Hotel d'Hallwyll - Paris",
@@ -2017,6 +2297,26 @@
       "JPG": "/assets/plans-archive/v1/commons-81733.jpg"
     },
     "sha256": "6c0d10ef2678a19362822c45e6eda4766c1d913aee9020a5dc146a03f81e106c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-8437387",
+    "name": "Pl.semisótano y PB H.Elche",
+    "en": "Pl.semisótano y PB H.Elche",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Rocío Lacarte",
+    "source": "https://commons.wikimedia.org/wiki/File%3APl.semis%C3%B3tano_y_PB_H.Elche.jpg",
+    "preview": "/assets/plans-archive/v1/commons-8437387-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-8437387.jpg"
+    },
+    "sha256": "4400e2cb6a0dc2498f98aaa9c9c0c671f6dbbd0e8049524fec0073e9d94da3c1",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
