@@ -113,16 +113,18 @@ body:has(.app.cad-simple-drawing) #cadQuickBar.qb-min button{display:grid}
   b.addEventListener('click',e=>{e.stopPropagation();try{fn()}catch(err){CORE.toast(String(err?.message||err))}});bar.append(b);
  }
  document.body.append(bar);
- // Fixed viewport coordinates, independent of the drawing canvas.
+ // Fixed viewport coordinates constrained to model space.
  const KEY='cad2d-quickbar-viewport-pos-v2';
  Object.assign(bar.style,{position:'fixed',zIndex:'90',right:'auto',bottom:'auto',maxWidth:'calc(100vw - 8px)',flexWrap:'wrap',boxSizing:'border-box'});
- const place=(x,y)=>{const W=document.documentElement.clientWidth,H=document.documentElement.clientHeight,w=bar.offsetWidth,h=bar.offsetHeight;x=Math.max(4,Math.min(Math.max(4,W-w-4),x));y=Math.max(4,Math.min(Math.max(4,H-h-4),y));bar.style.left=x+'px';bar.style.top=y+'px';return [x,y]};
+ const place=(x,y)=>{const r=wrap.getBoundingClientRect(),L=Math.max(0,r.left)+4,T=Math.max(0,r.top)+4,R=Math.min(document.documentElement.clientWidth,r.right)-4,B=Math.min(document.documentElement.clientHeight,r.bottom)-4;bar.style.maxWidth=Math.max(0,R-L)+'px';bar.style.maxHeight=Math.max(0,B-T)+'px';bar.style.overflow='auto';const w=bar.offsetWidth,h=bar.offsetHeight;x=Math.max(L,Math.min(Math.max(L,R-w),x));y=Math.max(T,Math.min(Math.max(T,B-h),y));bar.style.left=x+'px';bar.style.top=y+'px';return [x,y]};
  const current=()=>{const r=bar.getBoundingClientRect();return [r.left,r.top]};
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(current()))}catch(e){}};
  let pos=null;try{pos=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  requestAnimationFrame(()=>{const r=wrap.getBoundingClientRect();if(Array.isArray(pos)&&pos.length===2&&pos.every(Number.isFinite))place(...pos);else place(r.left+(r.width-bar.offsetWidth)/2,r.bottom-bar.offsetHeight-58)});
  const reclamp=()=>{if(bar.offsetWidth&&bar.offsetHeight)place(...current())};
  window.addEventListener('resize',reclamp);
+ if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(reclamp);observer.observe(wrap);}
+ window.addEventListener('scroll',reclamp,true);
  window.addEventListener('cad-simple-workspace-change',()=>{const active=!!window.CAD2D_SIMPLE_WORKSPACE?.active();bar.querySelector('[data-qb="simple"]')?.setAttribute('aria-pressed',String(active));requestAnimationFrame(reclamp)});
  let drag=null;
  handle.addEventListener('pointerdown',e=>{if(e.button!==0||drag)return;const [x,y]=current();drag={id:e.pointerId,dx:e.clientX-x,dy:e.clientY-y};handle.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation()});
