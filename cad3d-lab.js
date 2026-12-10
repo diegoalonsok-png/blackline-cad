@@ -5271,7 +5271,7 @@ function cad3dDirectDisplay(panel,canvas,label){
 }
 function cad3dDirectRender(panel,source,style){
  if(style==='ejemplo')return cad3dExampleRender(panel,source);
- if(cad3dDirectResult?.source===source&&cad3dDirectResult.style===style){cad3dDirectDisplay(panel,cad3dDirectResult.canvas,'Render IA RGB · experimental');return;}
+ if(cad3dDirectResult?.source===source&&cad3dDirectResult.style===style){cad3dDirectDisplay(panel,cad3dDirectResult.canvas,'Render IA RGB');return;}
  if(cad3dDirectJob?.source===source&&cad3dDirectJob.style===style)return;
  cad3dDirectCancel(panel);cad3dDirectResult=null;
  var dl=panel.querySelector('.cad3dSketchDownload');dl.disabled=true;
@@ -5286,7 +5286,7 @@ function cad3dDirectRender(panel,source,style){
    if(result.width!==source.width||result.height!==source.height||!(result.pixels instanceof ArrayBuffer)||result.pixels.byteLength!==source.width*source.height*4)throw Error('Resultado inválido');
    var canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;
    canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(result.pixels),canvas.width,canvas.height),0,0);
-   cad3dDirectResult={source,style,canvas};cad3dDirectDisplay(panel,canvas,'Render IA RGB · experimental');
+   cad3dDirectResult={source,style,canvas};cad3dDirectDisplay(panel,canvas,'Render IA RGB');
    text('Render IA local terminado · imagen original intacta');
   }catch(e){cad3dDirectDisplay(panel,source,'IA no disponible · imagen original');text('Render IA: '+e.message);}
  }
@@ -8199,7 +8199,7 @@ function placePoint(pt){
   Object.assign(rec,{styleId:slabStyle.id,slabKind:slabStyle.slabKind,pitch:slabStyle.pitch,h:slabStyle.h,
    w:w,d:d,x:(corners[0][0]+corners[2][0])/2,y:(corners[0][1]+corners[2][1])/2,z:slabStyle.slabKind==='roof'?2.8:0});
  }else if(kind==='stair'||kind==='railing'){
-  if(!cad3dStairsBetaEnabled){text('Activá Escaleras y Barandas BETA desde la Galería Paramétrica');return;}
+  if(!cad3dStairsBetaEnabled){text('Activá Escaleras y Barandas desde la Galería Paramétrica');return;}
   var style=archStyle(kind,activePreset[kind]),dx=pt.x-firstPoint.x,dy=pt.y-firstPoint.y,len=Math.hypot(dx,dy);
   if(len<.20){text('El tramo debe medir al menos 20 cm');return;}
   rec=newRecord(kind);
@@ -10632,7 +10632,7 @@ function renderProps(){
   var options=function(current,arr){return arr.map(function(v){
    return '<option value="'+v[0]+'"'+(current===v[0]?' selected':'')+'>'+v[1]+'</option>';
   }).join('');};
-  html+='<div class="cad3dStairStats"><strong>ARQUITECTURA PARAMÉTRICA · BETA</strong>';
+  html+='<div class="cad3dStairStats"><strong>ARQUITECTURA PARAMÉTRICA</strong>';
   if(r.type==='stair'){
    var stSpec=cad3dStairRadial(r)?cad3dRadialStairPlan(r):cad3dStairSpec(r),n=stSpec.n;
    html+='<p>'+n+' peldaños · huella '+stSpec.going.toFixed(3)+' m · contrahuella '+stSpec.rise.toFixed(3)+' m · 2C + H: '+(2*stSpec.rise+stSpec.going).toFixed(3)+' m</p>'+ 
@@ -12611,7 +12611,7 @@ function action(a,presetId){
  if(['box','sphere','cylinder','cone','dist','floor','line','polyline','rectangle','ellipse','roundrect','circle','arc'].includes(a)||Object.prototype.hasOwnProperty.call(ARCH_STYLES,a)){
   if(!renderer&&!fallbackCanvas)text('Todavía se está iniciando el visor 3D');
   else{
-   if(['stair','railing'].includes(a)&&!cad3dStairsBetaEnabled){text('Escaleras/Barandas BETA desactivadas en la galería');return true;}
+   if(['stair','railing'].includes(a)&&!cad3dStairsBetaEnabled){text('Escaleras/Barandas desactivadas en la galería');return true;}
    if(presetId)activePreset[a]=presetId;
    else if(a==='slab')activePreset.slab='floor-20';
    setPlacement(a);if(!root.querySelector('.archPalette').hidden)showArchPalette(false);
@@ -13171,7 +13171,7 @@ function exportIFCMesh(){
   let count=0;trianglesWorld((p,id,mesh)=>{if(mesh?.userData?.cadCutout||mesh?.userData?.cadProfileFace)return;const item=items.get(id);if(!item)return;if(++count>120000)throw Error('IFC: máximo 120.000 caras');item.triangles.push(p);});
   const content=cad3dEncodeIFC([...items.values()],()=>crypto.getRandomValues(new Uint8Array(16)));
   download('CAD2D3D-model.ifc',content,'application/x-step');
-  text('IFC4 experimental · '+count+' caras · native classes and assigned levels · sin vanos IFC independientes');
+  text('IFC4 · '+count+' caras · native classes and assigned levels · sin vanos IFC independientes');
  }catch(e){text(e.message||'IFC: exportación interrumpida');}
 }
 // 3MF Core package, stored ZIP entries: no external libraries, explicit millimetres.
