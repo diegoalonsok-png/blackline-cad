@@ -73,6 +73,32 @@ def run():
                 exact=named.get(p.get("title","").removeprefix("File:").replace("_"," "))
                 if exact and p.get("pageid"):ingest(p,"unknown","other","floor",exact)
             except Exception as e:print("Skipped",p.get("title"),e)
+    # Search modern architecture first. Keep period unknown unless the source query
+    # identifies a movement; a search hit alone is not a verified work attribution.
+    for query,period,cat,drawing in cfg.get("searches",[]):
+        if len(rows)-INITIAL_COUNT>=MAX_NEW or new_bytes>=MAX_NEW_BYTES:break
+        key="search:"+query
+        marker=state.get(key,{})
+        if marker.get("done"):continue
+        try:
+            params={"action":"query","format":"json","formatversion":"2","prop":"imageinfo","iiprop":"url|size|mime|extmetadata","iiextmetadatafilter":"LicenseShortName|LicenseUrl|Artist|Credit|ImageDescription","generator":"search","gsrnamespace":"6","gsrsearch":query,"gsrlimit":"12",**marker.get("continuation",{})}
+            data=json.loads(get("https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params),3000000))
+            if "error" in data:raise ValueError(data["error"])
+            finished=True
+            for p in data.get("query",{}).get("pages",[]):
+                if len(rows)-INITIAL_COUNT>=MAX_NEW or new_bytes>=MAX_NEW_BYTES:
+                    finished=False;break
+                meta=(p.get("imageinfo") or [{}])[0].get("extmetadata",{})
+                evidence=clean(p.get("title","")+" "+str(meta.get("ImageDescription",{}).get("value",""))).lower()
+                # Do not import unrelated photos based solely on search relevance.
+                pattern={"floor":r"\b(?:floor\s*plan|ground\s*plan|plan|grundriss|grundriß|planta|pianta)\b","section":r"\b(?:section|schnitt|coupe|corte|sezione)\b","detail":r"\b(?:detail|detalhe|detalle|détail|schnitt)\b"}.get(drawing,r"\b(?:drawing|plan|section)\b")
+                if not re.search(pattern,evidence):continue
+                try:
+                    ingest(p,"unknown",cat,drawing)
+                except Exception as e:print("Search result skipped",p.get("title"),e)
+            if finished:state[key]={"continuation":data.get("continue",{}),"done":not bool(data.get("continue"))}
+        except Exception as e:print("Search unavailable",query,e)
+
     # Resume each collection at its last completed page rather than re-reading the first ten.
     for category,period,cat,drawing in cfg["collections"]:
         if len(rows)-INITIAL_COUNT>=MAX_NEW or new_bytes>=MAX_NEW_BYTES:break
