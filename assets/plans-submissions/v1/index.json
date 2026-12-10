@@ -271,5 +271,141 @@
       "JPG": "/assets/plans-submissions/v1/aporte-20261210-16.jpg"
     },
     "dorms": 3
+  },
+  {
+    "id": "aporte-20261210-17",
+    "name": "Vivienda de tres dormitorios con terraza longitudinal",
+    "en": "Three-bedroom house with longitudinal deck",
+    "scheme": "Dos pabellones",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-17.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-17.jpg"
+    },
+    "dorms": 3
+  },
+  {
+    "id": "aporte-20261210-18",
+    "name": "Vivienda en H con garaje doble y patio",
+    "en": "H-shaped house with double garage and courtyard",
+    "scheme": "En H",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-18.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-18.jpg"
+    },
+    "dorms": 3
+  },
+  {
+    "id": "aporte-20261210-19",
+    "name": "Vivienda lineal de dos dormitorios con jardín",
+    "en": "Linear two-bedroom house with garden",
+    "scheme": "Lineal",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-19.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-19.jpg"
+    },
+    "dorms": 2
+  },
+  {
+    "id": "aporte-20261210-20",
+    "name": "Vivienda en L con terraza y garaje · lámina espejada",
+    "en": "L-shaped house with deck and garage · mirrored drawing",
+    "scheme": "En L",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-20.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-20.jpg"
+    },
+    "dorms": 3
+  },
+  {
+    "id": "aporte-20261210-21",
+    "name": "Vivienda de dos alas con acceso central y terraza",
+    "en": "Two-wing house with central entrance and deck",
+    "scheme": "Dos pabellones",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-21.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-21.jpg"
+    },
+    "dorms": 3
+  },
+  {
+    "id": "aporte-20261210-22",
+    "name": "Vivienda en T con sala flexible y terraza",
+    "en": "T-shaped house with flexible room and deck",
+    "scheme": "En T",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Autor no documentado / Author not documented",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-22.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-22.jpg"
+    },
+    "dorms": 2
+  },
+  {
+    "id": "aporte-20261210-23",
+    "name": "Vivienda modular lineal con dos dormitorios",
+    "en": "Linear modular two-bedroom house",
+    "scheme": "Lineal",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Crédito visible: arkular_ / Visible credit: arkular_",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-23.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-23.jpg"
+    },
+    "dorms": 2
+  },
+  {
+    "id": "aporte-20261210-24",
+    "name": "Vivienda modular de dos pabellones con terraza",
+    "en": "Two-pavilion modular house with deck",
+    "scheme": "Dos pabellones",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "image",
+    "publicationApproved": true,
+    "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
+    "credit": "Crédito visible: arkular_ / Visible credit: arkular_",
+    "preview": "/assets/plans-submissions/v1/aporte-20261210-24.jpg",
+    "files": {
+      "JPG": "/assets/plans-submissions/v1/aporte-20261210-24.jpg"
+    },
+    "dorms": 3
   }
 ]
