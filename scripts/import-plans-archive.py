@@ -1,5 +1,5 @@
 """Download open-license architectural drawings, with provenance and local previews.
-Only original JPEG/PNG/WebP files; SVG originals require separate security review.
+Only original JPEG/PNG/WebP/TIFF files; SVG originals require separate security review.
 No external hotlinks are published in the catalogue."""
 import hashlib, io, json, os, pathlib, re, time, urllib.parse, urllib.request
 from html import unescape
@@ -46,7 +46,7 @@ def ingest(p,period,cat,drawing,exact=None):
     lic=meta("LicenseShortName")
     if lic in {"PDM","Public domain mark","Public Domain Mark 1.0"}:lic="Public domain"
     if not re.fullmatch(r"(?:Public domain(?: mark)?|PDM(?: 1\.0)?|PD(?:-[A-Za-z]+)?|CC0(?: 1\.0)?|CC BY(?:-SA)? [234](?:\.[0-9])?(?: [A-Z]{2})?)",lic,re.I): return
-    fmt={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}.get(i.get("mime"))
+    fmt={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/tiff":"tif"}.get(i.get("mime"))
     if not fmt or i.get("size",0)>12000000 or i.get("width",0)<250 or i.get("height",0)<200 or i.get("width",0)*i.get("height",0)>50000000:return
     ident="commons-"+str(p["pageid"]); original=ROOT/(ident+"."+fmt); thumb=ROOT/(ident+"-preview.jpg")
     if ident in rows and original.exists() and thumb.exists():return
@@ -56,7 +56,7 @@ def ingest(p,period,cat,drawing,exact=None):
     data=get(url); digest=hashlib.sha256(data).hexdigest()
     if any(x.get("sha256")==digest for x in rows.values()):return
     im=Image.open(io.BytesIO(data));im.load()
-    if im.format not in {"JPEG","PNG","WEBP"}:return
+    if im.format not in {"JPEG","PNG","WEBP","TIFF"}:return
     im.thumbnail((1100,1100))
     bg=Image.new("RGB",im.size,"white")
     if "A" in im.getbands():bg.paste(im,mask=im.getchannel("A"))
