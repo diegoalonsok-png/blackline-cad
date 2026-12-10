@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://blackline-cad.org/sitemap.xml
+Sitemap: https://blackline-cad.org/sitemap-plans.xml

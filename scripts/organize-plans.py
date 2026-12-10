@@ -151,8 +151,37 @@ def build():
     return json.dumps({"schema": 1, "houses": distinct_houses(), "items": items}, ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace('},"commons', '},\n"commons') + "\n"
 
 
+SITEMAP = ROOT / "sitemap-plans.xml"
+PAGE = ROOT / "plans/index.html"
+MARKS = ("<!-- obras:inicio -->", "<!-- obras:fin -->")
+
+
+def sitemap(catalog):
+    """Mapa de imágenes para buscadores: cada lámina visible de la galería."""
+    from xml.sax.saxutils import escape
+    items = json.loads(catalog)["items"]
+    base = "https://blackline-cad.org"
+    imgs = [x["preview"] for x in json.loads((ROOT / "assets/plans-archive/v1/index.json").read_text()) if not items[x["id"]].get("hide")]
+    imgs += [f"/assets/arq-tipologias/v1/{c}.jpg" for c in json.loads(catalog)["houses"]]
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n<url><loc>'
+            + base + "/plans/</loc>\n" + "".join(f"<image:image><image:loc>{escape(base + i)}</image:loc></image:image>\n" for i in imgs[:1000]) + "</url>\n</urlset>\n")
+
+
+def page():
+    """Índice de obras en HTML fijo, para que se lea también sin JavaScript."""
+    from html import escape
+    from urllib.parse import quote
+    works = json.loads((ROOT / "plans/works.json").read_text())["works"]
+    html, (a, b) = PAGE.read_text(), MARKS
+    li = "".join(f'<li><a href="/plans/?q={quote(w["es"])}">{escape(w["es"])}</a>' + escape("".join(" · " + t for t in [", ".join(w["authors"]), w.get("place") or ""] if t)) + "</li>" for w in sorted(works, key=lambda w: plain(w["es"])))
+    return html[:html.index(a) + len(a)] + li + html[html.index(b):]
+
+
 if __name__ == "__main__":
     text = build()
+    for path, want in ((SITEMAP, sitemap(text)), (PAGE, page())):
+        if "--check" not in sys.argv: path.write_text(want)
+        elif not path.exists() or path.read_text() != want: raise SystemExit(f"{path.name} desactualizado: python scripts/organize-plans.py")
     if "--check" in sys.argv:
         if not OUT.exists() or OUT.read_text() != text: raise SystemExit("plans/catalog.json desactualizado: python scripts/organize-plans.py")
     else:
