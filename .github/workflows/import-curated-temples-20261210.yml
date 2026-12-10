@@ -1,0 +1,47 @@
+name: Import curated Greek and Roman temples (2026-12-10)
+on:
+  push:
+    branches: [main]
+    paths: ['plans/curated-temples-20261210.txt']
+permissions:
+  contents: write
+concurrency:
+  group: blackline-plans-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow pypdfium2
+      - name: Require curated manual importer
+        run: grep -q 'BLACKLINE_APPROVED_FILES' scripts/import-plans-archive.py
+      - name: Import only manually reviewed named files
+        run: |
+          export BLACKLINE_ARCHIVE_MODE=manual
+          export BLACKLINE_APPROVED_FILES="$(cat plans/curated-temples-20261210.txt)"
+          python scripts/import-plans-archive.py
+      - name: Organize by architect, century and style
+        run: python scripts/organize-plans.py
+      - name: Commit local images and manifest
+        run: |
+          git config user.name 'blackline-archive[bot]'
+          git config user.email 'blackline-archive[bot]@users.noreply.github.com'
+          git add assets/plans-archive/v1 plans/catalog.json sitemap-plans.xml
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Import original architectural archival drawings"
+          # Other CAD and archive updates may advance main during an import.
+          # Never force-push: rebase and retry only on a clean reconciliation.
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main || exit 1
+            if git push origin HEAD:main; then exit 0; fi
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            sleep $((attempt * 5))
+          done
