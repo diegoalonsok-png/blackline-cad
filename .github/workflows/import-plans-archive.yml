@@ -1,15 +1,11 @@
 name: Import architectural archive
 on:
   workflow_dispatch:
-  # UTC 03:20–08:20 = Buenos Aires 00:20–05:20.
-  schedule:
-    - cron: '20 3-8 * * *'
-  push:
-    paths:
-      - '.github/workflows/import-plans-archive.yml'
-      - 'plans/archive-sources.json'
-      - 'plans/night-historical-sources.json'
-      - 'scripts/import-plans-archive.py'
+    inputs:
+      approved_files:
+        description: 'Exact Commons filenames already reviewed manually, separated by |'
+        required: true
+        type: string
 permissions:
   contents: write
 concurrency:
@@ -28,9 +24,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install Pillow pypdfium2
+      - name: Require curated manual importer
+        run: grep -q 'BLACKLINE_APPROVED_FILES' scripts/import-plans-archive.py
       - run: python scripts/import-plans-archive.py
         env:
-          BLACKLINE_ARCHIVE_MODE: ${{ github.event_name == 'schedule' && 'historic' || 'general' }}
+          BLACKLINE_ARCHIVE_MODE: manual
+          BLACKLINE_APPROVED_FILES: ${{ inputs.approved_files }}
       - name: Commit local images and manifest
         run: |
           git config user.name 'blackline-archive[bot]'
