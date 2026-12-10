@@ -40,8 +40,29 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: node --check main.cjs
       - run: node -e "require('node:fs').copyFileSync('../assets/icons/icon-512.png','icon.png')"
+      # Electron 44 y posteriores exigen macOS 13. La 43 es la última que abre en Macs con macOS 12 (2015-2017).
+      - if: runner.os == 'macOS'
+        run: npm install --no-audit --no-fund --save-dev electron@43
       - run: npm ls electron electron-builder --depth=0
       - run: npm run dist -- ${{ matrix.args }}
+      - name: Verify the Mac app (macOS 12, signature seal, launch)
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          APP=$(find dist -maxdepth 2 -name '*.app' | head -1)
+          for plist in "$APP/Contents/Info.plist" "$APP/Contents/Frameworks/Electron Framework.framework/Resources/Info.plist"; do
+            MIN=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$plist" 2>/dev/null || true)
+            echo "$plist -> $MIN"
+          done
+          vtool -show-build "$APP/Contents/Frameworks/Electron Framework.framework/Electron Framework" | grep -E 'minos|version'
+          MINOS=$(vtool -show-build "$APP/Contents/Frameworks/Electron Framework.framework/Electron Framework" | awk '/minos/{print int($2); exit}')
+          [ "$MINOS" -le 12 ]
+          codesign --verify --deep --strict "$APP"
+          BIN="$APP/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist")"
+          "$BIN" & PID=$!
+          sleep 15
+          kill -0 $PID
+          kill $PID
       - uses: actions/upload-artifact@v4
         with:
           name: blackline-preview-${{ matrix.label }}
