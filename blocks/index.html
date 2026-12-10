@@ -52,8 +52,8 @@ function validDim(x){return finite(x)&&x>0&&x<100000}
 async function json(path){const r=await fetch(path);if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 function item(x){return {...x,en:x.en||translate(x.name),dimension:x.dimension||'2D',formats:x.formats||['DXF']}}
 // Public editorial exclusions: preserve CAD definitions, exclude rejected schematic room layouts.
-const rejectedEditorialIds=new Set(['bano-accesible','bano-compartimentado']);
-function editorialAllowed(x){return !rejectedEditorialIds.has(x.id)&&!(x.kind==='native'&&(x.definition?.family==='bano'||/^bano-/.test(x.id)))&&!['plumbing','water','sewer','rainwater','gas'].includes(x.cat)&&!/^(?:bl-mep-|bl-construction-|arq-detail-|bath-install-)/.test(x.id)&&!(/\b(?:instalaciones|installation|pluvial|cloacal|gas|sewer|drainage)\b/i.test(x.name||'')&&x.cat!=='symbols')}
+const rejectedEditorialIds=new Set(['bano-accesible','bano-compartimentado','dk-bidet-oval','cc0-bath-4','cc0-bath-5']);
+function editorialAllowed(x){return !rejectedEditorialIds.has(x.id)&&norm(x.name||'')!=='bidet ovalado'&&!(x.kind==='native'&&(x.definition?.family==='bano'||/^bano-/.test(x.id)))&&!['plumbing','water','sewer','rainwater','gas'].includes(x.cat)&&!/^(?:bl-mep-|bl-construction-|arq-detail-|bath-install-)/.test(x.id)&&!(/\b(?:instalaciones|installation|pluvial|cloacal|gas|sewer|drainage)\b/i.test(x.name||'')&&x.cat!=='symbols')}
 const add=rows=>{const ids=new Set(all.map(x=>x.id));for(const x of rows)if(safeId(x.id)&&!ids.has(x.id)&&editorialAllowed(x)&&Object.hasOwn(labels,x.cat)){all.push(item(x));ids.add(x.id)}};
 function pairFile(path,ext){return '/'+path+'.'+ext}
 
