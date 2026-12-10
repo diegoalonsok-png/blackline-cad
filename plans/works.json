@@ -641,6 +641,232 @@
         "Cincinnati Union Terminal"
       ],
       "files": []
+    },
+    {
+      "id": "saint-sernin",
+      "es": "Saint-Sernin de Toulouse",
+      "en": "Basilica of Saint-Sernin",
+      "authors": [],
+      "period": "romanesque",
+      "cat": "religious",
+      "place": "Toulouse, Francia",
+      "date": "Siglos XI–XII",
+      "dateType": "historical",
+      "prefixes": [
+        "Saint-Sernin de Toulouse"
+      ],
+      "files": [],
+      "source": "https://commons.wikimedia.org/wiki/Category:Plan_of_Basilique_Saint-Sernin,_Toulouse"
+    },
+    {
+      "id": "cluny",
+      "es": "Abadía de Cluny",
+      "en": "Cluny Abbey",
+      "authors": [],
+      "period": "romanesque",
+      "cat": "religious",
+      "place": "Cluny, Francia",
+      "date": "Siglos XI–XII",
+      "dateType": "historical",
+      "prefixes": [
+        "Abadía de Cluny"
+      ],
+      "files": [],
+      "source": "https://commons.wikimedia.org/wiki/Category:Floor_plans_of_Cluny_Abbey"
+    },
+    {
+      "id": "durham",
+      "es": "Catedral de Durham",
+      "en": "Durham Cathedral",
+      "authors": [],
+      "period": "romanesque",
+      "cat": "religious",
+      "place": "Durham, Inglaterra",
+      "date": "Siglos XI–XII",
+      "dateType": "historical",
+      "prefixes": [
+        "Catedral de Durham"
+      ],
+      "files": [],
+      "source": "https://commons.wikimedia.org/wiki/Category:Plans_of_Durham_Cathedral"
+    },
+    {
+      "id": "pisa-cathedral",
+      "es": "Catedral de Pisa",
+      "en": "Pisa Cathedral",
+      "authors": [
+        "Buscheto",
+        "Rainaldo"
+      ],
+      "period": "romanesque",
+      "cat": "religious",
+      "place": "Pisa, Italia",
+      "date": "Siglos XI–XII",
+      "dateType": "historical",
+      "prefixes": [
+        "Catedral de Pisa"
+      ],
+      "files": [],
+      "source": "https://commons.wikimedia.org/wiki/File:Dehio_Pisa_Kathedrale.png"
+    },
+    {
+      "id": "caen-hommes",
+      "es": "Saint-Étienne de Caen",
+      "en": "Abbaye aux Hommes",
+      "authors": [],
+      "period": "romanesque",
+      "cat": "religious",
+      "place": "Caen, Francia",
+      "date": "Siglos XI–XII",
+      "dateType": "historical",
+      "prefixes": [
+        "Saint-Étienne de Caen"
+      ],
+      "files": [],
+      "source": "https://commons.wikimedia.org/wiki/Category:Plans_of_Église_Saint-Étienne_de_Caen"
+    },
+    {
+      "id": "caen-dames",
+      "es": "Abbaye aux Dames de Caen",
+      "en": "Abbaye aux Dames",
+      "authors": [],
+      "period": "romanesque",
+      "cat": "religious",
+      "place": "Caen, Francia",
+      "date": "Siglos XI–XII",
+      "dateType": "historical",
+      "prefixes": [
+        "Abbaye aux Dames de Caen"
+      ],
+      "files": [],
+      "source": "https://commons.wikimedia.org/wiki/Category:Abbaye_aux_Dames_(Caen)"
+    },
+    {
+      "id": "pazzi",
+      "es": "Capilla Pazzi",
+      "en": "Pazzi Chapel",
+      "authors": [
+        "Filippo Brunelleschi"
+      ],
+      "period": "renaissance",
+      "cat": "religious",
+      "place": "Florencia, Italia",
+      "date": "Siglo XV",
+      "dateType": "historical",
+      "prefixes": [
+        "Capilla Pazzi"
+      ],
+      "files": [],
+      "source": "https://commons.wikimedia.org/wiki/Category:Plans_of_Pazzi_Chapel"
+    },
+    {
+      "id": "sant-andrea-mantua",
+      "es": "Sant’Andrea de Mantua",
+      "en": "Sant'Andrea, Mantua",
+      "authors": [
+        "Leon Battista Alberti"
+      ],
+      "period": "renaissance",
+      "cat": "religious",
+      "place": "Mantua, Italia",
+      "date": "Desde 1472",
+      "dateType": "historical",
+      "prefixes": [
+        "Sant'Andrea de Mantua"
+      ],
+      "files": [],
+      "source": "https://commons.wikimedia.org/wiki/File:Floorplan_of_Sant%27_Andrea,_Mantua_(Character_of_Renaissance_Architecture).png"
+    },
+    {
+      "id": "tempietto",
+      "es": "Tempietto de San Pietro in Montorio",
+      "en": "Tempietto of San Pietro in Montorio",
+      "authors": [
+        "Donato Bramante"
+      ],
+      "period": "renaissance",
+      "cat": "religious",
+      "place": "Roma, Italia",
+      "date": "Principios del siglo XVI",
+      "dateType": "historical",
+      "prefixes": [
+        "Tempietto de San Pietro in Montorio"
+      ],
+      "files": [],
+      "source": "https://commons.wikimedia.org/wiki/Category:Plans_of_Tempietto_del_Bramante_(Rome)"
+    },
+    {
+      "id": "chambord",
+      "es": "Castillo de Chambord",
+      "en": "Château de Chambord",
+      "authors": [],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Chambord, Francia",
+      "date": "Siglo XVI",
+      "dateType": "historical",
+      "prefixes": [
+        "Castillo de Chambord"
+      ],
+      "files": [],
+      "source": "https://commons.wikimedia.org/wiki/File:Plan.chateau.Chambord.png"
+    },
+    {
+      "id": "farnsworth",
+      "es": "Casa Farnsworth",
+      "en": "Farnsworth House",
+      "authors": [
+        "Ludwig Mies van der Rohe"
+      ],
+      "period": "modern",
+      "cat": "house",
+      "place": "Plano, Illinois, Estados Unidos",
+      "date": "1945–1951",
+      "dateType": "historical",
+      "prefixes": [
+        "Casa Farnsworth"
+      ],
+      "files": [],
+      "source": "https://commons.wikimedia.org/wiki/Category:Plans_of_Farnsworth_House"
+    },
+    {
+      "id": "fallingwater",
+      "es": "Casa de la Cascada",
+      "en": "Fallingwater",
+      "authors": [
+        "Frank Lloyd Wright"
+      ],
+      "period": "modern",
+      "cat": "house",
+      "place": "Pensilvania, Estados Unidos",
+      "date": "1935–1939",
+      "dateType": "historical",
+      "prefixes": [
+        "Casa de la Cascada"
+      ],
+      "files": [],
+      "source": "https://commons.wikimedia.org/wiki/File:Fallingwaterfloorplan.jpg"
+    },
+    {
+      "id": "robie",
+      "es": "Casa Robie",
+      "en": "Robie House",
+      "authors": [
+        "Frank Lloyd Wright"
+      ],
+      "period": "modern",
+      "cat": "house",
+      "place": "Chicago, Estados Unidos",
+      "date": "1908–1910",
+      "dateType": "historical",
+      "prefixes": [
+        "Casa Robie",
+        "Robie House",
+        "First Floor Plan - Robie House",
+        "Second Floor Plan - Robie House"
+      ],
+      "files": [],
+      "source": "https://commons.wikimedia.org/wiki/Category:Floor_plans_of_the_Robie_House"
     }
   ],
   "editorial": {
