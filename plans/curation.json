@@ -1416,6 +1416,15 @@
    "es": "Casa meriní de Fez · alzado y planta",
    "period": "islamic",
    "year": 1350
+  },
+  "aporte-006": {
+   "es": "Campanile de Giotto, Florencia · alzado, plantas y corte",
+   "en": "Giotto’s Campanile, Florence",
+   "author": "Giotto, Andrea Pisano y Francesco Talenti",
+   "year": 1334,
+   "period": "gothic",
+   "cat": "religious",
+   "drawing": "elevation"
   }
  }
 }

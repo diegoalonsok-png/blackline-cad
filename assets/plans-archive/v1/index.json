@@ -16378,5 +16378,145 @@
     },
     "sha256": "3509f48aa594dc0a9c4535d6c6727ab5313e8af1c0645364df3e4f0f26084524",
     "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "aporte-001",
+    "name": "Panteón · planta",
+    "en": "Pantheon · floor plan",
+    "author": "",
+    "period": "roman",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lámina histórica",
+    "source": "",
+    "preview": "/assets/plans-archive/v1/aporte-001-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/aporte-001.jpg"
+    },
+    "sha256": "2fab201d4194e7b3ffc35aec16a650e9fd9c852d32c9f69e298d3e7371fdf822",
+    "previewChanges": "Resized JPEG preview"
+  },
+  {
+    "id": "aporte-002",
+    "name": "Fabbrica per uso di nostra Accademia · alzado y planta",
+    "en": "Fabbrica per uso di nostra Accademia · elevation and plan",
+    "author": "",
+    "period": "neoclassical",
+    "cat": "education",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lámina histórica",
+    "source": "",
+    "preview": "/assets/plans-archive/v1/aporte-002-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/aporte-002.jpg"
+    },
+    "sha256": "5318f76cb297f6a9af23330effa2947c5703ff7e65e1f9cfc8b8927c2907cac5",
+    "previewChanges": "Resized JPEG preview"
+  },
+  {
+    "id": "aporte-003",
+    "name": "Capilla octogonal con cúpula · alzado y planta",
+    "en": "Domed octagonal chapel · elevation and plan",
+    "author": "",
+    "period": "neoclassical",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lámina histórica",
+    "source": "",
+    "preview": "/assets/plans-archive/v1/aporte-003-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/aporte-003.jpg"
+    },
+    "sha256": "b69875fc518198b3cd8c04017c01ddce086098724e00ba1417f418144038a9ac",
+    "previewChanges": "Resized JPEG preview"
+  },
+  {
+    "id": "aporte-004",
+    "name": "Residencia con pórtico octástilo y rotonda · alzado y planta",
+    "en": "Residence with octastyle portico and rotunda · elevation and plan",
+    "author": "",
+    "period": "neoclassical",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lámina histórica",
+    "source": "",
+    "preview": "/assets/plans-archive/v1/aporte-004-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/aporte-004.jpg"
+    },
+    "sha256": "1dc2068b60d250b1ff5725d810bb401882e92938493031059c87197415ad1194",
+    "previewChanges": "Resized JPEG preview"
+  },
+  {
+    "id": "aporte-005",
+    "name": "Casa con cúpula y salón oval · alzado y planta",
+    "en": "Domed house with oval room · elevation and plan",
+    "author": "",
+    "period": "neoclassical",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lámina histórica",
+    "source": "",
+    "preview": "/assets/plans-archive/v1/aporte-005-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/aporte-005.jpg"
+    },
+    "sha256": "57d27ad427dbe19f639cd487329141e6b71ffa0725c229ddb84e1c7cbc2273bf",
+    "previewChanges": "Resized JPEG preview"
+  },
+  {
+    "id": "aporte-006",
+    "name": "Campanile de Giotto, Florencia · alzado, plantas y corte",
+    "en": "Giotto’s Campanile, Florence · elevation, plans and section",
+    "author": "Giotto, Andrea Pisano y Francesco Talenti",
+    "period": "gothic",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lámina histórica",
+    "source": "",
+    "preview": "/assets/plans-archive/v1/aporte-006-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/aporte-006.jpg"
+    },
+    "sha256": "4958adb4fa288f74b4ea75275fd6bdd33fcf991033c8aab94f87da170b4295b5",
+    "previewChanges": "Resized JPEG preview"
+  },
+  {
+    "id": "aporte-007",
+    "name": "San Lorenzo de Florencia · planta redibujada",
+    "en": "San Lorenzo, Florence · redrawn plan",
+    "author": "Filippo Brunelleschi",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "© Blackline CAD",
+    "licenseUrl": "",
+    "credit": "Dibujo propio de Blackline CAD",
+    "source": "",
+    "preview": "/assets/plans-archive/v1/aporte-007-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/aporte-007.jpg"
+    },
+    "sha256": "e311168e55d4fbb1f6330fd73d87b6b002fc9c8fce7e280b1201f821bfa08c55",
+    "previewChanges": "Resized JPEG preview"
   }
 ]

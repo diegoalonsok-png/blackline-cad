@@ -92,7 +92,7 @@ def distinct_houses():
     en superficie o en proporción. El resto sigue disponible dentro del CAD."""
     import math
     rows = json.loads((ROOT / "assets/arq-tipologias/v1/index.json").read_text())
-    like = {"acuarela": 0, "color": 1, "tecnico": 2, "gris": 3, "linea": 4}
+    like = {"linea": 0, "acuarela": 1, "color": 2, "tecnico": 3, "gris": 4}
     kept = []
     for x in sorted(rows, key=lambda x: (x["program"], like.get(x["style"], 5), x["area"], x["code"])):
         ratio = max(x["dims"]) / min(x["dims"])
