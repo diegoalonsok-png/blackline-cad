@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "date": "2026-12-10",
+  "status": "partial editorial audit; not full visual certification",
+  "principles": [
+    "Do not delete original files",
+    "Do not reject technical linework solely on primitive count",
+    "Retain original historical drawings unless a concrete issue is documented",
+    "Keep 2D and 3D separate",
+    "Check fixture orientation, door clearance, completeness, readable dimensions and drawing quality"
+  ],
+  "plans": {
+    "bath-layout-01": "Artefactos sin respaldo de muro comprobado; pendiente de redibujo y revisión de circulación",
+    "bath-layout-02": "Artefactos sin respaldo de muro comprobado; pendiente de redibujo y revisión de circulación",
+    "bath-layout-03": "Artefactos sin respaldo de muro comprobado; pendiente de redibujo y revisión de circulación",
+    "bath-layout-04": "Artefactos sin respaldo de muro comprobado; pendiente de redibujo y revisión de circulación",
+    "bath-layout-05": "Artefactos sin respaldo de muro comprobado; pendiente de redibujo y revisión de circulación",
+    "bath-layout-06": "Artefactos sin respaldo de muro comprobado; pendiente de redibujo y revisión de circulación",
+    "bath-layout-07": "Artefactos sin respaldo de muro comprobado; pendiente de redibujo y revisión de circulación",
+    "bath-layout-08": "Artefactos sin respaldo de muro comprobado; pendiente de redibujo y revisión de circulación",
+    "bath-layout-09": "Artefactos sin respaldo de muro comprobado; pendiente de redibujo y revisión de circulación",
+    "bath-layout-10": "Artefactos sin respaldo de muro comprobado; pendiente de redibujo y revisión de circulación",
+    "bath-08a": "Planta de baño sin inodoro identificado; incompleta para la tipología publicada",
+    "bath-08b": "Planta de baño sin inodoro identificado; incompleta para la tipología publicada",
+    "bath-08c": "Planta de baño sin inodoro identificado; incompleta para la tipología publicada",
+    "bedroom-layout-13": "Suite con orientación y apoyo de lavatorio pendientes de revisión",
+    "bedroom-layout-14": "Suite con orientación y apoyo de lavatorio pendientes de revisión",
+    "trace-20261210-12": "Redibujo simplificado de referencia de baja resolución; pendiente de cotejo de geometría",
+    "commons-6476549": "Lámina ornamental clasificada como planta; requiere revisión documental",
+    "commons-6476555": "Lámina ornamental clasificada como planta; requiere revisión documental",
+    "commons-6476556": "Lámina ornamental clasificada como planta; requiere revisión documental",
+    "commons-6476557": "Lámina ornamental clasificada como planta; requiere revisión documental",
+    "plan-001": "Vista preliminar de ArqAssist sin cotas visibles ni descarga CAD; sustituir por lámina técnica completa",
+    "plan-024": "Vista preliminar de ArqAssist sin cotas visibles ni descarga CAD; sustituir por lámina técnica completa",
+    "plan-053": "Vista preliminar de ArqAssist sin cotas visibles ni descarga CAD; sustituir por lámina técnica completa",
+    "plan-060": "Vista preliminar de ArqAssist sin cotas visibles ni descarga CAD; sustituir por lámina técnica completa",
+    "det-pilotes-cabezal-esquema": "Esquema estructural no dimensionado para una colección de detalles técnicos",
+    "det-union-viga-columna-acero": "Esquema de unión sin definición suficiente de fijaciones"
+  },
+  "blocks": {
+    "dk-bacha-circular": "Solo dos circunferencias concéntricas; representación insuficiente de artefacto",
+    "dk-mesa-redonda-6": "Sillas representadas mediante rectángulos sin detalle; sustituir por bloque de mobiliario de mayor calidad",
+    "dk-inodoro-a": "Duplicado por rotación de dk-inodoro-sup; conservar una única geometría"
+  },
+  "sharedPlanIds": [
+    "bath-layout-01",
+    "bath-layout-02",
+    "bath-layout-03",
+    "bath-layout-04",
+    "bath-layout-05",
+    "bath-layout-06",
+    "bath-layout-07",
+    "bath-layout-08",
+    "bath-layout-09",
+    "bath-layout-10",
+    "bath-08a",
+    "bath-08b",
+    "bath-08c",
+    "bedroom-layout-13",
+    "bedroom-layout-14",
+    "plan-001",
+    "plan-024",
+    "plan-053",
+    "plan-060"
+  ],
+  "priorHistoricalExclusions": 175,
+  "reviewScope": {
+    "historicalIndex": 868,
+    "roomIndex": 138,
+    "nativeIndex": 114
+  },
+  "remaining": "Full image-by-image review of historic plates, house typologies, third-party assets, existing sanitary sheets, native and 3D blocks remains pending."
+}
