@@ -1960,6 +1960,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-121691472",
+    "name": "San Salvador de Valdediós · planta",
+    "en": "San Salvador de Valdediós · floor plan",
+    "author": "",
+    "period": "preromanesque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Sketch drawing of floorplan.",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlanta_valdedios.jpg",
+    "preview": "/assets/plans-archive/v1/commons-121691472-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-121691472.jpg"
+    },
+    "sha256": "0829aa52174b832f8989e6dc0c871048d28de301250cd103d2318bef7196d3e8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-1221725",
     "name": "Grundriss Kleinsiedlung 1951",
     "en": "Grundriss Kleinsiedlung 1951",
@@ -2717,6 +2737,26 @@
       "JPG": "/assets/plans-archive/v1/commons-137586419.jpg"
     },
     "sha256": "65995cd5791307ec94efd09e86aa577b801a275541dd12699e14e48e63cdcaff",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-140555022",
+    "name": "San Miguel de Lillo · planta original reconstruida",
+    "en": "San Miguel de Lillo · reconstructed original plan",
+    "author": "",
+    "period": "preromanesque",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Sketch of the representative floor plan",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALillo_ground_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-140555022-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-140555022.jpg"
+    },
+    "sha256": "742b7ae692666772b03e9fbdd210f3078310a83188b79d4152b9547f60b0b284",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -10197,6 +10237,126 @@
       "JPG": "/assets/plans-archive/v1/commons-498531.jpg"
     },
     "sha256": "24abf4bca68e615d2e49e4836aa467504d5e220d35dd9e05a44d57382117c10d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-49901595",
+    "name": "Templo doble de Kom Ombo · planta, corte y alzado (Description de l’Égypte)",
+    "en": "Double Temple at Kom Ombo · plan, section and elevation (Description de l’Égypte)",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Impr. impériale",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKoum_Ombo%C3%BB_%28Ombos%29._1-3._Plan%2C_coupe%2C_et_%C3%A9l%C3%A9vation_du_Grand_Temple%3B_4._Bas-reliefs_du_m%C3%AAme_temple%3B_5.6._D%C3%A9tails_d%27hieroglyphes_%28NYPL_b14212718-1267870%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-49901595-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-49901595.jpg"
+    },
+    "sha256": "fb2e080c210521a04d697fc72d82b4b096f1af2dc974905ede27f2f5085ab654",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-49901850",
+    "name": "Templo de Horus en Edfu · planta y corte general (Description de l’Égypte)",
+    "en": "Temple of Horus at Edfu · plan and general section (Description de l’Égypte)",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Impr. impériale",
+    "source": "https://commons.wikimedia.org/wiki/File%3AEdfou_%28Idf%C3%BB%29_%28Apollinopolis_Magna%29._1.2._Plan_et_coupe_g%C3%A9n%C3%A9rale_du_Grand_Temple%3B_3.4._D%C3%A9tails_de_constructions_int%C3%A9rieures_%28NYPL_b14212718-1267879%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-49901850-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-49901850.jpg"
+    },
+    "sha256": "159c0e389d6bb7bf7a8951b8a80347d24c0829d6e8273050540e4f101c8779f7",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-49914083",
+    "name": "Templo de Luxor · planta y corte longitudinal (Description de l’Égypte)",
+    "en": "Luxor Temple · plan and longitudinal section (Description de l’Égypte)",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Impr. impériale",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATh%C3%A8bes._Louqsor_%28Luxor%29._Plan_et_coupe_logitudinale_du_palais_%28NYPL_b14212718-1268028%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-49914083-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-49914083.jpg"
+    },
+    "sha256": "f34365d5e674b4c6105e5b307db7c85df345d80b87d7006d16ecdb66cea2c891",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-49914118",
+    "name": "Templo de Luxor · alzado (Description de l’Égypte)",
+    "en": "Luxor Temple · elevation (Description de l’Égypte)",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Impr. impériale",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATh%C3%A8bes._Louqsor_%28Luxor%29._%C3%89l%C3%A9vation_de_la_fa%C3%A7ade_du_palais_%28NYPL_b14212718-1268029%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-49914118-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-49914118.jpg"
+    },
+    "sha256": "379bcfe21b072515c2c873bb8d07bc4b8d62a44f63abf56c44cc8126eadc777f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-49915243",
+    "name": "Gran templo de Amón en Karnak · planta, corte y alzado (Description de l’Égypte)",
+    "en": "Great Temple of Amun at Karnak · plan, section and elevation (Description de l’Égypte)",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Impr. impériale",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATh%C3%A8bes._Karnak._1-3._Plan%2C_coupe_g%C3%A9n%C3%A9rale_et_%C3%A9l%C3%A9vation_du_palais%3B_4._Plan_d%27un_petit_temple_pr%C3%A8s_de_l%27enceinte_du_palais_%28NYPL_b14212718-1268044%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-49915243-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-49915243.jpg"
+    },
+    "sha256": "9d9a86f1aba0b0ced7632a33617076c5ce960a411359eefb0cad7f747fb289ab",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-49915292",
+    "name": "Gran templo de Amón en Karnak · corte longitudinal I (Description de l’Égypte)",
+    "en": "Great Temple of Amun at Karnak · longitudinal section I (Description de l’Égypte)",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Impr. impériale",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATh%C3%A8bes._Karnak._Premi%C3%A8re_partie_de_la_coupe_longitudinale_du_palais_%28NYPL_b14212718-1268045%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-49915292-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-49915292.jpg"
+    },
+    "sha256": "ee251eb454b15e33855b2109d43975d4e99d01d261c03254f3c57ca991bfc5e2",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
