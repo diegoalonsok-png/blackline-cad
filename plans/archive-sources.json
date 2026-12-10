@@ -119,8 +119,8 @@
     ],
     [
       "Coupe.transversale.cathedrale.Paris.png",
-      "Notre-Dame de París · corte transversal",
-      "Notre-Dame Paris · cross section",
+      "Notre-Dame de París · sección transversal parcial (Viollet-le-Duc)",
+      "Notre-Dame Paris · partial cross section (Viollet-le-Duc)",
       "",
       "gothic",
       "religious",
@@ -173,8 +173,8 @@
     ],
     [
       "The elevation of the Portico of the Parthenon - Stuart James & Revett Nicholas - 1787.jpg",
-      "Partenón · alzado del pórtico (Stuart y Revett, 1787)",
-      "Parthenon · portico elevation (Stuart and Revett, 1787)",
+      "Partenón · alzado del pórtico (Stuart y Revett, 1794)",
+      "Parthenon · portico elevation (Stuart and Revett, 1794)",
       "Ictino y Calícrates",
       "greek",
       "temple",
@@ -1961,6 +1961,42 @@
       "unknown",
       "house",
       "floor"
+    ],
+    [
+      "AmphitheatrumFlavium.jpg",
+      "Coliseo de Roma · planta general por niveles",
+      "Colosseum · ground plans by level",
+      "",
+      "roman",
+      "public",
+      "floor"
+    ],
+    [
+      "Fig 225 Cross section of Colosseum, Rome.jpg",
+      "Coliseo de Roma · corte radial de graderías (Rosengarten, 1888)",
+      "Colosseum · radial seating section (Rosengarten, 1888)",
+      "",
+      "roman",
+      "public",
+      "section"
+    ],
+    [
+      "Section and elevation of the Colosseum in Rome MET DP847229.jpg",
+      "Coliseo de Roma · vista seccionada histórica (MET)",
+      "Colosseum · historical cutaway view (MET)",
+      "",
+      "roman",
+      "public",
+      "sheet"
+    ],
+    [
+      "Panteón de Roma alzado.jpg",
+      "Panteón de Roma · alzado y sección según Fergusson (1893)",
+      "Pantheon · elevation and section after Fergusson (1893)",
+      "",
+      "roman",
+      "temple",
+      "elevation"
     ]
   ],
   "collections": [
