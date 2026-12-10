@@ -15,11 +15,17 @@ MAX_NEW=100
 MAX_NEW_BYTES=140_000_000
 new_bytes=0
 cfg=json.loads(pathlib.Path("plans/archive-sources.json").read_text())
-if os.getenv("BLACKLINE_ARCHIVE_MODE")=="historic":
-    night=json.loads(pathlib.Path("plans/night-historical-sources.json").read_text())
-    cfg={"named":[],"searches":night["searches"],"collections":night["collections"]}
-    MAX_NEW=60
-    MAX_NEW_BYTES=80_000_000
+# A curator must inspect the actual drawing and its rights before selecting it.
+# No search or category result may be published automatically.
+approved={s.strip().replace("_"," ") for s in os.getenv("BLACKLINE_APPROVED_FILES","").split("|") if s.strip()}
+if not approved:raise SystemExit("Manual approval required: BLACKLINE_APPROVED_FILES")
+selected=[x for x in cfg["named"] if x[0].replace("_"," ") in approved]
+unlisted=approved-{x[0].replace("_"," ") for x in selected}
+if unlisted:raise SystemExit("Unlisted files: "+", ".join(sorted(unlisted)))
+cfg={"named":selected,"searches":[],"collections":[]}
+MAX_NEW=20
+MAX_NEW_BYTES=40_000_000
+if len(selected)>MAX_NEW:raise SystemExit("Select no more than 20 manually reviewed files")
 rows={x["id"]:x for x in json.loads(INDEX.read_text())} if INDEX.exists() else {}
 INITIAL_COUNT=len(rows)
 UA="BlacklinePlans/1.0 (https://blackline-cad.org/plans/; contacto@blackline-cad.org)"
