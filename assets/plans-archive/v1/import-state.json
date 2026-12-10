@@ -16,57 +16,51 @@
     "done": true
   },
   "category:Plans of Renaissance churches": {
-    "continuation": {
-      "gcmcontinue": "file|c389434f55454e20283935292c20c389474c495345205341494e542d41434345554c2c20504c414e2e535647|37926545",
-      "continue": "gcmcontinue||"
-    },
-    "done": false
+    "continuation": {},
+    "done": true
   },
   "category:Floor plans of hospitals": {
     "continuation": {
-      "gcmcontinue": "file|4745524d414e20484f53504954414c2c204e455720594f524b20434954593b20464c4f4f5220504c414e203b20504f525452414954204f46205349522057454c4c434f4d452056303031343030362e4a5047|36485968",
+      "gcmcontinue": "file|48594749454e494320414e44204d45444943414c205245504f5254532028454c454354524f4e4943205245534f55524345292028313837392920283134373833323739373732292e4a5047|42624689",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Floor plans of schools": {
-    "continuation": {
-      "gcmcontinue": "file|57415252454e205055424c4943205343484f4f4c202834393331313237383930292e4a5047|22351186",
-      "continue": "gcmcontinue||"
-    },
-    "done": false
+    "continuation": {},
+    "done": true
   },
   "category:Floor plans of museums": {
     "continuation": {
-      "gcmcontinue": "file|4c554245434b2053414e4b54414e4e454e0a5750204752554e445249535320535420414e4e454e204b4c4f5354455220313733332e4a5047|18167912",
+      "gcmcontinue": "file|504c414e544120444520454c20505241444f2e504e47|609033",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Floor plans of houses": {
     "continuation": {
-      "gcmcontinue": "file|41524e4f4c44204752554e44524953532048415553204645592e504e47|20161282",
+      "gcmcontinue": "file|4249525448204f4620544845204149522d53484146542e504e47|2584002",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Floor plans of office buildings": {
     "continuation": {
-      "gcmcontinue": "file|465249434b204255494c44494e47205459504943414c20464c4f4f5220504c414e2e504e47|79189673",
+      "gcmcontinue": "file|494e535552414e43452045584348414e4745204255494c44494e472047524f554e4420464c4f4f5220504c414e2e504e47|116217248",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Architectural sections": {
     "continuation": {
-      "gcmcontinue": "file|454c5420444f4d452053454354494f4e2028452d454c54292e54494646|170889849",
+      "gcmcontinue": "file|47414c4c4552494120283230363837303131323731292e4a5047|43825655",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Architectural elevations": {
     "continuation": {
-      "gcmcontinue": "file|434f4c4f4e49414c204152434849544543545320504c414e2c2031383836202833363536333837323138292e4a5047|22351713",
+      "gcmcontinue": "file|44524157494e472c2052454e444552494e47204f4620544845205349444520454c45564154494f4e20414e442043524f53532d53454354494f4e204f4620412054574f2046414d494c59204d4153532d4f5045524154494f4e20484f555345202854595045204e4f2e2031292c2043412e2031393231202843482031383338353030312d32292e4a5047|64261823",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -77,17 +71,14 @@
   },
   "category:Drawings of architectural elements": {
     "continuation": {
-      "gcmcontinue": "file|4445545441474c494f2053414c41204445474c49204152415a5a492e4a5047|20100907",
+      "gcmcontinue": "file|464f494c20322028505346292e504e47|12014961",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Blueprints of architectural drawings": {
-    "continuation": {
-      "gcmcontinue": "file|44455353494e53205052c38950415241544f49524553204445204c27414752414e44495353454d454e5420444553204154454c49455253204d414a4f52454c4c452052554520445520564945494c2041c38e5452452c204e414e43592e4a5047|88010614",
-      "continue": "gcmcontinue||"
-    },
-    "done": false
+    "continuation": {},
+    "done": true
   },
   "category:Floor plans of Parthenon": {
     "continuation": {},
@@ -95,7 +86,7 @@
   },
   "category:Plans of the Pantheon (Rome)": {
     "continuation": {
-      "gcmcontinue": "file|50414e5448454f4e2c20444f4f5220454c45564154494f4e20414e442044455441494c532028524543544f292050414e5448454f4e2c2050494c4153544552204341504954414c2050524f46494c4520414e442050524f4a454354454420454c45564154494f4e2c20434f4c554d4e204449414752414d2c2042524f4e5a4520444f4f522044455441494c2028564552534f29204d4554205346363820373639203033522d4d4d34333631322e4a504547|60864529",
+      "gcmcontinue": "file|50414e5448454f4e2c20504f525449434f2c20504c414e2028524543544f292050414e5448454f4e2c20504f525449434f2c2044455441494c5320414e442050455253504543544956452028564552534f29204d45542044503234373632302e4a5047|60865062",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -118,7 +109,7 @@
   },
   "category:Floor plans of hotels": {
     "continuation": {
-      "gcmcontinue": "file|424f4f4b20434144494c4c414320484f54454c204c4f42425920464c4f4f5220504c414e2e504e47|149110393",
+      "gcmcontinue": "file|464152524147555420484f54454c20464952535420464c4f4f5220504c414e2e504e47|97839628",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -129,7 +120,7 @@
   },
   "category:Floor plans of libraries": {
     "continuation": {
-      "gcmcontinue": "file|4652414e4b204655524e455353202d20554e4956455253495459204f462050454e4e53594c56414e4941204c494252415259203138383820504c414e2e4a5047|9852736",
+      "gcmcontinue": "file|554e4956455253495459204f462056495247494e494120524f54554e444120504c414e2047524f554e4420464c4f4f52205245544f55434845442e504e47|1836053",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -140,7 +131,7 @@
   },
   "category:Floor plans of theaters": {
     "continuation": {
-      "gcmcontinue": "file|4452455344454e205245534944454e5a0a4752554e4452495353205245534944454e5a2d54484541544552204452455344454e2e504e47|65297950",
+      "gcmcontinue": "file|484b204e4f52544820504f494e5420e696b0e58589e688b2e999a22053554e4245414d2054484541545245205445524d494e414c20484f55534520322e4a5047|7914240",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -152,5 +143,158 @@
   "category:Floor plans of buildings in the 21st century": {
     "continuation": {},
     "done": true
+  },
+  "search:\"floor plan\" \"modern house\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"modernist\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"apartment building\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"social housing\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"floor plan\" \"office building\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"hospital\" architecture": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"school building\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"museum\" architecture": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"library\" architecture": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"hotel\" architecture": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"shopping center\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"floor plan\" \"factory\" architecture": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"railway station\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"sports hall\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"floor plan\" \"Frank Lloyd Wright\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"floor plan\" \"Le Corbusier\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"floor plan\" \"Mies van der Rohe\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"floor plan\" \"Alvar Aalto\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"floor plan\" \"Walter Gropius\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"floor plan\" \"Louis Kahn\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"floor plan\" \"Oscar Niemeyer\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"floor plan\" \"Tadao Ando\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"floor plan\" \"contemporary architecture\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"architectural section\" \"modern\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"construction detail\" \"curtain wall\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"architectural detail\" \"reinforced concrete\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"construction detail\" \"timber\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
   }
 }

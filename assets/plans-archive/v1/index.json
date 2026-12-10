@@ -140,6 +140,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-121290202",
+    "name": "Our Lady of Czestochowa RC Church, Cheektowaga, New York - 20220722",
+    "en": "Our Lady of Czestochowa RC Church, Cheektowaga, New York - 20220722",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Andre Carrotflower",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOur_Lady_of_Czestochowa_RC_Church%2C_Cheektowaga%2C_New_York_-_20220722.jpg",
+    "preview": "/assets/plans-archive/v1/commons-121290202-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-121290202.jpg"
+    },
+    "sha256": "bba3a7cbd133c1c66138ab55f6b39955a1a2419bcf239a1853fcc94741ac6f84",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-123061269",
+    "name": "Hospital municipal de Fajardo · planta histórica",
+    "en": "Fajardo Municipal Hospital · historical plan",
+    "author": "",
+    "period": "modern",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Adrian C. Finlayson, Architect for the Insular Department of the Interior",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFloor_plan_Municipal_Hospital_in_Fajardo%2C_Puerto_Rico_%281920%29_-_illustration_-_page_154.jpg",
+    "preview": "/assets/plans-archive/v1/commons-123061269-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-123061269.jpg"
+    },
+    "sha256": "5220f9c89fff45d671b83a12f8859d5332f42cbca17e574c9c86df544df221fd",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-133118983",
     "name": "Villa Gazzotti · planta de proyecto",
     "en": "Villa Gazzotti · design plan",
@@ -180,6 +220,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-135985300",
+    "name": "As Oy Koskenkuohu, Myllytulli, Oulu, 1972, neliön pohjapiirros, B-rappu",
+    "en": "As Oy Koskenkuohu, Myllytulli, Oulu, 1972, neliön pohjapiirros, B-rappu",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Oulun kaupungin rakennusvalvonta",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAs_Oy_Koskenkuohu%2C_Myllytulli%2C_Oulu%2C_1972%2C_neli%C3%B6n_pohjapiirros%2C_B-rappu.jpg",
+    "preview": "/assets/plans-archive/v1/commons-135985300-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-135985300.jpg"
+    },
+    "sha256": "8ec63c8a1ad176000cf9e5d678729525760ccb5e548543ccb231b9a30e615054",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-143125506",
     "name": "Villa Badoer · planta",
     "en": "Villa Badoer · floor plan",
@@ -217,6 +277,26 @@
       "PNG": "/assets/plans-archive/v1/commons-16198337.png"
     },
     "sha256": "ce59d485c0201bd5096bbc03d81aefa95ac6616f787831d12ae0d037a6a40cee",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-16351509",
+    "name": "Chartres, timber framing construction detail (Nojhan - IMG 3377)",
+    "en": "Chartres, timber framing construction detail (Nojhan - IMG 3377)",
+    "author": "",
+    "period": "unknown",
+    "cat": "construction",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "credit": "nojhan from Chartres, France",
+    "source": "https://commons.wikimedia.org/wiki/File%3AChartres%2C_timber_framing_construction_detail_%28Nojhan_-_IMG_3377%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-16351509-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-16351509.jpg"
+    },
+    "sha256": "b9a27298f943d694f2b753822477627b195a934cc3efac44fe8e93c5e2dc116b",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -400,6 +480,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-185344277",
+    "name": "Grand Ring - Construction Detail",
+    "en": "Grand Ring - Construction Detail",
+    "author": "",
+    "period": "unknown",
+    "cat": "construction",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "LondonArchitectureGuide",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGrand_Ring_-_Construction_Detail.jpg",
+    "preview": "/assets/plans-archive/v1/commons-185344277-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-185344277.jpg"
+    },
+    "sha256": "e7e5d3a34790079a19d0dc0e3b2bc95db854527405005c1bbcb0c8c0c521ec33",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-188561996",
     "name": "Charles E. Keene House, London, Ontario, front elevation (blueprint), signed Moore and Munro, 1912-1913",
     "en": "Charles E. Keene House, London, Ontario, front elevation (blueprint), signed Moore and Munro, 1912-1913",
@@ -457,6 +557,26 @@
       "PNG": "/assets/plans-archive/v1/commons-1970800.png"
     },
     "sha256": "9a8f62cea50aca0edb76cdf0b1dc5e494e83dd7629ef79a903be6a0c524c258f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-198766468",
+    "name": "Clarté, 2, 1937, pp. XXV-XXVII",
+    "en": "Clarté, 2, 1937, pp. XXV-XXVII",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "GREGOIRE C",
+    "source": "https://commons.wikimedia.org/wiki/File%3AClart%C3%A9%2C_2%2C_1937%2C_pp._XXV-XXVII.png",
+    "preview": "/assets/plans-archive/v1/commons-198766468-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-198766468.png"
+    },
+    "sha256": "487b8111ef608d90fb734ef90cf3542dd1994cd351d04618be9e0390d819122c",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -720,6 +840,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-30774211",
+    "name": "Etage1",
+    "en": "Etage1",
+    "author": "",
+    "period": "unknown",
+    "cat": "construction",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Al Silonov",
+    "source": "https://commons.wikimedia.org/wiki/File%3AEtage1.png",
+    "preview": "/assets/plans-archive/v1/commons-30774211-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-30774211.png"
+    },
+    "sha256": "3c18d55f32d58086e6c2f33ad42a60921a1a24f047246ab2bbba6f4b0340f9b0",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-31743469",
     "name": "Santa Maria del Fiore · planta parcial",
     "en": "Florence Cathedral · partial plan",
@@ -777,6 +917,26 @@
       "PNG": "/assets/plans-archive/v1/commons-330461.png"
     },
     "sha256": "0dbc0a44c2a740b71b3fa6fa58742e7df32f2fd7115b9d08aac83b8b23a81694",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3509609",
+    "name": "Tornesch Kirche",
+    "en": "Tornesch Kirche",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Uwe Barghaan",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATornesch_Kirche.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3509609-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3509609.jpg"
+    },
+    "sha256": "c0bf192b5ba531272c1e7759c8a04b0d6d4bdfa7f107a582931c9bea4a3af760",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -940,6 +1100,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-42472702",
+    "name": "Opelturm Zeichnung",
+    "en": "Opelturm Zeichnung",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Heinz Stoffregen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOpelturm_Zeichnung.jpg",
+    "preview": "/assets/plans-archive/v1/commons-42472702-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-42472702.jpg"
+    },
+    "sha256": "d126ff7fe75b9a42a2393221deb18ee96953102dd0f97d46b0f3da015817db9d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-4378682",
     "name": "Villa Rotonda · planta",
     "en": "Villa Rotonda · plan",
@@ -997,6 +1177,26 @@
       "JPG": "/assets/plans-archive/v1/commons-47205659.jpg"
     },
     "sha256": "422c43f3c20d17842ced8394f2da862f4559c84466ca8b07271c3d51c89bdbd9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-4740016",
+    "name": "Øretæve.04",
+    "en": "Øretæve.04",
+    "author": "",
+    "period": "unknown",
+    "cat": "construction",
+    "drawing": "detail",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "Mrs. architect Anne Fogh",
+    "source": "https://commons.wikimedia.org/wiki/File%3A%C3%98ret%C3%A6ve.04.JPG",
+    "preview": "/assets/plans-archive/v1/commons-4740016-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-4740016.jpg"
+    },
+    "sha256": "0c8c2c726cb9b2c98bce6ce998ec1c50e0d4bcbd718d854d3b4f65ee8b2a76ea",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1280,6 +1480,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-64615236",
+    "name": "Photograph, Photograph of a Floor Plan of an Apartment Building Designed by Hector Guimard (No. 8), 1911 (CH 18387433)",
+    "en": "Photograph, Photograph of a Floor Plan of an Apartment Building Designed by Hector Guimard (No. 8), 1911 (CH 18387433)",
+    "author": "",
+    "period": "unknown",
+    "cat": "apartment",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3APhotograph%2C_Photograph_of_a_Floor_Plan_of_an_Apartment_Building_Designed_by_Hector_Guimard_%28No._8%29%2C_1911_%28CH_18387433%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64615236-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64615236.jpg"
+    },
+    "sha256": "1fc2c0dd5bb3e0b10cc7566fe72e402e93f9b4a38ea6db6451beb40b4cbaab4a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64615248",
+    "name": "Photograph, Photograph of a Floor Plan of an Apartment Building Designed by Hector Guimard (No. 8), 1911 (CH 18387433-2)",
+    "en": "Photograph, Photograph of a Floor Plan of an Apartment Building Designed by Hector Guimard (No. 8), 1911 (CH 18387433-2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "apartment",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3APhotograph%2C_Photograph_of_a_Floor_Plan_of_an_Apartment_Building_Designed_by_Hector_Guimard_%28No._8%29%2C_1911_%28CH_18387433-2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64615248-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64615248.jpg"
+    },
+    "sha256": "9ce81d278bd1aaf2242363e32f24982a6821776a2faced9aaf8695f50dc7da95",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-67046154",
     "name": "Capitolio de Estados Unidos · cúpula y cornisas",
     "en": "US Capitol · dome section and cornices",
@@ -1297,6 +1537,26 @@
       "JPG": "/assets/plans-archive/v1/commons-67046154.jpg"
     },
     "sha256": "7869f5f74cfa9f8b37162f7ab16b63c2cdc81592ba762db2cf92b8b19ab72b00",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-69298017",
+    "name": "Casa de campo en ladrillo · proyecto de 1923",
+    "en": "Brick Country House · 1923 design",
+    "author": "Ludwig Mies van der Rohe",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Jchancerel",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMiesMaison1923.png",
+    "preview": "/assets/plans-archive/v1/commons-69298017-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-69298017.png"
+    },
+    "sha256": "10d59481451211e30b0ad33816ed44393e196f2349edb8e635f917f33638086a",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1400,6 +1660,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-79103533",
+    "name": "3d-design-floor-plan",
+    "en": "3d-design-floor-plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "apartment",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Tallbox",
+    "source": "https://commons.wikimedia.org/wiki/File%3A3d-design-floor-plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-79103533-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-79103533.jpg"
+    },
+    "sha256": "d6c3d29f67e067ea14dd9415e100335697cdf96ba334df924e853c7c46a03cfb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-7925256",
     "name": "178 Central Street Somerville MA",
     "en": "178 Central Street Somerville MA",
@@ -1497,6 +1777,26 @@
       "JPG": "/assets/plans-archive/v1/commons-90118944.jpg"
     },
     "sha256": "d5d5b421297099d828e8e1350d0e0c8ea9a5a5023bca7f5eebaea0606cec0508",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-92290276",
+    "name": "Frank Hower House, Amherst, New York - 20200706",
+    "en": "Frank Hower House, Amherst, New York - 20200706",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Andre Carrotflower",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFrank_Hower_House%2C_Amherst%2C_New_York_-_20200706.jpg",
+    "preview": "/assets/plans-archive/v1/commons-92290276-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-92290276.jpg"
+    },
+    "sha256": "494529aac39cac45d4434d0e987a8b688b1e89de853fe4c8e99231af4a4dedf6",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
