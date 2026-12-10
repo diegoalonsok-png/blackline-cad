@@ -7,4 +7,4 @@ test('el catálogo de Plans está al día y conserva las obras documentadas',()=
  for(const x of Object.values(c))if(x.period)assert.ok(new RegExp('[{,]'+x.period+':\\[').test(html),x.period);
  new vm.Script(html.match(/"use strict";[\s\S]*?(?=<\/script>)/)[0]);
 });
-test('la barra del CAD enlaza Plantas y Bloques',()=>{const h=R('index.html');assert.match(h,/id="cadPlansOpen" href="\/plans\/"/);assert.match(h,/id="cadBlocksOpen" href="\/blocks\/"/)});
+test('la barra del CAD enlaza Plantas y Bloques',()=>{const h=R('index.html');assert.match(h,/id="cadPlansOpen" href="\/plans\/"/);assert.match(h,/id="cadBlocksOpen" href="\/blocks\/"/);assert.match(h,/id="cadConvertOpen" href="\/convert\/"/)});

@@ -87,6 +87,20 @@ def plain(s):
     return "".join(c for c in unicodedata.normalize("NFD", str(s or "")).lower() if unicodedata.category(c) != "Mn")
 
 
+def distinct_houses():
+    """Evita llenar la galería de plantas iguales: de cada tipo deja solo las que cambian de verdad
+    en superficie o en proporción. El resto sigue disponible dentro del CAD."""
+    import math
+    rows = json.loads((ROOT / "assets/arq-tipologias/v1/index.json").read_text())
+    like = {"acuarela": 0, "color": 1, "tecnico": 2, "gris": 3, "linea": 4}
+    kept = []
+    for x in sorted(rows, key=lambda x: (x["program"], like.get(x["style"], 5), x["area"], x["code"])):
+        ratio = max(x["dims"]) / min(x["dims"])
+        if all(k["program"] != x["program"] or math.hypot(math.log(x["area"] / k["area"]) / .15, math.log(ratio / r) / .30) >= 1 for k, r in kept):
+            kept.append((x, ratio))
+    return sorted(k["code"] for k, _ in kept)
+
+
 def build():
     rows = json.loads((ROOT / "assets/plans-archive/v1/index.json").read_text())
     works = json.loads((ROOT / "plans/works.json").read_text())["works"]
@@ -134,7 +148,7 @@ def build():
         # Las láminas revisadas u obras documentadas abren cada siglo
         out["rank"] = 0 if work else 1 if fix else 2 if author else 3
         items[x["id"]] = out
-    return json.dumps({"schema": 1, "items": items}, ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace('},"commons', '},\n"commons') + "\n"
+    return json.dumps({"schema": 1, "houses": distinct_houses(), "items": items}, ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace('},"commons', '},\n"commons') + "\n"
 
 
 if __name__ == "__main__":
@@ -145,4 +159,4 @@ if __name__ == "__main__":
         OUT.write_text(text)
         data = json.loads(text)["items"].values()
         shown = [x for x in data if not x.get("hide")]
-        print(len(shown), "visibles;", len(data) - len(shown), "excluidas;", sum("century" in x for x in shown), "con siglo")
+        print(len(json.loads(text)["houses"]), "viviendas distintas;", len(shown), "láminas visibles;", len(data) - len(shown), "excluidas;", sum("century" in x for x in shown), "con siglo")

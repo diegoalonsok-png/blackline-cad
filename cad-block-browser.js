@@ -787,7 +787,7 @@
  const MODERN_RE=/\b(?:le ?corbusier|corbu|mies|frank lloyd wright|gropius|aalto|louis kahn|niemeyer|tadao ando|zaha|gehry|koolhaas|siza|barragan|utzon|scarpa|botta|herzog|eisenman|venturi|aldo rossi)\b/i,DRAW_RE=/\b(?:plan|plans|planta|plantas|plano|planos|section|sections|corte|cortes|seccion|elevation|alzado|fachada|drawing|dibujo|sketch|croquis|grundriss|pianta)\b/i;
  let localGalleryPromise=null,houseTypologyPromise=null;
  function houseTypologyIndex(){
-  if(!houseTypologyPromise)houseTypologyPromise=fetch(new URL('assets/arq-tipologias/v1/index.json?v=20261127-tipologias1',document.baseURI)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(rows=>{if(!Array.isArray(rows))throw Error('Invalid typology catalogue');return rows}).catch(e=>{houseTypologyPromise=null;throw e});
+  if(!houseTypologyPromise)houseTypologyPromise=fetch(new URL('assets/arq-tipologias/v1/index.json?v=20261210-tipologias2',document.baseURI)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(rows=>{if(!Array.isArray(rows))throw Error('Invalid typology catalogue');return rows}).catch(e=>{houseTypologyPromise=null;throw e});
   return houseTypologyPromise;
  }
  function localGallery(){
