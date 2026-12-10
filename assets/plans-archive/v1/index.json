@@ -6600,6 +6600,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-25953953",
+    "name": "Villa La Roche · plantas a escala 1:100 (redibujo)",
+    "en": "Villa La Roche · 1:100 plans (redrawing)",
+    "author": "Le Corbusier y Pierre Jeanneret",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Casa le roche",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlantas_esc_1.100..jpg",
+    "preview": "/assets/plans-archive/v1/commons-25953953-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-25953953.jpg"
+    },
+    "sha256": "0be36a0387c5567b998703457962f8db1c79b7aaaf445a417c89d395d8a24d21",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-26438979",
     "name": "Muesuem House 1ST FLOOR PLAN",
     "en": "Muesuem House 1ST FLOOR PLAN",
@@ -7037,6 +7057,26 @@
       "PNG": "/assets/plans-archive/v1/commons-29914898.png"
     },
     "sha256": "d499a44e5f35eaf557ebbe39b36960253723ca00e43d2f71cb0fe8aded7aa536",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-29978327",
+    "name": "Casa Darwin D. Martin · planta alta (redibujo)",
+    "en": "Darwin D. Martin House · upper floor (redrawing)",
+    "author": "Frank Lloyd Wright",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Freiluft",
+    "source": "https://commons.wikimedia.org/wiki/File%3AD._D._Martin_House_OG.png",
+    "preview": "/assets/plans-archive/v1/commons-29978327-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-29978327.png"
+    },
+    "sha256": "ae5696ad12f1646b3330f9df3806cde73183a8ca9d02f2561e01ffad78617742",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -7837,6 +7877,66 @@
       "TIF": "/assets/plans-archive/v1/commons-34032893.tif"
     },
     "sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-34097670",
+    "name": "Casa Robie · planta del primer nivel (levantamiento HABS, 1962)",
+    "en": "Robie House · first floor plan (HABS measured drawing, 1962)",
+    "author": "Frank Lloyd Wright",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Related names: Wright, Frank Lloyd H.B. Barnard Company Robie, Frederick C Chicago Theological Seminary University of Chicago",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFrederick_C._Robie_House%2C_5757_Woodlawn_Avenue%2C_Chicago%2C_Cook_County%2C_IL_HABS_ILL%2C16-CHIG%2C33-_%28sheet_1_of_10%29.png",
+    "preview": "/assets/plans-archive/v1/commons-34097670-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-34097670.png"
+    },
+    "sha256": "63366d91eb6c7a40b37cd1ae65e0ec1549870b9ec99b448404a44f477ef8449d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-34097726",
+    "name": "Casa Robie · planta del segundo nivel (levantamiento HABS, 1962)",
+    "en": "Robie House · second floor plan (HABS measured drawing, 1962)",
+    "author": "Frank Lloyd Wright",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Related names: Wright, Frank Lloyd H.B. Barnard Company Robie, Frederick C Chicago Theological Seminary University of Chicago",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFrederick_C._Robie_House%2C_5757_Woodlawn_Avenue%2C_Chicago%2C_Cook_County%2C_IL_HABS_ILL%2C16-CHIG%2C33-_%28sheet_2_of_10%29.png",
+    "preview": "/assets/plans-archive/v1/commons-34097726-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-34097726.png"
+    },
+    "sha256": "ec954825807e1036fa57db963ce3ff8ff438fa57574f82bba81d5c3343007c9e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-34097804",
+    "name": "Casa Robie · planta del tercer nivel (levantamiento HABS, 1962)",
+    "en": "Robie House · third floor plan (HABS measured drawing, 1962)",
+    "author": "Frank Lloyd Wright",
+    "period": "modern",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Related names: Wright, Frank Lloyd H.B. Barnard Company Robie, Frederick C Chicago Theological Seminary University of Chicago",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFrederick_C._Robie_House%2C_5757_Woodlawn_Avenue%2C_Chicago%2C_Cook_County%2C_IL_HABS_ILL%2C16-CHIG%2C33-_%28sheet_3_of_10%29.png",
+    "preview": "/assets/plans-archive/v1/commons-34097804-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-34097804.png"
+    },
+    "sha256": "868355fe733dd1b5f17c973d3af0d882fda83ae2d519e59ae97542dd33743af9",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
