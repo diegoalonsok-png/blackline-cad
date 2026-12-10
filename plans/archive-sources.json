@@ -697,6 +697,218 @@
       "renaissance",
       "house",
       "floor"
+    ],
+    [
+      "Floor plans of apartment buildings",
+      "unknown",
+      "apartment",
+      "floor"
+    ],
+    [
+      "Floor plans of hotels",
+      "unknown",
+      "commercial",
+      "floor"
+    ],
+    [
+      "Floor plans of railway stations",
+      "unknown",
+      "transport",
+      "floor"
+    ],
+    [
+      "Floor plans of libraries",
+      "unknown",
+      "library",
+      "floor"
+    ],
+    [
+      "Floor plans of factories",
+      "unknown",
+      "industrial",
+      "floor"
+    ],
+    [
+      "Floor plans of theaters",
+      "unknown",
+      "public",
+      "floor"
+    ],
+    [
+      "Floor plans of buildings in the 20th century",
+      "unknown",
+      "other",
+      "floor"
+    ],
+    [
+      "Floor plans of buildings in the 21st century",
+      "unknown",
+      "other",
+      "floor"
+    ]
+  ],
+  "searches": [
+    [
+      "\"floor plan\" \"modern house\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"modernist\"",
+      "modern",
+      "other",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"apartment building\"",
+      "unknown",
+      "apartment",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"social housing\"",
+      "unknown",
+      "apartment",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"office building\"",
+      "unknown",
+      "office",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"hospital\" architecture",
+      "unknown",
+      "hospital",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"school building\"",
+      "unknown",
+      "education",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"museum\" architecture",
+      "unknown",
+      "museum",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"library\" architecture",
+      "unknown",
+      "library",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"hotel\" architecture",
+      "unknown",
+      "commercial",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"shopping center\"",
+      "unknown",
+      "commercial",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"factory\" architecture",
+      "unknown",
+      "industrial",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"railway station\"",
+      "unknown",
+      "transport",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"sports hall\"",
+      "unknown",
+      "sports",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"Frank Lloyd Wright\"",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"Le Corbusier\"",
+      "modern",
+      "other",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"Mies van der Rohe\"",
+      "modern",
+      "other",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"Alvar Aalto\"",
+      "modern",
+      "other",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"Walter Gropius\"",
+      "modern",
+      "other",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"Louis Kahn\"",
+      "modern",
+      "other",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"Oscar Niemeyer\"",
+      "modern",
+      "other",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"Tadao Ando\"",
+      "unknown",
+      "other",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"contemporary architecture\"",
+      "contemporary",
+      "other",
+      "floor"
+    ],
+    [
+      "\"architectural section\" \"modern\"",
+      "unknown",
+      "other",
+      "section"
+    ],
+    [
+      "\"construction detail\" \"curtain wall\"",
+      "unknown",
+      "construction",
+      "detail"
+    ],
+    [
+      "\"architectural detail\" \"reinforced concrete\"",
+      "unknown",
+      "construction",
+      "detail"
+    ],
+    [
+      "\"construction detail\" \"timber\"",
+      "unknown",
+      "construction",
+      "detail"
     ]
   ]
 }
