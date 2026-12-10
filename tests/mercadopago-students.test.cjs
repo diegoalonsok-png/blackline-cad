@@ -41,7 +41,11 @@ test('Mercado Pago en pesos + estudiantes 50 %',async()=>{
  assert.strictEqual((await call('/api/student/verify',{code:'000000'===code?'111111':'000000'})).s,400);
  r=await call('/api/student/verify',{code});assert.strictEqual(r.s,200);assert.strictEqual(r.j.discount,50);
  r=await call('/api/status');assert.ok(r.j.studentUntil);
+ // Con un plan vigente no se puede contratar otro (doble cobro); se prueba el precio anual con la baja simulada.
+ r=await call('/api/mp-checkout',{plan:'pro-yearly'});assert.strictEqual(r.s,409);
+ DB.raw.prepare("UPDATE subscriptions SET status='canceled' WHERE id='mp_pre1'").run();
  await call('/api/mp-checkout',{plan:'pro-yearly'});assert.strictEqual(pre.pre2.auto_recurring.transaction_amount,37500);assert.strictEqual(pre.pre2.auto_recurring.frequency,12);
+ DB.raw.prepare("UPDATE subscriptions SET status='active' WHERE id='mp_pre1'").run();
  // Cancelar: deja de renovar pero respeta lo pagado
  r=await call('/api/mp-cancel',{});assert.strictEqual(r.s,200);assert.strictEqual(pre.pre1.status,'cancelled');
  r=await call('/api/status');assert.strictEqual(r.j.plan,'pro');

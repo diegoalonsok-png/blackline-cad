@@ -38,6 +38,22 @@ test('cancelar en Mercado Pago no se traba con una vieja y avisa si la vigente f
   assert.strictEqual(await go(),broken?502:200);if(!broken){assert.strictEqual(st.vivo,'cancelled');assert.strictEqual(await go(),200,'cancelar dos veces');assert.strictEqual(await plan(W,x),'pro','lo pagado se respeta')}
  }
 });
+const post=(W,x,p,b={})=>W.fetch(new Request('https://b'+p,{method:'POST',headers:{origin:'https://a',cookie:cookie(),'content-type':'application/json'},body:JSON.stringify(b)}),x.env);
+test('no deja contratar dos veces, por ninguno de los dos medios',async()=>{const W=await worker(),x=setup();x.db.prepare('INSERT INTO subscriptions VALUES(?,?,?,?,?,?)').run('sub_1','u','pro','active',T+2e6,T);
+ for(const p of ['/api/checkout','/api/mp-checkout'])assert.strictEqual((await post(W,x,p,{plan:'pro'})).status,409,p);
+ const j=await(await W.fetch(new Request('https://b/api/status',{headers:{cookie:cookie()}}),x.env)).json();assert.strictEqual(j.billing,'stripe');assert.strictEqual(j.studentDiscount,0)});
+test('Mercado Pago recibe el correo que indica el comprador',async()=>{const W=await worker(),x=setup();const got=[];
+ global.fetch=async(u,o)=>{const b=JSON.parse(o.body);got.push(b.payer_email);return new Response(JSON.stringify({id:'p',...b,init_point:'https://mp/x'}))};
+ await post(W,x,'/api/mp-checkout',{plan:'pro'});await post(W,x,'/api/mp-checkout',{plan:'pro',payerEmail:' Otro@MP.com '});assert.deepStrictEqual(got,['u@x.com','otro@mp.com']);
+ assert.strictEqual((await post(W,x,'/api/mp-checkout',{plan:'pro',payerEmail:'mal'})).status,400)});
+test('si el cliente guardado de Stripe ya no existe, la compra sigue',async()=>{const W=await worker(),x=setup();x.db.exec("UPDATE users SET stripe_customer_id='viejo'");
+ global.fetch=async(u,o)=>String(o.body).includes('customer=viejo')?new Response('{"error":{"message":"No such customer"}}',{status:400}):new Response('{"url":"https://checkout.stripe.com/x"}');
+ const r=await post(W,x,'/api/checkout',{plan:'pro'});assert.strictEqual(r.status,200);assert.match((await r.json()).url,/stripe/)});
+test('si el correo de acceso no sale, se avisa',async()=>{const W=await worker(),x=setup();for(const ok of [true,false]){global.fetch=async()=>new Response('{}',{status:ok?200:500});assert.strictEqual((await post(W,x,'/auth/request',{email:'n@x.com'})).status,ok?200:502)}});
+test('se puede comprar también desde www, y no desde otros sitios',async()=>{const W=await worker(),x=setup();let b='';global.fetch=async(u,o)=>{b=String(o.body);return new Response('{"url":"https://checkout.stripe.com/x"}')};
+ const f=o=>W.fetch(new Request('https://b/api/checkout',{method:'POST',headers:{origin:o,cookie:cookie(),'content-type':'application/json'},body:'{"plan":"pro"}'}),x.env);
+ const r=await f('https://www.a');assert.strictEqual(r.status,200);assert.strictEqual(r.headers.get('access-control-allow-origin'),'https://www.a');assert.match(b,/success_url=https%3A%2F%2Fwww\.a/);
+ assert.strictEqual((await f('https://evil.com')).status,403);assert.strictEqual((await f('https://www.evil.a')).status,403)});
 async function back(query,plans,last){
  const ev=[],toasts=[],ss=new Map(last?[['cad2d-last-checkout',JSON.stringify(last)]]:[]);let n=0;
  const el=()=>({style:{},setAttribute(){},append(){},remove(){},classList:{add(){}}});

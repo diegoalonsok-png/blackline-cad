@@ -83,9 +83,12 @@ function secure(res){
 const html=(body,status=200)=>new Response(body,{status,headers:{'content-type':'text/html; charset=utf-8'}});
 const escHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Solo la app y la propia API pueden hacer POST (anti-CSRF); el webhook de Stripe va firmado.
+// El sitio abre con y sin «www»: los dos son la misma app.
+const appOrigins=env=>env.APP_ORIGIN?[env.APP_ORIGIN,env.APP_ORIGIN.replace('://','://www.')]:[];
+const returnOrigin=(env,req)=>{const o=req.headers.get('origin');return appOrigins(env).includes(o)?o:env.APP_ORIGIN};
 function originAllowed(env,req){
  const o=req.headers.get('origin');if(!o)return false;
- return [env.APP_ORIGIN,env.API_ORIGIN].filter(Boolean).includes(o);
+ return [...appOrigins(env),env.API_ORIGIN].filter(Boolean).includes(o);
 }
 function tooLarge(req,max){const n=Number(req.headers.get('content-length')||0);return n>max}
 const clientIp=req=>req.headers.get('cf-connecting-ip')||'0.0.0.0';
@@ -95,7 +98,7 @@ async function limited(binding,key){try{if(!binding)return false;const {success}
 /* ---------- CORS (solo el origen de la app, con credenciales) ---------- */
 function cors(env,req,res){
  const origin=req.headers.get('origin');
- if(origin&&origin===env.APP_ORIGIN){
+ if(origin&&appOrigins(env).includes(origin)){
   res.headers.set('access-control-allow-origin',origin);res.headers.set('access-control-allow-credentials','true');
   res.headers.set('access-control-allow-headers','content-type');res.headers.set('access-control-allow-methods','GET,POST,OPTIONS');res.headers.set('vary','origin');
  }
@@ -118,11 +121,12 @@ async function stripe(env,path,params){
 // cliente de Stripe y, si todavía no está vinculado, por metadata.user_id (lo pone /api/checkout).
 // Se consulta el estado real a Stripe para que un aviso viejo no pise uno nuevo; si esa consulta falla, se usa el del aviso.
 async function stripeSync(env,subId,fallback,deleted){
- let o=null;
+ let o=null,code=0;
  try{
   const r=await fetch('https://api.stripe.com/v1/subscriptions/'+encodeURIComponent(subId),{headers:{authorization:'Bearer '+env.STRIPE_SECRET_KEY}});
-  if(r.ok)o=await r.json();else console.error('stripeSync: Stripe respondió',r.status);
+  code=r.status;if(r.ok)o=await r.json();else console.error('stripeSync: Stripe respondió',r.status);
  }catch(e){console.error('stripeSync:',e&&e.message)}
+ if(!o&&!fallback&&(code===401||code===403))return; // clave sin permiso de lectura: alcanzan los avisos customer.subscription.*
  if(!o&&!fallback)throw Error('no se pudo leer la suscripción '+subId); // 500 → Stripe reintenta
  o=o||fallback;
  const metaId=o.metadata?.user_id||'',customer=typeof o.customer==='string'?o.customer:o.customer?.id||'';
@@ -132,7 +136,7 @@ async function stripeSync(env,subId,fallback,deleted){
   if(user&&customer)await env.DB.prepare('UPDATE users SET stripe_customer_id=? WHERE id=? AND stripe_customer_id IS NULL').bind(customer,user.id).run();
  }
  if(!user){console.error('stripeSync: suscripción sin cuenta asociada',subId);return}
- const price=o.items?.data?.[0]?.price?.id,plan=PLAN_BY_PRICE(env)[price]||'pro';
+ const price=o.items?.data?.[0]?.price?.id,plan=PLAN_BY_PRICE(env)[price]||(o.metadata?.plan==='studio'?'studio':'pro');
  await env.DB.prepare(`INSERT INTO subscriptions(id,user_id,plan,status,current_period_end,updated_at) VALUES(?,?,?,?,?,?)
   ON CONFLICT(id) DO UPDATE SET plan=excluded.plan,status=excluded.status,current_period_end=excluded.current_period_end,updated_at=excluded.updated_at`)
   .bind(o.id,user.id,plan,deleted?'canceled':o.status,o.current_period_end||o.items?.data?.[0]?.current_period_end||0,now()).run();
@@ -225,9 +229,9 @@ const ACTIVE_SUB="status IN ('active','trialing','past_due') AND current_period_
 async function planFor(env,userId){
  const user=await env.DB.prepare('SELECT id,email,trial_ends_at FROM users WHERE id=?').bind(userId).first();
  if(!user)return null;
- const sub=await env.DB.prepare("SELECT plan,status,current_period_end FROM subscriptions WHERE user_id=? AND status IN ('active','trialing','past_due') ORDER BY current_period_end DESC LIMIT 1").bind(userId).first();
+ const sub=await env.DB.prepare("SELECT id,plan,status,current_period_end FROM subscriptions WHERE user_id=? AND status IN ('active','trialing','past_due') AND current_period_end>? ORDER BY plan='studio' DESC, current_period_end DESC LIMIT 1").bind(userId,now()-3*86400).first(); // 3 días de gracia
  const trialEndsAt=new Date(user.trial_ends_at*1000).toISOString();
- if(sub&&sub.current_period_end>now()-3*86400)return {plan:sub.plan,email:user.email,trialEndsAt}; // 3 días de gracia
+ if(sub)return {plan:sub.plan,email:user.email,trialEndsAt,billing:sub.id.startsWith('mp_')?'mercadopago':'stripe'};
  // Invitado por un titular del plan Estudio con la suscripción vigente → Pro
  await ensureTeam(env);
  const team=await env.DB.prepare(`SELECT u.email AS owner FROM team_members t JOIN users u ON u.id=t.owner_id JOIN subscriptions s ON s.user_id=t.owner_id
@@ -305,8 +309,9 @@ async function handle(req,env){
     await ensureCodes(env);
     const code=randomCode(),shown=code.slice(0,4)+' '+code.slice(4);
     await env.DB.prepare('INSERT INTO login_codes(code_hash,email,expires_at) VALUES(?,?,?)').bind(await sha256(mail+'|'+code),mail,now()+900).run();
-    await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:'Bearer '+env.RESEND_API_KEY,'content-type':'application/json'},
+    const sent=await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:'Bearer '+env.RESEND_API_KEY,'content-type':'application/json'},
      body:JSON.stringify({from:env.MAIL_FROM,to:mail,...(isEs(req)?{subject:'Tu acceso a CAD2D',html:`<p>Ingresá a CAD2D con este enlace (vence en 15 minutos):</p><p><a href="${link}">${link}</a></p><p>¿Usás la app de escritorio? Escribí este código en la ventana de acceso:</p><p style="font-size:22px;letter-spacing:4px"><b>${shown}</b></p>`}:{subject:'Your CAD2D sign-in link',html:`<p>Sign in to CAD2D with this link (it expires in 15 minutes):</p><p><a href="${link}">${link}</a></p><p>Using the desktop app? Type this code in the sign-in window:</p><p style="font-size:22px;letter-spacing:4px"><b>${shown}</b></p>`})})});
+    if(!sent.ok){console.error('Resend:',sent.status);return cors(env,req,json({error:isEs(req)?'No pudimos enviar el correo. Probá de nuevo en unos minutos.':'We could not send the email. Please try again in a few minutes.'},502))}
     return json({ok:true}); // misma respuesta exista o no la cuenta
    }
    if(path==='/auth/verify'&&req.method==='GET'){
@@ -409,12 +414,18 @@ async function handle(req,env){
     const pct=discountPct(env),ar=(req.cf?.country||'')==='AR'||url.searchParams.get('pais')==='AR';
     const extra={};
     if(ar&&mpReady(env))extra.mercadoPago={currency:'ARS',prices:Object.fromEntries(Object.keys(MP_PLANS).map(k=>[k,mpPrice(env,k)]).filter(x=>x[1]))};
-    extra.studentDiscount=pct;
+    // El descuento solo se ofrece donde de verdad se aplica (pesos, o euros si hay cupón en Stripe).
+    extra.studentEuro=!!env.STRIPE_STUDENT_COUPON;extra.studentDiscount=extra.mercadoPago||extra.studentEuro?pct:0;
     if(!userId)return cors(env,req,json({plan:'free',email:null,trialEndsAt:null,anonymous:true,...extra}));
     const st=await studentUntil(env,userId);if(st>now())extra.studentUntil=new Date(st*1000).toISOString();
     return cors(env,req,json({...(await planFor(env,userId)||{plan:'free'}),...extra}));
    }
    if(!userId)return cors(env,req,json({error:'iniciá sesión'},401));
+   // Nunca dos suscripciones a la vez (por ejemplo, Stripe y Mercado Pago): evita el doble cobro.
+   if((path==='/api/checkout'||path==='/api/mp-checkout')&&req.method==='POST'){
+    const live=await env.DB.prepare(`SELECT id FROM subscriptions WHERE user_id=? AND ${ACTIVE_SUB} LIMIT 1`).bind(userId,now()).first();
+    if(live)return cors(env,req,json({error:isEs(req)?'Ya tenés una suscripción activa. Para cambiar de plan, cancelala primero o usá «Administrar suscripción».':'You already have an active subscription. To change plans, cancel it first or use “Manage subscription”.',active:true},409));
+   }
    if(path==='/api/checkout'&&req.method==='POST'){
     const {plan='pro'}=await req.json().catch(()=>({}));
     const price={pro:env.PRICE_PRO_MONTHLY,'pro-yearly':env.PRICE_PRO_YEARLY,studio:env.PRICE_STUDIO_MONTHLY,'studio-yearly':env.PRICE_STUDIO_YEARLY}[plan];
@@ -427,18 +438,25 @@ async function handle(req,env){
     const tax=env.STRIPE_TAX==='1';
     // Estudiante verificado: cupón del 50 % (STRIPE_STUDENT_COUPON); Stripe no admite cupón y códigos promocionales a la vez.
     const studentCoupon=env.STRIPE_STUDENT_COUPON&&await studentUntil(env,userId)>now()?env.STRIPE_STUDENT_COUPON:'';
-    const session=await stripe(env,'checkout/sessions',{mode:'subscription',client_reference_id:userId,locale:'auto',
-     ...(user.stripe_customer_id?{customer:user.stripe_customer_id,customer_update:{address:'auto',name:'auto'}}:{customer_email:user.email}),
+    const create=customer=>stripe(env,'checkout/sessions',{mode:'subscription',client_reference_id:userId,locale:'auto',
+     ...(customer?{customer,customer_update:{address:'auto',name:'auto'}}:{customer_email:user.email}),
      line_items:{0:{price,quantity:1}},...(studentCoupon?{discounts:{0:{coupon:studentCoupon}}}:{allow_promotion_codes:'true'}),billing_address_collection:'required',
      ...(tax?{automatic_tax:{enabled:'true'},tax_id_collection:{enabled:'true'}}:{}),
-     subscription_data:{metadata:{user_id:userId},...(keepTrial?{trial_end:trialEnd}:{})},
-     success_url:env.APP_ORIGIN+(env.APP_PATH||'/')+'?pago=ok',cancel_url:env.APP_ORIGIN+(env.APP_PATH||'/')+'?pago=cancelado'});
+     subscription_data:{metadata:{user_id:userId,plan:plan.startsWith('studio')?'studio':'pro'},...(keepTrial?{trial_end:trialEnd}:{})},
+     success_url:returnOrigin(env,req)+(env.APP_PATH||'/')+'?pago=ok',cancel_url:returnOrigin(env,req)+(env.APP_PATH||'/')+'?pago=cancelado'});
+    let session;
+    try{session=await create(user.stripe_customer_id)}
+    catch(err){
+     if(!user.stripe_customer_id)throw err;
+     console.error('checkout: el cliente guardado de Stripe no sirve, se crea uno nuevo:',err&&err.message);
+     session=await create(null);
+    }
     return cors(env,req,json({url:session.url}));
    }
    // ---------- Mercado Pago: suscripción automática en pesos ----------
    if(path==='/api/mp-checkout'&&req.method==='POST'){
     if(!mpReady(env))return cors(env,req,json({error:'Mercado Pago no está activado'},400));
-    const {plan='pro'}=await req.json().catch(()=>({}));const def=MP_PLANS[plan];let amount=def&&mpPrice(env,plan);
+    const {plan='pro',payerEmail}=await req.json().catch(()=>({}));const def=MP_PLANS[plan];let amount=def&&mpPrice(env,plan);
     if(!amount)return cors(env,req,json({error:'plan inválido'},400));
     const user=await env.DB.prepare('SELECT email,trial_ends_at FROM users WHERE id=?').bind(userId).first();
     const student=await studentUntil(env,userId)>now();
@@ -447,10 +465,13 @@ async function handle(req,env){
     // Mercado Pago no acepta un primer débito muy lejano: la prueba se respeta hasta un máximo de 1 año.
     const trialEnd=Math.min(Number(user.trial_ends_at)||0,now()+360*86400),start=trialEnd>now()+86400?new Date(trialEnd*1000).toISOString():undefined;
     const label=(def[0]==='studio'?'CAD2D3D Estudio':'CAD2D3D Pro')+(def[1]===12?' · anual':' · mensual')+(student?' · estudiante':'');
+    // Mercado Pago rechaza el pago si este correo no es el de la cuenta que paga: la persona puede indicar otro.
+    const payer=String(payerEmail||user.email).trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payer)||payer.length>200)return cors(env,req,json({error:'email inválido'},400));
     let pre;
     try{
-     pre=await mp(env,'/preapproval','POST',{reason:label,external_reference:userId+'|'+plan,payer_email:user.email,status:'pending',
-      back_url:env.APP_ORIGIN+(env.APP_PATH||'/')+'?pago=ok',
+     pre=await mp(env,'/preapproval','POST',{reason:label,external_reference:userId+'|'+plan,payer_email:payer,status:'pending',
+      back_url:returnOrigin(env,req)+(env.APP_PATH||'/')+'?pago=ok',
       auto_recurring:{frequency:def[1],frequency_type:'months',transaction_amount:amount,currency_id:'ARS',...(start?{start_date:start}:{})}});
     }catch(err){
      // El motivo de Mercado Pago (sin datos secretos) se muestra a la persona en lugar de un "error interno".
@@ -488,8 +509,9 @@ async function handle(req,env){
     const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0');
     await env.DB.prepare(`INSERT INTO students(user_id,email,code_hash,code_expires,tries) VALUES(?,?,?,?,0)
      ON CONFLICT(user_id) DO UPDATE SET email=excluded.email,code_hash=excluded.code_hash,code_expires=excluded.code_expires,tries=0`).bind(userId,mail,await sha256(userId+':'+code),now()+900).run();
-    await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:'Bearer '+env.RESEND_API_KEY,'content-type':'application/json'},
+    const sent=await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:'Bearer '+env.RESEND_API_KEY,'content-type':'application/json'},
      body:JSON.stringify({from:env.MAIL_FROM,to:mail,...(isEs(req)?{subject:'Tu código de estudiante CAD2D3D',html:`<p>Tu código para el descuento de estudiante es <b style="font-size:20px">${code}</b> (vence en 15 minutos).</p>`}:{subject:'Your CAD2D3D student code',html:`<p>Your student discount code is <b style="font-size:20px">${code}</b> (it expires in 15 minutes).</p>`})})});
+    if(!sent.ok){console.error('Resend:',sent.status);return cors(env,req,json({error:isEs(req)?'No pudimos enviar el correo. Probá de nuevo en unos minutos.':'We could not send the email. Please try again in a few minutes.'},502))}
     return cors(env,req,json({ok:true}));
    }
    if(path==='/api/student/verify'&&req.method==='POST'){
@@ -605,7 +627,7 @@ async function handle(req,env){
    if(path==='/api/portal'&&req.method==='POST'){
     const user=await env.DB.prepare('SELECT stripe_customer_id FROM users WHERE id=?').bind(userId).first();
     if(!user?.stripe_customer_id)return cors(env,req,json({error:'sin suscripción'},400));
-    const portal=await stripe(env,'billing_portal/sessions',{customer:user.stripe_customer_id,return_url:env.APP_ORIGIN+(env.APP_PATH||'/')});
+    const portal=await stripe(env,'billing_portal/sessions',{customer:user.stripe_customer_id,return_url:returnOrigin(env,req)+(env.APP_PATH||'/')});
     return cors(env,req,json({url:portal.url}));
    }
    return cors(env,req,json({error:'no encontrado'},404));
