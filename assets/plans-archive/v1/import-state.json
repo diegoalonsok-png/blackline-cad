@@ -135,7 +135,7 @@
   },
   "search:\"floor plan\" \"office building\"": {
     "continuation": {
-      "gsroffset": 156,
+      "gsroffset": 168,
       "continue": "gsroffset||"
     },
     "done": false
@@ -149,28 +149,28 @@
   },
   "search:\"floor plan\" \"school building\"": {
     "continuation": {
-      "gsroffset": 156,
+      "gsroffset": 168,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"museum\" architecture": {
     "continuation": {
-      "gsroffset": 156,
+      "gsroffset": 168,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"library\" architecture": {
     "continuation": {
-      "gsroffset": 156,
+      "gsroffset": 168,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"hotel\" architecture": {
     "continuation": {
-      "gsroffset": 156,
+      "gsroffset": 168,
       "continue": "gsroffset||"
     },
     "done": false
@@ -323,7 +323,7 @@
   },
   "search:\"Sydney Opera House\" \"section\"": {
     "continuation": {
-      "gsroffset": 144,
+      "gsroffset": 156,
       "continue": "gsroffset||"
     },
     "done": false
@@ -746,35 +746,32 @@
   },
   "search:\"San Lorenzo Florence\" \"plan\"": {
     "continuation": {
-      "gsroffset": 12,
+      "gsroffset": 24,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"San Lorenzo Florence\" \"section\"": {
     "continuation": {
-      "gsroffset": 12,
+      "gsroffset": 24,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"San Lorenzo Florence\" \"elevation\"": {
     "continuation": {
-      "gsroffset": 12,
+      "gsroffset": 24,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"Santo Spirito Florence\" \"plan\"": {
-    "continuation": {
-      "gsroffset": 12,
-      "continue": "gsroffset||"
-    },
-    "done": false
+    "continuation": {},
+    "done": true
   },
   "search:\"Santo Spirito Florence\" \"section\"": {
     "continuation": {
-      "gsroffset": 12,
+      "gsroffset": 24,
       "continue": "gsroffset||"
     },
     "done": false
@@ -789,7 +786,7 @@
   },
   "search:\"Ospedale degli Innocenti\" \"section\"": {
     "continuation": {
-      "gsroffset": 12,
+      "gsroffset": 24,
       "continue": "gsroffset||"
     },
     "done": false
@@ -800,7 +797,7 @@
   },
   "search:\"Villa Giulia\" \"plan\"": {
     "continuation": {
-      "gsroffset": 12,
+      "gsroffset": 24,
       "continue": "gsroffset||"
     },
     "done": false

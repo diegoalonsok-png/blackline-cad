@@ -4360,6 +4360,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-158110892",
+    "name": "Hollywood First National Building typical floor plan",
+    "en": "Hollywood First National Building typical floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "office",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architects: Meyer & Holler",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHollywood_First_National_Building_typical_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-158110892-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-158110892.png"
+    },
+    "sha256": "908838c93d7f1aebca7620617c1d68a575fd0aad77c7bd80049f689539d56f9d",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-158973160",
     "name": "Contract No. 80, High Level Distribution Reservoir, Weston, Olive F. Thornton Residence, photo no. 28, high level distribution reservoir, Weston, Mass., Jul. 20, 1939 - DPLA - 27f0d908fcd0942dbbc5b4f7da842b15",
     "en": "Contract No. 80, High Level Distribution Reservoir, Weston, Olive F. Thornton Residence, photo no. 28, high level distribution reservoir, Weston, Mass., Jul. 20, 1939 - DPLA - 27f0d908fcd0942dbbc5b4f7da842b15",
@@ -5517,6 +5537,66 @@
       "WEBP": "/assets/plans-archive/v1/commons-201465051.webp"
     },
     "sha256": "9ea7746ead6838132b81491c62a4aa881734c10891a3adab5e03d9a476b887db",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-202081812",
+    "name": "Beverly Hotel original 20th and 21st floor plan",
+    "en": "Beverly Hotel original 20th and 21st floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: Emery Roth",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABeverly_Hotel_original_20th_and_21st_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-202081812-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-202081812.png"
+    },
+    "sha256": "da91e1498a2027d803182012478b7fd8a64ed819cbd127c6dcb94d5f329d4971",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-202081813",
+    "name": "Beverly Hotel original 22nd and 23rd floor plan",
+    "en": "Beverly Hotel original 22nd and 23rd floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: Emery Roth",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABeverly_Hotel_original_22nd_and_23rd_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-202081813-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-202081813.png"
+    },
+    "sha256": "fff2454d6d3b6495640c6d8a3d7c7c5e7f8d078c26ffe3904ce597bbc6acab53",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-202081814",
+    "name": "Beverly Hotel original 18th and 19th floor plan",
+    "en": "Beverly Hotel original 18th and 19th floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: Emery Roth",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABeverly_Hotel_original_18th_and_19th_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-202081814-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-202081814.png"
+    },
+    "sha256": "60e2b54a0bab3157c28dffa38ef902c0304b4dd8b2e8c537d1af6bf26d360589",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -10860,6 +10940,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-60848817",
+    "name": "San Lorenzo, New Sacristy, window, plan; elevation (recto) San Lorenzo, New Sacristy, window, plan; elevation (verso) MET sf49 92 34v-MM35204",
+    "en": "San Lorenzo, New Sacristy, window, plan; elevation (recto) San Lorenzo, New Sacristy, window, plan; elevation (verso) MET sf49 92 34v-MM35204",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_window%2C_plan%3B_elevation_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_window%2C_plan%3B_elevation_%28verso%29_MET_sf49_92_34v-MM35204.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60848817-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60848817.jpg"
+    },
+    "sha256": "902f6b147a1f545b58bacb8dafa69f5a232c34588dd47ae96967dc2d466972da",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-60848829",
     "name": "San Lorenzo, New Sacristy, window, plan; elevation (recto) San Lorenzo, New Sacristy, window, plan; elevation (verso) MET sf49 92 34-watermark",
     "en": "San Lorenzo, New Sacristy, window, plan; elevation (recto) San Lorenzo, New Sacristy, window, plan; elevation (verso) MET sf49 92 34-watermark",
@@ -11280,6 +11380,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-60851599",
+    "name": "San Lorenzo, New Sacristy, niche frame, tabernacle, plan and elevation (recto) San Lorenzo, New Sacristy, entablature, cornice, and base of niche, profiles (verso) MET DP810573",
+    "en": "San Lorenzo, New Sacristy, niche frame, tabernacle, plan and elevation (recto) San Lorenzo, New Sacristy, entablature, cornice, and base of niche, profiles (verso) MET DP810573",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_niche_frame%2C_tabernacle%2C_plan_and_elevation_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_entablature%2C_cornice%2C_and_base_of_niche%2C_profiles_%28verso%29_MET_DP810573.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60851599-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60851599.jpg"
+    },
+    "sha256": "48bd6990b0cb2a9cf5302bae25adf6cf12ca07f520f90f0acf88b4e5c9df1f17",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60851647",
+    "name": "San Lorenzo, New Sacristy, niche frame, tabernacle, plan and elevation (recto) San Lorenzo, New Sacristy, entablature, cornice, and base of niche, profiles (verso) MET sf49 92 59v-MM37899",
+    "en": "San Lorenzo, New Sacristy, niche frame, tabernacle, plan and elevation (recto) San Lorenzo, New Sacristy, entablature, cornice, and base of niche, profiles (verso) MET sf49 92 59v-MM37899",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_niche_frame%2C_tabernacle%2C_plan_and_elevation_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_entablature%2C_cornice%2C_and_base_of_niche%2C_profiles_%28verso%29_MET_sf49_92_59v-MM37899.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60851647-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60851647.jpg"
+    },
+    "sha256": "28cd41dae9a8ad2b08361737fc90d896de1157bfbe3b43783eaf4c1ad0a014d6",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-60851654",
     "name": "San Lorenzo, New Sacristy, niche frame, tabernacle, plan and elevation (recto) San Lorenzo, New Sacristy, entablature, cornice, and base of niche, profiles (verso) MET sf49 92 59-watermark",
     "en": "San Lorenzo, New Sacristy, niche frame, tabernacle, plan and elevation (recto) San Lorenzo, New Sacristy, entablature, cornice, and base of niche, profiles (verso) MET sf49 92 59-watermark",
@@ -11320,6 +11460,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-60854034",
+    "name": "Villa Giulia, plan (composite) MET sf49 92 73r-MM33689",
+    "en": "Villa Giulia, plan (composite) MET sf49 92 73r-MM33689",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Giulia%2C_plan_%28composite%29_MET_sf49_92_73r-MM33689.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60854034-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60854034.jpg"
+    },
+    "sha256": "a647bb68deebc296dcd776f8217a9b29dc5ae5a390e6209f483290e9c34c82e9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60854061",
+    "name": "Villa Giulia, plan (composite) MET sf49 92 73r-MM33691",
+    "en": "Villa Giulia, plan (composite) MET sf49 92 73r-MM33691",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Giulia%2C_plan_%28composite%29_MET_sf49_92_73r-MM33691.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60854061-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60854061.jpg"
+    },
+    "sha256": "7908d6a6a76647fea9aca905177a6ce2860e6793a008c5a1d2cda3a9704d94e3",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-60854080",
     "name": "Villa Giulia, plan (composite) MET sf49 92 73a-watermark",
     "en": "Villa Giulia, plan (composite) MET sf49 92 73a-watermark",
@@ -11337,6 +11517,26 @@
       "JPG": "/assets/plans-archive/v1/commons-60854080.jpg"
     },
     "sha256": "54b52b14788222152e22d1f17356942dff9a953e770340bd55d2215a269de798",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-60854094",
+    "name": "Villa Giulia, plan (composite) MET sf49 92 73e-watermark",
+    "en": "Villa Giulia, plan (composite) MET sf49 92 73e-watermark",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Giulia%2C_plan_%28composite%29_MET_sf49_92_73e-watermark.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60854094-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60854094.jpg"
+    },
+    "sha256": "4a4c75560d4be477e0a5f618eb08e381fcf0105a1cb38882e8e958b68b80e34b",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -11860,6 +12060,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-60891053",
+    "name": "San Lorenzo, New Sacristy, window, plan; elevation (recto) San Lorenzo, New Sacristy, window, plan; elevation (verso) MET DP810635",
+    "en": "San Lorenzo, New Sacristy, window, plan; elevation (recto) San Lorenzo, New Sacristy, window, plan; elevation (verso) MET DP810635",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Anonymous Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo%2C_New_Sacristy%2C_window%2C_plan%3B_elevation_%28recto%29_San_Lorenzo%2C_New_Sacristy%2C_window%2C_plan%3B_elevation_%28verso%29_MET_DP810635.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60891053-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60891053.jpg"
+    },
+    "sha256": "01c60a3d6bb5a9ad00ce30c7b83bb8c2127bca4f556970134931a45e2a42e6a5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-60891194",
     "name": "Wall Elevation with Three Chapels; Floor Plan with Columns (Verso) MET DP801965",
     "en": "Wall Elevation with Three Chapels; Floor Plan with Columns (Verso) MET DP801965",
@@ -12317,6 +12537,26 @@
       "JPG": "/assets/plans-archive/v1/commons-64261761.jpg"
     },
     "sha256": "acbaf3aa6a100093c30436079d5a46e3697e361a89fef2dcb63f9cc4e2ba6de8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64261797",
+    "name": "Blueprint, Villa of M. Hemsy, St. Cloud, Face Posterieure, 1913 (CH 18384921)",
+    "en": "Blueprint, Villa of M. Hemsy, St. Cloud, Face Posterieure, 1913 (CH 18384921)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABlueprint%2C_Villa_of_M._Hemsy%2C_St._Cloud%2C_Face_Posterieure%2C_1913_%28CH_18384921%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64261797-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64261797.jpg"
+    },
+    "sha256": "9a5a159e91b79dba20dec30c29c66b50df07c3ae94cba709056a3204dd9371f3",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -12917,6 +13157,26 @@
       "JPG": "/assets/plans-archive/v1/commons-64633400.jpg"
     },
     "sha256": "c6d06d849da73b9257610dff6e5bf99d31c0b52f4336f5d9d75563e03f703014",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64654507",
+    "name": "Print, Mansarde, Maison du Sieur Léon Brethous (Attic Floor Plan of Léon Brethous House), plate 9, from Oeuvres de Juste-Aurèle Meissonnier (Works of Juste-Aurèle Meissonnier), 1742–48 (CH 18707085-2)",
+    "en": "Print, Mansarde, Maison du Sieur Léon Brethous (Attic Floor Plan of Léon Brethous House), plate 9, from Oeuvres de Juste-Aurèle Meissonnier (Works of Juste-Aurèle Meissonnier), 1742–48 (CH 18707085-2)",
+    "author": "",
+    "period": "unknown",
+    "cat": "museum",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3APrint%2C_Mansarde%2C_Maison_du_Sieur_L%C3%A9on_Brethous_%28Attic_Floor_Plan_of_L%C3%A9on_Brethous_House%29%2C_plate_9%2C_from_Oeuvres_de_Juste-Aur%C3%A8le_Meissonnier_%28Works_of_Juste-Aur%C3%A8le_Meissonnier%29%2C_1742%E2%80%9348_%28CH_18707085-2%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64654507-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64654507.jpg"
+    },
+    "sha256": "cfc64a53c4e8184c1cb4b6933a4d45f5ddc5a55f2ef415e6ea9684003fcc096f",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -15057,6 +15317,26 @@
       "PNG": "/assets/plans-archive/v1/commons-81640682.png"
     },
     "sha256": "f049b481d45b1ea313de2dd969b58b24a0354f0581ad1f7c83bb41b0ba4a4ab1",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-81726809",
+    "name": "Sorrento Hotel floor plan, Terry Ave and Madison St, ca 1907 (SEATTLE 3262)",
+    "en": "Sorrento Hotel floor plan, Terry Ave and Madison St, ca 1907 (SEATTLE 3262)",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASorrento_Hotel_floor_plan%2C_Terry_Ave_and_Madison_St%2C_ca_1907_%28SEATTLE_3262%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-81726809-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-81726809.jpg"
+    },
+    "sha256": "76150916458879a1279618d533747f464fa12ab40d9c252bdb59611130bc8206",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
