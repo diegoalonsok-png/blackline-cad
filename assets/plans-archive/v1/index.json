@@ -1,5 +1,145 @@
 [
   {
+    "id": "aporte-001",
+    "name": "Panteón · planta",
+    "en": "Pantheon · floor plan",
+    "author": "",
+    "period": "roman",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lámina histórica",
+    "source": "",
+    "preview": "/assets/plans-archive/v1/aporte-001-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/aporte-001.jpg"
+    },
+    "sha256": "2fab201d4194e7b3ffc35aec16a650e9fd9c852d32c9f69e298d3e7371fdf822",
+    "previewChanges": "Resized JPEG preview"
+  },
+  {
+    "id": "aporte-002",
+    "name": "Fabbrica per uso di nostra Accademia · alzado y planta",
+    "en": "Fabbrica per uso di nostra Accademia · elevation and plan",
+    "author": "",
+    "period": "neoclassical",
+    "cat": "education",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lámina histórica",
+    "source": "",
+    "preview": "/assets/plans-archive/v1/aporte-002-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/aporte-002.jpg"
+    },
+    "sha256": "5318f76cb297f6a9af23330effa2947c5703ff7e65e1f9cfc8b8927c2907cac5",
+    "previewChanges": "Resized JPEG preview"
+  },
+  {
+    "id": "aporte-003",
+    "name": "Capilla octogonal con cúpula · alzado y planta",
+    "en": "Domed octagonal chapel · elevation and plan",
+    "author": "",
+    "period": "neoclassical",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lámina histórica",
+    "source": "",
+    "preview": "/assets/plans-archive/v1/aporte-003-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/aporte-003.jpg"
+    },
+    "sha256": "b69875fc518198b3cd8c04017c01ddce086098724e00ba1417f418144038a9ac",
+    "previewChanges": "Resized JPEG preview"
+  },
+  {
+    "id": "aporte-004",
+    "name": "Residencia con pórtico octástilo y rotonda · alzado y planta",
+    "en": "Residence with octastyle portico and rotunda · elevation and plan",
+    "author": "",
+    "period": "neoclassical",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lámina histórica",
+    "source": "",
+    "preview": "/assets/plans-archive/v1/aporte-004-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/aporte-004.jpg"
+    },
+    "sha256": "1dc2068b60d250b1ff5725d810bb401882e92938493031059c87197415ad1194",
+    "previewChanges": "Resized JPEG preview"
+  },
+  {
+    "id": "aporte-005",
+    "name": "Casa con cúpula y salón oval · alzado y planta",
+    "en": "Domed house with oval room · elevation and plan",
+    "author": "",
+    "period": "neoclassical",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lámina histórica",
+    "source": "",
+    "preview": "/assets/plans-archive/v1/aporte-005-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/aporte-005.jpg"
+    },
+    "sha256": "57d27ad427dbe19f639cd487329141e6b71ffa0725c229ddb84e1c7cbc2273bf",
+    "previewChanges": "Resized JPEG preview"
+  },
+  {
+    "id": "aporte-006",
+    "name": "Campanile de Giotto, Florencia · alzado, plantas y corte",
+    "en": "Giotto’s Campanile, Florence · elevation, plans and section",
+    "author": "Giotto, Andrea Pisano y Francesco Talenti",
+    "period": "gothic",
+    "cat": "religious",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Lámina histórica",
+    "source": "",
+    "preview": "/assets/plans-archive/v1/aporte-006-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/aporte-006.jpg"
+    },
+    "sha256": "4958adb4fa288f74b4ea75275fd6bdd33fcf991033c8aab94f87da170b4295b5",
+    "previewChanges": "Resized JPEG preview"
+  },
+  {
+    "id": "aporte-007",
+    "name": "San Lorenzo de Florencia · planta redibujada",
+    "en": "San Lorenzo, Florence · redrawn plan",
+    "author": "Filippo Brunelleschi",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "© Blackline CAD",
+    "licenseUrl": "",
+    "credit": "Dibujo propio de Blackline CAD",
+    "source": "",
+    "preview": "/assets/plans-archive/v1/aporte-007-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/aporte-007.jpg"
+    },
+    "sha256": "e311168e55d4fbb1f6330fd73d87b6b002fc9c8fce7e280b1201f821bfa08c55",
+    "previewChanges": "Resized JPEG preview"
+  },
+  {
     "id": "commons-10015015",
     "name": "Guaranty Building · planta baja",
     "en": "Guaranty Building · ground floor",
@@ -6340,6 +6480,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-2693928",
+    "name": "Coliseo de Roma · planta general por niveles",
+    "en": "Colosseum · ground plans by level",
+    "author": "",
+    "period": "roman",
+    "cat": "public",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Dictionnaire des Antiquites Grecques et Romaines, vol. I, Paris 1877, p. 245, fig. 272",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAmphitheatrumFlavium.jpg",
+    "preview": "/assets/plans-archive/v1/commons-2693928-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-2693928.jpg"
+    },
+    "sha256": "d3fa1d8f3f13a9687f293e03bfbad8b83e6e496b335ee7e200d13cd735a21a83",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-26981636",
     "name": "Casa SAME · planta de 2011",
     "en": "SAME House · 2011 floor plan",
@@ -7577,6 +7737,26 @@
       "JPG": "/assets/plans-archive/v1/commons-34460767.jpg"
     },
     "sha256": "4f3f015423676577031b40daad3f9dd42cece1507e571b871115342bc2e7a49b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-346062",
+    "name": "Notre-Dame de París · sección transversal parcial (Viollet-le-Duc)",
+    "en": "Notre-Dame Paris · partial cross section (Viollet-le-Duc)",
+    "author": "",
+    "period": "gothic",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACoupe.transversale.cathedrale.Paris.png",
+    "preview": "/assets/plans-archive/v1/commons-346062-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-346062.png"
+    },
+    "sha256": "8a16b730229fd7f2426026528d61d6f24984d056181322ed60d5c383f19f3782",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -9677,6 +9857,26 @@
       "JPG": "/assets/plans-archive/v1/commons-48024699.jpg"
     },
     "sha256": "ac95345816f953dbe920cfb33f97b8cf79d78e974f2c28abd003af414f785129",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-48024859",
+    "name": "Partenón · alzado del pórtico (Stuart y Revett, 1794)",
+    "en": "Parthenon · portico elevation (Stuart and Revett, 1794)",
+    "author": "Ictino y Calícrates",
+    "period": "greek",
+    "cat": "temple",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "James Stuart / Nicholas Revett",
+    "source": "https://commons.wikimedia.org/wiki/File%3AThe_elevation_of_the_Portico_of_the_Parthenon_-_Stuart_James_%26_Revett_Nicholas_-_1787.jpg",
+    "preview": "/assets/plans-archive/v1/commons-48024859-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-48024859.jpg"
+    },
+    "sha256": "1d3b9a02f0d6a5c30ada42492581de4ef4638a53571b07db4eccc3e3ea0f0f84",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -11920,6 +12120,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-60892047",
+    "name": "Coliseo de Roma · vista seccionada histórica (MET)",
+    "en": "Colosseum · historical cutaway view (MET)",
+    "author": "",
+    "period": "roman",
+    "cat": "public",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Ambrogio Brambilla / Claude Duchet",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASection_and_elevation_of_the_Colosseum_in_Rome_MET_DP847229.jpg",
+    "preview": "/assets/plans-archive/v1/commons-60892047-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-60892047.jpg"
+    },
+    "sha256": "736285e87007f99d15c7acb449517d0eb07c7d8fd78015760299343e889c1f2b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-61136883",
     "name": "Speculum Romanae Magnificentiae- Ground plan of a building with the arms of Pope Julius III engraved at the center MET DP870352",
     "en": "Speculum Romanae Magnificentiae- Ground plan of a building with the arms of Pope Julius III engraved at the center MET DP870352",
@@ -13280,6 +13500,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-65465",
+    "name": "Panteón de Roma · alzado y sección según Fergusson (1893)",
+    "en": "Pantheon · elevation and section after Fergusson (1893)",
+    "author": "",
+    "period": "roman",
+    "cat": "temple",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "James Fergusson",
+    "source": "https://commons.wikimedia.org/wiki/File%3APante%C3%B3n_de_Roma_alzado.jpg",
+    "preview": "/assets/plans-archive/v1/commons-65465-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-65465.jpg"
+    },
+    "sha256": "093ca3f023377676b1c192591cf8db23c542eceded1b2b3f6eda1d0fff292262",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-65751",
     "name": "Magdeburger Dom Grundriss",
     "en": "Magdeburger Dom Grundriss",
@@ -14037,6 +14277,26 @@
       "JPG": "/assets/plans-archive/v1/commons-7349432.jpg"
     },
     "sha256": "788e2a8ae96efab8adb44b623283659b554ebb415031fa7cf6e1f26360ba98ac",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-74095875",
+    "name": "Coliseo de Roma · corte radial de graderías (Rosengarten, 1888)",
+    "en": "Colosseum · radial seating section (Rosengarten, 1888)",
+    "author": "",
+    "period": "roman",
+    "cat": "public",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "A Rosengarten",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFig_225_Cross_section_of_Colosseum%2C_Rome.jpg",
+    "preview": "/assets/plans-archive/v1/commons-74095875-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-74095875.jpg"
+    },
+    "sha256": "b51f0dd53534705bf59ac1529b7a344ecaed3b5c99a19b9680124f8559c0010e",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -16378,145 +16638,5 @@
     },
     "sha256": "3509f48aa594dc0a9c4535d6c6727ab5313e8af1c0645364df3e4f0f26084524",
     "previewChanges": "Resized JPEG preview; original unchanged"
-  },
-  {
-    "id": "aporte-001",
-    "name": "Panteón · planta",
-    "en": "Pantheon · floor plan",
-    "author": "",
-    "period": "roman",
-    "cat": "temple",
-    "drawing": "floor",
-    "kind": "historic",
-    "license": "Public domain",
-    "licenseUrl": "",
-    "credit": "Lámina histórica",
-    "source": "",
-    "preview": "/assets/plans-archive/v1/aporte-001-preview.jpg",
-    "files": {
-      "JPG": "/assets/plans-archive/v1/aporte-001.jpg"
-    },
-    "sha256": "2fab201d4194e7b3ffc35aec16a650e9fd9c852d32c9f69e298d3e7371fdf822",
-    "previewChanges": "Resized JPEG preview"
-  },
-  {
-    "id": "aporte-002",
-    "name": "Fabbrica per uso di nostra Accademia · alzado y planta",
-    "en": "Fabbrica per uso di nostra Accademia · elevation and plan",
-    "author": "",
-    "period": "neoclassical",
-    "cat": "education",
-    "drawing": "floor",
-    "kind": "historic",
-    "license": "Public domain",
-    "licenseUrl": "",
-    "credit": "Lámina histórica",
-    "source": "",
-    "preview": "/assets/plans-archive/v1/aporte-002-preview.jpg",
-    "files": {
-      "JPG": "/assets/plans-archive/v1/aporte-002.jpg"
-    },
-    "sha256": "5318f76cb297f6a9af23330effa2947c5703ff7e65e1f9cfc8b8927c2907cac5",
-    "previewChanges": "Resized JPEG preview"
-  },
-  {
-    "id": "aporte-003",
-    "name": "Capilla octogonal con cúpula · alzado y planta",
-    "en": "Domed octagonal chapel · elevation and plan",
-    "author": "",
-    "period": "neoclassical",
-    "cat": "religious",
-    "drawing": "floor",
-    "kind": "historic",
-    "license": "Public domain",
-    "licenseUrl": "",
-    "credit": "Lámina histórica",
-    "source": "",
-    "preview": "/assets/plans-archive/v1/aporte-003-preview.jpg",
-    "files": {
-      "JPG": "/assets/plans-archive/v1/aporte-003.jpg"
-    },
-    "sha256": "b69875fc518198b3cd8c04017c01ddce086098724e00ba1417f418144038a9ac",
-    "previewChanges": "Resized JPEG preview"
-  },
-  {
-    "id": "aporte-004",
-    "name": "Residencia con pórtico octástilo y rotonda · alzado y planta",
-    "en": "Residence with octastyle portico and rotunda · elevation and plan",
-    "author": "",
-    "period": "neoclassical",
-    "cat": "house",
-    "drawing": "floor",
-    "kind": "historic",
-    "license": "Public domain",
-    "licenseUrl": "",
-    "credit": "Lámina histórica",
-    "source": "",
-    "preview": "/assets/plans-archive/v1/aporte-004-preview.jpg",
-    "files": {
-      "JPG": "/assets/plans-archive/v1/aporte-004.jpg"
-    },
-    "sha256": "1dc2068b60d250b1ff5725d810bb401882e92938493031059c87197415ad1194",
-    "previewChanges": "Resized JPEG preview"
-  },
-  {
-    "id": "aporte-005",
-    "name": "Casa con cúpula y salón oval · alzado y planta",
-    "en": "Domed house with oval room · elevation and plan",
-    "author": "",
-    "period": "neoclassical",
-    "cat": "house",
-    "drawing": "floor",
-    "kind": "historic",
-    "license": "Public domain",
-    "licenseUrl": "",
-    "credit": "Lámina histórica",
-    "source": "",
-    "preview": "/assets/plans-archive/v1/aporte-005-preview.jpg",
-    "files": {
-      "JPG": "/assets/plans-archive/v1/aporte-005.jpg"
-    },
-    "sha256": "57d27ad427dbe19f639cd487329141e6b71ffa0725c229ddb84e1c7cbc2273bf",
-    "previewChanges": "Resized JPEG preview"
-  },
-  {
-    "id": "aporte-006",
-    "name": "Campanile de Giotto, Florencia · alzado, plantas y corte",
-    "en": "Giotto’s Campanile, Florence · elevation, plans and section",
-    "author": "Giotto, Andrea Pisano y Francesco Talenti",
-    "period": "gothic",
-    "cat": "religious",
-    "drawing": "elevation",
-    "kind": "historic",
-    "license": "Public domain",
-    "licenseUrl": "",
-    "credit": "Lámina histórica",
-    "source": "",
-    "preview": "/assets/plans-archive/v1/aporte-006-preview.jpg",
-    "files": {
-      "JPG": "/assets/plans-archive/v1/aporte-006.jpg"
-    },
-    "sha256": "4958adb4fa288f74b4ea75275fd6bdd33fcf991033c8aab94f87da170b4295b5",
-    "previewChanges": "Resized JPEG preview"
-  },
-  {
-    "id": "aporte-007",
-    "name": "San Lorenzo de Florencia · planta redibujada",
-    "en": "San Lorenzo, Florence · redrawn plan",
-    "author": "Filippo Brunelleschi",
-    "period": "renaissance",
-    "cat": "religious",
-    "drawing": "floor",
-    "kind": "historic",
-    "license": "© Blackline CAD",
-    "licenseUrl": "",
-    "credit": "Dibujo propio de Blackline CAD",
-    "source": "",
-    "preview": "/assets/plans-archive/v1/aporte-007-preview.jpg",
-    "files": {
-      "JPG": "/assets/plans-archive/v1/aporte-007.jpg"
-    },
-    "sha256": "e311168e55d4fbb1f6330fd73d87b6b002fc9c8fce7e280b1201f821bfa08c55",
-    "previewChanges": "Resized JPEG preview"
   }
 ]
