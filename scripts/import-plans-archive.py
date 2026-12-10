@@ -27,6 +27,7 @@ def ingest(p,period,cat,drawing,exact=None):
     i=(p.get("imageinfo") or [{}])[0]; m=i.get("extmetadata",{})
     def meta(k): return clean(m.get(k,{}).get("value",""))
     lic=meta("LicenseShortName")
+    if lic in {"PDM","Public domain mark","Public Domain Mark 1.0"}:lic="Public domain"
     if not re.fullmatch(r"(?:Public domain(?: mark)?|PDM(?: 1\.0)?|PD(?:-[A-Za-z]+)?|CC0(?: 1\.0)?|CC BY(?:-SA)? [234](?:\.[0-9])?(?: [A-Z]{2})?)",lic,re.I): return
     fmt={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}.get(i.get("mime"))
     if not fmt or i.get("size",0)>12000000 or i.get("width",0)<250 or i.get("height",0)<200 or i.get("width",0)*i.get("height",0)>50000000:return
@@ -34,7 +35,9 @@ def ingest(p,period,cat,drawing,exact=None):
     if ident in rows and original.exists() and thumb.exists():return
     url=i["url"]
     if urllib.parse.urlparse(url).hostname!="upload.wikimedia.org":return
-    data=get(url); im=Image.open(io.BytesIO(data));im.load()
+    data=get(url); digest=hashlib.sha256(data).hexdigest()
+    if any(x.get("sha256")==digest for x in rows.values()):return
+    im=Image.open(io.BytesIO(data));im.load()
     if im.format not in {"JPEG","PNG","WEBP"}:return
     im.thumbnail((1100,1100))
     bg=Image.new("RGB",im.size,"white")
@@ -48,11 +51,17 @@ def ingest(p,period,cat,drawing,exact=None):
     time.sleep(.35)
 def run():
     named={x[0].replace("_"," "):x for x in cfg["named"]}
-    for p in api(titles="|".join("File:"+x for x in named),redirects="1"):
+    names=list(named)
+    for start in range(0,len(names),20):
         try:
-            exact=named.get(p.get("title","").removeprefix("File:").replace("_"," "))
-            if exact and p.get("pageid"):ingest(p,"unknown","other","floor",exact)
-        except Exception as e:print("Skipped",p.get("title"),e)
+            pages=api(titles="|".join("File:"+x for x in names[start:start+20]),redirects="1")
+        except Exception as e:
+            print("Named batch unavailable",start,e);continue
+        for p in pages:
+            try:
+                exact=named.get(p.get("title","").removeprefix("File:").replace("_"," "))
+                if exact and p.get("pageid"):ingest(p,"unknown","other","floor",exact)
+            except Exception as e:print("Skipped",p.get("title"),e)
     for category,period,cat,drawing in cfg["collections"]:
         try:
             for p in api(generator="categorymembers",gcmtitle="Category:"+category,gcmtype="file",gcmlimit="10"):
