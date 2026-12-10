@@ -8294,7 +8294,7 @@ function runCommand(){let value=$('command').value.trim();$('command').value='';
    cad2dCmdOpt.offsetThrough=false;$('offsetDistance').value=String(d);prompt();toast('OFFSET '+d+' '+state.unit+' · '+(state.modifyCandidate?'Hacé clic en el lado':'Seleccioná el objeto y luego el lado'));return;
   }
  }
- if(['line','polyline','wall2d'].includes(state.tool)&&state.stage.length){if(['U','UNDO','DESHACER'].includes(rawOption))return undoDrawingVertex();if(state.tool!=='wall2d'&&['C','CLOSE','CERRAR'].includes(rawOption))return closeDrawing();}let p=parseCoordinate(value);if(p){handlePoint(p,false);schedule();return}
+ if(['line','polyline','wall2d'].includes(state.tool)&&state.stage.length){if(['U','UNDO','DESHACER'].includes(rawOption))return undoDrawingVertex();if(state.tool!=='wall2d'&&['C','CLOSE','CERRAR'].includes(rawOption))return closeDrawing();}/* commandInput: la normalización de alias quita el '-' inicial (-LAYER) y perdía el signo de X */let p=parseCoordinate(commandInput);if(p){handlePoint(p,false);schedule();return}
  // STRETCH: distance + Enter in the mouse-indicated direction from the base point.
  if(state.tool==='stretch'&&state.modifyCandidate?.phase==='target'){
   const raw=value.trim().replace(',','.');
