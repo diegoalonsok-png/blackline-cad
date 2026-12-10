@@ -100,9 +100,10 @@
 .bl-light :is(#cadQuickBar,#cadArqInstructionBar) button{color:#18232b}
  .bl-light :is(#cadQuickBar,#cadArqInstructionBar) button:hover{background:#e6edf2}
 #cadQuickBar button[data-qb^="simple"]:not([data-qb="simple"]){display:none}
-.app.cad-simple-drawing #cadQuickBar button[data-qb^="simple"]{display:grid}
-.app.cad-simple-drawing #cadQuickBar.qb-min button{display:grid}
+body:has(.app.cad-simple-drawing) #cadQuickBar button[data-qb^="simple"]{display:grid}
+body:has(.app.cad-simple-drawing) #cadQuickBar.qb-min button{display:grid}
 #cadQuickBar button[data-qb="simple"][aria-pressed="true"]{background:#3a4046;color:#9adff3}`;
+ css.textContent+=`\nbody:has(.app.bl-light) #cadQuickBar{background:#fff;border-color:#9aa6ae}body:has(.app.bl-light) #cadQuickBar button{color:#18232b}body:has(.app.bl-light) #cadQuickBar button:hover{background:#e6edf2}`;
  document.head.append(css);
  const bar=document.createElement('div');bar.id='cadQuickBar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Quick CAD bar');
  const handle=document.createElement('button');handle.className='qb-handle';handle.type='button';handle.title='Drag to move · double-click to collapse';handle.textContent='⠿';bar.append(handle);
@@ -111,18 +112,24 @@
   const [id,title,d,fn]=it,b=document.createElement('button');b.type='button';b.dataset.qb=id;if(id==='simple'){b.classList.add('qb-toggle');b.setAttribute('aria-pressed','false')}b.title=title;b.setAttribute('aria-label',title);b.innerHTML=svg(d);
   b.addEventListener('click',e=>{e.stopPropagation();try{fn()}catch(err){CORE.toast(String(err?.message||err))}});bar.append(b);
  }
- wrap.append(bar);
- const KEY='cad2d-quickbar-pos';
- const place=(x,y)=>{const W=wrap.clientWidth,H=wrap.clientHeight,w=bar.offsetWidth,h=bar.offsetHeight;x=Math.max(4,Math.min(W-w-4,x));y=Math.max(4,Math.min(H-h-4,y));bar.style.left=x+'px';bar.style.top=y+'px';return [x,y]};
+ document.body.append(bar);
+ // Fixed viewport coordinates, independent of the drawing canvas.
+ const KEY='cad2d-quickbar-viewport-pos-v2';
+ Object.assign(bar.style,{position:'fixed',zIndex:'90',right:'auto',bottom:'auto',maxWidth:'calc(100vw - 8px)',flexWrap:'wrap',boxSizing:'border-box'});
+ const place=(x,y)=>{const W=document.documentElement.clientWidth,H=document.documentElement.clientHeight,w=bar.offsetWidth,h=bar.offsetHeight;x=Math.max(4,Math.min(Math.max(4,W-w-4),x));y=Math.max(4,Math.min(Math.max(4,H-h-4),y));bar.style.left=x+'px';bar.style.top=y+'px';return [x,y]};
+ const current=()=>{const r=bar.getBoundingClientRect();return [r.left,r.top]};
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(current()))}catch(e){}};
  let pos=null;try{pos=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
- requestAnimationFrame(()=>{if(pos)place(pos[0],pos[1]);else place((wrap.clientWidth-bar.offsetWidth)/2,wrap.clientHeight-bar.offsetHeight-58)});
- window.addEventListener('resize',()=>{const r=[bar.offsetLeft,bar.offsetTop];place(r[0],r[1])});
- window.addEventListener('cad-simple-workspace-change',()=>{const active=!!window.CAD2D_SIMPLE_WORKSPACE?.active();bar.querySelector('[data-qb="simple"]')?.setAttribute('aria-pressed',String(active));requestAnimationFrame(()=>place(bar.offsetLeft,bar.offsetTop))});
+ requestAnimationFrame(()=>{const r=wrap.getBoundingClientRect();if(Array.isArray(pos)&&pos.length===2&&pos.every(Number.isFinite))place(...pos);else place(r.left+(r.width-bar.offsetWidth)/2,r.bottom-bar.offsetHeight-58)});
+ const reclamp=()=>{if(bar.offsetWidth&&bar.offsetHeight)place(...current())};
+ window.addEventListener('resize',reclamp);
+ window.addEventListener('cad-simple-workspace-change',()=>{const active=!!window.CAD2D_SIMPLE_WORKSPACE?.active();bar.querySelector('[data-qb="simple"]')?.setAttribute('aria-pressed',String(active));requestAnimationFrame(reclamp)});
  let drag=null;
- handle.addEventListener('pointerdown',e=>{drag={dx:e.clientX-bar.offsetLeft,dy:e.clientY-bar.offsetTop};handle.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation()});
- handle.addEventListener('pointermove',e=>{if(drag)place(e.clientX-drag.dx,e.clientY-drag.dy)});
- handle.addEventListener('pointerup',()=>{if(!drag)return;drag=null;try{localStorage.setItem(KEY,JSON.stringify([bar.offsetLeft,bar.offsetTop]))}catch(e){}});
- handle.addEventListener('dblclick',()=>bar.classList.toggle('qb-min'));
+ handle.addEventListener('pointerdown',e=>{if(e.button!==0||drag)return;const [x,y]=current();drag={id:e.pointerId,dx:e.clientX-x,dy:e.clientY-y};handle.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation()});
+ handle.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId){place(e.clientX-drag.dx,e.clientY-drag.dy);e.preventDefault();e.stopPropagation()}});
+ const finish=e=>{if(drag?.id!==e.pointerId)return;drag=null;save()};
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])handle.addEventListener(ev,finish);
+ handle.addEventListener('dblclick',()=>{bar.classList.toggle('qb-min');requestAnimationFrame(()=>{reclamp();save()})});
  // Que los clics en la barra no lleguen al dibujo.
  for(const ev of ['pointerdown','mousedown','contextmenu','wheel'])bar.addEventListener(ev,e=>e.stopPropagation());
 })();
