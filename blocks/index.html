@@ -53,7 +53,7 @@ async function json(path){const r=await fetch(path);if(!r.ok)throw Error('HTTP '
 function item(x){return {...x,en:x.en||translate(x.name),dimension:x.dimension||'2D',formats:x.formats||['DXF']}}
 // Public editorial exclusions: preserve CAD definitions, exclude rejected schematic room layouts.
 const rejectedEditorialIds=new Set(['bano-accesible','bano-compartimentado','dk-bidet-oval','cc0-bath-4','cc0-bath-5']);
-function editorialAllowed(x){return !rejectedEditorialIds.has(x.id)&&norm(x.name||'')!=='bidet ovalado'&&!(x.kind==='native'&&(x.definition?.family==='bano'||/^bano-/.test(x.id)))&&!['plumbing','water','sewer','rainwater','gas'].includes(x.cat)&&!/^(?:bl-mep-|bl-construction-|arq-detail-|bath-install-)/.test(x.id)&&!(/\b(?:instalaciones|installation|pluvial|cloacal|gas|sewer|drainage)\b/i.test(x.name||'')&&x.cat!=='symbols')}
+function editorialAllowed(x){return !(x.dimension==='3D'&&(x.kind==='mesh'||/^bl3d-|^kenney-furniture-/.test(x.id)))&&!rejectedEditorialIds.has(x.id)&&norm(x.name||'')!=='bidet ovalado'&&!(x.kind==='native'&&(x.definition?.family==='bano'||/^bano-/.test(x.id)))&&!['plumbing','water','sewer','rainwater','gas'].includes(x.cat)&&!/^(?:bl-mep-|bl-construction-|arq-detail-|bath-install-)/.test(x.id)&&!(/\b(?:instalaciones|installation|pluvial|cloacal|gas|sewer|drainage)\b/i.test(x.name||'')&&x.cat!=='symbols')}
 const add=rows=>{const ids=new Set(all.map(x=>x.id));for(const x of rows)if(safeId(x.id)&&!ids.has(x.id)&&editorialAllowed(x)&&Object.hasOwn(labels,x.cat)){all.push(item(x));ids.add(x.id)}};
 function pairFile(path,ext){return '/'+path+'.'+ext}
 
@@ -90,7 +90,8 @@ async function polyCatalogue(){
 }
 
 async function load(){
- add(Array.isArray(window.BLACKLINE_ARCH3D)?window.BLACKLINE_ARCH3D:[]);add(models);add(Array.isArray(window.BLACKLINE_KENNEY_FREE)?window.BLACKLINE_KENNEY_FREE:[]);
+ // Conceptual and low-poly generated meshes are archived; publish realistic individual models from the existing licensed sources only.
+
  const lib=window.CAD2D_ARQ_LIBRARY;if(lib) add(lib.library.filter(x=>!x.pro&&!x.paidOnly&&!x.hideFromGallery&&!x.reviewArchive&&typeof x.gen==="function"&&validDim(x.w)&&validDim(x.d)).map(x=>({id:x.id,name:x.name,cat:cat(x.cat),w:x.w,d:x.d,kind:"native",author:x.author,license:x.license,definition:x})));else failed.push("Native CAD");
  add(dk.filter(x=>safeId(x.id)&&validDim(x.w)&&validDim(x.d)).map(x=>({id:x.id,name:x.name,cat:cat(x.c),w:x.w,d:x.d,kind:'dk',file:'/assets/blackline-dk-demand-v1/'+x.file,preview:'/assets/blackline-dk-demand-v1/'+x.id+'.svg',primitives:x.primitives})));
  const sources=[
