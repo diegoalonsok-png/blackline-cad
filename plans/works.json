@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "target": 500,
+  "target": 5000,
   "works": [
     {
       "id": "barcelona-pavilion",
@@ -553,6 +553,104 @@
         "mies van de rohe",
         "mies"
       ]
+    },
+    {
+      "id": "darwin-martin",
+      "es": "Casa Darwin D. Martin",
+      "en": "Darwin D. Martin House",
+      "authors": [
+        "Frank Lloyd Wright"
+      ],
+      "period": "modern",
+      "cat": "house",
+      "place": "Buffalo, Estados Unidos",
+      "prefixes": [
+        "Casa Darwin D. Martin"
+      ],
+      "files": []
+    },
+    {
+      "id": "derhodes",
+      "es": "Casa DeRhodes",
+      "en": "DeRhodes House",
+      "authors": [
+        "Frank Lloyd Wright"
+      ],
+      "period": "modern",
+      "cat": "house",
+      "place": "South Bend, Estados Unidos",
+      "prefixes": [
+        "Casa DeRhodes"
+      ],
+      "files": []
+    },
+    {
+      "id": "willey",
+      "es": "Casa Willey",
+      "en": "Willey House",
+      "authors": [
+        "Frank Lloyd Wright"
+      ],
+      "period": "modern",
+      "cat": "house",
+      "place": "Minneapolis, Estados Unidos",
+      "prefixes": [
+        "Casa Willey"
+      ],
+      "files": []
+    },
+    {
+      "id": "ospedale-maggiore",
+      "es": "Ospedale Maggiore de Milán",
+      "en": "Ospedale Maggiore",
+      "authors": [
+        "Filarete"
+      ],
+      "period": "renaissance",
+      "cat": "hospital",
+      "place": "Milán, Italia",
+      "prefixes": [
+        "Ospedale Maggiore"
+      ],
+      "files": []
+    },
+    {
+      "id": "us-capitol",
+      "es": "Capitolio de Estados Unidos",
+      "en": "United States Capitol",
+      "authors": [],
+      "period": "nineteenth",
+      "cat": "public",
+      "place": "Washington D. C., Estados Unidos",
+      "prefixes": [
+        "Capitolio de Estados Unidos"
+      ],
+      "files": []
+    },
+    {
+      "id": "cincinnati-union",
+      "es": "Cincinnati Union Terminal",
+      "en": "Cincinnati Union Terminal",
+      "authors": [
+        "Fellheimer & Wagner"
+      ],
+      "period": "modern",
+      "cat": "transport",
+      "place": "Cincinnati, Estados Unidos",
+      "prefixes": [
+        "Cincinnati Union Terminal"
+      ],
+      "files": []
     }
-  ]
+  ],
+  "editorial": {
+    "minimumDistinctWorks": 5000,
+    "requiredDrawing": "floor",
+    "desiredDrawings": [
+      "section",
+      "elevation",
+      "detail"
+    ],
+    "countOnlyWithLocalVerifiedDrawings": true
+  }
 }
