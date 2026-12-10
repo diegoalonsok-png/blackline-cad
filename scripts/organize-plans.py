@@ -152,8 +152,6 @@ def build():
 
 
 SITEMAP = ROOT / "sitemap-plans.xml"
-PAGE = ROOT / "plans/index.html"
-MARKS = ("<!-- obras:inicio -->", "<!-- obras:fin -->")
 
 
 def sitemap(catalog):
@@ -167,19 +165,9 @@ def sitemap(catalog):
             + base + "/plans/</loc>\n" + "".join(f"<image:image><image:loc>{escape(base + i)}</image:loc></image:image>\n" for i in imgs[:1000]) + "</url>\n</urlset>\n")
 
 
-def page():
-    """Índice de obras en HTML fijo, para que se lea también sin JavaScript."""
-    from html import escape
-    from urllib.parse import quote
-    works = json.loads((ROOT / "plans/works.json").read_text())["works"]
-    html, (a, b) = PAGE.read_text(), MARKS
-    li = "".join(f'<li><a href="/plans/?q={quote(w["es"])}">{escape(w["es"])}</a>' + escape("".join(" · " + t for t in [", ".join(w["authors"]), w.get("place") or ""] if t)) + "</li>" for w in sorted(works, key=lambda w: plain(w["es"])))
-    return html[:html.index(a) + len(a)] + li + html[html.index(b):]
-
-
 if __name__ == "__main__":
     text = build()
-    for path, want in ((SITEMAP, sitemap(text)), (PAGE, page())):
+    for path, want in ((SITEMAP, sitemap(text)),):
         if "--check" not in sys.argv: path.write_text(want)
         elif not path.exists() or path.read_text() != want: raise SystemExit(f"{path.name} desactualizado: python scripts/organize-plans.py")
     if "--check" in sys.argv:
