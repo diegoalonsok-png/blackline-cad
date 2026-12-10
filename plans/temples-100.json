@@ -105,7 +105,7 @@
     {
       "name": "Erecteion",
       "group": "Grecia y mundo helenístico",
-      "workId": null,
+      "workId": "erechtheion",
       "required": [
         "floor",
         "section"
@@ -159,7 +159,7 @@
     {
       "name": "Templo de Hera en Olimpia",
       "group": "Grecia y mundo helenístico",
-      "workId": null,
+      "workId": "hera-olympia",
       "required": [
         "floor",
         "section"
@@ -195,7 +195,7 @@
     {
       "name": "Templo de Hera II en Paestum",
       "group": "Mediterráneo antiguo",
-      "workId": null,
+      "workId": "hera-paestum-ii",
       "required": [
         "floor",
         "section"

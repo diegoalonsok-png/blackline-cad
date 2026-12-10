@@ -1973,6 +1973,51 @@
       "prefixes": [
         "Mezquita de Córdoba"
       ]
+    },
+    {
+      "id": "erechtheion",
+      "es": "Erecteion",
+      "en": "Erechtheion",
+      "place": "Atenas, Grecia",
+      "date": "421–406 a. C.",
+      "dateType": "historical",
+      "period": "greek",
+      "cat": "temple",
+      "authors": [],
+      "files": [],
+      "prefixes": [
+        "Erecteion"
+      ]
+    },
+    {
+      "id": "hera-paestum-ii",
+      "es": "Templo de Hera II en Paestum",
+      "en": "Second Temple of Hera at Paestum",
+      "place": "Paestum, Italia",
+      "date": "Siglo V a. C.",
+      "dateType": "historical",
+      "period": "greek",
+      "cat": "temple",
+      "authors": [],
+      "files": [],
+      "prefixes": [
+        "Templo de Hera II en Paestum"
+      ]
+    },
+    {
+      "id": "hera-olympia",
+      "es": "Templo de Hera en Olimpia",
+      "en": "Temple of Hera at Olympia",
+      "place": "Olimpia, Grecia",
+      "date": "c. 600 a. C.",
+      "dateType": "historical",
+      "period": "greek",
+      "cat": "temple",
+      "authors": [],
+      "files": [],
+      "prefixes": [
+        "Templo de Hera en Olimpia"
+      ]
     }
   ],
   "editorial": {
