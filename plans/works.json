@@ -1157,6 +1157,289 @@
       ],
       "files": [],
       "source": "https://whc.unesco.org/en/list/1321/"
+    },
+    {
+      "id": "villa-pisani-montagnana",
+      "es": "Villa Pisani de Montagnana",
+      "en": "Villa Pisani, Montagnana",
+      "authors": [
+        "Andrea Palladio"
+      ],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Montagnana, Italia",
+      "prefixes": [
+        "Villa Pisani de Montagnana"
+      ],
+      "aliases": [
+        "Villa Pisani Montagnana"
+      ],
+      "files": []
+    },
+    {
+      "id": "villa-pisani-bagnolo",
+      "es": "Villa Pisani de Bagnolo",
+      "en": "Villa Pisani, Bagnolo",
+      "authors": [
+        "Andrea Palladio"
+      ],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Bagnolo di Lonigo, Italia",
+      "prefixes": [
+        "Villa Pisani de Bagnolo"
+      ],
+      "aliases": [
+        "Villa Pisani Bagnolo"
+      ],
+      "files": []
+    },
+    {
+      "id": "villa-emo",
+      "es": "Villa Emo",
+      "en": "Villa Emo",
+      "authors": [
+        "Andrea Palladio"
+      ],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Fanzolo, Italia",
+      "prefixes": [
+        "Villa Emo"
+      ],
+      "aliases": [],
+      "files": [
+        "commons-3872693",
+        "commons-3872695"
+      ]
+    },
+    {
+      "id": "casa-cogollo",
+      "es": "Casa Cogollo",
+      "en": "Casa Cogollo",
+      "authors": [
+        "Andrea Palladio"
+      ],
+      "period": "renaissance",
+      "cat": "house",
+      "place": "Vicenza, Italia",
+      "prefixes": [
+        "Casa Cogollo"
+      ],
+      "aliases": [],
+      "files": [
+        "commons-3774485"
+      ]
+    },
+    {
+      "id": "san-carlo-quattro-fontane",
+      "es": "San Carlo alle Quattro Fontane",
+      "en": "San Carlo alle Quattro Fontane",
+      "authors": [
+        "Francesco Borromini"
+      ],
+      "period": "baroque",
+      "cat": "religious",
+      "place": "Roma, Italia",
+      "prefixes": [
+        "San Carlo alle Quattro Fontane"
+      ],
+      "aliases": [
+        "San Carlino"
+      ],
+      "files": []
+    },
+    {
+      "id": "sant-ivo-sapienza",
+      "es": "Sant’Ivo alla Sapienza",
+      "en": "Sant'Ivo alla Sapienza",
+      "authors": [
+        "Francesco Borromini"
+      ],
+      "period": "baroque",
+      "cat": "religious",
+      "place": "Roma, Italia",
+      "prefixes": [
+        "Sant’Ivo alla Sapienza",
+        "Sant'Ivo alla Sapienza"
+      ],
+      "aliases": [],
+      "files": []
+    },
+    {
+      "id": "hathor-dendera",
+      "es": "Templo de Hathor en Dendera",
+      "en": "Hathor Temple at Dendera",
+      "authors": [],
+      "period": "egyptian",
+      "cat": "temple",
+      "place": "Dendera, Egipto",
+      "prefixes": [
+        "Templo de Hathor en Dendera"
+      ],
+      "aliases": [
+        "Dendérah",
+        "Dandara",
+        "Tentyris"
+      ],
+      "files": []
+    },
+    {
+      "id": "newton-cenotaph",
+      "es": "Cenotafio de Newton",
+      "en": "Newton Cenotaph",
+      "authors": [
+        "Étienne-Louis Boullée"
+      ],
+      "period": "neoclassical",
+      "cat": "monument",
+      "place": "Proyecto no construido / unbuilt",
+      "prefixes": [
+        "Cenotafio de Newton"
+      ],
+      "aliases": [
+        "Cénotaphe de Newton"
+      ],
+      "files": [
+        "commons-40680709",
+        "commons-625800",
+        "commons-625802"
+      ]
+    },
+    {
+      "id": "boullee-royal-library",
+      "es": "Biblioteca Real · proyecto",
+      "en": "Royal Library · design",
+      "authors": [
+        "Étienne-Louis Boullée"
+      ],
+      "period": "neoclassical",
+      "cat": "library",
+      "place": "París, Francia (proyecto / design)",
+      "prefixes": [
+        "Biblioteca Real ·"
+      ],
+      "aliases": [],
+      "files": [
+        "commons-15488720"
+      ]
+    },
+    {
+      "id": "boullee-metropolis",
+      "es": "Metrópolis · proyecto",
+      "en": "Metropolis Basilica · design",
+      "authors": [
+        "Étienne-Louis Boullée"
+      ],
+      "period": "neoclassical",
+      "cat": "religious",
+      "place": "Proyecto no construido / unbuilt",
+      "prefixes": [
+        "Metrópolis ·"
+      ],
+      "aliases": [],
+      "files": [
+        "commons-632516"
+      ]
+    },
+    {
+      "id": "boullee-carrousel",
+      "es": "Ópera del Carrousel · proyecto",
+      "en": "Carrousel Opera · design",
+      "authors": [
+        "Étienne-Louis Boullée"
+      ],
+      "period": "neoclassical",
+      "cat": "public",
+      "place": "París, Francia (proyecto / design)",
+      "prefixes": [
+        "Ópera del Carrousel"
+      ],
+      "aliases": [],
+      "files": [
+        "commons-187890781"
+      ]
+    },
+    {
+      "id": "chaux-saltworks",
+      "es": "Salina de Chaux",
+      "en": "Royal Saltworks of Arc-et-Senans",
+      "authors": [
+        "Claude-Nicolas Ledoux"
+      ],
+      "period": "neoclassical",
+      "cat": "industrial",
+      "place": "Arc-et-Senans, Francia",
+      "prefixes": [
+        "Salina de Chaux"
+      ],
+      "aliases": [
+        "Saline royale",
+        "Arc et Senans"
+      ],
+      "files": [
+        "commons-117279154",
+        "commons-2139285"
+      ]
+    },
+    {
+      "id": "ferme-generale",
+      "es": "Ferme générale · proyecto",
+      "en": "Ferme générale · design",
+      "authors": [
+        "Claude-Nicolas Ledoux"
+      ],
+      "period": "neoclassical",
+      "cat": "public",
+      "place": "Francia",
+      "prefixes": [
+        "Ferme générale"
+      ],
+      "aliases": [],
+      "files": [
+        "commons-748656"
+      ]
+    },
+    {
+      "id": "fano-cesariano",
+      "es": "Basílica de Fano · reconstrucción de Cesariano",
+      "en": "Basilica of Fano · Cesariano reconstruction",
+      "authors": [
+        "Cesare Cesariano"
+      ],
+      "period": "renaissance",
+      "cat": "public",
+      "place": "Reconstrucción gráfica / graphic reconstruction",
+      "prefixes": [
+        "Basílica de Fano ·"
+      ],
+      "aliases": [
+        "Vitruvio",
+        "Vitruvius"
+      ],
+      "files": [
+        "commons-18041861",
+        "commons-18041865"
+      ]
+    },
+    {
+      "id": "milan-cesariano",
+      "es": "Catedral de Milán · láminas de Cesariano",
+      "en": "Milan Cathedral · Cesariano plates",
+      "authors": [
+        "Cesare Cesariano (dibujante / draughtsman)"
+      ],
+      "period": "renaissance",
+      "cat": "religious",
+      "place": "Milán, Italia",
+      "prefixes": [
+        "Catedral de Milán ·"
+      ],
+      "aliases": [],
+      "files": [
+        "commons-5668621",
+        "commons-67513576"
+      ]
     }
   ],
   "editorial": {
