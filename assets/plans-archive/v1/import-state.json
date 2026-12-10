@@ -4,11 +4,8 @@
     "done": true
   },
   "category:Floor plans of ancient Roman buildings": {
-    "continuation": {
-      "gcmcontinue": "file|504f524f4c495353554d202d205052494e4349504941202d20504c414e2e535647|24274934",
-      "continue": "gcmcontinue||"
-    },
-    "done": false
+    "continuation": {},
+    "done": true
   },
   "category:Plans of Romanesque churches": {
     "continuation": {},
@@ -20,56 +17,56 @@
   },
   "category:Plans of Renaissance churches": {
     "continuation": {
-      "gcmcontinue": "file|504c414e204445204c412043415448454452414c4520424c4f49532031383633204152434849564553204e4154494f4e414c4553204652414e43452e4a5047|70264958",
+      "gcmcontinue": "file|c389434f55454e20283935292c20c389474c495345205341494e542d41434345554c2c20504c414e2e535647|37926545",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Floor plans of hospitals": {
     "continuation": {
-      "gcmcontinue": "file|4348494c4452454e275320494e4649524d4152592c204c49564552504f4f4c2c204d4552534559534944453b20464c4f4f5220504c414e532e2050482057454c4c434f4d452056303031323834392e4a5047|36470960",
+      "gcmcontinue": "file|4745524d414e20484f53504954414c2c204e455720594f524b20434954593b20464c4f4f5220504c414e203b20504f525452414954204f46205349522057454c4c434f4d452056303031343030362e4a5047|36485968",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Floor plans of schools": {
     "continuation": {
-      "gcmcontinue": "file|4e4d464c4f4f52504c414e2e4a5047|151624902",
+      "gcmcontinue": "file|57415252454e205055424c4943205343484f4f4c202834393331313237383930292e4a5047|22351186",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Floor plans of museums": {
     "continuation": {
-      "gcmcontinue": "file|464952535420534d495448534f4e49414e204755494445424f4f4b205055424c49534845442e4a5047|19316334",
+      "gcmcontinue": "file|4c554245434b2053414e4b54414e4e454e0a5750204752554e445249535320535420414e4e454e204b4c4f5354455220313733332e4a5047|18167912",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Floor plans of houses": {
     "continuation": {
-      "gcmcontinue": "file|353420515545454e2053545245455420464c4f4f5220504c414e532e4a5047|33080256",
+      "gcmcontinue": "file|41524e4f4c44204752554e44524953532048415553204645592e504e47|20161282",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Floor plans of office buildings": {
     "continuation": {
-      "gcmcontinue": "file|44494d45204255494c44494e472031535420464c4f4f5220504c414e2e504e47|79769592",
+      "gcmcontinue": "file|465249434b204255494c44494e47205459504943414c20464c4f4f5220504c414e2e504e47|79189673",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Architectural sections": {
     "continuation": {
-      "gcmcontinue": "file|42554e4445534152434849562042494c44203130322d30373533342c20454e54575552462045494e4553204155544f4d4f42494c484f54454c532e4a5047|5480010",
+      "gcmcontinue": "file|454c5420444f4d452053454354494f4e2028452d454c54292e54494646|170889849",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Architectural elevations": {
     "continuation": {
-      "gcmcontinue": "file|41524348495445435420444156494420532e20425553484e454c4c27532052454e444552494e47204f462054484520574849545449455220424f554c455641524420454c45564154494f4e204f462054484520574849545449455220544845415452452c2031393238202d20574849545449455220544845415452452c2031313630322d3131363132204541535420574849545449455220424f554c45564152442c2057484954544945522c204c4f5320484142532043414c2c31392d574849542c322d33342e544946|33731852",
+      "gcmcontinue": "file|434f4c4f4e49414c204152434849544543545320504c414e2c2031383836202833363536333837323138292e4a5047|22351713",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -80,28 +77,25 @@
   },
   "category:Drawings of architectural elements": {
     "continuation": {
-      "gcmcontinue": "file|4252554e49555320504c414e5343482049562e4a5047|36662080",
+      "gcmcontinue": "file|4445545441474c494f2053414c41204445474c49204152415a5a492e4a5047|20100907",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Blueprints of architectural drawings": {
     "continuation": {
-      "gcmcontinue": "file|424c41555041555345332e4a5047|29258138",
+      "gcmcontinue": "file|44455353494e53205052c38950415241544f49524553204445204c27414752414e44495353454d454e5420444553204154454c49455253204d414a4f52454c4c452052554520445520564945494c2041c38e5452452c204e414e43592e4a5047|88010614",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Floor plans of Parthenon": {
-    "continuation": {
-      "gcmcontinue": "file|d0a1d09ad0a3d09bd0acd09fd0a2d0a3d0a0d09dd090d09520d090d097d094d090d091d09bd095d09dd09dd09520d09fd090d0a0d0a4d095d09dd09ed09dd0902e4a5047|132326838",
-      "continue": "gcmcontinue||"
-    },
-    "done": false
+    "continuation": {},
+    "done": true
   },
   "category:Plans of the Pantheon (Rome)": {
     "continuation": {
-      "gcmcontinue": "file|454c454d454e5449204152434849544554544f4e4943492044454c2050414e5448454f4e2c2031373930202d20415243484956494f204143434144454d49412044454c4c4520534349454e5a4520544f52494e4f2c204d494c4c4f4e203438203133203133342e4a5047|132269800",
+      "gcmcontinue": "file|50414e5448454f4e2c20444f4f5220454c45564154494f4e20414e442044455441494c532028524543544f292050414e5448454f4e2c2050494c4153544552204341504954414c2050524f46494c4520414e442050524f4a454354454420454c45564154494f4e2c20434f4c554d4e204449414752414d2c2042524f4e5a4520444f4f522044455441494c2028564552534f29204d4554205346363820373639203033522d4d4d34333631322e4a504547|60864529",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -115,6 +109,47 @@
     "done": true
   },
   "category:Plans of Villa Gazzotti": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Floor plans of apartment buildings": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Floor plans of hotels": {
+    "continuation": {
+      "gcmcontinue": "file|424f4f4b20434144494c4c414320484f54454c204c4f42425920464c4f4f5220504c414e2e504e47|149110393",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Floor plans of railway stations": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Floor plans of libraries": {
+    "continuation": {
+      "gcmcontinue": "file|4652414e4b204655524e455353202d20554e4956455253495459204f462050454e4e53594c56414e4941204c494252415259203138383820504c414e2e4a5047|9852736",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Floor plans of factories": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Floor plans of theaters": {
+    "continuation": {
+      "gcmcontinue": "file|4452455344454e205245534944454e5a0a4752554e4452495353205245534944454e5a2d54484541544552204452455344454e2e504e47|65297950",
+      "continue": "gcmcontinue||"
+    },
+    "done": false
+  },
+  "category:Floor plans of buildings in the 20th century": {
+    "continuation": {},
+    "done": true
+  },
+  "category:Floor plans of buildings in the 21st century": {
     "continuation": {},
     "done": true
   }

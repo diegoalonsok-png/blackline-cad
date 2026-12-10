@@ -20,6 +20,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-1087896",
+    "name": "Columbine library fbi diagram",
+    "en": "Columbine library fbi diagram",
+    "author": "",
+    "period": "unknown",
+    "cat": "library",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "United States Federal Bureau of Investigation",
+    "source": "https://commons.wikimedia.org/wiki/File%3AColumbine_library_fbi_diagram.jpg",
+    "preview": "/assets/plans-archive/v1/commons-1087896-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-1087896.jpg"
+    },
+    "sha256": "dc573c423124c82e0c0feb064719c6d3e8c864e4c9300174dd22dab988672d40",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-109283674",
     "name": "5 rue de la Tour-des-Dames (Paris) - plan",
     "en": "5 rue de la Tour-des-Dames (Paris) - plan",
@@ -117,6 +137,66 @@
       "PNG": "/assets/plans-archive/v1/commons-121264947.png"
     },
     "sha256": "b7df88f9d9e2e4a9095a684f6b2ceac8a43de52b00d46679346ddc865b2e747e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-133118983",
+    "name": "Villa Gazzotti · planta de proyecto",
+    "en": "Villa Gazzotti · design plan",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Andrea Palladio",
+    "source": "https://commons.wikimedia.org/wiki/File%3APianta_Progetto_Andrea_Palladio.jpg",
+    "preview": "/assets/plans-archive/v1/commons-133118983-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-133118983.jpg"
+    },
+    "sha256": "d20a569970f94327ec669dd67d431707911c94ace013576963b09f6eea805c5e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-135476395",
+    "name": "Villa Rotonda · planta y alzado",
+    "en": "Villa Rotonda · plan and elevation",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Andrea Palladio",
+    "source": "https://commons.wikimedia.org/wiki/File%3AProgetto_per_Villa_Almerico_Capra%2C_1570_-_Archivio_Accademia_delle_Scienze_Torino%2C_Millon_64_05_093.jpg",
+    "preview": "/assets/plans-archive/v1/commons-135476395-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-135476395.jpg"
+    },
+    "sha256": "22909bfd77329194996bea8758c07d4b159327e699444413bb4e96f522f3800a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-143125506",
+    "name": "Villa Badoer · planta",
+    "en": "Villa Badoer · floor plan",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_by_Palladio_of_Villa_Badoer.jpg",
+    "preview": "/assets/plans-archive/v1/commons-143125506-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-143125506.jpg"
+    },
+    "sha256": "7b4085cb49ac73291c190a66de341b83142a800a228c710acc08d33e923dbf92",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -317,6 +397,26 @@
       "PNG": "/assets/plans-archive/v1/commons-185026512.png"
     },
     "sha256": "9d9e8e3b3c96d175bdba7940ebfb9eb67a57a55841deee44ec7cf0675d4b9233",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-188561996",
+    "name": "Charles E. Keene House, London, Ontario, front elevation (blueprint), signed Moore and Munro, 1912-1913",
+    "en": "Charles E. Keene House, London, Ontario, front elevation (blueprint), signed Moore and Munro, 1912-1913",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "John Mackenzie Moore (d. 1930) and John Vicar Munro (d. 1936)",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACharles_E._Keene_House%2C_London%2C_Ontario%2C_front_elevation_%28blueprint%29%2C_signed_Moore_and_Munro%2C_1912-1913.jpg",
+    "preview": "/assets/plans-archive/v1/commons-188561996-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-188561996.jpg"
+    },
+    "sha256": "5aec6df3073e8b915913f98c430b3f21a170f7bccd76b5bb26ce5036df9bee50",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -560,6 +660,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-30000344",
+    "name": "Villa Barbaro · planta",
+    "en": "Villa Barbaro · floor plan",
+    "author": "Andrea Palladio",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Andrea Palladio",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Maser_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-30000344-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-30000344.jpg"
+    },
+    "sha256": "fa7ef621cec268958e228b4acb445820a9dea7b9aa7d4e47bee64b9223abfab8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-30005838",
     "name": "Casa DeRhodes · plantas",
     "en": "DeRhodes House · plans",
@@ -660,6 +780,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-35855864",
+    "name": "London Hospital · planta baja",
+    "en": "London Hospital · ground floor",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/f0/d4/599604b95f40d91becd98c0717b9.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0000313.html Wellcome Collection gallery (2018-03-29): https://wellcomecollection.org/works/scw3nyp6 CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGround_floor_plan_of_the_London_Hospital._Wellcome_L0000313.jpg",
+    "preview": "/assets/plans-archive/v1/commons-35855864-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-35855864.jpg"
+    },
+    "sha256": "ed1d1fdbe2814194a5d18658892f277cee9173ddc6fc153e58788997ba087dc8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-35855865",
+    "name": "Hospital Addenbrooke · planta baja",
+    "en": "Addenbrooke's Hospital · ground floor",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/59/36/98f826c075566a0e4310c86b4a38.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0000314.html Wellcome Collection gallery (2018-03-30): https://wellcomecollection.org/works/fvq44ag3 CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHospital%3B_ground_floor_plan_of_Addenbrookes_Hospital._Wellcome_L0000314.jpg",
+    "preview": "/assets/plans-archive/v1/commons-35855865-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-35855865.jpg"
+    },
+    "sha256": "8a12abe4b07187ef5d9ec5ed0bc3abf53ce50c144a20e55d020a2f0b06bd6a90",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-35855866",
     "name": "Burnley Hospital. Ground floor plan. Wellcome L0000315",
     "en": "Burnley Hospital. Ground floor plan. Wellcome L0000315",
@@ -680,6 +840,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-36000202",
+    "name": "Hospital histórico · planta de pabellones",
+    "en": "Historic hospital · ward plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/7b/62/d06b126a75f4c57beed0d702da12.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0023833.html Wellcome Collection gallery (2018-03-30): https://wellcomecollection.org/works/xkqh84r7 CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHospital_plan_Wellcome_L0023833.jpg",
+    "preview": "/assets/plans-archive/v1/commons-36000202-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-36000202.jpg"
+    },
+    "sha256": "06b6a4ff994eeac9c372d0ca45b67fde26bcf9581e295bad1939e817bb9d6444",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-36466579",
     "name": "Hospital de Beaune · detalles de cubierta",
     "en": "Beaune Hospital · roof details",
@@ -697,6 +877,26 @@
       "JPG": "/assets/plans-archive/v1/commons-36466579.jpg"
     },
     "sha256": "ed7dd43c1280911b7a86290d3c3ebe24b08457991652703489c05ebf7faa01f4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-36468802",
+    "name": "Hospital Ewelme · planta y detalles",
+    "en": "Ewelme Hospital · plan and details",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "credit": "https://wellcomeimages.org/indexplus/obf_images/cd/6f/9aaca9b50417f03cea6777ea0a40.jpg Gallery: https://wellcomeimages.org/indexplus/image/V0012644.html Wellcome Collection gallery (2018-03-29): https://wellcomecollection.org/works/mkss66c6 CC-BY-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AEwelme_Hospital%2C_Oxford%3B_architectural_details_and_floor_pla_Wellcome_V0012644.jpg",
+    "preview": "/assets/plans-archive/v1/commons-36468802-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-36468802.jpg"
+    },
+    "sha256": "71dd3d8070271aa844d8762e04741af6d1310f039fc046c1ca4651f6774a2f92",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -980,6 +1180,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-57685946",
+    "name": "Basílica de San Pedro · planta",
+    "en": "St Peter's Basilica · plan",
+    "author": "",
+    "period": "renaissance",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Otto Lueger",
+    "source": "https://commons.wikimedia.org/wiki/File%3AStPetersplan_OttoLeuger1904rotated.jpg",
+    "preview": "/assets/plans-archive/v1/commons-57685946-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-57685946.jpg"
+    },
+    "sha256": "ace6fbd37cdc67158f67e695eb53d590030354a84e925cdd1c7b9d376a294d86",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-58613229",
+    "name": "Villa Farnese de Caprarola · planta",
+    "en": "Villa Farnese · plan",
+    "author": "",
+    "period": "renaissance",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "seigneur Daviler",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVilla_Farnese_plan_1720_par_Daviler.jpg",
+    "preview": "/assets/plans-archive/v1/commons-58613229-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-58613229.jpg"
+    },
+    "sha256": "f09e822a4d4149fbce80b2fa6267102977b0cae2a98a8a9ad3645add7b0b052a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-60864698",
     "name": "Panteón · sección de cúpula y detalles",
     "en": "Pantheon · dome section and details",
@@ -1020,6 +1260,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-6408879",
+    "name": "Apartment",
+    "en": "Apartment",
+    "author": "",
+    "period": "unknown",
+    "cat": "house",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Jan Křivka",
+    "source": "https://commons.wikimedia.org/wiki/File%3AApartment.png",
+    "preview": "/assets/plans-archive/v1/commons-6408879-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-6408879.png"
+    },
+    "sha256": "2a5226566bd373f3fd28fc59c111aed82b92d8bd2a2004c423165a08a9153f2a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-67046154",
     "name": "Capitolio de Estados Unidos · cúpula y cornisas",
     "en": "US Capitol · dome section and cornices",
@@ -1037,6 +1297,26 @@
       "JPG": "/assets/plans-archive/v1/commons-67046154.jpg"
     },
     "sha256": "7869f5f74cfa9f8b37162f7ab16b63c2cdc81592ba762db2cf92b8b19ab72b00",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-746840",
+    "name": "Claude-Nicolas Ledoux - Hotel d'Hallwyll - Paris",
+    "en": "Claude-Nicolas Ledoux - Hotel d'Hallwyll - Paris",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "elevation",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3AClaude-Nicolas_Ledoux_-_Hotel_d%27Hallwyll_-_Paris.jpg",
+    "preview": "/assets/plans-archive/v1/commons-746840-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-746840.jpg"
+    },
+    "sha256": "1000aead35b2bdf91b15e78fc7de901de9269f8ac1156ab9fdff79b4eae3e6e5",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1197,6 +1477,46 @@
       "PNG": "/assets/plans-archive/v1/commons-879073.png"
     },
     "sha256": "2e65496ccf904cb53e8e63d0b89400bc117f4fa7c152632e6706d80e79569419",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-90118944",
+    "name": "Chartres · planta",
+    "en": "Chartres Cathedral · plan",
+    "author": "",
+    "period": "gothic",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Hubertvicthor",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_de_la_cath%C3%A9drale_Notre-Dame_de_Chartres.org.jpg",
+    "preview": "/assets/plans-archive/v1/commons-90118944-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-90118944.jpg"
+    },
+    "sha256": "d5d5b421297099d828e8e1350d0e0c8ea9a5a5023bca7f5eebaea0606cec0508",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-92501821",
+    "name": "Hospital Moorhaven · planta",
+    "en": "Moorhaven Hospital · plan",
+    "author": "",
+    "period": "nineteenth",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Hine & Odgers, architects",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlymouth_Asylum_-_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-92501821-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-92501821.png"
+    },
+    "sha256": "4d1b1675b4a4050b37cb045d7fef24a3a47b6dd43c035151e56f7ffc41d1e3d5",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
