@@ -2,7 +2,7 @@
   "name": "blackline-cad-desktop",
   "version": "0.3.0",
   "private": true,
-  "description": "Blackline CAD desktop online preview",
+  "description": "CAD2D3D BIM by Blackline CAD",
   "author": "Blackline CAD",
   "main": "main.cjs",
   "scripts": {
@@ -32,9 +32,10 @@
     },
     "win": {
       "target": [
-        "nsis"
+        "nsis",
+        "appx"
       ],
-      "signAndEditExecutable": false
+      "legalTrademarks": "Blackline CAD"
     },
     "linux": {
       "target": [
@@ -43,6 +44,18 @@
       "category": "Graphics"
     },
     "artifactName": "CAD2D3D-${version}-${os}-${arch}.${ext}",
-    "icon": "icon.png"
+    "icon": "icon.png",
+    "copyright": "Copyright © 2025-2026 Blackline CAD",
+    "appx": {
+      "identityName": "BlacklineCAD.CAD2D3DBIM",
+      "publisherDisplayName": "Blackline CAD",
+      "displayName": "CAD2D3D BIM",
+      "applicationId": "CAD2D3D",
+      "languages": [
+        "es",
+        "en",
+        "pt-BR"
+      ]
+    }
   }
 }

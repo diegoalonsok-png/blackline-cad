@@ -48,6 +48,7 @@ jobs:
           path: |
             desktop/dist/*.dmg
             desktop/dist/*.exe
+            desktop/dist/*.appx
             desktop/dist/*.AppImage
           if-no-files-found: error
           retention-days: 7
