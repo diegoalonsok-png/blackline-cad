@@ -745,9 +745,231 @@
       "unknown",
       "other",
       "floor"
+    ],
+    [
+      "Architectural sections of churches",
+      "unknown",
+      "religious",
+      "section"
+    ],
+    [
+      "Architectural elevations of churches",
+      "unknown",
+      "religious",
+      "elevation"
+    ],
+    [
+      "Architectural elevations of houses",
+      "unknown",
+      "house",
+      "elevation"
+    ],
+    [
+      "Floor plans of restaurants",
+      "unknown",
+      "commercial",
+      "floor"
+    ],
+    [
+      "Floor plans of airport terminals",
+      "unknown",
+      "transport",
+      "floor"
     ]
   ],
   "searches": [
+    [
+      "\"architectural section\" \"house\"",
+      "unknown",
+      "house",
+      "section"
+    ],
+    [
+      "\"house\" \"cross section\" architecture",
+      "unknown",
+      "house",
+      "section"
+    ],
+    [
+      "\"apartment building\" \"section drawing\"",
+      "unknown",
+      "apartment",
+      "section"
+    ],
+    [
+      "\"hospital\" \"section drawing\"",
+      "unknown",
+      "hospital",
+      "section"
+    ],
+    [
+      "\"school\" \"architectural section\"",
+      "unknown",
+      "education",
+      "section"
+    ],
+    [
+      "\"museum\" \"architectural section\"",
+      "unknown",
+      "museum",
+      "section"
+    ],
+    [
+      "\"office building\" \"cross section\"",
+      "unknown",
+      "office",
+      "section"
+    ],
+    [
+      "\"church\" \"longitudinal section\"",
+      "unknown",
+      "religious",
+      "section"
+    ],
+    [
+      "\"villa\" \"architectural elevation\"",
+      "unknown",
+      "house",
+      "elevation"
+    ],
+    [
+      "\"house\" \"front elevation\" drawing",
+      "unknown",
+      "house",
+      "elevation"
+    ],
+    [
+      "\"apartment building\" \"elevation drawing\"",
+      "unknown",
+      "apartment",
+      "elevation"
+    ],
+    [
+      "\"hospital\" \"elevation drawing\"",
+      "unknown",
+      "hospital",
+      "elevation"
+    ],
+    [
+      "\"school\" \"elevation drawing\"",
+      "unknown",
+      "education",
+      "elevation"
+    ],
+    [
+      "\"museum\" \"elevation drawing\"",
+      "unknown",
+      "museum",
+      "elevation"
+    ],
+    [
+      "\"church\" \"elevation drawing\"",
+      "unknown",
+      "religious",
+      "elevation"
+    ],
+    [
+      "\"railway station\" \"elevation\" drawing",
+      "unknown",
+      "transport",
+      "elevation"
+    ],
+    [
+      "\"Frank Lloyd Wright\" \"section\" drawing",
+      "unknown",
+      "house",
+      "section"
+    ],
+    [
+      "\"Le Corbusier\" \"section\" drawing",
+      "unknown",
+      "other",
+      "section"
+    ],
+    [
+      "\"Mies van der Rohe\" \"elevation\" drawing",
+      "unknown",
+      "other",
+      "elevation"
+    ],
+    [
+      "\"Palladio\" \"elevation\" drawing",
+      "renaissance",
+      "house",
+      "elevation"
+    ],
+    [
+      "\"floor plan\" \"penthouse\"",
+      "unknown",
+      "apartment",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"duplex\" architecture",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"courtyard house\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"kindergarten\"",
+      "unknown",
+      "education",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"theatre\"",
+      "unknown",
+      "public",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"restaurant\" architecture",
+      "unknown",
+      "commercial",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"university\" architecture",
+      "unknown",
+      "education",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"airport terminal\"",
+      "unknown",
+      "transport",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"fire station\" architecture",
+      "unknown",
+      "public",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"town hall\"",
+      "unknown",
+      "public",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"art gallery\"",
+      "unknown",
+      "museum",
+      "floor"
+    ],
+    [
+      "\"floor plan\" \"warehouse\" architecture",
+      "unknown",
+      "industrial",
+      "floor"
+    ],
     [
       "\"living room\" \"floor plan\"",
       "unknown",
