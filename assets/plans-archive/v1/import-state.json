@@ -593,5 +593,41 @@
   "category:Plans of Farnsworth House": {
     "continuation": {},
     "done": true
+  },
+  "search:\"Alhambra\" \"floor plan\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Alhambra\" \"section\" drawing": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"mosque\" \"ground plan\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
+  },
+  "search:\"Japanese house\" \"floor plan\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Chinese courtyard house\" \"plan\"": {
+    "continuation": {},
+    "done": true
+  },
+  "search:\"Indian temple\" \"ground plan\"": {
+    "continuation": {
+      "gsroffset": 12,
+      "continue": "gsroffset||"
+    },
+    "done": false
   }
 }

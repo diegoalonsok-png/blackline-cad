@@ -220,6 +220,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-109144614",
+    "name": "Floor plan of Panchalingesvara Govindanahalli Karnataka",
+    "en": "Floor plan of Panchalingesvara Govindanahalli Karnataka",
+    "author": "",
+    "period": "unknown",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Ms Sarah Welch",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFloor_plan_of_Panchalingesvara_Govindanahalli_Karnataka.jpg",
+    "preview": "/assets/plans-archive/v1/commons-109144614-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-109144614.jpg"
+    },
+    "sha256": "bf383ea3c2a115c5d7d6acf576680fcf0aa710267da5003c6058a085c4def246",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-109162100",
     "name": "Athens Acropolis Museum Marble Architectural Section (27825333293)",
     "en": "Athens Acropolis Museum Marble Architectural Section (27825333293)",
@@ -257,6 +277,66 @@
       "JPG": "/assets/plans-archive/v1/commons-109283674.jpg"
     },
     "sha256": "33421295f01607eaec7cfc189f9f6e53595b3ad942d7e83f095121732755f1a4",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-109824772",
+    "name": "A floor plan of the Kailasanatha temple, Kanchipuram Tamil Nadu",
+    "en": "A floor plan of the Kailasanatha temple, Kanchipuram Tamil Nadu",
+    "author": "",
+    "period": "unknown",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Ms Sarah Welch",
+    "source": "https://commons.wikimedia.org/wiki/File%3AA_floor_plan_of_the_Kailasanatha_temple%2C_Kanchipuram_Tamil_Nadu.jpg",
+    "preview": "/assets/plans-archive/v1/commons-109824772-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-109824772.jpg"
+    },
+    "sha256": "d18e76ef3e73139e8fef4d9e2871e7cdbb8a1fbc9dd996298e63b524526f4e29",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-110372189",
+    "name": "Floor plan of a Vav, Step well Vayad, Patan district, Gujarat",
+    "en": "Floor plan of a Vav, Step well Vayad, Patan district, Gujarat",
+    "author": "",
+    "period": "unknown",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Ms Sarah Welch",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFloor_plan_of_a_Vav%2C_Step_well_Vayad%2C_Patan_district%2C_Gujarat.jpg",
+    "preview": "/assets/plans-archive/v1/commons-110372189-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-110372189.jpg"
+    },
+    "sha256": "bcbb47c6bd2800c3d3fac5e8b2470841ba4d2886ca1fcaceab7911ea58bc1223",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-110399797",
+    "name": "Circular sanctum ground plan of Mahadeva temple, Parauri village, Kanpur district Uttar Pradesh",
+    "en": "Circular sanctum ground plan of Mahadeva temple, Parauri village, Kanpur district Uttar Pradesh",
+    "author": "",
+    "period": "unknown",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Ms Sarah Welch",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACircular_sanctum_ground_plan_of_Mahadeva_temple%2C_Parauri_village%2C_Kanpur_district_Uttar_Pradesh.jpg",
+    "preview": "/assets/plans-archive/v1/commons-110399797-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-110399797.jpg"
+    },
+    "sha256": "6def46ef367cdaf1e3c95ad157ce410e0498a1d7b3ae4f082740ba50d27b6746",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
