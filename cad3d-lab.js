@@ -150,6 +150,12 @@ body:has(.app.bl-light) #cad3dLab .cad3dToolbarMenu button:hover{background:#ccc
 #cad3dLab .cad3dToolbarGrip:active{cursor:grabbing!important}
 #cad3dLab .cad3dBarClose{flex:0 0 15px!important;width:15px!important;min-width:15px!important;height:18px!important;align-self:center;margin:0 1px!important;padding:0!important;border:1px solid #5b6d79!important;border-radius:5px!important;background:#24323c!important;color:#e8f1f6!important;font:600 13px/16px system-ui!important;cursor:pointer;display:inline-flex!important;align-items:center;justify-content:center}
 #cad3dLab .cad3dBarClose:hover{background:#7a2e2e!important;border-color:#c46a6a!important}
+#cad3dLab .camera3DBar .cad3dBlenderLaunch{font-weight:700;border-color:#e0a74a!important;color:#ffd99a!important}
+.cad3dBlenderDialog{width:min(860px,94vw);border:1px solid #6f8ea2;border-radius:12px;background:#17222b;color:#eef5fa;padding:16px;font:14px Inter,Arial,sans-serif}
+.cad3dBlenderDialog::backdrop{background:#0008}
+.cad3dBlenderDialog .bh{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}.cad3dBlenderDialog .bh button{background:none;border:0;color:inherit;font-size:22px;cursor:pointer}
+.cad3dBlenderDialog .bs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.cad3dBlenderDialog .bs button{padding:12px;border:1px solid #5b7a8e;border-radius:9px;background:#22333f;color:inherit;font:600 15px Inter,Arial,sans-serif;cursor:pointer}.cad3dBlenderDialog .bs button:hover{background:#2f4a5c}.cad3dBlenderDialog .bs button:disabled{opacity:.5;cursor:wait}.cad3dBlenderDialog small{font-weight:400;opacity:.8}
+.cad3dBlenderDialog select{background:#0f1a22;color:inherit;border:1px solid #5b7a8e;border-radius:6px;padding:4px;margin-left:6px}.cad3dBlenderDialog .br{display:block;width:100%;margin-top:10px;border-radius:8px}.cad3dBlenderDialog .bd{display:inline-block;margin-top:10px;padding:8px 14px;border-radius:7px;background:#e8eef2;color:#111;font-weight:700;text-decoration:none}.cad3dBlenderDialog a{color:#9fd3f4}.cad3dBlenderDialog .bc{background:none;border:0;color:#9fd3f4;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 /* Barras acopladas: la × aparece al pasar el mouse y no ocupa lugar; en barras flotantes queda fija al final. */
 #cad3dLab :not(.cad3dFloatingBar):has(>.cad3dBarClose){position:relative}
 #cad3dLab :not(.cad3dFloatingBar)>.cad3dBarClose{position:absolute!important;right:1px;top:1px;z-index:5;opacity:0;transition:opacity .12s}
@@ -5924,7 +5930,7 @@ function build(){
  '<button type="button" class="btn" data-max title="Maximizar o restaurar ventana 3D">□</button>'+
  '<button type="button" class="btn" data-close title="Cerrar 3D">×</button></div>'+
  cad3dCommandRibbon()+cad3dBasicBars()+cad3dIndependentBars()+cad3dCompact3DBar()+
- '<div class="camera3DBar" role="toolbar" aria-label="Cámaras 3D"><button type="button" class="btn cad3dRenderSketchLaunch" title="Render IA desde la imagen de cámara" aria-label="Render artístico">'+ico('renderSketch')+'<span>Render artístico</span></button><strong>CÁMARAS · CAMERA</strong><button type="button" class="btn" data-camera-restore title="Corregir perspectiva y reducir distorsión óptica sin cambiar el modelo">Restaurar perspectiva</button><button type="button" class="btn" data-camera-create title="Guardar la cámara actual">＋ Crear cámara</button><select class="camera3DList" aria-label="Cámaras guardadas"><option value="">Seleccionar cámara…</option></select><button type="button" class="btn" data-camera-back title="Retroceder por el recorrido">◀ Atrás</button><button type="button" class="btn" data-camera-forward title="Avanzar por el recorrido">Adelante ▶</button></div>'+cad3dSketchRenderMarkup()+
+ '<div class="camera3DBar" role="toolbar" aria-label="Cámaras 3D"><button type="button" class="btn cad3dBlenderLaunch" hidden title="Render con Blender instalado en esta computadora (gratis)">Render Blender</button><button type="button" class="btn cad3dRenderSketchLaunch" title="Render IA desde la imagen de cámara" aria-label="Render artístico">'+ico('renderSketch')+'<span>Render artístico</span></button><strong>CÁMARAS · CAMERA</strong><button type="button" class="btn" data-camera-restore title="Corregir perspectiva y reducir distorsión óptica sin cambiar el modelo">Restaurar perspectiva</button><button type="button" class="btn" data-camera-create title="Guardar la cámara actual">＋ Crear cámara</button><select class="camera3DList" aria-label="Cámaras guardadas"><option value="">Seleccionar cámara…</option></select><button type="button" class="btn" data-camera-back title="Retroceder por el recorrido">◀ Atrás</button><button type="button" class="btn" data-camera-forward title="Avanzar por el recorrido">Adelante ▶</button></div>'+cad3dSketchRenderMarkup()+
 
  '<div class="cad3dModelTools" role="toolbar" aria-label="3D solid modeling" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 12px;border-bottom:1px solid #354552;background:#16232d">'+
  '<strong style="font-size:11px;margin-right:5px;color:#aabecb">3D MODEL</strong>'+
@@ -6116,6 +6122,7 @@ function build(){
  styleSelect.addEventListener('change',function(){if(this.value!=='other')setVisualStyle(this.value);});
  root.querySelector('[data-camera-restore]').addEventListener('click',cad3dRestorePerspective);
  root.querySelector('[data-camera-create]').addEventListener('click',cad3dCreateCamera);
+ cad3dBlenderSetup();
  root.querySelector('[data-camera-back]').addEventListener('click',function(){cad3dWalkStep(-1);});
  root.querySelector('[data-camera-forward]').addEventListener('click',function(){cad3dWalkStep(1);});
  root.querySelector('.camera3DList').addEventListener('change',function(){cad3dActivateCamera(this.value);});
@@ -11499,8 +11506,43 @@ function cad3dAOSetup(w,h){
  var geo=new T.PlaneGeometry(2,2),quad=new T.Mesh(geo,shade),sc=new T.Scene();quad.frustumCulled=false;sc.add(quad);
  return {w:w,h:h,depth:depth,ao:ao,shade:shade,blur:blur,geo:geo,quad:quad,scene:sc,cam:new T.Camera()};
 }
+/* Render con Blender instalado en la computadora del usuario (solo en la aplicación de escritorio). Gratis y local. */
+function cad3dBlenderSetup(){
+ var bridge=window.blacklineDesktop?.blender,btn=root.querySelector('.cad3dBlenderLaunch');if(!bridge||!btn)return;btn.hidden=false;
+ var dlg=document.createElement('dialog');dlg.className='cad3dBlenderDialog';
+ dlg.innerHTML='<form method="dialog" class="bh"><strong>RENDER CON BLENDER</strong><button value="x" aria-label="Cerrar">×</button></form>'+
+  '<p class="bi">Usa Blender instalado en tu computadora: gratis, sin subir nada. Toma la vista actual de la cámara y el sol.</p>'+
+  '<div class="bs"><button type="button" data-bl="croquis">Croquis<br><small>blanco y líneas negras</small></button><button type="button" data-bl="blanco">Blanco y madera<br><small>líneas grises suaves</small></button><button type="button" data-bl="color">Color y materiales<br><small>sol y luz suave</small></button></div>'+
+  '<label class="bq">Calidad <select data-bl-q><option value="24">Rápida · menos de 1 min</option><option value="64" selected>Normal · 1 a 3 min</option><option value="160">Alta · varios minutos</option></select></label>'+
+  '<p class="bm" role="status"></p><img class="br" alt="Render" hidden><a class="bd" download="CAD2D3D-render.png" hidden>Descargar PNG</a>';
+ root.append(dlg);
+ var msg=dlg.querySelector('.bm'),img=dlg.querySelector('.br'),dl=dlg.querySelector('.bd');
+ btn.addEventListener('click',async function(){msg.textContent='';const a=await bridge.available().catch(()=>({found:false}));if(!a.found)cad3dBlenderMissing(msg,bridge);dlg.showModal();});
+ dlg.querySelectorAll('[data-bl]').forEach(function(b){b.addEventListener('click',async function(){
+  if(!records.some(visibleRecord))return msg.textContent='No hay objetos 3D para renderizar.';
+  const a=await bridge.available().catch(()=>({found:false}));if(!a.found)return cad3dBlenderMissing(msg,bridge);
+  dlg.querySelectorAll('[data-bl]').forEach(x=>x.disabled=true);img.hidden=true;dl.hidden=true;
+  const t0=Date.now(),tick=setInterval(()=>{msg.textContent='Renderizando con Blender… '+Math.round((Date.now()-t0)/1000)+' s';},1000);
+  try{
+   const glb=cad3dEncodeGLBScene(cad3dNamedGroups(400000)).content,v=root.querySelector('.view'),k=Math.min(1,2400/Math.max(1,v.clientWidth));
+   const camInfo={position:[camera.position.x,camera.position.y,camera.position.z],target:[target.x,target.y,target.z],fov:camera.fov||35,ortho:viewMode==='ortho',orthoScale:viewMode==='ortho'?(camera.right-camera.left)/(camera.zoom||1):20,
+    sunAzimuth:sunSettings.azimuth,sunElevation:sunSettings.elevation,width:Math.round(v.clientWidth*k*1.4),height:Math.round(v.clientHeight*k*1.4),samples:Number(dlg.querySelector('[data-bl-q]').value)};
+   const r=await bridge.render({glb:glb,style:this.dataset.bl,camera:camInfo});
+   if(r?.png){const url=URL.createObjectURL(new Blob([r.png],{type:'image/png'}));img.src=url;dl.href=url;img.hidden=false;dl.hidden=false;msg.textContent='Listo en '+Math.round((Date.now()-t0)/1000)+' s.';}
+   else if(r?.error==='missing')cad3dBlenderMissing(msg,bridge);
+   else if(r?.error==='busy')msg.textContent='Ya hay un render en curso. Esperá a que termine.';
+   else msg.textContent='Blender no pudo terminar el render.'+(r?.detail?' '+r.detail:'');
+  }catch(e){msg.textContent='Render: '+(e.message||e);}
+  finally{clearInterval(tick);dlg.querySelectorAll('[data-bl]').forEach(x=>x.disabled=false);}
+ });});
+}
+function cad3dBlenderMissing(msg,bridge){
+ msg.innerHTML='No encontramos Blender en esta computadora. Es gratis: <a href="https://www.blender.org/download/" target="_blank" rel="noopener">descargalo de blender.org</a> e instalalo. Si ya lo tenés en otra carpeta, <button type="button" class="bc">indicá dónde está</button>.';
+ msg.querySelector('.bc').onclick=async()=>{const a=await bridge.choose();msg.textContent=a.found?'Blender encontrado. Elegí un estilo.':'Todavía no encontramos Blender.';};
+}
 function cad3dAmbientOcclusion(){
- if(renderStyle!=='model-sun'||cad3dHeavyViewport||!renderer?.capabilities?.isWebGL2){if(cad3dAO&&renderStyle!=='model-sun')cad3dAODispose();return;}
+ var aoStyle=renderStyle==='model-sun'||renderStyle==='realistic';
+ if(!aoStyle||cad3dHeavyViewport||!renderer?.capabilities?.isWebGL2){if(cad3dAO&&!aoStyle)cad3dAODispose();return;}
  if(cad3dAO===false)return;
  try{
   var size=renderer.getDrawingBufferSize(new T.Vector2()),w=size.x,h=size.y;if(w<2||h<2)return;

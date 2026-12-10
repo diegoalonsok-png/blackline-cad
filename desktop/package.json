@@ -1,6 +1,6 @@
 {
   "name": "blackline-cad-desktop",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "CAD2D3D BIM by Blackline CAD",
   "author": "Blackline CAD",
@@ -18,6 +18,8 @@
     "productName": "CAD2D3D BIM",
     "files": [
       "main.cjs",
+      "preload.cjs",
+      "blender-render.py",
       "package.json",
       "icon.png"
     ],
