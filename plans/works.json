@@ -867,6 +867,274 @@
       ],
       "files": [],
       "source": "https://commons.wikimedia.org/wiki/Category:Floor_plans_of_the_Robie_House"
+    },
+    {
+      "id": "villa-savoye",
+      "es": "Villa Savoye",
+      "en": "Villa Savoye",
+      "place": "Poissy, Francia",
+      "cat": "house",
+      "period": "modern",
+      "authors": [
+        "Le Corbusier",
+        "Pierre Jeanneret"
+      ],
+      "aliases": [
+        "LeCorbusier",
+        "Charles-Édouard Jeanneret",
+        "Corbusier"
+      ],
+      "prefixes": [
+        "Villa Savoye",
+        "Villa Savoye"
+      ],
+      "files": [],
+      "source": "https://whc.unesco.org/en/list/1321/"
+    },
+    {
+      "id": "curutchet",
+      "es": "Casa Curutchet",
+      "en": "Curutchet House",
+      "place": "La Plata, Argentina",
+      "cat": "house",
+      "period": "modern",
+      "authors": [
+        "Le Corbusier"
+      ],
+      "aliases": [
+        "LeCorbusier",
+        "Charles-Édouard Jeanneret",
+        "Corbusier"
+      ],
+      "prefixes": [
+        "Casa Curutchet",
+        "Curutchet House"
+      ],
+      "files": [],
+      "source": "https://whc.unesco.org/en/list/1321/"
+    },
+    {
+      "id": "ronchamp",
+      "es": "Capilla de Ronchamp",
+      "en": "Notre-Dame-du-Haut chapel",
+      "place": "Ronchamp, Francia",
+      "cat": "religious",
+      "period": "modern",
+      "authors": [
+        "Le Corbusier"
+      ],
+      "aliases": [
+        "LeCorbusier",
+        "Charles-Édouard Jeanneret",
+        "Corbusier"
+      ],
+      "prefixes": [
+        "Capilla de Ronchamp",
+        "Notre-Dame-du-Haut chapel"
+      ],
+      "files": [],
+      "source": "https://whc.unesco.org/en/list/1321/"
+    },
+    {
+      "id": "unite-marseille",
+      "es": "Unité d’habitation de Marsella",
+      "en": "Unité d'habitation, Marseille",
+      "place": "Marsella, Francia",
+      "cat": "apartment",
+      "period": "modern",
+      "authors": [
+        "Le Corbusier"
+      ],
+      "aliases": [
+        "LeCorbusier",
+        "Charles-Édouard Jeanneret",
+        "Corbusier"
+      ],
+      "prefixes": [
+        "Unité d’habitation de Marsella",
+        "Unité d'habitation, Marseille"
+      ],
+      "files": [],
+      "source": "https://whc.unesco.org/en/list/1321/"
+    },
+    {
+      "id": "la-tourette",
+      "es": "Convento de La Tourette",
+      "en": "Sainte-Marie de La Tourette",
+      "place": "Éveux, Francia",
+      "cat": "religious",
+      "period": "modern",
+      "authors": [
+        "Le Corbusier"
+      ],
+      "aliases": [
+        "LeCorbusier",
+        "Charles-Édouard Jeanneret",
+        "Corbusier"
+      ],
+      "prefixes": [
+        "Convento de La Tourette",
+        "Sainte-Marie de La Tourette"
+      ],
+      "files": [],
+      "source": "https://whc.unesco.org/en/list/1321/"
+    },
+    {
+      "id": "cabanon",
+      "es": "Cabanon de Le Corbusier",
+      "en": "Le Corbusier's Cabanon",
+      "place": "Roquebrune-Cap-Martin, Francia",
+      "cat": "house",
+      "period": "modern",
+      "authors": [
+        "Le Corbusier"
+      ],
+      "aliases": [
+        "LeCorbusier",
+        "Charles-Édouard Jeanneret",
+        "Corbusier"
+      ],
+      "prefixes": [
+        "Cabanon de Le Corbusier",
+        "Le Corbusier's Cabanon"
+      ],
+      "files": [],
+      "source": "https://whc.unesco.org/en/list/1321/"
+    },
+    {
+      "id": "chandigarh-capitol",
+      "es": "Capitolio de Chandigarh",
+      "en": "Chandigarh Capitol Complex",
+      "place": "Chandigarh, India",
+      "cat": "public",
+      "period": "modern",
+      "authors": [
+        "Le Corbusier"
+      ],
+      "aliases": [
+        "LeCorbusier",
+        "Charles-Édouard Jeanneret",
+        "Corbusier"
+      ],
+      "prefixes": [
+        "Capitolio de Chandigarh",
+        "Chandigarh Capitol Complex"
+      ],
+      "files": [],
+      "source": "https://whc.unesco.org/en/list/1321/"
+    },
+    {
+      "id": "weissenhof-lc",
+      "es": "Casas Weissenhof de Le Corbusier",
+      "en": "Weissenhof houses by Le Corbusier",
+      "place": "Stuttgart, Alemania",
+      "cat": "house",
+      "period": "modern",
+      "authors": [
+        "Le Corbusier",
+        "Pierre Jeanneret"
+      ],
+      "aliases": [
+        "LeCorbusier",
+        "Charles-Édouard Jeanneret",
+        "Corbusier"
+      ],
+      "prefixes": [
+        "Casas Weissenhof de Le Corbusier",
+        "Weissenhof houses by Le Corbusier"
+      ],
+      "files": [],
+      "source": "https://whc.unesco.org/en/list/1321/"
+    },
+    {
+      "id": "cite-fruges",
+      "es": "Cité Frugès",
+      "en": "Cité Frugès",
+      "place": "Pessac, Francia",
+      "cat": "house",
+      "period": "modern",
+      "authors": [
+        "Le Corbusier",
+        "Pierre Jeanneret"
+      ],
+      "aliases": [
+        "LeCorbusier",
+        "Charles-Édouard Jeanneret",
+        "Corbusier"
+      ],
+      "prefixes": [
+        "Cité Frugès",
+        "Cité Frugès"
+      ],
+      "files": [],
+      "source": "https://whc.unesco.org/en/list/1321/"
+    },
+    {
+      "id": "molitor",
+      "es": "Edificio Molitor",
+      "en": "Immeuble Molitor",
+      "place": "París, Francia",
+      "cat": "apartment",
+      "period": "modern",
+      "authors": [
+        "Le Corbusier",
+        "Pierre Jeanneret"
+      ],
+      "aliases": [
+        "LeCorbusier",
+        "Charles-Édouard Jeanneret",
+        "Corbusier"
+      ],
+      "prefixes": [
+        "Edificio Molitor",
+        "Immeuble Molitor"
+      ],
+      "files": [],
+      "source": "https://whc.unesco.org/en/list/1321/"
+    },
+    {
+      "id": "tokyo-western-art",
+      "es": "Museo Nacional de Arte Occidental",
+      "en": "National Museum of Western Art",
+      "place": "Tokio, Japón",
+      "cat": "museum",
+      "period": "modern",
+      "authors": [
+        "Le Corbusier"
+      ],
+      "aliases": [
+        "LeCorbusier",
+        "Charles-Édouard Jeanneret",
+        "Corbusier"
+      ],
+      "prefixes": [
+        "Museo Nacional de Arte Occidental",
+        "National Museum of Western Art"
+      ],
+      "files": [],
+      "source": "https://whc.unesco.org/en/list/1321/"
+    },
+    {
+      "id": "firminy-culture",
+      "es": "Casa de la Cultura de Firminy",
+      "en": "Firminy House of Culture",
+      "place": "Firminy, Francia",
+      "cat": "public",
+      "period": "modern",
+      "authors": [
+        "Le Corbusier"
+      ],
+      "aliases": [
+        "LeCorbusier",
+        "Charles-Édouard Jeanneret",
+        "Corbusier"
+      ],
+      "prefixes": [
+        "Casa de la Cultura de Firminy",
+        "Firminy House of Culture"
+      ],
+      "files": [],
+      "source": "https://whc.unesco.org/en/list/1321/"
     }
   ],
   "editorial": {
