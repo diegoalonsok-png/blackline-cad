@@ -4400,6 +4400,46 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-156869625",
+    "name": "Templo de Horus en Edfu · planta histórica",
+    "en": "Temple of Horus at Edfu · historical plan",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Encyclopædia Britannica",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_the_Temple_of_Edfu.png",
+    "preview": "/assets/plans-archive/v1/commons-156869625-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-156869625.png"
+    },
+    "sha256": "01b0abf34c7fcd156fd38481d4cd4c39af84c0c7220bdcea3fb31996efbacb0b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-156869627",
+    "name": "Gran templo de Amón en Karnak · planta",
+    "en": "Great Temple of Amun at Karnak · plan",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Encyclopædia Britannica",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_Karnak.png",
+    "preview": "/assets/plans-archive/v1/commons-156869627-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-156869627.png"
+    },
+    "sha256": "ebe6e77671b01355b9d92b611e1ee9d3571f890aa4dd500091ba37edae631fa3",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-157278984",
     "name": "Pianta del buonsignori, 1594, 39 (lungarno e via santo spirito)",
     "en": "Pianta del buonsignori, 1594, 39 (lungarno e via santo spirito)",
@@ -4640,6 +4680,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-1640681",
+    "name": "Borobudur · medio corte",
+    "en": "Borobudur · half cross section",
+    "author": "",
+    "period": "unknown",
+    "cat": "temple",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "en:User:Indon",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABorobudur_Half_Cross_Section.png",
+    "preview": "/assets/plans-archive/v1/commons-1640681-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-1640681.png"
+    },
+    "sha256": "51fe57d5022639434245579df064df977f5ce42a772badeeaf270dc0de72e157",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-1650056",
     "name": "Logis médiéval",
     "en": "Logis médiéval",
@@ -4797,6 +4857,26 @@
       "JPG": "/assets/plans-archive/v1/commons-175820.jpg"
     },
     "sha256": "874a6c81c16e87e70dfdb05da4e77e55f384dcc7570878366eef506cd0979aa3",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-1758684",
+    "name": "Templo de Apolo en Bassae · planta y reconstrucción interior",
+    "en": "Temple of Apollo at Bassae · plan and interior reconstruction",
+    "author": "",
+    "period": "greek",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "Napoleon Vier at Dutch Wikipedia",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABassae.jpg",
+    "preview": "/assets/plans-archive/v1/commons-1758684-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-1758684.jpg"
+    },
+    "sha256": "762c2ee0a676b7fdebe8b20c6efbb991dfd7349db6bc8b7cc15469c54d565e57",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -5757,6 +5837,26 @@
       "JPG": "/assets/plans-archive/v1/commons-20666824.jpg"
     },
     "sha256": "36e8864e5a850d941ec56c769bbfebdf5a2c621fe6a3bd7e2159070f6defc11c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-2123793",
+    "name": "Templo de Luxor · planta (Maspero, 1895)",
+    "en": "Luxor Temple · plan (Maspero, 1895)",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Charles Maspero (1846–1916)",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_of_Luxor_temple.png",
+    "preview": "/assets/plans-archive/v1/commons-2123793-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-2123793.png"
+    },
+    "sha256": "d135af517427570057464673604bdfb4e91073454d648298b75d870eec510354",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -7177,6 +7277,26 @@
       "PNG": "/assets/plans-archive/v1/commons-31774227.png"
     },
     "sha256": "0f7f6bf92132c9f62613f2b960677c8c099300eae9050bafdcf76d49b06b798e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-32092363",
+    "name": "Templo de Zeus en Olimpia · planta",
+    "en": "Temple of Zeus at Olympia · floor plan",
+    "author": "Libón de Élide",
+    "period": "greek",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "credit": "Tusculum",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATemple-of-Zeus_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-32092363-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-32092363.jpg"
+    },
+    "sha256": "d82eb01d8746a58e6a4dbdbfafb08323cf5031b564ea1da3bcd4a662c24cc4cf",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -8800,6 +8920,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-387533",
+    "name": "Santa Sofía de Constantinopla · corte longitudinal de reconstrucción",
+    "en": "Hagia Sophia of Constantinople · reconstructed longitudinal section",
+    "author": "Antemio de Tralles e Isidoro de Mileto",
+    "period": "byzantine",
+    "cat": "religious",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Wilhelm Lübke / Max Semrau: Grundriß der Kunstgeschichte . 14. Auflage. Paul Neff Verlag, Esslingen, 1908; German Wikipedia, original upload 28. Aug 2004 by Rainer Zenz",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHagia-Sophia-Laengsschnitt.jpg",
+    "preview": "/assets/plans-archive/v1/commons-387533-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-387533.jpg"
+    },
+    "sha256": "08b65b4440a60af48a57fc6f9d894a4845d150d06282bc4fcded2491088f7cb9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-3946473",
     "name": "Villa Foscari · planta (Bertotti Scamozzi, 1781)",
     "en": "Villa Foscari · plan (Bertotti Scamozzi, 1781)",
@@ -9877,6 +10017,26 @@
       "JPG": "/assets/plans-archive/v1/commons-48024859.jpg"
     },
     "sha256": "1d3b9a02f0d6a5c30ada42492581de4ef4638a53571b07db4eccc3e3ea0f0f84",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-48229265",
+    "name": "Templo de Horus en Edfu · planta, alzado y corte del pilono (Pococke, 1743)",
+    "en": "Temple of Horus at Edfu · plan, elevation and gateway section (Pococke, 1743)",
+    "author": "",
+    "period": "egyptian",
+    "cat": "temple",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Richard Pococke",
+    "source": "https://commons.wikimedia.org/wiki/File%3AA_Plan_of_the_Temple_at_Etfou_and_an_Elevation_and_Section_of_the_Great_Gateway_to_it_-_Pococke_Richard_-_1743.jpg",
+    "preview": "/assets/plans-archive/v1/commons-48229265-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-48229265.jpg"
+    },
+    "sha256": "e855b93cd5e4943e59b2af135eaf887470495d9ff84d44df658098701929b7e7",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -14440,6 +14600,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-7500917",
+    "name": "Borobudur · planta",
+    "en": "Borobudur · plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "temple",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "Borobudur_Half_Cross_Section.png : en:User:Indon derivative work: Podzemnik ( talk )",
+    "source": "https://commons.wikimedia.org/wiki/File%3APl%C3%A1nek_Borobuduru.png",
+    "preview": "/assets/plans-archive/v1/commons-7500917-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-7500917.png"
+    },
+    "sha256": "8aac874cc555f3a15576bd0746edeb9fa46eacee28b2d4d5b3b8160ecaab628a",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-75496604",
     "name": "Longitudinal section, Holyoke Opera House",
     "en": "Longitudinal section, Holyoke Opera House",
@@ -14557,6 +14737,26 @@
       "JPG": "/assets/plans-archive/v1/commons-77301976.jpg"
     },
     "sha256": "176d0e5d23986c379e4bbed944ae88ffaf425fd2920b1b4812fab3a19389c483",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-78310893",
+    "name": "Notre-Dame de París · corte y alzado de archivo",
+    "en": "Notre-Dame Paris · archival section and elevation",
+    "author": "",
+    "period": "gothic",
+    "cat": "religious",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Archives nationales (France)",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACoupe_et_%C3%A9levation_Cathedrale_Notre_Dame_de_Paris_Archives_nationales_Z-1j-825.jpg",
+    "preview": "/assets/plans-archive/v1/commons-78310893-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-78310893.jpg"
+    },
+    "sha256": "9b4f703897972c54ac75e66b2738acdf42ad0a963ab2ddf4a282abe4bc72bbf4",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -16360,6 +16560,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-97251912",
+    "name": "Mezquita de Córdoba · planta",
+    "en": "Mosque of Córdoba · floor plan",
+    "author": "",
+    "period": "islamic",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Américo Toledano (Minor edits by R Prazeres )",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFloor_plan_of_Mosque_of_C%C3%B3rdoba_%28rotated_and_labelled%29.png",
+    "preview": "/assets/plans-archive/v1/commons-97251912-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-97251912.png"
+    },
+    "sha256": "84753e8419b26e31e985dab8b528ff2e34cb79fde1ff16566787215dfd12ce4b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-97632749",
     "name": "How to select a plan and how to build a house by R.W. Shoppell. (IA howtoselectplanh00shop)",
     "en": "How to select a plan and how to build a house by R.W. Shoppell. (IA howtoselectplanh00shop)",
@@ -16397,6 +16617,26 @@
       "PNG": "/assets/plans-archive/v1/commons-9765135.png"
     },
     "sha256": "bd29e675f7efb8ea49875138fbc53017796e73085ccc98637c10c8856227b621",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-98556003",
+    "name": "Templo de Afaya en Egina · corte de reconstrucción",
+    "en": "Temple of Aphaia at Aegina · reconstructed section",
+    "author": "",
+    "period": "greek",
+    "cat": "temple",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Cockerell's Temple of Aegina",
+    "source": "https://commons.wikimedia.org/wiki/File%3AEB1911_Temple_-_Temple_of_Aphaea_at_Aegina_-_Section.jpg",
+    "preview": "/assets/plans-archive/v1/commons-98556003-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-98556003.jpg"
+    },
+    "sha256": "069835edd536f833c7f9b321786de3691acd8607306260044021c531e11e1540",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
