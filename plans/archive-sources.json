@@ -1,0 +1,213 @@
+{
+  "named": [
+    [
+      "The plan of the Parthenon - Stuart James & Revett Nicholas - 1787.jpg",
+      "Partenón · planta de Stuart y Revett",
+      "Parthenon · Stuart and Revett plan",
+      "Ictino y Calícrates / Ictinus & Callicrates",
+      "greek",
+      "temple",
+      "floor"
+    ],
+    [
+      "Niemann section Parthenon.jpg",
+      "Partenón · sección",
+      "Parthenon · section",
+      "Ictino y Calícrates / Ictinus & Callicrates",
+      "greek",
+      "temple",
+      "section"
+    ],
+    [
+      "Pantheon Palladio.jpg",
+      "Panteón de Roma · planta según Palladio",
+      "Pantheon · plan after Palladio",
+      "Andrea Palladio (dibujante / draughtsman)",
+      "roman",
+      "temple",
+      "floor"
+    ],
+    [
+      "Pantheon, dome, section details; alcove, section and details (recto) Pantheon, rotonda, upper order, elevation and details (verso) MET DP247639.jpg",
+      "Panteón · sección de cúpula y detalles",
+      "Pantheon · dome section and details",
+      "",
+      "roman",
+      "temple",
+      "detail"
+    ],
+    [
+      "Pantheon, dome, section details; alcove, section and details (recto) Pantheon, rotonda, upper order, elevation and details (verso) MET DP247640.jpg",
+      "Panteón · orden superior y detalles",
+      "Pantheon · upper order and details",
+      "",
+      "roman",
+      "temple",
+      "detail"
+    ],
+    [
+      "Section of the dome, Florence Cathedral (Character of Renaissance Architecture).png",
+      "Cúpula de Florencia · sección",
+      "Florence Cathedral · dome section",
+      "Filippo Brunelleschi",
+      "renaissance",
+      "religious",
+      "section"
+    ],
+    [
+      "Part Plan, Florence Cathedral (Character of Renaissance Architecture).png",
+      "Santa Maria del Fiore · planta parcial",
+      "Florence Cathedral · partial plan",
+      "",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "Filarete ospedale.jpg",
+      "Ospedale Maggiore de Milán · planta",
+      "Ospedale Maggiore · plan",
+      "Filarete",
+      "renaissance",
+      "hospital",
+      "floor"
+    ],
+    [
+      "Berlin St Gertraudt Stiftung Grundriss Hauptgebaede.jpg",
+      "Hospital Gertrauden · planta",
+      "Gertrauden Hospital · plan",
+      "Friedrich Koch",
+      "nineteenth",
+      "hospital",
+      "floor"
+    ],
+    [
+      "Berlin St Gertraudt Stiftung AS 2.jpg",
+      "Hospital Gertrauden · detalles",
+      "Gertrauden Hospital · details",
+      "Friedrich Koch",
+      "nineteenth",
+      "hospital",
+      "detail"
+    ],
+    [
+      "PalladioRotondaPlan.jpg",
+      "Villa Rotonda · planta",
+      "Villa Rotonda · plan",
+      "Andrea Palladio",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "Plan.choeur.cathedrale.Chartres.png",
+      "Chartres · planta del coro",
+      "Chartres · choir plan",
+      "Eugène Viollet-le-Duc (dibujante / draughtsman)",
+      "gothic",
+      "religious",
+      "floor"
+    ],
+    [
+      "Plan of the Romano-British Church Silchester, Hants.png",
+      "Iglesia romano-británica de Silchester · planta",
+      "Silchester Romano-British church · plan",
+      "",
+      "preromanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Typical floor plan of a romanesque church (11139613695).jpg",
+      "Iglesia románica · planta típica",
+      "Romanesque church · typical plan",
+      "",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Tomek House by Frank Lloyd Wright.svg",
+      "Casa Tomek · planta",
+      "Tomek House · plan",
+      "Frank Lloyd Wright",
+      "modern",
+      "house",
+      "floor"
+    ],
+    [
+      "Architectural plan of Holland House by John Thorpe, 1605.png",
+      "Holland House · planta de 1605",
+      "Holland House · 1605 plan",
+      "John Thorpe",
+      "renaissance",
+      "house",
+      "floor"
+    ],
+    [
+      "Architectural details of the roof of Beaune hospital, includ Wellcome V0012207.jpg",
+      "Hospital de Beaune · detalles de cubierta",
+      "Beaune Hospital · roof details",
+      "",
+      "unknown",
+      "hospital",
+      "detail"
+    ]
+  ],
+  "collections": [
+    [
+      "Floor plans of ancient Greek temples",
+      "greek",
+      "temple",
+      "floor"
+    ],
+    [
+      "Floor plans of ancient Roman buildings",
+      "roman",
+      "monument",
+      "floor"
+    ],
+    [
+      "Plans of Romanesque churches",
+      "romanesque",
+      "religious",
+      "floor"
+    ],
+    [
+      "Plans of Gothic churches",
+      "gothic",
+      "religious",
+      "floor"
+    ],
+    [
+      "Plans of Renaissance churches",
+      "renaissance",
+      "religious",
+      "floor"
+    ],
+    [
+      "Floor plans of hospitals",
+      "unknown",
+      "hospital",
+      "floor"
+    ],
+    [
+      "Floor plans of schools",
+      "unknown",
+      "education",
+      "floor"
+    ],
+    [
+      "Floor plans of museums",
+      "unknown",
+      "museum",
+      "floor"
+    ],
+    [
+      "Floor plans of houses",
+      "unknown",
+      "house",
+      "floor"
+    ]
+  ]
+}
