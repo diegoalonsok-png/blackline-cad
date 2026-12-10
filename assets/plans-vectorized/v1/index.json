@@ -1,0 +1,74 @@
+[
+  {
+    "id": "trace-20261210-01",
+    "name": "Casa lineal con dos dormitorios y galería lateral",
+    "en": "Linear two-bedroom house with side deck",
+    "cat": "house",
+    "scheme": "Lineal",
+    "dorms": 2,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261210-01.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261210-01.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261210-01.svg"
+    },
+    "credit": "Autor no documentado / Author not documented",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Escala aproximada, no apto para ejecución sin cotejo / Approximate scale, verify dimensions before use"
+  },
+  {
+    "id": "trace-20261210-02",
+    "name": "Casa con patio central, tres dormitorios y cochera doble",
+    "en": "Courtyard house with three bedrooms and double garage",
+    "cat": "house",
+    "scheme": "Patio central",
+    "dorms": 3,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261210-02.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261210-02.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261210-02.svg"
+    },
+    "credit": "Autor no documentado / Author not documented",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Escala aproximada, no apto para ejecución sin cotejo / Approximate scale, verify dimensions before use"
+  },
+  {
+    "id": "trace-20261210-03",
+    "name": "Casa con patio interior, pileta y área social longitudinal",
+    "en": "House with interior courtyard, pool and longitudinal social area",
+    "cat": "house",
+    "scheme": "Patio interior",
+    "dorms": 1,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261210-03.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261210-03.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261210-03.svg"
+    },
+    "credit": "Sol Marengo · 2024 (crédito visible en la lámina / credit visible on drawing)",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Escala aproximada, no apto para ejecución sin cotejo / Approximate scale, verify dimensions before use"
+  },
+  {
+    "id": "trace-20261210-04",
+    "name": "Casa de tres dormitorios con baños privados, galería y pileta",
+    "en": "Three-bedroom house with private bathrooms, deck and pool",
+    "cat": "house",
+    "scheme": "Lineal",
+    "dorms": 3,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261210-04.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261210-04.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261210-04.svg"
+    },
+    "credit": "Autor no documentado; referencia duplicada en captura de Pinterest / Author not documented; duplicate Pinterest screenshot omitted",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Escala aproximada, no apto para ejecución sin cotejo / Approximate scale, verify dimensions before use"
+  }
+]
