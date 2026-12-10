@@ -749,6 +749,126 @@
   ],
   "searches": [
     [
+      "\"living room\" \"floor plan\"",
+      "unknown",
+      "living",
+      "floor"
+    ],
+    [
+      "\"living dining\" \"floor plan\"",
+      "unknown",
+      "living",
+      "floor"
+    ],
+    [
+      "\"kitchen\" \"floor plan\"",
+      "unknown",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "\"bedroom\" \"floor plan\"",
+      "unknown",
+      "bedroom",
+      "floor"
+    ],
+    [
+      "\"bathroom\" \"floor plan\"",
+      "unknown",
+      "bathroom",
+      "floor"
+    ],
+    [
+      "\"interior layout\" \"floor plan\"",
+      "unknown",
+      "other",
+      "floor"
+    ],
+    [
+      "\"furniture layout\" \"floor plan\"",
+      "unknown",
+      "living",
+      "floor"
+    ],
+    [
+      "\"Farnsworth House\" \"plan\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Villa Savoye\" \"plan\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Fallingwater\" \"plan\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"Bauhaus Dessau\" \"plan\"",
+      "unknown",
+      "education",
+      "floor"
+    ],
+    [
+      "\"Paimio Sanatorium\" \"plan\"",
+      "unknown",
+      "hospital",
+      "floor"
+    ],
+    [
+      "\"Salk Institute\" \"plan\"",
+      "unknown",
+      "education",
+      "floor"
+    ],
+    [
+      "\"Kimbell Art Museum\" \"plan\"",
+      "unknown",
+      "museum",
+      "floor"
+    ],
+    [
+      "\"Guggenheim Museum\" \"floor plan\"",
+      "unknown",
+      "museum",
+      "floor"
+    ],
+    [
+      "\"Sydney Opera House\" \"section\"",
+      "unknown",
+      "public",
+      "section"
+    ],
+    [
+      "\"Notre Dame du Haut\" \"plan\"",
+      "unknown",
+      "religious",
+      "floor"
+    ],
+    [
+      "\"Unité d habitation\" \"plan\"",
+      "unknown",
+      "apartment",
+      "floor"
+    ],
+    [
+      "\"Villa Tugendhat\" \"plan\"",
+      "unknown",
+      "house",
+      "floor"
+    ],
+    [
+      "\"National Congress of Brazil\" \"plan\"",
+      "unknown",
+      "public",
+      "floor"
+    ],
+    [
       "\"floor plan\" \"modern house\"",
       "unknown",
       "house",
