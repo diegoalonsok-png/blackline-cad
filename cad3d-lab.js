@@ -23,7 +23,7 @@ var CAD3D_ENV_THEMES={
  'revit':{sky:'#f4f5f6',ground:'#ffffff',grid:'#c9ced2',axis:'#7c8790'}
 };
 function isCad3DWireframe(mode){return mode==='wire2d'||mode==='wire3d';}
-function cad3dShowsGrid(){return draftModes.grid&&!['realistic','monochrome'].includes(renderStyle)&&!isCad3DSketch(renderStyle)&&renderStyle!=='hidden'&&!isCad3DWireframe(renderStyle);}
+function cad3dShowsGrid(){return draftModes.grid&&!['realistic','monochrome','model-sun'].includes(renderStyle)&&!isCad3DSketch(renderStyle)&&renderStyle!=='hidden'&&!isCad3DWireframe(renderStyle);}
 var environmentSettings=read3DEnvironment(),cloudTexture=null,cloudTextureKey='';
 var sunSettings={enabled:true,azimuth:135,elevation:45,onGround:true,onFaces:true},sunLight=null,sunGround=null,sunAmbient=null,sunFill=null;
 // BoxGeometry face groups +X,-X,+Y,-Y,+Z,-Z; Blackline uses Z as vertical.
@@ -3935,10 +3935,11 @@ function cad3dApprovedStyleCube(mode){
  var fill=mode==='shaded'?['#bcd0e0','#90a9bf','#738da3']:
    mode==='realistic'?['#91c7fd','#7fe67f','#ee7373']:
    mode==='sketch'?['#f3f4f4','#ededed','#dedede']:
+   mode==='model-sun'?['#ffffff','#f1efea','#b9bfc6']:
   mode==='materials'?['#d9cbb5','#bd7654','#879eaa']:
    mode==='xray'?['#80c0e92f','#75acc83b','#a3dcff2c']:
    ['none','none','none'];
- var edge=mode==='sketch'?'#28333a':mode==='shaded'?'#e6f2fc':line;
+ var edge=mode==='sketch'?'#28333a':mode==='model-sun'?'#8b9299':mode==='shaded'?'#e6f2fc':line;
  var widths=mode==='hidden'?'2.3':'1.9';
  var svg='<svg class="cad3dApprovedCubeSvg" viewBox="0 0 48 48" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">';
  if(mode==='xray')svg+='<polygon points="'+top+'" fill="#95c5ed1c"/><polygon points="'+left+'" fill="#95c5ed13"/><polygon points="'+right+'" fill="#95c5ed26"/>';
@@ -3964,7 +3965,7 @@ function cad3dCompact3DBar(){
  var tools=[['select','Seleccionar objetos 3D','↖']];
  var styles=[
  ['shaded','Sólido'],['wire2d','Alámbrico'],['xray','Transparente'],
- ['realistic','Por colores'],['hidden','Contorno'],['sketch','Croquis'],['materials','Materiales · MATERIALS · texturas JPG']
+ ['realistic','Por colores'],['hidden','Contorno'],['sketch','Croquis'],['model-sun','Maqueta con sol · blanco, alambres grises y sombras'],['materials','Materiales · MATERIALS · texturas JPG']
  ];
  var views=['top','front','right','left','back','bottom'];
  return '<div class="cad3dNavToolbar" role="toolbar" aria-label="Navegación 3D">'+
@@ -5953,7 +5954,7 @@ function build(){
  [
  ['Técnico','wire2d','2D Wireframe','Planta · blanco sobre negro'],['Técnico','wire3d','3D Wireframe','Aristas blancas sobre negro'],['Técnico','hidden','Ocultas','Líneas visibles'],
  ['Técnico','shaded','Sombreado','Colores sólidos'],['Técnico','shaded-edges','Sólido + aristas','Arquitectura'],['Luz y presentación','realistic','Materials + Shadows','Materiales y sombras solares'],
- ['Luz y presentación','monochrome','White + Shadows','Maqueta blanca con sombras solares'],['Técnico','xray','Rayos X','Transparencia'],
+ ['Luz y presentación','model-sun','Maqueta con sol','Blanco, alambres grises y sol'],['Luz y presentación','monochrome','White + Shadows','Maqueta blanca con sombras solares'],['Técnico','xray','Rayos X','Transparencia'],
  ['Luz y presentación','sketch-sunlit','Interior soleado','Sol y sombras'],['Luz y presentación','sketch-sunset','Atardecer ilustrado','Luz cálida'],
  ['Luz y presentación','sketch-white-model','Maqueta blanca','Volumen y sombra'],['Luz y presentación','sketch-presentation','Presentación','Líneas y luz'],
  ['Luz y presentación','sketch-concept','Conceptual','Croquis de proyecto'],['Luz y presentación','sketch','Técnico ilustrado','Tinta y sol'],
@@ -6699,6 +6700,7 @@ function cad3dSkyColor(){
  if(isCad3DWireframe(renderStyle))return '#000000';
  if(environmentSettings.customSky)return environmentSettings.sky;
  if(st)return '#'+st.bg.toString(16).padStart(6,'0');
+ if(renderStyle==='model-sun')return '#e9f1f7';
  if(['hidden','monochrome'].includes(renderStyle))return '#f6f5f1';
  if(renderStyle==='realistic')return '#b4d8ed';
  return cad3dEnvironmentTheme().sky;
@@ -6706,6 +6708,7 @@ function cad3dSkyColor(){
 function cad3dGroundColor(){
  var st=CAD3D_SKETCH_PRESETS[renderStyle];
  if(environmentSettings.customGround)return environmentSettings.ground;
+ if(renderStyle==='model-sun')return '#f1f0ec';
  if(renderStyle==='monochrome')return '#e4e4e0';
  if(renderStyle==='realistic')return '#9ba888';
  return st?'#'+st.ground.toString(16).padStart(6,'0'):cad3dEnvironmentTheme().ground;
@@ -6790,6 +6793,9 @@ function applySunSettings(){
  // Neutral studio shading remains readable even with cast sunlight disabled.
  if(sunAmbient){sunAmbient.intensity=sunSettings.enabled?.52:.82;sunAmbient.color?.setHex(sunSettings.enabled?0xdceefb:0xf0f4f7);sunAmbient.groundColor?.setHex(sunSettings.enabled?0x918c83:0xb0aba2);}
  if(sunFill){sunFill.intensity=sunSettings.enabled?.12:.32;sunFill.color?.setHex(sunSettings.enabled?0xc4e4fa:0xe6eff6);}
+ // Maqueta con sol: cielo claro que rellena las sombras sin ensuciar el blanco.
+ if(renderStyle==='model-sun'){if(sunAmbient){sunAmbient.intensity=sunSettings.enabled?1.25:1.7;sunAmbient.color?.setHex(0xe6f0fb);sunAmbient.groundColor?.setHex(0xcfcac2);}}
+ if(renderer)renderer.toneMappingExposure=renderStyle==="model-sun"?1.32:1;
  if(modelRoot)modelRoot.traverse(function(o){if(o.isMesh){
   o.receiveShadow=sunSettings.enabled&&sunSettings.onFaces&&!['wire2d','wire3d','hidden'].includes(renderStyle);
   o.castShadow=!['wire2d','wire3d','hidden'].includes(renderStyle);
@@ -6807,7 +6813,8 @@ function applySunSettings(){
  sunLight.position.set(bounds.x+radius*Math.cos(el)*Math.cos(az),
   bounds.y+radius*Math.cos(el)*Math.sin(az),bounds.z+radius*Math.sin(el));
  sunLight.target.updateMatrixWorld(true);sunLight.updateMatrixWorld(true);
- sunLight.intensity=sunSettings.enabled?2.6:2.1;
+ var studioModel=renderStyle==='model-sun';
+ sunLight.intensity=sunSettings.enabled?(studioModel?2.9:2.6):2.1;
  sunLight.color?.setHex(sunSettings.enabled?0xfff5e7:0xfffaf2);
  sunLight.castShadow=sunSettings.enabled;
  // Prefer higher detail for normal architectural models; bound GPU memory for heavy scenes.
@@ -7390,7 +7397,7 @@ async function open(){
  }catch(e){
   console.warn('Blackline CAD3D: WebGL fallback',e);
   if(modelRoot)disposeMeshes(modelRoot);
-  renderer?.domElement?.remove();renderer?.dispose();renderer=null;modelRoot=null;camera=null;perspectiveCamera=null;orthographicCamera=null;
+  cad3dAODispose();renderer?.domElement?.remove();renderer?.dispose();renderer=null;modelRoot=null;camera=null;perspectiveCamera=null;orthographicCamera=null;
   if(!fallbackCanvas)beginFallback();
   if(!placing)text('Vista compatible · botón central: paneo · Mayús + central: órbita');
  }finally{cad3dLoading=false;}
@@ -7424,6 +7431,8 @@ function init(){
  // The grid is lines, not a shadow receiver. Keep visual ground separate from editable model.
  sunGround=new T.Mesh(new T.PlaneGeometry(2000,2000),
   new T.MeshStandardMaterial({color:MODEL_GROUND,roughness:.98,metalness:0,side:T.DoubleSide}));
+ // Siempre detrás de las losas: los estilos con aristas desplazan sus caras.
+ sunGround.material.polygonOffset=true;sunGround.material.polygonOffsetFactor=3;sunGround.material.polygonOffsetUnits=4;
  sunGround.position.z=-.03;sunGround.receiveShadow=true;sunGround.castShadow=false;
  sunGround.renderOrder=0;scene.add(sunGround);
  gridHelper=new T.GridHelper(60,60,new T.Color(cad3dGridAxisColor()),new T.Color(cad3dGridColor()));gridHelper.rotation.x=Math.PI/2;scene.add(gridHelper);
@@ -7476,7 +7485,7 @@ function loop(){
  if(frame)return;
  var lastRender=-Infinity;
  function tick(now){frame=0;if(!renderer||root.hidden)return;
-  if(!cad3dHeavyViewport||now-lastRender>=32){renderer.render(scene,camera);cad3dLightGlyphs();lastRender=now;}
+  if(!cad3dHeavyViewport||now-lastRender>=32){renderer.render(scene,camera);cad3dAmbientOcclusion();cad3dLightGlyphs();lastRender=now;}
   frame=requestAnimationFrame(tick);
  }
  frame=requestAnimationFrame(tick);
@@ -11220,7 +11229,7 @@ function booleanBox(kind){
 const CAD3D_VISUAL_STYLES={
  wire2d:'2D Wireframe',wire3d:'3D Wireframe',hidden:'Hidden',
  shaded:'Shaded','shaded-edges':'Solid + Edges',realistic:'Materials + Shadows',
- monochrome:'White + Shadows',xray:'X-Ray',sketch:'Croquis técnico',
+ monochrome:'White + Shadows','model-sun':'Maqueta con sol',xray:'X-Ray',sketch:'Croquis técnico',
  'sketch-pencil':'Croquis lápiz','sketch-ink':'Croquis tinta','sketch-marker':'Croquis marcador',
  'sketch-watercolor':'Croquis acuarela','sketch-mono':'Croquis monocromo','sketch-blueprint':'Croquis blueprint',
  'sketch-charcoal':'Carbón arquitectónico','sketch-sepia':'Plumilla sepia','sketch-bluewash':'Lavado azul','sketch-presentation':'Croquis presentación',
@@ -11338,16 +11347,16 @@ function applyRenderStyle(){
   // Keep the drafting grid available, but subordinate it to the live architectural model.
   if(gridHelper.material)(Array.isArray(gridHelper.material)?gridHelper.material:[gridHelper.material]).forEach(function(mat){mat.transparent=true;mat.opacity=renderStyle==='shaded-edges'?.28:.65;mat.depthWrite=false;mat.toneMapped=false;});
  }
- if(axesHelper)axesHelper.visible=!sketch&&!wire&&!['hidden','realistic','monochrome'].includes(renderStyle);
+ if(axesHelper)axesHelper.visible=!sketch&&!wire&&!['hidden','realistic','monochrome','model-sun'].includes(renderStyle);
  if(underlayGroup)underlayGroup.children.forEach(function(line){cad3dStyleUnderlay(line.material);});
  apply3DEnvironment();
  if(!modelRoot)return;
  var plainLines=wire||renderStyle==='hidden';
- var withEdges=!!sketch||plainLines||['shaded-edges'].includes(renderStyle);
+ var withEdges=!!sketch||plainLines||['shaded-edges','model-sun'].includes(renderStyle);
  modelRoot.traverse(function(m){
   if(!m.isMesh||!m.material||!m.geometry||m.userData.cadProfileFace)return;
    if(m.userData.cadWallTexture){
-    m.visible=!['wire2d','wire3d','hidden','monochrome','sketch-white-model'].includes(renderStyle);
+    m.visible=!['wire2d','wire3d','hidden','monochrome','model-sun','sketch-white-model'].includes(renderStyle);
     m.castShadow=false;m.receiveShadow=sunSettings.enabled&&sunSettings.onFaces;
     return;
    }
@@ -11373,9 +11382,9 @@ function applyRenderStyle(){
   var original=m.userData.cadOriginalMaterial;
   var cutout=original.isCutout,glass=!!m.userData.cadGlass;
   // Realistic lighting must not silently recolor authored BIM materials.
-  var color=sketch&&!sketch.materialColors?sketch.fill:renderStyle==='monochrome'&&!glass?0xffffff:base;
+  var color=sketch&&!sketch.materialColors?sketch.fill:(renderStyle==='monochrome'||renderStyle==='model-sun')&&!glass?0xffffff:base;
   // CanvasTexture alone does not imply a cutout: bricks and wood are opaque surfaces.
-  var whiteModel=renderStyle==='monochrome'||renderStyle==='sketch-white-model';
+  var whiteModel=renderStyle==='monochrome'||renderStyle==='model-sun'||renderStyle==='sketch-white-model';
   for(var key of ['map','bumpMap','normalMap'])if(key in mat)mat[key]=whiteModel&&!cutout&&!glass?null:original[key];
   // Offset opaque solid faces behind their own outlines to avoid depth flicker.
   var offsetEdges=withEdges&&!wire&&!plainLines&&!glass&&!cutout&&!original.transparent;
@@ -11384,6 +11393,14 @@ function applyRenderStyle(){
   mat.polygonOffsetUnits=offsetEdges?1:original.polygonOffsetUnits;
   // Cutout imagery retains its intended colors even in sketch and monochrome modes.
   mat.color.setHex(cutout?base:color);
+  // Vegetación y personas 2.5D: casi blancas en la maqueta, conservan su silueta.
+  if(cutout&&(renderStyle==='model-sun'||mat.userData?.cadPale)){
+   if(!mat.userData)mat.userData={};
+   if(!mat.userData.cadPale){const pale=mat.userData.cadPale={value:0},previous=mat.onBeforeCompile;
+    mat.onBeforeCompile=function(shader,r){previous?.call(this,shader,r);shader.uniforms.cadPale=pale;shader.fragmentShader='uniform float cadPale;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50+.52*dot(diffuseColor.rgb,vec3(.3,.6,.1))),cadPale);');};
+    mat.customProgramCacheKey=function(){return 'cad-pale-cutout';};}
+   mat.userData.cadPale.value=renderStyle==='model-sun'?1:0;
+  }
   mat.colorWrite=!plainLines;
   mat.depthTest=true;
   mat.transparent=glass||renderStyle==='xray'||(original.transparent&&!cutout);
@@ -11402,7 +11419,7 @@ function applyRenderStyle(){
   mat.needsUpdate=true;
   if(withEdges&&(!cutout||wire)){
    var edge=new T.EdgesGeometry(m.geometry,wire?1:22);
-   var colorEdge=wire?0xffffff:sketch?sketch.edge:renderStyle==='shaded-edges'?0x282d30:0x43535e;
+   var colorEdge=wire?0xffffff:sketch?sketch.edge:renderStyle==='shaded-edges'?0x282d30:renderStyle==='model-sun'?0x9299a0:0x43535e;
    var line=new T.LineSegments(edge,new T.LineBasicMaterial({
     color:colorEdge,depthTest:!wire,depthWrite:false,toneMapped:false,
     transparent:!!sketch||renderStyle==='shaded-edges',opacity:sketch?sketch.alpha:renderStyle==='shaded-edges'?.86:1
@@ -11431,14 +11448,59 @@ function applyRenderStyle(){
   }
  });
 }
+/* Oclusión ambiental en tiempo real (esquinas y encuentros) para el estilo «Maqueta con sol».
+   Lee la profundidad de la vista y oscurece el resultado ya dibujado: no toca materiales ni geometría. */
+var cad3dAO=null;
+function cad3dAODispose(){if(cad3dAO&&cad3dAO.depth){cad3dAO.depth.depthTexture?.dispose();cad3dAO.depth.dispose();cad3dAO.ao.dispose();cad3dAO.shade.dispose();cad3dAO.blur.dispose();cad3dAO.geo.dispose();}cad3dAO=null;}
+function cad3dAOSetup(w,h){
+ var depth=new T.WebGLRenderTarget(w,h,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});
+ depth.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);
+ var ao=new T.WebGLRenderTarget(w,h,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false});
+ var vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+ var shade=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{tD:{value:depth.depthTexture},inv:{value:new T.Matrix4()},proj:{value:new T.Matrix4()},px:{value:new T.Vector2(1/w,1/h)},radius:{value:.6}},vertexShader:vs,
+ fragmentShader:'varying vec2 vUv;uniform sampler2D tD;uniform mat4 inv,proj;uniform vec2 px;uniform float radius;'+
+ 'vec3 pos(vec2 u){vec4 p=inv*vec4(vec3(u,texture2D(tD,u).x)*2.-1.,1.);return p.xyz/p.w;}'+
+ 'void main(){float d=texture2D(tD,vUv).x;if(d>=.999999){gl_FragColor=vec4(1.);return;}vec3 p=pos(vUv);'+
+ 'vec3 r=pos(vUv+vec2(px.x,0.))-p,l=p-pos(vUv-vec2(px.x,0.)),u=pos(vUv+vec2(0.,px.y))-p,b=p-pos(vUv-vec2(0.,px.y));'+
+ 'vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(u.z)<abs(b.z)?u:b));'+
+ 'vec4 c=proj*vec4(p.x+radius,p.yz,1.);vec4 o=proj*vec4(p,1.);float span=min(abs(c.x/c.w-o.x/o.w)*.5,.16);if(span<px.x*2.){gl_FragColor=vec4(1.);return;}'+
+ 'float a=6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=0.;float ratio=px.y/px.x;'+
+ 'for(int i=0;i<16;i++){float f=(float(i)+.5)/16.;float t=a+float(i)*2.39996;vec2 q=vUv+vec2(cos(t),sin(t)*ratio)*span*sqrt(f);vec3 v=pos(q)-p;float m=length(v);'+
+ 's+=max(0.,dot(n,v)/max(m,1e-4)-.09)*smoothstep(radius*1.6,radius*.25,m);}'+
+ 'gl_FragColor=vec4(vec3(clamp(1.-s/16.*1.9,0.,1.)),1.);}'});
+ var blur=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,toneMapped:false,blending:T.CustomBlending,blendSrc:T.ZeroFactor,blendDst:T.SrcColorFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,uniforms:{tA:{value:ao.texture},tD:{value:depth.depthTexture},px:{value:new T.Vector2(1/w,1/h)},inv:shade.uniforms.inv},vertexShader:vs,
+ fragmentShader:'varying vec2 vUv;uniform sampler2D tA,tD;uniform vec2 px;uniform mat4 inv;float z(vec2 u){vec4 p=inv*vec4(0.,0.,texture2D(tD,u).x*2.-1.,1.);return p.z/p.w;}'+
+ 'void main(){float c=z(vUv),s=0.,w=0.;for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++){vec2 u=vUv+vec2(float(x),float(y))*px;float k=exp(-abs(z(u)-c)*6.);s+=texture2D(tA,u).x*k;w+=k;}'+
+ 'float a=s/max(w,1e-4);gl_FragColor=vec4(mix(vec3(.30,.34,.42),vec3(1.),a),1.);}'});
+ var geo=new T.PlaneGeometry(2,2),quad=new T.Mesh(geo,shade),sc=new T.Scene();quad.frustumCulled=false;sc.add(quad);
+ return {w:w,h:h,depth:depth,ao:ao,shade:shade,blur:blur,geo:geo,quad:quad,scene:sc,cam:new T.Camera()};
+}
+function cad3dAmbientOcclusion(){
+ if(renderStyle!=='model-sun'||cad3dHeavyViewport||!renderer?.capabilities?.isWebGL2){if(cad3dAO&&renderStyle!=='model-sun')cad3dAODispose();return;}
+ if(cad3dAO===false)return;
+ try{
+  var size=renderer.getDrawingBufferSize(new T.Vector2()),w=size.x,h=size.y;if(w<2||h<2)return;
+  if(cad3dAO&&(cad3dAO.w!==w||cad3dAO.h!==h))cad3dAODispose();
+  if(!cad3dAO)cad3dAO=cad3dAOSetup(w,h);
+  var A=cad3dAO,auto=renderer.autoClear,shadow=renderer.shadowMap.autoUpdate,bg=scene.background,needs=renderer.shadowMap.needsUpdate;
+  try{
+   renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;scene.background=null;
+   renderer.setRenderTarget(A.depth);renderer.clear();renderer.render(scene,camera);
+   A.shade.uniforms.inv.value.copy(camera.projectionMatrixInverse);A.shade.uniforms.proj.value.copy(camera.projectionMatrix);
+   A.quad.material=A.shade;renderer.setRenderTarget(A.ao);renderer.render(A.scene,A.cam);
+   A.quad.material=A.blur;renderer.autoClear=false;renderer.setRenderTarget(null);renderer.render(A.scene,A.cam);
+  }finally{renderer.setRenderTarget(null);renderer.autoClear=auto;renderer.shadowMap.autoUpdate=shadow;renderer.shadowMap.needsUpdate=needs;scene.background=bg;}
+ }catch(e){console.warn('CAD3D ambient occlusion disabled:',e);cad3dAODispose();cad3dAO=false;}
+}
 function setVisualStyle(mode){
  if(!Object.prototype.hasOwnProperty.call(CAD3D_VISUAL_STYLES,mode))return false;
  renderStyle=mode;
- if(isCad3DSketch(mode)||['realistic','monochrome'].includes(mode)){sunSettings.enabled=true;sunSettings.onGround=true;sunSettings.onFaces=true;}
+ if(mode==='model-sun'&&sunSettings.azimuth===135&&sunSettings.elevation===45){/* Sol de frente al observador, como en una maqueta de estudio. */sunSettings.azimuth=Math.round((((orbit.az*180/Math.PI-52)%360+360)%360)/5)*5;sunSettings.elevation=40;}
+ if(isCad3DSketch(mode)||['realistic','monochrome','model-sun'].includes(mode)){sunSettings.enabled=true;sunSettings.onGround=true;sunSettings.onFaces=true;}
  if(renderer){applyRenderStyle();highlight();}
  else renderStyleControls();
  if(isCad3DSketch(mode))applySunSettings();
- else if(['realistic','monochrome'].includes(mode))applySunSettings();
+ else applySunSettings();
  if(mode==='wire2d')setViewPreset('top');
  else cad3dRenderPlanWalls();
  if(renderer)renderer.shadowMap.needsUpdate=true;
