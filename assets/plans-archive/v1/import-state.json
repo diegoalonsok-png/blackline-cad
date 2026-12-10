@@ -21,7 +21,7 @@
   },
   "category:Floor plans of hospitals": {
     "continuation": {
-      "gcmcontinue": "file|504c414e4f2047454e4552414c2044454c20484f53504954414c2044452044c38d412e4a5047|39708343",
+      "gcmcontinue": "file|53542e2043524f535320484f53504954414c2c2057494e434845535445522c2048414d5053484952453b20464c4f4f5220504c414e2e205452414e532057454c4c434f4d452056303031343631382e4a5047|36488107",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -36,28 +36,28 @@
   },
   "category:Floor plans of houses": {
     "continuation": {
-      "gcmcontinue": "file|444552425920484f555345313737372e4a5047|579755",
+      "gcmcontinue": "file|454e4b454c535455474120504c414e2e4a5047|24906795",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Floor plans of office buildings": {
     "continuation": {
-      "gcmcontinue": "file|4f4c49564552204255494c44494e47205459504943414c20464c4f4f5220504c414e2e504e47|79188880",
+      "gcmcontinue": "file|524553544f52454420464952535420464c4f4f522044524157494e472e4a5047|10015114",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Architectural sections": {
     "continuation": {
-      "gcmcontinue": "file|502e3331382d4649472e3135332d50414cc3864f4c4954484943204d414e20414e442054455252414d41524120534554544c454d454e545320494e204555524f50452e4a5047|58109476",
+      "gcmcontinue": "file|5245434f4e535449545554494f4e204445204c2741504144414e41204427415052c38853204c41204d495353494f4e2044454c41464f5920313838352d3138383620283136292e4a5047|14984241",
       "continue": "gcmcontinue||"
     },
     "done": false
   },
   "category:Architectural elevations": {
     "continuation": {
-      "gcmcontinue": "file|464f544f5448454b204446205447203030303533383320415243484954454b545552205e2047454f4d4554524945205e20504f5254414c205e2053c384554c45205e204b41504954454c4c205e20535052494e474252554e4e454e2e4a5047|6476522",
+      "gcmcontinue": "file|474f5645524e4d454e5420484f53504954414c20464f522054484520494e53414e4520285341494e5420454c495a41424554485320484f53504954414c292c2057415348494e47544f4e2c20442e432e20484f574152442048414c4c20284255494c44494e47204e4f2e203132292e20434f5552545941524420564552414e444120414e44205354414952434153452e20504c414e2c2053454354494f4e2d454c45564154494f4e2c20414e44205045525350454354495645204c43434e323031333634383637302e4a5047|67993214",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -68,7 +68,7 @@
   },
   "category:Drawings of architectural elements": {
     "continuation": {
-      "gcmcontinue": "file|4c494c4c452050444241204d494348454c20414e4745205354205049455252452e4a5047|26314584",
+      "gcmcontinue": "file|4d494348454c414e47454c4f2c2050524f4a45435420464f522053414e2047494f56414e4e49204445272046494f52454e54494e492030342e4a5047|7344796",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -103,7 +103,7 @@
   },
   "category:Floor plans of hotels": {
     "continuation": {
-      "gcmcontinue": "file|484f54454c204b4e49434b4552424f434b4552203139303620464c4f4f5220504c414e20432e504e47|84642896",
+      "gcmcontinue": "file|484f54454c20534156414e4e4148204649525354205345434f4e4420464c4f4f5220504c414e2e504e47|80355733",
       "continue": "gcmcontinue||"
     },
     "done": false
@@ -121,11 +121,8 @@
     "done": true
   },
   "category:Floor plans of theaters": {
-    "continuation": {
-      "gcmcontinue": "file|5448c389c3825452452044552050414c4149532d524f59414c204331373630202d20504c414e202d2048414d4d49545a5343482031393036205036382e4a5047|16850390",
-      "continue": "gcmcontinue||"
-    },
-    "done": false
+    "continuation": {},
+    "done": true
   },
   "category:Floor plans of buildings in the 20th century": {
     "continuation": {},
@@ -137,7 +134,7 @@
   },
   "search:\"floor plan\" \"modern house\"": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
@@ -148,7 +145,7 @@
   },
   "search:\"floor plan\" \"apartment building\"": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
@@ -159,42 +156,42 @@
   },
   "search:\"floor plan\" \"office building\"": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"hospital\" architecture": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"school building\"": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"museum\" architecture": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"library\" architecture": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"hotel\" architecture": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
@@ -205,14 +202,14 @@
   },
   "search:\"floor plan\" \"factory\" architecture": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"floor plan\" \"railway station\"": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
@@ -223,7 +220,7 @@
   },
   "search:\"floor plan\" \"Frank Lloyd Wright\"": {
     "continuation": {
-      "gsroffset": 36,
+      "gsroffset": 48,
       "continue": "gsroffset||"
     },
     "done": false
@@ -261,11 +258,8 @@
     "done": true
   },
   "search:\"architectural section\" \"modern\"": {
-    "continuation": {
-      "gsroffset": 36,
-      "continue": "gsroffset||"
-    },
-    "done": false
+    "continuation": {},
+    "done": true
   },
   "search:\"construction detail\" \"curtain wall\"": {
     "continuation": {},
@@ -292,21 +286,21 @@
   },
   "search:\"kitchen\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 24,
+      "gsroffset": 36,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"bedroom\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 24,
+      "gsroffset": 36,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"bathroom\" \"floor plan\"": {
     "continuation": {
-      "gsroffset": 24,
+      "gsroffset": 36,
       "continue": "gsroffset||"
     },
     "done": false
@@ -320,11 +314,8 @@
     "done": true
   },
   "search:\"Farnsworth House\" \"plan\"": {
-    "continuation": {
-      "gsroffset": 24,
-      "continue": "gsroffset||"
-    },
-    "done": false
+    "continuation": {},
+    "done": true
   },
   "search:\"Villa Savoye\" \"plan\"": {
     "continuation": {},
@@ -332,7 +323,7 @@
   },
   "search:\"Fallingwater\" \"plan\"": {
     "continuation": {
-      "gsroffset": 24,
+      "gsroffset": 36,
       "continue": "gsroffset||"
     },
     "done": false
@@ -346,11 +337,8 @@
     "done": true
   },
   "search:\"Salk Institute\" \"plan\"": {
-    "continuation": {
-      "gsroffset": 24,
-      "continue": "gsroffset||"
-    },
-    "done": false
+    "continuation": {},
+    "done": true
   },
   "search:\"Kimbell Art Museum\" \"plan\"": {
     "continuation": {},
@@ -362,17 +350,14 @@
   },
   "search:\"Sydney Opera House\" \"section\"": {
     "continuation": {
-      "gsroffset": 24,
+      "gsroffset": 36,
       "continue": "gsroffset||"
     },
     "done": false
   },
   "search:\"Notre Dame du Haut\" \"plan\"": {
-    "continuation": {
-      "gsroffset": 24,
-      "continue": "gsroffset||"
-    },
-    "done": false
+    "continuation": {},
+    "done": true
   },
   "search:\"Unité d habitation\" \"plan\"": {
     "continuation": {},

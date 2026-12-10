@@ -140,6 +140,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-114092177",
+    "name": "Mount Royal Hotel second bedroom floor plan",
+    "en": "Mount Royal Hotel second bedroom floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "bedroom",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architects: Ross & Macdonald",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMount_Royal_Hotel_second_bedroom_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-114092177-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-114092177.png"
+    },
+    "sha256": "0042690e1d975722dd2dd2fefa321e64a869856e40829e6cf7eb944948a5e7bb",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-11439530",
     "name": "Partenón · sección",
     "en": "Parthenon · section",
@@ -320,6 +340,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-129490058",
+    "name": "Boston Statler Hotel basement floor plan",
+    "en": "Boston Statler Hotel basement floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "office",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: George B. Post",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABoston_Statler_Hotel_basement_floor_plan.png",
+    "preview": "/assets/plans-archive/v1/commons-129490058-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-129490058.png"
+    },
+    "sha256": "d21ef468f98054a6cc30f3d73971e0dfe05522353e3441fad397e0319d419ee0",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-133118983",
     "name": "Villa Gazzotti · planta de proyecto",
     "en": "Villa Gazzotti · design plan",
@@ -400,6 +440,126 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-149174043",
+    "name": "Ikorodu Industrial Development Phase 1 Paterson Zochons Industries Ltd Detergent Factory Nigeria 1980 Designed by Michael Olutusen Onafowokan Staff Canteen Ground Floor Plan Sections Only Drwg C002 002",
+    "en": "Ikorodu Industrial Development Phase 1 Paterson Zochons Industries Ltd Detergent Factory Nigeria 1980 Designed by Michael Olutusen Onafowokan Staff Canteen Ground Floor Plan Sections Only Drwg C002 002",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkorodu_Industrial_Development_Phase_1_Paterson_Zochons_Industries_Ltd_Detergent_Factory_Nigeria_1980_Designed_by_Michael_Olutusen_Onafowokan_Staff_Canteen_Ground_Floor_Plan_Sections_Only_Drwg_C002_002.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149174043-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149174043.jpg"
+    },
+    "sha256": "6d97243d262beebf69a80e0d8c4b5d4643fe7c60c476580e376c94e04be3f4c9",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149183845",
+    "name": "Ikorodu Lagos State Factory For Textile Specialists Nigeria Limited Nigeria 1989 Designed by Michael Olutusen Onafowokan Ground Floor Plan Drwg 02 001",
+    "en": "Ikorodu Lagos State Factory For Textile Specialists Nigeria Limited Nigeria 1989 Designed by Michael Olutusen Onafowokan Ground Floor Plan Drwg 02 001",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkorodu_Lagos_State_Factory_For_Textile_Specialists_Nigeria_Limited_Nigeria_1989_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Plan_Drwg_02_001.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149183845-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149183845.jpg"
+    },
+    "sha256": "dfb4188aa329a1b85815d4989b1a1f50ef2068bafaaa413c894f6561d1d3c05c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149185555",
+    "name": "Ikorodu Road Existing Rivoli Metro Cinema Nigeria 1975 Designed by Michael Olutusen Onafowokan First Floor Plan 002",
+    "en": "Ikorodu Road Existing Rivoli Metro Cinema Nigeria 1975 Designed by Michael Olutusen Onafowokan First Floor Plan 002",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkorodu_Road_Existing_Rivoli_Metro_Cinema_Nigeria_1975_Designed_by_Michael_Olutusen_Onafowokan_First_Floor_Plan_002.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149185555-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149185555.jpg"
+    },
+    "sha256": "5e397dc0af6fea550981ca90f27093badc4c546ae720e131f34f9238cebad00f",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149185565",
+    "name": "Ikorodu Road Existing Rivoli Metro Cinema Nigeria 1975 Designed by Michael Olutusen Onafowokan Ground Floor Plan 005",
+    "en": "Ikorodu Road Existing Rivoli Metro Cinema Nigeria 1975 Designed by Michael Olutusen Onafowokan Ground Floor Plan 005",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkorodu_Road_Existing_Rivoli_Metro_Cinema_Nigeria_1975_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Plan_005.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149185565-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149185565.jpg"
+    },
+    "sha256": "2f463f93d3464cc3656397cd78c3737b48c16ca1dd2ceb3b5c6c5d038a147453",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149185577",
+    "name": "Ikorodu Road Existing Rivoli Metro Cinema Nigeria 1975 Designed by Michael Olutusen Onafowokan Nd Floor Plan 007",
+    "en": "Ikorodu Road Existing Rivoli Metro Cinema Nigeria 1975 Designed by Michael Olutusen Onafowokan Nd Floor Plan 007",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIkorodu_Road_Existing_Rivoli_Metro_Cinema_Nigeria_1975_Designed_by_Michael_Olutusen_Onafowokan_Nd_Floor_Plan_007.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149185577-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149185577.jpg"
+    },
+    "sha256": "8d3808e887aaf2671b18c3979a1aabd6b0bdcc99848cfb079d53404d41c5bf28",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-149185835",
+    "name": "Ogba Estate Ikeja Niger Sanitary Industry Ltd Nigeria 1977 Designed by Michael Olutusen Onafowokan First Floor Plan Sketch 002 019",
+    "en": "Ogba Estate Ikeja Niger Sanitary Industry Ltd Nigeria 1977 Designed by Michael Olutusen Onafowokan First Floor Plan Sketch 002 019",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOgba_Estate_Ikeja_Niger_Sanitary_Industry_Ltd_Nigeria_1977_Designed_by_Michael_Olutusen_Onafowokan_First_Floor_Plan_Sketch_002_019.jpg",
+    "preview": "/assets/plans-archive/v1/commons-149185835-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-149185835.jpg"
+    },
+    "sha256": "3197e1e81f336e810841db46a915219f7237abb144c416ac0645672c6b459646",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-15078307",
     "name": "Fallingwaterfloorplan",
     "en": "Fallingwaterfloorplan",
@@ -417,6 +577,66 @@
       "JPG": "/assets/plans-archive/v1/commons-15078307.jpg"
     },
     "sha256": "11cd5a188f891aa7a7842cc89d57f2f02ce057c8d472259e651700191d758bef",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-151639724",
+    "name": "Ijede Rd Ikorodu Pharmaceuticals Factory For Crsterlight Overseas Agency Ltd Nigeria 1985 Designed by Michael Olutusen Onafowokan First Floor Plan 008",
+    "en": "Ijede Rd Ikorodu Pharmaceuticals Factory For Crsterlight Overseas Agency Ltd Nigeria 1985 Designed by Michael Olutusen Onafowokan First Floor Plan 008",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIjede_Rd_Ikorodu_Pharmaceuticals_Factory_For_Crsterlight_Overseas_Agency_Ltd_Nigeria_1985_Designed_by_Michael_Olutusen_Onafowokan_First_Floor_Plan_008.jpg",
+    "preview": "/assets/plans-archive/v1/commons-151639724-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-151639724.jpg"
+    },
+    "sha256": "f32ad86daa1850f7f285cbe4a37c32df114c52c631c92b614b4b7c2fc31cf78e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-151639728",
+    "name": "Ijede Rd Ikorodu Pharmaceuticals Factory For Crsterlight Overseas Agency Ltd Nigeria 1985 Designed by Michael Olutusen Onafowokan First Floor Plan Drwg 04 013",
+    "en": "Ijede Rd Ikorodu Pharmaceuticals Factory For Crsterlight Overseas Agency Ltd Nigeria 1985 Designed by Michael Olutusen Onafowokan First Floor Plan Drwg 04 013",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIjede_Rd_Ikorodu_Pharmaceuticals_Factory_For_Crsterlight_Overseas_Agency_Ltd_Nigeria_1985_Designed_by_Michael_Olutusen_Onafowokan_First_Floor_Plan_Drwg_04_013.jpg",
+    "preview": "/assets/plans-archive/v1/commons-151639728-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-151639728.jpg"
+    },
+    "sha256": "8245f8a6712dad127b3d7aa01046143c6b9db93d9f7c9cb85ba36cc679950ca5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-151639752",
+    "name": "Ijede Rd Ikorodu Pharmaceuticals Factory For Crsterlight Overseas Agency Ltd Nigeria 1985 Designed by Michael Olutusen Onafowokan Ground Floor Plan 005",
+    "en": "Ijede Rd Ikorodu Pharmaceuticals Factory For Crsterlight Overseas Agency Ltd Nigeria 1985 Designed by Michael Olutusen Onafowokan Ground Floor Plan 005",
+    "author": "",
+    "period": "unknown",
+    "cat": "industrial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Onafowokan Michael Olutusen",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIjede_Rd_Ikorodu_Pharmaceuticals_Factory_For_Crsterlight_Overseas_Agency_Ltd_Nigeria_1985_Designed_by_Michael_Olutusen_Onafowokan_Ground_Floor_Plan_005.jpg",
+    "preview": "/assets/plans-archive/v1/commons-151639752-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-151639752.jpg"
+    },
+    "sha256": "6d0eec7baccfa75033dd882c6dec6da50fa4553550a6abf16756b7375428e601",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -820,6 +1040,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-195758889",
+    "name": "Section Janowiec",
+    "en": "Section Janowiec",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Emmaczwartek",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASection_Janowiec.png",
+    "preview": "/assets/plans-archive/v1/commons-195758889-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-195758889.png"
+    },
+    "sha256": "78a2849ae37796cd7d52c64d6bf8dadaa3c616ce11cde1d3bd09ccf8e9ddc9cd",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-1970800",
     "name": "Panteón de Roma · planta",
     "en": "Pantheon of Rome · plan",
@@ -857,6 +1097,26 @@
       "PNG": "/assets/plans-archive/v1/commons-198766468.png"
     },
     "sha256": "487b8111ef608d90fb734ef90cf3542dd1994cd351d04618be9e0390d819122c",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-20666824",
+    "name": "Plate B. Ground Plan of the Retreat, engraving by William Miller",
+    "en": "Plate B. Ground Plan of the Retreat, engraving by William Miller",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "William Miller",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlate_B._Ground_Plan_of_the_Retreat%2C_engraving_by_William_Miller.jpg",
+    "preview": "/assets/plans-archive/v1/commons-20666824-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-20666824.jpg"
+    },
+    "sha256": "36e8864e5a850d941ec56c769bbfebdf5a2c621fe6a3bd7e2159070f6defc11c",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -980,6 +1240,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-2912232",
+    "name": "Seacliff, NZ plan",
+    "en": "Seacliff, NZ plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "hospital",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "The original uploader was Giano at English Wikipedia .",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASeacliff%2C_NZ_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-2912232-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-2912232.jpg"
+    },
+    "sha256": "65a21453fbad491d29c802e94734b0599acaa54bd7fd6d549eaca25707a99ffe",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-292707",
     "name": "Iglesia de los Jacobinos de Toulouse · planta",
     "en": "Church of the Jacobins · floor plan",
@@ -997,6 +1277,26 @@
       "PNG": "/assets/plans-archive/v1/commons-292707.png"
     },
     "sha256": "0ecc5efea2c8a111c250a5216e55b8ddde631b28d722903dbd3e58cbbdbdffb8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-29666835",
+    "name": "Plan ancien colline de Bourlémont",
+    "en": "Plan ancien colline de Bourlémont",
+    "author": "",
+    "period": "unknown",
+    "cat": "religious",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3APlan_ancien_colline_de_Bourl%C3%A9mont.jpg",
+    "preview": "/assets/plans-archive/v1/commons-29666835-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-29666835.jpg"
+    },
+    "sha256": "f40b4bcae5eac9df3b91afb9987dc04841d7e3642af0ec19b392b9539adf3469",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1180,6 +1480,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-3130497",
+    "name": "Panopticon",
+    "en": "Panopticon",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Jeremy Bentham",
+    "source": "https://commons.wikimedia.org/wiki/File%3APanopticon.jpg",
+    "preview": "/assets/plans-archive/v1/commons-3130497-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-3130497.jpg"
+    },
+    "sha256": "8b85ba709621da3802d815b0948a8897b93900b5d396296b9063b878ad0aa787",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-31743469",
     "name": "Santa Maria del Fiore · planta parcial",
     "en": "Florence Cathedral · partial plan",
@@ -1217,6 +1537,26 @@
       "PNG": "/assets/plans-archive/v1/commons-31743471.png"
     },
     "sha256": "ad3e90e4f17f9dfd1a9460aff2cb75d2c4e817ccfe6f7f2f5c20336a2ce3cfb8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-32981812",
+    "name": "Hotel Pennsylvania typical floor plan",
+    "en": "Hotel Pennsylvania typical floor plan",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "John Willy (editor and publisher of journal)",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHotel_Pennsylvania_typical_floor_plan.jpg",
+    "preview": "/assets/plans-archive/v1/commons-32981812-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-32981812.jpg"
+    },
+    "sha256": "d47dc2431d8a577d855c03020db249464b8bcd445f54058501ccd722df34bfa6",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -1960,6 +2300,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-6410728",
+    "name": "Parliament section",
+    "en": "Parliament section",
+    "author": "",
+    "period": "unknown",
+    "cat": "other",
+    "drawing": "section",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Thomas Fuller and Chilion Jones.",
+    "source": "https://commons.wikimedia.org/wiki/File%3AParliament_section.jpg",
+    "preview": "/assets/plans-archive/v1/commons-6410728-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-6410728.jpg"
+    },
+    "sha256": "f28e752eaae93f96b651dddc5baf6b5d5ffb391f7c8ccd661e29b94a26be2fc7",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-64615236",
     "name": "Photograph, Photograph of a Floor Plan of an Apartment Building Designed by Hector Guimard (No. 8), 1911 (CH 18387433)",
     "en": "Photograph, Photograph of a Floor Plan of an Apartment Building Designed by Hector Guimard (No. 8), 1911 (CH 18387433)",
@@ -1997,6 +2357,26 @@
       "JPG": "/assets/plans-archive/v1/commons-64615248.jpg"
     },
     "sha256": "9ce81d278bd1aaf2242363e32f24982a6821776a2faced9aaf8695f50dc7da95",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-64736014",
+    "name": "Photograph, Photograph of a Floor Plan of an Apartment Building Designed by Hector Guimard (No. 6), 1911 (CH 18387427)",
+    "en": "Photograph, Photograph of a Floor Plan of an Apartment Building Designed by Hector Guimard (No. 6), 1911 (CH 18387427)",
+    "author": "",
+    "period": "unknown",
+    "cat": "apartment",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown artist Unknown artist",
+    "source": "https://commons.wikimedia.org/wiki/File%3APhotograph%2C_Photograph_of_a_Floor_Plan_of_an_Apartment_Building_Designed_by_Hector_Guimard_%28No._6%29%2C_1911_%28CH_18387427%29.jpg",
+    "preview": "/assets/plans-archive/v1/commons-64736014-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-64736014.jpg"
+    },
+    "sha256": "383da2c277d82f947569250d0ec2f6cfee25c6e016c4a614f1458447cb3be45c",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -2257,6 +2637,26 @@
       "JPG": "/assets/plans-archive/v1/commons-79723841.jpg"
     },
     "sha256": "f9208260752fdad56290864f3f9b771ca7b34a229d1c5a0085e8937bc581f92b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-80018001",
+    "name": "Hotel Martinique 1911 floor plan-a",
+    "en": "Hotel Martinique 1911 floor plan-a",
+    "author": "",
+    "period": "unknown",
+    "cat": "commercial",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Architect: Henry Hardenbergh",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHotel_Martinique_1911_floor_plan-a.png",
+    "preview": "/assets/plans-archive/v1/commons-80018001-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-80018001.png"
+    },
+    "sha256": "8d1edd1b305aa1efa60b2bac5e614bef6912cd24228626b08462dc238eccaa49",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
