@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install Pillow
+      - run: python -m pip install Pillow pypdfium2
       - run: python scripts/import-plans-archive.py
         env:
           BLACKLINE_ARCHIVE_MODE: ${{ github.event_name == 'schedule' && 'historic' || 'general' }}
