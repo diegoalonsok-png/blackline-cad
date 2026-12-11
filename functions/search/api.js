@@ -64,11 +64,13 @@ async function researchAgent(env,q,cat,body,quantum){
  let results=[];try{results=await get(q)}catch{}
  if(!results.length&&web&&!quantum){scope="knowledge";get=knowledgeFetch;try{results=await get(q)}catch{}}
  if(!results.length&&quantum)return reply({error:"protected provider unavailable"},503);
- const initial=evidenceQuality(q,results),next=initial.needsRefinement?refinement(q,scope):null;
+ const mode=["auto","expert","deep"].includes(body.mode)?body.mode:"auto";
+ const initial=evidenceQuality(q,results),next=(initial.needsRefinement||mode!=="auto")?refinement(q,scope):null;
  let attempts=1,refined=false;
  if(next&&next.length<=400){attempts++;try{const extra=await get(next);if(extra.length){results=collect(results.concat(extra));refined=true}}catch{}}
+ if(mode==="deep"&&!quantum){const alternate=scope==="knowledge"?async t=>collect(await wiki(t,body.language==="es"?"en":"es")):t=>get(t);const variant=scope==="knowledge"?(researchTerms(q)||q):q.length<=365?q+" overview evidence":null;if(variant){attempts++;try{const extra=await alternate(variant);if(extra.length)results=collect(results.concat(extra))}catch{}}}
  const quality=evidenceQuality(q,results);
- const meta={type:"bounded-retrieval-v1",attempts,refined,matching:quality.matches,domains:quality.domains,limited:scope!=="web",lowEvidence:quality.needsRefinement};
+ const meta={type:"bounded-retrieval-v1",mode,attempts,refined,matching:quality.matches,domains:quality.domains,limited:scope!=="web",lowEvidence:quality.needsRefinement};
  return rankedReply(env,q,results,scope,scope==="knowledge"?"Wikipedia":undefined,body,meta);
 }
 
