@@ -111,7 +111,7 @@ function apply(){document.documentElement.lang=lang;document.documentElement.dat
 const architectAliases=[["lecorbusier","le corbusier"],["charles edouard jeanneret","le corbusier"],["frank loys write","frank lloyd wright"],["frank lloyd write","frank lloyd wright"],["van de rohe","van der rohe"],["cesarin","cesariano"],["cesarin cesariano","cesariano"]];
 function searchQuery(q){let s=norm(q).replace(/[-–—]+/g,' ').replace(/\s+/g,' ').trim();for(const [a,b] of architectAliases)s=s.replace(new RegExp('\\b'+a+'\\b','g'),b);return s}
 // Lightweight inference of the offline-trained PyTorch ranker; no network or user data.
-const catalogueWeights=[.104895,.486480,.073053,.335572];
+const catalogueWeights=[.141095,.441795,.417109];
 const catalogueStop=new Set(['de','del','la','el','los','las','un','una','para','con','y','the','a','an','of','for','with','and','to','me','por','favor']);
 function catalogueQuery(q){
  let v=norm(q).trim().replace(/^(?:busca(?:me|r)?|encontra(?:me|r)?|mostra(?:me|r)?|show me|find me|find)\s+/,'');
@@ -127,7 +127,7 @@ function catalogueCoverage(tokens,text){
 function catalogueScore(x,q,metadata){
  const tokens=catalogueTokens(q);if(!tokens.length)return 0;
  const title=(x.name||'')+' '+(x.en||''),phrase=tokens.join(' ');
- const f=[catalogueTokens(title).join(' ').includes(phrase)?1:0,catalogueCoverage(tokens,title),catalogueCoverage(tokens,metadata),1];
+ const f=[catalogueTokens(title).join(' ').includes(phrase)?1:0,catalogueCoverage(tokens,title),catalogueCoverage(tokens,metadata)];
  return f.reduce((s,v,i)=>s+v*catalogueWeights[i],0);
 }
 function catalogueMatchToken(h,v){return /^\d+$/.test(v)?new RegExp('(?:^|[^0-9])'+v+'(?:$|[^0-9])').test(h):h.includes(v)}
