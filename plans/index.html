@@ -115,7 +115,7 @@ function reject(x){if(hidden.has(x.id))return;hidden.add(x.id);good.delete(x.id)
 function usableImage(im){if(im.naturalWidth<16||im.naturalHeight<16)return false;try{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,96,96);g.drawImage(im,0,0,96,96);const d=g.getImageData(0,0,96,96).data;let lo=255,hi=0,s=0,s2=0;for(let i=0;i<d.length;i+=4){const v=.299*d[i]+.587*d[i+1]+.114*d[i+2];lo=Math.min(lo,v);hi=Math.max(hi,v);s+=v;s2+=v*v}const n=d.length/4;return hi-lo>12&&s2/n-(s/n)**2>1.5}catch(e){return false}}
 const previewStarts=new WeakMap();
 const previewObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){previewObserver.unobserve(e.target);previewStarts.get(e.target)?.()}}},{rootMargin:'400px 0px'}):null;
-function showImage(im,x,a){let done=false,started=false,timer;const fail=()=>{if(done)return;done=true;clearTimeout(timer);cardMemo.delete(x);if(!a.isConnected)return;a.remove();reject(x)};
+function showImage(im,x,a){let done=false,started=false,timer;const fail=()=>{if(done)return;done=true;clearTimeout(timer);if(cardMemo.get(x)?.node===a)cardMemo.delete(x);if(!a.isConnected)return;a.remove();reject(x)};
  const start=()=>{if(started||done)return;started=true;timer=setTimeout(fail,20000);im.onerror=fail;im.onload=()=>{if(done)return;if(!good.has(x.id)&&!usableImage(im)){fail();return}done=true;clearTimeout(timer);good.add(x.id);a.classList.remove('preview-pending');a.querySelector('.plan-preview').disabled=false};im.src=x.preview};
  previewStarts.set(a,start);if(previewObserver)previewObserver.observe(a);else start();
 }
