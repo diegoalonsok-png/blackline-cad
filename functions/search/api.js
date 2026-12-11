@@ -21,6 +21,15 @@ function featuresFor(q,results){
  const coverage=t=>{const h=new Set(fold(t).match(/[\p{L}\p{N}]+/gu)||[]);return terms.length?terms.filter(x=>h.has(x)).length/terms.length:0};
  return results.map((r,i)=>{const host=new URL(r.url).hostname,div=seen.has(host)?0:1;seen.add(host);return [1-i/Math.max(1,results.length),Math.min(1,coverage(r.title)*.8+(fold(r.title).includes(fold(q))?.2:0)),coverage(r.content),div]});
 }
+// Vitruvia torch-linear-semantic-v1: original trained weights, adapted to web snippets.
+// Source: diegoalonsok-png/vitruvius-digital-library@4cee9a3731bd3706bdd12b30e776a0fd2a46040f.
+// Academic metadata features are unavailable here and remain zero; web calibration pending.
+const vitruviaW=[4.328818321228027,2.3920114040374756,2.9763221740722656,2.8436849117279053,1.3469353914260864,1.5159982442855835,-0.18259145319461823,1.3517612218856812,-0.33280646800994873,3.8672118186950684,-4.563866138458252];
+const vnorm=s=>fold(s).replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const vstop=new Set("de del la las los el un una que con por para como cual quien sobre donde es en a y o the of or and to in le des les sur du et what who was is read leer lire libros books livres works obras oeuvre oeuvres biografia biography bibliografia bibliography".split(" "));
+const vtoks=s=>[...new Set(vnorm(s).split(" ").filter(x=>x.length>=2&&!vstop.has(x)))];
+function vitruviaScore(q,r){const raw=vnorm(q),terms=vtoks(q),title=vnorm(r.title),all=vnorm(r.title+" "+r.content);if(!terms.length)return 0;const has=(s,t)=>(" "+s+" ").includes(" "+t+" ");const cov=s=>terms.filter(t=>has(s,t)).length/terms.length;const f=[Number(title===raw),cov(title),0,0,cov(all),Number(has(all,terms.join(" "))),0,0,0,0,Number(/\b(restaurant|restaurante|pizzeria|hotel)\b/.test(title)&&!(/\b(restaurant|restaurante|pizzeria|hotel)\b/.test(raw)))];return 1/(1+Math.exp(-(f.reduce((n,x,i)=>n+x*vitruviaW[i],-6.193129539489746))))}
+async function wikiAction(q,lang){const origin="https://"+lang+".wikipedia.org",url=new URL(origin+"/w/api.php");url.search=new URLSearchParams({action:"query",list:"search",srsearch:q,srlimit:"10",format:"json",formatversion:"2"});const d=await upstream(url,{headers:{"Accept":"application/json","User-Agent":ua}});if(!Array.isArray(d.query?.search))throw Error("format");return d.query.search.filter(x=>Number.isInteger(x.pageid)).map(x=>({url:origin+"/?curid="+x.pageid,title:x.title,content:x.snippet||""}))}
 async function agentCall(env,payload){
  if(!env.SEARCH_AGENT_URL||typeof env.SEARCH_AGENT_TOKEN!=="string"||env.SEARCH_AGENT_TOKEN.length<32)throw Error("agent not configured");
  const u=new URL(env.SEARCH_AGENT_URL);
@@ -51,7 +60,8 @@ export async function onRequest({request,env,quantum=false}){
  if(quantum)return reply({error:"protected provider unavailable"},503);
  // Public knowledge sources, not a full-web index. No browser redirect or client headers.
  const attempts=await Promise.allSettled([wiki(q,"es"),wiki(q,"en")]);
- if(attempts.every(x=>x.status==="rejected"))return reply({error:"sources unavailable"},502);
- const results=collect(attempts.flatMap(x=>x.status==="fulfilled"?x.value:[]));
+ let results=collect(attempts.flatMap(x=>x.status==="fulfilled"?x.value:[]));
+ if(!results.length){const fallback=await Promise.allSettled([wikiAction(q,"es"),wikiAction(q,"en")]);results=collect(fallback.flatMap(x=>x.status==="fulfilled"?x.value:[]));if(!results.length&&attempts.every(x=>x.status==="rejected")&&fallback.every(x=>x.status==="rejected"))return reply({error:"sources unavailable"},502);}
+ results.sort((a,b)=>vitruviaScore(q,b)-vitruviaScore(q,a));
  return rankedReply(env,q,results,"knowledge","Wikipedia ES/EN",body);
 }
