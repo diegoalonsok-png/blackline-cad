@@ -157,7 +157,29 @@ function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=
 function btn(txt,fn){const b=el('button','',txt);b.type='button';b.onclick=fn;return b}
 function link(txt,href){const a=el('a','',txt);a.href=href;return a}
 function words(x){return norm([x.name,x.en,x.id,x.cat,...(labels[x.cat]||[]),...x.formats,x.dimension,x.tags||'',planCategories.has(x.cat)?'plano planta arquitectura floor plan architecture':''].join(' '))}
-function matches(x,q){if(!q.trim())return true;const hay=words(x);return norm(q).trim().split(/\s+/).filter(Boolean).every(v=>{if(/^(puertas?|doors?)$/.test(v))return x.cat==='doors';if(/^(ventanas?|windows?)$/.test(v))return x.cat==='windows';return hay.includes(v)||lex.some(([a,b])=>(v===a||v===b)&&(hay.includes(a)||hay.includes(b)))})}
+// Lightweight inference of the offline-trained PyTorch ranker; no network or user data.
+const catalogueWeights=[.104895,.486480,.073053,.335572];
+const catalogueStop=new Set(['de','del','la','el','los','las','un','una','para','con','y','the','a','an','of','for','with','and','to','me','por','favor']);
+function catalogueQuery(q){
+ let v=norm(q).trim().replace(/^(?:busca(?:me|r)?|encontra(?:me|r)?|mostra(?:me|r)?|show me|find me|find)\s+/,'');
+ v=v.replace(/\b(?:habitacione?s?|cuartos?|bedrooms?)\b/g,'dormitorio').replace(/\b(?:banios?|banos)\b/g,'bano');
+ const nums={dos:'2',tres:'3',cuatro:'4',cinco:'5',seis:'6',ocho:'8',diez:'10',two:'2',three:'3',four:'4',five:'5',six:'6',eight:'8',ten:'10'};
+ return v.replace(/\b(dos|tres|cuatro|cinco|seis|ocho|diez|two|three|four|five|six|eight|ten)\b/g,m=>nums[m]).replace(/\b(?:personas|people|persons)\b/g,'').replace(/\s+/g,' ').trim();
+}
+function catalogueTokens(q){return catalogueQuery(q).match(/[\p{L}\p{N}]+/gu)?.filter(t=>!catalogueStop.has(t))||[]}
+function catalogueCoverage(tokens,text){
+ const words=catalogueTokens(text),set=new Set(words);
+ return tokens.length?tokens.filter(t=>set.has(t)||(!/^\d+$/.test(t)&&lex.some(([a,b])=>{const aa=norm(a),bb=norm(b);return (t===aa&&set.has(bb))||(t===bb&&set.has(aa))}))).length/tokens.length:0;
+}
+function catalogueScore(x,q,metadata){
+ const tokens=catalogueTokens(q);if(!tokens.length)return 0;
+ const title=(x.name||'')+' '+(x.en||''),phrase=tokens.join(' ');
+ const f=[catalogueTokens(title).join(' ').includes(phrase)?1:0,catalogueCoverage(tokens,title),catalogueCoverage(tokens,metadata),1];
+ return f.reduce((s,v,i)=>s+v*catalogueWeights[i],0);
+}
+function catalogueMatchToken(h,v){return /^\d+$/.test(v)?new RegExp('(?:^|[^0-9])'+v+'(?:$|[^0-9])').test(h):h.includes(v)}
+
+function matches(x,q){if(!q.trim())return true;const hay=catalogueQuery(words(x));return catalogueTokens(q).every(v=>{if(/^(puertas?|doors?)$/.test(v))return x.cat==='doors';if(/^(ventanas?|windows?)$/.test(v))return x.cat==='windows';return catalogueMatchToken(hay,v)||lex.some(([a,b])=>(v===a||v===b)&&(hay.includes(a)||hay.includes(b)))})}
 
 const rejectedPreviews=new Set(),previewGood=new Set();let previewRefresh;
 function rejectPreview(x){if(rejectedPreviews.has(x.id))return;rejectedPreviews.add(x.id);previewGood.delete(x.id);clearTimeout(previewRefresh);previewRefresh=setTimeout(render,150)}
@@ -171,7 +193,7 @@ function render(){
  const modes=$('libraryModes');modes.replaceChildren();for(const d of ['2D','3D']){const b=btn(T('Biblioteca ','Library ')+d+' · '+all.filter(x=>x.dimension===d&&eligiblePreview(x)&&!planCategories.has(x.cat)).length,()=>{dimension=d;category='all';$('dim').value=d;format='all';$('format').value='all';$('search').value='';page=0;render()});b.setAttribute('aria-pressed',String(d===dimension));modes.append(b)}
  const shortcuts=$('technicalShortcuts');shortcuts.replaceChildren();if(dimension==='2D'){const a=link(T('Plantas de arquitectura → Blackline Plans','Architectural plans → Blackline Plans'),'/plans/');shortcuts.append(a)}
  const allowedFormats=new Set(all.filter(x=>eligiblePreview(x)&&x.dimension===dimension&&(category==='all'?!planCategories.has(x.cat):inCategory(x,category))).flatMap(x=>x.formats));for(const o of $('format').options)o.hidden=o.value!=='all'&&!allowedFormats.has(o.value);if(format!=='all'&&!allowedFormats.has(format)){format='all';$('format').value='all'}
- const q=$('search').value;const blockScope=x=>category==='all'?!planCategories.has(x.cat):inCategory(x,category);const rows=all.filter(x=>eligiblePreview(x)&&blockScope(x)&&(dimension==='all'||x.dimension===dimension)&&(format==='all'||x.formats.includes(format))&&matches(x,q)).sort((a,b)=>(dimension==='3D'||category==='models3d')?Number(!/^khronos-/.test(a.id))-Number(!/^khronos-/.test(b.id))||Number(a.kind==='external3d')-Number(b.kind==='external3d')||Number(typeof b.build==='function')-Number(typeof a.build==='function'):0);
+ const q=$('search').value;const blockScope=x=>category==='all'?!planCategories.has(x.cat):inCategory(x,category);const rows=all.filter(x=>eligiblePreview(x)&&blockScope(x)&&(dimension==='all'||x.dimension===dimension)&&(format==='all'||x.formats.includes(format))&&matches(x,q)).sort((a,b)=>(q.trim()?catalogueScore(b,q,words(b))-catalogueScore(a,q,words(a)):0)||((dimension==='3D'||category==='models3d')?Number(!/^khronos-/.test(a.id))-Number(!/^khronos-/.test(b.id))||Number(a.kind==='external3d')-Number(b.kind==='external3d')||Number(typeof b.build==='function')-Number(typeof a.build==='function'):0));
  const cats=$('cats');cats.replaceChildren();for(const [k,label] of Object.entries(labels)){if(['models3d','doors3d','windows3d'].includes(k)||(categoryDimension(k)!=='all'&&categoryDimension(k)!==dimension)||(planCategories.has(k)&&category!==k))continue;const n=all.filter(x=>eligiblePreview(x)&&(k==='all'?!planCategories.has(x.cat):inCategory(x,k))&&x.dimension===dimension).length;if(k!=='all'&&!n&&category!==k)continue;const b=btn(label[lang==='es'?0:1]+' · '+n,()=>chooseCategory(k));b.setAttribute('aria-pressed',String(category===k));cats.append(b)}
  $('count').textContent=rows.length.toLocaleString(lang)+' '+T('recursos','resources');$('errors').textContent=failed.length?T('Colecciones no disponibles: ','Unavailable collections: ')+failed.join(', '):'';
  const pages=Math.max(1,Math.ceil(rows.length/size));page=Math.min(page,pages-1);$('grid').replaceChildren(...rows.slice(page*size,page*size+size).map(card));
