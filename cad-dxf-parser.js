@@ -114,7 +114,25 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
   if(type==='ELLIPSE'){const mx=get(11),my=get(21),rx=Math.hypot(mx,my);if(!(rx>0))return null;const s0=get(41,0),s1=get(42,Math.PI*2),c=P(get(10),get(20)),ry=rx*get(40,1),rot=Math.atan2(my,mx);
    if(Math.abs(s1-s0-Math.PI*2)<1e-6)return{type:'ellipse',c,rx,ry,rotation:rot};
    let sw=s1-s0;if(sw<=0)sw+=Math.PI*2;if(!Number.isFinite(sw)||sw<=0||sw>Math.PI*2+1e-6)throw Error('Elipse DXF inválida');const n=Math.max(8,Math.ceil(sw/(Math.PI/24)));return{type:'polyline',closed:false,pts:Array.from({length:n+1},(_,k)=>{const t=s0+sw*k/n,x=rx*Math.cos(t),y=ry*Math.sin(t);return P(c.x+x*Math.cos(rot)-y*Math.sin(rot),c.y+x*Math.sin(rot)+y*Math.cos(rot))})}}
-  if(type==='SPLINE'){const fit=[],ctl=[];let lx=null,lc=0;for(const [c,v]of record){if(c===10||c===11){lx=Number(v);lc=c}else if((c===20&&lc===10)||(c===21&&lc===11)){(lc===11?fit:ctl).push(P(lx,Number(v)))}}const pts=fit.length>=2?fit:ctl;return pts.length>=2?{type:'polyline',pts,closed:Boolean(get(70)&1)}:null}
+  if(type==='SPLINE'){const fit=[],ctl=[],knots=[],weights=[];let lx=null,lc=0;for(const [c,v]of record){if(c===10||c===11){lx=Number(v);lc=c}else if((c===20&&lc===10)||(c===21&&lc===11)){(lc===11?fit:ctl).push(P(lx,Number(v)))}else if(c===40)knots.push(Number(v));else if(c===41)weights.push(Number(v))}
+   // Curva NURBS evaluada (de Boor) cuando hay nudos válidos; si no, puntos de ajuste o de control como antes.
+   const deg=Math.round(get(71,3)),n=ctl.length;let pts=null;
+   if(n>deg&&deg>=1&&knots.length===n+deg+1&&knots.every(Number.isFinite)&&ctl.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y))){
+    const w=weights.length===n&&weights.every(x=>Number.isFinite(x)&&x>0)?weights:ctl.map(()=>1);
+    const a=knots[deg],b=knots[n],steps=Math.min(2000,Math.max(16,n*12));
+    if(b>a){pts=[];for(let k=0;k<=steps;k++){const t=k===steps?b:a+(b-a)*k/steps;let s0=deg;while(s0<n-1&&t>=knots[s0+1])s0++;
+     const d=[];for(let j=0;j<=deg;j++){const q=ctl[s0-deg+j],ww=w[s0-deg+j];d.push([q.x*ww,q.y*ww,ww])}
+     for(let r=1;r<=deg;r++)for(let j=deg;j>=r;j--){const i=s0-deg+j,den=knots[i+deg-r+1]-knots[i],al=den?(t-knots[i])/den:0;for(let m=0;m<3;m++)d[j][m]=(1-al)*d[j-1][m]+al*d[j][m]}
+     const h=d[deg];if(h[2])pts.push(P(h[0]/h[2],h[1]/h[2]))}}
+   }
+   if((!pts||pts.length<2)&&fit.length>=3&&fit.length<=4000){// Solo puntos de ajuste: curva suave que pasa por ellos (Catmull-Rom centrípeta).
+    const F=fit,cl=Boolean(get(70)&1),q=[F[0]];const at=i=>cl?F[(i+F.length)%F.length]:F[Math.max(0,Math.min(F.length-1,i))];
+    const segs=cl?F.length:F.length-1;for(let i=0;i<segs;i++){const p0=at(i-1),p1=at(i),p2=at(i+1),p3=at(i+2);
+     const tj=(a,b)=>Math.pow(Math.hypot(b.x-a.x,b.y-a.y),.5)||1e-9;const t1=tj(p0,p1),t2=t1+tj(p1,p2),t3=t2+tj(p2,p3);
+     for(let k=1;k<=10;k++){const t=t1+(t2-t1)*k/10;const L=(A,B,ta,tb)=>{const u=(t-ta)/(tb-ta||1e-9);return{x:A.x+(B.x-A.x)*u,y:A.y+(B.y-A.y)*u}};
+      const A1=L(p0,p1,0,t1),A2=L(p1,p2,t1,t2),A3=L(p2,p3,t2,t3),B1=L(A1,A2,0,t2),B2=L(A2,A3,t1,t3),C=L(B1,B2,t1,t2);q.push(P(C.x,C.y))}}
+    if(q.every(v=>Number.isFinite(v.x)&&Number.isFinite(v.y)))pts=q}
+   if(!pts||pts.length<2)pts=fit.length>=2?fit:ctl;return pts.length>=2?{type:'polyline',pts,closed:Boolean(get(70)&1)}:null}
   if(type==='SOLID'||type==='TRACE'){const q=[P(get(10),get(20)),P(get(11),get(21)),P(get(13,get(12)),get(23,get(22))),P(get(12),get(22))];return{type:'hatch',pts:q,hatchStyle:'solid',width:.05}}
   if(type==='HATCH')return readHatch(record);
   return undefined;

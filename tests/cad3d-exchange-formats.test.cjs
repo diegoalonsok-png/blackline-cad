@@ -66,9 +66,11 @@ test('DXF 3D: 3DFACE entities, ACI colour and millimetre units',()=>{
  assert(near(bounds(techo).mx,[1,1,3]));assert.equal(piso.faces[0].length,3);
  assert.throws(()=>ctx.cad3dParseDXF3D('0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n0\nENDSEC\n0\nEOF','plano.dxf'),/no contiene caras 3D/);
 });
-test('FBX ASCII: export → import keeps objects, transforms (cm → m) and material colours',async()=>{
+test('FBX binario 7.4: export → import keeps objects, transforms (cm → m) and material colours',async()=>{
  const {ctx,got}=sandbox();const out=ctx.cad3dEncodeFBX(groups());
- await ctx.cad3dParseFBX(new TextEncoder().encode(out.content).buffer,'casa.fbx');
+ assert(out.content instanceof Uint8Array,'FBX debe ser binario');
+ assert.equal(new TextDecoder().decode(out.content.subarray(0,20)),'Kaydara FBX Binary  ');
+ await ctx.cad3dParseFBX(out.content.buffer.slice(out.content.byteOffset,out.content.byteOffset+out.content.byteLength),'casa.fbx');
  assert.equal(got.objects.length,3);checkRoundTrip(got.objects);
 });
 test('FBX binary 7.4 (3ds Max default): hierarchy, compressed arrays, units and colours',async()=>{

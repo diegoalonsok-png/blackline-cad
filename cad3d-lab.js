@@ -13469,26 +13469,54 @@ function cad3dEncode3DS(groups){
 }
 /* Standard FBX 7.4 ASCII (interchange format read by many 3D programs): one Model + Geometry per
    object, one Material per colour, Z up; coordinates in metres declared with UnitScaleFactor 100 (FBX counts centimetres). */
+/* FBX 7.4 binario: el formato que leen todos los programas 3D (algunos, como los de código abierto, rechazan el FBX de texto). */
+function cad3dFBXBinary(nodes){
+ const te=new TextEncoder(),chunks=[];let size=0;const put=u8=>{chunks.push(u8);size+=u8.length};
+ const u32=v=>{const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,v>>>0,true);return b};
+ function prop([t,v]){
+  if(t==='S'||t==='R'){const b=typeof v==='string'?te.encode(v):v;const o=new Uint8Array(5+b.length);o[0]=t.charCodeAt(0);new DataView(o.buffer).setUint32(1,b.length,true);o.set(b,5);return o}
+  if(t==='C'){return new Uint8Array([67,v?1:0])}
+  if(t==='I'){const o=new Uint8Array(5);o[0]=73;new DataView(o.buffer).setInt32(1,v,true);return o}
+  if(t==='L'){const o=new Uint8Array(9);o[0]=76;new DataView(o.buffer).setBigInt64(1,BigInt(v),true);return o}
+  if(t==='D'){const o=new Uint8Array(9);o[0]=68;new DataView(o.buffer).setFloat64(1,v,true);return o}
+  if(t==='d'||t==='i'){const w=t==='d'?8:4,o=new Uint8Array(13+v.length*w),dv=new DataView(o.buffer);o[0]=t.charCodeAt(0);dv.setUint32(1,v.length,true);dv.setUint32(5,0,true);dv.setUint32(9,v.length*w,true);
+   for(let k=0;k<v.length;k++)t==='d'?dv.setFloat64(13+k*8,v[k],true):dv.setInt32(13+k*4,v[k],true);return o}
+  throw Error('FBX: tipo '+t);
+ }
+ function node(n){
+  const name=te.encode(n.name),props=(n.props||[]).map(prop),plen=props.reduce((a,b)=>a+b.length,0),kids=n.children||[];
+  const headAt=chunks.length;put(new Uint8Array(13));put(name);props.forEach(put);
+  kids.forEach(node);if(kids.length||!props.length)put(new Uint8Array(13));
+  const h=new Uint8Array(13),dv=new DataView(h.buffer);dv.setUint32(0,size,true);dv.setUint32(4,props.length,true);dv.setUint32(8,plen,true);h[12]=name.length;chunks[headAt]=h;
+ }
+ put(te.encode('Kaydara FBX Binary  \0'));put(new Uint8Array([0x1a,0]));put(u32(7400));
+ nodes.forEach(node);put(new Uint8Array(13));
+ put(new Uint8Array([0xfa,0xbc,0xab,0x09,0xd0,0xc8,0xd4,0x66,0xb1,0x76,0xfb,0x83,0x1c,0xf7,0x26,0x7e]));put(new Uint8Array(4));
+ let pad=((size+15)&~15)-size;if(!pad)pad=16;put(new Uint8Array(pad));put(u32(7400));put(new Uint8Array(120));
+ put(new Uint8Array([0xf8,0x5a,0x8c,0x6a,0xde,0xf5,0xd9,0x7e,0xec,0xe9,0x0c,0xe3,0x75,0x8f,0x29,0x0b]));
+ const out=new Uint8Array(size);let at=0;for(const c of chunks){out.set(c,at);at+=c.length}return out;
+}
 function cad3dEncodeFBX(groups){
- const objs=cad3dSceneObjects(groups,false);let uid=1000000,faces=0;const mats=new Map(),L=[],C=[];
- const q=s=>'"'+String(s).replace(/"/g,"'")+'"';
+ const objs=cad3dSceneObjects(groups,false);let uid=1000000,faces=0;const mats=new Map(),O=[],C=[];
+ const N=(name,props,children)=>({name,props:props||[],children:children||[]}),S=v=>['S',String(v)],I=v=>['I',v|0],D=v=>['D',+v],L=v=>['L',v];
+ const P=(n,t1,t2,f,vals)=>N('P',[S(n),S(t1),S(t2),S(f),...vals]);
+ const nm=(n,c)=>String(n).replace(/[\0\x01]/g,' ')+'\0\x01'+c;
  for(const o of objs)for(const p of o.parts){const m=cad3dMatName(p.color,p.opacity);if(!mats.has(m))mats.set(m,{id:uid++,p});}
- L.push('; FBX 7.4.0 project file','; CAD2D3D export · metres','FBXHeaderExtension:  {','\tFBXHeaderVersion: 1003','\tFBXVersion: 7400','\tCreator: "CAD2D3D"','}',
-  'GlobalSettings:  {','\tVersion: 1000','\tProperties70:  {','\t\tP: "UpAxis", "int", "Integer", "",2','\t\tP: "UpAxisSign", "int", "Integer", "",1','\t\tP: "FrontAxis", "int", "Integer", "",1','\t\tP: "FrontAxisSign", "int", "Integer", "",-1','\t\tP: "CoordAxis", "int", "Integer", "",0','\t\tP: "CoordAxisSign", "int", "Integer", "",1','\t\tP: "UnitScaleFactor", "double", "Number", "",100','\t}','}','Objects:  {');
- for(const [m,{id,p}] of mats){const c=p.color.map(v=>(v/255).toFixed(4)).join(',');
-  L.push('\tMaterial: '+id+', '+q('Material::'+m)+', "" {','\t\tVersion: 102','\t\tShadingModel: "lambert"','\t\tProperties70:  {','\t\t\tP: "DiffuseColor", "Color", "", "A",'+c,'\t\t\tP: "Opacity", "double", "Number", "",'+(p.opacity??1).toFixed(3),'\t\t}','\t}');}
+ for(const [m,{id,p}] of mats)O.push(N('Material',[L(id),S(nm(m,'Material')),S('')],[N('Version',[I(102)]),N('ShadingModel',[S('lambert')]),N('MultiLayer',[I(0)]),N('Properties70',[],[
+  P('DiffuseColor','Color','','A',p.color.map(v=>D(v/255))),P('Opacity','double','Number','',[D(p.opacity??1)]),P('TransparencyFactor','double','Number','',[D(1-(p.opacity??1))])])]));
  for(const o of objs)for(const [pi,p] of o.parts.entries()){
   const gid=uid++,mid=uid++,name=o.name+(o.parts.length>1?'_'+pi:''),m=mats.get(cad3dMatName(p.color,p.opacity));
   const poly=[];for(let i=0;i<p.indices.length;i+=3)poly.push(p.indices[i],p.indices[i+1],-p.indices[i+2]-1);
-  L.push('\tGeometry: '+gid+', '+q('Geometry::'+name)+', "Mesh" {','\t\tVertices: *'+p.positions.length*3+' {','\t\t\ta: '+p.positions.map(v=>v.map(x=>+x.toFixed(6)).join(',')).join(','),'\t\t}',
-   '\t\tPolygonVertexIndex: *'+poly.length+' {','\t\t\ta: '+poly.join(','),'\t\t}','\t\tGeometryVersion: 124',
-   '\t\tLayerElementMaterial: 0 {','\t\t\tVersion: 101','\t\t\tName: ""','\t\t\tMappingInformationType: "AllSame"','\t\t\tReferenceInformationType: "IndexToDirect"','\t\t\tMaterials: *1 {','\t\t\t\ta: 0','\t\t\t}','\t\t}',
-   '\t\tLayer: 0 {','\t\t\tVersion: 100','\t\t\tLayerElement:  {','\t\t\t\tType: "LayerElementMaterial"','\t\t\t\tTypedIndex: 0','\t\t\t}','\t\t}','\t}',
-   '\tModel: '+mid+', '+q('Model::'+name)+', "Mesh" {','\t\tVersion: 232','\t\tProperties70:  {','\t\t\tP: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1','\t\t}','\t\tShading: T','\t\tCulling: "CullingOff"','\t}');
-  C.push('\tC: "OO",'+mid+',0','\tC: "OO",'+gid+','+mid,'\tC: "OO",'+m.id+','+mid);faces+=p.indices.length/3;
+  O.push(N('Geometry',[L(gid),S(nm(name,'Geometry')),S('Mesh')],[N('Vertices',[['d',p.positions.flat().map(x=>+x)]]),N('PolygonVertexIndex',[['i',poly]]),N('GeometryVersion',[I(124)]),
+   N('LayerElementMaterial',[I(0)],[N('Version',[I(101)]),N('Name',[S('')]),N('MappingInformationType',[S('AllSame')]),N('ReferenceInformationType',[S('IndexToDirect')]),N('Materials',[['i',[0]]])]),
+   N('Layer',[I(0)],[N('Version',[I(100)]),N('LayerElement',[],[N('Type',[S('LayerElementMaterial')]),N('TypedIndex',[I(0)])])])]));
+  O.push(N('Model',[L(mid),S(nm(name,'Model')),S('Mesh')],[N('Version',[I(232)]),N('Properties70',[],[P('Lcl Scaling','Lcl Scaling','','A',[D(1),D(1),D(1)])]),N('Shading',[['C',1]]),N('Culling',[S('CullingOff')])]));
+  C.push(N('C',[S('OO'),L(mid),L(0)]),N('C',[S('OO'),L(gid),L(mid)]),N('C',[S('OO'),L(m.id),L(mid)]));faces+=p.indices.length/3;
  }
- L.push('}','Connections:  {',...C,'}');
- return {content:L.join('\n')+'\n',objects:objs.reduce((t,o)=>t+o.parts.length,0),materials:mats.size,faces};
+ const header=N('FBXHeaderExtension',[],[N('FBXHeaderVersion',[I(1003)]),N('FBXVersion',[I(7400)]),N('Creator',[S('CAD2D3D')])]);
+ const settings=N('GlobalSettings',[],[N('Version',[I(1000)]),N('Properties70',[],[P('UpAxis','int','Integer','',[I(2)]),P('UpAxisSign','int','Integer','',[I(1)]),P('FrontAxis','int','Integer','',[I(1)]),P('FrontAxisSign','int','Integer','',[I(-1)]),P('CoordAxis','int','Integer','',[I(0)]),P('CoordAxisSign','int','Integer','',[I(1)]),P('UnitScaleFactor','double','Number','',[D(100)])])]);
+ const content=cad3dFBXBinary([header,N('Creator',[S('CAD2D3D')]),settings,N('Documents',[],[N('Count',[I(1)]),N('Document',[L(999999),S(''),S('Scene')],[N('RootNode',[L(0)])])]),N('Objects',[],O),N('Connections',[],C)]);
+ return {content,objects:objs.reduce((t,o)=>t+o.parts.length,0),materials:mats.size,faces};
 }
 /* glTF 2.0 text (.gltf) with the binary buffer embedded as base64. */
 function cad3dEncodeGLTFText(groups){
