@@ -28,7 +28,7 @@ h1{font-size:clamp(40px,6.5vw,72px);letter-spacing:-.055em;font-weight:700}
 button:focus-visible,a:focus-visible,input:not(#q):focus-visible{outline:2px solid var(--muted);outline-offset:3px}
 #status:empty,#correction:empty{display:none}
 body.has-results main{justify-content:flex-start;padding-top:24px;padding-bottom:24px}
-.footer-tools{display:flex;justify-content:center;padding-top:3px}
+.footer-tools{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;justify-content:flex-end;z-index:10}
 #paint{border:0;background:transparent;color:var(--muted);width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 #paint:hover{color:var(--fg)}
 #palette:not([hidden]){background:transparent}
