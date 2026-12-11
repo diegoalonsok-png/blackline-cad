@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Este guion se ejecuta dentro de Blender (GNU GPL) y por eso se distribuye bajo GPL-3.0-or-later,
+# separado del resto de CAD2D3D, que solo lo invoca como programa externo por línea de comandos.
+# Blender es una marca registrada de la Blender Foundation; CAD2D3D no está afiliado a ella.
 # CAD2D3D · render local con Blender (gratis). Recibe: escena.glb, estilo, cámara JSON, salida PNG.
 import bpy, sys, json, math, mathutils
 args = sys.argv[sys.argv.index('--') + 1:]
