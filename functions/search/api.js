@@ -36,7 +36,7 @@ async function rankedReply(env,q,results,scope,source,body){
  return reply({results:order.map(i=>({...results[i],...(body.learn===true?{features:features[i]}:{})})),scope,source,agent});
 }
 
-export async function onRequest({request,env}){
+export async function onRequest({request,env,quantum=false}){
  if(request.method!=="POST")return reply({error:"POST required"},405);
  if(request.headers.get("Origin")!==new URL(request.url).origin)return reply({error:"origin"},403);
  if(!request.headers.get("Content-Type")?.startsWith("application/json"))return reply({error:"content type"},415);
@@ -48,6 +48,7 @@ export async function onRequest({request,env}){
  const q=typeof body?.q==="string"?body.q.trim():"",cat=body?.category;
  if(!q||q.length>400||!cats.has(cat))return reply({error:"invalid query"},400);
  if(env.SEARCH_SEARXNG_URL||env.SEARCH_BRAVE_API_KEY)try{const results=env.SEARCH_SEARXNG_URL?await searx(env,q,cat,false):await brave(env,q);if(results.length)return rankedReply(env,q,results,"web",undefined,body)}catch{}
+ if(quantum)return reply({error:"protected provider unavailable"},503);
  // Public knowledge sources, not a full-web index. No browser redirect or client headers.
  const attempts=await Promise.allSettled([wiki(q,"es"),wiki(q,"en")]);
  if(attempts.every(x=>x.status==="rejected"))return reply({error:"sources unavailable"},502);
