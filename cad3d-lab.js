@@ -3494,7 +3494,7 @@ async function cad3dImportMeshFile(file){
  if(ext==='stl'){
   var unit=window.prompt('STL source units / Unidades del archivo STL: mm, cm, m, in, ft','mm');
   if(unit===null){text('STL import cancelled');return;}
-  return cad3dParseSTL(await file.arrayBuffer(),name,unit.trim().toLowerCase());
+  return cad3dParseSTL(await file.arrayBuffer(),name,(unit.trim().toLowerCase()||'mm'));
  }
  if(ext==='off')return cad3dParseOFF(await file.text(),name);
  if(ext==='ply')return cad3dParsePLY(await file.arrayBuffer(),name);
