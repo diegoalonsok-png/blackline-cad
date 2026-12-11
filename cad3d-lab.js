@@ -619,7 +619,11 @@ body:has(.app.bl-light) #cad3dLab .cad3dFileMenu button:not(:disabled):is(:hover
  margin:0 7px 0 2px!important;
  white-space:nowrap!important;
 }
-#cad3dLab .camera3DBar button.cad3dRenderSketchLaunch.cad3dRenderSketchLaunch.cad3dRenderSketchLaunch{display:none!important}
+#cad3dLab .head .cad3dRenderEntry{display:flex;align-items:center;gap:6px;flex:none;min-width:0}
+#cad3dLab .head button.cad3dRenderSketchLaunch{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:auto!important;height:30px!important;padding:0 12px!important;background:#28617b!important;color:#fff!important;border:1px solid #8bd2ed!important;border-radius:6px;font-weight:750;white-space:nowrap}
+#cad3dLab .head .cad3dRenderSketchLaunch svg{width:18px;height:18px;flex:none}
+#cad3dLab .head .cad3dRenderEntry select{max-width:min(220px,24vw);height:30px;background:#1b2731;color:#e6f3fa;border:1px solid #6b8c9d;border-radius:6px;padding:0 6px;font:12px system-ui}
+@media(max-width:650px){#cad3dLab .head .cad3dRenderEntry select{max-width:110px}#cad3dLab .head button.cad3dRenderSketchLaunch{padding:0 6px!important}#cad3dLab .head .cad3dRenderSketchLaunch svg{display:none}}
 #cad3dLab .camera3DBar button.cad3dRenderSketchLaunch,
 #cad3dLab .cad3dBar button.btn,
 #cad3dLab .cad3dProfileTools button.btn,
@@ -5877,7 +5881,14 @@ function cad3dInitSketchCapture(){
   el.addEventListener('change',cad3dSketchRequestRedraw);
  });
  var directSelect=panel.querySelector('[data-sketch-direct-mode]');
+ var quickRender=root.querySelector('.cad3dRenderModeQuick');
  cad3dExampleInit(panel);
+ if(quickRender){
+  const shortLabels={legacy:'Croquis / SketchUp',presentation:'Presentación · estudio','presentation-daylight':'Luz diurna','presentation-overcast':'Cielo cubierto','presentation-warm':'Luz cálida','presentation-blue':'Hora azul','presentation-interior':'Interior cálido'};
+  quickRender.replaceChildren(...Array.from(directSelect.options,o=>{const opt=document.createElement('option');opt.value=o.value;opt.textContent=shortLabels[o.value]||o.textContent;return opt;}));
+  quickRender.value=directSelect.value;
+  quickRender.addEventListener('change',function(){directSelect.value=this.value;if(panel.hidden){directControls();cad3dDirectCancel(panel);}else directSelect.dispatchEvent(new Event('change',{bubbles:true}));});
+ }
  function directControls(){
   var on=cad3dDirectMode(panel)!==null||cad3dPresentationMode(panel);
   panel.classList.toggle('cad3dDirectMode',on);
@@ -5885,6 +5896,7 @@ function cad3dInitSketchCapture(){
  }
  directControls();
  directSelect.addEventListener('change',function(){
+  if(quickRender)quickRender.value=this.value;
   directControls();
   cad3dDirectCancel(panel);
   // Re-capture on all engine changes: never feed a previous presentation capture to the RGB model.
@@ -5934,10 +5946,10 @@ function build(){
  if(root)return;
  root=document.createElement('section');root.id='cad3dLab';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-label','Blackline CAD 3D');
  root.innerHTML='<div class="head"><button type="button" class="btn" data-cad3d-file-menu aria-haspopup="menu" aria-expanded="false" title="Blackline CAD · File menu" aria-label="Blackline CAD3D File menu">'+ico('cube')+'</button><strong>BLACKLINE · CAD3D</strong><button type="button" class="btn" data-open-local title="Open… · Ctrl+O / Cmd+O · Abrir archivo local" aria-label="Open local file">'+ico('folder-open')+'</button><div class="stretch"></div>'+
- '<button type="button" class="btn cad3dPlanBarsBtn" data-plan-bars title="Mostrar las barras de herramientas 3D">Mostrar barras</button>'+'<button type="button" class="btn" data-max title="Maximizar o restaurar ventana 3D">□</button>'+
+ '<div class="cad3dRenderEntry"><select class="cad3dRenderModeQuick" aria-label="Modelo de render" title="Elegir modelo de render"><option value="legacy">Croquis</option></select><button type="button" class="btn cad3dRenderSketchLaunch" title="Renderizar la cámara actual" aria-label="Renderizar">'+ico('renderSketch')+'<span>RENDER</span></button></div><button type="button" class="btn cad3dPlanBarsBtn" data-plan-bars title="Mostrar las barras de herramientas 3D">Mostrar barras</button>'+'<button type="button" class="btn" data-max title="Maximizar o restaurar ventana 3D">□</button>'+
  '<button type="button" class="btn" data-close title="Cerrar 3D">×</button></div>'+
  cad3dCommandRibbon()+cad3dBasicBars()+cad3dIndependentBars()+cad3dCompact3DBar()+
- '<div class="camera3DBar" role="toolbar" aria-label="Cámaras 3D"><button type="button" class="btn cad3dBlenderLaunch" hidden title="Render con Blender instalado en esta computadora (gratis)">Render Blender</button><button type="button" class="btn cad3dRenderSketchLaunch" title="Render IA desde la imagen de cámara" aria-label="Render artístico">'+ico('renderSketch')+'<span>Render artístico</span></button><strong>CÁMARAS · CAMERA</strong><button type="button" class="btn" data-camera-restore title="Corregir perspectiva y reducir distorsión óptica sin cambiar el modelo">Restaurar perspectiva</button><button type="button" class="btn" data-camera-create title="Guardar la cámara actual">＋ Crear cámara</button><select class="camera3DList" aria-label="Cámaras guardadas"><option value="">Seleccionar cámara…</option></select><button type="button" class="btn" data-camera-back title="Retroceder por el recorrido">◀ Atrás</button><button type="button" class="btn" data-camera-forward title="Avanzar por el recorrido">Adelante ▶</button></div>'+cad3dSketchRenderMarkup()+
+ '<div class="camera3DBar" role="toolbar" aria-label="Cámaras 3D"><button type="button" class="btn cad3dBlenderLaunch" hidden title="Render con Blender instalado en esta computadora (gratis)">Render Blender</button><strong>CÁMARAS · CAMERA</strong><button type="button" class="btn" data-camera-restore title="Corregir perspectiva y reducir distorsión óptica sin cambiar el modelo">Restaurar perspectiva</button><button type="button" class="btn" data-camera-create title="Guardar la cámara actual">＋ Crear cámara</button><select class="camera3DList" aria-label="Cámaras guardadas"><option value="">Seleccionar cámara…</option></select><button type="button" class="btn" data-camera-back title="Retroceder por el recorrido">◀ Atrás</button><button type="button" class="btn" data-camera-forward title="Avanzar por el recorrido">Adelante ▶</button></div>'+cad3dSketchRenderMarkup()+
 
  '<div class="cad3dModelTools" role="toolbar" aria-label="3D solid modeling" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 12px;border-bottom:1px solid #354552;background:#16232d">'+
  '<strong style="font-size:11px;margin-right:5px;color:#aabecb">3D MODEL</strong>'+
