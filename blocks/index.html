@@ -127,6 +127,7 @@ async function load(){
  }else failed.push("Native CAD");
  add(dk.filter(x=>safeId(x.id)&&validDim(x.w)&&validDim(x.d)).map(x=>({id:x.id,name:x.name,cat:blockCategory({id:x.id,name:x.name,cat:x.c}),w:x.w,d:x.d,kind:'dk',file:'/assets/blackline-dk-demand-v1/'+x.file,preview:'/assets/blackline-dk-demand-v1/'+x.id+'.svg',primitives:x.primitives})));
  const sources=[
+ ['Curated CC0 blocks',async()=>{const d=await json('/assets/curated-cad-blocks/v1/index.json');const p='/assets/curated-cad-blocks/v1/';return d.filter(x=>/^cc0-fp-[a-z0-9-]+$/.test(x.id)&&x.dimension==='2D'&&x.kind==='file'&&x.license==='CC0 1.0'&&['sofas','vehicle','land'].includes(x.cat)&&x.preview===p+x.id+'.svg'&&x.files?.DXF===p+x.id+'.dxf').map(x=>({...x,formats:['DXF']}))}],
 
 
  ['Poly Haven · CC0',polyCatalogue],

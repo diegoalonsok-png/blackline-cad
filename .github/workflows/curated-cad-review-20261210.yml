@@ -1,0 +1,29 @@
+name: Curated CAD candidate review
+on:
+  pull_request:
+    paths:
+      - 'scripts/curated-cad-candidates-20261210.json'
+      - 'scripts/stage-curated-cad-20261210.py'
+      - 'scripts/verify-curated-blocks-20261210.py'
+      - 'assets/curated-cad-blocks/**'
+      - '.github/workflows/curated-cad-review-20261210.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4 ezdxf matplotlib Pillow
+      - run: python scripts/verify-curated-blocks-20261210.py
+      - run: python scripts/stage-curated-cad-20261210.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: curated-cad-review
+          path: review-cad-20261210/
+          if-no-files-found: error
