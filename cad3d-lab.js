@@ -13783,6 +13783,41 @@ function cad3dPlanBimFrom2D(data,options={}){
   else if(tag.class==='Beam'){if(h>height)throw Error('Beam depth exceeds storey height '+e.id);out.push({...common,type:'box',bimClass:'Beam',name:'Beam',z:z+height-h});beams++;}
   else{out.push({...common,type:'slab',slabKind:tag.class==='Roof'?'roof':'floor',pitch:0,z:tag.class==='Roof'?z+height:z-h});slabs++;}
  }
+ let detectedWalls=0;
+ // Plano de líneas sin muros nativos: detectar muros por pares de líneas paralelas (capas de muros).
+ if(options.detectWalls&&!groups.size){
+  const wallLayer=/mur|wall|pared|tabique|parede|mauer|mampost/i,src=entities.filter(e=>e.type==='line'||e.type==='polyline');
+  let pool=src.filter(e=>wallLayer.test(String(e.layer||'')));if(!pool.length)pool=src;
+  const segs=[];
+  const add=(a,b)=>{if(!pt(a)||!pt(b))return;const dx=(b.x-a.x)*k,dy=(b.y-a.y)*k,len=Math.hypot(dx,dy);if(len<.05)return;segs.push({a:{x:a.x*k,y:a.y*k},len,ux:dx/len,uy:dy/len,used:[]});};
+  for(const e of pool){if(segs.length>4000)break;if(e.type==='line')add(e.a,e.b);else if(Array.isArray(e.pts)){for(let i=0;i+1<e.pts.length;i++)add(e.pts[i],e.pts[i+1]);if(e.closed&&e.pts.length>2)add(e.pts[e.pts.length-1],e.pts[0]);}}
+  const pairs=[];
+  for(let i=0;i<segs.length;i++)for(let j=i+1;j<segs.length;j++){
+   const A=segs[i],B=segs[j];if(Math.abs(A.ux*B.uy-A.uy*B.ux)>.01)continue;
+   const t=p=>(p.x-A.a.x)*A.ux+(p.y-A.a.y)*A.uy,bx=B.a.x+B.ux*B.len,by=B.a.y+B.uy*B.len;
+   const off=(B.a.x-A.a.x)*-A.uy+(B.a.y-A.a.y)*A.ux,dist=Math.abs(off);if(dist<.05||dist>.6)continue;
+   const t1=t(B.a),t2=t({x:bx,y:by}),lo=Math.max(0,Math.min(t1,t2)),hi=Math.min(A.len,Math.max(t1,t2));
+   if(hi-lo<Math.max(.15,dist*.8))continue;
+   pairs.push({A,B,dist,off,lo,hi,bmin:Math.min(t1,t2),bmax:Math.max(t1,t2)});
+  }
+  pairs.sort((p,q)=>p.dist-q.dist||(q.hi-q.lo)-(p.hi-p.lo));
+  const free=(lo,hi,used)=>{let parts=[[lo,hi]];for(const [u0,u1] of used)parts=parts.flatMap(([a,b])=>u1<=a||u0>=b?[[a,b]]:[[a,Math.min(b,u0)],[Math.max(a,u1),b]].filter(([x,y])=>y-x>1e-6));return parts.sort((x,y)=>(y[1]-y[0])-(x[1]-x[0]))[0];};
+  for(const P of pairs){
+   if(detectedWalls>=600)break;
+   const dir=P.A.ux*P.B.ux+P.A.uy*P.B.uy>0?1:-1,toB=v=>{const x=P.A.a.x+P.A.ux*v,y=P.A.a.y+P.A.uy*v;return (x-P.B.a.x)*P.B.ux+(y-P.B.a.y)*P.B.uy;};
+   const usedB=P.B.used.map(([a,b])=>{const ta=P.A.len*0,x=[a,b].map(v=>{const px=P.B.a.x+P.B.ux*v,py=P.B.a.y+P.B.uy*v;return (px-P.A.a.x)*P.A.ux+(py-P.A.a.y)*P.A.uy;});return [Math.min(...x),Math.max(...x)];});
+   const piece=free(P.lo,P.hi,P.A.used.concat(usedB));if(!piece||piece[1]-piece[0]<Math.max(.15,P.dist*.8))continue;
+   let [lo,hi]=piece;
+   // Esquinas: estirar hasta el extremo del segmento más largo (como máximo un espesor).
+   const ext0=Math.min(P.dist,Math.max(lo-Math.min(0,P.bmin),0)),ext1=Math.min(P.dist,Math.max(Math.max(P.A.len,P.bmax)-hi,0));
+   const fullLo=lo===P.lo,fullHi=hi===P.hi;
+   P.A.used.push([lo,hi]);{const b0=toB(lo),b1=toB(hi);P.B.used.push([Math.min(b0,b1),Math.max(b0,b1)]);}
+   if(fullLo)lo-=ext0;if(fullHi)hi+=ext1;
+   const mid=(lo+hi)/2,nx=-P.A.uy,ny=P.A.ux,cx=P.A.a.x+P.A.ux*mid+nx*P.off/2,cy=P.A.a.y+P.A.uy*mid+ny*P.off/2;
+   out.push({type:'wall',name:'Muro',x:cx,y:cy,z,w:hi-lo,d:P.dist,h:height,rot:Math.atan2(P.A.uy,P.A.ux)*180/Math.PI,openings:[],bimSource2D:sourceKey('wall-detected',detectedWalls)});
+   detectedWalls++;
+  }
+ }
  const walls=out.filter(r=>r.type==='wall');let autoSlabs=0,finishes=0;
  if((options.autoMaterials||options.autoSlabs)&&walls.length){
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
@@ -13801,8 +13836,8 @@ function cad3dPlanBimFrom2D(data,options={}){
    const W=x1-x0,D=y1-y0,cx=(x0+x1)/2,cy=(y0+y1)/2;
    if(W>=.3&&D>=.3&&W<=1000&&D<=1000){
     out.push({type:'slab',name:'Losa de piso',slabKind:'floor',x:cx,y:cy,w:W,d:D,h:slabH,z:z-slabH,rot:0,pitch:0,openings:[],ifcMaterial:'Hormigón armado'});
-    out.push({type:'slab',name:'Losa de cubierta',slabKind:'roof',x:cx,y:cy,w:W,d:D,h:slabH,z:z+height,rot:0,pitch:0,openings:[],ifcMaterial:'Hormigón armado con membrana'});
-    autoSlabs=2;slabs+=2;
+    if(!options.detectWalls)out.push({type:'slab',name:'Losa de cubierta',slabKind:'roof',x:cx,y:cy,w:W,d:D,h:slabH,z:z+height,rot:0,pitch:0,openings:[],ifcMaterial:'Hormigón armado con membrana'});
+    autoSlabs=options.detectWalls?1:2;slabs+=autoSlabs;
     const plan=entities.find(e=>e.arqPlan?.rooms&&e.arqPlan.origin&&e.arqPlan.unit===data.unit)?.arqPlan;
     const wet=/bath|toil|kitchen|laundry|suite/,names={bedroom:'Dormitorio',bed:'Dormitorio',suite:'Suite',bath:'Baño',bathroom:'Baño',toilette:'Toilette',toil:'Toilette',living:'Living',dining:'Comedor',kitchen:'Cocina',circulation:'Circulación',hall:'Hall',corridor:'Pasillo',laundry:'Lavadero',office:'Estudio',garage:'Cochera',terrace:'Terraza'};
     for(const room of plan?.rooms||[]){
@@ -13817,8 +13852,8 @@ function cad3dPlanBimFrom2D(data,options={}){
  if(levels.size>1)throw Error('Multiple BIM levels: convert one storey at a time');
  const level=cad3dBimLevelValue([...levels][0]||options.level||'Ground floor',z);
  for(const r of out){if(![r.x,r.y,r.z].every(v=>Number.isFinite(v)&&Math.abs(v)<=10000))throw Error('Model position out of range');r.bimLevel={...level};}
- if(!groups.size&&!slabs&&!columns&&!beams)throw Error('No native BIM walls or tagged slabs/columns/beams; use CAD2D reference or native WALL tools first');
- return {records:out,stats:{walls:groups.size,openings,slabs,polygonSlabs,columns,beams,interiors,ignoredBlocks,assumedWallHeights,assumedOpeningHeights,autoSlabs,finishes},issues};
+ if(!groups.size&&!detectedWalls&&!slabs&&!columns&&!beams)throw Error('No native BIM walls or tagged slabs/columns/beams; use CAD2D reference or native WALL tools first');
+ return {records:out,stats:{walls:groups.size+detectedWalls,detectedWalls,openings,slabs,polygonSlabs,columns,beams,interiors,ignoredBlocks,assumedWallHeights,assumedOpeningHeights,autoSlabs,finishes},issues};
 }
 function cad3dReferenceFromCAD2D(data,elevation=0){
  const factor={mm:.001,cm:.01,m:1,in:.0254,ft:.3048}[data?.unit];
@@ -13853,23 +13888,33 @@ function cad3dSpacesFromCAD2D(){
  for(const sp of out)sp.name=sp.name.n&&count[sp.name.base]>1?sp.name.base+' '+sp.name.n:sp.name.base;
  return out.slice(0,500);
 }
-function buildBimFromOpenCAD2D(){
+function buildBimFromOpenCAD2D(auto){
  const core=window.CAD2D_CORE;if(!core?.state||core.blockEdit?.())return text('Open a CAD2D model outside the block editor');
  if(!editableRecord({layerId:currentLayer}))return text('Current 3D layer is not editable');
- const input=window.prompt('Build 3D BIM from visible CAD2D geometry. Wall height; floor elevation; slab thickness (metres). Defaults apply only where metadata is absent.','2.8; 0; 0.20');if(input===null)return;
+ const input=auto?'2.8; 0; 0.20':window.prompt('Build 3D BIM from visible CAD2D geometry. Wall height; floor elevation; slab thickness (metres). Defaults apply only where metadata is absent.','2.8; 0; 0.20');if(input===null)return;
  try{
   const values=input.split(';').map(v=>v.trim()===''?NaN:Number(v.trim().replace(',','.')));if(values.length!==3||values.some(v=>!Number.isFinite(v)))throw Error('Enter three valid dimensions');
-  const result=cad3dPlanBimFrom2D(core.state,{height:values[0],elevation:values[1],slabThickness:values[2],autoSlabs:true,autoMaterials:true});
+  const result=cad3dPlanBimFrom2D(core.state,{height:values[0],elevation:values[1],slabThickness:values[2],autoSlabs:true,autoMaterials:true,detectWalls:!!auto});
   const bridge=window.BlacklineCAD3DBridge;if(typeof bridge?.snapshot!=='function')throw Error('CAD2D reference bridge unavailable');
   const plan=cad3dReferenceFromCAD2D(bridge.snapshot(),values[1]);
   if(records.length+result.records.length>1000)throw Error('3D model limit reached');
   const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slab/roof pieces ('+st.polygonSlabs+' orthogonal profiles) · '+st.columns+' columns · '+st.beams+' beams. Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.interiors+' schematic interior objects · '+st.ignoredBlocks+' unrecognized blocks not converted. '+result.issues.length+' unsupported tagged profiles. Load the scaled reference at the selected elevation and append to current 3D model? Existing objects and 2D drawing remain unchanged. The previous 3D reference is replaced; Ctrl+Z restores it.';
-  if(!window.confirm(summary))return;
+  if(!auto&&!window.confirm(summary))return;
+  // Vista 3D del plano: reemplaza la vista anterior generada desde el 2D, nunca lo dibujado a mano.
+  if(auto){const old=new Set(records.filter(r=>r.cad3dFrom2DView).map(r=>r.id));if(old.size)records=records.filter(r=>!old.has(r.id));result.records.forEach(sp=>sp.cad3dFrom2DView=true);}
   cad3dLastBimImport={elevation:values[1],height:values[0]};
   cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);importSequence++;underlay=plan;drawUnderlay();selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns, '+st.beams+' beams, '+st.interiors+' interior objects · Ctrl+Z undo');
  }catch(e){text('BIM 2D → 3D: '+(e.message||e));}
 }
 
+/* Ver el plano 2D en 3D con un estilo visual (desde la barra del 2D). */
+async function cad3dViewFrom2D(style){
+ await open();
+ for(let i=0;i<60&&!T;i++)await new Promise(r=>setTimeout(r,100));
+ buildBimFromOpenCAD2D(true);
+ if(style&&Object.prototype.hasOwnProperty.call(CAD3D_VISUAL_STYLES,style))setVisualStyle(style);
+ setViewPreset('perspective');fit3DModel();
+}
 function useOpenCAD2D(){
  var bridge=window.BlacklineCAD3DBridge;
  if(!bridge||typeof bridge.snapshot!=='function')return text('Puente con CAD2D no disponible: recargá la página');
@@ -14219,7 +14264,7 @@ window.addEventListener('keydown',function(ev){
  }
 },true);
 
-window.BlacklineCAD3D=Object.freeze({open:open,close:close,refreshSections:function(){return cad3dSectionsRefresh(false);},get enabled(){return !!root&&!root.hidden;},get experimental(){return true;}});
+window.BlacklineCAD3D=Object.freeze({open:open,close:close,viewFrom2D:cad3dViewFrom2D,refreshSections:function(){return cad3dSectionsRefresh(false);},get enabled(){return !!root&&!root.hidden;},get experimental(){return true;}});
 /* Only install a launcher. Three.js is not requested until the explicit user click. */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch,{once:true});else launch();
 })();

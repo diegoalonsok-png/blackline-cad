@@ -66,6 +66,19 @@
   }
   if(!guideDialog.open){if(typeof guideDialog.showModal==='function')guideDialog.showModal();else CORE.toast('Voice Guide dialog is unavailable in this browser');}
  }
+ // Ver el dibujo 2D en 3D con un estilo visual elegido.
+ function openView3D(){
+  const btn=document.querySelector('#cadQuickBar [data-qb="view3d"]');let m=document.getElementById('cadView3DMenu');
+  if(m){m.remove();return}
+  m=document.createElement('div');m.id='cadView3DMenu';m.setAttribute('role','menu');
+  m.innerHTML='<strong>VER EN 3D</strong>'+[['wire3d','Alámbrico'],['shaded-edges','Sólido'],['realistic','Colores y materiales'],['model-sun','Maqueta con sol']].map(([k,t])=>`<button type="button" role="menuitem" data-style="${k}">${t}</button>`).join('');
+  Object.assign(m.style,{position:'fixed',zIndex:'200',display:'grid',gap:'3px',padding:'8px',minWidth:'190px',background:'#1d2a35',color:'#eef5fa',border:'1px solid #7993a7',borderRadius:'10px',boxShadow:'0 10px 25px #0009',font:'13px Inter,Arial,sans-serif'});
+  document.body.append(m);const r=btn.getBoundingClientRect();m.style.left=Math.max(4,Math.min(r.left,innerWidth-m.offsetWidth-4))+'px';m.style.top=Math.max(4,r.top-m.offsetHeight-8)+'px';
+  m.querySelectorAll('button').forEach(b=>{Object.assign(b.style,{all:'unset',cursor:'pointer',padding:'8px 10px',borderRadius:'6px'});b.onmouseenter=()=>b.style.background='#3b566c';b.onmouseleave=()=>b.style.background='';
+   b.onclick=async()=>{m.remove();try{if(!window.BlacklineCAD3D)document.getElementById('cad3dOpen')?.click();for(let i=0;i<100&&!window.BlacklineCAD3D?.viewFrom2D;i++)await new Promise(r=>setTimeout(r,100));
+    if(!window.BlacklineCAD3D?.viewFrom2D)return CORE.toast('El módulo 3D no está disponible');await window.BlacklineCAD3D.viewFrom2D(b.dataset.style)}catch(e){CORE.toast(String(e?.message||e))}}});
+  setTimeout(()=>document.addEventListener('pointerdown',function off(e){if(!m.contains(e.target)&&e.target.closest('[data-qb="view3d"]')!==btn){m.remove()}document.removeEventListener('pointerdown',off,true)},true),0);
+ }
  const items=[
   ['zoomIn','Zoom +','<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M10 7v6M7 10h6"/>',click('zoomIn')],
   ['zoomOut','Zoom −','<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6"/>',click('zoomOut')],
@@ -79,6 +92,7 @@
   ['dimension','Cota / Dimension · DIM','<path d="M4 5v14M20 5v14M4 12h16m-13-3-3 3 3 3m10-6 3 3-3 3"/>',run('DIM')],
   ['hatch','Hatch · H (patterns & gradient)','<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 10 10 3.5M3.5 16.5 16.5 3.5M7 20.5 20.5 7M13.5 20.5l7-7"/>',run('HATCH')],
   ['blocks','Blocks · gallery','<rect x="3" y="3" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1"/>',()=>{if(window.CAD2D_SIMPLE_WORKSPACE?.active())return window.CAD2D_ARQ?.openGallery?.();const b=document.querySelector('[data-tool="blockgallery"]');if(b)b.click();else window.CAD2D_ARQ?.openGallery?.()}],
+  ['view3d','Ver en 3D · estilos visuales','<path d="M12 2 21 7v10l-9 5-9-5V7Z"/><path d="m3 7 9 5 9-5M12 12v10"/>',openView3D],
   ['pdf','Plot / PDF · Ctrl+P','<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><text x="7.3" y="17" font-size="5.4" font-weight="700" font-family="Arial" fill="currentColor" stroke="none">PDF</text>',run('PLOT')],
   null,
   ['simple','Simple / full workspace · Ctrl+0 / Cmd+0','<path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><path d="M9 12h6"/>',()=>window.CAD2D_SIMPLE_WORKSPACE?.toggle()],
