@@ -10,7 +10,8 @@
     "/assets/3d-object-library/v1/*",
     "/assets/render-ai/v1/*",
     "/blocks/polyhaven",
-    "/search/api"
+    "/search/api",
+    "/search/quantum-api"
   ],
   "exclude": []
 }
