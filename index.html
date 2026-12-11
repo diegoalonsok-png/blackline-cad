@@ -9519,7 +9519,7 @@ async function cadInsertDxfPlan(url,label,opts={}){
  };
  cadPendingPlanCancel=cleanup;document.addEventListener('keydown',onKey,true);
  let parsed,text;
- try{const r=await fetch(url,{signal:planController.signal});if(!r.ok)throw Error('HTTP '+r.status);if(!valid()){cleanup();return false}text=await cadDxfDecode(await r.arrayBuffer());if(!valid()){cleanup();return false}parsed=await cadParseDXFWorker(text,readDimensionStyle(),planController.signal)}
+ try{if(typeof opts.text==='string')text=opts.text;else{const r=await fetch(url,{signal:planController.signal});if(!r.ok)throw Error('HTTP '+r.status);if(!valid()){cleanup();return false}text=await cadDxfDecode(await r.arrayBuffer())}if(!valid()){cleanup();return false}parsed=await cadParseDXFWorker(text,readDimensionStyle(),planController.signal)}
  catch(e){const report=valid();cleanup();if(report)toast('No se pudo cargar el plano: '+e.message);return false}
  if(!valid()){cleanup();return false}
  const fromUnit={1:'in',2:'ft',3:'mi',4:'mm',5:'cm',6:'m',7:'km',10:'yd'}[parsed.unitCode]||'m',k=U[fromUnit]/U[state.unit];
@@ -9598,6 +9598,63 @@ async function cadInsertDxfPlan(url,label,opts={}){
  return true;
 }
 window.cadInsertDxfPlan=cadInsertDxfPlan;
+// Blackline Blocks → CAD2D3D. A block dragged from /blocks/ (or sent with its "Insert in CAD" button)
+// enters the 2D drawing as one block on layer 0, or the 3D model as editable objects. Same origin only.
+(function(){
+ const MIME='application/x-blackline-block',ch='BroadcastChannel' in window?new BroadcastChannel('blackline-block-transfer'):null;
+ const tab=Math.random().toString(36).slice(2),pending=new Map();let latest={tab,t:Date.now()};
+ const say=m=>{try{ch?.postMessage(m)}catch(e){}};
+ const valid=p=>!!p&&p.v===1&&typeof p.id==='string'&&/^[a-z0-9_-]{1,100}$/i.test(p.id)&&(p.dim==='2D'||p.dim==='3D')&&['dxf','obj','glb','glbparts'].includes(p.fmt)&&typeof p.name==='string';
+ const request=id=>new Promise((ok,fail)=>{
+  if(!ch)return fail(Error('Este navegador no permite pasar bloques entre pestañas'));
+  const token=tab+'-'+Math.random().toString(36).slice(2),timer=setTimeout(()=>{pending.delete(token);fail(Error('Blackline Blocks no respondió: dejá abierta su pestaña e intentá de nuevo'))},20000);
+  pending.set(token,{ok:p=>{clearTimeout(timer);pending.delete(token);ok(p)},fail:e=>{clearTimeout(timer);pending.delete(token);fail(e)}});say({type:'request',id,token});
+ });
+ const open3D=async()=>{
+  if(window.BlacklineCAD3D?.enabled)return;
+  window.BlacklineCAD3DLoad?.();
+  for(let i=0;i<150&&typeof window.BlacklineCAD3D?.open!=='function';i++)await new Promise(r=>setTimeout(r,100));
+  if(typeof window.BlacklineCAD3D?.open!=='function')throw Error('La vista 3D no terminó de cargar');
+  await window.BlacklineCAD3D.open();
+ };
+ async function insert(p,ev){
+  if(!valid(p))throw Error('Bloque inválido');
+  if(p.dim==='3D'){await open3D();if(typeof window.BlacklineCAD3D?.insertLibraryBlock!=='function')throw Error('Recargá CAD2D3D para insertar modelos 3D');return window.BlacklineCAD3D.insertLibraryBlock(p,ev)}
+  if(window.BlacklineCAD3D?.enabled)throw Error('Es un bloque 2D: soltalo en la vista 2D (cerrá la vista 3D)');
+  if(p.fmt!=='dxf'||typeof p.text!=='string'||p.text.length>40e6)throw Error('Bloque 2D inválido');
+  let base=null;
+  if(ev){const r=canvas.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)throw Error('Soltalo sobre el área de dibujo');
+   const raw=world(P(ev.clientX-r.left,ev.clientY-r.top));base=(typeof snapPoint==='function'?snapPoint(raw):null)||raw;
+   const k=U.m/(U[state.unit]||U.m);if(!p.plan&&p.w>0&&p.d>0)base=P(base.x-p.w*k/2,base.y-p.d*k/2);}
+  // DXF text goes in directly: the site's connect-src policy does not allow fetching blob: URLs.
+  return cadInsertDxfPlan(null,p.name,base?{asBlock:!p.plan,base,text:p.text}:{asBlock:!p.plan,text:p.text});
+ }
+ async function receive(msg,ev){
+  try{let p=valid(msg.payload)?msg.payload:null;if(!p){toast('Preparando '+String(msg.name||'bloque').slice(0,80)+'…');p=await request(msg.id)}await insert(p,ev)}
+  catch(e){toast(String(e?.message||e))}
+ }
+ if(ch){
+  ch.onmessage=ev=>{const m=ev.data;if(!m||typeof m!=='object')return;
+   if(m.type==='ping'){say({type:'hello',tab});return}
+   if(m.type==='focus'&&typeof m.tab==='string'&&Number.isFinite(m.t)){if(m.t>=latest.t)latest={tab:m.tab,t:m.t};return}
+   if((m.type==='payload'||m.type==='error')&&pending.has(m.token)){const job=pending.get(m.token);if(m.type==='payload')job.ok(m.payload);else job.fail(Error(String(m.message||'Error')));return}
+   // Only the CAD tab used most recently takes a block sent with the button.
+   if(m.type==='insert'&&latest.tab===tab&&valid(m.payload)){receive({payload:m.payload},null);toast(m.payload.name+' · listo para ubicar')}
+  };
+  const focused=()=>{latest={tab,t:Date.now()};say({type:'focus',tab,t:latest.t})};
+  addEventListener('focus',focused);document.addEventListener('visibilitychange',()=>{if(!document.hidden)focused()});focused();say({type:'hello',tab});
+ }
+ const carries=ev=>[...(ev.dataTransfer?.types||[])].includes(MIME);
+ document.addEventListener('dragover',ev=>{if(carries(ev)){ev.preventDefault();ev.dataTransfer.dropEffect='copy'}});
+ document.addEventListener('drop',ev=>{if(!carries(ev))return;ev.preventDefault();ev.stopImmediatePropagation();let msg;try{msg=JSON.parse(ev.dataTransfer.getData(MIME))}catch(e){return}if(msg&&typeof msg==='object'&&typeof msg.id==='string')receive(msg,{clientX:ev.clientX,clientY:ev.clientY})},true);
+ // /?insertBlock=<id>&dim=2D|3D: opened by the "Insert in CAD" button of Blackline Blocks.
+ const q=new URLSearchParams(location.search),wanted=q.get('insertBlock');
+ if(wanted&&/^[a-z0-9_-]{1,100}$/i.test(wanted)){
+  const go=()=>setTimeout(()=>receive({id:wanted,name:wanted,payload:null},null),400);
+  if(document.readyState==='complete')go();else addEventListener('load',go,{once:true});
+  try{q.delete('insertBlock');q.delete('dim');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}
+ }
+})();
 /* MTEXT: dos esquinas definen la caja (el ancho corta los renglones); luego se escribe en el editor. */
 function cadMTextCommand(){
  setTool('select');const pts=[];let rubber=null;
@@ -13767,7 +13824,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261211-usd1'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261211-blocks1'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;

@@ -14478,7 +14478,36 @@ window.addEventListener('keydown',function(ev){
  }
 },true);
 
-window.BlacklineCAD3D=Object.freeze({open:open,close:close,viewFrom2D:cad3dViewFrom2D,refreshSections:function(){return cad3dSectionsRefresh(false);},get enabled(){return !!root&&!root.hidden;},get experimental(){return true;}});
+/* Blackline Blocks → 3D: a model dragged or sent from /blocks/ is imported as editable objects,
+   with its footprint centred on the dropped ground point (or on the view target). One undo step. */
+async function cad3dInsertLibraryBlock(payload,ev){
+ if(!root||root.hidden)throw Error('Abrí la vista 3D para insertar modelos 3D');
+ var safe=function(u){return typeof u==='string'&&/^\/[A-Za-z0-9._~\/-]+$/.test(u)&&!u.includes('..')&&!u.startsWith('//');};
+ var name=String(payload&&payload.name||'Bloque').replace(/[\\\/:*?"<>|]+/g,' ').slice(0,80)||'Bloque',file;
+ if(payload.fmt==='obj'&&typeof payload.text==='string'&&payload.text.length<20e6)file=new File([payload.text],name+'.obj',{type:'text/plain'});
+ else if(payload.fmt==='glb'&&safe(payload.url)){var r=await fetch(payload.url,{credentials:'same-origin'});if(!r.ok)throw Error('HTTP '+r.status);file=new File([await r.blob()],name+'.glb');}
+ else if(payload.fmt==='glbparts'&&Array.isArray(payload.parts)&&payload.parts.length&&payload.parts.length<=64&&payload.parts.every(safe)){
+  var parts=await Promise.all(payload.parts.map(async function(u){var q=await fetch(u,{credentials:'same-origin'});if(!q.ok)throw Error('HTTP '+q.status);return q.arrayBuffer();}));
+  file=new File(parts,name+'.glb');if(Number.isFinite(payload.bytes)&&file.size!==payload.bytes)throw Error('Modelo incompleto');
+ }else throw Error('Formato 3D no admitido');
+ var point=null;try{if(ev&&Number.isFinite(ev.clientX)){var vr=root.querySelector('.view').getBoundingClientRect();if(ev.clientX>=vr.left&&ev.clientX<=vr.right&&ev.clientY>=vr.top&&ev.clientY<=vr.bottom)point=groundAt({clientX:ev.clientX,clientY:ev.clientY});}}catch(_e){point=null;}
+ if(!point&&target)point={x:target.x,y:target.y};
+ var before=new Set(records.map(function(r){return r.id;}));
+ cad3dHistoryStart();cad3dHistory.suspended=true;
+ try{await cad3dImportMeshFile(file);}finally{cad3dHistory.suspended=false;}
+ var added=records.filter(function(r){return !before.has(r.id);});
+ if(!added.length)throw Error('El modelo no tiene geometría');
+ if(point&&Number.isFinite(point.x)&&Number.isFinite(point.y)){
+  var x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  added.forEach(function(r){var w=(r.w||0)/2,d=(r.d||0)/2;x0=Math.min(x0,r.x-w);x1=Math.max(x1,r.x+w);y0=Math.min(y0,r.y-d);y1=Math.max(y1,r.y+d);});
+  var dx=point.x-(x0+x1)/2,dy=point.y-(y0+y1)/2;
+  if(Number.isFinite(dx)&&Number.isFinite(dy))added.forEach(function(r){r.x+=dx;r.y+=dy;});
+ }
+ selected=added.map(function(r){return r.id;});redraw();renderProps();cad3dHistoryCapture();
+ text(name+' · insertado desde Blackline Blocks');
+ return selected.slice();
+}
+window.BlacklineCAD3D=Object.freeze({open:open,close:close,insertLibraryBlock:cad3dInsertLibraryBlock,viewFrom2D:cad3dViewFrom2D,refreshSections:function(){return cad3dSectionsRefresh(false);},get enabled(){return !!root&&!root.hidden;},get experimental(){return true;}});
 /* Only install a launcher. Three.js is not requested until the explicit user click. */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch,{once:true});else launch();
 })();
