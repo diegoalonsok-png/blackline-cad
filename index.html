@@ -9519,7 +9519,7 @@ async function cadInsertDxfPlan(url,label,opts={}){
  };
  cadPendingPlanCancel=cleanup;document.addEventListener('keydown',onKey,true);
  let parsed,text;
- try{const r=await fetch(url,{signal:planController.signal});if(!r.ok)throw Error('HTTP '+r.status);if(!valid()){cleanup();return false}text=await cadDxfDecode(await r.arrayBuffer());if(!valid()){cleanup();return false}parsed=await cadParseDXFWorker(text,readDimensionStyle(),planController.signal)}
+ try{if(typeof opts.text==='string')text=opts.text;else{const r=await fetch(url,{signal:planController.signal});if(!r.ok)throw Error('HTTP '+r.status);if(!valid()){cleanup();return false}text=await cadDxfDecode(await r.arrayBuffer())}if(!valid()){cleanup();return false}parsed=await cadParseDXFWorker(text,readDimensionStyle(),planController.signal)}
  catch(e){const report=valid();cleanup();if(report)toast('No se pudo cargar el plano: '+e.message);return false}
  if(!valid()){cleanup();return false}
  const fromUnit={1:'in',2:'ft',3:'mi',4:'mm',5:'cm',6:'m',7:'km',10:'yd'}[parsed.unitCode]||'m',k=U[fromUnit]/U[state.unit];
@@ -9626,8 +9626,8 @@ window.cadInsertDxfPlan=cadInsertDxfPlan;
   if(ev){const r=canvas.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)throw Error('Soltalo sobre el área de dibujo');
    const raw=world(P(ev.clientX-r.left,ev.clientY-r.top));base=(typeof snapPoint==='function'?snapPoint(raw):null)||raw;
    const k=U.m/(U[state.unit]||U.m);if(!p.plan&&p.w>0&&p.d>0)base=P(base.x-p.w*k/2,base.y-p.d*k/2);}
-  const url=URL.createObjectURL(new Blob([p.text],{type:'application/dxf'}));
-  try{return await cadInsertDxfPlan(url,p.name,base?{asBlock:!p.plan,base}:{asBlock:!p.plan})}finally{setTimeout(()=>URL.revokeObjectURL(url),60000)}
+  // DXF text goes in directly: the site's connect-src policy does not allow fetching blob: URLs.
+  return cadInsertDxfPlan(null,p.name,base?{asBlock:!p.plan,base,text:p.text}:{asBlock:!p.plan,text:p.text});
  }
  async function receive(msg,ev){
   try{let p=valid(msg.payload)?msg.payload:null;if(!p){toast('Preparando '+String(msg.name||'bloque').slice(0,80)+'…');p=await request(msg.id)}await insert(p,ev)}

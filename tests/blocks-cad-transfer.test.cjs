@@ -10,7 +10,7 @@ assert(/LIBRARY_SCRIPTS=\[/.test(blocks)&&/s\.async=false/.test(blocks),'library
 // Same MIME and channel on both sides.
 for(const s of [blocks,cad])assert(s.includes("application/x-blackline-block")&&s.includes("'blackline-block-transfer'"),'shared transfer contract');
 assert(/makeDraggable\(a,x\)/.test(blocks)&&/Insertar en CAD/.test(blocks),'cards are draggable and have an insert button');
-assert(/insertBlock/.test(cad)&&/cadInsertDxfPlan\(url,p\.name/.test(cad),'CAD inserts dropped DXF as a block');
+assert(/insertBlock/.test(cad)&&/cadInsertDxfPlan\(null,p\.name/.test(cad),'CAD inserts dropped DXF as a block');
 assert(/insertLibraryBlock:cad3dInsertLibraryBlock/.test(lab),'3D API accepts library models');
 // No third-party trademarks introduced.
 assert(!/autocad|autodesk/i.test(blocks),'no third-party marks on the Blocks page');
