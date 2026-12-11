@@ -18,3 +18,7 @@
 - `convert/ads.js` carga AdSense solo en `/convert/` de blackline-cad.org. Apagado: `enabled:false`.
 - `slot` vacío: no hay bloque manual hasta contar con el número de unidad. `europe:false`: no carga en Europa hasta publicar el mensaje de consentimiento certificado.
 - La CSP ampliada vale solo para `/convert/`; el guard falla si la publicidad aparece en otro archivo o cabecera. Reemplaza el "Release lock" anterior.
+
+## Bloque manual (11 dic 2026)
+- Bloque de display adaptable "Convert guia adaptable", slot `6792539286`, cargado en `convert/ads.js` dentro de `#ad-guide` (al final de la página, separado de las herramientas).
+- `europe:false` sigue: el editor del mensaje de consentimiento de Privacidad y mensajes no abrió mientras el sitio está en revisión. Publicar el mensaje certificado y recién entonces pasar a `europe:true`.
