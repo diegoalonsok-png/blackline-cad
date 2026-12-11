@@ -1,1 +1,16 @@
-{"version":1,"include":["/croquis/render","/assets/arq-catalogue/v1/*","/assets/architecture-references/*","/classics/search","/classics/img","/assets/user-cad/v1/*","/assets/3d-object-library/v1/*","/assets/render-ai/v1/*","/blocks/polyhaven"],"exclude":[]}
+{
+  "version": 1,
+  "include": [
+    "/croquis/render",
+    "/assets/arq-catalogue/v1/*",
+    "/assets/architecture-references/*",
+    "/classics/search",
+    "/classics/img",
+    "/assets/user-cad/v1/*",
+    "/assets/3d-object-library/v1/*",
+    "/assets/render-ai/v1/*",
+    "/blocks/polyhaven",
+    "/search/api"
+  ],
+  "exclude": []
+}
