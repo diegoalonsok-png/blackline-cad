@@ -1,0 +1,34 @@
+{
+  "id": "/convert/",
+  "name": "Blackline Convert",
+  "short_name": "Convert",
+  "description": "Conversor de archivos PDF, Word, Excel, imágenes, DWG, DXF y 3D en el navegador, sin subir archivos.",
+  "start_url": "/convert/?source=pwa",
+  "scope": "/convert/",
+  "display": "standalone",
+  "background_color": "#14171b",
+  "theme_color": "#14171b",
+  "lang": "es",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
