@@ -9,7 +9,7 @@ async function boundedJson(r,limit=2000000){if(!r.body)throw Error("no body");co
 // which made every upstream call throw (HTTP 502 "sources unavailable"). Redirects are refused as non-OK
 // responses instead; `cache:"no-store"` is used where the runtime supports it.
 async function safeFetch(url,options){try{return await fetch(url,{...options,cache:"no-store"})}catch(e){if(e instanceof TypeError&&/cache/i.test(String(e.message)))return fetch(url,options);throw e}}
-async function upstream(url,options={},ms=2500){const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),ms);try{const r=await safeFetch(url,{...options,redirect:"manual",signal:ctrl.signal});if(!r.ok)throw Error("upstream");return await boundedJson(r)}finally{clearTimeout(timer)}}
+async function upstream(url,options={},ms=2500){const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),ms);try{const r=await safeFetch(url,{...options,redirect:"manual",signal:ctrl.signal});if(!r.ok)throw Error("HTTP "+r.status);return await boundedJson(r)}finally{clearTimeout(timer)}}
 function collect(rows){const found=new Map();for(const row of rows){const r=sanitize(row);if(r&&!found.has(r.url))found.set(r.url,r)}return [...found.values()].slice(0,60)}
 async function searx(env,q,cat,research){const target=new URL(env.SEARCH_SEARXNG_URL);if(target.protocol!=="https:"||target.username||target.password)throw Error("provider");const qs=[q+(cat==="documents"?" filetype:pdf":"")];// One request per search; avoid unnecessary query expansion and latency.
  const settled=await Promise.allSettled(qs.map(async query=>{const h={"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"};if(env.SEARCH_PROVIDER_TOKEN)h.Authorization="Bearer "+env.SEARCH_PROVIDER_TOKEN;const data=await upstream(target,{method:"POST",headers:h,body:new URLSearchParams({q:query,format:"json",categories:cat==="documents"?"general":cat,safesearch:"1"})});if(!Array.isArray(data.results))throw Error("format");return data.results.slice(0,40)}));if(settled.every(x=>x.status==="rejected"))throw Error("upstream");return collect(settled.flatMap(x=>x.status==="fulfilled"?x.value:[]))}
@@ -31,7 +31,8 @@ async function freeSources(q,cat){
  const used=[...new Set(jobs.filter((j,i)=>settled[i].status==="fulfilled"&&settled[i].value.length).map(j=>j[0]))];
  // Interleave sources so one index does not fill the first page.
  const lists=settled.map(x=>x.status==="fulfilled"?x.value:[]),rows=[];for(let i=0;i<20;i++)for(const L of lists)if(L[i])rows.push(L[i]);
- return {results:collect(rows),used,failed:settled.every(x=>x.status==="rejected")};
+ const status={};jobs.forEach((j,i)=>{const x=settled[i];status[j[0]]=x.status==="fulfilled"?(x.value.length?"ok":"empty"):String(x.reason?.name==="AbortError"?"timeout":x.reason?.message||"error").slice(0,40)});
+ return {results:collect(rows),used,status,failed:settled.every(x=>x.status==="rejected")};
 }
 
 const baseWeights=[.25,.45,.25,.05];
@@ -59,14 +60,14 @@ async function agentCall(env,payload){
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),650);
  try{const r=await safeFetch(u,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+env.SEARCH_AGENT_TOKEN},body:JSON.stringify(payload),redirect:"manual",signal:ctrl.signal});if(!r.ok)throw Error("agent unavailable");return await boundedJson(r,16384)}finally{clearTimeout(timer)}
 }
-async function rankedReply(env,q,results,scope,source,body){
- if(!results.length)return reply({results,scope,source,agent:"none"});
+async function rankedReply(env,q,results,scope,source,body,sources){
+ if(!results.length)return reply({results,scope,source,agent:"none",...(sources?{sources}:{})});
  const features=featuresFor(q,results),weights=body.learn===true&&weightsOK(body.weights)?body.weights:baseWeights;
  // Without the PyTorch service, Vitruvia's trained relevance model ranks every result together with the local features.
  const score=i=>.5*vitruviaScore(q,results[i])+.5*features[i].reduce((s,x,k)=>s+x*weights[k],0);
  let order=features.map((_,i)=>i).sort((a,b)=>score(b)-score(a)||a-b),agent="vitruvia";
  try{const r=await agentCall(env,{action:"rank",features,weights});if(r.engine==="pytorch-rank-v1"&&Array.isArray(r.order)&&r.order.length===results.length&&new Set(r.order).size===results.length&&r.order.every(i=>Number.isInteger(i)&&i>=0&&i<results.length)){order=r.order;agent="pytorch"}}catch{}
- return reply({results:order.map(i=>({...results[i],...(body.learn===true?{features:features[i]}:{})})),scope,source,agent});
+ return reply({results:order.map(i=>({...results[i],...(body.learn===true?{features:features[i]}:{})})),scope,source,agent,...(sources?{sources}:{})});
 }
 
 export async function onRequest({request,env,quantum=false}){
@@ -86,5 +87,5 @@ export async function onRequest({request,env,quantum=false}){
  const free=await freeSources(q,cat);
  if(!free.results.length&&free.failed)return reply({error:"sources unavailable"},502);
  const webLike=free.used.some(x=>x==="Marginalia"||x==="DuckDuckGo");
- return rankedReply(env,q,free.results,webLike?"web":"knowledge",free.used.join(" · ")+(free.used.includes("Marginalia")?" (Marginalia: CC BY-NC-SA 4.0)":""),body);
+ return rankedReply(env,q,free.results,webLike?"web":"knowledge",free.used.join(" · ")+(free.used.includes("Marginalia")?" (Marginalia: CC BY-NC-SA 4.0)":""),body,free.status);
 }
