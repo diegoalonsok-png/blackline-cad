@@ -5931,7 +5931,7 @@ function build(){
  if(root)return;
  root=document.createElement('section');root.id='cad3dLab';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-label','Blackline CAD 3D');
  root.innerHTML='<div class="head"><button type="button" class="btn" data-cad3d-file-menu aria-haspopup="menu" aria-expanded="false" title="Blackline CAD · File menu" aria-label="Blackline CAD3D File menu">'+ico('cube')+'</button><strong>BLACKLINE · CAD3D</strong><button type="button" class="btn" data-open-local title="Open… · Ctrl+O / Cmd+O · Abrir archivo local" aria-label="Open local file">'+ico('folder-open')+'</button><div class="stretch"></div>'+
- '<button type="button" class="btn" data-max title="Maximizar o restaurar ventana 3D">□</button>'+
+ '<button type="button" class="btn cad3dPlanBarsBtn" data-plan-bars title="Mostrar las barras de herramientas 3D">Mostrar barras</button>'+'<button type="button" class="btn" data-max title="Maximizar o restaurar ventana 3D">□</button>'+
  '<button type="button" class="btn" data-close title="Cerrar 3D">×</button></div>'+
  cad3dCommandRibbon()+cad3dBasicBars()+cad3dIndependentBars()+cad3dCompact3DBar()+
  '<div class="camera3DBar" role="toolbar" aria-label="Cámaras 3D"><button type="button" class="btn cad3dBlenderLaunch" hidden title="Render con Blender instalado en esta computadora (gratis)">Render Blender</button><button type="button" class="btn cad3dRenderSketchLaunch" title="Render IA desde la imagen de cámara" aria-label="Render artístico">'+ico('renderSketch')+'<span>Render artístico</span></button><strong>CÁMARAS · CAMERA</strong><button type="button" class="btn" data-camera-restore title="Corregir perspectiva y reducir distorsión óptica sin cambiar el modelo">Restaurar perspectiva</button><button type="button" class="btn" data-camera-create title="Guardar la cámara actual">＋ Crear cámara</button><select class="camera3DList" aria-label="Cámaras guardadas"><option value="">Seleccionar cámara…</option></select><button type="button" class="btn" data-camera-back title="Retroceder por el recorrido">◀ Atrás</button><button type="button" class="btn" data-camera-forward title="Avanzar por el recorrido">Adelante ▶</button></div>'+cad3dSketchRenderMarkup()+
@@ -13908,9 +13908,22 @@ function buildBimFromOpenCAD2D(auto){
 }
 
 /* Ver el plano 2D en 3D con un estilo visual (desde la barra del 2D). */
+/* Vista de planta limpia: solo el modelo, el cubo de vistas y el estilo; "Barras" devuelve todo. */
+function cad3dSetPlanView(on){
+ if(!root)return;
+ if(!document.getElementById('cad3dPlanViewCss')){const st=document.createElement('style');st.id='cad3dPlanViewCss';st.textContent=
+  '#cad3dLab .cad3dPlanBarsBtn{display:none}#cad3dLab.cad3dPlanView .cad3dPlanBarsBtn{display:inline-flex;width:auto!important;min-width:max-content;padding:0 12px!important;white-space:nowrap;font-weight:600}'+
+  '#cad3dLab.cad3dPlanView :is(.cad3dCommandRibbon,.cad3dDockZone,.cad3dGiroPalette,.camera3DBar,.body>.side,.cad3dArchPalette,#cad3dArchPalette){display:none!important}'+
+  '#cad3dLab.cad3dPlanView .body>.view{flex:1 1 auto!important;width:auto!important}';
+  document.head.appendChild(st);}
+ root.classList.toggle('cad3dPlanView',!!on);
+ const b=root.querySelector('[data-plan-bars]');if(b&&!b.dataset.bound){b.dataset.bound='1';b.addEventListener('click',()=>{cad3dSetPlanView(false);});root.querySelector('[data-close]')?.addEventListener('click',()=>root.classList.remove('cad3dPlanView'));}
+ requestAnimationFrame(()=>{try{window.dispatchEvent(new Event('resize'));fit3DModel();}catch(e){}});
+}
 async function cad3dViewFrom2D(style){
  await open();
  for(let i=0;i<60&&!T;i++)await new Promise(r=>setTimeout(r,100));
+ cad3dSetPlanView(true);
  buildBimFromOpenCAD2D(true);
  // Vista limpia: sin la galería encima y con la ventana grande.
  const gal=root?.querySelector('#cad3dArchPalette');if(gal&&!gal.hidden)gal.querySelector('[data-arch-close]')?.click();

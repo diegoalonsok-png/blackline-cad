@@ -76,7 +76,7 @@
   document.body.append(m);const r=btn.getBoundingClientRect();m.style.left=Math.max(4,Math.min(r.left,innerWidth-m.offsetWidth-4))+'px';m.style.top=(btn.id==='cadViewportCube'||r.top-m.offsetHeight-8<4?r.bottom+6:r.top-m.offsetHeight-8)+'px';
   m.querySelectorAll('button').forEach(b=>{Object.assign(b.style,{all:'unset',cursor:'pointer',padding:'8px 10px',borderRadius:'6px'});b.onmouseenter=()=>b.style.background='#3b566c';b.onmouseleave=()=>b.style.background='';
    b.onclick=async()=>{m.remove();try{if(!window.BlacklineCAD3D)document.getElementById('cad3dOpen')?.click();for(let i=0;i<100&&!window.BlacklineCAD3D?.viewFrom2D;i++)await new Promise(r=>setTimeout(r,100));
-    if(!window.BlacklineCAD3D?.viewFrom2D)return CORE.toast('El módulo 3D no está disponible');await window.BlacklineCAD3D.viewFrom2D(b.dataset.style)}catch(e){CORE.toast(String(e?.message||e))}}});
+    if(!window.BlacklineCAD3D?.viewFrom2D)return CORE.toast('El módulo 3D no está disponible');if(!(CORE.state?.entities||[]).length&&window.cadInsertDxfPlan){await window.cadInsertDxfPlan('examples/plantas/vivienda-planta-baja.dxf','Planta baja',{quiet:true,base:{x:0,y:0}});CORE.toast?.('Dibujo vacío: se cargó la planta de ejemplo');}await window.BlacklineCAD3D.viewFrom2D(b.dataset.style)}catch(e){CORE.toast(String(e?.message||e))}}});
   setTimeout(()=>document.addEventListener('pointerdown',function off(e){if(!m.contains(e.target)&&!btn.contains(e.target)){m.remove()}document.removeEventListener('pointerdown',off,true)},true),0);
  }
  window.CAD2D_VIEW3D_MENU=openView3D;
