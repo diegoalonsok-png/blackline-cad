@@ -12803,6 +12803,7 @@ function action(a,presetId){
  else if(['3ds','3dsout','export3ds'].includes(a))cad3dExportScene('3ds');
  else if(['fbx','fbxout','exportfbx'].includes(a))cad3dExportScene('fbx');
  else if(['gltf','gltfout'].includes(a))cad3dExportScene('gltf');
+ else if(['usd','usda','usdout','exportusd'].includes(a))cad3dExportScene('usda');
  else if(['stl','stlout','exportstl'].includes(a))exportSTL();
  else if(a==='dxf')exportDXF();
  else if(a==='json')exportJSON();
@@ -13415,6 +13416,27 @@ function cad3dSceneObjects(groups,flat){
  return out;
 }
 const cad3dMatName=(c,o)=>'mat_'+c.join('_')+((o??1)<1?'_t'+Math.round(o*100):'');
+/* USD (.usda, texto): formato abierto de escenas 3D que leen los programas 3D actuales. Z arriba, metros, un Mesh por parte con material propio. */
+function cad3dEncodeUSDA(groups){
+ const objs=cad3dSceneObjects(groups,false),mats=new Map(),used=new Set();let faces=0;
+ const id=n=>{let b=String(n).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9_]/g,'_');if(!/^[A-Za-z_]/.test(b))b='_'+b;let k=b,i=1;while(used.has(k))k=b+'_'+(i++);used.add(k);return k};
+ const f=x=>{const v=+(+x).toFixed(6);return Object.is(v,-0)?'0':String(v)};
+ for(const o of objs)for(const p of o.parts){const m=cad3dMatName(p.color,p.opacity);if(!mats.has(m))mats.set(m,{id:id(m),p});}
+ const L=['#usda 1.0','(','    defaultPrim = "CAD2D3D"','    doc = "CAD2D3D BIM export"','    metersPerUnit = 1','    upAxis = "Z"',')','','def Xform "CAD2D3D" (','    kind = "component"',')','{','    def Scope "Materials"','    {'];
+ for(const [m,{id:mid,p}] of mats){const c=p.color.map(v=>f(v/255)).join(', ');
+  L.push('        def Material "'+mid+'"','        {','            token outputs:surface.connect = </CAD2D3D/Materials/'+mid+'/Surface.outputs:surface>','            def Shader "Surface"','            {','                uniform token info:id = "UsdPreviewSurface"','                color3f inputs:diffuseColor = ('+c+')','                float inputs:opacity = '+f(p.opacity??1),'                float inputs:roughness = 0.8','                token outputs:surface','            }','        }');}
+ L.push('    }');
+ for(const o of objs){const oid=id(o.name);L.push('    def Xform "'+oid+'"','    {');
+  for(const [pi,p] of o.parts.entries()){const mid=mats.get(cad3dMatName(p.color,p.opacity)).id,n=p.indices.length/3;faces+=n;
+   L.push('        def Mesh "part_'+pi+'" (','            prepend apiSchemas = ["MaterialBindingAPI"]','        )','        {',
+    '            int[] faceVertexCounts = ['+Array(n).fill(3).join(', ')+']','            int[] faceVertexIndices = ['+p.indices.join(', ')+']',
+    '            point3f[] points = ['+p.positions.map(v=>'('+v.map(f).join(', ')+')').join(', ')+']',
+    '            color3f[] primvars:displayColor = [('+p.color.map(v=>f(v/255)).join(', ')+')]','            uniform token subdivisionScheme = "none"','            uniform token orientation = "rightHanded"',
+    '            rel material:binding = </CAD2D3D/Materials/'+mid+'>','        }');}
+  L.push('    }');}
+ L.push('}','');
+ return {content:L.join('\n'),objects:objs.reduce((t,o)=>t+o.parts.length,0),materials:mats.size,faces};
+}
 /* COLLADA 1.4.1 (Z up, metres). */
 function cad3dEncodeDAE(groups){
  const objs=cad3dSceneObjects(groups,true),mats=new Map(),xml=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
@@ -13531,7 +13553,7 @@ function cad3dExportScene(format){
  if(!T)return text('El motor de geometría 3D todavía no está disponible');
  try{
   const groups=cad3dNamedGroups(400000);
-  const enc={dae:[cad3dEncodeDAE,'CAD2D3D.dae','model/vnd.collada+xml'],'3ds':[cad3dEncode3DS,'CAD2D3D.3ds','application/x-3ds'],fbx:[cad3dEncodeFBX,'CAD2D3D.fbx','application/octet-stream'],gltf:[cad3dEncodeGLTFText,'CAD2D3D.gltf','model/gltf+json']}[format];
+  const enc={dae:[cad3dEncodeDAE,'CAD2D3D.dae','model/vnd.collada+xml'],'3ds':[cad3dEncode3DS,'CAD2D3D.3ds','application/x-3ds'],fbx:[cad3dEncodeFBX,'CAD2D3D.fbx','application/octet-stream'],gltf:[cad3dEncodeGLTFText,'CAD2D3D.gltf','model/gltf+json'],usda:[cad3dEncodeUSDA,'CAD2D3D.usda','model/vnd.usda']}[format];
   if(!enc)throw Error('Formato no disponible');
   const out=enc[0](groups);download(enc[1],out.content,enc[2]);
   text(format.toUpperCase()+' exportado · '+(out.objects??out.nodes)+' objetos · '+out.materials+' materiales · '+out.faces+' caras · metros');
@@ -14216,10 +14238,10 @@ function cad3dFileAction(key){
 }
 function cad3dBindFileMenu(){
  const mark=root.querySelector('[data-cad3d-file-menu]'),menu=document.createElement('div');menu.className='cad3dFileMenu';menu.hidden=true;menu.setAttribute('role','menu');menu.setAttribute('aria-label','Blackline CAD3D File');
- const items=[['new','New drawing','file-plus','Ctrl+N'],['open','Open…','folder-open','Ctrl+O'],['import','Import into drawing (DWG, DXF, IFC, OBJ, STL…)','folder-open',''],['save','Save','save','Ctrl+S'],['saveas','Save As…','save','Ctrl+Shift+S'],['cloudsave','Save to cloud','cloud','',true],['cloud','My cloud projects…','cloud','',true],['dxf','Export DXF','download',''],['exportas','Export as… (IFC, GLB, OBJ, STL, FBX…)','download',''],['bak','Copias de seguridad (.bak)…','save',''],['plot','Plot / Export PDF…','printer','Ctrl+P'],['install','Install CAD2D3D…','download','']];
+ const items=[['new','New drawing','file-plus','Ctrl+N'],['open','Open…','folder-open','Ctrl+O'],['import','Import into drawing (DWG, DXF, IFC, OBJ, STL…)','folder-open',''],['save','Save','save','Ctrl+S'],['saveas','Save As…','save','Ctrl+Shift+S'],['cloudsave','Save to cloud','cloud','',true],['cloud','My cloud projects…','cloud','',true],['dxf','Export DXF','download',''],['exportas','Export as… (IFC, GLB, FBX, USD, OBJ…)','download',''],['bak','Copias de seguridad (.bak)…','save',''],['plot','Plot / Export PDF…','printer','Ctrl+P'],['install','Install CAD2D3D…','download','']];
  const paths={'file-plus':'<path d="M4 3h11l5 5v13H4zM15 3v5h5M12 12v7m-3.5-3.5h7"/>',save:'<path d="M4 3h14l3 3v15H3zM8 3v7h9V3M8 21v-8h9v8"/>',download:'<path d="M5 3h14v18H5zM12 7v10m-4-4 4 4 4-4"/>',printer:'<path d="M6 9V3h12v6M6 18H4V9h16v9h-2M6 14h12v7H6z"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/>'};
  const icon=k=>paths[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+paths[k]+'</svg>':ico(k);
- menu.innerHTML='<div class="cad3dFileTitle">BLACKLINE CAD · FILE</div>'+items.map(([key,label,k,shortcut,disabled])=>'<button type="button" role="menuitem" data-file-action="'+key+'"'+(disabled?' disabled title="3D cloud storage is not supported yet"':'')+'>'+icon(k)+'<span>'+label+'</span><kbd>'+shortcut+'</kbd></button>'+(key==='exportas'?'<div class="cad3dExportFormats" hidden role="group" aria-label="Export formats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 8px 8px">'+[['ifcout','IFC4 · BIM'],['glb','GLB'],['gltf','glTF'],['obj','OBJ'],['stl','STL'],['fbx','FBX'],['3ds','3DS'],['dae','DAE · Collada'],['3mf','3MF'],['ply','PLY'],['off','OFF'],['wrl','VRML'],['xyz','XYZ']].map(([f,l])=>'<button type="button" role="menuitem" data-file-action="exp:'+f+'" style="justify-content:center;padding:6px 4px;font-size:12px"><span>'+l+'</span></button>').join('')+'</div>':'')).join('')+'<label class="cad3dFileAuto"><span>Autosave every</span><select data-cad3d-savetime aria-label="Autosave interval">'+[0,1,2,5,10,15,20,30,60].map(v=>'<option value="'+v+'">'+(v?v+' min':'Off')+'</option>').join('')+'</select></label>';
+ menu.innerHTML='<div class="cad3dFileTitle">BLACKLINE CAD · FILE</div>'+items.map(([key,label,k,shortcut,disabled])=>'<button type="button" role="menuitem" data-file-action="'+key+'"'+(disabled?' disabled title="3D cloud storage is not supported yet"':'')+'>'+icon(k)+'<span>'+label+'</span><kbd>'+shortcut+'</kbd></button>'+(key==='exportas'?'<div class="cad3dExportFormats" hidden role="group" aria-label="Export formats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 8px 8px">'+[['ifcout','IFC4 · BIM'],['glb','GLB'],['gltf','glTF'],['usda','USD'],['obj','OBJ'],['stl','STL'],['fbx','FBX'],['3ds','3DS'],['dae','DAE · Collada'],['3mf','3MF'],['ply','PLY'],['off','OFF'],['wrl','VRML'],['xyz','XYZ']].map(([f,l])=>'<button type="button" role="menuitem" data-file-action="exp:'+f+'" style="justify-content:center;padding:6px 4px;font-size:12px"><span>'+l+'</span></button>').join('')+'</div>':'')).join('')+'<label class="cad3dFileAuto"><span>Autosave every</span><select data-cad3d-savetime aria-label="Autosave interval">'+[0,1,2,5,10,15,20,30,60].map(v=>'<option value="'+v+'">'+(v?v+' min':'Off')+'</option>').join('')+'</select></label>';
  root.append(menu);menu.querySelector('select').value=String(cad3dSaveTime());
  function close(){menu.hidden=true;mark.setAttribute('aria-expanded','false');}
  function toggle(){if(!menu.hidden)return close();menu.hidden=false;mark.setAttribute('aria-expanded','true');const r=root.getBoundingClientRect(),b=mark.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(b.left-r.left,root.clientWidth-menu.offsetWidth-4))+'px';menu.style.top=Math.max(4,Math.min(b.bottom-r.top+4,root.clientHeight-menu.offsetHeight-4))+'px';menu.querySelector('button')?.focus();}

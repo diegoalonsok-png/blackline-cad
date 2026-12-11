@@ -109,3 +109,9 @@ test('DXF 3D rejects nonfinite and incomplete polyline geometry',()=>{
  for(const points of [[],[[1,2,3]],[[1,2,3],[4,5,Infinity]],[[1,2,NaN],[4,5,6]],[[1,2],[4,5,6]]])assert.throws(()=>ctx.cad3dEncodeDXF3D([], [{layer:'Paths',closed:false,points}]),/polilínea o coordenada inválida/);
  assert.throws(()=>ctx.cad3dEncodeDXF3D([], [{layer:'Paths',closed:true,points:[[1,2,3],[4,5,6]]}]),/polilínea o coordenada inválida/);
 });
+test('USD (.usda): escena Z arriba en metros, una malla por parte y materiales enlazados',()=>{
+ const {ctx}=sandbox();const out=ctx.cad3dEncodeUSDA(groups());
+ assert.match(out.content,/^#usda 1\.0/);assert.match(out.content,/upAxis = "Z"/);assert.match(out.content,/metersPerUnit = 1/);
+ assert.equal((out.content.match(/def Mesh /g)||[]).length,3);assert.equal(out.faces,36);
+ assert.equal((out.content.match(/rel material:binding/g)||[]).length,3);assert.equal(out.materials,3);
+});
