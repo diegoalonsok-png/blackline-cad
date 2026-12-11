@@ -1,0 +1,48 @@
+name: Blackline Search live 200-query audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/search-live-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Execute real queries against production
+        shell: python
+        run: |
+          import urllib.request, urllib.error, json, time, concurrent.futures, statistics, pathlib
+          groups = json.loads("{\"people\":[\"Juan Domingo Perón\",\"Eva Perón\",\"Jorge Luis Borges\",\"Albert Einstein\",\"Marie Curie\",\"Nikola Tesla\",\"Leonardo da Vinci\",\"Ada Lovelace\",\"Nelson Mandela\",\"Charles Darwin\",\"Isaac Newton\",\"Galileo Galilei\",\"Frida Kahlo\",\"Pablo Picasso\",\"Alan Turing\",\"Jane Austen\",\"Gabriela Mistral\",\"Julio Cortázar\",\"Aristotle\",\"Socrates\"],\"architecture\":[\"Vitruvius\",\"Frank Lloyd Wright\",\"Le Corbusier\",\"Mies van der Rohe\",\"Alvar Aalto\",\"Zaha Hadid\",\"Oscar Niemeyer\",\"Andrea Palladio\",\"Antoni Gaudí\",\"Louis Kahn\",\"Bauhaus\",\"Brutalism\",\"Pantheon Rome\",\"Villa Savoye\",\"Fallingwater\",\"Sagrada Familia\",\"Gothic architecture\",\"Roman architecture\",\"Hagia Sophia\",\"Parthenon\"],\"science\":[\"photosynthesis\",\"quantum mechanics\",\"general relativity\",\"nucleosynthesis\",\"black holes\",\"DNA\",\"carbon\",\"uranium\",\"hydrogen\",\"neutron star\",\"supernova\",\"electromagnetism\",\"thermodynamics\",\"plate tectonics\",\"evolution\",\"solar system\",\"periodic table\",\"electron\",\"gravity\",\"nuclear fusion\"],\"geography\":[\"Buenos Aires\",\"Argentina\",\"Uruguay\",\"Brazil\",\"Chile\",\"Patagonia\",\"Andes\",\"Amazon river\",\"Nile river\",\"Cairo\",\"Athens\",\"Rome\",\"Paris\",\"London\",\"Tokyo\",\"Madrid\",\"Lisbon\",\"Mexico City\",\"Barcelona\",\"Sahara\"],\"history\":[\"Ancient Egypt\",\"Roman Empire\",\"French Revolution\",\"Industrial Revolution\",\"Akhenaten\",\"Tutankhamun\",\"Alexander the Great\",\"Byzantine Empire\",\"Mesopotamia\",\"Sumer\",\"Renaissance\",\"Magna Carta\",\"Inca Empire\",\"Maya civilization\",\"Phoenicians\",\"Carthage\",\"Hellenistic period\",\"Printing press\",\"Silk Road\",\"Ancient Greece\"],\"technology\":[\"Python programming\",\"PyTorch\",\"JavaScript\",\"HTML\",\"CSS\",\"SQL\",\"Linux\",\"GitHub\",\"WebGL\",\"Three.js\",\"AutoCAD\",\"DXF file\",\"IFC BIM\",\"OpenStreetMap\",\"SQLite\",\"computer graphics\",\"machine learning\",\"photogrammetry\",\"TCP IP\",\"Unicode\"],\"culture\":[\"The Beatles\",\"Radiohead\",\"Nirvana\",\"Vangelis\",\"Jean Michel Jarre\",\"The Rolling Stones\",\"Coldplay\",\"The Incal\",\"Don Quixote\",\"The Odyssey\",\"The Iliad\",\"Hamlet\",\"Kafka\",\"Marcel Proust\",\"Philip K Dick\",\"Caravaggio\",\"Botticelli\",\"Salvador Dalí\",\"Moebius comics\",\"Claude Debussy\"],\"spanish\":[\"qué es la gravedad\",\"historia de la arquitectura\",\"qué es un átomo\",\"origen del universo\",\"cómo funciona un motor eléctrico\",\"capital de Francia\",\"historia de Buenos Aires\",\"qué es el hormigón\",\"qué es la fotosíntesis\",\"diferencia entre masa y peso\",\"qué es el acero\",\"origen del latín\",\"qué es la geometría\",\"qué es una célula\",\"qué es un agujero negro\",\"historia del libro\",\"qué es la energía solar\",\"qué es la perspectiva\",\"qué es la filosofía\",\"qué es la democracia\"],\"english\":[\"what is gravity\",\"history of architecture\",\"what is an atom\",\"origin of the universe\",\"how electric motors work\",\"capital of France\",\"history of Buenos Aires\",\"what is concrete\",\"what is photosynthesis\",\"difference between mass and weight\",\"what is steel\",\"origin of Latin\",\"what is geometry\",\"what is a cell\",\"what is a black hole\",\"history of books\",\"what is solar energy\",\"what is perspective\",\"what is philosophy\",\"what is democracy\"],\"typos\":[\"juan domingo peron\",\"jorge luis borges\",\"albert einstien\",\"leonardo da vinchi\",\"vitruvio\",\"arquitetura\",\"fotogrametria\",\"nucleosintesis\",\"pitagoras\",\"aristoteles\",\"platon\",\"egipto antiguo\",\"mecanica cuantica\",\"fotosintesis\",\"buenos aires arquitectura\",\"hormigon armado\",\"inteligencia artifical\",\"termondinamica\",\"electromagentismo\",\"biblioteca de alexandria\"]}")
+          tasks = [(g,q) for g,qs in groups.items() for q in qs]
+          assert len(tasks)==200
+          def probe(task):
+              g,q=task
+              start=time.monotonic()
+              req=urllib.request.Request("https://blackline-cad.org/search/api",data=json.dumps({"q":q,"category":"general","research":True,"learn":False}).encode(),headers={"Content-Type":"application/json","Origin":"https://blackline-cad.org","User-Agent":"BlacklineSearchQA/1.0"},method="POST")
+              try:
+                  with urllib.request.urlopen(req,timeout=15) as res:
+                      status=res.status
+                      d=json.load(res)
+                  rows=d.get("results",[])
+                  return {"group":g,"query":q,"status":status,"ms":round((time.monotonic()-start)*1000),"count":len(rows),"scope":d.get("scope"),"agent":d.get("agent"),"top5":rows[:5]}
+              except Exception as exc:
+                  return {"group":g,"query":q,"status":getattr(exc,"code",0),"ms":round((time.monotonic()-start)*1000),"count":0,"error":str(exc)}
+          results=[]
+          # Small batches, limited concurrency, no retry storms.
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+              for i in range(0,len(tasks),2):
+                  batch=list(pool.map(probe,tasks[i:i+2]))
+                  results.extend(batch)
+                  for x in batch: print(json.dumps({k:v for k,v in x.items() if k!="top5"},ensure_ascii=False),flush=True)
+                  time.sleep(.5)
+          ok=[x for x in results if x["status"]==200 and x["count"]>0]
+          report={"total":len(results),"nonempty":len(ok),"empty":sum(x["status"]==200 and x["count"]==0 for x in results),"errors":sum(x["status"]!=200 for x in results),"median_ms":statistics.median(x["ms"] for x in results),"results":results}
+          pathlib.Path("search-audit.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps({k:v for k,v in report.items() if k!="results"}))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: search-live-audit
+          path: search-audit.json
