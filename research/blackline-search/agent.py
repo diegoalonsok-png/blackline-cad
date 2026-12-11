@@ -4,7 +4,7 @@ import torch
 from torch import nn
 
 torch.set_num_threads(1)
-BASE = (0.45, 0.35, 0.15, 0.05)
+BASE = (0.25, 0.45, 0.25, 0.05)
 
 def vector(value, n=4):
     if not isinstance(value, list) or len(value) != n:
