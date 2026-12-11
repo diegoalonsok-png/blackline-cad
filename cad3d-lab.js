@@ -25,7 +25,7 @@ var CAD3D_ENV_THEMES={
 function isCad3DWireframe(mode){return mode==='wire2d'||mode==='wire3d';}
 function cad3dShowsGrid(){return draftModes.grid&&!['realistic','monochrome','model-sun'].includes(renderStyle)&&!isCad3DSketch(renderStyle)&&renderStyle!=='hidden'&&!isCad3DWireframe(renderStyle);}
 var environmentSettings=read3DEnvironment(),cloudTexture=null,cloudTextureKey='';
-var sunSettings={enabled:true,azimuth:135,elevation:45,onGround:true,onFaces:true},sunLight=null,sunGround=null,sunAmbient=null,sunFill=null;
+var sunSettings={enabled:true,azimuth:135,elevation:45,onGround:true,onFaces:true,power:1,softness:2},sunLight=null,sunGround=null,sunAmbient=null,sunFill=null;
 // BoxGeometry face groups +X,-X,+Y,-Y,+Z,-Z; Blackline uses Z as vertical.
 var CAD3D_WALL_FACE_KEYS=['right','left','front','back','top','bottom'];
 var CAD3D_MATERIALS=[
@@ -6067,7 +6067,7 @@ function build(){
  '<div class="placementGuide" hidden aria-hidden="true"></div><output class="dynReadout" aria-live="off"></output><div class="cad3dContextMenu" role="menu" aria-label="CAD3D context menu" hidden></div>'+
  '<div class="viewShortcuts" role="group" aria-label="3D view shortcuts"><button type="button" data-view-shortcut="top">Top</button><button type="button" data-view-shortcut="front">Front</button><button type="button" data-view-shortcut="left">Left</button><button type="button" data-view-shortcut="right">Right</button><button type="button" data-view-shortcut="iso">Iso</button><button type="button" data-view-shortcut="perspective">3D</button><button type="button" data-view-shortcut="fit">Fit</button><button type="button" data-view-shortcut="zoom-in" aria-label="Zoom in">+</button><button type="button" data-view-shortcut="zoom-out" aria-label="Zoom out">−</button><button type="button" data-view-shortcut="views">Views</button></div></div>'+
  '<div class="sideGrip" title="Arrastrar para cambiar el ancho de Properties"></div>'+
- '<aside class="side sidebar"><section class="panel"><header class="panel-title">Layers</header>'+
+ '<aside class="side sidebar">'+cad3dSunSideMarkup()+'<section class="panel"><header class="panel-title">Layers</header>'+
  '<div class="layerPanel panel-content"><select aria-label="Capa activa 3D"></select>'+
  '<button type="button" class="btn" data-layer-toggle="add">+ Layer</button> '+
  '<button type="button" class="btn" data-layer-toggle="visible"></button> '+
@@ -6329,6 +6329,7 @@ function build(){
  cad3dMakeSunPanelMovable();
  cad3dMakeSavePanelMovable();
  cad3dInitSketchCapture(); // Render artístico: motor de pases geométricos (cad3d-croquis-studio.js) + croquis clásico.
+ cad3dSunSideSetup();
  root.querySelector('.sunLaunch').addEventListener('click',function(){action('sun');});
  root.querySelector('.sunLaunch').addEventListener('contextmenu',function(e){e.preventDefault();e.stopPropagation();root.querySelector('.sunOptions').click();});
  root.querySelector('.sunOptions').addEventListener('click',function(){
@@ -6821,6 +6822,7 @@ function apply3DEnvironment(){
  if(fallbackCanvas)fallbackDraw();
 }
 function applySunSettings(){
+ try{cad3dSunSideSync();}catch(_){}
  if(root){
   [['enabled',sunSettings.enabled],['ground',sunSettings.onGround],['faces',sunSettings.onFaces]].forEach(function(pair){
    var field=root.querySelector('[data-sun-'+pair[0]+']');if(field)field.checked=pair[1];
@@ -6857,7 +6859,7 @@ function applySunSettings(){
   bounds.y+radius*Math.cos(el)*Math.sin(az),bounds.z+radius*Math.sin(el));
  sunLight.target.updateMatrixWorld(true);sunLight.updateMatrixWorld(true);
  var studioModel=renderStyle==='model-sun';
- sunLight.intensity=sunSettings.enabled?(studioModel?2.9:2.6):0;
+ sunLight.intensity=sunSettings.enabled?(studioModel?2.9:2.6)*Math.max(.2,Math.min(2.5,Number(sunSettings.power)||1)):0;
  sunLight.visible=sunSettings.enabled;
  sunLight.color?.setHex(sunSettings.enabled?0xfff5e7:0xfffaf2);
  sunLight.castShadow=sunSettings.enabled;
@@ -6873,7 +6875,7 @@ function applySunSettings(){
  shadowCamera.top=range;shadowCamera.bottom=-range;
  shadowCamera.near=Math.max(.05,radius-diagonal*.75);shadowCamera.far=radius+diagonal*.75+Math.max(0,bounds.z+bounds.height*.5+.03)/Math.max(.025,Math.sin(el));
  // Scale the normal offset to the shadow texel: retain thin BIM elements.
- sunLight.shadow.bias=-.00008;sunLight.shadow.normalBias=Math.max(.0005,Math.min(.018,range/shadowSize));sunLight.shadow.radius=2;
+ sunLight.shadow.bias=-.00008;sunLight.shadow.normalBias=Math.max(.0005,Math.min(.018,range/shadowSize));sunLight.shadow.radius=Math.max(1,Math.min(8,Number(sunSettings.softness)||2));
  shadowCamera.updateProjectionMatrix();
  if(renderer){renderer.shadowMap.enabled=true;renderer.shadowMap.needsUpdate=true;sunLight.shadow.needsUpdate=true;}
  cad3dSyncCompactBars();
@@ -13920,12 +13922,91 @@ function buildBimFromOpenCAD2D(auto){
 }
 
 /* Ver el plano 2D en 3D con un estilo visual (desde la barra del 2D). */
+/* Panel derecho SOL Y MAQUETA: sol, sombras y vista previa del render. */
+function cad3dSunSideMarkup(){
+ var r=function(k,l,min,max,st){return '<label class="cssRow"><span>'+l+' <output data-ss-out="'+k+'"></output></span><input type="range" data-ss="'+k+'" min="'+min+'" max="'+max+'" step="'+st+'"></label>';};
+ return '<section class="panel cad3dSunSide" aria-label="Sol y maqueta"><header class="panel-title">Sol y maqueta</header><div class="panel-content cssBody">'+
+  '<label class="cssCheck"><input type="checkbox" data-ss-check="enabled"> Sol encendido</label>'+
+  '<div class="cssPresets"><button type="button" class="btn" data-ss-hour="8">Mañana</button><button type="button" class="btn" data-ss-hour="12.5">Mediodía</button><button type="button" class="btn" data-ss-hour="16.5">Tarde</button><button type="button" class="btn" data-ss-hour="18.7">Atardecer</button></div>'+
+  r('hour','Hora',6,20,.25)+r('azimuth','Dirección',0,360,5)+r('elevation','Altura',5,85,1)+r('power','Intensidad',20,250,5)+r('softness','Sombras suaves',1,8,1)+
+  '<label class="cssCheck"><input type="checkbox" data-ss-check="onGround"> Sombra en el piso</label>'+
+  '<label class="cssCheck"><input type="checkbox" data-ss-check="onFaces"> Sombras sobre el modelo</label>'+
+  '<div class="cssPresets"><button type="button" class="btn" data-ss-style="model-sun">Maqueta blanca</button><button type="button" class="btn" data-ss-style="realistic">Colores</button><button type="button" class="btn" data-ss-glass>Vidrios</button></div>'+
+  '<button type="button" class="btn cssRender" data-ss-render>Ver cómo queda el render</button>'+
+  '<button type="button" class="btn cssRender cssBlender" data-ss-blender hidden>Render Blender (alta calidad)</button>'+
+  '</div></section>';
+}
+var cad3dSunHour=null;
+function cad3dSunSideSync(){
+ if(!root)return;var p=root.querySelector('.cad3dSunSide');if(!p)return;
+ var vals={hour:cad3dSunHour==null?12.5:cad3dSunHour,azimuth:sunSettings.azimuth,elevation:sunSettings.elevation,power:Math.round((sunSettings.power||1)*100),softness:sunSettings.softness||2};
+ var fmt={hour:function(v){var h=Math.floor(v),m=Math.round((v-h)*60);return h+':'+(m<10?'0':'')+m+' h';},azimuth:function(v){return v+'°';},elevation:function(v){return v+'°';},power:function(v){return v+' %';},softness:function(v){return String(v);}};
+ Object.keys(vals).forEach(function(k){var i=p.querySelector('[data-ss="'+k+'"]'),o=p.querySelector('[data-ss-out="'+k+'"]');if(i&&document.activeElement!==i)i.value=String(vals[k]);if(o)o.textContent=fmt[k](Number(i?i.value:vals[k]));});
+ p.querySelectorAll('[data-ss-check]').forEach(function(c){c.checked=!!sunSettings[c.dataset.ssCheck];});
+ p.querySelectorAll('[data-ss-style]').forEach(function(b){b.setAttribute('aria-pressed',String(renderStyle===b.dataset.ssStyle));});
+ var g=p.querySelector('[data-ss-glass]');if(g){g.textContent=cad3dOpaqueGlass?'Vidrios opacos':'Vidrios transparentes';}
+ var bl=p.querySelector('[data-ss-blender]');if(bl)bl.hidden=!(window.blacklineDesktop&&window.blacklineDesktop.blender);
+}
+function cad3dSunFromHour(h){
+ // Recorrido simple del sol: sale al este, culmina al mediodía y se pone al oeste.
+ var t=Math.max(0,Math.min(1,(h-6)/14));
+ sunSettings.azimuth=Math.round((90+t*180)/5)*5;
+ sunSettings.elevation=Math.max(5,Math.round(68*Math.sin(Math.PI*t)));
+ sunSettings.enabled=true;
+}
+function cad3dSunSideSetup(){
+ var p=root&&root.querySelector('.cad3dSunSide');if(!p||p.dataset.bound)return;p.dataset.bound='1';
+ if(!document.getElementById('cad3dSunSideCss')){var st=document.createElement('style');st.id='cad3dSunSideCss';st.textContent=
+  '#cad3dLab .cad3dSunSide .cssBody{display:grid;gap:9px;padding:10px 12px 12px}'+
+  '#cad3dLab .cad3dSunSide .cssRow{display:grid!important;grid-template-columns:1fr!important;gap:4px!important;font-size:13px}#cad3dLab .cad3dSunSide .cssRow span{display:flex;justify-content:space-between;gap:8px}'+
+  '#cad3dLab .cad3dSunSide .cssRow output{color:#f2cf86;font-weight:600}#cad3dLab .cad3dSunSide input[type=range]{width:100%!important;max-width:none!important;margin:0!important;accent-color:#f2b84b}'+
+  '#cad3dLab .cad3dSunSide .cssCheck{display:flex!important;grid-template-columns:none!important;justify-content:flex-start!important;gap:8px!important;align-items:center;font-size:13px;text-align:left}#cad3dLab .cad3dSunSide .cssCheck input{margin:0!important;width:auto!important}'+
+  '#cad3dLab .cad3dSunSide .cssPresets{display:flex;flex-wrap:wrap;gap:5px}#cad3dLab .cad3dSunSide .cssPresets .btn{flex:1 1 auto;min-width:0;padding:4px 7px;font-size:12px}'+
+  '#cad3dLab .cad3dSunSide [aria-pressed=true]{border-color:#f2b84b;color:#ffe2a6}'+
+  '#cad3dLab .cad3dSunSide .cssRender{padding:10px!important;font-weight:700!important;background:#f2b84b!important;color:#1b1407!important;border-color:#f2b84b!important}#cad3dLab .cad3dSunSide .cssBlender{background:#2b3c49!important;color:#ffe2a6!important}'+
+  '#cad3dLab.cad3dPlanView .body>.side{display:block!important}#cad3dLab.cad3dPlanView .body>.side>.panel:not(.cad3dSunSide){display:none!important}'+
+  '#cad3dRenderPreview{position:fixed;inset:0;z-index:2147483000;background:#0b0f12ee;display:grid;grid-template-rows:auto 1fr;gap:10px;padding:14px}'+
+  '#cad3dRenderPreview header{display:flex;gap:10px;align-items:center;color:#eef4f8;font:600 15px Inter,Arial,sans-serif}#cad3dRenderPreview header strong{flex:1}'+
+  '#cad3dRenderPreview button,#cad3dRenderPreview a{all:unset;cursor:pointer;padding:9px 16px;border-radius:8px;background:#2b3c49;color:#fff;font:600 14px Inter,Arial,sans-serif}#cad3dRenderPreview a{background:#f2b84b;color:#1b1407}'+
+  '#cad3dRenderPreview img{max-width:100%;max-height:100%;margin:auto;object-fit:contain;border-radius:6px;box-shadow:0 10px 40px #000a}';
+  document.head.appendChild(st);}
+ p.addEventListener('input',function(e){var k=e.target.dataset&&e.target.dataset.ss;if(!k)return;var v=Number(e.target.value);
+  if(k==='hour'){cad3dSunHour=v;cad3dSunFromHour(v);}else if(k==='power')sunSettings.power=v/100;else{sunSettings[k]=v;sunSettings.enabled=true;if(k==='azimuth'||k==='elevation')cad3dSunHour=null;}
+  applySunSettings();});
+ p.addEventListener('change',function(e){var k=e.target.dataset&&e.target.dataset.ssCheck;if(!k)return;sunSettings[k]=e.target.checked;applySunSettings();});
+ p.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ssHour){cad3dSunHour=Number(b.dataset.ssHour);cad3dSunFromHour(cad3dSunHour);applySunSettings();}
+  else if(b.dataset.ssStyle){setVisualStyle(b.dataset.ssStyle);applySunSettings();}
+  else if(b.hasAttribute('data-ss-glass')){root.querySelector('[data-glass-toggle]')?.click();cad3dSunSideSync();}
+  else if(b.hasAttribute('data-ss-render'))cad3dRenderPreview();
+  else if(b.hasAttribute('data-ss-blender'))root.querySelector('.cad3dBlenderLaunch')?.click();
+ });
+ cad3dSunSideSync();
+}
+function cad3dRenderPreview(){
+ if(!renderer||!scene||!camera)return text('La vista previa del render necesita WebGL');
+ var c=renderer.domElement,ratio=renderer.getPixelRatio(),url;
+ try{
+  renderer.setPixelRatio(Math.min(3,ratio*2));renderer.shadowMap.needsUpdate=true;
+  renderer.render(scene,camera);url=c.toDataURL('image/png');
+ }catch(e){return text('No se pudo crear la vista previa: '+(e.message||e));}
+ finally{renderer.setPixelRatio(ratio);renderer.render(scene,camera);}
+ document.getElementById('cad3dRenderPreview')?.remove();
+ var d=document.createElement('div');d.id='cad3dRenderPreview';d.setAttribute('role','dialog');d.setAttribute('aria-label','Vista previa del render');
+ d.innerHTML='<header><strong>Vista previa del render · '+(root.querySelector('.cad3dStyleSelect option:checked')?.textContent||'')+'</strong><a download="blackline-render.png">Descargar PNG</a><button type="button" data-x>Cerrar</button></header><img alt="Vista previa del render">';
+ d.querySelector('img').src=url;d.querySelector('a').href=url;
+ d.querySelector('[data-x]').onclick=function(){d.remove();};
+ d.addEventListener('keydown',function(e){if(e.key==='Escape')d.remove();});
+ document.body.appendChild(d);d.querySelector('[data-x]').focus();
+ text('Vista previa del render lista · podés descargarla en PNG');
+}
 /* Vista de planta limpia: solo el modelo, el cubo de vistas y el estilo; "Barras" devuelve todo. */
 function cad3dSetPlanView(on){
  if(!root)return;
  if(!document.getElementById('cad3dPlanViewCss')){const st=document.createElement('style');st.id='cad3dPlanViewCss';st.textContent=
   '#cad3dLab .cad3dPlanBarsBtn{display:none}#cad3dLab.cad3dPlanView .cad3dPlanBarsBtn{display:inline-flex;width:auto!important;min-width:max-content;padding:0 12px!important;white-space:nowrap;font-weight:600}'+
-  '#cad3dLab.cad3dPlanView :is(.cad3dCommandRibbon,.cad3dDockZone,.cad3dGiroPalette,.camera3DBar,.body>.side,.cad3dArchPalette,#cad3dArchPalette){display:none!important}'+
+  '#cad3dLab.cad3dPlanView :is(.cad3dCommandRibbon,.cad3dDockZone,.cad3dGiroPalette,.camera3DBar,.cad3dArchPalette,#cad3dArchPalette){display:none!important}'+
   '#cad3dLab.cad3dPlanView .body>.view{flex:1 1 auto!important;width:auto!important}';
   document.head.appendChild(st);}
  root.classList.toggle('cad3dPlanView',!!on);
