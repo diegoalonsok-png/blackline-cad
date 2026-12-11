@@ -80,3 +80,5 @@ nav .premium{border-color:var(--border)}
 footer details>summary{font-size:11px}
 ::selection{background:#777;color:#fff}
 @media(max-width:480px){h1{font-size:clamp(32px,8.5vw,44px)}nav{gap:3px}.searchbox .primary{font-size:13px}}
+
+#deepResearch{min-height:44px;border:0;background:transparent;color:var(--muted);font-size:12px;white-space:nowrap;padding:6px 9px;border-radius:20px}#deepResearch[aria-pressed=true]{background:var(--button);color:var(--fg)}@media(max-width:480px){#deepResearch{padding:5px;font-size:11px}}
