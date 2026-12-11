@@ -67,18 +67,30 @@
   if(!guideDialog.open){if(typeof guideDialog.showModal==='function')guideDialog.showModal();else CORE.toast('Voice Guide dialog is unavailable in this browser');}
  }
  // Ver el dibujo 2D en 3D con un estilo visual elegido.
- function openView3D(){
-  const btn=document.querySelector('#cadQuickBar [data-qb="view3d"]');let m=document.getElementById('cadView3DMenu');
+ function openView3D(anchor){
+  const btn=anchor instanceof Element?anchor:document.querySelector('#cadQuickBar [data-qb="view3d"]');let m=document.getElementById('cadView3DMenu');
   if(m){m.remove();return}
   m=document.createElement('div');m.id='cadView3DMenu';m.setAttribute('role','menu');
   m.innerHTML='<strong>VER EN 3D</strong>'+[['wire3d','Alámbrico'],['shaded-edges','Sólido'],['realistic','Colores y materiales'],['model-sun','Maqueta con sol']].map(([k,t])=>`<button type="button" role="menuitem" data-style="${k}">${t}</button>`).join('');
   Object.assign(m.style,{position:'fixed',zIndex:'200',display:'grid',gap:'3px',padding:'8px',minWidth:'190px',background:'#1d2a35',color:'#eef5fa',border:'1px solid #7993a7',borderRadius:'10px',boxShadow:'0 10px 25px #0009',font:'13px Inter,Arial,sans-serif'});
-  document.body.append(m);const r=btn.getBoundingClientRect();m.style.left=Math.max(4,Math.min(r.left,innerWidth-m.offsetWidth-4))+'px';m.style.top=Math.max(4,r.top-m.offsetHeight-8)+'px';
+  document.body.append(m);const r=btn.getBoundingClientRect();m.style.left=Math.max(4,Math.min(r.left,innerWidth-m.offsetWidth-4))+'px';m.style.top=(btn.id==='cadViewportCube'||r.top-m.offsetHeight-8<4?r.bottom+6:r.top-m.offsetHeight-8)+'px';
   m.querySelectorAll('button').forEach(b=>{Object.assign(b.style,{all:'unset',cursor:'pointer',padding:'8px 10px',borderRadius:'6px'});b.onmouseenter=()=>b.style.background='#3b566c';b.onmouseleave=()=>b.style.background='';
    b.onclick=async()=>{m.remove();try{if(!window.BlacklineCAD3D)document.getElementById('cad3dOpen')?.click();for(let i=0;i<100&&!window.BlacklineCAD3D?.viewFrom2D;i++)await new Promise(r=>setTimeout(r,100));
     if(!window.BlacklineCAD3D?.viewFrom2D)return CORE.toast('El módulo 3D no está disponible');await window.BlacklineCAD3D.viewFrom2D(b.dataset.style)}catch(e){CORE.toast(String(e?.message||e))}}});
-  setTimeout(()=>document.addEventListener('pointerdown',function off(e){if(!m.contains(e.target)&&e.target.closest('[data-qb="view3d"]')!==btn){m.remove()}document.removeEventListener('pointerdown',off,true)},true),0);
+  setTimeout(()=>document.addEventListener('pointerdown',function off(e){if(!m.contains(e.target)&&!btn.contains(e.target)){m.remove()}document.removeEventListener('pointerdown',off,true)},true),0);
  }
+ window.CAD2D_VIEW3D_MENU=openView3D;
+ // Cubo chico junto al rótulo TOP · 2D MODEL SPACE: ver en perspectiva y elegir estilo visual.
+ (function viewportCube(){
+  const ov=document.querySelector('.canvas-overlay');if(!ov||document.getElementById('cadViewportCube'))return;
+  const b=document.createElement('button');b.type='button';b.id='cadViewportCube';b.title='Ver en 3D · perspectiva y estilo visual';b.setAttribute('aria-label',b.title);
+  b.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span>3D</span>';
+  Object.assign(b.style,{all:'unset',boxSizing:'border-box',pointerEvents:'auto',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:'4px',marginLeft:'8px',padding:'2px 7px',border:'1px solid #5d7486',borderRadius:'6px',font:'600 11px Inter,Arial,sans-serif',color:'#d9e6ef',background:'#24333f',verticalAlign:'middle'});
+  b.onmouseenter=()=>b.style.background='#3b566c';b.onmouseleave=()=>b.style.background='#24333f';
+  b.addEventListener('pointerdown',e=>e.stopPropagation());
+  b.onclick=e=>{e.stopPropagation();openView3D(b)};
+  const brk=ov.querySelector('br');ov.insertBefore(b,brk||null);
+ })();
  const items=[
   ['zoomIn','Zoom +','<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M10 7v6M7 10h6"/>',click('zoomIn')],
   ['zoomOut','Zoom −','<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6"/>',click('zoomOut')],
