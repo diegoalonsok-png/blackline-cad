@@ -893,7 +893,7 @@
    license:T('Reference sheet · editable DXF','Lámina de referencia · DXF editable'),roomCad:true,local:true};
  }
  function matchingSheetRows(rows,query={}){
-  return rows.filter(row=>row.sheet&&(!query.sheet||row.sheet.startsWith(query.sheet))&&
+  return rows.filter(row=>typeof row.sheet==='string'&&row.sheet.length>0&&(!query.sheet||row.sheet.startsWith(query.sheet))&&
    (!query.drawingType||row.drawingType===query.drawingType)&&
    (!query.dimensions||Math.abs(row.w-query.dimensions[0])<.00051&&Math.abs(row.d-query.dimensions[1])<.00051)&&
    roomTermsMatch(row,query.terms||[])).map(sheetDescriptor).filter(Boolean);
