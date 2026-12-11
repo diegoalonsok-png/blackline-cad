@@ -183,6 +183,8 @@ if __name__ == "__main__":
         if not OUT.exists() or OUT.read_text() != text: raise SystemExit("plans/catalog.json desactualizado: python scripts/organize-plans.py")
     else:
         OUT.write_text(text)
+        # Páginas indexables por obra (plans/obra, plans/work) y su sitemap
+        import subprocess; subprocess.run([sys.executable, str(ROOT / "scripts/build-plan-pages.py")], check=True)
         data = json.loads(text)["items"].values()
         shown = [x for x in data if not x.get("hide")]
         print(len(json.loads(text)["houses"]), "viviendas distintas;", len(shown), "láminas visibles;", len(data) - len(shown), "excluidas;", sum("century" in x for x in shown), "con siglo")
