@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id),el=(t,v,c)=>{let n=document.createElement(t);if(v)n.textContent=v;if(c)n.className=c;return n};
-let lang='es',theme='light',cat='all',active,files=[],busy=false,urls=[],outputs=[];
-try{const q=new URLSearchParams(location.search).get('lang'),k=localStorage.getItem('convert-lang');lang=/^(es|en)$/.test(q)?q:k||(/^(es|ca|gl|eu)\b/i.test(navigator.language||'es')?'es':'en');if(lang!=='en')lang='es';theme=localStorage.getItem('convert-theme')==='dark'?'dark':'light'}catch{}
+let lang='en',theme='light',cat='all',active,files=[],busy=false,urls=[],outputs=[];
+try{const q=new URLSearchParams(location.search).get('lang'),k=localStorage.getItem('convert-lang');lang=/^(es|en)$/.test(q)?q:(k==='es'?'es':'en');if(lang!=='en')lang='es';theme=localStorage.getItem('convert-theme')==='dark'?'dark':'light'}catch{}
 const L=(a,b)=>lang==='es'?a:b,groups={all:['Todas','All'],pdf:['PDF','PDF'],image:['Imágenes','Images'],cad:['CAD 2D/3D','CAD 2D/3D'],bim:['BIM / Ingeniería','BIM / Engineering'],doc:['Documentos','Documents'],audio:['Audio','Audio'],video:['Vídeo','Video'],archive:['Archivos','Archives'],data:['Datos','Data'],gis:['GIS','GIS'],fonts:['Tipografías','Fonts'],books:['Libros','Ebooks']};
 
 // Translate known application errors; never expose unlocalized browser/engine prose.
