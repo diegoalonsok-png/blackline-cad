@@ -2,7 +2,7 @@
    Original procedural drawings (no third-party images): people and European /
    Mediterranean vegetation drawn in ink and wash on transparent canvases.
    Used as cut-out images on crossed planes (vegetation) or camera-facing
-   planes (people), the classic SketchUp-style 2.5D component. */
+   planes (people), the classic 2.5D component. */
 (function(global){
 'use strict';
 

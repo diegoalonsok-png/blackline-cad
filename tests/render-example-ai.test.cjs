@@ -42,11 +42,11 @@ test('worker loads the local engine and the R2-served model path; nothing upload
  assert(JSON.parse(fs.readFileSync('_routes.json','utf8')).include.includes('/assets/render-ai/v1/*'));
 });
 
-test('render panel defaults to the SketchUp-style geometric studio; example AI stays dormant',()=>{
+test('render panel defaults to the geometric studio; example AI stays dormant',()=>{
  const presets=JSON.parse(fs.readFileSync('assets/render-examples/presets.json','utf8'));
  for(const p of presets)assert(fs.existsSync(p.file),p.file);
  const lab=fs.readFileSync('cad3d-lab.js','utf8');
- assert(lab.includes('<option value=\\"legacy\\" selected>Croquis tipo SketchUp'));
+ assert(lab.includes('<option value=\\"legacy\\" selected>Croquis · geometría 3D'));
  assert(!lab.includes('<option value=\\"ejemplo\\"'),'example AI is not offered in the panel');
 });
 

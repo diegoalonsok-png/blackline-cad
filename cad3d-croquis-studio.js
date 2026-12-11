@@ -9,7 +9,7 @@
 'use strict';
 
 var STYLES=[
- {id:'estudio',label:'Croquis de estudio · grafito (tipo SketchUp)'},
+ {id:'estudio',label:'Croquis de estudio · grafito'},
  {id:'acuarela',label:'Acuarela de arquitecto'},
  {id:'plumilla',label:'Plumilla densa · tinta'},
  {id:'grabado',label:'Grabado a dos tintas'},
