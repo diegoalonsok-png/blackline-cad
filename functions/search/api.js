@@ -28,12 +28,48 @@ async function agentCall(env,payload){
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),650);
  try{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+env.SEARCH_AGENT_TOKEN},body:JSON.stringify(payload),redirect:"error",cache:"no-store",signal:ctrl.signal});if(!r.ok)throw Error("agent unavailable");return await boundedJson(r,16384)}finally{clearTimeout(timer)}
 }
-async function rankedReply(env,q,results,scope,source,body){
- if(!results.length)return reply({results,scope,source,agent:"none"});
+async function rankedReply(env,q,results,scope,source,body,researchMeta){
+ if(!results.length)return reply({results,scope,source,agent:"none",researchMeta});
  const features=featuresFor(q,results),weights=body.learn===true&&weightsOK(body.weights)?body.weights:baseWeights;
  let order=features.map((_,i)=>i).sort((a,b)=>features[b].reduce((s,x,k)=>s+x*weights[k],0)-features[a].reduce((s,x,k)=>s+x*weights[k],0)||a-b),agent="local-ranking";
  try{const r=await agentCall(env,{action:"rank",features,weights});if(r.engine==="pytorch-rank-v1"&&Array.isArray(r.order)&&r.order.length===results.length&&new Set(r.order).size===results.length&&r.order.every(i=>Number.isInteger(i)&&i>=0&&i<results.length)){order=r.order;agent="pytorch"}}catch{}
- return reply({results:order.map(i=>({...results[i],...(body.learn===true?{features:features[i]}:{})})),scope,source,agent});
+ return reply({results:order.map(i=>({...results[i],...(body.learn===true?{features:features[i]}:{})})),scope,source,agent,researchMeta});
+}
+
+
+function researchTerms(q){
+ const stop=new Set("what who where when how why is are the a an of for to in and about tell me explain que quien donde cuando como por para de del la el los las un una y sobre explica".split(" "));
+ const words=q.match(/[\p{L}\p{N}]+/gu)||[];
+ return words.filter(w=>!stop.has(fold(w))).slice(0,12).join(" ");
+}
+function evidenceQuality(q,rows){
+ if(!rows.length)return {matches:0,domains:0,needsRefinement:true};
+ const terms=researchTerms(q)||q,fs=featuresFor(terms,rows);
+ const matches=fs.filter(f=>f[1]>=.55||f[2]>=.65).length;
+ return {matches,domains:new Set(rows.map(r=>new URL(r.url).hostname)).size,needsRefinement:matches<3};
+}
+function refinement(q,scope){
+ const compact=researchTerms(q);
+ if(compact&&fold(compact).trim()!==fold(q).trim())return compact;
+ // No invented claims or expansion with additional personal information.
+ if(scope==="web"&&q.length<=360)return q+" reference sources";
+ return null;
+}
+async function researchAgent(env,q,cat,body,quantum){
+ const web=!!(env.SEARCH_SEARXNG_URL||env.SEARCH_BRAVE_API_KEY);
+ const webFetch=t=>env.SEARCH_SEARXNG_URL?searx(env,t,cat,false):brave(env,t);
+ const knowledgeFetch=async t=>{const lang=body.language==="es"?"es":"en";const r=await wiki(t,lang);return collect(r)};
+ let scope=web?"web":"knowledge",get=web?webFetch:knowledgeFetch;
+ if(quantum&&!web)return reply({error:"protected provider unavailable"},503);
+ let results=[];try{results=await get(q)}catch{}
+ if(!results.length&&web&&!quantum){scope="knowledge";get=knowledgeFetch;try{results=await get(q)}catch{}}
+ if(!results.length&&quantum)return reply({error:"protected provider unavailable"},503);
+ const initial=evidenceQuality(q,results),next=initial.needsRefinement?refinement(q,scope):null;
+ let attempts=1,refined=false;
+ if(next&&next.length<=400){attempts++;try{const extra=await get(next);if(extra.length){results=collect(results.concat(extra));refined=true}}catch{}}
+ const quality=evidenceQuality(q,results);
+ const meta={type:"bounded-retrieval-v1",attempts,refined,matching:quality.matches,domains:quality.domains,limited:scope!=="web",lowEvidence:quality.needsRefinement};
+ return rankedReply(env,q,results,scope,scope==="knowledge"?"Wikipedia":undefined,body,meta);
 }
 
 export async function onRequest({request,env,quantum=false}){
@@ -47,6 +83,7 @@ export async function onRequest({request,env,quantum=false}){
  }
  const q=typeof body?.q==="string"?body.q.trim():"",cat=body?.category;
  if(!q||q.length>400||!cats.has(cat))return reply({error:"invalid query"},400);
+ if(body.deepResearch===true)return researchAgent(env,q,cat,body,quantum);
  if(env.SEARCH_SEARXNG_URL||env.SEARCH_BRAVE_API_KEY)try{const results=env.SEARCH_SEARXNG_URL?await searx(env,q,cat,false):await brave(env,q);if(results.length)return rankedReply(env,q,results,"web",undefined,body)}catch{}
  if(quantum)return reply({error:"protected provider unavailable"},503);
  // Public knowledge sources, not a full-web index. No browser redirect or client headers.
