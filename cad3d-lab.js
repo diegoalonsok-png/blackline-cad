@@ -5824,10 +5824,10 @@ function cad3dInitSketchCapture(){
  if(cad3dStudioEngine())cad3dStudioApplyDefaults(panel,'estudio');
  else{var eng0=panel.querySelector('[data-sketch-setting="engine"]');if(eng0)eng0.value='classic';var pr0=panel.querySelector('[data-sketch-preset]');if(pr0)pr0.value='watercolor';}
  cad3dStudioSyncPanel(panel);
- root.querySelector('.cad3dRenderSketchLaunch').addEventListener('click',function(){
-  panel.hidden=false;cad3dBringPaletteFront(panel);
-  cad3dSketchCapture();
- });
+ // El render artístico (croquis) quedó retirado a pedido del usuario: cualquier camino que lo abra
+ // va a la ventana RENDER nueva (sol, estilo, calidad) o a Blender en la app de escritorio.
+ root.querySelector('.cad3dRenderSketchLaunch').addEventListener('click',function(){cad3dRenderPreview();});
+ new MutationObserver(function(){if(!panel.hidden){panel.hidden=true;cad3dRenderPreview();}}).observe(panel,{attributes:true,attributeFilter:['hidden']});
  panel.querySelector('.cad3dSketchClose').addEventListener('click',function(){panel.hidden=true;});
  panel.querySelector('.cad3dSketchRecapture').addEventListener('click',cad3dSketchCapture);
  panel.querySelector('.cad3dSketchCaptureStyle').addEventListener('change',cad3dSketchRequestRedraw);
@@ -14024,6 +14024,7 @@ function cad3dRenderPreview(){
    '<h3>2 · Estilo</h3><div>'+b('data-rp-style','model-sun','Maqueta blanca')+b('data-rp-style','realistic','Colores')+b('data-rp-style','shaded-edges','Sólido')+'</div>'+
    '<h3>3 · Calidad</h3><div>'+b('data-rp-q','1','Normal')+b('data-rp-q','2','Alta')+b('data-rp-q','3','Máxima')+'</div>'+
    '<button type="button" class="crpGo" data-rp-go>RENDERIZAR DE NUEVO</button>'+
+   '<h3>4 · Blender (máxima calidad)</h3>'+(window.blacklineDesktop&&window.blacklineDesktop.blender?'<button type="button" class="crpGo" data-rp-blender>RENDER CON BLENDER</button>':'<p>El render con Blender funciona en la app de escritorio CAD2D3D (gratis) con Blender instalado en la computadora. En el navegador se usa este render rápido.</p>')+
    '<p>Para cambiar el encuadre, cerrá esta ventana, mové la vista y tocá RENDER otra vez.</p>'+
    '</aside></div>';
   document.body.appendChild(d);
@@ -14035,7 +14036,8 @@ function cad3dRenderPreview(){
    if(t.dataset.rpHour){cad3dSunHour=Number(t.dataset.rpHour);cad3dSunFromHour(cad3dSunHour);applySunSettings();go();}
    else if(t.dataset.rpStyle){setVisualStyle(t.dataset.rpStyle);go();}
    else if(t.dataset.rpQ){cad3dRenderQuality=Number(t.dataset.rpQ);go();}
-   else if(t.hasAttribute('data-rp-go'))go();});
+   else if(t.hasAttribute('data-rp-go'))go();
+   else if(t.hasAttribute('data-rp-blender')){d.remove();root.querySelector('.cad3dBlenderLaunch')?.click();}});
  }
  function sync(){
   var h=cad3dSunHour==null?12.5:cad3dSunHour,hh=Math.floor(h),mm=Math.round((h-hh)*60);

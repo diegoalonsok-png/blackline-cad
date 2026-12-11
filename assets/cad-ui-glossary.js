@@ -6,6 +6,9 @@ window.CAD2D_UI_GLOSSARY={
  // Ver en 3D desde el 2D y panel Sol y maqueta (10/12/2026).
  ["Sol y maqueta", "Sun and model"],
  ["SOL", "SUN"],
+ ["4 · Blender (máxima calidad)", "4 · Blender (maximum quality)"],
+ ["RENDER CON BLENDER", "RENDER WITH BLENDER"],
+ ["El render con Blender funciona en la app de escritorio CAD2D3D (gratis) con Blender instalado en la computadora. En el navegador se usa este render rápido.", "Blender rendering works in the free CAD2D3D desktop app with Blender installed on the computer. In the browser this fast render is used."],
  ["1 · Sol", "1 · Sun"],
  ["2 · Estilo", "2 · Style"],
  ["3 · Calidad", "3 · Quality"],
