@@ -77,7 +77,26 @@ test('CAD3D (~1 MB) is not parsed before the 2D editor opens',()=>{
  for(const f of ['cad3d-lab.js','cad3d-solid-ops.js','cad3d-entourage.js','cad3d-croquis-studio.js'])
   assert.doesNotMatch(html,new RegExp('<script[^>]*src="'+f.replace('.','\\.')),f+' must load on demand, not as a startup <script src>');
  assert.match(html,/window\.BlacklineCAD3DLoad=load/);
- assert.match(html,/id="cad3dOpen"[^>]*onclick="\(function w\(n\)\{if\(window\.BlacklineCAD3D\)/,'3D button keeps waiting for the module');
+ const link=html.match(/<a\b[^>]*id="cad3dOpen"[\s\S]*?<\/a>/)?.[0];
+ assert.ok(link,'3D launcher is a native link');
+ assert.match(link,/href="\/\?mode=3d"/);
+ assert.match(link,/target="_blank"/);
+ const handler=link.match(/onclick="([^"]+)"/)?.[1];
+ assert.ok(handler,'3D launcher click handler present');
+ assert.match(handler,/\(function w\(n\)\{if\(window\.BlacklineCAD3D\)/,'3D launcher keeps waiting for module');
+ const pending=[];let prevented=0,loaded=0,opened=0;
+ const win={};const activate=new Function('event','window','setTimeout','alert',handler);
+ const event={preventDefault(){prevented++}};
+ activate({...event,metaKey:true},win,fn=>pending.push(fn),()=>{throw Error('unexpected alert')});
+ assert.equal(prevented,0,'modified click retains browser link behavior');
+ assert.equal(pending.length,0);
+ activate(event,win,fn=>pending.push(fn),()=>{throw Error('unexpected alert')});
+ assert.equal(prevented,1,'ordinary click stays in editor');
+ assert.equal(pending.length,1,'waits when lazy loader not available yet');
+ win.BlacklineCAD3DLoad=()=>{loaded++;win.BlacklineCAD3D={open(){opened++}}};
+ pending.shift()();assert.equal(loaded,1,'starts lazy loader once available');
+ pending.shift()();assert.equal(opened,1,'opens 3D in editor');
+ assert.match(html,/#cadContextMenu,#cad3dOpen/,'native link context menu is not intercepted');
 });
 test('social preview image exists with declared size',()=>{
  const html=fs.readFileSync('index.html','utf8');
