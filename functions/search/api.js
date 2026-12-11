@@ -3,7 +3,7 @@ const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers
 const cats=new Set(["general","images","news","science","documents"]);
 const ua="BlacklineSearch/1.0 (https://blackline-cad.org/search/)";
 function plain(s){return String(s||"").replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").trim()}
-function sanitize(r){try{const u=new URL(r.url);if(!["http:","https:"].includes(u.protocol)||u.username||u.password)return null;for(const k of [...u.searchParams.keys()])if(/^(utm_|fbclid$|gclid$|msclkid$|mc_cid$|mc_eid$|igshid$)/i.test(k))u.searchParams.delete(k);return {url:u.href,title:plain(r.title).slice(0,300),content:plain(r.content).slice(0,1200)}}catch{return null}}
+function sanitize(r){try{const u=new URL(r.url);if(!["http:","https:"].includes(u.protocol)||u.username||u.password)return null;for(const k of [...u.searchParams.keys()])if(/^(utm_|fbclid$|gclid$|msclkid$|mc_cid$|mc_eid$|igshid$)/i.test(k))u.searchParams.delete(k);let thumb;try{const t=r.thumb&&new URL(r.thumb);if(t&&t.protocol==="https:"&&t.hostname==="upload.wikimedia.org"&&/\/wikipedia\/commons\//.test(t.pathname))thumb=t.href}catch{}return {url:u.href,title:plain(r.title).slice(0,300),content:plain(r.content).slice(0,1200),...(thumb?{thumb}:{})}}catch{return null}}
 async function boundedJson(r,limit=2000000){if(!r.body)throw Error("no body");const reader=r.body.getReader();const decoder=new TextDecoder();let bytes=0,raw="";while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>limit){await reader.cancel();throw Error("too large")}raw+=decoder.decode(value,{stream:true})}return JSON.parse(raw+decoder.decode())}
 // Workers runtime: fetch() rejects redirect:"error" and, before newer compatibility dates, any `cache` option,
 // which made every upstream call throw (HTTP 502 "sources unavailable"). Redirects are refused as non-OK
@@ -15,6 +15,24 @@ async function searx(env,q,cat,research){const target=new URL(env.SEARCH_SEARXNG
  const settled=await Promise.allSettled(qs.map(async query=>{const h={"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"};if(env.SEARCH_PROVIDER_TOKEN)h.Authorization="Bearer "+env.SEARCH_PROVIDER_TOKEN;const data=await upstream(target,{method:"POST",headers:h,body:new URLSearchParams({q:query,format:"json",categories:cat==="documents"?"general":cat,safesearch:"1"})});if(!Array.isArray(data.results))throw Error("format");return data.results.slice(0,40)}));if(settled.every(x=>x.status==="rejected"))throw Error("upstream");return collect(settled.flatMap(x=>x.status==="fulfilled"?x.value:[]))}
 async function brave(env,q){const url=new URL("https://api.search.brave.com/res/v1/web/search");url.searchParams.set("q",q);url.searchParams.set("count","15");url.searchParams.set("safesearch","moderate");const data=await upstream(url,{headers:{"Accept":"application/json","X-Subscription-Token":env.SEARCH_BRAVE_API_KEY}});if(!Array.isArray(data.web?.results))throw Error("format");return collect(data.web.results.map(x=>({url:x.url,title:x.title,content:x.description})))}
 async function wiki(q,lang){const origin="https://"+lang+".wikipedia.org";const url=new URL(origin+"/w/rest.php/v1/search/page");url.searchParams.set("q",q);url.searchParams.set("limit","10");const d=await upstream(url,{headers:{"Accept":"application/json","User-Agent":ua}});if(!Array.isArray(d.pages))throw Error("format");return d.pages.filter(x=>typeof x.key==="string").map(x=>({url:origin+"/wiki/"+encodeURIComponent(x.key),title:x.title,content:x.excerpt||x.description||""}))}
+
+/* Free, keyless open sources queried server-side (the user's IP never reaches them):
+   independent web index (Marginalia, shared "public" key, CC BY-NC-SA 4.0 results), DuckDuckGo Instant
+   Answers, Wikipedia ES/EN, scholarly works (OpenAlex), books and documents (Internet Archive) and,
+   for images, Wikimedia Commons. All run at once with a 2.5 s limit each; none needs payment. */
+async function marginalia(q){const u=new URL("https://api2.marginalia-search.com/search");u.searchParams.set("query",q);u.searchParams.set("count","20");const d=await upstream(u,{headers:{"Accept":"application/json","API-Key":"public","User-Agent":ua}});if(!Array.isArray(d.results))throw Error("format");return d.results.map(x=>({url:x.url,title:x.title,content:x.description}))}
+async function ddg(q){const u=new URL("https://api.duckduckgo.com/");u.search=new URLSearchParams({q,format:"json",no_html:"1",skip_disambig:"1",t:"blacklinesearch"});const d=await upstream(u,{headers:{"Accept":"application/json","User-Agent":ua}});const out=[];if(d.AbstractURL&&d.AbstractText)out.push({url:d.AbstractURL,title:d.Heading||q,content:d.AbstractText});const walk=a=>{for(const t of a||[]){if(t.Topics)walk(t.Topics);else if(t.FirstURL&&t.Text)out.push({url:t.FirstURL,title:t.Text.split(" - ")[0],content:t.Text})}};walk(d.Results);walk(d.RelatedTopics);return out.slice(0,12)}
+async function openalex(q){const u=new URL("https://api.openalex.org/works");u.search=new URLSearchParams({search:q,"per-page":"8",select:"id,doi,title,publication_year,primary_location"});const d=await upstream(u,{headers:{"Accept":"application/json","User-Agent":ua}});if(!Array.isArray(d.results))throw Error("format");return d.results.filter(x=>x.title).map(x=>({url:x.doi||x.primary_location?.landing_page_url||x.id,title:x.title,content:[x.publication_year,x.primary_location?.source?.display_name].filter(Boolean).join(" · ")}))}
+async function archive(q){const u=new URL("https://archive.org/advancedsearch.php");u.search=new URLSearchParams({q,rows:"8",output:"json"});u.searchParams.append("fl[]","identifier");u.searchParams.append("fl[]","title");u.searchParams.append("fl[]","description");u.searchParams.append("fl[]","year");const d=await upstream(u,{headers:{"Accept":"application/json","User-Agent":ua}});const L=d.response?.docs;if(!Array.isArray(L))throw Error("format");return L.filter(x=>typeof x.identifier==="string").map(x=>({url:"https://archive.org/details/"+encodeURIComponent(x.identifier),title:String(x.title||x.identifier),content:[x.year,Array.isArray(x.description)?x.description[0]:x.description].filter(Boolean).join(" · ")}))}
+async function commons(q){const u=new URL("https://commons.wikimedia.org/w/api.php");u.search=new URLSearchParams({action:"query",format:"json",formatversion:"2",generator:"search",gsrsearch:q+" filetype:bitmap",gsrnamespace:"6",gsrlimit:"20",prop:"imageinfo",iiprop:"url",iiurlwidth:"320"});const d=await upstream(u,{headers:{"Accept":"application/json","User-Agent":ua}});return (d.query?.pages||[]).filter(p=>p.imageinfo?.[0]?.descriptionurl).map(p=>({url:p.imageinfo[0].descriptionurl,title:p.title.replace(/^File:/,"").replace(/\.[a-z0-9]+$/i,""),content:"Wikimedia Commons",thumb:p.imageinfo[0].thumburl}))}
+async function freeSources(q,cat){
+ const jobs=cat==="images"?[["Wikimedia Commons",commons(q)]]:cat==="science"?[["OpenAlex",openalex(q)],["Wikipedia",wiki(q,"es")],["Wikipedia",wiki(q,"en")]]:cat==="documents"?[["Internet Archive",archive(q)],["OpenAlex",openalex(q)]]:[["Marginalia",marginalia(q)],["DuckDuckGo",ddg(q)],["Wikipedia",wiki(q,"es")],["Wikipedia",wiki(q,"en")],["Wikipedia",wikiAction(q,"es")],["OpenAlex",openalex(q)],["Internet Archive",archive(q)]];
+ const settled=await Promise.allSettled(jobs.map(j=>j[1]));
+ const used=[...new Set(jobs.filter((j,i)=>settled[i].status==="fulfilled"&&settled[i].value.length).map(j=>j[0]))];
+ // Interleave sources so one index does not fill the first page.
+ const lists=settled.map(x=>x.status==="fulfilled"?x.value:[]),rows=[];for(let i=0;i<20;i++)for(const L of lists)if(L[i])rows.push(L[i]);
+ return {results:collect(rows),used,failed:settled.every(x=>x.status==="rejected")};
+}
 
 const baseWeights=[.25,.45,.25,.05];
 const vector=v=>Array.isArray(v)&&v.length===4&&v.every(x=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=1);
@@ -64,11 +82,9 @@ export async function onRequest({request,env,quantum=false}){
  if(!q||q.length>400||!cats.has(cat))return reply({error:"invalid query"},400);
  if(env.SEARCH_SEARXNG_URL||env.SEARCH_BRAVE_API_KEY)try{const results=env.SEARCH_SEARXNG_URL?await searx(env,q,cat,false):await brave(env,q);if(results.length)return rankedReply(env,q,results,"web",undefined,body)}catch{}
  if(quantum)return reply({error:"protected provider unavailable"},503);
- // Public knowledge sources, not a full-web index. No browser redirect or client headers.
- // REST and Action APIs run at once, so the slower path no longer waits for the first to fail.
- const attempts=await Promise.allSettled([wiki(q,"es"),wiki(q,"en"),wikiAction(q,"es"),wikiAction(q,"en")]);
- let results=collect(attempts.flatMap(x=>x.status==="fulfilled"?x.value:[]));
- if(!results.length&&attempts.every(x=>x.status==="rejected"))return reply({error:"sources unavailable"},502);
- results.sort((a,b)=>vitruviaScore(q,b)-vitruviaScore(q,a));
- return rankedReply(env,q,results,"knowledge","Wikipedia ES/EN",body);
+ // Free open sources (no paid index, no browser redirect, no client headers forwarded).
+ const free=await freeSources(q,cat);
+ if(!free.results.length&&free.failed)return reply({error:"sources unavailable"},502);
+ const webLike=free.used.some(x=>x==="Marginalia"||x==="DuckDuckGo");
+ return rankedReply(env,q,free.results,webLike?"web":"knowledge",free.used.join(" · ")+(free.used.includes("Marginalia")?" (Marginalia: CC BY-NC-SA 4.0)":""),body);
 }
