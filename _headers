@@ -69,6 +69,8 @@
 
 # Private search preview: restrict third-party resources and avoid caching.
 /search
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), on-device-speech-recognition=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
   ! Referrer-Policy
@@ -77,6 +79,8 @@
   X-Robots-Tag: noindex
 
 /search/
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), on-device-speech-recognition=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
   ! Referrer-Policy
@@ -85,6 +89,8 @@
   X-Robots-Tag: noindex
 
 /search/index.html
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), on-device-speech-recognition=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
   ! Referrer-Policy
