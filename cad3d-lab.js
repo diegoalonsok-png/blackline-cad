@@ -13912,8 +13912,12 @@ async function cad3dViewFrom2D(style){
  await open();
  for(let i=0;i<60&&!T;i++)await new Promise(r=>setTimeout(r,100));
  buildBimFromOpenCAD2D(true);
+ // Vista limpia: sin la galería encima y con la ventana grande.
+ const gal=root?.querySelector('#cad3dArchPalette');if(gal&&!gal.hidden)gal.querySelector('[data-arch-close]')?.click();
+ if(!restoredWindow)toggleMaximize();
  if(style&&Object.prototype.hasOwnProperty.call(CAD3D_VISUAL_STYLES,style))setVisualStyle(style);
  setViewPreset('perspective');fit3DModel();
+ setTimeout(()=>{try{window.dispatchEvent(new Event('resize'));fit3DModel();}catch(e){}},350);
 }
 function useOpenCAD2D(){
  var bridge=window.BlacklineCAD3DBridge;
