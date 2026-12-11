@@ -11,17 +11,47 @@ async function searx(env,q,cat,research){const target=new URL(env.SEARCH_SEARXNG
  const settled=await Promise.allSettled(qs.map(async query=>{const h={"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"};if(env.SEARCH_PROVIDER_TOKEN)h.Authorization="Bearer "+env.SEARCH_PROVIDER_TOKEN;const data=await upstream(target,{method:"POST",headers:h,body:new URLSearchParams({q:query,format:"json",categories:cat==="documents"?"general":cat,safesearch:"1"})});if(!Array.isArray(data.results))throw Error("format");return data.results.slice(0,40)}));if(settled.every(x=>x.status==="rejected"))throw Error("upstream");return collect(settled.flatMap(x=>x.status==="fulfilled"?x.value:[]))}
 async function brave(env,q){const url=new URL("https://api.search.brave.com/res/v1/web/search");url.searchParams.set("q",q);url.searchParams.set("count","15");url.searchParams.set("safesearch","moderate");const data=await upstream(url,{headers:{"Accept":"application/json","X-Subscription-Token":env.SEARCH_BRAVE_API_KEY}});if(!Array.isArray(data.web?.results))throw Error("format");return collect(data.web.results.map(x=>({url:x.url,title:x.title,content:x.description})))}
 async function wiki(q,lang){const origin="https://"+lang+".wikipedia.org";const url=new URL(origin+"/w/rest.php/v1/search/page");url.searchParams.set("q",q);url.searchParams.set("limit","10");const d=await upstream(url,{headers:{"Accept":"application/json","User-Agent":ua}});if(!Array.isArray(d.pages))throw Error("format");return d.pages.filter(x=>typeof x.key==="string").map(x=>({url:origin+"/wiki/"+encodeURIComponent(x.key),title:x.title,content:x.excerpt||x.description||""}))}
-export async function onRequest({request,env}){
+
+const baseWeights=[.25,.45,.25,.05];
+const vector=v=>Array.isArray(v)&&v.length===4&&v.every(x=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=1);
+const weightsOK=v=>vector(v)&&Math.abs(v.reduce((a,b)=>a+b,0)-1)<=.01;
+const fold=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function featuresFor(q,results){
+ const terms=[...new Set(fold(q).match(/[\p{L}\p{N}]+/gu)||[])].slice(0,32),seen=new Set();
+ const coverage=t=>{const h=new Set(fold(t).match(/[\p{L}\p{N}]+/gu)||[]);return terms.length?terms.filter(x=>h.has(x)).length/terms.length:0};
+ return results.map((r,i)=>{const host=new URL(r.url).hostname,div=seen.has(host)?0:1;seen.add(host);return [1-i/Math.max(1,results.length),Math.min(1,coverage(r.title)*.8+(fold(r.title).includes(fold(q))?.2:0)),coverage(r.content),div]});
+}
+async function agentCall(env,payload){
+ if(!env.SEARCH_AGENT_URL||typeof env.SEARCH_AGENT_TOKEN!=="string"||env.SEARCH_AGENT_TOKEN.length<32)throw Error("agent not configured");
+ const u=new URL(env.SEARCH_AGENT_URL);
+ if(u.protocol!=="https:"||u.username||u.password||u.pathname!=="/rank"||u.search||u.hash)throw Error("invalid agent endpoint");
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),650);
+ try{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+env.SEARCH_AGENT_TOKEN},body:JSON.stringify(payload),redirect:"error",cache:"no-store",signal:ctrl.signal});if(!r.ok)throw Error("agent unavailable");return await boundedJson(r,16384)}finally{clearTimeout(timer)}
+}
+async function rankedReply(env,q,results,scope,source,body){
+ if(!results.length)return reply({results,scope,source,agent:"none"});
+ const features=featuresFor(q,results),weights=body.learn===true&&weightsOK(body.weights)?body.weights:baseWeights;
+ let order=features.map((_,i)=>i).sort((a,b)=>features[b].reduce((s,x,k)=>s+x*weights[k],0)-features[a].reduce((s,x,k)=>s+x*weights[k],0)||a-b),agent="local-ranking";
+ try{const r=await agentCall(env,{action:"rank",features,weights});if(r.engine==="pytorch-rank-v1"&&Array.isArray(r.order)&&r.order.length===results.length&&new Set(r.order).size===results.length&&r.order.every(i=>Number.isInteger(i)&&i>=0&&i<results.length)){order=r.order;agent="pytorch"}}catch{}
+ return reply({results:order.map(i=>({...results[i],...(body.learn===true?{features:features[i]}:{})})),scope,source,agent});
+}
+
+export async function onRequest({request,env,quantum=false}){
  if(request.method!=="POST")return reply({error:"POST required"},405);
  if(request.headers.get("Origin")!==new URL(request.url).origin)return reply({error:"origin"},403);
  if(!request.headers.get("Content-Type")?.startsWith("application/json"))return reply({error:"content type"},415);
  let body;try{body=await boundedJson(request,4096)}catch{return reply({error:"invalid request"},400)}
+ if(body?.action==="learn"){
+  if(body.learn!==true||!vector(body.preferred)||!vector(body.alternative)||!weightsOK(body.weights))return reply({error:"invalid feedback"},400);
+  try{const r=await agentCall(env,{action:"learn",preferred:body.preferred,alternative:body.alternative,weights:body.weights});if(r.engine!=="pytorch-feedback-v1"||!weightsOK(r.weights))throw Error("invalid model");return reply({weights:r.weights,agent:"pytorch"})}catch{return reply({error:"agent unavailable"},503)}
+ }
  const q=typeof body?.q==="string"?body.q.trim():"",cat=body?.category;
  if(!q||q.length>400||!cats.has(cat))return reply({error:"invalid query"},400);
- if(env.SEARCH_SEARXNG_URL||env.SEARCH_BRAVE_API_KEY)try{const results=env.SEARCH_SEARXNG_URL?await searx(env,q,cat,false):await brave(env,q);if(results.length)return reply({results,scope:"web"})}catch{}
+ if(env.SEARCH_SEARXNG_URL||env.SEARCH_BRAVE_API_KEY)try{const results=env.SEARCH_SEARXNG_URL?await searx(env,q,cat,false):await brave(env,q);if(results.length)return rankedReply(env,q,results,"web",undefined,body)}catch{}
+ if(quantum)return reply({error:"protected provider unavailable"},503);
  // Public knowledge sources, not a full-web index. No browser redirect or client headers.
  const attempts=await Promise.allSettled([wiki(q,"es"),wiki(q,"en")]);
  if(attempts.every(x=>x.status==="rejected"))return reply({error:"sources unavailable"},502);
  const results=collect(attempts.flatMap(x=>x.status==="fulfilled"?x.value:[]));
- return reply({results,scope:"knowledge",source:"Wikipedia ES/EN"});
+ return rankedReply(env,q,results,"knowledge","Wikipedia ES/EN",body);
 }
