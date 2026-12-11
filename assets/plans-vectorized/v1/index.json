@@ -334,5 +334,125 @@
     "scaleReference": "visible reference",
     "partial": false,
     "area": 50.69
+  },
+  {
+    "id": "trace-20261211-06",
+    "name": "Casa en L con suite, garaje y piscina",
+    "en": "L-shaped house with suite, garage and pool",
+    "cat": "house",
+    "scheme": "En L",
+    "dorms": 1,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261211-06.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261211-06.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261211-06.svg"
+    },
+    "credit": "Autor original no documentado / Original author not documented",
+    "license": "Redibujo interpretativo de imagen aportada · derechos originales no verificados / Interpretive redraw of supplied image · underlying rights unverified",
+    "note": "Anteproyecto, escala aproximada, no apto para ejecución / Concept only, approximate scale",
+    "scaleReference": "approximate",
+    "partial": false
+  },
+  {
+    "id": "trace-20261211-07",
+    "name": "Vivienda con patio central, suite y cochera doble",
+    "en": "Courtyard house with suite and double garage",
+    "cat": "house",
+    "scheme": "Patio central",
+    "dorms": 2,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261211-07.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261211-07.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261211-07.svg"
+    },
+    "credit": "Autor original no documentado / Original author not documented",
+    "license": "Redibujo interpretativo de imagen aportada · derechos originales no verificados / Interpretive redraw of supplied image · underlying rights unverified",
+    "note": "Anteproyecto, escala aproximada, no apto para ejecución / Concept only, approximate scale",
+    "scaleReference": "approximate",
+    "partial": false
+  },
+  {
+    "id": "trace-20261211-08",
+    "name": "Casa de tres dormitorios con patio y piscina lateral",
+    "en": "Three-bedroom house with courtyard and side pool",
+    "cat": "house",
+    "scheme": "En L",
+    "dorms": 3,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261211-08.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261211-08.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261211-08.svg"
+    },
+    "credit": "Autor original no documentado / Original author not documented",
+    "license": "Redibujo interpretativo de imagen aportada · derechos originales no verificados / Interpretive redraw of supplied image · underlying rights unverified",
+    "note": "Anteproyecto, escala aproximada, no apto para ejecución / Concept only, approximate scale",
+    "scaleReference": "approximate",
+    "partial": false
+  },
+  {
+    "id": "trace-20261211-09",
+    "name": "Casa de tres dormitorios con galerías y piscina separada",
+    "en": "Three-bedroom house with decks and detached pool",
+    "cat": "house",
+    "scheme": "En L",
+    "dorms": 3,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261211-09.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261211-09.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261211-09.svg"
+    },
+    "credit": "Autor original no documentado / Original author not documented",
+    "license": "Redibujo interpretativo de imagen aportada · derechos originales no verificados / Interpretive redraw of supplied image · underlying rights unverified",
+    "note": "Anteproyecto, escala aproximada, no apto para ejecución / Concept only, approximate scale",
+    "scaleReference": "approximate",
+    "partial": false
+  },
+  {
+    "id": "trace-20261211-10",
+    "name": "Casa compacta de dos dormitorios y estar longitudinal",
+    "en": "Compact two-bedroom house with longitudinal living room",
+    "cat": "house",
+    "scheme": "En T",
+    "dorms": 2,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261211-10.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261211-10.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261211-10.svg"
+    },
+    "credit": "Autor original no documentado / Original author not documented",
+    "license": "Redibujo interpretativo de imagen aportada · derechos originales no verificados / Interpretive redraw of supplied image · underlying rights unverified",
+    "note": "Anteproyecto, escala aproximada, no apto para ejecución / Concept only, approximate scale",
+    "scaleReference": "approximate",
+    "partial": false
+  },
+  {
+    "id": "trace-20261211-11",
+    "name": "Vivienda de tres dormitorios en pabellones y jardín",
+    "en": "Three-bedroom pavilion house with garden",
+    "cat": "house",
+    "scheme": "Dos pabellones",
+    "dorms": 3,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261211-11.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261211-11.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261211-11.svg"
+    },
+    "credit": "Autor original no documentado / Original author not documented",
+    "license": "Redibujo interpretativo de imagen aportada · derechos originales no verificados / Interpretive redraw of supplied image · underlying rights unverified",
+    "note": "Anteproyecto, escala aproximada, no apto para ejecución / Concept only, approximate scale",
+    "scaleReference": "approximate",
+    "partial": false
   }
 ]
