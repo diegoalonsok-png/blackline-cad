@@ -41,14 +41,15 @@
     "cat": "house",
     "drawing": "floor",
     "kind": "image",
-    "publicationApproved": true,
+    "publicationApproved": false,
     "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
     "credit": "Tonga Kit (rótulo de la lámina)",
     "preview": "/assets/plans-submissions/v1/aporte-20261210-03.jpg",
     "files": {
       "JPG": "/assets/plans-submissions/v1/aporte-20261210-03.jpg"
     },
-    "dorms": 3
+    "dorms": 3,
+    "reviewReason": "Visible third-party studio mark, watermark or identifiable branding; excluded from public gallery pending rights review."
   },
   {
     "id": "aporte-20261210-04",
@@ -92,7 +93,7 @@
     "cat": "house",
     "drawing": "floor",
     "kind": "image",
-    "publicationApproved": true,
+    "publicationApproved": false,
     "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
     "credit": "Marca de agua visible; autor por verificar",
     "preview": "/assets/plans-submissions/v1/aporte-20261210-06.jpg",
@@ -100,7 +101,8 @@
       "JPG": "/assets/plans-submissions/v1/aporte-20261210-06.jpg"
     },
     "dorms": 3,
-    "area": 142
+    "area": 142,
+    "reviewReason": "Visible third-party studio mark, watermark or identifiable branding; excluded from public gallery pending rights review."
   },
   {
     "id": "aporte-20261210-07",
@@ -128,14 +130,15 @@
     "cat": "house",
     "drawing": "floor",
     "kind": "image",
-    "publicationApproved": true,
+    "publicationApproved": false,
     "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
     "credit": "arkular_ (cuenta visible en captura)",
     "preview": "/assets/plans-submissions/v1/aporte-20261210-08.jpg",
     "files": {
       "JPG": "/assets/plans-submissions/v1/aporte-20261210-08.jpg"
     },
-    "dorms": 3
+    "dorms": 3,
+    "reviewReason": "Visible third-party studio mark, watermark or identifiable branding; excluded from public gallery pending rights review."
   },
   {
     "id": "aporte-20261210-09",
@@ -162,14 +165,15 @@
     "cat": "house",
     "drawing": "floor",
     "kind": "image",
-    "publicationApproved": true,
+    "publicationApproved": false,
     "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
     "credit": "MON arquitectura (firma visible)",
     "preview": "/assets/plans-submissions/v1/aporte-20261210-10.jpg",
     "files": {
       "JPG": "/assets/plans-submissions/v1/aporte-20261210-10.jpg"
     },
-    "dorms": 2
+    "dorms": 2,
+    "reviewReason": "Visible third-party studio mark, watermark or identifiable branding; excluded from public gallery pending rights review."
   },
   {
     "id": "aporte-20261210-11",
@@ -382,14 +386,15 @@
     "cat": "house",
     "drawing": "floor",
     "kind": "image",
-    "publicationApproved": true,
+    "publicationApproved": false,
     "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
     "credit": "Crédito visible: arkular_ / Visible credit: arkular_",
     "preview": "/assets/plans-submissions/v1/aporte-20261210-23.jpg",
     "files": {
       "JPG": "/assets/plans-submissions/v1/aporte-20261210-23.jpg"
     },
-    "dorms": 2
+    "dorms": 2,
+    "reviewReason": "Visible third-party studio mark, watermark or identifiable branding; excluded from public gallery pending rights review."
   },
   {
     "id": "aporte-20261210-24",
@@ -399,13 +404,14 @@
     "cat": "house",
     "drawing": "floor",
     "kind": "image",
-    "publicationApproved": true,
+    "publicationApproved": false,
     "license": "Aporte del usuario · licencia de terceros no verificada / User submission · third-party rights unverified",
     "credit": "Crédito visible: arkular_ / Visible credit: arkular_",
     "preview": "/assets/plans-submissions/v1/aporte-20261210-24.jpg",
     "files": {
       "JPG": "/assets/plans-submissions/v1/aporte-20261210-24.jpg"
     },
-    "dorms": 3
+    "dorms": 3,
+    "reviewReason": "Visible third-party studio mark, watermark or identifiable branding; excluded from public gallery pending rights review."
   }
 ]
