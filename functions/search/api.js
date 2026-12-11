@@ -5,7 +5,11 @@ const ua="BlacklineSearch/1.0 (https://blackline-cad.org/search/)";
 function plain(s){return String(s||"").replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").trim()}
 function sanitize(r){try{const u=new URL(r.url);if(!["http:","https:"].includes(u.protocol)||u.username||u.password)return null;for(const k of [...u.searchParams.keys()])if(/^(utm_|fbclid$|gclid$|msclkid$|mc_cid$|mc_eid$|igshid$)/i.test(k))u.searchParams.delete(k);return {url:u.href,title:plain(r.title).slice(0,300),content:plain(r.content).slice(0,1200)}}catch{return null}}
 async function boundedJson(r,limit=2000000){if(!r.body)throw Error("no body");const reader=r.body.getReader();const decoder=new TextDecoder();let bytes=0,raw="";while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>limit){await reader.cancel();throw Error("too large")}raw+=decoder.decode(value,{stream:true})}return JSON.parse(raw+decoder.decode())}
-async function upstream(url,options={}){const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),3000);try{const r=await fetch(url,{...options,redirect:"error",signal:ctrl.signal,cache:"no-store"});if(!r.ok)throw Error("upstream");return await boundedJson(r)}finally{clearTimeout(timer)}}
+// Workers runtime: fetch() rejects redirect:"error" and, before newer compatibility dates, any `cache` option,
+// which made every upstream call throw (HTTP 502 "sources unavailable"). Redirects are refused as non-OK
+// responses instead; `cache:"no-store"` is used where the runtime supports it.
+async function safeFetch(url,options){try{return await fetch(url,{...options,cache:"no-store"})}catch(e){if(e instanceof TypeError&&/cache/i.test(String(e.message)))return fetch(url,options);throw e}}
+async function upstream(url,options={},ms=2500){const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),ms);try{const r=await safeFetch(url,{...options,redirect:"manual",signal:ctrl.signal});if(!r.ok)throw Error("upstream");return await boundedJson(r)}finally{clearTimeout(timer)}}
 function collect(rows){const found=new Map();for(const row of rows){const r=sanitize(row);if(r&&!found.has(r.url))found.set(r.url,r)}return [...found.values()].slice(0,60)}
 async function searx(env,q,cat,research){const target=new URL(env.SEARCH_SEARXNG_URL);if(target.protocol!=="https:"||target.username||target.password)throw Error("provider");const qs=[q+(cat==="documents"?" filetype:pdf":"")];// One request per search; avoid unnecessary query expansion and latency.
  const settled=await Promise.allSettled(qs.map(async query=>{const h={"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"};if(env.SEARCH_PROVIDER_TOKEN)h.Authorization="Bearer "+env.SEARCH_PROVIDER_TOKEN;const data=await upstream(target,{method:"POST",headers:h,body:new URLSearchParams({q:query,format:"json",categories:cat==="documents"?"general":cat,safesearch:"1"})});if(!Array.isArray(data.results))throw Error("format");return data.results.slice(0,40)}));if(settled.every(x=>x.status==="rejected"))throw Error("upstream");return collect(settled.flatMap(x=>x.status==="fulfilled"?x.value:[]))}
@@ -35,12 +39,14 @@ async function agentCall(env,payload){
  const u=new URL(env.SEARCH_AGENT_URL);
  if(u.protocol!=="https:"||u.username||u.password||u.pathname!=="/rank"||u.search||u.hash)throw Error("invalid agent endpoint");
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),650);
- try{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+env.SEARCH_AGENT_TOKEN},body:JSON.stringify(payload),redirect:"error",cache:"no-store",signal:ctrl.signal});if(!r.ok)throw Error("agent unavailable");return await boundedJson(r,16384)}finally{clearTimeout(timer)}
+ try{const r=await safeFetch(u,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+env.SEARCH_AGENT_TOKEN},body:JSON.stringify(payload),redirect:"manual",signal:ctrl.signal});if(!r.ok)throw Error("agent unavailable");return await boundedJson(r,16384)}finally{clearTimeout(timer)}
 }
 async function rankedReply(env,q,results,scope,source,body){
  if(!results.length)return reply({results,scope,source,agent:"none"});
  const features=featuresFor(q,results),weights=body.learn===true&&weightsOK(body.weights)?body.weights:baseWeights;
- let order=features.map((_,i)=>i).sort((a,b)=>features[b].reduce((s,x,k)=>s+x*weights[k],0)-features[a].reduce((s,x,k)=>s+x*weights[k],0)||a-b),agent="local-ranking";
+ // Without the PyTorch service, Vitruvia's trained relevance model ranks every result together with the local features.
+ const score=i=>.5*vitruviaScore(q,results[i])+.5*features[i].reduce((s,x,k)=>s+x*weights[k],0);
+ let order=features.map((_,i)=>i).sort((a,b)=>score(b)-score(a)||a-b),agent="vitruvia";
  try{const r=await agentCall(env,{action:"rank",features,weights});if(r.engine==="pytorch-rank-v1"&&Array.isArray(r.order)&&r.order.length===results.length&&new Set(r.order).size===results.length&&r.order.every(i=>Number.isInteger(i)&&i>=0&&i<results.length)){order=r.order;agent="pytorch"}}catch{}
  return reply({results:order.map(i=>({...results[i],...(body.learn===true?{features:features[i]}:{})})),scope,source,agent});
 }
@@ -59,9 +65,10 @@ export async function onRequest({request,env,quantum=false}){
  if(env.SEARCH_SEARXNG_URL||env.SEARCH_BRAVE_API_KEY)try{const results=env.SEARCH_SEARXNG_URL?await searx(env,q,cat,false):await brave(env,q);if(results.length)return rankedReply(env,q,results,"web",undefined,body)}catch{}
  if(quantum)return reply({error:"protected provider unavailable"},503);
  // Public knowledge sources, not a full-web index. No browser redirect or client headers.
- const attempts=await Promise.allSettled([wiki(q,"es"),wiki(q,"en")]);
+ // REST and Action APIs run at once, so the slower path no longer waits for the first to fail.
+ const attempts=await Promise.allSettled([wiki(q,"es"),wiki(q,"en"),wikiAction(q,"es"),wikiAction(q,"en")]);
  let results=collect(attempts.flatMap(x=>x.status==="fulfilled"?x.value:[]));
- if(!results.length){const fallback=await Promise.allSettled([wikiAction(q,"es"),wikiAction(q,"en")]);results=collect(fallback.flatMap(x=>x.status==="fulfilled"?x.value:[]));if(!results.length&&attempts.every(x=>x.status==="rejected")&&fallback.every(x=>x.status==="rejected"))return reply({error:"sources unavailable"},502);}
+ if(!results.length&&attempts.every(x=>x.status==="rejected"))return reply({error:"sources unavailable"},502);
  results.sort((a,b)=>vitruviaScore(q,b)-vitruviaScore(q,a));
  return rankedReply(env,q,results,"knowledge","Wikipedia ES/EN",body);
 }
