@@ -3,3 +3,4 @@ Allow: /
 Sitemap: https://blackline-cad.org/sitemap.xml
 Sitemap: https://blackline-cad.org/sitemap-plans.xml
 Sitemap: https://blackline-cad.org/sitemap-plans-pages.xml
+Sitemap: https://blackline-cad.org/sitemap-blocks-pages.xml
