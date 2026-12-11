@@ -5,6 +5,18 @@ window.CAD2D_UI_GLOSSARY={
  phrases:[
  // Ver en 3D desde el 2D y panel Sol y maqueta (10/12/2026).
  ["Sol y maqueta", "Sun and model"],
+ ["SOL", "SUN"],
+ ["1 · Sol", "1 · Sun"],
+ ["2 · Estilo", "2 · Style"],
+ ["3 · Calidad", "3 · Quality"],
+ ["Normal", "Normal"],
+ ["Alta", "High"],
+ ["Máxima", "Maximum"],
+ ["RENDERIZAR DE NUEVO", "RENDER AGAIN"],
+ ["Para cambiar el encuadre, cerrá esta ventana, mové la vista y tocá RENDER otra vez.", "To change the framing, close this window, move the view and press RENDER again."],
+ ["Sol: hora, dirección, altura e intensidad", "Sun: time, direction, height and intensity"],
+ ["Render de la vista actual con el sol y el estilo elegidos", "Render the current view with the chosen sun and style"],
+ ["Render listo · podés descargarlo en PNG", "Render ready · you can download it as PNG"],
  ["Sol encendido", "Sun on"],
  ["Mañana", "Morning"],
  ["Mediodía", "Noon"],

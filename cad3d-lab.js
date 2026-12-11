@@ -5946,7 +5946,7 @@ function build(){
  if(root)return;
  root=document.createElement('section');root.id='cad3dLab';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-label','Blackline CAD 3D');
  root.innerHTML='<div class="head"><button type="button" class="btn" data-cad3d-file-menu aria-haspopup="menu" aria-expanded="false" title="Blackline CAD · File menu" aria-label="Blackline CAD3D File menu">'+ico('cube')+'</button><strong>BLACKLINE · CAD3D</strong><button type="button" class="btn" data-open-local title="Open… · Ctrl+O / Cmd+O · Abrir archivo local" aria-label="Open local file">'+ico('folder-open')+'</button><div class="stretch"></div>'+
- '<div class="cad3dRenderEntry"><select class="cad3dRenderModeQuick" aria-label="Modelo de render" title="Elegir modelo de render"><option value="legacy">Croquis</option></select><button type="button" class="btn cad3dRenderSketchLaunch" title="Renderizar la cámara actual" aria-label="Renderizar">'+ico('renderSketch')+'<span>RENDER</span></button></div><button type="button" class="btn cad3dPlanBarsBtn" data-plan-bars title="Mostrar las barras de herramientas 3D">Mostrar barras</button>'+'<button type="button" class="btn" data-max title="Maximizar o restaurar ventana 3D">□</button>'+
+ '<div class="cad3dRenderEntry"><button type="button" class="btn cad3dHeadSun" data-head-sun title="Sol: hora, dirección, altura e intensidad">'+ico('sun')+'<span>SOL</span></button><button type="button" class="btn cad3dHeadRender" data-head-render title="Render de la vista actual con el sol y el estilo elegidos">'+ico('renderSketch')+'<span>RENDER</span></button></div><div style="display:none!important" aria-hidden="true"><select class="cad3dRenderModeQuick"><option value="legacy">Croquis</option></select><button type="button" class="cad3dRenderSketchLaunch" tabindex="-1"></button></div><button type="button" class="btn cad3dPlanBarsBtn" data-plan-bars title="Mostrar las barras de herramientas 3D">Mostrar barras</button>'+'<button type="button" class="btn" data-max title="Maximizar o restaurar ventana 3D">□</button>'+
  '<button type="button" class="btn" data-close title="Cerrar 3D">×</button></div>'+
  cad3dCommandRibbon()+cad3dBasicBars()+cad3dIndependentBars()+cad3dCompact3DBar()+
  '<div class="camera3DBar" role="toolbar" aria-label="Cámaras 3D"><button type="button" class="btn cad3dBlenderLaunch" hidden title="Render con Blender instalado en esta computadora (gratis)">Render Blender</button><strong>CÁMARAS · CAMERA</strong><button type="button" class="btn" data-camera-restore title="Corregir perspectiva y reducir distorsión óptica sin cambiar el modelo">Restaurar perspectiva</button><button type="button" class="btn" data-camera-create title="Guardar la cámara actual">＋ Crear cámara</button><select class="camera3DList" aria-label="Cámaras guardadas"><option value="">Seleccionar cámara…</option></select><button type="button" class="btn" data-camera-back title="Retroceder por el recorrido">◀ Atrás</button><button type="button" class="btn" data-camera-forward title="Avanzar por el recorrido">Adelante ▶</button></div>'+cad3dSketchRenderMarkup()+
@@ -6865,7 +6865,8 @@ function applySunSettings(){
  sunLight.castShadow=sunSettings.enabled;
  // Prefer higher detail for normal architectural models; bound GPU memory for heavy scenes.
  var maxShadowSize=renderer?.capabilities?.maxTextureSize||2048;
- var shadowSize=maxShadowSize>=4096&&!cad3dHeavyViewport?4096:Math.min(2048,maxShadowSize);
+ // Vista interactiva liviana (2048); el render final usa 4096.
+ var shadowSize=(typeof cad3dShadowHQ!=='undefined'&&cad3dShadowHQ)&&maxShadowSize>=4096&&!cad3dHeavyViewport?4096:Math.min(2048,maxShadowSize);
  if(sunLight.shadow.mapSize.x!==shadowSize){
   sunLight.shadow.map?.dispose();sunLight.shadow.map=null;
   sunLight.shadow.mapSize.set(shadowSize,shadowSize);
@@ -7526,12 +7527,20 @@ function resize(){
  var v=root.querySelector('.view');if(v.clientWidth<2||v.clientHeight<2)return;
  renderer.setSize(v.clientWidth,v.clientHeight,false);applyViewCamera();
 }
+var cad3dShadowHQ=false,cad3dCamSig='',cad3dCamMovedAt=0,cad3dActiveAt=0,cad3dShadowTick=0;
 function loop(){
  if(!renderer){if(fallbackCanvas)fallbackDraw();return;}
  if(frame)return;
  var lastRender=-Infinity;
  function tick(now){frame=0;if(!renderer||root.hidden)return;
-  if(!cad3dHeavyViewport||now-lastRender>=32){renderer.render(scene,camera);cad3dAmbientOcclusion();cad3dLightGlyphs();lastRender=now;}
+  // Rendimiento: sombras recalculadas ~8 veces por segundo (o cuando algo lo pide), oclusión ambiental
+  // solo con la cámara quieta y, sin actividad, pocas imágenes por segundo.
+  var sig=camera?camera.matrixWorld.elements.join(',')+camera.projectionMatrix.elements[0]+','+camera.projectionMatrix.elements[5]:'';
+  if(sig!==cad3dCamSig){cad3dCamSig=sig;cad3dCamMovedAt=now;}
+  var idle=now-Math.max(cad3dCamMovedAt,cad3dActiveAt)>1500,gap=cad3dHeavyViewport?32:idle?150:0;
+  if(now-lastRender>=gap){
+   renderer.shadowMap.autoUpdate=false;if(++cad3dShadowTick%8===0)renderer.shadowMap.needsUpdate=true;
+   renderer.render(scene,camera);if(now-cad3dCamMovedAt>220)cad3dAmbientOcclusion();cad3dLightGlyphs();lastRender=now;}
   frame=requestAnimationFrame(tick);
  }
  frame=requestAnimationFrame(tick);
@@ -13965,7 +13974,7 @@ function cad3dSunSideSetup(){
   '#cad3dLab .cad3dSunSide [aria-pressed=true]{border-color:#f2b84b;color:#ffe2a6}'+
   '#cad3dLab .cad3dSunSide .cssRender{padding:10px!important;font-weight:700!important;background:#f2b84b!important;color:#1b1407!important;border-color:#f2b84b!important}#cad3dLab .cad3dSunSide .cssBlender{background:#2b3c49!important;color:#ffe2a6!important}'+
   '#cad3dLab.cad3dPlanView .body>.side{display:block!important}#cad3dLab.cad3dPlanView .body>.side>.panel:not(.cad3dSunSide){display:none!important}'+
-  '#cad3dRenderPreview{position:fixed;inset:0;z-index:2147483000;background:#0b0f12ee;display:grid;grid-template-rows:auto 1fr;gap:10px;padding:14px}'+
+  '#cad3dRenderPreview{position:fixed;inset:0;z-index:2147483000;background:#0b0f12ee;display:grid;grid-template-rows:auto 1fr;gap:10px;padding:14px}'+'#cad3dRenderPreview .crpBody{display:grid;grid-template-columns:1fr 260px;gap:14px;min-height:0}#cad3dRenderPreview aside{display:grid;align-content:start;gap:8px;color:#eef4f8;font:14px Inter,Arial,sans-serif;overflow:auto}'+'#cad3dRenderPreview aside h3{margin:8px 0 0;font-size:13px;color:#f2cf86;letter-spacing:.04em}#cad3dRenderPreview aside div{display:flex;flex-wrap:wrap;gap:6px}#cad3dRenderPreview aside p{color:#a9b8c3;font-size:12px;margin:6px 0 0}'+'#cad3dRenderPreview aside label{display:grid;gap:4px}#cad3dRenderPreview aside output{color:#f2cf86;font-weight:600;margin-left:6px}#cad3dRenderPreview aside input{width:100%;accent-color:#f2b84b}'+'#cad3dRenderPreview aside button[aria-pressed=true]{background:#f2b84b;color:#1b1407}#cad3dRenderPreview aside .crpGo{margin-top:10px;text-align:center;background:#f2b84b;color:#1b1407;padding:12px}'+'#cad3dRenderPreview img{transition:opacity .15s}@media(max-width:800px){#cad3dRenderPreview .crpBody{grid-template-columns:1fr}}'+'#cad3dLab .head .cad3dHeadSun,#cad3dLab .head .cad3dHeadRender{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;height:30px!important;padding:0 12px!important;font-weight:700;border-radius:7px}'+'#cad3dLab .head .cad3dHeadSun{background:#3a2f17!important;color:#ffd98a!important;border:1px solid #c9973a!important}#cad3dLab .head .cad3dHeadRender{background:#f2b84b!important;color:#1b1407!important;border:1px solid #f2b84b!important}'+'#cad3dLab .head .cad3dHeadSun svg,#cad3dLab .head .cad3dHeadRender svg{width:17px;height:17px}'+'@keyframes cssFlash{0%,60%{box-shadow:0 0 0 3px #f2b84b}100%{box-shadow:none}}#cad3dLab .cad3dSunSide.cssFlash{animation:cssFlash 1.4s ease-out}'+
   '#cad3dRenderPreview header{display:flex;gap:10px;align-items:center;color:#eef4f8;font:600 15px Inter,Arial,sans-serif}#cad3dRenderPreview header strong{flex:1}'+
   '#cad3dRenderPreview button,#cad3dRenderPreview a{all:unset;cursor:pointer;padding:9px 16px;border-radius:8px;background:#2b3c49;color:#fff;font:600 14px Inter,Arial,sans-serif}#cad3dRenderPreview a{background:#f2b84b;color:#1b1407}'+
   '#cad3dRenderPreview img{max-width:100%;max-height:100%;margin:auto;object-fit:contain;border-radius:6px;box-shadow:0 10px 40px #000a}';
@@ -13982,24 +13991,64 @@ function cad3dSunSideSetup(){
   else if(b.hasAttribute('data-ss-render'))cad3dRenderPreview();
   else if(b.hasAttribute('data-ss-blender'))root.querySelector('.cad3dBlenderLaunch')?.click();
  });
+ ['pointermove','pointerdown','wheel','keydown'].forEach(function(t){root.addEventListener(t,function(){cad3dActiveAt=performance.now();},{passive:true,capture:true});});
+ root.querySelector('[data-head-render]')?.addEventListener('click',function(){cad3dRenderPreview();});
+ root.querySelector('[data-head-sun]')?.addEventListener('click',function(){
+  var side=root.querySelector('.body>.side');
+  if(side&&getComputedStyle(side).display!=='none'){p.scrollIntoView({block:'start',behavior:'smooth'});p.classList.remove('cssFlash');void p.offsetWidth;p.classList.add('cssFlash');}
+  else root.querySelector('.sunOptions')?.click();
+  sunSettings.enabled=true;applySunSettings();
+ });
  cad3dSunSideSync();
 }
-function cad3dRenderPreview(){
- if(!renderer||!scene||!camera)return text('La vista previa del render necesita WebGL');
- var c=renderer.domElement,ratio=renderer.getPixelRatio(),url;
+var cad3dRenderQuality=2;
+function cad3dRenderShot(){
+ var c=renderer.domElement,ratio=renderer.getPixelRatio(),url,needs=renderer.shadowMap.needsUpdate;
  try{
-  renderer.setPixelRatio(Math.min(3,ratio*2));renderer.shadowMap.needsUpdate=true;
-  renderer.render(scene,camera);url=c.toDataURL('image/png');
- }catch(e){return text('No se pudo crear la vista previa: '+(e.message||e));}
- finally{renderer.setPixelRatio(ratio);renderer.render(scene,camera);}
- document.getElementById('cad3dRenderPreview')?.remove();
- var d=document.createElement('div');d.id='cad3dRenderPreview';d.setAttribute('role','dialog');d.setAttribute('aria-label','Vista previa del render');
- d.innerHTML='<header><strong>Vista previa del render · '+(root.querySelector('.cad3dStyleSelect option:checked')?.textContent||'')+'</strong><a download="blackline-render.png">Descargar PNG</a><button type="button" data-x>Cerrar</button></header><img alt="Vista previa del render">';
- d.querySelector('img').src=url;d.querySelector('a').href=url;
- d.querySelector('[data-x]').onclick=function(){d.remove();};
- d.addEventListener('keydown',function(e){if(e.key==='Escape')d.remove();});
- document.body.appendChild(d);d.querySelector('[data-x]').focus();
- text('Vista previa del render lista · podés descargarla en PNG');
+  if(cad3dRenderQuality>1){cad3dShadowHQ=true;applySunSettings();}
+  renderer.setPixelRatio(cad3dRenderQuality===1?ratio:cad3dRenderQuality===2?Math.min(3,Math.max(2,ratio*1.5)):3);
+  renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);cad3dAmbientOcclusion();url=c.toDataURL('image/png');
+ }finally{if(cad3dShadowHQ){cad3dShadowHQ=false;applySunSettings();}renderer.setPixelRatio(ratio);renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);}
+ return url;
+}
+function cad3dRenderPreview(){
+ if(!renderer||!scene||!camera)return text('El render necesita WebGL');
+ var d=document.getElementById('cad3dRenderPreview');
+ if(!d){
+  d=document.createElement('div');d.id='cad3dRenderPreview';d.setAttribute('role','dialog');d.setAttribute('aria-label','Render');
+  var b=function(attr,val,label){return '<button type="button" '+attr+'="'+val+'">'+label+'</button>';};
+  d.innerHTML='<header><strong>RENDER</strong><a download="blackline-render.png">Descargar PNG</a><button type="button" data-x>Cerrar</button></header>'+
+   '<div class="crpBody"><img alt="Render"><aside>'+
+   '<h3>1 · Sol</h3><div>'+b('data-rp-hour','8','Mañana')+b('data-rp-hour','12.5','Mediodía')+b('data-rp-hour','16.5','Tarde')+b('data-rp-hour','18.7','Atardecer')+'</div>'+
+   '<label>Hora <output data-rp-out></output><input type="range" data-rp-time min="6" max="20" step="0.25"></label>'+
+   '<h3>2 · Estilo</h3><div>'+b('data-rp-style','model-sun','Maqueta blanca')+b('data-rp-style','realistic','Colores')+b('data-rp-style','shaded-edges','Sólido')+'</div>'+
+   '<h3>3 · Calidad</h3><div>'+b('data-rp-q','1','Normal')+b('data-rp-q','2','Alta')+b('data-rp-q','3','Máxima')+'</div>'+
+   '<button type="button" class="crpGo" data-rp-go>RENDERIZAR DE NUEVO</button>'+
+   '<p>Para cambiar el encuadre, cerrá esta ventana, mové la vista y tocá RENDER otra vez.</p>'+
+   '</aside></div>';
+  document.body.appendChild(d);
+  d.querySelector('[data-x]').onclick=function(){d.remove();};
+  d.addEventListener('keydown',function(e){if(e.key==='Escape')d.remove();});
+  d.addEventListener('input',function(e){if(e.target.hasAttribute('data-rp-time')){cad3dSunHour=Number(e.target.value);cad3dSunFromHour(cad3dSunHour);applySunSettings();sync();}});
+  d.addEventListener('change',function(e){if(e.target.hasAttribute('data-rp-time'))go();});
+  d.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
+   if(t.dataset.rpHour){cad3dSunHour=Number(t.dataset.rpHour);cad3dSunFromHour(cad3dSunHour);applySunSettings();go();}
+   else if(t.dataset.rpStyle){setVisualStyle(t.dataset.rpStyle);go();}
+   else if(t.dataset.rpQ){cad3dRenderQuality=Number(t.dataset.rpQ);go();}
+   else if(t.hasAttribute('data-rp-go'))go();});
+ }
+ function sync(){
+  var h=cad3dSunHour==null?12.5:cad3dSunHour,hh=Math.floor(h),mm=Math.round((h-hh)*60);
+  var r=d.querySelector('[data-rp-time]');if(document.activeElement!==r)r.value=String(h);d.querySelector('[data-rp-out]').textContent=hh+':'+(mm<10?'0':'')+mm+' h';
+  d.querySelectorAll('[data-rp-style]').forEach(function(x){x.setAttribute('aria-pressed',String(renderStyle===x.dataset.rpStyle));});
+  d.querySelectorAll('[data-rp-q]').forEach(function(x){x.setAttribute('aria-pressed',String(cad3dRenderQuality===Number(x.dataset.rpQ)));});
+ }
+ function go(){
+  sync();var img=d.querySelector('img');img.style.opacity='.45';
+  setTimeout(function(){var url;try{url=cad3dRenderShot();}catch(e){img.style.opacity='1';return text('No se pudo renderizar: '+(e.message||e));}
+   img.src=url;d.querySelector('a').href=url;img.style.opacity='1';text('Render listo · podés descargarlo en PNG');},30);
+ }
+ go();d.querySelector('[data-x]').focus();
 }
 /* Vista de planta limpia: solo el modelo, el cubo de vistas y el estilo; "Barras" devuelve todo. */
 function cad3dSetPlanView(on){

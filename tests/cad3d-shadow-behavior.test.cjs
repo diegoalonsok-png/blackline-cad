@@ -50,6 +50,9 @@ test('Sun actually enables real casting light, face receiving, and ground receiv
 test('Adaptive shadow resolution respects GPU limits and heavy scenes',()=>{
  const {ctx,renderer,sunLight}=setup();
  renderer.capabilities={maxTextureSize:8192};ctx.applySunSettings();
+ // Interactive viewport stays light; the final render raises shadow detail.
+ assert.deepEqual(Array.from(sunLight.shadow.mapSize.xy),[2048,2048]);
+ ctx.cad3dShadowHQ=true;ctx.applySunSettings();
  assert.deepEqual(Array.from(sunLight.shadow.mapSize.xy),[4096,4096]);
  ctx.cad3dHeavyViewport=true;ctx.applySunSettings();
  assert.deepEqual(Array.from(sunLight.shadow.mapSize.xy),[2048,2048]);
