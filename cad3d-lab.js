@@ -848,11 +848,15 @@ body:has(.app.bl-light) #cad3dLab .cad3dFileMenu button:not(:disabled):is(:hover
 }
 #cad3dLab.cad3dCompactMode .cad3dDockSide > .cad3dDockBar{
  flex-direction:column!important;align-items:center!important;
- flex-wrap:nowrap!important;width:53px!important;max-width:105px!important;
+ flex-wrap:wrap!important;align-content:flex-start!important;width:auto!important;min-width:44px!important;max-width:105px!important;
  min-height:0!important;max-height:100%!important;overflow:visible!important;
  padding:4px!important;border-right:0!important;
  border-bottom:1px solid #34424d!important;
 }
+/* Barra pegada al costado: los botones forman columnas y nunca se salen del fondo. */
+#cad3dLab.cad3dCompactMode .cad3dDockSide>.cad3dDockBar>.btn:not(.cad3dToolbarGrip),#cad3dLab.cad3dCompactMode .cad3dDockSide>.cad3dDockBar>.cad3dQuickTool{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:2px!important}
+#cad3dLab.cad3dCompactMode .cad3dDockSide>.cad3dDockBar .cad3dApprovedCubeSvg,#cad3dLab.cad3dCompactMode .cad3dDockSide>.cad3dDockBar>.cad3dQuickTool svg{width:26px!important;height:26px!important}
+#cad3dLab.cad3dCompactMode .cad3dDockSide>.cad3dDockBar>strong{display:none!important}
 #cad3dLab.cad3dCompactMode .cad3dDockSide .cad3dModelTools >label{
  flex-direction:column!important;
 }
