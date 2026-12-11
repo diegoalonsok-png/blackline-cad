@@ -228,5 +228,111 @@
     "note": "Calibrada con escala gráfica 10 m; lámina pequeña, geometría simplificada · redibujo simplificado, verificar dimensiones",
     "scaleReference": "visible reference",
     "partial": false
+  },
+  {
+    "id": "trace-20261211-01",
+    "name": "Pabellón compacto · 2 dormitorios",
+    "en": "Compact pavilion · 2 bedrooms",
+    "cat": "house",
+    "scheme": "Lineal",
+    "dorms": 2,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261211-01.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261211-01.dxf",
+      "PNG": "/assets/plans-vectorized/v1/trace-20261211-01.png",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261211-01.svg"
+    },
+    "credit": "Autor no documentado / Author not documented",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Anteproyecto · cotas orientativas; verificar dimensiones",
+    "scaleReference": "approximate",
+    "partial": false
+  },
+  {
+    "id": "trace-20261211-02",
+    "name": "Casa modular · 3 dormitorios",
+    "en": "Modular house · 3 bedrooms",
+    "cat": "house",
+    "scheme": "Lineal",
+    "dorms": 3,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261211-02.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261211-02.dxf",
+      "PNG": "/assets/plans-vectorized/v1/trace-20261211-02.png",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261211-02.svg"
+    },
+    "credit": "Autor no documentado / Author not documented",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Anteproyecto · cotas orientativas; verificar dimensiones",
+    "scaleReference": "approximate",
+    "partial": false
+  },
+  {
+    "id": "trace-20261211-03",
+    "name": "Casa lineal · 2 dormitorios y terraza",
+    "en": "Linear house · 2 bedrooms and terrace",
+    "cat": "house",
+    "scheme": "Lineal",
+    "dorms": 2,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261211-03.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261211-03.dxf",
+      "PNG": "/assets/plans-vectorized/v1/trace-20261211-03.png",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261211-03.svg"
+    },
+    "credit": "Autor no documentado / Author not documented",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Anteproyecto · cotas orientativas; verificar dimensiones",
+    "scaleReference": "approximate",
+    "partial": false
+  },
+  {
+    "id": "trace-20261211-04",
+    "name": "Pabellón lineal · 4 dormitorios",
+    "en": "Linear pavilion · 4 bedrooms",
+    "cat": "house",
+    "scheme": "Lineal",
+    "dorms": 4,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261211-04.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261211-04.dxf",
+      "PNG": "/assets/plans-vectorized/v1/trace-20261211-04.png",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261211-04.svg"
+    },
+    "credit": "Arkular (marca visible en referencia)",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Anteproyecto · cotas orientativas; verificar dimensiones",
+    "scaleReference": "approximate",
+    "partial": false
+  },
+  {
+    "id": "trace-20261211-05",
+    "name": "Vivienda compacta · 1 dormitorio",
+    "en": "Compact house · 1 bedroom",
+    "cat": "house",
+    "scheme": "Lineal",
+    "dorms": 1,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261211-05.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261211-05.dxf",
+      "PNG": "/assets/plans-vectorized/v1/trace-20261211-05.png",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261211-05.svg"
+    },
+    "credit": "Autor no documentado / Author not documented",
+    "license": "Redibujo de imagen aportada · derechos de la obra original no verificados / Trace of supplied image · underlying rights unverified",
+    "note": "Anteproyecto · cotas orientativas; verificar dimensiones",
+    "scaleReference": "visible reference",
+    "partial": false,
+    "area": 50.69
   }
 ]
