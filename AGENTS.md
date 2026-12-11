@@ -1,0 +1,18 @@
+# Reglas para agentes de IA (ChatGPT, Codex, Claude y otros)
+
+Este repositorio es de Diego (blackline-cad.org). Antes de cambiar algo, respetá estas reglas fijas del dueño.
+
+## 1. Diseño de la interfaz bloqueado (11 dic 2026)
+- CAD2D3D muestra **una sola columna de paletas, a la derecha**. No hay paletas a la izquierda.
+- El candado está en `workspace-upgrade.js` (`const LAYOUT_LOCK=true;`) y lo verifica `tests/layout-lock.test.cjs` (workflow `layout-lock.yml`).
+- **Prohibido** desactivarlo, volver a mostrar la columna izquierda, los botones ◀ / ▣ de las paletas o el arrastre a flotante, salvo pedido explícito del dueño en el chat.
+- No cambies la interfaz 2D/3D por iniciativa propia: el dueño quiere conservarla como está.
+
+## 2. Otras reglas vigentes
+- Cero menciones a AutoCAD, Autodesk u otras marcas comerciales de terceros en el sitio, guías y comparaciones.
+- AdSense solo en `/convert/` (lo verifica `convert/adsense-guard.cjs`). Nunca en CAD2D3D ni en el Portal.
+- No declarar funciones como "beta", "experimental" o "en desarrollo".
+- No reponer el panel de render artístico/croquis que el dueño retiró.
+- Antes de publicar, corré las pruebas del área que tocaste.
+
+Ver también `PROJECT_MEMORY.md`.

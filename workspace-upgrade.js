@@ -9,6 +9,9 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const storageKey='cad2d-workspace-v3';
 const original={left:true,right:false,ribbon:true,quick:false};
 const prefs=Object.assign({},original,read(storageKey,{}));
+/* CANDADO DE DISEÑO (pedido del dueño, 11 dic 2026): una sola columna de paletas, a la DERECHA.
+   No desactivar ni cambiar sin pedido explícito del dueño del sitio. Ver AGENTS.md y tests/layout-lock.test.cjs. */
+const LAYOUT_LOCK=true;
 let simpleDrawing=false; // Temporary view only; never overwrite the professional workspace preferences.
 const $=id=>doc.getElementById(id);
 const side={left:doc.querySelector('.workspace>.sidebar:not(.rightside)'),right:doc.querySelector('.workspace>.sidebar.rightside')};
@@ -16,6 +19,7 @@ const palettes=Array.from(doc.querySelectorAll('.workspace .cad-palette'));
 const resizeCAD=()=>{window.dispatchEvent(new Event('resize'));const c=$('cadCanvas');if(c)c.dispatchEvent(new Event('cad-workspace-resize'))};
 function persist(){store(storageKey,prefs)}
 function applyPrefs(){
+ if(LAYOUT_LOCK){prefs.left=false;prefs.right=true}
  app.classList.toggle('cad-hide-left',!prefs.left);
  app.classList.toggle('cad-hide-right',!prefs.right);
  app.classList.toggle('cad-hide-ribbon',!prefs.ribbon);
@@ -184,6 +188,22 @@ palettes.forEach(panel=>{
  }
 });
 restoring=false;
+
+/* Candado: todas las paletas acopladas a la derecha; sin acoplar a la izquierda ni arrastrar a flotantes. */
+if(LAYOUT_LOCK&&side.left&&side.right){
+ const toRight=p=>{const b=p.querySelector('[data-palette-act="right"]');if(b)b.click();else side.right.appendChild(p)};
+ palettes.forEach(p=>{
+  if(side.left.contains(p)||(p.classList.contains('floating')&&p.dataset.palette!=='properties'))toRight(p);
+  p.querySelectorAll('[data-palette-act="left"],[data-palette-act="right"],[data-palette-act="float"]').forEach(b=>{b.hidden=true;b.tabIndex=-1});
+  const title=p.querySelector('.panel-title');
+  if(title){title.title='';p.addEventListener('pointerdown',e=>{if(title.contains(e.target)&&!e.target.closest('button,input,select'))e.stopPropagation()},true)}
+ });
+ new MutationObserver(()=>palettes.forEach(p=>{if(side.left.contains(p))toRight(p)})).observe(side.left,{childList:true});
+ doc.querySelectorAll('[data-cad-section="left"],[data-cad-section="right"]').forEach(ch=>{const row=ch.closest('label');if(row)row.hidden=true});
+ const note=doc.createElement('p');note.className='cad-layout-lock-note';note.textContent='🔒 Diseño bloqueado: paletas a la derecha.';
+ $('cadWorkspaceSections')?.before(note);
+ applyPrefs();
+}
 
 /* Reorder ribbon groups by grabbing their individual handles. Per-tab order persists. */
 const ribbon=$('ribbon'),tabbar=$('tabs');

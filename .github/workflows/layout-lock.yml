@@ -1,0 +1,19 @@
+name: CAD2D3D layout lock
+on:
+  push:
+    paths: ['workspace-upgrade.js', 'workspace-upgrade.css', 'index.html', 'tests/layout-lock.test.cjs', '.github/workflows/layout-lock.yml']
+  pull_request:
+    paths: ['workspace-upgrade.js', 'workspace-upgrade.css', 'index.html', 'tests/layout-lock.test.cjs', '.github/workflows/layout-lock.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  layout-lock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/layout-lock.test.cjs

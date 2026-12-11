@@ -159,3 +159,6 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Pedido de Diego: el sitio no debe declarar funciones «en desarrollo / experimental / beta / limitado / parcial» (las IA evaluadoras bajaban la nota). Se reescribieron 15 páginas con descripciones factuales de lo que hace; se conservan avisos de seguridad (instaladores sin firma comercial, conservar el original). tests/site-confident-copy.test.cjs impide que vuelvan. legal.html no se tocó.
 - Contradicción corregida: dos páginas decían que no había instaladores publicados; descargas.html los tiene (Windows, macOS Intel/ARM, Linux).
 - Pendiente de decidir con Diego: cad-online-sin-instalar y no-install-online-cad comparan con AutoCAD Web por nombre, contra la regla de no mencionar AutoCAD/Autodesk.
+
+## 2026-12-11 — Candado de diseño de la interfaz (regla fija del dueño)
+- CAD2D3D: una sola columna de paletas, a la derecha. `LAYOUT_LOCK=true` en `workspace-upgrade.js`; prueba `tests/layout-lock.test.cjs` en CI. No desactivar sin pedido explícito del dueño. Reglas para agentes en `AGENTS.md`.
