@@ -7172,9 +7172,14 @@ function drawZoomWindow(a,b){
  ctx.setLineDash(crossing?[6,4]:[]);ctx.fillRect(x,y,width,height);ctx.strokeRect(x,y,width,height);ctx.restore();
 }
 function zoomExtents(entities){cadRememberView();const b=getBounds(Array.isArray(entities)?entities:undefined),w=wrap.clientWidth,h=wrap.clientHeight,dx=Math.max(1e-5,b.maxX-b.minX),dy=Math.max(1e-5,b.maxY-b.minY);state.view.scale=Math.min(w*.8/dx,h*.8/dy);state.view.ox=w/2-(b.minX+b.maxX)/2*state.view.scale;state.view.oy=h/2+(b.minY+b.maxY)/2*state.view.scale;schedule()}
-function toggle(prop,id){state[prop]=!state[prop];$(id).classList.toggle('on',state[prop]);schedule()}
+function toggle(prop,id){
+ state[prop]=!state[prop];$(id).classList.toggle('on',state[prop]);$(id).setAttribute('aria-pressed',String(state[prop]));
+ if(prop==='orthoOn'&&state.orthoOn&&state.polarOn){state.polarOn=false;const polar=$('polarToggle');polar.classList.remove('on');polar.setAttribute('aria-pressed','false');polar.title='Rastreo polar '+state.polarAngle+'° · inactivo (F10)';}
+ schedule();
+}
 function togglePolar(){
  state.polarOn=!state.polarOn;
+ if(state.polarOn&&state.orthoOn){state.orthoOn=false;const ortho=$('orthoToggle');ortho.classList.remove('on');ortho.setAttribute('aria-pressed','false');}
  const btn=$('polarToggle');btn.classList.toggle('on',state.polarOn);btn.setAttribute('aria-pressed',String(state.polarOn));
  btn.title='Rastreo polar '+state.polarAngle+'° · '+(state.polarOn?'activo':'inactivo')+' (F10)';
  toast('POLAR '+(state.polarOn?'ON · '+state.polarAngle+'°':'OFF'));schedule();
@@ -12653,12 +12658,12 @@ function initCadStatusMenus(){
   }
   if(kind==='ortho'){
    entry('Ortogonal 0° / 90°',()=>toggle('orthoOn','orthoToggle'),state.orthoOn);
-   note('Restringe el cursor a las direcciones horizontal y vertical durante el dibujo.');
+   note('Restringe el cursor a las direcciones horizontal y vertical durante el dibujo. Al activarlo se desactiva POLAR.');
   }
   if(kind==='polar'){
     entry('Activar rastreo polar · F10',()=>togglePolar(),state.polarOn);
     for(const angle of [5,10,15,30,45,60,90])entry('Incrementos de '+angle+'°',()=>{state.polarAngle=angle;$('polarToggle').title='Rastreo polar '+angle+'° (F10)';schedule()},state.polarAngle===angle);
-    note('El cursor se ajusta a incrementos angulares cuando está a menos de 7° de cada dirección. ORTHO tiene prioridad.');
+    note('El cursor se ajusta a incrementos angulares cuando está a menos de 7° de cada dirección. Al activarlo se desactiva ORTHO.');
    }
    if(kind==='measure'){
    entry('Distancia / DIST',()=>setTool('distance'));
