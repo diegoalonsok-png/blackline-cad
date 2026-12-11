@@ -2312,6 +2312,177 @@
       "roman",
       "temple",
       "sheet"
+    ],
+    [
+      "C-shaped kitchen.png",
+      "Cocina en C · planta esquemática",
+      "C-shaped kitchen · schematic plan",
+      "Andréi Pertsev",
+      "contemporary",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "Corner kitchen with a peninsula.png",
+      "Cocina en L con península · planta esquemática",
+      "Corner kitchen with peninsula · schematic plan",
+      "Andréi Pertsev",
+      "contemporary",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "Corner kitchen with island.png",
+      "Cocina en L con isla · planta esquemática",
+      "Corner kitchen with island · schematic plan",
+      "Andréi Pertsev",
+      "contemporary",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "U-shaped kitchen.png",
+      "Cocina en U · planta esquemática",
+      "U-shaped kitchen · schematic plan",
+      "Andréi Pertsev",
+      "contemporary",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "Corner kitchen.png",
+      "Cocina en L · planta esquemática",
+      "L-shaped corner kitchen · schematic plan",
+      "Andréi Pertsev",
+      "contemporary",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "Kitchen in two lines.png",
+      "Cocina paralela en dos líneas · planta esquemática",
+      "Two-line galley kitchen · schematic plan",
+      "Andréi Pertsev",
+      "contemporary",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "Kitchen in one line.png",
+      "Cocina lineal · planta esquemática",
+      "Single-line kitchen · schematic plan",
+      "Andréi Pertsev",
+      "contemporary",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "Complex kitchen.png",
+      "Cocina en U con ala lateral · planta esquemática",
+      "U kitchen with side wing · schematic plan",
+      "Andréi Pertsev",
+      "contemporary",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "Small kitchen - plan - sketch.PNG",
+      "Cocina pequeña · planta acotada",
+      "Small kitchen · dimensioned plan",
+      "",
+      "contemporary",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "Floor plan of kitchen and stove room LCCN2006682531.jpg",
+      "Cocina y cuarto de la estufa · planta (Library of Congress)",
+      "Kitchen and stove room · floor plan (Library of Congress)",
+      "",
+      "nineteenth",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "Dining Room-Kitchen Plan - NARA - 87201023.jpg",
+      "Comedor y cocina · planta (National Archives, EE. UU.)",
+      "Dining room and kitchen · plan (US National Archives)",
+      "",
+      "unknown",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "Beecher-stowe-Kitchen Planing.jpg",
+      "Cocina planificada de Catharine Beecher y Harriet Beecher Stowe (1869) · planta y equipamiento",
+      "Planned kitchen by Catharine Beecher and Harriet Beecher Stowe (1869) · plan and fittings",
+      "Catharine Beecher · Harriet Beecher Stowe",
+      "nineteenth",
+      "kitchen",
+      "sheet"
+    ],
+    [
+      "Lothlorien enlarged kitchen plan.png",
+      "Cocina de la casa cooperativa Lothlorien · planta ampliada",
+      "Lothlorien co-op house kitchen · enlarged plan",
+      "",
+      "contemporary",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "The cafateria servic; layout and plan of kitchen. Wellcome M0003404.jpg",
+      "Cafetería · distribución y planta de cocina (Wellcome Collection)",
+      "Cafeteria service · kitchen layout and plan (Wellcome Collection)",
+      "",
+      "modern",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "Building 315 Architectural Kitchen Floor Plan and Elevations, December 1986 - DPLA - 7669defeb196b28cc360dd30305a0374.tiff",
+      "Edificio 315 · planta y alzados de cocina (1986)",
+      "Building 315 · kitchen floor plan and elevations (1986)",
+      "",
+      "contemporary",
+      "kitchen",
+      "sheet"
+    ],
+    [
+      "Building 555 Architectural Kitchen Floor Plan and Elevations, Laundry Room Floor Plan, March 1, 1989 - DPLA - 9339162005523edbd4d10ca895be2c2a.tiff",
+      "Edificio 555 · planta y alzados de cocina y lavadero (1989)",
+      "Building 555 · kitchen and laundry floor plan and elevations (1989)",
+      "",
+      "contemporary",
+      "kitchen",
+      "sheet"
+    ],
+    [
+      "Renovation of Capehart Apartment Building 844 Enlarged Kitchen Plans, June 2, 1993 - DPLA - a218e80789b17a95382752f04b2ca21a.tiff",
+      "Departamentos Capehart, edificio 844 · plantas ampliadas de cocinas (1993)",
+      "Capehart apartments, building 844 · enlarged kitchen plans (1993)",
+      "",
+      "contemporary",
+      "kitchen",
+      "floor"
+    ],
+    [
+      "Building 855 Renovation of Capehart Apartment Kitchen Plan and Elevations Apartment B and C (I and H Opposite Hand) 1988 - DPLA - 2be6b85e06f984775b9b55ebb9263c48.tiff",
+      "Departamentos Capehart, edificio 855 · planta y alzados de cocina, tipos B y C (1988)",
+      "Capehart apartments, building 855 · kitchen plan and elevations, types B and C (1988)",
+      "",
+      "contemporary",
+      "kitchen",
+      "sheet"
+    ],
+    [
+      "Kiljander, Elna. Living room plan, 1935.jpg",
+      "Elna Kiljander · estar familiar de 20 m² · planta (1935)",
+      "Elna Kiljander · 20 m² family living room · plan (1935)",
+      "Elna Kiljander",
+      "modern",
+      "living",
+      "floor"
     ]
   ],
   "collections": [
