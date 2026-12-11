@@ -1472,7 +1472,7 @@ let arqCataloguePromise=null;
 function arqCatalogueIndex(){if(!arqCataloguePromise)arqCataloguePromise=fetch(new URL('index.json?v=20261127-courtyard-review2',arqCatalogueBase)).then(r=>{if(!r.ok)throw Error('Catálogo no disponible');return r.json()}).then(x=>{if(!Array.isArray(x)||x.length>10000||x.some(i=>!/^plan-\d+$/.test(i.id)||!Array.isArray(i.dimensions)||!Array.isArray(i.roles)))throw Error('Índice inválido');return x.filter(row=>!['plan-901','plan-902'].includes(row.id))}).catch(e=>{arqCataloguePromise=null;throw e});return arqCataloguePromise;}
 // Natural requests: "quiero un bidé", "poné un auto en corte", "necesito un baño completo".
 function arqRoomCAD(raw){return window.CAD2D_BLOCK_BROWSER?.roomQuery?.(raw)||null;}
-function arqOpenRoomCAD(raw){const b=window.CAD2D_BLOCK_BROWSER;if(!b?.openWeb)return CORE.toast('Catálogo CAD no disponible / CAD catalogue unavailable');EXT.cancelArchitectureCommand();b.openWeb(raw);}
+function arqOpenRoomCAD(raw){const category=plainSharedRoomCategory(raw);if(category){EXT.cancelArchitectureCommand();return openArqPlanCatalogue(category,raw)}const b=window.CAD2D_BLOCK_BROWSER;if(!b?.openWeb)return CORE.toast('Catálogo CAD no disponible / CAD catalogue unavailable');EXT.cancelArchitectureCommand();b.openWeb(raw);}
 function arqCleanRequest(raw){
  let s=String(raw||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿?¡!.,;:]+/g,' ').replace(/\s+/g,' ').trim();
  const lead=/^(?:por favor|porfa|hola|quiero|quisiera|necesito|me gustaria|me falta|busco|buscame|busca|buscar|dame|mostrame|mostra|mostrar|ver|pone|poneme|poner|pon|agrega|agregame|agregar|anadi|anadir|inserta|insertame|insertar|coloca|colocame|colocar|traeme|trae|please|i want|i need|give me|show me|add|put|insert|place|find|search)\s+/;
@@ -1486,7 +1486,7 @@ function arqCatalogueCategory(raw){
  if(/^(?:bnao|bno|banio|banios|bnaos|banoo|banoss)$/.test(s))return 'bathroom';
  if(/^(?:bano|banos|toilette|mostrar banos|listado de banos|bath|baths|bathroom|bathrooms|salle de bains|bagno|bagni|banheiro|banheiros|badezimmer|浴室|卫生间|衛生間|ванная|حمام|욕실)$/.test(s))return 'bathroom';
  if(/^(?:cocina|cocinas|kitchen|kitchens|cuisine|cucina|cozinha|kuche|厨房|キッチン|кухня|مطبخ)$/.test(s))return 'kitchen';
- if(/^(?:habitacion|habitaciones|dormitorio|dormitorios|bedroom|bedrooms|chambre|camera|quarto|schlafzimmer|寝室|卧室|спальня|غرفة نوم)$/.test(s))return 'bedroom';
+ if(/^(?:habitacion|habitacione|habitaciones|dormitorio|dormitorios|bedroom|bedrooms|chambre|camera|quarto|schlafzimmer|寝室|卧室|спальня|غرفة نوم)$/.test(s))return 'bedroom';
  if(/^(?:lavadero|lavaderos|laundry|buanderie|lavanderia)$/.test(s))return 'laundry';
  if(/^(?:oficina|oficinas|office|bureau|ufficio)$/.test(s))return 'office';
  if(/^(?:comedor|comedores|dining room|sala da pranzo)$/.test(s))return 'dining';
@@ -1521,6 +1521,62 @@ function arqPlanThumbnail(plan){
  for(const l of plan.labels||[]){if(!Array.isArray(l.point))continue;const [x,y]=l.point;body+='<g fill="#444" font-family="Arial,sans-serif" text-anchor="middle"><text font-size=".18" font-weight="bold" x="'+x+'" y="'+(-y-.02)+'">'+esc(l.text||'')+'</text><text font-size=".13" x="'+x+'" y="'+(-y+.26)+'">'+esc(l.sub||'')+'</text></g>';}
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[minX-pad,-maxY-pad,maxX-minX+2*pad,maxY-minY+2*pad].join(' ')+'" style="width:100%;height:142px;display:block;background:#f4efe3;border-radius:4px" role="img" aria-label="Planta arquitectónica">'+body+'</svg>';
 }
+
+// These two published indexes are the same sources used by Blackline Blocks.
+// Fetch on opening a room gallery; do not load geometry until selected.
+let sharedRoomIndexPromise=null;
+function sharedRoomIndex(){
+ if(!sharedRoomIndexPromise){
+  const get=async path=>{const r=await fetch(new URL(path,document.baseURI));if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+  sharedRoomIndexPromise=Promise.allSettled([get('assets/seleccion/v1/index.json'),get('assets/arq-room-cad/v1/index.json')]).then(results=>{
+   const out=[];const a=results[0].status==='fulfilled'?results[0].value:null,b=results[1].status==='fulfilled'?results[1].value:null;
+   if(a?.schema==='blackline-seleccion-v1'&&a.units==='m'&&Array.isArray(a.items))for(const x of a.items){
+    if(x.type!=='room'||!['bedroom','bathroom','kitchen'].includes(x.cat)||!/^sel-[a-z0-9-]+$/.test(x.id))continue;
+    const base=new URL('assets/seleccion/v1/'+x.id,document.baseURI).href;
+    out.push({id:x.id,category:x.cat,es:x.es,en:x.en,w:x.w,d:x.d,preview:base+'.svg',dxf:base+'.dxf'});
+   }
+   if(b?.schema==='blackline-room-cad-v1'&&b.units==='m'&&Array.isArray(b.items))for(const x of b.items){
+    if(x.sheet||x.installationDetail||!['bedroom','bathroom','kitchen'].includes(x.category)||!/^[a-z0-9-]+$/.test(x.id)||typeof x.preview!=='string'||!x.preview.startsWith('<svg '))continue;
+    out.push({id:x.id,category:x.category,es:x.es,en:x.en,w:x.w,d:x.d,area:x.area,preview:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x.preview),dxf:new URL('assets/arq-room-cad/v1/'+x.id+'.dxf',document.baseURI).href});
+   }
+   if(results.some(x=>x.status==='rejected'))sharedRoomIndexPromise=null;
+   return out;
+  }).catch(e=>{sharedRoomIndexPromise=null;throw e});
+ }
+ return sharedRoomIndexPromise;
+}
+function plainSharedRoomCategory(raw){
+ const q=arqCleanRequest(raw);
+ if(/^(?:habitacion(?:es?)?|dormitorios?|bedrooms?)$/.test(q))return 'bedroom';
+ if(/^(?:banos?|baths?|bathrooms?|toilettes?)$/.test(q))return 'bathroom';
+ if(/^(?:cocinas?|kitchens?)$/.test(q))return 'kitchen';
+ return null;
+}
+async function appendSharedRoomModels(category,grid,dlg){
+ if(!['bedroom','bathroom','kitchen'].includes(category))return;
+ const heading=document.createElement('strong');heading.style.cssText='grid-column:1/-1;margin:8px 0 2px;font-size:13px';heading.textContent='Blackline Blocks · Cargando modelos DXF…';grid.append(heading);
+ const [catalogue,uploaded]=await Promise.all([sharedRoomIndex().catch(()=>[]),window.CAD2D_BLOCK_BROWSER?.sharedUploadedRoomModels?.(category).catch(()=>[])||Promise.resolve([])]);
+ if(!dlg.isConnected||!dlg.open)return;
+ const rows=catalogue.filter(x=>x.category===category).concat(uploaded);const seen=new Set();let n=0;
+ let lang='es';try{lang=localStorage.getItem('cad2d-alias-language')||'es'}catch(e){}
+ for(const x of rows){
+  if(seen.has(x.id)||!x.preview||!x.dxf)continue;seen.add(x.id);
+  const name=(/^en/i.test(lang)?x.en:x.es)||x.name||x.es||x.en||x.id;
+  const button=document.createElement('button');button.type='button';button.className='btn arq-card';button.dataset.sharedRoomModel=x.id;button.style.cssText='display:flex;flex-direction:column;gap:5px;padding:6px;text-align:center;min-width:0';button.hidden=true;
+  const img=document.createElement('img');img.alt=name;img.decoding='async';img.style.cssText='width:100%;height:142px;object-fit:contain;background:#f4efe3;border-radius:4px';
+  const label=document.createElement('span');label.textContent=name;
+  const size=document.createElement('small');size.textContent=[Number.isFinite(x.w)&&Number.isFinite(x.d)?x.w.toFixed(2)+' × '+x.d.toFixed(2)+' m':'',Number.isFinite(x.area)?x.area.toFixed(2)+' m²':'','DXF editable · Blackline Blocks'].filter(Boolean).join(' · ');
+  const note=document.createElement('small');note.textContent='Preliminar · verificar medidas / Verify dimensions';note.style.opacity='.75';
+  button.append(img,label,size,note);grid.append(button);button.style.display='none';
+  img.onload=()=>{if(!dlg.isConnected||!dlg.open)return;if(img.naturalWidth<16||img.naturalHeight<16){button.remove();return}button.hidden=false;button.style.display='flex';};
+  img.onerror=()=>button.remove();img.src=x.preview;
+  button.onclick=async()=>{if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');if(!window.cadInsertDxfPlan)return CORE.toast('Importador DXF no disponible');button.disabled=true;const epoch=++arqCommandEpoch;try{const ok=await window.cadInsertDxfPlan(x.dxf,name,{isCurrent:()=>epoch===arqCommandEpoch&&dlg.isConnected&&dlg.open});if(ok!==false&&dlg.isConnected&&dlg.open)dlg.close()}catch(e){CORE.toast(e.message)}finally{button.disabled=false}};
+  n++;
+ }
+ heading.textContent='Blackline Blocks · '+n+' modelos DXF / DXF models';
+ if(!n)heading.textContent='Blackline Blocks · No hay modelos adicionales disponibles';
+}
+
 async function openArqPlanCatalogue(category,query=''){
  const old=document.getElementById('arqPlanCatalogue');if(old){old.close();old.remove();}
  const dlg=document.createElement('dialog');dlg.id='arqPlanCatalogue';
@@ -1561,7 +1617,7 @@ async function openArqPlanCatalogue(category,query=''){
   }
   return;
  }
- let items;try{items=await arqCatalogueIndex()}catch(e){if(dlg.isConnected)status.textContent=e.message+' · Cerrá y volvé a intentar.';return}if(!dlg.isConnected)return;
+ let items;try{items=await arqCatalogueIndex()}catch(e){if(dlg.isConnected){status.textContent=e.message+' · Catálogo nativo no disponible.';await appendSharedRoomModels(category,grid,dlg)}return}if(!dlg.isConnected)return;
  const requestedArea=category==='house'?String(query).match(/\d+(?:[.,]\d+)?/):null;
  let filtered=items.filter(x=>x.category===category&&(!requestedArea||Math.abs(x.area-Number(requestedArea[0].replace(',','.')))<.5)).sort((a,b)=>a.area-b.area);
  const approvedPreviews=new Map();
@@ -1583,7 +1639,8 @@ async function openArqPlanCatalogue(category,query=''){
   grid.append(button);
   if(approvedPreviews.has(item.id))img.src=approvedPreviews.get(item.id);
  }
- const foot=document.createElement('p');foot.style.cssText='font-size:12px;opacity:.8;margin-bottom:0;flex:none';foot.textContent='Seleccioná una planta para insertarla como muros, aberturas y bloques independientes. / Select a plan to insert editable CAD objects.';dlg.append(foot);
+ const foot=document.createElement('p');foot.style.cssText='font-size:12px;opacity:.8;margin-bottom:0;flex:none';foot.textContent='Seleccioná una planta nativa o un modelo DXF editable de Blocks. / Select a native plan or an editable DXF model.';dlg.append(foot);
+ appendSharedRoomModels(category,grid,dlg).catch(e=>{if(dlg.isConnected)CORE.toast('Blackline Blocks: '+e.message)});
 }
 
 /* Free-text architecture bar is separate from the CAD command interpreter. */
