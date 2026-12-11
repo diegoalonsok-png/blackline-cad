@@ -60,7 +60,7 @@ async function json(p){const r=await fetch(p);if(!r.ok)throw Error('HTTP '+r.sta
 const roomNames={bathroom:'Bathroom',kitchen:'Kitchen',bedroom:'Bedroom',house:'House',living:'Living room',dining:'Dining room',office:'Office',laundry:'Laundry',closet:'Closet'};
 
 let works=[],workTarget=5000,catalog={},catalogHouses=null;
-const workMemo=new WeakMap();
+let workMemo=new WeakMap();
 function organize(x){const o=catalog[x.id];if(!o)return x;if(o.hide)return null;return {...x,...(o.name?{name:o.name,en:x.en===x.name?o.name:x.en,original:x.name}:{}),...(o.author?{author:o.author}:{}),...(Object.hasOwn(periods,o.period||'')?{period:o.period}:{}),...(Object.hasOwn(cats,o.cat||'')?{cat:o.cat}:{}),...(Object.hasOwn(drawings,o.drawing||'')?{drawing:o.drawing}:{}),century:o.century??null,approx:!!o.approx,date:o.date||'',rank:o.rank??3,group:o.group||''}}
 function workFor(x){if(x.kind!=='historic')return null;if(workMemo.has(x))return workMemo.get(x);const name=norm(x.name),w=works.find(w=>w.files.includes(x.id)||w.prefixes.some(p=>name.startsWith(norm(p))))||null;workMemo.set(x,w);return w}
 function peopleFor(x){const w=workFor(x);if(w)return w.authors;return x.kind==='historic'&&x.author&&!/^(?:unknown author|anonymous|anónimo|user:)/i.test(x.author)?[x.author]:[]}
@@ -84,7 +84,7 @@ function workCard(w,rows){const a=E('article','work-card'),head=E('div','work-he
 }
 
 async function load(){
- await Promise.all([ (async()=>{try{const m=await json('/plans/works.json');if(m.schema===1&&Array.isArray(m.works)){works=m.works.filter(w=>safe(w.id)&&Array.isArray(w.files)&&Array.isArray(w.prefixes)&&Array.isArray(w.authors));if(Number.isInteger(m.target)&&m.target>0)workTarget=m.target}}catch(e){errors.push('Architectural works')}})(),(async()=>{try{const c=await json('/plans/catalog.json');if(c.schema===1&&c.items){catalog=c.items;if(Array.isArray(c.houses)&&c.houses.length)catalogHouses=new Set(c.houses)}}catch(e){errors.push('Catalogue')}})()]);
+ await Promise.all([ (async()=>{try{const m=await json('/plans/works.json');if(m.schema===1&&Array.isArray(m.works)){works=m.works.filter(w=>safe(w.id)&&Array.isArray(w.files)&&Array.isArray(w.prefixes)&&Array.isArray(w.authors));if(Number.isInteger(m.target)&&m.target>0)workTarget=m.target;workMemo=new WeakMap()}}catch(e){errors.push('Architectural works')}})(),(async()=>{try{const c=await json('/plans/catalog.json');if(c.schema===1&&c.items){catalog=c.items;if(Array.isArray(c.houses)&&c.houses.length)catalogHouses=new Set(c.houses)}}catch(e){errors.push('Catalogue')}})()]);
  // Only locally stored archival files are admitted into the download gallery.
  const sources=[
  ['Redibujos CAD de viviendas / Traced CAD houses',async()=>{const base='/assets/plans-vectorized/v1/',d=await json(base+'index.json');return d.filter(x=>/^trace-\d{8}-\d{2}$/.test(x.id)&&['house','apartment','bedroom'].includes(x.cat)&&x.kind==='cad'&&x.preview===base+x.id+'.svg'&&x.files?.DXF===base+x.id+'.dxf'&&x.files?.SVG===x.preview)}],
