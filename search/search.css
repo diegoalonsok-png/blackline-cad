@@ -90,6 +90,26 @@ footer details>summary{font-size:11px}
 /* Quiet single-row composer, without a search-mode selector. */
 .searchbox{max-width:840px;min-height:64px;gap:9px;padding:9px 12px;border:1px solid var(--border);border-radius:999px;flex-wrap:nowrap;align-items:center}.searchbox:focus-within{border-color:var(--border)}.searchbox #q{flex:1 1 0;width:0;min-width:0;padding:0 4px;box-shadow:none;font-weight:400}.searchbox #attach,.searchbox .primary{flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:var(--button);color:var(--bt);display:grid;place-items:center}.searchbox #attach{font-size:27px;font-weight:400}.searchbox .primary:hover{opacity:.85}.searchbox #q::-webkit-search-cancel-button{display:none}.private-search .searchbox{border-style:dashed}@media(max-width:620px){.searchbox{min-height:56px;gap:3px;padding:6px 8px}.searchbox #q{font-size:16px}.searchbox #attach,.searchbox .primary,.searchbox .input-tool{flex:0 0 34px;width:34px;height:34px;min-height:34px}.searchbox .input-tool svg{width:18px;height:18px}}
 
-/* Search type tabs, image grid and ranked research excerpts. */
-.cats{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px auto 2px}.cats[hidden]{display:none}.cats button{border:1px solid var(--border);background:transparent;color:var(--fg);border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer}.cats button[aria-pressed=true]{background:var(--button);color:var(--bt);border-color:var(--button)}
-#results.image-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}#results.image-grid .result{padding:8px}.result img.thumb{display:block;width:100%;height:150px;object-fit:contain;background:var(--panel);border-radius:8px;margin-bottom:6px}#research mark{background:transparent;color:inherit;font-weight:650}
+/* Results as a search engine: one readable column, plain list, entity card, real photo grid. */
+#cats,#status,#research,#results{width:min(760px,calc(100% - 32px));margin-left:auto;margin-right:auto}
+.cats{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-start;margin-top:10px;margin-bottom:0;border-bottom:1px solid var(--border)}.cats[hidden]{display:none}
+.cats button{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;border-radius:0}
+.cats button[aria-pressed=true]{color:var(--fg);border-bottom-color:var(--fg)}
+#status{text-align:left;font-size:13px;color:var(--muted);margin-top:10px;margin-bottom:6px}
+#results .result{background:none;border:0;border-radius:0;padding:0;margin:0 0 22px}
+#results .result .crumb{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#results .result a.title{display:inline-block;font-size:19px;font-weight:500;line-height:1.3;margin:2px 0 3px;color:#1a0dab;text-decoration:none}
+html[data-theme=dark] #results .result a.title{color:#8ab4f8}
+#results .result a.title:visited{color:#681da8}html[data-theme=dark] #results .result a.title:visited{color:#c58af9}
+#results .result a.title:hover{text-decoration:underline}
+#results .result p{margin:0;font-size:14px;line-height:1.55;color:var(--fg);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#research.entity{display:block;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:8px auto 22px;overflow:hidden}
+#research.entity h2{margin:0 0 2px;font-size:22px;font-weight:600}
+#research.entity small{display:block;color:var(--muted);margin-bottom:8px}
+#research.entity p{margin:0 0 8px;font-size:14.5px;line-height:1.6}
+#research.entity .entity-pic{float:right;width:128px;height:160px;object-fit:cover;border-radius:8px;margin:0 0 8px 16px;background:var(--panel)}
+#research:not(.entity){display:none}
+#results.image-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;width:min(1100px,calc(100% - 32px))}
+#results .pic{margin:0}#results .pic img{display:block;width:100%;height:170px;object-fit:cover;border-radius:8px;background:var(--panel)}
+#results .pic figcaption{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){#research.entity .entity-pic{width:96px;height:120px}#results .result a.title{font-size:17px}}

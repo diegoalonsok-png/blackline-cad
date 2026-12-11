@@ -38,6 +38,16 @@ async function freeSources(q,cat,env={}){
  return {results:collect(rows),used,status,failed:settled.every(x=>x.status==="rejected")};
 }
 
+// Entity panel (like an encyclopedia card): summary of the best Wikipedia match, with its picture.
+async function entityFor(q,rows){
+ const hit=rows.filter(r=>/^https:\/\/(es|en)\.wikipedia\.org\/wiki\//.test(r.url)).sort((a,b)=>vitruviaScore(q,b)-vitruviaScore(q,a))[0];if(!hit||vitruviaScore(q,hit)<.5)return null;
+ const u=new URL(hit.url),lang=u.hostname.slice(0,2),key=u.pathname.slice(6);
+ const d=await upstream(new URL("https://"+lang+".wikipedia.org/api/rest_v1/page/summary/"+key),{headers:{"Accept":"application/json","User-Agent":ua}},2000);
+ if(!d||d.type==="disambiguation"||typeof d.extract!=="string"||d.extract.length<40)return null;
+ const r=sanitize({url:d.content_urls?.desktop?.page||hit.url,title:d.title,content:d.extract,thumb:d.thumbnail?.source||d.originalimage?.source});
+ return r?{...r,description:plain(d.description||"").slice(0,160),lang}:null;
+}
+
 const baseWeights=[.25,.45,.25,.05];
 const vector=v=>Array.isArray(v)&&v.length===4&&v.every(x=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=1);
 const weightsOK=v=>vector(v)&&Math.abs(v.reduce((a,b)=>a+b,0)-1)<=.01;
@@ -63,14 +73,14 @@ async function agentCall(env,payload){
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),650);
  try{const r=await safeFetch(u,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+env.SEARCH_AGENT_TOKEN},body:JSON.stringify(payload),redirect:"manual",signal:ctrl.signal});if(!r.ok)throw Error("agent unavailable");return await boundedJson(r,16384)}finally{clearTimeout(timer)}
 }
-async function rankedReply(env,q,results,scope,source,body,sources){
- if(!results.length)return reply({results,scope,source,agent:"none",...(sources?{sources}:{})});
+async function rankedReply(env,q,results,scope,source,body,sources,entity){
+ if(!results.length)return reply({results,scope,source,agent:"none",...(sources?{sources}:{}),...(entity?{entity}:{})});
  const features=featuresFor(q,results),weights=body.learn===true&&weightsOK(body.weights)?body.weights:baseWeights;
  // Without the PyTorch service, Vitruvia's trained relevance model ranks every result together with the local features.
  const score=i=>.5*vitruviaScore(q,results[i])+.5*features[i].reduce((s,x,k)=>s+x*weights[k],0);
  let order=features.map((_,i)=>i).sort((a,b)=>score(b)-score(a)||a-b),agent="vitruvia";
  try{const r=await agentCall(env,{action:"rank",features,weights});if(r.engine==="pytorch-rank-v1"&&Array.isArray(r.order)&&r.order.length===results.length&&new Set(r.order).size===results.length&&r.order.every(i=>Number.isInteger(i)&&i>=0&&i<results.length)){order=r.order;agent="pytorch"}}catch{}
- return reply({results:order.map(i=>({...results[i],...(body.learn===true?{features:features[i]}:{})})),scope,source,agent,...(sources?{sources}:{})});
+ return reply({results:order.map(i=>({...results[i],...(body.learn===true?{features:features[i]}:{})})),scope,source,agent,...(sources?{sources}:{}),...(entity?{entity}:{})});
 }
 
 export async function onRequest({request,env,quantum=false}){
@@ -90,5 +100,6 @@ export async function onRequest({request,env,quantum=false}){
  const free=await freeSources(q,cat,env);
  if(!free.results.length&&free.failed)return reply({error:"sources unavailable"},502);
  const webLike=free.used.some(x=>x==="Marginalia"||x==="DuckDuckGo");
- return rankedReply(env,q,free.results,webLike?"web":"knowledge",free.used.join(" · ")+(free.used.includes("Marginalia")?" (Marginalia: CC BY-NC-SA 4.0)":""),body,free.status);
+ let entity=null;if(cat==='general'||cat==='science')try{entity=await entityFor(q,free.results)}catch{}
+ return rankedReply(env,q,free.results,webLike?"web":"knowledge",free.used.join(" · ")+(free.used.includes("Marginalia")?" (Marginalia: CC BY-NC-SA 4.0)":""),body,free.status,entity);
 }
