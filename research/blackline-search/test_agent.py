@@ -8,8 +8,8 @@ class RankTests(unittest.TestCase):
     def test_learning_and_reset(self):
         a,b=[0.,1.,0.,0.],[1.,0.,0.,0.]
         r=dispatch({"action":"learn","preferred":a,"alternative":b})
-        self.assertGreater(r["weights"][1], .35)
-        self.assertLess(r["weights"][0], .45)
+        self.assertGreater(r["weights"][1], .45)
+        self.assertLess(r["weights"][0], .25)
         self.assertAlmostEqual(sum(r["weights"]),1,places=6)
         # Another request starts at the base weights, not the previous user's state.
         self.assertEqual(dispatch({"action":"learn","preferred":a,"alternative":b}),r)
