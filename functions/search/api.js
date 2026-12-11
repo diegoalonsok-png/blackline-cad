@@ -12,20 +12,20 @@ async function searx(env,q,cat,research){const target=new URL(env.SEARCH_SEARXNG
 async function brave(env,q){const url=new URL("https://api.search.brave.com/res/v1/web/search");url.searchParams.set("q",q);url.searchParams.set("count","15");url.searchParams.set("safesearch","moderate");const data=await upstream(url,{headers:{"Accept":"application/json","X-Subscription-Token":env.SEARCH_BRAVE_API_KEY}});if(!Array.isArray(data.web?.results))throw Error("format");return collect(data.web.results.map(x=>({url:x.url,title:x.title,content:x.description})))}
 async function wiki(q,lang){const origin="https://"+lang+".wikipedia.org";const url=new URL(origin+"/w/rest.php/v1/search/page");url.searchParams.set("q",q);url.searchParams.set("limit","10");const d=await upstream(url,{headers:{"Accept":"application/json","User-Agent":ua}});if(!Array.isArray(d.pages))throw Error("format");return d.pages.filter(x=>typeof x.key==="string").map(x=>({url:origin+"/wiki/"+encodeURIComponent(x.key),title:x.title,content:x.excerpt||x.description||""}))}
 
-const baseWeights=[.45,.35,.15,.05];
+const baseWeights=[.25,.45,.25,.05];
 const vector=v=>Array.isArray(v)&&v.length===4&&v.every(x=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=1);
 const weightsOK=v=>vector(v)&&Math.abs(v.reduce((a,b)=>a+b,0)-1)<=.01;
 const fold=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function featuresFor(q,results){
  const terms=[...new Set(fold(q).match(/[\p{L}\p{N}]+/gu)||[])].slice(0,32),seen=new Set();
  const coverage=t=>{const h=new Set(fold(t).match(/[\p{L}\p{N}]+/gu)||[]);return terms.length?terms.filter(x=>h.has(x)).length/terms.length:0};
- return results.map((r,i)=>{const host=new URL(r.url).hostname,div=seen.has(host)?0:1;seen.add(host);return [1-i/Math.max(1,results.length),coverage(r.title),coverage(r.content),div]});
+ return results.map((r,i)=>{const host=new URL(r.url).hostname,div=seen.has(host)?0:1;seen.add(host);return [1-i/Math.max(1,results.length),Math.min(1,coverage(r.title)*.8+(fold(r.title).includes(fold(q))?.2:0)),coverage(r.content),div]});
 }
 async function agentCall(env,payload){
  if(!env.SEARCH_AGENT_URL||typeof env.SEARCH_AGENT_TOKEN!=="string"||env.SEARCH_AGENT_TOKEN.length<32)throw Error("agent not configured");
  const u=new URL(env.SEARCH_AGENT_URL);
  if(u.protocol!=="https:"||u.username||u.password||u.pathname!=="/rank"||u.search||u.hash)throw Error("invalid agent endpoint");
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),1400);
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),650);
  try{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+env.SEARCH_AGENT_TOKEN},body:JSON.stringify(payload),redirect:"error",cache:"no-store",signal:ctrl.signal});if(!r.ok)throw Error("agent unavailable");return await boundedJson(r,16384)}finally{clearTimeout(timer)}
 }
 async function rankedReply(env,q,results,scope,source,body){
