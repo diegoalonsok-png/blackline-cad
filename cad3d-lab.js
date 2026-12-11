@@ -434,7 +434,10 @@ body:has(.app.bl-light) #cad3dLab .cad3dFileMenu button:not(:disabled):is(:hover
 #cad3dLab .styleThumb[data-kind="sketch-watercolor-warm"]{background:linear-gradient(130deg,#e2bc99,#faf0d8)}
 #cad3dLab .styleThumb[data-kind="sketch-watercolor-cool"]{background:linear-gradient(130deg,#a7cbc6,#f7f6e8)}
 @media(max-width:640px){#cad3dLab .stylePanel{width:min(92vw,420px)}#cad3dLab .styleGrid{grid-template-columns:1fr}}
-#cad3dLab .sunControl {position:relative;flex:none}
+#cad3dLab .sunControl {position:relative;flex:none;display:inline-flex;align-items:center;gap:2px}
+#cad3dLab .sunControl > button.sunOptions{flex:0 0 18px!important;width:18px!important;min-width:18px!important;padding:0!important}
+#cad3dLab .sunLaunch[aria-pressed="true"]{outline:1px solid #8ed8fa;outline-offset:-2px}
+#cad3dLab .sunLaunch[aria-pressed="false"]{opacity:.65}
 #cad3dLab .sunPanel {position:absolute;top:calc(100% + 6px);right:0;z-index:30;width:220px;padding:12px;display:grid;gap:9px;background:var(--cad-ui-base,#17212a);border:1px solid var(--cad-ui-edge,#526579);border-radius:10px;box-shadow:0 12px 35px #0009;color:var(--cad-ui-text,#e9eef4)}
 #cad3dLab .sunPanel[hidden]{display:none!important}
 #cad3dLab .sunPanel label{display:grid;gap:3px;font-size:11px}
@@ -4516,7 +4519,7 @@ function cad3dSunSetDocked(want,options){
  return !!want;
 }
 function cad3dMakeSunPanelMovable(){
- var panel=root.querySelector('.sunPanel'),button=root.querySelector('.sunLaunch');
+ var panel=root.querySelector('.sunPanel'),button=root.querySelector('.sunOptions');
  var handle=panel?.querySelector('.sunFloatingHeader'),close=panel?.querySelector('.sunFloatingClose');
  var dockButton=panel?.querySelector('[data-sun-dock]');
  if(!panel||!handle||!button)return;
@@ -5952,7 +5955,7 @@ function build(){
  '</div>'+
  '<div class="tools"><label class="btn" style="cursor:pointer" title="Import 3D · IFC4 (compatible tessellation subset), STEP, IGES, BREP, 3DS, OBJ, STL, OFF, PLY, GLB, glTF" aria-label="Import 3D">'+ico('folder')+'<span>Import 3D</span><input class="cad3dOBJInput" type="file" accept=".dwg,.ifc,.step,.stp,.iges,.igs,.brep,.brp,.3ds,.obj,.stl,.off,.ply,.glb,.gltf,.dae,.fbx,.dxf" hidden></label>'+cad3DBlockCatalog()+'<button type="button" class="btn archLaunch" aria-controls="cad3dArchPalette" aria-expanded="false" title="Architecture · Muros, puertas, ventanas, escaleras y vanos paramétricos" aria-label="Herramientas paramétricas de arquitectura">'+'<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12v22H3z" stroke="#e9f2f7" stroke-width="2"/><path d="M6 8h6v16H6z" stroke="#75b5d0" stroke-width="1.3"/><circle cx="12.7" cy="17" r="1" fill="#e9f2f7"/><path d="M18 5h11v22H18zM23.5 5v22M18 16h11" stroke="#e9f2f7" stroke-width="2"/><path d="M20 8h7v6h-7M20 18h7v7h-7" stroke="#83cfed" stroke-width="1.2"/></svg>'+'<span>ARQ 3D</span></button>'+
  
- '<div class="sunControl"><button type="button" class="btn sunLaunch" aria-controls="cad3dSunPanel" aria-expanded="false" title="Sun and shadows">'+ico('sun')+'<span>Sol / Entorno</span></button>'+
+ '<div class="sunControl"><button type="button" class="btn sunLaunch" aria-pressed="'+String(sunSettings.enabled)+'" title="Encender o apagar el sol / Toggle sun" aria-label="Encender o apagar el sol">'+ico('sun')+'<span>Sol / Sun</span></button><button type="button" class="btn sunOptions" aria-controls="cad3dSunPanel" aria-expanded="false" title="Configurar sol y entorno / Sun settings" aria-label="Configurar sol y entorno">▾</button>'+
  '<div class="sunPanel" id="cad3dSunPanel" hidden>'+ 
  '<div class="sunFloatingHeader" title="Arrastrar para mover los controles de sol"><strong>☀ SOL / ENTORNO</strong><button type="button" class="sunDockButton" data-sun-dock aria-pressed="false" title="Acoplar a Layers" aria-label="Acoplar o desacoplar Sol / Entorno">⇥</button><button type="button" class="sunFloatingClose" aria-label="Cerrar controles solares">×</button></div>'+
  '<label class="sunToggle"><input type="checkbox" data-sun-enabled> Sun / Shadows</label>'+
@@ -6314,15 +6317,11 @@ function build(){
  cad3dMakeSunPanelMovable();
  cad3dMakeSavePanelMovable();
  cad3dInitSketchCapture(); // Render artístico: motor de pases geométricos (cad3d-croquis-studio.js) + croquis clásico.
- root.querySelector('.sunLaunch').addEventListener('click',function(){
+ root.querySelector('.sunLaunch').addEventListener('click',function(){action('sun');});
+ root.querySelector('.sunLaunch').addEventListener('contextmenu',function(e){e.preventDefault();e.stopPropagation();root.querySelector('.sunOptions').click();});
+ root.querySelector('.sunOptions').addEventListener('click',function(){
   var p=root.querySelector('.sunPanel'),opening=p.hidden;
   p.hidden=!opening;this.setAttribute('aria-expanded',String(opening));
-  if(opening){
-   sunSettings.enabled=true;applySunSettings();
-   if(!renderer)text('Sol activo · Las sombras reales requieren WebGL');
-   else if(isCad3DWireframe(renderStyle)||renderStyle==='hidden')text('Sol activo · Elegí un estilo sólido para ver las sombras');
-   else text('Sol activo · ajustá azimut y elevación');
-  }
  });
  root.querySelector('[data-sun-enabled]').addEventListener('change',function(){sunSettings.enabled=this.checked;applySunSettings();});
  root.querySelector('[data-check-shadows]').addEventListener('click',checkVisibleShadows);
@@ -6818,13 +6817,13 @@ function applySunSettings(){
    var input=root.querySelector('[data-sun-setting="'+key+'"]'),output=root.querySelector('[data-sun-'+key+']');
    if(input)input.value=String(sunSettings[key]);if(output)output.textContent=sunSettings[key]+'°';
   });
-  root.querySelector('.sunLaunch')?.setAttribute('aria-pressed',String(sunSettings.enabled));
+  var sunButton=root.querySelector('.sunLaunch');if(sunButton){sunButton.setAttribute('aria-pressed',String(sunSettings.enabled));sunButton.title=sunSettings.enabled?'Sol encendido · clic para apagar / Sun ON':'Sol apagado · clic para encender / Sun OFF';}
  }
  apply3DEnvironment();
  // A single dominant direct sun; keep enough sky fill to read shaded BIM faces.
  // Neutral studio shading remains readable even with cast sunlight disabled.
  if(sunAmbient){sunAmbient.intensity=sunSettings.enabled?.52:.82;sunAmbient.color?.setHex(sunSettings.enabled?0xdceefb:0xf0f4f7);sunAmbient.groundColor?.setHex(sunSettings.enabled?0x918c83:0xb0aba2);}
- if(sunFill){sunFill.intensity=sunSettings.enabled?.12:.32;sunFill.color?.setHex(sunSettings.enabled?0xc4e4fa:0xe6eff6);}
+ if(sunFill){sunFill.intensity=sunSettings.enabled?.12:1.05;sunFill.color?.setHex(sunSettings.enabled?0xc4e4fa:0xe6eff6);}
  // Maqueta con sol: cielo claro que rellena las sombras sin ensuciar el blanco.
  if(renderStyle==='model-sun'){if(sunAmbient){sunAmbient.intensity=sunSettings.enabled?1.25:1.7;sunAmbient.color?.setHex(0xe6f0fb);sunAmbient.groundColor?.setHex(0xcfcac2);}}
  if(renderer)renderer.toneMappingExposure=renderStyle==="model-sun"?1.32:1;
@@ -6846,7 +6845,8 @@ function applySunSettings(){
   bounds.y+radius*Math.cos(el)*Math.sin(az),bounds.z+radius*Math.sin(el));
  sunLight.target.updateMatrixWorld(true);sunLight.updateMatrixWorld(true);
  var studioModel=renderStyle==='model-sun';
- sunLight.intensity=sunSettings.enabled?(studioModel?2.9:2.6):2.1;
+ sunLight.intensity=sunSettings.enabled?(studioModel?2.9:2.6):0;
+ sunLight.visible=sunSettings.enabled;
  sunLight.color?.setHex(sunSettings.enabled?0xfff5e7:0xfffaf2);
  sunLight.castShadow=sunSettings.enabled;
  // Prefer higher detail for normal architectural models; bound GPU memory for heavy scenes.
@@ -11566,7 +11566,7 @@ function setVisualStyle(mode){
  if(!Object.prototype.hasOwnProperty.call(CAD3D_VISUAL_STYLES,mode))return false;
  renderStyle=mode;
  if(mode==='model-sun'&&sunSettings.azimuth===135&&sunSettings.elevation===45){/* Sol de frente al observador, como en una maqueta de estudio. */sunSettings.azimuth=Math.round((((orbit.az*180/Math.PI-52)%360+360)%360)/5)*5;sunSettings.elevation=40;}
- if(isCad3DSketch(mode)||['realistic','monochrome','model-sun'].includes(mode)){sunSettings.enabled=true;sunSettings.onGround=true;sunSettings.onFaces=true;}
+ // Visual style changes must not override the user's solar ON/OFF state.
  if(renderer){applyRenderStyle();highlight();}
  else renderStyleControls();
  if(isCad3DSketch(mode))applySunSettings();
@@ -12762,7 +12762,7 @@ function action(a,presetId){
   return true;
  }
  if(['union','subtract','intersect'].includes(a)){setPlacement(null);booleanBox(a);return true;}
- if(a==='sun'){sunSettings.enabled=!sunSettings.enabled;applySunSettings();text('Sun / Shadows '+(sunSettings.enabled?'ON':'OFF'));return true;}
+ if(a==='sun'){sunSettings.enabled=!sunSettings.enabled;applySunSettings();text(sunSettings.enabled?'Sol encendido / Sun ON':'Sol apagado / Sun OFF · iluminación neutra');return true;}
  if(a==='sketch')setSketchStyle(isCad3DSketch(renderStyle)?'shaded-edges':'sketch');
  else if(a==='shot')exportViewPNG();
  else if(a==='sketchSvg')exportSketchSVG();
