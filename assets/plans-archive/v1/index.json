@@ -2060,6 +2060,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-124710294",
+    "name": "Elna Kiljander · estar familiar de 20 m² · planta (1935)",
+    "en": "Elna Kiljander · 20 m² family living room · plan (1935)",
+    "author": "Elna Kiljander",
+    "period": "modern",
+    "cat": "living",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Elna Kiljander",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKiljander%2C_Elna._Living_room_plan%2C_1935.jpg",
+    "preview": "/assets/plans-archive/v1/commons-124710294-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-124710294.jpg"
+    },
+    "sha256": "f68cb85cf892c68a0f06178338aebcf6dffaf346b5947ad4c5d5594a047b3308",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-125082244",
     "name": "Floor plan 01",
     "en": "Floor plan 01",
@@ -8137,6 +8157,26 @@
       "PNG": "/assets/plans-archive/v1/commons-346062.png"
     },
     "sha256": "8a16b730229fd7f2426026528d61d6f24984d056181322ed60d5c383f19f3782",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-3466929",
+    "name": "Cocina pequeña · planta acotada",
+    "en": "Small kitchen · dimensioned plan",
+    "author": "",
+    "period": "contemporary",
+    "cat": "kitchen",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "credit": "Elektron",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASmall_kitchen_-_plan_-_sketch.PNG",
+    "preview": "/assets/plans-archive/v1/commons-3466929-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-3466929.png"
+    },
+    "sha256": "4e7fb1c64a0f93776716e777a0ae7c24890f93cba40ecfc0672156139c78bb28",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
@@ -14220,6 +14260,166 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-65955052",
+    "name": "Cocina en C · planta esquemática",
+    "en": "C-shaped kitchen · schematic plan",
+    "author": "Andréi Pertsev",
+    "period": "contemporary",
+    "cat": "kitchen",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Андрей Перцев 1967",
+    "source": "https://commons.wikimedia.org/wiki/File%3AC-shaped_kitchen.png",
+    "preview": "/assets/plans-archive/v1/commons-65955052-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-65955052.png"
+    },
+    "sha256": "64361b79c0ff12249f9da6a628219d886de5175d8e6b749129623c70b349c638",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-65955053",
+    "name": "Cocina en L con península · planta esquemática",
+    "en": "Corner kitchen with peninsula · schematic plan",
+    "author": "Andréi Pertsev",
+    "period": "contemporary",
+    "cat": "kitchen",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Андрей Перцев 1967",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACorner_kitchen_with_a_peninsula.png",
+    "preview": "/assets/plans-archive/v1/commons-65955053-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-65955053.png"
+    },
+    "sha256": "8b7e4feeebbdca5d8528ee2d6acddf9141a579a0a01ad8b9d18a154a5b80173e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-65955054",
+    "name": "Cocina en L con isla · planta esquemática",
+    "en": "Corner kitchen with island · schematic plan",
+    "author": "Andréi Pertsev",
+    "period": "contemporary",
+    "cat": "kitchen",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Андрей Перцев 1967",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACorner_kitchen_with_island.png",
+    "preview": "/assets/plans-archive/v1/commons-65955054-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-65955054.png"
+    },
+    "sha256": "0deef8bf6a1f5bd33ad14c083eae4cca0b5c66064d036c7489224407a1de2be0",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-65955056",
+    "name": "Cocina en U · planta esquemática",
+    "en": "U-shaped kitchen · schematic plan",
+    "author": "Andréi Pertsev",
+    "period": "contemporary",
+    "cat": "kitchen",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Андрей Перцев 1967",
+    "source": "https://commons.wikimedia.org/wiki/File%3AU-shaped_kitchen.png",
+    "preview": "/assets/plans-archive/v1/commons-65955056-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-65955056.png"
+    },
+    "sha256": "7e08bd458c6fd4ac8f159978e371ffa55597b2976f2d179b8e3d44b7b2e776e2",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-65955057",
+    "name": "Cocina en L · planta esquemática",
+    "en": "L-shaped corner kitchen · schematic plan",
+    "author": "Andréi Pertsev",
+    "period": "contemporary",
+    "cat": "kitchen",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Андрей Перцев 1967",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACorner_kitchen.png",
+    "preview": "/assets/plans-archive/v1/commons-65955057-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-65955057.png"
+    },
+    "sha256": "11d5e2fe0d1756d09c24815eb28925475186052862b082194905d633d1fd74d5",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-65955058",
+    "name": "Cocina paralela en dos líneas · planta esquemática",
+    "en": "Two-line galley kitchen · schematic plan",
+    "author": "Andréi Pertsev",
+    "period": "contemporary",
+    "cat": "kitchen",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Андрей Перцев 1967",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKitchen_in_two_lines.png",
+    "preview": "/assets/plans-archive/v1/commons-65955058-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-65955058.png"
+    },
+    "sha256": "8a9cfa2690014ab275632617ee927ffa6055c867baae2d010ad5d374887a60f8",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-65955059",
+    "name": "Cocina lineal · planta esquemática",
+    "en": "Single-line kitchen · schematic plan",
+    "author": "Andréi Pertsev",
+    "period": "contemporary",
+    "cat": "kitchen",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Андрей Перцев 1967",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKitchen_in_one_line.png",
+    "preview": "/assets/plans-archive/v1/commons-65955059-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-65955059.png"
+    },
+    "sha256": "919de770d4611ddff37c9878c9b6ec080224051cd199857d0cb201450216f65b",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-65956622",
+    "name": "Cocina en U con ala lateral · planta esquemática",
+    "en": "U kitchen with side wing · schematic plan",
+    "author": "Andréi Pertsev",
+    "period": "contemporary",
+    "cat": "kitchen",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "credit": "Андрей Перцев 1967",
+    "source": "https://commons.wikimedia.org/wiki/File%3AComplex_kitchen.png",
+    "preview": "/assets/plans-archive/v1/commons-65956622-preview.jpg",
+    "files": {
+      "PNG": "/assets/plans-archive/v1/commons-65956622.png"
+    },
+    "sha256": "06e7809eff88bb4d712ff10218f216860e8e2f6ed76acf7bebb658a0da84f216",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-66723044",
     "name": "Templo de Apolo en Bassae · corte longitudinal parcial (1830)",
     "en": "Temple of Apollo at Bassae · partial longitudinal section (1830)",
@@ -15760,6 +15960,26 @@
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
+    "id": "commons-80547043",
+    "name": "Comedor y cocina · planta (National Archives, EE. UU.)",
+    "en": "Dining room and kitchen · plan (US National Archives)",
+    "author": "",
+    "period": "unknown",
+    "cat": "kitchen",
+    "drawing": "floor",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Unknown author Unknown author or not provided",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADining_Room-Kitchen_Plan_-_NARA_-_87201023.jpg",
+    "preview": "/assets/plans-archive/v1/commons-80547043-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-80547043.jpg"
+    },
+    "sha256": "05f3a657d8d82c288bf7ac8a4c188ac4679f50dde45ff01d4cf9257fd5ec536e",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
     "id": "commons-80549475",
     "name": "Floor Plan for the Post Office and Custom House in El Paso, Texas - NARA - 6082272",
     "en": "Floor Plan for the Post Office and Custom House in El Paso, Texas - NARA - 6082272",
@@ -16637,6 +16857,26 @@
       "JPG": "/assets/plans-archive/v1/commons-93168987.jpg"
     },
     "sha256": "e36518624ad235eda2dc79c4832681f5ad11e61fc94523f5a4f2a1398941d8de",
+    "previewChanges": "Resized JPEG preview; original unchanged"
+  },
+  {
+    "id": "commons-93266882",
+    "name": "Cocina planificada de Catharine Beecher y Harriet Beecher Stowe (1869) · planta y equipamiento",
+    "en": "Planned kitchen by Catharine Beecher and Harriet Beecher Stowe (1869) · plan and fittings",
+    "author": "Catharine Beecher · Harriet Beecher Stowe",
+    "period": "nineteenth",
+    "cat": "kitchen",
+    "drawing": "sheet",
+    "kind": "historic",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Harris & Ewing, photographer. N STREET, KITCHEN. [Between 1905 and 1945] Photograph. Retrieved from the Library of Congress, <www.loc.gov/item/2016861773/>.",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABeecher-stowe-Kitchen_Planing.jpg",
+    "preview": "/assets/plans-archive/v1/commons-93266882-preview.jpg",
+    "files": {
+      "JPG": "/assets/plans-archive/v1/commons-93266882.jpg"
+    },
+    "sha256": "4bdecd85cf2e3347c8d3dffb63c4ca5d36678326f73c72faa347d12b74a1248f",
     "previewChanges": "Resized JPEG preview; original unchanged"
   },
   {
