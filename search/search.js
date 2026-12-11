@@ -16,3 +16,5 @@ $("form").addEventListener("submit",async e=>{e.preventDefault();const q=$("q").
 
 function showQuantum(show){$("quantum").hidden=!show;$("premium").setAttribute("aria-expanded",String(show));if(show){$("quantum").scrollIntoView({block:"nearest"});$("closeQuantum").focus()}else $("premium").focus()}
 $("premium").onclick=()=>showQuantum($("quantum").hidden);$("closeQuantum").onclick=()=>showQuantum(false);
+
+$("quantumCta").onclick=()=>showQuantum(true);
