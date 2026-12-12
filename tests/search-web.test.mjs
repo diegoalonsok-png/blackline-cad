@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {rankSources,answerFrom,findSites} from '../lib/web-search.mjs';
+
+const rows=[
+  {title:"Architecture in Madrid",url:"https://unrelated.example/p",description:"Ancient buildings."},
+  {title:"Roman aqueducts",url:"https://museum.example/a?utm_source=x",description:"Roman aqueducts transported water to cities by gravity through channels with a gentle slope."},
+  {title:"Roman aqueducts and water",url:"https://museum.example/b",description:"Roman aqueducts carried fresh water for drinking and public baths."},
+  {title:"Why did Romans build aqueducts?",url:"https://institute.example/a",description:"The Roman aqueducts delivered water to the city from sources in the countryside."},
+  {title:"Roman aqueducts",url:"https://museum.example/a",description:"Copy"},
+  {title:"Roman aqueducts",url:"https://en.wikipedia.org/x"},
+  {title:"Roman aqueducts",url:"javascript:alert(1)"}
+];
+const q="¿Cómo funcionaban los acueductos romanos?";
+test('concepts, ranking, links and cited answers',()=>{
+ const found=rankSources(q,[{kind:'web',source:'fixture',rows}]);
+ assert.equal(found.length,3);
+ assert.equal(new Set(found.slice(0,2).map(r=>new URL(r.url).hostname)).size,2);
+ assert(!JSON.stringify(found).includes("utm_"));
+ const a=answerFrom(q,found);
+ assert(a.length>0);
+ assert(a.every(x=>found.some(r=>r.url===x.url&&r.content.includes(x.text))));
+ assert.deepEqual(answerFrom(q,found.map(r=>({...r,kind:"academic"}))),[]);
+ assert.deepEqual(rankSources('zxxyqqq',[{kind:'web',rows}]),[]);
+});
+test("query must reach web even when D1 works; errors are isolated",async t=>{
+ let bound,called=[];
+ t.mock.method(globalThis,'fetch',async (url,o)=>{
+  called.push(url);assert.equal(o.method,"POST");assert.equal(o.redirect,"manual");
+  if(url.includes("puri.li"))throw Error("offline");
+  return Response.json({results:{web:{results:rows}}});
+ });
+ const env={SEARCH_DB:{prepare:()=>({bind:x=>{bound=x;return {all:async()=>({results:[{title:"Acueductos romanos",url:"https://library.example/r"}]})}}})}};
+ const data=await findSites(env,q,"es");
+ assert.equal(called.length,2);assert.match(bound,/aqueducts/);
+ assert.equal(data.scope,"web");
+ assert(data.results.some(r=>r.kind==="own-index"));
+ assert(data.answer.length);
+});
+test("valid partial results survive deadlines and empty sources",async t=>{
+ t.mock.method(globalThis,'fetch',async url=>{
+  if(url.includes('puri.li'))return Response.json({results:rows});
+  return new Promise(()=>{});
+ });
+ const start=Date.now();
+ const data=await findSites({SEARCH_DB:{prepare(){throw Error();}}},q,"es");
+ assert.equal(data.results.length,3);
+ assert(Date.now()-start<1800);
+});
+test("D1 remains available during web outages",async t=>{
+ t.mock.method(globalThis,'fetch',async()=>new Response("",{status:503}));
+ const env={SEARCH_DB:{prepare:()=>({bind:()=>({all:async()=>({results:rows})})})}};
+ const data=await findSites(env,q,"es");
+ assert.equal(data.scope,"own-index");assert.equal(data.answer.length,0);
+ const empty=await findSites({},q,"es");
+ assert.equal(empty.unavailable,true);
+});
+test('deployed weights equal CPU export',()=>{
+ const w=JSON.parse(readFileSync(new URL('../research/blackline-search/web-weights.json',import.meta.url)));
+ const src=readFileSync(new URL('../lib/web-search.mjs',import.meta.url),'utf8');
+ assert.deepEqual(JSON.parse(src.match(/const weights = (\[.*?\])/)[1]),w);
+});

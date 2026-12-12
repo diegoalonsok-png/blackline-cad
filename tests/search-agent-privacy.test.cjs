@@ -1,5 +1,5 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs");
-const src=fs.readFileSync("functions/search/api.js","utf8").replace("export async function onRequest","async function onRequest");
+const src=fs.readFileSync("functions/search/api.js","utf8").replace(/^import .*$/m,"").replace("export async function onRequest","async function onRequest");
 const make=fetch=>new Function("fetch",src+"\nreturn {onRequest,featuresFor,rankedReply};")(fetch);
 const rows=[{title:"Generic art",content:"Art history",url:"https://example.org/a"},{title:"Leonardo da Vinci",content:"Leonardo da Vinci painter and inventor",url:"https://example.com/b"}];
 test("relevance-first local ranking prioritizes exact title over generic first result",async()=>{
