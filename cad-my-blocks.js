@@ -120,6 +120,16 @@ function dimStyleFromSelection(){
 /* ---------- Arrastre desde el dibujo hasta una paleta ---------- */
 const dimPalette=el=>el?.closest?.('#cadDimStylePalette')||(el?.closest?.('.panel')?.querySelector?.('#dimStyleLibrary')?el.closest('.panel'):null);
 const blockPalette=el=>el?.closest?.('#arqPanel,#cadBlockBrowser,#blacklineBlockGallery,#arqModal')||(el?.closest?.('.panel')?.querySelector?.('#blockLibrary')?el.closest('.panel'):null);
+// A floating editor can overlap the canvas. Hit-test the visible DOM target,
+// rather than requiring the pointer to leave the canvas rectangle.
+function dropTarget(el,hasDim){
+ const editor=el?.closest?.('#cadReplacePalette:not([hidden])');
+ if(editor)return {kind:'editor',node:editor};
+ const dim=hasDim&&dimPalette(el);
+ if(dim)return {kind:'dimension',node:dim};
+ const gallery=blockPalette(el);
+ return gallery?{kind:'gallery',node:gallery}:null;
+}
 let drag=null,ghost=null;
 function showGhost(x,y,text){
  if(!ghost){ghost=document.createElement('div');ghost.id='cadPaletteDragGhost';ghost.style.cssText='position:fixed;z-index:100005;pointer-events:none;padding:6px 10px;border-radius:8px;background:#203540;color:#fff;border:1px solid #8cc9df;font:12px Arial;box-shadow:0 6px 18px #0008';document.body.append(ghost)}
@@ -127,29 +137,56 @@ function showGhost(x,y,text){
 }
 const hideGhost=()=>{if(ghost)ghost.hidden=true;document.querySelectorAll('.cad-drop-target').forEach(e=>e.classList.remove('cad-drop-target'))};
 const css=document.createElement('style');css.textContent='.cad-drop-target{outline:2px dashed #8cc9df!important;outline-offset:-3px}';document.head.append(css);
+function resetDrag(){drag=null;hideGhost()}
+function sameSelection(d){const st=S();return st.entities===d.entities&&st.selected.length===d.ids.length&&d.ids.every(id=>st.selected.includes(id))}
+function openDraggedBlock(d){
+ const st=S(),ref=st.entities.find(e=>e.id===d.ids[0]);
+ if(d.ids.length!==1||ref?.type!=='blockRef')return CORE.toast('Select a single block to edit / Seleccioná un solo bloque para editar');
+ const def=st.blocks?.[ref.blockName];
+ if(!def||ref.xref||def.xref)return CORE.toast('Select a local block / Seleccioná un bloque local');
+ if(CORE.blockEdit?.())return CORE.toast('Close the current block editor first / Cerrá primero el editor de bloques');
+ // Use the existing native editor. Parametric blocks use their native properties.
+ CORE.editBlock(ref.blockName);
+}
 CORE.canvas.addEventListener('pointerdown',ev=>{
- drag=null;const st=S();if(ev.button!==0||st.tool!=='select'||!st.selected.length)return;
+ resetDrag();const st=S();
+ // Only the native plain-selection gesture. Never intercept dynamic grips,
+ // pan, resize, vertex editing, selection windows or an active BEDIT.
+ if(ev.button!==0||ev.shiftKey||st.tool!=='select'||st.drag?.type!=='click'||!st.selected.length||CORE.blockEdit?.())return;
  const e=CORE.pick(CORE.world(P(ev.offsetX,ev.offsetY)));
- if(e&&st.selected.includes(e.id))drag={x:ev.clientX,y:ev.clientY,out:false,dim:st.entities.some(x=>st.selected.includes(x.id)&&x.type==='dimension')};
+ if(e&&st.selected.includes(e.id)&&!CORE.layerFor(e).locked)
+  drag={pointerId:ev.pointerId,x:ev.clientX,y:ev.clientY,ids:st.selected.slice(),entities:st.entities,dim:st.entities.some(x=>st.selected.includes(x.id)&&x.type==='dimension')};
 });
 CORE.canvas.addEventListener('pointermove',ev=>{
- if(!drag||!(ev.buttons&1))return;
- const r=CORE.canvas.getBoundingClientRect(),outside=ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom;
- if(!outside){if(drag.out)hideGhost();drag.out=false;return}
- drag.out=true;hideGhost();
- const el=document.elementFromPoint(ev.clientX,ev.clientY),dp=drag.dim&&dimPalette(el),bp=!dp&&blockPalette(el);
- (dp||bp)?.classList.add('cad-drop-target');
- showGhost(ev.clientX,ev.clientY,dp?'Soltá: crear estilo de cota':bp?'Soltá: guardar en Mis bloques':drag.dim?'Arrastrá a la paleta de cotas o de bloques':'Arrastrá a la galería de bloques');
+ if(!drag||drag.pointerId!==ev.pointerId||!(ev.buttons&1))return;
+ if(!sameSelection(drag)||S().drag?.type!=='click'){resetDrag();return}
+ if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)<6){hideGhost();return}
+ const target=dropTarget(document.elementFromPoint(ev.clientX,ev.clientY),drag.dim);
+ hideGhost();if(!target)return;
+ target.node.classList.add('cad-drop-target');
+ showGhost(ev.clientX,ev.clientY,target.kind==='editor'?'Open block editor / Abrir editor de bloques':target.kind==='dimension'?'Create dimension style / Crear estilo de cota':'Save to My blocks / Guardar en Mis bloques');
 });
 CORE.canvas.addEventListener('pointerup',ev=>{
- const d=drag;drag=null;hideGhost();if(!d?.out)return;
- const el=document.elementFromPoint(ev.clientX,ev.clientY),dp=d.dim&&dimPalette(el),bp=!dp&&blockPalette(el);
- if(!dp&&!bp)return;
+ const d=drag;if(!d||d.pointerId!==ev.pointerId)return;
+ resetDrag();
+ if(!sameSelection(d)||S().drag?.type!=='click'||Math.hypot(ev.clientX-d.x,ev.clientY-d.y)<6)return;
+ const target=dropTarget(document.elementFromPoint(ev.clientX,ev.clientY),d.dim);
+ if(!target)return;
  ev.preventDefault();ev.stopImmediatePropagation();
+ S().drag=null;CORE.canvas.style.cursor='';
  try{CORE.canvas.releasePointerCapture(ev.pointerId)}catch(e){}
- S().drag=null;CORE.canvas.style.cursor='';CORE.schedule();
- setTimeout(()=>dp?dimStyleFromSelection():addSelectionToMyBlocks(),0);
+ CORE.schedule();
+ if(target.kind==='editor')return openDraggedBlock(d);
+ if(target.kind==='dimension')return dimStyleFromSelection();
+ // Preserve the original native block definition, units and dynamic metadata
+ // when saving one block. The legacy geometry collector is for groups/primitives.
+ const ref=d.ids.length===1&&S().entities.find(e=>e.id===d.ids[0]&&e.type==='blockRef');
+ if(ref&&CORE.savePersonalBlock)return Promise.resolve(CORE.savePersonalBlock(ref.blockName)).catch(err=>CORE.toast(String(err?.message||err)));
+ addSelectionToMyBlocks();
 },true);
+CORE.canvas.addEventListener('pointercancel',resetDrag);
+CORE.canvas.addEventListener('lostpointercapture',resetDrag);
+window.addEventListener('blur',resetDrag);
 
 /* ---------- Comandos y clic derecho ---------- */
 for(const k of ['ADDTOMYBLOCKS','AGREGARBLOQUE','MISBLOQUES+','GUARDARBLOQUE'])EXT.commands[k]=()=>addSelectionToMyBlocks();
