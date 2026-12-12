@@ -1431,7 +1431,7 @@ EXT.cancelArchitectureCommand=()=>{
  if(pick.active&&pick.mode==='arq-command'){pick.active=false;pick.points=[];CORE.schedule()}
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape')EXT.cancelArchitectureCommand()},true);
-EXT.drawArchitectureCommand=async raw=>{
+EXT.drawArchitectureCommand=async (raw,options={})=>{
  const savedHouse=arqSavedHouseRequest(raw);if(savedHouse){arqOpenHouseGallery(savedHouse);return;}
  if(!arqRoomSetRequest(raw)&&!arqHouseDesignRequest(raw)){
  if(!arqLinkedRoomRequest(raw)){
@@ -1445,7 +1445,9 @@ EXT.drawArchitectureCommand=async raw=>{
  }
  }
  }
- const epoch=++arqCommandEpoch,requestedArea=arqSimpleHouseArea(raw);
+ const requestedArea=arqSimpleHouseArea(raw);
+ if(requestedArea!==null&&!options.generate&&window.CAD2D_BLOCK_BROWSER?.openHouses){EXT.cancelArchitectureCommand();window.CAD2D_BLOCK_BROWSER.openHouses('Casas de '+requestedArea+' m²',{generate:()=>EXT.drawArchitectureCommand(raw,{generate:true})});return;}
+ const epoch=++arqCommandEpoch;
  CORE.toast('ARQASSIST · Calculando / Calculating…');
  try{
   let plan=await solveArchitecture(raw);
