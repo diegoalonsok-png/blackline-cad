@@ -1,6 +1,6 @@
 # Manual permanente de dibujo de plantas arquitectónicas
 **Estudio Diego Kurilo & Partners Architects · Blackline CAD2D3D BIM**  
-Versión 1.0 · 12 de diciembre de 2026
+Versión 1.1 · 12 de diciembre de 2026
 
 Norma interna obligatoria para redibujar, generar, importar, corregir y publicar plantas. Aplicable también a agentes IA y ArqAssist. Las referencias dimensionales no sustituyen la normativa local vigente ni constituyen certificación de accesibilidad o construcción.
 
@@ -31,6 +31,13 @@ Medir la cama propiamente dicha, no el conjunto con mesas de luz; referencia adu
 - Puertas con marco, hoja y arco de giro de 0,05 mm; verificar bisagras, límites del vano, accesos y ausencia de choques.
 - Ventanas corredizas: representar marco perimetral, jambas, rieles, perfiles de las hojas y encuentro/solape central de acuerdo con la tipología. Marco y perfiles de hojas a **0,09 mm**; líneas de vidrio a **0,00 mm**. No representar el vidrio con el mismo espesor que el marco. Conservar color de la familia VENTANAS y controlar vidrio mediante subcapa VENTANAS_VIDRIO o espesor explícito en la geometría del bloque. No confundir espesores de pluma con dimensiones físicas. En otras ventanas, conservar el criterio previo de 0,05 mm salvo especificación.
 - Ningún hatch debajo de ventanas, puertas ni marcos. Usar bloques paramétricos/dinámicos cuando existan y sean compatibles; no afirmar dinamismo que no se conserva en DXF.
+
+### 3.1. Detalle de ventanas corredizas legible al imprimir a 1:100
+- Dibujar el bloque a escala real 1:1 en metros, con dimensiones del perfil según la carpintería elegida o referencias estimadas explícitas. A 1:100, 10 mm del modelo equivalen a 0,10 mm en papel; no exagerar físicamente los perfiles para hacerlos visibles.
+- Representar marco perimetral con doble contorno, jambas contra el vano, dos pistas paralelas en la planta de una corrediza de dos hojas, montantes de cada hoja, encuentro/solape central, y vidrio como línea fina continua dentro de cada hoja. Adaptar el número de pistas y hojas a la tipología real. Distinguir las partes fijas y móviles cuando proceda.
+- Marco, rieles principales y perfiles de hojas: 0,09 mm. Vidrio: 0,00 mm (línea de pelo dependiente del dispositivo). Usar capas semánticas separadas y colores de la familia de ventanas; no sobrescribir el espesor de vidrio al insertar el bloque.
+- Para 1:100, omitir tornillos, juntas diminutas y cámaras internas del perfil que se fundan en el papel. Mantener geometría detallada adicional en subcapas opcionales para 1:50, 1:20 o detalles constructivos; no inventar secciones de fabricante.
+- Prueba de aceptación: exportar/plotear PDF vectorial a 1:100, con espesores activados; inspeccionar a tamaño real de impresión (100%, sin ajustar a página), confirmar que se distinguen marco, hojas, rieles y vidrio, que las líneas no se empastan y que ningún hatch invade el vano. Revisar también en modelo oscuro y en monocromo. Registrar el resultado antes de publicar.
 
 ## 4. Bloques y disposición
 Utilizar bloques reales, detallados y editables de la biblioteca Blackline (BLOCK/INSERT); comprobar dimensiones, escala uniforme y orientación después de insertar. No sustituir por símbolos esquemáticos si hay un bloque mejor. Camas con cabecera correctamente orientada; mochila del inodoro contra el muro; espacio frontal libre. Televisor cerca del conjunto de sillones, orientado hacia los usuarios; sillón individual hacia la mesa baja y el conjunto. Separar muebles, sanitarios, cocina, placares, vehículos y vegetación. No publicar láminas con marcas de estudios ajenos o imágenes no autorizadas.
