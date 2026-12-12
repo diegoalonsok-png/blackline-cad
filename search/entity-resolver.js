@@ -524,7 +524,7 @@ function resolveFast(query,preferredLang="es"){
  }
  return fastCache.get(key);
 }
-window.VitruviaEntityResolver={clearCache(){cache.clear();fastCache.clear();},subject:clean,academicCandidate,canonicalLiteraryTitle,canonicalConcept,documentedConceptRows,resolveFast,resolve(q,lang="es"){
+window.VitruviaEntityResolver={nameSimilarity,fullNameMatch,clearCache(){cache.clear();fastCache.clear();},subject:clean,academicCandidate,canonicalLiteraryTitle,canonicalConcept,documentedConceptRows,resolveFast,resolve(q,lang="es"){
  // The same name with a requested discipline can denote a different entity.
  const key=norm(q)+":"+lang;
  if(!cache.has(key)){
