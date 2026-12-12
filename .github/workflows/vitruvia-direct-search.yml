@@ -1,0 +1,20 @@
+name: Blackline direct encyclopedia tests
+on:
+  pull_request:
+    paths:
+      - 'search/**'
+      - '_headers'
+      - 'tests/vitruvia-direct-search.test.mjs'
+      - '.github/workflows/vitruvia-direct-search.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check search/search.js && node --test tests/vitruvia-direct-search.test.mjs
