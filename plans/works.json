@@ -864,7 +864,20 @@
         "commons-34032892",
         "commons-34032893"
       ],
-      "source": "https://commons.wikimedia.org/wiki/Category:Plans_of_Farnsworth_House"
+      "source": "https://commons.wikimedia.org/wiki/Category:Plans_of_Farnsworth_House",
+      "classicMasterpiece": true,
+      "styleEs": "Movimiento moderno · Estilo internacional",
+      "styleEn": "Modern movement · International Style",
+      "aliases": [
+        "Farnworth",
+        "Edith Farnsworth House",
+        "Mies",
+        "Clásicos modernos",
+        "Modern classics"
+      ],
+      "noteEs": "Clásico del siglo XX. Seis láminas HABS de levantamiento arquitectónico (2009), conservadas como imágenes, no como dibujos CAD originales de Mies. El archivo oficial contiene ocho láminas.",
+      "noteEn": "Twentieth-century classic. Six HABS measured drawings (2009), preserved as images, not original Mies CAD drawings. The official archive contains eight sheets.",
+      "archiveSource": "https://www.loc.gov/resource/hhh.il0323.sheet/?sp=1&st=list"
     },
     {
       "id": "fallingwater",
