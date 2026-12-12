@@ -1,0 +1,45 @@
+name: Blackline Search live smoke
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/search-live-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check live landing and two real searches
+        run: |
+          python - <<'PY'
+          import json, time, urllib.request, urllib.error
+          origin = "https://blackline-cad.org"
+          failed = []
+          for path in ["/search/", "/sitemap.xml"]:
+              try:
+                  with urllib.request.urlopen(origin+path, timeout=15) as r:
+                      body = r.read(2000000).decode("utf-8", "replace")
+                      print(path, r.status, r.headers.get("Content-Type"))
+                      if path.endswith("xml"):
+                          print("Search landing listed:", origin+"/search/" in body)
+              except Exception as e:
+                  failed.append(path); print(path, type(e).__name__, str(e))
+          for q,lang,expected in [("capital de Francia","es","par"),("dynamic CAD door blocks","en","door")]:
+              start=time.monotonic()
+              try:
+                  payload=json.dumps({"q":q,"lang":lang,"category":"general","research":True}).encode()
+                  req=urllib.request.Request(origin+"/search/api", data=payload, headers={"Origin":origin,"Content-Type":"application/json","User-Agent":"Blackline-Search-Smoke/1.0"})
+                  with urllib.request.urlopen(req, timeout=15) as response:
+                      data=json.load(response)
+                      rows=data.get("results",[])
+                      print(json.dumps({"query":q,"http":response.status,"seconds":round(time.monotonic()-start,2),"scope":data.get("scope"),"source":data.get("source"),"agent":data.get("agent"),"results":len(rows),"top":rows[:3],"answer":data.get("answer")},ensure_ascii=False))
+                      if data.get("scope")!="web" or not rows or expected not in json.dumps(rows[:5],ensure_ascii=False).lower():
+                          failed.append(q)
+              except Exception as e:
+                  failed.append(q); print(q,type(e).__name__,str(e))
+              time.sleep(2)
+          if failed:
+              raise SystemExit("Live smoke failed: "+", ".join(failed))
+          PY
