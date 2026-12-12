@@ -1,6 +1,6 @@
 # Manual permanente de dibujo de plantas arquitectónicas
 **Estudio Diego Kurilo & Partners Architects · Blackline CAD2D3D BIM**  
-Versión 1.3 · 12 de diciembre de 2026
+Versión 1.4 · 12 de diciembre de 2026
 
 Norma interna obligatoria para redibujar, generar, importar, corregir y publicar plantas. Aplicable también a agentes IA y ArqAssist. Las referencias dimensionales no sustituyen la normativa local vigente ni constituyen certificación de accesibilidad o construcción.
 
@@ -68,7 +68,7 @@ Geometría en metros; espesores en milímetros. Preferir BYLAYER. En bloques de 
 Contornos blancos sobre fondo oscuro, negros sobre papel blanco; relleno negro de muros permanece negro. Cotas de pelo fino 0,00 mm: no convertir a 0,25 mm. Mantener colores distinguibles de cada familia.
 
 ## 6. Hatch y visualización
-Hatch sólido negro de muros en capa independiente, recortado a los vanos; hatch de pisos recortado alrededor de muebles y sanitarios. Terrazas con trama fina. No ocultar defectos mediante rellenos. Revisar legibilidad en fondo claro, oscuro y con hatch apagado. LWT activa/desactiva simulación de espesores; HATCH regula transparencia 0–100% (0 opaco, 100 invisible) solo en pantalla, sin alterar geometría, DXF ni ploteo. No desaparecer máscaras wipeout ni símbolos de cotas por transparencia global.
+Hatch sólido negro de muros en capa independiente, recortado a los vanos; hatch de pisos recortado alrededor de muebles y sanitarios. Terrazas con trama fina. No ocultar defectos mediante rellenos. Revisar legibilidad en fondo claro, oscuro y con hatch apagado. LWT activa/desactiva simulación de espesores; HATCH ON/OFF muestra u oculta todos los hatch sin perder el porcentaje configurado; el control independiente regula transparencia 0–100% (0 opaco, 100 invisible) solo en pantalla, sin alterar geometría, DXF ni ploteo. No desaparecer máscaras wipeout ni símbolos de cotas por transparencia global.
 
 ## 7. Cotas y accesibilidad
 Cotas generales exteriores e interiores de espacios principales, sin tapar textos ni muebles. Cotas nativas editables cuando sea posible. Para baños proyectados como accesibles: círculo libre de giro Ø 1,50 m, radio 0,75 m, en capa ACCESIBILIDAD; paso preferente 0,90 m, transferencia lateral, barras de apoyo, lavatorio sin pedestal, puerta corrediza o hacia afuera, conforme a normativa. Verificar obstáculos y demás requisitos; un círculo no certifica accesibilidad.
