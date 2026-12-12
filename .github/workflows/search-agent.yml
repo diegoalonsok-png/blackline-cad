@@ -7,6 +7,13 @@ on:
       - 'search/**'
       - 'tests/search-agent-privacy.test.cjs'
       - '.github/workflows/search-agent.yml'
+  push:
+    paths:
+      - 'functions/search/**'
+      - 'search/**'
+      - 'tests/search-inline-results.test.cjs'
+      - 'tests/search-agent-privacy.test.cjs'
+      - '.github/workflows/search-agent.yml'
   workflow_dispatch:
 permissions:
   contents: read
