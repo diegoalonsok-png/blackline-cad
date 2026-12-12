@@ -59,6 +59,7 @@ async function encyclopediaSearch(q,language,signal){
   const res=await fetch(url,{signal:ctrl.signal,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"});
   if(!res.ok)throw Error("encyclopedia unavailable");
   const data=await res.json();
+  if(data.error)throw Error("encyclopedia API error");
   return (Array.isArray(data.query?.pages)?data.query.pages:[]).sort((a,b)=>(a.index||0)-(b.index||0)).flatMap(x=>{
    const u=clean(x.fullurl);return u&&u.hostname===locale+".wikipedia.org"&&x.title?[{url:u.href,title:String(x.title).slice(0,300),content:String(x.extract||"").replace(/\s+/g," ").slice(0,850),source:"Wikipedia",kind:"web"}]:[];
   });
@@ -137,7 +138,7 @@ $("form").addEventListener("submit",async e=>{
    if(ticket!==epoch||ctrl.signal.aborted)return;
    rows=mergeResults(remote,direct,local);
    render(answer.length>0);
-   report={scope:rows.some(r=>!r.local&&r.kind!=="academic")?"web":remote.length?"academic":local.length?"own-index":"empty",ms:performance.now()-started};
+   report={scope:rows.some(r=>!r.local&&(r.kind==="web"||!r.kind))?"web":remote.some(r=>r.kind==="academic")?"academic":rows.length?"own-index":"empty",ms:performance.now()-started};
    showCounts();
   };
   const webJob=(async()=>{
@@ -163,7 +164,7 @@ $("form").addEventListener("submit",async e=>{
   await Promise.allSettled([webJob,wikiJob]);
   if(ticket!==epoch)return;
   if(!serverOK&&!directOK&&!rows.length)throw Error("sources unavailable");
-  if(rows.length){report={scope:rows.some(r=>!r.local&&r.kind!=="academic")?"web":remote.length?"academic":"own-index",ms:performance.now()-started};showCounts();
+  if(rows.length){report={scope:rows.some(r=>!r.local&&(r.kind==="web"||!r.kind))?"web":remote.some(r=>r.kind==="academic")?"academic":"own-index",ms:performance.now()-started};showCounts();
    if(!serverOK&&!quantum)$("status").textContent+=tr(" · web server unavailable; direct sources retained"," · servidor web no disponible; fuentes directas conservadas");
   }else if(serverOK||directOK){report={scope:"empty",ms:performance.now()-started};showCounts();}
   if(rows.length<3)showCorrection(q);
