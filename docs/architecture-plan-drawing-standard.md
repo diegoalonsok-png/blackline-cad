@@ -1,6 +1,6 @@
 # Manual permanente de dibujo de plantas arquitectónicas
 **Estudio Diego Kurilo & Partners Architects · Blackline CAD2D3D BIM**  
-Versión 1.4 · 12 de diciembre de 2026
+Versión 1.5 · 12 de diciembre de 2026
 
 Norma interna obligatoria para redibujar, generar, importar, corregir y publicar plantas. Aplicable también a agentes IA y ArqAssist. Las referencias dimensionales no sustituyen la normativa local vigente ni constituyen certificación de accesibilidad o construcción.
 
@@ -17,13 +17,18 @@ Dibujar en metros, espacio modelo 1:1. Contrastar al menos tres referencias dime
 | Cama matrimonial | 1,40 × 2,00 |
 | Cama queen | 1,60 × 2,00 |
 | Cama king | 1,80 × 2,00 |
-| Mesada y placard | Profundidad habitual 0,60 |
-| Inodoro con mochila | Aproximadamente 0,40 × 0,70; validar bloque |
+| Placard de dormitorio | Ancho habitual 1,20–3,00; profundidad 0,60 |
+| Mesada de cocina | Ancho según distribución; profundidad 0,60 |
+| Inodoro con mochila | Ancho 0,36–0,40; profundidad 0,65–0,75 |
+| Bidé | Ancho 0,35–0,40; profundidad 0,55–0,65 |
+| Lavatorio | Ancho 0,45–0,80; profundidad 0,40–0,55 |
+| Bañera | Ancho 0,70–0,80; largo 1,50–1,80 |
+| Ducha | Ancho 0,80–0,90; profundidad 0,80–1,20 |
 | Mesa de comedor | Ancho habitual 0,80–1,00 |
 | Circulación interior | Mínimo 0,90; cómoda 1,10; amplia hasta 1,55 |
 | Paso lateral junto a cama | Preferentemente 0,60 |
 
-Medir la cama propiamente dicha, no el conjunto con mesas de luz; referencia adulta de 2 m de largo. Verificar ancho libre de paso de puertas y circulaciones entre caras terminadas, sin obstáculos. Las variantes dimensionales justificadas deben documentarse.
+Medir la cama propiamente dicha, no el conjunto con mesas de luz; referencia adulta de 2 m de largo. Verificar ancho libre de paso de puertas y circulaciones entre caras terminadas, sin obstáculos. Las variantes dimensionales justificadas deben documentarse. Estas dimensiones son referencias internas, no límites universales ni transcripciones verificadas del Neufert. Antes de insertar y después de importar, comprobar ancho y largo/profundidad físicos del bloque (incluyendo unidades, escala X/Y, rotación y geometría efectiva, no solo el nombre de catálogo ni caja envolvente global rotada). Excluir ejes auxiliares y vistas ajenas del bloque de planta; no reducir ni deformar camas, armarios o sanitarios para resolver falta de espacio. Verificar apertura de armarios y espacio frontal de uso de artefactos, transferencias y circulación; ante conflictos, señalar la distribución y proponer ajuste explícito, sin alterar silenciosamente el original. Registrar dimensiones nominales y medidas efectivas por bloque en la auditoría previa a publicar.
 
 ## 3. Muros, puertas y ventanas
 - Muros mediante polilíneas cerradas con encuentros geométricos unidos, sin solapes indebidos, extremos abiertos ni líneas sobrantes.
