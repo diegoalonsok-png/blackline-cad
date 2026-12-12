@@ -42,6 +42,11 @@ def fit():
         model.weight.zero_()
     opt = torch.optim.SGD(model.parameters(), lr=0.4)
     x = pairs[:, 0] - pairs[:, 1]
+    # Avoid learning an inverse upstream rank from deliberately difficult
+    # negatives. Mirror the rank of non-tied examples, keep ranking-only pairs.
+    mirror = x.clone()
+    mirror[:, 5] *= -1
+    x = torch.cat([x, mirror[(x[:, :5].abs().sum(1) + x[:, 6:].abs().sum(1)) > 0]])
     for _ in range(320):
         opt.zero_grad()
         loss = torch.nn.functional.softplus(-model(x)).mean() + .01 * model.weight.square().sum()
