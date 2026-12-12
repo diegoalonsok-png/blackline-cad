@@ -1,0 +1,69 @@
+# Manual permanente de dibujo de plantas arquitectónicas
+**Estudio Diego Kurilo & Partners Architects · Blackline CAD2D3D BIM**  
+Versión 1.0 · 12 de diciembre de 2026
+
+Norma interna obligatoria para redibujar, generar, importar, corregir y publicar plantas. Aplicable también a agentes IA y ArqAssist. Las referencias dimensionales no sustituyen la normativa local vigente ni constituyen certificación de accesibilidad o construcción.
+
+## 1. Escala y fidelidad
+Dibujar en metros, espacio modelo 1:1. Contrastar al menos tres referencias dimensionales independientes cuando existan (camas, puertas, mesadas, vehículos, sanitarios, circulaciones). Conservar cotas fiables y proporciones del original. No deformar X/Y ni achicar mobiliario para hacerlo entrar. Señalar medidas estimadas y contradicciones; no inventar precisión ni modificar silenciosamente la distribución. Consultar ante dudas Ernst Neufert, Bauentwurfslehre / Arte de proyectar en arquitectura, en una edición legítimamente accesible, documentando edición y página si se cita una medida; verificar normativa local aplicable.
+
+## 2. Referencias dimensionales en metros
+| Elemento | Referencia interna |
+|---|---|
+| Puerta de dormitorio | Paso libre mínimo 0,75; preferible 0,80 |
+| Puerta de acceso | 0,90–1,00 |
+| Cama individual | 0,90 × 2,00 |
+| Cama plaza y media | 1,10 × 2,00 |
+| Cama matrimonial | 1,40 × 2,00 |
+| Cama queen | 1,60 × 2,00 |
+| Cama king | 1,80 × 2,00 |
+| Mesada y placard | Profundidad habitual 0,60 |
+| Inodoro con mochila | Aproximadamente 0,40 × 0,70; validar bloque |
+| Mesa de comedor | Ancho habitual 0,80–1,00 |
+| Circulación interior | Mínimo 0,90; cómoda 1,10; amplia hasta 1,55 |
+| Paso lateral junto a cama | Preferentemente 0,60 |
+
+Medir la cama propiamente dicha, no el conjunto con mesas de luz; referencia adulta de 2 m de largo. Verificar ancho libre de paso de puertas y circulaciones entre caras terminadas, sin obstáculos. Las variantes dimensionales justificadas deben documentarse.
+
+## 3. Muros, puertas y ventanas
+- Muros mediante polilíneas cerradas con encuentros geométricos unidos, sin solapes indebidos, extremos abiertos ni líneas sobrantes.
+- Abrir vanos reales; recortar contorno y hatch en toda la abertura. No dibujar símbolos sobre muros continuos.
+- Puertas con marco, hoja y arco de giro de 0,05 mm; verificar bisagras, límites del vano, accesos y ausencia de choques.
+- Ventanas corredizas: representar marco perimetral, jambas, rieles, perfiles de las hojas y encuentro/solape central de acuerdo con la tipología. Marco y perfiles de hojas a **0,09 mm**; líneas de vidrio a **0,00 mm**. No representar el vidrio con el mismo espesor que el marco. Conservar color de la familia VENTANAS y controlar vidrio mediante subcapa VENTANAS_VIDRIO o espesor explícito en la geometría del bloque. No confundir espesores de pluma con dimensiones físicas. En otras ventanas, conservar el criterio previo de 0,05 mm salvo especificación.
+- Ningún hatch debajo de ventanas, puertas ni marcos. Usar bloques paramétricos/dinámicos cuando existan y sean compatibles; no afirmar dinamismo que no se conserva en DXF.
+
+## 4. Bloques y disposición
+Utilizar bloques reales, detallados y editables de la biblioteca Blackline (BLOCK/INSERT); comprobar dimensiones, escala uniforme y orientación después de insertar. No sustituir por símbolos esquemáticos si hay un bloque mejor. Camas con cabecera correctamente orientada; mochila del inodoro contra el muro; espacio frontal libre. Televisor cerca del conjunto de sillones, orientado hacia los usuarios; sillón individual hacia la mesa baja y el conjunto. Separar muebles, sanitarios, cocina, placares, vehículos y vegetación. No publicar láminas con marcas de estudios ajenos o imágenes no autorizadas.
+
+## 5. Capas y espesores gráficos
+Geometría en metros; espesores en milímetros. Preferir BYLAYER. En bloques de una sola categoría, geometría interna en capa 0 y atributos heredables; en bloques compuestos conservar las capas necesarias. Admitir nombres equivalentes en inglés o A-WALL, etc., si mantienen separación semántica.
+
+| Capa | Color de referencia | Espesor (mm) |
+|---|---|---|
+| MUROS | Blanco #FFFFFF | 0,40 |
+| HATCH_MUROS | Negro #000000 | 0,00 |
+| PUERTAS | Ocre #F2BC79 | 0,05 |
+| VENTANAS (marco corredizo) | Celeste #82D5FF | 0,09 |
+| VENTANAS_VIDRIO | Celeste #82D5FF | 0,00 |
+| MOBILIARIO | Violeta #E1B5FF | 0,13 |
+| SANITARIOS | Turquesa #8AE3DF | 0,13 |
+| COCINA | Amarillo #FFD17D | 0,13 |
+| PLACARES | Verde #C9E28C | 0,13 |
+| VEHICULOS | Azul grisáceo #B8CEE8 | 0,13 |
+| COTAS | Blanco/negro según fondo | 0,00 |
+| TEXTOS | Alto contraste | 0,09 |
+| HATCH_PISOS | Color suave | 0,05 |
+| HATCH_TERRAZAS | Tramado fino | 0,05 |
+| VEGETACION | Verde diferenciado | 0,09 |
+| ACCESIBILIDAD | Color diferenciado | 0,09 |
+
+Contornos blancos sobre fondo oscuro, negros sobre papel blanco; relleno negro de muros permanece negro. Cotas de pelo fino 0,00 mm: no convertir a 0,25 mm. Mantener colores distinguibles de cada familia.
+
+## 6. Hatch y visualización
+Hatch sólido negro de muros en capa independiente, recortado a los vanos; hatch de pisos recortado alrededor de muebles y sanitarios. Terrazas con trama fina. No ocultar defectos mediante rellenos. Revisar legibilidad en fondo claro, oscuro y con hatch apagado. LWT activa/desactiva simulación de espesores; HATCH regula transparencia 0–100% (0 opaco, 100 invisible) solo en pantalla, sin alterar geometría, DXF ni ploteo. No desaparecer máscaras wipeout ni símbolos de cotas por transparencia global.
+
+## 7. Cotas y accesibilidad
+Cotas generales exteriores e interiores de espacios principales, sin tapar textos ni muebles. Cotas nativas editables cuando sea posible. Para baños proyectados como accesibles: círculo libre de giro Ø 1,50 m, radio 0,75 m, en capa ACCESIBILIDAD; paso preferente 0,90 m, transferencia lateral, barras de apoyo, lavatorio sin pedestal, puerta corrediza o hacia afuera, conforme a normativa. Verificar obstáculos y demás requisitos; un círculo no certifica accesibilidad.
+
+## 8. Auditoría y publicación
+Antes de entregar: cotejar original y escala; medir camas y vanos; comprobar circulación, giros, muros unidos y hatch recortados; auditar unidades, capas, colores, pesos (incluido 0,00), bloques, geometría y estructura DXF. Generar DXF editable y vistas PNG/SVG; revisar visualmente ambos fondos y sin hatch. Probar inserción directa y arrastre a CAD2D3D a escala 1:1, y confirmar conservación de atributos. Registrar resultados reales y limitaciones; no afirmar pruebas no ejecutadas. Mostrar al arquitecto para aprobación antes de sustituir versiones públicas; conservar originales e historial. Rechazar planos deficientes del catálogo.

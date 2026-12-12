@@ -16,3 +16,8 @@ Este repositorio es de Diego (blackline-cad.org). Antes de cambiar algo, respet�
 - Antes de publicar, corré las pruebas del área que tocaste.
 
 Ver también `PROJECT_MEMORY.md`.
+
+## 3. Norma permanente del estudio para plantas arquitectónicas (12 dic 2026)
+- Leer y aplicar [docs/architecture-plan-drawing-standard.md](docs/architecture-plan-drawing-standard.md) antes de generar, redibujar, corregir o publicar cualquier planta arquitectónica.
+- Controlar escala por varias referencias reales, bloques, capas y vanos. Ventanas corredizas: marcos y perfiles 0,09 mm, vidrio 0,00 mm; puertas 0,05 mm. Cotas 0,00 mm. No hatch bajo carpinterías.
+- Cumplir la auditoría del manual y no declarar una prueba ni aprobación que no se haya realizado.
