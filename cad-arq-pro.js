@@ -1038,7 +1038,7 @@ function solveGeometry(text,brief=null,semantic=false){
  if(arqPending)return Promise.reject(Error('Architecture engine is busy.'));
  if(!brief&&!text.trim())return Promise.reject(Error('Enter an architectural instruction.'));
  clearTimeout(arqIdle);
- if(!arqWorker)arqWorker=new Worker('architecture/solver-worker.js?v=20261204-house-area-v2');
+ if(!arqWorker)arqWorker=new Worker('architecture/solver-worker.js?v=20261212-room-quality');
  const worker=arqWorker,id=++arqSeq;
  return new Promise((resolve,reject)=>{
   const done=(err,value,terminate=false)=>{clearTimeout(timeout);arqPending=null;worker.onmessage=worker.onerror=null;
@@ -1448,12 +1448,17 @@ EXT.drawArchitectureCommand=async raw=>{
  const epoch=++arqCommandEpoch,requestedArea=arqSimpleHouseArea(raw);
  CORE.toast('ARQASSIST · Calculando / Calculating…');
  try{
-  const plan=await solveArchitecture(raw);
+  let plan=await solveArchitecture(raw);
   if(epoch!==arqCommandEpoch)return;
   if(S().tool!=='select'||S().stage.length)return CORE.toast('ARQASSIST · command cancelled');
   if(requestedArea!==null&&plan.areaFit?.withinTolerance===false&&window.CAD2D_BLOCK_BROWSER?.openHouses){CORE.log('ARQASSIST · No ajusta a '+requestedArea+' m²; buscando viviendas guardadas de superficie compatible.');arqOpenHouseGallery('Casas de '+requestedArea+' m²');return;}
+  if(arqHouseDesignRequest(raw)&&Array.isArray(plan.rooms)&&plan.rooms.some(r=>r.kind==='bathroom')){
+   const checked=arqCheckSanitary(plan,LIB.library,{preserveFixtures:true});
+   if(checked.issues.length){CORE.log('ARQASSIST · '+checked.issues.join(' · '));plan.warning=[plan.warning,'Revisión sanitaria pendiente: '+checked.issues.join(' · ')].filter(Boolean).join('\n');}
+   plan=({...checked.plan,warning:plan.warning});
+  }
   CORE.log('ARQASSIST · '+(plan.assumptions||[]).join(' · '));
-  const notice=arqProposalNotice(plan);if(notice){CORE.log('ARQASSIST · '+arqVariantSummary(plan));if(!window.confirm(notice+'\n\n¿Insertar la propuesta editable?'))return;}
+  const notice=arqProposalNotice(plan);if(notice){CORE.log('ARQASSIST · '+arqVariantSummary(plan));if(!window.confirm(notice+'\n\n¿Insertar la propuesta editable?'+(requestedArea!==null?'\nCancelar: ver viviendas de la biblioteca / Cancel: browse matching houses.':''))){if(requestedArea!==null&&window.CAD2D_BLOCK_BROWSER?.openHouses)arqOpenHouseGallery('Casas de '+requestedArea+' m²');return;}}
   startPick(1,'ARQASSIST · clic en origen / click origin',([p])=>{
    if(epoch!==arqCommandEpoch)return;
    try{const n=applyArchitecture(plan,p);CORE.toast('ARQASSIST · '+n+' entidades CAD / entities drawn')}
@@ -1697,7 +1702,7 @@ function arqWebReference(raw){
 const arqTypologyBase=new URL('assets/arq-tipologias/v1/',document.baseURI);
 
 // Shared residential sanitary QA: same wall, right preferred, privacy, clearance and collision checks.
-function arqCheckSanitary(plan,library){
+function arqCheckSanitary(plan,library,options={}){
  const lib=new Map(library.map(x=>[x.id,x])),eps=1e-6;
  const pairId=b=>/^san-(?:wc(?:-compact|-susp)?|bidet)$/.test(b.catalogId),bidet=b=>b.catalogId==='san-bidet';
  const dims=b=>b.nominalSize||[lib.get(b.catalogId)?.w,lib.get(b.catalogId)?.d];
@@ -1714,6 +1719,7 @@ function arqCheckSanitary(plan,library){
   const sanitary=own.filter(pairId),wc=sanitary.filter(b=>!bidet(b)),bd=sanitary.filter(bidet);
   if(!sanitary.length&&!own.some(b=>/^san-banera/.test(b.catalogId)))continue;
   if(wc.length>1&&!bd.length&&!own.some(b=>/^san-banera/.test(b.catalogId))){sanitary.forEach(b=>assigned.add(b));continue} // public multi-stall rooms are not a residential pair
+  if(options.preserveFixtures&&wc.length===1&&!bd.length)continue;
   if(wc.length===1&&!bd.length){
    if(own.some(b=>/san-lav-acc|san-ducha-piso/.test(b.catalogId))){sanitary.forEach(b=>assigned.add(b));issues.push(room.id+': baño accesible requiere revisión de transferencia antes de añadir bidé');continue;}
    const b={catalogId:'san-bidet',role:'bidet',point:[...wc[0].point],rotation:wc[0].rotation,scale:1,layer:'FIXTURES',envelope:[0,0,0,0]};
@@ -1794,7 +1800,7 @@ function arqCheckSanitary(plan,library){
   for(const b of bd)if(!clone.blocks.includes(b)){clone.blocks.push(b);moved.push('added:san-bidet');if(Array.isArray(clone.brief?.fixtures)&&!clone.brief.fixtures.includes('bidet'))clone.brief.fixtures.push('bidet');}
   // Prefer a full-length tub in spacious residential bathrooms. Keep the
   // shower when the actual geometry, door swing or fixture clearances forbid it.
-  if(w*h>=5&&/^(?:bath|bathroom|suite)$/.test(room.kind)&&wet.length===1&&wet[0].catalogId==='san-ducha'&&wc.length===1&&bd.length===1&&!own.some(b=>/acc|ducha-piso/.test(b.catalogId))){
+  if(!options.preserveFixtures&&w*h>=5&&/^(?:bath|bathroom|suite)$/.test(room.kind)&&wet.length===1&&wet[0].catalogId==='san-ducha'&&wc.length===1&&bd.length===1&&!own.some(b=>/acc|ducha-piso/.test(b.catalogId))){
    const old=wet[0],obstacles=own.filter(b=>b!==old&&!best.layout.some(q=>q.b===b)).map(box).filter(Boolean).concat(best.layout.filter(q=>q.b!==old).map(q=>q.fp));
    const fronts=best.layout.filter(q=>q.b!==old&&!q.keep).map(q=>q.front);
    const tub=lib.get('san-banera');let chosen=null;

@@ -10,7 +10,7 @@ const C=Object.freeze({
  shower:['san-ducha',.90,.90],shower75:['san-ducha',.75,.75],basin45:['san-lav',.45,.40],toiletCompact:['san-wc-susp',.38,.60],bathtub:['san-banera',1.70,.75],bathtub150:['san-banera',1.50,.75],
  bed:['dor-queen',2.60,2],wardrobe:['mob-placard',1.80,.62],
  singlebed:['dor-cama1',1.40,2],doublebed:['dor-cama2',2.40,1.90],kingbed:['dor-king',3,2],
- sink:['kq-bacha',.80,.60],range:['kq-cocina',.60,.62],fridge:['kq-heladera',.70,.70],
+ counter:['kq-mesada',.60,.60],sink:['kq-bacha',.80,.60],range:['kq-cocina',.60,.62],fridge:['kq-heladera',.70,.70],
  island:['kq-isla',2,.95],sofa:['mob-sofa3',2.30,.92],table6:['mob-mesa6',1.80,1.90],
  table4:['mob-mesa4',1.20,1.80],table8:['mob-mesa8',2.40,2],desk:['mob-escritorio',1.40,1.20],
  coffee:['mob-ratona',1.10,.60],tv:['mob-tv',1.80,.45],
@@ -196,7 +196,30 @@ function bathroomPattern(w,d,fixtures,seed){
  return {id,targets};
 }
 
+function kitchenRun(w,d,fixtures,zones,seed){
+ if(fixtures.length!==3||!["sink","range","fridge"].every(k=>fixtures.includes(k)))return null;
+ // One continuous working run, with a 60 cm preparation counter between sink and range.
+ // The tall refrigerator sits at an end. Prefer lateral walls, leaving the rear window free.
+ const order=seed%2?["range","counter","sink","fridge"]:["fridge","sink","counter","range"];
+ const total=order.reduce((sum,k)=>sum+C[k][1],0);
+ for(const rot of (seed%2?[90,270,180,0]:[270,90,180,0])){
+  const horizontal=rot%180===0,edge=horizontal?w:d;
+  if(edge<total-1e-7)continue;
+  for(const start of [0,edge-total,(edge-total)/2]){
+   let pos=Math.max(0,start);const run=[];
+   for(const key of order){
+    const [,bw,bd]=C[key],r=horizontal?R(pos,rot===0?0:d-bd,bw,bd):R(rot===90?w-bd:0,pos,bd,bw);
+    const front=rot===0?R(r.x,r.y,r.w,r.d+.90):rot===90?R(r.x-.90,r.y,r.w+.90,r.d):rot===180?R(r.x,r.y-.90,r.w,r.d+.90):R(r.x,r.y,r.w+.90,r.d);
+    if(!inside(front,w,d)||zones.some(z=>overlap(r,z,.03))){run.length=0;break}
+    run.push({key,rot,r,a:front});pos+=bw;
+   }
+   if(run.length===order.length)return run;
+  }
+ }
+ return null;
+}
 function arrange(w,d,fixtures,protectedZones,seed=0,compact=false){
+ const kitchen=kitchenRun(w,d,fixtures,protectedZones,seed);if(kitchen)return kitchen;
  let rng=seed+1;const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296};
  const sorted=fixtures.slice().sort((a,b)=>C[b][1]*C[b][2]-C[a][1]*C[a][2]),placed=[],options=new Map();let nodes=0;
  for(const key of sorted){if(options.has(key))continue;const [,bw,bd]=C[key],opts=[];
