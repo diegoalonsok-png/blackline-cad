@@ -1,0 +1,3 @@
+# Control de calidad de redibujos · 12 diciembre 2026
+
+Se retiran de exhibición (no se borran) los 11 redibujos trace-20261210-01 a -11. Inspección de sección ENTITIES de cada DXF: solamente LINE, SOLID y TEXT; cero INSERT, DIMENSION y LWPOLYLINE. El 07 es además un fragmento declarado. La decisión aplica el estándar técnico actual del estudio; no equivale a una auditoría visual de todas las láminas del catálogo. El 12 ya estaba retenido. Las tres plantas revisión 08 permanecen activas. Las láminas históricas y otras colecciones no se evalúan por ausencia de bloques CAD. Se mantiene el rechazo de imágenes rotas o vacías y la lista de exclusiones previas.
