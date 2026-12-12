@@ -126,14 +126,21 @@ async function documentaryGallery(query,featured,signal){
  const topic=discovery?.plan(query,{canonical:subject,description:featured?.description||featured?.content?.slice(0,250),aliases:[query,subject]});
  const terms=[...new Set([subject,query])].slice(0,2);
  const cleanText=v=>String(v||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
- const get=async term=>{
+ const get=async (term,category=false)=>{
   const u=new URL("https://commons.wikimedia.org/w/api.php");
-  u.search=new URLSearchParams({action:"query",generator:"search",gsrsearch:term,gsrnamespace:"6",gsrlimit:"24",prop:"imageinfo",iiprop:"url|mime|extmetadata",iiurlwidth:"640",iiextmetadatafilter:"ImageDescription|Artist|Credit|LicenseShortName|LicenseUrl",format:"json",formatversion:"2",origin:"*"});
+  u.search=new URLSearchParams({action:"query",...(category?{generator:"categorymembers",gcmtitle:term,gcmnamespace:"6",gcmlimit:"24"}:{generator:"search",gsrsearch:term,gsrnamespace:"6",gsrlimit:"24"}),prop:"imageinfo",iiprop:"url|mime|extmetadata",iiurlwidth:"640",iiextmetadatafilter:"ImageDescription|Artist|Credit|LicenseShortName|LicenseUrl",format:"json",formatversion:"2",origin:"*"});
   const res=await fetch(u,{signal,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"});
   if(!res.ok)throw Error("Commons unavailable");const d=await res.json();if(d.error)throw Error("Commons error");
-  return Array.isArray(d.query?.pages)?d.query.pages:[];
+  const pages=Array.isArray(d.query?.pages)?d.query.pages:[];return category?pages.map(p=>({...p,fromTrustedCategory:true,sourceCategory:term})):pages;
  };
- const jobs=await Promise.allSettled(terms.map(get));
+ const categoryJob=async()=>{
+  if(!/^Q\d+$/.test(featured?.qid||""))return [];
+  const u=new URL("https://www.wikidata.org/w/api.php");u.search=new URLSearchParams({action:"wbgetentities",ids:featured.qid,props:"claims",format:"json",origin:"*"});
+  const response=await fetch(u,{signal,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"});if(!response.ok)return [];
+  const entity=(await response.json()).entities?.[featured.qid];const category=entity?.claims?.P373?.find(c=>c.rank!=="deprecated")?.mainsnak?.datavalue?.value;
+  return typeof category==="string"&&category.trim()?get("Category:"+category,true):[];
+ };
+ const jobs=await Promise.allSettled([...terms.map(t=>get(t)),categoryJob()]);
  const found=new Map();
  for(const page of jobs.flatMap(x=>x.status==="fulfilled"?x.value:[])){
   const info=page.imageinfo?.[0],meta=info?.extmetadata||{},image=clean(info?.thumburl),source=clean(info?.descriptionurl);
