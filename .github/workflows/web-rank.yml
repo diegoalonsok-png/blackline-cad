@@ -1,0 +1,30 @@
+name: Web ranking and source checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/fast-web-answers-20261211]
+    paths:
+      - 'research/blackline-search/train_web_rank.py'
+      - 'research/blackline-search/check_providers.mjs'
+      - '.github/workflows/web-rank.yml'
+permissions:
+  contents: read
+jobs:
+  web-rank:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: research/blackline-search
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: research/blackline-search
+          persist-credentials: false
+      - run: node check_providers.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python train_web_rank.py
+      - run: python -m unittest test_agent

@@ -89,3 +89,12 @@ footer details>summary{font-size:11px}
 
 /* Quiet single-row composer, without a search-mode selector. */
 .searchbox{max-width:840px;min-height:64px;gap:9px;padding:9px 12px;border:1px solid var(--border);border-radius:999px;flex-wrap:nowrap;align-items:center}.searchbox:focus-within{border-color:var(--border)}.searchbox #q{flex:1 1 0;width:0;min-width:0;padding:0 4px;box-shadow:none;font-weight:400}.searchbox #attach,.searchbox .primary{flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:var(--button);color:var(--bt);display:grid;place-items:center}.searchbox #attach{font-size:27px;font-weight:400}.searchbox .primary:hover{opacity:.85}.searchbox #q::-webkit-search-cancel-button{display:none}.private-search .searchbox{border-style:dashed}@media(max-width:620px){.searchbox{min-height:56px;gap:3px;padding:6px 8px}.searchbox #q{font-size:16px}.searchbox #attach,.searchbox .primary,.searchbox .input-tool{flex:0 0 34px;width:34px;height:34px;min-height:34px}.searchbox .input-tool svg{width:18px;height:18px}}
+
+#research:not(:empty){margin:12px 0 22px;padding:18px 22px;line-height:1.6;overflow-wrap:anywhere;text-align:left;background:var(--panel)}
+#research h2{font-size:1.15rem;letter-spacing:-.015em;margin:0}
+#research p{margin:.7em 0}
+#research a,#research small{font-size:.85rem;color:var(--muted)}
+#research a{text-underline-offset:3px}
+#results .result{padding:17px 4px;border:0;border-top:1px solid var(--border);border-radius:0;background:none;line-height:1.48;text-align:left;overflow-wrap:anywhere}
+#results .result>a{display:block;margin-top:4px;font-weight:550}
+#status{color:var(--muted);font-size:.91rem}

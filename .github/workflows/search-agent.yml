@@ -4,12 +4,16 @@ on:
     paths:
       - 'research/blackline-search/**'
       - 'functions/search/**'
+      - 'lib/web-search.mjs'
+      - 'tests/search-web.test.mjs'
       - 'search/**'
       - 'tests/search-agent-privacy.test.cjs'
       - '.github/workflows/search-agent.yml'
   push:
     paths:
       - 'functions/search/**'
+      - 'lib/web-search.mjs'
+      - 'tests/search-web.test.mjs'
       - 'search/**'
       - 'tests/search-inline-results.test.cjs'
       - 'tests/search-agent-privacy.test.cjs'
@@ -32,4 +36,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/search-agent-privacy.test.cjs tests/search-inline-results.test.cjs
+      - run: node --test tests/search*.test.cjs tests/search-web.test.mjs

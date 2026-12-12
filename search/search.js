@@ -1,17 +1,17 @@
 "use strict";
 const $=id=>document.getElementById(id);let run=null,epoch=0,weights=new Map(),rows=[],learnRun=null,modelWeights=[.25,.45,.25,.05],activeAgent="none",lastResearch=false;
-let lang="en";const translations={"¿Quisiste decir «":"Did you mean “","»?":"”?","Marcada en esta sesión":"Marked for this session","Preferencia aprendida en esta sesión · PyTorch":"Preference learned for this session · PyTorch","Preferencia local · IA no disponible":"Local preference · AI unavailable","Índice local · sin transmisión de consultas":"Local index · no query transmission","Modo estándar":"Standard mode","Modo Quantum solicitado · sin degradación automática":"Quantum mode requested · no automatic downgrade","Sin extracto disponible.":"No excerpt available.","Fuente útil":"Useful source","Investigación · extractos de fuentes":"Research · source excerpts","Fuente: ":"Source: ","Extractos automáticos, no una síntesis generativa ni verificación de hechos.":"Automatic excerpts, not a generative synthesis or fact-check.","Buscando…":"Searching…"," resultados · índice local":" results · local index","Sin coincidencias en el índice local.":"No matches in the local index."," resultados · ":" results · ","Fuentes enciclopédicas (Wikipedia)":"Encyclopedia sources (Wikipedia)"," · modo Quantum":" · Quantum mode"," · ranking local":" · local ranking"," · IA Vitruvia":" · Vitruvia AI","No se encontraron resultados.":"No results found.","Conexión Quantum no disponible o no verificada. No se envió la consulta por el modo estándar.":"Quantum connection unavailable or unverified. Your query was not sent through standard search.","Índice local · fuentes web no disponibles":"Local index · web sources unavailable","La búsqueda demoró demasiado. Intentá nuevamente.":"Search timed out. Please try again.","No se pudo completar la búsqueda. Intentá nuevamente.":"Search could not be completed. Please try again.","Editor CAD 2D y arquitectura BIM":"2D CAD and architectural BIM editor","Biblioteca de bloques CAD 2D y 3D":"2D and 3D CAD block library","Biblioteca de plantas de arquitectura":"Architectural floor plan library","Conversor de archivos CAD y documentos":"CAD and document converter","Fotogrametría y reconstrucción 3D":"Photogrammetry and 3D reconstruction","Biblioteca digital de Vitruvio":"Vitruvius digital library"};const T=es=>lang==="es"?es:(translations[es]||es);
+let lang="en";const translations={"¿Quisiste decir «":"Did you mean “","»?":"”?","Marcada en esta sesión":"Marked for this session","Preferencia aprendida en esta sesión · PyTorch":"Preference learned for this session · PyTorch","Preferencia local · IA no disponible":"Local preference · AI unavailable","Índice local · sin transmisión de consultas":"Local index · no query transmission","Modo estándar":"Standard mode","Modo Quantum solicitado · sin degradación automática":"Quantum mode requested · no automatic downgrade","Sin extracto disponible.":"No excerpt available.","Fuente útil":"Useful source","Investigación · extractos de fuentes":"Research · source excerpts","Fuente: ":"Source: ","Extractos automáticos, no una síntesis generativa ni verificación de hechos.":"Automatic excerpts, not a generative synthesis or fact-check.","Buscando…":"Searching…"," resultados · índice local":" results · local index","Sin coincidencias en el índice local.":"No matches in the local index."," resultados · ":" results · "," · modo Quantum":" · Quantum mode"," · ranking local":" · local ranking"," · IA Vitruvia":" · Vitruvia AI","No se encontraron resultados.":"No results found.","Conexión Quantum no disponible o no verificada. No se envió la consulta por el modo estándar.":"Quantum connection unavailable or unverified. Your query was not sent through standard search.","Índice local · fuentes web no disponibles":"Local index · web sources unavailable","La búsqueda demoró demasiado. Intentá nuevamente.":"Search timed out. Please try again.","No se pudo completar la búsqueda. Intentá nuevamente.":"Search could not be completed. Please try again.","Editor CAD 2D y arquitectura BIM":"2D CAD and architectural BIM editor","Biblioteca de bloques CAD 2D y 3D":"2D and 3D CAD block library","Biblioteca de plantas de arquitectura":"Architectural floor plan library","Conversor de archivos CAD y documentos":"CAD and document converter","Fotogrametría y reconstrucción 3D":"Photogrammetry and 3D reconstruction","Biblioteca digital de Vitruvio":"Vitruvius digital library"};const T=es=>lang==="es"?es:(translations[es]||es);
 function el(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
 function clean(raw){try{const u=new URL(raw);if(!["https:","http:"].includes(u.protocol)||u.username||u.password)return null;for(const k of [...u.searchParams.keys()])if(/^(utm_|fbclid$|gclid$|msclkid$|mc_cid$|mc_eid$|igshid$)/i.test(k))u.searchParams.delete(k);return u}catch{return null}}
 
 // Adapted from Vitruvius Digital Library's lexical correction approach.
 // Local vocabulary only, no network lookups or automatic resubmission.
 const fold=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
-const vocabulary=["Leonardo","Vinci","Vitruvio","Vitruvius","Palladio","Alberti","Cesariano","Giocondo","Barbaro","Sulpizio","Perrault","Krohn","Rose","Cicerón","Lucrecio","Arquímedes","arquitectura","arquitectónico","fotogrametría","habitaciones","dormitorios","cocinas","conversor","criptografía","cuántica","inteligencia","artificial","seguridad","privacidad","Wikipedia"];
+const vocabulary=["Leonardo","Vinci","Vitruvio","Vitruvius","Palladio","Alberti","Cesariano","Giocondo","Barbaro","Sulpizio","Perrault","Krohn","Rose","Cicerón","Lucrecio","Arquímedes","arquitectura","arquitectónico","fotogrametría","habitaciones","dormitorios","cocinas","conversor","criptografía","cuántica","inteligencia","artificial","seguridad","privacidad"];
 function editDistance(a,b){let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(prev[j]+1,next[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=next}return prev[b.length]}
 function correction(q){let changed=false;const out=q.replace(/[\p{L}]{5,}/gu,t=>{const k=fold(t);if(vocabulary.some(v=>fold(v)===k))return t;const ranked=vocabulary.map(v=>({v,k:fold(v)})).filter(v=>v.k[0]===k[0]&&Math.abs(v.k.length-k.length)<=1).map(v=>({...v,d:editDistance(v.k,k)})).sort((a,b)=>a.d-b.d);if(ranked[0]?.d===1&&ranked[1]?.d!==1){changed=true;return ranked[0].v}return t});return changed?out:null}
 function showCorrection(q){$("correction").replaceChildren();const fix=correction(q);if(!fix)return;const b=el("button",T("¿Quisiste decir «")+fix+T("»?"));b.type="button";b.onclick=()=>{$("q").value=fix;$("form").requestSubmit()};$("correction").append(b)}
-const localIndex=[{title:"CAD2D3D BIM",url:"/",content:"Editor CAD 2D y arquitectura BIM",tags:"cad dibujo arquitectura editor autocad cad2d3d"},{title:"Blackline Blocks",url:"/blocks/",content:"Biblioteca de bloques CAD 2D y 3D",tags:"bloques blocks dwg dxf mobiliario"},{title:"Blackline Plans",url:"/plans/",content:"Biblioteca de plantas de arquitectura",tags:"plantas planos arquitectura plans"},{title:"Blackline Convert",url:"/convert/",content:"Conversor de archivos CAD y documentos",tags:"conversor convertir convert pdf dxf dwg"},{title:"REALITY",url:"/reality/",content:"Fotogrametría y reconstrucción 3D",tags:"fotogrametria fotogrametría reality"},{title:"Vitruvius Digital Library",url:"https://vitruvius-digital-library.org/",content:"Biblioteca digital de Vitruvio",tags:"vitruvio vitruvius vitruvia biblioteca"}];
+const localIndex=[{title:"CAD2D3D BIM",url:"/",content:"Editor CAD 2D y arquitectura BIM",tags:"cad dibujo arquitectura editor cad2d3d"},{title:"Blackline Blocks",url:"/blocks/",content:"Biblioteca de bloques CAD 2D y 3D",tags:"bloques blocks dwg dxf mobiliario"},{title:"Blackline Plans",url:"/plans/",content:"Biblioteca de plantas de arquitectura",tags:"plantas planos arquitectura plans"},{title:"Blackline Convert",url:"/convert/",content:"Conversor de archivos CAD y documentos",tags:"conversor convertir convert pdf dxf dwg"},{title:"REALITY",url:"/reality/",content:"Fotogrametría y reconstrucción 3D",tags:"fotogrametria fotogrametría reality"},{title:"Vitruvius Digital Library",url:"https://vitruvius-digital-library.org/",content:"Biblioteca digital de Vitruvio",tags:"vitruvio vitruvius vitruvia biblioteca"}];
 function localSearch(q){const terms=fold(q).split(/\s+/).filter(Boolean);if(!terms.length)return [];return localIndex.filter(r=>terms.every(t=>fold(r.title+" "+r.tags).includes(t))).map(r=>({title:r.title,url:new URL(r.url,location.origin).href,content:r.content}))}
 
 
@@ -47,11 +47,91 @@ $("q").addEventListener("input",()=>$("correction").replaceChildren());
 $("learn").onchange=()=>{if(!$("learn").checked){resetLearning();rows=rows.map(({features,...r})=>r);render(lastResearch)}};
 $("localOnly").onchange=()=>{erase();$("status").textContent=$("localOnly").checked?T("Índice local · sin transmisión de consultas"):T("Modo estándar");};
 $("quantumMode").onchange=()=>{erase();$("status").textContent=$("quantumMode").checked?T("Modo Quantum solicitado · sin degradación automática"):T("Modo estándar");};
-function erase(){clearCode();epoch++;run?.abort();run=null;rows=[];resetLearning();$("correction").replaceChildren();$("form").reset(); $("learn").checked=false;$("results").replaceChildren();$("research").replaceChildren();$("status").textContent="";document.body.classList.remove("has-results")}
+function erase(){clearCode();epoch++;run?.abort();run=null;rows=[];report=null;answer=[];resetLearning();$("correction").replaceChildren();$("form").reset(); $("learn").checked=false;$("results").replaceChildren();$("research").replaceChildren();$("status").textContent="";document.body.classList.remove("has-results")}
 $("erase").onclick=()=>{erase();$("q").focus()};window.addEventListener("pagehide",erase);
-function render(research){lastResearch=research;$("results").replaceChildren();const ordered=rows.map((r,i)=>({r,i,s:(weights.get(new URL(r.url).hostname)||0)*.05-i/Math.max(1,rows.length)})).sort((a,b)=>b.s-a.s).map(x=>x.r);for(const r of ordered){const a=el("a",r.title||r.url);a.href=r.url;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";const card=el("article");card.className="result";const host=new URL(r.url).hostname;card.append(el("small",host),el("p"),a,el("p",T(r.content)||T("Sin extracto disponible.")));if($("learn").checked){const b=el("button",T("Fuente útil"));b.onclick=()=>learnResult(r,ordered,b);card.append(b)}$("results").append(card)}$("research").replaceChildren();if(research&&ordered.length){$("research").append(el("h2",T("Investigación · extractos de fuentes")));const seen=new Set();for(const r of ordered){const h=new URL(r.url).hostname;if(seen.has(h)||!r.content)continue;seen.add(h);const p=el("p",T(r.content)+" ");const a=el("a",T("Fuente: ")+h);a.href=r.url;a.target="_blank";a.rel="noopener noreferrer";p.append(a);$("research").append(p);if(seen.size===5)break}$("research").append(el("small",T("Extractos automáticos, no una síntesis generativa ni verificación de hechos.")))}}
-$("form").addEventListener("submit",async e=>{e.preventDefault();const q=$("q").value.trim();if(!q)return;const ticket=++epoch;run?.abort();learnRun?.abort();learnRun=null;activeAgent="none";$("correction").replaceChildren();const ctrl=new AbortController();run=ctrl;let timedOut=false;const timer=setTimeout(()=>{timedOut=true;ctrl.abort()},12000);const research=true,cat="general";rows=[];$("results").replaceChildren();$("research").replaceChildren();$("status").textContent=T("Buscando…");document.body.classList.add("has-results");try{const local=localSearch(q);if($("localOnly").checked){rows=local;render(false);showCorrection(q);$("status").textContent=rows.length?rows.length+T(" resultados · índice local"):T("Sin coincidencias en el índice local.");return;}const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},body:JSON.stringify({q,category:cat,research,learn:$("learn").checked,...($("learn").checked?{weights:modelWeights}:{})}),signal:ctrl.signal});if(!res.ok)throw Error("unavailable");const data=await res.json();if(ticket!==epoch)return;activeAgent=data.agent==="pytorch"?"pytorch":data.agent==="vitruvia"?"vitruvia":"local-ranking";rows=(data.results||[]).slice(0,60).flatMap(r=>{const u=clean(r.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),...($("learn").checked&&validVector(r.features)?{features:r.features}:{})}]:[]});rows=[...new Map(($("quantumMode").checked?rows:local.concat(rows)).map(r=>[r.url,r])).values()];render(research);if(rows.length<3)showCorrection(q);$("status").textContent=rows.length?rows.length+T(" resultados · ")+(data.scope==="academic"?(lang==="es"?"Catálogos académicos":"Academic catalogs"):data.scope==="own-index"?(lang==="es"?"Índice propio":"Own index"):"Web")+($("quantumMode").checked?T(" · modo Quantum"):"")+(activeAgent==="pytorch"?" · PyTorch":activeAgent==="vitruvia"?T(" · IA Vitruvia"):T(" · ranking local")):T("No se encontraron resultados.")}catch(err){if(ticket!==epoch||(err.name==="AbortError"&&!timedOut))return;if($("quantumMode").checked){$("status").textContent=T("Conexión Quantum no disponible o no verificada. No se envió la consulta por el modo estándar.");return;}rows=localSearch(q);if(rows.length){render(false);$("status").textContent=T("Índice local · fuentes web no disponibles");return;}showCorrection(q);$("status").textContent=timedOut?T("La búsqueda demoró demasiado. Intentá nuevamente."):T("No se pudo completar la búsqueda. Intentá nuevamente.")}finally{clearTimeout(timer);if(ticket===epoch)run=null}});
-
+let answer=[],report=null;
+function showCounts(){
+ if(!report)return;
+ const {scope,ms}=report;
+ const sources=new Set(rows.map(r=>new URL(r.url).hostname.replace(/^www\./,"")));
+ const where=scope==="academic"?tr("Catalogs","Catálogos"):scope==="own-index"?tr("Site index","Índice de sitios"):"Web";
+ $("status").textContent=rows.length?
+   where+" · "+rows.length+tr(" results"," resultados")+" · "+sources.size+tr(" sites"," sitios")+" · "+(ms/1000).toFixed(2)+" s":
+   tr("No close matches. Try a shorter question.","Sin resultados cercanos. Probá una pregunta más corta.");
+}
+function link(url,text){
+ const a=el("a",text);
+ a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";return a;
+}
+function render(research){
+ lastResearch=research;
+ const results=$("results"),summary=$("research");
+ results.replaceChildren();summary.replaceChildren();
+ const ordered=rows.map((r,i)=>({r,s:(weights.get(new URL(r.url).hostname)||0)*.05-i/Math.max(1,rows.length)}))
+  .sort((a,b)=>b.s-a.s).map(x=>x.r);
+ if(research&&answer.length){
+  summary.append(el("h2",tr("Answer from sources","Respuesta de las fuentes")));
+  for(const item of answer){
+   const i=ordered.findIndex(r=>r.url===item.url);if(i<0)continue;
+   const p=el("p",item.text+" ");
+   p.append(link(item.url,"["+(i+1)+"] "+new URL(item.url).hostname.replace(/^www\./,"")));
+   summary.append(p);
+  }
+  summary.append(el("small",tr("Selected excerpts. Open each source for context.","Fragmentos seleccionados. Abrí cada fuente para leer el contexto.")));
+ }
+ const cards=document.createDocumentFragment();
+ for(const [i,r] of ordered.entries()){
+  const card=el("article");card.className="result";
+  const name=new URL(r.url).hostname.replace(/^www\./,"");
+  const info=el("small","["+(i+1)+"] "+name);
+  card.append(info,link(r.url,r.title||name));
+  if(r.content)card.append(el("p",r.local?T(r.content):r.content));
+  if($("learn").checked){const b=el("button",T("Fuente útil"));b.onclick=()=>learnResult(r,ordered,b);card.append(b)}
+  cards.append(card);
+ }
+ results.append(cards);
+}
+$("form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const q=$("q").value.trim();if(!q)return;
+ const started=performance.now(),ticket=++epoch;
+ run?.abort();learnRun?.abort();learnRun=null;activeAgent="none";
+ const ctrl=new AbortController();run=ctrl;
+ const timer=setTimeout(()=>ctrl.abort(),6800);
+ const quantum=$("quantumMode").checked;
+ const local=quantum?[]:localSearch(q).map(r=>({...r,local:true}));
+ rows=[];answer=[];report=null;
+ for(const id of ["correction","results","research"])$(id).replaceChildren();
+ $("status").textContent=T("Buscando…");document.body.classList.add("has-results");
+ try{
+  if($("localOnly").checked){
+   rows=local;render(false);showCorrection(q);
+   $("status").textContent=rows.length?rows.length+T(" resultados · índice local"):T("Sin coincidencias en el índice local.");return;
+  }
+  if(local.length){rows=local;render(false)}
+  const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",
+    headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+    body:JSON.stringify({q,lang,category:"general",research:true,learn:$("learn").checked,...($("learn").checked?{weights:modelWeights}:{})})});
+  if(!res.ok)throw Error("unavailable");
+  const data=await res.json();if(ticket!==epoch)return;
+  activeAgent=data.agent;
+  const remote=data.results.slice(0,60).flatMap(r=>{
+   const u=clean(r.url);
+   return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),
+     ...($("learn").checked&&validVector(r.features)?{features:r.features}:{})}]:[];
+  });
+  rows=[...new Map(remote.concat(local).map(r=>[r.url,r])).values()];
+  answer=(data.answer||[]).filter(a=>typeof a.text==="string"&&a.text&&rows.some(r=>r.url===a.url&&r.content.includes(a.text))).slice(0,2);
+  report={scope:remote.length?data.scope:"own-index",ms:performance.now()-started};
+  render(true);showCounts();if(rows.length<3)showCorrection(q);
+ }catch(err){
+  if(ticket!==epoch)return;
+  if(quantum){$("status").textContent=T("Conexión Quantum no disponible o no verificada. No se envió la consulta por el modo estándar.");return}
+  if(local.length){rows=local;render(false);$("status").textContent=T("Índice local · fuentes web no disponibles");return}
+  showCorrection(q);
+  $("status").textContent=ctrl.signal.aborted?T("La búsqueda demoró demasiado. Intentá nuevamente."):T("No se pudo completar la búsqueda. Intentá nuevamente.");
+ }finally{clearTimeout(timer);if(ticket===epoch)run=null}
+});
 function showQuantum(show){$("quantum").hidden=!show;$("premium").setAttribute("aria-expanded",String(show));if(show){$("quantum").scrollIntoView({block:"nearest"});$("closeQuantum").focus()}else $("premium").focus()}
 $("premium").onclick=()=>showQuantum($("quantum").hidden);$("closeQuantum").onclick=()=>showQuantum(false);
 
@@ -63,7 +143,7 @@ function setLanguage(next){
  for(const x of localized){const n=x.node;if(x.text!==null)n.textContent=lang==="es"?n.dataset.es:x.text;
  for(const [key,attr] of [["aria","aria-label"],["placeholder","placeholder"],["title","title"]]){const v=n.dataset["es"+key[0].toUpperCase()+key.slice(1)];if(v!==undefined)n.setAttribute(attr,lang==="es"?v:x[key]);}}
  $("lang").setAttribute("aria-label",lang==="en"?"Switch language to Spanish":"Cambiar idioma a inglés");$("lang").textContent=lang==="en"?"EN / ES":"ES / EN";
- if(rows.length)render(lastResearch);
+ if(rows.length)render(lastResearch);if(report)showCounts();
  if($("correction").childElementCount)showCorrection($("q").value);
  let status=$("status").textContent;
  if(old!==lang){const entries=Object.entries(translations).map(([es,en])=>old==="es"?[es,en]:[en,es]).sort((a,b)=>b[0].length-a[0].length);const exact=entries.find(([a])=>status===a);if(exact)status=exact[1];else if(/^\d+ /.test(status)){for(const [a,b] of entries)if(status.includes(a))status=status.replace(a,b)}$("status").textContent=status;}
