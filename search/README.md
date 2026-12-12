@@ -1,21 +1,22 @@
-# Blackline Search AI — experimental
-A private-search interface and opt-in research prototype, not a certified anonymous browser or a generative AI product.
+# Blackline Search
 
-## Deployment gate
-- Wikimedia fallback sends queries server-side to fixed public Wikipedia REST endpoints; upstream privacy policies apply. Full web coverage requires a configured operator-controlled SearXNG instance or Brave API key.
-- Configure an operator-controlled HTTPS SearXNG JSON endpoint as Cloudflare Pages secret SEARCH_SEARXNG_URL (full search endpoint); optional SEARCH_PROVIDER_TOKEN for a protected gateway. Do not use arbitrary public instances. Alternatively configure SEARCH_BRAVE_API_KEY for Brave's web index. Without a working web index, the server returns limited Wikipedia ES/EN knowledge results, visibly marked as such. The browser never redirects to another search engine.
-- Configure SearXNG JSON output, no query or IP access logs, no analytics, and verify upstream provider policies. Disable request-body logging and query logging across Cloudflare, proxy and origin; turn off injected web analytics on /search/. Add abuse rate limiting at the edge; Origin checks alone do not stop bots. No claim of anonymity or zero infrastructure logs until independently verified.
-- API uses POST, does not forward client cookies or IP headers in application code, does not persist results, uses no-store responses, bounded request/response size, allowlisted categories, fixed upstream URL and no redirects. External pages still see the user's connection and can track independently.
-- Search is served on the same origin as CAD; for stronger isolation deploy on a dedicated subdomain without shared cookies or service workers. The existing SW skips POST and /api. Verify no third-party resources or scripts and no requests containing query in URLs on the Blackline origin.
-- UI supports dark/light, custom background, automatic default general research, optional session-only preference learning and clearing/aborting. Category controls are removed from the homepage; specialized search routing remains future work. Research is a single-query source-extract view, not a generative answer engine.
-- A stateless PyTorch ranking and feedback service is now wired through optional server configuration; without it the gateway uses local numerical ranking. See ../research/blackline-search/DEPLOYMENT.md. Neither the Python service nor Quantum transport is verified live.
-- Acceptance checks before release: POST search returns real results, encyclopedic fallback is explicitly labeled, no query in URL/storage/cache/logs, erase while pending prevents old results from returning, research and themes work, malicious upstream strings remain text, external links remove common tracking parameters, verify provider and edge policy. External browser history and third-party logs cannot be deleted by the page.
+The standard page submits a single JSON POST to /search/api. General questions run against independent search indexes and an optional Cloudflare D1 database concurrently. The UI includes host names, source links and elapsed time. It shows quotes selected from returned snippets only when evidence is available. A source can truncate its own description. These excerpts need checking against the original page.
 
-## Local correction and search
-- Adapted from the Vitruvius local lexical approach, with a limited fixed vocabulary and a small local ecosystem index. No external autocomplete, automatic correction submission or persistent personal learning. Local-only mode sends no search query to the server. Provider timeout is 3 seconds per stage; client timeout is 8 seconds. These are limits, not measured response times.
+## Sources and limits
 
-## Quantum premium proposal (not available for purchase)
-- Homepage has a visible privacy upgrade CTA and plan comparison. Checkout remains disabled until a price is approved, the service is operational and audited, and payment terms are established.
-- Proposed: hybrid post-quantum transport using standardized implementations, independent relay and search gateway, isolated ephemeral AI sessions, tracker-resistant links, and independently tested data retention. Never claim perfect anonymity, quantum encryption of all external websites, or deletion of third-party logs.
-- Keep billing and search infrastructure separate. Use short-lived entitlements without account identifiers in search requests; audit linkability and logs. No targeted advertising or mandatory training on user queries. No payment collection in the prototype.
-- Before paid launch verify negotiated post-quantum transport, relay trust assumptions and metadata exposure, deletion and retention at each service, threat model, incident response, access control, and end-to-end behavior. Publish accurate guarantees and limitations.
+- [Purili](https://puri.li/developer/documentation) and [Searchia](https://docs.searchia.com/api/introduction) are public, keyless endpoints. Standard searches send the keywords to Purili and the question to Searchia. Use for individual interactive searches only. Do not run the bulk audit against public services. See [acceptable use](https://www.searchia.com/terms). HTTP 429 triggers cooldown per isolate. The in-memory throttle is local to an isolate. Set SEARCH_SEARCHIA=0 or SEARCH_PURILI=0 to disable either source. Review provider terms and capacity before scaling.
+- SEARCH_DB points to blackline-search. The shared FTS5 table uses the schema in research/blackline-search/d1-schema.sql. It holds public page and catalogue metadata. It stores no query history. The initial snapshot uses both project sitemaps and the Vitruvia catalogue to map work IDs to titles and authors. This is a limited site index and requires refreshing as content changes.
+- With no matching pages, the gateway tries Crossref, Open Library and Internet Archive in parallel. Each fallback has its own scope in the response. SEARCH_SEARXNG_URL may point to an operator-controlled endpoint. The separate paid provider requires both explicit opt-in and its key. Keep it off for free operation.
+- The optional protected endpoint has separate transport checks and never downgrades to public sources. Local-only mode searches the small in-browser index and skips the server entirely.
+
+## Ranking and checks
+
+The same lib/web-search.mjs module ships in both Pages projects. Intent cues and a small multilingual concept vocabulary supplement lexical matching. Python and CPU PyTorch train a linear ranker on synthetic pair preferences. The exported eight weights run directly in Pages Functions. These examples demonstrate training reproducibility and provide no population accuracy estimate. There is no automatic training on visitors. The optional private feedback agent uses numerical inputs only.
+
+Run node --test tests/search* from the root. Run python train_web_rank.py and python -m unittest test_agent in research/blackline-search with PyTorch installed. The manual Web ranking and source checks job also tests connectivity with a fixed public query.
+
+The app sets no-store and strips common tracking parameters. Upstream services and infrastructure can have their own logs. External links and browser speech recognition have separate privacy implications. The app makes no anonymity guarantees. Before higher traffic, configure operator-side rate controls.
+
+## Rollback
+
+Revert the search merge via a new commit and redeploy Pages or select the preceding successful Pages deployment. The database is independently versioned. Leave it intact during rollback. No DNS, billing, CAD editor or file storage changes are required.

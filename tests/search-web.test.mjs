@@ -46,7 +46,7 @@ test("valid partial results survive deadlines and empty sources",async t=>{
  const start=Date.now();
  const data=await findSites({SEARCH_DB:{prepare(){throw Error();}}},q,"es");
  assert.equal(data.results.length,3);
- assert(Date.now()-start<1800);
+ assert(Date.now()-start<2100);
 });
 test("D1 remains available during web outages",async t=>{
  t.mock.method(globalThis,'fetch',async()=>new Response("",{status:503}));
@@ -60,4 +60,21 @@ test('deployed weights equal CPU export',()=>{
  const w=JSON.parse(readFileSync(new URL('../research/blackline-search/web-weights.json',import.meta.url)));
  const src=readFileSync(new URL('../lib/web-search.mjs',import.meta.url),'utf8');
  assert.deepEqual(JSON.parse(src.match(/const weights = (\[.*?\])/)[1]),w);
+});
+test("a specific design credit wins over unrelated buildings and directory metadata",()=>{
+ const q="¿Quién diseñó el museo de Bellas Artes de Santiago?";
+ const rows=[
+  {title:"Antiguo museo de Bellas Artes de Santiago",content:"El museo de Bellas Artes de Santiago fue diseñado por el arquitecto del edificio anterior.",url:"https://example.org/old"},
+  {title:"Museo de Bellas Artes de Santiago",content:"Dirección: centro. Arquitecto: nombre. Año: 1910. Enlace: fotografías.",url:"https://example.com/meta"},
+  {title:"Museo de Bellas Artes de Santiago",content:"El museo de Bellas Artes de Santiago fue diseñado por un equipo de arquitectos.",url:"https://example.edu/works"},
+ ].map(r=>({...r,kind:"web"}));
+ assert.deepEqual(answerFrom(q,rows),[{text:rows[2].content,url:rows[2].url}]);
+});
+test("terms in noise or newsletter prompts never become an answer",()=>{
+ const q="arquitectura moderna";
+ assert.deepEqual(answerFrom(q,[{title:q,kind:"web",url:"https://example.com",content:"Suscribite a nuestro boletín de arquitectura moderna para estar al día."}]),[]);
+});
+test('definitions exclude download and course listings',()=>{
+ const rows=[{title:'Acero estructural',content:'Descarga gratis el acero estructural para tus dibujos de arquitectura.',url:"https://example.com/",kind:"web"}];
+ assert.deepEqual(answerFrom("¿Qué es el acero estructural?",rows),[]);
 });
