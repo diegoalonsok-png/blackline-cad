@@ -2851,7 +2851,7 @@ function dimensionPrimitives(e){const out=cadDimensionPrimitivesRaw(e),c=e.style
 function cadDimensionPrimitivesRaw(e){
  const st=e.style||{precision:state.precision,textHeight:.2,arrow:.12,suffix:''};
  const precision=Math.max(0,Math.min(4,Number(st.precision??2)||0)),height=Math.max(.001,Number(st.textHeight)||.2),arrow=Math.max(.001,Number(st.arrow)||.12);
- const suffix=String(st.suffix||''),layer=e.layer||'dimensions',width=e.width??e.lineweight??layerFor(e).width??.25,mode=e.mode||'aligned';
+ const suffix=String(st.suffix||''),layer=e.layer||'dimensions',width=e.width??e.lineweight??state.layers?.find(l=>l.id===layer)?.width??.25,mode=e.mode||'aligned';
  const items=[],line=(a,b)=>items.push({type:'line',a,b,layer,width}),text=(label,p)=>items.push({type:'text',text:e.textOverride==null?label:String(e.textOverride).replace(/<>/g,label),p,h:height,layer,width,fontFamily:'Arial'});
  const aType=st.arrowType||'arrow';
  const tip=(p,v)=>{const length=Math.hypot(v.x,v.y)||1,u=mul(v,1/length),n=P(-u.y,u.x);
