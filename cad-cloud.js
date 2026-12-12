@@ -10,8 +10,11 @@ const base=(()=>{try{return new URL(cfg.statusUrl).origin}catch(e){return ''}})(
 const es=()=>{try{return /^es/i.test(localStorage.getItem('cad2d-alias-language')||'')}catch(e){return false}};
 const L=(a,b)=>es()?a:b;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let cloudId=null;try{cloudId=sessionStorage.getItem('cad2d-cloud-id')}catch(e){}
-const setId=id=>{cloudId=id;try{id?sessionStorage.setItem('cad2d-cloud-id',id):sessionStorage.removeItem('cad2d-cloud-id')}catch(e){}};
+// Never restore a write target solely from a tab's sessionStorage: a different
+// local drawing could have been opened since the last cloud save.
+let cloudId=null,cloudRevision=null,cloudName=null,saving=false,cloudEpoch=0;
+const validRevision=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const setId=(id,revision=null,name=null)=>{cloudEpoch++;cloudId=id;cloudRevision=validRevision(revision)?revision:null;cloudName=name;try{sessionStorage.removeItem('cad2d-cloud-id')}catch(e){}};
 async function api(path,opt={}){
  if(!base)throw Object.assign(Error(L('La nube no está disponible en esta versión del sitio.','Cloud is not available on this copy of the site.')),{code:0});
  const r=await fetch(base+path,{credentials:'include',...opt,headers:{'content-type':'application/json',accept:'application/json',...(opt.headers||{})}});
@@ -26,18 +29,26 @@ function needLogin(){
  if(loginUrl())location.href=loginUrl();
 }
 const fmtDate=t=>new Date(t*1000).toLocaleString(es()?'es-AR':'en-US',{dateStyle:'short',timeStyle:'short'});
-async function save(){
+async function save(copy=false){
+ if(saving)return CORE.toast(L('Guardado en curso','Save in progress'));
  const name=CORE.state.file||'Dibujo';
+ const asCopy=copy===true;
+ if(!asCopy&&cloudId&&(!cloudRevision||cloudName!==name)){CORE.toast(L('Abrí nuevamente el proyecto de la nube o usá CLOUDSAVECOPY.','Reopen the cloud project or use CLOUDSAVECOPY.'));return;}
+ // Ask before overwriting even a same-named local drawing opened in this tab.
+ if(!asCopy&&cloudId&&!window.confirm(L('¿Actualizar el proyecto vinculado «'+cloudName+'»?','Update linked cloud project “'+cloudName+'”?')))return;
+ const epoch=cloudEpoch;
+ saving=true;
  try{
   CORE.toast(L('Guardando en la nube…','Saving to the cloud…'));
   const data=JSON.stringify(CORE.project.snapshot(name));
-  const j=await api('/api/projects',{method:'POST',body:JSON.stringify({id:cloudId,name,data})});
-  setId(j.id);CORE.toast(L('Guardado en la nube · ','Saved to the cloud · ')+name);CORE.log('NUBE · '+name);
- }catch(e){if(e.code===401)return needLogin();if(e.upgrade&&window.CAD2D_PLAN)return window.CAD2D_PLAN.upsell?.(e.message);CORE.toast(L('No se pudo guardar en la nube: ','Could not save to the cloud: ')+e.message)}
+  const j=await api('/api/projects',{method:'POST',body:JSON.stringify({id:asCopy?null:cloudId,revision:asCopy?null:cloudRevision,name,data})});
+  if(epoch===cloudEpoch&&CORE.state.file===name)setId(j.id,j.revision,name);CORE.toast(L('Guardado en la nube · ','Saved to the cloud · ')+name);CORE.log('NUBE · '+name);
+ }catch(e){if(e.code===409){CORE.toast(L('Conflicto: el dibujo local se conserva. Usá CLOUDSAVECOPY para guardar una copia antes de reabrir.','Conflict: local drawing preserved. Use CLOUDSAVECOPY to save a copy before reopening.'));return;}if(e.code===401)return needLogin();if(e.upgrade&&window.CAD2D_PLAN)return window.CAD2D_PLAN.upsell?.(e.message);CORE.toast(L('No se pudo guardar en la nube: ','Could not save to the cloud: ')+e.message)}finally{saving=false;}
 }
-async function open(id,name,data){
+async function open(id,name,data,revision=null){
+ if(saving){CORE.toast(L('Guardado en curso','Save in progress'));return false;}
  if(CORE.state.entities.length&&!window.confirm(L('¿Abrir «'+name+'»? Lo que no hayas guardado del dibujo actual se pierde.','Open “'+name+'”? Unsaved changes in the current drawing will be lost.')))return false;
- await CORE.project.load(data,name);setId(id);CORE.toast(L('Abierto desde la nube: ','Opened from the cloud: ')+name);return true;
+ await CORE.project.load(data,name);setId(id,revision,name);CORE.toast(L('Abierto desde la nube: ','Opened from the cloud: ')+name);return true;
 }
 async function dialog(){
  document.getElementById('cadCloudDlg')?.remove();
@@ -57,7 +68,7 @@ async function dialog(){
   if(e.target.closest('[data-save]')){await save();return render()}
   const tr=e.target.closest('tr[data-id]');if(!tr)return;const id=tr.dataset.id,p=(body._list||[]).find(x=>x.id===id);if(!p)return;
   try{
-   if(e.target.closest('[data-open]')){const j=await api('/api/projects/'+id);if(await open(id,j.name,j.data))d.remove();return}
+   if(e.target.closest('[data-open]')){const j=await api('/api/projects/'+id);if(await open(id,j.name,j.data,j.revision))d.remove();return}
    if(e.target.closest('[data-ren]')){const n=window.prompt(L('Nuevo nombre','New name'),p.name);if(!n?.trim())return;await api('/api/projects/'+id+'/rename',{method:'POST',body:JSON.stringify({name:n.trim()})});return render()}
    if(e.target.closest('[data-del]')){if(!window.confirm(L('¿Borrar «'+p.name+'» de la nube? No se puede deshacer.','Delete “'+p.name+'” from the cloud? This cannot be undone.')))return;await api('/api/projects/'+id+'/delete',{method:'POST',body:'{}'});if(id===cloudId)setId(null);return render()}
    if(e.target.closest('[data-share]')){
@@ -127,7 +138,7 @@ function commentsPanel({sid,pid,name}){
  });
 }
 async function ownerComments(pid,name){
- try{const j=await api('/api/projects/'+encodeURIComponent(pid));if(!(await open(pid,j.name,j.data)))return}catch(e){return CORE.toast(e.message)}
+ try{const j=await api('/api/projects/'+encodeURIComponent(pid));if(!(await open(pid,j.name,j.data,j.revision)))return}catch(e){return CORE.toast(e.message)}
  commentsPanel({pid,name});
 }
 // Clic en el plano para ubicar un comentario (antes que las herramientas de dibujo).
@@ -160,7 +171,8 @@ const css=document.createElement('style');css.textContent=`
 document.head.append(css);
 const X=window.CAD2D_EXTENSIONS=window.CAD2D_EXTENSIONS||{commands:{},context:[],overlays:[],ribbon:{}};X.commands=X.commands||{};
 for(const k of['MISPROYECTOS','PROYECTOS','CLOUD','PROYECTOSNUBE'])X.commands[k]=dialog;
-for(const k of['GUARDARNUBE','CLOUDSAVE','SAVECLOUD'])X.commands[k]=save;
+for(const k of['GUARDARNUBE','CLOUDSAVE','SAVECLOUD'])X.commands[k]=()=>save(false);
+for(const k of['CLOUDSAVECOPY','GUARDARCOPIANUBE'])X.commands[k]=()=>save(true);
 for(const k of['COMENTARIOS','COMMENTS','MARKUP'])X.commands[k]=()=>{const sid=new URLSearchParams(location.search).get('ver');if(sid)return commentsPanel({sid});if(cloudId)return commentsPanel({pid:cloudId,name:CORE.state.file});CORE.toast(L('Abrí un proyecto de la nube con enlace compartido para ver sus comentarios.','Open a shared cloud project to see its comments.'))};
 window.CAD2D_CLOUD=Object.freeze({save,dialog,comments:commentsPanel});
 if(document.readyState==='complete')setTimeout(sharedView,400);else addEventListener('load',()=>setTimeout(sharedView,400));
