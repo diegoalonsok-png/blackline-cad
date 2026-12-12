@@ -146,6 +146,9 @@ async function documentaryGallery(query,featured,signal){
   const info=page.imageinfo?.[0],meta=info?.extmetadata||{},image=clean(info?.thumburl),source=clean(info?.descriptionurl);
   if(!image||image.protocol!=="https:"||image.hostname!=="upload.wikimedia.org"||!source||source.protocol!=="https:"||source.hostname!=="commons.wikimedia.org"||!/^image\/(?:jpeg|png|webp|gif|tiff|svg\+xml)$/.test(info?.mime||""))continue;
   const license=cleanText(meta.LicenseShortName?.value);if(!license)continue;
+  const keyText=v=>" "+fold(v).replace(/[^\p{L}\p{N}]+/gu," ").trim()+" ";
+  const names=[subject,query].map(keyText).filter(n=>n.trim().length>=4);
+  if(featured&&!page.fromTrustedCategory&&!names.some(n=>keyText(page.title).includes(n)||keyText(cleanText(meta.ObjectName?.value)).includes(n)))continue;
   const rank=topic?discovery.imageRank(page,topic):{accepted:false,score:0};
   if(!rank.accepted)continue;
   if(/\b(?:logo|icon|flag|watermark|meme|parody|ai generated)\b/i.test(page.title||""))continue;
@@ -169,7 +172,7 @@ function renderRelated(ordered,featured){
  const panel=$("related");if(!panel)return;
  panel.replaceChildren();const items=[],seen=new Set();
  if(!$("localOnly").checked&&!$("quantumMode").checked){
-  for(const r of [...(featured?[featured]:[]),...ordered]){
+  for(const r of (featured?[featured]:[])){
    if(!r.image||seen.has(r.image))continue;seen.add(r.image);items.push({...r,category:"image"});
   }
   for(const r of visualItems){if(!seen.has(r.image)){seen.add(r.image);items.push(r)}}
