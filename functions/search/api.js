@@ -1,4 +1,5 @@
 import {findSites} from "../../lib/web-search.mjs";
+import {siteRows} from "../../lib/blackline-public-index.mjs";
 const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store, private","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex"};
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
 const cats=new Set(["general","images","news","science","documents"]);
@@ -83,6 +84,7 @@ export async function onRequest({request,env,quantum=false}){
   if(!rows.length)return reply({error:"protected provider unavailable"},503);
   return rankedReply(env,q,rows,"web","Protected provider",body);
  }
+ providers.push(["Blackline public pages","own-index",async()=>siteRows]);
  const data=await findSites(env,q,body.lang==="es"?"es":"en",providers,[
   ["Crossref",crossref],["Open Library",books],["Internet Archive",archive]
  ]);
