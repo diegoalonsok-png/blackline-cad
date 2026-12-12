@@ -44,5 +44,63 @@
   const circulationArea=valid.filter(r=>r.kind==='circulation').reduce((n,r)=>n+r.clearBounds[2]*r.clearBounds[3],0);
   return {status:issues.some(i=>i.severity==='error')?'issues-found':issues.length?'review-required':'no-detected-issues',issues,metrics:{roomCount:valid.length,counts:{...counts},netArea,circulationArea,circulationRatio:netArea?circulationArea/netArea:null},limitations:['Rectangular clear bounds only; areas are summed, not unioned.','Block envelopes do not establish real three-dimensional collision.','Connection metadata does not prove a traversable path, wall geometry, accessibility, lighting, ventilation or regulatory compliance.','No raw CAD recognition; no modification of the plan.']};
  }
- return Object.freeze({audit});
+
+ // Design heuristics: separate from basic geometry and regulatory compliance.
+ function auditDesign(plan,options={}){
+  audit(plan);
+  const rooms=plan.rooms.filter(r=>rect(r.clearBounds)),beds=rooms.filter(r=>r.kind==='bedroom'),baths=rooms.filter(r=>r.kind==='bathroom'),area=r=>r.clearBounds[2]*r.clearBounds[3];
+  const gap=options.maxWallGap??.22,minEdge=options.minSharedEdge??.6;
+  if(!Number.isFinite(gap)||gap<0||gap>.6||!Number.isFinite(minEdge)||minEdge<=0)throw Error('Invalid design tolerance');
+  const issues=[],add=(code,ids,detail,severity='warning')=>issues.push({code,ids,detail,severity});
+  const shared=(a,b)=>{const [x,y,w,d]=a.clearBounds,[X,Y,W,D]=b.clearBounds;
+   return ((Math.abs(x+w-X)<=gap||Math.abs(X+W-x)<=gap)&&Math.min(y+d,Y+D)-Math.max(y,Y)>=minEdge)||
+    ((Math.abs(y+d-Y)<=gap||Math.abs(Y+D-y)<=gap)&&Math.min(x+w,X+W)-Math.max(x,X)>=minEdge);
+  };
+  const roomMap=new Map(rooms.map(r=>[r.id,r])),walls=new Map((plan.walls||[]).map(w=>[w.id,w]));
+  const openings=(plan.openings||[]).flatMap(o=>{
+   const w=walls.get(o.host);if(!w||!Array.isArray(w.a)||!Array.isArray(w.b)||!Number.isFinite(o.offset)||!Number.isFinite(o.width)||o.width<=0)return [];
+   const dx=w.b[0]-w.a[0],dy=w.b[1]-w.a[1],l=Math.hypot(dx,dy);if(!Number.isFinite(l)||l<=EPS||o.offset-o.width/2< -EPS||o.offset+o.width/2>l+EPS)return [];
+   return [{o,w,x:w.a[0]+dx*o.offset/l,y:w.a[1]+dy*o.offset/l,half:(w.thickness||.15)/2+.025,h:Math.abs(dy)<EPS,v:Math.abs(dx)<EPS}];
+  });
+  const touches=(r,a)=>{
+   const [x,y,w,d]=r.clearBounds;
+   return a.h&&a.x>=x-EPS&&a.x<=x+w+EPS&&(Math.abs(a.y-y)<=a.half||Math.abs(a.y-y-d)<=a.half)||
+   a.v&&a.y>=y-EPS&&a.y<=y+d+EPS&&(Math.abs(a.x-x)<=a.half||Math.abs(a.x-x-w)<=a.half);
+  };
+  const access=new Map(rooms.map(r=>[r.id,[]]));
+  for(const a of openings.filter(x=>x.o.kind==='swing-door'))for(const r of rooms.filter(r=>touches(r,a)))access.get(r.id).push(a);
+  const wet=rooms.filter(r=>['bathroom','kitchen','laundry'].includes(r.kind)||['living','dining'].includes(r.kind)&&plan.blocks.some(b=>['sink','range'].includes(b.role)&&rect(b.envelope)&&inside(b.envelope,r.clearBounds)));
+  const wetLinks=[];for(let i=0;i<wet.length;i++)for(let j=i+1;j<wet.length;j++)if(shared(wet[i],wet[j]))wetLinks.push([wet[i].id,wet[j].id]);
+  if(wet.length>1)for(const r of wet)if(!wetLinks.some(l=>l.includes(r.id)))add('isolated-wet-room',[r.id],'Considerar agrupar instalaciones con otro núcleo húmedo.');
+  const suites=[];
+  for(const b of baths){
+   const linked=(plan.connections||[]).filter(c=>c.from===b.id||c.to===b.id);
+   const privateLinks=linked.filter(c=>c.private===true);
+   for(const c of privateLinks){const other=roomMap.get(c.from===b.id?c.to:c.from);
+    if(!other||other.kind!=='bedroom'||!access.get(b.id).some(a=>a.o.host===c.via&&touches(other,a)))add('unverified-suite',[b.id,other?.id],'Suite sin puerta directa verificada al dormitorio.','error');
+    else{ suites.push({bedroom:other.id,bathroom:b.id});if(area(b)>area(other))add('bath-larger-than-bedroom',[b.id,other.id],'Baño privado mayor que su dormitorio; revisar proporción.');}
+   }
+   if(!privateLinks.length&&beds.length&&area(b)>beds.map(area).sort((a,b)=>a-b)[Math.floor((beds.length-1)/2)])add('bath-larger-than-typical-bedroom',[b.id],'Baño común mayor que el dormitorio típico; revisar proporción.');
+   if(privateLinks.length&&linked.some(c=>c.private!==true))add('suite-shared-access',[b.id],'Baño privado con acceso común declarado.','error');
+   if(privateLinks.length&&access.get(b.id).some(a=>!privateLinks.some(c=>c.via===a.o.host)))add('suite-extra-door',[b.id],'Baño privado con otra puerta; revisar privacidad.','error');
+   if(!privateLinks.length&&linked.length&&linked.every(c=>roomMap.get(c.from===b.id?c.to:c.from)?.kind==='bedroom'))add('shared-bath-through-bedroom',[b.id],'Baño común accesible únicamente a través de dormitorios.','error');
+  }
+  const windowKinds=new Set(['framed-window','window']);
+  const exteriorWindow=r=>openings.some(a=>windowKinds.has(a.o.kind)&&touches(r,a)&&!rooms.some(s=>s.id!==r.id&&touches(s,a)));
+  const enclosed=rooms.filter(r=>!['circulation','courtyard','terrace','gallery'].includes(r.kind));
+  for(const r of enclosed){
+   if(!access.get(r.id).length)add('room-without-door',[r.id],'No se verifica puerta en el perímetro del ambiente.','error');
+   if(!exteriorWindow(r))add('room-without-exterior-window',[r.id],'Sin ventana exterior verificable; revisar iluminación/ventilación y excepciones permitidas.');
+  }
+  const groups=new Map();for(const r of beds){const [x,y,w,d]=r.clearBounds,k=[w,d].map(a=>a.toFixed(3)).join('x');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}
+  const tandem=[];for(const list of groups.values()){
+   const visited=new Set();for(const r of list){if(visited.has(r.id))continue;const cluster=[r];visited.add(r.id);
+    for(let i=0;i<cluster.length;i++)for(const s of list){const a=cluster[i].clearBounds,b=s.clearBounds;
+     if(!visited.has(s.id)&&shared(cluster[i],s)&&(Math.abs(a[0]-b[0])<EPS||Math.abs(a[1]-b[1])<EPS)){visited.add(s.id);cluster.push(s);}}
+    if(cluster.length>1)tandem.push(cluster.map(r=>r.id));
+   }
+  }
+  return {issues,metrics:{wetRooms:wet.length,wetLinks,isolatedWetRooms:wet.filter(r=>!wetLinks.some(l=>l.includes(r.id))).length,suites,tandem,enclosedRooms:enclosed.length,roomsWithDoor:enclosed.filter(r=>access.get(r.id).length).length,roomsWithExteriorWindow:enclosed.filter(exteriorWindow).length},limitations:['Shared edges approximate wet-core adjacency, not pipe routing.','Opening checks use host wall and rectangular boundaries; daylight, ventilation performance and building code not verified.','Tandem is a project-specific label for aligned repeated rooms.','Internal bathrooms, storage and similar rooms may have permitted mechanical ventilation or other exceptions.']};
+ }
+ return Object.freeze({audit,auditDesign});
 });
