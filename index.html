@@ -4713,7 +4713,65 @@ function closeDrawing(){
  finishStage(true);
 }
 function transformEntity(e,fn){const c=clone(e);if(c.type==='blockRef'){c.p=fn(c.p);return c;}if(c.a)c.a=fn(c.a);if(c.b)c.b=fn(c.b);if(c.c)c.c=fn(c.c);if(c.p)c.p=fn(c.p);if(c.pts)c.pts=c.pts.map(fn);if(Array.isArray(c.holes))c.holes=c.holes.map(loop=>Array.isArray(loop)?loop.map(fn):loop);if(c.wall2d)for(const key of ['guideA','guideB'])if(c.wall2d[key])c.wall2d[key]=fn(c.wall2d[key]);return c}
-function doTransform(t,p){const s=state.stage;if((t==='rotate'||t==='scale')&&cad2dCmdOpt.transformRef)return cadReferencePoint(p);if(!state.selected.length){let hitEntity=pick(p);if(hitEntity){state.selected=[hitEntity.id];updateProps();toast(`Selected ${hitEntity.type}. Click base point`)}else toast('Select an entity first');return}if(t==='move'||t==='copy'){if(!s.length){s.push(p);prompt();return}const delta=sub(p,s[0]);saveHistory();const moving=[];for(const id of [...state.selected]){const ix=state.entities.findIndex(e=>e.id===id);if(ix<0)continue;const original=state.entities[ix],lay=layerFor(original);if(lay.locked||!lay.visible||original.cadHidden)continue;const e=transformEntity(original,q=>add(q,delta));if(t==='copy')newEntity({...e,id:undefined});else{state.entities[ix]=e;if(e.type==='blockRef')moving.push({id:e.id,previous:clone(original.p)})}}if(t==='move')for(const item of moving){const ref=state.entities.find(e=>e.id===item.id);if(ref)relocateOpeningWithBlock(ref,item.previous)}if(t==='copy'&&cad2dCmdOpt.copyMulti){updateAll();prompt();schedule();return}if(t==='copy')state.selected=[];s.length=0;updateAll();log(t.toUpperCase());return}if(t==='mirror'){s.push(p);if(s.length<2){prompt();return}let a=s[0],b=s[1],v=sub(b,a),den=v.x*v.x+v.y*v.y||1;saveHistory();state.entities=state.entities.map(e=>state.selected.includes(e.id)?transformEntity(e,q=>{let z=sub(q,a),k=(z.x*v.x+z.y*v.y)/den,h=add(a,mul(v,k));return sub(mul(h,2),q)}):e);state.stage=[];updateAll();log('MIRROR');return}if(t==='scale'){
+function cadMirrorExact(entity,a,b){
+ const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+ if(!Number.isFinite(len)||len<=1e-9)throw Error("Invalid mirror axis");
+ const ux=dx/len,uy=dy/len,phi=Math.atan2(uy,ux);
+ const reflect=p=>{const x=p.x-a.x,y=p.y-a.y,k=2*(x*ux+y*uy);return { ...p,x:a.x+k*ux-x,y:a.y+k*uy-y,...(Number.isFinite(p.bulge)?{bulge:-p.bulge}:{})}};
+ const allowed=new Set(["point","line","polyline","rect","circle","arc","ellipse","text","hatch","blockRef","dimension"]);
+ if(!allowed.has(entity.type))throw Error("Unsupported mirror geometry: "+entity.type);
+ if(entity.xref||entity.wall2d||entity.autoOpeningRef!=null||entity.autoOpeningJambRef!=null||entity.assoc)throw Error("Linked geometry requires coordinated mirror");
+ if(entity.type==="text"&&(entity.textRadius||entity.textPath||entity.curvedText))throw Error("Curved text requires coordinated mirror");
+ if(entity.type==="hatch"&&(entity.dxfPattern||!["solid","single","cross",undefined].includes(entity.hatchStyle)))throw Error("Pattern mirror not supported");
+ if(entity.type==="dimension"&&!["aligned","angular","radius","diameter","leader",undefined].includes(entity.mode))throw Error("Projected dimension mirror not supported");
+ const out=JSON.parse(JSON.stringify(entity));
+ for(const key of ["a","b","c","p"])if(out[key])out[key]=reflect(out[key]);
+ if(Array.isArray(out.pts))out.pts=out.pts.map(reflect);
+ if(Array.isArray(out.holes))out.holes=out.holes.map(loop=>loop.map(reflect));
+ if(Array.isArray(out.bulges))out.bulges=out.bulges.map(v=>-v);
+ if(Number.isFinite(out.bulge))out.bulge=-out.bulge;
+ if(entity.type==="rect"&&Math.abs(Math.sin(2*phi))>1e-10){
+  out.type="polyline";out.closed=true;out.pts=[entity.a,{x:entity.b.x,y:entity.a.y},entity.b,{x:entity.a.x,y:entity.b.y}].map(reflect);delete out.a;delete out.b;
+ }
+ if(entity.type==="arc"){out.a0=2*phi-entity.a1;out.a1=2*phi-entity.a0;}
+ if(entity.type==="ellipse")out.rotation=2*phi-(Number(entity.rotation)||0);
+ if(entity.type==="text"){let angle=2*phi*180/Math.PI-(Number(entity.rotation)||0);angle=((angle+90)%180+180)%180-90;out.rotation=angle;}
+ if(entity.type==="hatch"&&entity.hatchStyle!=="solid")out.hatchAngle=2*phi*180/Math.PI-(Number(entity.hatchAngle)||0);
+ if(entity.type==="blockRef"){
+  if((entity.scaleX!==undefined&&Number(entity.scaleX)!==1)||(entity.scaleY!==undefined&&Number(entity.scaleY)!==1)||!(Number(entity.scale??1)>0))throw Error("Scaled imported block mirror not supported");
+  out.rotation=((2*phi*180/Math.PI-(Number(entity.rotation)||0)+180)%360+360)%360;
+  out.flipBlockX=!Boolean(entity.flipBlockX);
+ }
+ return out;
+}
+function cadMirrorPlan(entities,selected,blocks,layerFor,a,b,erase){
+ const ids=new Set(selected),chosen=entities.filter(e=>ids.has(e.id)&&!e.cadHidden&&layerFor(e).visible!==false&&!layerFor(e).locked&&!layerFor(e).frozen),chosenIds=new Set(chosen.map(e=>e.id));
+ if(!chosen.length)throw Error("No editable objects");
+ if(entities.some(e=>chosenIds.has(e.autoOpeningRef)||chosenIds.has(e.autoOpeningJambRef)||(erase&&(chosenIds.has(e.assoc?.a?.id)||chosenIds.has(e.assoc?.b?.id)))))throw Error("Linked walls, openings or dimensions require coordinated mirror");
+ return chosen.map(e=>{
+  if(e.type==="blockRef"){
+   const d=blocks?.[e.blockName];
+   if(!d||d.xref||!d.entities?.length||d.entities.some(p=>!["line","polyline","rect","circle","arc","ellipse","text"].includes(p.type)||p.textRadius||p.textPath||p.curvedText))throw Error("Unsupported or linked block definition");
+  }
+  return cadMirrorExact(e,a,b);
+ });
+}
+function doTransform(t,p){const s=state.stage;if((t==='rotate'||t==='scale')&&cad2dCmdOpt.transformRef)return cadReferencePoint(p);if(!state.selected.length){let hitEntity=pick(p);if(hitEntity){state.selected=[hitEntity.id];updateProps();toast(`Selected ${hitEntity.type}. Click base point`)}else toast('Select an entity first');return}if(t==='move'||t==='copy'){if(!s.length){s.push(p);prompt();return}const delta=sub(p,s[0]);saveHistory();const moving=[];for(const id of [...state.selected]){const ix=state.entities.findIndex(e=>e.id===id);if(ix<0)continue;const original=state.entities[ix],lay=layerFor(original);if(lay.locked||!lay.visible||original.cadHidden)continue;const e=transformEntity(original,q=>add(q,delta));if(t==='copy')newEntity({...e,id:undefined});else{state.entities[ix]=e;if(e.type==='blockRef')moving.push({id:e.id,previous:clone(original.p)})}}if(t==='move')for(const item of moving){const ref=state.entities.find(e=>e.id===item.id);if(ref)relocateOpeningWithBlock(ref,item.previous)}if(t==='copy'&&cad2dCmdOpt.copyMulti){updateAll();prompt();schedule();return}if(t==='copy')state.selected=[];s.length=0;updateAll();log(t.toUpperCase());return}if(t==='mirror'){
+ if(!s.length){s.push(p);prompt();return}
+ if(Math.hypot(p.x-s[0].x,p.y-s[0].y)<=1e-9)return toast('MIRROR: choose two distinct axis points');
+ const a=s[0],b=p;
+ const answer=window.prompt('Erase source objects? / ¿Borrar originales? [Yes/No · Sí/No]','No');
+ if(answer===null){state.stage=[];setTool('select');updateAll();return}
+ const opt=answer.trim().toLowerCase();
+ if(!['','n','no','y','yes','s','si','sí'].includes(opt))return toast('MIRROR: answer Yes or No / Sí o No');
+ const erase=['y','yes','s','si','sí'].includes(opt);
+ let reflected;
+ try{reflected=cadMirrorPlan(state.entities,state.selected,state.blocks,layerFor,a,b,erase)}catch(err){state.stage=[];setTool('select');updateAll();return toast('MIRROR: '+err.message)}
+ saveHistory();
+ if(erase){const map=new Map(reflected.map(e=>[e.id,e]));state.entities=state.entities.map(e=>map.get(e.id)||e)}
+ else{for(const e of reflected)e.id=state.nextId++;state.entities.push(...reflected)}
+ state.selected=reflected.map(e=>e.id);state.stage=[];setTool('select');updateAll();queueLocalBackup();log('MIRROR');return
+}if(t==='scale'){
   if(!s.length){
    s.push(P(p.x,p.y));state.scaleReference=BlacklineScaleMath.referenceRadius(
     state.entities.filter(e=>state.selected.includes(e.id)&&layerFor(e).visible&&!layerFor(e).locked),p,boundsEntity);
