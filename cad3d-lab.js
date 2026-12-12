@@ -11090,7 +11090,15 @@ function cad3dSolidTriangles(r){
  else if(['cylinder','cone'].includes(r.type)){g=new T.CylinderGeometry(r.type==='cone'?0:r.radius,r.radius,r.h,32);g.rotateX(Math.PI/2);g.translate(0,0,r.h/2);}
  else if(r.type==='profile2d'&&r.profileClosed&&r.extrudedHeight>0&&cad3dProfileSimple(r.profilePoints)){
   var p=r.profilePoints,shape=new T.Shape();shape.moveTo(p[0][0],p[0][1]);p.slice(1).forEach(v=>shape.lineTo(v[0],v[1]));shape.closePath();g=new T.ExtrudeGeometry(shape,{depth:r.extrudedHeight,steps:1,bevelEnabled:false});
- }else if(r.type==='boolean'&&Array.isArray(r.triangles)&&r.triangles.length){g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(r.triangles,3));}
+ }else if(r.type==='boolean'&&Array.isArray(r.triangles)&&r.triangles.length){
+  // Keep stored solid coordinates at double precision for modeling, not display precision.
+  var raw=r.triangles,origin=[r.x??0,r.y??0,r.z??0],angle=(r.rot??0)*Math.PI/180;
+  if(raw.length%9||raw.length>120000||!raw.every(Number.isFinite)||!origin.every(Number.isFinite)||!Number.isFinite(angle))throw Error('Malla inválida');
+  var co=Math.cos(angle),si=Math.sin(angle),precise=[];
+  for(var j=0;j<raw.length;j+=3){var px=raw[j],py=raw[j+1];precise.push(origin[0]+px*co-py*si,origin[1]+px*si+py*co,origin[2]+raw[j+2]);}
+  if(!precise.every(Number.isFinite))throw Error('Coordenadas de sólido fuera de rango');
+  return precise;
+ }
  else throw Error('Sólidos compatibles: BOX, SPHERE, CYLINDER, CONE, perfil extrudado y malla resultante. Muros y losas conservan sus propias herramientas.');
  try{
   var m=new T.Matrix4().makeRotationZ((r.rot||0)*Math.PI/180);m.setPosition(r.x||0,r.y||0,r.z||0);
@@ -11106,10 +11114,14 @@ function cad3dSolidBounds(t){
  return {min,max};
 }
 function cad3dMakeSolid(t,source,name){
+ if(!Array.isArray(t)||!t.length||t.length%9||t.length>120000||!t.every(Number.isFinite))throw Error('El resultado no contiene geometría válida');
  var v=Math.abs(cad3dSolidKernel().volume(t));
- if(!t.length||t.length%9||t.length>120000||!t.every(Number.isFinite)||v<1e-9)throw Error('El resultado no contiene volumen válido');
- var b=cad3dSolidBounds(t),x=(b.min[0]+b.max[0])/2,y=(b.min[1]+b.max[1])/2,z=b.min[2];
- return {type:'boolean',name,layerId:source.layerId||'0',x,y,z,rot:0,w:Math.max(.01,b.max[0]-b.min[0]),d:Math.max(.01,b.max[1]-b.min[1]),h:Math.max(.01,b.max[2]-z),triangles:t.map((v,i)=>v-[x,y,z][i%3])};
+ if(!Number.isFinite(v)||v<1e-9)throw Error('El resultado no contiene volumen válido');
+ var b=cad3dSolidBounds(t),span=b.max.map((v,i)=>v-b.min[i]),x=b.min[0]+span[0]/2,y=b.min[1]+span[1]/2,z=b.min[2];
+ if(!span.every(v=>Number.isFinite(v)&&v>0)||![x,y,z].every(Number.isFinite))throw Error('Dimensiones del sólido fuera de rango');
+ var triangles=t.map((v,i)=>v-[x,y,z][i%3]);
+ if(!triangles.every(Number.isFinite))throw Error('Coordenadas del sólido fuera de rango');
+ return {type:'boolean',name,layerId:source.layerId||'0',x,y,z,rot:0,w:Math.max(.01,span[0]),d:Math.max(.01,span[1]),h:Math.max(.01,span[2]),triangles};
 }
 function cad3dCommitSolids(remove,results,message){
  cad3dHistoryStart();records=records.filter(r=>!remove.includes(r.id));
