@@ -454,5 +454,65 @@
     "note": "Anteproyecto, escala aproximada, no apto para ejecución / Concept only, approximate scale",
     "scaleReference": "approximate",
     "partial": false
+  },
+  {
+    "id": "trace-20261212-01",
+    "name": "Vivienda lineal · 2 dormitorios",
+    "en": "Linear two-bedroom house · revised CAD",
+    "cat": "house",
+    "scheme": "Lineal",
+    "dorms": 2,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261212-01.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261212-01.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261212-01.svg"
+    },
+    "credit": "Redibujo CAD Blackline · imagen de referencia aportada / Blackline CAD redraw · supplied reference image",
+    "license": "Redibujo interpretativo de imagen aportada · derechos originales no verificados / Interpretive redraw of supplied image · underlying rights unverified",
+    "note": "Revisión 02 · escala estimada · cotas en metros · no apto para ejecución / Revision 02 · estimated scale · dimensions in metres · concept only",
+    "scaleReference": "approximate",
+    "partial": false
+  },
+  {
+    "id": "trace-20261212-02",
+    "name": "Vivienda · 3 dormitorios y terraza",
+    "en": "Three-bedroom house with terrace · revised CAD",
+    "cat": "house",
+    "scheme": "Lineal",
+    "dorms": 3,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261212-02.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261212-02.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261212-02.svg"
+    },
+    "credit": "Redibujo CAD Blackline · imagen de referencia aportada / Blackline CAD redraw · supplied reference image",
+    "license": "Redibujo interpretativo de imagen aportada · derechos originales no verificados / Interpretive redraw of supplied image · underlying rights unverified",
+    "note": "Revisión 02 · escala estimada · cotas en metros · no apto para ejecución / Revision 02 · estimated scale · dimensions in metres · concept only",
+    "scaleReference": "approximate",
+    "partial": false
+  },
+  {
+    "id": "trace-20261212-03",
+    "name": "Vivienda en L · 4 dormitorios y cochera doble",
+    "en": "L-shaped four-bedroom house with double garage · revised CAD",
+    "cat": "house",
+    "scheme": "En L",
+    "dorms": 4,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261212-03.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261212-03.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261212-03.svg"
+    },
+    "credit": "Redibujo CAD Blackline · imagen de referencia aportada / Blackline CAD redraw · supplied reference image",
+    "license": "Redibujo interpretativo de imagen aportada · derechos originales no verificados / Interpretive redraw of supplied image · underlying rights unverified",
+    "note": "Revisión 02 · escala estimada · cotas en metros · no apto para ejecución / Revision 02 · estimated scale · dimensions in metres · concept only",
+    "scaleReference": "approximate",
+    "partial": false
   }
 ]
