@@ -1,0 +1,11 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");const vm=require("node:vm");
+const src=fs.readFileSync(require("node:path").join(__dirname,"../search/search.js"),"utf8");
+const start=src.indexOf("function suiteIntent("),end=src.indexOf("const suiteProducts=",start);assert.ok(start>=0&&end>start);
+const f=vm.runInNewContext(src.slice(start,end)+";suiteIntent");
+for(const [query,expected] of [["BLOQUES DE AUTOCAD FREE","blocks"],["free CAD blocks","blocks"],["bloques de puertas 2D","blocks"],["plantas de arquitectura","plans"],["Farnsworth floor plan","plans"],["DWG to DXF","convert"],["convertir PDF a JPG","convert"],["descargar CAD2D3D","portal"],["CAD 2D online","workspace"],["Blackline Search","search"],["fotogrametría","reality"],["Mozart",null],["plantas medicinales",null],["building blocks of life",null],["que es la arquitectura",null],["bloques de piedra antiguos",null]])assert.equal(f(query),expected,query);
+assert.ok(src.includes("rows=mergeResults(local,featured,remote,direct)"));
+assert.ok(src.includes("r.suite?100:r.entity?10:0"));
+assert.ok(src.includes("if(r.suite)continue"));
+console.log("suite search regression passed");
