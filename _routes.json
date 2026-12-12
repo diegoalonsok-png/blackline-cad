@@ -11,7 +11,8 @@
     "/assets/render-ai/v1/*",
     "/blocks/polyhaven",
     "/search/api",
-    "/search/quantum-api"
+    "/search/quantum-api",
+    "/search/health"
   ],
   "exclude": []
 }
