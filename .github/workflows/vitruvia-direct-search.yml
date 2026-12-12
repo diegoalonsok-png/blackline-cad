@@ -17,4 +17,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check search/search.js && node --test tests/vitruvia-direct-search.test.mjs
+      - run: node --check search/search.js && node --check search/documentary-discovery.js && node --test tests/vitruvia-direct-search.test.mjs tests/blackline-documentary-gallery.test.mjs
