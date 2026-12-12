@@ -2392,7 +2392,7 @@ $('filename')?.addEventListener('click',cadRenameDrawing);
 function updateAll(){cadHistoryBytes();cadDrawEpoch++;cadSetDrawingName(state.file);renderBlockLibrary();renderLayers();renderDimStyles();updateProps();updateStats();prompt();schedule();queueLocalBackup()}
 function cadDisplayPrecision(){return state.unit==='m'?Math.min(2,state.precision):state.precision}
 function units(v){return Number(v).toFixed(cadDisplayPrecision())}function screen(p){return P(state.view.ox+p.x*state.view.scale,state.view.oy-p.y*state.view.scale)}function world(p){return P((p.x-state.view.ox)/state.view.scale,(state.view.oy-p.y)/state.view.scale)}
-function resize(){dpr=Math.min(devicePixelRatio||1,2);const r=wrap.getBoundingClientRect();const prev=state._size||P(r.width,r.height);if(!state._size){state.view.ox=r.width/2;state.view.oy=r.height/2}else{state.view.ox+=(r.width-prev.x)/2;state.view.oy+=(r.height-prev.y)/2}state._size=P(r.width,r.height);const pw=Math.max(1,Math.floor(r.width*dpr)),ph=Math.max(1,Math.floor(r.height*dpr));if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;schedule()}
+function resize(){dpr=Math.min(devicePixelRatio||1,2);const r=canvas.getBoundingClientRect();const prev=state._size||P(r.width,r.height);if(!state._size){state.view.ox=r.width/2;state.view.oy=r.height/2}else{state.view.ox+=(r.width-prev.x)/2;state.view.oy+=(r.height-prev.y)/2}state._size=P(r.width,r.height);const pw=Math.max(1,Math.floor(r.width*dpr)),ph=Math.max(1,Math.floor(r.height*dpr));if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;schedule()}
 var cadIdleFrame=null,cadIdleFrameValid=false,cadPointerIndex=null,cadPointerQueryActive=false;
 function schedule(pointerOnly=false){if(pointerOnly!==true){cadIdleFrameValid=false;cadPointerIndex=null;}if(!drawPending){drawPending=true;requestAnimationFrame(draw)}}
 /* Viewport culling keeps offscreen CAD entities out of the rendering loop. */
@@ -4283,7 +4283,7 @@ function cadZoomPrevious(){
 }
 function cadZoomFactor(value){
  const f=Number(value);if(!Number.isFinite(f)||f<=0)return toast('ZOOM: factor inválido');
- cadRememberView();const at=P(wrap.clientWidth/2,wrap.clientHeight/2);
+ cadRememberView();const at=P(canvas.clientWidth/2,canvas.clientHeight/2);
  const center=world(at);const scale=Math.min(150000,Math.max(.0001,state.view.scale*f));
  state.view.scale=scale;state.view.ox=at.x-center.x*scale;state.view.oy=at.y+center.y*scale;
  cadZoomOptionPending=false;state.tool='select';state.stage=[];prompt();schedule();
@@ -7189,7 +7189,7 @@ function drawZoomWindow(a,b){
  ctx.strokeStyle=crossing?'#39df8a':'#6cb1ff';ctx.lineWidth=1.4;
  ctx.setLineDash(crossing?[6,4]:[]);ctx.fillRect(x,y,width,height);ctx.strokeRect(x,y,width,height);ctx.restore();
 }
-function zoomExtents(entities){cadRememberView();const b=getBounds(Array.isArray(entities)?entities:undefined),w=wrap.clientWidth,h=wrap.clientHeight,dx=Math.max(1e-5,b.maxX-b.minX),dy=Math.max(1e-5,b.maxY-b.minY);state.view.scale=Math.min(w*.8/dx,h*.8/dy);state.view.ox=w/2-(b.minX+b.maxX)/2*state.view.scale;state.view.oy=h/2+(b.minY+b.maxY)/2*state.view.scale;schedule()}
+function zoomExtents(entities){cadRememberView();const b=getBounds(Array.isArray(entities)?entities:undefined),w=canvas.clientWidth,h=canvas.clientHeight,dx=Math.max(1e-5,b.maxX-b.minX),dy=Math.max(1e-5,b.maxY-b.minY);state.view.scale=Math.min(w*.8/dx,h*.8/dy);state.view.ox=w/2-(b.minX+b.maxX)/2*state.view.scale;state.view.oy=h/2+(b.minY+b.maxY)/2*state.view.scale;schedule()}
 function toggle(prop,id){
  state[prop]=!state[prop];$(id).classList.toggle('on',state[prop]);$(id).setAttribute('aria-pressed',String(state[prop]));
  if(prop==='orthoOn'&&state.orthoOn&&state.polarOn){state.polarOn=false;const polar=$('polarToggle');polar.classList.remove('on');polar.setAttribute('aria-pressed','false');polar.title='Rastreo polar '+state.polarAngle+'° · inactivo (F10)';}
@@ -7464,7 +7464,7 @@ function convertUnits(to){if(!U[to]||state.unit===to)return;const ratio=U[state.
 $('units').onchange=e=>convertUnits(e.target.value);$('gridSpacing').onchange=e=>{const n=Number(e.target.value);if(n>0&&Number.isFinite(n)){state.grid=n;schedule()}else e.target.value=state.grid};$('precision').onchange=e=>state.precision=Number(e.target.value);$('lineWidth').onchange=e=>state.lineWidth=Math.max(0,Number.isFinite(Number(e.target.value))?Number(e.target.value):.25);
 $('newLayer').onclick=()=>{let name=window.prompt('Layer name:','NEW-LAYER');if(!name?.trim())return;saveHistory();const id='layer_'+Date.now();state.layers.push({id,name:name.trim(),color:'#b8cad6',visible:true,locked:false});state.layerId=id;updateAll()};$('cadLayerStatesBtn').onclick=cadLayerStatesDialog;$('removeLayer').onclick=()=>{if(state.layerId==='0'||state.layers.length<=1)return toast('Cannot delete base layer');if(state.entities.some(e=>e.layer===state.layerId)||Object.values(state.blocks).some(b=>(b.entities||[]).some(e=>e.layer===state.layerId)))return toast('Move or delete entities and block contents on this layer first');saveHistory();state.layers=state.layers.filter(l=>l.id!==state.layerId);state.layerId='0';updateAll()};$('deleteBtn').onclick=eraseSelected;$('duplicateBtn').onclick=duplicateSelected;$('gridToggle').onclick=()=>toggle('gridOn','gridToggle');$('snapToggle').onclick=()=>toggle('snapOn','snapToggle');$('orthoToggle').onclick=()=>toggle('orthoOn','orthoToggle');$('dynToggle').onclick=cadToggleDyn;$('dynToggle').classList.toggle('on',cadDynOn);$('dynToggle').setAttribute('aria-pressed',String(cadDynOn));$('polarToggle').onclick=()=>togglePolar();$('osnapToggle').onclick=()=>{toggle('osnapOn','osnapToggle');if(!state.osnapOn){otrkGuide=null;otrkAnchors=[]}};
 $('otrackToggle').onclick=toggleOtrack;
-$('otrackToggle').classList.toggle('on',otrkOn);$('otrackToggle').setAttribute('aria-pressed',String(otrkOn));$('measureBtn').onclick=()=>setTool('distance');$('zoomIn').onclick=()=>centerZoom(1.3,P(wrap.clientWidth/2,wrap.clientHeight/2));$('zoomOut').onclick=()=>centerZoom(1/1.3,P(wrap.clientWidth/2,wrap.clientHeight/2));$('zoomExtents').onclick=zoomExtents;$('panBtn').onclick=()=>setTool('pan');$('tabs').onclick=e=>{const t=e.target.closest('[data-tab]');if(!t)return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));buildRibbon(t.dataset.tab)};
+$('otrackToggle').classList.toggle('on',otrkOn);$('otrackToggle').setAttribute('aria-pressed',String(otrkOn));$('measureBtn').onclick=()=>setTool('distance');$('zoomIn').onclick=()=>centerZoom(1.3,P(canvas.clientWidth/2,canvas.clientHeight/2));$('zoomOut').onclick=()=>centerZoom(1/1.3,P(canvas.clientWidth/2,canvas.clientHeight/2));$('zoomExtents').onclick=zoomExtents;$('panBtn').onclick=()=>setTool('pan');$('tabs').onclick=e=>{const t=e.target.closest('[data-tab]');if(!t)return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));buildRibbon(t.dataset.tab)};
 function parseCoordinate(s){
  const rel=s.startsWith('@');if(rel)s=s.slice(1);
  const num='[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?';
@@ -7975,7 +7975,7 @@ function matchCadPropertiesAt(point){
 
 let cadZoomOptionPending=false;
 function cadZoomStep(direction){
- const at=P(wrap.clientWidth/2,wrap.clientHeight/2);
+ const at=P(canvas.clientWidth/2,canvas.clientHeight/2);
  const previous=state.view.scale;
  centerZoom(direction==='out'?0.8:1.25,at);
  cadZoomOptionPending=false;state.tool='select';state.stage=[];state.modifyCandidate=null;
@@ -13846,6 +13846,27 @@ function cadSectionToLayout(bb,title){
  cadLayouts[cadLayoutIdx].name=title.replace(/\s*=.*$/,'').slice(0,30)||cadLayouts[cadLayoutIdx].name;
  cadLayouts[cadLayoutIdx].state=collectLayoutState();cadLayoutsPersist();renderLayoutTabs();renderLayoutWorkspace();
  toast('Lámina «'+cadLayouts[cadLayoutIdx].name+'» creada con el corte a '+(sc==='fit'?'escala ajustada':'1:'+sc));
+}
+
+/* Experimental MDI: one live editor, independent document states, inactive preview. */
+if(new URLSearchParams(location.search).get('split-test')==='1'){
+ let second=null,split=false,switching=false,loading=0;
+ const originalLoad=loadDrawingFile;
+ loadDrawingFile=async function(...args){loading++;try{return await originalLoad(...args)}finally{loading--}};
+ const button=document.createElement('button');button.id='cadSplitScreen';button.type='button';button.textContent='Split Screen / Dividir pantalla';button.setAttribute('aria-pressed','false');
+ $('cadFloatingList').append(button);
+ const pane=document.createElement('div');pane.hidden=true;pane.style.cssText='position:absolute;right:0;top:0;bottom:0;width:50%;background:#15191e;border-left:2px solid #8294a4;z-index:2;overflow:hidden;cursor:pointer';
+ const preview=document.createElement('canvas');preview.style.cssText='width:100%;height:100%;object-fit:contain;pointer-events:none';
+ const label=document.createElement('button');label.type='button';label.style.cssText='position:absolute;top:6px;right:8px;padding:7px;background:#222c36;color:white;border:1px solid #8294a4;border-radius:4px';pane.append(preview,label);wrap.append(pane);
+ const initial=clone(collectLayoutState());
+ function safe(){return !switching&&!loading&&!cadSaveBusy&&!cadAutoSaveBusy&&!cadDwgOpenController&&!cadBlockEdit&&cadActiveSpace==='model'&&state.tool==='select'&&!state.stage.length&&!state.drag}
+ function capture(){draw();const image=document.createElement('canvas');image.width=canvas.width;image.height=canvas.height;image.getContext('2d').drawImage(canvas,0,0);return {state,ext:cadDrawingExt,handle:cadProjectSaveHandle,last:cadDwgLastSaved,layouts:clone(cadLayoutsSnapshot()),views:clone(cadViewHistory),sig:cad2dLastAutoSig,time:cad2dLastAutoTime,image}}
+ function fresh(){return {state:{dimStyles:{},activeDimStyle:'',blocks:{},entities:[],layers:cadDefaultDrawingLayers(),layerId:'0',layerStates:[],unit:state.unit,grid:state.grid,precision:state.precision,lineWidth:state.lineWidth,gridOn:true,snapOn:false,orthoOn:false,polarOn:false,polarAngle:45,osnapOn:true,tool:'select',stage:[],selected:[],history:[],future:[],nextId:1,view:{ox:0,oy:0,scale:43},mouse:{x:0,y:0},drag:null,hover:null,file:'Untitled Drawing 2',logs:[],measurement:null,modifyCandidate:null},ext:'dxf',handle:null,last:null,layouts:{index:0,list:[{name:'Layout 1',state:{...clone(initial),viewports:[],titleFields:{}}}]},views:[],sig:'',time:Date.now(),image:null}}
+ function restore(d){state=d.state;cadDrawingExt=d.ext;cadProjectSaveHandle=d.handle;cadDwgLastSaved=d.last;cadViewHistory.splice(0,cadViewHistory.length,...d.views);cad2dLastAutoSig=d.sig;cad2dLastAutoTime=d.time;cadLayoutsLoad(d.layouts);cadIdleFrameValid=false;resize();updateAll()}
+ function paint(){label.textContent=second.state.file+'.'+second.ext+' · Activate / Activar';if(second.image){preview.width=second.image.width;preview.height=second.image.height;preview.getContext('2d').drawImage(second.image,0,0)}else{preview.width=320;preview.height=240;const c=preview.getContext('2d');c.fillStyle='#15191e';c.fillRect(0,0,320,240);c.fillStyle='#aab6c0';c.font='14px sans-serif';c.fillText('New drawing / Nuevo dibujo',40,120)}}
+ pane.addEventListener('click',()=>{if(!split||!safe())return toast('Finish current command or file operation first.');switching=true;try{const old=capture();const target=second;restore(target);second=old;paint();canvas.focus()}finally{switching=false}});
+ button.addEventListener('click',()=>{if(!safe())return toast('Finish current command or file operation first.');if(!second)second=fresh();split=!split;button.setAttribute('aria-pressed',String(split));pane.hidden=!split;canvas.style.width=split?'50%':'';resize();if(split)paint();toast(split?'Split Screen · click second drawing to activate':'Single screen · second drawing retained in memory')});
+ window.addEventListener('beforeunload',ev=>{if(second&&second.state.entities.length){ev.preventDefault();ev.returnValue=''}});
 }
 window.BlacklineCAD3DBridge=Object.freeze({
  normalizeCommand:value=>cad2dNormalizeCommand(value),
