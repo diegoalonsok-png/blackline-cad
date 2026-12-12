@@ -1269,7 +1269,13 @@
  }
  function openWeb(term){leaveLiveRefs();stopHouseRefresh();classicMode=false;el?.querySelectorAll('.classic-links').forEach(n=>n.remove());houseMode=false;webMode=true;webItems=[];webStatus='';commandGallery=true;searchPage=0;selectionEpoch++;st.q=term;const bar=document.getElementById('cadArqInstructionBar')?.getBoundingClientRect();compactRect={x:bar?bar.left:40,y:bar?bar.bottom+8:80,w:Math.min(760,innerWidth-16),h:Math.min(690,innerHeight-16)};open();el.querySelector('input[type=search]').value=term;searchWeb(term)}
 
- window.CAD2D_BLOCK_BROWSER=Object.freeze({open:openBlockBrowser,openSearch,openWeb,openHouses,openClassics,openVisual,openRecovered,openOlimpiadas,openImported,roomQuery,showBathroomSheets,typology:arqTypology,close,refresh:paint});
+ // Share the approved owner-upload index with the room palette, not object blocks.
+ async function sharedUploadedRoomModels(category){
+  const re={bedroom:/\b(?:bedrooms?|dormitorios?|habitaciones?|suites?)\b/,bathroom:/\b(?:bathrooms?|banos?|toilettes?)\b/,kitchen:/\b(?:kitchens?|cocinas?)\b/}[category];
+  if(!re)return [];
+  return (await userCadIndex()).filter(x=>uploadedIsFloorPlan(x)&&re.test(ucNorm(x.category))&&!/\b(?:section|elevation|corte|alzado|detalle|detail)\b/.test(ucNorm(x.drawingType||x.drawing_type||x.name))).map(x=>({id:x.id,name:x.name||x.id,preview:new URL(x.preview,document.baseURI).href,dxf:new URL(x.dxf,document.baseURI).href,area:uploadedArea(x)}));
+ }
+ window.CAD2D_BLOCK_BROWSER=Object.freeze({open:openBlockBrowser,sharedUploadedRoomModels,openSearch,openWeb,openHouses,openClassics,openVisual,openRecovered,openOlimpiadas,openImported,roomQuery,showBathroomSheets,typology:arqTypology,close,refresh:paint});
  const EXT=window.CAD2D_EXTENSIONS;
  if(EXT?.commands){
   for(const key of termIndex.keys()){const command=key.toUpperCase();if(!EXT.commands[command])EXT.commands[command]=()=>openSearch(key)}
