@@ -49,12 +49,35 @@ $("localOnly").onchange=()=>{erase();$("status").textContent=$("localOnly").chec
 $("quantumMode").onchange=()=>{erase();$("status").textContent=$("quantumMode").checked?T("Modo Quantum solicitado · sin degradación automática"):T("Modo estándar");};
 function erase(){clearCode();epoch++;run?.abort();run=null;rows=[];report=null;answer=[];resetLearning();$("correction").replaceChildren();$("form").reset(); $("learn").checked=false;$("results").replaceChildren();$("research").replaceChildren();$("status").textContent="";document.body.classList.remove("has-results")}
 $("erase").onclick=()=>{erase();$("q").focus()};window.addEventListener("pagehide",erase);
+// Vitruvia-style direct MediaWiki retrieval, independent from the Cloudflare search API.
+async function encyclopediaSearch(q,language,signal){
+ const locale=language==="es"?"es":"en",url=new URL("https://"+locale+".wikipedia.org/w/api.php");
+ url.search=new URLSearchParams({action:"query",generator:"search",gsrsearch:q,gsrlimit:"8",prop:"extracts|info",exintro:"1",explaintext:"1",exlimit:"8",inprop:"url",format:"json",formatversion:"2",origin:"*"});
+ const ctrl=new AbortController(),stop=()=>ctrl.abort(),timer=setTimeout(stop,3800);
+ if(signal.aborted)stop();else signal.addEventListener("abort",stop,{once:true});
+ try{
+  const res=await fetch(url,{signal:ctrl.signal,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"});
+  if(!res.ok)throw Error("encyclopedia unavailable");
+  const data=await res.json();
+  return (Array.isArray(data.query?.pages)?data.query.pages:[]).sort((a,b)=>(a.index||0)-(b.index||0)).flatMap(x=>{
+   const u=clean(x.fullurl);return u&&u.hostname===locale+".wikipedia.org"&&x.title?[{url:u.href,title:String(x.title).slice(0,300),content:String(x.extract||"").replace(/\s+/g," ").slice(0,850),source:"Wikipedia",kind:"web"}]:[];
+  });
+ }finally{clearTimeout(timer);signal.removeEventListener("abort",stop)}
+}
+function mergeResults(...groups){
+ const found=new Map();
+ for(const r of groups.flat()){const u=clean(r.url);if(!u)continue;const key=u.hostname.replace(/^www\./,"")+u.pathname.replace(/\/$/,"")+u.search;
+  if(!found.has(key))found.set(key,r);
+ }
+ return [...found.values()].slice(0,60);
+}
+
 let answer=[],report=null;
 function showCounts(){
  if(!report)return;
  const {scope,ms}=report;
  const sources=new Set(rows.map(r=>new URL(r.url).hostname.replace(/^www\./,"")));
- const where=scope==="academic"?tr("Catalogs","Catálogos"):scope==="own-index"?tr("Site index","Índice de sitios"):"Web";
+ const where=scope==="academic"?tr("Catalogs","Catálogos"):scope==="own-index"?tr("Site index","Índice de sitios"):scope==="empty"?tr("Search","Búsqueda"):"Web";
  $("status").textContent=rows.length?
    where+" · "+rows.length+tr(" results"," resultados")+" · "+sources.size+tr(" sites"," sitios")+" · "+(ms/1000).toFixed(2)+" s":
    tr("No close matches. Try a shorter question.","Sin resultados cercanos. Probá una pregunta más corta.");
@@ -83,7 +106,7 @@ function render(research){
  for(const [i,r] of ordered.entries()){
   const card=el("article");card.className="result";
   const name=new URL(r.url).hostname.replace(/^www\./,"");
-  const info=el("small","["+(i+1)+"] "+name);
+  const info=el("small","["+(i+1)+"] "+name+(r.source?" · "+r.source:"")+(r.kind==="academic"?tr(" · catalog"," · catálogo"):""));
   card.append(info,link(r.url,r.title||name));
   if(r.content)card.append(el("p",r.local?T(r.content):r.content));
   if($("learn").checked){const b=el("button",T("Fuente útil"));b.onclick=()=>learnResult(r,ordered,b);card.append(b)}
@@ -109,21 +132,41 @@ $("form").addEventListener("submit",async e=>{
    $("status").textContent=rows.length?rows.length+T(" resultados · índice local"):T("Sin coincidencias en el índice local.");return;
   }
   if(local.length){rows=local;render(false)}
-  const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",
+  let direct=[],remote=[],serverOK=false,directOK=false;
+  const paint=()=>{
+   if(ticket!==epoch||ctrl.signal.aborted)return;
+   rows=mergeResults(remote,direct,local);
+   render(answer.length>0);
+   report={scope:rows.some(r=>!r.local&&r.kind!=="academic")?"web":remote.length?"academic":local.length?"own-index":"empty",ms:performance.now()-started};
+   showCounts();
+  };
+  const webJob=(async()=>{
+   const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",
     headers:{"Content-Type":"application/json"},signal:ctrl.signal,
     body:JSON.stringify({q,lang,category:"general",research:true,learn:$("learn").checked,...($("learn").checked?{weights:modelWeights}:{})})});
-  if(!res.ok)throw Error("unavailable");
-  const data=await res.json();if(ticket!==epoch)return;
-  activeAgent=data.agent;
-  const remote=data.results.slice(0,60).flatMap(r=>{
-   const u=clean(r.url);
-   return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),
-     ...($("learn").checked&&validVector(r.features)?{features:r.features}:{})}]:[];
+   if(!res.ok)throw Error("unavailable");
+   const data=await res.json();if(ticket!==epoch||ctrl.signal.aborted)return;
+   if(!Array.isArray(data.results))throw Error("format");
+   serverOK=true;activeAgent=data.agent;
+   remote=data.results.slice(0,60).flatMap(r=>{
+    const u=clean(r.url);
+    return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind,
+      ...($("learn").checked&&validVector(r.features)?{features:r.features}:{})}]:[];
+   });
+   answer=(Array.isArray(data.answer)?data.answer:[]).flatMap(a=>{const u=clean(a?.url);return u&&typeof a.text==="string"&&remote.some(r=>r.url===u.href&&r.content.includes(a.text))?[{url:u.href,text:a.text}]:[]}).slice(0,2);
+   paint();
+  })();
+  const wikiJob=quantum?Promise.resolve():encyclopediaSearch(q,lang,ctrl.signal).then(results=>{
+   if(ticket!==epoch||ctrl.signal.aborted)return;
+   directOK=true;direct=results;paint();
   });
-  rows=[...new Map(remote.concat(local).map(r=>[r.url,r])).values()];
-  answer=(data.answer||[]).filter(a=>typeof a.text==="string"&&a.text&&rows.some(r=>r.url===a.url&&r.content.includes(a.text))).slice(0,2);
-  report={scope:remote.length?data.scope:"own-index",ms:performance.now()-started};
-  render(true);showCounts();if(rows.length<3)showCorrection(q);
+  await Promise.allSettled([webJob,wikiJob]);
+  if(ticket!==epoch)return;
+  if(!serverOK&&!directOK&&!rows.length)throw Error("sources unavailable");
+  if(rows.length){report={scope:rows.some(r=>!r.local&&r.kind!=="academic")?"web":remote.length?"academic":"own-index",ms:performance.now()-started};showCounts();
+   if(!serverOK&&!quantum)$("status").textContent+=tr(" · web server unavailable; direct sources retained"," · servidor web no disponible; fuentes directas conservadas");
+  }else if(serverOK||directOK){report={scope:"empty",ms:performance.now()-started};showCounts();}
+  if(rows.length<3)showCorrection(q);
  }catch(err){
   if(ticket!==epoch)return;
   if(quantum){$("status").textContent=T("Conexión Quantum no disponible o no verificada. No se envió la consulta por el modo estándar.");return}
