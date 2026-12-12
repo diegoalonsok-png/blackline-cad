@@ -464,16 +464,20 @@
     "dorms": 2,
     "kind": "cad",
     "drawing": "floor",
-    "preview": "/assets/plans-vectorized/v1/trace-20261212-01.svg",
+    "preview": "/assets/plans-vectorized/v1/trace-20261212-01.png",
     "files": {
       "DXF": "/assets/plans-vectorized/v1/trace-20261212-01.dxf",
-      "SVG": "/assets/plans-vectorized/v1/trace-20261212-01.svg"
+      "SVG": "/assets/plans-vectorized/v1/trace-20261212-01.svg",
+      "PNG": "/assets/plans-vectorized/v1/trace-20261212-01.png",
+      "PDF": "/assets/plans-vectorized/v1/trace-20261212-01-1-100.pdf"
     },
     "credit": "Redibujo CAD Blackline · imagen de referencia aportada / Blackline CAD redraw · supplied reference image",
     "license": "Redibujo interpretativo de imagen aportada · derechos originales no verificados / Interpretive redraw of supplied image · underlying rights unverified",
-    "note": "Revisión 02 · escala estimada · cotas en metros · no apto para ejecución / Revision 02 · estimated scale · dimensions in metres · concept only",
+    "note": "Revisión 08 · escala estimada · cotas en metros · no apto para ejecución / Revision 08 · estimated scale · dimensions in metres · concept only",
     "scaleReference": "approximate",
-    "partial": false
+    "partial": false,
+    "darkPreview": "/assets/plans-vectorized/v1/trace-20261212-01-dark.png",
+    "revision": 8
   },
   {
     "id": "trace-20261212-02",
@@ -484,16 +488,20 @@
     "dorms": 3,
     "kind": "cad",
     "drawing": "floor",
-    "preview": "/assets/plans-vectorized/v1/trace-20261212-02.svg",
+    "preview": "/assets/plans-vectorized/v1/trace-20261212-02.png",
     "files": {
       "DXF": "/assets/plans-vectorized/v1/trace-20261212-02.dxf",
-      "SVG": "/assets/plans-vectorized/v1/trace-20261212-02.svg"
+      "SVG": "/assets/plans-vectorized/v1/trace-20261212-02.svg",
+      "PNG": "/assets/plans-vectorized/v1/trace-20261212-02.png",
+      "PDF": "/assets/plans-vectorized/v1/trace-20261212-02-1-100.pdf"
     },
     "credit": "Redibujo CAD Blackline · imagen de referencia aportada / Blackline CAD redraw · supplied reference image",
     "license": "Redibujo interpretativo de imagen aportada · derechos originales no verificados / Interpretive redraw of supplied image · underlying rights unverified",
-    "note": "Revisión 02 · escala estimada · cotas en metros · no apto para ejecución / Revision 02 · estimated scale · dimensions in metres · concept only",
+    "note": "Revisión 08 · escala estimada · cotas en metros · no apto para ejecución / Revision 08 · estimated scale · dimensions in metres · concept only",
     "scaleReference": "approximate",
-    "partial": false
+    "partial": false,
+    "darkPreview": "/assets/plans-vectorized/v1/trace-20261212-02-dark.png",
+    "revision": 8
   },
   {
     "id": "trace-20261212-03",
@@ -504,15 +512,19 @@
     "dorms": 4,
     "kind": "cad",
     "drawing": "floor",
-    "preview": "/assets/plans-vectorized/v1/trace-20261212-03.svg",
+    "preview": "/assets/plans-vectorized/v1/trace-20261212-03.png",
     "files": {
       "DXF": "/assets/plans-vectorized/v1/trace-20261212-03.dxf",
-      "SVG": "/assets/plans-vectorized/v1/trace-20261212-03.svg"
+      "SVG": "/assets/plans-vectorized/v1/trace-20261212-03.svg",
+      "PNG": "/assets/plans-vectorized/v1/trace-20261212-03.png",
+      "PDF": "/assets/plans-vectorized/v1/trace-20261212-03-1-100.pdf"
     },
     "credit": "Redibujo CAD Blackline · imagen de referencia aportada / Blackline CAD redraw · supplied reference image",
     "license": "Redibujo interpretativo de imagen aportada · derechos originales no verificados / Interpretive redraw of supplied image · underlying rights unverified",
-    "note": "Revisión 02 · escala estimada · cotas en metros · no apto para ejecución / Revision 02 · estimated scale · dimensions in metres · concept only",
+    "note": "Revisión 08 · escala estimada · cotas en metros · no apto para ejecución / Revision 08 · estimated scale · dimensions in metres · concept only",
     "scaleReference": "approximate",
-    "partial": false
+    "partial": false,
+    "darkPreview": "/assets/plans-vectorized/v1/trace-20261212-03-dark.png",
+    "revision": 8
   }
 ]
