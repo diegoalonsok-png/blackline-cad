@@ -1374,7 +1374,7 @@ ribbonTabs.output.push(['PROJECT','open','dxf','pdf','purge']);
 toolDefs.exportmenu=['Exportar','save'];
 ribbonTabs.home.push(['EXPORT','dxf','exportmenu']);
 ribbonTabs.output.push(['EXPORTAR','dxf','exportmenu']);
-function cadDefaultDrawingLayers(){return [{"id":"0","name":"0","color":"#e5e7eb","visible":true,"locked":false},{"id":"walls","name":"WALLS","color":"#ff3333","visible":true,"locked":false,"width":0.3},{"id":"openings","name":"OPENINGS","color":"#e0ba83","visible":true,"locked":false,"width":0.05},{"id":"dimensions","name":"DIMENSIONS","color":"#92c697","visible":true,"locked":false,"width":0},{"id":"text","name":"TEXT","color":"#d7d3e8","visible":true,"locked":false},{"id":"doors","name":"DOORS","color":"#e0ba83","width":0.05,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"windows","name":"WINDOWS","color":"#83c6e4","width":0.05,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"furniture","name":"FURNITURE","color":"#d0c7aa","width":0.18,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"fixtures","name":"FIXTURES","color":"#b8d5e8","width":0.18,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"kitchen","name":"KITCHEN","color":"#c0b1d7","width":0.18,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"equipment","name":"EQUIPMENT","color":"#a5bec5","width":0.18,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"hatches","name":"HATCHES","color":"#a4a4a4","width":0.09,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"floor","name":"FLOOR","color":"#9aaeb6","width":0.13,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"structure","name":"STRUCTURE","color":"#e19c91","width":0.35,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"stairs","name":"STAIRS","color":"#d3b78e","width":0.18,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"electrical","name":"ELECTRICAL","color":"#eacb76","width":0.13,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"plumbing","name":"PLUMBING","color":"#7cb7d2","width":0.13,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"landscape","name":"LANDSCAPE","color":"#8dbb87","width":0.13,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"vehicles","name":"VEHICLES","color":"#aab7c5","width":0.13,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"axes","name":"AXES","color":"#9ba9c0","width":0.13,"visible":true,"locked":false,"linetype":"CONTINUOUS"}]}
+function cadDefaultDrawingLayers(){return [{"id":"0","name":"0","color":"#e5e7eb","visible":true,"locked":false},{"id":"walls","name":"WALLS","color":"#ff3333","visible":true,"locked":false,"width":0.3},{"id":"openings","name":"OPENINGS","color":"#e0ba83","visible":true,"locked":false,"width":0.05},{"id":"dimensions","name":"DIMENSIONS","color":"#92c697","visible":true,"locked":false,"width":0},{"id":"text","name":"TEXT","color":"#d7d3e8","visible":true,"locked":false},{"id":"doors","name":"DOORS","color":"#e0ba83","width":0.05,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"windows","name":"WINDOWS","color":"#83c6e4","width":0.05,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"furniture","name":"FURNITURE","color":"#d0c7aa","width":0.18,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"fixtures","name":"FIXTURES","color":"#8ae3df","width":0.15,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"kitchen","name":"KITCHEN","color":"#c0b1d7","width":0.18,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"equipment","name":"EQUIPMENT","color":"#a5bec5","width":0.18,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"hatches","name":"HATCHES","color":"#a4a4a4","width":0.09,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"floor","name":"FLOOR","color":"#9aaeb6","width":0.13,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"structure","name":"STRUCTURE","color":"#e19c91","width":0.35,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"stairs","name":"STAIRS","color":"#d3b78e","width":0.18,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"electrical","name":"ELECTRICAL","color":"#eacb76","width":0.13,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"plumbing","name":"PLUMBING","color":"#7cb7d2","width":0.13,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"landscape","name":"LANDSCAPE","color":"#8dbb87","width":0.13,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"vehicles","name":"VEHICLES","color":"#aab7c5","width":0.13,"visible":true,"locked":false,"linetype":"CONTINUOUS"},{"id":"axes","name":"AXES","color":"#9ba9c0","width":0.13,"visible":true,"locked":false,"linetype":"CONTINUOUS"}]}
 let state={dimStyles:{},activeDimStyle:'',blocks:{},entities:[],layers:cadDefaultDrawingLayers(),layerId:'0',unit:'m',grid:1,precision:2,lineWidth:.30,gridOn:true,snapOn:false,orthoOn:false,polarOn:false,polarAngle:45,osnapOn:true,tool:'select',stage:[],selected:[],history:[],future:[],nextId:1,view:{ox:0,oy:0,scale:43},mouse:{x:0,y:0},drag:null,hover:null,file:'Untitled Drawing',logs:[],measurement:null,modifyCandidate:null};
 let cadDynOn=false;try{cadDynOn=localStorage.getItem('cad2d-dyn')==='true'}catch(e){}
  function cadSetDyn(value){
@@ -2996,15 +2996,24 @@ function blockInstanceGeometry(definition,ref){
   if(!(Number.isFinite(t)&&t>0&&t<w*.2&&Number.isFinite(d)&&d>0&&d<w*.6))return null;
   const rect=(x0,y0,x1,y1)=>({...base,type:'rect',a:P2(x0,y0),b:P2(x1,y1)});
   const line=(x0,y0,x1,y1)=>({...base,type:'line',a:P2(x0,y0),b:P2(x1,y1)});
-  const jambs=[rect(0,-d/2,t,d/2),rect(w-t,-d/2,w,d/2)];
+  const jambs=[rect(0,-d/2,t,d/2),rect(w-t,-d/2,w,d/2)].map(e=>({...e,width:.09}));
   if(kind==='window'&&(ref.params.vano??param.defaults.vano)){
    // Vano / hueco: corta el muro y deja solo las dos líneas de jamba.
    return [line(0,-d/2,0,d/2),line(w,-d/2,w,d/2)];
   }
   if(kind==='window'){
+   if(ref.params.sliding??param.defaults.sliding){
+    const f=Math.min(d*.45,t*.55),rail=d*.20,hh=Math.min(d*.14,t*.48),overlap=Math.min(t,w*.06),mid=w/2;
+    const frame=(...args)=>({...rect(...args),width:.09}),profile=(...args)=>({...line(...args),width:.09}),glass=(...args)=>({...line(...args),width:0});
+    const lines=[frame(0,-d/2,w,d/2),frame(t,-d/2+f,w-t,d/2-f),...jambs,profile(t,0,w-t,0)];
+    for(const [l,r,y] of [[t,mid+overlap/2,-rail],[mid-overlap/2,w-t,rail]]){
+     const stile=Math.min(t*.8,(r-l)*.16);lines.push(frame(l,y-hh,r,y+hh),profile(l+stile,y-hh,l+stile,y+hh),profile(r-stile,y-hh,r-stile,y+hh),glass(l+stile,y,r-stile,y));
+    }
+    return lines;
+   }
    // Keep jamb sizes fixed while stretching the glazing length.
    const lines=[...jambs,line(t,-d/2,w-t,-d/2),line(t,d/2,w-t,d/2),
-    line(t,-t*.28,w-t,-t*.28),line(t,t*.28,w-t,t*.28)];
+    {...line(t,-t*.28,w-t,-t*.28),width:0},{...line(t,t*.28,w-t,t*.28),width:0}];
    if(ref.params.mullion)lines.push(rect(w/2-t/2,-d/2,w/2+t/2,d/2));
    return lines;
   }
@@ -3397,7 +3406,7 @@ function blockChildren(ref,keepAttDefs=false){
  if(!definition||!Array.isArray(definition.entities))return [];
  const origin=ref.p||P(0,0),scale=Number(ref.scale)||1,angle=Number(ref.rotation)||0;
  const sxy=Number.isFinite(Number(ref.scaleX))&&Number.isFinite(Number(ref.scaleY))?{x:scale*Number(ref.scaleX),y:scale*Number(ref.scaleY)}:null;
- return blockInsertionEntities({...definition,entities:cadMirrorGenericBlockGeometry(cadOpeningMirrorGeometry(blockInstanceGeometry(definition,ref),ref),ref)},origin,scale,angle,sxy).map(e=>({...e,...(ref.color&&!e.color?{color:ref.color}:{}),layer:definition.libraryLayer0?'0':(ref.xref||definition.preserveLayers)&&e.layer?e.layer:ref.layer,...(definition.libraryLayer0?{color:'#ffffff'}:{}),width:e.type==='hatch'?(e.width??.05):(ref.lineweight??e.width)})).flatMap(e=>{
+ return blockInsertionEntities({...definition,entities:cadMirrorGenericBlockGeometry(cadOpeningMirrorGeometry(blockInstanceGeometry(definition,ref),ref),ref)},origin,scale,angle,sxy).map(e=>({...e,...(ref.color&&!e.color?{color:ref.color}:{}),layer:definition.libraryLayer0?'0':(ref.xref||definition.preserveLayers)&&e.layer?e.layer:ref.layer,...(definition.libraryLayer0?{color:'#ffffff'}:{}),width:e.type==='hatch'?(e.width??.05):((definition.studioOpening||definition.parametric&&['swing-door','double-door','framed-window'].includes(definition.parametric.kind))?(e.width??ref.lineweight):(ref.lineweight??e.width))})).flatMap(e=>{
   // Atributos: cada ATTDEF del bloque muestra el valor de esta referencia (o el valor por defecto).
   if(!e.attdef||keepAttDefs)return [e];
   if(e.attdef.invisible)return [];
@@ -13819,9 +13828,9 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script src="assets/cad2d-quality-curation-20261123.js?v=20261123-curated1"></script>
 <script src="assets/cad2d-cc0-curated-web-20261123.js?v=20261123-v1"></script>
 <script src="assets/cad-arq-docs.js?v=20261202-details-49"></script>
-<script src="cad-arq-pro.js?v=20261209-v3"></script>
+<script src="cad-arq-pro.js?v=20261212-studio-openings"></script>
 <script src="cad-dxf-proxy-2d.js?v=20261203-aec-v2"></script>
-<script src="cad-dxf-parser.js?v=20261212-lineweight1"></script>
+<script src="cad-dxf-parser.js?v=20261212-studio-openings"></script>
 <script src="cad-model-compare.js?v=20261203-compare-v4"></script>
 <script src="cad-dwg-batch.js?v=20261204-header-clean"></script>
 <script src="cad-comandos-plus.js?v=20261206-blend-sketch1"></script>
@@ -13829,7 +13838,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
 <script src="cad-tablas.js?v=20261127-tablas3"></script>
 <script src="cad-bim.js?v=20261205-mep-code-integrity"></script>
-<script src="cad-aberturas.js?v=20261129-opening-replace3"></script>
+<script src="cad-aberturas.js?v=20261212-studio-openings"></script>
 <script src="assets/cad-calco-ia.js?v=20261127-calcoia1"></script>
 <script src="cad-touch.js?v=20261203-gestures-v2"></script><script src="cad-quickbar.js?v=20261210-view3d-v4"></script><script src="cad-cmd-resize.js?v=20261120-1850"></script><script src="cad-buy-guide.js?v=20261210-cobro"></script>
 <script src="cad-arq-tools.js?v=20261120-2010"></script><script src="cad-block-browser.js?v=20261207-plumbing-gallery"></script><script src="cad2d-olimpiadas3-loader.js?v=20261124-demand-v11"></script>

@@ -1,6 +1,6 @@
 # Manual permanente de dibujo de plantas arquitectónicas
 **Estudio Diego Kurilo & Partners Architects · Blackline CAD2D3D BIM**  
-Versión 1.2 · 12 de diciembre de 2026
+Versión 1.3 · 12 de diciembre de 2026
 
 Norma interna obligatoria para redibujar, generar, importar, corregir y publicar plantas. Aplicable también a agentes IA y ArqAssist. Las referencias dimensionales no sustituyen la normativa local vigente ni constituyen certificación de accesibilidad o construcción.
 
@@ -28,8 +28,8 @@ Medir la cama propiamente dicha, no el conjunto con mesas de luz; referencia adu
 ## 3. Muros, puertas y ventanas
 - Muros mediante polilíneas cerradas con encuentros geométricos unidos, sin solapes indebidos, extremos abiertos ni líneas sobrantes.
 - Abrir vanos reales; recortar contorno y hatch en toda la abertura. No dibujar símbolos sobre muros continuos.
-- Puertas con marco, hoja y arco de giro de 0,05 mm; verificar bisagras, límites del vano, accesos y ausencia de choques.
-- Ventanas corredizas: representar marco perimetral, jambas, rieles, perfiles de las hojas y encuentro/solape central de acuerdo con la tipología. Marco y perfiles de hojas a **0,09 mm**; líneas de vidrio a **0,00 mm**. No representar el vidrio con el mismo espesor que el marco. Conservar color de la familia VENTANAS y controlar vidrio mediante subcapa VENTANAS_VIDRIO o espesor explícito en la geometría del bloque. No confundir espesores de pluma con dimensiones físicas. En otras ventanas, conservar el criterio previo de 0,05 mm salvo especificación.
+- Puertas con marco y jambas detallados de 0,09 mm; hoja y arco de giro de 0,05 mm; verificar bisagras, límites del vano, accesos y ausencia de choques.
+- Ventanas corredizas: representar marco perimetral, jambas, rieles, perfiles de las hojas y encuentro/solape central de acuerdo con la tipología. Marco y perfiles de hojas a **0,09 mm**; líneas de vidrio a **0,00 mm**. No representar el vidrio con el mismo espesor que el marco. Conservar color de la familia VENTANAS y controlar vidrio mediante subcapa VENTANAS_VIDRIO o espesor explícito en la geometría del bloque. Al seleccionar una ventana, ofrecer exclusivamente modelos de ventana; conservar ancho, eje del vano, posición y giro. Nunca sugerir árboles, muebles u otras familias. No confundir espesores de pluma con dimensiones físicas. En otras ventanas, conservar el criterio previo de 0,05 mm salvo especificación.
 - Ningún hatch debajo de ventanas, puertas ni marcos. Usar bloques paramétricos/dinámicos cuando existan y sean compatibles; no afirmar dinamismo que no se conserva en DXF.
 
 ### 3.1. Detalle de ventanas corredizas legible al imprimir a 1:100
@@ -40,7 +40,7 @@ Medir la cama propiamente dicha, no el conjunto con mesas de luz; referencia adu
 - Prueba de aceptación: exportar/plotear PDF vectorial a 1:100, con espesores activados; inspeccionar a tamaño real de impresión (100%, sin ajustar a página), confirmar que se distinguen marco, hojas, rieles y vidrio, que las líneas no se empastan y que ningún hatch invade el vano. Revisar también en modelo oscuro y en monocromo. Registrar el resultado antes de publicar.
 
 ## 4. Bloques y disposición
-Utilizar bloques reales, detallados y editables de la biblioteca Blackline (BLOCK/INSERT); comprobar dimensiones, escala uniforme y orientación después de insertar. No sustituir por símbolos esquemáticos si hay un bloque mejor. Camas con cabecera correctamente orientada; mochila del inodoro contra el muro; espacio frontal libre. Televisor cerca del conjunto de sillones, orientado hacia los usuarios; sillón individual hacia la mesa baja y el conjunto. Separar muebles, sanitarios, cocina, placares, vehículos y vegetación. No publicar láminas con marcas de estudios ajenos o imágenes no autorizadas.
+Utilizar bloques reales, detallados y editables de la biblioteca Blackline (BLOCK/INSERT); comprobar dimensiones, escala uniforme y orientación después de insertar. No sustituir por símbolos esquemáticos si hay un bloque mejor. Camas con cabecera correctamente orientada; mochila del inodoro contra el muro; espacio frontal libre. Televisor cerca del conjunto de sillones, orientado hacia los usuarios; sillón individual hacia la mesa baja y el conjunto. Separar muebles, sanitarios, cocina, placares, vehículos y vegetación. Bidé: bloque detallado de planta, con contorno de loza, taza interior, desagüe, rebosadero y grifería; dimensiones reales aproximadas 0,38 × 0,58 m, sin ejes auxiliares ni geometría de otras vistas. Todos los artefactos de baño en su capa de 0,15 mm; cocina independiente. No publicar láminas con marcas de estudios ajenos o imágenes no autorizadas.
 
 ## 5. Capas y espesores gráficos
 Geometría en metros; espesores en milímetros. Preferir BYLAYER. En bloques de una sola categoría, geometría interna en capa 0 y atributos heredables; en bloques compuestos conservar las capas necesarias. Admitir nombres equivalentes en inglés o A-WALL, etc., si mantienen separación semántica.
@@ -49,11 +49,12 @@ Geometría en metros; espesores en milímetros. Preferir BYLAYER. En bloques de 
 |---|---|---|
 | MUROS | Blanco #FFFFFF | 0,40 |
 | HATCH_MUROS | Negro #000000 | 0,00 |
-| PUERTAS | Ocre #F2BC79 | 0,05 |
+| PUERTAS (marco/jambas) | Ocre #F2BC79 | 0,09 |
+| PUERTAS_HOJA | Ocre #F2BC79 | 0,05 |
 | VENTANAS (marco corredizo) | Celeste #82D5FF | 0,09 |
 | VENTANAS_VIDRIO | Celeste #82D5FF | 0,00 |
 | MOBILIARIO | Violeta #E1B5FF | 0,13 |
-| SANITARIOS | Turquesa #8AE3DF | 0,13 |
+| SANITARIOS / ARTEFACTOS DE BAÑO | Turquesa #8AE3DF | 0,15 |
 | COCINA | Amarillo #FFD17D | 0,13 |
 | PLACARES | Verde #C9E28C | 0,13 |
 | VEHICULOS | Azul grisáceo #B8CEE8 | 0,13 |

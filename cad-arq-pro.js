@@ -565,7 +565,7 @@ function variantContext(ref,all=false){
  const sofaKey=replacementKey(ctx.item),strictSofa=sofaKey.startsWith('object:sofa:');
  if(strictSofa){const items=ctx.items.filter(v=>replacementKey(v)===sofaKey).slice().sort((a,b)=>Math.abs(a.w-ctx.a.w)+Math.abs(a.d-ctx.a.d)-Math.abs(b.w-ctx.a.w)-Math.abs(b.d-ctx.a.d)||String(a.name).localeCompare(String(b.name),'es'));return {...ctx,items,strictFamily:true};}
  // A named but malformed opening must not offer furniture as a replacement.
- if(/^(?:WINDOW|VENTANA|DOOR_SWING|PUERTA|SWING_DOOR)(?: \(\d+\))?$/i.test(ref.blockName))return null;
+ if(/(?:^|[_ -])(?:WINDOW|VENTANA|DOOR|PUERTA|SWING_DOOR)(?:$|[_ -]|\s*\()/i.test(ref.blockName))return null;
  const specialized=ctx.item.dynamicOpening?.projection==='plan';
  const alternatives=ctx.items.filter(v=>ctx.imported||v.id!==ctx.item.id);
  if(!specialized&&(all||!alternatives.length))return {...ctx,items:allReplacementModels(),all:true};

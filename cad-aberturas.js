@@ -13,9 +13,9 @@ const TYPES=[
  {id:'door-l',icon:'◜',es:'Puerta abatible',en:'Swing door',kind:'swing-door',set:{mirror:false}},
  {id:'door-r',icon:'◝',es:'Puerta abatible (otra mano)',en:'Swing door (other hand)',kind:'swing-door',set:{mirror:true}},
  {id:'double',icon:'◠',es:'Puerta doble',en:'Double door',kind:'double-door',set:{}},
- {id:'window',icon:'▭',es:'Ventana',en:'Window',kind:'framed-window',set:{mullion:false,vano:false}},
- {id:'mullion',icon:'◫',es:'Ventana con parteluz',en:'Window with mullion',kind:'framed-window',set:{mullion:true,vano:false}},
- {id:'vano',icon:'▯',es:'Vano libre',en:'Open bay',kind:'framed-window',set:{vano:true,mullion:false}},
+ {id:'window',icon:'▭',es:'Ventana corrediza',en:'Sliding window',kind:'framed-window',set:{mullion:false,vano:false,sliding:true}},
+ {id:'mullion',icon:'◫',es:'Ventana con parteluz',en:'Window with mullion',kind:'framed-window',set:{mullion:true,vano:false,sliding:false}},
+ {id:'vano',icon:'▯',es:'Vano libre',en:'Open bay',kind:'framed-window',set:{vano:true,mullion:false,sliding:false}},
 ];
 const defOf=e=>S().blocks?.[e?.blockName];
 // Known exported architectural openings have two rectangular jambs around
@@ -50,6 +50,25 @@ function openingInfo(e){
   const knownWall=Number(e.wallThickness);
   const frameDepth=Number.isFinite(knownWall)&&knownWall>0?knownWall:width*.12;
   return {kind:'swing-door',params:{width,frameWidth:width*.04,frameDepth,mirror:false},scale:1,imported:true,rotation,flip:xNeg!==yNeg};
+ }
+ // Studio revision 05+ exports WINDOW_### as layered, detailed polylines.
+ // Accept only a centered rectangular outer frame plus internal longitudinal geometry.
+ if(/^(?:WINDOW|VENTANA)_\d{3,5}(?: \(\d+\))?$/i.test(e.blockName)){
+  const es=def.entities||[],rects=es.filter(q=>q.type==='rect'||q.type==='polyline'&&q.closed&&q.pts?.length===4).map(q=>{
+   const pts=q.type==='rect'?[q.a,q.b]:q.pts;if(!pts.every(v=>v&&Number.isFinite(v.x)&&Number.isFinite(v.y)))return null;
+   return {x0:Math.min(...pts.map(v=>v.x)),x1:Math.max(...pts.map(v=>v.x)),y0:Math.min(...pts.map(v=>v.y)),y1:Math.max(...pts.map(v=>v.y))};
+  }).filter(Boolean).sort((a,b)=>(b.x1-b.x0)*(b.y1-b.y0)-(a.x1-a.x0)*(a.y1-a.y0));
+  const r=rects[0];if(!r)return null;const w=r.x1-r.x0,d=r.y1-r.y0,eps=1e-5*Math.max(1,w,d);
+  if(!(w>0&&d>0&&d<w*.6&&Math.abs(r.x0)<eps&&Math.abs(r.y0+r.y1)<eps))return null;
+  const glazing=es.filter(q=>q.type==='line'||q.type==='polyline'&&!q.closed&&q.pts?.length===2).map(q=>q.type==='line'?[q.a,q.b]:q.pts).filter(([a,b])=>a&&b&&Math.abs(a.y-b.y)<eps&&Math.abs(a.x-b.x)>w*.15&&a.y>r.y0+eps&&a.y<r.y1-eps);
+  if(rects.length<2||!glazing.length)return null;
+  const base=Number(e.scale)||1,sx=base*Number(e.scaleX??1),sy=base*Number(e.scaleY??1);
+  if(!Number.isFinite(sx)||!Number.isFinite(sy)||!sx||!sy)return null;
+  const xNeg=(sx<0)!==!!e.flipBlockX,yNeg=sy<0,depth=d*Math.abs(sy),width=w*Math.abs(sx);
+  const inner=rects.find(v=>v.x0>r.x0+eps&&v.x1<r.x1-eps);
+  const frameWidth=Math.min(width*.12,depth*.45,inner?inner.x0*Math.abs(sx):width*.04);
+  const sliding=rects.length>=4;
+  return {kind:'framed-window',params:{width,frameWidth,frameDepth:depth,mullion:false,vano:false,sliding},scale:1,imported:true,rotation:(Number(e.rotation)||0)+(xNeg?180:0),flip:xNeg!==yNeg,centerOffset:{x:0,y:0}};
  }
  // ArqAssist exports WINDOW (lower edge origin) and VENTANA (centered).
  // Require a rectangular outline and at least one full-width glazing line.
