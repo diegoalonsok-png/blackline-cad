@@ -14,7 +14,33 @@ function collect(rows){const found=new Map();for(const row of rows){const r=sani
 async function searx(env,q,cat,research){const target=new URL(env.SEARCH_SEARXNG_URL);if(target.protocol!=="https:"||target.username||target.password)throw Error("provider");const qs=[q+(cat==="documents"?" filetype:pdf":"")];// One request per search; avoid unnecessary query expansion and latency.
  const settled=await Promise.allSettled(qs.map(async query=>{const h={"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"};if(env.SEARCH_PROVIDER_TOKEN)h.Authorization="Bearer "+env.SEARCH_PROVIDER_TOKEN;const data=await upstream(target,{method:"POST",headers:h,body:new URLSearchParams({q:query,format:"json",categories:cat==="documents"?"general":cat,safesearch:"1"})});if(!Array.isArray(data.results))throw Error("format");return data.results.slice(0,40)}));if(settled.every(x=>x.status==="rejected"))throw Error("upstream");return collect(settled.flatMap(x=>x.status==="fulfilled"?x.value:[]))}
 async function brave(env,q){const url=new URL("https://api.search.brave.com/res/v1/web/search");url.searchParams.set("q",q);url.searchParams.set("count","15");url.searchParams.set("safesearch","moderate");const data=await upstream(url,{headers:{"Accept":"application/json","X-Subscription-Token":env.SEARCH_BRAVE_API_KEY}});if(!Array.isArray(data.web?.results))throw Error("format");return collect(data.web.results.map(x=>({url:x.url,title:x.title,content:x.description})))}
-async function wiki(q,lang){const origin="https://"+lang+".wikipedia.org";const url=new URL(origin+"/w/rest.php/v1/search/page");url.searchParams.set("q",q);url.searchParams.set("limit","10");const d=await upstream(url,{headers:{"Accept":"application/json","User-Agent":ua}});if(!Array.isArray(d.pages))throw Error("format");return d.pages.filter(x=>typeof x.key==="string").map(x=>({url:origin+"/wiki/"+encodeURIComponent(x.key),title:x.title,content:x.excerpt||x.description||""}))}
+
+
+const noWiki=r=>{try{return !/(^|\.)(wikipedia\.org|wikimedia\.org|wikidata\.org)$/.test(new URL(r.url).hostname)}catch{return false}};
+async function ownIndex(env,q){
+ if(!env.SEARCH_DB)return [];
+ const terms=[...new Set(fold(q).match(/[\p{L}\p{N}]+/gu)||[])].slice(0,12);
+ if(!terms.length)return [];
+ const match=terms.map(t=>'"'+t+'"').join(" OR ");
+ const d=await env.SEARCH_DB.prepare("SELECT url,title,content FROM search_documents_fts WHERE search_documents_fts MATCH ? ORDER BY bm25(search_documents_fts,0,5,1) LIMIT 40").bind(match).all();
+ return collect(d.results||[]).filter(noWiki);
+}
+async function crossref(q){
+ const u=new URL("https://api.crossref.org/works");u.search=new URLSearchParams({query:q,rows:"12",select:"DOI,title,author,published,container-title"});
+ const d=await upstream(u,{headers:{Accept:"application/json","User-Agent":ua}},4500);
+ return (d.message?.items||[]).filter(x=>x.DOI&&x.title?.[0]).map(x=>({url:"https://doi.org/"+x.DOI,title:x.title[0],content:[(x.author||[]).slice(0,3).map(a=>[a.given,a.family].filter(Boolean).join(" ")).join(", "),x["container-title"]?.[0],x.published?.["date-parts"]?.[0]?.[0]].filter(Boolean).join(" · ")}));
+}
+async function books(q){
+ const u=new URL("https://openlibrary.org/search.json");u.search=new URLSearchParams({q,limit:"12",fields:"key,title,author_name,first_publish_year"});
+ const d=await upstream(u,{headers:{Accept:"application/json","User-Agent":ua}},4500);
+ return (d.docs||[]).filter(x=>/^\/works\/OL\d+W$/.test(x.key||"")).map(x=>({url:"https://openlibrary.org"+x.key,title:x.title,content:[(x.author_name||[]).slice(0,3).join(", "),x.first_publish_year,"Open Library catalog"].filter(Boolean).join(" · ")}));
+}
+async function archive(q){
+ const u=new URL("https://archive.org/advancedsearch.php");const terms=(q.match(/[\p{L}\p{N}]+/gu)||[]).slice(0,12);if(!terms.length)return [];
+ u.search=new URLSearchParams({q:terms.map(t=>'"'+t+'"').join(" AND ")+" AND mediatype:texts",rows:"10",page:"1",output:"json", "fl[]":"identifier"});for(const f of ["title","creator","date"])u.searchParams.append("fl[]",f);
+ const d=await upstream(u,{headers:{Accept:"application/json","User-Agent":ua}},4500);
+ return (d.response?.docs||[]).filter(x=>typeof x.identifier==="string").map(x=>({url:"https://archive.org/details/"+encodeURIComponent(x.identifier),title:x.title||x.identifier,content:[x.creator,x.date,"Internet Archive catalog"].filter(Boolean).join(" · ")}));
+}
 
 const baseWeights=[.25,.45,.25,.05];
 const vector=v=>Array.isArray(v)&&v.length===4&&v.every(x=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=1);
@@ -33,7 +59,6 @@ const vnorm=s=>fold(s).replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const vstop=new Set("de del la las los el un una que con por para como cual quien sobre donde es en a y o the of or and to in le des les sur du et what who was is read leer lire libros books livres works obras oeuvre oeuvres biografia biography bibliografia bibliography".split(" "));
 const vtoks=s=>[...new Set(vnorm(s).split(" ").filter(x=>x.length>=2&&!vstop.has(x)))];
 function vitruviaScore(q,r){const raw=vnorm(q),terms=vtoks(q),title=vnorm(r.title),all=vnorm(r.title+" "+r.content);if(!terms.length)return 0;const has=(s,t)=>(" "+s+" ").includes(" "+t+" ");const cov=s=>terms.filter(t=>has(s,t)).length/terms.length;const f=[Number(title===raw),cov(title),0,0,cov(all),Number(has(all,terms.join(" "))),0,0,0,0,Number(/\b(restaurant|restaurante|pizzeria|hotel)\b/.test(title)&&!(/\b(restaurant|restaurante|pizzeria|hotel)\b/.test(raw)))];return 1/(1+Math.exp(-(f.reduce((n,x,i)=>n+x*vitruviaW[i],-6.193129539489746))))}
-async function wikiAction(q,lang){const origin="https://"+lang+".wikipedia.org",url=new URL(origin+"/w/api.php");url.search=new URLSearchParams({action:"query",list:"search",srsearch:q,srlimit:"10",format:"json",formatversion:"2"});const d=await upstream(url,{headers:{"Accept":"application/json","User-Agent":ua}});if(!Array.isArray(d.query?.search))throw Error("format");return d.query.search.filter(x=>Number.isInteger(x.pageid)).map(x=>({url:origin+"/?curid="+x.pageid,title:x.title,content:x.snippet||""}))}
 async function agentCall(env,payload){
  if(!env.SEARCH_AGENT_URL||typeof env.SEARCH_AGENT_TOKEN!=="string"||env.SEARCH_AGENT_TOKEN.length<32)throw Error("agent not configured");
  const u=new URL(env.SEARCH_AGENT_URL);
@@ -53,7 +78,8 @@ async function rankedReply(env,q,results,scope,source,body){
 
 export async function onRequest({request,env,quantum=false}){
  if(request.method!=="POST")return reply({error:"POST required"},405);
- if(request.headers.get("Origin")!==new URL(request.url).origin)return reply({error:"origin"},403);
+ const requestOrigin=request.headers.get("Origin");
+ if(requestOrigin!==new URL(request.url).origin&&!(requestOrigin==="null"&&request.headers.get("Sec-Fetch-Site")==="same-origin"))return reply({error:"origin"},403);
  if(!request.headers.get("Content-Type")?.startsWith("application/json"))return reply({error:"content type"},415);
  let body;try{body=await boundedJson(request,4096)}catch{return reply({error:"invalid request"},400)}
  if(body?.action==="learn"){
@@ -62,13 +88,16 @@ export async function onRequest({request,env,quantum=false}){
  }
  const q=typeof body?.q==="string"?body.q.trim():"",cat=body?.category;
  if(!q||q.length>400||!cats.has(cat))return reply({error:"invalid query"},400);
- if(env.SEARCH_SEARXNG_URL||env.SEARCH_BRAVE_API_KEY)try{const results=env.SEARCH_SEARXNG_URL?await searx(env,q,cat,false):await brave(env,q);if(results.length)return rankedReply(env,q,results,"web",undefined,body)}catch{}
+ const providers=[];
+ if(env.SEARCH_SEARXNG_URL)providers.push(searx(env,q,cat,false));
+ if(env.SEARCH_BRAVE_API_KEY)providers.push(brave(env,q));
+ if(!quantum&&env.SEARCH_DB)providers.push(ownIndex(env,q));
+ const web=await Promise.allSettled(providers);
+ const webRows=collect(web.flatMap(x=>x.status==="fulfilled"?x.value:[])).filter(noWiki);
+ if(webRows.length)return rankedReply(env,q,webRows,"web","Configured web providers / own index",body);
  if(quantum)return reply({error:"protected provider unavailable"},503);
- // Public knowledge sources, not a full-web index. No browser redirect or client headers.
- // REST and Action APIs run at once, so the slower path no longer waits for the first to fail.
- const attempts=await Promise.allSettled([wiki(q,"es"),wiki(q,"en"),wikiAction(q,"es"),wikiAction(q,"en")]);
- let results=collect(attempts.flatMap(x=>x.status==="fulfilled"?x.value:[]));
+ const attempts=await Promise.allSettled([crossref(q),books(q),archive(q)]);
+ const results=collect(attempts.flatMap(x=>x.status==="fulfilled"?x.value:[])).filter(noWiki);
  if(!results.length&&attempts.every(x=>x.status==="rejected"))return reply({error:"sources unavailable"},502);
- results.sort((a,b)=>vitruviaScore(q,b)-vitruviaScore(q,a));
- return rankedReply(env,q,results,"knowledge","Wikipedia ES/EN",body);
+ return rankedReply(env,q,results,"academic","Crossref / Open Library / Internet Archive",body);
 }
