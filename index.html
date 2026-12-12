@@ -1246,7 +1246,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
 <body>
 <div class="app">
  <header class="brandbar"><div class="mark">⌁</div><h1 class="brand" style="margin:0" aria-label="Blackline CAD2D3D BIM — dibujo 2D, modelado 3D y BIM">CAD2D3D<small>ARCHITECTURAL CAD · 2D + 3D + BIM</small></h1><div class="cad-header-undo-redo" role="group" aria-label="Deshacer y rehacer cambios del dibujo"><button type="button" id="cadHeaderUndo" aria-label="Deshacer (Ctrl+Z)" title="Deshacer · Undo · Ctrl+Z"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/></svg></button><button type="button" id="cadHeaderRedo" aria-label="Rehacer (Ctrl+Y)" title="Rehacer · Redo · Ctrl+Y"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h2"/></svg></button></div><button type="button" class="filename cad-drawing-name" id="filename" title="Clic para cambiar el nombre del dibujo" aria-label="Nombre del dibujo: clic para renombrar">Untitled Drawing.dxf</button><label for="cadAliasLanguage" title="Perfil de alias del teclado" style="display:flex;gap:5px;align-items:center;white-space:nowrap;font-size:11px;color:#b7c9d4">Alias <select id="cadAliasLanguage" aria-label="Idioma de alias CAD" style="background:#151e26;color:#e9f2f7;border:1px solid #496071;border-radius:6px;padding:6px"><option value="en" selected>EN</option><option value="es">ES</option><option value="pt">PT</option></select></label><div class="cad-command-finder" id="cadCommandFinder"><span class="finder-symbol">⌕</span><input type="search" id="cadCommandSearch" autocomplete="off" spellcheck="false" aria-label="Search CAD commands" aria-expanded="false" placeholder="Comandos · LINE, TRIM, DIM…"><div class="cad-command-results" id="cadCommandResults" role="listbox" hidden></div></div><div class="right">
- <div class="cad-header-extra" role="group" aria-label="Acciones directas">
+ <div class="cad-header-extra" role="group" aria-label="Acciones directas"><button class="btn slim" type="button" id="cadSplitWorkspace" title="Open two independent drawings side by side / Dos dibujos independientes" aria-label="Split drawing workspace">▥ Split</button>
   <button class="btn slim" id="resetWorkspace" title="Restablecer paletas y barras sin modificar el dibujo">Reset interface</button>
   <button class="btn slim" id="sampleHouseBtn" title="Insertar la casa de ejemplo" hidden aria-hidden="true" tabindex="-1" style="display:none!important">Casa de ejemplo</button>
   <button class="btn slim" id="pdfBtn" title="Imprimir o generar PDF">Print / PDF</button>
@@ -7566,7 +7566,7 @@ if(cad2dLanguageSelect){
   window.BlacklineUILanguage?.setLanguage(ui);
   // Guardar la copia local ANTES de recargar (queueLocalBackup tarda 1,8 s y la recarga la cancelaba).
   (async()=>{
-   try{if(state.entities.length){clearTimeout(backupTimer);await persistLocalBackup();sessionStorage.setItem('cad2d-lang-restore','1')}}catch(e){}
+   try{if(state.entities.length){clearTimeout(backupTimer);await persistLocalBackup();sessionStorage.setItem(cadSplitRestoreKey(),'1')}}catch(e){}
    location.reload();
   })();
  });
@@ -9660,7 +9660,7 @@ window.cadInsertDxfPlan=cadInsertDxfPlan;
    if(m.type==='insert'&&latest.tab===tab&&valid(m.payload)){receive({payload:m.payload},null);toast(m.payload.name+' · listo para ubicar')}
   };
   const focused=()=>{latest={tab,t:Date.now()};say({type:'focus',tab,t:latest.t})};
-  addEventListener('focus',focused);document.addEventListener('visibilitychange',()=>{if(!document.hidden)focused()});focused();say({type:'hello',tab});
+  addEventListener('focus',focused);document.addEventListener('pointerdown',focused,true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)focused()});focused();say({type:'hello',tab});
  }
  const carries=ev=>[...(ev.dataTransfer?.types||[])].includes(MIME);
  document.addEventListener('dragover',ev=>{if(carries(ev)){ev.preventDefault();ev.dataTransfer.dropEffect='copy'}});
@@ -9739,7 +9739,7 @@ function cadToggleCommandLine(){
 }
 async function cadResetInterface(){
  if(!window.confirm('Restablecer la interfaz de CAD2D a como viene de fábrica:\n\n· vuelven todas las paletas y barras ocultas\n· se reacomodan las ventanas flotantes\n\nEl dibujo NO se modifica: se guarda y se vuelve a abrir solo.'))return;
- try{clearTimeout(backupTimer);await persistLocalBackup();sessionStorage.setItem('cad2d-lang-restore',backupAvailable?'1':'0')}catch(e){}
+ try{clearTimeout(backupTimer);await persistLocalBackup();sessionStorage.setItem(cadSplitRestoreKey(),backupAvailable?'1':'0')}catch(e){}
  const keep=/^(cad2d-(alias-language|analytics-consent|cloud-id|grip-settings|osnap-modes|otrack|rightclick-enter|display-colors|savetime|guest-first-use-v1|pending-checkout|trial-ended-notice|layouts|layout1-settings|after-login|palette-hue|palette-tone(-v2)?|graphite-v1)|blackline-ui-theme)$/;
  try{for(const k of Object.keys(localStorage))if((/^cad2d-|^blackline-modern-/.test(k))&&!keep.test(k))localStorage.removeItem(k)}catch(e){}
  location.reload();
@@ -10739,7 +10739,12 @@ $('printBackdrop').addEventListener('click',e=>{if(e.target===$('printBackdrop')
 
 
 /* Non-network IndexedDB backups: one recoverable snapshot per browser origin. */
-const CAD2D_BACKUP_DB='cad2d-local-recovery-v1';
+function cadSplitPaneKey(){
+ const key=new URLSearchParams(location.search).get('splitPane');
+ return window.parent!==window&&/^[a-z0-9-]{8,64}-[ab]$/.test(key||'')?key:'';
+}
+function cadSplitRestoreKey(){return 'cad2d-lang-restore'+(cadSplitPaneKey()?':'+cadSplitPaneKey():'')}
+const CAD2D_BACKUP_DB='cad2d-local-recovery-v1'+(cadSplitPaneKey()?'-'+cadSplitPaneKey():'');
 let backupTimer=null,backupAvailable=false,backupEnabled=true,backupDb=null;
 function openBackupDatabase(){
  return new Promise(resolve=>{
@@ -10810,8 +10815,8 @@ async function initializeLocalBackup(){
   else backupStatus('Automatic local backup is ready. No saved drawing yet.');
  }catch(ex){backupStatus('Could not read local backup.')}
  // Tras cambiar el idioma (recarga), recuperar el dibujo sin preguntar.
- let langRestore=false;try{langRestore=sessionStorage.getItem('cad2d-lang-restore')==='1';sessionStorage.removeItem('cad2d-lang-restore')}catch(e){}
- if(langRestore&&backupAvailable&&!state.entities.length)await restoreLocalBackup(true);
+ let langRestore=false;try{langRestore=sessionStorage.getItem(cadSplitRestoreKey())==='1';sessionStorage.removeItem(cadSplitRestoreKey())}catch(e){}
+ if((langRestore||cadSplitPaneKey())&&backupAvailable&&!state.entities.length)await restoreLocalBackup(true);
 }
 async function restoreLocalBackup(silent){
  if(cadBlockEdit)return toast('Close the block editor before restoring a drawing');
@@ -13518,6 +13523,58 @@ window.CAD2D_CORE=Object.freeze({
  commandHistory:()=>cad2dCommandHistory.slice(),
  nextId:()=>state.nextId++
 });
+// Independent drawing panes share only explicit, editable DXF transfers.
+window.CAD2D_SPLIT_BRIDGE=Object.freeze({
+ name:()=>$('filename')?.textContent||state.file,
+ count:()=>state.entities.length,
+ selected:()=>state.entities.filter(e=>state.selected.includes(e.id)&&layerFor(e).visible&&!layerFor(e).locked&&!e.cadHidden).length,
+ snapshot:()=>{if(cadBlockEdit||window.BlacklineCAD3D?.enabled)throw Error('Close block editor / 3D view first');return JSON.stringify(cadProjectSnapshot(state.file))},
+ loadSnapshot:async(text)=>{const data=JSON.parse(text);await loadDrawingFile(new File([text],cadCleanDrawingName(data.filename)+'.cadjson',{type:'application/json'}));},
+ open:()=>{if(state.entities.length&&!confirm('Replace this pane drawing? Save it first if needed.'))return;openFile()},
+ save:()=>saveJSON(),saveAs:()=>saveAsJSON(),
+ newDrawing:()=>{$('command').value='NEW';runCommand()},
+ exportSelection:()=>{
+  if(cadBlockEdit||window.BlacklineCAD3D?.enabled||cadActiveSpace!=='model')throw Error('Transfer from 2D model space only');
+  const items=state.entities.filter(e=>state.selected.includes(e.id)&&layerFor(e).visible&&!layerFor(e).locked&&!e.cadHidden);
+  if(!items.length)throw Error('Select objects in the source drawing first');
+  if(items.length>10000)throw Error('Selection limit: 10,000 objects');
+  const text=buildDXFText(items,state.file+'-selection',state.layers);
+  if(text.length>40000000)throw Error('Selection too large');
+  return {text,name:state.file,count:items.length,unit:state.unit};
+ },
+ importSelection:async(payload,clientX,clientY)=>{
+  if(cadBlockEdit||window.BlacklineCAD3D?.enabled||cadActiveSpace!=='model')throw Error('Drop in 2D model space');
+  const r=canvas.getBoundingClientRect();if(clientX<r.left||clientX>r.right||clientY<r.top||clientY>r.bottom)throw Error('Drop on the destination canvas');
+  const raw=world(P(clientX-r.left,clientY-r.top)),base=snapPoint(raw)||raw;
+  const added=await cadInsertDxfPlan(null,payload.name+' · copied selection',{text:payload.text,base});
+  if(!Array.isArray(added)||!added.length)throw Error('No objects inserted');
+  return added.length;
+ }
+});
+(function(){
+ const btn=$('cadSplitWorkspace'),key=cadSplitPaneKey();
+ if(!btn)return;
+ if(key){
+  btn.hidden=true;btn.style.display='none';
+  const mime='application/x-blackline-drawing-selection';
+  const carries=ev=>Array.from(ev.dataTransfer?.types||[]).includes(mime);
+  document.addEventListener('dragover',ev=>{if(carries(ev)){ev.preventDefault();ev.dataTransfer.dropEffect='copy'}},true);
+  document.addEventListener('drop',async ev=>{
+   if(!carries(ev))return;ev.preventDefault();ev.stopImmediatePropagation();
+   try{const token=ev.dataTransfer.getData(mime),payload=parent.BlacklineSplitWorkspace.take(token,key);if(!payload)throw Error('Invalid transfer or same drawing');
+    const count=await window.CAD2D_SPLIT_BRIDGE.importSelection(payload,ev.clientX,ev.clientY);parent.BlacklineSplitWorkspace.report(count+' objects copied · '+payload.name);
+   }catch(e){toast(e.message);try{parent.BlacklineSplitWorkspace.report(e.message)}catch(_){}}
+  },true);
+ }else btn.onclick=()=>{
+  try{const snapshot=window.CAD2D_SPLIT_BRIDGE.snapshot();
+   const tab=window.open('./split-workspace.html','_blank');if(!tab)throw Error('Allow pop-ups to open the split workspace');
+   // Only this child can obtain the initial copy. The original editor remains untouched.
+   const listener=ev=>{if(ev.origin!==location.origin||ev.source!==tab||ev.data?.type!=='blackline-split-ready')return;tab.postMessage({type:'blackline-split-initial',snapshot},location.origin);window.removeEventListener('message',listener)};
+   window.addEventListener('message',listener);setTimeout(()=>window.removeEventListener('message',listener),120000);
+  }catch(e){toast(e.message)}
+ };
+})();
+
 // Public, narrowly scoped bridge for independently loaded DXF block collections.
 window.BlacklineBlockAPI=Object.freeze({
  unit:()=>state.unit,
