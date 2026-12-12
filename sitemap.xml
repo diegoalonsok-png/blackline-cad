@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://blackline-cad.org/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://blackline-cad.org/portal/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/portal/</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://blackline-cad.org/manual-comandos</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://blackline-cad.org/legal</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://blackline-cad.org/acerca</loc><lastmod>2026-12-06</lastmod></url>
@@ -55,7 +55,7 @@
   <url><loc>https://blackline-cad.org/baixar-cad2d3d</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://blackline-cad.org/cad-release-notes</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://blackline-cad.org/cad-command-reference</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://blackline-cad.org/convert/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/convert/</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://blackline-cad.org/reality/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/dwg-a-pdf</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/dwg-to-pdf</loc><lastmod>2026-12-09</lastmod></url>
@@ -93,8 +93,8 @@
   <url><loc>https://blackline-cad.org/convert/webp-to-jpg</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/proteger-pdf</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/protect-pdf</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://blackline-cad.org/blocks/</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://blackline-cad.org/plans/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://blackline-cad.org/blocks/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://blackline-cad.org/plans/</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://blackline-cad.org/instalar-cad</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://blackline-cad.org/search/</loc><lastmod>2026-12-11</lastmod></url>
 </urlset>
