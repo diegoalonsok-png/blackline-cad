@@ -91,3 +91,14 @@ test("keyless provider handles a slow source without charging, persisting or req
  assert.equal(headers.Authorization,undefined);assert.equal(payload.include_answer,false);
  assert.equal(data.source,"Tavily");assert(data.answer.length);
 });
+
+test("French authorship favors informative sources over stock listings",()=>{
+  const q="Qui a conçu la Villa Savoye à Poissy ?";
+  const description="La Villa Savoye à Poissy a été conçue par Le Corbusier et Pierre Jeanneret.";
+  const hits=rankSources(q,[{source:"test",kind:"web",rows:[
+    {title:"Villa Savoye à Poissy Stock Photo",url:"https://photos.example/a",description},
+    {title:"Villa Savoye",url:"https://museum.example/b",description}
+  ]}]);
+  assert.equal(hits[0].url,"https://museum.example/b");
+  assert.equal(answerFrom(q,hits)[0].url,hits[0].url);
+});
