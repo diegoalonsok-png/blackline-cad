@@ -47,14 +47,69 @@ $("q").addEventListener("input",()=>$("correction").replaceChildren());
 $("learn").onchange=()=>{if(!$("learn").checked){resetLearning();rows=rows.map(({features,...r})=>r);render(lastResearch)}};
 $("localOnly").onchange=()=>{erase();$("status").textContent=$("localOnly").checked?T("Índice local · sin transmisión de consultas"):T("Modo estándar");};
 $("quantumMode").onchange=()=>{erase();$("status").textContent=$("quantumMode").checked?T("Modo Quantum solicitado · sin degradación automática"):T("Modo estándar");};
-function erase(){clearCode();epoch++;run?.abort();run=null;rows=[];report=null;answer=[];resetLearning();$("correction").replaceChildren();$("form").reset(); $("learn").checked=false;$("results").replaceChildren();$("research").replaceChildren();$("status").textContent="";document.body.classList.remove("has-results")}
+function erase(){window.VitruviaEntityResolver?.clearCache();clearCode();epoch++;run?.abort();run=null;rows=[];report=null;answer=[];relatedItems=[];$("related").hidden=true;$("related").replaceChildren();resetLearning();$("correction").replaceChildren();$("form").reset(); $("learn").checked=false;$("results").replaceChildren();$("research").replaceChildren();$("status").textContent="";document.body.classList.remove("has-results")}
 $("erase").onclick=()=>{erase();$("q").focus()};window.addEventListener("pagehide",erase);
+// Entity-first retrieval follows Vitruvia's canonical title and redirect strategy.
+function entityKey(s){return fold(s).replace(/[^\p{L}\p{N}]/gu,"")}
+function simpleSubject(q){return q.trim().split(/\s+/).length<=5&&!/[?!]/.test(q)&&!/^(?:who|what|when|where|how|why|quien|que|cuando|donde|como|por que)\b/i.test(fold(q))&&!/\b(?:dwg|dxf|cad|3d|download|descargar|comprar|buy)\b/i.test(q)}
+async function encyclopediaSearch(q,language,signal){
+ const locale=language==="es"?"es":"en",ctrl=new AbortController(),stop=()=>ctrl.abort(),timer=setTimeout(stop,4800);
+ if(signal.aborted)stop();else signal.addEventListener("abort",stop,{once:true});
+ const request=async(host,params)=>{
+  const url=new URL("https://"+host+"/w/api.php");
+  url.search=new URLSearchParams({...params,format:"json",formatversion:"2",origin:"*"});
+  const res=await fetch(url,{signal:ctrl.signal,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"});
+  if(!res.ok)throw Error("source unavailable");const data=await res.json();if(data.error)throw Error("source API error");return data;
+ };
+ const parse=(data,l,canonical=false)=>(Array.isArray(data.query?.pages)?data.query.pages:[]).sort((a,b)=>(a.index||0)-(b.index||0)).flatMap(x=>{
+  const u=clean(x.fullurl),image=clean(x.thumbnail?.source);
+  if(!u||u.hostname!==l+".wikipedia.org"||!x.title||x.missing||x.pageprops?.disambiguation!==undefined)return [];
+  const text=String(x.extract||"").replace(/\s+/g," ").slice(0,1200);
+  return [{url:u.href,title:String(x.title).slice(0,300),content:text,source:"Wikipedia",kind:"web",
+   entity:canonical&&!!text,description:String(x.description||"").slice(0,180),
+   image:image?.hostname==="upload.wikimedia.org"&&image.protocol==="https:"?image.href:null}];
+ });
+ const props={prop:"extracts|info|pageimages|pageprops",exintro:"1",explaintext:"1",exlimit:"8",inprop:"url",pithumbsize:"320",pilimit:"8"};
+ const search=l=>request(l+".wikipedia.org",{...props,action:"query",generator:"search",gsrsearch:q,gsrlimit:"8"}).then(d=>parse(d,l));
+ const lookup=l=>request(l+".wikipedia.org",{...props,action:"query",titles:q,redirects:"1"}).then(d=>parse(d,l,true));
+ const resolve=async()=>{
+  if(!simpleSubject(q))return [];
+  const hits=await Promise.allSettled([...new Set([locale,"es","en"])].map(l=>request("www.wikidata.org",{action:"wbsearchentities",search:q,language:l,type:"item",limit:"5"})));
+  const exact=hits.flatMap(h=>h.status==="fulfilled"?(h.value.search||[]):[]).find(x=>/^Q\d+$/.test(x.id)&&[x.label,x.match?.text,...(x.aliases||[])].some(n=>entityKey(n||"")===entityKey(q)));
+  if(!exact)return [];
+  const data=await request("www.wikidata.org",{action:"wbgetentities",ids:exact.id,props:"sitelinks|descriptions",languages:"en|es",sitefilter:"enwiki|eswiki"});
+  const entity=data.entities?.[exact.id],l=entity?.sitelinks?.[locale+"wiki"]?locale:entity?.sitelinks?.eswiki?"es":"en",title=entity?.sitelinks?.[l+"wiki"]?.title;
+  if(!title)return [];
+  const pages=parse(await request(l+".wikipedia.org",{...props,action:"query",titles:title,redirects:"1"}),l,true);
+  return pages.map(row=>({...row,description:entity.descriptions?.[locale]?.value||entity.descriptions?.[l]?.value||row.description,source:"Wikipedia / Wikidata",qid:exact.id}));
+ };
+ try{
+  const results=await Promise.allSettled([search(locale),...(simpleSubject(q)?[lookup(locale),lookup(locale==="en"?"es":"en"),search(locale==="en"?"es":"en"),resolve()]:[])]);
+  if(results.every(x=>x.status==="rejected"))throw Error("encyclopedia unavailable");
+  const rows=results.flatMap(x=>x.status==="fulfilled"?x.value:[]);
+  const canonical=rows.filter(x=>x.entity).sort((a,b)=>Number(!!b.qid)-Number(!!a.qid));
+  const exact=rows.filter(x=>!x.entity&&x.content&&(entityKey(x.title)===entityKey(q)||(simpleSubject(q)&&typeof window!=="undefined"&&window.VitruviaEntityResolver?.fullNameMatch(q,x.title)&&window.VitruviaEntityResolver.academicCandidate(q,x))));
+  return mergeResults(canonical,exact.map(x=>({...x,entity:true})),rows);
+ }finally{clearTimeout(timer);signal.removeEventListener("abort",stop)}
+}
+function reliableExcerpt(item,rows){
+ const row=rows.find(r=>r.url===item.url);if(!row)return false;
+ return !/\b(?:download|descargar|stock photo|3d models|newsletter|subscri\w*|suscri\w*|buy now|b[uü]lten|arsivleri|arşivleri|boletin|free shipping)\b/i.test(item.text)&&item.text.length>=45;
+}
+function mergeResults(...groups){
+ const found=new Map();
+ for(const r of groups.flat()){const u=clean(r.url);if(!u)continue;const key=u.hostname.replace(/^www\./,"")+u.pathname.replace(/\/$/,"")+u.search;
+  if(!found.has(key))found.set(key,r);
+ }
+ return [...found.values()].slice(0,60);
+}
+
 let answer=[],report=null;
 function showCounts(){
  if(!report)return;
  const {scope,ms}=report;
  const sources=new Set(rows.map(r=>new URL(r.url).hostname.replace(/^www\./,"")));
- const where=scope==="academic"?tr("Catalogs","Catálogos"):scope==="own-index"?tr("Site index","Índice de sitios"):"Web";
+ const where=scope==="academic"?tr("Catalogs","Catálogos"):scope==="own-index"?tr("Site index","Índice de sitios"):scope==="empty"?tr("Search","Búsqueda"):"Web";
  $("status").textContent=rows.length?
    where+" · "+rows.length+tr(" results"," resultados")+" · "+sources.size+tr(" sites"," sitios")+" · "+(ms/1000).toFixed(2)+" s":
    tr("No close matches. Try a shorter question.","Sin resultados cercanos. Probá una pregunta más corta.");
@@ -63,15 +118,49 @@ function link(url,text){
  const a=el("a",text);
  a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";return a;
 }
+let relatedItems=[];
+function renderRelated(ordered,featured){
+ const panel=$("related");if(!panel)return;
+ panel.replaceChildren();const items=[],seen=new Set();
+ if(!$("localOnly").checked&&!$("quantumMode").checked){
+  for(const r of [...(featured?[featured]:[]),...ordered]){
+   if(!r.image||seen.has(r.image))continue;seen.add(r.image);items.push({...r,category:"image"});
+  }
+  items.push(...relatedItems);
+ }
+ panel.hidden=!items.length;if(!items.length)return;
+ panel.append(el("h2",tr("Related to your search","Relacionado con tu búsqueda")));
+ for(const [kind,label] of [["image",tr("Documentary images","Imágenes documentadas")],["book",tr("Books and editions","Libros y ediciones")],["album",tr("Albums","Discos")]]){
+  const group=items.filter(r=>r.category===kind).slice(0,6);if(!group.length)continue;
+  panel.append(el("h3",label));const grid=el("div");grid.className="related-grid";
+  for(const r of group){const a=link(r.url,"");const img=el("img");img.src=r.image;img.alt=r.title;img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>{a.remove();if(!grid.children.length){grid.previousElementSibling?.remove();grid.remove();}};a.append(img,el("span",r.title),el("small",r.source||""));grid.append(a)}
+  panel.append(grid);
+ }
+}
+async function relatedSearch(q,featured,signal){
+ const topic=featured?.title||q;
+ const music=/\b(?:band|musician|singer|composer|music group|rock group|cantante|musico|compositor|banda|grupo musical|album|disco|discography|discografia)\b/i.test(fold((featured?.description||"")+" "+(featured?.content||"").slice(0,350)+" "+q));
+ const response=await fetch("/search/related",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:topic.slice(0,180),music}),signal});
+ if(!response.ok)return [];
+ const data=await response.json();
+ return (Array.isArray(data.items)?data.items:[]).filter(r=>clean(r.url)&&clean(r.image)&&["book","album"].includes(r.category)).slice(0,12);
+}
+
 function render(research){
  lastResearch=research;
  const results=$("results"),summary=$("research");
  results.replaceChildren();summary.replaceChildren();
- const ordered=rows.map((r,i)=>({r,s:(weights.get(new URL(r.url).hostname)||0)*.05-i/Math.max(1,rows.length)}))
+ const ordered=rows.map((r,i)=>({r,s:(r.entity?10:0)+(weights.get(new URL(r.url).hostname)||0)*.05-i/Math.max(1,rows.length)}))
   .sort((a,b)=>b.s-a.s).map(x=>x.r);
- if(research&&answer.length){
+ const featured=ordered.find(r=>r.entity&&r.content);
+ renderRelated(ordered,featured);
+ if(featured){
+  const card=el("article");card.className="entity-result";
+  if(featured.image){const img=el("img");img.src=featured.image;img.alt=featured.title;img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();card.append(img)}
+  const details=el("div");details.append(el("small",featured.source),el("h2",featured.title));if(featured.description)details.append(el("p",featured.description));details.append(el("p",featured.content),link(featured.url,tr("Read source and image attribution","Leer fuente y atribución de imagen")));card.append(details);summary.append(card);
+ }else if(research&&answer.some(item=>reliableExcerpt(item,ordered))){
   summary.append(el("h2",tr("Answer from sources","Respuesta de las fuentes")));
-  for(const item of answer){
+  for(const item of answer.filter(item=>reliableExcerpt(item,ordered))){
    const i=ordered.findIndex(r=>r.url===item.url);if(i<0)continue;
    const p=el("p",item.text+" ");
    p.append(link(item.url,"["+(i+1)+"] "+new URL(item.url).hostname.replace(/^www\./,"")));
@@ -83,7 +172,7 @@ function render(research){
  for(const [i,r] of ordered.entries()){
   const card=el("article");card.className="result";
   const name=new URL(r.url).hostname.replace(/^www\./,"");
-  const info=el("small","["+(i+1)+"] "+name);
+  const info=el("small","["+(i+1)+"] "+name+(r.source?" · "+r.source:"")+(r.kind==="academic"?tr(" · catalog"," · catálogo"):""));
   card.append(info,link(r.url,r.title||name));
   if(r.content)card.append(el("p",r.local?T(r.content):r.content));
   if($("learn").checked){const b=el("button",T("Fuente útil"));b.onclick=()=>learnResult(r,ordered,b);card.append(b)}
@@ -100,7 +189,7 @@ $("form").addEventListener("submit",async e=>{
  const timer=setTimeout(()=>ctrl.abort(),6800);
  const quantum=$("quantumMode").checked;
  const local=quantum?[]:localSearch(q).map(r=>({...r,local:true}));
- rows=[];answer=[];report=null;
+ rows=[];answer=[];report=null;relatedItems=[];$("related").hidden=true;$("related").replaceChildren();
  for(const id of ["correction","results","research"])$(id).replaceChildren();
  $("status").textContent=T("Buscando…");document.body.classList.add("has-results");
  try{
@@ -109,21 +198,46 @@ $("form").addEventListener("submit",async e=>{
    $("status").textContent=rows.length?rows.length+T(" resultados · índice local"):T("Sin coincidencias en el índice local.");return;
   }
   if(local.length){rows=local;render(false)}
-  const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",
+  let direct=[],remote=[],serverOK=false,directOK=false;
+  const paint=()=>{
+   if(ticket!==epoch||ctrl.signal.aborted)return;
+   const featured=direct.filter(r=>r.entity);
+   rows=mergeResults(featured,remote,direct,local);
+   render(answer.length>0||featured.length>0);
+   report={scope:rows.some(r=>!r.local&&(r.kind==="web"||!r.kind))?"web":remote.some(r=>r.kind==="academic")?"academic":rows.length?"own-index":"empty",ms:performance.now()-started};
+   showCounts();
+  };
+  const webJob=(async()=>{
+   const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",
     headers:{"Content-Type":"application/json"},signal:ctrl.signal,
     body:JSON.stringify({q,lang,category:"general",research:true,learn:$("learn").checked,...($("learn").checked?{weights:modelWeights}:{})})});
-  if(!res.ok)throw Error("unavailable");
-  const data=await res.json();if(ticket!==epoch)return;
-  activeAgent=data.agent;
-  const remote=data.results.slice(0,60).flatMap(r=>{
-   const u=clean(r.url);
-   return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),
-     ...($("learn").checked&&validVector(r.features)?{features:r.features}:{})}]:[];
+   if(!res.ok)throw Error("unavailable");
+   const data=await res.json();if(ticket!==epoch||ctrl.signal.aborted)return;
+   if(!Array.isArray(data.results))throw Error("format");
+   serverOK=true;activeAgent=data.agent;
+   remote=data.results.slice(0,60).flatMap(r=>{
+    const u=clean(r.url);
+    return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind,
+      ...($("learn").checked&&validVector(r.features)?{features:r.features}:{})}]:[];
+   });
+   answer=(Array.isArray(data.answer)?data.answer:[]).flatMap(a=>{const u=clean(a?.url);return u&&typeof a.text==="string"&&remote.some(r=>r.url===u.href&&r.content.includes(a.text))?[{url:u.href,text:a.text}]:[]}).slice(0,2);
+   paint();
+  })();
+  const wikiJob=quantum?Promise.resolve():encyclopediaSearch(q,lang,ctrl.signal).then(results=>{
+   if(ticket!==epoch||ctrl.signal.aborted)return;
+   directOK=true;direct=results;paint();
   });
-  rows=[...new Map(remote.concat(local).map(r=>[r.url,r])).values()];
-  answer=(data.answer||[]).filter(a=>typeof a.text==="string"&&a.text&&rows.some(r=>r.url===a.url&&r.content.includes(a.text))).slice(0,2);
-  report={scope:remote.length?data.scope:"own-index",ms:performance.now()-started};
-  render(true);showCounts();if(rows.length<3)showCorrection(q);
+  await Promise.allSettled([webJob,wikiJob]);
+  if(ticket!==epoch)return;
+  if(!serverOK&&!directOK&&!rows.length)throw Error("sources unavailable");
+  if(rows.length){report={scope:rows.some(r=>!r.local&&(r.kind==="web"||!r.kind))?"web":remote.some(r=>r.kind==="academic")?"academic":"own-index",ms:performance.now()-started};showCounts();
+   if(!serverOK&&!quantum)$("status").textContent+=tr(" · web server unavailable; direct sources retained"," · servidor web no disponible; fuentes directas conservadas");
+  }else if(serverOK||directOK){report={scope:"empty",ms:performance.now()-started};showCounts();}
+  if(rows.length<3)showCorrection(q);
+  if(!quantum&&!$("localOnly").checked&&!ctrl.signal.aborted&&rows.length){
+   const featured=rows.find(r=>r.entity);const relatedController=new AbortController();const abortRelated=()=>relatedController.abort();ctrl.signal.addEventListener("abort",abortRelated,{once:true});
+   try{const items=await relatedSearch(q,featured,relatedController.signal);if(ticket===epoch&&!ctrl.signal.aborted){relatedItems=items;renderRelated(rows,featured);}}catch{}finally{ctrl.signal.removeEventListener("abort",abortRelated);}
+  }
  }catch(err){
   if(ticket!==epoch)return;
   if(quantum){$("status").textContent=T("Conexión Quantum no disponible o no verificada. No se envió la consulta por el modo estándar.");return}
