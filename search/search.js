@@ -12,7 +12,21 @@ function editDistance(a,b){let prev=Array.from({length:b.length+1},(_,i)=>i);for
 function correction(q){let changed=false;const out=q.replace(/[\p{L}]{5,}/gu,t=>{const k=fold(t);if(vocabulary.some(v=>fold(v)===k))return t;const ranked=vocabulary.map(v=>({v,k:fold(v)})).filter(v=>v.k[0]===k[0]&&Math.abs(v.k.length-k.length)<=1).map(v=>({...v,d:editDistance(v.k,k)})).sort((a,b)=>a.d-b.d);if(ranked[0]?.d===1&&ranked[1]?.d!==1){changed=true;return ranked[0].v}return t});return changed?out:null}
 function showCorrection(q){$("correction").replaceChildren();const fix=correction(q);if(!fix)return;const b=el("button",T("¿Quisiste decir «")+fix+T("»?"));b.type="button";b.onclick=()=>{$("q").value=fix;$("form").requestSubmit()};$("correction").append(b)}
 const localIndex=[{title:"CAD2D3D BIM",url:"/",content:"Editor CAD 2D y arquitectura BIM",tags:"cad dibujo arquitectura editor cad2d3d"},{title:"Blackline Blocks",url:"/blocks/",content:"Biblioteca de bloques CAD 2D y 3D",tags:"bloques blocks dwg dxf mobiliario"},{title:"Blackline Plans",url:"/plans/",content:"Biblioteca de plantas de arquitectura",tags:"plantas planos arquitectura plans"},{title:"Blackline Convert",url:"/convert/",content:"Conversor de archivos CAD y documentos",tags:"conversor convertir convert pdf dxf dwg"},{title:"REALITY",url:"/reality/",content:"Fotogrametría y reconstrucción 3D",tags:"fotogrametria fotogrametría reality"},{title:"Vitruvius Digital Library",url:"https://vitruvius-digital-library.org/",content:"Biblioteca digital de Vitruvio",tags:"vitruvio vitruvius vitruvia biblioteca"}];
-function localSearch(q){const terms=fold(q).split(/\s+/).filter(Boolean);if(!terms.length)return [];return localIndex.filter(r=>terms.every(t=>fold(r.title+" "+r.tags).includes(t))).map(r=>({title:r.title,url:new URL(r.url,location.origin).href,content:r.content}))}
+function suiteIntent(query){
+ const q=String(query||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+ const cad=/\b(cad|bim|cad2d3d|dwg|dxf|ifc|arquitectura|architectural|architecture|arquitectonicos?|arquitectonicas?)\b/.test(q);
+ const formats=q.match(/\b(dwg|dxf|ifc|pdf|docx|xlsx|jpg|jpeg|png|webp|heic|stl|obj|svg)\b/g)||[];
+ if(/\b(blackline convert|conversor|converter)\b/.test(q)||(/\b(convert\w*|conversion|comprimir|compress|merge|split|unir|dividir)\b/.test(q)&&formats.length)||(/\b(to|a|en|para)\b/.test(q)&&new Set(formats).size>=2))return "convert";
+ if(/\b(blackline blocks|bloques cad|cad blocks|cad block|bloques dwg|dwg blocks|dxf blocks|bim objects|objetos bim|bloques dinamicos|dynamic blocks|bloques de puertas|bloques de ventanas|bloques de mobiliario|furniture blocks)\b/.test(q)||(/\b(bloques?|blocks?|symbols|simbolos)\b/.test(q)&&(cad||/\b(dibujo|drawing|2d|3d|free|gratis|descargar|download|puertas|ventanas|muebles|furniture)\b/.test(q)))||/^(bloques|blocks)$/.test(q))return "blocks";
+ if(/\b(blackline plans|floor plans?|house plans?|planos de casas?|plantas de arquitectura|plantas arquitectonicas|planos arquitectonicos|architectural plans?|building plans?|planos de viviendas?|plantas de viviendas?)\b/.test(q)||(/\b(plantas?|planos?|plans?)\b/.test(q)&&(cad||/\b(casas?|viviendas?|farnsworth|palladio|dormitorios?|bathroom|bedroom|cocina|kitchen)\b/.test(q))))return "plans";
+ if(/\b(blackline portal|download cad2d3d|descargar cad2d3d)\b/.test(q)||(/\b(descarg\w*|download|instal\w*)\b/.test(q)&&/\b(cad|cad2d3d|bim|blackline)\b/.test(q)))return "portal";
+ if(/\b(blackline search|buscador blackline|buscador de internet|ai search engine)\b/.test(q))return "search";
+ if(/\b(blackline reality|fotogrametria|photogrammetry)\b/.test(q))return "reality";
+ if(/\b(cad2d3d|blackline cad|cad online|online cad|editor cad|cad editor|dibujo cad|cad drawing|cad 2d|2d cad|3d cad|cad 3d|bim software|software bim|modelado bim|bim modeling)\b/.test(q)||/^(cad|bim|blackline)$/.test(q))return "workspace";
+ return null;
+}
+const suiteProducts={"blocks":["Blackline Blocks","/blocks/","Biblioteca de bloques CAD 2D y 3D","2D and 3D CAD block library"],"plans":["Blackline Plans","/plans/","Biblioteca de plantas de arquitectura","Architectural floor plan library"],"convert":["Blackline Convert","/convert/","Conversor de archivos CAD y documentos","CAD and document converter"],"portal":["Blackline Portal","/portal/","Información y descargas de CAD2D3D BIM","CAD2D3D BIM information and downloads"],"search":["Blackline Search AI","/search/","Buscador web de Blackline","Blackline web search"],"reality":["Blackline REALITY","/reality/","Fotogrametría y reconstrucción 3D","Photogrammetry and 3D reconstruction"],"workspace":["CAD2D3D BIM","/?mode=workspace","Editor CAD 2D y arquitectura BIM","2D CAD and architectural BIM editor"]};
+function localSearch(q){const key=suiteIntent(q);if(key){const [title,url,content,contentEn]=suiteProducts[key];return [{title,url:new URL(url,location.origin).href,content,contentEn,suite:true,source:"Blackline"}]}const terms=fold(q).split(/\s+/).filter(Boolean);if(!terms.length)return [];return localIndex.filter(r=>r.title==="Vitruvius Digital Library"&&terms.every(t=>fold(r.title+" "+r.tags).includes(t))).map(r=>({title:r.title,url:new URL(r.url,location.origin).href,content:r.content}))}
 
 
 const validVector=v=>Array.isArray(v)&&v.length===4&&v.every(x=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=1);
@@ -98,7 +112,7 @@ function reliableExcerpt(item,rows){
 }
 function mergeResults(...groups){
  const found=new Map();
- for(const r of groups.flat()){const u=clean(r.url);if(!u)continue;const key=u.hostname.replace(/^www\./,"")+u.pathname.replace(/\/$/,"")+u.search;
+ for(const r of groups.flat()){const u=clean(r.url);if(!u)continue;const ownHost=u.hostname.replace(/^www\./,"")===location.hostname.replace(/^www\./,"");const search=ownHost&&u.pathname==="/"&&u.search==="?mode=workspace"?"":u.search;const key=u.hostname.replace(/^www\./,"")+u.pathname.replace(/\/$/,"")+search;
   if(!found.has(key))found.set(key,r);
  }
  return [...found.values()].slice(0,60);
@@ -150,10 +164,12 @@ function render(research){
  lastResearch=research;
  const results=$("results"),summary=$("research");
  results.replaceChildren();summary.replaceChildren();
- const ordered=rows.map((r,i)=>({r,s:(r.entity?10:0)+(weights.get(new URL(r.url).hostname)||0)*.05-i/Math.max(1,rows.length)}))
+ const ordered=rows.map((r,i)=>({r,s:(r.suite?100:r.entity?10:0)+(weights.get(new URL(r.url).hostname)||0)*.05-i/Math.max(1,rows.length)}))
   .sort((a,b)=>b.s-a.s).map(x=>x.r);
  const featured=ordered.find(r=>r.entity&&r.content);
  renderRelated(ordered,featured);
+ const own=ordered.find(r=>r.suite);
+ if(own){const card=el("article");card.className="result";card.append(el("small",tr("[1] Blackline suite · Official tool","[1] Suite Blackline · Herramienta oficial")),link(own.url,own.title),el("p",tr(own.contentEn,own.content)));summary.append(card);}
  if(featured){
   const card=el("article");card.className="entity-result";
   if(featured.image){const img=el("img");img.src=featured.image;img.alt=featured.title;img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();card.append(img)}
@@ -170,6 +186,7 @@ function render(research){
  }
  const cards=document.createDocumentFragment();
  for(const [i,r] of ordered.entries()){
+   if(r.suite)continue;
   const card=el("article");card.className="result";
   const name=new URL(r.url).hostname.replace(/^www\./,"");
   const info=el("small","["+(i+1)+"] "+name+(r.source?" · "+r.source:"")+(r.kind==="academic"?tr(" · catalog"," · catálogo"):""));
@@ -202,7 +219,7 @@ $("form").addEventListener("submit",async e=>{
   const paint=()=>{
    if(ticket!==epoch||ctrl.signal.aborted)return;
    const featured=direct.filter(r=>r.entity);
-   rows=mergeResults(featured,remote,direct,local);
+   rows=mergeResults(local,featured,remote,direct);
    render(answer.length>0||featured.length>0);
    report={scope:rows.some(r=>!r.local&&(r.kind==="web"||!r.kind))?"web":remote.some(r=>r.kind==="academic")?"academic":rows.length?"own-index":"empty",ms:performance.now()-started};
    showCounts();
