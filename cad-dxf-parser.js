@@ -42,7 +42,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
   if(section==='TABLES'&&table==='LAYER'&&type==='LAYER'){
    let name=str(2,'0'),flags=get(70),colorIndex=get(62,7),trueColor=get(420,NaN),weight=get(370,-1);
    let layer=getLayer(name);{const h=str(5,'');if(h)layerByHandle.set(h.toUpperCase(),name)}
-   Object.assign(layer,{color:Number.isFinite(trueColor)?toHex(trueColor):aciHex(colorIndex),visible:colorIndex>=0,frozen:Boolean(flags&1),locked:Boolean(flags&4),width:weight>0?weight/100:.25,linetype:str(6,'CONTINUOUS')});
+   Object.assign(layer,{color:Number.isFinite(trueColor)?toHex(trueColor):aciHex(colorIndex),visible:colorIndex>=0,frozen:Boolean(flags&1),locked:Boolean(flags&4),width:weight>=0?weight/100:.25,linetype:str(6,'CONTINUOUS')});
    continue;
   }
   if(section==='TABLES'&&table==='BLOCK_RECORD'&&type==='BLOCK_RECORD'){const h=str(5,'');if(h)brNames.set(h.toUpperCase(),str(2,''));continue}
@@ -251,7 +251,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
    const {get,str}=fields(record);
    let lname=str(8,'0');if(lname==='0'&&ctx)lname=ctx.layer;
    const layer=getLayer(lname),objectWeight=get(370,-1),objectColor=get(420,NaN),indexColor=get(62,256);
-   const common={layer:lname,width:objectWeight>0?objectWeight/100:(ctx&&objectWeight===-2?ctx.width:layer.width),linetype:str(6,'BYLAYER')};
+   const common={layer:lname,width:objectWeight>=0?objectWeight/100:(ctx&&objectWeight===-2?ctx.width:layer.width),linetype:str(6,'BYLAYER')};
    if(common.linetype==='BYBLOCK')common.linetype=ctx?.linetype||'BYLAYER';
    if(Number.isFinite(objectColor))common.color=toHex(objectColor);
    else if(indexColor>0&&indexColor<256)common.color=aciHex(indexColor);
@@ -272,7 +272,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
         let th=0,solid=false,txt='';for(const [t2,r2] of def.recs){if((t2==='TEXT'||t2==='MTEXT')&&!th){const f=fields(r2);th=f.get(40,0);txt=f.str(1,'')}if(t2==='SOLID')solid=true}
         const base=dimensionStyle,h=th>0?th:base.textHeight,dec=(cleanMText(txt).match(/[.,](\d+)/)||[,''])[1].length;
         const style={...base,textHeight:h,arrow:h*.8,arrowType:solid?'arrow':'tick',precision:Math.min(4,dec),extOffset:h*.4,extBeyond:h*.5,color:common.color||layer.color||''};
-        const ov=str(1,'');const dim={type:'dimension',a,b,p,mode,style,layer:lname,lineweight:common.width,id:entities.length+1};
+        const ov=str(1,'');const dim={type:'dimension',a,b,p,mode,style,layer:lname,width:common.width,lineweight:common.width,id:entities.length+1};
         // Estilo de cota del archivo (DIMSTYLE, código 3) → modelo con nombre en la paleta, como en los CAD de escritorio.
         const dsn=str(3,'').trim().slice(0,70);if(dsn&&/^[\p{L}\p{N} _.()+-]+$/u.test(dsn)){importedDimStyles[dsn]=importedDimStyles[dsn]||style;dim.dimStyleName=dsn}
         if(ov&&ov!=='<>'&&!/<>/.test(ov))dim.label=cleanMText(ov).slice(0,120);
@@ -290,7 +290,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
        if([dim.a,dim.b,dim.p].every(v=>Number.isFinite(v.x)&&Number.isFinite(v.y))&&dist(dim.a,dim.b)>1e-9){
         let th=0;for(const [t2,r2] of def.recs){if((t2==='TEXT'||t2==='MTEXT')){th=fields(r2).get(40,0);break}}
         const h=th>0?th:dimensionStyle.textHeight;
-        const ent={type:'dimension',...dim,style:{...dimensionStyle,textHeight:h,arrow:h*.8,extOffset:h*.4,extBeyond:h*.5,color:common.color||layer.color||''},layer:lname,lineweight:common.width,id:entities.length+1};
+        const ent={type:'dimension',...dim,style:{...dimensionStyle,textHeight:h,arrow:h*.8,extOffset:h*.4,extBeyond:h*.5,color:common.color||layer.color||''},layer:lname,width:common.width,lineweight:common.width,id:entities.length+1};
         const ov=str(1,'');if(ov&&ov!=='<>'&&!/<>/.test(ov))ent.label=cleanMText(ov).slice(0,120);if(common.color)ent.color=common.color;
         budgetEntity(ent);entities.push(ent);expanded++;continue;
        }
