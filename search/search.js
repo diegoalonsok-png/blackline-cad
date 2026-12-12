@@ -47,7 +47,7 @@ $("q").addEventListener("input",()=>$("correction").replaceChildren());
 $("learn").onchange=()=>{if(!$("learn").checked){resetLearning();rows=rows.map(({features,...r})=>r);render(lastResearch)}};
 $("localOnly").onchange=()=>{erase();$("status").textContent=$("localOnly").checked?T("Índice local · sin transmisión de consultas"):T("Modo estándar");};
 $("quantumMode").onchange=()=>{erase();$("status").textContent=$("quantumMode").checked?T("Modo Quantum solicitado · sin degradación automática"):T("Modo estándar");};
-function erase(){window.VitruviaEntityResolver?.clearCache();clearCode();epoch++;run?.abort();run=null;rows=[];report=null;answer=[];relatedItems=[];relatedKey="";$("related").hidden=true;$("related").replaceChildren();resetLearning();$("correction").replaceChildren();$("form").reset(); $("learn").checked=false;$("results").replaceChildren();$("research").replaceChildren();$("status").textContent="";document.body.classList.remove("has-results")}
+function erase(){window.VitruviaEntityResolver?.clearCache();clearCode();epoch++;run?.abort();run=null;rows=[];report=null;answer=[];relatedItems=[];$("related").hidden=true;$("related").replaceChildren();resetLearning();$("correction").replaceChildren();$("form").reset(); $("learn").checked=false;$("results").replaceChildren();$("research").replaceChildren();$("status").textContent="";document.body.classList.remove("has-results")}
 $("erase").onclick=()=>{erase();$("q").focus()};window.addEventListener("pagehide",erase);
 // Entity-first retrieval follows Vitruvia's canonical title and redirect strategy.
 function entityKey(s){return fold(s).replace(/[^\p{L}\p{N}]/gu,"")}
@@ -118,7 +118,7 @@ function link(url,text){
  const a=el("a",text);
  a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";return a;
 }
-let relatedItems=[],relatedKey="";
+let relatedItems=[];
 function renderRelated(ordered,featured){
  const panel=$("related");if(!panel)return;
  panel.replaceChildren();const items=[],seen=new Set();
@@ -189,7 +189,7 @@ $("form").addEventListener("submit",async e=>{
  const timer=setTimeout(()=>ctrl.abort(),6800);
  const quantum=$("quantumMode").checked;
  const local=quantum?[]:localSearch(q).map(r=>({...r,local:true}));
- rows=[];answer=[];report=null;relatedItems=[];relatedKey="";$("related").hidden=true;$("related").replaceChildren();
+ rows=[];answer=[];report=null;relatedItems=[];$("related").hidden=true;$("related").replaceChildren();
  for(const id of ["correction","results","research"])$(id).replaceChildren();
  $("status").textContent=T("Buscando…");document.body.classList.add("has-results");
  try{
@@ -236,7 +236,7 @@ $("form").addEventListener("submit",async e=>{
   if(rows.length<3)showCorrection(q);
   if(!quantum&&!$("localOnly").checked&&!ctrl.signal.aborted&&rows.length){
    const featured=rows.find(r=>r.entity);const relatedController=new AbortController();const abortRelated=()=>relatedController.abort();ctrl.signal.addEventListener("abort",abortRelated,{once:true});
-   try{relatedItems=await relatedSearch(q,featured,relatedController.signal);if(ticket===epoch&&!ctrl.signal.aborted)renderRelated(rows,featured);}catch{}finally{ctrl.signal.removeEventListener("abort",abortRelated);}
+   try{const items=await relatedSearch(q,featured,relatedController.signal);if(ticket===epoch&&!ctrl.signal.aborted){relatedItems=items;renderRelated(rows,featured);}}catch{}finally{ctrl.signal.removeEventListener("abort",abortRelated);}
   }
  }catch(err){
   if(ticket!==epoch)return;
