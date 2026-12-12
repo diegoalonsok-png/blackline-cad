@@ -1,0 +1,24 @@
+name: Blackline Search regression
+on:
+  pull_request:
+    paths:
+      - 'search/**'
+      - 'lib/web-search.mjs'
+      - 'functions/search/**'
+      - '_headers'
+      - 'tests/search-reliability.test.mjs'
+      - '.github/workflows/search-reliability.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check search/search.js && node --check search/sw.js && node --check lib/web-search.mjs
+      - run: node --input-type=module --check < functions/search/api.js
+      - run: node --test tests/search-reliability.test.mjs
