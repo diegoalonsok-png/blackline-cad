@@ -90,11 +90,13 @@ export async function onRequest({request,env,quantum=false}){
  if(!q||q.length>400||!cats.has(cat))return reply({error:"invalid query"},400);
  const providers=[];
  if(env.SEARCH_SEARXNG_URL)providers.push(searx(env,q,cat,false));
- if(env.SEARCH_BRAVE_API_KEY)providers.push(brave(env,q));
- if(!quantum&&env.SEARCH_DB)providers.push(ownIndex(env,q));
+ if(env.SEARCH_ALLOW_PAID_PROVIDER==="1"&&env.SEARCH_BRAVE_API_KEY)providers.push(brave(env,q));
  const web=await Promise.allSettled(providers);
  const webRows=collect(web.flatMap(x=>x.status==="fulfilled"?x.value:[])).filter(noWiki);
- if(webRows.length)return rankedReply(env,q,webRows,"web","Configured web providers / own index",body);
+ if(!quantum&&env.SEARCH_DB){
+  try{const own=await ownIndex(env,q);if(own.length)return rankedReply(env,q,collect([...own,...webRows]),webRows.length?"web":"own-index",webRows.length?"Own index / configured web provider":"Own indexed corpus",body)}catch{}
+ }
+ if(webRows.length)return rankedReply(env,q,webRows,"web","Configured web providers",body);
  if(quantum)return reply({error:"protected provider unavailable"},503);
  const attempts=await Promise.allSettled([crossref(q),books(q),archive(q)]);
  const results=collect(attempts.flatMap(x=>x.status==="fulfilled"?x.value:[])).filter(noWiki);
