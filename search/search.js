@@ -47,7 +47,7 @@ $("q").addEventListener("input",()=>$("correction").replaceChildren());
 $("learn").onchange=()=>{if(!$("learn").checked){resetLearning();rows=rows.map(({features,...r})=>r);render(lastResearch)}};
 $("localOnly").onchange=()=>{erase();$("status").textContent=$("localOnly").checked?T("Índice local · sin transmisión de consultas"):T("Modo estándar");};
 $("quantumMode").onchange=()=>{erase();$("status").textContent=$("quantumMode").checked?T("Modo Quantum solicitado · sin degradación automática"):T("Modo estándar");};
-function erase(){clearCode();epoch++;run?.abort();run=null;rows=[];report=null;answer=[];resetLearning();$("correction").replaceChildren();$("form").reset(); $("learn").checked=false;$("results").replaceChildren();$("research").replaceChildren();$("status").textContent="";document.body.classList.remove("has-results")}
+function erase(){window.VitruviaEntityResolver?.clearCache();clearCode();epoch++;run?.abort();run=null;rows=[];report=null;answer=[];relatedItems=[];relatedKey="";$("related").hidden=true;$("related").replaceChildren();resetLearning();$("correction").replaceChildren();$("form").reset(); $("learn").checked=false;$("results").replaceChildren();$("research").replaceChildren();$("status").textContent="";document.body.classList.remove("has-results")}
 $("erase").onclick=()=>{erase();$("q").focus()};window.addEventListener("pagehide",erase);
 // Entity-first retrieval follows Vitruvia's canonical title and redirect strategy.
 function entityKey(s){return fold(s).replace(/[^\p{L}\p{N}]/gu,"")}
@@ -71,6 +71,7 @@ async function encyclopediaSearch(q,language,signal){
  });
  const props={prop:"extracts|info|pageimages|pageprops|description",exintro:"1",explaintext:"1",exlimit:"8",inprop:"url",pithumbsize:"320",pilimit:"8"};
  const search=l=>request(l+".wikipedia.org",{...props,action:"query",generator:"search",gsrsearch:q,gsrlimit:"8"}).then(d=>parse(d,l));
+ const lookup=l=>request(l+".wikipedia.org",{...props,action:"query",titles:q,redirects:"1"}).then(d=>parse(d,l,true));
  const resolve=async()=>{
   if(!simpleSubject(q))return [];
   const hits=await Promise.allSettled([...new Set([locale,"es","en"])].map(l=>request("www.wikidata.org",{action:"wbsearchentities",search:q,language:l,type:"item",limit:"5"})));
@@ -83,11 +84,11 @@ async function encyclopediaSearch(q,language,signal){
   return pages.map(row=>({...row,description:entity.descriptions?.[locale]?.value||entity.descriptions?.[l]?.value||row.description,source:"Wikipedia / Wikidata",qid:exact.id}));
  };
  try{
-  const results=await Promise.allSettled([search(locale),...(simpleSubject(q)?[search(locale==="en"?"es":"en"),resolve()]:[])]);
+  const results=await Promise.allSettled([search(locale),...(simpleSubject(q)?[lookup(locale),lookup(locale==="en"?"es":"en"),search(locale==="en"?"es":"en"),resolve()]:[])]);
   if(results.every(x=>x.status==="rejected"))throw Error("encyclopedia unavailable");
   const rows=results.flatMap(x=>x.status==="fulfilled"?x.value:[]);
   const canonical=rows.filter(x=>x.entity);
-  const exact=rows.filter(x=>!x.entity&&entityKey(x.title)===entityKey(q)&&x.content);
+  const exact=rows.filter(x=>!x.entity&&x.content&&(entityKey(x.title)===entityKey(q)||(simpleSubject(q)&&typeof window!=="undefined"&&window.VitruviaEntityResolver?.fullNameMatch(q,x.title)&&window.VitruviaEntityResolver.academicCandidate(q,x))));
   return mergeResults(canonical,exact.map(x=>({...x,entity:true})),rows);
  }finally{clearTimeout(timer);signal.removeEventListener("abort",stop)}
 }
@@ -117,6 +118,34 @@ function link(url,text){
  const a=el("a",text);
  a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";return a;
 }
+let relatedItems=[],relatedKey="";
+function renderRelated(ordered,featured){
+ const panel=$("related");if(!panel)return;
+ panel.replaceChildren();const items=[],seen=new Set();
+ if(!$("localOnly").checked&&!$("quantumMode").checked){
+  for(const r of [...(featured?[featured]:[]),...ordered]){
+   if(!r.image||seen.has(r.image))continue;seen.add(r.image);items.push({...r,category:"image"});
+  }
+  items.push(...relatedItems);
+ }
+ panel.hidden=!items.length;if(!items.length)return;
+ panel.append(el("h2",tr("Related to your search","Relacionado con tu búsqueda")));
+ for(const [kind,label] of [["image",tr("Documentary images","Imágenes documentadas")],["book",tr("Books and editions","Libros y ediciones")],["album",tr("Albums","Discos")]]){
+  const group=items.filter(r=>r.category===kind).slice(0,6);if(!group.length)continue;
+  panel.append(el("h3",label));const grid=el("div");grid.className="related-grid";
+  for(const r of group){const a=link(r.url,"");const img=el("img");img.src=r.image;img.alt=r.title;img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>{a.remove();if(!grid.children.length){grid.previousElementSibling?.remove();grid.remove();}};a.append(img,el("span",r.title),el("small",r.source||""));grid.append(a)}
+  panel.append(grid);
+ }
+}
+async function relatedSearch(q,featured,signal){
+ const topic=featured?.title||q;
+ const music=/\b(?:band|musician|singer|composer|music group|rock group|cantante|musico|compositor|banda|grupo musical|album|disco|discography|discografia)\b/i.test(fold((featured?.description||"")+" "+q));
+ const response=await fetch("/search/related",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:topic.slice(0,180),music}),signal});
+ if(!response.ok)return [];
+ const data=await response.json();
+ return (Array.isArray(data.items)?data.items:[]).filter(r=>clean(r.url)&&clean(r.image)&&["book","album"].includes(r.category)).slice(0,12);
+}
+
 function render(research){
  lastResearch=research;
  const results=$("results"),summary=$("research");
@@ -124,9 +153,10 @@ function render(research){
  const ordered=rows.map((r,i)=>({r,s:(r.entity?10:0)+(weights.get(new URL(r.url).hostname)||0)*.05-i/Math.max(1,rows.length)}))
   .sort((a,b)=>b.s-a.s).map(x=>x.r);
  const featured=ordered.find(r=>r.entity&&r.content);
+ renderRelated(ordered,featured);
  if(featured){
   const card=el("article");card.className="entity-result";
-  if(featured.image){const img=el("img");img.src=featured.image;img.alt=featured.title;img.loading="lazy";img.referrerPolicy="no-referrer";card.append(img)}
+  if(featured.image){const img=el("img");img.src=featured.image;img.alt=featured.title;img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();card.append(img)}
   const details=el("div");details.append(el("small",featured.source),el("h2",featured.title));if(featured.description)details.append(el("p",featured.description));details.append(el("p",featured.content),link(featured.url,tr("Read source and image attribution","Leer fuente y atribución de imagen")));card.append(details);summary.append(card);
  }else if(research&&answer.some(item=>reliableExcerpt(item,ordered))){
   summary.append(el("h2",tr("Answer from sources","Respuesta de las fuentes")));
@@ -159,7 +189,7 @@ $("form").addEventListener("submit",async e=>{
  const timer=setTimeout(()=>ctrl.abort(),6800);
  const quantum=$("quantumMode").checked;
  const local=quantum?[]:localSearch(q).map(r=>({...r,local:true}));
- rows=[];answer=[];report=null;
+ rows=[];answer=[];report=null;relatedItems=[];relatedKey="";$("related").hidden=true;$("related").replaceChildren();
  for(const id of ["correction","results","research"])$(id).replaceChildren();
  $("status").textContent=T("Buscando…");document.body.classList.add("has-results");
  try{
@@ -204,6 +234,10 @@ $("form").addEventListener("submit",async e=>{
    if(!serverOK&&!quantum)$("status").textContent+=tr(" · web server unavailable; direct sources retained"," · servidor web no disponible; fuentes directas conservadas");
   }else if(serverOK||directOK){report={scope:"empty",ms:performance.now()-started};showCounts();}
   if(rows.length<3)showCorrection(q);
+  if(!quantum&&!$("localOnly").checked&&!ctrl.signal.aborted&&rows.length){
+   const featured=rows.find(r=>r.entity);const relatedController=new AbortController();const abortRelated=()=>relatedController.abort();ctrl.signal.addEventListener("abort",abortRelated,{once:true});
+   try{relatedItems=await relatedSearch(q,featured,relatedController.signal);if(ticket===epoch&&!ctrl.signal.aborted)renderRelated(rows,featured);}catch{}finally{ctrl.signal.removeEventListener("abort",abortRelated);}
+  }
  }catch(err){
   if(ticket!==epoch)return;
   if(quantum){$("status").textContent=T("Conexión Quantum no disponible o no verificada. No se envió la consulta por el modo estándar.");return}
