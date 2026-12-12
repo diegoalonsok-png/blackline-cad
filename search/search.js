@@ -69,7 +69,7 @@ async function encyclopediaSearch(q,language,signal){
    entity:canonical&&!!text,description:String(x.description||"").slice(0,180),
    image:image?.hostname==="upload.wikimedia.org"&&image.protocol==="https:"?image.href:null}];
  });
- const props={prop:"extracts|info|pageimages|pageprops|description",exintro:"1",explaintext:"1",exlimit:"8",inprop:"url",pithumbsize:"320",pilimit:"8"};
+ const props={prop:"extracts|info|pageimages|pageprops",exintro:"1",explaintext:"1",exlimit:"8",inprop:"url",pithumbsize:"320",pilimit:"8"};
  const search=l=>request(l+".wikipedia.org",{...props,action:"query",generator:"search",gsrsearch:q,gsrlimit:"8"}).then(d=>parse(d,l));
  const lookup=l=>request(l+".wikipedia.org",{...props,action:"query",titles:q,redirects:"1"}).then(d=>parse(d,l,true));
  const resolve=async()=>{
@@ -87,7 +87,7 @@ async function encyclopediaSearch(q,language,signal){
   const results=await Promise.allSettled([search(locale),...(simpleSubject(q)?[lookup(locale),lookup(locale==="en"?"es":"en"),search(locale==="en"?"es":"en"),resolve()]:[])]);
   if(results.every(x=>x.status==="rejected"))throw Error("encyclopedia unavailable");
   const rows=results.flatMap(x=>x.status==="fulfilled"?x.value:[]);
-  const canonical=rows.filter(x=>x.entity);
+  const canonical=rows.filter(x=>x.entity).sort((a,b)=>Number(!!b.qid)-Number(!!a.qid));
   const exact=rows.filter(x=>!x.entity&&x.content&&(entityKey(x.title)===entityKey(q)||(simpleSubject(q)&&typeof window!=="undefined"&&window.VitruviaEntityResolver?.fullNameMatch(q,x.title)&&window.VitruviaEntityResolver.academicCandidate(q,x))));
   return mergeResults(canonical,exact.map(x=>({...x,entity:true})),rows);
  }finally{clearTimeout(timer);signal.removeEventListener("abort",stop)}
@@ -139,7 +139,7 @@ function renderRelated(ordered,featured){
 }
 async function relatedSearch(q,featured,signal){
  const topic=featured?.title||q;
- const music=/\b(?:band|musician|singer|composer|music group|rock group|cantante|musico|compositor|banda|grupo musical|album|disco|discography|discografia)\b/i.test(fold((featured?.description||"")+" "+q));
+ const music=/\b(?:band|musician|singer|composer|music group|rock group|cantante|musico|compositor|banda|grupo musical|album|disco|discography|discografia)\b/i.test(fold((featured?.description||"")+" "+(featured?.content||"").slice(0,350)+" "+q));
  const response=await fetch("/search/related",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:topic.slice(0,180),music}),signal});
  if(!response.ok)return [];
  const data=await response.json();
