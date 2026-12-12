@@ -1432,6 +1432,7 @@ EXT.cancelArchitectureCommand=()=>{
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape')EXT.cancelArchitectureCommand()},true);
 EXT.drawArchitectureCommand=async (raw,options={})=>{
+ if(arqGeneralPlans(raw)){arqOpenPublishedPlans();return;}
  const savedHouse=arqSavedHouseRequest(raw);if(savedHouse){arqOpenHouseGallery(savedHouse);return;}
  if(!arqRoomSetRequest(raw)&&!arqHouseDesignRequest(raw)){
  if(!arqLinkedRoomRequest(raw)){
@@ -1838,7 +1839,7 @@ function arqCheckSanitary(plan,library,options={}){
  return {plan:clone,issues,moved};
 }
 
-async function insertCataloguePlanById(id,isCurrent=()=>true){
+async function insertCataloguePlanById(id,isCurrent=()=>true,options={}){
  const typology=/^T-[A-Z0-9-]{1,8}-\d{3}[a-z]$/.test(id);
  if(!typology&&!/^plan-\d+$/.test(id))throw Error('Identificador de planta inválido');
  if(S().tool!=='select'||S().stage.length)throw Error('Terminá el comando CAD actual.');
@@ -1849,6 +1850,7 @@ async function insertCataloguePlanById(id,isCurrent=()=>true){
  {const checked=arqCheckSanitary(plan,LIB.library);if(checked.issues.length)throw Error('Planta pendiente de revisión sanitaria: '+checked.issues.join(' · '));plan=checked.plan;}
  if(plan.warning&&!window.confirm(plan.warning+'\n\n¿Insertar la propuesta editable?'))return false;
  if(S().tool!=='select'||S().stage.length||!isCurrent())return false;
+ if(options.base){if(!Number.isFinite(options.base.x)||!Number.isFinite(options.base.y))throw Error('Origen inválido');const n=applyArchitecture(plan,options.base);CORE.toast('ARQASSIST · '+n+' entidades CAD');return true;}
  startPick(1,'ARQASSIST · clic en origen / click origin',([p])=>{if(epoch!==arqCommandEpoch)return;try{const n=applyArchitecture(plan,p);CORE.toast('ARQASSIST · '+n+' entidades CAD')}catch(e){CORE.toast(e.message);CORE.log(e.message)}},'arq-command');pick.planPreview=plan;CORE.schedule();return true;
 }
 window.CAD2D_INSERT_CATALOGUE_PLAN=insertCataloguePlanById;
@@ -1972,6 +1974,7 @@ function openArchitectureBar(focus=true){
    if(route.kind==='docs'){EXT.cancelArchitectureCommand();window.CAD2D_ARQ_DOCS.open(route.docs,raw);return;}
    if(route.kind==='classic'){const b=window.CAD2D_BLOCK_BROWSER;if(b?.openClassics){EXT.cancelArchitectureCommand();b.openClassics(arqClassicExpand(raw));}return;}
    if(route.kind==='roomcad'){arqOpenRoomCAD(raw);return;}
+   if(route.kind==='published-plans'){arqOpenPublishedPlans();return;}
    if(route.kind==='house'){arqOpenHouseGallery(route.query||raw);return;}
    if(route.kind==='web'){arqOpenWebReference(raw);return;}
    if(route.kind==='catalogue'){EXT.cancelArchitectureCommand();openArqPlanCatalogue(route.category,raw);return;}
@@ -2062,8 +2065,11 @@ function arqLinkedRoomRequest(raw){
  const q=String(raw||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  return /\d\s*(?:mm|cm|m)?\s*(?:x|×|por|by)\s*\d/.test(q)&&(/\b(?:cocina|kitchen)\b.*(?:\+|\bcon\b|\by\b|\bwith\b|\band\b).*\b(?:lavadero|laundry)\b/.test(q)||/\b(?:living|salon)\b.*(?:\+|\bcon\b|\by\b|\bwith\b|\band\b).*\b(?:comedor|dining)\b/.test(q))&&!/\b(?:buscar|busca|mostrar|mostrame|search|find|show|fotos?|referencias?)\b/.test(q);
 }
+function arqGeneralPlans(raw){return /^(?:(?:ver|mostrar|mostrame|buscar|show|browse|find)\s+)?(?:plantas? de arquitectura|planos? de arquitectura|plantas? arquitectonicas|planos? arquitectonicos|architectural (?:floor )?plans|architecture plans)$/.test(String(raw||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim());}
+function arqOpenPublishedPlans(){EXT.cancelArchitectureCommand();window.open('/plans/?drawing=floor&lang=en','_blank','noopener');}
 function arqRouteOf(raw){
  raw=String(raw||'').trim().replace(/\s+/g,' ');
+ if(arqGeneralPlans(raw))return {kind:'published-plans'};
  if(/^(?:calco|calcar|calcar planta|traceplan|trace plan)$/i.test(raw))return {kind:'calco'};
  if(arqRestaurantRequest(raw))return {kind:'draw'};
  if(arqAuditoriumRequest(raw))return {kind:'draw'};
