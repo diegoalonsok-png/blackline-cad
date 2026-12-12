@@ -111,3 +111,18 @@ test("prefer explicit attribution over an unresolved possessive",()=>{
   assert.match(answerFrom(q,hits)[0].text,/Frank Gehry/);
   assert.deepEqual(answerFrom(q,hits.slice(0,1)),[]);
 });
+
+test("capital questions prefer informative sources and reject wrong-country answers",()=>{
+ const q="capital de Francia";
+ const rows=[
+ {url:"https://www.spanishdict.com/translate/paris",title:"Paris es la capital de Francia | Spanish Translator",content:"Translate Paris es la capital de francia. See Spanish-English translations."},
+ {url:"https://www.facebook.com/post",title:"París, capital de Francia",content:"París, la capital de Francia, es famosa por su encanto romántico."},
+ {url:"https://example.edu/france",title:"Geography of France",content:"Paris is the capital of France and is situated along the Seine river."},
+ {url:"https://example.org/germany",title:"Capital city of Germany",content:"Berlin is the capital of Germany and a major European city."}
+ ];
+ const hits=rankSources(q,[{source:"fixture",kind:"web",rows}],"es");
+ assert.equal(hits[0].url,rows[2].url);
+ assert(!hits.some(r=>r.url===rows[3].url));
+ assert.equal(answerFrom(q,hits,"es")[0].url,rows[2].url);
+ assert.deepEqual(answerFrom(q,hits.filter(r=>r.url!==rows[2].url),"es"),[]);
+});
