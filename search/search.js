@@ -387,7 +387,7 @@ const meaning=window.BlacklineMeaning;
 const facet=k=>({
  person:analysis?.credit?tr("Authorship","Autoría"):tr("Who","Quién"),
  date:tr("Date","Fecha"),place:tr("Location","Ubicación"),compare:tr("Comparison","Comparación"),
- capital:tr("Capital","Capital"),use:tr("Uses","Usos"),how:tr("Explanation","Explicación"),definition:tr("Definition","Definición")
+ capital:tr("Capital","Capital"),quantity:tr("Quantity","Cantidad"),use:tr("Uses","Usos"),how:tr("Explanation","Explicación"),definition:tr("Definition","Definición")
 })[k];
 function openPicture(i){
  if(!photos.length)return;
@@ -518,7 +518,7 @@ function render(research){
   const multi=analysis?.intents.length>1||analysis?.compare;
   // Prefer evidence that explicitly answers the detected intent. A generic provider
   // snippet is a fallback only for single-part questions with no intent-matched passage.
-  const selected=multi||parts.length?parts:extracts;
+  const selected=multi||parts.length||analysis?.intents.includes("quantity")?parts:extracts;
   if(selected.length){
    summary.append(el("h2",tr("Answer from sources","Respuesta con fuentes")));
    for(const item of selected){
