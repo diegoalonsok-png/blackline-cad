@@ -1,0 +1,67 @@
+[
+  {
+    "name": "Vivienda en H - 4 dormitorios, estudio y cochera doble",
+    "estimatedArea": 217,
+    "metrics": {
+      "blocks": 52,
+      "doors": 11,
+      "windows": 16,
+      "hatches": 73,
+      "dimensions": 10,
+      "walls": 70
+    },
+    "validation": "Structural generation checks only; architectural and CAD browser QA pending"
+  },
+  {
+    "name": "Vivienda en H - 4 dormitorios, piscina y cochera triple",
+    "estimatedArea": 327,
+    "metrics": {
+      "blocks": 57,
+      "doors": 14,
+      "windows": 15,
+      "hatches": 72,
+      "dimensions": 14,
+      "walls": 68
+    },
+    "validation": "Structural generation checks only; architectural and CAD browser QA pending"
+  },
+  {
+    "name": "Vivienda de dos alas oblicuas - patio y 4 dormitorios",
+    "estimatedArea": 170,
+    "metrics": {
+      "blocks": 42,
+      "doors": 6,
+      "windows": 15,
+      "hatches": 46,
+      "dimensions": 10,
+      "walls": 42
+    },
+    "validation": "Structural generation checks only; architectural and CAD browser QA pending"
+  },
+  {
+    "name": "Vivienda en H - 4 dormitorios, galeria y garaje doble",
+    "estimatedArea": 236,
+    "metrics": {
+      "blocks": 50,
+      "doors": 9,
+      "windows": 15,
+      "hatches": 71,
+      "dimensions": 16,
+      "walls": 69
+    },
+    "validation": "Structural generation checks only; architectural and CAD browser QA pending"
+  },
+  {
+    "name": "Vivienda con patio lateral y escalera - planta baja",
+    "estimatedArea": 165,
+    "metrics": {
+      "blocks": 29,
+      "doors": 8,
+      "windows": 7,
+      "hatches": 46,
+      "dimensions": 10,
+      "walls": 43
+    },
+    "validation": "Structural generation checks only; architectural and CAD browser QA pending"
+  }
+]
