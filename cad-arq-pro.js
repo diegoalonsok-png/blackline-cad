@@ -1505,22 +1505,22 @@ function arqPlanThumbnail(plan){
  for(const w of plan.walls){
   const L=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]),ux=(w.b[0]-w.a[0])/L,uy=(w.b[1]-w.a[1])/L,pt=t=>[w.a[0]+ux*t,-w.a[1]-uy*t];
   const ops=plan.openings.filter(o=>o.host===w.id).sort((a,b)=>a.offset-b.offset);let at=0;
-  const line=(a,b)=>{if(b>a)body+='<line x1="'+pt(a)[0]+'" y1="'+pt(a)[1]+'" x2="'+pt(b)[0]+'" y2="'+pt(b)[1]+'" stroke="#53575a" stroke-width="'+w.thickness+'" stroke-linecap="butt"/>'};
+  const line=(a,b)=>{if(b>a)body+='<line x1="'+pt(a)[0]+'" y1="'+pt(a)[1]+'" x2="'+pt(b)[0]+'" y2="'+pt(b)[1]+'" stroke="#17191c" stroke-width="'+w.thickness+'" stroke-linecap="butt"/>'};
   for(const o of ops){const a=o.offset-o.width/2,b=o.offset+o.width/2;line(at,a);const [x,y]=pt(a),angle=-Math.atan2(uy,ux)*180/Math.PI;
    const fw=Math.min(.05,o.width*.12),fd=w.thickness,span=o.width-2*fw,flip=o.orientation?.mirror?' translate('+o.width+' 0) scale(-1 1)':'',rev=o.orientation?.reverseHostDirection?' translate('+o.width+' 0) rotate(180)':'';
-   body+='<g transform="translate('+x+' '+y+') rotate('+angle+')'+rev+flip+'" stroke="'+(o.kind==='framed-window'?'#69949b':'#74716b')+'" stroke-width=".012" fill="none"><rect x="0" y="'+(-fd/2)+'" width="'+fw+'" height="'+fd+'"/><rect x="'+(o.width-fw)+'" y="'+(-fd/2)+'" width="'+fw+'" height="'+fd+'"/>';
+   body+='<g transform="translate('+x+' '+y+') rotate('+angle+')'+rev+flip+'" stroke="'+(o.kind==='framed-window'?'#227aab':'#a06a2c')+'" stroke-width=".012" fill="none"><rect x="0" y="'+(-fd/2)+'" width="'+fw+'" height="'+fd+'"/><rect x="'+(o.width-fw)+'" y="'+(-fd/2)+'" width="'+fw+'" height="'+fd+'"/>';
    if(o.kind==='swing-door')body+='<path d="M'+fw+' 0 V-'+span+' M'+fw+' -'+span+' A'+span+' '+span+' 0 0 1 '+(o.width-fw)+' 0"/>';
    else if(o.kind==='double-door'){const half=span/2;body+='<path d="M'+fw+' 0 V-'+half+' M'+fw+' -'+half+' A'+half+' '+half+' 0 0 1 '+(o.width/2)+' 0 M'+(o.width-fw)+' 0 V-'+half+' M'+(o.width-fw)+' -'+half+' A'+half+' '+half+' 0 0 0 '+(o.width/2)+' 0"/>';}
    else for(const yy of [-fd/2,fd/2,-fw*.28,fw*.28])body+='<path d="M'+fw+' '+yy+' H'+(o.width-fw)+'"/>';
    body+='</g>';at=b;}
   line(at,L);
   // Corner fill only at actual junctions; native insertion has its own wall joiner.
-  for(const [x,y] of [w.a,w.b])body+='<rect x="'+(x-w.thickness/2)+'" y="'+(-y-w.thickness/2)+'" width="'+w.thickness+'" height="'+w.thickness+'" fill="#53575a"/>';
+  for(const [x,y] of [w.a,w.b])body+='<rect x="'+(x-w.thickness/2)+'" y="'+(-y-w.thickness/2)+'" width="'+w.thickness+'" height="'+w.thickness+'" fill="#17191c"/>';
  }
  for(const b of plan.blocks){const it=byId(b.catalogId);if(!it)continue;const svg=svgFor(it,...(b.nominalSize||[it.w,it.d]),{height:110});const i=svg.indexOf('<g '),j=svg.lastIndexOf('</svg>');if(i<0||j<0)continue;
-  body+='<g transform="translate('+b.point[0]+' '+(-b.point[1])+') rotate('+(-b.rotation)+')" color="#343e40">'+svg.slice(i,j)+'</g>';}
+  body+='<g transform="translate('+b.point[0]+' '+(-b.point[1])+') rotate('+(-b.rotation)+')" color="'+(/^san-/.test(b.catalogId)?'#187b79':b.layer==='KITCHEN'?'#986218':/wardrobe|closet/i.test(b.role||'')?'#637c2c':'#78559c')+'">'+svg.slice(i,j)+'</g>';}
  for(const l of plan.labels||[]){if(!Array.isArray(l.point))continue;const [x,y]=l.point;body+='<g fill="#444" font-family="Arial,sans-serif" text-anchor="middle"><text font-size=".18" font-weight="bold" x="'+x+'" y="'+(-y-.02)+'">'+esc(l.text||'')+'</text><text font-size=".13" x="'+x+'" y="'+(-y+.26)+'">'+esc(l.sub||'')+'</text></g>';}
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[minX-pad,-maxY-pad,maxX-minX+2*pad,maxY-minY+2*pad].join(' ')+'" style="width:100%;height:142px;display:block;background:#f4efe3;border-radius:4px" role="img" aria-label="Planta arquitectónica">'+body+'</svg>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[minX-pad,-maxY-pad,maxX-minX+2*pad,maxY-minY+2*pad].join(' ')+'" style="width:100%;height:142px;display:block;background:#ffffff;border-radius:4px" role="img" aria-label="Planta arquitectónica">'+body+'</svg>';
 }
 async function openArqPlanCatalogue(category,query=''){
  const old=document.getElementById('arqPlanCatalogue');if(old){old.close();old.remove();}
