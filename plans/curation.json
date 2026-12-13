@@ -1,4 +1,10 @@
 {
+ "reviewHolds": {
+  "commons-119221397": "Identifying graphic and personal title block; excluded on visual quality review",
+  "commons-15078307": "Visible branded logo on sheet",
+  "commons-fallingwater": "Visible branded logo on sheet",
+  "commons-bungalow-01": "Identifying graphic and personal title block; excluded on visual quality review"
+ },
  "hide": {
   "commons-10408008": "dibujo muy deficiente",
   "commons-107956997": "dibujo muy deficiente",

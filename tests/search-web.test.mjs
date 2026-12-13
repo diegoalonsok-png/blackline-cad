@@ -111,3 +111,22 @@ test("prefer explicit attribution over an unresolved possessive",()=>{
   assert.match(answerFrom(q,hits)[0].text,/Frank Gehry/);
   assert.deepEqual(answerFrom(q,hits.slice(0,1)),[]);
 });
+
+test("a design request avoids real estate adverts but an explicit property search keeps them",()=>{
+ const ad={url:"https://classifieds.example/a",title:"Casa de 90 m2 en venta · 3 dormitorios",content:"Venta de casa de 90 m2 con 3 dormitorios en una planta con patio y jardín."};
+ const drawing={url:"https://studio.example/b",title:"Planta de vivienda de 90 m²",content:"La planta de la casa de 90m2 organiza tres dormitorios en torno al patio central."};
+ const q="planta de casa de 90 m² con 3 dormitorios";
+ const output=rankSources(q,[{kind:"web",rows:[ad,drawing]}]);
+ assert.deepEqual(output.map(r=>r.url),[drawing.url]);
+ assert.deepEqual(answerFrom(q,[{...ad,kind:"web"}]),[]);
+ assert.equal(rankSources("casa en venta 90 m2 3 dormitorios",[{kind:"web",rows:[ad]}]).length,1);
+});
+test("bilingual CAD vocabulary, clean excerpts and object constraints",()=>{
+ const rows=[
+  {title:"Bloques para CAD en formato DXF",content:"Los bloques de mesas en formato DXF tienen diversas medidas.",url:"https://wrong.example/"},
+  {title:"Sliding door block DXF",content:"# **Sliding doors** are available in the [DXF](https://good.example/model) block library.",url:"https://good.example/?utm_medium=test"}
+ ];
+ const r=rankSources("bloque de puerta corrediza DXF",[{kind:"web",rows}]);
+ assert.equal(r.length,1);assert.equal(r[0].url,"https://good.example/");
+ assert.equal(r[0].content,"Sliding doors are available in the DXF block library.");
+});

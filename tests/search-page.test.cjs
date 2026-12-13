@@ -1,0 +1,87 @@
+// Exercise the actual submit and privacy handlers with a small offline DOM.
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const read=file=>fs.readFileSync('search/'+file,'utf8');
+function page(fetch){
+ const html=read('index.html'),nodes={};
+ function element(tag){
+   return {tagName:tag.toUpperCase(),value:"",checked:false,hidden:false,dataset:{},children:[],attrs:{},listeners:{},
+     textContent:"",style:{removeProperty(){}},classList:{add(){},remove(){},toggle(){}},
+     setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},hasAttribute(k){return k in this.attrs},
+     append(...children){this.children.push(...children)},replaceChildren(...children){this.children=children;this.textContent=""},
+     addEventListener(k,cb){this.listeners[k]=cb},focus(){},click(){return this.onclick?.()},
+     dispatchEvent(e){this['on'+e.type]?.(e);return this.listeners[e.type]?.(e)},
+     requestSubmit(){return this.listeners.submit({preventDefault(){}})},reset(){nodes.q.value=""}
+   };
+ }
+ for(const [,tag,id] of html.matchAll(/<(\w+)[^>]*\sid="([^"]+)"/g))nodes[id]=element(tag);
+ const tabs=[...html.matchAll(/data-scope="(\w+)"/g)].map(m=>Object.assign(element("button"),{dataset:{scope:m[1]}}));
+ const document={getElementById:id=>nodes[id],createElement:element,createDocumentFragment:()=>element('div'),
+   createElementNS:(_,tag)=>element(tag),documentElement:element("html"),body:element("body"),
+   querySelectorAll:s=>s==="[data-scope]"?tabs:[],addEventListener(){}};
+ const ctx=vm.createContext({document,location:{origin:"https://blackline-cad.org"},navigator:{language:"es-AR"},
+   fetch,Event,URL,URLSearchParams,AbortController,setTimeout,clearTimeout,performance,addEventListener(){}});
+ vm.runInContext("this.window=this;",ctx);
+ for(const [,file] of html.matchAll(/<script defer src="\.\/([\w.-]+)\?/g))vm.runInContext(read(file),ctx,{filename:file});
+ const tab=s=>tabs.find(b=>b.dataset.scope===s);
+ const search=q=>{nodes.q.value=q;return nodes.form.requestSubmit()};
+ const first=()=>nodes.catalogue.children.find(n=>n.className==="cad-grid")?.children[0];
+ return {nodes,tab,search,first,ctx};
+}
+test("private search uses no requests or remote previews and clears state",async()=>{
+ let calls=0;
+ const {nodes,search,first,tab}=page(()=>{calls++;throw Error("offline")});
+ nodes.privateToggle.click();assert.equal(tab("web").disabled,true);
+ await search("casa de 90 m² con 2 dormitorios");
+ assert.match(first().href,/plans\/\?sheet=T-2D-L-090e&lang=es/);
+ assert.equal(first().children[0].children.length,0);
+ await search("inodoro DWG");assert.match(first().href,/blocks\/\?block=sel-inodoro&lang=es&dimension=2D#results/);
+ await search("convertir dwg a dxf");
+ assert.match(nodes.results.children[0].children[0].children[1].href,/\/convert\/dwg-a-dxf$/);
+ await search("comando recortar");assert.equal(first().className,"command-match");
+ nodes.erase.click();assert.equal(nodes.catalogue.hidden,true);assert.equal(nodes.q.value,"");
+ assert.equal(nodes.results.children.length,0);assert.equal(calls,0);
+});
+test("local filters, language switching, typo and alternate formats never resubmit externally",async()=>{
+ let calls=0;
+ const {nodes,search,tab,first}=page(()=>{calls++;throw Error("offline")});
+ tab("blocks").click();
+ await search("puerta corrediza 3D");
+ assert.match(first().href,/block=bl-arch3d-sliding-door/);
+ assert.equal(first().children[0].children[0].tagName,"SVG");
+ nodes.lang.click();assert.match(first().href,/lang=en/);
+ await search("ventanas 3D DWG");
+ assert.match(nodes.correction.children[0].textContent,/DXF/);
+ await search("blpques de inodoros");
+ assert.match(nodes.correction.children[0].textContent,/bloques de inodoros/i);
+ tab("all").click();assert.equal(calls,0);
+});
+test("when a provider fails, the local results remain and retry is offered",async()=>{
+ const {nodes,search,first}=page(async()=>new Response(null,{status:502}));
+ await search("planta de casa de 90 m² con 3 dormitorios");
+ assert.equal(nodes.retry.hidden,false);assert.match(first().href,/sheet=T-3D-B-095a/);
+ assert.match(nodes.status.textContent,/Servicio web no disponible/);
+});
+test("cancellation and superseding searches discard stale remote results",async()=>{
+ const pending=[];
+ const {nodes,search,first}=page((url,opts)=>new Promise(resolve=>{
+   pending.push({url,opts,resolve:()=>resolve(Response.json({results:[{title:"Old",url:"https://old.example/"}]}))});
+ }));
+ const a=search("casa de 90 m2");
+ const b=search("ventana 3D");
+ assert.equal(pending.length,2);assert.ok(pending[0].opts.signal.aborted);
+ assert.equal(pending[0].url,"/search/api");assert.equal(pending[0].opts.credentials,"omit");
+ nodes.cancel.click();assert.ok(pending[1].opts.signal.aborted);
+ pending.forEach(r=>r.resolve());await Promise.all([a,b]);
+ assert.match(first().href,/dimension=3D/);assert.match(nodes.status.textContent,/detenida/);
+ assert.equal(nodes.results.children[0].children.length,0);
+});
+test("only excerpts present in their cited result appear, and unsafe links are discarded",async()=>{
+ const url="https://studio.example/plan",content="La propuesta de vivienda tiene una planta en L organizada en torno a un patio.";
+ const {nodes,search}=page(async()=>Response.json({
+   results:[{title:"Plan",content,url,kind:"web"},{title:"Bad",url:"javascript:alert(1)"}],
+   answer:[{text:"This invented answer cannot be found in the original snippet at all.",url},{text:content,url}]
+ }));
+ await search("casa de 90 m²");assert.equal(nodes.research.children.length,3);
+ assert.equal(nodes.research.children[1].textContent.trim(),content);
+ assert.equal(nodes.research.children[1].children[0].href,url);
+});
