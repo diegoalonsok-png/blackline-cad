@@ -226,7 +226,7 @@ function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=
 function btn(txt,fn){const b=el('button','',txt);b.type='button';b.onclick=fn;return b}
 function link(txt,href){const a=el('a','',txt);a.href=href;return a}
 function words(x){return norm([x.name,x.en,x.id,x.cat,...(labels[x.cat]||[]),...x.formats,x.dimension,x.tags||'',planCategories.has(x.cat)?'plano planta arquitectura floor plan architecture':''].join(' '))}
-function matches(x,q){if(!q.trim())return true;const hay=words(x);return norm(q).trim().split(/\s+/).filter(Boolean).every(v=>{if(/^(puertas?|doors?)$/.test(v))return x.cat==='doors';if(/^(ventanas?|windows?)$/.test(v))return x.cat==='windows';return hay.includes(v)||lex.some(([a,b])=>(v===a||v===b)&&(hay.includes(a)||hay.includes(b)))})}
+function matches(x,q){if(!q.trim())return true;if(q===requestedBlock)return x.id===q;const hay=words(x);return norm(q).trim().split(/\s+/).filter(Boolean).every(v=>{if(/^(puertas?|doors?)$/.test(v))return x.cat==='doors';if(/^(ventanas?|windows?)$/.test(v))return x.cat==='windows';return hay.includes(v)||lex.some(([a,b])=>(v===a||v===b)&&(hay.includes(a)||hay.includes(b)))})}
 
 const rejectedPreviews=new Set(),previewGood=new Set();let previewRefresh;
 function rejectPreview(x){if(rejectedPreviews.has(x.id))return;rejectedPreviews.add(x.id);previewGood.delete(x.id);clearTimeout(previewRefresh);previewRefresh=setTimeout(render,150)}
@@ -340,5 +340,8 @@ function meshPreview(x){
 $('lang').onclick=()=>{lang=lang==='es'?'en':'es';store('blackline-blocks-lang',lang);apply()};$('theme').onclick=()=>{theme=theme==='dark'?'light':'dark';store('blackline-blocks-theme',theme);apply()};
 $('search').oninput=()=>{page=0;render()};$('dim').onchange=e=>{dimension=e.target.value;if(categoryDimension(category)!=='all'&&dimension!=='all'&&categoryDimension(category)!==dimension)category='all';page=0;render()};$('prev').onclick=()=>{page--;render();$('results').scrollIntoView()};$('next').onclick=()=>{page++;render();$('results').scrollIntoView()};
 const urlParams=new URLSearchParams(location.search),requestedCategory=urlParams.get('category');if(urlParams.get('dimension')==='3D'){dimension='3D';$('dim').value='3D'}if(['models3d','doors3d','windows3d'].includes(requestedCategory)){dimension='3D';$('dim').value='3D';}if(requestedCategory&&Object.hasOwn(labels,requestedCategory)){category=requestedCategory;dimension=categoryDimension(category)==='all'?dimension:categoryDimension(category);$('dim').value=dimension;}
-lang=new URLSearchParams(location.search).get('lang')==='en'?'en':saved('blackline-blocks-lang')==='en'?'en':'es';theme=saved('blackline-blocks-theme')==='dark'?'dark':'light';apply();load();
+// A search result points to one public card. Keep all normal preview and eligibility checks.
+const requestedBlock=urlParams.get('block');
+if(safeId(requestedBlock))$('search').value=requestedBlock;
+lang=urlParams.get('lang')==='en'?'en':urlParams.get('lang')==='es'?'es':saved('blackline-blocks-lang')==='en'?'en':'es';theme=saved('blackline-blocks-theme')==='dark'?'dark':'light';apply();load();
 </script></body></html>

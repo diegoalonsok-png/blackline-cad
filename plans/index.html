@@ -96,7 +96,7 @@ function localPlanPreview(x,base){
 function tracedCadPlan(x,base){
  return !!x&&/^trace-\d{8}-\d{2}$/.test(x.id)&&['house','apartment','bedroom'].includes(x.cat)&&x.kind==='cad'&&localPlanPreview(x,base)&&x.files?.DXF===base+x.id+'.dxf';
 }
-const catalogueBridge=window.parent!==window&&new URLSearchParams(location.search).get('arqassist-catalogue')==='1';
+const catalogueBridge=typeof window!=='undefined'&&window.parent!==window&&new URLSearchParams(location.search).get('arqassist-catalogue')==='1';
 async function load(){
  // works.json and catalog.json are small; the large catalogues download at the same time and are added once these two arrive.
  const first=Promise.all([(async()=>{try{const m=await json('/plans/works.json');if(m.schema===1&&Array.isArray(m.works)){works=m.works.filter(w=>safe(w.id)&&Array.isArray(w.files)&&Array.isArray(w.prefixes)&&Array.isArray(w.authors));if(Number.isInteger(m.target)&&m.target>0)workTarget=m.target}}catch(e){errors.push('Architectural works')}})(),(async()=>{try{const c=await json('/plans/catalog.json');if(c.schema===1&&c.items){catalog=c.items;if(Array.isArray(c.houses)&&c.houses.length)catalogHouses=new Set(c.houses)}}catch(e){errors.push('Catalogue')}})()]);

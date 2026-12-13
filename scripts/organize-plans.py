@@ -157,6 +157,10 @@ def build():
         # Las láminas revisadas u obras documentadas abren cada siglo
         out["rank"] = 0 if work else 1 if fix else 2 if author else 3
         items[x["id"]] = out
+    # Respect later visual reviews, including alternate IDs from earlier imports.
+    # The site, image sitemap and search snapshot must share these exclusions.
+    for key, reason in cur.get("reviewHolds", {}).items():
+        items.setdefault(key, {}).update(hide=True, reviewReason=reason)
     return json.dumps({"schema": 1, "houses": distinct_houses(), "items": items}, ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace('},"commons', '},\n"commons') + "\n"
 
 
@@ -180,7 +184,7 @@ if __name__ == "__main__":
         if "--check" not in sys.argv: path.write_text(want)
         elif not path.exists() or path.read_text() != want: raise SystemExit(f"{path.name} desactualizado: python scripts/organize-plans.py")
     if "--check" in sys.argv:
-        if not OUT.exists() or OUT.read_text() != text: raise SystemExit("plans/catalog.json desactualizado: python scripts/organize-plans.py")
+        if not OUT.exists() or json.loads(OUT.read_text()) != json.loads(text): raise SystemExit("plans/catalog.json desactualizado: python scripts/organize-plans.py")
     else:
         OUT.write_text(text)
         # Páginas indexables por obra (plans/obra, plans/work) y su sitemap
