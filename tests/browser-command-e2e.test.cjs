@@ -95,6 +95,16 @@ test('browser: combined PL, LINE, WALL, ArqAssist, Simple, Voice Guide, site and
   assert.ok(layout.side.width>=325,'Right gallery width: '+JSON.stringify(layout.side));
   assert.ok(layout.tab3d.top>=layout.tabs.top-1&&layout.tab3d.bottom<=layout.ribbon.top+1,'3D tab fits above ribbon: '+JSON.stringify(layout));
 
+  // Startup contract: catch an HTML shell that renders while CAD initialization has failed.
+  const boot=await evaluate(`(()=>{const s=CAD2D_CORE.state;return {layers:s.layers.length,rendered:Number(document.getElementById('layerCount').textContent),active:s.layers.some(l=>l.id===s.layerId),commands:typeof CAD2D_CORE.command==='function',extensions:!!window.CAD2D_EXTENSIONS?.commands,canvas:document.getElementById('cadCanvas').getBoundingClientRect().width}})()`);
+  assert.ok(boot.layers>0&&boot.active&&boot.commands&&boot.extensions&&boot.canvas>0,'Complete CAD startup: '+JSON.stringify(boot));
+  assert.equal(boot.rendered,boot.layers,'Layer panel must reflect the initialized drawing');
+  // Visit every native ribbon tab; ensure that controls are generated and wired.
+  const tabs=await evaluate(`(()=>{const out=[];for(const tab of document.querySelectorAll('#tabs [data-tab]')){tab.click();const buttons=[...document.querySelectorAll('#ribbon button[data-tool]')];out.push({tab:tab.dataset.tab,count:buttons.length,unwired:buttons.filter(b=>typeof b.onclick!=='function').map(b=>b.dataset.tool)})}document.querySelector('#tabs [data-tab="home"]').click();return out})()`);
+  for(const tab of ['home','draw','modify','annotate','view','output']){
+   const found=tabs.find(t=>t.tab===tab);assert.ok(found&&found.count>0&&found.unwired.length===0,'Ribbon tab must contain wired tools: '+JSON.stringify(found||{tab}));
+  }
+
   // Exercise the real desktop +/- controls, restoring the initial height afterward.
   const ribbonMetrics=()=>evaluate(`(()=>{const app=document.querySelector('.app'),tool=document.querySelector('#ribbon .group .tool'),svg=tool.querySelector('svg'),shell=document.getElementById('ribbonShell');return {height:parseFloat(getComputedStyle(app).getPropertyValue('--ribbon-height')),tool:tool.getBoundingClientRect().width,icon:svg.getBoundingClientRect().width,shell:shell.getBoundingClientRect().height}})()`);
   const compact=await ribbonMetrics();
