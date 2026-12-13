@@ -33,7 +33,7 @@ function similarity(query,document){
  }
  return total/Math.max(1,query.length);
 }
-const filler=new Set(words("a al con de del el la los las lo y o en entre que quien quienes cual cuales como por para donde cuando cuanto cuantos es son fue fueron era sera ser se su sus ha han hay nos me mi una un unos unas favor mas sobre acerca podrías puedes podes podría puedes decir explicar explicas quiero necesito dame quiero saber quisiera decime contame ver mostrame mostrar buscar busca busco porfa and or about the a an is are was were has have had did do does will be to it of in at for which what how who why where when please can would could you tell me i want know explain show find search difference differences between vs versus comparar compare diferencia diferencias diferencian comparison compared qui ou quelle quel quand pour dans est du des les une et qu"));
+const filler=new Set(words("a al con de del el la los las lo y o en entre que quien quienes cual cuales como por para donde cuando cuanto cuanta cuantos cuantas es son fue fueron era sera ser se su sus ha han hay nos me mi una un unos unas favor mas sobre acerca explicame explicame explica explicame sobre podrías puedes podes podría puedes decir explicar explicas quiero necesito dame quiero saber quisiera decime contame ver mostrame mostrar buscar busca busco porfa and or about the a an is are was were has have had did do does will be to it of in at for which what how who why where when please can would could you tell me i want know many much explain show find search difference differences between vs versus comparar compare diferencia diferencias diferencian comparison compared qui ou quelle quel quand pour dans est du des les une et qu"));
 const isMedia=t=>/^(?:foto|fotos|fotografia|fotografias|imagen|imagenes|picture|pictures|photo|photos|image|images)$/.test(t);
 // Operators are constraints even on sources which ignore the provider syntax.
 function filters(q){
@@ -68,7 +68,8 @@ function analyze(raw){
  if(!intents.length&&/\b(?:capital(?:e)? (?:de|del|of|du|des|city of))\b/.test(text))intents.push("capital");
  if(!intents.length&&/\b(?:que (?:es|son|significa)|what (?:is|are)|definition|definicion)\b/.test(text))intents.push("definition");
  if(/\b(?:para que (?:sirve|se usa)|used for|purpose of|what does it do)\b/.test(text))intents.push("use");
- if(!intents.length&&/\b(?:como|how|por que|why|comment)\b/.test(text))intents.push("how");
+ if(!intents.length&&/\b(?:cuanto|cuanta|cuantos|cuantas|how many|how much)\b/.test(text))intents.push("quantity");
+ if(!intents.length&&/\b(?:como|how|por que|why|comment|explicame|explica|explicar|explain)\b/.test(text))intents.push("how");
  const media=parts.some(t=>isMedia(norm(t)));
  const roles=/^(?:diseno|disenada?|disenado|proyecto|proyectada?|proyectado|autor|autora|inventor|invento|inventado|inventada|descubrio|descubierto|compuso|compuesta|invented|discovered|composed|pinto|painted|arquitect[oa]s?|escribio|escrito|construyo|construid[oa]|creo|creado|fund[oa]|fundo|inauguro|architect|architects|author|designed|built|created|wrote|written|by|founded|concu|concue|architecte)$/;
  const location=/^(?:esta|estan|queda|quedan|encuentra|ubicacion|ubica|situada?|situado|ubicad[oa]|localiza|sita|located|situated|location|stands|situee?)$/;
@@ -93,6 +94,7 @@ function analyze(raw){
    question:intents.length>0||/[?¿]/.test(q)};
 }
 const signals={
+ quantity:/\b\d+(?:[.,]\d+)?\s*(?:%|metros?|kilometros?|km|m2|m3|mil|millones?|million|billion|personas|habitantes|people|years?|anos?|metros|meters?|floors?|pisos?|plantas?|habitaciones?|rooms?|bedrooms?|dormitorios?|banos?|bathrooms?)\b/,
  capital:/\b(?:es (?:la )?capital|capital de|is (?:the )?capital|capital (?:city )?of|est la capitale|capitale de)\b/,
  person:/\b(?:obra de|(?:proyectad|disenad|cread|escrit|construid|fundad|inventad|descubiert|compuest|pintad)[ao]s? (?:en [0-9]+ )?por|escribio|invento|pinto|compuso|descubrio|wrote|(?:designed|written|built|created|composed|invented|painted|discovered|founded) by|concue? par)\b/,
  place:/\b(?:ubicad[oa]s?|situad[oa]s?|se (?:encuentra|ubica|localiza)|localizad[ao]|queda en|esta en|located|situated|stands in|lies in|situee?|in the (?:city|town|suburb))\b/,
