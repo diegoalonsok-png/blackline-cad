@@ -1959,6 +1959,30 @@ function cadJoinGeneratedArqFaces(pairs){
  return true;
 }
 
+// R08: dimension clear room spans rather than nominal furniture or wall axes.
+function cadArqMajorRoomDimensions(plan){
+ const valid=b=>Array.isArray(b)&&b.length===4&&b.every(Number.isFinite)&&b[2]>0&&b[3]>0;
+ const obstacles=(plan.blocks||[]).map(b=>b.envelope).filter(valid);
+ const rooms=(plan.rooms||[]).filter(r=>valid(r.clearBounds)&&/^(?:bedroom|living|livingroom|living-dining|dining|kitchen|office|studio|family|study|garage|multipurpose|room)$/.test(r.kind)&&r.clearBounds[2]*r.clearBounds[3]>=8&&Math.min(...r.clearBounds.slice(2))>=1.8);
+ const out=[];
+ for(const room of rooms){
+  const [x,y,w,d]=room.clearBounds;
+  const choose=(horizontal)=>{
+   const span=horizontal?d:w,base=horizontal?y:x,lo=horizontal?x:y,hi=lo+(horizontal?w:d);
+   const margin=Math.min(.22,span*.12),candidates=[base+margin,base+span-margin];
+   for(let z=base+.35;z<base+span-.25;z+=.15)candidates.push(z);
+   const score=z=>obstacles.reduce((n,b)=>{
+    const a=horizontal?b[0]:b[1],b0=horizontal?b[1]:b[0],b1=b0+(horizontal?b[3]:b[2]),end=a+(horizontal?b[2]:b[3]);
+    return n+(z>=b0-.12&&z<=b1+.12?Math.max(0,Math.min(hi,end)-Math.max(lo,a)):0);
+   },0)+Math.min(z-base,base+span-z)*.01;
+   return candidates.reduce((best,z)=>score(z)<score(best)?z:best,candidates[0]);
+  };
+  const yy=choose(true),xx=choose(false);
+  out.push({room:room.id,a:[x,yy],b:[x+w,yy],p:[x,yy],mode:'horizontal'},
+   {room:room.id,a:[xx,y],b:[xx,y+d],p:[xx,y],mode:'vertical'});
+ }
+ return out;
+}
 function cadApplyArchitecturePlan(plan,origin,resolveBlock,replaceBatch=null){
  if(plan?.schema!=='blackline.architecture.v1'||plan.units!=='m'||!Array.isArray(plan.walls)||!Array.isArray(plan.openings)||!Array.isArray(plan.blocks)||plan.walls.length>500||plan.openings.length>300||plan.blocks.length>500)throw Error('Invalid architecture plan');
  if(plan.openings.length&&(!autoOpeningEnabled||!window.BlacklineAutoOpening))throw Error('Enable automatic wall openings.');
@@ -2081,6 +2105,23 @@ function cadApplyArchitecturePlan(plan,origin,resolveBlock,replaceBatch=null){
      const e={id:state.nextId++,type:'dimension',a:point(...a),b:point(...b),p:point(...p),mode,layer:dimLayer,style:{...style},width:0,arqBatch:batch};
      state.entities.push(e);
     }
+   }
+  }
+  // Native interior dimensions and covered-area annotation for one residential plan.
+  const singleHouse=plan.traceReviewed!==true&&plan.walls.length>0&&(plan.brief?.variants??1)===1&&(plan.rooms||[]).length>1&&((plan.brief?.kind==='compound_house')||(plan.rooms.some(r=>r.kind==='bedroom')&&plan.rooms.some(r=>r.kind==='living')));
+  if(singleHouse){
+   const dims=cadArqMajorRoomDimensions(plan);
+   if(dims.length){
+    const dimLayer=layer('COTAS-INTERIORES');
+    const style={...readDimensionStyle(),precision:2,textHeight:.15*k,arrow:.065*k,suffix:'',displayUnit:'m',tolerance:0,arrowType:'tick',extOffset:.025*k,extBeyond:.035*k,color:''};
+    for(const q of dims)state.entities.push({id:state.nextId++,type:'dimension',a:point(...q.a),b:point(...q.b),p:point(...q.p),mode:q.mode,layer:dimLayer,style:{...style},width:0,arqBatch:batch});
+   }
+   const area=plan.areaFit?.estimatedCoveredArea;
+   if(Number.isFinite(area)&&area>0){
+    const xx=plan.walls.flatMap(w=>[w.a[0],w.b[0]]),yy=plan.walls.flatMap(w=>[w.a[1],w.b[1]]);
+    const x=Math.min(...xx),y=Math.min(...yy)-Math.max(...plan.walls.map(w=>w.thickness))-.65;
+    const text='SUP. CUBIERTA ESTIMADA: '+area.toFixed(2)+' m²';
+    state.entities.push({id:state.nextId++,type:'text',p:point(x,y),text,h:.20*k,fontFamily:'Arial',rotation:0,layer:layer('TEXTS'),arqBatch:batch});
    }
   }
   const generated=state.entities;
