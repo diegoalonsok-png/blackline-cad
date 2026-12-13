@@ -1619,6 +1619,7 @@ function arqClassicQuery(raw){
  return /^(?:autor(?:a)?|author|arquitect[oa]|architect)\s*:?\s+[a-z][a-z .'-]{2,70}$/i.test(q)||/\b(?:palladio|vitruvi(?:o|us|ius)|serlio|vignola|letarouilly|durand|schinkel|brunelleschi|bramante|borromini|bernini|michelangelo|miguel angel|soane|gaudi|mackintosh|adolf loos|otto wagner|louis sullivan|leon battista alberti|christopher wren|peter behrens|filarete|francesco di giorgio|scamozzi|philibert de l ?orme|fischer von erlach|piranesi|laugier|boullee|ledoux|semper|labrouste|viollet.?le.?duc|choisy|guadet|horta|berlage|sant ?elia|tony garnier|auguste perret|eliel saarinen|asplund|lutyens|le ?corbusier|mies|frank\s+l(?:l)?oy(?:d|ds|s)?\s+(?:wright|write)|wright|gropius|alvar aalto|louis kahn)\b/.test(q)||/^(?:tapas|portadas|tratados|codices)\s+(?:de\s+)?(?:arquitectura|clasic[oa]s)$/.test(q)||/^(?:plantas?|planos?|laminas?|obras?)\s+(?:clasic[oa]s?|historic[oa]s?|antiguas?)$|^(?:clasicos|plantas clasicas|classic plans|classical plans|tratados(?: de arquitectura)?)$/.test(q);
 }
 function arqHouseGallery(raw){
+ if(window.CAD2D_BLOCK_BROWSER?.isPlanGalleryQuery?.(raw))return true;
  if(arqRasterHouseQuery(raw)||arqRasterRoomQuery(raw))return true;
  const q=String(raw).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  if(/\b(?:dibujar|generar|crear|draw|generate|create)\b/.test(q))return false;
@@ -1896,6 +1897,29 @@ function openArchitectureBar(focus=true){
   };
   const resizeText=()=>{if(bar.style.display==='none'||bar.classList.contains('arq-min'))return;syncBarWidth();input.style.height='30px';const h=Math.max(30,Math.min(192,input.scrollHeight));input.style.height=h+'px';input.style.overflowY=input.scrollHeight>h?'auto':'hidden';bar.classList.toggle('arq-expanded',h>34);place(bar.offsetLeft,bar.offsetTop)};
   input.addEventListener('input',updateCatalogue);bar.arqResize=updateCatalogue;
+  // Show saved plans for complete catalogue requests. Preserve the caret when
+  // the user continues typing a design brief, without running a drawing command.
+  let plansTimer=0,autoViewer=null;
+  function clearAutoViewer(){
+   clearTimeout(plansTimer);
+   if(autoViewer&&autoViewer.style.display!=='none'&&autoViewer.classList.contains('site-plans-gallery'))window.CAD2D_BLOCK_BROWSER?.close();
+   autoViewer=null;
+  }
+  input.addEventListener('input',e=>{
+   clearAutoViewer();
+   const raw=input.value.trim(),viewer=window.CAD2D_BLOCK_BROWSER;
+   if(e.isComposing||!viewer?.isPlanGalleryQuery?.(raw))return;
+   plansTimer=setTimeout(()=>{
+    if(document.activeElement!==input||input.value.trim()!==raw||S().tool!=='select'||S().stage.length||bar.style.display==='none')return;
+    const old=document.getElementById('cadBlockBrowser');
+    if(old&&old.style.display!=='none')return;
+    viewer.openSitePlans(raw);
+    autoViewer=document.getElementById('cadBlockBrowser');
+    input.focus({preventScroll:true});
+   },480);
+  });
+  input.addEventListener('blur',()=>{clearTimeout(plansTimer);autoViewer=null;});
+  input.addEventListener('keydown',e=>{if(e.key==='Escape')clearAutoViewer();if(e.key==='Enter'&&!e.shiftKey){clearTimeout(plansTimer);autoViewer=null;}});
   if(typeof ResizeObserver==='function'){
    const widthObserver=new ResizeObserver(()=>resizeText());widthObserver.observe(host);
    const watchQuick=()=>{const quick=document.getElementById('cadQuickBar');if(!quick)return false;widthObserver.observe(quick);resizeText();return true;};
@@ -2014,6 +2038,7 @@ function arqLinkedRoomRequest(raw){
 function arqRouteOf(raw){
  raw=String(raw||'').trim().replace(/\s+/g,' ');
  if(/^(?:calco|calcar|calcar planta|traceplan|trace plan)$/i.test(raw))return {kind:'calco'};
+ if(window.CAD2D_BLOCK_BROWSER?.isPlanGalleryQuery?.(raw))return {kind:'house'};
  if(arqRestaurantRequest(raw))return {kind:'draw'};
  if(arqAuditoriumRequest(raw))return {kind:'draw'};
  if(arqClassroomRequest(raw))return {kind:'draw'};

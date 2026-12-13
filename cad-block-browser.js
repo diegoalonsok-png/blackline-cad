@@ -599,7 +599,21 @@
   document.body.append(el);place();
   const q=el.querySelector('input[type=search]');q.value=st.q;installHouseSwipe(el.querySelector('.grid'));installFilterStrip(el.querySelector('.arq-filter-strip'));
   let repaintFrame=0;const schedulePaint=()=>{if(!repaintFrame)repaintFrame=requestAnimationFrame(()=>{repaintFrame=0;paint()})};
-  q.addEventListener('keydown',e=>{if(webMode&&e.key==='Enter'){e.preventDefault();e.stopPropagation();if(liveRefs)searchLiveRefs(q.value);else searchWeb(q.value);}});
+  let planTimer=0;
+  const showPlans=()=>sitePlansMode?searchSitePlans(q.value):openSitePlans(q.value);
+  q.addEventListener('keydown',e=>{
+   if(e.key!=='Enter'||e.isComposing)return;
+   clearTimeout(planTimer);
+   if(!liveRefs&&isPlanGalleryQuery(q.value)){e.preventDefault();e.stopPropagation();showPlans();return;}
+   if(webMode){e.preventDefault();e.stopPropagation();if(liveRefs)searchLiveRefs(q.value);else searchWeb(q.value);}
+  });
+  q.addEventListener('input',e=>{
+   clearTimeout(planTimer);
+   if(!e.isComposing&&!liveRefs&&isPlanGalleryQuery(q.value)){
+    const term=q.value;
+    planTimer=setTimeout(()=>{if(document.activeElement===q&&!liveRefs&&q.value===term&&el.style.display!=='none')showPlans();},320);
+   }
+  });
   q.addEventListener('input',()=>{selectionEpoch++;st.q=q.value;searchPage=0;visibleCount=pageSize();if(liveRefs){refEpoch++;refController?.abort();refRows=[];refStatus=T('Press Enter to search','Presioná Enter para buscar');}else if(webMode){webEpoch++;webController?.abort();webItems=[];webStatus=T('Press Enter to search','Presioná Enter para buscar');}else if(!commandGallery){st.cat='';if(isHouseBlockQuery(st.q)){st.view='all';visibleCount=pageSize();}save();}schedulePaint()});
   el.querySelector('input[type=range]').addEventListener('input',e=>{st.size=Number(e.target.value);save();schedulePaint()});
   el.addEventListener('click',async e=>{
@@ -963,6 +977,7 @@
   const installations=cat==='bathroom'&&!terms.length?dxf.filter(x=>/\/bath-install-0[1-7]\.dxf$/.test(x.cadUrl)):[];
   return installations.concat(sheets,user,dxf.filter(x=>!installations.includes(x)),native);
  }
+ function isPlanGalleryQuery(raw){return /^(?:(?:(?:plantas?|planos?) (?:de )?)?(?:casas?|viviendas?|houses?|homes?)(?: (?:floor )?plans?)?|(?:plantas?|planos?) (?:de )?(?:arquitectura|arquitectonic[oa]s?)|(?:architectural |architecture )?(?:floor )?plans?)$/.test(ucNorm(raw));}
  function generalPlanQuery(raw){const q=String(raw||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();return /^(?:(?:plantas?|planos?|(?:floor )?plans?)(?:\s+(?:de\s+)?(?:arquitectura|architectural|architecture|arquitectonic[oa]s?|cad|dwg|dxf))?|architectural (?:floor )?plans?)$/.test(q);}
  function localHouseTypologyMatch(x,typ){
   if(!typ)return true;
@@ -1297,7 +1312,7 @@
   if(sitePlansPromise&&Date.now()-sitePlansTime<60000)return sitePlansPromise;
   sitePlansTime=Date.now();
   sitePlansPromise=new Promise((resolve,reject)=>{
-   const frame=document.createElement('iframe');frame.hidden=true;frame.title='Blackline Plans catalogue';frame.setAttribute('aria-hidden','true');frame.src='/plans/?arqassist-catalogue=1&v=20261213-shared';
+   const frame=document.createElement('iframe');frame.hidden=true;frame.title='Blackline Plans catalogue';frame.setAttribute('aria-hidden','true');frame.src='/plans/?arqassist-catalogue=1&v=20261213-gallery-r12';
    let timer;const finish=(error,value)=>{clearTimeout(timer);window.removeEventListener('message',receive);frame.remove();if(error)reject(error);else resolve(value);};
    const receive=e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='blackline-plans-catalogue-v1'||!Array.isArray(e.data.rows))return;finish(null,e.data);};
    window.addEventListener('message',receive);timer=setTimeout(()=>finish(Error('Plans catalogue timed out')),45000);document.body.append(frame);
@@ -1318,6 +1333,7 @@
   const q=ucNorm(String(raw||'').replace(/\d+(?:[.,]\d+)?\s*(?:m(?:ts?)?\s*(?:²|2|\^2)|sqm|square metres|square meters|metros cuadrados)/gi,' ')).replace(/\b(uno|un|one|dos|two|tres|three|cuatro|four|cinco|five|seis|six)(?=\s+(?:dormitorios?|habitaciones?|bedrooms?)\b)/g,w=>({uno:1,un:1,one:1,dos:2,two:2,tres:3,three:3,cuatro:4,four:4,cinco:5,five:5,seis:6,six:6})[w]);
   const h=ucNorm([x.searchText,x.category,x.title].join(' '));
   if(!houseAreaMatch(x,area))return false;
+  if(isPlanGalleryQuery(q))return !/\b(?:casas?|viviendas?|houses?|homes?)\b/.test(q)||x.category==='house';
   if(/\b(?:casas?|viviendas?|houses?|homes?)\b/.test(q)&&x.category!=='house'&&x.category!=='apartment')return false;
   if(/\b(?:cad|dxf|dwg)\b/.test(q)&&!x.planId&&!x.cadUrl)return false;
   const shape= q.match(/\b(?:en|forma de|forma|shaped|shape)\s+([hlut])\b|\b([hlut])\s+shaped\b/);
@@ -1392,7 +1408,7 @@
  }
  function openWeb(term){sitePlansMode=false;leaveLiveRefs();stopHouseRefresh();classicMode=false;el?.querySelectorAll('.classic-links').forEach(n=>n.remove());houseMode=false;webMode=true;webItems=[];webStatus='';commandGallery=true;searchPage=0;selectionEpoch++;st.q=term;const bar=document.getElementById('cadArqInstructionBar')?.getBoundingClientRect();compactRect={x:bar?bar.left:40,y:bar?bar.bottom+8:80,w:Math.min(760,innerWidth-16),h:Math.min(690,innerHeight-16)};open();el.querySelector('input[type=search]').value=term;searchWeb(term)}
 
- window.CAD2D_BLOCK_BROWSER=Object.freeze({open:openBlockBrowser,openSearch,openWeb,openHouses,openSitePlans,openClassics,openVisual,openRecovered,openOlimpiadas,openImported,roomQuery,showBathroomSheets,typology:arqTypology,close,refresh:paint});
+ window.CAD2D_BLOCK_BROWSER=Object.freeze({open:openBlockBrowser,openSearch,openWeb,openHouses,openSitePlans,isPlanGalleryQuery,openClassics,openVisual,openRecovered,openOlimpiadas,openImported,roomQuery,showBathroomSheets,typology:arqTypology,close,refresh:paint});
  const EXT=window.CAD2D_EXTENSIONS;
  if(EXT?.commands){
   for(const key of termIndex.keys()){const command=key.toUpperCase();if(!EXT.commands[command])EXT.commands[command]=()=>openSearch(key)}
