@@ -241,7 +241,7 @@
 #cadBlockBrowser.visual.web-reference.house-gallery .grid.is-swiping{cursor:grabbing}
 #cadBlockBrowser.visual.web-reference.house-gallery .web-card{background:#30363e;color:#e4e8ec;border:1px solid #515a65;min-width:0;min-height:0;padding:7px;gap:5px;box-shadow:0 3px 10px #0004;transform:translateX(var(--house-drag,0px))}
 #cadBlockBrowser.visual.web-reference.house-gallery .web-card .plan-preview{background:#b5b9bd;border:1px solid #8c939a;min-height:0;height:0;flex:1 1 0;padding:6px;box-sizing:border-box}
-#cadBlockBrowser.visual.web-reference.house-gallery .web-card .plan-preview img{background:transparent;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.25);pointer-events:none}
+#cadBlockBrowser.visual.web-reference.house-gallery .web-card .plan-preview img{background:transparent;mix-blend-mode:multiply;filter:contrast(1.18);pointer-events:none}
 #cadBlockBrowser.visual.web-reference.house-gallery .web-card .plan-preview span{color:#263039}
 #cadBlockBrowser.visual.web-reference.house-gallery .web-card a{color:#c8e1ee;font-size:11px}
 #cadBlockBrowser.visual.web-reference.house-gallery .web-card>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1312,7 +1312,7 @@
   stopHouseRefresh();webController?.abort();const epoch=++webEpoch;st.q=raw;webArea=parseArea(raw);searchPage=0;webItems=[];webStatus=T('Loading plans site…','Cargando site de plantas…');paintWeb();
   try{
    const data=await readSitePlans();if(epoch!==webEpoch||!sitePlansMode||!houseMode)return;
-   const terms=ucNorm(raw).replace(/\b(?:plantas?|planos?|plans?|floor|arquitectura|architecture|de|del|the|of|m2|m²|\d+)\b/g,' ').trim().split(/\s+/).filter(Boolean);
+   const terms=ucNorm(raw).replace(/\b(?:plantas?|planos?|plans?|floor|arquitectura|architecture|arquitectonic[oa]s?|architectural|de|del|the|of|m2|m²|\d+)\b/g,' ').trim().split(/\s+/).filter(Boolean);
    const aliases={casa:'house',casas:'house',vivienda:'house',viviendas:'house',houses:'house',bano:'bathroom',banos:'bathroom',cocina:'kitchen',cocinas:'kitchen',dormitorio:'bedroom',dormitorios:'bedroom',departamento:'apartment',departamentos:'apartment',iglesia:'religious',templo:'temple',museo:'museum'};
    webItems=data.rows.map(sitePlanDescriptor).filter(x=>x&&houseAreaMatch(x,webArea)&&terms.every(w=>ucNorm(x.searchText).includes(w)||ucNorm(x.searchText).includes(aliases[w]||w)));
    webStatus=webItems.length?'':T('No matching plans in the site library.','No hay plantas para esta búsqueda en el site.');paintWeb();
