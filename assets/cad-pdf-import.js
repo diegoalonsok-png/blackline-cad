@@ -53,7 +53,7 @@ async function extract(page){
 }
 function ask(info){
  return new Promise(res=>{
-  document.getElementById('cadPdfDlg')?.remove();
+  if(document.getElementById('cadPdfDlg'))return res(null);
   const d=document.createElement('div');d.id='cadPdfDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
   d.style.cssText='position:fixed;inset:0;z-index:9400;background:rgba(5,9,13,.6);display:flex;align-items:center;justify-content:center;font:13px/1.45 system-ui,sans-serif';
   const pages=[...Array(info.pages)].map((_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('');
@@ -61,7 +61,7 @@ function ask(info){
   d.innerHTML='<div style="background:#141c24;color:#e5eef7;border:1px solid #4d6676;border-radius:12px;padding:16px 18px;width:min(420px,92vw);box-shadow:0 24px 60px #000a">'+
    '<div style="display:flex;justify-content:space-between;align-items:center;letter-spacing:.06em;font-size:12px;color:#9fc3d6"><b>IMPORTAR PDF</b><button data-x style="all:unset;cursor:pointer;font-size:18px">×</button></div>'+
    '<p style="margin:8px 0 10px;color:#cfe3ef">'+info.name+'</p>'+
-   (info.vector?'<p style="margin:0 0 10px;color:#9fd8a8">✓ Dibujo vectorial detectado ('+info.paths+' trazos'+(info.layers.length?', '+info.layers.length+' capas':'')+')</p>':'<p style="margin:0 0 10px;color:#ffd27f">Sin dibujo vectorial (parece escaneado): se inserta como imagen para calcar y luego CALIBRAR.</p>')+
+   (info.vector?'<p style="margin:0 0 10px;color:#9fd8a8">✓ Dibujo vectorial detectado ('+info.paths+' trazos'+(info.layers.length?', '+info.layers.length+' capas':'')+')</p>':(info.vectorOnly?'<p style="margin:0 0 10px;color:#ffd27f">Esta página no contiene suficientes vectores editables. Elegí otra página o cancelá.</p>':'<p style="margin:0 0 10px;color:#ffd27f">Sin dibujo vectorial (parece escaneado): se inserta como imagen para calcar y luego CALIBRAR.</p>'))+
    '<label style="display:flex;justify-content:space-between;margin:6px 0">Página <select data-k="page">'+pages+'</select></label>'+
    (info.vector?'<label style="display:flex;justify-content:space-between;margin:6px 0">Escala de ploteo <select data-k="scale">'+scales+'</select></label>'+
    '<label style="display:flex;justify-content:space-between;margin:6px 0">Escala personalizada 1: <input data-k="custom" type="number" min="0.001" step="any" value="100" style="width:90px" disabled></label>'+
@@ -72,33 +72,44 @@ function ask(info){
   const q=k=>d.querySelector('[data-k="'+k+'"]'),done=v=>{d.remove();res(v)};
   q('scale')?.addEventListener('change',()=>{q('custom').disabled=q('scale').value!=='x'});
   q('page').addEventListener('change',()=>done({repage:Number(q('page').value)}));
+  d.querySelector('[data-ok]').disabled=!!(info.vectorOnly&&!info.vector);
   d.querySelector('[data-ok]').onclick=()=>{const sv=q('scale')?.value;done({page:Number(q('page').value),scale:sv==='x'?Number(q('custom').value):Number(sv||1),layers:!!q('layers')?.checked,text:q('text')?q('text').checked:true})};
   d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>done(null));
   if(info.page)q('page').value=String(info.page);
  });
 }
-async function importPdf(file){
- const S=C.state;C.toast('Leyendo PDF…');
- let doc;try{const L=await pdfjs();doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise}catch(e){return C.toast('No se pudo leer el PDF: '+(e?.message||e))}
+async function importPdf(file,options={}){
+ const S=C.state,unit=S.unit,entities=S.entities,initialCount=entities.length;
+ const current=()=>!options.vectorOnly||((!options.isCurrent||options.isCurrent())&&C.state===S&&S.unit===unit&&S.entities===entities&&entities.length===initialCount&&S.tool==='select'&&!S.stage?.length);
+ const reject=msg=>{C.toast(msg);return false};
+ if(!current())return reject('Terminá el comando CAD antes de importar.');
+ C.toast('Leyendo PDF…');
+ let doc;try{const L=await pdfjs();doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise}catch(e){return reject('No se pudo leer el PDF: '+(e?.message||e))}
+ try{
  let occ=null;try{occ=await doc.getOptionalContentConfig()}catch(e){}
  const lname=id=>{try{return occ?.getGroup(id)?.name||null}catch(e){return null}};
  let pageNo=1,opt=null,page,g;
  for(;;){
   page=await doc.getPage(pageNo);g=await extract(page);
+  if(!current())return reject('El documento o la galería cambiaron; importación cancelada.');
   const segs=g.paths.reduce((n,p)=>n+p.pts.length,0),layers=[...new Set(g.paths.map(p=>p.layer&&lname(p.layer)).filter(Boolean))];
-  opt=await ask({name:file.name,pages:doc.numPages,page:pageNo,vector:segs>=20,paths:g.paths.length,layers});
-  if(!opt)return C.toast('Importación de PDF cancelada');
+  opt=await ask({name:file.name,pages:doc.numPages,page:pageNo,vector:segs>=20,vectorOnly:!!options.vectorOnly,paths:g.paths.length,layers});
+  if(!opt)return reject('Importación de PDF cancelada');
+  if(!current())return reject('El documento o la galería cambiaron; importación cancelada.');
   if(opt.repage){pageNo=opt.repage;continue}
   opt.vector=segs>=20;break;
  }
  if(!opt.vector){
+  if(options.vectorOnly)return reject('Este PDF no contiene suficientes trazos vectoriales. No se insertó ninguna imagen ni geometría.');
   const vp=page.getViewport({scale:2}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
   await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   window.CAD2D_IMPORT_FILE?.(new File([blob],file.name.replace(/\.pdf$/i,'')+'-p'+pageNo+'.png',{type:'image/png'}));
   return C.toast('PDF escaneado insertado como imagen. Medí con DIST una cota conocida y usá CALIBRAR <medida>.');
  }
- const sc=opt.scale;if(!(sc>0))return C.toast('Escala inválida');
+ const sc=opt.scale;if(!Number.isFinite(sc)||!(sc>0))return reject('Escala inválida');
+ if(!current())return reject('El documento cambió; importación cancelada.');
+ if(options.vectorOnly&&S.layers.some(l=>l.id===S.layerId&&(l.locked||l.frozen||l.visible===false)))return reject('Elegí una capa visible y desbloqueada.');
  const k=0.0254/72*sc*1000/C.U[S.unit];
  const c=C.world?C.world({x:C.canvas.clientWidth/2,y:C.canvas.clientHeight/2}):C.P(0,0);
  const ox=c.x-g.w*k/2,oy=c.y-g.h*k/2,Q=(x,y)=>C.P(ox+x*k,oy+y*k);
@@ -115,6 +126,8 @@ async function importPdf(file){
  if(opt.text)for(const t of g.texts){const id=S.nextId++;S.entities.push({id,type:'text',p:Q(t.x,t.y),text:t.str.slice(0,200),h:Math.max(1e-4,t.h*k),rotation:Math.round(t.rot*100)/100,fontFamily:'Arial',layer:base});ids.push(id)}
  S.selected=ids;C.updateAll();C.zoomExtents?.();C.log('PDFIMPORT '+file.name+' p'+pageNo+' 1:'+sc);
  C.toast('PDF importado: '+g.paths.length+' trazos'+(opt.text?' y '+g.texts.length+' textos':'')+(made.size?' en '+made.size+' capas':'')+' a 1:'+sc+'. Verificá con DIST una cota conocida.');
+ return true;
+ }finally{try{await doc.destroy()}catch(e){}}
 }
 function pick(){const i=document.createElement('input');i.type='file';i.accept='.pdf,application/pdf';i.onchange=()=>{if(i.files[0])importPdf(i.files[0])};i.click()}
 const EXT=window.CAD2D_EXTENSIONS=window.CAD2D_EXTENSIONS||{commands:{},context:[],overlays:[],ribbon:{}};EXT.commands=EXT.commands||{};

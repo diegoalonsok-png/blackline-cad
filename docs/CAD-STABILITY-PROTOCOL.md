@@ -28,6 +28,15 @@ Incidente de referencia: [#566](https://github.com/diegoalonsok-png/blackline-ca
 | Convert/Search | Transferencia al CAD, nombres seguros, conversión real, cancelación, resultados locales, privacidad y fallos de proveedor |
 | Navegación | Chrome y prueba manual Safari/Firefox; distintos tamaños; recarga y caché; sin borrar archivos del usuario |
 
+### 2.1. Control arquitectónico de cada planta antes de exhibirla
+- Encuentros L: las dos caras de cada muro deben prolongarse o recortarse hasta las intersecciones exactas correspondientes, interior y exterior. Sin huecos, solapes, extremos flotantes ni remates que sobresalgan. Aplicar también a encuentros oblicuos, no solo a 90°.
+- Encuentros T: ambas caras del tabique deben llegar a la cara correspondiente del muro receptor; no atravesar el muro ni dejar separación. Encuentros X: resolver las intersecciones y eliminar segmentos internos redundantes.
+- Cerrar con una cara transversal los extremos libres intencionales (p. ej., muretes) y jambas de vanos. Nunca cerrar un vano de puerta o ventana al reparar las esquinas.
+- Puertas y ventanas: jambas, marco, hoja y arco de giro coinciden con el vano real; dimensiones y circulación comprobadas en unidades del modelo.
+- Cotejar en zoom de detalle y medir las coordenadas del DXF original, verificar DWG y miniatura; una apariencia correcta a escala reducida no prueba continuidad. No modificar geometría importada automáticamente sin consentimiento.
+- Los defectos de diseño en CAD existente no deben degradar el archivo a referencia raster ni impedir su edición. Retirar individualmente de la galería pública los planos señalados por el titular, conservar originales y restituir solo después de corregir y revisar.
+- En revisión editorial desde el 13/12/2026: CASA-F824638467 (distribución y dibujo), CASA-6AE7CA8B21 (puertas no ajustadas al vano), CASA-F3DD905CC3 (puertas mal colocadas). No eliminar archivos fuente.
+
 ## 3. Cobertura y evidencias
 La matriz es un criterio de aceptación, no certificación de que cada comando se haya probado ya. Mantener casos automatizados y manuales trazables por comando, idioma, entrada, resultado, SHA y estado. No contar un comando como aprobado por existir en el registro o el Ribbon.
 La prueba browser-command-e2e incluye arranque, capa activa, seis pestañas, PL/LINE/WALL, ArqAssist, referencias, modo Simple, guía de voz y BIM/sitio. Las pruebas de sintaxis complementan, no sustituyen, estas verificaciones.
