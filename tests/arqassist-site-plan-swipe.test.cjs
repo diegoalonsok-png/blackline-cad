@@ -28,3 +28,23 @@ test('bridge uses the actual site catalogue and validates origin and source',()=
  assert.match(html,/!qualityHold\.has\(x\.id\)/);
  assert.match(src,/e\.origin!==location\.origin\|\|e\.source!==frame\.contentWindow/);
 });
+
+test('ArqAssist sources and plan filters occupy one independently scrollable row',()=>{
+ const markup=part('<div class="arq-filter-strip"','<div class="main">');
+ assert.match(markup,/arq-filter-strip[\s\S]*arq-source-tabs[\s\S]*web-links[\s\S]*area-links[\s\S]*<\/div><\/div><div class="arq-ref-filters"/);
+ assert.match(src,/\.arq-filter-strip\{display:flex;[^}]*overflow-x:auto;overflow-y:hidden/);
+ assert.match(src,/\.arq-filter-strip :is\(\.arq-source-tabs,\.web-links,\.area-links\)\{[^}]*flex-wrap:nowrap/);
+ assert.match(src,/\.arq-filter-strip button\{flex:none;white-space:nowrap\}/);
+ const install=new Function(part(' function installFilterStrip(',' function installHouseSwipe(')+';return installFilterStrip')();
+ const events={},strip={clientWidth:400,scrollWidth:1400,scrollLeft:0,addEventListener:(name,fn)=>events[name]=fn};
+ install(strip);
+ let prevented=0;
+ events.wheel({deltaX:50,deltaY:0,deltaMode:0,preventDefault:()=>prevented++});
+ assert.equal(strip.scrollLeft,50);assert.equal(prevented,1);
+ events.wheel({deltaX:0,deltaY:30,deltaMode:0,ctrlKey:true,preventDefault:()=>prevented++});
+ assert.equal(strip.scrollLeft,50);
+ events.keydown({target:strip,key:'ArrowRight',preventDefault:()=>{},stopPropagation:()=>{}});
+ assert.equal(strip.scrollLeft,290);
+ events.keydown({target:{},key:'ArrowRight',preventDefault:()=>{},stopPropagation:()=>{}});
+ assert.equal(strip.scrollLeft,290);
+});
