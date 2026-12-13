@@ -4,6 +4,8 @@ Fuente verificable: assets/plans-vectorized/v1/trace-20261212-01.dxf y las tres 
 ## Unidades y representación
 - Modelo geométrico en metros, 1:1, independiente del zoom. Convertir al sistema de unidades del dibujo al insertar; no escalar artefactos para encajarlos.
 - Lámina de referencia 1:100; verificar escala de salida y cotas generales antes de entregar.
+- Acotado automático de viviendas: ancho y largo exteriores en A-DIMS; ancho y profundidad libres de dormitorios, estar, comedor, cocina y demás ambientes principales (desde 8 m² y 1,80 m de lado menor) en A-DIMS-INT. Usar cotas CAD nativas con precisión de dos decimales, punta 0,00 mm, en metros.
+- Indicar superficie cubierta estimada cuando el motor la ha calculado; no confundir el área de la envolvente rectangular con la superficie cubierta de una planta irregular. Ubicar cotas interiores buscando minimizar cruces con mobiliario; revisar legibilidad en la lámina. No acotar juntas variantes independientes.
 - Muros unidos y recortados en ambos lados de cada vano. Relleno de muros sin atravesar puertas o ventanas. Fondo CAD oscuro, papel blanco, jerarquía de puntas en mm de impresión.
 
 ## Tabla de capas comprobada en el DXF R08
