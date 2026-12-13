@@ -1,0 +1,94 @@
+[
+  {
+    "id": "cc0-fp-wicker-loveseat",
+    "name": "Sofá de mimbre de dos plazas",
+    "en": "Two-seat wicker sofa",
+    "cat": "sofas",
+    "dimension": "2D",
+    "kind": "file",
+    "formats": [
+      "DXF"
+    ],
+    "w": 1.27,
+    "d": 0.7366,
+    "preview": "/assets/curated-cad-blocks/v1/cc0-fp-wicker-loveseat.svg",
+    "files": {
+      "DXF": "/assets/curated-cad-blocks/v1/cc0-fp-wicker-loveseat.dxf"
+    },
+    "author": "Patrick Moran · FloorPlanner",
+    "license": "CC0 1.0",
+    "sourceURL": "https://github.com/pjm4github/FloorPlanner/blob/main/assets/furnishings/wicker_loveseat.svg",
+    "sourceSha": "ad01e812b642940c84795c70b2ad8c72502269a6",
+    "note": "Original SVG geometry converted to millimetres; nominal representation.",
+    "entities": 59
+  },
+  {
+    "id": "cc0-fp-wicker-armchair",
+    "name": "Sillón de mimbre",
+    "en": "Wicker armchair",
+    "cat": "sofas",
+    "dimension": "2D",
+    "kind": "file",
+    "formats": [
+      "DXF"
+    ],
+    "w": 0.6858,
+    "d": 0.7112,
+    "preview": "/assets/curated-cad-blocks/v1/cc0-fp-wicker-armchair.svg",
+    "files": {
+      "DXF": "/assets/curated-cad-blocks/v1/cc0-fp-wicker-armchair.dxf"
+    },
+    "author": "Patrick Moran · FloorPlanner",
+    "license": "CC0 1.0",
+    "sourceURL": "https://github.com/pjm4github/FloorPlanner/blob/main/assets/furnishings/wicker_chair.svg",
+    "sourceSha": "7510515aea66d5e55890eeb1eb1921b8bf4d1ccc",
+    "note": "Original SVG geometry converted to millimetres; nominal representation.",
+    "entities": 43
+  },
+  {
+    "id": "cc0-fp-motorcycle-elevation",
+    "name": "Motocicleta · vista lateral",
+    "en": "Motorcycle · side elevation",
+    "cat": "vehicle",
+    "dimension": "2D",
+    "kind": "file",
+    "formats": [
+      "DXF"
+    ],
+    "w": 2.1336,
+    "d": 1.2192,
+    "preview": "/assets/curated-cad-blocks/v1/cc0-fp-motorcycle-elevation.svg",
+    "files": {
+      "DXF": "/assets/curated-cad-blocks/v1/cc0-fp-motorcycle-elevation.dxf"
+    },
+    "author": "Patrick Moran · FloorPlanner",
+    "license": "CC0 1.0",
+    "sourceURL": "https://github.com/pjm4github/FloorPlanner/blob/main/assets/furnishings/motorcycle.side.svg",
+    "sourceSha": "8292fec35f46ab0592b88eadd8c27427004ea83a",
+    "note": "Original SVG geometry converted to millimetres; nominal representation.",
+    "entities": 62
+  },
+  {
+    "id": "cc0-fp-pergola",
+    "name": "Pérgola de exterior · planta",
+    "en": "Outdoor pergola · plan",
+    "cat": "land",
+    "dimension": "2D",
+    "kind": "file",
+    "formats": [
+      "DXF"
+    ],
+    "w": 3.6576,
+    "d": 3.048,
+    "preview": "/assets/curated-cad-blocks/v1/cc0-fp-pergola.svg",
+    "files": {
+      "DXF": "/assets/curated-cad-blocks/v1/cc0-fp-pergola.dxf"
+    },
+    "author": "Patrick Moran · FloorPlanner",
+    "license": "CC0 1.0",
+    "sourceURL": "https://github.com/pjm4github/FloorPlanner/blob/main/assets/furnishings/pergola.svg",
+    "sourceSha": "039e68e46cfec487932d4e6358fa217a5e97107b",
+    "note": "Original SVG geometry converted to millimetres; nominal representation.",
+    "entities": 40
+  }
+]

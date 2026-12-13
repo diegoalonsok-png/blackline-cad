@@ -1,0 +1,47 @@
+{
+  "source": "Innerscene original drawings; CC0 verified on item pages; pending local DXF and visual review",
+  "plans": [
+    {
+      "title": "Planta baja acotada A-201",
+      "url": "https://www.innerscene.com/tools/library/drawings/house-drafting-set-a-201-ground-floor-plan-c206dfa2"
+    },
+    {
+      "title": "Planta alta A-202",
+      "url": "https://www.innerscene.com/tools/library/drawings/house-drafting-set-a-202-upper-floor-plan-61ec37fe"
+    },
+    {
+      "title": "Casa entre medianeras: planta y corte",
+      "url": "https://www.innerscene.com/tools/library/drawings/minimalist-row-house-plan-and-section-aebeb9f6"
+    },
+    {
+      "title": "Casa de dos dormitorios, dos baños y cochera",
+      "url": "https://www.innerscene.com/tools/library/drawings/two-bedroom-two-bath-house-with-one-car-garage-plan-drawing-34fb7360"
+    },
+    {
+      "title": "Dúplex de cuatro dormitorios",
+      "url": "https://www.innerscene.com/tools/library/drawings/4-bedroom-duplex-house-ground-floor-plan-55275fdc"
+    }
+  ],
+  "blocks": [
+    {
+      "title": "Sofá en L",
+      "cat": "sofas",
+      "url": "https://www.innerscene.com/tools/library/drawings/l-sectional-sofa-plan-cad-block-7fedf660"
+    },
+    {
+      "title": "Sillón reclinable",
+      "cat": "sofas",
+      "url": "https://www.innerscene.com/tools/library/drawings/recliner-plan-cad-block-bb2d2c86"
+    },
+    {
+      "title": "Puerta plegable 2400 mm",
+      "cat": "doors",
+      "url": "https://www.innerscene.com/tools/library/drawings/bifold-door-2400-mm-cad-block-788bc927"
+    },
+    {
+      "title": "Puerta doble 1800 mm",
+      "cat": "doors",
+      "url": "https://www.innerscene.com/tools/library/drawings/double-door-1800-mm-cad-block-782fa981"
+    }
+  ]
+}
