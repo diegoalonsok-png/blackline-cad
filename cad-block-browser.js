@@ -230,6 +230,27 @@
 #cadBlockBrowser.web-reference.sheet-gallery:not(.live-refs) .area-links [data-web=sheets]{background:#85683e;color:#fff}
 
 
+/* Four plan sheets in one row, with a charcoal palette and neutral grey paper. */
+#cadBlockBrowser.visual.web-reference.house-gallery{background:#242930;color:#e4e8ec;border-color:#515a65;color-scheme:dark}
+#cadBlockBrowser.visual.web-reference.house-gallery .hd,#cadBlockBrowser.visual.web-reference.house-gallery .tools,#cadBlockBrowser.visual.web-reference.house-gallery .arq-source-tabs,#cadBlockBrowser.visual.web-reference.house-gallery .area-links,#cadBlockBrowser.visual.web-reference.house-gallery .ft{background:#292f37;border-color:#464f59;color:#e4e8ec}
+#cadBlockBrowser.visual.web-reference.house-gallery .hd b,#cadBlockBrowser.visual.web-reference.house-gallery .hd button{color:#e4e8ec}
+#cadBlockBrowser.visual.web-reference.house-gallery input[type=search],#cadBlockBrowser.visual.web-reference.house-gallery button:not([data-a]){background:#20252b;color:#e4e8ec;border-color:#535d68}
+#cadBlockBrowser.visual.web-reference.house-gallery button[aria-pressed=true],#cadBlockBrowser.visual.web-reference.house-gallery button[aria-selected=true]{background:#435664;color:#fff;border-color:#8cb6ca}
+#cadBlockBrowser.visual.web-reference.house-gallery .grid{display:grid;grid-template-rows:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);align-content:stretch;align-items:stretch;background:#1b2026;overflow:hidden;gap:10px;padding:10px;touch-action:pan-y;user-select:none;cursor:grab;overscroll-behavior:contain}
+#cadBlockBrowser.visual.web-reference.house-gallery .grid:focus-visible{outline:2px solid #8cb6ca;outline-offset:-2px}
+#cadBlockBrowser.visual.web-reference.house-gallery .grid.is-swiping{cursor:grabbing}
+#cadBlockBrowser.visual.web-reference.house-gallery .web-card{background:#30363e;color:#e4e8ec;border:1px solid #515a65;min-width:0;min-height:0;padding:7px;gap:5px;box-shadow:0 3px 10px #0004;transform:translateX(var(--house-drag,0px))}
+#cadBlockBrowser.visual.web-reference.house-gallery .web-card .plan-preview{background:#b5b9bd;border:1px solid #8c939a;min-height:0;height:0;flex:1 1 0;padding:6px;box-sizing:border-box}
+#cadBlockBrowser.visual.web-reference.house-gallery .web-card .plan-preview img{background:transparent;mix-blend-mode:multiply;filter:contrast(1.18);pointer-events:none}
+#cadBlockBrowser.visual.web-reference.house-gallery .web-card .plan-preview span{color:#263039}
+#cadBlockBrowser.visual.web-reference.house-gallery .web-card a{color:#c8e1ee;font-size:11px}
+#cadBlockBrowser.visual.web-reference.house-gallery .web-card>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cadBlockBrowser.visual.web-reference.house-gallery .grid[data-slide="1"] .web-card{animation:house-sheet-next .25s cubic-bezier(.2,.7,.2,1)}
+#cadBlockBrowser.visual.web-reference.house-gallery .grid[data-slide="-1"] .web-card{animation:house-sheet-prev .25s cubic-bezier(.2,.7,.2,1)}
+@keyframes house-sheet-next{from{transform:translateX(18%);opacity:.55}to{transform:translateX(0);opacity:1}}
+@keyframes house-sheet-prev{from{transform:translateX(-18%);opacity:.55}to{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){#cadBlockBrowser.visual.web-reference.house-gallery .grid .web-card{animation:none!important}}
+#cadBlockBrowser.site-plans-gallery.house-gallery .area-links [data-web]:not([data-web=all-houses]):not([data-area]){display:none}
 `;document.head.append(css);
 
  let el=null,armedId=null,visibleCount=st.view==='olymp3'?18:72;
@@ -567,10 +588,10 @@
   el.innerHTML=`<div class="hd"><b>BLACKLINE CAD · ${T('BLOCK BROWSER','EXPLORADOR DE BLOQUES')}</b><button data-a="min" title="${T('Collapse','Plegar')}">▁</button><button data-a="max" title="${T('Maximize','Maximizar')}">▢</button><button data-a="close" title="${T('Close · Esc','Cerrar · Esc')}">×</button></div>
 <div class="tabs">${Object.entries(VIEWS).map(([k,v])=>`<button data-v="${k}">${es()?v.es:v.en}</button>`).join('')}</div>
 <div class="tools"><input type="search" placeholder="${T('Search: toilet, kitchen, car, section, north…','Buscar: inodoro, cocina, auto, corte, norte…')}" value=""><label>${T('Size','Tamaño')} <input type="range" min="84" max="220" step="4" value="${st.size}"></label>${paperControls()}<button type="button" data-a="local-pack" title="Importar ZIP completos, DWG, DXF o paquete JSON local">${T("Import ZIP / DWG / DXF","Importar ZIP / DWG / DXF")}</button></div>
-<div class="arq-source-tabs" role="tablist" aria-label="ArqAssist source"><button type="button" role="tab" aria-selected="true" data-source-tab="cad">${T("Editable CAD","CAD editable")}</button><button type="button" role="tab" aria-selected="false" data-source-tab="live">${T("Online images","Imágenes de arquitectura")}</button></div><div class="arq-ref-filters"></div><div class="web-links"><button data-web="search">Buscar / Search</button><button data-web="file">Archivo / File</button><button data-web="url">URL</button></div><div class="area-links"><button data-web="all-houses">${T('All','Todas')}</button><button data-web="sheets">${T('Sheets','Láminas')}</button>${[['Baños','Bathrooms'],['Instalaciones sanitarias','Plumbing details'],['Cocinas','Kitchens'],['Dormitorios','Bedrooms'],['Detalles','Details'],['Cotas','Dimensions'],['Bloques de documentación','Documentation blocks']].map(([es,en])=>`<button data-web="ref-type" data-ref-type="${es}">${T(en,es)}</button>`).join('')}${[30,45,60,70,75,90,100,120,150,180,200,250].map(n=>`<button data-web="area" data-area="${n}">${n} m²</button>`).join('')}${ARQ_TYPOLOGIES.filter(([k])=>DEVELOPED_ARQ_TYPOLOGIES.has(k)).map(([k,es,en])=>`<button data-web="typology" data-typology="${k}">${T(en,es)}</button>`).join('')}</div><div class="main"><div class="cats"></div><div class="grid"></div></div><div class="ft"></div>
+<div class="arq-source-tabs" role="tablist" aria-label="ArqAssist source"><button type="button" role="tab" aria-selected="true" data-source-tab="cad">${T("Editable CAD","CAD editable")}</button><button type="button" role="tab" aria-selected="false" data-source-tab="live">${T("Online images","Imágenes de arquitectura")}</button><button type="button" role="tab" aria-selected="false" data-web="site-plans">${T("Plans site · All","Site de plantas · Todas")}</button></div><div class="arq-ref-filters"></div><div class="web-links"><button data-web="search">Buscar / Search</button><button data-web="file">Archivo / File</button><button data-web="url">URL</button></div><div class="area-links"><button data-web="all-houses">${T('All','Todas')}</button><button data-web="sheets">${T('Sheets','Láminas')}</button>${[['Baños','Bathrooms'],['Instalaciones sanitarias','Plumbing details'],['Cocinas','Kitchens'],['Dormitorios','Bedrooms'],['Detalles','Details'],['Cotas','Dimensions'],['Bloques de documentación','Documentation blocks']].map(([es,en])=>`<button data-web="ref-type" data-ref-type="${es}">${T(en,es)}</button>`).join('')}${[30,45,60,70,75,90,100,120,150,180,200,250].map(n=>`<button data-web="area" data-area="${n}">${n} m²</button>`).join('')}${ARQ_TYPOLOGIES.filter(([k])=>DEVELOPED_ARQ_TYPOLOGIES.has(k)).map(([k,es,en])=>`<button data-web="typology" data-typology="${k}">${T(en,es)}</button>`).join('')}</div><div class="main"><div class="cats"></div><div class="grid"></div></div><div class="ft"></div>
 <span class="rz n" data-r="n"></span><span class="rz e" data-r="e"></span><span class="rz s" data-r="s"></span><span class="rz w" data-r="w"></span><span class="rz se" data-r="se"></span>`;
   document.body.append(el);place();
-  const q=el.querySelector('input[type=search]');q.value=st.q;
+  const q=el.querySelector('input[type=search]');q.value=st.q;installHouseSwipe(el.querySelector('.grid'));
   let repaintFrame=0;const schedulePaint=()=>{if(!repaintFrame)repaintFrame=requestAnimationFrame(()=>{repaintFrame=0;paint()})};
   q.addEventListener('keydown',e=>{if(webMode&&e.key==='Enter'){e.preventDefault();e.stopPropagation();if(liveRefs)searchLiveRefs(q.value);else searchWeb(q.value);}});
   q.addEventListener('input',()=>{selectionEpoch++;st.q=q.value;searchPage=0;visibleCount=pageSize();if(liveRefs){refEpoch++;refController?.abort();refRows=[];refStatus=T('Press Enter to search','Presioná Enter para buscar');}else if(webMode){webEpoch++;webController?.abort();webItems=[];webStatus=T('Press Enter to search','Presioná Enter para buscar');}else if(!commandGallery){st.cat='';if(isHouseBlockQuery(st.q)){st.view='all';visibleCount=pageSize();}save();}schedulePaint()});
@@ -578,7 +599,7 @@
   el.addEventListener('click',async e=>{
    const sourceTab=e.target.closest('[data-source-tab]');if(sourceTab){switchReferenceTab(sourceTab.dataset.sourceTab);return;}
    const liveAction=e.target.closest('[data-live-action]');if(liveAction){handleLiveAction(liveAction);return;}
-   const online=e.target.closest('[data-online]');if(online){openWeb(online.dataset.online);return;}const action=e.target.closest('[data-web]');if(action){handleWebAction(action);return;}const page=e.target.closest('[data-page]');if(page){selectionEpoch++;searchPage=Math.max(0,searchPage+Number(page.dataset.page));paint();return;}const a=e.target.closest('[data-a]')?.dataset.a;
+   const online=e.target.closest('[data-online]');if(online){openWeb(online.dataset.online);return;}const action=e.target.closest('[data-web]');if(action){handleWebAction(action);return;}const page=e.target.closest('[data-page]');if(page){selectionEpoch++;if(houseMode&&!liveRefs)moveHousePage(Number(page.dataset.page));else{searchPage=Math.max(0,searchPage+Number(page.dataset.page));paint();}return;}const a=e.target.closest('[data-a]')?.dataset.a;
    if(a==='local-pack'){if(window.CAD2D_LOCAL_VECTOR_PACKS)window.CAD2D_LOCAL_VECTOR_PACKS.choose();else CORE.toast('Importador DXF todavía no disponible');return;}
    if(a==='close')return close();
    if(a==='min'){selectionEpoch++;el.classList.toggle('min');if(!el.classList.contains('min'))paint();else{resetPreviews();el.querySelector('.grid')?.replaceChildren()}return}
@@ -643,7 +664,7 @@
   for(const ev of ['pointerdown','wheel','contextmenu'])el.addEventListener(ev,e=>e.stopPropagation());
   paint();if(!webMode)loadOlimpiadas();q.focus();
  }
- function close(){leaveLiveRefs();stopHouseRefresh();rememberHouseRect();classicMode=false;el?.querySelectorAll('.classic-links').forEach(n=>n.remove());houseMode=false;webMode=false;webController?.abort();webEpoch++;commandGallery=false;compactRect=null;selectionEpoch++;resetPreviews();if(el){el.style.display='none';el.querySelector('.grid')?.replaceChildren()}armedId=null}
+ function close(){sitePlansMode=false;leaveLiveRefs();stopHouseRefresh();rememberHouseRect();classicMode=false;el?.querySelectorAll('.classic-links').forEach(n=>n.remove());houseMode=false;webMode=false;webController?.abort();webEpoch++;commandGallery=false;compactRect=null;selectionEpoch++;resetPreviews();if(el){el.style.display='none';el.querySelector('.grid')?.replaceChildren()}armedId=null}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&el&&el.style.display!=='none'){selectionEpoch++;if(document.activeElement&&el.contains(document.activeElement)){close();e.stopPropagation()}}},true);
  window.addEventListener('resize',()=>{if(el&&el.style.display!=='none')place()});
  function openOlimpiadas(){st.view='olymp3';st.cat='';st.q='';visibleCount=18;save();open();
@@ -659,7 +680,7 @@
  let commandGallery=false,searchPage=0,compactRect=null;
  let classicMode=false,classicLinks=[],classicModern=false,classicIndex=[];
  let houseMode=false,webMode=false,webItems=[],webStatus='',webEpoch=0,webController=null,webArea=null;
- let houseRefreshTimer=null,houseQuery='';
+ let houseRefreshTimer=null,houseQuery='',sitePlansMode=false,houseSlide=0;
  function stopHouseRefresh(){clearTimeout(houseRefreshTimer);houseRefreshTimer=null;}
  function scheduleHouseRefresh(){stopHouseRefresh();if(houseMode)houseRefreshTimer=setTimeout(refreshHouseGallery,60000);}
  async function refreshHouseGallery(){
@@ -672,7 +693,7 @@
   }catch(e){}finally{if(epoch===webEpoch&&houseMode)scheduleHouseRefresh();}
  }
 
- function openSearch(term){leaveLiveRefs();if(sheetQuery(term))return openWeb(term);if(importedPlanQuery(term))return openWeb(term);if(isResidentialType(arqTypology(term))||parseArea(term)&&/\b(?:casas?|viviendas?|houses?|homes?)\b/i.test(term))return openHouses(term);if(/^\s*(?:(?:plantas?|planos?)\s+de\s+)?(?:casas?|viviendas?|houses?|homes?)(?:\s+(?:floor\s+)?plans?)?\s*$/i.test(String(term||'')))return openHouses(term);if(generalPlanQuery(term)||roomQuery(term)||strictRoomCategory(term))return openWeb(term);stopHouseRefresh();classicMode=false;el?.querySelectorAll('.classic-links').forEach(n=>n.remove());houseMode=false;webMode=false;webController?.abort();st.view='all';st.cat='';st.q=term;visibleCount=4;searchPage=0;commandGallery=true;selectionEpoch++;const bar=document.getElementById('cadArqInstructionBar')?.getBoundingClientRect();compactRect={x:bar?bar.left:Math.max(8,(innerWidth-460)/2),y:bar?bar.bottom+8:80,w:460,h:580};open();const q=el?.querySelector('input[type=search]');if(q)q.value=term;el.querySelector('.grid').scrollTop=0}
+ function openSearch(term){sitePlansMode=false;leaveLiveRefs();if(sheetQuery(term))return openWeb(term);if(importedPlanQuery(term))return openWeb(term);if(isResidentialType(arqTypology(term))||parseArea(term)&&/\b(?:casas?|viviendas?|houses?|homes?)\b/i.test(term))return openHouses(term);if(/^\s*(?:(?:plantas?|planos?)\s+de\s+)?(?:casas?|viviendas?|houses?|homes?)(?:\s+(?:floor\s+)?plans?)?\s*$/i.test(String(term||'')))return openHouses(term);if(generalPlanQuery(term)&&!/\b(?:cad|dwg|dxf)\b/i.test(term))return openSitePlans(term);if(generalPlanQuery(term)||roomQuery(term)||strictRoomCategory(term))return openWeb(term);stopHouseRefresh();classicMode=false;el?.querySelectorAll('.classic-links').forEach(n=>n.remove());houseMode=false;webMode=false;webController?.abort();st.view='all';st.cat='';st.q=term;visibleCount=4;searchPage=0;commandGallery=true;selectionEpoch++;const bar=document.getElementById('cadArqInstructionBar')?.getBoundingClientRect();compactRect={x:bar?bar.left:Math.max(8,(innerWidth-460)/2),y:bar?bar.bottom+8:80,w:460,h:580};open();const q=el?.querySelector('input[type=search]');if(q)q.value=term;el.querySelector('.grid').scrollTop=0}
  
  // Tipologías del catálogo de referencias (Commons + propias). Orden: lo específico antes que lo genérico.
  const RESIDENTIAL_TYPES=[
@@ -1025,7 +1046,7 @@
   }catch(e){if(e.name==='AbortError'||epoch!==webEpoch)return;webStatus=T('Classic library unavailable. Retry.','Biblioteca clásica no disponible. Volvé a buscar.');}
   if(epoch===webEpoch&&classicMode)paintWeb();
  }
- function openClassics(term='Plantas clásicas'){leaveLiveRefs();
+ function openClassics(term='Plantas clásicas'){sitePlansMode=false;leaveLiveRefs();
   stopHouseRefresh();webController?.abort();classicMode=true;houseMode=false;webMode=true;webItems=[];webStatus='';commandGallery=true;searchPage=0;selectionEpoch++;st.q=term;
   const bar=document.getElementById('cadArqInstructionBar')?.getBoundingClientRect();
   compactRect={x:bar?bar.left:40,y:bar?bar.bottom+8:80,w:Math.min(760,innerWidth-16),h:Math.min(690,innerHeight-16)};open();el.querySelector('input[type=search]').value=term;searchClassics(term);
@@ -1039,6 +1060,7 @@
   }catch(e){if(epoch===webEpoch){webStatus=T('Sheet catalogue unavailable.','Catálogo de láminas no disponible.');paintWeb();}}
  }
  async function searchWeb(raw){
+  if(sitePlansMode)return searchSitePlans(raw);
   if(sheetQuery(raw))return searchSheets(raw);
   const imported=importedPlanQuery(raw);if(imported&&!classicMode){if(houseMode){houseMode=false;stopHouseRefresh();}webController?.abort();const epoch=++webEpoch;webArea=null;st.q=raw;searchPage=0;webItems=[];webStatus=T('Loading imported CAD plans…','Cargando plantas CAD importadas…');paintWeb();try{const rows=await importedPlanPreviews(imported);if(epoch!==webEpoch||!webMode)return;webItems=rows;webStatus=rows.length?'':T('No imported CAD plans found.','No se encontraron plantas CAD importadas.');paintWeb();}catch(e){if(epoch===webEpoch){webStatus=T('Catalogue unavailable. Retry.','Catálogo no disponible. Volvé a buscar.');paintWeb();}}return;}
   if(classicMode&&(strictRoomCategory(raw)||roomQuery(raw)))return openWeb(raw);
@@ -1101,13 +1123,14 @@
   for(const x of Object.values(commons?.query?.pages||{})){const m=x.imageinfo?.[0];if(!m||!/^image\//.test(m.mime||''))continue;add(String(x.title||'').replace(/^File:/,'').replace(/\.[a-z0-9]+$/i,''),m.thumburl,m.descriptionurl,m.extmetadata?.Artist?.value,m.extmetadata?.LicenseShortName?.value);}
   return rows;
  }
- function syncSourceTabs(){el?.querySelectorAll('[data-source-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.sourceTab===(liveRefs?'live':'cad'))));}
+ function syncSourceTabs(){el?.querySelectorAll('[data-source-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.sourceTab===(liveRefs?'live':sitePlansMode?'site':'cad'))));el?.querySelector('[data-web=site-plans]')?.setAttribute('aria-selected',String(sitePlansMode&&!liveRefs));}
  function leaveLiveRefs(){if(!liveRefs)return;liveRefs=false;refEpoch++;refController?.abort();refRows=[];refPrevious=null;el?.classList.remove('live-refs');}
  function switchReferenceTab(tab){
+  if(tab==='cad'&&sitePlansMode&&!liveRefs)return openHouses('Casas');
   if(tab==='live'&&!liveRefs){
-   refPrevious={query:st.q,house:houseMode,classic:classicMode};stopHouseRefresh();webController?.abort();webEpoch++;selectionEpoch++;liveRefs=true;refArea='';refStyle='';refType='all';
+   refPrevious={query:st.q,house:houseMode,classic:classicMode,site:sitePlansMode};stopHouseRefresh();webController?.abort();webEpoch++;selectionEpoch++;liveRefs=true;refArea='';refStyle='';refType='all';
    const q=el.querySelector('input[type=search]');q.value=st.q||'';if(/^(?:casas?|houses?|viviendas?)$/i.test(q.value.trim()))q.value='';searchLiveRefs(q.value);
-  }else if(tab==='cad'&&liveRefs){const previous=refPrevious;leaveLiveRefs();const q=previous?.query||'Casas';if(previous?.classic)openClassics(q);else if(previous?.house)openHouses(q);else openWeb(q);}
+  }else if(tab==='cad'&&liveRefs){const previous=refPrevious;leaveLiveRefs();const q=previous?.query||'Casas';if(previous?.site)openSitePlans(previous.query||'');else if(previous?.classic)openClassics(q);else if(previous?.house)openHouses(q);else openWeb(q);}
  }
  async function searchLiveRefs(raw,page=1){
   if(!liveRefs)return;refController?.abort();const ctrl=new AbortController();refController=ctrl;const epoch=++refEpoch;
@@ -1175,14 +1198,31 @@
   }
   return false;
  }
+ function moveHousePage(direction){
+  if(!houseMode||liveRefs||!el||el.classList.contains('min'))return false;
+  const next=Math.max(0,Math.min(Math.max(0,Math.ceil(webItems.length/4)-1),searchPage+Math.sign(direction)));
+  if(next===searchPage)return false;
+  houseSlide=Math.sign(direction);searchPage=next;selectionEpoch++;paintWeb();return true;
+ }
+ function installHouseSwipe(grid){
+  let drag=null,wheelTotal=0,wheelLocked=false,wheelTimer=0;
+  const active=()=>houseMode&&!liveRefs&&el?.classList.contains('house-gallery');
+  const clear=()=>{grid.classList.remove('is-swiping');grid.style.removeProperty('--house-drag');drag=null;};
+  grid.addEventListener('pointerdown',e=>{if(!active()||e.button!==0||e.target.closest('button,a,input,select'))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};grid.setPointerCapture(e.pointerId);});
+  grid.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>8){grid.classList.add('is-swiping');grid.style.setProperty('--house-drag',Math.max(-100,Math.min(100,dx*.4))+'px');}});
+  grid.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;clear();if(active()&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.15)moveHousePage(dx<0?1:-1);});
+  grid.addEventListener('pointercancel',clear);grid.addEventListener('lostpointercapture',clear);
+  grid.addEventListener('wheel',e=>{if(!active()||e.ctrlKey||e.metaKey)return;const dx=e.shiftKey?(e.deltaX||e.deltaY):e.deltaX;if(!dx||(!e.shiftKey&&Math.abs(dx)<Math.abs(e.deltaY)))return;e.preventDefault();clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>{wheelLocked=false;wheelTotal=0;},180);if(wheelLocked)return;wheelTotal+=dx*(e.deltaMode===1?16:e.deltaMode===2?grid.clientWidth:1);if(Math.abs(wheelTotal)>=55){wheelLocked=true;moveHousePage(Math.sign(wheelTotal));}},{passive:false});
+  grid.addEventListener('keydown',e=>{if(!active()||!['ArrowLeft','ArrowRight'].includes(e.key)||e.target!==grid)return;e.preventDefault();e.stopPropagation();moveHousePage(e.key==='ArrowRight'?1:-1);});
+ }
  function paintWeb(){
   if(!el||!webMode||el.style.display==='none'||el.classList.contains('min'))return;
   el.classList.toggle('sheet-gallery',!liveRefs&&sheetQuery(st.q));if(liveRefs){paintLiveRefs();return;}el.classList.remove('live-refs');syncSourceTabs();
-  const beforeCADFilter=webItems.length;webItems=onlyArchitecturalDrawings(webItems).filter(editableGalleryItem);if(beforeCADFilter&&!webItems.length)webStatus=T('No editable CAD drawings available for this search.','No hay planos CAD editables para esta búsqueda.');
+  const beforeCADFilter=webItems.length;webItems=houseMode&&sitePlansMode?webItems.filter(x=>editableGalleryItem(x)||x.siteReference===true):onlyArchitecturalDrawings(webItems).filter(editableGalleryItem);if(beforeCADFilter&&!webItems.length)webStatus=T('No editable CAD drawings available for this search.','No hay planos CAD editables para esta búsqueda.');
   const roomRequest=roomQuery(st.q),roomCat=strictRoomCategory(st.q)||roomRequest?.category;
-  if(roomCat&&!classicMode)webItems=webItems.filter(x=>x.category===roomCat&&x.drawingType===(roomRequest?.drawingType||'floor-plan')&&(x.roomCad===true||verifiedRoomReference(x,roomCat)));
-  resetPreviews();el.classList.remove('arq-block-search');el.classList.add('visual','compact-search','web-reference');el.classList.toggle('house-gallery',houseMode);el.querySelector('.hd b').textContent='ARQASSIST · '+(sheetQuery(st.q)?T('DRAWING SHEETS','LÁMINAS'):classicMode?(classicModern?T('MODERN MASTERS · TECHNICAL DRAWINGS','MAESTROS MODERNOS · DIBUJOS TÉCNICOS'):T('CLASSIC PLANS · PUBLIC DOMAIN','PLANTAS CLÁSICAS · DOMINIO PÚBLICO')):houseMode?(houseRefCategory(st.q)?T('ARCHITECTURAL PLANS & SECTIONS','PLANTAS Y CORTES DE ARQUITECTURA'):T('HOUSE PLANS','PLANTAS DE VIVIENDAS')):(roomRequest?.installationDetails?T('BATHROOM PLUMBING · EDITABLE CAD','INSTALACIONES SANITARIAS · CAD EDITABLE'):(roomQuery(st.q)||strictRoomCategory(st.q))?T('EDITABLE CAD PLANS','PLANTAS CAD EDITABLES'):T('ARCHITECTURAL PLANS & SECTIONS','PLANTAS Y CORTES DE ARQUITECTURA')));
-  el.querySelectorAll('[data-area]').forEach(b=>b.setAttribute('aria-pressed',String(houseMode&&Number(b.dataset.area)===webArea)));el.querySelectorAll('[data-typology]').forEach(b=>b.setAttribute('aria-pressed',String(houseMode&&b.dataset.typology===arqTypology(st.q))));const grid=el.querySelector('.grid');const per=houseMode?4:sheetQuery(st.q)?6:9,cols=houseMode?2:3;grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';grid.replaceChildren();grid.parentNode.querySelectorAll(':scope>.classic-links').forEach(n=>n.remove());if(classicMode&&classicIndex.length){const row=document.createElement('div');row.className='classic-links';row.style.cssText='margin:6px 8px 2px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;color:#51432e;max-height:118px;overflow:auto';const lb=document.createElement('b');lb.textContent=T('Authors:','Autores:');row.append(lb);for(const x of classicIndex){const b=document.createElement('button');b.type='button';b.textContent=x.label;b.title=x.modern?T('Modern master · source links','Maestro moderno · enlaces a fuentes'):T('Plans and sections','Plantas y cortes');b.style.cssText='padding:2px 8px;border:1px solid #b7a17a;border-radius:999px;background:'+(x.modern?'#efe6d4':'#fff8ea')+';color:#3b2f1c;font-size:11px;cursor:pointer';b.onclick=()=>{const inp=el.querySelector('input[type=search]');inp.value=x.q;searchClassics(x.q);};row.append(b);}grid.parentNode.insertBefore(row,grid);}
+  if(roomCat&&!classicMode&&!sitePlansMode)webItems=webItems.filter(x=>x.category===roomCat&&x.drawingType===(roomRequest?.drawingType||'floor-plan')&&(x.roomCad===true||verifiedRoomReference(x,roomCat)));
+  resetPreviews();el.classList.remove('arq-block-search');el.classList.add('visual','compact-search','web-reference');el.classList.toggle('house-gallery',houseMode);el.classList.toggle('site-plans-gallery',houseMode&&sitePlansMode);el.querySelector('.hd b').textContent='ARQASSIST · '+(sheetQuery(st.q)?T('DRAWING SHEETS','LÁMINAS'):classicMode?(classicModern?T('MODERN MASTERS · TECHNICAL DRAWINGS','MAESTROS MODERNOS · DIBUJOS TÉCNICOS'):T('CLASSIC PLANS · PUBLIC DOMAIN','PLANTAS CLÁSICAS · DOMINIO PÚBLICO')):houseMode?(sitePlansMode?T('PLANS SITE · LIBRARY','SITE DE PLANTAS · BIBLIOTECA'):houseRefCategory(st.q)?T('ARCHITECTURAL PLANS & SECTIONS','PLANTAS Y CORTES DE ARQUITECTURA'):T('HOUSE PLANS','PLANTAS DE VIVIENDAS')):(roomRequest?.installationDetails?T('BATHROOM PLUMBING · EDITABLE CAD','INSTALACIONES SANITARIAS · CAD EDITABLE'):(roomQuery(st.q)||strictRoomCategory(st.q))?T('EDITABLE CAD PLANS','PLANTAS CAD EDITABLES'):T('ARCHITECTURAL PLANS & SECTIONS','PLANTAS Y CORTES DE ARQUITECTURA')));
+  el.querySelectorAll('[data-area]').forEach(b=>b.setAttribute('aria-pressed',String(houseMode&&Number(b.dataset.area)===webArea)));el.querySelectorAll('[data-typology]').forEach(b=>b.setAttribute('aria-pressed',String(houseMode&&b.dataset.typology===arqTypology(st.q))));const grid=el.querySelector('.grid');const per=houseMode?4:sheetQuery(st.q)?6:9,cols=houseMode?4:3;grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';grid.tabIndex=houseMode?0:-1;if(houseMode)grid.setAttribute('aria-label',T('Plans: swipe horizontally or use arrow keys','Plantas: deslizá horizontalmente o usá las flechas'));else grid.removeAttribute('aria-label');grid.replaceChildren();grid.parentNode.querySelectorAll(':scope>.classic-links').forEach(n=>n.remove());if(classicMode&&classicIndex.length){const row=document.createElement('div');row.className='classic-links';row.style.cssText='margin:6px 8px 2px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;color:#51432e;max-height:118px;overflow:auto';const lb=document.createElement('b');lb.textContent=T('Authors:','Autores:');row.append(lb);for(const x of classicIndex){const b=document.createElement('button');b.type='button';b.textContent=x.label;b.title=x.modern?T('Modern master · source links','Maestro moderno · enlaces a fuentes'):T('Plans and sections','Plantas y cortes');b.style.cssText='padding:2px 8px;border:1px solid #b7a17a;border-radius:999px;background:'+(x.modern?'#efe6d4':'#fff8ea')+';color:#3b2f1c;font-size:11px;cursor:pointer';b.onclick=()=>{const inp=el.querySelector('input[type=search]');inp.value=x.q;searchClassics(x.q);};row.append(b);}grid.parentNode.insertBefore(row,grid);}
   if(classicMode&&(classicLinks.length||classicModern)){const row=document.createElement('div');row.className='classic-links';row.style.cssText='margin:6px 8px 2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:#51432e';const lb=document.createElement('b');lb.textContent=T('Codices and sources:','Códices y fuentes:');row.append(lb);for(const l of classicLinks){const a=document.createElement('a');a.href=l.u;a.target='_blank';a.rel='noopener noreferrer';a.textContent=l.t+' ↗';a.title=l.a||'';a.style.cssText='padding:3px 8px;border:1px solid #b7a17a;border-radius:999px;color:#3b2f1c;text-decoration:none;background:#fff8ea';row.append(a);}if(classicModern){const n=document.createElement('span');n.style.cssText='flex-basis:100%;opacity:.8';n.textContent=T('Editable CAD plans, sections, elevations and technical details only.','Solo plantas, cortes, alzados y detalles técnicos en CAD editable.');row.append(n);}grid.parentNode.insertBefore(row,grid);}
   if(!filterSanitaryGallery(per)){
    const p=document.createElement('p');p.style.cssText='grid-column:1/-1;color:#51432e;font-size:12px';p.textContent=T('Loading approved plans…','Cargando plantas aprobadas…');grid.append(p);el.querySelector('.ft').replaceChildren();return;
@@ -1193,17 +1233,17 @@
    const preview=document.createElement('div');preview.className='plan-preview';
    const img=document.createElement('img');img.alt=item.title||'Planta';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
    img.onerror=()=>{const notice=document.createElement('span');notice.textContent=T('Preview unavailable','Miniatura no disponible');preview.replaceChildren(notice);};
-   preview.append(img);if(!needsSanitaryPreview(item)&&item.thumb&&item.thumb!==item.url&&!/\/classics\/img\?/i.test(item.thumb))img.src=item.thumb;else{const notice=document.createElement('span');notice.textContent='CAD';preview.replaceChildren(notice);}
+   preview.append(img);if(!needsSanitaryPreview(item)&&item.thumb&&(item.sitePlan||item.thumb!==item.url)&&!/\/classics\/img\?/i.test(item.thumb))img.src=item.thumb;else{const notice=document.createElement('span');notice.textContent='CAD';preview.replaceChildren(notice);}
    const name=document.createElement('a');name.href=item.source;name.target='_blank';name.rel='noopener noreferrer';name.textContent=item.title;name.title=item.note?item.title+' · '+item.note:item.title;
-   const info=document.createElement('span');info.style.fontSize='10px';const fileType=item.cadUrl?(/\.dwg(?:[?#]|$)/i.test(item.cadUrl)?'DWG':'DXF'):item.planId?'CAD':item.format?item.format.toUpperCase():/\.png(?:[?#]|$)/i.test(item.url||'')?'PNG':'JPG';info.textContent=item.sheetTemplate?'DXF · '+item.license:item.sheet&&item.drawingType==='elevation'?fileType+' · '+item.license:fileType+' · '+(item.classic?item.license:(Number.isFinite(item.area)?(item.areaBasis==='wall-envelope-estimate'?'≈ ':'')+Number(item.area.toFixed(2))+' m²'+(item.areaBasis==='wall-envelope-estimate'?T(' (envelope)',' (envolvente)'):item.areaBasis==='reference-reported'?T(' (reference)',' (referencia)'):''):T('Area unverified','Superficie sin verificar'))+' · '+item.license);
-   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:4px;flex:none';if(item.sheetTemplate)actions.className='sheet-actions';card.append(preview,name,info,actions);if(item.planId||item.cadUrl){const cad=document.createElement('button');cad.dataset.web='cad';cad.dataset.index=String(searchPage*per+offset);cad.textContent=T('Insert CAD','Insertar CAD');cad.style.flex='1';actions.append(cad);}if(item.sheetTemplate){const dl=document.createElement('a');dl.href=item.cadUrl;dl.download='';dl.textContent='DXF';dl.className='sheet-download';dl.setAttribute('aria-label',T('Download DXF','Descargar DXF'));actions.append(dl);}if(item.tipo){for(const [k,lab] of [['dxf','DXF'],['dwg','DWG']]){const d=document.createElement('button');d.dataset.web='dl-'+k;d.dataset.index=String(searchPage*per+offset);d.textContent=lab;d.title=T('Download ','Descargar ')+lab;d.style.flex='none';d.style.padding='0 7px';actions.append(d);}}grid.append(card);
+   const info=document.createElement('span');info.style.fontSize='10px';const fileType=item.siteReference?T('Reference','Referencia'):item.cadUrl?(/\.dwg(?:[?#]|$)/i.test(item.cadUrl)?'DWG':'DXF'):item.planId?'CAD':item.format?item.format.toUpperCase():/\.png(?:[?#]|$)/i.test(item.url||'')?'PNG':'JPG';info.textContent=item.sheetTemplate?'DXF · '+item.license:item.sheet&&item.drawingType==='elevation'?fileType+' · '+item.license:fileType+' · '+(item.classic?item.license:(Number.isFinite(item.area)?(item.areaBasis==='wall-envelope-estimate'?'≈ ':'')+Number(item.area.toFixed(2))+' m²'+(item.areaBasis==='wall-envelope-estimate'?T(' (envelope)',' (envolvente)'):item.areaBasis==='reference-reported'?T(' (reference)',' (referencia)'):''):T('Area unverified','Superficie sin verificar'))+' · '+item.license);
+   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:4px;flex:none';if(item.sheetTemplate)actions.className='sheet-actions';card.append(preview,name,info,actions);if(item.planId||item.cadUrl){const cad=document.createElement('button');cad.dataset.web='cad';cad.dataset.index=String(searchPage*per+offset);cad.textContent=T('Insert CAD','Insertar CAD');cad.style.flex='1';actions.append(cad);}if(item.siteReference){const view=document.createElement('a');view.href=item.source;view.target='_blank';view.rel='noopener noreferrer';view.textContent=T('Open sheet','Abrir lámina');actions.append(view);}if(item.sheetTemplate){const dl=document.createElement('a');dl.href=item.cadUrl;dl.download='';dl.textContent='DXF';dl.className='sheet-download';dl.setAttribute('aria-label',T('Download DXF','Descargar DXF'));actions.append(dl);}if(item.tipo){for(const [k,lab] of [['dxf','DXF'],['dwg','DWG']]){const d=document.createElement('button');d.dataset.web='dl-'+k;d.dataset.index=String(searchPage*per+offset);d.textContent=lab;d.title=T('Download ','Descargar ')+lab;d.style.flex='none';d.style.padding='0 7px';actions.append(d);}}grid.append(card);
    if(needsSanitaryPreview(item)&&window.CAD2D_SANITARY_PREVIEW){
     const r=sanitaryGalleryResult(item);
-    if(r?.preview&&!r.issues.length){img.onerror=()=>{card.remove();};if(!img.isConnected)preview.replaceChildren(img);img.src=r.preview;name.href=r.preview;for(const b of actions.querySelectorAll('button'))if(/^dl-/.test(b.dataset.web||'')){b.disabled=true;b.title=T('Regenerate export from editable CAD','Regenerar exportación desde el CAD editable');}}
+    if(r?.preview&&!r.issues.length){img.onerror=()=>{card.remove();};if(!img.isConnected)preview.replaceChildren(img);img.src=r.preview;if(!item.sitePlan)name.href=r.preview;for(const b of actions.querySelectorAll('button'))if(/^dl-/.test(b.dataset.web||'')){b.disabled=true;b.title=T('Regenerate export from editable CAD','Regenerar exportación desde el CAD editable');}}
    }
   }
-  if(!webItems.length){const p=document.createElement('p');p.style.cssText='grid-column:1/-1;color:#51432e;font-size:12px';p.textContent=webStatus;grid.append(p)}
-  const ft=el.querySelector('.ft');ft.replaceChildren();const prev=document.createElement('button'),next=document.createElement('button'),label=document.createElement('span');prev.dataset.page='-1';next.dataset.page='1';prev.textContent='‹';next.textContent='›';prev.disabled=searchPage===0;next.disabled=(searchPage+1)*per>=webItems.length;label.textContent=webItems.length?((searchPage*per+1)+'–'+Math.min((searchPage+1)*per,webItems.length)+' / '+webItems.length):'0';if(houseMode&&webItems.some(item=>needsSanitaryPreview(item)&&!sanitaryGalleryResult(item))){label.title=T('Indexed results; remaining pages are verified when opened','Resultados indexados; las páginas restantes se verifican al abrirlas');}ft.append(prev,label,next);
+  if(!webItems.length){const p=document.createElement('p');p.style.cssText='grid-column:1/-1;color:inherit;font-size:12px';p.textContent=webStatus;grid.append(p)}
+  if(houseMode){grid.removeAttribute('data-slide');if(houseSlide){void grid.offsetWidth;grid.dataset.slide=String(houseSlide);houseSlide=0;}}else grid.removeAttribute('data-slide');const ft=el.querySelector('.ft');ft.replaceChildren();const prev=document.createElement('button'),next=document.createElement('button'),label=document.createElement('span');prev.dataset.page='-1';next.dataset.page='1';prev.textContent='‹';next.textContent='›';prev.setAttribute('aria-label',T('Previous four plans','Cuatro plantas anteriores'));next.setAttribute('aria-label',T('Next four plans','Cuatro plantas siguientes'));prev.disabled=searchPage===0;next.disabled=(searchPage+1)*per>=webItems.length;label.textContent=webItems.length?((searchPage*per+1)+'–'+Math.min((searchPage+1)*per,webItems.length)+' / '+webItems.length):'0';if(houseMode&&webItems.some(item=>needsSanitaryPreview(item)&&!sanitaryGalleryResult(item))){label.title=T('Indexed results; remaining pages are verified when opened','Resultados indexados; las páginas restantes se verifican al abrirlas');}ft.append(prev,label,next);
  }
  async function importReference(f,opts={}){if(!window.CAD2D_IMPORT_REFERENCE)throw Error('Importador no disponible');const ok=await window.CAD2D_IMPORT_REFERENCE(f,opts);if(ok!==false)close();return ok}
  async function importWebUrl(url,opts={}){
@@ -1218,11 +1258,13 @@
   const a=button.dataset.web,q=el.querySelector('input[type=search]').value;
   if(['insert','insert-trace','dl-jpg'].includes(a))return CORE.toast('Las referencias de imagen están desactivadas en la galería.');
   if(a==='sheets')return openWeb(T('Sheets','Láminas'));
-  if(a==='all-houses')return openHouses('Casas')
+  if(a==='site-plans')return openSitePlans('');
+  if(a==='all-houses')return sitePlansMode?openSitePlans(''):openHouses('Casas')
   if(a==='house-references'){if(!houseMode)return openHouses('Casas referencias');const raw='Casas referencias';el.querySelector('input[type=search]').value=raw;return searchHouseGallery(raw)}
   if(a==='ref-type'&&window.CAD2D_ARQ_DOCS&&['Detalles','Cotas'].includes(button.dataset.refType)){close();window.CAD2D_ARQ_DOCS.open(button.dataset.refType==='Cotas'?'dim':'detail','');return;}
   if(a==='ref-type'){const kind=button.dataset.refType;if(kind==='Instalaciones sanitarias')return openWeb(T('Bathroom plumbing','Instalaciones sanitarias'));if(strictRoomCategory(kind))return openWeb(T(({Baños:'Bathrooms',Cocinas:'Kitchens',Dormitorios:'Bedrooms'})[kind]||kind,kind));const raw='Referencias '+kind;if(!houseMode)return openHouses(raw);el.querySelector('input[type=search]').value=raw;return searchHouseGallery(raw);}
   if(a==='typology'){const t=ARQ_TYPOLOGIES.find(x=>x[0]===button.dataset.typology);if(!t)return;const raw=(arqTypology(st.q)===t[0]?'Casas':t[1])+(webArea?' de '+webArea+' m²':'');if(!houseMode)return openHouses(raw);el.querySelector('input[type=search]').value=raw;return searchHouseGallery(raw)}
+  if(a==='area'&&sitePlansMode){const raw=Number(button.dataset.area)===webArea?'':button.dataset.area+' m²';el.querySelector('input[type=search]').value=raw;return searchSitePlans(raw);}
   if(a==='area'){const typ=ARQ_TYPOLOGIES.find(t=>t[0]===arqTypology(st.q));const n=Number(button.dataset.area);const raw=(typ?typ[1]:'Casas')+(webArea===n?'':' de '+n+' m²');if(!houseMode)return openHouses(raw);el.querySelector('input[type=search]').value=raw;return searchHouseGallery(raw)}
   if(a==='search')return searchWeb(q);
   if(a==='google'||a==='pinterest'){const query=webQuery(q),url=a==='google'?'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(query):'https://www.pinterest.com/search/pins/?q='+encodeURIComponent(query);window.open(url,'_blank','noopener,noreferrer');return;}
@@ -1238,7 +1280,47 @@
   button.disabled=true;try{await importWebUrl(url,{autoToiletScale:isScaleFloorPlan(item)})}catch(e){CORE.toast(e.message+' · Descargá el archivo desde su fuente e importalo con Archivo.');}finally{button.disabled=false}
  }
 
+ // Read the authoritative site catalogue, including its editorial quality holds.
+ let sitePlansPromise=null,sitePlansTime=0;
+ function readSitePlans(){
+  if(sitePlansPromise&&Date.now()-sitePlansTime<60000)return sitePlansPromise;
+  sitePlansTime=Date.now();
+  sitePlansPromise=new Promise((resolve,reject)=>{
+   const frame=document.createElement('iframe');frame.hidden=true;frame.title='Blackline Plans catalogue';frame.setAttribute('aria-hidden','true');frame.src='/plans/?arqassist-catalogue=1';
+   let timer;const finish=(error,value)=>{clearTimeout(timer);window.removeEventListener('message',receive);frame.remove();if(error)reject(error);else resolve(value);};
+   const receive=e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='blackline-plans-catalogue-v1'||!Array.isArray(e.data.rows))return;finish(null,e.data);};
+   window.addEventListener('message',receive);timer=setTimeout(()=>finish(Error('Plans catalogue timed out')),45000);document.body.append(frame);
+  }).catch(e=>{sitePlansPromise=null;throw e;});
+  return sitePlansPromise;
+ }
+ function sitePlanDescriptor(x){
+  if(!x||!/^[a-zA-Z0-9_-]{1,110}$/.test(x.id)||typeof x.preview!=='string')return null;
+  const local=v=>typeof v==='string'&&/^\/assets\/[a-zA-Z0-9_./-]+$/.test(v)&&!v.includes('..');
+  if(!local(x.preview)&&!x.preview.startsWith('data:image/svg+xml;charset=utf-8,'))return null;
+  const f=x.files||{},native=/^plan-\d{3}$/.test(x.id)&&x.kind==='native',typology=/^T-[A-Z0-9-]{1,8}-\d{3}[a-z]$/.test(x.id);
+  const cad=!native&&!typology&&!x.g&&local(f.DXF)&&/\.dxf$/i.test(f.DXF)?f.DXF:!native&&!typology&&!x.g&&local(f.DWG)&&/\.dwg$/i.test(f.DWG)?f.DWG:null;
+  const planId=native||typology?x.id:null;
+  return {title:T(x.en||x.name,x.name||x.en)||x.id,category:x.cat,area:Number.isFinite(x.area)?x.area:null,local:true,roomCad:!!cad&&/\.dxf$/i.test(cad),drawingType:'floor-plan',floorPlan:true,planId,cadUrl:cad,siteReference:!planId&&!cad,sitePlan:true,thumb:x.preview,source:'/plans/?sheet='+encodeURIComponent(x.id),license:[x.author,x.license,x.note,!planId&&!cad?T('Reference / open source sheet','Referencia / abrir lámina'):null].filter(Boolean).join(' · '),searchText:[x.name,x.en,x.author,x.scheme,x.cat,x.searchText].filter(Boolean).join(' '),...(typology?{tipo:x.id,dxfGz:f.DXF,dwg:f.DWG}: {})};
+ }
+ function openSitePlans(raw){
+  houseSlide=0;leaveLiveRefs();stopHouseRefresh();sitePlansMode=true;houseMode=true;webMode=true;classicMode=false;commandGallery=true;selectionEpoch++;
+  const bar=document.getElementById('cadArqInstructionBar')?.getBoundingClientRect();compactRect=loadHouseRect(bar);compactRect.w=Math.min(1220,innerWidth-16);webItems=[];st.q=raw;webStatus=T('Loading plans site…','Cargando site de plantas…');open();
+  el.querySelector('input[type=search]').value=raw;
+  return searchSitePlans(raw);
+ }
+ async function searchSitePlans(raw){
+  stopHouseRefresh();webController?.abort();const epoch=++webEpoch;st.q=raw;webArea=parseArea(raw);searchPage=0;webItems=[];webStatus=T('Loading plans site…','Cargando site de plantas…');paintWeb();
+  try{
+   const data=await readSitePlans();if(epoch!==webEpoch||!sitePlansMode||!houseMode)return;
+   const terms=ucNorm(raw).replace(/\b(?:plantas?|planos?|plans?|floor|arquitectura|architecture|arquitectonic[oa]s?|architectural|de|del|the|of|m2|m²|\d+)\b/g,' ').trim().split(/\s+/).filter(Boolean);
+   const aliases={casa:'house',casas:'house',vivienda:'house',viviendas:'house',houses:'house',bano:'bathroom',banos:'bathroom',cocina:'kitchen',cocinas:'kitchen',dormitorio:'bedroom',dormitorios:'bedroom',departamento:'apartment',departamentos:'apartment',iglesia:'religious',templo:'temple',museo:'museum'};
+   webItems=data.rows.map(sitePlanDescriptor).filter(x=>x&&houseAreaMatch(x,webArea)&&terms.every(w=>ucNorm(x.searchText).includes(w)||ucNorm(x.searchText).includes(aliases[w]||w)));
+   webStatus=webItems.length?'':T('No matching plans in the site library.','No hay plantas para esta búsqueda en el site.');paintWeb();
+   if(data.errors?.length){const label=el.querySelector('.ft span');if(label)label.title=T('Unavailable collections: ','Colecciones no disponibles: ')+data.errors.join(', ');}
+  }catch(e){if(epoch===webEpoch){webStatus=T('Plans site unavailable. Retry or open the site.','Site de plantas no disponible. Reintentá o abrí el sitio.');paintWeb();}}
+ }
  async function searchHouseGallery(raw){
+  if(sitePlansMode)return searchSitePlans(raw);
   if(importedPlanQuery(raw)){houseMode=false;stopHouseRefresh();return searchWeb(raw);}
   if(!isResidentialType(arqTypology(raw))&&!/\b(?:casas?|viviendas?|houses?|homes?)\b/i.test(raw)&&(roomQuery(raw)||strictRoomCategory(raw)))return openWeb(raw);
   stopHouseRefresh();webController?.abort();const epoch=++webEpoch;webArea=parseArea(raw);st.q=raw;searchPage=0;webItems=[];webStatus=T('Loading house library…','Cargando biblioteca de viviendas…');paintWeb();
@@ -1256,20 +1338,20 @@
   }catch(e){if(epoch===webEpoch&&houseMode){webStatus=T('House library unavailable. Retry.','Biblioteca no disponible. Volvé a buscar.');paintWeb();}}finally{if(epoch===webEpoch&&houseMode)scheduleHouseRefresh();}
  }
  function loadHouseRect(bar){
-  const w=Math.min(760,innerWidth-16),h=Math.min(690,innerHeight-16);
+  const w=Math.min(1220,innerWidth-16),h=Math.min(690,innerHeight-16);
   let saved;try{saved=JSON.parse(localStorage.getItem('cad2d.houseGallery.rect.v2')||'null')}catch(e){}
-  if(saved&&['x','y','w','h'].every(k=>Number.isFinite(saved[k])))return {...saved};
+  if(saved&&['x','y','w','h'].every(k=>Number.isFinite(saved[k])))return {...saved,w:Math.min(innerWidth-16,Math.max(saved.w,Math.min(1100,innerWidth-16)))};
   return {x:Math.max(8,Math.min(innerWidth-w-8,bar?bar.left:40)),y:Math.max(8,Math.min(innerHeight-h-8,bar?bar.bottom+8:80)),w,h};
  }
  function rememberHouseRect(){if(!houseMode||!compactRect)return;try{localStorage.setItem('cad2d.houseGallery.rect.v2',JSON.stringify(compactRect))}catch(e){}}
- function openHouses(term='Casas'){leaveLiveRefs();
+ function openHouses(term='Casas'){sitePlansMode=false;leaveLiveRefs();
   webController?.abort();classicMode=false;el?.querySelectorAll('.classic-links').forEach(n=>n.remove());houseMode=true;webMode=true;webItems=[];webStatus='';commandGallery=true;searchPage=0;selectionEpoch++;st.q=term;
   const bar=document.getElementById('cadArqInstructionBar')?.getBoundingClientRect();
   compactRect=loadHouseRect(bar);open();el.querySelector('input[type=search]').value=term;searchHouseGallery(term);
  }
- function openWeb(term){leaveLiveRefs();stopHouseRefresh();classicMode=false;el?.querySelectorAll('.classic-links').forEach(n=>n.remove());houseMode=false;webMode=true;webItems=[];webStatus='';commandGallery=true;searchPage=0;selectionEpoch++;st.q=term;const bar=document.getElementById('cadArqInstructionBar')?.getBoundingClientRect();compactRect={x:bar?bar.left:40,y:bar?bar.bottom+8:80,w:Math.min(760,innerWidth-16),h:Math.min(690,innerHeight-16)};open();el.querySelector('input[type=search]').value=term;searchWeb(term)}
+ function openWeb(term){sitePlansMode=false;leaveLiveRefs();stopHouseRefresh();classicMode=false;el?.querySelectorAll('.classic-links').forEach(n=>n.remove());houseMode=false;webMode=true;webItems=[];webStatus='';commandGallery=true;searchPage=0;selectionEpoch++;st.q=term;const bar=document.getElementById('cadArqInstructionBar')?.getBoundingClientRect();compactRect={x:bar?bar.left:40,y:bar?bar.bottom+8:80,w:Math.min(760,innerWidth-16),h:Math.min(690,innerHeight-16)};open();el.querySelector('input[type=search]').value=term;searchWeb(term)}
 
- window.CAD2D_BLOCK_BROWSER=Object.freeze({open:openBlockBrowser,openSearch,openWeb,openHouses,openClassics,openVisual,openRecovered,openOlimpiadas,openImported,roomQuery,showBathroomSheets,typology:arqTypology,close,refresh:paint});
+ window.CAD2D_BLOCK_BROWSER=Object.freeze({open:openBlockBrowser,openSearch,openWeb,openHouses,openSitePlans,openClassics,openVisual,openRecovered,openOlimpiadas,openImported,roomQuery,showBathroomSheets,typology:arqTypology,close,refresh:paint});
  const EXT=window.CAD2D_EXTENSIONS;
  if(EXT?.commands){
   for(const key of termIndex.keys()){const command=key.toUpperCase();if(!EXT.commands[command])EXT.commands[command]=()=>openSearch(key)}
