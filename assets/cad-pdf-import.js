@@ -53,7 +53,7 @@ async function extract(page){
 }
 function ask(info){
  return new Promise(res=>{
-  document.getElementById('cadPdfDlg')?.remove();
+  if(document.getElementById('cadPdfDlg'))return res(null);
   const d=document.createElement('div');d.id='cadPdfDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
   d.style.cssText='position:fixed;inset:0;z-index:9400;background:rgba(5,9,13,.6);display:flex;align-items:center;justify-content:center;font:13px/1.45 system-ui,sans-serif';
   const pages=[...Array(info.pages)].map((_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('');
@@ -61,7 +61,7 @@ function ask(info){
   d.innerHTML='<div style="background:#141c24;color:#e5eef7;border:1px solid #4d6676;border-radius:12px;padding:16px 18px;width:min(420px,92vw);box-shadow:0 24px 60px #000a">'+
    '<div style="display:flex;justify-content:space-between;align-items:center;letter-spacing:.06em;font-size:12px;color:#9fc3d6"><b>IMPORTAR PDF</b><button data-x style="all:unset;cursor:pointer;font-size:18px">×</button></div>'+
    '<p style="margin:8px 0 10px;color:#cfe3ef">'+info.name+'</p>'+
-   (info.vector?'<p style="margin:0 0 10px;color:#9fd8a8">✓ Dibujo vectorial detectado ('+info.paths+' trazos'+(info.layers.length?', '+info.layers.length+' capas':'')+')</p>':'<p style="margin:0 0 10px;color:#ffd27f">Sin dibujo vectorial (parece escaneado): se inserta como imagen para calcar y luego CALIBRAR.</p>')+
+   (info.vector?'<p style="margin:0 0 10px;color:#9fd8a8">✓ Dibujo vectorial detectado ('+info.paths+' trazos'+(info.layers.length?', '+info.layers.length+' capas':'')+')</p>':(info.vectorOnly?'<p style="margin:0 0 10px;color:#ffd27f">Esta página no contiene suficientes vectores editables. Elegí otra página o cancelá.</p>':'<p style="margin:0 0 10px;color:#ffd27f">Sin dibujo vectorial (parece escaneado): se inserta como imagen para calcar y luego CALIBRAR.</p>'))+
    '<label style="display:flex;justify-content:space-between;margin:6px 0">Página <select data-k="page">'+pages+'</select></label>'+
    (info.vector?'<label style="display:flex;justify-content:space-between;margin:6px 0">Escala de ploteo <select data-k="scale">'+scales+'</select></label>'+
    '<label style="display:flex;justify-content:space-between;margin:6px 0">Escala personalizada 1: <input data-k="custom" type="number" min="0.001" step="any" value="100" style="width:90px" disabled></label>'+
@@ -72,6 +72,7 @@ function ask(info){
   const q=k=>d.querySelector('[data-k="'+k+'"]'),done=v=>{d.remove();res(v)};
   q('scale')?.addEventListener('change',()=>{q('custom').disabled=q('scale').value!=='x'});
   q('page').addEventListener('change',()=>done({repage:Number(q('page').value)}));
+  d.querySelector('[data-ok]').disabled=!!(info.vectorOnly&&!info.vector);
   d.querySelector('[data-ok]').onclick=()=>{const sv=q('scale')?.value;done({page:Number(q('page').value),scale:sv==='x'?Number(q('custom').value):Number(sv||1),layers:!!q('layers')?.checked,text:q('text')?q('text').checked:true})};
   d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>done(null));
   if(info.page)q('page').value=String(info.page);
@@ -92,7 +93,7 @@ async function importPdf(file,options={}){
   page=await doc.getPage(pageNo);g=await extract(page);
   if(!current())return reject('El documento o la galería cambiaron; importación cancelada.');
   const segs=g.paths.reduce((n,p)=>n+p.pts.length,0),layers=[...new Set(g.paths.map(p=>p.layer&&lname(p.layer)).filter(Boolean))];
-  opt=await ask({name:file.name,pages:doc.numPages,page:pageNo,vector:segs>=20,paths:g.paths.length,layers});
+  opt=await ask({name:file.name,pages:doc.numPages,page:pageNo,vector:segs>=20,vectorOnly:!!options.vectorOnly,paths:g.paths.length,layers});
   if(!opt)return reject('Importación de PDF cancelada');
   if(!current())return reject('El documento o la galería cambiaron; importación cancelada.');
   if(opt.repage){pageNo=opt.repage;continue}
