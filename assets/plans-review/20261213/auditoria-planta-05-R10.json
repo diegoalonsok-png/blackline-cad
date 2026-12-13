@@ -1,0 +1,69 @@
+{
+  "revision": "R10 - review",
+  "sourceCommit": "00cddc7ce92db9c89a581925a5f3d9ec3b5d6d55",
+  "sourceBlob": "d041bb48508db6bf518212aaa7e321a77673d357",
+  "dimensionsMetres": [
+    5.84,
+    3.895,
+    5.84,
+    2.975,
+    4.655,
+    3.96,
+    1.71,
+    2.575,
+    13.36,
+    20.72
+  ],
+  "dimensionEndpointsOnWallRectangles": 20,
+  "objectsAsInserts": 31,
+  "missingBlockReferences": 0,
+  "windowDefinitionsDetailed": 6,
+  "doorDefinitionsDetailed": 4,
+  "wallUnionClosedContours": 12,
+  "wallFillNonoverlappingRectangles": 58,
+  "wallUnionArea": 13.57878800000005,
+  "bathroom": {
+    "wetRoomClear": [
+      1.71,
+      2.575
+    ],
+    "wcRearX": 4.905,
+    "bidetRearX": 4.905,
+    "bidetSize": [
+      0.38,
+      0.58
+    ],
+    "basinRearX": 8.335,
+    "layout": "WC, bidet and shower in wet room, basin in connected wash area; sliding access between the two."
+  },
+  "layers": {
+    "0": -3,
+    "Defpoints": -3,
+    "A-WALL": 40,
+    "A-WALL-HATCH": 0,
+    "A-DOOR": 9,
+    "A-WIND": 9,
+    "A-FURN": 13,
+    "A-FIXT": 15,
+    "A-CASE": 13,
+    "A-FLOR": 5,
+    "A-DECK": 5,
+    "A-DECK-HATCH": 0,
+    "A-ANNO": 9,
+    "A-DIMS": 0,
+    "A-SITE": 9,
+    "A-KITCH": 13,
+    "A-STAIR": 13,
+    "A-CAR": 13,
+    "A-DOOR-LEAF": 5,
+    "A-WIND-GLASS": 0,
+    "A-DIMS-INT": 0,
+    "POOL-WATER": 5
+  },
+  "limitations": [
+    "Original scale estimated; no certified survey.",
+    "Long 5.4 m glazed openings represented as two-leaf schematic; construction system to be determined.",
+    "Floor hatch omitted until clipping is completed; stair rise/headroom not validated.",
+    "No native CAD audit or browser insertion performed; architect visual and circulation approval pending."
+  ]
+}
