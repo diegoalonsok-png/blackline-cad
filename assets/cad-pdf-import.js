@@ -77,28 +77,38 @@ function ask(info){
   if(info.page)q('page').value=String(info.page);
  });
 }
-async function importPdf(file){
- const S=C.state;C.toast('Leyendo PDF…');
- let doc;try{const L=await pdfjs();doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise}catch(e){return C.toast('No se pudo leer el PDF: '+(e?.message||e))}
+async function importPdf(file,options={}){
+ const S=C.state,unit=S.unit,entities=S.entities,initialCount=entities.length;
+ const current=()=>!options.vectorOnly||((!options.isCurrent||options.isCurrent())&&C.state===S&&S.unit===unit&&S.entities===entities&&entities.length===initialCount&&S.tool==='select'&&!S.stage?.length);
+ const reject=msg=>{C.toast(msg);return false};
+ if(!current())return reject('Terminá el comando CAD antes de importar.');
+ C.toast('Leyendo PDF…');
+ let doc;try{const L=await pdfjs();doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise}catch(e){return reject('No se pudo leer el PDF: '+(e?.message||e))}
+ try{
  let occ=null;try{occ=await doc.getOptionalContentConfig()}catch(e){}
  const lname=id=>{try{return occ?.getGroup(id)?.name||null}catch(e){return null}};
  let pageNo=1,opt=null,page,g;
  for(;;){
   page=await doc.getPage(pageNo);g=await extract(page);
+  if(!current())return reject('El documento o la galería cambiaron; importación cancelada.');
   const segs=g.paths.reduce((n,p)=>n+p.pts.length,0),layers=[...new Set(g.paths.map(p=>p.layer&&lname(p.layer)).filter(Boolean))];
   opt=await ask({name:file.name,pages:doc.numPages,page:pageNo,vector:segs>=20,paths:g.paths.length,layers});
-  if(!opt)return C.toast('Importación de PDF cancelada');
+  if(!opt)return reject('Importación de PDF cancelada');
+  if(!current())return reject('El documento o la galería cambiaron; importación cancelada.');
   if(opt.repage){pageNo=opt.repage;continue}
   opt.vector=segs>=20;break;
  }
  if(!opt.vector){
+  if(options.vectorOnly)return reject('Este PDF no contiene suficientes trazos vectoriales. No se insertó ninguna imagen ni geometría.');
   const vp=page.getViewport({scale:2}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
   await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   window.CAD2D_IMPORT_FILE?.(new File([blob],file.name.replace(/\.pdf$/i,'')+'-p'+pageNo+'.png',{type:'image/png'}));
   return C.toast('PDF escaneado insertado como imagen. Medí con DIST una cota conocida y usá CALIBRAR <medida>.');
  }
- const sc=opt.scale;if(!(sc>0))return C.toast('Escala inválida');
+ const sc=opt.scale;if(!Number.isFinite(sc)||!(sc>0))return reject('Escala inválida');
+ if(!current())return reject('El documento cambió; importación cancelada.');
+ if(options.vectorOnly&&S.layers.some(l=>l.id===S.layerId&&(l.locked||l.frozen||l.visible===false)))return reject('Elegí una capa visible y desbloqueada.');
  const k=0.0254/72*sc*1000/C.U[S.unit];
  const c=C.world?C.world({x:C.canvas.clientWidth/2,y:C.canvas.clientHeight/2}):C.P(0,0);
  const ox=c.x-g.w*k/2,oy=c.y-g.h*k/2,Q=(x,y)=>C.P(ox+x*k,oy+y*k);
@@ -115,6 +125,8 @@ async function importPdf(file){
  if(opt.text)for(const t of g.texts){const id=S.nextId++;S.entities.push({id,type:'text',p:Q(t.x,t.y),text:t.str.slice(0,200),h:Math.max(1e-4,t.h*k),rotation:Math.round(t.rot*100)/100,fontFamily:'Arial',layer:base});ids.push(id)}
  S.selected=ids;C.updateAll();C.zoomExtents?.();C.log('PDFIMPORT '+file.name+' p'+pageNo+' 1:'+sc);
  C.toast('PDF importado: '+g.paths.length+' trazos'+(opt.text?' y '+g.texts.length+' textos':'')+(made.size?' en '+made.size+' capas':'')+' a 1:'+sc+'. Verificá con DIST una cota conocida.');
+ return true;
+ }finally{try{await doc.destroy()}catch(e){}}
 }
 function pick(){const i=document.createElement('input');i.type='file';i.accept='.pdf,application/pdf';i.onchange=()=>{if(i.files[0])importPdf(i.files[0])};i.click()}
 const EXT=window.CAD2D_EXTENSIONS=window.CAD2D_EXTENSIONS||{commands:{},context:[],overlays:[],ribbon:{}};EXT.commands=EXT.commands||{};
