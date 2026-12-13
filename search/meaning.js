@@ -46,7 +46,9 @@ function filters(q){
 }
 function accepts(f,r){
  if(!f?.active)return true;
- const url=new URL(r.url),text=" "+words(r.title+" "+r.content).join(" ")+" ";
+ let url;try{url=new URL(r?.url)}catch{return false}
+ if(!["http:","https:"].includes(url.protocol))return false;
+ const text=" "+words(r.title+" "+r.content).join(" ")+" ";
  return (!f.sites.length||f.sites.some(site=>url.hostname===site||url.hostname.endsWith("."+site)))&&
    (!f.formats.length||f.formats.some(ext=>url.pathname.toLowerCase().endsWith("."+ext)))&&
    f.phrases.every(s=>text.includes(" "+s+" "))&&!f.excluded.some(t=>text.includes(" "+words(t).join(" ")+" "));
