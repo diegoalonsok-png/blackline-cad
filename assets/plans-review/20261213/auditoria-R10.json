@@ -1,0 +1,115 @@
+{
+  "sourceCommit": "71a006dbedc6d845d9e796ec4190edf221143a41",
+  "sourceBlob": "eebcb86b61beed1dfd6532860d5bf0cb7d9f67c5",
+  "revision": "R10 review",
+  "sourceAudit": [
+    {
+      "plan": 1,
+      "walls": 70,
+      "dimensions": 10,
+      "cars": 2,
+      "fixtures": 8,
+      "bidets": 0,
+      "objectInserts": 52
+    },
+    {
+      "plan": 2,
+      "walls": 68,
+      "dimensions": 14,
+      "cars": 3,
+      "fixtures": 9,
+      "bidets": 0,
+      "objectInserts": 57
+    },
+    {
+      "plan": 3,
+      "walls": 42,
+      "dimensions": 10,
+      "cars": 2,
+      "fixtures": 8,
+      "bidets": 0,
+      "objectInserts": 42
+    },
+    {
+      "plan": 4,
+      "walls": 69,
+      "dimensions": 16,
+      "cars": 2,
+      "fixtures": 7,
+      "bidets": 0,
+      "objectInserts": 50
+    },
+    {
+      "plan": 5,
+      "walls": 43,
+      "dimensions": 10,
+      "cars": 0,
+      "fixtures": 3,
+      "bidets": 0,
+      "objectInserts": 29
+    }
+  ],
+  "wallRectangles": 72,
+  "closedUnionOutlines": 20,
+  "wallUnionArea": 22.767202200000003,
+  "dimensionValuesMetres": [
+    4.908,
+    2.947,
+    5.808,
+    6.259,
+    8.582,
+    4.98,
+    4.944,
+    3.379,
+    23.424,
+    15
+  ],
+  "objectsAsInserts": 54,
+  "missingBlockReferences": 0,
+  "windowDefinitionsDetailed": 14,
+  "doorDefinitionsDetailed": 11,
+  "garage": {
+    "clearLength": 5.808,
+    "clearWidth": 6.259,
+    "clearOpening": 5.32,
+    "carBody": [
+      4.4,
+      1.8
+    ],
+    "betweenCars": 0.84
+  },
+  "bidet": [
+    0.38,
+    0.58
+  ],
+  "layers": {
+    "0": -3,
+    "Defpoints": -3,
+    "A-WALL": 40,
+    "A-WALL-HATCH": 0,
+    "A-DOOR": 9,
+    "A-WIND": 9,
+    "A-FURN": 13,
+    "A-FIXT": 15,
+    "A-CASE": 13,
+    "A-FLOR": 5,
+    "A-DECK": 5,
+    "A-DECK-HATCH": 0,
+    "A-ANNO": 9,
+    "A-DIMS": 0,
+    "A-SITE": 9,
+    "A-KITCH": 13,
+    "A-STAIR": 13,
+    "A-CAR": 13,
+    "A-DOOR-LEAF": 5,
+    "A-WIND-GLASS": 0,
+    "A-DIMS-INT": 0,
+    "POOL-WATER": 5
+  },
+  "limitations": [
+    "Source scale estimated; footprint expanded locally by 0.90 m at garage, requires architect review.",
+    "Floor fill removed pending clipped floor hatch.",
+    "No browser insertion, native CAD auditor, plotted 1:100 or full circulation audit executed.",
+    "Four other plans inventoried only; no geometry revisions in this commit."
+  ]
+}
