@@ -17,7 +17,8 @@ Este repositorio es de Diego (blackline-cad.org). Antes de cambiar algo, respet�
 
 Ver también `PROJECT_MEMORY.md`.
 
-## 3. Norma permanente del estudio para plantas arquitectónicas (12 dic 2026)
+## 3. Norma permanente del estudio para plantas arquitectónicas (13 dic 2026)
 - Leer y aplicar [docs/architecture-plan-drawing-standard.md](docs/architecture-plan-drawing-standard.md) antes de generar, redibujar, corregir o publicar cualquier planta arquitectónica.
 - Controlar escala por varias referencias reales, bloques, capas y vanos. Ventanas corredizas: marcos y perfiles 0,09 mm, vidrio 0,00 mm; puertas: marco y jambas 0,09 mm, hoja y arco 0,05 mm; artefactos de baño 0,15 mm. Cotas 0,00 mm. No hatch bajo carpinterías.
+- Cotas interiores de filo interior de pared a filo interior de pared, líneas auxiliares en las caras o esquinas reales y entidades DIMENSION nativas. Baño completo con inodoro y bidé apoyados por detrás en pared, lavatorio y ducha o bañera. Cada puerta, ventana, portón, mueble y sanitario será un BLOCK/INSERT editable con su capa y espesor. No explotar objetos ni aprobar baños incompletos.
 - Cumplir la auditoría del manual y no declarar una prueba ni aprobación que no se haya realizado.
