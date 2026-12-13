@@ -9,28 +9,11 @@
       "hatches": 73,
       "dimensions": 10,
       "walls": 70,
-      "fixturesSnapped": 7,
-      "fixturesUnresolved": 1,
-      "blockOverlapCandidates": 1,
+      "fixturesSnapped": 8,
+      "fixturesUnresolved": 0,
+      "blockOverlapCandidates": 0,
       "adjustedBlocks": 2,
-      "unresolved": [
-        {
-          "id": "san-banera",
-          "source": [
-            676,
-            366
-          ],
-          "reason": "no free wall placement within 1.15 m"
-        },
-        {
-          "id": "san-banera",
-          "source": [
-            676,
-            366
-          ],
-          "reason": "bounding envelope intersects wall or other block"
-        }
-      ]
+      "unresolved": []
     },
     "validation": "Generated R08 with native blocks, dimensions, hatch and conservative clash checks; full architectural and browser QA pending"
   },
