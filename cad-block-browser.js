@@ -230,6 +230,23 @@
 #cadBlockBrowser.web-reference.sheet-gallery:not(.live-refs) .area-links [data-web=sheets]{background:#85683e;color:#fff}
 
 
+
+ /* House plans only: neutral graphite, four complete cards, compact controls. */
+ #cadBlockBrowser.visual.house-gallery:not(.live-refs){background:#202428;color:#e3e7eb;border-color:#50565d}
+ #cadBlockBrowser.visual.house-gallery:not(.live-refs) :is(.hd,.tools,.arq-source-tabs,.area-links,.ft,.grid){background:#272b30;color:#e3e7eb;border-color:#424950}
+ #cadBlockBrowser.visual.house-gallery:not(.live-refs) .hd :is(b,button){color:#e3e7eb}
+ #cadBlockBrowser.visual.house-gallery:not(.live-refs) input[type=search]{background:#171b1f;color:#edf0f3;border-color:#535b63}
+ #cadBlockBrowser.visual.house-gallery:not(.live-refs) :is(.arq-source-tabs,.area-links,.ft,.web-card) button{background:#343a40;color:#e3e7eb;border-color:#555e66}
+ #cadBlockBrowser.visual.house-gallery:not(.live-refs) button:is([aria-selected=true],[aria-pressed=true]){background:#59636e;color:#fff}
+ #cadBlockBrowser.visual.house-gallery:not(.live-refs) .area-links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ #cadBlockBrowser.visual.house-gallery:not(.live-refs) .area-links button{flex:none;white-space:nowrap}
+ #cadBlockBrowser.visual.house-gallery:not(.live-refs) .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr);grid-auto-rows:auto;align-content:stretch;align-items:stretch;overflow:auto;gap:8px;padding:8px}
+ #cadBlockBrowser.visual.house-gallery:not(.live-refs) .web-card{background:#30353b;color:#dce2e7;border-color:#4b535b;min-width:0;min-height:0}
+ #cadBlockBrowser.visual.house-gallery:not(.live-refs) .web-card .plan-preview{height:auto;min-height:70px;flex:1 1 0;background:#fff;border:1px solid #5b6269}
+ #cadBlockBrowser.visual.house-gallery:not(.live-refs) .web-card .plan-preview img{filter:contrast(1.35);object-fit:contain}
+ #cadBlockBrowser.visual.house-gallery:not(.live-refs) .web-card a{color:#e2e7ec}
+ #cadBlockBrowser.visual.house-gallery:not(.live-refs) .grid>p{color:#dce2e7!important}
+ @media(max-width:700px){#cadBlockBrowser.visual.house-gallery:not(.live-refs) .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(150px,1fr))}}
 `;document.head.append(css);
 
  let el=null,armedId=null,visibleCount=st.view==='olymp3'?18:72;
@@ -571,6 +588,18 @@
 <span class="rz n" data-r="n"></span><span class="rz e" data-r="e"></span><span class="rz s" data-r="s"></span><span class="rz w" data-r="w"></span><span class="rz se" data-r="se"></span>`;
   document.body.append(el);place();
   const q=el.querySelector('input[type=search]');q.value=st.q;
+  // Trackpad horizontal gestures page through the existing four-item catalogue.
+  let houseSwipe=0,houseSwipeAt=0,houseSwipeLock=0;
+  el.querySelector('.grid').addEventListener('wheel',e=>{
+   if(!houseMode||!webMode||liveRefs||!el.classList.contains('house-gallery')||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
+   e.preventDefault();const now=performance.now();
+   if(now-houseSwipeAt>180)houseSwipe=0;
+   houseSwipeAt=now;if(now<houseSwipeLock)return;
+   houseSwipe+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?el.clientWidth:1);
+   if(Math.abs(houseSwipe)<65)return;
+   const dir=Math.sign(houseSwipe);houseSwipe=0;houseSwipeLock=now+450;
+   const next=el.querySelector('.ft [data-page="'+dir+'"]');if(next&&!next.disabled)next.click();
+  },{passive:false});
   let repaintFrame=0;const schedulePaint=()=>{if(!repaintFrame)repaintFrame=requestAnimationFrame(()=>{repaintFrame=0;paint()})};
   q.addEventListener('keydown',e=>{if(webMode&&e.key==='Enter'){e.preventDefault();e.stopPropagation();if(liveRefs)searchLiveRefs(q.value);else searchWeb(q.value);}});
   q.addEventListener('input',()=>{selectionEpoch++;st.q=q.value;searchPage=0;visibleCount=pageSize();if(liveRefs){refEpoch++;refController?.abort();refRows=[];refStatus=T('Press Enter to search','Presioná Enter para buscar');}else if(webMode){webEpoch++;webController?.abort();webItems=[];webStatus=T('Press Enter to search','Presioná Enter para buscar');}else if(!commandGallery){st.cat='';if(isHouseBlockQuery(st.q)){st.view='all';visibleCount=pageSize();}save();}schedulePaint()});
@@ -1182,7 +1211,7 @@
   const roomRequest=roomQuery(st.q),roomCat=strictRoomCategory(st.q)||roomRequest?.category;
   if(roomCat&&!classicMode)webItems=webItems.filter(x=>x.category===roomCat&&x.drawingType===(roomRequest?.drawingType||'floor-plan')&&(x.roomCad===true||verifiedRoomReference(x,roomCat)));
   resetPreviews();el.classList.remove('arq-block-search');el.classList.add('visual','compact-search','web-reference');el.classList.toggle('house-gallery',houseMode);el.querySelector('.hd b').textContent='ARQASSIST · '+(sheetQuery(st.q)?T('DRAWING SHEETS','LÁMINAS'):classicMode?(classicModern?T('MODERN MASTERS · TECHNICAL DRAWINGS','MAESTROS MODERNOS · DIBUJOS TÉCNICOS'):T('CLASSIC PLANS · PUBLIC DOMAIN','PLANTAS CLÁSICAS · DOMINIO PÚBLICO')):houseMode?(houseRefCategory(st.q)?T('ARCHITECTURAL PLANS & SECTIONS','PLANTAS Y CORTES DE ARQUITECTURA'):T('HOUSE PLANS','PLANTAS DE VIVIENDAS')):(roomRequest?.installationDetails?T('BATHROOM PLUMBING · EDITABLE CAD','INSTALACIONES SANITARIAS · CAD EDITABLE'):(roomQuery(st.q)||strictRoomCategory(st.q))?T('EDITABLE CAD PLANS','PLANTAS CAD EDITABLES'):T('ARCHITECTURAL PLANS & SECTIONS','PLANTAS Y CORTES DE ARQUITECTURA')));
-  el.querySelectorAll('[data-area]').forEach(b=>b.setAttribute('aria-pressed',String(houseMode&&Number(b.dataset.area)===webArea)));el.querySelectorAll('[data-typology]').forEach(b=>b.setAttribute('aria-pressed',String(houseMode&&b.dataset.typology===arqTypology(st.q))));const grid=el.querySelector('.grid');const per=houseMode?4:sheetQuery(st.q)?6:9,cols=houseMode?2:3;grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';grid.replaceChildren();grid.parentNode.querySelectorAll(':scope>.classic-links').forEach(n=>n.remove());if(classicMode&&classicIndex.length){const row=document.createElement('div');row.className='classic-links';row.style.cssText='margin:6px 8px 2px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;color:#51432e;max-height:118px;overflow:auto';const lb=document.createElement('b');lb.textContent=T('Authors:','Autores:');row.append(lb);for(const x of classicIndex){const b=document.createElement('button');b.type='button';b.textContent=x.label;b.title=x.modern?T('Modern master · source links','Maestro moderno · enlaces a fuentes'):T('Plans and sections','Plantas y cortes');b.style.cssText='padding:2px 8px;border:1px solid #b7a17a;border-radius:999px;background:'+(x.modern?'#efe6d4':'#fff8ea')+';color:#3b2f1c;font-size:11px;cursor:pointer';b.onclick=()=>{const inp=el.querySelector('input[type=search]');inp.value=x.q;searchClassics(x.q);};row.append(b);}grid.parentNode.insertBefore(row,grid);}
+  el.querySelectorAll('[data-area]').forEach(b=>b.setAttribute('aria-pressed',String(houseMode&&Number(b.dataset.area)===webArea)));el.querySelectorAll('[data-typology]').forEach(b=>b.setAttribute('aria-pressed',String(houseMode&&b.dataset.typology===arqTypology(st.q))));const grid=el.querySelector('.grid');const per=houseMode?4:sheetQuery(st.q)?6:9,cols=houseMode?4:3;grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';grid.replaceChildren();grid.parentNode.querySelectorAll(':scope>.classic-links').forEach(n=>n.remove());if(classicMode&&classicIndex.length){const row=document.createElement('div');row.className='classic-links';row.style.cssText='margin:6px 8px 2px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;color:#51432e;max-height:118px;overflow:auto';const lb=document.createElement('b');lb.textContent=T('Authors:','Autores:');row.append(lb);for(const x of classicIndex){const b=document.createElement('button');b.type='button';b.textContent=x.label;b.title=x.modern?T('Modern master · source links','Maestro moderno · enlaces a fuentes'):T('Plans and sections','Plantas y cortes');b.style.cssText='padding:2px 8px;border:1px solid #b7a17a;border-radius:999px;background:'+(x.modern?'#efe6d4':'#fff8ea')+';color:#3b2f1c;font-size:11px;cursor:pointer';b.onclick=()=>{const inp=el.querySelector('input[type=search]');inp.value=x.q;searchClassics(x.q);};row.append(b);}grid.parentNode.insertBefore(row,grid);}
   if(classicMode&&(classicLinks.length||classicModern)){const row=document.createElement('div');row.className='classic-links';row.style.cssText='margin:6px 8px 2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:#51432e';const lb=document.createElement('b');lb.textContent=T('Codices and sources:','Códices y fuentes:');row.append(lb);for(const l of classicLinks){const a=document.createElement('a');a.href=l.u;a.target='_blank';a.rel='noopener noreferrer';a.textContent=l.t+' ↗';a.title=l.a||'';a.style.cssText='padding:3px 8px;border:1px solid #b7a17a;border-radius:999px;color:#3b2f1c;text-decoration:none;background:#fff8ea';row.append(a);}if(classicModern){const n=document.createElement('span');n.style.cssText='flex-basis:100%;opacity:.8';n.textContent=T('Editable CAD plans, sections, elevations and technical details only.','Solo plantas, cortes, alzados y detalles técnicos en CAD editable.');row.append(n);}grid.parentNode.insertBefore(row,grid);}
   if(!filterSanitaryGallery(per)){
    const p=document.createElement('p');p.style.cssText='grid-column:1/-1;color:#51432e;font-size:12px';p.textContent=T('Loading approved plans…','Cargando plantas aprobadas…');grid.append(p);el.querySelector('.ft').replaceChildren();return;
