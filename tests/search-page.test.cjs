@@ -85,3 +85,79 @@ test("only excerpts present in their cited result appear, and unsafe links are d
  assert.equal(nodes.research.children[1].textContent.trim(),content);
  assert.equal(nodes.research.children[1].children[0].href,url);
 });
+test("compound answers, focused encyclopedia lookup and a follow-up keep the same subject",async()=>{
+ const sent=[],titles=[];
+ const {nodes,search}=page(async(url,opts)=>{
+   if(url!=="/search/api"){
+     if(url.searchParams?.has("gsrsearch"))titles.push(url.searchParams.get("gsrsearch"));
+     return Response.json({query:{pages:[]}});
+   }
+   sent.push(JSON.parse(opts.body).q);
+   return Response.json({results:[
+     {kind:"web",title:"Villa Savoye",content:"La Villa Savoye fue proyectada por Le Corbusier y Pierre Jeanneret.",url:"https://studio.example/"},
+     {kind:"web",title:"Villa Savoye",content:"La Villa Savoye está situada en Poissy, cerca de París.",url:"https://museum.example/"}]});
+ });
+ await search("¿Me podés decir quién fue el arquitecto que proyectó la Villa Savoye y dónde está ubicada?");
+ assert.equal(titles[0],"Villa Savoye");assert.equal(nodes.correction.children.length,0);
+ assert.equal(nodes.research.children[1].attrs["data-facet"],"Autoría");
+ assert.equal(nodes.research.children[2].attrs["data-facet"],"Ubicación");
+ await search("¿Y cuándo se construyó?");
+ assert.equal(sent[1],"¿Cuándo se construyó Villa Savoye?");
+ nodes.erase.click();await search("¿Y cuándo se construyó?");
+ assert.equal(sent[2],"¿Y cuándo se construyó?");
+});
+test("web image search has its own results and never discloses a private query",async()=>{
+ let calls=0;
+ const {nodes,search,tab}=page(async(url,opts)=>{
+   calls++;assert.equal(url.host,"commons.wikimedia.org");assert.equal(opts.credentials,"omit");
+   return Response.json({query:{pages:[{title:"File:Villa Savoye.JPG",imageinfo:[{mime:"image/jpeg",descriptionurl:"https://commons.wikimedia.org/wiki/File:Villa_Savoye.JPG",thumburl:"https://upload.wikimedia.org/thumb.jpg",extmetadata:{LicenseShortName:{value:"CC BY 4.0"}}}]}]}});
+ });
+ tab("images").click();await search("Villa Savoye");
+ assert.equal(nodes.photos.hidden,false);assert.equal(calls,1);
+ nodes.privateToggle.click();tab("images").click();await search("Panteón de Roma");
+ assert.equal(calls,1);assert.equal(nodes.photos.hidden,true);assert.equal(nodes.catalogue.hidden,false);
+ nodes.erase.click();assert.equal(nodes.photos.children.length,0);
+});
+test("image matching, changing collection and text refinement do not call a provider",async()=>{
+ let calls=0;
+ const {nodes,ctx,first,tab,search}=page(()=>{calls++;throw Error("offline")});
+ const hash=ctx.BlacklineVisualData.blocks["bl-arch3d-sliding-door"];
+ ctx.BlacklineReference.inspect=async()=>({hash,canvas:{}});
+ nodes.imageFile.onchange({target:{files:[{}]}});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(nodes.reference.hidden,false);assert.match(first().href,/bl-arch3d-sliding-door/);
+ assert.ok(tab("web").disabled);
+ tab("plans").click();assert.match(first().href,/plans\//);
+ tab("blocks").click();await search("puerta corrediza 3d");assert.match(first().href,/bl-arch3d-sliding-door/);
+ nodes.removePhoto.click();assert.equal(nodes.reference.hidden,true);assert.equal(tab("web").disabled,false);
+ assert.equal(calls,0);
+});
+test("late photo decoding cannot repopulate a cleared search",async()=>{
+ const {nodes,ctx}=page(()=>{throw Error("unexpected network")});
+ let resolve;
+ ctx.BlacklineReference.inspect=()=>new Promise(r=>{resolve=r});
+ nodes.imageFile.onchange({target:{files:[{}]}});
+ nodes.erase.click();resolve({hash:"x".repeat(49),canvas:{}});
+ await new Promise(r=>setImmediate(r));
+ assert.equal(nodes.reference.hidden,true);assert.equal(nodes.catalogue.hidden,true);
+});
+test("reuse evidence immediately for a follow-up and clear it on an unrelated query",async()=>{
+ const content="La Villa Savoye fue diseñada por Le Corbusier y Pierre Jeanneret. La Villa Savoye está situada en Poissy, cerca de París.";
+ let first=true;
+ const pending=[];
+ const {nodes,search}=page(async url=>{
+   if(first){
+     if(url!=="/search/api")return Response.json({query:{pages:[]}});
+     return Response.json({results:[{kind:"web",title:"Villa Savoye",url:"https://studio.example/",content}]});
+   }
+   return new Promise(resolve=>pending.push(()=>resolve(Response.json({results:[],query:{pages:[]}}))));
+ });
+ await search("¿Quién diseñó la Villa Savoye?");first=false;
+ const follow=search("¿Y dónde está?");
+ assert.match(nodes.research.children[1].textContent,/Poissy/);
+ assert.match(nodes.status.textContent,/Primera respuesta en/);
+ const other=search("¿Dónde está el Partenón?");
+ assert.equal(nodes.research.children.length,0);
+ pending.forEach(f=>f());await Promise.all([follow,other]);
+ assert.equal(nodes.research.children.length,0);
+});

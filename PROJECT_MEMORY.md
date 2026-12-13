@@ -162,3 +162,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 
 ## 2026-12-11 — Candado de diseño de la interfaz (regla fija del dueño)
 - CAD2D3D: una sola columna de paletas, a la derecha. `LAYOUT_LOCK=true` en `workspace-upgrade.js`; prueba `tests/layout-lock.test.cjs` en CI. No desactivar sin pedido explícito del dueño. Reglas para agentes en `AGENTS.md`.
+
+## 2026-12-13 UTC · Blackline Search · PR #553
+- Base 28f6147. Identificación de tema y preguntas múltiples, semántica latente de 88 dimensiones, ranking web, consultas encadenadas y citas. Síntesis local optativa si el modelo ya está disponible. Sin nuevos servicios pagos. Código en lib/web-search.mjs, search/, plans/ y blocks/. Reproducción en search/README.md.
+- Índice por forma generado para 1.028 láminas y 1.443 bloques en la ejecución 49134495844. Sin transmisión de las imágenes del visitante. Pruebas locales de búsqueda y privacidad 53/53. Caso controlado de dos fuentes a 50 ms y un proveedor sin respuesta, 266 ms frente a 3.210 ms en la base. No representa los tiempos de la web pública.
+- En el primer control de la rama 49136019450 se repitieron los ocho fallos previos de CAD de 49073229961. Verificar el despliegue y las consultas públicas tras integrar.

@@ -1,0 +1,35 @@
+name: Visual search preview index
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'search/cad-data.js'
+      - 'search/cad-preview.svg'
+      - 'search/visual-match.js'
+      - 'research/blackline-search/build-visual-index.cjs'
+permissions:
+  contents: read
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            assets
+            blocks
+            search
+            research/blackline-search
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund sharp@0.34.5
+      - run: node research/blackline-search/build-visual-index.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-index
+          path: search/visual-data.js
+          retention-days: 5
+          if-no-files-found: error

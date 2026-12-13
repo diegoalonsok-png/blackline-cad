@@ -70,7 +70,7 @@
 # Search landing page: restrict third-party resources and avoid caching.
 /search
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://en.wikipedia.org https://es.wikipedia.org https://www.wikidata.org; img-src 'self' https://upload.wikimedia.org https://covers.openlibrary.org https://coverartarchive.org https://archive.org https://*.archive.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://en.wikipedia.org https://es.wikipedia.org https://www.wikidata.org https://commons.wikimedia.org; img-src 'self' https://upload.wikimedia.org https://covers.openlibrary.org https://coverartarchive.org https://archive.org https://*.archive.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
   ! Referrer-Policy
   Referrer-Policy: no-referrer
   Cache-Control: no-store
@@ -78,7 +78,7 @@
 
 /search/
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://en.wikipedia.org https://es.wikipedia.org https://www.wikidata.org; img-src 'self' https://upload.wikimedia.org https://covers.openlibrary.org https://coverartarchive.org https://archive.org https://*.archive.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://en.wikipedia.org https://es.wikipedia.org https://www.wikidata.org https://commons.wikimedia.org; img-src 'self' https://upload.wikimedia.org https://covers.openlibrary.org https://coverartarchive.org https://archive.org https://*.archive.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
   ! Referrer-Policy
   Referrer-Policy: no-referrer
   Cache-Control: no-store
@@ -86,7 +86,7 @@
 
 /search/index.html
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://en.wikipedia.org https://es.wikipedia.org https://www.wikidata.org; img-src 'self' https://upload.wikimedia.org https://covers.openlibrary.org https://coverartarchive.org https://archive.org https://*.archive.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://en.wikipedia.org https://es.wikipedia.org https://www.wikidata.org https://commons.wikimedia.org; img-src 'self' https://upload.wikimedia.org https://covers.openlibrary.org https://coverartarchive.org https://archive.org https://*.archive.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
   ! Referrer-Policy
   Referrer-Policy: no-referrer
   Cache-Control: no-store
