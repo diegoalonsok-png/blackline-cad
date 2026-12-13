@@ -162,3 +162,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 
 ## 2026-12-11 — Candado de diseño de la interfaz (regla fija del dueño)
 - CAD2D3D: una sola columna de paletas, a la derecha. `LAYOUT_LOCK=true` en `workspace-upgrade.js`; prueba `tests/layout-lock.test.cjs` en CI. No desactivar sin pedido explícito del dueño. Reglas para agentes en `AGENTS.md`.
+
+## 2026-12-13 — Patio, Plans y Blocks
+- Rama `feat/architecture-library-patio-20261213` sobre 9809fe0. Cinco anteproyectos DXF y PDF A4 a 1:100. Dieciséis objetos con versión DXF y GLB, incluidos seis de iluminación. Véanse [auditoría y regeneración](docs/patio-20261213.md), `assets/atelier-patio` y `scripts/patio`.
+- Catálogos con filtros combinables, categorías desplazables, comparación de cuatro plantas y visor 2D/3D. Plans alimenta el puente de ArqAssist. El organizador mantiene las cuatro exclusiones editoriales y actualiza el mapa de imágenes. El editor y su candado permanecen intactos.
+- Antes de la integración, 41 pruebas locales correctas, 175 INSERT, 37 cotas y 16 GLB verificados. Clic y arrastre comprobados en memoria. Pendiente comprobar despliegue y navegación en el dominio tras integrar.
