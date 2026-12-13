@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Vivienda en H - 4 dormitorios, estudio y cochera doble",
+    "estimatedArea": 217,
+    "metrics": {
+      "blocks": 52,
+      "doors": 11,
+      "windows": 16,
+      "hatches": 73,
+      "dimensions": 10,
+      "walls": 70,
+      "fixturesSnapped": 8,
+      "fixturesUnresolved": 0,
+      "blockOverlapCandidates": 0,
+      "adjustedBlocks": 2,
+      "unresolved": []
+    },
+    "validation": "Generated R08 with native blocks, dimensions, hatch and conservative clash checks; full architectural and browser QA pending"
+  },
+  {
+    "name": "Vivienda en H - 4 dormitorios, piscina y cochera triple",
+    "estimatedArea": 327,
+    "metrics": {
+      "blocks": 57,
+      "doors": 14,
+      "windows": 15,
+      "hatches": 72,
+      "dimensions": 14,
+      "walls": 68,
+      "fixturesSnapped": 9,
+      "fixturesUnresolved": 0,
+      "blockOverlapCandidates": 0,
+      "adjustedBlocks": 3,
+      "unresolved": []
+    },
+    "validation": "Generated R08 with native blocks, dimensions, hatch and conservative clash checks; full architectural and browser QA pending"
+  },
+  {
+    "name": "Vivienda de dos alas oblicuas - patio y 4 dormitorios",
+    "estimatedArea": 170,
+    "metrics": {
+      "blocks": 42,
+      "doors": 6,
+      "windows": 15,
+      "hatches": 46,
+      "dimensions": 10,
+      "walls": 42,
+      "fixturesSnapped": 8,
+      "fixturesUnresolved": 0,
+      "blockOverlapCandidates": 0,
+      "adjustedBlocks": 2,
+      "unresolved": []
+    },
+    "validation": "Generated R08 with native blocks, dimensions, hatch and conservative clash checks; full architectural and browser QA pending"
+  },
+  {
+    "name": "Vivienda en H - 4 dormitorios, galeria y garaje doble",
+    "estimatedArea": 236,
+    "metrics": {
+      "blocks": 50,
+      "doors": 9,
+      "windows": 15,
+      "hatches": 71,
+      "dimensions": 16,
+      "walls": 69,
+      "fixturesSnapped": 7,
+      "fixturesUnresolved": 0,
+      "blockOverlapCandidates": 0,
+      "adjustedBlocks": 1,
+      "unresolved": []
+    },
+    "validation": "Generated R08 with native blocks, dimensions, hatch and conservative clash checks; full architectural and browser QA pending"
+  },
+  {
+    "name": "Vivienda con patio lateral y escalera - planta baja",
+    "estimatedArea": 165,
+    "metrics": {
+      "blocks": 29,
+      "doors": 8,
+      "windows": 7,
+      "hatches": 46,
+      "dimensions": 10,
+      "walls": 43,
+      "fixturesSnapped": 3,
+      "fixturesUnresolved": 0,
+      "blockOverlapCandidates": 0,
+      "adjustedBlocks": 1,
+      "unresolved": []
+    },
+    "validation": "Generated R08 with native blocks, dimensions, hatch and conservative clash checks; full architectural and browser QA pending"
+  }
+]

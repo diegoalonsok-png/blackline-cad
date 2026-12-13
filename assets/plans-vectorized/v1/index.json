@@ -526,5 +526,120 @@
     "partial": false,
     "darkPreview": "/assets/plans-vectorized/v1/trace-20261212-03-dark.png",
     "revision": 8
+  },
+  {
+    "id": "trace-20261213-01",
+    "name": "Vivienda en H - 4 dormitorios, estudio y cochera doble",
+    "en": "H-shaped four-bedroom house, office and double garage",
+    "cat": "house",
+    "scheme": "En H",
+    "dorms": 4,
+    "area": 217,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261213-01.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261213-01.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261213-01.svg"
+    },
+    "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
+    "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
+    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
+    "scaleReference": "approximate",
+    "partial": true,
+    "revision": 8,
+    "areaApproximate": true
+  },
+  {
+    "id": "trace-20261213-02",
+    "name": "Vivienda en H - 4 dormitorios, piscina y cochera triple",
+    "en": "H-shaped courtyard house, four bedrooms, pool and triple garage",
+    "cat": "house",
+    "scheme": "En H",
+    "dorms": 4,
+    "area": 327,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261213-02.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261213-02.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261213-02.svg"
+    },
+    "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
+    "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
+    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
+    "scaleReference": "approximate",
+    "partial": true,
+    "revision": 8,
+    "areaApproximate": true
+  },
+  {
+    "id": "trace-20261213-03",
+    "name": "Vivienda de dos alas oblicuas - patio y 4 dormitorios",
+    "en": "Angled pavilion house, courtyard and four bedrooms",
+    "cat": "house",
+    "scheme": "Pabellones oblicuos",
+    "dorms": 4,
+    "area": 170,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261213-03.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261213-03.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261213-03.svg"
+    },
+    "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
+    "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
+    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
+    "scaleReference": "approximate",
+    "partial": true,
+    "revision": 8,
+    "areaApproximate": true
+  },
+  {
+    "id": "trace-20261213-04",
+    "name": "Vivienda en H - 4 dormitorios, galeria y garaje doble",
+    "en": "H-shaped four-bedroom house, alfresco and double garage",
+    "cat": "house",
+    "scheme": "En H",
+    "dorms": 4,
+    "area": 236,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261213-04.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261213-04.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261213-04.svg"
+    },
+    "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
+    "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
+    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
+    "scaleReference": "approximate",
+    "partial": true,
+    "revision": 8,
+    "areaApproximate": true
+  },
+  {
+    "id": "trace-20261213-05",
+    "name": "Vivienda con patio lateral y escalera - planta baja",
+    "en": "Garden courtyard house with stair, ground floor",
+    "cat": "house",
+    "scheme": "Patio lateral",
+    "dorms": 1,
+    "area": 165,
+    "kind": "cad",
+    "drawing": "floor",
+    "preview": "/assets/plans-vectorized/v1/trace-20261213-05.svg",
+    "files": {
+      "DXF": "/assets/plans-vectorized/v1/trace-20261213-05.dxf",
+      "SVG": "/assets/plans-vectorized/v1/trace-20261213-05.svg"
+    },
+    "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
+    "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
+    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
+    "scaleReference": "approximate",
+    "partial": true,
+    "revision": 8,
+    "areaApproximate": true
   }
 ]
