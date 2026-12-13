@@ -71,7 +71,7 @@ function converterSearch(list,raw,category='all'){
 }
 function uniqueOutputName(name,existing){
  const used=new Set(existing.map(v=>v.name.toLowerCase()));
- let n=String(name).replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').replace(/^\.+/,'_')||'converted',i=2;
+ let n=String(name).replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').replace(/^\.+_*/,'_')||'converted',i=2;
  const p=n.lastIndexOf('.'),stem=p>0?n.slice(0,p):n,ext=p>0?n.slice(p):'';
  while(used.has(n.toLowerCase()))n=stem+' ('+i+++')'+ext;
  return n;
