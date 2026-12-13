@@ -1,0 +1,35 @@
+/* Same-origin, in-memory Convert → CAD transfer. No upload, no persistent file store. */
+(function(){
+'use strict';
+const MIME='application/x-blackline-convert-file',channel='blackline-convert-file-v1',MAX=100*1024*1024;
+const records=new Map(),ch=typeof BroadcastChannel==='function'?new BroadcastChannel(channel):null;
+const es=()=>document.documentElement.lang!=='en',L=(a,b)=>es()?a:b;
+async function classify(name,blob){
+ if(!(blob instanceof Blob)||!blob.size||blob.size>MAX)return null;
+ const ext=name.split('.').at(-1).toLowerCase();
+ if(ext==='dwg')return /^AC10\d{2}/.test(await blob.slice(0,6).text())?'2d':null;
+ if(ext==='dxf')return /\bSECTION\b/.test(await blob.slice(0,65536).text())?'2d':null;
+ if(!['json','cadjson','json3d','3djson'].includes(ext))return null;
+ try{const d=JSON.parse(await blob.text());if(d?.format==='BLACKLINE-CAD3D-1'&&Array.isArray(d.records)&&d.records.length<=1000)return '3d';if(Array.isArray(d?.entities)&&Array.isArray(d?.layers))return '2d';}catch{}
+ return null;
+}
+if(ch)ch.onmessage=e=>{const m=e.data;if(m?.type!=='request'||!/^[-a-z0-9]{20,80}$/i.test(m.id||'')||!/^[-a-z0-9]{20,80}$/i.test(m.request||''))return;const p=records.get(m.id);if(!p||!p.container.isConnected||Date.now()-p.time>30*60*1000)return;ch.postMessage({type:'file',id:m.id,request:m.request,name:p.name,blob:p.blob,dim:p.dim});};
+function clear(){records.clear();}
+async function attach(container,name,blob){
+ const dim=await classify(name,blob);if(!dim||!container.isConnected)return false;
+ const n=document.createElement('div');n.className='cad-transfer-actions';
+ if(!ch){n.textContent=L('Arrastrá el archivo descargado a CAD2D3D.','Drag the downloaded file into CAD2D3D.');container.append(n);return true;}
+ for(const [key,p] of records)if(!p.container.isConnected||Date.now()-p.time>30*60*1000)records.delete(key);const id=crypto.randomUUID();records.set(id,{name,blob,dim,container,time:Date.now()});
+ const drag=document.createElement('button');drag.type='button';drag.draggable=true;drag.className='cad-drag-handle';drag.textContent=L('⠿ Arrastrar a CAD'+dim.toUpperCase(),'⠿ Drag to CAD'+dim.toUpperCase());drag.title=L('Arrastrá a la pestaña de CAD2D3D y soltá sobre el dibujo.','Drag to the CAD2D3D tab and drop on the drawing.');
+ drag.addEventListener('dragstart',e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData(MIME,JSON.stringify({id}));});
+ drag.addEventListener('click',()=>{const a=document.createElement('a');a.href='/?convertFile='+encodeURIComponent(id);a.target='_blank';a.rel='noopener';a.click();});
+ const open=document.createElement('a');open.className='cad-open-link';open.href='/?convertFile='+encodeURIComponent(id);open.target='_blank';open.rel='noopener';open.textContent=L('Abrir en CAD'+dim.toUpperCase(),'Open in CAD'+dim.toUpperCase());
+ n.append(drag,open);container.append(n);return true;
+}
+window.BlacklineConvertTransfer=Object.freeze({attach,clear,classify});
+function init(){
+ const input=document.getElementById('cadDirectFile'),out=document.getElementById('cadDirectResult');if(!input||!out)return;
+ input.addEventListener('change',async()=>{out.replaceChildren();const f=input.files[0];if(!f)return;const row=document.createElement('div');row.className='selected-file';row.textContent=f.name;out.append(row);if(!await attach(row,f.name,f))row.append(document.createTextNode(' · '+L('Formato CAD no reconocido.','Unrecognized CAD format.')));});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
