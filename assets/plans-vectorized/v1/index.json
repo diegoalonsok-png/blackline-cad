@@ -544,10 +544,11 @@
     },
     "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
     "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
-    "note": "R08 preliminar: escala y superficies estimadas; geometría y distribución requieren cotejo. No apto para ejecución.",
+    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
     "scaleReference": "approximate",
     "partial": true,
-    "revision": 8
+    "revision": 8,
+    "areaApproximate": true
   },
   {
     "id": "trace-20261213-02",
@@ -566,10 +567,11 @@
     },
     "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
     "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
-    "note": "R08 preliminar: escala y superficies estimadas; geometría y distribución requieren cotejo. No apto para ejecución.",
+    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
     "scaleReference": "approximate",
     "partial": true,
-    "revision": 8
+    "revision": 8,
+    "areaApproximate": true
   },
   {
     "id": "trace-20261213-03",
@@ -588,10 +590,11 @@
     },
     "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
     "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
-    "note": "R08 preliminar: escala y superficies estimadas; geometría y distribución requieren cotejo. No apto para ejecución.",
+    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
     "scaleReference": "approximate",
     "partial": true,
-    "revision": 8
+    "revision": 8,
+    "areaApproximate": true
   },
   {
     "id": "trace-20261213-04",
@@ -610,10 +613,11 @@
     },
     "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
     "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
-    "note": "R08 preliminar: escala y superficies estimadas; geometría y distribución requieren cotejo. No apto para ejecución.",
+    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
     "scaleReference": "approximate",
     "partial": true,
-    "revision": 8
+    "revision": 8,
+    "areaApproximate": true
   },
   {
     "id": "trace-20261213-05",
@@ -632,9 +636,10 @@
     },
     "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
     "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
-    "note": "R08 preliminar: escala y superficies estimadas; geometría y distribución requieren cotejo. No apto para ejecución.",
+    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
     "scaleReference": "approximate",
     "partial": true,
-    "revision": 8
+    "revision": 8,
+    "areaApproximate": true
   }
 ]

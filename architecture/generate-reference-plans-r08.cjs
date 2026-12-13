@@ -10,7 +10,7 @@ function generate(spec,template,lib){
  const typ=z=>z[0][1], get=(z,k)=>z.find(q=>q[0]===k)?.[1], section=k=>rs.findIndex(z=>typ(z)==="SECTION"&&get(z,2)===k), end=i=>rs.findIndex((z,j)=>j>i&&typ(z)==="ENDSEC");
  let handle=0x10000, H=()=> (handle++).toString(16).toUpperCase();
  const layer={ "A-WALL":["#222222",40],"A-WALL-HATCH":["#222222",0],"A-DOOR":["#f2bc79",9],"A-DOOR-LEAF":["#f2bc79",5],"A-WIND":["#82d5ff",9],"A-WIND-GLASS":["#82d5ff",0],"A-FURN":["#e1b5ff",13],"A-FIXT":["#8ae3df",15],"A-CASE":["#c9e28c",13],"A-FLOR":["#e9e9e9",5],"A-DECK":["#d3c3a5",5],"A-DECK-HATCH":["#e9e9e9",0],"A-ANNO":["#222222",9],"A-DIMS":["#222222",0],"A-DIMS-INT":["#222222",0],"A-SITE":["#c1cfb6",9],"A-KITCH":["#ffd17d",13],"A-STAIR":["#e2c7a3",13],"A-CAR":["#b8cee8",13],"POOL-WATER":["#82d5ff",5]};
- const ents=[], defs=new Map(), shapes=[], metrics={blocks:0,doors:0,windows:0,hatches:0,dimensions:0,walls:0};
+ const wallRuns=[], occupied=[];const ents=[], defs=new Map(), shapes=[], metrics={blocks:0,doors:0,windows:0,hatches:0,dimensions:0,walls:0,fixturesSnapped:0,fixturesUnresolved:0,blockOverlapCandidates:0};
  const make=(t,l,sub,extra,owner="17",child=false)=>[[0,t],[5,H()],[330,owner],[100,"AcDbEntity"],[8,l],...(child?[[62,0]]:[]),[100,sub],...extra];
  const point=(k,p)=>[[k,p[0]],[k+10,p[1]],[k+20,0]];
  const pl=(l,p,closed,owner="17",child=false)=>make("LWPOLYLINE",l,"AcDbPolyline",[[90,p.length],[70,closed?1:0],...p.flatMap(v=>[[10,v[0]],[20,v[1]]])],owner,child);
@@ -28,9 +28,10 @@ function generate(spec,template,lib){
  const F=(l,p,color)=>{ents.push(hatch(l,p,color));S(l,p,true,color||svgColor(l),0)};
  const T=(l,p,t,h=.15,ang=0)=>{ents.push(txt(l,p,t,h,"17",false,ang));shapes.push(`<text x="${n(p[0])}" y="${n(-p[1])}" transform="rotate(${-ang} ${n(p[0])} ${n(-p[1])})" text-anchor="middle" dominant-baseline="central" font-size="${h}" fill="#303030">${esc(t)}</text>`)};
  const polys=foot.split("|").map(x=>pairs(x).map(p=>xy(...p)));
- for(const p of polys)F("A-FLOR",p,"#f5f5f3");
+ 
  for(const d of decks.split(";").filter(Boolean)){const [x,y,X,Y]=parse(d),a=xy(x,y),c=xy(X,Y),p=rect(a[0],c[1],c[0],a[1]);F("A-DECK-HATCH",p,"#e9e3d8");P("A-DECK",p);for(let x=a[0]+.22;x<c[0]-.05;x+=.22)P("A-DECK",[[x,c[1]],[x,a[1]]],false)}
  for(const d of pools.split(";").filter(Boolean)){const [x,y,X,Y]=parse(d),a=xy(x,y),c=xy(X,Y),p=rect(a[0],c[1],c[0],a[1]);F("POOL-WATER",p,"#b6e7ef");P("POOL-WATER",p)}
+ for(const p of polys)F("A-FLOR",p,"#f5f5f3");
  const define=(key,fn)=>{if(defs.has(key))return defs.get(key);let owner=H(), records=fn(owner);let d={owner,records};defs.set(key,d);return d};
  const insert=(l,key,p,angle=0)=>{ents.push(make("INSERT",l,"AcDbBlockReference",[[2,key],...point(10,p),[41,1],[42,1],[43,1],[50,angle]]));metrics.blocks++};
  const project=(p,x,y,a)=>[p[0]+x*Math.cos(rad(a))-y*Math.sin(rad(a)),p[1]+x*Math.sin(rad(a))+y*Math.cos(rad(a))];
@@ -53,15 +54,22 @@ function generate(spec,template,lib){
   const th=exterior?.24:.13, openings=[];
   for(let i=4;i<a.length;i+=3){let u=+a[i]*L,v=+a[i+1]*L,k=a[i+2];if(k==="D"){let width=Math.min(v-u,1.05);if(width<.75&&L>=1.2)width=.75;const c=(u+v)/2;u=Math.max(.05,c-width/2);v=Math.min(L-.05,c+width/2)}if(v>u)openings.push([u,v,k])}
   openings.sort((a,b)=>a[0]-b[0]);let start=0;
-  function run(u,v){if(v-u<.005)return;const poly=rect(u,-th/2,v,th/2).map(z=>project(p,z[0],z[1],ang));F("A-WALL-HATCH",poly);P("A-WALL",poly);metrics.walls++}
+  function run(u,v){if(v-u<.005)return;const poly=rect(u,-th/2,v,th/2).map(z=>project(p,z[0],z[1],ang));wallRuns.push({a:project(p,u,0,ang),b:project(p,v,0,ang),th,poly});F("A-WALL-HATCH",poly);P("A-WALL",poly);metrics.walls++}
   for(let [u,v,k] of openings){u=Math.max(start,u);if(v<=u)continue;run(start,u);if(k!=="O")addDoor(project(p,u,0,ang),ang,v-u,th,k);start=v}run(start,L)
  }
  const fixtureLayer=id=>id.startsWith("san-")?"A-FIXT":id.startsWith("kq-")?"A-KITCH":id.startsWith("veh-")?"A-CAR":id.includes("placard")?"A-CASE":id.startsWith("esc-")?"A-STAIR":"A-FURN";
  const geomPts=e=>e.type==="rect"?rect(e.a.x,e.a.y,e.b.x,e.b.y):e.type==="polyline"||e.type==="hatch"?e.pts.map(v=>[v.x,v.y]):e.type==="line"?[[e.a.x,e.a.y],[e.b.x,e.b.y]]:e.type==="ellipse"?Array.from({length:48},(_,i)=>project([e.c.x,e.c.y],e.rx*Math.cos(i*Math.PI/24),e.ry*Math.sin(i*Math.PI/24),(e.rotation||0)*180/Math.PI)):e.type==="circle"?Array.from({length:40},(_,i)=>[e.c.x+e.r*Math.cos(i*Math.PI/20),e.c.y+e.r*Math.sin(i*Math.PI/20)]):e.type==="arc"?Array.from({length:25},(_,i)=>{let a=e.a0+(e.a1-e.a0)*i/24;return[e.c.x+e.r*Math.cos(a),e.c.y+e.r*Math.sin(a)]}):[];
+ const overlaps=(A,B)=>{for(const poly of [A,B])for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],nx=p[1]-q[1],ny=q[0]-p[0],len=Math.hypot(nx,ny);if(len<1e-8)continue;const proj=x=>x.map(z=>(nx*z[0]+ny*z[1])/len),a=proj(A),b=proj(B);if(Math.max(...a)<=Math.min(...b)+.008||Math.max(...b)<=Math.min(...a)+.008)return false}return true};
+ const envelope=(p,g,a)=>rect(-g.w/2,-g.d/2,g.w/2,g.d/2).map(z=>project(p,z[0],z[1],a));
+ const blocked=poly=>wallRuns.some(w=>overlaps(poly,w.poly))||occupied.some(w=>overlaps(poly,w));
+ const snapFixture=(original,g)=>{let best=null;for(const w of wallRuns){const dx=w.b[0]-w.a[0],dy=w.b[1]-w.a[1],L=Math.hypot(dx,dy);if(L<g.w+.04)continue;const ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+ const t=(original[0]-w.a[0])*ux+(original[1]-w.a[1])*uy;
+ for(const sign of [1,-1]){const angle=Math.atan2(dy,dx)*180/Math.PI+(sign===1?0:180);for(const off of [0,-.15,.15,-.3,.3,-.45,.45]){const at=Math.max(g.w/2+.02,Math.min(L-g.w/2-.02,t+off)),gap=w.th/2+g.d/2+.008,p=[w.a[0]+ux*at+nx*sign*gap,w.a[1]+uy*at+ny*sign*gap],dist=Math.hypot(p[0]-original[0],p[1]-original[1]);
+ if(dist>.95||best&&dist>=best.dist||blocked(envelope(p,g,angle)))continue;best={p,angle,dist};}}}return best};
  const put=(id,x,y,a)=>{
   if(id==="kq-bachaDoble")id="kq-bacha2";
   let g=lib.build(id);if(id==="dor-cama2"){const B=new lib.Builder();B.rect(.45,0,1.6,2);B.rect(.5,1.44,1.5,.51);B.rrect(.59,1.53,.62,.36,.04);B.rrect(1.29,1.53,.62,.36,.04);B.line(.45,1.35,2.05,1.35);B.rect(0,1.52,.4,.45);B.rect(2.1,1.52,.4,.45);g={entities:B.out,w:2.5,d:2}}
-  const l=fixtureLayer(id),key="R08_LIB_"+id.replace(/-/g,"_").toUpperCase(),center=[g.w/2,g.d/2],p=xy(x,y);
+  const l=fixtureLayer(id),key="R08_LIB_"+id.replace(/-/g,"_").toUpperCase(),center=[g.w/2,g.d/2];let p=xy(x,y);if(/^san-/.test(id)){const fit=snapFixture(p,g);if(fit){p=fit.p;a=fit.angle;metrics.fixturesSnapped++}else metrics.fixturesUnresolved++}const env=envelope(p,g,a);if(blocked(env))metrics.blockOverlapCandidates++;occupied.push(env);
   define(key,o=>g.entities.map(e=>{const tr=v=>[v[0]-center[0],v[1]-center[1]];if(e.type==="text")return txt("0",tr([e.p.x,e.p.y]),e.text,e.h,o,true,e.rotation||0);if(e.type==="circle")return circle("0",tr([e.c.x,e.c.y]),e.r,o,true);if(e.type==="arc")return arc("0",tr([e.c.x,e.c.y]),e.r,e.a0*180/Math.PI,e.a1*180/Math.PI,o,true);const q=geomPts(e).map(tr);return q.length>=2?pl("0",q,e.type!=="line"&&e.type!=="arc"&&(e.type!=="polyline"||e.closed),o,true):null}).filter(Boolean));
   insert(l,key,p,a);
   for(const e of g.entities){const q=geomPts(e).map(v=>project(p,v[0]-center[0],v[1]-center[1],a));if(q.length>1)S(l,q,e.type!=="line"&&e.type!=="arc"&&(e.type!=="polyline"||e.closed))}
@@ -75,6 +83,7 @@ function generate(spec,template,lib){
  for(const seg of segments)S(l,seg,false,"none",.012);shapes.push(`<text x="${n(label[0])}" y="${n(-label[1])}" transform="rotate(${-angle} ${n(label[0])} ${n(-label[1])})" text-anchor="middle" font-size=".13" fill="#333">${val}</text>`)
  };
  for(const rr of rooms.split(";").filter(Boolean)){const [label,...v]=rr.split(","),[x,y,X,Y]=v.map(Number),a=xy(x,y),q=xy(X,Y),w=q[0]-a[0],h=a[1]-q[1];T("A-ANNO",[(a[0]+q[0])/2,a[1]-.20],label,.14);if(w*h>=8&&Math.min(w,h)>=1.8){dim([a[0]+.12,q[1]+.25],[q[0]-.12,q[1]+.25],0,"A-DIMS-INT");dim([q[0]-.23,q[1]+.12],[q[0]-.23,a[1]-.12],0,"A-DIMS-INT")}}
+ if(scheme==="Pabellones oblicuos"){for(const [label,x,y] of [["ESTAR",433,365],["COMEDOR",548,398],["COCINA",650,449],["SUITE",800,464],["PATIO",470,550]])T("A-ANNO",xy(x,y),label,.14);const a=xy(748,627),q=xy(1018,842);P("A-SITE",rect(a[0],q[1],q[0],a[1]));}
  const W=(b[2]-b[0])*s,D=(b[3]-b[1])*s;dim([0,0],[W,0],-.65,"A-DIMS");dim([W,0],[W,D],-.65,"A-DIMS");
  const area=polys.reduce((sum,p)=>sum+Math.abs(p.reduce((t,a,i)=>{const q=p[(i+1)%p.length];return t+a[0]*q[1]-a[1]*q[0]},0))/2,0);
  T("A-ANNO",[W/2,-1.1],"R08 | REDIBUJO PRELIMINAR | MEDIDAS ESTIMADAS",.16);

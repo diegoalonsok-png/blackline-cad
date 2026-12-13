@@ -8,9 +8,12 @@
       "windows": 16,
       "hatches": 73,
       "dimensions": 10,
-      "walls": 70
+      "walls": 70,
+      "fixturesSnapped": 7,
+      "fixturesUnresolved": 1,
+      "blockOverlapCandidates": 3
     },
-    "validation": "Structural generation checks only; architectural and CAD browser QA pending"
+    "validation": "Native blocks, dimensions, hatch and fixture wall snapping generated; overlap candidates are conservative envelope checks, architectural/browser QA pending"
   },
   {
     "name": "Vivienda en H - 4 dormitorios, piscina y cochera triple",
@@ -21,9 +24,12 @@
       "windows": 15,
       "hatches": 72,
       "dimensions": 14,
-      "walls": 68
+      "walls": 68,
+      "fixturesSnapped": 8,
+      "fixturesUnresolved": 1,
+      "blockOverlapCandidates": 3
     },
-    "validation": "Structural generation checks only; architectural and CAD browser QA pending"
+    "validation": "Native blocks, dimensions, hatch and fixture wall snapping generated; overlap candidates are conservative envelope checks, architectural/browser QA pending"
   },
   {
     "name": "Vivienda de dos alas oblicuas - patio y 4 dormitorios",
@@ -34,9 +40,12 @@
       "windows": 15,
       "hatches": 46,
       "dimensions": 10,
-      "walls": 42
+      "walls": 42,
+      "fixturesSnapped": 8,
+      "fixturesUnresolved": 0,
+      "blockOverlapCandidates": 2
     },
-    "validation": "Structural generation checks only; architectural and CAD browser QA pending"
+    "validation": "Native blocks, dimensions, hatch and fixture wall snapping generated; overlap candidates are conservative envelope checks, architectural/browser QA pending"
   },
   {
     "name": "Vivienda en H - 4 dormitorios, galeria y garaje doble",
@@ -47,9 +56,12 @@
       "windows": 15,
       "hatches": 71,
       "dimensions": 16,
-      "walls": 69
+      "walls": 69,
+      "fixturesSnapped": 7,
+      "fixturesUnresolved": 0,
+      "blockOverlapCandidates": 1
     },
-    "validation": "Structural generation checks only; architectural and CAD browser QA pending"
+    "validation": "Native blocks, dimensions, hatch and fixture wall snapping generated; overlap candidates are conservative envelope checks, architectural/browser QA pending"
   },
   {
     "name": "Vivienda con patio lateral y escalera - planta baja",
@@ -60,8 +72,11 @@
       "windows": 7,
       "hatches": 46,
       "dimensions": 10,
-      "walls": 43
+      "walls": 43,
+      "fixturesSnapped": 3,
+      "fixturesUnresolved": 0,
+      "blockOverlapCandidates": 1
     },
-    "validation": "Structural generation checks only; architectural and CAD browser QA pending"
+    "validation": "Native blocks, dimensions, hatch and fixture wall snapping generated; overlap candidates are conservative envelope checks, architectural/browser QA pending"
   }
 ]
