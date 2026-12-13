@@ -123,7 +123,18 @@ async function encyclopediaSearch(q,language,signal,skip=false,onEarly=null){
  try{
   // A precise local-language article may be ready while cross-language
   // disambiguation and related records are still pending.
-  const jobs=[search(locale)];
+  const initial=search(locale);
+  const jobs=[initial];
+  // Questions can use the exact topic article as evidence, without promoting it to an entity card.
+  // Render whichever source arrives first; the other request can still improve coverage.
+  if(focus?.question&&!focus.constraints.active){
+    const emit=items=>{if(onEarly&&!ctrl.signal.aborted&&items.length)onEarly(items)};
+    initial.then(emit).catch(()=>{});
+    if(topic&&topic.length<=100&&!focus.compare){
+      const topicJob=request(locale+".wikipedia.org",{...props,action:"query",titles:topic,redirects:"1"}).then(d=>parse(d,locale));
+      topicJob.then(emit).catch(()=>{});jobs.push(topicJob);
+    }
+  }
   if(simpleSubject(q)){
     const direct=lookup(locale);
     if(onEarly)direct.then(items=>{if(!ctrl.signal.aborted&&items.some(x=>x.entity))onEarly(items)}).catch(()=>{});
@@ -496,7 +507,7 @@ function render(research){
  const featured=ordered.find(r=>r.entity&&r.content);
  renderRelated(ordered,featured);
  refinements(ordered);
- if(featured){
+ if(featured&&!analysis?.question){
   const card=el("article");card.className="entity-result";
   if(featured.image){const img=el("img");img.src=featured.image;img.alt=featured.title;img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();card.append(img)}
   const details=el("div");details.append(el("small",featured.source),el("h2",featured.title));if(featured.description)details.append(el("p",featured.description));details.append(el("p",featured.content),link(featured.url,tr("Read source and image attribution","Leer fuente y atribución de imagen")));card.append(details);summary.append(card);
@@ -505,7 +516,9 @@ function render(research){
   const extracts=answer.filter(supported);
   const parts=analysis?.question?meaning.passages(analysis,ordered).filter(supported):[];
   const multi=analysis?.intents.length>1||analysis?.compare;
-  const selected=multi||!extracts.length?parts:extracts;
+  // Prefer evidence that explicitly answers the detected intent. A generic provider
+  // snippet is a fallback only for single-part questions with no intent-matched passage.
+  const selected=multi||parts.length?parts:extracts;
   if(selected.length){
    summary.append(el("h2",tr("Answer from sources","Respuesta con fuentes")));
    for(const item of selected){
@@ -518,6 +531,8 @@ function render(research){
    const missing=multi?analysis.intents.filter(k=>!parts.some(p=>p.covers.includes(k))):[];
    if(missing.length&&!report?.pending)summary.append(el("small",tr("No clear evidence for ","Falta evidencia sobre ")+missing.map(facet).join(", ")+". "));
    summary.append(el("small",tr("Selected excerpts. Open each source for context.","Fragmentos seleccionados. Abrí cada fuente para leer el contexto.")));
+  }else if(analysis?.question&&!report?.pending&&ordered.some(r=>r.kind==="web")){
+   summary.append(el("small",tr("No sufficiently supported direct answer. See the related sources below.","No encontramos una respuesta directa suficientemente respaldada. Consultá las fuentes relacionadas.")));
   }
  }
  const cards=document.createDocumentFragment();
@@ -569,7 +584,7 @@ $("form").addEventListener("submit",async e=>{
    report={scope:rows.some(r=>!r.local&&(r.kind==="web"||!r.kind))?"web":remote.some(r=>r.kind==="academic")?"academic":"own-index",
      ms:performance.now()-started,pending,unavailable:!pending&&!serverOK&&!quantum};
    render(answer.length>0||featured.length>0);
-   if($("research").children.length)firstAnswerMs??=performance.now()-started;
+   if($("research").querySelector("p"))firstAnswerMs??=performance.now()-started;
    showCounts();
  };
  try{
@@ -620,11 +635,11 @@ $("form").addEventListener("submit",async e=>{
   })();
   const early=items=>{
    if(ticket!==epoch||ctrl.signal.aborted||analysis?.constraints.active)return;
-   direct=items;paint(true);
+   direct=mergeResults(items,direct);paint(true);
   };
   const wikiJob=quantum?Promise.resolve():encyclopediaSearch(q,language,ctrl.signal,drawingSearch,early).then(results=>{
    if(ticket!==epoch||ctrl.signal.aborted)return;
-   directOK=true;direct=results.filter(r=>!analysis||meaning.accepts(analysis.constraints,r));paint(true);
+   directOK=true;direct=mergeResults(results.filter(r=>!analysis||meaning.accepts(analysis.constraints,r)),direct);paint(true);
   });
   await Promise.allSettled([webJob,wikiJob]);
   if(ticket!==epoch)return;
