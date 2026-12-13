@@ -8,6 +8,7 @@ function page(fetch){
      textContent:"",style:{removeProperty(){}},classList:{add(){},remove(){},toggle(){}},
      setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},hasAttribute(k){return k in this.attrs},
      append(...children){this.children.push(...children)},replaceChildren(...children){this.children=children;this.textContent=""},
+     querySelector(selector){for(const child of this.children){if(child?.tagName?.toLowerCase()===selector.toLowerCase())return child;const found=child?.querySelector?.(selector);if(found)return found}return null},
      addEventListener(k,cb){this.listeners[k]=cb},focus(){},click(){return this.onclick?.()},
      dispatchEvent(e){this['on'+e.type]?.(e);return this.listeners[e.type]?.(e)},
      requestSubmit(){return this.listeners.submit({preventDefault(){}})},reset(){nodes.q.value=""}
