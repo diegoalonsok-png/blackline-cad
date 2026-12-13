@@ -34,3 +34,8 @@ Valores de referencia, no certificación normativa; ajustar al fabricante, tipol
 - Auditoría ezdxf sin errores; comprobar polígonos válidos, hatch y unidades, colores y espesores por capa. Generar PNG y SVG a partir del mismo DXF/geometría, no imágenes generativas sustitutivas.
 ## 4. Puerta de calidad
 Informe por vivienda con valores medidos, comprobaciones y pendientes; una prueba no ejecutada se marca NO VERIFICADA. Si hay fallos o controles obligatorios pendientes, estado BORRADOR, no publicar como aprobada. Revisión visual de planta completa y ampliaciones de baños/cocina/carpinterías. Mostrar DXF y PNG individualmente al usuario, incorporar al catálogo común únicamente después de aceptación. La revisión no sustituye normativa municipal, accesibilidad ni documentación ejecutiva.
+
+## 5. Referencia de proyecto y ergonomía
+- Ernst Neufert, Bauentwurfslehre (Arte de proyectar en arquitectura): referencia principal para dudas sobre distribución, dimensiones, ergonomía y circulaciones. Consultar una edición accesible legítimamente; registrar edición y página cuando se coteje un valor concreto. No atribuir valores al libro sin verificación ni reproducir tablas protegidas.
+- Prioridad: normativa local vigente y requisitos del proyecto, fichas técnicas de fabricante, luego referencias ergonómicas como Neufert. Los objetivos nominales anteriores no constituyen citas textuales ni requisitos legales.
+- Aplicar a generadores ArqAssist y a redibujos de la biblioteca Plants, individualmente. Mantener historial de correcciones, archivos fuente, DXF/PNG y evidencias de auditoría por vivienda.
