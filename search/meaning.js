@@ -33,7 +33,7 @@ function similarity(query,document){
  }
  return total/Math.max(1,query.length);
 }
-const filler=new Set(words("a al con de del el la los las lo y o en entre que quien quienes cual cuales como por para donde cuando cuanto cuanta cuantos cuantas es son fue fueron era sera ser se su sus ha han hay nos me mi una un unos unas favor mas sobre acerca explicame explicame explica explicame sobre podrías puedes podes podría puedes decir explicar explicas quiero necesito dame quiero saber quisiera decime contame ver mostrame mostrar buscar busca busco porfa and or about the a an is are was were has have had did do does will be to it of in at for which what how who why where when please can would could you tell me i want know many much explain show find search difference differences between vs versus comparar compare diferencia diferencias diferencian comparison compared qui ou quelle quel quand pour dans est du des les une et qu"));
+const filler=new Set(words("a al con de del el la los las lo y o en entre que quien quienes cual cuales como por para donde cuando cuanto cuanta cuantos cuantas es son fue fueron era sera ser se su sus ha han hay nos me mi una un unos unas favor mas sobre acerca explicame explica explicar podrías puedes podes podría puedes decir explicar explicas quiero necesito dame quiero saber quisiera decime contame ver mostrame mostrar buscar busca busco porfa and or about the a an is are was were has have had did do does will be to it of in at for which what how who why where when please can would could you tell me i want know many much explain show find search difference differences between vs versus comparar compare diferencia diferencias diferencian comparison compared qui ou quelle quel quand pour dans est du des les une et qu"));
 const isMedia=t=>/^(?:foto|fotos|fotografia|fotografias|imagen|imagenes|picture|pictures|photo|photos|image|images)$/.test(t);
 // Operators are constraints even on sources which ignore the provider syntax.
 function filters(q){
@@ -80,6 +80,7 @@ function analyze(raw){
    if((place||date)&&location.test(k))return false;
    if((date||place)&&/^(?:nacio|murio|born|died|nacimiento|muerte)$/.test(k))return false;
    if(date&&/^(?:ano|fecha|siglo|year|date|annee)$/.test(k))return false;
+   if(intents.includes("quantity")&&/^(?:tiene|tienen|posee|poseen|have|has|total)$/.test(k))return false;
    if(intents.includes("use")&&/^(?:sirve|usa|used|purpose)$/.test(k))return false;
    if(compare&&/^(?:distingue|differ|dibujo|modelado|drawing|modelling|modeling)$/.test(k))return false;
    if(intents.includes("how")&&/^(?:funcionan?|funcionaban?|funcionamiento|work|works|function|funciona)$/.test(k))return false;
