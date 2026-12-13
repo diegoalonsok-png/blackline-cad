@@ -1,5 +1,6 @@
 [
   {
+    "id": "trace-20261213-01",
     "name": "Vivienda en H - 4 dormitorios, estudio y cochera doble",
     "estimatedArea": 217,
     "metrics": {
@@ -13,11 +14,163 @@
       "fixturesUnresolved": 0,
       "blockOverlapCandidates": 0,
       "adjustedBlocks": 2,
+      "hingedClear": 11,
+      "slidingClear": 0,
+      "doorUnresolved": 0,
+      "doorAudit": [
+        {
+          "door": 1,
+          "wall": 2,
+          "position": [
+            0,
+            7.2324
+          ],
+          "width": 0.8856,
+          "type": "hinged",
+          "hinge": 0,
+          "side": -1,
+          "candidates": 4
+        },
+        {
+          "door": 2,
+          "wall": 8,
+          "position": [
+            10.77984,
+            0.18
+          ],
+          "width": 0.97416,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 4
+        },
+        {
+          "door": 3,
+          "wall": 16,
+          "position": [
+            0.20592,
+            11.628
+          ],
+          "width": 0.92664,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 6
+        },
+        {
+          "door": 4,
+          "wall": 18,
+          "position": [
+            3.96396,
+            6.444
+          ],
+          "width": 0.97812,
+          "type": "hinged",
+          "hinge": 1,
+          "side": 1,
+          "candidates": 7
+        },
+        {
+          "door": 5,
+          "wall": 24,
+          "position": [
+            6.336,
+            4.8834
+          ],
+          "width": 0.8568,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 5
+        },
+        {
+          "door": 6,
+          "wall": 30,
+          "position": [
+            17.7624,
+            9.9
+          ],
+          "width": 0.828,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 2
+        },
+        {
+          "door": 7,
+          "wall": 32,
+          "position": [
+            19.692,
+            8.64576
+          ],
+          "width": 0.92736,
+          "type": "hinged",
+          "hinge": 1,
+          "side": -1,
+          "candidates": 2
+        },
+        {
+          "door": 8,
+          "wall": 32,
+          "position": [
+            19.692,
+            7.02288
+          ],
+          "width": 0.75348,
+          "type": "hinged",
+          "hinge": 0,
+          "side": -1,
+          "candidates": 4
+        },
+        {
+          "door": 9,
+          "wall": 38,
+          "position": [
+            18.756,
+            6.21216
+          ],
+          "width": 0.95472,
+          "type": "hinged",
+          "hinge": 0,
+          "side": -1,
+          "candidates": 3
+        },
+        {
+          "door": 10,
+          "wall": 41,
+          "position": [
+            18.55152,
+            3.96
+          ],
+          "width": 0.82944,
+          "type": "hinged",
+          "hinge": 0,
+          "side": -1,
+          "candidates": 3
+        },
+        {
+          "door": 11,
+          "wall": 41,
+          "position": [
+            19.74384,
+            3.96
+          ],
+          "width": 0.82944,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 4
+        }
+      ],
+      "fixtureClearanceWarnings": [],
+      "passageWarnings": [],
+      "wallTrims": 3,
       "unresolved": []
     },
-    "validation": "Generated R08 with native blocks, dimensions, hatch and conservative clash checks; full architectural and browser QA pending"
+    "validation": "DXF reference/layer integrity and model-space geometric envelope checks passed. Architectural, accessibility, original dimensions and CAD browser QA pending."
   },
   {
+    "id": "trace-20261213-02",
     "name": "Vivienda en H - 4 dormitorios, piscina y cochera triple",
     "estimatedArea": 327,
     "metrics": {
@@ -31,11 +184,202 @@
       "fixturesUnresolved": 0,
       "blockOverlapCandidates": 0,
       "adjustedBlocks": 3,
+      "hingedClear": 12,
+      "slidingClear": 2,
+      "doorUnresolved": 0,
+      "doorAudit": [
+        {
+          "door": 1,
+          "wall": 2,
+          "position": [
+            5.61,
+            24.25145
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 5
+        },
+        {
+          "door": 2,
+          "wall": 2,
+          "position": [
+            5.61,
+            15.8216
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 4
+        },
+        {
+          "door": 3,
+          "wall": 8,
+          "position": [
+            7.37,
+            4.543
+          ],
+          "width": 0.9735,
+          "type": "hinged",
+          "hinge": 0,
+          "side": -1,
+          "candidates": 3
+        },
+        {
+          "door": 4,
+          "wall": 13,
+          "position": [
+            22.33,
+            4.86835
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 5
+        },
+        {
+          "door": 5,
+          "wall": 17,
+          "position": [
+            1.155,
+            17.25875
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 6
+        },
+        {
+          "door": 6,
+          "wall": 18,
+          "position": [
+            2.1447,
+            20.57
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 6
+        },
+        {
+          "door": 7,
+          "wall": 20,
+          "position": [
+            3.414375,
+            15.84
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 7
+        },
+        {
+          "door": 8,
+          "wall": 22,
+          "position": [
+            3.413,
+            8.8
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 6
+        },
+        {
+          "door": 9,
+          "wall": 26,
+          "position": [
+            16.99775,
+            15.84
+          ],
+          "width": 0.93555,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 6
+        },
+        {
+          "door": 10,
+          "wall": 27,
+          "position": [
+            17.09645,
+            13.42
+          ],
+          "width": 1.05,
+          "type": "sliding",
+          "hinge": 1,
+          "side": 1,
+          "candidates": 2
+        },
+        {
+          "door": 11,
+          "wall": 29,
+          "position": [
+            17.141,
+            11.055
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": -1,
+          "candidates": 3
+        },
+        {
+          "door": 12,
+          "wall": 30,
+          "position": [
+            17.207825,
+            9.295
+          ],
+          "width": 1.05,
+          "type": "sliding",
+          "hinge": 1,
+          "side": 1,
+          "candidates": 4
+        },
+        {
+          "door": 13,
+          "wall": 33,
+          "position": [
+            16.775,
+            7.97695
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": -1,
+          "candidates": 2
+        },
+        {
+          "door": 14,
+          "wall": 34,
+          "position": [
+            19.747175,
+            4.73
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": -1,
+          "candidates": 4
+        }
+      ],
+      "fixtureClearanceWarnings": [],
+      "passageWarnings": [],
+      "wallTrims": 3,
       "unresolved": []
     },
-    "validation": "Generated R08 with native blocks, dimensions, hatch and conservative clash checks; full architectural and browser QA pending"
+    "validation": "DXF reference/layer integrity and model-space geometric envelope checks passed. Architectural, accessibility, original dimensions and CAD browser QA pending."
   },
   {
+    "id": "trace-20261213-03",
     "name": "Vivienda de dos alas oblicuas - patio y 4 dormitorios",
     "estimatedArea": 170,
     "metrics": {
@@ -49,11 +393,98 @@
       "fixturesUnresolved": 0,
       "blockOverlapCandidates": 0,
       "adjustedBlocks": 2,
+      "hingedClear": 3,
+      "slidingClear": 3,
+      "doorUnresolved": 0,
+      "doorAudit": [
+        {
+          "door": 1,
+          "wall": 4,
+          "position": [
+            20.292238,
+            12.158048
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 3
+        },
+        {
+          "door": 2,
+          "wall": 12,
+          "position": [
+            2.544,
+            3.41
+          ],
+          "width": 1.05,
+          "type": "sliding",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 2
+        },
+        {
+          "door": 3,
+          "wall": 12,
+          "position": [
+            5.148,
+            3.41
+          ],
+          "width": 1.05,
+          "type": "sliding",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 3
+        },
+        {
+          "door": 4,
+          "wall": 12,
+          "position": [
+            9.054,
+            3.41
+          ],
+          "width": 1.05,
+          "type": "sliding",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 3
+        },
+        {
+          "door": 5,
+          "wall": 12,
+          "position": [
+            11.658,
+            3.41
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": -1,
+          "candidates": 4
+        },
+        {
+          "door": 6,
+          "wall": 12,
+          "position": [
+            15.471,
+            3.41
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 5
+        }
+      ],
+      "fixtureClearanceWarnings": [],
+      "passageWarnings": [],
+      "wallTrims": 2,
       "unresolved": []
     },
-    "validation": "Generated R08 with native blocks, dimensions, hatch and conservative clash checks; full architectural and browser QA pending"
+    "validation": "DXF reference/layer integrity and model-space geometric envelope checks passed. Architectural, accessibility, original dimensions and CAD browser QA pending."
   },
   {
+    "id": "trace-20261213-04",
     "name": "Vivienda en H - 4 dormitorios, galeria y garaje doble",
     "estimatedArea": 236,
     "metrics": {
@@ -67,11 +498,137 @@
       "fixturesUnresolved": 0,
       "blockOverlapCandidates": 0,
       "adjustedBlocks": 1,
+      "hingedClear": 9,
+      "slidingClear": 0,
+      "doorUnresolved": 0,
+      "doorAudit": [
+        {
+          "door": 1,
+          "wall": 13,
+          "position": [
+            17.719,
+            8.074425
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 4
+        },
+        {
+          "door": 2,
+          "wall": 16,
+          "position": [
+            7.624,
+            11.687
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 6
+        },
+        {
+          "door": 3,
+          "wall": 24,
+          "position": [
+            9.74748,
+            13.659
+          ],
+          "width": 0.81664,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 3
+        },
+        {
+          "door": 4,
+          "wall": 24,
+          "position": [
+            13.32028,
+            13.659
+          ],
+          "width": 0.81664,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 6
+        },
+        {
+          "door": 5,
+          "wall": 27,
+          "position": [
+            14.239,
+            16.183115
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 1,
+          "side": 1,
+          "candidates": 6
+        },
+        {
+          "door": 6,
+          "wall": 29,
+          "position": [
+            15.457,
+            16.60511
+          ],
+          "width": 0.76386,
+          "type": "hinged",
+          "hinge": 0,
+          "side": -1,
+          "candidates": 4
+        },
+        {
+          "door": 7,
+          "wall": 29,
+          "position": [
+            15.457,
+            13.80429
+          ],
+          "width": 0.76386,
+          "type": "hinged",
+          "hinge": 0,
+          "side": -1,
+          "candidates": 4
+        },
+        {
+          "door": 8,
+          "wall": 29,
+          "position": [
+            15.457,
+            11.64002
+          ],
+          "width": 0.76386,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 7
+        },
+        {
+          "door": 9,
+          "wall": 29,
+          "position": [
+            15.457,
+            8.71189
+          ],
+          "width": 0.89117,
+          "type": "hinged",
+          "hinge": 0,
+          "side": -1,
+          "candidates": 4
+        }
+      ],
+      "fixtureClearanceWarnings": [],
+      "passageWarnings": [],
+      "wallTrims": 5,
       "unresolved": []
     },
-    "validation": "Generated R08 with native blocks, dimensions, hatch and conservative clash checks; full architectural and browser QA pending"
+    "validation": "DXF reference/layer integrity and model-space geometric envelope checks passed. Architectural, accessibility, original dimensions and CAD browser QA pending."
   },
   {
+    "id": "trace-20261213-05",
     "name": "Vivienda con patio lateral y escalera - planta baja",
     "estimatedArea": 165,
     "metrics": {
@@ -85,8 +642,120 @@
       "fixturesUnresolved": 0,
       "blockOverlapCandidates": 0,
       "adjustedBlocks": 1,
+      "hingedClear": 8,
+      "slidingClear": 0,
+      "doorUnresolved": 0,
+      "doorAudit": [
+        {
+          "door": 1,
+          "wall": 1,
+          "position": [
+            3.88,
+            20.1258
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 8
+        },
+        {
+          "door": 2,
+          "wall": 7,
+          "position": [
+            2.16,
+            7.821
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 4
+        },
+        {
+          "door": 3,
+          "wall": 18,
+          "position": [
+            3.897,
+            5.8
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 4
+        },
+        {
+          "door": 4,
+          "wall": 18,
+          "position": [
+            7.719,
+            5.8
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 4
+        },
+        {
+          "door": 5,
+          "wall": 19,
+          "position": [
+            4.84,
+            5.443
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 5
+        },
+        {
+          "door": 6,
+          "wall": 21,
+          "position": [
+            6.68,
+            2.776
+          ],
+          "width": 0.966,
+          "type": "hinged",
+          "hinge": 0,
+          "side": 1,
+          "candidates": 4
+        },
+        {
+          "door": 7,
+          "wall": 22,
+          "position": [
+            8.4,
+            3.8212
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": -1,
+          "candidates": 5
+        },
+        {
+          "door": 8,
+          "wall": 23,
+          "position": [
+            8.8942,
+            3.88
+          ],
+          "width": 1.05,
+          "type": "hinged",
+          "hinge": 0,
+          "side": -1,
+          "candidates": 3
+        }
+      ],
+      "fixtureClearanceWarnings": [],
+      "passageWarnings": [],
+      "wallTrims": 3,
       "unresolved": []
     },
-    "validation": "Generated R08 with native blocks, dimensions, hatch and conservative clash checks; full architectural and browser QA pending"
+    "validation": "DXF reference/layer integrity and model-space geometric envelope checks passed. Architectural, accessibility, original dimensions and CAD browser QA pending."
   }
 ]

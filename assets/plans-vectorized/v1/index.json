@@ -544,10 +544,10 @@
     },
     "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
     "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
-    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
+    "note": "R09 preliminar: control geométrico de giros, vanos y sanitarios; escala y superficies estimadas. No apto para ejecución.",
     "scaleReference": "approximate",
     "partial": true,
-    "revision": 8,
+    "revision": 9,
     "areaApproximate": true
   },
   {
@@ -567,10 +567,10 @@
     },
     "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
     "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
-    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
+    "note": "R09 preliminar: control geométrico de giros, vanos y sanitarios; escala y superficies estimadas. No apto para ejecución.",
     "scaleReference": "approximate",
     "partial": true,
-    "revision": 8,
+    "revision": 9,
     "areaApproximate": true
   },
   {
@@ -590,10 +590,10 @@
     },
     "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
     "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
-    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
+    "note": "R09 preliminar: control geométrico de giros, vanos y sanitarios; escala y superficies estimadas. No apto para ejecución.",
     "scaleReference": "approximate",
     "partial": true,
-    "revision": 8,
+    "revision": 9,
     "areaApproximate": true
   },
   {
@@ -613,10 +613,10 @@
     },
     "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
     "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
-    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
+    "note": "R09 preliminar: control geométrico de giros, vanos y sanitarios; escala y superficies estimadas. No apto para ejecución.",
     "scaleReference": "approximate",
     "partial": true,
-    "revision": 8,
+    "revision": 9,
     "areaApproximate": true
   },
   {
@@ -636,10 +636,10 @@
     },
     "credit": "Redibujo interpretativo Blackline CAD de referencia aportada",
     "license": "Autor original y derechos no verificados / Original author and underlying rights unverified",
-    "note": "R08 preliminar: escala y superficies estimadas; requiere revisión de distribución, holguras y giros. No apto para ejecución.",
+    "note": "R09 preliminar: control geométrico de giros, vanos y sanitarios; escala y superficies estimadas. No apto para ejecución.",
     "scaleReference": "approximate",
     "partial": true,
-    "revision": 8,
+    "revision": 9,
     "areaApproximate": true
   }
 ]
