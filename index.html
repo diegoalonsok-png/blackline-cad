@@ -1967,7 +1967,8 @@ function cadApplyArchitecturePlan(plan,origin,resolveBlock,replaceBatch=null){
  const signature=items=>JSON.stringify(items.map(e=>{const {arqPlan,...rest}=e;return rest}));
  if(replaceBatch){const old=original.filter(e=>e.arqBatch===replaceBatch),meta=old.find(e=>e.arqPlan)?.arqPlan;if(!meta||meta.signature!==signature(old))throw Error('El ambiente contiene modificaciones manuales. No se reemplazará automáticamente.');}
  const batch='arq-'+state.nextId,hosts=new Map();
- function layer(name){let l=state.layers.find(l=>l.name.toUpperCase()===name);if(!l){l={id:'arq-'+name.toLowerCase(),name,color:'#e5e7eb',visible:true,locked:false,width:.18,linetype:'CONTINUOUS'};if(state.layers.some(x=>x.id===l.id))throw Error('Layer ID collision');state.layers.push(l)}if(l.locked||!l.visible)throw Error('Layer unavailable: '+name);return l.id}
+ const studio=Object.freeze({WALLS:['A-WALL','#ffffff',.40],DOORS:['A-DOOR','#f2bc79',.09],WINDOWS:['A-WIND','#82d5ff',.09],FIXTURES:['A-FIXT','#8ae3df',.15],FURNITURE:['A-FURN','#e1b5ff',.13],KITCHEN:['A-KITCH','#ffd17d',.13],EQUIPMENT:['A-CASE','#c9e28c',.13],TEXTS:['A-ANNO','#ffffff',.09],STAIRS:['A-STAIR','#e2c7a3',.13],VEGETATION:['A-SITE','#c1cfb6',.09],VEHICLES:['A-CAR','#b8cee8',.13],EXTERIOR:['A-SITE','#c1cfb6',.09],OFFICE:['A-FURN','#e1b5ff',.13],ACCESSIBILITY:['A-FIXT','#8ae3df',.15],'POOL-DECK':['A-DECK','#d3c3a5',.05],'POOL-WATER':['POOL-WATER','#60bce3',.05],'COTAS-GENERALES':['A-DIMS','#ffffff',0],'COTAS-INTERIORES':['A-DIMS-INT','#ffffff',0],'COTAS-EXTERIORES':['A-DIMS','#ffffff',0]});
+ function layer(key){const [name,color,width]=studio[key]||[key,'#e5e7eb',.13];let l=state.layers.find(l=>l.name.toUpperCase()===name);if(!l){l={id:'arq-'+name.toLowerCase(),name,color,visible:true,locked:false,width,linetype:'CONTINUOUS'};if(state.layers.some(x=>x.id===l.id))throw Error('Layer ID collision');state.layers.push(l)}if(l.locked||!l.visible)throw Error('Layer unavailable: '+name);return l.id}
  try{
   saveHistory();state.entities=[];
   const wallLayer=plan.walls.length?layer('WALLS'):null;
@@ -1982,7 +1983,7 @@ function cadApplyArchitecturePlan(plan,origin,resolveBlock,replaceBatch=null){
    const segments=[];
    for(let j=0;j<boundaries.length-1;j++){
     const a=at(boundaries[j]),b=at(boundaries[j+1]),faces=cadWallFaces(a,b,w.thickness*k,'center'),group='wall-'+state.nextId;
-    const pair=faces.map((face,i)=>({id:state.nextId++,type:'line',...face,layer:wallLayer,color:'#ffffff',width:.35,wall2d:{group,face:i,thickness:w.thickness*k,justify:'center',guideA:clone(a),guideB:clone(b)},arqBatch:batch,arqWall:w.id}));
+    const pair=faces.map((face,i)=>({id:state.nextId++,type:'line',...face,layer:wallLayer,width:.40,wall2d:{group,face:i,thickness:w.thickness*k,justify:'center',guideA:clone(a),guideB:clone(b)},arqBatch:batch,arqWall:w.id}));
     state.entities.push(...pair);segments.push(pair);
    }
    hosts.set(w.id,{w,A,B,L,at,openings,segments});
@@ -2008,8 +2009,10 @@ function cadApplyArchitecturePlan(plan,origin,resolveBlock,replaceBatch=null){
   }
   for(const b of plan.blocks){
    if(!['FIXTURES','FURNITURE','KITCHEN','EQUIPMENT',...(plan.brief?.kind==='trace'?['STAIRS','VEGETATION','VEHICLES','EXTERIOR','OFFICE','ACCESSIBILITY']:[])].includes(b.layer)||b.scale!==1||!Number.isFinite(b.rotation)||!Array.isArray(b.point))throw Error('Invalid fixture');
-   const name=resolveBlock(b);if(!state.blocks[name])throw Error('Missing block: '+b.catalogId);
-   state.entities.push({id:state.nextId++,type:'blockRef',blockName:name,p:point(...b.point),scale:1,rotation:b.rotation,layer:layer(b.layer),arqBatch:batch,arqRole:b.role});
+   const sourceName=resolveBlock(b);if(!state.blocks[sourceName])throw Error('Missing block: '+b.catalogId);
+   const key=/^(?:san-|bath)/.test(b.catalogId)?'FIXTURES':/wardrobe|closet/i.test(b.role||'')?'EQUIPMENT':b.layer, layerId=layer(key),name=sourceName+' · R08 '+key;
+   if(!state.blocks[name]){const def=clone(state.blocks[sourceName]);def.name=name;def.libraryLayer0=false;def.entities=def.entities.map(e=>{const {color,width,lineweight,...rest}=e;return {...rest,layer:'0'};});state.blocks[name]=def;}
+   state.entities.push({id:state.nextId++,type:'blockRef',blockName:name,p:point(...b.point),scale:1,rotation:b.rotation,layer:layerId,lineweight:studio[key]?.[2]??.13,arqBatch:batch,arqRole:b.role});
   }
   // Exterior geometry is inserted in the same undo transaction as the house.
   if(plan.siteEntities!==undefined){
@@ -2042,15 +2045,11 @@ function cadApplyArchitecturePlan(plan,origin,resolveBlock,replaceBatch=null){
      x0=Math.min(x0,ax-px,bx-px);x1=Math.max(x1,ax+px,bx+px);
      y0=Math.min(y0,ay-py,by-py);y1=Math.max(y1,ay+py,by+py);
     }
-    const dimLayer=name=>{
-     let l=state.layers.find(v=>v.name.toUpperCase()===name);
-     if(!l){const id='arq-'+name.toLowerCase();if(state.layers.some(v=>v.id===id))throw Error('Dimension layer ID collision');l={id,name,color:'#ffffff',visible:true,locked:false,width:.13,linetype:'CONTINUOUS'};state.layers.push(l);}
-     return l.id;
-    };
+    const dimLayer=layer;
     const inner=dimLayer('COTAS-INTERIORES'),outer=dimLayer('COTAS-EXTERIORES');
     const style={...readDimensionStyle(),precision:2,textHeight:.10*k,arrow:.055*k,suffix:'',displayUnit:'m',tolerance:0,arrowType:'tick',extOffset:.025*k,extBeyond:.035*k,color:''};
     const dim=(a,b,p,mode,layerId)=>{
-     const e={id:state.nextId++,type:'dimension',a:point(...a),b:point(...b),p:point(...p),mode,layer:layerId,style:{...style},width:.13,arqBatch:batch};
+     const e={id:state.nextId++,type:'dimension',a:point(...a),b:point(...b),p:point(...p),mode,layer:layerId,style:{...style},width:0,arqBatch:batch};
      // Match actual wall vertices where possible; the batch is regenerated on room resize.
      if(!state.layers.find(l=>l.id===layerId)?.locked)cadAssociateDim(e);
      state.entities.push(e);
@@ -2066,7 +2065,7 @@ function cadApplyArchitecturePlan(plan,origin,resolveBlock,replaceBatch=null){
   }
   // CALCOPY: requested dimensions are generated last, after walls, openings and blocks.
   // Only overall wall envelope dimensions; never invent dimensions from incomplete geometry.
-  if(plan.brief?.kind==='trace'&&plan.brief?.dimensionOverall===true&&plan.walls.length){
+  if(((plan.brief?.kind==='trace'&&plan.brief?.dimensionOverall===true)||((plan.rooms||[]).length>1&&plan.rooms.some(r=>r.kind==='bedroom')&&plan.rooms.some(r=>r.kind==='living')&&(plan.brief?.variants??1)===1))&&plan.walls.length){
    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
    for(const wall of plan.walls){
     const [ax,ay]=wall.a,[bx,by]=wall.b,L=Math.hypot(bx-ax,by-ay);
@@ -2079,7 +2078,7 @@ function cadApplyArchitecturePlan(plan,origin,resolveBlock,replaceBatch=null){
     const dimLayer=layer('COTAS-GENERALES'),offset=.40;
     const style={...readDimensionStyle(),precision:2,textHeight:.10*k,arrow:.055*k,suffix:'',displayUnit:'m',tolerance:0,arrowType:'tick',extOffset:.025*k,extBeyond:.035*k,color:''};
     for(const [a,b,p,mode] of [[[x0,y1],[x1,y1],[x0,y1+offset],'horizontal'],[[x0,y0],[x0,y1],[x0-offset,y0],'vertical']]){
-     const e={id:state.nextId++,type:'dimension',a:point(...a),b:point(...b),p:point(...p),mode,layer:dimLayer,style:{...style},width:.13,arqBatch:batch};
+     const e={id:state.nextId++,type:'dimension',a:point(...a),b:point(...b),p:point(...p),mode,layer:dimLayer,style:{...style},width:0,arqBatch:batch};
      state.entities.push(e);
     }
    }
@@ -13487,47 +13486,7 @@ initCadExportPopover();
 initCadQuickProperties();setTimeout(initCadHatchPalette,0);setTimeout(initCadDimStylePalette,0);
 initCadColorPopover();
 /* CAD2D extension bridge (Nov 2026). Narrow, documented surface for add-on modules
-   (cad-arq-pro.js?v=20261125-web-references-v1). Extensions register commands, context-menu items and canvas overlays;
-   they never replace core functions. */
-window.CAD2D_EXTENSIONS=window.CAD2D_EXTENSIONS||{commands:{},context:[],overlays:[],ribbon:{}};
-/* Cinta extensible: los módulos agregan grupos con id, rótulo, icono SVG y acción. */
-function cad2dAddRibbonGroup(tab,group,items){
- if(!ribbonTabs[tab])ribbonTabs[tab]=[];
- const reg=window.CAD2D_EXTENSIONS.ribbon=window.CAD2D_EXTENSIONS.ribbon||{};
- const ids=[];
- for(const it of items){if(!it?.id)continue;toolDefs[it.id]=[it.label||it.id,it.id];if(it.icon)icons[it.id]=it.icon;reg[it.id]=it.run;ids.push(it.id)}
- const existing=ribbonTabs[tab].find(g=>g[0]===group);
- if(existing){for(const id of ids)if(!existing.includes(id))existing.push(id)}else ribbonTabs[tab].push([group,...ids]);
-}
-
-/* CALIBRAR: escala una imagen o PDF de fondo (o lo seleccionado) a tamaño real.
-   1) DIST entre dos puntos de medida conocida sobre la imagen · 2) CALIBRAR <medida real>, p. ej. CALIBRAR 4.50 */
-let cadLastMeasure=null;
-function cadCalibrate(raw){
- const m=cadLastMeasure,real=Number(String(raw||'').replace(/^[^\d.,-]*/,'').replace(',','.').match(/-?\d+(\.\d+)?/)?.[0]);
- if(!m){setTool('distance');return toast('CALIBRAR: primero medí con DIST dos puntos de largo conocido sobre la imagen; después escribí CALIBRAR y la medida real (ej. CALIBRAR 4.50)')}
- const d=dist(m.a,m.b);if(!(d>1e-9))return toast('CALIBRAR: la medición es nula, medí de nuevo con DIST');
- if(!(real>0))return toast('CALIBRAR: escribí la medida real, por ejemplo CALIBRAR 4.50 (en '+state.unit+'); medido ahora: '+units(d));
- let ids=state.selected.filter(id=>state.entities.some(e=>e.id===id&&!layerFor(e).locked));
- if(!ids.length){const img=[...state.entities].reverse().find(e=>e.type==='image'&&!layerFor(e).locked);if(img)ids=[img.id]}
- if(!ids.length)return toast('CALIBRAR: seleccioná la imagen o los objetos a escalar');
- const f=real/d,set=new Set(ids);saveHistory();
- state.entities=state.entities.map(e=>set.has(e.id)?BlacklineScaleMath.scaleEntity(e,m.a,f):e);
- state.selected=ids;cadLastMeasure=null;updateAll();log('CALIBRAR x'+f.toFixed(5));
- toast('Calibrado: '+units(d)+' → '+units(real)+' (x'+f.toFixed(4)+'). Ya podés dibujar encima a escala real.');
-}
-{const X=window.CAD2D_EXTENSIONS=window.CAD2D_EXTENSIONS||{commands:{},context:[],overlays:[],ribbon:{}};X.commands=X.commands||{};for(const k of['CALIBRAR','CALIBRATE','IMAGESCALE','ESCALAREAL'])X.commands[k]=raw=>cadCalibrate(raw)}
-function cad2dRunExtensionCommand(cmd,raw){
- const reg=window.CAD2D_EXTENSIONS,key=String(cmd||'').toUpperCase(),fn=reg?.commands?.[key];
- if(typeof fn!=='function')return false;
- try{fn(raw,key)}catch(error){console.error('[CAD2D ext]',key,error);toast(key+': '+(error?.message||error))}
- return true;
-}
-function cad2dExtendContextMenu(actions,info){
- for(const provider of window.CAD2D_EXTENSIONS?.context||[]){
-  try{
-   const extra=provider(info);
-   // Array → al final. {top,bottom} → 'top' va después de "Enter", 'bottom' al final.
+   (cad-arq-pro.js?v=20261213-studio-r08"Enter", 'bottom' al final.
    const top=Array.isArray(extra)?[]:(extra?.top||[]),bottom=Array.isArray(extra)?extra:(extra?.bottom||[]);
    if(top.length){const at=actions[1]===null?2:1;actions.splice(at,0,...top,null)}
    if(bottom.length)actions.push(null,...bottom);
