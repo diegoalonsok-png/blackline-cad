@@ -443,8 +443,8 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
  .app.blackline-modern nav.bl-icon-rail button svg{width:28px!important;height:28px!important}
  .app.blackline-modern .canvas-overlay{left:88px!important}
  .app.blackline-modern #modelScaleBadge{left:88px!important}
-  .app.blackline-modern #cadQuickBar button:not(.qb-handle){width:43px!important;height:43px!important}
- .app.blackline-modern #cadQuickBar svg{width:26px!important;height:26px!important;flex-shrink:0!important}
+  body:has(.app.blackline-modern) #cadQuickBar button:not(.qb-handle){width:43px!important;height:43px!important;flex-shrink:0!important}
+ body:has(.app.blackline-modern) #cadQuickBar svg{width:26px!important;height:26px!important;flex-shrink:0!important}
 }
 
 /* Keep both informational labels clear of the vertical tool rail at every viewport. */
