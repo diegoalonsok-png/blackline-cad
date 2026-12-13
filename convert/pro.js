@@ -110,7 +110,7 @@ BC.convert=async(f,t)=>{const id=t.id;
   case 'pdf-txt':return{b:blob(await BC.pdfText(f,pages))};
   case 'pdf-docx':{const r=await BC.pdfDocx(f,pages);return{b:r.b,warning:r.scan?L('El PDF es un escaneo: cada página va como imagen.','The PDF is a scan: each page is inserted as an image.'):''}}
   case 'pdf-xlsx':return{b:await BC.pdfXlsx(f,pages)};
-  case 'pdf-dxf':{const d=await BC.openPdf(f),list=[];try{if(d.numPages>60)throw Error('Page limit');let err;for(let i=1;i<=d.numPages;i++){await pages(i,d.numPages);try{list.push({name:base(f)+(d.numPages>1?'-'+i:'')+'.dxf',b:blob(await BC.pdfToDXF(d,i,+v('pdfScale')*+v('pdfUnit')),'application/dxf')})}catch(e){err=e}}if(!list.length)throw err;return{list}}finally{d.destroy()}}
+  case 'pdf-dxf':{const d=await BC.openPdf(f),list=[];try{if(d.numPages>60)throw Error('Page limit');let err;const omitted=[],u=+v('pdfUnit'),unit={1:4,0.1:5,0.001:6}[u];for(let i=1;i<=d.numPages;i++){await pages(i,d.numPages);try{list.push({name:base(f)+(d.numPages>1?'-'+i:'')+'.dxf',b:blob(await BC.pdfToDXF(d,i,+v('pdfScale')*u,unit),'application/dxf')})}catch(e){err=e;omitted.push(i)}}if(!list.length)throw err;return{list,partial:omitted.length>0,warning:omitted.length?L('Páginas no convertidas: ','Pages not converted: ')+omitted.join(', ')+'. '+L('Los escaneos necesitan vectorización; se conservaron solo las páginas convertibles.','Scans need vectorization; only convertible pages were retained.'):''}}finally{d.destroy()}}
   case 'docx-pdf':{const r=await BC.docxPdf(f,step('Componiendo','Composing'));const n=[];if(r.notes)n.push(L('Las notas al pie van al final del documento.','Footnotes are placed at the end of the document.'));if(r.warn.length)n.push(L('Algunas formas o dibujos especiales pueden faltar.','Some shapes or special drawings may be missing.'));return{b:r.b,warning:n.join(' ')}}
   case 'docx-txt':return{b:blob(await BC.docxText(f))};
   case 'xlsx-pdf':return{b:await BC.xlsxPdf(f)};
@@ -124,8 +124,8 @@ BC.convert=async(f,t)=>{const id=t.id;
  }
  if(/^(dwg|dxf)-(svg|pdf|png)$/.test(id)){let partial='',text;if(id.startsWith('dwg')){const r=await dwg(f,'dwg-dxf');text=new TextDecoder().decode(r);partial=r.partial||''}else text=BlacklineTables.decode(await f.arrayBuffer());
   const m=BC.cadModel(text),mono=!!$('mono')?.checked,warn=m.warning||partial?localizedWarning(m.warning||'partial'):'';
-  if(t.out==='svg')return{b:blob(BC.cadSVG(m,{mono}),'image/svg+xml'),warning:warn};if(t.out==='png')return{b:await BC.cadPNG(m,+v('pngSize')||3000,'image/png',mono),warning:warn};
+  if(t.out==='svg')return{b:blob(BC.cadSVG(m,{mono}),'image/svg+xml'),partial:!!partial,warning:warn};if(t.out==='png')return{b:await BC.cadPNG(m,+v('pngSize')||3000,'image/png',mono),partial:!!partial,warning:warn};
   const r=await BC.cadPDF(m,{paper:v('paper'),scale:v('cadScale'),unit:v('cadUnit'),mono}),un={1000:'m',10:'cm',1:'mm',25.4:L('pulgadas','inches')}[r.mm];
-  return{b:new Blob([r.bytes],{type:'application/pdf'}),warning:[L('Hoja ','Sheet ')+r.paper+' · '+L('escala','scale')+' 1:'+r.scale+(r.note?' '+L('(el plano no entraba en la escala pedida: ','(the drawing did not fit at that scale: ')+r.note+')':'')+(r.guessed?' · '+L('unidad supuesta: ','assumed unit: ')+un:'')+'.',warn].filter(Boolean).join(' ')}}
+  return{b:new Blob([r.bytes],{type:'application/pdf'}),partial:!!partial,warning:[L('Hoja ','Sheet ')+r.paper+' · '+L('escala','scale')+' 1:'+r.scale+(r.note?' '+L('(el plano no entraba en la escala pedida: ','(the drawing did not fit at that scale: ')+r.note+')':'')+(r.guessed?' · '+L('unidad supuesta: ','assumed unit: ')+un:'')+'.',warn].filter(Boolean).join(' ')}}
  return undefined};
 })(globalThis);

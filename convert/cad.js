@@ -94,8 +94,9 @@ BC.cadPDF=async function(m,{paper='auto',scale='fit',unit='auto',mono=false}={})
  return{bytes:await doc.save(),scale:shown,paper:key,note,guessed,mm}};
 
 /* PDF vectorial → DXF R12 (líneas, curvas aproximadas y textos en capas separadas). */
-BC.pdfToDXF=async function(pdf,pageNo,factor){
- const page=await pdf.getPage(pageNo),O=BC.pdfjs.OPS,ops=await page.getOperatorList(),k=25.4/72*factor,polys=[],mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+BC.pdfToDXF=async function(pdf,pageNo,factor,unit=4){
+ if(!Number.isFinite(factor)||factor<=0||![4,5,6].includes(unit))throw Error('Invalid CAD scale or unit');
+ const page=await pdf.getPage(pageNo),O=BC.pdfjs.OPS,ops=await page.getOperatorList(),k=25.4/72*factor*(page.userUnit||1),polys=[],mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
  const turn=((page.rotate%360)+360)%360,[vx0,vy0,vx1,vy1]=page.view;let m=turn===90?[0,-1,1,0,-vy0,vx1]:turn===180?[-1,0,0,-1,vx1,vy1]:turn===270?[0,1,-1,0,vy1,-vx0]:[1,0,0,1,-vx0,-vy0];const base=m,stack=[];let path=[],stroke='#000000',fill='#000000',count=0;
  const hex=a=>'#'+a.slice(0,3).map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
  const col=a=>typeof a[0]==='string'?a[0]:hex([...a]);
@@ -115,7 +116,7 @@ BC.pdfToDXF=async function(pdf,pageNo,factor){
  if(!polys.length&&!text.length)throw BC.fail('Este PDF es una imagen escaneada: no tiene líneas vectoriales para convertir a DXF.','This PDF is a scanned image: it has no vector lines to convert to DXF.');
  const aci={'#ff0000':1,'#ffff00':2,'#00ff00':3,'#00ffff':4,'#0000ff':5,'#ff00ff':6,'#808080':8,'#c0c0c0':9},near=c=>{const v=parseInt(c.slice(1),16);let best=7,bd=((v>>16)**2+(v>>8&255)**2+(v&255)**2);for(const [h,i] of Object.entries(aci)){const w=parseInt(h.slice(1),16),d=((v>>16)-(w>>16))**2+((v>>8&255)-(w>>8&255))**2+((v&255)-(w&255))**2;if(d<bd){bd=d;best=i}}return best};
  const o=[],w=(...a)=>{for(const x of a)o.push(x)},f=x=>String(+x.toFixed(4)),layers=['LINEAS','RELLENOS','TEXTOS'];
- w(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,4,0,'ENDSEC',0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,1,0,'LTYPE',2,'CONTINUOUS',70,0,3,'Solid line',72,65,73,0,40,0,0,'ENDTAB',0,'TABLE',2,'LAYER',70,4,0,'LAYER',2,'0',70,0,62,7,6,'CONTINUOUS');layers.forEach((l,i)=>w(0,'LAYER',2,l,70,0,62,[7,8,3][i],6,'CONTINUOUS'));w(0,'ENDTAB',0,'TABLE',2,'STYLE',70,1,0,'STYLE',2,'STANDARD',70,0,40,0,41,1,50,0,71,0,42,2.5,3,'arial.ttf',4,'',0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
+ w(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,unit,0,'ENDSEC',0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,1,0,'LTYPE',2,'CONTINUOUS',70,0,3,'Solid line',72,65,73,0,40,0,0,'ENDTAB',0,'TABLE',2,'LAYER',70,4,0,'LAYER',2,'0',70,0,62,7,6,'CONTINUOUS');layers.forEach((l,i)=>w(0,'LAYER',2,l,70,0,62,[7,8,3][i],6,'CONTINUOUS'));w(0,'ENDTAB',0,'TABLE',2,'STYLE',70,1,0,'STYLE',2,'STANDARD',70,0,40,0,41,1,50,0,71,0,42,2.5,3,'arial.ttf',4,'',0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
  for(const p of polys){const c=near(p.c);if(p.pts.length===2){const [s,e]=p.pts;if(Math.hypot(s[0]-e[0],s[1]-e[1])<1e-6)continue;w(0,'LINE',8,p.layer,62,c,10,f(s[0]*k),20,f(s[1]*k),30,0,11,f(e[0]*k),21,f(e[1]*k),31,0)}
   else{w(0,'POLYLINE',8,p.layer,62,c,66,1,10,0,20,0,30,0,70,p.closed?1:0);for(const q of p.pts)w(0,'VERTEX',8,p.layer,10,f(q[0]*k),20,f(q[1]*k),30,0);w(0,'SEQEND',8,p.layer)}}
  m=base;for(const t of text){const q=mul(m,t.transform),h=Math.hypot(q[2],q[3])*.72,s=t.str.replace(/[\r\n]/g,' ').replace(/[^\x20-\x7e]/g,c=>'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'));if(h>0)w(0,'TEXT',8,'TEXTOS',10,f(q[4]*k),20,f(q[5]*k),30,0,40,f(h*k),1,s,50,f(Math.atan2(q[1],q[0])*180/Math.PI),7,'STANDARD')}
