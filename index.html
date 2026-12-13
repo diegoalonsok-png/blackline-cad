@@ -7600,13 +7600,27 @@ if(cad2dLanguageSelect){
  try{cad2dLanguageSelect.value=localStorage.getItem('cad2d-ui-language')==='pt'?'pt':cad2dAliasLanguage}catch(e){cad2dLanguageSelect.value=cad2dAliasLanguage}
  cad2dLanguageSelect.addEventListener('change',()=>{
   // Portugués: interfaz pt-BR con los alias de órdenes en inglés (los habituales en Brasil).
-  const ui=cad2dLanguageSelect.value;cad2dAliasLanguage=ui==='es'?'es':'en';
-  try{localStorage.setItem('cad2d-alias-language',cad2dAliasLanguage);if(ui==='pt')localStorage.setItem('cad2d-ui-language','pt');else localStorage.removeItem('cad2d-ui-language')}catch(e){}
-  // Recargar aplica el idioma a toda la interfaz (el dibujo se recupera de la copia local).
-  window.BlacklineUILanguage?.setLanguage(ui);
-  // Guardar la copia local ANTES de recargar (queueLocalBackup tarda 1,8 s y la recarga la cancelaba).
+  const ui=cad2dLanguageSelect.value;
+  if(cad2dLanguageSelect.disabled)return;
+  cad2dLanguageSelect.disabled=true;
+  // Never reload a nonempty drawing unless its recovery snapshot was committed.
   (async()=>{
-   try{if(state.entities.length){clearTimeout(backupTimer);await persistLocalBackup();sessionStorage.setItem(cadSplitRestoreKey(),'1')}}catch(e){}
+   try{
+    if(state.entities.length||cadBlockEdit){
+     if(cadBlockEdit)throw Error('Close the block editor before changing language.');
+     clearTimeout(backupTimer);
+     if(!await persistLocalBackup())throw Error('Local backup unavailable.');
+     sessionStorage.setItem(cadSplitRestoreKey(),'1');
+    }
+   }catch(e){
+    try{cad2dLanguageSelect.value=localStorage.getItem('cad2d-ui-language')==='pt'?'pt':cad2dAliasLanguage}catch(_){cad2dLanguageSelect.value=cad2dAliasLanguage}
+    toast('Language change cancelled: '+String(e?.message||e)+' Save the drawing first.');
+    cad2dLanguageSelect.disabled=false;
+    return;
+   }
+   cad2dAliasLanguage=ui==='es'?'es':'en';
+   try{localStorage.setItem('cad2d-alias-language',cad2dAliasLanguage);if(ui==='pt')localStorage.setItem('cad2d-ui-language','pt');else localStorage.removeItem('cad2d-ui-language')}catch(e){}
+   window.BlacklineUILanguage?.setLanguage(ui);
    location.reload();
   })();
  });
