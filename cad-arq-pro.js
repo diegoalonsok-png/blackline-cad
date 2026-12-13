@@ -1020,7 +1020,7 @@ function arqProposalNotice(plan){
 }
 async function solveArchitecture(text,brief=null){
  // Own engine is always the default: no WebGPU, downloads or API charges.
- return solveGeometry(text,brief,false);
+ return solveGeometry(text,brief,false).then(arqValidateGeneratedHouse);
 }
 EXT.commands.ARQAI=async()=>{
  const bar=document.getElementById('cadArqInstructionBar'),raw=bar?.querySelector('[data-arq-text]')?.value.trim();
@@ -1029,7 +1029,7 @@ EXT.commands.ARQAI=async()=>{
  const epoch=++arqCommandEpoch;
  try{
   const brief=await understandArchitecture(raw);if(epoch!==arqCommandEpoch)return;
-  const plan=await solveGeometry('',brief,true);if(epoch!==arqCommandEpoch)return;
+  const plan=arqValidateGeneratedHouse(await solveGeometry('',brief,true));if(epoch!==arqCommandEpoch)return;
   const notice=arqProposalNotice(plan);if(notice&&!window.confirm(notice+'\n\n¿Insertar la propuesta editable?'))return;
   startPick(1,'ARQAI · clic en origen / click origin',([p])=>{if(epoch===arqCommandEpoch)try{applyArchitecture(plan,p)}catch(e){CORE.toast(e.message)}},'arq-command');
  }catch(e){if(epoch===arqCommandEpoch)CORE.toast(e.message)}
@@ -1431,7 +1431,8 @@ EXT.cancelArchitectureCommand=()=>{
  if(pick.active&&pick.mode==='arq-command'){pick.active=false;pick.points=[];CORE.schedule()}
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape')EXT.cancelArchitectureCommand()},true);
-EXT.drawArchitectureCommand=async raw=>{
+EXT.drawArchitectureCommand=async (raw,forceNew=false)=>{
+ const area=arqSimpleHouseArea(raw);if(!forceNew&&area!==null&&window.CAD2D_BLOCK_BROWSER?.openHouses){arqOfferHouseGallery(raw,area);return;}
  const savedHouse=arqSavedHouseRequest(raw);if(savedHouse){arqOpenHouseGallery(savedHouse);return;}
  if(!arqRoomSetRequest(raw)&&!arqHouseDesignRequest(raw)){
  if(!arqLinkedRoomRequest(raw)){
@@ -1628,6 +1629,10 @@ function arqHouseGallery(raw){
  if(/\b(?:departamentos?|deptos?|monoambientes?|apartments?|flats?|studios?)\b/.test(q)&&(/\d+(?:[.,]\d+)?\s*(?:m(?:ts?)?\s*(?:2|²|\^2)|sqm|square meters|metros cuadrados)/.test(q)||/\b\d+\s+ambientes?\b/.test(q)))return true;
  return /^(?:casas?|viviendas?|houses?|homes?|plantas?|planos? de viviendas?|floor plans?|galeria de (?:casas|plantas)|house gallery)$/.test(q)||/^(?:plantas?|floor plans?)\s+(?:de\s+)?\d+(?:[.,]\d+)?\s*(?:m(?:ts?)?\s*(?:2|²|\^2)|sqm|square meters|metros cuadrados)$/.test(q)||(/\b(?:casas?|viviendas?|houses?|homes?)\b/.test(q)&&(/\d+(?:[.,]\d+)?\s*(?:m(?:ts?)?\s*(?:2|²|\^2)|sqm|square meters|metros cuadrados)/.test(q)||/\b(?:plantas?|planos?|floor plans?|galeria|gallery)\b/.test(q)));
 }
+function arqOfferHouseGallery(raw,area){
+ const b=window.CAD2D_BLOCK_BROWSER;if(!b?.openHouses)return EXT.drawArchitectureCommand(raw,true);
+ EXT.cancelArchitectureCommand();b.openHouses('Casas de '+area+' m²',false,()=>{b.close();if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');return EXT.drawArchitectureCommand(raw,true);});
+}
 function arqOpenHouseGallery(raw){const b=window.CAD2D_BLOCK_BROWSER;if(!b?.openHouses)return CORE.toast('Galería de viviendas no disponible');EXT.cancelArchitectureCommand();b.openHouses(arqRasterHouseQuery(raw)?'Casas referencias':raw);}
 function arqWebReference(raw){
  const q=String(raw).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1640,7 +1645,14 @@ function arqWebReference(raw){
 const arqTypologyBase=new URL('assets/arq-tipologias/v1/',document.baseURI);
 
 // Shared residential sanitary QA: same wall, right preferred, privacy, clearance and collision checks.
-function arqCheckSanitary(plan,library){
+function arqValidateGeneratedHouse(plan){
+ if(!plan?.rooms?.some(r=>r.kind==='bedroom'||r.kind==='living')||!plan.rooms.some(r=>/^(?:bath|bathroom|suite|toil|toilette)$/.test(r.kind))||!Array.isArray(plan.blocks)||!Array.isArray(plan.walls)||!Array.isArray(plan.openings))return plan;
+ const result=arqCheckSanitary(plan,LIB.library,{preserveFixtures:true});
+ if(result.issues.length)throw Error('Revisar distribución sanitaria antes de insertar: '+result.issues.join(' · '));
+ if(result.moved.length)result.plan.assumptions=[...(result.plan.assumptions||[]),'Sanitarios orientados hacia el interior y apoyados en pared, con control de interferencias.'];
+ return result.plan;
+}
+function arqCheckSanitary(plan,library,{preserveFixtures=false}={}){
  const lib=new Map(library.map(x=>[x.id,x])),eps=1e-6;
  const pairId=b=>/^san-(?:wc(?:-compact|-susp)?|bidet)$/.test(b.catalogId),bidet=b=>b.catalogId==='san-bidet';
  const dims=b=>b.nominalSize||[lib.get(b.catalogId)?.w,lib.get(b.catalogId)?.d];
@@ -1655,6 +1667,7 @@ function arqCheckSanitary(plan,library){
   if(!/^(?:bath|bathroom|suite|toil|toilette)$/.test(room.kind)||!Array.isArray(room.clearBounds))continue;
   const [x,y,w,h]=room.clearBounds,R=[x,y,x+w,y+h],own=clone.blocks.filter(b=>inside(box(b),R));
   const sanitary=own.filter(pairId),wc=sanitary.filter(b=>!bidet(b)),bd=sanitary.filter(bidet);
+  if(preserveFixtures&&(wc.length!==1||bd.length!==1)){sanitary.forEach(b=>assigned.add(b));continue;}
   if(!sanitary.length&&!own.some(b=>/^san-banera/.test(b.catalogId)))continue;
   if(wc.length>1&&!bd.length&&!own.some(b=>/^san-banera/.test(b.catalogId))){sanitary.forEach(b=>assigned.add(b));continue} // public multi-stall rooms are not a residential pair
   if(wc.length===1&&!bd.length){
@@ -1737,7 +1750,7 @@ function arqCheckSanitary(plan,library){
   for(const b of bd)if(!clone.blocks.includes(b)){clone.blocks.push(b);moved.push('added:san-bidet');if(Array.isArray(clone.brief?.fixtures)&&!clone.brief.fixtures.includes('bidet'))clone.brief.fixtures.push('bidet');}
   // Prefer a full-length tub in spacious residential bathrooms. Keep the
   // shower when the actual geometry, door swing or fixture clearances forbid it.
-  if(w*h>=5&&/^(?:bath|bathroom|suite)$/.test(room.kind)&&wet.length===1&&wet[0].catalogId==='san-ducha'&&wc.length===1&&bd.length===1&&!own.some(b=>/acc|ducha-piso/.test(b.catalogId))){
+  if(!preserveFixtures&&w*h>=5&&/^(?:bath|bathroom|suite)$/.test(room.kind)&&wet.length===1&&wet[0].catalogId==='san-ducha'&&wc.length===1&&bd.length===1&&!own.some(b=>/acc|ducha-piso/.test(b.catalogId))){
    const old=wet[0],obstacles=own.filter(b=>b!==old&&!best.layout.some(q=>q.b===b)).map(box).filter(Boolean).concat(best.layout.filter(q=>q.b!==old).map(q=>q.fp));
    const fronts=best.layout.filter(q=>q.b!==old&&!q.keep).map(q=>q.front);
    const tub=lib.get('san-banera');let chosen=null;
@@ -1907,6 +1920,7 @@ function openArchitectureBar(focus=true){
    if(route.kind==='docs'){EXT.cancelArchitectureCommand();window.CAD2D_ARQ_DOCS.open(route.docs,raw);return;}
    if(route.kind==='classic'){const b=window.CAD2D_BLOCK_BROWSER;if(b?.openClassics){EXT.cancelArchitectureCommand();b.openClassics(arqClassicExpand(raw));}return;}
    if(route.kind==='roomcad'){arqOpenRoomCAD(raw);return;}
+   if(route.kind==='house-first'){arqOfferHouseGallery(raw,route.area);return;}
    if(route.kind==='house'){arqOpenHouseGallery(route.query||raw);return;}
    if(route.kind==='web'){arqOpenWebReference(raw);return;}
    if(route.kind==='catalogue'){EXT.cancelArchitectureCommand();openArqPlanCatalogue(route.category,raw);return;}
@@ -2008,6 +2022,7 @@ function arqRouteOf(raw){
  if(arqPoolRequest(raw))return {kind:'draw'};
  if(arqRoomSetRequest(raw))return {kind:'draw'};
  const savedHouse=arqSavedHouseRequest(raw);if(savedHouse)return {kind:'house',query:savedHouse};
+ const area=arqSimpleHouseArea(raw);if(area!==null)return {kind:'house-first',area};
  if(arqHouseDesignRequest(raw))return {kind:'draw'};
  if(arqLinkedRoomRequest(raw))return {kind:'draw'};
  if(arqFurnishRequest(raw))return {kind:'furnish'};
@@ -2021,7 +2036,7 @@ function arqRouteOf(raw){
  const object=arqObjectSearch(raw);if(object)return {kind:'object',object};
  return {kind:'draw'};
 }
-window.CAD2D_ARQ_ROUTE=raw=>{const r=arqRouteOf(raw);return {kind:r.kind,length:r.length||null,category:r.category||null,object:r.object||null,docs:r.docs?String(r.docs.kind||r.docs.type||r.docs):null}};
+window.CAD2D_ARQ_ROUTE=raw=>{const r=arqRouteOf(raw);return {kind:r.kind,area:r.area||null,length:r.length||null,category:r.category||null,object:r.object||null,docs:r.docs?String(r.docs.kind||r.docs.type||r.docs):null}};
 window.CAD2D_ARQ_SOLVE_PREVIEW=async raw=>{const plan=await solveArchitecture(String(raw||''));return {walls:plan.walls?.length||0,openings:plan.openings?.length||0,blocks:plan.blocks?.length||0,rooms:plan.rooms?.length||0,assumptions:plan.assumptions||[],warning:plan.warning||'',areaFits:plan.areaFits||[],variantDiversity:plan.variantDiversity||[],variantSummary:arqVariantSummary(plan)}};
 function syncArchitectureToggle(){
  const bar=document.getElementById('cadArqInstructionBar'),on=!!bar&&bar.style.display!=='none';
