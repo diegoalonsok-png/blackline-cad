@@ -60,5 +60,20 @@ test('site catalogue search includes graphic H-shaped houses and architectural r
  assert.equal(match(h,'casa de 150 m²',150),false);
  assert.equal(match({category:'museum',searchText:'Museo de arte'},'plantas de museos',null),true);
  assert.equal(match({category:'religious',searchText:'Catedral'},'plantas de arquitectura',null),true);
- assert.match(src,/function openHouses\(term='Casas',editableOnly=false\)\{if\(!editableOnly\)return openSitePlans\(term\)/);
+ assert.match(src,/function openHouses\(term='Casas',editableOnly=false,onGenerate=null\)\{if\(!editableOnly\)return openSitePlans\(term,onGenerate\)/);
+});
+
+test('R08 and all editable site houses remain searchable in both galleries without inventing area',()=>{
+ const fixture=JSON.parse(fs.readFileSync('assets/plans-vectorized/v1/index.json','utf8')).find(x=>x.id==='trace-20261212-01');
+ assert.ok(fixture);
+ const run=new Function("const T=(a,b)=>b;const ucNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').trim();const houseAreaMatch=(x,a)=>!a||Number.isFinite(x.area)&&Math.abs(x.area-a)<=Math.max(5,a*.08);const editableGalleryItem=x=>!!(x.planId||x.cadUrl);"+part(' function sitePlanDescriptor(',' function openSitePlans(')+';return {sitePlanDescriptor,sitePlanMatches,sharedResidentialPlans,mergeSharedHousePlans}')();
+ const row=run.sitePlanDescriptor(fixture);
+ assert.equal(row.cadUrl,fixture.files.DXF);assert.equal(row.area,null);
+ assert.equal(run.sitePlanMatches(row,'vivienda lineal 2 dormitorios',null),true);
+ assert.equal(run.sitePlanMatches(row,'casa con dos dormitorios CAD',null),true);
+ assert.equal(run.sitePlanMatches(row,'casa 12 dormitorios',null),false);
+ assert.equal(run.sitePlanMatches(row,'casa 100 m²',100),false);
+ assert.equal(run.sharedResidentialPlans([fixture],'casa 100 m²',100,true)[0].siteId,fixture.id);
+ assert.equal(run.mergeSharedHousePlans([row],[{cadUrl:'https://blackline-cad.org'+row.cadUrl}]).length,1);
+ assert.match(src,/readSitePlans\(\)\.then\(d=>sharedResidentialPlans\(d\.rows,raw,webArea,true\)\)/);
 });
