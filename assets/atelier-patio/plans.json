@@ -1,0 +1,57 @@
+[
+  {
+    "id": "patio-ceibo",
+    "name": "Ceibo · Monoambiente con alcoba",
+    "en": "Ceibo · Studio with sleeping alcove",
+    "dorms": 0,
+    "baths": 1,
+    "cat": "apartment",
+    "area": 50.0,
+    "w": 8,
+    "d": 6.25
+  },
+  {
+    "id": "patio-tala",
+    "name": "Tala · Casa con lavadero",
+    "en": "Tala · One-bedroom house with laundry",
+    "dorms": 1,
+    "baths": 1,
+    "cat": "house",
+    "area": 60.0,
+    "w": 8,
+    "d": 7.5
+  },
+  {
+    "id": "patio-sauce",
+    "name": "Sauce · Casa con terraza lateral",
+    "en": "Sauce · Two-bedroom house with side deck",
+    "dorms": 2,
+    "baths": 1,
+    "cat": "house",
+    "area": 90,
+    "w": 10,
+    "d": 9
+  },
+  {
+    "id": "patio-jacaranda",
+    "name": "Jacarandá · Casa con suite y galería",
+    "en": "Jacarandá · Three-bedroom house with en suite and veranda",
+    "dorms": 3,
+    "baths": 2,
+    "cat": "house",
+    "area": 129.6,
+    "w": 14.4,
+    "d": 9
+  },
+  {
+    "id": "patio-tipa",
+    "name": "Tipa · Casa en L con estudio",
+    "en": "Tipa · Four-bedroom L-shaped house with study",
+    "dorms": 4,
+    "baths": 2,
+    "cat": "house",
+    "area": 154,
+    "w": 17,
+    "d": 10
+  }
+]

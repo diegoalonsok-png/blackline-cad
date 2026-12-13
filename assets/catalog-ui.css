@@ -1,0 +1,95 @@
+/* Shared browsing controls. Keep the CAD editor independent of the two catalogues. */
+.catalog-ui .hero {padding:28px max(4%,16px) 0}
+.catalog-ui .hero .eyebrow {font-size:11px;letter-spacing:.13em;padding:0;border:0;color:var(--muted);font-weight:680}
+.catalog-ui .hero h1 {font-size:clamp(30px,3.5vw,52px);line-height:1.09;margin:9px auto 10px;letter-spacing:-.045em}
+.catalog-ui .hero>p {font-size:15px;line-height:1.45;margin:8px auto 18px;max-width:760px}
+.catalog-ui button,.catalog-ui select {font-size:14px}
+.catalog-ui .hero #search {height:46px;padding:0 16px;font-size:16px;width:min(100%,700px);border-radius:12px}
+.catalog-ui .hero #search:focus {outline:2px solid #4385e9;outline-offset:2px}
+.catalog-ui .wrap {padding-top:15px}
+.catalog-ui #results {scroll-margin-top:100px}
+.catalog-ui .section-head h2 {font-size:clamp(20px,2.1vw,28px);margin:0;letter-spacing:-.035em}
+.catalog-ui #count {font-size:14px;font-weight:550;color:var(--muted);font-variant-numeric:tabular-nums}
+.catalog-ui #status:empty,.catalog-ui #errors:empty {display:none}
+.catalog-ui #errors,.catalog-ui #archiveProgress,.catalog-ui #loading {font-size:13px;line-height:1.4;text-align:left;margin:6px 0}
+.catalog-ui .quick,.catalog-ui #modes {display:flex;justify-content:center;gap:8px;flex-wrap:wrap;align-items:center}
+.catalog-ui .quick {margin:14px auto 6px}
+.catalog-ui .quick button,.catalog-ui .quick select,.catalog-ui .quick a {font-size:14px;font-weight:550;padding:8px 12px;min-height:39px;border-radius:9px}
+.catalog-ui .quick button[aria-pressed=true],.catalog-ui .quick select.active {background:var(--button);color:var(--bt)}
+.catalog-ui .quick a {text-decoration:underline;text-underline-offset:3px}
+.catalog-ui .quick .highlight {border-color:#4385e9}
+.catalog-ui .quick .highlight[aria-pressed=true],.catalog-ui .actions .insert-cad {background:#235fbd;border-color:#235fbd;color:#fff;font-weight:650}
+.catalog-ui .quick button:hover,.catalog-ui .tabs button:hover,.catalog-ui .actions button:hover,.catalog-ui .actions a:hover {border-color:#4385e9}
+.catalog-ui .catalog-rail {display:flex;align-items:center;max-width:1380px;margin:6px auto 0;gap:6px;border-bottom:1px solid var(--border);padding:5px 0}
+.catalog-ui .catalog-rail .tabs {flex:1 1 auto;flex-wrap:nowrap;min-width:0;max-width:none;overflow-x:auto;justify-content:flex-start;gap:6px;margin:0;padding:6px;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.catalog-ui .catalog-rail .tabs button {scroll-snap-align:start;flex:none;white-space:nowrap;font-size:13px;padding:7px 12px;border-radius:20px}
+.catalog-ui .catalog-rail>button,.catalog-ui .rail-nav button {font:24px/1 system-ui;border-radius:50%;height:35px;width:35px;flex:none;padding:0 0 4px}
+.catalog-ui .catalog-rail>button:disabled,.catalog-ui .rail-nav button:disabled {opacity:.37;cursor:default}
+.catalog-ui .catalog-rail>button[hidden] {display:none}
+.catalog-ui .plan-groups {display:flex;overflow-x:auto;gap:6px;margin:10px 0 5px;padding:3px 0;scrollbar-width:thin}
+.catalog-ui .plan-groups button {flex:auto;white-space:nowrap;font-size:14px;padding:8px 12px;border-radius:9px}
+.catalog-ui .plan-groups small {display:inline;font-size:12px;font-variant-numeric:tabular-nums;margin:0 0 0 6px;opacity:.82}
+.catalog-ui .advanced {margin:7px 0;font-size:14px}
+.catalog-ui .advanced summary {width:max-content;color:var(--muted);cursor:pointer;max-width:100%}
+.catalog-ui .advanced[open] summary {color:var(--fg)}
+.catalog-ui .plan-orders,.catalog-ui .plan-selects {gap:7px}
+.catalog-ui .plan-orders button,.catalog-ui .plan-orders select,.catalog-ui .plan-selects select {padding:7px 10px;font-size:14px}
+.catalog-ui .plan-selects select {flex:1 1 190px;min-width:0}
+.catalog-ui .plan-section {font-size:19px;margin:19px 0 12px;letter-spacing:-.02em}
+.catalog-ui .plan-preview {background:#fff}
+.catalog-ui .resource-grid {margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.catalog-ui .resource,.catalog-ui .plan-card {border-radius:13px;min-width:0;overflow-wrap:anywhere}
+.catalog-ui .preview {height:215px}
+.catalog-ui .preview img,.catalog-ui .plan-preview img {user-select:none;-webkit-user-drag:none}
+.catalog-ui .info,.catalog-ui .plan-info {text-align:left}
+.catalog-ui .info h3,.catalog-ui .plan-info h3 {letter-spacing:-.02em}
+.catalog-ui .actions button,.catalog-ui .actions a {font-size:13px;padding:7px 10px}
+.catalog-ui .actions .pair {background:transparent;color:var(--fg)}
+.catalog-ui .series {font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#285eab;font-weight:720}
+[data-theme=dark] .catalog-ui .series {color:#88b9ff}
+.catalog-ui .rail-nav {display:inline-flex;gap:5px;vertical-align:middle;margin-left:12px}
+.catalog-ui .patio-rail {display:flex;columns:auto;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;gap:16px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;padding-bottom:8px;align-items:stretch}
+.catalog-ui .patio-rail .plan-card {display:flex;flex:0 0 calc((100% - 48px)/4);flex-direction:column;scroll-snap-align:start;margin:0}
+.catalog-ui .patio-rail .plan-preview img {aspect-ratio:1.25}
+.catalog-ui .patio-rail .plan-info {display:flex;flex:1;flex-direction:column}
+.catalog-ui .patio-rail .actions {margin-top:auto}
+.catalog-ui .patio-rail .hint {font-size:13px}
+.catalog-ui #detail .viewer-toolbar button {font-size:13px}
+.catalog-ui #detail .viewer-toolbar .insert-cad,.catalog-ui #detailPreview .insert-cad {background:#235fbd;color:white}
+.catalog-ui #detail .viewer-stage {background:#fff}
+.catalog-ui #detailPreviewNote {margin:8px 0 0}
+.catalog-ui #detailPreview .detail-image {overflow:hidden}
+.catalog-ui #detailPreview .detail-image canvas {height:min(54vh,520px);max-width:100%;width:100%;display:block;cursor:grab;touch-action:none}
+.catalog-ui #detailPreview .detail-image canvas:active {cursor:grabbing}
+.catalog-ui #detailPreview .detail-image img,.catalog-ui #detailPreview .detail-image svg {width:100%;height:min(54vh,520px);padding:16px}
+@media(max-width:1080px){
+ .catalog-ui .patio-rail .plan-card {flex-basis:calc((100% - 32px)/3)}
+ .catalog-ui header {position:static}
+}
+@media(max-width:810px){
+ .catalog-ui .patio-rail .plan-card {flex-basis:calc((100% - 16px)/2)}
+ .catalog-ui .hero {padding-top:20px}
+ .catalog-ui header {gap:8px;padding:10px 4%;display:block}
+ .catalog-ui header nav {flex-wrap:nowrap;overflow-x:auto;padding:5px 0;scrollbar-width:thin}
+ .catalog-ui header nav>* {white-space:nowrap;flex:none}
+ .catalog-ui #results {scroll-margin-top:10px}
+ .catalog-ui .quick {gap:6px}
+ .catalog-ui .quick button,.catalog-ui .quick select,.catalog-ui .quick a {font-size:13px;padding:7px 9px}
+}
+@media(max-width:600px){
+ .catalog-ui .section-head {gap:3px}
+ .catalog-ui .hero h1 {font-size:29px}
+ .catalog-ui .hero>p {font-size:14px;margin-bottom:13px}
+ .catalog-ui .patio-rail .plan-card {flex-basis:88%}
+ .catalog-ui .patio-rail .plan-info {padding:14px}
+ .catalog-ui .patio-rail .plan-info h3 {font-size:17px}
+ .catalog-ui .catalog-rail {gap:2px}
+ .catalog-ui .catalog-rail>button {width:30px;height:30px}
+ .catalog-ui .preview {height:140px}
+ .catalog-ui .resource-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .catalog-ui .actions button,.catalog-ui .actions a {font-size:12px;padding:7px}
+ .catalog-ui .sheet-style {margin:0}
+ .catalog-ui .plan-section {font-size:17px}
+ .catalog-ui #count {font-size:13px}
+ .catalog-ui #detail .viewer-stage {height:51dvh}
+}

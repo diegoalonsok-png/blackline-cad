@@ -157,7 +157,11 @@ def build():
         # Las láminas revisadas u obras documentadas abren cada siglo
         out["rank"] = 0 if work else 1 if fix else 2 if author else 3
         items[x["id"]] = out
-    return json.dumps({"schema": 1, "houses": distinct_houses(), "items": items}, ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace('},"commons', '},\n"commons') + "\n"
+    # Preserve technical review decisions, including sheets outside the archive.
+    items = {key: dict(sorted(row.items())) for key, row in sorted(items.items())}
+    for key, reason in cur.get("reviewHolds", {}).items():
+        items.setdefault(key, {}).update(hide=True, reviewReason=reason)
+    return json.dumps({"houses": distinct_houses(), "items": items, "schema": 1}, ensure_ascii=False, indent=2) + "\n"
 
 
 SITEMAP = ROOT / "sitemap-plans.xml"
@@ -168,7 +172,9 @@ def sitemap(catalog):
     from xml.sax.saxutils import escape
     items = json.loads(catalog)["items"]
     base = "https://blackline-cad.org"
-    imgs = [x["preview"] for x in json.loads((ROOT / "assets/plans-archive/v1/index.json").read_text()) if not items[x["id"]].get("hide")]
+    patio = json.loads((ROOT / "assets/atelier-patio/plans.json").read_text())
+    imgs = [f"/assets/atelier-patio/{x['id']}.webp" for x in patio]
+    imgs += [x["preview"] for x in json.loads((ROOT / "assets/plans-archive/v1/index.json").read_text()) if not items[x["id"]].get("hide")]
     imgs += [f"/assets/arq-tipologias/v1/{c}.jpg" for c in json.loads(catalog)["houses"]]
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n<url><loc>'
             + base + "/plans/</loc>\n" + "".join(f"<image:image><image:loc>{escape(base + i)}</image:loc></image:image>\n" for i in imgs[:1000]) + "</url>\n</urlset>\n")

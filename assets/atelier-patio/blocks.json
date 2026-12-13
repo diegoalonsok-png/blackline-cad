@@ -1,0 +1,162 @@
+[
+  {
+    "code": "pergola",
+    "name": "Pérgola de madera con parasoles",
+    "en": "Timber pergola with louvers",
+    "cat": "land",
+    "w": 3.6,
+    "d": 3,
+    "h": 2.7,
+    "tags": "galería terraza jardín sombra garden canopy deck sunshade"
+  },
+  {
+    "code": "hongo",
+    "name": "Lámpara de mesa Hongo",
+    "en": "Mushroom table lamp",
+    "cat": "lighting",
+    "w": 0.38,
+    "d": 0.38,
+    "h": 0.42,
+    "tags": "velador pantalla dormitorio reading bedside"
+  },
+  {
+    "code": "banco",
+    "name": "Banco de listones con respaldo",
+    "en": "Slatted bench with backrest",
+    "cat": "land",
+    "w": 1.8,
+    "d": 0.6,
+    "h": 0.86,
+    "tags": "plaza jardín madera parque asiento garden park seat"
+  },
+  {
+    "code": "aro",
+    "name": "Lámpara colgante Aro",
+    "en": "Ring pendant lamp",
+    "cat": "lighting",
+    "w": 0.9,
+    "d": 0.9,
+    "h": 1.1,
+    "tags": "araña suspensión comedor chandelier light suspended"
+  },
+  {
+    "code": "macetero",
+    "name": "Macetero lineal con celosía",
+    "en": "Trellis planter",
+    "cat": "land",
+    "w": 1.5,
+    "d": 0.48,
+    "h": 1.65,
+    "tags": "jardinera cantero madera jardín divisor garden screen"
+  },
+  {
+    "code": "reposera",
+    "name": "Reposera de teca con colchoneta",
+    "en": "Teak sun lounger with cushion",
+    "cat": "land",
+    "w": 0.72,
+    "d": 1.96,
+    "h": 0.8,
+    "tags": "pileta piscina tumbona solárium pool terrace chaise"
+  },
+  {
+    "code": "baliza",
+    "name": "Baliza de jardín Estría",
+    "en": "Fluted garden bollard light",
+    "cat": "lighting",
+    "w": 0.18,
+    "d": 0.18,
+    "h": 0.85,
+    "tags": "lámpara sendero exterior camino parque path lamp landscape"
+  },
+  {
+    "code": "mesa",
+    "name": "Mesa redonda de terraza",
+    "en": "Round terrace table",
+    "cat": "tables",
+    "w": 1.2,
+    "d": 1.2,
+    "h": 0.75,
+    "tags": "jardín comedor exterior madera dining garden outdoor"
+  },
+  {
+    "code": "taburete",
+    "name": "Taburete de barra con apoyapiés",
+    "en": "Bar stool with footrest",
+    "cat": "chairs",
+    "w": 0.44,
+    "d": 0.44,
+    "h": 0.76,
+    "tags": "banqueta cocina desayunador kitchen island"
+  },
+  {
+    "code": "aplique",
+    "name": "Aplique de pared Órbita",
+    "en": "Orbit wall sconce",
+    "cat": "lighting",
+    "w": 0.24,
+    "d": 0.28,
+    "h": 0.3,
+    "tags": "lámpara muro esfera globo globe wall lamp"
+  },
+  {
+    "code": "parasol",
+    "name": "Sombrilla octogonal con base",
+    "en": "Octagonal parasol with base",
+    "cat": "land",
+    "w": 2.8,
+    "d": 2.8,
+    "h": 2.55,
+    "tags": "sombrilla jardín pileta terraza sombra garden umbrella pool deck"
+  },
+  {
+    "code": "lineal",
+    "name": "Lámpara lineal suspendida",
+    "en": "Linear pendant lamp",
+    "cat": "lighting",
+    "w": 1.5,
+    "d": 0.08,
+    "h": 0.95,
+    "tags": "colgante cocina isla office barra escritorio suspension light"
+  },
+  {
+    "code": "sillon",
+    "name": "Sillón bajo de galería",
+    "en": "Low terrace lounge chair",
+    "cat": "sofas",
+    "w": 0.84,
+    "d": 0.82,
+    "h": 0.77,
+    "tags": "butaca exterior madera terraza armchair garden outdoor"
+  },
+  {
+    "code": "brasero",
+    "name": "Brasero circular con pedestal",
+    "en": "Round fire bowl on pedestal",
+    "cat": "land",
+    "w": 0.9,
+    "d": 0.9,
+    "h": 0.42,
+    "tags": "fogón jardín terraza firepit outdoor bowl"
+  },
+  {
+    "code": "tripode",
+    "name": "Lámpara de pie Trípode",
+    "en": "Tripod floor lamp",
+    "cat": "lighting",
+    "w": 0.56,
+    "d": 0.56,
+    "h": 1.62,
+    "tags": "lectura pantalla estar madera standing lamp living room"
+  },
+  {
+    "code": "auxiliar",
+    "name": "Mesa auxiliar con tapa de piedra",
+    "en": "Stone top side table",
+    "cat": "tables",
+    "w": 0.52,
+    "d": 0.52,
+    "h": 0.48,
+    "tags": "mesa baja redonda estar jardín coffee round garden"
+  }
+]

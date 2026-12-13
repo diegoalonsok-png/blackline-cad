@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 <url><loc>https://blackline-cad.org/plans/</loc>
+<image:image><image:loc>https://blackline-cad.org/assets/atelier-patio/patio-ceibo.webp</image:loc></image:image>
+<image:image><image:loc>https://blackline-cad.org/assets/atelier-patio/patio-tala.webp</image:loc></image:image>
+<image:image><image:loc>https://blackline-cad.org/assets/atelier-patio/patio-sauce.webp</image:loc></image:image>
+<image:image><image:loc>https://blackline-cad.org/assets/atelier-patio/patio-jacaranda.webp</image:loc></image:image>
+<image:image><image:loc>https://blackline-cad.org/assets/atelier-patio/patio-tipa.webp</image:loc></image:image>
 <image:image><image:loc>https://blackline-cad.org/assets/plans-archive/v1/aporte-001-preview.jpg</image:loc></image:image>
 <image:image><image:loc>https://blackline-cad.org/assets/plans-archive/v1/aporte-002-preview.jpg</image:loc></image:image>
 <image:image><image:loc>https://blackline-cad.org/assets/plans-archive/v1/aporte-003-preview.jpg</image:loc></image:image>
@@ -177,7 +182,6 @@
 <image:image><image:loc>https://blackline-cad.org/assets/plans-archive/v1/commons-149185571-preview.jpg</image:loc></image:image>
 <image:image><image:loc>https://blackline-cad.org/assets/plans-archive/v1/commons-149185577-preview.jpg</image:loc></image:image>
 <image:image><image:loc>https://blackline-cad.org/assets/plans-archive/v1/commons-149185835-preview.jpg</image:loc></image:image>
-<image:image><image:loc>https://blackline-cad.org/assets/plans-archive/v1/commons-15078307-preview.jpg</image:loc></image:image>
 <image:image><image:loc>https://blackline-cad.org/assets/plans-archive/v1/commons-151605723-preview.jpg</image:loc></image:image>
 <image:image><image:loc>https://blackline-cad.org/assets/plans-archive/v1/commons-151639724-preview.jpg</image:loc></image:image>
 <image:image><image:loc>https://blackline-cad.org/assets/plans-archive/v1/commons-151639728-preview.jpg</image:loc></image:image>
