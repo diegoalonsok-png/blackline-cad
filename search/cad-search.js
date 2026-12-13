@@ -5,14 +5,14 @@
 const fold=s=>String(s??"").normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().trim();
 const words=s=>fold(s).match(/[\p{L}\p{N}]+/gu)||[];
 const unique=xs=>[...new Set(xs)];
-const ignore=new Set(words("el la los las de del con para y en al por es son hace un una unos unas que como cual me puedes podes quiero necesito dame mostrar mostrame busca buscar busco descargar gratis libre archivo archivos dibujo dibujos arquitectura arquitectonico arquitectonica arquitectonicas cad cad2d3d blackline the an a or and for of with on in to please show find download free drawing drawings file files floor architectural architecture how do i can what is usando usar use using"));
+const ignore=new Set(words("el la los las de del con para ver visualizar ensename encontrar encontrame mostrarme pasame conseguir porfa buscame bajar muestrame podria podrias podes mostraras tendras haces fotos foto imagen imagenes fotografia fotografias images image photo photos picture pictures see looking im would like want need could you y en al por es son hace un una unos unas que como cual me puedes podes quiero necesito dame mostrar mostrame busca buscar busco descargar gratis libre archivo archivos dibujo dibujos arquitectura arquitectonico arquitectonica arquitectonicas cad cad2d3d blackline the an a or and for of with on in to please show find download free drawing drawings file files floor architectural architecture how do i can what is usando usar use using"));
 const groups=[
  "casa casas house houses vivienda viviendas residencial hogares home homes",
  "departamento departamentos apartamento apartamentos depto deptos apartment apartments flat",
  "monoambiente monoambientes studio", "planta plantas plano planos plan plans floorplan floorplans",
  "bloque bloques block blocks modelos modelo models model objeto objetos objects object",
  "comando comandos command commands atajo atajos shortcut shortcuts alias",
- "dormitorio dormitorios habitaciones habitacion hab habs cuarto cuartos dorm dorms bedroom bedrooms",
+ "dormitorio dormitorios habitaciones habitacion hab habs cuarto cuartos pieza piezas recamara recamaras alcoba alcobas dorm dorms bedroom bedrooms",
  "bano banos bathrooms bathroom bath baths","cocina cocinas kitchen kitchens",
  "estar living salon sala salas","comedor dining","oficina oficinas office offices",
  "escalera escaleras stair stairs staircase","biblioteca bibliotecas library libraries",
@@ -22,11 +22,11 @@ const groups=[
  "garaje garajes garage cochera cocheras parking","jardin garden","piscina pileta swimming pool",
  "pabellon pabellones pavilion pavilions", "roma rome","panteon pantheon","partenon parthenon",
  "renacimiento renaissance renacentista", "gotico gotica gothic","romano romana roman romanos",
- "puerta puertas door doors", "ventana ventanas ventanales ventanal window windows",
- "corrediza corredizas corredizo corredizos corredera correderas sliding",
+ "abertura aberturas carpinteria carpinterias opening openings", "puerta puertas door doors", "ventana ventanas ventanales ventanal window windows",
+ "corrediza corredizas corredizo corredizos corredera correderas deslizante deslizantes desliza deslizan deslice deslicen sliding slider",
  "doble dobles double", "vidrio vidriada vidriado glass glazed", "metal metalica metalico",
  "madera timber wood wooden","mobiliario muebles mueble furniture",
- "bidet bide bidets", "inodoro inodoros wc toilet toilets","lavatorio lavatorios lavabo lavabos basin basins",
+ "bidet bide bidets", "inodoro inodoros wc retrete retretes toilet toilets","lavatorio lavatorios lavabo lavabos basin basins",
  "ducha duchas shower showers","bacha bachas sink sinks","banera banadera baneras banaderas tub bathtub",
  "sanitario sanitarios artefactos fixtures","heladera heladeras refrigerator fridge","cama camas bed beds",
  "silla sillas chair chairs","mesa mesas table tables","redonda redondo circular round",
@@ -51,12 +51,12 @@ const categories={
  education:"escuela education school",religious:"religiosa",museum:"museo museum",temple:"templo",library:"biblioteca",
  construction:"constructivo",hospital:"hospital",commercial:"commercial comercial",industrial:"industrial",
  chairs:"silla mobiliario",tables:"mesa mobiliario",sofas:"sofa mobiliario",furniture:"mobiliario",bath:"sanitario bano",
- doors:"puerta",windows:"ventana",bed:"dormitorio mobiliario",lighting:"iluminacion lighting",land:"vegetacion paisajismo landscape",
+ doors:"puerta abertura",windows:"ventana abertura",bed:"dormitorio mobiliario",lighting:"iluminacion lighting",land:"vegetacion paisajismo landscape",
  vehicle:"auto",symbols:"simbolos symbols"
 };
 const views={floor:"planta",section:"corte",elevation:"fachada",detail:"detalle",sheet:"lamina sheet"};
 const numbers={un:1,una:1,uno:1,one:1,dos:2,two:2,tres:3,three:3,cuatro:4,four:4,cinco:5,five:5,seis:6,six:6};
-const countPattern=new RegExp("\\b("+Object.keys(numbers).join("|")+"|[0-9]{1,2})[ -]+(dormitorios?|habitacion(?:es)?|habs?|cuartos?|dorms?|bedrooms?|banos?|bath(?:room)?s?)\\b","g");
+const countPattern=new RegExp("\\b("+Object.keys(numbers).join("|")+"|[0-9]{1,2})[ -]+(dormitorios?|habitacion(?:es)?|habs?|cuartos?|piezas?|recamaras?|alcobas?|dorms?|bedrooms?|banos?|bath(?:room)?s?)\\b","g");
 const units="(?:m(?:ts?|etros?)?\\s*(?:2|cuadrados?)|sq\\.?\\s*m|sqm|square met(?:er|re)s?)";
 const rangePattern=new RegExp("\\b(?:entre |between )?(\\d+(?:\\.\\d+)?)\\s*(?:"+units+")?\\s*(?:-|a|y|to|and)\\s*(\\d+(?:\\.\\d+)?)\\s*"+units+"\\b");
 const areaPattern=new RegExp("\\b(?:(hasta|up to|menos de|under|desde|al menos|at least|mas de|over|exactamente|exactly)\\s+)?(\\d+(?:\\.\\d+)?)\\s*"+units+"\\b");
@@ -65,7 +65,7 @@ const trimArea=n=>Math.round(n*100)/100;
 const typeWords=new Set(words("casa departamento monoambiente templo biblioteca bano cocina dormitorio estar comedor oficina iglesia hospital escuela"));
 const controls=new Set(["bloque","planta","comando","2d","3d"]);
 const num=Number;
-const itemTerms=new Set(words("puerta ventana inodoro bidet ducha banera lavatorio bacha heladera cama silla mesa sofa mobiliario escritorio lampara arbol auto sanitario"));
+const itemTerms=new Set(words("abertura puerta ventana inodoro bidet ducha banera lavatorio bacha heladera cama silla mesa sofa mobiliario escritorio lampara arbol auto sanitario"));
 const actionTerms=new Set(words("recortar desfase girar escalar imprimir copiar exportar importar insertar crear borrar guardar abrir medir cota"));
 const hints={
  TRIM:"recortar linea cortar segmento", OFFSET:"linea paralela desplazar", DOORADD:"insertar colocar abrir puerta ventana muro",
@@ -74,9 +74,21 @@ const hints={
  ARQASSIST:"ia casa planta generar diseñar inteligencia artificial", BIM5D:"presupuesto computo costos", INSERT:"insertar bloque"
 };
 
+const areas={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,doscientos:200,trescientos:300};
+const areaWords=new RegExp("\\b("+Object.keys(areas).join("|")+")(?=\\s+(?:m2|mts2|metros?\\b))","g");
 function parse(query,scope="all"){
  let q=fold(query).replace(/(\d),(?=\d)/g,"$1.").replace(/floor\s*plans?\b/g,"planta").replace(/\ben forma de\b/g,"en");
  const f={scope,raw:q};
+ q=q.replace(/\b(?:que se (?:abren?|desplazan?) (?:al costado|lateralmente|horizontalmente)|que se (?:desliza[n]?|deslice[n]?)|that slide[s]? (?:sideways|horizontally))\b/g,"corrediza")
+    .replace(/\b(?:en|tipo) (?:forma de )?(ele|u|hache|te)\b/g,(_,letter)=>"en "+({ele:"l",hache:"h",te:"t",u:"u"})[letter])
+    .replace(/\b(?:en |de )?(?:dos dimensiones|two dimensions)\b/g,"2d")
+    .replace(/\b(?:en |de )?(?:tres dimensiones|three dimensions)\b/g,"3d")
+    .replace(areaWords,value=>String(areas[value]));
+ // A length by itself is not a surface. Only infer colloquial units for
+ // residential searches, never lot widths, heights or multi-axis dimensions.
+ if(/\b(casas?|viviendas?|deptos?|departamentos?|apartamentos?)\b/.test(q)&&
+    !/\b(frente|fondo|ancho|largo|altura|terreno|lote|por \d+|x)\b/.test(q))
+   q=q.replace(/\b(\d{2,4})\s*(metros?|mts?)\b(?!\s*(?:cuadrados?|2(?!\s+(?:dorm|hab|cuarto|bano|pieza))))/g,"$1 m2");
  if(!/\b(?:casa|vivienda|departamento|house|apartment|con|with)\b/.test(q))
    q=q.replace(/\b(?:un|una|one) (bano|bathroom|dormitorio|bedroom)\b/g,"$1");
  if(/\b(escala|scale)\b/.test(q))q=q.replace(/\b1\s*:\s*\d+\b/," ");

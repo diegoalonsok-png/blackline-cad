@@ -7,7 +7,7 @@ function clean(raw){try{const u=new URL(raw);if(!["https:","http:"].includes(u.p
 // Adapted from Vitruvius Digital Library's lexical correction approach.
 // Local vocabulary only, no network lookups or automatic resubmission.
 const fold=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
-const vocabulary=["planta","plantas","planos","casa","cocina","baños","bloque","bloques","ventana","ventanas","puerta","puertas","corrediza","dormitorio","inodoro","mobiliario","comandos","recortar","escalera","escaleras","ArqAssist","hormigón","Panteón","Palladio","Einstein","arquitectos","architecture","window","kitchen","bedroom","Leonardo","Vinci","Vitruvio","Vitruvius","Alberti","Cesariano","Giocondo","Barbaro","Sulpizio","Perrault","Krohn","Rose","Cicerón","Lucrecio","Arquímedes","arquitectura","arquitectónico","fotogrametría","habitaciones","dormitorios","cocinas","conversor","criptografía","cuántica","inteligencia","artificial","seguridad","privacidad"];
+const vocabulary=["planta","plantas","planos","casa","cocina","baños","bloque","bloques","ventana","ventanas","puerta","puertas","corrediza","dormitorio","inodoro","mobiliario","comandos","recortar","escalera","escaleras","ArqAssist","hormigón","Panteón","Palladio","Einstein","arquitecto","arquitecta","arquitectos","arquitectas","architecture","window","kitchen","bedroom","Leonardo","Vinci","Vitruvio","Vitruvius","Alberti","Cesariano","Giocondo","Barbaro","Sulpizio","Perrault","Krohn","Rose","Cicerón","Lucrecio","Arquímedes","arquitectura","arquitectónico","fotogrametría","habitaciones","dormitorios","cocinas","conversor","criptografía","cuántica","inteligencia","artificial","seguridad","privacidad"];
 function editDistance(a,b){let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(prev[j]+1,next[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=next}return prev[b.length]}
 function oneEdit(a,b){
  if(a.length===b.length){
@@ -19,7 +19,7 @@ function oneEdit(a,b){
 function correction(q){let changed=false;const out=q.replace(/[\p{L}]{5,}/gu,t=>{const k=fold(t);if(vocabulary.some(v=>fold(v)===k||fold(v)+"s"===k))return t;const ranked=vocabulary.map(v=>({v,k:fold(v)})).filter(v=>v.k[0]===k[0]&&Math.abs(v.k.length-k.length)<=1).map(v=>({...v,d:oneEdit(v.k,k)?1:2})).sort((a,b)=>a.d-b.d);if(ranked[0]?.d===1&&ranked[1]?.d!==1){changed=true;return ranked[0].v}return t});return changed?out:null}
 function showCorrection(q){
  const panel=$("correction");panel.replaceChildren();
- if(cadHits.length||$("quantumMode").checked)return;
+ if(cadHits.length||$("quantumMode").checked||reference||analysis?.constraints.active)return;
  const fix=correction(q);
  let value=fix,caption=T("¿Quisiste decir «")+fix+T("»?");
  if(!fix&&catalogue&&cadQuery?.formats.length===1&&/\b(?:dwg|dxf)\b/i.test(q)){
@@ -78,7 +78,7 @@ $("learn").onchange=()=>{if(!$("learn").checked){resetLearning();rows=rows.map((
 $("localOnly").onchange=()=>{erase();$("status").textContent=$("localOnly").checked?T("Índice local · sin transmisión de consultas"):T("Modo estándar");};
 $("quantumMode").onchange=()=>{erase();$("status").textContent=$("quantumMode").checked?T("Modo Quantum solicitado · sin degradación automática"):T("Modo estándar");};
 function erase(){
- window.VitruviaEntityResolver?.clearCache();clearCode();clearResults();resetLearning();
+ removeReference();window.VitruviaEntityResolver?.clearCache();clearCode();clearResults();resetLearning();
  $("form").reset();$("learn").checked=false;
  scope="all";updateScopes();
 }
@@ -105,7 +105,9 @@ async function encyclopediaSearch(q,language,signal,skip=false){
    image:image?.hostname==="upload.wikimedia.org"&&image.protocol==="https:"?image.href:null}];
  });
  const props={prop:"extracts|info|pageimages|pageprops",exintro:"1",explaintext:"1",exlimit:"8",inprop:"url",pithumbsize:"320",pilimit:"8"};
- const search=l=>request(l+".wikipedia.org",{...props,action:"query",generator:"search",gsrsearch:q,gsrlimit:"8"}).then(d=>parse(d,l));
+ const focus=typeof window!=="undefined"&&window.BlacklineMeaning?.analyze(q);
+ const topic=focus?.question||focus?.constraints?.active?focus.subject:q;
+ const search=l=>request(l+".wikipedia.org",{...props,action:"query",generator:"search",gsrsearch:topic,gsrlimit:"8"}).then(d=>parse(d,l));
  const lookup=l=>request(l+".wikipedia.org",{...props,action:"query",titles:q,redirects:"1"}).then(d=>parse(d,l,true));
  const resolve=async()=>{
   if(!simpleSubject(q))return [];
@@ -146,11 +148,12 @@ let scope="all",catalogue=null,cadHits=[],cadQuery=null,limit=0;
 const scopeName=k=>({plans:tr("Plans","Plantas"),blocks:tr("Blocks","Bloques"),commands:tr("Commands","Comandos")})[k];
 const localScope=()=>["plans","blocks","commands"].includes(scope);
 const examples={
- all:[["90 m² house, 2 bedrooms","Casa de 90 m², 2 dormitorios"],["Sliding door 3D","Puerta corrediza 3D"],["How to trim a line","Cómo recortar una línea"]],
+ images:[["Villa Savoye","Villa Savoye"],["Pantheon Rome","Panteón de Roma"],["Brutalist architecture","Arquitectura brutalista"]],
+ all:[["Who designed Villa Savoye?","¿Quién diseñó la Villa Savoye?"],["90 m² house, 2 bedrooms","Casa de 90 m², 2 dormitorios"],["Sliding door 3D","Puerta corrediza 3D"]],
  plans:[["3-bedroom house, 110 m²","Casa de 110 m², 3 dormitorios"],["Bathroom plan DXF","Planta de baño DXF"],["Pantheon floor plan","Planta del Panteón"]],
  blocks:[["Toilet DWG","Inodoro DWG"],["Sliding windows 3D","Ventanas corredizas 3D"],["Dining table 2D","Mesa de comedor 2D"]],
  commands:[["Offset","Desfase"],["Print to scale","Imprimir a escala"],["Import PDF","Importar PDF"]],
- web:[["Who designed Villa Savoye?","¿Quién diseñó la Villa Savoye?"],["Brutalist architecture","Arquitectura brutalista"]]
+ web:[["Who designed Villa Savoye and where is it located?","¿Quién proyectó la Villa Savoye y dónde está?"],["CAD vs BIM","Diferencias entre CAD y BIM"],["How does photosynthesis work?","¿Cómo funciona la fotosíntesis?"]]
 };
 function submitText(value){
  $("q").value=value;
@@ -162,8 +165,10 @@ function updateScopes(){
  for(const b of scopes){
    const k=b.dataset.scope;
    b.setAttribute("aria-pressed",String(k===scope));
-   b.disabled=(priv&&k==="web")||(quantum&&k!=="all");
+   b.disabled=(priv&&k==="web")||(quantum&&k!=="all")||!!(reference&&["commands","web"].includes(k));
  }
+ $("findByPhoto").hidden=!!reference||quantum;
+ $("attach").disabled=$("capture").disabled=quantum;
  $("examples").replaceChildren();
  for(const pair of examples[scope]){
    const b=el("button",tr(...pair));b.type="button";b.onclick=()=>submitText(b.textContent);
@@ -176,17 +181,21 @@ for(const b of scopes)b.onclick=()=>{
  const oldLocal=localScope();
  scope=next;updateScopes();
  // Changing from a local filter to All must not disclose a local query.
- if(oldLocal&&scope==="all"&&!$("localOnly").checked){
+ if(oldLocal&&!localScope()&&!$("localOnly").checked&&!reference){
    clearResults();
    $("q").focus();return;
  }
- if($("q").value.trim())$("form").requestSubmit();
+ if(reference||$("q").value.trim())$("form").requestSubmit();
  else {clearResults();$("q").focus()}
 };
 function clearResults(){
  epoch++;run?.abort();run=null;learnRun?.abort();learnRun=null;
  cadQuery=null;cadHits=[];limit=0;
  rows=[];report=null;answer=[];relatedItems=[];lastResearch=false;
+ submitted="";analysis=null;photos=[];pictureIndex=0;stopSummary();
+ if($("viewer").open)$("viewer").close();
+ $("picture").replaceChildren();$("photos").replaceChildren();$("photos").hidden=true;
+ $("followups").replaceChildren();
  for(const id of ["correction","results","research","catalogue","related","status"])$(id).replaceChildren();
  for(const id of ["related","catalogue","cancel","retry"])$(id).hidden=true;
  document.body.classList.remove("has-results");
@@ -194,8 +203,14 @@ function clearResults(){
 function cadLookup(q){
  if(!window.BlacklineCadSearch||!window.BlacklineCadData)return;
  catalogue??=window.BlacklineCadSearch.create(window.BlacklineCadData);
- const {rows:matches,p}=catalogue.search(q,scope);
- cadHits=matches;cadQuery=p;
+ const {rows:matches,p}=catalogue.search(q,scope==="images"?"all":scope);
+ cadHits=scope==="images"?matches.filter(r=>r.type!=="commands"&&r.item.image):matches;cadQuery=p;
+ if(reference){
+   const allowed=q?new Set(cadHits.map(r=>r.type+"/"+r.item.id)):null;
+   const distances=new Map(cadHits.map(r=>[r.type+"/"+r.item.id,r.delta]));
+   cadHits=window.BlacklineVisual.rank(reference.hash,window.BlacklineCadData,window.BlacklineVisualData,scope,allowed)
+     .slice(0,36).map(r=>({...r,delta:distances.get(r.type+"/"+r.item.id)}));
+ }
 }
 function preview(x){
  const frame=el("span");frame.className="cad-preview";
@@ -257,7 +272,7 @@ function renderCatalogue(){
  const head=el("div");head.className="cad-header";
  const kinds=new Set(cadHits.map(r=>r.type));
  const title=kinds.size===1?scopeName(cadHits[0].type):tr("CAD2D3D library","Biblioteca CAD2D3D");
- head.append(el("h2",title+" · "+cadHits.length));
+ head.append(el("h2",(reference?tr("Similar shapes","Formas similares"):title)+" · "+cadHits.length));
  const isPrivate=$("localOnly").checked;
  if(isPrivate)head.append(el("small",tr("Local index · private","Índice local · privado")));
  box.append(head);
@@ -284,7 +299,7 @@ function renderCatalogue(){
    first?.scrollIntoView({block:"nearest"});
  };
  box.append(grid,more);
- addBatch(limit||(localScope()||isPrivate?12:cadHits[0].type==="commands"?2:4));
+ addBatch(limit||(localScope()||isPrivate||reference?12:cadHits[0].type==="commands"?2:4));
 }
 function startRun(){
  clearResults();
@@ -299,6 +314,9 @@ function showCounts(){
  const count=cadHits.length+rows.filter(r=>r.local).length;
  const info=[];
  if(count)info.push("CAD2D3D · "+count);
+ if(photos.length)info.push(tr("Web images","Imágenes web")+" · "+photos.length);
+ if(analysis?.question&&sites.size&&!$("quantumMode").checked)info.push(tr("Semantic search","Búsqueda semántica"));
+ if(reference&&!count)info.push(tr("Try removing the text filter or changing collections.","Probá quitar el filtro de texto o cambiar la colección."));
  if(sites.size){
    const source=kind==="academic"?tr("Catalogs","Catálogos"):kind==="own-index"?tr("Site index","Índice de sitios"):"Web";
    info.push(source+" · "+rows.filter(r=>!r.local).length+" · "+sites.size+tr(" sites"," sitios"));
@@ -306,8 +324,8 @@ function showCounts(){
  if(stopped)info.push(tr("Search stopped","Búsqueda detenida"));
  else if(unavailable)info.push(tr("Web service unavailable","Servicio web no disponible"));
  else if(pending)info.push(tr("Searching the web…","Buscando en la web…"));
- else if(!count&&!sites.size)info.push(tr("No matches. Try fewer terms or change the filter.","Sin coincidencias. Probá con menos palabras o cambiá el filtro."));
- if(!pending&&(count||sites.size))info.push((ms/1000).toFixed(2)+" s");
+ else if(!count&&!sites.size&&!photos.length&&!reference)info.push(tr("No matches. Try fewer terms or change the filter.","Sin coincidencias. Probá con menos palabras o cambiá el filtro."));
+ if(!pending&&(count||sites.size||photos.length))info.push((ms/1000).toFixed(2)+" s");
  $("status").textContent=info.join(" · ");
  $("retry").hidden=!unavailable;
 }
@@ -343,6 +361,122 @@ async function relatedSearch(q,featured,signal){
  return (Array.isArray(data.items)?data.items:[]).filter(r=>clean(r.url)&&clean(r.image)&&["book","album"].includes(r.category)).slice(0,12);
 }
 
+let submitted="",analysis=null,photos=[],pictureIndex=0,reference=null,summaryRun=null;
+const meaning=window.BlacklineMeaning;
+const facet=k=>({
+ person:analysis?.credit?tr("Authorship","Autoría"):tr("Who","Quién"),
+ date:tr("Date","Fecha"),place:tr("Location","Ubicación"),compare:tr("Comparison","Comparación"),
+ capital:tr("Capital","Capital"),use:tr("Uses","Usos"),how:tr("Explanation","Explicación"),definition:tr("Definition","Definición")
+})[k];
+function openPicture(i){
+ if(!photos.length)return;
+ pictureIndex=(i+photos.length)%photos.length;
+ const r=photos[pictureIndex],img=el("img"),caption=el("figcaption");
+ caption.id="pictureCaption";
+ img.alt=r.title;img.referrerPolicy="no-referrer";img.src=r.image;
+ caption.append(el("strong",r.title),el("small",[r.credit,r.license].filter(Boolean).join(" · ")),
+   link(r.url,tr("Original, credits and license ↗","Original, créditos y licencia ↗")));
+ $("picture").replaceChildren(img,caption);
+ $("pictureNumber").textContent=(pictureIndex+1)+" / "+photos.length;
+ $("prevPicture").disabled=$("nextPicture").disabled=photos.length<2;
+ if(!$("viewer").open)$("viewer").showModal();
+}
+$("prevPicture").onclick=()=>openPicture(pictureIndex-1);
+$("nextPicture").onclick=()=>openPicture(pictureIndex+1);
+$("closePicture").onclick=()=>$("viewer").close();
+$("viewer").addEventListener("keydown",e=>{
+ if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();openPicture(pictureIndex+(e.key==="ArrowLeft"?-1:1))}
+});
+function renderPhotos(){
+ const panel=$("photos");panel.replaceChildren();panel.hidden=!photos.length;
+ if(!photos.length)return;
+ const grid=el("div");grid.className="image-grid";
+ panel.append(el("h2",tr("Web images","Imágenes de Internet")+" · "+photos.length),grid);
+ for(const [i,r] of photos.entries()){
+   const card=el("article"),btn=el("button"),img=el("img");
+   btn.type="button";btn.onclick=()=>openPicture(i);
+   img.alt="";img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";
+   img.onerror=()=>{img.remove();btn.append(el("small",tr("Open source","Ver fuente")))};
+   img.src=r.image;
+   btn.append(img,el("span",r.title));
+   card.append(btn,link(r.url,[r.credit||"Wikimedia Commons",r.license].join(" · ")+" ↗"));
+   grid.append(card);
+ }
+ if($("viewer").open)openPicture(pictureIndex);
+}
+function stopSummary(){
+ summaryRun?.abort();summaryRun=null;
+ $("localSummary").replaceChildren();
+}
+async function offerSummary(ordered,ticket){
+ const api=window.BlacklineSummary,locale=lang;
+ if(!api||$("localOnly").checked||$("quantumMode").checked||!analysis||scope==="images"||reference)return;
+ const docs=ordered.filter(r=>r.kind==="web"&&r.content?.length>=55&&reliableExcerpt({text:r.content,url:r.url},ordered)).slice(0,6);
+ if(!docs.length||!await api.available(locale)||ticket!==epoch||locale!==lang||$("summarize"))return;
+ const button=el("button",tr("Summarize with on-device AI","Resumir con IA local"));
+ button.id="summarize";button.type="button";$("followups").append(button);
+ button.onclick=async()=>{
+   if(summaryRun||ticket!==epoch||locale!==lang)return;
+   const ctrl=new AbortController(),panel=$("localSummary");summaryRun=ctrl;
+   const timer=setTimeout(()=>ctrl.abort(),18000);
+   button.disabled=true;
+   const cancel=el("button",tr("Stop","Detener"));cancel.type="button";cancel.onclick=()=>ctrl.abort();
+   panel.replaceChildren(el("small",tr("Summarizing on this device…","Resumiendo en este dispositivo…")),cancel);
+   try{
+     const claims=await api.summarize(submitted,locale,docs,ctrl.signal);
+     if(ticket!==epoch||summaryRun!==ctrl||ctrl.signal.aborted)return;
+     if(!claims.length)throw Error("evidence");
+     panel.replaceChildren(el("h2",tr("AI summary","Resumen con IA")));
+     for(const claim of claims){
+       const p=el("p",claim.text+" "),details=el("details");
+       p.append(link(claim.url,"["+ (ordered.findIndex(x=>x.url===claim.url)+1)+"] "+new URL(claim.url).hostname));
+       details.append(el("summary",tr("Supporting excerpt","Fragmento de respaldo")),el("blockquote",claim.quote));
+       panel.append(p,details);
+     }
+     panel.append(el("small",tr("Generated on this device. Check details against the sources.","Generado en este dispositivo. Verificá los datos en las fuentes.")));
+   }catch{
+     if(ticket===epoch&&summaryRun===ctrl)panel.replaceChildren(el("small",tr("No supported summary. See the sources.","No se pudo respaldar el resumen. Consultá las fuentes.")));
+   }finally{
+     clearTimeout(timer);
+     if(summaryRun===ctrl){summaryRun=null;button.disabled=false;if(ctrl.signal.aborted)panel.replaceChildren()}
+   }
+ };
+}
+function refinements(ordered){
+ const wrap=$("followups");wrap.replaceChildren();
+ if(!analysis||!ordered.some(r=>r.kind==="web")||$("localOnly").checked||$("quantumMode").checked||scope==="images"||reference)return;
+ const {subject,intents,credit}=analysis;
+ if(subject.length>90||!subject.trim())return;
+ const add=(label,q,type="web")=>{
+   if(fold(submitted)===fold(q)&&scope===type)return;
+   const b=el("button",label);b.type="button";b.title=q;
+   b.onclick=()=>{scope=type;updateScopes();submitText(q)};wrap.append(b);
+ };
+ if(intents.length&&fold(subject)!==fold(submitted))add(subject,subject);
+ const building=credit||/\b(?:villa|museo|edificio|templo|puente|casa|palacio|iglesia|catedral|museum|temple|bridge|palace|cathedral|panteon|pantheon)\b/.test(fold(subject));
+ if(building){
+   if(!intents.includes("place"))add(tr("Location","Ubicación"),tr("Where is ","¿Dónde está ")+subject+"?");
+   if(!intents.includes("date"))add(tr("When was it built?","¿Cuándo se construyó?"),tr("When was "+subject+" built?","¿Cuándo se construyó "+subject+"?"));
+   add(tr("Floor plans","Plantas"),tr(subject+" floor plans","Planos de "+subject),"all");
+ }else if(!intents.includes("definition")&&!intents.includes("person")&&!analysis.compare){
+   add(tr("Definition","Definición"),tr("What is ","¿Qué es ")+subject+"?");
+ }
+ add(tr("Images","Imágenes"),subject,"images");
+ if(!report?.pending&&!report?.stopped)void offerSummary(ordered,epoch);
+}
+function continueTopic(q){
+ if(!analysis||!submitted||!["web","all"].includes(scope)||!rows.some(r=>r.kind==="web"))return q;
+ const t=fold(q).replace(/[¿?!.]/g,"").trim(),s=analysis.subject;
+ if(/^(?:y )?donde (?:esta|queda|se encuentra|esta ubicad[ao])$/.test(t))return "¿Dónde está "+s+"?";
+ if(/^(?:y )?cuando (?:se construyo|fue construid[ao])$/.test(t))return "¿Cuándo se construyó "+s+"?";
+ if(/^(?:y )?quien (?:lo |la )?(?:diseno|proyecto)$/.test(t))return "¿Quién diseñó "+s+"?";
+ if(/^(?:y )?para que sirve$/.test(t))return "¿Para qué sirve "+s+"?";
+ if(/^(?:and )?where is it(?: located)?$/.test(t))return "Where is "+s+"?";
+ if(/^(?:and )?when was it built$/.test(t))return "When was "+s+" built?";
+ if(/^(?:and )?who designed it$/.test(t))return "Who designed "+s+"?";
+ return q;
+}
+
 function render(research){
  lastResearch=research;
  const results=$("results"),summary=$("research");
@@ -351,19 +485,30 @@ function render(research){
   .sort((a,b)=>b.s-a.s).map(x=>x.r);
  const featured=ordered.find(r=>r.entity&&r.content);
  renderRelated(ordered,featured);
+ refinements(ordered);
  if(featured){
   const card=el("article");card.className="entity-result";
   if(featured.image){const img=el("img");img.src=featured.image;img.alt=featured.title;img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();card.append(img)}
   const details=el("div");details.append(el("small",featured.source),el("h2",featured.title));if(featured.description)details.append(el("p",featured.description));details.append(el("p",featured.content),link(featured.url,tr("Read source and image attribution","Leer fuente y atribución de imagen")));card.append(details);summary.append(card);
- }else if(research&&answer.some(item=>reliableExcerpt(item,ordered))){
-  summary.append(el("h2",tr("Answer from sources","Respuesta de las fuentes")));
-  for(const item of answer.filter(item=>reliableExcerpt(item,ordered))){
-   const i=ordered.findIndex(r=>r.url===item.url);if(i<0)continue;
-   const p=el("p",item.text+" ");
-   p.append(link(item.url,"["+(i+1)+"] "+new URL(item.url).hostname.replace(/^www\./,"")));
-   summary.append(p);
+ }else if(research||analysis?.question){
+  const supported=item=>ordered.some(r=>r.kind==="web"&&r.url===item.url&&r.content.includes(item.text))&&reliableExcerpt(item,ordered);
+  const extracts=answer.filter(supported);
+  const parts=analysis?.question?meaning.passages(analysis,ordered).filter(supported):[];
+  const multi=analysis?.intents.length>1||analysis?.compare;
+  const selected=multi||!extracts.length?parts:extracts;
+  if(selected.length){
+   summary.append(el("h2",tr("Answer from sources","Respuesta con fuentes")));
+   for(const item of selected){
+     const i=ordered.findIndex(r=>r.url===item.url);
+     const p=el("p",item.text+" ");
+     if(multi&&item.covers)p.setAttribute("data-facet",item.covers.map(facet).join(" · "));
+     p.append(link(item.url,"["+(i+1)+"] "+new URL(item.url).hostname.replace(/^www\./,"")));
+     summary.append(p);
+   }
+   const missing=multi?analysis.intents.filter(k=>!parts.some(p=>p.covers.includes(k))):[];
+   if(missing.length&&!report?.pending)summary.append(el("small",tr("No clear evidence for ","Falta evidencia sobre ")+missing.map(facet).join(", ")+". "));
+   summary.append(el("small",tr("Selected excerpts. Open each source for context.","Fragmentos seleccionados. Abrí cada fuente para leer el contexto.")));
   }
-  summary.append(el("small",tr("Selected excerpts. Open each source for context.","Fragmentos seleccionados. Abrí cada fuente para leer el contexto.")));
  }
  const cards=document.createDocumentFragment();
  if(ordered.length&&cadHits.length){
@@ -390,26 +535,26 @@ $("cancel").onclick=()=>{
 $("retry").onclick=()=>{if($("q").value.trim())$("form").requestSubmit();else $("q").focus()};
 $("form").addEventListener("submit",async e=>{
  e.preventDefault();
- const q=$("q").value.trim();if(!q){clearResults();$("q").focus();return}
+ const q=continueTopic($("q").value.trim());if(!q&&!reference){clearResults();$("q").focus();return}
  const started=performance.now();
  startRun();
+ imageEpoch++;submitted=q;$("q").value=q;analysis=meaning?.analyze(q);
  const ticket=epoch;
  const ctrl=new AbortController();run=ctrl;
  const timer=setTimeout(()=>ctrl.abort(),6800);
  const quantum=$("quantumMode").checked;
- const local=quantum||scope!=="all"?[]:localSearch(q).map(r=>({...r,local:true}));
+ const local=quantum||reference||scope!=="all"?[]:localSearch(q).map(r=>({...r,local:true}));
  let direct=[],remote=[],serverOK=false,directOK=false;
  const paint=(pending=false)=>{
    if(ticket!==epoch)return;
    const featured=direct.filter(r=>r.entity);
    rows=mergeResults(local,featured,remote,direct);
-   render(answer.length>0||featured.length>0);
    report={scope:rows.some(r=>!r.local&&(r.kind==="web"||!r.kind))?"web":remote.some(r=>r.kind==="academic")?"academic":"own-index",
      ms:performance.now()-started,pending,unavailable:!pending&&!serverOK&&!quantum};
-   showCounts();
+   render(answer.length>0||featured.length>0);showCounts();
  };
  try{
-  if(!quantum&&scope!=="web"){
+  if(!quantum&&scope!=="web"&&(!analysis?.constraints.active||localScope()||reference)){
    try{cadLookup(q);renderCatalogue()}catch{cadHits=[];$("catalogue").hidden=true}
   }
   showCorrection(q);
@@ -418,12 +563,22 @@ $("form").addEventListener("submit",async e=>{
    if(!catalogue)$("status").textContent=tr("CAD catalogue unavailable. Reload the page.","Catálogo CAD no disponible. Volvé a cargar la página.");
    return;
   }
-  if(!quantum&&localScope()){
+  if(reference||!quantum&&localScope()){
    serverOK=true;paint();
    if(!catalogue)$("status").textContent=tr("CAD catalogue unavailable. Reload the page.","Catálogo CAD no disponible. Volvé a cargar la página.");
    return;
   }
-  const drawingSearch=(cadQuery?.catalogue&&cadHits.length>0)||cadHits[0]?.type==="commands";
+  if(!quantum&&analysis&&(scope==="images"||scope==="all"&&analysis?.images&&!analysis.constraints.active)){
+   paint(true);
+   try{
+     const hits=await window.BlacklineImages.search(analysis,ctrl.signal);
+     if(ticket!==epoch)return;
+     if(ctrl.signal.aborted)throw Error("timeout");
+     photos=hits;serverOK=true;renderPhotos();
+   }catch{if(ticket!==epoch)return}
+   paint();return;
+  }
+  const drawingSearch=(analysis?.constraints.sites.length&&!analysis.constraints.sites.some(s=>s.endsWith("wikipedia.org")))||analysis?.constraints.formats.length||(cadQuery?.catalogue&&cadHits.length>0)||cadHits[0]?.type==="commands";
   const language=/[¿ñ]|\b(planta|casa|quien|como|donde|que|cuando|del|las|los|con|arquitectura|bloques|comando)\b/.test(fold(q))?"es":lang;
   paint(true);
   const webJob=(async()=>{
@@ -439,19 +594,19 @@ $("form").addEventListener("submit",async e=>{
     return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind,
       ...($("learn").checked&&validVector(r.features)?{features:r.features}:{})}]:[];
    });
-   answer=(Array.isArray(data.answer)?data.answer:[]).flatMap(a=>{const u=clean(a?.url);return u&&typeof a.text==="string"&&remote.some(r=>r.url===u.href&&r.content.includes(a.text))?[{url:u.href,text:a.text}]:[]}).slice(0,2);
+   answer=(Array.isArray(data.answer)?data.answer:[]).flatMap(a=>{const u=clean(a?.url);return u&&typeof a.text==="string"&&remote.some(r=>r.url===u.href&&r.content.includes(a.text))?[{url:u.href,text:a.text}]:[]}).slice(0,3);
    serverOK=true;paint(true);
   })();
   const wikiJob=quantum?Promise.resolve():encyclopediaSearch(q,language,ctrl.signal,drawingSearch).then(results=>{
    if(ticket!==epoch||ctrl.signal.aborted)return;
-   directOK=true;direct=results;paint(true);
+   directOK=true;direct=results.filter(r=>!analysis||meaning.accepts(analysis.constraints,r));paint(true);
   });
   await Promise.allSettled([webJob,wikiJob]);
   if(ticket!==epoch)return;
   $("cancel").hidden=true;
   if(quantum&&!serverOK)throw Error("protected");
   paint();
-  if(!quantum&&!drawingSearch&&directOK&&!ctrl.signal.aborted&&rows.some(r=>!r.local)&&simpleSubject(q)){
+  if(!quantum&&!analysis?.constraints.active&&!drawingSearch&&directOK&&!ctrl.signal.aborted&&rows.some(r=>!r.local)&&simpleSubject(q)){
    const featured=rows.find(r=>r.entity);
    try{
      const items=await relatedSearch(q,featured,ctrl.signal);
@@ -479,7 +634,7 @@ function setLanguage(next){
  for(const x of localized){const n=x.node;if(x.text!==null)n.textContent=lang==="es"?n.dataset.es:x.text;
  for(const [key,attr] of [["aria","aria-label"],["placeholder","placeholder"],["title","title"]]){const v=n.dataset["es"+key[0].toUpperCase()+key.slice(1)];if(v!==undefined)n.setAttribute(attr,lang==="es"?v:x[key]);}}
  $("lang").setAttribute("aria-label",lang==="en"?"Switch language to Spanish":"Cambiar idioma a inglés");$("lang").textContent=lang==="en"?"EN / ES":"ES / EN";
- updateScopes();if(cadHits.length)renderCatalogue();if(rows.length)render(lastResearch);if(report)showCounts();
+ updateScopes();if(cadHits.length)renderCatalogue();if(old!==lang)stopSummary();if(photos.length)renderPhotos();if(rows.length)render(lastResearch);if(report)showCounts();
  if($("correction").childElementCount)showCorrection($("q").value);
  let status=$("status").textContent;
  if(old!==lang){const entries=Object.entries(translations).map(([es,en])=>old==="es"?[es,en]:[en,es]).sort((a,b)=>b[0].length-a[0].length);const exact=entries.find(([a])=>status===a);if(exact)status=exact[1];else if(/^\d+ /.test(status)){for(const [a,b] of entries)if(status.includes(a))status=status.replace(a,b)}$("status").textContent=status;}
@@ -499,7 +654,37 @@ codeEditor.addEventListener("input",()=>$("codeStatus").textContent="");
 let speech=null,imageEpoch=0;
 
 $("mic").onclick=()=>{if(speech){speech.stop();return;}const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){$("inputStatus").textContent=tr("Voice recognition is unavailable in this browser.","Reconocimiento de voz no disponible en este navegador.");return;}if($("localOnly").checked){$("inputStatus").textContent=tr("Voice disabled in local-only mode: browser speech may use a remote service.","Voz desactivada en modo local: el navegador puede usar un servicio remoto.");return;}speech=new R();speech.lang=lang==="es"?"es-AR":"en-US";speech.onresult=e=>{$("q").value=e.results[0][0].transcript;};speech.onerror=()=>{$("inputStatus").textContent=tr("Microphone unavailable or permission denied.","Micrófono no disponible o permiso denegado.");};speech.onend=()=>{speech=null;$("mic").setAttribute("aria-pressed","false");};try{speech.start();$("mic").setAttribute("aria-pressed","true");}catch{speech=null;}};
-async function inspectImage(file){const token=++imageEpoch;if(!file||!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>15000000){$("inputStatus").textContent=tr("Choose a PNG, JPEG, WebP or GIF up to 15 MB.","Elegí una imagen PNG, JPEG, WebP o GIF de hasta 15 MB.");return;}try{const bitmap=await createImageBitmap(file);if(token!==imageEpoch){bitmap.close();return;}const w=bitmap.width,h=bitmap.height,c=document.createElement("canvas");c.width=32;c.height=32;const ctx=c.getContext("2d");ctx.drawImage(bitmap,0,0,32,32);bitmap.close();const d=ctx.getImageData(0,0,32,32).data;let sum=0;for(let i=0;i<d.length;i+=4)sum+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];const brightness=Math.round(sum/1024/255*100);$("inputStatus").textContent=tr("Local image analysis: ","Análisis local de imagen: ")+w+" × "+h+" px · "+tr("brightness ","luminosidad ")+brightness+"% · "+tr("No semantic recognition or upload.","Sin reconocimiento semántico ni subida.");}catch{if(token===imageEpoch)$("inputStatus").textContent=tr("Image could not be decoded.","No se pudo leer la imagen.");}}
+function removeReference(){
+ imageEpoch++;reference=null;
+ $("reference").hidden=true;$("referencePreview").replaceChildren();
+ $("inputStatus").textContent="";updateScopes();
+}
+async function inspectImage(file){
+ if(!file)return;
+ removeReference();clearResults();
+ const token=imageEpoch;
+ $("inputStatus").textContent=tr("Comparing shapes…","Comparando formas…");
+ try{
+   const result=await window.BlacklineReference.inspect(file);
+   if(token!==imageEpoch)return;
+   reference=result;
+   $("referencePreview").append(result.canvas);$("reference").hidden=false;
+   $("inputStatus").textContent="";
+   if(!["blocks","plans"].includes(scope))scope="images";
+   $("q").value="";updateScopes();$("form").requestSubmit();
+ }catch(error){
+   if(token===imageEpoch)$("inputStatus").textContent=window.BlacklineReference.message(error,lang==="es");
+ }
+}
+$("findByPhoto").onclick=()=>$("imageFile").click();
+$("removePhoto").onclick=()=>{removeReference();clearResults();$("q").focus()};
+$("form").addEventListener("dragover",e=>{if(e.dataTransfer?.types.includes("Files"))e.preventDefault()});
+$("form").addEventListener("drop",e=>{
+ if(e.dataTransfer?.files?.length){e.preventDefault();inspectImage(e.dataTransfer.files[0])}
+});
+$("q").addEventListener("paste",e=>{
+ const file=e.clipboardData?.files?.[0];if(file?.type.startsWith("image/")){e.preventDefault();inspectImage(file)}
+});
 $("attach").onclick=()=>$("imageFile").click();$("imageFile").onchange=e=>{inspectImage(e.target.files[0]);e.target.value="";};$("capture").onclick=()=>$("cameraFile").click();$("cameraFile").onchange=e=>{inspectImage(e.target.files[0]);e.target.value="";};
 $("erase").addEventListener("click",()=>{imageEpoch++;speech?.abort();$("inputStatus").textContent="";});$("localOnly").addEventListener("change",()=>{speech?.abort();imageEpoch++;$("inputStatus").textContent="";});window.addEventListener("pagehide",()=>{speech?.abort();imageEpoch++;});
 
