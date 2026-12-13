@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const src=fs.readFileSync('convert/cad-transfer.js','utf8'),app=fs.readFileSync('convert/app.js','utf8'),html=fs.readFileSync('convert/index.html','utf8'),cad=fs.readFileSync('index.html','utf8'),lab=fs.readFileSync('cad3d-lab.js','utf8');
-const bridge=cad.match(/<script id="blackline-convert-transfer">([\s\S]*?)<\/script>/)[1];
+const bridge=cad.match(/\/\/ Blackline Convert transfer: inside CAD runtime scope, never inside print HTML\.\s*([\s\S]*?\n\}\)\(\);)\n\}\)\(\);\n<\/script>/)[1];
 const classify=new Function('const MAX=100*1024*1024;'+src.slice(src.indexOf('async function classify('),src.indexOf('if(ch)ch.onmessage'))+';return classify')();
 test('native CAD files are distinguished from ordinary JSON',async()=>{
  const blob=x=>new Blob([x]);
