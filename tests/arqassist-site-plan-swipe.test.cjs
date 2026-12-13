@@ -48,3 +48,17 @@ test('ArqAssist sources and plan filters occupy one independently scrollable row
  events.keydown({target:{},key:'ArrowRight',preventDefault:()=>{},stopPropagation:()=>{}});
  assert.equal(strip.scrollLeft,290);
 });
+
+test('site catalogue search includes graphic H-shaped houses and architectural references',()=>{
+ const match=new Function("const ucNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').trim();const houseAreaMatch=(x,a)=>!a||Number.isFinite(x.area)&&Math.abs(x.area-a)<=Math.max(5,a*.08);"+part(' function sitePlanMatches(',' function openSitePlans(')+';return sitePlanMatches')();
+ const h={category:'house',searchText:'Vivienda en H con garaje doble y patio H-shaped house',area:90};
+ const l={category:'house',searchText:'Casa en L',area:90};
+ assert.equal(match(h,'casas en forma de H',null),true);
+ assert.equal(match(h,'H-shaped houses',null),true);
+ assert.equal(match(l,'casas en forma de H',null),false);
+ assert.equal(match(h,'casa de 90 m²',90),true);
+ assert.equal(match(h,'casa de 150 m²',150),false);
+ assert.equal(match({category:'museum',searchText:'Museo de arte'},'plantas de museos',null),true);
+ assert.equal(match({category:'religious',searchText:'Catedral'},'plantas de arquitectura',null),true);
+ assert.match(src,/function openHouses\(term='Casas',editableOnly=false\)\{if\(!editableOnly\)return openSitePlans\(term\)/);
+});
