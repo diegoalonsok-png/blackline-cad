@@ -10670,60 +10670,7 @@ function cadPrintToPrinter(){
   const frame=document.createElement('iframe');frame.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.append(frame);
   const doc=frame.contentDocument;
   doc.open();doc.write(`<!doctype html><html><head><title>${escapeHTML(state.file)}</title><style>@page{size:${o.w}mm ${o.h}mm;margin:0}html,body{margin:0;padding:0;background:#fff}svg{display:block;width:${o.w}mm;height:${o.h}mm}</style></head><body>${svg}
-<script id="blackline-convert-transfer">
-(function(){
-'use strict';
-const MIME='application/x-blackline-convert-file',MAX=100*1024*1024;
-if(typeof BroadcastChannel!=='function')return;
-const ch=new BroadcastChannel('blackline-convert-file-v1'),pending=new Map();
-const validId=id=>typeof id==='string'&&/^[-a-z0-9]{20,80}$/i.test(id);
-const request=id=>new Promise((resolve,reject)=>{
- if(!validId(id))return reject(Error('Identificador inválido'));
- const key=crypto.randomUUID(),timer=setTimeout(()=>{pending.delete(key);reject(Error('El archivo ya no está disponible. Dejá abierta la pestaña de Convert e intentá de nuevo.'));},20000);
- pending.set(key,{id,done:p=>{clearTimeout(timer);pending.delete(key);resolve(p);}});ch.postMessage({type:'request',id,request:key});
-});
-ch.onmessage=e=>{const m=e.data,p=pending.get(m?.request);if(m?.type==='file'&&p&&m.id===p.id&&m.blob instanceof Blob&&m.blob.size>0&&m.blob.size<=MAX&&typeof m.name==='string'&&m.name.length<=255&&['2d','3d'].includes(m.dim))p.done(m);};
-async function open3D(){
- if(!window.BlacklineCAD3D?.openProjectFile){window.BlacklineCAD3DLoad?.();for(let i=0;i<200&&!window.BlacklineCAD3D?.openProjectFile;i++)await new Promise(r=>setTimeout(r,100));}
- if(!window.BlacklineCAD3D?.openProjectFile)throw Error('Motor CAD3D no disponible');
-}
-let busy=false;
-async function receive(id,point){
- if(busy)return;busy=true;
- try{
-  toast('Recibiendo archivo desde Blackline Convert…');
-  const p=await request(id),name=p.name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_'),ext=name.split('.').at(-1).toLowerCase();
-  if(!['dwg','dxf','json','cadjson','json3d','3djson'].includes(ext))throw Error('Formato no admitido');
-  const isJson=['json','cadjson','json3d','3djson'].includes(ext);
-  let data;if(isJson)data=JSON.parse(await p.blob.text());
-  if(p.dim==='3d'){
-   if(!isJson||data?.format!=='BLACKLINE-CAD3D-1'||!Array.isArray(data.records))throw Error('Proyecto 3D inválido');
-   if(point&&!window.confirm('¿Abrir este proyecto 3D? Reemplaza el modelo 3D actual. Guardá tu trabajo antes.'))return;
-   await open3D();const ok=await window.BlacklineCAD3D.openProjectFile(new File([p.blob],name.replace(/\.[^.]+$/,'.3djson'),{type:'application/json'}));
-   if(!ok)throw Error('No se pudo abrir el proyecto 3D');return;
-  }
-  if(isJson&&(!Array.isArray(data?.entities)||!Array.isArray(data?.layers)))throw Error('Proyecto CAD2D inválido');
-  if(!isJson&&!['dwg','dxf'].includes(ext))throw Error('Formato CAD2D inválido');
-  if(window.BlacklineCAD3D?.enabled)window.BlacklineCAD3D.close();
-  const f=new File([p.blob],isJson?name.replace(/\.[^.]+$/,'.cadjson'):name,{type:p.blob.type});
-  if(point&&!isJson){
-   const r=canvas.getBoundingClientRect();if(point.clientX<r.left||point.clientX>r.right||point.clientY<r.top||point.clientY>r.bottom)throw Error('Soltá el archivo sobre el área de dibujo');
-   const raw=world(P(point.clientX-r.left,point.clientY-r.top)),base=(typeof snapPoint==='function'?snapPoint(raw):null)||raw;
-   const text=ext==='dwg'?await convertDWGAutomatically(f,{textOnly:true}):await cadDxfDecode(await f.arrayBuffer());
-   if(typeof text!=='string'||!/\bSECTION\b/.test(text))throw Error('No se pudo leer la geometría CAD');
-   await cadInsertDxfPlan(null,name,{base,text});return;
-  }
-  if(point&&state.entities.length&&!window.confirm('¿Abrir este proyecto 2D? Reemplaza el dibujo actual. Guardá tu trabajo antes.'))return;
-  await loadDrawingFile(f);
- }catch(e){toast(String(e?.message||e));}finally{busy=false;}
-}
-const carries=e=>Array.from(e.dataTransfer?.types||[]).includes(MIME);
-document.addEventListener('dragover',e=>{if(carries(e)){e.preventDefault();e.dataTransfer.dropEffect='copy';}},true);
-document.addEventListener('drop',e=>{if(!carries(e))return;e.preventDefault();e.stopImmediatePropagation();try{const m=JSON.parse(e.dataTransfer.getData(MIME));if(validId(m.id))receive(m.id,{clientX:e.clientX,clientY:e.clientY});}catch{}},true);
-const q=new URLSearchParams(location.search),id=q.get('convertFile');
-if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pathname+(q.size?'?'+q.toString():'')+location.hash);const go=()=>receive(id,null);if(document.readyState==='complete')go();else addEventListener('load',go,{once:true});}
-})();
-</script>
+
 </body></html>`);doc.close();
   setTimeout(()=>{frame.contentWindow.focus();frame.contentWindow.print();setTimeout(()=>frame.remove(),60000)},250);
   log('PLOT · print dialog');
@@ -13913,6 +13860,59 @@ window.BlacklineCAD3DBridge=Object.freeze({
  decodeDXF: async file=>cadDxfDecode(await file.arrayBuffer()),
  parseDXF: (text,name)=>importDXF(text,name,{parseOnly:true,explodeInserts:true})
 });
+// Blackline Convert transfer: inside CAD runtime scope, never inside print HTML.
+(function(){
+'use strict';
+const MIME='application/x-blackline-convert-file',MAX=100*1024*1024;
+if(typeof BroadcastChannel!=='function')return;
+const ch=new BroadcastChannel('blackline-convert-file-v1'),pending=new Map();
+const validId=id=>typeof id==='string'&&/^[-a-z0-9]{20,80}$/i.test(id);
+const request=id=>new Promise((resolve,reject)=>{
+ if(!validId(id))return reject(Error('Identificador inválido'));
+ const key=crypto.randomUUID(),timer=setTimeout(()=>{pending.delete(key);reject(Error('El archivo ya no está disponible. Dejá abierta la pestaña de Convert e intentá de nuevo.'));},20000);
+ pending.set(key,{id,done:p=>{clearTimeout(timer);pending.delete(key);resolve(p);}});ch.postMessage({type:'request',id,request:key});
+});
+ch.onmessage=e=>{const m=e.data,p=pending.get(m?.request);if(m?.type==='file'&&p&&m.id===p.id&&m.blob instanceof Blob&&m.blob.size>0&&m.blob.size<=MAX&&typeof m.name==='string'&&m.name.length<=255&&['2d','3d'].includes(m.dim))p.done(m);};
+async function open3D(){
+ if(!window.BlacklineCAD3D?.openProjectFile){window.BlacklineCAD3DLoad?.();for(let i=0;i<200&&!window.BlacklineCAD3D?.openProjectFile;i++)await new Promise(r=>setTimeout(r,100));}
+ if(!window.BlacklineCAD3D?.openProjectFile)throw Error('Motor CAD3D no disponible');
+}
+let busy=false;
+async function receive(id,point){
+ if(busy)return;busy=true;
+ try{
+  toast('Recibiendo archivo desde Blackline Convert…');
+  const p=await request(id),name=p.name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_'),ext=name.split('.').at(-1).toLowerCase();
+  if(!['dwg','dxf','json','cadjson','json3d','3djson'].includes(ext))throw Error('Formato no admitido');
+  const isJson=['json','cadjson','json3d','3djson'].includes(ext);
+  let data;if(isJson)data=JSON.parse(await p.blob.text());
+  if(p.dim==='3d'){
+   if(!isJson||data?.format!=='BLACKLINE-CAD3D-1'||!Array.isArray(data.records))throw Error('Proyecto 3D inválido');
+   if(point&&!window.confirm('¿Abrir este proyecto 3D? Reemplaza el modelo 3D actual. Guardá tu trabajo antes.'))return;
+   await open3D();const ok=await window.BlacklineCAD3D.openProjectFile(new File([p.blob],name.replace(/\.[^.]+$/,'.3djson'),{type:'application/json'}));
+   if(!ok)throw Error('No se pudo abrir el proyecto 3D');return;
+  }
+  if(isJson&&(!Array.isArray(data?.entities)||!Array.isArray(data?.layers)))throw Error('Proyecto CAD2D inválido');
+  if(!isJson&&!['dwg','dxf'].includes(ext))throw Error('Formato CAD2D inválido');
+  if(window.BlacklineCAD3D?.enabled)window.BlacklineCAD3D.close();
+  const f=new File([p.blob],isJson?name.replace(/\.[^.]+$/,'.cadjson'):name,{type:p.blob.type});
+  if(point&&!isJson){
+   const r=canvas.getBoundingClientRect();if(point.clientX<r.left||point.clientX>r.right||point.clientY<r.top||point.clientY>r.bottom)throw Error('Soltá el archivo sobre el área de dibujo');
+   const raw=world(P(point.clientX-r.left,point.clientY-r.top)),base=(typeof snapPoint==='function'?snapPoint(raw):null)||raw;
+   const text=ext==='dwg'?await convertDWGAutomatically(f,{textOnly:true}):await cadDxfDecode(await f.arrayBuffer());
+   if(typeof text!=='string'||!/\bSECTION\b/.test(text))throw Error('No se pudo leer la geometría CAD');
+   await cadInsertDxfPlan(null,name,{base,text});return;
+  }
+  if(point&&state.entities.length&&!window.confirm('¿Abrir este proyecto 2D? Reemplaza el dibujo actual. Guardá tu trabajo antes.'))return;
+  await loadDrawingFile(f);
+ }catch(e){toast(String(e?.message||e));}finally{busy=false;}
+}
+const carries=e=>Array.from(e.dataTransfer?.types||[]).includes(MIME);
+document.addEventListener('dragover',e=>{if(carries(e)){e.preventDefault();e.dataTransfer.dropEffect='copy';}},true);
+document.addEventListener('drop',e=>{if(!carries(e))return;e.preventDefault();e.stopImmediatePropagation();try{const m=JSON.parse(e.dataTransfer.getData(MIME));if(validId(m.id))receive(m.id,{clientX:e.clientX,clientY:e.clientY});}catch{}},true);
+const q=new URLSearchParams(location.search),id=q.get('convertFile');
+if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pathname+(q.size?'?'+q.toString():'')+location.hash);const go=()=>receive(id,null);if(document.readyState==='complete')go();else addEventListener('load',go,{once:true});}
+})();
 })();
 </script>
 <script src="workspace-upgrade.js?v=20261211-layout-lock"></script>
