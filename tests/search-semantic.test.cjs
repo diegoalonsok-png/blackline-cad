@@ -123,3 +123,15 @@ test("local synthesis must cite a real excerpt, cannot invent years or supply UR
  assert.equal((await win.BlacklineSummary.summarize(q,"es",[date],new AbortController().signal))[0].url,date.url);
  assert.equal(destroyed,1);
 });
+test("complete evidence can return without waiting for a stalled provider",async()=>{
+ const {findSites}=await load(),env={SEARCH_PURILI:"0",SEARCH_TAVILY:"0",SEARCH_SEARCHIA:"0"};
+ const start=performance.now();
+ const data=await findSites(env,q,"es",[["Fast","web",async()=>[architect,location]],["Slow","web",()=>new Promise(()=>{})]]);
+ assert.equal(data.answer.length,2);
+ assert.ok(performance.now()-start<1500);
+});
+test("incomplete evidence keeps the window open for the rest of the question",async()=>{
+ const {findSites}=await load(),env={SEARCH_PURILI:"0",SEARCH_TAVILY:"0",SEARCH_SEARCHIA:"0"};
+ const data=await findSites(env,q,"es",[["First","web",async()=>[architect,date]],["Second","web",()=>new Promise(resolve=>setTimeout(()=>resolve([location]),410))]]);
+ assert.deepEqual(data.answer.map(x=>x.url),[architect.url,location.url]);
+});

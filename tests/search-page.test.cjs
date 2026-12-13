@@ -141,3 +141,23 @@ test("late photo decoding cannot repopulate a cleared search",async()=>{
  await new Promise(r=>setImmediate(r));
  assert.equal(nodes.reference.hidden,true);assert.equal(nodes.catalogue.hidden,true);
 });
+test("reuse evidence immediately for a follow-up and clear it on an unrelated query",async()=>{
+ const content="La Villa Savoye fue diseñada por Le Corbusier y Pierre Jeanneret. La Villa Savoye está situada en Poissy, cerca de París.";
+ let first=true;
+ const pending=[];
+ const {nodes,search}=page(async url=>{
+   if(first){
+     if(url!=="/search/api")return Response.json({query:{pages:[]}});
+     return Response.json({results:[{kind:"web",title:"Villa Savoye",url:"https://studio.example/",content}]});
+   }
+   return new Promise(resolve=>pending.push(()=>resolve(Response.json({results:[],query:{pages:[]}}))));
+ });
+ await search("¿Quién diseñó la Villa Savoye?");first=false;
+ const follow=search("¿Y dónde está?");
+ assert.match(nodes.research.children[1].textContent,/Poissy/);
+ assert.match(nodes.status.textContent,/Primera respuesta en/);
+ const other=search("¿Dónde está el Partenón?");
+ assert.equal(nodes.research.children.length,0);
+ pending.forEach(f=>f());await Promise.all([follow,other]);
+ assert.equal(nodes.research.children.length,0);
+});

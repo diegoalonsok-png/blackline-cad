@@ -86,7 +86,7 @@ $("erase").onclick=()=>{erase();$("q").focus()};window.addEventListener("pagehid
 // Entity-first retrieval follows Vitruvia's canonical title and redirect strategy.
 function entityKey(s){return fold(s).replace(/[^\p{L}\p{N}]/gu,"")}
 function simpleSubject(q){return q.trim().split(/\s+/).length<=5&&!/[?!]/.test(q)&&!/^(?:who|what|when|where|how|why|quien|que|cuando|donde|como|por que)\b/i.test(fold(q))&&!/\b(?:dwg|dxf|cad|3d|download|descargar|comprar|buy)\b/i.test(q)}
-async function encyclopediaSearch(q,language,signal,skip=false){
+async function encyclopediaSearch(q,language,signal,skip=false,onEarly=null){
  if(skip)return [];
  const locale=language==="es"?"es":"en",ctrl=new AbortController(),stop=()=>ctrl.abort(),timer=setTimeout(stop,4800);
  if(signal.aborted)stop();else signal.addEventListener("abort",stop,{once:true});
@@ -121,7 +121,16 @@ async function encyclopediaSearch(q,language,signal,skip=false){
   return pages.map(row=>({...row,description:entity.descriptions?.[locale]?.value||entity.descriptions?.[l]?.value||row.description,source:"Wikipedia / Wikidata",qid:exact.id}));
  };
  try{
-  const results=await Promise.allSettled([search(locale),...(simpleSubject(q)?[lookup(locale),lookup(locale==="en"?"es":"en"),search(locale==="en"?"es":"en"),resolve()]:[])]);
+  // A precise local-language article may be ready while cross-language
+  // disambiguation and related records are still pending.
+  const jobs=[search(locale)];
+  if(simpleSubject(q)){
+    const direct=lookup(locale);
+    if(onEarly)direct.then(items=>{if(!ctrl.signal.aborted&&items.some(x=>x.entity))onEarly(items)}).catch(()=>{});
+    const other=locale==="en"?"es":"en";
+    jobs.push(direct,lookup(other),search(other),resolve());
+  }
+  const results=await Promise.allSettled(jobs);
   if(results.every(x=>x.status==="rejected"))throw Error("encyclopedia unavailable");
   const rows=results.flatMap(x=>x.status==="fulfilled"?x.value:[]);
   const canonical=rows.filter(x=>x.entity).sort((a,b)=>Number(!!b.qid)-Number(!!a.qid));
@@ -192,7 +201,7 @@ function clearResults(){
  epoch++;run?.abort();run=null;learnRun?.abort();learnRun=null;
  cadQuery=null;cadHits=[];limit=0;
  rows=[];report=null;answer=[];relatedItems=[];lastResearch=false;
- submitted="";analysis=null;photos=[];pictureIndex=0;stopSummary();
+ submitted="";firstAnswerMs=null;analysis=null;photos=[];pictureIndex=0;stopSummary();
  if($("viewer").open)$("viewer").close();
  $("picture").replaceChildren();$("photos").replaceChildren();$("photos").hidden=true;
  $("followups").replaceChildren();
@@ -323,9 +332,10 @@ function showCounts(){
  }
  if(stopped)info.push(tr("Search stopped","Búsqueda detenida"));
  else if(unavailable)info.push(tr("Web service unavailable","Servicio web no disponible"));
- else if(pending)info.push(tr("Searching the web…","Buscando en la web…"));
+ else if(pending)info.push(firstAnswerMs==null?tr("Searching the web…","Buscando en la web…"):tr("Checking other sources…","Consultando más fuentes…"));
  else if(!count&&!sites.size&&!photos.length&&!reference)info.push(tr("No matches. Try fewer terms or change the filter.","Sin coincidencias. Probá con menos palabras o cambiá el filtro."));
- if(!pending&&(count||sites.size||photos.length))info.push((ms/1000).toFixed(2)+" s");
+ if(firstAnswerMs!=null)info.push(tr("First answer in ","Primera respuesta en ")+Math.max(.01,firstAnswerMs/1000).toFixed(2)+" s");
+ else if(!pending&&(count||sites.size||photos.length))info.push((ms/1000).toFixed(2)+" s");
  $("status").textContent=info.join(" · ");
  $("retry").hidden=!unavailable;
 }
@@ -361,7 +371,7 @@ async function relatedSearch(q,featured,signal){
  return (Array.isArray(data.items)?data.items:[]).filter(r=>clean(r.url)&&clean(r.image)&&["book","album"].includes(r.category)).slice(0,12);
 }
 
-let submitted="",analysis=null,photos=[],pictureIndex=0,reference=null,summaryRun=null;
+let firstAnswerMs=null,submitted="",analysis=null,photos=[],pictureIndex=0,reference=null,summaryRun=null;
 const meaning=window.BlacklineMeaning;
 const facet=k=>({
  person:analysis?.credit?tr("Authorship","Autoría"):tr("Who","Quién"),
@@ -536,9 +546,16 @@ $("retry").onclick=()=>{if($("q").value.trim())$("form").requestSubmit();else $(
 $("form").addEventListener("submit",async e=>{
  e.preventDefault();
  const q=continueTopic($("q").value.trim());if(!q&&!reference){clearResults();$("q").focus();return}
- const started=performance.now();
+ const started=performance.now(),next=meaning?.analyze(q);
+ // Reuse only the visible sources for an explicit same-topic follow-up.
+ // No extra history. New evidence replaces older excerpts from the same URL.
+ const same=next?.question&&analysis&&!next.constraints.active&&!analysis.constraints.active&&
+   entityKey(next.subject)===entityKey(analysis.subject)&&["web","all"].includes(scope)&&
+   !$("localOnly").checked&&!$("quantumMode").checked&&!reference;
+ const previous=same?rows.filter(r=>r.kind==="web"&&!r.local).map(({url,title,content,kind,source})=>({url,title,content,kind,source})):[];
+ const prior=previous.length&&meaning.passages(next,previous).length?previous:[];
  startRun();
- imageEpoch++;submitted=q;$("q").value=q;analysis=meaning?.analyze(q);
+ imageEpoch++;submitted=q;$("q").value=q;analysis=next;
  const ticket=epoch;
  const ctrl=new AbortController();run=ctrl;
  const timer=setTimeout(()=>ctrl.abort(),6800);
@@ -548,13 +565,17 @@ $("form").addEventListener("submit",async e=>{
  const paint=(pending=false)=>{
    if(ticket!==epoch)return;
    const featured=direct.filter(r=>r.entity);
-   rows=mergeResults(local,featured,remote,direct);
+   rows=mergeResults(local,featured,remote,direct,prior);
    report={scope:rows.some(r=>!r.local&&(r.kind==="web"||!r.kind))?"web":remote.some(r=>r.kind==="academic")?"academic":"own-index",
      ms:performance.now()-started,pending,unavailable:!pending&&!serverOK&&!quantum};
-   render(answer.length>0||featured.length>0);showCounts();
+   render(answer.length>0||featured.length>0);
+   if($("research").children.length)firstAnswerMs??=performance.now()-started;
+   showCounts();
  };
  try{
-  if(!quantum&&scope!=="web"&&(!analysis?.constraints.active||localScope()||reference)){
+  const pureWebQuestion=analysis?.intents.some(k=>["person","date","place","capital","compare"].includes(k))&&
+    scope==="all"&&!reference&&!$("localOnly").checked;
+  if(!quantum&&scope!=="web"&&!pureWebQuestion&&(!analysis?.constraints.active||localScope()||reference)){
    try{cadLookup(q);renderCatalogue()}catch{cadHits=[];$("catalogue").hidden=true}
   }
   showCorrection(q);
@@ -579,7 +600,7 @@ $("form").addEventListener("submit",async e=>{
    paint();return;
   }
   const drawingSearch=(analysis?.constraints.sites.length&&!analysis.constraints.sites.some(s=>s.endsWith("wikipedia.org")))||analysis?.constraints.formats.length||(cadQuery?.catalogue&&cadHits.length>0)||cadHits[0]?.type==="commands";
-  const language=/[¿ñ]|\b(planta|casa|quien|como|donde|que|cuando|del|las|los|con|arquitectura|bloques|comando)\b/.test(fold(q))?"es":lang;
+  const language=/\b(?:what|where|which|who|how|when|why)\b/i.test(q)?"en":/[¿ñ]|\b(planta|casa|quien|como|donde|que|cuando|del|las|los|con|arquitectura|bloques|comando)\b/.test(fold(q))?"es":lang;
   paint(true);
   const webJob=(async()=>{
    const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",
@@ -597,7 +618,11 @@ $("form").addEventListener("submit",async e=>{
    answer=(Array.isArray(data.answer)?data.answer:[]).flatMap(a=>{const u=clean(a?.url);return u&&typeof a.text==="string"&&remote.some(r=>r.url===u.href&&r.content.includes(a.text))?[{url:u.href,text:a.text}]:[]}).slice(0,3);
    serverOK=true;paint(true);
   })();
-  const wikiJob=quantum?Promise.resolve():encyclopediaSearch(q,language,ctrl.signal,drawingSearch).then(results=>{
+  const early=items=>{
+   if(ticket!==epoch||ctrl.signal.aborted||analysis?.constraints.active)return;
+   direct=items;paint(true);
+  };
+  const wikiJob=quantum?Promise.resolve():encyclopediaSearch(q,language,ctrl.signal,drawingSearch,early).then(results=>{
    if(ticket!==epoch||ctrl.signal.aborted)return;
    directOK=true;direct=results.filter(r=>!analysis||meaning.accepts(analysis.constraints,r));paint(true);
   });
@@ -691,6 +716,12 @@ $("erase").addEventListener("click",()=>{imageEpoch++;speech?.abort();$("inputSt
 function syncPrivate(){const on=$("localOnly").checked;$("privateToggle").setAttribute("aria-pressed",String(on));$("privateNotice").hidden=!on;document.body.classList.toggle("private-search",on);updateScopes();$("learn").disabled=on;$("privacySettings").open=false;}
 if($("privateToggle")){$("privateToggle").onclick=()=>{$("localOnly").checked=!$("localOnly").checked;$("localOnly").dispatchEvent(new Event("change"));syncPrivate();$("q").focus();};$("localOnly").addEventListener("change",syncPrivate);$("privacyOpen").onclick=()=>{const d=$("privacySettings");d.hidden=false;d.open=true;d.scrollIntoView({block:"nearest"});};syncPrivate();}
 
+// Prepare the static CAD index off the first keystroke on supporting devices.
+if(typeof window.requestIdleCallback==="function"){
+ window.requestIdleCallback(()=>{
+   if(window.BlacklineCadSearch&&window.BlacklineCadData)catalogue??=window.BlacklineCadSearch.create(window.BlacklineCadData);
+ });
+}
 setLanguage(/^es(?:-|$)/i.test(navigator.language||"")?"es":"en");
 $("q").addEventListener("keydown",e=>{
  if(e.key==="Escape"&&run){e.preventDefault();$("cancel").click()}
