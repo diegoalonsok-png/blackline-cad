@@ -565,3 +565,76 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
  background:var(--chalk-selected,#d6e7f3)!important;color:var(--chalk-ink,#0f3d5c)!important;border-color:var(--chalk-accent,#7aa7c7)!important;
 }
 :is(.app.bl-light,.app[data-bl-chalk]) #cadArqInstructionBar :is(input,textarea)::placeholder{color:var(--chalk-muted,#5d6f7b)!important}
+
+/* Compact drafting chrome — 2026-12-14. UI dimensions only; no geometry scaling.
+   Desktop only. Keep focus, hidden bars, floating ribbon and +/- sizing operational. */
+@media (min-width:1100px) {
+ :root .app.blackline-modern:has(> #cadTextToolbar) {
+  --bl-header-h:50px!important;
+  --bl-tabs-h:32px!important;
+  --cad-status-h:34px!important;
+  --bl-ribbon-h:clamp(42px,calc(var(--ribbon-row-height,var(--ribbon-height,67px)) * .8),88px)!important;
+  --bl-tool-h:clamp(28px,calc(var(--bl-ribbon-h) - 14px),54px)!important;
+  --bl-tool-icon:clamp(18px,calc(var(--bl-tool-h) - 13px),30px)!important;
+ }
+ :root .app.blackline-modern:has(> #cadTextToolbar):not(.cad-hide-ribbon):not(.ribbon-undocked):not(.cad-focus) {
+  --cad-ribbon-visible:var(--bl-ribbon-h)!important;
+ }
+ :root .app.blackline-modern:has(> #cadTextToolbar):not(.cad-hide-cmd) {
+  --cad-command-visible:51px!important;
+ }
+ :root .app.blackline-modern:has(> #cadTextToolbar).cad-text-active:not(.cad-focus) {
+  --cad-text-visible:34px!important;
+ }
+ :root .app.blackline-modern:has(> #cadTextToolbar)>.brandbar {
+  padding:0 9px!important;gap:7px!important;
+ }
+ :root .app.blackline-modern:has(> #cadTextToolbar) .brandbar .brand {font-size:17px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar) .brandbar .mark {width:34px!important;height:34px!important;min-width:34px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar) .brandbar .cad-header-undo-redo button {width:32px!important;height:32px!important;min-height:32px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar) .brandbar .cad-header-undo-redo button svg {width:20px!important;height:20px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar) .brandbar :is(.btn,button.cad-drawing-name,select) {
+  font-size:12px!important;min-height:31px!important;padding:3px 7px!important;
+ }
+ :root .app.blackline-modern:has(> #cadTextToolbar) .brandbar .filename {max-width:205px!important;font-size:12px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar) .brandbar label[for="cadAliasLanguage"] {font-size:11px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar) .brandbar :is(#cadDesktopInstall,#blThemeToggle,#cadLexiconBackgroundBtn,#cadPlanBadge):not([hidden]) {
+  height:32px!important;min-height:32px!important;max-height:32px!important;font-size:12px!important;padding:0 7px!important;
+ }
+ :root .app.blackline-modern:has(> #cadTextToolbar) .brandbar #blThemeToggle:not([hidden]) {width:34px!important;min-width:34px!important;font-size:19px!important;padding:0!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar) #tabs {padding:1px 8px!important;gap:3px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar) #tabs :is(.tab,#cadRealityOpen,#cadPlansOpen,#cadBlocksOpen,#cadConvertOpen,#cadEngineeringOpen) {
+  box-sizing:border-box!important;height:27px!important;min-height:27px!important;font-size:12px!important;line-height:18px!important;padding:2px 8px!important;white-space:nowrap!important;
+ }
+ :root .app.blackline-modern:has(> #cadTextToolbar) #tabs :is(.tab,#cadRealityOpen,#cadPlansOpen,#cadBlocksOpen,#cadConvertOpen,#cadEngineeringOpen) svg {width:17px!important;height:17px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar) #tabs #blToolStatus {font-size:11px!important;min-height:26px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar):not(.ribbon-undocked)>.ribbon-shell:not(.floating) {
+  height:calc(var(--bl-ribbon-h) - 4px)!important;min-height:0!important;margin:1px 8px 3px!important;
+ }
+ :root .app.blackline-modern:has(> #cadTextToolbar):not(.ribbon-undocked):not(.cad-hide-ribbon):not(.cad-focus)>#ribbonSizer {
+  top:calc(var(--bl-header-h) + var(--bl-tabs-h) + var(--bl-ribbon-h) - 3px)!important;
+ }
+ :root .app.blackline-modern:has(> #cadTextToolbar)>.ribbon-shell:not(.floating) #ribbon {padding:1px 5px!important;gap:3px!important;overflow-x:auto!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar)>.ribbon-shell:not(.floating) #ribbon .group .tool {
+  width:var(--bl-tool-h)!important;height:var(--bl-tool-h)!important;min-width:var(--bl-tool-h)!important;min-height:var(--bl-tool-h)!important;max-width:var(--bl-tool-h)!important;max-height:var(--bl-tool-h)!important;
+ }
+ :root .app.blackline-modern:has(> #cadTextToolbar)>.ribbon-shell:not(.floating) #ribbon .group .tool svg {width:var(--bl-tool-icon)!important;height:var(--bl-tool-icon)!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar)>.ribbon-shell:not(.floating) .cad-ribbon-size button {height:16px!important;min-height:16px!important;padding:0 4px!important;line-height:14px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar) nav.bl-icon-rail {width:48px!important;gap:3px!important;padding:4px!important;max-height:calc(100% - 52px)!important;overflow-y:auto!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar) nav.bl-icon-rail button {width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;padding:5px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar) nav.bl-icon-rail button svg {width:23px!important;height:23px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar) #canvasWrap :is(.canvas-overlay,#modelScaleBadge) {left:75px!important}
+ :root body:has(.app.blackline-modern) #cadQuickBar {gap:3px!important;padding:3px 6px!important;max-width:calc(100% - 20px)!important}
+ :root body:has(.app.blackline-modern) #cadQuickBar button:not(.qb-handle) {width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:4px!important}
+ :root body:has(.app.blackline-modern) #cadQuickBar svg {width:22px!important;height:22px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar) #cadSpaceTabs button {font-size:11px!important;min-height:24px!important;padding:3px 8px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar):not(.cad-hide-cmd)>.cmd {padding:3px 9px!important;min-height:0!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar)>.cmd .log {height:13px!important;line-height:12px!important;font-size:10px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar)>.cmd .command-row {min-height:28px!important;padding:2px 6px!important;gap:5px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar)>.cmd :is(#command,#runCommand) {height:26px!important;min-height:26px!important;font-size:12px!important;padding:2px 5px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar)>.status {padding:2px 5px!important;gap:3px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar)>.status button {height:25px!important;min-height:25px!important;font-size:11px!important;padding:2px 6px!important;line-height:16px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar)>.status button.cad-status-arrow {min-width:18px!important;padding:2px 3px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar)>.status .coords {min-width:135px!important;font-size:11px!important}
+ :root .app.blackline-modern:has(> #cadTextToolbar)>.status .cad-snap-live {font-size:11px!important}
+}
