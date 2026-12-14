@@ -28,7 +28,7 @@ self.addEventListener('fetch',ev=>{
  if(relative===null)return;
  const appEntry=req.mode==='navigate'&&(relative===''||relative==='index.html');
  // Only cache public static resources and the app shell, never arbitrary same-origin endpoints.
- const uiAsset=/\/(?:blackline-modern|workspace-upgrade)\.(?:css|js)$/.test(url.pathname);
+ const uiAsset=/\/(?:blackline-modern|workspace-upgrade|cad-quickbar)\.(?:css|js)$/.test(url.pathname);
  const staticAsset=/\.(?:js|css|png|jpe?g|webp|svg|ico|woff2?|webmanifest)$/i.test(relative);
  if(!appEntry&&!staticAsset)return;
  ev.respondWith(fetch(req,(appEntry||uiAsset)?{cache:'reload'}:undefined).then(res=>{
