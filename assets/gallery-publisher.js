@@ -34,13 +34,22 @@
     unit.dataset.adSlot = slot;
     band.append(unit);
     band.hidden = false;
-    const watch = new MutationObserver(() => {
-      if (unit.dataset.adStatus === 'unfilled') band.hidden = true;
-      if (unit.dataset.adStatus) watch.disconnect();
-    });
-    watch.observe(unit, {attributes:true, attributeFilter:['data-ad-status']});
+    // Count the single unit we requested, never an injected or hidden duplicate.
+    const measure = () => {
+      if (unit.dataset.adStatus === 'unfilled') {
+        band.hidden = true;
+        watch.disconnect();
+        sizes?.disconnect();
+      }
+      const visible = unit.dataset.adStatus === 'filled' && unit.offsetWidth > 0 && unit.offsetHeight > 0;
+      band.dataset.occupied = visible ? 'yes' : 'no';
+    };
+    const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    const watch = new MutationObserver(measure);
+    watch.observe(unit, {attributes:true, attributeFilter:['data-ad-status','style','class']});
+    sizes?.observe(unit);
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
-    catch { band.hidden = true; watch.disconnect(); }
+    catch { band.hidden = true; watch.disconnect(); sizes?.disconnect(); }
   };
   script.onerror = () => { band.hidden = true; };
   document.head.append(script);
