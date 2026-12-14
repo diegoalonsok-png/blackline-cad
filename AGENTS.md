@@ -10,7 +10,7 @@ Este repositorio es de Diego (blackline-cad.org). Antes de cambiar algo, respet�
 
 ## 2. Otras reglas vigentes
 - Cero menciones a AutoCAD, Autodesk u otras marcas comerciales de terceros en el sitio, guías y comparaciones.
-- AdSense solo en `/convert/` (lo verifica `convert/adsense-guard.cjs`). Nunca en CAD2D3D ni en el Portal.
+- AdSense manual solo en las portadas de `/convert/`, `/blocks/` y `/plans/` (autorización del titular del 14 dic 2026). En Blocks y Plans, un único banner horizontal en el flujo del documento antes del pie, sin superponer controles. Lo verifica `convert/adsense-guard.cjs`. Nunca en CAD2D3D, Portal, Search ni fichas de detalle.
 - No declarar funciones como "beta", "experimental" o "en desarrollo".
 - No reponer el panel de render artístico/croquis que el dueño retiró.
 - Antes de publicar, corré las pruebas del área que tocaste.
