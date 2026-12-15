@@ -14163,9 +14163,16 @@ function cad3dRenderShot(){
  }finally{if(cad3dShadowHQ){cad3dShadowHQ=false;applySunSettings();}renderer.setPixelRatio(ratio);renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);}
  return url;
 }
+// Bound the input for the existing local RGB inference worker; never enlarge a source.
+function cad3dRenderImageSize(w,h){
+ if(!Number.isSafeInteger(w)||!Number.isSafeInteger(h)||w<1||h<1)throw Error('Dimensiones de imagen inválidas');
+ const f=Math.min(1,Math.sqrt(4000000/(w*h)),4096/Math.max(w,h));
+ const width=Math.max(1,Math.floor(w*f)),height=Math.max(1,Math.floor(h*f));
+ return {width,height,scaled:width!==w||height!==h};
+}
 function cad3dRenderPreview(){
- if(!renderer||!scene||!camera)return text('El render necesita WebGL');
  var d=document.getElementById('cad3dRenderPreview');
+ if(d){d.querySelector('[data-x]').focus();return;}
  if(!d){
   d=document.createElement('div');d.id='cad3dRenderPreview';d.setAttribute('role','dialog');d.setAttribute('aria-label','Render');
   var b=function(attr,val,label){return '<button type="button" '+attr+'="'+val+'">'+label+'</button>';};
@@ -14176,20 +14183,23 @@ function cad3dRenderPreview(){
    '<h3>2 · Estilo</h3><div>'+b('data-rp-style','model-sun','Maqueta blanca')+b('data-rp-style','realistic','Colores')+b('data-rp-style','shaded-edges','Sólido')+'</div>'+
    '<h3>3 · Calidad</h3><div>'+b('data-rp-q','1','Normal')+b('data-rp-q','2','Alta')+b('data-rp-q','3','Máxima')+'</div>'+
    '<button type="button" class="crpGo" data-rp-go>RENDERIZAR DE NUEVO</button>'+
-   '<h3>4 · Blender (máxima calidad)</h3>'+(window.blacklineDesktop&&window.blacklineDesktop.blender?'<button type="button" class="crpGo" data-rp-blender>RENDER CON BLENDER</button>':'<p>El render con Blender funciona en la app de escritorio CAD2D3D (gratis) con Blender instalado en la computadora. En el navegador se usa este render rápido.</p>')+
+   '<h3>4 · Render por imagen · IA local</h3><label>Origen externo (PNG, JPG, WebP)<input type="file" data-rp-file accept="image/png,image/jpeg,image/webp"></label><div>'+b('data-rp-ai','original','Original')+b('data-rp-ai','3','Color natural IA')+b('data-rp-ai','0','Sketch grafito IA')+b('data-rp-ai','1','Acuarela IA')+b('data-rp-ai','2','Tinta IA')+'</div><button type="button" data-rp-compare disabled>Ver original / resultado</button><p data-rp-status role="status" aria-live="polite"></p><p>Modelo RGB entrenado en Python/PyTorch. Procesamiento local, sin subir imágenes. Color natural es un retoque tonal, no fotorrealismo generativo.</p>'+
+   '<h3>5 · Blender (máxima calidad)</h3>'+(window.blacklineDesktop&&window.blacklineDesktop.blender?'<button type="button" class="crpGo" data-rp-blender>RENDER CON BLENDER</button>':'<p>El render con Blender funciona en la app de escritorio CAD2D3D (gratis) con Blender instalado en la computadora. En el navegador se usa este render rápido.</p>')+
    '<p>Para cambiar el encuadre, cerrá esta ventana, mové la vista y tocá RENDER otra vez.</p>'+
    '</aside></div>';
   document.body.appendChild(d);
-  d.querySelector('[data-x]').onclick=function(){d.remove();};
-  d.addEventListener('keydown',function(e){if(e.key==='Escape')d.remove();});
+  d.querySelector('[data-x]').onclick=close;
+  d.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
   d.addEventListener('input',function(e){if(e.target.hasAttribute('data-rp-time')){cad3dSunHour=Number(e.target.value);cad3dSunFromHour(cad3dSunHour);applySunSettings();sync();}});
-  d.addEventListener('change',function(e){if(e.target.hasAttribute('data-rp-time'))go();});
+  d.addEventListener('change',function(e){if(e.target.hasAttribute('data-rp-time'))go();else if(e.target.hasAttribute('data-rp-file')){var file=e.target.files?.[0];e.target.value='';if(file)loadFile(file);}});
   d.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
    if(t.dataset.rpHour){cad3dSunHour=Number(t.dataset.rpHour);cad3dSunFromHour(cad3dSunHour);applySunSettings();go();}
    else if(t.dataset.rpStyle){setVisualStyle(t.dataset.rpStyle);go();}
    else if(t.dataset.rpQ){cad3dRenderQuality=Number(t.dataset.rpQ);go();}
+   else if(t.hasAttribute('data-rp-ai')){mode=t.dataset.rpAi;process();}
+   else if(t.hasAttribute('data-rp-compare')){if(original&&result){showOriginal=!showOriginal;display();}}
    else if(t.hasAttribute('data-rp-go'))go();
-   else if(t.hasAttribute('data-rp-blender')){d.remove();root.querySelector('.cad3dBlenderLaunch')?.click();}});
+   else if(t.hasAttribute('data-rp-blender')){close();root.querySelector('.cad3dBlenderLaunch')?.click();}});
  }
  function sync(){
   var h=cad3dSunHour==null?12.5:cad3dSunHour,hh=Math.floor(h),mm=Math.round((h-hh)*60);
@@ -14197,10 +14207,77 @@ function cad3dRenderPreview(){
   d.querySelectorAll('[data-rp-style]').forEach(function(x){x.setAttribute('aria-pressed',String(renderStyle===x.dataset.rpStyle));});
   d.querySelectorAll('[data-rp-q]').forEach(function(x){x.setAttribute('aria-pressed',String(cad3dRenderQuality===Number(x.dataset.rpQ)));});
  }
+ var mode='original',original=null,result=null,showOriginal=false,worker=null,timer=null,serial=0;
+ var image=d.querySelector('img'),download=d.querySelector('a'),compare=d.querySelector('[data-rp-compare]'),status=d.querySelector('[data-rp-status]');
+ function cancel(){serial++;if(worker){worker.terminate();worker=null;}clearTimeout(timer);timer=null;return serial;}
+ function close(){cancel();d.remove();}
+ function note(s){status.textContent=s;}
+ function display(){
+  var visible=showOriginal?original:result||original;
+  if(visible)image.src=visible.toDataURL('image/png');
+  image.style.opacity='1';
+  compare.disabled=!result||result===original;
+  compare.textContent=showOriginal?'Ver resultado':'Ver original';
+  if(result)download.href=result.toDataURL('image/png');else download.removeAttribute('href');
+  d.querySelectorAll('[data-rp-ai]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rpAi===mode)));
+ }
+ function process(){
+  var ticket=cancel();result=null;showOriginal=false;display();
+  if(!original){note('Capturá una vista 3D o elegí una imagen.');return;}
+  if(mode==='original'){result=original;display();note('Imagen original · '+original.width+' × '+original.height);return;}
+  if(!/^[0-3]$/.test(mode)){note('Estilo no disponible.');return;}
+  note('Procesando imagen con IA local…');
+  function fail(message){if(ticket!==serial||!d.isConnected)return;cancel();result=null;display();note('IA no disponible: '+message+' · elegí Original para descargar la fuente.');}
+  try{
+   var w=original.width,h=original.height,f=Math.min(1,384/Math.max(w,h)),small=document.createElement('canvas');
+   small.width=Math.max(1,Math.round(w*f));small.height=Math.max(1,Math.round(h*f));
+   var c=small.getContext('2d',{willReadFrequently:true});c.drawImage(original,0,0,small.width,small.height);
+   var full=original.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h),px=c.getImageData(0,0,small.width,small.height);
+   worker=new Worker(new URL('assets/cad3d-rgb-finish-worker.js?v=2',document.baseURI));
+   timer=setTimeout(()=>fail('Tiempo máximo superado'),120000);
+   worker.onerror=e=>fail(e.message||'Motor local no disponible');
+   worker.onmessage=e=>{
+    if(ticket!==serial||!d.isConnected)return;
+    var r=e.data;
+    if(r?.error)return fail(r.error);
+    if(!r||r.width!==w||r.height!==h||!(r.pixels instanceof ArrayBuffer)||r.pixels.byteLength!==w*h*4)return fail('Resultado inválido');
+    try{
+     var out=document.createElement('canvas');out.width=w;out.height=h;
+     out.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.pixels),w,h),0,0);
+     cancel();result=out;display();note('IA local · '+w+' × '+h+' · original intacto');
+    }catch(err){result=null;display();note('No se pudo mostrar el resultado: '+err.message);}
+   };
+   worker.postMessage({width:w,height:h,sw:small.width,sh:small.height,pixels:full.data.buffer,small:px.data.buffer,style:Number(mode)},[full.data.buffer,px.data.buffer]);
+  }catch(err){fail(err.message);}
+ }
+ function loadImage(url,ticket,release){
+  var im=new Image();
+  im.onload=function(){
+   try{
+    if(ticket!==serial||!d.isConnected)return;
+    var size=cad3dRenderImageSize(im.naturalWidth,im.naturalHeight),canvas=document.createElement('canvas');
+    canvas.width=size.width;canvas.height=size.height;
+    canvas.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0,size.width,size.height);
+    original=canvas;process();
+    if(size.scaled)status.textContent+=' · ajustada al límite de 4 MP';
+   }catch(err){note('No se pudo abrir la imagen: '+err.message);display();}
+   finally{if(release)URL.revokeObjectURL(url);}
+  };
+  im.onerror=function(){if(release)URL.revokeObjectURL(url);if(ticket===serial&&d.isConnected){note('No se pudo leer la imagen.');display();}};
+  im.src=url;
+ }
+ function loadFile(file){
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20*1024*1024){note('Elegí PNG, JPG o WebP de hasta 20 MB.');return;}
+  var ticket=cancel();original=null;result=null;showOriginal=false;image.removeAttribute('src');display();note('Abriendo imagen local…');
+  try{loadImage(URL.createObjectURL(file),ticket,true);}catch(err){note('No se pudo abrir la imagen: '+err.message);}
+ }
  function go(){
-  sync();var img=d.querySelector('img');img.style.opacity='.45';
-  setTimeout(function(){var url;try{url=cad3dRenderShot();}catch(e){img.style.opacity='1';return text('No se pudo renderizar: '+(e.message||e));}
-   img.src=url;d.querySelector('a').href=url;img.style.opacity='1';text('Render listo · podés descargarlo en PNG');},30);
+  sync();var ticket=cancel();original=null;result=null;showOriginal=false;image.removeAttribute('src');display();image.style.opacity='.45';note('Capturando vista 3D…');
+  setTimeout(function(){
+   if(ticket!==serial||!d.isConnected)return;
+   try{if(!renderer||!scene||!camera)throw Error('WebGL no disponible; podés abrir una imagen externa');loadImage(cad3dRenderShot(),ticket,false);}
+   catch(e){image.style.opacity='1';note('No se pudo renderizar: '+(e.message||e));}
+  },30);
  }
  go();d.querySelector('[data-x]').focus();
 }
