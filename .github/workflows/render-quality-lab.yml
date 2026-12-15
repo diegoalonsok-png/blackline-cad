@@ -12,21 +12,23 @@ jobs:
   render:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    env:
+      PYTHONPATH: /usr/lib/python3/dist-packages
     steps:
       - uses: actions/checkout@v4
       - name: Install local renderer (standard public CPU runner)
-        run: sudo apt-get update && sudo apt-get install -y blender
+        run: sudo apt-get update && sudo apt-get install -y blender python3-numpy python3-pil
       - name: Build original test scene
         run: |
           mkdir -p render-evidence
-          blender -b --factory-startup --python-exit-code 1 -P desktop/render-quality-fixture.py -- render-evidence
+          blender -b --factory-startup --python-use-system-env --python-exit-code 1 -P desktop/render-quality-fixture.py -- render-evidence
       - name: Render exterior, interior and sketch
         run: |
           set -e
           for view in exterior interior; do
-            blender -b --factory-startup --python-exit-code 1 -P desktop/blender-render.py -- render-evidence/scene.glb color "$(cat render-evidence/$view.json)" "render-evidence/$view.png"
+            blender -b --factory-startup --python-use-system-env --python-exit-code 1 -P desktop/blender-render.py -- render-evidence/scene.glb color "$(cat render-evidence/$view.json)" "render-evidence/$view.png"
           done
-          blender -b --factory-startup --python-exit-code 1 -P desktop/blender-render.py -- render-evidence/scene.glb croquis "$(cat render-evidence/exterior.json)" render-evidence/sketch.png
+          blender -b --factory-startup --python-use-system-env --python-exit-code 1 -P desktop/blender-render.py -- render-evidence/scene.glb croquis "$(cat render-evidence/exterior.json)" render-evidence/sketch.png
           python3 - <<'PY'
           import pathlib, struct
           for name in ('exterior','interior','sketch'):
