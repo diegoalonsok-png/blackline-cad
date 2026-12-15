@@ -608,6 +608,70 @@ reg(['SCALETEXT','ESCALATEXTO','TEXTSCALE'],()=>{
 
 /* ---------- PUNTO ---------- */
 reg(['POINT','PO','PUNTO','PUNTOS'],()=>pick({mode:'repeat',need:1,label:'PUNTO · indicá la ubicación (Enter termina)',done:([p])=>{CORE.saveHistory();add({type:'point',p:P(p.x,p.y)});CORE.updateAll()}}));
+
+/* BLACKLINE_REVISION_DIVIDE_V1 · Native editable revision clouds and point division.
+   Rectangular cloud sampled from outward semicircles; division uses exact distances on supported geometry. */
+function revisionCloudPoints(a,b,nominal){
+ if(!a||!b||![a.x,a.y,b.x,b.y,nominal].every(Number.isFinite)||nominal<=0)return null;
+ const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),w=Math.abs(a.x-b.x),h=Math.abs(a.y-b.y);
+ if(w<1e-9||h<1e-9)return null;
+ const corners=[P(x,y),P(x+w,y),P(x+w,y+h),P(x,y+h)],out=[];
+ for(let edge=0;edge<4;edge++){
+  const p=corners[edge],q=corners[(edge+1)%4],dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+  const n=Math.max(1,Math.min(100,Math.round(L/nominal))),step=L/n,r=step/2;
+  for(let j=0;j<n;j++){
+   const cx=p.x+ux*(j+.5)*step,cy=p.y+uy*(j+.5)*step;
+   for(let i=0;i<12;i++){const t=Math.PI*i/12;out.push(P(cx-ux*r*Math.cos(t)+uy*r*Math.sin(t),cy-uy*r*Math.cos(t)-ux*r*Math.sin(t)))}
+  }
+ }
+ return out;
+}
+const editableActiveLayer=()=>{const l=layerById(S().layerId);return l&&!l.locked&&!l.frozen&&l.visible!==false};
+reg(['REVCLOUD','REVC','NUBEREVISION'],()=>{
+ const raw=ask('REVCLOUD · ancho nominal de arco ('+S().unit+')',String(+(0.25*f()).toPrecision(5)));
+ if(raw===null)return;const size=num(raw);if(!Number.isFinite(size)||size<=0)return CORE.toast('REVCLOUD: tamaño inválido');
+ pick({need:2,label:'REVCLOUD · indicá dos esquinas opuestas',preview:(pts,m)=>{const p=pts.length?revisionCloudPoints(pts[0],m,size):null;return p?[...p,p[0]]:null},done:([a,b])=>{
+  const pts=revisionCloudPoints(a,b,size);if(!pts)return CORE.toast('REVCLOUD: rectángulo inválido');
+  if(!editableActiveLayer())return CORE.toast('REVCLOUD: capa actual no editable');
+  CORE.saveHistory();const e=add({type:'polyline',pts,closed:true});S().selected=[e.id];CORE.updateAll();CORE.toast('REVCLOUD · nube de revisión editable');
+ }});
+});
+function divisionPath(e){
+ if(!e)return null;
+ if(e.type==='circle'&&Number.isFinite(e.r)&&e.r>0&&e.c&&[e.c.x,e.c.y].every(Number.isFinite)){
+  return {length:2*Math.PI*e.r,closed:true,at:d=>P(e.c.x+e.r*Math.cos(d/e.r),e.c.y+e.r*Math.sin(d/e.r))};
+ }
+ if(e.bulge||e.bulges?.some(v=>Math.abs(Number(v))>1e-12))return null;
+ let pts=e.type==='line'?[e.a,e.b]:e.type==='rect'&&e.a&&e.b?[e.a,P(e.b.x,e.a.y),e.b,P(e.a.x,e.b.y)]:e.type==='polyline'?e.pts:null;
+ if(!Array.isArray(pts)||pts.length<2||!pts.every(p=>p&&[p.x,p.y].every(Number.isFinite)))return null;
+ const closed=e.type==='rect'||!!e.closed,segments=[];let length=0;
+ for(let i=0;i<pts.length-1+(closed?1:0);i++){
+  const a=pts[i],b=pts[(i+1)%pts.length],n=Math.hypot(b.x-a.x,b.y-a.y);if(n<=1e-12)continue;
+  segments.push({a,b,start:length,n});length+=n;
+ }
+ if(!Number.isFinite(length)||length<=0)return null;
+ return {length,closed,at:d=>{const s=segments.find(s=>d<=s.start+s.n+1e-10)||segments.at(-1),t=Math.max(0,Math.min(1,(d-s.start)/s.n));return P(s.a.x+(s.b.x-s.a.x)*t,s.a.y+(s.b.y-s.a.y)*t)}};
+}
+function placeDivisionPoints(e,mode){
+ const path=divisionPath(e);if(!path)return CORE.toast(mode+': admitidos LINE, CIRCLE, RECTANG y polilíneas sin arcos');
+ if(!editableActiveLayer())return CORE.toast(mode+': capa actual no editable');
+ const raw=ask(mode==='DIVIDE'?'DIVIDE · número de partes iguales (2–1000)':'MEASURE · separación en '+S().unit,mode==='DIVIDE'?'5':String(+(0.5*f()).toPrecision(5)));
+ if(raw===null||!raw)return;const v=num(raw);
+ if(!Number.isFinite(v)||v<=0||(mode==='DIVIDE'&&(!Number.isInteger(v)||v<2||v>1000)))return CORE.toast(mode+': valor inválido');
+ const step=mode==='DIVIDE'?path.length/v:v;
+ const limit=mode==='DIVIDE'?v-1:Math.ceil(path.length/step-1e-10)-1;
+ if(limit<1||limit>1000)return CORE.toast(mode+': cantidad fuera de rango (1–1000 puntos interiores)');
+ const pts=[];if(mode==='DIVIDE'&&path.closed)pts.push(path.at(0));
+ for(let i=1;i<=limit;i++)pts.push(path.at(i*step));
+ if(pts.length>1000||!pts.every(p=>[p.x,p.y].every(Number.isFinite)))return CORE.toast(mode+': geometría inválida');
+ CORE.saveHistory();S().selected=pts.map(p=>add({type:'point',p}).id);CORE.updateAll();CORE.toast(mode+' · '+pts.length+' puntos · objeto original conservado');
+}
+for(const [mode,aliases] of [['DIVIDE',['DIVIDE','DIV','DIVIDIR']],['MEASURE',['MEASURE','ME','MEDIRINTERVALOS']]])reg(aliases,()=>{
+ const s=sel();if(s.length===1)return placeDivisionPoints(s[0],mode);
+ pick({mode:'object',label:mode+' · seleccioná una línea, círculo, rectángulo o polilínea recta',done:e=>placeDivisionPoints(e,mode)});
+});
+window.CAD2D_REVISION_DIVISION=Object.freeze({revisionCloudPoints,divisionPath});
+
 /* ---------- CAPA ACTUAL PARA LOS OBJETOS ---------- */
 reg(['LAYCUR','CAPAAACTUAL','PASARACAPAACTUAL'],()=>{
  const s=unlocked(sel());if(!s.length)return CORE.toast('LAYCUR: seleccioná los objetos que pasan a la capa actual');
