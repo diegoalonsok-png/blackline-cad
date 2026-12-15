@@ -13569,7 +13569,7 @@ window.CAD2D_CORE=Object.freeze({
  lastCommand:()=>cad2dLastCommand,
  wall:Object.freeze({roomRow:cadGenerateRoomRow,applyPlan:cadApplyArchitecturePlan,faces:(a,b,w,j)=>cadWallFaces(a,b,w,j),join:faces=>cadWallJoinNewFaces(faces),centerline:meta=>cadWallCenterline(meta)}),
  layout:Object.freeze({get viewports(){return cadLayoutViewports},set viewports(v){cadLayoutViewports=Array.isArray(v)?v:[]},render:()=>renderLayoutWorkspace(),switchTo:space=>switchCadSpace(space),get active(){return cadActiveSpace},options:()=>layoutPlotOptions(),svg:o=>makeSVG(o),pdf:o=>makePDF(o)}),
- ribbon:Object.freeze({add:(tab,group,items)=>cad2dAddRibbonGroup(tab,group,items),rebuild:()=>buildRibbon(document.querySelector('.tab.active')?.dataset.tab||'home')}),
+ ribbon:Object.freeze({action:t=>ribbonAction(t),icon:t=>Object.prototype.hasOwnProperty.call(icons,t)?icon(t):null,add:(tab,group,items)=>cad2dAddRibbonGroup(tab,group,items),rebuild:()=>buildRibbon(document.querySelector('.tab.active')?.dataset.tab||'home')}),
  openContextMenu:(x,y,worldPoint)=>openCadContextMenu(x,y,worldPoint),
  dimStyles:Object.freeze({validate:st=>validateDimStyle(st),render:()=>renderDimStyles(),apply:st=>applyDimStyleToForm(st),backup:()=>queueLocalBackup()}),
  project:Object.freeze({snapshot:name=>cadProjectSnapshot(name||state.file),load:(json,name)=>loadDrawingFile(new File([json],String(name||'proyecto').replace(/[\\/:*?"<>|]/g,'_')+'.cadjson',{type:'application/json'}))}), otrack:Object.freeze({get on(){return otrkOn},get anchors(){return otrkAnchors.slice()},get guide(){return otrkGuide},eligible:()=>trackingEligible()}),osnap:Object.freeze({types:()=>CAD_OSNAP_TYPES.slice(),has:mode=>cadActiveOsnaps.has(mode),
@@ -13969,7 +13969,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 })();
 })();
 </script>
-<script src="workspace-upgrade.js?v=20261215-palettes-v3"></script>
+<script src="workspace-upgrade.js?v=20261215-palettes-v5"></script>
 <script src="blackline-modern.js?v=20261207-no-vitruvia"></script>
 <script defer src="assets/dxf-block-collection.js?v=20261120-1850"></script>
 <script defer src="assets/dxf-featured-blocks.js?v=20261120-1850"></script>
