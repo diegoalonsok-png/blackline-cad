@@ -3779,6 +3779,64 @@ function cad3dEditProfileCommand(command,raw){
   selected=[r.id];selectedOpeningId=null;redraw();renderProps();text(command+' · planar profile · Ctrl+Z');
  }catch(e){text(e.message);}
 }
+/* Native planar profile operations, with bounded vertex counts and no BIM conversion. */
+function cad3dJoinProfilePoints(a,b){
+ const near=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<1e-6;
+ let p=a.map(v=>v.slice()),q=b.map(v=>v.slice());
+ if(near(p.at(-1),q[0])){}
+ else if(near(p.at(-1),q.at(-1)))q.reverse();
+ else if(near(p[0],q[0]))p.reverse();
+ else if(near(p[0],q.at(-1))){p.reverse();q.reverse();}
+ else throw Error('JOIN: endpoints must coincide');
+ p.push(...q.slice(1));const closed=near(p[0],p.at(-1));if(closed)p.pop();
+ if(p.length>128||p.length<2||(closed&&!cad3dProfileSimple(p)))throw Error('JOIN: invalid resulting profile');
+ return {points:p,closed};
+}
+function cad3dCornerProfile(points,index,d1,d2,radius){
+ const p=points.map(v=>v.slice()),b=p[index],a=p[index-1],c=p[index+1];
+ if(!a||!b||!c)throw Error('Choose an interior vertex of an open profile');
+ const l1=Math.hypot(a[0]-b[0],a[1]-b[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]);
+ if(Math.min(l1,l2)<1e-7)throw Error('Degenerate corner');
+ const u=[(a[0]-b[0])/l1,(a[1]-b[1])/l1],v=[(c[0]-b[0])/l2,(c[1]-b[1])/l2],theta=Math.acos(Math.max(-1,Math.min(1,u[0]*v[0]+u[1]*v[1])));
+ if(theta<1e-5||Math.PI-theta<1e-5)throw Error('Corner must be non-collinear');
+ if(radius){d1=d2=radius/Math.tan(theta/2);}
+ if(d1<=0||d2<=0||d1>=l1-1e-7||d2>=l2-1e-7)throw Error('Corner distances exceed adjacent segments');
+ const q=[b[0]+u[0]*d1,b[1]+u[1]*d1],t=[b[0]+v[0]*d2,b[1]+v[1]*d2];
+ let replacement=[q,t];
+ if(radius){
+  const k=radius/Math.sin(theta/2),m=Math.hypot(u[0]+v[0],u[1]+v[1]),o=[b[0]+k*(u[0]+v[0])/m,b[1]+k*(u[1]+v[1])/m];
+  const start=Math.atan2(q[1]-o[1],q[0]-o[0]),end=Math.atan2(t[1]-o[1],t[0]-o[0]),sweep=Math.atan2(Math.sin(end-start),Math.cos(end-start));
+  replacement=Array.from({length:17},(_,i)=>[o[0]+radius*Math.cos(start+sweep*i/16),o[1]+radius*Math.sin(start+sweep*i/16)]);replacement[0]=q;replacement[16]=t;
+ }
+ p.splice(index,1,...replacement);if(p.length>128)throw Error('Profile vertex limit');return p;
+}
+function cad3dExtraProfileCommand(command,raw){
+ if(placing)return text('Finish or cancel the active command first.');
+ try{
+  const rs=selected.map(id=>records.find(r=>r.id===id&&editableRecord(r))),join=command==='JOIN';
+  const eligible=r=>r&&r.type==='profile2d'&&!r.extrudedHeight&&!r.bimClass&&!r.bimClassOverride&&!r.bimSource2D&&!r.ifcGuid&&!r.ifcNativeProps&&!r.bimLevel&&Array.isArray(r.profilePoints);
+  if(rs.length!==(join?2:1)||!rs.every(eligible))throw Error(command+': select '+(join?'two':'one')+' editable non-BIM profiles');
+  const r=rs[0];let points=cad3dAdvancedProfileWorld(r),closed=!!r.profileClosed;
+  if(join){
+   if(closed||rs[1].profileClosed||r.layerId!==rs[1].layerId||Math.abs((r.z||0)-(rs[1].z||0))>1e-7)throw Error('JOIN: same-layer coplanar open profiles required');
+   ({points,closed}=cad3dJoinProfilePoints(points,cad3dAdvancedProfileWorld(rs[1])));
+  }else if(command==='PEDIT'){
+   const value=raw||window.prompt('PEDIT · CLOSE / OPEN',closed?'OPEN':'CLOSE');if(value===null)return;
+   if(!/^(CLOSE|OPEN)$/i.test(value.trim()))throw Error('PEDIT: CLOSE or OPEN');
+   closed=value.trim().toUpperCase()==='CLOSE';if(closed&&!cad3dProfileSimple(points))throw Error('PEDIT: invalid closed profile');
+  }else{
+   if(closed)throw Error(command+': initial implementation requires an open profile');
+   const fillet=command==='FILLET',value=raw||window.prompt(fillet?'FILLET · interior vertex; radius (m)':'CHAMFER · interior vertex; distance 1; distance 2 (m)',fillet?'2; 0.1':'2; 0.1; 0.1');if(value===null)return;
+   const args=cad3dNumericParameters(value,fillet?2:3);if(!Number.isInteger(args[0])||args[1]<=0||(!fillet&&args[2]<=0))throw Error('Invalid vertex or distance');
+   points=cad3dCornerProfile(points,args[0]-1,args[1],args[2],fillet?args[1]:0);
+  }
+  if(points.flat().some(v=>!Number.isFinite(v)||Math.abs(v)>100000))throw Error('Profile outside model bounds');
+  const a=(r.rot||0)*Math.PI/180,c=Math.cos(a),si=Math.sin(a),local=points.map(v=>[(v[0]-r.x)*c+(v[1]-r.y)*si,-(v[0]-r.x)*si+(v[1]-r.y)*c]),xs=local.map(v=>v[0]),ys=local.map(v=>v[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+  cad3dHistoryStart();Object.assign(r,{x:r.x+cx*c-cy*si,y:r.y+cx*si+cy*c,profilePoints:local.map(v=>[v[0]-cx,v[1]-cy]),profileClosed:closed,w:Math.max(.01,Math.max(...xs)-Math.min(...xs)),d:Math.max(.01,Math.max(...ys)-Math.min(...ys))});
+  if(join)records=records.filter(v=>v.id!==rs[1].id);
+  selected=[r.id];selectedOpeningId=null;redraw();renderProps();text(command+' · planar profile · Ctrl+Z');
+ }catch(e){text(e.message);}
+}
 function cad3dFinishPolyline(){
  if(!['polyline','line'].includes(placing))return false;
  if(cad3dDraftProfile.length>=2){
@@ -4448,7 +4506,7 @@ function cad3dInitGiroPalette(){
 }
 
 
-const CAD3D_RIBBON_GROUPS=[["Draw",[["LINE","l","line"],["PLINE","pl","polyline"],["RECTANG","rec","rectangle"],["ROUNDRECT","rrect","rectangle"],["CIRCLE","c","circle"],["ARC","a","arc"],["ELLIPSE","el","circle"],["POLYGON","","polyline"],["DIST","di","dist"],["MEASUREANGLE","","arc"],["3DPOLY","","polyline"],["3DFACE","","slab"]]],["Solids",[["BOX","","cube"],["CYLINDER","cyl","cylinder"],["SPHERE","","sphere"],["CONE","","cone"],["WEDGE","","wedge"],["PYRAMID","","pyramid"],["TORUS","","torus"],["EXTRUDE","ext","extrude"],["PRESSPULL","","extrudeface"],["REVOLVE","rev","revolve"],["LOFT","","loft"],["SWEEP","","sweep"],["VOIDEXTRUDE","","voidextrude"],["THICKEN","","extrude"]]],["Solid editing",[["SOLIDEDIT","","extrudeface"],["UNION","uni","union"],["SUBTRACT","su","subtract"],["INTERSECT","in","intersect"],["SLICE","sl","slice"],["SHELL","","shell"],["EXTRUDEFACE","ef","extrudeface"],["OFFSETFACE","","extrudeface"],["FILLETEDGE","","fillet"],["CHAMFEREDGE","","chamfer"],["SLABCUT","","slice"],["INTERFERE","inf","intersect"],["CHECK3D","","check"],["MASSPROP","","dist"]]],["Modify",[["SELECT","","select"],["SELECTALL","","select"],["SELECTINVERT","","select"],["DESELECT","","select"],["OFFSET","","polyline"],["LENGTHEN","","dist"],["TRIM","","polyline"],["EXTEND","","polyline"],["STRETCH","","move"],["UNDO","","rotate"],["REDO","","rotate"],["MOVE","m","move"],["COPY","co","copy"],["ROTATE","ro","rotate"],["ERASE","e","erase"],["3DMOVE","","move"],["3DROTATE","","rotate"],["ROTATEX","","rotate"],["ROTATEY","","rotate"],["ROTATEZ","","rotate"],["3DSCALE","","scale3d"],["MIRROR3D","","mirror"],["3DARRAY","","array"],["3DALIGN","","move"]]],["BIM",[["WALLSTYLES","","wall"],["DOORSTYLES","","door"],["WINDOWSTYLES","","window"],["SLABSTYLES","","slab"],["OPENINGSTYLES","","opening"],["STAIRSTYLES","","stair"],["RAILINGSTYLES","","railing"],["SLABCUT","","opening"],["WALLCUT","","opening"],["WALL","","wall"],["CURTAINWALL","","wall"],["SLAB","","slab"],["FLOOR","","floor"],["ROOFFLAT","","slab"],["ROOFPITCH","","slab"],["DOOR","","door"],["WINDOW","","window"],["OPENING","","opening"],["STAIR","","stair"],["RAILING","","railing"],["BIMCOLUMN","","cylinder"],["BIMBEAM","","cube"],["BIMFOOTING","","slab"],["BIMLEVEL","","layer"],["UCS","","snap"],["3DMOVE","","move"],["BIMSELECTLEVEL","","select"],["BIMSELECTCLASS","","select"],["BIMLEVELS","","array"],["BIMWALL","","wall"],["WALLFROM","","wall"],["BIMFROM2D","","cube"],["BIMQTO","","dist"],["BIMSCHEDULE","","array"],["DOORSCHEDULE","","door"],["BIMCSV","","export"],["BIMJSON","","export"],["IFCOUT","","export"],["INTERFERE","inf","intersect"],["CHECK3D","","check"],["SECTIONPLANE","","slice"],["SECTIONCUT","","slice"],["SECTIONDISPLAY","","view"],["SECTION2D","","slice"],["SECTIONTOLAYOUT","","rectangle"],["UPDATESECTIONS","","rotate"]]],["View & layers",[["TOP","","view"],["FRONT","","view"],["LEFT","","view"],["RIGHT","","view"],["BACK","","view"],["BOTTOM","","view"],["ISO","","cube"],["AXO","","cube"],["NE","","cube"],["NW","","cube"],["SE","","cube"],["SW","","cube"],["WALK","","move"],["PERSPECTIVE","","view"],["ORTHOGRAPHIC","","view"],["VIEW","v","view"],["CAMERA","","camera"],["POSITIONCAMERA","","camera"],["LOOKAROUND","","view"],["VIEWPREVIOUS","","view"],["PAN","p","move"],["ZOOM","z","zoom"],["ZOOMEXTENTS","ze","zoom"],["ZOOMIN","+","zoom"],["ZOOMOUT","-","zoom"],["RESTOREPERSPECTIVE","rp","view"],["WIREFRAME","","cube"],["SHADED","","cube"],["LAYER","la","layer"],["LAYISO","","layer"],["LAYUNISO","","layer"],["LAYMRG","","layer"],["LAYSELECT","","layer"],["OSNAP","f3","snap"],["3DOSNAP","","snap"],["SNAPUNIT","","snap"],["POLARANG","","snap"],["REGEN","","rotate"],["GRID","f7","array"],["ORTHO","f8","rectangle"],["DYN","f12","dist"]]],["Materials & lights",[["MATERIALS","mat","sphere"],["SUN","","sun"],["SKETCH","","renderSketch"],["POINTLIGHT","","sun"],["SPOTLIGHT","","sun"],["DISTANTLIGHT","","sun"],["DOWNLIGHT","","sun"],["GLOBELIGHT","","sphere"],["PANELLIGHT","","rectangle"],["LINEARLIGHT","","line"],["LIGHTLIST","","layer"]]],["Import & export",[["OPEN","","folder-open"],["CAD","","folder"],["PLAN","","rectangle"],["IFCOUT","","export"],["IFCMESH","","export"],["JSON","","export"],["DXF","","export"],["OBJ","","export"],["STL","","export"],["3MF","","export"],["PLY","","export"],["OFF","","export"],["WRL","","export"],["XYZ","","export"],["GLB","","export"],["DAE","","export"],["3DS","","export"],["FBX","","export"],["GLTF","","export"],["USD","","export"],["SHOT","","export"]]],["UCS / XYZ",[["UCS","","snap"],["UCS WORLD","","snap"],["UCS PREVIOUS","","snap"],["UCS ORIGIN","","move"],["UCS X","","rotate"],["UCS Y","","rotate"],["UCS Z","","rotate"],["UCS 3POINT","","snap"],["UCS SAVE","","layer"],["UCS RESTORE","","layer"],["UCSMAN","","layer"],["UCSICON","","snap"],["3DMOVE","","move"],["3DROTATE","","rotate"],["ROTATEX","","rotate"],["ROTATEY","","rotate"],["ROTATEZ","","rotate"],["3DSCALE","","scale3d"],["3DORBIT","","view"],["3DWALK","","move"]]]];
+const CAD3D_RIBBON_GROUPS=[["Draw",[["LINE","l","line"],["PLINE","pl","polyline"],["RECTANG","rec","rectangle"],["ROUNDRECT","rrect","rectangle"],["CIRCLE","c","circle"],["ARC","a","arc"],["ELLIPSE","el","circle"],["POLYGON","","polyline"],["DIST","di","dist"],["MEASUREANGLE","","arc"],["3DPOLY","","polyline"],["3DFACE","","slab"]]],["Solids",[["BOX","","cube"],["CYLINDER","cyl","cylinder"],["SPHERE","","sphere"],["CONE","","cone"],["WEDGE","","wedge"],["PYRAMID","","pyramid"],["TORUS","","torus"],["EXTRUDE","ext","extrude"],["PRESSPULL","","extrudeface"],["REVOLVE","rev","revolve"],["LOFT","","loft"],["SWEEP","","sweep"],["VOIDEXTRUDE","","voidextrude"],["THICKEN","","extrude"]]],["Solid editing",[["SOLIDEDIT","","extrudeface"],["UNION","uni","union"],["SUBTRACT","su","subtract"],["INTERSECT","in","intersect"],["SLICE","sl","slice"],["SHELL","","shell"],["EXTRUDEFACE","ef","extrudeface"],["OFFSETFACE","","extrudeface"],["FILLETEDGE","","fillet"],["CHAMFEREDGE","","chamfer"],["SLABCUT","","slice"],["INTERFERE","inf","intersect"],["CHECK3D","","check"],["MASSPROP","","dist"]]],["Modify",[["SELECT","","select"],["SELECTALL","","select"],["SELECTINVERT","","select"],["DESELECT","","select"],["OFFSET","","polyline"],["LENGTHEN","","dist"],["TRIM","","polyline"],["EXTEND","","polyline"],["STRETCH","","move"],["JOIN","","polyline"],["PEDIT","","polyline"],["FILLET","","fillet"],["CHAMFER","","chamfer"],["UNDO","","rotate"],["REDO","","rotate"],["MOVE","m","move"],["COPY","co","copy"],["ROTATE","ro","rotate"],["ERASE","e","erase"],["3DMOVE","","move"],["3DROTATE","","rotate"],["ROTATEX","","rotate"],["ROTATEY","","rotate"],["ROTATEZ","","rotate"],["3DSCALE","","scale3d"],["MIRROR3D","","mirror"],["3DARRAY","","array"],["3DALIGN","","move"]]],["BIM",[["WALLSTYLES","","wall"],["DOORSTYLES","","door"],["WINDOWSTYLES","","window"],["SLABSTYLES","","slab"],["OPENINGSTYLES","","opening"],["STAIRSTYLES","","stair"],["RAILINGSTYLES","","railing"],["SLABCUT","","opening"],["WALLCUT","","opening"],["WALL","","wall"],["CURTAINWALL","","wall"],["SLAB","","slab"],["FLOOR","","floor"],["ROOFFLAT","","slab"],["ROOFPITCH","","slab"],["DOOR","","door"],["WINDOW","","window"],["OPENING","","opening"],["STAIR","","stair"],["RAILING","","railing"],["BIMCOLUMN","","cylinder"],["BIMBEAM","","cube"],["BIMFOOTING","","slab"],["BIMLEVEL","","layer"],["UCS","","snap"],["3DMOVE","","move"],["BIMSELECTLEVEL","","select"],["BIMSELECTCLASS","","select"],["BIMLEVELS","","array"],["BIMWALL","","wall"],["WALLFROM","","wall"],["BIMFROM2D","","cube"],["BIMQTO","","dist"],["BIMSCHEDULE","","array"],["DOORSCHEDULE","","door"],["BIMCSV","","export"],["BIMJSON","","export"],["IFCOUT","","export"],["INTERFERE","inf","intersect"],["CHECK3D","","check"],["SECTIONPLANE","","slice"],["SECTIONCUT","","slice"],["SECTIONDISPLAY","","view"],["SECTION2D","","slice"],["SECTIONTOLAYOUT","","rectangle"],["UPDATESECTIONS","","rotate"]]],["View & layers",[["TOP","","view"],["FRONT","","view"],["LEFT","","view"],["RIGHT","","view"],["BACK","","view"],["BOTTOM","","view"],["ISO","","cube"],["AXO","","cube"],["NE","","cube"],["NW","","cube"],["SE","","cube"],["SW","","cube"],["WALK","","move"],["PERSPECTIVE","","view"],["ORTHOGRAPHIC","","view"],["VIEW","v","view"],["CAMERA","","camera"],["POSITIONCAMERA","","camera"],["LOOKAROUND","","view"],["VIEWPREVIOUS","","view"],["PAN","p","move"],["ZOOM","z","zoom"],["ZOOMEXTENTS","ze","zoom"],["ZOOMIN","+","zoom"],["ZOOMOUT","-","zoom"],["RESTOREPERSPECTIVE","rp","view"],["WIREFRAME","","cube"],["SHADED","","cube"],["LAYER","la","layer"],["LAYISO","","layer"],["LAYUNISO","","layer"],["LAYMRG","","layer"],["LAYSELECT","","layer"],["OSNAP","f3","snap"],["3DOSNAP","","snap"],["SNAPUNIT","","snap"],["POLARANG","","snap"],["REGEN","","rotate"],["GRID","f7","array"],["ORTHO","f8","rectangle"],["DYN","f12","dist"]]],["Materials & lights",[["MATERIALS","mat","sphere"],["SUN","","sun"],["SKETCH","","renderSketch"],["POINTLIGHT","","sun"],["SPOTLIGHT","","sun"],["DISTANTLIGHT","","sun"],["DOWNLIGHT","","sun"],["GLOBELIGHT","","sphere"],["PANELLIGHT","","rectangle"],["LINEARLIGHT","","line"],["LIGHTLIST","","layer"]]],["Import & export",[["OPEN","","folder-open"],["CAD","","folder"],["PLAN","","rectangle"],["IFCOUT","","export"],["IFCMESH","","export"],["JSON","","export"],["DXF","","export"],["OBJ","","export"],["STL","","export"],["3MF","","export"],["PLY","","export"],["OFF","","export"],["WRL","","export"],["XYZ","","export"],["GLB","","export"],["DAE","","export"],["3DS","","export"],["FBX","","export"],["GLTF","","export"],["USD","","export"],["SHOT","","export"]]],["UCS / XYZ",[["UCS","","snap"],["UCS WORLD","","snap"],["UCS PREVIOUS","","snap"],["UCS ORIGIN","","move"],["UCS X","","rotate"],["UCS Y","","rotate"],["UCS Z","","rotate"],["UCS 3POINT","","snap"],["UCS SAVE","","layer"],["UCS RESTORE","","layer"],["UCSMAN","","layer"],["UCSICON","","snap"],["3DMOVE","","move"],["3DROTATE","","rotate"],["ROTATEX","","rotate"],["ROTATEY","","rotate"],["ROTATEZ","","rotate"],["3DSCALE","","scale3d"],["3DORBIT","","view"],["3DWALK","","move"]]]];
 
 // Independent command bars share the ribbon catalog, icons and dispatcher.
 // New groups default to the lower dock; users can move each independently.
@@ -4515,7 +4573,7 @@ function cad3dRibbonIcon(k){
 function cad3dCommandRibbon(){
  const image=cad3dRibbonIcon;
  const groups=cad3dUniqueToolbarRows(CAD3D_RIBBON_GROUPS);
- const limited=new Set(['TRIM','EXTEND','STRETCH','OFFSET','LENGTHEN','PRESSPULL','EXTRUDEFACE','OFFSETFACE','UNION','SUBTRACT','INTERSECT','FILLETEDGE','CHAMFEREDGE','INTERFERE','IFCMESH','ROTATE','3DROTATE','3DSCALE']);
+ const limited=new Set(['JOIN','PEDIT','FILLET','CHAMFER','TRIM','EXTEND','STRETCH','OFFSET','LENGTHEN','PRESSPULL','EXTRUDEFACE','OFFSETFACE','UNION','SUBTRACT','INTERSECT','FILLETEDGE','CHAMFEREDGE','INTERFERE','IFCMESH','ROTATE','3DROTATE','3DSCALE']);
  return '<section class="cad3dCommandRibbon" aria-label="3D Modeling ribbon"><div class="cad3dRibbonTabs"><strong>3D MODELING</strong>'+groups.map((g,i)=>'<button type="button" data-ribbon-tab="'+i+'" aria-pressed="'+(i===1)+'">'+g[0]+'</button>').join('')+'<button type="button" data-ribbon-collapse aria-expanded="true" title="Collapse or expand ribbon">▴</button></div>'+groups.map((g,i)=>'<div class="cad3dRibbonPanel" role="toolbar" aria-label="'+g[0]+'" data-ribbon-panel="'+i+'"'+(i===1?'':' hidden')+'>'+g[1].map(([cmd,alias,k])=>'<button type="button" data-ribbon-command="'+cmd+'" title="'+cmd+(alias?' · '+alias.toUpperCase():'')+(limited.has(cmd)?' · limited implementation':'')+'">'+image(k)+'<span>'+cmd+'</span>'+(alias?'<small>'+alias.toUpperCase()+'</small>':'')+'</button>').join('')+'</div>').join('')+'</section>';
 }
 function cad3dBindCommandRibbon(){
@@ -12811,6 +12869,7 @@ function run3DCommand(){
  }
  if(raw&&!placing&&/^[A-Z][A-Z0-9]*(?:\s+[A-Z]+)?$/i.test(raw)&&!/^SHORTCUTMENU/i.test(raw))cad3dLastCommand=raw.toUpperCase();
  const curtain=raw.match(/^(?:CURTAINWALL|CURTAINWALLADD|MUROCORTINA)(?:\s+(.+))?$/i);if(curtain)return cad3dCreateCurtainWall(curtain[1]||'');
+ const extraProfile=raw.match(/^(JOIN|PEDIT|FILLET|CHAMFER)(?:\s+(.+))?$/i);if(extraProfile)return cad3dExtraProfileCommand(extraProfile[1].toUpperCase(),extraProfile[2]||'');
  const profileEdit=raw.match(/^(TRIM|EXTEND|STRETCH)(?:\s+(.+))?$/i);if(profileEdit)return cad3dEditProfileCommand(profileEdit[1].toUpperCase(),profileEdit[2]||'');
  const lineEdit=raw.match(/^(OFFSET|LENGTHEN)(?:\s+(.+))?$/i);if(lineEdit)return cad3dEditLineProfile(lineEdit[1].toUpperCase(),lineEdit[2]||'');
  const polygon=raw.match(/^POLYGON(?:\s+(.+))?$/i);if(polygon)return cad3dRegularPolygon(polygon[1]||'');
