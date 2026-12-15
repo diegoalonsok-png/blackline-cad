@@ -139,4 +139,18 @@ if style != 'color':
     ls.select_by_visibility = True; ls.select_crease = True; ls.select_border = True; ls.select_silhouette = True; fs.crease_angle = math.radians(140)
     lsty = ls.linestyle or bpy.data.linestyles.new('ls'); ls.linestyle = lsty
     lsty.color = (0.12, 0.12, 0.13) if style == 'croquis' else (0.35, 0.35, 0.36)
-sc.render.filepath = out; bpy.ops.render.render(write_still=True)
+sc.render.filepath = out
+try:
+    bpy.ops.render.render(write_still=True)
+except RuntimeError as exc:
+    # Some distribution builds omit OpenImageDenoise. Do not silently fail or
+    # pretend denoising ran. Increase sampling and log the degraded capability.
+    if 'without OpenImageDenoiser' not in str(exc): raise
+    print('Render quality: OIDN unavailable; retrying without denoising', flush=True)
+    sc.cycles.use_denoising = False
+    for layer in sc.view_layers:
+        if hasattr(layer.cycles, 'use_denoising'):
+            layer.cycles.use_denoising = False
+    sc.cycles.samples = max(sc.cycles.samples, 128)
+    sc.cycles.adaptive_threshold = .015
+    bpy.ops.render.render(write_still=True)
