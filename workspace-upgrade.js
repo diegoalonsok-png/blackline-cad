@@ -425,6 +425,7 @@ style.textContent+=
 '.bl-mac-palette{background:#25282d;border-color:#41464e;border-radius:10px;padding:4px;box-shadow:inset 0 0 0 1px #15191d}.bl-mac-head{background:#191d23;border:0;border-radius:7px;gap:3px;padding:3px}.bl-mac-head button{border-radius:6px;border:1px solid #353e48}.bl-mac-head button[aria-selected=true]{background:#293947;border-color:#7895a7}.bl-mac-scroll{padding:3px 2px}.bl-mac-group{border-color:#3b424b}.bl-mac-group summary{padding:6px 3px;color:#dce2ea}.bl-mac-tools{gap:3px}.bl-mac-tools button{background:#11151b;border:1px solid #30363e;border-radius:7px;height:34px;color:#dae2eb}.bl-mac-tools button svg{width:25px;height:25px}.bl-mac-tools button[data-tone=blue]{color:#c5ddec}.bl-mac-tools button[data-tone=gold]{color:#dccb9e}.bl-mac-tools button[data-tone=peach]{color:#e7c4ab}.bl-mac-tools button[data-tone=green]{color:#b6d7cc}.bl-mac-tools button[hidden],.bl-mac-group[hidden]{display:none!important}.bl-mac-tools .bl-mac-word{font:600 8px/1 system-ui;letter-spacing:-.25px}.bl-mac-search{flex-shrink:0;min-width:0;width:100%;padding:5px 7px;margin:5px 0 1px;background:#11151b;color:#e5ebf1;border:1px solid #3e4650;border-radius:6px;font-size:11px}.bl-mac-footer{background:#191d23;border-radius:5px}';
 style.textContent+='.bl-mac-palette{background:#343c47!important;border-color:#485462!important}.bl-mac-tools{gap:1px!important}.bl-mac-tools button{background:transparent!important;border:1px solid transparent!important;border-radius:4px!important;height:34px!important}.bl-mac-tools button:hover{background:#141d27!important;border-color:#708798!important}.bl-mac-tools button svg{width:27px!important;height:27px!important;stroke-width:1.65!important}.bl-mac-scroll{scrollbar-color:#566675 #343c47!important}.bl-mac-tools button[data-tone=blue]{color:#e1e8ef!important}';
 style.textContent+='.app.bl-mac2d-open>.workspace>#blMacModelPreview{grid-column:1;grid-row:1;width:100%}.app.cad-focus #blMacModelPreview,.app.cad-clean-screen #blMacModelPreview,.app.cad-simple-drawing #blMacModelPreview{display:none!important}@media(max-width:850px){.app.bl-mac2d-open>.workspace>#blMacModelPreview{position:absolute;left:0;top:0;bottom:0;width:min(210px,48vw);box-shadow:4px 0 20px #0008}}.bl-mac-tools button svg{overflow:visible!important}.bl-mac-launch[aria-pressed=true]{background:#293947!important}';
+style.textContent+='.bl-mac-tools button svg.bl-mac-color-icon{stroke:initial!important;stroke-width:1.25!important}.bl-mac-tools button svg.bl-mac-color-icon{stroke:#e5eff9!important}.bl-mac-tools button[data-tone=blue] .bl-mac-native-color{color:#9bcff1!important}.bl-mac-tools button[data-tone=gold] .bl-mac-native-color{color:#f0d18d!important}.bl-mac-tools button[data-tone=peach] .bl-mac-native-color{color:#efb58b!important}.bl-mac-tools button[data-tone=green] .bl-mac-native-color{color:#a4d7b2!important}.bl-mac-tools button svg{width:29px!important;height:29px!important}.bl-mac-tools button{height:36px!important}';
 doc.head.append(style);
 const make=(tag,cls,txt)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
 const btn=(txt,title,fn)=>{const b=make('button','',txt);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.addEventListener('click',fn);return b};
@@ -520,15 +521,72 @@ function macVector(id,glyph,mode){
  const path=macPaths[key]||macPaths[raw]||(/^ucs/.test(raw)?macPaths.ucs:null)||(/dim|measure/.test(raw)?macPaths.dimension:null)||(/zoom|view/.test(raw)?macPaths.view:null)||(/layer|lay/.test(raw)?macPaths.layers:null)||(/text|att/.test(raw)?macPaths.text:null)||(/mesh|solid|3d/.test(raw)?macPaths.box:null)||(/light|sun/.test(raw)?macPaths.sun:null)||(/surface|face/.test(raw)?macPaths.surface:null)||(/export|import/.test(raw)?macPaths.export:null)||(/select/.test(raw)?macPaths.select:null)||(/rotate|regen/.test(raw)?macPaths.rotate:null)||(/table|schedule/.test(raw)?macPaths.table:null)||(/block/.test(raw)?macPaths.block:null)||macPaths.check;
  const h=make('span');h.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/>'+(['line','polyline','rect','wall2d','polygon'].includes(key)?'<g fill="#83c9f2" stroke="none"><rect x="2" y="18" width="3" height="3"/><rect x="19" y="3" width="3" height="3"/></g>':'')+'</svg>';return h.firstElementChild;
 }
+/* Original technical, multicolour icons, independent of external assets. */
+const macSvg=(body)=>{const h=make('span');h.innerHTML='<svg class="bl-mac-color-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e5eff9" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round">'+body+'</svg>';return h.firstElementChild};
+const macCube=(x=0,y=0,scale=1,c='#67b9eb')=>'<g transform="translate('+x+' '+y+') scale('+scale+')"><path fill="#b5e1f9" d="M12 2L22 7L12 12L2 7Z"/><path fill="'+c+'" d="M2 7L12 12V22L2 17Z"/><path fill="#326caa" d="M12 12L22 7V17L12 22Z"/></g>';
+const macArrow=(color='#67dbef')=>'<path fill="'+color+'" stroke="#dff8ff" d="M12 1L17 7H14V14H10V7H7Z"/>';
+const macSurface=(grid=false)=>'<path fill="#e9a46c" d="M2 17Q6 3 12 6T22 5L19 20Q13 23 8 16T2 17Z"/><path stroke="#ffe0bf" d="M3 13Q8 7 12 11T21 10M3 17Q8 12 12 16T20 15"/>'+(grid?'<path stroke="#ffe0bf" d="M7 7L5 17M13 7L11 19M18 8L16 21"/>':'');
+const mac3DArt={
+BOX:()=>macCube(),CYLINDER:()=>'<path fill="#579bd5" d="M4 6V18A8 4 0 0 0 20 18V6Z"/><ellipse fill="#98d6fa" cx="12" cy="6" rx="8" ry="4"/><path stroke="#c9eafa" d="M7 10V18"/>',
+SPHERE:()=>'<circle fill="#428ac9" cx="12" cy="12" r="10"/><path stroke="#bce8ff" d="M2 12Q12 19 22 12M3 8Q12 3 21 8M12 2Q2 12 12 22Q22 12 12 2M12 2V22"/>',
+CONE:()=>'<path fill="#4d98d3" d="M12 2L2 18Q12 25 22 18Z"/><path fill="#91cfee" d="M12 2L12 22L2 18Z"/><ellipse fill="#3677b0" cx="12" cy="18" rx="10" ry="4"/>',
+WEDGE:()=>'<path fill="#6ab3df" d="M2 18V7L22 18L12 23Z"/><path fill="#bce6fa" d="M2 7L12 2L22 13V18Z"/><path fill="#3475ac" d="M12 23V12L22 7V18Z"/>',
+PYRAMID:()=>'<path fill="#9bd2ee" d="M12 2L2 17L12 22Z"/><path fill="#397ab5" d="M12 2L22 17L12 22Z"/>',
+TORUS:()=>'<ellipse fill="#69b4e0" cx="12" cy="12" rx="10" ry="8"/><ellipse fill="#343c47" cx="12" cy="11" rx="5" ry="3"/><path stroke="#afe4fa" d="M2 12Q12 23 22 12"/>',
+EXTRUDE:()=>macCube(3,7,.75)+macArrow(),PRESSPULL:()=>macCube(3,7,.75)+macArrow('#f2cc72'),
+REVOLVE:()=>'<path fill="#72b6dd" d="M8 3H16Q10 8 16 13T18 21H6Q5 17 8 13T8 3Z"/><path stroke="#6ce0f2" stroke-width="2" d="M4 8Q-1 13 6 16M20 8Q25 13 18 16"/><path fill="#6ce0f2" stroke="none" d="M3 13L7 17L2 18M21 13L17 17L22 18"/><path stroke="#f6d17d" stroke-dasharray="2 2" d="M12 1V23"/>',
+UNION:()=>macCube(0,0,.72)+macCube(8,7,.65,'#79c7ac'),
+SUBTRACT:()=>macCube(0,0,.75)+macCube(9,9,.59,'#e97d78')+'<path stroke="#ff9b9b" stroke-width="2" d="M16 3H22"/>',
+INTERSECT:()=>'<path fill="#4e8dc3" fill-opacity=".8" d="M2 4H15V17H2Z"/><path fill="#8666c6" fill-opacity=".8" d="M9 9H22V22H9Z"/><path fill="#d8a0f3" d="M9 9H15V17H9Z"/>',
+SLICE:()=>macCube()+'<path fill="#8fcef0" fill-opacity=".7" d="M2 4L21 17L15 22L0 9Z"/><path stroke="#f5d386" stroke-dasharray="2 2" d="M2 4L21 17"/>',
+SHELL:()=>macCube()+'<path fill="#1c415c" d="M12 5L17 7.5L12 10L7 7.5Z"/><path stroke="#9ee1f9" d="M7 7.5L12 8.5L17 7.5"/>',
+LOFT:()=>'<path fill="#e2a16e" d="M6 3L18 3L22 20L2 20Z"/><ellipse fill="#ffd6ad" cx="12" cy="3" rx="6" ry="2"/><ellipse stroke="#ffe4ca" cx="12" cy="20" rx="10" ry="3"/><path stroke="#ffe3c8" d="M6 4L5 20M18 4L19 20"/>',
+SWEEP:()=>'<path fill="#e4a06b" d="M2 15Q14 18 13 10T22 3L20 9Q16 9 18 15T2 21Z"/><path fill="#fbd6ad" d="M2 15L7 12L7 18L2 21Z"/>',
+EXTRUDEFACE:()=>'<path fill="#d99c70" d="M2 16L12 11L22 16L12 21Z"/>'+macArrow('#f2b37c'),
+'3DFACE':()=>'<path fill="#d8a37c" d="M2 18L9 3L22 8L16 21Z"/><path stroke="#ffe0b9" d="M2 18L22 8"/>',
+MIRROR3D:()=>'<path fill="#73bde7" d="M2 6L8 3V19L2 22ZM16 3L22 6V22L16 19Z"/><path stroke="#e8cb83" stroke-dasharray="2 2" d="M12 2V22"/>',
+WIREFRAME:()=>'<path stroke="#9ed9f4" d="M12 2L22 7V17L12 22L2 17V7ZM2 7L12 12L22 7M12 12V22M12 2V12L2 17M12 12L22 17"/>',
+SHADED:()=>macCube(),ISO:()=>macCube(),
+};
+const macGrip=(x,y)=>'<rect x="'+(x-1.25)+'" y="'+(y-1.25)+'" width="2.5" height="2.5" rx=".3" fill="#81ccef" stroke="none"/>';
+const mac2DArt={
+line:()=>'<path d="M3 21L21 3"/>'+macGrip(3,21)+macGrip(21,3),
+polyline:()=>'<path d="M3 20L8 6L15 16L21 4"/>'+[[3,20],[8,6],[15,16],[21,4]].map(p=>macGrip(...p)).join(''),
+spline:()=>'<path stroke="#e5eff9" d="M2 19C7 1 15 23 22 4"/>'+macGrip(2,19)+macGrip(22,4),
+circle:()=>'<circle cx="12" cy="12" r="9"/><path stroke="#88c9ec" d="M12 12L18 6"/>'+macGrip(12,12),
+donut:()=>'<circle fill="#87aabe" cx="12" cy="12" r="9"/><circle fill="#343c47" cx="12" cy="12" r="4"/>',
+rect:()=>'<rect x="3" y="5" width="18" height="14"/>'+macGrip(3,5)+macGrip(21,19),
+arc:()=>'<path d="M3 19H11A7 7 0 0 0 11 5"/>'+macGrip(3,19)+macGrip(11,5),
+point:()=>'<path stroke="#9cd8fa" d="M12 3V21M3 12H21"/><circle fill="#9cd8fa" stroke="none" cx="12" cy="12" r="2.8"/>',
+centermark:()=>'<circle stroke="#a6c9df" cx="12" cy="12" r="6"/><path stroke="#7ccbf1" d="M12 2V22M2 12H22"/>',
+centerline:()=>'<path stroke="#7ccbf1" stroke-dasharray="6 3 1 3" d="M2 20L22 4"/>',
+hatch:()=>'<path fill="#345b75" d="M3 3H21V21H3Z"/><path stroke="#9ad6fa" d="M3 9L9 3M3 15L15 3M3 21L21 3M9 21L21 9M15 21L21 15"/>',
+hatchedit:()=>'<path fill="#345b75" d="M2 2H19V19H2Z"/><path stroke="#9ad6fa" d="M2 8L8 2M2 14L14 2M2 19L19 2M8 19L19 8"/><path fill="#efbc78" d="M10 22L12 16L20 8L23 11L15 19Z"/>',
+hatchgenerateboundary:()=>'<rect fill="#45667b" x="6" y="6" width="12" height="12"/><path stroke="#9bd4f7" d="M2 2H22V22H2Z"/>'+macGrip(2,2)+macGrip(22,22),
+wipeout:()=>'<path fill="#acb8c4" d="M4 5H20V19H4Z"/><path stroke="#6caad3" stroke-dasharray="2 2" d="M2 3H22V21H2Z"/>',
+block:()=>'<rect fill="#526c84" x="2" y="4" width="14" height="13"/><circle fill="#83a8c3" cx="15" cy="15" r="6"/><path fill="#f6cd76" stroke="none" d="M18 1L19 5L23 6L19 7L18 11L17 7L13 6L17 5Z"/>',
+insert:()=>'<rect fill="#577a94" x="3" y="6" width="14" height="15"/><path fill="#9bd8f4" d="M10 2H21V14H10Z"/><path stroke="#f4d07e" d="M16 4V12M12 8H20"/>',
+bedit:()=>'<rect fill="#55758b" x="2" y="4" width="16" height="16"/><path fill="#f1bb74" d="M9 21L11 15L20 6L23 9L14 18Z"/>',
+text:()=>'<path stroke="#e8e6d8" stroke-width="2" d="M3 21L12 3L21 21M7 14H17"/>',
+dimension:()=>'<path stroke="#99d4f6" d="M3 3V21M21 3V21M3 12H21"/><path fill="#f3ce80" stroke="none" d="M3 12L8 9V15ZM21 12L16 9V15Z"/>',
+trimscissor:()=>'<path stroke="#e8eff5" d="M7 9L21 21M7 15L21 3"/><circle fill="#db947e" cx="5" cy="7" r="3"/><circle fill="#db947e" cx="5" cy="17" r="3"/>'
+};
 function getIcon(mode,id,glyph){
+ const raw=id.replace(/^cmd:/,'').toLowerCase(),up=id.toUpperCase();
  if(mode==='model'){
-  const original=source3d(id)?.querySelector('svg');return original?.cloneNode(true)||macVector(id,glyph,mode);
+  if(mac3DArt[up])return macSvg(mac3DArt[up]());
+  if(/^UCS/.test(up))return macSvg('<path stroke="#f09283" stroke-width="1.8" d="M5 19L21 19L17 16M21 19L17 22"/><path stroke="#92da9b" stroke-width="1.8" d="M5 19L16 8L11 9M16 8V13"/><path stroke="#82c9f7" stroke-width="1.8" d="M5 19V2L2 6M5 2L8 6"/>'+macGrip(5,19)+(up.includes('PREVIOUS')?'<path stroke="#f5cd76" d="M8 7Q20 0 22 12L18 9"/>':''));
+  if(/MESH/.test(up))return macSvg(macSurface(true).replace('#e9a46c','#c6ad69'));
+  if(/SURF/.test(up))return macSvg(macSurface(true));
+  const original=source3d(id)?.querySelector('svg');if(original){const svg=original.cloneNode(true);svg.classList.add('bl-mac-native-color');return svg;}
+ }else{
+  const art=mac2DArt[raw]||mac2DArt[String(glyph||'').toLowerCase()];
+  if(art)return macSvg(art());
+  const original=window.CAD2D_CORE?.ribbon?.icon?.(glyph||id);if(original){const h=make('span');h.innerHTML=original;if(h.firstElementChild){h.firstElementChild.classList.add('bl-mac-native-color');return h.firstElementChild;}}
  }
- if(glyph==='cloud'||glyph==='divide'){
-  const holder=make('span');holder.innerHTML=glyph==='cloud'?'<svg viewBox="0 0 24 24"><path d="M4 8Q0 5 5 3Q8 0 11 3Q15 0 18 4Q24 4 21 9Q25 12 21 16Q24 21 18 21Q15 24 11 21Q7 24 4 20Q0 19 3 15Q0 11 4 8Z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M2 12H22"/><g fill="#8bcafa" stroke="none"><rect x="2" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="18" y="10" width="4" height="4"/></g></svg>';return holder.firstElementChild;
- }
- const original=window.CAD2D_CORE?.ribbon?.icon?.(glyph||id);if(original){const h=make('span');h.innerHTML=original;if(h.firstElementChild)return h.firstElementChild;}
- return macVector(id,glyph,mode);
+ if(glyph==='cloud')return macSvg('<path stroke="#b9dcf2" d="M4 8Q0 5 5 3Q8 0 11 3Q15 0 18 4Q24 4 21 9Q25 12 21 16Q24 21 18 21Q15 24 11 21Q7 24 4 20Q0 19 3 15Q0 11 4 8Z"/>');
+ if(glyph==='divide')return macSvg('<path d="M2 12H22"/>'+macGrip(3,12)+macGrip(12,12)+macGrip(21,12));
+ const svg=macVector(id,glyph,mode);svg.classList.add('bl-mac-native-color');return svg;
 }
 function panel(mode,groups){
  const el=make('aside','bl-mac-palette');el.id=mode==='draw'?'blMacDrawPalette':'blMacModelPalette';el.hidden=true;el.setAttribute('aria-label',tr('Paleta de herramientas '+(mode==='draw'?'2D':'3D'),mode==='draw'?'2D tool palette':'3D tool palette'));
