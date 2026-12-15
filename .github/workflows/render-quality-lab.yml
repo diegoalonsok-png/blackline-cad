@@ -1,0 +1,45 @@
+name: Render quality laboratory
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'desktop/blender-render.py'
+      - 'desktop/render-quality-fixture.py'
+      - '.github/workflows/render-quality-lab.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install local renderer (standard public CPU runner)
+        run: sudo apt-get update && sudo apt-get install -y blender
+      - name: Build original test scene
+        run: |
+          mkdir -p render-evidence
+          blender -b --factory-startup --python-exit-code 1 -P desktop/render-quality-fixture.py -- render-evidence
+      - name: Render exterior, interior and sketch
+        run: |
+          set -e
+          for view in exterior interior; do
+            blender -b --factory-startup --python-exit-code 1 -P desktop/blender-render.py -- render-evidence/scene.glb color "$(cat render-evidence/$view.json)" "render-evidence/$view.png"
+          done
+          blender -b --factory-startup --python-exit-code 1 -P desktop/blender-render.py -- render-evidence/scene.glb croquis "$(cat render-evidence/exterior.json)" render-evidence/sketch.png
+          python3 - <<'PY'
+          import pathlib, struct
+          for name in ('exterior','interior','sketch'):
+              p=pathlib.Path('render-evidence')/(name+'.png')
+              data=p.read_bytes()
+              assert data[:8]==b'\x89PNG\r\n\x1a\n', name
+              assert struct.unpack('>II',data[16:24])==(960,600), name
+              assert len(data)>10000, name
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-quality-visual-review
+          path: render-evidence/*.png
+          if-no-files-found: warn
+          retention-days: 7
