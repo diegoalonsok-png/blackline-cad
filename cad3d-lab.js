@@ -14222,8 +14222,8 @@ function cad3dRenderPreview(){
   d.querySelectorAll('[data-rp-ai]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rpAi===mode)));
  }
  function process(){
+  if(!original){display();return;} // Keep an in-flight image decode alive when changing style.
   var ticket=cancel();result=null;showOriginal=false;display();
-  if(!original){note('Capturá una vista 3D o elegí una imagen.');return;}
   if(mode==='original'){result=original;display();note('Imagen original · '+original.width+' × '+original.height);return;}
   if(!/^[0-3]$/.test(mode)){note('Estilo no disponible.');return;}
   note('Procesando imagen con IA local…');
