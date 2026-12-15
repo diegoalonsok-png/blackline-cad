@@ -28,12 +28,34 @@ function annotationLayer(re,name,color){const l=S().layers.find(x=>re.test(Strin
 const textLayer=()=>annotationLayer(TEXT_LAYER,'TEXT','#ffffff'),tableLayer=()=>annotationLayer(TABLE_LAYER,'TABLES','#e6e6e6');
 const fmtNum=v=>Number(v).toFixed(2).replace('.',',');
 
+/* TABLESTYLE: configurable session default for new generated tables.
+ * Existing tables are not rewritten; native DXF line/text output is retained. */
+let tableStyle=null;
+function tableStyleCommand(){
+ const previous=tableStyle||{height:textH(),rowFactor:2.1,padFactor:.6,header:true};
+ const read=(label,value,min,max)=>{
+  const raw=window.prompt(label,String(value));if(raw===null)return null;
+  const n=Number(raw.trim().replace(',','.'));if(!raw.trim()||!Number.isFinite(n)||n<min||n>max)throw Error(L('Valor fuera de rango','Value out of range'));return n;
+ };
+ try{
+  const height=read(L('Altura de texto (unidades del dibujo)','Text height (drawing units)'),previous.height,1e-8,1e6);if(height===null)return;
+  const rowFactor=read(L('Altura de fila / altura de texto','Row height / text height'),previous.rowFactor,1.6,20);if(rowFactor===null)return;
+  const padFactor=read(L('Margen horizontal / altura de texto','Horizontal padding / text height'),previous.padFactor,0,10);if(padFactor===null)return;
+  const raw=window.prompt(L('Encabezado en negrita [S/N]','Bold header [Y/N]'),previous.header?'Y':'N');if(raw===null)return;
+  if(!/^[YSN]$/i.test(raw.trim()))throw Error(L('Elegí S o N','Choose Y or N'));
+  tableStyle={height,rowFactor,padFactor,header:/^[YS]$/i.test(raw.trim()),unit:S().unit};
+  CORE.toast(L('TABLESTYLE: estilo para nuevas tablas de esta sesión','TABLESTYLE: style for new tables in this session'));
+ }catch(e){CORE.toast(e.message)}
+}
+function currentTableStyle(){return tableStyle?.unit===S().unit?tableStyle:null}
+
 /* ---------- Tabla genérica: filas de texto → líneas y textos ---------- */
 function gridTable(origin,data,opt={}){
  const rows=data.map(r=>r.map(c=>String(c??'').replace(/\s+/g,' ').trim().slice(0,200)));
  const nCols=Math.max(...rows.map(r=>r.length));if(!rows.length||!nCols)return [];
  for(const r of rows)while(r.length<nCols)r.push('');
- const h=opt.h||textH(),pad=h*.6,rowH=h*2.1,cw=h*.62;
+ const style=currentTableStyle();
+ const h=opt.h||style?.height||textH(),pad=h*(style?.padFactor??.6),rowH=h*(style?.rowFactor??2.1),cw=h*.62;
  const widths=[...Array(nCols)].map((_,j)=>Math.max(h*3,...rows.map(r=>r[j].length*cw))+pad*2);
  const total=widths.reduce((a,b)=>a+b,0),layer=opt.layer||S().layerId,out=[];
  let y=origin.y;
@@ -45,7 +67,7 @@ function gridTable(origin,data,opt={}){
  rows.forEach((r,i)=>{let cx=origin.x;r.forEach((c,j)=>{
   if(c){const num=/^[-+]?\d+([.,]\d+)?\s*(m|cm|mm|m²|%)?$/.test(c)&&i>0;
    const tx=num?cx+widths[j]-pad-c.length*cw:cx+pad;
-   out.push({type:'text',p:P(tx,y-i*rowH-rowH*.68),text:c,h,layer,fontFamily:'Arial',...(i===0&&opt.header!==false?{bold:true}:{})})}
+   out.push({type:'text',p:P(tx,y-i*rowH-rowH*.68),text:c,h,layer,fontFamily:'Arial',...(i===0&&(opt.header??style?.header??true)?{bold:true}:{})})}
   cx+=widths[j]})});
  return out;
 }
@@ -186,5 +208,7 @@ reg(['PEGARTEXTO','PASTETEXT','PEGARTABLA','PASTETABLE','PEGAREXCEL'],async()=>{
  }catch(e){CORE.toast(L('Usá Ctrl+V con el cursor sobre el dibujo (el navegador no dio permiso para leer el portapapeles)','Use Ctrl+V over the drawing (clipboard permission denied)'))}
 });
 Object.assign(EXT.commands,C);
+if(!Object.prototype.hasOwnProperty.call(EXT.commands,'TABLESTYLE'))EXT.commands.TABLESTYLE=tableStyleCommand;
+if(!Object.prototype.hasOwnProperty.call(EXT.commands,'ESTILOTABLA'))EXT.commands.ESTILOTABLA=tableStyleCommand;
 window.CAD2D_TABLES=Object.freeze({noteInternalCopy,gridTable,parseTSV,parseHTMLTable,scheduleRows,addSchedule,hasLiveSchedule:()=>S().entities.some(e=>e.schedule3d?.key==='openings3d'),MARK,commands:Object.keys(C)});
 })();

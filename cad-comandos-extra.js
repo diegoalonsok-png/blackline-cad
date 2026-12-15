@@ -257,5 +257,29 @@ reg(['PROPMASA','MASSPROP','PROPIEDADESAREA'],()=>{
 /* Alias de marca de centro. */
 reg(['DIMCENTER','MARCACENTROCOTA'],()=>CORE.command('CENTERMARK'));
 
-window.CAD2D_EXTRA=Object.freeze({commands:['CONTARBLOQUES','BLOCKREPLACE','BURST','MAYUSMINUS','NUMERAR','ORIENTARTEXTO','TEXTOAMTEXTO','ALINEARTEXTO','PROPMASA','DIMCENTER']});
+
+/* SPELL: native browser spelling assistance, explicitly reviewed before commit. */
+reg(['SPELL','ORTOGRAFIA'],()=>{
+ const st=S(),list=(st.selected.length?selected():st.entities).filter(e=>e.type==='text'&&!e.attdef&&!e.cadHidden&&editable(e)&&CORE.layerFor(e)?.visible!==false);
+ const es=document.documentElement.lang==='es',t=(a,b)=>es?a:b;
+ if(!list.length)return CORE.toast(t('No hay textos editables','No editable text'));
+ if(document.getElementById('cadSpellReview'))return;
+ const dlg=document.createElement('dialog');dlg.id='cadSpellReview';dlg.style.cssText='background:#28313b;color:#e7edf2;border:1px solid #667585;border-radius:8px;padding:16px;width:min(560px,90vw);max-height:80vh;overflow:auto';
+ const heading=document.createElement('h3');heading.textContent=t('Revisar ortografía','Review spelling');dlg.append(heading);
+ const note=document.createElement('p');note.textContent=t('Usá las sugerencias del navegador. No se corrige nada automáticamente.','Use browser spelling suggestions. Nothing is corrected automatically.');dlg.append(note);
+ const lang=document.createElement('select');for(const [v,label] of [['en','English'],['es','Español'],['fr','Français'],['it','Italiano'],['de','Deutsch']]){const o=document.createElement('option');o.value=v;o.textContent=label;lang.append(o)}lang.value=es?'es':'en';lang.setAttribute('aria-label',t('Idioma','Language'));dlg.append(lang);
+ const entries=list.map(e=>{const input=document.createElement('textarea');input.value=String(e.text??'');input.spellcheck=true;input.lang=lang.value;input.setAttribute('aria-label','Text '+e.id);input.style.cssText='display:block;width:100%;box-sizing:border-box;min-height:52px;margin:8px 0';dlg.append(input);return {e,original:input.value,input}});
+ lang.onchange=()=>entries.forEach(x=>x.input.lang=lang.value);
+ const apply=document.createElement('button'),cancel=document.createElement('button');apply.textContent=t('Aplicar','Apply');cancel.textContent=t('Cancelar','Cancel');dlg.append(apply,cancel);
+ dlg.addEventListener('close',()=>dlg.remove());cancel.onclick=()=>dlg.close();
+ apply.onclick=()=>{
+  const changed=entries.filter(x=>x.input.value!==x.original);
+  if(S()!==st||changed.some(x=>!S().entities.includes(x.e)||String(x.e.text??'')!==x.original||!editable(x.e)||x.e.cadHidden||CORE.layerFor(x.e)?.visible===false)){CORE.toast(t('El dibujo cambió; repetir SPELL','Drawing changed; repeat SPELL'));dlg.close();return}
+  if(changed.length){CORE.saveHistory();for(const x of changed)x.e.text=x.input.value;done('SPELL · '+changed.length)}
+  dlg.close();
+ };
+ document.body.append(dlg);dlg.showModal();
+});
+
+window.CAD2D_EXTRA=Object.freeze({commands:['CONTARBLOQUES','BLOCKREPLACE','BURST','MAYUSMINUS','NUMERAR','ORIENTARTEXTO','TEXTOAMTEXTO','ALINEARTEXTO','PROPMASA','DIMCENTER','SPELL']});
 })();
