@@ -1747,6 +1747,12 @@ const ARCH_STYLES={
   {id:'pivot-door',name:'Pivot entrance · 120 cm',w:1.20,h:2.40,sill:0},
   {id:'french-door',name:'French glazed · 160 cm',w:1.60,h:2.20,sill:0},
   {id:'garage-door',name:'Garage sectional · 260 cm',w:2.60,h:2.40,sill:0},
+  {id:'garage-sectional-doublewidth',name:'Garage sectional · 500 cm',w:5,h:2.4,sill:0},
+  {id:'garage-sectional-black',name:'Garage sectional · graphite · 300 cm',w:3,h:2.4,sill:0},
+  {id:'garage-sliding-steel',name:'Garage sliding · steel · 350 cm',w:3.5,h:2.4,sill:0},
+  {id:'garage-double-hinged',name:'Garage double swing · 280 cm',w:2.8,h:2.3,sill:0},
+  {id:'garage-folding-four-leaf',name:'Garage folding · four leaves · 400 cm',w:4,h:2.4,sill:0},
+  {id:'elevator-sliding-double',name:'Elevator · two sliding leaves · 90 cm',w:.90,h:2.1,sill:0},
   {id:'service-door',name:'Service · 80 cm',w:.80,h:2.00,sill:0},
   {id:'terrace-door',name:'Terrace sliding · 300 cm',w:3.00,h:2.40,sill:0},
   {id:'triple-sliding-door',name:'Triple sliding · 360 cm',w:3.60,h:2.40,sill:0},
@@ -1903,7 +1909,7 @@ function cad3DOpeningDefaults(kind,styleId){
  var id=String(styleId||'').toLowerCase(),triple=/triple|three|3-leaf/.test(id),
   double=/double|two-leaf|french|terrace/.test(id),leaves=/six|6-leaf/.test(id)&&!/pane/.test(id)?6:/four|4-leaf/.test(id)?4:triple?3:double?2:1;
  if(kind==='door'){
-  return {operation:/fixed/.test(id)?'fixed':/garage/.test(id)?'sectional':/sliding|pocket/.test(id)?'sliding':
+  return {operation:/fixed/.test(id)?'fixed':/garage-double-hinged/.test(id)?'hinged':/garage-folding/.test(id)?'folding':/garage-sliding/.test(id)?'sliding':/garage/.test(id)?'sectional':/sliding|pocket/.test(id)?'sliding':
    /fold/.test(id)?'folding':/pivot/.test(id)?'pivot':'hinged',
    leaves:leaves,hinge:/right/.test(id)?'right':'left',swing:'in',openAngle:0,openPercent:0};
  }
@@ -2592,6 +2598,17 @@ var CAD3D_COMPONENTS={
  [0,0,0,.2,.2,.83,0x515c63],[0,0,.81,.28,.28,.07,0xd1d5d4]]}
 };
 
+/* Schematic elevator cabins: native editable metric blocks, not engineered lift systems. */
+(function(){
+ const metal=0xb3bdc5,dark=0x46515c,light=0xe0e5e7;
+ function cabin(w,d,h,doorW){
+  const t=.06,side=(w-doorW)/2,parts=[[0,0,0,w,d,.08,dark],[0,d/2-t/2,.08,w,t,h-.16,metal],[-w/2+t/2,0,.08,t,d,h-.16,metal],[w/2-t/2,0,.08,t,d,h-.16,metal],[0,0,h-.08,w,d,.08,light],[-w/2+side/2,-d/2+t/2,.08,side,t,h-.16,metal],[w/2-side/2,-d/2+t/2,.08,side,t,h-.16,metal],[0,-d/2+t/2,h-.28,doorW,t,.20,metal],[0,-d/2+.04,.08,doorW,.05,.02,dark],[w/2-.08,-d/2+.09,1,.07,.035,.22,dark]];
+  return parts;
+ }
+ for(const [id,name,w,d,h,door] of [['lift-cabin-compact','Ascensor compacto · esquema',1.25,1.35,2.3,.8],['lift-cabin-passenger','Ascensor de pasajeros · esquema',1.6,1.8,2.4,.9],['lift-cabin-service','Ascensor de servicio · esquema',2.1,2.5,2.6,1.2]]){
+  if(!CAD3D_COMPONENTS[id])CAD3D_COMPONENTS[id]={name,group:'Ascensores',w,d,h,parts:cabin(w,d,h,door),quality:'schematic'};
+ }
+})();
 /* CAD3D_LIBRARY_PLUS_V1: lightweight native metric assets, no external downloads. */
 (function(){
  const C=CAD3D_COMPONENTS;
@@ -9492,6 +9509,7 @@ function cad3DGlazingPattern(opening,door){
 }
 function cad3DCarpentryFinish(id){
  id=String(id||'');
+ if(/^garage-|^elevator-sliding-/.test(id))return /black/.test(id)?{frame:0x273139,leaf:0x354047}:{frame:0x858e96,leaf:0xb7c1c8};
  if(!/^bl-carp(?:2)?-/.test(id))return null;
  return /black/.test(id)?{frame:0x273139,leaf:0x354047}: /bronze/.test(id)?{frame:0x796047,leaf:0x947555}:
  /walnut/.test(id)?{frame:0x64452f,leaf:0x875c40}: /teak/.test(id)?{frame:0x765032,leaf:0xa8794c}: /oak/.test(id)?{frame:0x9f8057,leaf:0xc5a171}:{frame:0xe1e2df,leaf:0xf0efeb};
@@ -9620,6 +9638,7 @@ function architectureParts(r,part){
       else if(/panel/.test(opening.styleId)){var panels=/walnut/.test(opening.styleId)?3:2;for(var panelIndex=0;panelIndex<panels;panelIndex++)carpPart(reliefW,.014,Math.max(.02,reliefH/panels-.035),leafCenter,-.030,z+frame+.09+panelIndex*reliefH/panels,finish.frame,0,motion);}
      }
     }
+    if(cfg.operation==='sectional'){for(var seam=1;seam<5;seam++)carpPart(Math.max(.03,leafW-.025),.008,.012,leafCenter,-.026,z+frame+leafH*seam/5,0x66727b,0,motion);}
     cad3DPaneBars(carpPart,opening,true,leafCenter,leafW,z+frame,leafH,motion);
     // A bar on each leaf makes its angle and opening direction legible in 3D.
     if(cfg.operation!=='fixed')carpPart(.024,.065,.08,leafCenter+(cfg.hinge==='left'?leafW*.30:-leafW*.30),
