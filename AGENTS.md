@@ -22,3 +22,8 @@ Ver también `PROJECT_MEMORY.md`.
 - Controlar escala por varias referencias reales, bloques, capas y vanos. Ventanas corredizas: marcos y perfiles 0,09 mm, vidrio 0,00 mm; puertas: marco y jambas 0,09 mm, hoja y arco 0,05 mm; artefactos de baño 0,15 mm. Cotas 0,00 mm. No hatch bajo carpinterías.
 - Cotas interiores de filo interior de pared a filo interior de pared, líneas auxiliares en las caras o esquinas reales y entidades DIMENSION nativas. Baño completo con inodoro y bidé apoyados por detrás en pared, lavatorio y ducha o bañera. Cada puerta, ventana, portón, mueble y sanitario será un BLOCK/INSERT editable con su capa y espesor. No explotar objetos ni aprobar baños incompletos.
 - Cumplir la auditoría del manual y no declarar una prueba ni aprobación que no se haya realizado.
+
+## 4. Mejora incremental del CAD (12 dic 2026)
+- Inventariar, comprobar, corregir, probar y fusionar. Reutilizar comandos, alias, módulos y motores ya existentes; no duplicar BIM, IFC, XREF, bloques dinámicos ni sus editores.
+- Conservar la interfaz bloqueada, las asociaciones de geometría y el dibujo original ante errores. Comparar regresiones con la versión principal y registrar evidencia de pruebas interactivas y de intercambio DWG/DXF antes de afirmar equivalencia o publicar cambios que afecten esos flujos.
+- Fusionar únicamente cambios verificados; distinguir rama, integración, despliegue y funcionamiento en producción. No ocultar pruebas fallidas.

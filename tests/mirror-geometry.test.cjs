@@ -1,0 +1,18 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const src=fs.readFileSync(require("node:path").join(__dirname,"../index.html"),"utf8");
+const api=vm.runInNewContext(src.slice(src.indexOf("function cadMirrorExact("),src.indexOf("function doTransform(t,p)"))+";({cadMirrorExact,cadMirrorPlan})");
+const {cadMirrorExact:m,cadMirrorPlan:plan}=api;
+const a={x:0,y:0},v={x:0,y:1},diag={x:1,y:2},near=(x,y)=>assert.ok(Math.abs(x-y)<1e-9,x+" != "+y);
+let line={id:1,type:"line",a:{x:2,y:3},b:{x:5,y:7},layer:"0"};
+near(m(line,a,v).a.x,-2);near(m(line,a,v).b.y,7);near(line.a.x,2);
+let arc=m({type:"arc",c:a,r:3,a0:0,a1:Math.PI/2},a,v);near(arc.a0,Math.PI/2);near(arc.a1,Math.PI);near(arc.r,3);
+let rect=m({type:"rect",a,b:{x:2,y:3}},a,diag);assert.equal(rect.type,"polyline");assert.equal(rect.pts.length,4);near(Math.hypot(rect.pts[1].x,rect.pts[1].y),2);
+let e=m({type:"ellipse",c:{x:2,y:3},rx:2,ry:1,rotation:.25},a,v);near(e.rotation,Math.PI-.25);
+let ref={type:"blockRef",p:{x:2,y:3},rotation:30,blockName:"door",dynamic:{width:1},attrs:{TAG:"A"}};let f=m(ref,a,v);assert.equal(f.flipBlockX,true);near(f.rotation,330);near(f.dynamic.width,1);assert.equal(f.attrs.TAG,"A");let back=m(f,a,v);near(back.rotation,30);near(back.p.x,2);assert.equal(back.flipBlockX,false);
+let text=m({type:"text",p:{x:2,y:0},rotation:0,text:"ROOM"},a,v);near(text.rotation,0);assert.equal(text.text,"ROOM");
+let h=m({type:"hatch",hatchStyle:"solid",pts:[a,v,diag],holes:[[a,v,diag]]},a,v);near(h.holes[0][2].x,-1);
+assert.throws(()=>m(line,a,a));assert.throws(()=>m({...line,wall2d:{}},a,v));assert.throws(()=>m({...line,xref:true},a,v));
+assert.equal(plan([line,{...line,id:2,layer:"locked"}],[1,2],{},e=>({visible:true,locked:e.layer==="locked"}),a,v,false).length,1);
+assert.throws(()=>plan([line,{id:2,type:"line",autoOpeningRef:1}],[1],{},()=>({visible:true}),a,v,false));
+console.log("Mirror geometry and protection checks passed");
