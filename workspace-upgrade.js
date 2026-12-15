@@ -767,6 +767,8 @@ const bimRows2=[
  ['door','Exportar aberturas','Export openings','BIMOPENINGS'],['room','Exportar locales','Export spaces','BIMSPACES'],['materials','Exportar materiales','Export materials','BIMMATERIALS']
 ];
 const bimRows3=[
+ ['wall','Muro 3D','3D wall','WALL'],['slab','Losa 3D','3D slab','SLAB'],['slab','Piso','Floor','FLOOR'],['door','Puerta','Door','DOOR'],['window','Ventana','Window','WINDOW'],['opening','Vano paramétrico','Parametric opening','OPENING'],['stair','Escalera 3D','3D stair','STAIR'],['railing','Baranda / pasamanos 3D','3D railing / handrail','RAILING'],['opening','Perforar muro con sólido','Cut wall with solid','WALLCUT'],['opening','Perforar losa','Cut slab','SLABCUT'],
+
  ['column','Columna','Column','BIMCOLUMN'],['beam','Viga','Beam','BIMBEAM'],['footing','Fundación','Footing','BIMFOOTING'],['levels','Nivel','Level','BIMLEVEL'],
  ['levels','Gestionar niveles','Manage levels','BIMLEVELS'],['wall','Muro BIM','BIM wall','BIMWALL'],['building','BIM desde planta','BIM from plan','BIMFROM2D'],['properties','Seleccionar clase','Select class','BIMSELECTCLASS'],['levels','Seleccionar nivel','Select level','BIMSELECTLEVEL'],
  ['table','Cómputo','Quantities','BIMQTO'],['table','Planilla BIM','BIM schedule','BIMSCHEDULE'],['door','Planilla aberturas','Opening schedule','DOORSCHEDULE'],
@@ -777,7 +779,7 @@ const bim2Ids=new Set(bimRows2.map(r=>r[3]));
 const bim3Ids=new Set(bimRows3.map(r=>r[3]));
 // Design retains physical architectural placement; BIM owns data and coordination.
 for(let i=designRows2.length-1;i>=0;i--)if(bim2Ids.has(designRows2[i][3]))designRows2.splice(i,1);
-for(let i=designRows3.length-1;i>=0;i--)if(bim3Ids.has(designRows3[i][3]))designRows3.splice(i,1);
+for(let i=designRows3.length-1;i>=0;i--)if(bim3Ids.has(designRows3[i][3])&&!['WALL','SLAB','FLOOR','DOOR','WINDOW','OPENING','STAIR','RAILING','BIMCOLUMN','BIMBEAM','BIMFOOTING'].includes(designRows3[i][3]))designRows3.splice(i,1);
 for(const g of drawGroups)g[3]=g[3].filter(r=>!bim2Ids.has(r[0].replace(/^cmd:/,'')));
 for(const g of modelGroups)g[3]=g[3].filter(r=>!bim3Ids.has(r[0]));
 // Faceted miniatures use independent SVG paths, not raster screenshots or external icon assets.
