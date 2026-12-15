@@ -525,7 +525,9 @@ function mountModel(){
  modelLaunch=btn('3D',tr('Mostrar/ocultar paleta izquierda de modelado 3D','Show/hide left 3D modeling palette'),()=>setPref('model',!prefs.model));modelLaunch.className='btn bl-mac-launch';
  head.insertBefore(modelLaunch,head.querySelector('[data-max]'));sync();resize();
 }
-new MutationObserver(mountModel).observe(doc.body,{childList:true});
+const modelObserver=new MutationObserver(mountModel);
+modelObserver.observe(app,{childList:true});
+modelObserver.observe(doc.body,{childList:true});
 mountModel();sync();resize();
 window.BlacklineMacPalettes=Object.freeze({show2D:()=>setPref('draw',true),hide2D:()=>setPref('draw',false),show3D:openModel,hide3D:()=>setPref('model',false),get preferences(){return {...prefs}}});
 })();
