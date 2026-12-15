@@ -488,7 +488,7 @@ function complete3DGroups(){
  }
 }
 
-let drawPanel,modelPanel,modelRoot,drawLaunch,modelLaunch,drawCheck,modelCheck;
+let drawPanel,modelPanel,modelRoot,drawLaunch,modelLaunch,drawCheck,modelCheck,visibleLaunch;
 function source3d(cmd){return Array.from(modelRoot?.querySelectorAll('[data-ribbon-command]')||[]).find(b=>b.dataset.ribbonCommand===cmd)}
 function setPref(which,on){prefs[which]=!!on;if(on)prefs[which==='draw'?'model':'draw']=false;save();sync();resize()}
 function openModel(){setPref('model',true);if(window.BlacklineCAD3D?.enabled)return;doc.getElementById('cad3dOpen')?.click()}
@@ -550,13 +550,14 @@ function sync(){
  if(modelPanel)modelPanel.hidden=!prefs.model||!in3D;
  if(drawLaunch)drawLaunch.setAttribute('aria-pressed',String(prefs.draw));
  if(modelLaunch)modelLaunch.setAttribute('aria-pressed',String(prefs.model));
+ if(visibleLaunch){visibleLaunch.setAttribute('aria-pressed',String(prefs.draw&&!in3D));visibleLaunch.setAttribute('aria-expanded',String(prefs.draw&&!in3D))}
  if(drawCheck)drawCheck.checked=prefs.draw;
  if(modelCheck)modelCheck.checked=prefs.model;
 }
 drawPanel=panel('draw',drawGroups);workspace.insertBefore(drawPanel,canvas);
 const controls=doc.querySelector('.cad-workspace-controls');
 if(controls){
- drawLaunch=btn('2D',tr('Mostrar/ocultar paleta izquierda de dibujo 2D','Show/hide left 2D drawing palette'),()=>setPref('draw',!prefs.draw));drawLaunch.className='btn slim bl-mac-launch';controls.insertBefore(drawLaunch,doc.getElementById('cadWorkspaceButton'));
+ drawLaunch=btn(tr('Paletas','Palettes'),tr('Mostrar/ocultar paleta izquierda de dibujo 2D','Show/hide left 2D drawing palette'),()=>setPref('draw',!prefs.draw));drawLaunch.className='btn slim bl-mac-launch';controls.insertBefore(drawLaunch,doc.getElementById('cadWorkspaceButton'));
 }
 const menu=doc.getElementById('cadWorkspaceMenu');
 if(menu){
@@ -574,12 +575,28 @@ function mountModel(){
  const body=root.querySelector('.body'),head=root.querySelector('.head');if(!body||!head)return;
  modelRoot=root;complete3DGroups();modelPanel=panel('model',modelGroups);body.prepend(modelPanel);
  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['hidden']});
- modelLaunch=btn('3D',tr('Mostrar/ocultar paleta izquierda de modelado 3D','Show/hide left 3D modeling palette'),()=>setPref('model',!prefs.model));modelLaunch.className='btn bl-mac-launch';
+ modelLaunch=btn(tr('Paleta 3D','3D palette'),tr('Mostrar/ocultar paleta izquierda de modelado 3D','Show/hide left 3D modeling palette'),()=>setPref('model',!prefs.model));modelLaunch.className='btn bl-mac-launch';
  head.insertBefore(modelLaunch,head.querySelector('[data-max]'));sync();resize();
 }
 const modelObserver=new MutationObserver(mountModel);
 modelObserver.observe(app,{childList:true});
 modelObserver.observe(doc.body,{childList:true});
-mountModel();sync();resize();
+mountModel();
+/* BLACKLINE_MAC_PALETTE_LAUNCH_V3 · prominent fixed entry, independent of ribbon tabs. */
+const tabbar=doc.getElementById('tabs');
+if(tabbar){
+ visibleLaunch=btn(tr('Paletas','Palettes'),tr('Abrir / ocultar herramientas 2D y 3D a la izquierda','Show / hide left 2D and 3D tools'),()=>{
+  if(app.classList.contains('cad-simple-drawing')||app.classList.contains('cad-focus'))window.CAD2D_SIMPLE_WORKSPACE?.openProfessional();
+  setPref('draw',!prefs.draw);
+ });
+ visibleLaunch.id='blMacPaletteToggle';visibleLaunch.className='btn slim bl-mac-launch';visibleLaunch.setAttribute('aria-controls','blMacDrawPalette');visibleLaunch.setAttribute('aria-expanded','false');
+ const glyph=make('span');glyph.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M5 7h2M5 11h2M5 15h2"/></svg>';visibleLaunch.prepend(glyph);
+ visibleLaunch.style.cssText='display:inline-flex;gap:5px;align-items:center;align-self:center;flex:0 0 auto;margin:0 4px 0 0;white-space:nowrap;border:1px solid #678598;color:#dceefb;background:#25343f;font-size:11px;padding:4px 8px;border-radius:7px';
+ tabbar.prepend(visibleLaunch);
+}
+const direct=new URLSearchParams(location.search).get('palette');
+if(direct==='draw'||direct==='2d'){setPref('draw',true)}
+else if(direct==='model'||direct==='3d'){setPref('model',true)}
+sync();resize();
 window.BlacklineMacPalettes=Object.freeze({show2D:()=>setPref('draw',true),hide2D:()=>setPref('draw',false),show3D:openModel,hide3D:()=>setPref('model',false),get preferences(){return {...prefs}}});
 })();
