@@ -407,8 +407,8 @@ checkAuthentication();
 const doc=document,app=doc.querySelector('.app'),workspace=doc.querySelector('.workspace'),canvas=doc.getElementById('canvasWrap');
 if(!app||!workspace||!canvas||doc.getElementById('blMacPaletteStyle'))return;
 const key='blackline-mac-tool-palettes-v1';
-let prefs={draw:false,model:false};
-try{const saved=JSON.parse(localStorage.getItem(key)||'{}');prefs={draw:saved.draw===true,model:saved.model===true}}catch(_){}
+let prefs={draw:false,model:false,design:false};
+try{const saved=JSON.parse(localStorage.getItem(key)||'{}');prefs={draw:saved.draw===true,model:saved.model===true,design:saved.design===true};if(prefs.design){prefs.draw=false;prefs.model=false}}catch(_){}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(prefs))}catch(_){}};
 const es=()=>/^es/i.test(doc.documentElement.lang||'es');
 const tr=(s,e)=>es()?s:e;
@@ -426,6 +426,7 @@ style.textContent+=
 style.textContent+='.bl-mac-palette{background:#343c47!important;border-color:#485462!important}.bl-mac-tools{gap:1px!important}.bl-mac-tools button{background:transparent!important;border:1px solid transparent!important;border-radius:4px!important;height:34px!important}.bl-mac-tools button:hover{background:#141d27!important;border-color:#708798!important}.bl-mac-tools button svg{width:27px!important;height:27px!important;stroke-width:1.65!important}.bl-mac-scroll{scrollbar-color:#566675 #343c47!important}.bl-mac-tools button[data-tone=blue]{color:#e1e8ef!important}';
 style.textContent+='.app.bl-mac2d-open>.workspace>#blMacModelPreview{grid-column:1;grid-row:1;width:100%}.app.cad-focus #blMacModelPreview,.app.cad-clean-screen #blMacModelPreview,.app.cad-simple-drawing #blMacModelPreview{display:none!important}@media(max-width:850px){.app.bl-mac2d-open>.workspace>#blMacModelPreview{position:absolute;left:0;top:0;bottom:0;width:min(210px,48vw);box-shadow:4px 0 20px #0008}}.bl-mac-tools button svg{overflow:visible!important}.bl-mac-launch[aria-pressed=true]{background:#293947!important}';
 style.textContent+='.bl-mac-tools button svg.bl-mac-color-icon{stroke:initial!important;stroke-width:1.25!important}.bl-mac-tools button svg.bl-mac-color-icon{stroke:#e5eff9!important}.bl-mac-tools button[data-tone=blue] .bl-mac-native-color{color:#9bcff1!important}.bl-mac-tools button[data-tone=gold] .bl-mac-native-color{color:#f0d18d!important}.bl-mac-tools button[data-tone=peach] .bl-mac-native-color{color:#efb58b!important}.bl-mac-tools button[data-tone=green] .bl-mac-native-color{color:#a4d7b2!important}.bl-mac-tools button svg{width:29px!important;height:29px!important}.bl-mac-tools button{height:36px!important}';
+style.textContent+='.app.bl-mac2d-open>.workspace>#blDesign2D{grid-column:1;grid-row:1;width:100%}#cad3dLab #blDesign3D{flex:0 0 clamp(174px,15vw,224px);align-self:stretch;min-height:0;order:-20}.app.cad-focus #blDesign2D,.app.cad-clean-screen #blDesign2D,.app.cad-simple-drawing #blDesign2D{display:none!important}@media(max-width:850px){#blDesign2D{position:absolute;left:0;top:0;bottom:0;width:min(210px,48vw)}#cad3dLab #blDesign3D{position:absolute;left:0;top:0;bottom:0;z-index:35}}.bl-design-tools{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}.bl-design-tools button{height:64px!important;flex-direction:column;gap:4px;padding:3px!important}.bl-design-tools button span{font-size:10px;line-height:1.1;white-space:normal;text-align:center}.bl-design-tools button svg{width:33px!important;height:33px!important}.bl-design-options{display:grid;gap:4px;margin:3px 0 7px}.bl-design-options label{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:10px}.bl-design-options select{min-width:0;max-width:65%;background:#202b36;color:#e8f1fa;border:1px solid #617386;border-radius:4px;font-size:11px;padding:3px}.bl-mac-head button{font-size:10px!important}.bl-mac-tools button[hidden]{display:none!important}#blMacDrawPalette [data-tone=white] .bl-mac-native-color{color:#e6c587!important}#blMacDrawPalette [data-tone=blue] .bl-mac-native-color{color:#8ed6fc!important}#blMacDrawPalette [data-tone=gold] .bl-mac-native-color{color:#f7c16d!important}#blMacDrawPalette [data-tone=green] .bl-mac-native-color{color:#9ce6b0!important}';
 doc.head.append(style);
 const make=(tag,cls,txt)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
 const btn=(txt,title,fn)=>{const b=make('button','',txt);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.addEventListener('click',fn);return b};
@@ -472,6 +473,18 @@ drawGroups.push(
  ['Láminas y exportación','Layouts & export','white',[cmd('LAYOUT','Espacio papel','Paper space','layout'),cmd('NUEVALAMINA','Nueva lámina','New layout','rect'),cmd('TITLEBLOCK','Rótulo','Title block','table'),cmd('CTB','Estilos de impresión','Plot styles','color'),cmd('PLOT','Imprimir PDF','Plot PDF','print'),cmd('BATCHPLOT','PDF multipágina','Batch plot','print'),cmd('SAVE','Guardar DXF','Save DXF','save'),cmd('SAVEDWG','Guardar DWG','Save DWG','save'),cmd('EXPORTMENU','Exportar','Export','export'),cmd('OPEN','Abrir','Open','open')]],
  ['Control y diagnóstico','Quality & diagnostics','white',[cmd('AUDIT','Auditar dibujo','Audit drawing','check'),cmd('RECOVER','Recuperar archivo','Recover file','open'),cmd('DWGCOMPARE','Comparar dibujos','Compare drawings','copy'),cmd('DUPCHECK','Detectar duplicados','Check duplicates','copy'),cmd('PERFORMANCE','Rendimiento','Performance','distance'),cmd('DRAWINGRECOVERY','Copias de seguridad','Drawing recovery','save')]]
 );
+/* Additional tools routed to existing commands. */
+extend(drawGroups,'Draw',[cmd('LINEACONST','Línea de construcción','Construction line','line'),cmd('SEMIRRECTA','Semirrecta','Ray','line')]);
+extend(drawGroups,'Modify',[cmd('GRUPO','Agrupar','Group','select'),cmd('DESAGRUPAR','Desagrupar','Ungroup','explode'),cmd('ALFRENTE','Traer al frente','Bring to front','layers'),cmd('ALFONDO','Enviar al fondo','Send to back','layers')]);
+extend(drawGroups,'View',[cmd('ANGLE','Medir ángulo','Measure angle','dimAngular')]);
+extend(drawGroups,'Layouts & export',[cmd('MVIEW','Ventana gráfica','Viewport','rect')]);
+extend(modelGroups,'Solids',[['VOIDEXTRUDE','Extruir vacío','Void extrusion'],['FILLETEDGE','Redondear arista','Fillet edge'],['CHAMFEREDGE','Biselar arista','Chamfer edge'],['OFFSETFACE','Desplazar cara','Offset face'],['SOLIDEDIT','Editar sólido','Solid edit'],['CHECK3D','Comprobar sólido','Check solid'],['MASSPROP','Propiedades de masa','Mass properties']]);
+extend(modelGroups,'Profiles & surfaces',[['THICKEN','Espesar','Thicken']]);
+extend(modelGroups,'Draw',[['ROUNDRECT','Rectángulo redondeado','Rounded rectangle'],['DIST','Distancia','Distance'],['MEASUREANGLE','Medir ángulo','Measure angle']]);
+extend(modelGroups,'Modify',[['3DMOVE','Mover 3D','3D move'],['ROTATEX','Girar X','Rotate X'],['ROTATEY','Girar Y','Rotate Y'],['ROTATEZ','Girar Z','Rotate Z'],['3DARRAY','Matriz 3D','3D array'],['3DALIGN','Alinear 3D','3D align']]);
+extend(modelGroups,'UCS / XYZ',[['UCS SAVE','Guardar SCP','Save UCS'],['UCS RESTORE','Restaurar SCP','Restore UCS'],['UCSMAN','Gestionar SCP','Manage UCS'],['UCSICON','Icono SCP','UCS icon']]);
+extend(modelGroups,'BIM architecture',[['STAIR','Escalera','Stair'],['RAILING','Baranda','Railing'],['BIMFOOTING','Fundación','Footing'],['BIMLEVEL','Nivel','Level'],['WALLFROM','Muro desde línea','Wall from line']]);
+extend(modelGroups,'View',[['RIGHT','Derecha','Right'],['BACK','Posterior','Back'],['BOTTOM','Inferior','Bottom'],['PERSPECTIVE','Perspectiva','Perspective'],['ORTHOGRAPHIC','Ortogonal','Orthographic'],['CAMERA','Cámara','Camera'],['VIEWPREVIOUS','Vista anterior','Previous view']]);
 const modelGroupNames={
  'Draw':['Dibujar','Draw','white'],'Solids':['Sólidos','Solids','blue'],'Solid editing':['Edición de sólidos','Solid editing','blue'],
  'Modify':['Modificar','Modify','white'],'BIM':['Arquitectura y BIM','Architecture & BIM','gold'],'View & layers':['Vistas y capas','Views & layers','blue'],
@@ -491,9 +504,9 @@ function complete3DGroups(){
  }
 }
 
-let drawPanel,modelPanel,previewPanel,modelRoot,drawLaunch,modelLaunch,drawCheck,modelCheck,visibleLaunch,modelTab;
+let drawPanel,modelPanel,previewPanel,modelRoot,drawLaunch,modelLaunch,drawCheck,modelCheck,visibleLaunch,modelTab,designTab,design2D,design3D,designLaunch;
 function source3d(cmd){return Array.from(modelRoot?.querySelectorAll('[data-ribbon-command]')||[]).find(b=>b.dataset.ribbonCommand===cmd)}
-function setPref(which,on){prefs[which]=!!on;if(on)prefs[which==='draw'?'model':'draw']=false;save();sync();resize()}
+function setPref(which,on){if(on)for(const k of ['draw','model','design'])prefs[k]=k===which;else prefs[which]=false;save();sync();resize()}
 function openModel(){setPref('model',true)}
 function openDraw(){setPref('draw',true)}
 function run(mode,id){
@@ -588,10 +601,69 @@ function getIcon(mode,id,glyph){
  if(glyph==='divide')return macSvg('<path d="M2 12H22"/>'+macGrip(3,12)+macGrip(12,12)+macGrip(21,12));
  const svg=macVector(id,glyph,mode);svg.classList.add('bl-mac-native-color');return svg;
 }
+/* BLACKLINE_DESIGN_PALETTE_V1 · shared architecture workflow, native engines. */
+const designArt={
+ wall:'<path fill="#ad9478" d="M2 6H22V18H2Z"/><path stroke="#ffdfad" d="M2 12H22M7 6V12M17 6V12M12 12V18"/>',
+ door:'<path fill="#7e9cb2" d="M3 3H21V21H18V6H6V21H3Z"/><path fill="#d7ad71" d="M6 6L16 10V23L6 20Z"/><circle fill="#f7df94" cx="13" cy="15" r="1"/>',
+ window:'<path fill="#b7e7fa" d="M3 3H21V21H3Z"/><path fill="#4d91c2" d="M5 5H19V19H5Z"/><path stroke="#e6f9ff" d="M12 4V20M4 12H20M6 10L10 6"/>',
+ opening:'<path fill="#bea58b" d="M2 4H22V20H17V8H7V20H2Z"/><path stroke="#8bdbfa" stroke-dasharray="2 2" d="M7 20H17"/>',
+ slab:'<path fill="#bdd3dc" d="M2 10L13 4L22 9L11 15Z"/><path fill="#789bac" d="M2 10V15L11 20V15ZM11 15L22 9V14L11 20Z"/>',
+ stair:'<path fill="#d2b179" d="M2 20H6V16H10V12H14V8H18V4H22V22H2Z"/>',
+ railing:'<path stroke="#e9c986" stroke-width="2" d="M3 6L21 3M3 6V21M9 5V20M15 4V19M21 3V18M3 19L21 16"/>',
+ column:'<path fill="#a6bdd0" d="M8 3H16V21H8Z"/><path fill="#d8e7ed" d="M5 2H19V5H5ZM5 19H19V22H5Z"/>',
+ beam:'<path fill="#8ab3cd" d="M2 5H22V9H14V15H22V19H2V15H10V9H2Z"/>',
+ room:'<path fill="#486f68" d="M3 3H21V21H3Z"/><path stroke="#a8e1b1" stroke-dasharray="2 2" d="M6 6H18V18H6Z"/><path stroke="#c6edcf" d="M9 12H15M12 9V15"/>',
+ table:'<path fill="#516c83" d="M2 3H22V21H2Z"/><path stroke="#a9d6ef" d="M2 9H22M2 15H22M9 3V21M16 3V21"/>',
+ gallery:'<path fill="#72a9cb" d="M2 2H10V10H2ZM14 2H22V10H14ZM2 14H10V22H2Z"/><path stroke="#f7d387" stroke-width="2" d="M18 14V22M14 18H22"/>',
+ furniture:'<path fill="#d1ae80" d="M3 7H21V19H3Z"/><path fill="#e0c49b" d="M5 4H19V12H5Z"/><path stroke="#f8dfb5" d="M12 12V19M5 19V22M19 19V22"/>'
+};
+const designRows2=[
+ ['wall','Muro','Wall','WALL'],['door','Puerta','Door','opening:door'],['window','Ventana','Window','opening:window'],['opening','Vano','Opening','opening:void'],
+ ['room','Local / superficie','Space / area','LOCAL'],['stair','Escaleras','Stairs','ESCALERA'],['furniture','Mobiliario','Furniture','MOBILIARIO'],['gallery','Galería','Gallery','GALERIA'],
+ ['gallery','Baños','Bathrooms','BANO'],['gallery','Cocinas','Kitchens','COCINA'],['door','Cambiar abertura','Replace opening','CAMBIARABERTURA'],['table','Planilla de aberturas','Opening schedule','DOORSCHEDULE'],['table','Superficies','Room schedule','SUPERFICIES'],['table','Cómputo BIM','BIM quantities','BIMLIVE']
+];
+const designRows3=[
+ ['wall','Muro','Wall','WALL'],['door','Puerta','Door','DOOR'],['window','Ventana','Window','WINDOW'],['opening','Vano','Opening','OPENING'],
+ ['slab','Losa','Slab','SLAB'],['slab','Piso','Floor','FLOOR'],['stair','Escalera','Stair','STAIR'],['railing','Baranda','Railing','RAILING'],
+ ['column','Columna','Column','BIMCOLUMN'],['beam','Viga','Beam','BIMBEAM'],['slab','Fundación','Footing','BIMFOOTING'],['wall','Muro desde línea','Wall from line','WALLFROM'],
+ ['slab','Nivel','Level','BIMLEVEL'],['gallery','BIM desde planta','BIM from plan','BIMFROM2D'],['table','Cómputo','Quantities','BIMQTO'],['table','Planilla BIM','BIM schedule','BIMSCHEDULE'],['table','Planilla aberturas','Opening schedule','DOORSCHEDULE'],['gallery','Corte','Section','SECTIONPLANE']
+];
+function designPanel(is3D){
+ const el=make('aside','bl-mac-palette bl-design-palette');el.id=is3D?'blDesign3D':'blDesign2D';el.hidden=true;
+ const head=make('div','bl-mac-head');
+ for(const [id,label] of [['draw','2D'],['model','3D'],['design','Design']]){
+  const b=btn(label,label,()=>{if(id==='draw'&&is3D)window.BlacklineCAD3D?.close();setPref(id,true)});b.setAttribute('aria-selected',String(id==='design'));head.append(b);
+ }
+ const close=btn('«',tr('Ocultar paleta','Hide palette'),()=>setPref('design',false));close.className='bl-mac-close';head.append(close);el.append(head);
+ const search=make('input','bl-mac-search');search.type='search';search.placeholder=tr('Buscar objeto…','Find an object…');search.setAttribute('aria-label',search.placeholder);el.append(search);
+ const sc=make('div','bl-mac-scroll');const foot=make('div','bl-mac-footer',is3D?tr('Objetos BIM 3D','3D BIM objects'):tr('Objetos de arquitectura 2D','2D architectural objects'));
+ const options=make('div','bl-design-options');
+ const sel=(label,rows)=>{const l=make('label');l.append(make('span','',label));const a=make('select');for(const [v,t] of rows){const o=make('option','',t);o.value=v;a.append(o)}l.append(a);options.append(l);return a};
+ const doorWidth=sel(tr('Puerta','Door'),[.6,.65,.7,.75,.8,.85,.9,.95,1,1.1,1.2].map(w=>[String(Math.round(w*100)).padStart(3,'0'),w.toFixed(2)+' m']));doorWidth.value='090';
+ const side=sel(tr('Giro','Swing'),[['izquierda',tr('Izquierda','Left')],['derecha',tr('Derecha','Right')]]);
+ const windowWidth=sel(tr('Ventana','Window'),[.6,.75,.9,1,1.2,1.5,1.8,2.1,2.4,3].map(w=>[String(Math.round(w*100)).padStart(3,'0'),w.toFixed(2)+' m']));windowWidth.value='120';
+ const windowType=sel(tr('Marco','Frame'),[['simple',tr('Simple','Single')],['parteluz',tr('Parteluz','Mullion')]]);
+ const voidWidth=sel(tr('Vano','Opening'),[.7,.8,.9,1,1.2,1.5,1.8,2.4,3].map(w=>[String(Math.round(w*100)).padStart(3,'0'),w.toFixed(2)+' m']));voidWidth.value='100';
+ if(!is3D)sc.append(options);
+ const rows=is3D?designRows3:designRows2;
+ const grid=make('div','bl-mac-tools bl-design-tools');
+ for(const [art,spanish,english,command] of rows){
+  const label=tr(spanish,english),b=btn('',label+' · '+command,()=>{
+   if(is3D){run('model',command);return}
+   if(!command.startsWith('opening:')){run('draw','cmd:'+command);return}
+   if(doc.getElementById('command')?.value.trim())return window.CAD2D_CORE?.toast(tr('Terminá el comando actual.','Finish the current command.'));
+   const id=command==='opening:door'?'Puerta abatible '+doorWidth.value+' · '+side.value:command==='opening:void'?'Vano libre '+voidWidth.value:windowType.value==='parteluz'?'Ventana marco + parteluz '+windowWidth.value:'Ventana marco simple '+windowWidth.value;
+   if(!window.CAD2D_INSERT_LIBRARY_BLOCK?.(id))window.CAD2D_CORE?.toast(tr('Tipo no disponible; elegí otra medida.','Type unavailable; choose another width.'));
+  });b.dataset.designCommand=command;b.append(macSvg(designArt[art]),make('span','',label));grid.append(b);
+ }
+ windowType.addEventListener('change',()=>{for(const o of windowWidth.options)o.disabled=windowType.value==='parteluz'&&!['120','150','180','210','240','300'].includes(o.value);if(windowWidth.selectedOptions[0]?.disabled)windowWidth.value='120'});
+ search.addEventListener('keydown',e=>e.stopPropagation());search.addEventListener('input',()=>{const q=search.value.toLowerCase();for(const b of grid.children)b.hidden=!b.title.toLowerCase().includes(q)});
+ sc.append(grid);el.append(sc,foot);return el;
+}
 function panel(mode,groups){
  const el=make('aside','bl-mac-palette');el.id=mode==='draw'?'blMacDrawPalette':'blMacModelPalette';el.hidden=true;el.setAttribute('aria-label',tr('Paleta de herramientas '+(mode==='draw'?'2D':'3D'),mode==='draw'?'2D tool palette':'3D tool palette'));
  const head=make('div','bl-mac-head');head.setAttribute('role','tablist');
- for(const [type,s,e,fn] of [['draw','Dibujo','Drawing',openDraw],['model','Modelado','Modeling',openModel]]){
+ for(const [type,s,e,fn] of [['draw','Dibujo','Drawing',openDraw],['model','Modelado','Modeling',openModel],['design','Diseño','Design',()=>setPref('design',true)]]){
   const b=btn(tr(s,e),tr(s,e),fn);b.setAttribute('role','tab');b.setAttribute('aria-selected',String(mode===type));head.append(b);
  }
  const close=btn('«',tr('Ocultar paleta','Hide palette'),()=>setPref(mode,false));close.className='bl-mac-close';head.append(close);el.append(head);
@@ -614,7 +686,10 @@ function panel(mode,groups){
 }
 function sync(){
  const in3D=!!modelRoot&&!modelRoot.hidden;
- if(drawPanel){drawPanel.hidden=!prefs.draw||in3D;app.classList.toggle('bl-mac2d-open',(prefs.draw||prefs.model)&&!in3D)}
+ if(drawPanel){drawPanel.hidden=!prefs.draw||in3D;app.classList.toggle('bl-mac2d-open',(prefs.draw||prefs.model||prefs.design)&&!in3D)}
+ if(design2D)design2D.hidden=!prefs.design||in3D;
+ if(design3D)design3D.hidden=!prefs.design||!in3D;
+ for(const b of [designTab,designLaunch])if(b)b.setAttribute('aria-pressed',String(prefs.design));
  if(previewPanel)previewPanel.hidden=!prefs.model||in3D;
  if(modelPanel)modelPanel.hidden=!prefs.model||!in3D;
  if(drawLaunch)drawLaunch.setAttribute('aria-pressed',String(prefs.draw));
@@ -625,6 +700,7 @@ function sync(){
  if(modelCheck)modelCheck.checked=prefs.model;
 }
 drawPanel=panel('draw',drawGroups);workspace.insertBefore(drawPanel,canvas);
+design2D=designPanel(false);workspace.insertBefore(design2D,canvas);
 previewPanel=panel('model',modelGroups);previewPanel.id='blMacModelPreview';workspace.insertBefore(previewPanel,canvas);
 const controls=doc.querySelector('.cad-workspace-controls');
 if(controls){
@@ -644,11 +720,11 @@ if(menu){
 function mountModel(){
  const root=doc.getElementById('cad3dLab');if(!root||root===modelRoot)return;
  const body=root.querySelector('.body'),head=root.querySelector('.head');if(!body||!head)return;
- modelRoot=root;complete3DGroups();modelPanel=panel('model',modelGroups);body.prepend(modelPanel);
+ modelRoot=root;complete3DGroups();modelPanel=panel('model',modelGroups);body.prepend(modelPanel);design3D=designPanel(true);body.prepend(design3D);
  const next=panel('model',modelGroups);next.id='blMacModelPreview';previewPanel.replaceWith(next);previewPanel=next;
  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['hidden']});
  modelLaunch=btn(tr('Paleta 3D','3D palette'),tr('Mostrar/ocultar paleta izquierda de modelado 3D','Show/hide left 3D modeling palette'),()=>setPref('model',!prefs.model));modelLaunch.className='btn bl-mac-launch';
- head.insertBefore(modelLaunch,head.querySelector('[data-max]'));sync();resize();
+ head.insertBefore(modelLaunch,head.querySelector('[data-max]'));designLaunch=btn('Design',tr('Paleta de diseño BIM','BIM design palette'),()=>setPref('design',!prefs.design));designLaunch.className='btn bl-mac-launch';head.insertBefore(designLaunch,head.querySelector('[data-max]'));sync();resize();
 }
 const modelObserver=new MutationObserver(mountModel);
 modelObserver.observe(app,{childList:true});
@@ -664,11 +740,13 @@ if(tabbar){
  visibleLaunch=launch('draw','2D');visibleLaunch.id='blMacPaletteToggle';visibleLaunch.setAttribute('aria-controls','blMacDrawPalette');
  modelTab=launch('model','3D');modelTab.id='blMacModelToggle';modelTab.setAttribute('aria-controls','blMacModelPreview');
  const anchor=tabbar.querySelector('[data-tab="architecture"],[data-tab="arch"]')||Array.from(tabbar.children).find(b=>/^(Architecture|Arquitectura)$/i.test(b.textContent.trim()))||tabbar.querySelector('[data-tab="home"]');
- if(anchor)anchor.after(visibleLaunch,modelTab);else tabbar.prepend(visibleLaunch,modelTab);
+ designTab=launch('design','Design');designTab.id='blDesignToggle';designTab.setAttribute('aria-controls','blDesign2D');
+ if(anchor)anchor.after(visibleLaunch,modelTab,designTab);else tabbar.prepend(visibleLaunch,modelTab,designTab);
 }
 const direct=new URLSearchParams(location.search).get('palette');
 if(direct==='draw'||direct==='2d'){setPref('draw',true)}
 else if(direct==='model'||direct==='3d'){setPref('model',true)}
+else if(direct==='design'){setPref('design',true)}
 sync();resize();
-window.BlacklineMacPalettes=Object.freeze({show2D:()=>setPref('draw',true),hide2D:()=>setPref('draw',false),show3D:openModel,hide3D:()=>setPref('model',false),get preferences(){return {...prefs}}});
+window.BlacklineMacPalettes=Object.freeze({show2D:()=>setPref('draw',true),hide2D:()=>setPref('draw',false),show3D:openModel,hide3D:()=>setPref('model',false),showDesign:()=>setPref('design',true),hideDesign:()=>setPref('design',false),get preferences(){return {...prefs}}});
 })();
