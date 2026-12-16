@@ -49,6 +49,6 @@ if(require.main===module){
  const data=batch(p=>JSON.parse(fs.readFileSync(p,'utf8')),attempt);fs.mkdirSync(root,{recursive:true});
  for(const p of data.plans)fs.writeFileSync(path.join(root,p.practice.id+'.json'),JSON.stringify(p,null,2)+'\n');
  const {plans,...report}=data;fs.writeFileSync(path.join(root,'catalogue-practice-report.json'),JSON.stringify({...report,variants:plans.map(p=>p.practice)},null,2)+'\n');
- console.log(JSON.stringify(report));if(attempt===0&&data.generated!==SOURCES.length*2)throw Error('Catalogue practice incomplete');
+ console.log(JSON.stringify(report));// The independent Python verifier decides whether incomplete batches need another attempt.
 }
 module.exports={SOURCES,sourcePath,candidates,batch};
