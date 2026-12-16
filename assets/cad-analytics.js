@@ -8,6 +8,13 @@
  var GA_ID='G-4C16S8207W';
  var DOMINIO='blackline-cad.org';
  var host=location.hostname;
+ /* Una sola dirección para Google: quien entra por www pasa a blackline-cad.org.
+  * Si el navegador ya guardó datos en www (copias de dibujos, ajustes), no se
+  * redirige, para no esconderle esos datos a quien ya usaba el sitio ahí. */
+ if(host==='www.'+DOMINIO){
+  var guardado=0;try{guardado=localStorage.length}catch(e){}
+  if(!guardado){location.replace('https://'+DOMINIO+location.pathname+location.search+location.hash);return}
+ }
  if(!GA_ID||!(host===DOMINIO||host==='www.'+DOMINIO))return;
  var EEA=['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'];
  window.dataLayer=window.dataLayer||[];
