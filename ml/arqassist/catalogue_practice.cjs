@@ -6,7 +6,7 @@ const sourcePath=id=>'assets/'+(id.startsWith('plan-')?'arq-catalogue':'arq-tipo
 const EPS=1e-6,copy=p=>JSON.parse(JSON.stringify(p));
 const round=v=>Math.round(v*1e6)/1e6;
 function candidates(plan,id,attempt=0){
- if(!Number.isInteger(attempt)||attempt<0||attempt>4)throw Error('Invalid practice attempt');
+ if(!Number.isInteger(attempt)||attempt<0||attempt>8)throw Error('Invalid practice attempt');
  if(!SOURCES.includes(id)||plan.schema!=='blackline.architecture.v1'||plan.units!=='m'||!Array.isArray(plan.walls)||!Array.isArray(plan.openings)||!Array.isArray(plan.rooms)||!Array.isArray(plan.blocks))throw Error('Unsupported reference '+id);
  const walls=new Map(plan.walls.map(w=>[w.id,w]));
  const length=w=>Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]);
@@ -17,7 +17,10 @@ function candidates(plan,id,attempt=0){
   return plan.openings.every((q,j)=>i===j||q.host!==o.host||(Number.isFinite(q.offset)&&Number.isFinite(q.width)&&(hi+.05<=q.offset-q.width/2+EPS||lo-.05>=q.offset+q.width/2-EPS)));
  };
  const out=[];
- for(const [tag,changes] of [['window-width',[{width:.1},{width:-.1}]],['window-position',[{offset:.1},{offset:-.1}]]]){
+ // Recovery changes the search strategy, never the clearance or scale rules.
+ const recovery=attempt>=5,delta=recovery?.05:.1;
+ const clearance=(o,i)=>{const w=walls.get(o.host),lo=o.offset-o.width/2,hi=o.offset+o.width/2;return Math.min(lo,length(w)-hi,...plan.openings.flatMap((q,j)=>j===i||q.host!==o.host?[]:[Math.max(q.offset-q.width/2-hi,lo-q.offset-q.width/2)]));};
+ for(const [tag,changes] of [['window-width',[{width:delta},{width:-delta}]],['window-position',[{offset:delta},{offset:-delta}]]]){
   const alternatives=[];
   for(let i=0;i<plan.openings.length;i++){
    const o=plan.openings[i];if(o.kind!=='framed-window'||!valid(o,i))continue;
@@ -29,10 +32,13 @@ function candidates(plan,id,attempt=0){
     if('code' in p)p.code=variantId;
     if('name' in p)p.name=String(p.name)+' · práctica '+tag;
     p.practice={id:variantId,sourceId:id,sourcePath:sourcePath(id),status:'experimental-not-for-publication',change:{openingIndex:i,host:o.host,field:Object.keys(change)[0],before:o[Object.keys(change)[0]],after:q[Object.keys(change)[0]]},limitations:['Checks opening host boundaries and adjacent openings on the same wall only.','Does not verify rendered cuts, light, ventilation, structure or code compliance.']};
-    alternatives.push(p);
+    if(recovery)p.practice.strategy='recovery-clearance-first-5cm';
+    alternatives.push({plan:p,clearance:clearance(q,i),index:i});
    }
   }
-  if(alternatives[attempt])out.push(alternatives[attempt]);
+  if(recovery)alternatives.sort((a,b)=>b.clearance-a.clearance||a.index-b.index);
+  const choice=alternatives[recovery?attempt-5:attempt];
+  if(choice)out.push(choice.plan);
  }
  return out;
 }
