@@ -5,6 +5,7 @@
 const TARGETS=Object.freeze({
  bedroom:{width:2.7,area:9,roles:[['bed','singlebed','doublebed','kingbed','bunk'],['wardrobe']]},
  bathroom:{width:1.2,area:2.4,roles:[['toilet','toiletCompact'],['basin','basin45'],['shower','shower75','bathtub','bathtub150']]},
+ toilette:{width:1.2,area:1.8,roles:[['toilet','toiletCompact'],['basin','basin45']]},
  kitchen:{width:1.8,area:4,roles:[['sink'],['range'],['fridge']]},
  living:{width:3,area:12,roles:[['sofa']]},
  circulation:{width:1.0}, dining:{width:2.5,area:7,roles:[['table4','table6','table8']]},
@@ -19,7 +20,7 @@ function evaluate(plan){
  const test=(ok,code,id,actual,target)=>{checks++;if(!ok)findings.push({code,id,actual,target});};
  for(const r of plan.rooms){
   if(!rect(r.clearBounds))continue;
-  const t=TARGETS[r.kind];if(!t)continue;
+  const t=TARGETS[r.kind==='bathroom'&&r.use==='toilette'?'toilette':r.kind];if(!t)continue;
   const b=r.clearBounds,w=Math.min(b[2],b[3]),area=b[2]*b[3];
   test(w+EPS>=t.width,'practice-room-width',r.id,w,t.width);
   if(t.area)test(area+EPS>=t.area,'practice-room-area',r.id,area,t.area);
