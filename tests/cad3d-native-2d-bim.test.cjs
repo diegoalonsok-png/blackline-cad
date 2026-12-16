@@ -34,3 +34,19 @@ test('native command keeps underlay option and adds undoable 3D conversion',()=>
  assert.match(src,/tool\('plan','Use CAD2D plan'/);assert.match(src,/tool\('bimfrom2d','Build BIM from CAD2D'/);assert.match(src,/else if\(a==='bimfrom2d'\)buildBimFromOpenCAD2D\(\)/);
  const body=part('buildBimFromOpenCAD2D','useOpenCAD2D');assert.match(body,/cad3dHistoryStart\(\)/);assert.match(body,/cad3dHistoryCapture\(\)/);assert.doesNotMatch(body,/core\.state\.entities\s*=/);
 });
+
+test('automatic conversion uses actual layer names, not opaque layer IDs',()=>{
+ const line=(id,layer,y)=>({id,layer,type:'line',a:{x:0,y},b:{x:5,y}});
+ const data={unit:'m',layers:[{id:'l1',name:'A-WALL'},{id:'l2',name:'A-MOBILIARIO'},{id:'0',name:'0'}],entities:[line(1,'l1',0),line(2,'l1',.2),line(3,'l2',3),line(4,'l2',3.1),line(5,'0',6),line(6,'0',6.1)]};
+ const before=JSON.stringify(data),r=build(data,{detectWalls:true});
+ assert.equal(r.stats.detectedWalls,1);assert(Math.abs(r.records[0].d-.2)<1e-9);assert.equal(JSON.stringify(data),before);
+ const fallback=build({...data,entities:data.entities.slice(2)},{detectWalls:true});
+ assert.equal(fallback.stats.detectedWalls,1);assert.match(fallback.issues.join(' '),/unclassified/);
+ assert.throws(()=>build({...data,entities:data.entities.slice(2,4)},{detectWalls:true}),/No native BIM/);
+});
+test('automatic 3D regeneration budgets retained manual records and starts history before removal',()=>{
+ const body=part('buildBimFromOpenCAD2D','cad3dSunSideMarkup');
+ assert.match(body,/const retained=auto\?records\.filter\(r=>!r\.cad3dFrom2DView\):records/);
+ assert.match(body,/retained\.length\+result\.records\.length>1000/);
+ assert(body.indexOf('cad3dHistoryStart()')<body.indexOf('records=retained'));
+});
