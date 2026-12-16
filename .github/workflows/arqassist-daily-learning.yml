@@ -9,6 +9,8 @@ on:
       - 'ml/arqassist/daily_candidates.py'
       - 'ml/arqassist/house_practice.cjs'
       - 'ml/arqassist/dimensional_practice.cjs'
+      - 'ml/arqassist/catalogue_practice.cjs'
+      - 'ml/arqassist/practice/catalogue-variants-v1.json'
       - 'tests/arqassist-dimensional-practice.test.cjs'
       - 'ml/arqassist/train_house_quality.py'
       - '.github/workflows/arqassist-daily-learning.yml'
@@ -43,6 +45,8 @@ jobs:
         run: python ml/arqassist/daily_candidates.py --out /tmp/arqassist-daily --benchmark /tmp/arqassist-daily/geometry.json
       - name: Validate dimensional and drafting practice rules
         run: node --test tests/arqassist-dimensional-practice.test.cjs
+      - name: Generate validated practice variants from shared native plans
+        run: node ml/arqassist/catalogue_practice.cjs /tmp/arqassist-daily/catalogue-practice
       - name: Practice 168 residential programs and train quality predictor
         run: |
           node ml/arqassist/house_practice.cjs /tmp/arqassist-daily/house-practice.json
