@@ -34,15 +34,27 @@ ipcMain.handle('blender:choose', async (event) => {
   let p = r.filePaths[0]; if (p.endsWith('.app')) p = path.join(p, 'Contents/MacOS/Blender');
   fs.writeFileSync(BLENDER_PREFS(), JSON.stringify({ path: p })); return { found: !!findBlender() };
 });
+// Treat the renderer IPC payload as untrusted. All lights are bounded plain data.
+function sanitizeBlenderLights(raw) {
+  const clamp = (v,d,a,b) => typeof v === 'number' && Number.isFinite(v) ? Math.max(a,Math.min(b,v)) : d;
+  const types = new Set(['point','spot','linear','ceiling','globe','distant','panel']);
+  return (Array.isArray(raw)?raw:[]).slice(0,48).filter(v=>v&&types.has(v.type)&&v.enabled!==false&&[v.x,v.y,v.z].every(Number.isFinite)).map(v=>({
+    type:v.type, name:String(v.name||'Light').slice(0,60),
+    x:clamp(v.x,0,-1e6,1e6),y:clamp(v.y,0,-1e6,1e6),z:clamp(v.z,0,-1e6,1e6),
+    power:clamp(v.power,12,0,80),color:typeof v.color==='string'&&/^#[0-9a-f]{6}$/i.test(v.color)?v.color:'#fff2dd',
+    angleDeg:clamp(v.angleDeg,30,3,90),azimuth:clamp(v.azimuth,0,-360,360),elevation:clamp(v.elevation,-75,-90,90),
+    length:clamp(v.length,1.2,.1,12)
+  }));
+}
 ipcMain.handle('blender:render', async (event, job) => {
   if (!fromSite(event)) throw new Error('Origen no permitido');
   const exe = findBlender(); if (!exe) return { error: 'missing' };
   if (blenderBusy) return { error: 'busy' };
-  const style = ['croquis', 'blanco', 'color'].includes(job?.style) ? job.style : 'color';
+  const style = ['croquis', 'blanco', 'color', 'native'].includes(job?.style) ? job.style : 'color';
   const glb = job?.glb instanceof Uint8Array ? job.glb : null; if (!glb || glb.byteLength > 200e6) throw new Error('Escena inválida');
   const num = (v, d) => Number.isFinite(Number(v)) ? Number(v) : d, vec = (a) => Array.isArray(a) && a.length === 3 ? a.map(v => num(v, 0)) : [0, 0, 0];
   const cam = { position: vec(job.camera?.position), target: vec(job.camera?.target), fov: num(job.camera?.fov, 35), ortho: !!job.camera?.ortho, orthoScale: num(job.camera?.orthoScale, 20),
-    sunAzimuth: num(job.camera?.sunAzimuth, 215), sunElevation: num(job.camera?.sunElevation, 42),
+    sunAzimuth: num(job.camera?.sunAzimuth, 215), sunElevation: num(job.camera?.sunElevation, 42), sunEnabled: job.camera?.sunEnabled !== false, sunPower: Math.min(2.5, Math.max(0, num(job.camera?.sunPower, 1))), lights: sanitizeBlenderLights(job.camera?.lights),
     width: Math.min(3840, Math.max(320, Math.round(num(job.camera?.width, 1600)))), height: Math.min(2160, Math.max(240, Math.round(num(job.camera?.height, 1000)))), samples: Math.min(256, Math.max(8, Math.round(num(job.camera?.samples, 64)))) };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cad2d3d-render-'));
   const scene = path.join(dir, 'escena.glb'), script = path.join(dir, 'render.py'), out = path.join(dir, 'render.png');

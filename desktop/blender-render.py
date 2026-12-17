@@ -45,6 +45,8 @@ for o in list(bpy.data.objects):
     if o.type != 'MESH': continue
     for v in o.bound_box:
         w = o.matrix_world @ mathutils.Vector(v); lo = mathutils.Vector(map(min, lo, w)); hi = mathutils.Vector(map(max, hi, w))
+    if style == 'native':
+        continue  # preserve imported GLB material colors and opacity
     n = o.name.lower()
     if n.startswith(('losa', 'slab', 'floor', 'piso')):
         o.data.materials.clear(); o.data.materials.append(mat('floor', OAK if style != 'croquis' else (0.95, 0.95, 0.94), .4, wood=style != 'croquis')); continue
@@ -58,9 +60,41 @@ bpy.context.object.data.materials.append(mat('ground', (0.97, 0.97, 0.96), .9))
 az = math.radians(float(cam.get('sunAzimuth', 215))); el = math.radians(float(cam.get('sunElevation', 42)))
 bpy.ops.object.light_add(type='SUN'); sun = bpy.context.object
 sun.rotation_euler = mathutils.Vector((-math.cos(el) * math.cos(az), -math.cos(el) * math.sin(az), -math.sin(el))).to_track_quat('-Z', 'Y').to_euler()
-sun.data.energy = 4.5; sun.data.angle = math.radians(6); sun.data.color = (1, .96, .9)
+sun.data.energy = (4.5 * float(cam.get('sunPower', 1))) if cam.get('sunEnabled', True) else 0; sun.data.angle = math.radians(6); sun.data.color = (1, .96, .9)
 wd = bpy.data.worlds.new('w'); sc.world = wd; wd.use_nodes = True
-wd.node_tree.nodes['Background'].inputs['Color'].default_value = (0.95, 0.96, 0.98, 1); wd.node_tree.nodes['Background'].inputs['Strength'].default_value = .55
+wd.node_tree.nodes['Background'].inputs['Color'].default_value = (0.95, 0.96, 0.98, 1); wd.node_tree.nodes['Background'].inputs['Strength'].default_value = .55 if cam.get('sunEnabled', True) else .025
+# CAD preview power is not photometric: approximate W for local lights,
+# and approximate irradiance for directional sources. Cycles computes shadows.
+for light in cam.get('lights', []):
+    kind = light['type']
+    typ = {'point':'POINT', 'globe':'POINT', 'spot':'SPOT', 'ceiling':'SPOT',
+           'panel':'AREA', 'linear':'AREA', 'distant':'SUN'}[kind]
+    data = bpy.data.lights.new(light['name'], typ)
+    obj = bpy.data.objects.new(light['name'], data); sc.collection.objects.link(obj)
+    obj.location = (light['x'], light['y'], light['z'])
+    a = math.radians(light['azimuth']); e = math.radians(light['elevation'])
+    direction = mathutils.Vector((math.cos(e)*math.cos(a), math.cos(e)*math.sin(a), math.sin(e)))
+    obj.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
+    h = light['color'].lstrip('#')
+    def linear_channel(v):
+        return v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
+    data.color = tuple(linear_channel(int(h[i:i+2], 16) / 255) for i in (0, 2, 4))
+    data.energy = light['power'] if typ == 'SUN' else light['power'] * 10
+    if typ == 'SPOT':
+        data.spot_size = math.radians(min(179, light['angleDeg'] * 2))
+        data.spot_blend = .28
+        data.shadow_soft_size = .04
+    elif typ == 'POINT':
+        data.shadow_soft_size = .15 if kind == 'globe' else .04
+    elif typ == 'SUN':
+        data.angle = math.radians(3)
+    elif typ == 'AREA':
+        data.shape = 'RECTANGLE'
+        data.size = light['length']
+        data.size_y = .08 if kind == 'linear' else light['length']
+        if kind == 'linear':
+            # Native linear fixtures distribute along the horizontal azimuth.
+            obj.rotation_euler = (0, 0, a)
 bpy.ops.object.camera_add(location=cam['position']); c = bpy.context.object; sc.camera = c
 c.rotation_euler = (mathutils.Vector(cam['target']) - mathutils.Vector(cam['position'])).to_track_quat('-Z', 'Y').to_euler()
 if cam.get('ortho'):
@@ -70,8 +104,8 @@ else:
 sc.render.engine = 'CYCLES'; sc.cycles.samples = int(cam.get('samples', 64)); sc.cycles.use_denoising = True
 sc.render.resolution_x = int(cam.get('width', 1600)); sc.render.resolution_y = int(cam.get('height', 1000))
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.exposure = -.55 if style == 'color' else -.2
-if style == 'color': sc.view_settings.look = 'AgX - Medium High Contrast'
-if style != 'color':
+if style in ('color', 'native'): sc.view_settings.look = 'AgX - Medium High Contrast'
+if style not in ('color', 'native'):
     sc.render.use_freestyle = True; sc.render.line_thickness_mode = 'ABSOLUTE'; sc.render.line_thickness = 1.3 if style == 'croquis' else .9
     fs = sc.view_layers[0].freestyle_settings; ls = fs.linesets[0] if fs.linesets else fs.linesets.new('l')
     ls.select_by_visibility = True; ls.select_crease = True; ls.select_border = True; ls.select_silhouette = True; fs.crease_angle = math.radians(140)
