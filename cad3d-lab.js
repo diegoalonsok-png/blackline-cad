@@ -11635,8 +11635,8 @@ function cad3dBlenderSetup(){
  var bridge=window.blacklineDesktop?.blender,btn=root.querySelector('.cad3dBlenderLaunch');if(!bridge||!btn)return;btn.hidden=false;
  var dlg=document.createElement('dialog');dlg.className='cad3dBlenderDialog';
  dlg.innerHTML='<form method="dialog" class="bh"><strong>RENDER CON BLENDER</strong><button value="x" aria-label="Cerrar">×</button></form>'+
-  '<p class="bi">Usa Blender instalado en tu computadora: gratis, sin subir nada. Toma la vista actual de la cámara y el sol.</p>'+
-  '<div class="bs"><button type="button" data-bl="croquis">Croquis<br><small>blanco y líneas negras</small></button><button type="button" data-bl="blanco">Blanco y madera<br><small>líneas grises suaves</small></button><button type="button" data-bl="color">Color y materiales<br><small>sol y luz suave</small></button></div>'+
+  '<p class="bi">Blender Cycles local · cámara, sol y luces del proyecto. La potencia de luminarias es aproximada, no fotométrica.</p>'+
+  '<div class="bs"><button type="button" data-bl="croquis">Croquis<br><small>blanco y líneas negras</small></button><button type="button" data-bl="blanco">Blanco y madera<br><small>líneas grises suaves</small></button><button type="button" data-bl="color">Color y materiales<br><small>sol y luz suave</small></button><button type="button" data-bl="native">Materiales originales<br><small>colores GLB y luces del proyecto</small></button></div>'+
   '<label class="bq">Calidad <select data-bl-q><option value="24">Rápida · menos de 1 min</option><option value="64" selected>Normal · 1 a 3 min</option><option value="160">Alta · varios minutos</option></select></label>'+
   '<p class="bm" role="status"></p><img class="br" alt="Render" hidden><a class="bd" download="CAD2D3D-render.png" hidden>Descargar PNG</a>';
  root.append(dlg);
@@ -11650,7 +11650,7 @@ function cad3dBlenderSetup(){
   try{
    const glb=cad3dEncodeGLBScene(cad3dNamedGroups(400000)).content,v=root.querySelector('.view'),k=Math.min(1,2400/Math.max(1,v.clientWidth));
    const camInfo={position:[camera.position.x,camera.position.y,camera.position.z],target:[target.x,target.y,target.z],fov:camera.fov||35,ortho:viewMode==='ortho',orthoScale:viewMode==='ortho'?(camera.right-camera.left)/(camera.zoom||1):20,
-    sunAzimuth:sunSettings.azimuth,sunElevation:sunSettings.elevation,width:Math.round(v.clientWidth*k*1.4),height:Math.round(v.clientHeight*k*1.4),samples:Number(dlg.querySelector('[data-bl-q]').value)};
+    sunAzimuth:sunSettings.azimuth,sunElevation:sunSettings.elevation,sunEnabled:sunSettings.enabled,sunPower:sunSettings.power,lights:cad3dLights.filter(v=>v.enabled!==false).map(cad3dLightNormalize).filter(Boolean),width:Math.round(v.clientWidth*k*1.4),height:Math.round(v.clientHeight*k*1.4),samples:Number(dlg.querySelector('[data-bl-q]').value)};
    const r=await bridge.render({glb:glb,style:this.dataset.bl,camera:camInfo});
    if(r?.png){const url=URL.createObjectURL(new Blob([r.png],{type:'image/png'}));img.src=url;dl.href=url;img.hidden=false;dl.hidden=false;msg.textContent='Listo en '+Math.round((Date.now()-t0)/1000)+' s.';}
    else if(r?.error==='missing')cad3dBlenderMissing(msg,bridge);
