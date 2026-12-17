@@ -1787,6 +1787,15 @@ const ARCH_STYLES={
   {"id":"bl-carp2-single-black-glazed-grid","name":"Acero negro y vidrio · retícula / black steel","w":0.95,"h":2.2,"sill":0},
   {"id":"bl-carp2-triple-sliding-white-glazed-grid","name":"Corrediza 3 hojas · blanca reticulada / white sliding","w":3,"h":2.4,"sill":0},
   {"id":"bl-carp2-double-sliding-teak-slat","name":"Corrediza doble teca · listones / teak sliding","w":2.2,"h":2.3,"sill":0},
+  {id:'double-acting-door',name:'Vaivén / double-acting · 90 cm',w:.90,h:2.10,sill:0},
+  {id:'double-acting-double-door',name:'Vaivén doble / double-acting · 160 cm',w:1.60,h:2.10,sill:0},
+  {id:'closet-fold-double-door',name:'Placard plegable 2 hojas / bifold closet · 90 cm',w:.90,h:2.40,sill:0},
+  {id:'closet-fold-four-door',name:'Placard plegable 4 hojas / bifold closet · 180 cm',w:1.80,h:2.40,sill:0},
+  {id:'pocket-sliding-double-door',name:'Corrediza embutida doble / double pocket · 160 cm',w:1.60,h:2.10,sill:0},
+  {id:'garage-door-wide',name:'Portón seccional / wide garage · 480 cm',w:4.80,h:2.40,sill:0},
+  {id:'glazed-service-door',name:'Servicio vidriada / glazed service · 80 cm',w:.80,h:2.05,sill:0},
+  {id:'six-pane-glazed-door',name:'Vidriada 6 paños / six-pane glazed · 90 cm',w:.90,h:2.20,sill:0},
+  {id:'entrance-pivot-wide-door',name:'Pivotante de acceso / entrance pivot · 160 cm',w:1.60,h:2.60,sill:0},
  ],
  window:[
   {id:'fixed',name:'Fixed glazing',w:1.20,h:1.20,sill:.90},
@@ -1847,6 +1856,14 @@ const ARCH_STYLES={
   {"id":"bl-curved-oval-fixed-black","name":"Oval horizontal · acero negro 160 × 90","w":1.6,"h":0.9,"sill":1.2},
   {"id":"bl-curved-oval-fixed-white","name":"Oval vertical · blanca 85 × 150","w":0.85,"h":1.5,"sill":0.8},
   {"id":"bl-curved-oval-fixed-bronze","name":"Oval horizontal · bronce 200 × 110","w":2,"h":1.1,"sill":1},
+  {id:'pivot-window',name:'Pivotante vertical / vertical pivot · 100 cm',w:1.00,h:1.40,sill:.90},
+  {id:'double-pivot-window',name:'Pivotante vertical doble / double pivot · 160 cm',w:1.60,h:1.40,sill:.90},
+  {id:'pivot-h-window',name:'Pivotante horizontal / horizontal pivot · 120 cm',w:1.20,h:1.20,sill:.90},
+  {id:'pivot-h-strip-window',name:'Pivotante horizontal alta / high pivot strip · 240 cm',w:2.40,h:.60,sill:1.50},
+  {id:'louver-window',name:'Celosía fija / fixed louvre · 60 cm',w:.60,h:.60,sill:1.60},
+  {id:'louver-tall-window',name:'Celosía de ventilación / ventilation louvre · 100 cm',w:1.00,h:1.20,sill:.90},
+  {id:'hopper-bath-window',name:'Ventiluz de baño / bathroom hopper · 50 cm',w:.50,h:.40,sill:1.80},
+  {id:'awning-strip-window',name:'Banderola corrida / awning strip · 300 cm',w:3.00,h:.50,sill:1.70},
  ],
  slab:[
   {id:'floor-20',name:'Concrete 20 cm',h:.20,pitch:0,slabKind:'floor'},
@@ -1900,14 +1917,14 @@ const ARCH_STYLES={
 /* Independent parametric leaf specification; dimensions and void remain hosted by a wall.
    Original implementation; no third-party source code. */
 function cad3DOpeningDefaults(kind,styleId){
- var id=String(styleId||'').toLowerCase(),triple=/triple|three|3-leaf/.test(id),
+ var id=String(styleId||'').toLowerCase().replace('double-acting','vaiven'),triple=/triple|three|3-leaf/.test(id),
   double=/double|two-leaf|french|terrace/.test(id),leaves=/six|6-leaf/.test(id)&&!/pane/.test(id)?6:/four|4-leaf/.test(id)?4:triple?3:double?2:1;
  if(kind==='door'){
-  return {operation:/fixed/.test(id)?'fixed':/garage/.test(id)?'sectional':/sliding|pocket/.test(id)?'sliding':
+  return {operation:/fixed/.test(id)?'fixed':/double-acting|vaiven/.test(id)?'double-acting':/garage/.test(id)?'sectional':/sliding|pocket/.test(id)?'sliding':
    /fold/.test(id)?'folding':/pivot/.test(id)?'pivot':'hinged',
    leaves:leaves,hinge:/right/.test(id)?'right':'left',swing:'in',openAngle:0,openPercent:0};
  }
- return {operation:/sliding/.test(id)?'sliding':/awning/.test(id)?'awning':
+ return {operation:/sliding/.test(id)?'sliding':/pivot-h|horizontal-pivot/.test(id)?'pivot-horizontal':/pivot/.test(id)?'pivot':/awning/.test(id)?'awning':
   /hopper/.test(id)?'hopper':/tilt-turn/.test(id)?'tilt-turn':
   /casement|two-leaf|double-window/.test(id)?'casement':'fixed',
   leaves:leaves,hinge:'left',swing:'out',openAngle:0,openPercent:0};
@@ -1915,8 +1932,8 @@ function cad3DOpeningDefaults(kind,styleId){
 function cad3DOpeningConfig(o){
  var d=cad3DOpeningDefaults(o.kind,o.styleId);
  if(o.kind==='window'&&/^bl-curved-(?:round|oval)-/.test(o.styleId||''))return d;
- var permitted=o.kind==='door'?['fixed','hinged','sliding','folding','pivot','sectional']:
-  ['fixed','casement','sliding','awning','hopper','tilt-turn'];
+ var permitted=o.kind==='door'?['fixed','hinged','double-acting','sliding','folding','pivot','sectional']:
+  ['fixed','casement','sliding','awning','hopper','tilt-turn','pivot','pivot-horizontal'];
  var op=permitted.includes(o.operation)?o.operation:d.operation;
  return {operation:op,leaves:clamp(Math.round(Number(o.leaves)||d.leaves),1,6),
   hinge:['left','right'].includes(o.hinge)?o.hinge:d.hinge,
@@ -1926,7 +1943,7 @@ function cad3DOpeningConfig(o){
 }
 /* Leaf transformation is resolved relative to the frame hinge, never to the model origin. */
 function cad3DLeafMotion(config,i,count,x0,x1,z,h){
- var hinged=config.operation==='hinged'||config.operation==='casement'||
+ var hinged=config.operation==='hinged'||config.operation==='casement'||config.operation==='double-acting'||
   config.operation==='pivot'||config.operation==='folding';
  var sliding=config.operation==='sliding',sectional=config.operation==='sectional';
  var right=(config.hinge==='right');
@@ -1937,8 +1954,8 @@ function cad3DLeafMotion(config,i,count,x0,x1,z,h){
  var m={axis:'z',angle:0,pivotX:hingeX,pivotY:0,pivotZ:z,
   shiftX:0,shiftY:0,shiftZ:0};
  if(hinged)m.angle=sign*config.openAngle*Math.PI/180;
- else if(['awning','hopper','tilt-turn'].includes(config.operation)){
-  m.axis='x';m.pivotX=(x0+x1)/2;m.pivotZ=config.operation==='awning'?z+h:z;
+ else if(['awning','hopper','tilt-turn','pivot-horizontal'].includes(config.operation)){
+  m.axis='x';m.pivotX=(x0+x1)/2;m.pivotZ=config.operation==='pivot-horizontal'?z+h/2:config.operation==='awning'?z+h:z;
   m.angle=(config.operation==='awning'?-1:1)*
    (config.swing==='out'?1:-1)*config.openAngle*Math.PI/180;
  }else if(sliding){
@@ -2183,7 +2200,7 @@ function cad3dHostedCatalogImage(kind,st){
  const cfg=cad3DOpeningDefaults(kind,st.id),sill=Number(st.sill)||0;
  const opening=Object.assign({id:1,kind,styleId:st.id,offset:0,w:st.w,h:st.h,sill},cfg);
  // Show a modest demonstration of the mechanism, not a change to insertion defaults.
- if(['hinged','casement','pivot','folding','awning','hopper','tilt-turn'].includes(cfg.operation))opening.openAngle=25;
+ if(['hinged','double-acting','casement','pivot','pivot-horizontal','folding','awning','hopper','tilt-turn'].includes(cfg.operation))opening.openAngle=25;
  else if(cfg.operation==='sliding'&&cfg.leaves>1)opening.openPercent=30;
  const faces=[],points=[];
  const cam=[.34,-.94,.4],project=p=>[.94*p[0]+.34*p[1],.135*p[0]-.375*p[1]-.916*p[2]];
@@ -2216,7 +2233,7 @@ function cad3dHostedCatalogImage(kind,st){
 }
 function cad3dHostedCatalogMeta(kind,st){
  const cfg=cad3DOpeningDefaults(kind,st.id),es=document.documentElement.lang==='es';
- const modes={fixed:['Fija','Fixed'],hinged:['Batiente','Hinged'],sliding:['Corrediza','Sliding'],pivot:['Pivotante','Pivot'],folding:['Plegable','Folding'],sectional:['Seccional','Sectional'],casement:['Batiente','Casement'],awning:['Proyectante','Awning'],hopper:['Abatible inferior','Hopper'],'tilt-turn':['Oscilobatiente','Tilt-turn']};
+ const modes={fixed:['Fija','Fixed'],hinged:['Batiente','Hinged'],sliding:['Corrediza','Sliding'],pivot:['Pivotante','Pivot'],folding:['Plegable','Folding'],sectional:['Seccional','Sectional'],casement:['Batiente','Casement'],awning:['Proyectante','Awning'],hopper:['Abatible inferior','Hopper'],'tilt-turn':['Oscilobatiente','Tilt-turn'],'double-acting':['Vaivén','Double-acting'],'pivot-horizontal':['Pivotante horizontal','Horizontal pivot']};
  const label=(modes[cfg.operation]||[cfg.operation,cfg.operation])[es?0:1],n=cfg.leaves;
  const mm=v=>Math.round(Number(v)*1000);
  const mechanism=cfg.operation==='sliding'?'M4 10H28M5 15H29M8 22H24M8 22l4 -3M8 22l4 3M24 22l-4 -3M24 22l-4 3':cfg.operation==='sectional'?'M5 23H27M16 23V5M12 9L16 5L20 9':cfg.operation==='folding'?'M3 21L9 9L15 21L21 9L27 21':cfg.operation==='fixed'?'M4 10H28V19H4Z': ['awning','hopper','tilt-turn'].includes(cfg.operation)?(cfg.operation==='hopper'?'M4 5H28V25H4ZM4 5L16 25L28 5':'M4 5H28V25H4ZM4 25L16 5L28 25'):'M4 25V5M4 5H26M4 25A20 20 0 0 0 24 5';
@@ -9350,6 +9367,7 @@ function addMesh(g,color,id,parent,x,y,z){
 function cad3DGlazingPattern(opening,door){
  var id=String(opening.styleId||'').toLowerCase();
  if(/^bl-carp(?:2)?-/.test(id)&&/grid/.test(id))return {cols:/black/.test(id)?2:1,rows:/glazed/.test(id)?4:3};
+ if(/^louver-/.test(id))return {cols:1,rows:/tall/.test(id)?16:8};
  if(/gothic|lancet|rose|arched-style|mediterranean/.test(id))return {cols:/twin/.test(id)?2:1,rows:2,pointed:true};
  if(/tudor|diamond/.test(id))return {cols:4,rows:5,diamond:true};
  if(/georgian-twelve|twelve-pane|french-12/.test(id))return {cols:2,rows:6};
@@ -10802,9 +10820,9 @@ function renderProps(){
     var fallback={operation:'fixed',leaves:1,hinge:'left',swing:'in',openAngle:0,openPercent:0};
     var cfg=typeof cad3DOpeningConfig==='function'?cad3DOpeningConfig(o):fallback;
     var operations=o.kind==='door'?
-     [['fixed','Fija / fixed'],['hinged','Batiente / hinged'],['sliding','Corrediza / sliding'],['folding','Plegadiza / folding'],['pivot','Pivotante / pivot'],['sectional','Seccional / garage']]:
+     [['fixed','Fija / fixed'],['hinged','Batiente / hinged'],['sliding','Corrediza / sliding'],['folding','Plegadiza / folding'],['pivot','Pivotante / pivot'],['double-acting','Vaivén / double-acting'],['sectional','Seccional / garage']]:
      [['fixed','Fija / fixed'],['casement','Batiente / casement'],['sliding','Corrediza / sliding'],['awning','Basculante superior / awning'],
-      ['hopper','Basculante inferior / hopper'],['tilt-turn','Oscilobatiente / tilt-turn']];
+      ['hopper','Basculante inferior / hopper'],['tilt-turn','Oscilobatiente / tilt-turn'],['pivot','Pivotante vertical / pivot'],['pivot-horizontal','Pivotante horizontal / horizontal pivot']];
     function optValue(key,v){return String(cfg[key])===String(v)?' selected':'';}
     html+='<div class="detail"><strong>3D DYNAMIC OPENING</strong>'+
      '<label>Opening system <select data-opening-param="'+o.id+'" data-param="operation">'+
@@ -10904,8 +10922,8 @@ function change(e){
   if(key==='openAngle')v=clamp(v,0,120);
   if(key==='openPercent')v=clamp(v,0,100);
   if(key==='operation'){
-   var permitted=op.kind==='door'?['fixed','hinged','sliding','folding','pivot','sectional']:
-    ['fixed','casement','sliding','awning','hopper','tilt-turn'];
+   var permitted=op.kind==='door'?['fixed','hinged','double-acting','sliding','folding','pivot','sectional']:
+    ['fixed','casement','sliding','awning','hopper','tilt-turn','pivot','pivot-horizontal'];
    if(!permitted.includes(v))return;
   }
   if(key==='hinge'&&!['left','right'].includes(v))return;
@@ -13104,7 +13122,7 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
    t={id:add(kind==='door'?'IFCDOORTYPE':'IFCWINDOWTYPE',guid()+',$,'+str(label)+',$,$,$,$,$,$,'+(kind==='door'?'.DOOR.':'.WINDOW.')+',.'+(op||'NOTDEFINED')+'.,.F.,$'),items:[]};occTypes.set(key,t);report[kind==='door'?'doorTypes':'windowTypes']=(report[kind==='door'?'doorTypes':'windowTypes']||0)+1;}
   t.items.push(el);
  };
- const DOOR_OPS={hinged1left:'SINGLE_SWING_LEFT',hinged1right:'SINGLE_SWING_RIGHT',hinged2:'DOUBLE_DOOR_SINGLE_SWING',sliding1left:'SLIDING_TO_LEFT',sliding1right:'SLIDING_TO_RIGHT',sliding2:'DOUBLE_DOOR_SLIDING',folding1left:'FOLDING_TO_LEFT',folding1right:'FOLDING_TO_RIGHT',folding2:'DOUBLE_DOOR_FOLDING',revolving:'REVOLVING',rollingup:'ROLLINGUP'};
+ const DOOR_OPS={hinged1left:'SINGLE_SWING_LEFT','double-acting1left':'DOUBLE_SWING_LEFT','double-acting1right':'DOUBLE_SWING_RIGHT','double-acting2':'DOUBLE_DOOR_DOUBLE_SWING',hinged1right:'SINGLE_SWING_RIGHT',hinged2:'DOUBLE_DOOR_SINGLE_SWING',sliding1left:'SLIDING_TO_LEFT',sliding1right:'SLIDING_TO_RIGHT',sliding2:'DOUBLE_DOOR_SLIDING',folding1left:'FOLDING_TO_LEFT',folding1right:'FOLDING_TO_RIGHT',folding2:'DOUBLE_DOOR_FOLDING',revolving:'REVOLVING',rollingup:'ROLLINGUP'};
  const WIN_PART=['NOTDEFINED','SINGLE_PANEL','DOUBLE_PANEL_VERTICAL','TRIPLE_PANEL_VERTICAL'];
  const report={walls:0,openings:0,doors:0,windows:0,slabs:0,others:{}};
  /* walls */
@@ -14465,8 +14483,8 @@ async function readJSON(e){
      if(v.kind==='door'||v.kind==='window'){
       var defs=cad3DOpeningDefaults(v.kind,v.styleId);
       Object.assign(op,defs);
-      op.operation=(v.kind==='door'?['fixed','hinged','sliding','folding','pivot','sectional']:
-       ['fixed','casement','sliding','awning','hopper','tilt-turn']).includes(v.operation)?v.operation:defs.operation;
+      op.operation=(v.kind==='door'?['fixed','hinged','double-acting','sliding','folding','pivot','sectional']:
+       ['fixed','casement','sliding','awning','hopper','tilt-turn','pivot','pivot-horizontal']).includes(v.operation)?v.operation:defs.operation;
       op.leaves=clamp(Math.round(finite(v.leaves,defs.leaves)),1,6);
       op.hinge=v.hinge==='right'?'right':'left';
       op.swing=v.swing==='out'?'out':'in';
