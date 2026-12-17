@@ -5892,8 +5892,8 @@ function cad3dInitSketchCapture(){
  cad3dStudioSyncPanel(panel);
  // El render artístico (croquis) quedó retirado a pedido del usuario: cualquier camino que lo abra
  // va a la ventana RENDER nueva (sol, estilo, calidad) o a Blender en la app de escritorio.
- root.querySelector('.cad3dRenderSketchLaunch').addEventListener('click',function(){cad3dRenderPreview();});
- new MutationObserver(function(){if(!panel.hidden){panel.hidden=true;cad3dRenderPreview();}}).observe(panel,{attributes:true,attributeFilter:['hidden']});
+ root.querySelector('.cad3dRenderSketchLaunch').addEventListener('click',function(){cad3dOpenRenderStudio();});
+ new MutationObserver(function(){if(!panel.hidden){panel.hidden=true;cad3dOpenRenderStudio();}}).observe(panel,{attributes:true,attributeFilter:['hidden']});
  panel.querySelector('.cad3dSketchClose').addEventListener('click',function(){panel.hidden=true;});
  panel.querySelector('.cad3dSketchRecapture').addEventListener('click',cad3dSketchCapture);
  panel.querySelector('.cad3dSketchCaptureStyle').addEventListener('change',cad3dSketchRequestRedraw);
@@ -6012,7 +6012,7 @@ function build(){
  if(root)return;
  root=document.createElement('section');root.id='cad3dLab';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-label','Blackline CAD 3D');
  root.innerHTML='<div class="head"><button type="button" class="btn" data-cad3d-file-menu aria-haspopup="menu" aria-expanded="false" title="Blackline CAD · File menu" aria-label="Blackline CAD3D File menu">'+ico('cube')+'</button><strong>BLACKLINE · CAD3D</strong><button type="button" class="btn" data-open-local title="Open… · Ctrl+O / Cmd+O · Abrir archivo local" aria-label="Open local file">'+ico('folder-open')+'</button><div class="stretch"></div>'+
- '<div class="cad3dRenderEntry"><button type="button" class="btn cad3dHeadSun" data-head-sun title="Sol: hora, dirección, altura e intensidad">'+ico('sun')+'<span>SOL</span></button><button type="button" class="btn cad3dHeadRender" data-head-render title="Render de la vista actual con el sol y el estilo elegidos">'+ico('renderSketch')+'<span>RENDER</span></button></div><div style="display:none!important" aria-hidden="true"><select class="cad3dRenderModeQuick"><option value="legacy">Croquis</option></select><button type="button" class="cad3dRenderSketchLaunch" tabindex="-1"></button></div><button type="button" class="btn cad3dPlanBarsBtn" data-plan-bars title="Mostrar las barras de herramientas 3D">Mostrar barras</button>'+'<button type="button" class="btn" data-max title="Maximizar o restaurar ventana 3D">□</button>'+
+ '<div class="cad3dRenderEntry"><button type="button" class="btn cad3dHeadSun" data-head-sun title="Sol: hora, dirección, altura e intensidad">'+ico('sun')+'<span>SOL</span></button><button type="button" class="btn cad3dHeadRender" data-head-render title="Render Studio · GPU path tracing independiente">'+ico('renderSketch')+'<span>RENDER</span></button></div><div style="display:none!important" aria-hidden="true"><select class="cad3dRenderModeQuick"><option value="legacy">Croquis</option></select><button type="button" class="cad3dRenderSketchLaunch" tabindex="-1"></button></div><button type="button" class="btn cad3dPlanBarsBtn" data-plan-bars title="Mostrar las barras de herramientas 3D">Mostrar barras</button>'+'<button type="button" class="btn" data-max title="Maximizar o restaurar ventana 3D">□</button>'+
  '<button type="button" class="btn" data-close title="Cerrar 3D">×</button></div>'+
  cad3dCommandRibbon()+cad3dBasicBars()+cad3dIndependentBars()+cad3dCompact3DBar()+
  '<div class="camera3DBar" role="toolbar" aria-label="Cámaras 3D"><button type="button" class="btn cad3dBlenderLaunch" hidden title="Render con Blender instalado en esta computadora (gratis)">Render Blender</button><strong>CÁMARAS · CAMERA</strong><button type="button" class="btn" data-camera-restore title="Corregir perspectiva y reducir distorsión óptica sin cambiar el modelo">Restaurar perspectiva</button><button type="button" class="btn" data-camera-create title="Guardar la cámara actual">＋ Crear cámara</button><select class="camera3DList" aria-label="Cámaras guardadas"><option value="">Seleccionar cámara…</option></select><button type="button" class="btn" data-camera-back title="Retroceder por el recorrido">◀ Atrás</button><button type="button" class="btn" data-camera-forward title="Avanzar por el recorrido">Adelante ▶</button></div>'+cad3dSketchRenderMarkup()+
@@ -14139,12 +14139,12 @@ function cad3dSunSideSetup(){
   if(b.dataset.ssHour){cad3dSunHour=Number(b.dataset.ssHour);cad3dSunFromHour(cad3dSunHour);applySunSettings();}
   else if(b.dataset.ssStyle){setVisualStyle(b.dataset.ssStyle);applySunSettings();}
   else if(b.hasAttribute('data-ss-glass')){root.querySelector('[data-glass-toggle]')?.click();cad3dSunSideSync();}
-  else if(b.hasAttribute('data-ss-render'))cad3dRenderPreview();
+  else if(b.hasAttribute('data-ss-render'))cad3dOpenRenderStudio();
   else if(b.hasAttribute('data-ss-blender'))root.querySelector('.cad3dBlenderLaunch')?.click();
  });
  ['pointermove','pointerdown','wheel','keydown'].forEach(function(t){root.addEventListener(t,function(){cad3dActiveAt=performance.now();},{passive:true,capture:true});});
- // RENDER: en la app de escritorio con Blender instalado va directo a Blender; en el navegador, render rápido propio.
- root.querySelector('[data-head-render]')?.addEventListener('click',function(){var bl=root.querySelector('.cad3dBlenderLaunch');if(window.blacklineDesktop&&window.blacklineDesktop.blender&&bl)bl.click();else cad3dRenderPreview();});
+ // RENDER: open independent browser path tracer, never legacy screenshot fallback.
+ root.querySelector('[data-head-render]')?.addEventListener('click',function(){cad3dOpenRenderStudio();});
  root.querySelector('[data-head-sun]')?.addEventListener('click',function(){
   var side=root.querySelector('.body>.side');
   if(side&&getComputedStyle(side).display!=='none'){p.scrollIntoView({block:'start',behavior:'smooth'});p.classList.remove('cssFlash');void p.offsetWidth;p.classList.add('cssFlash');}
@@ -14162,6 +14162,23 @@ function cad3dRenderShot(){
   renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);cad3dAmbientOcclusion();url=c.toDataURL('image/png');
  }finally{if(cad3dShadowHQ){cad3dShadowHQ=false;applySunSettings();}renderer.setPixelRatio(ratio);renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);}
  return url;
+}
+/* Only transfer native BIM scene data to the new independent WebGL2 renderer.
+ * No screenshots, legacy preview, Blender bridge or cloud upload. */
+var cad3dPathStudioLoading=false;
+async function cad3dOpenRenderStudio(){
+ if(cad3dPathStudioLoading||document.getElementById('blacklinePathStudio'))return;
+ if(!T||!camera||!target||!records.some(visibleRecord))return text('Render Studio: se necesita un modelo BIM visible');
+ cad3dPathStudioLoading=true;
+ try{
+  const pos=[camera.position.x,camera.position.y,camera.position.z],aim=[target.x,target.y,target.z];
+  const view=root.querySelector('.view'),aspect=Math.max(.5,Math.min(3,view.clientWidth/Math.max(1,view.clientHeight)));
+  const snapshot={groups:cad3dNamedGroups(400000),lights:cad3dLights.map(cad3dLightNormalize).filter(Boolean),sun:{...sunSettings},camera:{position:pos,target:aim,aspect,fov:camera.fov||35,ortho:!!camera.isOrthographicCamera,span:camera.isOrthographicCamera?Math.abs(camera.top-camera.bottom)/(camera.zoom||1):20}};
+  if(!snapshot.groups.length)throw Error('No hay caras BIM visibles');
+  const studio=await import('./assets/blackline-render-studio.js');
+  studio.openRenderStudio(snapshot);
+ }catch(e){text('Render Studio (motor nuevo): '+String(e.message||e)+' · no se utiliza el render anterior');}
+ finally{cad3dPathStudioLoading=false;}
 }
 function cad3dRenderPreview(){
  if(!renderer||!scene||!camera)return text('El render necesita WebGL');
