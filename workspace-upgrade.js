@@ -754,6 +754,8 @@ const designRows2=[
  ['gallery','Baños','Bathrooms','BANO'],['gallery','Cocinas','Kitchens','COCINA'],['door','Cambiar abertura','Replace opening','CAMBIARABERTURA'],['table','Planilla de aberturas','Opening schedule','DOORSCHEDULE'],['table','Superficies','Room schedule','SUPERFICIES'],['table','Cómputo BIM','BIM quantities','BIMLIVE']
 ];
 const designRows3=[
+ ['window','Muro cortina 3D','3D curtain wall','CURTAINWALL'],
+ ['slab','Cubierta plana','Flat roof','ROOFFLAT'],['slab','Cubierta inclinada','Pitched roof','ROOFPITCH'],
  ['wall','Estilos de muros','Wall styles','WALLSTYLES'],['door','Estilos de puertas','Door styles','DOORSTYLES'],['window','Estilos de ventanas','Window styles','WINDOWSTYLES'],['slab','Estilos de losas','Slab styles','SLABSTYLES'],['opening','Estilos de vanos','Opening styles','OPENINGSTYLES'],['stair','Estilos de escaleras','Stair styles','STAIRSTYLES'],['railing','Estilos de pasamanos','Railing styles','RAILINGSTYLES'],
  ['section','Plano de sección','Section plane','SECTIONPLANE'],['section','Generar sección','Generate section','SECTIONCUT'],['section','Sección a dibujo 2D','Section to 2D','SECTION2D'],['file','Sección a viewport','Section to viewport','SECTIONTOLAYOUT'],['section','Actualizar secciones','Refresh sections','UPDATESECTIONS'],
 
@@ -770,6 +772,8 @@ const bimRows2=[
  ['door','Exportar aberturas','Export openings','BIMOPENINGS'],['room','Exportar locales','Export spaces','BIMSPACES'],['materials','Exportar materiales','Export materials','BIMMATERIALS']
 ];
 const bimRows3=[
+ ['window','Muro cortina 3D','3D curtain wall','CURTAINWALL'],
+ ['slab','Cubierta plana','Flat roof','ROOFFLAT'],['slab','Cubierta inclinada','Pitched roof','ROOFPITCH'],
  ['wall','Muro 3D','3D wall','WALL'],['slab','Losa 3D','3D slab','SLAB'],['slab','Piso','Floor','FLOOR'],['door','Puerta','Door','DOOR'],['window','Ventana','Window','WINDOW'],['opening','Vano paramétrico','Parametric opening','OPENING'],['stair','Escalera 3D','3D stair','STAIR'],['railing','Baranda / pasamanos 3D','3D railing / handrail','RAILING'],['opening','Perforar muro con caja','Cut wall with box','WALLCUT'],['opening','Perforar losa','Cut slab','SLABCUT'],
 
  ['column','Columna','Column','BIMCOLUMN'],['beam','Viga','Beam','BIMBEAM'],['footing','Fundación','Footing','BIMFOOTING'],['levels','Nivel','Level','BIMLEVEL'],
@@ -782,7 +786,7 @@ const bim2Ids=new Set(bimRows2.map(r=>r[3]));
 const bim3Ids=new Set(bimRows3.map(r=>r[3]));
 // Design retains physical architectural placement; BIM owns data and coordination.
 for(let i=designRows2.length-1;i>=0;i--)if(bim2Ids.has(designRows2[i][3]))designRows2.splice(i,1);
-for(let i=designRows3.length-1;i>=0;i--)if(bim3Ids.has(designRows3[i][3])&&!['WALL','SLAB','FLOOR','DOOR','WINDOW','OPENING','STAIR','RAILING','BIMCOLUMN','BIMBEAM','BIMFOOTING','SECTIONPLANE','SECTIONCUT','SECTION2D','SECTIONTOLAYOUT','UPDATESECTIONS','SECTIONDISPLAY','WALLCUT','SLABCUT'].includes(designRows3[i][3]))designRows3.splice(i,1);
+for(let i=designRows3.length-1;i>=0;i--)if(bim3Ids.has(designRows3[i][3])&&!['WALL','SLAB','FLOOR','DOOR','WINDOW','OPENING','STAIR','RAILING','BIMCOLUMN','BIMBEAM','BIMFOOTING','SECTIONPLANE','SECTIONCUT','SECTION2D','SECTIONTOLAYOUT','UPDATESECTIONS','SECTIONDISPLAY','WALLCUT','SLABCUT','ROOFFLAT','ROOFPITCH','CURTAINWALL'].includes(designRows3[i][3]))designRows3.splice(i,1);
 for(const g of drawGroups)g[3]=g[3].filter(r=>!bim2Ids.has(r[0].replace(/^cmd:/,'')));
 for(const g of modelGroups)g[3]=g[3].filter(r=>!bim3Ids.has(r[0]));
 // Faceted miniatures use independent SVG paths, not raster screenshots or external icon assets.
