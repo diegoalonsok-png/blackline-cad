@@ -1,0 +1,54 @@
+name: Independent browser Render Studio pilot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'render-studio/**'
+      - 'cad3d-lab.js'
+      - '.github/workflows/render-studio-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  path-tracing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: render-studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node smoke.mjs
+      - name: Validate the image pixels independently
+        working-directory: .
+        run: |
+          python -m pip install pillow
+          python - <<'PY'
+          from PIL import Image, ImageStat, ImageChops
+          day = Image.open('qa-path-studio/day.png').convert('RGB')
+          night = Image.open('qa-path-studio/night.png').convert('RGB')
+          assert day.size == night.size == (640, 400)
+          for label, image in [('day', day), ('night', night)]:
+              gray = image.convert('L')
+              stat = ImageStat.Stat(gray)
+              assert stat.mean[0] > 5 and stat.stddev[0] > 4, (label, stat.mean, stat.stddev)
+          diff = ImageStat.Stat(ImageChops.difference(day, night).convert('L')).mean[0]
+          assert diff > 3, diff
+          print('Day/night image difference:', diff)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-render-studio-pilot
+          path: |
+            qa-path-studio/
+            assets/blackline-render-studio.js
+            assets/blackline-render-studio.js.LEGAL.txt
+            render-studio/package-lock.json
