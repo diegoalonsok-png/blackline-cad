@@ -12235,6 +12235,83 @@ function cad3dReportCSV(rows){
  const esc=v=>{let s=String(v??'');if(/^\s*[=+@-]/.test(s)&&!/^[-+]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:e[-+]?\d+)?$/i.test(s.trim()))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
  return '\uFEFF'+rows.map(row=>row.map(esc).join(';')).join('\r\n');
 }
+/* LIST de vivienda: con muros seleccionados (o todo el modelo con LISTVIVIENDA), detecta los ambientes cerrados
+   por los muros de cada nivel y lista superficies, puertas y ventanas. Solo lectura: no modifica el modelo. */
+function cad3dHouseAnalysis(walls){
+ const levels=new Map();
+ for(const w of walls){if(!(w.w>0&&w.d>0))continue;const lv=w.bimLevel?.name||('Z '+(+(w.z||0)).toFixed(2));if(!levels.has(lv))levels.set(lv,[]);levels.get(lv).push(w);}
+ const spaces2d=(()=>{try{return cad3dSpacesFromCAD2D()||[];}catch(e){return [];}})();
+ const inPoly=(x,y,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
+ const out=[];let doorN=0,winN=0,holeN=0;
+ for(const [levelName,L] of levels){
+  const corners=[];
+  const geo=L.map(w=>{const a=(w.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[w.x+u*w.w/2*c-v*w.d/2*s,w.y+u*w.w/2*s+v*w.d/2*c]);corners.push(...pts);return {w,c,s};});
+  let minX=Math.min(...corners.map(p=>p[0]))-.5,minY=Math.min(...corners.map(p=>p[1]))-.5,maxX=Math.max(...corners.map(p=>p[0]))+.5,maxY=Math.max(...corners.map(p=>p[1]))+.5;
+  let cell=.01;while(((maxX-minX)/cell)*((maxY-minY)/cell)>4e6)cell*=1.5;
+  const nx=Math.ceil((maxX-minX)/cell),ny=Math.ceil((maxY-minY)/cell),grid=new Int32Array(nx*ny);// 0 libre, -1 muro, -2 exterior, >0 ambiente
+  for(const g of geo){const w=g.w;const r=Math.hypot(w.w,w.d)/2;
+   const i0=Math.max(0,Math.floor((w.x-r-minX)/cell)),i1=Math.min(nx-1,Math.ceil((w.x+r-minX)/cell)),j0=Math.max(0,Math.floor((w.y-r-minY)/cell)),j1=Math.min(ny-1,Math.ceil((w.y+r-minY)/cell));
+   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const px=minX+(i+.5)*cell-w.x,py=minY+(j+.5)*cell-w.y,u=px*g.c+py*g.s,v=-px*g.s+py*g.c;if(Math.abs(u)<=w.w/2&&Math.abs(v)<=w.d/2)grid[j*nx+i]=-1;}}
+  const fill=(start,label)=>{const st=[start];grid[start]=label;let n=0,sx=0,sy=0;while(st.length){const k=st.pop();n++;const i=k%nx,j=(k-i)/nx;sx+=i;sy+=j;for(const q of [i>0?k-1:-1,i<nx-1?k+1:-1,j>0?k-nx:-1,j<ny-1?k+nx:-1])if(q>=0&&grid[q]===0){grid[q]=label;st.push(q);}}return {n,cx:minX+(sx/n+.5)*cell,cy:minY+(sy/n+.5)*cell};};
+  fill(0,-2);
+  const rooms=[];let label=1;
+  for(let k=0;k<grid.length;k++)if(grid[k]===0){const f=fill(k,label);const area=f.n*cell*cell;rooms.push({label,area,cx:f.cx,cy:f.cy});label++;}
+  const keep=rooms.filter(r=>r.area>=.5).sort((a,b)=>b.area-a.area);
+  let outside=0,wallCells=0;for(const v of grid){if(v===-2)outside++;else if(v===-1)wallCells++;}
+  const covered=(grid.length-outside)*cell*cell;
+  const named={};keep.forEach((r,i)=>{const sp=spaces2d.find(sp=>sp.outer?.length>=3&&inPoly(r.cx,r.cy,sp.outer));r.name=sp?String(sp.name):'Ambiente '+(i+1);r.doors=[];r.windows=[];named[r.label]=r;});
+  const roomAt=(x,y)=>{const i=Math.floor((x-minX)/cell),j=Math.floor((y-minY)/cell);if(i<0||j<0||i>=nx||j>=ny)return 'Exterior';const v=grid[j*nx+i];return v===-2?'Exterior':named[v]?named[v].name:null;};
+  const openings=[];
+  for(const g of geo){const w=g.w;for(const o of w.openings||[]){if(!(o.w>0&&o.h>0))continue;
+   const kind=o.kind==='door'?'Puerta':o.kind==='window'?'Ventana':'Vano';const tag=o.kind==='door'?'P'+(++doorN):o.kind==='window'?'V'+(++winN):'H'+(++holeN);
+   const cx=w.x+o.offset*g.c,cy=w.y+o.offset*g.s,off=w.d/2+Math.max(.12,cell*3),nxv=-g.s,nyv=g.c;
+   const sides=[roomAt(cx+nxv*off,cy+nyv*off),roomAt(cx-nxv*off,cy-nyv*off)].map(v=>v||'—');
+   let system='';try{if(o.kind!=='opening'){const cfg=cad3DOpeningConfig(o);system={fixed:'Fija',hinged:'Batiente',sliding:'Corrediza',pivot:'Pivotante',folding:'Plegadiza',sectional:'Seccional',casement:'Batiente',awning:'Proyectante',hopper:'Banderola',
+    'tilt-turn':'Oscilobatiente','double-acting':'Vaivén','pivot-horizontal':'Pivotante horizontal'}[cfg.operation]||cfg.operation;system+=' · '+cfg.leaves+(cfg.leaves>1?' hojas':' hoja');}}catch(e){}
+   const st=o.styleId?archStyle(o.kind,o.styleId):null;
+   const item={tag,kind,style:st?.name||o.styleId||'',w:o.w,h:o.h,sill:o.sill||0,system,between:sides,area:o.w*o.h,wall:w.name||('Muro #'+w.id)};
+   openings.push(item);for(const n of new Set(sides)){const r=keep.find(r=>r.name===n);if(r)(o.kind==='window'?r.windows:r.doors).push(tag);}
+  }}
+  out.push({level:levelName,rooms:keep,covered,wallArea:wallCells*cell*cell,useful:keep.reduce((t,r)=>t+r.area,0),openings,cell});
+ }
+ return out;
+}
+function cad3dHouseReport(walls){
+ if(!root)return;
+ if(walls.length<3)return text('LIST vivienda · seleccioná los muros de la planta (o usá LISTVIVIENDA para todo el modelo)');
+ const data=cad3dHouseAnalysis(walls),m2=v=>v.toFixed(2).replace('.',',')+' m²',mm=v=>Math.round(v*1000);
+ const lines=[],csv=[['Nivel','Elemento','Nombre','Superficie (m²)','Ancho (mm)','Alto (mm)','Antepecho (mm)','Sistema','Estilo','Entre','Puertas','Ventanas']];
+ let tc=0,tu=0,td=0,tw=0;
+ for(const L of data){
+  tc+=L.covered;tu+=L.useful;
+  lines.push('NIVEL '+L.level,'Superficie cubierta (contorno exterior de muros): '+m2(L.covered),'Superficie útil (suma de ambientes): '+m2(L.useful),'Superficie de muros en planta: '+m2(L.wallArea),'');
+  lines.push('AMBIENTES ('+L.rooms.length+')');
+  for(const r of L.rooms){lines.push('  '+r.name.padEnd(22)+m2(r.area).padStart(12)+(r.doors.length?'   Puertas: '+r.doors.join(', '):'')+(r.windows.length?'   Ventanas: '+r.windows.join(', '):''));
+   csv.push([L.level,'Ambiente',r.name,r.area.toFixed(2),'','','','','','',r.doors.join(' '),r.windows.join(' ')]);}
+  if(!L.rooms.length)lines.push('  No se encontraron ambientes cerrados: revisá que los muros se toquen en las esquinas.');
+  for(const k of ['Puerta','Ventana','Vano']){const list=L.openings.filter(o=>o.kind===k);if(!list.length)continue;
+   if(k==='Puerta')td+=list.length;if(k==='Ventana')tw+=list.length;
+   lines.push('',(k==='Puerta'?'PUERTAS':k==='Ventana'?'VENTANAS':'VANOS')+' ('+list.length+')');
+   for(const o of list){lines.push('  '+o.tag.padEnd(5)+(mm(o.w)+' × '+mm(o.h)+' mm').padEnd(18)+(k==='Ventana'?('antep. '+mm(o.sill)+' mm').padEnd(17):'')+(o.system?o.system.padEnd(24):'')+'entre '+o.between.join(' y ')+(o.style?'  · '+o.style:''));
+    csv.push([L.level,k,o.tag,o.area.toFixed(2),mm(o.w),mm(o.h),mm(o.sill),o.system,o.style,o.between.join(' / '),'','']);}
+  }
+  lines.push('','──────────────────────────────','');
+ }
+ lines.unshift('RESUMEN · '+data.length+(data.length>1?' niveles':' nivel')+' · cubierta '+m2(tc)+' · útil '+m2(tu)+' · '+td+' puertas · '+tw+' ventanas','Superficies medidas sobre la planta de muros (resolución '+Math.round(data[0]?.cell*1000||20)+' mm); los ambientes se nombran con los locales del 2D cuando existen.','');
+ const report=lines.join('\n');
+ root.querySelector('[data-house-report]')?.remove();
+ const d=document.createElement('dialog');d.setAttribute('data-house-report','');d.setAttribute('aria-label','Datos de la vivienda');
+ d.style.cssText='width:min(760px,94vw);max-height:84vh;overflow:auto;background:#1d2933;color:#eaf5fc;border:1px solid #536879;border-radius:6px;padding:14px';
+ d.innerHTML='<div style="display:flex;align-items:center;gap:8px"><strong style="flex:1">LIST · DATOS DE LA VIVIENDA</strong><button type="button" class="btn" data-mass>Propiedades físicas</button><button type="button" class="btn" data-export>TXT</button><button type="button" class="btn" data-export-csv>CSV</button><button type="button" class="btn" data-close>×</button></div><pre style="white-space:pre;overflow:auto;font-size:12px"></pre>';
+ d.querySelector('pre').textContent=report;
+ d.querySelector('[data-export]').onclick=()=>download('CAD2D3D-VIVIENDA.txt',report,'text/plain;charset=utf-8');
+ d.querySelector('[data-export-csv]').onclick=()=>download('CAD2D3D-VIVIENDA.csv',cad3dReportCSV(csv),'text/csv;charset=utf-8');
+ d.querySelector('[data-mass]').onclick=()=>{d.close();cad3dMassReport();};
+ d.querySelector('[data-close]').onclick=()=>d.close();
+ d.addEventListener('close',()=>d.remove());root.append(d);d.showModal();
+ text('LIST vivienda · '+data.reduce((t,L)=>t+L.rooms.length,0)+' ambientes · '+td+' puertas · '+tw+' ventanas');
+ return data;
+}
 function cad3dMassReport(){
  if(!root)return;
  const ids=new Set(selected),chosen=records.filter(r=>ids.has(r.id)&&visibleRecord(r));
@@ -12834,7 +12911,9 @@ function run3DCommand(){
  if(Object.prototype.hasOwnProperty.call(draftModes,command)){toggleDraftMode(command);return;}
  if(['losacorte','slabcut','cortelosa'].includes(command)){cad3dCutSlabSelected();return;}
  if(['wallcut','cortemuro','perforarmuro'].includes(command)){cad3dCutWallBox();return;}
- if(['massprop','list','li','propiedades3d','list3d'].includes(command)){cad3dMassReport();return;}
+ if(['listvivienda','listhouse','vivienda','datosvivienda'].includes(command)){cad3dHouseReport(records.filter(r=>r.type==='wall'&&visibleRecord(r)));return;}
+ if(['list','li','list3d'].includes(command)){const ids=new Set(selected),walls=records.filter(r=>ids.has(r.id)&&r.type==='wall'&&visibleRecord(r));if(walls.length>=3){cad3dHouseReport(walls);return;}cad3dMassReport();return;}
+ if(['massprop','propiedades3d'].includes(command)){cad3dMassReport();return;}
  if(command==='layiso'||command==='layuniso'){cad3dIsolateLayers(command==='layuniso');return;}
  if(command==='laymrg'){cad3dMergeLayer();return;}if(command==='layselect'){cad3dSelectLayer();return;}
  if(['interfere','interferencia','interferencias','clash'].includes(command)){cad3dInterferenceReport();return;}
