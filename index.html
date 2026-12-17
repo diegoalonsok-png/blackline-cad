@@ -7845,23 +7845,50 @@ function initCadCommandFinder(){
  hide();
 }
 
-let cadClipboard=[];
-function copySelectedCadObjects(){
+let cadClipboard=[],cadClipboardInfo=null;
+/* Portapapeles compartido entre dibujos abiertos (otra pestaña o el otro panel de pantalla dividida), como COPYCLIP/PASTECLIP.
+   Viaja con las capas y las definiciones de bloque que usan los objetos; COPYBASE fija punto base y PASTEORIG pega en las mismas coordenadas. */
+const CAD_SHARED_CLIPBOARD='blackline-cad2d-clipboard-v1';
+function cadPickPointOnce(message,done){
+ setTool('select');toast(message);canvas.style.cursor='crosshair';
+ const cleanup=()=>{canvas.removeEventListener('pointerdown',onDown,true);document.removeEventListener('keydown',onKey,true);canvas.style.cursor=''};
+ const onDown=ev=>{if(ev.button!==0)return;ev.preventDefault();ev.stopImmediatePropagation();const q=snapPoint(world(P(ev.offsetX,ev.offsetY)));if(!Number.isFinite(q.x)||!Number.isFinite(q.y))return;cleanup();done(P(q.x,q.y))};
+ const onKey=ev=>{if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();cleanup();toast('Cancelado')}};
+ canvas.addEventListener('pointerdown',onDown,true);document.addEventListener('keydown',onKey,true);
+}
+function copySelectedCadObjects(base){
  const items=state.entities.filter(e=>state.selected.includes(e.id)&&layerFor(e).visible&&!layerFor(e).locked);
  if(!items.length)return toast('COPYCLIP: select drawable objects first');
  if(items.length>10000)return toast('COPYCLIP limit: 10,000 objects');
- const b=getBounds(items);
- cadClipboard=items.map(e=>transformEntity(e,p=>sub(p,P(b.minX,b.minY))));
- toast('Copied '+items.length+' CAD objects into local clipboard');window.CAD2D_TABLES?.noteInternalCopy();
- log('COPYCLIP '+items.length);
+ const b=getBounds(items),o=base&&Number.isFinite(base.x)&&Number.isFinite(base.y)?base:P(b.minX,b.minY);
+ cadClipboard=items.map(e=>transformEntity(e,p=>sub(p,o)));
+ const layerIds=new Set(items.map(e=>e.layer)),blocks={},need=[...new Set(items.filter(e=>e.type==='blockRef').map(e=>e.blockName))];
+ for(let k=0;k<need.length&&k<500;k++){const name=need[k],d=state.blocks?.[name];if(!d||blocks[name])continue;blocks[name]=d;for(const c of d.entities||[])if(c.type==='blockRef'&&!need.includes(c.blockName))need.push(c.blockName);}
+ cadClipboardInfo={t:Date.now(),origin:P(o.x,o.y),unit:state.unit,layers:state.layers.filter(l=>layerIds.has(l.id)),blocks,source:document.title||''};
+ let shared=false;try{localStorage.setItem(CAD_SHARED_CLIPBOARD,JSON.stringify({items:cadClipboard,info:cadClipboardInfo}));shared=true}catch(e){}
+ toast('Copied '+items.length+' CAD objects'+(shared?' · se pueden pegar en otro dibujo abierto':' into local clipboard'));window.CAD2D_TABLES?.noteInternalCopy();
+ log((base?'COPYBASE ':'COPYCLIP ')+items.length);
 }
-function pasteCadObjects(){
+function cadReadSharedClipboard(){
+ try{const raw=localStorage.getItem(CAD_SHARED_CLIPBOARD);if(!raw)return;const d=JSON.parse(raw);
+  if(Array.isArray(d?.items)&&d.items.length&&d.items.length<=10000&&d.info&&(!cadClipboardInfo||d.info.t>cadClipboardInfo.t)){cadClipboard=d.items;cadClipboardInfo=d.info;}}catch(e){}
+}
+function pasteCadObjects(at){
+ cadReadSharedClipboard();
  if(!cadClipboard.length)return toast('PASTECLIP: no copied drawing objects');
- const origin=Number.isFinite(state.mouse.x)&&Number.isFinite(state.mouse.y)?state.mouse:P(0,0);
+ const origin=at&&Number.isFinite(at.x)?at:Number.isFinite(state.mouse.x)&&Number.isFinite(state.mouse.y)?state.mouse:P(0,0);
  if(cadClipboard.length>10000)return toast('PASTECLIP is too large');
+ const info=cadClipboardInfo||{};let k=1;
+ if(info.unit&&info.unit!==state.unit&&U[info.unit]&&U[state.unit])k=U[info.unit]/U[state.unit];
+ // Capas y bloques que no existen en este dibujo llegan con los objetos.
+ const layerMap={};let newLayers=0,newBlocks=0;
+ for(const l of info.layers||[]){if(state.layers.some(x=>x.id===l.id)){layerMap[l.id]=l.id;continue;}const same=state.layers.find(x=>String(x.name).toUpperCase()===String(l.name).toUpperCase());if(same){layerMap[l.id]=same.id;continue;}state.layers.push({...l});layerMap[l.id]=l.id;newLayers++;}
+ for(const [name,d] of Object.entries(info.blocks||{})){if(!state.blocks)state.blocks={};if(!state.blocks[name]){state.blocks[name]=d;newBlocks++;}}
  const pasted=cadClipboard.map(src=>{
-  const e=transformEntity(src,p=>add(p,origin));
-  delete e.id;delete e.blockName;
+  const e=transformEntity(src,p=>add(P(p.x*k,p.y*k),origin));
+  if(k!==1){if(Number.isFinite(e.r))e.r*=k;if(Number.isFinite(e.rx))e.rx*=k;if(Number.isFinite(e.ry))e.ry*=k;if(Number.isFinite(e.h))e.h*=k;if(e.type==='blockRef')e.scale=(Number(e.scale)||1)*k;}
+  delete e.id;if(e.type!=='blockRef'||!state.blocks?.[e.blockName])delete e.blockName;
+  if(layerMap[e.layer])e.layer=layerMap[e.layer];
   if(!state.layers.some(l=>l.id===e.layer))e.layer=state.layerId;
   return e;
  });
@@ -7870,9 +7897,13 @@ function pasteCadObjects(){
  const pastedIds=new Set(pasted.map(e=>e.id));
  const openings=pasted.reduce((count,e)=>count+cadCutNewWallAtOpening(e),0);
  state.selected=state.entities.filter(e=>pastedIds.has(e.id)||pastedIds.has(e.autoOpeningSource)).map(e=>e.id);
- updateAll();toast('Pasted '+pasted.length+' objects at model cursor'+(openings?' · '+openings+' vano(s) abierto(s)':''));
+ if(newBlocks)try{renderBlockLibrary()}catch(e){}
+ updateAll();toast('Pasted '+pasted.length+' objects'+(at?'':' at model cursor')+(newLayers?' · '+newLayers+' capa(s) nueva(s)':'')+(newBlocks?' · '+newBlocks+' bloque(s)':'')+(k!==1?' · escala de unidades ×'+(+k.toFixed(4)):'')+(openings?' · '+openings+' vano(s) abierto(s)':''));
  log('PASTECLIP '+pasted.length);
 }
+function cadCopyBase(){if(!state.selected.length)return toast('COPYBASE: seleccioná objetos primero');cadPickPointOnce('COPYBASE · indicá el punto base',p=>copySelectedCadObjects(p));}
+function cadPasteOrig(){cadReadSharedClipboard();if(!cadClipboard.length)return toast('PASTEORIG: no hay objetos copiados');const o=cadClipboardInfo?.origin;if(!o)return toast('PASTEORIG: copiá de nuevo los objetos');pasteCadObjects(P(o.x,o.y));}
+function cadPastePick(){cadReadSharedClipboard();if(!cadClipboard.length)return toast('PASTECLIP: no copied drawing objects');cadPickPointOnce('PASTECLIP · indicá el punto de inserción',p=>pasteCadObjects(p));}
 function cutSelectedCadObjects(){
  const ids=state.selected.slice();
  if(!ids.length)return toast('CUTCLIP: select objects first');
@@ -8231,9 +8262,11 @@ function cadDispatchNamed(value){
   else setTool(aliases[cmd]);
   log('_'+cmd);return
  }if(cmd==='COPIARPORTAPAPELES'||cmd==='COPIARCLIP')return copySelectedCadObjects();
- if(cmd==='COPYCLIP'||cmd==='COPYBASE')return copySelectedCadObjects();
+ if(cmd==='COPYCLIP')return copySelectedCadObjects();
+ if(cmd==='COPYBASE'||cmd==='COPIARBASE')return cadCopyBase();
  if(cmd==='PEGAR'||cmd==='PEGARCLIP')return pasteCadObjects();
- if(cmd==='PASTECLIP'||cmd==='PASTEORIG')return pasteCadObjects();
+ if(cmd==='PASTECLIP')return cadPastePick();
+ if(cmd==='PASTEORIG'||cmd==='PEGARORIGEN')return cadPasteOrig();
  if(cmd==='CUTCLIP')return cutSelectedCadObjects();
  if(cmd==='PEDIT'||cmd==='PE')return openPeditPanel();
  if(cmd==='LIST'||cmd==='LI')return cadListEntities();
@@ -8625,7 +8658,7 @@ document.addEventListener('keydown',ev=>{
   const key=ev.key.toLowerCase();
   if(key==='c'){ev.preventDefault();copySelectedCadObjects();return}
   // Con el módulo de tablas, Ctrl+V decide entre objetos internos, texto o tabla (evento paste).
-  if(key==='v'){if(cadClipboard.length&&!window.CAD2D_TABLES){ev.preventDefault();pasteCadObjects();return}}
+  if(key==='v'){cadReadSharedClipboard();if(cadClipboard.length&&!window.CAD2D_TABLES){ev.preventDefault();pasteCadObjects();return}}
   if(key==='x'){ev.preventDefault();cutSelectedCadObjects();return}
  }
  if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
@@ -11150,7 +11183,7 @@ function openCadContextMenu(x,y,worldPoint,dockRight=false){
     command('Descomponer · X','EXPLODE'),
    item('Copiar al portapapeles · Ctrl+C',()=>copySelectedCadObjects()),
     item('Cortar al portapapeles · Ctrl+X',()=>cutSelectedCadObjects()),
-    item('Pegar · Ctrl+V',()=>pasteCadObjects(),!cadClipboard.length),
+    item('Pegar · Ctrl+V',()=>pasteCadObjects(),!(cadReadSharedClipboard(),cadClipboard.length)),
    command('Crear bloque · BL','BLOCK'),
    item('Borrar selección · E',()=>eraseSelected()),
    item('Deseleccionar',()=>{state.selected=[];updateProps();schedule()}),
@@ -11165,7 +11198,7 @@ function openCadContextMenu(x,y,worldPoint,dockRight=false){
    command('Desfase · O','OFFSET'),command('Recortar · TR','TRIM'),
    null,
    item(cad2dAliasLanguage==='es'?'Desocultar todos · UNISOLATEOBJECTS':'Unhide all · UNISOLATEOBJECTS',()=>cadHideObjects(true),!state.entities.some(e=>e.cadUserHidden)),
-   item('Pegar objetos · Ctrl+V',()=>pasteCadObjects(),!cadClipboard.length),
+   item('Pegar objetos · Ctrl+V',()=>pasteCadObjects(),!(cadReadSharedClipboard(),cadClipboard.length)),
     command('Seleccionar todo · Ctrl+A','SELECTALL'),
     command('Agregar texto · DT','TEXT'),
    command('Insertar bloque · I','INSERT'),
@@ -13633,7 +13666,7 @@ window.CAD2D_CORE=Object.freeze({
  perfFrames:()=>cadPerfFrames.slice(),
  plotOptions:()=>plotOptions(),
  dxf:Object.freeze({build:(entities,name,layers)=>buildDXFText(entities,name,layers),parse:(text,opts={})=>importDXF(text,'',{...opts,parseOnly:true})}),
- blockEdit:()=>cadBlockEdit,hasCadClipboard:()=>cadClipboard.length>0,editBlock:name=>cadEditBlockDefinition(name),
+ blockEdit:()=>cadBlockEdit,hasCadClipboard:()=>{cadReadSharedClipboard();return cadClipboard.length>0},editBlock:name=>cadEditBlockDefinition(name),
  P,dist,clone,world,screen,pick,snapPoint,layerFor,boundsEntity,getBounds,getVertices,blockChildren,
  saveHistory,updateAll,updateProps,schedule,toast,log,setTool,undo,redo,zoomExtents,finishStage,cancelCadCommand,
  normalizeBlockEntities,cadPrepareDynamicBlock,blDynEligible,renderBlockLibrary,queueLocalBackup,
