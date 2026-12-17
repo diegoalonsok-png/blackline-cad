@@ -99,5 +99,6 @@ test('Solar contrast, tight projection, and long shadows are preserved at differ
  assert.ok(sunLight.shadow.normalBias<=.025);
  sunSettings.enabled=false;ctx.applySunSettings();
  assert.equal(ctx.sunAmbient.intensity,.82);
- assert.equal(ctx.sunFill.intensity,.32);
+ // With cast sunlight off the viewport switches to a brighter neutral studio fill.
+ assert.equal(ctx.sunFill.intensity,1.05);
 });

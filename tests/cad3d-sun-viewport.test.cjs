@@ -26,7 +26,9 @@ test('CAD3D view controls and differentiated floor/sun icons are implemented',()
  assert(src.includes('function fit3DModel(){'));
 });
 test('Sun activates from the toolbar without requiring a second checkbox click',()=>{
- assert(/if\(opening\)\{\s*sunSettings\.enabled=true;applySunSettings\(\);/.test(src));
+ // One click on SOL toggles the sun; settings live in the separate ▾ panel.
+ assert(src.includes("root.querySelector('.sunLaunch').addEventListener('click',function(){action('sun');});"));
+ assert(/if\(a==='sun'\)\{sunSettings\.enabled=!sunSettings\.enabled;applySunSettings\(\);/.test(src));
 });
 
 test('A user can compare actual WebGL rendered pixels with cast shadows on/off',()=>{
