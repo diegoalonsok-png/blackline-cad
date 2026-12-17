@@ -1,0 +1,27 @@
+'use strict';
+const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),out=path.join(root,'native-house-evidence');
+fs.mkdirSync(out,{recursive:true});
+const mime={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.wasm':'application/wasm','.woff2':'font/woff2'};
+const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname));if(!file.startsWith(root+path.sep))return res.writeHead(403).end();fs.readFile(file,(e,b)=>{if(e)return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');res.end(b);});});
+(async()=>{let browser;try{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+ const page=await browser.newPage({viewport:{width:1600,height:1000},acceptDownloads:true});
+ page.on('dialog',d=>d.accept());
+ const file=path.join(root,'examples/render-furnished-house.3djson'),model=JSON.parse(fs.readFileSync(file));
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?mode=3d',{waitUntil:'load',timeout:90000});
+ await page.waitForFunction(()=>window.BlacklineCAD3D?.enabled&&document.querySelector('#cad3dLab .view canvas'),{},{timeout:60000});
+ const lab=page.locator('#cad3dLab'),cmd=lab.locator('#cad3dCommand');
+ await lab.locator('.fileInput').setInputFiles(file);
+ await page.waitForFunction(n=>new RegExp(n+' objetos 3D cargados').test(document.querySelector('#cad3dLab .cad3dStatus')?.textContent||''),model.records.length,{timeout:60000});
+ await cmd.fill('ZOOMEXTENTS');await cmd.press('Enter');
+ await page.waitForTimeout(1000);
+ await lab.locator('.view canvas').first().screenshot({path:path.join(out,'blackline-model.png')});
+ const dl=page.waitForEvent('download',{timeout:90000});await cmd.fill('GLB');await cmd.press('Enter');await (await dl).saveAs(path.join(out,'house.glb'));
+ const glb=fs.readFileSync(path.join(out,'house.glb'));assert.equal(glb.readUInt32LE(0),0x46546c67);
+ const gltf=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString());assert.ok(gltf.nodes.length>=12);
+ const cameras={exterior:{position:[12,-15,8],target:[0,0,2.8],fov:38},interior:{position:[3.45,-2.1,1.65],target:[-.7,1.3,1.15],fov:65}};
+ for(const [name,c] of Object.entries(cameras))fs.writeFileSync(path.join(out,name+'.json'),JSON.stringify({...c,sunAzimuth:245,sunElevation:38,width:1200,height:800,samples:64}));
+ console.log(JSON.stringify({source:'Blackline native 3DJSON',records:model.records.length,glbNodes:gltf.nodes.length,commit:process.env.GITHUB_SHA}));
+}finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

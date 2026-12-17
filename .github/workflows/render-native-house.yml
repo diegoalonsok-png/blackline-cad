@@ -1,0 +1,41 @@
+name: Furnished native BIM house render
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'examples/render-furnished-house.3djson'
+      - 'scripts/qa-native-house-render.cjs'
+      - '.github/workflows/render-native-house.yml'
+      - 'desktop/blender-render.py'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      PYTHONPATH: /usr/lib/python3/dist-packages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix /tmp/native-house playwright
+      - run: /tmp/native-house/node_modules/.bin/playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y blender python3-numpy python3-pil
+      - name: Export furnished house through actual Blackline CAD browser
+        run: NODE_PATH=/tmp/native-house/node_modules node scripts/qa-native-house-render.cjs
+      - name: Render same exported geometry with Cycles
+        run: |
+          set -e
+          for view in exterior interior; do
+            blender -b --factory-startup --python-use-system-env --python-exit-code 1 -P desktop/blender-render.py -- native-house-evidence/house.glb color "$(cat native-house-evidence/$view.json)" "native-house-evidence/$view.png"
+          done
+          blender -b --factory-startup --python-use-system-env --python-exit-code 1 -P desktop/blender-render.py -- native-house-evidence/house.glb croquis "$(cat native-house-evidence/exterior.json)" native-house-evidence/sketch.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: furnished-house-images
+          path: native-house-evidence/*.png
+          if-no-files-found: warn
+          retention-days: 7
