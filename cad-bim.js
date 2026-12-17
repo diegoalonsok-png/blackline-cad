@@ -236,7 +236,7 @@ function audit(rows){
  if(width===null)issues.push('missing-opening-width');
  if(height===null)issues.push('missing-opening-height');
  if(width!==null&&height!==null&&pos(width*height)===null)issues.push('invalid-opening-area');
- }if(r.class==='Column'&&r.footprintM2==null&&r.netFootprintM2==null)issues.push('invalid-or-unsupported-footprint');if(r.class==='Column'&&!r.heightM)issues.push('missing-column-height');if(r.class==='Slab'&&!r.heightM)issues.push('missing-slab-thickness');return {id:r.id,entityIds:r.entityIds,issues};}).filter(r=>r.issues.length);
+ }if(['Column','Beam'].includes(r.class)&&r.footprintM2==null&&r.netFootprintM2==null)issues.push('invalid-or-unsupported-footprint');if(r.class==='Column'&&pos(r.heightM)===null)issues.push('missing-column-height');if(r.class==='Beam'&&pos(r.heightM)===null)issues.push('missing-beam-depth');if(r.class==='Slab'&&pos(r.heightM)===null)issues.push('missing-slab-thickness');return {id:r.id,entityIds:r.entityIds,issues};}).filter(r=>r.issues.length);
 }
 // Read-only audit report: no inferred repairs or IFC certification.
 function validationReport(rows){
