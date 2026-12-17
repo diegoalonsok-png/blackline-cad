@@ -6906,6 +6906,8 @@ function applySunSettings(){
  if(sunFill){sunFill.intensity=sunSettings.enabled?.12:1.05;sunFill.color?.setHex(sunSettings.enabled?0xc4e4fa:0xe6eff6);}
  // Maqueta con sol: cielo claro que rellena las sombras sin ensuciar el blanco.
  if(renderStyle==='model-sun'){if(sunAmbient){sunAmbient.intensity=sunSettings.enabled?1.25:1.7;sunAmbient.color?.setHex(0xe6f0fb);sunAmbient.groundColor?.setHex(0xcfcac2);}}
+ // Colores y materiales: las caras a la sombra deben leerse (gris medio), no casi negras.
+ if(renderStyle==='realistic'){if(sunAmbient){sunAmbient.intensity=sunSettings.enabled?1.45:1.85;sunAmbient.color?.setHex(0xe8f1fa);sunAmbient.groundColor?.setHex(0xbdb6a8);}if(sunFill)sunFill.intensity=sunSettings.enabled?.38:1.05;}
  if(renderer)renderer.toneMappingExposure=renderStyle==="model-sun"?1.32:1;
  if(modelRoot)modelRoot.traverse(function(o){if(o.isMesh){
   o.receiveShadow=sunSettings.enabled&&sunSettings.onFaces&&!['wire2d','wire3d','hidden'].includes(renderStyle);
