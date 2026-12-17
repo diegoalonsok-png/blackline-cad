@@ -7,10 +7,8 @@
   const page = /^\/(blocks|plans)\/(?:index\.html)?$/.exec(url.pathname);
   if (!page) return;
   const slot = {blocks: '3318951298', plans: '4943024156'}[page[1]];
-  // Follow the existing Convert restriction while this site's European message is pending.
-  let zone = '';
-  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
-  if (!zone || /^(Europe|Arctic|GMT|UTC|Etc)\b|^Atlantic\/(Canary|Madeira|Azores|Reykjavik|Faroe)|^Asia\/(Nicosia|Famagusta)|^Africa\/Ceuta|^Indian\/(Reunion|Mayotte)|^America\/(Martinique|Guadeloupe|Cayenne)/.test(zone)) return;
+  // European visitors: the AdSense consent message (European regulations) is published for blackline-cad.org (17 Dec 2026);
+  // Google's certified CMP shows it before personalised ads are requested.
   const band = document.getElementById('publisher-band');
   if (!band || band.dataset.started || window.top !== window.self || matchMedia('(max-width:319px)').matches) return;
   band.dataset.started = '1';

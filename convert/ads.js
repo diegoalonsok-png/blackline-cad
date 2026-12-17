@@ -1,7 +1,7 @@
 /* AdSense: solo en /convert/. Nunca se carga en CAD2D3D ni en el Portal. */
 (function(){'use strict';
-const CONFIG={enabled:true,client:'ca-pub-3749469018894262',slot:'6792539286',europe:false};
-/* slot: número del bloque manual creado en AdSense. europe: activar solo con el mensaje de consentimiento certificado publicado. */
+const CONFIG={enabled:true,client:'ca-pub-3749469018894262',slot:'6792539286',europe:true};
+/* slot: número del bloque manual creado en AdSense. europe: activado el 17 dic 2026, con el mensaje de consentimiento de AdSense (reglamentos europeos) publicado para blackline-cad.org. */
 if(!CONFIG.enabled||!/^\/convert\/(?:index\.html)?$/.test(location.pathname)||location.hostname!=='blackline-cad.org')return;
 let zone='';try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch{}
 if(!CONFIG.europe&&(!zone||/^(Europe|Arctic|GMT|UTC|Etc)\b|^Atlantic\/(Canary|Madeira|Azores|Reykjavik|Faroe)|^Asia\/(Nicosia|Famagusta)|^Africa\/Ceuta|^Indian\/(Reunion|Mayotte)|^America\/(Martinique|Guadeloupe|Cayenne)/.test(zone)))return;
