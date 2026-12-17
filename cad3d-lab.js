@@ -1731,7 +1731,9 @@ const ARCH_STYLES={
   {id:'exterior-20',name:'Exterior 20 cm',d:.20,h:2.80},
   {id:'partition-10',name:'Partition 10 cm',d:.10,h:2.70},
   {id:'masonry-30',name:'Masonry 30 cm',d:.30,h:3.00},
-  {id:'light-15',name:'Light wall 15 cm',d:.15,h:2.60}
+  {id:'light-15',name:'Light wall 15 cm',d:.15,h:2.60},
+  {id:'curtain-wall',name:'Muro cortina / curtain wall',d:.15,h:3.00},
+  {id:'curtain-wall-dense',name:'Muro cortina 1,00 m / dense curtain wall',d:.15,h:3.00}
  ],
  door:[
   {id:'single-swing',name:'Single swing',w:.90,h:2.10,sill:0},
@@ -9444,7 +9446,29 @@ function cad3dElevationExtrusion(desc,depth){
  const g=new T.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:false});
  g.rotateX(Math.PI/2);g.translate(0,depth/2,0);g.computeVertexNormals();return g;
 }
+/* Muro cortina: montantes y travesaños sobre la línea del muro con paños de vidrio. Estilo «curtain-wall» o r.curtainWall. */
+function cad3dIsCurtainWall(r){return !!r&&r.type==='wall'&&(!!r.curtainWall||/^curtain-wall/.test(r.styleId||''));}
+function cad3dCurtainSpacing(r){const d=/dense/.test(r.styleId||'')?1:1.5,c=r.curtainWall||{};const ok=(v,f)=>Number.isFinite(+v)&&+v>=.3&&+v<=6?+v:f;return {x:ok(c.x,d),z:ok(c.z,d)};}
+function cad3dCurtainParts(r,part){
+ const L=r.w,H=r.h,T=r.d,sp=cad3dCurtainSpacing(r),prof=.06,depth=Math.max(.08,T),glassColor=0x4d8297,frameColor=0x3c4750;
+ const nx=Math.max(1,Math.round(L/sp.x)),nz=Math.max(1,Math.round(H/sp.z)),dx=L/nx,dz=H/nz;
+ for(let i=0;i<=nx;i++)part(prof,depth,H,-L/2+i*dx+(i===0?prof/2:i===nx?-prof/2:0),0,0,frameColor,0);
+ for(let j=0;j<=nz;j++){const z=j===0?0:j===nz?H-prof:j*dz-prof/2;part(L,depth*.8,prof,0,0,z,frameColor,0);}
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x0=-L/2+i*dx+prof/2,x1=-L/2+(i+1)*dx-prof/2,z0=j*dz+prof/2,z1=(j+1)*dz-prof/2;if(x1-x0>.02&&z1-z0>.02)part(x1-x0,.024,z1-z0,(x0+x1)/2,0,z0,glassColor,0);}
+}
+function cad3dCurtainCommand(arg){
+ const ids=new Set(selected),walls=records.filter(r=>ids.has(r.id)&&r.type==='wall'&&editableRecord(r));
+ if(!walls.length)return text('CURTAINWALL: seleccioná muros, o elegí «Muro cortina» en la galería de muros');
+ const off=/^(OFF|NO|MURO)$/i.test(String(arg||'').trim());let v=[];
+ if(!off){const raw=String(arg||'').trim()||window.prompt('CURTAINWALL · separación de montantes y de travesaños en metros (ej.: 1.5 1.2). OFF lo vuelve muro común.','1.5 1.5');if(raw===null)return;if(/^(OFF|NO)$/i.test(raw.trim()))return cad3dCurtainCommand('OFF');v=raw.trim().split(/[\s;,]+/).map(Number);
+  if(!v.length||v.some(n=>!Number.isFinite(n)||n<.3||n>6))return text('CURTAINWALL: separaciones entre 0,30 y 6 m');}
+ cad3dHistoryStart();
+ for(const r of walls){if(off){delete r.curtainWall;if(/^curtain-wall/.test(r.styleId||''))delete r.styleId;}else{r.curtainWall={x:v[0],z:v[1]??v[0]};if(r.openings?.length)r.openings=r.openings.filter(o=>o.kind==='door');}}
+ redraw();renderProps();cad3dHistoryCapture();
+ text(off?'CURTAINWALL · '+walls.length+' muro(s) vuelven a ser comunes':'CURTAINWALL · '+walls.length+' muro(s) cortina · montantes cada '+v[0]+' m · travesaños cada '+(v[1]??v[0])+' m · IFC: IfcCurtainWall');
+}
 function architectureParts(r,part){
+ if(cad3dIsCurtainWall(r)){cad3dCurtainParts(r,part);return;}
  var wall=r.type==='wall',length=r.w,span=wall?r.h:r.d,base=wall?0:-span/2,top=base+span;
  var thickness=wall?r.d:r.h,slope=wall?0:Math.tan((r.pitch||0)*Math.PI/180);
  var cuts=(r.openings||[]).map(function(o){
@@ -9883,10 +9907,10 @@ function buildObject(r){
   var component=addMesh(g,color,r.id,group,x,y,z);
   if((r.type==='wall'||r.type==='slab')&&openingId==null){
    component.userData.cadWallPart=true;
-   if(!shape)cad3dAddWallTextures(r,component,g,x,y,z);
+   if(!shape&&!cad3dIsCurtainWall(r))cad3dAddWallTextures(r,component,g,x,y,z);
   }
   if(openingId!=null)component.userData.openingId=openingId;
-  if(openingId!=null&&color===0x4d8297){
+  if((openingId!=null||cad3dIsCurtainWall(r))&&color===0x4d8297){
    component.userData.cadGlass=true;
    component.material.transparent=true;component.material.opacity=.28;
    component.material.depthWrite=false;component.material.metalness=.05;
@@ -9937,7 +9961,7 @@ function cad3dHistoryJSON(){
    mix:finite(m.mix,0),bump:finite(m.bump,1),roughness:finite(m.roughness,85)};
  });
  return JSON.stringify({records:records,layers:layers,currentLayer:currentLayer,
-  serial:serial,underlay:underlay,materials:materials},function(k,v){return k==='meshVertices'&&Array.isArray(v)?cad3dHistoryMeshRef(v):v;});
+  serial:serial,underlay:underlay,materials:materials,bimGrid:cad3dBimGrid},function(k,v){return k==='meshVertices'&&Array.isArray(v)?cad3dHistoryMeshRef(v):v;});
 }
 function cad3dHistoryButtons(){
  if(!root)return;
@@ -9985,6 +10009,7 @@ function cad3dHistoryRestore(index){
   records=state.records;layers=state.layers;currentLayer=state.currentLayer;
   serial=state.serial;underlay=state.underlay;
   cad3dCustomMaterials=state.materials||{};
+  cad3dBimGrid=cad3dBimGridSanitize(state.bimGrid);try{cad3dBimGridDraw();}catch(_e){}
   // Cached textures must never leak newer images into an older restored state.
   Object.keys(cad3dTextureCache).forEach(function(key){cad3dTextureCache[key]?.dispose?.();});
   cad3dTextureCache={};
@@ -12353,7 +12378,7 @@ function cad3dBimGridDraw(){
 }
 function cad3dBimGridCommand(arg){
  arg=String(arg||'').trim();
- if(/^(OFF|BORRAR|QUITAR|DELETE)$/i.test(arg)){cad3dBimGrid=null;cad3dBimGridDraw();return text('BIMGRID · ejes quitados');}
+ if(/^(OFF|BORRAR|QUITAR|DELETE)$/i.test(arg)){cad3dHistoryStart();cad3dBimGrid=null;cad3dBimGridDraw();cad3dHistoryCapture();return text('BIMGRID · ejes quitados');}
  if(!arg){
   const g=cad3dBimGrid,cur=g?g.x.slice(1).map((v,i)=>+(v-g.x[i]).toFixed(3)).join(' ')+' ; '+g.y.slice(1).map((v,i)=>+(v-g.y[i]).toFixed(3)).join(' '):'4 4 4 ; 5 5';
   const v=window.prompt('BIMGRID · luces entre ejes en metros. Primero los ejes 1, 2, 3… (verticales), después «;» y los ejes A, B, C… (horizontales). El eje 1 / A arranca en la esquina del modelo. OFF quita los ejes.',cur);
@@ -12366,8 +12391,8 @@ function cad3dBimGridCommand(arg){
  if(sx.length>59||sy.length>59)return text('BIMGRID: máximo 60 ejes por dirección');
  const acc=a=>a.reduce((o,v)=>(o.push(o[o.length-1]+v),o),[0]);
  const b=cad3dBounds(true),ox=b.empty?0:+(b.x-b.width/2).toFixed(3),oy=b.empty?0:+(b.y-b.depth/2).toFixed(3);
- cad3dBimGrid=cad3dBimGridSanitize({x:acc(sx),y:parts.length>1?acc(sy):[],ox,oy,ext:1.5});
- cad3dBimGridDraw();
+ cad3dHistoryStart();cad3dBimGrid=cad3dBimGridSanitize({x:acc(sx),y:parts.length>1?acc(sy):[],ox,oy,ext:1.5});
+ cad3dBimGridDraw();cad3dHistoryCapture();
  text('BIMGRID · '+cad3dBimGrid.x.length+' ejes numéricos · '+cad3dBimGrid.y.length+' ejes con letras · se guardan con el archivo y se exportan al IFC');
 }
 function cad3dMassReport(){
@@ -12869,6 +12894,7 @@ function run3DCommand(){
   return text(precision[1].toUpperCase()+' = '+n);
  }
  if(raw&&!placing&&/^[A-Z][A-Z0-9]*(?:\s+[A-Z]+)?$/i.test(raw)&&!/^SHORTCUTMENU/i.test(raw))cad3dLastCommand=raw.toUpperCase();
+ const cwCmd=raw.match(/^(CURTAINWALL|MUROCORTINA|CORTINA)(?:\s+(.+))?$/i);if(cwCmd)return cad3dCurtainCommand(cwCmd[2]||'');
  const gridCmd=raw.match(/^(BIMGRID|EJES|GRIDBIM)(?:\s+(.+))?$/i);if(gridCmd)return cad3dBimGridCommand(gridCmd[2]||'');
  const poly3=raw.match(/^3DPOLY(?:\s+(.+))?$/i);if(poly3)return cad3dCreatePolyline3D(poly3[1]||'');
  const editCmd=raw.match(/^(SOLIDEDIT|THICKEN)(?:\s+(.+))?$/i);if(editCmd)return editCmd[1].toUpperCase()==='SOLIDEDIT'?cad3dSolidEdit(editCmd[2]||''):cad3dThickenSelection(editCmd[2]||'');
@@ -13366,7 +13392,7 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
   if(s.native)pset(stair,'Blackline_Native',s.native);
  }
  /* everything else, in its own BIM class, tessellated with colours */
- const CLS={wall:['IFCWALL','.NOTDEFINED.'],slab:['IFCSLAB','.FLOOR.'],roof:['IFCSLAB','.ROOF.'],stair:['IFCSTAIR','.NOTDEFINED.'],railing:['IFCRAILING','.HANDRAIL.'],column:['IFCCOLUMN','.COLUMN.'],beam:['IFCBEAM','.BEAM.'],footing:['IFCFOOTING','.NOTDEFINED.'],member:['IFCMEMBER','.NOTDEFINED.'],plate:['IFCPLATE','.NOTDEFINED.'],covering:['IFCCOVERING','.NOTDEFINED.'],furniture:['IFCFURNITURE','.NOTDEFINED.'],plant:['IFCGEOGRAPHICELEMENT','.NOTDEFINED.'],proxy:['IFCBUILDINGELEMENTPROXY','.NOTDEFINED.']};
+ const CLS={wall:['IFCWALL','.NOTDEFINED.'],slab:['IFCSLAB','.FLOOR.'],roof:['IFCSLAB','.ROOF.'],stair:['IFCSTAIR','.NOTDEFINED.'],railing:['IFCRAILING','.HANDRAIL.'],column:['IFCCOLUMN','.COLUMN.'],beam:['IFCBEAM','.BEAM.'],footing:['IFCFOOTING','.NOTDEFINED.'],member:['IFCMEMBER','.NOTDEFINED.'],plate:['IFCPLATE','.NOTDEFINED.'],curtainwall:['IFCCURTAINWALL','.NOTDEFINED.'],covering:['IFCCOVERING','.NOTDEFINED.'],furniture:['IFCFURNITURE','.NOTDEFINED.'],plant:['IFCGEOGRAPHICELEMENT','.NOTDEFINED.'],proxy:['IFCBUILDINGELEMENTPROXY','.NOTDEFINED.']};
  for(const o of model.others||[]){
   const [cls,pre]=CLS[o.cls]||CLS.proxy,lvl=storey(o.level),sd=o.solid;
   let pl,rep,qty=null;
@@ -13391,9 +13417,9 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
   if(o.cls==='door'||o.cls==='window')typeOf(o.cls,o.style,o.w||1,o.h||2,'NOTDEFINED',el);
   contain(o.level,el);report.others[o.cls]=(report.others[o.cls]||0)+1;
   if(o.material)add('IFCRELASSOCIATESMATERIAL',guid()+',$,$,$,('+el+'),'+material(o.material));
-  const PSET={column:'Pset_ColumnCommon',beam:'Pset_BeamCommon',footing:'Pset_FootingCommon',member:'Pset_MemberCommon',plate:'Pset_PlateCommon',covering:'Pset_CoveringCommon',furniture:'Pset_FurnitureTypeCommon',railing:'Pset_RailingCommon',proxy:'Pset_BuildingElementProxyCommon',door:'Pset_DoorCommon',window:'Pset_WindowCommon',slab:'Pset_SlabCommon',roof:'Pset_SlabCommon',wall:'Pset_WallCommon',stair:'Pset_StairCommon'};
+  const PSET={column:'Pset_ColumnCommon',beam:'Pset_BeamCommon',footing:'Pset_FootingCommon',member:'Pset_MemberCommon',plate:'Pset_PlateCommon',curtainwall:'Pset_CurtainWallCommon',covering:'Pset_CoveringCommon',furniture:'Pset_FurnitureTypeCommon',railing:'Pset_RailingCommon',proxy:'Pset_BuildingElementProxyCommon',door:'Pset_DoorCommon',window:'Pset_WindowCommon',slab:'Pset_SlabCommon',roof:'Pset_SlabCommon',wall:'Pset_WallCommon',stair:'Pset_StairCommon'};
   const structural=['column','beam','footing','member','plate'].includes(o.cls);
-  const common={...(structural?{LoadBearing:true}:{}),...(o.cls==='railing'?{Height:o.h}:{}),...(o.props||{})};
+  const common={...(structural?{LoadBearing:true}:{}),...(o.cls==='railing'?{Height:o.h}:{}),...(o.cls==='curtainwall'?{Reference:o.style,IsExternal:typeof o.external==='boolean'?o.external:undefined}:{}),...(o.props||{})};
   if(PSET[o.cls])pset(el,PSET[o.cls],common);
   const QTO={column:'Qto_ColumnBaseQuantities',beam:'Qto_BeamBaseQuantities',footing:'Qto_FootingBaseQuantities',member:'Qto_MemberBaseQuantities',plate:'Qto_PlateBaseQuantities',proxy:'Qto_BuildingElementProxyQuantities'};
   if(qty&&QTO[o.cls])qto(el,QTO[o.cls],qty);
@@ -13434,7 +13460,7 @@ function cad3dCollectParts(limit){
  });
  return [...parts.values()];
 }
-const CAD3D_BIM_CLASS_NAMES={column:'Columna',beam:'Viga',footing:'Fundación',member:'Perfil',plate:'Placa',covering:'Revestimiento',furniture:'Mobiliario',plant:'Vegetación',wall:'Muro',slab:'Losa',roof:'Techo',railing:'Baranda',stair:'Escalera',door:'Puerta',window:'Ventana',proxy:'Elemento'};
+const CAD3D_BIM_CLASS_NAMES={column:'Columna',beam:'Viga',footing:'Fundación',member:'Perfil',plate:'Placa',covering:'Revestimiento',curtainwall:'Muro cortina',furniture:'Mobiliario',plant:'Vegetación',wall:'Muro',slab:'Losa',roof:'Techo',railing:'Baranda',stair:'Escalera',door:'Puerta',window:'Ventana',proxy:'Elemento'};
 /* Exact parametric body of simple solids (box, cylinder, closed extruded profile) for IFC SweptSolid. */
 function cad3dParametricSolid(r){
  const base={x:r.x||0,y:r.y||0,z:r.z||0,rot:r.rot||0};
@@ -13577,7 +13603,9 @@ function exportIFC(){
   for(const r of records.filter(visibleRecord)){
    const st=r.styleId?(archStyle(r.type,r.styleId)||{}):{},level=r.bimLevel||null,mat=r.ifcMaterial||r.materialId||null;
    const native={NativeType:r.type,NativeId:String(r.id),Layer:layerForRecord(r)?.name};
-   if(r.type==='wall'){
+   if(cad3dIsCurtainWall(r)){
+    model.others.push({id:r.id,guid:r.ifcGuid,cls:'curtainwall',name:r.name||'Muro cortina',style:st.name||'Muro cortina',external:r.bimExternal,level,material:mat||'Vidrio',native,props:r.bimProps,parts:of(r.id),w:r.w,h:r.h});
+   }else if(r.type==='wall'){
     model.walls.push({id:r.id,guid:r.ifcGuid,props:r.bimProps,name:r.name||'Muro',external:r.bimExternal,style:st.name||r.styleId||'Muro',x:r.x,y:r.y,z:r.z||0,w:r.w,d:r.d,h:r.h,rot:r.rot||0,level,material:mat,layers:r.bimWallLayers,native,
      openings:(r.openings||[]).map(o=>{const cfg=cad3DOpeningConfig(o);return {id:o.id,kind:o.kind,styleId:o.styleId,offset:o.offset,w:o.w,h:o.h,sill:o.sill||0,operation:cfg.operation,leaves:cfg.leaves||1,hinge:cfg.hinge,swingSide:o.swingSide,parts:of(r.id,o.id)};})});
    }else if(r.type==='slab'){
