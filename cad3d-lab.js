@@ -13095,6 +13095,15 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
  const bodyRep=(items,type)=>add('IFCSHAPEREPRESENTATION',bodyCtx+",'Body',"+str(type)+',('+items.join(',')+')');
  const contain=(lvl,obj)=>storey(lvl).items.push(obj);
  const polyArea=p=>Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1];},0))/2;
+ /* Door/window types (IfcDoorType / IfcWindowType): identical size, style and operation share one type, as BIM tools schedule them. */
+ const occTypes=new Map();
+ const typeOf=(kind,style,w,h,op,el)=>{
+  const mm=v=>Math.round((Number(v)||0)*1000),key=kind+'|'+(style||'')+'|'+mm(w)+'x'+mm(h)+'|'+(op||'NOTDEFINED');
+  let t=occTypes.get(key);
+  if(!t){const label=(kind==='door'?'Puerta':'Ventana')+' '+mm(w)+' x '+mm(h)+(style?' · '+style:'');
+   t={id:add(kind==='door'?'IFCDOORTYPE':'IFCWINDOWTYPE',guid()+',$,'+str(label)+',$,$,$,$,$,$,'+(kind==='door'?'.DOOR.':'.WINDOW.')+',.'+(op||'NOTDEFINED')+'.,.F.,$'),items:[]};occTypes.set(key,t);report[kind==='door'?'doorTypes':'windowTypes']=(report[kind==='door'?'doorTypes':'windowTypes']||0)+1;}
+  t.items.push(el);
+ };
  const DOOR_OPS={hinged1left:'SINGLE_SWING_LEFT',hinged1right:'SINGLE_SWING_RIGHT',hinged2:'DOUBLE_DOOR_SINGLE_SWING',sliding1left:'SLIDING_TO_LEFT',sliding1right:'SLIDING_TO_RIGHT',sliding2:'DOUBLE_DOOR_SLIDING',folding1left:'FOLDING_TO_LEFT',folding1right:'FOLDING_TO_RIGHT',folding2:'DOUBLE_DOOR_FOLDING',revolving:'REVOLVING',rollingup:'ROLLINGUP'};
  const WIN_PART=['NOTDEFINED','SINGLE_PANEL','DOUBLE_PANEL_VERTICAL','TRIPLE_PANEL_VERTICAL'];
  const report={walls:0,openings:0,doors:0,windows:0,slabs:0,others:{}};
@@ -13133,10 +13142,10 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
    if(o.kind==='door'){
     const lowX=o.hinge!=='right',left=(o.swingSide??1)>=0?lowX:!lowX;
     const k=(o.operation||'hinged')+(o.operation==='revolving'||o.operation==='rollingup'?'':o.leaves>1?'2':'1'+(left?'left':'right'));
-    el=add('IFCDOOR',guid()+',$,'+str(name)+',$,'+str(o.styleId||'Puerta')+','+fpl+','+rep+','+str(o.id)+','+num(o.h)+','+num(o.w)+',.DOOR.,.'+(DOOR_OPS[k]||'NOTDEFINED')+'.,$');
+    el=add('IFCDOOR',guid()+',$,'+str(name)+',$,'+str(o.styleId||'Puerta')+','+fpl+','+rep+','+str(o.id)+','+num(o.h)+','+num(o.w)+',.DOOR.,.'+(DOOR_OPS[k]||'NOTDEFINED')+'.,$');typeOf('door',o.styleId,o.w,o.h,DOOR_OPS[k]||'NOTDEFINED',el);
     pset(el,'Pset_DoorCommon',{Reference:o.styleId});qto(el,'Qto_DoorBaseQuantities',{Width:o.w,Height:o.h,Area:o.w*o.h});report.doors++;
    }else{
-    el=add('IFCWINDOW',guid()+',$,'+str(name)+',$,'+str(o.styleId||'Ventana')+','+fpl+','+rep+','+str(o.id)+','+num(o.h)+','+num(o.w)+',.WINDOW.,.'+(WIN_PART[Math.min(3,o.leaves||1)]||'NOTDEFINED')+'.,$');
+    el=add('IFCWINDOW',guid()+',$,'+str(name)+',$,'+str(o.styleId||'Ventana')+','+fpl+','+rep+','+str(o.id)+','+num(o.h)+','+num(o.w)+',.WINDOW.,.'+(WIN_PART[Math.min(3,o.leaves||1)]||'NOTDEFINED')+'.,$');typeOf('window',o.styleId,o.w,o.h,WIN_PART[Math.min(3,o.leaves||1)]||'NOTDEFINED',el);
     pset(el,'Pset_WindowCommon',{Reference:o.styleId});qto(el,'Qto_WindowBaseQuantities',{Width:o.w,Height:o.h,Area:apertureArea});report.windows++;
    }
    add('IFCRELFILLSELEMENT',guid()+',$,$,$,'+op+','+el);contain(w.level,el);
@@ -13223,6 +13232,7 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
   }
   const head=guid(o.guid)+',$,'+str(o.name||o.cls)+',$,'+str(o.style||o.name||'')+','+pl+','+shape([rep])+','+str(o.id);
   const el=o.cls==='door'||o.cls==='window'?add(o.cls==='door'?'IFCDOOR':'IFCWINDOW',head+','+num(o.h||2)+','+num(o.w||1)+(o.cls==='door'?',.DOOR.,.NOTDEFINED.,$':',.WINDOW.,.NOTDEFINED.,$')):add(cls,head+','+pre);
+  if(o.cls==='door'||o.cls==='window')typeOf(o.cls,o.style,o.w||1,o.h||2,'NOTDEFINED',el);
   contain(o.level,el);report.others[o.cls]=(report.others[o.cls]||0)+1;
   if(o.material)add('IFCRELASSOCIATESMATERIAL',guid()+',$,$,$,('+el+'),'+material(o.material));
   const PSET={column:'Pset_ColumnCommon',beam:'Pset_BeamCommon',footing:'Pset_FootingCommon',member:'Pset_MemberCommon',plate:'Pset_PlateCommon',covering:'Pset_CoveringCommon',furniture:'Pset_FurnitureTypeCommon',railing:'Pset_RailingCommon',proxy:'Pset_BuildingElementProxyCommon',door:'Pset_DoorCommon',window:'Pset_WindowCommon',slab:'Pset_SlabCommon',roof:'Pset_SlabCommon',wall:'Pset_WallCommon',stair:'Pset_StairCommon'};
@@ -13235,6 +13245,10 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
  }
  if(!storeys.size)throw Error('IFC: sin objetos exportables');
  add('IFCRELAGGREGATES',guid()+',$,$,$,'+building+',('+[...storeys.values()].map(s=>s.id).join(',')+')');
+ if(occTypes.size){
+  for(const t of occTypes.values())add('IFCRELDEFINESBYTYPE',guid()+',$,$,$,('+t.items.join(',')+'),'+t.id);
+  add('IFCRELDECLARES',guid()+',$,$,$,'+project+',('+[...occTypes.values()].map(t=>t.id).join(',')+')');
+ }
  for(const s of storeys.values()){
   if(s.items.length)add('IFCRELCONTAINEDINSPATIALSTRUCTURE',guid()+',$,$,$,('+s.items.join(',')+'),'+s.id);
   if(s.spaces?.length)add('IFCRELAGGREGATES',guid()+',$,$,$,'+s.id+',('+s.spaces.join(',')+')');
