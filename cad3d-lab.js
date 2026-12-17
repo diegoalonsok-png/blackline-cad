@@ -13960,11 +13960,19 @@ function cad3dPlanBimFrom2D(data,options={}){
  let detectedWalls=0;
  // Plano de líneas sin muros nativos: detectar muros por pares de líneas paralelas (capas de muros).
  if(options.detectWalls&&!groups.size){
-  const wallLayer=/mur|wall|pared|tabique|parede|mauer|mampost/i,src=entities.filter(e=>e.type==='line'||e.type==='polyline');
-  let pool=src.filter(e=>wallLayer.test(String(e.layer||'')));if(!pool.length)pool=src;
+  // Imported drawings usually store opaque layer IDs: classify by the actual layer name too.
+  const layerNames=new Map((data.layers||[]).map(l=>[l.id,String(l.name||l.id||'')]));
+  const label=e=>(layerNames.get(e.layer)||String(e.layer||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const wallLayer=/(?:^|[^a-z])(?:mur\w*|wall\w*|pared\w*|tabique\w*|parede\w*|mauer\w*|wand\w*|mampost\w*)(?=$|[^a-z])/i;
+  const nonWall=/(?:^|[^a-z])(?:furn\w*|mobili\w*|muebles?|equip\w*|fixture\w*|sanitari\w*|door\w*|puerta\w*|window\w*|ventana\w*|abertura\w*|dim\w*|cota\w*|annot\w*|text\w*|hatch\w*|sombreado\w*|electr\w*|plumb\w*|mep|axis|ejes?|grid\w*|roof\w*|slab\w*|losa\w*|floor\w*|piso\w*|column\w*|beam\w*|viga\w*|stair\w*|escalera\w*)(?=$|[^a-z])/i;
+  const src=entities.filter(e=>(e.type==='line'||e.type==='polyline')&&(!e.bim?.class||e.bim.class==='Wall')&&!nonWall.test(label(e)));
+  const named=src.filter(e=>e.bim?.class==='Wall'||wallLayer.test(label(e)));
+  const pool=named.length?named:src;
+  if(!named.length&&pool.length)issues.push('Wall detection uses unclassified linework; verify inferred walls');
   const segs=[];
   const add=(a,b)=>{if(!pt(a)||!pt(b))return;const dx=(b.x-a.x)*k,dy=(b.y-a.y)*k,len=Math.hypot(dx,dy);if(len<.05)return;segs.push({a:{x:a.x*k,y:a.y*k},len,ux:dx/len,uy:dy/len,used:[]});};
-  for(const e of pool){if(segs.length>4000)break;if(e.type==='line')add(e.a,e.b);else if(Array.isArray(e.pts)){for(let i=0;i+1<e.pts.length;i++)add(e.pts[i],e.pts[i+1]);if(e.closed&&e.pts.length>2)add(e.pts[e.pts.length-1],e.pts[0]);}}
+  for(const e of pool){if(segs.length>4000)throw Error('Wall detection exceeds 4000 segments; isolate wall layers or select a smaller plan');if(e.type==='line')add(e.a,e.b);else if(Array.isArray(e.pts)){for(let i=0;i+1<e.pts.length;i++)add(e.pts[i],e.pts[i+1]);if(e.closed&&e.pts.length>2)add(e.pts[e.pts.length-1],e.pts[0]);}}
+  if(segs.length>4000)throw Error('Wall detection exceeds 4000 segments; isolate wall layers or select a smaller plan');
   const pairs=[];
   for(let i=0;i<segs.length;i++)for(let j=i+1;j<segs.length;j++){
    const A=segs[i],B=segs[j];if(Math.abs(A.ux*B.uy-A.uy*B.ux)>.01)continue;
@@ -13972,6 +13980,7 @@ function cad3dPlanBimFrom2D(data,options={}){
    const off=(B.a.x-A.a.x)*-A.uy+(B.a.y-A.a.y)*A.ux,dist=Math.abs(off);if(dist<.05||dist>.6)continue;
    const t1=t(B.a),t2=t({x:bx,y:by}),lo=Math.max(0,Math.min(t1,t2)),hi=Math.min(A.len,Math.max(t1,t2));
    if(hi-lo<Math.max(.15,dist*.8))continue;
+   if(pairs.length>=150000)throw Error('Wall detection is ambiguous: isolate wall layers');
    pairs.push({A,B,dist,off,lo,hi,bmin:Math.min(t1,t2),bmax:Math.max(t1,t2)});
   }
   pairs.sort((p,q)=>p.dist-q.dist||(q.hi-q.lo)-(p.hi-p.lo));
@@ -14071,13 +14080,15 @@ function buildBimFromOpenCAD2D(auto){
   const result=cad3dPlanBimFrom2D(core.state,{height:values[0],elevation:values[1],slabThickness:values[2],autoSlabs:true,autoMaterials:true,detectWalls:!!auto});
   const bridge=window.BlacklineCAD3DBridge;if(typeof bridge?.snapshot!=='function')throw Error('CAD2D reference bridge unavailable');
   const plan=cad3dReferenceFromCAD2D(bridge.snapshot(),values[1]);
-  if(records.length+result.records.length>1000)throw Error('3D model limit reached');
+  const retained=auto?records.filter(r=>!r.cad3dFrom2DView):records;
+  if(retained.length+result.records.length>1000)throw Error('3D model limit reached');
   const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slab/roof pieces ('+st.polygonSlabs+' orthogonal profiles) · '+st.columns+' columns · '+st.beams+' beams. Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.interiors+' schematic interior objects · '+st.ignoredBlocks+' unrecognized blocks not converted. '+result.issues.length+' unsupported tagged profiles. Load the scaled reference at the selected elevation and append to current 3D model? Existing objects and 2D drawing remain unchanged. The previous 3D reference is replaced; Ctrl+Z restores it.';
   if(!auto&&!window.confirm(summary))return;
   // Vista 3D del plano: reemplaza la vista anterior generada desde el 2D, nunca lo dibujado a mano.
-  if(auto){const old=new Set(records.filter(r=>r.cad3dFrom2DView).map(r=>r.id));if(old.size)records=records.filter(r=>!old.has(r.id));result.records.forEach(sp=>sp.cad3dFrom2DView=true);}
+  cad3dHistoryStart();
+  if(auto){records=retained;result.records.forEach(sp=>sp.cad3dFrom2DView=true);}
   cad3dLastBimImport={elevation:values[1],height:values[0]};
-  cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);importSequence++;underlay=plan;drawUnderlay();selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns, '+st.beams+' beams, '+st.interiors+' interior objects · Ctrl+Z undo');
+  setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);importSequence++;underlay=plan;drawUnderlay();selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns, '+st.beams+' beams, '+st.interiors+' interior objects · '+(result.issues.length?result.issues.join('; ')+' · ':'')+'Ctrl+Z undo');
  }catch(e){text('BIM 2D → 3D: '+(e.message||e));}
 }
 
