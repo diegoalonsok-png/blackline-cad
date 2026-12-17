@@ -39,6 +39,6 @@ try{
  }
  assert.notDeepEqual(await fs.readFile('../qa-path-studio/day.png'),await fs.readFile('../qa-path-studio/night.png'),'day/night render identical');
  assert.deepEqual(errors,[]);
- await page.locator('#blacklinePathStudio form button').click();assert.equal(await page.locator('#blacklinePathStudio').count(),0);
+ await page.locator('#blacklinePathStudio form button').click();await page.locator('#blacklinePathStudio').waitFor({state:'detached',timeout:5000});
  console.log('Independent WebGL path tracer rendered day/night PNGs');
 }finally{await browser?.close();server.close();}
