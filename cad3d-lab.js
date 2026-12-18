@@ -14609,7 +14609,8 @@ function cad3dRenderPreview(){
  (!records.length&&!underlay?'<button class="crpGo" data-example>Insertar pabellón BIM de ejemplo</button>':'')+
  // 18 dic 2026 · pedido del dueño: volver al render de maqueta blanca anterior (sombras del visor, sin ruido).
  // El trazado de rayos queda solo como respaldo cuando el equipo no tiene WebGL.
- (renderer?'':'<div>'+b('data-engine','ray','Trazado de rayos')+b('data-engine','view','Vista rápida')+'</div>')+
+ // Sin selector de motor: el trazado de rayos del navegador quedó retirado del render (ruido inaceptable).
+
  '<h3>1 · Iluminación</h3><div>'+b('data-rp-hour','8','Mañana')+b('data-rp-hour','12.5','Mediodía')+b('data-rp-hour','16.5','Tarde')+b('data-rp-hour','18.7','Atardecer')+b('data-night','1','Noche')+'</div>'+
  '<label>Hora aproximada <output data-rp-out></output><input type="range" data-rp-time min="6" max="20" step="0.05"></label>'+
  '<label data-ray-only>Exposición <output data-ev-out>0 EV</output><input type="range" data-ev min="-3" max="3" step=".25" value="0"></label>'+
@@ -14621,7 +14622,7 @@ function cad3dRenderPreview(){
  (window.blacklineDesktop&&window.blacklineDesktop.blender?'<button type="button" class="crpGo" data-rp-blender>RENDER CON BLENDER</button>':'')+
  '<p>Para cambiar la cámara, cerrá esta ventana y mové la vista. Las horas simulan un recorrido solar.</p></aside></div>';
  const q=s=>d.querySelector(s),img=q('img'),canvas=q('canvas'),status=q('figcaption'),download=q('a');
- let ray=!renderer,night=false,job=null,sequence=0,complete=false;
+ const ray=false;let night=false,job=null,sequence=0,complete=false;
  document.body.appendChild(d);
  function stop(){
   ++sequence;job?.stop();job=null;q('[data-stop]').hidden=true;
@@ -14692,8 +14693,7 @@ function cad3dRenderPreview(){
  d.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.hasAttribute('data-example')){close();cad3dPavilion();return}
-  if(t.dataset.engine){ray=t.dataset.engine==='ray';night=false}
-  else if(t.dataset.rpHour)hour(Number(t.dataset.rpHour));
+  if(t.dataset.rpHour)hour(Number(t.dataset.rpHour));
   else if(t.hasAttribute('data-night'))night=!night;
   else if(t.dataset.rpStyle)setVisualStyle(t.dataset.rpStyle);
   else if(t.dataset.rpQ)cad3dRenderQuality=Number(t.dataset.rpQ);
