@@ -12,8 +12,12 @@ for(const [start,bed,bath,end] of [['casa de','dormitorios','baños','cocina liv
   });
  }
 }
-for(const extra of ['garage','swimming pool','courtyard','stairs','private bathrooms','sections','two storeys','second floor']){
+for(const extra of ['swimming pool','courtyard','private bathrooms','sections']){
  test('English brief rejects unsupported '+extra,()=>assert.throws(()=>A.run('house of 120 m2 with three bedrooms two bathrooms kitchen living room '+extra),/no se omitirán/));
+}
+// Espacios que el generador no dibuja todavía: la casa se dibuja y el aviso los nombra.
+for(const extra of ['garage','stairs','two storeys','second floor']){
+ test('English brief draws the house and reports '+extra,()=>{const p=A.run('house of 120 m2 with three bedrooms two bathrooms kitchen living room '+extra);assert.equal(p.rooms.filter(r=>r.kind==='bedroom').length,3);assert.match(p.warning,/No incluido en este dibujo/);assert.ok(p.understood.omitted.length)});
 }
 test('English word counts retain two bathrooms',()=>{
  const p=A.run('house of 120 m2 with three bedrooms two bathrooms kitchen living room');

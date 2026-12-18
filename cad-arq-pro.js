@@ -1038,7 +1038,7 @@ function solveGeometry(text,brief=null,semantic=false){
  if(arqPending)return Promise.reject(Error('Architecture engine is busy.'));
  if(!brief&&!text.trim())return Promise.reject(Error('Enter an architectural instruction.'));
  clearTimeout(arqIdle);
- if(!arqWorker)arqWorker=new Worker('architecture/solver-worker.js?v=20261204-house-area-v2');
+ if(!arqWorker)arqWorker=new Worker('architecture/solver-worker.js?v=20261218-arq-alt');
  const worker=arqWorker,id=++arqSeq;
  return new Promise((resolve,reject)=>{
   const done=(err,value,terminate=false)=>{clearTimeout(timeout);arqPending=null;worker.onmessage=worker.onerror=null;
@@ -1647,6 +1647,14 @@ const arqTypologyBase=new URL('assets/arq-tipologias/v1/',document.baseURI);
 
 // Shared residential sanitary QA: same wall, right preferred, privacy, clearance and collision checks.
 function arqValidateGeneratedHouse(plan){
+ // El motor entrega alternativas cercanas a la superficie pedida: se usa la primera
+ // que pasa el control sanitario, sin reducir el programa.
+ const alternates=Array.isArray(plan?.alternates)?plan.alternates:[];if(plan)delete plan.alternates;
+ let firstError=null;
+ for(const candidate of [plan,...alternates]){try{const out=arqValidateOneHouse(candidate);if(candidate!==plan&&out)out.assumptions=[...(out.assumptions||[]),'Baño principal reajustado unos centímetros para que entren inodoro, bidé, lavatorio y ducha.'];return out}catch(e){firstError=firstError||e}}
+ throw firstError;
+}
+function arqValidateOneHouse(plan){
  if(!plan?.rooms?.some(r=>r.kind==='bedroom'||r.kind==='living')||!plan.rooms.some(r=>/^(?:bath|bathroom|suite|toil|toilette)$/.test(r.kind))||!Array.isArray(plan.blocks)||!Array.isArray(plan.walls)||!Array.isArray(plan.openings))return plan;
  const result=arqCheckSanitary(plan,LIB.library,{preserveFixtures:true});
  if(result.issues.length)throw Error('Revisar distribución sanitaria antes de insertar: '+result.issues.join(' · '));
@@ -2023,7 +2031,11 @@ function arqSavedHouseRequest(raw){
 }
 function arqHouseDesignRequest(raw){
  const q=String(raw||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- if(!/\b(?:casa|vivienda|chalet|departamento|depto|house)\b/.test(q))return false;
+ if(/^\s*(?:(?:dibujar|dibujame|crear|generar|disenar|disename|hacer|haceme|quiero|necesito)\s+)?(?:un\s+)?monoambiente\b/.test(q))return true;
+ if(!/\b(?:casa|vivienda|chalet|departamento|depto|dpto|ph|cabana|house|apartment)\b/.test(q))return false;
+ // Superficie + algún requisito («casa de 75 m2 con 2 baños / con garage / de 3 dormitorios»): se diseña.
+ const area=/\b\d+(?:[.,]\d+)?\s*(?:m2|m²|m\s*2|mts?\.?\s*2?|metros|sqm)\b/.test(q)||/\b(?:treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|ciento|doscientos|trescientos)\b.*\bmetros\b/.test(q);
+ if(area&&/\b(?:con|de \d+ (?:dorm|hab)|with)\b/.test(q)&&!/\b(?:ejemplos?|referencias?|fotos?|imagenes?|galeria|catalogo|ver plantas|mostrame|mostrar|buscar|busca|modelos?)\b/.test(q))return true;
  if(/\b(?:ejemplos?|referencias?|fotos?|imagenes?|jpg|png|galeria|catalogo|ver plantas|mostrame|mostrar|buscar|busca|modelos?)\b/.test(q))return false;
  const bed=/\b(?:\d+|un|una|dos|tres|cuatro|cinco|seis)\s*(?:hab\w*|dorm\w*|cuartos?|ambientes?)\b/.test(q)||/\b(?:habitacion|dormitorio)/.test(q);
  const program=(/\bban/.test(q)?1:0)+(/\bcocina/.test(q)?1:0)+(/\b(?:living|estar|comedor)\b/.test(q)?1:0);
