@@ -13624,6 +13624,7 @@ function cad3dScheduleCSV(data){
  return '\ufeff'+L.join('\r\n')+'\r\n';
 }
 function cad3dExportSchedule(){
+ if(!cad3dBimAllowed())return;
  const list=records.filter(visibleRecord);if(!list.length)return text('Cómputo: no hay objetos visibles');
  try{const data=cad3dScheduleRows(list,cad3dSpacesFromCAD2D());download('CAD2D3D-computo.csv',cad3dScheduleCSV(data),'text/csv;charset=utf-8');
   const t=k=>data.totals.filter(x=>x.cap===k);text('Cómputo exportado · '+data.rows.length+' renglones · '+data.totals.length+' totales'+(t('Muros').find(x=>x.unit==='m² neto')?' · muros '+t('Muros').find(x=>x.unit==='m² neto').qty.toFixed(1)+' m² netos':'')+(t('Locales')[0]?' · locales '+t('Locales')[0].qty.toFixed(1)+' m²':''));
@@ -13684,7 +13685,10 @@ function cad3dIndexExportParts(groups){
  }
  return (id,op)=>{const owner=owners.get(id);return owner?(op===undefined?owner.all:owner.openings.get(op)||[]):[];};
 }
+/* BIM module (IFC4 export and quantity schedules) is part of the Pro plan; 3D modeling and IFC import stay free. */
+function cad3dBimAllowed(){var P=window.CAD2D_PLAN;if(P&&P.can&&!P.can('bim')){var es=false;try{es=/^es/i.test(localStorage.getItem('cad2d-alias-language')||'')}catch(e){}if(P.upsell)P.upsell(es?'El módulo BIM (exportación IFC4 y cómputo)':'The BIM module (IFC4 export and quantities)');return false;}return true;}
 function exportIFC(){
+ if(!cad3dBimAllowed())return;
  if(!T||!records.some(visibleRecord))return text('IFC: no hay geometría 3D visible');
  try{
   const groups=cad3dCollectParts(200000),of=cad3dIndexExportParts(groups);
@@ -13720,6 +13724,7 @@ function exportIFC(){
  }catch(e){text('IFC: '+(e.message||e));}
 }
 function exportIFCMesh(){
+ if(!cad3dBimAllowed())return;
  if(!T||!records.some(visibleRecord))return text('IFC: no hay geometría 3D visible');
  try{
   const items=new Map(records.filter(visibleRecord).map(r=>[r.id,{id:r.id,name:r.name||r.type,type:r.type==='box'&&r.bimClass?r.bimClass.toLowerCase():r.type==='slab'&&r.slabKind==='roof'?'roof':r.type==='imported3d'&&r.ifcClass?r.ifcClass.toLowerCase():r.type,material:r.ifcMaterial||r.materialId,style:r.styleId,layer:layerForRecord(r)?.name,level:r.bimLevel,nativeProps:r.ifcNativeProps,ifcGuid:r.ifcGuid,triangles:[]}]));

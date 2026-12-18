@@ -30,11 +30,11 @@ let desktopNoticeShown=false;
 /* Matriz de planes. Las funciones básicas de dibujo NUNCA se bloquean: el usuario siempre
    puede abrir y exportar sus propios dibujos (evita "secuestrar" el trabajo del cliente). */
 const PLANS={
- free:{label:'Gratis',price:'0 €',features:['draw','dxf','pdf-a4','arq-basic','projects-3']},
- pro:{label:'Pro',price:'5,99 € / mes · 49,99 € / año (ahorrás 30 %) · IVA incl.',features:['draw','dxf','pdf-a4','pdf-all','arq-basic','arq-pro','projects-unlimited','dwg','cloud','ai-retouch']},
- studio:{label:'Estudio',price:'9,99 € / mes · 89,99 € / año · 5 usuarios · IVA incl.',features:['draw','dxf','pdf-a4','pdf-all','arq-basic','arq-pro','projects-unlimited','dwg','cloud','ai-retouch','team']}
+ free:{label:'Gratis',price:'0 €',features:['draw','dxf','pdf-a4','pdf-all','arq-basic','arq-pro','dwg','projects-3']},
+ pro:{label:'Pro',price:'5,99 € / mes · 49,99 € / año (ahorrás 30 %) · IVA incl.',features:['draw','dxf','pdf-a4','pdf-all','arq-basic','arq-pro','projects-unlimited','dwg','cloud','ai-retouch','bim']},
+ studio:{label:'Estudio',price:'9,99 € / mes · 89,99 € / año · 5 usuarios · IVA incl.',features:['draw','dxf','pdf-a4','pdf-all','arq-basic','arq-pro','projects-unlimited','dwg','cloud','ai-retouch','bim','team']}
 };
-const FEATURE_LABEL={'arq-pro':'Bloques Pro de la galería (baño principal, cocinas con isla, sanitario público…)','pdf-all':'Ploteo PDF A0–A3 y escalas personalizadas','dwg':'Apertura de archivos .dwg','cloud':'Proyectos en la nube y recuperación entre dispositivos','projects-unlimited':'Proyectos ilimitados','ai-retouch':'Retoque con IA del render artístico 3D','team':'Equipo: el titular + 4 personas con Pro'};
+const FEATURE_LABEL={'bim':'Módulo BIM: propiedades, cómputo, planillas, validación, presupuesto 5D y exportación IFC4','arq-pro':'Bloques Pro de la galería (baño principal, cocinas con isla, sanitario público…)','pdf-all':'Ploteo PDF A0–A3 y escalas personalizadas','dwg':'Apertura de archivos .dwg','cloud':'Proyectos en la nube y recuperación entre dispositivos','projects-unlimited':'Proyectos ilimitados','ai-retouch':'Retoque con IA del render artístico 3D','team':'Equipo: el titular + 4 personas con Pro'};
 
 /* Prueba por persona: 90 días desde el primer uso en este navegador (sin registrarse).
    Con cuenta, manda la fecha del servidor. Es una indicación local, no un control de pago. */
@@ -177,8 +177,8 @@ function showPlans(reason,notice){
    :'<p>'+L('Tu prueba PRO está activa. Disfrutá las herramientas sin interrupciones.','Your PRO trial is active. Enjoy the tools without interruption.')+'</p>')
   :'<p>'+L('Plan actual','Current plan')+': <b>'+(cur==='pro'?'Pro':cur==='studio'?L('Estudio','Studio'):L('Gratis','Free'))+'</b>'+(status.email?' · '+esc(status.email):'')+(status.teamOf?' · '+L('incluido en el equipo de ','included in the team of ')+esc(status.teamOf):'')+'</p>';
  const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
- const free=li([L('Dibujo 2D completo, capas y cotas','Full 2D drafting, layers and dimensions'),L('DXF, SVG, PNG y PDF A4','DXF, SVG, PNG and A4 PDF'),L('Galería básica de bloques','Basic block gallery')]);
- const pro=li([L('Toda la galería de bloques dinámicos','The whole dynamic block gallery'),L('Ploteo PDF A0–A3 y escalas a medida','A0–A3 PDF plotting and custom scales'),L('Proyectos ilimitados','Unlimited projects'),L('Retoque con IA del render 3D','AI retouch of the 3D render')]);
+ const free=li([L('Dibujo 2D completo, capas, cotas y láminas','Full 2D drafting, layers, dimensions and layouts'),L('Modelado 3D y render (navegador y Blender)','3D modeling and rendering (browser and Blender)'),L('XREF y toda la galería de bloques dinámicos','XREF and the whole dynamic block gallery'),L('DXF, DWG, SVG, PNG y PDF en todos los tamaños de hoja','DXF, DWG, SVG, PNG and PDF on every sheet size'),L('Hasta 3 proyectos en la nube','Up to 3 cloud projects')]);
+ const pro=li([L('Todo lo gratis','Everything in Free'),L('Módulo BIM: propiedades, cómputo, planillas, validación y presupuesto 5D','BIM module: properties, quantities, schedules, validation and 5D cost'),L('Exportación IFC4','IFC4 export'),L('Proyectos ilimitados en la nube, con 30 versiones','Unlimited cloud projects, with 30 versions')]);
  const isPro=cur==='pro'||cur==='studio';
  const studio=li([L('Todo lo de Pro','Everything in Pro'),L('El titular + 4 personas con Pro','The owner + 4 people with Pro'),L('Invitás y quitás personas por correo cuando quieras','Add or remove people by email at any time')]);
  d.innerHTML='<div class="box"><div class="top"><b>BLACKLINE CAD · '+L('PLANES','PLANS')+'</b><button class="x" data-go="close" aria-label="Close">×</button></div>'+head+state+
