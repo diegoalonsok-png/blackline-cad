@@ -4,6 +4,10 @@
 window.CAD2D_UI_GLOSSARY={
  phrases:[
  // Menú File, Manual, Exportar 3D y planillas (18/12/2026).
+ ["Copias de seguridad (.bak)…", "Backups (.bak)…"],
+ ["Importar al dibujo (DWG, DXF, PDF, imagen, Excel)…", "Import into drawing (DWG, DXF, PDF, image, Excel)…"],
+ ["Guardar en la nube", "Save to cloud"],
+ ["Mis proyectos en la nube…", "My cloud projects…"],
  ["Manual · comandos y mapa del sitio…", "Manual · commands and site map…"],
  ["Exportar 3D para render (GLB · FBX · DAE)…", "Export 3D for rendering (GLB · FBX · DAE)…"],
  ["MANUAL · COMANDOS Y MAPA DEL SITIO", "MANUAL · COMMANDS AND SITE MAP"],

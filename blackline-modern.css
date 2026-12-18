@@ -638,3 +638,9 @@ body:has(.app.blackline-modern.bl-light) #blFileMenu button:hover,body:has(.app.
  :root .app.blackline-modern:has(> #cadTextToolbar)>.status .coords {min-width:135px!important;font-size:11px!important}
  :root .app.blackline-modern:has(> #cadTextToolbar)>.status .cad-snap-live {font-size:11px!important}
 }
+/* Menú File compacto (18 dic 2026): entran todas las opciones sin cortar «Install»; si la pantalla es baja, se desplaza. */
+#blFileMenu{width:300px!important;padding:6px!important}
+#blFileMenu button{padding:6px 9px!important;gap:10px!important;font-size:12.5px!important;line-height:1.25!important}
+#blFileMenu button svg{width:18px;height:18px;flex:none}
+#blFileMenu .bl-file-menu-title{padding:4px 9px 6px!important;margin-bottom:2px!important}
+#blFileMenu .bl-file-autosave{padding:6px 9px!important}
