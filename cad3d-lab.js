@@ -6131,7 +6131,7 @@ function build(){
  ].map(function(st){return '<button type="button" data-render-family="'+st[0]+'" data-render-style="'+st[1]+'" aria-pressed="false" title="'+st[2]+' · '+st[3]+'"><span class="styleThumb" data-kind="'+st[1]+'"></span><span><strong>'+st[2]+'</strong><small>'+st[3]+'</small></span></button>';}).join('')+
  '</div></div><small class="styleGalleryNote">Los croquis usan sol, luz y sombras cuando WebGL está disponible. Los estilos no cambian la geometría.</small></div></div>'+
  '<details class="ioMenu"><summary class="btn" title="Import" aria-label="Import">'+ico('folder')+'<span>Import</span></summary><div>'+
- tool('open','Open…','folder-open','OPEN · Ctrl+O / Cmd+O · Abrir archivo local')+tool('cad','Import DWG / DXF','folder')+tool('plan','Use CAD2D plan','view','Open the current 2D drawing as a scaled 3D reference / Abrir planta 2D a escala')+tool('bimfrom2d','Build BIM from CAD2D','view','Load the 2D plan and build editable BIM walls, openings, slabs and columns / Abrir planta y construir BIM')+'</div></details>'+
+ tool('open','Open…','folder-open','OPEN · Ctrl+O / Cmd+O · Abrir archivo local')+tool('cad','Import DWG / DXF','folder')+tool('plan','Use CAD2D plan','view','Open the current 2D drawing as a scaled 3D reference / Abrir planta 2D a escala')+tool('bimfrom2d','Build BIM from CAD2D','view','Load the 2D plan and build or update editable BIM walls, openings, slabs and columns without duplicates / Abrir la planta y construir o actualizar el BIM sin duplicar')+'</div></details>'+
  '<details class="viewSaveMenu"><summary class="btn" title="Guardar vista en PNG, JPG o PDF" aria-label="Save view">'+ico('export')+'<span>Save view</span></summary>'+
  '<div class="viewSavePanel" role="group" aria-label="Exportar vista 3D" hidden><div class="viewSaveHeader" title="Arrastrar para desplazar el cuadro"><strong>GUARDAR IMAGEN / PDF</strong><button type="button" class="viewSaveClose" aria-label="Cerrar cuadro de exportación">×</button></div>'+
  '<label>Formato<select data-save-format><option value="png">PNG</option><option value="jpg">JPG</option><option value="pdf">PDF</option></select></label>'+
@@ -7538,11 +7538,15 @@ function beginFallback(){
 
 }
 
+/* Firma de la planta 2D usada para construir el BIM: si cambió, al volver al 3D se avisa que conviene actualizar. */
+var cad3dLastPlanSig=null;
+function cad3dPlanSignature(){try{var st=window.CAD2D_CORE&&window.CAD2D_CORE.state;if(!st)return null;var parts=[];(st.entities||[]).forEach(function(e){if(!e||e.cadHidden)return;if(e.wall2d)parts.push(['w',e.wall2d.group,e.wall2d.guideA&&e.wall2d.guideA.x,e.wall2d.guideA&&e.wall2d.guideA.y,e.wall2d.guideB&&e.wall2d.guideB.x,e.wall2d.guideB&&e.wall2d.guideB.y,e.wall2d.thickness,e.bim&&JSON.stringify(e.bim)]);else if(e.type==='blockRef'&&(e.autoOpeningRef!=null||e.bim||(st.blocks&&st.blocks[e.blockName]&&st.blocks[e.blockName].parametric)))parts.push(['b',e.id,e.blockName,e.p&&e.p.x,e.p&&e.p.y,e.rotation,e.scale,e.scaleX,JSON.stringify(e.params||null)]);else if(e.bim)parts.push(['t',e.id,JSON.stringify(e.bim),JSON.stringify(e.pts||e.a||null)]);});var str=JSON.stringify(parts),h=0;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return parts.length+':'+h;}catch(e){return null;}}
+function cad3dCheckPlanChanged(){if(!cad3dLastPlanSig)return;var now=cad3dPlanSignature();if(now&&now!==cad3dLastPlanSig&&records.some(function(r){return typeof r.bimSource2D==='string'&&!r.cad3dFrom2DView;}))text('La planta 2D cambió desde que construiste el BIM · «Build BIM from CAD2D» actualiza el modelo sin duplicar');}
 async function open(){
  var firstOpen=!root;
  build();root.hidden=false;document.getElementById('cad3dOpen').setAttribute('aria-pressed','true');
  if(firstOpen)showArchPalette(true);
- if(renderer){resize();loop();return;}
+ if(renderer){resize();loop();cad3dCheckPlanChanged();return;}
  if(!fallbackCanvas)beginFallback();
  resize();
  if(cad3dLoading){text('Visor de compatibilidad operativo · motor 3D completo cargándose');return;}
@@ -13685,10 +13689,15 @@ function cad3dIndexExportParts(groups){
  }
  return (id,op)=>{const owner=owners.get(id);return owner?(op===undefined?owner.all:owner.openings.get(op)||[]):[];};
 }
+/* Stable IFC GUIDs: each BIM object keeps the same GlobalId across exports, so other BIM programs
+   recognise it as the same element when the model is exported again. Saved with the 3D project. */
+function cad3dNewIfcGuid(){var A='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$',b=crypto.getRandomValues(new Uint8Array(16)),x=0n;for(var i=0;i<16;i++)x=(x<<8n)|BigInt(b[i]);var n=x&((1n<<128n)-1n),g='';for(var j=0;j<22;j++){g=A[Number(n&63n)]+g;n>>=6n;}return A[A.indexOf(g[0])&3]+g.slice(1);}
+function cad3dEnsureIfcGuids(){var used=new Set(),n=0;records.forEach(function(r){if(typeof r.ifcGuid==='string'&&/^[0-3][A-Za-z0-9_$]{21}$/.test(r.ifcGuid)){if(used.has(r.ifcGuid))delete r.ifcGuid;else used.add(r.ifcGuid);}});records.forEach(function(r){if(!r.ifcGuid){var g;do{g=cad3dNewIfcGuid();}while(used.has(g));used.add(g);r.ifcGuid=g;n++;}});return n;}
 /* BIM module (IFC4 export and quantity schedules) is part of the Pro plan; 3D modeling and IFC import stay free. */
 function cad3dBimAllowed(){var P=window.CAD2D_PLAN;if(P&&P.can&&!P.can('bim')){var es=false;try{es=/^es/i.test(localStorage.getItem('cad2d-alias-language')||'')}catch(e){}if(P.upsell)P.upsell(es?'El módulo BIM (exportación IFC4 y cómputo)':'The BIM module (IFC4 export and quantities)');return false;}return true;}
 function exportIFC(){
  if(!cad3dBimAllowed())return;
+ if(T&&records.some(visibleRecord))cad3dEnsureIfcGuids();
  if(!T||!records.some(visibleRecord))return text('IFC: no hay geometría 3D visible');
  try{
   const groups=cad3dCollectParts(200000),of=cad3dIndexExportParts(groups);
@@ -14312,15 +14321,15 @@ function cad3dPlanBimFrom2D(data,options={}){
   if(options.autoSlabs&&!slabs&&Number.isFinite(x0)){
    const W=x1-x0,D=y1-y0,cx=(x0+x1)/2,cy=(y0+y1)/2;
    if(W>=.3&&D>=.3&&W<=1000&&D<=1000){
-    out.push({type:'slab',name:'Losa de piso',slabKind:'floor',x:cx,y:cy,w:W,d:D,h:slabH,z:z-slabH,rot:0,pitch:0,openings:[],ifcMaterial:'Hormigón armado'});
-    if(!options.detectWalls)out.push({type:'slab',name:'Losa de cubierta',slabKind:'roof',x:cx,y:cy,w:W,d:D,h:slabH,z:z+height,rot:0,pitch:0,openings:[],ifcMaterial:'Hormigón armado con membrana'});
+    out.push({bimSource2D:sourceKey('auto-slab','floor'),type:'slab',name:'Losa de piso',slabKind:'floor',x:cx,y:cy,w:W,d:D,h:slabH,z:z-slabH,rot:0,pitch:0,openings:[],ifcMaterial:'Hormigón armado'});
+    if(!options.detectWalls)out.push({bimSource2D:sourceKey('auto-slab','roof'),type:'slab',name:'Losa de cubierta',slabKind:'roof',x:cx,y:cy,w:W,d:D,h:slabH,z:z+height,rot:0,pitch:0,openings:[],ifcMaterial:'Hormigón armado con membrana'});
     autoSlabs=options.detectWalls?1:2;slabs+=autoSlabs;
     const plan=entities.find(e=>e.arqPlan?.rooms&&e.arqPlan.origin&&e.arqPlan.unit===data.unit)?.arqPlan;
     const wet=/bath|toil|kitchen|laundry|suite/,names={bedroom:'Dormitorio',bed:'Dormitorio',suite:'Suite',bath:'Baño',bathroom:'Baño',toilette:'Toilette',toil:'Toilette',living:'Living',dining:'Comedor',kitchen:'Cocina',circulation:'Circulación',hall:'Hall',corridor:'Pasillo',laundry:'Lavadero',office:'Estudio',garage:'Cochera',terrace:'Terraza'};
-    for(const room of plan?.rooms||[]){
+    for(const [roomIndex,room] of (plan?.rooms||[]).entries()){
      const b=room.clearBounds;if(!(b?.length===4&&b.every(Number.isFinite)&&b[2]>.2&&b[3]>.2))continue;
      const rx=plan.origin.x*k+b[0],ry=plan.origin.y*k+b[1],kind=String(room.kind||'');
-     out.push({type:'slab',name:'Piso '+(names[kind]||kind||'local'),slabKind:'floor',bimCovering:true,x:rx+b[2]/2,y:ry+b[3]/2,w:b[2],d:b[3],h:.02,z,rot:0,pitch:0,openings:[],
+     out.push({bimSource2D:sourceKey('finish',roomIndex,kind),type:'slab',name:'Piso '+(names[kind]||kind||'local'),slabKind:'floor',bimCovering:true,x:rx+b[2]/2,y:ry+b[3]/2,w:b[2],d:b[3],h:.02,z,rot:0,pitch:0,openings:[],
       ifcMaterial:wet.test(kind)?'Porcelanato':kind==='terrace'?'Cerámico exterior':kind==='garage'?'Cemento alisado':'Piso de madera'});finishes++;
     }
    }
@@ -14376,11 +14385,48 @@ function buildBimFromOpenCAD2D(auto){
   const plan=cad3dReferenceFromCAD2D(bridge.snapshot(),values[1]);
   if(records.length+result.records.length>1000)throw Error('3D model limit reached');
   const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slab/roof pieces ('+st.polygonSlabs+' orthogonal profiles) · '+st.columns+' columns · '+st.beams+' beams. Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.interiors+' schematic interior objects · '+st.ignoredBlocks+' unrecognized blocks not converted. '+result.issues.length+' unsupported tagged profiles. Load the scaled reference at the selected elevation and append to current 3D model? Existing objects and 2D drawing remain unchanged. The previous 3D reference is replaced; Ctrl+Z restores it.';
-  if(!auto&&!window.confirm(summary))return;
+  const willSync=!auto&&records.some(r=>typeof r.bimSource2D==='string'&&!r.cad3dFrom2DView&&(r.bimSourceDoc||'')===String(document.getElementById('filename')?.textContent||'').trim().slice(0,200));
+  if(!auto&&!willSync&&!window.confirm(summary))return;
   // Vista 3D del plano: reemplaza la vista anterior generada desde el 2D, nunca lo dibujado a mano.
   if(auto){const old=new Set(records.filter(r=>r.cad3dFrom2DView).map(r=>r.id));if(old.size)records=records.filter(r=>!old.has(r.id));result.records.forEach(sp=>sp.cad3dFrom2DView=true);}
   cad3dLastBimImport={elevation:values[1],height:values[0]};
-  cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);importSequence++;underlay=plan;drawUnderlay();selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns, '+st.beams+' beams, '+st.interiors+' interior objects · Ctrl+Z undo');
+  // Actualizar BIM desde el 2D: lo que ya se construyó desde esta planta se actualiza en su lugar
+  // (mismo objeto, mismo GlobalId IFC y mismas propiedades), lo nuevo se agrega y lo borrado del 2D se quita.
+  if(!auto){
+   const docName=String(document.getElementById('filename')?.textContent||'').trim().slice(0,200);
+   result.records.forEach(sp=>{if(typeof sp.bimSource2D==='string')sp.bimSourceDoc=docName;});
+   const prior=new Map();records.forEach(r=>{if(typeof r.bimSource2D==='string'&&!r.cad3dFrom2DView&&r.bimSource2D.indexOf('["wall-detected"')!==0&&(r.bimSourceDoc||'')===docName)prior.set(r.bimSource2D,r);});
+   const overlap=prior.size?result.records.filter(sp=>typeof sp.bimSource2D==='string'&&prior.has(sp.bimSource2D)).length/prior.size:0;
+   // Same drawing (same name and at least half of its objects still there): update. Otherwise it is another plan: add it.
+   if(prior.size&&overlap>=.5){
+    const keyOf=sp=>typeof sp.bimSource2D==='string'&&sp.bimSource2D.indexOf('["wall-detected"')!==0?sp.bimSource2D:null;
+    const incoming=new Set(result.records.map(keyOf).filter(Boolean));
+    const upd=result.records.filter(sp=>keyOf(sp)&&prior.has(keyOf(sp))),neu=result.records.filter(sp=>!(keyOf(sp)&&prior.has(keyOf(sp)))),gone=[...prior.values()].filter(r=>!incoming.has(r.bimSource2D));
+    if(records.length+neu.length-gone.length>1000)throw Error('3D model limit reached');
+    if(!window.confirm('Actualizar el BIM desde la planta 2D:\n\n· '+upd.length+' objetos se actualizan (conservan propiedades, nivel y GlobalId IFC)\n· '+neu.length+' objetos nuevos\n· '+gone.length+' objetos ya no están en el 2D y se quitan\n\nLo modelado a mano en 3D no se toca. Ctrl+Z deshace.'))return;
+    cad3dLastBimImport={elevation:values[1],height:values[0]};
+    cad3dHistoryStart();setPlacement(null);
+    const KEEP=['id','ifcGuid','bimProps','layerId','ifcNativeProps','bimClassOverride','ifcClass','hidden','locked','materialColor','materialId','material','color'];
+    const touched=[];
+    for(const spec of upd){
+     const prev=prior.get(spec.bimSource2D),fresh=Object.assign(newRecord(spec.type),spec);
+     for(const k of KEEP)if(prev[k]!==undefined&&!(k in spec))fresh[k]=prev[k];
+     if(prev.name!==undefined&&!('name' in spec))fresh.name=prev.name;
+     if(prev.bimLevel!==undefined&&!('bimLevel' in spec))fresh.bimLevel=prev.bimLevel;
+     if(prev.styleId!==undefined&&!('styleId' in spec))fresh.styleId=prev.styleId;
+     fresh.openings=(spec.openings||[]).map(o=>{const was=(prev.openings||[]).find(p=>p.bimSource2D&&p.bimSource2D===o.bimSource2D);return was?Object.assign({},was,o,{id:was.id}):Object.assign({},o,{id:serial++});});
+     const i=records.indexOf(prev);if(i>=0)records[i]=fresh;touched.push(fresh.id);
+    }
+    const goneIds=new Set(gone.map(r=>r.id));if(goneIds.size)records=records.filter(r=>!goneIds.has(r.id));
+    const added=neu.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);
+    importSequence++;underlay=plan;drawUnderlay();selected=touched.concat(added.map(r=>r.id));selectedOpeningId=null;redraw();renderProps();cad3dHistoryCapture();
+    cad3dLastPlanSig=cad3dPlanSignature();
+    text('BIM actualizado desde el 2D · '+upd.length+' actualizados · '+added.length+' nuevos · '+gone.length+' quitados · Ctrl+Z deshace');
+    return;
+   }
+   if(willSync&&!window.confirm(summary))return;
+  }
+  cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);importSequence++;underlay=plan;drawUnderlay();selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();if(!auto)cad3dLastPlanSig=cad3dPlanSignature();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns, '+st.beams+' beams, '+st.interiors+' interior objects · Ctrl+Z undo');
  }catch(e){text('BIM 2D → 3D: '+(e.message||e));}
 }
 
@@ -14838,6 +14884,7 @@ async function readJSON(e){
    if(r.bimLevel){try{o.bimLevel=cad3dBimLevelValue(r.bimLevel.name,r.bimLevel.elevation);}catch(_){}}
    if(CAD3D_BIM_CLASS_CHOICES.includes(r.bimClassOverride))o.bimClassOverride=r.bimClassOverride;
    if(typeof r.bimSource2D==='string'&&r.bimSource2D.length<=512)o.bimSource2D=r.bimSource2D;
+   if(typeof r.bimSourceDoc==='string'&&r.bimSourceDoc.length<=200)o.bimSourceDoc=r.bimSourceDoc;
    if(r.bimProps&&typeof r.bimProps==='object'){const bp={};for(const [k,,t] of CAD3D_BIM_PROPS){const v=r.bimProps[k];if(t==='bool'&&typeof v==='boolean')bp[k]=v;else if(t==='number'&&Number.isFinite(v)&&v>=0)bp[k]=v;else if((t==='text'||t==='status')&&typeof v==='string'&&v.trim())bp[k]=v.trim().slice(0,40);}if(Object.keys(bp).length)o.bimProps=bp;}
    if(r.type==='wall'&&r.bimWallLayers){try{o.bimWallLayers=cad3dBimWallLayers(r.bimWallLayers,o.d);}catch(_){}}
    if(r.type==='polyline3d'){
