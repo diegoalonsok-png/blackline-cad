@@ -400,6 +400,10 @@
       "source": "Acota automáticamente los locales interiores.",
       "en": "Automatically dimensions interior rooms."
     },
+    "DIMJOGGED": {
+      "source": "Cota de radio quebrada para arcos grandes: clic en el arco y en la ubicación.",
+      "en": "Jogged radius dimension for large arcs: click the arc, then the location."
+    },
     "DIMLINEAR": {
       "source": "Cota lineal horizontal o vertical.",
       "en": "Horizontal or vertical linear dimension."

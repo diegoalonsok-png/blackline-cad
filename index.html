@@ -2916,6 +2916,10 @@ function cadDimensionPrimitivesRaw(e){
   const distance=dist(e.a,e.b);
   if(distance<=1e-10)return [];
   const dir=mul(sub(e.b,e.a),1/distance);
+  if(mode==='radius'&&e.jog){/* DIMJOGGED: línea de radio quebrada (centro lejano) */
+   const n=P(-dir.y,dir.x),j=arrow*1.6,m=add(e.a,mul(dir,distance*.62)),k1=add(add(m,mul(dir,-j*.6)),mul(n,j)),k2=add(k1,mul(dir,-j*.6)),c2=add(add(e.a,mul(dir,distance*.35)),mul(n,j));
+   line(e.b,m);line(m,k1);line(k1,k2);line(k2,c2);line(e.b,e.p);tip(e.b,mul(dir,-1));text('R '+format(distance),add(e.p,P(0,height*1.2)));return items;
+  }
   if(mode==='radius'){line(e.a,e.b);line(e.b,e.p);tip(e.b,mul(dir,-1));text('R '+format(distance),add(e.p,P(0,height*1.2)))}
   else{const other=sub(e.a,sub(e.b,e.a));line(other,e.b);line(e.b,e.p);tip(other,dir);tip(e.b,mul(dir,-1));text('Ø '+format(distance*2),add(e.p,P(0,height*1.2)))}
   return items;
@@ -8169,6 +8173,18 @@ function cadNamedViews(){
  };
  paint();d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
 }
+/* DIMJOGGED (JOG / DJO): cota de radio quebrada para arcos grandes. Clic en el arco o círculo y luego en la ubicación del texto. */
+function cadDimJogged(){
+ const es=cad2dAliasLanguage==='es';
+ cadPickPointOnce(es?'DIMJOGGED · tocá el arco o el círculo':'DIMJOGGED · pick the arc or circle',p=>{
+  const o=pick(p);if(!o||!['arc','circle'].includes(o.type)||!(o.r>0))return toast(es?'DIMJOGGED: elegí un arco o un círculo':'DIMJOGGED: pick an arc or circle');
+  cadPickPointOnce(es?'DIMJOGGED · ubicación de la cota':'DIMJOGGED · dimension location',q=>{
+   const v=sub(q,o.c),L=Math.hypot(v.x,v.y)||1,b=add(o.c,mul(v,o.r/L));
+   saveHistory();const d={id:state.nextId++,type:'dimension',mode:'radius',jog:true,a:P(o.c.x,o.c.y),b,p:P(q.x,q.y),layer:state.layerId};
+   state.entities.push(d);state.selected=[d.id];updateAll();toast('DIMJOGGED · R '+units(o.r));log('DIMJOGGED');
+  });
+ });
+}
 /* SOLID (SO): relleno 2D macizo de 3 o 4 puntos; Enter tras el tercero cierra un triángulo. */
 function cadSolid2D(){
  const es=cad2dAliasLanguage==='es',pts=[];
@@ -8641,6 +8657,7 @@ function cadDispatchNamed(value){
  if(cmd==='PEGAR'||cmd==='PEGARCLIP')return pasteCadObjects();
  if(cmd==='PASTECLIP')return cadPastePick();
  if(cmd==='PASTEORIG'||cmd==='PEGARORIGEN')return cadPasteOrig();
+ if(cmd==='DIMJOGGED'||cmd==='JOG'||cmd==='DJO'||cmd==='COTAQUEBRADA')return cadDimJogged();
  if(cmd==='VIEW'||cmd==='V'||cmd==='VISTAS'||cmd==='VISTASNOMBRE')return cadNamedViews();
  if(cmd==='SOLID'||cmd==='SO'||cmd==='SOLIDO2D')return cadSolid2D();
  if(cmd==='PASTEBLOCK'||cmd==='PEGARCOMOBLOQUE'||cmd==='PEGARBLOQUE')return cadPasteBlock();

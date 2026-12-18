@@ -152,6 +152,7 @@ const rows=[
 ['DIMINT','COTASINT, COTAS INTERIORES, COTA INTERIOR','','','Cotas','Acota automáticamente los locales interiores.'],
 ['DIMAUTO','COTAS, COTAR, COTAS COMPLETAS, COTAR PLANTA','AUTODIM','','Cotas','Acota la planta por dentro y por fuera.'],
 ['DIMSPACE','ESPACIOCOTA, ACOESPACIO','','','Cotas','Iguala la separación de cotas paralelas.'],
+['DIMJOGGED','COTAQUEBRADA','JOG / DJO','','Cotas','Cota de radio quebrada para arcos grandes: clic en el arco y en la ubicación.'],
 ['DIMBREAK','CORTECOTA','','','Cotas','Corta las líneas de cota donde las cruzan otros objetos; DIMBREAK R quita los cortes.'],
 ['DIMSTYLE','ESTILODECOTA','D','','Cotas','Estilos de cota: texto, flechas, unidades.'],
 ['DIMSTYLEFROM','ESTILOCOTA+','','','Cotas','Crea un estilo de cota a partir de una cota existente.'],
