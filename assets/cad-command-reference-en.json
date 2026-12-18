@@ -1024,6 +1024,10 @@
       "source": "Ajuste del cursor a la grilla.",
       "en": "Snaps cursor to the grid."
     },
+    "SOLID": {
+      "source": "Relleno 2D macizo de 3 o 4 puntos; Enter tras el tercero hace un triángulo.",
+      "en": "Solid 2D fill from 3 or 4 points; Enter after the third makes a triangle."
+    },
     "SPACEADD": {
       "source": "Genera espacios (locales) a partir de los muros.",
       "en": "Creates rooms or spaces from walls."

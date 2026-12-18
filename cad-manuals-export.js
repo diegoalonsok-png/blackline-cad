@@ -4,7 +4,7 @@
    Exportar 3D: arma el modelo desde la planta y lo descarga en GLB, FBX o DAE para renderizar afuera. */
 (function(){
  'use strict';
- const REF_URL='assets/cad-command-reference.js?v=20261218-paridad';
+ const REF_URL='assets/cad-command-reference.js?v=20261218-solid';
  let refPromise=null;
  const loadRef=()=>{
   if(window.CAD_COMMAND_REFERENCE)return Promise.resolve(window.CAD_COMMAND_REFERENCE);

@@ -8154,6 +8154,16 @@ function pasteCadObjects(at){
 function cadCopyBase(){if(!state.selected.length)return toast('COPYBASE: seleccioná objetos primero');cadPickPointOnce('COPYBASE · indicá el punto base',p=>copySelectedCadObjects(p));}
 function cadPasteOrig(){cadReadSharedClipboard();if(!cadClipboard.length)return toast('PASTEORIG: no hay objetos copiados');const o=cadClipboardInfo?.origin;if(!o)return toast('PASTEORIG: copiá de nuevo los objetos');pasteCadObjects(P(o.x,o.y));}
 function cadPastePick(){cadReadSharedClipboard();if(!cadClipboard.length)return toast('PASTECLIP: no copied drawing objects');cadPickPointOnce('PASTECLIP · indicá el punto de inserción',p=>pasteCadObjects(p));}
+/* SOLID (SO): relleno 2D macizo de 3 o 4 puntos; Enter tras el tercero cierra un triángulo. */
+function cadSolid2D(){
+ const es=cad2dAliasLanguage==='es',pts=[];
+ const finish=()=>{document.removeEventListener('keydown',onKey,true);if(pts.length<3)return toast(es?'SOLID: hacen falta 3 o 4 puntos':'SOLID: 3 or 4 points needed');
+  const q=pts.length===4?[pts[0],pts[1],pts[3],pts[2]]:pts.slice();/* orden del CAD de escritorio: 1-2 arriba, 3-4 abajo */
+  saveHistory();const e={id:state.nextId++,type:'hatch',pts:q.map(p=>P(p.x,p.y)),hatchStyle:'solid',layer:state.layerId,solid2d:true};state.entities.push(e);state.selected=[e.id];updateAll();toast('SOLID · '+q.length+(es?' puntos':' points'));log('SOLID')};
+ const onKey=ev=>{if(ev.key==='Enter'&&document.activeElement?.id!=='command'){ev.preventDefault();finish()}};
+ const next=()=>cadPickPointOnce((es?'SOLID · punto ':'SOLID · point ')+(pts.length+1)+(pts.length>=3?(es?' (Enter = triángulo)':' (Enter = triangle)'):''),p=>{pts.push(p);if(pts.length<4)next();else finish()});
+ document.addEventListener('keydown',onKey,true);next();
+}
 /* PASTEBLOCK (Ctrl+Shift+V): pega lo copiado como un bloque nuevo, en el punto que se indique. */
 function cadPasteBlock(){
  cadReadSharedClipboard();
@@ -8616,6 +8626,7 @@ function cadDispatchNamed(value){
  if(cmd==='PEGAR'||cmd==='PEGARCLIP')return pasteCadObjects();
  if(cmd==='PASTECLIP')return cadPastePick();
  if(cmd==='PASTEORIG'||cmd==='PEGARORIGEN')return cadPasteOrig();
+ if(cmd==='SOLID'||cmd==='SO'||cmd==='SOLIDO2D')return cadSolid2D();
  if(cmd==='PASTEBLOCK'||cmd==='PEGARCOMOBLOQUE'||cmd==='PEGARBLOQUE')return cadPasteBlock();
  {const w=String(value||'').trim().split(/\s+/),h=cad2dNormalizeCommand(w[0]);if(h==='DIMBREAK'||h==='CORTECOTA'||h==='CORTARCOTA')return cadDimBreak(value);
   if(h==='REFCLOSE'||h==='CERRARREF'){const a=(w[1]||'').toUpperCase();if(!cadBlockEdit?.refedit)return toast('REFCLOSE: no hay una edición de referencia abierta');return cadBlockEditClose(!(a==='D'||a==='DISCARD'||a==='DESCARTAR'))}}
