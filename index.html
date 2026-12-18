@@ -6223,7 +6223,7 @@ function cadHouseOpeningKind(e){if(e.type!=='blockRef')return null;const n=Strin
  if(/puerta|door|porton|portón|garage|garaje|\bP\d/i.test(n))return 'Puerta';if(/ventan|window|ventiluz|banderola|pa[ñn]o fijo|\bV\d/i.test(n))return 'Ventana';
  if(e.autoOpeningRef!=null||state.blocks?.[e.blockName]?.opening)return 'Abertura';return null;}
 function cadHouseAnalysis(chosen){
- const upm=1000/U[state.unit],cellM=.01,segs=[],texts=[],openings=[];
+ const upm=1000/U[state.unit],cellM=.01,segs=[],texts=[],openings=[],openSeg=new Set();
  const add=(a,b)=>{if(a&&b&&[a.x,a.y,b.x,b.y].every(Number.isFinite))segs.push([a.x/upm,a.y/upm,b.x/upm,b.y/upm]);};
  const arc=(c,r,a0,sweep,rx,ry,rot)=>{const n=Math.max(8,Math.ceil(Math.abs(sweep)*Math.max(rx||r,ry||r)/upm/.05));let prev=null;const cr=Math.cos(rot||0),sr=Math.sin(rot||0);
   for(let i=0;i<=n;i++){const t=a0+sweep*i/n,lx=(rx||r)*Math.cos(t),ly=(ry||r)*Math.sin(t),q=P(c.x+lx*cr-ly*sr,c.y+lx*sr+ly*cr);if(prev)add(prev,q);prev=q;}};
@@ -6246,6 +6246,7 @@ function cadHouseAnalysis(chosen){
   if(!kind&&CAD_HOUSE_SKIP_LAYER.test(layer?.name||''))continue;
   let parts;try{parts=flattenCADEntities([e]);}catch(err){parts=[];}
   const before=segs.length;for(const x of parts)if(!['text','dimension','hatch'].includes(x.type))prim(x);
+  if(kind)for(let q=before;q<segs.length;q++)openSeg.add(q);
   if(kind){const pts=segs.slice(before);if(pts.length){const xs=pts.flatMap(s=>[s[0],s[2]]),ys=pts.flatMap(s=>[s[1],s[3]]);
    const ang=Number(e.rotation)||0,ca=Math.cos(-ang),sa=Math.sin(-ang),cx=e.p.x/upm,cy=e.p.y/upm,loc=pts.flatMap(s=>[[s[0]-cx,s[1]-cy],[s[2]-cx,s[3]-cy]]),lx=loc.map(([x,y])=>x*ca-y*sa),ly=loc.map(([x,y])=>x*sa+y*ca);
    openings.push({kind,name:state.blocks?.[e.blockName]?.name||e.blockName,w:Math.max(...parts.filter(x=>x.type==='arc').map(x=>x.r/upm),...pts.map(q=>Math.hypot(q[2]-q[0],q[3]-q[1])),kind==='Ventana'?Math.max(...lx)-Math.min(...lx):0),cx:(Math.min(...xs)+Math.max(...xs))/2,cy:(Math.min(...ys)+Math.max(...ys))/2,r:Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))/2});}}
@@ -6263,8 +6264,9 @@ function cadHouseAnalysis(chosen){
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;if(!dt[k])continue;let v=dt[k];if(i>0)v=Math.min(v,dt[k-1]+3);if(j>0){v=Math.min(v,dt[k-nx]+3);if(i>0)v=Math.min(v,dt[k-nx-1]+4);if(i<nx-1)v=Math.min(v,dt[k-nx+1]+4);}dt[k]=v;}
  for(let j=ny-1;j>=0;j--)for(let i=nx-1;i>=0;i--){const k=j*nx+i;if(!dt[k])continue;let v=dt[k];if(i<nx-1)v=Math.min(v,dt[k+1]+3);if(j<ny-1){v=Math.min(v,dt[k+nx]+3);if(i<nx-1)v=Math.min(v,dt[k+nx+1]+4);if(i>0)v=Math.min(v,dt[k+nx-1]+4);}dt[k]=v;}
  const rooms=[];let label=1;
- for(let k=0;k<g.length;k++)if(g[k]===0){const cells=fill(k,label);let mx=0,sx=0,sy=0;for(const c of cells){if(dt[c]>mx)mx=dt[c];sx+=c%nx;sy+=Math.floor(c/nx);}
-  const area=cells.length*cell*cell,width=2*mx/3*cell;rooms.push({label,area,width,cx:minX+(sx/cells.length+.5)*cell,cy:minY+(sy/cells.length+.5)*cell});label++;}
+ for(let k=0;k<g.length;k++)if(g[k]===0){const cells=fill(k,label);let mx=0,sx=0,sy=0,i0=nx,i1=0,j0=ny,j1=0,best=cells[0];for(const c of cells){if(dt[c]>mx){mx=dt[c];best=c;}const ci=c%nx,cj=Math.floor(c/nx);sx+=ci;sy+=cj;if(ci<i0)i0=ci;if(ci>i1)i1=ci;if(cj<j0)j0=cj;if(cj>j1)j1=cj;}
+  const area=cells.length*cell*cell,width=2*mx/3*cell;rooms.push({label,area,width,cx:minX+(sx/cells.length+.5)*cell,cy:minY+(sy/cells.length+.5)*cell,
+   box:{x0:minX+i0*cell,x1:minX+(i1+1)*cell,y0:minY+j0*cell,y1:minY+(j1+1)*cell},core:{x:minX+(best%nx+.5)*cell,y:minY+(Math.floor(best/nx)+.5)*cell}});label++;}
  const keep=rooms.filter(r=>r.area>=1&&r.width>=.5).sort((a,b)=>b.area-a.area),byLabel={};
  const at=(x,y)=>{const i=Math.floor((x-minX)/cell),j=Math.floor((y-minY)/cell);return i<0||j<0||i>=nx||j>=ny?-2:g[j*nx+i];};
  keep.forEach((r,i)=>{const own=texts.filter(t=>at(t.x,t.y)===r.label).map(t=>t.t).filter(t=>!/^[\d.,\s]*(m2|m²)?$/i.test(t)&&t.length<40);r.name=own[0]||'Ambiente '+(i+1);r.openings=[];byLabel[r.label]=r;});
@@ -6273,7 +6275,135 @@ function cadHouseAnalysis(chosen){
  for(const o of openings){o.tag=o.kind==='Ventana'?'V'+(++vn):'P'+(++pn);const near=new Set();const rr=Math.max(.35,o.r+.15);
   for(let a=0;a<8;a++){const v=at(o.cx+rr*Math.cos(a*Math.PI/4),o.cy+rr*Math.sin(a*Math.PI/4));near.add(v===-2?'Exterior':byLabel[v]?.name);}
   near.delete(undefined);o.between=[...near];for(const n of near){const r=keep.find(r=>r.name===n);if(r)r.openings.push(o.tag);}}
- return {rooms:keep,covered:(g.length-outside)*cell*cell,useful:keep.reduce((t,r)=>t+r.area,0),openings,cell};
+ return {rooms:keep,covered:(g.length-outside)*cell*cell,useful:keep.reduce((t,r)=>t+r.area,0),openings,cell,segs,wallSegs:segs.filter((q,i)=>!openSeg.has(i)),at,upm,byLabel};
+}
+/* LIST vivienda · CORREGIR SUPERFICIE (18 dic 2026): el dibujante escribe los m² que quiere para un ambiente
+   y CAD2D3D desplaza en paralelo uno de sus muros (STRETCH por franja: caras del muro, uniones, vanos y cotas
+   asociadas) hasta llegar a esa superficie. Por defecto mueve el muro compartido con el vecino más grande, que se
+   achica o crece, y la casa conserva su superficie cubierta; un muro exterior hace crecer o achicar la casa. */
+const CAD_HOUSE_SIDES={E:{axis:'x',sign:1,name:'Este (derecha)'},W:{axis:'x',sign:-1,name:'Oeste (izquierda)'},N:{axis:'y',sign:1,name:'Norte (arriba)'},S:{axis:'y',sign:-1,name:'Sur (abajo)'}};
+function cadHouseSideBand(a,room,key){
+ const sd=CAD_HOUSE_SIDES[key],b=room.box,vert=sd.axis==='x',core=vert?room.core.x:room.core.y;
+ const lo=vert?b.y0:b.x0,hi=vert?b.y1:b.x1,all=[];
+ for(const [x0,y0,x1,y1] of a.wallSegs){
+  if(vert?Math.abs(x1-x0)>1e-4:Math.abs(y1-y0)>1e-4)continue;
+  const c=vert?x0:y0,s0=Math.min(vert?y0:x0,vert?y1:x1),s1=Math.max(vert?y0:x0,vert?y1:x1),off=(c-core)*sd.sign;
+  if(off<=0||s1-s0<1e-4)continue;all.push({c,off,s0,s1});
+ }
+ // cara interior: la cara de muro más cercana, mirando desde el centro del ambiente, que cubra buena parte de su lado
+ const cover=c=>all.filter(f=>Math.abs(f.c-c)<1e-4).reduce((t,f)=>t+Math.max(0,Math.min(f.s1,hi)-Math.max(f.s0,lo)),0);
+ const cands=[...new Set(all.map(f=>+f.c.toFixed(4)))].map(c=>({c,off:(c-core)*sd.sign,cv:cover(c)})).filter(o=>o.cv>=.3*(hi-lo)).sort((p,q)=>p.off-q.off);
+ if(!cands.length)return null;
+ const edge=cands[0].c,faces=all.map(f=>({off:(f.c-edge)*sd.sign,s0:f.s0,s1:f.s1})).filter(f=>f.off>=-.005&&f.off<=.6);
+ const touching=faces.filter(f=>f.s1>lo+.02&&f.s0<hi-.02).sort((p,q)=>p.off-q.off);
+ if(!touching.length)return null;
+ const inner=touching[0].off,outerFace=touching.find(f=>f.off>inner+.04&&f.off<=inner+.45),outer=outerFace?outerFace.off:inner;
+ const inBand=faces.filter(f=>f.off>=inner-.005&&f.off<=outer+.005);
+ let s0=lo,s1=hi,grew=true;
+ while(grew){grew=false;for(const f of inBand)if(f.s1>=s0-.02&&f.s0<=s1+.02&&(f.s0<s0-1e-6||f.s1>s1+1e-6)){s0=Math.min(s0,f.s0);s1=Math.max(s1,f.s1);grew=true;}}
+ const c0=edge+sd.sign*inner,c1=edge+sd.sign*outer,t=.012,m0=Math.min(c0,c1)-t,m1=Math.max(c0,c1)+t;
+ const box=vert?{minX:m0,maxX:m1,minY:s0-t,maxY:s1+t}:{minX:s0-t,maxX:s1+t,minY:m0,maxY:m1};
+ const probe=edge+sd.sign*(outer+.08),votes=new Map();
+ for(let k=1;k<8;k++){const q=lo+(hi-lo)*k/8,v=vert?a.at(probe,q):a.at(q,probe);if(v!==-1)votes.set(v,(votes.get(v)||0)+1);}
+ let across=null,n=0;for(const [v,c] of votes)if(c>n){n=c;across=v;}
+ return {key,box,len:hi-lo,thick:outer-inner,wallLen:s1-s0,exterior:across===-2,neighbor:across>0?a.byLabel[across]||null:null};
+}
+function cadHouseStretch(chosen,band,d,upm){
+ const box={minX:band.box.minX*upm,maxX:band.box.maxX*upm,minY:band.box.minY*upm,maxY:band.box.maxY*upm},sd=CAD_HOUSE_SIDES[band.key];
+ const delta=sd.axis==='x'?P(sd.sign*d*upm,0):P(0,sd.sign*d*upm),inside=p=>p&&cadStretchInside(p,box),out=new Map();
+ // vanos: si están vinculados al muro (caras con autoOpeningRef) se mueven solo cuando su muro es el desplazado
+ const hosts=new Set(),linked=new Set();
+ for(const e of chosen)if(e.autoOpeningRef!=null){linked.add(e.autoOpeningRef);if(e.type==='line'&&inside(e.a)&&inside(e.b))hosts.add(e.autoOpeningRef);}
+ const vert=sd.axis==='x',b0=vert?box.minX:box.minY,b1=vert?box.maxX:box.maxY,mv=vert?delta.x:delta.y,w0=Math.min(b0,b0+mv),w1=Math.max(b1,b1+mv);
+ for(const e of chosen){
+  if(layerFor(e)?.locked)continue;let n=null;
+  if(e.type==='blockRef'&&cadHouseOpeningKind(e)){if(linked.has(e.id)?hosts.has(e.id):inside(e.p))n=transformEntity(e,p=>add(p,delta));}
+  else if(e.type==='blockRef'){
+   // sanitarios y muebles apoyados contra el muro, o que el muro alcanzaría al avanzar, lo acompañan
+   const bb=boundsEntity(e),tol=.03*upm;
+   if(bb&&[bb.minX,bb.minY,bb.maxX,bb.maxY].every(Number.isFinite)){
+    const along=vert?bb.maxY>box.minY+tol&&bb.minY<box.maxY-tol:bb.maxX>box.minX+tol&&bb.minX<box.maxX-tol;
+    const lo=vert?bb.minX:bb.minY,hi=vert?bb.maxX:bb.maxY;
+    const touches=Math.abs(lo-b1)<tol||Math.abs(hi-b0)<tol,swept=mv>0?lo>=b1-tol&&lo<w1+tol:hi<=b0+tol&&hi>w0-tol;
+    if(along&&(touches||swept))n=transformEntity(e,p=>add(p,delta));
+   }
+  }
+  else if(e.type==='dimension'){if(inside(e.a)||inside(e.b)){n=clone(e);for(const k of ['a','b','p'])if(inside(e[k]))n[k]=add(e[k],delta);}}
+  else if(e.type==='hatch'&&Array.isArray(e.pts)){if(e.pts.some(inside)){n=clone(e);n.pts=e.pts.map(p=>inside(p)?add(p,delta):clone(p));if(Array.isArray(e.holes))n.holes=e.holes.map(l=>Array.isArray(l)?l.map(p=>inside(p)?add(p,delta):clone(p)):l);}}
+  else n=cadStretchApplyEntity(e,box,delta);
+  if(n)out.set(e.id,n);
+ }
+ return out;
+}
+function cadHouseSolveArea(chosen,a,room,key,target){
+ const band=cadHouseSideBand(a,room,key);
+ if(!band)return {ok:false,reason:'no hay un muro recto en ese lado'};
+ let d=(target-room.area)/band.len,patch=null,res=null,now=null;
+ for(let it=0;it<5;it++){
+  patch=cadHouseStretch(chosen,band,d,a.upm);
+  if(!patch.size)return {ok:false,reason:'el muro de ese lado está en una capa bloqueada o fuera de la selección'};
+  res=cadHouseAnalysis(chosen.map(e=>patch.get(e.id)||e));
+  now=res&&res.byLabel[res.at(room.core.x,room.core.y)];
+  if(!now)return {ok:false,reason:'el ambiente se cierra o se une con otro'};
+  const err=target-now.area;if(Math.abs(err)<.015)break;d+=err/band.len;
+ }
+ if(Math.abs(target-now.area)>.06)return {ok:false,reason:'no se llega a '+target.toFixed(2)+' m² moviendo ese muro (queda en '+now.area.toFixed(2)+' m²)'};
+ const changes=a.rooms.map(r=>{const q=res.byLabel[res.at(r.core.x,r.core.y)];return {name:r.name,from:r.area,to:q?q.area:0,lost:!q||q.area<1};});
+ if(changes.some(c=>c.lost))return {ok:false,reason:'un ambiente vecino quedaría por debajo de 1 m²'};
+ if(res.rooms.length!==a.rooms.length)return {ok:false,reason:'cambia la cantidad de ambientes'};
+ // artefactos o muebles que quedarían superpuestos después del cambio (aviso, no se corrigen solos)
+ const bx=e=>{const b=e.type==='blockRef'&&!cadHouseOpeningKind(e)?boundsEntity(e):null;return b&&[b.minX,b.minY,b.maxX,b.maxY].every(Number.isFinite)?b:null},t=.01*a.upm;
+ const hit=(p,q)=>p&&q&&Math.min(p.maxX,q.maxX)-Math.max(p.minX,q.minX)>t&&Math.min(p.maxY,q.maxY)-Math.max(p.minY,q.minY)>t;
+ const blocks=chosen.filter(e=>bx(e)),clash=new Set();
+ for(const e of blocks){if(!patch.has(e.id))continue;const nb=bx(patch.get(e.id)),ob=bx(e);
+  for(const f of blocks){if(f===e)continue;const fn=bx(patch.get(f.id)||f);if(hit(nb,fn)&&!hit(ob,bx(f))){const r=a.byLabel[a.at((ob.minX+ob.maxX)/2/a.upm,(ob.minY+ob.maxY)/2/a.upm)];clash.add(r?r.name:'la planta');}}}
+ return {ok:true,band,d,patch,res,changes,clash:[...clash]};
+}
+function cadHouseEditPanel(box,chosen,a,fallback){
+ const m2=v=>v.toFixed(2).replace('.',',')+' m²',sel='background:#0f1113;color:#e8edf2;border:1px solid #3a414a;border-radius:4px;padding:3px 5px;font:inherit';
+ const panel=document.createElement('div');panel.className='cad-list-edit';
+ panel.style.cssText='border-top:1px dashed currentColor;margin-top:8px;padding-top:8px;display:grid;gap:6px;font:12px/1.4 ui-monospace,Menlo,monospace';
+ panel.innerHTML='<strong>CORREGIR SUPERFICIE · cambia la planta dibujada</strong><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><select data-room aria-label="Ambiente" style="'+sel+'"></select><label>Nueva superficie <input data-target type="number" min="1" step="0.01" inputmode="decimal" style="width:88px;'+sel+'"> m²</label></div><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><label>Muro que se desplaza <select data-side style="'+sel+'"></select></label><button type="button" data-preview>Vista previa</button><button type="button" data-apply disabled>Aplicar</button></div><div data-status role="status" style="white-space:pre-wrap;opacity:.9"></div>';
+ const roomSel=panel.querySelector('[data-room]'),input=panel.querySelector('[data-target]'),side=panel.querySelector('[data-side]'),status=panel.querySelector('[data-status]'),apply=panel.querySelector('[data-apply]');
+ a.rooms.forEach((r,i)=>roomSel.add(new Option(r.name+' · '+m2(r.area),String(i))));
+ let plan=null;const model=state.entities;
+ const fillSides=()=>{
+  const r=a.rooms[Number(roomSel.value)];input.value=r.area.toFixed(2);side.replaceChildren();
+  const opts=Object.keys(CAD_HOUSE_SIDES).map(k=>cadHouseSideBand(a,r,k)).filter(Boolean);
+  // primero el muro propio del ambiente (no sigue de largo); entre ellos, el compartido con el vecino más grande
+  const own=o=>o.wallLen<=o.len+Math.max(.6,2.5*o.thick),score=o=>(own(o)?1e6:0)+(o.neighbor?1e4+o.neighbor.area:o.exterior?1:0);
+  opts.sort((p,q)=>score(q)-score(p));
+  for(const o of opts)side.add(new Option(CAD_HOUSE_SIDES[o.key].name+' · '+(o.neighbor?'compartido con '+o.neighbor.name+' ('+m2(o.neighbor.area)+'), el vecino compensa':o.exterior?'exterior, cambia la superficie de la casa':'contra otro local')+(own(o)?'':' · el muro sigue '+(o.wallLen-o.len).toFixed(2).replace('.',',')+' m y mueve otros locales'),o.key));
+  if(!opts.length)status.textContent='Este ambiente no tiene muros rectos detectables para estirar.';else status.textContent='Elegí el ambiente, escribí la superficie y pedí la vista previa.';
+  plan=null;apply.disabled=true;
+ };
+ const preview=()=>{
+  plan=null;apply.disabled=true;
+  const r=a.rooms[Number(roomSel.value)],target=Number(String(input.value).replace(',','.'));
+  if(!Number.isFinite(target)||target<1)return status.textContent='Escribí una superficie válida (mínimo 1 m²).';
+  if(Math.abs(target-r.area)<.01)return status.textContent='Ese ambiente ya tiene esa superficie.';
+  if(!side.value)return status.textContent='No hay un muro para desplazar.';
+  const out=cadHouseSolveArea(chosen,a,r,side.value,target);
+  if(!out.ok)return status.textContent='No se puede: '+out.reason+'. Probá con otro muro.';
+  plan=out;apply.disabled=false;
+  const mm=Math.round(out.d*1000),lines=['Muro '+CAD_HOUSE_SIDES[out.band.key].name.split(' ')[0]+' '+(mm>0?'hacia afuera ':'hacia adentro ')+Math.abs(mm)+' mm · espesor '+Math.round(out.band.thick*1000)+' mm · largo '+out.band.wallLen.toFixed(2).replace('.',',')+' m'];
+  for(const c of out.changes)if(Math.abs(c.to-c.from)>=.005)lines.push('  '+c.name.padEnd(22)+m2(c.from).padStart(10)+' → '+m2(c.to));
+  lines.push('  Cubierta '+m2(a.covered)+' → '+m2(out.res.covered)+' · útil '+m2(a.useful)+' → '+m2(out.res.useful));
+  if(out.clash.length)lines.push('⚠ Quedan artefactos o muebles superpuestos en '+out.clash.join(', ')+': revisalos o elegí otro muro.');
+  status.textContent=lines.join('\n');
+ };
+ roomSel.onchange=fillSides;side.onchange=()=>{plan=null;apply.disabled=true;};input.oninput=()=>{plan=null;apply.disabled=true;};
+ input.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();plan?apply.click():preview();}});
+ panel.querySelector('[data-preview]').onclick=preview;
+ apply.onclick=()=>{
+  if(!plan)return;if(state.entities!==model){status.textContent='El dibujo cambió. Volvé a abrir LIST.';return;}
+  const keep=Number(roomSel.value),core=a.rooms[keep].core;saveHistory();state.entities=state.entities.map(e=>plan.patch.get(e.id)||e);updateAll();
+  toast('LIST · superficie corregida · Ctrl+Z deshace');log('LIST vivienda · '+a.rooms[keep].name+' → '+m2(plan.changes[keep].to));
+  const again=cadHouseReport(selectedCadEntities(),fallback),nb=$('cadListResult')?.querySelector('[data-room]');
+  const idx=again?.rooms?.findIndex(r=>r.label===again.at(core.x,core.y));
+  if(nb&&idx>=0&&nb.options[idx]){nb.value=String(idx);nb.dispatchEvent(new Event('change'));}
+ };
+ box.append(panel);fillSides();
 }
 function cadHouseReport(chosen,fallback){
  const a=cadHouseAnalysis(chosen);
@@ -6292,6 +6422,7 @@ function cadHouseReport(chosen,fallback){
  const box=document.createElement('section');box.id='cadListResult';box.setAttribute('role','dialog');box.setAttribute('aria-label','LIST · Datos de la vivienda');box.style.width='min(720px,94vw)';
  box.innerHTML='<header><strong>LIST · DATOS DE LA VIVIENDA</strong><div>'+(fallback?'<button type="button" data-objects>Objetos</button> ':'')+'<button type="button" data-copy>Copiar</button> <button type="button" data-txt>TXT</button> <button type="button" data-csv>CSV</button> <button type="button" data-close>Cerrar</button></div></header><pre style="white-space:pre;overflow:auto"></pre>';
  box.querySelector('pre').textContent=content;
+ try{if(!cadBlockEdit&&cadActiveSpace!=='layout')cadHouseEditPanel(box,chosen,a,fallback);}catch(err){console.warn('LIST · corregir superficie',err);}
  const close=box.querySelector('[data-close]');function dismiss(){box.remove();canvas.focus({preventScroll:true})}
  close.onclick=dismiss;if(fallback)box.querySelector('[data-objects]').onclick=()=>{box.remove();fallback();};
  box.querySelector('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(content);toast('LIST copiado')}catch(e){toast('No se pudo copiar; usá TXT')}};
