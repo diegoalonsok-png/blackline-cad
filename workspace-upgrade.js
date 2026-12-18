@@ -498,6 +498,22 @@ style.textContent+=`
 .bl-design-options select{background:#303946!important;border-color:#607083!important}
 @container (min-width:205px){.bl-mac-tools.bl-mac-hierarchy{grid-template-columns:repeat(8,minmax(0,1fr))!important}.bl-mac-hierarchy button[data-size=primary]{height:48px!important}.bl-mac-hierarchy button[data-size=primary] svg{width:40px!important;height:40px!important}}
 `;
+/* BLACKLINE_MAC_DARK_V11 · 18 dic 2026 · pedido del dueño: paleta compacta en gris casi negro (antes #3a4352, muy claro). */
+style.textContent+=`
+.bl-mac-palette{background:#16181b!important;border-color:#2a2e34!important}
+.bl-mac-head{background:#0f1113!important;border-bottom-color:#25292e!important}
+.bl-mac-head button{border-right-color:#22262b!important;color:#a9b2bc!important}
+.bl-mac-head button[aria-selected=true]{background:#16181b!important;color:#f4f6f8!important}
+.bl-mac-head button:hover{background:#1f2328!important}
+.bl-mac-search{background:#0f1113!important;border-color:#30353c!important}
+.bl-mac-search::placeholder{color:#8b95a0!important}
+.bl-mac-scroll{scrollbar-color:#3d434b #16181b!important}
+.bl-mac-group{border-bottom-color:#25292e!important;box-shadow:0 1px 0 #ffffff06!important}
+.bl-mac-hierarchy button:hover,.bl-mac-tools button:hover{background:#262a30!important;border-color:#4a535d!important}
+.bl-mac-hierarchy button:active,.bl-mac-tools button:active{background:#1b2633!important;border-color:#8acbf9!important}
+.bl-mac-footer{background:#0f1113!important;border-top-color:#25292e!important;color:#9aa4ae!important}
+.bl-design-options select{background:#0f1113!important;border-color:#353b43!important}
+`;
 doc.head.append(style);
 const make=(tag,cls,txt)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
 const btn=(txt,title,fn)=>{const b=make('button','',txt);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.addEventListener('click',fn);return b};
