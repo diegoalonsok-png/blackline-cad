@@ -1,0 +1,54 @@
+﻿Capítulo;Elemento;Nivel;Detalle;Cantidad;Unidad
+Muros;Muro #1;Planta baja;L 5.15 × H 2.80 × e 0.15 · exterior;14,42;m² bruto
+Muros;Muro #1;Planta baja;;14,42;m² neto
+Muros;Muro #1;Planta baja;;2,163;m³
+Capas de muro;Revoque exterior · Muro #1;Planta baja;;0,361;m³
+Capas de muro;Ladrillo hueco 12 · Muro #1;Planta baja;;1,442;m³
+Capas de muro;Revoque interior / yeso · Muro #1;Planta baja;;0,361;m³
+Muros;Muro #2;Planta baja;L 5.15 × H 2.80 × e 0.15 · exterior;14,42;m² bruto
+Muros;Muro #2;Planta baja;;14,42;m² neto
+Muros;Muro #2;Planta baja;;2,163;m³
+Capas de muro;Revoque exterior · Muro #2;Planta baja;;0,361;m³
+Capas de muro;Ladrillo hueco 12 · Muro #2;Planta baja;;1,442;m³
+Capas de muro;Revoque interior / yeso · Muro #2;Planta baja;;0,361;m³
+Muros;Muro #3;Planta baja;L 4.15 × H 2.80 × e 0.15 · exterior;11,62;m² bruto
+Muros;Muro #3;Planta baja;;9,94;m² neto
+Muros;Muro #3;Planta baja;;1,491;m³
+Capas de muro;Revoque exterior · Muro #3;Planta baja;;0,249;m³
+Capas de muro;Ladrillo hueco 12 · Muro #3;Planta baja;;0,994;m³
+Capas de muro;Revoque interior / yeso · Muro #3;Planta baja;;0,249;m³
+Puertas;single-swing 0.80 × 2.10;Planta baja;en Muro #3;1;u
+Puertas;single-swing 0.80 × 2.10;Planta baja;;1,68;m²
+Muros;Muro #5;Planta baja;L 4.15 × H 2.80 × e 0.15 · exterior;11,62;m² bruto
+Muros;Muro #5;Planta baja;;10,18;m² neto
+Muros;Muro #5;Planta baja;;1,527;m³
+Capas de muro;Revoque exterior · Muro #5;Planta baja;;0,255;m³
+Capas de muro;Ladrillo hueco 12 · Muro #5;Planta baja;;1,018;m³
+Capas de muro;Revoque interior / yeso · Muro #5;Planta baja;;0,255;m³
+Ventanas;fixed 1.20 × 1.20;Planta baja;en Muro #5;1;u
+Ventanas;fixed 1.20 × 1.20;Planta baja;;1,44;m²
+Mobiliario;Cama doble · cabecero tapizado;Planta baja;;1;u
+Mobiliario;Placard · cuatro puertas;Planta baja;;1;u
+Losas;Losa de piso #9;Planta baja;e 0.20;22,79;m²
+Losas;Losa de piso #9;Planta baja;;4,558;m³
+Cubiertas;Losa de cubierta #10;Planta baja;e 0.20;22,79;m²
+Cubiertas;Losa de cubierta #10;Planta baja;;4,558;m³
+Pisos y revestimientos;Piso Dormitorio #11;Planta baja;e 0.02;20;m²
+Locales;Dormitorio;Planta baja;perímetro 18.00 m · altura 2.80 m;20;m²
+
+Totales por capítulo;;;;;
+Muros;Total;;;52,08;m² bruto
+Muros;Total;;;48,96;m² neto
+Muros;Total;;;7,344;m³
+Capas de muro;Total;;;7,344;m³
+Puertas;Total;;;1;u
+Puertas;Total;;;1,68;m²
+Ventanas;Total;;;1;u
+Ventanas;Total;;;1,44;m²
+Mobiliario;Total;;;2;u
+Losas;Total;;;22,79;m²
+Losas;Total;;;4,558;m³
+Cubiertas;Total;;;22,79;m²
+Cubiertas;Total;;;4,558;m³
+Pisos y revestimientos;Total;;;20;m²
+Locales;Total;;;20;m²

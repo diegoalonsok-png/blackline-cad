@@ -2177,6 +2177,24 @@ function openTracePlan(){
 EXT.commands.CALCARPLANTA=EXT.commands.CALCAR=openTracePlan;
 
 EXT.commands.ARQRELLENO=EXT.commands.ARQPOCHE=()=>window.CAD2D_ARQ_POCHE?.();
+/* ARQPLANTA: inserta una planta del catálogo por código o nombre (p. ej. plan-015 o «dormitorio doble»),
+   con el mismo control sanitario y la misma inserción que el catálogo visual: muros nativos, aberturas que cortan y bloques. */
+EXT.commands.ARQPLANTA=EXT.commands.ARQPLAN=async()=>{
+ if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');
+ const raw=String(window.prompt('Planta del catálogo: código o nombre (ej. plan-015, dormitorio doble) / Catalogue plan: code or name','')||'').trim();if(!raw)return;
+ try{
+  const idx=await arqCatalogueIndex(),items=Array.isArray(idx)?idx:(idx.items||[]);
+  const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(),q=norm(raw);
+  const item=items.find(i=>norm(i.id)===q)||items.find(i=>norm(i.name||i.title)===q)||items.find(i=>norm(i.name||i.title).startsWith(q))||items.find(i=>norm(i.name||i.title).includes(q));
+  if(!item)return CORE.toast('No hay una planta «'+raw+'» en el catálogo.');
+  const response=await fetch(new URL(item.id+'.json?v=20261128-kitchen-passage1',arqCatalogueBase));if(!response.ok)throw Error('No se pudo descargar la planta.');
+  let plan=await response.json();{const checked=arqCheckSanitary(plan,LIB.library);if(checked.issues.length)throw Error('Planta pendiente de revisión sanitaria: '+checked.issues.join(' · '));plan=checked.plan;}
+  if(plan.schema!=='blackline.architecture.v1'||!Array.isArray(plan.walls)||!Array.isArray(plan.openings)||!Array.isArray(plan.blocks))throw Error('Planta inválida.');
+  if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');
+  const epoch=++arqCommandEpoch;
+  startPick(1,'ARQPLANTA · '+(item.name||item.id)+' · clic en origen / click origin',([p])=>{if(epoch!==arqCommandEpoch)return;try{const n=applyArchitecture(plan,p);CORE.toast('ARQPLANTA · '+(item.name||item.id)+' · '+n+' entidades CAD')}catch(e){CORE.toast(e.message);CORE.log(e.message)}},'arq-command');pick.planPreview=plan;CORE.schedule();
+ }catch(e){CORE.toast(e.message)}
+};
 EXT.commands.ARQASSIST=EXT.commands.ASISTENTEARQ=()=>openArchitectureBar();
 EXT.commands.BANO=EXT.commands.BANOS=EXT.commands['BAÑO']=EXT.commands['BAÑOS']=()=>openArchitectureAssistant('Baños completos');
 EXT.commands.COCINA=EXT.commands.COCINAS=()=>openArchitectureAssistant('Cocinas completas');
