@@ -6,16 +6,16 @@ def P(s):  # high-specificity prefix: beats the existing !important rules withou
     return f'html body .app[data-bl-skin="{s}"]:not(.bl-light):not(#blSkinA):not(#blSkinB)'
 
 common_labeled = '''
-{p} nav.bl-icon-rail{{display:grid!important;grid-template-columns:repeat(4,52px)!important;grid-auto-rows:min-content!important;width:auto!important;gap:4px!important;padding:8px!important;max-height:calc(100% - 78px)!important;overflow-y:auto!important;scrollbar-width:thin;align-content:start!important}}
+{p} nav.bl-icon-rail{{display:grid!important;grid-template-columns:repeat(4,52px)!important;grid-auto-rows:min-content!important;width:auto!important;gap:4px!important;padding:8px!important;max-height:calc(100% - 78px)!important;overflow-y:auto!important;align-content:start!important}}
 {p} nav.bl-icon-rail::before{{content:"2D DRAW · MODIFY";grid-column:1/-1;font:700 10.5px/1.2 system-ui,sans-serif;letter-spacing:.08em;padding:2px 2px 4px;color:var(--sk-head,#cfd8e0)}}
 {p} nav.bl-icon-rail > button{{width:52px!important;height:50px!important;min-height:50px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:3px 2px!important}}
-{p} nav.bl-icon-rail > button::after{{content:attr(title);display:block;max-width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 9.5px/1.1 system-ui,sans-serif;color:inherit;opacity:.9}}
+{p} nav.bl-icon-rail > button::after{{content:attr(aria-label);display:block;max-width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 9.5px/1.1 system-ui,sans-serif;color:inherit;opacity:.9}}
 {p} nav.bl-icon-rail > button svg{{width:20px!important;height:20px!important}}
 {p} nav.bl-icon-rail > .bl-icon-divider{{grid-column:1/-1;height:1px!important;width:auto!important;margin:3px 0!important}}
 {p} #canvasWrap > .canvas-overlay{{left:262px!important}}
 '''
 common_compact = '''
-{p} nav.bl-icon-rail{{display:grid!important;grid-template-columns:repeat(4,38px)!important;grid-auto-rows:38px!important;width:auto!important;gap:5px!important;padding:8px!important;max-height:calc(100% - 78px)!important;overflow-y:auto!important;scrollbar-width:thin;align-content:start!important}}
+{p} nav.bl-icon-rail{{display:grid!important;grid-template-columns:repeat(4,38px)!important;grid-auto-rows:38px!important;width:auto!important;gap:5px!important;padding:8px!important;max-height:calc(100% - 78px)!important;overflow-y:auto!important;align-content:start!important}}
 {p} nav.bl-icon-rail > button{{width:38px!important;height:38px!important;min-height:38px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important}}
 {p} nav.bl-icon-rail > button svg{{width:20px!important;height:20px!important}}
 {p} nav.bl-icon-rail > .bl-icon-divider{{grid-column:1/-1;height:1px!important;width:auto!important;margin:2px 0!important}}
@@ -44,6 +44,8 @@ def skin(name, v, extra='', rail=''):
 {p} nav.bl-icon-rail > button:hover{{border-color:var(--sk-accent)!important}}
 {p} nav.bl-icon-rail > button:is(.active,[aria-pressed=true],.on){{background:var(--sk-active,var(--sk-accent))!important;color:var(--sk-onactive,var(--sk-onaccent))!important;border-color:var(--sk-activeedge,var(--sk-accent))!important}}
 {p} nav.bl-icon-rail > .bl-icon-divider{{background:var(--sk-edge)!important}}
+{p} nav.bl-icon-rail{{scrollbar-width:none!important;-ms-overflow-style:none!important;border-radius:22px!important}}
+{p} nav.bl-icon-rail::-webkit-scrollbar{{display:none!important;width:0!important;height:0!important}}
 {p} nav.bl-icon-rail > button.bl-skin-extra{{display:flex!important}}
 {p} #cadQuickBar{{background:var(--sk-panel)!important;border:var(--sk-bw,1px) solid var(--sk-paneledge,var(--sk-edge))!important;border-radius:var(--sk-r2)!important;box-shadow:var(--sk-glow,0 8px 24px #0007)!important}}
 {p} #cadQuickBar button{{color:var(--sk-icon,var(--sk-ink))!important;border-radius:var(--sk-r)!important}}
@@ -103,7 +105,7 @@ css += skin('neon', dict(app='#1c1f25', bar='#1c1f25', tabs='#1c1f25', edge='#2f
     brandfill='linear-gradient(90deg,#33e0ff,#ff3cac)', brandclip='text', active='rgba(255,140,40,.15)', onactive='#ffa040', activeedge='#ff8c28',
     cmdedge='#33e0ff', cmdglow='0 0 14px rgba(51,224,255,.3)', cmdlabel='#46f07a', headink='#33e0ff', card='#1f242b'),
     rail=common_compact,
-    extra='''{p} nav.bl-icon-rail{{border-image:linear-gradient(180deg,#33e0ff,#ff3cac 55%,#ff8c28) 1!important;border-width:2px!important;border-style:solid!important;border-radius:0!important;box-shadow:0 0 16px rgba(51,224,255,.35),0 0 28px rgba(255,60,172,.25)!important}}
+    extra='''{p} nav.bl-icon-rail{{border:2px solid transparent!important;background:linear-gradient(#1a1e25,#1a1e25) padding-box,linear-gradient(180deg,#33e0ff,#ff3cac 55%,#ff8c28) border-box!important;border-radius:22px!important;box-shadow:0 0 16px rgba(51,224,255,.35),0 0 28px rgba(255,60,172,.25)!important}}
 {p} nav.bl-icon-rail > button:nth-child(n+9){{color:#ff4fb8!important}}
 {p} nav.bl-icon-rail > button:nth-child(n+4):nth-child(-n+7){{color:#ffd23f!important}}
 {p} .cmd .command-row{{border-image:linear-gradient(90deg,#33e0ff,#ff3cac) 1!important;border-width:2px!important;border-style:solid!important;box-shadow:0 0 14px rgba(51,224,255,.35),0 0 22px rgba(255,60,172,.25)!important}}
