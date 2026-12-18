@@ -10,5 +10,5 @@ test('ARQ Assist: programa de vivienda escrito como arquitecto, con superficie o
 });
 test('la ruta de ARQ Assist dibuja el programa de vivienda en lugar de abrir catálogos',()=>{
  const s=fs.readFileSync(path.join(__dirname,'../cad-arq-pro.js'),'utf8');
- assert.match(s,/if\(arqHouseDesignRequest\(raw\)\)return \{kind:'draw'\};/);assert.match(s,/if\(!arqRoomSetRequest\(raw\)&&!arqHouseDesignRequest\(raw\)\)\{/);
+ assert.match(s,/if\(arqHouseDesignRequest\(raw\)\)return \{kind:'draw'\};/);assert.match(s,/if\(area===null&&!arqRoomSetRequest\(raw\)&&!arqHouseDesignRequest\(raw\)\)\{/);
 });
