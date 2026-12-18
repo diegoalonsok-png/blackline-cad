@@ -2,10 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://blackline-cad.org/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://blackline-cad.org/portal/</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://blackline-cad.org/manual-comandos</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://blackline-cad.org/legal</loc><lastmod>2026-11-26</lastmod></url>
+  <url><loc>https://blackline-cad.org/manual-comandos</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://blackline-cad.org/legal</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://blackline-cad.org/acerca</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://blackline-cad.org/novedades</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://blackline-cad.org/novedades</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://blackline-cad.org/guia-cad-2d-online</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://blackline-cad.org/plano-casa-cad-2d-online</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://blackline-cad.org/cad-2d-educacion</loc><lastmod>2026-12-01</lastmod></url>
@@ -53,9 +53,12 @@
   <url><loc>https://blackline-cad.org/online-2d-cad-guide</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://blackline-cad.org/downloads</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://blackline-cad.org/baixar-cad2d3d</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://blackline-cad.org/cad-release-notes</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://blackline-cad.org/cad-release-notes</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://blackline-cad.org/cad-command-reference</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://blackline-cad.org/bim-command-reference</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://blackline-cad.org/guia-xref</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://blackline-cad.org/xref-guide</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://blackline-cad.org/reality/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/dwg-a-pdf</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/dwg-to-pdf</loc><lastmod>2026-12-09</lastmod></url>
