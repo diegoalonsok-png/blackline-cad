@@ -1,9 +1,9 @@
 name: CAD2D3D layout lock
 on:
   push:
-    paths: ['workspace-upgrade.js', 'workspace-upgrade.css', 'index.html', 'tests/layout-lock.test.cjs', '.github/workflows/layout-lock.yml']
+    paths: ['workspace-upgrade.js', 'workspace-upgrade.css', 'index.html', 'tests/layout-lock.test.cjs', 'cad-skins.css', 'cad-skins.js', 'tests/ui-skins.test.cjs', '.github/workflows/layout-lock.yml']
   pull_request:
-    paths: ['workspace-upgrade.js', 'workspace-upgrade.css', 'index.html', 'tests/layout-lock.test.cjs', '.github/workflows/layout-lock.yml']
+    paths: ['workspace-upgrade.js', 'workspace-upgrade.css', 'index.html', 'tests/layout-lock.test.cjs', 'cad-skins.css', 'cad-skins.js', 'tests/ui-skins.test.cjs', '.github/workflows/layout-lock.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,3 +17,4 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/layout-lock.test.cjs
+      - run: node tests/ui-skins.test.cjs
