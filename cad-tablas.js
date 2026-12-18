@@ -228,26 +228,88 @@ function readDelimited(raw,mode){
  if(value||row.length)rows.push([...row,value]);
  return rows;
 }
-function insertionDialog(){
+const modelFile=/\.(ifc|ifczip|step|stp|iges|igs|brep|brp|3ds|obj|stl|off|ply|glb|gltf|dae|fbx)$/i;
+const tableFile=/\.(xlsx|csv|tsv|txt)$/i;
+let modelQueue=Promise.resolve();
+function insertModels(files,category='',direct=false){
+ modelQueue=modelQueue.then(async()=>{
+  window.BlacklineCAD3DLoad?.();
+  for(let i=0;i<200&&!window.BlacklineCAD3D;i++)await new Promise(done=>setTimeout(done,50));
+  if(!window.BlacklineCAD3D?.insertModel)throw Error(L('Recargá el editor 3D','Reload the 3D editor'));
+  const errors=[];
+  for(let f of files){
+   try{
+    if(/\.ifczip$/i.test(f.name))f=await CORE.unpackIfc(f);
+    await window.BlacklineCAD3D.insertModel(f,category,direct);
+   }catch(e){errors.push(f.name+' · '+e.message)}
+  }
+  if(errors.length)throw Error(errors.join('\n'));
+ }).catch(e=>window.alert(e.message));
+ return modelQueue;
+}
+function dropFiles(files,point){
+ const active=$('cadInsertData');
+ if(files.every(f=>modelFile.test(f.name))){
+  active?.close();insertModels(files,'',true);return true;
+ }
+ if(files.some(f=>/\.(rvt|rfa|skp|max)$/i.test(f.name))){
+  window.alert(L('Exportá el elemento como IFC o GLB y soltalo aquí.','Export the element as IFC or GLB and drop it here.'));return true;
+ }
+ if(files.length===1&&tableFile.test(files[0].name)&&(active||point)){
+  if(active)active.receive(files[0]);else insertionDialog(files[0],point);
+  return true;
+ }
+ if(active||files.some(f=>modelFile.test(f.name))){
+  CORE.toast(L('Soltá una tabla o un grupo de modelos compatibles','Drop one table or a group of supported models'));return true;
+ }
+ return false;
+}
+function insertionDialog(dropped,point){
  if($('cadInsertData'))return;
  const d=document.createElement('dialog');d.id='cadInsertData';
- d.style.cssText='margin:auto;padding:20px;width:min(610px,94vw);max-height:86vh;overflow:auto;color:#e9f0fa;background:#192430;border:1px solid #526578;border-radius:12px;font:14px/1.6 system-ui';
- d.innerHTML='<style>#cadInsertData::backdrop{background:#0007}#cadInsertData :is(input,button,select){font:inherit;padding:5px;max-width:100%;margin:5px 0}#cadInsertData td{border:1px solid #536272;padding:3px 7px;white-space:nowrap}#cadInsertData [hidden]{display:none!important}</style>'+
- '<button style="float:right" aria-label="Close">×</button><strong>'+L('Insertar tabla o BIM','Insert table or BIM')+'</strong><p>XLSX · CSV · TSV · TXT · IFC · STEP · OBJ · GLB · STL</p>'+
- '<input type="file" accept=".xlsx,.csv,.tsv,.txt,.ifc,.step,.stp,.iges,.igs,.brep,.brp,.3ds,.obj,.stl,.off,.ply,.glb,.gltf,.dae,.fbx">'+
- '<br><button id="inventory">'+L('Tabla del modelo 3D actual','Table from current 3D model')+'</button> '+
+ d.setAttribute('aria-labelledby','cadInsertTitle');
+ d.innerHTML=`<style>
+ #cadInsertData{margin:auto;padding:10px;width:min(356px,94vw);max-height:86vh;overflow:auto;color-scheme:dark;color:var(--cad-ui-text);background:var(--cad-ui-toolbar);border:1px solid var(--cad-ui-edge);border-radius:9px;box-shadow:0 12px 40px #0007;font:12px/1.35 system-ui}
+ #cadInsertData::backdrop{background:#0004}
+ #cadInsertData :is(input,button,select){font:inherit;color:inherit;background:var(--cad-ui-base);border:1px solid var(--cad-ui-edge);border-radius:5px;padding:4px 7px;max-width:100%;margin:0;min-height:0}
+ #cadInsertData button{cursor:pointer}
+ #cadInsertData button:hover:not(:disabled),#cadInsertData.drag #pick{background:var(--cad-ui-raised);border-color:var(--cad-ui-text)}
+ #cadInsertData #dismiss{float:right;border:none;background:transparent;font-size:17px;line-height:18px;padding:0 5px}
+ #cadInsertTitle{display:block;font-weight:600;line-height:20px}
+ #cadInsertData #pick{width:100%;display:grid;justify-items:center;gap:3px;margin:8px 0;padding:10px 5px;border-style:dashed;background:var(--cad-ui-input)}
+ #cadInsertData #pick span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550}
+ #cadInsertData small,#cadInsertData p{font-size:11px;color:var(--cad-ui-muted)}
+ #cadInsertData p{margin:5px 0}
+ #cadInsertData p:empty,#cadInsertData [hidden]{display:none!important}
+ #cadInsertData td{border:1px solid var(--cad-ui-edge);padding:2px 5px;white-space:nowrap;font-size:11px}
+ #cadInsertData tr:first-child{background:var(--cad-ui-raised);font-weight:600}
+ #cadInsertData #anchor{margin-top:6px;display:flex;align-items:center;gap:4px}
+ #cadInsertData #anchor input{min-width:0;flex:1}
+ #cadInsertData footer{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:5px}
+ #cadInsertData #apply{background:var(--cad-ui-text);color:var(--cad-ui-input);font-weight:600}
+ #cadInsertData #apply:disabled{color:var(--cad-ui-muted);background:transparent;opacity:.6;cursor:default}
+ #cadInsertData #apply:hover:enabled{filter:brightness(.88);background:var(--cad-ui-text)}
+ </style>`+
+ '<button id="dismiss" aria-label="Close">×</button><strong id="cadInsertTitle">'+L('Insertar tabla o BIM','Insert table or BIM')+'</strong>'+
+ '<button id="pick"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 2v11m-4-4 4 4 4-4M3 12v5h14v-5"/></svg><span>'+L('Soltá un archivo o hacé clic para elegir','Drop a file or click to browse')+'</span><small>XLSX · CSV · TSV · TXT · IFC · IFCZIP · STEP · GLB</small></button>'+
+ '<input hidden type="file" accept=".xlsx,.csv,.tsv,.txt,.ifc,.ifczip,.step,.stp,.iges,.igs,.brep,.brp,.3ds,.obj,.stl,.off,.ply,.glb,.gltf,.dae,.fbx">'+
  '<select hidden id="sep" aria-label="Separator"><option value="auto">Auto</option><option value="tab">Tab</option><option>;</option><option>,</option><option>|</option><option value="lines">'+L('Una columna','One column')+'</option></select>'+
  '<select hidden id="sheet" aria-label="Sheet"></select><select hidden id="category" aria-label="IFC"></select>'+
  '<p role="status"></p><div style="overflow:auto;max-height:30vh"><table style="border-collapse:collapse;color:inherit"></table></div>'+
  '<div hidden id="anchor">'+L('Esquina superior izquierda','Top left')+' · X <input type="number" step="any" style="width:105px"> Y <input type="number" step="any" style="width:105px"></div>'+
- '<button id="apply" class="btn" disabled>'+L('Insertar','Insert')+'</button>';
+ '<footer><button id="inventory">'+L('Tabla del modelo 3D','Table from 3D model')+'</button><button id="apply" disabled>'+L('Insertar','Insert')+'</button></footer>';
  document.body.append(d);
  const q=s=>d.querySelector(s),file=q('[type=file]'),sep=q('#sep'),sheet=q('#sheet'),category=q('#category'),apply=q('#apply'),status=q('p[role]'),table=q('table'),anchor=q('#anchor');
- const [x,y]=anchor.querySelectorAll('input'),rect=CORE.canvas.getBoundingClientRect(),origin=CORE.world(P(rect.width*.2,rect.height*.25));
+ const [x,y]=anchor.querySelectorAll('input'),rect=CORE.canvas.getBoundingClientRect(),origin=point||CORE.world(P(rect.width*.2,rect.height*.25));
  x.value=origin.x.toFixed(4);y.value=origin.y.toFixed(4);
  category.add(new Option(L('Todo el IFC','Entire IFC'),''));
  for(const k of 'wall door window slab roof column beam footing stair railing furniture plant'.split(' '))category.add(new Option('IFC · '+k,k));
- let rows,model,token=0;
+ let rows,model,current,token=0;
+ const label=q('#pick span'),hint=label.textContent;
+ q('#pick').onclick=()=>file.click();
+ d.ondragover=e=>{e.preventDefault();d.classList.add('drag')};
+ d.ondragleave=e=>{if(!d.contains(e.relatedTarget))d.classList.remove('drag')};
+ d.receive=f=>{d.classList.remove('drag');load(f,true,true)};
  q('button').onclick=()=>d.close();
  d.onclose=()=>{token++;d.remove()};
  function reset(){
@@ -266,10 +328,11 @@ function insertionDialog(){
   status.textContent=rows.length+' × '+cols+' · '+L('Vista previa de las primeras filas · líneas y textos editables','First rows · editable lines and text');
   anchor.hidden=false;apply.disabled=false;
  }
- async function load(f,initial){
+ async function load(f,initial,auto=false){
   const id=reset(),ext=f.name.split('.').pop().toLowerCase();
   try{
    if(initial){
+    current=f;label.textContent=f.name;
     sheet.hidden=sep.hidden=category.hidden=true;
     sheet.replaceChildren();
    }
@@ -280,24 +343,32 @@ function insertionDialog(){
      if(!names.length)throw Error('XLSX · 0 sheets');
      names.forEach(n=>sheet.add(new Option(n.label,n.path)));sheet.hidden=false;
     }
-    const data=await CORE.readSheet(f,{sheet:sheet.value});if(id===token)show(data);
+    for(const option of auto?sheet.options:[sheet.selectedOptions[0]]){
+     sheet.value=option.value;
+     try{
+      const data=await CORE.readSheet(f,{sheet:option.value});
+      if(id!==token)return;
+      show(data);break;
+     }catch(e){if(id!==token)return;if(!auto||!/^No readable cells/.test(e.message)||option.index===sheet.length-1)throw e}
+    }
    }else if(['txt','csv','tsv'].includes(ext)){
     if(f.size>2000000)throw Error('Max. 2 MB');
     const raw=await f.text();if(id!==token)return;
     if(initial)sep.value=ext==='tsv'?'tab':ext==='txt'&&!/[;\t|]/.test(raw)?'lines':ext==='txt'&&raw.includes('|')?'|':'auto';
     sep.hidden=false;show(readDelimited(raw,sep.value));
    }else{
-    if(!/^(ifc|step|stp|iges|igs|brep|brp|3ds|obj|stl|off|ply|glb|gltf|dae|fbx)$/.test(ext))throw Error(L('Usá XLSX, CSV, TXT o IFC','Use XLSX, CSV, TXT or IFC'));
+    if(!modelFile.test(f.name))throw Error(L('Usá XLSX, CSV, TXT o IFC','Use XLSX, CSV, TXT or IFC'));
     if(f.size>18000000)throw Error('Max. 18 MB');
-    category.hidden=ext!=='ifc';category.value='';model=f;
+    category.hidden=!/^ifc(zip)?$/.test(ext);category.value='';model=f;
     status.textContent=L('Agregar al modelo 3D actual · coordenadas de origen','Add to current 3D model · source coordinates');apply.disabled=false;
    }
+   if(auto&&id===token&&rows&&d.open)apply.click();
   }catch(e){if(id===token)status.textContent=e.message}
  }
  file.onchange=()=>{if(file.files[0])load(file.files[0],true)};
- sep.onchange=sheet.onchange=()=>load(file.files[0],false);
+ sep.onchange=sheet.onchange=()=>load(current,false);
  q('#inventory').onclick=()=>{
-  reset();file.value='';sep.hidden=sheet.hidden=category.hidden=true;
+  reset();label.textContent=hint;file.value='';sep.hidden=sheet.hidden=category.hidden=true;
   try{
    const items=window.BlacklineCAD3D?.inventoryRows?.();
    if(!items?.length)throw Error(L('Modelo 3D vacío','Empty 3D model'));
@@ -307,24 +378,18 @@ function insertionDialog(){
  apply.onclick=async()=>{
   try{
    if(model){
-    apply.disabled=true;const id=token;
-    window.BlacklineCAD3DLoad?.();
-    for(let i=0;i<200&&!window.BlacklineCAD3D&&id===token;i++)await new Promise(done=>setTimeout(done,50));
-    if(id!==token)return;
-    if(!window.BlacklineCAD3D?.insertModel)throw Error(L('Recargá el editor 3D','Reload the 3D editor'));
-    const job=window.BlacklineCAD3D.insertModel(model,category.value);
-    d.close();await job;return;
+    d.close();return insertModels([model],category.value);
    }
    if(!rows||![x.valueAsNumber,y.valueAsNumber].every(Number.isFinite))throw Error('X / Y');
    if(S().layers.find(l=>l.id===S().layerId)?.locked)throw Error(L('Capa bloqueada','Locked layer'));
    commit(gridTable(P(x.valueAsNumber,y.valueAsNumber),rows),'TABLEIN');d.close();
   }catch(e){if(d.open){status.textContent=e.message;apply.disabled=false}else window.alert(e.message)}
  };
- d.showModal();
+ d.showModal();if(dropped)d.receive(dropped);
 }
-reg(['TABLEIN','IMPORTARTABLA','INSERTARBIM','BIMIN'],insertionDialog);
+reg(['TABLEIN','IMPORTARTABLA','INSERTARBIM','BIMIN'],()=>insertionDialog());
 Object.assign(EXT.commands,C);
 if(!Object.prototype.hasOwnProperty.call(EXT.commands,'TABLESTYLE'))EXT.commands.TABLESTYLE=tableStyleCommand;
 if(!Object.prototype.hasOwnProperty.call(EXT.commands,'ESTILOTABLA'))EXT.commands.ESTILOTABLA=tableStyleCommand;
-window.CAD2D_TABLES=Object.freeze({noteInternalCopy,gridTable,parseTSV,parseHTMLTable,scheduleRows,addSchedule,hasLiveSchedule:()=>S().entities.some(e=>e.schedule3d?.key==='openings3d'),MARK,commands:Object.keys(C)});
+window.CAD2D_TABLES=Object.freeze({dropFiles,noteInternalCopy,gridTable,parseTSV,parseHTMLTable,scheduleRows,addSchedule,hasLiveSchedule:()=>S().entities.some(e=>e.schedule3d?.key==='openings3d'),MARK,commands:Object.keys(C)});
 })();

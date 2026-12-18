@@ -61,4 +61,38 @@ t.locator('#apply').click()
 t.wait_for_function('BlacklineCAD3D.inventoryRows().length===3')
 print(t.evaluate('BlacklineCAD3D.inventoryRows()'))
 assert len(t.evaluate('BlacklineCAD3D.inventoryRows()'))==3
+import base64,zipfile
+def drop(target,paths):
+ files=[[p.name,base64.b64encode(p.read_bytes()).decode()] for p in paths]
+ t.evaluate("""([target,files])=>{
+ const dt=new DataTransfer();
+ for(const [name,data] of files)dt.items.add(new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],name));
+ const el=target?document.querySelector(target):CAD2D_CORE.canvas;
+ const r=el.getBoundingClientRect();
+ for(const type of ['dragenter','dragover','drop'])el.dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true,clientX:r.left+100,clientY:r.top+80,dataTransfer:dt}));
+ }""",[target,files])
+t.evaluate('BlacklineCAD3D.close()')
+t.evaluate('CAD2D_CORE.command("TABLEIN")')
+panel=t.locator('#cadInsertData')
+assert panel.bounding_box()['width']<=356
+count=t.evaluate('CAD2D_CORE.state.entities.length')
+drop('#pick',[book])
+t.wait_for_function('!document.querySelector("#cadInsertData")')
+assert t.evaluate('CAD2D_CORE.state.entities.length')==count+10
+drop(None,[book])
+t.wait_for_function('!document.querySelector("#cadInsertData")')
+assert t.evaluate('CAD2D_CORE.state.entities.length')==count+20
+ifc=Path('tests/tablein.ifc')
+compressed=Path(tmp.name)/'sample.ifczip'
+with zipfile.ZipFile(compressed,'w',compression=zipfile.ZIP_DEFLATED) as z:z.write(ifc,'sample.ifc')
+drop(None,[compressed])
+t.wait_for_function('BlacklineCAD3D.inventoryRows().length===5')
+drop('#cad3dLab .view',[ifc,compressed])
+t.wait_for_function('BlacklineCAD3D.inventoryRows().length===9')
+t.evaluate('BlacklineCAD3D.close()')
+t.evaluate('CAD2D_CORE.command("TABLEIN")')
+drop('#pick',[ifc])
+t.wait_for_function('BlacklineCAD3D.inventoryRows().length===11')
+assert not panel.count()
+print('PASS file drops · 2D, 3D, dialog, multiple IFC and IFCZIP')
 b.close()

@@ -3406,11 +3406,11 @@ function cad3dParseGLTFDocument(json,buffers,name){
  cad3dImportTriangles(objects[0].vertices,objects[0].faces,name);
 }
 /* STEP / IGES / BREP are triangulated locally by a dedicated, on-demand WASM worker. */
-async function cad3dImportOCCT(file,ext){
+async function cad3dImportOCCT(file,ext,direct){
  var format=['step','stp'].includes(ext)?'step':['iges','igs'].includes(ext)?'iges':'brep';
  var scale=1;
  if(format==='brep'){
-  var unit=window.prompt('Unidades del archivo BREP (mm, cm, m, in, ft). BREP no define unidades.','mm');
+  var unit=direct?'mm':window.prompt('Unidades del archivo BREP (mm, cm, m, in, ft). BREP no define unidades.','mm');
   if(unit===null){text('Importación BREP cancelada');return;}
   scale={mm:.001,cm:.01,m:1,in:.0254,ft:.3048}[unit.trim().toLowerCase()];
   if(!scale)throw Error('Unidad BREP no admitida');
@@ -3560,7 +3560,7 @@ function cad3dImportIFC(source){
  });
  cad3dHistoryStart();const added=planned.map(p=>Object.assign(newRecord('imported3d'),p));records.push(...added);selected=added.map(r=>r.id);redraw();renderProps();text('IFC4 · '+added.length+' objects · compatible tessellation subset; not parametric');
 }
-async function cad3dImportMeshFile(file,category){
+async function cad3dImportMeshFile(file,category,direct){
  var name=file.name,ext=name.split('.').pop().toLowerCase();
  if(file.size>18000000)throw Error('Archivo mayor a 18 MB');
  if(ext==='max')throw Error('MAX es un formato de escena propietario. Exportá desde la aplicación de origen a 3DS, OBJ o GLB. MAX y 3DS son formatos distintos.');
@@ -3571,14 +3571,14 @@ async function cad3dImportMeshFile(file,category){
   return cad3dImportIFCWeb(buf,name,category);
  }
  if(ext==='rvt')throw Error('RVT: native import not supported. Export STEP, OBJ or GLB for geometry only.');
- if(['step','stp','iges','igs','brep','brp'].includes(ext))return cad3dImportOCCT(file,ext);
+ if(['step','stp','iges','igs','brep','brp'].includes(ext))return cad3dImportOCCT(file,ext,direct);
  if(ext==='obj')return cad3dImportOBJ(await file.text(),name);
  if(ext==='3ds')return cad3dParse3DS(await file.arrayBuffer(),name);
  if(ext==='dae')return cad3dParseDAE(await file.text(),name);
  if(ext==='dxf')return cad3dParseDXF3D(await file.text(),name);
  if(ext==='fbx')return cad3dParseFBX(await file.arrayBuffer(),name);
  if(ext==='stl'){
-  var unit=window.prompt('STL source units / Unidades del archivo STL: mm, cm, m, in, ft','mm');
+  var unit=direct?'mm':window.prompt('STL source units / Unidades del archivo STL: mm, cm, m, in, ft','mm');
   if(unit===null){text('STL import cancelled');return;}
   return cad3dParseSTL(await file.arrayBuffer(),name,(unit.trim().toLowerCase()||'mm'));
  }
@@ -14821,10 +14821,10 @@ async function cad3dInsertLibraryBlock(payload,ev){
 }
 window.BlacklineCAD3D=Object.freeze({open:open,close:close,
  inventoryRows:()=>cad3dBimInventory('rows').map(({id,name,class:cls,level,width,depth,height,material})=>[id,name,cls,level,width,depth,height,material]),
- insertModel:async function(file,category){
+ insertModel:async function(file,category,direct=false){
   if(!root||root.hidden)await open();
   if(root.hidden)return;
-  return cad3dImportMeshFile(file,category);
+  return cad3dImportMeshFile(file,category,direct);
  },
  insertLibraryBlock:cad3dInsertLibraryBlock,openProjectFile:async function(file){if(!root||root.hidden)await open();return readJSON({target:{files:[file],value:''}});},viewFrom2D:cad3dViewFrom2D,refreshSections:function(){return cad3dSectionsRefresh(false);},get enabled(){return !!root&&!root.hidden;},get experimental(){return true;}});
 /* Only install a launcher. Three.js is not requested until the explicit user click. */

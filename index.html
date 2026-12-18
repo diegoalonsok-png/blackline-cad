@@ -9195,8 +9195,8 @@ async function cadUnzip(buf){
  if(eocd<0)throw Error('Not a valid .xlsx file');const n=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);const files={},dec=new TextDecoder();
  for(let k=0;k<n;k++){const method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),nl=dv.getUint16(off+28,true),el=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),lo=dv.getUint32(off+42,true);const name=dec.decode(u8.subarray(off+46,off+46+nl));
   files[name]={method,csize,lo};off+=46+nl+el+cl}
- const read=async name=>{const f=files[name];if(!f)return null;const ln=dv.getUint16(f.lo+26,true),le=dv.getUint16(f.lo+28,true),data=u8.subarray(f.lo+30+ln+le,f.lo+30+ln+le+f.csize);
-  if(f.method===0)return dec.decode(data);if(f.method!==8)throw Error('Unsupported compression in .xlsx');
+ const read=async (name,binary=false)=>{const f=files[name];if(!f)return null;const ln=dv.getUint16(f.lo+26,true),le=dv.getUint16(f.lo+28,true),data=u8.subarray(f.lo+30+ln+le,f.lo+30+ln+le+f.csize);
+  if(f.method===0)return binary?data:dec.decode(data);if(f.method!==8)throw Error('Unsupported compression in .xlsx');
   const reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
   const chunks=[];let bytes=0;
   while(true){
@@ -9204,7 +9204,7 @@ async function cadUnzip(buf){
    if((bytes+=value.length)>32*1024*1024){await reader.cancel();throw Error('ZIP entry exceeds 32 MB')}
    chunks.push(value);
   }
-  return new Blob(chunks).text()};
+  return binary?new Blob(chunks):new Blob(chunks).text()};
  return {names:Object.keys(files),read};
 }
 async function cadReadXlsx(file,options={}){
@@ -9396,6 +9396,9 @@ let dragDepth=0;document.addEventListener('dragenter',ev=>{if([...ev.dataTransfe
  ev.preventDefault();dragDepth=0;
  const f=ev.dataTransfer.files[0],rect=canvas.getBoundingClientRect();
  const inCanvas=ev.clientX>=rect.left&&ev.clientX<=rect.right&&ev.clientY>=rect.top&&ev.clientY<=rect.bottom;
+ const files=Array.from(ev.dataTransfer.files),in3D=window.BlacklineCAD3D?.enabled;
+ if(window.CAD2D_TABLES?.dropFiles?.(files,inCanvas&&!in3D?world(P(ev.clientX-rect.left,ev.clientY-rect.top)):null))return;
+ if(in3D&&/\.(txt|csv|tsv|xlsx)$/i.test(f.name))return toast('2D · TABLEIN');
  if(inCanvas&&/\.(docx|doc|txt|csv|tsv|xlsx|xls|png|jpe?g|webp|gif|bmp)$/i.test(f.name)){
   return cadImportFile(f,world(P(ev.clientX-rect.left,ev.clientY-rect.top)));
  }
@@ -13683,6 +13686,12 @@ function cad2dDrawExtensions(){
  }
 }
 window.CAD2D_CORE=Object.freeze({
+ async unpackIfc(file){
+  if(file.size>18000000)throw Error('IFCZIP · max 18 MB');
+  const archive=await cadUnzip(await file.arrayBuffer()),names=archive.names.filter(n=>/\.ifc$/i.test(n));
+  if(names.length!==1)throw Error('IFCZIP · 1 IFC per archive');
+  return new File([await archive.read(names[0],true)],names[0].split('/').pop());
+ },
  readSheet:cadReadXlsx,get state(){return state},get canvas(){return canvas},zoomShortcut:cadZoomShortcut,get ctx(){return ctx},U,
  perfFrames:()=>cadPerfFrames.slice(),
  plotOptions:()=>plotOptions(),
@@ -14147,7 +14156,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="cad-comandos-plus.js?v=20261215-revcloud-divide"></script>
 <script src="cad-comandos-extra.js?v=20261215-spell-review-v1"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
-<script src="cad-tablas.js?v=20261217-insert-bim1"></script>
+<script src="cad-tablas.js?v=20261217-drop2"></script>
 <script src="cad-bim.js?v=20261205-mep-code-integrity"></script>
 <script src="cad-aberturas.js?v=20261212-studio-openings"></script>
 <script src="assets/cad-calco-ia.js?v=20261127-calcoia1"></script>
@@ -14159,7 +14168,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261217-insert-bim1'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261217-drop2'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
