@@ -1112,6 +1112,10 @@
       "source": "Unidades del modelo conservando el tamaño físico.",
       "en": "Model units while preserving physical size."
     },
+    "VIEW": {
+      "source": "Vistas con nombre: guarda el encuadre actual y vuelve a él con un clic.",
+      "en": "Named views: saves the current framing and returns to it with one click."
+    },
     "VP50": {
       "source": "Fija la escala de la ventana gráfica en 1:50, 1:20 o 1:100.",
       "en": "Sets viewport scale to 1:50, 1:20 or 1:100."

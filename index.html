@@ -8154,6 +8154,21 @@ function pasteCadObjects(at){
 function cadCopyBase(){if(!state.selected.length)return toast('COPYBASE: seleccioná objetos primero');cadPickPointOnce('COPYBASE · indicá el punto base',p=>copySelectedCadObjects(p));}
 function cadPasteOrig(){cadReadSharedClipboard();if(!cadClipboard.length)return toast('PASTEORIG: no hay objetos copiados');const o=cadClipboardInfo?.origin;if(!o)return toast('PASTEORIG: copiá de nuevo los objetos');pasteCadObjects(P(o.x,o.y));}
 function cadPastePick(){cadReadSharedClipboard();if(!cadClipboard.length)return toast('PASTECLIP: no copied drawing objects');cadPickPointOnce('PASTECLIP · indicá el punto de inserción',p=>pasteCadObjects(p));}
+/* VIEW (V): vistas con nombre del dibujo; guardan el encuadre actual y vuelven a él. */
+function cadNamedViewsKey(){return 'cad2d-views-v1:'+String(state.file||'dibujo')}
+function cadNamedViewsRead(){try{const v=JSON.parse(localStorage.getItem(cadNamedViewsKey())||'{}');return v&&typeof v==='object'?v:{}}catch(e){return {}}}
+function cadNamedViews(){
+ const es=cad2dAliasLanguage==='es';document.getElementById('cadNamedViews')?.remove();
+ const d=document.createElement('dialog');d.id='cadNamedViews';d.style.cssText='width:min(380px,92vw);padding:14px;background:#1b2229;color:#eef4f8;border:1px solid #6f8190;border-radius:9px';
+ const paint=()=>{const v=cadNamedViewsRead(),names=Object.keys(v);
+  d.innerHTML='<b>VIEW · '+(es?'Vistas con nombre':'Named views')+'</b><div data-list style="margin:10px 0;display:grid;gap:6px"></div><div style="display:flex;gap:6px"><input data-name placeholder="'+(es?'Nombre de la vista':'View name')+'" style="flex:1;background:#10171d;color:#fff;border:1px solid #5d7180;border-radius:5px;padding:6px"><button data-new>'+(es?'Guardar actual':'Save current')+'</button></div><p style="text-align:right;margin:10px 0 0"><button data-close>'+(es?'Cerrar':'Close')+'</button></p>';
+  const list=d.querySelector('[data-list]');if(!names.length)list.textContent=es?'Todavía no hay vistas guardadas.':'No saved views yet.';
+  for(const n of names){const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;align-items:center';const go=document.createElement('button');go.textContent=n;go.style.flex='1';go.onclick=()=>{const w=v[n];if(w&&[w.scale,w.ox,w.oy].every(Number.isFinite)){Object.assign(state.view,{scale:w.scale,ox:w.ox,oy:w.oy});schedule();toast('VIEW · '+n);d.close()}};const del=document.createElement('button');del.textContent='✕';del.title=es?'Borrar vista':'Delete view';del.onclick=()=>{delete v[n];try{localStorage.setItem(cadNamedViewsKey(),JSON.stringify(v))}catch(e){}paint()};row.append(go,del);list.append(row)}
+  d.querySelector('[data-new]').onclick=()=>{const n=d.querySelector('[data-name]').value.trim().slice(0,60);if(!n)return;const all=cadNamedViewsRead();all[n]={scale:state.view.scale,ox:state.view.ox,oy:state.view.oy};try{localStorage.setItem(cadNamedViewsKey(),JSON.stringify(all));toast('VIEW · '+(es?'guardada: ':'saved: ')+n)}catch(e){toast('VIEW: '+(es?'no se pudo guardar':'could not save'))}paint()};
+  d.querySelector('[data-close]').onclick=()=>d.close();
+ };
+ paint();d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+}
 /* SOLID (SO): relleno 2D macizo de 3 o 4 puntos; Enter tras el tercero cierra un triángulo. */
 function cadSolid2D(){
  const es=cad2dAliasLanguage==='es',pts=[];
@@ -8626,6 +8641,7 @@ function cadDispatchNamed(value){
  if(cmd==='PEGAR'||cmd==='PEGARCLIP')return pasteCadObjects();
  if(cmd==='PASTECLIP')return cadPastePick();
  if(cmd==='PASTEORIG'||cmd==='PEGARORIGEN')return cadPasteOrig();
+ if(cmd==='VIEW'||cmd==='V'||cmd==='VISTAS'||cmd==='VISTASNOMBRE')return cadNamedViews();
  if(cmd==='SOLID'||cmd==='SO'||cmd==='SOLIDO2D')return cadSolid2D();
  if(cmd==='PASTEBLOCK'||cmd==='PEGARCOMOBLOQUE'||cmd==='PEGARBLOQUE')return cadPasteBlock();
  {const w=String(value||'').trim().split(/\s+/),h=cad2dNormalizeCommand(w[0]);if(h==='DIMBREAK'||h==='CORTECOTA'||h==='CORTARCOTA')return cadDimBreak(value);
