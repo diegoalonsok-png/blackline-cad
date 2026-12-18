@@ -788,9 +788,9 @@ const bimRows2=[
 const bimRows3=[
  ['wall','Muro 3D','3D wall','WALL'],['slab','Losa 3D','3D slab','SLAB'],['slab','Piso','Floor','FLOOR'],['door','Puerta','Door','DOOR'],['window','Ventana','Window','WINDOW'],['opening','Vano paramétrico','Parametric opening','OPENING'],['stair','Escalera 3D','3D stair','STAIR'],['railing','Baranda / pasamanos 3D','3D railing / handrail','RAILING'],['opening','Perforar muro con caja','Cut wall with box','WALLCUT'],['opening','Perforar losa','Cut slab','SLABCUT'],
 
- ['column','Columna','Column','BIMCOLUMN'],['beam','Viga','Beam','BIMBEAM'],['footing','Fundación','Footing','BIMFOOTING'],['levels','Nivel','Level','BIMLEVEL'],
+ ['column','Columna','Column','BIMCOLUMN'],['beam','Viga','Beam','BIMBEAM'],['column','Columna de perfil','Profile column','COLUMNAPERFIL'],['beam','Viga de perfil','Profile beam','VIGAPERFIL'],['footing','Fundación','Footing','BIMFOOTING'],['levels','Nivel','Level','BIMLEVEL'],
  ['levels','Gestionar niveles','Manage levels','BIMLEVELS'],['wall','Muro BIM','BIM wall','BIMWALL'],['building','BIM desde planta','BIM from plan','BIMFROM2D'],['properties','Seleccionar clase','Select class','BIMSELECTCLASS'],['levels','Seleccionar nivel','Select level','BIMSELECTLEVEL'],
- ['table','Cómputo','Quantities','BIMQTO'],['table','Planilla BIM','BIM schedule','BIMSCHEDULE'],['door','Planilla aberturas','Opening schedule','DOORSCHEDULE'],
+ ['table','Cómputo','Quantities','BIMQTO'],['table','Planilla BIM','BIM schedule','BIMSCHEDULE'],['door','Planilla aberturas','Opening schedule','DOORSCHEDULE'],['table','Planilla de estructura','Structural schedule','STRUCTSCHEDULE'],
  ['audit','Interferencias','Interference','INTERFERE'],['check','Comprobar sólido','Check solid','CHECK3D'],['section','Plano de corte','Section plane','SECTIONPLANE'],['section','Generar corte','Section cut','SECTIONCUT'],['section','Mostrar corte','Section display','SECTIONDISPLAY'],['section','Corte 2D','2D section','SECTION2D'],['file','Corte a lámina','Section to layout','SECTIONTOLAYOUT'],['section','Actualizar cortes','Update sections','UPDATESECTIONS'],
  ['file','Exportar IFC','Export IFC','IFCOUT'],['file','Exportar malla IFC','Export IFC mesh','IFCMESH'],['file','Exportar CSV','Export CSV','BIMCSV'],['file','Exportar JSON','Export JSON','BIMJSON']
 ];

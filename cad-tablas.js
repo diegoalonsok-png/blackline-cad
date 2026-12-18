@@ -216,6 +216,22 @@ function addSchedule(p){
  return {count:items.length,replaced:prev.length>0};
 }
 
+/* Planilla genérica del modelo 3D (estructura, etc.): filas ya armadas, se reemplaza en su lugar por clave. */
+function addGridSchedule(p){
+ const key=String(p?.key||'').replace(/[^a-z0-9-]/gi,'').slice(0,30);if(!key)return {count:0};
+ const rows=(Array.isArray(p?.rows)?p.rows:[]).slice(0,2000).map(r=>(Array.isArray(r)?r:[]).slice(0,16).map(c=>String(c??'').slice(0,80)));
+ if(rows.length<2)return {count:0};
+ const k=1000/CORE.U[S().unit],h=.18*k,prev=S().entities.filter(e=>e.schedule3d?.key===key);
+ let origin=placeBeside();
+ if(prev.length){const t=prev.find(e=>e.schedule3d.title&&e.p),o=prev[0].schedule3d.origin;origin=P(o.x,o.y);
+  if(t)origin=P(o.x+t.p.x-(o.x+t.schedule3d.anchor[0]),o.y+t.p.y-(o.y+t.schedule3d.anchor[1]));}
+ const out=gridTable(origin,rows,{title:String(p.title||'PLANILLA').slice(0,80),layer:tableLayer(),h});
+ for(const e of out)e.schedule3d={key,origin:{x:origin.x,y:origin.y}};
+ if(out[0]?.type==='text'){out[0].schedule3d.title=true;out[0].schedule3d.anchor=[out[0].p.x-origin.x,out[0].p.y-origin.y]}
+ commit(out,String(p.title||'PLANILLA').slice(0,60)+(prev.length?' (actualizada)':''),new Set(prev.map(e=>e.id)));
+ if(!prev.length)CORE.zoomExtents?.();
+ return {count:rows.length-1,replaced:prev.length>0};
+}
 /* ---------- Órdenes ---------- */
 const C={};const reg=(n,f)=>{for(const k of n)C[k]=f};
 reg(['PLANILLAABERTURAS','TABLAABERTURAS','PLANILLAPUERTAS','DOORSCHEDULE','WINDOWSCHEDULE','OPENINGSCHEDULE','TABLAPUERTAS'],schedule2D);
@@ -446,5 +462,5 @@ reg(['TABLEIN','IMPORTARTABLA','INSERTARBIM','BIMIN'],()=>insertionDialog());
 Object.assign(EXT.commands,C);
 if(!Object.prototype.hasOwnProperty.call(EXT.commands,'TABLESTYLE'))EXT.commands.TABLESTYLE=tableStyleCommand;
 if(!Object.prototype.hasOwnProperty.call(EXT.commands,'ESTILOTABLA'))EXT.commands.ESTILOTABLA=tableStyleCommand;
-window.CAD2D_TABLES=Object.freeze({dropFiles,noteInternalCopy,gridTable,parseTSV,parseHTMLTable,scheduleRows,addSchedule,hasLiveSchedule:()=>S().entities.some(e=>e.schedule3d?.key==='openings3d'),MARK,commands:Object.keys(C)});
+window.CAD2D_TABLES=Object.freeze({dropFiles,noteInternalCopy,gridTable,parseTSV,parseHTMLTable,scheduleRows,addSchedule,addGridSchedule,hasLiveSchedule:()=>S().entities.some(e=>e.schedule3d?.key==='openings3d'),MARK,commands:Object.keys(C)});
 })();

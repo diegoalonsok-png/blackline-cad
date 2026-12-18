@@ -14335,6 +14335,7 @@ window.BlacklineCAD3DBridge=Object.freeze({
  listSections:()=>cadSection3DList(),
  hasLiveSchedule:()=>!!window.CAD2D_TABLES?.hasLiveSchedule?.(),
  addSchedule:p=>window.CAD2D_TABLES?.addSchedule(p)||{count:0},
+ addGridSchedule:p=>window.CAD2D_TABLES?.addGridSchedule?.(p)||{count:0},
  snapshot:()=>({unit:state.unit,layers:clone(state.layers),entities:clone(flattenCADEntities(state.entities))}),
  convertDWG: file=>convertDWGAutomatically(file,{textOnly:true}),
  decodeDXF: async file=>cadDxfDecode(await file.arrayBuffer()),
@@ -14395,7 +14396,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 })();
 })();
 </script>
-<script src="workspace-upgrade.js?v=20261218-darkpalette"></script>
+<script src="workspace-upgrade.js?v=20261218-estructura"></script>
 <script src="blackline-modern.js?v=20261218-manuales"></script><script src="cad-manuals-export.js?v=20261218-1"></script>
 <script defer src="assets/dxf-block-collection.js?v=20261120-1850"></script>
 <script defer src="assets/dxf-featured-blocks.js?v=20261120-1850"></script>
@@ -14431,7 +14432,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="cad-comandos-plus.js?v=20261215-revcloud-divide"></script>
 <script src="cad-comandos-extra.js?v=20261215-spell-review-v1"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
-<script src="cad-tablas.js?v=20261218-carpinterias"></script>
+<script src="cad-tablas.js?v=20261218-estructura"></script>
 <script src="cad-bim.js?v=20261218-pro-bim"></script>
 <script src="cad-aberturas.js?v=20261212-studio-openings"></script>
 <script src="assets/cad-calco-ia.js?v=20261127-calcoia1"></script>
@@ -14443,7 +14444,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261218-perfiles'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261218-planilla-estructura'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
