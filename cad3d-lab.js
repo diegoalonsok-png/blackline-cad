@@ -2015,6 +2015,48 @@ function cad3dSaveStairPreset(r){
  }catch(e){text('No se pudo guardar el componente: '+String(e.message||e));}
 }
 cad3dRestoreSavedStairs();
+/* Galería BIM ampliada (18 dic 2026): carpinterías generadas por combinación de apertura × terminación × color.
+   La geometría sale del mismo generador paramétrico (el id indica apertura, hojas, terminación y paños), así
+   cada modelo se ve, se mueve y se exporta igual que los de la galería original. */
+(function cad3dExtendOpeningCatalog(){
+ if(typeof ARCH_STYLES==='undefined'||!ARCH_STYLES.door||ARCH_STYLES.door.some(st=>/^bl-carp3-/.test(st.id)))return;
+ // el nombre sale entero en el idioma de la interfaz (el traductor automático no lo mezcla)
+ const push=(kind,o)=>{const {es,en}=o;delete o.es;delete o.en;Object.defineProperty(o,'name',{enumerable:true,get(){try{return window.BlacklineUILanguage?.getLanguage?.()==='en'?en:es}catch(e){return es}}});ARCH_STYLES[kind].push(o);};
+ const FIN=[['white','blanco','white'],['oak','roble','oak'],['walnut','nogal','walnut'],['teak','teca','teak'],['black','negro','black'],['bronze','bronce','bronze']];
+ const DOOR_OPS=[
+  ['swing','Abrir 1 hoja','Single swing',.90,2.10,'abrir'],['double','Abrir 2 hojas','Double swing',1.60,2.10,'abrir'],
+  ['sliding','Corrediza 1 hoja','Single sliding',.90,2.10,'corrediza'],['double-sliding','Corrediza 2 hojas','Double sliding',1.80,2.10,'corrediza'],
+  ['four-sliding','Corrediza 4 hojas','Four-panel sliding',3.20,2.20,'corrediza'],['pocket','Embutida','Pocket',.90,2.10,'corrediza'],
+  ['double-pocket','Embutida doble','Double pocket',1.60,2.10,'corrediza'],['double-fold','Plegadiza 2 hojas','Bifold 2 leaves',1.20,2.10,'plegadiza'],
+  ['triple-fold','Plegadiza 3 hojas','Bifold 3 leaves',2.10,2.10,'plegadiza'],['four-fold','Plegadiza 4 hojas','Bifold 4 leaves',2.40,2.10,'plegadiza'],
+  ['pivot','Pivotante','Pivot',1.20,2.40,'pivotante'],['vaiven','Vaivén','Double-acting',.90,2.10,'vaiven'],['double-vaiven','Vaivén 2 hojas','Double-acting pair',1.60,2.10,'vaiven']];
+ const DOOR_PAT=[['plain','lisa','flush'],['panel','tableros','panels'],['shaker','shaker','shaker'],['fluted','ranurada','fluted'],['slat','listones','slatted'],['louver','celosía','louvered'],['glazed','vidriada','glazed'],['glazed-g2x4','vidriada con paños','divided glazing']];
+ for(const [op,es,en,w,h,fam] of DOOR_OPS)for(const [pt,pes,pen] of DOOR_PAT)for(const [f,fes,fen] of FIN){
+  if(pt==='louver'&&!['swing','double','double-fold','triple-fold','four-fold'].includes(op))continue;// celosía: puertas de placard y servicio
+  push('door',{id:'bl-carp3-'+op+'-'+f+'-'+pt,es:es+' · '+pes+' · '+fes+' · '+Math.round(w*100)+' cm',en:en+' · '+pen+' · '+fen+' · '+Math.round(w*100)+' cm',w,h,sill:0,family:fam});
+ }
+ const WIN_OPS=[
+  ['fixed','Paño fijo','Fixed',1.20,1.20,.90,'fija'],['casement','Batiente 1 hoja','Casement',.60,1.20,.90,'batiente'],['double-casement','Batiente 2 hojas','Double casement',1.20,1.20,.90,'batiente'],
+  ['triple-casement','Batiente 3 hojas','Triple casement',1.80,1.20,.90,'batiente'],['double-sliding','Corrediza 2 hojas','Double sliding',1.50,1.20,.90,'corrediza'],
+  ['four-sliding','Corrediza 4 hojas','Four-panel sliding',2.40,1.30,.85,'corrediza'],['awning','Proyectante','Awning',.80,.60,1.50,'proyectante'],
+  ['double-awning','Proyectante doble','Double awning',1.60,.60,1.50,'proyectante'],['hopper','Banderola','Hopper',.60,.40,1.80,'proyectante'],
+  ['tilt-turn','Oscilobatiente','Tilt and turn',.70,1.20,.90,'oscilobatiente'],['double-tilt-turn','Oscilobatiente 2 hojas','Double tilt and turn',1.40,1.30,.85,'oscilobatiente'],
+  ['pivot','Pivotante vertical','Vertical pivot',1.00,1.20,.90,'pivotante'],['pivot-h','Pivotante horizontal','Horizontal pivot',1.20,1.00,1.00,'pivotante']];
+ const WIN_PAT=[['plain','sin paños','clear'],['g2x2','4 paños','4 lights'],['g2x3','6 paños','6 lights'],['g3x3','9 paños','9 lights']];
+ for(const [op,es,en,w,h,sill,fam] of WIN_OPS)for(const [pt,pes,pen] of WIN_PAT)for(const [f,fes,fen] of FIN){
+  if(op==='hopper'&&pt!=='plain')continue;
+  push('window',{id:'bl-carp3-'+op+'-'+f+'-'+pt,es:es+' · '+pes+' · '+fes+' · '+Math.round(w*100)+'×'+Math.round(h*100),en:en+' · '+pen+' · '+fen+' · '+Math.round(w*100)+'×'+Math.round(h*100),w,h,sill,family:fam});
+ }
+})();
+/* Familia de un modelo de abertura para los filtros de la galería. */
+function cad3dOpeningFamily(kind,st){
+ if(st.family)return st.family;
+ const c=cad3DOpeningDefaults(kind,st.id),op=c.operation;
+ if(kind==='door')return op==='sliding'?'corrediza':op==='folding'?'plegadiza':op==='pivot'?'pivotante':op==='double-acting'?'vaiven':op==='sectional'?'porton':op==='fixed'?'fija':'abrir';
+ return op==='sliding'?'corrediza':['awning','hopper'].includes(op)?'proyectante':op==='tilt-turn'?'oscilobatiente':['pivot','pivot-horizontal'].includes(op)?'pivotante':op==='casement'?'batiente':'fija';
+}
+const CAD3D_OPENING_FAMILIES={door:[['abrir','De abrir','Swing'],['corrediza','Corredizas','Sliding'],['plegadiza','Plegadizas','Folding'],['pivotante','Pivotantes','Pivot'],['vaiven','Vaivén','Double-acting'],['porton','Portones','Garage']],
+ window:[['fija','Paños fijos','Fixed'],['batiente','Batientes','Casement'],['corrediza','Corredizas','Sliding'],['proyectante','Proyectantes','Awning / hopper'],['oscilobatiente','Oscilobatientes','Tilt and turn'],['pivotante','Pivotantes','Pivot']]};
 function archStyle(kind,id){
  return (ARCH_STYLES[kind]||[]).find(function(st){return st.id===id;})||(ARCH_STYLES[kind]||[])[0]||null;
 }
@@ -2093,7 +2135,7 @@ function cad3dCatalogPreview(kind,st){
   var f= /black/.test(st.id)?'#273139':/bronze/.test(st.id)?'#947555':'#e1e2df',scale=Math.min(130/st.w,84/st.h),rx=st.w*scale/2,ry=st.h*scale/2;
   return '<svg class="cad3dCatalogPreview" viewBox="0 0 160 108" role="img" aria-label="'+escapeHtml(st.name)+'"><ellipse cx="80" cy="54" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" stroke="#4e565a"/><ellipse cx="80" cy="54" rx="'+Math.max(1,rx-4)+'" ry="'+Math.max(1,ry-4)+'" fill="#7399ad" stroke="#c3d8df"/><path d="M'+(80-rx*.55)+' '+(54+ry*.2)+'l'+rx*.55+' '+(-ry*.7)+'" stroke="#dcebf0" stroke-width="2" opacity=".65"/></svg>';
  }
- if((kind==='door'||kind==='window')&&/^bl-carp(?:2)?-/.test(String(st.id))){
+ if((kind==='door'||kind==='window')&&/^bl-carp[23]?-/.test(String(st.id))){
   var parts=[],scale=Math.min(124/st.w,84/st.h),left=80-st.w*scale/2,top=10+(84-st.h*scale)/2;
   architectureParts({type:'wall',w:st.w+.4,d:.18,h:st.h+.4,openings:[{id:1,kind:kind,styleId:st.id,offset:0,w:st.w,h:st.h,sill:0}]},function(w,d,h,x,y,z,c,slope,id){if(id===1)parts.push({w:w,h:h,x:x,z:z,c:c,y:y});});
   // Draw glass before front trim, preserving panel relief and glazing bars in the miniature.
@@ -2255,13 +2297,56 @@ function renderArchPalette(){
  });
  const grid=palette.querySelector('.catalogItems'),hosted=['door','window'].includes(activeCategory),es=document.documentElement.lang==='es';
  grid.classList.toggle('cad3dHostedCatalog',hosted);
+ // Galería grande: miniaturas que se dibujan al aparecer en pantalla y filtros por familia (abrir, corredizas…).
+ const lazy=hosted&&ARCH_STYLES[activeCategory].length>60;
  grid.innerHTML=ARCH_STYLES[activeCategory].map(function(st){
-  return '<button type="button" class="btn" data-style="'+escapeHtml(st.id)+'" title="'+escapeHtml(st.name+(hosted?(es?' · Seleccionar y hacer clic en un muro':' · Select and click a wall'):''))+'">'+(hosted?cad3dHostedCatalogImage(activeCategory,st):cad3dCatalogPreview(activeCategory,st))+
+  return '<button type="button" class="btn" data-style="'+escapeHtml(st.id)+'" data-family="'+(hosted?cad3dOpeningFamily(activeCategory,st):'')+'" title="'+escapeHtml(st.name+(hosted?(es?' · Seleccionar y hacer clic en un muro':' · Select and click a wall'):''))+'">'+(lazy?'<span class="cad3dLazyThumb" style="display:block;height:54px"></span>':hosted?cad3dHostedCatalogImage(activeCategory,st):cad3dCatalogPreview(activeCategory,st))+
    '<span>'+escapeHtml(st.name)+'</span>'+(hosted?cad3dHostedCatalogMeta(activeCategory,st):'<small>'+escapeHtml(styleDimensions(activeCategory,st))+'</small>')+'</button>';
  }).join('');
+ if(lazy){
+  const kind=activeCategory,byId=new Map(ARCH_STYLES[kind].map(st=>[st.id,st]));
+  const fill=card=>{const ph=card.querySelector('.cad3dLazyThumb'),st=byId.get(card.dataset.style);if(ph&&st){try{ph.outerHTML=cad3dHostedCatalogImage(kind,st);}catch(_e){ph.remove();}}};
+  if(typeof IntersectionObserver==='function'){const io=new IntersectionObserver(es2=>{for(const e of es2)if(e.isIntersecting){io.unobserve(e.target);fill(e.target);}},{root:grid,rootMargin:'200px'});for(const c of grid.children)io.observe(c);grid.cad3dLazyIO?.disconnect?.();grid.cad3dLazyIO=io;}
+  else for(const c of grid.children)fill(c);
+ }
+ let chips=palette.querySelector('.cad3dFamilyChips');
+ if(!chips){chips=document.createElement('div');chips.className='cad3dFamilyChips';chips.style.cssText='display:flex;flex-wrap:wrap;gap:3px;margin:3px 0;flex:none';grid.parentNode.insertBefore(chips,grid);}
+ const fams=hosted?CAD3D_OPENING_FAMILIES[activeCategory]||[]:[];
+ chips.hidden=!fams.length;chips.style.display=fams.length?'flex':'none';
+ const famState=cad3dGalleryFamily[activeCategory]||'';
+ chips.innerHTML=fams.length?['<button type="button" class="btn" style="padding:1px 6px;min-height:20px;font-size:10.5px" data-family-chip="" aria-pressed="'+(!famState)+'">'+(es?'Todas':'All')+' ('+ARCH_STYLES[activeCategory].length+')</button>'].concat(fams.map(([k,fes,fen])=>{const n=ARCH_STYLES[activeCategory].filter(st=>cad3dOpeningFamily(activeCategory,st)===k).length;return n?'<button type="button" class="btn" style="padding:1px 6px;min-height:20px;font-size:10.5px" data-family-chip="'+k+'" aria-pressed="'+(famState===k)+'">'+escapeHtml(es?fes:fen)+' ('+n+')</button>':'';})).join(''):'';
  const search=palette.querySelector('[data-arch-search]'),hint=palette.querySelector('[data-arch-hint]');
- if(hint)hint.textContent=hosted?(es?'Elegí una imagen y hacé clic en un muro 3D. El vano se genera automáticamente.':'Select an image and click a 3D wall. The opening is generated automatically.'):(es?'Elegí un estilo para insertar.':'Select a style to insert.');
- if(search){search.value='';search.oninput=()=>{const q=search.value.trim().toLowerCase();for(const card of grid.children)card.hidden=!((card.textContent+' '+card.dataset.style).toLowerCase().includes(q));};}
+ const repl=hosted?cad3dReplaceTarget(activeCategory):null;
+ if(hint)hint.textContent=repl?(es?'Reemplazar: elegí el modelo nuevo para '+repl.label+'. Mantiene la posición en el muro.':'Replace: pick the new model for '+repl.label+'. Keeps its position in the wall.'):hosted?(es?'Elegí una imagen y hacé clic en un muro 3D. El vano se genera automáticamente.':'Select an image and click a 3D wall. The opening is generated automatically.'):(es?'Elegí un estilo para insertar.':'Select a style to insert.');
+ let allBox=palette.querySelector('[data-replace-all-wrap]');
+ if(repl){if(!allBox){allBox=document.createElement('label');allBox.dataset.replaceAllWrap='';allBox.style.cssText='display:flex;gap:6px;align-items:center;font-size:11px;margin:2px 0';allBox.innerHTML='<input type="checkbox" data-replace-all> <span></span>';grid.parentNode.insertBefore(allBox,grid);}
+  allBox.hidden=false;allBox.querySelector('span').textContent=es?'Cambiar también las otras '+repl.same+' con el mismo modelo':'Also change the other '+repl.same+' with the same model';allBox.querySelector('input').disabled=!repl.same;}
+ else if(allBox)allBox.hidden=true;
+ const apply=()=>{const q=(search?.value||'').trim().toLowerCase(),fam=cad3dGalleryFamily[activeCategory]||'';for(const card of grid.children)card.hidden=!((!fam||card.dataset.family===fam)&&(card.textContent+' '+card.dataset.style).toLowerCase().includes(q));};
+ chips.onclick=e=>{const b=e.target.closest('[data-family-chip]');if(!b)return;cad3dGalleryFamily[activeCategory]=b.dataset.familyChip;chips.querySelectorAll('[data-family-chip]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));apply();};
+ if(search){search.value='';search.oninput=apply;}
+ apply();
+}
+var cad3dGalleryFamily={};
+/* Abertura seleccionada que se puede reemplazar desde la galería (como cambiar el tipo en un programa BIM). */
+function cad3dReplaceTarget(kind){
+ if(selectedOpeningId==null||selected.length!==1)return null;
+ const r=records.find(v=>v.id===selected[0]),o=(r?.openings||[]).find(v=>v.id===selectedOpeningId);
+ if(!r||!o||o.kind!==kind||!editableRecord(r))return null;
+ const same=records.reduce((n,w)=>n+(w.openings||[]).filter(x=>x!==o&&x.kind===kind&&x.styleId===o.styleId).length,0);
+ const st=archStyle(kind,o.styleId);
+ return {r,o,label:(kind==='door'?'P':'V')+o.id+(st?' ('+st.name.split(' / ')[0]+')':''),same};
+}
+/* Cambia el modelo de una abertura conservando su lugar; el ancho y alto pasan al del modelo nuevo si entra. */
+function cad3dReplaceOpeningStyle(r,opening,styleId){
+ const style=(ARCH_STYLES[opening.kind]||[]).find(st=>st.id===styleId);if(!style)return false;
+ const candidate=Object.assign({},opening,{styleId:style.id,w:style.w});
+ if(r.type==='wall'){candidate.h=style.h;candidate.sill=Math.min(style.sill,Math.max(0,r.h-style.h));}else{candidate.w=style.w;candidate.d=style.d;}
+ const keep=Object.assign({},opening,{styleId:style.id});// si el tamaño nuevo no entra, conserva el tamaño actual
+ let next=openingFitsCADHost(r,candidate,opening.id)?candidate:openingFitsCADHost(r,keep,opening.id)?keep:null;
+ if(!next)return false;
+ if(opening.kind==='door'||opening.kind==='window')Object.assign(next,cad3DOpeningDefaults(opening.kind,style.id));
+ Object.assign(opening,next);return true;
 }
 function cad3dPaletteRemember(name,panel){
  if((name==='architecture'&&panel.classList.contains('cad3dArchDocked'))||
@@ -2564,6 +2649,16 @@ function clickArchPalette(e){
  if(category){activeCategory=category.dataset.archTool;renderArchPalette();return;}
  var card=e.target.closest('[data-style]');
  if(!card)return;
+ var repl=['door','window'].includes(activeCategory)?cad3dReplaceTarget(activeCategory):null;
+ if(repl){
+  var all=root.querySelector('.archPalette [data-replace-all]')?.checked,from=repl.o.styleId,n=0,fail=0;
+  cad3dHistoryStart();
+  var targets=[[repl.r,repl.o]];if(all)records.forEach(function(w){if(!editableRecord(w))return;(w.openings||[]).forEach(function(x){if(x!==repl.o&&x.kind===repl.o.kind&&x.styleId===from)targets.push([w,x]);});});
+  targets.forEach(function(t){if(cad3dReplaceOpeningStyle(t[0],t[1],card.dataset.style))n++;else fail++;});
+  cad3dHistoryCapture();redraw();renderProps();renderArchPalette();
+  text((n?(n===1?'Abertura reemplazada':n+' aberturas reemplazadas')+' · '+(archStyle(repl.o.kind,card.dataset.style)?.name||''):'')+(fail?' · '+fail+' no entran en su muro y quedaron como estaban':''));
+  return;
+ }
  action(activeCategory,card.dataset.style);
  if(placing===activeCategory){
   showArchPalette(false);
@@ -9411,6 +9506,8 @@ function addMesh(g,color,id,parent,x,y,z){
    Geometry is not baked into the record; resizing and opening motion regenerate it. */
 function cad3DGlazingPattern(opening,door){
  var id=String(opening.styleId||'').toLowerCase();
+ {const g=/^bl-carp3-.*-g(\d)x(\d)(?:-|$)/.exec(id);if(g)return {cols:+g[1],rows:+g[2]};}
+ if(/^bl-carp3-/.test(id))return null;
  if(/^bl-carp(?:2)?-/.test(id)&&/grid/.test(id))return {cols:/black/.test(id)?2:1,rows:/glazed/.test(id)?4:3};
  if(/^louver-/.test(id))return {cols:1,rows:/tall/.test(id)?16:8};
  if(/gothic|lancet|rose|arched-style|mediterranean/.test(id))return {cols:/twin/.test(id)?2:1,rows:2,pointed:true};
@@ -9426,7 +9523,7 @@ function cad3DGlazingPattern(opening,door){
 }
 function cad3DCarpentryFinish(id){
  id=String(id||'');
- if(!/^bl-carp(?:2)?-/.test(id))return null;
+ if(!/^bl-carp[23]?-/.test(id))return null;
  return /black/.test(id)?{frame:0x273139,leaf:0x354047}: /bronze/.test(id)?{frame:0x796047,leaf:0x947555}:
  /walnut/.test(id)?{frame:0x64452f,leaf:0x875c40}: /teak/.test(id)?{frame:0x765032,leaf:0xa8794c}: /oak/.test(id)?{frame:0x9f8057,leaf:0xc5a171}:{frame:0xe1e2df,leaf:0xf0efeb};
 }
@@ -11070,11 +11167,11 @@ function renderProps(){
  var html=focus?'<strong>'+escapeHtml(focus.kind.toUpperCase()+' #'+focus.id)+'</strong><button type="button" class="btn" data-back-wall="1">← Wall properties</button>':
  '<strong>'+escapeHtml(r.type.toUpperCase()+' #'+r.id)+'</strong>'+
   '<label>Layer <select data-object-layer>'+layerOptions(r.layerId||'0')+'</select></label>';
- if(!focus&&(['box','slab'].includes(r.type)||r.type==='profile2d'&&r.extrudedHeight>0))html+='<div class="detail"><button class="btn" type="button" data-convert-to="Column">'+cad3dL('Convertir en columna','Convert to column')+'</button> <button class="btn" type="button" data-convert-to="Beam">'+cad3dL('Convertir en viga','Convert to beam')+'</button> <button class="btn" type="button" data-convert-wall>Convert to Wall 3D</button></div>';
+ if(!focus&&(['box','slab'].includes(r.type)||r.type==='profile2d'&&r.extrudedHeight>0))html+='<div class="detail"><button class="btn" type="button" data-convert-to="Column">'+((typeof window!=='undefined'&&window.BlacklineUILanguage&&window.BlacklineUILanguage.getLanguage&&window.BlacklineUILanguage.getLanguage()==='en')?'Convert to column':'Convertir en columna')+'</button> <button class="btn" type="button" data-convert-to="Beam">'+((typeof window!=='undefined'&&window.BlacklineUILanguage&&window.BlacklineUILanguage.getLanguage&&window.BlacklineUILanguage.getLanguage()==='en')?'Convert to beam':'Convertir en viga')+'</button> <button class="btn" type="button" data-convert-wall>Convert to Wall 3D</button></div>';
  if(!focus&&r.bimClass)html+='<div class="detail">BIM class: '+escapeHtml(r.bimClass)+'</div>';
  if(!focus)html+='<div class="detail">BIM level: '+escapeHtml(r.bimLevel?.name||'Unassigned')+' <button type="button" class="btn" data-bim-level>Assign level</button></div>';
  if(!focus&&r.type!=='profile2d'||!focus&&r.extrudedHeight>0)html+=cad3dBimPropsHTML(r);
- if(!focus)html+=cad3dSectionHTML(r);
+ if(!focus&&typeof cad3dSectionHTML==='function')html+=cad3dSectionHTML(r);
  if(r.type==='wall'&&!focus){const q=cad3dBimWallQuantities(r);html+='<div class="detail">BIM wall · '+escapeHtml(q.status)+(Number.isFinite(q.netArea)?' · '+q.netArea.toFixed(2)+' m² net':'')+' <button type="button" class="btn" data-bim-wall>Wall assembly</button> <button type="button" class="btn" data-bim-qto>Quantities CSV</button></div>';}
  if(r.type==='slab'&&!focus)html+=cad3dSlabCutHTML(r);
  var host=['wall','slab','stair','railing'].includes(r.type);
@@ -11138,6 +11235,7 @@ function renderProps(){
    });
    {
     var available=o.kind==='opening'?ARCH_STYLES.opening.filter(function(st){return st.host===r.type;}):r.type==='wall'?ARCH_STYLES[o.kind]:[];
+    if(o.kind==='door'||o.kind==='window')html+='<button type="button" class="btn" data-replace-gallery="'+o.kind+'">'+((typeof window!=='undefined'&&window.BlacklineUILanguage&&window.BlacklineUILanguage.getLanguage&&window.BlacklineUILanguage.getLanguage()==='en')?'Change model from gallery…':'Cambiar modelo desde la galería…')+'</button>';
     if(available.length)html+='<label>'+(o.kind==='opening'?'Opening style':'Model')+' <select data-opening-style="'+o.id+'">'+available.map(function(st){return '<option value="'+st.id+'"'+(st.id===o.styleId?' selected':'')+'>'+escapeHtml(st.name)+'</option>';}).join('')+'</select></label>';
    }
    if(r.type==='wall'&&o.kind!=='opening'&&!/^bl-curved-(?:round|oval)-/.test(o.styleId||'')){
@@ -11382,6 +11480,7 @@ function clickProps(e){
  var bimCreate=e.target.closest('[data-bim-create]');if(bimCreate){cad3dCreateBimStructure(bimCreate.dataset.bimCreate);return;}
  if(e.target.closest('[data-bim-level]')){cad3dAssignBimLevel();return;}
  if(e.target.closest('[data-convert-wall]')){cad3dConvertSelectionToWall();return;}
+ if(e.target.closest('[data-replace-gallery]')){activeCategory=e.target.closest('[data-replace-gallery]').dataset.replaceGallery;showArchPalette(true);return;}
  if(e.target.closest('[data-convert-to]')){cad3dConvertSelectionTo(e.target.closest('[data-convert-to]').dataset.convertTo);return;}
  if(e.target.closest('[data-beam-supports]')){cad3dBeamsToSupportsCommand();return;}
  if(e.target.closest('[data-bim-wall]')){cad3dEditBimWall();return;}
@@ -14501,6 +14600,8 @@ function cad3dBimSlabTiles(e,k){
 /* Encuentros de muros (18 dic 2026): el muro que termina dentro de otro (T o L) se corta en la cara de ese muro.
    Sin esto los dos volúmenes se superponen y en Blender, 3ds Max o V-Ray la zona compartida sale negra.
    Las aberturas se corrigen para quedar en el mismo lugar; en una L solo se corta uno de los dos muros. */
+/* Texto según idioma, a prueba de fragmentos aislados (las pruebas ejecutan partes del archivo). */
+function cad3dLs(es,en){try{return typeof window!=='undefined'&&window.BlacklineUILanguage?.getLanguage?.()==='en'?en:es}catch(e){return es}}
 function cad3dTrimWallJunctions(list){
  const walls=list.filter(r=>r.type==='wall'&&[r.x,r.y,r.w,r.d,r.h].every(Number.isFinite)&&r.w>0&&r.d>0);
  const fr=r=>{const a=(r.rot||0)*Math.PI/180;return [Math.cos(a),Math.sin(a)];};
