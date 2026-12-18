@@ -140,6 +140,12 @@ body:has(.app.cad-simple-drawing) #cadQuickBar.qb-min button{display:grid}
   :root body:has(.app.blackline-modern) #cadQuickBar .qb-sep{height:18px;margin:0 2px;flex-shrink:0}
  }
  body:has(.app[data-bl-chalk]) #cadQuickBar{background:var(--chalk-base,#202326);color:var(--chalk-ink,#f2f5f7);border-color:var(--chalk-edge,#7c838a)}
+ #cadQuickBar .qb-grip{position:absolute;right:3px;bottom:3px;width:13px;height:13px;cursor:nwse-resize;touch-action:none;opacity:.55;border-radius:3px;background:linear-gradient(135deg,transparent 0 45%,currentColor 45% 52%,transparent 52% 64%,currentColor 64% 71%,transparent 71% 83%,currentColor 83% 90%,transparent 90%);color:#c9d0d6}
+ #cadQuickBar .qb-grip:hover,#cadQuickBar .qb-grip:focus-visible{opacity:1;outline:none;background-color:#3a4046}
+ #cadQuickBar.qb-min .qb-grip{display:none}
+ #cadQuickBar.qb-sized{border-radius:14px!important;align-content:flex-start;justify-content:flex-start;padding-right:16px!important;padding-bottom:14px!important}
+ #cadQuickBar.qb-col .qb-sep{display:none!important}
+ #cadQuickBar.qb-col .qb-handle{transform:rotate(90deg)}
  `;
  document.head.append(css);
  const bar=document.createElement('div');bar.id='cadQuickBar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Quick CAD bar');
@@ -149,8 +155,28 @@ body:has(.app.cad-simple-drawing) #cadQuickBar.qb-min button{display:grid}
   const [id,title,d,fn]=it,b=document.createElement('button');b.type='button';b.dataset.qb=id;if(id==='simple'){b.classList.add('qb-toggle');b.setAttribute('aria-pressed','false')}b.title=title;b.setAttribute('aria-label',title);b.innerHTML=svg(d);
   b.addEventListener('click',e=>{e.stopPropagation();try{fn()}catch(err){CORE.toast(String(err?.message||err))}});bar.append(b);
  }
+ // Tamaño y forma a gusto del dibujante (18 dic 2026): la esquina ◢ se arrastra hacia abajo, a la izquierda
+ // o a la derecha; más alta que ancha la barra pasa a columnas (vertical). Doble clic en la esquina la restablece.
+ const grip=document.createElement('span');grip.className='qb-grip';grip.tabIndex=0;grip.setAttribute('role','separator');
+ grip.title='Arrastrar para cambiar tamaño y forma · más alta que ancha = vertical · doble clic restablece / Drag to resize · double-click resets';grip.setAttribute('aria-label','Resize quick toolbar / Cambiar tamaño de la barra');
+ bar.append(grip);
  document.body.append(bar);
- // Fixed viewport coordinates: the drawing is no longer the movement boundary.
+ const SIZE_KEY='cad2d-quickbar-size-v1';
+ let sized=null;// [ancho, alto] pedidos por el dibujante
+ const applySize=(w,h)=>{
+  if(!Number.isFinite(w)||!Number.isFinite(h)){sized=null;bar.classList.remove('qb-sized','qb-col');bar.style.width='';bar.style.minHeight='';return}
+  const vw=document.documentElement.clientWidth-8,vh=document.documentElement.clientHeight-8;
+  w=Math.round(clamp(w,48,vw));h=Math.round(clamp(h,44,vh));sized=[w,h];
+  const vertical=h>w*1.2;bar.classList.add('qb-sized');bar.classList.toggle('qb-col',vertical);
+  const btn=bar.querySelector('button[data-qb]:not([hidden])'),cs=getComputedStyle(bar),gap=parseFloat(cs.columnGap)||2;
+  const cell=(btn?.offsetWidth||34)+gap,padX=(parseFloat(cs.paddingLeft)||4)+(parseFloat(cs.paddingRight)||16)+4,padY=(parseFloat(cs.paddingTop)||4)+(parseFloat(cs.paddingBottom)||14)+4;
+  if(vertical){// tirar hacia abajo: tantas columnas como hagan falta para entrar en ese alto
+   const n=[...bar.children].filter(c=>c.matches('button')&&getComputedStyle(c).display!=='none').length,rows=Math.max(1,Math.floor((h-padY)/cell)),cols=Math.max(1,Math.ceil(n/rows));
+   w=Math.min(vw,Math.max(48,Math.round(cols*cell+padX)));
+  }
+  bar.style.width=w+'px';bar.style.minHeight=Math.min(h,vh)+'px';
+ };
+ const saveSize=()=>{try{sized?localStorage.setItem(SIZE_KEY,JSON.stringify(sized)):localStorage.removeItem(SIZE_KEY)}catch(e){}};
  const KEY='cad2d-quickbar-viewport-pos-v2';
  Object.assign(bar.style,{position:'fixed',zIndex:'90',right:'auto',bottom:'auto',maxWidth:'calc(100vw - 8px)',flexWrap:'wrap',boxSizing:'border-box'});
  const clamp=(value,low,high)=>Math.max(low,Math.min(Math.max(low,high),value));
@@ -163,6 +189,7 @@ body:has(.app.cad-simple-drawing) #cadQuickBar.qb-min button{display:grid}
  const current=()=>{const r=bar.getBoundingClientRect();return [r.left,r.top]};
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(current()))}catch(e){}};
  let pos=null;try{pos=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ try{const sz=JSON.parse(localStorage.getItem(SIZE_KEY)||'null');if(Array.isArray(sz)&&sz.length===2)applySize(...sz.map(Number))}catch(e){}
  requestAnimationFrame(()=>{const r=wrap.getBoundingClientRect();if(Array.isArray(pos)&&pos.length===2&&pos.every(Number.isFinite))place(...pos);else place(r.left+(r.width-bar.offsetWidth)/2,r.bottom-bar.offsetHeight-58)});
  const reclamp=()=>{if(bar.offsetWidth&&bar.offsetHeight)place(...current())};
  window.addEventListener('resize',reclamp);
@@ -184,6 +211,19 @@ body:has(.app.cad-simple-drawing) #cadQuickBar.qb-min button{display:grid}
   else return;
   e.preventDefault();e.stopPropagation();
  });
+ let rs=null;
+ grip.addEventListener('pointerdown',e=>{if(e.button!==0||rs)return;const r=bar.getBoundingClientRect();rs={id:e.pointerId,x:e.clientX,y:e.clientY,w:r.width,h:sized?Math.max(sized[1],r.height):r.height};grip.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation()});
+ grip.addEventListener('pointermove',e=>{if(rs?.id!==e.pointerId)return;applySize(rs.w+e.clientX-rs.x,rs.h+e.clientY-rs.y);reclamp();e.preventDefault();e.stopPropagation()});
+ const endResize=e=>{if(rs?.id!==e.pointerId)return;rs=null;saveSize();save()};
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(ev,endResize);
+ grip.addEventListener('dblclick',e=>{e.stopPropagation();applySize();saveSize();requestAnimationFrame(()=>{reclamp();save()})});
+ grip.addEventListener('keydown',e=>{
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(d){const r=bar.getBoundingClientRect(),k=e.shiftKey?40:12;applySize(r.width+d[0]*k,r.height+d[1]*k);reclamp();saveSize();save()}
+  else if(e.key==='Escape'||e.key==='Home'){applySize();saveSize();reclamp()}else return;
+  e.preventDefault();e.stopPropagation();
+ });
+ window.CAD2D_QUICKBAR_SIZE=Object.freeze({set:(w,h)=>{applySize(w,h);reclamp();saveSize()},reset:()=>{applySize();reclamp();saveSize()}});
  // Que los clics en la barra no lleguen al dibujo.
  for(const ev of ['pointerdown','mousedown','contextmenu','wheel'])bar.addEventListener(ev,e=>e.stopPropagation());
 })();
