@@ -7542,10 +7542,14 @@ function beginFallback(){
 var cad3dLastPlanSig=null;
 function cad3dPlanSignature(){try{var st=window.CAD2D_CORE&&window.CAD2D_CORE.state;if(!st)return null;var parts=[];(st.entities||[]).forEach(function(e){if(!e||e.cadHidden)return;if(e.wall2d)parts.push(['w',e.wall2d.group,e.wall2d.guideA&&e.wall2d.guideA.x,e.wall2d.guideA&&e.wall2d.guideA.y,e.wall2d.guideB&&e.wall2d.guideB.x,e.wall2d.guideB&&e.wall2d.guideB.y,e.wall2d.thickness,e.bim&&JSON.stringify(e.bim)]);else if(e.type==='blockRef'&&(e.autoOpeningRef!=null||e.bim||(st.blocks&&st.blocks[e.blockName]&&st.blocks[e.blockName].parametric)))parts.push(['b',e.id,e.blockName,e.p&&e.p.x,e.p&&e.p.y,e.rotation,e.scale,e.scaleX,JSON.stringify(e.params||null)]);else if(e.bim)parts.push(['t',e.id,JSON.stringify(e.bim),JSON.stringify(e.pts||e.a||null)]);});var str=JSON.stringify(parts),h=0;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return parts.length+':'+h;}catch(e){return null;}}
 function cad3dCheckPlanChanged(){if(!cad3dLastPlanSig)return;var now=cad3dPlanSignature();if(now&&now!==cad3dLastPlanSig&&records.some(function(r){return typeof r.bimSource2D==='string'&&!r.cad3dFrom2DView;}))text('La planta 2D cambió desde que construiste el BIM · «Build BIM from CAD2D» actualiza el modelo sin duplicar');}
+/* Proyecto único: el .cadjson del 2D guarda también el modelo 3D/BIM (campo model3d). Al abrirlo,
+   el modelo queda pendiente y se carga en cuanto el 3D está listo. */
+async function cad3dLoadPendingProject(){var p=window.CAD2D_PENDING_3D;if(!p||!root)return false;window.CAD2D_PENDING_3D=null;for(var w=0;w<80&&!T;w++)await new Promise(function(r){setTimeout(r,100);});var json=JSON.stringify(p.data);var ok=await readJSON({target:{files:[{name:String(p.name||'proyecto').replace(/\.(cadjson|json)$/i,'')+'.3djson',text:async function(){return json;}}],value:''}});if(ok!==false)text('Modelo 3D y BIM cargado desde el proyecto');return ok!==false;}
 async function open(){
  var firstOpen=!root;
  build();root.hidden=false;document.getElementById('cad3dOpen').setAttribute('aria-pressed','true');
  if(firstOpen)showArchPalette(true);
+ if(window.CAD2D_PENDING_3D)cad3dLoadPendingProject();
  if(renderer){resize();loop();cad3dCheckPlanChanged();return;}
  if(!fallbackCanvas)beginFallback();
  resize();
@@ -14335,8 +14339,10 @@ function cad3dPlanBimFrom2D(data,options={}){
    }
   }
  }
- if(levels.size>1)throw Error('Multiple BIM levels: convert one storey at a time');
- const level=cad3dBimLevelValue([...levels][0]||options.level||'Ground floor',z);
+ if(levels.size>1)throw Error('Hay varios niveles BIM en lo visible: mostrá solo las capas de un piso y construilo con su cota / Multiple BIM levels: show one storey at a time');
+ // Sin nivel asignado en el 2D, el piso se nombra por su cota: así cada planta construida es un nivel IFC propio.
+ const autoLevel=Math.abs(z)<1e-6?'Planta baja':'Nivel '+(z>0?'+':'')+z.toFixed(2);
+ const level=cad3dBimLevelValue([...levels][0]||options.level||autoLevel,z);
  for(const r of out){if(![r.x,r.y,r.z].every(v=>Number.isFinite(v)&&Math.abs(v)<=10000))throw Error('Model position out of range');r.bimLevel={...level};}
  if(!groups.size&&!detectedWalls&&!slabs&&!columns&&!beams)throw Error('No native BIM walls or tagged slabs/columns/beams; use CAD2D reference or native WALL tools first');
  return {records:out,stats:{walls:groups.size+detectedWalls,detectedWalls,openings,slabs,polygonSlabs,columns,beams,interiors,ignoredBlocks,assumedWallHeights,assumedOpeningHeights,autoSlabs,finishes},issues};
@@ -14385,7 +14391,8 @@ function buildBimFromOpenCAD2D(auto){
   const plan=cad3dReferenceFromCAD2D(bridge.snapshot(),values[1]);
   if(records.length+result.records.length>1000)throw Error('3D model limit reached');
   const st=result.stats,summary=st.walls+' walls · '+st.openings+' openings · '+st.slabs+' slab/roof pieces ('+st.polygonSlabs+' orthogonal profiles) · '+st.columns+' columns · '+st.beams+' beams. Defaults: '+st.assumedWallHeights+' wall heights, '+st.assumedOpeningHeights+' opening heights/sills. '+st.interiors+' schematic interior objects · '+st.ignoredBlocks+' unrecognized blocks not converted. '+result.issues.length+' unsupported tagged profiles. Load the scaled reference at the selected elevation and append to current 3D model? Existing objects and 2D drawing remain unchanged. The previous 3D reference is replaced; Ctrl+Z restores it.';
-  const willSync=!auto&&records.some(r=>typeof r.bimSource2D==='string'&&!r.cad3dFrom2DView&&(r.bimSourceDoc||'')===String(document.getElementById('filename')?.textContent||'').trim().slice(0,200));
+  const lv0=result.records[0]?.bimLevel,lk=JSON.stringify([lv0?.name??'',Number(lv0?.elevation??0).toFixed(3)]);
+  const willSync=!auto&&records.some(r=>typeof r.bimSource2D==='string'&&!r.cad3dFrom2DView&&(r.bimSourceDoc||'')===String(document.getElementById('filename')?.textContent||'').trim().slice(0,200)&&JSON.stringify([r.bimLevel?.name??'',Number(r.bimLevel?.elevation??r.z??0).toFixed(3)])===lk);
   if(!auto&&!willSync&&!window.confirm(summary))return;
   // Vista 3D del plano: reemplaza la vista anterior generada desde el 2D, nunca lo dibujado a mano.
   if(auto){const old=new Set(records.filter(r=>r.cad3dFrom2DView).map(r=>r.id));if(old.size)records=records.filter(r=>!old.has(r.id));result.records.forEach(sp=>sp.cad3dFrom2DView=true);}
@@ -14395,7 +14402,10 @@ function buildBimFromOpenCAD2D(auto){
   if(!auto){
    const docName=String(document.getElementById('filename')?.textContent||'').trim().slice(0,200);
    result.records.forEach(sp=>{if(typeof sp.bimSource2D==='string')sp.bimSourceDoc=docName;});
-   const prior=new Map();records.forEach(r=>{if(typeof r.bimSource2D==='string'&&!r.cad3dFrom2DView&&r.bimSource2D.indexOf('["wall-detected"')!==0&&(r.bimSourceDoc||'')===docName)prior.set(r.bimSource2D,r);});
+   const lvlKey=r=>JSON.stringify([r?.bimLevel?.name??'',Number(r?.bimLevel?.elevation??r?.z??0).toFixed(3)]);
+   const thisLevel=result.records.length?lvlKey(result.records[0]):'';
+   // Cada piso se actualiza por separado: construir la planta alta no toca la baja, y viceversa.
+   const prior=new Map();records.forEach(r=>{if(typeof r.bimSource2D==='string'&&!r.cad3dFrom2DView&&r.bimSource2D.indexOf('["wall-detected"')!==0&&(r.bimSourceDoc||'')===docName&&lvlKey(r)===thisLevel)prior.set(r.bimSource2D,r);});
    const overlap=prior.size?result.records.filter(sp=>typeof sp.bimSource2D==='string'&&prior.has(sp.bimSource2D)).length/prior.size:0;
    // Same drawing (same name and at least half of its objects still there): update. Otherwise it is another plan: add it.
    if(prior.size&&overlap>=.5){
@@ -15097,6 +15107,8 @@ async function cad3dInsertLibraryBlock(payload,ev){
  return selected.slice();
 }
 window.BlacklineCAD3D=Object.freeze({open:open,close:close,pavilion:cad3dPavilion,
+ documentData:()=>records.length?cad3dDocumentData():null,
+ loadPending:cad3dLoadPendingProject,
  inventoryRows:(quantities=false)=>cad3dBimInventory('rows').map(({id,name,class:cls,level,width,depth,height,material,netArea,netVolume})=>[id,name,cls,level,width,depth,height,material,...(quantities?[netArea,netVolume]:[])]),
  insertModel:async function(file,category,direct=false){
   if(!root||root.hidden)await open();
