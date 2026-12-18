@@ -6,19 +6,20 @@ def P(s):  # high-specificity prefix: beats the existing !important rules withou
     return f'html body .app[data-bl-skin="{s}"]:not(.bl-light):not(#blSkinA):not(#blSkinB)'
 
 common_labeled = '''
-{p} nav.bl-icon-rail{{display:grid!important;grid-template-columns:repeat(4,52px)!important;grid-auto-rows:min-content!important;width:auto!important;gap:4px!important;padding:8px!important;align-content:start!important}}
+{p} nav.bl-icon-rail{{display:grid!important;grid-template-columns:repeat(4,52px)!important;grid-auto-rows:min-content!important;width:auto!important;gap:4px!important;padding:8px!important;max-height:calc(100% - 78px)!important;overflow-y:auto!important;scrollbar-width:thin;align-content:start!important}}
 {p} nav.bl-icon-rail::before{{content:"2D DRAW · MODIFY";grid-column:1/-1;font:700 10.5px/1.2 system-ui,sans-serif;letter-spacing:.08em;padding:2px 2px 4px;color:var(--sk-head,#cfd8e0)}}
-{p} nav.bl-icon-rail > button{{width:52px!important;height:54px!important;min-height:54px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:3px 2px!important}}
+{p} nav.bl-icon-rail > button{{width:52px!important;height:50px!important;min-height:50px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:3px 2px!important}}
 {p} nav.bl-icon-rail > button::after{{content:attr(title);display:block;max-width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 9.5px/1.1 system-ui,sans-serif;color:inherit;opacity:.9}}
 {p} nav.bl-icon-rail > button svg{{width:20px!important;height:20px!important}}
 {p} nav.bl-icon-rail > .bl-icon-divider{{grid-column:1/-1;height:1px!important;width:auto!important;margin:3px 0!important}}
 {p} #canvasWrap > .canvas-overlay{{left:262px!important}}
 '''
 common_compact = '''
-{p} nav.bl-icon-rail{{display:grid!important;grid-template-columns:repeat(3,40px)!important;grid-auto-rows:40px!important;width:auto!important;gap:6px!important;padding:9px!important;align-content:start!important}}
-{p} nav.bl-icon-rail > button{{width:40px!important;height:40px!important;min-height:40px!important}}
+{p} nav.bl-icon-rail{{display:grid!important;grid-template-columns:repeat(4,38px)!important;grid-auto-rows:38px!important;width:auto!important;gap:5px!important;padding:8px!important;max-height:calc(100% - 78px)!important;overflow-y:auto!important;scrollbar-width:thin;align-content:start!important}}
+{p} nav.bl-icon-rail > button{{width:38px!important;height:38px!important;min-height:38px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important}}
+{p} nav.bl-icon-rail > button svg{{width:20px!important;height:20px!important}}
 {p} nav.bl-icon-rail > .bl-icon-divider{{grid-column:1/-1;height:1px!important;width:auto!important;margin:2px 0!important}}
-{p} #canvasWrap > .canvas-overlay{{left:178px!important}}
+{p} #canvasWrap > .canvas-overlay{{left:200px!important}}
 '''
 
 def skin(name, v, extra='', rail=''):
@@ -43,6 +44,7 @@ def skin(name, v, extra='', rail=''):
 {p} nav.bl-icon-rail > button:hover{{border-color:var(--sk-accent)!important}}
 {p} nav.bl-icon-rail > button:is(.active,[aria-pressed=true],.on){{background:var(--sk-active,var(--sk-accent))!important;color:var(--sk-onactive,var(--sk-onaccent))!important;border-color:var(--sk-activeedge,var(--sk-accent))!important}}
 {p} nav.bl-icon-rail > .bl-icon-divider{{background:var(--sk-edge)!important}}
+{p} nav.bl-icon-rail > button.bl-skin-extra{{display:flex!important}}
 {p} #cadQuickBar{{background:var(--sk-panel)!important;border:var(--sk-bw,1px) solid var(--sk-paneledge,var(--sk-edge))!important;border-radius:var(--sk-r2)!important;box-shadow:var(--sk-glow,0 8px 24px #0007)!important}}
 {p} #cadQuickBar button{{color:var(--sk-icon,var(--sk-ink))!important;border-radius:var(--sk-r)!important}}
 {p} #cadSpaceTabs :is(button,.cad-space-tab){{background:var(--sk-btn)!important;color:var(--sk-btnink,var(--sk-ink))!important;border:var(--sk-bw,1px) solid var(--sk-btnedge,var(--sk-edge))!important;border-radius:var(--sk-r)!important}}
@@ -62,7 +64,6 @@ def skin(name, v, extra='', rail=''):
 {p} aside.sidebar.rightside :is(.btn,select,input){{background:var(--sk-btn)!important;color:var(--sk-btnink,var(--sk-ink))!important;border:var(--sk-bw,1px) solid var(--sk-btnedge,var(--sk-edge))!important;border-radius:var(--sk-r)!important}}
 {p} aside.sidebar.rightside .arq-card{{background:var(--sk-card,var(--sk-tool))!important}}
 {p} aside.sidebar.rightside .arq-card :is(span,small,b,strong,div){{color:var(--sk-cardink,var(--sk-ink))!important}}
-{p} #rightDivider{{background:var(--sk-app)!important}}
 '''
     return css + rail.format(p=p) + extra.format(p=p)
 

@@ -18,7 +18,7 @@
   ['pop','Pop','Pop','#26d4ec','#ffd23f','#ff3d9a','#111111']
  ];
  const valid=new Set(SKINS.map(s=>s[0]));
- const es=()=>/^es/i.test(document.documentElement.lang||'')||/^es/i.test(document.querySelector('.brandbar select')?.value||'');
+ const es=()=>{const v=document.querySelector('.brandbar select')?.value||'';return v?/^es/i.test(v):/^es/i.test(document.documentElement.lang||'')};
 
  function read(){try{const v=localStorage.getItem(KEY)||'';return valid.has(v)?v:''}catch(e){return ''}}
  function apply(id,save){
@@ -40,6 +40,7 @@
  panel.id='cadSkinPanel';panel.setAttribute('role','dialog');panel.hidden=true;
  const style=document.createElement('style');
  style.textContent=
+  '.app nav.bl-icon-rail>button.bl-skin-extra{display:none!important}'+
   '#cadSkinPanel{position:fixed;z-index:2147482000;width:320px;padding:14px;border-radius:16px;background:#3c3f44;border:1px solid #5b6068;box-shadow:0 18px 48px #000a;color:#eef1f4;font:13px/1.4 system-ui,-apple-system,Segoe UI,Arial,sans-serif}'+
   '#cadSkinPanel strong{display:block;font-size:14px;margin:0 0 2px}#cadSkinPanel p{margin:0 0 10px;color:#c3c8ce;font-size:12px}'+
   '#cadSkinPanel .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}'+
@@ -92,7 +93,56 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){close();btn.focus()}});
  window.addEventListener('resize',()=>{if(!panel.hidden)place()});
 
- document.querySelector('.brandbar select')?.addEventListener('change',()=>setTimeout(render,60));
+
+ // Extra tools for the left toolbar, shown only inside a skin (the default toolbar is unchanged).
+ // Each one runs the existing ribbon command; no tool is duplicated or reimplemented.
+ (function addSkinTools(){
+  const rail=document.querySelector('nav.bl-icon-rail');if(!rail||rail.querySelector('.bl-skin-extra'))return;
+  const I={
+   polygon:'<path d="M12 3 20.5 9.2 17.3 19.5H6.7L3.5 9.2Z"/>',
+   hatch:'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 12 12 4M4 20 20 4M12 20l8-8"/>',
+   text:'<path d="M4 5h16M12 5v15M8 20h8"/>',
+   drSpline:'<path d="M3 17c3-9 6-9 9-3s6 6 9-5"/>',
+   offset:'<path d="M4 19 16 7M9 20 21 8M4 7h10"/>',
+   extend:'<path d="M4 12h12M13 8l4 4-4 4M20 4v16"/>',
+   fillet:'<path d="M4 20V12A8 8 0 0 1 12 4h8"/>',
+   chamfer:'<path d="M4 20v-9l7-7h9"/>',
+   mirror:'<path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 7 4 17h5ZM15 7l5 10h-5Z"/>',
+   scale:'<rect x="3" y="11" width="10" height="10" rx="1"/><path d="M13 11 21 3M15 3h6v6"/>',
+   stretch:'<path d="M3 8h8v8H3zM11 12h10M18 9l3 3-3 3"/>',
+   array:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+   explode:'<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+   erase:'<path d="m4 14 10-10 7 7-10 10H8zM8 21h13"/>',
+   distance:'<path d="M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/>',
+   area:'<path d="M4 4h16v16H4z"/><path d="M8 16l8-8M8 12l4-4M12 16l4-4" opacity=".7"/>'
+  };
+  // [key, ES, EN, tab, insert after rail command]
+  const T=[
+   ['polygon','Polígono','Polygon','draw','ellipse'],['hatch','Sombreado','Hatch','draw','polygon'],
+   ['text','Texto','Text','home','hatch'],['drSpline','Spline','Spline','draw','text'],
+   ['offset','Desfase','Offset','modify','rotate'],['extend','Alargar','Extend','modify','offset'],
+   ['fillet','Empalme','Fillet','modify','extend'],['chamfer','Chaflán','Chamfer','modify','fillet'],
+   ['mirror','Simetría','Mirror','modify','chamfer'],['scale','Escala','Scale','modify','mirror'],
+   ['stretch','Estirar','Stretch','modify','scale'],['array','Matriz','Array','modify','stretch'],
+   ['explode','Descomponer','Explode','modify','array'],['erase','Borrar','Erase','modify','explode'],
+   ['distance','Medir','Measure','home','dimension'],['area','Área','Area','draw','distance']
+  ];
+  const run=(key,tab)=>{
+   let tool=document.querySelector('#ribbon [data-tool="'+key+'"]');
+   if(tool){tool.click();return;}
+   const nav=document.querySelector('#tabs .tab[data-tab="'+tab+'"]');if(!nav)return;
+   nav.click();requestAnimationFrame(()=>{tool=document.querySelector('#ribbon [data-tool="'+key+'"]');if(tool)tool.click();});
+  };
+  for(const [key,esT,enT,tab,after] of T){
+   const b=document.createElement('button');b.type='button';b.className='bl-skin-extra';b.dataset.blCommand=key;
+   b.dataset.titleEs=esT;b.dataset.titleEn=enT;b.title=es()?esT:enT;b.setAttribute('aria-label',b.title);
+   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+I[key]+'</svg>';
+   b.addEventListener('click',()=>run(key,tab));
+   const ref=rail.querySelector('[data-bl-command="'+after+'"]');
+   if(ref)ref.after(b);else rail.append(b);
+  }
+ })();
+ document.querySelector('.brandbar select')?.addEventListener('change',()=>setTimeout(()=>{render();document.querySelectorAll('nav.bl-icon-rail .bl-skin-extra').forEach(b=>{b.title=es()?b.dataset.titleEs:b.dataset.titleEn;b.setAttribute('aria-label',b.title)})},60));
  // Same menu from inside the Background panel (always reachable, also on narrow screens).
  const bgPanel=document.getElementById('cadLexiconBackgroundPalette');
  if(bgPanel&&!document.getElementById('cadSkinFromBg')){
