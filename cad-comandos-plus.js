@@ -681,7 +681,7 @@ reg(['LAYCUR','CAPAAACTUAL','PASARACAPAACTUAL'],()=>{
 const same=(names,target)=>reg(names,()=>CORE.command(target));
 same(['TEXTEDIT'],'DDEDIT');same(['BE'],'BEDIT');same(['XR','ATTACH'],'XREF');same(['DOR'],'DIMORDINATE');
 same(['LINETYPE'],'LTYPE');same(['COL'],'COLOR');same(['SN'],'SNAP');same(['MS'],'MSPACE');same(['PS'],'PSPACE');
-same(['PAGESETUP'],'PLOT');same(['EXPORT'],'EXPORTMENU');same(['DXFOUT'],'SAVE');same(['PASTEBLOCK'],'PASTECLIP');
+same(['PAGESETUP'],'PLOT');same(['EXPORT'],'EXPORTMENU');same(['DXFOUT'],'SAVE');
 same(['GRADIENT'],'HATCH');same(['DS','DSETTINGS'],'OSNAP');same(['LW','LWEIGHT'],'PROPERTIES');
 /* Órdenes de arquitectura con sus nombres habituales: llevan a la herramienta equivalente de CAD2D3D. */
 same(['WALLADD'],'MURO');same(['OPENINGADD'],'VANO');same(['SPACEADD','SPACEAUTOGENERATE'],'LOCAL');
@@ -757,8 +757,7 @@ reg(['BLEND','UNIRCURVAS'],()=>{
  }});
 });
 alt(['JUSTIFYTEXT'],'La justificación del texto se cambia en PROPIEDADES.');
-alt(['REFEDIT'],'Para editar un bloque usá BEDIT (EDITARBLOQUE).');
-alt(['DIMBREAK','TOLERANCE'],'Esta variante de cota todavía no está disponible.');
+alt(['TOLERANCE'],'Esta variante de cota todavía no está disponible.');
 reg(['LAYWALK','RECORRERCAPAS'],()=>{
  const st=S();if(!st.layers.length)return CORE.toast('Sin capas');
  if(document.getElementById('cadLayerWalkDialog'))return;

@@ -13336,6 +13336,15 @@ function cad3dPolyline3DLength(r){
 function run3DCommand(){
  var input=root.querySelector('#cad3dCommand'),typed=input.value.trim(),raw=typed.replace(/^\._?(?=[A-Za-z]|3D)|^_(?=[A-Za-z]|3D)/i,'');input.value='';
  if(window.BlacklineShortcutMenu?.command(raw,text))return;
+ // Nombres y abreviaturas habituales de los CAD de escritorio que en este 3D tienen otro nombre.
+ {const m=raw.match(/^(\S+)(\s+.*)?$/);if(m){const al={'3A':'3DARRAY','3M':'3DMOVE','3R':'3DROTATE','3S':'3DSCALE','3F':'3DFACE','3P':'3DPOLY','3DO':'3DORBIT',ORBIT:'3DORBIT','3DMIRROR':'MIRROR3D',MIRROR3D:'MIRROR3D',CYL:'CYLINDER',PYR:'PYRAMID',TOR:'TORUS',WE:'WEDGE',EXT:'EXTRUDE',REV:'REVOLVE',UNI:'UNION',SU:'SUBTRACT',IN:'INTERSECT',SL:'SLICE',INF:'INTERFERE',SPLANE:'SECTIONPLANE',UC:'UCSMAN'}[m[1].toUpperCase()];if(al&&al!==m[1].toUpperCase())raw=al+(m[2]||'');}}
+ {const vs=raw.match(/^(VSCURRENT|VS|SHADEMODE|SHA|-VISUALSTYLES|VISUALSTYLES|VSM|HIDE|HI|REALISTIC|CONCEPTUAL|XRAY|HIDDEN|2DWIREFRAME|3DWIREFRAME|SHADED|SHADEDEDGES|SKETCHY)(?:\s+(\S+))?$/i);
+  if(vs){const c=vs[1].toUpperCase(),o=(vs[2]||'').toUpperCase();
+   const opt={'2':'wire2d','2D':'wire2d','2DWIREFRAME':'wire2d',W:'wire3d','3D':'wire3d',WIREFRAME:'wire3d','3DWIREFRAME':'wire3d',H:'hidden',HIDDEN:'hidden',R:'realistic',REALISTIC:'realistic',C:'shaded-edges',CONCEPTUAL:'shaded-edges',S:'shaded',SHADED:'shaded',E:'shaded-edges',SHADEDEDGES:'shaded-edges',G:'monochrome',GRAY:'monochrome',SK:'sketch',SKETCHY:'sketch',X:'xray',XRAY:'xray'};
+   const direct={HIDE:'hidden',HI:'hidden',REALISTIC:'realistic',CONCEPTUAL:'shaded-edges',XRAY:'xray',HIDDEN:'hidden','2DWIREFRAME':'wire2d','3DWIREFRAME':'wire3d',SHADED:'shaded',SHADEDEDGES:'shaded-edges',SKETCHY:'sketch'}[c];
+   const mode=direct||opt[o];
+   if(mode&&setVisualStyle(mode)!==false){text('Estilo visual / Visual style: '+(CAD3D_VISUAL_STYLES[mode]||mode));return;}
+   text(c+' · 2 (2D wireframe) · W (3D wireframe) · H (hidden) · R (realistic) · C (conceptual) · S (shaded) · E (shaded + edges) · G (gray) · SK (sketchy) · X (X-ray) — ej.: VS H');return;}}
  if(/^(RENDERDEMO|PABELLON)$/i.test(raw))return cad3dPavilion();
  if(/^(RENDER|RAYTRACE|TRAZARRAYOS)$/i.test(raw))return cad3dRenderPreview();
  const styleCategory={WALLSTYLES:'wall',DOORSTYLES:'door',WINDOWSTYLES:'window',SLABSTYLES:'slab',OPENINGSTYLES:'opening',STAIRSTYLES:'stair',RAILINGSTYLES:'railing'}[raw.toUpperCase()];
@@ -15548,6 +15557,13 @@ window.BlacklineCAD3D=Object.freeze({open:open,close:close,pavilion:cad3dPavilio
   if(!root||root.hidden)await open();
   if(root.hidden)return;
   return cad3dImportMeshFile(file,category,direct);
+ },
+ // Línea de comando del 2D: una orden 3D escrita en el plano abre el 3D y se ejecuta allí.
+ run:async function(cmd){
+  if(!root||root.hidden)await open();
+  for(let i=0;i<80&&!T;i++)await new Promise(r=>setTimeout(r,100));
+  const input=root&&root.querySelector('#cad3dCommand');if(!input)return false;
+  input.value=String(cmd||'');run3DCommand();return true;
  },
  // Menú File del 2D · «Exportar 3D»: arma el modelo desde la planta si hace falta y descarga el formato pedido.
  exportFor:async function(fmt){

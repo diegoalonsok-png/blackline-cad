@@ -2887,7 +2887,7 @@ function initializeDimensionPalette(){
  };
  $('dimMode').onchange=()=>{if(state.tool==='dimension'){state.stage=[];state.modifyCandidate=null;prompt();schedule()}};
 }
-function dimensionPrimitives(e){const out=cadDimensionPrimitivesRaw(e),c=e.style?.color;return c?out.map(x=>({...x,color:c})):out}
+function dimensionPrimitives(e){const raw=cadDimensionPrimitivesRaw(e),out=e.dimBreak&&typeof cadDimBreakApplyToParts==='function'?cadDimBreakApplyToParts(e,raw):raw,c=e.style?.color;return c?out.map(x=>({...x,color:c})):out}
 function cadDimensionPrimitivesRaw(e){
  const st=e.style||{precision:state.precision,textHeight:.2,arrow:.12,suffix:''};
  const precision=Math.max(0,Math.min(4,Number(st.precision??2)||0)),height=Math.max(.001,Number(st.textHeight)||.2),arrow=Math.max(.001,Number(st.arrow)||.12);
@@ -7988,6 +7988,20 @@ Object.assign(CAD2D_TYPED_ALIASES,{
  CAMBIARCAPA:'CHANGELAYER',COPIARACAPA:'COPYTOLAYER',
  SELECCIONARSIMILARES:'SELECTSIMILAR',SELECCIONINVERSA:'SELECTINVERT'
 });
+const CAD2D_TO_3D=new Set(['3DARRAY','3DFACE','3DMOVE','3DORBIT','3DPOLY','3DROTATE','3DSCALE','3DMIRROR','MIRROR3D','ARRAY3D','ROTATE3D','3DALIGN','3DWALK','3A','3M','3R','3S','3F','3P','3DO','ORBIT',
+ 'BOX','CONE','CYLINDER','CYL','SPHERE','TORUS','TOR','WEDGE','WE','PYRAMID','PYR','EXTRUDE','PRESSPULL','REVOLVE','REV','LOFT','SWEEP','THICKEN',
+ 'UNION','UNI','SUBTRACT','SU','INTERSECT','SLICE','SL','SOLIDEDIT','SHELL','FILLETEDGE','CHAMFEREDGE','INTERFERE','INF','SECTIONPLANE','SPLANE',
+ 'UCS','UCSMAN','UC','UCSICON','CAMERA','VSCURRENT','VS','SHADEMODE','SHA','HIDE','HI','VISUALSTYLES','VSM','REALISTIC','CONCEPTUAL','XRAY']);
+// Abreviaturas estándar de los CAD de escritorio que faltaban (llevan a la orden equivalente de CAD2D3D).
+Object.assign(CAD2D_TYPED_ALIASES,{
+ BC:'BCLOSE',BH:'HATCH',BS:'BSAVE',BVS:'BVSTATE',CLI:'COMMANDLINE',DCE:'DIMCENTER',DRE:'DIMREASSOCIATE',DRM:'DRAWINGRECOVERY',
+ DX:'DATAEXTRACTION',EXP:'EXPORT',FI:'FILTER',GD:'GRADIENT',HB:'HATCHTOBACK',IAT:'IMAGEATTACH',IMP:'IMPORT',LAS:'LAYERSTATE',
+ LO:'LAYOUT',LS:'LIST',MO:'PROPERTIES',MSM:'MARKUP',PARAM:'BPARAMETER',POFF:'HIDEPALETTES',PON:'SHOWPALETTES',REDRAW:'REGEN',
+ RA:'REGEN',REDRAWALL:'REGEN',REA:'REGENALL',SP:'SPELL',SPE:'SPLINEDIT',TA:'TEXTALIGN',TOL:'TOLERANCE',XA:'XATTACH',XB:'XBIND',
+ EXPORTPDF:'PLOT',PREVIEW:'PLOT',PRE:'PLOT',PDFATTACH:'PDFIMPORT',SCRIPT:'BLSCRIPT',SCR:'BLSCRIPT',
+ EXTERNALREFERENCES:'XREFMANAGER',PEGARCOMOBLOQUE:'PASTEBLOCK'
+});
+Object.assign(CAD2D_LANGUAGE_ALIASES.en,{ER:'XREFMANAGER',XR:'XREFMANAGER',IM:'IMAGE'});
 const CAD_COMMANDS=[
  ['PGP','ALIASES','Editar, importar y exportar alias personalizados'],['BIMLIVE','COMPUTOLIVE','Cómputo BIM actualizado durante el dibujo'],
  ['AUDIT','AUDITAR','Comprobar integridad del dibujo e informar incidencias'],
@@ -8140,6 +8154,104 @@ function pasteCadObjects(at){
 function cadCopyBase(){if(!state.selected.length)return toast('COPYBASE: seleccioná objetos primero');cadPickPointOnce('COPYBASE · indicá el punto base',p=>copySelectedCadObjects(p));}
 function cadPasteOrig(){cadReadSharedClipboard();if(!cadClipboard.length)return toast('PASTEORIG: no hay objetos copiados');const o=cadClipboardInfo?.origin;if(!o)return toast('PASTEORIG: copiá de nuevo los objetos');pasteCadObjects(P(o.x,o.y));}
 function cadPastePick(){cadReadSharedClipboard();if(!cadClipboard.length)return toast('PASTECLIP: no copied drawing objects');cadPickPointOnce('PASTECLIP · indicá el punto de inserción',p=>pasteCadObjects(p));}
+/* PASTEBLOCK (Ctrl+Shift+V): pega lo copiado como un bloque nuevo, en el punto que se indique. */
+function cadPasteBlock(){
+ cadReadSharedClipboard();
+ const es=cad2dAliasLanguage==='es';
+ if(!cadClipboard.length)return toast(es?'PASTEBLOCK: no hay objetos copiados':'PASTEBLOCK: nothing copied');
+ if(cadBlockEdit)return toast(es?'Cerrá el editor de bloques primero':'Close the block editor first');
+ const info=cadClipboardInfo||{};let k=1;
+ if(info.unit&&info.unit!==state.unit&&U[info.unit]&&U[state.unit])k=U[info.unit]/U[state.unit];
+ let entries;
+ try{entries=normalizeBlockEntities(cadClipboard.map(e=>{const c=clone(e);delete c.id;return c}))}
+ catch(err){return toast((es?'PASTEBLOCK: lo copiado tiene objetos que no pueden ir dentro de un bloque (bloques o sombreados). Usá PASTECLIP. ':'PASTEBLOCK: the copy holds objects that cannot go inside a block (blocks or hatches). Use PASTECLIP. ')+'('+err.message+')')}
+ let n=1;while(state.blocks['BLOQUEPEGADO_'+n])n++;
+ const name='BLOQUEPEGADO_'+n;
+ cadPickPointOnce(es?'PASTEBLOCK · indicá el punto de inserción':'PASTEBLOCK · pick insertion point',at=>{
+  saveHistory();
+  for(const l of info.layers||[]){if(state.layers.some(x=>x.id===l.id||String(x.name).toUpperCase()===String(l.name).toUpperCase()))continue;state.layers.push({...l,locked:false,visible:true})}
+  for(const e of entries)if(!state.layers.some(l=>l.id===e.layer))e.layer='0';
+  state.blocks[name]=cadPrepareDynamicBlock({name,entities:entries,preserveLayers:true});
+  const layer=state.layers.find(l=>l.id===state.layerId&&l.visible&&!l.locked&&!l.frozen)?.id||'0';
+  const ref={id:state.nextId++,type:'blockRef',blockName:name,p:P(at.x,at.y),scale:k,rotation:0,layer};
+  state.entities.push(ref);state.selected=[ref.id];
+  try{renderBlockLibrary()}catch(e){}
+  updateAll();queueLocalBackup();
+  toast((es?'Pegado como bloque ':'Pasted as block ')+name+' · '+entries.length+(es?' objetos':' objects'));log('PASTEBLOCK '+name);
+ });
+}
+/* DIMBREAK: corta las líneas de cota y de referencia donde las cruzan otros objetos, para que el plano se lea limpio.
+   DIMBREAK (automático) · DIMBREAK R (quita los cortes) · DIMBREAK <tamaño> (largo del corte en unidades del dibujo). */
+function cadDimBreakSegments(e){
+ const out=[],poly=(pts,closed)=>{for(let i=0;i+1<pts.length;i++)out.push([pts[i],pts[i+1]]);if(closed&&pts.length>2)out.push([pts.at(-1),pts[0]])};
+ const ring=(c,r,a0,a1,rx,ry,rot)=>{const n=72,pts=[];const span=a1-a0;for(let i=0;i<=n;i++){const t=a0+span*i/n,x=(rx??r)*Math.cos(t),y=(ry??r)*Math.sin(t),cr=Math.cos(rot||0),sr=Math.sin(rot||0);pts.push(P(c.x+x*cr-y*sr,c.y+x*sr+y*cr))}poly(pts,false)};
+ if(e.type==='line'&&e.a&&e.b)out.push([e.a,e.b]);
+ else if(e.type==='polyline'&&Array.isArray(e.pts))poly(e.pts,!!e.closed);
+ else if(e.type==='rect'&&e.a&&e.b)poly([e.a,P(e.b.x,e.a.y),e.b,P(e.a.x,e.b.y)],true);
+ else if(e.type==='circle'&&e.c&&e.r>0)ring(e.c,e.r,0,TAU);
+ else if(e.type==='arc'&&e.c&&e.r>0){let a0=Number(e.a0)||0,a1=Number(e.a1)||0;if(a1<a0)a1+=TAU;ring(e.c,e.r,a0,a1)}
+ else if(e.type==='ellipse'&&e.c&&e.rx>0&&e.ry>0)ring(e.c,0,0,TAU,e.rx,e.ry,Number(e.rotation)||0);
+ return out;
+}
+function cadDimBreakApplyToParts(e,items){
+ const br=e.dimBreak;if(!br||!Array.isArray(br.pts)||!br.pts.length)return items;
+ const arrow=Math.max(.001,Number(e.style?.arrow)||.12),gap=Number(br.size)>0?Number(br.size):arrow*1.2;
+ const out=[];
+ for(const it of items){
+  if(it.type!=='line'){out.push(it);continue}
+  const L=dist(it.a,it.b);if(L<=arrow*2.2){out.push(it);continue}
+  const ux=(it.b.x-it.a.x)/L,uy=(it.b.y-it.a.y)/L,ts=[];
+  for(const q of br.pts){const t=(q.x-it.a.x)*ux+(q.y-it.a.y)*uy,off=Math.abs(-(q.x-it.a.x)*uy+(q.y-it.a.y)*ux);if(off<=Math.max(1e-6,L*1e-6)+gap*.02&&t>gap*.5&&t<L-gap*.5)ts.push(t)}
+  if(!ts.length){out.push(it);continue}
+  ts.sort((a,b)=>a-b);let from=0;
+  for(const t of ts){const to=t-gap/2;if(to>from+1e-9)out.push({...it,a:P(it.a.x+ux*from,it.a.y+uy*from),b:P(it.a.x+ux*to,it.a.y+uy*to)});from=Math.max(from,t+gap/2)}
+  if(L>from+1e-9)out.push({...it,a:P(it.a.x+ux*from,it.a.y+uy*from),b:P(it.b.x,it.b.y)});
+ }
+ return out;
+}
+function cadDimBreakCompute(dim){
+ const parts=cadDimensionPrimitivesRaw(dim).filter(x=>x.type==='line'),pts=[];
+ const others=[];
+ for(const o of state.entities){
+  if(o===dim||o.cadHidden||!layerFor(o).visible)continue;
+  if(['dimension','text','hatch','image','point'].includes(o.type))continue;
+  if(o.type==='blockRef'){for(const c of blockChildren(o))others.push(c);continue}
+  others.push(o);
+ }
+ const db=boundsEntity(dim);
+ for(const o of others){
+  const ob=boundsEntity(o);if(db&&ob&&(ob.maxX<db.minX||ob.minX>db.maxX||ob.maxY<db.minY||ob.minY>db.maxY))continue;
+  for(const [c,d] of cadDimBreakSegments(o))for(const ln of parts){
+   const vx=ln.b.x-ln.a.x,vy=ln.b.y-ln.a.y,wx=d.x-c.x,wy=d.y-c.y,den=vx*wy-vy*wx;if(Math.abs(den)<1e-12)continue;
+   const sx=c.x-ln.a.x,sy=c.y-ln.a.y,t=(sx*wy-sy*wx)/den,u=(sx*vy-sy*vx)/den;
+   if(t>1e-6&&t<1-1e-6&&u>=-1e-9&&u<=1+1e-9){pts.push(P(ln.a.x+t*vx,ln.a.y+t*vy));if(pts.length>400)return pts}
+  }
+ }
+ return pts;
+}
+function cadDimBreak(raw){
+ const es=cad2dAliasLanguage==='es',arg=String(raw||'').trim().split(/\s+/).slice(1).join(' ').toUpperCase();
+ let dims=state.entities.filter(e=>state.selected.includes(e.id)&&e.type==='dimension'&&!layerFor(e).locked);
+ if(!dims.length){
+  const all=state.entities.filter(e=>e.type==='dimension'&&!layerFor(e).locked&&layerFor(e).visible&&!e.cadHidden);
+  if(!all.length)return toast(es?'DIMBREAK: no hay cotas en el dibujo':'DIMBREAK: no dimensions in the drawing');
+  if(!['TODAS','ALL','M','MULTIPLE','R','REMOVE','QUITAR'].includes(arg)){
+   return cadPickPointOnce(es?'DIMBREAK · tocá la cota a cortar (o seleccioná varias y repetí; DIMBREAK TODAS para todas)':'DIMBREAK · pick the dimension (or select several and repeat; DIMBREAK ALL for every one)',p=>{
+    const hit=pick(p);if(!hit||hit.type!=='dimension')return toast(es?'DIMBREAK: eso no es una cota':'DIMBREAK: that is not a dimension');
+    state.selected=[hit.id];cadDimBreak(raw);
+   });
+  }
+  dims=all;
+ }
+ saveHistory();
+ if(arg==='R'||arg==='REMOVE'||arg==='QUITAR'){let n=0;for(const d of dims)if(d.dimBreak){delete d.dimBreak;n++}updateAll();return toast('DIMBREAK · '+n+(es?' cota(s) sin cortes':' dimension(s) restored'))}
+ const size=Number(arg.replace(',','.'));
+ let n=0,cuts=0;
+ for(const d of dims){const pts=cadDimBreakCompute(d);if(pts.length){d.dimBreak={auto:true,pts,...(size>0?{size}:{})};n++;cuts+=pts.length}else delete d.dimBreak}
+ updateAll();queueLocalBackup();
+ toast('DIMBREAK · '+cuts+(es?' corte(s) en ':' break(s) in ')+n+(es?' cota(s) · DIMBREAK R los quita · si movés objetos, repetí DIMBREAK':' dimension(s) · DIMBREAK R removes them · repeat after moving objects'));
+ log('DIMBREAK '+n);
+}
 function cutSelectedCadObjects(){
  const ids=state.selected.slice();
  if(!ids.length)return toast('CUTCLIP: select objects first');
@@ -8504,6 +8616,10 @@ function cadDispatchNamed(value){
  if(cmd==='PEGAR'||cmd==='PEGARCLIP')return pasteCadObjects();
  if(cmd==='PASTECLIP')return cadPastePick();
  if(cmd==='PASTEORIG'||cmd==='PEGARORIGEN')return cadPasteOrig();
+ if(cmd==='PASTEBLOCK'||cmd==='PEGARCOMOBLOQUE'||cmd==='PEGARBLOQUE')return cadPasteBlock();
+ {const w=String(value||'').trim().split(/\s+/),h=cad2dNormalizeCommand(w[0]);if(h==='DIMBREAK'||h==='CORTECOTA'||h==='CORTARCOTA')return cadDimBreak(value);
+  if(h==='REFCLOSE'||h==='CERRARREF'){const a=(w[1]||'').toUpperCase();if(!cadBlockEdit?.refedit)return toast('REFCLOSE: no hay una edición de referencia abierta');return cadBlockEditClose(!(a==='D'||a==='DISCARD'||a==='DESCARTAR'))}}
+ if(cmd==='REFEDIT'||cmd==='EDITARREF'||cmd==='EDITARENSITIO')return cadRefEdit();
  if(cmd==='CUTCLIP')return cutSelectedCadObjects();
  if(cmd==='PEDIT'||cmd==='PE')return openPeditPanel();
  if(cmd==='LIST'||cmd==='LI')return cadListEntities();
@@ -8771,6 +8887,9 @@ function runCommand(){let value=$('command').value.trim();$('command').value='';
  if(['CERRAR','CLOSE'].includes(value)&&['line','polyline'].includes(state.tool))return closeDrawing();
  const result=cadDispatchNamed(value);
  if(result!==CAD_COMMAND_UNMATCHED){cad2dLastCommand=commandInput;return result}
+ // Órdenes 3D escritas en el plano 2D: abren el 3D y se ejecutan allí, como en un CAD de escritorio.
+ {const w=String(value||'').trim().split(/\s+/),h=cad2dNormalizeCommand(w[0]);
+  if(CAD2D_TO_3D.has(h)&&window.BlacklineCAD3D?.run){toast((cad2dAliasLanguage==='es'?'Orden 3D · abriendo el 3D: ':'3D command · opening 3D: ')+h);window.BlacklineCAD3D.run([h,...w.slice(1)].join(' ')).catch(e=>toast(String(e?.message||e)));cad2dLastCommand=commandInput;return}}
  log(`Unknown command: ${value}`);
 }
 $('runCommand').onclick=runCommand;
@@ -11299,7 +11418,49 @@ function cad2dExecuteContextCommand(name){
 // Editor de bloques visual (como BEDIT): el dibujo muestra solo el bloque, se edita con
 // las herramientas normales y "Guardar bloque" actualiza todas sus copias. Sin código.
 let cadBlockEdit=null;
-function cadEditBlockDefinition(name){
+/* REFEDIT: edita un bloque en su lugar, con el resto del plano atenuado detrás. REFCLOSE guarda (o REFCLOSE D descarta). */
+function cadRefEditBlocked(ref,def){
+ if(!def)return 'el bloque no existe';
+ if(def.xref)return 'es una referencia externa: abrí el archivo original';
+ if(def.parametric||def.dyn||def.dynamic2d||def.arq)return 'es un bloque paramétrico o dinámico: cambialo en Propiedades o con BEDIT';
+ if(ref.flipBlockX||ref.flipOpeningSide||ref.params)return 'la referencia está reflejada o tiene parámetros: usá BEDIT';
+ const sx=Number(ref.scaleX),sy=Number(ref.scaleY);if(Number.isFinite(sx)&&Number.isFinite(sy)&&(Math.abs(sx-sy)>1e-9||sx<=0))return 'tiene escala distinta en X e Y: usá BEDIT';
+ const ok=new Set(['line','polyline','rect','circle','arc','ellipse','text','dimension']);
+ if((def.entities||[]).some(e=>!ok.has(e.type)))return 'contiene sombreados o bloques anidados: usá BEDIT';
+ return '';
+}
+function cadRefEdit(){
+ const es=cad2dAliasLanguage==='es';
+ if(cadBlockEdit)return toast(es?'Ya hay una edición de bloque abierta':'A block edit is already open');
+ const go=ref=>{
+  if(!ref||ref.type!=='blockRef')return toast(es?'REFEDIT: elegí una referencia de bloque':'REFEDIT: pick a block reference');
+  if(layerFor(ref).locked)return toast(es?'REFEDIT: la capa del bloque está bloqueada':'REFEDIT: block layer is locked');
+  const why=cadRefEditBlocked(ref,state.blocks?.[ref.blockName]);if(why)return toast('REFEDIT: '+why);
+  cadEditBlockDefinition(ref.blockName,{ref});
+ };
+ const one=state.entities.filter(e=>state.selected.includes(e.id)&&e.type==='blockRef');
+ if(one.length===1)return go(one[0]);
+ cadPickPointOnce(es?'REFEDIT · tocá el bloque que querés editar en su lugar':'REFEDIT · pick the block to edit in place',p=>go(pick(p)));
+}
+function cadRefEditFrame(ref){
+ const k=(Number.isFinite(Number(ref.scaleX))?Math.abs(Number(ref.scaleX)):1)*(Number(ref.scale)||1),angle=Number(ref.rotation)||0,theta=angle*Math.PI/180;
+ return {o:P(ref.p.x,ref.p.y),k,angle,theta};
+}
+function cadRefEditToLocal(e,f){
+ const c=Math.cos(-f.theta),sn=Math.sin(-f.theta);
+ const inv=q=>{const x=(q.x-f.o.x)/f.k,y=(q.y-f.o.y)/f.k;return P(x*c-y*sn,x*sn+y*c)};
+ let out;
+ if(e.type==='rect'&&Math.abs(Math.sin(f.theta))>1e-10){out={...clone(e),type:'polyline',pts:[e.a,P(e.b.x,e.a.y),e.b,P(e.a.x,e.b.y)].map(inv),closed:true};delete out.a;delete out.b}
+ else out=transformEntity(e,inv);
+ for(const key of ['r','rx','ry','h'])if(Number.isFinite(out[key]))out[key]/=f.k;
+ if(out.type==='dimension'&&out.style){out.style={...out.style};if(Number.isFinite(out.style.textHeight))out.style.textHeight/=f.k;if(Number.isFinite(out.style.arrow))out.style.arrow/=f.k}
+ if(out.type==='text')out.rotation=(Number(out.rotation)||0)-f.angle;
+ if(out.type==='ellipse')out.rotation=(Number(out.rotation)||0)-f.theta;
+ if(out.type==='arc'){out.a0-=f.theta;out.a1-=f.theta}
+ delete out.id;delete out.blockName;delete out.dimBreak;
+ return out;
+}
+function cadEditBlockDefinition(name,opts={}){
  const def=state.blocks?.[name];
  if(!def)return toast('EDITAR BLOQUE: seleccioná una referencia en el dibujo o elegí una definición');
  if(cadBlockEdit)return toast('Ya estás editando el bloque '+cadBlockEdit.name);
@@ -11310,16 +11471,20 @@ function cadEditBlockDefinition(name){
  }
  const copies=state.entities.filter(e=>e.type==='blockRef'&&e.blockName===name).length;
  cadBlockEdit={name,copies,entities:state.entities,history:state.history,future:state.future,view:{...state.view},selected:state.selected.slice()};
- state.entities=clone(def.entities).map(e=>({...e,id:state.nextId++}));
+ const refedit=opts.ref&&opts.ref.type==='blockRef'?{ref:opts.ref,frame:cadRefEditFrame(opts.ref)}:null;
+ if(refedit){cadBlockEdit.refedit=refedit;const f=refedit.frame;state.entities=blockInsertionEntities(def,f.o,f.k,f.angle).map(e=>{delete e.blockName;return {...e,id:state.nextId++}})}
+ else state.entities=clone(def.entities).map(e=>({...e,id:state.nextId++}));
  state.history=[];state.future=[];state.selected=[];setTool('select');
  const bar=document.createElement('div');bar.id='cadBlockEditBar';
  bar.innerHTML='<span class="t">BLOCK EDITOR · <b></b> · <i></i></span><button type="button" class="btn" data-a="base">'+(cad2dAliasLanguage==='es'?'Punto base':'Base point')+'</button><button type="button" class="btn primary" data-a="save">✓ Save block</button><button type="button" class="btn" data-a="cancel">✕ Close without saving</button>';
+ if(refedit){bar.querySelector('.t').firstChild.textContent='REFEDIT · ';bar.querySelector('[data-a="base"]')?.remove();const sv=bar.querySelector('[data-a="save"]');if(sv)sv.textContent=cad2dAliasLanguage==='es'?'✓ Guardar cambios (REFCLOSE)':'✓ Save changes (REFCLOSE)';}
  bar.querySelector('b').textContent=name;bar.querySelector('b').setAttribute('data-no-cad-translate','');bar.querySelector('i').textContent=copies===1?'1 copy in the drawing':copies+' copies in the drawing';
  bar.style.cssText='position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:45;display:flex;gap:10px;align-items:center;padding:8px 10px 8px 16px;border-radius:999px;background:#2a2112;border:1.5px solid #d4a748;color:#f3e3bf;box-shadow:0 10px 26px #0009;font:13px system-ui,sans-serif;white-space:nowrap';
  bar.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='base')cadBlockEditPickBase();if(a==='save')cadBlockEditClose(true);if(a==='cancel')cadBlockEditClose(false)});
  for(const ev of ['pointerdown','wheel'])bar.addEventListener(ev,e=>e.stopPropagation());
  wrap.append(bar);wrap.classList.add('cad-block-editing');
- window.CAD2D_DYNBLOCK?.onOpen();
+ if(!refedit)window.CAD2D_DYNBLOCK?.onOpen();
+ if(refedit){updateAll();log('REFEDIT '+name);return toast(cad2dAliasLanguage==='es'?'REFEDIT · editá el bloque en su lugar con cualquier herramienta; el resto del plano queda atenuado. REFCLOSE guarda · REFCLOSE D descarta.':'REFEDIT · edit the block in place with any tool; the rest of the drawing is faded. REFCLOSE saves · REFCLOSE D discards.')}
  zoomExtents();updateAll();log('BEDIT '+name);
  toast('Block editor: edit with any tool, then “Save block” (or type BSAVE). Esc does not close it.');
 }
@@ -11340,7 +11505,7 @@ function cadBlockEditClose(save){
   const usable=state.entities.filter(e=>['line','polyline','rect','circle','arc','ellipse','text','dimension'].includes(e.type));
   dropped=state.entities.length-usable.length;
   if(!usable.length)return toast('The block cannot be empty: draw something or close without saving');
-  try{entities=normalizeBlockEntities(clone(usable).map(e=>{delete e.id;return job.newBase?transformEntity(e,p=>sub(p,job.newBase)):e}))}catch(err){return toast('Block not saved: '+err.message)}
+  try{entities=normalizeBlockEntities(clone(usable).map(e=>{delete e.id;if(job.refedit)return cadRefEditToLocal(e,job.refedit.frame);return job.newBase?transformEntity(e,p=>sub(p,job.newBase)):e}))}catch(err){return toast('Block not saved: '+err.message)}
  }
  state.entities=job.entities;state.history=job.history;state.future=job.future;Object.assign(state.view,job.view);state.selected=job.selected;
  cadBlockEdit=null;document.getElementById('cadBlockEditBar')?.remove();wrap.classList.remove('cad-block-editing');
@@ -13925,7 +14090,14 @@ function cad2dExtendContextMenu(actions,info){
   }catch(error){console.error('[CAD2D ext menu]',error)}
  }
 }
+function cadRefEditBackdrop(){
+ const job=cadBlockEdit;if(!job?.refedit)return;
+ ctx.save();ctx.globalAlpha=.32;
+ try{for(const e of job.entities){if(e===job.refedit.ref||e.cadHidden||!layerFor(e).visible)continue;drawEntity(e,'#8b949b')}}catch(err){}
+ ctx.restore();
+}
 function cad2dDrawExtensions(){
+ cadRefEditBackdrop();
  for(const overlay of window.CAD2D_EXTENSIONS?.overlays||[]){
   ctx.save();try{overlay(ctx)}catch(error){console.error('[CAD2D ext overlay]',error)}ctx.restore();
  }
@@ -14429,7 +14601,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="cad-dxf-parser.js?v=20261217-layers3"></script>
 <script src="cad-model-compare.js?v=20261203-compare-v4"></script>
 <script src="cad-dwg-batch.js?v=20261204-header-clean"></script>
-<script src="cad-comandos-plus.js?v=20261215-revcloud-divide"></script>
+<script src="cad-comandos-plus.js?v=20261218-paridad"></script>
 <script src="cad-comandos-extra.js?v=20261215-spell-review-v1"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
 <script src="cad-tablas.js?v=20261218-estructura"></script>
@@ -14444,7 +14616,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261218-galeria-bim'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261218-paridad'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;

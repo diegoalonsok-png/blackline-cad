@@ -44,9 +44,17 @@
       "source": "Asistente de arquitectura: escribí o dictá el pedido («casa de 75 m2 con 2 baños») y elegí entre tres modelos en miniatura; «Otros 3» propone más distribuciones del mismo programa. Clic en el modelo y en el origen: muros, aberturas y bloques editables.",
       "en": "Architectural assistant: type or dictate the request (“75 m2 house with 2 bathrooms”) and choose among three thumbnail models; “Otros 3” proposes more layouts of the same programme. Click a model and the origin: editable walls, openings and blocks."
     },
+    "ARQAYUDA": {
+      "source": "Carátula de ArqAssist: cómo funciona, ejemplos que se dibujan con un clic y acceso a las bibliotecas de plantas y bloques.",
+      "en": "ArqAssist welcome card: how it works, one-click examples and access to the plan and block libraries."
+    },
     "ARQPARAM": {
       "source": "Cambia las medidas de un bloque arquitectónico paramétrico.",
       "en": "Changes the dimensions of a parametric architectural block."
+    },
+    "ARQPLANTA": {
+      "source": "Inserta una planta del catálogo por código o nombre (plan-015, «dormitorio doble») y hacé clic en el origen.",
+      "en": "Inserts a catalogue plan by code or name (plan-015, “double bedroom”); click the origin."
     },
     "ARQPOCHE": {
       "source": "Rellena (poché) el espesor de los muros.",
@@ -159,6 +167,10 @@
     "BLOQUENUEVO": {
       "source": "Crea un bloque dinámico nuevo.",
       "en": "Creates a new dynamic block."
+    },
+    "BLOQUESWEB": {
+      "source": "Abre todos los bloques de Blackline Blocks dentro del CAD; «Insertar en CAD» manda el bloque al dibujo para ubicarlo con un clic.",
+      "en": "Opens every Blackline Blocks block inside the CAD; “Insert in CAD” sends it to the drawing to place with a click."
     },
     "BLSCRIPT": {
       "source": "Ejecuta una lista de comandos como macro.",
@@ -361,8 +373,8 @@
       "en": "Dimensions from a common baseline."
     },
     "DIMBREAK": {
-      "source": "Reconoce el comando y muestra un aviso; no modifica todavía las líneas de cota.",
-      "en": "Recognizes the command and displays a notice; does not yet alter dimension lines."
+      "source": "Corta las líneas de cota donde las cruzan otros objetos; DIMBREAK R quita los cortes.",
+      "en": "Breaks dimension lines where other objects cross them; DIMBREAK R removes the breaks."
     },
     "DIMCONTINUE": {
       "source": "Cota continua desde la última.",
@@ -793,8 +805,8 @@
       "en": "Optional geometric constraints for lines and circles."
     },
     "PASTEBLOCK": {
-      "source": "Pega como bloque.",
-      "en": "Pastes as a block."
+      "source": "Pega lo copiado como un bloque nuevo en el punto indicado.",
+      "en": "Pastes the copied objects as a new block at the picked point."
     },
     "PASTECLIP": {
       "source": "Pega en la posición del cursor.",
@@ -827,6 +839,10 @@
     "PLANILLAABERTURAS": {
       "source": "Tabla de puertas y ventanas con tipos, medidas y cantidades.",
       "en": "Door and window schedule with types, dimensions and quantities."
+    },
+    "PLANTASWEB": {
+      "source": "Abre todas las plantas de Blackline Plans dentro del CAD (viviendas, obras de autor, cortes y detalles) e inserta la elegida en el dibujo.",
+      "en": "Opens every Blackline Plans plan inside the CAD (houses, master works, sections and details) and inserts the chosen one."
     },
     "PLINE": {
       "source": "Polilínea continua y editable, con tramos rectos y opción Cerrar.",
@@ -904,9 +920,13 @@
       "source": "Rehace lo deshecho.",
       "en": "Redoes the undone action."
     },
+    "REFCLOSE": {
+      "source": "Cierra REFEDIT guardando los cambios; REFCLOSE D los descarta.",
+      "en": "Closes REFEDIT saving the changes; REFCLOSE D discards them."
+    },
     "REFEDIT": {
-      "source": "Remite a BEDIT para editar bloques; no realiza edición de referencias en contexto.",
-      "en": "Directs users to BEDIT for block editing; does not perform in-context reference editing."
+      "source": "Edita un bloque en su lugar, con el resto del plano atenuado; las demás copias se actualizan al guardar.",
+      "en": "Edits a block in place with the rest of the drawing faded; the other copies update when saved."
     },
     "REGEN": {
       "source": "Redibuja la vista.",
@@ -1151,22 +1171,6 @@
     "ZOOMPREVIOUS": {
       "source": "Vuelve a la vista anterior.",
       "en": "Returns to previous view."
-    },
-    "ARQAYUDA": {
-      "source": "Carátula de ArqAssist: cómo funciona, ejemplos que se dibujan con un clic y acceso a las bibliotecas de plantas y bloques.",
-      "en": "ArqAssist welcome card: how it works, one-click examples and access to the plan and block libraries."
-    },
-    "ARQPLANTA": {
-      "source": "Inserta una planta del catálogo por código o nombre (plan-015, «dormitorio doble») y hacé clic en el origen.",
-      "en": "Inserts a catalogue plan by code or name (plan-015, “double bedroom”); click the origin."
-    },
-    "BLOQUESWEB": {
-      "source": "Abre todos los bloques de Blackline Blocks dentro del CAD; «Insertar en CAD» manda el bloque al dibujo para ubicarlo con un clic.",
-      "en": "Opens every Blackline Blocks block inside the CAD; “Insert in CAD” sends it to the drawing to place with a click."
-    },
-    "PLANTASWEB": {
-      "source": "Abre todas las plantas de Blackline Plans dentro del CAD (viviendas, obras de autor, cortes y detalles) e inserta la elegida en el dibujo.",
-      "en": "Opens every Blackline Plans plan inside the CAD (houses, master works, sections and details) and inserts the chosen one."
     }
   },
   "categories": {
