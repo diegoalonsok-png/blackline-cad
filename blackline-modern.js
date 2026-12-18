@@ -394,6 +394,7 @@ requestAnimationFrame(requestResize);
  const actions=[
   ['file-new','New drawing','file-plus','Ctrl+N'],
   ['file-open','Open…','folder-open','Ctrl+O'],
+  ['file-manual','Manual · comandos y mapa del sitio…','book',''],
   ['file-import','Importar al dibujo (DWG, DXF, PDF, imagen, Excel)…','folder-open',''],
   ['file-save','Save','save','Ctrl+S'],
   ['file-saveas','Save As…','save',"Ctrl+Shift+S"],
@@ -403,8 +404,7 @@ requestAnimationFrame(requestResize);
   ['file-export3d','Exportar 3D para render (GLB · FBX · DAE)…','cube',''],
   ['file-bak','Copias de seguridad (.bak)…','save',''],
   ['file-print','Plot / Export PDF…','printer','Ctrl+P'],
-  ['file-install','Install CAD2D3D…','download',''],
-  ['file-manual','Manuales · comandos y atajos…','book','']
+  ['file-install','Install CAD2D3D…','download','']
  ];
  const icons={
   'file-plus':'<path d="M4 3h11l5 5v13H4zM15 3v5h5M12 12v7m-3.5-3.5h7"/>',

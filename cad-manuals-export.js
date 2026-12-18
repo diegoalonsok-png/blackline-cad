@@ -11,6 +11,9 @@
   if(!refPromise)refPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=REF_URL;s.onload=()=>window.CAD_COMMAND_REFERENCE?resolve(window.CAD_COMMAND_REFERENCE):reject(Error('Referencia vacía'));s.onerror=()=>{refPromise=null;reject(Error('No se pudo cargar la referencia de comandos'))};document.head.append(s)});
   return refPromise;
  };
+ const isEN=()=>{try{return window.BlacklineUILanguage?.getLanguage?.()==='en'}catch(e){return false}};
+ let enRef=null;const loadEN=()=>enRef||(enRef=fetch('assets/cad-command-reference-en.json?v=20261218').then(r=>r.ok?r.json():null).catch(()=>null));
+ let EN=null;const dsc=r=>EN?.descriptions?.[r.cmd]?.en||r.desc,ctg=r=>EN?.categories?.[r.cat]||r.cat,sct=(k,t)=>EN?.shortcuts?.[k]?.en||t;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const run=cmd=>{const input=document.getElementById('command'),go=document.getElementById('runCommand');if(input&&go){input.value=cmd;go.click()}};
  const css=document.createElement('style');
@@ -46,6 +49,7 @@
  .blm-exp article button{justify-self:start;background:#f2b84b;color:#1b1406;border-color:#f2b84b;font-weight:700}
  .blm-exp small{color:#a9b8c2}
  .blm-link{color:#e7edf2;background:#232c34;border:1px solid #3d4b56;border-radius:6px;padding:7px 10px;text-decoration:none;white-space:nowrap}.blm-link:hover{background:#2e3a44}
+ .blm-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-bottom:6px}.blm-map a{display:grid;gap:2px;padding:8px 10px;border:1px solid #33414c;border-radius:7px;color:#e7edf2;text-decoration:none}.blm-map a:hover{background:#1c242b;border-color:#5d7486}.blm-map small{color:#a9b8c2}
  .blm-status{margin-top:12px;min-height:1.4em;color:#cfe3f1}
  .bl-light .blm-dlg{background:#fff;color:#17222a}`;
  document.head.append(css);
@@ -60,6 +64,18 @@
  }
 
  /* ---------- MANUALES ---------- */
+ const SITE=[
+  ['manual-comandos.html','Manual de comandos 2D','Todos los comandos de la A a la Z, abreviaturas y atajos'],
+  ['bim-command-reference.html','Comandos 3D y BIM','Muros, losas, aberturas, perfiles, vigas, columnas, planillas e IFC'],
+  ['guias-cad.html','Guías','Planos, arquitectura, XREF, cotas, bloques y render paso a paso'],
+  ['plans/','Blackline Plans','Biblioteca de plantas de arquitectura en DWG'],
+  ['blocks/','Blackline Blocks','Bloques CAD 2D y modelos 3D'],
+  ['convert/','Blackline Convert','Conversor de archivos: DWG, DXF, PDF, imágenes y 3D'],
+  ['search/','Blackline Search','Buscador con IA que no guarda nada'],
+  ['portal/','Portal y descargas','CAD2D3D BIM para Windows, Mac y Linux'],
+  ['novedades.html','Novedades','Qué cambió en cada versión'],
+  ['/','CAD2D3D BIM','Volver al programa']
+ ];
  const norm=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
  const aliases=r=>[r.cmd,...String(r.es||'').split(','),...String(r.en||'').split(',')].map(norm).filter(Boolean);
  const abbr=r=>{const a=[...String(r.es||'').split(','),...String(r.en||'').split(',')].map(x=>x.trim()).filter(x=>x&&x.length<=4);return [...new Set(a)].join(' · ')};
@@ -67,25 +83,26 @@
   q=norm(q);if(!q)return {exact:null,hits:[]};
   const all=ref.commands;
   const exact=all.find(r=>aliases(r).includes(q))||null;
-  const hits=all.filter(r=>r!==exact&&(aliases(r).some(a=>a.startsWith(q))||norm(r.desc).includes(q))).slice(0,14);
+  const hits=all.filter(r=>r!==exact&&(aliases(r).some(a=>a.startsWith(q))||norm(dsc(r)).includes(q))).slice(0,14);
   return {exact,hits};
  }
  function card(r){
   const names=[String(r.es||'').trim(),String(r.en||'').trim()].filter(Boolean).join(' · ');
   return '<div class="blm-card" role="status"><h3>'+esc(r.cmd)+'</h3>'+(names?'<small>También: '+esc(names)+'</small>':'')+
-   (r.key?'<p>Atajo: <kbd>'+esc(r.key)+'</kbd></p>':'')+'<p>'+esc(r.desc)+'</p><small>Categoría: '+esc(r.cat)+'</small><div class="blm-hits"><button type="button" data-run="'+esc(r.cmd)+'">▶ Usar '+esc(r.cmd)+'</button></div></div>';
+   (r.key?'<p>Atajo: <kbd>'+esc(r.key)+'</kbd></p>':'')+'<p>'+esc(dsc(r))+'</p><small>'+(EN?'Category: ':'Categoría: ')+esc(ctg(r))+'</small><div class="blm-hits"><button type="button" data-run="'+esc(r.cmd)+'">▶ Usar '+esc(r.cmd)+'</button></div></div>';
  }
  async function openManuals(){
-  const d=dialog('cadManualsDialog','MANUALES · COMANDOS BÁSICOS');const body=d.querySelector('.blm-body');
+  const d=dialog('cadManualsDialog','MANUAL · COMANDOS Y MAPA DEL SITIO');const body=d.querySelector('.blm-body');
   if(!d.open)d.showModal();
   if(!body.dataset.ready){
    body.innerHTML='<p>Cargando comandos…</p>';
    let ref;try{ref=await loadRef()}catch(e){body.innerHTML='<p>'+esc(e.message)+'</p>';return}
-   const table=cat=>'<table>'+ref.commands.filter(r=>r.cat===cat).sort((a,b)=>a.cmd.localeCompare(b.cmd)).map(r=>'<tr data-cmd="'+esc(r.cmd)+'" title="'+esc(r.desc)+'"><td>'+esc(r.cmd)+'</td><td class="k">'+esc(abbr(r)||r.key||'')+'</td></tr>').join('')+'</table>';
+   EN=isEN()?await loadEN():null;
+   const table=cat=>'<table>'+ref.commands.filter(r=>r.cat===cat).sort((a,b)=>a.cmd.localeCompare(b.cmd)).map(r=>'<tr data-cmd="'+esc(r.cmd)+'" title="'+esc(dsc(r))+'"><td>'+esc(r.cmd)+'</td><td class="k">'+esc(abbr(r)||r.key||'')+'</td></tr>').join('')+'</table>';
    body.innerHTML='<div class="blm-search"><input type="search" data-q placeholder="Escribí un comando: LINE, L, RECORTAR, OFFSET…" aria-label="Buscar comando" autocomplete="off" spellcheck="false"><a class="blm-link" href="manual-comandos.html" target="_blank" rel="noopener">Manual completo</a></div><div data-result></div>'+
     '<p><small>Escribí el nombre o la abreviatura en la línea de comandos y apretá Enter. Clic en un comando para ver cómo funciona.</small></p>'+
     '<div class="blm-cols"><section><h2>1 · DIBUJO (DRAW)</h2>'+table('Dibujo')+'</section><section><h2>2 · MODIFICAR (MODIFY)</h2>'+table('Modificar')+'</section></div>'+
-    '<h2 style="margin-top:14px">ATAJOS DE TECLADO</h2><table>'+ref.shortcuts.map(([k,t])=>'<tr><td class="k"><kbd>'+esc(k)+'</kbd></td><td>'+esc(t)+'</td></tr>').join('')+'</table>';
+    '<h2 style="margin-top:14px">MAPA DEL ECOSISTEMA CAD2D3D BIM</h2><div class="blm-map">'+SITE.map(([href,t,d])=>'<a href="'+href+'" target="_blank" rel="noopener"><strong>'+esc(t)+'</strong><small>'+esc(d)+'</small></a>').join('')+'</div>'+'<h2 style="margin-top:14px">ATAJOS DE TECLADO</h2><table>'+ref.shortcuts.map(([k,t])=>'<tr><td class="k"><kbd>'+esc(k)+'</kbd></td><td>'+esc(sct(k,t))+'</td></tr>').join('')+'</table>';
    body.dataset.ready='1';
    const q=body.querySelector('[data-q]'),out=body.querySelector('[data-result]');
    const show=text=>{const {exact,hits}=find(ref,text);
