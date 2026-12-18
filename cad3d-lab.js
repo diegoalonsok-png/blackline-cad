@@ -7607,9 +7607,7 @@ function init(){
  underlayGroup=new T.Group();scene.add(underlayGroup);if(underlay)drawUnderlay();
  bindCanvas(renderer.domElement);resize();applyViewCamera();applyRenderStyle();applySunSettings();
 }
-function updateCamera(){
- renderNavigationCube();
- if(!camera){scheduleFallbackDraw();render3DGrips();cad3dDrawUcsIcon();return;}
+function cad3dPoseCamera(camera){
  camera.up.set(0,0,1);
  if(Math.abs(orbit.el)===Math.PI/2)camera.up.set(0,1,0);
  if(viewMode==='walk'){
@@ -7618,9 +7616,14 @@ function updateCamera(){
  }else{
   camera.position.set(target.x+orbit.dist*Math.cos(orbit.el)*Math.cos(orbit.az),
    target.y+orbit.dist*Math.cos(orbit.el)*Math.sin(orbit.az),target.z+orbit.dist*Math.sin(orbit.el));
-  camera.lookAt(target);
+  camera.lookAt(target.x,target.y,target.z);
  }
- camera.updateMatrixWorld();renderRulers();render3DGrips();cad3dDrawUcsIcon();
+ camera.updateMatrixWorld();
+}
+function updateCamera(){
+ renderNavigationCube();
+ if(!camera){scheduleFallbackDraw();render3DGrips();cad3dDrawUcsIcon();return;}
+ cad3dPoseCamera(camera);renderRulers();render3DGrips();cad3dDrawUcsIcon();
  if(fallbackCanvas)fallbackDraw();
 }
 function applyViewCamera(){
@@ -14450,6 +14453,7 @@ function cad3dSunSideSetup(){
 }
 var cad3dRenderQuality=2;
 function cad3dRenderShot(){
+ if(!renderer&&fallbackCanvas){fallbackDraw();return fallbackCanvas.toDataURL('image/png')}
  var c=renderer.domElement,ratio=renderer.getPixelRatio(),url,needs=renderer.shadowMap.needsUpdate;
  try{
   if(cad3dRenderQuality>1){cad3dShadowHQ=true;applySunSettings();}
@@ -14461,7 +14465,7 @@ function cad3dRenderShot(){
 // Local, editable example. Never clear or replace an open project to run it.
 async function cad3dPavilion(){
  if(!root||root.hidden)await open();
- if(!renderer||!modelRoot)return text('El ejemplo de iluminación requiere WebGL');
+ if(!T)return text('No se pudo cargar la geometría 3D. Volvé a abrir el ejemplo.');
  if(records.length||underlay||placing||cad3dFileHandle)return text('Pabellón · Usá un modelo 3D vacío para abrir el ejemplo');
  try{
   const response=await fetch(new URL('assets/pabellon.3djson?v=20261217',document.baseURI));
@@ -14483,8 +14487,42 @@ async function cad3dPavilion(){
   cad3dRenderQuality=1;cad3dRenderPreview();
  }catch(e){text('Pabellón · '+e.message)}
 }
+// In compatibility mode the editor draws to a 2D canvas. The tracer only needs
+// mesh data and a camera, so it can use the same BIM geometry without a GPU.
+function cad3dTraceView(){
+ if(renderer&&camera&&modelRoot)return {
+  root:modelRoot,camera,ground:sunGround,plane:cad3dSection.enabled?cad3dSectionPlane:null
+ };
+ const group=new T.Group();
+ try{
+  const view=root.querySelector('.view'),aspect=view.clientWidth/Math.max(1,view.clientHeight);
+  const half=Math.max(.15,orbit.dist*.38);
+  const cam=viewMode==='ortho'?new T.OrthographicCamera(-half*aspect,half*aspect,half,-half,.02,2500)
+                            :new T.PerspectiveCamera(35,aspect,.02,2000);
+  cad3dPoseCamera(cam);
+  for(const r of records)if(visibleRecord(r))group.add(buildObject(r));
+  group.traverse(o=>{
+   if(!o.isMesh)return;
+   const m=o.material;
+   if(renderStyle==='model-sun'){
+    if(o.userData.cadWallTexture)o.visible=false;
+    if(o.userData.cadGlass&&cad3dOpaqueGlass){m.transparent=false;m.opacity=1}
+    if(!o.userData.cadCutout)m.map=null;
+   }else if(!o.userData.cadGlass&&!o.userData.cadCutout&&!m.map&&m.roughness===.8&&m.metalness===.04){
+    m.roughness=.54;m.metalness=.1;
+   }
+  });
+  const ground={visible:environmentSettings.showGround,material:{color:new T.Color(cad3dGroundColor())},position:{z:-.03}};
+  let plane=null;
+  if(cad3dSection.enabled){
+   const n=new T.Vector3(...cad3dSectionNormal());
+   plane=new T.Plane(n,-n[cad3dSection.axis]*cad3dSection.offset);
+  }
+  return {root:group,camera:cam,ground,plane};
+ }catch(e){disposeMeshes(group);throw e}
+}
 function cad3dRenderPreview(){
- if(!renderer||!scene||!camera)return text('El render necesita WebGL');
+ if(!T)return text('Esperá a que termine de cargar el motor de geometría 3D');
  if(document.getElementById('cad3dRenderPreview'))return;
  const d=document.createElement('div');d.id='cad3dRenderPreview';d.setAttribute('role','dialog');d.setAttribute('aria-label','Render');
  const b=(attr,val,label)=>'<button type="button" '+attr+'="'+val+'">'+label+'</button>';
@@ -14564,7 +14602,9 @@ function cad3dRenderPreview(){
    q('[data-stop]').hidden=false;
    const module=await import('./cad3d-ray.js?v=20261217-ray1');
    if(id!==sequence||!d.isConnected)return;
-   job=module.render({T,root:modelRoot,camera,ground:sunGround,plane:cad3dSection.enabled?cad3dSectionPlane:null,
+   const view=cad3dTraceView();
+   try{
+    job=module.render({T,...view,
     sun:sunSettings,lamps:q('[data-lights]').checked?cad3dLights:[],white:renderStyle==='model-sun',
     quality:cad3dRenderQuality,ev:+q('[data-ev]').value,fit:q('[data-fit]').checked,night},canvas,(percent,samples)=>{
      if(id!==sequence)return;
@@ -14572,6 +14612,7 @@ function cad3dRenderPreview(){
      status.textContent=(percent===1?'Listo':Math.floor(percent*100)+' %')+' · '+canvas.width+' × '+canvas.height+' · '+samples+' muestras/píxel';
      if(percent===1)q('[data-stop]').hidden=true;
     },e=>{if(id===sequence)failed(e)});
+   }finally{if(view.root!==modelRoot)disposeMeshes(view.root)}
   }catch(e){if(id===sequence)failed(e)}
  }
  function hour(h){

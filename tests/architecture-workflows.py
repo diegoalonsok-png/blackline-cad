@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 import os,json
 p=sync_playwright().start()
-b=p.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+b=p.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,args=['--disable-webgl'] if os.getenv('NO_WEBGL') else ['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
 t=b.new_page(viewport={'width':1250,'height':790})
 errors=[]
 t.on('pageerror',lambda e:(errors.append(e),print("error",e.message[:130],e.stack[:260])))
@@ -151,6 +151,7 @@ print('PASS · IFC labels, save/reopen, mesh and wall mirrors, schedule, undo')
 t.goto('http://127.0.0.1:8173/?mode=3d&example=pabellon')
 panel=t.locator('#cad3dRenderPreview')
 panel.wait_for()
+if os.getenv('NO_WEBGL'):assert t.locator('.cad3dFallback').is_visible()
 def brightness():
  t.wait_for_function("document.querySelector('#cad3dRenderPreview figcaption').textContent.startsWith('Listo')",timeout=90000)
  return panel.locator('canvas').evaluate('''c=>{
