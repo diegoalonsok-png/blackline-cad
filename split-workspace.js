@@ -7,7 +7,23 @@
  const paneKey=p=>session+'-'+p;
  const bridge=p=>{try{return $('frame-'+p).contentWindow.CAD2D_SPLIT_BRIDGE}catch(e){return null}};
  const report=message=>{$('notice').textContent=String(message)};
- window.BlacklineSplitWorkspace=Object.freeze({take(token,target){if(!transfer||transfer.token!==token||transfer.source===target||![paneKey('a'),paneKey('b')].includes(target))return null;const payload=transfer.payload;transfer=null;return payload},report});
+ // Arrastre directo desde el dibujo: el panel de origen informa la posición del puntero en sus coordenadas.
+ const ghost=document.createElement('div');ghost.id='splitCarryGhost';ghost.hidden=true;
+ ghost.style.cssText='position:fixed;z-index:50;pointer-events:none;padding:4px 9px;border-radius:6px;background:#123a2e;border:1px solid #51df92;color:#ecfff4;font:600 12px system-ui,sans-serif;box-shadow:0 4px 14px #0008;white-space:nowrap';
+ document.body.append(ghost);
+ const paneAt=(x,y)=>['a','b'].find(p=>{const r=$('frame-'+p).getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});
+ async function carry(sourceKey,x,y,phase,count){
+  const src=['a','b'].find(p=>paneKey(p)===sourceKey);if(!src)return;
+  const fr=$('frame-'+src).getBoundingClientRect(),px=fr.left+x,py=fr.top+y,dst=paneAt(px,py);
+  for(const p of ['a','b'])$('pane-'+p).classList.toggle('drop-target',phase==='move'&&p===dst&&p!==src);
+  if(phase==='move'){ghost.hidden=false;ghost.style.left=(px+14)+'px';ghost.style.top=(py+12)+'px';ghost.textContent=dst&&dst!==src?'+ Copiar '+(count||'')+' a '+dst.toUpperCase():'Soltá dentro del otro dibujo';return}
+  ghost.hidden=true;if(phase!=='drop')return;
+  if(!dst||dst===src)return report('Soltá los objetos dentro del otro dibujo');
+  const from=bridge(src),to=bridge(dst);if(!from||!to)return report('Drawing is still loading');
+  const r=$('frame-'+dst).getBoundingClientRect(),payload=from.exportSelection();
+  const n=await to.importSelection(payload,px-r.left,py-r.top);$('frame-'+dst).focus();report(n+' objects copied · '+payload.name+' → '+dst.toUpperCase());
+ }
+ window.BlacklineSplitWorkspace=Object.freeze({take(token,target){if(!transfer||transfer.token!==token||transfer.source===target||![paneKey('a'),paneKey('b')].includes(target))return null;const payload=transfer.payload;transfer=null;return payload},report,carry});
  for(const p of ['a','b']){
   $('frame-'+p).src='/?splitPane='+encodeURIComponent(paneKey(p));
   const button=$('drag-'+p);
@@ -16,6 +32,9 @@
    catch(e){ev.preventDefault();report(e.message)}
   });
   button.addEventListener('dragend',()=>{transfer=null});
+  // Un clic (sin arrastrar) copia la selección y pide el punto de inserción en el otro dibujo.
+  button.addEventListener('click',()=>{const other=p==='a'?'b':'a',from=bridge(p),to=bridge(other);if(!from||!to)return report('Drawing is still loading');
+   try{const payload=from.exportSelection();$('frame-'+other).focus();to.armPaste(payload);report('Clic en el dibujo '+other.toUpperCase()+' para ubicar '+payload.count+' objetos · Esc cancela')}catch(e){report(e.message)}});
  }
  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const a=bridge(b.dataset.pane);if(!a)return report('Drawing is still loading');try{Promise.resolve(a[b.dataset.act]()).catch(e=>report(e.message))}catch(e){report(e.message)}});
  $('orientation').onclick=()=>{const stacked=$('panes').classList.toggle('stacked');$('orientation').textContent=stacked?'↔ Side by side':'↕ Stack'};

@@ -13994,6 +13994,13 @@ window.CAD2D_SPLIT_BRIDGE=Object.freeze({
   if(text.length>40000000)throw Error('Selection too large');
   return {text,name:state.file,count:items.length,unit:state.unit};
  },
+ armPaste:(payload)=>{// clic en «Copiar»: el dibujante indica el punto de inserción en este dibujo
+  if(cadBlockEdit||window.BlacklineCAD3D?.enabled||cadActiveSpace!=='model')throw Error('Paste in 2D model space');
+  canvas.focus({preventScroll:true});
+  cadPickPointOnce('Pegar '+payload.count+' objetos de '+payload.name+' · clic en el punto de inserción · Esc cancela',async base=>{
+   try{const added=await cadInsertDxfPlan(null,payload.name+' · copied selection',{text:payload.text,base});parent.BlacklineSplitWorkspace?.report((added?.length||0)+' objects copied · '+payload.name)}catch(e){toast(e.message)}});
+  return true;
+ },
  importSelection:async(payload,clientX,clientY)=>{
   if(cadBlockEdit||window.BlacklineCAD3D?.enabled||cadActiveSpace!=='model')throw Error('Drop in 2D model space');
   const r=canvas.getBoundingClientRect();if(clientX<r.left||clientX>r.right||clientY<r.top||clientY>r.bottom)throw Error('Drop on the destination canvas');
@@ -14011,6 +14018,29 @@ window.CAD2D_SPLIT_BRIDGE=Object.freeze({
   const mime='application/x-blackline-drawing-selection';
   const carries=ev=>Array.from(ev.dataTransfer?.types||[]).includes(mime);
   document.addEventListener('dragover',ev=>{if(carries(ev)){ev.preventDefault();ev.dataTransfer.dropEffect='copy'}},true);
+  /* Arrastrar entre dibujos como en el CAD de escritorio (18 dic 2026): apretar sobre objetos ya seleccionados,
+     mantener y soltar dentro del otro panel. Mientras el puntero sigue en este panel todo funciona igual (ventana de selección). */
+  let carry=null;
+  const outside=ev=>ev.clientX<0||ev.clientY<0||ev.clientX>innerWidth||ev.clientY>innerHeight;
+  canvas.addEventListener('pointerdown',ev=>{
+   carry=null;if(ev.button!==0||ev.shiftKey||state.tool!=='select'||!state.selected.length||cadActiveSpace!=='model'||cadBlockEdit)return;
+   const raw=P(ev.offsetX,ev.offsetY);
+   try{if(cadPrimitiveGripPlacement||cadPrimitiveGripHit(raw)||cadMoveVertexAt(raw)||cadOpeningQuickHit(raw)||cadGenericGripHit(raw)||findWallMiddleGrip(raw)||findSelectedBlockGrip(raw)||cadWallFlipHit(raw))return}catch(e){return}// los grips siguen editando
+   const q=world(raw),sel=new Set(state.selected);
+   if(state.entities.some(e=>sel.has(e.id)&&hit(e,q)))carry={id:ev.pointerId,active:false};
+  },true);
+  canvas.addEventListener('pointermove',ev=>{
+   if(!carry||carry.id!==ev.pointerId)return;
+   if(!carry.active&&outside(ev)){carry.active=true;state.drag=null;canvas.style.cursor='copy';schedule();}
+   if(carry.active){ev.preventDefault();ev.stopImmediatePropagation();try{parent.BlacklineSplitWorkspace.carry(key,ev.clientX,ev.clientY,'move',window.CAD2D_SPLIT_BRIDGE.selected())}catch(e){}}
+  },true);
+  const endCarry=async ev=>{
+   if(!carry||carry.id!==ev.pointerId)return;const was=carry.active;carry=null;
+   if(!was)return;ev.preventDefault();ev.stopImmediatePropagation();state.drag=null;canvas.style.cursor='';schedule();
+   if(ev.type!=='pointerup'){try{parent.BlacklineSplitWorkspace.carry(key,0,0,'cancel')}catch(e){}return}
+   try{await parent.BlacklineSplitWorkspace.carry(key,ev.clientX,ev.clientY,'drop')}catch(e){toast(e.message)}
+  };
+  canvas.addEventListener('pointerup',endCarry,true);canvas.addEventListener('pointercancel',endCarry,true);
   document.addEventListener('drop',async ev=>{
    if(!carries(ev))return;ev.preventDefault();ev.stopImmediatePropagation();
    try{const token=ev.dataTransfer.getData(mime),payload=parent.BlacklineSplitWorkspace.take(token,key);if(!payload)throw Error('Invalid transfer or same drawing');
