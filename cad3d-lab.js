@@ -9919,7 +9919,7 @@ function cad3dBuildRailing(r,group){
 }
 function buildObject(r){
  var group=new T.Group();group.userData.owner=r.id;group.position.set(r.x||0,r.y||0,r.z||0);group.rotation.z=(r.rot||0)*Math.PI/180;
- if(r.type==='box')addMesh(boxGeom(r.w,r.d,r.h),0x9ea9b4,r.id,group);
+ if(r.type==='box'){if(r.section&&cad3dValidSection(r.section))cad3dBuildSection(r,group);else addMesh(boxGeom(r.w,r.d,r.h),0x9ea9b4,r.id,group);}
  if(r.type==='stair')cad3dBuildStair(r,group);
  if(r.type==='railing')cad3dBuildRailing(r,group);
  if(r.type==='block3d')buildCAD3DBlock(r,group);
@@ -10576,6 +10576,116 @@ function cad3dCreateBimStructure(kind){
   cad3dHistoryStart();const r=Object.assign(newRecord('box'),spec);records.push(r);selected=[r.id];selectedOpeningId=null;redraw();renderProps();cad3dHistoryCapture();text('BIM · '+kind+' created · edit dimensions in Properties');
  }catch(e){text(e.message);}
 }
+/* ===== PERFILES ESTRUCTURALES PARAMÉTRICOS (18 dic 2026) =====
+   Vigas y columnas BIM con sección real: doble T (IPE, IPN, HEB o a medida), T, U/C (UPN), ángulo L,
+   tubo rectangular y redondo; hormigón rectangular, circular, en L, en T, en cruz y poligonal.
+   La sección vive en r.section; el tamaño exterior sigue en w/d/h, así grips, mover y Propiedades no cambian.
+   Columna: ancho B = w (X), alto de sección H = d (Y), largo = h (Z). Viga: largo = w (X), B = d (Y), H = h (Z).
+   IFC4: IfcIShapeProfileDef, IfcTShapeProfileDef, IfcUShapeProfileDef, IfcLShapeProfileDef,
+   IfcRectangleHollowProfileDef, IfcCircleHollowProfileDef, IfcRectangle/Circle y IfcArbitraryClosedProfileDef. */
+const CAD3D_SECTION_SHAPES={
+ I:{name:'Doble T (I / H)',steel:true,p:['tw','tf']},T:{name:'T',steel:true,p:['tw','tf']},U:{name:'U / C (canal)',steel:true,p:['tw','tf']},
+ L:{name:'Ángulo L',steel:true,p:['t']},RHS:{name:'Tubo rectangular / cuadrado',steel:true,p:['t']},CHS:{name:'Tubo redondo',steel:true,p:['t']},
+ RECT:{name:'Hormigón rectangular',steel:false,p:[]},CIRC:{name:'Hormigón circular',steel:false,p:[]},
+ LCOL:{name:'Hormigón en L',steel:false,p:['t']},TCOL:{name:'Hormigón en T',steel:false,p:['t']},CROSS:{name:'Hormigón en cruz',steel:false,p:['t']},
+ POLY:{name:'Hormigón poligonal',steel:false,p:['n']}
+};
+const CAD3D_SECTION_PARAM_LABEL={tw:'Espesor de alma (mm)',tf:'Espesor de ala (mm)',t:'Espesor (mm)',n:'Cantidad de lados'};
+/* Catálogo nominal (mm): [nombre, forma, H, B, tw, tf | t]. Valores de tablas de perfiles laminados; verificar con el fabricante.
+   IPN y UPN tienen alas de espesor variable: acá se modelan con el espesor medio de tabla (alas paralelas). */
+const CAD3D_SECTION_CATALOG=(()=>{const L=[];
+ for(const [n,h,b,tw,tf] of [[100,100,55,4.1,5.7],[120,120,64,4.4,6.3],[140,140,73,4.7,6.9],[160,160,82,5,7.4],[180,180,91,5.3,8],[200,200,100,5.6,8.5],[220,220,110,5.9,9.2],[240,240,120,6.2,9.8],[270,270,135,6.6,10.2],[300,300,150,7.1,10.7],[330,330,160,7.5,11.5],[360,360,170,8,12.7],[400,400,180,8.6,13.5]])L.push(['IPE '+n,'I',h,b,tw,tf]);
+ for(const [n,h,b,tw,tf] of [[80,80,42,3.9,5.9],[100,100,50,4.5,6.8],[120,120,58,5.1,7.7],[140,140,66,5.7,8.6],[160,160,74,6.3,9.5],[180,180,82,6.9,10.4],[200,200,90,7.5,11.3],[220,220,98,8.1,12.2],[240,240,106,8.7,13.1],[260,260,113,9.4,14.1],[280,280,119,10.1,15.2],[300,300,125,10.8,16.2]])L.push(['IPN '+n,'I',h,b,tw,tf]);
+ for(const [n,h,b,tw,tf] of [[100,100,100,6,10],[120,120,120,6.5,11],[140,140,140,7,12],[160,160,160,8,13],[180,180,180,8.5,14],[200,200,200,9,15],[220,220,220,9.5,16],[240,240,240,10,17],[260,260,260,10,17.5],[280,280,280,10.5,18],[300,300,300,11,19]])L.push(['HEB '+n,'I',h,b,tw,tf]);
+ for(const [n,h,b,tw,tf] of [[80,80,45,6,8],[100,100,50,6,8.5],[120,120,55,7,9],[140,140,60,7,10],[160,160,65,7.5,10.5],[180,180,70,8,11],[200,200,75,8.5,11.5],[220,220,80,9,12.5],[240,240,85,9.5,13],[260,260,90,10,14],[280,280,95,10,15],[300,300,100,10,16]])L.push(['UPN '+n,'U',h,b,tw,tf]);
+ for(const [a,t] of [[38,4.8],[50,5],[63,6.4],[76,6.4],[100,9.5]])L.push(['L '+a+'×'+a+'×'+t,'L',a,a,t]);
+ for(const [h,b,t] of [[40,40,2],[50,50,2.5],[60,60,3.2],[80,80,3.2],[100,100,4],[120,120,5],[150,150,6],[100,50,3.2],[120,60,4],[150,100,5],[200,100,6]])L.push(['Tubo '+h+'×'+b+'×'+t,'RHS',h,b,t]);
+ for(const [d,t] of [[48.3,3.2],[60.3,3.6],[76.1,3.6],[88.9,4],[114.3,4.5],[168.3,6.3]])L.push(['Tubo Ø'+d+'×'+t,'CHS',d,d,t]);
+ return L;})();
+function cad3dSectionAxis(r){return r.section?.axis||(cad3dBimCategory(r)==='beam'?'x':'z');}
+function cad3dSectionDims(r){// B = ancho de sección, H = alto de sección, L = largo del elemento (m)
+ return cad3dSectionAxis(r)==='x'?{B:r.d,H:r.h,L:r.w}:{B:r.w,H:r.d,L:r.h};
+}
+function cad3dSectionOutline(sec,B,H){
+ const s=sec.shape,mm=v=>Math.max(.0005,(Number(v)||0)/1000),hb=B/2,hh=H/2,circle=(R,n)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2;return [R*Math.cos(a),R*Math.sin(a)];});
+ const lim=(v,max)=>Math.min(v,max*.98);
+ if(s==='I'){const tw=lim(mm(sec.tw),B),tf=lim(mm(sec.tf),H/2);return {outer:[[-hb,-hh],[hb,-hh],[hb,-hh+tf],[tw/2,-hh+tf],[tw/2,hh-tf],[hb,hh-tf],[hb,hh],[-hb,hh],[-hb,hh-tf],[-tw/2,hh-tf],[-tw/2,-hh+tf],[-hb,-hh+tf]],holes:[]};}
+ if(s==='T'){const tw=lim(mm(sec.tw),B),tf=lim(mm(sec.tf),H);return {outer:[[-tw/2,-hh],[tw/2,-hh],[tw/2,hh-tf],[hb,hh-tf],[hb,hh],[-hb,hh],[-hb,hh-tf],[-tw/2,hh-tf]],holes:[]};}
+ if(s==='U'){const tw=lim(mm(sec.tw),B),tf=lim(mm(sec.tf),H/2);return {outer:[[-hb,-hh],[hb,-hh],[hb,-hh+tf],[-hb+tw,-hh+tf],[-hb+tw,hh-tf],[hb,hh-tf],[hb,hh],[-hb,hh]],holes:[]};}
+ if(s==='L'){const t=lim(mm(sec.t),Math.min(B,H));return {outer:[[-hb,-hh],[hb,-hh],[hb,-hh+t],[-hb+t,-hh+t],[-hb+t,hh],[-hb,hh]],holes:[]};}
+ if(s==='RHS'){const t=lim(mm(sec.t),Math.min(B,H)/2);return {outer:[[-hb,-hh],[hb,-hh],[hb,hh],[-hb,hh]],holes:[[[-hb+t,-hh+t],[-hb+t,hh-t],[hb-t,hh-t],[hb-t,-hh+t]]]};}
+ if(s==='CHS'){const R=Math.min(B,H)/2,t=lim(mm(sec.t),R);return {outer:circle(R,40),holes:[circle(R-t,40).reverse()]};}
+ if(s==='CIRC')return {outer:circle(Math.min(B,H)/2,48),holes:[]};
+ if(s==='POLY'){const n=Math.max(3,Math.min(24,Math.round(Number(sec.n)||8)));return {outer:circle(Math.min(B,H)/2,n),holes:[]};}
+ if(s==='LCOL'){const t=lim(mm(sec.t),Math.min(B,H));return {outer:[[-hb,-hh],[hb,-hh],[hb,-hh+t],[-hb+t,-hh+t],[-hb+t,hh],[-hb,hh]],holes:[]};}
+ if(s==='TCOL'){const t=lim(mm(sec.t),Math.min(B,H));return {outer:[[-t/2,-hh],[t/2,-hh],[t/2,hh-t],[hb,hh-t],[hb,hh],[-hb,hh],[-hb,hh-t],[-t/2,hh-t]],holes:[]};}
+ if(s==='CROSS'){const t=lim(mm(sec.t),Math.min(B,H));return {outer:[[-t/2,-hh],[t/2,-hh],[t/2,-t/2],[hb,-t/2],[hb,t/2],[t/2,t/2],[t/2,hh],[-t/2,hh],[-t/2,t/2],[-hb,t/2],[-hb,-t/2],[-t/2,-t/2]],holes:[]};}
+ return {outer:[[-hb,-hh],[hb,-hh],[hb,hh],[-hb,hh]],holes:[]};
+}
+function cad3dSectionArea(o){const a=p=>Math.abs(p.reduce((t,v,i)=>{const w=p[(i+1)%p.length];return t+v[0]*w[1]-w[0]*v[1];},0))/2;return a(o.outer)-o.holes.reduce((t,h)=>t+a(h),0);}
+function cad3dValidSection(sec){
+ if(!sec||typeof sec!=='object'||!Object.prototype.hasOwnProperty.call(CAD3D_SECTION_SHAPES,sec.shape))return false;
+ for(const k of CAD3D_SECTION_SHAPES[sec.shape].p){const v=Number(sec[k]);if(!Number.isFinite(v)||(k==='n'?v<3||v>24:v<=0||v>2000))return false;}
+ return !sec.axis||['x','z'].includes(sec.axis);
+}
+function cad3dBuildSection(r,group){
+ const {B,H,L}=cad3dSectionDims(r),o=cad3dSectionOutline(r.section,B,H);
+ const sh=new T.Shape();sh.moveTo(o.outer[0][0],o.outer[0][1]);o.outer.slice(1).forEach(p=>sh.lineTo(p[0],p[1]));sh.closePath();
+ for(const hole of o.holes){const hp=new T.Path();hp.moveTo(hole[0][0],hole[0][1]);hole.slice(1).forEach(p=>hp.lineTo(p[0],p[1]));hp.closePath();sh.holes.push(hp);}
+ const g=new T.ExtrudeGeometry(sh,{depth:L,steps:1,bevelEnabled:false,curveSegments:8});
+ if(cad3dSectionAxis(r)==='x'){// sección en el plano YZ, largo a lo largo de X, apoyada en z=0
+  g.rotateY(Math.PI/2);g.rotateX(Math.PI/2);g.translate(-L/2,0,H/2);
+ }
+ const steel=CAD3D_SECTION_SHAPES[r.section.shape]?.steel;
+ addMesh(g,steel?0x8f9aa5:0xb7b3aa,r.id,group);
+}
+function cad3dSectionLabel(r){const s=r.section;if(!s)return '';return s.catalog||CAD3D_SECTION_SHAPES[s.shape]?.name||s.shape;}
+/* Panel de Propiedades: forma, perfil de catálogo y espesores. */
+function cad3dSectionHTML(r){
+ const cat=cad3dBimCategory(r);if(r.type!=='box'||!['column','beam','member'].includes(cat))return '';
+ const s=r.section||{shape:'RECT'},opt=(v,t,cur)=>'<option value="'+escapeHtml(v)+'"'+(v===cur?' selected':'')+'>'+escapeHtml(t)+'</option>';
+ let h='<details class="detail cad3dSectionProps" open><summary>SECCIÓN · '+escapeHtml(cad3dSectionLabel(r)||'Rectangular')+'</summary>';
+ h+='<label>Forma <select data-sec="shape">'+Object.entries(CAD3D_SECTION_SHAPES).map(([k,v])=>opt(k,v.name,s.shape)).join('')+'</select></label>';
+ const list=CAD3D_SECTION_CATALOG.filter(c=>c[1]===s.shape);
+ if(list.length)h+='<label>Perfil de catálogo <select data-sec="catalog">'+opt('','A medida',s.catalog||'')+list.map(c=>opt(c[0],c[0],s.catalog||'')).join('')+'</select></label>';
+ for(const k of (CAD3D_SECTION_SHAPES[s.shape]||{p:[]}).p)h+='<label>'+escapeHtml(CAD3D_SECTION_PARAM_LABEL[k])+' <input type="number" data-sec="'+k+'" min="'+(k==='n'?3:.5)+'" max="'+(k==='n'?24:500)+'" step="'+(k==='n'?1:.1)+'" value="'+escapeHtml(String(s[k]??''))+'"></label>';
+ h+='<label>Orientación <select data-sec="axis">'+opt('z','Vertical (columna)',cad3dSectionAxis(r))+opt('x','Horizontal (viga)',cad3dSectionAxis(r))+'</select></label>';
+ const {B,H,L}=cad3dSectionDims(r),A=r.section?cad3dSectionArea(cad3dSectionOutline(s,B,H)):B*H;
+ h+='<div class="detail">Sección '+(B*1000).toFixed(0)+' × '+(H*1000).toFixed(0)+' mm · área '+(A*1e4).toFixed(2)+' cm² · largo '+L.toFixed(2)+' m'+(CAD3D_SECTION_SHAPES[s.shape]?.steel?' · peso ≈ '+(A*7850).toFixed(1)+' kg/m':'')+'</div>';
+ return h+'</details>';
+}
+function cad3dSetSectionField(r,input){
+ const k=input.dataset.sec,cur=r.section?{...r.section}:{shape:'RECT'},axis=cad3dSectionAxis(r);
+ let next={...cur};
+ if(k==='shape'){const shape=input.value;if(!CAD3D_SECTION_SHAPES[shape])return false;next={shape,axis:cur.axis};const d={I:{tw:5.6,tf:8.5},T:{tw:8,tf:10},U:{tw:8.5,tf:11.5},L:{t:6.4},RHS:{t:4},CHS:{t:4},LCOL:{t:200},TCOL:{t:200},CROSS:{t:200},POLY:{n:8}}[shape];Object.assign(next,d||{});}
+ else if(k==='catalog'){
+  if(!input.value){delete next.catalog;}
+  else{const c=CAD3D_SECTION_CATALOG.find(x=>x[0]===input.value);if(!c)return false;const [name,shape,Hm,Bm,a,b]=c;next={shape,axis:cur.axis,catalog:name};
+   if(shape==='I'||shape==='U'||shape==='T'){next.tw=a;next.tf=b;}else next.t=a;
+   const B=Bm/1000,H=Hm/1000;if(axis==='x'){r.d=B;r.h=H;}else{r.w=B;r.d=H;}}
+ }else if(k==='axis'){if(!['x','z'].includes(input.value))return false;
+  if(input.value!==axis){// pasar de columna a viga o al revés conservando sección y largo
+   const {B,H,L}=cad3dSectionDims(r);if(input.value==='x'){r.w=L;r.d=B;r.h=H;}else{r.w=B;r.d=H;r.h=L;}}
+  next.axis=input.value;
+ }else{const v=Number(String(input.value).replace(',','.'));if(!Number.isFinite(v))return false;next[k]=v;delete next.catalog;}
+ if(!cad3dValidSection(next))return false;
+ r.section=next;return true;
+}
+/* VIGAPERFIL / COLUMNAPERFIL: crea el elemento con un perfil de catálogo y lo deja seleccionado. */
+function cad3dCreateSectionMember(kind){
+ if(records.length>=1000)return text('BIM: límite de objetos del modelo');
+ if(!editableRecord({layerId:currentLayer}))return text('BIM: la capa actual no es editable');
+ const beam=kind==='Beam',def=beam?'IPE 200':'HEB 200',c=CAD3D_SECTION_CATALOG.find(x=>x[0]===def);
+ const input=window.prompt((beam?'Viga':'Columna')+' de perfil — '+(beam?'largo':'altura')+' (m); centro X; centro Y; base Z',(beam?'4':'3')+'; 0; 0; '+(beam?'2.6':'0'));
+ if(input===null)return;
+ const v=input.split(';').map(s=>Number(String(s).trim().replace(',','.')));
+ if(v.length!==4||v.some(n=>!Number.isFinite(n))||v[0]<.05||v[0]>200||v.slice(1).some(n=>Math.abs(n)>10000))return text('Valores inválidos: '+(beam?'largo':'altura')+'; X; Y; Z en metros');
+ const [len,x,y,z]=v,B=c[3]/1000,H=c[2]/1000;
+ const spec=beam?{type:'box',bimClass:'Beam',name:'Viga '+def,w:len,d:B,h:H,x,y,z}:{type:'box',bimClass:'Column',name:'Columna '+def,w:B,d:H,h:len,x,y,z};
+ spec.section={shape:'I',axis:beam?'x':'z',catalog:def,tw:c[4],tf:c[5]};
+ cad3dHistoryStart();const r=Object.assign(newRecord('box'),spec);records.push(r);selected=[r.id];selectedOpeningId=null;redraw();renderProps();cad3dHistoryCapture();
+ text('BIM · '+(beam?'viga':'columna')+' '+def+' creada · cambiá forma y perfil en Propiedades › Sección');
+}
 function cad3dBimWallLayers(input,thickness){
  if(!Number.isFinite(thickness)||thickness<=0||thickness>1000||!Array.isArray(input)||!input.length||input.length>16)throw Error('BIMWALL: invalid wall assembly');
  const layers=input.map(l=>{
@@ -10827,6 +10937,7 @@ function renderProps(){
  if(!focus&&r.bimClass)html+='<div class="detail">BIM class: '+escapeHtml(r.bimClass)+'</div>';
  if(!focus)html+='<div class="detail">BIM level: '+escapeHtml(r.bimLevel?.name||'Unassigned')+' <button type="button" class="btn" data-bim-level>Assign level</button></div>';
  if(!focus&&r.type!=='profile2d'||!focus&&r.extrudedHeight>0)html+=cad3dBimPropsHTML(r);
+ if(!focus)html+=cad3dSectionHTML(r);
  if(r.type==='wall'&&!focus){const q=cad3dBimWallQuantities(r);html+='<div class="detail">BIM wall · '+escapeHtml(q.status)+(Number.isFinite(q.netArea)?' · '+q.netArea.toFixed(2)+' m² net':'')+' <button type="button" class="btn" data-bim-wall>Wall assembly</button> <button type="button" class="btn" data-bim-qto>Quantities CSV</button></div>';}
  if(r.type==='slab'&&!focus)html+=cad3dSlabCutHTML(r);
  var host=['wall','slab','stair','railing'].includes(r.type);
@@ -10942,6 +11053,11 @@ function cad3dRailPartsHTML(r){
 }
 function change(e){
  var input=e.target;
+ if(input.matches('[data-sec]')){
+  var sr=records.find(function(v){return selected.includes(v.id);});if(!sr||!editableRecord(sr)||sr.type!=='box')return;
+  cad3dHistoryStart();var sok=cad3dSetSectionField(sr,input);redraw();cad3dHistoryCapture();renderProps();
+  return text(sok?'Sección actualizada · '+cad3dSectionLabel(sr)+' · se exporta en IFC con su perfil':'Valor de sección no válido');
+ }
  if(input.matches('[data-bim-class],[data-bim-prop]')){
   var br=records.find(function(v){return selected.includes(v.id);});if(!br||!editableRecord(br))return;
   cad3dHistoryStart();var ok=cad3dSetBimField(br,input);cad3dHistoryCapture();renderProps();
@@ -12265,7 +12381,10 @@ function cad3dMassProperties(r){
  if(!validPosition)return unsupported('Posición inválida');
  let volume,surface,center=[0,0,0],kind='solid',reason='';
  const w=r.w,d=r.d,h=r.h,R=r.radius;
- if(r.type==='box'&&positive(w,d,h)){
+ if(r.type==='box'&&positive(w,d,h)&&r.section&&cad3dValidSection(r.section)){
+  const dm=cad3dSectionDims(r),o=cad3dSectionOutline(r.section,dm.B,dm.H),A=cad3dSectionArea(o),per=[o.outer,...o.holes].reduce((t,p)=>t+p.reduce((u,v,i)=>{const q=p[(i+1)%p.length];return u+Math.hypot(q[0]-v[0],q[1]-v[1]);},0),0);
+  volume=A*dm.L;surface=2*A+per*dm.L;center[2]=h/2;kind='section';
+ }else if(r.type==='box'&&positive(w,d,h)){
   volume=w*d*h;surface=2*(w*d+w*h+d*h);center[2]=h/2;
  }else if(r.type==='sphere'&&positive(R)){
   volume=4*Math.PI*R**3/3;surface=4*Math.PI*R**2;center[2]=R;
@@ -13113,6 +13232,8 @@ function run3DCommand(){
  if(['bimwall','bimwalllayers'].includes(command)){cad3dEditBimWall();return;}
  if(command==='bimcolumn'){cad3dCreateBimStructure('Column');return;}
  if(command==='bimbeam'){cad3dCreateBimStructure('Beam');return;}
+ if(['vigaperfil','beamprofile','steelbeam','vigaacero','perfilviga'].includes(command)){cad3dCreateSectionMember('Beam');return;}
+ if(['columnaperfil','columnprofile','steelcolumn','columnaacero','perfilcolumna'].includes(command)){cad3dCreateSectionMember('Column');return;}
  if(['bimfooting','bimfoundation'].includes(command)){cad3dCreateBimStructure('Footing');return;}
  if(['bimqto','bimquantities'].includes(command)){cad3dBimQTO();return;}
  if(['planillaaberturas','tablaaberturas','doorschedule','windowschedule','openingschedule','planilla'].includes(command)){cad3dScheduleTo2D();return;}
@@ -13499,7 +13620,23 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
   if(sd){
    const a=sd.rot*Math.PI/180,col=o.parts?.[0]?.color||[160,160,160],op=o.parts?.[0]?.opacity;let solid;
    pl=place(lvl.pl,[sd.x,sd.y,sd.z-lvl.elev],[Math.cos(a),Math.sin(a)]);
-   if(sd.kind==='rect'&&o.cls==='beam'&&sd.w>=sd.h){
+      if(sd.kind==='section'){
+    // Perfil estructural con su definición IFC estándar (los programas BIM y de cálculo lo reconocen como perfil).
+    const sec=sd.sec,mm=v=>Math.max(.0005,(Number(v)||0)/1000),P2=add('IFCAXIS2PLACEMENT2D',pt2([0,0])+',$'),nm=str(sec.catalog||CAD3D_SECTION_SHAPES[sec.shape]?.name||sec.shape),B=num(sd.B),H=num(sd.H);
+    let prof;
+    if(sec.shape==='I')prof=add('IFCISHAPEPROFILEDEF','.AREA.,'+nm+','+P2+','+B+','+H+','+num(mm(sec.tw))+','+num(mm(sec.tf))+',$,$,$');
+    else if(sec.shape==='T')prof=add('IFCTSHAPEPROFILEDEF','.AREA.,'+nm+','+P2+','+H+','+B+','+num(mm(sec.tw))+','+num(mm(sec.tf))+',$,$,$,$,$');
+    else if(sec.shape==='U')prof=add('IFCUSHAPEPROFILEDEF','.AREA.,'+nm+','+P2+','+H+','+B+','+num(mm(sec.tw))+','+num(mm(sec.tf))+',$,$,$');
+    else if(sec.shape==='L')prof=add('IFCLSHAPEPROFILEDEF','.AREA.,'+nm+','+P2+','+H+','+B+','+num(mm(sec.t))+',$,$,$');
+    else if(sec.shape==='RHS')prof=add('IFCRECTANGLEHOLLOWPROFILEDEF','.AREA.,'+nm+','+P2+','+B+','+H+','+num(mm(sec.t))+',$,$');
+    else if(sec.shape==='CHS')prof=add('IFCCIRCLEHOLLOWPROFILEDEF','.AREA.,'+nm+','+P2+','+num(Math.min(sd.B,sd.H)/2)+','+num(mm(sec.t)));
+    else if(sec.shape==='RECT')prof=add('IFCRECTANGLEPROFILEDEF','.AREA.,'+nm+','+P2+','+B+','+H);
+    else if(sec.shape==='CIRC')prof=add('IFCCIRCLEPROFILEDEF','.AREA.,'+nm+','+P2+','+num(Math.min(sd.B,sd.H)/2));
+    else prof=add('IFCARBITRARYCLOSEDPROFILEDEF','.AREA.,'+nm+','+poly2(sd.outline.outer));
+    if(sd.axis==='x'){const pos=add('IFCAXIS2PLACEMENT3D',pt3([-sd.w/2,0,sd.h/2])+','+dir3([1,0,0])+','+dir3([0,1,0]));solid=add('IFCEXTRUDEDAREASOLID',prof+','+pos+','+Z+','+num(sd.len));}
+    else solid=extrude(prof,null,sd.len);
+    qty={Length:sd.len,CrossSectionArea:sd.area,GrossVolume:sd.area*sd.len,NetVolume:sd.area*sd.len};
+   }else if(sd.kind==='rect'&&o.cls==='beam'&&sd.w>=sd.h){
     // Beam: section d × h extruded along its length (local X), as structural programs expect.
     const pos=add('IFCAXIS2PLACEMENT3D',pt3([-sd.w/2,0,sd.h/2])+','+dir3([1,0,0])+','+dir3([0,1,0]));
     solid=add('IFCEXTRUDEDAREASOLID',rect(0,0,sd.d,sd.h)+','+pos+','+Z+','+num(sd.w));
@@ -13520,6 +13657,7 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
   const PSET={column:'Pset_ColumnCommon',beam:'Pset_BeamCommon',footing:'Pset_FootingCommon',member:'Pset_MemberCommon',plate:'Pset_PlateCommon',curtainwall:'Pset_CurtainWallCommon',covering:'Pset_CoveringCommon',furniture:'Pset_FurnitureTypeCommon',railing:'Pset_RailingCommon',proxy:'Pset_BuildingElementProxyCommon',door:'Pset_DoorCommon',window:'Pset_WindowCommon',slab:'Pset_SlabCommon',roof:'Pset_SlabCommon',wall:'Pset_WallCommon',stair:'Pset_StairCommon'};
   const structural=['column','beam','footing','member','plate'].includes(o.cls);
   const common={...(structural?{LoadBearing:true}:{}),...(o.cls==='railing'?{Height:o.h}:{}),...(o.cls==='curtainwall'?{Reference:o.style,IsExternal:typeof o.external==='boolean'?o.external:undefined}:{}),...(o.props||{})};
+  if(o.solid?.kind==='section'&&common.Reference==null)common.Reference=o.solid.sec.catalog||CAD3D_SECTION_SHAPES[o.solid.sec.shape]?.name;
   if(PSET[o.cls])pset(el,PSET[o.cls],common);
   const QTO={column:'Qto_ColumnBaseQuantities',beam:'Qto_BeamBaseQuantities',footing:'Qto_FootingBaseQuantities',member:'Qto_MemberBaseQuantities',plate:'Qto_PlateBaseQuantities',proxy:'Qto_BuildingElementProxyQuantities'};
   if(qty&&QTO[o.cls])qto(el,QTO[o.cls],qty);
@@ -13564,6 +13702,7 @@ const CAD3D_BIM_CLASS_NAMES={column:'Columna',beam:'Viga',footing:'Fundación',m
 /* Exact parametric body of simple solids (box, cylinder, closed extruded profile) for IFC SweptSolid. */
 function cad3dParametricSolid(r){
  const base={x:r.x||0,y:r.y||0,z:r.z||0,rot:r.rot||0};
+ if(r.type==='box'&&r.w>0&&r.d>0&&r.h>0&&r.section&&cad3dValidSection(r.section)){const dm=cad3dSectionDims(r),o=cad3dSectionOutline(r.section,dm.B,dm.H);return {...base,kind:'section',axis:cad3dSectionAxis(r),sec:r.section,B:dm.B,H:dm.H,len:dm.L,w:r.w,d:r.d,h:r.h,outline:o,area:cad3dSectionArea(o)};}
  if(r.type==='box'&&r.w>0&&r.d>0&&r.h>0)return {...base,kind:'rect',w:r.w,d:r.d,h:r.h};
  if(r.type==='cylinder'&&r.radius>0&&r.h>0)return {...base,kind:'circle',r:r.radius,h:r.h};
  if(r.type==='profile2d'&&r.profileClosed&&r.extrudedHeight>0&&r.profilePoints?.length>=3)return {...base,kind:'poly',pts:r.profilePoints.map(p=>[p[0],p[1]]),h:r.extrudedHeight};
@@ -13612,7 +13751,7 @@ function cad3dScheduleRows(list,spaces){
   else{
    const cat=cad3dBimCategory(r);if(cat==='plant'||cat==='furniture'){add(cat==='plant'?'Vegetación':'Mobiliario',r.name||(r.type==='block3d'&&CAD3D_COMPONENTS[r.blockId]?.name)||r.type,'u',1,{level:lvl(r)});continue;}
    const sd=cad3dParametricSolid(r),cap=cat==='proxy'?'Otros elementos':'Estructura';
-   const vol=sd?(sd.kind==='rect'?sd.w*sd.d*sd.h:sd.kind==='circle'?Math.PI*sd.r*sd.r*sd.h:(()=>{const p=sd.pts;return Math.abs(p.reduce((t,a,i)=>{const b=p[(i+1)%p.length];return t+a[0]*b[1]-b[0]*a[1];},0))/2*sd.h;})()):null;
+   const vol=sd?(sd.kind==='section'?sd.area*sd.len:sd.kind==='rect'?sd.w*sd.d*sd.h:sd.kind==='circle'?Math.PI*sd.r*sd.r*sd.h:(()=>{const p=sd.pts;return Math.abs(p.reduce((t,a,i)=>{const b=p[(i+1)%p.length];return t+a[0]*b[1]-b[0]*a[1];},0))/2*sd.h;})()):null;
    const name=(r.name||CAD3D_BIM_CLASS_NAMES[cat]||r.type)+' #'+r.id;
    add(cap,name,'u',1,{level:lvl(r),detail:CAD3D_BIM_CLASS_NAMES[cat]||cat});if(vol!=null)add(cap,name,'m³',vol,{level:lvl(r)});
   }
@@ -14215,6 +14354,43 @@ function cad3dBimSlabTiles(e,k){
  return tiles.map(r=>({x:(r.x0+r.x1)/2,y:(r.y0+r.y1)/2,w:r.x1-r.x0,d:r.y1-r.y0}));
 }
 
+/* Encuentros de muros (18 dic 2026): el muro que termina dentro de otro (T o L) se corta en la cara de ese muro.
+   Sin esto los dos volúmenes se superponen y en Blender, 3ds Max o V-Ray la zona compartida sale negra.
+   Las aberturas se corrigen para quedar en el mismo lugar; en una L solo se corta uno de los dos muros. */
+function cad3dTrimWallJunctions(list){
+ const walls=list.filter(r=>r.type==='wall'&&[r.x,r.y,r.w,r.d,r.h].every(Number.isFinite)&&r.w>0&&r.d>0);
+ const fr=r=>{const a=(r.rot||0)*Math.PI/180;return [Math.cos(a),Math.sin(a)];};
+ const inside=(W,px,py,e=1e-6)=>{const [c,s]=fr(W),dx=px-W.x,dy=py-W.y,u=dx*c+dy*s,v=-dx*s+dy*c;return Math.abs(u)<=W.w/2+e&&Math.abs(v)<=W.d/2+e;};
+ const against=new Map();let n=0;
+ for(const A of walls){
+  const [ac,as]=fr(A),nx=-as,ny=ac;// eje y normal de A
+  for(const sg of [1,-1]){
+   const ex=A.x+ac*A.w/2*sg,ey=A.y+as*A.w/2*sg;
+   // muro perpendicular que contiene el extremo: da la cara donde cortar
+   let best=null;
+   for(const B of walls){
+    if(B===A||against.get(B)?.has(A))continue;
+    const [bc,bs]=fr(B);if(Math.abs(ac*bc+as*bs)>.05)continue;
+    if(Math.min(A.z+A.h,B.z+B.h)-Math.max(A.z,B.z)<.01||!inside(B,ex,ey))continue;
+    const dv=(ac*sg)*(-bs)+(as*sg)*bc;if(Math.abs(dv)<.5)continue;
+    const v=-(ex-B.x)*bs+(ey-B.y)*bc,pen=(v+Math.sign(dv)*B.d/2)*Math.sign(dv);
+    if(pen>1e-4&&pen<=B.d+1e-3&&(!best||pen>best.pen))best={B,pen};
+   }
+   if(!best||A.w-best.pen<.05)continue;
+   // solo se corta si los otros muros cubren todo el extremo recortado (si no, quedaría un hueco)
+   const pen=best.pen,others=walls.filter(W=>W!==A);let covered=true;
+   for(const t of [-.45,-.15,.15,.45])for(const q of [.25,.75]){
+    const along=A.w/2-pen*q,px=A.x+ac*along*sg+nx*t*A.d,py=A.y+as*along*sg+ny*t*A.d;
+    if(!others.some(W=>inside(W,px,py,1e-4))){covered=false;break;}
+   }
+   if(!covered)continue;
+   A.w-=pen;A.x-=ac*sg*pen/2;A.y-=as*sg*pen/2;
+   for(const o of A.openings||[])if(Number.isFinite(o.offset))o.offset+=sg*pen/2;
+   if(!against.has(A))against.set(A,new Set());against.get(A).add(best.B);n++;
+  }
+ }
+ return n;
+}
 function cad3dPlanBimFrom2D(data,options={}){
  const k={mm:.001,cm:.01,m:1,in:.0254,ft:.3048}[data.unit],height=Number(options.height??2.8),z=Number(options.elevation??0),slabH=Number(options.slabThickness??.2);
  if(!k||![height,z,slabH].every(Number.isFinite)||height<.3||height>20||Math.abs(z)>10000||slabH<.01||slabH>5)throw Error('Invalid BIM conversion parameters');
@@ -14348,6 +14524,7 @@ function cad3dPlanBimFrom2D(data,options={}){
  const level=cad3dBimLevelValue([...levels][0]||options.level||autoLevel,z);
  for(const r of out){if(![r.x,r.y,r.z].every(v=>Number.isFinite(v)&&Math.abs(v)<=10000))throw Error('Model position out of range');r.bimLevel={...level};}
  if(!groups.size&&!detectedWalls&&!slabs&&!columns&&!beams)throw Error('No native BIM walls or tagged slabs/columns/beams; use CAD2D reference or native WALL tools first');
+ cad3dTrimWallJunctions(out);
  return {records:out,stats:{walls:groups.size+detectedWalls,detectedWalls,openings,slabs,polygonSlabs,columns,beams,interiors,ignoredBlocks,assumedWallHeights,assumedOpeningHeights,autoSlabs,finishes},issues};
 }
 function cad3dReferenceFromCAD2D(data,elevation=0){
@@ -14896,6 +15073,12 @@ async function readJSON(e){
     styleId:String(r.styleId||'').slice(0,60),pitch:clamp(finite(r.pitch,0),-45,45),slabKind:r.slabKind==='roof'?'roof':'floor',
     radius:clamp(finite(r.radius,1),.01,1000),openings:[]};
    if(r.type==='box'&&['Column','Beam','Footing'].includes(r.bimClass)){o.bimClass=r.bimClass;o.name=r.bimClass;}
+   if(r.type==='box'&&r.section&&cad3dValidSection(r.section)){// perfil estructural: solo campos conocidos
+    const sc={shape:r.section.shape};if(r.section.axis==='x'||r.section.axis==='z')sc.axis=r.section.axis;
+    for(const k of CAD3D_SECTION_SHAPES[sc.shape].p)sc[k]=Number(r.section[k]);
+    const cat=CAD3D_SECTION_CATALOG.find(c=>c[0]===r.section.catalog);if(cat&&cat[1]===sc.shape)sc.catalog=cat[0];
+    o.section=sc;if(typeof r.name==='string'&&r.name.length<=80&&o.bimClass)o.name=r.name;
+   }
    if(r.bimLevel){try{o.bimLevel=cad3dBimLevelValue(r.bimLevel.name,r.bimLevel.elevation);}catch(_){}}
    if(CAD3D_BIM_CLASS_CHOICES.includes(r.bimClassOverride))o.bimClassOverride=r.bimClassOverride;
    if(typeof r.bimSource2D==='string'&&r.bimSource2D.length<=512)o.bimSource2D=r.bimSource2D;
