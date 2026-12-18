@@ -15120,6 +15120,18 @@ window.BlacklineCAD3D=Object.freeze({open:open,close:close,pavilion:cad3dPavilio
   if(root.hidden)return;
   return cad3dImportMeshFile(file,category,direct);
  },
+ // Menú File del 2D · «Exportar 3D»: arma el modelo desde la planta si hace falta y descarga el formato pedido.
+ exportFor:async function(fmt){
+  if(!root||root.hidden)await open();
+  for(let i=0;i<80&&!T;i++)await new Promise(r=>setTimeout(r,100));
+  if(!T)throw Error('El motor 3D no terminó de cargar');
+  if(!records.some(visibleRecord))buildBimFromOpenCAD2D(true);
+  if(!records.some(visibleRecord))throw Error('No hay muros, aberturas ni objetos para exportar en 3D');
+  if(fmt==='glb')return exportMeshExchange('glb');
+  if(fmt==='obj')return exportOBJ();
+  if(['fbx','dae','3ds'].includes(fmt))return cad3dExportScene(fmt);
+  throw Error('Formato no disponible: '+fmt);
+ },
  insertLibraryBlock:cad3dInsertLibraryBlock,openProjectFile:async function(file){if(!root||root.hidden)await open();return readJSON({target:{files:[file],value:''}});},viewFrom2D:cad3dViewFrom2D,refreshSections:function(){return cad3dSectionsRefresh(false);},get enabled(){return !!root&&!root.hidden;},get experimental(){return true;}});
 /* Only install a launcher. Three.js is not requested until the explicit user click. */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch,{once:true});else launch();

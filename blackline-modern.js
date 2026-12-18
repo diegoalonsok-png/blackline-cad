@@ -400,9 +400,11 @@ requestAnimationFrame(requestResize);
   ['file-cloudsave','Guardar en la nube','cloud',''],
   ['file-cloud','Mis proyectos en la nube…','cloud',''],
   ['file-dxf','Export DXF','download',''],
+  ['file-export3d','Exportar 3D para render (GLB · FBX · DAE)…','cube',''],
   ['file-bak','Copias de seguridad (.bak)…','save',''],
   ['file-print','Plot / Export PDF…','printer','Ctrl+P'],
-  ['file-install','Install CAD2D3D…','download','']
+  ['file-install','Install CAD2D3D…','download',''],
+  ['file-manual','Manuales · comandos y atajos…','book','']
  ];
  const icons={
   'file-plus':'<path d="M4 3h11l5 5v13H4zM15 3v5h5M12 12v7m-3.5-3.5h7"/>',
@@ -410,7 +412,9 @@ requestAnimationFrame(requestResize);
   save:'<path d="M4 3h14l3 3v15H3zM8 3v7h9V3M8 21v-8h9v8"/>',
   download:'<path d="M5 3h14v18H5zM12 7v10m-4-4 4 4 4-4"/>',
   printer:'<path d="M6 9V3h12v6M6 18H4V9h16v9h-2M6 14h12v7H6z"/>',
-  cloud:'<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/>'
+  cloud:'<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/>',
+  cube:'<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
+  book:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3"/><path d="M20 4v14h-6"/>'
  };
  const title=document.createElement('div');title.className='bl-file-menu-title';title.textContent='BLACKLINE CAD · FILE';menu.append(title);
  for(const [id,label,icon,keys] of actions){
@@ -446,6 +450,8 @@ requestAnimationFrame(requestResize);
   if(key==='file-cloudsave')runCommand('GUARDARNUBE');
   if(key==='file-cloud')runCommand('MISPROYECTOS');
   if(key==='file-bak')runCommand('COPIAS');
+  if(key==='file-export3d')window.CAD2D_EXPORT3D_DIALOG?.();
+  if(key==='file-manual')window.CAD2D_MANUALS?.();
   if(key==='file-install'){if(window.CAD2D_INSTALL_APP)window.CAD2D_INSTALL_APP();else window.open('https://blackline-cad.org/instalar','_blank','noopener');}
  });
  document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!mark.contains(e.target))close()},true);
