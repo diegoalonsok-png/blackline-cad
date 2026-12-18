@@ -30,9 +30,14 @@ async function save(){
  const name=CORE.state.file||'Dibujo';
  try{
   CORE.toast(L('Guardando en la nube…','Saving to the cloud…'));
-  const data=JSON.stringify(CORE.project.snapshot(name));
-  const j=await api('/api/projects',{method:'POST',body:JSON.stringify({id:cloudId,name,data})});
-  setId(j.id);CORE.toast(L('Guardado en la nube · ','Saved to the cloud · ')+name);CORE.log('NUBE · '+name);
+  // Proyecto único: si hay modelo 3D/BIM se guarda junto con el 2D. Si no entra en la nube (límite del servidor),
+  // se guarda el 2D solo y se avisa; el modelo sigue disponible en el .cadjson local.
+  const snap=CORE.project.snapshot(name);let m=null;try{m=window.BlacklineCAD3D?.documentData?.()||null}catch(e){}
+  const plain=JSON.stringify(snap),full=m?JSON.stringify({...snap,model3d:m}):null;
+  let j,with3d=false;
+  if(full&&full.length<=6*1024*1024){try{j=await api('/api/projects',{method:'POST',body:JSON.stringify({id:cloudId,name,data:full})});with3d=true}catch(e){if(e.code===401||e.upgrade||!/grande|large|413/i.test(String(e.message)+String(e.code)))throw e}}
+  if(!j)j=await api('/api/projects',{method:'POST',body:JSON.stringify({id:cloudId,name,data:plain})});
+  setId(j.id);CORE.toast(L('Guardado en la nube · ','Saved to the cloud · ')+name+(m?(with3d?L(' · con modelo 3D y BIM',' · with 3D and BIM model'):L(' · solo el 2D: el modelo 3D es demasiado grande para la nube; guardalo también como .cadjson',' · 2D only: the 3D model is too large for the cloud; also save it as .cadjson')):''));CORE.log('NUBE · '+name);
  }catch(e){if(e.code===401)return needLogin();if(e.upgrade&&window.CAD2D_PLAN)return window.CAD2D_PLAN.upsell?.(e.message);CORE.toast(L('No se pudo guardar en la nube: ','Could not save to the cloud: ')+e.message)}
 }
 async function open(id,name,data){

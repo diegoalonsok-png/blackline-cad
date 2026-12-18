@@ -10719,13 +10719,16 @@ function cad3dBimInventory(format='csv'){
 
 function cad3dScheduleTo2D(opts){
  opts=opts||{};
+ if(opts.quiet){var P0=window.CAD2D_PLAN;if(P0&&P0.can&&!P0.can('bim'))return null;}else if(!cad3dBimAllowed())return null;
  var bridge=window.BlacklineCAD3DBridge;
  if(!bridge||typeof bridge.addSchedule!=='function')return text('Puente con el 2D no disponible: recargá la página');
  var items=[];
  records.forEach(function(r){(r.openings||[]).forEach(function(o){
   if(o.kind!=='door'&&o.kind!=='window')return;
   var st=archStyle(o.kind,o.styleId);
-  items.push({t:o.kind==='door'?'P':'V',w:Number(o.w)||0,h:Number(o.h)||Number(o.d)||0,sill:o.kind==='window'?Number(o.sill)||0:0,desc:st&&st.name?st.name:(o.kind==='door'?'Puerta':'Ventana')});
+  var cfg={};try{cfg=cad3DOpeningConfig(o)||{};}catch(_e){}
+  items.push({t:o.kind==='door'?'P':'V',w:Number(o.w)||0,h:Number(o.h)||Number(o.d)||0,sill:o.kind==='window'?Number(o.sill)||0:0,desc:st&&st.name?st.name:(o.kind==='door'?'Puerta':'Ventana'),
+   level:r.bimLevel&&r.bimLevel.name?String(r.bimLevel.name):'',operation:cfg.operation||'',leaves:Number(cfg.leaves)||1,hinge:cfg.hinge||'',swing:cfg.swing||''});
  });});
  if(!items.length){if(!opts.quiet)text('El modelo no tiene puertas ni ventanas para la planilla');return null;}
  var res=bridge.addSchedule({items:items});

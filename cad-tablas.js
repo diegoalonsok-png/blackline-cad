@@ -149,6 +149,22 @@ function openingWidth(ref){
  const dw=Number(ref.dynamic?.width);if(Number.isFinite(dw)&&dw>0)return dw*k;
  try{const ch=CORE.blockChildren({...ref,p:P(0,0),rotation:0,scale:1,scaleX:undefined,scaleY:undefined});const b=CORE.getBounds(ch);return (b.maxX-b.minX)*k}catch(e){return 0}
 }
+// Planilla de carpinterías completa (desde el modelo 3D/BIM): nivel, apertura, hojas, mano y superficie.
+const OPER={hinged:['De abrir','Hinged'],'double-acting':['Vaivén','Double-acting'],sliding:['Corrediza','Sliding'],folding:['Plegadiza','Folding'],pivot:['Pivotante','Pivot'],sectional:['Seccional','Sectional'],fixed:['Paño fijo','Fixed'],casement:['De abrir','Casement'],awning:['Proyectante','Awning'],hopper:['Banderola','Hopper'],'tilt-turn':['Oscilobatiente','Tilt and turn'],'pivot-horizontal':['Pivotante horizontal','Horizontal pivot']};
+const operLabel=o=>OPER[o]?L(OPER[o][0],OPER[o][1]):'—';
+const handLabel=(it)=>['hinged','casement','double-acting'].includes(it.operation)&&it.hinge?(it.hinge==='right'?L('Der.','Right'):L('Izq.','Left')):'—';
+function scheduleRowsFull(items){
+ const groups=new Map();
+ for(const it of items){const key=[it.t,it.desc,it.w.toFixed(2),(it.h||0).toFixed(2),(it.sill||0).toFixed(2),it.level,it.operation,it.leaves,handLabel(it)].join('|');
+  const g=groups.get(key)||{...it,n:0,members:[]};g.n++;g.members.push(it);groups.set(key,g)}
+ const list=[...groups.values()].sort((a,b)=>a.t.localeCompare(b.t)||String(a.level).localeCompare(String(b.level))||a.w-b.w||a.desc.localeCompare(b.desc));
+ const cnt={P:0,V:0};for(const g of list)g.code=(g.t==='P'?L('P','D'):L('V','W'))+(++cnt[g.t]);
+ const head=[L('Código','Code'),L('Tipo','Type'),L('Nivel','Level'),L('Descripción','Description'),L('Apertura','Operation'),L('Hojas','Leaves'),L('Mano','Hand'),L('Ancho (m)','Width (m)'),L('Alto (m)','Height (m)'),L('Antepecho (m)','Sill (m)'),L('Sup. c/u (m²)','Area each (m²)'),L('Cantidad','Qty'),L('Sup. total (m²)','Total area (m²)')];
+ const rows=[head,...list.map(g=>{const a=g.w*(g.h||0);return [g.code,g.t==='P'?L('Puerta','Door'):L('Ventana','Window'),g.level||'—',g.desc,operLabel(g.operation),String(g.leaves||1),handLabel(g),fmtNum(g.w),g.h?fmtNum(g.h):'—',g.t==='V'?fmtNum(g.sill||0):'—',g.h?fmtNum(a):'—',String(g.n),g.h?fmtNum(a*g.n):'—']})];
+ const tot={P:0,V:0},area={P:0,V:0};for(const g of list){tot[g.t]+=g.n;area[g.t]+=g.w*(g.h||0)*g.n}
+ rows.push(['','','','','','','','','','',L('Total','Total'),L('P ','D ')+tot.P+' · '+L('V ','W ')+tot.V,fmtNum(area.P+area.V)]);
+ return {rows,groups:list};
+}
 function scheduleRows(items,withHeights){
  const groups=new Map();
  for(const it of items){const key=it.t+'|'+it.desc+'|'+it.w.toFixed(2)+'|'+(withHeights?(it.h||0).toFixed(2)+'|'+(it.sill||0).toFixed(2):'');
@@ -182,15 +198,16 @@ function schedule2D(){
 /* ---------- Planilla desde el 3D (con alto y antepecho reales) ---------- */
 function addSchedule(p){
  const raw=Array.isArray(p?.items)?p.items.slice(0,5000):[];
- const items=raw.filter(i=>i&&(i.t==='P'||i.t==='V')&&Number(i.w)>0).map(i=>({t:i.t,w:Number(i.w),h:Number(i.h)||0,sill:Number(i.sill)||0,desc:String(i.desc||'').slice(0,48)}));
+ const items=raw.filter(i=>i&&(i.t==='P'||i.t==='V')&&Number(i.w)>0).map(i=>({t:i.t,w:Number(i.w),h:Number(i.h)||0,sill:Number(i.sill)||0,desc:String(i.desc||'').slice(0,48),
+  level:String(i.level||'').slice(0,40),operation:String(i.operation||'').slice(0,24),leaves:Math.max(1,Math.min(8,Number(i.leaves)||1)),hinge:i.hinge==='right'?'right':i.hinge==='left'?'left':'',full:true}));
  if(!items.length)return {count:0};
- const {rows}=scheduleRows(items,true),k=1000/CORE.U[S().unit],h=.18*k;
+ const {rows}=items.every(i=>i.full)?scheduleRowsFull(items):scheduleRows(items,true),k=1000/CORE.U[S().unit],h=.18*k;
  // Planilla viva: si la planilla del modelo ya está en el 2D, se reemplaza en su lugar (siguiendo al título si se movió).
  const KEY='openings3d',prev=S().entities.filter(e=>e.schedule3d?.key===KEY);
  let origin=placeBeside();
  if(prev.length){const t=prev.find(e=>e.schedule3d.title&&e.p),o=prev[0].schedule3d.origin;origin=P(o.x,o.y);
   if(t)origin=P(o.x+t.p.x-(o.x+t.schedule3d.anchor[0]),o.y+t.p.y-(o.y+t.schedule3d.anchor[1]));}
- const lay=tableLayer(),out=gridTable(origin,rows,{title:String(p.title||L('PLANILLA DE ABERTURAS (MODELO 3D)','OPENING SCHEDULE (3D MODEL)')).slice(0,80),layer:lay,h});
+ const lay=tableLayer(),out=gridTable(origin,rows,{title:String(p.title||L('PLANILLA DE CARPINTERÍAS (MODELO BIM)','DOOR AND WINDOW SCHEDULE (BIM MODEL)')).slice(0,80),layer:lay,h});
  for(const e of out)e.schedule3d={key:KEY,origin:{x:origin.x,y:origin.y}};
  if(out[0]?.type==='text'){out[0].schedule3d.title=true;out[0].schedule3d.anchor=[out[0].p.x-origin.x,out[0].p.y-origin.y]}
  commit(out,prev.length?'PLANILLA DE ABERTURAS 3D (actualizada)':'PLANILLA DE ABERTURAS 3D',new Set(prev.map(e=>e.id)));
