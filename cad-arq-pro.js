@@ -1896,13 +1896,18 @@ function openArchitectureBar(focus=true){
   const updateCatalogue=()=>{if(arqHouseDesignRequest(input.value)||arqRestaurantRequest(input.value)||arqAuditoriumRequest(input.value)||arqClassroomRequest(input.value)||arqSanitaryBatteryRequest(input.value)||arqParkingRequest(input.value)||arqPoolRequest(input.value)||arqRoomSetRequest(input.value)){catalogue.hidden=true;catalogue.style.display='none';resizeText();return;}if(arqRoomCAD(input.value)){catalogue.hidden=false;catalogue.style.display='';let spanish=false;try{spanish=/^es/i.test(localStorage.getItem('cad2d-alias-language')||'')}catch(e){}catalogue.textContent=spanish?'Ver CAD':'View CAD';catalogue.title=spanish?'Plantas CAD editables':'Editable CAD plans';resizeText();return;}if(arqClassicQuery(input.value)){catalogue.hidden=false;catalogue.style.display='';catalogue.textContent=(()=>{try{return localStorage.getItem('cad2d-alias-language')==='es'?'Plantas clásicas':'Classic plans'}catch(e){return 'Classic plans'}})();catalogue.title='Plantas, cortes y vistas / Plans, sections and elevations';resizeText();return;}if(arqHouseGallery(input.value)){catalogue.hidden=false;catalogue.style.display='';catalogue.textContent='Viviendas';catalogue.title='Galería de viviendas por superficie';resizeText();return;}if(arqWebReference(input.value)){catalogue.hidden=false;catalogue.style.display='';catalogue.textContent='Ver web';catalogue.title='Referencias arquitectónicas';resizeText();return;}const category=arqCatalogueCategory(input.value);const object=!category&&arqObjectSearch(input.value);catalogue.hidden=!(category||object);catalogue.style.display=category||object?'':'none';if(object){catalogue.textContent='Ver bloques';catalogue.title='Buscar e insertar bloques';}if(category){catalogue.textContent=((category==='stairs'||category==='rails')?LIB.library.filter(x=>x.cat===(category==='rails'?'Pasamanos':'Escaleras')&&!x.hideFromGallery&&x.id!=='esc-rampa').length:(arqCatalogueCounts[category]||0))+' modelos';catalogue.title='Ver plantas y dimensiones';}resizeText();};
   catalogue.onclick=()=>{if(arqRoomCAD(input.value)){if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');arqOpenRoomCAD(input.value);return;}if(arqClassicQuery(input.value)){const b=window.CAD2D_BLOCK_BROWSER;if(b?.openClassics){EXT.cancelArchitectureCommand();b.openClassics(arqClassicExpand(input.value));}return;}if(arqHouseGallery(input.value)){if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');arqOpenHouseGallery(input.value);return;}if(arqWebReference(input.value)){if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');arqOpenWebReference(input.value);return;}const cat=arqCatalogueCategory(input.value);const object=!cat&&arqObjectSearch(input.value);if(!cat&&!object)return;if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');if(object){arqOpenObjectSearch(object);return;}EXT.cancelArchitectureCommand();openArqPlanCatalogue(cat,input.value);};
 
-  const KEY='cad2d-arqbar-pos';
+  const KEY='cad2d-arqbar-pos',SIZE_KEY='cad2d-arqbar-size-v1';
+  let arqSize=null;try{const z=JSON.parse(localStorage.getItem(SIZE_KEY)||'null');if(Array.isArray(z)&&z.length===2&&z.every(Number.isFinite))arqSize=z}catch(e){}
   const place=(x,y)=>{const w=host.clientWidth,h=host.clientHeight;x=Math.max(4,Math.min(w-bar.offsetWidth-4,x));y=Math.max(4,Math.min(h-bar.offsetHeight-4,y));bar.style.left=x+'px';bar.style.top=y+'px'};
   // Match the visible outer width of the floating CAD toolbar; do not resize its icons.
   const syncBarWidth=()=>{
    const props=['width','min-width','max-width','box-sizing'];
    if(bar.classList.contains('arq-min')){for(const p of props)bar.style.removeProperty(p);return;}
+   // Tamaño propio (18 dic 2026): si el dibujante le dio un ancho a ARQASSIST, manda ese ancho;
+   // si cambió el tamaño de la barra rápida, ARQASSIST no la sigue y conserva su ancho normal.
+   if(arqSize){const v=Math.min(arqSize[0],host.clientWidth-8)+'px';for(const [p,val] of [['box-sizing','border-box'],['width',v],['min-width',v],['max-width',v]])bar.style.setProperty(p,val,'important');return;}
    const quick=document.getElementById('cadQuickBar');
+   if(quick?.classList.contains('qb-sized')){for(const p of props)bar.style.removeProperty(p);return;}
    if(!quick||quick.classList.contains('qb-min')||!quick.offsetWidth||host.clientWidth<=8)return;
    // Both bars share canvasWrap. Measure in local CSS pixels, not scaled viewport pixels.
    const style=getComputedStyle(quick),px=p=>parseFloat(style.getPropertyValue(p))||0;
@@ -1911,7 +1916,7 @@ function openArchitectureBar(focus=true){
    const target=Math.min(outer,host.clientWidth-8)+'px';
    for(const [p,v] of [['box-sizing','border-box'],['width',target],['min-width',target],['max-width',target]])if(bar.style.getPropertyValue(p)!==v||bar.style.getPropertyPriority(p)!=='important')bar.style.setProperty(p,v,'important');
   };
-  const resizeText=()=>{if(bar.style.display==='none'||bar.classList.contains('arq-min'))return;syncBarWidth();input.style.height='30px';const h=Math.max(30,Math.min(192,input.scrollHeight));input.style.height=h+'px';input.style.overflowY=input.scrollHeight>h?'auto':'hidden';bar.classList.toggle('arq-expanded',h>34);place(bar.offsetLeft,bar.offsetTop)};
+  const resizeText=()=>{if(bar.style.display==='none'||bar.classList.contains('arq-min'))return;syncBarWidth();input.style.height='30px';const floor=arqSize?Math.max(30,Math.min(420,arqSize[1]-12)):30,cap=Math.max(192,floor);input.style.maxHeight=cap+'px';const h=Math.max(floor,Math.min(cap,input.scrollHeight));input.style.height=h+'px';input.style.overflowY=input.scrollHeight>h?'auto':'hidden';bar.classList.toggle('arq-expanded',h>34);place(bar.offsetLeft,bar.offsetTop)};
   input.addEventListener('input',updateCatalogue);bar.arqResize=updateCatalogue;
   // Show saved plans for complete catalogue requests. Preserve the caret when
   // the user continues typing a design brief, without running a drawing command.
@@ -1948,6 +1953,20 @@ function openArchitectureBar(focus=true){
   handle.addEventListener('pointermove',e=>{if(drag)place(e.clientX-drag.dx,e.clientY-drag.dy)});
   const endDrag=()=>{if(!drag)return;drag=null;try{localStorage.setItem(KEY,JSON.stringify([bar.offsetLeft,bar.offsetTop]))}catch(e){}};
   handle.addEventListener('pointerup',endDrag);handle.addEventListener('pointercancel',endDrag);
+  // Esquina ◢ propia: ancho y alto de ARQASSIST a gusto, independiente de la barra rápida. Doble clic restablece.
+  const grip=document.createElement('span');grip.className='arq-grip';grip.tabIndex=0;grip.setAttribute('role','separator');
+  grip.title='Arrastrar para cambiar ancho y alto de ARQASSIST · doble clic restablece / Drag to resize · double-click resets';grip.setAttribute('aria-label','Resize ARQASSIST');
+  bar.append(grip);
+  const sizeStyle=document.createElement('style');sizeStyle.textContent='#cadArqInstructionBar .arq-grip{position:absolute;right:4px;bottom:3px;width:12px;height:12px;cursor:nwse-resize;touch-action:none;opacity:.5;border-radius:3px;background:linear-gradient(135deg,transparent 0 45%,currentColor 45% 52%,transparent 52% 64%,currentColor 64% 71%,transparent 71% 83%,currentColor 83% 90%,transparent 90%)}#cadArqInstructionBar .arq-grip:hover,#cadArqInstructionBar .arq-grip:focus-visible{opacity:1;outline:none}#cadArqInstructionBar.arq-min .arq-grip{display:none}#cadArqInstructionBar.arq-sized{padding-right:18px!important}';document.head.append(sizeStyle);
+  const setArqSize=(w,h)=>{if(!Number.isFinite(w)){arqSize=null;bar.classList.remove('arq-sized');for(const p of ['width','min-width','max-width'])bar.style.removeProperty(p);}else{arqSize=[Math.round(Math.max(220,Math.min(host.clientWidth-8,w))),Math.round(Math.max(36,Math.min(440,h)))];bar.classList.add('arq-sized');}
+   try{arqSize?localStorage.setItem(SIZE_KEY,JSON.stringify(arqSize)):localStorage.removeItem(SIZE_KEY)}catch(e){}resizeText();};
+  if(arqSize)bar.classList.add('arq-sized');
+  let rz=null;
+  grip.addEventListener('pointerdown',e=>{if(e.button!==0)return;rz={id:e.pointerId,x:e.clientX,y:e.clientY,w:bar.offsetWidth,h:arqSize?arqSize[1]:bar.offsetHeight};grip.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation()});
+  grip.addEventListener('pointermove',e=>{if(rz?.id!==e.pointerId)return;setArqSize(rz.w+e.clientX-rz.x,rz.h+e.clientY-rz.y);e.preventDefault();e.stopPropagation()});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(ev,e=>{if(rz?.id===e.pointerId)rz=null});
+  grip.addEventListener('dblclick',e=>{e.stopPropagation();setArqSize();});
+  grip.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){const k=e.shiftKey?40:12;setArqSize(bar.offsetWidth+d[0]*k,(arqSize?arqSize[1]:bar.offsetHeight)+d[1]*k)}else if(e.key==='Escape'){setArqSize()}else return;e.preventDefault();e.stopPropagation()});
   handle.addEventListener('dblclick',()=>{bar.classList.toggle('arq-min');if(!bar.classList.contains('arq-min'))resizeText();else{syncBarWidth();bar.classList.remove('arq-expanded');place(bar.offsetLeft,bar.offsetTop)}});
   const submit=async()=>{
    if(run.disabled)return;stopDictation();const raw=input.value.trim().replace(/\s+/g,' ');if(!raw){input.focus();return}
