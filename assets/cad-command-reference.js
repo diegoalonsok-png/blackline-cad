@@ -295,7 +295,7 @@ const rows=[
 ['CUTCLIP','CORTAR','','Ctrl+X','Archivos','Corta la selección al portapapeles.'],
 ['PASTECLIP','PEGAR, PEGARCLIP','','Ctrl+V','Archivos','Pega en la posición del cursor.'],
 ['COPYBASE','','','Ctrl+Shift+C','Archivos','Copia con punto base.'],
-['SOLID','SO / SOLIDO2D','SO','','Dibujo','Relleno 2D macizo de 3 o 4 puntos; Enter tras el tercero hace un triángulo.'],
+['SOLID','SOLIDO2D','SO','','Dibujo','Relleno 2D macizo de 3 o 4 puntos; Enter tras el tercero hace un triángulo.'],
 ['PASTEBLOCK','PEGARCOMOBLOQUE','','Ctrl+Shift+V','Archivos','Pega lo copiado como un bloque nuevo en el punto indicado.'],
 // ---------- BIM ----------
 ['BIM','BIMPROPIEDADES','BIMPROPERTIES, BIMSCHEDULE','','BIM','Propiedades BIM de muros, aberturas y locales: tipo, material, nivel e identificador.'],
