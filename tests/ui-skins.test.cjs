@@ -14,7 +14,7 @@ const rules=body.split('}').map(s=>s.trim()).filter(Boolean).map(s=>s.split('{')
 assert.ok(rules.length>50,'cad-skins.css sin reglas');
 const split=sel=>{const out=[];let d=0,cur='';for(const ch of sel){if(ch==='(')d++;if(ch===')')d--;if(ch===','&&d===0){out.push(cur);cur='';}else cur+=ch;}out.push(cur);return out};
 for(const sel of rules)for(const part of split(sel))
- assert.match(part,/\.app\[data-bl-skin="(pro|minimal|neon|pop)"\]:not\(\.bl-light\)/,'Regla sin alcance de interfaz (afectaría la interfaz por defecto): '+part.slice(0,120));
+ assert.match(part,/\.app\[data-bl-skin="(pro|minimal|neon|pop|blueprint|drafting|concrete|bauhaus|terminal|contrast)"\]:not\(\.bl-light\)/,'Regla sin alcance de interfaz (afectaría la interfaz por defecto): '+part.slice(0,120));
 assert.match(js,/\['','Classic','Clásica'/,'La interfaz Clásica debe seguir siendo la primera y la de por defecto');
 assert.match(js,/delete app\.dataset\.blSkin/,'Elegir Clásica debe quitar el atributo de interfaz');
 assert.doesNotMatch(css+js,/autocad|autodesk/i,'Sin marcas de terceros');

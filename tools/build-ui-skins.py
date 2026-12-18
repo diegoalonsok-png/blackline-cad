@@ -22,12 +22,18 @@ common_compact = '''
 {p} #canvasWrap > .canvas-overlay{{left:200px!important}}
 '''
 
+DARK_ICONS='''{p} :is(#ribbonShell,nav.bl-icon-rail,#cadQuickBar,header.brandbar,nav#tabs) svg{{filter:none!important}}
+{p} :is(#ribbonShell,nav.bl-icon-rail,#cadQuickBar) button svg :is(path,line,polyline,circle,rect,ellipse,polygon){{stroke:var(--sk-stroke)!important}}
+{p} nav.bl-icon-rail > button:is(.active,[aria-pressed=true]) svg :is(path,line,polyline,circle,rect,ellipse,polygon){{stroke:var(--sk-onactive)!important}}
+{p} #ribbonShell button.tool img{{filter:brightness(0)!important}}
+'''
 def skin(name, v, extra='', rail=''):
     p = P(name)
     vars_ = ';'.join(f'--sk-{k}:{val}' for k, val in v.items())
     css = f'''
 /* ===== {name} ===== */
 {p}{{{vars_};background:var(--sk-app)!important}}
+{p} :is(header.brandbar,nav#tabs,#ribbonShell,nav.bl-icon-rail,aside.sidebar.rightside,footer.status,.cmd) :is(button,span,label,select,input,div,a,h1,strong){{font-family:var(--sk-font)!important}}
 {p} header.brandbar{{background:var(--sk-bar)!important;border-bottom:1px solid var(--sk-edge)!important;box-shadow:var(--sk-barshadow,none)!important}}
 {p} header.brandbar h1.brand{{color:var(--sk-brand,var(--sk-ink))!important;background:var(--sk-brandfill,none)!important;-webkit-background-clip:var(--sk-brandclip,border-box)!important;background-clip:var(--sk-brandclip,border-box)!important}}
 {p} header.brandbar .mark{{border-color:var(--sk-accent)!important;color:var(--sk-accent)!important;border-radius:var(--sk-r)!important}}
@@ -134,5 +140,60 @@ css += skin('pop', dict(app='#22252b', bar='#26d4ec', tabs='#22252b', edge='#111
 {p} #ribbonShell button.tool img{{filter:brightness(0)!important}}
 {p} header.brandbar :is(label,span):not(.btn *):not(select *){{color:#111!important}}
 ''')
+
+css += skin('blueprint', dict(app='#0e3a6b', bar='#0b3160', tabs='#0d3666', edge='#4f80b8', ink='#eef5ff', muted='#9fbde0',
+    accent='#ffffff', onaccent='#0b3160', btn='#124479', panel='rgba(17,66,122,.97)', paneledge='#8fb5e0', tool='transparent', tooledge='transparent',
+    icon='#ffffff', input='#0b3160', chip='#124479', chipedge='#4f80b8', chipon='#eef5ff', chiponink='#0b3160', chiponedge='#ffffff',
+    r='3px', r2='6px', active='rgba(255,255,255,.16)', onactive='#ffffff', activeedge='#ffffff', cmdlabel='#ffffff', headink='#ffffff',
+    card='#124479', font='"Courier New",ui-monospace,monospace', glow='0 0 0 1px rgba(255,255,255,.08)'),
+    rail=common_labeled,
+    extra="""{p} nav.bl-icon-rail{{background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px)!important;background-size:12px 12px!important;border-style:dashed!important}}
+{p} nav.bl-icon-rail::before{{content:"PLANO · HERRAMIENTAS"}}
+""")
+css += skin('drafting', dict(app='#e9e1cf', bar='#e3d9c3', tabs='#ebe3d1', edge='#b7a888', ink='#2a2722', muted='#6d6453',
+    accent='#b8322a', onaccent='#ffffff', btn='#f6f1e5', btnedge='#c7b998', panel='#f4eee0', paneledge='#bfb08f', tool='transparent', tooledge='transparent',
+    icon='#2a2722', stroke='#2a2722', input='#fbf8f0', chip='#f1e9d6', chipedge='#c7b998', chipon='#b8322a', chiponink='#fff', chiponedge='#8f2620',
+    r='7px', r2='12px', active='#b8322a', onactive='#ffffff', activeedge='#8f2620', cmd='#e3d9c3', cmdlabel='#b8322a', headink='#2a2722',
+    card='#fbf8f0', status='#e3d9c3', glow='0 6px 18px rgba(80,60,30,.18)', railink='#2a2722'),
+    rail=common_labeled, extra=DARK_ICONS+"""{p} header.brandbar :is(label,span):not(.btn *):not(select *){{color:#2a2722!important}}
+{p} aside.sidebar.rightside .panel-content :is(p,small,div:not(.arq-card *)){{color:#3a352c!important}}
+""")
+css += skin('concrete', dict(app='#2a2b2d', bar='#38393c', tabs='#323336', edge='#56575b', ink='#e7e4de', muted='#a3a19b',
+    accent='#ff7a1a', onaccent='#1d1d1d', btn='#45464a', panel='#3d3e42', tool='transparent', tooledge='transparent',
+    icon='#e7e4de', input='#2f3033', chip='#45464a', chipon='#ff7a1a', chiponink='#1d1d1d',
+    r='2px', r2='4px', active='rgba(255,122,26,.18)', onactive='#ffa160', activeedge='#ff7a1a', cmdlabel='#ff7a1a', card='#45464a',
+    glow='0 8px 22px rgba(0,0,0,.45)'),
+    rail=common_compact,
+    extra="""{p} nav.bl-icon-rail{{border-left:4px solid #ff7a1a!important;border-radius:4px!important}}
+""")
+css += skin('bauhaus', dict(app='#1d1d1b', bar='#efeadb', tabs='#e5dfcd', edge='#111', ink='#111', muted='#555',
+    accent='#d62828', onaccent='#fff', btn='#efeadb', btnedge='#111', bw='2px', panel='#efeadb', paneledge='#111', tool='#efeadb', tooledge='transparent',
+    icon='#111', stroke='#111', input='#1d1d1b', chip='#efeadb', chipedge='#111', chipon='#1d4e9e', chiponink='#fff', chiponedge='#111',
+    r='0px', r2='0px', active='#f2c230', onactive='#111', activeedge='#111', cmd='#1d1d1b', cmdedge='#d62828', cmdlabel='#f2c230', headink='#111',
+    paneltitle='#d62828', status='#efeadb', card='#fff', cardink='#111', railink='#111', glow='6px 6px 0 #1d4e9e'),
+    rail=common_labeled, extra=DARK_ICONS+"""{p} nav.bl-icon-rail{{border-radius:0!important}}
+{p} nav.bl-icon-rail::before{{content:"BAUHAUS · FORMA";background:#d62828;color:#fff!important;padding:3px 6px!important;justify-self:start}}
+{p} header.brandbar :is(label,span):not(.btn *):not(select *){{color:#111!important}}
+{p} nav#tabs .tab:nth-child(3n+1):not(.active){{background:#f2c230!important}}
+{p} .cmd #command,{p} .cmd #log{{color:#efeadb!important}}
+{p} aside.sidebar.rightside .panel-title{{color:#fff!important}}
+{p} aside.sidebar.rightside .panel-content :is(p,small,div:not(.arq-card *)){{color:#111!important}}
+{p} :is(header.brandbar,nav#tabs,#ribbonShell,nav.bl-icon-rail,aside.sidebar.rightside) :is(button,span,div,a,strong){{text-transform:uppercase;letter-spacing:.03em}}
+""")
+css += skin('terminal', dict(app='#040704', bar='#060a06', tabs='#060a06', edge='#1c4d24', ink='#4dff6a', muted='#2e9e42',
+    accent='#4dff6a', onaccent='#031203', btn='#071007', btnedge='#1c4d24', panel='#071007', paneledge='#2a7a38', tool='transparent', tooledge='transparent',
+    icon='#4dff6a', stroke='#4dff6a', input='#030603', chip='#071007', chipedge='#1c4d24', chipink='#4dff6a', chipon='#4dff6a', chiponink='#031203',
+    r='2px', r2='3px', active='rgba(77,255,106,.16)', onactive='#4dff6a', activeedge='#4dff6a', cmdlabel='#4dff6a', headink='#4dff6a', card='#071007',
+    cardink='#4dff6a', font='ui-monospace,"Courier New",monospace', glow='0 0 12px rgba(77,255,106,.18)'),
+    rail=common_compact, extra=DARK_ICONS+"""{p} *{{text-shadow:0 0 4px rgba(77,255,106,.35)}}
+{p} aside.sidebar.rightside .arq-card img{{filter:invert(1) sepia(1) saturate(4) hue-rotate(75deg)!important}}
+""")
+css += skin('contrast', dict(app='#000', bar='#000', tabs='#000', edge='#ffffff', ink='#ffffff', muted='#ffffff',
+    accent='#ffd400', onaccent='#000', btn='#000', btnedge='#ffffff', bw='2px', panel='#000', paneledge='#ffffff', tool='#000', tooledge='#ffffff',
+    icon='#ffffff', stroke='#ffffff', input='#000', chip='#000', chipedge='#ffffff', chipon='#ffd400', chiponink='#000', chiponedge='#ffd400',
+    r='6px', r2='12px', active='#ffd400', onactive='#000', activeedge='#ffd400', cmdedge='#ffd400', cmdlabel='#ffd400', headink='#ffd400', card='#000'),
+    rail=common_labeled, extra=DARK_ICONS+"""{p} :is(header.brandbar,nav#tabs,footer.status,nav.bl-icon-rail) :is(button,a,span){{font-weight:700!important}}
+{p} :is(button,a,select,input):focus-visible{{outline:3px solid #ffd400!important;outline-offset:2px!important}}
+""")
 open(out, 'w').write(css)
 print(len(css))
