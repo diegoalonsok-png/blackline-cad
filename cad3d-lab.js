@@ -3065,7 +3065,7 @@ function cad3dLoadWebIfc(){
 }
 const CAD3D_IFC_CLASS={IFCWALL:'wall',IFCWALLSTANDARDCASE:'wall',IFCCURTAINWALL:'wall',IFCDOOR:'door',IFCWINDOW:'window',IFCSLAB:'slab',IFCCOVERING:'slab',IFCROOF:'roof',IFCSTAIR:'stair',IFCSTAIRFLIGHT:'stair',IFCRAMP:'stair',IFCRAILING:'railing',
  IFCCOLUMN:'column',IFCBEAM:'beam',IFCMEMBER:'beam',IFCFOOTING:'footing',IFCFURNISHINGELEMENT:'furniture',IFCFURNITURE:'furniture',IFCGEOGRAPHICELEMENT:'plant'};
-async function cad3dImportIFCWeb(buffer,fileName){
+async function cad3dImportIFCWeb(buffer,fileName,category){
  text('Leyendo IFC '+fileName+'…');
  const W=await cad3dLoadWebIfc(),api=new W.IfcAPI();
  api.SetWasmPath(new URL('assets/vendor/web-ifc/',document.baseURI).href,true);await api.Init();
@@ -3075,6 +3075,7 @@ async function cad3dImportIFCWeb(buffer,fileName){
   api.StreamAllMeshes(id,m=>{
    const type=String(api.GetNameFromTypeCode(api.GetLineType(id,m.expressID))||'').toUpperCase();
    if(type==='IFCSPACE'||type==='IFCOPENINGELEMENT'||type==='IFCSITE')return;
+   if(category&&CAD3D_IFC_CLASS[type]!==category&&type!==category.toUpperCase())return;
    let line=null;try{line=api.GetLine(id,m.expressID);}catch(e){}
    const label=line?.Name?.value||line?.LongName?.value||type.replace(/^IFC/,''),guid=line?.GlobalId?.value,byColor=new Map();
    for(let i=0;i<m.geometries.size();i++){
@@ -3089,9 +3090,9 @@ async function cad3dImportIFCWeb(buffer,fileName){
    for(const o of byColor.values())objects.push(o);
    if(!byColor.size)skipped.set(type,(skipped.get(type)||0)+1);
   });
-  if(!objects.length)throw Error('El IFC no tiene geometría visible');
+  if(!objects.length)throw Error(category?'IFC · 0 × '+category:'El IFC no tiene geometría visible');
   // Each element keeps its GlobalId only once (first colour part) so re-export does not duplicate identifiers.
-  const seen=new Set();for(const o of objects){if(o.props.ifcGuid&&seen.has(o.props.ifcGuid))delete o.props.ifcGuid;else if(o.props.ifcGuid)seen.add(o.props.ifcGuid);}
+  const seen=new Set(records.map(r=>r.ifcGuid).filter(Boolean));for(const o of objects){if(o.props.ifcGuid&&seen.has(o.props.ifcGuid))delete o.props.ifcGuid;else if(o.props.ifcGuid)seen.add(o.props.ifcGuid);}
   cad3dImportObjects(objects,fileName);
   const counts={};objects.forEach(o=>{const k=o.props.ifcSourceClass.replace(/^IFC/,'');counts[k]=(counts[k]||0)+1;});
   text(fileName+' ('+schema+') importado · '+Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(e=>e[1]+' '+e[0]).join(' · ')+' · '+tris+' triángulos');
@@ -3559,15 +3560,15 @@ function cad3dImportIFC(source){
  });
  cad3dHistoryStart();const added=planned.map(p=>Object.assign(newRecord('imported3d'),p));records.push(...added);selected=added.map(r=>r.id);redraw();renderProps();text('IFC4 · '+added.length+' objects · compatible tessellation subset; not parametric');
 }
-async function cad3dImportMeshFile(file){
+async function cad3dImportMeshFile(file,category){
  var name=file.name,ext=name.split('.').pop().toLowerCase();
  if(file.size>18000000)throw Error('Archivo mayor a 18 MB');
  if(ext==='max')throw Error('MAX es un formato de escena propietario. Exportá desde la aplicación de origen a 3DS, OBJ o GLB. MAX y 3DS son formatos distintos.');
  if(ext==='ifc'){
   const buf=await file.arrayBuffer(),head=new TextDecoder().decode(buf.slice(0,4096));
   // Own tessellated exchange keeps native properties; every other IFC goes through web-ifc.
-  if(/Experimental tessellated exchange/.test(head))return cad3dImportIFC(new TextDecoder().decode(buf));
-  return cad3dImportIFCWeb(buf,name);
+  if(!category&&/Experimental tessellated exchange/.test(head))return cad3dImportIFC(new TextDecoder().decode(buf));
+  return cad3dImportIFCWeb(buf,name,category);
  }
  if(ext==='rvt')throw Error('RVT: native import not supported. Export STEP, OBJ or GLB for geometry only.');
  if(['step','stp','iges','igs','brep','brp'].includes(ext))return cad3dImportOCCT(file,ext);
@@ -10664,6 +10665,7 @@ function cad3dBimInventory(format='csv'){
    out.push({host:id,class:'Opening',nativeType:'polygon-cut',name:'Polygon cut '+(i+1),layer:layer?.name||'',level:r.bimLevel?.name||'',levelElevation:n(r.bimLevel?.elevation),material:'',style:'',sill:null,openingCount:0,...cut});
   }
  }
+ if(format==='rows')return out;
  if(!out.length)return text('BIM3D · No hay elementos en el modelo');
  const keys=['id','host','class','nativeType','name','layer','level','levelElevation','material','style','x','y','z','width','depth','height','sill','openingCount','grossArea','netArea','netVolume','quantityStatus','cutArea','cutVolume','source2D'];
  const content=format==='json'?JSON.stringify({schema:'blackline-bim-inventory-v1',unit:'m',source:'3D',note:'Native dimensions; walls have nominal net quantities excluding openings but not junctions. Hosted wall openings use wall-axis midpoint at sill elevation; rectangular slab openings use plan center on the underside. Slab areas are plan-projected; thickness is vertical. Polygon cuts are individually listed with plan-centroid coordinates, local bounding dimensions and removed area/volume in separate cut fields; IDs are positional within each host and not persistent across reordering. Not IFC.',elements:out},null,2):cad3dReportCSV([keys,...out.map(row=>keys.map(k=>row[k]??''))]);
@@ -14817,7 +14819,14 @@ async function cad3dInsertLibraryBlock(payload,ev){
  text(name+' · insertado desde Blackline Blocks');
  return selected.slice();
 }
-window.BlacklineCAD3D=Object.freeze({open:open,close:close,insertLibraryBlock:cad3dInsertLibraryBlock,openProjectFile:async function(file){if(!root||root.hidden)await open();return readJSON({target:{files:[file],value:''}});},viewFrom2D:cad3dViewFrom2D,refreshSections:function(){return cad3dSectionsRefresh(false);},get enabled(){return !!root&&!root.hidden;},get experimental(){return true;}});
+window.BlacklineCAD3D=Object.freeze({open:open,close:close,
+ inventoryRows:()=>cad3dBimInventory('rows').map(({id,name,class:cls,level,width,depth,height,material})=>[id,name,cls,level,width,depth,height,material]),
+ insertModel:async function(file,category){
+  if(!root||root.hidden)await open();
+  if(root.hidden)return;
+  return cad3dImportMeshFile(file,category);
+ },
+ insertLibraryBlock:cad3dInsertLibraryBlock,openProjectFile:async function(file){if(!root||root.hidden)await open();return readJSON({target:{files:[file],value:''}});},viewFrom2D:cad3dViewFrom2D,refreshSections:function(){return cad3dSectionsRefresh(false);},get enabled(){return !!root&&!root.hidden;},get experimental(){return true;}});
 /* Only install a launcher. Three.js is not requested until the explicit user click. */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch,{once:true});else launch();
 })();

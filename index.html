@@ -9197,10 +9197,17 @@ async function cadUnzip(buf){
   files[name]={method,csize,lo};off+=46+nl+el+cl}
  const read=async name=>{const f=files[name];if(!f)return null;const ln=dv.getUint16(f.lo+26,true),le=dv.getUint16(f.lo+28,true),data=u8.subarray(f.lo+30+ln+le,f.lo+30+ln+le+f.csize);
   if(f.method===0)return dec.decode(data);if(f.method!==8)throw Error('Unsupported compression in .xlsx');
-  const out=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();return dec.decode(out)};
+  const reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const chunks=[];let bytes=0;
+  while(true){
+   const {done,value}=await reader.read();if(done)break;
+   if((bytes+=value.length)>32*1024*1024){await reader.cancel();throw Error('ZIP entry exceeds 32 MB')}
+   chunks.push(value);
+  }
+  return new Blob(chunks).text()};
  return {names:Object.keys(files),read};
 }
-async function cadReadXlsx(file){
+async function cadReadXlsx(file,options={}){
  const z=await cadUnzip(await file.arrayBuffer()),parser=new DOMParser();
  const xml=t=>{const d=parser.parseFromString(t,'application/xml');if(d.getElementsByTagName('parsererror').length)throw Error('Invalid Excel worksheet XML');return d};
  const elements=(node,tag)=>[...node.getElementsByTagNameNS('*',tag)];
@@ -9209,6 +9216,19 @@ async function cadReadXlsx(file){
  if(ss)for(const si of elements(xml(ss),'si'))shared.push(elements(si,'t').map(t=>t.textContent).join(''));
  const worksheets=z.names.filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/i.test(n))
   .sort((a,b)=>Number(a.match(/sheet(\d+)\.xml/i)[1])-Number(b.match(/sheet(\d+)\.xml/i)[1]));
+ if(options.list){
+  const names=new Map(),book=await z.read('xl/workbook.xml'),rels=await z.read('xl/_rels/workbook.xml.rels');
+  if(book&&rels){
+   const targets=new Map(elements(xml(rels),'Relationship').map(r=>[r.getAttribute('Id'),r.getAttribute('Target')]));
+   for(const s of elements(xml(book),'sheet')){
+    const target=targets.get(s.getAttribute('r:id'));if(!target)continue;
+    const path=target.startsWith('/')?target.slice(1):'xl/'+target;
+    if(worksheets.includes(path))names.set(path,s.getAttribute('name'));
+   }
+  }
+  return [...new Set([...names.keys(),...worksheets])].map(path=>({path,label:names.get(path)||path.split('/').pop()}));
+ }
+ if(options.sheet)worksheets.splice(0,worksheets.length,...worksheets.filter(n=>n===options.sheet));
  if(!worksheets.length)throw Error('No worksheet found in the Excel file');
  const col=ref=>{let c=0;for(const ch of ref.replace(/[0-9]/g,'').toUpperCase()){const d=ch.charCodeAt(0)-64;if(d<1||d>26)return -1;c=c*26+d}return c-1};
  // Many workbooks have an empty Sheet1 and their real table on another sheet.
@@ -9219,18 +9239,19 @@ async function cadReadXlsx(file){
   for(const r of xmlRows){
    const rawRow=Number(r.getAttribute('r')),ri=Number.isInteger(rawRow)&&rawRow>=1?rawRow-1:sequentialRow;
    sequentialRow=ri+1;
-   if(ri<0||ri>=200)continue;
+   if(ri<0||ri>=200){if(options.sheet&&elements(r,'c').some(c=>first(c,'v')||first(c,'is')))throw Error('XLSX · max 200 rows');continue;}
    const row=rows[ri]=rows[ri]||[];let sequentialCol=0;
    for(const cell of elements(r,'c')){
     const ref=cell.getAttribute('r')||'',ci=ref?col(ref):sequentialCol;
     sequentialCol=ci+1;
-    if(ci<0||ci>=30)continue;
+    if(ci<0||ci>=30){if(options.sheet&&(first(cell,'v')||first(cell,'is')))throw Error('XLSX · max 30 columns');continue;}
     const t=cell.getAttribute('t'),v=first(cell,'v')?.textContent??'';
+    if(options.sheet&&first(cell,'f')&&!v)throw Error('XLSX · '+ref+' · formula without saved value');
     const inline=first(cell,'is');
     let val=t==='s'?(shared[Number(v)]??''):
       t==='inlineStr'?(inline?elements(inline,'t').map(x=>x.textContent).join(''):''):
       t==='b'?(v==='1'?'TRUE':'FALSE'):v;
-    if(t!=='s'&&t!=='inlineStr'&&t!=='str'&&/^-?\d+(\.\d+)?(E[+-]?\d+)?$/i.test(val)){
+    if(!options.sheet&&t!=='s'&&t!=='inlineStr'&&t!=='str'&&/^-?\d+(\.\d+)?(E[+-]?\d+)?$/i.test(val)){
      const n=Number(val);val=Number.isInteger(n)?String(n):String(+n.toFixed(4));
     }
     row[ci]=val;if(String(val).trim())hasContent=true;
@@ -13662,7 +13683,7 @@ function cad2dDrawExtensions(){
  }
 }
 window.CAD2D_CORE=Object.freeze({
- get state(){return state},get canvas(){return canvas},zoomShortcut:cadZoomShortcut,get ctx(){return ctx},U,
+ readSheet:cadReadXlsx,get state(){return state},get canvas(){return canvas},zoomShortcut:cadZoomShortcut,get ctx(){return ctx},U,
  perfFrames:()=>cadPerfFrames.slice(),
  plotOptions:()=>plotOptions(),
  dxf:Object.freeze({build:(entities,name,layers)=>buildDXFText(entities,name,layers),parse:(text,opts={})=>importDXF(text,'',{...opts,parseOnly:true})}),
@@ -14090,7 +14111,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 })();
 })();
 </script>
-<script src="workspace-upgrade.js?v=20261215-design-bim-cut-parity"></script>
+<script src="workspace-upgrade.js?v=20261217-insert-bim1"></script>
 <script src="blackline-modern.js?v=20261207-no-vitruvia"></script>
 <script defer src="assets/dxf-block-collection.js?v=20261120-1850"></script>
 <script defer src="assets/dxf-featured-blocks.js?v=20261120-1850"></script>
@@ -14126,7 +14147,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="cad-comandos-plus.js?v=20261215-revcloud-divide"></script>
 <script src="cad-comandos-extra.js?v=20261215-spell-review-v1"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
-<script src="cad-tablas.js?v=20261215-table-style-v2"></script>
+<script src="cad-tablas.js?v=20261217-insert-bim1"></script>
 <script src="cad-bim.js?v=20261205-mep-code-integrity"></script>
 <script src="cad-aberturas.js?v=20261212-studio-openings"></script>
 <script src="assets/cad-calco-ia.js?v=20261127-calcoia1"></script>
@@ -14138,7 +14159,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261217-curtainwall-v1'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261217-insert-bim1'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;

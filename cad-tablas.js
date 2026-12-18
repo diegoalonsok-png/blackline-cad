@@ -207,6 +207,122 @@ reg(['PEGARTEXTO','PASTETEXT','PEGARTABLA','PASTETABLE','PEGAREXCEL'],async()=>{
   const at=S().mouse||P(0,0),rows=parseTSV(text);if(rows&&(rows.length>1||rows[0].length>1))pasteTable(rows,at);else pasteText(text,at);
  }catch(e){CORE.toast(L('Usá Ctrl+V con el cursor sobre el dibujo (el navegador no dio permiso para leer el portapapeles)','Use Ctrl+V over the drawing (clipboard permission denied)'))}
 });
+/* File insertion shares table style, history and the native 3D importer. */
+function readDelimited(raw,mode){
+ const source=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ const head=source.split('\n',1)[0].replace(/"(?:[^"]|"")*"/g,'');
+ const sep=mode==='auto'?(head.includes('\t')?'\t':head.includes(';')?';':','):mode==='tab'?'\t':mode;
+ if(mode==='lines'){const lines=source.trimEnd().split('\n');if(lines.length>500)throw Error('Max. 500');return lines.map(v=>[v])}
+ const rows=[];let row=[],value='',quoted=false;
+ for(let i=0;i<source.length;i++){
+  const c=source[i];
+  if(quoted&&c==='"'&&source[i+1]==='"'){value+='"';i++}
+  else if(c==='"'&&(quoted||!value))quoted=!quoted;
+  else if(!quoted&&(c===sep||c==='\n')){
+   row.push(value);value='';
+   if(c==='\n'){rows.push(row);row=[]}
+   if(row.length>30||rows.length>500)throw Error('Max. 500 × 30');
+  }else value+=c;
+ }
+ if(quoted)throw Error(L('Faltan comillas de cierre','Missing closing quote'));
+ if(value||row.length)rows.push([...row,value]);
+ return rows;
+}
+function insertionDialog(){
+ if($('cadInsertData'))return;
+ const d=document.createElement('dialog');d.id='cadInsertData';
+ d.style.cssText='margin:auto;padding:20px;width:min(610px,94vw);max-height:86vh;overflow:auto;color:#e9f0fa;background:#192430;border:1px solid #526578;border-radius:12px;font:14px/1.6 system-ui';
+ d.innerHTML='<style>#cadInsertData::backdrop{background:#0007}#cadInsertData :is(input,button,select){font:inherit;padding:5px;max-width:100%;margin:5px 0}#cadInsertData td{border:1px solid #536272;padding:3px 7px;white-space:nowrap}#cadInsertData [hidden]{display:none!important}</style>'+
+ '<button style="float:right" aria-label="Close">×</button><strong>'+L('Insertar tabla o BIM','Insert table or BIM')+'</strong><p>XLSX · CSV · TSV · TXT · IFC · STEP · OBJ · GLB · STL</p>'+
+ '<input type="file" accept=".xlsx,.csv,.tsv,.txt,.ifc,.step,.stp,.iges,.igs,.brep,.brp,.3ds,.obj,.stl,.off,.ply,.glb,.gltf,.dae,.fbx">'+
+ '<br><button id="inventory">'+L('Tabla del modelo 3D actual','Table from current 3D model')+'</button> '+
+ '<select hidden id="sep" aria-label="Separator"><option value="auto">Auto</option><option value="tab">Tab</option><option>;</option><option>,</option><option>|</option><option value="lines">'+L('Una columna','One column')+'</option></select>'+
+ '<select hidden id="sheet" aria-label="Sheet"></select><select hidden id="category" aria-label="IFC"></select>'+
+ '<p role="status"></p><div style="overflow:auto;max-height:30vh"><table style="border-collapse:collapse;color:inherit"></table></div>'+
+ '<div hidden id="anchor">'+L('Esquina superior izquierda','Top left')+' · X <input type="number" step="any" style="width:105px"> Y <input type="number" step="any" style="width:105px"></div>'+
+ '<button id="apply" class="btn" disabled>'+L('Insertar','Insert')+'</button>';
+ document.body.append(d);
+ const q=s=>d.querySelector(s),file=q('[type=file]'),sep=q('#sep'),sheet=q('#sheet'),category=q('#category'),apply=q('#apply'),status=q('p[role]'),table=q('table'),anchor=q('#anchor');
+ const [x,y]=anchor.querySelectorAll('input'),rect=CORE.canvas.getBoundingClientRect(),origin=CORE.world(P(rect.width*.2,rect.height*.25));
+ x.value=origin.x.toFixed(4);y.value=origin.y.toFixed(4);
+ category.add(new Option(L('Todo el IFC','Entire IFC'),''));
+ for(const k of 'wall door window slab roof column beam footing stair railing furniture plant'.split(' '))category.add(new Option('IFC · '+k,k));
+ let rows,model,token=0;
+ q('button').onclick=()=>d.close();
+ d.onclose=()=>{token++;d.remove()};
+ function reset(){
+  apply.disabled=true;table.replaceChildren();anchor.hidden=true;status.textContent='…';rows=null;model=null;return ++token;
+ }
+ function show(data){
+  const cols=data.length<=500?Math.max(0,...data.map(r=>r.length)):0;
+  if(data.length>500||cols>30)throw Error('Max. 500 × 30');
+  if(!cols||!data.some(r=>r.some(v=>String(v??'').trim())))throw Error(L('Sin datos','No data'));
+  if(data.some(r=>r.some(v=>String(v??'').length>200)))throw Error(L('Máximo 200 caracteres por celda','Maximum 200 characters per cell'));
+  rows=Array.from(data,r=>Array.from(r||[],v=>String(v??'')));
+  for(const row of rows.slice(0,10)){
+   const tr=table.insertRow();
+   for(let i=0;i<cols;i++)tr.insertCell().textContent=row[i]||'';
+  }
+  status.textContent=rows.length+' × '+cols+' · '+L('Vista previa de las primeras filas · líneas y textos editables','First rows · editable lines and text');
+  anchor.hidden=false;apply.disabled=false;
+ }
+ async function load(f,initial){
+  const id=reset(),ext=f.name.split('.').pop().toLowerCase();
+  try{
+   if(initial){
+    sheet.hidden=sep.hidden=category.hidden=true;
+    sheet.replaceChildren();
+   }
+   if(ext==='xlsx'){
+    if(f.size>20*1024*1024)throw Error('Max. 20 MB');
+    if(initial){
+     const names=await CORE.readSheet(f,{list:true});if(id!==token)return;
+     if(!names.length)throw Error('XLSX · 0 sheets');
+     names.forEach(n=>sheet.add(new Option(n.label,n.path)));sheet.hidden=false;
+    }
+    const data=await CORE.readSheet(f,{sheet:sheet.value});if(id===token)show(data);
+   }else if(['txt','csv','tsv'].includes(ext)){
+    if(f.size>2000000)throw Error('Max. 2 MB');
+    const raw=await f.text();if(id!==token)return;
+    if(initial)sep.value=ext==='tsv'?'tab':ext==='txt'&&!/[;\t|]/.test(raw)?'lines':ext==='txt'&&raw.includes('|')?'|':'auto';
+    sep.hidden=false;show(readDelimited(raw,sep.value));
+   }else{
+    if(!/^(ifc|step|stp|iges|igs|brep|brp|3ds|obj|stl|off|ply|glb|gltf|dae|fbx)$/.test(ext))throw Error(L('Usá XLSX, CSV, TXT o IFC','Use XLSX, CSV, TXT or IFC'));
+    if(f.size>18000000)throw Error('Max. 18 MB');
+    category.hidden=ext!=='ifc';category.value='';model=f;
+    status.textContent=L('Agregar al modelo 3D actual · coordenadas de origen','Add to current 3D model · source coordinates');apply.disabled=false;
+   }
+  }catch(e){if(id===token)status.textContent=e.message}
+ }
+ file.onchange=()=>{if(file.files[0])load(file.files[0],true)};
+ sep.onchange=sheet.onchange=()=>load(file.files[0],false);
+ q('#inventory').onclick=()=>{
+  reset();file.value='';sep.hidden=sheet.hidden=category.hidden=true;
+  try{
+   const items=window.BlacklineCAD3D?.inventoryRows?.();
+   if(!items?.length)throw Error(L('Modelo 3D vacío','Empty 3D model'));
+   show([L('ID|Nombre|Clase|Nivel|Ancho (m)|Fondo (m)|Alto (m)|Material','ID|Name|Class|Level|Width (m)|Depth (m)|Height (m)|Material').split('|'),...items.map(r=>r.map(v=>typeof v==='number'?+v.toFixed(5):v))]);
+  }catch(e){status.textContent=e.message}
+ };
+ apply.onclick=async()=>{
+  try{
+   if(model){
+    apply.disabled=true;const id=token;
+    window.BlacklineCAD3DLoad?.();
+    for(let i=0;i<200&&!window.BlacklineCAD3D&&id===token;i++)await new Promise(done=>setTimeout(done,50));
+    if(id!==token)return;
+    if(!window.BlacklineCAD3D?.insertModel)throw Error(L('Recargá el editor 3D','Reload the 3D editor'));
+    const job=window.BlacklineCAD3D.insertModel(model,category.value);
+    d.close();await job;return;
+   }
+   if(!rows||![x.valueAsNumber,y.valueAsNumber].every(Number.isFinite))throw Error('X / Y');
+   if(S().layers.find(l=>l.id===S().layerId)?.locked)throw Error(L('Capa bloqueada','Locked layer'));
+   commit(gridTable(P(x.valueAsNumber,y.valueAsNumber),rows),'TABLEIN');d.close();
+  }catch(e){if(d.open){status.textContent=e.message;apply.disabled=false}else window.alert(e.message)}
+ };
+ d.showModal();
+}
+reg(['TABLEIN','IMPORTARTABLA','INSERTARBIM','BIMIN'],insertionDialog);
 Object.assign(EXT.commands,C);
 if(!Object.prototype.hasOwnProperty.call(EXT.commands,'TABLESTYLE'))EXT.commands.TABLESTYLE=tableStyleCommand;
 if(!Object.prototype.hasOwnProperty.call(EXT.commands,'ESTILOTABLA'))EXT.commands.ESTILOTABLA=tableStyleCommand;
