@@ -10,7 +10,11 @@
 'use strict';
 const rows=[
 // ---------- Dibujo ----------
+["ARQAYUDA", "ARQGUIA", "ARQHELP", "", "Arquitectura", "Carátula de ArqAssist: cómo funciona, ejemplos que se dibujan con un clic y acceso a las bibliotecas de plantas y bloques."],
+["ARQPLANTA", "", "ARQPLAN", "", "Arquitectura", "Inserta una planta del catálogo por código o nombre (plan-015, «dormitorio doble») y hacé clic en el origen."],
+["BLOQUESWEB", "", "BLOCKS", "", "Bloques", "Abre todos los bloques de Blackline Blocks dentro del CAD; «Insertar en CAD» manda el bloque al dibujo para ubicarlo con un clic."],
 ['LINE','LINEA, LI, L','L','','Dibujo','Dibuja segmentos de línea consecutivos; escribí una distancia para fijar el largo exacto.'],
+["PLANTASWEB", "", "PLANS", "", "Bloques", "Abre todas las plantas de Blackline Plans dentro del CAD (viviendas, obras de autor, cortes y detalles) e inserta la elegida en el dibujo."],
 ['PLINE','POLILINEA, PL, POL','PL','','Dibujo','Polilínea continua y editable, con tramos rectos y opción Cerrar.'],
 ['RECTANGLE','RECTANGULO, REC','REC, RECT','','Dibujo','Rectángulo por dos esquinas o por dimensiones (opción D).'],
 ['CIRCLE','CIRCULO, C','C','','Dibujo','Círculo por centro y radio, o diámetro con la opción D.'],
@@ -56,7 +60,7 @@ const rows=[
 ['PLANILLAABERTURAS','TABLAABERTURAS, PLANILLAPUERTAS, TABLAPUERTAS','DOORSCHEDULE, WINDOWSCHEDULE, OPENINGSCHEDULE','','Arquitectura','Tabla de puertas y ventanas con tipos, medidas y cantidades.'],
 ['AECSCHEDULEADD','','','','Arquitectura','Inserta una planilla de objetos de arquitectura.'],
 ['AECDIMADD','','','','Arquitectura','Cotas automáticas de objetos de arquitectura.'],
-['ARQASSIST','ASISTENTEARQ','','','Arquitectura','Asistente de arquitectura: describe una planta o un ambiente y propone variantes con bloques reales.'],
+["ARQASSIST", "ASISTENTEARQ", "", "", "Arquitectura", "Asistente de arquitectura: escribí o dictá el pedido («casa de 75 m2 con 2 baños») y elegí entre tres modelos en miniatura; «Otros 3» propone más distribuciones del mismo programa. Clic en el modelo y en el origen: muros, aberturas y bloques editables."],
 ['ARQAI','','','','Arquitectura','Asistente de arquitectura con inteligencia artificial.'],
 ['ARQPOCHE','ARQRELLENO','','','Arquitectura','Rellena (poché) el espesor de los muros.'],
 ['ARQVALIDATE','','BIMVALIDATE','','Arquitectura','Inspecciona la planta: uniones de muros, aberturas, locales y errores frecuentes.'],

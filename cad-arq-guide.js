@@ -107,6 +107,7 @@ function openGuide(){
    '<button type="button" data-cmd="ARQPLANTA">'+T('Planta del catálogo por nombre','Catalogue plan by name')+'<span>'+T('comando ARQPLANTA: «dormitorio doble», «plan-015»','ARQPLANTA command: “double bedroom”, “plan-015”')+'</span></button>'+
   '</div>'+
   '<p class="note">'+T('Cada propuesta es un anteproyecto editable: no verifica estructura, terreno ni normativa. Si pedís algo que todavía no dibuja (garage, patio, quincho, planta alta), dibuja la vivienda completa y te avisa qué falta agregar. Los pedidos tipo «planta de casas», «Mies» o «baños» abren las galerías de referencia.','Each proposal is an editable preliminary design: it does not check structure, site or codes. If you ask for something it does not draw yet (garage, courtyard, upper floor), it draws the complete home and tells you what to add.')+'</p>'+
+  '<p class="note"><a href="'+(es()?'/manual-comandos#arqassist':'/cad-command-reference#arqassist')+'" target="_blank" rel="noopener" style="color:inherit">'+T('Guía paso a paso en el manual de comandos ↗','Step-by-step guide in the command manual ↗')+'</a></p>'+
   '<div class="foot"><label><input type="checkbox" data-hide> '+T('No mostrar al abrir ArqAssist','Do not show when opening ArqAssist')+'</label><button class="ok" type="button">'+T('Empezar','Start')+'</button></div>';
  host().append(g);
  // La carátula termina por encima de la barra de ArqAssist, sin taparla.
@@ -192,7 +193,8 @@ watch();
 const EXT=window.CAD2D_EXTENSIONS;
 if(EXT?.commands){
  EXT.commands.ARQAYUDA=EXT.commands.ARQHELP=EXT.commands.ARQGUIA=()=>{if(!bar())EXT.commands.ARQASSIST?.();openGuide()};
- EXT.commands.BIBLIOTECA=EXT.commands.PLANS=EXT.commands.PLANTAS=()=>openLibrary('plans');
+ // BIBLIOTECA ya es un alias de GALERIA: las bibliotecas web usan nombres propios.
+ EXT.commands.PLANTASWEB=EXT.commands.PLANS=()=>openLibrary('plans');
  EXT.commands.BLOCKS=EXT.commands.BLOQUESWEB=()=>openLibrary('blocks');
 }
 window.CAD2D_ARQ_GUIDE={open:openGuide,close:closeGuide,openLibrary,libraryRequest,libraryUrl};
