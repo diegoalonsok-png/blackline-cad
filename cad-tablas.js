@@ -264,6 +264,44 @@ function dropFiles(files,point){
  }
  return false;
 }
+function modelRows(){
+ const items=window.BlacklineCAD3D?.inventoryRows?.(true);
+ if(!items?.length)throw Error(L('Modelo 3D vacío','Empty 3D model'));
+ if(items.length>=500)throw Error(L('Máximo 499 filas de datos. Usá BIMCSV.','Maximum 499 data rows. Use BIMCSV.'));
+ const header=L('ID|Nombre|Clase|Nivel|Ancho (m)|Fondo (m)|Alto (m)|Material|Área neta (m²)|Vol. neto (m³)',
+                'ID|Name|Class|Level|Width (m)|Depth (m)|Height (m)|Material|Net area (m²)|Net vol. (m³)');
+ return [header.split('|'),...items.map(r=>r.map(v=>typeof v==='number'?+v.toFixed(5):String(v??'')))];
+}
+function stampInventory(list){
+ const key='inventory-'+S().nextId+'-'+Date.now();
+ const first=list.find(e=>e.type==='text');
+ list.forEach((e,i)=>e.bimTable={key,i,total:list.length,h:first?.h});
+ return list;
+}
+function updateInventory(){
+ const groups=new Map(),chosen=new Set(S().selected),keys=new Set();
+ for(const e of S().entities){
+  const k=e.bimTable?.key;if(!k)continue;
+  if(!groups.has(k))groups.set(k,[]);
+  groups.get(k).push(e);if(chosen.has(e.id))keys.add(k);
+ }
+ if(!groups.size)return CORE.toast(L('Primero insertá una tabla del modelo 3D con TABLEIN','First insert a 3D model table with TABLEIN'));
+ if(keys.size!==1&&groups.size!==1)return CORE.toast(L('Seleccioná una sola tabla BIM','Select just one BIM table'));
+ const old=groups.get([...keys][0])||[...groups.values()][0],top=old.find(e=>e.bimTable.i===0);
+ if(!top?.a||old.length!==top.bimTable.total||new Set(old.map(e=>e.bimTable.i)).size!==old.length)
+  return CORE.toast(L('Tabla incompleta o duplicada. Se conserva el dibujo.','Incomplete or duplicated table. Drawing preserved.'));
+ if(old.some(e=>{const layer=CORE.layerFor(e);return layer.locked||layer.frozen||layer.visible===false||e.cadHidden}))
+  return CORE.toast(L('La tabla tiene objetos bloqueados u ocultos','Table has locked or hidden objects'));
+ try{
+  const rows=modelRows();
+  if(!window.confirm(L('¿Actualizar esta tabla desde el modelo actual? Se reemplazan las ediciones manuales de la tabla.',
+                       'Refresh this table from the current model? Manual table edits will be replaced.')))return;
+  const list=gridTable(top.a,rows,{layer:top.layer,h:top.bimTable.h});
+  commit(stampInventory(list),'BIMUPDATE',new Set(old.map(e=>e.id)));
+  CORE.toast('BIMUPDATE · '+(rows.length-1)+' · Ctrl+Z');
+ }catch(e){CORE.toast(e.message)}
+}
+reg(['BIMUPDATE','ACTUALIZARTABLA'],updateInventory);
 function insertionDialog(dropped,point){
  if($('cadInsertData'))return;
  const d=document.createElement('dialog');d.id='cadInsertData';
@@ -304,7 +342,7 @@ function insertionDialog(dropped,point){
  x.value=origin.x.toFixed(4);y.value=origin.y.toFixed(4);
  category.add(new Option(L('Todo el IFC','Entire IFC'),''));
  for(const k of 'wall door window slab roof column beam footing stair railing furniture plant'.split(' '))category.add(new Option('IFC · '+k,k));
- let rows,model,current,token=0;
+ let rows,model,current,token=0,inventory=false;
  const label=q('#pick span'),hint=label.textContent;
  q('#pick').onclick=()=>file.click();
  d.ondragover=e=>{e.preventDefault();d.classList.add('drag')};
@@ -313,7 +351,7 @@ function insertionDialog(dropped,point){
  q('button').onclick=()=>d.close();
  d.onclose=()=>{token++;d.remove()};
  function reset(){
-  apply.disabled=true;table.replaceChildren();anchor.hidden=true;status.textContent='…';rows=null;model=null;return ++token;
+  apply.disabled=true;table.replaceChildren();anchor.hidden=true;status.textContent='…';inventory=false;rows=null;model=null;return ++token;
  }
  function show(data){
   const cols=data.length<=500?Math.max(0,...data.map(r=>r.length)):0;
@@ -370,9 +408,8 @@ function insertionDialog(dropped,point){
  q('#inventory').onclick=()=>{
   reset();label.textContent=hint;file.value='';sep.hidden=sheet.hidden=category.hidden=true;
   try{
-   const items=window.BlacklineCAD3D?.inventoryRows?.();
-   if(!items?.length)throw Error(L('Modelo 3D vacío','Empty 3D model'));
-   show([L('ID|Nombre|Clase|Nivel|Ancho (m)|Fondo (m)|Alto (m)|Material','ID|Name|Class|Level|Width (m)|Depth (m)|Height (m)|Material').split('|'),...items.map(r=>r.map(v=>typeof v==='number'?+v.toFixed(5):v))]);
+   show(modelRows());inventory=true;
+   status.textContent+=L(' · Actualizar con BIMUPDATE',' · Refresh with BIMUPDATE');
   }catch(e){status.textContent=e.message}
  };
  apply.onclick=async()=>{
@@ -382,7 +419,8 @@ function insertionDialog(dropped,point){
    }
    if(!rows||![x.valueAsNumber,y.valueAsNumber].every(Number.isFinite))throw Error('X / Y');
    if(S().layers.find(l=>l.id===S().layerId)?.locked)throw Error(L('Capa bloqueada','Locked layer'));
-   commit(gridTable(P(x.valueAsNumber,y.valueAsNumber),rows),'TABLEIN');d.close();
+   const list=gridTable(P(x.valueAsNumber,y.valueAsNumber),rows);
+   commit(inventory?stampInventory(list):list,'TABLEIN');d.close();
   }catch(e){if(d.open){status.textContent=e.message;apply.disabled=false}else window.alert(e.message)}
  };
  d.showModal();if(dropped)d.receive(dropped);

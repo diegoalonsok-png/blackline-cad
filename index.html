@@ -1593,7 +1593,7 @@ function setTool(t){
  document.getElementById('cadStretchConfirmEnter')?.remove();
  state.tool=t;document.querySelector('.app')?.classList.toggle('cad-text-active',t==='text');cadWallOptionPending=null;$('command').value='';if(t==='wall2d')$('cadWallJustification').value='left';state.stage=[];state.drag=null;state.modifyCandidate=null;state.measurement=null;if(t==='offset'&&state.selected.length===1){const source=state.entities.find(e=>e.id===state.selected[0]);if(source&&['line','circle','polyline','rect'].includes(source.type)&&!layerFor(source).locked)state.modifyCandidate={id:source.id}}
  if(!['align2p','stretch','move','copy','rotate','scale','mirror','erase','offset','trim','trimScissor','extend','breakLine','lengthen','peditMove','peditInsert','chamfer','fillet','matchprop'].includes(t))state.selected=[];buildRibbon(document.querySelector('.tab.active')?.dataset.tab||'home');prompt();updateProps();schedule();if(t!=='select')log('Command: '+cadCommandName(t))}
-function prompt(){const messages={wall2d:state.stage.length?'MURO: siguiente punto · Enter finaliza':'MURO: primer punto · espesor '+(cadWallThickness()*U[state.unit]/1000).toFixed(2)+' m',select:cadBlockBaseJob?(cad2dAliasLanguage==='es'?'BL · Indicá punto base con clic, X,Y o Enter':'BLOCK · Pick base point, type X,Y or press Enter'):state.blockCreatePending?(cad2dAliasLanguage==='es'?'BL · Seleccioná objetos y presioná Enter':'BLOCK · Select objects and press Enter'):'Select: drag → window, ← crossing · Shift adds',line:state.stage.length?'LINE · Specify next point or [Undo/Close] · type a length + Enter':'LINE · Specify first point',polyline:state.stage.length?'PLINE · Specify next point or [Undo/Close] · type a length + Enter':'PLINE · Specify start point',polygon:state.stage.length?'POLYGON · Specify radius (type a value or click)':'POLYGON · Enter number of sides <'+$('polygonSides').value+'> or specify center',id:'ID: click to inspect exact XY coordinate',matchprop:state.modifyCandidate?'MATCHPROP: click target objects · Enter to finish':'MATCHPROP: select source object',area:state.stage.length?'AREA: next vertex · Enter to calculate':'AREA: first vertex',table:'Choose table insertion point',hatch:'HATCH: clic dentro de área cerrada · Esc cancela',boundary:'BOUNDARY: clic dentro de un área cerrada · crea la polilínea y mide m² · Esc cancela',rect:state.stage.length?'RECTANG · Specify other corner or [Dimensions] · @length,width':'RECTANG · Specify first corner point',circle:state.stage.length?'CIRCLE · Specify radius or [Diameter]':'CIRCLE · Specify center point',arc:cad2dArcCenter?`ARC · Specify ${['center','start','end'][state.stage.length]||'end'} point`:`ARC · ${['Specify start point or [Center]','Specify second point','Specify end point'][state.stage.length]||'Specify end point'}`,ellipse:`Specify ${['center','horizontal radius','vertical radius'][state.stage.length]||'radius'} point`,text:'Click text insertion point',dimension:['radius','diameter'].includes($('dimMode').value)?state.modifyCandidate?'Specify dimension text point':'Select circle to dimension':state.stage.length===0?'Dimension: first reference point':state.stage.length===1?'Dimension: second reference point':'Dimension: line position / third angular point',distance:state.stage.length?'MEDIR · segundo punto':(state.measureResult?'DIST = '+cadMeasureInfo(state.measureResult.a,state.measureResult.b).main+' · clic para medir otra':'MEDIR · primer punto'),move:state.stage.length?'MOVE · Specify second point or type a distance':'MOVE · Select objects, then specify base point',copy:state.stage.length?'COPY · Specify second point or type a distance':'COPY · Select objects, then specify base point',rotate:state.stage.length?'ROTATE · Specify rotation angle (type degrees or click)':'ROTATE · Select objects, then specify base point',scale:state.stage.length?'SCALE · Specify scale factor (type a value or click)':'SCALE · Select objects, then specify base point',mirror:state.stage.length?'Specify second mirror axis point':'Select objects, then first axis point',offset:cad2dCmdOpt.offsetThrough?(state.modifyCandidate?'OFFSET · Indicá el punto de paso':'OFFSET · Seleccioná el objeto'):state.modifyCandidate?'OFFSET '+$('offsetDistance').value+' '+state.unit+' · Clic del lado de la paralela / Click target side':'OFFSET · Escribí distancia o elegí Punto (T)',zoomWindow:state.stage.length?'ZOOM: elegí la esquina opuesta de la ventana azul o verde':'ZOOM: clic en primera esquina y segunda, o arrastrá una ventana',trim:state.modifyCandidate?.mode==='trimFence'?(state.modifyCandidate.first?'TRIM CERCA: hacé segundo clic para recortar las líneas atravesadas':'TRIM CERCA: elegí primer punto'):'TRIM: clic borra tramo · Shift+clic inicia barrido de dos puntos · TF para modo cerca',trimScissor:state.modifyCandidate?'TIJERA: segundo clic sobre la misma línea para borrar el tramo intermedio':'TIJERA: primer clic sobre una LINE que quieras cortar',align2p:['ALIGN: primer punto de origen','ALIGN: primer punto destino','ALIGN: segundo punto de origen','ALIGN: segundo punto destino'][state.stage.length]||'ALIGN: segundo punto destino',breakAtPoint:'BREAKATPOINT: clic interior sobre línea común',stretch:state.modifyCandidate?.phase==='target'?'STRETCH: clic destino o distancia + Enter':state.modifyCandidate?.phase==='base'?'STRETCH: elegí un vértice como punto base':state.modifyCandidate?.phase==='confirm'?'STRETCH: Enter confirma la zona verde':state.modifyCandidate?.phase==='window'?'STRETCH: segunda esquina de la ventana verde':'STRETCH: primer clic para ventana verde',extend:'Click LINE near the endpoint to extend to crossing boundary',breakLine:state.modifyCandidate?'BREAK: click second point on same LINE':'BREAK: click first point on LINE',lengthen:'LENGTHEN: click LINE near endpoint to change length',peditMove:'PEDIT: specify new vertex coordinate',peditInsert:'PEDIT: specify new vertex coordinate after index',chamfer:state.modifyCandidate?'CHAMFER: tocá la segunda línea':'CHAMFER: tocá dos líneas · distancia 0 = esquina recta',fillet:state.modifyCandidate?'FILLET: tocá segunda línea · radio '+$('filletRadius').value:'FILLET: dos líneas · radio '+$('filletRadius').value+' · escribí radio + Enter',insertBlock:'Specify insertion point (or type exact X,Y)',pan:'Drag to pan view',erase:'Click entity to erase'};if(cad2dCmdOpt.transformRef&&['rotate','scale'].includes(state.tool))messages[state.tool]=cadReferencePrompt(cad2dCmdOpt.transformRef);$('toolPrompt').textContent=messages[state.tool]||'Select point';$('statusHint').textContent=`${messages[state.tool]||'Ready'} · ${state.entities.length} entities`;updateBlacklineToolStatus();cadWallQuickSync();cadUpdateCommandContext(messages[state.tool]||'Ready');try{cadRenderOptionChips()}catch(e){}}
+function prompt(){const messages={wall2d:state.stage.length?'MURO: siguiente punto · Enter finaliza':'MURO: primer punto · espesor '+(cadWallThickness()*U[state.unit]/1000).toFixed(2)+' m',select:cadBlockBaseJob?(cad2dAliasLanguage==='es'?'BL · Indicá punto base con clic, X,Y o Enter':'BLOCK · Pick base point, type X,Y or press Enter'):state.blockCreatePending?(cad2dAliasLanguage==='es'?'BL · Seleccioná objetos y presioná Enter':'BLOCK · Select objects and press Enter'):'Select: drag → window, ← crossing · Shift adds',line:state.stage.length?'LINE · Specify next point or [Undo/Close] · type a length + Enter':'LINE · Specify first point',polyline:state.stage.length?'PLINE · Specify next point or [Undo/Close] · type a length + Enter':'PLINE · Specify start point',polygon:state.stage.length?'POLYGON · Specify radius (type a value or click)':'POLYGON · Enter number of sides <'+$('polygonSides').value+'> or specify center',id:'ID: click to inspect exact XY coordinate',matchprop:state.modifyCandidate?'MATCHPROP: click target objects · Enter to finish':'MATCHPROP: select source object',area:state.stage.length?'AREA: next vertex · Enter to calculate':'AREA: first vertex',table:'Choose table insertion point',hatch:'HATCH: clic dentro de área cerrada · Esc cancela',boundary:'BOUNDARY: clic dentro de un área cerrada · crea la polilínea y mide m² · Esc cancela',rect:state.stage.length?'RECTANG · Specify other corner or [Dimensions] · @length,width':'RECTANG · Specify first corner point',circle:state.stage.length?'CIRCLE · Specify radius or [Diameter]':'CIRCLE · Specify center point',arc:cad2dArcCenter?`ARC · Specify ${['center','start','end'][state.stage.length]||'end'} point`:`ARC · ${['Specify start point or [Center]','Specify second point','Specify end point'][state.stage.length]||'Specify end point'}`,ellipse:`Specify ${['center','horizontal radius','vertical radius'][state.stage.length]||'radius'} point`,text:'Click text insertion point',dimension:['radius','diameter'].includes($('dimMode').value)?state.modifyCandidate?'Specify dimension text point':'Select circle to dimension':state.stage.length===0?'Dimension: first reference point':state.stage.length===1?'Dimension: second reference point':'Dimension: line position / third angular point',distance:state.stage.length?'MEDIR · segundo punto':(state.measureResult?'DIST = '+cadMeasureInfo(state.measureResult.a,state.measureResult.b).main+' · clic para medir otra':'MEDIR · primer punto'),move:state.stage.length?'MOVE · Specify second point or type a distance':'MOVE · Select objects, then specify base point',copy:state.stage.length?'COPY · Specify second point or type a distance':'COPY · Select objects, then specify base point',rotate:state.stage.length?'ROTATE · Specify rotation angle (type degrees or click)':'ROTATE · Select objects, then specify base point',scale:state.stage.length?'SCALE · Specify scale factor (type a value or click)':'SCALE · Select objects, then specify base point',mirror:state.stage.length===2?'MIRROR · Erase source objects? / ¿Borrar originales? [Sí/No] <No>':state.stage.length?'Specify second mirror axis point':'Select objects, then first axis point',offset:cad2dCmdOpt.offsetThrough?(state.modifyCandidate?'OFFSET · Indicá el punto de paso':'OFFSET · Seleccioná el objeto'):state.modifyCandidate?'OFFSET '+$('offsetDistance').value+' '+state.unit+' · Clic del lado de la paralela / Click target side':'OFFSET · Escribí distancia o elegí Punto (T)',zoomWindow:state.stage.length?'ZOOM: elegí la esquina opuesta de la ventana azul o verde':'ZOOM: clic en primera esquina y segunda, o arrastrá una ventana',trim:state.modifyCandidate?.mode==='trimFence'?(state.modifyCandidate.first?'TRIM CERCA: hacé segundo clic para recortar las líneas atravesadas':'TRIM CERCA: elegí primer punto'):'TRIM: clic borra tramo · Shift+clic inicia barrido de dos puntos · TF para modo cerca',trimScissor:state.modifyCandidate?'TIJERA: segundo clic sobre la misma línea para borrar el tramo intermedio':'TIJERA: primer clic sobre una LINE que quieras cortar',align2p:['ALIGN: primer punto de origen','ALIGN: primer punto destino','ALIGN: segundo punto de origen','ALIGN: segundo punto destino'][state.stage.length]||'ALIGN: segundo punto destino',breakAtPoint:'BREAKATPOINT: clic interior sobre línea común',stretch:state.modifyCandidate?.phase==='target'?'STRETCH: clic destino o distancia + Enter':state.modifyCandidate?.phase==='base'?'STRETCH: elegí un vértice como punto base':state.modifyCandidate?.phase==='confirm'?'STRETCH: Enter confirma la zona verde':state.modifyCandidate?.phase==='window'?'STRETCH: segunda esquina de la ventana verde':'STRETCH: primer clic para ventana verde',extend:'Click LINE near the endpoint to extend to crossing boundary',breakLine:state.modifyCandidate?'BREAK: click second point on same LINE':'BREAK: click first point on LINE',lengthen:'LENGTHEN: click LINE near endpoint to change length',peditMove:'PEDIT: specify new vertex coordinate',peditInsert:'PEDIT: specify new vertex coordinate after index',chamfer:state.modifyCandidate?'CHAMFER: tocá la segunda línea':'CHAMFER: tocá dos líneas · distancia 0 = esquina recta',fillet:state.modifyCandidate?'FILLET: tocá segunda línea · radio '+$('filletRadius').value:'FILLET: dos líneas · radio '+$('filletRadius').value+' · escribí radio + Enter',insertBlock:'Specify insertion point (or type exact X,Y)',pan:'Drag to pan view',erase:'Click entity to erase'};if(cad2dCmdOpt.transformRef&&['rotate','scale'].includes(state.tool))messages[state.tool]=cadReferencePrompt(cad2dCmdOpt.transformRef);$('toolPrompt').textContent=messages[state.tool]||'Select point';$('statusHint').textContent=`${messages[state.tool]||'Ready'} · ${state.entities.length} entities`;updateBlacklineToolStatus();cadWallQuickSync();cadUpdateCommandContext(messages[state.tool]||'Ready');try{cadRenderOptionChips()}catch(e){}}
 function log(s){state.logs.push(s);state.logs=state.logs.slice(-300);try{window.dispatchEvent(new CustomEvent('cad2d-log'))}catch(e){};$('log').innerHTML=state.logs.slice(-2).map(x=>`<span>${escapeHTML(x)}</span>`).join('')}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2700)}
@@ -3163,15 +3163,8 @@ function cadGenericBlockAction(grip){
 }
 function cadMirrorGenericBlockGeometry(parts,ref){
  if(!ref.flipBlockX)return parts;
- return parts.map(part=>{
-  const e=clone(part);
-  for(const k of ['a','b','c','p'])if(e[k])e[k].x=-e[k].x;
-  if(e.pts)e.pts=e.pts.map(p=>P(-p.x,p.y));
-  if(e.type==='arc'){const a=e.a0;e.a0=Math.PI-e.a1;e.a1=Math.PI-a}
-  if(e.type==='ellipse')e.rotation=Math.PI-(e.rotation||0);
-  if(e.type==='text')e.rotation=180-(e.rotation||0);
-  return e;
- });
+ const reflect=cadReflection(P(0,0),P(0,1));
+ return parts.map(reflect);
 }
 /* Desktop-CAD-style dynamic grips: solid cyan glyphs with a dark outline, sized to read as buttons.
    dot = rotate · flip arrow = mirror/swing side · triangle = stretch/width · square = base point. */
@@ -3446,7 +3439,7 @@ function blockChildren(ref,keepAttDefs=false){
  if(!definition||!Array.isArray(definition.entities))return [];
  const origin=ref.p||P(0,0),scale=Number(ref.scale)||1,angle=Number(ref.rotation)||0;
  const sxy=Number.isFinite(Number(ref.scaleX))&&Number.isFinite(Number(ref.scaleY))?{x:scale*Number(ref.scaleX),y:scale*Number(ref.scaleY)}:null;
- return blockInsertionEntities({...definition,entities:cadMirrorGenericBlockGeometry(cadOpeningMirrorGeometry(blockInstanceGeometry(definition,ref),ref),ref)},origin,scale,angle,sxy).map(e=>({...e,...(ref.color&&!e.color?{color:ref.color}:{}),layer:definition.libraryLayer0?'0':(ref.xref||definition.preserveLayers)&&e.layer?e.layer:ref.layer,...(definition.libraryLayer0?{color:'#ffffff'}:{}),width:e.type==='hatch'?(e.width??.05):((definition.studioOpening||definition.parametric&&['swing-door','double-door','framed-window'].includes(definition.parametric.kind))?(e.width??ref.lineweight):(ref.lineweight??e.width))})).flatMap(e=>{
+ return blockInsertionEntities({...definition,entities:cadMirrorGenericBlockGeometry(cadOpeningMirrorGeometry(blockInstanceGeometry(definition,ref),ref),ref)},origin,scale,angle,sxy).map(e=>({...e,...(ref.color&&!e.color?{color:ref.color}:{}),layer:definition.libraryLayer0?'0':definition.source==='dxf'&&definition.preserveLayers&&e.layer==='0'?ref.layer:(ref.xref||definition.preserveLayers)&&e.layer?e.layer:ref.layer,...(definition.libraryLayer0?{color:'#ffffff'}:{}),width:e.type==='hatch'?(e.width??.05):((definition.preserveLayers||definition.studioOpening||definition.parametric&&['swing-door','double-door','framed-window'].includes(definition.parametric.kind))?(e.width??ref.lineweight):(ref.lineweight??e.width))})).flatMap(e=>{
   // Atributos: cada ATTDEF del bloque muestra el valor de esta referencia (o el valor por defecto).
   if(!e.attdef||keepAttDefs)return [e];
   if(e.attdef.invisible)return [];
@@ -4273,7 +4266,7 @@ function initTypographyPalette(){
  updateFontPreview();
 }
 
-function previewEntity(){const s=state.stage,t=state.tool,m=state.mouse,cl=curLayer();
+function previewEntity(){if(state.tool==='mirror')return cadMirrorPreview();const s=state.stage,t=state.tool,m=state.mouse,cl=curLayer();
  if(t==='wall2d'&&s.length){
   const faces=cadWallFaces(s.at(-1),m,cadWallThickness(),cadWallJustify());
   if(faces){ctx.save();ctx.setLineDash([6,4]);for(const edge of faces)drawEntity({type:'line',...edge,layer:'walls'},'#ffcf70');ctx.restore()}
@@ -4707,6 +4700,7 @@ function cancelCadCommand(){
  toast('Comando cancelado / Command cancelled');
 }
 function finishStage(close=false){
+ if(state.tool==='mirror'&&state.stage.length===2)return cadFinishMirror(false);
  const s=state.stage,t=state.tool;
  if(cad2dCmdOpt.transformRef&&['rotate','scale'].includes(t)){toast(cadReferencePrompt(cad2dCmdOpt.transformRef));return}
  if(t==='stretch'&&state.modifyCandidate?.kind==='stretchWindow'){
@@ -4753,7 +4747,118 @@ function closeDrawing(){
  finishStage(true);
 }
 function transformEntity(e,fn){const c=clone(e);if(c.type==='blockRef'){c.p=fn(c.p);return c;}if(c.a)c.a=fn(c.a);if(c.b)c.b=fn(c.b);if(c.c)c.c=fn(c.c);if(c.p)c.p=fn(c.p);if(c.pts)c.pts=c.pts.map(fn);if(Array.isArray(c.holes))c.holes=c.holes.map(loop=>Array.isArray(loop)?loop.map(fn):loop);if(c.wall2d)for(const key of ['guideA','guideB'])if(c.wall2d[key])c.wall2d[key]=fn(c.wall2d[key]);return c}
-function doTransform(t,p){const s=state.stage;if((t==='rotate'||t==='scale')&&cad2dCmdOpt.transformRef)return cadReferencePoint(p);if(!state.selected.length){let hitEntity=pick(p);if(hitEntity){state.selected=[hitEntity.id];updateProps();toast(`Selected ${hitEntity.type}. Click base point`)}else toast('Select an entity first');return}if(t==='move'||t==='copy'){if(!s.length){s.push(p);prompt();return}const delta=sub(p,s[0]);saveHistory();const moving=[];for(const id of [...state.selected]){const ix=state.entities.findIndex(e=>e.id===id);if(ix<0)continue;const original=state.entities[ix],lay=layerFor(original);if(lay.locked||!lay.visible||original.cadHidden)continue;const e=transformEntity(original,q=>add(q,delta));if(t==='copy')newEntity({...e,id:undefined});else{state.entities[ix]=e;if(e.type==='blockRef')moving.push({id:e.id,previous:clone(original.p)})}}if(t==='move')for(const item of moving){const ref=state.entities.find(e=>e.id===item.id);if(ref)relocateOpeningWithBlock(ref,item.previous)}if(t==='copy'&&cad2dCmdOpt.copyMulti){updateAll();prompt();schedule();return}if(t==='copy')state.selected=[];s.length=0;updateAll();log(t.toUpperCase());return}if(t==='mirror'){s.push(p);if(s.length<2){prompt();return}let a=s[0],b=s[1],v=sub(b,a),den=v.x*v.x+v.y*v.y||1;saveHistory();state.entities=state.entities.map(e=>state.selected.includes(e.id)?transformEntity(e,q=>{let z=sub(q,a),k=(z.x*v.x+z.y*v.y)/den,h=add(a,mul(v,k));return sub(mul(h,2),q)}):e);state.stage=[];updateAll();log('MIRROR');return}if(t==='scale'){
+// An axial reflection changes handedness. Keep INSERTs native and dimensions editable.
+function cadReflection(a,b){
+ const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+ if(!Number.isFinite(d)||d<1e-9)return null;
+ const u=dx/d,v=dy/d,co=u*u-v*v,si=2*u*v,twice=Math.atan2(si,co),deg=twice*180/Math.PI;
+ const map=q=>P(a.x+co*(q.x-a.x)+si*(q.y-a.y),a.y+si*(q.x-a.x)-co*(q.y-a.y));
+ const reflect=e=>{
+  const c=transformEntity(e,map);
+  if(e.type==='rect'&&Math.abs(si)>1e-10){
+   c.type='polyline';c.closed=true;c.pts=cadAssocVertices(e).map(map);delete c.a;delete c.b;
+  }
+  if(e.type==='arc'){c.a0=twice-e.a1;c.a1=twice-e.a0}
+  if(Array.isArray(e.bulges))c.bulges=e.bulges.map(v=>-v);
+  if(e.type==='ellipse')c.rotation=twice-(e.rotation||0);
+  if(e.type==='blockRef'){
+   c.flipBlockX=!e.flipBlockX;
+   c.rotation=((deg-180-(Number(e.rotation)||0))%360+360)%360;
+  }
+  if(e.type==='text'){
+   if(e.textPath==='circle'){
+    c.textDirection=e.textDirection==='cw'?'ccw':'cw';c.textStartAngle=deg-(e.textStartAngle||0);
+   }else{
+    // Keep text readable and mirror its centre, not only the left baseline point.
+    const lines=cadMTextWrap(e),h=e.h||.25,old=(e.rotation||0)*Math.PI/180;
+    const newAngle=twice-old,readable=Math.atan2(Math.sin(newAngle),Math.cos(newAngle));
+    const rot=readable>Math.PI/2+1e-10?readable-Math.PI:readable<-Math.PI/2-1e-10?readable+Math.PI:readable;
+    const metrics=cadMTextMeasureCtx||(cadMTextMeasureCtx=document.createElement('canvas').getContext('2d'));
+    metrics.font=fontCSS(e,100);
+    const x=lines.reduce((w,l)=>Math.max(w,metrics.measureText(l).width),0)*h/200,y=(h-(lines.length-1)*cadMTextSpacing(e))/2;
+    const shift=r=>P(x*Math.cos(r)-y*Math.sin(r),x*Math.sin(r)+y*Math.cos(r));
+    c.p=sub(map(add(e.p,shift(old))),shift(rot));c.rotation=rot*180/Math.PI;
+   }
+  }
+  if(c.type==='hatch'){
+   c.hatchAngle=deg-(Number(e.hatchAngle)||0);
+   if(c.dxfPattern?.lines){
+    const pat=c.dxfPattern;pat.angle=deg-(pat.angle||0);
+    for(const l of pat.lines){
+     const p=map(P(l.bx,l.by)),x=l.ox,y=l.oy;l.bx=p.x;l.by=p.y;
+     l.ox=co*x+si*y;l.oy=si*x-co*y;l.a=deg-l.a;
+    }
+   }
+  }
+  if(c.type==='dimension'){
+   delete c.assoc;
+   if(Math.abs(co)<1e-10)c.mode=({horizontal:'vertical',vertical:'horizontal',ordinateX:'ordinateY',ordinateY:'ordinateX'})[c.mode]||c.mode;
+   else if(Math.abs(si)>1e-10&&['horizontal','vertical'].includes(c.mode))c.mode='aligned';
+  }
+  if(c.wall2d){
+   const w=c.wall2d;
+   if(w.justify==='left'||w.justify==='right')w.justify=w.justify==='left'?'right':'left';
+   else if(w.face===0||w.face===1)w.face=1-w.face;
+  }
+  if(e.autoOpeningShape)c.autoOpeningShape=transformEntity(e.autoOpeningShape,map);
+  if(e.autoOpeningOriginal)c.autoOpeningOriginal=reflect(e.autoOpeningOriginal);
+  return c;
+ };
+ return reflect;
+}
+function cadMirrorEligible(e){
+ const l=layerFor(e);return l.visible&&!l.locked&&!l.frozen&&!e.cadHidden&&!e.xref;
+}
+function cadMirrorPreview(){
+ const [a,b=state.mouse]=state.stage;
+ if(!a||!b)return;
+ const reflect=cadReflection(a,b);if(!reflect)return;
+ const ids=new Set(state.selected),p=screen(a),q=screen(b);
+ ctx.save();
+ try{
+  ctx.setLineDash([5,4]);ctx.strokeStyle='#ffcf70';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+  if(ids.size<=400)for(const e of state.entities)if(ids.has(e.id)&&cadMirrorEligible(e)){
+   const ghost=reflect(e);ghost.id=-1;drawEntity(ghost,'#ffcf70');
+  }
+ }finally{ctx.restore()}
+}
+function cadFinishMirror(erase){
+ const [a,b]=state.stage,reflect=a&&b&&cadReflection(a,b);if(!reflect)return;
+ const selected=new Set(state.selected),chosen=state.entities.filter(e=>selected.has(e.id)&&cadMirrorEligible(e));
+ if(!chosen.length){setTool('select');return toast('MIRROR · Sin objetos editables')}
+ const ids=new Set(chosen.map(e=>e.id)),walls=new Set(chosen.map(e=>e.wall2d?.group).filter(Boolean));
+ // A partial wall/host selection must not leave orphaned jambs, holes or linked fragments.
+ for(const e of state.entities){
+  const host=e.autoOpeningRef??e.autoOpeningJambRef;
+  if((host!=null&&ids.has(host)!==ids.has(e.id))||(walls.has(e.wall2d?.group)&&!ids.has(e.id))){
+   setTool('select');return toast('MIRROR · Seleccioná juntos los muros, vanos y jambas vinculados');
+  }
+ }
+ if(chosen.some(e=>e.type==='image'||e.type==='raster')){
+  setTool('select');return toast('MIRROR · Excluí las imágenes de la selección');
+ }
+ let next=state.nextId;const replacements=new Map(),numbers=new Map(),groups=new Map();
+ const number=id=>{if(erase)return id;if(!numbers.has(id))numbers.set(id,next++);return numbers.get(id)};
+ const group=id=>{if(erase)return id;if(!groups.has(id))groups.set(id,'mirror-'+state.nextId+'-'+groups.size);return groups.get(id)};
+ function relink(c){
+  if(c.id!=null)c.id=number(c.id);
+  if(c.wall2d?.group)c.wall2d.group=group(c.wall2d.group);
+  if(c.autoOpeningJambGroup)c.autoOpeningJambGroup=group(c.autoOpeningJambGroup);
+  for(const k of ['autoOpeningSource','autoOpeningRef','autoOpeningJambRef'])if(c[k]!=null)c[k]=number(c[k]);
+  if(c.autoOpeningOriginal)relink(c.autoOpeningOriginal);
+  if(!erase){delete c.schedule3d;delete c.section3d;delete c.bimTable}
+ }
+ for(const e of chosen){const c=reflect(e);relink(c);replacements.set(e.id,c)}
+ saveHistory();state.nextId=next;
+ state.entities=erase?state.entities.map(e=>replacements.get(e.id)||e):state.entities.concat([...replacements.values()]);
+ for(const e of chosen)if(e.type==='dimension'&&e.assoc)cadAssociateDim(replacements.get(e.id));
+ setTool('select');updateAll();log('MIRROR · '+chosen.length+(erase?' · Replace':' · Copy'));
+}
+function doTransform(t,p){const s=state.stage;if((t==='rotate'||t==='scale')&&cad2dCmdOpt.transformRef)return cadReferencePoint(p);if(!state.selected.length){let hitEntity=pick(p);if(hitEntity){state.selected=[hitEntity.id];updateProps();toast(`Selected ${hitEntity.type}. Click base point`)}else toast('Select an entity first');return}if(t==='move'||t==='copy'){if(!s.length){s.push(p);prompt();return}const delta=sub(p,s[0]);saveHistory();const moving=[];for(const id of [...state.selected]){const ix=state.entities.findIndex(e=>e.id===id);if(ix<0)continue;const original=state.entities[ix],lay=layerFor(original);if(lay.locked||!lay.visible||original.cadHidden)continue;const e=transformEntity(original,q=>add(q,delta));if(t==='copy')newEntity({...e,id:undefined});else{state.entities[ix]=e;if(e.type==='blockRef')moving.push({id:e.id,previous:clone(original.p)})}}if(t==='move')for(const item of moving){const ref=state.entities.find(e=>e.id===item.id);if(ref)relocateOpeningWithBlock(ref,item.previous)}if(t==='copy'&&cad2dCmdOpt.copyMulti){updateAll();prompt();schedule();return}if(t==='copy')state.selected=[];s.length=0;updateAll();log(t.toUpperCase());return}if(t==='mirror'){
+ if(s.length>=2)return toast('MIRROR · ¿Borrar originales? [Sí/No] <No>');
+ if(s.length&&!cadReflection(s[0],p))return toast('MIRROR · Indicá dos puntos distintos');
+ s.push(p);prompt();schedule();return;
+}if(t==='scale'){
   if(!s.length){
    s.push(P(p.x,p.y));state.scaleReference=BlacklineScaleMath.referenceRadius(
     state.entities.filter(e=>state.selected.includes(e.id)&&layerFor(e).visible&&!layerFor(e).locked),p,boundsEntity);
@@ -8164,6 +8269,7 @@ const cad2dCommandHistory=[];
 let cad2dHistoryCursor=0;
 /* Opciones de cada comando: se muestran como botones en la línea de comandos y se aceptan por inicial o nombre. */
 const CAD2D_TOOL_OPTIONS={
+ mirror:[{keys:['N','NO'],label:'Conservar',when:s=>s.length===2},{keys:['Y','S','YES','SI'],label:'Borrar originales',when:s=>s.length===2}],
  line:[{keys:['U','UNDO','DESHACER'],label:'Deshacer',when:s=>s.length},{keys:['C','CLOSE','CERRAR'],label:'Cerrar',when:s=>s.length>=3}],
  polyline:[{keys:['A','ARC','ARCO'],label:'Arco',when:s=>s.length&&!cad2dCmdOpt.plArc},{keys:['L','LINE','LINEA'],label:'Línea',when:s=>s.length&&cad2dCmdOpt.plArc},{keys:['W','WIDTH','ANCHO'],label:'Ancho',when:s=>s.length},{keys:['H','HALFWIDTH','SEMIANCHO'],label:'Semiancho',when:s=>s.length},{keys:['U','UNDO','DESHACER'],label:'Deshacer',when:s=>s.length},{keys:['C','CLOSE','CERRAR'],label:'Cerrar',when:s=>s.length>=3}],
  circle:[{keys:['2P'],label:'2 puntos',when:s=>!s.length},{keys:['3P'],label:'3 puntos',when:s=>!s.length},{keys:['D','DIAMETER','DIAMETRO'],label:'Diámetro',when:s=>s.length===1}],
@@ -8336,6 +8442,10 @@ function runCommand(){let value=$('command').value.trim();$('command').value='';
  if(value&&!['Z','ZOOM','ZW','ZOOMVENTANA'].includes(value.toUpperCase()))cadZoomOptionPending=false;
  if(!value){if(state.tool==='select'&&cad2dLastCommand){$('command').value=cad2dLastCommand;return runCommand()}return finishStage();}
  const rawOption=value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+ if(state.tool==='mirror'&&state.stage.length===2){
+  if(['Y','YES','S','SI','N','NO','_Y','_N'].includes(rawOption))return cadFinishMirror(!['N','NO','_N'].includes(rawOption));
+  return toast('MIRROR · Sí / No · Enter conserva · Esc cancela');
+ }
  const upper=cad2dNormalizeCommand(value);
  // Referencia puntual escrita a mitad de una orden (FIN, MED, INT, CEN, EXT, PAR… o sus equivalentes en inglés).
  {const OV={END:'END',ENDP:'END',ENDPOINT:'END',FIN:'END',FINAL:'END',MID:'MID',MED:'MID',MEDIO:'MID',INT:'INT',INTERSECCION:'INT',CEN:'CENTER',CENTER:'CENTER',CENTRO:'CENTER',
@@ -9428,7 +9538,7 @@ function buildDXFText(entities=state.entities,filename=state.file,layers=state.l
  for(const r of entities){
   if(r.type!=='blockRef'||!state.blocks?.[r.blockName])continue;
   // Con sus ATTDEF y sin valores: las referencias que sólo difieren en atributos comparten definición.
-  let local=null;try{const {attrs,scaleX,scaleY,...bare}=r;local=blockChildren({...bare,p:P(0,0),scale:1,rotation:0},true)}catch(err){local=null}
+  let local=null;try{const {attrs,scaleX,scaleY,flipBlockX,...bare}=r;local=blockChildren({...bare,...(state.blocks[r.blockName].source==='dxf'?{layer:'0',color:undefined}:{}),p:P(0,0),scale:1,rotation:0},true)}catch(err){local=null}
   if(!local||!local.length)continue;
   const key=r.blockName+'|'+JSON.stringify(local.map(e=>{const o={...e};delete o.id;return o}));
   let d=blockDefs.get(key);
@@ -9545,7 +9655,7 @@ function buildDXFText(entities=state.entities,filename=state.file,layers=state.l
   const lay=layerFor(r);if(!layerList.some(l=>l.name===lay.name))continue;const sc=Number(r.scale)||1;
   let atts=[];try{atts=blockChildren(r,true).filter(c=>c.type==='text'&&c.attdef&&String(c.attdef.tag||'').trim())}catch(err){atts=[]}
   const ins=head('INSERT',r,lay),insH=ins[3];
-  ents.push(...ins,'100','AcDbBlockReference',...(atts.length?['66','1']:[]),'2',d.name,...pos(r.p.x,r.p.y),'41',dxfNum(sc*(Number.isFinite(Number(r.scaleX))?Number(r.scaleX):1)),'42',dxfNum(sc*(Number.isFinite(Number(r.scaleY))?Number(r.scaleY):1)),'43','1','50',dxfNum(Number(r.rotation)||0));
+  ents.push(...ins,'100','AcDbBlockReference',...(atts.length?['66','1']:[]),'2',d.name,...pos(r.p.x,r.p.y),'41',dxfNum(sc*(r.flipBlockX?-1:1)*(Number.isFinite(Number(r.scaleX))?Number(r.scaleX):1)),'42',dxfNum(sc*(Number.isFinite(Number(r.scaleY))?Number(r.scaleY):1)),'43','1','50',dxfNum(Number(r.rotation)||0));
   if(atts.length){
    // ATTRIB de esta referencia: posición ya transformada y valor propio (o el valor por defecto).
    OWN=insH;
@@ -9681,7 +9791,7 @@ function cadParseDXFWorker(text,style,signal,options={}){
   const finish=(error,result)=>{if(finished)return;finished=true;clearTimeout(timer);signal?.removeEventListener('abort',cancel);worker?.terminate();if(cadDxfActiveJob===cancel)cadDxfActiveJob=null;if(error)reject(error);else resolve(result)};
   const cancel=()=>finish(Error('Importación cancelada; dibujo anterior conservado'));
   if(cadDxfActiveJob)cadDxfActiveJob();
-  try{worker=new Worker(new URL('cad-dxf-import-worker.js?v=20261211-nurbs1',document.baseURI));}
+  try{worker=new Worker(new URL('cad-dxf-import-worker.js?v=20261217-layers3',document.baseURI));}
   catch(e){return finish(Error('No se pudo iniciar el lector DXF local: '+e.message))}
   cadDxfActiveJob=cancel;
   if(signal?.aborted)return cancel();signal?.addEventListener('abort',cancel,{once:true});
@@ -11409,7 +11519,11 @@ function cadNonUniformInsertion(block,point,sx,sy,angle){
  });
 }
 function blockInsertionEntities(block,point,scale,angle,sxy=null){
- if(sxy&&Number.isFinite(sxy.x)&&Number.isFinite(sxy.y)&&Math.abs(Math.abs(sxy.x)-Math.abs(sxy.y))>1e-9*Math.max(Math.abs(sxy.x),Math.abs(sxy.y)))return cadNonUniformInsertion(block,point,sxy.x,sxy.y,angle);
+ if(sxy&&Number.isFinite(sxy.x)&&Number.isFinite(sxy.y)){
+  if(Math.abs(Math.abs(sxy.x)-Math.abs(sxy.y))>1e-9*Math.max(Math.abs(sxy.x),Math.abs(sxy.y)))return cadNonUniformInsertion(block,point,sxy.x,sxy.y,angle);
+  scale=Math.abs(sxy.x);if(sxy.y<0)angle+=180;
+  if(sxy.x*sxy.y<0)block={...block,entities:cadMirrorGenericBlockGeometry(block.entities,{flipBlockX:true})};
+ }
  const theta=angle*Math.PI/180,cos=Math.cos(theta),sin=Math.sin(theta);
  const transform=p=>P(point.x+scale*(p.x*cos-p.y*sin),point.y+scale*(p.x*sin+p.y*cos));
  return block.entities.map(entity=>{
@@ -14120,7 +14234,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 })();
 })();
 </script>
-<script src="workspace-upgrade.js?v=20261217-insert-bim1"></script>
+<script src="workspace-upgrade.js?v=20261217-bim3"></script>
 <script src="blackline-modern.js?v=20261207-no-vitruvia"></script>
 <script defer src="assets/dxf-block-collection.js?v=20261120-1850"></script>
 <script defer src="assets/dxf-featured-blocks.js?v=20261120-1850"></script>
@@ -14150,13 +14264,13 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="assets/cad-arq-docs.js?v=20261202-details-49"></script>
 <script src="cad-arq-pro.js?v=20261213-gallery-r12"></script>
 <script src="cad-dxf-proxy-2d.js?v=20261203-aec-v2"></script>
-<script src="cad-dxf-parser.js?v=20261212-studio-openings"></script>
+<script src="cad-dxf-parser.js?v=20261217-layers3"></script>
 <script src="cad-model-compare.js?v=20261203-compare-v4"></script>
 <script src="cad-dwg-batch.js?v=20261204-header-clean"></script>
 <script src="cad-comandos-plus.js?v=20261215-revcloud-divide"></script>
 <script src="cad-comandos-extra.js?v=20261215-spell-review-v1"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
-<script src="cad-tablas.js?v=20261217-drop2"></script>
+<script src="cad-tablas.js?v=20261217-bim3"></script>
 <script src="cad-bim.js?v=20261205-mep-code-integrity"></script>
 <script src="cad-aberturas.js?v=20261212-studio-openings"></script>
 <script src="assets/cad-calco-ia.js?v=20261127-calcoia1"></script>
@@ -14168,7 +14282,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261217-drop2'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261217-ray1'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
@@ -14194,7 +14308,11 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
        const plan=window.CAD2D_PLAN;
        if(plan.status.source!=='local'||!plan.enforced||elapsed>=2500){plan.showPlans();return;}
      }
-     if(mode==='3d'&&typeof window.BlacklineCAD3D?.open==='function'){window.BlacklineCAD3D.open();return;}
+     if(mode==='3d'&&typeof window.BlacklineCAD3D?.open==='function'){
+      if(new URLSearchParams(location.search).get('example')==='pabellon'&&window.BlacklineCAD3D.pavilion)window.BlacklineCAD3D.pavilion();
+      else window.BlacklineCAD3D.open();
+      return;
+     }
      if(mode==='blocks'&&window.CAD2D_BLOCK_BROWSER){const q=new URLSearchParams(location.search).get('block');if(q)window.CAD2D_BLOCK_BROWSER.openSearch(q.slice(0,200));else window.CAD2D_BLOCK_BROWSER.open();return;}
      if(mode==='single'||mode==='workspace'){
        const ws=window.CAD2D_SIMPLE_WORKSPACE;

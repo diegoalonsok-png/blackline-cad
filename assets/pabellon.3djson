@@ -1,0 +1,1995 @@
+{
+ "format": "BLACKLINE-CAD3D-1",
+ "units": "m",
+ "records": [
+  {
+   "id": 1,
+   "name": "Basamento",
+   "type": "slab",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "w": 10.8,
+   "d": 6.5,
+   "h": 0.29,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "faceMaterials": {
+    "top": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 2,
+   "name": "Terraza",
+   "type": "slab",
+   "x": 0,
+   "y": -2.7,
+   "z": 0.29,
+   "w": 10.8,
+   "d": 1.1,
+   "h": 0.07,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "deck",
+   "faceMaterials": {
+    "top": {
+     "id": "deck",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "deck",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "deck",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "deck",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "deck",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "deck",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 3,
+   "name": "Piso",
+   "type": "slab",
+   "x": 0,
+   "y": 0.5,
+   "z": 0.29,
+   "w": 10.8,
+   "d": 5.3,
+   "h": 0.07,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-oak",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-oak",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-oak",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-oak",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-oak",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-oak",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-oak",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 4,
+   "name": "Escalón",
+   "type": "slab",
+   "x": 1,
+   "y": -3.95,
+   "z": 0.0,
+   "w": 3.8,
+   "d": 0.46,
+   "h": 0.12,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "faceMaterials": {
+    "top": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 5,
+   "name": "Escalón",
+   "type": "slab",
+   "x": 1,
+   "y": -3.5,
+   "z": 0.12,
+   "w": 3.8,
+   "d": 0.46,
+   "h": 0.12,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "faceMaterials": {
+    "top": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "concrete",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 6,
+   "name": "Fachada",
+   "type": "wall",
+   "x": 0,
+   "y": -2.05,
+   "z": 0.36,
+   "w": 10,
+   "d": 0.18,
+   "h": 3,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [
+    {
+     "id": 201,
+     "kind": "window",
+     "offset": -1.95,
+     "w": 5.33,
+     "sill": 0.04,
+     "h": 2.7,
+     "operation": "fixed"
+    },
+    {
+     "id": 202,
+     "kind": "door",
+     "offset": 1.5,
+     "w": 1,
+     "sill": 0,
+     "h": 2.7,
+     "operation": "hinged"
+    },
+    {
+     "id": 203,
+     "kind": "window",
+     "offset": 3.45,
+     "w": 2.25,
+     "sill": 0.04,
+     "h": 2.7,
+     "operation": "fixed"
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "faceMaterials": {
+    "top": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 7,
+   "name": "Fondo",
+   "type": "wall",
+   "x": 0,
+   "y": 2.92,
+   "z": 0.36,
+   "w": 10,
+   "d": 0.2,
+   "h": 3,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "plaster",
+   "faceMaterials": {
+    "top": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 8,
+   "name": "Lateral oeste",
+   "type": "wall",
+   "x": -4.9,
+   "y": 0.43,
+   "z": 0.36,
+   "w": 4.84,
+   "d": 0.2,
+   "h": 3,
+   "rot": 90,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "plaster",
+   "faceMaterials": {
+    "top": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 9,
+   "name": "Lateral este",
+   "type": "wall",
+   "x": 4.9,
+   "y": 0.43,
+   "z": 0.36,
+   "w": 4.84,
+   "d": 0.2,
+   "h": 3,
+   "rot": 90,
+   "layerId": "0",
+   "openings": [
+    {
+     "id": 204,
+     "kind": "window",
+     "offset": 0,
+     "w": 3.8,
+     "sill": 0.04,
+     "h": 2.7,
+     "operation": "fixed"
+    }
+   ],
+   "ifcMaterial": "concrete-form",
+   "faceMaterials": {
+    "top": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 10,
+   "name": "Núcleo",
+   "type": "wall",
+   "x": -2.25,
+   "y": 1,
+   "z": 0.36,
+   "w": 3.4,
+   "d": 0.18,
+   "h": 3,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 11,
+   "name": "Tabique",
+   "type": "wall",
+   "x": 1.9,
+   "y": 0.6,
+   "z": 0.36,
+   "w": 3,
+   "d": 0.15,
+   "h": 3,
+   "rot": 90,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "plaster",
+   "faceMaterials": {
+    "top": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "plaster",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 12,
+   "name": "Cubierta",
+   "type": "slab",
+   "x": 0,
+   "y": 0,
+   "z": 3.36,
+   "w": 11.4,
+   "d": 6.75,
+   "h": 0.26,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [],
+   "slabKind": "roof",
+   "ifcMaterial": "concrete-form",
+   "faceMaterials": {
+    "top": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 13,
+   "name": "Cielorraso",
+   "type": "slab",
+   "x": 0,
+   "y": -2.68,
+   "z": 3.29,
+   "w": 10.7,
+   "d": 1.31,
+   "h": 0.07,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "deck",
+   "faceMaterials": {
+    "top": {
+     "id": "deck",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "deck",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "deck",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "deck",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "deck",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "deck",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 14,
+   "name": "Parasol 1",
+   "type": "wall",
+   "x": -5.15,
+   "y": -2.66,
+   "z": 0.36,
+   "w": 0.76,
+   "d": 0.08,
+   "h": 2.93,
+   "rot": 70,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 15,
+   "name": "Parasol 2",
+   "type": "wall",
+   "x": -4.890000000000001,
+   "y": -2.66,
+   "z": 0.36,
+   "w": 0.76,
+   "d": 0.08,
+   "h": 2.93,
+   "rot": 70,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 16,
+   "name": "Parasol 3",
+   "type": "wall",
+   "x": -4.630000000000001,
+   "y": -2.66,
+   "z": 0.36,
+   "w": 0.76,
+   "d": 0.08,
+   "h": 2.93,
+   "rot": 70,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 17,
+   "name": "Parasol 4",
+   "type": "wall",
+   "x": -4.37,
+   "y": -2.66,
+   "z": 0.36,
+   "w": 0.76,
+   "d": 0.08,
+   "h": 2.93,
+   "rot": 70,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 18,
+   "name": "Parasol 5",
+   "type": "wall",
+   "x": -4.11,
+   "y": -2.66,
+   "z": 0.36,
+   "w": 0.76,
+   "d": 0.08,
+   "h": 2.93,
+   "rot": 70,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 19,
+   "name": "Parasol 6",
+   "type": "wall",
+   "x": -3.8500000000000005,
+   "y": -2.66,
+   "z": 0.36,
+   "w": 0.76,
+   "d": 0.08,
+   "h": 2.93,
+   "rot": 70,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 20,
+   "name": "Parasol 7",
+   "type": "wall",
+   "x": -3.5900000000000003,
+   "y": -2.66,
+   "z": 0.36,
+   "w": 0.76,
+   "d": 0.08,
+   "h": 2.93,
+   "rot": 70,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 21,
+   "name": "Parasol 8",
+   "type": "wall",
+   "x": -3.33,
+   "y": -2.66,
+   "z": 0.36,
+   "w": 0.76,
+   "d": 0.08,
+   "h": 2.93,
+   "rot": 70,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 22,
+   "name": "Montante 1",
+   "type": "wall",
+   "x": -3.45,
+   "y": -2.16,
+   "z": 0.39,
+   "w": 0.055,
+   "d": 0.07,
+   "h": 2.76,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 23,
+   "name": "Montante 2",
+   "type": "wall",
+   "x": -2.42,
+   "y": -2.16,
+   "z": 0.39,
+   "w": 0.055,
+   "d": 0.07,
+   "h": 2.76,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 24,
+   "name": "Montante 3",
+   "type": "wall",
+   "x": -1.3900000000000001,
+   "y": -2.16,
+   "z": 0.39,
+   "w": 0.055,
+   "d": 0.07,
+   "h": 2.76,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 25,
+   "name": "Montante 4",
+   "type": "wall",
+   "x": -0.3600000000000003,
+   "y": -2.16,
+   "z": 0.39,
+   "w": 0.055,
+   "d": 0.07,
+   "h": 2.76,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 26,
+   "name": "Montante este 1",
+   "type": "wall",
+   "x": 5.015,
+   "y": -0.21,
+   "z": 0.39,
+   "w": 0.055,
+   "d": 0.07,
+   "h": 2.76,
+   "rot": 90,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 27,
+   "name": "Montante este 2",
+   "type": "wall",
+   "x": 5.015,
+   "y": 1.07,
+   "z": 0.39,
+   "w": 0.055,
+   "d": 0.07,
+   "h": 2.76,
+   "rot": 90,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "wood-walnut",
+   "faceMaterials": {
+    "top": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "wood-walnut",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  },
+  {
+   "id": 28,
+   "name": "Pilar lateral",
+   "type": "wall",
+   "x": 5.12,
+   "y": -2.74,
+   "z": 0.36,
+   "w": 0.2,
+   "d": 0.84,
+   "h": 2.93,
+   "rot": 0,
+   "layerId": "0",
+   "openings": [],
+   "ifcMaterial": "concrete-form",
+   "faceMaterials": {
+    "top": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "bottom": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "front": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "back": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "left": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    },
+    "right": {
+     "id": "concrete-form",
+     "scaleX": 2,
+     "scaleY": 2,
+     "rotation": 0,
+     "repeat": true,
+     "roughness": 80
+    }
+   }
+  }
+ ],
+ "lights": [
+  {
+   "id": 1,
+   "name": "Luz 1",
+   "type": "point",
+   "x": -3,
+   "y": 0,
+   "z": 2.85,
+   "enabled": true,
+   "color": "#ffcc8a",
+   "power": 15,
+   "range": 7,
+   "angleDeg": 36,
+   "elevation": -90,
+   "azimuth": 0,
+   "shadow": false
+  },
+  {
+   "id": 2,
+   "name": "Luz 2",
+   "type": "point",
+   "x": 0,
+   "y": 0.15,
+   "z": 2.85,
+   "enabled": true,
+   "color": "#ffcc8a",
+   "power": 18,
+   "range": 7,
+   "angleDeg": 36,
+   "elevation": -90,
+   "azimuth": 0,
+   "shadow": false
+  },
+  {
+   "id": 3,
+   "name": "Luz 3",
+   "type": "point",
+   "x": 3.5,
+   "y": 0.3,
+   "z": 2.85,
+   "enabled": true,
+   "color": "#ffcc8a",
+   "power": 22,
+   "range": 7,
+   "angleDeg": 36,
+   "elevation": -90,
+   "azimuth": 0,
+   "shadow": false
+  },
+  {
+   "id": 4,
+   "name": "Luz 4",
+   "type": "ceiling",
+   "x": -3.6,
+   "y": -2.73,
+   "z": 3.18,
+   "enabled": true,
+   "color": "#ffcc8a",
+   "power": 7,
+   "range": 7,
+   "angleDeg": 36,
+   "elevation": -90,
+   "azimuth": 0,
+   "shadow": false
+  },
+  {
+   "id": 5,
+   "name": "Luz 5",
+   "type": "ceiling",
+   "x": -1.2,
+   "y": -2.73,
+   "z": 3.18,
+   "enabled": true,
+   "color": "#ffcc8a",
+   "power": 6,
+   "range": 7,
+   "angleDeg": 36,
+   "elevation": -90,
+   "azimuth": 0,
+   "shadow": false
+  },
+  {
+   "id": 6,
+   "name": "Luz 6",
+   "type": "ceiling",
+   "x": 1.5,
+   "y": -2.73,
+   "z": 3.18,
+   "enabled": true,
+   "color": "#ffcc8a",
+   "power": 8,
+   "range": 7,
+   "angleDeg": 36,
+   "elevation": -90,
+   "azimuth": 0,
+   "shadow": false
+  },
+  {
+   "id": 7,
+   "name": "Luz 7",
+   "type": "ceiling",
+   "x": 3.9,
+   "y": -2.73,
+   "z": 3.18,
+   "enabled": true,
+   "color": "#ffcc8a",
+   "power": 7,
+   "range": 7,
+   "angleDeg": 36,
+   "elevation": -90,
+   "azimuth": 0,
+   "shadow": false
+  },
+  {
+   "id": 8,
+   "name": "Luz 8",
+   "type": "point",
+   "x": 5.8,
+   "y": 1,
+   "z": 1.8,
+   "enabled": true,
+   "color": "#ffcc8a",
+   "power": 4,
+   "range": 7,
+   "angleDeg": 36,
+   "elevation": -90,
+   "azimuth": 0,
+   "shadow": false
+  }
+ ]
+}
