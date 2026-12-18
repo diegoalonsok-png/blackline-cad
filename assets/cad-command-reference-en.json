@@ -1144,6 +1144,10 @@
       "source": "Incorpora una referencia externa al dibujo.",
       "en": "Incorporates an external reference into the drawing."
     },
+    "XCLIP": {
+      "source": "Recorta lo visible de un bloque o referencia externa con un rectángulo; repetir XCLIP lo quita.",
+      "en": "Clips the visible part of a block or external reference with a rectangle; running XCLIP again removes it."
+    },
     "XDETACH": {
       "source": "Quita una referencia externa.",
       "en": "Detaches an external reference."

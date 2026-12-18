@@ -4101,8 +4101,11 @@ function cadDrawRefFast(e){
 function drawEntity(e,forceColor,selectedIds){const isSelected=selectedIds?selectedIds.has(e.id):state.selected.includes(e.id);if(e.type==='point'){const lay=layerFor(e);if((!forceColor&&!lay.visible)||!e.p)return;const q=screen(e.p),r=isSelected?3:1.6;ctx.save();ctx.fillStyle=forceColor||(isSelected?displayColors.selection:cadScreenColor(e.color||lay.color));ctx.fillRect(q.x-r,q.y-r,r*2,r*2);ctx.restore();return}if(e.type==='image')return drawImageEntity(e,forceColor);if(e.type==='line'&&cadTGapCache?.has(e.id)&&!e.__tPiece){for(const part of cadLineWithoutGaps(e,cadTGapCache.get(e.id)))drawEntity({...part,__tPiece:true},forceColor,selectedIds);return}if(e.type==='blockRef'){
   if(!forceColor&&!layerFor(e).visible)return;
   const fade=e.xref&&!forceColor&&!isSelected;if(fade){ctx.save();ctx.globalAlpha*=cadXrefFade}
-  if(!forceColor&&!isSelected)cadDrawRefFast(e);
+  const xclip=Array.isArray(e.xclip)&&e.xclip.length>=3?cadXclipWorld(e):null;
+  if(xclip){ctx.save();ctx.beginPath();xclip.forEach((q,i)=>{const t=screen(q);i?ctx.lineTo(t.x,t.y):ctx.moveTo(t.x,t.y)});ctx.closePath();ctx.clip()}
+  if(!forceColor&&!isSelected&&!xclip)cadDrawRefFast(e);
   else for(const part of cadBlockChildrenCached(e))drawEntity(part,forceColor||(isSelected?displayColors.selection:null),selectedIds);
+  if(xclip){ctx.restore();if(isSelected&&!forceColor){ctx.save();ctx.setLineDash([6,4]);ctx.strokeStyle=displayColors.selection;ctx.beginPath();xclip.forEach((q,i)=>{const t=screen(q);i?ctx.lineTo(t.x,t.y):ctx.moveTo(t.x,t.y)});ctx.closePath();ctx.stroke();ctx.restore()}}
   if(fade)ctx.restore();
   if(isSelected&&!forceColor){
    drawBlockGrips(e);
@@ -8187,6 +8190,25 @@ function cadDimJogged(){
   });
  });
 }
+/* XCLIP (XC): recorta lo que se ve de un bloque o referencia externa con un rectángulo. XCLIP sobre un bloque recortado quita el recorte. */
+function cadXclipWorld(ref){const f=cadRefEditFrame(ref),c=Math.cos(f.theta),sn=Math.sin(f.theta);return ref.xclip.map(q=>P(f.o.x+f.k*(q.x*c-q.y*sn),f.o.y+f.k*(q.x*sn+q.y*c)))}
+function cadXclip(){
+ const es=cad2dAliasLanguage==='es';
+ const go=ref=>{
+  if(!ref||ref.type!=='blockRef')return toast(es?'XCLIP: elegí un bloque o una referencia externa':'XCLIP: pick a block or external reference');
+  if(layerFor(ref).locked)return toast(es?'XCLIP: la capa está bloqueada':'XCLIP: layer is locked');
+  if(ref.xclip){saveHistory();delete ref.xclip;updateAll();return toast(es?'XCLIP · recorte quitado':'XCLIP · clip removed')}
+  cadPickPointOnce(es?'XCLIP · primera esquina del recorte':'XCLIP · first clip corner',a=>cadPickPointOnce(es?'XCLIP · esquina opuesta':'XCLIP · opposite corner',b=>{
+   if(Math.abs(a.x-b.x)<1e-9||Math.abs(a.y-b.y)<1e-9)return toast(es?'XCLIP: rectángulo vacío':'XCLIP: empty rectangle');
+   const f=cadRefEditFrame(ref),c=Math.cos(-f.theta),sn=Math.sin(-f.theta),inv=q=>{const x=(q.x-f.o.x)/f.k,y=(q.y-f.o.y)/f.k;return P(x*c-y*sn,x*sn+y*c)};
+   saveHistory();ref.xclip=[a,P(b.x,a.y),b,P(a.x,b.y)].map(inv);state.selected=[ref.id];updateAll();queueLocalBackup();
+   toast(es?'XCLIP · bloque recortado (se mueve con él) · XCLIP otra vez lo quita':'XCLIP · block clipped (moves with it) · XCLIP again removes it');log('XCLIP');
+  }));
+ };
+ const one=state.entities.filter(e=>state.selected.includes(e.id)&&e.type==='blockRef');
+ if(one.length===1)return go(one[0]);
+ cadPickPointOnce(es?'XCLIP · tocá el bloque o la referencia':'XCLIP · pick the block or reference',p=>go(pick(p)));
+}
 /* SOLID (SO): relleno 2D macizo de 3 o 4 puntos; Enter tras el tercero cierra un triángulo. */
 function cadSolid2D(){
  const es=cad2dAliasLanguage==='es',pts=[];
@@ -8659,6 +8681,7 @@ function cadDispatchNamed(value){
  if(cmd==='PEGAR'||cmd==='PEGARCLIP')return pasteCadObjects();
  if(cmd==='PASTECLIP')return cadPastePick();
  if(cmd==='PASTEORIG'||cmd==='PEGARORIGEN')return cadPasteOrig();
+ if(cmd==='XCLIP'||cmd==='XC'||cmd==='RECORTARBLOQUE'||cmd==='DELIMITARREF')return cadXclip();
  if(cmd==='DIMJOGGED'||cmd==='JOG'||cmd==='DJO'||cmd==='COTAQUEBRADA')return cadDimJogged();
  if(cmd==='VIEW'||cmd==='V'||cmd==='VISTAS'||cmd==='VISTASNOMBRE')return cadNamedViews();
  if(cmd==='SOLID'||cmd==='SO'||cmd==='SOLIDO2D')return cadSolid2D();

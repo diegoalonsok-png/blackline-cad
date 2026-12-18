@@ -296,6 +296,7 @@ const rows=[
 ['CUTCLIP','CORTAR','','Ctrl+X','Archivos','Corta la selección al portapapeles.'],
 ['PASTECLIP','PEGAR, PEGARCLIP','','Ctrl+V','Archivos','Pega en la posición del cursor.'],
 ['COPYBASE','','','Ctrl+Shift+C','Archivos','Copia con punto base.'],
+['XCLIP','RECORTARBLOQUE','XC','','Bloques','Recorta lo visible de un bloque o referencia externa con un rectángulo; repetir XCLIP lo quita.'],
 ['VIEW','VISTAS','V','','Vista','Vistas con nombre: guarda el encuadre actual y vuelve a él con un clic.'],
 ['SOLID','SOLIDO2D','SO','','Dibujo','Relleno 2D macizo de 3 o 4 puntos; Enter tras el tercero hace un triángulo.'],
 ['PASTEBLOCK','PEGARCOMOBLOQUE','','Ctrl+Shift+V','Archivos','Pega lo copiado como un bloque nuevo en el punto indicado.'],
