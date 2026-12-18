@@ -601,6 +601,7 @@ function compoundInstruction(text){
  const serviceSize=check(serviceMatch&&dimensions(serviceMatch[1])||[1.5,2]);
  return {kind:'compound_house',variants,bedrooms,bedroomSize,bathSize,kitchenSize,livingSize,service,serviceSize,assumedBedrooms:!q};
 }
+let RUN_VARIANT=0;
 function compoundPlan(spec){
  const t=.15,door=.8,passage=spec.passage??1.2;
  const out={schema:'blackline.architecture.v1',units:'m',walls:[],openings:[],blocks:[],rooms:[],virtualDimensions:[],connections:[],variants:[],brief:spec,assumptions:[],status:'approximate'};
@@ -615,7 +616,10 @@ function compoundPlan(spec){
   return [rows.map(row=>row.join(',')).join('|'),rows.map(row=>row.slice().reverse().join(',')).join('|')].sort()[0];
  };
  let dx=0;
+ // Desplazamiento de propuesta: «otra propuesta» recorre las distribuciones sin cambiar el programa.
+ const offset=Number.isInteger(spec.variantOffset)?spec.variantOffset:RUN_VARIANT;
  for(let v=0;v<spec.variants;v++){
+  const lv=v+offset;
   const prefix='v'+v+'-',rects=[],requests=[],raw=[],roomSpecs=[];
   const makeRoom=(id,kind,x,y,w,d,side,fixtures)=>{
    const X=x+w+t,Y=y+d+t;
@@ -659,18 +663,20 @@ function compoundPlan(spec){
    out.connections.push({from:first.id,to:second.id,private:false});
    total=Math.max(w,w2)+t;
   }else if(spec.kind==='compound_pair'){
-   const items=[fixture('bath','bathroom',spec.bathSize),fixture('kitchen','kitchen',spec.kitchenSize)];if(v%2)items.reverse();
+   const items=[fixture('bath','bathroom',spec.bathSize),fixture('kitchen','kitchen',spec.kitchenSize)];if(lv%2)items.reverse();
    for(const item of items){makeRoom(item.id,item.kind,total,0,...item.size,'S',item.items);total+=item.size[0]+t+1.5;}
   }else{
    const bedrooms=Array.from({length:spec.bedrooms},(_,i)=>fixture('bed'+i,'bedroom',spec.bedroomSize));
    const bath=fixture('sharedbath','bathroom',spec.bathSize);
-   const north=[...bedrooms];if(!spec.extended||spec.baths>spec.suites)north.splice(v%3===0?north.length:v%3===1?0:Math.floor(north.length/2),0,bath);
+   const north=[...bedrooms];if(!spec.extended||spec.baths>spec.suites)north.splice(lv%3===0?north.length:lv%3===1?0:Math.floor(north.length/2),0,bath);
    const south=spec.integrated?[fixture('living','living',spec.livingSize,spec.studio?['sink','range','fridge','singlebed','table4']:['sink','range','fridge','sofa','table4'])]:[fixture('living','living',spec.livingSize),fixture('kitchen','kitchen',spec.kitchenSize)];
    if(spec.extended){for(let j=0;j<spec.baths-spec.suites-1;j++)south.push(fixture('bath-extra'+j,'bathroom',spec.bathSize));}if(spec.service&&(!spec.extended||spec.explicitServiceExtra))south.push(fixture('service','bathroom',spec.serviceSize,['toilet','basin']));
    for(let j=0;j<(spec.laundry||0);j++)south.push(fixture('laundry'+j,'laundry',[2.4,2.6],['washer','laundrySink']));
    for(let j=0;j<(spec.offices||0);j++)south.push(fixture('office'+j,'office',[3.5,4],['desk','bookshelf']));
-   if(v%3===1&&!spec.extended)south.reverse();
-   if(v%3===2&&south.length>=3){const service=south.splice(2,1)[0];south.splice(1,0,service);}
+   if(lv%3===1&&!spec.extended)south.reverse();
+   if(lv%3===2&&south.length>=3){const service=south.splice(2,1)[0];south.splice(1,0,service);}
+   // Propuestas 4–6: la fila social se invierte; 7–12: además las filas cambian de lado del pasillo.
+   if(Math.floor(lv/3)%2===1)south.reverse();
    if(spec.diversifyFunctionalRows){
     let signature=functionalSignature(north,south);
     if(functionalSequences.has(signature)){
@@ -692,7 +698,8 @@ function compoundPlan(spec){
     if(!distinct)notes.add('Variante '+(v+1)+': distribución funcional repetida; no hay otra secuencia en este esquema de pasillo.');
    }
    const cy=passage+t;
-   for(const [list,side] of [[north,'S'],[south,'N']]){
+   const swapRows=Math.floor(lv/6)%2===1&&!spec.suites;
+   for(const [list,side] of swapRows?[[south,'S'],[north,'N']]:[[north,'S'],[south,'N']]){
     let x=0;
     for(const item of list){const [w,d]=item.size;const room=makeRoom(item.id,item.kind,x,side==='S'?cy:-d-t,w,d,side,item.items);out.connections.push({from:prefix+'hall',to:room.id,private:false});roomSpecs.at(-1).hallEntry=true;if(spec.extended&&item.id==='bed0'&&spec.suites){const bedSpec=roomSpecs.at(-1),[bw,bd]=spec.bathSize;const suiteW=Math.min(w,bw),suiteDepth=bd,center=suiteW/2;bedSpec.exitX=center;bedSpec.sideWindow=true;const suite=makeRoom('suite0','bathroom',x,cy+d+t,suiteW,suiteDepth,'S',DEFAULT.bathroom[2]);roomSpecs.at(-1).entryX=center;out.connections.push({from:room.id,to:suite.id,private:true});}x+=w+t;}
     total=Math.max(total,x);
@@ -704,7 +711,7 @@ function compoundPlan(spec){
   for(const {room,x,y,X,Y,w,d,side,fixtures,entryX,exitX,exitY,hallEntry,sideWindow,sideWindowRight} of roomSpecs){
    const reverse=side==='N',west=side==='W',entry=entryX??(west?d:w)/2,zone=R(entry-door/2,0,door,door),zones=[zone,...(exitX==null?[]:[R(exitX-door/2,d-door,door,door)]),...(exitY==null?[]:[R(w-door,exitY-door/2,door,door)])];
    let layout=null;const options=(spec.lastSuite||spec.integrated)&&room.kind==='bedroom'?[fixtures,['singlebed','wardrobe'],['bed'],['singlebed']]:spec.kind==='compound_linked_pair'||spec.lastSuite&&room.kind==='bathroom'||['laundry','office'].includes(room.kind)||spec.integrated&&room.kind==='living'?[fixtures]:spec.integrated&&room.kind==='bathroom'&&fixtures.includes('shower')?[fixtures,['toilet','basin','shower']]:[fixtures,fixtures.filter(k=>k!=='bidet'),fixtures.slice(0,1),[]];for(const items of options){
-    try{layout=arrange(west?d:w,west?w:d,items,zones,v);if(items.join(',')!==fixtures.join(','))notes.add(room.kind+': equipamiento adaptado ('+items.join(', ')+'); revisar '+fixtures.filter(k=>!items.includes(k)).join(', '));break}catch(e){}
+    try{layout=arrange(west?d:w,west?w:d,items,zones,lv);if(items.join(',')!==fixtures.join(','))notes.add(room.kind+': equipamiento adaptado ('+items.join(', ')+'); revisar '+fixtures.filter(k=>!items.includes(k)).join(', '));break}catch(e){}
    }
    if(!layout)throw Error('No se pudo preparar el ambiente.');
    const pt=(a,b)=>west?[dx+x+t/2+b,y+t/2+d-a]:reverse?[dx+X-t/2-a,Y-t/2-b]:[dx+x+t/2+a,y+t/2+b];
@@ -1373,7 +1380,25 @@ function runResidential(raw,strictOnly=false){
  const suiteArea=mixedHouseArea(raw);if(suiteArea)return suiteArea;
  const mixed=mixedHouse(raw);if(mixed)return mixed;const h=houseBrief(raw);if(h)return houseByArea(h);return null;
 }
-function run(raw){
+function run(raw,opts={}){
+ const n=Number(opts&&opts.variant),start=Number.isInteger(n)&&n>=0&&n<1000?n%12:0;
+ try{
+  if(!start){RUN_VARIANT=0;return runInner(raw)}
+  // Otra propuesta: se recorre la siguiente distribución que mantiene la superficie pedida.
+  let first=null;
+  for(let i=0;i<12;i++){
+   RUN_VARIANT=(start+i)%12;if(!RUN_VARIANT)continue;
+   const p=runInner(raw);if(!p)return p;
+   const fit=[p,...(p.alternates||[])].some(q=>!q.areaFit||q.areaFit.withinTolerance);
+   if(!first)first=p;if(!fit)continue;
+   const note='Propuesta '+(RUN_VARIANT+1)+' de 12: otra distribución del mismo programa.';
+   for(const q of [p,...(p.alternates||[])]){q.assumptions=[...(q.assumptions||[]),note];q.warning=(q.warning||'APROXIMACIÓN:')+' '+note;q.proposal=RUN_VARIANT}
+   return p;
+  }
+  return first;
+ }finally{RUN_VARIANT=0}
+}
+function runInner(raw){
  if(typeof raw!=='string'||raw.length>4000)throw Error('Instrucción inválida.');
  const understood=arqUnderstandHouse(raw);
  if(understood){
@@ -1439,9 +1464,9 @@ function run(raw){
    const total=q?Number(numberWords[q[1]]||q[1]):0;
    if(!Number.isInteger(total)||total<2||total>30||total%2)throw Error('Doble crujía: indicá una cantidad total par de 2 a 30 habitaciones.');
    const half=clean.replace(q[0],(total/2)+' habitaciones').replace(/\b(?:a ambos lados|de ambos lados|a los dos lados|doble crujia)\b/g,'').trim();
-   return doubleSuiteCorridor(run(half),passage);
+   return doubleSuiteCorridor(runInner(half),passage);
   }
-  return suiteCorridor(run(clean),passage);
+  return suiteCorridor(runInner(clean),passage);
  }
  const compound=compoundInstruction(text);if(compound){const p=compoundPlan(compound);if(corrections.length)p.assumptions.push('Correcciones: '+corrections.join(', '));return p;}
  const d=detailInstruction(text);if(d){const p=solveDetail(d);if(corrections.length)p.assumptions.push('Correcciones: '+corrections.join(', '));return p;}

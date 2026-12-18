@@ -1016,11 +1016,15 @@ function arqVariantSummary(plan){
  return lines.length?'Superficies cubiertas estimadas (±5%; no certificación):\n'+lines.join('\n'):'';
 }
 function arqProposalNotice(plan){
- return [plan?.warning||'',arqVariantSummary(plan)].filter(Boolean).join('\n\n');
+ return [plan?.warning||'',arqVariantSummary(plan),plan?.proposalHint?'¿No te convence? Cancelá y presioná Dibujar otra vez con el mismo pedido: ArqAssist propone otra distribución (hasta 12).':''].filter(Boolean).join('\n\n');
 }
+// Mismo pedido, otra propuesta: cada «Dibujar» con el mismo texto recorre las 12 distribuciones.
+const arqProposalCounts=new Map();
+function arqNextProposal(text){const k=String(text||'').toLowerCase().replace(/\s+/g,' ').trim();const n=(arqProposalCounts.get(k)??-1)+1;arqProposalCounts.set(k,n);if(arqProposalCounts.size>60)arqProposalCounts.delete(arqProposalCounts.keys().next().value);return n%12;}
 async function solveArchitecture(text,brief=null){
  // Own engine is always the default: no WebGPU, downloads or API charges.
- return solveGeometry(text,brief,false).then(arqValidateGeneratedHouse);
+ const n=brief?0:arqNextProposal(text);
+ return solveGeometry(text,brief,false,n).then(arqValidateGeneratedHouse).then(plan=>{if(plan&&plan.rooms?.some(r=>r.kind==='bedroom'||r.kind==='living'))plan.proposalHint=true;return plan});
 }
 EXT.commands.ARQAI=async()=>{
  const bar=document.getElementById('cadArqInstructionBar'),raw=bar?.querySelector('[data-arq-text]')?.value.trim();
@@ -1034,11 +1038,11 @@ EXT.commands.ARQAI=async()=>{
   startPick(1,'ARQAI · clic en origen / click origin',([p])=>{if(epoch===arqCommandEpoch)try{applyArchitecture(plan,p)}catch(e){CORE.toast(e.message)}},'arq-command');
  }catch(e){if(epoch===arqCommandEpoch)CORE.toast(e.message)}
 };
-function solveGeometry(text,brief=null,semantic=false){
+function solveGeometry(text,brief=null,semantic=false,variant=0){
  if(arqPending)return Promise.reject(Error('Architecture engine is busy.'));
  if(!brief&&!text.trim())return Promise.reject(Error('Enter an architectural instruction.'));
  clearTimeout(arqIdle);
- if(!arqWorker)arqWorker=new Worker('architecture/solver-worker.js?v=20261218-arq-alt');
+ if(!arqWorker)arqWorker=new Worker('architecture/solver-worker.js?v=20261218-arq-var');
  const worker=arqWorker,id=++arqSeq;
  return new Promise((resolve,reject)=>{
   const done=(err,value,terminate=false)=>{clearTimeout(timeout);arqPending=null;worker.onmessage=worker.onerror=null;
@@ -1047,7 +1051,7 @@ function solveGeometry(text,brief=null,semantic=false){
   const timeout=setTimeout(()=>done(Error('Architecture engine timed out.'),null,true),60000);
   arqPending=id;worker.onmessage=e=>{if(e.data.id===id)done(e.data.error?Error(e.data.error):null,e.data.plan)};
   worker.onerror=e=>done(Error(e.message||'Python engine unavailable'),null,true);
-  worker.postMessage({id,text,brief,semantic});
+  worker.postMessage({id,text,brief,semantic,variant});
  });
 }
 
@@ -1432,9 +1436,10 @@ EXT.cancelArchitectureCommand=()=>{
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape')EXT.cancelArchitectureCommand()},true);
 EXT.drawArchitectureCommand=async (raw,forceNew=false)=>{
- const area=arqSimpleHouseArea(raw);if(!forceNew&&area!==null&&window.CAD2D_BLOCK_BROWSER?.openHouses){arqOfferHouseGallery(raw,area);return;}
+ // «casa de 90 m2»: se diseña y se muestran tres modelos; las casas guardadas quedan en el botón del cuadro.
+ const area=arqSimpleHouseArea(raw);
  const savedHouse=arqSavedHouseRequest(raw);if(savedHouse){arqOpenHouseGallery(savedHouse);return;}
- if(!arqRoomSetRequest(raw)&&!arqHouseDesignRequest(raw)){
+ if(area===null&&!arqRoomSetRequest(raw)&&!arqHouseDesignRequest(raw)){
  if(!arqLinkedRoomRequest(raw)){
  if(!arqPoolRequest(raw)){
  if(!arqParkingRequest(raw)&&!arqSanitaryBatteryRequest(raw)&&!arqClassroomRequest(raw)&&!arqAuditoriumRequest(raw)&&!arqRestaurantRequest(raw)){
@@ -1454,6 +1459,8 @@ EXT.drawArchitectureCommand=async (raw,forceNew=false)=>{
   if(S().tool!=='select'||S().stage.length)return CORE.toast('ARQASSIST · command cancelled');
   if(requestedArea!==null&&plan.areaFit?.withinTolerance===false&&window.CAD2D_BLOCK_BROWSER?.openHouses){CORE.log('ARQASSIST · No ajusta a '+requestedArea+' m²; buscando viviendas guardadas de superficie compatible.');arqOpenHouseGallery('Casas de '+requestedArea+' m²');return;}
   CORE.log('ARQASSIST · '+(plan.assumptions||[]).join(' · '));
+  // Viviendas: se muestran tres modelos en miniatura para elegir antes de insertar.
+  if(arqHouseChoice(plan)){await arqOfferHouseModels(raw,plan,epoch);return;}
   const notice=arqProposalNotice(plan);if(notice){CORE.log('ARQASSIST · '+arqVariantSummary(plan));if(!window.confirm(notice+'\n\n¿Insertar la propuesta editable?'))return;}
   startPick(1,'ARQASSIST · clic en origen / click origin',([p])=>{
    if(epoch!==arqCommandEpoch)return;
@@ -1795,6 +1802,7 @@ function arqCheckSanitary(plan,library,{preserveFixtures=false}={}){
  return {plan:clone,issues,moved};
 }
 
+
 async function insertCataloguePlanById(id,isCurrent=()=>true){
  const typology=/^T-[A-Z0-9-]{1,8}-\d{3}[a-z]$/.test(id);
  if(!typology&&!/^plan-\d+$/.test(id))throw Error('Identificador de planta inválido');
@@ -1952,7 +1960,8 @@ function openArchitectureBar(focus=true){
    if(route.kind==='docs'){EXT.cancelArchitectureCommand();window.CAD2D_ARQ_DOCS.open(route.docs,raw);return;}
    if(route.kind==='classic'){const b=window.CAD2D_BLOCK_BROWSER;if(b?.openClassics){EXT.cancelArchitectureCommand();b.openClassics(arqClassicExpand(raw));}return;}
    if(route.kind==='roomcad'){arqOpenRoomCAD(raw);return;}
-   if(route.kind==='house-first'){arqOfferHouseGallery(raw,route.area);return;}
+   // Cualquier pedido de vivienda muestra primero los tres modelos; las casas guardadas quedan a un botón.
+   if(route.kind==='house-first'){EXT.drawArchitectureCommand(raw,true);return;}
    if(route.kind==='house'){arqOpenHouseGallery(route.query||raw);return;}
    if(route.kind==='web'){arqOpenWebReference(raw);return;}
    if(route.kind==='catalogue'){EXT.cancelArchitectureCommand();openArqPlanCatalogue(route.category,raw);return;}
@@ -2145,6 +2154,67 @@ function openArchitectureAssistant(category){
  }
  panel.hidden=false;panel.querySelector('[data-body]').hidden=false;panel.querySelector('[data-close]').textContent='−';if(category)panel.setCategory(category);panel.scrollIntoView({block:'nearest'});
 }
+
+// ---- Selector de modelos de vivienda: tres propuestas en miniatura, «Otros 3» y elección con un clic ----
+function arqHouseChoice(plan){return !!plan&&Array.isArray(plan.walls)&&plan.walls.length>0&&(plan.variants?.length||1)===1&&plan.rooms?.some(r=>r.kind==='bedroom')&&plan.rooms.some(r=>r.kind==='living')}
+function arqPlanFacts(plan){
+ const c=k=>plan.rooms.filter(r=>r.kind===k).length,area=plan.areaFit?.estimatedCoveredArea;
+ const parts=[Number.isFinite(area)?area.toFixed(1).replace('.',',')+' m²':'',c('bedroom')+(c('bedroom')===1?' dormitorio':' dormitorios'),c('bathroom')+(c('bathroom')===1?' baño':' baños')];
+ return parts.filter(Boolean).join(' · ');
+}
+let arqModelsBusy=false;
+async function arqOfferHouseModels(raw,first,epoch){
+ if(arqModelsBusy)return;arqModelsBusy=true;
+ try{
+  const plans=[first];
+  for(let i=0;i<2;i++){try{const p=await solveArchitecture(raw);if(epoch!==arqCommandEpoch)return;if(arqHouseChoice(p))plans.push(p)}catch(e){}}
+  if(epoch!==arqCommandEpoch)return;
+  arqShowHouseModels(raw,plans,epoch);
+ }finally{arqModelsBusy=false}
+}
+function arqShowHouseModels(raw,plans,epoch){
+ document.getElementById('cadArqModels')?.remove();
+ const host=document.getElementById('canvasWrap');if(!host)return;
+ if(!document.getElementById('cadArqModelsStyle')){const css=document.createElement('style');css.id='cadArqModelsStyle';css.textContent=`
+#cadArqModels{position:absolute;z-index:1180;left:50%;transform:translateX(-50%);bottom:96px;width:min(760px,calc(100% - 24px));box-sizing:border-box;background:#1b2026;color:#e8edf1;border:1px solid #3a434c;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.45);padding:10px 12px;font:12px/1.35 Arial,sans-serif}
+#cadArqModels .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}#cadArqModels .hd b{font-size:12px;letter-spacing:.05em}#cadArqModels .hd span{color:#9fb0bd;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cadArqModels .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#cadArqModels .m{background:#232a31;border:1px solid #3c4851;border-radius:10px;padding:6px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+#cadArqModels .m:hover,#cadArqModels .m:focus-visible{border-color:#9adff3;outline:none}
+#cadArqModels .m svg{height:120px!important}
+#cadArqModels .m b{display:block;margin-top:5px}#cadArqModels .m small{color:#9fb0bd}
+#cadArqModels .ft{display:flex;gap:8px;align-items:center;margin-top:8px}#cadArqModels .ft p{flex:1;margin:0;color:#9fb0bd;font-size:11px;max-height:30px;overflow:hidden}
+#cadArqModels button.b{background:#2a333b;color:#eef3f6;border:1px solid #3c4851;border-radius:999px;padding:5px 12px;font:12px Arial,sans-serif;cursor:pointer}
+#cadArqModels button.x{background:none;border:0;color:#c9d4dc;font-size:18px;cursor:pointer}
+.bl-light #cadArqModels{background:#fbfcfd;color:#17222a;border-color:#cdd6dd}.bl-light #cadArqModels .m{background:#eef3f6;border-color:#cdd6dd}.bl-light #cadArqModels .hd span,.bl-light #cadArqModels .m small,.bl-light #cadArqModels .ft p{color:#55646f}.bl-light #cadArqModels button.b{background:#eef3f6;color:#17222a;border-color:#cdd6dd}
+@media (max-width:640px){#cadArqModels .grid{grid-template-columns:1fr}}
+`;document.head.append(css);}
+ const box=document.createElement('section');box.id='cadArqModels';box.setAttribute('role','dialog');box.setAttribute('aria-label','Elegí un modelo');box.setAttribute('translate','no');box.dataset.noCadTranslate='';
+ const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+ const omitted=plans[0]?.understood?.omitted||[];
+ box.innerHTML='<div class="hd"><b>ELEGÍ UN MODELO</b><span>'+esc(raw)+'</span><button type="button" class="x" data-x aria-label="Cerrar">×</button></div><div class="grid">'+
+  plans.map((p,i)=>{let svg='';try{svg=arqPlanThumbnail(p)}catch(e){svg='<div style="height:120px"></div>'}return '<button type="button" class="m" data-i="'+i+'">'+svg+'<b>Modelo '+((p.proposal??i)%12+1)+'</b><small>'+esc(arqPlanFacts(p))+'</small></button>'}).join('')+
+  '</div><div class="ft"><p>'+esc(omitted.length?'No incluido en el dibujo: '+omitted.join(', ')+'.':'Anteproyecto editable: muros nativos, aberturas y bloques dinámicos. No verifica estructura, terreno ni normativa.')+'</p>'+(Number.isFinite(plans[0]?.areaFit?.target)&&window.CAD2D_BLOCK_BROWSER?.openHouses?'<button type="button" class="b" data-saved>Casas guardadas de '+plans[0].areaFit.target+' m²</button>':'')+'<button type="button" class="b" data-more>Otros 3</button></div>';
+ host.append(box);
+ box.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')box.remove()});
+ box.addEventListener('click',async e=>{
+  if(e.target.closest('[data-x]'))return box.remove();
+  if(e.target.closest('[data-saved]')){box.remove();return arqOpenHouseGallery('Casas de '+plans[0].areaFit.target+' m²');}
+  if(e.target.closest('[data-more]')){const b=e.target.closest('[data-more]');b.disabled=true;b.textContent='Calculando…';const next=[];for(let i=0;i<3;i++){try{const p=await solveArchitecture(raw);if(epoch!==arqCommandEpoch)return;if(arqHouseChoice(p))next.push(p)}catch(err){}}if(next.length)arqShowHouseModels(raw,next,epoch);else{b.disabled=false;b.textContent='Otros 3'}return;}
+  const m=e.target.closest('[data-i]');if(!m)return;
+  const plan=plans[Number(m.dataset.i)];box.remove();
+  if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');
+  CORE.toast('ARQASSIST · clic en el origen para ubicar el modelo');
+  startPick(1,'ARQASSIST · clic en origen / click origin',([p])=>{
+   if(epoch!==arqCommandEpoch)return;
+   try{const n=applyArchitecture(plan,p);CORE.toast('ARQASSIST · '+n+' entidades CAD / entities drawn')}
+   catch(err){CORE.toast(err.message);statusHint('ARQASSIST · '+err.message);CORE.log('ARQASSIST: '+err.message)}
+  },'arq-command');
+  pick.planPreview=plan;CORE.schedule();
+ });
+ box.querySelector('[data-i]')?.focus();
+}
+window.CAD2D_ARQ_HOUSE_MODELS=(raw,plans)=>arqShowHouseModels(raw,plans,arqCommandEpoch);
 
 /* Raster tracing prototype: orthogonal ink strokes, no semantic classification. */
 function tracePlanRaster(data,w,h,threshold=150,minRun=12){

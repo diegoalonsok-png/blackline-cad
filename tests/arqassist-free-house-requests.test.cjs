@@ -62,3 +62,14 @@ test('Blocks y Plans dentro del CAD: modo embed sin publicidad',()=>{
  // El anuncio tampoco se pide dentro de un marco.
  assert.match(fs.readFileSync(path.join(root,'assets/gallery-publisher.js'),'utf8'),/window\.top !== window\.self/);
 });
+test('el mismo pedido propone distribuciones distintas (Otros 3) y todas pasan el control sanitario',()=>{
+ const sig=p=>p.rooms.filter(r=>r.id.startsWith('v0-')).map(r=>r.kind+r.clearBounds.slice(0,2).map(v=>v.toFixed(1)).join(',')).sort().join(' ');
+ const seen=new Set();
+ for(let k=0;k<12;k++){const p=A.run('casa de 75 m2 con 2 baños',{variant:k});assert.ok(passes(p),'propuesta '+k);seen.add(sig(p));}
+ assert.ok(seen.size>=10,'distintas: '+seen.size);
+});
+test('pedidos de vivienda muestran tres modelos para elegir',()=>{
+ assert.match(src,/function arqShowHouseModels\(/);assert.match(src,/ELEGÍ UN MODELO/);assert.match(src,/data-more>Otros 3/);
+ assert.match(src,/if\(route\.kind==='house-first'\)\{EXT\.drawArchitectureCommand\(raw,true\);return;\}/);
+ assert.match(src,/worker\.postMessage\(\{id,text,brief,semantic,variant\}\)/);
+});
