@@ -15,6 +15,14 @@
   var guardado=0;try{guardado=localStorage.length}catch(e){}
   if(!guardado){location.replace('https://'+DOMINIO+location.pathname+location.search+location.hash);return}
  }
+ /* La copia publicada en GitHub Pages (diegoalonsok-png.github.io/blackline-cad) lleva
+ * a la misma página en blackline-cad.org, con la misma excepción para quien ya tiene
+ * datos guardados en ese navegador. La copia no se borra. */
+ var COPIA_GH='/blackline-cad';
+ if(host==='diegoalonsok-png.github.io'&&(location.pathname===COPIA_GH||location.pathname.indexOf(COPIA_GH+'/')===0)){
+  var guardadoGh=0;try{guardadoGh=localStorage.length}catch(e){}
+  if(!guardadoGh){location.replace('https://'+DOMINIO+(location.pathname.slice(COPIA_GH.length)||'/')+location.search+location.hash);return}
+ }
  if(!GA_ID||!(host===DOMINIO||host==='www.'+DOMINIO))return;
  var EEA=['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'];
  window.dataLayer=window.dataLayer||[];
