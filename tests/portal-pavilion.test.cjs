@@ -1,0 +1,78 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname,'..');
+const read = file => fs.readFileSync(path.join(root,file),'utf8');
+const source = JSON.parse(read('assets/pabellon.3djson'));
+const api = import('../portal/pavilion.mjs');
+
+test('Pavilion stays editable, including openings, lighting and the original material definitions',async()=>{
+  const {variant,nominal,isFin,cutList} = await api;
+  const baseline = variant(source,nominal);
+  assert.equal(baseline.volume.toFixed(6),'1.425152');
+  assert.equal(baseline.delta,0);
+  for(const count of [4,8,12,14]){
+    const study=variant(source,{count,angle:55,depth:800});
+    const copy=JSON.parse(JSON.stringify(study.model));
+    assert.equal(copy.format,'BLACKLINE-CAD3D-1');
+    assert.equal(copy.units,'m');
+    assert.equal(copy.records.length,20+count);
+    assert.deepEqual(copy.records.filter(r=>!isFin(r)),source.records.filter(r=>!isFin(r)));
+    assert.deepEqual(copy.lights,source.lights);
+    const ids=copy.records.flatMap(r=>[r.id,...r.openings.map(o=>o.id)]);
+    assert.equal(ids.length,new Set(ids).size);
+    const lines=cutList(study).trim().split('\r\n');
+    assert.equal(lines.length,count+1);
+    const total=lines.slice(1).reduce((v,line)=>v+Number(line.split(',').at(-1)),0);
+    assert.ok(Math.abs(total-study.volume)<1e-8);
+    assert.equal(study.fins[0].x,-5.15);
+    assert.ok(Math.abs(study.fins.at(-1).x+3.33)<1e-9);
+  }
+  assert.deepEqual(source,JSON.parse(read('assets/pabellon.3djson')));
+});
+
+test('Valid dimensions keep blades apart and clear of the front mullions',async()=>{
+  const {variant,nominal} = await api;
+  for(let angle=55;angle<=105;angle++){
+    const study=variant(source,{count:14,angle,depth:800});
+    assert.ok(study.step*Math.sin(angle*Math.PI/180)>.08);
+    assert.ok(study.fins[0].y+Math.hypot(.4,.04)<-2.195);
+  }
+  for(const bad of [{count:15},{depth:351},{depth:0},{angle:Infinity},{angle:106},{count:5.3}]){
+    assert.throws(()=>variant(source,{...nominal,...bad}),RangeError);
+  }
+  assert.equal(variant(source,{...nominal,count:12}).delta.toFixed(2),'50.00');
+});
+
+test('Preview wall parts exclude the four door and window openings', async()=>{
+  const {parts}=await api;
+  for (const wall of source.records.filter(r=>r.openings.length)){
+    const net=wall.w*wall.h-wall.openings.reduce((a,o)=>a+o.w*o.h,0);
+    const boxes=parts(wall);
+    assert.equal(boxes.filter(b=>b.kind).length,wall.openings.length);
+    assert.ok(Math.abs(boxes.filter(b=>!b.kind).reduce((v,b)=>v+b.w*b.h,0)-net)<1e-7);
+  }
+});
+
+test('Tour assets, anchors, native controls and accessible descriptions exist',()=>{
+  const html=read('portal/index.html');
+  const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length);
+  for(const [,id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(id),id);
+  const films=[...html.matchAll(/<video ([^>]+)>/g)];
+  assert.equal(films.length,3);
+  for (const [,attrs] of films){
+    for(const attribute of ['muted','playsinline','loop','controls','preload="none"'])assert.ok(attrs.includes(attribute));
+    assert.ok(ids.includes(attrs.match(/aria-describedby="([^"]+)"/)[1]));
+    for(const [,asset] of attrs.matchAll(/(?:poster|src)="([^"]+)"/g)){
+      const data=fs.readFileSync(path.join(root,'portal',asset));
+      assert.ok(data.length>4000 && data.length<1750000);
+      if(asset.endsWith('.mp4')){
+        assert.equal(data.toString('ascii',4,8),'ftyp');
+        assert.ok(data.indexOf('moov')>0 && data.indexOf('moov')<data.indexOf('mdat'));
+      }
+    }
+  }
+});

@@ -1,0 +1,142 @@
+// Each film starts only while visible. An explicit pause survives scrolling.
+const es = () => document.documentElement.lang === 'es';
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const studio = document.querySelector('#studio');
+const menu = document.querySelector('.page-menu');
+document.addEventListener('click', e => {
+  if (!menu.contains(e.target)) menu.open = false;
+});
+
+function filmControls(frame) {
+  const video = frame.querySelector('video');
+  const bar = frame.querySelector('.transport');
+  const toggle = bar.querySelector('.toggle');
+  const expand = bar.querySelector('.expand');
+  const chapters = [...bar.querySelectorAll('[data-start]')];
+  const starts = chapters.map(button => Number(button.dataset.start));
+  let visible = false, manual = null, requested = false, failed = false;
+
+  function label() {
+    frame.classList.toggle('playing', !video.paused);
+    const play = es() ? 'Reproducir' : 'Play';
+    const pause = es() ? 'Pausar' : 'Pause';
+    const title = frame.querySelector('figcaption').textContent;
+    toggle.setAttribute('aria-label', (video.paused ? play : pause) + ' · ' + title);
+    expand.setAttribute('aria-label', es() ? 'Pantalla completa' : 'Full screen');
+    video.setAttribute('aria-label', title);
+  }
+  function progress() {
+    const t = video.currentTime;
+    chapters.forEach((button, i) => {
+      const end = starts[i + 1] || video.duration;
+      const ratio = end ? Math.max(0, Math.min(1, (t - starts[i]) / (end - starts[i]))) : 0;
+      button.style.setProperty('--progress', ratio);
+      button.setAttribute('aria-current', String(t >= starts[i] && (!end || t < end)));
+    });
+  }
+  function sync() {
+    const auto = !motion.matches && !navigator.connection?.saveData;
+    const inView = visible || document.fullscreenElement === video || video.webkitDisplayingFullscreen;
+    const want = !failed && inView && !studio.open && !document.hidden && (manual ?? auto);
+    if (!want) {
+      requested = false;
+      video.pause();
+    } else if (!requested) {
+      requested = true;
+      video.play().catch(error => {
+        if (error.name !== 'AbortError') {
+          requested = false;
+          label();
+        }
+      });
+    }
+  }
+  function togglePlayback() {
+    manual = video.paused;
+    requested = false;
+    visible = true;
+    sync();
+  }
+  function fallback() {
+    failed = true;
+    video.controls = false;
+    bar.hidden = true;
+    frame.querySelector('.fallback').hidden = false;
+  }
+  if (!video.canPlayType('video/mp4') || video.error) return fallback();
+  video.muted = true;
+  video.controls = false;
+  bar.hidden = false;
+  toggle.addEventListener('click', togglePlayback);
+  video.addEventListener('click', () => { if (!video.controls) togglePlayback(); });
+  chapters.forEach((button,i) => button.addEventListener('click', () => {
+    video.currentTime = starts[i];
+    manual = true;
+    visible = true;
+    requested = false;
+    sync();
+  }));
+  if (!video.requestFullscreen && !video.webkitEnterFullscreen) expand.hidden = true;
+  expand.addEventListener('click', async () => {
+    try {
+      video.controls = true;
+      if (video.requestFullscreen) await video.requestFullscreen();
+      else video.webkitEnterFullscreen();
+    } catch {
+      video.controls = false;
+      frame.querySelector('.fallback').hidden = false;
+    }
+  });
+  const fullscreen = () => {
+    video.controls = document.fullscreenElement === video || !!video.webkitDisplayingFullscreen;
+  };
+  document.addEventListener('fullscreenchange', fullscreen);
+  video.addEventListener('webkitendfullscreen', fullscreen);
+  video.addEventListener('error', fallback);
+  video.addEventListener('play', label);
+  video.addEventListener('pause', () => {
+    if (video.controls && !document.hidden) manual = false;
+    requested = false;
+    label();
+  });
+  video.addEventListener('timeupdate', progress);
+  document.addEventListener('portal-language', label);
+  document.addEventListener('visibilitychange', sync);
+  document.addEventListener('portal-studio', sync);
+  motion.addEventListener?.('change', sync);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
+      sync();
+    }, {threshold: [0, .25]}).observe(frame);
+  }
+  label();
+  progress();
+}
+
+document.querySelectorAll('.film').forEach(filmControls);
+
+let setup;
+const syncFilms = () => document.dispatchEvent(new Event('portal-studio'));
+studio.addEventListener('close', syncFilms);
+if (studio.showModal) document.querySelectorAll('[data-edit]').forEach(link => {
+  link.setAttribute('aria-haspopup','dialog');
+  link.addEventListener('click', async event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    studio.showModal();
+    syncFilms();
+    const status = studio.querySelector('#loadStatus');
+    status.textContent = es() ? 'Cargando el pabellón…' : 'Loading pavilion…';
+    try {
+      setup ??= import('./studio.js?v=1').then(module => module.start(studio));
+      const update = await setup;
+      status.textContent = '';
+      update();
+    } catch {
+      setup = null;
+      status.textContent = es() ? 'No se pudo cargar el ejemplo. Volvé a abrirlo o usá el enlace al editor.' :
+        'The sample could not load. Reopen it or use the editor link.';
+    }
+  });
+});

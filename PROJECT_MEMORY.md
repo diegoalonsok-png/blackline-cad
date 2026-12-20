@@ -167,3 +167,9 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Base 28f6147. Identificación de tema y preguntas múltiples, semántica latente de 88 dimensiones, ranking web, consultas encadenadas y citas. Síntesis local optativa si el modelo ya está disponible. Sin nuevos servicios pagos. Código en lib/web-search.mjs, search/, plans/ y blocks/. Reproducción en search/README.md.
 - Índice por forma generado para 1.028 láminas y 1.443 bloques en la ejecución 49134495844. Sin transmisión de las imágenes del visitante. Pruebas locales de búsqueda y privacidad 53/53. Caso controlado de dos fuentes a 50 ms y un proveedor sin respuesta, 266 ms frente a 3.210 ms en la base. No representa los tiempos de la web pública.
 - En el primer control de la rama 49136019450 se repitieron los ocho fallos previos de CAD de 49073229961. Verificar el despliegue y las consultas públicas tras integrar.
+
+## 2026-12-20 UTC · Portal, videos y variantes de parasoles
+
+- Rama `feat/portal-pavilion-films-20261220`, base `92b3ddd`. Cambios en `portal/` y `tests/portal-pavilion.test.cjs`. Se recuperan las guías, la navegación inicial, los metadatos y la precisión sobre privacidad de #516 sobre el portal vigente. Se mantienen las condiciones comerciales más nuevas. No se modifican el editor, el ejemplo original ni el sistema de cuentas.
+- Tres videos propios a partir de ejemplos del repositorio. El estudio del pabellón edita la serie de parasoles, compara el volumen nominal y exporta CSV y 3DJSON. El enlace al CAD usa el canal de transferencia local y la copia de ejemplo separada. El levantamiento de la cubierta es visual.
+- Pruebas locales de portal, transferencia, bloqueo de interfaz, páginas BIM, texto y portadas: 18/18. Control de publicidad aprobado sobre la copia de trabajo. Tres MP4 decodificados sin errores. Pendiente contrastar la vista previa y el despliegue público.
