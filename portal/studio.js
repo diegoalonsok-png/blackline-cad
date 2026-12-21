@@ -1,4 +1,4 @@
-import {nominal,variant,isFin,isRoof,parts,cutList} from './pavilion.mjs?v=1';
+import {nominal,variant,isFin,isRoof,parts,cutList,designUrl} from './pavilion.mjs?v=2';
 
 const es = () => document.documentElement.lang === 'es';
 const text = (en,local) => es() ? local : en;
@@ -130,6 +130,9 @@ export async function start(dialog) {
   const source=await response.json();
   const el=id=>dialog.querySelector('#'+id);
   const view=el('modelView'), status=el('transfer');
+  const linkField=el('designUrl'), feedback=el('copyResult');
+  const canTransfer=typeof BroadcastChannel==='function' && !!globalThis.crypto?.randomUUID;
+  const manualImport=()=>text('Download 3DJSON and open it in the 3D editor.','Descargá el 3DJSON y abrilo en el editor 3D.');
   const fields=['count','depth','angle'].map(el);
   const original=variant(source,nominal);
   let current=original,compare=false,plan=true,raised=false,render;
@@ -162,7 +165,10 @@ export async function start(dialog) {
     el('spacing').textContent=fmt(study.step*1000,1)+' mm';
     el('volume').textContent=fmt(study.volume,4)+' m³';
     el('delta').textContent=(study.delta>0?'+':'')+fmt(study.delta,1)+' %';
-    status.textContent='';
+    status.textContent=canTransfer?'':manualImport();
+    feedback.textContent='';
+    linkField.hidden=true;
+    linkField.value='';
     redraw();
   }
   fields.forEach(input=>input.oninput=()=>{
@@ -180,12 +186,29 @@ export async function start(dialog) {
   el('orbit').oninput=redraw;
   el('saveModel').onclick=()=>download(modelBlob(selected()),'Blackline-Pavilion.3djson');
   el('saveCsv').onclick=()=>download(new Blob([cutList(selected())],{type:'text/csv;charset=utf-8'}),'Blackline-Parasoles.csv');
+  el('copyDesign').onclick=async()=>{
+    const study=selected();
+    const href=designUrl(window.location.href,document.documentElement.lang,study);
+    try {
+      await navigator.clipboard.writeText(href);
+      if(study===selected()) feedback.textContent=text('Link copied.','Enlace copiado.');
+    } catch {
+      if(study!==selected())return;
+      linkField.value=href;
+      linkField.hidden=false;
+      linkField.focus();
+      linkField.select();
+      feedback.textContent=text('Copy this link to share the model.','Copiá este enlace para compartir el modelo.');
+    }
+  };
   const send=el('sendModel');
-  if(typeof BroadcastChannel==='function' && crypto.randomUUID){
-    send.onclick=()=>transfer(selected(),send,status);
+  if(canTransfer){
+    send.onclick=event=>{
+      try {transfer(selected(),send,status);}
+      catch {event.preventDefault();status.textContent=manualImport();}
+    };
   } else {
     send.hidden=true;
-    status.textContent=text('Download 3DJSON and open it in the 3D editor.','Descargá el 3DJSON y abrilo en el editor 3D.');
   }
   el('iso').disabled=true;
   let chosePlan=false;
@@ -202,5 +225,11 @@ export async function start(dialog) {
     redraw();
   });
   if('ResizeObserver' in window)new ResizeObserver(redraw).observe(view);
-  return update;
+  return design=>{
+    if(design){
+      current=variant(source,design);
+      compare=false;
+    }
+    update();
+  };
 }

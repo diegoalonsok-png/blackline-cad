@@ -6,9 +6,6 @@
 <title>CAD2D3D BIM by Blackline | Online CAD for architecture and desktop downloads</title>
 <meta name="description" content="CAD2D3D BIM by Blackline: 2D drafting, 3D architectural modeling, BIM documentation, architectural block library and desktop downloads.">
 <meta name="robots" content="index,follow">
-<link rel="alternate" hreflang="en" href="https://blackline-cad.org/portal/?lang=en">
-<link rel="alternate" hreflang="es" href="https://blackline-cad.org/portal/?lang=es">
-<link rel="alternate" hreflang="x-default" href="https://blackline-cad.org/portal/">
 <link rel="canonical" href="https://blackline-cad.org/portal/">
 <link rel="icon" href="/assets/icons/icon-192.png"><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png"><meta name="theme-color" content="#08090a"><meta property="og:type" content="website"><meta property="og:title" content="CAD2D3D BIM by Blackline | Online CAD for architecture"><meta property="og:description" content="2D drafting, 3D modeling, BIM and photogrammetry. Online or on your computer."><meta property="og:url" content="https://blackline-cad.org/portal/"><meta property="og:image" content="https://blackline-cad.org/portal/media/social.jpg"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "CAD2D3D BIM", "applicationCategory": "DesignApplication", "operatingSystem": "Windows 10, Windows 11, macOS, Linux, Web browser", "softwareVersion": "1.0.3", "url": "https://blackline-cad.org/portal/", "downloadUrl": "https://blackline-cad.org/descargas", "image": "https://blackline-cad.org/portal/media/social.jpg", "publisher": {"@type": "Organization", "name": "Blackline"}}</script>
 <script defer src="../assets/cad-analytics.js?v=20261219-1"></script>
@@ -173,8 +170,8 @@ html[data-theme=light] .portal-header .brand .cad2d-logo-symbol{color:#555}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
 </style>
-<link rel="stylesheet" href="showcase.css?v=1">
-<script type="module" src="showcase.js?v=1"></script>
+<link rel="stylesheet" href="showcase.css?v=2">
+<script type="module" src="showcase.js?v=2"></script>
 <link rel="manifest" href="/manifest.webmanifest"><script defer src="/assets/windows-install.js?v=20261210-store"></script><script defer src="/assets/mac-install.js?v=20261210-mac2"></script><script defer src="/assets/mobile-install.js?v=1" data-app="CAD2D3D"></script></head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="page">
@@ -372,6 +369,11 @@ html[data-theme=light] .portal-header .brand .cad2d-logo-symbol{color:#555}
         <a class="pill primary" id="sendModel" target="_blank" rel="noopener" href="/?mode=3d&amp;example=pabellon"><span data-module-en="Open in CAD2D3D" data-module-es="Abrir en CAD2D3D">Open in CAD2D3D</span> ↗</a>
         <button type="button" id="saveModel" class="pill">3DJSON ↓</button>
         <button type="button" id="saveCsv" class="pill"><span data-module-en="Cut list" data-module-es="Despiece">Cut list</span> CSV ↓</button>
+      </div>
+      <div class="share">
+        <button id="copyDesign" type="button" data-module-en="Copy design link" data-module-es="Copiar enlace a la variante">Copy design link</button>
+        <input id="designUrl" type="text" readonly hidden aria-labelledby="copyDesign">
+        <small id="copyResult" role="status"></small>
       </div>
       <small role="status" id="transfer"></small>
     </div>

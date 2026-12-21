@@ -1,3 +1,5 @@
+import {readDesign} from './pavilion.mjs?v=2';
+
 // Each film starts only while visible. An explicit pause survives scrolling.
 const es = () => document.documentElement.lang === 'es';
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -69,8 +71,17 @@ function filmControls(frame) {
   bar.hidden = false;
   toggle.addEventListener('click', togglePlayback);
   video.addEventListener('click', () => { if (!video.controls) togglePlayback(); });
+  let pendingStart = null;
+  function seek() {
+    if (pendingStart !== null && video.readyState >= 1) {
+      video.currentTime = pendingStart;
+      pendingStart = null;
+    }
+  }
+  video.addEventListener('loadedmetadata',seek);
   chapters.forEach((button,i) => button.addEventListener('click', () => {
-    video.currentTime = starts[i];
+    pendingStart = starts[i];
+    seek();
     manual = true;
     visible = true;
     requested = false;
@@ -93,7 +104,10 @@ function filmControls(frame) {
   document.addEventListener('fullscreenchange', fullscreen);
   video.addEventListener('webkitendfullscreen', fullscreen);
   video.addEventListener('error', fallback);
-  video.addEventListener('play', label);
+  video.addEventListener('play', () => {
+    if (video.controls) manual = true;
+    label();
+  });
   video.addEventListener('pause', () => {
     if (video.controls && !document.hidden) manual = false;
     requested = false;
@@ -118,25 +132,40 @@ document.querySelectorAll('.film').forEach(filmControls);
 
 let setup;
 const syncFilms = () => document.dispatchEvent(new Event('portal-studio'));
-studio.addEventListener('close', syncFilms);
-if (studio.showModal) document.querySelectorAll('[data-edit]').forEach(link => {
-  link.setAttribute('aria-haspopup','dialog');
-  link.addEventListener('click', async event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    studio.showModal();
-    syncFilms();
-    const status = studio.querySelector('#loadStatus');
-    status.textContent = es() ? 'Cargando el pabellón…' : 'Loading pavilion…';
-    try {
-      setup ??= import('./studio.js?v=1').then(module => module.start(studio));
-      const update = await setup;
-      status.textContent = '';
-      update();
-    } catch {
-      setup = null;
-      status.textContent = es() ? 'No se pudo cargar el ejemplo. Volvé a abrirlo o usá el enlace al editor.' :
-        'The sample could not load. Reopen it or use the editor link.';
-    }
+async function openStudy(design) {
+  if (!studio.open) studio.showModal();
+  syncFilms();
+  const status = studio.querySelector('#loadStatus');
+  status.textContent = es() ? 'Cargando el pabellón…' : 'Loading pavilion…';
+  try {
+    setup ??= import('./studio.js?v=2').then(module => module.start(studio));
+    const update = await setup;
+    status.textContent = '';
+    if (studio.open) update(design);
+  } catch {
+    setup = null;
+    status.textContent = es() ? 'No se pudo cargar el ejemplo. Volvé a abrirlo o usá el enlace al editor.' :
+      'The sample could not load. Reopen it or use the editor link.';
+  }
+}
+if (studio.showModal) {
+  document.querySelectorAll('[data-edit]').forEach(link => {
+    link.setAttribute('aria-haspopup','dialog');
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openStudy();
+    });
   });
-});
+  const sharedDesign = () => {
+    const design = readDesign(location.hash);
+    if (design) openStudy(design);
+    else if (studio.open) studio.close();
+  };
+  studio.addEventListener('close', () => {
+    syncFilms();
+    if (readDesign(location.hash)) history.replaceState(history.state,'',location.pathname + location.search);
+  });
+  window.addEventListener('hashchange',sharedDesign);
+  sharedDesign();
+}

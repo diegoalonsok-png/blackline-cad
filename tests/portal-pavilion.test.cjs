@@ -56,6 +56,23 @@ test('Preview wall parts exclude the four door and window openings', async()=>{
   }
 });
 
+test('Pavilion links reconstruct the selected design without copying other URL parameters',async()=>{
+  const {readDesign,designUrl,variant}=await api;
+  for (const count of [4,8,12,14]) for(const depth of [350,760,800]) for(const angle of [55,70,105]){
+    const options={count,depth,angle};
+    const selected=variant(source,options);
+    const href=designUrl('https://example.org/portal/?ref=unrelated#features','es',selected);
+    assert.equal(href,'https://example.org/portal/?lang=es#pabellon='+[count,depth,angle].join('-'));
+    const restored=readDesign(new URL(href).hash);
+    assert.deepEqual(restored,options);
+    assert.deepEqual(variant(source,restored).model,selected.model);
+  }
+  for(const bad of ['#top','#pabellon=15-760-70','#pabellon=8-765-70','#pabellon=4-800-52',
+    '#pabellon=8-760-70-extra','#pabellon=08-760-70','#pabellon=4-800-80&url=x','']){
+    assert.equal(readDesign(bad),null);
+  }
+});
+
 test('Tour assets, anchors, native controls and accessible descriptions exist',()=>{
   const html=read('portal/index.html');
   const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);

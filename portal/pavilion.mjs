@@ -3,11 +3,29 @@ export const nominal = Object.freeze({count:8, depth:760, angle:70});
 export const isFin = item => /^Parasol \d+$/.test(item.name);
 export const isRoof = item => ['Cubierta','Cielorraso'].includes(item.name);
 
+function valid(count, depth, angle) {
+  return [count,depth,angle].every(Number.isInteger) && count >= 4 && count <= 14 &&
+    depth >= 350 && depth <= 800 && depth % 10 === 0 && angle >= 55 && angle <= 105;
+}
+
+// A link only describes this sample family, never a file or an external URL.
+export function readDesign(hash) {
+  const match = /^#pabellon=([1-9]\d?)-(\d{3})-([1-9]\d{1,2})$/.exec(hash);
+  if (!match) return null;
+  const [count,depth,angle] = match.slice(1).map(Number);
+  return valid(count,depth,angle) ? {count,depth,angle} : null;
+}
+
+export function designUrl(base, language, study) {
+  const url = new URL('/portal/', base);
+  url.searchParams.set('lang',language === 'es' ? 'es' : 'en');
+  const board = study.fins[0];
+  url.hash = 'pabellon=' + [study.fins.length, Math.round(board.w*1000), board.rot].join('-');
+  return url.href;
+}
+
 export function variant(source, {count, depth, angle}) {
-  if (![count, depth, angle].every(Number.isInteger) || count < 4 || count > 14 ||
-      depth < 350 || depth > 800 || depth % 10 || angle < 55 || angle > 105) {
-    throw new RangeError('Invalid pavilion dimensions');
-  }
+  if (!valid(count,depth,angle)) throw new RangeError('Invalid pavilion dimensions');
   if (source.format !== 'BLACKLINE-CAD3D-1' || source.units !== 'm') throw new Error('Invalid sample');
   const original = source.records.filter(isFin).sort((a,b) => a.x-b.x);
   const first = original[0];
