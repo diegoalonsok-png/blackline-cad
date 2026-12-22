@@ -170,7 +170,7 @@ html[data-theme=light] .portal-header .brand .cad2d-logo-symbol{color:#555}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
 </style>
-<link rel="stylesheet" href="showcase.css?v=2">
+<link rel="stylesheet" href="showcase.css?v=3">
 <script type="module" src="showcase.js?v=2"></script>
 <link rel="manifest" href="/manifest.webmanifest"><script defer src="/assets/windows-install.js?v=20261210-store"></script><script defer src="/assets/mac-install.js?v=20261210-mac2"></script><script defer src="/assets/mobile-install.js?v=1" data-app="CAD2D3D"></script></head>
 <body>
@@ -222,16 +222,16 @@ html[data-theme=light] .portal-header .brand .cad2d-logo-symbol{color:#555}
     <div class="story">
       <div class="feature-copy">
         <div class="kicker">01 &nbsp; / &nbsp; CAD 2D</div>
-        <h2>One floor plan, layer by layer.</h2>
-        <p>Follow the ground floor from the staircase to the terrace. Hide furniture and paving to check the walls and openings, then turn the layers back on.</p>
-        <div class="actions"><a class="pill" href="/examples/plantas/vivienda-planta-baja.dxf" download>Download this DXF ↓</a><a class="link" href="/?mode=workspace">Open 2D CAD ↗</a></div>
+        <h2>A whole house, layer by layer.</h2>
+        <p>Walk through both floors of a 323 m² house: double garage, barbecue room, gallery and pool downstairs, a suite with dressing room upstairs. Switch off furniture, paving and dimensions, then print it on paper.</p>
+        <div class="actions"><a class="pill" href="/examples/plantas/casa-dos-plantas.dxf" download>Download this DXF ↓</a><a class="link" href="/?mode=workspace">Open 2D CAD ↗</a></div>
       </div>
       <figure class="film" data-film="plan">
         <video muted loop playsinline controls preload="none" width="1008" height="672" poster="media/plan.webp" aria-describedby="plan-info" src="media/plan.mp4"></video>
-        <figcaption id="plan-info" class="sr">The ground floor DXF in the 2D drawing engine. Furniture and paving layers switch off and on.</figcaption>
+        <figcaption id="plan-info" class="sr">Ground and upper floor of a two-storey house drawn at 1:1 scale with editable blocks. The camera zooms into the kitchen, the barbecue room and the suite bathroom, then the furniture, paving and dimension layers switch off and the plan turns to paper.</figcaption>
         <div class="transport" hidden>
           <button class="toggle" type="button"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="go" d="M5 3l12 7-12 7z"/><path class="hold" d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
-          <button type="button" data-start="0"><span>Floor plan</span></button><button type="button" data-start="3"><span>Details</span></button><button type="button" data-start="5.7"><span>Layers</span></button>
+          <button type="button" data-start="0"><span>Ground floor</span></button><button type="button" data-start="8.4"><span>Upper floor</span></button><button type="button" data-start="15.4"><span>Layers</span></button>
           <button class="expand" type="button"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6M2 12v6h6m4 0h6v-6"/></svg></button>
         </div>
         <a class="fallback" hidden href="media/plan.mp4">Open video file ↗</a>
@@ -242,20 +242,25 @@ html[data-theme=light] .portal-header .brand .cad2d-logo-symbol{color:#555}
     <div class="story flipped">
       <div class="feature-copy">
         <div class="kicker">02 &nbsp; / &nbsp; BIM + IFC4</div>
-        <h2>From a drawing to a 20 m² room.</h2>
-        <p>Find the door and window in the 4 × 5 m plan, then inspect them in 3D. The two openings reduce the wall area from 52.08 to 48.96 m².</p>
-        <div class="actions"><a id="sampleLink" class="pill" href="/bim-example">See files and quantities ↗</a></div>
+        <h2>From the plan to a 323 m² house.</h2>
+        <p>The same house as a BIM model: walls with their openings, slabs, a U-shaped staircase, railings, roofs and the pool. Lift the roof and the upper floor to see each level, then open the file in the 3D editor.</p>
+        <div class="actions"><a class="pill" href="/examples/casa-dos-plantas/casa-dos-plantas.3djson" download>Download the 3D model ↓</a><a id="sampleLink" class="link" href="/bim-example">See files and quantities ↗</a></div>
       </div>
       <figure class="film" data-film="bim">
         <video muted loop playsinline controls preload="none" width="1008" height="672" poster="media/bim.webp" aria-describedby="bim-info" src="media/bim.mp4"></video>
-        <figcaption id="bim-info" class="sr">A 4 by 5 metre bedroom. The plan zooms into the door, then the same room appears in 3D with its roof hidden.</figcaption>
+        <figcaption id="bim-info" class="sr">The two-storey house rises from its ground floor plan: walls, upper floor and roofs. The camera circles the garden and the pool, then the levels separate and come back together.</figcaption>
         <div class="transport" hidden>
           <button class="toggle" type="button"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="go" d="M5 3l12 7-12 7z"/><path class="hold" d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
-          <button type="button" data-start="0"><span>Drawing</span></button><button type="button" data-start="2.9"><span>Door</span></button><button type="button" data-start="7.55"><span>3D model</span></button>
+          <button type="button" data-start="0"><span>Floor plan</span></button><button type="button" data-start="3.9"><span>3D model</span></button><button type="button" data-start="10"><span>Levels</span></button>
           <button class="expand" type="button"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6M2 12v6h6m4 0h6v-6"/></svg></button>
         </div>
         <a class="fallback" hidden href="media/bim.mp4">Open video file ↗</a>
       </figure>
+    </div>
+    <div class="views" role="group" aria-label="Views of the house">
+      <figure><img src="media/casa-papel.webp" width="1008" height="672" alt="Ground floor plan of the house printed on paper with dimensions and hatching." loading="lazy"><figcaption><b>Plan on paper</b><span>DXF · 1:100</span></figcaption></figure>
+      <figure><img src="media/casa-3d.webp" width="1008" height="672" alt="The house in 3D seen from the garden, with the gallery and the pool." loading="lazy"><figcaption><b>3D model</b><span>3DJSON · GLB</span></figcaption></figure>
+      <figure><img src="media/casa-niveles.webp" width="1008" height="672" alt="The ground floor, upper floor and roof of the house separated in 3D." loading="lazy"><figcaption><b>Exploded levels</b><span>±0.00 · +3.00 · +5.70</span></figcaption></figure>
     </div>
   </section>
   <section class="section" id="tools-3d">
@@ -268,7 +273,7 @@ html[data-theme=light] .portal-header .brand .cad2d-logo-symbol{color:#555}
       </div>
       <a class="still" data-edit href="/?mode=3d&amp;example=pabellon"><img src="media/tour.webp" width="1008" height="672" alt="" loading="lazy"><span class="pill">Try it in 3D ↗</span></a>
     </div>
-    <p class="credit">The videos use Blackline sample files. The 2D views come from the CAD engine. The 3D views are presentation animations of the model geometry.</p>
+    <p class="credit">The videos use Blackline sample files. The plans are drawn from the geometry of the DXF. The house is the 3D model exported by the CAD2D3D engine, shown with presentation lighting and materials.</p>
     <details class="tool-list"><summary>Explore the modeling tools</summary>
 <div class="visual-panel">
         <div class="tool-board">
@@ -477,40 +482,40 @@ pairs.push(...[
   "Abrir video ↗"
  ],
  [
-  "Floor plan",
-  "Planta"
+  "Ground floor",
+  "Planta baja"
  ],
  [
-  "Details",
-  "Detalles"
+  "Upper floor",
+  "Planta alta"
  ],
  [
   "Layers",
   "Capas"
  ],
  [
-  "The ground floor DXF in the 2D drawing engine. Furniture and paving layers switch off and on.",
-  "Planta baja DXF en el motor de dibujo 2D. Se apagan y se vuelven a encender las capas de mobiliario y solados."
+  "Ground and upper floor of a two-storey house drawn at 1:1 scale with editable blocks. The camera zooms into the kitchen, the barbecue room and the suite bathroom, then the furniture, paving and dimension layers switch off and the plan turns to paper.",
+  "Planta baja y planta alta de una casa de dos plantas dibujada a escala 1:1 con bloques editables. La cámara se acerca a la cocina, al quincho y al baño de la suite; después se apagan las capas de mobiliario, solados y cotas y la planta pasa a papel."
  ],
  [
   "Open video file ↗",
   "Abrir video ↗"
  ],
  [
-  "Drawing",
-  "Dibujo"
+  "Floor plan",
+  "Planta"
  ],
  [
-  "Door",
-  "Puerta"
+  "Levels",
+  "Niveles"
  ],
  [
   "3D model",
   "Modelo 3D"
  ],
  [
-  "A 4 by 5 metre bedroom. The plan zooms into the door, then the same room appears in 3D with its roof hidden.",
-  "Dormitorio de 4 por 5 metros. La planta se acerca a la puerta y luego se ve el mismo ambiente en 3D sin la cubierta."
+  "The two-storey house rises from its ground floor plan: walls, upper floor and roofs. The camera circles the garden and the pool, then the levels separate and come back together.",
+  "La casa de dos plantas se levanta desde su planta baja: muros, planta alta y cubiertas. La cámara recorre el jardín y la pileta; después los niveles se separan y se vuelven a unir."
  ],
  [
   "Open video file ↗",
@@ -533,12 +538,12 @@ pairs.push(...[
   "Empezá a dibujar"
  ],
  [
-  "One floor plan, layer by layer.",
-  "Una planta, capa por capa."
+  "A whole house, layer by layer.",
+  "Una casa completa, capa por capa."
  ],
  [
-  "Follow the ground floor from the staircase to the terrace. Hide furniture and paving to check the walls and openings, then turn the layers back on.",
-  "Recorré la planta baja desde la escalera hasta la terraza. Ocultá los muebles y los solados para revisar muros y aberturas. Después, volvé a activar las capas."
+  "Walk through both floors of a 323 m² house: double garage, barbecue room, gallery and pool downstairs, a suite with dressing room upstairs. Switch off furniture, paving and dimensions, then print it on paper.",
+  "Recorré las dos plantas de una casa de 323 m²: cochera doble, quincho con parrilla, galería y pileta abajo; suite con vestidor arriba. Apagá el mobiliario, los solados y las cotas, y pasala a papel."
  ],
  [
   "Download this DXF ↓",
@@ -549,16 +554,32 @@ pairs.push(...[
   "Abrir CAD 2D ↗"
  ],
  [
-  "From a drawing to a 20 m² room.",
-  "Del plano a un dormitorio de 20 m²."
+  "From the plan to a 323 m² house.",
+  "De la planta a una casa de 323 m²."
  ],
  [
-  "Find the door and window in the 4 × 5 m plan, then inspect them in 3D. The two openings reduce the wall area from 52.08 to 48.96 m².",
-  "Ubicá la puerta y la ventana en la planta de 4 × 5 m y miralas en 3D. Las dos aberturas reducen la superficie de muros de 52,08 a 48,96 m²."
+  "The same house as a BIM model: walls with their openings, slabs, a U-shaped staircase, railings, roofs and the pool. Lift the roof and the upper floor to see each level, then open the file in the 3D editor.",
+  "La misma casa como modelo BIM: muros con sus aberturas, losas, escalera en U, barandas, cubiertas y pileta. Levantá la cubierta y la planta alta para ver cada nivel y abrí el archivo en el editor 3D."
  ],
  [
   "See files and quantities ↗",
   "Ver archivos y cómputo ↗"
+ ],
+ [
+  "Download the 3D model ↓",
+  "Descargar el modelo 3D ↓"
+ ],
+ [
+  "Plan on paper",
+  "Planta en papel"
+ ],
+ [
+  "Exploded levels",
+  "Niveles separados"
+ ],
+ [
+  "±0.00 · +3.00 · +5.70",
+  "±0,00 · +3,00 · +5,70"
  ],
  [
   "Try another façade.",
@@ -577,8 +598,8 @@ pairs.push(...[
   "Probar en 3D ↗"
  ],
  [
-  "The videos use Blackline sample files. The 2D views come from the CAD engine. The 3D views are presentation animations of the model geometry.",
-  "Los videos usan ejemplos de Blackline. Las vistas 2D se generaron con el motor CAD. Las vistas 3D son animaciones de presentación de la geometría de los modelos."
+  "The videos use Blackline sample files. The plans are drawn from the geometry of the DXF. The house is the 3D model exported by the CAD2D3D engine, shown with presentation lighting and materials.",
+  "Los videos usan ejemplos de Blackline. Las plantas se dibujaron con la geometría del DXF. La casa es el modelo 3D exportado por el motor de CAD2D3D, con iluminación y materiales de presentación."
  ],
  [
   "Explore the modeling tools",
@@ -621,7 +642,7 @@ document.getElementById('firstExercise').href=v==='es'?'/plano-casa-cad-2d-onlin
 document.getElementById('sampleLink').href=v==='es'?'/ejemplo-bim':'/bim-example';
 lang.setAttribute('aria-label',v==='es'?'Idioma':'Language');
 document.getElementById('blocksSearch').setAttribute('aria-label',v==='es'?'Buscar bloques':'Search blocks');
-document.getElementById('learnLink').href='https://blackline-cad.org/'+(v==='es'?'guias-cad':'cad-guides')+'.html';document.documentElement.lang=v;document.querySelectorAll('a[href="/blocks/"],a[data-blocks-library]').forEach(a=>{a.dataset.blocksLibrary='';a.href='/blocks/?lang='+v});document.querySelectorAll('[data-module-en]').forEach(n=>n.textContent=v==='es'?n.dataset.moduleEs:n.dataset.moduleEn);document.querySelectorAll('[data-portal-lang-path]').forEach(a=>a.href=a.dataset.portalLangPath+'?lang='+v);document.querySelector('.hero-modules')?.setAttribute('aria-label',v==='es'?'Aplicaciones CAD2D3D':'CAD2D3D applications');lang.value=v;save('blackline-portal-lang2',v);nodes.forEach(([n,orig,t])=>n.textContent=v==='es'?orig.replace(t,dict.get(t)):orig);document.getElementById('blocksSearch').placeholder=v==='es'?'Buscar bloques, baños, cocinas…':'Search blocks, bathrooms, kitchens…';document.querySelectorAll('a[href*="descargas.html"]').forEach(a=>a.href='https://blackline-cad.org/descargas.html?lang='+v);document.getElementById('portal-contact').href='mailto:contacto@blackline-cad.org?subject='+encodeURIComponent(v==='es'?'CAD2D3D BIM - Consulta':'CAD2D3D BIM - Contact');document.dispatchEvent(new Event('portal-language'))}
+document.getElementById('learnLink').href='https://blackline-cad.org/'+(v==='es'?'guias-cad':'cad-guides')+'.html';document.documentElement.lang=v;document.querySelectorAll('a[href="/blocks/"],a[data-blocks-library]').forEach(a=>{a.dataset.blocksLibrary='';a.href='/blocks/?lang='+v});document.querySelectorAll('[data-module-en]').forEach(n=>n.textContent=v==='es'?n.dataset.moduleEs:n.dataset.moduleEn);document.querySelectorAll('[data-portal-lang-path]').forEach(a=>a.href=a.dataset.portalLangPath+'?lang='+v);document.querySelector('.hero-modules')?.setAttribute('aria-label',v==='es'?'Aplicaciones CAD2D3D':'CAD2D3D applications');document.querySelector('.views')?.setAttribute('aria-label',v==='es'?'Vistas de la casa':'Views of the house');[['Ground floor plan of the house printed on paper with dimensions and hatching.','Planta baja de la casa impresa en papel, con cotas y rayados.'],['The house in 3D seen from the garden, with the gallery and the pool.','La casa en 3D vista desde el jardín, con la galería y la pileta.'],['The ground floor, upper floor and roof of the house separated in 3D.','Planta baja, planta alta y cubierta de la casa separadas en 3D.']].forEach(([en,es],k)=>{const im=document.querySelectorAll('.views img')[k];if(im)im.alt=v==='es'?es:en});lang.value=v;save('blackline-portal-lang2',v);nodes.forEach(([n,orig,t])=>n.textContent=v==='es'?orig.replace(t,dict.get(t)):orig);document.getElementById('blocksSearch').placeholder=v==='es'?'Buscar bloques, baños, cocinas…':'Search blocks, bathrooms, kitchens…';document.querySelectorAll('a[href*="descargas.html"]').forEach(a=>a.href='https://blackline-cad.org/descargas.html?lang='+v);document.getElementById('portal-contact').href='mailto:contacto@blackline-cad.org?subject='+encodeURIComponent(v==='es'?'CAD2D3D BIM - Consulta':'CAD2D3D BIM - Contact');document.dispatchEvent(new Event('portal-language'))}
 function setTheme(v){v=v==='light'?'light':'dark';document.documentElement.dataset.theme=v;theme.setAttribute('aria-pressed',String(v==='light'));save('blackline-portal-theme',v)}
 lang.addEventListener('change',()=>setLang(lang.value));theme.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light'));setTheme(read('blackline-portal-theme'));let q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}setLang(/^(es|en)$/.test(q)?q:read('blackline-portal-lang2')||(/^es\b/i.test(navigator.language||'')?'es':'en'));document.querySelectorAll('.page-menu nav a').forEach(a=>a.addEventListener('click',()=>a.closest('details').open=false));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.page-menu').open=false});
 })();
