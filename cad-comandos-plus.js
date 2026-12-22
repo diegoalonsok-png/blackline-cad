@@ -687,12 +687,41 @@ same(['GRADIENT'],'HATCH');same(['DS','DSETTINGS'],'OSNAP');same(['LW','LWEIGHT'
 same(['WALLADD'],'MURO');same(['OPENINGADD'],'VANO');same(['SPACEADD','SPACEAUTOGENERATE'],'LOCAL');
 same(['AECSCHEDULEADD'],'SUPERFICIES');same(['STAIRADD'],'ESCALERA');same(['AECDIMADD'],'DIMCONTINUE');
 reg(['DOORADD','WINDOWADD','PUERTA','PUERTAS','VENTANAS'],()=>{try{document.querySelector('[data-tool="blockgallery"]')?.click()}catch(e){}CORE.toast('Elegí una puerta o ventana en la paleta BLOQUES → Openings: se alinea y corta el muro sola')});
-const in3D=(names,what)=>reg(names,()=>CORE.toast(what+' se modela en el 3D (botón 3D). Para llevarlo al plano: panel Sección → «Enviar corte a 2D».'));
-in3D(['SLABADD','LOSA'],'La losa');in3D(['ROOFADD','TECHO'],'El techo');in3D(['RAILINGADD','BARANDA'],'La baranda');
-in3D(['CURTAINWALLADD'],'El muro cortina');in3D(['COLUMNGRIDADD','COLUMNA'],'La columna');
+// Si el 3D está disponible, la orden se abre allí directamente (como en un CAD de escritorio); si no, se explica dónde está.
+const in3D=(names,what,cmd3d)=>reg(names,()=>{
+ const run=window.BlacklineCAD3D?.run;
+ if(cmd3d&&typeof run==='function'){CORE.toast(what+' · abriendo el 3D: '+cmd3d);run(cmd3d).catch(e=>CORE.toast(String(e?.message||e)));return}
+ if(cmd3d&&!window.BlacklineCAD3D&&typeof window.BlacklineCAD3DLoad==='function'){
+  window.BlacklineCAD3DLoad();CORE.toast(what+' · cargando el 3D…');
+  let n=0;const t=setInterval(()=>{if(window.BlacklineCAD3D?.run){clearInterval(t);window.BlacklineCAD3D.run(cmd3d).catch(e=>CORE.toast(String(e?.message||e)))}else if(++n>60){clearInterval(t);CORE.toast(what+' se modela en el 3D (botón 3D).')}},250);return}
+ CORE.toast(what+' se modela en el 3D (botón 3D). Para llevarlo al plano: panel Sección → «Enviar corte a 2D».');
+});
+in3D(['SLABADD','LOSA'],'La losa','SLABADD');in3D(['ROOFADD','TECHO'],'El techo','ROOFADD');in3D(['RAILINGADD','BARANDA'],'La baranda','RAILINGADD');
+in3D(['CURTAINWALLADD'],'El muro cortina','CURTAINWALLADD');in3D(['COLUMNGRIDADD'],'La grilla de ejes','COLUMNGRIDADD');in3D(['COLUMNA'],'La columna','COLUMNADD');
 in3D(['BLDGSECTIONLINEADD','BLDGELEVATIONLINEADD','CORTE','ALZADO'],'El corte o la vista');
 /* Órdenes que CAD2D3D no tiene: en lugar de «desconocida», se indica la alternativa. */
 const alt=(names,msg)=>reg(names,()=>{CORE.toast(msg);CORE.log?.(names[0]+': '+msg)});
+/* ---------- BREAKLINE: símbolo de corte (línea quebrada) entre dos puntos, como polilínea editable ---------- */
+function breaklinePoints(a,b,size){
+ const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);if(!(L>1e-9)||!(size>0))return null;
+ const s=Math.min(size,L*.8),u=P(dx/L,dy/L),n=P(-u.y,u.x),m=P((a.x+b.x)/2,(a.y+b.y)/2),at=(k,h)=>P(m.x+u.x*k+n.x*h,m.y+u.y*k+n.y*h);
+ return [P(a.x,a.y),at(-s/2,0),at(-s/6,s*.6),at(s/6,-s*.6),at(s/2,0),P(b.x,b.y)];
+}
+reg(['BREAKLINE','BRKLINE','LINEACORTE','LINEAQUEBRADA'],()=>{
+ const raw=ask('BREAKLINE · tamaño del quiebre ('+S().unit+')',String(+(0.3*f()).toPrecision(5)));
+ if(raw===null)return;const size=num(raw);if(!Number.isFinite(size)||size<=0)return CORE.toast('BREAKLINE: tamaño inválido');
+ pick({need:2,label:'BREAKLINE · primer y segundo punto de la línea de corte',preview:(pts,m)=>pts.length&&m?breaklinePoints(pts[0],m,size):null,done:([a,b])=>{
+  const pts=breaklinePoints(a,b,size);if(!pts)return CORE.toast('BREAKLINE: puntos coincidentes');
+  if(!editableActiveLayer())return CORE.toast('BREAKLINE: capa actual no editable');
+  CORE.saveHistory();const e=add({type:'polyline',pts,closed:false});S().selected=[e.id];CORE.updateAll();CORE.toast('BREAKLINE · línea de corte editable');
+ }});
+});
+/* ---------- TILEMODE: 1 = espacio modelo, 0 = lámina ---------- */
+reg(['TILEMODE'],()=>{
+ const cur=CORE.layout?.active==='layout'?'0':'1',v=ask('TILEMODE · 1 = modelo, 0 = lámina',cur==='1'?'0':'1');
+ if(v===null)return;if(v!=='0'&&v!=='1')return CORE.toast('TILEMODE: 0 o 1');
+ CORE.layout?.switchTo(v==='1'?'model':'layout');CORE.toast('TILEMODE = '+v);
+});
 alt(['REGION','REG'],'REGION no existe: las polilíneas cerradas ya funcionan como regiones (área, sombreado, contorno con BOUNDARY).');
 /* ---------- COBERTURA: tapa lo que está debajo (sombreados, líneas) para que un texto o un bloque se lea limpio ---------- */
 reg(['WIPEOUT','COBERTURA','WO'],()=>{
