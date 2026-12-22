@@ -1187,6 +1187,14 @@
     "ZOOMPREVIOUS": {
       "source": "Vuelve a la vista anterior.",
       "en": "Returns to previous view."
+    },
+    "BREAKLINE": {
+      "source": "Símbolo de línea de corte entre dos puntos, como polilínea editable; se indica el tamaño del quiebre.",
+      "en": "Break-line symbol between two points, created as an editable polyline; you set the size of the zigzag."
+    },
+    "TILEMODE": {
+      "source": "1 pasa al espacio modelo y 0 a la lámina activa.",
+      "en": "1 switches to model space and 0 to the active layout."
     }
   },
   "categories": {

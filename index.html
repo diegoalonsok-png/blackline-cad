@@ -7998,7 +7998,8 @@ Object.assign(CAD2D_TYPED_ALIASES,{
 const CAD2D_TO_3D=new Set(['3DARRAY','3DFACE','3DMOVE','3DORBIT','3DPOLY','3DROTATE','3DSCALE','3DMIRROR','MIRROR3D','ARRAY3D','ROTATE3D','3DALIGN','3DWALK','3A','3M','3R','3S','3F','3P','3DO','ORBIT',
  'BOX','CONE','CYLINDER','CYL','SPHERE','TORUS','TOR','WEDGE','WE','PYRAMID','PYR','EXTRUDE','PRESSPULL','REVOLVE','REV','LOFT','SWEEP','THICKEN',
  'UNION','UNI','SUBTRACT','SU','INTERSECT','SLICE','SL','SOLIDEDIT','SHELL','FILLETEDGE','CHAMFEREDGE','INTERFERE','INF','SECTIONPLANE','SPLANE',
- 'UCS','UCSMAN','UC','UCSICON','CAMERA','VSCURRENT','VS','SHADEMODE','SHA','HIDE','HI','VISUALSTYLES','VSM','REALISTIC','CONCEPTUAL','XRAY']);
+ 'UCS','UCSMAN','UC','UCSICON','CAMERA','VSCURRENT','VS','SHADEMODE','SHA','HIDE','HI','VISUALSTYLES','VSM','REALISTIC','CONCEPTUAL','XRAY',
+ 'POLYSOLID','PSOLID','CAM','RENDER','BEAMADD','COLUMNADD','ROOFSLABADD','SEC','SECTION','VP','DDVPOINT','DV','DVIEW','MAT']);
 // Abreviaturas estándar de los CAD de escritorio que faltaban (llevan a la orden equivalente de CAD2D3D).
 Object.assign(CAD2D_TYPED_ALIASES,{
  BC:'BCLOSE',BH:'HATCH',BS:'BSAVE',BVS:'BVSTATE',CLI:'COMMANDLINE',DCE:'DIMCENTER',DRE:'DIMREASSOCIATE',DRM:'DRAWINGRECOVERY',
@@ -8009,6 +8010,18 @@ Object.assign(CAD2D_TYPED_ALIASES,{
  EXTERNALREFERENCES:'XREFMANAGER',PEGARCOMOBLOQUE:'PASTEBLOCK'
 });
 Object.assign(CAD2D_LANGUAGE_ALIASES.en,{ER:'XREFMANAGER',XR:'XREFMANAGER',IM:'IMAGE'});
+// Simetría de órdenes (22 dic 2026): abreviaturas estándar que faltaban, todas hacia órdenes que ya existen.
+// No pisa ninguna clave previa (lo verifica tests/command-parity-2026-12.test.cjs).
+Object.assign(CAD2D_TYPED_ALIASES,{
+ '3DW':'3DWALK','3DNAVIGATE':'3DWALK','3AL':'3DALIGN',PSOLID:'POLYSOLID',
+ ISOLATE:'ISOLATEOBJECTS',UNISOLATE:'UNISOLATEOBJECTS',LINEWEIGHT:'LWEIGHT',LMAN:'LAYERSTATE',
+ PROPS:'PROPERTIES',QP:'PROPERTIES',QUICKPROPERTIES:'PROPERTIES',R:'REGEN',SE:'DSETTINGS',MREDO:'REDO',DXFIN:'IMPORT',FILLETRAD:'FILLET',
+ ADC:'BLOCKBROWSER',DC:'BLOCKBROWSER',DCENTER:'BLOCKBROWSER',ADCENTER:'BLOCKBROWSER',
+ NVIEW:'VIEW',NEWVIEW:'VIEW',VGO:'VIEW',VIEWGO:'VIEW',ATI:'ATTEDIT',ATTIPEDIT:'ATTEDIT',ATTE:'ATTEDIT',
+ GCON:'PARAMETRIC',GEOMCONSTRAINT:'PARAMETRIC',DCON:'PARAMETRIC',DIMCONSTRAINT:'PARAMETRIC',PAR:'PARAMETRIC',PARAMETERS:'PARAMETRIC',
+ MLS:'DIMSTYLE',MLEADERSTYLE:'DIMSTYLE',TI:'TILEMODE',WALLPROPS:'PROPERTIES'
+});
+Object.assign(CAD2D_LANGUAGE_ALIASES.en,{ATE:'ATTEDIT',ATT:'ATTDEF'});
 const CAD_COMMANDS=[
  ['PGP','ALIASES','Editar, importar y exportar alias personalizados'],['BIMLIVE','COMPUTOLIVE','Cómputo BIM actualizado durante el dibujo'],
  ['AUDIT','AUDITAR','Comprobar integridad del dibujo e informar incidencias'],
@@ -8958,7 +8971,11 @@ function runCommand(){let value=$('command').value.trim();$('command').value='';
  if(result!==CAD_COMMAND_UNMATCHED){cad2dLastCommand=commandInput;return result}
  // Órdenes 3D escritas en el plano 2D: abren el 3D y se ejecutan allí, como en un CAD de escritorio.
  {const w=String(value||'').trim().split(/\s+/),h=cad2dNormalizeCommand(w[0]);
-  if(CAD2D_TO_3D.has(h)&&window.BlacklineCAD3D?.run){toast((cad2dAliasLanguage==='es'?'Orden 3D · abriendo el 3D: ':'3D command · opening 3D: ')+h);window.BlacklineCAD3D.run([h,...w.slice(1)].join(' ')).catch(e=>toast(String(e?.message||e)));cad2dLastCommand=commandInput;return}}
+  if(CAD2D_TO_3D.has(h)&&window.BlacklineCAD3D?.run){toast((cad2dAliasLanguage==='es'?'Orden 3D · abriendo el 3D: ':'3D command · opening 3D: ')+h);window.BlacklineCAD3D.run([h,...w.slice(1)].join(' ')).catch(e=>toast(String(e?.message||e)));cad2dLastCommand=commandInput;return}
+  // El 3D se descarga en segundo plano: si todavía no llegó, se carga y la orden se ejecuta al terminar.
+  if(CAD2D_TO_3D.has(h)&&!window.BlacklineCAD3D&&typeof window.BlacklineCAD3DLoad==='function'){
+   window.BlacklineCAD3DLoad();toast((cad2dAliasLanguage==='es'?'Orden 3D · cargando el 3D: ':'3D command · loading 3D: ')+h);cad2dLastCommand=commandInput;
+   const line=[h,...w.slice(1)].join(' ');let tries=0;const wait=setInterval(()=>{if(window.BlacklineCAD3D?.run){clearInterval(wait);window.BlacklineCAD3D.run(line).catch(e=>toast(String(e?.message||e)))}else if(++tries>80){clearInterval(wait);toast('3D: '+h)}},250);return}}
  log(`Unknown command: ${value}`);
 }
 $('runCommand').onclick=runCommand;
@@ -14670,7 +14687,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="cad-dxf-parser.js?v=20261217-layers3"></script>
 <script src="cad-model-compare.js?v=20261203-compare-v4"></script>
 <script src="cad-dwg-batch.js?v=20261204-header-clean"></script>
-<script src="cad-comandos-plus.js?v=20261218-paridad"></script>
+<script src="cad-comandos-plus.js?v=20261222-paridad2"></script>
 <script src="cad-comandos-extra.js?v=20261215-spell-review-v1"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
 <script src="cad-tablas.js?v=20261218-estructura"></script>
@@ -14685,7 +14702,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261218-paridad'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261222-paridad2'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
