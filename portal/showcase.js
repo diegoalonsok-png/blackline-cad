@@ -15,7 +15,20 @@ function filmControls(frame) {
   const toggle = bar.querySelector('.toggle');
   const expand = bar.querySelector('.expand');
   const chapters = [...bar.querySelectorAll('[data-start]')];
-  const starts = chapters.map(button => Number(button.dataset.start));
+  let starts = [], pendingStart = null;
+  // Screen recordings exist in both languages, with their own chapter times.
+  const original = {src: video.getAttribute('src'), poster: video.getAttribute('poster')};
+  function localize() {
+    const local = es() && video.dataset.srcEs;
+    const src = local ? video.dataset.srcEs : original.src;
+    starts = chapters.map(button => Number(local && button.dataset.startEs || button.dataset.start));
+    if (video.getAttribute('src') === src) return;
+    video.poster = local ? video.dataset.posterEs : original.poster;
+    frame.querySelector('.fallback').href = src;
+    pendingStart = null;
+    requested = false;
+    video.src = src;
+  }
   let visible = false, manual = null, requested = false, failed = false;
 
   function label() {
@@ -65,13 +78,13 @@ function filmControls(frame) {
     bar.hidden = true;
     frame.querySelector('.fallback').hidden = false;
   }
+  localize();
   if (!video.canPlayType('video/mp4') || video.error) return fallback();
   video.muted = true;
   video.controls = false;
   bar.hidden = false;
   toggle.addEventListener('click', togglePlayback);
   video.addEventListener('click', () => { if (!video.controls) togglePlayback(); });
-  let pendingStart = null;
   function seek() {
     if (pendingStart !== null && video.readyState >= 1) {
       video.currentTime = pendingStart;
@@ -114,7 +127,12 @@ function filmControls(frame) {
     label();
   });
   video.addEventListener('timeupdate', progress);
-  document.addEventListener('portal-language', label);
+  document.addEventListener('portal-language', () => {
+    localize();
+    label();
+    progress();
+    sync();
+  });
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('portal-studio', sync);
   motion.addEventListener?.('change', sync);
