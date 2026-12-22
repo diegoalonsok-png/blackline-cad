@@ -9,7 +9,7 @@ OUT="out/$ARCH"; ROOT="$OUT/root"; KERN="${KERNEL_DEBS:-$OUT/kernel-debs}"
 rm -rf "$ROOT" "$OUT/kernel"; mkdir -p "$ROOT"/{dev,proc,sys,run,tmp,data,lib/drivers,lib/modulos} "$OUT/kernel" "$KERN"
 if ! ls "$KERN"/linux-image-*.deb >/dev/null 2>&1; then
   pkg=$(apt-cache depends "linux-image-virtual:$DEB" | awk '/Depends: linux-image-[0-9u]/{sub(/:.*/,"",$2); print $2; exit}')
-  (cd "$KERN" && apt-get download "$pkg:$DEB" "${pkg/image-unsigned/modules}:$DEB" 2>/dev/null || apt-get download "$pkg:$DEB" "${pkg/linux-image/linux-modules}:$DEB")
+  (cd "$KERN" && apt-get download "$pkg:$DEB" "linux-modules-${pkg#linux-image-}:$DEB")
 fi
 for d in "$KERN"/*.deb; do dpkg-deb -x "$d" "$OUT/kernel"; done
 VER=$(ls "$OUT/kernel/lib/modules"); cp "$OUT"/kernel/boot/vmlinuz-* "$OUT/vmlinuz"; chmod 644 "$OUT/vmlinuz"
