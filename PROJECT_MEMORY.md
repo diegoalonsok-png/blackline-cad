@@ -180,3 +180,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Videos nuevos del portal (Blocks, Plans, ArqAssist) en español e inglés, grabados sobre el programa real con `scripts/portal-films/`.
 - ArqAssist: la barra ya no queda tapada por la barra rápida y los tres modelos ofrecidos son siempre distintos.
 - Colores de capa de la norma aplicados a los DXF de `assets/arq-tipologias/v1` (`research/arq-tipologias/layer-colors.py`); los DWG de esa carpeta conservan los colores anteriores.
+
+## BIM vinculado a la planta y órdenes 3D (22 dic 2026)
+- `cad3d-lab.js`: `bimSyncBase` guarda en cada objeto lo que dio el 2D; `cad3dSyncPlan`/`cad3dSyncRecord` escriben sólo lo que cambió en la planta. `bimLinks` (por archivo y nivel) guarda alturas, capas usadas y claves; va en el .3djson, en el .cadjson y en el historial. Orden BIMSYNC ON/OFF/NOW. No se toca nada si la planta no convierte o si desaparece más del 30 % de los objetos.
+- `cad3d-mesh-tools.js`: geometría pura (superficies, mallas, barrido, vaciado, sol). `CAD3D_PLUS` en `cad3d-lab.js` reúne las órdenes nuevas y `CAD3D_PLUS_ALIASES` sus nombres alternativos.
+- Cobertura medida sobre 284 órdenes 3D habituales: 103 → 212. Sin implementar, y no declararlas: NURBS por vértices de control, edición de subobjetos de malla (crease, split, spin, collapse), recorte y empalme de superficies, varias ventanas gráficas, ACIS, nubes de puntos.
