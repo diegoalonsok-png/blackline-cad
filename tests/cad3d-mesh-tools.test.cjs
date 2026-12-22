@@ -54,3 +54,15 @@ test('las órdenes nuevas están conectadas, sin nombres repetidos con alias, y 
  for(const k of ['HELIX','EDGESURF','MESHSMOOTHMORE','FLATSHOT','GEOGRAPHICLOCATION','ARRAYPATH','BIMSYNC'])assert.ok(doc.includes(k),k);
  assert.doesNotMatch(doc,/AutoCAD|Autodesk|Revit/i);assert.match(html,/cad3d-mesh-tools\.js\?v=[^']+','cad3d-entourage/);
 });
+test('recortes, curvas de nivel, extensión y caras',()=>{
+ const b=prism(sq(2,3),4),top=M.pick(b,'TOP');near(top.area,6);near(M.volume(M.extrudeFace(b,'TOP',1)),30,1e-9);assert.ok(M.closed(M.extrudeFace(b,'RIGHT',.5)));near(M.volume(M.extrudeFace(b,'RIGHT',.5)),30,1e-9);
+ const roof=M.collapse(prism(sq(2,2),1),'TOP');assert.ok(M.closed(roof));assert.throws(()=>M.pick(b,'9'),/1 al 6/);
+ near(M.area(M.clip(M.patch([[0,0,0],[4,0,0],[4,2,0],[0,2,0]]),[1,0,0],1)),6);
+ const c=M.contour(b,[0,0,1],1);assert.equal(c.length,1);assert.ok(c[0].closed);near(M.length(c[0].points,true),10,1e-6);
+ near(M.area(M.extend(M.patch([[0,0,0],[4,0,0],[4,2,0],[0,2,0]]),1)),24,1e-9);
+ const s=M.split([[0,0,0],[10,0,0]],4,6);assert.equal(s.length,2);near(M.length(s[1]),4);near(M.crossings([[0,0,0],[10,0,0]],[[3,-1,0],[3,1,5]])[0],3);near(M.reach([[0,0,0],[2,0,0]],[[5,-1,0],[5,1,0]]),3);assert.throws(()=>M.reach([[0,0,0],[2,0,0]],[[-5,-1,0],[-5,1,0]]));
+});
+test('curvatura: esfera ≈ 1/r², plano 0 y Gauss–Bonnet 4π',()=>{
+ let s=prism([[-1,-1],[1,-1],[1,1],[-1,1]],2).map((v,i)=>i%3===2?v-1:v);for(let i=0;i<4;i++)s=M.refine(s,false);const p=[];for(let i=0;i<s.length;i+=3){const l=Math.hypot(s[i],s[i+1],s[i+2]);p.push(s[i]/l*2,s[i+1]/l*2,s[i+2]/l*2);}
+ const k=M.curvature(p);near(k.total,4*Math.PI,1e-6);near(k.mean,.25,.02);const f=M.curvature(M.refine(M.refine(M.patch([[0,0,0],[4,0,0],[4,2,0],[0,2,0]]),false),false));near(f.max,0,1e-6);
+});
