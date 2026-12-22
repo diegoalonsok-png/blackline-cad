@@ -171,7 +171,7 @@ html[data-theme=light] .portal-header .brand .cad2d-logo-symbol{color:#555}
 
 </style>
 <link rel="stylesheet" href="showcase.css?v=3">
-<script type="module" src="showcase.js?v=2"></script>
+<script type="module" src="showcase.js?v=3"></script>
 <link rel="manifest" href="/manifest.webmanifest"><script defer src="/assets/windows-install.js?v=20261210-store"></script><script defer src="/assets/mac-install.js?v=20261210-mac2"></script><script defer src="/assets/mobile-install.js?v=1" data-app="CAD2D3D"></script></head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="page">
@@ -202,19 +202,19 @@ html[data-theme=light] .portal-header .brand .cad2d-logo-symbol{color:#555}
       <p class="subtitle">Draw in 2D, explore your project in 3D and calculate quantities from the BIM model. All in your browser.</p>
       <div class="actions">
         <a class="pill primary" href="/?mode=workspace">Start drawing <span aria-hidden="true">↗</span></a>
-        <a class="pill" data-edit href="/?mode=3d&amp;example=pabellon"><span data-module-en="Edit the pavilion" data-module-es="Editar el pabellón">Edit the pavilion</span></a>
+        <a class="pill" data-open-house href="/examples/casa-dos-plantas/casa-dos-plantas.3djson" target="_blank" rel="noopener"><span data-module-en="Open the house in 3D" data-module-es="Abrir la casa en 3D">Open the house in 3D</span></a>
       </div>
       <a id="heroDownload" href="#download">Download for free ↓</a>
     </div>
     <figure class="film" data-film="tour">
-        <video muted loop playsinline controls preload="none" width="1008" height="672" poster="media/tour.webp" aria-describedby="tour-info" src="media/tour.mp4"></video>
-        <figcaption id="tour-info" class="sr">Animated views of the Blackline pavilion. The roof lifts to reveal the interior and the model switches to linework.</figcaption>
+        <video muted loop playsinline controls preload="none" width="1008" height="672" poster="media/hero.webp" aria-describedby="tour-info" src="media/hero.mp4"></video>
+        <figcaption id="tour-info" class="sr">A 323 m² two-storey house seen from the street at sunset. The roof and the upper floor lift to reveal the rooms, then the model switches to linework.</figcaption>
         <div class="transport" hidden>
           <button class="toggle" type="button"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="go" d="M5 3l12 7-12 7z"/><path class="hold" d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
-          <button type="button" data-start="0"><span>Pavilion</span></button><button type="button" data-start="4.3"><span>Roof</span></button><button type="button" data-start="7.3"><span>Linework</span></button>
+          <button type="button" data-start="0"><span>House</span></button><button type="button" data-start="5.2"><span>Interior</span></button><button type="button" data-start="11.4"><span>Linework</span></button>
           <button class="expand" type="button"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6M2 12v6h6m4 0h6v-6"/></svg></button>
         </div>
-        <a class="fallback" hidden href="media/tour.mp4">Open video file ↗</a>
+        <a class="fallback" hidden href="media/hero.mp4">Open video file ↗</a>
       </figure>
   </section>
   <nav class="hero-modules" aria-label="CAD2D3D applications"><a class="button outline" href="/" target="_blank" rel="noopener"><span data-module-en="CAD2D3D" data-module-es="CAD2D3D">CAD2D3D</span><span aria-hidden="true">↗</span></a><a class="button outline" href="/?mode=3d" target="_blank" rel="noopener"><span data-module-en="3D BIM" data-module-es="3D BIM">3D BIM</span><span aria-hidden="true">↗</span></a><a class="button outline" href="/blocks/" target="_blank" rel="noopener" data-portal-lang-path="/blocks/"><span data-module-en="Blocks" data-module-es="Bloques">Blocks</span><span aria-hidden="true">↗</span></a><a class="button outline" href="/plans/" target="_blank" rel="noopener" data-portal-lang-path="/plans/"><span data-module-en="Plans" data-module-es="Plantas">Plans</span><span aria-hidden="true">↗</span></a><a class="button outline" href="/convert/" target="_blank" rel="noopener" data-portal-lang-path="/convert/"><span data-module-en="Converter" data-module-es="Conversor">Converter</span><span aria-hidden="true">↗</span></a><a class="button outline" href="/search/" target="_blank" rel="noopener" title="Blackline Search"><span data-module-en="Search" data-module-es="Buscador">Search</span><span aria-hidden="true">↗</span></a><a class="button outline" href="/reality/" target="_blank" rel="noopener"><span data-module-en="Photogrammetry" data-module-es="Fotogrametría">Photogrammetry</span><span aria-hidden="true">↗</span></a></nav>
@@ -462,20 +462,20 @@ pairs.push(...[
   "Abrir editor"
  ],
  [
-  "Pavilion",
-  "Pabellón"
+  "House",
+  "Casa"
  ],
  [
-  "Roof",
-  "Cubierta"
+  "Interior",
+  "Interior"
  ],
  [
   "Linework",
   "Líneas"
  ],
  [
-  "Animated views of the Blackline pavilion. The roof lifts to reveal the interior and the model switches to linework.",
-  "Vistas animadas del pabellón de Blackline. Se levanta la cubierta para mostrar el interior y el modelo pasa a una vista de líneas."
+  "A 323 m² two-storey house seen from the street at sunset. The roof and the upper floor lift to reveal the rooms, then the model switches to linework.",
+  "Casa de 323 m² en dos plantas vista desde la calle al atardecer. Se levantan la cubierta y la planta alta para mostrar los ambientes y el modelo pasa a una vista de líneas."
  ],
  [
   "Open video file ↗",
