@@ -5,10 +5,11 @@
 ## Recorrido de arquitectura
 
 Videos sin audio en H.264 a 24 fps (1008 × 672), con fotogramas de portada WebP.
-Se usaron los ejemplos y los motores de Blackline del commit `92b3ddd`.
+Se usaron los ejemplos y los motores de Blackline (el recorrido del pabellón, del commit `92b3ddd`).
 
 - `tour.mp4` (14 s) muestra los 28 elementos de `assets/pabellon.3djson`. La cubierta y el cielorraso se elevan solo para explicar el modelo.
-- `plan.mp4` (12 s) usa el lector DXF y el dibujo de CAD2D3D sobre `examples/plantas/vivienda-planta-baja.dxf`, con colores de presentación, zoom y cambios de visibilidad de capas.
-- `bim.mp4` (16,92 s) combina la planta y el modelo 3D del mismo archivo `examples/dormitorio-doble-bim/dormitorio-doble.cadjson`. Se ocultan la planilla y la cubierta para ver el interior.
+- `plan.mp4` (21,5 s) dibuja las dos plantas de `examples/plantas/casa-dos-plantas.dxf` (casa de 323 m², escala 1:1, bloques editables) con su misma geometría, capas, rayados y cotas; tiene zooms, cambios de visibilidad de capas y vista en papel.
+- `bim.mp4` (16,6 s) muestra el modelo `examples/casa-dos-plantas/casa-dos-plantas.3djson` exportado a GLB por el motor CAD3D, con materiales e iluminación de presentación. La planta alta y las cubiertas se separan solo para explicar los niveles.
+- `casa-papel.webp`, `casa-3d.webp` y `casa-niveles.webp` son cuadros de esos dos videos.
 
-Son animaciones de presentación. Las vistas 2D se dibujaron con el motor del editor. En 3D se procesaron las mallas de `buildObject` del módulo CAD3D con cámara, iluminación y materiales para el video. No son capturas de pantalla ni mediciones del rendimiento en vivo. El visor interactivo simplifica las carpinterías y usa los registros originales para exportar.
+Son animaciones de presentación. En el pabellón se procesaron las mallas de `buildObject` del módulo CAD3D, y en la casa el GLB que exporta ese mismo motor, con cámara, iluminación y materiales para el video. La planta de la casa abre en el editor 2D con 317 entidades y 70 bloques. No son capturas de pantalla ni mediciones del rendimiento en vivo. El visor interactivo simplifica las carpinterías y usa los registros originales para exportar.
