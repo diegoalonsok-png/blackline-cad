@@ -170,30 +170,3 @@ if (studio.showModal) {
   sharedDesign();
 }
 
-// The hero opens the sample house in the 3D editor with the editor's one-file transfer.
-// Only a random, one-use key crosses the URL; the editor keeps the sample apart from the user's saved model.
-document.querySelectorAll('[data-open-house]').forEach(link => {
-  if (typeof BroadcastChannel !== 'function' || !globalThis.crypto?.randomUUID) return;
-  const source = link.getAttribute('href');
-  link.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const id = crypto.randomUUID();
-    const file = fetch(source).then(r => {
-      if (!r.ok) throw new Error('House missing');
-      return r.blob();
-    });
-    const channel = new BroadcastChannel('blackline-convert-file-v1');
-    const expire = setTimeout(() => channel.close(), 60000);
-    channel.onmessage = async ({data:m}) => {
-      if (m?.type !== 'request' || m.id !== id || typeof m.request !== 'string') return;
-      try {
-        channel.postMessage({type:'file',id,request:m.request,dim:'3d',name:'Blackline-Casa-dos-plantas.3djson',blob:await file});
-      } finally {
-        clearTimeout(expire);
-        channel.close();
-      }
-    };
-    link.href = '/?example=pabellon&convertFile=' + id;
-    setTimeout(() => { link.href = source; }, 0);
-  });
-});
