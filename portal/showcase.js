@@ -169,3 +169,4 @@ if (studio.showModal) {
   window.addEventListener('hashchange',sharedDesign);
   sharedDesign();
 }
+

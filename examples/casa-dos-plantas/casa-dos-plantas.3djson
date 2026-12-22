@@ -1,0 +1,5703 @@
+{
+ "format": "BLACKLINE-CAD3D-1",
+ "units": "m",
+ "name": "Casa de dos plantas",
+ "records": [
+  {
+   "type": "slab",
+   "name": "PB Losa Contrapiso",
+   "x": 7.0,
+   "y": 5.1,
+   "z": -0.12,
+   "w": 14.0,
+   "d": 10.2,
+   "h": 0.12,
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 1,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Deck Galeria",
+   "x": 10.75,
+   "y": 11.5,
+   "z": -0.1,
+   "w": 6.5,
+   "d": 2.6000000000000014,
+   "h": 0.1,
+   "openings": [],
+   "ifcMaterial": "deck",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 2,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Deck Acceso",
+   "x": 6.6,
+   "y": -1.6,
+   "z": -0.1,
+   "w": 1.2999999999999998,
+   "d": 3.2,
+   "h": 0.08,
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 3,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Deck Cochera",
+   "x": 2.1,
+   "y": -1.6,
+   "z": -0.1,
+   "w": 2.8,
+   "d": 3.2,
+   "h": 0.08,
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 4,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroExt PB-S",
+   "x": 7.0,
+   "y": 0.15,
+   "z": 0.0,
+   "w": 13.7,
+   "d": 0.3,
+   "h": 2.8,
+   "rot": 0,
+   "openings": [
+    {
+     "kind": "door",
+     "offset": -0.4,
+     "w": 1.0,
+     "sill": 0.0,
+     "h": 2.2,
+     "name": "Puerta de acceso",
+     "operation": "hinged",
+     "leaves": 1,
+     "hinge": "right",
+     "id": 6
+    },
+    {
+     "kind": "window",
+     "offset": -2.17,
+     "w": 0.6,
+     "sill": 1.6,
+     "h": 0.5,
+     "name": "Ventiluz toilette",
+     "operation": "hinged",
+     "leaves": 1,
+     "id": 7
+    },
+    {
+     "kind": "window",
+     "offset": -4.9,
+     "w": 2.4,
+     "sill": 0.9,
+     "h": 1.4,
+     "name": "Ventana escritorio",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 8
+    },
+    {
+     "kind": "window",
+     "offset": 2.4,
+     "w": 2.4,
+     "sill": 0.45,
+     "h": 1.8,
+     "name": "Ventana estar sur",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 9
+    },
+    {
+     "kind": "window",
+     "offset": 5.3,
+     "w": 1.8,
+     "sill": 0.45,
+     "h": 1.8,
+     "name": "Ventana estar sur este",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 10
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.27
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 5,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroExt PB-N",
+   "x": 7.0,
+   "y": 10.05,
+   "z": 0.0,
+   "w": 13.7,
+   "d": 0.3,
+   "h": 2.8,
+   "rot": 0,
+   "openings": [
+    {
+     "kind": "window",
+     "offset": -1.4,
+     "w": 1.6,
+     "sill": 1.05,
+     "h": 1.1,
+     "name": "Ventana cocina",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 12
+    },
+    {
+     "kind": "window",
+     "offset": 2.8,
+     "w": 3.2,
+     "sill": 0.0,
+     "h": 2.4,
+     "name": "Ventanal comedor",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 13
+    },
+    {
+     "kind": "window",
+     "offset": 5.45,
+     "w": 1.8,
+     "sill": 0.0,
+     "h": 2.4,
+     "name": "Ventanal estar",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 14
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.27
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 11,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroExt PB-O",
+   "x": 0.15,
+   "y": 5.1000000000000005,
+   "z": 0.0,
+   "w": 9.9,
+   "d": 0.3,
+   "h": 2.8,
+   "rot": 90,
+   "openings": [
+    {
+     "kind": "door",
+     "offset": 1.8,
+     "w": 0.9,
+     "sill": 0.0,
+     "h": 2.1,
+     "name": "Puerta cochera-lavadero",
+     "operation": "hinged",
+     "leaves": 1,
+     "hinge": "left",
+     "id": 16
+    },
+    {
+     "kind": "window",
+     "offset": 3.8,
+     "w": 0.6,
+     "sill": 1.6,
+     "h": 0.5,
+     "name": "Ventiluz despensa",
+     "operation": "hinged",
+     "leaves": 1,
+     "id": 17
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.27
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 15,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroExt PB-E",
+   "x": 13.85,
+   "y": 5.1000000000000005,
+   "z": 0.0,
+   "w": 9.9,
+   "d": 0.3,
+   "h": 2.8,
+   "rot": 90,
+   "openings": [
+    {
+     "kind": "window",
+     "offset": -3.2,
+     "w": 1.6,
+     "sill": 0.9,
+     "h": 1.3,
+     "name": "Ventana estar este",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 19
+    },
+    {
+     "kind": "opening",
+     "offset": 1.9,
+     "w": 2.6,
+     "sill": 0.0,
+     "h": 2.4,
+     "name": "Vano estar-quincho",
+     "id": 20
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.27
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 18,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroInt PB-W1",
+   "x": 4.0,
+   "y": 5.1000000000000005,
+   "z": 0.0,
+   "w": 9.9,
+   "d": 0.2,
+   "h": 2.8,
+   "rot": 90,
+   "openings": [
+    {
+     "kind": "door",
+     "offset": -0.4,
+     "w": 0.8,
+     "sill": 0.0,
+     "h": 2.1,
+     "name": "Puerta escritorio-hall",
+     "operation": "hinged",
+     "leaves": 1,
+     "hinge": "right",
+     "id": 22
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.17
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 21,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroInt PB-W2",
+   "x": 2.075,
+   "y": 5.925,
+   "z": 0.0,
+   "w": 3.85,
+   "d": 0.15,
+   "h": 2.8,
+   "rot": 0,
+   "openings": [],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.12
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 23,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroInt PB-W3",
+   "x": 2.075,
+   "y": 7.875,
+   "z": 0.0,
+   "w": 3.85,
+   "d": 0.15,
+   "h": 2.8,
+   "rot": 0,
+   "openings": [
+    {
+     "kind": "door",
+     "offset": -0.075,
+     "w": 0.75,
+     "sill": 0.0,
+     "h": 2.1,
+     "name": "Puerta despensa",
+     "operation": "hinged",
+     "leaves": 1,
+     "hinge": "left",
+     "id": 25
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.12
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 24,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroInt PB-W4",
+   "x": 5.7875,
+   "y": 5.375,
+   "z": 0.0,
+   "w": 3.575,
+   "d": 0.15,
+   "h": 2.8,
+   "rot": 0,
+   "openings": [
+    {
+     "kind": "door",
+     "offset": -0.9875,
+     "w": 0.9,
+     "sill": 0.0,
+     "h": 2.1,
+     "name": "Puerta hall-cocina",
+     "operation": "hinged",
+     "leaves": 1,
+     "hinge": "left",
+     "id": 27
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.12
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 26,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroInt PB-W5",
+   "x": 7.575,
+   "y": 5.1000000000000005,
+   "z": 0.0,
+   "w": 9.9,
+   "d": 0.15,
+   "h": 2.8,
+   "rot": 90,
+   "openings": [
+    {
+     "kind": "opening",
+     "offset": 2.5,
+     "w": 2.6,
+     "sill": 0.0,
+     "h": 2.4,
+     "name": "Vano cocina-comedor",
+     "id": 29
+    },
+    {
+     "kind": "opening",
+     "offset": -3.9,
+     "w": 1.3,
+     "sill": 0.0,
+     "h": 2.4,
+     "name": "Vano acceso-estar",
+     "id": 30
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.12
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 28,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroInt PB-W6",
+   "x": 4.8125,
+   "y": 2.175,
+   "z": 0.0,
+   "w": 1.625,
+   "d": 0.15,
+   "h": 2.8,
+   "rot": 0,
+   "openings": [],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.12
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 31,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroInt PB-W7",
+   "x": 5.625,
+   "y": 1.1624999999999999,
+   "z": 0.0,
+   "w": 2.025,
+   "d": 0.15,
+   "h": 2.8,
+   "rot": 90,
+   "openings": [
+    {
+     "kind": "door",
+     "offset": 0.3875,
+     "w": 0.7,
+     "sill": 0.0,
+     "h": 2.1,
+     "name": "Puerta toilette",
+     "operation": "hinged",
+     "leaves": 1,
+     "hinge": "left",
+     "id": 33
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.12
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 32,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroExt PB-GS",
+   "x": -3.0,
+   "y": 0.15,
+   "z": 0.0,
+   "w": 6.300000000000001,
+   "d": 0.3,
+   "h": 2.8,
+   "rot": 0,
+   "openings": [
+    {
+     "kind": "door",
+     "offset": 0.0,
+     "w": 5.2,
+     "sill": 0.0,
+     "h": 2.3,
+     "name": "Portón de cochera doble",
+     "operation": "fixed",
+     "leaves": 1,
+     "styleId": "slat-garage",
+     "id": 35
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.27
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 34,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroExt PB-GO",
+   "x": -6.15,
+   "y": 4.05,
+   "z": 0.0,
+   "w": 7.8,
+   "d": 0.3,
+   "h": 2.8,
+   "rot": 90,
+   "openings": [
+    {
+     "kind": "window",
+     "offset": -0.05,
+     "w": 1.2,
+     "sill": 1.7,
+     "h": 0.5,
+     "name": "Ventiluz cochera",
+     "operation": "hinged",
+     "leaves": 1,
+     "id": 37
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.27
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 36,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroExt PB-GN",
+   "x": -3.0,
+   "y": 7.95,
+   "z": 0.0,
+   "w": 6.300000000000001,
+   "d": 0.3,
+   "h": 2.8,
+   "rot": 0,
+   "openings": [],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.27
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 38,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroExt PB-QS",
+   "x": 17.85,
+   "y": 3.75,
+   "z": 0.0,
+   "w": 8.000000000000002,
+   "d": 0.3,
+   "h": 2.8,
+   "rot": 0,
+   "openings": [
+    {
+     "kind": "window",
+     "offset": 0.05,
+     "w": 2.4,
+     "sill": 0.9,
+     "h": 1.4,
+     "name": "Ventana quincho sur",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 40
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.27
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 39,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroExt PB-QE",
+   "x": 21.85,
+   "y": 6.9,
+   "z": 0.0,
+   "w": 6.300000000000001,
+   "d": 0.3,
+   "h": 2.8,
+   "rot": 90,
+   "openings": [
+    {
+     "kind": "door",
+     "offset": 1.7,
+     "w": 0.9,
+     "sill": 0.0,
+     "h": 2.1,
+     "name": "Puerta quincho-jardín",
+     "operation": "hinged",
+     "leaves": 1,
+     "hinge": "right",
+     "id": 42
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.27
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 41,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PB MuroExt PB-QN",
+   "x": 17.85,
+   "y": 10.05,
+   "z": 0.0,
+   "w": 8.000000000000002,
+   "d": 0.3,
+   "h": 2.8,
+   "rot": 0,
+   "openings": [
+    {
+     "kind": "window",
+     "offset": 0.05,
+     "w": 4.0,
+     "sill": 0.0,
+     "h": 2.4,
+     "name": "Ventanal quincho",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 44
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.27
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 43,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PA MuroExt PA-S",
+   "x": 7.0,
+   "y": 0.15,
+   "z": 3.0,
+   "w": 13.7,
+   "d": 0.3,
+   "h": 2.7,
+   "rot": 0,
+   "openings": [
+    {
+     "kind": "window",
+     "offset": -4.95,
+     "w": 1.8,
+     "sill": 0.9,
+     "h": 1.4,
+     "name": "Ventana dormitorio 2",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 46
+    },
+    {
+     "kind": "window",
+     "offset": -1.2,
+     "w": 2.4,
+     "sill": 0.9,
+     "h": 1.4,
+     "name": "Ventana hall alto",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 47
+    },
+    {
+     "kind": "window",
+     "offset": 2.6,
+     "w": 2.4,
+     "sill": 0.9,
+     "h": 1.4,
+     "name": "Ventana suite",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 48
+    }
+   ],
+   "ifcMaterial": "wood-walnut",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.27
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 45,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PA MuroExt PA-N",
+   "x": 7.0,
+   "y": 10.05,
+   "z": 3.0,
+   "w": 13.7,
+   "d": 0.3,
+   "h": 2.7,
+   "rot": 0,
+   "openings": [
+    {
+     "kind": "window",
+     "offset": -4.95,
+     "w": 1.8,
+     "sill": 0.9,
+     "h": 1.4,
+     "name": "Ventana dormitorio 3",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 50
+    },
+    {
+     "kind": "window",
+     "offset": -0.8,
+     "w": 1.0,
+     "sill": 1.4,
+     "h": 0.8,
+     "name": "Ventana baño 2",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 51
+    },
+    {
+     "kind": "window",
+     "offset": 3.7,
+     "w": 3.0,
+     "sill": 0.0,
+     "h": 2.3,
+     "name": "Ventanal estudio",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 52
+    }
+   ],
+   "ifcMaterial": "wood-walnut",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.27
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 49,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PA MuroExt PA-O",
+   "x": 0.15,
+   "y": 5.1000000000000005,
+   "z": 3.0,
+   "w": 9.9,
+   "d": 0.3,
+   "h": 2.7,
+   "rot": 90,
+   "openings": [
+    {
+     "kind": "window",
+     "offset": -3.5,
+     "w": 1.2,
+     "sill": 0.9,
+     "h": 1.4,
+     "name": "Ventana dormitorio 2 oeste",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 54
+    },
+    {
+     "kind": "window",
+     "offset": 2.5,
+     "w": 1.2,
+     "sill": 0.9,
+     "h": 1.4,
+     "name": "Ventana dormitorio 3 oeste",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 55
+    }
+   ],
+   "ifcMaterial": "wood-walnut",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.27
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 53,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PA MuroExt PA-E",
+   "x": 13.85,
+   "y": 5.1000000000000005,
+   "z": 3.0,
+   "w": 9.9,
+   "d": 0.3,
+   "h": 2.7,
+   "rot": 90,
+   "openings": [
+    {
+     "kind": "window",
+     "offset": 3.1,
+     "w": 1.2,
+     "sill": 0.9,
+     "h": 1.4,
+     "name": "Ventana estudio este",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 57
+    },
+    {
+     "kind": "window",
+     "offset": -3.6,
+     "w": 0.6,
+     "sill": 1.6,
+     "h": 0.5,
+     "name": "Ventiluz baño suite",
+     "operation": "hinged",
+     "leaves": 1,
+     "id": 58
+    },
+    {
+     "kind": "window",
+     "offset": 0.775,
+     "w": 0.8,
+     "sill": 1.0,
+     "h": 1.2,
+     "name": "Ventana pasillo",
+     "operation": "sliding",
+     "leaves": 2,
+     "id": 59
+    }
+   ],
+   "ifcMaterial": "wood-walnut",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.27
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 56,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PA MuroInt PA-W1",
+   "x": 4.0,
+   "y": 5.1000000000000005,
+   "z": 3.0,
+   "w": 9.9,
+   "d": 0.2,
+   "h": 2.7,
+   "rot": 90,
+   "openings": [
+    {
+     "kind": "door",
+     "offset": -1.4,
+     "w": 0.8,
+     "sill": 0.0,
+     "h": 2.1,
+     "name": "Puerta dormitorio 2",
+     "operation": "hinged",
+     "leaves": 1,
+     "hinge": "left",
+     "id": 61
+    },
+    {
+     "kind": "door",
+     "offset": 0.8,
+     "w": 0.8,
+     "sill": 0.0,
+     "h": 2.1,
+     "name": "Puerta dormitorio 3",
+     "operation": "hinged",
+     "leaves": 1,
+     "hinge": "right",
+     "id": 62
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.17
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 60,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PA MuroInt PA-W8",
+   "x": 2.075,
+   "y": 4.925,
+   "z": 3.0,
+   "w": 3.85,
+   "d": 0.15,
+   "h": 2.7,
+   "rot": 0,
+   "openings": [],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.12
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 63,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PA MuroInt PA-W5",
+   "x": 7.575,
+   "y": 2.6875,
+   "z": 3.0,
+   "w": 5.074999999999999,
+   "d": 0.15,
+   "h": 2.7,
+   "rot": 90,
+   "openings": [],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.12
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 64,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PA MuroInt PA-W9",
+   "x": 10.7125,
+   "y": 5.225,
+   "z": 3.0,
+   "w": 6.2749999999999995,
+   "d": 0.15,
+   "h": 2.7,
+   "rot": 0,
+   "openings": [
+    {
+     "kind": "door",
+     "offset": -2.4125,
+     "w": 0.85,
+     "sill": 0.0,
+     "h": 2.1,
+     "name": "Puerta suite",
+     "operation": "hinged",
+     "leaves": 1,
+     "hinge": "left",
+     "id": 66
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.12
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 65,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PA MuroInt PA-W10",
+   "x": 8.925,
+   "y": 6.525,
+   "z": 3.0,
+   "w": 9.85,
+   "d": 0.15,
+   "h": 2.7,
+   "rot": 0,
+   "openings": [
+    {
+     "kind": "door",
+     "offset": -3.975,
+     "w": 0.75,
+     "sill": 0.0,
+     "h": 2.1,
+     "name": "Puerta baño 2",
+     "operation": "hinged",
+     "leaves": 1,
+     "hinge": "left",
+     "id": 68
+    },
+    {
+     "kind": "door",
+     "offset": -0.525,
+     "w": 0.85,
+     "sill": 0.0,
+     "h": 2.1,
+     "name": "Puerta estudio",
+     "operation": "hinged",
+     "leaves": 1,
+     "hinge": "left",
+     "id": 69
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.12
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 67,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PA MuroInt PA-W11",
+   "x": 7.575,
+   "y": 8.287500000000001,
+   "z": 3.0,
+   "w": 3.5250000000000004,
+   "d": 0.15,
+   "h": 2.7,
+   "rot": 90,
+   "openings": [],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.12
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 70,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PA MuroInt PA-W12",
+   "x": 11.625,
+   "y": 2.6875,
+   "z": 3.0,
+   "w": 5.074999999999999,
+   "d": 0.15,
+   "h": 2.7,
+   "rot": 90,
+   "openings": [
+    {
+     "kind": "opening",
+     "offset": 1.3125,
+     "w": 0.8,
+     "sill": 0.0,
+     "h": 2.1,
+     "name": "Paso a vestidor",
+     "id": 72
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.12
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 71,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "PA MuroInt PA-W13",
+   "x": 12.7375,
+   "y": 2.775,
+   "z": 3.0,
+   "w": 2.2249999999999996,
+   "d": 0.15,
+   "h": 2.7,
+   "rot": 0,
+   "openings": [
+    {
+     "kind": "door",
+     "offset": -0.5375,
+     "w": 0.75,
+     "sill": 0.0,
+     "h": 2.1,
+     "name": "Puerta baño suite",
+     "operation": "hinged",
+     "leaves": 1,
+     "hinge": "left",
+     "id": 74
+    }
+   ],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "bimWallLayers": [
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    },
+    {
+     "material": "Masonry",
+     "thickness": 0.12
+    },
+    {
+     "material": "Plaster",
+     "thickness": 0.015
+    }
+   ],
+   "id": 73,
+   "layerId": "0"
+  },
+  {
+   "type": "slab",
+   "name": "PA Losa Entrepiso a",
+   "x": 7.0,
+   "y": 1.125,
+   "z": 2.8,
+   "w": 14.0,
+   "d": 2.25,
+   "h": 0.2,
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 75,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PA Losa Entrepiso b",
+   "x": 7.0,
+   "y": 7.754999999999999,
+   "z": 2.8,
+   "w": 14.0,
+   "d": 4.89,
+   "h": 0.2,
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 76,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PA Losa Entrepiso c",
+   "x": 2.7,
+   "y": 3.78,
+   "z": 2.8,
+   "w": 5.4,
+   "d": 3.0599999999999996,
+   "h": 0.2,
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 77,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PA Losa Entrepiso d",
+   "x": 10.75,
+   "y": 3.78,
+   "z": 2.8,
+   "w": 6.5,
+   "d": 3.0599999999999996,
+   "h": 0.2,
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 78,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Losa Galeria",
+   "x": 14.75,
+   "y": 11.55,
+   "z": 2.8,
+   "w": 14.700000000000001,
+   "d": 2.700000000000001,
+   "h": 0.2,
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 79,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Cubierta Cochera",
+   "x": -3.2,
+   "y": 4.05,
+   "z": 2.8,
+   "w": 6.4,
+   "d": 8.299999999999999,
+   "h": 0.2,
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "slabKind": "roof",
+   "id": 80,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Cubierta Quincho",
+   "x": 18.05,
+   "y": 6.85,
+   "z": 2.8,
+   "w": 8.100000000000001,
+   "d": 6.699999999999999,
+   "h": 0.2,
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "slabKind": "roof",
+   "id": 81,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Contrapiso Cochera",
+   "x": -3.15,
+   "y": 4.05,
+   "z": -0.12,
+   "w": 6.3,
+   "d": 8.1,
+   "h": 0.12,
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 82,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Contrapiso Quincho",
+   "x": 18.0,
+   "y": 6.8999999999999995,
+   "z": -0.12,
+   "w": 8.0,
+   "d": 6.6,
+   "h": 0.12,
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 83,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Pileta Agua",
+   "x": 18.6,
+   "y": 16.0,
+   "z": -0.1,
+   "w": 8.000000000000002,
+   "d": 4.0,
+   "h": 0.06,
+   "openings": [],
+   "ifcMaterial": "water",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 84,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Pileta Borde S",
+   "x": 18.6,
+   "y": 13.85,
+   "z": -0.06,
+   "w": 8.599999999999998,
+   "d": 0.3000000000000007,
+   "h": 0.06,
+   "openings": [],
+   "ifcMaterial": "stone",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 85,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Pileta Borde N",
+   "x": 18.6,
+   "y": 18.15,
+   "z": -0.06,
+   "w": 8.599999999999998,
+   "d": 0.3000000000000007,
+   "h": 0.06,
+   "openings": [],
+   "ifcMaterial": "stone",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 86,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Pileta Borde O",
+   "x": 14.45,
+   "y": 16.0,
+   "z": -0.06,
+   "w": 0.29999999999999893,
+   "d": 4.0,
+   "h": 0.06,
+   "openings": [],
+   "ifcMaterial": "stone",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 87,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Pileta Borde E",
+   "x": 22.75,
+   "y": 16.0,
+   "z": -0.06,
+   "w": 0.29999999999999716,
+   "d": 4.0,
+   "h": 0.06,
+   "openings": [],
+   "ifcMaterial": "stone",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 88,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Solarium S",
+   "x": 17.9,
+   "y": 13.25,
+   "z": -0.1,
+   "w": 12.999999999999998,
+   "d": 0.8999999999999986,
+   "h": 0.08,
+   "openings": [],
+   "ifcMaterial": "deck",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 89,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Solarium N",
+   "x": 17.9,
+   "y": 18.65,
+   "z": -0.1,
+   "w": 12.999999999999998,
+   "d": 0.6999999999999993,
+   "h": 0.08,
+   "openings": [],
+   "ifcMaterial": "deck",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 90,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Solarium O",
+   "x": 12.850000000000001,
+   "y": 16.0,
+   "z": -0.1,
+   "w": 2.9000000000000004,
+   "d": 4.600000000000001,
+   "h": 0.08,
+   "openings": [],
+   "ifcMaterial": "deck",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 91,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "PB Solarium E",
+   "x": 23.65,
+   "y": 16.0,
+   "z": -0.1,
+   "w": 1.5,
+   "d": 4.600000000000001,
+   "h": 0.08,
+   "openings": [],
+   "ifcMaterial": "deck",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 92,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "slab",
+   "name": "TE Cubierta Losa",
+   "x": 7.0,
+   "y": 5.1000000000000005,
+   "z": 5.7,
+   "w": 14.2,
+   "d": 10.4,
+   "h": 0.22,
+   "openings": [],
+   "ifcMaterial": "concrete",
+   "bimLevel": {
+    "name": "Cubierta",
+    "elevation": 5.7
+   },
+   "slabKind": "roof",
+   "id": 93,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "wall",
+   "name": "TE Pretil S",
+   "x": 7.0,
+   "y": 0.0,
+   "z": 5.92,
+   "w": 14.399999999999999,
+   "d": 0.2,
+   "h": 0.45,
+   "rot": 0,
+   "openings": [],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Cubierta",
+    "elevation": 5.7
+   },
+   "id": 94,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "TE Pretil N",
+   "x": 7.0,
+   "y": 10.2,
+   "z": 5.92,
+   "w": 14.399999999999999,
+   "d": 0.2,
+   "h": 0.45,
+   "rot": 0,
+   "openings": [],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Cubierta",
+    "elevation": 5.7
+   },
+   "id": 95,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "TE Pretil O",
+   "x": 0.0,
+   "y": 5.1,
+   "z": 5.92,
+   "w": 10.399999999999999,
+   "d": 0.2,
+   "h": 0.45,
+   "rot": 90,
+   "openings": [],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Cubierta",
+    "elevation": 5.7
+   },
+   "id": 96,
+   "layerId": "0"
+  },
+  {
+   "type": "wall",
+   "name": "TE Pretil E",
+   "x": 14.2,
+   "y": 5.1,
+   "z": 5.92,
+   "w": 10.399999999999999,
+   "d": 0.2,
+   "h": 0.45,
+   "rot": 90,
+   "openings": [],
+   "ifcMaterial": "plaster",
+   "bimLevel": {
+    "name": "Cubierta",
+    "elevation": 5.7
+   },
+   "id": 97,
+   "layerId": "0"
+  },
+  {
+   "type": "box",
+   "bimClass": "Column",
+   "name": "PB Columna galeria 1",
+   "x": 7.65,
+   "y": 12.65,
+   "z": 0.0,
+   "w": 0.2,
+   "d": 0.2,
+   "h": 2.8,
+   "ifcMaterial": "steel",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 98,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "box",
+   "bimClass": "Column",
+   "name": "PB Columna galeria 2",
+   "x": 14.75,
+   "y": 12.65,
+   "z": 0.0,
+   "w": 0.2,
+   "d": 0.2,
+   "h": 2.8,
+   "ifcMaterial": "steel",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 99,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "box",
+   "bimClass": "Column",
+   "name": "PB Columna galeria 3",
+   "x": 21.85,
+   "y": 12.65,
+   "z": 0.0,
+   "w": 0.2,
+   "d": 0.2,
+   "h": 2.8,
+   "ifcMaterial": "steel",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 100,
+   "layerId": "0",
+   "rot": 0
+  },
+  {
+   "type": "stair",
+   "name": "PB Escalera U",
+   "x": 6.975,
+   "y": 4.365,
+   "z": 0.0,
+   "w": 4.2299999999999995,
+   "d": 1.0,
+   "h": 3.0,
+   "rot": 90,
+   "stepCount": 18,
+   "stairLayout": "u",
+   "landingDepth": 0.94,
+   "stairGap": 0.1,
+   "rails": "both",
+   "railStyle": "metal",
+   "styleId": "stair-wood",
+   "construction": "solid",
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 101,
+   "layerId": "0"
+  },
+  {
+   "type": "railing",
+   "name": "PA Baranda vacio oeste",
+   "x": 5.38,
+   "y": 3.795,
+   "z": 3.0,
+   "w": 3.0500000000000003,
+   "d": 0.05,
+   "h": 1.0,
+   "rot": 90,
+   "railStyle": "metal",
+   "postSpacing": 1.2,
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 102,
+   "layerId": "0"
+  },
+  {
+   "type": "railing",
+   "name": "PA Baranda vacio norte",
+   "x": 6.4399999999999995,
+   "y": 5.32,
+   "z": 3.0,
+   "w": 2.12,
+   "d": 0.05,
+   "h": 1.0,
+   "rot": 0,
+   "railStyle": "metal",
+   "postSpacing": 1.2,
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 103,
+   "layerId": "0"
+  },
+  {
+   "type": "railing",
+   "name": "PA Baranda vacio sur",
+   "x": 6.95,
+   "y": 2.23,
+   "z": 3.0,
+   "w": 1.0999999999999996,
+   "d": 0.05,
+   "h": 1.0,
+   "rot": 0,
+   "railStyle": "metal",
+   "postSpacing": 1.2,
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 104,
+   "layerId": "0"
+  },
+  {
+   "type": "railing",
+   "name": "PA Baranda balcon N",
+   "x": 10.75,
+   "y": 12.7,
+   "z": 3.0,
+   "w": 6.260000000000001,
+   "d": 0.05,
+   "h": 1.0,
+   "rot": 0,
+   "railStyle": "glass",
+   "postSpacing": 1.2,
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 105,
+   "layerId": "0"
+  },
+  {
+   "type": "railing",
+   "name": "PA Baranda balcon O",
+   "x": 7.62,
+   "y": 11.475,
+   "z": 3.0,
+   "w": 2.4499999999999993,
+   "d": 0.05,
+   "h": 1.0,
+   "rot": 90,
+   "railStyle": "glass",
+   "postSpacing": 1.2,
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 106,
+   "layerId": "0"
+  },
+  {
+   "type": "railing",
+   "name": "PA Baranda balcon E",
+   "x": 13.88,
+   "y": 11.475,
+   "z": 3.0,
+   "w": 2.4499999999999993,
+   "d": 0.05,
+   "h": 1.0,
+   "rot": 90,
+   "railStyle": "glass",
+   "postSpacing": 1.2,
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 107,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Auto auto",
+   "blockId": "cloud-auto",
+   "x": -4.5,
+   "y": 3.4,
+   "z": 0.0,
+   "w": 1.852,
+   "d": 4.602,
+   "h": 1.422,
+   "rot": 180,
+   "detailSpec": {
+    "version": 2,
+    "name": "auto",
+    "w": 1.852,
+    "d": 4.602,
+    "h": 1.422,
+    "parts": [
+     [
+      0,
+      0,
+      0.18,
+      1.85,
+      4.6,
+      0.62,
+      6056824,
+      0.025
+     ],
+     [
+      0,
+      -0.25,
+      0.8,
+      1.65,
+      2.3,
+      0.62,
+      3884112,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 108,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Auto auto",
+   "blockId": "cloud-auto",
+   "x": -1.55,
+   "y": 3.4,
+   "z": 0.0,
+   "w": 1.852,
+   "d": 4.602,
+   "h": 1.422,
+   "rot": 180,
+   "detailSpec": {
+    "version": 2,
+    "name": "auto",
+    "w": 1.852,
+    "d": 4.602,
+    "h": 1.422,
+    "parts": [
+     [
+      0,
+      0,
+      0.18,
+      1.85,
+      4.6,
+      0.62,
+      6056824,
+      0.025
+     ],
+     [
+      0,
+      -0.25,
+      0.8,
+      1.65,
+      2.3,
+      0.62,
+      3884112,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 109,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble estante 2,40",
+   "blockId": "cloud-estante-2-40",
+   "x": -3.0,
+   "y": 7.62,
+   "z": 0.0,
+   "w": 2.402,
+   "d": 0.352,
+   "h": 2.002,
+   "rot": 180,
+   "detailSpec": {
+    "version": 2,
+    "name": "estante 2,40",
+    "w": 2.402,
+    "d": 0.352,
+    "h": 2.002,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      2.4,
+      0.35,
+      2.0,
+      11569763,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 110,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble escritorio doble",
+   "blockId": "cloud-escritorio-doble",
+   "x": 2.1,
+   "y": 2.0,
+   "z": 0.0,
+   "w": 1.802,
+   "d": 1.652,
+   "h": 0.752,
+   "rot": 180,
+   "detailSpec": {
+    "version": 2,
+    "name": "escritorio doble",
+    "w": 1.802,
+    "d": 1.652,
+    "h": 0.752,
+    "parts": [
+     [
+      0,
+      0,
+      0.72,
+      1.8,
+      0.8,
+      0.03,
+      11569763,
+      0.009
+     ],
+     [
+      -0.86,
+      0,
+      0,
+      0.05,
+      0.7,
+      0.72,
+      4869973,
+      0.015
+     ],
+     [
+      0.86,
+      0,
+      0,
+      0.05,
+      0.7,
+      0.72,
+      4869973,
+      0.015
+     ],
+     [
+      0,
+      -0.6,
+      0,
+      0.45,
+      0.45,
+      0.48,
+      4869973,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 111,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble biblioteca",
+   "blockId": "cloud-biblioteca",
+   "x": 0.48,
+   "y": 3.1,
+   "z": 0.0,
+   "w": 3.202,
+   "d": 0.352,
+   "h": 2.202,
+   "rot": -90,
+   "detailSpec": {
+    "version": 2,
+    "name": "biblioteca",
+    "w": 3.202,
+    "d": 0.352,
+    "h": 2.202,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      3.2,
+      0.35,
+      2.2,
+      11569763,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 112,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble sillón",
+   "blockId": "cloud-sillon",
+   "x": 2.8,
+   "y": 4.4,
+   "z": 0.0,
+   "w": 0.862,
+   "d": 0.862,
+   "h": 0.782,
+   "rot": 160,
+   "detailSpec": {
+    "version": 2,
+    "name": "sillón",
+    "w": 0.862,
+    "d": 0.862,
+    "h": 0.782,
+    "parts": [
+     [
+      0,
+      0,
+      0.08,
+      0.86,
+      0.86,
+      0.36,
+      12033406,
+      0.025
+     ],
+     [
+      0,
+      0.32,
+      0.44,
+      0.86,
+      0.2,
+      0.34,
+      12033406,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 113,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Cocina parrilla",
+   "blockId": "cloud-parrilla",
+   "x": 21.3,
+   "y": 6.9,
+   "z": 0.0,
+   "w": 1.602,
+   "d": 0.802,
+   "h": 3.602,
+   "rot": -90,
+   "detailSpec": {
+    "version": 2,
+    "name": "parrilla",
+    "w": 1.602,
+    "d": 0.802,
+    "h": 3.602,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      1.6,
+      0.7,
+      0.85,
+      10770238,
+      0.025
+     ],
+     [
+      0,
+      0.05,
+      0.85,
+      1.5,
+      0.55,
+      0.05,
+      2829099,
+      0.015
+     ],
+     [
+      0,
+      0.1,
+      1.8,
+      1.6,
+      0.6,
+      0.6,
+      10770238,
+      0.025
+     ],
+     [
+      0,
+      0.15,
+      2.4,
+      0.6,
+      0.4,
+      1.2,
+      10770238,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 114,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Cocina mesada 1,60",
+   "blockId": "cloud-mesada-1-60",
+   "x": 21.4,
+   "y": 4.85,
+   "z": 0.0,
+   "w": 1.602,
+   "d": 0.602,
+   "h": 0.922,
+   "rot": -90,
+   "detailSpec": {
+    "version": 2,
+    "name": "mesada 1,60",
+    "w": 1.602,
+    "d": 0.602,
+    "h": 0.922,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      1.6,
+      0.58,
+      0.88,
+      3093560,
+      0.025
+     ],
+     [
+      0,
+      0,
+      0.88,
+      1.6,
+      0.6,
+      0.04,
+      16053489,
+      0.012
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 115,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble mesa quincho",
+   "blockId": "cloud-mesa-quincho",
+   "x": 17.1,
+   "y": 6.9,
+   "z": 0.0,
+   "w": 3.882,
+   "d": 1.742,
+   "h": 0.762,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "mesa quincho",
+    "w": 3.882,
+    "d": 1.742,
+    "h": 0.762,
+    "parts": [
+     [
+      0,
+      0,
+      0.72,
+      3.0,
+      1.05,
+      0.04,
+      11569763,
+      0.012
+     ],
+     [
+      -1.3,
+      0,
+      0,
+      0.08,
+      0.85,
+      0.72,
+      4869973,
+      0.024
+     ],
+     [
+      1.3,
+      0,
+      0,
+      0.08,
+      0.85,
+      0.72,
+      4869973,
+      0.024
+     ],
+     [
+      -1.12,
+      -0.65,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      -1.12,
+      0.65,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      -0.37,
+      -0.65,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      -0.37,
+      0.65,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      0.37,
+      -0.65,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      0.37,
+      0.65,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      1.12,
+      -0.65,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      1.12,
+      0.65,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      -1.72,
+      0,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      1.72,
+      0,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 116,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble sofá 3",
+   "blockId": "cloud-sofa-3",
+   "x": 15.0,
+   "y": 4.55,
+   "z": 0.0,
+   "w": 2.302,
+   "d": 0.922,
+   "h": 0.802,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "sofá 3",
+    "w": 2.302,
+    "d": 0.922,
+    "h": 0.802,
+    "parts": [
+     [
+      0,
+      0,
+      0.08,
+      2.3,
+      0.92,
+      0.36,
+      9276036,
+      0.025
+     ],
+     [
+      0,
+      0.34,
+      0.44,
+      1.94,
+      0.22,
+      0.36,
+      9276036,
+      0.025
+     ],
+     [
+      -1.0599999999999998,
+      0,
+      0.44,
+      0.18,
+      0.92,
+      0.18,
+      9276036,
+      0.025
+     ],
+     [
+      1.0599999999999998,
+      0,
+      0.44,
+      0.18,
+      0.92,
+      0.18,
+      9276036,
+      0.025
+     ],
+     [
+      0,
+      -0.08,
+      0.44,
+      1.9,
+      0.68,
+      0.1,
+      10262673,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 117,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble reposera",
+   "blockId": "cloud-reposera",
+   "x": 12.5,
+   "y": 15.9,
+   "z": 0.0,
+   "w": 0.702,
+   "d": 1.902,
+   "h": 0.502,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "reposera",
+    "w": 0.702,
+    "d": 1.902,
+    "h": 0.502,
+    "parts": [
+     [
+      0,
+      0,
+      0.18,
+      0.7,
+      1.9,
+      0.1,
+      16053489,
+      0.025
+     ],
+     [
+      0,
+      0.62,
+      0.28,
+      0.7,
+      0.55,
+      0.22,
+      16053489,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 118,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble reposera",
+   "blockId": "cloud-reposera",
+   "x": 13.4,
+   "y": 15.9,
+   "z": 0.0,
+   "w": 0.702,
+   "d": 1.902,
+   "h": 0.502,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "reposera",
+    "w": 0.702,
+    "d": 1.902,
+    "h": 0.502,
+    "parts": [
+     [
+      0,
+      0,
+      0.18,
+      0.7,
+      1.9,
+      0.1,
+      16053489,
+      0.025
+     ],
+     [
+      0,
+      0.62,
+      0.28,
+      0.7,
+      0.55,
+      0.22,
+      16053489,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 119,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Sanitario lavarropas",
+   "blockId": "cloud-lavarropas",
+   "x": 0.65,
+   "y": 6.4,
+   "z": 0.0,
+   "w": 0.602,
+   "d": 0.602,
+   "h": 0.852,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "lavarropas",
+    "w": 0.602,
+    "d": 0.602,
+    "h": 0.852,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      0.6,
+      0.6,
+      0.85,
+      16053489,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 120,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Sanitario pileta lavadero",
+   "blockId": "cloud-pileta-lavadero",
+   "x": 0.62,
+   "y": 7.25,
+   "z": 0.0,
+   "w": 0.602,
+   "d": 0.502,
+   "h": 0.902,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "pileta lavadero",
+    "w": 0.602,
+    "d": 0.502,
+    "h": 0.902,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      0.6,
+      0.5,
+      0.9,
+      16053489,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 121,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble estante 2,40",
+   "blockId": "cloud-estante-2-40",
+   "x": 2.1,
+   "y": 9.7,
+   "z": 0.0,
+   "w": 2.402,
+   "d": 0.352,
+   "h": 2.002,
+   "rot": 180,
+   "detailSpec": {
+    "version": 2,
+    "name": "estante 2,40",
+    "w": 2.402,
+    "d": 0.352,
+    "h": 2.002,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      2.4,
+      0.35,
+      2.0,
+      11569763,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 122,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble estante 1,60",
+   "blockId": "cloud-estante-1-60",
+   "x": 3.7,
+   "y": 8.9,
+   "z": 0.0,
+   "w": 1.602,
+   "d": 0.402,
+   "h": 2.002,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "estante 1,60",
+    "w": 1.602,
+    "d": 0.402,
+    "h": 2.002,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      1.6,
+      0.4,
+      2.0,
+      11569763,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 123,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Sanitario inodoro",
+   "blockId": "cloud-inodoro",
+   "x": 4.45,
+   "y": 1.55,
+   "z": 0.0,
+   "w": 0.382,
+   "d": 0.702,
+   "h": 0.802,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "inodoro",
+    "w": 0.382,
+    "d": 0.702,
+    "h": 0.802,
+    "parts": [
+     [
+      0,
+      -0.06,
+      0,
+      0.34,
+      0.56,
+      0.4,
+      16053489,
+      0.025
+     ],
+     [
+      0,
+      0.26,
+      0.4,
+      0.38,
+      0.18,
+      0.4,
+      16053489,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 124,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Sanitario lavatorio",
+   "blockId": "cloud-lavatorio",
+   "x": 4.82,
+   "y": 0.53,
+   "z": 0.0,
+   "w": 0.552,
+   "d": 0.452,
+   "h": 0.862,
+   "rot": 180,
+   "detailSpec": {
+    "version": 2,
+    "name": "lavatorio",
+    "w": 0.552,
+    "d": 0.452,
+    "h": 0.862,
+    "parts": [
+     [
+      0,
+      0,
+      0.4,
+      0.55,
+      0.45,
+      0.46,
+      16053489,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 125,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Cocina mesada 1,80",
+   "blockId": "cloud-mesada-1-80",
+   "x": 4.4,
+   "y": 7.45,
+   "z": 0.0,
+   "w": 1.802,
+   "d": 0.792,
+   "h": 2.152,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "mesada 1,80",
+    "w": 1.802,
+    "d": 0.792,
+    "h": 2.152,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      1.8,
+      0.58,
+      0.88,
+      3093560,
+      0.025
+     ],
+     [
+      0,
+      0,
+      0.88,
+      1.8,
+      0.6,
+      0.04,
+      16053489,
+      0.012
+     ],
+     [
+      0,
+      0.22,
+      1.45,
+      1.8,
+      0.35,
+      0.7,
+      14341580,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 126,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Cocina mesada 1,40",
+   "blockId": "cloud-mesada-1-40",
+   "x": 5.6,
+   "y": 9.6,
+   "z": 0.0,
+   "w": 1.402,
+   "d": 0.602,
+   "h": 0.922,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "mesada 1,40",
+    "w": 1.402,
+    "d": 0.602,
+    "h": 0.922,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      1.4,
+      0.58,
+      0.88,
+      3093560,
+      0.025
+     ],
+     [
+      0,
+      0,
+      0.88,
+      1.4,
+      0.6,
+      0.04,
+      16053489,
+      0.012
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 127,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Cocina heladera",
+   "blockId": "cloud-heladera",
+   "x": 4.49,
+   "y": 9.45,
+   "z": 0.0,
+   "w": 0.902,
+   "d": 0.782,
+   "h": 1.852,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "heladera",
+    "w": 0.902,
+    "d": 0.782,
+    "h": 1.852,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      0.9,
+      0.78,
+      1.85,
+      13225682,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 128,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Cocina columna horno",
+   "blockId": "cloud-columna-horno",
+   "x": 4.41,
+   "y": 8.66,
+   "z": 0.0,
+   "w": 0.622,
+   "d": 0.642,
+   "h": 2.202,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "columna horno",
+    "w": 0.622,
+    "d": 0.642,
+    "h": 2.202,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      0.62,
+      0.6,
+      2.2,
+      3093560,
+      0.025
+     ],
+     [
+      0,
+      -0.31,
+      0.95,
+      0.56,
+      0.02,
+      0.56,
+      1382427,
+      0.006
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 129,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Cocina isla",
+   "blockId": "cloud-isla",
+   "x": 6.0,
+   "y": 7.7,
+   "z": 0.0,
+   "w": 0.902,
+   "d": 1.802,
+   "h": 0.922,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "isla",
+    "w": 0.902,
+    "d": 1.802,
+    "h": 0.922,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      0.8,
+      1.7,
+      0.88,
+      3093560,
+      0.025
+     ],
+     [
+      0,
+      0,
+      0.88,
+      0.9,
+      1.8,
+      0.04,
+      16053489,
+      0.012
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 130,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble taburete",
+   "blockId": "cloud-taburete",
+   "x": 6.8,
+   "y": 7.1,
+   "z": 0.0,
+   "w": 0.382,
+   "d": 0.382,
+   "h": 0.752,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "taburete",
+    "w": 0.382,
+    "d": 0.382,
+    "h": 0.752,
+    "parts": [
+     [
+      0,
+      0,
+      0.7,
+      0.38,
+      0.38,
+      0.05,
+      11569763,
+      0.015
+     ],
+     [
+      0,
+      0,
+      0,
+      0.05,
+      0.05,
+      0.7,
+      4869973,
+      0.015
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 131,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble taburete",
+   "blockId": "cloud-taburete",
+   "x": 6.8,
+   "y": 7.7,
+   "z": 0.0,
+   "w": 0.382,
+   "d": 0.382,
+   "h": 0.752,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "taburete",
+    "w": 0.382,
+    "d": 0.382,
+    "h": 0.752,
+    "parts": [
+     [
+      0,
+      0,
+      0.7,
+      0.38,
+      0.38,
+      0.05,
+      11569763,
+      0.015
+     ],
+     [
+      0,
+      0,
+      0,
+      0.05,
+      0.05,
+      0.7,
+      4869973,
+      0.015
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 132,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble taburete",
+   "blockId": "cloud-taburete",
+   "x": 6.8,
+   "y": 8.3,
+   "z": 0.0,
+   "w": 0.382,
+   "d": 0.382,
+   "h": 0.752,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "taburete",
+    "w": 0.382,
+    "d": 0.382,
+    "h": 0.752,
+    "parts": [
+     [
+      0,
+      0,
+      0.7,
+      0.38,
+      0.38,
+      0.05,
+      11569763,
+      0.015
+     ],
+     [
+      0,
+      0,
+      0,
+      0.05,
+      0.05,
+      0.7,
+      4869973,
+      0.015
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 133,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble comedor 8",
+   "blockId": "cloud-comedor-8",
+   "x": 10.0,
+   "y": 7.7,
+   "z": 0.0,
+   "w": 3.082,
+   "d": 1.692,
+   "h": 0.902,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "comedor 8",
+    "w": 3.082,
+    "d": 1.692,
+    "h": 0.902,
+    "parts": [
+     [
+      0,
+      0,
+      0.72,
+      2.2,
+      1.0,
+      0.04,
+      11569763,
+      0.012
+     ],
+     [
+      -0.95,
+      0,
+      0,
+      0.08,
+      0.8,
+      0.72,
+      4869973,
+      0.024
+     ],
+     [
+      0.95,
+      0,
+      0,
+      0.08,
+      0.8,
+      0.72,
+      4869973,
+      0.024
+     ],
+     [
+      -0.73,
+      -0.62,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      -0.73,
+      0.62,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      0,
+      -0.62,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      0,
+      0.62,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      0.73,
+      -0.62,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      0.73,
+      0.62,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      -0.73,
+      -0.82,
+      0.45,
+      0.44,
+      0.05,
+      0.45,
+      4080199,
+      0.015
+     ],
+     [
+      -0.73,
+      0.82,
+      0.45,
+      0.44,
+      0.05,
+      0.45,
+      4080199,
+      0.015
+     ],
+     [
+      0,
+      -0.82,
+      0.45,
+      0.44,
+      0.05,
+      0.45,
+      4080199,
+      0.015
+     ],
+     [
+      0,
+      0.82,
+      0.45,
+      0.44,
+      0.05,
+      0.45,
+      4080199,
+      0.015
+     ],
+     [
+      0.73,
+      -0.82,
+      0.45,
+      0.44,
+      0.05,
+      0.45,
+      4080199,
+      0.015
+     ],
+     [
+      0.73,
+      0.82,
+      0.45,
+      0.44,
+      0.05,
+      0.45,
+      4080199,
+      0.015
+     ],
+     [
+      -1.32,
+      0,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ],
+     [
+      1.32,
+      0,
+      0,
+      0.44,
+      0.44,
+      0.45,
+      4080199,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 134,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble sofá 3",
+   "blockId": "cloud-sofa-3",
+   "x": 10.2,
+   "y": 3.1,
+   "z": 0.0,
+   "w": 2.302,
+   "d": 0.922,
+   "h": 0.802,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "sofá 3",
+    "w": 2.302,
+    "d": 0.922,
+    "h": 0.802,
+    "parts": [
+     [
+      0,
+      0,
+      0.08,
+      2.3,
+      0.92,
+      0.36,
+      9276036,
+      0.025
+     ],
+     [
+      0,
+      0.34,
+      0.44,
+      1.94,
+      0.22,
+      0.36,
+      9276036,
+      0.025
+     ],
+     [
+      -1.0599999999999998,
+      0,
+      0.44,
+      0.18,
+      0.92,
+      0.18,
+      9276036,
+      0.025
+     ],
+     [
+      1.0599999999999998,
+      0,
+      0.44,
+      0.18,
+      0.92,
+      0.18,
+      9276036,
+      0.025
+     ],
+     [
+      0,
+      -0.08,
+      0.44,
+      1.9,
+      0.68,
+      0.1,
+      10262673,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 135,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble sillón",
+   "blockId": "cloud-sillon",
+   "x": 8.75,
+   "y": 1.95,
+   "z": 0.0,
+   "w": 0.862,
+   "d": 0.862,
+   "h": 0.782,
+   "rot": -90,
+   "detailSpec": {
+    "version": 2,
+    "name": "sillón",
+    "w": 0.862,
+    "d": 0.862,
+    "h": 0.782,
+    "parts": [
+     [
+      0,
+      0,
+      0.08,
+      0.86,
+      0.86,
+      0.36,
+      12033406,
+      0.025
+     ],
+     [
+      0,
+      0.32,
+      0.44,
+      0.86,
+      0.2,
+      0.34,
+      12033406,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 136,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble sillón",
+   "blockId": "cloud-sillon",
+   "x": 11.65,
+   "y": 1.95,
+   "z": 0.0,
+   "w": 0.862,
+   "d": 0.862,
+   "h": 0.782,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "sillón",
+    "w": 0.862,
+    "d": 0.862,
+    "h": 0.782,
+    "parts": [
+     [
+      0,
+      0,
+      0.08,
+      0.86,
+      0.86,
+      0.36,
+      12033406,
+      0.025
+     ],
+     [
+      0,
+      0.32,
+      0.44,
+      0.86,
+      0.2,
+      0.34,
+      12033406,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 137,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble mesa ratona",
+   "blockId": "cloud-mesa-ratona",
+   "x": 10.2,
+   "y": 1.85,
+   "z": 0.0,
+   "w": 1.202,
+   "d": 0.602,
+   "h": 0.402,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "mesa ratona",
+    "w": 1.202,
+    "d": 0.602,
+    "h": 0.402,
+    "parts": [
+     [
+      0,
+      0,
+      0.36,
+      1.2,
+      0.6,
+      0.04,
+      11569763,
+      0.012
+     ],
+     [
+      0,
+      0,
+      0,
+      1.0,
+      0.45,
+      0.36,
+      4869973,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 138,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble alfombra",
+   "blockId": "cloud-alfombra",
+   "x": 10.2,
+   "y": 2.15,
+   "z": 0.0,
+   "w": 3.002,
+   "d": 2.202,
+   "h": 0.014,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "alfombra",
+    "w": 3.002,
+    "d": 2.202,
+    "h": 0.014,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      3.0,
+      2.2,
+      0.012,
+      13616820,
+      0.0036
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 139,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble mueble TV",
+   "blockId": "cloud-mueble-tv",
+   "x": 13.45,
+   "y": 2.45,
+   "z": 0.0,
+   "w": 1.802,
+   "d": 0.442,
+   "h": 1.322,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "mueble TV",
+    "w": 1.802,
+    "d": 0.442,
+    "h": 1.322,
+    "parts": [
+     [
+      0,
+      0,
+      0.1,
+      1.8,
+      0.44,
+      0.45,
+      11569763,
+      0.025
+     ],
+     [
+      0,
+      0.07,
+      0.7,
+      1.3,
+      0.05,
+      0.62,
+      2040358,
+      0.015
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 140,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble mesa exterior",
+   "blockId": "cloud-mesa-exterior",
+   "x": 9.3,
+   "y": 11.5,
+   "z": 0.0,
+   "w": 1.2705,
+   "d": 1.2705,
+   "h": 0.752,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "mesa exterior",
+    "w": 1.2705,
+    "d": 1.2705,
+    "h": 0.752,
+    "parts": [
+     [
+      0,
+      0,
+      0.72,
+      1.1,
+      1.1,
+      0.03,
+      11569763,
+      0.009
+     ],
+     [
+      0,
+      0,
+      0,
+      0.1,
+      0.1,
+      0.72,
+      4869973,
+      0.025
+     ],
+     [
+      0.4242640687119285,
+      0.42426406871192845,
+      0,
+      0.42,
+      0.42,
+      0.45,
+      5922660,
+      0.025
+     ],
+     [
+      -0.42426406871192845,
+      0.4242640687119285,
+      0,
+      0.42,
+      0.42,
+      0.45,
+      5922660,
+      0.025
+     ],
+     [
+      -0.4242640687119286,
+      -0.42426406871192845,
+      0,
+      0.42,
+      0.42,
+      0.45,
+      5922660,
+      0.025
+     ],
+     [
+      0.4242640687119284,
+      -0.4242640687119286,
+      0,
+      0.42,
+      0.42,
+      0.45,
+      5922660,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 141,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Mueble mesa exterior",
+   "blockId": "cloud-mesa-exterior",
+   "x": 11.7,
+   "y": 11.5,
+   "z": 0.0,
+   "w": 1.2705,
+   "d": 1.2705,
+   "h": 0.752,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "mesa exterior",
+    "w": 1.2705,
+    "d": 1.2705,
+    "h": 0.752,
+    "parts": [
+     [
+      0,
+      0,
+      0.72,
+      1.1,
+      1.1,
+      0.03,
+      11569763,
+      0.009
+     ],
+     [
+      0,
+      0,
+      0,
+      0.1,
+      0.1,
+      0.72,
+      4869973,
+      0.025
+     ],
+     [
+      0.4242640687119285,
+      0.42426406871192845,
+      0,
+      0.42,
+      0.42,
+      0.45,
+      5922660,
+      0.025
+     ],
+     [
+      -0.42426406871192845,
+      0.4242640687119285,
+      0,
+      0.42,
+      0.42,
+      0.45,
+      5922660,
+      0.025
+     ],
+     [
+      -0.4242640687119286,
+      -0.42426406871192845,
+      0,
+      0.42,
+      0.42,
+      0.45,
+      5922660,
+      0.025
+     ],
+     [
+      0.4242640687119284,
+      -0.4242640687119286,
+      0,
+      0.42,
+      0.42,
+      0.45,
+      5922660,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 142,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Vegetacion árbol",
+   "blockId": "ent-tilo",
+   "x": 2.2,
+   "y": 13.6,
+   "z": -0.1,
+   "w": 4.0,
+   "d": 0.05,
+   "h": 6.5,
+   "rot": 0,
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 143,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Vegetacion árbol grande",
+   "blockId": "ent-platano",
+   "x": 6.0,
+   "y": 16.6,
+   "z": -0.1,
+   "w": 5.5,
+   "d": 0.05,
+   "h": 8.0,
+   "rot": 0,
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 144,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Vegetacion árbol",
+   "blockId": "ent-tilo",
+   "x": 25.2,
+   "y": 2.2,
+   "z": -0.1,
+   "w": 4.0,
+   "d": 0.05,
+   "h": 6.5,
+   "rot": 0,
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 145,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Vegetacion árbol",
+   "blockId": "ent-tilo",
+   "x": -8.6,
+   "y": 11.8,
+   "z": -0.1,
+   "w": 4.0,
+   "d": 0.05,
+   "h": 6.5,
+   "rot": 0,
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 146,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Vegetacion arbusto",
+   "blockId": "ent-olivo",
+   "x": 4.6,
+   "y": 11.2,
+   "z": -0.1,
+   "w": 1.4,
+   "d": 0.05,
+   "h": 1.6,
+   "rot": 0,
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 147,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Vegetacion arbusto",
+   "blockId": "ent-olivo",
+   "x": 5.7,
+   "y": 11.4,
+   "z": -0.1,
+   "w": 1.4,
+   "d": 0.05,
+   "h": 1.6,
+   "rot": 0,
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 148,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Vegetacion arbusto",
+   "blockId": "ent-olivo",
+   "x": 24.2,
+   "y": 8.4,
+   "z": -0.1,
+   "w": 1.4,
+   "d": 0.05,
+   "h": 1.6,
+   "rot": 0,
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 149,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Vegetacion arbusto",
+   "blockId": "ent-olivo",
+   "x": 24.6,
+   "y": 13.4,
+   "z": -0.1,
+   "w": 1.4,
+   "d": 0.05,
+   "h": 1.6,
+   "rot": 0,
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 150,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Vegetacion arbusto",
+   "blockId": "ent-olivo",
+   "x": 8.3,
+   "y": -1.1,
+   "z": -0.1,
+   "w": 1.4,
+   "d": 0.05,
+   "h": 1.6,
+   "rot": 0,
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 151,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Vegetacion arbusto",
+   "blockId": "ent-olivo",
+   "x": 9.3,
+   "y": -1.25,
+   "z": -0.1,
+   "w": 1.4,
+   "d": 0.05,
+   "h": 1.6,
+   "rot": 0,
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 152,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PB Vegetacion arbusto",
+   "blockId": "ent-olivo",
+   "x": 12.6,
+   "y": -1.2,
+   "z": -0.1,
+   "w": 1.4,
+   "d": 0.05,
+   "h": 1.6,
+   "rot": 0,
+   "bimLevel": {
+    "name": "Planta baja",
+    "elevation": 0.0
+   },
+   "id": 153,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble cama 1,40",
+   "blockId": "cloud-cama-1-40",
+   "x": 2.1,
+   "y": 3.85,
+   "z": 3.0,
+   "w": 1.442,
+   "d": 2.002,
+   "h": 0.952,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "cama 1,40",
+    "w": 1.442,
+    "d": 2.002,
+    "h": 0.952,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      1.4,
+      2.0,
+      0.3,
+      11569763,
+      0.025
+     ],
+     [
+      0,
+      -0.05,
+      0.3,
+      1.3599999999999999,
+      1.86,
+      0.22,
+      15328214,
+      0.025
+     ],
+     [
+      0,
+      0.97,
+      0,
+      1.44,
+      0.06,
+      0.95,
+      11569763,
+      0.018
+     ],
+     [
+      -0.35,
+      0.7,
+      0.52,
+      0.58,
+      0.4,
+      0.12,
+      16053489,
+      0.025
+     ],
+     [
+      0.35,
+      0.7,
+      0.52,
+      0.58,
+      0.4,
+      0.12,
+      16053489,
+      0.025
+     ],
+     [
+      0,
+      -0.5,
+      0.52,
+      1.4,
+      0.95,
+      0.03,
+      9215400,
+      0.009
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 154,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble mesa de luz",
+   "blockId": "cloud-mesa-de-luz",
+   "x": 1.1,
+   "y": 4.62,
+   "z": 3.0,
+   "w": 0.442,
+   "d": 0.402,
+   "h": 0.502,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "mesa de luz",
+    "w": 0.442,
+    "d": 0.402,
+    "h": 0.502,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      0.44,
+      0.4,
+      0.5,
+      11569763,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 155,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble mesa de luz",
+   "blockId": "cloud-mesa-de-luz",
+   "x": 3.1,
+   "y": 4.62,
+   "z": 3.0,
+   "w": 0.442,
+   "d": 0.402,
+   "h": 0.502,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "mesa de luz",
+    "w": 0.442,
+    "d": 0.402,
+    "h": 0.502,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      0.44,
+      0.4,
+      0.5,
+      11569763,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 156,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble placard 2,40",
+   "blockId": "cloud-placard-2-40",
+   "x": 3.6,
+   "y": 1.7,
+   "z": 3.0,
+   "w": 2.402,
+   "d": 0.602,
+   "h": 2.402,
+   "rot": -90,
+   "detailSpec": {
+    "version": 2,
+    "name": "placard 2,40",
+    "w": 2.402,
+    "d": 0.602,
+    "h": 2.402,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      2.4,
+      0.6,
+      2.4,
+      14275787,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 157,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble escritorio",
+   "blockId": "cloud-escritorio",
+   "x": 1.3,
+   "y": 0.7,
+   "z": 3.0,
+   "w": 1.402,
+   "d": 1.552,
+   "h": 0.752,
+   "rot": 180,
+   "detailSpec": {
+    "version": 2,
+    "name": "escritorio",
+    "w": 1.402,
+    "d": 1.552,
+    "h": 0.752,
+    "parts": [
+     [
+      0,
+      0,
+      0.72,
+      1.4,
+      0.7,
+      0.03,
+      11569763,
+      0.009
+     ],
+     [
+      -0.66,
+      0,
+      0,
+      0.05,
+      0.62,
+      0.72,
+      4869973,
+      0.015
+     ],
+     [
+      0.66,
+      0,
+      0,
+      0.05,
+      0.62,
+      0.72,
+      4869973,
+      0.015
+     ],
+     [
+      0,
+      -0.55,
+      0,
+      0.45,
+      0.45,
+      0.48,
+      4869973,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 158,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble cama 1,40",
+   "blockId": "cloud-cama-1-40",
+   "x": 1.3,
+   "y": 7.4,
+   "z": 3.0,
+   "w": 1.442,
+   "d": 2.002,
+   "h": 0.952,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "cama 1,40",
+    "w": 1.442,
+    "d": 2.002,
+    "h": 0.952,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      1.4,
+      2.0,
+      0.3,
+      11569763,
+      0.025
+     ],
+     [
+      0,
+      -0.05,
+      0.3,
+      1.3599999999999999,
+      1.86,
+      0.22,
+      15328214,
+      0.025
+     ],
+     [
+      0,
+      0.97,
+      0,
+      1.44,
+      0.06,
+      0.95,
+      11569763,
+      0.018
+     ],
+     [
+      -0.35,
+      0.7,
+      0.52,
+      0.58,
+      0.4,
+      0.12,
+      16053489,
+      0.025
+     ],
+     [
+      0.35,
+      0.7,
+      0.52,
+      0.58,
+      0.4,
+      0.12,
+      16053489,
+      0.025
+     ],
+     [
+      0,
+      -0.5,
+      0.52,
+      1.4,
+      0.95,
+      0.03,
+      9215400,
+      0.009
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 159,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble mesa de luz",
+   "blockId": "cloud-mesa-de-luz",
+   "x": 0.53,
+   "y": 6.45,
+   "z": 3.0,
+   "w": 0.442,
+   "d": 0.402,
+   "h": 0.502,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "mesa de luz",
+    "w": 0.442,
+    "d": 0.402,
+    "h": 0.502,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      0.44,
+      0.4,
+      0.5,
+      11569763,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 160,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble mesa de luz",
+   "blockId": "cloud-mesa-de-luz",
+   "x": 0.53,
+   "y": 8.35,
+   "z": 3.0,
+   "w": 0.442,
+   "d": 0.402,
+   "h": 0.502,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "mesa de luz",
+    "w": 0.442,
+    "d": 0.402,
+    "h": 0.502,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      0.44,
+      0.4,
+      0.5,
+      11569763,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 161,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble placard 2,40",
+   "blockId": "cloud-placard-2-40",
+   "x": 1.7,
+   "y": 5.3,
+   "z": 3.0,
+   "w": 2.402,
+   "d": 0.602,
+   "h": 2.402,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "placard 2,40",
+    "w": 2.402,
+    "d": 0.602,
+    "h": 2.402,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      2.4,
+      0.6,
+      2.4,
+      14275787,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 162,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble escritorio",
+   "blockId": "cloud-escritorio",
+   "x": 3.2,
+   "y": 9.45,
+   "z": 3.0,
+   "w": 1.402,
+   "d": 1.552,
+   "h": 0.752,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "escritorio",
+    "w": 1.402,
+    "d": 1.552,
+    "h": 0.752,
+    "parts": [
+     [
+      0,
+      0,
+      0.72,
+      1.4,
+      0.7,
+      0.03,
+      11569763,
+      0.009
+     ],
+     [
+      -0.66,
+      0,
+      0,
+      0.05,
+      0.62,
+      0.72,
+      4869973,
+      0.015
+     ],
+     [
+      0.66,
+      0,
+      0,
+      0.05,
+      0.62,
+      0.72,
+      4869973,
+      0.015
+     ],
+     [
+      0,
+      -0.55,
+      0,
+      0.45,
+      0.45,
+      0.48,
+      4869973,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 163,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Sanitario bañera",
+   "blockId": "cloud-banera",
+   "x": 6.65,
+   "y": 9.525,
+   "z": 3.0,
+   "w": 1.702,
+   "d": 0.752,
+   "h": 0.552,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "bañera",
+    "w": 1.702,
+    "d": 0.752,
+    "h": 0.552,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      1.7,
+      0.75,
+      0.55,
+      16053489,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 164,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Sanitario inodoro",
+   "blockId": "cloud-inodoro",
+   "x": 7.15,
+   "y": 7.55,
+   "z": 3.0,
+   "w": 0.382,
+   "d": 0.702,
+   "h": 0.802,
+   "rot": -90,
+   "detailSpec": {
+    "version": 2,
+    "name": "inodoro",
+    "w": 0.382,
+    "d": 0.702,
+    "h": 0.802,
+    "parts": [
+     [
+      0,
+      -0.06,
+      0,
+      0.34,
+      0.56,
+      0.4,
+      16053489,
+      0.025
+     ],
+     [
+      0,
+      0.26,
+      0.4,
+      0.38,
+      0.18,
+      0.4,
+      16053489,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 165,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Sanitario bidé",
+   "blockId": "cloud-bide",
+   "x": 7.21,
+   "y": 8.35,
+   "z": 3.0,
+   "w": 0.362,
+   "d": 0.562,
+   "h": 0.402,
+   "rot": -90,
+   "detailSpec": {
+    "version": 2,
+    "name": "bidé",
+    "w": 0.362,
+    "d": 0.562,
+    "h": 0.402,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      0.36,
+      0.56,
+      0.4,
+      16053489,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 166,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Sanitario vanitory doble",
+   "blockId": "cloud-vanitory-doble",
+   "x": 4.36,
+   "y": 8.2,
+   "z": 3.0,
+   "w": 1.302,
+   "d": 0.522,
+   "h": 0.862,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "vanitory doble",
+    "w": 1.302,
+    "d": 0.522,
+    "h": 0.862,
+    "parts": [
+     [
+      0,
+      0,
+      0.3,
+      1.3,
+      0.52,
+      0.52,
+      11569763,
+      0.025
+     ],
+     [
+      0,
+      0,
+      0.82,
+      1.3,
+      0.52,
+      0.04,
+      16053489,
+      0.012
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 167,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble cama 1,60",
+   "blockId": "cloud-cama-1-60",
+   "x": 10.55,
+   "y": 2.7,
+   "z": 3.0,
+   "w": 1.642,
+   "d": 2.002,
+   "h": 0.952,
+   "rot": -90,
+   "detailSpec": {
+    "version": 2,
+    "name": "cama 1,60",
+    "w": 1.642,
+    "d": 2.002,
+    "h": 0.952,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      1.6,
+      2.0,
+      0.3,
+      11569763,
+      0.025
+     ],
+     [
+      0,
+      -0.05,
+      0.3,
+      1.56,
+      1.86,
+      0.22,
+      15328214,
+      0.025
+     ],
+     [
+      0,
+      0.97,
+      0,
+      1.6400000000000001,
+      0.06,
+      0.95,
+      11569763,
+      0.018
+     ],
+     [
+      -0.4,
+      0.7,
+      0.52,
+      0.68,
+      0.4,
+      0.12,
+      16053489,
+      0.025
+     ],
+     [
+      0.4,
+      0.7,
+      0.52,
+      0.68,
+      0.4,
+      0.12,
+      16053489,
+      0.025
+     ],
+     [
+      0,
+      -0.5,
+      0.52,
+      1.6,
+      0.95,
+      0.03,
+      9215400,
+      0.009
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 168,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble mesa de luz",
+   "blockId": "cloud-mesa-de-luz",
+   "x": 11.33,
+   "y": 1.45,
+   "z": 3.0,
+   "w": 0.442,
+   "d": 0.402,
+   "h": 0.502,
+   "rot": -90,
+   "detailSpec": {
+    "version": 2,
+    "name": "mesa de luz",
+    "w": 0.442,
+    "d": 0.402,
+    "h": 0.502,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      0.44,
+      0.4,
+      0.5,
+      11569763,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 169,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble mesa de luz",
+   "blockId": "cloud-mesa-de-luz",
+   "x": 11.33,
+   "y": 3.95,
+   "z": 3.0,
+   "w": 0.442,
+   "d": 0.402,
+   "h": 0.502,
+   "rot": -90,
+   "detailSpec": {
+    "version": 2,
+    "name": "mesa de luz",
+    "w": 0.442,
+    "d": 0.402,
+    "h": 0.502,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      0.44,
+      0.4,
+      0.5,
+      11569763,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 170,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble sillón",
+   "blockId": "cloud-sillon",
+   "x": 8.4,
+   "y": 2.35,
+   "z": 3.0,
+   "w": 0.862,
+   "d": 0.862,
+   "h": 0.782,
+   "rot": -45,
+   "detailSpec": {
+    "version": 2,
+    "name": "sillón",
+    "w": 0.862,
+    "d": 0.862,
+    "h": 0.782,
+    "parts": [
+     [
+      0,
+      0,
+      0.08,
+      0.86,
+      0.86,
+      0.36,
+      12033406,
+      0.025
+     ],
+     [
+      0,
+      0.32,
+      0.44,
+      0.86,
+      0.2,
+      0.34,
+      12033406,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 171,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble placard 2,20",
+   "blockId": "cloud-placard-2-20",
+   "x": 12.7,
+   "y": 4.85,
+   "z": 3.0,
+   "w": 2.202,
+   "d": 0.602,
+   "h": 2.402,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "placard 2,20",
+    "w": 2.202,
+    "d": 0.602,
+    "h": 2.402,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      2.2,
+      0.6,
+      2.4,
+      14275787,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 172,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble placard 1,80",
+   "blockId": "cloud-placard-1-80",
+   "x": 13.4,
+   "y": 3.95,
+   "z": 3.0,
+   "w": 1.802,
+   "d": 0.602,
+   "h": 2.402,
+   "rot": -90,
+   "detailSpec": {
+    "version": 2,
+    "name": "placard 1,80",
+    "w": 1.802,
+    "d": 0.602,
+    "h": 2.402,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      1.8,
+      0.6,
+      2.4,
+      14275787,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 173,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Sanitario ducha",
+   "blockId": "cloud-ducha",
+   "x": 12.15,
+   "y": 0.75,
+   "z": 3.0,
+   "w": 0.902,
+   "d": 0.902,
+   "h": 2.002,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "ducha",
+    "w": 0.902,
+    "d": 0.902,
+    "h": 2.002,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      0.9,
+      0.9,
+      0.05,
+      16053489,
+      0.015
+     ],
+     [
+      -0.44,
+      0,
+      0.05,
+      0.01,
+      0.9,
+      1.95,
+      12572896,
+      0.003
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 174,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Sanitario lavatorio",
+   "blockId": "cloud-lavatorio",
+   "x": 11.93,
+   "y": 1.75,
+   "z": 3.0,
+   "w": 0.552,
+   "d": 0.452,
+   "h": 0.862,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "lavatorio",
+    "w": 0.552,
+    "d": 0.452,
+    "h": 0.862,
+    "parts": [
+     [
+      0,
+      0,
+      0.4,
+      0.55,
+      0.45,
+      0.46,
+      16053489,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 175,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Sanitario inodoro",
+   "blockId": "cloud-inodoro",
+   "x": 13.35,
+   "y": 1.2,
+   "z": 3.0,
+   "w": 0.382,
+   "d": 0.702,
+   "h": 0.802,
+   "rot": -90,
+   "detailSpec": {
+    "version": 2,
+    "name": "inodoro",
+    "w": 0.382,
+    "d": 0.702,
+    "h": 0.802,
+    "parts": [
+     [
+      0,
+      -0.06,
+      0,
+      0.34,
+      0.56,
+      0.4,
+      16053489,
+      0.025
+     ],
+     [
+      0,
+      0.26,
+      0.4,
+      0.38,
+      0.18,
+      0.4,
+      16053489,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 176,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Sanitario bidé",
+   "blockId": "cloud-bide",
+   "x": 13.41,
+   "y": 1.95,
+   "z": 3.0,
+   "w": 0.362,
+   "d": 0.562,
+   "h": 0.402,
+   "rot": -90,
+   "detailSpec": {
+    "version": 2,
+    "name": "bidé",
+    "w": 0.362,
+    "d": 0.562,
+    "h": 0.402,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      0.36,
+      0.56,
+      0.4,
+      16053489,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 177,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble biblioteca",
+   "blockId": "cloud-biblioteca",
+   "x": 7.83,
+   "y": 8.25,
+   "z": 3.0,
+   "w": 3.202,
+   "d": 0.352,
+   "h": 2.202,
+   "rot": -90,
+   "detailSpec": {
+    "version": 2,
+    "name": "biblioteca",
+    "w": 3.202,
+    "d": 0.352,
+    "h": 2.202,
+    "parts": [
+     [
+      0,
+      0,
+      0,
+      3.2,
+      0.35,
+      2.2,
+      11569763,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 178,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble escritorio doble",
+   "blockId": "cloud-escritorio-doble",
+   "x": 10.4,
+   "y": 8.45,
+   "z": 3.0,
+   "w": 1.802,
+   "d": 1.652,
+   "h": 0.752,
+   "rot": 0,
+   "detailSpec": {
+    "version": 2,
+    "name": "escritorio doble",
+    "w": 1.802,
+    "d": 1.652,
+    "h": 0.752,
+    "parts": [
+     [
+      0,
+      0,
+      0.72,
+      1.8,
+      0.8,
+      0.03,
+      11569763,
+      0.009
+     ],
+     [
+      -0.86,
+      0,
+      0,
+      0.05,
+      0.7,
+      0.72,
+      4869973,
+      0.015
+     ],
+     [
+      0.86,
+      0,
+      0,
+      0.05,
+      0.7,
+      0.72,
+      4869973,
+      0.015
+     ],
+     [
+      0,
+      -0.6,
+      0,
+      0.45,
+      0.45,
+      0.48,
+      4869973,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 179,
+   "layerId": "0"
+  },
+  {
+   "type": "block3d",
+   "name": "PA Mueble sofá 2",
+   "blockId": "cloud-sofa-2",
+   "x": 12.7,
+   "y": 7.6,
+   "z": 3.0,
+   "w": 1.702,
+   "d": 0.922,
+   "h": 0.802,
+   "rot": 90,
+   "detailSpec": {
+    "version": 2,
+    "name": "sofá 2",
+    "w": 1.702,
+    "d": 0.922,
+    "h": 0.802,
+    "parts": [
+     [
+      0,
+      0,
+      0.08,
+      1.7,
+      0.92,
+      0.36,
+      9276036,
+      0.025
+     ],
+     [
+      0,
+      0.34,
+      0.44,
+      1.3399999999999999,
+      0.22,
+      0.36,
+      9276036,
+      0.025
+     ],
+     [
+      -0.76,
+      0,
+      0.44,
+      0.18,
+      0.92,
+      0.18,
+      9276036,
+      0.025
+     ],
+     [
+      0.76,
+      0,
+      0.44,
+      0.18,
+      0.92,
+      0.18,
+      9276036,
+      0.025
+     ],
+     [
+      0,
+      -0.08,
+      0.44,
+      1.2999999999999998,
+      0.68,
+      0.1,
+      10262673,
+      0.025
+     ]
+    ]
+   },
+   "bimLevel": {
+    "name": "Planta alta",
+    "elevation": 3.0
+   },
+   "id": 180,
+   "layerId": "0"
+  }
+ ],
+ "lights": [],
+ "bimLevels": [
+  {
+   "name": "Planta baja",
+   "elevation": 0.0
+  },
+  {
+   "name": "Planta alta",
+   "elevation": 3.0
+  },
+  {
+   "name": "Cubierta",
+   "elevation": 5.7
+  }
+ ]
+}
