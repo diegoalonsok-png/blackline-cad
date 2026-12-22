@@ -14,7 +14,7 @@ class VM:
         base = ['qemu-system-aarch64', '-M', 'virt', '-cpu', 'max'] if arch == 'aarch64' else ['qemu-system-x86_64', '-M', 'q35']
         if os.access('/dev/kvm', os.W_OK) and arch == os.uname().machine: base += ['-enable-kvm', '-cpu', 'host']
         boot = ['-cdrom', f'{out}/blackline-os-{arch}.iso'] if iso else ['-kernel', f'{out}/vmlinuz', '-initrd', f'{out}/initramfs.zst', '-append', f'console={con} loglevel=6 panic=5 {append}']
-        gpu = ['-vga', 'std'] if iso else ['-vga', 'none', '-device', f'virtio-gpu-pci,xres={w},yres={h}'] if arch != 'aarch64' else ['-device', f'virtio-gpu-pci,xres={w},yres={h}']
+        gpu = ['-vga', 'std'] if iso and arch != 'aarch64' else ['-vga', 'none', '-device', f'virtio-gpu-pci,xres={w},yres={h}'] if arch != 'aarch64' else ['-device', 'virtio-gpu-pci' + (f',xres={w},yres={h}' if w else '')]
         inp = ['-device', 'virtio-keyboard-pci'] + (['-device', 'virtio-tablet-pci'] if touch else ['-device', 'virtio-mouse-pci'])
         self.p = subprocess.Popen(base + ['-m', '512', '-smp', '2', '-display', 'none', '-serial', f'file:{self.log}', '-qmp', f'unix:{self.sock},server,nowait', *(['-nic', 'user,model=virtio-net-pci'] if nic else ['-nic', 'none']), '-no-reboot'] + boot + gpu + inp + list(extra))
         atexit.register(self.p.kill)
@@ -70,14 +70,15 @@ if __name__ == '__main__':
     print('la nota quedó guardada en el disco y el equipo se apagó bien')
     v = VM('vertical', (720, 1440), touch=True, append='blos.nodata'); v.wait(r'pantalla 720x1440'); v.shot('telefono'); v.tap(.75, .955); v.shot('telefono-sistema'); v.keys('apagar\n'); v.wait('blos: apagado'); v.end(); print('pantalla vertical: bien')
     if os.path.exists(f'{out}/blackline-os-{arch}.iso'):
-        v = VM('iso', (0, 0), iso=True); time.sleep(5)
-        for _ in range(60):
-            p = v.shot('iso')
-            if os.path.getsize(p) > 25000 and v.usual(p): break
-            time.sleep(2)
-        else: raise SystemExit('FALLA: la ISO no llegó a la interfaz')
-        v.q('quit'); v.p.wait(); print('ISO (BIOS): arranca hasta la interfaz')
-        fw = next((f for f in ('/usr/share/ovmf/OVMF.fd', '/usr/share/qemu/OVMF.fd') if os.path.exists(f)), None)
+        if arch == 'x86_64':
+            v = VM('iso', (0, 0), iso=True); time.sleep(5)
+            for _ in range(60):
+                p = v.shot('iso')
+                if os.path.getsize(p) > 25000 and v.usual(p): break
+                time.sleep(2)
+            else: raise SystemExit('FALLA: la ISO no llegó a la interfaz')
+            v.q('quit'); v.p.wait(); print('ISO (BIOS): arranca hasta la interfaz')
+        fw = next((f for f in (['/usr/share/qemu-efi-aarch64/QEMU_EFI.fd'] if arch == 'aarch64' else ['/usr/share/ovmf/OVMF.fd', '/usr/share/qemu/OVMF.fd']) if os.path.exists(f)), None)
         if fw:
             v = VM('uefi', (0, 0), ['-bios', fw], iso=True)
             for _ in range(80):

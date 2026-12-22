@@ -1,0 +1,85 @@
+name: Blackline OS
+on:
+  pull_request:
+    paths: ['os/**', '!os/index.html', '!os/media/**', '.github/workflows/blackline-os.yml']
+  push:
+    branches: [main]
+    paths: ['os/**', '!os/index.html', '!os/media/**']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publicar la versión de os/Cargo.toml como descarga'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  image:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-24.04, qemu: 'qemu-system-x86 ovmf grub-pc-bin grub-efi-amd64-bin' }
+          - { arch: aarch64, runner: ubuntu-24.04-arm, qemu: 'qemu-system-arm qemu-efi-aarch64 grub-efi-arm64-bin' }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    env:
+      BLOS_LICENSE_KEY: ${{ vars.BLOS_LICENSE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Herramientas
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ${{ matrix.qemu }} cpio kmod zstd grub-common xorriso mtools e2fsprogs python3-pil
+          sudo chmod 666 /dev/kvm 2>/dev/null || true
+          rustc --version
+      - name: Pruebas unitarias
+        run: cargo test --locked
+        working-directory: os
+      - name: Imagen
+        run: ./build.sh ${{ matrix.arch }}
+        working-directory: os
+      - name: Arranque en máquina emulada
+        run: python3 -u test-boot.py ${{ matrix.arch }}
+        working-directory: os
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-${{ matrix.arch }}
+          path: |
+            os/out/capturas/*.png
+            os/out/${{ matrix.arch }}/*.log
+      - name: Código fuente de los componentes GPL incluidos
+        if: inputs.release
+        run: |
+          mkdir -p dist && cd dist
+          mv ../os/out/${{ matrix.arch }}/blackline-os-${{ matrix.arch }}.iso .
+          if [ '${{ matrix.arch }}' = x86_64 ]; then
+            sudo sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
+            sudo apt-get update -q
+            ver=$(basename ../os/out/x86_64/kernel-debs/linux-image-*.deb | cut -d_ -f2)
+            apt-get source --download-only "linux=$ver" grub2
+          fi
+          ls -lh
+      - uses: actions/upload-artifact@v4
+        if: inputs.release
+        with:
+          name: dist-${{ matrix.arch }}
+          path: dist/*
+  release:
+    if: inputs.release && github.ref == 'refs/heads/main'
+    needs: image
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'dist-*', merge-multiple: true, path: dist }
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(grep -m1 '^version' os/Cargo.toml | cut -d'"' -f2)
+          (cd dist && sha256sum *.iso > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          gh release create "os-v$v" dist/* --latest=false --target "$GITHUB_SHA" --title "Blackline OS $v" --notes "Imágenes de arranque para PC (x86_64) y ARM64 con UEFI. Los archivos linux_* y grub2_* son el código fuente completo de los componentes GPL incluidos, sin modificar."

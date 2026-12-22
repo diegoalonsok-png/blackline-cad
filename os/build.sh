@@ -27,7 +27,7 @@ for d in virtio-gpu bochs virtio_input hid-generic hid-multitouch usbhid xhci-pc
     case "$ko" in *.zst) zstd -dqc "$ko" > "$ROOT/lib/drivers/$n";; *) cp "$ko" "$ROOT/lib/drivers/$n";; esac; echo "$n" >> "$ROOT/lib/drivers/order"; done || true
 done
 (cd "$ROOT" && find . -print0 | sort -z | cpio --null -o -H newc --owner=0:0 --quiet) | zstd -19 -qf -o "$OUT/initramfs.zst"
-if [ "$ARCH" = x86_64 ] && command -v grub-mkrescue >/dev/null; then
+if command -v grub-mkrescue >/dev/null && ls -d /usr/lib/grub/{i386-pc,arm64-efi} 2>/dev/null | grep -q "$([ "$ARCH" = aarch64 ] && echo arm64 || echo i386)"; then
   mkdir -p "$OUT/iso/boot/grub"; cp "$OUT/vmlinuz" "$OUT/initramfs.zst" "$OUT/iso/boot/"
   cat > "$OUT/iso/boot/grub/grub.cfg" <<'G'
 set timeout=0
