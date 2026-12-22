@@ -7,7 +7,8 @@
 Videos sin audio en H.264 a 24 fps (1008 × 672), con fotogramas de portada WebP.
 Se usaron los ejemplos y los motores de Blackline (el recorrido del pabellón, del commit `92b3ddd`).
 
-- `tour.mp4` (14 s) muestra los 28 elementos de `assets/pabellon.3djson`. La cubierta y el cielorraso se elevan solo para explicar el modelo.
+- `hero.mp4` (14,4 s), el video de portada, muestra el modelo `examples/casa-dos-plantas/casa-dos-plantas.3djson` desde la calle con luz de atardecer. La cubierta y la planta alta se elevan solo para mostrar los ambientes; al final el modelo pasa a una vista de líneas. `hero.webp` es su portada.
+- `tour.mp4` (14 s) muestra los 28 elementos de `assets/pabellon.3djson`. La cubierta y el cielorraso se elevan solo para explicar el modelo. Ya no está en la portada; `tour.webp` sigue como imagen de la sección del pabellón.
 - `plan.mp4` (21,5 s) dibuja las dos plantas de `examples/plantas/casa-dos-plantas.dxf` (casa de 323 m², escala 1:1, bloques editables) con su misma geometría, capas, rayados y cotas; tiene zooms, cambios de visibilidad de capas y vista en papel.
 - `bim.mp4` (16,6 s) muestra el modelo `examples/casa-dos-plantas/casa-dos-plantas.3djson` exportado a GLB por el motor CAD3D, con materiales e iluminación de presentación. La planta alta y las cubiertas se separan solo para explicar los niveles.
 - `casa-papel.webp`, `casa-3d.webp` y `casa-niveles.webp` son cuadros de esos dos videos.
