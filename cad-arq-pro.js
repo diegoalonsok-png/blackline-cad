@@ -1899,6 +1899,17 @@ function openArchitectureBar(focus=true){
   const KEY='cad2d-arqbar-pos',SIZE_KEY='cad2d-arqbar-size-v1';
   let arqSize=null;try{const z=JSON.parse(localStorage.getItem(SIZE_KEY)||'null');if(Array.isArray(z)&&z.length===2&&z.every(Number.isFinite))arqSize=z}catch(e){}
   const place=(x,y)=>{const w=host.clientWidth,h=host.clientHeight;x=Math.max(4,Math.min(w-bar.offsetWidth-4,x));y=Math.max(4,Math.min(h-bar.offsetHeight-4,y));bar.style.left=x+'px';bar.style.top=y+'px'};
+  // Until the user moves it, ARQASSIST sits beside the quick bar, below it, or above it: never on top of it.
+  // The quick bar is position:fixed, so both are compared in viewport coordinates.
+  let autoDock=true;
+  const dock=()=>{
+   const quick=document.getElementById('cadQuickBar');
+   if(!quick||!quick.offsetWidth)return place((host.clientWidth-bar.offsetWidth)/2,60);
+   const h=host.getBoundingClientRect(),q=quick.getBoundingClientRect(),x=q.left-h.left,y=q.top-h.top,w=bar.offsetWidth,t=bar.offsetHeight;
+   if(x+q.width+8+w<=host.clientWidth)return place(x+q.width+8,Math.min(y,host.clientHeight-t-4));
+   if(y+q.height+8+t<=host.clientHeight-4)return place(x,y+q.height+8);
+   place(x,y-t-8);
+  };
   // Match the visible outer width of the floating CAD toolbar; do not resize its icons.
   const syncBarWidth=()=>{
    const props=['width','min-width','max-width','box-sizing'];
@@ -1916,7 +1927,7 @@ function openArchitectureBar(focus=true){
    const target=Math.min(outer,host.clientWidth-8)+'px';
    for(const [p,v] of [['box-sizing','border-box'],['width',target],['min-width',target],['max-width',target]])if(bar.style.getPropertyValue(p)!==v||bar.style.getPropertyPriority(p)!=='important')bar.style.setProperty(p,v,'important');
   };
-  const resizeText=()=>{if(bar.style.display==='none'||bar.classList.contains('arq-min'))return;syncBarWidth();input.style.height='30px';const floor=arqSize?Math.max(30,Math.min(420,arqSize[1]-12)):30,cap=Math.max(192,floor);input.style.maxHeight=cap+'px';const h=Math.max(floor,Math.min(cap,input.scrollHeight));input.style.height=h+'px';input.style.overflowY=input.scrollHeight>h?'auto':'hidden';bar.classList.toggle('arq-expanded',h>34);place(bar.offsetLeft,bar.offsetTop)};
+  const resizeText=()=>{if(bar.style.display==='none'||bar.classList.contains('arq-min'))return;syncBarWidth();input.style.height='30px';const floor=arqSize?Math.max(30,Math.min(420,arqSize[1]-12)):30,cap=Math.max(192,floor);input.style.maxHeight=cap+'px';const h=Math.max(floor,Math.min(cap,input.scrollHeight));input.style.height=h+'px';input.style.overflowY=input.scrollHeight>h?'auto':'hidden';bar.classList.toggle('arq-expanded',h>34);if(autoDock)dock();else place(bar.offsetLeft,bar.offsetTop)};
   input.addEventListener('input',updateCatalogue);bar.arqResize=updateCatalogue;
   // Show saved plans for complete catalogue requests. Preserve the caret when
   // the user continues typing a design brief, without running a drawing command.
@@ -1947,10 +1958,10 @@ function openArchitectureBar(focus=true){
    if(!watchQuick()){const waitQuick=new MutationObserver(()=>{if(watchQuick())waitQuick.disconnect()});waitQuick.observe(host,{childList:true,subtree:true});}
   }
   let pos=null;try{pos=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-  requestAnimationFrame(()=>{const quick=document.getElementById('cadQuickBar');if(Array.isArray(pos)&&pos.length===2&&pos.every(Number.isFinite))place(...pos);else if(quick&&quick.offsetWidth){const x=quick.offsetLeft+quick.offsetWidth+8;place(x+bar.offsetWidth<=host.clientWidth?x:quick.offsetLeft,x+bar.offsetWidth<=host.clientWidth?quick.offsetTop:quick.offsetTop+quick.offsetHeight+8)}else place((host.clientWidth-bar.offsetWidth)/2,60)});
+  requestAnimationFrame(()=>{if(Array.isArray(pos)&&pos.length===2&&pos.every(Number.isFinite)){autoDock=false;place(...pos)}else dock()});
   window.addEventListener('resize',()=>{if(bar.style.display!=='none')resizeText()});
   let drag=null;handle.addEventListener('pointerdown',e=>{drag={dx:e.clientX-bar.offsetLeft,dy:e.clientY-bar.offsetTop};handle.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation()});
-  handle.addEventListener('pointermove',e=>{if(drag)place(e.clientX-drag.dx,e.clientY-drag.dy)});
+  handle.addEventListener('pointermove',e=>{if(drag){autoDock=false;place(e.clientX-drag.dx,e.clientY-drag.dy)}});
   const endDrag=()=>{if(!drag)return;drag=null;try{localStorage.setItem(KEY,JSON.stringify([bar.offsetLeft,bar.offsetTop]))}catch(e){}};
   handle.addEventListener('pointerup',endDrag);handle.addEventListener('pointercancel',endDrag);
   // Esquina ◢ propia: ancho y alto de ARQASSIST a gusto, independiente de la barra rápida. Doble clic restablece.
@@ -2178,20 +2189,29 @@ function openArchitectureAssistant(category){
 function arqHouseChoice(plan){return !!plan&&Array.isArray(plan.walls)&&plan.walls.length>0&&(plan.variants?.length||1)===1&&plan.rooms?.some(r=>r.kind==='bedroom')&&plan.rooms.some(r=>r.kind==='living')}
 function arqPlanFacts(plan){
  const c=k=>plan.rooms.filter(r=>r.kind===k).length,area=plan.areaFit?.estimatedCoveredArea;
- const parts=[Number.isFinite(area)?area.toFixed(1).replace('.',',')+' m²':'',c('bedroom')+(c('bedroom')===1?' dormitorio':' dormitorios'),c('bathroom')+(c('bathroom')===1?' baño':' baños')];
+ const parts=[Number.isFinite(area)?arqL(area.toFixed(1).replace('.',','),area.toFixed(1))+' m²':'',c('bedroom')+(c('bedroom')===1?arqL(' dormitorio',' bedroom'):arqL(' dormitorios',' bedrooms')),c('bathroom')+(c('bathroom')===1?arqL(' baño',' bathroom'):arqL(' baños',' bathrooms'))];
  return parts.filter(Boolean).join(' · ');
 }
+const arqL=(es,en)=>{try{return localStorage.getItem('cad2d-alias-language')==='es'?es:en}catch(e){return en}};
 let arqModelsBusy=false;
+// The three cards must be three different houses: a repeated proposal or an identical layout is skipped.
+function arqPlanSignature(plan){return JSON.stringify([plan.walls,plan.openings,plan.blocks],(k,v)=>typeof v==='number'?Math.round(v*1000)/1000:k==='id'?undefined:v)}
+async function arqCollectHouseModels(raw,plans,count,epoch,avoid=[]){
+ const seen=new Set([...plans,...avoid].map(arqPlanSignature));
+ for(let i=0;i<12&&plans.length<count;i++){
+  try{const p=await solveArchitecture(raw);if(epoch!==arqCommandEpoch)return null;if(!arqHouseChoice(p))continue;const s=arqPlanSignature(p);if(!seen.has(s)){seen.add(s);plans.push(p)}}catch(e){}
+ }
+ return epoch===arqCommandEpoch?plans:null;
+}
 async function arqOfferHouseModels(raw,first,epoch){
  if(arqModelsBusy)return;arqModelsBusy=true;
  try{
-  const plans=[first];
-  for(let i=0;i<2;i++){try{const p=await solveArchitecture(raw);if(epoch!==arqCommandEpoch)return;if(arqHouseChoice(p))plans.push(p)}catch(e){}}
-  if(epoch!==arqCommandEpoch)return;
+  const plans=await arqCollectHouseModels(raw,[first],3,epoch);
+  if(!plans)return;
   arqShowHouseModels(raw,plans,epoch);
  }finally{arqModelsBusy=false}
 }
-function arqShowHouseModels(raw,plans,epoch){
+function arqShowHouseModels(raw,plans,epoch,shown=[]){
  document.getElementById('cadArqModels')?.remove();
  const host=document.getElementById('canvasWrap');if(!host)return;
  if(!document.getElementById('cadArqModelsStyle')){const css=document.createElement('style');css.id='cadArqModelsStyle';css.textContent=`
@@ -2208,22 +2228,24 @@ function arqShowHouseModels(raw,plans,epoch){
 .bl-light #cadArqModels{background:#fbfcfd;color:#17222a;border-color:#cdd6dd}.bl-light #cadArqModels .m{background:#eef3f6;border-color:#cdd6dd}.bl-light #cadArqModels .hd span,.bl-light #cadArqModels .m small,.bl-light #cadArqModels .ft p{color:#55646f}.bl-light #cadArqModels button.b{background:#eef3f6;color:#17222a;border-color:#cdd6dd}
 @media (max-width:640px){#cadArqModels .grid{grid-template-columns:1fr}}
 `;document.head.append(css);}
- const box=document.createElement('section');box.id='cadArqModels';box.setAttribute('role','dialog');box.setAttribute('aria-label','Elegí un modelo');box.setAttribute('translate','no');box.dataset.noCadTranslate='';
+ const box=document.createElement('section');box.id='cadArqModels';box.setAttribute('role','dialog');box.setAttribute('aria-label',arqL('Elegí un modelo','Choose a layout'));box.setAttribute('translate','no');box.dataset.noCadTranslate='';
  const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
  const omitted=plans[0]?.understood?.omitted||[];
- box.innerHTML='<div class="hd"><b>ELEGÍ UN MODELO</b><span>'+esc(raw)+'</span><button type="button" class="x" data-x aria-label="Cerrar">×</button></div><div class="grid">'+
-  plans.map((p,i)=>{let svg='';try{svg=arqPlanThumbnail(p)}catch(e){svg='<div style="height:120px"></div>'}return '<button type="button" class="m" data-i="'+i+'">'+svg+'<b>Modelo '+((p.proposal??i)%12+1)+'</b><small>'+esc(arqPlanFacts(p))+'</small></button>'}).join('')+
-  '</div><div class="ft"><p>'+esc(omitted.length?'No incluido en el dibujo: '+omitted.join(', ')+'.':'Anteproyecto editable: muros nativos, aberturas y bloques dinámicos. No verifica estructura, terreno ni normativa.')+'</p>'+(Number.isFinite(plans[0]?.areaFit?.target)&&window.CAD2D_BLOCK_BROWSER?.openHouses?'<button type="button" class="b" data-saved>Casas guardadas de '+plans[0].areaFit.target+' m²</button>':'')+'<button type="button" class="b" data-more>Otros 3</button></div>';
+ box.innerHTML='<div class="hd"><b>'+arqL('ELEGÍ UN MODELO','CHOOSE A LAYOUT')+'</b><span>'+esc(raw)+'</span><button type="button" class="x" data-x aria-label="'+arqL('Cerrar','Close')+'">×</button></div><div class="grid">'+
+  plans.map((p,i)=>{let svg='';try{svg=arqPlanThumbnail(p)}catch(e){svg='<div style="height:120px"></div>'}return '<button type="button" class="m" data-i="'+i+'">'+svg+'<b>'+arqL('Modelo ','Layout ')+(shown.length+i+1)+'</b><small>'+esc(arqPlanFacts(p))+'</small></button>'}).join('')+
+  '</div><div class="ft"><p>'+esc(omitted.length?arqL('No incluido en el dibujo: ','Not included in the drawing: ')+omitted.join(', ')+'.':arqL('Anteproyecto editable: muros nativos, aberturas y bloques dinámicos. No verifica estructura, terreno ni normativa.','Editable preliminary design: native walls, openings and dynamic blocks. It does not check structure, site or code.'))+'</p>'+(Number.isFinite(plans[0]?.areaFit?.target)&&window.CAD2D_BLOCK_BROWSER?.openHouses?'<button type="button" class="b" data-saved>'+arqL('Casas guardadas de ','Saved houses of ')+plans[0].areaFit.target+' m²</button>':'')+'<button type="button" class="b" data-more>'+arqL('Otros 3','3 more')+'</button></div>';
  host.append(box);
+ const bar=document.getElementById('cadArqInstructionBar');
+ if(bar&&bar.offsetHeight&&bar.offsetTop>box.offsetHeight+16)box.style.bottom=(host.clientHeight-bar.offsetTop+8)+'px';
  box.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')box.remove()});
  box.addEventListener('click',async e=>{
   if(e.target.closest('[data-x]'))return box.remove();
   if(e.target.closest('[data-saved]')){box.remove();return arqOpenHouseGallery('Casas de '+plans[0].areaFit.target+' m²');}
-  if(e.target.closest('[data-more]')){const b=e.target.closest('[data-more]');b.disabled=true;b.textContent='Calculando…';const next=[];for(let i=0;i<3;i++){try{const p=await solveArchitecture(raw);if(epoch!==arqCommandEpoch)return;if(arqHouseChoice(p))next.push(p)}catch(err){}}if(next.length)arqShowHouseModels(raw,next,epoch);else{b.disabled=false;b.textContent='Otros 3'}return;}
+  if(e.target.closest('[data-more]')){const b=e.target.closest('[data-more]');b.disabled=true;b.textContent=arqL('Calculando…','Calculating…');const next=await arqCollectHouseModels(raw,[],3,epoch,[...shown,...plans]);if(!next)return;if(next.length)arqShowHouseModels(raw,next,epoch,[...shown,...plans]);else{b.disabled=false;b.textContent=arqL('Otros 3','3 more')}return;}
   const m=e.target.closest('[data-i]');if(!m)return;
   const plan=plans[Number(m.dataset.i)];box.remove();
   if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');
-  CORE.toast('ARQASSIST · clic en el origen para ubicar el modelo');
+  CORE.toast(arqL('ARQASSIST · clic en el origen para ubicar el modelo','ARQASSIST · click the origin to place the layout'));
   startPick(1,'ARQASSIST · clic en origen / click origin',([p])=>{
    if(epoch!==arqCommandEpoch)return;
    try{const n=applyArchitecture(plan,p);CORE.toast('ARQASSIST · '+n+' entidades CAD / entities drawn')}

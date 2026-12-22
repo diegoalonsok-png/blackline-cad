@@ -268,3 +268,6 @@ html[data-theme=light]{--grid:#0000000f}
 .section h2{font-weight:450;letter-spacing:-.045em;line-height:1.04}
 .section .lead{color:var(--muted)}
 .juice-model img{aspect-ratio:1972/1158;object-fit:cover}
+
+/* Tres videos seguidos: bloques, plantas y ArqAssist */
+.insert-films .story+.story{margin-top:clamp(56px,7vw,120px)}
