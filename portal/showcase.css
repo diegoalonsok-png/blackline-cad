@@ -239,12 +239,12 @@ body:has(#studio[open]){overflow:hidden}
 }
 
 /* Portada: grilla en perspectiva, titular grande y edificio en líneas. */
-:root{--grid:#ffffff0f}
+:root{--grid:#ffffff0b}
 html[data-theme=light]{--grid:#0000000f}
 .opening{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);padding-bottom:clamp(96px,12vh,150px)}
 .opening::before{content:"";position:absolute;left:-30%;right:-30%;top:18%;bottom:-40%;z-index:-1;pointer-events:none;
  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:72px 72px;
- transform:perspective(760px) rotateX(62deg);transform-origin:50% 0;-webkit-mask-image:linear-gradient(#000 0,#000 30%,transparent 95%);mask-image:linear-gradient(#000 0,#000 30%,transparent 95%)}
+ transform:perspective(760px) rotateX(62deg);transform-origin:50% 0;-webkit-mask-image:linear-gradient(transparent 0,#000 22%,#000 45%,transparent 92%);mask-image:linear-gradient(transparent 0,#000 22%,#000 45%,transparent 92%)}
 .opening .pitch h1{font-size:clamp(72px,8.4vw,164px);line-height:.94;letter-spacing:-.07em}
 :lang(es) .opening .pitch h1{font-size:clamp(64px,7.5vw,148px)}
 .hero-drawing{margin:0;position:relative;width:100%;aspect-ratio:1/1;max-height:min(74vh,720px);color:var(--white)}
