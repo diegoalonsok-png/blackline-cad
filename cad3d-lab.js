@@ -7635,11 +7635,18 @@ function beginFallback(){
 
 /* Firma de la planta 2D usada para construir el BIM: si cambió, al volver al 3D se avisa que conviene actualizar. */
 var cad3dLastPlanSig=null;
-function cad3dPlanSignature(){try{var st=window.CAD2D_CORE&&window.CAD2D_CORE.state;if(!st)return null;var parts=[];(st.entities||[]).forEach(function(e){if(!e||e.cadHidden)return;if(e.wall2d)parts.push(['w',e.wall2d.group,e.wall2d.guideA&&e.wall2d.guideA.x,e.wall2d.guideA&&e.wall2d.guideA.y,e.wall2d.guideB&&e.wall2d.guideB.x,e.wall2d.guideB&&e.wall2d.guideB.y,e.wall2d.thickness,e.bim&&JSON.stringify(e.bim)]);else if(e.type==='blockRef'&&(e.autoOpeningRef!=null||e.bim||(st.blocks&&st.blocks[e.blockName]&&st.blocks[e.blockName].parametric)))parts.push(['b',e.id,e.blockName,e.p&&e.p.x,e.p&&e.p.y,e.rotation,e.scale,e.scaleX,JSON.stringify(e.params||null)]);else if(e.bim)parts.push(['t',e.id,JSON.stringify(e.bim),JSON.stringify(e.pts||e.a||null)]);});var str=JSON.stringify(parts),h=0;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return parts.length+':'+h;}catch(e){return null;}}
-function cad3dCheckPlanChanged(){if(!cad3dLastPlanSig)return;var now=cad3dPlanSignature();if(now&&now!==cad3dLastPlanSig&&records.some(function(r){return typeof r.bimSource2D==='string'&&!r.cad3dFrom2DView;}))text('La planta 2D cambió desde que construiste el BIM · «Build BIM from CAD2D» actualiza el modelo sin duplicar');}
+function cad3dPlanSignature(){try{var st=window.CAD2D_CORE&&window.CAD2D_CORE.state;if(!st)return null;var parts=[];(st.entities||[]).forEach(function(e){if(!e||e.cadHidden)return;
+ if(e.wall2d)parts.push(['w',e.layer,e.wall2d.group,e.wall2d.guideA&&e.wall2d.guideA.x,e.wall2d.guideA&&e.wall2d.guideA.y,e.wall2d.guideB&&e.wall2d.guideB.x,e.wall2d.guideB&&e.wall2d.guideB.y,e.wall2d.thickness,e.wall2d.justify,e.autoOpeningRef,e.bim]);
+ else if(e.type==='blockRef')parts.push(['b',e.layer,e.id,e.blockName,e.p&&e.p.x,e.p&&e.p.y,e.rotation,e.scale,e.scaleX,e.scaleY,e.params,e.bim]);
+ else if(e.bim)parts.push(['t',e.layer,e.id,e.bim,e.pts,e.a,e.b]);
+ if(e.arqPlan&&e.arqPlan.rooms)parts.push(['r',e.arqPlan.origin,e.arqPlan.rooms]);});
+ var str=JSON.stringify(parts),h=0;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return parts.length+':'+h;}catch(e){return null;}}
+function cad3dCheckPlanChanged(){
+ if(cad3dBimLinks.length&&cad3dBimSyncOn){cad3dBimSyncStart();cad3dBimSyncSeen=cad3dPlanSignature();if(cad3dBimSyncRun(false))return;}
+ if(!cad3dLastPlanSig)return;var now=cad3dPlanSignature();if(!cad3dBimSyncOn&&now&&now!==cad3dLastPlanSig&&records.some(function(r){return typeof r.bimSource2D==='string'&&!r.cad3dFrom2DView;}))text('La planta 2D cambió desde que construiste el BIM · BIMSYNC NOW o «Build BIM from CAD2D» actualizan el modelo');}
 /* Proyecto único: el .cadjson del 2D guarda también el modelo 3D/BIM (campo model3d). Al abrirlo,
    el modelo queda pendiente y se carga en cuanto el 3D está listo. */
-async function cad3dLoadPendingProject(){var p=window.CAD2D_PENDING_3D;if(!p||!root)return false;window.CAD2D_PENDING_3D=null;for(var w=0;w<80&&!T;w++)await new Promise(function(r){setTimeout(r,100);});var json=JSON.stringify(p.data);var ok=await readJSON({target:{files:[{name:String(p.name||'proyecto').replace(/\.(cadjson|json)$/i,'')+'.3djson',text:async function(){return json;}}],value:''}});if(ok!==false)text('Modelo 3D y BIM cargado desde el proyecto');return ok!==false;}
+async function cad3dLoadPendingProject(){var p=window.CAD2D_PENDING_3D;if(!p||!root)return false;window.CAD2D_PENDING_3D=null;for(var w=0;w<80&&!T;w++)await new Promise(function(r){setTimeout(r,100);});var json=JSON.stringify(p.data);var ok=await readJSON({target:{files:[{name:String(p.name||'proyecto').replace(/\.(cadjson|json)$/i,'')+'.3djson',text:async function(){return json;}}],value:''}});if(ok!==false){text('Modelo 3D y BIM cargado desde el proyecto');cad3dBimLinksRebind();cad3dCheckPlanChanged();}return ok!==false;}
 async function open(){
  var firstOpen=!root;
  build();root.hidden=false;document.getElementById('cad3dOpen').setAttribute('aria-pressed','true');
@@ -8459,7 +8466,7 @@ function placePoint(pt){
   records.filter(function(r){return ids.has(r.id)&&editableRecord(r);}).forEach(function(r){
    var dest=kind==='copy'?cad3dCloneRecord(r):r;
    if(kind==='copy'){
-    dest.id=serial++;delete dest.bimSource2D;dest.openings?.forEach(o=>delete o.bimSource2D);delete dest.ifcGuid;if(dest.ifcNativeProps)delete dest.ifcNativeProps.NativeId;dest.openings?.forEach(function(o){o.id=serial++;});records.push(dest);
+    dest.id=serial++;delete dest.bimSource2D;delete dest.bimSyncBase;dest.openings?.forEach(o=>delete o.bimSource2D);delete dest.ifcGuid;if(dest.ifcNativeProps)delete dest.ifcNativeProps.NativeId;dest.openings?.forEach(function(o){o.id=serial++;});records.push(dest);
    }
    dest.x+=dx;dest.y+=dy;dest.z=(dest.z||0)+dz;moved.push(dest.id);
   });
@@ -10101,7 +10108,7 @@ function cad3dHistoryJSON(){
    mix:finite(m.mix,0),bump:finite(m.bump,1),roughness:finite(m.roughness,85)};
  });
  return JSON.stringify({records:records,layers:layers,currentLayer:currentLayer,
-  serial:serial,underlay:underlay,materials:materials,lights:cad3dLights,bimGrid:cad3dBimGrid},function(k,v){return k==='meshVertices'&&Array.isArray(v)?cad3dHistoryMeshRef(v):v;});
+  serial:serial,underlay:underlay,materials:materials,lights:cad3dLights,bimGrid:cad3dBimGrid,bimLinks:cad3dBimLinks},function(k,v){return k==='meshVertices'&&Array.isArray(v)?cad3dHistoryMeshRef(v):v;});
 }
 function cad3dHistoryButtons(){
  if(!root)return;
@@ -10150,7 +10157,7 @@ function cad3dHistoryRestore(index){
   serial=state.serial;underlay=state.underlay;
   if(state.lights){cad3dLightRestore(state.lights);cad3dLightsSave(false);cad3dLightsUpdateScene();cad3dLightPaletteRender()}
   cad3dCustomMaterials=state.materials||{};
-  cad3dBimGrid=cad3dBimGridSanitize(state.bimGrid);try{cad3dBimGridDraw();}catch(_e){}
+  cad3dBimLinks=cad3dBimLinksSanitize(state.bimLinks);cad3dBimGrid=cad3dBimGridSanitize(state.bimGrid);try{cad3dBimGridDraw();}catch(_e){}
   // Cached textures must never leak newer images into an older restored state.
   Object.keys(cad3dTextureCache).forEach(function(key){cad3dTextureCache[key]?.dispose?.();});
   cad3dTextureCache={};
@@ -11432,7 +11439,7 @@ function change(e){
 /* CAD3D_EDIT_ENHANCEMENTS_V1: duplicate, locate and recolor imported geometry. */
 function cad3dCloneObject(id){
  var source=records.find(function(r){return r.id===id&&editableRecord(r);});if(!source)return;
- var copy=cad3dCloneRecord(source);copy.id=serial++;delete copy.bimSource2D;copy.openings?.forEach(o=>delete o.bimSource2D);delete copy.ifcGuid;if(copy.ifcNativeProps)delete copy.ifcNativeProps.NativeId;copy.x=(source.x||0)+.65;copy.y=(source.y||0)+.65;
+ var copy=cad3dCloneRecord(source);copy.id=serial++;delete copy.bimSource2D;delete copy.bimSyncBase;copy.openings?.forEach(o=>delete o.bimSource2D);delete copy.ifcGuid;if(copy.ifcNativeProps)delete copy.ifcNativeProps.NativeId;copy.x=(source.x||0)+.65;copy.y=(source.y||0)+.65;
  // Ensure architectural openings receive unique object-local identifiers.
  if(copy.openings)copy.openings.forEach(function(o){o.id=serial++;});
  records.push(copy);selected=[copy.id];selectedOpeningId=null;
@@ -11752,7 +11759,7 @@ function cad3dMoveXYZ(dx,dy,dz){
 // Reflect local X, then rotate the frame. This keeps hosted openings editable.
 function cad3dMirrorNative(r,axis,coordinate,copy){
  const m=cad3dCloneRecord(r);
- if(copy){delete m.ifcGuid;delete m.bimSource2D;delete m.ifcNativeProps;}
+ if(copy){delete m.ifcGuid;delete m.bimSource2D;delete m.bimSyncBase;delete m.ifcNativeProps;}
  if(axis==='z'){
   if(m.type!=='imported3d'&&m.type!=='box')throw Error('MIRROR3D · Usá X o Y para muros y losas con vanos');
   m.z=2*coordinate-m.z-m.h;
@@ -13023,7 +13030,7 @@ function cad3dArraySelection(mode,args){
   const copies=plan.map(p=>{
    const copy=cad3dCloneRecord(p.source);
    Object.assign(copy,{x:p.x,y:p.y,z:p.z,rot:p.rot});
-   delete copy.id;
+   delete copy.id;delete copy.bimSource2D;delete copy.bimSyncBase;delete copy.bimSourceDoc;delete copy.ifcGuid;copy.openings?.forEach(o=>{o.id=serial++;delete o.bimSource2D;});
    return copy;
   });
   return cad3dCommitSolids([],copies,(mode==='rect'?'ARRAY3D':'ARRAYPOLAR3D')+' · '+copies.length+' copias independientes');
@@ -13366,6 +13373,8 @@ function run3DCommand(){
  }
  if(raw&&!placing&&/^[A-Z][A-Z0-9]*(?:\s+[A-Z]+)?$/i.test(raw)&&!/^SHORTCUTMENU/i.test(raw))cad3dLastCommand=raw.toUpperCase();
  const cwCmd=raw.match(/^(CURTAINWALL|MUROCORTINA|CORTINA)(?:\s+(.+))?$/i);if(cwCmd)return cad3dCurtainCommand(cwCmd[2]||'');
+ const syncCmd=raw.match(/^(BIMSYNC|SINCRONIZARBIM|BIMVINCULO)(?:\s+(.+))?$/i);if(syncCmd)return cad3dBimSyncCommand(syncCmd[2]);
+ if(/^BIMFROM2D$/i.test(raw))return buildBimFromOpenCAD2D();
  const gridCmd=raw.match(/^(BIMGRID|EJES|GRIDBIM)(?:\s+(.+))?$/i);if(gridCmd)return cad3dBimGridCommand(gridCmd[2]||'');
  const poly3=raw.match(/^3DPOLY(?:\s+(.+))?$/i);if(poly3)return cad3dCreatePolyline3D(poly3[1]||'');
  const editCmd=raw.match(/^(SOLIDEDIT|THICKEN)(?:\s+(.+))?$/i);if(editCmd)return editCmd[1].toUpperCase()==='SOLIDEDIT'?cad3dSolidEdit(editCmd[2]||''):cad3dThickenSelection(editCmd[2]||'');
@@ -14819,6 +14828,153 @@ function cad3dSpacesFromCAD2D(){
  for(const sp of out)sp.name=sp.name.n&&count[sp.name.base]>1?sp.name.base+' '+sp.name.n:sp.name.base;
  return out.slice(0,500);
 }
+/* ------------------------------------------------------------------------------------------------
+ * BIM vinculado a la planta 2D. Cada objeto construido desde el 2D recuerda el valor con que nació
+ * (bimSyncBase). Al cambiar la planta sólo se escribe lo que cambió en el 2D: lo ajustado a mano en
+ * 3D (alturas, antepechos, materiales, capas, vanos agregados) se conserva. BIMSYNC ON | OFF | NOW. */
+var cad3dBimLinks=[],cad3dBimSyncTried=new Map(),cad3dBimSyncTimer=0,cad3dBimSyncSeen=null,cad3dBimSyncOn=true;
+try{cad3dBimSyncOn=localStorage.getItem('blackline-cad3d-bim-sync-v1')!=='off';}catch(_e){}
+const CAD3D_SYNC_PLAN=['x','y','w','d','rot'],CAD3D_SYNC_OPENING=['offset','w'];
+function cad3dSyncSame(a,b){
+ if(typeof a==='number'&&typeof b==='number')return Math.abs(a-b)<1e-6;
+ if(a&&b&&typeof a==='object'&&typeof b==='object'){
+  const k=Object.keys(a),q=Object.keys(b);return Array.isArray(a)===Array.isArray(b)&&k.length===q.length&&k.every(v=>Object.prototype.hasOwnProperty.call(b,v)&&cad3dSyncSame(a[v],b[v]));
+ }
+ return a===b;
+}
+function cad3dSyncBase(spec){
+ const skip=new Set(['id','bimSource2D','bimSourceDoc','bimSyncBase','cad3dFrom2DView','type']),o={};
+ for(const k of Object.keys(spec))if(!skip.has(k)&&k!=='openings'&&spec[k]!==undefined)o[k]=spec[k];
+ o.openings=(spec.openings||[]).filter(v=>v.bimSource2D).map(v=>{const q={src:v.bimSource2D};for(const k of Object.keys(v))if(!skip.has(k)&&v[k]!==undefined)q[k]=v[k];return q;});
+ return JSON.parse(JSON.stringify(o));
+}
+/* Mezcla campo por campo. prev = objeto actual en 3D, base = lo que dio el 2D la última vez, spec = lo que da ahora. */
+function cad3dSyncFields(prev,base,spec,group,out,stat){
+ const moved=group.some(k=>!cad3dSyncSame(base[k],spec[k])),edited=group.some(k=>prev[k]!==undefined&&!cad3dSyncSame(prev[k],base[k]));
+ if(moved){if(edited)stat.conflicts++;for(const k of group)if(spec[k]!==undefined)out[k]=spec[k];}
+ else if(edited)stat.kept++;
+ let kept=false;
+ for(const k of new Set([...Object.keys(spec),...Object.keys(base)])){
+  if(group.includes(k)||['openings','src','bimSource2D','bimSourceDoc','type','id'].includes(k))continue;
+  const mine=prev[k]!==undefined&&!cad3dSyncSame(prev[k],base[k]);
+  if(mine){kept=true;continue;}
+  if(spec[k]===undefined)delete out[k];else out[k]=JSON.parse(JSON.stringify(spec[k]));
+ }
+ if(kept)stat.kept++;
+ return moved;
+}
+function cad3dSyncRecord(prev,spec,fits,nextId,stat){
+ const base=prev.bimSyncBase,out=Object.assign({},prev);
+ cad3dSyncFields(prev,base,spec,CAD3D_SYNC_PLAN,out,stat);
+ // Las capas de un muro suman su espesor: si el espesor cambió en el 2D, mandan las del 2D.
+ if(spec.bimWallLayers&&!cad3dSyncSame(out.d,prev.d))out.bimWallLayers=JSON.parse(JSON.stringify(spec.bimWallLayers));
+ out.bimSource2D=spec.bimSource2D;if(spec.bimSourceDoc!==undefined)out.bimSourceDoc=spec.bimSourceDoc;
+ out.openings=[];
+ const mine=(prev.openings||[]).slice(),was=new Map((base.openings||[]).map(o=>[o.src,o]));
+ for(const o of spec.openings||[]){
+  const b=was.get(o.bimSource2D),i=mine.findIndex(p=>p.bimSource2D&&p.bimSource2D===o.bimSource2D),p=i>=0?mine.splice(i,1)[0]:null;
+  if(p&&b){const q=Object.assign({},p);cad3dSyncFields(p,b,o,CAD3D_SYNC_OPENING,q,stat);
+   if(fits(out,q))out.openings.push(q);else{stat.conflicts++;out.openings.push(Object.assign({},p,o,{id:p.id}));}continue;}
+  if(!p&&b&&cad3dSyncSame(b.offset,o.offset)&&cad3dSyncSame(b.w,o.w)){stat.kept++;continue;}// quitada a mano en 3D
+  out.openings.push(Object.assign({},p||{},o,{id:p?p.id:nextId()}));
+ }
+ // Vanos agregados a mano: quedan en su lugar del edificio aunque el muro se haya alargado.
+ for(const p of mine){
+  if(p.bimSource2D)continue;// venía del 2D y ya no está
+  const q=Object.assign({},p);
+  if(prev.type==='wall'){
+   const a=(prev.rot||0)*Math.PI/180,c=(out.rot||0)*Math.PI/180,X=prev.x+Math.cos(a)*(p.offset||0),Y=prev.y+Math.sin(a)*(p.offset||0);
+   q.offset=Math.abs((((out.rot||0)-(prev.rot||0))%180+180)%180)<1e-3?(X-out.x)*Math.cos(c)+(Y-out.y)*Math.sin(c):p.offset;
+  }
+  if(fits(out,q)){out.openings.push(q);}else stat.lost++;
+ }
+ out.bimSyncBase=cad3dSyncBase(spec);
+ return out;
+}
+/* Plan puro de sincronización: no toca el modelo. auto=true respeta lo borrado a mano en 3D. */
+function cad3dSyncPlan(prior,specs,opts){
+ const stat={updated:0,added:0,removed:0,kept:0,conflicts:0,lost:0,skipped:0},byKey=new Map(prior.map(r=>[r.bimSource2D,r])),known=new Set(opts.keys||[]),seen=new Set(),replace=new Map(),add=[];
+ for(const spec of specs){
+  const key=spec.bimSource2D,prev=key&&byKey.get(key);if(key)seen.add(key);
+  if(!prev){if(opts.auto&&(!key||known.has(key))){stat.skipped++;continue;}add.push(spec);stat.added++;continue;}
+  if(!prev.bimSyncBase||opts.locked?.(prev)){stat.skipped++;continue;}
+  if(cad3dSyncSame(prev.bimSyncBase,cad3dSyncBase(spec)))continue;
+  replace.set(prev.id,cad3dSyncRecord(prev,spec,opts.fits,opts.nextId,stat));stat.updated++;
+ }
+ const gone=prior.filter(r=>!seen.has(r.bimSource2D)&&!opts.locked?.(r));stat.removed=gone.length;
+ return {replace,add,gone,stat};
+}
+function cad3dSyncKey(r){return typeof r?.bimSource2D==='string'&&r.bimSource2D.indexOf('["wall-detected"')!==0?r.bimSource2D:null;}
+function cad3dSyncLevel(r){return JSON.stringify([r?.bimLevel?.name??'',Number(r?.bimLevel?.elevation??r?.z??0).toFixed(3)]);}
+function cad3dSyncPrior(doc,level){const once=new Set();return records.filter(r=>{const k=cad3dSyncKey(r);if(!k||r.cad3dFrom2DView||(r.bimSourceDoc||'')!==doc||cad3dSyncLevel(r)!==level||once.has(k))return false;once.add(k);return true;});}
+function cad3dBimLinksSanitize(v){
+ return (Array.isArray(v)?v:[]).slice(0,60).filter(l=>l&&typeof l.doc==='string'&&typeof l.level==='string'&&[l.height,l.elevation,l.slab].every(Number.isFinite)&&Array.isArray(l.keys)&&Array.isArray(l.layers))
+  .map(l=>({doc:l.doc.slice(0,200),level:l.level.slice(0,200),height:l.height,elevation:l.elevation,slab:l.slab,layers:l.layers.slice(0,2000).map(String),known:(Array.isArray(l.known)?l.known:l.layers).slice(0,2000).map(String),keys:l.keys.slice(0,1000).filter(k=>typeof k==='string'&&k.length<=512)}));
+}
+function cad3dBimSyncDoc(){return String(document.getElementById('filename')?.textContent||'').trim().slice(0,200);}
+/* Se llama al construir o actualizar desde el 2D: guarda alturas y capas usadas, para repetir igual sin preguntar. */
+function cad3dBimLinkStore(core,specs,values){
+ const keys=specs.map(cad3dSyncKey).filter(Boolean);if(!keys.length)return;
+ const all=core.state.layers||[],link={doc:cad3dBimSyncDoc(),level:cad3dSyncLevel(specs[0]),height:values[0],elevation:values[1],slab:values[2],layers:all.filter(l=>l.visible!==false&&!l.frozen).map(l=>String(l.id)),known:all.map(l=>String(l.id)),keys};
+ cad3dBimLinks=cad3dBimLinks.filter(l=>l.doc!==link.doc||l.level!==link.level).concat([link]);
+ cad3dBimSyncSeen=cad3dPlanSignature();cad3dBimSyncStart();
+}
+/* La planta tal como se la usó para ese piso, aunque ahora se estén mirando las capas de otro. */
+function cad3dBimLinkData(state,link){
+ const use=new Set(link.layers),known=new Set(link.known),single=cad3dBimLinks.filter(l=>l.doc===link.doc).length<2;
+ return Object.assign({},state,{entities:state.entities,blocks:state.blocks,unit:state.unit,layers:(state.layers||[]).map(l=>{const on=use.has(String(l.id))||single&&!known.has(String(l.id))&&l.visible!==false&&!l.frozen;return Object.assign({},l,{visible:on,frozen:!on});})});
+}
+/* Planta y modelo guardados en un mismo proyecto siguen vinculados aunque el archivo cambie de nombre. */
+function cad3dBimLinksRebind(){
+ const doc=cad3dBimSyncDoc(),names=new Set(cad3dBimLinks.map(l=>l.doc));if(!doc||names.size!==1||names.has(doc))return;
+ const old=[...names][0];cad3dBimLinks.forEach(l=>{l.doc=doc;});records.forEach(r=>{if(r.bimSourceDoc===old)r.bimSourceDoc=doc;});
+}
+function cad3dBimSyncRun(force){
+ const core=window.CAD2D_CORE;if(!core?.state||core.blockEdit?.())return 0;
+ if(placing||active3DGrip||dragging||cad3dHistory.replaying||cad3dHistory.suspended)return 0;
+ const doc=cad3dBimSyncDoc(),links=cad3dBimLinks.filter(l=>l.doc===doc);let changed=0;
+ for(const link of links){
+  const prior=cad3dSyncPrior(doc,link.level);if(!prior.length)continue;
+  let result;
+  try{result=cad3dPlanBimFrom2D(cad3dBimLinkData(core.state,link),{height:link.height,elevation:link.elevation,slabThickness:link.slab,autoSlabs:true,autoMaterials:true,level:JSON.parse(link.level)[0]||undefined});}
+  catch(e){text('BIM sin actualizar: la planta 2D está incompleta ('+(e.message||e)+') · el modelo queda como estaba');continue;}
+  const specs=result.records.filter(cad3dSyncKey);specs.forEach(s=>{s.bimSourceDoc=doc;});
+  if(!specs.length||cad3dSyncLevel(specs[0])!==link.level){if(force)text('BIMSYNC · el nivel de la planta cambió: usá BIMFROM2D');continue;}
+  const print=JSON.stringify(specs),tag=doc+'|'+link.level;
+  if(!force&&cad3dBimSyncTried.get(tag)===print)continue;
+  cad3dBimSyncTried.set(tag,print);
+  const plan=cad3dSyncPlan(prior,specs,{auto:true,keys:link.keys,fits:(h,o)=>openingFitsCADHost(h,o,o.id),nextId:()=>serial++,locked:r=>!!r.locked||!!layerForRecord(r).locked});
+  const s=plan.stat;if(!s.updated&&!s.added&&!s.removed)continue;
+  if(records.length+plan.add.length-plan.gone.length>1000){text('BIM sin actualizar: se supera el límite de 1000 objetos 3D');continue;}
+  // Un borrado grande puede ser una capa apagada o un archivo distinto: no se quita nada sin que lo pida.
+  if(!force&&plan.gone.length>3&&plan.gone.length>prior.length*.3){text('La planta 2D perdió '+plan.gone.length+' de '+prior.length+' objetos: el BIM no se tocó · BIMSYNC NOW lo aplica');continue;}
+  cad3dHistoryStart();
+  const gone=new Set(plan.gone.map(r=>r.id)),fresh=plan.add.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.bimSyncBase=cad3dSyncBase(spec);r.openings.forEach(o=>o.id=serial++);return r;});
+  records=records.filter(r=>!gone.has(r.id)).map(r=>plan.replace.get(r.id)||r).concat(fresh);
+  link.keys=[...new Set(link.keys.filter(k=>specs.some(v=>v.bimSource2D===k)).concat(specs.map(v=>v.bimSource2D)))];
+  selected=selected.filter(id=>records.some(r=>r.id===id));selectedOpeningId=null;
+  if(underlay&&Number(underlay.elevation)===link.elevation)try{underlay=cad3dReferenceFromCAD2D(cad3dBimLinkData(window.BlacklineCAD3DBridge.snapshot(),link),link.elevation);drawUnderlay();}catch(_e){}
+  redraw();renderProps();cad3dHistoryCapture();changed++;
+  text('BIM al día con la planta 2D · '+s.updated+' actualizados · '+s.added+' nuevos · '+s.removed+' quitados'+(s.kept?' · '+s.kept+' ajustes 3D conservados':'')+(s.conflicts?' · '+s.conflicts+' con cambio en ambos lados: mandó la planta':'')+(s.lost?' · '+s.lost+' vanos 3D ya no entran en su muro':'')+' · Ctrl+Z deshace');
+ }
+ return changed;
+}
+function cad3dBimSyncTick(){
+ if(!root||root.hidden||!cad3dBimSyncOn||document.hidden||!cad3dBimLinks.length)return;
+ const now=cad3dPlanSignature();if(!now||now===cad3dBimSyncSeen){cad3dBimSyncTick.last=now;return;}
+ if(cad3dBimSyncTick.last!==now){cad3dBimSyncTick.last=now;return;}// esperar a que la edición termine
+ if(placing||active3DGrip||dragging)return;
+ cad3dBimSyncSeen=now;cad3dBimSyncRun(false);
+}
+function cad3dBimSyncStart(){if(!cad3dBimSyncTimer)cad3dBimSyncTimer=setInterval(cad3dBimSyncTick,1200);}
+function cad3dBimSyncCommand(arg){
+ const o=String(arg||'').trim().toUpperCase();
+ if(o==='ON'||o==='OFF'){cad3dBimSyncOn=o==='ON';try{localStorage.setItem('blackline-cad3d-bim-sync-v1',o.toLowerCase());}catch(_e){}if(cad3dBimSyncOn)cad3dBimSyncStart();return text('BIMSYNC '+o+(cad3dBimSyncOn?' · el BIM sigue a la planta 2D':' · el BIM se actualiza sólo con BIMFROM2D o BIMSYNC NOW'));}
+ if(o&&!['NOW','AHORA'].includes(o))return text('BIMSYNC · ON · OFF · NOW');
+ if(!o)return text('BIMSYNC '+(cad3dBimSyncOn?'ON':'OFF')+' · '+cad3dBimLinks.filter(l=>l.doc===cad3dBimSyncDoc()).length+' piso(s) vinculados a esta planta · opciones: ON · OFF · NOW');
+ if(!cad3dBimLinks.some(l=>l.doc===cad3dBimSyncDoc()))return text('BIMSYNC · este modelo no está vinculado a la planta abierta: usá BIMFROM2D');
+ if(!cad3dBimSyncRun(true))text('BIMSYNC · el modelo ya coincide con la planta 2D');
+}
 function buildBimFromOpenCAD2D(auto){
  const core=window.CAD2D_CORE;if(!core?.state||core.blockEdit?.())return text('Open a CAD2D model outside the block editor');
  if(!editableRecord({layerId:currentLayer}))return text('Current 3D layer is not editable');
@@ -14856,26 +15012,32 @@ function buildBimFromOpenCAD2D(auto){
     cad3dLastBimImport={elevation:values[1],height:values[0]};
     cad3dHistoryStart();setPlacement(null);
     const KEEP=['id','ifcGuid','bimProps','layerId','ifcNativeProps','bimClassOverride','ifcClass','hidden','locked','materialColor','materialId','material','color'];
-    const touched=[];
+    const touched=[],stat={kept:0,conflicts:0,lost:0};
     for(const spec of upd){
-     const prev=prior.get(spec.bimSource2D),fresh=Object.assign(newRecord(spec.type),spec);
-     for(const k of KEEP)if(prev[k]!==undefined&&!(k in spec))fresh[k]=prev[k];
-     if(prev.name!==undefined&&!('name' in spec))fresh.name=prev.name;
-     if(prev.bimLevel!==undefined&&!('bimLevel' in spec))fresh.bimLevel=prev.bimLevel;
-     if(prev.styleId!==undefined&&!('styleId' in spec))fresh.styleId=prev.styleId;
-     fresh.openings=(spec.openings||[]).map(o=>{const was=(prev.openings||[]).find(p=>p.bimSource2D&&p.bimSource2D===o.bimSource2D);return was?Object.assign({},was,o,{id:was.id}):Object.assign({},o,{id:serial++});});
+     const prev=prior.get(spec.bimSource2D);let fresh;
+     if(prev.bimSyncBase)fresh=cad3dSyncRecord(prev,spec,(h,o)=>openingFitsCADHost(h,o,o.id),()=>serial++,stat);
+     else{// modelos anteriores al vínculo: no se sabe qué se ajustó a mano
+      fresh=Object.assign(newRecord(spec.type),spec);
+      for(const k of KEEP)if(prev[k]!==undefined&&!(k in spec))fresh[k]=prev[k];
+      if(prev.name!==undefined&&!('name' in spec))fresh.name=prev.name;
+      if(prev.bimLevel!==undefined&&!('bimLevel' in spec))fresh.bimLevel=prev.bimLevel;
+      if(prev.styleId!==undefined&&!('styleId' in spec))fresh.styleId=prev.styleId;
+      fresh.openings=(spec.openings||[]).map(o=>{const was=(prev.openings||[]).find(p=>p.bimSource2D&&p.bimSource2D===o.bimSource2D);return was?Object.assign({},was,o,{id:was.id}):Object.assign({},o,{id:serial++});});
+      for(const o of prev.openings||[])if(!o.bimSource2D&&openingFitsCADHost(fresh,o,o.id))fresh.openings.push(o);
+      fresh.bimSyncBase=cad3dSyncBase(spec);
+     }
      const i=records.indexOf(prev);if(i>=0)records[i]=fresh;touched.push(fresh.id);
     }
     const goneIds=new Set(gone.map(r=>r.id));if(goneIds.size)records=records.filter(r=>!goneIds.has(r.id));
-    const added=neu.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);
-    importSequence++;underlay=plan;drawUnderlay();selected=touched.concat(added.map(r=>r.id));selectedOpeningId=null;redraw();renderProps();cad3dHistoryCapture();
+    const added=neu.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);if(cad3dSyncKey(spec))r.bimSyncBase=cad3dSyncBase(spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);
+    cad3dBimLinkStore(core,result.records,values);importSequence++;underlay=plan;drawUnderlay();selected=touched.concat(added.map(r=>r.id));selectedOpeningId=null;redraw();renderProps();cad3dHistoryCapture();
     cad3dLastPlanSig=cad3dPlanSignature();
-    text('BIM actualizado desde el 2D · '+upd.length+' actualizados · '+added.length+' nuevos · '+gone.length+' quitados · Ctrl+Z deshace');
+    text('BIM actualizado desde el 2D · '+upd.length+' actualizados · '+added.length+' nuevos · '+gone.length+' quitados'+(stat.kept?' · '+stat.kept+' ajustes 3D conservados':'')+(stat.conflicts?' · '+stat.conflicts+' con cambio en ambos lados: mandó la planta':'')+(stat.lost?' · '+stat.lost+' vanos 3D ya no entran en su muro':'')+' · Ctrl+Z deshace');
     return;
    }
    if(willSync&&!window.confirm(summary))return;
   }
-  cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);importSequence++;underlay=plan;drawUnderlay();selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();if(!auto)cad3dLastPlanSig=cad3dPlanSignature();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns, '+st.beams+' beams, '+st.interiors+' interior objects · Ctrl+Z undo');
+  cad3dHistoryStart();setPlacement(null);const added=result.records.map(spec=>{const r=Object.assign(newRecord(spec.type),spec);if(!auto&&cad3dSyncKey(spec))r.bimSyncBase=cad3dSyncBase(spec);r.openings.forEach(o=>o.id=serial++);return r;});records.push(...added);if(!auto)cad3dBimLinkStore(core,result.records,values);importSequence++;underlay=plan;drawUnderlay();selected=added.map(r=>r.id);selectedOpeningId=null;redraw();renderProps();fit3DModel();cad3dHistoryCapture();if(!auto)cad3dLastPlanSig=cad3dPlanSignature();text('BIM 2D → 3D · '+st.walls+' walls, '+st.openings+' hosted openings, '+st.slabs+' slabs/roofs, '+st.columns+' columns, '+st.beams+' beams, '+st.interiors+' interior objects · Ctrl+Z undo');
  }catch(e){text('BIM 2D → 3D: '+(e.message||e));}
 }
 
@@ -15207,7 +15369,7 @@ async function importCADFile(ev,prefer3D=false){
 
 var cad3dFileName='Untitled.3djson',cad3dFileHandle=null,cad3dAutosaveTimer=null,cad3dSaveBusy=false;
 const cad3dBackupKey=cad3dExampleTab?'blackline-cad3d-pavilion-backup-v1':'blackline-cad3d-document-backup-v1',cad3dSaveTimeKey='blackline-cad3d-savetime-v1';
-function cad3dDocumentData(){return {format:'BLACKLINE-CAD3D-1',units:'m',records,serial,underlay,layers,currentLayer,materials:cad3dCustomMaterials,lights:cad3dLights,...(cad3dBimGrid?{bimGrid:cad3dBimGrid}:{})};}
+function cad3dDocumentData(){return {format:'BLACKLINE-CAD3D-1',units:'m',records,serial,underlay,layers,currentLayer,materials:cad3dCustomMaterials,lights:cad3dLights,...(cad3dBimGrid?{bimGrid:cad3dBimGrid}:{}),...(cad3dBimLinks.length?{bimLinks:cad3dBimLinks}:{})};}
 function cad3dSaveTime(){try{const v=localStorage.getItem(cad3dSaveTimeKey);return v===null?10:Number(v)||0;}catch(e){return 0;}}
 function cad3dBackup(silent=false){
  try{localStorage.setItem(cad3dBackupKey,JSON.stringify({name:cad3dFileName,date:Date.now(),data:cad3dDocumentData()}));if(!silent)text('Copia de seguridad 3D guardada en este navegador');return true;}
@@ -15343,6 +15505,7 @@ async function readJSON(e){
    if(CAD3D_BIM_CLASS_CHOICES.includes(r.bimClassOverride))o.bimClassOverride=r.bimClassOverride;
    if(typeof r.bimSource2D==='string'&&r.bimSource2D.length<=512)o.bimSource2D=r.bimSource2D;
    if(typeof r.bimSourceDoc==='string'&&r.bimSourceDoc.length<=200)o.bimSourceDoc=r.bimSourceDoc;
+   if(r.bimSyncBase&&typeof r.bimSyncBase==='object'&&!Array.isArray(r.bimSyncBase)&&o.bimSource2D&&JSON.stringify(r.bimSyncBase).length<=200000)o.bimSyncBase=r.bimSyncBase;
    if(r.bimProps&&typeof r.bimProps==='object'){const bp={};for(const [k,,t] of CAD3D_BIM_PROPS){const v=r.bimProps[k];if(t==='bool'&&typeof v==='boolean')bp[k]=v;else if(t==='number'&&Number.isFinite(v)&&v>=0)bp[k]=v;else if((t==='text'||t==='status')&&typeof v==='string'&&v.trim())bp[k]=v.trim().slice(0,40);}if(Object.keys(bp).length)o.bimProps=bp;}
    if(r.type==='wall'&&r.bimWallLayers){try{o.bimWallLayers=cad3dBimWallLayers(r.bimWallLayers,o.d);}catch(_){}}
    if(r.type==='polyline3d'){
@@ -15445,7 +15608,7 @@ async function readJSON(e){
   if(underlay?.segments.length)fitUnderlay();
   else drawUnderlay();
   var ids=layers.map(function(l){return Number(l.id.split('-')[1])||0;}).concat(records.flatMap(function(r){return [r.id].concat((r.openings||[]).map(function(o){return o.id;}));}));
-  serial=ids.reduce(function(max,id){return Math.max(max,finite(id,0));},Math.max(1,finite(data.serial,0)))+1;selected=[];cad3dBimGrid=cad3dBimGridSanitize(data.bimGrid);cad3dLightRestore(data.lights);cad3dLightsSave(false);cad3dLightsUpdateScene();cad3dLightPaletteRender();redraw();cad3dBimGridDraw();renderProps();cad3dFileName=file.name.replace(/\.bak$/i,'').replace(/\.json$/i,'.3djson');cad3dFileHandle=null;cad3dHistory.entries=[];cad3dHistory.index=-1;cad3dHistory.chars=0;cad3dHistoryStart();cad3dHistoryMeshPrune();text(records.length+' objetos 3D cargados (sin alterar CAD2D)');return true;
+  serial=ids.reduce(function(max,id){return Math.max(max,finite(id,0));},Math.max(1,finite(data.serial,0)))+1;selected=[];cad3dBimLinks=cad3dBimLinksSanitize(data.bimLinks);cad3dBimSyncTried.clear();cad3dBimSyncSeen=null;cad3dBimGrid=cad3dBimGridSanitize(data.bimGrid);cad3dLightRestore(data.lights);cad3dLightsSave(false);cad3dLightsUpdateScene();cad3dLightPaletteRender();redraw();cad3dBimGridDraw();renderProps();cad3dFileName=file.name.replace(/\.bak$/i,'').replace(/\.json$/i,'.3djson');cad3dFileHandle=null;cad3dHistory.entries=[];cad3dHistory.index=-1;cad3dHistory.chars=0;cad3dHistoryStart();cad3dHistoryMeshPrune();text(records.length+' objetos 3D cargados (sin alterar CAD2D)');return true;
  }catch(err){if(request===importSequence)text('No se pudo abrir .3DJSON: '+String(err.message||err));return false;}
 }
 window.addEventListener('keydown',function(ev){
