@@ -14,6 +14,6 @@ test('English PGP aliases follow Autodesk and remain independent from legacy Spa
 });
 test('CAD3D uses the shared command resolver',()=>{
  assert(src.includes('normalizeCommand:value=>cad2dNormalizeCommand(value)'));
- assert(three.includes('normalizeCommand?.(typed)'));
+ assert(three.includes("normalizeCommand?.((/^\\.?_/.test(typed)?'_':'')+raw)"));
  assert(three.includes('canonical!==upper?'));
 });
