@@ -2,7 +2,7 @@
 const OK=h=>/^(?:upload\.wikimedia\.org|covers\.openlibrary\.org|coverartarchive\.org|archive\.org|[\w-]+(?:\.[\w-]+)*\.archive\.org)$/.test(h);
 const no=s=>new Response(null,{status:s,headers:{"Cache-Control":"no-store"}});
 export async function onRequestGet({request}){
- if(request.headers.get("Sec-Fetch-Site")!=="same-origin")return no(403);
+ if((request.headers.get("Sec-Fetch-Site")||"same-origin")!=="same-origin")return no(403);
  let u;try{u=new URL(new URL(request.url).searchParams.get("u"))}catch{return no(400)}
  try{for(let i=0;i<5;i++){
   if(u.protocol==="http:")u.protocol="https:";if(u.protocol!=="https:"||u.port||u.username||!OK(u.hostname))return no(400);

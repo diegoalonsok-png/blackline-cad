@@ -9,7 +9,7 @@ function page(fetch){
      setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},hasAttribute(k){return k in this.attrs},
      append(...children){this.children.push(...children)},replaceChildren(...children){this.children=children;this.textContent=""},
      querySelector(selector){for(const child of this.children){if(child?.tagName?.toLowerCase()===selector.toLowerCase())return child;const found=child?.querySelector?.(selector);if(found)return found}return null},
-     addEventListener(k,cb){this.listeners[k]=cb},focus(){},click(){return this.onclick?.()},
+     showModal(){this.open=true},close(){this.open=false},addEventListener(k,cb){this.listeners[k]=cb},focus(){},click(){return this.onclick?.()},
      dispatchEvent(e){this['on'+e.type]?.(e);return this.listeners[e.type]?.(e)},
      requestSubmit(){return this.listeners.submit({preventDefault(){}})},reset(){nodes.q.value=""}
    };
@@ -21,7 +21,7 @@ function page(fetch){
    createElementNS:(_,tag)=>element(tag),documentElement:element("html"),body:element("body"),
    querySelectorAll:s=>s==="[data-scope]"?tabs:[],addEventListener(){}};
  const ctx=vm.createContext({document,location:{origin:"https://blackline-cad.org",search:"?lang=es"},navigator:{language:"es-AR"},
-   fetch,Event,URL,URLSearchParams,AbortController,setTimeout,clearTimeout,performance,addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){}})});
+   fetch,Event,URL,AbortSignal,innerWidth:1200,URLSearchParams,AbortController,setTimeout,clearTimeout,performance,addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){}})});
  vm.runInContext("this.window=this;",ctx);
  for(const [,file] of html.matchAll(/<script defer src="\.\/([\w.-]+)\?/g))vm.runInContext(read(file),ctx,{filename:file});
  const tab=s=>tabs.find(b=>b.dataset.scope===s);
@@ -40,7 +40,7 @@ test("private search uses no requests or remote previews and clears state",async
  await search("convertir dwg a dxf");
  assert.match(nodes.results.children[0].children[0].children[1].href,/\/convert\/dwg-a-dxf$/);
  await search("comando recortar");assert.equal(first().className,"command-match");
- nodes.erase.click();assert.equal(nodes.catalogue.hidden,true);assert.equal(nodes.q.value,"");
+ nodes.erase.click();nodes.wipeGo.click();assert.equal(nodes.catalogue.hidden,true);assert.equal(nodes.q.value,"");
  assert.equal(nodes.results.children.length,0);assert.equal(calls,0);
 });
 test("local filters, language switching, typo and alternate formats never resubmit externally",async()=>{
@@ -78,12 +78,12 @@ test("cancellation and superseding searches discard stale remote results",async(
  assert.equal(nodes.results.children[0].children.length,0);
 });
 test("only excerpts present in their cited result appear, and unsafe links are discarded",async()=>{
- const url="https://studio.example/plan",content="La propuesta de vivienda tiene una planta en L organizada en torno a un patio.";
+ const url="https://studio.example/plan",content="La vivienda en L es una planta organizada en torno a un patio.";
  const {nodes,search}=page(async()=>Response.json({
    results:[{title:"Plan",content,url,kind:"web"},{title:"Bad",url:"javascript:alert(1)"}],
    answer:[{text:"This invented answer cannot be found in the original snippet at all.",url},{text:content,url}]
  }));
- await search("casa de 90 m²");assert.equal(nodes.research.children.length,3);
+ await search("¿Qué es una vivienda en L?");assert.equal(nodes.research.children.length,3);
  assert.equal(nodes.research.children[1].textContent.trim(),content);
  assert.equal(nodes.research.children[1].children[0].href,url);
 });
@@ -91,8 +91,8 @@ test("compound answers, focused encyclopedia lookup and a follow-up keep the sam
  const sent=[],titles=[];
  const {nodes,search}=page(async(url,opts)=>{
    if(url!=="/search/api"){
-     if(url.searchParams?.has("gsrsearch"))titles.push(url.searchParams.get("gsrsearch"));
-     return Response.json({query:{pages:[]}});
+     const b=JSON.parse(opts.body);if(url==="/search/topic"&&b.q)titles.push(b.q);
+     return Response.json({related:[],pages:[]});
    }
    sent.push(JSON.parse(opts.body).q);
    return Response.json({results:[
@@ -105,20 +105,20 @@ test("compound answers, focused encyclopedia lookup and a follow-up keep the sam
  assert.equal(nodes.research.children[2].attrs["data-facet"],"Ubicación");
  await search("¿Y cuándo se construyó?");
  assert.equal(sent[1],"¿Cuándo se construyó Villa Savoye?");
- nodes.erase.click();await search("¿Y cuándo se construyó?");
+ nodes.erase.click();nodes.wipeGo.click();await search("¿Y cuándo se construyó?");
  assert.equal(sent[2],"¿Y cuándo se construyó?");
 });
 test("web image search has its own results and never discloses a private query",async()=>{
  let calls=0;
  const {nodes,search,tab}=page(async(url,opts)=>{
-   calls++;assert.equal(url.host,"commons.wikimedia.org");assert.equal(opts.credentials,"omit");
-   return Response.json({query:{pages:[{title:"File:Villa Savoye.JPG",imageinfo:[{mime:"image/jpeg",descriptionurl:"https://commons.wikimedia.org/wiki/File:Villa_Savoye.JPG",thumburl:"https://upload.wikimedia.org/thumb.jpg",extmetadata:{LicenseShortName:{value:"CC BY 4.0"}}}]}]}});
+   calls++;assert.equal(url,"/search/topic");assert.equal(JSON.parse(opts.body).want,"pictures");assert.equal(opts.credentials,"omit");
+   return Response.json({pages:[{title:"File:Villa Savoye.JPG",imageinfo:[{mime:"image/jpeg",descriptionurl:"https://commons.wikimedia.org/wiki/File:Villa_Savoye.JPG",thumburl:"https://upload.wikimedia.org/thumb.jpg",extmetadata:{LicenseShortName:{value:"CC BY 4.0"}}}]}]});
  });
  tab("images").click();await search("Villa Savoye");
  assert.equal(nodes.photos.hidden,false);assert.equal(calls,1);
  nodes.privateToggle.click();tab("images").click();await search("Panteón de Roma");
  assert.equal(calls,1);assert.equal(nodes.photos.hidden,true);assert.equal(nodes.catalogue.hidden,false);
- nodes.erase.click();assert.equal(nodes.photos.children.length,0);
+ nodes.erase.click();nodes.wipeGo.click();assert.equal(nodes.photos.children.length,0);
 });
 test("image matching, changing collection and text refinement do not call a provider",async()=>{
  let calls=0;
@@ -139,7 +139,7 @@ test("late photo decoding cannot repopulate a cleared search",async()=>{
  let resolve;
  ctx.BlacklineReference.inspect=()=>new Promise(r=>{resolve=r});
  nodes.imageFile.onchange({target:{files:[{}]}});
- nodes.erase.click();resolve({hash:"x".repeat(49),canvas:{}});
+ nodes.erase.click();nodes.wipeGo.click();resolve({hash:"x".repeat(49),canvas:{}});
  await new Promise(r=>setImmediate(r));
  assert.equal(nodes.reference.hidden,true);assert.equal(nodes.catalogue.hidden,true);
 });

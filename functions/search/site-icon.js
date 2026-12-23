@@ -11,7 +11,7 @@ export function icons(html,base){
  return out.sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
 }
 export async function onRequestPost({request}){
- if(request.headers.get("Origin")!==new URL(request.url).origin||request.headers.get("Sec-Fetch-Site")!=="same-origin")return no(403);
+ if(request.headers.get("Origin")!==new URL(request.url).origin)return no(403);
  let u;try{const b=JSON.parse((await request.text()).slice(0,500));u=new URL("https://"+String(b.host).toLowerCase()+"/")}catch{return no(400)}if(!ok(u))return no(400);
  const signal=AbortSignal.timeout(7000);let list=[];
  try{const p=await get(u,"text/html",signal);if(p){u=p.u;list=icons(await head(p.r,300000),p.u)}}catch{}

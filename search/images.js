@@ -45,20 +45,27 @@ async function search(p,signal){
  const translated=p.keys.map(canonical).join(" ");
  const terms=[p.subject.slice(0,180)];
  if(translated&&translated!==p.keys.join(" "))terms.push(translated);
- const tasks=terms.map(async term=>{
-   const u=new URL("https://commons.wikimedia.org/w/api.php");
-   u.search=new URLSearchParams({action:"query",generator:"search",gsrsearch:term,gsrnamespace:"6",gsrlimit:"24",
-     prop:"imageinfo",iiprop:"url|mime|extmetadata",iiurlwidth:"640",
-     iiextmetadatafilter:"ObjectName|ImageDescription|Artist|Credit|LicenseShortName",
-     format:"json",formatversion:"2",origin:"*"});
-   const res=await fetch(u,{signal,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"});
-   if(!res.ok)throw Error("image service");
-   const data=await res.json();if(data.error)throw Error("image query");
-   return Array.isArray(data.query?.pages)?data.query.pages:[];
- });
- const done=await Promise.allSettled(tasks);
- if(done.every(job=>job.status==="rejected"))throw Error("images unavailable");
- return candidates(p,done.flatMap(job=>job.status==="fulfilled"?job.value:[]));
+ return candidates(p,await pages({terms},signal));
 }
-root.BlacklineImages={search,candidates};
+// Las fotos se piden a Blackline, no a la fuente. Si el servidor no puede, pregunta el navegador, sin cookies ni remitente.
+async function pages(ask,signal){
+ const res=await fetch("/search/topic",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({want:"pictures",...ask})});
+ if(res.ok)return (await res.json()).pages||[];
+ return (await import("/lib/topic.mjs")).pictures(ask,{signal});
+}
+// Fotos para la columna de la derecha: primero las del artículo elegido, después las de Commons con ese nombre.
+async function beside({title,lang,terms,lead},signal){
+ const all=await pages({title,lang,terms},signal),rows=new Map(),named=new Set(words(terms.join(" ")).map(canonical));
+ for(const page of all){
+   const info=page?.imageinfo?.[0],meta=info?.extmetadata,image=trusted(info?.thumburl,"upload.wikimedia.org"),url=trusted(info?.descriptionurl,"commons.wikimedia.org"),license=plain(meta?.LicenseShortName?.value);
+   if(!image||!url||!license||!/^image\/(jpeg|png|webp)$/.test(info.mime)||rows.has(url))continue;
+   const name=plain(page.title).replace(/^[^:]+:/,"").replace(/\.[^.]+$/,"").replace(/_/g," ");
+   const about=words(name+" "+plain(meta.ObjectName?.value)+" "+plain(meta.ImageDescription?.value)).map(canonical),hit=[...named].filter(k=>about.includes(k)).length/Math.max(1,named.size);
+   if(!page.article&&hit<.6||/\b(watermark|meme|parody)\b/i.test(name))continue;
+   const file=image.split("/").at(-1).replace(/^\d+px-/,"");
+   rows.set(url,{image,url,title:name,license,credit:plain(meta.Artist?.value||meta.Credit?.value),score:(lead&&decodeURIComponent(lead).includes(decodeURIComponent(file).slice(0,40))?4:0)+(page.article?1:0)+hit});
+ }
+ return [...rows.values()].sort((a,b)=>b.score-a.score).slice(0,24);
+}
+root.BlacklineImages={search,candidates,beside,via:u=>"/search/picture?u="+encodeURIComponent(u)};
 })(window);

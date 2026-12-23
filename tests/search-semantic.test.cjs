@@ -61,15 +61,15 @@ test("exact phrase, exclusion, domain and extension operators remain hard constr
  const rows=["https://a.museo.example/a.pdf","https://museo.example.fake/b.pdf","https://museo.example/c","https://museo.example/d.pdf","https://museo.example/e.pdf"].map((url,i)=>({url,title:i===4?"Romana arquitectura":"Arquitectura romana",content:i===3?"Venta de libros":"Catálogo"}));
  assert.deepEqual(rankSources(q,group(rows)).map(r=>r.url),[rows[0].url]);
 });
-test("three public queries use original wording, the subject and a concise question in one pass",async t=>{
+test("the public queries use the original wording and the subject in one pass",async t=>{
  const {findSites}=await load();
  const sent=[];
  t.mock.method(globalThis,"fetch",async(url,o)=>{
    const body=JSON.parse(o.body);sent.push(body.q||body.query);
-   return Response.json({results:url.includes("searchia")?{web:{results:[location]}}:[architect]});
+   return Response.json({results:url.includes("tavily")?[location]:[architect]});
  });
- const d=await findSites({},q,"es");assert.equal(sent.length,3);
- assert.ok(sent.includes(q)&&sent.includes("Villa Savoye")&&sent.includes(m.analyze(q).clean));
+ const d=await findSites({},q,"es");assert.equal(sent.length,2);
+ assert.ok(sent.includes(q)&&sent.includes("Villa Savoye"));
  assert.equal(d.answer.length,2);
 });
 test("an empty local index is healthy and independent catalogues can supplement it",async()=>{
