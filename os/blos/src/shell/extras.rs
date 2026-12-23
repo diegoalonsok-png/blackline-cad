@@ -27,7 +27,6 @@ impl Shell {
     pub(super) fn load_tasks(&mut self) { self.tasks = fs::text(&self.root.join(TASKS)).unwrap_or_default().lines().filter_map(parse_task).take(400).collect(); }
     fn save_tasks(&mut self) { let s: String = self.tasks.iter().map(|t| format!("[{}] {}{}\n", if t.done { "x" } else { " " }, t.day.map_or(String::new(), |d| { let c = civil(d); format!("{}-{:02}-{:02} ", c.0, c.1, c.2) }), t.text)).collect(); if let Err(e) = fs::write(&self.root.join(TASKS), s.as_bytes()) { self.msg = format!("{}: {e}", self.t("No se pudo guardar", "Could not save")); } self.count(); }
     pub(super) fn due_list(&self) -> Vec<String> { let d = self.today(); self.tasks.iter().filter(|t| !t.done && t.day.is_some_and(|x| x <= d)).map(|t| t.text.clone()).collect() }
-    #[cfg(test)] pub(super) fn due(&self) -> usize { let d = self.today(); self.tasks.iter().filter(|t| !t.done && t.day.is_some_and(|x| x <= d)).count() }
     pub(super) fn add_task(&mut self) { let s: String = self.text.drain(..).collect(); match new_task(&s, self.today(), self.en) { Some(t) => { self.tasks.push(t); self.save_tasks(); } None if s.trim().is_empty() => {} None => self.msg = self.t("Escribí también qué hay que hacer", "Also type what has to be done") } }
     fn short_day(&self, d: i64) -> String { let c = civil(d); let t = self.today(); if d == t { self.t("hoy", "today") } else if d == t + 1 { self.t("mañana", "tomorrow") } else if self.en { format!("{:02}/{:02}/{}", c.1, c.2, c.0) } else { format!("{:02}/{:02}/{}", c.2, c.1, c.0) } }
 
