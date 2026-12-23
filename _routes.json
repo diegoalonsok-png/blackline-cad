@@ -14,6 +14,9 @@
     "/search/related",
     "/search/overview",
     "/search/look",
+    "/search/topic",
+    "/search/picture",
+    "/search/site-icon",
     "/axo/plan",
     "/search/quantum-api",
     "/media/podcasts"
