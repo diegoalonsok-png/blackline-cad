@@ -29,11 +29,11 @@ test("query must reach web even when D1 works; errors are isolated",async t=>{
  t.mock.method(globalThis,'fetch',async (url,o)=>{
   called.push(url);assert.equal(o.method,"POST");assert.equal(o.redirect,"manual");
   if(url.includes("puri.li"))throw Error("offline");
-  return Response.json({results:{web:{results:rows}}});
+  return Response.json({results:rows});
  });
  const env={SEARCH_DB:{prepare:()=>({bind:x=>{bound=x;return {all:async()=>({results:[{title:"Acueductos romanos",url:"https://library.example/r"}]})}}})}};
  const data=await findSites(env,q,"es");
- assert.equal(called.length,3);assert.match(bound,/aqueducts/);
+ assert.equal(called.length,2);assert.match(bound,/aqueducts/);
  assert.equal(data.scope,"web");
  assert(data.results.some(r=>r.kind==="own-index"));
  assert(data.answer.length);
