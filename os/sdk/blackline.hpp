@@ -20,12 +20,23 @@ inline std::string quote(const std::string& s) {
     for (unsigned char c : s) { if (c == '"' || c == '\\') { o += '\\'; o += char(c); } else if (c < 32 || c == 127) { std::snprintf(b, sizeof b, "\\u%04x", c); o += b; } else o += char(c); }
     return o + "\"";
 }
+/// Verdadero si el equipo tiene la licencia Pro activa.
+inline bool pro() { return env("BLOS_PRO") == "1"; }
+inline std::string number(double v) { char b[32]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 struct View {
+    std::vector<double> chart; bool has_low = false, has_high = false; double low = 0, high = 0; std::string alert; // gráfico y aviso en rojo, opcionales
     std::string title; std::vector<std::string> lines; std::vector<std::pair<std::string, std::string>> buttons; std::string input;
     void show() const {
         std::string o = "{\"title\":" + quote(title) + ",\"lines\":["; for (size_t i = 0; i < lines.size(); i++) o += (i ? "," : "") + quote(lines[i]);
         o += "],\"buttons\":["; for (size_t i = 0; i < buttons.size(); i++) o += std::string(i ? "," : "") + "{\"id\":" + quote(buttons[i].first) + ",\"label\":" + quote(buttons[i].second) + "}"; o += "]";
         if (!input.empty()) o += ",\"input\":" + quote(input);
+        if (!alert.empty()) o += ",\"alert\":" + quote(alert);
+        if (!chart.empty()) {
+            o += ",\"chart\":{\"values\":["; for (size_t i = 0; i < chart.size(); i++) o += (i ? "," : "") + number(chart[i]);
+            o += "]"; if (has_low) o += ",\"low\":" + number(low);
+            if (has_high) o += ",\"high\":" + number(high);
+            o += "}";
+        }
         o += "}\n"; std::fwrite(o.data(), 1, o.size(), stdout); std::fflush(stdout);
     }
 };

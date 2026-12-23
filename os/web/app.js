@@ -12,7 +12,8 @@
     js_now: () => Date.now(),
     js_store: (p, n, b, m) => { if (db) store('readwrite').put(bytes(b, m), dec.decode(bytes(p, n))); },
     js_remove: (p, n) => { if (db) store('readwrite').delete(dec.decode(bytes(p, n))); },
-    js_download: (p, n, b, m) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes(b, m)], { type: 'text/plain;charset=utf-8' })); a.download = dec.decode(bytes(p, n)); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); },
+    js_download: (p, n, b, m) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes(b, m)], { type: 'application/octet-stream' })); a.download = dec.decode(bytes(p, n)); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); },
+    js_buy: en => { location.assign((location.protocol === 'https:' ? '' : 'https://blackline-cad.org') + '/os/?lang=' + (en ? 'en' : 'es') + '#pro'); },
     js_import: () => { file.value = ''; file.click(); }
   };
   try { db = await new Promise((ok, no) => { const r = indexedDB.open('blackline-os', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); } catch (e) { db = null; }

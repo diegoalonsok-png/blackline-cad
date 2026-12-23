@@ -2,6 +2,14 @@
 use crate::init::{log, mount};
 use std::{fs::{self, File, OpenOptions}, io::{self, Read, Seek, SeekFrom, Write}, os::fd::AsRawFd, path::Path, sync::{atomic::{AtomicU32, Ordering}, Arc}, time::Duration};
 const S: u64 = 512; const ESP: u64 = 300 << 11; // 300 MB en sectores
+/// Lee licencia.txt de los pendrives y tarjetas conectados, montados sólo para lectura.
+pub fn find_license() -> Vec<String> {
+    let mounts = fs::read_to_string("/proc/mounts").unwrap_or_default(); let mut v = vec![];
+    for n in fs::read_dir("/sys/class/block").into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()) { let dev = format!("/dev/{n}"); if n.starts_with("loop") || n.starts_with("ram") || mounts.lines().any(|l| l.starts_with(&format!("{dev} "))) { continue; }
+        let Some((_, kind)) = File::open(&dev).ok().and_then(|mut f| crate::init::volume(&mut f)) else { continue }; if mount(&dev, "/run/pendrive", kind, libc::MS_RDONLY | libc::MS_NOSUID | libc::MS_NODEV | libc::MS_NOEXEC, "").is_err() { continue; }
+        if let Ok(f) = File::open("/run/pendrive/licencia.txt") { let mut t = String::new(); if f.take(4096).read_to_string(&mut t).is_ok() { v.push(t.trim().to_string()); } } umount("/run/pendrive"); }
+    v
+}
 #[derive(Debug, Clone)] pub struct Disk { pub name: String, pub model: String, pub size: u64, pub removable: bool }
 fn sys(d: &str, f: &str) -> String { fs::read_to_string(format!("/sys/block/{d}/{f}")).unwrap_or_default().trim().to_string() }
 fn parent(part: &str) -> String { let p = part.trim_start_matches("/dev/"); fs::canonicalize(format!("/sys/class/block/{p}")).ok().and_then(|c| if c.join("partition").exists() { c.parent()?.file_name().map(|n| n.to_string_lossy().into_owned()) } else { None }).unwrap_or(p.into()) }

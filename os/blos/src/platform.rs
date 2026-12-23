@@ -13,11 +13,11 @@ pub const WEB: bool = cfg!(target_arch = "wasm32");
     pub fn mkdir(p: &Path) { fs::create_dir_all(p).ok(); }
     pub fn inside(root: &Path, p: &Path) -> bool { matches!((p.canonicalize(), root.canonicalize()), (Ok(a), Ok(b)) if a.starts_with(&b)) }
     pub fn list(d: &Path) -> Vec<(PathBuf, bool, u64)> { fs::read_dir(d).into_iter().flatten().flatten().filter_map(|e| { let m = e.metadata().ok()?; Some((e.path(), m.is_dir(), m.len())) }).collect() }
-    pub fn download(_: &str, _: &[u8]) {} pub fn import() {}
+    pub fn download(_: &str, _: &[u8]) {} pub fn import() {} pub fn buy(_: bool) {}
 }
 #[cfg(target_arch = "wasm32")] mod imp {
     use super::*; use std::{cell::RefCell, collections::BTreeMap, io};
-    #[link(wasm_import_module = "env")] extern "C" { fn js_now() -> f64; fn js_store(p: *const u8, pl: usize, b: *const u8, bl: usize); fn js_remove(p: *const u8, pl: usize); fn js_download(p: *const u8, pl: usize, b: *const u8, bl: usize); fn js_import(); }
+    #[link(wasm_import_module = "env")] extern "C" { fn js_now() -> f64; fn js_store(p: *const u8, pl: usize, b: *const u8, bl: usize); fn js_remove(p: *const u8, pl: usize); fn js_download(p: *const u8, pl: usize, b: *const u8, bl: usize); fn js_import(); fn js_buy(en: i32); }
     thread_local!(static FILES: RefCell<BTreeMap<String, Vec<u8>>> = const { RefCell::new(BTreeMap::new()) });
     fn key(p: &Path) -> String { p.to_string_lossy().into_owned() }
     // SAFETY: la página lee los bytes durante la llamada, sin guardarse el puntero.
@@ -35,6 +35,7 @@ pub const WEB: bool = cfg!(target_arch = "wasm32");
         FILES.with_borrow(|f| for (n, b) in f.range(k.clone()..).take_while(|x| x.0.starts_with(&k)) { let r = &n[k.len()..]; let (name, dir) = match r.split_once('/') { Some((a, _)) => (a, true), None => (r, false) }; let p = d.join(name); if !v.iter().any(|x| x.0 == p) { v.push((p, dir, b.len() as u64)); } }); v }
     pub fn used() -> u64 { FILES.with_borrow(|f| f.values().map(|b| b.len() as u64).sum()) }
     pub fn download(n: &str, b: &[u8]) { unsafe { js_download(n.as_ptr(), n.len(), b.as_ptr(), b.len()) } }
+    pub fn buy(en: bool) { unsafe { js_buy(en as i32) } }
     pub fn import() { unsafe { js_import() } }
 }
 pub use imp::*;

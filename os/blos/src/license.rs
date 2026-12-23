@@ -29,7 +29,7 @@ pub fn verify(token: &str, key: &str, now: u64) -> Result<License, &'static str>
 mod tests { use super::*; use ed25519_dalek::{Signer, SigningKey};
     fn b64(b: &[u8]) -> String { const T: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"; b.chunks(3).flat_map(|c| { let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32; (0..=c.len()).map(move |i| T[(n >> (18 - 6 * i) & 63) as usize] as char) }).collect() }
     /// Emitido por osLicense() de billing/worker.js con la clave de prueba (ver tests/os-license.test.cjs).
-    #[test] fn acepta_lo_que_firma_el_servidor() { let pk = b64(SigningKey::from_bytes(&[7; 32]).verifying_key().as_bytes()); let t = "BLOS1.eyJwbGFuIjoicHJvIiwiZW1haWwiOiJhQGIuYyIsImV4cCI6MzAyNTAwMH0.ghIZVuwltK4un_capKf26Im-YSHBDlKb3Eot4UezAa93zul0EGmUo7X2qtRBQbecdCxBwXfWvMNGHv0nxagnCQ"; let l = verify(t, &pk, 1000).unwrap(); assert_eq!((l.plan.as_str(), l.email.as_str(), l.exp), ("pro", "a@b.c", 3025000)); }
+    #[test] fn acepta_lo_que_firma_el_servidor() { let pk = b64(SigningKey::from_bytes(&[7; 32]).verifying_key().as_bytes()); let t = "BLOS1.eyJwbGFuIjoicHJvIiwiZW1haWwiOiJhQGIuYyIsImV4cCI6NDEwMjQ0NDgwMH0.Ir8xHKtVA7LpMAo1uMEX6aOXpZUTYblkKKnswLf6b_1Jqzs0g6djmOE2v99OUqG8rvxfjZ0kS8bnIjlWQKKlCw"; let l = verify(t, &pk, 1000).unwrap(); assert_eq!((l.plan.as_str(), l.email.as_str(), l.exp), ("pro", "a@b.c", 4102444800)); }
     #[test] fn firma() {
         let k = SigningKey::from_bytes(&[7; 32]); let pk = b64(k.verifying_key().as_bytes());
         let mk = |j: &str| { let b = format!("BLOS1.{}", b64(j.as_bytes())); let s = k.sign(b.as_bytes()); format!("{b}.{}", b64(&s.to_bytes())) };
