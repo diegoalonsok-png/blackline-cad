@@ -36,7 +36,7 @@ const Logic={local,tileAt,metres,away,graded,earth,inside,overlaps,heading,kml,z
 if(typeof module==='object'&&module.exports){module.exports=Logic;return;}
 
 const EN=()=>{try{return global.BlacklineUILanguage?.getLanguage?.()!=='es'}catch(e){return true}},L=(es,en)=>EN()?en:es;
-const API='/site/data',CREDIT='© OpenStreetMap contributors · Terrain Tiles: USGS, Copernicus, JAXA';
+const API='/site/data',CREDIT='OpenFreeMap © OpenMapTiles · © OpenStreetMap contributors · Terrain Tiles: USGS, Copernicus, JAXA';
 let C=null,box=null,busy='',error='',results=null,data=null,grid=null,P=null,group=null,parts={},opt={near:true,lines:false,names:true},timer=0,seq=0;
 const V=()=>global.BlacklineCAD3DViews?.state||{};
 const css=`#cad3dLab .v3dSite{position:absolute;right:12px;top:76px;bottom:26px;z-index:6;width:300px;max-width:calc(100% - 24px);overflow:auto;padding:14px;border-radius:14px;background:#0f161cf5;border:1px solid #45596880;box-shadow:0 12px 40px #0007;color:#dde6eb;font:400 12px/1.45 Inter,Arial,sans-serif;scrollbar-width:thin}
@@ -100,8 +100,8 @@ function paint(c,R,s,o={}){// dibuja la planta del lugar en metros, norte arriba
  for(const a of data.streams){line(a.p);g.strokeStyle=INK.water;g.lineWidth=a.w;g.stroke()}
  if(opt.lines&&!grid.flat)contours(g,o.thin||.18);
  const small=r=>/^(?:footway|path|steps|cycleway|track)$/.test(r.c);
- for(const r of data.roads)if(small(r)){line(r.p);g.strokeStyle=INK.path;g.lineWidth=r.w;g.stroke()}
- for(const pass of [0,1])for(const r of data.roads)if(!small(r)){line(r.p);g.strokeStyle=pass?INK.road:INK.edge;g.lineWidth=r.w+(pass?0:.7);g.stroke()}
+ for(const r of data.roads)if(r.c!=='name'&&small(r)){line(r.p);g.strokeStyle=INK.path;g.lineWidth=r.w;g.stroke()}
+ for(const pass of [0,1])for(const r of data.roads)if(r.c!=='name'&&!small(r)){line(r.p);g.strokeStyle=pass?INK.road:INK.edge;g.lineWidth=r.w+(pass?0:.7);g.stroke()}
  for(const b of data.buildings){line(b.p,true);g.fillStyle=o.flat?'#b7b0a3':'#c9c3b6';g.fill()}
  if(opt.names){const seen=new Set(),spots=[];g.fillStyle='#5b5a54';g.textAlign='center';g.textBaseline='middle';
   for(const r of data.roads)if(r.n&&!seen.has(r.n)){let best=null;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;if(Math.max(Math.abs(x),Math.abs(y))<R*.92&&!spots.some(q=>Math.hypot(q[0]-x,q[1]-y)<14)&&(!best||l>best.l))best={l,x,y,a:Math.atan2(b[1]-a[1],b[0]-a[0])}}
