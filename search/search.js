@@ -510,10 +510,10 @@ function render(research){
  if(featured&&!analysis?.question){
   const card=el("article");card.className="entity-result";
   if(featured.image){const img=el("img");img.src=via(featured.image);img.alt=featured.title;img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();card.append(img)}
-  const details=el("div"),text=featured.content.length>520?featured.content.slice(0,520).replace(/\s+\S*$/,"")+"…":featured.content,links=el("p");links.className="entity-links";
+  const details=el("div"),text=featured.content.length>520?featured.content.slice(0,520).replace(/[\s,;:.]+\S*$/,"")+"…":featured.content,links=el("p");links.className="entity-links";
   details.append(el("h2",featured.title));if(featured.description)details.append(el("p",featured.description.charAt(0).toUpperCase()+featured.description.slice(1)));details.append(el("p",text));
   if(featured.site)links.append(link(featured.site,tr("Official site ↗","Sitio oficial ↗")));links.append(link(featured.url,"Wikipedia ↗"));details.append(links);card.append(details);summary.append(card);
-  if(featured.others?.length){const row=el("div");row.className="entity-others";row.append(el("small",tr("Did you mean","¿O buscabas")));for(const o of featured.others){const b=el("button");b.type="button";b.append(el("b",o.title));if(o.description)b.append(el("span",o.description));b.onclick=()=>submitText(o.title.replace(/\s*\(([^)]*)\)$/," $1"));row.append(b)}summary.append(row)}
+  if(featured.others?.length){const row=el("div");row.className="entity-others";row.append(el("small",tr("Others with this name","Otros con ese nombre")));for(const o of featured.others){const b=el("button");b.type="button";b.append(el("b",o.title));if(o.description)b.append(el("span",o.description));b.onclick=()=>submitText(o.title.replace(/\s*\(([^)]*)\)$/," $1"));row.append(b)}summary.append(row)}
  }else if(analysis?.question){
   const supported=item=>ordered.some(r=>r.kind==="web"&&r.url===item.url&&r.content.includes(item.text))&&reliableExcerpt(item,ordered);
   const extracts=answer.filter(supported);

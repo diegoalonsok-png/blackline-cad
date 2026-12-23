@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {choose,named,subject,topic} from "../lib/topic.mjs";
+import {choose,named,subject,tidy,topic} from "../lib/topic.mjs";
 import {icons} from "../functions/search/site-icon.js";
 import {rankSources} from "../lib/web-search.mjs";
 const page=(title,qid,extract="Texto del artículo sobre "+title+".",o={})=>({title,qid,extract,lang:"en",rank:1,views:0,...o});
@@ -30,6 +30,10 @@ test("the article follows the language in which the name was written",async()=>{
 test("the official front page leads when the search is the name of a site",()=>{
  const rows=[{url:"https://news.example/mercado-libre",title:"Mercado Libre",description:"Mercado Libre creció este año en toda la región según su informe."},{url:"https://www.mercadolibre.com/",title:"Mercado Libre",description:"Sitio de Mercado Libre."}];
  assert.match(rankSources("mercado libre",[{rows,kind:"web",source:"x"}],"es")[0].url,/mercadolibre\.com/);
+});
+test("pronunciation guides leave the text, dates stay",()=>{
+ assert.equal(tidy("Borges ( BOR-hess; Spanish: [ˈboɾxes] ; 24 August 1899 – 14 June 1986) was a writer."),"Borges (24 August 1899 – 14 June 1986) was a writer.");
+ assert.equal(tidy("Paris (French: [paʁi]) is the capital."),"Paris is the capital.");
 });
 test("site icons prefer the large raster one",()=>{
  const l=icons('<link rel="icon" href="/a.svg" type="image/svg+xml"><link rel="icon" sizes="32x32" href="/b.png"><link rel="apple-touch-icon" href="c.png">',new URL("https://x.org/"));
