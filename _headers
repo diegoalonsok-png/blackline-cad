@@ -10,8 +10,13 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()
   X-Frame-Options: SAMEORIGIN
 
+# Archivos técnicos: Google los lee para mostrar las páginas, pero no los lista como resultados.
 /*.js
   Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex
+
+/examples/*
+  X-Robots-Tag: noindex
 
 /*.css
   Cache-Control: public, max-age=0, must-revalidate
