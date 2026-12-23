@@ -4,6 +4,7 @@ pub const WEB: bool = cfg!(target_arch = "wasm32");
 #[cfg(not(target_arch = "wasm32"))] mod imp {
     use super::*; use std::{fs, io};
     pub fn now() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs()) }
+    pub fn millis() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64) }
     pub fn log(s: &str) { if fs::write("/dev/kmsg", format!("<5>blos: {s}\n")).is_err() { eprintln!("blos: {s}"); } }
     pub fn read(p: &Path) -> io::Result<Vec<u8>> { fs::read(p) }
     pub fn write(p: &Path, b: &[u8]) -> io::Result<()> { if let Some(d) = p.parent() { fs::create_dir_all(d)?; } let t = p.with_extension("tmp"); fs::write(&t, b)?; fs::File::open(&t)?.sync_all().ok(); fs::rename(&t, p) }
@@ -26,6 +27,7 @@ pub const WEB: bool = cfg!(target_arch = "wasm32");
     fn key(p: &Path) -> String { p.to_string_lossy().into_owned() }
     // SAFETY: la página lee los bytes durante la llamada, sin guardarse el puntero.
     pub fn now() -> u64 { (unsafe { js_now() } / 1000.0) as u64 }
+    pub fn millis() -> u64 { (unsafe { js_now() }) as u64 }
     pub fn log(_: &str) {}
     pub fn set_time(_: u64) -> bool { false }
     pub fn put(p: &str, b: Vec<u8>) { FILES.with_borrow_mut(|f| f.insert(p.into(), b)); }

@@ -28,6 +28,10 @@ fn with<R: Default>(f: impl FnOnce(&mut Shell) -> R) -> R { SHELL.with_borrow_mu
 #[no_mangle] pub extern "C" fn blos_folder(k: i32, p: *mut u8, n: usize) { let s = text(p, n); with(|x| x.set_folder(k.clamp(0, 3) as u8, s)) }
 /// Aviso de la página para la persona.
 #[no_mangle] pub extern "C" fn blos_say(p: *mut u8, n: usize) { let s = text(p, n); with(|x| x.say(s)) }
+/// Carga de la batería, si el navegador la informa.
+#[no_mangle] pub extern "C" fn blos_battery(p: i32, charging: i32) { sysinfo::web::BATTERY.with_borrow_mut(|b| *b = Some((p.clamp(0, 100) as u32, charging > 0))) }
+/// 1 si la pantalla cambia sola cada segundo.
+#[no_mangle] pub extern "C" fn blos_ticking() -> i32 { with(|s| s.ticking() as i32) }
 /// Lugar que el navegador le da a la página, en bytes.
 #[no_mangle] pub extern "C" fn blos_quota(used: f64, all: f64) { sysinfo::web::QUOTA.with_borrow_mut(|q| *q = (used as u64, all as u64)) }
 /// Dibuja y devuelve los puntos en RGBA.
