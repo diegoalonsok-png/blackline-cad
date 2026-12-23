@@ -10,7 +10,7 @@ P=(linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv udev dbus 
   pipewire pipewire-pulse pipewire-alsa wireplumber libspa-0.2-bluetooth alsa-ucm-conf
   upower brightnessctl thermald pciutils usbutils mesa-va-drivers intel-media-va-driver v4l-utils
   labwc chromium python3 fonts-noto-core fonts-noto-color-emoji xwayland libgl1-mesa-dri
-  shim-signed grub-efi-amd64-signed grub-efi-amd64-bin grub-pc-bin grub2-common efibootmgr parted gdisk fdisk e2fsprogs dosfstools ca-certificates curl tzdata systemd-timesyncd
+  shim-signed grub-efi-amd64-signed grub-efi-amd64-bin grub-pc-bin grub2-common efibootmgr parted gdisk fdisk e2fsprogs dosfstools debian-archive-keyring ca-certificates curl tzdata systemd-timesyncd
   firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211 firmware-mediatek firmware-libertas firmware-misc-nonfree firmware-sof-signed firmware-amd-graphics firmware-intel-graphics intel-microcode amd64-microcode)
 # Ubuntu trae la clave de Debian 12; la de Debian 13 se toma del llavero actualizado que publica el propio Debian 12, ya verificado.
 A="$PWD/$O/apt"; mkdir -p "$A"/{lists/partial,cache/archives/partial,llaves}; touch "$A/estado"
@@ -20,7 +20,7 @@ apt12 update; (cd "$A/llaves" && apt12 download debian-archive-keyring && dpkg-d
 mmdebstrap --variant=minbase --architectures=amd64 --components='main non-free-firmware' --include="$(IFS=,; echo "${P[*]}")" \
   --aptopt='Apt::Install-Recommends "false"' --dpkgopt='path-exclude=/usr/share/man/*' --dpkgopt='path-exclude=/usr/share/doc/*' --dpkgopt='path-include=/usr/share/doc/*/copyright' \
   trixie "$R" "deb [signed-by=$K] http://deb.debian.org/debian trixie main non-free-firmware" "deb [signed-by=$K] http://security.debian.org/debian-security trixie-security main non-free-firmware"
-printf 'deb http://deb.debian.org/debian trixie main non-free-firmware\ndeb http://security.debian.org/debian-security trixie-security main non-free-firmware\n' > "$R/etc/apt/sources.list"
+printf 'deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://deb.debian.org/debian trixie main non-free-firmware\ndeb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://security.debian.org/debian-security trixie-security main non-free-firmware\n' > "$R/etc/apt/sources.list"
 # Controlador de Broadcom para placas que el núcleo no maneja (BCM4360 y otras): se compila aparte, contra el mismo núcleo.
 N=$(ls "$R/lib/modules"); W=$O/broadcom
 mmdebstrap --variant=minbase --architectures=amd64 --components='main non-free non-free-firmware' --include="linux-headers-$N,broadcom-sta-dkms" trixie "$W" "deb [signed-by=$K] http://deb.debian.org/debian trixie main non-free non-free-firmware" "deb [signed-by=$K] http://security.debian.org/debian-security trixie-security main"

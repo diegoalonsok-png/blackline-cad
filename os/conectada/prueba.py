@@ -78,7 +78,8 @@ for d in (True, False): v.pide('input-send-event', events=[{'type': 'btn', 'data
 time.sleep(5); muestra(v.foto('conectada')); assert 'Campo Norte' in v.sh('ls /datos/red')[0]
 # Bluetooth: dos placas virtuales. La segunda hace de auricular visible y el panel tiene que encontrarla.
 print('bluetooth:', v.sh('(apt-get update && apt-get install -y --no-install-recommends bluez-test-tools) >/tmp/apt 2>&1; tail -1 /tmp/apt; modprobe hci_vhci; which btvirt', 200)[0]); v.sh('btvirt -l2 >/dev/null 2>&1 & sleep 3'); print(v.sh('bluetoothctl list')[0]); v.sh("curl -s -H 'X-Blackline: equipo' -H 'Content-Type: application/json' -d '{\"hacer\": \"bt\", \"valor\": true}' http://127.0.0.1:8181/_equipo/orden")
-print('panel bluetooth:', v.hasta(API + 'estado', r'"bluetooth": \{')[-260:])
+if v.sh('which btvirt')[1] == 0: print('panel bluetooth:', v.hasta(API + 'estado', r'"bluetooth": \{')[-420:])
+else: print('AVISO: btvirt no está; Bluetooth queda sin probar con placa virtual')
 print('zona:', v.sh('timedatectl show -p Timezone; cat /datos/zona; true')[0])
 # Reparación: se mata el servidor de red y el cuidador lo levanta.
 v.hasta('systemctl is-active blackline-cuidado', '^active'); v.sh('systemctl kill -s KILL NetworkManager; systemctl stop NetworkManager'); print('reparación:', v.hasta('systemctl is-active NetworkManager', '^active', 90)); v.hasta('cat /run/blackline-cuidado', 'sin', 300); print('controladores:', v.sh('cat /run/blackline-cuidado; journalctl -b -u blackline-cuidado -o cat --no-pager | tail -12')[0])
