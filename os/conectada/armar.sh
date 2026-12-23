@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"; V=$(grep -m1 '^version' ../Cargo.toml | cut -d'"' -f2); O=../out/conectada; R=$O/raiz
 [ -e "$O" ] && { echo "Ya existe $O: movela o borrala antes de armar de nuevo."; exit 1; }
 mkdir -p "$O/iso/live" "$O/iso/boot/grub"
-P=(linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv udev dbus dbus-user-session polkitd sudo kmod
+P=(linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv udev dbus dbus-user-session polkitd sudo kmod procps
   network-manager wpasupplicant dnsmasq-base modemmanager usb-modeswitch iw rfkill wireless-regdb bluez
   pipewire pipewire-pulse pipewire-alsa wireplumber libspa-0.2-bluetooth alsa-ucm-conf
   labwc chromium python3 fonts-noto-core fonts-noto-color-emoji xwayland libgl1-mesa-dri
