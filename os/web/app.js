@@ -67,7 +67,7 @@
   new ResizeObserver(() => { const [a, b] = size(); if (a === w && b === h) return; w = a; h = b; canvas.width = w; canvas.height = h; x.blos_resize(w, h); paint(); }).observe(box);
   const at = e => { const r = canvas.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * w / r.width), Math.round((e.clientY - r.top) * h / r.height)]; };
   const point = kind => e => { if (kind && e.button) return; e.preventDefault(); if (kind === 1) canvas.setPointerCapture?.(e.pointerId); if (x.blos_pointer(kind, ...at(e), e.pointerType === 'mouse' ? 0 : 1)) draw(); if (kind === 2 && e.pointerType === 'mouse') keys.focus({ preventScroll: true }); };
-  canvas.addEventListener('pointerdown', point(1)); canvas.addEventListener('pointermove', point(0)); canvas.addEventListener('pointerup', point(2)); canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('pointerdown', point(1)); canvas.addEventListener('pointermove', point(0)); canvas.addEventListener('pointerup', point(2)); canvas.addEventListener('pointerleave', () => { if (x.blos_pointer(0, -9999, -9999, 0)) draw(); }); canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('wheel', e => { e.preventDefault(); if (x.blos_pointer(3, 0, e.deltaY > 0 ? -1 : 1, 0)) draw(); }, { passive: false });
   // El texto entra por un campo oculto para que funcionen las teclas muertas, los acentos y pegar.
   const flush = () => { for (const c of keys.value.replace(/\r/g, '')) x.blos_key(c === '\n' ? -1 : c.codePointAt(0)); keys.value = ''; draw(); };

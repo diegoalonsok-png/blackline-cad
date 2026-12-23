@@ -362,7 +362,7 @@ function renderRelated(){
 // Fotos de lo que se busca, para cualquier tema: las del artículo si lo hay, y si no, las que llevan ese nombre.
 let sideTerm="";
 async function besidePhotos(q,topic,ticket,signal){
- const name=topic?topic.title.replace(/\s*\([^)]*\)$/,""):analysis?.subject||q;if(!window.BlacklineImages?.beside||name.length>90)return;
+ const name=topic?topic.title.replace(/\s*\([^)]*\)$/,""):(analysis?.subject||q).replace(/^(?:recetas?|c[oó]mo (?:se )?(?:hace|hacer|preparar|cocinar)|precios? de|fotos? de|im[aá]genes de|recipes? for|how to (?:make|cook)|best|mejores?|pictures of|photos of)\s+(?:(?:de|del|la|las|el|los|un|una|an?|the)\s+)*/i,"").replace(/\s+(?:recipes?|recetas?|precios?|price|(?:19|20)\d\d)$/i,"");if(!window.BlacklineImages?.beside||name.length>90)return;
  try{const rows=await window.BlacklineImages.beside({title:topic?.title,lang:topic?.lang,terms:[name],lead:topic?.image},signal);
   if(ticket!==epoch)return;sideTerm=name;sidePhotos=rows.length>1||topic?rows:[];renderRelated()}catch{}
 }

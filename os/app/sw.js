@@ -1,6 +1,6 @@
 'use strict';
 // Blackline OS sin conexión: guarda el programa; los archivos de la persona están aparte, en IndexedDB.
-const NAME = 'blackline-os-00c53b2421aa', FILES = ['./', 'app.js?v=00c53b2421aa', 'blos.wasm?v=00c53b2421aa', 'manifest.webmanifest'];
+const NAME = 'blackline-os-f1df43ccc909', FILES = ['./', 'app.js?v=f1df43ccc909', 'blos.wasm?v=f1df43ccc909', 'manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(n => n.startsWith('blackline-os-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 // El editor de video se guarda al usarlo por primera vez; después también abre sin conexión.
