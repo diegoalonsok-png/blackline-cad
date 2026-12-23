@@ -67,27 +67,27 @@ async function learnResult(r,ordered,b){
 }
 function scoreFeatures(r){return validVector(r.features)?r.features.reduce((s,x,i)=>s+x*modelWeights[i],0):1;}
 
-// Fondo elegido con el pincel: un color o una imagen propia. Queda sólo en este navegador; con «Restablecer» se borra.
-const BACK="blackline-search-background",SHADES=["#151515","#0f2233","#17322b","#3a2230","#3d2c17","#ffffff","#f3eee3","#e4ecf5","#e6efe4","#f6e3de"];
-function saveBack(v){try{if(v)localStorage.setItem(BACK,JSON.stringify(v));else localStorage.removeItem(BACK);return true}catch{return false}}
-function setTheme(dark){document.documentElement.dataset.theme=dark?"dark":"light";for(const k of ["--bg","--card","--panel","--border","--muted","--fg"])document.documentElement.style.removeProperty(k);document.body.style.removeProperty("background-color");$("backdrop")?.remove();$("color").value=dark?"#151515":"#ffffff";for(const b of $("swatches").children)b.setAttribute("aria-pressed","false")}
+// Aspecto: tema (claro, oscuro o el del equipo), combinación de color e imagen propia. Queda sólo en este navegador.
+const BACK="blackline-search-look",PAIRS=[["#151515","#ffffff","Graphite","Grafito"],["#000000","#ffffff","Black","Negro"],["#0f2338","#e6eef8","Navy","Marino"],["#1b2a4a","#dfe7f7","Ink blue","Azul tinta"],["#12332f","#e2f0ec","Pine","Pino"],["#24361c","#eaf1e2","Olive","Oliva"],["#3b2413","#f6ece0","Copper","Cobre"],["#432018","#f9e6df","Brick","Ladrillo"],["#3d1a2c","#f8e4ec","Wine","Vino"],["#2c2145","#ece6f8","Violet","Violeta"],["#33302a","#f3efe6","Sand","Arena"],["#2a3238","#e8edf0","Steel","Acero"]];
+let look={mode:"dark",pair:0,own:"",src:"",strength:45},picture=null;
+const system=matchMedia("(prefers-color-scheme: dark)"),isDark=()=>look.mode==="dark"||look.mode==="auto"&&system.matches;
 const light=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.slice(i,i+2),16)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
-function setBackground(c){const dark=light(c)<.18;setTheme(dark);$("color").value=c;const r=document.documentElement.style,ink=dark?"#ffffff":"#101418";r.setProperty("--bg",c);r.setProperty("--fg",ink);r.setProperty("--card",`color-mix(in srgb,${c} 92%,${ink})`);r.setProperty("--panel",`color-mix(in srgb,${c} 94%,${ink})`);r.setProperty("--border",`color-mix(in srgb,${c} 74%,${ink})`);r.setProperty("--muted",`color-mix(in srgb,${c} 24%,${ink})`);document.body.style.backgroundColor=c;for(const b of $("swatches").children)b.setAttribute("aria-pressed",String(b.dataset.c===c))}
-// La política de la página no admite imágenes ajenas como fondo: la propia se dibuja en un lienzo, detrás de todo.
-function setPicture(p,bitmap){setBackground(p.c);const c=document.createElement("canvas");c.id="backdrop";c.setAttribute("aria-hidden","true");c.width=bitmap.width;c.height=bitmap.height;c.getContext("2d").drawImage(bitmap,0,0);document.body.prepend(c);for(const b of $("swatches").children)b.setAttribute("aria-pressed","false")}
-async function backPicture(f){const i=await createImageBitmap(f),k=Math.min(1,1920/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext("2d");x.drawImage(i,0,0,c.width,c.height);const src=c.toDataURL("image/jpeg",.8),m=document.createElement("canvas");m.width=m.height=16;m.getContext("2d").drawImage(c,0,0,16,16);const px=m.getContext("2d").getImageData(0,0,16,16).data;let t=[0,0,0];for(let n=0;n<px.length;n+=4)for(let j=0;j<3;j++)t[j]+=px[n+j]/256;const dark=light("#"+t.map(v=>Math.min(255,Math.round(v)).toString(16).padStart(2,"0")).join(""))<.3;const tone=t.map(v=>Math.round(dark?v*.28:255-(255-v)*.22));return {c:"#"+tone.map(v=>Math.min(255,v).toString(16).padStart(2,"0")).join(""),src,bitmap:c}}
-setTheme(true);
-$("swatches").replaceChildren(...SHADES.map(c=>{const b=document.createElement("button");b.type="button";b.dataset.c=c;b.style.background=c;b.setAttribute("aria-label",c);b.setAttribute("aria-pressed","false");b.onclick=()=>{setBackground(c);saveBack({c})};return b}));
-$("theme").onclick=()=>{saveBack(null);setTheme(document.documentElement.dataset.theme!=="dark")};
-const openPalette=on=>{$("palette").hidden=!on;$("paint").setAttribute("aria-expanded",String(on))};
-$("paint").onclick=()=>openPalette($("palette").hidden);
-document.addEventListener("pointerdown",e=>{if(!$("palette").hidden&&!e.target.closest("#palette,#paint"))openPalette(false)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("palette").hidden){openPalette(false);$("paint").focus()}});
-$("color").oninput=()=>{setBackground($("color").value);saveBack({c:$("color").value})};
-$("pickPicture").onclick=()=>$("pictureFile").click();
-$("pictureFile").onchange=async()=>{const f=$("pictureFile").files[0];$("pictureFile").value="";if(!f)return;const note=$("pictureNote"),es=()=>document.documentElement.lang==="es";try{const {bitmap,...p}=await backPicture(f);setPicture(p,bitmap);note.textContent=saveBack(p)?es()?"Listo. La imagen queda en este navegador.":"Done. The image stays in this browser.":es()?"La imagen se ve hasta cerrar la página: no hay lugar para guardarla.":"The image shows until you close the page: there is no room to save it."}catch{note.textContent=es()?"No se pudo abrir esa imagen. Probá con JPG o PNG.":"That image could not be opened. Try a JPG or PNG."}};
-$("resetColor").onclick=()=>{saveBack(null);setTheme(true)};
-try{const v=JSON.parse(localStorage.getItem(BACK)||"null");if(v&&/^#[0-9a-f]{6}$/i.test(v.c)){if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v.src||"")){setBackground(v.c);const raw=atob(v.src.slice(23));createImageBitmap(new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:"image/jpeg"})).then(b=>setPicture(v,b)).catch(()=>{})}else setBackground(v.c)}}catch{}
+function keepLook(){try{localStorage.setItem(BACK,JSON.stringify(look));return true}catch{const s=look.src;try{localStorage.setItem(BACK,JSON.stringify({...look,src:""}))}catch{}return !s}}
+function paintLook(){
+ const base=look.own||PAIRS[look.pair][isDark()?0:1],dark=light(base)<.18,ink=dark?"#ffffff":"#101418",mix=(n,c=base)=>`color-mix(in srgb,${c} ${n}%,${ink})`,r=document.documentElement;
+ r.dataset.theme=dark?"dark":"light";const plain=!look.own&&look.pair===0;
+ for(const [k,v] of [["--bg",base],["--fg",dark?"#dcdcdc":"#1c2126"],["--card",mix(94)],["--panel",mix(96)],["--border",mix(dark?83:80)],["--muted",mix(picture?12:dark?42:38)]])plain&&dark&&!picture?r.style.removeProperty(k):r.style.setProperty(k,v);
+ document.body.classList.toggle("with-picture",!!picture);$("backdrop")?.remove();if(picture){const c=document.createElement("canvas");c.id="backdrop";c.setAttribute("aria-hidden","true");c.width=picture.width;c.height=picture.height;c.getContext("2d").drawImage(picture,0,0);c.style.opacity=look.strength/100*.85;document.body.prepend(c)}
+ // Panel: vista previa y estado de cada control.
+ const pv=$("palPreview"),k=pv.querySelector("canvas"),x=k.getContext("2d");pv.style.background=base;pv.style.color=ink;x.clearRect(0,0,320,180);if(picture){const s=Math.max(320/picture.width,180/picture.height),w=picture.width*s,h=picture.height*s;x.globalAlpha=look.strength/100*.85;x.drawImage(picture,(320-w)/2,(180-h)/2,w,h);x.globalAlpha=1}
+ $("palName").textContent=look.own?look.own.toUpperCase():tr(PAIRS[look.pair][2],PAIRS[look.pair][3]);
+ for(const b of $("palMode").children)b.setAttribute("aria-pressed",String(b.dataset.m===look.mode&&!look.own));
+ [...$("swatches").children].forEach((b,i)=>{b.setAttribute("aria-pressed",String(!look.own&&i===look.pair));b.setAttribute("aria-label",tr(PAIRS[i][2],PAIRS[i][3]));b.title=b.getAttribute("aria-label")});
+ $("color").value=base;$("dropPicture").hidden=$("strengthRow").hidden=!picture;$("pickPicture").textContent=picture?tr("Change image","Cambiar imagen"):tr("Choose an image","Elegir una imagen");$("strength").value=look.strength;
+}
+function changeLook(o){Object.assign(look,o);paintLook();return keepLook()}
+// La política de la página no admite imágenes ajenas: la propia se achica y se dibuja en un lienzo, detrás de todo.
+async function backPicture(f){const i=await createImageBitmap(f),k=Math.min(1,1920/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext("2d").drawImage(i,0,0,c.width,c.height);i.close();picture=c;return c.toDataURL("image/jpeg",.8)}
 $("q").addEventListener("input",()=>$("correction").replaceChildren());
 $("learn").onchange=()=>{if(!$("learn").checked){resetLearning();rows=rows.map(({features,...r})=>r)}if(rows.length)render(lastResearch)};
 $("localOnly").onchange=()=>{erase();$("status").textContent=$("localOnly").checked?T("Índice local · sin transmisión de consultas"):T("Modo estándar");};
@@ -178,6 +178,22 @@ function mergeResults(...groups){
 
 let answer=[],report=null;
 const tr=(en,es)=>lang==="es"?es:en;
+$("swatches").replaceChildren(...PAIRS.map((p,i)=>{const b=document.createElement("button");b.type="button";b.style.background=`linear-gradient(${p[0]} 50%,${p[1]} 50%)`;b.onclick=()=>changeLook({pair:i,own:""});return b}));
+for(const b of $("palMode").children)b.onclick=()=>changeLook({mode:b.dataset.m,own:""});
+$("theme").onclick=()=>changeLook({mode:document.documentElement.dataset.theme==="dark"?"light":"dark",own:""});
+system.addEventListener("change",()=>{if(look.mode==="auto")paintLook()});
+const openPalette=on=>{$("palette").hidden=!on;$("paint").setAttribute("aria-expanded",String(on));document.body.classList.toggle("with-palette",on);if(on)$("closePalette").focus()};
+$("paint").onclick=()=>openPalette($("palette").hidden);$("closePalette").onclick=()=>{openPalette(false);$("paint").focus()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("palette").hidden){openPalette(false);$("paint").focus()}});
+$("color").oninput=()=>changeLook({own:$("color").value});
+$("strength").oninput=()=>changeLook({strength:+$("strength").value});
+$("pickPicture").onclick=()=>$("pictureFile").click();
+$("dropPicture").onclick=()=>{picture=null;changeLook({src:""})};
+$("pictureFile").onchange=async()=>{const f=$("pictureFile").files[0];$("pictureFile").value="";if(!f)return;const say=t=>{$("pictureNote").textContent=t};try{const src=await backPicture(f);say(changeLook({src})?tr("Done. It stays only in this browser.","Listo. Queda sólo en este navegador."):tr("It shows until you close the page: there is no room to save it.","Se ve hasta cerrar la página: no hay lugar para guardarla."))}catch{say(tr("That image could not be opened. Try a JPG or PNG.","No se pudo abrir esa imagen. Probá con JPG o PNG."))}};
+$("resetColor").onclick=()=>{picture=null;look={mode:"dark",pair:0,own:"",src:"",strength:45};try{localStorage.removeItem(BACK)}catch{}paintLook()};
+try{const v=JSON.parse(localStorage.getItem(BACK)||"null");if(v&&["light","dark","auto"].includes(v.mode)&&PAIRS[v.pair]&&/^(?:#[0-9a-f]{6})?$/i.test(v.own)&&v.strength>=15&&v.strength<=100)look={mode:v.mode,pair:v.pair,own:v.own,strength:v.strength,src:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v.src||"")?v.src:""}}catch{}
+if(look.src){const raw=atob(look.src.slice(23));createImageBitmap(new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:"image/jpeg"})).then(b=>{picture=b;paintLook()}).catch(()=>{})}
+paintLook();
 const scopes=[...document.querySelectorAll("[data-scope]")];
 let scope="all",catalogue=null,cadHits=[],cadQuery=null,limit=0;
 const scopeName=k=>({plans:tr("Plans","Plantas"),blocks:tr("Blocks","Bloques"),commands:tr("Commands","Comandos")})[k];
@@ -587,8 +603,9 @@ const NEXT=[
  [/\b(?:mkv|avi|wmv|flv|subtitulos?|subtitles?|srt)\b|\b(?:reproductor|player)\b.*\b(?:video|peliculas?|movies?|films?)\b/,"/os/app/video/?utm_source=blackline-search","Play it here","Reproducilo acá","Blackline Video opens over twenty formats and lines up the subtitles by itself.","Blackline Video abre más de veinte formatos y acomoda solo los subtítulos.","Open the player","Abrir el reproductor"],
  [/\b(?:sistema operativo|operating system|linux|chromebook)\b|\b(?:pc|compu|computadora|notebook|laptop|computer|mac|macbook)\b.*\b(?:viej[ao]s?|old|lent[ao]|slow|revivir|revive)\b|\b(?:viej[ao]s?|old|slow|revivir|revive)\b.*\b(?:pc|compu|computadora|notebook|laptop|computer|mac|macbook)\b/,"/os/?utm_source=blackline-search","A light system for that computer","Un sistema liviano para esa máquina","Blackline OS starts from a USB stick without touching the disk. Free.","Blackline OS arranca desde un pendrive sin tocar el disco. Gratis.","See Blackline OS","Ver Blackline OS"],
  [/\b(?:superficies?|metros cuadrados|square (?:meters?|metres?|feet)|floor area|computo|schedule of areas)\b/,"/os/?utm_source=blackline-search#pro","Turn the rooms into a report","Convertí los locales en un informe","Areas adds up every room and makes a PDF with your studio’s name.","Superficies suma cada local y arma un PDF con el nombre de tu estudio.","See Areas","Ver Superficies"],
+ [/\b(?:casas?|houses?|homes?|viviendas?|departamentos?|apartments?|monoambientes?)\b.*(?:\bm2\b|m²|metros|dormitorio|bedroom|bano|bath|plano|plan|dise|design)|\b(?:dise\w+|design|plano|floor ?plans?|planta)\b.*\b(?:casas?|houses?|homes?|viviendas?|departamentos?|apartments?)\b/,q=>"/?mode=workspace&utm_source=blackline-search#arq="+encodeURIComponent(q),"Let ArqAssist design it","Que la diseñe ArqAssist","It draws three layouts for what you asked, with real walls, doors and fixtures. Choose one and keep editing.","Dibuja tres distribuciones para lo que pediste, con muros, puertas y artefactos reales. Elegís una y la seguís editando.","See three options","Ver tres opciones"],
  [/\b(?:casas?|houses?|viviendas?|departamentos?|apartments?|planos?|plantas? (?:de|arquitect)|floor ?plans?|dormitorios?|bedrooms?|cocinas?|kitchens?|banos?|bathrooms?|bim|ifc|revit|cad|dwg|dxf|arquitect\w*|architect\w*|villa|escaleras?|staircase|puertas?|doors?|ventanas?|windows?|muebles?|furniture)\b/,"/?mode=workspace&utm_source=blackline-search","Draw yours","Dibujá el tuyo","Open CAD2D3D in the browser, with plans and blocks ready to insert. BIM is free to try for 90 days.","Abrí CAD2D3D en el navegador, con plantas y bloques listos para insertar. El BIM se prueba gratis 90 días.","Start drawing","Empezar a dibujar"]];
-function showNext(q){const n=NEXT.find(x=>x[0].test(fold(q))),box=$("next");box.replaceChildren();if(!n)return;const t=(i)=>tr(n[i],n[i+1]),d=el("div");d.append(el("small",tr("From Blackline","De Blackline")),el("b",t(2)),el("span",t(4)));const a=el("a",t(6)+" →");a.href=n[1];box.append(d,a)}
+function showNext(q){const n=NEXT.find(x=>x[0].test(fold(q))),box=$("next");box.replaceChildren();if(!n)return;const t=(i)=>tr(n[i],n[i+1]),d=el("div");d.append(el("small",tr("From Blackline","De Blackline")),el("b",t(2)),el("span",t(4)));const a=el("a",t(6)+" →");a.href=typeof n[1]==="function"?n[1](q):n[1];box.append(d,a)}
 // Resumen con IA sobre los resultados ya visibles. Si no alcanza o no hay cupo, quedan los extractos citados.
 async function showOverview(q,ticket,signal){
  const src=rows.filter(r=>!r.local&&(r.kind==="web"||!r.kind)&&r.content?.length>60).slice(0,5),box=$("overview");if(src.length<2)return;
@@ -721,7 +738,7 @@ function setLanguage(next){
  for(const x of localized){const n=x.node;if(x.text!==null)n.textContent=lang==="es"?n.dataset.es:x.text;
  for(const [key,attr] of [["aria","aria-label"],["placeholder","placeholder"],["title","title"]]){const v=n.dataset["es"+key[0].toUpperCase()+key.slice(1)];if(v!==undefined)n.setAttribute(attr,lang==="es"?v:x[key]);}}
  $("lang").setAttribute("aria-label",lang==="en"?"Switch language to Spanish":"Cambiar idioma a inglés");$("lang").textContent=lang==="en"?"EN / ES":"ES / EN";
- updateScopes();if(cadHits.length)renderCatalogue();if(old!==lang)stopSummary();if(photos.length)renderPhotos();if(rows.length)render(lastResearch);if(report)showCounts();
+ paintLook();updateScopes();if(cadHits.length)renderCatalogue();if(old!==lang)stopSummary();if(photos.length)renderPhotos();if(rows.length)render(lastResearch);if(report)showCounts();
  if($("correction").childElementCount)showCorrection($("q").value);
  let status=$("status").textContent;
  if(old!==lang){const entries=Object.entries(translations).map(([es,en])=>old==="es"?[es,en]:[en,es]).sort((a,b)=>b[0].length-a[0].length);const exact=entries.find(([a])=>status===a);if(exact)status=exact[1];else if(/^\d+ /.test(status)){for(const [a,b] of entries)if(status.includes(a))status=status.replace(a,b)}$("status").textContent=status;}

@@ -43,3 +43,19 @@ test('el sistema acepta el mismo formato que firma el Worker',async()=>{
  const t=await make(pk,'a@b.c');if(process.env.VECTOR)console.log(t);assert.ok(fs.readFileSync(path.join(root,'os/blos/src/license.rs'),'utf8').includes(t),'actualizar el ejemplo de license.rs');
 });
 test('no hay claves privadas en el repositorio y el sistema lleva la clave pública',()=>{assert.doesNotMatch(src,/MC4CAQAwBQYDK2Vw/);assert.match(fs.readFileSync(path.join(root,'os/blos/src/license.rs'),'utf8'),/BLOS_LICENSE_KEY/)});
+/* Suite: el plan anual del CAD incluye la licencia. */
+const session=(x,id)=>{const p=id+'.'+(T+3600);return 'cad2d_session='+encodeURIComponent(p+'.'+crypto.createHmac('sha256',x.env.SESSION_SECRET).update(p).digest('base64url'))};
+function member(x,sub='sub_1'){x.db.prepare("INSERT INTO users(id,email,created_at,trial_ends_at,stripe_customer_id) VALUES('u1','ana@x.com',?,?,'cus_1')").run(T,T);if(sub)x.db.prepare("INSERT INTO subscriptions(id,user_id,plan,status,current_period_end,updated_at) VALUES(?,'u1','pro','active',?,?)").run(sub,T+9e6,T)}
+const suite=(W,x,cookie)=>W.fetch(new Request('https://b/api/suite-license',{headers:{origin:'https://a',...(cookie?{cookie}:{})}}),x.env);
+const sub=(interval,status='active')=>({id:'sub_1',status,customer:'cus_1',current_period_end:T+9e6,items:{data:[{price:{id:'p',recurring:{interval}}}]}});
+test('suite: sólo el plan anual ya pagado entrega la licencia',async()=>{
+ const W=await worker();
+ for(const [o,want] of [[sub('year'),200],[sub('month'),402],[sub('year','trialing'),202],[sub('year','canceled'),402]]){const x=setup();member(x);net(o);const r=await suite(W,x,session(x,'u1')),j=await r.json();assert.equal(r.status,want);assert.equal(!!j.license,want===200);if(j.license)assert.deepEqual(await check(W,x,j.license),{plan:'pro',email:'ana@x.com',exp:4102444800})}
+ const x=setup();member(x,'');assert.equal((await suite(W,x,session(x,'u1'))).status,402);assert.equal((await suite(W,x)).status,401);
+ for(const [q,ref,want] of [[1,'u1|pro-yearly',200],[0,'u1|pro-yearly',202],[1,'u1|pro',402]]){const m=setup();member(m,'mp_9');net({id:'9',external_reference:ref,summarized:{charged_quantity:q}});assert.equal((await suite(W,m,session(m,'u1'))).status,want)}
+});
+test('suite: al cobrarse el plan anual la licencia sale por correo una sola vez, y el mensual no la manda',async()=>{
+ const W=await worker(),x=setup();member(x);let o=sub('month');const mails=[];global.fetch=async(u,q)=>{if(String(u).includes('resend')){mails.push(JSON.parse(q.body));return new Response('{}')}return new Response(JSON.stringify(o))};
+ const send=id=>{const b=JSON.stringify({id,type:'customer.subscription.updated',data:{object:o}});return W.fetch(new Request('https://b/api/stripe-webhook',{method:'POST',body:b,headers:{'stripe-signature':`t=${T},v1=`+crypto.createHmac('sha256','wh').update(T+'.'+b).digest('hex')}}),x.env)};
+ await send('a');assert.equal(mails.length,0);o=sub('year','trialing');await send('b');assert.equal(mails.length,0);o=sub('year');assert.equal((await send('c')).status,200);await send('d');assert.equal(mails.length,1);assert.equal(mails[0].to,'ana@x.com');
+});

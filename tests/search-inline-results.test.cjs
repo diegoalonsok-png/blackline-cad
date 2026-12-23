@@ -17,7 +17,7 @@ test('fallback returns independent sourced results without Wikipedia or user coo
 });
 test('local correction and local index do not use network',()=>{
  const js=fs.readFileSync('search/search.js','utf8'),html=fs.readFileSync('search/index.html','utf8');
- const part=js.slice(js.indexOf('const fold='),js.indexOf('function setTheme'));
+ const part=js.slice(js.indexOf('const fold='),js.indexOf('// Aspecto:'));
  const api=new Function('location',part+'\nreturn {correction,localSearch};')({origin:'https://blackline-cad.org'});
  assert.equal(api.correction('leonardoo da vinci'),'Leonardo da vinci');
  assert.equal(api.correction('leonardo da vinci'),null);

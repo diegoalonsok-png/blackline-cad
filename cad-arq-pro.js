@@ -1927,7 +1927,8 @@ function openArchitectureBar(focus=true){
    const style=getComputedStyle(quick),px=p=>parseFloat(style.getPropertyValue(p))||0;
    const measured=parseFloat(style.width);
    const outer=Number.isFinite(measured)?measured+(style.boxSizing==='border-box'?0:px('padding-left')+px('padding-right')+px('border-left-width')+px('border-right-width')):quick.offsetWidth;
-   const target=Math.min(outer,host.clientWidth-8)+'px';
+   // Nunca tan angosta que el pedido no se lea: ARQASSIST tiene más botones que la barra de herramientas (23 dic 2026).
+   const target=Math.min(Math.max(outer,620),host.clientWidth-8)+'px';
    for(const [p,v] of [['box-sizing','border-box'],['width',target],['min-width',target],['max-width',target]])if(bar.style.getPropertyValue(p)!==v||bar.style.getPropertyPriority(p)!=='important')bar.style.setProperty(p,v,'important');
   };
   const resizeText=()=>{if(bar.style.display==='none'||bar.classList.contains('arq-min'))return;syncBarWidth();input.style.height='30px';const floor=arqSize?Math.max(30,Math.min(420,arqSize[1]-12)):30,cap=Math.max(192,floor);input.style.maxHeight=cap+'px';const h=Math.max(floor,Math.min(cap,input.scrollHeight));input.style.height=h+'px';input.style.overflowY=input.scrollHeight>h?'auto':'hidden';bar.classList.toggle('arq-expanded',h>34);if(autoDock)dock();else place(bar.offsetLeft,bar.offsetTop)};
@@ -2126,6 +2127,18 @@ function toggleArchitectureBar(){
  if(bar&&bar.style.display!=='none'){EXT.cancelArchitectureCommand();bar.style.display='none';syncArchitectureToggle()}else openArchitectureBar();
 }
 EXT.toggleArchitectureBar=toggleArchitectureBar;
+// «90 m² house, 2 bedrooms» → «casa de 90 m2 con 2 dormitorios»: el pedido que ARQASSIST resuelve mostrando tres distribuciones.
+function arqFromSearch(raw){
+ const q=String(raw).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),flat=/\b(?:departamento|depto|apartment|flat)s?\b/.test(q);if(!flat&&!/\b(?:casa|vivienda|house|home|chalet)s?\b/.test(q))return '';
+ const n=re=>{const m=re.exec(q);return m?Number(m[1].replace(',','.')):0},ft=n(/(\d+(?:[.,]\d+)?)\s*(?:sq\.? ?ft|square feet|ft2|ft²)/),area=n(/(\d+(?:[.,]\d+)?)\s*(?:m2|m²|m\b|metros|sqm|square met)/)||Math.round(ft*.092903),beds=n(/(\d+)[\s-]*(?:dorm|hab|bed|cuarto)/),baths=n(/(\d+)\s*(?:bano|bath)/);
+ if(!(area>=25&&area<=400)&&!beds&&!baths)return '';
+ return (flat?'departamento':'casa')+(area>=25&&area<=400?' de '+area+' m2':'')+(beds?' con '+beds+(beds===1?' dormitorio':' dormitorios'):'')+(baths?(beds?' y ':' con ')+baths+(baths===1?' baño':' baños'):'');
+}
+window.CAD2D_ARQ_FROM_SEARCH=arqFromSearch;
+// Un pedido que llega desde Blackline Search («#arq=casa de 75 m² con 2 baños»): abre ARQASSIST con el texto puesto.
+// Sólo un pedido de vivienda se resuelve solo, porque muestra los tres modelos y no dibuja nada hasta que la persona elige.
+{const m=/^#arq=(.+)$/.exec(location.hash);if(m){let text='';try{text=decodeURIComponent(m[1]).replace(/\p{Cc}/gu,' ').trim().slice(0,200)}catch(e){}history.replaceState(null,'',location.pathname+location.search);
+ if(text){let left=40;const start=()=>{const host=document.getElementById('canvasWrap');if(!host?.offsetWidth||!S()){if(left--)setTimeout(start,250);return}window.CAD2D_ARQ_PENDING=true;openArchitectureBar();const bar=document.getElementById('cadArqInstructionBar'),input=bar?.querySelector('[data-arq-text]');if(!input)return;input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}));const own=arqFromSearch(text);if(own){input.value=own;input.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(()=>EXT.drawArchitectureCommand(own,true),400)}};setTimeout(start,900)}}}
 function openArchitectureAssistant(category){
  let panel=document.getElementById('arqAssistant');
  if(!panel){
