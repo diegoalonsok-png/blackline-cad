@@ -7721,8 +7721,8 @@ function cad3dPoseCamera(camera){
  camera.up.set(0,0,1);
  if(Math.abs(orbit.el)===Math.PI/2)camera.up.set(0,1,0);
  if(viewMode==='walk'){
-  camera.position.set(target.x,target.y,1.65);
-  camera.lookAt(new T.Vector3(target.x-Math.cos(orbit.az)*8,target.y-Math.sin(orbit.az)*8,1.65+8*Math.tan(orbit.el)));
+  camera.position.set(target.x,target.y,cad3dEyeZ);
+  camera.lookAt(new T.Vector3(target.x-Math.cos(orbit.az)*8,target.y-Math.sin(orbit.az)*8,cad3dEyeZ+8*Math.tan(orbit.el)));
  }else{
   camera.position.set(target.x+orbit.dist*Math.cos(orbit.el)*Math.cos(orbit.az),
    target.y+orbit.dist*Math.cos(orbit.el)*Math.sin(orbit.az),target.z+orbit.dist*Math.sin(orbit.el));
@@ -10180,6 +10180,7 @@ function cad3dRedo(){cad3dHistoryStart();if(!cad3dHistoryRestore(cad3dHistory.in
 // Section planes: non-destructive clipping in world coordinates, independent of CAD2D.
 var cad3dSection={enabled:false,axis:'x',offset:0,reverse:false,showPlane:true};
 var cad3dSectionPlane=null,cad3dSectionGuide=null;
+var cad3dEyeZ=1.65,cad3dViewHooks={};// altura del ojo y avisos para cad3d-vistas.js
 function cad3dSectionNormal(){
  var n={x:[1,0,0],y:[0,1,0],z:[0,0,1]}[cad3dSection.axis]||[1,0,0];
  return n.map(function(v){return cad3dSection.reverse?-v:v;});
@@ -10203,7 +10204,7 @@ function cad3dSectionApply(){
  cad3dSectionPlane.setFromNormalAndCoplanarPoint(new T.Vector3(n[0],n[1],n[2]),new T.Vector3(origin[0],origin[1],origin[2]));
  renderer.localClippingEnabled=true;
  if(modelRoot)modelRoot.traverse(function(o){
-  if(!o.isMesh||!o.material)return;
+  if(!(o.isMesh||o.isLine)||!o.material)return;
   (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
    m.clippingPlanes=cad3dSection.enabled?[cad3dSectionPlane]:null;
    m.clipShadows=cad3dSection.enabled;
@@ -11140,6 +11141,7 @@ function redraw(){
  modelRoot.clear();visible.forEach(function(record){modelRoot.add(reused.get(record.id)||buildObject(record));});
  cad3dPrunePhotoTextures(visible);
  modelRoot.updateMatrixWorld(true);applyRenderStyle();highlight();applySunSettings();cad3dSectionApply();render3DGrips();cad3dRenderPlanWalls();
+ cad3dViewHooks.redraw?.();
 }
 function highlight(){
  if(fallbackCanvas){fallbackDraw();return;}
@@ -12537,6 +12539,7 @@ function syncViewControls(){
 function setViewPreset(key){
  var v=viewPresets.find(function(p){return p[0]===key;});
  if(!v)return;
+ if(key==='walk'&&cad3dViewHooks.walk?.())return;
  cad3dRememberView();activeView=v[0];viewMode=v[2];orbit.az=v[3];orbit.el=v[4];
  if(viewMode==='walk')target.z=1.65;
  syncViewControls();applyViewCamera();
@@ -13569,6 +13572,7 @@ function cad3dPlusCommand(raw){
 function run3DCommand(){
  var input=root.querySelector('#cad3dCommand'),typed=input.value.trim(),raw=typed.replace(/^\._?(?=[A-Za-z]|3D)|^_(?=[A-Za-z]|3D)/i,'');input.value='';
  if(window.BlacklineShortcutMenu?.command(raw,text))return;
+ if(window.BlacklineCAD3DCore?.hooks.command?.(raw))return;
  // Nombres y abreviaturas habituales de los CAD de escritorio que en este 3D tienen otro nombre.
  {const m=raw.match(/^(\S+)(\s+.*)?$/);if(m){const al={'3A':'3DARRAY','3M':'3DMOVE','3R':'3DROTATE','3S':'3DSCALE','3F':'3DFACE','3P':'3DPOLY','3DO':'3DORBIT',ORBIT:'3DORBIT','3DMIRROR':'MIRROR3D',MIRROR3D:'MIRROR3D',CYL:'CYLINDER',PYR:'PYRAMID',TOR:'TORUS',WE:'WEDGE',EXT:'EXTRUDE',REV:'REVOLVE',UNI:'UNION',SU:'SUBTRACT',IN:'INTERSECT',SL:'SLICE',INF:'INTERFERE',SPLANE:'SECTIONPLANE',UC:'UCSMAN','3DW':'3DWALK','3DNAVIGATE':'3DWALK','3AL':'3DALIGN',RR:'RENDER',R:'REGEN',REDRAW:'REGEN',MI:'MIRROR3D',MIRROR:'MIRROR3D',SC:'3DSCALE',SCALE:'3DSCALE',AR:'3DARRAY',ARRAY:'3DARRAY',AL:'3DALIGN',ALIGN:'3DALIGN',F:'FILLETEDGE',FILLET:'FILLETEDGE',CHA:'CHAMFEREDGE',CHAMFER:'CHAMFEREDGE',MEA:'DIST',MEASUREGEOM:'DIST',CAM:'POSITIONCAMERA',CAMERA:'POSITIONCAMERA',SEC:'CORTE2D',SECTION:'CORTE2D',WALLADD:'WALL',WA:'WALL',PSOLID:'WALL',POLYSOLID:'WALL',DOORADD:'DOOR',DR:'DOOR',WINDOWADD:'WINDOW',WN:'WINDOW',OPENINGADD:'OPENING',SLABADD:'SLAB',SB:'SLAB',STAIRADD:'STAIR',RAILINGADD:'RAILING',CURTAINWALLADD:'CURTAINWALL',COLUMN:'BIMCOLUMN',COLUMNADD:'BIMCOLUMN',CL:'BIMCOLUMN',BEAM:'BIMBEAM',BEAMADD:'BIMBEAM',BM:'BIMBEAM',FOOTING:'BIMFOOTING',GR:'BIMGRID',COLUMNGRIDADD:'BIMGRID',LEVEL:'BIMLEVEL',LL:'BIMLEVEL',AECSCHEDULEADD:'PLANILLA',SCHEDULE:'PLANILLA',IFC:'IFCEXPORT',PP:'PROPERTIES',WALLPROPS:'PROPERTIES',VV:'LAYER',VG:'LAYER',SA:'BIMSELECTCLASS',MV:'MOVE',MM:'MIRROR3D',DM:'MIRROR3D',DE:'ERASE',ZA:'ZOOMEXTENTS',ZF:'ZOOMEXTENTS',ZX:'ZOOMEXTENTS',ZR:'ZOOM',WF:'VS W',HL:'VS H',SD:'VS S',IFCIMPORT:'OPEN'}[m[1].toUpperCase()];if(al&&al!==m[1].toUpperCase())raw=al+(m[2]||'');}}
  {const vs=raw.match(/^(VSCURRENT|VS|SHADEMODE|SHA|-VISUALSTYLES|VISUALSTYLES|VSM|HIDE|HI|REALISTIC|CONCEPTUAL|XRAY|HIDDEN|2DWIREFRAME|3DWIREFRAME|SHADED|SHADEDEDGES|SKETCHY)(?:\s+(\S+))?$/i);
@@ -15873,6 +15877,7 @@ window.addEventListener('keydown',function(ev){
  }
  if(ev.key==='Escape'){
   cad3dToolbarMenu?.close();ev.preventDefault();ev.stopImmediatePropagation();
+  if(!placing&&!dragging&&!cad3dMaterialPaint&&cad3dViewHooks.escape?.())return;
   if(cad3dMaterialPaint){cad3dMaterialPaint=false;cad3dMaterialRender();text('Pincel de texturas desactivado');return;}
   cad3dEndZoom();cad3dStopContinuous();if(cad3dNavigationTool!=='select')action('select');
   if(dragging){
@@ -15893,6 +15898,7 @@ window.addEventListener('keydown',function(ev){
   ev.preventDefault();ev.stopImmediatePropagation();
   var command=root.querySelector('#cad3dCommand');command.focus({preventScroll:true});command.value=ev.key;return;
  }
+ if(viewMode==='walk'&&cad3dViewHooks.key?.(ev,true))return;
  if(viewMode==='walk'&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)){
   ev.preventDefault();ev.stopImmediatePropagation();
   var step=ev.shiftKey?1:.25;
@@ -15975,6 +15981,13 @@ window.BlacklineCAD3D=Object.freeze({open:open,close:close,pavilion:cad3dPavilio
   throw Error('Formato no disponible: '+fmt);
  },
  insertLibraryBlock:cad3dInsertLibraryBlock,openProjectFile:async function(file){if(!root||root.hidden)await open();return readJSON({target:{files:[file],value:''}});},viewFrom2D:cad3dViewFrom2D,refreshSections:function(){return cad3dSectionsRefresh(false);},get enabled(){return !!root&&!root.hidden;},get experimental(){return true;}});
+/* Núcleo para los módulos de vistas y de terreno: lectura del modelo, cámara y corte, sin tocar los datos. */
+window.BlacklineCAD3DCore={hooks:cad3dViewHooks,orbit:orbit,get section(){return cad3dSection;},
+ get T(){return T;},get root(){return root;},get scene(){return scene;},get camera(){return camera;},get wide(){return perspectiveCamera;},get renderer(){return renderer;},get modelRoot(){return modelRoot;},
+ get records(){return records;},get target(){return target;},get mode(){return viewMode;},get style(){return renderStyle;},get placing(){return placing;},get ground(){return sunGround;},get grid(){return gridHelper;},
+ get eye(){return cad3dEyeZ;},set eye(z){cad3dEyeZ=z;},setMode:function(m,active){viewMode=m;activeView=active||m;syncViewControls();applyViewCamera();},
+ visible:visibleRecord,bounds:cad3dBounds,fit:fit3DModel,apply:applyViewCamera,redraw:redraw,preset:setViewPreset,remember:cad3dRememberView,setStyle:function(k){return setVisualStyle(k);},
+ applySection:cad3dSectionApply,to2D:cad3dSectionTo2D,text:text,shadows:function(){if(renderer)renderer.shadowMap.needsUpdate=true;}};
 /* Only install a launcher. Three.js is not requested until the explicit user click. */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch,{once:true});else launch();
 })();
