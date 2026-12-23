@@ -29,8 +29,10 @@ function zip(files){// sin compresión, suficiente para un KMZ
 function clean(s){// ubicación guardada dentro de un proyecto
  if(!s||typeof s!=='object')return null;const f=(k,a,b,d)=>{const v=Number(s[k]);return Number.isFinite(v)&&v>=a&&v<=b?v:d},lat=f('lat',-85,85,null),lon=f('lon',-180,180,null);if(lat===null||lon===null)return null;
  return{lat,lon,x:f('x',-400,400,0),y:f('y',-400,400,0),rot:f('rot',-360,360,0),rise:f('rise',-30,30,0),r:[100,200,400].includes(+s.r)?+s.r:200,name:String(s.name||'').slice(0,200)}}
-const coords=q=>{const m=/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(q);return m&&Math.abs(m[1])<=85&&Math.abs(m[2])<=180?{lat:+m[1],lon:+m[2]}:null};
-const Logic={local,tileAt,metres,away,graded,earth,inside,overlaps,heading,kml,zip,clean,coords};
+/* Acepta «-34.6, -58.4» o un enlace de mapa pegado: el lugar marcado manda sobre el centro de la vista. */
+const coords=q=>{q=String(q);let m=/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(q);if(!m&&/^https?:\/\//i.test(q.trim())){let u=q;try{u=decodeURIComponent(q)}catch(e){}m=/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(u)||/[?&](?:q|query|ll|center|destination)=(?:loc:)?(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/.exec(u)||/@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(u)||/[?&]mlat=(-?\d+\.\d+)&mlon=(-?\d+\.\d+)/.exec(u)||/#map=\d+\/(-?\d+\.\d+)\/(-?\d+\.\d+)/.exec(u)}return m&&Math.abs(m[1])<=85&&Math.abs(m[2])<=180?{lat:+m[1],lon:+m[2]}:null};
+const shortLink=q=>/^https:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps)\/[\w-]+/.test(q.trim());
+const Logic={local,tileAt,metres,away,graded,earth,inside,overlaps,heading,kml,zip,clean,coords,shortLink};
 if(typeof module==='object'&&module.exports){module.exports=Logic;return;}
 
 const EN=()=>{try{return global.BlacklineUILanguage?.getLanguage?.()!=='es'}catch(e){return true}},L=(es,en)=>EN()?en:es;
@@ -57,7 +59,10 @@ const num=(v,d=1)=>v.toFixed(d).replace('.',EN()?'.':',');
 /* ---- datos ---- */
 const get=async q=>{const r=await fetch(API+'?'+new URLSearchParams(q));if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||r.status);return r.json()};
 async function search(q){
- const at=coords(q);if(at)return load({...at,name:q});
+ let at=coords(q);
+ if(!at&&shortLink(q)){busy=L('Abriendo el enlace…','Opening the link…');error='';results=null;draw();try{at=(await get({k:'link',u:q.trim()})).at}catch(e){}busy='';if(!at){error=L('Ese enlace corto no trae el punto. Abrilo, copiá la dirección larga del navegador y pegala acá.','That short link does not carry the point. Open it, copy the long address from the browser and paste it here.');return draw()}}
+ if(at)return load({...at,name:at.lat.toFixed(5)+', '+at.lon.toFixed(5)});
+ if(/^https?:/i.test(q)){error=L('Ese enlace no trae coordenadas. En Google Maps marcá el punto y copiá el enlace otra vez.','That link has no coordinates. In Google Maps, mark the point and copy the link again.');results=null;return draw()}
  busy=L('Buscando el lugar…','Finding the place…');error='';results=null;draw();
  try{const j=await get({k:'place',q,lang:EN()?'en':'es'});results=j.places;if(!results.length)error=L('No lo encontramos. Probá con calle, número y ciudad, o pegá las coordenadas: -34.6037, -58.3816','Not found. Try street, number and city, or paste coordinates: -34.6037, -58.3816')}
  catch(e){error=L('El buscador de direcciones no respondió. Podés pegar las coordenadas del lugar.','The address search did not answer. You can paste the coordinates instead.')}
@@ -163,8 +168,8 @@ function facts(){
 function draw(){
  if(!box)return;const on=!!data&&!!P;global.BlacklineTerrain.active=!!group;
  let h=`<header><h3>${L('El proyecto en su terreno','Your project on its site')}</h3><button type="button" data-x aria-label="${L('Cerrar','Close')}">✕</button></header>`;
- if(!on&&!busy)h+=`<p>${L('Escribí la dirección y vas a ver tu modelo sobre el relieve real, con las calles y los edificios de alrededor.','Type the address to see your model on the real ground, with the surrounding streets and buildings.')}</p>`;
- h+=`<form><input type="search" name="q" maxlength="160" autocomplete="off" aria-label="${L('Dirección o coordenadas','Address or coordinates')}" placeholder="${L('Calle, número y ciudad','Street, number and city')}" value="${esc(P?.name||'')}"><button class="main"${busy?' disabled':''}>${L('Buscar','Find')}</button></form>`;
+ if(!on&&!busy)h+=`<p>${L('Escribí la dirección o pegá un enlace de Google Maps, y vas a trabajar con tu modelo sobre el relieve real, con las calles y los edificios de alrededor.','Type the address or paste a Google Maps link to work with your model on the real ground, with the surrounding streets and buildings.')}</p>`;
+ h+=`<form><input type="search" name="q" maxlength="1200" autocomplete="off" aria-label="${L('Dirección o coordenadas','Address or coordinates')}" placeholder="${L('Dirección o enlace de Google Maps','Address or Google Maps link')}" value="${esc(P?.name||'')}"><button class="main"${busy?' disabled':''}>${L('Buscar','Find')}</button></form>`;
  if(busy)h+=`<p role="status">${busy}</p>`;if(error)h+=`<p class="err" role="alert">${error}</p>`;
  if(results?.length)h+=`<ol>${results.map((r,i)=>`<li><button type="button" data-pick="${i}">${esc(r.name)}</button></li>`).join('')}</ol>`;
  const saved=!on&&!busy&&!results&&C?.hooks.site;if(saved)h+=`<button type="button" class="main" data-saved>${L('Volver a cargar el terreno guardado','Reload the saved site')}</button>`;

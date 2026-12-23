@@ -22,6 +22,11 @@ export async function onRequestGet(context){
  if(k==="place"){const q=(p.get("q")||"").trim().replace(/\s+/g," ").slice(0,160),lang=p.get("lang")==="es"?"es":"en";if(q.length<3)return send({error:"q"},400);key=`place/${lang}/${encodeURIComponent(q.toLowerCase())}`;make=async()=>JSON.stringify({places:await places(q,lang)})}
  else if(k==="around"){const lat=+(+p.get("lat")).toFixed(4),lon=+(+p.get("lon")).toFixed(4),r=+p.get("r");if(!(Math.abs(lat)<=85&&Math.abs(lon)<=180&&RADII.includes(r))||!p.get("lat")||!p.get("lon"))return send({error:"place"},400);key=`around/1/${lat}/${lon}/${r}`;make=async()=>JSON.stringify({lat,lon,r,...await around(lat,lon,r)})}
  else if(k==="tile"){const x=+p.get("x"),y=+p.get("y"),z=+p.get("z");if(![x,y,z].every(Number.isInteger)||z<12||z>15||x<0||y<0||x>=2**z||y>=2**z)return send({error:"tile"},400);key=`tile/${z}/${x}/${y}`;type="image/png";make=async()=>{const r=await ask(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`);if(!r.ok)throw Error("terrain "+r.status);return r.arrayBuffer()}}
+ else if(k==="link"){// enlace corto de mapa: sólo se siguen sus propias redirecciones y se devuelve el punto
+  let l;try{l=new URL(p.get("u"))}catch{return send({error:"u"},400)}
+  for(let i=0;i<4;i++){if(l.protocol!=="https:"||!/^(?:maps\.app\.goo\.gl|goo\.gl|(?:www|maps)\.google\.com(?:\.\w\w)?|consent\.google\.com)$/.test(l.hostname))break;const t=decodeURIComponent(l.href),m=/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(t)||/[?&]q=(-?\d+\.\d+),\s*(-?\d+\.\d+)/.exec(t)||/@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(t);if(m)return send({at:{lat:+m[1],lon:+m[2]}});
+   if(i&&!/goo\.gl$/.test(l.hostname))break;try{const r=await fetch(l,{redirect:"manual",signal:AbortSignal.timeout(6000),headers:{"User-Agent":UA}}),n=r.headers.get("Location");if(!n)break;l=new URL(n,l)}catch{break}}
+  return send({error:"point"},404)}
  else return send({error:"k"},400);
  const cache=globalThis.caches?.default,id=new Request("https://blackline-cad.org/site/cache/"+key),hit=await cache?.match(id);if(hit)return hit;
  try{const b=await make(),res=new Response(b,{headers:{"Content-Type":type,"Cache-Control":`public, max-age=${k==="tile"?2592000:604800}`,"X-Content-Type-Options":"nosniff"}});if(cache)context.waitUntil?.(cache.put(id,res.clone()));return res}

@@ -14720,7 +14720,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261223-terreno','cad3d-vistas.js?v=20261223-2','cad3d-terreno.js?v=20261223-1'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261223-casas','cad3d-vistas.js?v=20261223-3','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-1'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
@@ -14748,7 +14748,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
      }
      if(mode==='3d'&&typeof window.BlacklineCAD3D?.open==='function'){
       if(new URLSearchParams(location.search).get('example')==='pabellon'&&window.BlacklineCAD3D.pavilion)window.BlacklineCAD3D.pavilion();
-      else window.BlacklineCAD3D.open();
+      else{window.BlacklineCAD3D.open();const casa=/^casa-(patio|pilar)$/.exec(new URLSearchParams(location.search).get('example')||'');if(casa){let n=0;(function go(){if(window.BlacklineHouses)window.BlacklineHouses.open(casa[1]);else if(n++<200)setTimeout(go,150)})();}}
       return;
      }
      if(mode==='blocks'&&window.CAD2D_BLOCK_BROWSER){const q=new URLSearchParams(location.search).get('block');if(q)window.CAD2D_BLOCK_BROWSER.openSearch(q.slice(0,200));else window.CAD2D_BLOCK_BROWSER.open();return;}
