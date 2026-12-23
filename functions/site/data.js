@@ -17,7 +17,7 @@ async function around(lat,lon,r){
 }
 export async function onRequestGet(context){
  const {request}=context;
- if((request.headers.get("Sec-Fetch-Site")||"same-origin")!=="same-origin")return send({error:"origin"},403);
+ if(!/^(?:same-origin|none)$/.test(request.headers.get("Sec-Fetch-Site")||"none"))return send({error:"origin"},403);
  const u=new URL(request.url),p=u.searchParams,k=p.get("k");let key,make,type="application/json; charset=utf-8";
  if(k==="place"){const q=(p.get("q")||"").trim().replace(/\s+/g," ").slice(0,160),lang=p.get("lang")==="es"?"es":"en";if(q.length<3)return send({error:"q"},400);key=`place/${lang}/${encodeURIComponent(q.toLowerCase())}`;make=async()=>JSON.stringify({places:await places(q,lang)})}
  else if(k==="around"){const lat=+(+p.get("lat")).toFixed(4),lon=+(+p.get("lon")).toFixed(4),r=+p.get("r");if(!(Math.abs(lat)<=85&&Math.abs(lon)<=180&&RADII.includes(r))||!p.get("lat")||!p.get("lon"))return send({error:"place"},400);key=`around/1/${lat}/${lon}/${r}`;make=async()=>JSON.stringify({lat,lon,r,...await around(lat,lon,r)})}
