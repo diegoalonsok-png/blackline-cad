@@ -6,7 +6,7 @@ class VM:
     def __init__(self, n):
         self.ser, self.qmp = f'/tmp/bl-{os.getpid()}-{n}.ser', f'/tmp/bl-{os.getpid()}-{n}.qmp'
         kvm = ['-enable-kvm', '-cpu', 'host'] if os.access('/dev/kvm', os.W_OK) else ['-cpu', 'max']
-        self.p = subprocess.Popen(['qemu-system-x86_64', '-M', 'q35', *kvm, '-m', '3072', '-smp', '4', '-display', 'none', '-vga', 'none', '-device', 'virtio-vga,xres=1280,yres=800', '-kernel', f'{O}/iso/live/vmlinuz', '-initrd', f'{O}/iso/live/initrd', '-append', 'boot=live console=ttyS0 loglevel=4 systemd.debug_shell=ttyS0',
+        self.p = subprocess.Popen(['qemu-system-x86_64', '-M', 'q35', *kvm, '-m', '3072', '-smp', '4', '-display', 'none', '-vga', 'none', '-device', 'virtio-vga,xres=1280,yres=800', '-kernel', f'{O}/iso/live/vmlinuz', '-initrd', f'{O}/iso/live/initrd', '-append', 'boot=live console=tty0 quiet loglevel=3 systemd.show_status=false systemd.debug_shell=ttyS0',
             '-device', 'qemu-xhci', '-drive', f'file={pen},if=none,id=p,format=raw', '-device', 'usb-storage,drive=p,removable=on', '-nic', 'user,model=e1000e', '-device', 'ich9-intel-hda', '-audiodev', 'none,id=a', '-device', 'hda-duplex,audiodev=a', '-device', 'virtio-keyboard-pci', '-device', 'virtio-tablet-pci', '-serial', f'unix:{self.ser},server=on,wait=off', '-qmp', f'unix:{self.qmp},server=on,wait=off'])
         atexit.register(self.p.kill); self.s, self.q = self.une(self.ser), self.une(self.qmp); self.f = self.q.makefile('rw'); self.f.readline(); self.pide('qmp_capabilities'); self.s.setblocking(False); self.log = ''
     def une(self, r):
