@@ -13,6 +13,7 @@
     "/search/api",
     "/search/related",
     "/search/overview",
+    "/search/look",
     "/search/quantum-api",
     "/media/podcasts"
   ],

@@ -734,7 +734,7 @@ let speech=null,imageEpoch=0;
 
 $("mic").onclick=()=>{if(speech){speech.stop();return;}const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){$("inputStatus").textContent=tr("Voice recognition is unavailable in this browser.","Reconocimiento de voz no disponible en este navegador.");return;}if($("localOnly").checked){$("inputStatus").textContent=tr("Voice disabled in local-only mode: browser speech may use a remote service.","Voz desactivada en modo local: el navegador puede usar un servicio remoto.");return;}speech=new R();speech.lang=lang==="es"?"es-AR":"en-US";speech.onresult=e=>{$("q").value=e.results[0][0].transcript;};speech.onerror=()=>{$("inputStatus").textContent=tr("Microphone unavailable or permission denied.","Micrófono no disponible o permiso denegado.");};speech.onend=()=>{speech=null;$("mic").setAttribute("aria-pressed","false");};try{speech.start();$("mic").setAttribute("aria-pressed","true");}catch{speech=null;}};
 function removeReference(){
- imageEpoch++;reference=null;
+ imageEpoch++;reference=null;photo=null;
  $("reference").hidden=true;$("referencePreview").replaceChildren();
  $("inputStatus").textContent="";updateScopes();
 }
@@ -746,7 +746,7 @@ async function inspectImage(file){
  try{
    const result=await window.BlacklineReference.inspect(file);
    if(token!==imageEpoch)return;
-   reference=result;
+   reference=result;photo=file;$("lookPhoto").hidden=$("localOnly").checked;
    $("referencePreview").append(result.canvas);$("reference").hidden=false;
    $("inputStatus").textContent="";
    if(!["blocks","plans"].includes(scope))scope="images";
@@ -755,6 +755,18 @@ async function inspectImage(file){
    if(token===imageEpoch)$("inputStatus").textContent=window.BlacklineReference.message(error,lang==="es");
  }
 }
+let photo=null;
+// La foto sale del equipo sólo al tocar este botón, achicada y sin sus datos de cámara o ubicación.
+$("lookPhoto").onclick=async()=>{
+ if(!photo)return;const token=imageEpoch,b=$("lookPhoto"),say=t=>{$("inputStatus").textContent=t};b.disabled=true;say(tr("Looking at the photo…","Mirando la foto…"));
+ try{
+  const i=await createImageBitmap(photo),k=Math.min(1,896/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);i.close();
+  const res=await fetch("/search/look",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(25000),body:JSON.stringify({lang,image:c.toDataURL("image/jpeg",.82)})});
+  if(token!==imageEpoch)return;if(!res.ok)throw Error(res.status===429?"quota":"");const d=await res.json();if(token!==imageEpoch)return;
+  removeReference();scope="all";updateScopes();submitText(d.query);say(d.what||"");
+ }catch(e){if(token===imageEpoch)say(e.message==="quota"?tr("Today’s photo searches are used up. Describe it in words, or try tomorrow.","Se acabaron las búsquedas por foto de hoy. Describila con palabras o probá mañana."):tr("The photo could not be identified. Try a closer or clearer one.","No se pudo identificar la foto. Probá con una más cercana o nítida."))}
+ finally{b.disabled=false}
+};
 $("findByPhoto").onclick=()=>$("imageFile").click();
 $("removePhoto").onclick=()=>{removeReference();clearResults();$("q").focus()};
 $("form").addEventListener("dragover",e=>{if(e.dataTransfer?.types.includes("Files"))e.preventDefault()});
