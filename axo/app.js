@@ -1,12 +1,15 @@
 /* Blackline Axo · pantalla. El modelo se arma en el navegador; sólo un pedido que el intérprete local no entiende, o una foto, va a la IA. */
-import {Stage,LOOKS} from './draw.js?v=1';
+import {LOOKS} from './looks.js?v=1';import {FlatStage} from './flat.js?v=1';
 import {TYPES,ORDER,INKS,build,clean,toCAD,toSTL,toOBJ} from './model.mjs?v=1';
 import {apply} from './parse.mjs?v=1';
 const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 let lang=new URLSearchParams(location.search).get('lang')||store.get('axo-lang')||(/^es/i.test(navigator.language)&&store.get('cad2d-ui-language')==='es'?'es':'en');if(lang!=='es')lang='en';
 const t=(en,es)=>lang==='es'?es:en,num=(v,d=0)=>v.toLocaleString(lang==='es'?'es-AR':'en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
 const marked=[...document.querySelectorAll('[data-es],[data-es-aria],[data-es-placeholder]')].map(n=>({n,text:n.dataset.es?n.textContent:null,aria:n.getAttribute('aria-label'),ph:n.placeholder}));
-const stage=new Stage($('stage'));let spec=null,model=null,past=[],explode=0,seen=false;
+// Con WebGL, el dibujo fino; sin placa gráfica o con el 3D bloqueado, el mismo modelo en el lienzo 2D.
+let Engine=FlatStage;try{const probe=document.createElement('canvas'),gl=probe.getContext('webgl2');if(gl){gl.getExtension('WEBGL_lose_context')?.loseContext();Engine=(await import('./draw.js?v=2')).Stage}}catch{}
+const make=c=>{try{return new Engine(c)}catch{Engine=FlatStage;const n=c.cloneNode();c.replaceWith(n);return new FlatStage(n)}};
+const stage=make($('stage'));let spec=null,model=null,past=[],explode=0,seen=false;
 /* ---------- Dibujo por pedido: sólo se pinta cuando algo cambia ---------- */
 let dirty=true,raf=0;const goal={az:35,el:30,lift:0,grow:1};const ask=()=>{dirty=true;if(!raf)raf=requestAnimationFrame(tick)};let last=0;
 function tick(now){raf=0;const dt=Math.min(50,now-last||16);last=now;let moving=false;const k=calm?1:1-Math.exp(-dt/110);for(const q of ['az','el']){const d=goal[q]-stage[q];if(Math.abs(d)>.05){stage[q]+=d*k;moving=true}else stage[q]=goal[q]}
@@ -61,7 +64,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gallery').hidden)gallery
 const thumbs=new Map();let maker=null;
 async function gallery(on){$('gallery').hidden=!on;$('models').setAttribute('aria-expanded',String(on));if(!on)return $('models').focus();
  $('grid').replaceChildren(...ORDER.map((k,i)=>{const b=document.createElement('button'),m=new Image(),s=document.createElement('span');b.type='button';if(!i)b.className='big';m.alt='';m.width=i?460:920;m.height=i?345:690;if(thumbs.has(k))m.src=thumbs.get(k);b.dataset.k=k;s.textContent=t(TYPES[k].en,TYPES[k].es);b.append(m,s);b.onclick=()=>{gallery(false);$('ideas').replaceChildren();show(clean({type:k,ink:spec.ink}),{fresh:true,view:true});say('')};return b}));$('close').focus();
- for(const k of ORDER){if(thumbs.has(k))continue;if($('gallery').hidden)return;await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));maker||=new Stage(document.createElement('canvas'));const m=build({type:k});[maker.az,maker.el]=TYPES[k].view;maker.load(m,'plugin');const big=k===ORDER[0];thumbs.set(k,maker.image(big?920:460,big?690:345,'image/jpeg'));const i=$('grid').querySelector(`[data-k="${k}"] img`);if(i)i.src=thumbs.get(k)}}
+ for(const k of ORDER){if(thumbs.has(k))continue;if($('gallery').hidden)return;await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));maker||=make(document.createElement('canvas'));const m=build({type:k});[maker.az,maker.el]=TYPES[k].view;maker.load(m,'plugin');const big=k===ORDER[0];thumbs.set(k,maker.image(big?920:460,big?690:345,'image/jpeg'));const i=$('grid').querySelector(`[data-k="${k}"] img`);if(i)i.src=thumbs.get(k)}}
 $('models').onclick=()=>gallery($('gallery').hidden);$('close').onclick=()=>gallery(false);
 /* ---------- Archivos ---------- */
 function save(data,name,type){const u=typeof data==='string'&&data.startsWith('data:')?data:URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();if(u.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(u),4000)}
@@ -71,5 +74,5 @@ function words(){document.documentElement.lang=lang;for(const m of marked){if(m.
 $('lang').onclick=()=>{lang=lang==='es'?'en':'es';store.set('axo-lang',lang);words();panel();if($('ideas').childElementCount)ideas();say('');fit()};
 /* ---------- Arranque ---------- */
 words();if(innerWidth<=900)$('fold').setAttribute('aria-expanded','false');let first=null,ask0='';try{const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith('m='))first=clean(JSON.parse(h.slice(2)));else if(h.startsWith('say='))ask0=h.slice(4,304)}catch{}
-if(ask0){const r=apply(ask0,null);first=r.spec}else if(!first)ideas();show(first||{type:'plugin'},{fresh:true,view:true,keep:false});if(ask0)tell(ask0);window.AXO={ready:true,stage,get spec(){return spec},tell};
+if(ask0){const r=apply(ask0,null);first=r.spec}else if(!first)ideas();show(first||{type:'plugin'},{fresh:true,view:true,keep:false});if(ask0)tell(ask0);window.AXO={ready:true,stage,goal,get spec(){return spec},tell};
 document.fonts?.ready.then(fit);

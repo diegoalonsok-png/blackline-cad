@@ -1,0 +1,46 @@
+/* Blackline Axo · dibujo sin WebGL (23 dic 2026). El mismo método que draw.js hecho en el procesador: un buffer de profundidad,
+   otro que guarda a qué plano pertenece cada punto, y línea negra donde el plano cambia. Para equipos sin placa gráfica o con
+   el 3D bloqueado. Mientras se mueve dibuja a tamaño simple; al quedarse quieto, al doble y suavizado. */
+import {solids,faces} from './model.mjs?v=1';
+import {LOOKS} from './looks.js?v=1';
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),pack=(r,g,b)=>255<<24|b<<16|g<<8|r;
+const shadeOf=n=>n[2]>.6?1:n[2]<-.6?.72:Math.abs(n[0])>Math.abs(n[1])?(n[0]>0?.9:.86):(n[1]<0?.965:.84);
+function hash(...a){let h=2166136261;for(const v of a){h^=v|0;h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1540483477);h^=h>>>15;return h||1}
+export class FlatStage{
+ constructor(canvas){this.canvas=canvas;this.x=canvas.getContext('2d');this.az=35;this.el=30;this.zoom=1;this.pan=[0,0];this.pad=[0,0,0,0];this.dots=true;this.size=[1,1];this.ratio=1;this.look='plugin';const v=n=>({value:n});this.u={grow:v(1),lift:v(0),cut:v(1e9)}}
+ load(model,look=this.look){
+  this.look=look;this.model=model;this.levels=Math.max(0,...model.parts.map(p=>p.f||0));const L=LOOKS[look],inks=L.inks.map(rgb),top=Math.max(1,model.bounds.max[2]);
+  const P=[],C=[],I=[],N=[],O=[],F=[];let n=0;const push=(v,c,id,nn,o,f)=>{const k=shadeOf(nn),q=pack(...c.map(u=>Math.round(u*k)));for(let i=1;i<v.length-1;i++){P.push(...v[0],...v[i],...v[i+1]);C.push(q);I.push(id);N.push(...nn);O.push(o);F.push(f)}};
+  for(const p of solids(model.parts)){n++;let z=1e9;faces(p,v=>{for(const q of v)z=Math.min(z,q[2])});const o=Math.max(0,Math.min(1,z/top));faces(p,(v,nn,curve)=>{const off=Math.round((v[0][0]*nn[0]+v[0][1]*nn[1]+v[0][2]*nn[2])*400);push(v,inks[p.c]||inks[0],curve?hash(n,77,p.c):hash(...nn.map(u=>Math.round(u*200)),off,p.c,p.f),nn,o,p.f||0)})}
+  this.t={P:new Float32Array(P),C:new Int32Array(C),I:new Int32Array(I),N:new Float32Array(N),O:new Float32Array(O),F:new Float32Array(F),n:C.length};
+  this.g=[];if(model.base){const [w,d]=model.base,x=w/2,y=d/2,t=Math.max(.05,Math.max(w,d)*.022),q=[[-x,-y],[x,-y],[x,y],[-x,y]],top=rgb(L.ground),side=rgb(L.edge);
+   if(model.spec.ground==='hills'){const n=34,W=w*1.9,D=d*1.9,hill=(x,y)=>{const u=Math.max(0,Math.abs(x)/(w/2)-.92),v=Math.max(0,Math.abs(y)/(d/2)-.92),e=Math.min(1,Math.hypot(u,v)*1.5);return e*Math.min(w,d)*.1*(Math.sin(x/w*7+1.3)+Math.cos(y/d*6-.6)+.55*Math.sin((x/w+y/d)*11))},H=(i,j)=>{const x=(i/n-.5)*W,y=(j/n-.5)*D;return [x,y,hill(x,y)-.004]};for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=[H(i,j),H(i+1,j),H(i+1,j+1),H(i,j+1)];this.g.push({v,c:pack(...top),id:v.every(p=>Math.abs(p[2]+.004)<1e-6)?901:hash(i,j,5)})}}
+   else{this.g.push({v:q.map(p=>[...p,-.004]),c:pack(...top),id:901});for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4];this.g.push({v:[[...a,-t],[...b,-t],[...b,-.004],[...a,-.004]],c:pack(...side),id:902+i})}}}
+  const b=model.bounds,m=model.base,k=model.spec.ground==='hills'?1.35:1;this.box={min:b.min.slice(),max:b.max.slice()};if(m)for(const i of [0,1]){this.box.min[i]=Math.min(this.box.min[i],-m[i]/2*k);this.box.max[i]=Math.max(this.box.max[i],m[i]/2*k)}
+ }
+ resize(w,h,ratio=1){this.size=[w,h];this.ratio=Math.min(ratio,1.5);this.canvas.width=Math.round(w*this.ratio);this.canvas.height=Math.round(h*this.ratio)}
+ render(){clearTimeout(this.later);if(!this.model)return;this.paint(1);this.later=setTimeout(()=>this.paint(2),140)}
+ paint(ss){
+  const [W,H]=this.size,S=this.ratio*ss,w=this.canvas.width*ss,h=this.canvas.height*ss,L=LOOKS[this.look],a=this.az*Math.PI/180,e=this.el*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(e),se=Math.sin(e),lift=this.u.lift.value,cut=this.u.cut.value,grow=this.u.grow.value,top=Math.max(1,this.model.bounds.max[2]);
+  const U=p=>-p[0]*sa*se+p[1]*ca*se+p[2]*ce,R=p=>p[0]*ca+p[1]*sa,{min,max}=this.box,b=this.model.bounds;let r0=1e9,r1=-1e9,u0=1e9,u1=-1e9;const hit=p=>{r0=Math.min(r0,R(p));r1=Math.max(r1,R(p));u0=Math.min(u0,U(p));u1=Math.max(u1,U(p))};
+  for(const X of [min[0],max[0]])for(const Y of [min[1],max[1]])hit([X,Y,min[2]]);const q=this.model.base?.72:1;for(const X of [b.min[0],b.max[0]])for(const Y of [b.min[1],b.max[1]])hit([X*q,Y*q,b.max[2]+lift*this.levels]);
+  const [pt,pr,pb,pl]=this.pad,k=Math.min(Math.max(60,W-pl-pr)/(r1-r0),Math.max(60,H-pt-pb)/(u1-u0))/1.04*this.zoom*S,ox=(pl+(W-pl-pr)/2-this.pan[0])*S-(r0+r1)/2*k,oy=(pt+(H-pt-pb)/2+this.pan[1])*S+(u0+u1)/2*k;
+  if(this.w!==w||this.h!==h){this.w=w;this.h=h;this.zb=new Float32Array(w*h);this.ib=new Int32Array(w*h);this.im=new ImageData(w,h);this.cb=new Int32Array(this.im.data.buffer)}
+  const {zb,ib,cb}=this,paper=pack(...rgb(L.paper)),line=pack(...rgb(L.line)),shade=pack(...rgb(L.shade));zb.fill(-1e9);ib.fill(0);cb.fill(paper);
+  // Triángulo con profundidad: mode 1 sólo tiñe la sombra donde ya está el terreno plano.
+  const tri=(x0,y0,z0,x1,y1,z1,x2,y2,z2,c,id,mode)=>{const A=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);if(Math.abs(A)<1e-6)return;const ya=Math.max(0,Math.ceil(Math.min(y0,y1,y2)-.5)),yb=Math.min(h-1,Math.floor(Math.max(y0,y1,y2)-.5)),zx=((z1-z0)*(y2-y0)-(z2-z0)*(y1-y0))/A,zy=((x1-x0)*(z2-z0)-(x2-x0)*(z1-z0))/A;
+   for(let y=ya;y<=yb;y++){const Y=y+.5;let l=1e9,r=-1e9;const edge=(ax,ay,bx,by)=>{if((ay<=Y)===(by<=Y))return;const X=ax+(Y-ay)*(bx-ax)/(by-ay);if(X<l)l=X;if(X>r)r=X};edge(x0,y0,x1,y1);edge(x1,y1,x2,y2);edge(x2,y2,x0,y0);if(r<l)continue;const xa=Math.max(0,Math.ceil(l-.5)),xb=Math.min(w-1,Math.floor(r-.5)),o=y*w;let z=z0+(xa+.5-x0)*zx+(Y-y0)*zy;
+    if(mode){for(let i=o+xa;i<=o+xb;i++)if(ib[i]===901)cb[i]=c}else for(let i=o+xa;i<=o+xb;i++,z+=zx)if(z>zb[i]){zb[i]=z;ib[i]=id;cb[i]=c}}};
+  const X=(x,y)=>ox+(x*ca+y*sa)*k,Yy=(x,y,z)=>oy-(-x*sa*se+y*ca*se+z*ce)*k,Dd=(x,y,z)=>(x*sa*ce-y*ca*ce+z*se)*k;
+  for(const g of this.g)for(let i=1;i<g.v.length-1;i++){const [p,q,r]=[g.v[0],g.v[i],g.v[i+1]];tri(X(p[0],p[1]),Yy(...p),Dd(...p),X(q[0],q[1]),Yy(...q),Dd(...q),X(r[0],r[1]),Yy(...r),Dd(...r),g.c,g.id,0)}
+  const {P,C,I,N,O,F,n}=this.t,v=new Float32Array(9);
+  for(const mode of this.g.length?[1,0]:[0])for(let i=0;i<n;i++){
+   if(!mode&&N[i*3]*sa*ce-N[i*3+1]*ca*ce+N[i*3+2]*se<=1e-4)continue;const t=Math.max(0,Math.min(1,grow*1.7-O[i]*.7));if(t<=0)continue;const up=F[i]*lift+Math.pow(1-t,3)*top*.55;let over=0;
+   for(let j=0;j<3;j++){const x=P[i*9+j*3],y=P[i*9+j*3+1];let z=P[i*9+j*3+2];if(z>cut){z=cut;over++}z+=up;v[j*3]=x;v[j*3+1]=y;v[j*3+2]=z}if(over===3)continue;
+   if(mode){for(let j=0;j<3;j++){const z=Math.max(0,v[j*3+2]);v[j*3]+=z*.42;v[j*3+1]+=z*.3;v[j*3+2]=0}}
+   tri(X(v[0],v[1]),Yy(v[0],v[1],v[2]),Dd(v[0],v[1],v[2]),X(v[3],v[4]),Yy(v[3],v[4],v[5]),Dd(v[3],v[4],v[5]),X(v[6],v[7]),Yy(v[6],v[7],v[8]),Dd(v[6],v[7],v[8]),mode?shade:C[i],I[i],mode)}
+  const wide=Math.max(1,Math.round(S*.95));for(let y=0;y<h-wide;y++)for(let i=y*w,end=i+w-wide;i<end;i++){const id=ib[i];if(id!==ib[i+1]||id!==ib[i+w]||wide>1&&(id!==ib[i+wide]||id!==ib[i+wide*w]))cb[i]=line}
+  if(ss===1)this.x.putImageData(this.im,0,0);else{const c=this.tmp||=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(this.im,0,0);this.x.imageSmoothingEnabled=true;this.x.imageSmoothingQuality='high';this.x.drawImage(c,0,0,this.canvas.width,this.canvas.height)}
+ }
+ image(w,h,type='image/png'){clearTimeout(this.later);const keep=[...this.size,this.ratio],pad=this.pad;this.pad=[h*.06,w*.05,h*.06,w*.05];this.resize(w,h,1);this.paint(2);const u=this.canvas.toDataURL(type,.92);this.pad=pad;this.resize(...keep);this.render();return u}
+}
