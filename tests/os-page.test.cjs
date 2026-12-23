@@ -14,6 +14,6 @@ test('el editor de video publicado es el de os/web y lleva versión en cada prog
   const fs = require('node:fs'), path = require('node:path'), at = (...p) => fs.readFileSync(path.join(__dirname, '..', 'os', ...p), 'utf8');
   const page = at('app', 'video', 'index.html'), v = /video\.js\?v=([0-9a-f]{12})"/.exec(page)?.[1]; assert.ok(v);
   for (const f of ['video.css', 'mediabunny.min.mjs']) assert.ok(page.includes(`${f}?v=${v}"`), f);
-  const js = at('app', 'video', 'video.js'); for (const f of ['convertir.js', 'aac.min.mjs']) assert.ok(js.includes(`${f}?v=${v}'`), f);
+  const js = at('app', 'video', 'video.js'); for (const f of ['convertir.js', 'aac.min.mjs', 'ver.js']) assert.ok(js.includes(`${f}?v=${v}'`), f);
   assert.equal(js.replaceAll(`?v=${v}`, ''), at('web', 'video', 'video.js')); assert.equal(at('app', 'video', 'convertir.js'), at('web', 'video', 'convertir.js'));
 });

@@ -21,11 +21,15 @@
     js_buy: en => { location.assign((location.protocol === 'https:' ? '' : 'https://blackline-cad.org') + '/os/?lang=' + (en ? 'en' : 'es') + '#pro'); },
     js_folder: () => { link(); },
     js_photo: () => { shot.value = ''; shot.click(); },
-    js_video: en => { cinema(en); },
+    js_launch: (k, en) => { if (k === 2) away('https://blackline-cad.org/?mode=workspace'); else cinema(en, k === 1 ? 'musica' : ''); },
+    js_visit: (p, n, en) => { const u = dec.decode(bytes(p, n)); if (u.startsWith('blackline:')) seek(u.slice(10), en); else if (u.startsWith('https://')) away(u); },
     js_import: () => { file.value = ''; file.click(); }
   };
   // Blackline Video se abre encima del escritorio; al volver, el escritorio sigue como estaba.
-  let film = null; const cinema = en => { const q = '?lang=' + (en ? 'en' : 'es'); if ($('wasm') || location.protocol === 'file:') { open('https://blackline-cad.org/os/app/video/' + q, '_blank', 'noopener'); return; } if (film) return; film = document.createElement('iframe'); film.title = 'Blackline Video'; film.allow = 'fullscreen; autoplay'; film.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:5;background:#08090a'; film.src = 'video/' + q; document.body.append(film); film.onload = () => film?.contentWindow.focus(); };
+  const away = u => { const w = open(u, '_blank', 'noopener'); void w; };
+  // Blackline Search dentro del escritorio, con una barra para volver.
+  const seek = (q, en) => { const site = 'https://blackline-cad.org/search/'; if ($('wasm') || location.protocol === 'file:') return away(site); if (film) return; film = document.createElement('div'); film.style.cssText = 'position:fixed;inset:0;z-index:5;background:#08090a;display:grid;grid-template-rows:auto 1fr'; const b = document.createElement('button'), i = document.createElement('iframe'); b.textContent = en ? '← Desktop' : '← Escritorio'; b.style.cssText = 'justify-self:start;margin:6px 10px;padding:7px 12px;background:none;border:1px solid #34383d;border-radius:7px;color:#f7f6f2;font:14px Roboto,system-ui,sans-serif;cursor:pointer'; b.onclick = () => { film.remove(); film = null; keys.focus({ preventScroll: true }); }; i.style.cssText = 'width:100%;height:100%;border:0'; i.title = 'Blackline Search'; i.src = '/search/'; i.onload = () => { i.onload = null; if (!q) return; try { const d = i.contentDocument, f = d.getElementById('q'); f.value = q; f.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(() => d.getElementById('form').requestSubmit(), 250); } catch (e) {} }; film.append(b, i); document.body.append(film); };
+  let film = null; const cinema = (en, ver) => { const q = '?lang=' + (en ? 'en' : 'es') + (ver ? '&ver=' + ver : ''); if ($('wasm') || location.protocol === 'file:') { open('https://blackline-cad.org/os/app/video/' + q, '_blank', 'noopener'); return; } if (film) return; film = document.createElement('iframe'); film.title = 'Blackline Video'; film.allow = 'fullscreen; autoplay'; film.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:5;background:#08090a'; film.src = 'video/' + q; document.body.append(film); film.onload = () => film?.contentWindow.focus(); };
   addEventListener('message', e => { if (film && e.source === film.contentWindow && e.data === 'blackline-video-cerrar') { film.remove(); film = null; keys.focus({ preventScroll: true }); draw(); } });
   // Copia automática en una carpeta del equipo (en los navegadores que lo permiten). Sólo escribe: nunca borra ni lee de ahí.
   let folder = null, chain = Promise.resolve(); const inFrame = (() => { try { return self !== top; } catch (e) { return true; } })(), canLink = 'showDirectoryPicker' in window && !inFrame;
@@ -43,7 +47,7 @@
   try {
     const inline = $('wasm'); let m;
     if (inline) m = await WebAssembly.instantiate(Uint8Array.from(atob(inline.textContent.trim()), c => c.charCodeAt(0)), { env });
-    else { const r = await fetch('blos.wasm?v=62334c2a7b9c'); if (!r.ok) throw new Error(r.status);
+    else { const r = await fetch('blos.wasm?v=66d1a71284ac'); if (!r.ok) throw new Error(r.status);
       const parts = []; let n = 0; if (r.body) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; bar.style.width = Math.min(96, n / 1.9e4) + '%'; say(`${t('Cargando el sistema', 'Loading the system')}: ${(n / 1e6).toFixed(1)} MB`); } } else parts.push(await r.arrayBuffer());
       m = await WebAssembly.instantiate(await new Blob(parts).arrayBuffer(), { env }); }
     x = m.instance.exports;

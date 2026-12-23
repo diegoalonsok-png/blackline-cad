@@ -18,11 +18,11 @@ pub const WEB: bool = cfg!(target_arch = "wasm32");
     #[cfg(target_os = "linux")] pub fn set_time(t: u64) -> bool { use std::os::fd::AsRawFd; let v = libc::timeval { tv_sec: t as _, tv_usec: 0 }; if unsafe { libc::settimeofday(&v, std::ptr::null()) } != 0 { return false; }
         let d = crate::shell::civil((t / 86400) as i64); let r: [i32; 9] = [(t % 60) as i32, (t / 60 % 60) as i32, (t / 3600 % 24) as i32, d.2 as i32, d.1 as i32 - 1, d.0 as i32 - 1900, 0, 0, 0]; if let Ok(f) = fs::OpenOptions::new().write(true).open("/dev/rtc0") { unsafe { libc::ioctl(f.as_raw_fd(), 0x4024700a as _, r.as_ptr()) }; } true }
     #[cfg(not(target_os = "linux"))] pub fn set_time(_: u64) -> bool { false }
-    pub fn download(_: &str, _: &[u8]) {} pub fn import() {} pub fn buy(_: bool) {} pub fn folder() {} pub fn photo() {} pub fn video(_: bool) -> bool { false }
+    pub fn download(_: &str, _: &[u8]) {} pub fn import() {} pub fn buy(_: bool) {} pub fn folder() {} pub fn photo() {} pub fn launch(_: i32, _: bool) -> bool { false } pub fn visit(_: &str, _: bool) -> bool { false }
 }
 #[cfg(target_arch = "wasm32")] mod imp {
     use super::*; use std::{cell::RefCell, collections::BTreeMap, io};
-    #[link(wasm_import_module = "env")] extern "C" { fn js_now() -> f64; fn js_store(p: *const u8, pl: usize, b: *const u8, bl: usize); fn js_remove(p: *const u8, pl: usize); fn js_download(p: *const u8, pl: usize, b: *const u8, bl: usize); fn js_import(); fn js_buy(en: i32); fn js_folder(); fn js_photo(); fn js_video(en: i32); }
+    #[link(wasm_import_module = "env")] extern "C" { fn js_now() -> f64; fn js_store(p: *const u8, pl: usize, b: *const u8, bl: usize); fn js_remove(p: *const u8, pl: usize); fn js_download(p: *const u8, pl: usize, b: *const u8, bl: usize); fn js_import(); fn js_buy(en: i32); fn js_folder(); fn js_photo(); fn js_launch(k: i32, en: i32); fn js_visit(p: *const u8, pl: usize, en: i32); }
     thread_local!(static FILES: RefCell<BTreeMap<String, Vec<u8>>> = const { RefCell::new(BTreeMap::new()) });
     fn key(p: &Path) -> String { p.to_string_lossy().into_owned() }
     // SAFETY: la página lee los bytes durante la llamada, sin guardarse el puntero.
@@ -44,7 +44,9 @@ pub const WEB: bool = cfg!(target_arch = "wasm32");
     pub fn download(n: &str, b: &[u8]) { unsafe { js_download(n.as_ptr(), n.len(), b.as_ptr(), b.len()) } }
     pub fn buy(en: bool) { unsafe { js_buy(en as i32) } }
     pub fn photo() { unsafe { js_photo() } }
-    pub fn video(en: bool) -> bool { unsafe { js_video(en as i32) } true }
+    /// 0 Video, 1 Música, 2 CAD2D3D BIM.
+    pub fn launch(k: i32, en: bool) -> bool { unsafe { js_launch(k, en as i32) } true }
+    pub fn visit(u: &str, en: bool) -> bool { unsafe { js_visit(u.as_ptr(), u.len(), en as i32) } true }
     pub fn folder() { unsafe { js_folder() } }
     pub fn import() { unsafe { js_import() } }
 }

@@ -1,0 +1,8 @@
+// La sincronización tiene que acertar cuando hay voces claras y abstenerse cuando los subtítulos son de otra película.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { syncTo } from '../os/web/video/sincronizar.js';
+const R = 8000, D = 600; let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const talk = () => { const l = []; for (let t = 6; t < D - 10;) { const d = 1 + rnd() * 3.5; l.push({ at: t, dur: d, text: 'x' }); t += d + .3 + rnd() * 6; } return l; };
+const cues = talk(), other = talk(), x = new Float32Array(D * R); for (let i = 0; i < x.length; i++) x[i] = (rnd() - .5) * .02; for (const c of cues) for (let i = c.at * R | 0; i < (c.at + c.dur - .3) * R; i++) x[i] += Math.sin(i * .9) * .3 * (.4 + rnd() * .6);
+const sound = async (a, b) => { const d = x.subarray(a * R, b * R); return { sampleRate: R, numberOfChannels: 1, getChannelData: () => d }; };
+test('corrige un corrimiento y una velocidad distinta', async () => { let r = await syncTo(sound, D, cues.map(c => ({ ...c, at: c.at + 7.4 }))); assert.ok(r.sure && r.stretch === 1 && Math.abs(r.shift + 7.4) < .35, JSON.stringify(r)); const k = 23.976 / 25; r = await syncTo(sound, D, cues.map(c => ({ ...c, at: c.at * k, dur: c.dur * k }))); assert.ok(r.sure && Math.abs(r.stretch - 1 / k) < 1e-9 && Math.abs(r.shift) < .5, JSON.stringify(r)); });
+test('no toca subtítulos ajenos ni los que ya coinciden', async () => { assert.equal((await syncTo(sound, D, other)).sure, false); const r = await syncTo(sound, D, cues); assert.deepEqual([r.sure, r.shift, r.stretch], [true, 0, 1]); });
