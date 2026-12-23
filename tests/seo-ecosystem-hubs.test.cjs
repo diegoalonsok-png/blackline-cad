@@ -2,7 +2,7 @@
 // Portadas del ecosistema Blackline: metadatos completos, datos estructurados válidos y enlaces cruzados.
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('fs');const path=require('path');
 const root=path.join(__dirname,'..');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
-const hubs={'index.html':'https://blackline-cad.org/','plans/index.html':'https://blackline-cad.org/plans/','blocks/index.html':'https://blackline-cad.org/blocks/','search/index.html':'https://blackline-cad.org/search/','convert/index.html':'https://blackline-cad.org/convert/','os/index.html':'https://blackline-cad.org/os/','os/en/index.html':'https://blackline-cad.org/os/en/'};
+const hubs={'index.html':'https://blackline-cad.org/','plans/index.html':'https://blackline-cad.org/plans/','blocks/index.html':'https://blackline-cad.org/blocks/','search/index.html':'https://blackline-cad.org/search/','convert/index.html':'https://blackline-cad.org/convert/','os/index.html':'https://blackline-cad.org/os/','os/es/index.html':'https://blackline-cad.org/os/es/'};
 const sitemaps=['sitemap.xml','sitemap-plans.xml','sitemap-plans-pages.xml','sitemap-blocks-pages.xml'].map(read).join('\n');
 for(const [file,url] of Object.entries(hubs)){
   test(`${file}: metadatos para buscadores y redes`,()=>{

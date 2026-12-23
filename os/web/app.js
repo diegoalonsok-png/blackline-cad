@@ -4,10 +4,10 @@
   const $ = id => document.getElementById(id), canvas = $('c'), box = $('s'), keys = $('k'), file = $('f'), shot = $('p'), notice = $('e');
   const enc = new TextEncoder(), dec = new TextDecoder(), ctx = canvas.getContext('2d', { alpha: false });
   let x, db = null, w = 0, h = 0, k = 1, queued = false;
-  const es = /^es/i.test(navigator.language), t = (a, b) => es ? a : b; if (!es) document.documentElement.lang = 'en';
+  const es = (() => { const q = new URLSearchParams(location.search).get('lang'); if (q) return q === 'es'; try { return localStorage.getItem('blackline-os-lang') === 'es'; } catch (e) { return false; } })(), t = (a, b) => es ? a : b; document.documentElement.lang = es ? 'es' : 'en'; // inglés, salvo que la persona haya elegido español
   const words = document.createElement('p'), bar = document.createElement('i'); { const mark = notice.querySelector('svg'), track = document.createElement('b'); track.append(bar); notice.textContent = ''; if (mark) notice.append(mark); notice.append(track, words); }
   const say = m => { words.textContent = m; };
-  const fail = why => { notice.hidden = false; notice.textContent = ''; const p = document.createElement('p'), b = document.createElement('button'), a = document.createElement('a'); p.textContent = why; b.textContent = t('Reintentar', 'Try again'); b.onclick = () => location.reload(); a.href = 'https://blackline-cad.org/os/' + (es ? '' : 'en/'); a.textContent = t('Ver Blackline OS y sus descargas', 'See Blackline OS and its downloads'); const d = document.createElement('div'); d.append(p, b, a); notice.append(d); };
+  const fail = why => { notice.hidden = false; notice.textContent = ''; const p = document.createElement('p'), b = document.createElement('button'), a = document.createElement('a'); p.textContent = why; b.textContent = t('Reintentar', 'Try again'); b.onclick = () => location.reload(); a.href = 'https://blackline-cad.org/os/' + (es ? 'es/' : ''); a.textContent = t('Ver Blackline OS y sus descargas', 'See Blackline OS and its downloads'); const d = document.createElement('div'); d.append(p, b, a); notice.append(d); };
   say(t('Iniciando Blackline OS…', 'Starting Blackline OS…'));
   if (typeof WebAssembly !== 'object') return fail(t('Este navegador es demasiado antiguo: no admite WebAssembly. Actualizalo o usá otro.', 'This browser is too old: it does not support WebAssembly. Update it or use another one.'));
   const store = mode => db.transaction('files', mode).objectStore('files');
@@ -15,7 +15,7 @@
   const give = b => { const p = x.blos_alloc(b.length); new Uint8Array(x.memory.buffer, p, b.length).set(b); return [p, b.length]; };
   const env = {
     js_now: () => Date.now(),
-    js_store: (p, n, b, m) => { const k = dec.decode(bytes(p, n)), v = bytes(b, m); if (db) store('readwrite').put(v, k); mirror(k, v); },
+    js_store: (p, n, b, m) => { const k = dec.decode(bytes(p, n)), v = bytes(b, m); if (db) store('readwrite').put(v, k); if (k === '/data/config.json') try { localStorage.setItem('blackline-os-lang', JSON.parse(dec.decode(v)).lang); } catch (e) {} mirror(k, v); },
     js_remove: (p, n) => { if (db) store('readwrite').delete(dec.decode(bytes(p, n))); },
     js_download: (p, n, b, m) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes(b, m)], { type: 'application/octet-stream' })); a.download = dec.decode(bytes(p, n)); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); },
     js_buy: en => { location.assign((location.protocol === 'https:' ? '' : 'https://blackline-cad.org') + '/os/?lang=' + (en ? 'en' : 'es') + '#pro'); },
@@ -60,7 +60,7 @@
   const fine = matchMedia('(pointer: fine)').matches, touch = !fine || matchMedia('(any-pointer: coarse)').matches && !matchMedia('(hover: hover)').matches;
   const ua = navigator.userAgent, device = [/iPhone|iPad|Android|Mac OS X|Windows|CrOS|Linux/.exec(ua)?.[0].replace(' OS X', ''), `${navigator.hardwareConcurrency || 1} CPU`].filter(Boolean).join(' · ');
   [w, h] = size(); canvas.width = w; canvas.height = h;
-  x.blos_start(w, h, touch ? 1 : 0, /^es/i.test(navigator.language) ? 0 : 1, -new Date().getTimezoneOffset(), ...give(enc.encode(device)));
+  x.blos_start(w, h, touch ? 1 : 0, es ? 0 : 1, -new Date().getTimezoneOffset(), ...give(enc.encode(device)));
   if (canLink) { state(1); memo('readonly', s => s.get('h')).then(async h => { if (!h) return; folder = { h, on: await h.queryPermission({ mode: 'readwrite' }) === 'granted' }; state(folder.on ? 2 : 3, h.name); if (folder.on) all(); }).catch(() => {}); }
   const room = () => navigator.storage?.estimate?.().then(e => { x.blos_quota(e.usage || 0, e.quota || 0); }).catch(() => {}); room(); setInterval(room, 60000);
   notice.classList.add('go'); setTimeout(() => { notice.hidden = true; notice.classList.remove('go'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320); draw(); setInterval(draw, 20000); setInterval(() => { if (x.blos_ticking() && !document.hidden) draw(); }, 1000); navigator.getBattery?.().then(b => { const s = () => { x.blos_battery(Math.round(b.level * 100), b.charging ? 1 : 0); draw(); }; b.addEventListener('levelchange', s); b.addEventListener('chargingchange', s); s(); }).catch(() => {});

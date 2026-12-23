@@ -2,8 +2,8 @@
 // Página de Blackline OS: un archivo por idioma, generados juntos, con sumas reales y las mismas secciones.
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('fs');const path=require('path');
 const root=path.join(__dirname,'..');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
-const es=read('os/index.html'),en=read('os/en/index.html'),d=JSON.parse(read('os/descargas.json'));
-test('las dos páginas tienen las mismas secciones y se enlazan',()=>{const ids=h=>[...h.matchAll(/<section id="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(ids(es),ids(en));assert.match(es,/<html lang="es">/);assert.match(en,/<html lang="en">/);for(const h of [es,en])for(const l of ['hreflang="es" href="https://blackline-cad.org/os/"','hreflang="en" href="https://blackline-cad.org/os/en/"'])assert.ok(h.includes(l))});
+const es=read('os/es/index.html'),en=read('os/index.html'),d=JSON.parse(read('os/descargas.json'));
+test('las dos páginas tienen las mismas secciones y se enlazan',()=>{const ids=h=>[...h.matchAll(/<section id="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(ids(es),ids(en));assert.match(es,/<html lang="es">/);assert.match(en,/<html lang="en">/);for(const h of [es,en])for(const l of ['hreflang="es" href="https://blackline-cad.org/os/es/"','hreflang="en" href="https://blackline-cad.org/os/"'])assert.ok(h.includes(l))});
 test('cada descarga lleva su suma SHA-256 y es de la versión declarada',()=>{for(const [f,x] of Object.entries(d.files)){assert.match(x.sha256,/^[0-9a-f]{64}$/);for(const h of [es,en]){assert.ok(h.includes(`os-v${d.version}/${f}"`),f);assert.ok(h.includes(x.sha256),f)}}});
 test('la página en inglés no conserva texto en español',()=>{const t=en.replace(/<(script|style)[\s\S]*?<\/\1>/g,'').replace(/<[^>]+>/g,' ');assert.doesNotMatch(t,/[¿¡ñ]|\b(Descargar|Sistema|disco|equipo|pendrive|licencia)\b/i)});
 test('las imágenes de la página existen',()=>{for(const h of [es,en])for(const m of h.matchAll(/src="(\/os\/media\/[^"]+)"/g))assert.ok(fs.existsSync(path.join(root,m[1])),m[1])});

@@ -1,7 +1,7 @@
 // Blackline Video: reproductor y editor. Todo ocurre en el equipo; ningún archivo se envía a un servidor.
 import * as MB from 'mediabunny';
 import { viewer } from './ver.js';
-const $ = id => document.getElementById(id), es = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('es'), t = (a, b) => es ? a : b;
+const $ = id => document.getElementById(id), es = (new URLSearchParams(location.search).get('lang') || '').startsWith('es'), t = (a, b) => es ? a : b;
 document.documentElement.lang = es ? 'es' : 'en';
 const view = $('view'), g = view.getContext('2d'), side = $('side'), RATE = 48000, canFilter = 'filter' in g;
 const media = []; let S = { clips: [], titles: [], audio: [], w: 0, h: 0 }, sel = null, now = 0, playing = false, px = 40, past = [], future = [], uid = 1, drawing = 0, dirty = false;
