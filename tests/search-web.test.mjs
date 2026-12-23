@@ -174,3 +174,11 @@ test("overview: an uncited sentence is kept only when a source really backs it",
  assert.deepEqual(checkOverview("The Sydney Opera House was designed by the Danish architect Jørn Utzon.",src)[0][0].ids,[1]);
  assert.deepEqual(checkOverview("The Sydney Opera House was designed by Oscar Niemeyer in 1950.",src),[]);
 });
+
+test("AI quota: a visitor gets thirty requests a day from tables of its own, not three from the sketch pilot",async()=>{
+ const {DatabaseSync}=await import("node:sqlite"),{readFileSync}=await import("node:fs"),{allowed}=await import("../lib/search-ai.mjs");
+ const sql=new DatabaseSync(":memory:");sql.exec(readFileSync(new URL("../migrations/ai-quota.sql",import.meta.url),"utf8"));
+ const db={prepare:q=>({bind:(...v)=>({first:async()=>sql.prepare(q).get(...v)??null})})};
+ const req=()=>new Request("https://blackline-cad.org/axo/plan",{method:"POST",headers:{Origin:"https://blackline-cad.org","Sec-Fetch-Site":"same-origin","Content-Type":"application/json","CF-Connecting-IP":"1.2.3.4"},body:"{}"});
+ let ok=0;for(let i=0;i<34;i++)if(await (await allowed(req(),{AI:{},CROQUIS_QUOTA:db},1000,"axo",80)).reserve())ok++;assert.equal(ok,30);
+});
