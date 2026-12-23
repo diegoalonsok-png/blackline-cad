@@ -39,7 +39,7 @@
   try {
     const inline = $('wasm'); let m;
     if (inline) m = await WebAssembly.instantiate(Uint8Array.from(atob(inline.textContent.trim()), c => c.charCodeAt(0)), { env });
-    else { const r = await fetch('blos.wasm?v=a8cd777f6e68'); if (!r.ok) throw new Error(r.status);
+    else { const r = await fetch('blos.wasm?v=47cd0690f570'); if (!r.ok) throw new Error(r.status);
       const parts = []; let n = 0; if (r.body) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; bar.style.width = Math.min(96, n / 1.9e4) + '%'; say(`${t('Cargando el sistema', 'Loading the system')}: ${(n / 1e6).toFixed(1)} MB`); } } else parts.push(await r.arrayBuffer());
       m = await WebAssembly.instantiate(await new Blob(parts).arrayBuffer(), { env }); }
     x = m.instance.exports;
@@ -55,7 +55,7 @@
   x.blos_start(w, h, touch ? 1 : 0, /^es/i.test(navigator.language) ? 0 : 1, -new Date().getTimezoneOffset(), ...give(enc.encode(device)));
   if (canLink) { state(1); memo('readonly', s => s.get('h')).then(async h => { if (!h) return; folder = { h, on: await h.queryPermission({ mode: 'readwrite' }) === 'granted' }; state(folder.on ? 2 : 3, h.name); if (folder.on) all(); }).catch(() => {}); }
   const room = () => navigator.storage?.estimate?.().then(e => { x.blos_quota(e.usage || 0, e.quota || 0); }).catch(() => {}); room(); setInterval(room, 60000);
-  notice.classList.add('go'); setTimeout(() => { notice.hidden = true; notice.classList.remove('go'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320); draw(); setInterval(draw, 20000);
+  notice.classList.add('go'); setTimeout(() => { notice.hidden = true; notice.classList.remove('go'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320); draw(); setInterval(draw, 20000); setInterval(() => { if (x.blos_ticking() && !document.hidden) draw(); }, 1000); navigator.getBattery?.().then(b => { const s = () => { x.blos_battery(Math.round(b.level * 100), b.charging ? 1 : 0); draw(); }; b.addEventListener('levelchange', s); b.addEventListener('chargingchange', s); s(); }).catch(() => {});
   new ResizeObserver(() => { const [a, b] = size(); if (a === w && b === h) return; w = a; h = b; canvas.width = w; canvas.height = h; x.blos_resize(w, h); paint(); }).observe(box);
   const at = e => { const r = canvas.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * w / r.width), Math.round((e.clientY - r.top) * h / r.height)]; };
   const point = kind => e => { if (kind && e.button) return; e.preventDefault(); if (kind === 1) canvas.setPointerCapture?.(e.pointerId); if (x.blos_pointer(kind, ...at(e), e.pointerType === 'mouse' ? 0 : 1)) draw(); if (kind === 2 && e.pointerType === 'mouse') keys.focus({ preventScroll: true }); };
