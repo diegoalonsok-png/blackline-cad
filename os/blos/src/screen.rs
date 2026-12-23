@@ -6,7 +6,7 @@ use std::{fs::OpenOptions, io, os::fd::AsRawFd};
 struct Var { xres: u32, yres: u32, xv: u32, yv: u32, xo: u32, yo: u32, bpp: u32, gray: u32, r: Field, g: Field, b: Field, a: Field, rest: [u32; 20] }
 #[repr(C)] #[derive(Default, Debug)]
 struct Fix { id: [u8; 16], start: libc::c_ulong, len: u32, kind: u32, aux: u32, visual: u32, xs: u16, ys: u16, yw: u16, line: u32, mmio: libc::c_ulong, mmio_len: u32, accel: u32, cap: u16, res: [u16; 2] }
-pub struct Screen { map: *mut u8, len: usize, line: usize, bytes: usize, var: Var, pub w: i32, pub h: i32, _f: std::fs::File }
+pub struct Screen { map: *mut u8, len: usize, line: usize, bytes: usize, var: Var, pub w: i32, pub h: i32, file: std::fs::File }
 impl Screen {
     pub fn open() -> io::Result<Self> {
         let f = OpenOptions::new().read(true).write(true).open("/dev/fb0")?;
@@ -20,13 +20,14 @@ impl Screen {
             if ![16, 24, 32].contains(&var.bpp) || var.xres == 0 { return Err(io::Error::other(format!("formato de pantalla no admitido: {} bits", var.bpp))); }
             let len = fix.line as usize * var.yres as usize;
             let map = libc::mmap(std::ptr::null_mut(), len, libc::PROT_READ | libc::PROT_WRITE, libc::MAP_SHARED, f.as_raw_fd(), 0);
-            if map == libc::MAP_FAILED { return Err(io::Error::last_os_error()); }
-            Ok(Screen { map: map as *mut u8, len, line: fix.line as usize, bytes: var.bpp as usize / 8, w: var.xres as i32, h: var.yres as i32, var, _f: f })
+            // Algunos controladores no admiten mmap: se llega a la misma memoria de vídeo por /dev/mem o, si no, escribiendo en el dispositivo.
+            let map = if map != libc::MAP_FAILED { map } else { let m = OpenOptions::new().read(true).write(true).open("/dev/mem").ok().filter(|_| fix.start != 0).map_or(libc::MAP_FAILED, |m| libc::mmap(std::ptr::null_mut(), len, libc::PROT_READ | libc::PROT_WRITE, libc::MAP_SHARED, m.as_raw_fd(), fix.start as libc::off_t)); crate::init::log(if m == libc::MAP_FAILED { "pantalla: por escritura" } else { "pantalla: por memoria de vídeo" }); if m == libc::MAP_FAILED { std::ptr::null_mut() } else { m } };
+            Ok(Screen { map: map as *mut u8, len, line: fix.line as usize, bytes: var.bpp as usize / 8, w: var.xres as i32, h: var.yres as i32, var, file: f })
         }
     }
     pub fn show(&mut self, c: &Canvas) {
         // SAFETY: `map` cubre `len` bytes y se escribe sólo dentro de cada línea visible.
-        let out = unsafe { std::slice::from_raw_parts_mut(self.map, self.len) };
+        let mut copy = vec![]; let out: &mut [u8] = if self.map.is_null() { copy.resize(self.len, 0); &mut copy } else { unsafe { std::slice::from_raw_parts_mut(self.map, self.len) } };
         let v = &self.var; let part = |p: u32, s: u32, f: Field| (((p >> s) & 255) >> (8 - f.length.min(8))) << f.offset;
         let direct = self.bytes == 4 && v.r.offset == 16 && v.g.offset == 8 && v.b.offset == 0;
         let mut row = vec![0u8; self.w as usize * self.bytes];
@@ -38,5 +39,6 @@ impl Screen {
             }
             out[y * self.line..][..row.len()].copy_from_slice(&row);
         }
+        if self.map.is_null() { use std::os::unix::fs::FileExt; if let Err(e) = self.file.write_all_at(&copy, 0) { crate::init::log(&format!("pantalla: {e}")); } }
     }
 }

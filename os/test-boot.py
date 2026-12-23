@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arranca la imagen en QEMU, la maneja como una persona y comprueba el resultado. Uso: test-boot.py [arquitectura] [carpeta de capturas]"""
+"""Arranca la imagen en QEMU, la maneja como una persona y comprueba el resultado. Uso: test-boot.py [x86_64|aarch64|raspi] [carpeta de capturas]"""
 import atexit, json, os, re, socket, subprocess, sys, time
 arch = sys.argv[1] if len(sys.argv) > 1 else os.uname().machine
 shots = sys.argv[2] if len(sys.argv) > 2 else 'out/capturas'
@@ -14,9 +14,13 @@ class VM:
         base = ['qemu-system-aarch64', '-M', 'virt', '-cpu', 'max'] if arch == 'aarch64' else ['qemu-system-x86_64', '-M', 'q35']
         if os.access('/dev/kvm', os.W_OK) and arch == os.uname().machine: base += ['-enable-kvm', '-cpu', 'host']
         boot = ['-cdrom', f'{out}/blackline-os-{arch}.iso'] if iso else ['-kernel', f'{out}/vmlinuz', '-initrd', f'{out}/initramfs.zst', '-append', f'console={con} loglevel=6 panic=5 {append}']
+        if iso == 'disco': boot = []
         gpu = ['-vga', 'std'] if iso and arch != 'aarch64' else ['-vga', 'none', '-device', f'virtio-gpu-pci,xres={w},yres={h}'] if arch != 'aarch64' else ['-device', 'virtio-gpu-pci' + (f',xres={w},yres={h}' if w else '')]
         inp = ['-device', 'virtio-keyboard-pci'] + (['-device', 'virtio-tablet-pci'] if touch else ['-device', 'virtio-mouse-pci'])
-        self.p = subprocess.Popen(base + ['-m', '512', '-smp', '2', '-display', 'none', '-serial', f'file:{self.log}', '-qmp', f'unix:{self.sock},server,nowait', *(['-nic', 'user,model=virtio-net-pci'] if nic else ['-nic', 'none']), '-no-reboot'] + boot + gpu + inp + list(extra))
+        if arch == 'raspi':
+            base = ['qemu-system-aarch64', '-M', 'raspi3b']; gpu = []; inp = ['-device', 'usb-kbd', '-device', 'usb-mouse']; nic = None
+            boot = ['-kernel', f'{out}/vmlinuz', '-initrd', f'{out}/initramfs.zst', '-dtb', f'{out}/boot/bcm2710-rpi-3-b.dtb', '-append', f'console=ttyAMA1,115200 console=ttyAMA0,115200 loglevel=6 {append}']
+        self.p = subprocess.Popen(base + ['-m', '1024' if arch == 'raspi' else '512', '-smp', '4' if arch == 'raspi' else '2', '-display', 'none', '-serial', f'file:{self.log}', '-qmp', f'unix:{self.sock},server,nowait', *([] if nic is None else ['-nic', 'user,model=virtio-net-pci'] if nic else ['-nic', 'none']), '-no-reboot'] + boot + gpu + inp + list(extra))
         atexit.register(self.p.kill)
         for _ in range(100):
             try: self.s = socket.socket(socket.AF_UNIX); self.s.connect(self.sock); break
@@ -54,17 +58,48 @@ class VM:
         try: self.p.wait(t)
         except subprocess.TimeoutExpired: self.p.kill(); raise SystemExit('FALLA: el equipo no se apagó\n' + self.text()[-1500:])
 
-if __name__ == '__main__':
+def usual(name, extra, iso, shot):
+    v = VM(name, (0, 0), extra, iso=iso)
+    for _ in range(90):
+        p = v.shot(shot)
+        if os.path.getsize(p) > 25000 and v.usual(p): return v
+        time.sleep(2)
+    raise SystemExit(f'FALLA: {name} no llegó a la interfaz')
+def mt(*a): return subprocess.run(a, capture_output=True, env={**os.environ, 'MTOOLS_SKIP_CHECK': '1'})
+def install(fw):
+    """Instala desde la ISO en un disco vacío, lo arranca sin la ISO y comprueba que los datos siguen."""
+    disk = f'{out}/instalado.img'; open(disk, 'wb').truncate(0); os.truncate(disk, 3 << 30); d = ['-bios', fw, '-drive', f'file={disk},if=virtio,format=raw']; data = f'{disk}@@{(2048 + (300 << 11)) * 512}'
+    v = usual('instalar', d, True, 'instalar-0'); v.keys('nota\n'); v.keys('viaja al disco'); v.key('esc'); v.key('esc'); v.keys('instalar\n'); time.sleep(1); v.shot('instalar-1'); v.key('tab'); v.key('ret'); time.sleep(1); v.keys('hola\n'); time.sleep(2)
+    assert not any(open(disk, 'rb').read(1 << 20)), 'sin la palabra exacta no se toca el disco'; v.keys('borrar'); time.sleep(.5); v.shot('instalar-2'); v.key('ret')
+    for _ in range(90):
+        time.sleep(1)
+        if mt('mtype', '-i', data, '::/notas/Nota 1.txt').stdout == b'viaja al disco': break
+    else: v.shot('instalar-3'); raise SystemExit('FALLA: la instalación no terminó')
+    time.sleep(3); v.shot('instalar-3'); v.q('quit'); v.p.wait(); chk = subprocess.run(['sfdisk', '--verify', disk], capture_output=True, text=True); assert chk.returncode == 0 and not chk.stderr, chk.stderr
+    v = usual('instalado', d, 'disco', 'instalado-0'); v.keys('sistema\n'); time.sleep(1.5); v.shot('instalado-1'); v.keys('nota\n'); v.keys('desde el disco'); v.key('esc'); v.keys('apagar\n'); v.p.wait(60)
+    assert mt('mtype', '-i', data, '::/notas/Nota 2.txt').stdout == b'desde el disco', 'el sistema instalado guarda en su disco'; print('instalación en disco: arranca solo y conserva los datos')
+def raspi():
+    """Raspberry Pi 3 emulada: crea la partición de datos en la tarjeta, guarda una nota y la conserva al volver a encender."""
+    card = f'{out}/tarjeta.img'; subprocess.run(['cp', f'{out}/blackline-os-raspberry-pi.img', card], check=True); os.truncate(card, 2 << 30); d = ['-drive', f'file={card},if=sd,format=raw']; data = f'{card}@@{524288 * 512}'
+    v = VM('raspi', (0, 0), d, append='blos.grow'); v.wait('partición de datos creada', 300); v.wait(r'pantalla \d+x\d+ · 3 módulos', 300); time.sleep(6); assert v.usual(v.shot('raspi')), 'la interfaz se ve en pantalla'; v.keys('nota\n'); v.keys('desde la placa'); v.key('esc'); v.keys('sistema\n'); time.sleep(3); v.shot('raspi-sistema'); v.keys('apagar\n'); v.wait('blos: apagado', 120); v.end()
+    assert mt('mtype', '-i', data, '::/notas/Nota 1.txt').stdout == b'desde la placa'; v = VM('raspi2', (0, 0), d, append='blos.grow'); v.wait(r'datos en /dev/mmcblk\dp2 \(vfat\)', 300); v.wait(r'pantalla \d+x\d+', 120); assert 'creada' not in v.text(); v.q('quit'); print('Raspberry Pi 3: arranca, crea sus datos una sola vez y los conserva')
+if __name__ == '__main__' and arch == 'raspi': raspi(); print('OK')
+elif __name__ == '__main__':
     disk = f'{out}/datos.img'; subprocess.run(['truncate', '-s', '64M', disk], check=True); subprocess.run(['rm', '-rf', f'{out}/semilla'], check=True); s = f'{out}/semilla'; os.makedirs(f'{s}/modulos/sonda'); os.makedirs(f'{s}/notas'); open(f'{s}/notas/secreto.txt', 'w').write('x')
     subprocess.run(['install', '-m755', f'{here}/target/{arch}-unknown-linux-gnu/release/sonda', f'{s}/modulos/sonda/sonda'], check=True); open(f'{s}/modulos/sonda/module.json', 'w').write('{"id":"sonda","name":{"es":"Sonda"},"summary":{"es":"Prueba"},"version":"1","exec":"sonda","plan":"free","permissions":["data"]}')
     subprocess.run(['mkfs.ext4', '-q', '-F', '-L', 'BLOSDATA', '-d', s, disk], check=True)
     d = ['-drive', f'file={disk},if=virtio,format=raw']; t0 = time.time()
-    v = VM('apaisado', (1280, 800), d, nic=True); v.wait(r'pantalla 1280x800 · 3 módulos'); print(f'arranque hasta la interfaz: {time.time() - t0:.1f} s')
+    tty = f'/tmp/blos-{os.getpid()}-tty'; v = VM('apaisado', (1280, 800), d + ['-device', 'qemu-xhci', '-chardev', f'socket,id=eq,path={tty},server=on,wait=off', '-device', 'usb-serial,chardev=eq'], nic=True); v.wait(r'pantalla 1280x800 · 4 módulos'); print(f'arranque hasta la interfaz: {time.time() - t0:.1f} s')
     assert re.search(r'interfaces de red: .*(eth|en)', v.text()), 'la máquina de prueba debe tener placa de red'
     v.shot('inicio'); v.keys('nota\n'); v.keys('obra de la calle lima\nrevisar replanteo'); v.shot('nota'); v.key('esc'); v.key('esc')
     v.keys('unidades\n'); v.wait('módulo unidades iniciado'); v.keys('3.048\n'); v.shot('modulo'); v.key('esc'); v.key('esc'); v.keys('superficies\n'); v.shot('cuenta'); v.keys('sistema\n'); v.shot('sistema')
     v.keys('sonda\n'); v.wait('módulo sonda iniciado'); v.shot('aislamiento'); v.key('esc'); v.key('esc')
+    eq = socket.socket(socket.AF_UNIX); eq.connect(tty); v.keys('instrumentos\n'); v.wait('módulo instrumentos iniciado'); time.sleep(1); v.key('tab'); v.key('tab'); v.key('ret'); time.sleep(1.5)
+    for i in range(5): eq.sendall(f'TEMP;{20 + i}.5;HUM;{60 - i}\r\n'.encode()); time.sleep(.3)
+    time.sleep(1); v.shot('instrumentos'); v.key('esc')
     v.keys('apagar\n'); v.wait('blos: apagado'); v.end()
+    ls = subprocess.run(['debugfs', '-R', 'ls -p /modulos-datos/instrumentos', disk], capture_output=True, text=True).stdout; reg = re.search(r'registro-[\d-]+\.csv', ls); assert reg, ls
+    csv = subprocess.run(['debugfs', '-R', f'cat /modulos-datos/instrumentos/{reg[0]}', disk], capture_output=True, text=True).stdout; assert csv.count('TEMP;') == 5 and 'Z;"TEMP;24.5;HUM;56"' in csv, csv; print('módulo C++: 5 lecturas del instrumento USB guardadas')
     got = subprocess.run(['debugfs', '-R', 'cat "/notas/Nota 1.txt"', disk], capture_output=True, text=True).stdout
     assert got == 'obra de la calle lima\nrevisar replanteo', repr(got); assert 'Kernel panic' not in v.text() and 'inesperada' not in v.text(); r = subprocess.run(['debugfs', '-R', 'cat /modulos-datos/sonda/resultado.txt', disk], capture_output=True, text=True).stdout; print(r); assert r.count('BLOQUEADO') == 7 and 'PERMITIDO' not in r and 'propia: escribe' in r, r
     print('la nota quedó guardada en el disco y el equipo se apagó bien')
@@ -86,5 +121,5 @@ if __name__ == '__main__':
                 if os.path.getsize(p) > 25000 and v.usual(p): break
                 time.sleep(2)
             else: raise SystemExit('FALLA: la ISO no llegó a la interfaz con UEFI')
-            v.q('quit'); print('ISO (UEFI): arranca hasta la interfaz')
+            v.q('quit'); print('ISO (UEFI): arranca hasta la interfaz'); install(fw)
     print('OK')

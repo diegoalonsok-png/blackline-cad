@@ -1,7 +1,7 @@
 //! Primer proceso: monta lo básico, carga controladores, busca la partición de datos y vigila la interfaz.
 use std::{ffi::CString, fs, io::{Read, Seek, SeekFrom}, os::fd::AsRawFd, path::Path, process::Command, time::{Duration, Instant}};
-pub fn log(s: &str) { if fs::write("/dev/kmsg", format!("<5>blos: {s}\n")).is_err() { eprintln!("blos: {s}"); } }
-fn mount(src: &str, to: &str, kind: &str, flags: libc::c_ulong, opt: &str) -> std::io::Result<()> {
+pub use crate::platform::log;
+pub fn mount(src: &str, to: &str, kind: &str, flags: libc::c_ulong, opt: &str) -> std::io::Result<()> {
     fs::create_dir_all(to).ok(); let c = |s: &str| CString::new(s).unwrap(); let (a, b, k, o) = (c(src), c(to), c(kind), c(opt));
     // SAFETY: cadenas terminadas en cero, vivas durante la llamada.
     if unsafe { libc::mount(a.as_ptr(), b.as_ptr(), k.as_ptr(), flags, o.as_ptr() as _) } < 0 { Err(std::io::Error::last_os_error()) } else { Ok(()) }
@@ -42,7 +42,7 @@ pub fn run() -> ! {
     let _ = mount("devtmpfs", "/dev", "devtmpfs", libc::MS_NOSUID, "mode=755"); let _ = mount("proc", "/proc", "proc", 14, ""); let _ = mount("sysfs", "/sys", "sysfs", 14, "");
     let _ = mount("tmpfs", "/run", "tmpfs", 6, "mode=755"); let _ = mount("tmpfs", "/tmp", "tmpfs", 6, "mode=1777");
     log(&format!("Blackline OS {} · {}", env!("CARGO_PKG_VERSION"), std::env::consts::ARCH));
-    drivers(); data();
+    drivers(); crate::install::first_boot(); data();
     let nets: Vec<String> = fs::read_dir("/sys/class/net").into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect(); log(&format!("interfaces de red: {}", nets.join(" ")));
     if let Ok(t) = fs::File::options().write(true).open("/dev/tty0") { unsafe { libc::ioctl(t.as_raw_fd(), 0x4B3A as _, 1) }; } // KD_GRAPHICS
     let mut fails: Vec<Instant> = vec![];

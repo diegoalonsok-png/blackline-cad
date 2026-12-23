@@ -1,5 +1,6 @@
 [workspace]
-members = ["blos", "modules/unidades", "modules/superficies", "tests/sonda"]
+members = ["blos", "modules/unidades", "modules/superficies", "tests/sonda", "web"]
+default-members = ["blos", "modules/unidades", "modules/superficies", "tests/sonda"]
 resolver = "2"
 
 [workspace.package]

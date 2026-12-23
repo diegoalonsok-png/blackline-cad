@@ -1,8 +1,9 @@
 //! Teclado, ratón y pantalla táctil por evdev; los aparatos se reconocen también si se conectan después.
 use std::{collections::HashMap, fs::File, io::Read, os::fd::AsRawFd, os::unix::fs::OpenOptionsExt};
-#[derive(Debug, Clone, PartialEq)]
-pub enum Event { Char(char), Enter, Back, Esc, Tab, Up, Down, Left, Right, Move(i32, i32), Press(i32, i32), Release(i32, i32), Scroll(i32) }
-struct Dev { f: File, abs: Option<[(i32, i32); 2]>, touch: bool, pending: bool, down: bool, moved: bool }
+pub use crate::event::Event;
+struct Dev { f: File, abs: Option<[(i32, i32); 2]>, touch: bool, pending: bool, down: bool, moved: bool, pad: Option<Pad> }
+/// Panel táctil de portátil: mueve el puntero de forma relativa, con toque para hacer clic y dos dedos para desplazar.
+#[derive(Default)] struct Pad { at: [i32; 2], last: Option<[i32; 2]>, on: bool, two: bool, dist: i32, ticks: u32, rest: i32 }
 pub struct Input { devs: HashMap<String, Dev>, w: i32, h: i32, pub x: i32, pub y: i32, shift: bool, caps: bool, alt: bool, pub spanish: bool, pub has_touch: bool, pub has_pointer: bool }
 #[repr(C)] #[derive(Clone, Copy)] struct AbsInfo { v: i32, min: i32, max: i32, fuzz: i32, flat: i32, res: i32 }
 const EV: usize = std::mem::size_of::<libc::input_event>();
@@ -23,10 +24,11 @@ impl Input {
             // SAFETY: EVIOCGBIT(EV_KEY) escribe como máximo 96 bytes.
             unsafe { libc::ioctl(fd, ((2u64 << 30) | (96 << 16) | (0x45 << 8) | 0x21) as _, keys.as_mut_ptr()) };
             let bit = |k: usize| keys[k / 8] >> (k % 8) & 1 == 1;
-            let axes = abs(0x35).zip(abs(0x36)).or_else(|| abs(0).zip(abs(1))).map(|(a, b)| [a, b]);
+            let pad = bit(0x145) && !bit(0x14c) && abs(0).is_some();
+            let axes = (if pad { None } else { abs(0x35).zip(abs(0x36)) }).or_else(|| abs(0).zip(abs(1))).map(|(a, b)| [a, b]);
             let touch = axes.is_some() && bit(0x14a) && !bit(0x145); // BTN_TOUCH sin BTN_TOOL_FINGER: pantalla
             self.has_touch |= touch; self.has_pointer |= bit(0x110);
-            self.devs.insert(n, Dev { f, abs: axes, touch, pending: false, down: false, moved: false });
+            self.devs.insert(n, Dev { f, abs: axes, touch, pending: false, down: false, moved: false, pad: pad.then(Pad::default) });
         }
     }
     pub fn wait(&self, ms: i32, extra: &[i32]) {
@@ -49,6 +51,16 @@ impl Input {
     }
     fn event(&mut self, n: &str, t: u16, c: u16, v: i32, out: &mut Vec<Event>) {
         let (w, h) = (self.w, self.h); let d = self.devs.get_mut(n).unwrap();
+        if let (Some(p), Some(a)) = (&mut d.pad, d.abs) {
+            match (t, c) {
+                (3, 0) => { p.at[0] = v; return; } (3, 1) => { p.at[1] = v; return; } (3, _) => return,
+                (1, 0x14a) => { p.on = v != 0; if p.on { p.last = None; p.dist = 0; p.ticks = 0; } else if p.dist < w / 100 && p.ticks < 25 && !p.two { out.push(Event::Press(self.x, self.y)); out.push(Event::Release(self.x, self.y)); } if !p.on { p.two = false; } return; }
+                (1, 0x14d) => { if v != 0 { p.two = true; } p.last = None; return; } (1, 0x145 | 0x14e | 0x14f | 0x148) => { p.last = None; return; }
+                (0, 0) if p.on => { p.ticks += 1; if let Some(l) = p.last { let k = w as f32 * 1.4 / (a[0].1 - a[0].0) as f32; let (dx, dy) = (((p.at[0] - l[0]) as f32 * k) as i32, ((p.at[1] - l[1]) as f32 * k) as i32);
+                    if dx == 0 && dy == 0 { } else { p.dist += dx.abs() + dy.abs(); p.last = Some(p.at); if p.two { p.rest += dy; let n = p.rest / 40; if n != 0 { p.rest -= n * 40; out.push(Event::Scroll(n)); } } else { self.x = (self.x + dx).clamp(0, w - 1); self.y = (self.y + dy).clamp(0, h - 1); d.moved = true; } } } else { p.last = Some(p.at); } }
+                _ => {}
+            }
+        }
         match (t, c) {
             (2, 0) => { self.x = (self.x + v).clamp(0, w - 1); d.moved = true; }
             (2, 1) => { self.y = (self.y + v).clamp(0, h - 1); d.moved = true; }
