@@ -28,7 +28,7 @@ pub fn pdf(rooms: &[Room], en: bool) -> Vec<u8> {
     for (i, s) in streams.into_iter().enumerate() { obj(&mut out, format!("<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</R 3 0 R/B 4 0 R>>>>/Contents {} 0 R>>", 6 + i * 2).into_bytes()); let mut b = format!("<</Length {}>>stream\n", s.len()).into_bytes(); b.extend(s); b.extend(b"\nendstream"); obj(&mut out, b); }
     let x = out.len(); out.extend(format!("xref\n0 {}\n0000000000 65535 f \n", at.len() + 1).bytes()); for a in &at { out.extend(format!("{a:010} 00000 n \n").bytes()); } out.extend(format!("trailer<</Size {}/Root 1 0 R>>\nstartxref\n{x}\n%%EOF\n", at.len() + 1).bytes()); out
 }
-fn total(r: &[Room]) -> f64 { r.iter().map(|x| x.a * x.b).sum() }
+fn total(r: &[Room]) -> f64 { r.iter().map(|x| x.a * x.b).fold(0.0, |s, x| s + x) }
 /// Carpeta del módulo: archivos reales en un equipo, almacenamiento del navegador en la versión en línea.
 pub trait Store { fn read(&self, name: &str) -> String; fn write(&self, name: &str, data: &[u8]) -> std::io::Result<()>; }
 pub struct App<S> { rooms: Vec<Room>, en: bool, pro: bool, store: S }
@@ -39,13 +39,13 @@ impl<S: Store> App<S> {
     pub fn step(&mut self, event: Option<&str>) -> String {
         let en = self.en; let t = |e: &'static str, n: &'static str| if en { n } else { e }; let mut note = String::new();
         if let Some(j) = event.and_then(|e| serde_json::from_str::<serde_json::Value>(e).ok()) {
-            match (j["event"].as_str(), j["id"].as_str()) { (Some("text"), _) if !self.pro && self.rooms.len() >= TRIAL => note = t("La prueba permite 3 locales. Con Pro no hay límite.", "The trial allows 3 rooms. Pro has no limit.").into(), (Some("text"), _) => match parse(j["text"].as_str().unwrap_or("")) { Some(r) if self.rooms.len() < 190 => self.rooms.push(r), _ => note = t("No se entendió. Ejemplo: Cocina 3 x 2,40", "Not understood. Example: Kitchen 3 x 2.40").into() }, (_, Some("undo")) => { self.rooms.pop(); }
+            match (j["event"].as_str(), j["id"].as_str()) { (Some("text"), _) if !self.pro && self.rooms.len() >= TRIAL => note = t("La prueba permite 3 locales. Con Pro no hay límite.", "The trial allows 3 rooms. Pro has no limit.").into(), (Some("text"), _) => match parse(j["text"].as_str().unwrap_or("")) { Some(r) if self.rooms.len() < 190 => self.rooms.push(r), _ => note = t("No se entendió. Ejemplo: Cocina 3 x 2,40", "Not understood. Example: Kitchen 3 x 2.40").into() }, (_, Some("demo")) if self.rooms.is_empty() => self.rooms = (if en { ["Living room 4.20 x 5", "Bedroom 3.20 x 3.50", "Kitchen 3 x 2.40"] } else { ["Estar 4,20 x 5", "Dormitorio 3,20 x 3,50", "Cocina 3 x 2,40"] }).iter().filter_map(|s| parse(s)).collect(), (_, Some("undo")) => { self.rooms.pop(); }
                 (_, Some("pdf")) => note = match self.store.write("superficies.pdf", &pdf(&self.rooms, en)) { Ok(_) => t("Informe guardado en superficies.pdf", "Report saved to superficies.pdf").into(), Err(e) => e.to_string() },
                 (_, Some("csv")) => note = match self.store.write("superficies.csv", csv(&self.rooms).as_bytes()) { Ok(_) => t("Guardado en superficies.csv", "Saved to superficies.csv").into(), Err(e) => e.to_string() }, _ => {} }
             self.store.write("locales.txt", &self.rooms.iter().map(|r| format!("{} {} x {}\n", r.name, r.a, r.b)).collect::<String>().as_bytes()).ok();
         }
         let loc = |s: String| if en { s } else { s.replace('.', ",") }; let mut l: Vec<String> = self.rooms.iter().map(|r| format!("{}  ·  {}", r.name, loc(format!("{:.2} × {:.2} m  =  {:.2} m²", r.a, r.b, r.a * r.b)))).collect(); l.push(loc(format!("TOTAL  =  {:.2} m²", total(&self.rooms)))); if !note.is_empty() { l.push(note); } if !self.pro { l.push(t("Prueba: hasta 3 locales, con CSV y PDF.", "Trial: up to 3 rooms, with CSV and PDF.").into()); }
-        serde_json::json!({"title": t("Superficies", "Areas"), "lines": l, "input": t("Dormitorio 3,20 x 3,50", "Bedroom 3.20 x 3.50"), "buttons": [{"id":"csv","label":t("Guardar CSV", "Save CSV")},{"id":"pdf","label":t("Informe PDF", "PDF report")},{"id":"undo","label":t("Quitar último", "Remove last")}]}).to_string()
+        serde_json::json!({"title": t("Superficies", "Areas"), "lines": l, "input": t("Dormitorio 3,20 x 3,50", "Bedroom 3.20 x 3.50"), "buttons": if self.rooms.is_empty() { serde_json::json!([{"id":"demo","label":t("Cargar un ejemplo", "Load an example")}]) } else { serde_json::json!([{"id":"csv","label":t("Guardar CSV", "Save CSV")},{"id":"pdf","label":t("Informe PDF", "PDF report")},{"id":"undo","label":t("Quitar último", "Remove last")}]) }}).to_string()
     }
 }
 #[cfg(test)] #[test] fn locales() { let r = parse("Dormitorio principal 3,20 x 3,50").unwrap(); assert_eq!((r.name.as_str(), r.a, r.b), ("Dormitorio principal", 3.2, 3.5)); assert_eq!(parse("3x4").unwrap().name, "Local"); assert!(parse("hola").is_none() && parse("a -1 x 2").is_none()); assert!(csv(&[r]).ends_with("\"TOTAL\";;;11,20\n")); }
