@@ -42,6 +42,7 @@ jobs:
       matrix:
         include:
           - { arch: x86_64, runner: ubuntu-24.04, qemu: 'qemu-system-x86 ovmf grub-pc-bin grub-efi-amd64-bin' }
+          - { arch: i686, runner: ubuntu-24.04, target: i586-unknown-linux-gnu, qemu: 'qemu-system-x86 grub-pc-bin grub-efi-ia32-bin g++-multilib debian-archive-keyring' }
           - { arch: aarch64, runner: ubuntu-24.04-arm, qemu: 'qemu-system-arm qemu-efi-aarch64 ipxe-qemu grub-efi-arm64-bin' }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
@@ -55,7 +56,11 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends ${{ matrix.qemu }} cpio kmod zstd grub-common xorriso mtools dosfstools fdisk xz-utils e2fsprogs python3-pil
           sudo chmod 666 /dev/kvm 2>/dev/null || true
           rustc --version
+      - name: Biblioteca de Rust para 32 bits
+        if: matrix.target
+        run: rustup target add ${{ matrix.target }}
       - name: Pruebas unitarias
+        if: matrix.arch != 'i686'
         run: cargo test --locked
         working-directory: os
       - name: Imagen
@@ -87,7 +92,8 @@ jobs:
           sudo sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
           sudo apt-get update -q
           ver() { basename "$1"/linux-image-*.deb | cut -d_ -f2; }
-          if [ '${{ matrix.arch }}' = x86_64 ]; then
+          if [ '${{ matrix.arch }}' = i686 ]; then (../os/build.sh i686 fuentes); mv ../os/linux_* . 2>/dev/null || true; ls linux_*.dsc
+          elif [ '${{ matrix.arch }}' = x86_64 ]; then
             cp ../os/out/blackline-os-portatil.html .
             apt-get source --download-only "linux=$(ver ../os/out/x86_64/kernel-debs)" grub2
           else
@@ -116,4 +122,4 @@ jobs:
         run: |
           v=$(grep -m1 '^version' os/Cargo.toml | cut -d'"' -f2)
           (cd dist && sha256sum *.iso *.img.xz *.html > SHA256SUMS.txt && cat SHA256SUMS.txt)
-          gh release create "os-v$v" dist/* --latest=false --target "$GITHUB_SHA" --title "Blackline OS $v" --notes "Imágenes para PC (x86_64), ARM64 con UEFI y Raspberry Pi, y versión portátil en un solo archivo. Los archivos linux* y grub2* son el código fuente completo de los componentes GPL incluidos, sin modificar."
+          gh release create "os-v$v" dist/* --latest=false --target "$GITHUB_SHA" --title "Blackline OS $v" --notes "Imágenes para PC de 64 bits (x86_64) y de 32 bits (i686), ARM64 con UEFI y Raspberry Pi, y versión portátil en un solo archivo. Los archivos linux* y grub2* son el código fuente completo de los componentes GPL incluidos, sin modificar."
