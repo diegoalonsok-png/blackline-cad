@@ -27,7 +27,7 @@ function paint(){
   more.type="button";more.setAttribute("aria-label",tr("Edit ","Editar ")+name);more.onclick=()=>open(i);cell.append(a,more);box.append(cell);
  }
  const act=(label,d,fn)=>{const cell=el("div"),b=el("button"),disc=el("span");b.type="button";b.className="tile-act";disc.className="tile-icon";disc.append(glyph(d));b.append(disc,el("span",label));b.onclick=fn;cell.append(b);box.append(cell)};
- act(tr("Add shortcut","Agregar acceso"),"M12 5v14M5 12h14",()=>open(-1));
+ act(tr("Add","Agregar"),"M12 5v14M5 12h14",()=>open(-1));
  if(tiles.length>many)act(all?tr("Show less","Mostrar menos"):tr("Show all","Mostrar todos"),all?"M6 15l6-6 6 6":"M6 9l6 6 6-6",()=>{all=!all;paint()});
 }
 /** «mercado libre» → https://mercadolibre.com/ ; lo que ya es una dirección queda como está. */

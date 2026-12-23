@@ -7,7 +7,7 @@ export async function onRequestPost({request}){
  if(!request.headers.get("Content-Type")?.startsWith("application/json"))return reply({error:"content type"},415);
  const raw=await request.text();if(raw.length>3000)return reply({error:"size"},413);
  let b;try{b=JSON.parse(raw)}catch{return reply({error:"json"},400)}
- const lang=b?.lang==="es"?"es":"en",signal=AbortSignal.timeout(5000);
+ const lang=b?.lang==="es"?"es":"en",signal=AbortSignal.timeout(b?.want==="pictures"?5000:3000);
  try{
   if(b?.want==="pictures")return reply({pages:await pictures({title:text(b.title,200),lang,terms:(Array.isArray(b.terms)?b.terms:[]).map(t=>text(t,180)).filter(Boolean)},{signal})});
   const q=text(b?.q,300);return q?reply(await topic(q,lang,{signal})):reply({error:"query"},400);
