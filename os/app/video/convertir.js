@@ -1,0 +1,13 @@
+'use strict';
+// Convierte en el propio equipo un archivo que el navegador no sabe leer (AVI, WMV, 3GP antiguos y otros). El conversor se baja una sola vez y queda guardado.
+const BASE = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.13.0/dist/umd/';
+const get = async (n, note) => { const c = self.caches ? await caches.open('blackline-video-conversor').catch(() => null) : null; let r = c && await c.match(BASE + n); if (!r) { r = await fetch(BASE + n); if (!r.ok) throw new Error('red'); const total = +r.headers.get('content-length') || 0, parts = []; let got = 0; const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (note) postMessage({ load: got, total }); } r = new Response(new Blob(parts)); if (c) await c.put(BASE + n, r.clone()).catch(() => {}); } return r; };
+self.onmessage = async ({ data: { file, copy, size } }) => { try {
+  importScripts(BASE + 'ffmpeg-core.js'); const wasm = await (await get('ffmpeg-core.wasm', true)).arrayBuffer();
+  const net = self.fetch; self.fetch = (u, o) => String(u?.url || u).endsWith('.wasm') ? Promise.resolve(new Response(wasm.slice(0), { headers: { 'content-type': 'application/wasm' } })) : net(u, o); const core = await self.createFFmpegCore({ mainScriptUrlOrBlob: BASE + 'ffmpeg-core.js#' + btoa(JSON.stringify({ wasmURL: BASE + 'ffmpeg-core.wasm' })) }); let log = '', length = 0; const secs = m => m[1] * 3600 + m[2] * 60 + +m[3];
+  core.setLogger(({ message }) => { log += message + '\n'; if (log.length > 20000) log = log.slice(-9000); const d = /Duration: (\d+):(\d+):([\d.]+)/.exec(message); if (d && !length) length = secs(d); const t = /time=(\d+):(\d+):([\d.]+)/.exec(message); if (t && length) postMessage({ work: Math.min(.99, secs(t) / length) }); });
+  core.FS.mkdir('/in'); core.FS.mount(core.FS.filesystems.WORKERFS, { files: [new File([file], 'x')] }, '/in');
+  const video = copy ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '20', '-pix_fmt', 'yuv420p', '-vf', `scale='trunc(min(${size},iw)/2)*2':-2`];
+  core.exec('-y', '-i', '/in/x', '-map', '0:v:0?', '-map', '0:a:0?', ...video, '-c:a', 'aac', '-b:a', '192k', '-ac', '2', '-movflags', '+faststart', '/out.mp4');
+  if (core.ret !== 0) throw new Error(/Invalid data|not contain any stream|moov atom/.test(log) ? 'dañado' : 'formato'); const out = core.FS.readFile('/out.mp4'); if (out.length < 200) throw new Error('formato'); postMessage({ done: new Blob([out], { type: 'video/mp4' }) });
+} catch (e) { postMessage({ error: /memory|Aborted|bounds|allocation/i.test(e.message) ? 'memoria' : e.message }); } };

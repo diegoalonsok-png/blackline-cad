@@ -21,8 +21,12 @@
     js_buy: en => { location.assign((location.protocol === 'https:' ? '' : 'https://blackline-cad.org') + '/os/?lang=' + (en ? 'en' : 'es') + '#pro'); },
     js_folder: () => { link(); },
     js_photo: () => { shot.value = ''; shot.click(); },
+    js_video: en => { cinema(en); },
     js_import: () => { file.value = ''; file.click(); }
   };
+  // Blackline Video se abre encima del escritorio; al volver, el escritorio sigue como estaba.
+  let film = null; const cinema = en => { const q = '?lang=' + (en ? 'en' : 'es'); if ($('wasm') || location.protocol === 'file:') { open('https://blackline-cad.org/os/app/video/' + q, '_blank', 'noopener'); return; } if (film) return; film = document.createElement('iframe'); film.title = 'Blackline Video'; film.allow = 'fullscreen; autoplay'; film.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:5;background:#08090a'; film.src = 'video/' + q; document.body.append(film); film.onload = () => film?.contentWindow.focus(); };
+  addEventListener('message', e => { if (film && e.source === film.contentWindow && e.data === 'blackline-video-cerrar') { film.remove(); film = null; keys.focus({ preventScroll: true }); draw(); } });
   // Copia automática en una carpeta del equipo (en los navegadores que lo permiten). Sólo escribe: nunca borra ni lee de ahí.
   let folder = null, chain = Promise.resolve(); const inFrame = (() => { try { return self !== top; } catch (e) { return true; } })(), canLink = 'showDirectoryPicker' in window && !inFrame;
   const memo = (mode, f) => new Promise((ok, no) => { const r = indexedDB.open('blackline-os-carpeta', 1); r.onupgradeneeded = () => r.result.createObjectStore('x'); r.onerror = () => no(r.error); r.onsuccess = () => { const d = r.result, q = f(d.transaction('x', mode).objectStore('x')); q.onsuccess = () => { ok(q.result); d.close(); }; q.onerror = () => { no(q.error); d.close(); }; }; });

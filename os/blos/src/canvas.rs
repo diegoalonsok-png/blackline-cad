@@ -22,10 +22,14 @@ fn high(c: Color) -> Color { match c { 0x0d0f12 | 0x111216 | 0x17191e | 0x1d2026
 fn light(c: Color) -> Color { match c { 0x0d0f12 => 0xf4f6f9, 0x111216 | 0x17191e | 0x191b21 | 0x0e1014 | 0x14161a => 0xffffff, 0x1d2026 => 0xeceff4, 0x111315 => 0xf7f9fb, 0x181b20 => 0xe9edf2, 0x353a43 => 0xcbd3dd, 0x32353d => 0xdde2e9, 0x23272e | 0x262a31 => 0xe1e6ed, 0x777d88 => 0x8b95a3, 0xf0f2f5 | 0xf5f6f8 => 0x15181d, 0xa6aeb9 => 0x525d6a, 0x6f7884 => 0x66717f, 0xf0b84a => 0x8a5a00, 0xd58483 => 0xb3261e, 0x2a1a1c => 0xfdecea, c => c } }
 /// Color de acento: (texto y trazos, fondo de lo elegido) para el tema oscuro y para el claro.
 pub const ACCENTS: [[Color; 4]; 8] = [[0x8dcce0, 0x1d3a47, 0x0b6480, 0xd3ecf5], [0x8fd6a4, 0x1c3d2a, 0x1f7040, 0xd5f0de], [0xf0c070, 0x45350f, 0x805300, 0xfbe9c6], [0xf0a08c, 0x4a261d, 0xa83c26, 0xfcdfd7], [0xbda7f0, 0x33284f, 0x6440b8, 0xe7dffb], [0x96caff, 0x1b3654, 0x155da2, 0xd6e8fb], [0xf29bc1, 0x4a2038, 0xa82a68, 0xfbdcea], [0xd3d8de, 0x343a42, 0x3f4853, 0xe0e4e9]];
+/// Paletas de los estilos (`shell/styles.rs`), en orden: fondo, panel, realce, borde, texto, texto secundario, acento, fondo de lo elegido. La 0 son los colores de siempre.
+pub const SKINS: [[Color; 8]; 10] = [[0; 8], [0x1e2226, 0x25292e, 0x2f353c, 0x4b535c, 0xeef1f4, 0xabb3bc, 0x4fcfe4, 0x17424c], [0x15171a, 0x1b1d21, 0x25282d, 0x3b3f46, 0xf1efea, 0x9da3ab, 0xe3a43a, 0x40311a], [0x0d0b16, 0x15121f, 0x1f1b2e, 0x40365e, 0xf4f1ff, 0xaaa1ca, 0x33e0ff, 0x123b4d], [0xfffdf2, 0xfffffe, 0xffe98a, 0x111112, 0x111112, 0x4a4a4a, 0xc4005f, 0xffd3e8], [0x0b3160, 0x0f3b70, 0x184a84, 0x5f8fc4, 0xfffffe, 0xbdd3ec, 0xa9dcff, 0x275d9b], [0xf4eee0, 0xfbf7ec, 0xeee5d0, 0xc4b594, 0x2a2722, 0x655d4e, 0xb0302a, 0xf0d9cf], [0x2a2b2d, 0x353639, 0x454649, 0x5d5e62, 0xece9e3, 0xb4b1ab, 0xff9446, 0x543420], [0xf4efe0, 0xfffbf0, 0xe9e0c8, 0x1a1a1b, 0x161617, 0x504b42, 0xc8201f, 0xf7d9a0], [0x060a06, 0x0a120a, 0x112212, 0x23542a, 0xb8ffc4, 0x67c27b, 0x4dff6a, 0x0f3a18]];
 pub struct Canvas {
     pub contrast: bool,
     pub light: bool,
     pub accent: usize,
+    /// Estilo en uso: 0 es el de siempre; los demás toman su paleta de `SKINS`.
+    pub skin: usize,
     /// Tipografía: 0 Roboto, 1 Gelasio (con serifa), 2 Roboto Mono.
     pub face: usize,
     /// Redondeo de los íconos, como parte de su ancho.
@@ -57,13 +61,14 @@ fn open_photo(b: &[u8]) -> Option<image::DynamicImage> { use image::ImageDecoder
 impl Canvas {
     pub fn new(w: i32, h: i32) -> Self {
         let f = |b: &'static [u8]| FontRef::try_from_slice(b).expect("tipografía incluida");
-        Canvas { contrast: false, light: false, accent: 0, face: 0, corner: 0.26, photo: None, photo_id: 0, back: vec![], soft: (0, 0, vec![]), key: None, clip: Rect::new(0, 0, w, h), w, h, px: vec![0; (w * h) as usize], cache: HashMap::new(),
+        Canvas { contrast: false, light: false, accent: 0, skin: 0, face: 0, corner: 0.26, photo: None, photo_id: 0, back: vec![], soft: (0, 0, vec![]), key: None, clip: Rect::new(0, 0, w, h), w, h, px: vec![0; (w * h) as usize], cache: HashMap::new(),
             fonts: [f(include_bytes!("../assets/Roboto-Regular.ttf")), f(include_bytes!("../assets/Roboto-Medium.ttf")), f(include_bytes!("../assets/Gelasio-Italic.ttf")), f(include_bytes!("../assets/Inter-Simbolos.otf")), f(include_bytes!("../assets/Gelasio-Regular.ttf")), f(include_bytes!("../assets/Gelasio-SemiBold.ttf")), f(include_bytes!("../assets/RobotoMono-Regular.ttf")), f(include_bytes!("../assets/RobotoMono-Medium.ttf"))] }
     }
     /// Traduce un color de la interfaz al tema en uso; los demás pasan sin cambios.
     pub fn tone(&self, c: Color) -> Color {
         if self.contrast { return high(c); }
         let a = ACCENTS[self.accent.min(ACCENTS.len() - 1)]; let k = self.light as usize * 2;
+        if self.skin > 0 { let p = SKINS[self.skin.min(9)]; let (hi, on) = if self.accent >= 8 { (p[6], p[7]) } else { (a[k], a[k + 1]) }; return match c { 0x0d0f12 | 0x0e1014 | 0x111315 => p[0], 0x111216 | 0x17191e | 0x191b21 | 0x14161a => p[1], 0x1d2026 => p[2], 0x353a43 | 0x32353d => p[3], 0x181b20 => mix(p[0], p[3], 70), 0x23272e | 0x262a31 => mix(p[1], p[3], 120), 0x777d88 => mix(p[3], p[4], 90), 0xf0f2f5 | 0xf5f6f8 => p[4], 0xa6aeb9 => p[5], 0x6f7884 => mix(p[5], p[1], 50), 0x8dcce0 => hi, 0x1d3a47 => on, 0x3b5a68 => mix(hi, p[1], 130), c if self.light => light(c), c => c }; }
         match c { 0x8dcce0 => a[k], 0x1d3a47 => a[k + 1], 0x3b5a68 => mix(a[k], if self.light { 0xffffff } else { 0x0d0f12 }, 140), c if self.light => light(c), c => c }
     }
     /// Limita todo lo que se dibuje después a un rectángulo; `None` lo quita.
@@ -169,7 +174,7 @@ impl Canvas {
     pub fn backdrop(&mut self, kind: u8) {
         let key = (kind, self.light, self.contrast, self.photo_id);
         if self.key != Some(key) {
-            self.back = if self.contrast { vec![0xffffff; (self.w * self.h) as usize] } else if let (5.., Some(p)) = (kind, &self.photo) { fill_with(p, self.w, self.h) } else { crate::wall::paint(kind, self.w, self.h, self.light) }; self.key = Some(key);
+            self.back = if self.contrast { vec![0xffffff; (self.w * self.h) as usize] } else if let (5, Some(p)) = (kind, &self.photo) { fill_with(p, self.w, self.h) } else { crate::wall::paint(kind, self.w, self.h, self.light) }; self.key = Some(key);
             let n = (self.w.max(self.h) / 40).max(4); let (sw, sh) = (self.w / n + 2, self.h / n + 2); let rgb = |c: Color| [(c >> 16 & 255) as f32, (c >> 8 & 255) as f32, (c & 255) as f32];
             let at = |x: i32, y: i32| rgb(self.back[(y.clamp(0, self.h - 1) * self.w + x.clamp(0, self.w - 1)) as usize]);
             let v = (0..sw * sh).map(|i| { let (cx, cy) = (i % sw * n, i / sw * n); let mut s = [0f32; 3]; for a in -6..=6 { for b in -6..=6 { let p = at(cx + a * n / 3, cy + b * n / 3); for j in 0..3 { s[j] += p[j] / 169.0; } } } s }).collect(); self.soft = (n, sw, v);

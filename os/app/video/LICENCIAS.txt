@@ -1,0 +1,6 @@
+Blackline Video usa estos componentes libres, sin modificarlos. / Blackline Video uses these free components, unmodified.
+
+Mediabunny 1.66.8 (mediabunny.min.mjs) · MPL-2.0 · https://github.com/Vanilagy/mediabunny
+@mediabunny/aac-encoder 1.66.8 (aac.min.mjs) · MPL-2.0; incluye el codificador AAC de FFmpeg, LGPL-2.1 o posterior · https://github.com/Vanilagy/mediabunny
+@ffmpeg/core 0.13.0 · GPL-2.0 o posterior · https://github.com/ffmpegwasm/ffmpeg.wasm
+  No forma parte de Blackline OS: se descarga de cdn.jsdelivr.net sólo cuando hace falta convertir un archivo. / Not part of Blackline OS: downloaded from cdn.jsdelivr.net only when a file needs converting.
