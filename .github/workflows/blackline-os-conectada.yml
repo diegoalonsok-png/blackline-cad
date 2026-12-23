@@ -8,13 +8,13 @@ permissions:
 jobs:
   imagen:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Herramientas
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends mmdebstrap squashfs-tools grub-common grub-pc-bin grub-efi-amd64-bin xorriso mtools debian-archive-keyring qemu-system-x86 qemu-system-gui python3-pil
+          sudo apt-get install -y -q --no-install-recommends mmdebstrap squashfs-tools grub-common grub-pc-bin grub-efi-ia32-bin dosfstools ovmf xorriso mtools debian-archive-keyring qemu-system-x86 qemu-system-gui python3-pil
           sudo chmod 666 /dev/kvm 2>/dev/null || true
       - name: Imagen
         run: sudo os/conectada/armar.sh

@@ -1,0 +1,9 @@
+[Unit]
+Description=Controlador de las placas Broadcom que el núcleo no maneja
+After=systemd-udev-trigger.service
+Before=NetworkManager.service
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/blackline/placas
+[Install]
+WantedBy=multi-user.target

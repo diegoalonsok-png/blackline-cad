@@ -30,7 +30,7 @@ def estado():
     return {'internet': corre('nmcli', '-t', 'networking', 'connectivity')[1].strip() or 'none',
             'redes': [{'tipo': tipo(t), 'nombre': c} for _, t, s, c in disp if s == 'connected' and t in ('ethernet', 'wifi', 'gsm', 'bt')],
             'wifi': corre('nmcli', '-t', 'radio', 'wifi')[1].strip() == 'enabled' if any(l[1] == 'wifi' for l in disp) else None, 'modem': any(l[1] == 'gsm' for l in disp),
-            'volumen': {'nivel': round(float(vol[1]) * 100), 'mudo': bool(vol[2])} if vol else None, 'bluetooth': bt(),
+            'pendrive': corre('findmnt', '-no', 'FSTYPE', '/run/live/medium')[1].strip() == 'iso9660', 'volumen': {'nivel': round(float(vol[1]) * 100), 'mudo': bool(vol[2])} if vol else None, 'bluetooth': bt(),
             'datos': open('/run/blackline-datos').read().strip() if os.path.exists('/run/blackline-datos') else ''}
 def wifi():
     v = {}
@@ -40,6 +40,12 @@ def wifi():
         if not o or n['conectada'] or n['fuerza'] > o['fuerza'] and not o['conectada']: v[l[3]] = n
     guardadas = {l[0] for l in lineas('-f', 'NAME,TYPE', 'connection') if l[1:] == ['802-11-wireless']}
     return {'redes': [{**r, 'guardada': r['nombre'] in guardadas} for r in sorted(v.values(), key=lambda r: (not r['conectada'], -r['fuerza']))[:40]]}
+trabajo = None
+def instalando(): return trabajo is not None and trabajo.poll() is None
+def discos():
+    try: a = json.load(open('/run/blackline-instalar'))
+    except (OSError, ValueError): a = None
+    return {'discos': [] if instalando() else json.loads(corre('/usr/lib/blackline/instalar', 'lista')[1] or '[]'), 'instalando': instalando(), 'avance': a}
 def orden(q):
     h, x = q.get('hacer'), q.get('valor'); txt = x if isinstance(x, str) else ''; mal = (1, '', 'datos')
     if h == 'wifi': return corre('nmcli', 'radio', 'wifi', 'on' if x else 'off')
@@ -66,6 +72,10 @@ def orden(q):
         return corre('bluetoothctl', '--timeout', '15', 'connect', txt, t=20)
     if h == 'volumen': return sesion('wpctl', 'set-volume', '@DEFAULT_AUDIO_SINK@', f'{max(0, min(100, int(x)))}%')
     if h == 'mudo': return sesion('wpctl', 'set-mute', '@DEFAULT_AUDIO_SINK@', '1' if x else '0')
+    if h == 'instalar': # pide la palabra escrita además del disco: un clic perdido no borra nada
+        if q.get('palabra') not in ('BORRAR', 'ERASE') or not re.fullmatch(r'/dev/[a-z0-9]{2,20}', txt): return mal
+        if instalando(): return 1, '', 'ocupado'
+        global trabajo; trabajo = subprocess.Popen(['/usr/lib/blackline/instalar', 'disco', txt], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); return 0, '', ''
     fin = {'apagar': 'poweroff', 'reiniciar': 'reboot', 'suspender': 'suspend'}.get(h)
     if fin: threading.Timer(.4, lambda: corre('systemctl', fin)).start(); return 0, '', ''
     return 1, '', 'orden'
@@ -83,7 +93,7 @@ class Puerta(http.server.BaseHTTPRequestHandler):
         c = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
         if c.startswith('/_equipo/'):
             if not self.propia(): return self.manda(403)
-            f = {'estado': estado, 'wifi': wifi}.get(c[9:]); return self.manda(200, json.dumps(f(), ensure_ascii=False).encode()) if f else self.manda(404)
+            f = {'estado': estado, 'wifi': wifi, 'discos': discos}.get(c[9:]); return self.manda(200, json.dumps(f(), ensure_ascii=False).encode()) if f else self.manda(404)
         if c == '/media/podcasts': # el lector de podcasts del sitio, que el escritorio pide a su propia dirección
             try:
                 with urllib.request.urlopen(urllib.request.Request('https://blackline-cad.org/media/podcasts?' + urllib.parse.urlsplit(self.path).query, headers={'User-Agent': 'BlacklineOS'}), timeout=15) as r: return self.manda(200, r.read(1 << 22))
