@@ -37,7 +37,7 @@ const EN=()=>{try{return global.BlacklineUILanguage?.getLanguage?.()!=='es'}catc
 const API='/site/data',CREDIT='© OpenStreetMap contributors · Terrain Tiles: USGS, Copernicus, JAXA';
 let C=null,box=null,busy='',error='',results=null,data=null,grid=null,P=null,group=null,parts={},opt={near:true,lines:false,names:true},timer=0,seq=0;
 const V=()=>global.BlacklineCAD3DViews?.state||{};
-const css=`#cad3dLab .v3dSite{position:absolute;right:12px;top:76px;bottom:12px;z-index:6;width:300px;max-width:calc(100% - 24px);overflow:auto;padding:14px;border-radius:14px;background:#0f161cf5;border:1px solid #45596880;box-shadow:0 12px 40px #0007;color:#dde6eb;font:400 12px/1.45 Inter,Arial,sans-serif;scrollbar-width:thin}
+const css=`#cad3dLab .v3dSite{position:absolute;right:12px;top:76px;bottom:26px;z-index:6;width:300px;max-width:calc(100% - 24px);overflow:auto;padding:14px;border-radius:14px;background:#0f161cf5;border:1px solid #45596880;box-shadow:0 12px 40px #0007;color:#dde6eb;font:400 12px/1.45 Inter,Arial,sans-serif;scrollbar-width:thin}
 #cad3dLab .v3dSite[hidden]{display:none}#cad3dLab .v3dSite h3{margin:0;font:600 14px/1.3 Inter,Arial,sans-serif;color:#fff;letter-spacing:0;text-transform:none}
 #cad3dLab .v3dSite header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}#cad3dLab .v3dSite p{margin:0 0 10px;color:#b4c1c9}
 #cad3dLab .v3dSite form{display:flex;gap:6px;margin:0 0 10px}#cad3dLab .v3dSite input[type=search]{all:unset;box-sizing:border-box;flex:1;min-width:0;padding:9px 11px;border-radius:9px;background:#080d11;border:1px solid #3a4c58;color:#fff;font-size:12.5px}
@@ -98,9 +98,9 @@ function paint(c,R,s,o={}){// dibuja la planta del lugar en metros, norte arriba
  for(const r of data.roads)if(small(r)){line(r.p);g.strokeStyle=INK.path;g.lineWidth=r.w;g.stroke()}
  for(const pass of [0,1])for(const r of data.roads)if(!small(r)){line(r.p);g.strokeStyle=pass?INK.road:INK.edge;g.lineWidth=r.w+(pass?0:.7);g.stroke()}
  for(const b of data.buildings){line(b.p,true);g.fillStyle=o.flat?'#b7b0a3':'#c9c3b6';g.fill()}
- if(opt.names){const seen=new Set();g.fillStyle='#5b5a54';g.textAlign='center';g.textBaseline='middle';
-  for(const r of data.roads)if(r.n&&!seen.has(r.n)){let best=null;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;if(Math.max(Math.abs(x),Math.abs(y))<R*.92&&(!best||l>best.l))best={l,x,y,a:Math.atan2(b[1]-a[1],b[0]-a[0])}}
-   const z=Math.max(o.text||0,Math.min(4,r.w*.55));if(!best||best.l<r.n.length*z*.45)continue;seen.add(r.n);let a=best.a;if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;g.save();g.translate(best.x,best.y);g.rotate(a);g.scale(1,-1);g.font=`500 ${z}px Inter,Arial,sans-serif`;g.fillText(r.n,0,0);g.restore()}}
+ if(opt.names){const seen=new Set(),spots=[];g.fillStyle='#5b5a54';g.textAlign='center';g.textBaseline='middle';
+  for(const r of data.roads)if(r.n&&!seen.has(r.n)){let best=null;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;if(Math.max(Math.abs(x),Math.abs(y))<R*.92&&!spots.some(q=>Math.hypot(q[0]-x,q[1]-y)<14)&&(!best||l>best.l))best={l,x,y,a:Math.atan2(b[1]-a[1],b[0]-a[0])}}
+   const z=Math.max(o.text||0,Math.min(4,r.w*.55));if(!best||best.l<r.n.length*z*.45)continue;seen.add(r.n);spots.push([best.x,best.y]);let a=best.a;if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;g.save();g.translate(best.x,best.y);g.rotate(a);g.scale(1,-1);g.font=`500 ${z}px Inter,Arial,sans-serif`;g.fillText(r.n,0,0);g.restore()}}
  return g;
 }
 function contours(g,w){// curvas de nivel cada metro (cada 5 m la gruesa)
@@ -131,7 +131,7 @@ function solids(){
 function trees(){
  const T=C.T,list=data.trees.filter(q=>Math.max(Math.abs(q[0]),Math.abs(q[1]))<grid.half*.98);if(parts.trees){group.remove(parts.trees);parts.trees.geometry.dispose();parts.trees.material.dispose();parts.trees=null}if(!list.length)return;
  const f=foot(),m=parts.trees=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:0x7f9b68,roughness:1,flatShading:true}),list.length),o=new T.Object3D();
- list.forEach((q,i)=>{const k=away(q[0],q[1],f)<1?0:1,s=2+((i*7919)%100)/100*1.300;o.position.set(q[0],q[1],grid.at(q[0],q[1])-P.level+s*1.7);o.scale.set(s*k,s*k,s*1.35*k);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=true;group.add(m);
+ list.forEach((q,i)=>{const k=away(q[0],q[1],f)<1?0:1,s=1.5+((i*7919)%100)/100*1.100;o.position.set(q[0],q[1],grid.at(q[0],q[1])-P.level+s*1.7);o.scale.set(s*k,s*k,s*1.35*k);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=true;group.add(m);
 }
 function seat(){// lleva el terreno debajo del modelo: giro inverso alrededor de la casa
  const f=footprint(),a=-P.rot*RAD,c=Math.cos(a),s=Math.sin(a);group.rotation.z=a;group.position.set(f.mx-(P.x*c-P.y*s),f.my-(P.x*s+P.y*c),0);group.updateMatrixWorld(true);
@@ -142,13 +142,12 @@ function build(){
  if(!C?.renderer||!data)return;drop();const T=C.T,R=grid.half,n=Math.min(260,Math.round(R*2/1.6)),geo=new T.PlaneGeometry(R*2,R*2,n,n);
  const tex=new T.CanvasTexture(skin());tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=C.renderer.capabilities.getMaxAnisotropy();
  group=new T.Group();parts.ground=new T.Mesh(geo,new T.MeshStandardMaterial({map:tex,roughness:1}));parts.ground.receiveShadow=true;group.add(parts.ground);C.scene.add(group);
- ground();solids();trees();seat();hideGround();C.shadows();save();
+ ground();solids();trees();seat();C.siteOn(true);C.shadows();save();
 }
-function hideGround(){if(!group)return;if(C.ground)C.ground.visible=false;if(C.grid)C.grid.visible=false}
 function moved(final){if(!group)return;seat();clearTimeout(timer);const go=()=>{if(!group)return;ground();solids();trees();seat();C.shadows();save();facts()};final?go():timer=setTimeout(go,120)}
 function save(){C.hooks.site={...clean(P)}}
-function frame(){const b=C.bounds(true);C.remember();C.target.set(b.x,b.y,Math.max(1,b.z));C.orbit.dist=Math.max(60,b.span*4);C.orbit.el=.5;C.setMode('perspective','perspective')}
-function remove(){++seq;drop();data=null;P=null;busy=error='';results=null;C.hooks.site=null;C.redraw();draw();C.text(L('Terreno quitado · el modelo quedó igual','Site removed · the model is unchanged'))}
+function frame(){const b=C.bounds(true);C.remember();C.target.set(b.x,b.y,Math.max(1,b.z));C.orbit.dist=Math.max(75,b.span*5);C.orbit.el=.82;C.setMode('perspective','perspective')}
+function remove(){++seq;drop();C.siteOn(false);data=null;P=null;busy=error='';results=null;C.hooks.site=null;C.redraw();draw();C.text(L('Terreno quitado · el modelo quedó igual','Site removed · the model is unchanged'))}
 
 /* ---- plano para ubicar la casa ---- */
 function map(){
@@ -207,7 +206,7 @@ function mount(){
 function shift(dx,dy){const m=P.r*.9;P.x=Math.max(-m,Math.min(m,P.x+dx));P.y=Math.max(-m,Math.min(m,P.y+dy));map();moved()}
 global.BlacklineTerrain=Object.assign({toggle,active:false,load:p=>{mount();return load(clean(p))}},Logic);
 let tries=0;(function hook(){const c=global.BlacklineCAD3DCore,v=global.BlacklineCAD3DViews;if(!c||!v){if(tries++<600)setTimeout(hook,100);return}
- const before=c.hooks.redraw,cmd=c.hooks.command;c.hooks.redraw=()=>{before?.();if(group&&P){hideGround();const f=footprint(),k=[f.w,f.d,f.mx,f.my].map(n=>n.toFixed(2)).join();if(k!==parts.key){parts.key=k;moved()}}};
+ const before=c.hooks.redraw,cmd=c.hooks.command;c.hooks.redraw=()=>{before?.();if(group&&P){const f=footprint(),k=[f.w,f.d,f.mx,f.my].map(n=>n.toFixed(2)).join();if(k!==parts.key){parts.key=k;moved()}}};
  c.hooks.command=raw=>{if(/^(?:SITE|TERRENO|TERRAIN|GEOSITE|IMPLANTACION)$/i.test(String(raw).trim())){toggle(true);return true}return cmd?.(raw)};
- c.hooks.siteLoaded=s=>{if(group){drop();data=null;P=null}c.hooks.site=clean(s);if(box&&!box.hidden)draw()};v.refresh?.()})();
+ c.hooks.siteLoaded=s=>{if(group){drop();C.siteOn(false);data=null;P=null}c.hooks.site=clean(s);if(box&&!box.hidden)draw()};v.refresh?.()})();
 })(typeof window!=='undefined'?window:globalThis);

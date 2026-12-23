@@ -7028,7 +7028,7 @@ function apply3DEnvironment(){
   // Authored sRGB albedo: the renderer already performs linear-light conversion.
   var groundAlbedo=cad3dGroundColor();
   sunGround.material.color.set(groundAlbedo);
-  sunGround.visible=environmentSettings.showGround&&!['hidden','wire2d','wire3d'].includes(renderStyle);
+  sunGround.visible=!environmentSettings.site&&environmentSettings.showGround&&!['hidden','wire2d','wire3d'].includes(renderStyle);
   sunGround.receiveShadow=sunSettings.enabled&&sunSettings.onGround;
  }
  if(fallbackCanvas)fallbackDraw();
@@ -12005,7 +12005,7 @@ function applyRenderStyle(){
  if(!T)return;
  var sketch=CAD3D_SKETCH_PRESETS[renderStyle]||null;
  var wire=isCad3DWireframe(renderStyle);
- if(gridHelper){gridHelper.visible=cad3dShowsGrid();
+ if(gridHelper){gridHelper.visible=!environmentSettings.site&&cad3dShowsGrid();
   // Keep the drafting grid available, but subordinate it to the live architectural model.
   if(gridHelper.material)(Array.isArray(gridHelper.material)?gridHelper.material:[gridHelper.material]).forEach(function(mat){mat.transparent=true;mat.opacity=renderStyle==='shaded-edges'?.28:.65;mat.depthWrite=false;mat.toneMapped=false;});
  }
@@ -15988,8 +15988,9 @@ window.BlacklineCAD3DCore={hooks:cad3dViewHooks,orbit:orbit,get section(){return
  get eye(){return cad3dEyeZ;},set eye(z){cad3dEyeZ=z;},setMode:function(m,active){viewMode=m;activeView=active||m;syncViewControls();applyViewCamera();},
  visible:visibleRecord,bounds:cad3dBounds,fit:fit3DModel,apply:applyViewCamera,redraw:redraw,preset:setViewPreset,remember:cad3dRememberView,setStyle:function(k){return setVisualStyle(k);},
  applySection:cad3dSectionApply,dae:function(){return cad3dEncodeDAE(cad3dNamedGroups(400000)).content;},
- sun:function(lat,lon,ms,turn){const s=cad3dGeo().sun(lat,lon,ms),info='Sol · acimut '+s.azimuth.toFixed(1)+'° desde el norte · altura '+s.elevation.toFixed(1)+'°';
-  if(s.elevation<=0){sunSettings.enabled=false;applySunSettings();text(info+' · es de noche en el lugar: sol apagado');return s;}
+ siteOn:function(on){environmentSettings.site=!!on;apply3DEnvironment();applyRenderStyle();},
+ sun:function(lat,lon,ms,turn){const s=cad3dGeo().sun(lat,lon,ms),info=cad3dEN()?'Sun · azimuth '+s.azimuth.toFixed(1)+'° from north · height '+s.elevation.toFixed(1)+'°':'Sol · acimut '+s.azimuth.toFixed(1)+'° desde el norte · altura '+s.elevation.toFixed(1)+'°';
+  if(s.elevation<=0){sunSettings.enabled=false;applySunSettings();text(info+(cad3dEN()?' · it is night there: sun off':' · es de noche en el lugar: sol apagado'));return s;}
   sunSettings.azimuth=((90-s.azimuth-(turn||0))%360+360)%360;sunSettings.elevation=s.elevation;sunSettings.enabled=true;applySunSettings();if(renderer)renderer.shadowMap.needsUpdate=true;text(info);return s;},
  to2D:cad3dSectionTo2D,text:text,shadows:function(){if(renderer)renderer.shadowMap.needsUpdate=true;}};
 /* Only install a launcher. Three.js is not requested until the explicit user click. */
