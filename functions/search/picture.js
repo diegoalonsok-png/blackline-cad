@@ -1,5 +1,5 @@
 // Trae una foto de una fuente conocida para que el navegador de quien busca no se conecte con ella.
-const OK=h=>/^(?:upload\.wikimedia\.org|covers\.openlibrary\.org|coverartarchive\.org|archive\.org|[\w-]+(?:\.[\w-]+)*\.archive\.org)$/.test(h);
+const OK=h=>/^(?:(?:upload|thumb)\.wikimedia\.org|covers\.openlibrary\.org|coverartarchive\.org|archive\.org|[\w-]+(?:\.[\w-]+)*\.archive\.org)$/.test(h);
 const no=(s,why="")=>new Response(null,{status:s,headers:{"Cache-Control":"no-store",...(why?{"X-Why":why}:{})}});
 export async function onRequestGet({request}){
  if((request.headers.get("Sec-Fetch-Site")||"same-origin")!=="same-origin")return no(403);

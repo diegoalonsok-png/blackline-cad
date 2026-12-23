@@ -35,6 +35,12 @@ test("pronunciation guides leave the text, dates stay",()=>{
  assert.equal(tidy("Borges ( BOR-hess; Spanish: [ˈboɾxes] ; 24 August 1899 – 14 June 1986) was a writer."),"Borges (24 August 1899 – 14 June 1986) was a writer.");
  assert.equal(tidy("Paris (French: [paʁi]) is the capital."),"Paris is the capital.");
 });
+test("scaled photos come from either Wikimedia host and nothing else passes",async()=>{
+ const {onRequestGet}=await import("../functions/search/picture.js"),old=globalThis.fetch,seen=[];globalThis.fetch=async u=>{seen.push(u.hostname);return new Response("x",{headers:{"Content-Type":"image/jpeg"}})};
+ const go=u=>onRequestGet({request:new Request("https://blackline-cad.org/search/picture?u="+encodeURIComponent(u),{headers:{"Sec-Fetch-Site":"same-origin"}})});
+ try{assert.equal((await go("https://thumb.wikimedia.org/a.jpg")).status,200);assert.equal((await go("https://upload.wikimedia.org/a.jpg")).status,200);assert.equal((await go("https://evil.example/a.jpg")).status,400);assert.equal((await go("https://thumb.wikimedia.org.evil.example/a.jpg")).status,400)}finally{globalThis.fetch=old}
+ assert.deepEqual(seen,["thumb.wikimedia.org","upload.wikimedia.org"]);
+});
 test("site icons prefer the large raster one",()=>{
  const l=icons('<link rel="icon" href="/a.svg" type="image/svg+xml"><link rel="icon" sizes="32x32" href="/b.png"><link rel="apple-touch-icon" href="c.png">',new URL("https://x.org/"));
  assert.deepEqual(l.map(String),["https://x.org/c.png","https://x.org/b.png"]);

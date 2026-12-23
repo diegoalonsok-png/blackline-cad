@@ -110,7 +110,7 @@ async function encyclopediaSearch(q,language,signal,skip=false){
  const row=(x,entity)=>{const u=clean(x?.url),image=clean(x?.image),site=clean(x?.site);if(!u||!/^(?:es|en)\.wikipedia\.org$/.test(u.hostname)||!x.title)return [];
   return [{url:u.href,title:String(x.title).slice(0,300),content:String(x.content||"").slice(0,1200),source:"Wikipedia",kind:"web",entity,lang:x.lang,qid:x.qid,description:String(x.description||"").slice(0,180),site:site?.href||null,
    others:(Array.isArray(x.others)?x.others:[]).slice(0,4).map(o=>({title:String(o.title).slice(0,120),description:String(o.description||"").slice(0,100)})),
-   image:image?.hostname==="upload.wikimedia.org"&&image.protocol==="https:"?image.href:null}]};
+   image:/^(?:upload|thumb)\.wikimedia\.org$/.test(image?.hostname||"")&&image.protocol==="https:"?image.href:null}]};
  return [...(data.entity?row(data.entity,!asked):[]),...(data.related||[]).flatMap(x=>row(x,false))];
 }
 // Con el tema claro, un resultado que sólo comparte el nombre (un aceite Borges, un gimnasio Einstein) no compite con los que hablan de él.

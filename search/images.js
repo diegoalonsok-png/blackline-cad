@@ -25,7 +25,7 @@ function candidates(p,pages){
  const rows=new Map();
  for(const page of pages){
    const info=page?.imageinfo?.[0],meta=info?.extmetadata;
-   const image=trusted(info?.thumburl,"upload.wikimedia.org");
+   const image=(trusted(info?.thumburl,"thumb.wikimedia.org")||trusted(info?.thumburl,"upload.wikimedia.org"));
    const url=trusted(info?.descriptionurl,"commons.wikimedia.org");
    const license=plain(meta?.LicenseShortName?.value);
    if(!image||!url||!license||!/^image\/(jpeg|png|webp|gif|tiff|svg\+xml)$/.test(info?.mime))continue;
@@ -57,12 +57,12 @@ async function pages(ask,signal){
 async function beside({title,lang,terms,lead},signal){
  const all=await pages({title,lang,terms},signal),rows=new Map(),named=new Set(words(terms.join(" ")).map(canonical));
  for(const page of all){
-   const info=page?.imageinfo?.[0],meta=info?.extmetadata,image=trusted(info?.thumburl,"upload.wikimedia.org"),url=trusted(info?.descriptionurl,"commons.wikimedia.org"),license=plain(meta?.LicenseShortName?.value);
+   const info=page?.imageinfo?.[0],meta=info?.extmetadata,image=(trusted(info?.thumburl,"thumb.wikimedia.org")||trusted(info?.thumburl,"upload.wikimedia.org")),url=trusted(info?.descriptionurl,"commons.wikimedia.org"),license=plain(meta?.LicenseShortName?.value);
    if(!image||!url||!license||!/^image\/(jpeg|png|webp)$/.test(info.mime)||rows.has(url))continue;
    const name=plain(page.title).replace(/^[^:]+:/,"").replace(/\.[^.]+$/,"").replace(/_/g," ");
    const about=words(name+" "+plain(meta.ObjectName?.value)+" "+plain(meta.ImageDescription?.value)).map(canonical),hit=[...named].filter(k=>about.includes(k)).length/Math.max(1,named.size);
    if(!page.article&&hit<.6||/\b(watermark|meme|parody)\b/i.test(name))continue;
-   const file=image.split("/").at(-1).replace(/^\d+px-/,"");
+   const file=image.split("?")[0].split("/").at(-1).replace(/^\d+px-/,"");
    rows.set(url,{image,url,title:name,license,credit:plain(meta.Artist?.value||meta.Credit?.value),score:(lead&&decodeURIComponent(lead).includes(decodeURIComponent(file).slice(0,40))?4:0)+(page.article?1:0)+hit});
  }
  return [...rows.values()].sort((a,b)=>b.score-a.score).slice(0,24);
