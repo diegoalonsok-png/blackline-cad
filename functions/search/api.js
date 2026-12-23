@@ -1,4 +1,4 @@
-import {findSites} from "../../lib/web-search.mjs";
+import {findSites,inLanguage as ownLanguage} from "../../lib/web-search.mjs";
 const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store, private","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex"};
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
 const cats=new Set(["general","images","news","science","documents"]);
@@ -87,5 +87,6 @@ export async function onRequest({request,env,quantum=false}){
   ["Crossref",crossref],["Open Library",books],["Internet Archive",archive]
  ]);
  if(data.unavailable)return reply({error:"sources unavailable"},502);
- return rankedReply(env,q,data.results,data.scope,data.source,body,data.answer,true);
+ const own=ownLanguage(data.results,data.answer,body.lang==="es"?"es":"en");
+ return rankedReply(env,q,own.results,data.scope,data.source,body,own.answer,true);
 }

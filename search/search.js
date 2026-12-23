@@ -67,12 +67,27 @@ async function learnResult(r,ordered,b){
 }
 function scoreFeatures(r){return validVector(r.features)?r.features.reduce((s,x,i)=>s+x*modelWeights[i],0):1;}
 
-function setTheme(dark){document.documentElement.dataset.theme=dark?"dark":"light";document.body.style.removeProperty("background-color");$("color").value=dark?"#151515":"#ffffff"}
+// Fondo elegido con el pincel: un color o una imagen propia. Queda sólo en este navegador; con «Restablecer» se borra.
+const BACK="blackline-search-background",SHADES=["#151515","#0f2233","#17322b","#3a2230","#3d2c17","#ffffff","#f3eee3","#e4ecf5","#e6efe4","#f6e3de"];
+function saveBack(v){try{if(v)localStorage.setItem(BACK,JSON.stringify(v));else localStorage.removeItem(BACK);return true}catch{return false}}
+function setTheme(dark){document.documentElement.dataset.theme=dark?"dark":"light";for(const k of ["--bg","--card","--panel","--border","--muted","--fg"])document.documentElement.style.removeProperty(k);document.body.style.removeProperty("background-color");$("backdrop")?.remove();$("color").value=dark?"#151515":"#ffffff";for(const b of $("swatches").children)b.setAttribute("aria-pressed","false")}
+const light=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.slice(i,i+2),16)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+function setBackground(c){const dark=light(c)<.18;setTheme(dark);$("color").value=c;const r=document.documentElement.style,ink=dark?"#ffffff":"#101418";r.setProperty("--bg",c);r.setProperty("--fg",ink);r.setProperty("--card",`color-mix(in srgb,${c} 92%,${ink})`);r.setProperty("--panel",`color-mix(in srgb,${c} 94%,${ink})`);r.setProperty("--border",`color-mix(in srgb,${c} 74%,${ink})`);r.setProperty("--muted",`color-mix(in srgb,${c} 24%,${ink})`);document.body.style.backgroundColor=c;for(const b of $("swatches").children)b.setAttribute("aria-pressed",String(b.dataset.c===c))}
+// La política de la página no admite imágenes ajenas como fondo: la propia se dibuja en un lienzo, detrás de todo.
+function setPicture(p,bitmap){setBackground(p.c);const c=document.createElement("canvas");c.id="backdrop";c.setAttribute("aria-hidden","true");c.width=bitmap.width;c.height=bitmap.height;c.getContext("2d").drawImage(bitmap,0,0);document.body.prepend(c);for(const b of $("swatches").children)b.setAttribute("aria-pressed","false")}
+async function backPicture(f){const i=await createImageBitmap(f),k=Math.min(1,1920/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext("2d");x.drawImage(i,0,0,c.width,c.height);const src=c.toDataURL("image/jpeg",.8),m=document.createElement("canvas");m.width=m.height=16;m.getContext("2d").drawImage(c,0,0,16,16);const px=m.getContext("2d").getImageData(0,0,16,16).data;let t=[0,0,0];for(let n=0;n<px.length;n+=4)for(let j=0;j<3;j++)t[j]+=px[n+j]/256;const dark=light("#"+t.map(v=>Math.min(255,Math.round(v)).toString(16).padStart(2,"0")).join(""))<.3;const tone=t.map(v=>Math.round(dark?v*.28:255-(255-v)*.22));return {c:"#"+tone.map(v=>Math.min(255,v).toString(16).padStart(2,"0")).join(""),src,bitmap:c}}
 setTheme(true);
-$("theme").onclick=()=>setTheme(document.documentElement.dataset.theme!=="dark");
-$("paint").onclick=()=>{$("palette").hidden=!$("palette").hidden;$("paint").setAttribute("aria-expanded",String(!$("palette").hidden))};
-$("color").oninput=()=>{const c=$("color").value;const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));setTheme(.299*v[0]+.587*v[1]+.114*v[2]<128);$("color").value=c;document.body.style.backgroundColor=c};
-$("resetColor").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark");
+$("swatches").replaceChildren(...SHADES.map(c=>{const b=document.createElement("button");b.type="button";b.dataset.c=c;b.style.background=c;b.setAttribute("aria-label",c);b.setAttribute("aria-pressed","false");b.onclick=()=>{setBackground(c);saveBack({c})};return b}));
+$("theme").onclick=()=>{saveBack(null);setTheme(document.documentElement.dataset.theme!=="dark")};
+const openPalette=on=>{$("palette").hidden=!on;$("paint").setAttribute("aria-expanded",String(on))};
+$("paint").onclick=()=>openPalette($("palette").hidden);
+document.addEventListener("pointerdown",e=>{if(!$("palette").hidden&&!e.target.closest("#palette,#paint"))openPalette(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("palette").hidden){openPalette(false);$("paint").focus()}});
+$("color").oninput=()=>{setBackground($("color").value);saveBack({c:$("color").value})};
+$("pickPicture").onclick=()=>$("pictureFile").click();
+$("pictureFile").onchange=async()=>{const f=$("pictureFile").files[0];$("pictureFile").value="";if(!f)return;const note=$("pictureNote"),es=()=>document.documentElement.lang==="es";try{const {bitmap,...p}=await backPicture(f);setPicture(p,bitmap);note.textContent=saveBack(p)?es()?"Listo. La imagen queda en este navegador.":"Done. The image stays in this browser.":es()?"La imagen se ve hasta cerrar la página: no hay lugar para guardarla.":"The image shows until you close the page: there is no room to save it."}catch{note.textContent=es()?"No se pudo abrir esa imagen. Probá con JPG o PNG.":"That image could not be opened. Try a JPG or PNG."}};
+$("resetColor").onclick=()=>{saveBack(null);setTheme(true)};
+try{const v=JSON.parse(localStorage.getItem(BACK)||"null");if(v&&/^#[0-9a-f]{6}$/i.test(v.c)){if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v.src||"")){setBackground(v.c);const raw=atob(v.src.slice(23));createImageBitmap(new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:"image/jpeg"})).then(b=>setPicture(v,b)).catch(()=>{})}else setBackground(v.c)}}catch{}
 $("q").addEventListener("input",()=>$("correction").replaceChildren());
 $("learn").onchange=()=>{if(!$("learn").checked){resetLearning();rows=rows.map(({features,...r})=>r)}if(rows.length)render(lastResearch)};
 $("localOnly").onchange=()=>{erase();$("status").textContent=$("localOnly").checked?T("Índice local · sin transmisión de consultas"):T("Modo estándar");};
@@ -216,7 +231,7 @@ function clearResults(){
  if($("viewer").open)$("viewer").close();
  $("picture").replaceChildren();$("photos").replaceChildren();$("photos").hidden=true;
  $("followups").replaceChildren();
- for(const id of ["correction","results","research","catalogue","related","status"])$(id).replaceChildren();
+ for(const id of ["correction","results","overview","research","next","catalogue","related","status"])$(id).replaceChildren();
  for(const id of ["related","catalogue","cancel","retry"])$(id).hidden=true;
  document.body.classList.remove("has-results");
 }
@@ -558,9 +573,40 @@ $("cancel").onclick=()=>{
  showCounts();
 };
 $("retry").onclick=()=>{if($("q").value.trim())$("form").requestSubmit();else $("q").focus()};
+// Lo que se puede calcular se responde acá mismo, sin consultar la web.
+let webAnyway="";
+function showInstant(q,a){
+ startRun();submitted=q;$("cancel").hidden=true;$("status").textContent=tr("Answered on this device","Resuelto en este equipo");
+ const box=$("research"),v=el("p",a.value),row=el("div"),web=el("button",tr("Search the web too","Buscar también en la web"));v.className="instant-value";row.className="instant-actions";
+ if(a.copy){const c=el("button",tr("Copy","Copiar"));c.type="button";c.onclick=()=>navigator.clipboard?.writeText(a.copy).then(()=>{c.textContent=tr("Copied","Copiado")}).catch(()=>{});row.append(c)}
+ web.type="button";web.onclick=()=>{webAnyway=q;submitText(q)};row.append(web);const label=el("p",a.label);label.className="instant-label";box.append(label,v,row);showNext(q);
+}
+// Un solo paso siguiente dentro de Blackline, según lo que se buscó. Va después de la respuesta y se decide en este navegador.
+const NEXT=[
+ [/\b(?:convert|convertir|convertidor|pasar|unir|merge|comprimir|compress|dividir|split)\b.*\b(?:pdf|word|docx|xlsx?|excel|jpe?g|png|heic|dwg|dxf|svg|ifc|obj|stl)\b|\b(?:pdf|word|docx|xlsx?|excel|jpe?g|png|heic|dwg|dxf) (?:a|to|en|into) (?:pdf|word|docx|xlsx?|excel|jpe?g|png|dwg|dxf|svg)\b/,"/convert/?utm_source=blackline-search","Convert it now, free","Convertilo ahora, gratis","Blackline Convert does it in the browser: PDF, Word, Excel, images, DWG and DXF.","Blackline Convert lo hace en el navegador: PDF, Word, Excel, imágenes, DWG y DXF.","Open Convert","Abrir Convert"],
+ [/\b(?:mkv|avi|wmv|flv|subtitulos?|subtitles?|srt)\b|\b(?:reproductor|player)\b.*\b(?:video|peliculas?|movies?|films?)\b/,"/os/app/video/?utm_source=blackline-search","Play it here","Reproducilo acá","Blackline Video opens over twenty formats and lines up the subtitles by itself.","Blackline Video abre más de veinte formatos y acomoda solo los subtítulos.","Open the player","Abrir el reproductor"],
+ [/\b(?:sistema operativo|operating system|linux|chromebook)\b|\b(?:pc|compu|computadora|notebook|laptop|computer|mac|macbook)\b.*\b(?:viej[ao]s?|old|lent[ao]|slow|revivir|revive)\b|\b(?:viej[ao]s?|old|slow|revivir|revive)\b.*\b(?:pc|compu|computadora|notebook|laptop|computer|mac|macbook)\b/,"/os/?utm_source=blackline-search","A light system for that computer","Un sistema liviano para esa máquina","Blackline OS starts from a USB stick without touching the disk. Free.","Blackline OS arranca desde un pendrive sin tocar el disco. Gratis.","See Blackline OS","Ver Blackline OS"],
+ [/\b(?:superficies?|metros cuadrados|square (?:meters?|metres?|feet)|floor area|computo|schedule of areas)\b/,"/os/?utm_source=blackline-search#pro","Turn the rooms into a report","Convertí los locales en un informe","Areas adds up every room and makes a PDF with your studio’s name.","Superficies suma cada local y arma un PDF con el nombre de tu estudio.","See Areas","Ver Superficies"],
+ [/\b(?:casas?|houses?|viviendas?|departamentos?|apartments?|planos?|plantas? (?:de|arquitect)|floor ?plans?|dormitorios?|bedrooms?|cocinas?|kitchens?|banos?|bathrooms?|bim|ifc|revit|cad|dwg|dxf|arquitect\w*|architect\w*|villa|escaleras?|staircase|puertas?|doors?|ventanas?|windows?|muebles?|furniture)\b/,"/?mode=workspace&utm_source=blackline-search","Draw yours","Dibujá el tuyo","Open CAD2D3D in the browser, with plans and blocks ready to insert. BIM is free to try for 90 days.","Abrí CAD2D3D en el navegador, con plantas y bloques listos para insertar. El BIM se prueba gratis 90 días.","Start drawing","Empezar a dibujar"]];
+function showNext(q){const n=NEXT.find(x=>x[0].test(fold(q))),box=$("next");box.replaceChildren();if(!n)return;const t=(i)=>tr(n[i],n[i+1]),d=el("div");d.append(el("small",tr("From Blackline","De Blackline")),el("b",t(2)),el("span",t(4)));const a=el("a",t(6)+" →");a.href=n[1];box.append(d,a)}
+// Resumen con IA sobre los resultados ya visibles. Si no alcanza o no hay cupo, quedan los extractos citados.
+async function showOverview(q,ticket,signal){
+ const src=rows.filter(r=>!r.local&&(r.kind==="web"||!r.kind)&&r.content?.length>60).slice(0,5),box=$("overview");if(src.length<2)return;
+ const h=el("h2",tr("AI overview","Resumen con IA")),wait=el("p",tr("Reading the sources…","Leyendo las fuentes…"));wait.className="overview-wait";box.replaceChildren(h,wait);
+ let parts=[];
+ try{const res=await fetch("/search/overview",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal,body:JSON.stringify({q,lang,sources:src.map(({title,content})=>({title,content:content.slice(0,900)}))})});if(res.ok)parts=(await res.json()).parts||[]}catch{}
+ if(ticket!==epoch)return;if(!parts.length)return box.replaceChildren();
+ box.replaceChildren(h);const used=new Set();
+ for(const line of parts){const p=el("p");for(const s of line){p.append(String(s.text)+" ");for(const n of s.ids){const x=src[n-1];if(!x)continue;used.add(n);const a=link(x.url,String(n));a.className="cite";a.title=x.title;p.append(a," ")}}box.append(p)}
+ const list=el("div");list.className="overview-sources";for(const n of [...used].sort((a,b)=>a-b)){const x=src[n-1],a=link(x.url,""),b=el("b",x.title);a.append(el("small",n+" · "+new URL(x.url).hostname.replace(/^www\./,"")),b);list.append(a)}
+ box.append(list,el("small",tr("Written by AI from these sources. It can be wrong: open them to check.","Escrito por IA a partir de estas fuentes. Puede equivocarse: abrilas para comprobar.")));
+ $("research").querySelector(":scope>small:only-child")?.remove();
+}
 $("form").addEventListener("submit",async e=>{
  e.preventDefault();
  const q=continueTopic($("q").value.trim());if(!q&&!reference){clearResults();$("q").focus();return}
+ if(!reference&&["all","web"].includes(scope)&&q!==webAnyway){const quick=window.BlacklineInstant?.answer(q,lang);if(quick)return showInstant(q,quick)}
+ webAnyway="";
  const started=performance.now(),next=meaning?.analyze(q);
  // Reuse only the visible sources for an explicit same-topic follow-up.
  // No extra history. New evidence replaces older excerpts from the same URL.
@@ -645,7 +691,8 @@ $("form").addEventListener("submit",async e=>{
   if(ticket!==epoch)return;
   $("cancel").hidden=true;
   if(quantum&&!serverOK)throw Error("protected");
-  paint();
+  paint();if(!quantum)showNext(q);
+  if(!quantum&&!$("localOnly").checked&&["all","web"].includes(scope)&&(analysis?.question||q.trim().split(/\s+/).length>3)&&!analysis?.constraints.active&&!drawingSearch)showOverview(q,ticket,AbortSignal.timeout(20000));
   if(!quantum&&!analysis?.constraints.active&&!drawingSearch&&directOK&&!ctrl.signal.aborted&&rows.some(r=>!r.local)&&simpleSubject(q)){
    const featured=rows.find(r=>r.entity);
    try{
@@ -695,7 +742,7 @@ let speech=null,imageEpoch=0;
 
 $("mic").onclick=()=>{if(speech){speech.stop();return;}const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){$("inputStatus").textContent=tr("Voice recognition is unavailable in this browser.","Reconocimiento de voz no disponible en este navegador.");return;}if($("localOnly").checked){$("inputStatus").textContent=tr("Voice disabled in local-only mode: browser speech may use a remote service.","Voz desactivada en modo local: el navegador puede usar un servicio remoto.");return;}speech=new R();speech.lang=lang==="es"?"es-AR":"en-US";speech.onresult=e=>{$("q").value=e.results[0][0].transcript;};speech.onerror=()=>{$("inputStatus").textContent=tr("Microphone unavailable or permission denied.","Micrófono no disponible o permiso denegado.");};speech.onend=()=>{speech=null;$("mic").setAttribute("aria-pressed","false");};try{speech.start();$("mic").setAttribute("aria-pressed","true");}catch{speech=null;}};
 function removeReference(){
- imageEpoch++;reference=null;
+ imageEpoch++;reference=null;photo=null;
  $("reference").hidden=true;$("referencePreview").replaceChildren();
  $("inputStatus").textContent="";updateScopes();
 }
@@ -707,7 +754,7 @@ async function inspectImage(file){
  try{
    const result=await window.BlacklineReference.inspect(file);
    if(token!==imageEpoch)return;
-   reference=result;
+   reference=result;photo=file;$("lookPhoto").hidden=$("localOnly").checked;
    $("referencePreview").append(result.canvas);$("reference").hidden=false;
    $("inputStatus").textContent="";
    if(!["blocks","plans"].includes(scope))scope="images";
@@ -716,6 +763,18 @@ async function inspectImage(file){
    if(token===imageEpoch)$("inputStatus").textContent=window.BlacklineReference.message(error,lang==="es");
  }
 }
+let photo=null;
+// La foto sale del equipo sólo al tocar este botón, achicada y sin sus datos de cámara o ubicación.
+$("lookPhoto").onclick=async()=>{
+ if(!photo)return;const token=imageEpoch,b=$("lookPhoto"),say=t=>{$("inputStatus").textContent=t};b.disabled=true;say(tr("Looking at the photo…","Mirando la foto…"));
+ try{
+  const i=await createImageBitmap(photo),k=Math.min(1,896/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);i.close();
+  const res=await fetch("/search/look",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(25000),body:JSON.stringify({lang,image:c.toDataURL("image/jpeg",.82)})});
+  if(token!==imageEpoch)return;if(!res.ok)throw Error(res.status===429?"quota":"");const d=await res.json();if(token!==imageEpoch)return;
+  removeReference();scope="all";updateScopes();submitText(d.query);say(d.what||"");
+ }catch(e){if(token===imageEpoch)say(e.message==="quota"?tr("Today’s photo searches are used up. Describe it in words, or try tomorrow.","Se acabaron las búsquedas por foto de hoy. Describila con palabras o probá mañana."):tr("The photo could not be identified. Try a closer or clearer one.","No se pudo identificar la foto. Probá con una más cercana o nítida."))}
+ finally{b.disabled=false}
+};
 $("findByPhoto").onclick=()=>$("imageFile").click();
 $("removePhoto").onclick=()=>{removeReference();clearResults();$("q").focus()};
 $("form").addEventListener("dragover",e=>{if(e.dataTransfer?.types.includes("Files"))e.preventDefault()});
@@ -747,3 +806,6 @@ document.addEventListener("keydown",e=>{
    e.preventDefault();$("q").focus();$("q").select();
  }
 });
+
+// Una pregunta que llega desde el CAD viene después del «#», que el navegador no envía al servidor.
+{const m=/^#q=(.+)$/.exec(location.hash);if(m){let q="";try{q=decodeURIComponent(m[1]).slice(0,300)}catch{}history.replaceState(null,"",location.pathname+location.search);if(q){$("q").value=q;$("q").dispatchEvent(new Event("input",{bubbles:true}));addEventListener("load",()=>setTimeout(()=>$("form").requestSubmit(),50))}}}
