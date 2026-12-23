@@ -11,10 +11,32 @@ on:
         description: 'Publicar la versión de os/Cargo.toml como descarga'
         type: boolean
         default: false
+      sources:
+        description: 'Sólo adjuntar a la versión el código fuente del núcleo de Raspberry Pi (número de paquete)'
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
+  sources:
+    if: inputs.sources && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Adjuntar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ inputs.sources }}
+        run: |
+          v=$(grep -m1 '^version' os/Cargo.toml | cut -d'"' -f2)
+          sudo sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update -q
+          mkdir src && cd src && apt-get source --only-source --download-only "linux-raspi=$VER" && ls -lh
+          gh release upload "os-v$v" linux-raspi_* --clobber
   image:
+    if: ${{ !inputs.sources }}
     strategy:
       fail-fast: false
       matrix:
@@ -70,7 +92,7 @@ jobs:
             apt-get source --download-only "linux=$(ver ../os/out/x86_64/kernel-debs)" grub2
           else
             cp ../os/out/raspi/blackline-os-raspberry-pi.img.xz .
-            apt-get source --download-only "linux-raspi=$(ver ../os/out/raspi/kernel-debs)"
+            apt-get source --only-source --download-only "linux-raspi=$(ver ../os/out/raspi/kernel-debs)"
           fi
           ls -lh
       - uses: actions/upload-artifact@v4
