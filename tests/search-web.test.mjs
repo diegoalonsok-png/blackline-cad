@@ -138,3 +138,17 @@ test("la respuesta y los primeros resultados salen en el idioma de la pregunta",
  const r=inLanguage([{title:"",content:fr},{title:"Villa Savoye",content:""},{title:"",content:es}],[{text:fr},{text:es}],"es");
  assert.deepEqual(r.results.map(x=>x.content),[es,"",fr]);assert.deepEqual(r.answer,[{text:es}]);
 });
+
+import {check as checkOverview,onRequestPost as overview} from "../functions/search/overview.js";
+test("el resumen con IA sólo deja frases citadas y con números que están en la fuente",()=>{
+ const src=[{title:"Villa Savoye",content:"Designed by Le Corbusier, built between 1928 and 1931."},{title:"Poissy",content:"A town near Paris."}];
+ assert.deepEqual(checkOverview("**Le Corbusier** designed it [1]. It was built in 1950 [1]. It is near Paris [2]. Nothing cited here. Visit www.x.com now [1]. Out of range [7].",src),[[{text:"Le Corbusier designed it.",ids:[1]},{text:"It is near Paris.",ids:[2]}]]);
+ assert.deepEqual(checkOverview("NONE",src),[]);
+});
+test("el resumen con IA respeta el origen, el tope diario y no gasta sin contador",async()=>{
+ const post=(h={},b={})=>new Request("https://blackline-cad.org/search/overview",{method:"POST",headers:{"Content-Type":"application/json",Origin:"https://blackline-cad.org","Sec-Fetch-Site":"same-origin",...h},body:JSON.stringify({q:"who",lang:"en",sources:[1,2].map(n=>({title:"T"+n,content:"Le Corbusier designed the Villa Savoye near Paris, in France."})),...b})});
+ let ran=0,left=1;const AI={run:async()=>{ran++;return {response:"Le Corbusier designed it [1]."}}},db={prepare:sql=>({bind:()=>({first:async()=>/visitor/.test(sql)||left-->0?{attempts:1}:null})})};
+ assert.equal((await overview({request:post({Origin:"https://otro.org"}),env:{AI,CROQUIS_QUOTA:db}})).status,403);assert.equal((await overview({request:post(),env:{AI}})).status,503);assert.equal(ran,0);
+ const ok=await overview({request:post(),env:{AI,CROQUIS_QUOTA:db}});assert.equal(ok.status,200);assert.equal((await ok.json()).parts[0][0].ids[0],1);
+ assert.equal((await overview({request:post(),env:{AI,CROQUIS_QUOTA:db}})).status,429);assert.equal(ran,1);
+});

@@ -231,7 +231,7 @@ function clearResults(){
  if($("viewer").open)$("viewer").close();
  $("picture").replaceChildren();$("photos").replaceChildren();$("photos").hidden=true;
  $("followups").replaceChildren();
- for(const id of ["correction","results","research","catalogue","related","status"])$(id).replaceChildren();
+ for(const id of ["correction","results","overview","research","catalogue","related","status"])$(id).replaceChildren();
  for(const id of ["related","catalogue","cancel","retry"])$(id).hidden=true;
  document.body.classList.remove("has-results");
 }
@@ -573,9 +573,32 @@ $("cancel").onclick=()=>{
  showCounts();
 };
 $("retry").onclick=()=>{if($("q").value.trim())$("form").requestSubmit();else $("q").focus()};
+// Lo que se puede calcular se responde acá mismo, sin consultar la web.
+let webAnyway="";
+function showInstant(q,a){
+ startRun();submitted=q;$("cancel").hidden=true;$("status").textContent=tr("Answered on this device","Resuelto en este equipo");
+ const box=$("research"),v=el("p",a.value),row=el("div"),web=el("button",tr("Search the web too","Buscar también en la web"));v.className="instant-value";row.className="instant-actions";
+ if(a.copy){const c=el("button",tr("Copy","Copiar"));c.type="button";c.onclick=()=>navigator.clipboard?.writeText(a.copy).then(()=>{c.textContent=tr("Copied","Copiado")}).catch(()=>{});row.append(c)}
+ web.type="button";web.onclick=()=>{webAnyway=q;submitText(q)};row.append(web);const label=el("p",a.label);label.className="instant-label";box.append(label,v,row);
+}
+// Resumen con IA sobre los resultados ya visibles. Si no alcanza o no hay cupo, quedan los extractos citados.
+async function showOverview(q,ticket,signal){
+ const src=rows.filter(r=>!r.local&&(r.kind==="web"||!r.kind)&&r.content?.length>60).slice(0,5),box=$("overview");if(src.length<2)return;
+ const h=el("h2",tr("AI overview","Resumen con IA")),wait=el("p",tr("Reading the sources…","Leyendo las fuentes…"));wait.className="overview-wait";box.replaceChildren(h,wait);
+ let parts=[];
+ try{const res=await fetch("/search/overview",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal,body:JSON.stringify({q,lang,sources:src.map(({title,content})=>({title,content:content.slice(0,900)}))})});if(res.ok)parts=(await res.json()).parts||[]}catch{}
+ if(ticket!==epoch)return;if(!parts.length)return box.replaceChildren();
+ box.replaceChildren(h);const used=new Set();
+ for(const line of parts){const p=el("p");for(const s of line){p.append(String(s.text)+" ");for(const n of s.ids){const x=src[n-1];if(!x)continue;used.add(n);const a=link(x.url,String(n));a.className="cite";a.title=x.title;p.append(a," ")}}box.append(p)}
+ const list=el("div");list.className="overview-sources";for(const n of [...used].sort((a,b)=>a-b)){const x=src[n-1],a=link(x.url,""),b=el("b",x.title);a.append(el("small",n+" · "+new URL(x.url).hostname.replace(/^www\./,"")),b);list.append(a)}
+ box.append(list,el("small",tr("Written by AI from these sources. It can be wrong: open them to check.","Escrito por IA a partir de estas fuentes. Puede equivocarse: abrilas para comprobar.")));
+ $("research").querySelector(":scope>small:only-child")?.remove();
+}
 $("form").addEventListener("submit",async e=>{
  e.preventDefault();
  const q=continueTopic($("q").value.trim());if(!q&&!reference){clearResults();$("q").focus();return}
+ if(!reference&&["all","web"].includes(scope)&&q!==webAnyway){const quick=window.BlacklineInstant?.answer(q,lang);if(quick)return showInstant(q,quick)}
+ webAnyway="";
  const started=performance.now(),next=meaning?.analyze(q);
  // Reuse only the visible sources for an explicit same-topic follow-up.
  // No extra history. New evidence replaces older excerpts from the same URL.
@@ -661,6 +684,7 @@ $("form").addEventListener("submit",async e=>{
   $("cancel").hidden=true;
   if(quantum&&!serverOK)throw Error("protected");
   paint();
+  if(!quantum&&!$("localOnly").checked&&["all","web"].includes(scope)&&(analysis?.question||q.trim().split(/\s+/).length>3)&&!analysis?.constraints.active&&!drawingSearch)showOverview(q,ticket,AbortSignal.timeout(20000));
   if(!quantum&&!analysis?.constraints.active&&!drawingSearch&&directOK&&!ctrl.signal.aborted&&rows.some(r=>!r.local)&&simpleSubject(q)){
    const featured=rows.find(r=>r.entity);
    try{
