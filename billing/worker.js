@@ -226,6 +226,14 @@ async function ensureTeam(env){
 const ACTIVE_SUB="status IN ('active','trialing','past_due') AND current_period_end>?";
 
 /* ---------- Estado del usuario ---------- */
+/* Licencia de Blackline OS: BLOS1.<datos>.<firma>. Vale 35 días (cubre un período mensual más margen); en prueba, hasta que la prueba termina. */
+async function osLicense(pkcs8,st,t){
+ const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ const key=await crypto.subtle.importKey('pkcs8',Uint8Array.from(atob(pkcs8.trim()),c=>c.charCodeAt(0)),{name:'Ed25519'},false,['sign']);
+ let exp=t+35*86400;if(st.plan==='trial')exp=Math.min(exp,Math.floor(Date.parse(st.trialEndsAt)/1000));
+ const body='BLOS1.'+b64(enc.encode(JSON.stringify({plan:st.plan,email:st.email,exp})));
+ return body+'.'+b64(new Uint8Array(await crypto.subtle.sign({name:'Ed25519'},key,enc.encode(body))));
+}
 async function planFor(env,userId){
  const user=await env.DB.prepare('SELECT id,email,trial_ends_at FROM users WHERE id=?').bind(userId).first();
  if(!user)return null;
@@ -421,6 +429,14 @@ async function handle(req,env){
     return cors(env,req,json({...(await planFor(env,userId)||{plan:'free'}),...extra}));
    }
    if(!userId)return cors(env,req,json({error:'iniciá sesión'},401));
+   /* Blackline OS: comprobante firmado del plan vigente (Pro, Estudio o prueba) para usar sin conexión.
+      OS_LICENSE_KEY es un secreto del Worker: clave privada Ed25519 en PKCS#8 base64. Sin ella, la ruta no existe. */
+   if(path==='/api/os-license'&&req.method==='GET'){
+    if(!env.OS_LICENSE_KEY)return cors(env,req,json({error:'no disponible'},404));
+    const st=await planFor(env,userId);
+    if(!st||!['pro','studio','trial'].includes(st.plan))return cors(env,req,json({error:'requiere el plan Pro'},402));
+    return cors(env,req,json({license:await osLicense(env.OS_LICENSE_KEY,st,now())}));
+   }
    // Nunca dos suscripciones a la vez (por ejemplo, Stripe y Mercado Pago): evita el doble cobro.
    if((path==='/api/checkout'||path==='/api/mp-checkout')&&req.method==='POST'){
     const live=await env.DB.prepare(`SELECT id FROM subscriptions WHERE user_id=? AND ${ACTIVE_SUB} LIMIT 1`).bind(userId,now()).first();
