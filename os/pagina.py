@@ -40,7 +40,7 @@ def page(en):
 <script type="application/ld+json">{ld}</script>
 <script>(function(){{var p=new URLSearchParams(location.search),l=p.get('lang');if(l==='{t('en', 'es')}'){{p.delete('lang');var q=p.toString();location.replace('{t('/os/en/', '/os/')}'+(q?'?'+q:'')+location.hash)}}}})()</script>
 <style>
-{css}</style></head><body>
+{css}</style></head><body><!--email_off-->
 <header><a class="brand" href="{t('/os/', '/os/en/')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg>Blackline OS</a>
 <nav aria-label="Blackline"><a href="/">CAD2D3D BIM</a><a href="/plans/">Plans</a><a href="/blocks/">Blocks</a><a href="/convert/">Convert</a><a href="/search/">Search</a></nav><a id="lang" class="lang" href="{t('/os/en/', '/os/')}" hreflang="{t('en', 'es')}" lang="{t('en', 'es')}" aria-label="{t('English', 'Español')}">{t('EN', 'ES')}</a></header>
 <main>
@@ -71,20 +71,20 @@ def page(en):
 <section id="pro"><h2>{t('Gratis y Pro', 'Free and Pro')}</h2>
 <div class="wrap"><table class="plans"><tr><td></td><th scope="col">{t('Gratis', 'Free')}</th><th scope="col"><span class="pro">Pro</span></th></tr>{''.join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>' for a, b, c in plans)}<tr class="price"><th scope="row">{t('Precio, impuestos incluidos', 'Price, taxes included')}</th><td>0 €</td><td><b>{t('19,99 €', '€19.99')}</b><small>{t('una sola vez', 'one time')}</small></td></tr></table></div>
 <div id="buybox" hidden><div class="actions"><button class="cta on buy" id="buy" type="button">{t('Comprar Pro · 19,99 €', 'Buy Pro · €19.99')}</button></div><p class="muted" id="buymsg" role="status">{t('Cobra Stripe; no hace falta crear una cuenta.', 'Stripe handles the payment; no account needed.')}</p></div>
-<p class="muted" id="soon">{t('El servicio de cobro no responde en este momento. Probá de nuevo en unos minutos.', 'The payment service is not responding right now. Try again in a few minutes.')}</p>
+<p class="muted" id="soon" hidden>{t('El servicio de cobro no responde en este momento. Probá de nuevo en unos minutos, o escribinos y te mandamos el enlace de pago: contacto@blackline-cad.org.', 'The payment service is not responding right now. Try again in a few minutes, or write to us for a payment link: contacto@blackline-cad.org.')}</p>
 <h3>{t('Qué incluye la licencia', 'What the licence covers')}</h3><ul>{li(t('Uso personal y comercial por una persona o un estudio, en todos sus equipos.', 'Personal and commercial use by one person or one practice, on all their devices.'), t('Pago único, sin renovación ni vencimiento, con las versiones que se publiquen después.', 'One-time payment, with no renewal or expiry, including versions published later.'), t('Se activa sin internet, con un archivo que recibís en pantalla y por correo.', 'It activates offline, with a file you get on screen and by email.'), t('No permite revender el sistema ni ceder la licencia a terceros.', 'It does not allow reselling the system or passing the licence on to others.'), t('Condiciones y desistimiento: <a href="/legal">Legal</a>. Ayuda: <a href="mailto:contacto@blackline-cad.org">contacto@blackline-cad.org</a>.', 'Terms and withdrawal: <a href="/legal">Legal</a>. Help: <a href="mailto:contacto@blackline-cad.org">contacto@blackline-cad.org</a>.'))}</ul></section>
 <section id="novedades"><h2>{t('Novedades', 'What’s new')}</h2><h3>0.2 · {t('23 de diciembre de 2026', '23 December 2026')}</h3><ul>{li(t('El pendrive guarda los archivos sin preparar nada.', 'The USB stick keeps your files with nothing to prepare.'), t('Copia de seguridad y reposición, con aviso de archivos sin copia.', 'Backup and restore, with a notice for files that have no copy.'), t('Actualización del sistema instalado sin tocar los datos.', 'Updating an installed system without touching the data.'), t('Puesta en hora y aviso cuando el reloj no es creíble.', 'Setting the time, and a warning when the clock is not credible.'), t('Contraste alto para trabajar al sol.', 'High contrast for working in sunlight.'), t('Prueba de las funciones Pro sin licencia.', 'Pro features can be tried without a licence.'))}</ul><h3>0.1 · {t('22 de diciembre de 2026', '22 December 2026')}</h3><ul>{li(t('Primera versión: PC, ARM64, Raspberry Pi y navegador; notas, archivos, unidades, superficies e instrumentos.', 'First version: PC, ARM64, Raspberry Pi and browser; notes, files, units, areas and instruments.'))}</ul><p class="muted after">{t('Blackline OS es un proyecto del arquitecto Diego A. Kurilo (Buenos Aires), autor del ecosistema Blackline CAD.', 'Blackline OS is a project by the architect Diego A. Kurilo (Buenos Aires), author of the Blackline CAD ecosystem.')}</p></section>
 </main>
 <footer><a href="/">CAD2D3D BIM</a><a href="/portal/">Portal</a><a href="/plans/">Blackline Plans</a><a href="/blocks/">Blackline Blocks</a><a href="/convert/">Blackline Convert</a><a href="/search/">Blackline Search</a><a href="/legal">Legal</a><span>© 2026 Blackline CAD</span></footer>
 <script>
 // El botón aparece sólo si el servicio de cobro responde.
-(function(){{var T={msgs},api='https://api.blackline-cad.org',box=document.getElementById('buybox'),buy=document.getElementById('buy'),msg=document.getElementById('buymsg'),soon=document.getElementById('soon');soon.hidden=true;
+(function(){{var T={msgs},api='https://api.blackline-cad.org',box=document.getElementById('buybox'),buy=document.getElementById('buy'),msg=document.getElementById('buymsg'),soon=document.getElementById('soon');
 fetch(api+'/api/os-key').then(function(r){{if(!r.ok)throw 0;box.hidden=false;if(location.hash==='#pro')document.getElementById('pro').scrollIntoView()}}).catch(function(){{soon.hidden=false}});
 if(new URLSearchParams(location.search).get('pago')==='cancelado')msg.textContent=T.cancel;
 buy.onclick=function(){{buy.disabled=true;msg.textContent=T.open;
 fetch(api+'/api/os-checkout',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{lang:T.lang}})}}).then(function(r){{return r.json()}}).then(function(j){{if(!/^https:\\/\\/([a-z0-9-]+\\.)*stripe\\.com\\//.test(j.url||''))throw 0;location.assign(j.url)}}).catch(function(){{buy.disabled=false;msg.textContent=T.fail}})}};
 addEventListener('pageshow',function(e){{if(e.persisted)buy.disabled=false}})}})();
-</script></body></html>
+</script><!--/email_off--></body></html>
 '''
 os.makedirs(f'{here}/en', exist_ok=True)
 for en, f in ((False, 'index.html'), (True, 'en/index.html')): open(f'{here}/{f}', 'w').write(page(en))
