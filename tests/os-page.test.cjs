@@ -17,3 +17,10 @@ test('el editor de video publicado es el de os/web y lleva versión en cada prog
   const js = at('app', 'video', 'video.js'); for (const f of ['convertir.js', 'aac.min.mjs', 'ver.js']) assert.ok(js.includes(`${f}?v=${v}'`), f);
   assert.equal(js.replaceAll(`?v=${v}`, ''), at('web', 'video', 'video.js')); assert.equal(at('app', 'video', 'convertir.js'), at('web', 'video', 'convertir.js'));
 });
+
+test('Blackline 8: los archivos para máquinas de 8 bits tienen la forma que cada una espera', () => {
+  const fs = require('node:fs'), path = require('node:path'), at = f => fs.readFileSync(path.join(__dirname, '..', 'os', 'retro', 'bin', 'blackline-8-' + f));
+  const prg = at('c64.prg'), rom = at('msx.rom'), tap = at('spectrum.tap'); assert.equal(prg.readUInt16LE(0), 0x0801); assert.ok(prg.length < 0x8c00 - 0x0801); assert.equal(at('c64.d64').length, 174848);
+  assert.equal(rom.length, 32768); assert.equal(rom.toString('latin1', 0, 2), 'AB'); let n = 0;
+  for (let i = 0; i < tap.length; n++) { const l = tap.readUInt16LE(i), b = tap.subarray(i + 2, i + 2 + l); assert.equal(b.length, l); assert.equal(b.reduce((a, c) => a ^ c, 0), 0); i += 2 + l; } assert.equal(n, 6);
+});
