@@ -1,21 +1,21 @@
 {
- "version": "0.3.1",
+ "version": "0.4.0",
  "files": {
   "blackline-os-aarch64.iso": {
-   "size": 74530816,
-   "sha256": "d95b9a72495f1ba49754f4011782c933e5ccee5c42b1c63fd560612b42a46c21"
+   "size": 74561536,
+   "sha256": "39530a4521f29f27313bba2cb7c5a083402584685b85cd6c50300d15160b7605"
   },
   "blackline-os-portatil.html": {
-   "size": 1978185,
-   "sha256": "ef752689b8b56243b3957ba1556143227412c8941b10c3c2cc84ed4105c3a8b9"
+   "size": 2054582,
+   "sha256": "6ca7f7d2a504a2229f1fcac10eede59a6e0f70e4c9963dcec43d65a48a97d6ec"
   },
   "blackline-os-raspberry-pi.img.xz": {
-   "size": 18722584,
-   "sha256": "c228cf90f51213656a57623cacbf8487c36c19b3ae7df203605a1cb20c511117"
+   "size": 18749256,
+   "sha256": "771d81b4638e1be7effde88752ac6696a69141924b91895787ed24d8e2887187"
   },
   "blackline-os-x86_64.iso": {
-   "size": 33906688,
-   "sha256": "b6a6e82e06c93f4b6ecc0627e99b98450ebb521aa623c358004ce95a2cd44bbd"
+   "size": 33935360,
+   "sha256": "af0f844e469a9b7be1d18506ddcb463e00323a7dc54bb9ba10e5e1d9ff6f00f4"
   }
  }
 }
