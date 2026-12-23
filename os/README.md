@@ -17,6 +17,7 @@ Sistema operativo del ecosistema Blackline: núcleo Linux y todo lo demás escri
 os/build.sh x86_64        # ISO para PC en os/out/x86_64/
 os/build.sh aarch64       # ISO para ARM64 con UEFI
 os/build.sh raspi         # imagen de tarjeta para Raspberry Pi
+os/build.sh i686          # PC de 32 bits (núcleo de Debian 12)
 os/build-web.sh           # versión en línea (os/app/) y portátil (os/out/blackline-os-portatil.html)
 os/test-boot.py x86_64    # arranca la imagen en QEMU, la usa y comprueba el resultado
 ```

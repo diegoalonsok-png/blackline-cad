@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arranca la imagen en QEMU, la maneja como una persona y comprueba el resultado. Uso: test-boot.py [x86_64|aarch64|raspi] [carpeta de capturas]"""
+"""Arranca la imagen en QEMU, la maneja como una persona y comprueba el resultado. Uso: test-boot.py [x86_64|i686|aarch64|raspi] [carpeta de capturas]"""
 import atexit, json, os, re, socket, subprocess, sys, time
 arch = sys.argv[1] if len(sys.argv) > 1 else os.uname().machine
 shots = sys.argv[2] if len(sys.argv) > 2 else 'out/capturas'
@@ -11,7 +11,7 @@ class VM:
         for f in (self.log, self.sock):
             if os.path.exists(f): os.unlink(f)
         con = 'ttyAMA0' if arch == 'aarch64' else 'ttyS0'
-        base = ['qemu-system-aarch64', '-M', 'virt', '-cpu', 'max'] if arch == 'aarch64' else ['qemu-system-x86_64', '-M', 'q35']
+        base = ['qemu-system-aarch64', '-M', 'virt', '-cpu', 'max'] if arch == 'aarch64' else [os.environ.get('QEMU_VIEJO', 'qemu-system-i386'), '-M', 'pc', '-cpu', os.environ.get('CPU_VIEJA', 'pentium2')] if arch == 'i686' else ['qemu-system-x86_64', '-M', 'q35']
         if os.access('/dev/kvm', os.W_OK) and arch == os.uname().machine: base += ['-enable-kvm', '-cpu', 'host']
         boot = ['-cdrom', f'{out}/blackline-os-{arch}.iso'] if iso else ['-kernel', f'{out}/vmlinuz', '-initrd', f'{out}/initramfs.zst', '-append', f'console={con} loglevel=6 panic=5 {append}']
         if iso == 'disco': boot = []
@@ -20,7 +20,7 @@ class VM:
         if arch == 'raspi':
             base = ['qemu-system-aarch64', '-M', 'raspi3b']; gpu = []; inp = ['-device', 'usb-kbd', '-device', 'usb-mouse']; nic = None
             boot = ['-kernel', f'{out}/vmlinuz', '-initrd', f'{out}/initramfs.zst', '-dtb', f'{out}/boot/bcm2710-rpi-3-b.dtb', '-append', f'console=ttyAMA1,115200 console=ttyAMA0,115200 loglevel=6 {append}']
-        self.p = subprocess.Popen(base + ['-m', '1024' if arch == 'raspi' else '512', '-smp', '4' if arch == 'raspi' else '2', '-display', 'none', '-serial', f'file:{self.log}', '-qmp', f'unix:{self.sock},server,nowait', *([] if nic is None else ['-nic', 'user,model=virtio-net-pci'] if nic else ['-nic', 'none']), '-no-reboot'] + boot + gpu + inp + list(extra))
+        self.p = subprocess.Popen(base + ['-m', '1024' if arch == 'raspi' else '256' if arch == 'i686' else '512', '-smp', '4' if arch == 'raspi' else '1' if arch == 'i686' else '2', '-display', 'none', '-serial', f'file:{self.log}', '-qmp', f'unix:{self.sock},server,nowait', *([] if nic is None else ['-nic', 'user,model=virtio-net-pci'] if nic else ['-nic', 'none']), '-no-reboot'] + boot + gpu + inp + list(extra))
         atexit.register(self.p.kill)
         for _ in range(100):
             try: self.s = socket.socket(socket.AF_UNIX); self.s.connect(self.sock); break
@@ -41,7 +41,7 @@ class VM:
         raise SystemExit(f'FALLA: no apareció «{pat}»\n' + self.text()[-3000:])
     def keys(self, s):
         names = {' ': 'spc', '\n': 'ret', ',': 'comma', '.': 'dot'}
-        for ch in s: self.q('send-key', keys=[{'type': 'qcode', 'data': names.get(ch, ch)}], **{'hold-time': 120 if arch == 'raspi' else 30}); time.sleep(.3 if arch == 'raspi' else .09)
+        for ch in s: self.q('send-key', keys=[{'type': 'qcode', 'data': names.get(ch, ch)}], **{'hold-time': 120 if arch == 'raspi' else 30}); time.sleep(.3 if arch == 'raspi' else .45 if arch == 'i686' else .09)
         time.sleep(.6)
     def key(self, k): self.q('send-key', keys=[{'type': 'qcode', 'data': k}]); time.sleep(.6)
     def tap(self, x, y):
@@ -120,6 +120,16 @@ def pro(token):
     cat = lambda f: subprocess.run(['debugfs', '-R', f'cat {f}', disk], capture_output=True).stdout
     assert cat('/licencia.txt').decode() == token; assert cat('/modulos-datos/superficies/superficies.pdf').startswith(b'%PDF-1.4'); ls = subprocess.run(['debugfs', '-R', 'ls -p /modulos-datos/instrumentos', disk], capture_output=True, text=True).stdout
     csv = cat('/modulos-datos/instrumentos/' + re.search(r'registro-[\d-]+\.csv', ls)[0]).decode(); assert csv.startswith('fecha_utc;dato;alarma') and csv.rstrip().endswith('Z;"TEMP;25.40;HUM;54.0";1'), csv[-300:]; print('Pro: licencia desde pendrive, alarma registrada e informe PDF')
+def viejo():
+    """PC de 32 bits con BIOS, Pentium II y 256 MB: arranca del CD y de un pendrive USB 1.1, guarda, y los módulos corren aislados."""
+    disk = f'{out}/ide.img'; open(disk, 'wb').truncate(0); os.truncate(disk, 128 << 20); subprocess.run(['mkfs.ext4', '-qF', '-L', 'BLOSDATA', disk], check=True); cat = lambda f: subprocess.run(['debugfs', '-R', f'cat {f}', disk], capture_output=True).stdout
+    v = usual('viejo-cd', ['-drive', f'file={disk},if=ide,format=raw', '-boot', 'd'], True, 'viejo-1'); v.keys('nota\n'); time.sleep(2); v.keys('desde un equipo viejo'); v.key('esc'); v.key('esc'); v.keys('sistema\n'); time.sleep(4); v.shot('viejo-2'); v.key('esc'); v.key('esc')
+    v.keys('superficies\n'); time.sleep(4); v.keys('cocina 3 x 2,40\n'); time.sleep(2); v.shot('viejo-3'); v.key('esc'); v.keys('apagar\n'); v.end(90)
+    assert cat('"/notas/Nota 1.txt"') == b'desde un equipo viejo', subprocess.run(['debugfs', '-R', 'ls -p /notas', disk], capture_output=True, text=True).stdout; ls = subprocess.run(['debugfs', '-R', 'ls -p /modulos-datos/superficies', disk], capture_output=True, text=True).stdout; assert 'locales.txt' in ls, ls
+    pen = f'{out}/pendrive.img'; subprocess.run(['cp', f'{out}/blackline-os-i686.iso', pen], check=True); os.truncate(pen, 1 << 30); d = ['-usb', '-drive', f'file={pen},if=none,id=p,format=raw', '-device', 'usb-storage,drive=p,bootindex=0']
+    v = usual('viejo-usb', d, 'disco', 'viejo-4'); v.keys('nota\n'); time.sleep(2); v.keys('en el pendrive'); v.key('esc'); v.keys('apagar\n'); v.end(90)
+    t = json.loads(subprocess.run(['sfdisk', '-J', pen], capture_output=True, text=True, check=True).stdout)['partitiontable']['partitions']; new = [p for p in t if p.get('name') == 'Datos Blackline']; assert len(new) == 1, t
+    assert mt('mtype', '-i', f"{pen}@@{new[0]['start'] * 512}", '::/notas/Nota 1.txt').stdout == b'en el pendrive'; print('PC de 32 bits: arranca del CD y del pendrive, guarda y corre los módulos')
 def raspi():
     """Raspberry Pi 3 emulada: crea la partición de datos en la tarjeta, guarda una nota y la conserva al volver a encender."""
     card = f'{out}/tarjeta.img'; subprocess.run(['cp', f'{out}/blackline-os-raspberry-pi.img', card], check=True); os.truncate(card, 2 << 30); d = ['-drive', f'file={card},if=sd,format=raw']; data = f'{card}@@{524288 * 512}'
@@ -132,6 +142,7 @@ def raspi():
     got = mt('mtype', '-i', data, '::/notas/Nota 1.txt'); assert got.stdout == b'desde la placa', (got, mt('mdir', '-/', '-i', data, '::/').stdout.decode(errors='replace')); v = VM('raspi2', (0, 0), d, append='blos.grow'); v.wait(r'datos en /dev/mmcblk\dp2 \(vfat\)', 300); v.wait(r'pantalla \d+x\d+', 120); assert 'creada' not in v.text(); v.q('quit'); print('Raspberry Pi 3: arranca, crea sus datos una sola vez y los conserva')
 if __name__ == '__main__' and os.environ.get('BLOS_TEST_LICENSE'): pro(os.environ['BLOS_TEST_LICENSE']); print('OK')
 elif __name__ == '__main__' and arch == 'raspi': raspi(); print('OK')
+elif __name__ == '__main__' and arch == 'i686': viejo(); print('OK')
 elif __name__ == '__main__':
     disk = f'{out}/datos.img'; subprocess.run(['truncate', '-s', '64M', disk], check=True); subprocess.run(['rm', '-rf', f'{out}/semilla'], check=True); s = f'{out}/semilla'; os.makedirs(f'{s}/modulos/sonda'); os.makedirs(f'{s}/notas'); open(f'{s}/notas/secreto.txt', 'w').write('x')
     subprocess.run(['install', '-m755', f'{here}/target/{arch}-unknown-linux-gnu/release/sonda', f'{s}/modulos/sonda/sonda'], check=True); open(f'{s}/modulos/sonda/module.json', 'w').write('{"id":"sonda","name":{"es":"Sonda"},"summary":{"es":"Prueba"},"version":"1","exec":"sonda","plan":"free","permissions":["data"]}')

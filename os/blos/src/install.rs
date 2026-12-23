@@ -56,7 +56,7 @@ pub fn iso_file(f: &mut (impl Read + Seek), path: &str) -> Option<Vec<u8>> {
 }
 /// Los tres archivos del sistema, leídos del medio de arranque.
 fn system_files() -> io::Result<Vec<(Vec<u8>, &'static str)>> { let src = source().ok_or_else(|| io::Error::other("no se encuentra el medio de arranque"))?; let mut f = File::open(format!("/dev/{src}"))?;
-    let from = [("blackline/boot.efi", if cfg!(target_arch = "aarch64") { "EFI/BOOT/BOOTAA64.EFI" } else { "EFI/BOOT/BOOTX64.EFI" }), ("boot/vmlinuz", "blackline/vmlinuz"), ("boot/initramfs.zst", "blackline/initramfs.zst")]; from.iter().map(|(a, b)| Ok((iso_file(&mut f, a).ok_or_else(|| io::Error::other(format!("no se pudo leer {a}")))?, *b))).collect()
+    let from = [("blackline/boot.efi", if cfg!(target_arch = "aarch64") { "EFI/BOOT/BOOTAA64.EFI" } else if cfg!(target_arch = "x86") { "EFI/BOOT/BOOTIA32.EFI" } else { "EFI/BOOT/BOOTX64.EFI" }), ("boot/vmlinuz", "blackline/vmlinuz"), ("boot/initramfs.zst", "blackline/initramfs.zst")]; from.iter().map(|(a, b)| Ok((iso_file(&mut f, a).ok_or_else(|| io::Error::other(format!("no se pudo leer {a}")))?, *b))).collect()
 }
 fn install(d: &str, step: &AtomicU32) -> io::Result<()> {
     let bad = |s: &str| io::Error::other(s.to_string());
