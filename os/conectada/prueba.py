@@ -80,7 +80,9 @@ time.sleep(5); muestra(v.foto('conectada')); assert 'Campo Norte' in v.sh('ls /d
 print('bluetooth:', v.sh('(apt-get update && apt-get install -y --no-install-recommends bluez-test-tools) >/tmp/apt 2>&1; tail -1 /tmp/apt; modprobe hci_vhci; which btvirt', 200)[0]); v.sh('btvirt -l2 >/dev/null 2>&1 & sleep 3'); print(v.sh('bluetoothctl list')[0]); v.sh("curl -s -H 'X-Blackline: equipo' -H 'Content-Type: application/json' -d '{\"hacer\": \"bt\", \"valor\": true}' http://127.0.0.1:8181/_equipo/orden")
 print('panel bluetooth:', v.hasta(API + 'estado', r'"bluetooth": \{')[-260:])
 print('zona:', v.sh('timedatectl show -p Timezone; cat /datos/zona; true')[0])
-print('fallas de servicios:', v.sh('systemctl --failed --no-legend --no-pager')[0] or 'ninguna'); v.sh('echo prueba > /datos/marca')
+# Reparación: se mata el servidor de red y el cuidador lo levanta.
+v.hasta('systemctl is-active blackline-cuidado', '^active'); v.sh('systemctl kill -s KILL NetworkManager; systemctl stop NetworkManager'); print('reparación:', v.hasta('systemctl is-active NetworkManager', '^active', 90)); v.hasta('cat /run/blackline-cuidado', 'sin', 300); print('controladores:', v.sh('cat /run/blackline-cuidado; journalctl -b -u blackline-cuidado -o cat --no-pager | tail -12')[0])
+v.sh('nmcli -w 30 con up AP; sleep 3'); print('fallas de servicios:', v.sh('systemctl --failed --no-legend --no-pager')[0] or 'ninguna'); v.sh('echo prueba > /datos/marca')
 print('controlador Broadcom:', v.sh('modinfo -F version wl')[0]); assert v.sh('modinfo -F alias wl')[1] == 0
 manda = lambda d: v.sh(f"curl -s -H 'X-Blackline: equipo' -H 'Content-Type: application/json' -d '{json.dumps(d)}' http://127.0.0.1:8181/_equipo/orden")[0]
 ds = json.loads(re.search(r'\{.*\}', v.hasta(API + 'discos', 'DISCO-PRUEBA'))[0])['discos']; print('discos:', ds); assert len(ds) == 1 and ds[0]['tiene'] == 'Linux'; d = ds[0]['id']

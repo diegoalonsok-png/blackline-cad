@@ -23,6 +23,12 @@ def bt():
     listo, par = {p[1] for p in lista('Connected')}, {p[1] for p in lista('Paired')}
     v = [{'id': p[1], 'nombre': p[2][:60], 'conectado': p[1] in listo, 'guardado': p[1] in par} for p in lista() if len(p) == 3 and MAC.match(p[1]) and p[2].replace('-', ':') != p[1]]
     return {'prendido': 'Powered: yes' in s, 'equipos': sorted(v, key=lambda d: (not d['conectado'], not d['guardado'], d['nombre']))[:30]}
+def brillo():
+    p = corre('brightnessctl', '-c', 'backlight', '-m', t=5)[1].strip().split('\n')[0].split(',')
+    return int(p[3].rstrip('%')) if len(p) > 3 and p[3].rstrip('%').isdigit() else None
+def cuidado():
+    try: return json.load(open('/run/blackline-cuidado'))
+    except (OSError, ValueError): return {'sin': []}
 def estado():
     disp = [l for l in lineas('-f', 'DEVICE,TYPE,STATE,CONNECTION', 'device') if len(l) == 4]
     tipo = lambda t: 'cable' if t == 'ethernet' else 'celular' if t in ('gsm', 'bt') else t
@@ -30,7 +36,7 @@ def estado():
     return {'internet': corre('nmcli', '-t', 'networking', 'connectivity')[1].strip() or 'none',
             'redes': [{'tipo': tipo(t), 'nombre': c} for _, t, s, c in disp if s == 'connected' and t in ('ethernet', 'wifi', 'gsm', 'bt')],
             'wifi': corre('nmcli', '-t', 'radio', 'wifi')[1].strip() == 'enabled' if any(l[1] == 'wifi' for l in disp) else None, 'modem': any(l[1] == 'gsm' for l in disp),
-            'pendrive': corre('findmnt', '-no', 'FSTYPE', '/run/live/medium')[1].strip() == 'iso9660', 'volumen': {'nivel': round(float(vol[1]) * 100), 'mudo': bool(vol[2])} if vol else None, 'bluetooth': bt(),
+            'brillo': brillo(), 'cuidado': cuidado(), 'pendrive': corre('findmnt', '-no', 'FSTYPE', '/run/live/medium')[1].strip() == 'iso9660', 'volumen': {'nivel': round(float(vol[1]) * 100), 'mudo': bool(vol[2])} if vol else None, 'bluetooth': bt(),
             'zona': os.path.realpath('/etc/localtime').partition('zoneinfo/')[2], 'datos': open('/run/blackline-datos').read().strip() if os.path.exists('/run/blackline-datos') else ''}
 def wifi():
     v = {}
@@ -91,6 +97,7 @@ def orden(q):
             corre('bluetoothctl', 'trust', txt, t=8)
         return corre('bluetoothctl', '--timeout', '15', 'connect', txt, t=20)
     if h == 'volumen': return sesion('wpctl', 'set-volume', '@DEFAULT_AUDIO_SINK@', f'{max(0, min(100, int(x)))}%')
+    if h == 'brillo': return corre('brightnessctl', '-q', '-c', 'backlight', 'set', f'{max(3, min(100, int(x)))}%')
     if h == 'zona': return pone_zona(txt)
     if h == 'mudo': return sesion('wpctl', 'set-mute', '@DEFAULT_AUDIO_SINK@', '1' if x else '0')
     if h == 'instalar': # pide la palabra escrita además del disco: un clic perdido no borra nada

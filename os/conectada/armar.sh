@@ -8,6 +8,7 @@ mkdir -p "$O/iso/live" "$O/iso/boot/grub"
 P=(linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv udev dbus dbus-user-session polkitd sudo kmod procps
   network-manager wpasupplicant dnsmasq-base modemmanager usb-modeswitch iw rfkill wireless-regdb bluez
   pipewire pipewire-pulse pipewire-alsa wireplumber libspa-0.2-bluetooth alsa-ucm-conf
+  upower brightnessctl thermald pciutils usbutils mesa-va-drivers intel-media-va-driver v4l-utils
   labwc chromium python3 fonts-noto-core fonts-noto-color-emoji xwayland libgl1-mesa-dri
   shim-signed grub-efi-amd64-signed grub-efi-amd64-bin grub-pc-bin grub2-common efibootmgr parted gdisk fdisk e2fsprogs dosfstools ca-certificates curl tzdata systemd-timesyncd
   firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211 firmware-mediatek firmware-libertas firmware-misc-nonfree firmware-sof-signed firmware-amd-graphics firmware-intel-graphics intel-microcode amd64-microcode)
@@ -19,6 +20,7 @@ apt12 update; (cd "$A/llaves" && apt12 download debian-archive-keyring && dpkg-d
 mmdebstrap --variant=minbase --architectures=amd64 --components='main non-free-firmware' --include="$(IFS=,; echo "${P[*]}")" \
   --aptopt='Apt::Install-Recommends "false"' --dpkgopt='path-exclude=/usr/share/man/*' --dpkgopt='path-exclude=/usr/share/doc/*' --dpkgopt='path-include=/usr/share/doc/*/copyright' \
   trixie "$R" "deb [signed-by=$K] http://deb.debian.org/debian trixie main non-free-firmware" "deb [signed-by=$K] http://security.debian.org/debian-security trixie-security main non-free-firmware"
+printf 'deb http://deb.debian.org/debian trixie main non-free-firmware\ndeb http://security.debian.org/debian-security trixie-security main non-free-firmware\n' > "$R/etc/apt/sources.list"
 # Controlador de Broadcom para placas que el núcleo no maneja (BCM4360 y otras): se compila aparte, contra el mismo núcleo.
 N=$(ls "$R/lib/modules"); W=$O/broadcom
 mmdebstrap --variant=minbase --architectures=amd64 --components='main non-free non-free-firmware' --include="linux-headers-$N,broadcom-sta-dkms" trixie "$W" "deb [signed-by=$K] http://deb.debian.org/debian trixie main non-free non-free-firmware" "deb [signed-by=$K] http://security.debian.org/debian-security trixie-security main"
@@ -27,7 +29,7 @@ mkdir -p "$R/lib/modules/$N/updates" "$R/usr/share/doc/broadcom-sta"; cp "$M" "$
 cp -r raiz/. "$R/"; chmod 755 "$R"/usr/lib/blackline/*; mkdir -p "$R/usr/share/blackline"; cp -r ../app/. "$R/usr/share/blackline/"; sed -i 's#</body>#<script src="equipo.js"></script></body>#' "$R/usr/share/blackline/index.html"; grep -q equipo.js "$R/usr/share/blackline/index.html"; echo "$V" > "$R/usr/share/blackline/VERSION"
 chroot "$R" sh -ec '
   useradd -m -s /bin/sh -G audio,video,input,render,netdev,bluetooth blackline; passwd -l root >/dev/null; echo blackline > /etc/hostname; echo "127.0.0.1 localhost blackline" > /etc/hosts
-  systemctl enable blackline-placas blackline-datos blackline-equipo blackline-sesion NetworkManager bluetooth ModemManager systemd-timesyncd; systemctl disable getty@tty1 || true; systemctl set-default multi-user.target
+  systemctl enable blackline-firmware blackline-cuidado blackline-placas blackline-datos blackline-equipo blackline-sesion NetworkManager bluetooth ModemManager systemd-timesyncd; systemctl disable getty@tty1 || true; systemctl set-default multi-user.target
   update-initramfs -u -k all'
 mkdir -p "$R/usr/lib/blackline-efi"; grub-mkimage -O i386-efi -p /EFI/debian -o "$R/usr/lib/blackline-efi/BOOTIA32.EFI" part_gpt part_msdos fat iso9660 search search_label search_fs_uuid normal configfile linux all_video gfxterm echo test
 cp "$R"/boot/vmlinuz-* "$O/iso/live/vmlinuz"; cp "$R"/boot/initrd.img-* "$O/iso/live/initrd"
