@@ -15,7 +15,8 @@ async function around(lat,lon,r){
  for(const u of MAPS)try{const a=await ask(u,{method:"POST",body,headers:{"Content-Type":"application/x-www-form-urlencoded"}},24000);if(!a.ok){last="map "+a.status;continue}const j=await a.json();if(j.remark&&!j.elements?.length){last="map busy";continue}return compact(j)}catch(e){last=String(e?.name||"map")}
  throw Error(last);
 }
-export async function onRequestGet({request,waitUntil}){
+export async function onRequestGet(context){
+ const {request}=context;
  if((request.headers.get("Sec-Fetch-Site")||"same-origin")!=="same-origin")return send({error:"origin"},403);
  const u=new URL(request.url),p=u.searchParams,k=p.get("k");let key,make,type="application/json; charset=utf-8";
  if(k==="place"){const q=(p.get("q")||"").trim().replace(/\s+/g," ").slice(0,160),lang=p.get("lang")==="es"?"es":"en";if(q.length<3)return send({error:"q"},400);key=`place/${lang}/${encodeURIComponent(q.toLowerCase())}`;make=async()=>JSON.stringify({places:await places(q,lang)})}
@@ -23,6 +24,6 @@ export async function onRequestGet({request,waitUntil}){
  else if(k==="tile"){const x=+p.get("x"),y=+p.get("y"),z=+p.get("z");if(![x,y,z].every(Number.isInteger)||z<12||z>15||x<0||y<0||x>=2**z||y>=2**z)return send({error:"tile"},400);key=`tile/${z}/${x}/${y}`;type="image/png";make=async()=>{const r=await ask(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`);if(!r.ok)throw Error("terrain "+r.status);return r.arrayBuffer()}}
  else return send({error:"k"},400);
  const cache=globalThis.caches?.default,id=new Request("https://blackline-cad.org/site/cache/"+key),hit=await cache?.match(id);if(hit)return hit;
- try{const b=await make(),res=new Response(b,{headers:{"Content-Type":type,"Cache-Control":`public, max-age=${k==="tile"?2592000:604800}`,"X-Content-Type-Options":"nosniff"}});if(cache)waitUntil?.(cache.put(id,res.clone()));return res}
+ try{const b=await make(),res=new Response(b,{headers:{"Content-Type":type,"Cache-Control":`public, max-age=${k==="tile"?2592000:604800}`,"X-Content-Type-Options":"nosniff"}});if(cache)context.waitUntil?.(cache.put(id,res.clone()));return res}
  catch(e){return send({error:String(e?.message||e).slice(0,60)},502)}
 }

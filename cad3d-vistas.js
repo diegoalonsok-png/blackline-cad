@@ -137,7 +137,7 @@ let ray=null,down=null;
 const passable=o=>{for(let p=o;p&&p!==C.modelRoot;p=p.parent)if(p.userData?.openingId!=null){const r=C.records.find(q=>q.id===p.userData.owner),k=r?.openings?.find(q=>q.id===p.userData.openingId)?.kind;return k==='door'||k==='opening'}return false};
 function hit(x,y,z,dx,dy,dz,far){
  const T=C.T;ray=ray||new T.Raycaster();ray.set(new T.Vector3(x,y,z),new T.Vector3(dx,dy,dz).normalize());ray.far=far;
- for(const h of ray.intersectObject(C.modelRoot,true))if(h.object.isMesh&&h.object.visible&&!h.object.userData.v3dCap&&!h.object.userData.cadCutout&&!passable(h.object))return h;
+ for(const h of ray.intersectObjects([C.modelRoot,S.solids].filter(Boolean),true))if(h.object.isMesh&&h.object.visible&&!h.object.userData.v3dCap&&!h.object.userData.cadCutout&&!passable(h.object))return h;
  return null;
 }
 const floorAt=(x,y,foot)=>{const h=hit(x,y,foot+STEP+.4,0,0,-1,80),g=S.terrain?S.terrain(x,y):0;return h&&h.point.z>g-.3?h.point.z:g};
