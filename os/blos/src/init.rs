@@ -11,6 +11,8 @@ pub fn volume(f: &mut (impl Read + Seek)) -> Option<(String, &'static str)> {
     let mut b = [0u8; 2048]; f.seek(SeekFrom::Start(0)).ok()?; f.read_exact(&mut b).ok()?;
     let text = |x: &[u8]| String::from_utf8_lossy(x).trim_end_matches(['\0', ' ']).to_string();
     if b[1080] == 0x53 && b[1081] == 0xef { return Some((text(&b[1144..1160]), "ext4")); }
+    if &b[3..11] == b"EXFAT   " { return Some((String::new(), "exfat")); }
+    if &b[54..59] == b"FAT16" { return Some((text(&b[43..54]), "vfat")); }
     if &b[82..87] == b"FAT32" { return Some((text(&b[71..82]), "vfat")); }
     None
 }

@@ -1,19 +1,45 @@
 'use strict';
-/* Licencia de Blackline OS: el Worker firma y el sistema (Rust) verifica el mismo formato.
- * El comprobante de ejemplo de os/blos/src/license.rs sale de esta misma función. */
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
-const src=fs.readFileSync('billing/worker.js','utf8');
-const fn=src.slice(src.indexOf('async function osLicense'),src.indexOf('async function planFor'));
-const osLicense=new Function('enc',fn+';return osLicense')(new TextEncoder());
-const pkcs8=Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),Buffer.alloc(32,7)]).toString('base64'); // clave de prueba, pública a propósito
-const priv=crypto.createPrivateKey({key:Buffer.from(pkcs8,'base64'),format:'der',type:'pkcs8'}),pub=crypto.createPublicKey(priv);
-test('firma válida, vencimiento a 35 días y fin de prueba respetado',async()=>{
- const t=await osLicense(pkcs8,{plan:'pro',email:'a@b.c'},1000),[v,b,s]=t.split('.');assert.equal(v,'BLOS1');
- assert.ok(crypto.verify(null,Buffer.from(v+'.'+b),pub,Buffer.from(s,'base64url')));assert.deepEqual(JSON.parse(Buffer.from(b,'base64url')),{plan:'pro',email:'a@b.c',exp:1000+35*86400});
- const q=await osLicense(pkcs8,{plan:'trial',email:'x',trialEndsAt:new Date(5e6).toISOString()},1000);assert.equal(JSON.parse(Buffer.from(q.split('.')[1],'base64url')).exp,5000);
- assert.ok(fs.readFileSync('os/blos/src/license.rs','utf8').includes(t),'el ejemplo de Rust es el que firma el Worker: '+t);
+/* Blackline OS Pro: compra única, licencia firmada por el Worker y verificada por el sistema (Rust). */
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {DatabaseSync}=require('node:sqlite');
+const root=path.join(__dirname,'..'),src=fs.readFileSync(path.join(root,'billing/worker.js'),'utf8'),T=Math.floor(Date.now()/1000);
+let n=0;const worker=async()=>(await import(path.join(root,'billing/worker.js')+'?os='+(++n))).default; // memoria nueva en cada prueba
+function setup(){
+ const db=new DatabaseSync(':memory:');const st=(q,a=[])=>({bind:(...b)=>st(q,b),first:async()=>db.prepare(q).get(...a)??null,all:async()=>({results:db.prepare(q).all(...a)}),run:async()=>({meta:{changes:Number(db.prepare(q).run(...a).changes)}})});
+ db.exec(fs.readFileSync(path.join(root,'billing/schema.sql'),'utf8'));
+ return {db,env:{DB:{prepare:q=>st(q)},SESSION_SECRET:'s',STRIPE_SECRET_KEY:'x',STRIPE_WEBHOOK_SECRET:'wh',OS_PRO_CENTS:'1999',APP_ORIGIN:'https://a',API_ORIGIN:'https://b',MAIL_FROM:'m',RESEND_API_KEY:'r'}};
+}
+const ID='cs_live_abcdefghijkl',paid=(o={})=>({id:ID,object:'checkout.session',mode:'payment',status:'complete',payment_status:'paid',metadata:{product:'blackline-os',lang:'es'},customer_details:{email:'Ana@X.com'},...o});
+const net=(session,status=200,mails=[])=>{global.fetch=async(u,o)=>{if(String(u).includes('resend')){mails.push(JSON.parse(o.body));return new Response('{}')}return new Response(JSON.stringify(session),{status})};return mails};
+const get=(W,x,q)=>W.fetch(new Request('https://b/api/os-license?session='+q,{headers:{origin:'https://a'}}),x.env);
+const pubKey=raw=>crypto.createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),Buffer.from(raw,'base64url')]),format:'der',type:'spki'});
+async function check(W,x,license){const [v,b,s]=license.split('.'),k=(await(await W.fetch(new Request('https://b/api/os-key'),x.env)).json()).publicKey;assert.equal(v,'BLOS1');assert.ok(crypto.verify(null,Buffer.from(v+'.'+b),pubKey(k),Buffer.from(s,'base64url')));return JSON.parse(Buffer.from(b,'base64url'))}
+test('el botón abre un pago único, sin cuenta, con vuelta a la licencia',async()=>{
+ const W=await worker(),x=setup();let b='';global.fetch=async(u,o)=>{b=decodeURIComponent(String(o.body));return new Response('{"url":"https://checkout.stripe.com/x"}')};
+ const f=o=>W.fetch(new Request('https://b/api/os-checkout',{method:'POST',headers:{origin:o,'content-type':'application/json'},body:'{"lang":"en"}'}),x.env);
+ const r=await f('https://a');assert.equal(r.status,200);assert.match((await r.json()).url,/stripe/);
+ assert.match(b,/mode=payment/);assert.match(b,/\[unit_amount\]=1999/);assert.match(b,/success_url=https:\/\/a\/os\/licencia\/\?session=\{CHECKOUT_SESSION_ID\}&lang=en/);assert.doesNotMatch(b,/subscription/);
+ assert.equal((await f('https://evil.com')).status,403);x.env.OS_PRO_CENTS='';assert.equal((await f('https://a')).status,404);
 });
-test('la ruta pide sesión y plan, y no hay claves privadas en el repositorio',()=>{
- assert.ok(src.indexOf("path==='/api/os-license'")>src.indexOf("if(!userId)return cors(env,req,json({error:'iniciá sesión'},401));"));assert.match(src,/'pro','studio','trial'\]\.includes\(st\.plan\)/);
- assert.doesNotMatch(src,/MC4CAQAwBQYDK2Vw/);
+test('pagado: licencia válida, sin vencimiento, y un solo correo',async()=>{
+ const W=await worker(),x=setup(),mails=net(paid());const a=await(await get(W,x,ID)).json(),b=await(await get(W,x,ID)).json();
+ assert.deepEqual(await check(W,x,a.license),{plan:'pro',email:'ana@x.com',exp:4102444800});assert.equal(a.license,b.license);assert.equal(mails.length,1);assert.equal(Buffer.from(mails[0].attachments[0].content,'base64').toString(),a.license);
 });
+test('sin pago confirmado no hay licencia',async()=>{
+ const W=await worker(),x=setup();for(const [o,st,want] of [[paid({payment_status:'unpaid'}),200,202],[paid({metadata:{}}),200,404],[paid({mode:'subscription'}),200,404],[paid({payment_intent:{latest_charge:{refunded:true}}}),200,410],[{},404,404],[{},403,502]]){net(o,st);const r=await get(W,x,ID);assert.equal(r.status,want);assert.equal((await r.json()).license,undefined)}
+ assert.equal((await get(W,x,'cs_live_x/../../customers')).status,400);
+});
+test('el aviso firmado de Stripe entrega la licencia aunque la persona cierre la página',async()=>{
+ const W=await worker(),x=setup(),mails=net({},403);
+ const send=(id,type,object)=>{const b=JSON.stringify({id,type,data:{object}});return W.fetch(new Request('https://b/api/stripe-webhook',{method:'POST',body:b,headers:{'stripe-signature':`t=${T},v1=`+crypto.createHmac('sha256','wh').update(T+'.'+b).digest('hex')}}),x.env)};
+ assert.equal((await send('e0','checkout.session.completed',paid({payment_status:'unpaid'}))).status,200);assert.equal(mails.length,0);
+ assert.equal((await send('e1','checkout.session.completed',paid())).status,200);assert.equal(mails.length,1);
+ const j=await(await get(W,x,ID)).json();assert.equal((await check(W,x,j.license)).email,'ana@x.com');
+ assert.equal(x.db.prepare('SELECT COUNT(*) n FROM subscriptions').get().n,0,'no toca las suscripciones del CAD');
+});
+test('el sistema acepta el mismo formato que firma el Worker',async()=>{
+ const fn=src.slice(src.indexOf('const OS_FOREVER'),src.indexOf('let osKeyCache'))+src.slice(src.indexOf('async function osLicense'),src.indexOf('let osOrdersReady'))+src.match(/const b64url=.*/)[0];
+ const make=new Function('enc',fn+';return osLicense')(new TextEncoder()),pk=Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),Buffer.alloc(32,7)]).toString('base64'); // clave de prueba, pública a propósito
+ const t=await make(pk,'a@b.c');if(process.env.VECTOR)console.log(t);assert.ok(fs.readFileSync(path.join(root,'os/blos/src/license.rs'),'utf8').includes(t),'actualizar el ejemplo de license.rs');
+});
+test('no hay claves privadas en el repositorio y el sistema lleva la clave pública',()=>{assert.doesNotMatch(src,/MC4CAQAwBQYDK2Vw/);assert.match(fs.readFileSync(path.join(root,'os/blos/src/license.rs'),'utf8'),/BLOS_LICENSE_KEY/)});

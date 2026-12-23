@@ -76,3 +76,7 @@ CREATE TABLE IF NOT EXISTS students (
   verified_until INTEGER NOT NULL DEFAULT 0
 );
 -- Las suscripciones de Mercado Pago usan la tabla subscriptions con id "mp_<preapproval_id>".
+
+-- Blackline OS Pro: pago único. Las dos tablas las crea el Worker si faltan. os_keys guarda la clave que firma las licencias: no exportarla ni borrarla.
+CREATE TABLE IF NOT EXISTS os_orders (session_id TEXT PRIMARY KEY, email TEXT NOT NULL, paid INTEGER NOT NULL DEFAULT 0, mailed INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS os_keys (id INTEGER PRIMARY KEY CHECK(id=1), pkcs8 TEXT NOT NULL, public_key TEXT NOT NULL, created_at INTEGER NOT NULL);

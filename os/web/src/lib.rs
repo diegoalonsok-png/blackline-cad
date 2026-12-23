@@ -4,7 +4,7 @@ use blos::{event::Event, module, platform, shell::Shell, sysinfo};
 use std::{cell::RefCell, path::{Path, PathBuf}};
 thread_local!(static SHELL: RefCell<Option<(Shell, Vec<u8>)>> = const { RefCell::new(None) });
 struct Files(PathBuf);
-impl superficies::Store for Files { fn read(&self, n: &str) -> String { platform::text(&self.0.join(n)).unwrap_or_default() } fn write(&self, n: &str, t: &str) -> std::io::Result<()> { platform::write(&self.0.join(n), t.as_bytes()) } }
+impl superficies::Store for Files { fn read(&self, n: &str) -> String { platform::text(&self.0.join(n)).unwrap_or_default() } fn write(&self, n: &str, t: &[u8]) -> std::io::Result<()> { platform::write(&self.0.join(n), t) } }
 fn make(id: &str, dir: &Path, en: bool) -> Option<module::App> { match id { "unidades" => { let mut a = unidades::App::new(en); Some(Box::new(move |e| a.step(e))) } "superficies" => { let mut a = superficies::App::new(en, Files(dir.into())); Some(Box::new(move |e| a.step(e))) } _ => None } }
 /// Memoria para que la página escriba un texto o un archivo; la función que lo recibe la libera.
 #[no_mangle] pub extern "C" fn blos_alloc(n: usize) -> *mut u8 { Box::into_raw(vec![0u8; n].into_boxed_slice()) as *mut u8 }

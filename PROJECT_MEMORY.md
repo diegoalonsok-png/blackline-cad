@@ -188,5 +188,6 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 
 ## Blackline OS 0.1 (22 dic 2026)
 - Carpeta `os/`: sistema operativo (núcleo Linux de Ubuntu sin modificar + programa único en Rust). Página en `/os/`, descargas en la versión `os-vX.Y.Z` de GitHub, marcada como no «latest» para no interferir con las apps de escritorio. Compila, arranca y prueba `.github/workflows/blackline-os.yml` en x86_64 y ARM64; se publica con ese flujo y `release=true`.
-- Pro = la misma suscripción de CAD2D3D. `GET /api/os-license` está en `billing/worker.js` pero sólo existe cuando el Worker tiene `OS_LICENSE_KEY`; la clave pública va en la variable `BLOS_LICENSE_KEY` del repositorio. No declarar la compra Pro para el sistema como activa hasta cargar las dos.
+- Pro = pago único de 19,99 €, sin cuenta. Rutas `/api/os-checkout`, `/api/os-license` y `/api/os-key` en `billing/worker.js`; `/os/` muestra el botón sólo si `/api/os-key` responde. Al publicar el Worker, poner esa clave pública en la variable `BLOS_LICENSE_KEY` del repositorio y recompilar imágenes y versión en línea.
+- Enlace a `/os/` en CAD (junto a Convertir, mismo renglón), Portal, Plans, Blocks, Convert y Search. Fuera de eso, el sistema operativo no cambia nada del ecosistema.
 - Decir siempre dónde se probó: máquinas emuladas. Equipos físicos, placas ARM y teléfonos, pendientes.

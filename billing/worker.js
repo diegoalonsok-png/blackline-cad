@@ -226,13 +226,57 @@ async function ensureTeam(env){
 const ACTIVE_SUB="status IN ('active','trialing','past_due') AND current_period_end>?";
 
 /* ---------- Estado del usuario ---------- */
-/* Licencia de Blackline OS: BLOS1.<datos>.<firma>. Vale 35 días (cubre un período mensual más margen); en prueba, hasta que la prueba termina. */
-async function osLicense(pkcs8,st,t){
- const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
- const key=await crypto.subtle.importKey('pkcs8',Uint8Array.from(atob(pkcs8.trim()),c=>c.charCodeAt(0)),{name:'Ed25519'},false,['sign']);
- let exp=t+35*86400;if(st.plan==='trial')exp=Math.min(exp,Math.floor(Date.parse(st.trialEndsAt)/1000));
- const body='BLOS1.'+b64(enc.encode(JSON.stringify({plan:st.plan,email:st.email,exp})));
- return body+'.'+b64(new Uint8Array(await crypto.subtle.sign({name:'Ed25519'},key,enc.encode(body))));
+/* ---------- Blackline OS Pro: pago único, sin cuenta ----------
+ * POST /api/os-checkout {lang}            → {url} de Stripe Checkout (un solo pago; el precio es OS_PRO_CENTS, en céntimos de euro con impuestos incluidos)
+ * GET  /api/os-license?session=cs_…       → {license,email} si Stripe confirma ese pago; 202 si todavía se está acreditando
+ * GET  /api/os-key                        → clave pública que el sistema lleva incluida
+ * La licencia es BLOS1.<datos>.<firma Ed25519>, sin vencimiento, y se comprueba sin conexión. El Worker crea su propio par de claves
+ * la primera vez y guarda la privada en D1: no pasa por el repositorio ni por ninguna persona. */
+const OS_FOREVER=4102444800; // 1/1/2100
+let osKeyCache=null;
+async function osKey(env){
+ if(osKeyCache)return osKeyCache;
+ await env.DB.prepare('CREATE TABLE IF NOT EXISTS os_keys (id INTEGER PRIMARY KEY CHECK(id=1), pkcs8 TEXT NOT NULL, public_key TEXT NOT NULL, created_at INTEGER NOT NULL)').run();
+ const read=()=>env.DB.prepare('SELECT pkcs8,public_key FROM os_keys WHERE id=1').first();
+ let row=await read();
+ if(!row){
+  const k=await crypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify']);
+  await env.DB.prepare('INSERT OR IGNORE INTO os_keys(id,pkcs8,public_key,created_at) VALUES(1,?,?,?)')
+   .bind(b64url(await crypto.subtle.exportKey('pkcs8',k.privateKey)),b64url(await crypto.subtle.exportKey('raw',k.publicKey)),now()).run();
+  row=await read(); // si dos pedidos llegaron juntos, vale la primera
+ }
+ return osKeyCache=row;
+}
+async function osLicense(pkcs8,email){
+ const raw=Uint8Array.from(atob(pkcs8.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const key=await crypto.subtle.importKey('pkcs8',raw,{name:'Ed25519'},false,['sign']);
+ const body='BLOS1.'+b64url(enc.encode(JSON.stringify({plan:'pro',email,exp:OS_FOREVER})));
+ return body+'.'+b64url(await crypto.subtle.sign({name:'Ed25519'},key,enc.encode(body)));
+}
+let osOrdersReady=false;
+async function ensureOsOrders(env){
+ if(osOrdersReady)return;
+ await env.DB.prepare('CREATE TABLE IF NOT EXISTS os_orders (session_id TEXT PRIMARY KEY, email TEXT NOT NULL, paid INTEGER NOT NULL DEFAULT 0, mailed INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)').run();
+ osOrdersReady=true;
+}
+const isOsSession=o=>o?.object==='checkout.session'&&o.mode==='payment'&&o.metadata?.product==='blackline-os';
+// Registra el pago confirmado y manda la licencia por correo una sola vez.
+async function osPaid(env,o){
+ const email=String(o.customer_details?.email||'').toLowerCase();
+ await ensureOsOrders(env);
+ await env.DB.prepare('INSERT INTO os_orders(session_id,email,paid,created_at) VALUES(?,?,1,?) ON CONFLICT(session_id) DO UPDATE SET paid=1').bind(o.id,email,now()).run();
+ const license=await osLicense((await osKey(env)).pkcs8,email);
+ const first=await env.DB.prepare('UPDATE os_orders SET mailed=1 WHERE session_id=? AND mailed=0').bind(o.id).run();
+ if(email&&first?.meta?.changes){
+  const es=o.metadata.lang!=='en',link=`${env.APP_ORIGIN}/os/licencia/?session=${encodeURIComponent(o.id)}`;
+  const ok=await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:'Bearer '+env.RESEND_API_KEY,'content-type':'application/json'},body:JSON.stringify({from:env.MAIL_FROM,to:email,
+   subject:es?'Tu licencia de Blackline OS Pro':'Your Blackline OS Pro licence',
+   html:es?`<p>Gracias por tu compra de Blackline OS Pro.</p><p>Tu licencia no vence y sirve en todos tus equipos. Podés activarla o descargarla cuando quieras desde esta página:</p><p><a href="${link}">${link}</a></p><p>El archivo licencia.txt va adjunto. Guardá este correo.</p>`
+    :`<p>Thank you for buying Blackline OS Pro.</p><p>Your licence does not expire and works on all your devices. You can activate or download it at any time from this page:</p><p><a href="${link}">${link}</a></p><p>The file licencia.txt is attached. Keep this email.</p>`,
+   attachments:[{filename:'licencia.txt',content:btoa(license)}]})}).then(r=>r.ok).catch(()=>false);
+  if(!ok){console.error('os: no salió el correo de la licencia',o.id);await env.DB.prepare('UPDATE os_orders SET mailed=0 WHERE session_id=?').bind(o.id).run()}
+ }
+ return {license,email};
 }
 async function planFor(env,userId){
  const user=await env.DB.prepare('SELECT id,email,trial_ends_at FROM users WHERE id=?').bind(userId).first();
@@ -373,6 +417,7 @@ async function handle(req,env){
      const subId=typeof o.subscription==='string'?o.subscription:o.subscription?.id;
      if(subId)await stripeSync(env,subId);
     }
+    if(/^checkout\.session\.(completed|async_payment_succeeded)$/.test(event.type||'')&&isOsSession(o)&&o.payment_status==='paid')await osPaid(env,o);
     if(event.type?.startsWith('customer.subscription.'))await stripeSync(env,o.id,o,event.type==='customer.subscription.deleted');
     // Se marca como procesado recién al final: si algo falla antes, Stripe reintenta y no se pierde el aviso.
     await env.DB.prepare('INSERT OR IGNORE INTO stripe_events(id,type,created_at) VALUES(?,?,?)').bind(event.id,event.type,now()).run();
@@ -415,6 +460,34 @@ async function handle(req,env){
     if(!row)return cors(env,req,json({error:'enlace no válido o desactivado'},404));
     return cors(env,req,json({name:row.name,data:await unzip(row.data),updatedAt:row.updated_at,readOnly:true}));
    }
+   // Blackline OS Pro (sin cuenta)
+   if(path==='/api/os-key'&&req.method==='GET')return cors(env,req,json({publicKey:(await osKey(env)).public_key}));
+   if(path==='/api/os-checkout'&&req.method==='POST'){
+    const cents=Number(env.OS_PRO_CENTS??1999);if(!Number.isInteger(cents)||cents<100)return cors(env,req,json({error:'no disponible'},404));
+    const {lang}=await req.json().catch(()=>({})),en=lang==='en',back=returnOrigin(env,req)+'/os/';
+    const session=await stripe(env,'checkout/sessions',{mode:'payment',locale:'auto',line_items:{0:{quantity:1,price_data:{currency:'eur',unit_amount:cents,tax_behavior:'inclusive',product_data:{name:'Blackline OS Pro',tax_code:'txcd_10202000',
+      description:en?'One-time payment, no expiry, on all your devices':'Pago único, sin vencimiento, en todos tus equipos'}}}},metadata:{product:'blackline-os',lang:en?'en':'es'},
+     payment_intent_data:{metadata:{product:'blackline-os'}},billing_address_collection:'required',
+     success_url:back+'licencia/?session={CHECKOUT_SESSION_ID}'+(en?'&lang=en':''),cancel_url:back+'?pago=cancelado'+(en?'&lang=en':'')+'#pro'});
+    return cors(env,req,json({url:session.url}));
+   }
+   if(path==='/api/os-license'&&req.method==='GET'){
+    const id=url.searchParams.get('session')||'';
+    if(!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(id))return cors(env,req,json({error:'compra no válida'},400));
+    const r=await fetch('https://api.stripe.com/v1/checkout/sessions/'+id+'?expand[]=payment_intent.latest_charge',{headers:{authorization:'Bearer '+env.STRIPE_SECRET_KEY}}),o=await r.json().catch(()=>({}));
+    if(r.ok){
+     if(!isOsSession(o))return cors(env,req,json({error:'compra no encontrada'},404));
+     if(o.payment_status!=='paid')return cors(env,req,json({pending:o.status==='complete',error:'el pago todavía no figura acreditado'},202));
+     if(o.payment_intent?.latest_charge?.refunded)return cors(env,req,json({error:'esta compra fue reembolsada'},410));
+     return cors(env,req,json(await osPaid(env,o)));
+    }
+    if(r.status===404)return cors(env,req,json({error:'compra no encontrada'},404));
+    // Sin respuesta útil de Stripe: alcanza con el aviso firmado que ya registró ese pago.
+    await ensureOsOrders(env);
+    const row=await env.DB.prepare('SELECT email FROM os_orders WHERE session_id=? AND paid=1').bind(id).first();
+    if(row)return cors(env,req,json({license:await osLicense((await osKey(env)).pkcs8,row.email),email:row.email}));
+    console.error('os-license: Stripe respondió',r.status);return cors(env,req,json({error:'no se pudo consultar el pago, probá en un minuto'},502));
+   }
    // A partir de aquí, endpoints de la app (requieren sesión)
    const userId=await readSession(env,req);
    if(path==='/api/status'&&req.method==='GET'){
@@ -429,14 +502,6 @@ async function handle(req,env){
     return cors(env,req,json({...(await planFor(env,userId)||{plan:'free'}),...extra}));
    }
    if(!userId)return cors(env,req,json({error:'iniciá sesión'},401));
-   /* Blackline OS: comprobante firmado del plan vigente (Pro, Estudio o prueba) para usar sin conexión.
-      OS_LICENSE_KEY es un secreto del Worker: clave privada Ed25519 en PKCS#8 base64. Sin ella, la ruta no existe. */
-   if(path==='/api/os-license'&&req.method==='GET'){
-    if(!env.OS_LICENSE_KEY)return cors(env,req,json({error:'no disponible'},404));
-    const st=await planFor(env,userId);
-    if(!st||!['pro','studio','trial'].includes(st.plan))return cors(env,req,json({error:'requiere el plan Pro'},402));
-    return cors(env,req,json({license:await osLicense(env.OS_LICENSE_KEY,st,now())}));
-   }
    // Nunca dos suscripciones a la vez (por ejemplo, Stripe y Mercado Pago): evita el doble cobro.
    if((path==='/api/checkout'||path==='/api/mp-checkout')&&req.method==='POST'){
     const live=await env.DB.prepare(`SELECT id FROM subscriptions WHERE user_id=? AND ${ACTIVE_SUB} LIMIT 1`).bind(userId,now()).first();
