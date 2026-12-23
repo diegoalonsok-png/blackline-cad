@@ -1,6 +1,6 @@
 // Blackline Video: reproductor y editor. Todo ocurre en el equipo; ningún archivo se envía a un servidor.
 import * as MB from 'mediabunny';
-import { viewer } from './ver.js?v=10b89f14f9d6';
+import { viewer } from './ver.js?v=48baa717a44d';
 const $ = id => document.getElementById(id), es = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('es'), t = (a, b) => es ? a : b;
 document.documentElement.lang = es ? 'es' : 'en';
 const view = $('view'), g = view.getContext('2d'), side = $('side'), RATE = 48000, canFilter = 'filter' in g;
@@ -37,7 +37,7 @@ let decodeCtx; const wholeAudio = async f => { decodeCtx ||= new OfflineAudioCon
 // Conversión por tramos: un solo trabajador para todos los archivos, que atiende primero lo que se está por ver.
 const STEP = 8, bench = { w: null, jobs: new Map(), queue: [], on: null, n: 0, wants: null };
 const pump = () => { if (bench.on || !bench.queue.length) return; const j = bench.on = bench.queue.shift(); j.sent = true; bench.w.postMessage(j.msg); };
-const job = (msg, first) => new Promise((ok, no) => { if (!bench.w) { bench.w = new Worker('convertir.js?v=10b89f14f9d6'); bench.w.onmessage = ({ data: d }) => { if (d.load) return bench.wants?.(d); const j = bench.jobs.get(d.id); bench.jobs.delete(d.id); bench.on = null; pump(); if (j) d.error ? j.no(new Error(d.error)) : j.ok(d.ok); }; bench.w.onerror = () => { const l = [...bench.jobs.values()]; bench.jobs.clear(); bench.queue = []; bench.on = null; bench.w = null; l.forEach(j => j.no(new Error('red'))); }; } const id = ++bench.n, j = { msg: { ...msg, id }, ok, no }; bench.jobs.set(id, j); if (first) bench.queue.unshift(j); else bench.queue.push(j); pump(); });
+const job = (msg, first) => new Promise((ok, no) => { if (!bench.w) { bench.w = new Worker('convertir.js?v=48baa717a44d'); bench.w.onmessage = ({ data: d }) => { if (d.load) return bench.wants?.(d); const j = bench.jobs.get(d.id); bench.jobs.delete(d.id); bench.on = null; pump(); if (j) d.error ? j.no(new Error(d.error)) : j.ok(d.ok); }; bench.w.onerror = () => { const l = [...bench.jobs.values()]; bench.jobs.clear(); bench.queue = []; bench.on = null; bench.w = null; l.forEach(j => j.no(new Error('red'))); }; } const id = ++bench.n, j = { msg: { ...msg, id }, ok, no }; bench.jobs.set(id, j); if (first) bench.queue.unshift(j); else bench.queue.push(j); pump(); });
 const halt = () => { if (!bench.w) return; bench.w.terminate(); bench.w = null; const l = [...bench.jobs.values()]; bench.jobs.clear(); bench.queue = []; bench.on = null; l.forEach(j => j.no(new Error('cancelado'))); };
 /** Un tramo de 8 segundos ya convertido, listo para leer. Deja pedido el siguiente. */
 const piece = (m, i, ahead = 2) => {
@@ -121,7 +121,7 @@ const sizes = () => { const r = S.w / S.h || 16 / 9, e = n => Math.round(n / 2) 
 const exportTo = async o => {
   stop(); let handle = null; const name = `${(media[0]?.name || 'video').replace(/\.[^.]+$/, '')}-${t('editado', 'edited')}.${o.kind}`; if (window.showSaveFilePicker) { try { handle = await showSaveFilePicker({ suggestedName: name }); } catch (e) { if (e.name === 'AbortError') return; } }
   let on = true; const cancel = () => { on = false; }; const label = t('Exportando', 'Exporting'); wait(label + '…', 0, cancel); const bag = new Map(); let out, stream, lockS; try { lockS = await navigator.wakeLock?.request('screen').catch(() => null);
-    if (o.kind !== 'webm' && o.kind !== 'wav' && !await MB.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: RATE })) (await import('./aac.min.mjs?v=10b89f14f9d6')).registerAacEncoder();
+    if (o.kind !== 'webm' && o.kind !== 'wav' && !await MB.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: RATE })) (await import('./aac.min.mjs?v=48baa717a44d')).registerAacEncoder();
     stream = handle && await handle.createWritable(); const target = stream ? new MB.StreamTarget(stream, { chunked: true }) : new MB.BufferTarget(); out = new MB.Output({ target, format: o.kind === 'webm' ? new MB.WebMOutputFormat() : o.kind === 'wav' ? new MB.WavOutputFormat() : new MB.Mp4OutputFormat({ fastStart: stream ? false : 'in-memory' }) });
     let cs, cv, cx; if (o.kind !== 'wav') { cv = document.createElement('canvas'); cv.width = o.w; cv.height = o.h; cx = cv.getContext('2d', { alpha: false }); const bitrate = Math.round(o.w * o.h * o.fps * o.quality); const codec = await MB.getFirstEncodableVideoCodec(o.kind === 'webm' ? ['vp9', 'vp8', 'av1'] : ['avc', 'hevc'], { width: o.w, height: o.h, bitrate }); if (!codec) throw new Error('códec'); cs = new MB.CanvasSource(cv, { codec, bitrate, keyFrameInterval: 2 }); out.addVideoTrack(cs, { frameRate: o.fps }); }
     const loud = heard().length > 0 || o.kind === 'wav'; const as = loud ? new MB.AudioBufferSource({ codec: o.kind === 'webm' ? 'opus' : o.kind === 'wav' ? 'pcm-s16' : 'aac', bitrate: 192000 }) : null; if (as) out.addAudioTrack(as); await out.start();
