@@ -12,7 +12,8 @@
     "/blocks/polyhaven",
     "/search/api",
     "/search/related",
-    "/search/quantum-api"
+    "/search/quantum-api",
+    "/media/podcasts"
   ],
   "exclude": []
 }
