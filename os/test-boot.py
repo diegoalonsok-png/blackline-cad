@@ -51,9 +51,9 @@ class VM:
     def shot(self, n):
         time.sleep(.8); p = f'{shots}/{n}.png'; r = self.q('screendump', filename=p, format='png'); assert 'error' not in r, r; return p
     def usual(self, p):
-        """La barra superior de Blackline OS es #111216 y el lienzo, #0d0f12."""
+        """Las esquinas de la portada: el fondo Relieve arranca en #0b1a26 y termina en violeta oscuro. Ni el menú de arranque ni la consola tienen esos colores."""
         from PIL import Image
-        i = Image.open(p).convert('RGB'); w, h = i.size; return i.getpixel((w // 2, h // 90)) == (0x11, 0x12, 0x16)
+        i = Image.open(p).convert('RGB'); w, h = i.size; n = len(i.resize((160, 100)).getcolors(16000)); r, g, b = i.resize((1, 1)).getpixel((0, 0)); return n > 1500 and b > r + 14 and g > r and b < 110
     def end(self, t=40):
         try: self.p.wait(t)
         except subprocess.TimeoutExpired: self.p.kill(); raise SystemExit('FALLA: el equipo no se apagó\n' + self.text()[-1500:])
@@ -134,19 +134,19 @@ elif __name__ == '__main__':
     d = ['-drive', f'file={disk},if=virtio,format=raw']; t0 = time.time()
     tty = f'/tmp/blos-{os.getpid()}-tty'; v = VM('apaisado', (1280, 800), d + ['-device', 'qemu-xhci', '-chardev', f'socket,id=eq,path={tty},server=on,wait=off', '-device', 'usb-serial,chardev=eq'], nic=True); v.wait(r'pantalla 1280x800 · 4 módulos'); print(f'arranque hasta la interfaz: {time.time() - t0:.1f} s')
     assert re.search(r'interfaces de red: .*(eth|en)', v.text()), 'la máquina de prueba debe tener placa de red'
-    v.shot('inicio'); v.keys('nota\n'); v.keys('obra de la calle lima\nrevisar replanteo'); v.shot('nota'); v.key('esc'); v.key('esc')
-    v.keys('unidades\n'); v.wait('módulo unidades iniciado'); v.keys('3.048\n'); v.shot('modulo'); v.key('esc'); v.key('esc'); v.keys('superficies\n'); v.wait('módulo superficies iniciado'); [v.keys(f'{x} 3 x 2,40\n') for x in ('uno', 'dos', 'tres', 'cuatro')]; v.shot('superficies-prueba'); v.key('esc'); v.key('esc'); v.keys('cuenta\n'); v.shot('cuenta'); v.keys('contraste\n'); v.shot('contraste'); v.keys('contraste\n'); v.keys('sistema\n'); v.shot('sistema')
+    v.shot('portada'); v.key('ret'); v.shot('inicio'); v.keys('nota\n'); v.keys('obra de la calle lima\nrevisar replanteo'); v.shot('nota'); v.key('esc'); v.key('esc')
+    v.keys('unidades\n'); v.wait('módulo unidades iniciado'); v.keys('3.048\n'); v.shot('modulo'); v.key('esc'); v.key('esc'); v.keys('superficies\n'); v.wait('módulo superficies iniciado'); [v.keys(f'{x} 3 x 2,40\n') for x in ('uno', 'dos', 'tres', 'cuatro')]; v.shot('superficies-prueba'); v.key('esc'); v.key('esc'); v.keys('cuenta\n'); v.shot('cuenta'); v.keys('contraste\n'); v.shot('contraste'); v.keys('contraste\n'); v.keys('sistema\n'); v.shot('sistema'); v.keys('apariencia\n'); v.shot('apariencia'); v.keys('portada\n'); v.shot('portada-2')
     v.keys('sonda\n'); v.wait('módulo sonda iniciado'); v.shot('aislamiento'); v.key('esc'); v.key('esc')
     eq = socket.socket(socket.AF_UNIX); eq.connect(tty); v.keys('instrumentos\n'); v.wait('módulo instrumentos iniciado'); time.sleep(1); v.key('tab'); v.key('tab'); v.key('ret'); time.sleep(1.5)
     for i in range(5): eq.sendall(f'TEMP;{20 + i}.5;HUM;{60 - i}\r\n'.encode()); time.sleep(.3)
     time.sleep(1); v.shot('instrumentos'); v.key('esc')
     v.keys('apagar\n'); v.wait('blos: apagado'); v.end()
     ls = subprocess.run(['debugfs', '-R', 'ls -p /modulos-datos/instrumentos', disk], capture_output=True, text=True).stdout; reg = re.search(r'registro-[\d-]+\.csv', ls); assert reg, ls
-    csv = subprocess.run(['debugfs', '-R', f'cat /modulos-datos/instrumentos/{reg[0]}', disk], capture_output=True, text=True).stdout; assert csv.count('TEMP;') == 5 and 'Z;"TEMP;24.5;HUM;56"' in csv, csv; print('módulo C++: 5 lecturas del instrumento USB guardadas')
+    csv = subprocess.run(['debugfs', '-R', f'cat /modulos-datos/instrumentos/{reg[0]}', disk], capture_output=True, text=True).stdout; assert csv.count('TEMP;') == 5 and 'Z;"TEMP;24.5;HUM;56"' in csv, csv; ficha = subprocess.run(['debugfs', '-R', f'cat /modulos-datos/instrumentos/{reg[0][:-4]}-ficha.txt', disk], capture_output=True, text=True).stdout; assert 'Datos guardados: ' in ficha and 'Blackline OS: ' in ficha, ficha; print('módulo C++: 5 lecturas del instrumento USB guardadas')
     got = subprocess.run(['debugfs', '-R', 'cat "/notas/Nota 1.txt"', disk], capture_output=True, text=True).stdout
     assert got == 'obra de la calle lima\nrevisar replanteo', repr(got); assert 'Kernel panic' not in v.text() and 'inesperada' not in v.text(); r = subprocess.run(['debugfs', '-R', 'cat /modulos-datos/sonda/resultado.txt', disk], capture_output=True, text=True).stdout; print(r); assert r.count('BLOQUEADO') == 7 and 'PERMITIDO' not in r and 'propia: escribe' in r, r
     print('la nota quedó guardada en el disco y el equipo se apagó bien')
-    v = VM('vertical', (720, 1440), touch=True, append='blos.nodata'); v.wait(r'pantalla 720x1440'); v.shot('telefono'); v.tap(.75, .955); v.shot('telefono-sistema'); v.keys('apagar\n'); v.wait('blos: apagado'); v.end(); print('pantalla vertical: bien'); clock()
+    v = VM('vertical', (720, 1440), touch=True, append='blos.nodata'); v.wait(r'pantalla 720x1440'); v.shot('telefono-portada'); v.tap(.5, .5); v.shot('telefono'); v.tap(.75, .955); v.shot('telefono-sistema'); v.keys('apagar\n'); v.wait('blos: apagado'); v.end(); print('pantalla vertical: bien'); clock()
     if os.path.exists(f'{out}/blackline-os-{arch}.iso'):
         if arch == 'x86_64':
             v = VM('iso', (0, 0), iso=True); time.sleep(5)

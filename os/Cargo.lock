@@ -41,7 +41,7 @@ dependencies = [
 
 [[package]]
 name = "blos"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "ab_glyph",
  "ed25519-dalek",
@@ -53,7 +53,7 @@ dependencies = [
 
 [[package]]
 name = "blos-web"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "blos",
  "serde_json",
@@ -357,7 +357,7 @@ dependencies = [
 
 [[package]]
 name = "sonda"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "libc",
 ]
@@ -380,7 +380,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
 name = "superficies"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde_json",
 ]
@@ -427,7 +427,7 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "unidades"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde_json",
 ]

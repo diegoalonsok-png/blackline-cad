@@ -57,7 +57,7 @@ impl Running {
         let data = m.permissions.iter().any(|p| p == "data").then(|| data_root.join(&m.id));
         if let Some(d) = &data { std::fs::create_dir_all(d)?; std::os::unix::fs::chown(d, Some(65534), Some(65534)).ok(); }
         let c = |p: &Path| CString::new(p.as_os_str().as_encoded_bytes()).unwrap(); let (code, dc) = (c(&m.dir), data.as_deref().map(c));
-        let mut cmd = Command::new(m.dir.join(&m.exec)); cmd.env_clear().env("BLOS_LANG", lang).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).current_dir(data.as_deref().unwrap_or(&m.dir));
+        let mut cmd = Command::new(m.dir.join(&m.exec)); cmd.env_clear().env("BLOS_LANG", lang).env("BLOS_VERSION", env!("CARGO_PKG_VERSION")).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).current_dir(data.as_deref().unwrap_or(&m.dir));
         if let Some(d) = &data { cmd.env("BLOS_DATA", d); } if pro { cmd.env("BLOS_PRO", "1"); } if Path::new("/run/hora-sin-confirmar").exists() { cmd.env("BLOS_CLOCK", "unset"); }
         // Permiso «serial»: sólo los puertos USB de instrumentos presentes al abrir el módulo.
         let ports: Vec<PathBuf> = if m.permissions.iter().any(|p| p == "serial") { std::fs::read_dir("/dev").into_iter().flatten().flatten().map(|e| e.path()).filter(|p| { let n = p.to_string_lossy(); n.starts_with("/dev/ttyUSB") || n.starts_with("/dev/ttyACM") }).collect() } else { vec![] };

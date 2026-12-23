@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
+#include <chrono>
 #include <ctime>
 #include <deque>
 #include <fcntl.h>
@@ -27,24 +28,34 @@ int main() {
     int speed = 1, fd = -1; size_t count = 0, alarms = 0, pick = 0; std::string port, buf, file, note; std::deque<std::string> last; std::vector<Channel> ch; FILE* out = nullptr; bool fresh = true;
     auto num = [&](double v) { std::string s = number(v); if (!en) std::replace(s.begin(), s.end(), '.', ','); return s; };
     auto stamp = [](const char* f) { time_t n = time(nullptr); char s[64]; strftime(s, sizeof s, f, gmtime(&n)); return std::string(s); };
-    auto close_port = [&](const std::string& why) { if (fd >= 0) close(fd); fd = -1; if (out) { std::fflush(out); fsync(fileno(out)); std::fclose(out); } out = nullptr; note = why; fresh = true; };
+    // Ficha del registro: con qué se tomó, qué se descartó y dónde hubo cortes. El CSV queda limpio para la planilla.
+    using Clock = std::chrono::steady_clock; Clock::time_point before; double gap_sum = 0; size_t gaps = 0, bad = 0; std::string began, previous, cuts;
+    auto sheet = [&](const std::string& end) { if (file.empty()) return; if (FILE* f = std::fopen(data_path(file.substr(0, file.size() - 4) + "-ficha.txt").c_str(), "w")) {
+        auto row = [&](const std::string& a, const std::string& b) { std::fprintf(f, "%s: %s\n", a.c_str(), b.c_str()); };
+        row(t("Registro", "Log"), file); row("Blackline OS", env("BLOS_VERSION")); row(t("Puerto", "Port"), port + " · " + SPEEDS[speed].first + " 8N1"); row(t("Inicio (UTC)", "Start (UTC)"), began); row(t("Fin (UTC)", "End (UTC)"), end.empty() ? t("en curso", "in progress") : end); row(t("Reloj", "Clock"), clock_ok ? t("confirmado", "confirmed") : t("sin confirmar", "not confirmed"));
+        row(t("Datos guardados", "Readings saved"), std::to_string(count)); row(t("Renglones ilegibles descartados", "Unreadable lines discarded"), std::to_string(bad)); row(t("Cortes", "Gaps"), std::to_string(gaps)); std::fputs(cuts.c_str(), f); std::fflush(f); fsync(fileno(f)); std::fclose(f); } };
+    auto close_port = [&](const std::string& why) { if (fd >= 0) close(fd); fd = -1; if (out) { std::fflush(out); fsync(fileno(out)); std::fclose(out); sheet(stamp("%Y-%m-%dT%H:%M:%SZ")); } out = nullptr; note = why; fresh = true; };
     auto open_port = [&](const std::string& p) {
         fd = open(p.c_str(), O_RDONLY | O_NOCTTY | O_NONBLOCK | O_CLOEXEC); termios c{};
         if (fd < 0 || tcgetattr(fd, &c) < 0) return close_port(t("No se pudo abrir el puerto", "Could not open the port"));
         cfmakeraw(&c); c.c_cflag |= CLOCAL | CREAD; cfsetspeed(&c, SPEEDS[speed].second); tcsetattr(fd, TCSANOW, &c); tcflush(fd, TCIFLUSH);
         file = stamp(clock_ok ? "registro-%Y%m%d-%H%M%S.csv" : "registro-%Y%m%d-%H%M%S-hora-sin-confirmar.csv"); pay = true; lost = false; out = std::fopen(data_path(file).c_str(), "a");
         if (!out) return close_port(t("No se pudo crear el registro", "Could not create the log"));
-        std::fputs("fecha_utc;dato;alarma\n", out); port = p; count = alarms = pick = 0; ch.clear(); last.clear(); buf.clear(); note.clear(); fresh = true;
+        std::fputs("fecha_utc;dato;alarma\n", out); port = p; count = alarms = pick = 0; ch.clear(); last.clear(); buf.clear(); note.clear(); fresh = true; gap_sum = 0; gaps = bad = 0; cuts.clear(); previous.clear(); began = stamp("%Y-%m-%dT%H:%M:%SZ"); sheet("");
     };
     auto line = [&](std::string s) {
         while (!s.empty() && (s.back() == '\r' || s.back() == ' ')) s.pop_back();
         if (s.empty()) return;
+        // velocidad equivocada o ruido: la mayoría de los caracteres no son texto, o hay controles entre ellos
+        size_t odd = 0, ctl = 0; for (unsigned char c : s) { bool k = c < 32 && c != '\t'; ctl += k; odd += k || c >= 127; } if (odd * 2 > s.size() || (ctl && odd * 4 > s.size())) { bad++; note = t("Llegan renglones ilegibles: revisá la velocidad. Descartados: ", "Unreadable lines are arriving: check the speed. Discarded: ") + std::to_string(bad); fresh = true; return; }
         std::string q, warn; for (char c : s) { if (c == '"') q += '"'; if ((unsigned char)c >= 32) q += c; }
         if (pay) { auto v = numbers(s); if (v.size() > ch.size()) ch.resize(v.size());
             for (size_t i = 0; i < v.size(); i++) { Channel& c = ch[i]; double x = v[i]; c.last.push_back(x); if (c.last.size() > 600) c.last.pop_front();
                 c.lo = std::min(c.lo, x); c.hi = std::max(c.hi, x); c.sum += x; c.n++; c.out = (c.has_low && x < c.low) || (c.has_high && x > c.high); if (c.out) { warn += (warn.empty() ? "" : " ") + std::to_string(i + 1); } }
             if (!warn.empty()) alarms++; }
-        std::string d = stamp("%Y-%m-%dT%H:%M:%SZ"); int w = std::fprintf(out, "%s;\"%s\";%s\n", d.c_str(), q.c_str(), pay ? warn.c_str() : "-"); // «-»: dato sin control de límites
+        std::string d = stamp("%Y-%m-%dT%H:%M:%SZ"); auto at = Clock::now();
+        if (count) { double dt = std::chrono::duration<double>(at - before).count(), usual = gap_sum / double(count); if (count >= 5 && dt > std::max(10.0, 5 * usual)) { gaps++; if (gaps <= 200) cuts += "  " + previous + " → " + d + "\n"; } else gap_sum += dt; }
+        before = at; previous = d; int w = std::fprintf(out, "%s;\"%s\";%s\n", d.c_str(), q.c_str(), pay ? warn.c_str() : "-"); // «-»: dato sin control de límites
         if (w < 0 || std::fflush(out)) return close_port(t("No hay lugar para seguir registrando", "No space left to keep logging"));
         count++; if (!licensed && count >= TRIAL && pay) { pay = false; lost = std::any_of(ch.begin(), ch.end(), [](const Channel& c) { return c.has_low || c.has_high; }); ch.clear(); note = t("Terminó la prueba del gráfico y las alarmas. El registro sigue sin límite.", "The chart and alarm trial has ended. Logging goes on with no limit."); }
         last.push_back(d.substr(11, 8) + "   " + q); if (last.size() > (pay ? 5 : 12)) last.pop_front();
@@ -58,7 +69,7 @@ int main() {
         if (fd >= 0) { v.lines = {port + "  ·  " + SPEEDS[speed].first + " 8N1  ·  " + std::to_string(count) + t(" datos en ", " readings in ") + file}; v.buttons = {{"stop", t("Detener", "Stop")}};
             if (pay && !ch.empty()) { Channel& c = ch[pick]; std::string name = t("Valor ", "Value ") + std::to_string(pick + 1); if (ch.size() > 1) v.buttons.push_back({"next", name + " / " + std::to_string(ch.size())});
                 v.chart.assign(c.last.begin(), c.last.end()); v.has_low = c.has_low; v.has_high = c.has_high; v.low = c.low; v.high = c.high;
-                v.lines.push_back(name + ":  " + num(c.last.back()) + "  ·  " + t("mínimo ", "minimum ") + num(c.lo) + "  ·  " + t("máximo ", "maximum ") + num(c.hi) + "  ·  " + t("promedio ", "average ") + num(std::round(c.sum / double(c.n) * 1000) / 1000) + (alarms ? "  ·  " + t("fuera de límite: ", "out of limits: ") + std::to_string(alarms) : ""));
+                v.lines.push_back(name + ":  " + num(c.last.back()) + "  ·  " + t("mínimo ", "minimum ") + num(c.lo) + "  ·  " + t("máximo ", "maximum ") + num(c.hi) + "  ·  " + t("promedio ", "average ") + num(std::round(c.sum / double(c.n) * 1000) / 1000) + (gaps ? "  ·  " + t("cortes: ", "gaps: ") + std::to_string(gaps) : "") + (alarms ? "  ·  " + t("fuera de límite: ", "out of limits: ") + std::to_string(alarms) : ""));
                 for (size_t i = 0; i < ch.size(); i++) if (ch[i].out) v.alert += (v.alert.empty() ? "" : "  ·  ") + t("Fuera de límite: valor ", "Out of limits: value ") + std::to_string(i + 1) + " = " + num(ch[i].last.back());
                 v.input = t("Límites del valor en pantalla: mínimo y máximo, por ejemplo 18 24", "Limits for the value on screen: minimum and maximum, for example 18 24"); }
             if (lost) v.alert = t("Las alarmas están apagadas: terminó la prueba. Nadie controla los límites.", "Alarms are off: the trial has ended. The limits are not being checked.");
