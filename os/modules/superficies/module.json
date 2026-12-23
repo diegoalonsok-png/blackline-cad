@@ -1,1 +1,1 @@
-{"id":"superficies","name":{"es":"Superficies","en":"Areas"},"summary":{"es":"Cómputo de locales, planilla CSV e informe PDF","en":"Room schedule, CSV and PDF report"},"version":"0.1.0","exec":"superficies","plan":"pro","permissions":["data"]}
+{"id":"superficies","name":{"es":"Superficies","en":"Areas"},"summary":{"es":"Cómputo de locales, planilla CSV e informe PDF","en":"Room schedule, CSV and PDF report"},"version":"0.1.0","exec":"superficies","plan":"pro","trial":true,"permissions":["data"]}

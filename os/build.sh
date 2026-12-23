@@ -51,11 +51,11 @@ insmod all_video
 insmod gfxterm
 terminal_output gfxterm
 set gfxpayload=keep
-menuentry "Blackline OS" { linux $1/vmlinuz $OPTS; initrd $1/initramfs.zst; }
+menuentry "Blackline OS" { linux $1/vmlinuz $OPTS$2; initrd $1/initramfs.zst; }
 G
   }
-  { echo 'loadfont /boot/grub/fonts/unicode.pf2'; menu /boot; } > "$OUT/iso/boot/grub/grub.cfg"
-  { echo 'search --no-floppy --file --set=root /blackline/instalado'; echo 'loadfont (memdisk)/boot/grub/fonts/unicode.pf2'; menu '($root)/blackline'; } > "$OUT/disco.cfg"
+  { echo 'loadfont /boot/grub/fonts/unicode.pf2'; menu /boot ' blos.live'; } > "$OUT/iso/boot/grub/grub.cfg"
+  { echo 'search --no-floppy --file --set=root /blackline/instalado'; echo 'loadfont (memdisk)/boot/grub/fonts/unicode.pf2'; menu '($root)/blackline' ''; } > "$OUT/disco.cfg"
   M="part_gpt fat search search_fs_file linux normal configfile echo gfxterm font all_video gzio memdisk tar test"; F=$([ "$ARCH" = aarch64 ] && echo arm64-efi || echo x86_64-efi)
   grub-mkstandalone -O "$F" -o "$OUT/iso/blackline/boot.efi" --install-modules="$M" --modules="part_gpt fat search_fs_file" --locales= --themes= --fonts=unicode "boot/grub/grub.cfg=$OUT/disco.cfg"
   grub-mkrescue -o "$OUT/blackline-os-$ARCH.iso" "$OUT/iso" -- -volid BLACKLINE_OS 2>/dev/null

@@ -1,7 +1,7 @@
 //! Módulos: programas aparte que hablan JSON por línea. Corren sin privilegios, sin red y viendo sólo sus archivos.
 use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, path::{Path, PathBuf}};
-#[derive(Deserialize, Clone, Debug)] pub struct Manifest { pub id: String, pub name: HashMap<String, String>, pub summary: HashMap<String, String>, #[allow(dead_code)] pub version: String, pub exec: String, pub plan: String, #[serde(default)] pub permissions: Vec<String>, #[serde(skip)] pub dir: PathBuf }
+#[derive(Deserialize, Clone, Debug)] pub struct Manifest { pub id: String, pub name: HashMap<String, String>, pub summary: HashMap<String, String>, #[allow(dead_code)] pub version: String, pub exec: String, pub plan: String, #[serde(default)] pub trial: bool, #[serde(default)] pub permissions: Vec<String>, #[serde(skip)] pub dir: PathBuf }
 #[derive(Deserialize, Clone, Debug, Default, PartialEq)] pub struct Button { pub id: String, pub label: String }
 #[derive(Deserialize, Clone, Debug, Default)] pub struct View { #[serde(default)] pub title: String, #[serde(default)] pub lines: Vec<String>, #[serde(default)] pub buttons: Vec<Button>, #[serde(default)] pub input: Option<String>, #[serde(default)] pub alert: String, #[serde(default)] pub chart: Option<Chart> }
 /// Serie de valores que dibuja el sistema, con límites opcionales.
@@ -10,12 +10,12 @@ use std::{collections::HashMap, path::{Path, PathBuf}};
 /// En el navegador los módulos incluidos corren dentro del mismo programa.
 #[cfg(not(target_os = "linux"))] pub use web::*;
 #[cfg(not(target_os = "linux"))] mod web { use super::*; use std::cell::RefCell;
-    pub type App = Box<dyn FnMut(Option<&str>) -> String>; pub type Maker = fn(&str, &Path, bool) -> Option<App>;
+    pub type App = Box<dyn FnMut(Option<&str>) -> String>; pub type Maker = fn(&str, &Path, bool, bool) -> Option<App>;
     thread_local!(static MAKER: RefCell<Option<Maker>> = const { RefCell::new(None) });
     pub fn register(m: Maker) { MAKER.with_borrow_mut(|x| *x = Some(m)); }
     pub struct Running { app: App, pub view: View, new: bool }
     impl Running {
-        pub fn start(m: &Manifest, data_root: &Path, lang: &str, pro: bool) -> std::io::Result<Self> { let _ = pro; let mut app = MAKER.with_borrow(|x| x.and_then(|f| f(&m.id, &data_root.join(&m.id), lang == "en"))).ok_or(std::io::ErrorKind::NotFound)?; let view = serde_json::from_str(&app(None)).unwrap_or_default(); Ok(Running { app, view, new: true }) }
+        pub fn start(m: &Manifest, data_root: &Path, lang: &str, pro: bool) -> std::io::Result<Self> { let mut app = MAKER.with_borrow(|x| x.and_then(|f| f(&m.id, &data_root.join(&m.id), lang == "en", pro))).ok_or(std::io::ErrorKind::NotFound)?; let view = serde_json::from_str(&app(None)).unwrap_or_default(); Ok(Running { app, view, new: true }) }
         pub fn send(&mut self, m: Msg) { self.view = serde_json::from_str(&(self.app)(Some(&serde_json::to_string(&m).unwrap()))).unwrap_or_default(); self.new = true; }
         pub fn pump(&mut self) -> (bool, bool) { (std::mem::take(&mut self.new), true) }
     }
@@ -58,7 +58,7 @@ impl Running {
         if let Some(d) = &data { std::fs::create_dir_all(d)?; std::os::unix::fs::chown(d, Some(65534), Some(65534)).ok(); }
         let c = |p: &Path| CString::new(p.as_os_str().as_encoded_bytes()).unwrap(); let (code, dc) = (c(&m.dir), data.as_deref().map(c));
         let mut cmd = Command::new(m.dir.join(&m.exec)); cmd.env_clear().env("BLOS_LANG", lang).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).current_dir(data.as_deref().unwrap_or(&m.dir));
-        if let Some(d) = &data { cmd.env("BLOS_DATA", d); } if pro { cmd.env("BLOS_PRO", "1"); }
+        if let Some(d) = &data { cmd.env("BLOS_DATA", d); } if pro { cmd.env("BLOS_PRO", "1"); } if Path::new("/run/hora-sin-confirmar").exists() { cmd.env("BLOS_CLOCK", "unset"); }
         // Permiso «serial»: sólo los puertos USB de instrumentos presentes al abrir el módulo.
         let ports: Vec<PathBuf> = if m.permissions.iter().any(|p| p == "serial") { std::fs::read_dir("/dev").into_iter().flatten().flatten().map(|e| e.path()).filter(|p| { let n = p.to_string_lossy(); n.starts_with("/dev/ttyUSB") || n.starts_with("/dev/ttyACM") }).collect() } else { vec![] };
         for p in &ports { std::os::unix::fs::chown(p, Some(65534), Some(65534)).ok(); } let list: Vec<CString> = ports.iter().map(|p| c(p)).collect();

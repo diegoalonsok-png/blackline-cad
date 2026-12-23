@@ -42,43 +42,24 @@ El sistema corre desde memoria. Los datos van a la partición con la etiqueta `B
 
 ## Crear un módulo
 
-Una carpeta en `modulos/` de la partición de datos, con un programa ejecutable estático (en cualquier lenguaje) y `module.json`:
-
-```json
-{"id":"mi-modulo","name":{"es":"Mi módulo","en":"My module"},"summary":{"es":"Qué hace","en":"What it does"},
- "version":"1.0.0","exec":"mi-modulo","plan":"free","permissions":["data"]}
-```
-
-El programa escribe una vista por línea y lee un evento por línea, en JSON:
-
-```
-→ {"title":"Hola","lines":["Texto"],"buttons":[{"id":"ok","label":"Aceptar"}],"input":"Escribí algo",
-   "alert":"Aviso en rojo","chart":{"values":[1,2.5,2],"low":0,"high":3}}
-← {"event":"button","id":"ok"}
-← {"event":"text","text":"lo que escribió la persona"}
-```
-
-`BLOS_LANG` trae el idioma y, con el permiso `data`, `BLOS_DATA` la carpeta propia. Corre sin privilegios, sin red, con 256 MB de memoria como máximo y sin acceso a ningún otro archivo (Landlock, espacios de nombres y límites de recursos). El permiso `serial` agrega los puertos USB-serie conectados, en `BLOS_SERIAL`. `modules/unidades` es el ejemplo más corto en Rust.
-
-### En C++
-
-`sdk/blackline.hpp` es un solo archivo, sin dependencias. `modules/instrumentos` lo usa para leer un puerto serie:
-
-```cpp
-#include "blackline.hpp"
-int main() {
-    int n = 0; auto show = [&] { blackline::View v; v.title = "Contador"; v.lines = {std::to_string(n)}; v.buttons = {{"mas", "+1"}}; v.show(); };
-    show(); return blackline::run([&](const blackline::Event& e) { if (e.id == "mas") n++; show(); });
-}
-```
-
-Se compila con `g++ -std=c++17 -Os -static`. Ni el sistema ni los módulos están certificados como software médico (IEC 62304) ni para controlar maquinaria: sirven para registrar y desarrollar.
+Guía en [español](MODULOS.md) y en [inglés](MODULES.md).
 
 ## Gratis y Pro
 
 El sistema es gratuito. Pro es un pago único (19,99 €, impuestos incluidos) que habilita Superficies y el gráfico, las estadísticas y las alarmas de Instrumentos. La persona compra en `/os/`, sin crear cuenta; `billing/worker.js` confirma el pago con Stripe, firma la licencia (Ed25519, sin vencimiento) y la entrega en `/os/licencia/` y por correo. En el equipo es el archivo `licencia.txt`, en la partición de datos o en un pendrive, y se verifica sin conexión.
 
-Los módulos con `"plan":"pro"` sólo abren con licencia; los demás reciben `BLOS_PRO=1` si está activa. La clave pública se incluye al compilar con `BLOS_LICENSE_KEY` (la da `GET /api/os-key`); sin ella, la copia trae sólo la parte gratuita.
+Los módulos con `"plan":"pro"` sólo abren con licencia, salvo que declaren `"trial":true`: entonces abren siempre y limitan ellos mismos la prueba (Superficies, 3 locales; Instrumentos, gráfico y alarmas en los primeros 200 datos de cada registro). Todos reciben `BLOS_PRO=1` si está activa. La clave pública se incluye al compilar con `BLOS_LICENSE_KEY` (la da `GET /api/os-key`); sin ella, la copia trae sólo la parte gratuita.
+
+## Datos, hora y copias
+
+- **Pendrive con la ISO**: al primer arranque, `install::stick` agrega una partición `BLOSDATA` en el espacio libre (GPT principal y de respaldo, FAT32). Sólo si el disco de arranque es el propio pendrive (`blos.live`), la tabla es válida y todavía no hay una partición `BLOSDATA`.
+- **Hora**: si el reloj marca antes de la última hora registrada (`.hora`), el sistema la adelanta hasta esa, avisa y pasa `BLOS_CLOCK=unset` a los módulos hasta que la persona la confirme.
+- **Copia**: ZIP sin compresión con `notas/`, `modulos-datos/` y `licencia.txt`. Al reponer no pisa archivos distintos.
+- **Actualizar un disco**: escribe los archivos nuevos al lado, los relee, y recién entonces los reemplaza. Sólo toca la partición de arranque.
+
+## Página
+
+`pagina.py` genera `index.html` (español) y `en/index.html` (inglés) con `pagina.css` y `descargas.json` (versión, tamaños y sumas de lo ya publicado).
 
 ## Licencias de terceros
 

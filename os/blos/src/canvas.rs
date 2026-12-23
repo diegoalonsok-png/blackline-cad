@@ -14,7 +14,10 @@ impl Rect {
 pub enum Weight { Regular, Bold }
 struct Glyph { w: i32, h: i32, dx: i32, dy: i32, a: Vec<u8> }
 
+/// Tema de contraste alto, para sol directo o baja visión: fondo blanco, trazos y texto negros.
+fn high(c: Color) -> Color { match c { 0x0d0f12 | 0x111216 | 0x17191e | 0x1d2026 | 0x191b21 | 0x0e1014 | 0x111315 | 0x14161a => 0xffffff, 0x181b20 => 0xf1f1f1, 0x1d3a47 => 0xcbe6f1, 0x353a43 | 0x32353d | 0x777d88 | 0x3b5a68 | 0xf0f2f5 | 0xf5f6f8 => 0x000000, 0x23272e | 0x262a31 => 0x8a8a8a, 0xa6aeb9 | 0x6f7884 => 0x2b2b2b, 0x8dcce0 => 0x00486b, 0xf0b84a => 0x7a4a00, 0xd58483 => 0xb00020, 0x2a1a1c => 0xffe5e8, c => c } }
 pub struct Canvas {
+    pub contrast: bool,
     pub w: i32,
     pub h: i32,
     pub px: Vec<Color>,
@@ -29,18 +32,18 @@ fn mix(bg: Color, fg: Color, a: u32) -> Color {
 impl Canvas {
     pub fn new(w: i32, h: i32) -> Self {
         let f = |b: &'static [u8]| FontRef::try_from_slice(b).expect("tipografía incluida");
-        Canvas { w, h, px: vec![0; (w * h) as usize], cache: HashMap::new(),
+        Canvas { contrast: false, w, h, px: vec![0; (w * h) as usize], cache: HashMap::new(),
             fonts: [f(include_bytes!("../assets/Inter-Regular.otf")), f(include_bytes!("../assets/Inter-SemiBold.otf"))] }
     }
     fn blend(&mut self, x: i32, y: i32, c: Color, a: u32) {
         if a > 0 && x >= 0 && y >= 0 && x < self.w && y < self.h { let p = &mut self.px[(y * self.w + x) as usize]; *p = mix(*p, c, a); }
     }
-    pub fn fill(&mut self, r: Rect, c: Color) {
+    pub fn fill(&mut self, r: Rect, c: Color) { let c = if self.contrast { high(c) } else { c };
         let (x0, x1) = (r.x.clamp(0, self.w), (r.x + r.w).clamp(0, self.w));
         for y in r.y.clamp(0, self.h)..(r.y + r.h).clamp(0, self.h) { let o = (y * self.w) as usize; if x1 > x0 { self.px[o + x0 as usize..o + x1 as usize].fill(c); } }
     }
     /// Rectángulo redondeado; `border` se dibuja hacia adentro.
-    pub fn round(&mut self, r: Rect, rad: i32, fill: Option<Color>, border: Option<(Color, f32)>) {
+    pub fn round(&mut self, r: Rect, rad: i32, fill: Option<Color>, border: Option<(Color, f32)>) { let (fill, border) = if self.contrast { (fill.map(high), border.map(|b| (high(b.0), b.1))) } else { (fill, border) };
         let rad = (rad as f32).min(r.w as f32 / 2.0).min(r.h as f32 / 2.0);
         let (hw, hh) = (r.w as f32 / 2.0, r.h as f32 / 2.0);
         for y in r.y.max(0)..(r.y + r.h).min(self.h) {
@@ -59,7 +62,7 @@ impl Canvas {
             }
         }
     }
-    pub fn line(&mut self, a: (f32, f32), b: (f32, f32), width: f32, c: Color) {
+    pub fn line(&mut self, a: (f32, f32), b: (f32, f32), width: f32, c: Color) { let c = if self.contrast { high(c) } else { c };
         let (dx, dy) = (b.0 - a.0, b.1 - a.1);
         let l2 = (dx * dx + dy * dy).max(1e-6);
         let m = width / 2.0 + 1.0;
@@ -77,7 +80,7 @@ impl Canvas {
         s.chars().map(|c| f.h_advance(f.glyph_id(c))).sum::<f32>().ceil() as i32
     }
     /// `y` es el borde superior de la línea; devuelve la x final.
-    pub fn text(&mut self, x: i32, y: i32, s: &str, size: f32, wt: Weight, c: Color) -> i32 {
+    pub fn text(&mut self, x: i32, y: i32, s: &str, size: f32, wt: Weight, c: Color) -> i32 { let c = if self.contrast { high(c) } else { c };
         let scale = PxScale::from(size * 1.21); // Inter: 1 em = altura / 1,21
         let mut pen = x as f32;
         let base = y as f32 + self.fonts[wt as usize].as_scaled(scale).ascent();

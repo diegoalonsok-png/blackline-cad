@@ -1,10 +1,10 @@
 name: Blackline OS
 on:
   pull_request:
-    paths: ['os/**', '!os/index.html', '!os/media/**', '.github/workflows/blackline-os.yml']
+    paths: ['os/**', '!os/index.html', '!os/en/**', '!os/licencia/**', '!os/pagina.*', '!os/descargas.json', '!os/**/*.md', '!os/media/**', '.github/workflows/blackline-os.yml']
   push:
     branches: [main]
-    paths: ['os/**', '!os/index.html', '!os/media/**']
+    paths: ['os/**', '!os/index.html', '!os/en/**', '!os/licencia/**', '!os/pagina.*', '!os/descargas.json', '!os/**/*.md', '!os/media/**']
   workflow_dispatch:
     inputs:
       release:

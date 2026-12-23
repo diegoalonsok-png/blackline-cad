@@ -16,14 +16,18 @@ pub fn volume(f: &mut (impl Read + Seek)) -> Option<(String, &'static str)> {
     if &b[82..87] == b"FAT32" { return Some((text(&b[71..82]), "vfat")); }
     None
 }
+/// Disco al que pertenece una partición (o el propio disco).
+pub fn disk_of(n: &str) -> String { fs::canonicalize(format!("/sys/class/block/{n}")).ok().filter(|p| p.join("partition").exists()).and_then(|p| Some(p.parent()?.file_name()?.to_string_lossy().into_owned())).unwrap_or(n.into()) }
+/// Monta los datos. Desde un medio externo prefiere los suyos y nunca usa los de un sistema instalado en el equipo; instalado, prefiere los de su disco.
 fn data() {
-    for _ in 0..20 { // un pendrive tarda unos segundos en aparecer
+    let line = fs::read_to_string("/proc/cmdline").unwrap_or_default(); let live = line.contains("blos.live");
+    for turn in 0..20 { // un pendrive tarda unos segundos en aparecer
         let parts: Vec<String> = fs::read_dir("/sys/class/block").into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| !n.starts_with("loop") && !n.starts_with("ram")).collect();
-        for n in &parts { let dev = format!("/dev/{n}"); let Ok(mut f) = fs::File::open(&dev) else { continue }; let Some((label, kind)) = volume(&mut f) else { continue };
-            if label != "BLOSDATA" { continue }
-            let opt = if kind == "vfat" { "umask=000,utf8" } else { "" };
+        let vols: Vec<(String, String, &str)> = parts.into_iter().filter_map(|n| { let (l, k) = volume(&mut fs::File::open(format!("/dev/{n}")).ok()?)?; Some((n, l, k)) }).collect(); let own = if live { crate::install::source() } else { None }; let installed: Vec<String> = vols.iter().filter(|v| v.1 == "BLOSBOOT").map(|v| disk_of(&v.0)).collect();
+        let mut l: Vec<(bool, String, &str)> = vols.into_iter().filter(|v| v.1 == "BLOSDATA").filter_map(|(n, _, k)| { let d = disk_of(&n); let there = installed.contains(&d); if live && there { return None; } Some((!(own.as_ref() == Some(&d) || !live && there), n, k)) }).collect(); l.sort();
+        for (other, n, kind) in l { if other && live && turn < 8 { break; } let dev = format!("/dev/{n}"); let opt = if kind == "vfat" { "umask=000,utf8" } else { "" };
             match mount(&dev, "/data", kind, libc::MS_NOSUID | libc::MS_NODEV | libc::MS_NOATIME, opt) { Ok(_) => { log(&format!("datos en {dev} ({kind})")); fs::write("/run/persistent", &dev).ok(); return; } Err(e) => log(&format!("no se pudo montar {dev}: {e}")) } }
-        if Path::new("/run/no-usb-wait").exists() || fs::read_to_string("/proc/cmdline").is_ok_and(|c| c.contains("blos.nodata")) { break; }
+        if Path::new("/run/no-usb-wait").exists() || line.contains("blos.nodata") { break; }
         std::thread::sleep(Duration::from_millis(150));
     }
     mount("tmpfs", "/data", "tmpfs", libc::MS_NOSUID | libc::MS_NODEV, "size=50%").ok(); log("datos en memoria: no hay una partición BLOSDATA");
@@ -35,6 +39,8 @@ fn drivers() {
         if unsafe { libc::syscall(libc::SYS_finit_module, f.as_raw_fd(), c"".as_ptr(), 0) } == 0 { n += 1; } }
     log(&format!("{n} controladores cargados"));
 }
+/// Sin red ni reloj de placa la hora puede arrancar mal: nunca retrocede respecto de la última registrada, y avisa hasta que alguien la confirme.
+fn clock() { let last = fs::read_to_string("/data/.hora").ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0u64).max(1_796_083_200); if crate::platform::now() < last { crate::platform::set_time(last); fs::write("/run/hora-sin-confirmar", "").ok(); log("la hora no está confirmada"); } }
 fn stop(cmd: libc::c_int) -> ! {
     // SAFETY: fin ordenado del equipo.
     unsafe { libc::kill(-1, libc::SIGTERM); std::thread::sleep(Duration::from_millis(300)); libc::kill(-1, libc::SIGKILL); libc::sync(); libc::umount2(c"/data".as_ptr(), 0); libc::sync(); libc::reboot(cmd); }
@@ -44,7 +50,7 @@ pub fn run() -> ! {
     let _ = mount("devtmpfs", "/dev", "devtmpfs", libc::MS_NOSUID, "mode=755"); let _ = mount("proc", "/proc", "proc", 14, ""); let _ = mount("sysfs", "/sys", "sysfs", 14, "");
     let _ = mount("tmpfs", "/run", "tmpfs", 6, "mode=755"); let _ = mount("tmpfs", "/tmp", "tmpfs", 6, "mode=1777");
     log(&format!("Blackline OS {} · {}", env!("CARGO_PKG_VERSION"), std::env::consts::ARCH));
-    drivers(); crate::install::first_boot(); data();
+    drivers(); crate::install::first_boot(); data(); clock();
     let nets: Vec<String> = fs::read_dir("/sys/class/net").into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect(); log(&format!("interfaces de red: {}", nets.join(" ")));
     if let Ok(t) = fs::File::options().write(true).open("/dev/tty0") { unsafe { libc::ioctl(t.as_raw_fd(), 0x4B3A as _, 1) }; } // KD_GRAPHICS
     let mut fails: Vec<Instant> = vec![];
