@@ -16,5 +16,6 @@ Environment=XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=Blackline WLR_RENDERER_
 ExecStart=/usr/bin/labwc -C /etc/labwc -s /usr/lib/blackline/escritorio
 Restart=always
 RestartSec=2
+TimeoutStopSec=5
 [Install]
 WantedBy=multi-user.target

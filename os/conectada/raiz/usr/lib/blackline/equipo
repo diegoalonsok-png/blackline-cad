@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sirve el escritorio en 127.0.0.1:8181 y le da acceso a la red, el Bluetooth, el sonido y el encendido del equipo.
 Sólo atiende al propio escritorio: exige la dirección exacta y un encabezado que otra página no puede mandar."""
-import http.server, json, mimetypes, os, re, subprocess, threading, urllib.parse, urllib.request
+import http.server, json, mimetypes, os, re, subprocess, threading, time, urllib.parse, urllib.request
 RAIZ = os.environ.get('BLACKLINE_WEB', '/usr/share/blackline'); PUERTO = int(os.environ.get('BLACKLINE_PUERTO', '8181')); SITIO = f'127.0.0.1:{PUERTO}'
 mimetypes.add_type('application/wasm', '.wasm'); mimetypes.add_type('text/javascript', '.mjs'); mimetypes.add_type('text/javascript', '.js'); mimetypes.add_type('application/manifest+json', '.webmanifest')
 MAC = re.compile(r'^([0-9A-F]{2}:){5}[0-9A-F]{2}$')
@@ -31,7 +31,7 @@ def estado():
             'redes': [{'tipo': tipo(t), 'nombre': c} for _, t, s, c in disp if s == 'connected' and t in ('ethernet', 'wifi', 'gsm', 'bt')],
             'wifi': corre('nmcli', '-t', 'radio', 'wifi')[1].strip() == 'enabled' if any(l[1] == 'wifi' for l in disp) else None, 'modem': any(l[1] == 'gsm' for l in disp),
             'pendrive': corre('findmnt', '-no', 'FSTYPE', '/run/live/medium')[1].strip() == 'iso9660', 'volumen': {'nivel': round(float(vol[1]) * 100), 'mudo': bool(vol[2])} if vol else None, 'bluetooth': bt(),
-            'datos': open('/run/blackline-datos').read().strip() if os.path.exists('/run/blackline-datos') else ''}
+            'zona': os.path.realpath('/etc/localtime').partition('zoneinfo/')[2], 'datos': open('/run/blackline-datos').read().strip() if os.path.exists('/run/blackline-datos') else ''}
 def wifi():
     v = {}
     for l in lineas('-f', 'IN-USE,SIGNAL,SECURITY,SSID', 'device', 'wifi', 'list', '--rescan', 'auto', t=30):
@@ -40,6 +40,21 @@ def wifi():
         if not o or n['conectada'] or n['fuerza'] > o['fuerza'] and not o['conectada']: v[l[3]] = n
     guardadas = {l[0] for l in lineas('-f', 'NAME,TYPE', 'connection') if l[1:] == ['802-11-wireless']}
     return {'redes': [{**r, 'guardada': r['nombre'] in guardadas} for r in sorted(v.values(), key=lambda r: (not r['conectada'], -r['fuerza']))[:40]]}
+ZONA = '/datos/zona'
+def pone_zona(z):
+    if not re.fullmatch(r'[A-Za-z_]+(/[A-Za-z0-9_+\-]+){0,2}', z) or not os.path.isfile('/usr/share/zoneinfo/' + z): return 1, '', 'datos'
+    r = corre('timedatectl', 'set-timezone', z)
+    if not r[0]: open(ZONA, 'w').write(z)
+    return r
+def hora():
+    """Al primer encendido con internet, la zona horaria se toma del sitio propio. Después manda la que haya elegido la persona."""
+    if os.path.exists(ZONA) and not pone_zona(open(ZONA).read().strip())[0]: return
+    while not os.path.exists(ZONA):
+        try:
+            with urllib.request.urlopen(urllib.request.Request('https://blackline-cad.org/media/hora', headers={'User-Agent': 'BlacklineOS'}), timeout=10) as r:
+                if not pone_zona(json.loads(r.read(500)).get('zona', ''))[0]: return
+        except (OSError, ValueError, AttributeError): pass
+        time.sleep(20)
 trabajo = None
 def instalando(): return trabajo is not None and trabajo.poll() is None
 def discos():
@@ -54,7 +69,12 @@ def orden(q):
         if not red or len(red.encode()) > 32 or red.startswith('-') or len(clave) > 63 or '\n' in clave: return mal
         if not clave and any(l[0] == red for l in lineas('-f', 'NAME', 'connection')): return corre('nmcli', '-w', '40', 'connection', 'up', 'id', red, t=50)
         # La clave entra por la entrada estándar: no queda a la vista en la lista de procesos.
-        return corre('nmcli', '-w', '40', '--ask', 'device', 'wifi', 'connect', red, t=50, entra=clave + '\n') if clave else corre('nmcli', '-w', '40', 'device', 'wifi', 'connect', red, t=50)
+        antes = any(l[0] == red for l in lineas('-f', 'NAME', 'connection'))
+        r = corre('nmcli', '-w', '40', '--ask', 'device', 'wifi', 'connect', red, t=50, entra=clave + '\n') if clave else corre('nmcli', '-w', '40', 'device', 'wifi', 'connect', red, t=50)
+        if r[0] and not antes: corre('nmcli', 'connection', 'delete', 'id', red) # una clave mal escrita no queda guardada
+        # Algunas placas informan una clave rechazada como «no se encontró la red»: si sigue a la vista, el problema es la clave.
+        if r[0] and clave and 'could not be found' in r[2] and any(l[0] == red for l in lineas('-f', 'SSID', 'device', 'wifi', 'list', '--rescan', 'no')): return 1, '', 'Secrets were required'
+        return r
     if h == 'olvidar': return corre('nmcli', 'connection', 'delete', 'id', txt) if txt and not txt.startswith('-') else mal
     if h == 'celular':
         if not re.fullmatch(r'\w[\w.\-]{0,59}', txt): return mal
@@ -71,6 +91,7 @@ def orden(q):
             corre('bluetoothctl', 'trust', txt, t=8)
         return corre('bluetoothctl', '--timeout', '15', 'connect', txt, t=20)
     if h == 'volumen': return sesion('wpctl', 'set-volume', '@DEFAULT_AUDIO_SINK@', f'{max(0, min(100, int(x)))}%')
+    if h == 'zona': return pone_zona(txt)
     if h == 'mudo': return sesion('wpctl', 'set-mute', '@DEFAULT_AUDIO_SINK@', '1' if x else '0')
     if h == 'instalar': # pide la palabra escrita además del disco: un clic perdido no borra nada
         if q.get('palabra') not in ('BORRAR', 'ERASE') or not re.fullmatch(r'/dev/[a-z0-9]{2,20}', txt): return mal
@@ -108,4 +129,4 @@ class Puerta(http.server.BaseHTTPRequestHandler):
         except (ValueError, TypeError, AttributeError): r, e = 1, 'datos'
         motivo = '' if not r else 'clave' if re.search(r'[Ss]ecrets were required|802-11-wireless-security|property is invalid', e) else 'alcance' if 'No network with SSID' in e else 'falla'
         self.manda(200, json.dumps({'bien': r == 0, 'motivo': motivo}).encode())
-if __name__ == '__main__': http.server.ThreadingHTTPServer(('127.0.0.1', PUERTO), Puerta).serve_forever()
+if __name__ == '__main__': threading.Thread(target=hora, daemon=True).start(); http.server.ThreadingHTTPServer(('127.0.0.1', PUERTO), Puerta).serve_forever()
