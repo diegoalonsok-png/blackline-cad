@@ -7,10 +7,10 @@ def corre(*a, **k): return subprocess.run(a, check=True, capture_output=True, te
 def discos():
     todo = json.loads(corre('lsblk', '-bJo', 'NAME,TYPE,SIZE,MODEL,RO,TRAN,RM,PKNAME,LABEL,FSTYPE,MOUNTPOINTS'))['blockdevices']
     medio = corre('findmnt', '-no', 'SOURCE', MEDIO).strip()
-    def hojas(d): yield d; [(yield from hojas(h)) for h in d.get('children', [])]
+    def hojas(d): return [d] + [x for h in d.get('children', []) for x in hojas(h)]
     v = []
     for d in todo:
-        h = list(hojas(d)); usado = any(f"/dev/{x['name']}" == medio or any(m for m in x.get('mountpoints') or []) for x in h)
+        h = hojas(d); usado = any(f"/dev/{x['name']}" == medio or any(m for m in x.get('mountpoints') or []) for x in h)
         if d['type'] != 'disk' or d['ro'] or usado or d['size'] < MIN or re.match(r'(loop|zram|ram|sr|fd)', d['name']): continue
         tipos = {x.get('fstype') for x in h}; tiene = 'Blackline OS' if any(x.get('label') == 'BLACKLINE' for x in h) else 'Windows' if tipos & {'ntfs', 'BitLocker'} else 'macOS' if tipos & {'apfs', 'hfsplus'} else 'Linux' if tipos & {'ext4', 'btrfs', 'xfs', 'crypto_LUKS'} else ''
         v.append({'id': f"/dev/{d['name']}", 'nombre': (d['model'] or d['name']).strip()[:60], 'gb': round(d['size'] / 1e9), 'tiene': tiene, 'cifrado': bool(tipos & {'BitLocker', 'crypto_LUKS'}), 'usb': d['tran'] == 'usb'})

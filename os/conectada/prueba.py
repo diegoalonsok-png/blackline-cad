@@ -76,6 +76,10 @@ v.sh("nmcli con delete 'Campo Norte'"); bien = v.sh("printf 'cosecha2026\\n' | n
 print(v.hasta(API + 'estado', 'Campo Norte')[-400:]); v.sh('true'); v.pide('input-send-event', events=[{'type': 'abs', 'data': {'axis': 'x', 'value': int(35 / 1280 * 32767)}}, {'type': 'abs', 'data': {'axis': 'y', 'value': int(768 / 800 * 32767)}}]); time.sleep(.3)
 for d in (True, False): v.pide('input-send-event', events=[{'type': 'btn', 'data': {'down': d, 'button': 'left'}}]); time.sleep(.2)
 time.sleep(5); muestra(v.foto('conectada')); assert 'Campo Norte' in v.sh('ls /datos/red')[0]
+# Bluetooth: dos placas virtuales. La segunda hace de auricular visible y el panel tiene que encontrarla.
+print('bluetooth:', v.sh('(apt-get update && apt-get install -y --no-install-recommends bluez-test-tools) >/tmp/apt 2>&1; tail -1 /tmp/apt; modprobe hci_vhci; which btvirt', 200)[0]); v.sh('btvirt -l2 >/dev/null 2>&1 & sleep 3'); print(v.sh('bluetoothctl list')[0]); v.sh("curl -s -H 'X-Blackline: equipo' -H 'Content-Type: application/json' -d '{\"hacer\": \"bt\", \"valor\": true}' http://127.0.0.1:8181/_equipo/orden")
+print('panel bluetooth:', v.hasta(API + 'estado', r'"bluetooth": \{')[-260:])
+print('zona:', v.sh('timedatectl show -p Timezone; cat /datos/zona; true')[0])
 print('fallas de servicios:', v.sh('systemctl --failed --no-legend --no-pager')[0] or 'ninguna'); v.sh('echo prueba > /datos/marca')
 print('controlador Broadcom:', v.sh('modinfo -F version wl')[0]); assert v.sh('modinfo -F alias wl')[1] == 0
 manda = lambda d: v.sh(f"curl -s -H 'X-Blackline: equipo' -H 'Content-Type: application/json' -d '{json.dumps(d)}' http://127.0.0.1:8181/_equipo/orden")[0]
