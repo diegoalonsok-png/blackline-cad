@@ -95,7 +95,7 @@ def raspi():
     """Raspberry Pi 3 emulada: crea la partición de datos en la tarjeta, guarda una nota y la conserva al volver a encender."""
     card = f'{out}/tarjeta.img'; subprocess.run(['cp', f'{out}/blackline-os-raspberry-pi.img', card], check=True); os.truncate(card, 2 << 30); d = ['-drive', f'file={card},if=sd,format=raw']; data = f'{card}@@{524288 * 512}'
     v = VM('raspi', (0, 0), d, append='blos.grow'); v.wait('partición de datos creada', 300); v.wait(r'pantalla \d+x\d+ · 3 módulos', 300); time.sleep(6); assert v.usual(v.shot('raspi')), 'la interfaz se ve en pantalla'; v.keys('nota\n'); v.keys('desde la placa'); v.key('esc'); v.keys('sistema\n'); time.sleep(3); v.shot('raspi-sistema'); v.keys('apagar\n'); v.wait('blos: apagado', 120); v.end()
-    assert mt('mtype', '-i', data, '::/notas/Nota 1.txt').stdout == b'desde la placa'; v = VM('raspi2', (0, 0), d, append='blos.grow'); v.wait(r'datos en /dev/mmcblk\dp2 \(vfat\)', 300); v.wait(r'pantalla \d+x\d+', 120); assert 'creada' not in v.text(); v.q('quit'); print('Raspberry Pi 3: arranca, crea sus datos una sola vez y los conserva')
+    got = mt('mtype', '-i', data, '::/notas/Nota 1.txt'); assert got.stdout == b'desde la placa', (got, mt('mdir', '-/', '-i', data, '::/').stdout.decode(errors='replace')); v = VM('raspi2', (0, 0), d, append='blos.grow'); v.wait(r'datos en /dev/mmcblk\dp2 \(vfat\)', 300); v.wait(r'pantalla \d+x\d+', 120); assert 'creada' not in v.text(); v.q('quit'); print('Raspberry Pi 3: arranca, crea sus datos una sola vez y los conserva')
 if __name__ == '__main__' and os.environ.get('BLOS_TEST_LICENSE'): pro(os.environ['BLOS_TEST_LICENSE']); print('OK')
 elif __name__ == '__main__' and arch == 'raspi': raspi(); print('OK')
 elif __name__ == '__main__':
