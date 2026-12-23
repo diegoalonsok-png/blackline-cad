@@ -61,7 +61,7 @@ button,select,summary{color:inherit;cursor:pointer;font:inherit}
 .film .fallback{display:block;padding:12px;text-align:center}
 .story .film,.still,.front-demo img{border:1px solid var(--line);border-radius:20px}
 .flipped{grid-template-columns:minmax(0,1.17fr) minmax(0,.83fr)}
-.flipped .film{order:-1}
+.flipped :is(.film,.still){order:-1}
 .section,.section.download-section{padding:clamp(52px,6vw,114px) 6%;background:var(--bg)}
 .section h2,.studio-title{font-size:clamp(34px,3.7vw,66px);line-height:1.04;font-weight:450;letter-spacing:-.05em;text-wrap:balance}
 .still{display:block;position:relative;overflow:hidden;background:#08090a;color:white}
@@ -117,7 +117,7 @@ button,select,summary{color:inherit;cursor:pointer;font:inherit}
  .opening .pitch h1 em{display:inline}
  .opening .subtitle{margin-top:17px;max-width:32em}
  .pitch .kicker,.story .kicker{margin-bottom:17px}
- .flipped .film{order:initial}
+ .flipped :is(.film,.still){order:initial}
  .section,.section.download-section{padding-inline:5%}
  .hero-modules{justify-content:start;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 4%}
  .hero-modules .button{justify-content:start;padding:0 5px;min-height:41px}
@@ -271,3 +271,4 @@ html[data-theme=light]{--grid:#0000000f}
 
 /* Tres videos seguidos: bloques, plantas y ArqAssist */
 .insert-films .story+.story{margin-top:clamp(56px,7vw,120px)}
+.os-still{margin:0;overflow:hidden}.os-still img{width:100%;height:auto;display:block}html[lang=es] .os-still .only-en,html:not([lang=es]) .os-still .only-es{display:none}

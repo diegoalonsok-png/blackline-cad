@@ -110,6 +110,7 @@
   ['simple','Simple / full workspace · Ctrl+0 / Cmd+0','<path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><path d="M9 12h6"/>',()=>window.CAD2D_SIMPLE_WORKSPACE?.toggle()],
   ['voiceGuide','Voice Guide · command explanations','<path d="M3 9v6h4l5 4V5L7 9H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',openVoiceGuide],
   ['arqassist','ARQASSIST · Show / hide architectural AI','<path d="M3 21V5h18v16H3zM3 13h8V5M11 13h10M11 13v4"/><path d="M15 21v-4h6"/>',()=>{const toggle=window.CAD2D_EXTENSIONS?.toggleArchitectureBar;if(toggle)toggle();else CORE.command('ARQASSIST')}],
+  ['ficha','House data sheet · areas, heights and openings','<path d="M3 11 9 5l6 6v9H3z"/><path d="M7 20v-5h4v5"/><path d="M18 7h3M18 12h3M18 17h3"/>',()=>window.CAD2D_HOUSE_SHEET?window.CAD2D_HOUSE_SHEET.open():CORE.command('HOUSESHEET')],
   ['search','Search the web · Blackline Search','<circle cx="10.5" cy="10.5" r="7"/><path d="M15.600 15.600 21 21M10.500 13.600V7.600M8 10l2.500-2.500L13 10"/>',()=>window.open('/search/','_blank','noopener')]
  ];
  const css=document.createElement('style');
