@@ -150,7 +150,7 @@ impl Shell {
             Act::Key(c) => { self.char(c); self.shift = false; } Act::Shift => self.shift = !self.shift, Act::Symbols => self.sym = !self.sym, Act::BackKey => self.back(), Act::EnterKey => self.enter(),
         }
     }
-    fn char(&mut self, c: char) { self.armed = None; if self.page == Page::Edit { if self.text.len() < 1 << 20 { self.text.insert(self.cur, c); self.cur += 1; self.dirty = true; } } else if self.typing() { if self.text.len() < 200 { self.text.push(c) } } else if self.cmd.chars().count() < 60 { self.cmd.push(c) } }
+    fn char(&mut self, c: char) { self.armed = None; self.focus = usize::MAX; if self.page == Page::Edit { if self.text.len() < 1 << 20 { self.text.insert(self.cur, c); self.cur += 1; self.dirty = true; } } else if self.typing() { if self.text.len() < 200 { self.text.push(c) } } else if self.cmd.chars().count() < 60 { self.cmd.push(c) } }
     fn back(&mut self) { if self.page == Page::Edit { if self.cur > 0 { self.cur -= 1; self.text.remove(self.cur); self.dirty = true; } } else if self.typing() { self.text.pop(); } else { self.cmd.pop(); } }
     fn enter(&mut self) { if self.page == Page::Edit { return self.char('\n'); } #[cfg(target_os = "linux")] if self.page == Page::Install && self.target.is_some() { return self.confirm_install(); } if self.typing() && self.focus == usize::MAX { let s: String = self.text.drain(..).collect(); if let Some((_, r)) = &mut self.run { r.send(Msg { event: "text", id: None, text: Some(&s) }) } return; } if !self.cmd.is_empty() { let c = std::mem::take(&mut self.cmd); return self.command(c.trim()); } if let Some((_, a)) = self.hits.get(self.focus).cloned() { self.act(a) } }
     fn command(&mut self, c: &str) {

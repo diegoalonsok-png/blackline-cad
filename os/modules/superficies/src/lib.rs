@@ -42,7 +42,7 @@ impl<S: Store> App<S> {
                 (_, Some("csv")) => note = match self.store.write("superficies.csv", csv(&self.rooms).as_bytes()) { Ok(_) => t("Guardado en superficies.csv", "Saved to superficies.csv").into(), Err(e) => e.to_string() }, _ => {} }
             self.store.write("locales.txt", &self.rooms.iter().map(|r| format!("{} {} x {}\n", r.name, r.a, r.b)).collect::<String>().as_bytes()).ok();
         }
-        let mut l: Vec<String> = self.rooms.iter().map(|r| format!("{}  ·  {:.2} × {:.2} m  =  {:.2} m²", r.name, r.a, r.b, r.a * r.b)).collect(); l.push(format!("TOTAL  =  {:.2} m²", total(&self.rooms))); if !note.is_empty() { l.push(note); }
+        let loc = |s: String| if en { s } else { s.replace('.', ",") }; let mut l: Vec<String> = self.rooms.iter().map(|r| format!("{}  ·  {}", r.name, loc(format!("{:.2} × {:.2} m  =  {:.2} m²", r.a, r.b, r.a * r.b)))).collect(); l.push(loc(format!("TOTAL  =  {:.2} m²", total(&self.rooms)))); if !note.is_empty() { l.push(note); }
         serde_json::json!({"title": t("Superficies", "Areas"), "lines": l, "input": t("Dormitorio 3,20 x 3,50", "Bedroom 3.20 x 3.50"), "buttons": [{"id":"csv","label":t("Guardar CSV", "Save CSV")},{"id":"pdf","label":t("Informe PDF", "PDF report")},{"id":"undo","label":t("Quitar último", "Remove last")}]}).to_string()
     }
 }

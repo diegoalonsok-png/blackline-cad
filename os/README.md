@@ -52,7 +52,8 @@ Una carpeta en `modulos/` de la partición de datos, con un programa ejecutable 
 El programa escribe una vista por línea y lee un evento por línea, en JSON:
 
 ```
-→ {"title":"Hola","lines":["Texto"],"buttons":[{"id":"ok","label":"Aceptar"}],"input":"Escribí algo"}
+→ {"title":"Hola","lines":["Texto"],"buttons":[{"id":"ok","label":"Aceptar"}],"input":"Escribí algo",
+   "alert":"Aviso en rojo","chart":{"values":[1,2.5,2],"low":0,"high":3}}
 ← {"event":"button","id":"ok"}
 ← {"event":"text","text":"lo que escribió la persona"}
 ```
@@ -75,13 +76,9 @@ Se compila con `g++ -std=c++17 -Os -static`. Ni el sistema ni los módulos está
 
 ## Gratis y Pro
 
-El sistema es gratuito. Los módulos con `"plan":"pro"` piden un comprobante firmado (Ed25519) que se guarda como `licencia.txt` en la partición de datos y se verifica sin conexión. La forma de venta y el precio están por decidir; el código del servidor (`GET /api/os-license` en `billing/worker.js`) no está activo.
+El sistema es gratuito. Pro es un pago único (19,99 €, impuestos incluidos) que habilita Superficies y el gráfico, las estadísticas y las alarmas de Instrumentos. La persona compra en `/os/`, sin crear cuenta; `billing/worker.js` confirma el pago con Stripe, firma la licencia (Ed25519, sin vencimiento) y la entrega en `/os/licencia/` y por correo. En el equipo es el archivo `licencia.txt`, en la partición de datos o en un pendrive, y se verifica sin conexión.
 
-La emisión se activa con dos valores, que salen del mismo par de claves:
-- `OS_LICENSE_KEY`: secreto del Worker `cad2d-billing`, clave privada PKCS#8 en base64. Nunca va al repositorio.
-- `BLOS_LICENSE_KEY`: variable del repositorio en GitHub, clave pública en base64url. Se incluye al compilar.
-
-Sin ellos, el sistema funciona completo en su parte gratuita.
+Los módulos con `"plan":"pro"` sólo abren con licencia; los demás reciben `BLOS_PRO=1` si está activa. La clave pública se incluye al compilar con `BLOS_LICENSE_KEY` (la da `GET /api/os-key`); sin ella, la copia trae sólo la parte gratuita.
 
 ## Licencias de terceros
 

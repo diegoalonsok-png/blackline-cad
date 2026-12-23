@@ -78,12 +78,26 @@ def install(fw):
     time.sleep(3); v.shot('instalar-3'); v.q('quit'); v.p.wait(); chk = subprocess.run(['sfdisk', '--verify', disk], capture_output=True, text=True); assert chk.returncode == 0 and not chk.stderr, chk.stderr
     v = usual('instalado', d, 'disco', 'instalado-0'); v.keys('sistema\n'); time.sleep(1.5); v.shot('instalado-1'); v.keys('nota\n'); v.keys('desde el disco'); v.key('esc'); v.keys('apagar\n'); v.p.wait(60)
     assert mt('mtype', '-i', data, '::/notas/Nota 2.txt').stdout == b'desde el disco', 'el sistema instalado guarda en su disco'; print('instalación en disco: arranca solo y conserva los datos')
+def pro(token):
+    """Pro: licencia en un pendrive, gráfico y alarma con un instrumento emulado, e informe PDF. Usa una imagen compilada con la clave de prueba."""
+    disk = f'{out}/pro.img'; stick = f'{out}/pendrive.img'
+    for f, k, a in ((disk, 256, ['mkfs.ext4', '-qF', '-L', 'BLOSDATA']), (stick, 64, ['mkfs.vfat', '-F', '32', '-n', 'PEN'])): open(f, 'wb').truncate(0); os.truncate(f, k << 20); subprocess.run(a + [f], check=True, stdout=subprocess.DEVNULL)
+    open(f'{out}/licencia.txt', 'w').write(token + '\n'); subprocess.run(['mcopy', '-i', stick, f'{out}/licencia.txt', '::/'], check=True); tty = f'/tmp/blos-{os.getpid()}-pro'
+    v = VM('pro', (1280, 800), ['-drive', f'file={disk},if=virtio,format=raw', '-device', 'qemu-xhci', '-chardev', f'socket,id=eq,path={tty},server=on,wait=off', '-device', 'usb-serial,chardev=eq', '-drive', f'file={stick},if=none,id=p,format=raw', '-device', 'usb-storage,drive=p']); v.wait('pantalla 1280x800'); time.sleep(2)
+    v.keys('superficies\n'); v.key('tab'); v.key('ret'); time.sleep(1.5); v.shot('pro-cuenta'); v.key('esc'); eq = socket.socket(socket.AF_UNIX); eq.connect(tty); v.keys('instrumentos\n'); v.wait('módulo instrumentos iniciado'); time.sleep(1); v.key('tab'); v.key('tab'); v.key('ret'); time.sleep(1.5)
+    import math
+    for i in range(60): eq.sendall(f'TEMP;{21 + 3 * math.sin(i / 6):.2f};HUM;{60 - i / 10:.1f}\r\n'.encode()); time.sleep(.04)
+    time.sleep(1); v.keys('19.5 23\n'); eq.sendall(b'TEMP;25.40;HUM;54.0\r\n'); time.sleep(1.2); v.shot('pro-instrumentos'); v.key('esc'); v.key('esc'); v.keys('superficies\n'); v.wait('módulo superficies iniciado'); v.keys('cocina 3 x 2,40\n'); v.keys('estar 4,20 x 5\n'); v.key('tab'); v.key('tab'); v.key('ret'); time.sleep(1); v.shot('pro-superficies'); v.key('esc'); v.key('esc'); v.keys('apagar\n'); v.wait('blos: apagado'); v.end()
+    cat = lambda f: subprocess.run(['debugfs', '-R', f'cat {f}', disk], capture_output=True).stdout
+    assert cat('/licencia.txt').decode() == token; assert cat('/modulos-datos/superficies/superficies.pdf').startswith(b'%PDF-1.4'); ls = subprocess.run(['debugfs', '-R', 'ls -p /modulos-datos/instrumentos', disk], capture_output=True, text=True).stdout
+    csv = cat('/modulos-datos/instrumentos/' + re.search(r'registro-[\d-]+\.csv', ls)[0]).decode(); assert csv.startswith('fecha_utc;dato;alarma') and csv.rstrip().endswith('Z;"TEMP;25.40;HUM;54.0";1'), csv[-300:]; print('Pro: licencia desde pendrive, alarma registrada e informe PDF')
 def raspi():
     """Raspberry Pi 3 emulada: crea la partición de datos en la tarjeta, guarda una nota y la conserva al volver a encender."""
     card = f'{out}/tarjeta.img'; subprocess.run(['cp', f'{out}/blackline-os-raspberry-pi.img', card], check=True); os.truncate(card, 2 << 30); d = ['-drive', f'file={card},if=sd,format=raw']; data = f'{card}@@{524288 * 512}'
     v = VM('raspi', (0, 0), d, append='blos.grow'); v.wait('partición de datos creada', 300); v.wait(r'pantalla \d+x\d+ · 3 módulos', 300); time.sleep(6); assert v.usual(v.shot('raspi')), 'la interfaz se ve en pantalla'; v.keys('nota\n'); v.keys('desde la placa'); v.key('esc'); v.keys('sistema\n'); time.sleep(3); v.shot('raspi-sistema'); v.keys('apagar\n'); v.wait('blos: apagado', 120); v.end()
     assert mt('mtype', '-i', data, '::/notas/Nota 1.txt').stdout == b'desde la placa'; v = VM('raspi2', (0, 0), d, append='blos.grow'); v.wait(r'datos en /dev/mmcblk\dp2 \(vfat\)', 300); v.wait(r'pantalla \d+x\d+', 120); assert 'creada' not in v.text(); v.q('quit'); print('Raspberry Pi 3: arranca, crea sus datos una sola vez y los conserva')
-if __name__ == '__main__' and arch == 'raspi': raspi(); print('OK')
+if __name__ == '__main__' and os.environ.get('BLOS_TEST_LICENSE'): pro(os.environ['BLOS_TEST_LICENSE']); print('OK')
+elif __name__ == '__main__' and arch == 'raspi': raspi(); print('OK')
 elif __name__ == '__main__':
     disk = f'{out}/datos.img'; subprocess.run(['truncate', '-s', '64M', disk], check=True); subprocess.run(['rm', '-rf', f'{out}/semilla'], check=True); s = f'{out}/semilla'; os.makedirs(f'{s}/modulos/sonda'); os.makedirs(f'{s}/notas'); open(f'{s}/notas/secreto.txt', 'w').write('x')
     subprocess.run(['install', '-m755', f'{here}/target/{arch}-unknown-linux-gnu/release/sonda', f'{s}/modulos/sonda/sonda'], check=True); open(f'{s}/modulos/sonda/module.json', 'w').write('{"id":"sonda","name":{"es":"Sonda"},"summary":{"es":"Prueba"},"version":"1","exec":"sonda","plan":"free","permissions":["data"]}')
