@@ -1,7 +1,7 @@
 'use strict';
 // Página de Blackline OS: carga el sistema en WebAssembly, guarda los archivos en IndexedDB y le pasa teclado, ratón y dedos.
 (async () => {
-  const $ = id => document.getElementById(id), canvas = $('c'), box = $('s'), keys = $('k'), file = $('f'), notice = $('e');
+  const $ = id => document.getElementById(id), canvas = $('c'), box = $('s'), keys = $('k'), file = $('f'), shot = $('p'), notice = $('e');
   const enc = new TextEncoder(), dec = new TextDecoder(), ctx = canvas.getContext('2d', { alpha: false });
   let x, db = null, w = 0, h = 0, k = 1, queued = false;
   const es = /^es/i.test(navigator.language), t = (a, b) => es ? a : b; if (!es) document.documentElement.lang = 'en';
@@ -20,6 +20,7 @@
     js_download: (p, n, b, m) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes(b, m)], { type: 'application/octet-stream' })); a.download = dec.decode(bytes(p, n)); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); },
     js_buy: en => { location.assign((location.protocol === 'https:' ? '' : 'https://blackline-cad.org') + '/os/?lang=' + (en ? 'en' : 'es') + '#pro'); },
     js_folder: () => { link(); },
+    js_photo: () => { shot.value = ''; shot.click(); },
     js_import: () => { file.value = ''; file.click(); }
   };
   // Copia automática en una carpeta del equipo (en los navegadores que lo permiten). Sólo escribe: nunca borra ni lee de ahí.
@@ -38,7 +39,7 @@
   try {
     const inline = $('wasm'); let m;
     if (inline) m = await WebAssembly.instantiate(Uint8Array.from(atob(inline.textContent.trim()), c => c.charCodeAt(0)), { env });
-    else { const r = await fetch('blos.wasm?v=27fda0938372'); if (!r.ok) throw new Error(r.status);
+    else { const r = await fetch('blos.wasm?v=a8cd777f6e68'); if (!r.ok) throw new Error(r.status);
       const parts = []; let n = 0; if (r.body) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; bar.style.width = Math.min(96, n / 1.9e4) + '%'; say(`${t('Cargando el sistema', 'Loading the system')}: ${(n / 1e6).toFixed(1)} MB`); } } else parts.push(await r.arrayBuffer());
       m = await WebAssembly.instantiate(await new Blob(parts).arrayBuffer(), { env }); }
     x = m.instance.exports;
@@ -67,6 +68,8 @@
   addEventListener('keydown', e => { if (e.isComposing || e.ctrlKey || e.metaKey) return; if (control[e.key]) { e.preventDefault(); x.blos_key(control[e.key]); draw(); } else if (document.activeElement !== keys) keys.focus({ preventScroll: true }); });
   if (fine) keys.focus({ preventScroll: true });
   file.addEventListener('change', async () => { for (const f of file.files) x.blos_import(...give(enc.encode(f.name)), ...give(new Uint8Array(await f.arrayBuffer()))); draw(); });
+  // Imagen de fondo: el navegador abre cualquier formato que conozca (también el de iPhone), y se guarda como JPG de tamaño razonable.
+  shot.addEventListener('change', async () => { const f = shot.files[0]; if (!f) return; const u = URL.createObjectURL(f); try { const i = new Image(); i.src = u; await i.decode(); const q = Math.min(1, 2560 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(i.naturalWidth * q)); c.height = Math.max(1, Math.round(i.naturalHeight * q)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .9)); x.blos_import(...give(enc.encode('fondo.img')), ...give(new Uint8Array(await b.arrayBuffer()))); draw(); } catch (e) { tell(t('Este navegador no puede abrir esa imagen', 'This browser cannot open that image')); } finally { URL.revokeObjectURL(u); } });
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !$('wasm')) navigator.serviceWorker.register('sw.js').catch(() => {});
   navigator.storage?.persist?.().catch(() => {});
 })();
