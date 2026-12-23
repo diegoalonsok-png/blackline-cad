@@ -4,7 +4,11 @@
   const $ = id => document.getElementById(id), canvas = $('c'), box = $('s'), keys = $('k'), file = $('f'), notice = $('e');
   const enc = new TextEncoder(), dec = new TextDecoder(), ctx = canvas.getContext('2d', { alpha: false });
   let x, db = null, w = 0, h = 0, k = 1, queued = false;
-  const fail = m => { notice.hidden = false; notice.textContent = m; };
+  const es = /^es/i.test(navigator.language), t = (a, b) => es ? a : b; if (!es) document.documentElement.lang = 'en';
+  const say = m => { notice.textContent = m; };
+  const fail = why => { notice.hidden = false; say(''); const p = document.createElement('p'), b = document.createElement('button'), a = document.createElement('a'); p.textContent = why; b.textContent = t('Reintentar', 'Try again'); b.onclick = () => location.reload(); a.href = 'https://blackline-cad.org/os/' + (es ? '' : 'en/'); a.textContent = t('Ver Blackline OS y sus descargas', 'See Blackline OS and its downloads'); const d = document.createElement('div'); d.append(p, b, a); notice.append(d); };
+  say(t('Iniciando Blackline OS…', 'Starting Blackline OS…'));
+  if (typeof WebAssembly !== 'object') return fail(t('Este navegador es demasiado antiguo: no admite WebAssembly. Actualizalo o usá otro.', 'This browser is too old: it does not support WebAssembly. Update it or use another one.'));
   const store = mode => db.transaction('files', mode).objectStore('files');
   const bytes = (p, n) => new Uint8Array(x.memory.buffer, p, n).slice();
   const give = b => { const p = x.blos_alloc(b.length); new Uint8Array(x.memory.buffer, p, b.length).set(b); return [p, b.length]; };
@@ -20,9 +24,12 @@
   try {
     const inline = $('wasm'); let m;
     if (inline) m = await WebAssembly.instantiate(Uint8Array.from(atob(inline.textContent.trim()), c => c.charCodeAt(0)), { env });
-    else { const r = await fetch('blos.wasm'); if (!r.ok) throw new Error(r.status); m = await WebAssembly.instantiate(await r.arrayBuffer(), { env }); }
+    else { const r = await fetch('blos.wasm'); if (!r.ok) throw new Error(r.status);
+      const parts = []; let n = 0; if (r.body) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; say(`${t('Cargando el sistema', 'Loading the system')}: ${(n / 1e6).toFixed(1)} MB`); } } else parts.push(await r.arrayBuffer());
+      m = await WebAssembly.instantiate(await new Blob(parts).arrayBuffer(), { env }); }
     x = m.instance.exports;
-  } catch (e) { return fail('No se pudo iniciar Blackline OS / Could not start Blackline OS'); }
+  } catch (e) { return fail(t('No se pudo cargar el sistema. Revisá la conexión: sólo hace falta la primera vez. Tus archivos no se tocaron.', 'The system could not be loaded. Check the connection: it is only needed the first time. Your files were not touched.')); }
+  say(t('Abriendo tus archivos…', 'Opening your files…'));
   if (db) await new Promise(ok => { const r = store('readonly').openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return ok(); x.blos_file(...give(enc.encode(c.key)), ...give(new Uint8Array(c.value))); c.continue(); }; r.onerror = ok; });
   const size = () => { const r = box.getBoundingClientRect(); k = Math.min(devicePixelRatio || 1, Math.sqrt(8e6 / Math.max(1, r.width * r.height))); return [Math.max(240, Math.round(r.width * k)), Math.max(240, Math.round(r.height * k))]; };
   const paint = () => { queued = false; const p = x.blos_draw(); if (p) ctx.putImageData(new ImageData(new Uint8ClampedArray(x.memory.buffer, p, w * h * 4), w, h), 0, 0); };

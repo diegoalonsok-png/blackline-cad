@@ -22,7 +22,7 @@ ol{padding-left:22px;max-width:70ch}li{margin:0 0 9px}code,pre{font:14px/1.55 ui
 ul{padding-left:22px;max-width:74ch}.dl td:last-child{white-space:nowrap;text-align:right;padding-right:0}.dl th{width:24%;padding-right:22px}.dl small{display:block;color:var(--muted);margin-top:7px}.plans td,.plans th[scope=col]{text-align:center;width:110px;padding-right:0}.plans small{display:block;color:var(--muted)}.plans .price td,.plans .price th{padding-top:16px;border:0;font-size:18px}.buy{font:inherit;font-weight:620}.pro{color:var(--gold);font-weight:650}footer{border-top:1px solid #32353d;background:var(--bar);padding:26px clamp(16px,4vw,48px);display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--muted);font-size:15px}footer a{color:var(--muted)}
 html[lang=es] [data-en],html[lang=en] [data-es]{display:none}
 @media(max-width:720px){.dl,.dl tbody,.dl tr,.dl th,.dl td{display:block;width:auto}.dl tr{padding:14px 0;border-bottom:1px solid #23272e}.dl th,.dl td{border:0;padding:4px 0}.dl td:last-child{text-align:left;padding-top:10px}header{flex-wrap:wrap}nav{order:3;width:100%;margin:0}#lang{margin-left:auto}.shots{grid-template-columns:1fr}.shots figure:last-child{max-width:300px}}
-</style></head><body>
+</style></head><body><!--email_off-->
 <header><a class="brand" href="/os/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg>Blackline OS</a>
 <nav aria-label="Blackline"><a href="/">CAD2D3D BIM</a><a href="/plans/">Plans</a><a href="/blocks/">Blocks</a><a href="/convert/">Convert</a><a href="/search/">Search</a></nav><button id="lang" type="button" aria-label="English">EN</button></header>
 <main><div class="hero"><h1 id="t">…</h1><p class="lead" id="s" role="status"></p>
@@ -42,4 +42,4 @@ $('down').onclick=function(){var a=document.createElement('a');a.href=URL.create
 $('here').onclick=function(){if(st==='done')return location.assign('/os/app/');var r=indexedDB.open('blackline-os',1);r.onupgradeneeded=function(){r.result.createObjectStore('files')};r.onerror=bad;r.onsuccess=function(){var x=r.result.transaction('files','readwrite');x.objectStore('files').put(new TextEncoder().encode(lic),'/data/licencia.txt');x.onerror=bad;x.oncomplete=function(){st='done';$('here').textContent=d.lang==='es'?'Abrir Blackline OS':'Open Blackline OS';draw()}};
 function bad(){$('s').textContent=d.lang==='es'?'Este navegador no permite guardar datos. Bajá licencia.txt e importala desde Cuenta.':'This browser does not allow saving data. Download licencia.txt and import it from Account.'}};
 draw();ask()})();
-</script></body></html>
+</script><!--/email_off--></body></html>
