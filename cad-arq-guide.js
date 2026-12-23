@@ -169,7 +169,8 @@ function decorate(b){
  const run=b.querySelector('[data-arq-run]');b.insertBefore(help,run||null);
  help.onclick=()=>document.getElementById('cadArqGuide')?closeGuide():openGuide();
  let seen=null;try{seen=localStorage.getItem(KEY)}catch(e){}
- if(seen===null&&b.style.display!=='none')setTimeout(openGuide,250);
+ // Quien llega desde el buscador ya trae su pedido: la carátula no se le pone delante.
+ if(seen===null&&!window.CAD2D_ARQ_PENDING&&b.style.display!=='none')setTimeout(openGuide,250);
 }
 // Pedidos de biblioteca escritos en ArqAssist: «todas las plantas», «todos los bloques», «biblioteca de bloques…».
 function libraryRequest(raw){

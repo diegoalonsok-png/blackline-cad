@@ -140,6 +140,8 @@ async function stripeSync(env,subId,fallback,deleted){
  await env.DB.prepare(`INSERT INTO subscriptions(id,user_id,plan,status,current_period_end,updated_at) VALUES(?,?,?,?,?,?)
   ON CONFLICT(id) DO UPDATE SET plan=excluded.plan,status=excluded.status,current_period_end=excluded.current_period_end,updated_at=excluded.updated_at`)
   .bind(o.id,user.id,plan,deleted?'canceled':o.status,o.current_period_end||o.items?.data?.[0]?.current_period_end||0,now()).run();
+ // El regalo no puede frenar el registro del cobro: si falla, queda en /api/suite-license.
+ if(!deleted&&o.status==='active'&&yearlyStripe(env,o))await suiteMail(env,o.id,user.id).catch(e=>console.error('suite:',e&&e.message));
 }
 async function verifyStripe(env,req,raw){
  const header=req.headers.get('stripe-signature')||'';
@@ -252,6 +254,36 @@ async function osLicense(pkcs8,email){
  const key=await crypto.subtle.importKey('pkcs8',raw,{name:'Ed25519'},false,['sign']);
  const body='BLOS1.'+b64url(enc.encode(JSON.stringify({plan:'pro',email,exp:OS_FOREVER})));
  return body+'.'+b64url(await crypto.subtle.sign({name:'Ed25519'},key,enc.encode(body)));
+}
+/* Suite: el plan anual del CAD (Pro o Estudio) incluye la licencia de Blackline OS Pro, sin vencimiento.
+ * GET /api/suite-license (con sesión) → {license,email}; 202 mientras sigue la prueba gratis, 402 si el plan no es anual.
+ * Se consulta el estado real a Stripe o a Mercado Pago: la tabla subscriptions no guarda si el plan es mensual o anual. */
+const yearlyStripe=(env,o)=>{const p=o?.items?.data?.[0]?.price;return !!p&&(p.recurring?.interval==='year'||[env.PRICE_PRO_YEARLY,env.PRICE_STUDIO_YEARLY].includes(p.id))};
+async function suiteState(env,userId){
+ const {results=[]}=await env.DB.prepare("SELECT id,status FROM subscriptions WHERE user_id=? AND status IN ('active','trialing') AND current_period_end>?").bind(userId,now()).all();
+ let trial=false;
+ for(const s of results){
+  if(s.id.startsWith('mp_')){
+   const pre=await mp(env,'/preapproval/'+encodeURIComponent(s.id.slice(3)));if(!/-yearly$/.test(String(pre.external_reference||'').split('|')[1]||''))continue;
+   if(Number(pre.summarized?.charged_quantity)>0)return {paid:s.id};trial=true;
+  }else{
+   const r=await fetch('https://api.stripe.com/v1/subscriptions/'+encodeURIComponent(s.id),{headers:{authorization:'Bearer '+env.STRIPE_SECRET_KEY}});if(!r.ok)throw Error('Stripe '+r.status);
+   const o=await r.json();if(!yearlyStripe(env,o))continue;if(o.status==='active')return {paid:s.id};if(o.status==='trialing')trial=true;
+  }
+ }
+ return {trial};
+}
+async function suiteMail(env,subId,userId){
+ const user=await env.DB.prepare('SELECT email FROM users WHERE id=?').bind(userId).first();if(!user?.email)return;
+ const id='suite:'+subId;await ensureOsOrders(env);
+ await env.DB.prepare('INSERT OR IGNORE INTO os_orders(session_id,email,paid,created_at) VALUES(?,?,1,?)').bind(id,user.email,now()).run();
+ const first=await env.DB.prepare('UPDATE os_orders SET mailed=1 WHERE session_id=? AND mailed=0').bind(id).run();if(!first?.meta?.changes)return;
+ const link=env.APP_ORIGIN+'/os/licencia/?suite=1',license=await osLicense((await osKey(env)).pkcs8,user.email);
+ const ok=await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:'Bearer '+env.RESEND_API_KEY,'content-type':'application/json'},body:JSON.stringify({from:env.MAIL_FROM,to:user.email,
+  subject:'Blackline OS Pro is included in your yearly plan · Está incluido en tu plan anual',
+  html:`<p>Your yearly CAD2D3D BIM plan includes a Blackline OS Pro licence. It does not expire and works on all your devices. Activate or download it here: <a href="${link}">${link}</a>. The file licencia.txt is attached.</p><p lang="es">Tu plan anual de CAD2D3D BIM incluye una licencia de Blackline OS Pro. No vence y sirve en todos tus equipos. Activala o bajala desde esa misma página. El archivo licencia.txt va adjunto.</p>`,
+  attachments:[{filename:'licencia.txt',content:btoa(license)}]})}).then(r=>r.ok).catch(()=>false);
+ if(!ok){console.error('suite: no salió el correo',subId);await env.DB.prepare('UPDATE os_orders SET mailed=0 WHERE session_id=?').bind(id).run()}
 }
 let osOrdersReady=false;
 async function ensureOsOrders(env){
@@ -502,6 +534,12 @@ async function handle(req,env){
     return cors(env,req,json({...(await planFor(env,userId)||{plan:'free'}),...extra}));
    }
    if(!userId)return cors(env,req,json({error:'iniciá sesión'},401));
+   if(path==='/api/suite-license'&&req.method==='GET'){
+    const s=await suiteState(env,userId);
+    if(!s.paid)return cors(env,req,s.trial?json({pending:true,error:'la licencia se entrega con el primer pago'},202):json({error:'el plan anual la incluye'},402));
+    const {email}=await env.DB.prepare('SELECT email FROM users WHERE id=?').bind(userId).first();
+    return cors(env,req,json({license:await osLicense((await osKey(env)).pkcs8,email),email}));
+   }
    // Nunca dos suscripciones a la vez (por ejemplo, Stripe y Mercado Pago): evita el doble cobro.
    if((path==='/api/checkout'||path==='/api/mp-checkout')&&req.method==='POST'){
     const live=await env.DB.prepare(`SELECT id FROM subscriptions WHERE user_id=? AND ${ACTIVE_SUB} LIMIT 1`).bind(userId,now()).first();
