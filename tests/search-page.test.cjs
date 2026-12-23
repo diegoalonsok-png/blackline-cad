@@ -19,7 +19,7 @@ function page(fetch){
  const document={getElementById:id=>nodes[id],createElement:element,createDocumentFragment:()=>element('div'),
    createElementNS:(_,tag)=>element(tag),documentElement:element("html"),body:element("body"),
    querySelectorAll:s=>s==="[data-scope]"?tabs:[],addEventListener(){}};
- const ctx=vm.createContext({document,location:{origin:"https://blackline-cad.org"},navigator:{language:"es-AR"},
+ const ctx=vm.createContext({document,location:{origin:"https://blackline-cad.org",search:"?lang=es"},navigator:{language:"es-AR"},
    fetch,Event,URL,URLSearchParams,AbortController,setTimeout,clearTimeout,performance,addEventListener(){}});
  vm.runInContext("this.window=this;",ctx);
  for(const [,file] of html.matchAll(/<script defer src="\.\/([\w.-]+)\?/g))vm.runInContext(read(file),ctx,{filename:file});

@@ -367,5 +367,5 @@ const urlParams=new URLSearchParams(location.search),requestedCategory=urlParams
 // A search result points to one public card. Keep all normal preview and eligibility checks.
 const requestedBlock=urlParams.get('block');
 if(safeId(requestedBlock))$('search').value=requestedBlock;else if(urlParams.get('q'))$('search').value=urlParams.get('q').slice(0,160);
-lang=urlParams.get('lang')==='en'?'en':urlParams.get('lang')==='es'?'es':saved('blackline-blocks-lang')==='en'?'en':'es';theme=saved('blackline-blocks-theme')==='dark'?'dark':'light';apply();load();
+lang=urlParams.get('lang')==='en'?'en':urlParams.get('lang')==='es'?'es':saved('blackline-blocks-lang')==='es'?'es':'en';theme=saved('blackline-blocks-theme')==='dark'?'dark':'light';apply();load();
 </script></body></html>

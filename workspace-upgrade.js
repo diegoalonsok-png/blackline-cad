@@ -410,7 +410,8 @@ const key='blackline-mac-tool-palettes-v1';
 let prefs={draw:false,model:false,design:false,bim:false};
 try{const saved=JSON.parse(localStorage.getItem(key)||'{}');prefs={draw:saved.draw===true,model:saved.model===true,design:saved.design===true,bim:saved.bim===true};if(prefs.bim){prefs.draw=false;prefs.model=false;prefs.design=false}else if(prefs.design){prefs.draw=false;prefs.model=false}}catch(_){}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(prefs))}catch(_){}};
-const es=()=>/^es/i.test(doc.documentElement.lang||'es');
+// La página se escribe en español y se traduce después: el idioma vigente es el elegido por la persona, inglés si no eligió.
+const es=()=>{try{return /^es/i.test(localStorage.getItem('cad2d-alias-language')||'')}catch(_){return false}};
 const tr=(s,e)=>es()?s:e;
 const style=doc.createElement('style');style.id='blMacPaletteStyle';
 style.textContent=
@@ -513,6 +514,29 @@ style.textContent+=`
 .bl-mac-hierarchy button:active,.bl-mac-tools button:active{background:#1b2633!important;border-color:#8acbf9!important}
 .bl-mac-footer{background:#0f1113!important;border-top-color:#25292e!important;color:#9aa4ae!important}
 .bl-design-options select{background:#0f1113!important;border-color:#353b43!important}
+`;
+/* Modo claro: rótulos y ayudas que quedaban casi del color del fondo. */
+style.textContent+=`
+.app.bl-light aside.sidebar.rightside .panel-content :is(label,label output,.format-row strong,.format-row span,p,.bl-imported-title,.cad-quick-summary,.cad-quick-help,.font-preview),.app.bl-light header.brandbar label,.app.bl-light .cmd .cad-command-active{color:#2b3640!important}
+`;
+/* Modo claro: la paleta acompaña en gris espacial (23 dic 2026). Los dibujos se oscurecen en bloque para que se lean. */
+style.textContent+=`
+.bl-light .bl-mac-palette{background:#b4bac2!important;border-color:#8b929c!important;color:#171c22!important}
+.bl-light .bl-mac-head{background:#9ea5ae!important;border-bottom-color:#828a94!important}
+.bl-light .bl-mac-head button{border-right-color:#8b929c!important;color:#2a3038!important}
+.bl-light .bl-mac-head button[aria-selected=true]{background:#b4bac2!important;color:#0f1317!important;box-shadow:inset 0 -2px #1c62a6!important}
+.bl-light .bl-mac-head button:hover{background:#a9b0b9!important}
+.bl-light .bl-mac-search{background:#d9dde2!important;border-color:#868e98!important;color:#171c22!important}
+.bl-light .bl-mac-search::placeholder{color:#4a525c!important;opacity:1!important}
+.bl-light .bl-mac-scroll{scrollbar-color:#767e88 #b4bac2!important}
+.bl-light .bl-mac-group{border-bottom-color:#98a0a9!important;box-shadow:0 1px 0 #ffffff38!important}
+.bl-light .bl-mac-group summary,.bl-light .bl-mac-group summary::marker,.bl-light .bl-mac-density{color:#171c22!important}
+.bl-light .bl-mac-tools button svg{filter:brightness(.4) saturate(1.9)!important}
+.bl-light .bl-mac-hierarchy button:hover,.bl-light .bl-mac-tools button:hover{background:#cbd0d6!important;border-color:#7d858f!important}
+.bl-light .bl-mac-hierarchy button:active,.bl-light .bl-mac-tools button:active{background:#c3d6ea!important;border-color:#1c62a6!important}
+.bl-light .bl-mac-footer{background:#9ea5ae!important;border-top-color:#828a94!important;color:#1f252c!important}
+.bl-light .bl-design-tools button span,.bl-light .bl-mac-options label{color:#171c22!important}
+.bl-light .bl-design-options select{background:#d9dde2!important;border-color:#868e98!important;color:#171c22!important}
 `;
 doc.head.append(style);
 const make=(tag,cls,txt)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
