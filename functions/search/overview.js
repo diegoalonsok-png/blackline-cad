@@ -1,6 +1,12 @@
 // Resumen con IA de los primeros resultados, con citas [n]. Los extractos llegan del navegador y no se guarda ninguna pregunta.
 import {MODEL,reply,flat,allowed} from "../../lib/search-ai.mjs";
 const DAILY=200;
+const fold=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+/** Fuente que respalda una frase sin cita: tiene que contener todos sus números y casi todas sus palabras significativas. */
+function backing(text,sources){
+ const words=[...new Set(fold(text).match(/[\p{L}\d]{4,}/gu)||[])],nums=text.replace(/\[\d+\]/g,"").match(/\d+/g)||[];if(words.length<2)return 0;let best=0,score=.6;
+ sources.forEach((s,i)=>{const t=fold(s.title+" "+s.content);if(nums.some(n=>!t.includes(n)))return;const v=words.filter(w=>t.includes(w.slice(0,Math.max(4,w.length-2)))).length/words.length;if(v>score){score=v;best=i+1}});return best;
+}
 /** Deja sólo texto con citas válidas. Una frase con números que no están en ninguna fuente se descarta;
  * si la descartada es la primera, que es la respuesta, no hay resumen: los detalles sueltos confunden. */
 export function check(text,sources){
@@ -9,7 +15,7 @@ export function check(text,sources){
   const line=raw.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,"").trim();if(!line)continue;
   const keep=[];
   for(const p of line.match(/[^.!?]+(?:[.!?](?!\s|$)[^.!?]*)*[.!?]*(?:\s*\[\d+\](?:\s*,?\s*\[\d+\])*[.!?]?)?/g)||[]){
-   const ids=[...new Set([...p.matchAll(/\[(\d+)\]/g)].map(m=>+m[1]).filter(n=>n>=1&&n<=sources.length))];if(!ids.length){if(first&&p.trim().length>=12)return [];continue}
+   const ids=[...new Set([...p.matchAll(/\[(\d+)\]/g)].map(m=>+m[1]).filter(n=>n>=1&&n<=sources.length))];if(!ids.length){const n=backing(p,sources);if(n)ids.push(n);else{if(first&&p.trim().length>=12)return [];continue}}
    const say=p.replace(/\s*\[\d+\]\s*,?/g,"").replace(/\s+([.,;])/g,"$1").trim();if(say.length<12||/https?:|www\./i.test(say))continue;
    const of=n=>sources[n-1].title+" "+sources[n-1].content;
    for(const n of say.match(/\d+(?:[.,]\d+)*/g)||[])if(!ids.some(i=>of(i).includes(n))){const other=sources.findIndex((_,i)=>of(i+1).includes(n))+1;if(other)ids.push(other);else ids.length=0}

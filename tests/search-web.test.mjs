@@ -168,3 +168,9 @@ test("overview: grouped citations keep the answer, and details never appear with
  assert.deepEqual(checkOverview("Fue proyectada en 1948 por Le Corbusier [1].",src)[0][0].ids,[1,2]);
  assert.deepEqual(checkOverview("La proyectó otro arquitecto en 1951 [1]. Colaboró Bernhard Hoesli [1].",src),[]);
 });
+
+test("overview: an uncited sentence is kept only when a source really backs it",()=>{
+ const src=[{title:"Sydney Opera House",content:"Designed by Jørn Utzon, a Danish architect, and Ove Arup & Partners, the Sydney Opera House is one of the most distinctive buildings."},{title:"Tours",content:"Book a guided tour of the building."}];
+ assert.deepEqual(checkOverview("The Sydney Opera House was designed by the Danish architect Jørn Utzon.",src)[0][0].ids,[1]);
+ assert.deepEqual(checkOverview("The Sydney Opera House was designed by Oscar Niemeyer in 1950.",src),[]);
+});
