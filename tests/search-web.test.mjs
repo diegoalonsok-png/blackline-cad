@@ -130,3 +130,11 @@ test("bilingual CAD vocabulary, clean excerpts and object constraints",()=>{
  assert.equal(r.length,1);assert.equal(r[0].url,"https://good.example/");
  assert.equal(r[0].content,"Sliding doors are available in the DXF block library.");
 });
+
+import {idiom as searchIdiom,inLanguage} from "../lib/web-search.mjs";
+test("la respuesta y los primeros resultados salen en el idioma de la pregunta",()=>{
+ const fr="La Villa Savoye est une des dernières maisons de la période dite des villas blanches de l’architecte Le Corbusier.",es="La Villa Savoye es un edificio situado en Poissy, a las afueras de París, que fue proyectado por Le Corbusier.",en="The Villa Savoye was designed by Le Corbusier and is one of the icons of modern architecture in France.";
+ assert.deepEqual([fr,es,en,"Villa Savoye"].map(searchIdiom),["fr","es","en",""]);
+ const r=inLanguage([{title:"",content:fr},{title:"Villa Savoye",content:""},{title:"",content:es}],[{text:fr},{text:es}],"es");
+ assert.deepEqual(r.results.map(x=>x.content),[es,"",fr]);assert.deepEqual(r.answer,[{text:es}]);
+});

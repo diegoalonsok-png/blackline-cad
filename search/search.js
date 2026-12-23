@@ -67,12 +67,27 @@ async function learnResult(r,ordered,b){
 }
 function scoreFeatures(r){return validVector(r.features)?r.features.reduce((s,x,i)=>s+x*modelWeights[i],0):1;}
 
-function setTheme(dark){document.documentElement.dataset.theme=dark?"dark":"light";document.body.style.removeProperty("background-color");$("color").value=dark?"#151515":"#ffffff"}
+// Fondo elegido con el pincel: un color o una imagen propia. Queda sólo en este navegador; con «Restablecer» se borra.
+const BACK="blackline-search-background",SHADES=["#151515","#0f2233","#17322b","#3a2230","#3d2c17","#ffffff","#f3eee3","#e4ecf5","#e6efe4","#f6e3de"];
+function saveBack(v){try{if(v)localStorage.setItem(BACK,JSON.stringify(v));else localStorage.removeItem(BACK);return true}catch{return false}}
+function setTheme(dark){document.documentElement.dataset.theme=dark?"dark":"light";for(const k of ["--bg","--card","--panel","--border","--muted","--fg"])document.documentElement.style.removeProperty(k);document.body.style.removeProperty("background-color");$("backdrop")?.remove();$("color").value=dark?"#151515":"#ffffff";for(const b of $("swatches").children)b.setAttribute("aria-pressed","false")}
+const light=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.slice(i,i+2),16)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+function setBackground(c){const dark=light(c)<.18;setTheme(dark);$("color").value=c;const r=document.documentElement.style,ink=dark?"#ffffff":"#101418";r.setProperty("--bg",c);r.setProperty("--fg",ink);r.setProperty("--card",`color-mix(in srgb,${c} 92%,${ink})`);r.setProperty("--panel",`color-mix(in srgb,${c} 94%,${ink})`);r.setProperty("--border",`color-mix(in srgb,${c} 74%,${ink})`);r.setProperty("--muted",`color-mix(in srgb,${c} 24%,${ink})`);document.body.style.backgroundColor=c;for(const b of $("swatches").children)b.setAttribute("aria-pressed",String(b.dataset.c===c))}
+// La política de la página no admite imágenes ajenas como fondo: la propia se dibuja en un lienzo, detrás de todo.
+function setPicture(p,bitmap){setBackground(p.c);const c=document.createElement("canvas");c.id="backdrop";c.setAttribute("aria-hidden","true");c.width=bitmap.width;c.height=bitmap.height;c.getContext("2d").drawImage(bitmap,0,0);document.body.prepend(c);for(const b of $("swatches").children)b.setAttribute("aria-pressed","false")}
+async function backPicture(f){const i=await createImageBitmap(f),k=Math.min(1,1920/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext("2d");x.drawImage(i,0,0,c.width,c.height);const src=c.toDataURL("image/jpeg",.8),m=document.createElement("canvas");m.width=m.height=16;m.getContext("2d").drawImage(c,0,0,16,16);const px=m.getContext("2d").getImageData(0,0,16,16).data;let t=[0,0,0];for(let n=0;n<px.length;n+=4)for(let j=0;j<3;j++)t[j]+=px[n+j]/256;const dark=light("#"+t.map(v=>Math.min(255,Math.round(v)).toString(16).padStart(2,"0")).join(""))<.3;const tone=t.map(v=>Math.round(dark?v*.28:255-(255-v)*.22));return {c:"#"+tone.map(v=>Math.min(255,v).toString(16).padStart(2,"0")).join(""),src,bitmap:c}}
 setTheme(true);
-$("theme").onclick=()=>setTheme(document.documentElement.dataset.theme!=="dark");
-$("paint").onclick=()=>{$("palette").hidden=!$("palette").hidden;$("paint").setAttribute("aria-expanded",String(!$("palette").hidden))};
-$("color").oninput=()=>{const c=$("color").value;const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));setTheme(.299*v[0]+.587*v[1]+.114*v[2]<128);$("color").value=c;document.body.style.backgroundColor=c};
-$("resetColor").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark");
+$("swatches").replaceChildren(...SHADES.map(c=>{const b=document.createElement("button");b.type="button";b.dataset.c=c;b.style.background=c;b.setAttribute("aria-label",c);b.setAttribute("aria-pressed","false");b.onclick=()=>{setBackground(c);saveBack({c})};return b}));
+$("theme").onclick=()=>{saveBack(null);setTheme(document.documentElement.dataset.theme!=="dark")};
+const openPalette=on=>{$("palette").hidden=!on;$("paint").setAttribute("aria-expanded",String(on))};
+$("paint").onclick=()=>openPalette($("palette").hidden);
+document.addEventListener("pointerdown",e=>{if(!$("palette").hidden&&!e.target.closest("#palette,#paint"))openPalette(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("palette").hidden){openPalette(false);$("paint").focus()}});
+$("color").oninput=()=>{setBackground($("color").value);saveBack({c:$("color").value})};
+$("pickPicture").onclick=()=>$("pictureFile").click();
+$("pictureFile").onchange=async()=>{const f=$("pictureFile").files[0];$("pictureFile").value="";if(!f)return;const note=$("pictureNote"),es=()=>document.documentElement.lang==="es";try{const {bitmap,...p}=await backPicture(f);setPicture(p,bitmap);note.textContent=saveBack(p)?es()?"Listo. La imagen queda en este navegador.":"Done. The image stays in this browser.":es()?"La imagen se ve hasta cerrar la página: no hay lugar para guardarla.":"The image shows until you close the page: there is no room to save it."}catch{note.textContent=es()?"No se pudo abrir esa imagen. Probá con JPG o PNG.":"That image could not be opened. Try a JPG or PNG."}};
+$("resetColor").onclick=()=>{saveBack(null);setTheme(true)};
+try{const v=JSON.parse(localStorage.getItem(BACK)||"null");if(v&&/^#[0-9a-f]{6}$/i.test(v.c)){if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v.src||"")){setBackground(v.c);const raw=atob(v.src.slice(23));createImageBitmap(new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:"image/jpeg"})).then(b=>setPicture(v,b)).catch(()=>{})}else setBackground(v.c)}}catch{}
 $("q").addEventListener("input",()=>$("correction").replaceChildren());
 $("learn").onchange=()=>{if(!$("learn").checked){resetLearning();rows=rows.map(({features,...r})=>r)}if(rows.length)render(lastResearch)};
 $("localOnly").onchange=()=>{erase();$("status").textContent=$("localOnly").checked?T("Índice local · sin transmisión de consultas"):T("Modo estándar");};
@@ -747,3 +762,6 @@ document.addEventListener("keydown",e=>{
    e.preventDefault();$("q").focus();$("q").select();
  }
 });
+
+// Una pregunta que llega desde el CAD viene después del «#», que el navegador no envía al servidor.
+{const m=/^#q=(.+)$/.exec(location.hash);if(m){let q="";try{q=decodeURIComponent(m[1]).slice(0,300)}catch{}history.replaceState(null,"",location.pathname+location.search);if(q){$("q").value=q;$("q").dispatchEvent(new Event("input",{bubbles:true}));addEventListener("load",()=>setTimeout(()=>$("form").requestSubmit(),50))}}}
