@@ -9,3 +9,11 @@ test('la página en inglés no conserva texto en español',()=>{const t=en.repla
 test('las imágenes de la página existen',()=>{for(const h of [es,en])for(const m of h.matchAll(/src="(\/os\/media\/[^"]+)"/g))assert.ok(fs.existsSync(path.join(root,m[1])),m[1])});
 test('sin JavaScript el correo se lee y no se anuncia una falla de cobro',()=>{for(const h of [es,en]){assert.match(h,/<body><!--email_off-->/);assert.match(h,/id="soon" hidden><\/p>/)}});
 test('la versión en línea pide sus archivos con la misma versión',()=>{const v=read('os/app/index.html').match(/app\.js\?v=([0-9a-f]{12})"/)[1];assert.ok(read('os/app/app.js').includes(`blos.wasm?v=${v}'`));const w=read('os/app/sw.js');for(const f of ['app.js','blos.wasm'])assert.ok(w.includes(`'${f}?v=${v}'`));assert.ok(w.includes(`'blackline-os-${v}'`))});
+
+test('el editor de video publicado es el de os/web y lleva versión en cada programa', () => {
+  const fs = require('node:fs'), path = require('node:path'), at = (...p) => fs.readFileSync(path.join(__dirname, '..', 'os', ...p), 'utf8');
+  const page = at('app', 'video', 'index.html'), v = /video\.js\?v=([0-9a-f]{12})"/.exec(page)?.[1]; assert.ok(v);
+  for (const f of ['video.css', 'mediabunny.min.mjs']) assert.ok(page.includes(`${f}?v=${v}"`), f);
+  const js = at('app', 'video', 'video.js'); for (const f of ['convertir.js', 'aac.min.mjs']) assert.ok(js.includes(`${f}?v=${v}'`), f);
+  assert.equal(js.replaceAll(`?v=${v}`, ''), at('web', 'video', 'video.js')); assert.equal(at('app', 'video', 'convertir.js'), at('web', 'video', 'convertir.js'));
+});

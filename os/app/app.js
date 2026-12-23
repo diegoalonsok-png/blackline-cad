@@ -21,8 +21,12 @@
     js_buy: en => { location.assign((location.protocol === 'https:' ? '' : 'https://blackline-cad.org') + '/os/?lang=' + (en ? 'en' : 'es') + '#pro'); },
     js_folder: () => { link(); },
     js_photo: () => { shot.value = ''; shot.click(); },
+    js_video: en => { cinema(en); },
     js_import: () => { file.value = ''; file.click(); }
   };
+  // Blackline Video se abre encima del escritorio; al volver, el escritorio sigue como estaba.
+  let film = null; const cinema = en => { const q = '?lang=' + (en ? 'en' : 'es'); if ($('wasm') || location.protocol === 'file:') { open('https://blackline-cad.org/os/app/video/' + q, '_blank', 'noopener'); return; } if (film) return; film = document.createElement('iframe'); film.title = 'Blackline Video'; film.allow = 'fullscreen; autoplay'; film.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:5;background:#08090a'; film.src = 'video/' + q; document.body.append(film); film.onload = () => film?.contentWindow.focus(); };
+  addEventListener('message', e => { if (film && e.source === film.contentWindow && e.data === 'blackline-video-cerrar') { film.remove(); film = null; keys.focus({ preventScroll: true }); draw(); } });
   // Copia automática en una carpeta del equipo (en los navegadores que lo permiten). Sólo escribe: nunca borra ni lee de ahí.
   let folder = null, chain = Promise.resolve(); const inFrame = (() => { try { return self !== top; } catch (e) { return true; } })(), canLink = 'showDirectoryPicker' in window && !inFrame;
   const memo = (mode, f) => new Promise((ok, no) => { const r = indexedDB.open('blackline-os-carpeta', 1); r.onupgradeneeded = () => r.result.createObjectStore('x'); r.onerror = () => no(r.error); r.onsuccess = () => { const d = r.result, q = f(d.transaction('x', mode).objectStore('x')); q.onsuccess = () => { ok(q.result); d.close(); }; q.onerror = () => { no(q.error); d.close(); }; }; });
@@ -39,7 +43,7 @@
   try {
     const inline = $('wasm'); let m;
     if (inline) m = await WebAssembly.instantiate(Uint8Array.from(atob(inline.textContent.trim()), c => c.charCodeAt(0)), { env });
-    else { const r = await fetch('blos.wasm?v=8d4dda55c098'); if (!r.ok) throw new Error(r.status);
+    else { const r = await fetch('blos.wasm?v=62334c2a7b9c'); if (!r.ok) throw new Error(r.status);
       const parts = []; let n = 0; if (r.body) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; bar.style.width = Math.min(96, n / 1.9e4) + '%'; say(`${t('Cargando el sistema', 'Loading the system')}: ${(n / 1e6).toFixed(1)} MB`); } } else parts.push(await r.arrayBuffer());
       m = await WebAssembly.instantiate(await new Blob(parts).arrayBuffer(), { env }); }
     x = m.instance.exports;

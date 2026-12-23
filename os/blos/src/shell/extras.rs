@@ -21,7 +21,7 @@ fn sunday(y: i64, m: u32, n: i64) -> i64 { let first = day_number(y, m, 1).unwra
 pub(super) fn offset(base: i64, rule: u8, utc: i64) -> i64 { let y = civil(utc.div_euclid(86400)).0; let on = match rule { 1 => { let a = sunday(y, 3, 2) * 86400 + 7200 - base * 60; let b = sunday(y, 11, 1) * 86400 + 7200 - (base + 60) * 60; utc >= a && utc < b } 2 => { let a = sunday(y, 3, 0) * 86400 + 3600; let b = sunday(y, 10, 0) * 86400 + 3600; utc >= a && utc < b } _ => false }; base + if on { 60 } else { 0 } }
 const KEYPAD: [&str; 24] = ["C", "(", ")", "⌫", "raiz(", "^", "pi", "/", "7", "8", "9", "*", "4", "5", "6", "-", "1", "2", "3", "+", "0", ",", "sen(", "="];
 /// Palabras de una búsqueda, sin acentos ni mayúsculas.
-fn plain(s: &str) -> String { s.to_lowercase().chars().map(|c| match c { 'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' | 'ü' => 'u', c => c }).collect() }
+pub(super) fn plain(s: &str) -> String { s.to_lowercase().chars().map(|c| match c { 'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' | 'ü' => 'u', c => c }).collect() }
 impl Shell {
     pub(super) fn today(&self) -> i64 { self.local().div_euclid(86400) }
     pub(super) fn load_tasks(&mut self) { self.tasks = fs::text(&self.root.join(TASKS)).unwrap_or_default().lines().filter_map(parse_task).take(400).collect(); }
