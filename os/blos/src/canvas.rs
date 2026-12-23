@@ -13,7 +13,7 @@ impl Rect {
     pub fn inset(&self, d: i32) -> Self { Rect::new(self.x + d, self.y + d, self.w - 2 * d, self.h - 2 * d) }
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Weight { Regular, Bold }
+pub enum Weight { Regular, Bold, Serif }
 struct Glyph { w: i32, h: i32, dx: i32, dy: i32, a: Vec<u8> }
 
 /// Tema de contraste alto, para sol directo o baja visión: fondo blanco, trazos y texto negros.
@@ -21,32 +21,44 @@ fn high(c: Color) -> Color { match c { 0x0d0f12 | 0x111216 | 0x17191e | 0x1d2026
 /// Tema claro: los mismos papeles de cada color, sobre fondo claro.
 fn light(c: Color) -> Color { match c { 0x0d0f12 => 0xf4f6f9, 0x111216 | 0x17191e | 0x191b21 | 0x0e1014 | 0x14161a => 0xffffff, 0x1d2026 => 0xeceff4, 0x111315 => 0xf7f9fb, 0x181b20 => 0xe9edf2, 0x353a43 => 0xcbd3dd, 0x32353d => 0xdde2e9, 0x23272e | 0x262a31 => 0xe1e6ed, 0x777d88 => 0x8b95a3, 0xf0f2f5 | 0xf5f6f8 => 0x15181d, 0xa6aeb9 => 0x525d6a, 0x6f7884 => 0x66717f, 0xf0b84a => 0x8a5a00, 0xd58483 => 0xb3261e, 0x2a1a1c => 0xfdecea, c => c } }
 /// Color de acento: (texto y trazos, fondo de lo elegido) para el tema oscuro y para el claro.
-pub const ACCENTS: [[Color; 4]; 5] = [[0x8dcce0, 0x1d3a47, 0x0b6480, 0xd3ecf5], [0x8fd6a4, 0x1c3d2a, 0x1f7040, 0xd5f0de], [0xf0c070, 0x45350f, 0x805300, 0xfbe9c6], [0xf0a08c, 0x4a261d, 0xa83c26, 0xfcdfd7], [0xbda7f0, 0x33284f, 0x6440b8, 0xe7dffb]];
+pub const ACCENTS: [[Color; 4]; 8] = [[0x8dcce0, 0x1d3a47, 0x0b6480, 0xd3ecf5], [0x8fd6a4, 0x1c3d2a, 0x1f7040, 0xd5f0de], [0xf0c070, 0x45350f, 0x805300, 0xfbe9c6], [0xf0a08c, 0x4a261d, 0xa83c26, 0xfcdfd7], [0xbda7f0, 0x33284f, 0x6440b8, 0xe7dffb], [0x96caff, 0x1b3654, 0x155da2, 0xd6e8fb], [0xf29bc1, 0x4a2038, 0xa82a68, 0xfbdcea], [0xd3d8de, 0x343a42, 0x3f4853, 0xe0e4e9]];
 pub struct Canvas {
     pub contrast: bool,
     pub light: bool,
     pub accent: usize,
+    /// Tipografía: 0 Roboto, 1 Gelasio (con serifa), 2 Roboto Mono.
+    pub face: usize,
+    /// Redondeo de los íconos, como parte de su ancho.
+    pub corner: f32,
+    /// Imagen de la persona para el fondo, y su número de versión.
+    photo: Option<image::DynamicImage>,
+    photo_id: u32,
     /// Fondo de pantalla ya dibujado y su versión chica y difusa, para los vidrios.
     back: Vec<Color>,
     soft: (i32, i32, Vec<[f32; 3]>),
-    key: Option<(u8, bool, bool)>,
+    key: Option<(u8, bool, bool, u32)>,
     clip: Rect,
     pub w: i32,
     pub h: i32,
     pub px: Vec<Color>,
-    fonts: [FontRef<'static>; 2],
-    cache: HashMap<(GlyphId, u32, Weight), Glyph>,
+    /// Las tipografías de CAD2D3D: Roboto normal y media, y una itálica con serifa para los acentos. La cuarta sólo aporta flechas y símbolos que Roboto no trae.
+    fonts: [FontRef<'static>; 8],
+    cache: HashMap<(GlyphId, u32, usize), Glyph>,
 }
 pub fn mix(bg: Color, fg: Color, a: u32) -> Color {
     if a >= 255 { return fg; }
     let f = |s: u32| { let (b, c) = ((bg >> s) & 255, (fg >> s) & 255); ((b * (255 - a) + c * a + 127) / 255) << s };
     f(16) | f(8) | f(0)
 }
+/// Cubre toda la superficie con la imagen, sin deformarla.
+fn fill_with(p: &image::DynamicImage, w: i32, h: i32) -> Vec<Color> { p.resize_to_fill(w.max(1) as u32, h.max(1) as u32, image::imageops::FilterType::Triangle).to_rgb8().pixels().map(|c| (c[0] as u32) << 16 | (c[1] as u32) << 8 | c[2] as u32).collect() }
+fn open_photo(b: &[u8]) -> Option<image::DynamicImage> { use image::ImageDecoder; let mut r = image::ImageReader::new(std::io::Cursor::new(b)).with_guessed_format().ok()?; let mut l = image::Limits::default(); l.max_image_width = Some(12000); l.max_image_height = Some(12000); l.max_alloc = Some(200 << 20); r.limits(l);
+    let mut d = r.into_decoder().ok()?; let turn = d.orientation().ok()?; let mut p = image::DynamicImage::from_decoder(d).ok()?; p.apply_orientation(turn); if p.width().max(p.height()) > 3000 { p = p.thumbnail(3000, 3000); } Some(image::DynamicImage::ImageRgb8(p.to_rgb8())) }
 impl Canvas {
     pub fn new(w: i32, h: i32) -> Self {
         let f = |b: &'static [u8]| FontRef::try_from_slice(b).expect("tipografía incluida");
-        Canvas { contrast: false, light: false, accent: 0, back: vec![], soft: (0, 0, vec![]), key: None, clip: Rect::new(0, 0, w, h), w, h, px: vec![0; (w * h) as usize], cache: HashMap::new(),
-            fonts: [f(include_bytes!("../assets/Inter-Regular.otf")), f(include_bytes!("../assets/Inter-SemiBold.otf"))] }
+        Canvas { contrast: false, light: false, accent: 0, face: 0, corner: 0.26, photo: None, photo_id: 0, back: vec![], soft: (0, 0, vec![]), key: None, clip: Rect::new(0, 0, w, h), w, h, px: vec![0; (w * h) as usize], cache: HashMap::new(),
+            fonts: [f(include_bytes!("../assets/Roboto-Regular.ttf")), f(include_bytes!("../assets/Roboto-Medium.ttf")), f(include_bytes!("../assets/Gelasio-Italic.ttf")), f(include_bytes!("../assets/Inter-Simbolos.otf")), f(include_bytes!("../assets/Gelasio-Regular.ttf")), f(include_bytes!("../assets/Gelasio-SemiBold.ttf")), f(include_bytes!("../assets/RobotoMono-Regular.ttf")), f(include_bytes!("../assets/RobotoMono-Medium.ttf"))] }
     }
     /// Traduce un color de la interfaz al tema en uso; los demás pasan sin cambios.
     pub fn tone(&self, c: Color) -> Color {
@@ -96,21 +108,23 @@ impl Canvas {
             }
         }
     }
+    /// Tipografía y dibujo de un carácter: si la elegida no lo tiene, el de símbolos.
+    fn pick(&self, c: char, wt: Weight) -> (usize, GlyphId) { let k = match (self.face, wt) { (_, Weight::Serif) => 2, (1, Weight::Regular) => 4, (1, _) => 5, (2, Weight::Regular) => 6, (2, _) => 7, (_, Weight::Regular) => 0, _ => 1 }; let id = self.fonts[k].glyph_id(c); if id.0 == 0 { let s = self.fonts[3].glyph_id(c); if s.0 != 0 { return (3, s); } } (k, id) }
+    /// `ab_glyph` mide por la altura total de la fuente; acá los tamaños son por cuerpo.
+    fn scale(&self, k: usize, size: f32) -> PxScale { let f = &self.fonts[k]; let size = if k >= 6 { size * 0.92 } else { size }; PxScale::from(size * f.height_unscaled() / f.units_per_em().unwrap_or(1000.0)) }
     pub fn text_width(&self, s: &str, size: f32, wt: Weight) -> i32 {
-        let f = self.fonts[wt as usize].as_scaled(PxScale::from(size * 1.21));
-        s.chars().map(|c| f.h_advance(f.glyph_id(c))).sum::<f32>().ceil() as i32
+        s.chars().map(|c| { let (k, id) = self.pick(c, wt); self.fonts[k].as_scaled(self.scale(k, size)).h_advance(id) }).sum::<f32>().ceil() as i32
     }
     /// `y` es el borde superior de la línea; devuelve la x final.
     pub fn text(&mut self, x: i32, y: i32, s: &str, size: f32, wt: Weight, c: Color) -> i32 { let c = self.tone(c);
-        let scale = PxScale::from(size * 1.21); // Inter: 1 em = altura / 1,21
         let mut pen = x as f32;
-        let base = y as f32 + self.fonts[wt as usize].as_scaled(scale).ascent();
+        let base = y as f32 + size * 0.96;
         for ch in s.chars() {
-            let id = self.fonts[wt as usize].glyph_id(ch);
-            let key = (id, size.to_bits(), wt);
+            let (k, id) = self.pick(ch, wt); let scale = self.scale(k, size);
+            let key = (id, size.to_bits(), k);
             if !self.cache.contains_key(&key) {
                 let g = id.with_scale_and_position(scale, point(0.0, 0.0));
-                let gl = match self.fonts[wt as usize].outline_glyph(g) {
+                let gl = match self.fonts[k].outline_glyph(g) {
                     Some(o) => { let b = o.px_bounds(); let (w, h) = (b.width() as i32, b.height() as i32); let mut a = vec![0u8; (w * h) as usize];
                         o.draw(|gx, gy, v| if (gx as i32) < w && (gy as i32) < h { a[(gy as i32 * w + gx as i32) as usize] = (v.clamp(0.0, 1.0) * 255.0) as u8 });
                         Glyph { w, h, dx: b.min.x as i32, dy: b.min.y as i32, a } }
@@ -122,7 +136,7 @@ impl Canvas {
             let (ox, oy) = (pen.round() as i32 + g.dx, base.round() as i32 + g.dy);
             for j in 0..g.h { for i in 0..g.w { self.blend(ox + i, oy + j, c, g.a[(j * g.w + i) as usize] as u32); } }
             self.cache.insert(key, g);
-            pen += self.fonts[wt as usize].as_scaled(scale).h_advance(id);
+            pen += self.fonts[k].as_scaled(scale).h_advance(id);
         }
         pen as i32
     }
@@ -145,11 +159,17 @@ impl Canvas {
         }
         out
     }
+    /// Conserva las preferencias de aspecto al cambiar de tamaño.
+    pub fn adopt(&mut self, o: Canvas) { self.contrast = o.contrast; self.light = o.light; self.accent = o.accent; self.face = o.face; self.corner = o.corner; self.photo = o.photo; self.photo_id = o.photo_id; }
+    /// Prepara una imagen JPG o PNG para usarla de fondo. Falso si no se puede leer.
+    pub fn set_photo(&mut self, b: &[u8]) -> bool { let p = open_photo(b); let ok = p.is_some(); if ok { self.photo = p; self.photo_id += 1; } ok }
+    pub fn has_photo(&self) -> bool { self.photo.is_some() }
+    pub fn photo_thumb(&self, w: i32, h: i32) -> Option<Vec<Color>> { self.photo.as_ref().map(|p| fill_with(p, w, h)) }
     /// Pinta el fondo elegido; lo calcula sólo cuando cambia.
     pub fn backdrop(&mut self, kind: u8) {
-        let key = (kind, self.light, self.contrast);
+        let key = (kind, self.light, self.contrast, self.photo_id);
         if self.key != Some(key) {
-            self.back = if self.contrast { vec![0xffffff; (self.w * self.h) as usize] } else { crate::wall::paint(kind, self.w, self.h, self.light) }; self.key = Some(key);
+            self.back = if self.contrast { vec![0xffffff; (self.w * self.h) as usize] } else if let (5.., Some(p)) = (kind, &self.photo) { fill_with(p, self.w, self.h) } else { crate::wall::paint(kind, self.w, self.h, self.light) }; self.key = Some(key);
             let n = (self.w.max(self.h) / 40).max(4); let (sw, sh) = (self.w / n + 2, self.h / n + 2); let rgb = |c: Color| [(c >> 16 & 255) as f32, (c >> 8 & 255) as f32, (c & 255) as f32];
             let at = |x: i32, y: i32| rgb(self.back[(y.clamp(0, self.h - 1) * self.w + x.clamp(0, self.w - 1)) as usize]);
             let v = (0..sw * sh).map(|i| { let (cx, cy) = (i % sw * n, i / sw * n); let mut s = [0f32; 3]; for a in -6..=6 { for b in -6..=6 { let p = at(cx + a * n / 3, cy + b * n / 3); for j in 0..3 { s[j] += p[j] / 169.0; } } } s }).collect(); self.soft = (n, sw, v);
@@ -176,8 +196,9 @@ impl Canvas {
             let (qx, qy) = (((x - r.x) as f32 + 0.5 - hw).abs() - hw + rad, ((y - drop - r.y) as f32 + 0.5 - hh).abs() - hh + rad); let d = qx.max(qy).min(0.0) + qx.max(0.0).hypot(qy.max(0.0)) - rad; let v = (1.0 - d.max(0.0) / size as f32).clamp(0.0, 1.0); self.blend(x, y, 0, (v * v * strength * 255.0) as u32); x += 1; } }
     }
     /// Placa de un ícono: esquinas muy redondas, degradado vertical y un filo de luz arriba.
-    pub fn tile(&mut self, r: Rect, a: Color, b: Color) {
-        let rad = r.w as f32 * 0.26; let (hw, hh) = (r.w as f32 / 2.0, r.h as f32 / 2.0); let k = r.cut(self.clip);
+    pub fn tile(&mut self, r: Rect, a: Color, b: Color) { self.grad(r, r.w as f32 * self.corner, a, b) }
+    pub fn grad(&mut self, r: Rect, rad: f32, a: Color, b: Color) {
+        let rad = rad.min(r.w as f32 / 2.0).min(r.h as f32 / 2.0); let (hw, hh) = (r.w as f32 / 2.0, r.h as f32 / 2.0); let k = r.cut(self.clip);
         for y in k.y..k.y + k.h { let g = mix(a, b, ((y - r.y) * 255 / r.h.max(1)) as u32); for x in k.x..k.x + k.w {
             let (qx, qy) = (((x - r.x) as f32 + 0.5 - hw).abs() - hw + rad, ((y - r.y) as f32 + 0.5 - hh).abs() - hh + rad); let d = qx.max(qy).min(0.0) + qx.max(0.0).hypot(qy.max(0.0)) - rad; let o = (0.5 - d).clamp(0.0, 1.0); if o <= 0.0 { continue; }
             let shine = if y - r.y < r.h / 2 { ((1.5 - (-d)).clamp(0.0, 1.0) * 90.0) as u32 } else { 0 }; self.blend(x, y, mix(g, 0xffffff, shine), (o * 255.0) as u32); } }

@@ -65,7 +65,7 @@ Los módulos con `"plan":"pro"` sólo abren con licencia, salvo que declaren `"t
 ## Licencias de terceros
 
 - Núcleo Linux y controladores: paquetes de Ubuntu 24.04 sin modificar, GPL-2.0. GRUB: GPL-3.0. Cada versión publicada adjunta su código fuente.
-- Tipografía Inter: SIL OFL 1.1 (`blos/assets/Inter-LICENSE.txt`).
+- Tipografías Roboto, Roboto Mono, Gelasio y los símbolos de Inter: SIL OFL 1.1 (licencias en `blos/assets/`).
 - Firmware de arranque de Raspberry Pi: paquete linux-firmware-raspi, redistribuible sin modificar; su licencia va en la tarjeta como `LICENCIA-firmware.txt`.
 - Bibliotecas de Rust: MIT, Apache-2.0 o BSD; versiones exactas en `Cargo.lock`.
 - El código propio de esta carpeta sigue la licencia general del repositorio.
