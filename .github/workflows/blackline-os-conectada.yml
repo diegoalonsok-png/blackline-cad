@@ -1,0 +1,27 @@
+name: Blackline OS conectada
+on:
+  pull_request:
+    paths: ['os/conectada/**', '.github/workflows/blackline-os-conectada.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  imagen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Herramientas
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends mmdebstrap squashfs-tools grub-common grub-pc-bin grub-efi-amd64-bin xorriso mtools debian-archive-keyring qemu-system-x86 qemu-system-gui python3-pil
+          sudo chmod 666 /dev/kvm 2>/dev/null || true
+      - name: Imagen
+        run: sudo os/conectada/armar.sh
+      - name: Arranque en máquina emulada
+        run: sudo chown -R "$USER" os/out/conectada/iso os/out/conectada/*.iso && sudo chmod 755 os/out os/out/conectada && sudo chown "$USER" os/out os/out/conectada && python3 -u os/conectada/prueba.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capturas-conectada, path: os/out/capturas/*.png }
+      - uses: actions/upload-artifact@v4
+        with: { name: blackline-os-conectada, path: os/out/conectada/*.iso, compression-level: 0, retention-days: 7 }

@@ -1,0 +1,20 @@
+[Unit]
+Description=Pantalla de Blackline OS
+After=blackline-equipo.service systemd-user-sessions.service dbus.service
+Conflicts=getty@tty1.service
+[Service]
+User=blackline
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+Environment=XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=Blackline WLR_RENDERER_ALLOW_SOFTWARE=1
+ExecStart=/usr/bin/labwc -C /etc/labwc -s /usr/lib/blackline/escritorio
+Restart=always
+RestartSec=2
+[Install]
+WantedBy=multi-user.target

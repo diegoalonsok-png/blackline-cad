@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <core><decoration>client</decoration><gap>0</gap></core>
+  <keyboard>
+    <default/>
+    <keybind key="XF86AudioRaiseVolume"><action name="Execute" command="wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"/></keybind>
+    <keybind key="XF86AudioLowerVolume"><action name="Execute" command="wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"/></keybind>
+    <keybind key="XF86AudioMute"><action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"/></keybind>
+  </keyboard>
+  <windowRules><windowRule identifier="*"><action name="Maximize"/></windowRule></windowRules>
+</labwc_config>

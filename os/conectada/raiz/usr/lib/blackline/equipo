@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Sirve el escritorio en 127.0.0.1:8181 y le da acceso a la red, el Bluetooth, el sonido y el encendido del equipo.
+Sólo atiende al propio escritorio: exige la dirección exacta y un encabezado que otra página no puede mandar."""
+import http.server, json, mimetypes, os, re, subprocess, threading, urllib.parse, urllib.request
+RAIZ = os.environ.get('BLACKLINE_WEB', '/usr/share/blackline'); PUERTO = int(os.environ.get('BLACKLINE_PUERTO', '8181')); SITIO = f'127.0.0.1:{PUERTO}'
+mimetypes.add_type('application/wasm', '.wasm'); mimetypes.add_type('text/javascript', '.mjs'); mimetypes.add_type('text/javascript', '.js'); mimetypes.add_type('application/manifest+json', '.webmanifest')
+MAC = re.compile(r'^([0-9A-F]{2}:){5}[0-9A-F]{2}$')
+def corre(*a, t=20, entra=None):
+    try: r = subprocess.run(a, capture_output=True, text=True, timeout=t, input=entra, env={**os.environ, 'LC_ALL': 'C.UTF-8'}); return r.returncode, r.stdout, r.stderr
+    except (OSError, subprocess.TimeoutExpired) as e: return 1, '', str(e)
+def partes(l): return [x.replace('\\:', ':').replace('\\\\', '\\') for x in re.split(r'(?<!\\):', l)]
+def lineas(*a, **k): return [partes(l) for l in corre('nmcli', '-t', *a, **k)[1].splitlines() if l]
+def sesion(*a):
+    """El sonido pertenece a la sesión de la persona."""
+    import pwd
+    try: u = pwd.getpwnam('blackline').pw_uid
+    except KeyError: return 1, '', ''
+    return corre('runuser', '-u', 'blackline', '--', 'env', f'XDG_RUNTIME_DIR=/run/user/{u}', *a, t=5)
+def bt():
+    s = corre('bluetoothctl', 'show', t=5)[1]
+    if 'Controller' not in s: return None
+    lista = lambda *f: [l.split(' ', 2) for l in corre('bluetoothctl', 'devices', *f, t=5)[1].splitlines() if l.startswith('Device ')]
+    listo, par = {p[1] for p in lista('Connected')}, {p[1] for p in lista('Paired')}
+    v = [{'id': p[1], 'nombre': p[2][:60], 'conectado': p[1] in listo, 'guardado': p[1] in par} for p in lista() if len(p) == 3 and MAC.match(p[1]) and p[2].replace('-', ':') != p[1]]
+    return {'prendido': 'Powered: yes' in s, 'equipos': sorted(v, key=lambda d: (not d['conectado'], not d['guardado'], d['nombre']))[:30]}
+def estado():
+    disp = [l for l in lineas('-f', 'DEVICE,TYPE,STATE,CONNECTION', 'device') if len(l) == 4]
+    tipo = lambda t: 'cable' if t == 'ethernet' else 'celular' if t in ('gsm', 'bt') else t
+    vol = re.search(r'Volume: ([\d.]+)( \[MUTED\])?', sesion('wpctl', 'get-volume', '@DEFAULT_AUDIO_SINK@')[1])
+    return {'internet': corre('nmcli', '-t', 'networking', 'connectivity')[1].strip() or 'none',
+            'redes': [{'tipo': tipo(t), 'nombre': c} for _, t, s, c in disp if s == 'connected' and t in ('ethernet', 'wifi', 'gsm', 'bt')],
+            'wifi': corre('nmcli', '-t', 'radio', 'wifi')[1].strip() == 'enabled' if any(l[1] == 'wifi' for l in disp) else None, 'modem': any(l[1] == 'gsm' for l in disp),
+            'volumen': {'nivel': round(float(vol[1]) * 100), 'mudo': bool(vol[2])} if vol else None, 'bluetooth': bt(),
+            'datos': open('/run/blackline-datos').read().strip() if os.path.exists('/run/blackline-datos') else ''}
+def wifi():
+    v = {}
+    for l in lineas('-f', 'IN-USE,SIGNAL,SECURITY,SSID', 'device', 'wifi', 'list', '--rescan', 'auto', t=30):
+        if len(l) != 4 or not l[3]: continue
+        n = {'nombre': l[3], 'fuerza': int(l[1] or 0), 'clave': l[2] not in ('', '--'), 'empresa': '802.1X' in l[2], 'conectada': l[0] == '*'}; o = v.get(l[3])
+        if not o or n['conectada'] or n['fuerza'] > o['fuerza'] and not o['conectada']: v[l[3]] = n
+    guardadas = {l[0] for l in lineas('-f', 'NAME,TYPE', 'connection') if l[1:] == ['802-11-wireless']}
+    return {'redes': [{**r, 'guardada': r['nombre'] in guardadas} for r in sorted(v.values(), key=lambda r: (not r['conectada'], -r['fuerza']))[:40]]}
+def orden(q):
+    h, x = q.get('hacer'), q.get('valor'); txt = x if isinstance(x, str) else ''; mal = (1, '', 'datos')
+    if h == 'wifi': return corre('nmcli', 'radio', 'wifi', 'on' if x else 'off')
+    if h == 'conectar':
+        red, clave = str(q.get('red', '')), str(q.get('clave', ''))
+        if not red or len(red.encode()) > 32 or red.startswith('-') or len(clave) > 63 or '\n' in clave: return mal
+        if not clave and any(l[0] == red for l in lineas('-f', 'NAME', 'connection')): return corre('nmcli', '-w', '40', 'connection', 'up', 'id', red, t=50)
+        # La clave entra por la entrada estándar: no queda a la vista en la lista de procesos.
+        return corre('nmcli', '-w', '40', '--ask', 'device', 'wifi', 'connect', red, t=50, entra=clave + '\n') if clave else corre('nmcli', '-w', '40', 'device', 'wifi', 'connect', red, t=50)
+    if h == 'olvidar': return corre('nmcli', 'connection', 'delete', 'id', txt) if txt and not txt.startswith('-') else mal
+    if h == 'celular':
+        if not re.fullmatch(r'\w[\w.\-]{0,59}', txt): return mal
+        corre('nmcli', 'connection', 'delete', 'id', 'Celular'); return corre('nmcli', '-w', '60', 'connection', 'add', 'type', 'gsm', 'ifname', '*', 'con-name', 'Celular', 'apn', txt, t=70)
+    if h == 'bt': corre('rfkill', 'unblock', 'bluetooth'); return corre('bluetoothctl', 'power', 'on' if x else 'off', t=8)
+    if h == 'bt-buscar': return corre('bluetoothctl', '--timeout', '8', 'scan', 'on', t=14)
+    if h in ('bt-unir', 'bt-soltar', 'bt-olvidar'):
+        if not MAC.match(txt): return mal
+        if h == 'bt-soltar': return corre('bluetoothctl', 'disconnect', txt, t=15)
+        if h == 'bt-olvidar': return corre('bluetoothctl', 'remove', txt, t=10)
+        if not any(d['id'] == txt and d['guardado'] for d in (bt() or {'equipos': []})['equipos']):
+            r = corre('bluetoothctl', '--agent', 'NoInputNoOutput', '--timeout', '25', 'pair', txt, t=30)
+            if r[0]: return r
+            corre('bluetoothctl', 'trust', txt, t=8)
+        return corre('bluetoothctl', '--timeout', '15', 'connect', txt, t=20)
+    if h == 'volumen': return sesion('wpctl', 'set-volume', '@DEFAULT_AUDIO_SINK@', f'{max(0, min(100, int(x)))}%')
+    if h == 'mudo': return sesion('wpctl', 'set-mute', '@DEFAULT_AUDIO_SINK@', '1' if x else '0')
+    fin = {'apagar': 'poweroff', 'reiniciar': 'reboot', 'suspender': 'suspend'}.get(h)
+    if fin: threading.Timer(.4, lambda: corre('systemctl', fin)).start(); return 0, '', ''
+    return 1, '', 'orden'
+class Puerta(http.server.BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+    def log_message(self, *a): pass
+    def manda(self, n, b=b'', tipo='application/json', extra=()):
+        self.send_response(n); self.send_header('Content-Type', tipo); self.send_header('Content-Length', str(len(b))); self.send_header('X-Content-Type-Options', 'nosniff'); self.send_header('X-Frame-Options', 'SAMEORIGIN')
+        for k, v in extra: self.send_header(k, v)
+        self.end_headers(); self.wfile.write(b)
+    def propia(self):
+        h = self.headers; return h.get('Host') == SITIO and h.get('X-Blackline') == 'equipo' and h.get('Origin', f'http://{SITIO}') == f'http://{SITIO}' and h.get('Sec-Fetch-Site', 'same-origin') == 'same-origin'
+    def do_GET(self):
+        if self.headers.get('Host') != SITIO: return self.manda(403)
+        c = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+        if c.startswith('/_equipo/'):
+            if not self.propia(): return self.manda(403)
+            f = {'estado': estado, 'wifi': wifi}.get(c[9:]); return self.manda(200, json.dumps(f(), ensure_ascii=False).encode()) if f else self.manda(404)
+        if c == '/media/podcasts': # el lector de podcasts del sitio, que el escritorio pide a su propia dirección
+            try:
+                with urllib.request.urlopen(urllib.request.Request('https://blackline-cad.org/media/podcasts?' + urllib.parse.urlsplit(self.path).query, headers={'User-Agent': 'BlacklineOS'}), timeout=15) as r: return self.manda(200, r.read(1 << 22))
+            except (OSError, ValueError): return self.manda(424, b'{"error":"busqueda"}')
+        base = os.path.realpath(RAIZ); p = os.path.realpath(os.path.join(base, c.lstrip('/') + ('index.html' if c.endswith('/') else '')))
+        if not p.startswith(base + os.sep) or not os.path.isfile(p): return self.manda(404, b'404', 'text/plain')
+        with open(p, 'rb') as f: self.manda(200, f.read(), mimetypes.guess_type(p)[0] or 'application/octet-stream', [('Cache-Control', 'no-cache')])
+    def do_POST(self):
+        n = int(self.headers.get('Content-Length') or 0)
+        if not self.propia() or self.path != '/_equipo/orden' or n > 4096: self.close_connection = True; return self.manda(403)
+        try: r, _, e = orden(json.loads(self.rfile.read(n)))
+        except (ValueError, TypeError, AttributeError): r, e = 1, 'datos'
+        motivo = '' if not r else 'clave' if re.search(r'[Ss]ecrets were required|802-11-wireless-security|property is invalid', e) else 'alcance' if 'No network with SSID' in e else 'falla'
+        self.manda(200, json.dumps({'bien': r == 0, 'motivo': motivo}).encode())
+if __name__ == '__main__': http.server.ThreadingHTTPServer(('127.0.0.1', PUERTO), Puerta).serve_forever()
