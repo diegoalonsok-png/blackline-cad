@@ -11,9 +11,14 @@ P=(linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv udev dbus 
   labwc chromium python3 fonts-noto-core fonts-noto-color-emoji xwayland libgl1-mesa-dri
   parted gdisk e2fsprogs dosfstools ca-certificates curl tzdata systemd-timesyncd
   firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211 firmware-mediatek firmware-libertas firmware-misc-nonfree firmware-sof-signed firmware-amd-graphics firmware-intel-graphics intel-microcode amd64-microcode)
+# Ubuntu trae la clave de Debian 12; la de Debian 13 se toma del llavero actualizado que publica el propio Debian 12, ya verificado.
+A="$PWD/$O/apt"; mkdir -p "$A"/{lists/partial,cache/archives/partial,llaves}; touch "$A/estado"
+echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://deb.debian.org/debian bookworm main' > "$A/lista"
+apt12() { apt-get -q -o Dir::Etc::SourceList="$A/lista" -o Dir::Etc::SourceParts=/dev/null -o Dir::State::Lists="$A/lists" -o Dir::State::Status="$A/estado" -o Dir::Cache="$A/cache" -o APT::Sandbox::User=root "$@"; }
+apt12 update; (cd "$A/llaves" && apt12 download debian-archive-keyring && dpkg-deb -x debian-archive-keyring_*.deb .); K="$A/llaves/usr/share/keyrings/debian-archive-keyring.gpg"
 mmdebstrap --variant=minbase --architectures=amd64 --components='main non-free-firmware' --include="$(IFS=,; echo "${P[*]}")" \
   --aptopt='Apt::Install-Recommends "false"' --dpkgopt='path-exclude=/usr/share/man/*' --dpkgopt='path-exclude=/usr/share/doc/*' --dpkgopt='path-include=/usr/share/doc/*/copyright' \
-  trixie "$R" 'deb http://deb.debian.org/debian trixie main non-free-firmware' 'deb http://security.debian.org/debian-security trixie-security main non-free-firmware'
+  trixie "$R" "deb [signed-by=$K] http://deb.debian.org/debian trixie main non-free-firmware" "deb [signed-by=$K] http://security.debian.org/debian-security trixie-security main non-free-firmware"
 cp -r raiz/. "$R/"; chmod 755 "$R"/usr/lib/blackline/*; mkdir -p "$R/usr/share/blackline"; cp -r ../app/. "$R/usr/share/blackline/"; sed -i 's#</body>#<script src="equipo.js"></script></body>#' "$R/usr/share/blackline/index.html"; grep -q equipo.js "$R/usr/share/blackline/index.html"; echo "$V" > "$R/usr/share/blackline/VERSION"
 chroot "$R" sh -ec '
   useradd -m -s /bin/sh -G audio,video,input,render,netdev,bluetooth blackline; passwd -l root >/dev/null; echo blackline > /etc/hostname; echo "127.0.0.1 localhost blackline" > /etc/hosts
