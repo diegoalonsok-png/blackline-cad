@@ -24,5 +24,11 @@ fn with<R: Default>(f: impl FnOnce(&mut Shell) -> R) -> R { SHELL.with_borrow_mu
 /// Un carácter Unicode, o de -1 a -8 las teclas de control.
 #[no_mangle] pub extern "C" fn blos_key(k: i32) { with(|s| if let Some(e) = match k { -1 => Some(Event::Enter), -2 => Some(Event::Back), -3 => Some(Event::Esc), -4 => Some(Event::Tab), -5 => Some(Event::Up), -6 => Some(Event::Down), -7 => Some(Event::Left), -8 => Some(Event::Right), k => char::from_u32(k as u32).map(Event::Char) } { s.event(e) }) }
 #[no_mangle] pub extern "C" fn blos_import(p: *mut u8, pn: usize, b: *mut u8, bn: usize) { let (n, d) = (text(p, pn), take(b, bn)); with(|s| s.import(&n, &d)) }
+/// Estado de la carpeta vinculada (ver Shell::set_folder) y su nombre.
+#[no_mangle] pub extern "C" fn blos_folder(k: i32, p: *mut u8, n: usize) { let s = text(p, n); with(|x| x.set_folder(k.clamp(0, 3) as u8, s)) }
+/// Aviso de la página para la persona.
+#[no_mangle] pub extern "C" fn blos_say(p: *mut u8, n: usize) { let s = text(p, n); with(|x| x.say(s)) }
+/// Lugar que el navegador le da a la página, en bytes.
+#[no_mangle] pub extern "C" fn blos_quota(used: f64, all: f64) { sysinfo::web::QUOTA.with_borrow_mut(|q| *q = (used as u64, all as u64)) }
 /// Dibuja y devuelve los puntos en RGBA.
 #[no_mangle] pub extern "C" fn blos_draw() -> *const u8 { SHELL.with_borrow_mut(|s| { let Some((s, px)) = s else { return std::ptr::null() }; s.poll(); s.draw(); px.clear(); px.extend(s.pixels().iter().flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8, 255])); px.as_ptr() }) }

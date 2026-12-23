@@ -5,6 +5,7 @@ Sistema operativo del ecosistema Blackline: núcleo Linux y todo lo demás escri
 | Parte | Archivo | Qué hace |
 | --- | --- | --- |
 | Arranque | `blos/src/init.rs` | Monta el sistema, carga controladores, busca los datos y vigila la interfaz: si falla, la reinicia; tras tres fallas en un minuto, inicio seguro sin módulos |
+| Escritorio | `blos/src/shell/desk.rs`, `wall.rs` | Portada, dock o barra, ventana, menú, apariencia y fondos |
 | Interfaz | `blos/src/shell.rs` | Inicio, archivos, notas, módulos, sistema y cuenta; apaisada o vertical; español e inglés |
 | Pantalla y entrada | `canvas.rs`, `screen.rs`, `input.rs` | Dibujo por programa sobre el framebuffer; teclado, ratón y táctil |
 | Módulos | `module.rs` | Programas aparte, aislados |

@@ -1,0 +1,1 @@
+{"id":"mi-modulo","name":{"es":"Mi módulo","en":"My module"},"summary":{"es":"Un contador que recuerda su valor","en":"A counter that remembers its value"},"version":"1.0.0","exec":"mi-modulo","plan":"free","permissions":["data"]}

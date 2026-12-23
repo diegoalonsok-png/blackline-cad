@@ -18,10 +18,10 @@ pub fn size(b: u64) -> String { let g = b as f64 / (1u64 << 30) as f64; if g >= 
 }
 
 /// En el navegador: lo que la página informa del aparato.
-#[cfg(not(target_os = "linux"))] pub mod web { use std::cell::RefCell; thread_local!(pub static DEVICE: RefCell<String> = const { RefCell::new(String::new()) }); }
+#[cfg(not(target_os = "linux"))] pub mod web { use std::cell::RefCell; thread_local!(pub static DEVICE: RefCell<String> = const { RefCell::new(String::new()) }; pub static QUOTA: RefCell<(u64, u64)> = const { RefCell::new((0, 0)) }); }
 #[cfg(not(target_os = "linux"))] pub fn battery() -> Option<(u32, bool)> { None }
 #[cfg(not(target_os = "linux"))] pub fn rows(en: bool, w: i32, h: i32) -> Vec<(String, String)> {
     let t = |a: &str, b: &str| if en { b.to_string() } else { a.to_string() };
-    vec![(t("Sistema", "System"), format!("Blackline OS {} · {}", env!("CARGO_PKG_VERSION"), t("versión en línea", "online version"))), (t("Equipo", "Device"), web::DEVICE.with_borrow(|d| d.clone())), (t("Pantalla", "Display"), format!("{w} × {h}")),
-        (t("Datos", "Storage"), format!("{} · {}", size(crate::platform::used().max(1024)), t("guardados en este navegador, sin enviarse a ningún servidor", "kept in this browser, never sent to a server")))]
+    let mut v = vec![(t("Sistema", "System"), format!("Blackline OS {} · {}", env!("CARGO_PKG_VERSION"), t("versión en línea", "online version"))), (t("Equipo", "Device"), web::DEVICE.with_borrow(|d| d.clone())), (t("Pantalla", "Display"), format!("{w} × {h}")),
+        (t("Datos", "Storage"), format!("{} · {}", size(crate::platform::used().max(1024)), t("guardados en este navegador, sin enviarse a ningún servidor", "kept in this browser, never sent to a server")))]; let q = web::QUOTA.with_borrow(|q| *q); if q.1 > 0 { v.push((t("Espacio", "Space"), format!("{} {}", size(q.1.saturating_sub(q.0)), t("libres según el navegador", "free according to the browser")))); } v
 }

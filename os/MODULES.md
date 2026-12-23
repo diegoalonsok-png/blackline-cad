@@ -1,5 +1,7 @@
 # Creating a module for Blackline OS
 
+To start from something that already works, download a template and run `./compilar.sh`: [C++](https://blackline-cad.org/os/plantillas/blackline-modulo-cpp.zip) · [Rust](https://blackline-cad.org/os/plantillas/blackline-modulo-rust.zip).
+
 A folder inside `modulos/` on the data partition, with a static executable (in any language) and `module.json`:
 
 ```json
@@ -31,3 +33,5 @@ int main() {
 ```
 
 Build it with `g++ -std=c++17 -Os -static`. Neither the system nor its modules are certified as medical software (IEC 62304) or to control machinery: they are for logging and development.
+
+`BLOS_VERSION` carries the system version. Contract limits: one JSON object per line. If the program ends, the system closes its window and goes back to the list.

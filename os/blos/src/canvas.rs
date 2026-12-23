@@ -3,11 +3,13 @@ use ab_glyph::{point, Font, FontRef, GlyphId, PxScale, ScaleFont};
 use std::collections::HashMap;
 
 pub type Color = u32;
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Rect { pub x: i32, pub y: i32, pub w: i32, pub h: i32 }
 impl Rect {
     pub fn new(x: i32, y: i32, w: i32, h: i32) -> Self { Rect { x, y, w, h } }
     pub fn has(&self, x: i32, y: i32) -> bool { x >= self.x && y >= self.y && x < self.x + self.w && y < self.y + self.h }
+    /// La parte común con otro rectángulo (vacía si no se tocan).
+    pub fn cut(&self, o: Rect) -> Self { let (x, y) = (self.x.max(o.x), self.y.max(o.y)); Rect::new(x, y, ((self.x + self.w).min(o.x + o.w) - x).max(0), ((self.y + self.h).min(o.y + o.h) - y).max(0)) }
     pub fn inset(&self, d: i32) -> Self { Rect::new(self.x + d, self.y + d, self.w - 2 * d, self.h - 2 * d) }
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -16,15 +18,26 @@ struct Glyph { w: i32, h: i32, dx: i32, dy: i32, a: Vec<u8> }
 
 /// Tema de contraste alto, para sol directo o baja visión: fondo blanco, trazos y texto negros.
 fn high(c: Color) -> Color { match c { 0x0d0f12 | 0x111216 | 0x17191e | 0x1d2026 | 0x191b21 | 0x0e1014 | 0x111315 | 0x14161a => 0xffffff, 0x181b20 => 0xf1f1f1, 0x1d3a47 => 0xcbe6f1, 0x353a43 | 0x32353d | 0x777d88 | 0x3b5a68 | 0xf0f2f5 | 0xf5f6f8 => 0x000000, 0x23272e | 0x262a31 => 0x8a8a8a, 0xa6aeb9 | 0x6f7884 => 0x2b2b2b, 0x8dcce0 => 0x00486b, 0xf0b84a => 0x7a4a00, 0xd58483 => 0xb00020, 0x2a1a1c => 0xffe5e8, c => c } }
+/// Tema claro: los mismos papeles de cada color, sobre fondo claro.
+fn light(c: Color) -> Color { match c { 0x0d0f12 => 0xf4f6f9, 0x111216 | 0x17191e | 0x191b21 | 0x0e1014 | 0x14161a => 0xffffff, 0x1d2026 => 0xeceff4, 0x111315 => 0xf7f9fb, 0x181b20 => 0xe9edf2, 0x353a43 => 0xcbd3dd, 0x32353d => 0xdde2e9, 0x23272e | 0x262a31 => 0xe1e6ed, 0x777d88 => 0x8b95a3, 0xf0f2f5 | 0xf5f6f8 => 0x15181d, 0xa6aeb9 => 0x525d6a, 0x6f7884 => 0x66717f, 0xf0b84a => 0x8a5a00, 0xd58483 => 0xb3261e, 0x2a1a1c => 0xfdecea, c => c } }
+/// Color de acento: (texto y trazos, fondo de lo elegido) para el tema oscuro y para el claro.
+pub const ACCENTS: [[Color; 4]; 5] = [[0x8dcce0, 0x1d3a47, 0x0b6480, 0xd3ecf5], [0x8fd6a4, 0x1c3d2a, 0x1f7040, 0xd5f0de], [0xf0c070, 0x45350f, 0x805300, 0xfbe9c6], [0xf0a08c, 0x4a261d, 0xa83c26, 0xfcdfd7], [0xbda7f0, 0x33284f, 0x6440b8, 0xe7dffb]];
 pub struct Canvas {
     pub contrast: bool,
+    pub light: bool,
+    pub accent: usize,
+    /// Fondo de pantalla ya dibujado y su versión chica y difusa, para los vidrios.
+    back: Vec<Color>,
+    soft: (i32, i32, Vec<[f32; 3]>),
+    key: Option<(u8, bool, bool)>,
+    clip: Rect,
     pub w: i32,
     pub h: i32,
     pub px: Vec<Color>,
     fonts: [FontRef<'static>; 2],
     cache: HashMap<(GlyphId, u32, Weight), Glyph>,
 }
-fn mix(bg: Color, fg: Color, a: u32) -> Color {
+pub fn mix(bg: Color, fg: Color, a: u32) -> Color {
     if a >= 255 { return fg; }
     let f = |s: u32| { let (b, c) = ((bg >> s) & 255, (fg >> s) & 255); ((b * (255 - a) + c * a + 127) / 255) << s };
     f(16) | f(8) | f(0)
@@ -32,22 +45,30 @@ fn mix(bg: Color, fg: Color, a: u32) -> Color {
 impl Canvas {
     pub fn new(w: i32, h: i32) -> Self {
         let f = |b: &'static [u8]| FontRef::try_from_slice(b).expect("tipografía incluida");
-        Canvas { contrast: false, w, h, px: vec![0; (w * h) as usize], cache: HashMap::new(),
+        Canvas { contrast: false, light: false, accent: 0, back: vec![], soft: (0, 0, vec![]), key: None, clip: Rect::new(0, 0, w, h), w, h, px: vec![0; (w * h) as usize], cache: HashMap::new(),
             fonts: [f(include_bytes!("../assets/Inter-Regular.otf")), f(include_bytes!("../assets/Inter-SemiBold.otf"))] }
     }
-    fn blend(&mut self, x: i32, y: i32, c: Color, a: u32) {
-        if a > 0 && x >= 0 && y >= 0 && x < self.w && y < self.h { let p = &mut self.px[(y * self.w + x) as usize]; *p = mix(*p, c, a); }
+    /// Traduce un color de la interfaz al tema en uso; los demás pasan sin cambios.
+    pub fn tone(&self, c: Color) -> Color {
+        if self.contrast { return high(c); }
+        let a = ACCENTS[self.accent.min(ACCENTS.len() - 1)]; let k = self.light as usize * 2;
+        match c { 0x8dcce0 => a[k], 0x1d3a47 => a[k + 1], 0x3b5a68 => mix(a[k], if self.light { 0xffffff } else { 0x0d0f12 }, 140), c if self.light => light(c), c => c }
     }
-    pub fn fill(&mut self, r: Rect, c: Color) { let c = if self.contrast { high(c) } else { c };
-        let (x0, x1) = (r.x.clamp(0, self.w), (r.x + r.w).clamp(0, self.w));
-        for y in r.y.clamp(0, self.h)..(r.y + r.h).clamp(0, self.h) { let o = (y * self.w) as usize; if x1 > x0 { self.px[o + x0 as usize..o + x1 as usize].fill(c); } }
+    /// Limita todo lo que se dibuje después a un rectángulo; `None` lo quita.
+    pub fn clip(&mut self, r: Option<Rect>) { let all = Rect::new(0, 0, self.w, self.h); self.clip = r.map_or(all, |r| r.cut(all)); }
+    fn blend(&mut self, x: i32, y: i32, c: Color, a: u32) {
+        if a > 0 && self.clip.has(x, y) { let p = &mut self.px[(y * self.w + x) as usize]; *p = mix(*p, c, a); }
+    }
+    pub fn fill(&mut self, r: Rect, c: Color) { let c = self.tone(c);
+        let r = r.cut(self.clip); let (x0, x1) = (r.x, r.x + r.w);
+        for y in r.y..r.y + r.h { let o = (y * self.w) as usize; if x1 > x0 { self.px[o + x0 as usize..o + x1 as usize].fill(c); } }
     }
     /// Rectángulo redondeado; `border` se dibuja hacia adentro.
-    pub fn round(&mut self, r: Rect, rad: i32, fill: Option<Color>, border: Option<(Color, f32)>) { let (fill, border) = if self.contrast { (fill.map(high), border.map(|b| (high(b.0), b.1))) } else { (fill, border) };
+    pub fn round(&mut self, r: Rect, rad: i32, fill: Option<Color>, border: Option<(Color, f32)>) { let (fill, border) = (fill.map(|c| self.tone(c)), border.map(|b| (self.tone(b.0), b.1))); let k = r.cut(self.clip);
         let rad = (rad as f32).min(r.w as f32 / 2.0).min(r.h as f32 / 2.0);
         let (hw, hh) = (r.w as f32 / 2.0, r.h as f32 / 2.0);
-        for y in r.y.max(0)..(r.y + r.h).min(self.h) {
-            for x in r.x.max(0)..(r.x + r.w).min(self.w) {
+        for y in k.y..k.y + k.h {
+            for x in k.x..k.x + k.w {
                 let qx = ((x - r.x) as f32 + 0.5 - hw).abs() - hw + rad;
                 let qy = ((y - r.y) as f32 + 0.5 - hh).abs() - hh + rad;
                 let d = qx.max(qy).min(0.0) + qx.max(0.0).hypot(qy.max(0.0)) - rad;
@@ -62,7 +83,7 @@ impl Canvas {
             }
         }
     }
-    pub fn line(&mut self, a: (f32, f32), b: (f32, f32), width: f32, c: Color) { let c = if self.contrast { high(c) } else { c };
+    pub fn line(&mut self, a: (f32, f32), b: (f32, f32), width: f32, c: Color) { let c = self.tone(c);
         let (dx, dy) = (b.0 - a.0, b.1 - a.1);
         let l2 = (dx * dx + dy * dy).max(1e-6);
         let m = width / 2.0 + 1.0;
@@ -80,7 +101,7 @@ impl Canvas {
         s.chars().map(|c| f.h_advance(f.glyph_id(c))).sum::<f32>().ceil() as i32
     }
     /// `y` es el borde superior de la línea; devuelve la x final.
-    pub fn text(&mut self, x: i32, y: i32, s: &str, size: f32, wt: Weight, c: Color) -> i32 { let c = if self.contrast { high(c) } else { c };
+    pub fn text(&mut self, x: i32, y: i32, s: &str, size: f32, wt: Weight, c: Color) -> i32 { let c = self.tone(c);
         let scale = PxScale::from(size * 1.21); // Inter: 1 em = altura / 1,21
         let mut pen = x as f32;
         let base = y as f32 + self.fonts[wt as usize].as_scaled(scale).ascent();
@@ -124,6 +145,47 @@ impl Canvas {
         }
         out
     }
+    /// Pinta el fondo elegido; lo calcula sólo cuando cambia.
+    pub fn backdrop(&mut self, kind: u8) {
+        let key = (kind, self.light, self.contrast);
+        if self.key != Some(key) {
+            self.back = if self.contrast { vec![0xffffff; (self.w * self.h) as usize] } else { crate::wall::paint(kind, self.w, self.h, self.light) }; self.key = Some(key);
+            let n = (self.w.max(self.h) / 40).max(4); let (sw, sh) = (self.w / n + 2, self.h / n + 2); let rgb = |c: Color| [(c >> 16 & 255) as f32, (c >> 8 & 255) as f32, (c & 255) as f32];
+            let at = |x: i32, y: i32| rgb(self.back[(y.clamp(0, self.h - 1) * self.w + x.clamp(0, self.w - 1)) as usize]);
+            let v = (0..sw * sh).map(|i| { let (cx, cy) = (i % sw * n, i / sw * n); let mut s = [0f32; 3]; for a in -6..=6 { for b in -6..=6 { let p = at(cx + a * n / 3, cy + b * n / 3); for j in 0..3 { s[j] += p[j] / 169.0; } } } s }).collect(); self.soft = (n, sw, v);
+        }
+        self.px.copy_from_slice(&self.back);
+    }
+    fn blurred(&self, x: i32, y: i32) -> [f32; 3] { let (n, sw, v) = &self.soft; let (i, j) = (x / n, y / n); let (u, w) = ((x % n) as f32 / *n as f32, (y % n) as f32 / *n as f32); let k = (j * sw + i) as usize; let (a, b, c, d) = (v[k], v[k + 1], v[k + *sw as usize], v[k + *sw as usize + 1]); std::array::from_fn(|q| (a[q] * (1.0 - u) + b[q] * u) * (1.0 - w) + (c[q] * (1.0 - u) + d[q] * u) * w) }
+    /// Claridad del fondo en un punto, de 0 a 1: decide si el texto encima va claro u oscuro.
+    pub fn luma(&self, x: i32, y: i32) -> f32 { let p = self.blurred(x.clamp(0, self.w - 1), y.clamp(0, self.h - 1)); (p[0] * 0.299 + p[1] * 0.587 + p[2] * 0.114) / 255.0 }
+    /// Vidrio: el fondo difuso teñido con `tint`, `a` de 0 a 255. Con contraste alto es una superficie lisa.
+    pub fn glass(&mut self, r: Rect, rad: i32, tint: Color, a: u32, edge: Option<f32>) {
+        if self.contrast { return self.round(r, rad, Some(tint), Some((0x353a43, edge.unwrap_or(1.0)))); }
+        let t = self.tone(tint); let k = r.cut(self.clip); let line = if self.light { 0xffffff } else { 0x9aa6b4 };
+        let (hw, hh, rad) = (r.w as f32 / 2.0, r.h as f32 / 2.0, (rad as f32).min(r.w as f32 / 2.0).min(r.h as f32 / 2.0));
+        for y in k.y..k.y + k.h { for x in k.x..k.x + k.w {
+            let (qx, qy) = (((x - r.x) as f32 + 0.5 - hw).abs() - hw + rad, ((y - r.y) as f32 + 0.5 - hh).abs() - hh + rad); let d = qx.max(qy).min(0.0) + qx.max(0.0).hypot(qy.max(0.0)) - rad; let o = (0.5 - d).clamp(0.0, 1.0); if o <= 0.0 { continue; }
+            let p = self.blurred(x, y); let mut c = mix((p[0] as u32) << 16 | (p[1] as u32) << 8 | p[2] as u32, t, a);
+            if let Some(e) = edge { let i = (0.5 - d - e).clamp(0.0, 1.0); c = mix(c, line, ((1.0 - i) * 70.0) as u32); } self.blend(x, y, c, (o * 255.0) as u32); } }
+    }
+    /// Sombra suave alrededor de un rectángulo redondeado.
+    pub fn shadow(&mut self, r: Rect, rad: i32, size: i32, strength: f32) {
+        if self.contrast { return; } let strength = if self.light { strength * 0.42 } else { strength }; let drop = size / 4; let q = Rect::new(r.x - size, r.y - size + drop, r.w + 2 * size, r.h + 2 * size).cut(self.clip); let (hw, hh, rad) = (r.w as f32 / 2.0, r.h as f32 / 2.0, rad as f32); let core = r.inset(rad as i32);
+        for y in q.y..q.y + q.h { let mut x = q.x; while x < q.x + q.w { if y >= core.y && y < core.y + core.h && x >= r.x + 2 && x < r.x + r.w - 2 { x = r.x + r.w - 2; continue; }
+            let (qx, qy) = (((x - r.x) as f32 + 0.5 - hw).abs() - hw + rad, ((y - drop - r.y) as f32 + 0.5 - hh).abs() - hh + rad); let d = qx.max(qy).min(0.0) + qx.max(0.0).hypot(qy.max(0.0)) - rad; let v = (1.0 - d.max(0.0) / size as f32).clamp(0.0, 1.0); self.blend(x, y, 0, (v * v * strength * 255.0) as u32); x += 1; } }
+    }
+    /// Placa de un ícono: esquinas muy redondas, degradado vertical y un filo de luz arriba.
+    pub fn tile(&mut self, r: Rect, a: Color, b: Color) {
+        let rad = r.w as f32 * 0.26; let (hw, hh) = (r.w as f32 / 2.0, r.h as f32 / 2.0); let k = r.cut(self.clip);
+        for y in k.y..k.y + k.h { let g = mix(a, b, ((y - r.y) * 255 / r.h.max(1)) as u32); for x in k.x..k.x + k.w {
+            let (qx, qy) = (((x - r.x) as f32 + 0.5 - hw).abs() - hw + rad, ((y - r.y) as f32 + 0.5 - hh).abs() - hh + rad); let d = qx.max(qy).min(0.0) + qx.max(0.0).hypot(qy.max(0.0)) - rad; let o = (0.5 - d).clamp(0.0, 1.0); if o <= 0.0 { continue; }
+            let shine = if y - r.y < r.h / 2 { ((1.5 - (-d)).clamp(0.0, 1.0) * 90.0) as u32 } else { 0 }; self.blend(x, y, mix(g, 0xffffff, shine), (o * 255.0) as u32); } }
+    }
+    /// Imagen chica con esquinas redondas.
+    pub fn image(&mut self, r: Rect, rad: i32, px: &[Color]) { let (hw, hh, rad) = (r.w as f32 / 2.0, r.h as f32 / 2.0, rad as f32); for y in 0..r.h { for x in 0..r.w { let (qx, qy) = ((x as f32 + 0.5 - hw).abs() - hw + rad, (y as f32 + 0.5 - hh).abs() - hh + rad); let d = qx.max(qy).min(0.0) + qx.max(0.0).hypot(qy.max(0.0)) - rad; self.blend(r.x + x, r.y + y, px[(y * r.w + x) as usize], ((0.5 - d).clamp(0.0, 1.0) * 255.0) as u32); } } }
+    /// Oscurece una zona: para leer texto claro sobre cualquier fondo.
+    pub fn veil(&mut self, r: Rect, a: u32) { let r = r.cut(self.clip); for y in r.y..r.y + r.h { for x in r.x..r.x + r.w { self.blend(x, y, 0, a); } } }
     /// Marca del ecosistema: cubo isométrico en línea.
     pub fn cube(&mut self, r: Rect, c: Color) {
         let s = r.w.min(r.h) as f32; let (cx, cy) = (r.x as f32 + r.w as f32 / 2.0, r.y as f32 + r.h as f32 / 2.0);

@@ -5,8 +5,9 @@
   const enc = new TextEncoder(), dec = new TextDecoder(), ctx = canvas.getContext('2d', { alpha: false });
   let x, db = null, w = 0, h = 0, k = 1, queued = false;
   const es = /^es/i.test(navigator.language), t = (a, b) => es ? a : b; if (!es) document.documentElement.lang = 'en';
-  const say = m => { notice.textContent = m; };
-  const fail = why => { notice.hidden = false; say(''); const p = document.createElement('p'), b = document.createElement('button'), a = document.createElement('a'); p.textContent = why; b.textContent = t('Reintentar', 'Try again'); b.onclick = () => location.reload(); a.href = 'https://blackline-cad.org/os/' + (es ? '' : 'en/'); a.textContent = t('Ver Blackline OS y sus descargas', 'See Blackline OS and its downloads'); const d = document.createElement('div'); d.append(p, b, a); notice.append(d); };
+  const words = document.createElement('p'), bar = document.createElement('i'); { const mark = notice.querySelector('svg'), track = document.createElement('b'); track.append(bar); notice.textContent = ''; if (mark) notice.append(mark); notice.append(track, words); }
+  const say = m => { words.textContent = m; };
+  const fail = why => { notice.hidden = false; notice.textContent = ''; const p = document.createElement('p'), b = document.createElement('button'), a = document.createElement('a'); p.textContent = why; b.textContent = t('Reintentar', 'Try again'); b.onclick = () => location.reload(); a.href = 'https://blackline-cad.org/os/' + (es ? '' : 'en/'); a.textContent = t('Ver Blackline OS y sus descargas', 'See Blackline OS and its downloads'); const d = document.createElement('div'); d.append(p, b, a); notice.append(d); };
   say(t('Iniciando Blackline OS…', 'Starting Blackline OS…'));
   if (typeof WebAssembly !== 'object') return fail(t('Este navegador es demasiado antiguo: no admite WebAssembly. Actualizalo o usá otro.', 'This browser is too old: it does not support WebAssembly. Update it or use another one.'));
   const store = mode => db.transaction('files', mode).objectStore('files');
@@ -14,22 +15,35 @@
   const give = b => { const p = x.blos_alloc(b.length); new Uint8Array(x.memory.buffer, p, b.length).set(b); return [p, b.length]; };
   const env = {
     js_now: () => Date.now(),
-    js_store: (p, n, b, m) => { if (db) store('readwrite').put(bytes(b, m), dec.decode(bytes(p, n))); },
+    js_store: (p, n, b, m) => { const k = dec.decode(bytes(p, n)), v = bytes(b, m); if (db) store('readwrite').put(v, k); mirror(k, v); },
     js_remove: (p, n) => { if (db) store('readwrite').delete(dec.decode(bytes(p, n))); },
     js_download: (p, n, b, m) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes(b, m)], { type: 'application/octet-stream' })); a.download = dec.decode(bytes(p, n)); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); },
     js_buy: en => { location.assign((location.protocol === 'https:' ? '' : 'https://blackline-cad.org') + '/os/?lang=' + (en ? 'en' : 'es') + '#pro'); },
+    js_folder: () => { link(); },
     js_import: () => { file.value = ''; file.click(); }
   };
+  // Copia automática en una carpeta del equipo (en los navegadores que lo permiten). Sólo escribe: nunca borra ni lee de ahí.
+  let folder = null, chain = Promise.resolve(); const inFrame = (() => { try { return self !== top; } catch (e) { return true; } })(), canLink = 'showDirectoryPicker' in window && !inFrame;
+  const memo = (mode, f) => new Promise((ok, no) => { const r = indexedDB.open('blackline-os-carpeta', 1); r.onupgradeneeded = () => r.result.createObjectStore('x'); r.onerror = () => no(r.error); r.onsuccess = () => { const d = r.result, q = f(d.transaction('x', mode).objectStore('x')); q.onsuccess = () => { ok(q.result); d.close(); }; q.onerror = () => { no(q.error); d.close(); }; }; });
+  const state = (n, name) => { x.blos_folder(n, ...give(enc.encode(name || ''))); draw(); };
+  const tell = m => { x.blos_say(...give(enc.encode(m))); draw(); };
+  const mine = k => /^\/data\/(notas\/|modulos-datos\/|licencia\.txt$)/.test(k);
+  const mirror = (k, v) => { if (!folder || !folder.on || !mine(k)) return; const h = folder.h; chain = chain.then(async () => { if (!folder || !folder.on || folder.h !== h) return; const parts = k.slice(6).split('/'), name = parts.pop(); let d = h; for (const p of parts) d = await d.getDirectoryHandle(p, { create: true }); const w = await (await d.getFileHandle(name, { create: true })).createWritable(); await w.write(v); await w.close(); }).catch(() => { if (folder && folder.on) { folder.on = false; state(3, h.name); tell(t('No se pudo escribir en la carpeta. Tus archivos siguen acá.', 'Could not write to the folder. Your files are still here.')); } }); };
+  const all = () => new Promise(ok => { if (!db) return ok(); const r = store('readonly').openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return ok(); mirror(c.key, c.value); c.continue(); }; r.onerror = ok; });
+  const link = async () => {
+    if (folder && folder.on) { folder = null; await memo('readwrite', s => s.delete('h')).catch(() => {}); return state(1); }
+    try { if (folder) { if (await folder.h.requestPermission({ mode: 'readwrite' }) !== 'granted') return; } else folder = { h: await showDirectoryPicker({ mode: 'readwrite', id: 'blackline-os' }) }; } catch (e) { if (e.name !== 'AbortError') tell(t('El navegador no permitió usar esa carpeta', 'The browser did not allow that folder')); return; }
+    folder.on = true; await memo('readwrite', s => s.put(folder.h, 'h')).catch(() => {}); await all(); await chain; if (folder && folder.on) { state(2, folder.h.name); tell(t('Todo quedó copiado en la carpeta', 'Everything was copied to the folder')); } };
   try { db = await new Promise((ok, no) => { const r = indexedDB.open('blackline-os', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); } catch (e) { db = null; }
   try {
     const inline = $('wasm'); let m;
     if (inline) m = await WebAssembly.instantiate(Uint8Array.from(atob(inline.textContent.trim()), c => c.charCodeAt(0)), { env });
     else { const r = await fetch('blos.wasm'); if (!r.ok) throw new Error(r.status);
-      const parts = []; let n = 0; if (r.body) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; say(`${t('Cargando el sistema', 'Loading the system')}: ${(n / 1e6).toFixed(1)} MB`); } } else parts.push(await r.arrayBuffer());
+      const parts = []; let n = 0; if (r.body) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; bar.style.width = Math.min(96, n / 1.9e4) + '%'; say(`${t('Cargando el sistema', 'Loading the system')}: ${(n / 1e6).toFixed(1)} MB`); } } else parts.push(await r.arrayBuffer());
       m = await WebAssembly.instantiate(await new Blob(parts).arrayBuffer(), { env }); }
     x = m.instance.exports;
   } catch (e) { return fail(t('No se pudo cargar el sistema. Revisá la conexión: sólo hace falta la primera vez. Tus archivos no se tocaron.', 'The system could not be loaded. Check the connection: it is only needed the first time. Your files were not touched.')); }
-  say(t('Abriendo tus archivos…', 'Opening your files…'));
+  bar.style.width = '100%'; say(t('Abriendo tus archivos…', 'Opening your files…'));
   if (db) await new Promise(ok => { const r = store('readonly').openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return ok(); x.blos_file(...give(enc.encode(c.key)), ...give(new Uint8Array(c.value))); c.continue(); }; r.onerror = ok; });
   const size = () => { const r = box.getBoundingClientRect(); k = Math.min(devicePixelRatio || 1, Math.sqrt(8e6 / Math.max(1, r.width * r.height))); return [Math.max(240, Math.round(r.width * k)), Math.max(240, Math.round(r.height * k))]; };
   const paint = () => { queued = false; const p = x.blos_draw(); if (p) ctx.putImageData(new ImageData(new Uint8ClampedArray(x.memory.buffer, p, w * h * 4), w, h), 0, 0); };
@@ -38,7 +52,9 @@
   const ua = navigator.userAgent, device = [/iPhone|iPad|Android|Mac OS X|Windows|CrOS|Linux/.exec(ua)?.[0].replace(' OS X', ''), `${navigator.hardwareConcurrency || 1} CPU`].filter(Boolean).join(' · ');
   [w, h] = size(); canvas.width = w; canvas.height = h;
   x.blos_start(w, h, touch ? 1 : 0, /^es/i.test(navigator.language) ? 0 : 1, -new Date().getTimezoneOffset(), ...give(enc.encode(device)));
-  notice.hidden = true; draw(); setInterval(draw, 20000);
+  if (canLink) { state(1); memo('readonly', s => s.get('h')).then(async h => { if (!h) return; folder = { h, on: await h.queryPermission({ mode: 'readwrite' }) === 'granted' }; state(folder.on ? 2 : 3, h.name); if (folder.on) all(); }).catch(() => {}); }
+  const room = () => navigator.storage?.estimate?.().then(e => { x.blos_quota(e.usage || 0, e.quota || 0); }).catch(() => {}); room(); setInterval(room, 60000);
+  notice.classList.add('go'); setTimeout(() => { notice.hidden = true; notice.classList.remove('go'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320); draw(); setInterval(draw, 20000);
   new ResizeObserver(() => { const [a, b] = size(); if (a === w && b === h) return; w = a; h = b; canvas.width = w; canvas.height = h; x.blos_resize(w, h); paint(); }).observe(box);
   const at = e => { const r = canvas.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * w / r.width), Math.round((e.clientY - r.top) * h / r.height)]; };
   const point = kind => e => { if (kind && e.button) return; e.preventDefault(); if (kind === 1) canvas.setPointerCapture?.(e.pointerId); if (x.blos_pointer(kind, ...at(e), e.pointerType === 'mouse' ? 0 : 1)) draw(); if (kind === 2 && e.pointerType === 'mouse') keys.focus({ preventScroll: true }); };

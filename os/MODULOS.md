@@ -1,5 +1,7 @@
 # Crear un módulo para Blackline OS
 
+Para empezar con algo que ya funciona, bajá una plantilla y ejecutá `./compilar.sh`: [C++](https://blackline-cad.org/os/plantillas/blackline-modulo-cpp.zip) · [Rust](https://blackline-cad.org/os/plantillas/blackline-modulo-rust.zip).
+
 Una carpeta en `modulos/` de la partición de datos, con un programa ejecutable estático (en cualquier lenguaje) y `module.json`:
 
 ```json
@@ -33,3 +35,5 @@ int main() {
 Se compila con `g++ -std=c++17 -Os -static`. Ni el sistema ni los módulos están certificados como software médico (IEC 62304) ni para controlar maquinaria: sirven para registrar y desarrollar.
 
 `BLOS_CLOCK=unset` indica que la hora del equipo no está confirmada: conviene avisarlo en lo que se registre.
+
+`BLOS_VERSION` trae la versión del sistema. Límites del contrato: un objeto JSON por línea. Si el programa termina, el sistema cierra su ventana y vuelve a la lista.

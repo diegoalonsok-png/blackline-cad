@@ -1,0 +1,12 @@
+Módulo de ejemplo para Blackline OS
+1. Cambiá "id", "exec" y los nombres en module.json. El id lleva sólo minúsculas, números y guiones, y es también el nombre de la carpeta.
+2. Editá el programa y ejecutá ./compilar.sh
+3. Copiá la carpeta que resulta en «modulos», dentro de los datos del equipo, y reinicialo.
+Prueba rápida sin el sistema: BLOS_DATA=/tmp ./mi-modulo/mi-modulo y escribí {"event":"button","id":"mas"}
+Guía completa: https://github.com/diegoalonsok-png/blackline-cad/blob/main/os/MODULOS.md
+
+Example module for Blackline OS
+1. Change "id", "exec" and the names in module.json. The id takes lower-case letters, digits and hyphens only, and is also the folder name.
+2. Edit the program and run ./compilar.sh
+3. Copy the resulting folder into “modulos”, inside the device data, and restart it.
+Guide: https://github.com/diegoalonsok-png/blackline-cad/blob/main/os/MODULES.md
