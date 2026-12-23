@@ -3,8 +3,8 @@
 use ed25519_dalek::{Signature, VerifyingKey};
 use serde::Deserialize;
 #[derive(Deserialize, Debug, Clone, PartialEq)] pub struct License { pub plan: String, pub email: String, pub exp: u64 }
-/// Clave pública del servicio de licencias. Vacía hasta que el titular active la emisión: sin clave no hay Pro.
-pub const PUBLIC_KEY: &str = match option_env!("BLOS_LICENSE_KEY") { Some(k) => k, None => "" };
+/// Clave pública del servicio de licencias (GET /api/os-key). BLOS_LICENSE_KEY la reemplaza para pruebas.
+pub const PUBLIC_KEY: &str = match option_env!("BLOS_LICENSE_KEY") { Some(k) if !k.is_empty() => k, _ => "AnDpOtO377TfzssYxItaYCc11m2NpGginuREZsMYsOc" };
 pub fn unb64(s: &str) -> Option<Vec<u8>> {
     let (mut out, mut acc, mut n) = (vec![], 0u32, 0);
     for b in s.trim_end_matches('=').bytes() {
