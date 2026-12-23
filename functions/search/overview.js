@@ -1,18 +1,20 @@
 // Resumen con IA de los primeros resultados, con citas [n]. Los extractos llegan del navegador y no se guarda ninguna pregunta.
 import {MODEL,reply,flat,allowed} from "../../lib/search-ai.mjs";
 const DAILY=200;
-/** Deja sólo texto con citas válidas. Una frase con números que no están en su fuente se descarta. */
+/** Deja sólo texto con citas válidas. Una frase con números que no están en ninguna fuente se descarta;
+ * si la descartada es la primera, que es la respuesta, no hay resumen: los detalles sueltos confunden. */
 export function check(text,sources){
- const out=[];
- for(const raw of String(text||"").replace(/\*\*|__|`|^#+ /gm,"").split(/\n+/)){
+ const out=[];let first=true;
+ for(const raw of String(text||"").replace(/\*\*|__|`|^#+ /gm,"").replace(/\[\s*\d+(?:\s*(?:,|;|y|and)\s*\d+)+\s*\]/g,m=>m.match(/\d+/g).map(n=>`[${n}]`).join("")).split(/\n+/)){
   const line=raw.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,"").trim();if(!line)continue;
   const keep=[];
   for(const p of line.match(/[^.!?]+(?:[.!?](?!\s|$)[^.!?]*)*[.!?]*(?:\s*\[\d+\](?:\s*,?\s*\[\d+\])*[.!?]?)?/g)||[]){
-   const ids=[...new Set([...p.matchAll(/\[(\d+)\]/g)].map(m=>+m[1]).filter(n=>n>=1&&n<=sources.length))];if(!ids.length)continue;
+   const ids=[...new Set([...p.matchAll(/\[(\d+)\]/g)].map(m=>+m[1]).filter(n=>n>=1&&n<=sources.length))];if(!ids.length){if(first&&p.trim().length>=12)return [];continue}
    const say=p.replace(/\s*\[\d+\]\s*,?/g,"").replace(/\s+([.,;])/g,"$1").trim();if(say.length<12||/https?:|www\./i.test(say))continue;
-   const seen=ids.map(n=>sources[n-1].title+" "+sources[n-1].content).join(" ");
-   if((say.match(/\d+(?:[.,]\d+)*/g)||[]).some(n=>!seen.includes(n)))continue;
-   keep.push({text:say,ids});
+   const of=n=>sources[n-1].title+" "+sources[n-1].content;
+   for(const n of say.match(/\d+(?:[.,]\d+)*/g)||[])if(!ids.some(i=>of(i).includes(n))){const other=sources.findIndex((_,i)=>of(i+1).includes(n))+1;if(other)ids.push(other);else ids.length=0}
+   if(!ids.length){if(first)return [];continue}
+   first=false;keep.push({text:say,ids});
   }
   if(keep.length)out.push(keep);
  }

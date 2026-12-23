@@ -160,3 +160,11 @@ test("la búsqueda por foto valida la imagen antes de gastar cupo",async()=>{
  assert.equal((await look({request:post("https://x.org/a.jpg"),env:{AI,CROQUIS_QUOTA}})).status,400);assert.deepEqual([ran,used],[0,0]);
  const r=await look({request:post("data:image/jpeg;base64,AAAA"),env:{AI,CROQUIS_QUOTA}});assert.deepEqual(await r.json(),{what:"A Barcelona chair.",query:"Barcelona chair Mies van der Rohe"});
 });
+
+test("overview: grouped citations keep the answer, and details never appear without it",()=>{
+ const src=[{title:"Ficha",content:"Proyecto: Le Corbusier. Colaborador: Bernhard Hoesli."},{title:"Casa Curutchet",content:"Proyectada por Le Corbusier en 1948 en La Plata."}];
+ const a=checkOverview("La Casa Curutchet fue proyectada por Le Corbusier en 1948 [1, 2]. Colaboró Bernhard Hoesli [1].",src);
+ assert.match(a[0][0].text,/Le Corbusier/);assert.deepEqual(a[0][0].ids,[1,2]);assert.equal(a[0].length,2);
+ assert.deepEqual(checkOverview("Fue proyectada en 1948 por Le Corbusier [1].",src)[0][0].ids,[1,2]);
+ assert.deepEqual(checkOverview("La proyectó otro arquitecto en 1951 [1]. Colaboró Bernhard Hoesli [1].",src),[]);
+});
