@@ -31,18 +31,20 @@ pub fn pdf(rooms: &[Room], en: bool) -> Vec<u8> {
 fn total(r: &[Room]) -> f64 { r.iter().map(|x| x.a * x.b).sum() }
 /// Carpeta del módulo: archivos reales en un equipo, almacenamiento del navegador en la versión en línea.
 pub trait Store { fn read(&self, name: &str) -> String; fn write(&self, name: &str, data: &[u8]) -> std::io::Result<()>; }
-pub struct App<S> { rooms: Vec<Room>, en: bool, store: S }
+pub struct App<S> { rooms: Vec<Room>, en: bool, pro: bool, store: S }
+/// Locales que se pueden cargar sin la licencia, para probar el módulo completo.
+pub const TRIAL: usize = 3;
 impl<S: Store> App<S> {
-    pub fn new(en: bool, store: S) -> Self { App { rooms: store.read("locales.txt").lines().filter_map(parse).collect(), en, store } }
+    pub fn new(en: bool, pro: bool, store: S) -> Self { App { rooms: store.read("locales.txt").lines().filter_map(parse).collect(), en, pro, store } }
     pub fn step(&mut self, event: Option<&str>) -> String {
         let en = self.en; let t = |e: &'static str, n: &'static str| if en { n } else { e }; let mut note = String::new();
         if let Some(j) = event.and_then(|e| serde_json::from_str::<serde_json::Value>(e).ok()) {
-            match (j["event"].as_str(), j["id"].as_str()) { (Some("text"), _) => match parse(j["text"].as_str().unwrap_or("")) { Some(r) if self.rooms.len() < 190 => self.rooms.push(r), _ => note = t("No se entendió. Ejemplo: Cocina 3 x 2,40", "Not understood. Example: Kitchen 3 x 2.40").into() }, (_, Some("undo")) => { self.rooms.pop(); }
+            match (j["event"].as_str(), j["id"].as_str()) { (Some("text"), _) if !self.pro && self.rooms.len() >= TRIAL => note = t("La prueba permite 3 locales. Con Pro no hay límite.", "The trial allows 3 rooms. Pro has no limit.").into(), (Some("text"), _) => match parse(j["text"].as_str().unwrap_or("")) { Some(r) if self.rooms.len() < 190 => self.rooms.push(r), _ => note = t("No se entendió. Ejemplo: Cocina 3 x 2,40", "Not understood. Example: Kitchen 3 x 2.40").into() }, (_, Some("undo")) => { self.rooms.pop(); }
                 (_, Some("pdf")) => note = match self.store.write("superficies.pdf", &pdf(&self.rooms, en)) { Ok(_) => t("Informe guardado en superficies.pdf", "Report saved to superficies.pdf").into(), Err(e) => e.to_string() },
                 (_, Some("csv")) => note = match self.store.write("superficies.csv", csv(&self.rooms).as_bytes()) { Ok(_) => t("Guardado en superficies.csv", "Saved to superficies.csv").into(), Err(e) => e.to_string() }, _ => {} }
             self.store.write("locales.txt", &self.rooms.iter().map(|r| format!("{} {} x {}\n", r.name, r.a, r.b)).collect::<String>().as_bytes()).ok();
         }
-        let loc = |s: String| if en { s } else { s.replace('.', ",") }; let mut l: Vec<String> = self.rooms.iter().map(|r| format!("{}  ·  {}", r.name, loc(format!("{:.2} × {:.2} m  =  {:.2} m²", r.a, r.b, r.a * r.b)))).collect(); l.push(loc(format!("TOTAL  =  {:.2} m²", total(&self.rooms)))); if !note.is_empty() { l.push(note); }
+        let loc = |s: String| if en { s } else { s.replace('.', ",") }; let mut l: Vec<String> = self.rooms.iter().map(|r| format!("{}  ·  {}", r.name, loc(format!("{:.2} × {:.2} m  =  {:.2} m²", r.a, r.b, r.a * r.b)))).collect(); l.push(loc(format!("TOTAL  =  {:.2} m²", total(&self.rooms)))); if !note.is_empty() { l.push(note); } if !self.pro { l.push(t("Prueba: hasta 3 locales, con CSV y PDF.", "Trial: up to 3 rooms, with CSV and PDF.").into()); }
         serde_json::json!({"title": t("Superficies", "Areas"), "lines": l, "input": t("Dormitorio 3,20 x 3,50", "Bedroom 3.20 x 3.50"), "buttons": [{"id":"csv","label":t("Guardar CSV", "Save CSV")},{"id":"pdf","label":t("Informe PDF", "PDF report")},{"id":"undo","label":t("Quitar último", "Remove last")}]}).to_string()
     }
 }

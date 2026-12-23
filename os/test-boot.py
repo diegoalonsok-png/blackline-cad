@@ -78,13 +78,42 @@ def install(fw):
     time.sleep(3); v.shot('instalar-3'); v.q('quit'); v.p.wait(); chk = subprocess.run(['sfdisk', '--verify', disk], capture_output=True, text=True); assert chk.returncode == 0 and not chk.stderr, chk.stderr
     v = usual('instalado', d, 'disco', 'instalado-0'); v.keys('sistema\n'); time.sleep(1.5); v.shot('instalado-1'); v.keys('nota\n'); v.keys('desde el disco'); v.key('esc'); v.keys('apagar\n'); v.p.wait(60)
     assert mt('mtype', '-i', data, '::/notas/Nota 2.txt').stdout == b'desde el disco', 'el sistema instalado guarda en su disco'; print('instalación en disco: arranca solo y conserva los datos')
+    # actualizar con el medio nuevo: cambia el sistema y no toca los datos
+    esp = f'{disk}@@{2048 * 512}'; open(f'{out}/viejo', 'w').write('0.0.1'); subprocess.run(['mcopy', '-o', '-i', esp, f'{out}/viejo', '::/blackline/instalado'], check=True, env={**os.environ, 'MTOOLS_SKIP_CHECK': '1'}); subprocess.run(['mcopy', '-o', '-i', esp, f'{out}/viejo', '::/blackline/vmlinuz'], check=True, env={**os.environ, 'MTOOLS_SKIP_CHECK': '1'})
+    pen = f'{out}/pendrive-iso.img'; note = mt('mtype', '-i', data, '::/notas/Nota 2.txt').stdout; v = usual('actualizar', [*d, '-device', 'qemu-xhci', '-drive', f'file={pen},if=none,id=p,format=raw', '-device', 'usb-storage,drive=p,bootindex=0'], 'disco', 'actualizar-0'); v.keys('notas\n'); v.shot('actualizar-notas'); v.keys('nota\n'); v.keys('del pendrive'); v.key('esc'); v.key('esc'); v.keys('instalar\n'); time.sleep(1); v.shot('actualizar-1'); v.key('tab'); v.key('ret'); time.sleep(.5); v.shot('actualizar-2'); v.key('ret'); time.sleep(4); v.shot('actualizar-3')
+    for _ in range(90):
+        time.sleep(1); old = mt('mtype', '-i', esp, '::/blackline/instalado').stdout
+        if old not in (b'0.0.1', b''): break
+    else: v.shot('actualizar-3'); raise SystemExit('FALLA: la actualización no terminó')
+    time.sleep(3); v.shot('actualizar-3'); v.q('quit'); v.p.wait(); mt('mdel', '-i', esp, '::/NvVars') # memoria del firmware emulado: recuerda el pendrive que ya no está
+    v = usual('actualizado', d, 'disco', 'actualizado'); v.q('quit'); v.p.wait()
+    assert mt('mtype', '-i', data, '::/notas/Nota 2.txt').stdout == note; assert b'Nota 3' not in mt('mdir', '-b', '-i', data, '::/notas').stdout, 'el pendrive no escribe en el disco del equipo'; print('actualización: cambia el sistema y conserva los datos')
+def stick(fw):
+    """La ISO grabada en un pendrive más grande crea sola su espacio de datos, lo conserva y sigue arrancando. Con otro pendrive hace y repone la copia."""
+    pen = f'{out}/pendrive-iso.img'; subprocess.run(['cp', f'{out}/blackline-os-{arch}.iso', pen], check=True); os.truncate(pen, 1 << 30); other = f'{out}/comun.img'; open(other, 'wb').truncate(0); os.truncate(other, 64 << 20); subprocess.run(['mkfs.vfat', '-F', '32', '-n', 'COMUN', other], check=True, stdout=subprocess.DEVNULL)
+    def boot(name, extra, shot): return usual(name, [*extra, '-device', 'qemu-xhci', '-drive', f'file={pen},if=none,id=p,format=raw', '-device', 'usb-storage,drive=p,bootindex=0', '-drive', f'file={other},if=none,id=q,format=raw', '-device', 'usb-storage,drive=q'], 'disco', shot)
+    v = boot('pendrive1', ['-bios', fw], 'pendrive-1'); v.keys('nota\n'); v.keys('queda en el pendrive'); v.key('esc'); v.keys('copia\n'); time.sleep(2); v.shot('pendrive-copia'); v.keys('apagar\n'); v.p.wait(60)
+    t = json.loads(subprocess.run(['sfdisk', '-J', pen], capture_output=True, text=True, check=True).stdout)['partitiontable']['partitions']; new = [p for p in t if p.get('name') == 'Datos Blackline']; assert len(new) == 1, t; data = f"{pen}@@{new[0]['start'] * 512}"
+    assert mt('mtype', '-i', data, '::/notas/Nota 1.txt').stdout == b'queda en el pendrive', mt('mdir', '-/', '-i', data, '::/').stdout
+    ls = mt('mdir', '-b', '-i', other, '::/').stdout.decode(); z = re.search(r'blackline-copia-[\d-]+\.zip', ls); assert z, ls; import io, zipfile; k = zipfile.ZipFile(io.BytesIO(mt('mtype', '-i', other, f'::/{z[0]}').stdout)); assert k.testzip() is None and k.read('notas/Nota 1.txt') == b'queda en el pendrive'
+    assert mt('mdel', '-i', data, '::/notas/Nota 1.txt').returncode == 0
+    v = boot('pendrive2', ['-bios', fw], 'pendrive-2'); v.keys('archivos\n'); v.key('tab'); v.key('tab'); v.key('ret'); time.sleep(2); v.shot('pendrive-repone'); v.keys('apagar\n'); v.p.wait(60); assert mt('mtype', '-i', data, '::/notas/Nota 1.txt').stdout == b'queda en el pendrive', 'la copia se repone'
+    if arch == 'x86_64': v = boot('pendrive3', [], 'pendrive-bios'); v.q('quit'); v.p.wait()
+    assert len(json.loads(subprocess.run(['sfdisk', '-J', pen], capture_output=True, text=True).stdout)['partitiontable']['partitions']) == len(t); print('pendrive: crea su espacio una sola vez, conserva los archivos, sigue arrancando; copia y reposición bien')
+def clock():
+    """Con el reloj de placa en una fecha vieja avisa, y al poner la hora la conserva."""
+    disk = f'{out}/hora.img'; open(disk, 'wb').truncate(0); os.truncate(disk, 64 << 20); subprocess.run(['mkfs.ext4', '-qF', '-L', 'BLOSDATA', disk], check=True); d = ['-drive', f'file={disk},if=virtio,format=raw', '-rtc', 'base=2001-01-01T00:00:00']
+    v = VM('hora', (1280, 800), d); v.wait('la hora no está confirmada'); v.wait('pantalla 1280x800'); time.sleep(1); v.shot('hora-aviso')
+    for ch in 'hora 2027-03-04 10.30': v.keys(ch) if ch != '-' else v.key('slash')
+    v.keys('\n'); time.sleep(1); v.shot('hora-puesta'); v.keys('apagar\n'); v.wait('blos: apagado'); v.end()
+    got = int(subprocess.run(['debugfs', '-R', 'cat /.hora', disk], capture_output=True, text=True).stdout); assert 0 <= got - 1804156200 < 300, got; print('hora: avisa si no está confirmada y guarda la que se pone')
 def pro(token):
     """Pro: licencia en un pendrive, gráfico y alarma con un instrumento emulado, e informe PDF. Usa una imagen compilada con la clave de prueba."""
     disk = f'{out}/pro.img'; stick = f'{out}/pendrive.img'
     for f, k, a in ((disk, 256, ['mkfs.ext4', '-qF', '-L', 'BLOSDATA']), (stick, 64, ['mkfs.vfat', '-F', '32', '-n', 'PEN'])): open(f, 'wb').truncate(0); os.truncate(f, k << 20); subprocess.run(a + [f], check=True, stdout=subprocess.DEVNULL)
     open(f'{out}/licencia.txt', 'w').write(token + '\n'); subprocess.run(['mcopy', '-i', stick, f'{out}/licencia.txt', '::/'], check=True); tty = f'/tmp/blos-{os.getpid()}-pro'
     v = VM('pro', (1280, 800), ['-drive', f'file={disk},if=virtio,format=raw', '-device', 'qemu-xhci', '-chardev', f'socket,id=eq,path={tty},server=on,wait=off', '-device', 'usb-serial,chardev=eq', '-drive', f'file={stick},if=none,id=p,format=raw', '-device', 'usb-storage,drive=p']); v.wait('pantalla 1280x800'); time.sleep(2)
-    v.keys('superficies\n'); v.key('tab'); v.key('ret'); time.sleep(1.5); v.shot('pro-cuenta'); v.key('esc'); eq = socket.socket(socket.AF_UNIX); eq.connect(tty); v.keys('instrumentos\n'); v.wait('módulo instrumentos iniciado'); time.sleep(1); v.key('tab'); v.key('tab'); v.key('ret'); time.sleep(1.5)
+    v.keys('cuenta\n'); v.key('tab'); v.key('ret'); time.sleep(1.5); v.shot('pro-cuenta'); v.key('esc'); eq = socket.socket(socket.AF_UNIX); eq.connect(tty); v.keys('instrumentos\n'); v.wait('módulo instrumentos iniciado'); time.sleep(1); v.key('tab'); v.key('tab'); v.key('ret'); time.sleep(1.5)
     import math
     for i in range(60): eq.sendall(f'TEMP;{21 + 3 * math.sin(i / 6):.2f};HUM;{60 - i / 10:.1f}\r\n'.encode()); time.sleep(.04)
     time.sleep(1); v.keys('19.5 23\n'); eq.sendall(b'TEMP;25.40;HUM;54.0\r\n'); time.sleep(1.2); v.shot('pro-instrumentos'); v.key('esc'); v.key('esc'); v.keys('superficies\n'); v.wait('módulo superficies iniciado'); v.keys('cocina 3 x 2,40\n'); v.keys('estar 4,20 x 5\n'); v.key('tab'); v.key('tab'); v.key('ret'); time.sleep(1); v.shot('pro-superficies'); v.key('esc'); v.key('esc'); v.keys('apagar\n'); v.wait('blos: apagado'); v.end()
@@ -106,7 +135,7 @@ elif __name__ == '__main__':
     tty = f'/tmp/blos-{os.getpid()}-tty'; v = VM('apaisado', (1280, 800), d + ['-device', 'qemu-xhci', '-chardev', f'socket,id=eq,path={tty},server=on,wait=off', '-device', 'usb-serial,chardev=eq'], nic=True); v.wait(r'pantalla 1280x800 · 4 módulos'); print(f'arranque hasta la interfaz: {time.time() - t0:.1f} s')
     assert re.search(r'interfaces de red: .*(eth|en)', v.text()), 'la máquina de prueba debe tener placa de red'
     v.shot('inicio'); v.keys('nota\n'); v.keys('obra de la calle lima\nrevisar replanteo'); v.shot('nota'); v.key('esc'); v.key('esc')
-    v.keys('unidades\n'); v.wait('módulo unidades iniciado'); v.keys('3.048\n'); v.shot('modulo'); v.key('esc'); v.key('esc'); v.keys('superficies\n'); v.shot('cuenta'); v.keys('sistema\n'); v.shot('sistema')
+    v.keys('unidades\n'); v.wait('módulo unidades iniciado'); v.keys('3.048\n'); v.shot('modulo'); v.key('esc'); v.key('esc'); v.keys('superficies\n'); v.wait('módulo superficies iniciado'); [v.keys(f'{x} 3 x 2,40\n') for x in ('uno', 'dos', 'tres', 'cuatro')]; v.shot('superficies-prueba'); v.key('esc'); v.key('esc'); v.keys('cuenta\n'); v.shot('cuenta'); v.keys('contraste\n'); v.shot('contraste'); v.keys('contraste\n'); v.keys('sistema\n'); v.shot('sistema')
     v.keys('sonda\n'); v.wait('módulo sonda iniciado'); v.shot('aislamiento'); v.key('esc'); v.key('esc')
     eq = socket.socket(socket.AF_UNIX); eq.connect(tty); v.keys('instrumentos\n'); v.wait('módulo instrumentos iniciado'); time.sleep(1); v.key('tab'); v.key('tab'); v.key('ret'); time.sleep(1.5)
     for i in range(5): eq.sendall(f'TEMP;{20 + i}.5;HUM;{60 - i}\r\n'.encode()); time.sleep(.3)
@@ -117,7 +146,7 @@ elif __name__ == '__main__':
     got = subprocess.run(['debugfs', '-R', 'cat "/notas/Nota 1.txt"', disk], capture_output=True, text=True).stdout
     assert got == 'obra de la calle lima\nrevisar replanteo', repr(got); assert 'Kernel panic' not in v.text() and 'inesperada' not in v.text(); r = subprocess.run(['debugfs', '-R', 'cat /modulos-datos/sonda/resultado.txt', disk], capture_output=True, text=True).stdout; print(r); assert r.count('BLOQUEADO') == 7 and 'PERMITIDO' not in r and 'propia: escribe' in r, r
     print('la nota quedó guardada en el disco y el equipo se apagó bien')
-    v = VM('vertical', (720, 1440), touch=True, append='blos.nodata'); v.wait(r'pantalla 720x1440'); v.shot('telefono'); v.tap(.75, .955); v.shot('telefono-sistema'); v.keys('apagar\n'); v.wait('blos: apagado'); v.end(); print('pantalla vertical: bien')
+    v = VM('vertical', (720, 1440), touch=True, append='blos.nodata'); v.wait(r'pantalla 720x1440'); v.shot('telefono'); v.tap(.75, .955); v.shot('telefono-sistema'); v.keys('apagar\n'); v.wait('blos: apagado'); v.end(); print('pantalla vertical: bien'); clock()
     if os.path.exists(f'{out}/blackline-os-{arch}.iso'):
         if arch == 'x86_64':
             v = VM('iso', (0, 0), iso=True); time.sleep(5)
@@ -135,5 +164,5 @@ elif __name__ == '__main__':
                 if os.path.getsize(p) > 25000 and v.usual(p): break
                 time.sleep(2)
             else: raise SystemExit('FALLA: la ISO no llegó a la interfaz con UEFI')
-            v.q('quit'); print('ISO (UEFI): arranca hasta la interfaz'); install(fw)
+            v.q('quit'); print('ISO (UEFI): arranca hasta la interfaz'); stick(fw); install(fw)
     print('OK')

@@ -13,6 +13,10 @@ pub const WEB: bool = cfg!(target_arch = "wasm32");
     pub fn mkdir(p: &Path) { fs::create_dir_all(p).ok(); }
     pub fn inside(root: &Path, p: &Path) -> bool { matches!((p.canonicalize(), root.canonicalize()), (Ok(a), Ok(b)) if a.starts_with(&b)) }
     pub fn list(d: &Path) -> Vec<(PathBuf, bool, u64)> { fs::read_dir(d).into_iter().flatten().flatten().filter_map(|e| { let m = e.metadata().ok()?; Some((e.path(), m.is_dir(), m.len())) }).collect() }
+    /// Pone en hora el equipo y su reloj de placa, si tiene. Necesita ser el sistema (uid 0).
+    #[cfg(target_os = "linux")] pub fn set_time(t: u64) -> bool { use std::os::fd::AsRawFd; let v = libc::timeval { tv_sec: t as _, tv_usec: 0 }; if unsafe { libc::settimeofday(&v, std::ptr::null()) } != 0 { return false; }
+        let d = crate::shell::civil((t / 86400) as i64); let r: [i32; 9] = [(t % 60) as i32, (t / 60 % 60) as i32, (t / 3600 % 24) as i32, d.2 as i32, d.1 as i32 - 1, d.0 as i32 - 1900, 0, 0, 0]; if let Ok(f) = fs::OpenOptions::new().write(true).open("/dev/rtc0") { unsafe { libc::ioctl(f.as_raw_fd(), 0x4024700a as _, r.as_ptr()) }; } true }
+    #[cfg(not(target_os = "linux"))] pub fn set_time(_: u64) -> bool { false }
     pub fn download(_: &str, _: &[u8]) {} pub fn import() {} pub fn buy(_: bool) {}
 }
 #[cfg(target_arch = "wasm32")] mod imp {
@@ -23,6 +27,7 @@ pub const WEB: bool = cfg!(target_arch = "wasm32");
     // SAFETY: la página lee los bytes durante la llamada, sin guardarse el puntero.
     pub fn now() -> u64 { (unsafe { js_now() } / 1000.0) as u64 }
     pub fn log(_: &str) {}
+    pub fn set_time(_: u64) -> bool { false }
     pub fn put(p: &str, b: Vec<u8>) { FILES.with_borrow_mut(|f| f.insert(p.into(), b)); }
     pub fn read(p: &Path) -> io::Result<Vec<u8>> { FILES.with_borrow(|f| f.get(&key(p)).cloned()).ok_or_else(|| io::ErrorKind::NotFound.into()) }
     pub fn write(p: &Path, b: &[u8]) -> io::Result<()> { let k = key(p); unsafe { js_store(k.as_ptr(), k.len(), b.as_ptr(), b.len()) }; put(&k, b.to_vec()); Ok(()) }
@@ -40,3 +45,5 @@ pub const WEB: bool = cfg!(target_arch = "wasm32");
 }
 pub use imp::*;
 pub fn text(p: &Path) -> Option<String> { String::from_utf8(read(p).ok()?).ok() }
+/// Todos los archivos de la persona, con su ruta relativa (sin módulos ni archivos internos).
+pub fn collect(root: &Path) -> Vec<(String, Vec<u8>)> { fn go(root: &Path, d: &Path, v: &mut Vec<(String, Vec<u8>)>) { let mut l = list(d); l.sort(); for (p, dir, _) in l { if dir { go(root, &p, v) } else if let (Ok(r), Ok(b)) = (p.strip_prefix(root), read(&p)) { v.push((r.to_string_lossy().into_owned(), b)); } } } let mut v = vec![]; for d in ["notas", "modulos-datos"] { go(root, &root.join(d), &mut v); } if let Ok(b) = read(&root.join("licencia.txt")) { v.push(("licencia.txt".into(), b)); } v }
