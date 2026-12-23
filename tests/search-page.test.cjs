@@ -5,7 +5,7 @@ function page(fetch){
  const html=read('index.html'),nodes={};
  function element(tag){
    return {tagName:tag.toUpperCase(),value:"",checked:false,hidden:false,dataset:{},children:[],attrs:{},listeners:{},
-     textContent:"",style:{removeProperty(){}},classList:{add(){},remove(){},toggle(){}},
+     textContent:"",style:{removeProperty(){},setProperty(){}},getContext:()=>({clearRect(){},drawImage(){}}),classList:{add(){},remove(){},toggle(){}},
      setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},hasAttribute(k){return k in this.attrs},
      append(...children){this.children.push(...children)},replaceChildren(...children){this.children=children;this.textContent=""},
      querySelector(selector){for(const child of this.children){if(child?.tagName?.toLowerCase()===selector.toLowerCase())return child;const found=child?.querySelector?.(selector);if(found)return found}return null},
@@ -15,12 +15,13 @@ function page(fetch){
    };
  }
  for(const [,tag,id] of html.matchAll(/<(\w+)[^>]*\sid="([^"]+)"/g))nodes[id]=element(tag);
+ nodes.palPreview.append(element('canvas'));
  const tabs=[...html.matchAll(/data-scope="(\w+)"/g)].map(m=>Object.assign(element("button"),{dataset:{scope:m[1]}}));
  const document={getElementById:id=>nodes[id],createElement:element,createDocumentFragment:()=>element('div'),
    createElementNS:(_,tag)=>element(tag),documentElement:element("html"),body:element("body"),
    querySelectorAll:s=>s==="[data-scope]"?tabs:[],addEventListener(){}};
  const ctx=vm.createContext({document,location:{origin:"https://blackline-cad.org",search:"?lang=es"},navigator:{language:"es-AR"},
-   fetch,Event,URL,URLSearchParams,AbortController,setTimeout,clearTimeout,performance,addEventListener(){}});
+   fetch,Event,URL,URLSearchParams,AbortController,setTimeout,clearTimeout,performance,addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){}})});
  vm.runInContext("this.window=this;",ctx);
  for(const [,file] of html.matchAll(/<script defer src="\.\/([\w.-]+)\?/g))vm.runInContext(read(file),ctx,{filename:file});
  const tab=s=>tabs.find(b=>b.dataset.scope===s);
