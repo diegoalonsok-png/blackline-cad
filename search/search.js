@@ -231,7 +231,7 @@ function clearResults(){
  if($("viewer").open)$("viewer").close();
  $("picture").replaceChildren();$("photos").replaceChildren();$("photos").hidden=true;
  $("followups").replaceChildren();
- for(const id of ["correction","results","overview","research","catalogue","related","status"])$(id).replaceChildren();
+ for(const id of ["correction","results","overview","research","next","catalogue","related","status"])$(id).replaceChildren();
  for(const id of ["related","catalogue","cancel","retry"])$(id).hidden=true;
  document.body.classList.remove("has-results");
 }
@@ -579,8 +579,16 @@ function showInstant(q,a){
  startRun();submitted=q;$("cancel").hidden=true;$("status").textContent=tr("Answered on this device","Resuelto en este equipo");
  const box=$("research"),v=el("p",a.value),row=el("div"),web=el("button",tr("Search the web too","Buscar también en la web"));v.className="instant-value";row.className="instant-actions";
  if(a.copy){const c=el("button",tr("Copy","Copiar"));c.type="button";c.onclick=()=>navigator.clipboard?.writeText(a.copy).then(()=>{c.textContent=tr("Copied","Copiado")}).catch(()=>{});row.append(c)}
- web.type="button";web.onclick=()=>{webAnyway=q;submitText(q)};row.append(web);const label=el("p",a.label);label.className="instant-label";box.append(label,v,row);
+ web.type="button";web.onclick=()=>{webAnyway=q;submitText(q)};row.append(web);const label=el("p",a.label);label.className="instant-label";box.append(label,v,row);showNext(q);
 }
+// Un solo paso siguiente dentro de Blackline, según lo que se buscó. Va después de la respuesta y se decide en este navegador.
+const NEXT=[
+ [/\b(?:convert|convertir|convertidor|pasar|unir|merge|comprimir|compress|dividir|split)\b.*\b(?:pdf|word|docx|xlsx?|excel|jpe?g|png|heic|dwg|dxf|svg|ifc|obj|stl)\b|\b(?:pdf|word|docx|xlsx?|excel|jpe?g|png|heic|dwg|dxf) (?:a|to|en|into) (?:pdf|word|docx|xlsx?|excel|jpe?g|png|dwg|dxf|svg)\b/,"/convert/?utm_source=blackline-search","Convert it now, free","Convertilo ahora, gratis","Blackline Convert does it in the browser: PDF, Word, Excel, images, DWG and DXF.","Blackline Convert lo hace en el navegador: PDF, Word, Excel, imágenes, DWG y DXF.","Open Convert","Abrir Convert"],
+ [/\b(?:mkv|avi|wmv|flv|subtitulos?|subtitles?|srt)\b|\b(?:reproductor|player)\b.*\b(?:video|peliculas?|movies?|films?)\b/,"/os/app/video/?utm_source=blackline-search","Play it here","Reproducilo acá","Blackline Video opens over twenty formats and lines up the subtitles by itself.","Blackline Video abre más de veinte formatos y acomoda solo los subtítulos.","Open the player","Abrir el reproductor"],
+ [/\b(?:sistema operativo|operating system|linux|chromebook)\b|\b(?:pc|compu|computadora|notebook|laptop|computer|mac|macbook)\b.*\b(?:viej[ao]s?|old|lent[ao]|slow|revivir|revive)\b|\b(?:viej[ao]s?|old|slow|revivir|revive)\b.*\b(?:pc|compu|computadora|notebook|laptop|computer|mac|macbook)\b/,"/os/?utm_source=blackline-search","A light system for that computer","Un sistema liviano para esa máquina","Blackline OS starts from a USB stick without touching the disk. Free.","Blackline OS arranca desde un pendrive sin tocar el disco. Gratis.","See Blackline OS","Ver Blackline OS"],
+ [/\b(?:superficies?|metros cuadrados|square (?:meters?|metres?|feet)|floor area|computo|schedule of areas)\b/,"/os/?utm_source=blackline-search#pro","Turn the rooms into a report","Convertí los locales en un informe","Areas adds up every room and makes a PDF with your studio’s name.","Superficies suma cada local y arma un PDF con el nombre de tu estudio.","See Areas","Ver Superficies"],
+ [/\b(?:casas?|houses?|viviendas?|departamentos?|apartments?|planos?|plantas? (?:de|arquitect)|floor ?plans?|dormitorios?|bedrooms?|cocinas?|kitchens?|banos?|bathrooms?|bim|ifc|revit|cad|dwg|dxf|arquitect\w*|architect\w*|villa|escaleras?|staircase|puertas?|doors?|ventanas?|windows?|muebles?|furniture)\b/,"/?mode=workspace&utm_source=blackline-search","Draw yours","Dibujá el tuyo","Open CAD2D3D in the browser, with plans and blocks ready to insert. BIM is free to try for 90 days.","Abrí CAD2D3D en el navegador, con plantas y bloques listos para insertar. El BIM se prueba gratis 90 días.","Start drawing","Empezar a dibujar"]];
+function showNext(q){const n=NEXT.find(x=>x[0].test(fold(q))),box=$("next");box.replaceChildren();if(!n)return;const t=(i)=>tr(n[i],n[i+1]),d=el("div");d.append(el("small",tr("From Blackline","De Blackline")),el("b",t(2)),el("span",t(4)));const a=el("a",t(6)+" →");a.href=n[1];box.append(d,a)}
 // Resumen con IA sobre los resultados ya visibles. Si no alcanza o no hay cupo, quedan los extractos citados.
 async function showOverview(q,ticket,signal){
  const src=rows.filter(r=>!r.local&&(r.kind==="web"||!r.kind)&&r.content?.length>60).slice(0,5),box=$("overview");if(src.length<2)return;
@@ -683,7 +691,7 @@ $("form").addEventListener("submit",async e=>{
   if(ticket!==epoch)return;
   $("cancel").hidden=true;
   if(quantum&&!serverOK)throw Error("protected");
-  paint();
+  paint();if(!quantum)showNext(q);
   if(!quantum&&!$("localOnly").checked&&["all","web"].includes(scope)&&(analysis?.question||q.trim().split(/\s+/).length>3)&&!analysis?.constraints.active&&!drawingSearch)showOverview(q,ticket,AbortSignal.timeout(20000));
   if(!quantum&&!analysis?.constraints.active&&!drawingSearch&&directOK&&!ctrl.signal.aborted&&rows.some(r=>!r.local)&&simpleSubject(q)){
    const featured=rows.find(r=>r.entity);
