@@ -114,3 +114,11 @@ test("axo plans: short piers between a door and a window are kept, and a bed wit
  const E=[L(0,0,.35,0),L(.35,0,2,0),L(0,.15,2,.15)];for(const [a,b] of [[2.8,3],[4.2,8]])E.push(L(a,0,b,0),L(a,.15,b,.15),L(a,0,a,.15));E.push(L(0,6,8,6),L(.15,5.85,7.85,5.85),L(0,0,0,6),L(.15,.15,.15,5.85),L(8,0,8,6),L(7.85,.15,7.85,5.85),L(3,.05,4.2,.05,"A-WIND"),L(3,.1,4.2,.1,"A-WIND"));
  const R=raiseOf(planOf({entities:E,unitCode:6}));assert.ok(R.openings.some(o=>Math.abs(o.w-1.2)<.05),"window beside the 20 cm pier");
 });
+
+test("rooms: enclosed spaces get their useful area and a name from what is inside",async()=>{
+ const {roomsOf,axesOf}=await import("../axo/rooms.mjs"),W=(x,y,r,w)=>({x,y,r,w,t:.2});
+ const R=roomsOf([W(4,0,0,8.2),W(4,5,0,8.2),W(0,2.5,90,5.2),W(8,2.5,90,5.2),W(5,2.5,90,5)],[{x:2,y:2,n:"Cama doble"},{x:6.5,y:2,n:"Inodoro"}]);
+ assert.deepEqual(R.map(r=>r.name.en).sort(),["Bathroom","Bedroom"]);const b=R.find(r=>r.name.es==="Dormitorio"),t=R.find(r=>r.name.es==="Baño");
+ assert.ok(Math.abs(b.area-4.8*4.8)<.7,b.area);assert.ok(Math.abs(t.area-2.8*4.8)<.6,t.area);assert.equal(R.at(2,2),b);assert.equal(R.at(20,2),null);assert.ok(Math.abs(R.covered-8.2*5.2)<1.2,R.covered);
+ assert.deepEqual(axesOf([W(4,0,0,8),W(0,2,90,4),W(8,2,90,4)]),{x:[0,8],y:[0]});
+});

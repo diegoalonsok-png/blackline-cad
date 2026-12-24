@@ -14571,7 +14571,7 @@ buildRibbon('home');renderLayers();updateProps();updateStats();prompt();resize()
 // convertidos a la unidad del dibujo, colocadas a la derecha de lo existente. Sin vínculo con el modelo.
 function cadSection3DList(){
  const seen=new Map();
- for(const e of state.entities){const m=e.section3d;if(m&&typeof m.key==='string'&&!seen.has(m.key))seen.set(m.key,{key:m.key,axis:m.axis,offset:m.offset,reverse:!!m.reverse});}
+ for(const e of state.entities){const m=e.section3d;if(m&&typeof m.key==='string'&&!seen.has(m.key))seen.set(m.key,{key:m.key,axis:m.axis,offset:m.offset,reverse:!!m.reverse,...(m.plain?{plain:true}:{}),...(m.below?{below:true}:{}),...(Number.isFinite(m.zmin)?{zmin:m.zmin}:{})});}
  return [...seen.values()];
 }
 function cadAddSectionFrom3D(p){
@@ -14580,7 +14580,7 @@ function cadAddSectionFrom3D(p){
  const k=1000/U[state.unit];let minH=Infinity,maxH=-Infinity,minV=Infinity,maxV=-Infinity;
  for(const l of loops)for(const q of l.pts){if(q[0]<minH)minH=q[0];if(q[0]>maxH)maxH=q[0];if(q[1]<minV)minV=q[1];if(q[1]>maxV)maxV=q[1]}
  // Corte vivo: si este corte ya está en el 2D, se reemplaza en su lugar (siguiendo al rótulo si el usuario lo movió).
- const meta=p.section&&typeof p.section.key==='string'?{key:p.section.key.slice(0,80),axis:String(p.section.axis||''),offset:Number(p.section.offset)||0,reverse:!!p.section.reverse}:null;
+ const meta=p.section&&typeof p.section.key==='string'?{key:p.section.key.slice(0,80),axis:String(p.section.axis||''),offset:Number(p.section.offset)||0,reverse:!!p.section.reverse,...(p.plain?{plain:true}:{}),...(p.section.below?{below:true}:{}),...(Number.isFinite(p.section.zmin)?{zmin:p.section.zmin}:{})}:null;
  const previous=meta?state.entities.filter(e=>e.section3d?.key===meta.key):[];
  let ox,oy;
  if(previous.length){
@@ -14590,7 +14590,7 @@ function cadAddSectionFrom3D(p){
   if(t&&t.section3d.anchor&&t.p){ox+=t.p.x-(o.x+t.section3d.anchor[0]*k);oy+=t.p.y-(o.y+t.section3d.anchor[1]*k)}
  }else{
   const had=state.entities.some(e=>!e.cadHidden),b=had?getBounds():null;
-  ox=b?b.maxX+5*k-minH*k:-minH*k;oy=b?b.minY-minV*k:-minV*k;
+  ox=b?b.maxX+(Number.isFinite(p.gap)?p.gap:5)*k-minH*k:-minH*k;oy=b?b.minY-minV*k:-minV*k;
  }
  const Q=(h,v)=>P(ox+h*k,oy+v*k);
  const layer=(name,color,width)=>{let l=state.layers.find(x=>x.name===name);if(!l){let id='sec-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');while(state.layers.some(x=>x.id===id))id+='-';l={id,name,visible:true,locked:false,color,width,linetype:'CONTINUOUS'};state.layers.push(l)}return l.id};
@@ -14603,7 +14603,7 @@ function cadAddSectionFrom3D(p){
   if(l.fill&&pts.length>=3){add({type:'hatch',pts:pts.map(q=>({...q})),...(l.holes?.length?{holes:l.holes.filter(h=>Array.isArray(h)&&h.length>=3).map(h=>h.map(q=>Q(q[0],q[1])))}:{}),hatchStyle:'solid',color:'#8a8a8a',layer:Lfill});count++}
   if(pts.length===2&&!l.closed)add({type:'line',a:pts[0],b:pts[1],layer:lay});else add({type:'polyline',pts,closed:!!l.closed,layer:lay});count++;
  }
- const levels=(Array.isArray(p.levels)?p.levels:[]).filter(Number.isFinite).sort((a,b)=>a-b);
+ const levels=(Array.isArray(p.levels)&&!p.plain?p.levels:[]).filter(Number.isFinite).sort((a,b)=>a-b);
  const fmt=z=>(Math.abs(z)<.005?'±':z>0?'+':'−')+Math.abs(z).toFixed(2).replace('.',','),th=.18,xl=minH-1.25,xr=maxH+.4;
  levels.forEach((z,i)=>{
   // Marca de nivel: triángulo, línea de referencia y valor (debajo si el nivel siguiente está muy cerca).
@@ -14616,18 +14616,18 @@ function cadAddSectionFrom3D(p){
  if(levels.length>2){add({type:'dimension',mode:'vertical',a:Q(xr,levels[0]),b:Q(xr,levels[levels.length-1]),p:Q(xr+1.3,(levels[0]+levels[levels.length-1])/2),style:{},layer:Ldim});count++}
  // Aberturas: antepecho y altura de vano, del lado interior del muro.
  const midH=(minH+maxH)/2;
- for(const o of (Array.isArray(p.openings)?p.openings:[]).slice(0,200)){
+ for(const o of (Array.isArray(p.openings)&&!p.plain?p.openings:[]).slice(0,200)){
   if(![o?.h0,o?.h1,o?.z0,o?.z1].every(Number.isFinite)||o.z1-o.z0<.05)continue;
   const x=(o.h0+o.h1)/2<midH?o.h1+.35:o.h0-.35,dx=(o.h0+o.h1)/2<midH?.3:-.3;
   const base=levels.filter(z=>z<=o.z0+.02).pop()??minV;
   if(o.z0-base>.1){add({type:'dimension',mode:'vertical',a:Q(x,base),b:Q(x,o.z0),p:Q(x+dx,(base+o.z0)/2),style:{},layer:Ldim});count++}
   add({type:'dimension',mode:'vertical',a:Q(x,o.z0),b:Q(x,o.z1),p:Q(x+dx,(o.z0+o.z1)/2),style:{},layer:Ldim});count++;
  }
- {const title=add({type:'text',text:String(p.title||'CORTE').slice(0,80),p:Q(minH,minV-.9),h:.3*k,rotation:0,layer:Ldim});if(title.section3d){title.section3d.title=true;title.section3d.anchor=[minH,minV-.9]}}count++;
- updateAll();if(!previous.length)zoomExtents();log((previous.length?'Corte actualizado desde 3D: ':'Corte desde 3D: ')+count+' objetos 2D · '+String(p.title||''));toast(String(p.title||'Corte')+' · '+count+' objetos 2D');
+ if(!p.plain){const title=add({type:'text',text:String(p.title||'CORTE').slice(0,80),p:Q(minH,minV-.9),h:.3*k,rotation:0,layer:Ldim});if(title.section3d){title.section3d.title=true;title.section3d.anchor=[minH,minV-.9]}count++}
+ if(p.plain)updateAll();else{updateAll();if(!previous.length)zoomExtents()}log((previous.length?'Corte actualizado desde 3D: ':'Corte desde 3D: ')+count+' objetos 2D · '+String(p.title||''));toast(String(p.title||'Corte')+' · '+count+' objetos 2D');
  const created=state.entities.slice(-count),bb=created.length?getBounds(created):null;
  if(p.toLayout&&bb&&!previous.length)cadSectionToLayout(bb,String(p.title||'CORTE'));
- return {count,bounds:bb,replaced:previous.length>0};
+ return {count,bounds:bb,replaced:previous.length>0,origin:{x:ox,y:oy},range:{minH,maxH,minV,maxV}};
 }
 /* Corte → lámina nueva con una ventana a escala estándar centrada en el corte, debajo del rótulo libre. */
 function cadSectionToLayout(bb,title){
@@ -14643,7 +14643,36 @@ function cadSectionToLayout(bb,title){
  cadLayouts[cadLayoutIdx].state=collectLayoutState();cadLayoutsPersist();renderLayoutTabs();renderLayoutWorkspace();
  toast('Lámina «'+cadLayouts[cadLayoutIdx].name+'» creada con el corte a '+(sc==='fit'?'escala ajustada':'1:'+sc));
 }
+/* Lámina de corte y plantas que arma cad3d-lamina.js: recibe marcas en metros del modelo sobre cada vista ya dibujada,
+   las agrega como objetos comunes y compone la hoja. Repetir el mismo corte actualiza su lámina en vez de crear otra. */
+function cadSheetFrom3D(p){
+ const k=1000/U[state.unit],tag=String(p.key||'').slice(0,80),L=(name,color,width,linetype)=>{let l=state.layers.find(x=>x.name===name);if(!l){let id='sheet-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');while(state.layers.some(x=>x.id===id))id+='-';l={id,name,visible:true,locked:false,color,width,linetype:linetype||'CONTINUOUS'};state.layers.push(l)}return l.id};
+ saveHistory();state.entities=state.entities.filter(e=>e.sheet3d!==tag);state.selected=[];
+ const layers={level:L('A-LEVELS','#4aa8ff',.18,'CENTER'),grid:L('A-GRID','#c08bff',.13,'CENTER'),dim:L('A-SHEET-DIM','#5ec8ff',.13),text:L('A-ROOMS','#f2d37c',.18),mark:L('A-SECTION-MARK','#ff6b5e',.5),poche:L('A-MATERIALS','#aeb6bd',.05),steel:L('A-REBAR','#ff5a4d',.3),ground:L('A-GROUND','#b0967a',.7),earth:L('A-GROUND-HATCH','#7d6a57',.09),table:L('A-SCHEDULE','#d8dee3',.18)};
+ let count=0;const views=[];
+ for(const g of p.groups.slice(0,12)){
+  const O=g.origin,Q=q=>P(O.x+q[0]*k,O.y+q[1]*k),add=e=>{e.id=state.nextId++;e.sheet3d=tag;state.entities.push(e);count++};
+  for(const m of (g.marks||[]).slice(0,4000)){const layer=layers[m.on]||layers.dim,plainLine=m.solid?{linetype:'CONTINUOUS'}:{};
+   if(m.t==='line')add({type:'line',a:Q(m.a),b:Q(m.b),layer,...plainLine});
+   else if(m.t==='poly')add({type:'polyline',pts:m.p.map(Q),closed:!!m.closed,layer,...plainLine});
+   else if(m.t==='fill')add({type:'hatch',pts:m.p.map(Q),...(m.holes?.length?{holes:m.holes.map(h=>h.map(Q))}:{}),hatchStyle:m.style||'solid',...(m.sp?{hatchSpacing:m.sp*k,hatchAngle:0,width:.05}:{}),layer});
+   else if(m.t==='circle')add({type:'circle',c:Q(m.c),r:m.r*k,layer,linetype:'CONTINUOUS'});
+   else if(m.t==='text'){const w=String(m.s).length*m.h*.56,x=m.al==='c'?m.p[0]-w/2:m.al==='r'?m.p[0]-w:m.p[0];add({type:'text',text:String(m.s).slice(0,120),p:Q([x,m.p[1]]),h:m.h*k,rotation:0,layer,...(m.b?{bold:true}:{})})}
+   else if(m.t==='dim')add({type:'dimension',mode:m.v?'vertical':'horizontal',a:Q(m.a),b:Q(m.b),p:Q(m.p),layer,style:{precision:2,textHeight:p.text*k,arrow:p.text*.6*k,suffix:'',displayUnit:'m',tolerance:0,arrowType:'tick',extOffset:p.text*.4*k,extBeyond:p.text*.4*k}});
+  }
+  if(g.view)views.push({x:g.view.x,y:g.view.y,w:g.view.w,h:g.view.h,cx:O.x+g.view.cx*k,cy:O.y+g.view.cy*k,scale:String(p.scale),frame:false,label:g.view.label!==false,title:String(g.view.title||'').slice(0,40),frozenLayers:[]});
+ }
+ updateAll();
+ let i=cadLayouts.findIndex(l=>l.state?.sheet3d===tag||l.sheet3d===tag);if(i<0){cadAddLayout();i=cadLayoutIdx}else if(i!==cadLayoutIdx)cadSwitchLayout(i);else switchCadSpace('layout');
+ for(const [id,v] of [['layoutPaper',p.paper],['layoutOrientation','landscape'],['layoutScale','fit']]){const n=$(id);if([...n.options].some(o=>o.value===v))n.value=v}
+ $('layoutTitleBlock').checked=true;cadTitleFields={...cadTitleFields,plano:String(p.title||'').slice(0,80),lamina:cadTitleFields.lamina||String(p.number||'')};
+ cadLayoutViewports=views;cadLayouts[i].name=String(p.name||'Section').slice(0,30);cadLayouts[i].sheet3d=tag;cadLayouts[i].state=collectLayoutState();cadLayouts[i].state.sheet3d=tag;
+ cadLayoutsPersist();renderLayoutTabs();renderLayoutWorkspace();return {count,layout:cadLayouts[i].name};
+}
+/** Hoja disponible en mm para un papel apaisado, con el marco y el rótulo de la persona. */
+function cadSheetRoom(paper){const d=paperSizes[paper].slice().sort((a,b)=>b-a),M=cadFrameMargins($('layoutFrame')?.value||'iso')||{l:10,r:10,t:10,b:10},TW=Math.max(120,Math.min(190,d[0]*.42));return {w:d[0],h:d[1],l:M.l+6,r:M.r+6,t:M.t+6,b:M.b+6,TW,TH:TW*.30}}
 window.BlacklineCAD3DBridge=Object.freeze({
+ sheet:p=>cadSheetFrom3D(p),sheetRoom:cadSheetRoom,sheets:()=>[...new Set(state.entities.map(e=>e.sheet3d).filter(Boolean))],
  normalizeCommand:value=>cad2dNormalizeCommand(value),
  addSection:p=>cadAddSectionFrom3D(p),
  listSections:()=>cadSection3DList(),
@@ -14710,7 +14739,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 })();
 })();
 </script>
-<script src="workspace-upgrade.js?v=20261223-en1"></script>
+<script src="workspace-upgrade.js?v=20261224-draw3d"></script>
 <script src="blackline-modern.js?v=20261218-manual2"></script><script src="cad-manuals-export.js?v=20261218-3"></script>
 <script defer src="assets/dxf-block-collection.js?v=20261120-1850"></script>
 <script defer src="assets/dxf-featured-blocks.js?v=20261120-1850"></script>
@@ -14746,7 +14775,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="cad-comandos-plus.js?v=20261222-paridad2"></script>
 <script src="cad-comandos-extra.js?v=20261215-spell-review-v1"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
-<script src="cad-tablas.js?v=20261218-estructura"></script><script src="cad-ficha.js?v=20261223-1"></script><script src="cad-axo.js?v=20261223-piezas"></script><script src="cad-transferir.js?v=1"></script><script src="cad-capas.js?v=2"></script>
+<script src="cad-tablas.js?v=20261218-estructura"></script><script src="cad-ficha.js?v=20261223-1"></script><script src="cad-axo.js?v=20261223-piezas"></script><script src="cad-transferir.js?v=1"></script><script src="cad-capas.js?v=3"></script>
 <script src="cad-bim.js?v=20261218-pro-bim"></script>
 <script src="cad-aberturas.js?v=20261212-studio-openings"></script>
 <script src="assets/cad-calco-ia.js?v=20261127-calcoia1"></script>
@@ -14758,7 +14787,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261224-ifc1','cad3d-vistas.js?v=20261224-3','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-7'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261224-sheet1','cad3d-vistas.js?v=20261224-4','cad3d-lamina.js?v=20261224-1','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-7'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
@@ -14771,7 +14800,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
  if(document.readyState==='complete')idle();else addEventListener('load',idle,{once:true});
 })();
 </script>
-<script src="cad3d-ventana.js?v=20261224-2"></script>
+<script src="cad3d-ventana.js?v=20261224-3"></script>
 <script id="blackline-portal-deep-link">
 (function(){
  const mode=new URLSearchParams(location.search).get('mode');

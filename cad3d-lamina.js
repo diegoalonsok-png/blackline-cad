@@ -1,0 +1,123 @@
+/* CAD2D3D · del corte a la lámina (24 dic 2026).
+   1. Sobre el corte vivo: líneas de nivel con su cota, alturas entre pisos y nombre de los ambientes cortados.
+   2. «Lámina de corte»: arma una hoja a escala con el corte, la planta de cada nivel con la marca del corte, ejes, cotas,
+      ambientes con superficie, códigos de aberturas y su planilla. Todo queda como objetos comunes del dibujo 2D. */
+(function(global){
+'use strict';
+const EN=()=>{try{return global.BlacklineUILanguage?.getLanguage?.()!=='es'}catch(e){return true}},L=(es,en)=>EN()?en:es;
+const fmt=(v,d=2)=>v.toFixed(d).replace('.',EN()?'.':','),lev=z=>(Math.abs(z)<.005?'±':z>0?'+':'−')+fmt(Math.abs(z));
+let R=null;const rooms=()=>R||(R=import('/axo/rooms.mjs?v=1'));
+const rot=r=>((+r.rot||0)*180/Math.PI);
+/* Muros que cruzan una altura, y equipamiento de ese nivel, en el formato que entiende rooms.mjs. */
+function at(C,z){const V=C.records.filter(C.visible);return {
+ walls:V.filter(r=>r.type==='wall'&&(+r.z||0)<=z&&(+r.z||0)+(+r.h||0)>=z).map(r=>({id:r.id,x:+r.x,y:+r.y,r:+r.rot||0,w:+r.w,t:+r.d,rec:r})),
+ things:V.filter(r=>!/^(wall|slab)$/.test(r.type)&&!/^ent-/.test(r.blockId||'')&&(+r.z||0)>z-1.6&&(+r.z||0)<z+1.4).map(r=>({x:+r.x,y:+r.y,n:[r.name,r.type==='stair'?'stair':'',r.libraryId].join(' ')}))}}
+const COMMON={'planta baja':'Ground floor','planta alta':'Upper floor','cubierta':'Roof','azotea':'Roof terrace','subsuelo':'Basement','entrepiso':'Mezzanine'};
+const levelName=l=>(EN()&&COMMON[String(l.name).trim().toLowerCase()])||l.name||(l.roof?L('Cubierta','Roof'):l.order===0?L('Planta baja','Ground floor'):L('Nivel ','Level ')+l.order);
+/** Niveles del edificio, más el terreno y la altura máxima. */
+function heights(C){const V=C.records.filter(C.visible),ls=global.BlacklineCAD3DViews.levelsOf(V).filter(l=>l.walls||l.roof||l.ids.length),out=ls.filter((l,i)=>l.walls||l.roof).map(l=>({z:l.elevation,name:levelName(l),l}));
+ const body=V.filter(r=>r.type==='wall'||r.type==='slab'&&(+r.z||0)>1.5),top=body.length?Math.max(...body.map(r=>(+r.z||0)+(+r.h||0))):0;
+ if(!out.some(q=>Math.abs(q.z)<.06))out.push({z:0,name:L('Terreno','Ground line')});if(out.length&&!out.some(q=>Math.abs(q.z-top)<.12))out.push({z:top,name:L('Altura máxima','Top of building')});
+ return out.sort((a,b)=>a.z-b.z)}
+function hull(C){const w=C.records.filter(r=>C.visible(r)&&r.type==='wall');if(!w.length)return null;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const r of w){const a=(+r.rot||0)*Math.PI/180,u=Math.abs(Math.cos(a))*r.w/2+Math.abs(Math.sin(a))*r.d/2,v=Math.abs(Math.sin(a))*r.w/2+Math.abs(Math.cos(a))*r.d/2;x0=Math.min(x0,r.x-u);x1=Math.max(x1,r.x+u);y0=Math.min(y0,r.y-v);y1=Math.max(y1,r.y+v)}return {x0,x1,y0,y1}}
+/* El corte se acota por afuera de los aleros, no de los muros. */
+function roofed(C,b){const o={...b};for(const r of C.records)if(C.visible(r)&&r.type==='slab'&&(+r.z||0)>1.5){const a=(+r.rot||0)*Math.PI/180,u=Math.abs(Math.cos(a))*r.w/2+Math.abs(Math.sin(a))*r.d/2,v=Math.abs(Math.sin(a))*r.w/2+Math.abs(Math.cos(a))*r.d/2;o.x0=Math.min(o.x0,r.x-u);o.x1=Math.max(o.x1,r.x+u);o.y0=Math.min(o.y0,r.y-v);o.y1=Math.max(o.y1,r.y+v)}return o}
+/* Horizontal del corte: coordenada que crece hacia la derecha de la vista (la misma cuenta que el motor de corte). */
+function frame(s){const k=s.reverse?-1:1;return s.axis==='x'?{h:p=>-k*p.y,inv:(h,z)=>[s.offset,-k*h,z],span:b=>[-k*b.y0,-k*b.y1].sort((a,c)=>a-c),cross:r=>[r.x,r.y]}:{h:p=>k*p.x,inv:(h,z)=>[k*h,s.offset,z],span:b=>[k*b.x0,k*b.x1].sort((a,c)=>a-c),cross:r=>[r.x,r.y]}}
+/** Ambientes que el plano atraviesa en un nivel: tramo libre entre muros cortados, con su nombre. */
+async function crossed(C,s,l){const M=await rooms(),q=at(C,l.elevation+1.2),list=M.roomsOf(q.walls,q.things),F=frame(s),d=s.axis==='x'?'x':'y',o=s.axis==='x'?'y':'x',out=[];
+ const stops=[];for(const w of q.walls){const a=w.r*Math.PI/180,c=Math.cos(a),n=Math.sin(a);// tramo del muro que pisa la línea de corte
+  const u=s.axis==='x'?c:n,v=s.axis==='x'?-n:c,k=s.offset-(s.axis==='x'?w.x:w.y);let lo=-1e9,hi=1e9;// punto = w + t·dir; |local x|<=w/2, |local y|<=t/2
+  const dx=s.axis==='x'?0:1,dy=s.axis==='x'?1:0,px=(s.axis==='x'?k:0),py=(s.axis==='x'?0:k);for(const [ax,ay,h] of [[c,n,w.w/2],[-n,c,w.t/2]]){const A=dx*ax+dy*ay,B=px*ax+py*ay;if(Math.abs(A)<1e-9){if(Math.abs(B)>h){lo=1;hi=0}}else{const p=(-h-B)/A,r=(h-B)/A;lo=Math.max(lo,Math.min(p,r));hi=Math.min(hi,Math.max(p,r))}}
+  if(hi>lo){const b=s.axis==='x'?w.y:w.x;stops.push([b+lo,b+hi])}}
+ stops.sort((a,b)=>a[0]-b[0]);for(let i=0;i+1<stops.length;i++){const a=stops[i][1],b=stops[i+1][0];if(b-a<.7)continue;const m=(a+b)/2,pt=s.axis==='x'?{x:s.offset,y:m}:{x:m,y:s.offset};const best=list.at?.(pt.x,pt.y);if(best)out.push({h:F.h(pt),name:best.name,w:b-a})}
+ return out}
+const Logic={frame,lev};if(typeof module==='object'&&module.exports){module.exports=Logic;return}
+
+/* ---- 1. rótulos sobre el corte vivo ---- */
+let svg=null,info=null,ask='',busy=false;
+const NS='http://www.w3.org/2000/svg',node=(t,a,x)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(x!==undefined)n.textContent=x;return n};
+async function collect(C,s,key){busy=true;try{const H=heights(C),b=hull(C),names=[];for(const q of H)if(q.l&&q.l.walls)for(const r of await crossed(C,s,q.l))names.push({...r,z:q.z+1.25,floor:q.z});info={key,H,b,r:b&&roofed(C,b),names,s}}catch(e){console.warn('LAMINA',e);info={key,H:[],b:null,names:[],s}}busy=false}
+function overlay(){
+ requestAnimationFrame(overlay);const C=global.BlacklineCAD3DCore,s=C?.section,view=C?.root?.querySelector('.view');if(!view)return;
+ const on=!C.root.hidden&&s?.enabled&&s.axis!=='z'&&C.modelRoot&&C.mode!=='walk'&&hidden!==true;
+ if(!on){if(svg&&!svg.hidden)svg.style.display='none';return}
+ if(!svg){svg=node('svg',{class:'secInfo','aria-hidden':'true'});svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;font:600 12px/1 Inter,Arial,sans-serif';view.append(svg)}svg.style.display='';
+ const key=[s.axis,s.offset.toFixed(2),s.reverse,C.records.length,EN()].join();if((!info||info.key!==key)&&!busy)collect(C,{axis:s.axis,offset:s.offset,reverse:s.reverse},key);
+ if(!info?.b)return;const T=C.T,v=new T.Vector3(),W=view.clientWidth,H=view.clientHeight,F=frame(info.s),cam=C.camera,sig=info.key+cam.matrixWorld.elements.map(q=>q.toFixed(3)).join()+(cam.zoom||1)+W+H;if(sig===ask)return;ask=sig;
+ const P=(h,z)=>{v.set(...F.inv(h,z)).project(cam);return v.z>1?null:[(v.x+1)/2*W,(1-v.y)/2*H]},[a,b]=F.span(info.r),out=[],line=(p,q,c,w,d)=>{if(p&&q)out.push(node('line',{x1:p[0].toFixed(1),y1:p[1].toFixed(1),x2:q[0].toFixed(1),y2:q[1].toFixed(1),stroke:c,'stroke-width':w,...(d?{'stroke-dasharray':d}:{})}))},text=(x,y,t,o={})=>{const n=node('text',{x:x.toFixed(1),y:y.toFixed(1),fill:o.c||'#10161a',stroke:'#ffffffd9','stroke-width':3,'paint-order':'stroke','text-anchor':o.a||'start','stroke-linejoin':'round',...(o.s?{'font-size':o.s}:{}),...(o.w?{'font-weight':o.w}:{})},t);out.push(n)};
+ // La cabeza del nivel va del lado que en pantalla queda a la derecha.
+ const pa=P(a,0),pb=P(b,0),flip=pa&&pb&&pa[0]>pb[0],e0=flip?b:a,e1=flip?a:b,g=flip?-1:1;let last=1e9;
+ const hs=info.H;for(let i=0;i<hs.length;i++){const q=hs[i],p=P(e0-g*.5,q.z),r=P(e1+g*1.5,q.z);if(!p||!r)continue;line(p,r,'#1266b8',1.3,'10 4 2 4');out.push(node('path',{d:`M${r[0].toFixed(1)} ${r[1].toFixed(1)}l-6 -9h12z`,fill:'#1266b8'}));const y=Math.min(r[1],last-26);last=y;text(r[0]+11,y-10,q.name,{c:'#0d3f73'});text(r[0]+11,y+4,lev(q.z),{c:'#0d3f73',s:13,w:700})}
+ for(let i=0;i+1<hs.length;i++){const dz=hs[i+1].z-hs[i].z;if(dz<.9)continue;const x=e0-g*1,p=P(x,hs[i].z),r=P(x,hs[i+1].z);if(!p||!r)continue;line(p,r,'#b3261e',1.3);for(const t of [p,r])line([t[0]-4,t[1]+4],[t[0]+4,t[1]-4],'#b3261e',1.6);text((p[0]+r[0])/2-7,(p[1]+r[1])/2+4,fmt(dz),{c:'#8c1d18',a:'end',w:700})}
+ for(const n of info.names){const p=P(n.h,n.z);if(p)text(p[0],p[1],L(n.name.es,n.name.en),{a:'middle'})}
+ svg.replaceChildren(...out)}
+let hidden=false;
+
+/* ---- 2. la lámina ---- */
+/** Trama de cada material cortado y, en el hormigón del corte, la armadura esquemática: barras a lo largo y sección de las cruzadas. */
+const area=p=>{let a=0;for(let i=0;i<p.length;i++){const q=p[i],r=p[(i+1)%p.length];a+=q[0]*r[1]-r[0]*q[1]}return Math.abs(a/2)};
+function materials(solids,mm,bars){const m=[],TR={concrete:['concrete',1.5],masonry:['ansi31',1.1],earth:['earth',2.2],steel:['steel',.7]};let steel=false;
+ for(const l of solids){const t=TR[l.mat];if(t)m.push({t:'fill',on:l.mat==='earth'?'earth':'poche',style:t[0],sp:mm(t[1]),p:l.pts,holes:l.holes});
+  if(!bars||l.mat!=='concrete')continue;const X=l.pts.map(q=>q[0]),Y=l.pts.map(q=>q[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),w=x1-x0,h=y1-y0,flat=w>=h,T=flat?h:w,len=flat?w:h;if(T<.1||T>1.2||len<T*1.5||area(l.pts)<w*h*.9)continue;
+  const c=Math.min(.035,T*.2),rr=Math.min(T*.13,Math.max(.006,mm(.32))),P=(u,v)=>flat?[x0+u,y0+v]:[x0+v,y0+u],step=Math.max(.2,mm(2.2)),n=Math.max(2,Math.floor((len-2*c)/step)+1);steel=true;
+  for(const [v,s] of [[c,1],[T-c,-1]]){m.push({t:'poly',on:'steel',solid:1,p:[P(c,v+s*T*.45),P(c,v),P(len-c,v),P(len-c,v+s*T*.45)]});for(let i=0;i<n&&n<400;i++){const u=c+rr*1.6+(len-2*c-rr*3.2)*i/(n-1),q=P(u,v+s*rr*1.5);m.push({t:'fill',on:'steel',p:Array.from({length:8},(_,j)=>[q[0]+rr*Math.cos(j*Math.PI/4),q[1]+rr*Math.sin(j*Math.PI/4)])})}}}
+ return {m,steel}}
+const PAPERS=['A3','A2','A1','A0'],SCALES=[50,75,100,125,150,200,250,500];
+async function sheet(){
+ const C=global.BlacklineCAD3DCore,B=global.BlacklineCAD3DBridge,M=await rooms(),s0=C.section;if(!B?.sheet)return C.text(L('Recargá la página para usar la lámina','Reload the page to use the sheet'));
+ const s={axis:s0.axis==='z'?'y':s0.axis,offset:s0.axis==='z'?null:s0.offset,reverse:s0.axis==='z'?false:!!s0.reverse},b=hull(C);if(!b)return C.text(L('La lámina necesita muros en el modelo','The sheet needs walls in the model'));if(s.offset===null)s.offset=(b.y0+b.y1)/2+.01;
+ C.text(L('Armando la lámina…','Building the sheet…'));await new Promise(r=>setTimeout(r,30));
+ const F=frame(s),H=heights(C),[h0,h1]=F.span(roofed(C,b)),floors=H.filter(q=>q.l&&q.l.walls).slice(0,4),zTop=H.at(-1).z,W=b.x1-b.x0,D=b.y1-b.y0;
+ const key='sheet:'+s.axis+':'+s.offset.toFixed(3)+':'+(s.reverse?1:0),known=B.sheets(),mark=String.fromCharCode(65+Math.max(0,known.includes(key)?known.indexOf(key):known.length)%26);
+ // Papel y escala: la hoja más chica en la que el corte y todas las plantas entran a una escala usual.
+ let best=null;const secM=[34,52,14,24],planM=[30,26,24,24];// márgenes en mm: izquierda, derecha, arriba, abajo
+ for(const sc of SCALES){for(const paper of PAPERS){const A=B.sheetRoom(paper),k=1000/sc,iw=A.w-A.l-A.r,ih=A.h-A.t-A.b,sw=(h1-h0)*k+secM[0]+secM[1],sh=(zTop+1)*k+secM[2]+secM[3],pw=W*k+planM[0]+planM[1],ph=D*k+planM[2]+planM[3];
+   for(let cols=floors.length;cols>=1;cols--){const rows=Math.ceil(floors.length/cols),gw=Math.max(sw,cols*pw),gh=sh+rows*ph;const clash=gw>iw-A.TW-4&&gh>ih-A.TH-4;if(gw<=iw&&gh<=ih&&!clash){const cost=PAPERS.indexOf(paper)*1.1+SCALES.indexOf(sc);if(!best||cost<best.cost)best={cost,paper,A,sc,k,cols,sw,sh,pw,ph,iw,ih}}}}}
+ if(!best){const paper='A0',A=B.sheetRoom(paper);best={paper,A,sc:1000,k:1,cols:floors.length,sw:200,sh:90,pw:200,ph:200,iw:A.w-A.l-A.r,ih:A.h-A.t-A.b}}
+ const {A,sc,k}=best,mm=v=>v/k,t=mm(2.5),groups=[],num={x:0};
+ const line=(on,a,b2,o)=>({t:'line',on,a,b:b2,...o}),txt=(on,p,v,h,o)=>({t:'text',on,p,s:v,h,...o}),dim=(a,b2,p,v)=>({t:'dim',a,b:b2,p,v,on:'dim'});
+ const bubble=(m,c,label,on='grid')=>{m.push({t:'circle',on,c,r:mm(4)},txt(on,[c[0],c[1]-mm(1.25)],label,mm(2.5),{al:'c',b:1}))};
+ // Ejes: números para los muros verticales de la planta y letras para los horizontales.
+ const low=at(C,floors[0].z+1.2),ax=M.axesOf(low.walls),gx=ax.x.slice(0,14),gy=ax.y.slice(0,14);
+ /* corte */
+ const r0=C.to2D({section:{...s,plain:true},plain:true,quiet:true,gap:14,title:L('Corte ','Section ')+mark+'–'+mark});if(!r0?.count)return C.text(L('El plano no corta ningún muro ni losa: movelo sobre el edificio','The plane does not cut any wall or slab: move it over the building'));
+ {const zl=Math.min(0,Math.max(-2,r0.range?.minV??0)),m=[],xr=h1+mm(8),xl=h0-mm(9);let lastY=-1e9;
+  for(const q of H){m.push(line('level',[h0-mm(4),q.z],[xr+mm(3),q.z]),{t:'poly',on:'level',closed:true,solid:1,p:[[xr,q.z],[xr-mm(1.6),q.z+mm(2.6)],[xr+mm(1.6),q.z+mm(2.6)]]});const y=Math.max(q.z,lastY+mm(7.6));lastY=y;m.push(txt('level',[xr+mm(4),y+mm(3.4)],q.name,mm(2.2)),txt('level',[xr+mm(4),y+mm(.4)],lev(q.z),mm(2.5),{b:1}))}
+  const chain=H.filter((q,i)=>!i||q.z-H[i-1].z>.25);for(let i=0;i+1<chain.length;i++)m.push(dim([h0,chain[i].z],[h0,chain[i+1].z],[xl,(chain[i].z+chain[i+1].z)/2],1));if(chain.length>2)m.push(dim([h0,chain[0].z],[h0,chain.at(-1).z],[xl-mm(9),(chain[0].z+chain.at(-1).z)/2],1));
+  m.push(line('ground',[h0-mm(26),0],[h1+mm(4),0],{solid:1}),{t:'fill',on:'earth',style:'earth',p:[[h0-mm(26),zl],[h1+mm(4),zl],[h1+mm(4),zl-mm(6)],[h0-mm(26),zl-mm(6)]]});
+  for(const q of floors)for(const r of await crossed(C,s,q.l)){m.push(txt('text',[r.h,q.z+1.35],L(r.name.es,r.name.en).toUpperCase(),mm(2.4),{al:'c'}));const up=C.records.filter(o=>C.visible(o)&&o.type==='slab'&&(+o.z||0)>q.z+1.6&&Math.abs(F.h(o)-r.h)<(s.axis==='x'?+o.d:+o.w)/2&&Math.abs((s.axis==='x'?+o.x:+o.y)-s.offset)<(s.axis==='x'?+o.w:+o.d)/2).map(o=>+o.z).sort((p,u)=>p-u)[0];if(up)m.push(txt('text',[r.h,q.z+1.35-mm(3.6)],'h = '+fmt(up-q.z)+' m',mm(1.8),{al:'c'}))}
+  const G=(s.axis==='x'?gy:gx),name=s.axis==='x'?i=>String.fromCharCode(65+i):i=>String(i+1),top=zTop+mm(6);G.forEach((p,i)=>{const h=F.h({x:p,y:p});m.push(line('grid',[h,0],[h,top]));bubble(m,[h,top+mm(4)],name(i))});
+  const K=materials(r0.solids||[],mm,true);m.unshift(...K.m);
+  // referencia de materiales, debajo del corte
+  {let x=h0-mm(4);const y=zl-mm(12.500),box=(style,sp,label)=>{const p=[[x,y],[x+mm(7),y],[x+mm(7),y+mm(3.6)],[x,y+mm(3.6)]];m.push({t:'poly',on:'table',closed:true,solid:1,p},{t:'fill',on:'poche',style,sp:mm(sp),p},txt('table',[x+mm(8.5),y+mm(.9)],label,mm(2)));x+=mm(12+label.length*1.25)};box('concrete',1.5,L('Hormigón armado','Reinforced concrete'));box('ansi31',1.1,L('Mampostería','Masonry'));
+   if(K.steel){m.push({t:'line',on:'steel',a:[x,y+mm(1.8)],b:[x+mm(7),y+mm(1.8)],solid:1},txt('table',[x+mm(8.5),y+mm(.9)],L('Acero: armadura esquemática, a definir por cálculo estructural','Steel: schematic reinforcement, to be defined by structural design'),mm(2)))}}
+  groups.push({origin:r0.origin,marks:m,view:{x:A.l,y:A.t,w:best.sw,h:best.sh,cx:h0-mm(secM[0])+mm(best.sw)/2,cy:zTop+mm(secM[2])-mm(best.sh)/2,title:L('Corte ','Section ')+mark+'–'+mark}})}
+ /* plantas */
+ const kinds=new Map(),ops=[];
+ for(const [i,q] of floors.entries()){
+  const p=C.to2D({section:{axis:'z',offset:q.z+1.2,reverse:true,below:true,zmin:q.z-.02,plain:true},plain:true,quiet:true,gap:14,title:q.name});if(!p?.count)continue;const N=at(C,q.z+1.2),list=M.roomsOf(N.walls,N.things),m=materials(p.solids||[],mm,false).m;
+  for(const r of list){const nm=L(r.name.es,r.name.en).toUpperCase(),hh=Math.max(mm(1.4),Math.min(mm(2.4),r.w*.9/(nm.length*.62)));m.push(txt('text',[r.x,r.y+mm(.6)],nm,hh,{al:'c',b:1}),txt('text',[r.x,r.y-mm(2.8)],fmt(r.area)+' m²',mm(2.2),{al:'c'}))}
+  // cotas: cadena por ejes y total
+  const cx=[b.x0,...M.axesOf(N.walls).x.filter(v=>v>b.x0+.4&&v<b.x1-.4),b.x1],cy=[b.y0,...M.axesOf(N.walls).y.filter(v=>v>b.y0+.4&&v<b.y1-.4),b.y1],yb=b.y0-mm(7),xb=b.x0-mm(7);
+  if(cx.length>2)for(let j=0;j+1<cx.length;j++)m.push(dim([cx[j],b.y0],[cx[j+1],b.y0],[(cx[j]+cx[j+1])/2,yb],0));m.push(dim([b.x0,b.y0],[b.x1,b.y0],[(b.x0+b.x1)/2,cx.length>2?yb-mm(6):yb],0));
+  if(cy.length>2)for(let j=0;j+1<cy.length;j++)m.push(dim([b.x0,cy[j]],[b.x0,cy[j+1]],[xb,(cy[j]+cy[j+1])/2],1));m.push(dim([b.x0,b.y0],[b.x0,b.y1],[cy.length>2?xb-mm(6):xb,(b.y0+b.y1)/2],1));
+  gx.forEach((v,j)=>{m.push(line('grid',[v,b.y0-mm(3)],[v,b.y1+mm(5)]));bubble(m,[v,b.y1+mm(9)],String(j+1))});gy.forEach((v,j)=>{m.push(line('grid',[b.x0-mm(3),v],[b.x1+mm(5),v]));bubble(m,[b.x1+mm(9),v],String.fromCharCode(65+j))});
+  // marca del corte: tramo grueso en cada punta, círculo con la letra y flecha hacia donde mira
+  {const X=s.axis==='x',dir=s.reverse?-1:1,n=X?[dir,0]:[0,dir];for(const e of X?[b.y0-mm(18),b.y1+mm(17)]:[b.x0-mm(22),b.x1+mm(15)]){const c=X?[s.offset,e]:[e,s.offset],mid=X?(b.y0+b.y1)/2:(b.x0+b.x1)/2,g=e<mid?1:-1,q1=X?[s.offset,e+g*mm(3.2)]:[e+g*mm(3.2),s.offset],q2=X?[s.offset,e+g*mm(12)]:[e+g*mm(12),s.offset];m.push(line('mark',q1,q2,{solid:1}));bubble(m,c,mark,'mark');const tip=[c[0]+n[0]*mm(8),c[1]+n[1]*mm(8)],sd=[-n[1],n[0]];m.push({t:'fill',on:'mark',p:[tip,[c[0]+n[0]*mm(4.2)+sd[0]*mm(2.4),c[1]+n[1]*mm(4.2)+sd[1]*mm(2.4)],[c[0]+n[0]*mm(4.2)-sd[0]*mm(2.4),c[1]+n[1]*mm(4.2)-sd[1]*mm(2.4)]]})}}
+  // códigos de aberturas
+  for(const w of N.walls){const a=w.r*Math.PI/180,ow=w.rec.openings||[];for(const o of ow){if(!['door','window'].includes(o.kind))continue;const id=[o.kind,(+o.w).toFixed(2),(+o.h).toFixed(2),(+o.sill||0).toFixed(2)].join('|');if(!kinds.has(id))kinds.set(id,{kind:o.kind,w:+o.w,h:+o.h,sill:+o.sill||0,n:0});const K=kinds.get(id);K.n++;ops.push([m,w,o,K,a])}}
+  m.push(txt('text',[b.x0+mm(2),b.y1+mm(1.6)],L('Nivel de piso ','Floor level ')+lev(q.z),mm(2)));
+  const col=i%best.cols,row=Math.floor(i/best.cols);groups.push({origin:p.origin,marks:m,view:{x:A.l+col*best.pw,y:A.t+best.sh+row*best.ph,w:best.pw,h:best.ph,cx:b.x0-mm(planM[0])+mm(best.pw)/2,cy:b.y1+mm(planM[2])-mm(best.ph)/2,title:q.name}})}
+ {let d=0,v=0;const K=[...kinds.values()].sort((p,q)=>p.kind.localeCompare(q.kind)||q.w-p.w);for(const q of K)q.id=q.kind==='door'?L('P','D')+(++d):L('V','W')+(++v);for(const [m,w,o,q,a] of ops){const u=+o.offset||0,o2=w.t/2+mm(3.4);m.push(txt('table',[w.x+Math.cos(a)*u-Math.sin(a)*o2,w.y+Math.sin(a)*u+Math.cos(a)*o2-mm(.9)],q.id,mm(1.8),{al:'c',b:1}))}
+  // planilla: a la derecha del corte si hay lugar, o debajo de las plantas
+  if(K.length){const rows=K.slice(0,24),rh=5,cw=[14,28,16,20,20,20],tw=cw.reduce((p,q)=>p+q),th=(rows.length+2)*rh,free=[[A.l+best.sw+4,A.t+4,best.iw-best.sw-8,best.sh-8],[A.l+best.cols*best.pw+4,A.t+best.sh+4,best.iw-best.cols*best.pw-8,best.ih-best.sh-A.TH-10],[A.l+4,A.t+best.sh+Math.ceil(floors.length/best.cols)*best.ph+3,best.iw-A.TW-10,best.ih-best.sh-Math.ceil(floors.length/best.cols)*best.ph-4]].find(f=>f[2]>=tw&&f[3]>=th);
+   if(free){const m=[],o=r0.origin,bx=h0,by=-mm(60)-2,X=i=>bx+mm(cw.slice(0,i).reduce((p,q)=>p+q,0)),Y=i=>by-mm(i*rh);m.push(txt('table',[bx+mm(1),Y(1)+mm(1.4)],L('PLANILLA DE ABERTURAS','DOOR AND WINDOW SCHEDULE'),mm(2.3),{b:1}));const heads=[L('Tipo','Mark'),L('Clase','Kind'),L('Cant.','Qty'),L('Ancho','Width'),L('Alto','Height'),L('Antep.','Sill')];
+    const cells=[heads,...rows.map(q=>[q.id,q.kind==='door'?L('Puerta','Door'):L('Ventana','Window'),String(q.n),fmt(q.w),fmt(q.h),q.kind==='door'?'–':fmt(q.sill)])];cells.forEach((c,i)=>c.forEach((v2,j)=>m.push(txt('table',[X(j)+mm(1.4),Y(i+2)+mm(1.5)],v2,mm(2),i?{}:{b:1}))));for(let i=0;i<=cells.length;i++)m.push(line('table',[bx,Y(i+1)],[bx+mm(tw),Y(i+1)],{solid:1}));for(let j=0;j<=cw.length;j++)m.push(line('table',[X(j),Y(1)],[X(j),Y(cells.length+1)],{solid:1}));
+    groups.push({origin:o,marks:m,view:{x:free[0],y:free[1],w:tw+4,h:th+3,cx:bx+mm(tw/2),cy:by-mm(th/2),title:'',label:false}})}}}
+ const title=L('Corte ','Section ')+mark+'–'+mark+L(' y plantas',' and floor plans'),r=B.sheet({key,groups,paper:best.paper,scale:sc,text:mm(2),title,name:L('Corte ','Section ')+mark+'–'+mark,number:'A-'+(101+Math.max(0,known.length-(known.includes(key)?1:0)))});
+ C.text(L('Lámina lista: ','Sheet ready: ')+r.layout+' · '+best.paper+' · 1:'+sc+L('. Está en el dibujo 2D, en la solapa de abajo.','. It is in the 2D drawing, in the tab below.'));
+ const host=global.BlacklineCAD3DHost;if(host&&!host.closed)host.focus();else if(global.BlacklineCAD3D?.enabled&&!new URLSearchParams(location.search).get('stay'))global.BlacklineCAD3D.close();return r}
+global.BlacklineCAD3DSheet=Object.freeze({sheet,heights:()=>heights(global.BlacklineCAD3DCore),labels:on=>{hidden=on===false;ask=''},get labelsOn(){return !hidden}});
+requestAnimationFrame(overlay);
+})(typeof window==='undefined'?globalThis:window);
