@@ -1,25 +1,29 @@
 {
- "version": "0.8.0",
+ "version": "0.9.0",
  "files": {
   "blackline-os-aarch64.iso": {
    "size": 74653696,
-   "sha256": "492bd0d289d51f1abec7ea5cb87848ab9961dd1892ee31ecc0668e77dcf06849"
+   "sha256": "351d832eb535b2bea816cfc8b447923168c35c8885c24bdf66fbeaf6c66368bb"
+  },
+  "blackline-os-conectada-x86_64.iso": {
+   "size": 811522048,
+   "sha256": "dc1a3df02face6ff9a1f5824c845bec4fa81cbb8fa8bbc7b7582e802171c4430"
   },
   "blackline-os-i686.iso": {
-   "size": 28047360,
-   "sha256": "6cdc0b8b44f31cc530f5b20b4e9549036cb3fc2455389bc1dff7c1c8e47a528d"
+   "size": 28069888,
+   "sha256": "540b5aafff9ebddb4a7705ac1ac00e47bc4b6c44fb7958b2cea173e3dbb92e89"
   },
   "blackline-os-portatil.html": {
-   "size": 2199574,
-   "sha256": "801d3c2e319c9b2e09b791fbcfc8e3368a9a7f92e46824e787408b2c7e5f236e"
+   "size": 2225206,
+   "sha256": "adf5643263f92c7ae63a3e857af22168129a9fe362d74d2b3b10ab70309fdad4"
   },
   "blackline-os-raspberry-pi.img.xz": {
-   "size": 18844164,
-   "sha256": "4daba42065400b73d71fb62e6efd98e39b03ecac80f1a19b9f2b730e1ba1ece3"
+   "size": 18849992,
+   "sha256": "9c09f506a3a168093adac31b0664f0806ec55d13015886b8d0047e4ea75baa2d"
   },
   "blackline-os-x86_64.iso": {
-   "size": 34023424,
-   "sha256": "0c355c69a799b3da0dda4091bf2d1d4a1d78fcd42cfe874115f3daf6bc78a95b"
+   "size": 34048000,
+   "sha256": "bfd55dd215c217169ed1b9a311e961810e4ec28b7ab5e9028f761824ed4e5286"
   }
  }
 }
