@@ -77,7 +77,7 @@ const hints={
 const areas={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,doscientos:200,trescientos:300};
 const areaWords=new RegExp("\\b("+Object.keys(areas).join("|")+")(?=\\s+(?:m2|mts2|metros?\\b))","g");
 // Lo que la persona pide que se haga («buscame», «conseguir», «y entregalo en dwg o dxf») no es parte de lo que busca.
-const asking=/\b(?:(?:me |nos )?(?:podes|puedes|podrias|podras|can you|could you|please|por favor|porfa)|busc(?:a|ar|ame|arme|o|ando)|encontr(?:a|ar|ame|arme)|consegu(?:i|ir|ime|irme)|consig(?:o|ue|ueme)|obten(?:er|e|eme)|necesit(?:o|amos)|quier(?:o|e)|quisiera|dame|darme|pasame|pasar(?:me)|mand(?:a|ame|arme)|envi(?:a|ame|arme)|entreg(?:a|ar|ame|arme|alo|ala|alos|alas|arlo|arla|arlos|arlas)|mostr(?:a|ar|ame|arme)|baj(?:ar|ame|arme|arlos?|arlas?)|descarg(?:a|ar|arlos?|arlas?|ame)|ejemplos? de|modelos? de|opciones de|tipos de|algun(?:os|as|a)?|archivos?|formatos?|que (?:sea|sean|tenga|tengan)|find(?: me)?|search(?: for)?|look for|get(?: me)?|give me|show me|send(?: me)?|i (?:need|want)|download(?:able)?|examples? of|models? of|options for|files?|formats?|them)\b/g;
+const asking=/\b(?:(?:me |nos )?(?:podes|puedes|podrias|podras|can you|could you|please|por favor|porfa)|busc(?:a|ar|ame|arme|o|ando)|encontr(?:a|ar|ame|arme)|consegu(?:i|ir|ime|irme)|consig(?:o|ue|ueme)|obten(?:er|e|eme)|necesit(?:o|amos)|quier(?:o|e)|quisiera|dame|darme|pasame|pasar(?:me)?|ver|tener|hacerme|mand(?:a|ame|arme)|envi(?:a|ame|arme)|entreg(?:a|ar|ame|arme|alo|ala|alos|alas|arlo|arla|arlos|arlas)|mostr(?:a|ar|ame|arme)|baj(?:ar|ame|arme|arlos?|arlas?)|descarg(?:a|ar|arlos?|arlas?|ame)|ejemplos? de|modelos? de|opciones de|tipos de|algun(?:os|as|a)?|archivos?|formatos?|que (?:sea|sean|tenga|tengan)|find(?: me)?|search(?: for)?|look for|get(?: me)?|give me|show me|send(?: me)?|i (?:need|want)|download(?:able)?|examples? of|models? of|options for|files?|formats?|them)\b/g;
 const strip=q=>{const t=q.replace(asking," ").replace(/\b(dwg|dxf|obj|stl|3ds|glb|svg|png|jpg|pdf)(?:\s*(?:,|\/|y\/o|o|u|or|y|and|e)\s*(?=(?:dwg|dxf|obj|stl|3ds|glb|svg|png|jpg|pdf)\b))/g,"$1 ").replace(/(?:^|\s)(?:y|o|and|or|las?|los|en|in|as|como)(?=\s*(?:$|dwg|dxf|obj|stl|svg|pdf))/g," ").replace(/^\s*(?:y|o|and|or)\s+|\s+(?:y|o|and|or)\s*$/g," ");return words(t).some(x=>x.length>1)?t:q};
 function parse(query,scope="all"){
  let q=fold(query).replace(/(\d),(?=\d)/g,"$1.").replace(/floor\s*plans?\b/g,"planta").replace(/\ben forma de\b/g,"en");
@@ -92,7 +92,7 @@ function parse(query,scope="all"){
  if(/\b(casas?|viviendas?|deptos?|departamentos?|apartamentos?)\b/.test(q)&&
     !/\b(frente|fondo|ancho|largo|altura|terreno|lote|por \d+|x)\b/.test(q))
    q=q.replace(/\b(\d{2,4})\s*(metros?|mts?)\b(?!\s*(?:cuadrados?|2(?!\s+(?:dorm|hab|cuarto|bano|pieza))))/g,"$1 m2");
- if(!/\b(?:casa|vivienda|departamento|house|apartment|con|with)\b/.test(q))
+ if(!/\b(?:casas?|viviendas?|deptos?|departamentos?|houses?|apartments?|con|with)\b/.test(q))
    q=q.replace(/\b(?:un|una|one) (bano|bathroom|dormitorio|bedroom)\b/g,"$1");
  if(/\b(escala|scale)\b/.test(q))q=q.replace(/\b1\s*:\s*\d+\b/," ");
  q=q.replace(rangePattern,(_,a,b)=>{f.min=Math.min(num(a),num(b));f.max=Math.max(num(a),num(b));return " "});
@@ -115,6 +115,8 @@ function parse(query,scope="all"){
  f.block=has("bloque")||f.dim==="3D"||(!f.view&&!f.command&&terms.some(t=>itemTerms.has(t)));
  f.plan=!!(f.numeric||f.shape||f.view||has("casa")||has("departamento")||has("monoambiente"));
  f.terms=terms.filter(t=>!controls.has(t)&&!formats.has(t)&&!["corte","fachada","detalle"].includes(t));
+ // «Árboles y autos» son dos pedidos en uno: sirve cualquiera de los dos.
+ f.either=words(q).some((t,i,a)=>/^(?:y|o|and|or|e|u)$/.test(t)&&itemTerms.has(concept(a[i-1]))&&itemTerms.has(concept(a[i+1])));
  f.commandTerms=terms.filter(t=>t!=="comando");
  f.catalogue=!!(f.plan||f.block||f.dim||f.formats.length||has("comando")||/\b(cad2d3d|arqassist|cad)\b/.test(q));
  return f;
@@ -208,7 +210,7 @@ function create(data){
        if(!all.has(t))continue;
        hit++;score+=idf(t)*(primary.has(t)?1.65:1);
      }
-     if(terms.length&&(!hit||hit/terms.length<(cmd&&commandHint?.5:1)))continue;
+     if(terms.length&&(!hit||hit/terms.length<(cmd&&commandHint||!cmd&&p.either?.3:1)))continue;
      if(!cmd&&!hardScope&&!p.catalogue&&terms.length===1&&!typeWords.has(terms[0])&&!primary.has(terms[0]))continue;
      if(cmd&&hit<terms.length){
        if(!terms.some(t=>primary.has(t))&&hit<2)continue;
