@@ -173,7 +173,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
   const outers=paths.filter(p=>p.outer);let groups=paths.map(p=>({pts:p.pts,holes:[]}));
   if(outers.length&&outers.length<paths.length){
    groups=outers.map(p=>({pts:p.pts,holes:[],b:box(p.pts)}));
-   for(const p of paths){if(p.outer)continue;const b=box(p.pts),g=groups.find(g=>b.x0>=g.b.x0-1e-9&&b.y0>=g.b.y0-1e-9&&b.x1<=g.b.x1+1e-9&&b.y1<=g.b.y1+1e-9);if(g)g.holes.push(p.pts);else groups.push({pts:p.pts,holes:[]})}
+   for(const p of paths){if(p.outer)continue;const b=box(p.pts),g=groups.find(g=>b.x0>=g.b.x0-1e-9&&b.y0>=g.b.y0-1e-9&&b.x1<=g.b.x1+1e-9&&b.y1<=g.b.y1+1e-9);if(g)g.holes.push(p.pts);else groups.push({pts:p.pts,holes:[],b})}
   }
   // Patrón original del archivo (nombre, escala, ángulo y líneas): se devuelve tal cual al exportar si no se cambió el estilo.
   let dxfPattern=null;
