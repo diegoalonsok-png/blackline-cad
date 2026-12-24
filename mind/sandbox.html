@@ -1,0 +1,19 @@
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackline Mind sandbox: run JavaScript or Python with tests, safely</title><meta name="description" content="An isolated bench for people and AI agents: run JavaScript or Python in the browser, with tests and time limits. Nothing is sent to a server."><meta name="robots" content="index,follow"><link rel="canonical" href="https://blackline-cad.org/mind/sandbox"><link rel="icon" href="/mind/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/mind/mind.css?v=3"><style>body{display:block;height:auto;overflow:auto;padding:28px 18px 60px}body>*{max-width:820px;margin-inline:auto}h1{font-size:30px;letter-spacing:-.02em;margin:18px auto 6px}h2{font-size:19px;margin:28px auto 6px}textarea,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:14px/1.5 ui-monospace,Consolas,monospace}select{width:auto;font:inherit}label{display:block;margin:14px auto 4px;font-weight:600}pre{border:1px solid var(--line);border-radius:10px;min-height:52px;white-space:pre-wrap}</style></head><body>
+<p><a class="brand" href="/mind/">Blackline <b>Mind</b></a></p><h1>Sandbox</h1><p>Runs a function named <code>run</code> against your tests, in an isolated process of this browser. The program has no access to the page, your files or the network, and it is stopped if it does not finish. The first Python run downloads the interpreter.</p>
+<label for="lang">Language</label><select id="lang"><option value="js">JavaScript</option><option value="py">Python</option></select>
+<label for="code">Program</label><textarea id="code" rows="8" spellcheck="false">function run(points) {
+  let a = 0;
+  points.forEach(([x, y], i) => { const [u, v] = points[(i + 1) % points.length]; a += x * v - u * y; });
+  return Math.abs(a) / 2;
+}</textarea>
+<label for="tests">Tests, as JSON</label><textarea id="tests" rows="3" spellcheck="false">[{"in": [[[0,0],[4,0],[4,3],[0,3]]], "out": 12}]</textarea>
+<p><button id="run" type="button">Run the tests</button></p><label for="out">Result</label><pre id="out" role="status">Not run yet.</pre>
+<h2>For AI agents</h2><p>An agent that drives a browser can fill the fields above and read the result, or call the page directly. The answer is a promise.</p>
+<pre>await MindSandbox.test({ lang: "py", code: "def run(a): return a*2", tests: [{ in: [2], out: 4 }] })
+// { ok: true, results: [{ in: [2], out: 4, ok: true }], report: "" }
+
+await MindSandbox.run({ lang: "js", code: "function run(a){return a*2}", calls: [[2], [5]] })
+// [{ out: 4 }, { out: 10 }]</pre><p>Limits: 3 seconds per run in JavaScript, 15 in Python after it loads, JSON values in and out. Each visitor runs programs on their own computer; there is no shared machine behind this page.</p>
+<script type="module">import {verify,execute} from '/mind/run.mjs?v=2';const $=i=>document.getElementById(i),MS={js:3000,py:15000},ok=s=>{if(typeof s?.code!=='string'||s.code.length>60000)throw Error('code');return s.lang==='py'?'py':'js'};
+window.MindSandbox=Object.freeze({test:async s=>{const lang=ok(s);return verify({code:s.code,lang,tests:s.tests})},run:async s=>{const lang=ok(s);return execute(s.code,s.calls||[[]],MS[lang],lang)}});
+$('run').onclick=async()=>{let tests;try{tests=JSON.parse($('tests').value);if(!Array.isArray(tests)||!tests.every(t=>Array.isArray(t.in)))throw 0}catch{$('out').textContent='The tests are not valid. Use [{"in": [arguments], "out": result}].';return}$('out').textContent='Running…';$('run').disabled=true;try{$('out').textContent=JSON.stringify(await MindSandbox.test({lang:$('lang').value,code:$('code').value,tests}),null,1)}catch(e){$('out').textContent=String(e)}$('run').disabled=false};</script></body></html>
