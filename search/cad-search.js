@@ -76,6 +76,9 @@ const hints={
 
 const areas={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,doscientos:200,trescientos:300};
 const areaWords=new RegExp("\\b("+Object.keys(areas).join("|")+")(?=\\s+(?:m2|mts2|metros?\\b))","g");
+// Lo que la persona pide que se haga («buscame», «conseguir», «y entregalo en dwg o dxf») no es parte de lo que busca.
+const asking=/\b(?:(?:me |nos )?(?:podes|puedes|podrias|podras|can you|could you|please|por favor|porfa)|busc(?:a|ar|ame|arme|o|ando)|encontr(?:a|ar|ame|arme)|consegu(?:i|ir|ime|irme)|consig(?:o|ue|ueme)|obten(?:er|e|eme)|necesit(?:o|amos)|quier(?:o|e)|quisiera|dame|darme|pasame|pasar(?:me)|mand(?:a|ame|arme)|envi(?:a|ame|arme)|entreg(?:a|ar|ame|arme|alo|ala|alos|alas|arlo|arla|arlos|arlas)|mostr(?:a|ar|ame|arme)|baj(?:ar|ame|arme|arlos?|arlas?)|descarg(?:a|ar|arlos?|arlas?|ame)|ejemplos? de|modelos? de|opciones de|tipos de|algun(?:os|as|a)?|archivos?|formatos?|que (?:sea|sean|tenga|tengan)|find(?: me)?|search(?: for)?|look for|get(?: me)?|give me|show me|send(?: me)?|i (?:need|want)|download(?:able)?|examples? of|models? of|options for|files?|formats?|them)\b/g;
+const strip=q=>{const t=q.replace(asking," ").replace(/\b(dwg|dxf|obj|stl|3ds|glb|svg|png|jpg|pdf)(?:\s*(?:,|\/|y\/o|o|u|or|y|and|e)\s*(?=(?:dwg|dxf|obj|stl|3ds|glb|svg|png|jpg|pdf)\b))/g,"$1 ").replace(/(?:^|\s)(?:y|o|and|or|las?|los|en|in|as|como)(?=\s*(?:$|dwg|dxf|obj|stl|svg|pdf))/g," ").replace(/^\s*(?:y|o|and|or)\s+|\s+(?:y|o|and|or)\s*$/g," ");return words(t).some(x=>x.length>1)?t:q};
 function parse(query,scope="all"){
  let q=fold(query).replace(/(\d),(?=\d)/g,"$1.").replace(/floor\s*plans?\b/g,"planta").replace(/\ben forma de\b/g,"en");
  const f={scope,raw:q};
@@ -101,10 +104,11 @@ function parse(query,scope="all"){
  });
  q=q.replace(countPattern,(_,value,key)=>{f[concept(key)==="bano"?"baths":"beds"]=numbers[value]??Number(value);return " "});
  q=q.replace(/\b(?:en |tipo |forma )([luht])\b|\b([luht])[- ]shaped\b/g,(_,a,b)=>{f.shape=a||b;return " "});
- const terms=tokenize(q);
+ const terms=tokenize(strip(q));
  const has=t=>terms.includes(t);
  f.dim=has("3d")&&!has("2d")?"3D":has("2d")&&!has("3d")?"2D":null;
  f.formats=terms.filter(t=>formats.has(t)).map(t=>t.toUpperCase());
+ f.any=f.formats.length>1&&/\b[a-z0-9]{3}\s*(?:\/|,|o|or|y\/o)\s*[a-z0-9]{3}\b/.test(q);
  f.numeric=[f.beds,f.baths,f.area,f.min,f.max].some(x=>x!=null);
  f.view=has("corte")?"section":has("fachada")?"elevation":has("detalle")?"detail":has("planta")?"floor":null;
  f.command=has("comando")||terms.some(t=>actionTerms.has(t))||/\b(como|how|para que sirve|atajos?|shortcut|teclas?)\b/.test(q);
@@ -161,7 +165,7 @@ function create(data){
        if(commandHint)bonus+=12;
        if(exactAlias){rows.push({item:x,type,score:bonus+50});continue}
      }else{
-       if(p.formats.length&&!p.formats.every(t=>x.formats.includes(t)))continue;
+       if(p.formats.length&&!p.formats[p.any?"some":"every"](t=>x.formats.includes(t)))continue;
        if(!hardScope&&p.command&&!p.plan)continue;
        if(plan){
          if(p.dim==="3D"||(!hardScope&&p.block&&!p.plan))continue;

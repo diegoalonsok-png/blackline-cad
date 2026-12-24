@@ -54,3 +54,5 @@ test("any subject gets its box and its sections, in the order of an encyclopedia
  const long="Una sección con texto suficiente para mostrar su comienzo en la ficha de la persona buscada.",ex="Intro.\n\n\n== Biografía ==\n\n\n=== Infancia ===\n"+long+"\n\n\n== Referencias ==\n"+long;assert.deepEqual(outline(ex),[{title:"Biografía",text:long}]);
  const d=await card({title:"Antoni Gaudí",lang:"es"},{fetcher:async u=>Response.json(u.searchParams.get("action")==="parse"?{parse:{text:BOX}}:{query:{pages:[{extract:ex}]}})});assert.equal(d.rows.length,3);assert.equal(d.sections.length,1);assert.equal(d.names,null);
 });
+import {fields} from "../functions/search/answer.js";
+test("a reply from the model with loose sums is still understood",()=>{const f=fields('{"kind":"think","subject":"piso","query":"¿cuántas \\"cajas\\"?","sums":[4.5*3.2,14.4/1.5]}');assert.equal(f.kind,"think");assert.deepEqual(f.sums,["4.5*3.2","14.4/1.5"]);assert.equal(f.query,'¿cuántas "cajas"?');assert.equal(fields("NONE").kind,"")});

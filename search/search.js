@@ -255,8 +255,13 @@ function cadCard({item:x,type,delta}){
  }
  const action=el("span",plan?tr("View drawing ↗","Ver lámina ↗"):tr("Open in Blocks ↗","Abrir en Bloques ↗"));
  action.className="cad-link";a.append(action);
- return a;
+ const files=directFiles(x);if(!files.length)return a;
+ const box=el("div"),row=el("div");box.className="cad-item";row.className="cad-files";
+ for(const [name,url,zipped] of files){const b=el("button",tr("Download ","Descargar ")+name);b.type="button";b.onclick=async()=>{b.disabled=true;try{const r=await fetch(url,{credentials:"omit"});if(!r.ok)throw 0;const blob=zipped&&!/gzip/.test(r.headers.get("content-encoding")||"")?await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).blob():await r.blob();save(blob,x.id+"."+name.toLowerCase())}catch{window.open(u.href,"_blank","noopener")}b.disabled=false};row.append(b)}
+ box.append(a,row);return box;
 }
+// Láminas propias con el archivo CAD al lado de su imagen: se bajan sin salir del buscador.
+function directFiles(x){const m=String(x.image||"").match(/^(\/assets\/arq-tipologias\/v1\/[\w-]+)\.webp$/);return m?[["DWG",m[1]+".dwg"],["DXF",m[1]+".dxf.gz",true]].filter(f=>x.formats.includes(f[0])):[]}
 function commandRow(x){
  const card=el("article");card.className="command-match";
  const label=el("div"),details=el("div"),copy=el("button",tr("Copy command","Copiar comando"));
@@ -561,7 +566,7 @@ async function makeFile(q,kind){
  for(const [k,name] of [...FILES].sort((a,b)=>(b[0]===kind)-(a[0]===kind))){const b=el("button",say("Download ","Descargar ")+name);b.type="button";if(k===kind)b.className="first";b.onclick=async()=>{b.disabled=true;try{const m=await import("/search/make.mjs?v=1");save(await m.build(k,d,es),m.fileName(d.title,k))}catch{note.textContent=say("The file couldn’t be built. Try another format.","No se pudo armar el archivo. Probá con otro formato.")}b.disabled=false};row.append(b)}
  box.replaceChildren(row,page,note);
 }
-const wantsAnswer=q=>!!analysis?.question||ASK.test(fold(q).replace(/^[^\p{L}\d]+/u,""));
+const wantsAnswer=q=>!!analysis?.question||!cadHits.length&&q.trim().split(/\s+/).length>4&&VERB.test(fold(q))||ASK.test(fold(q).replace(/^[^\p{L}\d]+/u,""));
 async function askDirect(q,language,ticket,signal){
  const box=$("overview"),wait=el("p",tr("Reading the sources…","Leyendo las fuentes…"));wait.className="overview-wait";box.replaceChildren(el("h2",tr("Answer","Respuesta")),wait);let d=null;
  try{const res=await fetch("/search/answer",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal,body:JSON.stringify({q,lang:language,past:talked})});if(res.ok)d=await res.json()}catch{}
@@ -579,7 +584,7 @@ function render(research){
  lastResearch=research;
  const results=$("results"),summary=$("research");
  results.replaceChildren();summary.replaceChildren();
- const topicRow=rows.find(r=>r.entity&&r.content),near=topicRow&&!analysis?.question?aboutTopic(topicRow,submitted):null;
+ const topicRow=rows.find(r=>r.entity&&r.content),theme=topicRow||analysis?.question&&asking?.about&&rows.find(r=>r.source==="Wikipedia"&&r.content&&entityKey(r.title)===entityKey(asking.about)),near=theme&&(theme===topicRow?!analysis?.question:true)?aboutTopic(theme,analysis?.question?asking.about:submitted):null;
  let ordered=rows.map((r,i)=>({r,s:(r.entity?20:0)+(near&&!r.entity&&!r.local?Math.min(9,near(r))*.12-(r.source==="Wikipedia"?.55:0):0)+(weights.get(new URL(r.url).hostname)||0)*.05-i/Math.max(1,rows.length)}))
   .sort((a,b)=>b.s-a.s).map(x=>x.r);
  // Con suficientes páginas que hablan del tema, las que sólo comparten el nombre no se muestran.
@@ -596,7 +601,7 @@ function render(research){
   details.append(el("h2",featured.title));if(featured.description)details.append(el("p",featured.description.charAt(0).toUpperCase()+featured.description.slice(1)));details.append(el("p",text));
   if(featured.site)links.append(link(featured.site,tr("Official site ↗","Sitio oficial ↗")));links.append(link(featured.url,"Wikipedia ↗"));details.append(links);card.append(details);summary.append(card);royalSheet(featured,card);
   if(featured.others?.length){const row=el("div");row.className="entity-others";row.append(el("small",tr("Others with this name","Otros con ese nombre")));for(const o of featured.others){const b=el("button");b.type="button";b.append(el("b",o.title));if(o.description)b.append(el("span",o.description));b.onclick=()=>submitText(o.title.replace(/\s*\(([^)]*)\)$/," $1"));row.append(b)}summary.append(row)}
- }else if(analysis?.question){
+ }else if(analysis?.question&&!asking?.done){
   const supported=item=>ordered.some(r=>r.kind==="web"&&r.url===item.url&&r.content.includes(item.text))&&reliableExcerpt(item,ordered);
   const extracts=answer.filter(supported);
   const parts=analysis?.question?meaning.passages(analysis,ordered).filter(supported):[];
@@ -773,6 +778,7 @@ $("form").addEventListener("submit",async e=>{
   if(quantum&&!serverOK)throw Error("protected");
   paint();if(!quantum)showNext(q);
   const told=asking?.job?await asking.job:null;if(ticket!==epoch)return;
+  if(told?.done){asking.done=true;asking.about=typeof told.subject==="string"?told.subject:"";paint()}
   // Con pocos enlaces, se busca otra vez con la pregunta ya corregida.
   if(typeof told?.query==="string"&&remote.length<4&&fold(told.query)!==fold(q))try{
    const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(6000),body:JSON.stringify({q:told.query,lang:language,category:"general",research:true})});
