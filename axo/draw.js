@@ -1,7 +1,7 @@
 /* Blackline Axo · dibujo. Axonometría con tinta plana: una pasada guarda a qué plano pertenece cada punto y otra
    traza la línea negra donde el plano cambia. Las caras coplanares no llevan junta y las curvas sólo llevan contorno. */
 import * as T from '/assets/three-cad3d-r160.module.js';
-import {solids,faces} from './model.mjs';
+import {solids,faces} from './model.mjs';import {caps} from './caps.mjs';
 import {LOOKS} from './looks.js?v=1';import {MATS} from './colors.mjs';
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // Sombreado por orientación: arriba pleno, un costado apenas más oscuro, el otro un poco más. Nada de degradés.
@@ -47,7 +47,7 @@ void main(){if(gone())discard;bool xr=style>2.5&&style<3.5,shell=vSkin>.5;if(xr&
  // Adentro de una pieza cortada sólo se ve su cara interior: ese es el negro del corte.
  bool in_=length(vN)>.5&&dot(vN,isOrthographic?view:cameraPosition-vP)<-.0005;if(in_&&hollow>.5)discard;gl_FragDepth=gl_FragCoord.z+(in_?5e-6:0.);if(ids>.5){gl_FragColor=in_?vec4(.02,.98,.5,1.):vec4(vId,1.);return;}
  vec3 c=vInk;if(style>.5&&style<1.5){float l=.86+.14*dot(vInk,vec3(.3,.6,.1));c=vec3(.985,.98,.97)*(vN.z>.6?1.:abs(vN.x)>abs(vN.y)?.93:.965)*mix(.94,1.,step(.12,l-.86));}else if(style>1.5&&style<2.5)c=paper;
- if(style<1.5||style>2.5)c*=mix(style>.5&&style<1.5?vec3(.72,.75,.80):dark,vec3(1.),lit());if(vMat>.5&&!in_)c=mix(c,c*vec3(.60,.58,.60),weave(int(vMat+.5),flatten_(vN))*(style>1.5&&style<2.5?1.:.75));if(in_&&vMat<20.5)c=black;
+ if(style<1.5||style>2.5)c*=mix(style>.5&&style<1.5?vec3(.72,.75,.80):dark,vec3(1.),lit());if(vMat>.5&&!in_)c=mix(c,c*vec3(.60,.58,.60),weave(int(vMat+.5),flatten_(vN))*(style>1.5&&style<2.5?1.:.75));if(in_&&vMat<20.5||vMat>22.5)c=black;
  if(vOwn>.5)c=mix(c,mark,step(5.,mod(gl_FragCoord.x+gl_FragCoord.y,10.))*.85);gl_FragColor=vec4(c,xr&&pass>.5?.2:1.);}`;
 const DEPTH=`varying vec3 vP;${CLIP}void main(){if(gone())discard;gl_FragColor=vec4(1.);}`;
 export class Stage{
@@ -72,11 +72,11 @@ export class Stage{
   for(const k of ['m','g'])if(this[k]){this.scene.remove(this[k]);this[k].geometry.dispose();this[k]=null}
   this.look=look;this.model=model;this.levels=Math.max(0,...model.parts.map(p=>p.f||0));const geo=mesh(model,look);this.m=new T.Mesh(geo,this.mat);this.m.frustumCulled=false;this.m.renderOrder=3;this.scene.add(this.m);
   const gg=ground(model,look);if(gg){this.g=new T.Mesh(gg,this.gmat);this.g.frustumCulled=false;this.g.renderOrder=1;this.scene.add(this.g)}
-  const g0=rgb(LOOKS[look].ground),s0=rgb(LOOKS[look].shade);this.dark0=g0.map((v,i)=>Math.max(.5,Math.min(.95,s0[i]/v*.86)));this.shade(this.force||1);this.u.mark.value.set(...rgb(look==='cobalt'?'#ffc21a':'#2b62e3'));this.u.top.value=Math.max(1,model.bounds.max[2]);this.u.black.value.set(...rgb(LOOKS[look].line));this.u.paper.value.set(...rgb(LOOKS[look].paper));this.sunK='';if(this.marked)this.select(this.marked);
+  const g0=rgb(LOOKS[look].ground),s0=rgb(LOOKS[look].shade);this.dark0=g0.map((v,i)=>Math.max(.5,Math.min(.95,s0[i]/v*.86)));this.shade(this.force||1);this.u.mark.value.set(...rgb(look==='cobalt'?'#ffc21a':'#2b62e3'));this.u.top.value=Math.max(1,model.bounds.max[2]);this.u.black.value.set(...rgb(LOOKS[look].line).map(v=>v+(1-v)*.3));this.u.paper.value.set(...rgb(LOOKS[look].paper));this.sunK='';if(this.marked)this.select(this.marked);
   const b=model.bounds,q=model.base,min=b.min.slice(),max=b.max.slice();if(q){const s=model.spec.ground==='hills'?1.35:1;min[0]=Math.min(min[0],-q[0]/2*s);min[1]=Math.min(min[1],-q[1]/2*s);max[0]=Math.max(max[0],q[0]/2*s);max[1]=Math.max(max[1],q[1]/2*s)}this.box={min,max};
  }
- /** Fuerza de la sombra: 1 es la tinta de sombra del estilo. */
- shade(f){this.force=f;const d=this.dark0;if(d)this.u.dark.value.set(...d.map(v=>Math.max(.12,1-(1-v)*f)))}
+ /** Fuerza de la sombra: 1 es la tinta de sombra del estilo. Nunca baja de un gris medio: ninguna vista queda negra. */
+ shade(f){this.force=f;const d=this.dark0;if(d)this.u.dark.value.set(...d.map(v=>Math.max(.55,1-(1-v)*f)))}
  /** Marca con un rayado las piezas elegidas. */
  select(list){this.marked=list;const G=this.m?.geometry;if(!G)return;const a=G.attributes.own,o=G.userData.own,on=new Set(list);for(let i=0;i<o.length;i++)a.array[i]=o[i]&&on.has(o[i])?1:0;a.needsUpdate=true}
  resize(w,h,ratio=1){this.size=[w,h];this.ratio=ratio;const W=Math.round(w*ratio),H=Math.round(h*ratio);this.r.setPixelRatio(1);this.r.setSize(W,H,false);const max=this.r.capabilities.maxTextureSize,s=Math.min(ratio>=1.8?1.5:2,max/Math.max(W,H));this.ss=s;
@@ -93,6 +93,11 @@ export class Stage{
   // Perspectiva: mismo punto de mira y mismo tamaño a esa distancia, así cambiar de una a otra no mueve el modelo.
   if(this.persp){const P=this.vcam||=new T.PerspectiveCamera(),A=this.cam,D=h/2*k/Math.tan(19*Math.PI/180),n=Math.max(.05,D*.02),f=D+far*2+200,q=n/D;P.position.set(c[0]+dir[0]*D,c[1]+dir[1]*D,c[2]+dir[2]*D);P.quaternion.copy(A.quaternion);P.updateMatrixWorld(true);P.matrixWorldInverse.copy(P.matrixWorld).invert();P.projectionMatrix.makePerspective(A.left*q,A.right*q,A.top*q,A.bottom*q,n,f);P.projectionMatrixInverse.copy(P.projectionMatrix).invert()}}
  get now(){return this.eye?this.pcam:this.persp?this.vcam:this.cam}
+ /** Tapa de los cortes: se arma de nuevo sólo cuando cambia el modelo o el plano. */
+ lid(){const u=this.u,s=u.side.value,z=u.cut.value,key=[this.m.geometry.id,z,s.x,s.y,s.z,s.w].join();if(key===this.lidK)return;this.lidK=key;if(this.lm){this.scene.remove(this.lm);this.lm.geometry.dispose();this.lm=null}
+  const e=.0008,shape=(c,h)=>T.ShapeUtils.triangulateShape(c.map(q=>new T.Vector2(...q)),h.map(l=>l.map(q=>new T.Vector2(...q)))),L=[];try{if(z<this.model.bounds.max[2])L.push(...caps(this.model.parts,[0,0,1],z-e,shape).map(t=>({...t,n:[0,0,1]})));if(s.w<1e8)L.push(...caps(this.model.parts,[s.x,s.y,s.z],s.w-e,shape).map(t=>({...t,n:[s.x,s.y,s.z]})))}catch(x){console.warn('CORTE',x)}
+  if(!L.length)return;const n=L.length*3,G=new T.BufferGeometry(),A=(k,f,g)=>{const a=new Float32Array(n*k);for(let i=0;i<n;i++)for(let j=0;j<k;j++)a[i*k+j]=g(L[i/3|0],i%3,j);G.setAttribute(f,new T.BufferAttribute(a,k))},id=hash(771,3);A(3,'position',(t,i,j)=>t.tri[i][j]);A(3,'nrm',(t,i,j)=>t.n[j]);A(3,'pid',(t,i,j)=>(id>>>j*8&255)/255);A(3,'ink',()=>0);A(1,'lvl',t=>t.f);A(1,'mat',()=>23);for(const k of ['ord','own','skin'])A(1,k,()=>0);
+  this.lm=new T.Mesh(G,this.mat);this.lm.frustumCulled=false;this.lm.renderOrder=5;this.scene.add(this.lm)}
  /** Pasada del sol: qué ve la luz desde su lugar. Se repite sólo cuando cambia el modelo, el sol, la altura de corte o la separación. */
  light(){const u=this.u;if(u.sunOn.value<.5)return;const key=[this.m.geometry.id,...u.sun.value.toArray(),u.cut.value,...u.side.value.toArray(),u.lift.value,u.grow.value].join();if(key===this.sunK)return;this.sunK=key;const {min,max}=this.box,l=u.lift.value*this.levels+(u.grow.value<1?u.top.value*.6:0),c=min.map((v,i)=>(v+max[i]+(i===2?l:0))/2),R=Math.hypot(...min.map((v,i)=>max[i]-v+(i===2?l:0)))/2+.5,d=u.sun.value,C=this.sunC;
   C.left=C.bottom=-R;C.right=C.top=R;C.near=.1;C.far=R*2+.2;C.position.set(c[0]+d.x*(R+.1),c[1]+d.y*(R+.1),c[2]+d.z*(R+.1));C.up.set(0,Math.abs(d.z)>.98?1:0,Math.abs(d.z)>.98?0:1);C.lookAt(...c);C.updateMatrixWorld(true);C.matrixWorldInverse.copy(C.matrixWorld).invert();C.updateProjectionMatrix();u.sunM.value.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);
@@ -108,7 +113,7 @@ export class Stage{
  ray(x,y){const N=this.now;if(N!==this.cam){const [w,h]=this.size,e=N.matrixWorld.elements,p=N.projectionMatrix.elements,X=(x/w*2-1+p[8])/p[0],Y=(1-y/h*2+p[9])/p[5],v=[0,1,2].map(i=>e[i]*X+e[4+i]*Y-e[8+i]),l=Math.hypot(...v);return {o:[e[12],e[13],e[14]],d:v.map(q=>q/l)}}
   const [w,h]=this.size,C=this.cam,e=C.matrixWorld.elements,X=(C.left+(C.right-C.left)*x/w),Y=(C.top+(C.bottom-C.top)*y/h);return {o:[0,1,2].map(i=>e[12+i]+e[i]*X+e[4+i]*Y+e[8+i]*4000),d:[-e[8],-e[9],-e[10]]}}
  triangles(){const G=this.m.geometry;return {P:G.attributes.position.array,L:G.attributes.lvl.array,own:G.userData.own,grp:G.userData.grp}}
- render(){if(!this.m||!this.a)return;this.frame();const cam=this.now;{const e=cam.matrixWorld.elements;this.u.view.value.set(e[8],e[9],e[10])}this.light();const L=LOOKS[this.look],r=this.r,q=this.quad.material.uniforms;
+ render(){if(!this.m||!this.a)return;this.frame();this.lid();const cam=this.now;{const e=cam.matrixWorld.elements;this.u.view.value.set(e[8],e[9],e[10])}this.light();const L=LOOKS[this.look],r=this.r,q=this.quad.material.uniforms;
   for(const [t,ids] of [[this.a,0],[this.b,1]]){this.u.ids.value=ids;r.setRenderTarget(t);r.setClearColor(0,0);r.clear();r.render(this.scene,cam);if(!ids&&this.u.style.value===3){const g=this.g;this.m.material=this.xmat;if(g)g.visible=false;r.render(this.scene,cam);this.m.material=this.mat;if(g)g.visible=true}}
   q.ink.value=this.a.texture;q.pid.value=this.b.texture;q.px.value.set(1/this.b.width,1/this.b.height);q.line.value.set(...rgb(L.line));q.paper.value.set(...rgb(L.paper));q.wide.value=Math.max(1,Math.min(3,Math.round(this.ratio*this.ss*(this.weight||.95))));
   const g=22*this.ratio*this.ss;q.dots.value=this.dots&&!this.eye?1:0;q.grid.value.set((this.size[0]/2-this.pan[0]*0)*this.ratio*this.ss%g,this.size[1]/2*this.ratio*this.ss%g,g);
