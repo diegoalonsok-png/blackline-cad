@@ -1,9 +1,9 @@
 /* Blackline · planilla de carpinterías dibujada (24 dic 2026): cada tipo de puerta y ventana en vista y en planta, a 1:50, con código, medidas y cómo abre.
    Devuelve trazos en milímetros de papel, con el origen arriba a la izquierda y la y hacia abajo; el CAD 3D y Axo sólo los pasan a su hoja. */
 import {marks} from './marks.mjs';
-const K=20,T=.15,MAXROWS=18;
+const T=.15,MAXROWS=18;
 /** rows: de openingTypes(). num: medida a texto. most: ancho máximo en mm. {title,note,W,H,prims:[{t:'line'|'text'|'circle',…}],left} o null. */
-export function joinery(rows,es,num,most=190){const PV=globalThis.BlacklinePlanView,L=(e,s)=>es?s:e,list=rows.filter(r=>r.w>.2&&r.h>.2).slice(0,MAXROWS);if(!list.length||!PV)return null;const P=[],line=(a,b,c,d,w=.13,dash=0)=>P.push({t:'line',a:[a,b],b:[c,d],w,dash}),text=(x,y,s,h,o={})=>P.push({t:'text',p:[x,y],s,h,...o}),box=(x0,y0,x1,y1,w)=>{line(x0,y0,x1,y0,w);line(x1,y0,x1,y1,w);line(x1,y1,x0,y1,w);line(x0,y1,x0,y0,w)},tick=(x,y)=>line(x-.8,y+.8,x+.8,y-.8,.25);
+export function joinery(rows,es,num,most=190){const us=!!globalThis.BlacklineUnits?.us,K=us?1000/48:20,PV=globalThis.BlacklinePlanView,L=(e,s)=>es?s:e,list=rows.filter(r=>r.w>.2&&r.h>.2).slice(0,MAXROWS);if(!list.length||!PV)return null;const P=[],line=(a,b,c,d,w=.13,dash=0)=>P.push({t:'line',a:[a,b],b:[c,d],w,dash}),text=(x,y,s,h,o={})=>P.push({t:'text',p:[x,y],s,h,...o}),box=(x0,y0,x1,y1,w)=>{line(x0,y0,x1,y0,w);line(x1,y0,x1,y1,w);line(x1,y1,x0,y1,w);line(x0,y1,x0,y0,w)},tick=(x,y)=>line(x-.8,y+.8,x+.8,y-.8,.25);
  const cells=list.map(r=>{const operation=r.op==='double'?'hinged':r.op==='transom'?'awning':r.op==='shutters'?'casement':['grid','arch','louvre'].includes(r.op)?'fixed':r.op,leaves=r.op==='double'?Math.max(2,r.leaves):r.leaves,o={kind:r.kind,offset:0,w:r.w,h:r.h,sill:r.sill||0,operation,leaves,hinge:'left',swing:'out'},plan=PV.opening({x:0,y:0,r:0,t:T},o),deep=Math.max(T,...plan.flatMap(l=>l.pts.map(p=>-p[1])))*K;return {r,o,plan,deep,W:Math.max(r.w*K+28,40)}});
  const lines=[];for(const c of cells){const q=lines.at(-1);if(q&&q.W+c.W<=most){q.l.push(c);q.W+=c.W}else lines.push({l:[c],W:c.W})}
  const W=Math.max(...lines.map(q=>q.W),70);let y=6;for(const q of lines){const top=Math.max(...q.l.map(c=>c.o.sill+c.o.h))*K,deep=Math.max(...q.l.map(c=>c.deep)),yB=y+13+top,yP=yB+9,H=13+top+9+T*K/2+deep+15;let x=0;
@@ -19,4 +19,4 @@ export function joinery(rows,es,num,most=190){const PV=globalThis.BlacklinePlanV
    for(const l of c.plan){const q2=l.closed?[...l.pts,l.pts[0]]:l.pts;for(let i=0;i+1<q2.length;i++)line(X(q2[i][0]),yP-q2[i][1]*K,X(q2[i+1][0]),yP-q2[i+1][1]*K,.1,l.dash?1:0)}
    const yt=y+H-8.5,fit=(s,h)=>Math.min(h,(c.W-5)/(s.length*.56));text(x+3,yt,r.type,fit(r.type,2.1),{b:1});const s=L('Qty ','Cant. ')+r.n+' · '+num(o.w)+' × '+num(o.h);text(x+3,yt+3.4,s,fit(s,1.9));box(x,y,x+c.W,y+H-2,.13);x+=c.W}
   y+=H}
- return {title:L('DOOR AND WINDOW TYPES, 1:50','PLANILLA DE CARPINTERÍAS, 1:50'),note:L('The tip of the dashed line marks the handle; its base, the hinges.','La punta del punteado marca la manija; su base, las bisagras.'),W,H:y+3,prims:P,left:rows.length-list.length}}
+ return {title:L('DOOR AND WINDOW TYPES, ','PLANILLA DE CARPINTERÍAS, ')+(us?globalThis.BlacklineUnits.scale(48):'1:50'),note:L('The tip of the dashed line marks the handle; its base, the hinges.','La punta del punteado marca la manija; su base, las bisagras.'),W,H:y+3,prims:P,left:rows.length-list.length}}

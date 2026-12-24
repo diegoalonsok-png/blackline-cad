@@ -11,3 +11,5 @@ button,input,select{font:inherit;color:inherit;background:var(--paper);border:1p
 .how{max-width:70ch;padding:44px 24px 70px}.how p{margin:0 0 14px}
 @media(max-width:880px){.work{grid-template-columns:1fr}.side{border:0;order:2}.stage{position:static;height:auto;order:1}#sheet{padding:14px}#sheet svg{height:auto;max-height:70vh}.out button{flex:1 1 auto}}
 @media print{body>*:not(#print){display:none!important}#print svg{display:block;width:100%;height:100%}}
+.fit{border:1px solid #b45309;border-radius:8px;padding:10px 12px;margin:10px 0}.fit[hidden]{display:none}.fit p{margin:0 0 8px}.fit button{margin:0 8px 6px 0}
+#roomlist label{display:grid;grid-template-columns:80px 1fr;gap:10px;align-items:center;margin:8px 0}#roomlist input{min-width:0}

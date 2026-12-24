@@ -8,7 +8,7 @@ const IN=25.4,F={
  ansi:{en:'ANSI (USA)',es:'ANSI (EE. UU.)',note:'ASME Y14.1',list:[['A',11*IN,8.5*IN,'11 × 8.5 in'],['B',17*IN,11*IN,'17 × 11 in'],['C',22*IN,17*IN,'22 × 17 in'],['D',34*IN,22*IN,'34 × 22 in'],['E',44*IN,34*IN,'44 × 34 in']]},
  arch:{en:'ARCH (USA)',es:'ARCH (EE. UU.)',note:'Architectural sizes',list:[['A',12*IN,9*IN,'12 × 9 in'],['B',18*IN,12*IN,'18 × 12 in'],['C',24*IN,18*IN,'24 × 18 in'],['D',36*IN,24*IN,'36 × 24 in'],['E1',42*IN,30*IN,'42 × 30 in'],['E',48*IN,36*IN,'48 × 36 in']]},
  iram:{en:'IRAM (Argentina)',es:'IRAM (Argentina)',note:'IRAM 4504',list:[['A4',210,297],['A3',420,297],['A2',594,420],['A1',841,594],['A0',1189,841]]}};
-const SCALES={metric:[1,2,5,10,20,25,50,75,100,125,200,250,500,1000,2000],imperial:[[12,'1" = 1\'-0"'],[24,'1/2" = 1\'-0"'],[48,'1/4" = 1\'-0"'],[96,'1/8" = 1\'-0"'],[192,'1/16" = 1\'-0"'],[120,'1" = 10\''],[240,'1" = 20\'']]};
+const SCALES={metric:[1,2,5,10,20,25,50,75,100,125,200,250,500,1000,2000],imperial:[[12,'1" = 1\'-0"'],[16,'3/4" = 1\'-0"'],[24,'1/2" = 1\'-0"'],[32,'3/8" = 1\'-0"'],[48,'1/4" = 1\'-0"'],[64,'3/16" = 1\'-0"'],[96,'1/8" = 1\'-0"'],[128,'3/32" = 1\'-0"'],[192,'1/16" = 1\'-0"'],[120,'1" = 10\''],[240,'1" = 20\'']]};
 const formats=()=>Object.entries(F).flatMap(([family,f])=>f.list.map(([name,w,h,inches])=>({family,name,w,h,inches,label:(family==='iso'?'DIN/ISO ':family==='iram'?'IRAM ':family.toUpperCase()+' ')+name,size:(+w.toFixed(1))+' × '+(+h.toFixed(1))+' mm'})));
 const find=(family,name)=>formats().find(q=>q.family===family&&q.name===name);
 /* Márgenes de cada norma, en mm: izquierda, arriba, derecha, abajo. */
