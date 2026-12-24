@@ -1,7 +1,7 @@
 /* Blackline Axo · piezas sueltas y paramétricas (23 dic 2026): estructura, cerramientos, techos, circulación, sólidos,
    operaciones entre sólidos y muebles. Cada pieza guarda sus medidas, no su malla: se puede volver a editar siempre. Metros. */
 import {Kit,FURN,put,solids,faces,ears} from './model.mjs';import {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN,MATS} from './colors.mjs';
-import {WINDOWS,DOORS,styleOf} from './leaves.mjs';
+import {WINDOWS,DOORS,styleOf} from './leaves.mjs';import {drawn} from './kit.mjs';
 const TAU=Math.PI*2,P=(key,en,es,min,max,step,unit,def)=>({key,en,es,min,max,step,unit,def}),S=(key,en,es,def)=>({key,en,es,bool:true,def}),O=(key,en,es,opts,def)=>({key,en,es,opts,def});
 const len=(d=4)=>P('w','Length','Largo',.2,60,.05,'m',d),dep=(d=3,n=['Depth','Fondo'])=>P('d',n[0],n[1],.05,60,.05,'m',d),hgt=(d=2.7,max=60)=>P('h','Height','Alto',.05,max,.05,'m',d);
 /* Malla de polígonos: cada cara con sus puntos en sentido antihorario visto de afuera. */
@@ -98,6 +98,7 @@ export const PIECES={
  fence:{en:'Fence',es:'Cerco',g:'site',c:WHITE,draw:'line',params:[len(6),hgt(1.8,4),P('n','Boards','Tablas',3,150,1,'',30)],build(k,p,c){for(let i=0;i<p.n;i++)k.box((i/(p.n-1)-.5)*(p.w-.1),0,0,Math.min(.12,p.w/p.n*.8),.03,p.h,c,{k:'railing'});for(const z of [.25,p.h-.35])k.box(0,.04,z,p.w,.05,.08,c,{k:'railing'})}},
  /* Piezas internas: resultado de una operación entre sólidos y partes separadas de un modelo. */
  bool:{en:'Combined solid',es:'Sólido combinado',g:'',c:A,solid:1,params:[],build(k,p,c,e){const key=JSON.stringify([e.op,e.a,e.b]);let ps=cache.get(key);if(!ps){ps=combine(e.op,polys(e.a),polys(e.b));if(cache.size>60)cache.clear();cache.set(key,ps)}if(ps.length)mesh(k,ps.map(q=>Object.assign(q.map(v=>v.slice()),{curve:q.curve})),c)}},
+ kit:{en:'3D block',es:'Bloque 3D',g:'',c:A,params:[],build(k,p,c,e){for(const q of drawn(e.id)||[])mesh(k,q.polys.map(t=>t.map(v=>v.slice())),q.c,{f:0,k:'furniture',...(q.cv?{cv:1}:{})})}},
  group:{en:'Piece',es:'Pieza',g:'',c:A,params:[],build(k,p,c,e){for(const q of e.parts||[])k.add(JSON.parse(JSON.stringify(q)))}}
 };
 const cache=new Map();
@@ -106,7 +107,7 @@ const MAX=1200,fin=(v,d,a=-1e4,b=1e4)=>{v=Number(v);return Number.isFinite(v)?Ma
 export function cleanPiece(e,deep=0){
  const T=PIECES[e?.o];if(!T||deep>12)return null;const p={};for(const q of T.params){const v=e.p?.[q.key];if(q.bool)p[q.key]=typeof v==='boolean'?v:q.def;else if(q.opts)p[q.key]=q.opts.some(o=>o[0]===v)?v:q.def;else p[q.key]=['n','nx','ny','nz','seats','cols','rows'].includes(q.key)?Math.round(fin(v,q.def,q.min,q.max)):fin(v,q.def,q.min,q.max)}
  const r={o:e.o,p,x:fin(e.x,0),y:fin(e.y,0),z:fin(e.z,0,-100,1000),r:((fin(e.r,0)%360)+360)%360,c:Number.isInteger(e.c)&&e.c>=0&&e.c<8?e.c:T.c};
- if(e.s&&fin(e.s,1,.01,100)!==1)r.s=fin(e.s,1,.01,100);if(e.m)r.m=1;for(const q of ['rx','ry']){const v=((fin(e[q],0)%360)+360)%360;if(v)r[q]=v}if(Array.isArray(e.pts)&&T.draw&&/poly|path/.test(T.draw))r.pts=e.pts.slice(0,200).map(q=>[fin(q?.[0],0),fin(q?.[1],0)]);if(typeof e.f==='number')r.f=fin(e.f,0,0,400);if(MATS[e.mt])r.mt=e.mt;if(e.mt&&e.tint)r.tint=1;if(typeof e.l==='string'&&e.l.trim())r.l=e.l.slice(0,40);if(e.o==='text')r.txt=String(e.txt||'Text').slice(0,80);
+ if(e.s&&fin(e.s,1,.01,100)!==1)r.s=fin(e.s,1,.01,100);if(e.m)r.m=1;for(const q of ['rx','ry']){const v=((fin(e[q],0)%360)+360)%360;if(v)r[q]=v}if(Array.isArray(e.pts)&&T.draw&&/poly|path/.test(T.draw))r.pts=e.pts.slice(0,200).map(q=>[fin(q?.[0],0),fin(q?.[1],0)]);if(typeof e.f==='number')r.f=fin(e.f,0,0,400);if(MATS[e.mt])r.mt=e.mt;if(e.mt&&e.tint)r.tint=1;if(typeof e.l==='string'&&e.l.trim())r.l=e.l.slice(0,40);if((e.o==='kit'||e.o==='group')&&typeof e.n==='string'&&e.n.trim())r.n=e.n.slice(0,60);if(e.o==='kit'){if(!/^[a-z0-9-]{1,60}$/.test(e.id||''))return null;r.id=e.id}if(e.o==='text')r.txt=String(e.txt||'Text').slice(0,80);
  if(e.rep&&e.rep.n>1)r.rep={n:Math.round(fin(e.rep.n,1,1,200)),x:fin(e.rep.x,0,-500,500),y:fin(e.rep.y,0,-500,500),z:fin(e.rep.z,0,-500,500),a:fin(e.rep.a,0,-360,360)};
  if(e.o==='wall'&&Array.isArray(e.op))r.op=e.op.slice(0,60).map(o=>({at:fin(o.at,0),w:fin(o.w,1,.1,40),sill:fin(o.sill,0,0,30),h:fin(o.h,1,.1,30),...(o.door?{door:true}:{}),...(o.void?{void:true}:{}),...(o.st&&!o.void&&styleOf(o.st,o.door)===o.st?{st:o.st}:{}),...(Number.isInteger(o.c)?{c:o.c}:{})}));
  if(e.o==='bool'){r.op=['cut','join','common'].includes(e.op)?e.op:'cut';r.a=cleanPiece(e.a,deep+1);r.b=cleanPiece(e.b,deep+1);if(!r.a||!r.b)return null}

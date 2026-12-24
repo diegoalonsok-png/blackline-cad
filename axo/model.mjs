@@ -185,7 +185,7 @@ export function solids(parts){
 const SEG=28;
 /** Llama a face(v[], normal, curve) por cada cara plana (polígono convexo). `curve` agrupa las facetas de una superficie curva. */
 export function faces(p,face){
- if(p.t==='mesh'){for(const q of p.polys){const n=normal(q),l=Math.hypot(...n);if(l>1e-12)face(q,n.map(v=>v/l),q.curve)}return}
+ if(p.t==='mesh'){for(const q of p.polys){const n=normal(q),l=Math.hypot(...n);if(l>1e-12)face(q,n.map(v=>v/l),q.curve||p.cv)}return}
  if(p.t==='box'){const a=(p.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),q=(u,v,z)=>[p.x+u*p.w/2*c-v*p.d/2*s,p.y+u*p.w/2*s+v*p.d/2*c,p.z+z*p.h],n=(u,v)=>[u*c-v*s,u*s+v*c,0];
   face([q(-1,-1,1),q(1,-1,1),q(1,1,1),q(-1,1,1)],[0,0,1]);face([q(-1,1,0),q(1,1,0),q(1,-1,0),q(-1,-1,0)],[0,0,-1]);face([q(-1,-1,0),q(1,-1,0),q(1,-1,1),q(-1,-1,1)],n(0,-1));face([q(1,-1,0),q(1,1,0),q(1,1,1),q(1,-1,1)],n(1,0));face([q(1,1,0),q(-1,1,0),q(-1,1,1),q(1,1,1)],n(0,1));face([q(-1,1,0),q(-1,-1,0),q(-1,-1,1),q(-1,1,1)],n(-1,0));return}
  if(p.t==='cyl'){const r2=p.r2??p.r,seg=p.r<.05?8:p.r<.4?16:SEG,ax=p.axis||'z',h0=p.mid?-p.h/2:0,at=(r,t,h)=>{const a=Math.cos(t)*r,b=Math.sin(t)*r;return ax==='z'?[p.x+a,p.y+b,p.z+h]:ax==='x'?[p.x+h,p.y+a,p.z+b]:[p.x+b,p.y+h,p.z+a]},cap=[[],[]],sg=p.r-r2,N=(t)=>{const a=Math.cos(t),b=Math.sin(t),l=Math.hypot(p.h,sg)||1;return ax==='z'?[a*p.h/l,b*p.h/l,sg/l]:ax==='x'?[sg/l,a*p.h/l,b*p.h/l]:[b*p.h/l,sg/l,a*p.h/l]};
