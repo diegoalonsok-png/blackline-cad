@@ -28,7 +28,7 @@
  "sure": 0.796,
  "accuracy_when_sure": 0.9872,
  "open_test_phrases": 300,
- "open_test_accuracy": 0.93,
+ "open_test_accuracy": 0.9267,
  "errors": [
   [
    "nos vemos",
