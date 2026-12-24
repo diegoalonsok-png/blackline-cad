@@ -101,3 +101,16 @@ test("axo exchange: a BIM wall comes back with its measurements, door and window
  const n=toRecords(as());assert.deepEqual(n.records.find(q=>q.type==="wall").openings.map(o=>o.kind).sort(),["door","window"]);assert.equal(n.used.size,4);
  assert.equal(holesOf([[[0,0],[4,0],[2,3]]],0,4,0,3),null);assert.match(toDAE(m),/<node id="n1" name="Wall 1">[\s\S]*Z_UP|Z_UP[\s\S]*name="Wall 1"/);
 });
+
+test("axo bar: plan requests go to ArqAssist and volumes, furniture and edits stay in Axo",async()=>{
+ const {readFileSync}=await import("node:fs"),{isPlanRequest,why}=await import("../axo/assist.js");
+ for(const f of ["guide.html","guia.html"]){const rows=[...readFileSync(new URL("../axo/"+f,import.meta.url),"utf8").split('id="ask"')[1].split("</table>")[0].matchAll(/<code>([^<]*)/g)].map(m=>m[1]);assert.equal(rows.length,5);for(const q of rows)assert.ok(isPlanRequest(q),q)}
+ for(const q of ["torre girada de 24 pisos","twisted tower, 24 floors","una mesa para 6","más alta","agregá un dormitorio","bloque con patio","kitchen 5 × 4 m"])assert.ok(!isPlanRequest(q),q);
+ assert.equal(why(Error("Worker failed")),"");assert.match(why(Error("Indicá ancho × profundidad del salón.")),/ancho/);
+ assert.match(readFileSync(new URL("../cad-arq-pro.js",import.meta.url),"utf8"),/CAD2D_ARQ_BRIDGE=Object\.freeze/);assert.match(readFileSync(new URL("../index.html",import.meta.url),"utf8"),/indexedDB[^\n]*arqBridge/);
+});
+test("axo plans: short piers between a door and a window are kept, and a bed with side tables is a bed",async()=>{
+ const {planOf,raiseOf}=await import("../axo/plan.mjs"),L=(a,b,c,d,layer="A-WALL")=>({type:"line",a:{x:a,y:b},b:{x:c,y:d},layer});
+ const E=[L(0,0,.35,0),L(.35,0,2,0),L(0,.15,2,.15)];for(const [a,b] of [[2.8,3],[4.2,8]])E.push(L(a,0,b,0),L(a,.15,b,.15),L(a,0,a,.15));E.push(L(0,6,8,6),L(.15,5.85,7.85,5.85),L(0,0,0,6),L(.15,.15,.15,5.85),L(8,0,8,6),L(7.85,.15,7.85,5.85),L(3,.05,4.2,.05,"A-WIND"),L(3,.1,4.2,.1,"A-WIND"));
+ const R=raiseOf(planOf({entities:E,unitCode:6}));assert.ok(R.openings.some(o=>Math.abs(o.w-1.2)<.05),"window beside the 20 cm pier");
+});
