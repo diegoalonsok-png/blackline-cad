@@ -1,9 +1,10 @@
 /* Blackline Axo · generador de modelos (23 dic 2026). Sin dependencias ni red: un pedido entra como tipo y medidas,
    y sale una lista de piezas en metros (x a la derecha, y hacia el fondo, z hacia arriba). La misma lista se dibuja,
    se mide, se exporta a STL/OBJ y pasa a CAD2D3D BIM. Diseños propios. */
-export const WHITE=0,A=1,B=2,C=3,PALE=4,BLACK=5,GLASS=6,GREEN=7;
+import {addExtra,cleanExtra,normal} from './pieces.mjs';
+import {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN,MATS,LAYERS,layerOf} from './colors.mjs';export {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN};
 const TAU=Math.PI*2,rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-class Kit{
+export class Kit{
  constructor(){this.parts=[];this.floor=0;this.area=0}
  add(p){this.parts.push({f:this.floor,...p});return p}
  /** Caja por centro en planta y base en z. */
@@ -22,8 +23,8 @@ class Kit{
  }
 }
 /* ---------- Muebles y objetos: origen en el centro de la planta, frente hacia -y ---------- */
-const put=(k,x,y,z,rot,fn)=>{const n=k.parts.length;fn();const a=rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a),mv=(px,py)=>[x+px*c-py*s,y+px*s+py*c];
- for(const p of k.parts.slice(n)){p.k=p.k||'furniture';if(p.t==='bar'){for(const q of ['a','b']){const [u,v]=mv(p[q][0],p[q][1]);p[q]=[u,v,p[q][2]+z]}}else if(p.t==='profile'){p.base=[x,y,z,rot]}else{[p.x,p.y]=mv(p.x,p.y);p.z+=z;if(p.t==='box')p.rot=(p.rot||0)+rot}}};
+let gid=0;export const put=(k,x,y,z,rot,fn)=>{const n=k.parts.length;fn();const g='g'+(++gid),a=rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a),mv=(px,py)=>[x+px*c-py*s,y+px*s+py*c];
+ for(const p of k.parts.slice(n)){p.k=p.k||'furniture';p.g=g;if(p.t==='bar'){for(const q of ['a','b']){const [u,v]=mv(p[q][0],p[q][1]);p[q]=[u,v,p[q][2]+z]}}else if(p.t==='mesh')p.polys=p.polys.map(q=>Object.assign(q.map(v=>[...mv(v[0],v[1]),v[2]+z]),{curve:q.curve}));else if(p.t==='profile'){const b=p.base||[0,0,0,0];p.base=[...mv(b[0],b[1]),b[2]+z,b[3]+rot]}else{[p.x,p.y]=mv(p.x,p.y);p.z+=z;if(p.t==='box'||p.t==='wall')p.rot=(p.rot||0)+rot;else if(rot&&p.axis&&p.axis!=='z'){const polys=[],q={...p,x:0,y:0};faces(q,(v,_,cv)=>polys.push(Object.assign(v.map(u=>[u[0]*c-u[1]*s+p.x,u[0]*s+u[1]*c+p.y,u[2]]),{curve:cv})));for(const w of Object.keys(p))if(!['f','k','c','g','own'].includes(w))delete p[w];p.t='mesh';p.polys=polys}}}};
 export const FURN={
  chair(k,{w=.46,d=.48,seat=.45,back=.85,c=A}={}){for(const [u,v] of [[-1,-1],[1,-1],[-1,1],[1,1]])k.box(u*(w/2-.03),v*(d/2-.03),0,.04,.04,v>0?back:seat-.04,WHITE);k.box(0,0,seat-.04,w,d,.05,c);k.box(0,d/2-.03,back-.3,w-.08,.03,.26,c)},
  table(k,{w=1.8,d=.9,h=.75,c=WHITE}={}){k.box(0,0,h-.05,w,d,.05,c);for(const u of [-1,1])for(const v of [-1,1])k.box(u*(w/2-.07),v*(d/2-.07),0,.06,.06,h-.05,WHITE)},
@@ -51,7 +52,7 @@ export const FURN={
  person(k,{c=C}={}){k.cyl(0,0,0,.13,1.05,c,{r2:.2});k.cyl(0,0,1.05,.2,.4,c,{r2:.1});k.ball(0,0,1.6,.13,WHITE)},
  car(k,{c=A}={}){k.profile([[-2.1,.3],[2.1,.3],[2.1,.75],[1.25,.86],[.6,1.38],[-1.1,1.38],[-1.7,.88],[-2.1,.82]],-.85,1.7,c);k.profile([[.58,1.3],[-1.02,1.3],[-1.5,.9],[1.08,.9]],-.86,1.72,GLASS);for(const u of [-1.3,1.3])for(const v of [-1,1])k.cyl(u,v*.78,.32,.32,.2,BLACK,{axis:'y',mid:1})},
 };
-const F=(k,name,x,y,rot=0,o={},z=0)=>put(k,x,y,z,rot,()=>FURN[name](k,o));
+const F=(k,name,x,y,rot=0,o={},z=0)=>{const n=k.parts.length;put(k,x,y,z,rot,()=>FURN[name](k,o));if(/^(tree|person|car)$/.test(name))for(const p of k.parts.slice(n))p.lay='site'};
 /* ---------- Piezas de edificio ---------- */
 // Fachada: antepecho, vidrio retirado y parantes por módulo. Devuelve nada; todo son cajas.
 function facade(k,x,y,z,len,h,dir,{bay=3,ink=A,fill=.62,sill=.28,solid=()=>false,balcony=()=>false,rot=0,cx=0,cy=0}={}){
@@ -77,6 +78,7 @@ const P=(key,en,es,min,max,step,unit,def)=>({key,en,es,min,max,step,unit,def});
 const S=(key,en,es,def)=>({key,en,es,bool:true,def});
 /* ---------- Catálogo ---------- */
 export const TYPES={
+ blank:{en:'Empty site',es:'Terreno vacío',group:'building',view:[35,35],params:[P('w','Site width','Ancho del terreno',4,120,1,'m',20),P('d','Site depth','Fondo del terreno',4,120,1,'m',16)],build(k,p){k.base=[p.w,p.d]}},
  plugin:{en:'Plug-in city',es:'Ciudad enchufable',group:'building',view:[35,28],params:[P('cols','Masts across','Mástiles a lo ancho',2,4,1,'',3),P('rows','Masts deep','Mástiles al fondo',1,3,1,'',2),P('floors','Levels','Niveles',4,16,1,'',9),P('span','Distance between masts','Distancia entre mástiles',9,18,1,'m',12),P('fill','Capsules in place','Cápsulas colocadas',10,100,5,'%',65),P('cranes','Cranes','Grúas',0,4,1,'',2)],
   build(k,p,r){const {cols,rows,floors:L,span,fill,cranes}=p,lh=3.4,m=1.5,cx=i=>(i-(cols-1)/2)*span,cy=j=>(j-(rows-1)/2)*span*.92,H=L*lh,inks=[A,B,C,WHITE,A,WHITE];let units=0;
    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const X=cx(i),Y=cy(j),top=L-((i*3+j*5)%3);k.floor=0;k.cyl(X,Y,0,3.1,.5,WHITE,{k:'footing'});
@@ -145,33 +147,39 @@ export const TYPES={
  stair:{en:'Spiral stair',es:'Escalera caracol',group:'object',view:[35,24],params:[P('h','Height','Altura',2.2,9,.1,'m',3.4),P('r','Radius','Radio',.7,2.5,.05,'m',1.1),P('turn','Turn','Giro',180,1080,15,'°',400)],build(k,p){const n=Math.max(8,Math.round(p.h/.18)),R=p.r;k.cyl(0,0,0,.06,p.h+1,C,{k:'column'});let last=null;for(let i=0;i<n;i++){const a=i/(n-1)*p.turn,q=a*Math.PI/180,z=(i+1)*p.h/n-.05;k.box(Math.cos(q)*R/2,Math.sin(q)*R/2,z,R,Math.max(.24,R*.3),.05,i%2?A:WHITE,{rot:a,k:'stair'});const e=[Math.cos(q)*(R-.04),Math.sin(q)*(R-.04)];k.bar([...e,z+.05],[...e,z+.95],.025,BLACK,{k:'railing'});if(last)k.bar(last,[...e,z+.95],.045,C,{k:'railing'});last=[...e,z+.95]}k.riser=p.h/n;k.base=[R*3.2,R*3.2]}},
 };
 function room(en,es,W,D,fn){return {en,es,group:'interior',view:[42,33],params:[P('w','Width','Ancho',Math.max(2,Math.round(W*6)/10),Math.round(W*18)/10,.1,'m',W),P('d','Depth','Fondo',Math.max(1.8,Math.round(D*7)/10),Math.round(D*18)/10,.1,'m',D),P('h','Height','Altura',2.3,4,.1,'m',2.7)],build(k,p){const {w,d,h}=p;k.slab(0,0,-.15,w+.3,d+.3,.15,WHITE);k.area=w*d;k.wall(.075,d/2+.075,0,w+.45,.15,h,'x',[{at:w*.16,w:Math.min(2.2,w*.4),sill:1,h:Math.min(1.3,h-1.2)}]);k.wall(-w/2-.075,-.0,0,d,.15,h,'y',[{at:-d*.32,w:.85,sill:0,h:2.05,door:true,c:B}]);fn(k,w,d);k.base=null}}}
-export const ORDER=['plugin','house','tower','living','pavilion','block','kitchen','terraces','factory','bedroom','office','bath','chair','table','sofa','shelf','stair'];
+export const ORDER=['plugin','blank','house','tower','living','pavilion','block','kitchen','terraces','factory','bedroom','office','bath','chair','table','sofa','shelf','stair'];
 export const INKS=['plugin','cobalt','signal','leaf','ink'];
 
 /** Deja un pedido dentro de lo que cada modelo admite. */
 export function clean(spec){
  const type=TYPES[spec?.type]?spec.type:'house',T=TYPES[type],p={};
  for(const q of T.params){let v=spec?.p?.[q.key];if(q.bool){p[q.key]=typeof v==='boolean'?v:q.def;continue}v=Number(v);if(!Number.isFinite(v))v=q.def;v=Math.min(q.max,Math.max(q.min,v));p[q.key]=+(Math.round((v-q.min)/q.step)*q.step+q.min).toFixed(3)}
- return {type,p,ink:INKS.includes(spec?.ink)?spec.ink:'plugin',seed:Number.isInteger(spec?.seed)?Math.abs(spec.seed)%99991:7,ground:['plate','hills','none'].includes(spec?.ground)?spec.ground:T.group==='interior'?'none':'plate'};
+ return {type,p,ink:INKS.includes(spec?.ink)?spec.ink:'plugin',seed:Number.isInteger(spec?.seed)?Math.abs(spec.seed)%99991:7,ground:['plate','hills','none'].includes(spec?.ground)?spec.ground:T.group==='interior'?'none':'plate',...(spec?.extra?.length?{extra:cleanExtra(spec.extra)}:{}),...cleanLayers(spec)};
 }
+const keys=v=>Array.isArray(v)?[...new Set(v.filter(q=>typeof q==='string').map(q=>q.slice(0,40)))].slice(0,40):[];
+function cleanLayers(s){const o={},own=keys(s?.layers).filter(n=>n.trim()&&!LAYERS.some(l=>l[0]===n)),hide=keys(s?.hide),lock=keys(s?.lock),skin={};for(const [k,m] of Object.entries(s?.skin||{}))if(MATS[m]&&(LAYERS.some(l=>l[0]===k)||own.includes(k)))skin[k]=m;if(own.length)o.layers=own;if(hide.length)o.hide=hide;if(lock.length)o.lock=lock;if(Object.keys(skin).length)o.skin=skin;const n=(v,a,b,d=0)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):d,tri=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v.map(q=>n(q,-1e4,1e4)):null;
+ const V=(Array.isArray(s?.views)?s.views:[]).slice(0,24).map(v=>({n:String(v?.n||'').slice(0,40),az:n(v?.az,-1e5,1e5,35),el:n(v?.el,0,90,30),zoom:n(v?.zoom,.3,40,1),pan:[n(v?.pan?.[0],-1e4,1e4),n(v?.pan?.[1],-1e4,1e4)],pivot:tri(v?.pivot),persp:!!v?.persp,eye:v?.eye&&['x','y','z','yaw','pitch'].every(k=>Number.isFinite(v.eye[k]))?{x:v.eye.x,y:v.eye.y,z:v.eye.z,yaw:v.eye.yaw,pitch:v.eye.pitch}:null}));if(V.length)o.views=V;const L=(Array.isArray(s?.levels)?s.levels:[]).slice(0,60).map(v=>({n:String(v?.n||'').slice(0,40),z:n(v?.z,-50,500)}));if(L.length)o.levels=L;return o}
+/** Lo que se ve: sin las capas ocultas y con el material de cada capa. El modelo completo no cambia. */
+export function shown(model){const S=model.spec,h=new Set(S.hide||[]),k=S.skin||{};if(!h.size&&!S.skin)return model;const parts=[];for(let p of model.parts){const l=layerOf(p);if(h.has(l))continue;if(p.t==='wall'&&p.openings.length&&(h.has('openings')||k.openings))p={...p,openings:p.openings.map(o=>h.has('openings')?{...o,void:true}:o)};if(k[l]&&!p.m)p={...p,m:k[l]};parts.push(p)}return {...model,parts}}
 export function build(raw){
- const spec=clean(raw),T=TYPES[spec.type],k=new Kit();T.build(k,spec.p,rng(spec.seed));const tris=0,b=bounds(k.parts);
- const floors=spec.p.floors||(T.group==='building'||T.group==='house'?1:0),counts={};for(const p of k.parts)if(p.t==='wall')for(const o of p.openings)counts[o.door?'doors':'windows']=(counts[o.door?'doors':'windows']||0)+1;
- return {spec,parts:k.parts,base:k.base===null||spec.ground==='none'?null:k.base,bounds:b,stats:{group:T.group,area:k.area,floors,height:b.max[2]-Math.min(0,b.min[2]),w:b.max[0]-b.min[0],d:b.max[1]-b.min[1],units:k.units||0,riser:k.riser||0,...counts}};
+ const spec=clean(raw),T=TYPES[spec.type],k=new Kit();gid=0;T.build(k,spec.p,rng(spec.seed));if(spec.extra)addExtra(k,spec.extra);k.parts.forEach((p,i)=>{p.g||='p'+i});for(const e of spec.extra||[])if(e.o==='slab')k.area+=e.p.w*e.p.d*(e.rep?.n||1);let b=bounds(k.parts);if(!k.parts.length)b={min:[-1,-1,0],max:[1,1,1]};if(k.base&&spec.extra?.length){const m=[0,1].map(i=>Math.max(Math.abs(b.min[i]),Math.abs(b.max[i]))*2+2);k.base=k.base.map((v,i)=>Math.max(v,m[i]))}
+ const floors=spec.p.floors||(T.group==='building'||T.group==='house'?1:0),counts={};for(const p of k.parts)if(p.t==='wall')for(const o of p.openings)if(!o.void)counts[o.door?'doors':'windows']=(counts[o.door?'doors':'windows']||0)+1;
+ return {spec,parts:k.parts,base:k.base===null||spec.ground==='none'?null:k.base,bounds:b,stats:{group:T.group,area:k.area,floors,height:b.max[2]-Math.min(0,b.min[2]),w:b.max[0]-b.min[0],d:b.max[1]-b.min[1],units:k.units||0,riser:k.riser||0,slope:k.slope||0,pieces:spec.extra?.length||0,...counts}};
 }
 /* ---------- De piezas a triángulos ---------- */
 /** Los muros con vanos se reparten en cajas; el resto pasa igual. */
 export function solids(parts){
  const out=[];for(const p of parts){if(p.t!=='wall'){out.push(p);continue}
-  const X=p.along==='x',box=(u,z,w,h,d,c,k,off=0)=>{if(w>1e-3&&h>1e-3)out.push({t:'box',f:p.f,x:p.x+(X?u:off),y:p.y+(X?off:u),z:p.z+z,w:X?w:d,d:X?d:w,h,c,rot:0,k})};
+  const X=p.along==='x',R=(p.rot||0)*Math.PI/180,co=Math.cos(R),si=Math.sin(R);let own=p.own;const box=(u,z,w,h,d,c,k,off=0)=>{const a=X?u:off,b=X?off:u;if(w>1e-3&&h>1e-3)out.push({t:'box',f:p.f,x:p.x+a*co-b*si,y:p.y+a*si+b*co,z:p.z+z,w:X?w:d,d:X?d:w,h,c,rot:p.rot||0,k,g:p.g,own,...(k==='wall'&&p.m?{m:p.m,tint:p.tint}:{}),l:p.l,lay:p.lay})};
   let u=-p.len/2;for(const o of p.openings){const l=o.at-o.w/2,r=o.at+o.w/2,top=Math.min(p.h,o.sill+o.h);box((u+l)/2,0,l-u,p.h,p.th,p.c,'wall');box(o.at,0,o.w,o.sill,p.th,p.c,'wall');box(o.at,top,o.w,p.h-top,p.th,p.c,'wall');
-   const c=o.c??A;if(o.door)box(o.at,o.sill,o.w,top-o.sill,.05,c,'door');else{box(o.at,o.sill,o.w,top-o.sill,.03,GLASS,'window');const n=Math.max(1,Math.round(o.w/1.1)),b=.05;for(let i=0;i<=n;i++)box(o.at+(i/n-.5)*(o.w-b),o.sill,b,top-o.sill,.08,A,'window');box(o.at,o.sill,o.w,b,.08,A,'window');box(o.at,top-b,o.w,b,.08,A,'window')}u=r}
+   const c=o.c??A;own=o.own??p.own;if(o.void);else if(o.door)box(o.at,o.sill,o.w,top-o.sill,.05,c,'door');else{box(o.at,o.sill,o.w,top-o.sill,.03,GLASS,'window');const n=Math.max(1,Math.round(o.w/1.1)),b=.05;for(let i=0;i<=n;i++)box(o.at+(i/n-.5)*(o.w-b),o.sill,b,top-o.sill,.08,o.own?c:A,'window');box(o.at,o.sill,o.w,b,.08,o.own?c:A,'window');box(o.at,top-b,o.w,b,.08,o.own?c:A,'window')}own=p.own;u=r}
   box((u+p.len/2)/2,0,p.len/2-u,p.h,p.th,p.c,'wall')}
  return out;
 }
 const SEG=28;
 /** Llama a face(v[], normal, curve) por cada cara plana (polígono convexo). `curve` agrupa las facetas de una superficie curva. */
 export function faces(p,face){
+ if(p.t==='mesh'){for(const q of p.polys){const n=normal(q),l=Math.hypot(...n);if(l>1e-12)face(q,n.map(v=>v/l),q.curve)}return}
  if(p.t==='box'){const a=(p.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),q=(u,v,z)=>[p.x+u*p.w/2*c-v*p.d/2*s,p.y+u*p.w/2*s+v*p.d/2*c,p.z+z*p.h],n=(u,v)=>[u*c-v*s,u*s+v*c,0];
   face([q(-1,-1,1),q(1,-1,1),q(1,1,1),q(-1,1,1)],[0,0,1]);face([q(-1,1,0),q(1,1,0),q(1,-1,0),q(-1,-1,0)],[0,0,-1]);face([q(-1,-1,0),q(1,-1,0),q(1,-1,1),q(-1,-1,1)],n(0,-1));face([q(1,-1,0),q(1,1,0),q(1,1,1),q(1,-1,1)],n(1,0));face([q(1,1,0),q(-1,1,0),q(-1,1,1),q(1,1,1)],n(0,1));face([q(-1,1,0),q(-1,-1,0),q(-1,-1,1),q(-1,1,1)],n(-1,0));return}
  if(p.t==='cyl'){const r2=p.r2??p.r,seg=p.r<.05?8:p.r<.4?16:SEG,ax=p.axis||'z',h0=p.mid?-p.h/2:0,at=(r,t,h)=>{const a=Math.cos(t)*r,b=Math.sin(t)*r;return ax==='z'?[p.x+a,p.y+b,p.z+h]:ax==='x'?[p.x+h,p.y+a,p.z+b]:[p.x+b,p.y+h,p.z+a]},cap=[[],[]],sg=p.r-r2,N=(t)=>{const a=Math.cos(t),b=Math.sin(t),l=Math.hypot(p.h,sg)||1;return ax==='z'?[a*p.h/l,b*p.h/l,sg/l]:ax==='x'?[sg/l,a*p.h/l,b*p.h/l]:[b*p.h/l,sg/l,a*p.h/l]};
@@ -186,7 +194,7 @@ export function faces(p,face){
   pts.forEach((q,i)=>{const n=pts[(i+1)%pts.length],dx=n[0]-q[0],dz=n[1]-q[1],l=Math.hypot(dx,dz);if(l<1e-9)return;const nx=dz/l,nz=-dx/l;face(fl([at(q,1),at(q,0),at(n,0),at(n,1)]).reverse(),mn(X?[0,nx,nz]:[nx,0,nz]),p.smooth&&l<p.len*.2?1:0)});
   for(const [a,b,c] of ears(pts)){face(fl([at(a,0),at(c,0),at(b,0)]),mn(X?[-1,0,0]:[0,-1,0]));face(fl([at(a,1),at(b,1),at(c,1)]),mn(X?[1,0,0]:[0,1,0]))}}
 }
-function ears(pts){const v=pts.slice(),out=[],cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);let guard=v.length*v.length;while(v.length>3&&guard-->0){let cut=false;for(let i=0;i<v.length;i++){const a=v[(i+v.length-1)%v.length],b=v[i],c=v[(i+1)%v.length];if(cr(a,b,c)<=1e-12)continue;if(v.some(q=>q!==a&&q!==b&&q!==c&&cr(a,b,q)>=-1e-12&&cr(b,c,q)>=-1e-12&&cr(c,a,q)>=-1e-12))continue;out.push([a,b,c]);v.splice(i,1);cut=true;break}if(!cut)break}if(v.length===3)out.push(v);return out}
+export function ears(pts){const v=pts.slice(),out=[],cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);let guard=v.length*v.length;while(v.length>3&&guard-->0){let cut=false;for(let i=0;i<v.length;i++){const a=v[(i+v.length-1)%v.length],b=v[i],c=v[(i+1)%v.length];if(cr(a,b,c)<=1e-12)continue;if(v.some(q=>q!==a&&q!==b&&q!==c&&cr(a,b,q)>=-1e-12&&cr(b,c,q)>=-1e-12&&cr(c,a,q)>=-1e-12))continue;out.push([a,b,c]);v.splice(i,1);cut=true;break}if(!cut)break}if(v.length===3)out.push(v);return out}
 export function bounds(parts){const min=[1/0,1/0,1/0],max=[-1/0,-1/0,-1/0];for(const p of solids(parts))faces(p,v=>{for(const q of v)for(let i=0;i<3;i++){if(q[i]<min[i])min[i]=q[i];if(q[i]>max[i])max[i]=q[i]}});return {min,max}}
 export const CAD_COLORS={plugin:['#f4f4f1','#f5b400','#2459d6','#e5442e','#dfe4e2','#24282c','#bcd3e6','#6aa06a'],cobalt:['#f4f5f7','#2f55e0','#8ea6f2','#2f55e0','#dfe4f3','#1f2430','#cfd9f7','#8ea6f2'],signal:['#f6f4f3','#ea4b3c','#f2a49b','#ea4b3c','#f1dedb','#2a2020','#f7cfca','#f2a49b'],leaf:['#f4f6f2','#2f8f5b','#9cc9a5','#e2b93b','#dde8dd','#1f2a23','#cfe5d4','#5aa673'],ink:['#f5f5f5','#4a4f54','#9aa0a5','#1c1f22','#e2e4e5','#1c1f22','#cfd3d6','#8b9196']};
 /** Proyecto 3D de CAD2D3D: muros y losas nativos; lo demás, mallas agrupadas por piso, uso y color. */
@@ -194,8 +202,8 @@ export function toCAD(model){
  const col=CAD_COLORS[model.spec.ink],records=[],meshes=new Map(),lift=Math.max(0,-model.bounds.min[2]);let id=1;const T=TYPES[model.spec.type],name=T.en;
  const cls={column:'column',beam:'beam',member:'other',footing:'footing',stair:'stair',railing:'railing',window:'window',door:'door',wall:'wall',slab:'slab',roof:'roof',furniture:'furniture'};
  const loose=[];for(const p of model.parts){
-  if(p.t==='wall'&&records.length<500){records.push({id:id++,name:'Wall',type:'wall',x:p.x,y:p.y,z:p.z+lift,w:p.len,d:p.th,h:p.h,rot:p.along==='x'?0:90,layerId:'0',ifcMaterial:'plaster',bimLevel:{name:'Level '+p.f,elevation:+(p.z+lift).toFixed(3)},openings:p.openings.map(o=>({id:id++,kind:o.door?'door':'window',offset:o.at,w:o.w,h:Math.min(o.h,p.h-o.sill),sill:o.sill,operation:o.door?'hinged':'fixed'}))});continue}
-  if(p.t==='box'&&p.k==='slab'&&p.w>2&&p.d>2&&records.length<500){records.push({id:id++,name:'Slab',type:'slab',x:p.x,y:p.y,z:p.z+lift,w:p.w,d:p.d,h:p.h,rot:p.rot||0,layerId:'0',slabKind:'floor',ifcMaterial:'concrete',openings:[]});continue}
+  if(p.t==='wall'&&records.length<500){records.push({id:id++,name:'Wall',type:'wall',x:p.x,y:p.y,z:p.z+lift,w:p.len,d:p.th,h:p.h,rot:(p.rot||0)+(p.along==='x'?0:90),layerId:'0',ifcMaterial:MATS[p.m]?.[4]||'plaster',bimLevel:{name:'Level '+p.f,elevation:+(p.z+lift).toFixed(3)},openings:p.openings.map(o=>({id:id++,kind:o.void?'opening':o.door?'door':'window',offset:o.at,w:o.w,h:Math.min(o.h,p.h-o.sill),sill:o.sill,operation:o.door?'hinged':'fixed'}))});continue}
+  if(p.t==='box'&&p.k==='slab'&&p.w>2&&p.d>2&&records.length<500){records.push({id:id++,name:'Slab',type:'slab',x:p.x,y:p.y,z:p.z+lift,w:p.w,d:p.d,h:p.h,rot:p.rot||0,layerId:'0',slabKind:'floor',ifcMaterial:MATS[p.m]?.[4]||'concrete',openings:[]});continue}
   loose.push(p)}
  for(const p of solids(loose)){const key=[p.f,cls[p.k]||'other',p.c].join('|');if(!meshes.has(key))meshes.set(key,{p,v:[]});const v=meshes.get(key).v;faces(p,q=>{for(let i=1;i<q.length-1;i++)v.push(q[0],q[i],q[i+1])})}
  for(const [key,{p,v}] of meshes){const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];for(const q of v)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],q[i]);hi[i]=Math.max(hi[i],q[i])}const s=hi.map((h,i)=>Math.max(.001,h-lo[i])),o=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]],c=key.split('|')[1];
