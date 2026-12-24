@@ -79,3 +79,16 @@ test("axo check: it fixes what is certain and points at what is not",async()=>{
  assert.ok(r.openings.every(o=>o.x+o.w/2<=8));assert.match(report(r,(a,b)=>b),/3 correcciones.*1 local sin puerta, 1 puerta dibujada/);assert.match(label(room,a=>a),/Room without a door/);
  const ok=R();ok.openings=[{o:"door",x:2,y:0,r:0,w:.9},{o:"door",x:4,y:2,r:90,w:.8}];ok.things=[];assert.equal(report(review({arcs:[]},ok),a=>a),"Automatic check: nothing pending.");
 });
+test("axo openings: a style changes one opening or all of them, and keeps its size",async()=>{
+ const {build,solids}=await import("../axo/model.mjs"),{WINDOWS,DOORS}=await import("../axo/leaves.mjs"),{volume}=await import("../axo/pieces.mjs"),{openingAt,restyle}=await import("../axo/openings.js");
+ const ex=[{o:"wall",x:0,y:0,p:{w:8}},{o:"window",x:-2,y:0,p:{w:1.2}},{o:"window",x:2,y:0,p:{w:1.2}},{o:"door",x:0,y:0,p:{}}],mk=extra=>build({type:"blank",ground:"none",extra}),m=mk(ex);
+ const hit=openingAt(m.parts,[-2,-.1,1.4]);assert.equal(hit.o.own,2);assert.equal(openingAt(m.parts,[-3.6,-.1,1.4]),null);
+ const one=mk(restyle(m.spec.extra,hit,"arch",false)).spec.extra;assert.deepEqual(one.map(e=>e.p.st),[undefined,"arch","panes","plain"]);assert.equal(one[1].p.w,1.2);
+ assert.deepEqual(restyle(m.spec.extra,hit,"grid",true).map(e=>e.p.st),[undefined,"grid","grid","plain"]);
+ for(const [o,L] of [["window",WINDOWS],["door",DOORS]])for(const [st] of L){const s=solids(mk([ex[0],{o,x:0,y:0,p:{st}}]).parts);assert.ok(s.some(p=>p.k===o),st);assert.ok(s.filter(p=>p.t==="mesh").every(p=>volume(p.polys)>0),st)}
+ const own=mk([{o:"wall",x:0,y:0,p:{w:6},op:[{at:-1,w:1,h:1,sill:1},{at:1,w:1,h:1,sill:1}]}]),h=openingAt(own.parts,[1,0,1.5]);assert.deepEqual(restyle(own.spec.extra,h,"sliding",false)[0].op.map(o=>o.st),[undefined,"sliding"]);
+});
+test("axo guide: the layer names it recommends are the ones the program reads",async()=>{
+ const {readFileSync}=await import("node:fs"),{planOf,raiseOf}=await import("../axo/plan.mjs"),box=l=>[[0,0,8,6],[.2,.2,7.8,5.8]].flatMap(([a,b,c,d])=>[[a,b,c,b],[c,b,c,d],[c,d,a,d],[a,d,a,b]]).map(q=>({type:"line",a:{x:q[0],y:q[1]},b:{x:q[2],y:q[3]},layer:l})),walls=l=>raiseOf(planOf({entities:box(l),layers:[{name:l}],units:6})).walls.length;
+ for(const f of ["guide.html","guia.html"]){const rows=[...readFileSync(new URL("../axo/"+f,import.meta.url),"utf8").split('id="prepare"')[1].split("</table>")[0].matchAll(/<tr><td>[^<]*<\/td><td>([^<]*)/g)].map(m=>m[1].split(", "));assert.equal(rows.length,6);for(const l of rows[0])assert.equal(walls(l),4,l);for(const l of rows[5])assert.throws(()=>walls(l),/bad/,l)}
+});

@@ -1,0 +1,25 @@
+/* Blackline Axo · carpinterías (24 dic 2026). Cada estilo se arma con las medidas del vano: cambiarlo no toca el muro ni el hueco. */
+import {A,BLACK,GLASS} from './colors.mjs';
+export const WINDOWS=[['panes','Fixed panes','Paños fijos'],['fixed','Single pane','Paño entero'],['sliding','Sliding','Corrediza'],['casement','Casement','De abrir'],['transom','With fanlight','Con banderola'],['grid','Small panes','Vidrio repartido'],['arch','Arched','De arco'],['louvre','Louvres','Celosía'],['shutters','With shutters','Con postigos']];
+export const DOORS=[['plain','Plain','Lisa'],['panel','Panelled','De tableros'],['glazed','Glazed','Vidriada'],['double','Double','Doble hoja'],['half','Half glazed','Medio vidrio']];
+export const stylesOf=door=>door?DOORS:WINDOWS;
+export const styleOf=(v,door)=>stylesOf(door).some(s=>s[0]===v)?v:stylesOf(door)[0][0];
+/** Vano o: at, w, sill; alto h libre. box(u,z,ancho,alto,fondo,color,uso,corrimiento). band(dentro,fuera,fondo,color,uso) cierra una franja entre dos líneas (u,z). */
+export function leaf(o,h,th,wall,box,band){
+ const u0=o.at,z0=o.sill,W=o.w,k=o.door?'door':'window',c=o.door?o.c??A:o.own||o.st?o.c??A:A,ring=(u,z,w,hh,b,d,off=0)=>{for(const s of [-1,1])box(u+s*(w-b)/2,z,b,hh,d,c,k,off);box(u,z,w-b*2,b,d,c,k,off);box(u,z+hh-b,w-b*2,b,d,c,k,off)},glass=(u,z,w,hh,off=0)=>box(u,z,w,hh,.014,GLASS,k,off),pull=(u,z,s=1)=>{for(const f of [-1,1])box(u,z,.03,.14*s,.03,BLACK,k,f*.05)},row=(w,most)=>Math.max(1,Math.ceil(w/most-.05));
+ if(o.door){const st=styleOf(o.st,1),n=st==='double'||W>1.35?2:1,w=W/n;for(let i=0;i<n;i++){const u=u0+(i-(n-1)/2)*w,side=n===2?(i?-1:1):1,v=st==='double'?'panel':st;
+   if(v==='panel'){box(u,z0,w-.008,h,.045,c,k);for(const [a,b] of [[.08,.4],[.47,.93]])for(const s of w>.62?[-1,1]:[0]){const pw=w>.62?(w-.3)/2:w-.24;box(u+s*(pw/2+.04),z0+h*a,pw,h*(b-a),.075,c,k)}}
+   else{const low=v==='half'?h*.42:.2;ring(u,z0,w-.008,h,.1,.05);box(u,z0+.1,w-.2,low-.1,.05,c,k);glass(u,z0+low,w-.2,h-low-.1);if(v==='half')box(u,z0+low,w-.2,.08,.05,c,k)}
+   pull(u+side*(w/2-.07),z0+Math.min(1,h*.48))}return}
+ const st=styleOf(o.st);
+ if(st==='arch'){const top=z0+h,rise=Math.min(W/2,h*.5)-.03,y=top-.03-rise,N=16,P=(r,i)=>{const a=Math.PI*(1-i/N);return [u0+Math.cos(a)*(W/2-r),y+Math.sin(a)*(rise-r)]},all=r=>Array.from({length:N+1},(_,i)=>P(r,i)),e=all(0);
+  band(e,e.map(q=>[q[0],top]),th,wall,'wall');band(all(.06),e,.08,c,k);glass(u0,z0,W-.02,h-.02);for(const s of [-1,1])box(u0+s*(W/2-.03),z0,.06,y-z0,.08,c,k);box(u0,z0,W-.12,.06,.08,c,k);box(u0,y-.025,W-.12,.05,.07,c,k);const n=row(W,.9);for(let i=1;i<n;i++)box(u0+(i/n-.5)*W,z0+.06,.05,y-z0-.085,.07,c,k);return}
+ ring(u0,z0,W,h,.045,.1);const iw=W-.09,ih=h-.09,iz=z0+.045;
+ if(st==='fixed')return glass(u0,iz,iw,ih);
+ if(st==='sliding'){const n=Math.max(2,row(iw,1.4)),w=iw/n+.03;for(let i=0;i<n;i++){const u=u0+(n>1?(i/(n-1)-.5)*(iw-w):0),f=i%2?.024:-.024;ring(u,iz,w,ih,.055,.035,f);glass(u,iz+.055,w-.11,ih-.11,f)}return}
+ const sash=(z,hh,most,bars)=>{const n=row(iw,most),w=iw/n;for(let i=0;i<n;i++){const u=u0+(i-(n-1)/2)*w;ring(u,z,w-.006,hh,.055,.06);glass(u,z+.055,w-.116,hh-.11);if(bars){const a=Math.max(2,Math.round((w-.11)/.32)),b=Math.max(2,Math.round((hh-.11)/.36));for(let j=1;j<a;j++)box(u+(j/a-.5)*(w-.116),z+.055,.022,hh-.11,.036,c,k);for(let j=1;j<b;j++)box(u,z+.055+(hh-.11)*j/b-.011,w-.116,.022,.034,c,k)}else if(n>1||hh>.7)pull(u+(i%2?-1:1)*(w/2-.028),z+hh*.42,.8)}};
+ if(st==='transom'){const t=Math.max(.2,ih*.27);box(u0,iz+ih-t-.045,iw,.045,.09,c,k);glass(u0,iz+ih-t,iw,t);return sash(iz,ih-t-.045,.8)}
+ if(st==='louvre'){const n=Math.max(2,Math.round(ih/.11));for(let i=0;i<n;i++)box(u0,iz+ih*(i+.5)/n-.012,iw,.024,.085,c,k);return glass(u0,iz,iw,ih,.03)}
+ sash(iz,ih,.8,st==='grid');
+ if(st==='shutters'){const w=W/2,d=(o.side||-1)*(th/2+.025);for(const s of [-1,1]){const u=u0+s*(W/2+w/2+.01);ring(u,z0,w,h,.06,.035,d);const n=Math.max(3,Math.round((h-.12)/.13));for(let i=0;i<n;i++)box(u,z0+.06+(h-.12)*(i+.5)/n-.03,w-.12,.06,.022,c,k,d)}}
+}
