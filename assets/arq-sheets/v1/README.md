@@ -1,3 +1,3 @@
 # ArqAssist drawing sheets
 
-20 editable DXF templates. Coordinates and $INSUNITS use millimetres (1:1 paper size). ISO/DIN and IRAM A4 portrait; A3–A0 landscape. ANSI and ARCH landscape. Generic editable title blocks; not certified compliant with full standards. ANSI/ARCH inches are converted exactly to mm. DXF is model-space geometry, not a paper-space viewport; plotting scale must be set separately. No external logos or copied drawings. Layers: SHEET_EDGE, SHEET_FRAME, TITLE_BLOCK, TITLE_TEXT.
+21 editable DXF templates built by scripts/arq-sheets.mjs from cad-sheets.js. Coordinates and $INSUNITS use millimetres (1:1 paper size). ISO/DIN, IRAM, ANSI and ARCH sizes; A4 portrait, the rest landscape. Frame margins, grid references and centring marks follow DIN EN ISO 5457 and ASME Y14.1; the title blocks are editable models, not a certification. Layers: SHEET-EDGE, SHEET-FRAME, SHEET-TITLE.

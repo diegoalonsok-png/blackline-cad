@@ -7,7 +7,7 @@ test("a tile and its line families draw the same length of line",()=>{
  assert.ok(Math.abs(len(fill(L,D,D,1e6))/(D*D/(w*600))-800)<12);
  for(const p of [byId("hx-tile-hex-200")]){const a=200/Math.sqrt(3);assert.ok(Math.abs(len(fill(p.lines,5000,5000,1e6))/(5000*5000/(1.5*Math.sqrt(3)*a*a))-3*a)<4)}});
 test("the library: over a thousand distinct patterns, named in both languages",()=>{const L=all();assert.ok(L.length>=1000);assert.equal(new Set(L.map(p=>p.id)).size,L.length);assert.equal(new Set(L.map(p=>p.pat)).size,L.length);
- for(const l of ["en","es"])assert.equal(new Set(L.map(p=>p.cat+p[l])).size,L.length);for(const c of CATS)assert.ok(L.filter(p=>p.cat===c.id).length>=30,c.id);
+ for(const l of ["en","es"])assert.equal(new Set(L.map(p=>p.cat+p[l])).size,L.length);for(const c of CATS)assert.ok(L.filter(p=>p.cat===c.id).length>=(["ansi","iso"].includes(c.id)?17:30),c.id);
  for(const p of L){assert.ok(p.pat.length<=31&&/^[A-Z0-9_]+$/.test(p.pat));assert.ok(p.lines.length&&p.lines.every(l=>l.dy>0&&l.d.length<=6&&[l.a,l.x,l.y,l.dx,l.dy,...l.d].every(Number.isFinite)),p.id);assert.ok(fill(p.lines,p.view,p.view).length>0,p.id)}
  for(const g of ["water","sand"])assert.ok(L.filter(p=>p.fill&&p.tags.startsWith(g)).length>=24);assert.doesNotMatch(JSON.stringify(L.map(p=>[p.en,p.es])),/autocad|autodesk|revit/i)});
 test("pattern files: every line short enough to be read",()=>{const T=pat(all().slice(0,400));for(const l of T.split("\r\n"))assert.ok(l.length<=100,l);assert.ok(T.split("\r\n").filter(l=>/^\*/.test(l)).length===400)});

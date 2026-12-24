@@ -1274,11 +1274,11 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
   <main class="canvas-wrap" id="canvasWrap"><canvas id="cadCanvas"></canvas><div class="cad-floating-tools" id="cadFloatingTools" aria-label="Floating CAD tools"><div class="floating-tools-handle" id="cadFloatingGrip" title="Drag the CAD toolbar">⠿ <span>QUICK CAD</span><button type="button" id="cadFloatingMinimize" title="Collapse floating toolbar">−</button></div><div class="cad-floating-tool-list" id="cadFloatingList"><button data-floating-cad="erase" title="BORRAR / ERASE · E">⌫ BORRAR</button><button data-floating-cad="line" title="LINE">LINE</button><button data-floating-cad="polyline" title="PLINE">PL</button><button data-floating-cad="rect" title="RECTANGLE">▭</button><button data-floating-cad="circle" title="CIRCLE">◯</button><button data-floating-cad="arc" title="ARC">ARC</button><button data-floating-cad="ellipse" title="ELLIPSE">ELL</button><button data-floating-cad="move" title="MOVE">MOVE</button><button data-floating-cad="copy" title="COPY">COPY</button><button data-floating-cad="trim" title="TRIM">TRIM</button><button data-floating-cad="extend" title="EXTEND">EXT</button><button data-floating-cad="breakLine" title="BREAK LINE">BRK</button><button data-floating-cad="lengthen" title="LENGTHEN">LEN</button><button data-floating-cad="offset" title="OFFSET">OFF</button><button data-floating-cad="fillet" title="FILLET">FILLET</button><button data-floating-cad="chamfer" title="CHAMFER">CHA</button><button data-floating-cad="dimension" title="DIMENSION">DIM</button><button data-floating-cad="join" title="JOIN">JOIN</button><button data-floating-cad="explode" title="EXPLODE">EXP</button><button data-floating-cad="array" title="ARRAY">ARRAY</button><button data-floating-cad="color" title="COLOR">COLOR</button><button data-floating-cad="matchprop" title="MATCH PROPERTIES">MATCH</button><button data-floating-cad="area" title="AREA">AREA</button><button data-floating-cad="print" title="PRINT / PDF">PLOT</button></div></div><section id="cadLayoutWorkspace" class="cad-layout-workspace" hidden aria-label="Layout paper space">
  <div class="cad-layout-toolbar">
   <div class="cad-layout-title"><strong>LAYOUT 1</strong><span>Paper space · printable sheet</span></div>
-  <label>Sheet<select id="layoutPaper"><option value="A4">A4</option><option value="A3" selected>A3</option><option value="A2">A2</option><option value="A1">A1</option><option value="A0">A0</option><option value="LETTER">Letter</option><option value="ANSIB">ANSI B</option><option value="ANSIC">ANSI C</option><option value="ANSID">ANSI D</option><option value="ANSIE">ANSI E</option><option value="ARCHA">ARCH A</option><option value="ARCHB">ARCH B</option><option value="ARCHC">ARCH C</option><option value="ARCHD">ARCH D</option><option value="ARCH E">ARCH E</option><option value="CUSTOM">Custom…</option></select></label><label id="layoutCustomBox" hidden>W×H mm<input id="layoutPaperW" type="number" min="50" max="5000" step="1" value="600" style="width:70px"><input id="layoutPaperH" type="number" min="50" max="5000" step="1" value="400" style="width:70px"></label>
+  <label>Sheet<select id="layoutPaper"><option value="A4">A4</option><option value="A3" selected>A3</option><option value="A2">A2</option><option value="A1">A1</option><option value="A0">A0</option><option value="LETTER">Letter</option><option value="ANSIB">ANSI B</option><option value="ANSIC">ANSI C</option><option value="ANSID">ANSI D</option><option value="ANSIE">ANSI E</option><option value="ARCHA">ARCH A</option><option value="ARCHB">ARCH B</option><option value="ARCHC">ARCH C</option><option value="ARCHD">ARCH D</option><option value="ARCH E">ARCH E</option><option value="ARCHE1">ARCH E1</option><option value="CUSTOM">Custom…</option></select></label><label id="layoutCustomBox" hidden>W×H mm<input id="layoutPaperW" type="number" min="50" max="5000" step="1" value="600" style="width:70px"><input id="layoutPaperH" type="number" min="50" max="5000" step="1" value="400" style="width:70px"></label>
   <label>Orientation<select id="layoutOrientation"><option value="landscape" selected>Landscape</option><option value="portrait">Portrait</option></select></label>
   <label>Scale<select id="layoutScale"><option value="fit">Fit</option><option value="1">1:1</option><option value="10">1:10</option><option value="20">1:20</option><option value="25">1:25</option><option value="50">1:50</option><option value="75">1:75</option><option value="100" selected>1:100</option><option value="125">1:125</option><option value="200">1:200</option><option value="250">1:250</option><option value="500">1:500</option><option value="1000">1:1000</option><optgroup label="Imperial (pulgadas / pies)"><option value="96">1/8&quot; = 1&#39;-0&quot; (1:96)</option><option value="48">1/4&quot; = 1&#39;-0&quot; (1:48)</option><option value="24">1/2&quot; = 1&#39;-0&quot; (1:24)</option><option value="12">1&quot; = 1&#39;-0&quot; (1:12)</option><option value="4">3&quot; = 1&#39;-0&quot; (1:4)</option><option value="120">1&quot; = 10&#39; (1:120)</option><option value="240">1&quot; = 20&#39; (1:240)</option><option value="600">1&quot; = 50&#39; (1:600)</option><option value="1200">1&quot; = 100&#39; (1:1200)</option></optgroup><optgroup label="Territorio / mapas"><option value="2000">1:2000</option><option value="5000">1:5000</option><option value="10000">1:10000</option><option value="24000">1:24000</option><option value="63360">1&quot; = 1 mi (1:63360)</option><option value="100000">1:100000</option></optgroup></select></label>
   <label>Margin mm<input id="layoutMargin" type="number" min="0" max="100" step="1" value="10"></label>
-  <label title="Marco normalizado de la lámina: borde de archivo a la izquierda, marco de 0,7 mm y marcas de centrado">Marco<select id="layoutFrame"><option value="iso" selected>DIN / ISO 5457</option><option value="iram">IRAM 4504</option><option value="none">Sin marco</option></select></label>
+  <label title="Marco normalizado de la lámina: borde de archivo a la izquierda, marco de 0,7 mm y marcas de centrado">Marco<select id="layoutFrame"><option value="iso" selected>DIN / ISO 5457</option><option value="iram">IRAM 4504</option><option value="ansi">ANSI / ASME Y14.1</option><option value="arch">ARCH</option><option value="none">Sin marco</option></select></label>
   <label title="Color del papel de la lámina: se ve en pantalla y sale en el PDF y la impresión">Paper color<input id="layoutPaperColor" type="color" value="#ffffff"></label>
   <label>Style<select id="layoutStyle"><option value="mono" selected>Black & white</option><option value="color">Color</option><option value="ctb">Por color · tabla CTB</option></select></label>
   <label class="layout-title-switch"><input id="layoutTitleBlock" type="checkbox" checked>Title block</label><label>Rótulo<select id="layoutTitleType"><option value="arq" selected>Arquitectura</option><option value="municipal">Carátula municipal</option><option value="simple">Simple</option></select></label><button class="btn" type="button" id="layoutTitleEdit" title="Completar los datos del rótulo">Datos del rótulo…</button>
@@ -5624,7 +5624,7 @@ let cadHatchLibrary=null;
 function cadHatchDress(h){if(h.hatchStyle==='lib'&&cadHatchLibrary){h.dxfPattern=clone(cadHatchLibrary.pattern);if(cadHatchLibrary.ink)h.color=cadHatchLibrary.ink}return h}
 function cadHatchLibraryName(name){for(const id of ['hatchStyle','cadPropsHatchPattern'])for(const o of $(id)?.options||[])if(o.value==='lib')o.textContent=name}
 async function cadHatchLibraryUse(p,at){
- const [{byId},{toLines}]=await Promise.all([import('/hatches/catalog.mjs'),import('/hatches/weave.mjs')]),x=byId(p.id);if(!x)throw Error('Unknown hatch pattern');
+ const [{byId},{toLines}]=await Promise.all([import('/hatches/catalog.mjs?v=2'),import('/hatches/weave.mjs')]),x=byId(p.id);if(!x)throw Error('Unknown hatch pattern');
  const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:null,scale=x.kind==='symbol'?Math.max(1,Math.min(2000,Number(p.scale)||50)):1,name=/^es/i.test(document.documentElement.lang)?x.es:x.en;
  cadHatchLibrary={id:x.id,name,ink:hex(p.ink),fill:hex(p.fill),pattern:{name:x.pat,type:2,angle:0,scale:1,double:0,style:'lib',spacing:1,lines:toLines(x.lines,scale/U[state.unit])}};
  cadHatchLibraryName(name);$('hatchStyle').value='lib';$('hatchSpacing').value='1';$('hatchAngle').value='0';if(cadHatchLibrary.ink)$('hatchColor').value=cadHatchLibrary.ink;$('hatchStyle').dispatchEvent(new Event('change',{bubbles:true}));
@@ -5634,6 +5634,18 @@ async function cadHatchLibraryUse(p,at){
  if(at)return cadHatchAtPoint(at);
  setTool('hatch');toast('HATCH · '+name+' · click inside a closed area / clic dentro de un área cerrada');
 }
+/* Cambia el patrón de sombreados ya dibujados, con su fondo de color si lo trae. Lo usa el panel que se abre al tocar un sombreado. */
+const cadHatchTwin=(h,solid)=>state.entities.find(e=>e!==h&&e.type==='hatch'&&!e.wipeout&&(e.hatchStyle==='solid')===solid&&e.pts?.length===h.pts.length&&e.pts.every((q,i)=>dist(q,h.pts[i])<1e-6));
+async function cadHatchRestyle(ids,p){
+ const [{byId},{toLines}]=await Promise.all([import('/hatches/catalog.mjs?v=2'),import('/hatches/weave.mjs')]),x=byId(p.id);if(!x)throw Error('Unknown hatch pattern');
+ const scale=x.kind==='symbol'?Math.max(1,Math.min(2000,Number(p.scale)||50)):1,name=/^es/i.test(document.documentElement.lang)?x.es:x.en,ink=x.ink||p.ink,out=[];saveHistory();
+ for(const id of ids){let h=state.entities.find(e=>e.id===id);if(h?.type!=='hatch'||h.wipeout||layerFor(h).locked)continue;if(h.hatchStyle==='solid'){const t=cadHatchTwin(h,false);if(t)h=t}
+  let back=h.hatchStyle==='solid'?null:cadHatchTwin(h,true);if(h.hatchStyle==='solid'&&x.fill){back=h;h={...clone(h),id:state.nextId++};state.entities.splice(state.entities.indexOf(back)+1,0,h)}
+  const own=h.hatchStyle==='lib';h.hatchStyle='lib';h.hatchSpacing=1;h.hatchAngle=own?Number(h.hatchAngle)||0:0;delete h.color2;h.libId=x.id;h.libName=name;h.dxfPattern={name:x.pat,type:2,angle:0,scale:1,double:0,style:'lib',spacing:1,lines:toLines(x.lines,scale/U[state.unit])};if(ink)h.color=ink;else if(back&&!x.fill)h.color='#c3ccd3';
+  if(x.fill){if(!back){back={...clone(h),id:state.nextId++,hatchStyle:'solid',hatchAngle:0,hatchSpacing:.25};delete back.dxfPattern;delete back.libId;delete back.libName;state.entities.splice(state.entities.indexOf(h),0,back)}back.color=x.fill}else if(back)state.entities=state.entities.filter(e=>e!==back);out.push(h.id)}
+ state.selected=out;updateAll();return {name,ids:out};
+}
+window.cadHatchRestyle=cadHatchRestyle;window.cadHatchTwin=cadHatchTwin;
 function cadHatchCreate(boundaries,detectIslands=false){
  if($('hatchStyle').value==='lib'&&!cadHatchLibrary)return window.CAD2D_EXTENSIONS?.commands?.HATCHES?.();
  const style=$('hatchStyle').value,spacing=Number($('hatchSpacing').value),angle=Number($('hatchAngle').value),color=$('hatchColor').value;
@@ -9035,6 +9047,7 @@ function runCommand(){let value=$('command').value.trim();$('command').value='';
   if(CAD2D_TO_3D.has(h)&&!window.BlacklineCAD3D&&typeof window.BlacklineCAD3DLoad==='function'){
    window.BlacklineCAD3DLoad();toast((cad2dAliasLanguage==='es'?'Orden 3D · cargando el 3D: ':'3D command · loading 3D: ')+h);cad2dLastCommand=commandInput;
    const line=[h,...w.slice(1)].join(' ');let tries=0;const wait=setInterval(()=>{if(window.BlacklineCAD3D?.run){clearInterval(wait);window.BlacklineCAD3D.run(line).catch(e=>toast(String(e?.message||e)))}else if(++tries>80){clearInterval(wait);toast('3D: '+h)}},250);return}}
+ if(/^\s*(?:l[áa]minas?|r[óo]tulo|sheets?|titleblock|formato)\b/i.test(value)&&window.BlacklineLaminas){window.BlacklineLaminas.open(value);return}
  log(`Unknown command: ${value}`);
 }
 $('runCommand').onclick=runCommand;
@@ -10729,7 +10742,7 @@ function cadPdfPlanGate(sheets){
  if(!big||cadPlanAllows('pdf-all'))return true;
  window.CAD2D_PLAN?.upsell?.('El ploteo PDF en A3, A2, A1, A0 y hojas grandes');return false;
 }
-const paperSizes={A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841],A0:[841,1189],LETTER:[215.9,279.4],LEGAL:[215.9,355.6],ANSIB:[279.4,431.8],ANSIC:[431.8,558.8],ANSID:[558.8,863.6],ANSIE:[863.6,1117.6],ARCHA:[228.6,304.8],ARCHB:[304.8,457.2],ARCHC:[457.2,609.6],ARCHD:[609.6,914.4],'ARCH E':[914.4,1219.2]};
+const paperSizes={A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841],A0:[841,1189],LETTER:[215.9,279.4],LEGAL:[215.9,355.6],ANSIB:[279.4,431.8],ANSIC:[431.8,558.8],ANSID:[558.8,863.6],ANSIE:[863.6,1117.6],ARCHA:[228.6,304.8],ARCHB:[304.8,457.2],ARCHC:[457.2,609.6],ARCHD:[609.6,914.4],'ARCH E':[914.4,1219.2],ARCHE1:[762,1066.8]};
 function plotOptions(){let size=$('paper').value,dim=size==='CUSTOM'?[Number($('paperW').value)||420,Number($('paperH').value)||297]:paperSizes[size].slice();if($('orientation').value==='landscape')dim.sort((a,b)=>b-a);else dim.sort((a,b)=>a-b);let w=dim[0],h=dim[1],margin=Math.max(0,Number($('plotMargin').value)||0),b=getBounds(),dx=Math.max(.001,b.maxX-b.minX),dy=Math.max(.001,b.maxY-b.minY),areaW=Math.max(1,w-2*margin),areaH=Math.max(1,h-2*margin),factor=$('plotScale').value==='fit'?Math.min(areaW/dx,areaH/dy)*.92:U[state.unit]/Number($('plotScale').value==='custom'?$('customScale').value:$('plotScale').value);if(!Number.isFinite(factor)||factor<=0)factor=1;let cx=(b.minX+b.maxX)/2,cy=(b.minY+b.maxY)/2;return{w,h,margin,b,factor,cx,cy,style:$('plotStyle').value,title:$('titleBlock').value,paperColor:cadPaperColor()}}
 // Independent print preflight: same printable limits for Layout, SVG, and PDF.
 function cadPdfWinAnsiCode(ch){
@@ -11033,9 +11046,10 @@ function cadEditTitleFields(){
 /* Marco normalizado de la lámina (DIN/ISO 5457 o IRAM 4504): marco de 0,7 mm con borde izquierdo de archivo
  * (20 mm ISO, 25 mm IRAM) y 10 mm en los demás; marcas de centrado; en ISO, grilla de coordenadas cada 50 mm
  * desde los ejes de simetría (letras en los lados verticales, números en los horizontales; en A4 sólo arriba y a la derecha). */
-function cadFrameMargins(frame){return frame==='iram'?{l:25,r:10,t:10,b:10}:frame==='iso'?{l:20,r:10,t:10,b:10}:null}
+function cadFrameMargins(frame){return frame==='iram'?{l:25,r:10,t:10,b:10}:frame==='iso'?{l:20,r:10,t:10,b:10}:frame==='ansi'?{l:12.7,r:12.7,t:12.7,b:12.7}:frame==='arch'?{l:38.1,r:12.7,t:12.7,b:12.7}:null}
 function cadSheetFrameParts(o){
  const M=cadFrameMargins(o.frame);if(!M)return null;
+ if(o.frame==='ansi'||o.frame==='arch'){const R=window.BlacklineSheets?.frameOnly(o.frame,o.w,o.h,[M.l,M.t,M.r,M.b],o.sheetName);if(R)return {...R,clip:{x:M.l,y:M.t,w:o.w-M.l-M.r,h:o.h-M.t-M.b}}}
  const W=o.w,H=o.h,fx=M.l,fy=M.t,fw=W-M.l-M.r,fh=H-M.t-M.b,rects=[{x:fx,y:fy,w:fw,h:fh,width:.7}],lines=[],texts=[];
  const cx=W/2,cy=H/2;
  // Marcas de centrado: desde 5 mm del borde de la hoja hasta 5 mm dentro del marco.
@@ -11114,7 +11128,7 @@ function applyLayoutState(v){
  option('layoutPaper',v.paper);option('layoutOrientation',v.orientation);option('layoutScale',v.scale);option('layoutStyle',v.style);
  if(Number.isFinite(Number(v.margin)))$('layoutMargin').value=Math.max(0,Math.min(100,Number(v.margin)));
  if(typeof v.title==='boolean')$('layoutTitleBlock').checked=v.title;
- if($('layoutFrame'))$('layoutFrame').value=['iso','iram','none'].includes(v.frame)?v.frame:'iso';
+ if($('layoutFrame'))$('layoutFrame').value=['iso','iram','ansi','arch','none'].includes(v.frame)?v.frame:'iso';
  if(['arq','simple','municipal'].includes(v.titleType))$('layoutTitleType').value=v.titleType;
  cadTitleFields=v.titleFields&&typeof v.titleFields==='object'?Object.fromEntries(Object.entries(v.titleFields).filter(([k,x])=>typeof x==='string').map(([k,x])=>[k,x.slice(0,80)])):{};
  if(/^#[0-9a-f]{6}$/i.test(v.paperColor||''))$('layoutPaperColor').value=v.paperColor;
@@ -14675,12 +14689,35 @@ function cadSheetFrom3D(p){
  updateAll();
  let i=cadLayouts.findIndex(l=>l.state?.sheet3d===tag||l.sheet3d===tag);if(i<0){cadAddLayout();i=cadLayoutIdx}else if(i!==cadLayoutIdx)cadSwitchLayout(i);else switchCadSpace('layout');
  for(const [id,v] of [['layoutPaper',p.paper],['layoutOrientation','landscape'],['layoutScale','fit']]){const n=$(id);if([...n.options].some(o=>o.value===v))n.value=v}
+ {const f=/^ARCH/.test(p.paper)?'arch':/^(?:ANSI|LETTER)/.test(p.paper)?'ansi':'';if(f)$('layoutFrame').value=f;else if(['ansi','arch'].includes($('layoutFrame').value))$('layoutFrame').value='iso'}
  $('layoutTitleBlock').checked=true;cadTitleFields={...cadTitleFields,plano:String(p.title||'').slice(0,80),lamina:cadTitleFields.lamina||String(p.number||'')};
  cadLayoutViewports=views;cadLayouts[i].name=String(p.name||'Section').slice(0,30);cadLayouts[i].sheet3d=tag;cadLayouts[i].state=collectLayoutState();cadLayouts[i].state.sheet3d=tag;
  cadLayoutsPersist();renderLayoutTabs();renderLayoutWorkspace();return {count,layout:cadLayouts[i].name};
 }
+/** Lámina nueva en el espacio papel, desde el diálogo de láminas: papel, marco, orientación, escala y datos del rótulo. */
+function cadNewSheetLayout(p){
+ switchCadSpace('layout');cadAddLayout();const i=cadLayoutIdx,set=(id,v)=>{const n=$(id);if(n&&[...n.options].some(o=>o.value===String(v)))n.value=String(v)};
+ set('layoutPaper',p.paper);set('layoutOrientation',p.portrait?'portrait':'landscape');set('layoutFrame',p.frame);set('layoutScale',p.scale||'fit');$('layoutTitleBlock').checked=p.title!=='none';
+ const F=p.fields||{},T={obra:F.project,plano:F.title,lamina:F.number,ubicacion:F.location,escala:F.scale,fecha:F.date,profesional:F.author,comitente:F.client};
+ cadTitleFields={...cadTitleFields,...Object.fromEntries(Object.entries(T).filter(([,v])=>v).map(([k,v])=>[k,String(v).slice(0,80)]))};
+ if(F.title)cadLayouts[i].name=String(F.number||F.title).slice(0,30);cadLayouts[i].state=collectLayoutState();cadLayoutsPersist();renderLayoutTabs();renderLayoutWorkspace();return cadLayouts[i].name;
+}
+window.cadNewSheetLayout=cadNewSheetLayout;
+/** Qué hoja tiene el layout abierto, con el nombre de su norma. */
+window.cadLayoutSheetNow=()=>{const p=$('layoutPaper').value,f=$('layoutFrame').value;return /^ARCH/.test(p)?{family:'arch',name:p.replace(/^ARCH ?/,'')}:p==='LETTER'?{family:'ansi',name:'A'}:/^ANSI/.test(p)?{family:'ansi',name:p.slice(4)}:/^A\d$/.test(p)?{family:f==='iram'?'iram':'iso',name:p}:{}};
+/** Cambia la hoja del layout abierto. Las vistas se quedan juntas y centradas; si no entran, pasan todas a la escala usual siguiente. */
+window.cadSwapLayoutSheet=function(p){
+ const set=(id,v)=>{const n=$(id);if(n&&[...n.options].some(o=>o.value===String(v)))n.value=String(v)};set('layoutPaper',p.paper);set('layoutFrame',p.frame);if($('layoutCustomBox'))$('layoutCustomBox').hidden=true;let scale='';
+ const V=cadLayoutViewports;if(V.length){
+  const d=paperSizes[p.paper],land=$('layoutOrientation').value==='landscape',W=land?Math.max(...d):Math.min(...d),H=land?Math.min(...d):Math.max(...d),M=cadFrameMargins(p.frame)||{l:10,r:10,t:10,b:10},x0=Math.min(...V.map(v=>v.x)),y0=Math.min(...V.map(v=>v.y)),x1=Math.max(...V.map(v=>v.x+v.w)),y1=Math.max(...V.map(v=>v.y+v.h)),iw=W-M.l-M.r-8,ih=H-M.t-M.b-8;
+  const nums=V.map(v=>Number(v.scale)).filter(n=>n>0),from=nums.length?Math.min(...nums):0,us=p.frame==='ansi'||p.frame==='arch',L=(us?[12,24,48,96,120,192,240,384,600,1200]:[5,10,20,25,50,75,100,125,150,200,250,500,1000,2000,5000]),TW=$('layoutTitleBlock').checked?Math.max(120,Math.min(190,W*.42)):0,TH=TW*.3;
+  const ok=r=>{const w=(x1-x0)*r,h=(y1-y0)*r;if(w>iw||h>ih)return null;const cx=M.l+4+(iw-w)/2,cy=M.t+4+(ih-h)/2,hit=(ox,oy)=>TW&&V.some(v=>ox+(v.x+v.w-x0)*r>W-M.r-TW&&oy+(v.y+v.h-y0)*r>H-M.b-TH);for(const [a,b] of [[cx,cy],[cx,M.t+4],[M.l+4,cy],[M.l+4,M.t+4]])if(!hit(a,b))return [a,b];return null};
+  let r=1,at=null;if(from){const known=L.includes(from)?L:[from,...L].sort((a,b)=>a-b);const k=known.find(k=>ok(from/k));r=from/(k||known.at(-1));at=ok(r);if(nums.every(n=>n===from))scale='1:'+Math.round(from/r)}else for(r=1;r>.05&&!(at=ok(r));)r*=.92;
+  at=at||[M.l+4,M.t+4];cadLayoutViewports=V.map(v=>({...v,x:at[0]+(v.x-x0)*r,y:at[1]+(v.y-y0)*r,w:v.w*r,h:v.h*r,...(Number(v.scale)>0?{scale:String(+(Number(v.scale)/r).toFixed(3))}:{})}))}
+ cadLayouts[cadLayoutIdx].state={...collectLayoutState(),...(cadLayouts[cadLayoutIdx].sheet3d?{sheet3d:cadLayouts[cadLayoutIdx].sheet3d}:{})};cadLayoutsPersist();renderLayoutWorkspace();try{window.dispatchEvent(new Event('cad2d-sheet-swapped'))}catch(e){}return {scale};
+};
 /** Hoja disponible en mm para un papel apaisado, con el marco y el rótulo de la persona. */
-function cadSheetRoom(paper){const d=paperSizes[paper].slice().sort((a,b)=>b-a),M=cadFrameMargins($('layoutFrame')?.value||'iso')||{l:10,r:10,t:10,b:10},TW=Math.max(120,Math.min(190,d[0]*.42));return {w:d[0],h:d[1],l:M.l+6,r:M.r+6,t:M.t+6,b:M.b+6,TW,TH:TW*.30}}
+function cadSheetRoom(paper){const d=paperSizes[paper].slice().sort((a,b)=>b-a),M=cadFrameMargins(/^ARCH/.test(paper)?'arch':/^(?:ANSI|LETTER)/.test(paper)?'ansi':$('layoutFrame')?.value||'iso')||{l:10,r:10,t:10,b:10},TW=Math.max(120,Math.min(190,d[0]*.42));return {w:d[0],h:d[1],l:M.l+6,r:M.r+6,t:M.t+6,b:M.b+6,TW,TH:TW*.30}}
 window.BlacklineCAD3DBridge=Object.freeze({
  sheet:p=>cadSheetFrom3D(p),sheetRoom:cadSheetRoom,sheets:()=>[...new Set(state.entities.map(e=>e.sheet3d).filter(Boolean))],
  normalizeCommand:value=>cad2dNormalizeCommand(value),
@@ -14777,7 +14814,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="assets/cad2d-quality-curation-20261123.js?v=20261123-curated1"></script>
 <script src="assets/cad2d-cc0-curated-web-20261123.js?v=20261123-v1"></script>
 <script src="assets/cad-arq-docs.js?v=20261202-details-49"></script>
-<script src="cad-arq-pro.js?v=20261224-axo1"></script>
+<script src="cad-arq-pro.js?v=20261224-sheets"></script>
 <script src="cad-dxf-proxy-2d.js?v=20261203-aec-v2"></script>
 <script src="cad-dxf-parser.js?v=20261224-2"></script>
 <script src="cad-model-compare.js?v=20261203-compare-v4"></script>
@@ -14797,7 +14834,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261224-tex1','cad3d-vistas.js?v=20261224-4','cad3d-lamina.js?v=20261224-1','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-7'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261224-tex1','cad3d-vistas.js?v=20261224-paper','cad3d-lamina.js?v=20261224-paper','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-7'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
@@ -14844,5 +14881,8 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <link rel="stylesheet" href="cad-skins.css?v=20261223-skins5">
 <script src="cad-skins.js?v=20261223-skins5"></script>
 <script src="cad-room-outline.js?v=1"></script>
-<script src="cad-arq-guide.js?v=20261224-tex"></script>
+<script src="cad-sheets.js?v=1"></script>
+<script src="cad-laminas.js?v=1"></script>
+<script src="cad-hatch-panel.js?v=1"></script>
+<script src="cad-arq-guide.js?v=20261224-sheets"></script>
 </body></html>

@@ -1,6 +1,6 @@
 /* Manual de Blackline Axo: se arma desde el mismo código del modelador, así no queda atrás.
    Uso: node scripts/axo-manual.mjs   →  axo/guide.html (EN) y axo/guia.html (ES) */
-import {ASKGUIDE,BLOCKSGUIDE,HOUSEGUIDE,LAYERSGUIDE,OPENINGSGUIDE,EXCHANGEGUIDE} from './axo-layers.mjs';
+import {ASKGUIDE,BLOCKSGUIDE,HOUSEGUIDE,SHEETGUIDE,LAYERSGUIDE,OPENINGSGUIDE,EXCHANGEGUIDE} from './axo-layers.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {PIECES,GROUPS} from '../axo/pieces.mjs';
@@ -36,6 +36,7 @@ export function page(l){
  <p>${t(`Any piece also works by name with its measurements in order: ${c('wall 5 2.8 0.2')}, ${c('box 4 3 2')}, ${c('stair')}. While drawing, two numbers place a point (${c('3 2')}).`,`Cualquier pieza también funciona por su nombre, con las medidas en orden: ${c('muro 5 2,8 0,2')}, ${c('caja 4 3 2')}, ${c('escalera')}. Mientras dibujás, dos números ubican un punto (${c('3 2')}).`)}</p>${es?OPENINGSGUIDE.es:OPENINGSGUIDE.en}`],
  ['blocks',...(es?BLOCKSGUIDE.es:BLOCKSGUIDE.en)],
  ['house',...(es?HOUSEGUIDE.es:HOUSEGUIDE.en)],
+ ['sheets',...(es?SHEETGUIDE.es:SHEETGUIDE.en)],
  ['status',t('Status bar and work planes','Botonera y planos de trabajo'),`<p>${t('The bar under the box shows the X, Y and Z of the pointer and the drawing aids.','La botonera debajo del cuadro muestra X, Y y Z del puntero y las ayudas de dibujo.')}</p>${table([t('Button','Botón'),t('Key','Tecla'),t('What it does','Qué hace')],[
   [t('Ortho','Orto'),k('F8'),t('Right angles only. Hold Shift to reverse it.','Sólo ángulos rectos. Con Mayúsculas se invierte.')],
   [t('Magnets','Imanes'),k('F3'),t('Snaps to corners, midpoints and centres. The red square marks a corner; the red circle, a midpoint.','Atrae a esquinas, medios y centros. El cuadrado rojo marca una esquina; el círculo rojo, un punto medio.')],

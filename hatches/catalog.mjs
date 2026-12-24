@@ -2,6 +2,8 @@
    kind 'real': millimetres on site (a 240 mm brick is 240 mm). kind 'symbol': millimetres on paper; the drawing scale is applied when inserted. */
 import {weave} from './weave.mjs';
 export const CATS=[
+ ['ansi','ANSI section lining','Norma ANSI','ANSI31 to ANSI38 and the material linings of ASME Y14.2, in paper millimetres','ANSI31 a ANSI38 y los rayados de materiales de ASME Y14.2, en milímetros de papel'],
+ ['iso','ISO and DIN','Norma ISO y DIN','DIN 1356 building materials and ISO 128 line hatches, in paper millimetres','Materiales de obra según DIN 1356 y rayados de línea ISO 128, en milímetros de papel'],
  ['brick','Brickwork','Ladrillo','Bonds in real sizes, with drawn joints','Aparejos en medidas reales, con junta dibujada'],
  ['block','Blocks and panels','Bloques y placas','Concrete, aerated, hollow and glass blocks','Bloques de hormigón, celulares, huecos y de vidrio'],
  ['tile','Floor and wall tiles','Pisos y revestimientos','Square, rectangular, hexagonal and mixed layouts','Colocaciones cuadradas, rectangulares, hexagonales y mixtas'],
@@ -24,7 +26,7 @@ export const byId=id=>all().find(p=>p.id===id)||null;
 function make(){
 const out=[],ids=new Set(),seen=new Set(),names=new Set();
 const add=(cat,slug,en,es,tile,o={})=>{const id='hx-'+cat+'-'+slug;if(ids.has(id))throw Error('repeated '+id);ids.add(id);const lines=weave(tile),mark=lines.map(l=>[l.a,l.x,l.y,l.dx,l.dy,...l.d].map(v=>v.toFixed(3)).join()).sort().join('|');
- if(!o.fill){if(seen.has(mark))return;/* the same drawing under another name adds nothing */seen.add(mark)}const span=Math.max(Math.hypot(...tile.A),Math.hypot(...tile.B));
+ if(!o.fill&&!o.norm){if(seen.has(mark))return;/* the same drawing under another name adds nothing */seen.add(mark)}const span=Math.max(Math.hypot(...tile.A),Math.hypot(...tile.B));
  out.push({id,cat,en,es,kind:o.kind||'real',view:o.view||span*2.4,lines,tags:o.tags||'',...(o.fill?{fill:o.fill,ink:o.ink}:{}),pat:('BL_'+(names.has(slug)?cat+'_':'')+slug.replace(/-/g,'_')).toUpperCase().slice(0,31)});names.add(slug)};
 const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
 /* —— shapes —— */
@@ -275,6 +277,45 @@ tint('grass','grass-lawn','Lawn','Césped',strew(76,12,[['blade',40,.5,1]]));tin
 tint('soil','soil-loose','Loose soil','Tierra suelta',strew(79,14,[['dot',50,.1,.3],['stone',7,.5,1.1]]));tint('gravel','gravel-loose','Gravel','Grava',strew(80,14,[['stone',36,.8,1.8]]));
 tint('wood','wood-boards-120','Boards 120 × 1200','Tablas 120 × 1200',planks(120,1200,121),{kind:'real',view:1500});tint('wood','wood-herringbone-600','Herringbone parquet 600 × 120','Parquet en espiga 600 × 120',{...herring(5,120),rot:45},{kind:'real',view:1900});
 tint('brick','brick-running-240','Running bond brick 240 × 71','Ladrillo a soga 240 × 71',wall(BONDS.stretcher[2](250),81,10),{kind:'real',view:1050});tint('stone','stone-crazy-1200','Crazy paving, about 300 mm','Laja irregular, de unos 300 mm',rubble(1200,81,16,1,.014,0),{kind:'real',view:1700});tint('stone','stone-slab-600','Paving slab 600 × 400','Loseta 600 × 400',{A:[610,0],B:[305,410],s:box(5,5,600,400)},{kind:'real',view:2200});
+/* —— norms: section lining of ASME Y14.2 / ANSI, and DIN 1356 and ISO 128. Paper millimetres; drawn here from the rules of each norm. —— */
+{const row=(y,x,...d)=>{const s=[];for(let i=0;i<d.length;i+=2){s.push([x,y,x+d[i],y]);x+=d[i]+(d[i+1]||0)}return s},lay=(cat,slug,en,es,W,H,s,tags='',rot=45,view)=>add(cat,slug,en,es,{A:[W,0],B:[0,H],s,rot,...(s.some(q=>Math.abs(q[0]-q[2])>1e-9&&Math.abs(q[1]-q[3])>1e-9)?{N:120}:{})},{kind:'symbol',norm:1,view:view||Math.max(24,Math.min(60,H*7)),tags:tags+' '+(cat==='ansi'?'ansi asme y14 norma standard':'iso din norma standard 1356 128')});
+ const t=3.175,full=W=>y=>[0,y,W,y];
+ lay('ansi','31','ANSI31: iron, brick and general use','ANSI31: hierro, ladrillo y uso general',10,t,[full(10)(0)],'cast iron');
+ lay('ansi','32','ANSI32: steel','ANSI32: acero',10,t*2.4,[full(10)(0),full(10)(t*.8)],'acero');
+ lay('ansi','33','ANSI33: bronze, brass and copper','ANSI33: bronce, latón y cobre',t*2,t*2,[full(t*2)(0),...row(t,0,t*1.35,t*.65)],'bronce cobre laton');
+ lay('ansi','34','ANSI34: plastic and rubber','ANSI34: plástico y goma',10,t*4.6,[0,.9,1.8,2.7].map(k=>full(10)(k*t)),'plastico caucho rubber');
+ lay('ansi','35','ANSI35: fire brick and refractory','ANSI35: ladrillo refractario',12.7,t*2,[full(12.7)(0),...row(t,0,7.9,1.6,1.6,1.6)],'refractario');
+ lay('ansi','36','ANSI36: marble, slate and glass','ANSI36: mármol, pizarra y vidrio',12.7,t*2,[...row(0,0,7.9,1.6,.4,1.2,.4,1.2),[3.2,t,11.1,t],[0,t,.4,t],[1.6,t,2,t]],'marmol vidrio');
+ lay('ansi','37','ANSI37: lead, zinc and insulation','ANSI37: plomo, cinc y aislación',t,t,[[0,0,t,0],[0,0,0,t]],'zinc magnesio lead');
+ lay('ansi','38','ANSI38: aluminium','ANSI38: aluminio',t*3,t*4,[0,1,2,3].flatMap(i=>[full(t*3)(i*t)]).concat([[t*.5,0,t*.5,t*2.4],[t*2,t*2,t*2,t*4],[t*2,0,t*2,t*.4]]),'aluminio');
+ lay('ansi','titanium','Titanium','Titanio',t*2,t*2,[full(t*2)(0),[0,0,t*.7,t*.7],[t,t,t*1.7,t*1.7],full(t*2)(t)],'titanio');
+ lay('ansi','thermal','Thermal insulation','Aislación térmica',t*2,t*2,[[0,0,t,t],[t,t,t*2,0],[0,t*.5,t,t*1.5],[t,t*1.5,t*2,t*.5]],'aislacion termica',0);
+ lay('ansi','electric','Electric windings and magnets','Bobinados eléctricos',t*2,t*2,[[0,0,t*2,0],[0,0,0,t*2],[t*.6,t*.6,t*1.4,t*.6],[t*.6,t*1.4,t*1.4,t*1.4],[t*.6,t*.6,t*.6,t*1.4],[t*1.4,t*.6,t*1.4,t*1.4]],'electrico coil',0);
+ lay('ansi','concrete','Concrete','Hormigón',30,30,[...Array.from({length:7},(_,i)=>{const x=(i*47)%27+1.5,y=(i*71)%26+1.5,q=1.1+(i%3)*.5;return [[x,y,x+q,y+.3],[x+q,y+.3,x+q*.45,y+q],[x+q*.45,y+q,x,y]]}).flat(),...Array.from({length:40},(_,i)=>{const x=(i*.75488%1)*29,y=(i*.56984%1)*29;return [x,y,x+.3,y+.12]})],'hormigon',0,50);
+ lay('ansi','wood-across','Wood across the grain','Madera, corte transversal',16,16,[2,4,6,8].flatMap(r=>arc(0,0,r*1.35,8,82,6)).concat([[1,1,11,11]]),'madera',0,46);
+ lay('ansi','wood-along','Wood along the grain','Madera, corte longitudinal',22,8,[[0,0,22,0],[0,2.2,9,2.2],[9,2.2,14,3.2],[14,3.2,22,2.2],[0,4.6,6,4.6],[6,4.6,13,5.8],[13,5.8,22,4.6]],'madera',0,44);
+ lay('ansi','earth','Earth','Tierra',18,18,[...[0,2,4].flatMap(i=>[[0,i,6,i],[9+i,9,9+i,15]]),[8,1,8.4,1],[12,3,12.4,3],[3,12,3.4,12],[5,16,5.4,16]],'tierra suelo',45,54);
+ lay('ansi','rock','Rock','Roca',16,12,[[0,0,5,0],[0,1.6,4,1.6],[0,3.2,3,3.2],[8,6,13,6],[8,7.6,12,7.6],[8,9.2,11,9.2],[5,0,9,3],[13,6,16,9]],'roca',0,48);
+ lay('ansi','sand','Sand','Arena',10,10,Array.from({length:24},(_,i)=>{const x=(i*.75488%1)*9.6,y=(i*.56984%1)*9.8;return [x,y,x+.25,y]}),'arena',0,34);
+ lay('ansi','liquid','Water and liquids','Agua y líquidos',14,6,[[0,0,14,0],[2,1.8,12,1.8],[4,3.4,10,3.4]],'agua liquido water',0,40);
+ const m=3;
+ lay('iso','general','ISO 128, general section lining','ISO 128, rayado general de corte',10,m,[full(10)(0)],'general');
+ lay('iso','din-masonry','DIN 1356, masonry','DIN 1356, mampostería',10,m*1.2,[full(10)(0)],'mamposteria mauerwerk');
+ lay('iso','din-concrete','DIN 1356, plain concrete','DIN 1356, hormigón simple',9,m,row(0,0,6,3),'hormigon beton');
+ lay('iso','din-reinforced','DIN 1356, reinforced concrete','DIN 1356, hormigón armado',9,m*1.6,[full(9)(0),...row(m*.8,0,6,3)],'hormigon armado stahlbeton');
+ lay('iso','din-precast','DIN 1356, precast concrete','DIN 1356, hormigón premoldeado',m,m,[[0,0,m,0],[0,0,0,m]],'premoldeado fertigteil');
+ lay('iso','din-mortar','DIN 1356, mortar and plaster','DIN 1356, mortero y revoque',5,5,[[1,1,1.3,1],[3.5,3.5,3.8,3.5]],'mortero revoque putz',0,24);
+ lay('iso','din-insulation','DIN 1356, insulation','DIN 1356, aislación',8,8,[...arc(2,0,2,0,180,8),...arc(6,8,2,180,360,8),[0,0,0,8],[4,0,4,8]],'aislacion daemmung',0,40);
+ lay('iso','din-sealing','DIN 1356, waterproofing','DIN 1356, impermeabilización',8,2.4,[0,.25,.5,.75,1,1.25].map(y=>[0,y,4,y]).concat([[0,0,8,0],[0,1.25,8,1.25]]),'impermeable abdichtung',0,24);
+ lay('iso','din-timber-end','DIN 1356, timber, end grain','DIN 1356, madera a testa',14,14,[3,5.5,8,10.5].flatMap(r=>arc(0,0,r,5,85,6)),'madera holz',0,42);
+ lay('iso','din-timber','DIN 1356, timber, along the grain','DIN 1356, madera al hilo',20,6,[[0,0,20,0],[0,2,8,2],[8,2,12,2.7],[12,2.7,20,2],[0,4,20,4]],'madera holz',0,40);
+ lay('iso','din-metal','DIN 1356, metal','DIN 1356, metal',10,1.1,[full(10)(0)],'metal acero stahl',45,18);
+ lay('iso','din-natural-soil','DIN 1356, natural ground','DIN 1356, terreno natural',16,8,[[0,0,6,0],[1,0,-.8,1.8],[3,0,1.2,1.8],[5,0,3.2,1.8],[8,4,14,4],[9,4,7.2,5.8],[11,4,9.2,5.8],[13,4,11.2,5.8]],'suelo boden',0,46);
+ lay('iso','din-fill','DIN 1356, filled ground','DIN 1356, relleno',12,12,[[1,1,4,4],[4,1,1,4],[7,7,10,10],[10,7,7,10]],'relleno',0,44);
+ lay('iso','din-gravel','DIN 1356, gravel','DIN 1356, grava',12,12,[...ring(2.5,3,1.4,8),...ring(8,2,1,8),...ring(6,7.6,1.7,8),...ring(10.6,8,.8,8),...ring(1.8,9.4,1,8)],'grava kies',0,38);
+ lay('iso','din-sand','DIN 1356, sand','DIN 1356, arena',9,9,Array.from({length:16},(_,i)=>{const x=(i*.75488%1)*8.6,y=(i*.56984%1)*8.8;return [x,y,x+.25,y]}),'arena sand',0,30);
+ lay('iso','din-glass','Glass','Vidrio',16,16,[[2,2,7,7],[4,2,9,7],[10,10,15,15]],'vidrio glas',0,50);
+ for(const [n,en,es,d] of [['02','dashed','trazos',[12,3]],['03','dashed spaced','trazos separados',[12,18]],['04','long dashed dotted','trazo largo y punto',[24,3,.5,3]],['05','long dashed double-dotted','trazo largo y dos puntos',[24,3,.5,3,.5,3]],['06','long dashed triple-dotted','trazo largo y tres puntos',[24,3,.5,3,.5,3,.5,3]],['07','dotted','puntos',[.5,3]],['08','long dashed short dashed','trazo largo y corto',[24,3,6,3]],['09','long dashed double-short-dashed','trazo largo y dos cortos',[24,3,6,3,6,3]],['10','dashed dotted','trazo y punto',[12,3,.5,3]],['11','double-dashed dotted','dos trazos y punto',[12,3,12,3,.5,3]],['12','dashed double-dotted','trazo y dos puntos',[12,3,.5,3,.5,3]],['13','double-dashed double-dotted','dos trazos y dos puntos',[12,3,12,3,.5,3,.5,3]],['14','dashed triple-dotted','trazo y tres puntos',[12,3,.5,3,.5,3,.5,3]],['15','double-dashed triple-dotted','dos trazos y tres puntos',[12,3,12,3,.5,3,.5,3,.5,3]]])lay('iso','line-'+n,'ISO '+n+', '+en,'ISO '+n+', '+es,d.reduce((a,b)=>a+b)*.4,2,row(0,0,...d.map(v=>v*.4)),'iso'+n+' w100',0,26)}
 /* —— drafting patterns, paper millimetres —— */
 const ANG=[[0,'horizontal','horizontales'],[90,'vertical','verticales'],[45,'45°','a 45°'],[135,'135°','a 135°'],[30,'30°','a 30°'],[60,'60°','a 60°']],P={kind:'symbol',tags:'line linea trama drafting'};
 for(const d of [1,1.5,2,3,5])for(const [a,en,es] of ANG)add('draft','lines-'+a+'-'+num(d),'Lines '+en+', '+mm(d)+' mm','Líneas '+es+', '+mm(d)+' mm',{...sq(d),s:[[0,0,d,0]],rot:a},{...P,view:d*9+6});

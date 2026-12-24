@@ -636,6 +636,7 @@ function variantPreview(item,size){
  return {html:svgFor(item,size.w,size.d,{height:96}),nominal:false};
 }
 function variantMenu(ref,x,y,all=false,preparedContext=null){
+ if(window.BlacklineLaminas?.isSheet(ref))return;
  closeVariantMenu(false);
  const ctx=preparedContext||variantContext(ref,all),a=ctx?.a,item=ctx?.item;if(!item||CORE.layerFor(ref).locked)return;
  const menu=document.createElement('div');menu.id='arqVariantMenu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label',variantLang('Cambiar bloque','Replace block'));variantActive=ref.id;
@@ -1987,6 +1988,7 @@ function openArchitectureBar(focus=true){
    if(run.disabled)return;stopDictation();const raw=input.value.trim().replace(/\s+/g,' ');if(!raw){input.focus();return}
    if(S().tool!=='select'||S().stage.length){CORE.toast('Terminá el comando CAD actual o presioná Esc / Finish current CAD command first');return}
    const autoDim=window.CAD2D_AUTO_DIM?.mode(raw);if(autoDim){EXT.cancelArchitectureCommand();window.CAD2D_AUTO_DIM.run(autoDim);return;}
+   if(window.BlacklineLaminas?.parse(raw)&&!/\b(?:ba[ñn]os?|cocinas?|detalles?|egip\w*|bathrooms?|kitchens?|details?)\b/i.test(raw)){EXT.cancelArchitectureCommand();window.BlacklineLaminas.open(raw);return;}
    const route=arqRouteOf(raw);
    if(route.kind==='calco'){EXT.cancelArchitectureCommand();if(window.CAD2D_CALCO)await window.CAD2D_CALCO();else CORE.toast('CALCO no disponible; actualizá la página.');return;}
    if(route.kind==='furnish'){EXT.cancelArchitectureCommand();arqFurnish(raw);return;}

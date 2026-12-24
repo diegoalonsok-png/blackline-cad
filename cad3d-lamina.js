@@ -63,8 +63,8 @@ function materials(solids,mm,bars){const m=[],TR={concrete:['concrete',1.5],maso
   const c=Math.min(.035,T*.2),rr=Math.min(T*.13,Math.max(.006,mm(.32))),P=(u,v)=>flat?[x0+u,y0+v]:[x0+v,y0+u],step=Math.max(.2,mm(2.2)),n=Math.max(2,Math.floor((len-2*c)/step)+1);steel=true;
   for(const [v,s] of [[c,1],[T-c,-1]]){m.push({t:'poly',on:'steel',solid:1,p:[P(c,v+s*T*.45),P(c,v),P(len-c,v),P(len-c,v+s*T*.45)]});for(let i=0;i<n&&n<400;i++){const u=c+rr*1.6+(len-2*c-rr*3.2)*i/(n-1),q=P(u,v+s*rr*1.5);m.push({t:'fill',on:'steel',p:Array.from({length:8},(_,j)=>[q[0]+rr*Math.cos(j*Math.PI/4),q[1]+rr*Math.sin(j*Math.PI/4)])})}}}
  return {m,steel}}
-const PAPERS=['A3','A2','A1','A0'],SCALES=[50,75,100,125,150,200,250,500];
-async function sheet(){
+const DEFAULT=['A3','A2','A1','A0'],SCALES=[50,75,100,125,150,200,250,500,1000];
+async function sheet(fixed){const PAPERS=fixed?[fixed]:DEFAULT;
  const C=global.BlacklineCAD3DCore,B=global.BlacklineCAD3DBridge,M=await rooms(),s0=C.section;if(!B?.sheet)return C.text(L('Recargá la página para usar la lámina','Reload the page to use the sheet'));
  const s={axis:s0.axis==='z'?'y':s0.axis,offset:s0.axis==='z'?null:s0.offset,reverse:s0.axis==='z'?false:!!s0.reverse},b=hull(C);if(!b)return C.text(L('La lámina necesita muros en el modelo','The sheet needs walls in the model'));if(s.offset===null)s.offset=(b.y0+b.y1)/2+.01;
  C.text(L('Armando la lámina…','Building the sheet…'));await new Promise(r=>setTimeout(r,30));
@@ -74,7 +74,7 @@ async function sheet(){
  let best=null;const secM=[34,52,14,24],planM=[30,26,24,24];// márgenes en mm: izquierda, derecha, arriba, abajo
  for(const sc of SCALES){for(const paper of PAPERS){const A=B.sheetRoom(paper),k=1000/sc,iw=A.w-A.l-A.r,ih=A.h-A.t-A.b,sw=(h1-h0)*k+secM[0]+secM[1],sh=(zTop+1)*k+secM[2]+secM[3],pw=W*k+planM[0]+planM[1],ph=D*k+planM[2]+planM[3];
    for(let cols=floors.length;cols>=1;cols--){const rows=Math.ceil(floors.length/cols),gw=Math.max(sw,cols*pw),gh=sh+rows*ph;const clash=gw>iw-A.TW-4&&gh>ih-A.TH-4;if(gw<=iw&&gh<=ih&&!clash){const cost=PAPERS.indexOf(paper)*1.1+SCALES.indexOf(sc);if(!best||cost<best.cost)best={cost,paper,A,sc,k,cols,sw,sh,pw,ph,iw,ih}}}}}
- if(!best){const paper='A0',A=B.sheetRoom(paper);best={paper,A,sc:1000,k:1,cols:floors.length,sw:200,sh:90,pw:200,ph:200,iw:A.w-A.l-A.r,ih:A.h-A.t-A.b}}
+ if(!best){const paper=PAPERS.at(-1),A=B.sheetRoom(paper);best={paper,A,sc:1000,k:1,cols:floors.length,sw:200,sh:90,pw:200,ph:200,iw:A.w-A.l-A.r,ih:A.h-A.t-A.b}}
  const {A,sc,k}=best,mm=v=>v/k,t=mm(2.5),groups=[],num={x:0};
  const line=(on,a,b2,o)=>({t:'line',on,a,b:b2,...o}),txt=(on,p,v,h,o)=>({t:'text',on,p,s:v,h,...o}),dim=(a,b2,p,v)=>({t:'dim',a,b:b2,p,v,on:'dim'});
  const bubble=(m,c,label,on='grid')=>{m.push({t:'circle',on,c,r:mm(4)},txt(on,[c[0],c[1]-mm(1.25)],label,mm(2.5),{al:'c',b:1}))};

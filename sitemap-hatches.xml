@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://blackline-cad.org/hatches/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://blackline-cad.org/hatches/category/ansi</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://blackline-cad.org/hatches/category/iso</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://blackline-cad.org/hatches/category/brick</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://blackline-cad.org/hatches/category/block</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://blackline-cad.org/hatches/category/tile</loc><lastmod>2026-12-24</lastmod></url>
@@ -15,6 +17,8 @@
 <url><loc>https://blackline-cad.org/hatches/category/ceiling</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://blackline-cad.org/hatches/category/color</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://blackline-cad.org/hatches/category/draft</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://blackline-cad.org/hatches/categoria/ansi</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://blackline-cad.org/hatches/categoria/iso</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://blackline-cad.org/hatches/categoria/brick</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://blackline-cad.org/hatches/categoria/block</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://blackline-cad.org/hatches/categoria/tile</loc><lastmod>2026-12-24</lastmod></url>
