@@ -2118,6 +2118,28 @@ function arqRouteOf(raw){
 }
 window.CAD2D_ARQ_ROUTE=raw=>{const r=arqRouteOf(raw);return {kind:r.kind,area:r.area||null,length:r.length||null,category:r.category||null,object:r.object||null,docs:r.docs?String(r.docs.kind||r.docs.type||r.docs):null}};
 window.CAD2D_ARQ_SOLVE_PREVIEW=async raw=>{const plan=await solveArchitecture(String(raw||''));return {walls:plan.walls?.length||0,openings:plan.openings?.length||0,blocks:plan.blocks?.length||0,rooms:plan.rooms?.length||0,assumptions:plan.assumptions||[],warning:plan.warning||'',areaFits:plan.areaFits||[],variantDiversity:plan.variantDiversity||[],variantSummary:arqVariantSummary(plan)}};
+/* Puente para Axo: el mismo motor de ARQASSIST, sin interfaz. Axo abre el CAD en un marco oculto (?arqBridge=1),
+   pide propuestas o plantas guardadas y se lleva la elegida como DXF. No toca el dibujo ni la copia local de la persona. */
+if(new URLSearchParams(location.search).has('arqBridge')&&window.parent!==window){
+ let kept=[];
+ const bridgeCard=(plan,i)=>{let svg='';try{svg=arqPlanThumbnail(plan)}catch(e){}return {i,svg,area:plan.areaFit?.estimatedCoveredArea||null,beds:(plan.rooms||[]).filter(r=>r.kind==='bedroom').length,baths:(plan.rooms||[]).filter(r=>r.kind==='bathroom').length}};
+ const bridgeDXF=plan=>{const st=S();st.entities=[];st.selected=[];applyArchitecture(plan,P(0,0));const text=CORE.dxf.build(st.entities.slice(),'plano',st.layers);st.entities=[];st.selected=[];CORE.updateAll();return text};
+ const bridgeModels=async(raw,avoid)=>{
+  const plans=[],seen=new Set(avoid.map(arqPlanSignature));let last=null;
+  for(let i=0;i<12&&plans.length<3;i++){let p;try{p=await solveArchitecture(raw)}catch(e){last=e;if(!plans.length&&i>=2)break;continue}
+   if(!Array.isArray(p.walls)||!p.walls.length)throw Error('DETAIL');
+   const s=arqPlanSignature(p);if(!seen.has(s)){seen.add(s);plans.push(p)}if(!arqHouseChoice(p))break}
+  if(!plans.length&&!avoid.length&&last)throw last;return plans};
+ window.CAD2D_ARQ_BRIDGE=Object.freeze({
+  route:raw=>window.CAD2D_ARQ_ROUTE(raw),
+  async models(raw,more=false){if(!more)kept=[];const start=kept.length,next=await bridgeModels(raw,kept);kept.push(...next);return {cards:next.map((p,k)=>bridgeCard(p,start+k)),note:next.map(p=>p.warning||'').find(Boolean)||'',omitted:next[0]?.understood?.omitted||[],house:!!next[0]&&arqHouseChoice(next[0])}},
+  dxf:i=>{if(!kept[i])throw Error('Propuesta inexistente');return bridgeDXF(kept[i])},
+  saved:raw=>window.CAD2D_BLOCK_BROWSER?.planItems?.(raw)||Promise.resolve([]),
+  async savedDXF(id){if(!/^(?:plan-\d+|T-[A-Z0-9-]{1,8}-\d{3}[a-z])$/.test(id))throw Error('Identificador de planta inválido');
+   const r=await fetch(new URL(id+'.json?v=20261128-kitchen-passage1',id.startsWith('T-')?arqTypologyBase:arqCatalogueBase));if(!r.ok)throw Error('No se pudo descargar la planta.');
+   const checked=arqCheckSanitary(await r.json(),LIB.library);if(checked.issues.length)throw Error('Planta pendiente de revisión sanitaria');return bridgeDXF(checked.plan)}
+ });
+}
 function syncArchitectureToggle(){
  const bar=document.getElementById('cadArqInstructionBar'),on=!!bar&&bar.style.display!=='none';
  for(const b of document.querySelectorAll('[data-tool="arqAssistantOpen"],[data-tool="arqAssistantHome"],[data-qb="arqassist"]')){b.setAttribute('aria-pressed',String(on));b.classList.toggle('arq-toggle-active',on)}

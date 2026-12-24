@@ -26,6 +26,8 @@ export function review(p,R){
  }
  R.review={fixed,issues:issues.slice(0,12),rooms:R.rooms||0};return R;
 }
+/** Lee la planta de dos maneras, con y sin los tramos cortos, y se queda con la que deja menos cosas por resolver. */
+export function best(p,raise){const A=review(p,raise(p)),bad=R=>R.review.issues.length+R.review.fixed.length*.25;if(!bad(A)||!A.walls.length)return A;const B=review(p,raise(p,{coarse:true}));return bad(B)<bad(A)?B:A}
 /** Lo que encontró, en una frase. t(inglés, español). */
 export function report(R,t){
  const v=R.review;if(!v)return '';const n=k=>v.issues.filter(i=>i.k===k).length,say=(k,a,b,c,d)=>{const m=n(k);return m?[m+' '+(m===1?t(a,c):t(b,d))]:[]},todo=[...say('room','room without a door','rooms without a door','local sin puerta','locales sin puerta'),...say('door','door drawn but not placed','doors drawn but not placed','puerta dibujada sin colocar','puertas dibujadas sin colocar'),...say('loose','opening outside a wall','openings outside a wall','vano fuera de un muro','vanos fuera de un muro')];

@@ -11447,7 +11447,7 @@ const CAD2D_BACKUP_DB='cad2d-local-recovery-v1'+(cadSplitPaneKey()?'-'+cadSplitP
 let backupTimer=null,backupAvailable=false,backupEnabled=true,backupDb=null;
 function openBackupDatabase(){
  return new Promise(resolve=>{
-  if(!('indexedDB' in window)){resolve(null);return}
+  if(!('indexedDB' in window)||new URLSearchParams(location.search).has('arqBridge')){resolve(null);return}
   let req;
   try{req=indexedDB.open(CAD2D_BACKUP_DB,1)}catch(ex){resolve(null);return}
   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('drawings'))req.result.createObjectStore('drawings')};
@@ -14738,7 +14738,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="assets/cad2d-quality-curation-20261123.js?v=20261123-curated1"></script>
 <script src="assets/cad2d-cc0-curated-web-20261123.js?v=20261123-v1"></script>
 <script src="assets/cad-arq-docs.js?v=20261202-details-49"></script>
-<script src="cad-arq-pro.js?v=20261223-pedido"></script>
+<script src="cad-arq-pro.js?v=20261224-axo1"></script>
 <script src="cad-dxf-proxy-2d.js?v=20261203-aec-v2"></script>
 <script src="cad-dxf-parser.js?v=20261224-1"></script>
 <script src="cad-model-compare.js?v=20261203-compare-v4"></script>
@@ -14751,14 +14751,14 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="cad-aberturas.js?v=20261212-studio-openings"></script>
 <script src="assets/cad-calco-ia.js?v=20261127-calcoia1"></script>
 <script src="cad-touch.js?v=20261203-gestures-v2"></script><script src="cad-quickbar.js?v=20261223-ficha"></script><script src="cad-cmd-resize.js?v=20261120-1850"></script><script src="cad-buy-guide.js?v=20261218-pro-bim"></script>
-<script src="cad-arq-tools.js?v=20261120-2010"></script><script src="cad-block-browser.js?v=20261223-gallery-r13"></script><script src="cad2d-olimpiadas3-loader.js?v=20261124-demand-v11"></script>
+<script src="cad-arq-tools.js?v=20261120-2010"></script><script src="cad-block-browser.js?v=20261224-axo1"></script><script src="cad2d-olimpiadas3-loader.js?v=20261124-demand-v11"></script>
 <script src="cad-local-vector-packs.js?v=20261124-demand-v11"></script>
 <script src="assets/blackline-original-review-viewers.js?v=20261122-5"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261224-ifc1','cad3d-vistas.js?v=20261224-3','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-6'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261224-ifc1','cad3d-vistas.js?v=20261224-3','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-7'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
