@@ -46,3 +46,4 @@ fieldset{border:0;margin:10px 0 4px;padding:0;display:flex;gap:7px}legend{paddin
 .lev{display:grid;gap:5px}.lev>div{display:grid;grid-template-columns:minmax(0,1fr) 52px auto 30px;gap:5px}.lev.cam>div{grid-template-columns:minmax(0,1fr) auto 30px}.lev input{min-width:0;border:0;border-bottom:1.5px solid var(--line);background:none;padding:0;border-radius:0}.lev button{min-height:32px;padding:0 8px;font-size:13px}
 @media(max-width:1180px) and (min-width:901px){#status output{display:none}#bar button{padding:0 9px}}
 @media(max-width:900px){#talk{width:min(680px,calc(100vw - 32px))}#bar{left:14px;right:14px;top:200px}#fly{left:14px;right:14px;top:246px;max-height:44dvh}#status output{display:none}#status{overflow:hidden}#status div{width:100%}.set{grid-template-columns:repeat(3,1fr)}.set .cmd{grid-column:1/-1}}
+header nav a.go.plain{background:var(--card);color:var(--line)}
