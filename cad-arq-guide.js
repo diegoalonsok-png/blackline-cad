@@ -45,7 +45,7 @@ function css(){
 #cadArqGuide .ex button,#cadArqGuide .libs button{background:#2a333b;color:#eef3f6;border:1px solid #3c4851;border-radius:999px;padding:6px 11px;font:12px Arial,sans-serif;cursor:pointer;text-align:left}
 #cadArqGuide .ex button:hover,#cadArqGuide .libs button:hover{background:#34414b;border-color:#9adff3}
 #cadArqGuide .ex small{color:#9fb0bd;margin-left:4px}
-#cadArqGuide .libs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#cadArqGuide .libs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 #cadArqGuide .libs button{border-radius:12px;padding:10px 12px}
 #cadArqGuide .libs button span{display:block;color:#9fb0bd;font-size:11px;margin-top:2px}
 #cadArqGuide .note{color:#9fb0bd;font-size:11.5px;margin:14px 0 0}
@@ -104,6 +104,7 @@ function openGuide(){
   '<h3>'+T('Bibliotecas completas','Complete libraries')+'</h3><div class="libs">'+
    '<button type="button" data-lib="plans">'+T('Todas las plantas','All floor plans')+'<span>Blackline Plans · '+T('viviendas, obras de autor, cortes, vistas y detalles','houses, master works, sections, elevations and details')+'</span></button>'+
    '<button type="button" data-lib="blocks">'+T('Todos los bloques','All blocks')+'<span>Blackline Blocks · '+T('sanitarios, cocinas, muebles, puertas, ventanas, 2D y 3D','fixtures, kitchens, furniture, doors, windows, 2D and 3D')+'</span></button>'+
+   '<button type="button" data-lib="hatches">'+T('Todos los sombreados','All hatch patterns')+'<span>Blackline Hatches · '+T('más de 1.000 tramas de arquitectura, también con color','1,000+ architectural patterns, colour fills included')+'</span></button>'+
    '<button type="button" data-cmd="ARQPLANTA">'+T('Planta del catálogo por nombre','Catalogue plan by name')+'<span>'+T('comando ARQPLANTA: «dormitorio doble», «plan-015»','ARQPLANTA command: “double bedroom”, “plan-015”')+'</span></button>'+
   '</div>'+
   '<p class="note">'+T('Cada propuesta es un anteproyecto editable: no verifica estructura, terreno ni normativa. Si pedís algo que todavía no dibuja (garage, patio, quincho, planta alta), dibuja la vivienda completa y te avisa qué falta agregar. Los pedidos tipo «planta de casas», «Mies» o «baños» abren las galerías de referencia.','Each proposal is an editable preliminary design: it does not check structure, site or codes. If you ask for something it does not draw yet (garage, courtyard, upper floor), it draws the complete home and tells you what to add.')+'</p>'+
@@ -130,14 +131,14 @@ function libraryUrl(kind,q){
  const p=new URLSearchParams({embed:'cad',lang:es()?'es':'en'});
  const clean=String(q||'').replace(/^\s*(?:(?:ver|mostrar|mostrame|buscar|busca|abrir|show|find|open)\s+)?(?:(?:todas?|todos?|all)\s+)?(?:(?:las|los|the)\s+)?(?:plantas?|planos?|bloques?|blocks?|plans?|biblioteca|library)?\s*(?:de|del|of)?\s*/i,'').trim().slice(0,120);
  if(clean)p.set('q',clean);
- return (kind==='blocks'?'/blocks/':'/plans/')+'?'+p;
+ return (kind==='blocks'?'/blocks/':kind==='hatches'?'/hatches/':'/plans/')+'?'+p;
 }
 function openLibrary(kind='plans',q=''){
  css();
  let panel=document.getElementById('cadArqLibrary');
  if(!panel){
   panel=document.createElement('section');panel.id='cadArqLibrary';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',T('Bibliotecas Blackline','Blackline libraries'));panel.setAttribute('translate','no');panel.dataset.noCadTranslate='';
-  panel.innerHTML='<header><b>'+T('BIBLIOTECAS','LIBRARIES')+'</b><button type="button" role="tab" data-kind="plans">'+T('Plantas · Plans','Floor plans · Plans')+'</button><button type="button" role="tab" data-kind="blocks">'+T('Bloques · Blocks','Blocks')+'</button><input type="search" aria-label="'+T('Buscar','Search')+'" placeholder="'+T('Buscar: casa 120 m², Palladio, inodoro, puerta…','Search: 120 m² house, Palladio, toilet, door…')+'"><button type="button" class="icon" data-min title="'+T('Achicar','Minimise')+'" aria-label="'+T('Achicar','Minimise')+'">▁</button><button type="button" class="icon" data-close title="'+T('Cerrar','Close')+'" aria-label="'+T('Cerrar','Close')+'">×</button></header><iframe title="'+T('Biblioteca','Library')+'" referrerpolicy="same-origin"></iframe><div class="hint">'+T('«Insertar en CAD» manda la planta o el bloque al dibujo: el panel se achica y hacés clic donde ubicarlo. También podés arrastrarlo al dibujo.','“Insert in CAD” sends it to the drawing: the panel shrinks and you click where to place it. You can also drag it.')+'</div>';
+  panel.innerHTML='<header><b>'+T('BIBLIOTECAS','LIBRARIES')+'</b><button type="button" role="tab" data-kind="plans">'+T('Plantas · Plans','Floor plans · Plans')+'</button><button type="button" role="tab" data-kind="blocks">'+T('Bloques · Blocks','Blocks')+'</button><button type="button" role="tab" data-kind="hatches">'+T('Sombreados · Hatches','Hatches')+'</button><input type="search" aria-label="'+T('Buscar','Search')+'" placeholder="'+T('Buscar: casa 120 m², Palladio, inodoro, puerta…','Search: 120 m² house, Palladio, toilet, door…')+'"><button type="button" class="icon" data-min title="'+T('Achicar','Minimise')+'" aria-label="'+T('Achicar','Minimise')+'">▁</button><button type="button" class="icon" data-close title="'+T('Cerrar','Close')+'" aria-label="'+T('Cerrar','Close')+'">×</button></header><iframe title="'+T('Biblioteca','Library')+'" referrerpolicy="same-origin"></iframe><div class="hint">'+T('«Insertar en CAD» manda la planta o el bloque al dibujo: el panel se achica y hacés clic donde ubicarlo. También podés arrastrarlo al dibujo.','“Insert in CAD” sends it to the drawing: the panel shrinks and you click where to place it. You can also drag it.')+'</div>';
   host().append(panel);
   const input=panel.querySelector('input');
   panel.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')panel.remove();if(e.key==='Enter'&&e.target===input)load(panel.dataset.kind,input.value)});
@@ -196,6 +197,7 @@ if(EXT?.commands){
  EXT.commands.ARQAYUDA=EXT.commands.ARQHELP=EXT.commands.ARQGUIA=()=>{if(!bar())EXT.commands.ARQASSIST?.();openGuide()};
  // BIBLIOTECA ya es un alias de GALERIA: las bibliotecas web usan nombres propios.
  EXT.commands.PLANTASWEB=EXT.commands.PLANS=()=>openLibrary('plans');
+ EXT.commands.HATCHES=EXT.commands.SOMBREADOS=EXT.commands.HATCHLIB=()=>openLibrary('hatches');
  EXT.commands.BLOCKS=EXT.commands.BLOQUESWEB=()=>openLibrary('blocks');
 }
 window.CAD2D_ARQ_GUIDE={open:openGuide,close:closeGuide,openLibrary,libraryRequest,libraryUrl};
