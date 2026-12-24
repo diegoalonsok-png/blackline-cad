@@ -73,3 +73,9 @@ test("axo plan: a door beside a corner closes its wall, a leaf gives the width, 
  const T=P.thingsOf([I("ARQ · Mesada (largo variable)"),I("ARQ · Cocina de pie"),I("ARQ · Bacha simple + escurridor"),I("ARQ · Mesa comedor 4 personas")],[...box(0,0,0,.6,.6,"K"),...box(1,.6,0,.6,.6,"K"),...box(2,1.2,0,.8,.6,"K"),...box(3,3,3,1.2,1.8,"F")]);
  assert.deepEqual(T.map(t=>t.k),["kitchen","dining"]);assert.ok(Math.abs(T[0].w-2)<.01);
 });
+test("axo check: it fixes what is certain and points at what is not",async()=>{
+ const {review,report,label}=await import("../axo/check.mjs"),w=(x,y,l,r)=>({x,y,w:l,t:.2,r}),R=()=>({walls:[w(4,0,8,0),w(4,5,8,0),w(0,2.5,5,90),w(8,2.5,5,90),w(4,2.5,5,90)],glass:[],doubts:[],things:[{o:"wardrobe",x:4,y:1,p:{}}],openings:[{o:"door",x:2,y:0,r:0,w:.9},{o:"window",x:2.1,y:0,r:0,w:1.2},{o:"window",x:7.8,y:5,r:0,w:1.2}]});
+ const r=review({arcs:[[4,3,.85]]},R());assert.equal(r.openings.length,2);assert.deepEqual(r.review.fixed.map(f=>f.k).sort(),["inside","moved","twice"]);assert.deepEqual(r.review.issues.map(i=>i.k).sort(),["door","room"]);const room=r.review.issues.find(i=>i.k==="room");assert.ok(room.x>5&&Math.abs(room.v-18.2)<1);
+ assert.ok(r.openings.every(o=>o.x+o.w/2<=8));assert.match(report(r,(a,b)=>b),/3 correcciones.*1 local sin puerta, 1 puerta dibujada/);assert.match(label(room,a=>a),/Room without a door/);
+ const ok=R();ok.openings=[{o:"door",x:2,y:0,r:0,w:.9},{o:"door",x:4,y:2,r:90,w:.8}];ok.things=[];assert.equal(report(review({arcs:[]},ok),a=>a),"Automatic check: nothing pending.");
+});

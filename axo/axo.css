@@ -65,3 +65,5 @@ header nav a.go.plain{background:var(--card)!important;color:var(--line)!importa
 #showbar{position:fixed;z-index:6;top:76px;left:50%;transform:translateX(-50%);padding:7px 16px;border:1.5px solid var(--line);border-radius:5px;background:var(--card);color:var(--line);font:inherit;font-weight:600;cursor:pointer}#showbar:hover{background:var(--line);color:var(--card)}@media(max-width:900px){#showbar{top:auto;bottom:190px}}.hidebar{white-space:nowrap}
 #filemenu .head{font-weight:640}#filemenu .fold button:not(.head){margin-left:14px;width:calc(100% - 14px)}#filemenu{scrollbar-width:thin}
 #asks form{cursor:grab;touch-action:none;user-select:none}#asks form.held{cursor:grabbing}#asks form :is(button,input){cursor:auto}
+
+#marks{position:fixed;left:0;top:0;z-index:2;width:0;height:0}#marks .pin{position:absolute;left:0;top:0;margin:-13px 0 0 -13px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;background:#c8372d;color:#fff;font-weight:700}
