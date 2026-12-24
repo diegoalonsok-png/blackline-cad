@@ -1,7 +1,7 @@
 // Portada del buscador: accesos con ícono y borrado de datos. Todo queda en este navegador; nada se envía ni se cuenta.
 (()=>{
 "use strict";
-const TILES="blackline-search-tiles",AUTO="blackline-search-auto-clear",LANG="blackline-search-lang",NS="http://www.w3.org/2000/svg";
+const TILES="blackline-search-tiles",AUTO="blackline-search-auto-clear",LANG="blackline-search-language",NS="http://www.w3.org/2000/svg";
 const read=k=>{try{return localStorage.getItem(k)}catch{return null}},keep=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch{return false}};
 // Dibujos propios para lo de Blackline.
 const OWN={cad:["CAD2D3D","/?mode=workspace","M4 19 19 4M4 19h15V4M8.500 19v-2.500M12.500 19v-2.500M19 14.500h-2.500M19 10.500h-2.500"],plans:["Plans","/plans/","M4 4h16v16H4zM4 11h7V4M11 15v5M15 11h5"],blocks:["Blocks","/blocks/","M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12 4 7.500"],axo:["Axo","/axo/","M3 12l9-5 9 5-9 5zM7 9.800V6l5-2.800L17 6v3.800M3 12v4l9 5 9-5v-4"],convert:["Convert","/convert/","M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"]};
