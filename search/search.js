@@ -93,6 +93,7 @@ $("learn").onchange=()=>{if(!$("learn").checked){resetLearning();rows=rows.map((
 $("localOnly").onchange=()=>{erase();$("status").textContent=$("localOnly").checked?T("Índice local · sin transmisión de consultas"):T("Modo estándar");};
 $("quantumMode").onchange=()=>{erase();$("status").textContent=$("quantumMode").checked?T("Modo Quantum solicitado · sin degradación automática"):T("Modo estándar");};
 function erase(){
+ talked=[];
  imageEpoch++;speech?.abort();$("inputStatus").textContent="";
  removeReference();clearCode();clearResults();resetLearning();
  $("form").reset();$("learn").checked=false;
@@ -108,7 +109,7 @@ async function encyclopediaSearch(q,language,signal,skip=false){
  const res=await fetch("/search/topic",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({q:ask,lang:language})});
  const data=res.ok?await res.json():await (await import("/lib/topic.mjs")).topic(ask,language,{signal});
  const row=(x,entity)=>{const u=clean(x?.url),image=clean(x?.image),site=clean(x?.site);if(!u||!/^(?:es|en)\.wikipedia\.org$/.test(u.hostname)||!x.title)return [];
-  return [{url:u.href,title:String(x.title).slice(0,300),content:String(x.content||"").slice(0,1200),source:"Wikipedia",kind:"web",entity,lang:x.lang,qid:x.qid,description:String(x.description||"").slice(0,180),site:site?.href||null,
+  return [{url:u.href,title:String(x.title).slice(0,300),content:String(x.content||"").slice(0,1200),source:"Wikipedia",kind:"web",entity,names:entity&&x.names?{en:String(x.names.en||"").slice(0,200),es:String(x.names.es||"").slice(0,200)}:null,lang:x.lang,qid:x.qid,description:String(x.description||"").slice(0,180),site:site?.href||null,
    others:(Array.isArray(x.others)?x.others:[]).slice(0,4).map(o=>({title:String(o.title).slice(0,120),description:String(o.description||"").slice(0,100)})),
    image:/^(?:upload|thumb)\.wikimedia\.org$/.test(image?.hostname||"")&&image.protocol==="https:"?image.href:null}]};
  return [...(data.entity?row(data.entity,!asked):[]),...(data.related||[]).flatMap(x=>row(x,false))];
@@ -198,7 +199,7 @@ function clearResults(){
  epoch++;run?.abort();run=null;learnRun?.abort();learnRun=null;
  cadQuery=null;cadHits=[];limit=0;
  rows=[];report=null;answer=[];relatedItems=[];sidePhotos=[];lastResearch=false;
- submitted="";firstAnswerMs=null;analysis=null;photos=[];pictureIndex=0;stopSummary();
+ submitted="";asking=null;royal=null;firstAnswerMs=null;analysis=null;photos=[];pictureIndex=0;stopSummary();
  if($("viewer").open)$("viewer").close();
  $("picture").replaceChildren();$("photos").replaceChildren();$("photos").hidden=true;
  $("followups").replaceChildren();
@@ -330,7 +331,7 @@ function showCounts(){
  if(stopped)info.push(tr("Search stopped","Búsqueda detenida"));
  else if(unavailable)info.push(tr("Web service unavailable","Servicio web no disponible"));
  else if(pending)info.push(firstAnswerMs==null?tr("Searching the web…","Buscando en la web…"):tr("Checking other sources…","Consultando más fuentes…"));
- else if(!count&&!sites.size&&!photos.length&&!reference)info.push(tr("No matches. Try fewer terms or change the filter.","Sin coincidencias. Probá con menos palabras o cambiá el filtro."));
+ else if(!count&&!sites.size&&!photos.length&&!reference&&!$("overview").childElementCount)info.push(tr("No matches. Try fewer terms or change the filter.","Sin coincidencias. Probá con menos palabras o cambiá el filtro."));
  if(firstAnswerMs!=null)info.push(tr("First answer in ","Primera respuesta en ")+Math.max(.01,firstAnswerMs/1000).toFixed(2)+" s");
  else if(!pending&&(count||sites.size||photos.length))info.push((ms/1000).toFixed(2)+" s");
  $("status").textContent=info.join(" · ");
@@ -493,6 +494,55 @@ function continueTopic(q){
  return q;
 }
 
+// Reyes, reinas y príncipes de Egipto: texto a la izquierda, ficha a la derecha y, debajo, los nombres reales con sus jeroglíficos.
+let royal=null;
+const ROYAL={horus:["Horus name","Nombre de Horus"],nebty:["Two Ladies name (nebty)","Nombre de las Dos Señoras (nebty)"],golden:["Golden Horus name","Nombre de Horus de Oro"],prenomen:["Throne name (nesut-bity)","Nombre de trono (nesut-bity)"],nomen:["Birth name (Sa-Ra)","Nombre de nacimiento (Sa-Ra)"],name:["Name in Egyptian","Nombre en egipcio"]};
+function royalSheet(featured,card){
+ if(!/\b(?:farao|pharaoh|egypt|egipt|egipci)/.test(fold(featured.description+" "+featured.content.slice(0,320)))||!featured.names)return;
+ const key=featured.qid+lang,ticket=epoch;
+ if(royal?.key!==key)royal={key,job:(async()=>{
+  const body={want:"egypt",en:featured.names.en,es:featured.names.es,lang:featured.lang};
+  const [res,signs]=await Promise.all([fetch("/search/topic",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(8000),body:JSON.stringify(body)}),import("/search/hiero.mjs?v=1")]);
+  const sheet=res.ok?(await res.json()).sheet:null;return sheet&&{sheet,lay:signs.lay};
+ })().catch(()=>null)};
+ royal.job.then(d=>{if(d&&ticket===epoch&&card.isConnected&&!card.classList.contains("royal"))paintRoyal(featured,card,d)});
+}
+function glyphs(m){
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox",`0 -30 ${m.w} ${m.h+60}`);svg.setAttribute("class","glyphs");svg.setAttribute("aria-hidden","true");svg.style.aspectRatio=m.w+"/"+(m.h+60);
+ for(const g of m.signs){const t=document.createElementNS(ns,"text");t.setAttribute("x",g.x);t.setAttribute("y",g.y);t.setAttribute("font-size",g.s);t.textContent=g.char;svg.append(t)}return svg;
+}
+function paintRoyal(featured,card,{sheet,lay}){
+ const es=featured.lang==="es",say=(a,b)=>es?b:a,body=card.lastElementChild,image=card.querySelector(":scope>img"),side=el("aside");card.classList.add("royal");card.lang=es?"es":"en";
+ side.append(el("h3",featured.title.replace(/\s*\([^)]*\)$/,"")));if(sheet.title)side.append(el("p",sheet.title));if(image)side.append(image);if(image&&sheet.caption)side.append(el("small",sheet.caption));
+ if(sheet.rows.length){const list=el("dl");for(const [k,v] of sheet.rows)list.append(el("dt",k),el("dd",v));side.append(list)}
+ const text=[...body.querySelectorAll(":scope>p")].find(p=>p.textContent.endsWith("…"));if(text)text.textContent=featured.content.length>=1090?featured.content.replace(/[^.]*$/,"")||featured.content:featured.content;
+ card.append(side);const n=sheet.names;if(!n)return;
+ const box=el("section");box.className="titulary";box.append(el("h3",n.royal?say("The five royal names","Los cinco nombres reales"):say("Name in hieroglyphs","Nombre en jeroglíficos")));
+ for(const x of n.list){const row=el("div"),forms=el("div");row.className="royal-name";row.append(el("b",say(...ROYAL[x.key])),forms);
+  if(!x.forms.length)forms.append(el("p",say("Not recorded in the source","Sin registro en la fuente")));
+  for(const f of x.forms){const one=el("div"),m=f.signs&&lay(f.signs);if(m){const frame=el("div");frame.className="frame"+(["prenomen","nomen"].includes(x.key)?" cartouche":x.key==="horus"?" serekh":"");frame.append(glyphs(m));one.append(frame)}
+   for(const line of f.text){const p=el("p",line.t);if(line.i)p.className="translit";one.append(p)}forms.append(one)}
+  box.append(row)}
+ const note=el("small",(n.royal?"":say("Only kings bore the five names. ","Los cinco nombres eran exclusivos de los reyes. "))+(es?"Transliteraciones y traducciones, en inglés, tal como las cita Wikipedia":"Transliterations and translations as cited by Wikipedia")+(n.refs.length?": "+n.refs.join("; "):"")+". ");
+ if(sheet.source)note.append(link("https://en.wikipedia.org/wiki/"+encodeURIComponent(sheet.source.replace(/ /g,"_")),say("Source ↗","Fuente ↗")));box.append(note);card.append(box);
+}
+// Pregunta directa: el servidor la entiende aunque tenga errores, lee el artículo entero y responde con citas.
+let asking=null,talked=[];
+const ASK=/^(?:hola|buenas|buen dia|gracias|explic\w+|ayud\w+|calcul\w+|resolv\w+|deduc\w+|razon\w+|tengo|si |necesito saber|quiero saber|aconsej\w+|recomend\w+|escrib\w+|redact\w+|resum\w+|traduc\w+|deberia|puedo|conviene|hi\b|hello|thanks|explain|help me|calculate|solve|if |i have|should i|can i|advise|recommend|write|summari[sz]e|translate|tell me)/;
+const wantsAnswer=q=>!!analysis?.question||ASK.test(fold(q).replace(/^[^\p{L}\d]+/u,""));
+async function askDirect(q,language,ticket,signal){
+ const box=$("overview"),wait=el("p",tr("Reading the sources…","Leyendo las fuentes…"));wait.className="overview-wait";box.replaceChildren(el("h2",tr("Answer","Respuesta")),wait);let d=null;
+ try{const res=await fetch("/search/answer",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal,body:JSON.stringify({q,lang:language,past:talked})});if(res.ok)d=await res.json()}catch{}
+ if(ticket!==epoch)return null;box.replaceChildren();const src=(d?.sources||[]).filter(x=>/^https:\/\/(?:es|en)\.wikipedia\.org\//.test(x.url));if(!d?.parts?.length||src.length!==d.sources.length)return d;
+ paintAnswer(box,el("h2",tr("Answer","Respuesta")),d.parts,src);firstAnswerMs??=performance.now()-asking.at;d.done=true;talked=[...talked,{q:String(d.query||q).slice(0,300),a:d.parts.flat().map(x=>x.text).join(" ").slice(0,900)}].slice(-3);if(d.sums?.length){const c=el("p",d.sums.join("  ·  "));c.className="answer-sums";box.querySelector("p").after(c)}if(report)showCounts();return d;
+}
+function paintAnswer(box,h,parts,src){
+ box.replaceChildren(h);const used=new Set();
+ for(const line of parts){const p=el("p");for(const s of line){p.append(String(s.text)+" ");for(const n of s.ids){const x=src[n-1];if(!x)continue;used.add(n);const a=link(x.url,String(n));a.className="cite";a.title=x.title;p.append(a," ")}}box.append(p)}
+ const list=el("div");list.className="overview-sources";for(const n of [...used].sort((a,b)=>a-b)){const x=src[n-1],a=link(x.url,"");a.append(el("small",n+" · "+new URL(x.url).hostname.replace(/^www\./,"")),el("b",x.title));list.append(a)}
+ if(!used.size)return void box.append(el("small",tr("Answered by AI without consulting sources. Check anything important. You can keep asking.","Respondido por IA sin consultar fuentes. Verificá lo importante. Podés seguir preguntando.")));
+ box.append(list,el("small",tr("Written by AI from these sources. It can be wrong: open them to check.","Escrito por IA a partir de estas fuentes. Puede equivocarse: abrilas para comprobar.")));
+}
 function render(research){
  lastResearch=research;
  const results=$("results"),summary=$("research");
@@ -512,7 +562,7 @@ function render(research){
   if(featured.image){const img=el("img");img.src=via(featured.image);img.alt=featured.title;img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();card.append(img)}
   const details=el("div"),text=featured.content.length>520?featured.content.slice(0,520).replace(/[\s,;:.]+\S*$/,"")+"…":featured.content,links=el("p");links.className="entity-links";
   details.append(el("h2",featured.title));if(featured.description)details.append(el("p",featured.description.charAt(0).toUpperCase()+featured.description.slice(1)));details.append(el("p",text));
-  if(featured.site)links.append(link(featured.site,tr("Official site ↗","Sitio oficial ↗")));links.append(link(featured.url,"Wikipedia ↗"));details.append(links);card.append(details);summary.append(card);
+  if(featured.site)links.append(link(featured.site,tr("Official site ↗","Sitio oficial ↗")));links.append(link(featured.url,"Wikipedia ↗"));details.append(links);card.append(details);summary.append(card);royalSheet(featured,card);
   if(featured.others?.length){const row=el("div");row.className="entity-others";row.append(el("small",tr("Others with this name","Otros con ese nombre")));for(const o of featured.others){const b=el("button");b.type="button";b.append(el("b",o.title));if(o.description)b.append(el("span",o.description));b.onclick=()=>submitText(o.title.replace(/\s*\(([^)]*)\)$/," $1"));row.append(b)}summary.append(row)}
  }else if(analysis?.question){
   const supported=item=>ordered.some(r=>r.kind==="web"&&r.url===item.url&&r.content.includes(item.text))&&reliableExcerpt(item,ordered);
@@ -586,10 +636,7 @@ async function showOverview(q,ticket,signal){
  let parts=[];
  try{const res=await fetch("/search/overview",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal,body:JSON.stringify({q,lang,sources:src.map(({title,content})=>({title,content:content.slice(0,900)}))})});if(res.ok)parts=(await res.json()).parts||[]}catch{}
  if(ticket!==epoch)return;if(!parts.length)return box.replaceChildren();
- box.replaceChildren(h);const used=new Set();
- for(const line of parts){const p=el("p");for(const s of line){p.append(String(s.text)+" ");for(const n of s.ids){const x=src[n-1];if(!x)continue;used.add(n);const a=link(x.url,String(n));a.className="cite";a.title=x.title;p.append(a," ")}}box.append(p)}
- const list=el("div");list.className="overview-sources";for(const n of [...used].sort((a,b)=>a-b)){const x=src[n-1],a=link(x.url,""),b=el("b",x.title);a.append(el("small",n+" · "+new URL(x.url).hostname.replace(/^www\./,"")),b);list.append(a)}
- box.append(list,el("small",tr("Written by AI from these sources. It can be wrong: open them to check.","Escrito por IA a partir de estas fuentes. Puede equivocarse: abrilas para comprobar.")));
+ paintAnswer(box,h,parts,src);
  $("research").querySelector(":scope>small:only-child")?.remove();
 }
 $("form").addEventListener("submit",async e=>{
@@ -652,6 +699,8 @@ $("form").addEventListener("submit",async e=>{
   }
   const drawingSearch=(analysis?.constraints.sites.length&&!analysis.constraints.sites.some(s=>s.endsWith("wikipedia.org")))||analysis?.constraints.formats.length||(cadQuery?.catalogue&&cadHits.length>0)||cadHits[0]?.type==="commands";
   const language=/\b(?:what|where|which|who|how|when|why)\b/i.test(q)?"en":/[¿ñ]|\b(planta|casa|quien|como|donde|que|cuando|del|las|los|con|arquitectura|bloques|comando)\b/.test(fold(q))?"es":lang;
+  // Las preguntas se responden en paralelo con la búsqueda, sin esperar a que lleguen los enlaces.
+  if(!quantum&&analysis&&wantsAnswer(q)&&["all","web"].includes(scope)&&!analysis.constraints.active&&!drawingSearch){asking={at:started};asking.job=askDirect(q,language,ticket,AbortSignal.timeout(20000))}
   paint(true);
   const webJob=(async()=>{
    const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",
@@ -690,7 +739,14 @@ $("form").addEventListener("submit",async e=>{
   $("cancel").hidden=true;
   if(quantum&&!serverOK)throw Error("protected");
   paint();if(!quantum)showNext(q);
-  if(!quantum&&!$("localOnly").checked&&["all","web"].includes(scope)&&(analysis?.question||!theme&&q.trim().split(/\s+/).length>1)&&!analysis?.constraints.active&&!drawingSearch)showOverview(q,ticket,AbortSignal.timeout(20000));
+  const told=asking?.job?await asking.job:null;if(ticket!==epoch)return;
+  // Con pocos enlaces, se busca otra vez con la pregunta ya corregida.
+  if(typeof told?.query==="string"&&remote.length<4&&fold(told.query)!==fold(q))try{
+   const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(6000),body:JSON.stringify({q:told.query,lang:language,category:"general",research:true})});
+   if(res.ok){const data=await res.json();if(ticket!==epoch)return;remote=mergeResults((data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind}]:[]}),remote);serverOK=true;paint()}
+  }catch{}
+  if(ticket!==epoch)return;
+  if(!quantum&&!$("localOnly").checked&&["all","web"].includes(scope)&&(analysis?.question||!theme&&q.trim().split(/\s+/).length>1)&&!analysis?.constraints.active&&!drawingSearch&&!told?.done)showOverview(q,ticket,AbortSignal.timeout(20000));
   if(!quantum&&!analysis?.constraints.active&&!drawingSearch&&directOK&&!ctrl.signal.aborted&&rows.some(r=>!r.local)&&simpleSubject(q)){
    const featured=rows.find(r=>r.entity);
    try{
