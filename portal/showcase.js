@@ -9,6 +9,12 @@ document.addEventListener('click', e => {
   if (!menu.contains(e.target)) menu.open = false;
 });
 
+// Program screenshots follow the page language.
+const screens = [...document.querySelectorAll('img[data-src-es]')];
+const localizeScreens = () => screens.forEach(img => { const src = es() ? img.dataset.srcEs : img.dataset.srcEn; if (img.getAttribute('src') !== src) img.src = src; });
+localizeScreens();
+new MutationObserver(localizeScreens).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
+
 function filmControls(frame) {
   const video = frame.querySelector('video');
   const bar = frame.querySelector('.transport');

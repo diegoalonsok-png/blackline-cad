@@ -274,6 +274,8 @@ body:has(.app.bl-light) #cad3dLab .cad3dToolbarMenu button:hover{background:#ccc
 #cad3dLab .head strong { letter-spacing:.5px; white-space:nowrap }
 #cad3dLab .head .stretch { flex:1 }
 #cad3dLab .head .btn { width:26px; height:26px; padding:0; flex:none }
+#cad3dLab .head :is(.cad3dPlanBarsBtn,.bl-mac-launch){width:auto!important;padding:0 10px!important;white-space:nowrap}
+@media(max-width:900px){#cad3dLab .head .bl-mac-launch{display:none}}
 
 #cad3dLab .head [data-cad3d-file-menu]{display:inline-flex;align-items:center;justify-content:center}
 #cad3dLab .head [data-cad3d-file-menu] svg{width:20px;height:20px}
@@ -449,6 +451,8 @@ body:has(.app.bl-light) #cad3dLab .cad3dFileMenu button:not(:disabled):is(:hover
 #cad3dLab .styleThumb[data-kind="sketch-watercolor-cool"]{background:linear-gradient(130deg,#a7cbc6,#f7f6e8)}
 @media(max-width:640px){#cad3dLab .stylePanel{width:min(92vw,420px)}#cad3dLab .styleGrid{grid-template-columns:1fr}}
 #cad3dLab .sunControl {position:relative;flex:none;display:inline-flex;align-items:center;gap:2px}
+#cad3dLab .sunControl > button.sunOptions{font-size:0!important;display:grid!important;place-items:center}
+#cad3dLab .sunControl > button.sunOptions::before{content:'';border:4px solid transparent;border-top:5px solid currentColor;margin-top:4px}
 #cad3dLab .sunControl > button.sunOptions{flex:0 0 18px!important;width:18px!important;min-width:18px!important;padding:0!important}
 #cad3dLab .sunLaunch[aria-pressed="true"]{outline:1px solid #8ed8fa;outline-offset:-2px}
 #cad3dLab .sunLaunch[aria-pressed="false"]{opacity:.65}
@@ -4214,7 +4218,7 @@ function cad3dCompact3DBar(){
   '<div class="cad3dQuickViews" role="toolbar" aria-label="Vistas, brújula BIM y tema del visor">'+
   '<strong>VISTAS</strong>'+views.map(function(key){return b('quick-view',key,key.toUpperCase(),key.toUpperCase());}).join('')+
   b('quick-view','iso','Isométrica','ISO')+b('quick-view','bim','Brújula BIM · alternar','N/E')+
-  '<label class="cad3dThemeQuick"><span>FONDO / BG</span><select data-environment-theme aria-label="Tema de fondo del visor 3D"><option value="gray-medium">Gris medio / Medium gray</option><option value="gray-dark">Gris oscuro / Dark gray</option><option value="gray-light">Gris claro / Light gray</option><option value="white">Blanco técnico / Technical white</option><option value="sketchup">Estudio claro / Light studio</option><option value="revit">BIM técnico / BIM technical</option><option value="custom">Personalizado / Custom</option></select></label></div>';
+  '<label class="cad3dThemeQuick"><span>Fondo</span><select data-environment-theme aria-label="Tema de fondo del visor 3D"><option value="gray-medium">Gris medio</option><option value="gray-dark">Gris oscuro</option><option value="gray-light">Gris claro</option><option value="white">Blanco técnico</option><option value="sketchup">Estudio claro</option><option value="revit">BIM técnico</option><option value="custom">Personalizado</option></select></label></div>';
 }
 function cad3dSyncCompactBars(){
  if(!root)return;
