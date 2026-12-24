@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Sirve el escritorio en 127.0.0.1:8181 y le da acceso a la red, el Bluetooth, el sonido y el encendido del equipo.
 Sólo atiende al propio escritorio: exige la dirección exacta y un encabezado que otra página no puede mandar."""
-import http.server, json, mimetypes, os, re, subprocess, threading, time, urllib.parse, urllib.request
+import http.server, json, mimetypes, os, re, subprocess, sys, threading, time, urllib.parse, urllib.request
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), 'py')); sys.dont_write_bytecode = True
+import codigo, discos, impresoras, salud
+from base import permitida, persona, DESCARGAS
+PARTES = (impresoras, discos, salud, codigo)
 RAIZ = os.environ.get('BLACKLINE_WEB', '/usr/share/blackline'); PUERTO = int(os.environ.get('BLACKLINE_PUERTO', '8181')); SITIO = f'127.0.0.1:{PUERTO}'
 mimetypes.add_type('application/wasm', '.wasm'); mimetypes.add_type('text/javascript', '.mjs'); mimetypes.add_type('text/javascript', '.js'); mimetypes.add_type('application/manifest+json', '.webmanifest')
 MAC = re.compile(r'^([0-9A-F]{2}:){5}[0-9A-F]{2}$')
@@ -22,7 +26,7 @@ def bt():
     lista = lambda *f: [l.split(' ', 2) for l in corre('bluetoothctl', 'devices', *f, t=5)[1].splitlines() if l.startswith('Device ')]
     listo, par = {p[1] for p in lista('Connected')}, {p[1] for p in lista('Paired')}
     v = [{'id': p[1], 'nombre': p[2][:60], 'conectado': p[1] in listo, 'guardado': p[1] in par} for p in lista() if len(p) == 3 and MAC.match(p[1]) and p[2].replace('-', ':') != p[1]]
-    return {'prendido': 'Powered: yes' in s, 'equipos': sorted(v, key=lambda d: (not d['conectado'], not d['guardado'], d['nombre']))[:30]}
+    return {'codigo': dict(codigo_bt) or None, 'prendido': 'Powered: yes' in s, 'equipos': sorted(v, key=lambda d: (not d['conectado'], not d['guardado'], d['nombre']))[:30]}
 def brillo():
     p = corre('brightnessctl', '-c', 'backlight', '-m', t=5)[1].strip().split('\n')[0].split(',')
     return int(p[3].rstrip('%')) if len(p) > 3 and p[3].rstrip('%').isdigit() else None
@@ -61,9 +65,30 @@ def hora():
                 if not pone_zona(json.loads(r.read(500)).get('zona', ''))[0]: return
         except (OSError, ValueError, AttributeError): pass
         time.sleep(20)
+codigo_bt = {}
+def emparejar(m):
+    """Empareja mostrando el código que hay que escribir en el teclado, y con los códigos de siempre en los equipos viejos que lo piden."""
+    p = subprocess.Popen(['bluetoothctl', '--agent', 'KeyboardDisplay'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', bufsize=0); listo = threading.Event(); r = [1, '', 'falla']
+    def di(s):
+        try: p.stdin.write(s + '\n'); p.stdin.flush()
+        except OSError: pass
+    def oye():
+        t = ''
+        while c := p.stdout.read(1):
+            t = (t + c)[-600:]; f = re.sub(r'\x1b\[[0-9;]*[a-zA-Z]|[\x01\x02]', '', t)
+            if k := re.search(r'(?:Passkey|PIN code|PinCode)[: ]+(\d{4,6})', f): codigo_bt.update(id=m, codigo=k[1])
+            if re.search(r'Confirm passkey \d+ \(yes/no\)|Accept pairing \(yes/no\)|Authorize service .*\(yes/no\)', f): t = ''; k = re.search(r'Confirm passkey (\d+)', f); k and codigo_bt.update(id=m, codigo=k[1]); di('yes') # la persona ya eligió este equipo en el panel
+            elif 'Enter PIN code' in f: t = ''; di('0000')
+            elif 'Pairing successful' in f or 'org.bluez.Error.AlreadyExists' in f: r[:] = [0, '', '']; listo.set(); return
+            elif 'Failed to pair' in f: listo.set(); return
+        listo.set()
+    threading.Thread(target=oye, daemon=True).start(); time.sleep(.6); di('pair ' + m); listo.wait(45); codigo_bt.clear(); di('quit')
+    try: p.wait(3)
+    except subprocess.TimeoutExpired: p.kill()
+    return tuple(r)
 trabajo = None
 def instalando(): return trabajo is not None and trabajo.poll() is None
-def discos():
+def donde():
     try: a = json.load(open('/run/blackline-instalar'))
     except (OSError, ValueError): a = None
     return {'discos': [] if instalando() else json.loads(corre('/usr/lib/blackline/instalar', 'lista')[1] or '[]'), 'instalando': instalando(), 'avance': a}
@@ -92,7 +117,7 @@ def orden(q):
         if h == 'bt-soltar': return corre('bluetoothctl', 'disconnect', txt, t=15)
         if h == 'bt-olvidar': return corre('bluetoothctl', 'remove', txt, t=10)
         if not any(d['id'] == txt and d['guardado'] for d in (bt() or {'equipos': []})['equipos']):
-            r = corre('bluetoothctl', '--agent', 'NoInputNoOutput', '--timeout', '25', 'pair', txt, t=30)
+            r = emparejar(txt)
             if r[0]: return r
             corre('bluetoothctl', 'trust', txt, t=8)
         return corre('bluetoothctl', '--timeout', '15', 'connect', txt, t=20)
@@ -104,9 +129,12 @@ def orden(q):
         if q.get('palabra') not in ('BORRAR', 'ERASE') or not re.fullmatch(r'/dev/[a-z0-9]{2,20}', txt): return mal
         if instalando(): return 1, '', 'ocupado'
         global trabajo; trabajo = subprocess.Popen(['/usr/lib/blackline/instalar', 'disco', txt], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); return 0, '', ''
+    for m in PARTES:
+        if h in m.ORDENES: return m.orden(h, x, q)
     fin = {'apagar': 'poweroff', 'reiniciar': 'reboot', 'suspender': 'suspend'}.get(h)
     if fin: threading.Timer(.4, lambda: corre('systemctl', fin)).start(); return 0, '', ''
     return 1, '', 'orden'
+MOTIVOS = ('uso', 'lugar', 'solo', 'tipo', 'ocupado', 'controlador', 'sin respuesta', 'cerrado', 'copia', 'pantalla')
 class Puerta(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     def log_message(self, *a): pass
@@ -121,19 +149,44 @@ class Puerta(http.server.BaseHTTPRequestHandler):
         c = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
         if c.startswith('/_equipo/'):
             if not self.propia(): return self.manda(403)
-            f = {'estado': estado, 'wifi': wifi, 'discos': discos}.get(c[9:]); return self.manda(200, json.dumps(f(), ensure_ascii=False).encode()) if f else self.manda(404)
+            q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query))
+            if c == '/_equipo/archivo': return self.archivo(q)
+            f = {'estado': lambda _: estado(), 'wifi': lambda _: wifi(), 'discos': lambda _: donde()}.get(c[9:]) or next((m.VER[c[9:]] for m in PARTES if c[9:] in m.VER), None); return self.manda(200, json.dumps(f(q), ensure_ascii=False).encode()) if f else self.manda(404)
         if c == '/media/podcasts': # el lector de podcasts del sitio, que el escritorio pide a su propia dirección
             try:
                 with urllib.request.urlopen(urllib.request.Request('https://blackline-cad.org/media/podcasts?' + urllib.parse.urlsplit(self.path).query, headers={'User-Agent': 'BlacklineOS'}), timeout=15) as r: return self.manda(200, r.read(1 << 22))
             except (OSError, ValueError): return self.manda(424, b'{"error":"busqueda"}')
-        base = os.path.realpath(RAIZ); p = os.path.realpath(os.path.join(base, c.lstrip('/') + ('index.html' if c.endswith('/') else '')))
-        if not p.startswith(base + os.sep) or not os.path.isfile(p): return self.manda(404, b'404', 'text/plain')
+        base = codigo.carpeta(RAIZ); c == '/' and codigo.servido(); p = os.path.realpath(os.path.join(base, c.lstrip('/') + ('index.html' if c.endswith('/') else '')))
+        if '/.git' in p or not p.startswith(base + os.sep) or not os.path.isfile(p): return self.manda(404, b'404', 'text/plain')
         with open(p, 'rb') as f: self.manda(200, f.read(), mimetypes.guess_type(p)[0] or 'application/octet-stream', [('Cache-Control', 'no-cache')])
+    def archivo(self, q):
+        """Un archivo de Descargas o de un disco, para verlo en el escritorio. Se manda por partes."""
+        p = permitida(q.get('ruta', ''))
+        if not p or not os.path.isfile(p): return self.manda(404)
+        t = mimetypes.guess_type(p)[0] or 'application/octet-stream'; self.send_response(200); self.send_header('Content-Type', 'text/plain; charset=utf-8' if re.match(r'(text/|application/(x-)?(javascript|json|xhtml|xml))|image/svg', t) and not t.startswith('text/csv') else t); self.send_header('Content-Length', str(os.path.getsize(p))); self.send_header('X-Content-Type-Options', 'nosniff'); self.end_headers()
+        with open(p, 'rb') as f:
+            while b := f.read(1 << 20): self.wfile.write(b)
+    def do_PUT(self):
+        """Guarda en Descargas o en un disco un archivo que hizo el escritorio."""
+        n = int(self.headers.get('Content-Length') or 0); a = permitida(urllib.parse.unquote(self.headers.get('X-Ruta') or '') or DESCARGAS); nom = urllib.parse.unquote(self.headers.get('X-Nombre') or '').replace('/', ' ').strip('. ')[:120]; self.close_connection = True
+        if not self.propia() or self.path != '/_equipo/guardar' or not a or not nom or not os.path.isdir(a) or n > 4 << 30: return self.manda(403)
+        from base import libre
+        try:
+            s = libre(f'{a}/{nom}')
+            with open(s, 'wb') as f:
+                while n > 0 and (b := self.rfile.read(min(n, 1 << 20))): f.write(b); n -= len(b)
+                f.flush(); os.fsync(f.fileno())
+            if n: os.remove(s); return self.manda(400)
+            try: os.chown(s, *persona())
+            except OSError: pass
+            self.manda(200, json.dumps({'bien': True, 'ruta': s}, ensure_ascii=False).encode())
+        except OSError as e: self.manda(200, json.dumps({'bien': False, 'motivo': 'lugar' if e.errno == 28 else 'solo'}).encode())
     def do_POST(self):
         n = int(self.headers.get('Content-Length') or 0)
-        if not self.propia() or self.path != '/_equipo/orden' or n > 4096: self.close_connection = True; return self.manda(403)
-        try: r, _, e = orden(json.loads(self.rfile.read(n)))
+        if not self.propia() or self.path != '/_equipo/orden' or n > 65536: self.close_connection = True; return self.manda(403)
+        d = ''
+        try: r, d, e = orden(json.loads(self.rfile.read(n)))
         except (ValueError, TypeError, AttributeError): r, e = 1, 'datos'
-        motivo = '' if not r else 'clave' if re.search(r'[Ss]ecrets were required|802-11-wireless-security|property is invalid', e) else 'alcance' if 'No network with SSID' in e else 'falla'
-        self.manda(200, json.dumps({'bien': r == 0, 'motivo': motivo}).encode())
-if __name__ == '__main__': threading.Thread(target=hora, daemon=True).start(); http.server.ThreadingHTTPServer(('127.0.0.1', PUERTO), Puerta).serve_forever()
+        motivo = '' if not r else 'clave' if re.search(r'[Ss]ecrets were required|802-11-wireless-security|property is invalid', e) else 'alcance' if 'No network with SSID' in e else e if e in MOTIVOS else 'falla'
+        self.manda(200, json.dumps({'bien': r == 0, 'motivo': motivo, 'dato': d[:400] if r == 0 else ''}, ensure_ascii=False).encode())
+if __name__ == '__main__': [threading.Thread(target=f, daemon=True).start() for f in (hora, discos.nuevos)]; http.server.ThreadingHTTPServer(('127.0.0.1', PUERTO), Puerta).serve_forever()

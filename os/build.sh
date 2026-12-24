@@ -39,7 +39,7 @@ VIEJOS=""; [ "$ARCH" = i686 ] && VIEJOS="virtio_pci virtio_blk virtio_scsi crc32
 for d in $VIEJOS intel-lpss-pci pinctrl-{alderlake,broxton,cannonlake,geminilake,icelake,jasperlake,meteorlake,sunrisepoint,tigerlake} i2c-designware-platform i2c-designware-pci spi-pxa2xx-platform spi-pxa2xx-pci i2c-brcmstb i2c-bcm2835 \
   bcm2708_fb virtio-gpu bochs vmwgfx hyperv_drm vc4 v3d panel-raspberrypi-touchscreen rpi-panel-attiny-regulator rpi-panel-v2-regulator edt-ft5x06 goodix_ts raspberrypi-ts \
   xhci-pci-renesas xhci-pci xhci-plat-hcd ehci-pci ohci-pci dwc2 dwc3 usbhid hid-generic hid-multitouch hid-apple bcm5974 applespi hid-magicmouse hid-logitech-dj hid-logitech-hidpp hid-hyperv hyperv-keyboard i2c-hid-acpi i2c-hid-of elan_i2c psmouse virtio_input \
-  vmd ahci nvme usb-storage uas mmc_block sdhci-pci sdhci-acpi sdhci-brcmstb bcm2835-mmc vmw_pvscsi hv_storvsc isofs exfat nls_iso8859-1 ftdi_sio cp210x ch341 pl2303 cdc-acm rtc-pl031 rtc-rpi; do
+  vmd ahci nvme usb-storage uas mmc_block sdhci-pci sdhci-acpi sdhci-brcmstb bcm2835-mmc vmw_pvscsi hv_storvsc floppy sr_mod isofs udf ntfs3 exfat nls_iso8859-1 ftdi_sio cp210x ch341 pl2303 cdc-acm rtc-pl031 rtc-rpi; do
   modprobe -d "$OUT/kernel" -S "$VER" --show-depends "$d" 2>/dev/null | awk '$1=="insmod"{print $2}' | while read -r ko; do
     n=$(basename "$ko" | sed 's/\.zst$//'); grep -qx "$n" "$ROOT/lib/drivers/order" && continue
     case "$ko" in *.zst) zstd -dqc "$ko" > "$ROOT/lib/drivers/$n";; *) cp "$ko" "$ROOT/lib/drivers/$n";; esac; echo "$n" >> "$ROOT/lib/drivers/order"; done || true

@@ -21,7 +21,7 @@
     js_buy: en => { location.assign((location.protocol === 'https:' ? '' : 'https://blackline-cad.org') + '/os/?lang=' + (en ? 'en' : 'es') + '#pro'); },
     js_folder: () => { link(); },
     js_photo: () => { shot.value = ''; shot.click(); },
-    js_launch: (k, en) => { if (k === 2) away('https://blackline-cad.org/?mode=workspace'); else cinema(en, k === 1 ? 'musica' : ''); },
+    js_launch: (k, en) => { if (k > 9) { if (window.BlacklineEquipo) window.BlacklineEquipo(k); else if (k === 11) location.reload(); } else if (k === 2) away('https://blackline-cad.org/?mode=workspace'); else cinema(en, k === 1 ? 'musica' : ''); },
     js_visit: (p, n, en) => { const u = dec.decode(bytes(p, n)); if (u.startsWith('blackline:')) seek(u.slice(10), en); else if (u.startsWith('https://')) away(u); },
     js_import: () => { file.value = ''; file.click(); }
   };
@@ -47,7 +47,7 @@
   try {
     const inline = $('wasm'); let m;
     if (inline) m = await WebAssembly.instantiate(Uint8Array.from(atob(inline.textContent.trim()), c => c.charCodeAt(0)), { env });
-    else { const r = await fetch('blos.wasm?v=4409de3859a7'); if (!r.ok) throw new Error(r.status);
+    else { const r = await fetch('blos.wasm?v=1660e20a0573'); if (!r.ok) throw new Error(r.status);
       const parts = []; let n = 0; if (r.body) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; bar.style.width = Math.min(96, n / 1.9e4) + '%'; say(`${t('Cargando el sistema', 'Loading the system')}: ${(n / 1e6).toFixed(1)} MB`); } } else parts.push(await r.arrayBuffer());
       m = await WebAssembly.instantiate(await new Blob(parts).arrayBuffer(), { env }); }
     x = m.instance.exports;
@@ -55,7 +55,7 @@
   bar.style.width = '100%'; say(t('Abriendo tus archivos…', 'Opening your files…'));
   if (db) await new Promise(ok => { const r = store('readonly').openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return ok(); x.blos_file(...give(enc.encode(c.key)), ...give(new Uint8Array(c.value))); c.continue(); }; r.onerror = ok; });
   const size = () => { const r = box.getBoundingClientRect(); k = Math.min(devicePixelRatio || 1, Math.sqrt(8e6 / Math.max(1, r.width * r.height))); return [Math.max(240, Math.round(r.width * k)), Math.max(240, Math.round(r.height * k))]; };
-  const paint = () => { queued = false; const p = x.blos_draw(); if (p) ctx.putImageData(new ImageData(new Uint8ClampedArray(x.memory.buffer, p, w * h * 4), w, h), 0, 0); };
+  const paint = () => { queued = false; x.blos_host(window.BlacklineEquipo ? 1 : 0); const p = x.blos_draw(); if (p) ctx.putImageData(new ImageData(new Uint8ClampedArray(x.memory.buffer, p, w * h * 4), w, h), 0, 0); const cerrado = !!x.blos_locked(); if (cerrado !== paint.cerrado) { paint.cerrado = cerrado; dispatchEvent(new CustomEvent('blackline-bloqueo', { detail: cerrado })); } };
   const draw = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
   const fine = matchMedia('(pointer: fine)').matches, touch = !fine || matchMedia('(any-pointer: coarse)').matches && !matchMedia('(hover: hover)').matches;
   const ua = navigator.userAgent, device = [/iPhone|iPad|Android|Mac OS X|Windows|CrOS|Linux/.exec(ua)?.[0].replace(' OS X', ''), `${navigator.hardwareConcurrency || 1} CPU`].filter(Boolean).join(' · ');
@@ -73,7 +73,7 @@
   const flush = () => { for (const c of keys.value.replace(/\r/g, '')) x.blos_key(c === '\n' ? -1 : c.codePointAt(0)); keys.value = ''; draw(); };
   keys.addEventListener('input', e => { if (!e.isComposing) flush(); }); keys.addEventListener('compositionend', flush);
   const control = { Enter: -1, Backspace: -2, Escape: -3, Tab: -4, ArrowUp: -5, ArrowDown: -6, ArrowLeft: -7, ArrowRight: -8 };
-  addEventListener('keydown', e => { if (e.isComposing || e.ctrlKey || e.metaKey) return; if (control[e.key]) { e.preventDefault(); x.blos_key(control[e.key]); draw(); } else if (document.activeElement !== keys) keys.focus({ preventScroll: true }); });
+  addEventListener('keydown', e => { if (e.ctrlKey && e.altKey && !e.isComposing && (e.code === 'KeyL' || e.key === 'Escape')) { e.preventDefault(); x.blos_key(e.code === 'KeyL' ? -9 : -10); return draw(); } if (e.isComposing || e.ctrlKey || e.metaKey) return; if (control[e.key]) { e.preventDefault(); x.blos_key(control[e.key]); draw(); } else if (document.activeElement !== keys) keys.focus({ preventScroll: true }); });
   if (fine) keys.focus({ preventScroll: true });
   file.addEventListener('change', async () => { for (const f of file.files) x.blos_import(...give(enc.encode(f.name)), ...give(new Uint8Array(await f.arrayBuffer()))); draw(); });
   // Imagen de fondo: el navegador abre cualquier formato que conozca (también el de iPhone), y se guarda como JPG de tamaño razonable.

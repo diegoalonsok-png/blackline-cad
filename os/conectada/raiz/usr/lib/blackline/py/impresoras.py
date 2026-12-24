@@ -36,7 +36,7 @@ def buscar():
             if id_ in v or a['ip'].startswith('169.254'): continue
             pdl = x.get('pdl', ''); ipp = t in TIPOS[:2]; directa = ipp and any(k in pdl for k in ('urf', 'pwg-raster', 'application/pdf')); ruta = x.get('rp', 'ipp/print' if ipp else 'auto').lstrip('/')
             uri = f"{'ipps' if t == '_ipps._tcp' else 'ipp'}://{a['equipo']}:{a['puerto']}/{ruta}" if ipp else f"socket://{a['equipo']}:{a['puerto']}" if t == '_pdl-datastream._tcp' else f"lpd://{a['equipo']}/{ruta}"
-            igual = next((k for k, o in v.items() if o['equipo'] == a['equipo'] and a['equipo'] and o['modelo'] == modelo), None)
+            igual = not a['puerto'] or any(o['equipo'] == a['equipo'] and a['equipo'] and (o['modelo'] == modelo or o['nombre'] == limpio(a['nombre'])) for o in v.values())
             if igual: continue
             v[id_] = {'nombre': limpio(a['nombre']), 'modelo': limpio(modelo), 'lugar': limpio(x.get('note', '')), 'como': 'usb' if a['placa'] == 'lo' and a['ip'].startswith('127.') and a['puerto'] >= 60000 else 'red', 'directa': directa, 'uri': uri, 'equipo': a['equipo'], 'id': f"MFG:{x.get('usb_mfg', '')};MDL:{x.get('usb_mdl', '')};", 'pdl': pdl}
     for u, d in local.items():
@@ -85,7 +85,7 @@ def escaneres():
     v = []
     for l in corre('scanimage', '-f', '%d\t%v\t%m\t%t%n', t=45)[1].splitlines():
         p = l.split('\t')
-        if len(p) == 4 and not p[0].startswith('v4l'): v.append({'id': p[0], 'nombre': limpio(f'{p[1]} {p[2]}' if p[1] not in ('Noname', '') and not p[2].startswith(p[1]) else p[2]), 'como': 'red' if re.match(r'(airscan|escl)', p[0]) and '127.0.0.1' not in p[0] else 'usb'})
+        if len(p) == 4 and not p[0].startswith('v4l'): v.append({'id': p[0], 'nombre': limpio(f'{p[1]} {p[2]}' if p[1] not in ('Noname', '', 'eSCL', 'WSD') and not p[2].startswith(p[1]) else p[2]), 'como': 'red' if re.match(r'(airscan|escl)', p[0]) and '127.0.0.1' not in p[0] else 'usb'})
     global vistos; vistos = {x['id'] for x in v}; return {'escaneres': v}
 vistos = set()
 def escanear(q):

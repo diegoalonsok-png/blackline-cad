@@ -1,10 +1,10 @@
 #!/bin/sh
 # Monta en /datos la partición BLACKLINE del medio de arranque. Si es un pendrive con lugar libre, la crea ahí. Nunca toca otro disco.
 set -u
-mkdir -p /datos; medio=$(findmnt -no SOURCE /run/live/medium 2>/dev/null); padre=$(lsblk -no PKNAME "$medio" 2>/dev/null | head -1); disco=${padre:+/dev/$padre}; disco=${disco:-$medio}; corto=${disco#/dev/}
-listo() { mkdir -p /datos/red /datos/bluetooth /datos/navegador /var/lib/bluetooth; chown blackline: /datos/navegador; chmod 700 /datos/red /datos/bluetooth; mount --bind /datos/red /etc/NetworkManager/system-connections; mount --bind /datos/bluetooth /var/lib/bluetooth; echo "$1" > /run/blackline-datos; echo "blackline: datos en $1" > /dev/ttyS0 2>/dev/null; exit 0; }
+mkdir -p /datos; revisa() { e2fsck -p "$1" >/run/blackline-revision 2>&1; }; medio=$(findmnt -no SOURCE /run/live/medium 2>/dev/null); padre=$(lsblk -no PKNAME "$medio" 2>/dev/null | head -1); disco=${padre:+/dev/$padre}; disco=${disco:-$medio}; corto=${disco#/dev/}
+listo() { mkdir -p /datos/red /datos/bluetooth /datos/navegador /datos/descargas /datos/cups /var/lib/bluetooth /home/blackline/Downloads; chown blackline: /datos/navegador /datos/descargas; mount --bind /datos/descargas /home/blackline/Downloads; cp -an /etc/cups/. /datos/cups/; cp -a /etc/cups/cupsd.conf /etc/cups/cups-files.conf /datos/cups/; mount --bind /datos/cups /etc/cups; chmod 700 /datos/red /datos/bluetooth; mount --bind /datos/red /etc/NetworkManager/system-connections; mount --bind /datos/bluetooth /var/lib/bluetooth; echo "$1" > /run/blackline-datos; echo "blackline: datos en $1" > /dev/ttyS0 2>/dev/null; exit 0; }
 p=$(lsblk -nrpo NAME,LABEL "$disco" 2>/dev/null | awk '$2=="BLACKLINE"{print $1; exit}')
-[ -n "$p" ] && mount -o noatime,nosuid,nodev "$p" /datos && listo "$p"
+[ -n "$p" ] && { revisa "$p"; true; } && mount -o noatime,nosuid,nodev "$p" /datos && listo "$p"
 if [ -b "$disco" ] && [ "$(cat "/sys/block/$corto/ro" 2>/dev/null)" = 0 ] && udevadm info -q property "$disco" | grep -q '^ID_BUS=usb'; then
   sgdisk -e "$disco" >/dev/null 2>&1
   if sgdisk -n 0:0:0 -t 0:8300 -c 0:"Datos Blackline" "$disco" >/dev/null 2>&1; then
