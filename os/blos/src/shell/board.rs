@@ -84,6 +84,7 @@ impl Shell {
 
     /// El puntero está sobre el dock: hay que redibujar cuando entra, se mueve adentro o sale.
     pub(super) fn hovering(&mut self, x: i32, y: i32) -> bool {
+        if self.menu && !self.cover { let at = |z: &Self, p: Option<(i32, i32)>| p.and_then(|(a, b)| z.hits.iter().rposition(|h| h.0.has(a, b))); let (old, new) = (at(self, self.hover_at), at(self, Some((x, y)))); self.hover_at = Some((x, y)); if old != new { if let Some(Act::Sub(k)) = new.map(|i| self.hits[i].1.clone()) { self.sub = k; } } return old != new; }
         let live = !self.touch && self.style == DOCK && !self.tall && !self.cover && !self.menu && self.panel == 0 && !self.keys; let step = self.u(4).max(1); let zone = Rect::new(self.dock_at.x - self.u(20), self.dock_at.y - self.u(6), self.dock_at.w + self.u(40), self.c.h); let now = if live && self.dock_at.w > 0 && zone.has(x, y) { Some(x / step * step) } else { None }; let new = now != self.hover; self.hover = now; new
     }
     /// Cuánto crece un ícono (0 a 1) según su distancia al puntero.

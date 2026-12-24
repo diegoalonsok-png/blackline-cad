@@ -22,10 +22,14 @@ fn with<R: Default>(f: impl FnOnce(&mut Shell) -> R) -> R { SHELL.with_borrow_mu
 /// 0 mover, 1 apretar, 2 soltar, 3 rueda. Devuelve 1 si hay que redibujar.
 #[no_mangle] pub extern "C" fn blos_pointer(k: i32, x: i32, y: i32, touch: i32) -> i32 { with(|s| { if k == 1 { s.set_touch(touch > 0) } s.pointer(match k { 0 => Event::Move(x, y), 1 => Event::Press(x, y), 2 => Event::Release(x, y), _ => Event::Scroll(y) }) as i32 }) }
 /// Un carácter Unicode, o de -1 a -8 las teclas de control.
-#[no_mangle] pub extern "C" fn blos_key(k: i32) { with(|s| if let Some(e) = match k { -1 => Some(Event::Enter), -2 => Some(Event::Back), -3 => Some(Event::Esc), -4 => Some(Event::Tab), -5 => Some(Event::Up), -6 => Some(Event::Down), -7 => Some(Event::Left), -8 => Some(Event::Right), k => char::from_u32(k as u32).map(Event::Char) } { s.event(e) }) }
+#[no_mangle] pub extern "C" fn blos_key(k: i32) { with(|s| if let Some(e) = match k { -1 => Some(Event::Enter), -2 => Some(Event::Back), -3 => Some(Event::Esc), -4 => Some(Event::Tab), -5 => Some(Event::Up), -6 => Some(Event::Down), -7 => Some(Event::Left), -8 => Some(Event::Right), -9 => Some(Event::Lock), -10 => Some(Event::Quit), -11 => Some(Event::Find), -12 => Some(Event::Nav(0, -1)), -13 => Some(Event::Nav(0, 1)), -14 => Some(Event::Nav(-1, 0)), -15 => Some(Event::Nav(1, 0)), -16 => Some(Event::Menu), k => char::from_u32(k as u32).map(Event::Char) } { s.event(e) }) }
 #[no_mangle] pub extern "C" fn blos_import(p: *mut u8, pn: usize, b: *mut u8, bn: usize) { let (n, d) = (text(p, pn), take(b, bn)); with(|s| s.import(&n, &d)) }
 /// Estado de la carpeta vinculada (ver Shell::set_folder) y su nombre.
 #[no_mangle] pub extern "C" fn blos_folder(k: i32, p: *mut u8, n: usize) { let s = text(p, n); with(|x| x.set_folder(k.clamp(0, 3) as u8, s)) }
+/// La página puede apagar el equipo y abrir sus paneles (edición conectada).
+#[no_mangle] pub extern "C" fn blos_host(on: i32) { with(|s| s.set_host(on > 0)) }
+/// 1 con la pantalla bloqueada.
+#[no_mangle] pub extern "C" fn blos_locked() -> i32 { with(|s| s.locked() as i32) }
 /// Aviso de la página para la persona.
 #[no_mangle] pub extern "C" fn blos_say(p: *mut u8, n: usize) { let s = text(p, n); with(|x| x.say(s)) }
 /// Carga de la batería, si el navegador la informa.

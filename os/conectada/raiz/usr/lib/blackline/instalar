@@ -28,7 +28,7 @@ def instalar(d):
         time.sleep(.2)
     corre('mkfs.vfat', '-F', '32', '-n', 'BLACKLINEOS', p(2)); corre('mkfs.ext4', '-qF', '-L', 'BLACKLINE', p(3)); os.makedirs(M, exist_ok=True); corre('mount', p(2), M)
     try:
-        os.makedirs(f'{M}/live'); total = sum(os.path.getsize(f'{MEDIO}/live/{f}') for f in ('vmlinuz', 'initrd', 'filesystem.squashfs')); hecho = 0
+        os.makedirs(f'{M}/live'); total = sum(os.path.getsize(f'{MEDIO}/live/{f}') for f in ('vmlinuz', 'initrd', 'filesystem.squashfs')); os.path.exists(f'{MEDIO}/live/SUMA') and open(f'{M}/live/SUMA', 'w').write(open(f'{MEDIO}/live/SUMA').read()); hecho = 0
         for f in ('vmlinuz', 'initrd', 'filesystem.squashfs'):
             with open(f'{MEDIO}/live/{f}', 'rb') as a, open(f'{M}/live/{f}', 'wb') as b:
                 while t := a.read(4 << 20): b.write(t); hecho += len(t); b.flush(); os.fdatasync(b.fileno()); dice(8 + 78 * hecho // total, 'copia')

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Terminal de Blackline OS.
+[ "$(id -u)" = 0 ] && printf '\033[33mAdministrador. Lo que cambies fuera de /datos se pierde al apagar.\nAdministrator. Anything changed outside /datos is lost at shutdown.\033[0m\n'
+printf 'Blackline OS %s   codigo · nano · git · python3 · blackline-auditar\n\n' "$(cat /usr/share/blackline/VERSION)"
+PS1='\w \$ ' exec bash --norc -i

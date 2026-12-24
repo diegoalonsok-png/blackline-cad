@@ -8,6 +8,8 @@ mkdir -p "$O/iso/live" "$O/iso/boot/grub"
 P=(linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv udev dbus dbus-user-session polkitd sudo kmod procps
   network-manager wpasupplicant dnsmasq-base modemmanager usb-modeswitch iw rfkill wireless-regdb bluez
   pipewire pipewire-pulse pipewire-alsa wireplumber libspa-0.2-bluetooth alsa-ucm-conf
+  cups cups-client cups-filters cups-ipp-utils ipp-usb avahi-daemon avahi-utils libnss-mdns bluez-cups printer-driver-hpcups printer-driver-brlaser printer-driver-splix printer-driver-gutenprint printer-driver-ptouch foomatic-db-compressed-ppds sane-utils sane-airscan
+  grim slurp systemd-zram-generator smartmontools exfatprogs eject xorriso iproute2 foot fonts-noto-mono bash nano less git
   upower brightnessctl thermald pciutils usbutils mesa-va-drivers intel-media-va-driver v4l-utils
   labwc chromium python3 fonts-noto-core fonts-noto-color-emoji xwayland libgl1-mesa-dri
   shim-signed grub-efi-amd64-signed grub-efi-amd64-bin grub-pc-bin grub2-common efibootmgr parted gdisk fdisk e2fsprogs dosfstools debian-archive-keyring ca-certificates curl tzdata systemd-timesyncd
@@ -26,15 +28,19 @@ N=$(ls "$R/lib/modules"); W=$O/broadcom
 mmdebstrap --variant=minbase --architectures=amd64 --components='main non-free non-free-firmware' --include="linux-headers-$N,broadcom-sta-dkms" trixie "$W" "deb [signed-by=$K] http://deb.debian.org/debian trixie main non-free non-free-firmware" "deb [signed-by=$K] http://security.debian.org/debian-security trixie-security main"
 M=$(find "$W/lib/modules/$N/updates" -name 'wl.ko*' | head -1); [ -n "$M" ] || { cat "$W"/var/lib/dkms/broadcom-sta/*/build/make.log 2>/dev/null | tail -30; echo 'No se compiló el controlador de Broadcom'; exit 1; }
 mkdir -p "$R/lib/modules/$N/updates" "$R/usr/share/doc/broadcom-sta"; cp "$M" "$R/lib/modules/$N/updates/"; cp "$W/usr/share/doc/broadcom-sta-dkms/copyright" "$R/usr/share/doc/broadcom-sta/"; echo 'blacklist wl' > "$R/etc/modprobe.d/blackline-wl.conf"; chroot "$R" depmod "$N"
-cp -r raiz/. "$R/"; chmod 755 "$R"/usr/lib/blackline/*; mkdir -p "$R/usr/share/blackline"; cp -r ../app/. "$R/usr/share/blackline/"; sed -i 's#</body>#<script src="equipo.js"></script></body>#' "$R/usr/share/blackline/index.html"; grep -q equipo.js "$R/usr/share/blackline/index.html"; echo "$V" > "$R/usr/share/blackline/VERSION"
+cp -r raiz/. "$R/"; chmod 755 "$R"/usr/lib/blackline/* "$R"/usr/bin/codigo "$R"/usr/bin/blackline-auditar; mkdir -p "$R/usr/share/blackline"; cp -r ../app/. "$R/usr/share/blackline/"; sed -i 's#</body>#<script src="equipo.js"></script><script src="panel.js"></script></body>#' "$R/usr/share/blackline/index.html"; grep -q equipo.js "$R/usr/share/blackline/index.html"; echo "$V" > "$R/usr/share/blackline/VERSION"
 chroot "$R" sh -ec '
-  useradd -m -s /bin/sh -G audio,video,input,render,netdev,bluetooth blackline; passwd -l root >/dev/null; echo blackline > /etc/hostname; echo "127.0.0.1 localhost blackline" > /etc/hosts
-  systemctl enable blackline-firmware blackline-cuidado blackline-placas blackline-datos blackline-equipo blackline-sesion NetworkManager bluetooth ModemManager systemd-timesyncd; systemctl disable getty@tty1 || true; systemctl set-default multi-user.target
+  groupadd -rf scanner; groupadd -rf lp; useradd -m -s /bin/sh -G audio,video,input,render,netdev,bluetooth,lp,scanner blackline; passwd -l root >/dev/null; echo blackline > /etc/hostname; echo "127.0.0.1 localhost blackline" > /etc/hosts
+  systemctl enable blackline-firmware blackline-cuidado blackline-placas blackline-datos blackline-equipo blackline-sesion cups avahi-daemon NetworkManager bluetooth ModemManager systemd-timesyncd; systemctl disable getty@tty1 || true; systemctl set-default multi-user.target
+  sed -i "s/^Browsing .*/Browsing No/; s/^WebInterface .*/WebInterface No/" /etc/cups/cupsd.conf; sed -i "s/^v4l$/#v4l/; s/^escl$/#escl/; s/^net$/#net/" /etc/sane.d/dll.conf
+  systemctl disable smartmontools 2>/dev/null || true; ls /usr/sbin/cups-browsed 2>/dev/null && exit 1
+  printf "[zram0]\nzram-size = min(ram, 8192)\ncompression-algorithm = zstd\nswap-priority = 100\n" > /etc/systemd/zram-generator.conf; printf "vm.swappiness=150\nvm.page-cluster=0\n" > /etc/sysctl.d/60-blackline.conf
   update-initramfs -u -k all'
 mkdir -p "$R/usr/lib/blackline-efi"; grub-mkimage -O i386-efi -p /EFI/debian -o "$R/usr/lib/blackline-efi/BOOTIA32.EFI" part_gpt part_msdos fat iso9660 search search_label search_fs_uuid normal configfile linux all_video gfxterm echo test
 cp "$R"/boot/vmlinuz-* "$O/iso/live/vmlinuz"; cp "$R"/boot/initrd.img-* "$O/iso/live/initrd"
 chroot "$R" dpkg-query -W -f '${source:Package}\t${source:Version}\t${Package}\n' | sort > "$O/iso/PAQUETES.txt"
 mksquashfs "$R" "$O/iso/live/filesystem.squashfs" -comp zstd -Xcompression-level 19 -noappend -quiet -wildcards -e 'boot/*' 'var/lib/apt/lists/*' 'var/cache/apt/*'
+(cd "$O/iso/live" && sha256sum filesystem.squashfs > SUMA)
 cat > "$O/iso/boot/grub/grub.cfg" <<'G'
 set timeout=0
 insmod all_video
