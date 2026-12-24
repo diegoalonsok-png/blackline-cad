@@ -42,7 +42,7 @@ test("sums are done by code, exactly, and anything else is refused",()=>{
  for(const x of ["1/0","fetch(1)","2+","3 4 5","(1+2","process.exit"])assert.equal(calc(x),null,x);
 });
 test("a word problem is answered with the checked figure and keeps the thread",async()=>{
- const seen=[],AI={run:async(m,p)=>{seen.push(p.messages);return {response:seen.length===1?'{"kind":"think","subject":"","query":"¿Cuántas cajas para 14,4 m²?","sums":["4.5*3.2","14.4/1.5"]}':"**Necesitás 10 cajas.**\n- 14,4 m² ÷ 1,5"}}},db={prepare:()=>({bind:()=>({first:async()=>({attempts:1})})})};
+ const seen=[],AI={run:async(m,p)=>{seen.push(p.messages);if(m.includes("gpt-oss")&&seen.length===2)assert.equal(p.reasoning_effort,"low");return {response:seen.length===1?'{"kind":"think","subject":"","query":"¿Cuántas cajas para 14,4 m²?","sums":["4.5*3.2","14.4/1.5"]}':"**Necesitás 10 cajas.**\n- 14,4 m² ÷ 1,5"}}},db={prepare:()=>({bind:()=>({first:async()=>({attempts:1})})})};
  const r=await ask({request:new Request("https://blackline-cad.org/search/answer",{method:"POST",headers:{"Content-Type":"application/json",Origin:"https://blackline-cad.org","Sec-Fetch-Site":"same-origin"},body:JSON.stringify({q:"y cuantas cajas necesito?",lang:"es",past:[{q:"piso de 4,5 x 3,2",a:"14,4 m²"}]})}),env:{AI,CROQUIS_QUOTA:db}}),d=await r.json();
  assert.equal(d.kind,"think");assert.deepEqual(d.sums,["4.5*3.2 = 14.4","14.4/1.5 = 9.6"]);assert.equal(d.parts[0][0].text,"Necesitás 10 cajas.");assert.ok(seen[1].some(m=>m.content.includes("14.4/1.5 = 9.6"))&&seen[1].some(m=>m.role==="assistant"));assert.deepEqual(d.sources,[]);
 });
