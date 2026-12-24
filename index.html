@@ -5588,6 +5588,7 @@ function cadBoundaryAtPoint(p){
  const options=state.entities.filter(e=>layerFor(e).visible&&!layerFor(e).locked&&e.type!=='hatch').map(e=>({pts:hatchBoundaryVertices(e),layer:e.layer})).filter(o=>o.pts&&o.pts.length>2&&cadHatchPointInPolygon(p,o.pts));
  for(const loop of cadHatchLineLoops())if(cadHatchPointInPolygon(p,loop.pts))options.push(loop);
  {const face=cadFaceAtPoint(p);if(face)options.push({...face})}
+ cadRoomOption(p,options);
  options.sort((a,b)=>cadHatchPolygonArea(a.pts)-cadHatchPolygonArea(b.pts));
  if(!options.length)return toast('BOUNDARY: no se encontró un contorno cerrado / no closed area found');
  saveHistory();const pts=options[0].pts.map(q=>P(q.x,q.y)),e={id:state.nextId++,type:'polyline',pts,closed:true,layer:state.layerId};state.entities.push(e);state.selected=[e.id];
@@ -5595,10 +5596,19 @@ function cadBoundaryAtPoint(p){
  updateAll();const msg='BOUNDARY · '+m2.toFixed(2).replace('.',',')+' m² · '+(per/k).toFixed(2).replace('.',',')+' m';log(msg);toast(msg);
 }
 function cadOops(){if(!cadLastErased.length)return toast('OOPS: nada para recuperar / nothing to restore');saveHistory();const ids=new Set(state.entities.map(e=>e.id));const back=cadLastErased.filter(e=>!ids.has(e.id));state.entities.push(...back);state.selected=back.map(e=>e.id);cadLastErased=[];updateAll();log('OOPS · '+back.length);}
+/* Un ambiente con puertas no es un contorno cerrado: se cierran los vanos y se toma su cara interior.
+   Solo gana si no hay otro contorno o si el que hay es más grande (el terreno, la casa entera). */
+function cadRoomOption(p,options){
+ try{const k=1000/U[state.unit],list=state.entities.filter(e=>layerFor(e).visible&&e.type!=='hatch');if(!window.BlacklineRoomOutline||list.length>20000)return;
+  const o=BlacklineRoomOutline.outline(cadHouseAnalysis(list),p.x/k,p.y/k);if(!o)return;const pts=o.pts.map(q=>P(q[0]*k,q[1]*k)),least=Math.min(...options.map(v=>cadHatchPolygonArea(v.pts)));
+  if(cadHatchPointInPolygon(p,pts)&&(!options.length||o.doors&&cadHatchPolygonArea(pts)<least*.97))options.push({pts,layer:state.layerId});
+ }catch(e){console.warn('room outline',e)}
+}
 function cadHatchAtPoint(p){
  const options=state.entities.filter(e=>layerFor(e).visible&&!layerFor(e).locked).map(e=>({pts:hatchBoundaryVertices(e),layer:e.layer})).filter(o=>o.pts&&cadHatchPointInPolygon(p,o.pts));
  for(const loop of cadHatchLineLoops())if(cadHatchPointInPolygon(p,loop.pts))options.push(loop);
  {const face=cadFaceAtPoint(p);if(face)options.push({...face,layer:state.layerId})}
+ cadRoomOption(p,options);
  options.sort((a,b)=>cadHatchPolygonArea(a.pts)-cadHatchPolygonArea(b.pts));
  if(!options.length)return toast('HATCH: no se encontró un contorno cerrado');
  cadHatchCreate(options.slice(0,1),true);
@@ -14833,5 +14843,6 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 </script>
 <link rel="stylesheet" href="cad-skins.css?v=20261223-skins5">
 <script src="cad-skins.js?v=20261223-skins5"></script>
+<script src="cad-room-outline.js?v=1"></script>
 <script src="cad-arq-guide.js?v=20261224-tex"></script>
 </body></html>

@@ -18,3 +18,7 @@ Son animaciones de presentación. En el pabellón se procesaron las mallas de `b
 ## Insertar bloques y plantas (22 dic 2026)
 
 `insert-blocks-*.mp4`, `insert-plans-*.mp4` e `insert-arq-*.mp4` (17 a 19 s, en español e inglés) son grabaciones del programa real en Chrome: búsqueda, botón de inserción, clic en el dibujo y resultado. Se agregaron el cursor, los rótulos y los movimientos de cámara, y se abreviaron las esperas. La planta filmada en Blackline Plans es la tipología propia `T-3D-120a`. Se regraban con `scripts/portal-films/film.py`.
+
+## Sombreados y láminas (24 dic 2026)
+
+`hatch-*.mp4` (29 s, en español e inglés) muestra el programa real: biblioteca de sombreados dentro del dibujo, búsqueda, inserción y clic en la pileta, el estar y el jardín. Se agregaron el cursor y los movimientos de cámara, y se abreviaron las esperas. `lamina-patio.webp` y `lamina-pilar.webp` son las láminas que arma el corte del CAD3D con las dos casas de ejemplo; la armadura dibujada es esquemática.
