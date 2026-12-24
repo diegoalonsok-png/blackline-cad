@@ -15601,11 +15601,18 @@ async function importCADFile(ev,prefer3D=false){
   if(request!==importSequence)return;
   if(prefer3D){
    try{return cad3dParseDXF3D(raw,file.name);}catch(err){if(!String(err.message||err).startsWith('El DXF no contiene caras 3D ni mallas'))throw err;}
+   // Una planta 2D se levanta: muros, puertas y ventanas editables en lugar de un calco plano.
+   const raise=window.BlacklinePlan3D?.read;
+   if(raise){if(!cad3dFileReplaceOK())return;if(await raise(new File([raw],file.name.replace(/\.dwg$/i,'.dxf'))))return;}
   }
   var plan=dxfToUnderlay(raw,file.name);
   if(!plan){text('Importación cancelada');return;}
   setPlanReference(plan);
- }catch(e){if(request===importSequence)text('Error importando plano: '+(e.message||e));}
+ }catch(e){
+  // Un plano muy denso no entra como calco: se levanta directamente en 3D.
+  const raise=/30,000 segments/.test(e.message||'')&&window.BlacklinePlan3D?.read;
+  if(raise&&raw&&request===importSequence&&cad3dFileReplaceOK()&&await raise(new File([raw],file.name.replace(/\.dwg$/i,'.dxf'))))return;
+  if(request===importSequence)text('Error importando plano: '+(e.message||e));}
 }
 
 var cad3dFileName='Untitled.3djson',cad3dFileHandle=null,cad3dAutosaveTimer=null,cad3dSaveBusy=false;
