@@ -14697,12 +14697,12 @@ window.cadSheetDims=cadSheetDims;for(const k in cadSheetDimLayers)$('layoutDims-
 function cadSheetFrom3D(p){
  const k=1000/U[state.unit],tag=String(p.key||'').slice(0,80),L=(name,color,width,linetype)=>{let l=state.layers.find(x=>x.name===name);if(!l){let id='sheet-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');while(state.layers.some(x=>x.id===id))id+='-';l={id,name,visible:true,locked:false,color,width,linetype:linetype||'CONTINUOUS'};state.layers.push(l)}return l.id};
  saveHistory();state.entities=state.entities.filter(e=>e.sheet3d!==tag);state.selected=[];
- const layers={level:L('A-LEVELS','#4aa8ff',.18,'CENTER'),grid:L('A-GRID','#c08bff',.13,'CENTER'),dim:L('A-SHEET-DIM','#5ec8ff',.13),roomdim:L('A-ROOM-DIM','#7ee0b8',.13),tag:L('A-OPENING-TAGS','#ffd166',.13),tree:L('LANDSCAPE','#8dbb87',.13),door:L('DOORS','#ffd166',.13),win:L('WINDOWS','#7cc4ff',.05),paper:L('A-SECTION-MARK','#ff6b5e',.5),text:L('A-ROOMS','#f2d37c',.18),mark:L('A-SECTION-MARK','#ff6b5e',.5),poche:L('A-MATERIALS','#aeb6bd',.05),steel:L('A-REBAR','#ff5a4d',.3),ground:L('A-GROUND','#b0967a',.7),earth:L('A-GROUND-HATCH','#7d6a57',.09),table:L('A-SCHEDULE','#d8dee3',.18)};
+ const layers={level:L('A-LEVELS','#4aa8ff',.18,'CENTER'),grid:L('A-GRID','#c08bff',.13,'CENTER'),dim:L('A-SHEET-DIM','#5ec8ff',.13),roomdim:L('A-ROOM-DIM','#7ee0b8',.13),tag:L('A-OPENING-TAGS','#ffd166',.13),tree:L('LANDSCAPE','#8dbb87',.13),door:L('DOORS','#ffd166',.13),win:L('WINDOWS','#7cc4ff',.05),paper:L('A-SECTION-MARK','#ff6b5e',.5),text:L('A-ROOMS','#f2d37c',.18),mark:L('A-SECTION-MARK','#ff6b5e',.5),poche:L('A-MATERIALS','#aeb6bd',.05),steel:L('A-REBAR','#ff5a4d',.3),ground:L('A-GROUND','#b0967a',.7),earth:L('A-GROUND-HATCH','#7d6a57',.09),table:L('A-SCHEDULE','#d8dee3',.18),fine:L('A-JOINERY-FINE','#b6c2cc',.09),joint:L('A-JOINERY','#d8dee3',.3)};
  for(const [k,n] of Object.entries(cadSheetDimLayers)){const l=state.layers.find(x=>x.name===n);if(l&&p.dims)l.visible=p.dims[k]!==false}
  let count=0;const views=[];
  for(const g of p.groups.slice(0,12)){
   const O=g.origin,Q=q=>P(O.x+q[0]*k,O.y+q[1]*k),add=e=>{e.id=state.nextId++;e.sheet3d=tag;state.entities.push(e);count++};
-  for(const m of (g.marks||[]).slice(0,4000)){const layer=layers[m.on]||layers.dim,plainLine=m.solid?{linetype:'CONTINUOUS'}:m.dash?{linetype:'HIDDEN'}:{};
+  for(const m of (g.marks||[]).slice(0,9000)){const layer=layers[m.on]||layers.dim,plainLine=m.solid?{linetype:'CONTINUOUS'}:m.dash?{linetype:'HIDDEN'}:{};
    if(m.t==='line')add({type:'line',a:Q(m.a),b:Q(m.b),layer,...plainLine});
    else if(m.t==='poly')add({type:'polyline',pts:m.p.map(Q),closed:!!m.closed,layer,...plainLine});
    else if(m.t==='fill')add({type:'hatch',pts:m.p.map(Q),...(m.holes?.length?{holes:m.holes.map(h=>h.map(Q))}:{}),hatchStyle:m.style||'solid',...(m.sp?{hatchSpacing:m.sp*k,hatchAngle:0,width:.05}:{}),...(m.tone?{tone:m.tone,color:m.tone}:{}),layer});
@@ -14860,7 +14860,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad-overhead.js?v=1','cad-plan-view.js?v=3','cad3d-lab.js?v=20261224-fachada','cad3d-vistas.js?v=20261224-dims','cad3d-lamina.js?v=20261224-abren','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-7'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad-overhead.js?v=1','cad-plan-view.js?v=3','cad3d-lab.js?v=20261224-fachada','cad3d-vistas.js?v=20261224-dims','cad3d-lamina.js?v=20261224-cotas','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-7'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
