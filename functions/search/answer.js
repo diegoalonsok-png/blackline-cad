@@ -5,6 +5,8 @@ import {topic,wiki,tidy} from "../../lib/topic.mjs";
 import {boxes,read} from "../../lib/egypt.mjs";
 import {check} from "./overview.js";
 const DAILY=80,EMBED="@cf/baai/bge-m3";
+// Para razonar y sacar cuentas: el que mejor respondió la prueba del 24/12/2026 entre los modelos abiertos disponibles (unas 20 neuronas por respuesta).
+const REASON="@cf/openai/gpt-oss-120b";
 const fold=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const said=r=>r?.choices?.[0]?.message?.content??r?.response??"";
 /** Parte un artículo en párrafos de tamaño parejo, cada uno con el título de su sección. */
@@ -55,7 +57,9 @@ sums: when figures must be calculated, up to 4 arithmetic expressions with digit
  }catch{}
  // Cuentas, razonamiento y conversación: no hay artículo que citar y la página lo dice.
  const think=async()=>{
-  const r=await env.AI.run(MODEL,{max_tokens:480,temperature:.3,chat_template_kwargs:{enable_thinking:false},messages:[{role:"system",content:`You are the assistant of Blackline Search. Answer in ${tongue}, clearly and briefly: the result or answer first, then the reasoning in a few short steps when it helps. Plain text without Markdown, tables or links. For figures use exactly the checked calculations you are given; if the question lacks a needed value, say which one. You cannot see live data (prices, weather, news, exchange rates): say so instead of guessing. Say when you are not sure. On health, law or money give general information and suggest a professional; if someone may be in danger, urge them kindly to contact local emergency services or someone they trust. Refuse harmful requests.${kind==="talk"?" Keep it to one or two friendly sentences.":""}`},...talk,{role:"user",content:query+(sums.length?"\n\nChecked calculations:\n"+sums.map(x=>x[0]+" = "+x[1]).join("\n"):"")}]});
+  const messages=[{role:"system",content:`You are the assistant of Blackline Search. Answer in ${tongue}, clearly and briefly: the result or answer first, then the reasoning in a few short steps when it helps. Plain text without Markdown, tables or links. For figures use exactly the checked calculations you are given; if the question lacks a needed value, say which one. You cannot see live data (prices, weather, news, exchange rates): say so instead of guessing. Say when you are not sure. On health, law or money give general information and suggest a professional; if someone may be in danger, urge them kindly to contact local emergency services or someone they trust. Refuse harmful requests.${kind==="talk"?" Keep it to one or two friendly sentences.":""}`},...talk,{role:"user",content:query+(sums.length?"\n\nChecked calculations:\n"+sums.map(x=>x[0]+" = "+x[1]).join("\n"):"")}];
+  let r=null;if(kind!=="talk")try{r=await env.AI.run(REASON,{max_tokens:1100,temperature:.2,reasoning_effort:"low",messages});if(!said(r).trim())r=null}catch{}
+  r??=await env.AI.run(MODEL,{max_tokens:480,temperature:.3,chat_template_kwargs:{enable_thinking:false},messages});
   return reply({parts:prose(said(r)),sources:[],query,kind,sums:sums.map(x=>x[0]+" = "+x[1])});
  };
  if(kind!=="fact")try{return await think()}catch{return reply({error:"model"},503)}
