@@ -82,7 +82,10 @@ const css=`#cad3dLab .v3d{position:absolute;top:12px;right:12px;z-index:6;displa
 @media(max-width:760px){#cad3dLab .v3d{top:auto;bottom:52px;right:8px;left:8px;align-items:stretch;max-width:none}#cad3dLab .v3dBar button{min-width:46px;flex:1}#cad3dLab .v3dPad{bottom:176px}}`;
 
 const $=q=>C.root.querySelector(q),num=(v,d=2)=>v.toFixed(d).replace('.',EN()?'.':',')+' m';
-const levelName=l=>l.name||(l.roof?L('Cubierta','Roof'):l.order===0?L('Planta baja','Ground floor'):L('Nivel ','Level ')+l.order);
+const COMMON={'planta baja':'Ground floor','planta alta':'Upper floor','cubierta':'Roof','azotea':'Roof terrace','subsuelo':'Basement','entrepiso':'Mezzanine'};
+const levelName=l=>(EN()&&COMMON[l.name.trim().toLowerCase()])||l.name||(l.roof?L('Cubierta','Roof'):l.order===0?L('Planta baja','Ground floor'):L('Nivel ','Level ')+l.order);
+/* Caja del edificio por sus muros: el jardín no debe alejar etiquetas ni encuadre. */
+function body(){const b=C.bounds(true),w=C.records.filter(r=>r.type==='wall'&&C.visible(r));if(w.length<3)return b;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const r of w){const a=(+r.rot||0)*Math.PI/180,u=Math.abs(Math.cos(a))*r.w/2+Math.abs(Math.sin(a))*r.d/2,v=Math.abs(Math.sin(a))*r.w/2+Math.abs(Math.cos(a))*r.d/2;x0=Math.min(x0,r.x-u);x1=Math.max(x1,r.x+u);y0=Math.min(y0,r.y-v);y1=Math.max(y1,r.y+v)}return{...b,x:(x0+x1)/2,y:(y0+y1)/2,width:x1-x0,depth:y1-y0}}
 const levels=()=>levelsOf(C.records.filter(C.visible));
 function solid(o){// relleno del corte: sólo cuerpos opacos; el vidrio y los árboles recortados no se rellenan
  if(!o.isMesh||o.userData.v3dCap||o.userData.cadProfileFace||o.userData.cadCutout||o.userData.cadWallTexture)return false;
@@ -114,19 +117,19 @@ function place(){
 function drawGuides(ls){// aristas verticales punteadas que atan cada nivel con el siguiente
  if(guides){C.scene.remove(guides);guides.geometry.dispose();guides.material.dispose();guides=null;}
  if(S.mode!=='levels'||S.shift<.3||S.level>=0||ls.length<2)return;
- const T=C.T,b=C.bounds(true),x=b.width/2,y=b.depth/2,pts=[];
+ const T=C.T,b=body(),x=b.width/2,y=b.depth/2,pts=[];
  for(let i=0;i<ls.length-1;i++){const z=ls[i+1].elevation;for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]])pts.push(new T.Vector3(b.x+sx*x,b.y+sy*y,z-.2+S.shift*i),new T.Vector3(b.x+sx*x,b.y+sy*y,z-.2+S.shift*(i+1)));}
  guides=new T.LineSegments(new T.BufferGeometry().setFromPoints(pts),new T.LineDashedMaterial({color:0x35505f,dashSize:.18,gapSize:.14,toneMapped:false}));guides.computeLineDistances();C.scene.add(guides);
 }
 function frameLevels(ls){// encuadra el conjunto separado
- const b=C.bounds(true),h=b.height+S.shift*(ls.length-1),fov=35*Math.PI/180,v=$('.view'),asp=v.clientWidth/Math.max(1,v.clientHeight);
+ const b=body(),h=b.height+S.shift*(ls.length-1),fov=35*Math.PI/180,v=$('.view'),asp=v.clientWidth/Math.max(1,v.clientHeight);
  C.target.set(b.x,b.y,b.z+S.shift*(ls.length-1)/2);const span=Math.max(h*1.15,Math.hypot(b.width,b.depth)/Math.min(1.6,asp)*1.05);C.orbit.dist=Math.max(4,span*.7/Math.tan(fov/2));C.apply();
 }
 function tags(ls){
  const on=S.mode==='levels'&&S.level<0;labels.hidden=!on;if(!on){labels.replaceChildren();return}
  while(labels.children.length<ls.length)labels.append(document.createElement('span'));while(labels.children.length>ls.length)labels.lastChild.remove();
  const free=panel.hidden?0:panel.offsetTop+panel.offsetHeight+panel.parentNode.offsetTop+6,edge=panel.parentNode.offsetLeft;
- const b=C.bounds(true),v=$('.view'),T=C.T,p=new T.Vector3(),w=v.clientWidth,h=v.clientHeight;
+ const b=body(),v=$('.view'),T=C.T,p=new T.Vector3(),w=v.clientWidth,h=v.clientHeight;
  // La etiqueta va en la esquina que queda más a la derecha en pantalla.
  ls.forEach((l,i)=>{let best=null;for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){p.set(b.x+sx*b.width/2,b.y+sy*b.depth/2,l.elevation+S.shift*i+.6).project(C.camera);if(!best||p.x>best.x)best={x:p.x,y:p.y}}
   const e=labels.children[i],t=levelName(l)+'|'+l.elevation;if(e.dataset.t!==t){e.dataset.t=t;e.textContent=levelName(l);const s=document.createElement('i');s.textContent=(l.elevation>=0?'+':'−')+num(Math.abs(l.elevation));e.append(s)}
@@ -247,6 +250,9 @@ function mount(){
  const lift=e=>{if(!down||e.pointerId!==down.id)return;e.stopPropagation();const d=down;down=null;if(e.type!=='pointerup'||d.m)return;const T=C.T,b=C.renderer.domElement.getBoundingClientRect(),q=new T.Raycaster();q.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),C.camera);const list=q.intersectObjects([C.modelRoot,C.ground,S.site].filter(Boolean),true).filter(h=>h.object.visible&&!passable(h.object));const h=list[0];if(h)S.go={x:h.point.x,y:h.point.y}};
  view.addEventListener('pointerup',lift,true);view.addEventListener('pointercancel',lift,true);
  const run=()=>{if(C.root&&!C.root.hidden){if(S.mode==='levels')tags(levels());if(S.lang!==null&&S.lang!==EN())draw();const low=view.clientHeight<430;if(low!==S.low){S.low=low;box.classList.toggle('v3dLow',low)}}requestAnimationFrame(run)};requestAnimationFrame(run);
+ // La paleta flotante de giro no debe quedar encima de las barras de herramientas: baja al visor.
+ const settle=()=>{const q=C.root.querySelector('.cad3dGiroPalette');if(!q||q.hidden||q.classList.contains('cad3dGiroDocked'))return;const a=q.getBoundingClientRect(),v=view.getBoundingClientRect(),o=C.root.getBoundingClientRect();if(a.height&&v.height>260&&(a.top<v.top&&a.bottom>o.top+40||q.style.top===S.dock)){q.style.left=Math.round(v.left-o.left+12)+'px';q.style.top=S.dock=Math.round(v.bottom-o.top-54-a.height)+'px'}};
+ new ResizeObserver(()=>setTimeout(settle,60)).observe(view);
  draw();return true;
 }
 const NAMES={PLANCUT:'plan',PLANTACORTADA:'plan',EXPLODELEVELS:'levels',LEVELSVIEW:'levels',NIVELES:'levels',LIVESECTION:'cut',CORTEVIVO:'cut',WALKTHROUGH:'walk',RECORRIDO:'walk',WALK:'walk','3DWALK':'walk',MODELVIEW:'model',VISTAMODELO:'model',XRAYVIEW:'xray',RAYOSX:'xray'};
