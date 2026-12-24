@@ -36,7 +36,7 @@ header nav a.web-search-nav{display:inline-flex;align-items:center;gap:6px;paddi
 .gallery-reference{font-size:14px;color:var(--muted)}
 #similarStatus canvas{max-height:52px;max-width:84px;border-radius:5px;margin-top:8px}
 #findSimilar,#removeSimilar{font-size:14px;min-height:42px}
-.bl-embed-cad h1{font-size:30px!important;margin:6px 0!important}.bl-embed-cad body>header,.bl-embed-cad footer,.bl-embed-cad .publisher-band,.bl-embed-cad .publisher-label{display:none!important}
+.bl-embed-cad h1{font-size:30px!important;margin:6px 0!important}.bl-embed-cad .hero>:is(.eyebrow,h1,p){display:none!important}.bl-embed-cad .hero{padding-top:14px!important}.bl-embed-cad body>header,.bl-embed-cad footer,.bl-embed-cad .publisher-band,.bl-embed-cad .publisher-label{display:none!important}
 #cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px auto 0;max-width:1200px}#cats button{font-size:14px;font-weight:650;padding:9px 13px;border-radius:8px}#cats button span{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}#cats button[aria-pressed=true]{border-color:#4385e9;color:#347fc7}html[data-theme=dark] #cats button[aria-pressed=true]{color:#8bbcff}
 #find{display:flex;gap:8px;justify-content:center;max-width:760px;margin:26px auto 0}#find input{flex:1;min-width:0}#find button{background:var(--button);color:var(--bt);font-weight:650}
 .tools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:14px 0 18px;font-size:14px}.tools label{display:inline-flex;align-items:center;gap:7px}.tools select{padding:7px 10px}.tools input[type=color]{width:38px;height:32px;padding:2px;border-radius:7px}.tools #pack{margin-inline-start:auto}
