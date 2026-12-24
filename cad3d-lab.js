@@ -15916,6 +15916,8 @@ window.addEventListener('keydown',function(ev){
   text('Comando cancelado · Selection ready');
   return;
  }
+ // + y − también acercan y alejan con la línea de comandos vacía.
+ if(!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&!placing&&ev.target?.id==='cad3dCommand'&&!ev.target.value&&['+','-'].includes(ev.key)){ev.preventDefault();ev.stopImmediatePropagation();cad3dZoomStep(ev.key==='+'?1:-1);return;}
  if(ev.ctrlKey||ev.metaKey||ev.altKey||ev.isComposing||ev.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;
  var key=ev.key.toLowerCase();
  if(cad3dIsRectangle(placing)&&(key==='-'||key==='+')){
@@ -15943,9 +15945,32 @@ window.addEventListener('keydown',function(ev){
  }
  if(/^[a-z0-9@.,_<>-]$/i.test(ev.key)){
   ev.preventDefault();ev.stopImmediatePropagation();
-  var input=root.querySelector('#cad3dCommand');input.focus({preventScroll:true});input.value+=ev.key;
+  var input=root.querySelector('#cad3dCommand');input.focus({preventScroll:true});input.value+=ev.key;cad3dQuickView(input,ev.timeStamp);
  }
 },true);
+/* Una letra sola cambia la vista, sin Enter: T planta, F frente, L izquierda, R derecha, B abajo, K atrás, P perspectiva, Z encuadra.
+   Si enseguida se sigue escribiendo (LINE, BOX…), es una orden y la vista no cambia. */
+var cad3dQuickTimer=0,cad3dQuickPending=null,cad3dQuickOff=false;
+// Quien hace clic en la línea de comandos quiere escribir: ahí las letras son sólo texto.
+document.addEventListener('pointerdown',function(ev){cad3dQuickOff=ev.target?.id==='cad3dCommand';},true);
+function cad3dQuickGo(k){
+ var view={t:'top',f:'front',l:'left',r:'right',b:'bottom',k:'back',p:'perspective',z:'fit'}[k];
+ if(view==='fit'){fit3DModel();text('Zoom · modelo completo');}else setViewPreset(view);
+}
+function cad3dQuickView(input,stamp){
+ clearTimeout(cad3dQuickTimer);
+ var k=input.value.toLowerCase(),last=cad3dQuickPending;cad3dQuickPending=null;
+ // En una máquina lenta la segunda tecla puede llegar antes que el reloj: vale la hora en que se tocó.
+ if(last&&k.length===2&&k[0]===last.k&&stamp-last.stamp>500&&!placing){input.value=input.value.slice(1);k=k[1];cad3dQuickGo(last.k);}
+ if(!/^[tflrbkpz]$/.test(k)||placing||cad3dQuickOff)return;
+ cad3dQuickPending={k:k,stamp:stamp};
+ cad3dQuickTimer=setTimeout(function(){
+  cad3dQuickPending=null;
+  if(input.value.toLowerCase()!==k||placing)return;
+  input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));cad3dQuickGo(k);
+ },500);
+}
+document.addEventListener('input',function(ev){if(ev.target?.id==='cad3dCommand'&&ev.isTrusted)cad3dQuickView(ev.target,ev.timeStamp);},true);
 
 /* Blackline Blocks → 3D: a model dragged or sent from /blocks/ is imported as editable objects,
    with its footprint centred on the dropped ground point (or on the view target). One undo step. */
