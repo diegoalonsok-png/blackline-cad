@@ -40,3 +40,8 @@ test("axo: STEP writes one closed shell per solid and projects open again",()=>{
  const r=readModel("a.json",new TextEncoder().encode(JSON.stringify({format:"BLACKLINE-AXO-1",...m.spec})).buffer);assert.deepEqual(r.spec.extra,m.spec.extra);const c=readModel("a.3djson",fs.readFileSync("examples/casa-dos-plantas/casa-dos-plantas.3djson"));assert.ok(c.extra.length>=128);assert.throws(()=>readModel("a.stl",new ArrayBuffer(90)));
 });
 test("axo: the sun is north at noon in Buenos Aires and south in Madrid",()=>{const b=sunAt({hour:12,month:12,lat:-34.6}),m=sunAt({hour:12,month:6,lat:40.4});assert.ok(b.dir[1]>0&&b.alt>76&&b.alt<80);assert.ok(m.dir[1]<0&&m.alt>71&&m.alt<74);assert.ok(sunAt({hour:9,month:3,lat:40}).dir[0]>0);assert.equal(sunAt({hour:1,month:3,lat:40}).up,false)});
+
+test('the guide lists every command and piece of the modeller, in both languages',async()=>{
+ const {page,COMMANDS}=await import('../scripts/axo-manual.mjs'),{readFileSync}=await import('node:fs');assert.ok(COMMANDS.length>=48);
+ for(const [l,f] of [['en','guide'],['es','guia']])assert.equal(readFileSync(new URL('../axo/'+f+'.html',import.meta.url),'utf8'),page(l),'node scripts/axo-manual.mjs');
+});
