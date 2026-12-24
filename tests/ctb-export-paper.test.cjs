@@ -39,3 +39,10 @@ test('standard sheet frame (DIN/ISO 5457 or IRAM 4504) on layouts, drawn in scre
  assert.match(html,/\$\{o\.__vp&&!o\.__noEntities\?'':cadSvgFrame\(o\)\}/);assert.match(html,/const F=cadSheetFrameParts\(o\);if\(F\)\{contents\.push/);
  assert.match(html,/cadApplySheetFrame\(o,\$\('layoutFrame'\)\?\.value\|\|'iso'/);assert.match(html,/title:'none',frame:null,__fx:0\}\)/);
 });
+
+test('CTB list: built-in tables, screening, grey and the closest index colour',()=>{
+ const js=fs.readFileSync(path.join(__dirname,'../cad-ctb.js'),'utf8');for(const n of ['monochrome','architecture','grayscale','screening-50'])assert.ok(js.includes("'"+n+"'"),n);assert.match(html,/cad-ctb\.js\?v=/);
+ const ink=new Function(fn('cadCtbInk')+';return cadCtbInk')();assert.equal(ink('#000000',{screen:50}),'#808080');assert.equal(ink('#ff0000',{gray:1}),'#363636');assert.equal(ink('#123456',{}),'#123456');
+ const t=ctbText({name:'X',map:{'#ff0000':{color:'object',lw:0,screen:40,gray:1,raw:[2,3,.5,5,0,64,1,2]}}});assert.match(t,/color_policy=3\n  physical_pen_number=2\n  virtual_pen_number=3\n  screen=40\n  linepattern_size=0\.5\n  linetype=5\n  adaptive_linetype=FALSE/);
+ const find=new Function('cadAci','const cadCtbNear=new Map();'+fn('cadCtbFind')+';return cadCtbFind')(aci);assert.equal(find({'#ff0000':1},'#fe0101'),1);
+});
