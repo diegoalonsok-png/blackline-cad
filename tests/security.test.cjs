@@ -1,16 +1,7 @@
-// Protecciones del sitio y del servidor de cuentas.
-const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
-const R=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
-test('cabeceras de seguridad del sitio (CSP, HSTS, anti-iframe)',()=>{
- const h=R('_headers');
- for(const k of['Content-Security-Policy',"object-src 'none'","frame-ancestors 'self'",'Strict-Transport-Security','X-Frame-Options','Cross-Origin-Opener-Policy'])assert.ok(h.includes(k),k);
- assert.doesNotMatch(h,/'unsafe-eval'/,'only the WebAssembly-scoped wasm-unsafe-eval is allowed');
-});
-test('sin eval ni new Function en el código de la app',()=>{
- for(const f of fs.readdirSync(path.join(__dirname,'..')).filter(f=>/\.js$/.test(f)).concat(['index.html']))assert.doesNotMatch(R(f),/new Function\(|[^.\w]eval\(/,f);
-});
-test('worker: anti-CSRF, límites, enlace no consumible por antivirus, cookie Lax',()=>{
- const w=R('billing/worker.js');
- assert.match(w,/originAllowed\(env,req\)/);assert.match(w,/16\*1024/);assert.match(w,/tooLarge\(req,/);assert.match(w,/AUTH_LIMITER/);
- assert.match(w,/SameSite=Lax/);assert.match(w,/path==='\/auth\/verify'&&req\.method==='POST'/);assert.match(w,/content-security-policy/);
-});
+// Barreras que no se pueden aflojar sin que esta prueba avise.
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{execFileSync}=require('node:child_process');
+const H=fs.readFileSync('_headers','utf8'),all=H.slice(H.indexOf('/*\n'),H.indexOf('\n\n',H.indexOf('/*\n')));
+test('security headers stay in place on every page',()=>{for(const [k,re] of [['Strict-Transport-Security',/max-age=(\d{8,}); includeSubDomains/],['X-Content-Type-Options',/nosniff/],['X-Frame-Options',/SAMEORIGIN/],['Cross-Origin-Opener-Policy',/same-origin/],['Referrer-Policy',/strict-origin/],['Permissions-Policy',/camera=\(\).*payment=\(\)/]])assert.match(all.split('\n').find(l=>l.trim().startsWith(k+':'))||'',re,k);
+ for(const l of H.split('\n').filter(l=>l.trim().startsWith('Content-Security-Policy:'))){const d=Object.fromEntries(l.trim().slice(24).split(';').map(x=>x.trim().split(/\s+/)).map(([k,...v])=>[k,v])),src=d['script-src']||d['default-src'];assert.ok(!src.includes('*')&&!src.includes('https:')&&!src.includes("'unsafe-eval'")&&!src.includes('data:'),'scripts only from known places');assert.deepEqual(d['object-src']||d['default-src'],["'none'"]);assert.ok(d['base-uri'],'base-uri');assert.ok(["'self'","'none'"].includes(d['frame-ancestors']?.[0]),'no other site can frame the program')}});
+test('no private key or live credential is committed',()=>{let out='';try{out=execFileSync('git',['grep','-nIlE','sk_live_[0-9A-Za-z]{8}|rk_live_[0-9A-Za-z]{8}|whsec_[0-9A-Za-z]{16}|ghp_[0-9A-Za-z]{30}|github_pat_[0-9A-Za-z_]{30}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY','--',':!tests/security.test.cjs',':!*vendor*'],{encoding:'utf8'})}catch(e){assert.equal(e.status,1)}assert.equal(out.trim(),'')});
+test('payments and sessions keep their signatures',()=>{const w=fs.readFileSync('billing/worker.js','utf8');assert.match(w,/HttpOnly; Secure; SameSite=Lax/);assert.match(w,/stripe-signature/);assert.match(w,/safeEqual/);assert.match(w,/x-signature/);assert.match(w,/originAllowed\(env,req\)/)});

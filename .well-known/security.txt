@@ -1,0 +1,4 @@
+Contact: https://github.com/diegoalonsok-png/blackline-cad/security/advisories/new
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://blackline-cad.org/.well-known/security.txt

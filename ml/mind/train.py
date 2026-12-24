@@ -23,7 +23,7 @@ def fill(f,es,r):
 # Maneras de pedir que no cambian qué se pide.
 PRE=['','','','','che, ','por favor ','podes ayudarme? ','necesito ayuda: ','please ','can you help? ','hey, ','bueno ']
 def main():
-    a=argparse.ArgumentParser();a.add_argument('--out',type=Path,default=Path('mind'));a.add_argument('--seed',type=int,default=7);a.add_argument('--epochs',type=int,default=60);o=a.parse_args()
+    a=argparse.ArgumentParser();a.add_argument('--out',type=Path,default=Path('mind'));a.add_argument('--seed',type=int,default=7);a.add_argument('--epochs',type=int,default=25);o=a.parse_args()
     r=random.Random(o.seed);torch.manual_seed(o.seed);torch.set_num_threads(2);rows=[]
     for k,name in enumerate(KINDS):
         F=TRAIN[name];half=len(F)//2
@@ -36,13 +36,15 @@ def main():
             if i%5==0:T2.append((q,k))
             else:rows+=[(q,k)]*3
     X=torch.stack([vec(q) for q,_ in rows]);Y=torch.tensor([k for _,k in rows]);T=[(q,k) for k,n in enumerate(KINDS) for q in TEST[n]];V=torch.stack([vec(q) for q,_ in T]);Z=torch.tensor([k for _,k in T])
-    m=nn.Linear(D,len(KINDS));op=torch.optim.AdamW(m.parameters(),lr=.03,weight_decay=.03);w=1/torch.bincount(Y).float();w=w/w.mean()
+    S=(slice(0,D//2),slice(D//2,D));m=nn.Linear(D,len(KINDS));op=torch.optim.AdamW(m.parameters(),lr=.03,weight_decay=.03);w=1/torch.bincount(Y).float();w=w/w.mean()
     for _ in range(o.epochs):
         for b in torch.randperm(len(Y)).split(128):
-            x=nn.functional.dropout(X[b],.25);op.zero_grad();nn.functional.cross_entropy(m(x),Y[b],weight=w,label_smoothing=.05).backward();op.step()
-    V2=torch.stack([vec(q) for q,_ in T2]);Z2=torch.tensor([k for _,k in T2]);W=m.weight.detach();s=float(W.abs().max()/127);q=(W/s).round().clamp(-127,127);z=V@(q*s).T+m.bias.detach();P=z.softmax(1);g=z.argmax(1)
+            x=nn.functional.dropout(X[b],.25);z=[x[:,s]@m.weight[:,s].T+m.bias/2 for s in S];loss=lambda z:nn.functional.cross_entropy(z,Y[b],weight=w,label_smoothing=.05)
+            # Los dos juntos, y cada uno tiene que saber responder solo.
+            op.zero_grad();(loss(z[0]+z[1])+.35*loss(z[0])+.35*loss(z[1])).backward();op.step()
+    V2=torch.stack([vec(q) for q,_ in T2]);Z2=torch.tensor([k for _,k in T2]);W=m.weight.detach();s=float(W.abs().max()/127);q=(W/s).round().clamp(-127,127);z=V@(q*s).T+m.bias.detach();P=z.softmax(1);g=z.argmax(1);A=[(V[:,h]@(q*s)[:,h].T+m.bias.detach()/2).argmax(1) for h in S];same=A[0]==A[1];ok=(P.max(1).values>.6)&same|(P.max(1).values>.85)
     R={'kinds':KINDS,'seed':o.seed,'trained_on':len(rows),'patterns':sum(map(len,TRAIN.values())),'test_phrases':len(T),'test_accuracy':round(float((g==Z).float().mean()),4),
-       'by_kind':{n:round(float((g[Z==k]==k).float().mean()),3) for k,n in enumerate(KINDS)},'sure':round(float((P.max(1).values>.6).float().mean()),3),'accuracy_when_sure':round(float((g==Z)[P.max(1).values>.6].float().mean()),4),
+       'by_kind':{n:round(float((g[Z==k]==k).float().mean()),3) for k,n in enumerate(KINDS)},'left_alone':round(float((A[0]==Z).float().mean()),4),'right_alone':round(float((A[1]==Z).float().mean()),4),'agree':round(float(same.float().mean()),3),'sure':round(float(ok.float().mean()),3),'accuracy_when_sure':round(float((g==Z)[ok].float().mean()),4),
        'open_test_phrases':len(T2),'open_test_accuracy':round(float(((V2@(q*s).T+m.bias.detach()).argmax(1)==Z2).float().mean()),4),
        'errors':[[t,KINDS[k],KINDS[int(j)]] for (t,k),j in zip(T,g) if k!=int(j)]}
     o.out.mkdir(parents=True,exist_ok=True);(o.out/'callosum.bin').write_bytes(struct.pack('<f',s)+struct.pack(f'<{len(KINDS)}f',*m.bias.tolist())+q.to(torch.int8).numpy().tobytes())

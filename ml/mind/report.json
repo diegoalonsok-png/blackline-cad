@@ -15,37 +15,35 @@
  "test_accuracy": 0.9184,
  "by_kind": {
   "talk": 0.929,
-  "fact": 0.786,
+  "fact": 0.857,
   "reason": 0.857,
   "idea": 1.0,
-  "code": 0.929,
+  "code": 0.857,
   "draw": 1.0,
   "memory": 0.929
  },
- "sure": 0.735,
- "accuracy_when_sure": 1.0,
+ "left_alone": 0.8265,
+ "right_alone": 0.9082,
+ "agree": 0.786,
+ "sure": 0.796,
+ "accuracy_when_sure": 0.9872,
  "open_test_phrases": 300,
- "open_test_accuracy": 0.9033,
+ "open_test_accuracy": 0.93,
  "errors": [
   [
-   "thx a lot",
+   "nos vemos",
    "talk",
-   "idea"
+   "code"
   ],
   [
-   "que paso en 1810 en argentina",
-   "fact",
-   "idea"
-  ],
-  [
-   "what happened in 1969",
+   "cuanto mide el obelisco",
    "fact",
    "reason"
   ],
   [
-   "how high is mount everest",
+   "what happened in 1969",
    "fact",
-   "talk"
+   "code"
   ],
   [
    "si una losa pesa 2500 kg por m3 cuanto pesa una de 4 x 5 x 0,12",
@@ -55,12 +53,17 @@
   [
    "ana tiene el doble de edad que luis y suman 36",
    "reason",
-   "code"
+   "fact"
   ],
   [
    "haceme una pagina html con un boton",
    "code",
-   "idea"
+   "draw"
+  ],
+  [
+   "algoritmo de busqueda binaria",
+   "code",
+   "fact"
   ],
   [
    "save this: the site is in rosario",
