@@ -25,7 +25,7 @@ export function draw(D){const P=[],E=[],roofs=[],area=[];let z=0;
   else if(r.t==='living'||r.t==='waiting'){put('sofa',c,1.0,0,{seats:w>3.6?3:2});if(d>3){put('coffee',c,2.1,0);put('tv',c,Math.min(d-.4,3.9),180)}if(w>4.4)put('armchair',u1-.8,2.1,-90)}
   else if(r.t==='dining'||r.t==='meeting')put('dining',c,d/2,w>d?0:90,{seats:Math.max(4,Math.min(12,2*Math.round(Math.max(w,d)/1.1)-2))});
   else if(r.t==='kitchen'){put('kitchen',c,.45,0,{w:Math.max(1.6,Math.min(5,w-.4))});if(d>3.6&&w>2.6)put('island',c,2.35,0,{w:Math.min(2.4,w-1.2)})}
-  else if(r.t==='bath'){put('wc',u0+.45,.42,0);put('basin',c+.15,.38,0,{w:.7});if(d>2.4)put(w>1.9?'tub':'shower',w>1.9?c:u1-.62,w>1.9?1.75:1.8,0)}
+  else if(r.t==='bath'){/* La bacha queda enfrente de la puerta; el inodoro, contra la pared y a un costado. */put('wc',u0+.36,.455,0);put('basin',Math.max(c,u0+1.05),.385,0,{w:.7});if(d>2.4)w>=2.5?put('tub',u1-.5,Math.min(d-1,1.75),90):put('shower',u1-.62,1.8,0)}
   else if(r.t==='garage'){put('car',c,d/2,90)}
   else if(['study','office','clinic'].includes(r.t)){put('desk',c,1.0,180,{w:1.4});if(w>3)put('shelf',u0+1.1,d-.35,180,{w:1.4})}
   else if(r.t==='class'){for(let i=0;i<Math.floor((w-1)/1.6);i++)for(let j=0;j<Math.floor((d-2)/1.5);j++)put('desk',u0+1.2+i*1.6,1.2+j*1.5,180,{w:1.2})}

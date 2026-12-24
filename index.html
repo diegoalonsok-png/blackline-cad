@@ -14692,7 +14692,7 @@ window.cadSheetDims=cadSheetDims;for(const k in cadSheetDimLayers)$('layoutDims-
 function cadSheetFrom3D(p){
  const k=1000/U[state.unit],tag=String(p.key||'').slice(0,80),L=(name,color,width,linetype)=>{let l=state.layers.find(x=>x.name===name);if(!l){let id='sheet-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');while(state.layers.some(x=>x.id===id))id+='-';l={id,name,visible:true,locked:false,color,width,linetype:linetype||'CONTINUOUS'};state.layers.push(l)}return l.id};
  saveHistory();state.entities=state.entities.filter(e=>e.sheet3d!==tag);state.selected=[];
- const layers={level:L('A-LEVELS','#4aa8ff',.18,'CENTER'),grid:L('A-GRID','#c08bff',.13,'CENTER'),dim:L('A-SHEET-DIM','#5ec8ff',.13),roomdim:L('A-ROOM-DIM','#7ee0b8',.13),tag:L('A-OPENING-TAGS','#ffd166',.13),text:L('A-ROOMS','#f2d37c',.18),mark:L('A-SECTION-MARK','#ff6b5e',.5),poche:L('A-MATERIALS','#aeb6bd',.05),steel:L('A-REBAR','#ff5a4d',.3),ground:L('A-GROUND','#b0967a',.7),earth:L('A-GROUND-HATCH','#7d6a57',.09),table:L('A-SCHEDULE','#d8dee3',.18)};
+ const layers={level:L('A-LEVELS','#4aa8ff',.18,'CENTER'),grid:L('A-GRID','#c08bff',.13,'CENTER'),dim:L('A-SHEET-DIM','#5ec8ff',.13),roomdim:L('A-ROOM-DIM','#7ee0b8',.13),tag:L('A-OPENING-TAGS','#ffd166',.13),tree:L('LANDSCAPE','#8dbb87',.13),text:L('A-ROOMS','#f2d37c',.18),mark:L('A-SECTION-MARK','#ff6b5e',.5),poche:L('A-MATERIALS','#aeb6bd',.05),steel:L('A-REBAR','#ff5a4d',.3),ground:L('A-GROUND','#b0967a',.7),earth:L('A-GROUND-HATCH','#7d6a57',.09),table:L('A-SCHEDULE','#d8dee3',.18)};
  for(const [k,n] of Object.entries(cadSheetDimLayers)){const l=state.layers.find(x=>x.name===n);if(l&&p.dims)l.visible=p.dims[k]!==false}
  let count=0;const views=[];
  for(const g of p.groups.slice(0,12)){

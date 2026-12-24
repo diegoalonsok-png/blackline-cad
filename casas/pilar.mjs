@@ -39,7 +39,7 @@ slab('Grava del patio',-5.01,-.39,-3.12,5.05,0,.04,'gravel',2,{level:null});
 const bay=3.0;wall('Fachada oeste',[.13,3.43],[.13,-.02],M,[win(0,2.5,.45,Math.min(1.75,H-.6),2,'sliding')]);glass('Salida al patio',[.13,-.02],[.13,-3.12],2,'sliding',{pct:0});
 wall('Fachada norte · suite',[4.92,3.43],[.03,3.43]);wall('Fachada sur',[.03,-3.22],[7.98,-3.22]);
 wall('Eje 2',[4.88,3.43],[4.88,-1.68],'plaster',[door((3.43+1.68)/2-.95,1.0,2.1,{operation:'sliding'})],{t:.14});
-glass('Patio de baño principal',[7.9,2.62],[4.95,2.62],2,'fixed');wall('Ducha',[6.85,2.55],[6.85,-1.68],'plaster',[door(1.45,.75,2.1)],{t:.10});wall('Placares al pasillo',[4.95,-1.68],[7.9,-1.68],'plaster',[],{t:.12});
+glass('Patio de baño principal',[7.9,2.62],[4.95,2.62],2,'fixed');wall('Ducha',[6.85,2.55],[6.85,-1.68],'plaster',[door(.13,.75,2.1)],{t:.10});wall('Placares al pasillo',[4.95,-1.68],[7.9,-1.68],'plaster',[],{t:.12});
 /* ---------- dormitorios 2 y 3 ---------- */
 wall('Eje 3',[7.95,3.43],[7.95,-1.68],'plaster',[],{t:.16});wall('Eje 5',[13.2,3.43],[13.2,-1.68],'plaster',[],{t:.16});
 for(const [n,a,b,c,d] of [['2',7.95,9.55,13.2,11.8],['3',13.2,14.79,18.46,17.0]]){
@@ -74,7 +74,8 @@ const desk=[[0,0,.70,2.2,.55,.04,oak,.01],[-1,0,0,.05,.5,.70,dark],[1,0,0,.05,.5
 at('Escritorio',.6,1.4,90,desk);at('Escritorio',11.9,-1.3,180,desk);at('Escritorio',17.2,-1.3,180,desk);at('Silla',1.2,1.6,-90,chair(sage));at('Silla',12.5,-.6,0,chair(sage));at('Silla',17.8,-.6,0,chair(sage));
 {const q=[];for(let i=0;i<9;i++)q.push([-3+i*.75,0,0,.73,.55,Math.min(2.35,H-.1),oak,.008]);kit('Placard del pasillo',X(3.55),-2.82,G,0,q.map(v=>[v[0]*K,v[1],v[2],v[3]*K,...v.slice(4)]),PB)}
 const bath=[[0,0,.45,1.3,.48,.36,oak],[0,0,.81,1.35,.52,.04,white],[0,0,.85,.42,.34,.10,white,.04],[0,.25,1.15,1.2,.03,.85,0xb9c9cf]],wc=[[0,.1,0,.36,.5,.40,white,.07],[0,.36,.1,.38,.16,.68,white,.04]];
-at('Lavatorio principal',5.35,.6,90,bath);at('Lavatorio 2',8.35,.55,90,bath);at('Lavatorio 3',13.6,.55,90,bath);at('Inodoro',7.45,-1.0,180,wc);at('Inodoro',8.4,-1.2,90,wc);at('Inodoro',13.65,-1.2,90,wc);at('Inodoro',22.2,-4.4,180,wc);at('Bañera',7.35,1.75,90,[[0,0,0,1.6,.8,.55,white,.12]]);
+at('Lavatorio principal',5.35,.6,90,bath);/* Al abrir la puerta de un baño se ve el lavatorio con su espejo; el inodoro va contra la pared (1 cm) y fuera de la línea de la puerta. */
+at('Lavatorio 2',8.31,-.92,90,bath);at('Lavatorio 3',13.56,-.92,90,bath);at('Inodoro',7.38,-1.17,180,wc);at('Inodoro',8.48,.5,90,wc);at('Inodoro',13.73,.5,90,wc);at('Inodoro',21.75,-4.4,180,wc);at('Lavatorio de toilette',22.6,-4.63,180,[[0,0,.45,.6,.4,.36,oak],[0,0,.81,.62,.42,.04,white],[0,0,.85,.34,.28,.10,white,.04],[0,.2,1.15,.6,.03,.85,0xb9c9cf]]);at('Lavatorio de quincho',28.21,-.84,90,[[0,0,.45,.6,.4,.36,oak],[0,0,.81,.62,.42,.04,white],[0,0,.85,.34,.28,.10,white,.04],[0,.2,1.15,.6,.03,.85,0xb9c9cf]]);at('Inodoro',28.45,1.39,0,wc);at('Bañera',7.35,1.75,90,[[0,0,0,1.6,.8,.55,white,.12]]);
 at('Alfombra',20.55,3.05,0,[[0,0,0,3.0,2.6,.02,0xe3dccd]]);at('Sofá',20.6,3.95,0,sofa(2.4,grey,false),G+.03);at('Sillón',19.45,2.7,90,sofa(1.05,linen,false),G+.03);at('Mesa baja',20.75,2.7,0,[[0,0,.05,1.0,.6,.28,oak,.03]],G+.03);
 at('Mesa de comedor',25.3,2.9,0,[[0,0,.70,2.9,1.15,.05,oak,.02],[-1.1,0,0,.08,.8,.70,dark],[1.1,0,0,.08,.8,.70,dark],[0,0,.75,.36,.36,.09,white,.04]]);
 for(const x of [-.9,0,.9])for(const s of [-1,1])kit('Silla',X(25.3)+x,2.9+s*.82,G+.015,s>0?0:180,chair(linen),PB);for(const s of [-1,1])kit('Silla',X(25.3)+s*1.75,2.9,G+.015,s>0?-90:90,chair(linen),PB);
