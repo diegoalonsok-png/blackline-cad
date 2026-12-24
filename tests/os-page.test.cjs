@@ -24,3 +24,16 @@ test('Blackline 8: los archivos para máquinas de 8 bits tienen la forma que cad
   assert.equal(rom.length, 32768); assert.equal(rom.toString('latin1', 0, 2), 'AB'); let n = 0;
   for (let i = 0; i < tap.length; n++) { const l = tap.readUInt16LE(i), b = tap.subarray(i + 2, i + 2 + l); assert.equal(b.length, l); assert.equal(b.reduce((a, c) => a ^ c, 0), 0); i += 2 + l; } assert.equal(n, 6);
 });
+
+test('cada guía existe en los dos idiomas, se enlaza desde la página y está en el mapa del sitio', () => {
+  const map = read('sitemap.xml'); let n = 0;
+  for (const [home, lang] of [[en, 'en'], [es, 'es']]) for (const [, u] of home.match(/<ul class="guides">[\s\S]*?<\/ul>/)[0].matchAll(/href="([^"]+)"/g)) {
+    const h = read(u.slice(1) + 'index.html'), title = h.match(/<title>([^<]+)/)[1], desc = h.match(/name="description" content="([^"]+)"/)[1]; n++;
+    assert.ok(map.includes(`<loc>https://blackline-cad.org${u}</loc>`), u); assert.match(h, new RegExp(`<html lang="${lang}">`)); assert.ok(h.includes(`rel="canonical" href="https://blackline-cad.org${u}"`), u);
+    assert.ok(title.length <= 75, title); assert.ok(desc.length <= 165, desc); for (const m of h.matchAll(/hreflang="(?:es|en)" href="https:\/\/blackline-cad\.org([^"]+)"/g)) assert.ok(fs.existsSync(path.join(root, m[1], 'index.html')), m[1]);
+    for (const m of h.matchAll(/releases\/download\/os-v[\d.]+\/([^"]+)"/g)) assert.ok(d.files[m[1]], m[1]);
+    if (lang === 'en') assert.doesNotMatch(h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' '), /[¿¡ñ]|\b(Descargar|Sistema|equipo|pendrive)\b/i);
+  }
+  assert.equal(n, 10);
+});
+test('la descarga principal es la que tiene Wi-Fi y Bluetooth', () => { for (const h of [es, en]) { assert.match(h, /id="bajar" href="[^"]+blackline-os-conectada-x86_64\.iso"/); assert.match(h, /id="wifi"/); } });
