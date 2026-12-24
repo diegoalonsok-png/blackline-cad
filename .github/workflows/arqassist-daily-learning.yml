@@ -1,7 +1,7 @@
-name: ArqAssist daily learning candidates
+name: Hourly training · ArqAssist and foreman
 on:
   schedule:
-    - cron: '0 9 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
   pull_request:
     branches: [main]
@@ -9,6 +9,8 @@ on:
       - 'ml/arqassist/daily_candidates.py'
       - 'ml/arqassist/house_practice.cjs'
       - 'ml/arqassist/train_house_quality.py'
+      - 'ml/foreman/**'
+      - 'axo/eye.mjs'
       - '.github/workflows/arqassist-daily-learning.yml'
 permissions:
   contents: read
@@ -48,5 +50,43 @@ jobs:
         with:
           name: arqassist-daily-${{ github.run_id }}
           path: /tmp/arqassist-daily/
-          retention-days: 14
+          retention-days: 3
           if-no-files-found: error
+  foreman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU PyTorch
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+      - name: Best network so far
+        uses: actions/cache/restore@v4
+        with:
+          path: champion
+          key: foreman-${{ github.run_id }}
+          restore-keys: foreman-
+      - name: Train this hour's candidate and keep the better one
+        run: |
+          [ -f champion/report.json ] || { mkdir -p champion; cp ml/foreman/report.json ml/foreman/weights.h ml/foreman/check.json champion/; }
+          node ml/foreman/dataset.mjs /tmp/foreman.json
+          python ml/foreman/train.py /tmp/foreman.json --out candidate --seed $(( $(date +%s) / 3600 )) --champion champion/report.json
+          if [ "$(node -p "require('./candidate/report.json').better")" = true ]; then cp candidate/* champion/; echo "The candidate is better." >> "$GITHUB_STEP_SUMMARY"; else echo "The previous network stays." >> "$GITHUB_STEP_SUMMARY"; fi
+          { echo '```json'; cat champion/report.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Remember it for the next hour
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/save@v4
+        with:
+          path: champion
+          key: foreman-${{ github.run_id }}
+      # Llega al programa sólo por un cambio revisado y con sus pruebas: acá nada se publica solo.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foreman-${{ github.run_id }}
+          path: champion/
+          retention-days: 3

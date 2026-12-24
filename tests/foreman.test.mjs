@@ -22,3 +22,14 @@ test('bathroom: fixtures on the long wall away from the door, washbasin in view,
  Object.assign(op[0],{hinge:d.hinge,swing:d.swing});assert.deepEqual(run(walls,f),[],'approved after the fix');
  op[0].swing='out';assert.match(run(walls,f)[0].en,/opens outwards/);assert.equal(ways({walls,rooms:roomsOf(walls,f.map(q=>({x:q.x,y:q.y,n:q.name}))),items:f})[0][1].swing,'in');
 });
+test('the foreman network runs in C++ exactly as it was trained, and learns from the person within limits',async()=>{
+ const {readFileSync}=await import('node:fs'),at=f=>readFileSync(new URL('../'+f,import.meta.url)),{eye,hints,scene,look,kindOf}=await import('../axo/eye.mjs'),N=await eye(at('axo/foreman-net.wasm')),C=JSON.parse(at('ml/foreman/check.json')),R=JSON.parse(at('ml/foreman/report.json'));
+ for(const c of C)assert.ok(Math.abs(N.score(c.f)-c.p)<2e-3,`${N.score(c.f)} ${c.p}`);assert.ok(Math.abs(N.cut-R.threshold)<1e-4);
+ assert.ok(R.sealed_homes.false_alarms<=.02&&R.sealed_homes.caught>=.7&&R.other_source_cross_validated.false_alarms<=.06,'measured on homes it never saw');
+ // Dormitorio de 4 × 4 con la cama en el medio, girada contra la puerta.
+ const walls=[W(0,-2.1,0,4.4,[door(-1.4)]),W(0,2.1,0,4.4,[win(0)]),W(-2.1,0,90,4.4),W(2.1,0,90,4.4)],L=q=>{const items=[{id:'b',name:'Double bed',w:1.6,d:2,...q}];return {walls,items,rooms:roomsOf(walls,items.map(q=>({x:q.x,y:q.y,n:q.name})))}},p=l=>{const S=scene(l);return N.score(look(S,S.items[0]))};
+ assert.equal(kindOf('Double bed'),4);const good=p(L({x:.98,y:0,r:270})),bad=p(L({x:-1.1,y:-1.1,r:37}));assert.ok(good>bad&&good>N.cut,`${good} ${bad}`);
+ const H=await hints(L({x:-1.1,y:-1.1,r:37}));assert.equal(H.length,1);assert.ok(H[0].moves,'a better place in the same room');const to=H[0].moves[0].to;assert.ok(p(L({x:to[0],y:to[1],r:to[2]}))>.75);
+ H[0].learn(1);assert.equal((await hints(L({x:-1.1,y:-1.1,r:37}))).length,0,'what the person accepted is not asked again');
+ for(let i=0;i<300;i++)N.learn(C[0].f,i%2);assert.ok(Number.isFinite(N.score(C[0].f)));N.forget();assert.ok(Math.abs(N.score(C[0].f)-C[0].p)<2e-3);
+});
