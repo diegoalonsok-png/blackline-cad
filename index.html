@@ -10802,18 +10802,21 @@ function cadLocalPrintDate(){const d=new Date();return [d.getFullYear(),String(d
 const CAD_ACI_HEX='000000ff0000ffff0000ff0000ffff0000ffff00ffffffff808080c0c0c0ff0000ff7f7fa50000a552527f00007f3f3f4c00004c2626260000261313ff3f00ff9f7fa52900a567527f1f007f4f3f4c13004c2f26260900261713ff7f00ffbf7fa55200a57c527f3f007f5f3f4c26004c3926261300261c13ffbf00ffdf7fa57c00a591527f5f007f6f3f4c39004c4226261c00262113ffff00ffff7fa5a500a5a5527f7f007f7f3f4c4c004c4c26262600262613bfff00dfff7f7ca50091a5525f7f006f7f3f394c00424c261c26002126137fff00bfff7f52a5007ca5523f7f005f7f3f264c00394c261326001c26133fff009fff7f29a50067a5521f7f004f7f3f134c002f4c2609260017261300ff007fff7f00a50052a552007f003f7f3f004c00264c2600260013261300ff3f7fff9f00a52952a567007f1f3f7f4f004c13264c2f00260913581700ff7f7fffbf00a55252a57c007f3f3f7f5f004c26264c3900261313581c00ffbf7fffdf00a57c52a591007f5f3f7f6f004c39264c4200261c13585800ffff7fffff00a5a552a5a5007f7f3f7f7f004c4c264c4c00262613585800bfff7fdfff007ca55291a5005f7f3f6f7f00394c26427e001c26135858007fff7fbfff0052a5527ca5003f7f3f5f7f00264c26397e001326131c58003fff7f9fff0029a55267a5001f7f3f4f7f00134c262f7e0009261317580000ff7f7fff0000a55252a500007f3f3f7f00004c26267e0000261313583f00ff9f7fff2900a56752a51f007f4f3f7f13004c2f267e0900261713587f00ffbf7fff5200a57c52a53f007f5f3f7f26004c39267e1300261c1358bf00ffdf7fff7c00a59152a55f007f6f3f7f39004c42264c1c0026581358ff00ffff7fffa500a5a552a57f007f7f3f7f4c004c4c264c260026581358ff00bfff7fdfa5007ca552917f005f7f3f6f4c00394c264226001c581358ff007fff7fbfa50052a5527c7f003f7f3f5f4c00264c263926001358131cff003fff7f9fa50029a552677f001f7f3f4f4c00134c262f260009581317000000656565666666999999ccccccffffff';
 const cadAci=n=>n>=1&&n<=255?'#'+CAD_ACI_HEX.substr(n*6,6):null;
 function cadSrcColor(e){return String(e.color||layerFor(e).color||'#ffffff').toLowerCase()}
-function cadCtbEntry(e){const t=state.ctb;return t&&t.map?t.map[cadSrcColor(e)]||null:null}
+function cadCtbEntry(e){const t=state.ctb;return t&&t.map?cadCtbFind(t.map,cadSrcColor(e)):null}
+/* Un .ctb solo guarda los 255 colores del índice: un color verdadero toma el estilo del más parecido. */
+const cadCtbNear=new Map();
+function cadCtbFind(map,c){if(map[c])return map[c];if(!/^#[0-9a-f]{6}$/.test(c))return null;let k=cadCtbNear.get(c);if(k===undefined){const v=parseInt(c.slice(1),16),q=[v>>16&255,v>>8&255,v&255];let d=Infinity;for(let n=1;n<=255;n++){const h=cadAci(n),w=parseInt(h.slice(1),16),g=(q[0]-(w>>16&255))**2+(q[1]-(w>>8&255))**2+(q[2]-(w&255))**2;if(g<d){d=g;k=h}}if(cadCtbNear.size>5000)cadCtbNear.clear();cadCtbNear.set(c,k)}return map[k]||null}
 function cadNearWhite(hex){const v=parseInt(String(hex).slice(1),16);if(!Number.isFinite(v))return false;const r=v>>16&255,g=v>>8&255,b=v&255;return .2126*r+.7152*g+.0722*b>235}
 function cadPlotWidth(e,o){if(o?.style==='ctb'){const m=cadCtbEntry(e);if(m&&m.lw>0)return m.lw}return e.width??layerFor(e).width??.25}
 function cadValidCtb(t){
  if(!t||typeof t!=='object'||!t.map||typeof t.map!=='object')return null;
- const map={};for(const [k,v] of Object.entries(t.map).slice(0,600)){if(!/^#[0-9a-f]{6}$/.test(k)||!v)continue;const color=v.color==='object'||/^#[0-9a-f]{6}$/i.test(v.color||'')?String(v.color).toLowerCase():'#000000',lw=Math.max(0,Math.min(5,Number(v.lw)||0));map[k]={color,lw}}
+ const map={};for(const [k,v] of Object.entries(t.map).slice(0,600)){if(!/^#[0-9a-f]{6}$/.test(k)||!v)continue;const color=v.color==='object'||/^#[0-9a-f]{6}$/i.test(v.color||'')?String(v.color).toLowerCase():'#000000',lw=Math.max(0,Math.min(5,Number(v.lw)||0)),screen=v.screen===undefined?100:Math.max(0,Math.min(100,Math.round(Number(v.screen)||0)));map[k]={color,lw,...(screen<100?{screen}:{}),...(v.gray?{gray:1}:{}),...(Array.isArray(v.raw)&&v.raw.length===8&&v.raw.every(Number.isFinite)?{raw:v.raw.slice()}:{})}}
  return {name:String(t.name||'CTB').slice(0,80),map};
 }
 const CAD_CTB_PRESET_LW={1:.18,2:.25,3:.35,4:.3,5:.5,6:.7,7:.25,8:.13,9:.09};
 function cadCtbPreset(kind){
  const map={};
- const colors=new Set(cadCtbDrawingColors());for(let n=1;n<=9;n++)colors.add(cadAci(n));
+ const colors=new Set(cadCtbDrawingColors());for(let n=1;n<=255;n++)colors.add(cadAci(n));
  for(const c of colors){
   const aci=Object.keys(CAD_CTB_PRESET_LW).find(n=>cadAci(+n)===c);
   const presetLw=aci?CAD_CTB_PRESET_LW[aci]:.25,hexGray=v=>{const g=Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0');return '#'+g+g+g};
@@ -10823,7 +10826,7 @@ function cadCtbPreset(kind){
   // Escala de grises: cada color imprime en el gris de su luminosidad (los muy claros, en gris visible).
   else if(kind==='grayscale')map[c]={color:hexGray(Math.min(lum(),200)),lw:0};
   // Tramado (pantalla): todo en negro atenuado al porcentaje de tinta, para planos de base o antecedentes.
-  else if(/^screen(\d+)$/.test(kind))map[c]={color:hexGray(255*(1-Number(kind.slice(6))/100)),lw:presetLw};
+  else if(/^screen(\d+)$/.test(kind))map[c]={color:'#000000',lw:presetLw,...(kind==='screen100'?{}:{screen:Number(kind.slice(6))})};
   else if(kind==='monoobj')map[c]={color:'#000000',lw:0};
   // Arquitectura: grosores habituales por color (muros gruesos, cotas y textos finos, ejes y sombreados mínimos).
   else if(kind==='arq'){const A={1:.18,2:.25,3:.35,4:.50,5:.25,6:.70,7:.30,8:.09,9:.05};map[c]={color:aci==='8'?'#808080':aci==='9'?'#b0b0b0':'#000000',lw:aci?A[aci]:.18}}
@@ -10851,7 +10854,9 @@ async function cadImportCtbFile(file){
   const cv=Number((body.match(/\bcolor=(-?\d+)/)||[])[1]),lwi=(body.match(/\blineweight=(\d+)/)||[])[1];
   let color='object';if(Number.isFinite(cv)){const u=cv>>>0;if(u!==0xC3FFFFFF)color='#'+(u&0xffffff).toString(16).padStart(6,'0')}
   const lw=lwi===undefined||lwi==='255'?0:(lwTable[lwi]??0);
-  map[hex]={color,lw:Math.max(0,Math.min(5,Number(lw)||0))};
+  // Tramado y grises se aplican al imprimir; tipo de línea, extremos, uniones y plumas se conservan para volver a guardarlos.
+  const num=(k,d)=>{const q=body.match(new RegExp('\\b'+k+'=(-?[\\d.]+)'));return q?Number(q[1]):d},screen=Math.max(0,Math.min(100,num('screen',100)));
+  map[hex]={color,lw:Math.max(0,Math.min(5,Number(lw)||0)),...(screen<100?{screen}:{}),...(num('color_policy',1)&2?{gray:1}:{}),raw:[num('physical_pen_number',0),num('virtual_pen_number',0),num('linepattern_size',.5),num('linetype',31),/adaptive_linetype=FALSE/i.test(body)?0:1,num('fill_style',73),num('end_style',4),num('join_style',5)]};
  }
  if(!Object.keys(map).length)throw Error('No se encontraron estilos en el .ctb');
  return {name:file.name.replace(/\.ctb$/i,''),map};
@@ -10922,9 +10927,9 @@ function cadCtbText(t){
  out.push('}','plot_style{');
  for(let i=0;i<255;i++){
   const m=t.map?.[cadAci(i+1)]||{color:'object',lw:0};
-  let col=-1006632961;if(/^#[0-9a-f]{6}$/i.test(m.color||''))col=(0xC2000000|parseInt(m.color.slice(1),16))|0;
+  const R=Array.isArray(m.raw)?m.raw:[0,0,.5,31,1,73,4,5];let col=-1006632961;if(/^#[0-9a-f]{6}$/i.test(m.color||''))col=(0xC2000000|parseInt(m.color.slice(1),16))|0;
   let lwi=0;if(m.lw>0){let best=1,bd=Infinity;CAD_CTB_LW.forEach((v,k)=>{if(k&&Math.abs(v-m.lw)<bd){bd=Math.abs(v-m.lw);best=k}});lwi=best}
-  out.push(' '+i+'{','  name="Color_'+(i+1),'  localized_name="Color_'+(i+1),'  description="','  color='+col,'  mode_color='+col,'  color_policy=1','  physical_pen_number=0','  virtual_pen_number=0','  screen=100','  linepattern_size=0.5','  linetype=31','  adaptive_linetype=TRUE','  lineweight='+lwi,'  fill_style=73','  end_style=4','  join_style=5',' }');
+  out.push(' '+i+'{','  name="Color_'+(i+1),'  localized_name="Color_'+(i+1),'  description="','  color='+col,'  mode_color='+col,'  color_policy='+(m.gray?3:1),'  physical_pen_number='+R[0],'  virtual_pen_number='+R[1],'  screen='+(m.screen??100),'  linepattern_size='+R[2],'  linetype='+R[3],'  adaptive_linetype='+(R[4]?'TRUE':'FALSE'),'  lineweight='+lwi,'  fill_style='+R[5],'  end_style='+R[6],'  join_style='+R[7],' }');
  }
  out.push('}','custom_lineweight_table{');CAD_CTB_LW.forEach((v,k)=>out.push(' '+k+'='+v.toFixed(2)));out.push('}');
  return out.join('\n')+'\n';
@@ -10944,12 +10949,15 @@ async function cadExportCtbFile(){
  try{const bytes=await cadCtbBytes(state.ctb);state.ctb.name=name.replace(/\.ctb$/i,'');download(state.ctb.name+'.ctb',new Blob([bytes],{type:'application/octet-stream'}),'application/octet-stream');toast('Tabla guardada: '+state.ctb.name+'.ctb');queueLocalBackup()}
  catch(err){toast('No se pudo guardar el .ctb: '+err.message)}
 }
-window.CAD2D_CTB=Object.freeze({text:cadCtbText,bytes:cadCtbBytes,import:cadImportCtbFile});
+window.CAD2D_CTB=Object.freeze({text:cadCtbText,bytes:cadCtbBytes,import:cadImportCtbFile,preset:cadCtbPreset,find:cadCtbFind,colors:cadCtbDrawingColors,aci:cadAci,ink:cadCtbInk,valid:cadValidCtb,get now(){return state.ctb||null},get on(){return $('layoutStyle').value==='ctb'},use(t){const v=cadValidCtb(t);if(!v)return;state.ctb=v;cadCtbChanged()},off(){for(const id of ['plotStyle','layoutStyle']){const s=$(id);if(s&&s.value==='ctb'){s.value='mono';s.dispatchEvent(new Event('change',{bubbles:true}))}}}});
+const cadOpenCtb=()=>window.CAD2D_CTB_PANEL?window.CAD2D_CTB_PANEL.open():cadEditCtb();
 for(const id of ['plotStyle','layoutStyle']){const sel=$(id);if(!sel)continue;
- sel.addEventListener('change',()=>{if(sel.value==='ctb'&&!document.getElementById('cadCtbEditor'))cadEditCtb()});
- const b=document.createElement('button');b.type='button';b.className='btn slim';b.textContent='Tabla CTB…';b.title='Editar qué color y grosor imprime cada color del dibujo';b.style.marginTop='4px';b.onclick=()=>cadEditCtb();sel.insertAdjacentElement('afterend',b);}
-{const X=window.CAD2D_EXTENSIONS=window.CAD2D_EXTENSIONS||{commands:{},context:[],overlays:[],ribbon:{}};X.commands=X.commands||{};for(const k of['CTB','PLOTSTYLE','STYLESMANAGER','ESTILOSIMPRESION','PLUMAS'])X.commands[k]=()=>cadEditCtb();for(const k of['CTBOUT','GUARDARCTB','EXPORTARCTB'])X.commands[k]=()=>cadExportCtbFile();for(const k of['EXPORTLAYOUT','EXPORTARLAMINA','LAMINADXF'])X.commands[k]=()=>cadExportLayoutDXF();}
-function colorOutput(e,o){if(e.wipeout)return '#ffffff';if(o.style==='ctb'){const m=cadCtbEntry(e),src=cadSrcColor(e);if(!m)return '#161616';if(m.color==='object')return cadNearWhite(src)?'#161616':src;return m.color}if(o.style==='mono-hatch')return e.type==='hatch'?(e.color||layerFor(e).color):'#161616';return o.style==='mono'?'#161616':(e.color||layerFor(e).color)}
+ sel.addEventListener('change',()=>{if(sel.value==='ctb'&&!document.getElementById('cadCtbEditor')&&!document.getElementById('cadCtbPanel'))cadOpenCtb()});
+ const b=document.createElement('button');b.type='button';b.className='btn slim';b.textContent='Tabla CTB…';b.title='Editar qué color y grosor imprime cada color del dibujo';b.style.marginTop='4px';b.onclick=()=>cadOpenCtb();sel.insertAdjacentElement('afterend',b);}
+{const X=window.CAD2D_EXTENSIONS=window.CAD2D_EXTENSIONS||{commands:{},context:[],overlays:[],ribbon:{}};X.commands=X.commands||{};for(const k of['CTB','PLOTSTYLE','STYLESMANAGER','ESTILOSIMPRESION','PLUMAS','CTBMANAGER','PLOTSTYLES','TABLACTB'])X.commands[k]=()=>cadOpenCtb();for(const k of['CTBOUT','GUARDARCTB','EXPORTARCTB'])X.commands[k]=()=>cadExportCtbFile();for(const k of['EXPORTLAYOUT','EXPORTARLAMINA','LAMINADXF'])X.commands[k]=()=>cadExportLayoutDXF();}
+/* Tramado: porcentaje de tinta sobre el papel. Gris: la luminosidad del color. */
+function cadCtbInk(c,m){if(!(m.gray||m.screen<100)||!/^#[0-9a-f]{6}$/i.test(c))return c;const v=parseInt(c.slice(1),16),k=(m.screen??100)/100;let q=[v>>16&255,v>>8&255,v&255];if(m.gray)q=Array(3).fill(.2126*q[0]+.7152*q[1]+.0722*q[2]);return '#'+q.map(x=>Math.round(255-(255-x)*k).toString(16).padStart(2,'0')).join('')}
+function colorOutput(e,o){if(e.wipeout)return '#ffffff';if(o.style==='ctb'){const m=cadCtbEntry(e),src=cadSrcColor(e);if(!m)return '#161616';return cadCtbInk(m.color==='object'?cadNearWhite(src)?'#161616':src:m.color,m)}if(o.style==='mono-hatch')return e.type==='hatch'?(e.color||layerFor(e).color):'#161616';return o.style==='mono'?'#161616':(e.color||layerFor(e).color)}
 function escXML(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}
 function makeSVG(o){
  if(o.viewports?.length&&!o.__vp){
@@ -14883,6 +14891,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="cad-room-outline.js?v=1"></script>
 <script src="cad-sheets.js?v=1"></script>
 <script src="cad-laminas.js?v=1"></script>
+<script src="cad-ctb.js?v=1"></script>
 <script src="cad-hatch-panel.js?v=1"></script>
 <script src="cad-arq-guide.js?v=20261224-sheets"></script>
 </body></html>
