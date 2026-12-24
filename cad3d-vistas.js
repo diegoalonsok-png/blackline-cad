@@ -57,7 +57,7 @@ const ICON={
  site:'<path d="M12 21s6-5.500 6-10a6 6 0 1 0-12 0c0 4.500 6 10 6 10z"/><path d="M9.500 12v-2.200L12 8l2.500 1.800V12z"/>'};
 const MODES=[['model','Modelo','Model'],['plan','Planta','Plan'],['levels','Niveles','Levels'],['xray','Rayos X','X-ray'],['cut','Corte','Section'],['walk','Recorrer','Walk']];
 const S={mode:'model',level:-1,gap:3,height:1.2,axis:'y',off:null,flip:false,shift:0,saved:null,keys:new Set(),frame:0,go:null,lang:null,fallen:0};
-let C=null,bar=null,panel=null,labels=null,pad=null,caps=[],guides=null,capMat=null;
+let C=null,bar=null,panel=null,labels=null,pad=null,caps=[],skins=[],guides=null,capMat=null;
 
 const css=`#cad3dLab .v3d{position:absolute;top:12px;right:12px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(100% - 24px);font:500 11.5px/1.2 Inter,Arial,sans-serif;pointer-events:none}
 #cad3dLab .v3d>*{pointer-events:auto}
@@ -93,13 +93,17 @@ function solid(o){// relleno del corte: sólo cuerpos opacos; el vidrio y los á
  const m=Array.isArray(o.material)?o.material[0]:o.material,k=m?.userData||{};
  return !!m&&(o.userData.cadOriginalMaterial?!o.userData.cadOriginalMaterial.transparent:!m.transparent)&&!k.glass&&o.visible;
 }
-function clearCaps(){for(const c of caps)c.parent?.remove(c);caps=[];if(guides){C.scene?.remove(guides);guides.geometry.dispose();guides.material.dispose();guides=null;}}
+function clearCaps(){for(const c of caps)c.parent?.remove(c);caps=[];for(const m of skins)m.side=C.T.DoubleSide;skins=[];if(guides){C.scene?.remove(guides);guides.geometry.dispose();guides.material.dispose();guides=null;}}
 function addCaps(){
  const T=C.T;if(!C.modelRoot||!T)return;
- capMat=capMat||new T.MeshBasicMaterial({color:0x20282e,side:T.BackSide,toneMapped:false});
- const list=[];C.modelRoot.traverse(o=>{if(solid(o))list.push(o)});
+ capMat=capMat||new T.MeshBasicMaterial({color:0x15181b,side:T.BackSide,toneMapped:false,fog:false,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-1});
+ // Las texturas de muros y losas van pegadas por fuera: vistas desde adentro taparían el relleno.
+ const list=[];C.modelRoot.traverse(o=>{if(solid(o))list.push(o);else if(o.isMesh&&o.userData.cadWallTexture&&o.material.side===T.DoubleSide){o.material.side=T.FrontSide;skins.push(o.material)}});
  for(const o of list){const c=new T.Mesh(o.geometry,capMat);c.userData={v3dCap:true};c.raycast=()=>{};c.renderOrder=(o.renderOrder||0)+5;c.castShadow=c.receiveShadow=false;o.add(c);caps.push(c);}
 }
+/** Relleno para cualquier corte activo: se arma una vez y se rehace si el modelo cambió. */
+function capsFor(on){if(!C?.modelRoot)return;if(!on){if(S.mode==='model'&&caps.length)clearCaps();return}
+ let n=0,own=0;C.modelRoot.traverse(o=>{if(o.userData.v3dCap)own++;else if(solid(o))n++});if(caps.length&&own===caps.length&&own===n)return;clearCaps();addCaps()}
 function cutAt(axis,offset,reverse){const s=C.section;Object.assign(s,{enabled:true,axis,offset,reverse,showPlane:false});C.applySection();}
 function leaveCut(){const s=C.section;if(S.saved?.section)Object.assign(s,S.saved.section);C.applySection();}
 
@@ -262,7 +266,8 @@ addEventListener('keyup',e=>{const k=KEYS[e.key?.toLowerCase()];if(k)S.keys.dele
 let tries=0;(function hook(){
  C=global.BlacklineCAD3DCore;if(!C){if(tries++<600)setTimeout(hook,100);return}
  const H=C.hooks;
- H.redraw=()=>{caps=[];if(S.mode!=='model')applyMode();else if(C.modelRoot)place();if(bar&&S.mode!=='walk'&&!panel.contains(document.activeElement))draw()};
+ H.caps=capsFor;
+ H.redraw=()=>{caps=[];skins=[];if(S.mode!=='model')applyMode();else if(C.modelRoot){place();if(C.section?.enabled)C.applySection()}if(bar&&S.mode!=='walk'&&!panel.contains(document.activeElement))draw()};
  H.walk=()=>set('walk');H.command=raw=>{const k=NAMES[String(raw).trim().toUpperCase()];if(!k)return false;mount();return set(k)};
  H.key=(e,downKey)=>{const k=KEYS[e.key.toLowerCase()];if(S.mode!=='walk'||!k||!downKey)return false;e.preventDefault();e.stopImmediatePropagation();S.keys.add(k);return true};
  H.escape=()=>S.mode!=='model'&&set('model');
