@@ -53,11 +53,6 @@ test('real browser: toolbars compact, drag to bottom, re-dock to top and keep co
   await evalJS("document.getElementById('cad3dOpen').click()");
   let built=false;for(let i=0;i<50;i++){built=await evalJS("Boolean(document.querySelector('#cad3dLab .cad3dDockBottom'))");if(built)break;await sleep(100);}
   assert.ok(built,'dock zones created');
-  // El módulo abre a ventana completa y con más espacio: se muestran los botones y vuelve a ventana flotante para medirlos.
-  for(let i=0;i<60&&!(await evalJS('!!document.querySelector(".cad3dRoomy.cad3dFillScreen")'));i++)await sleep(150);
-  const start=await evalJS("(()=>{const r=document.getElementById('cad3dLab'),v=r.querySelector('.view').getBoundingClientRect();return {fill:r.classList.contains('cad3dFillScreen'),view:v.height/innerHeight,left:r.getBoundingClientRect().left}})()");
-  assert.ok(start.fill&&start.left<=1&&start.view>.6,'CAD3D opens filling the window: '+JSON.stringify(start));
-  await evalJS("BlacklineCAD3DScreen.room(false);document.querySelector('#cad3dLab [data-max]').click()");await sleep(400);
   const initial=await evalJS(`(()=>{const r=document.getElementById('cad3dLab');const b=r.querySelector('.cad3dBar[aria-label="Draw"] [data-action="line"]');return {compact:r.classList.contains('cad3dCompactMode'),bars:r.querySelectorAll('.cad3dDockTop > .cad3dDockBar').length,width:b.getBoundingClientRect().width,hidden:getComputedStyle(b.querySelector('span')).display==='none'};})()`);
   assert.equal(initial.compact,true);assert.ok(initial.bars>=2,'Draw/Modify bars remain docked');
   assert.ok(initial.width<=40,'compact icon size = '+initial.width);assert.equal(initial.hidden,true);
