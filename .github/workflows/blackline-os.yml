@@ -84,6 +84,10 @@ jobs:
           path: |
             os/out/capturas/*.png
             os/out/*/*.log
+            os/app/app.js
+            os/app/index.html
+            os/app/sw.js
+            os/app/blos.wasm
       - name: Código fuente de los componentes GPL incluidos
         if: inputs.release
         run: |

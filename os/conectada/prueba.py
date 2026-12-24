@@ -111,6 +111,8 @@ pr = ve('programas'); print('programas:', [(x['nombre'], x['cpu'], x['n']) for x
 r = manda({'hacer': 'captura', 'valor': True}); assert r['bien'] and 'png' in v.sh('ls /home/blackline/Downloads')[0], r; print('captura:', r['dato'])
 # Terminal, y código del escritorio con vuelta automática si no llega a dibujarse.
 r = manda({'hacer': 'terminal', 'valor': True}); assert r['bien'], r; v.hasta('pgrep -a foot', 'foot'); time.sleep(3); muestra(v.foto('terminal')); v.sh('pkill foot')
+# Juegos: la lista responde, nadie ajeno a la lista se instala y flatpak corre como la persona.
+j = ve('juegos'); assert j['puestos'] == [] and j['trabajo'] == '' and j['libre'] > 0, j; assert not manda({'hacer': 'juego-instalar', 'valor': 'otro'})['bien'] and not manda({'hacer': 'juego-abrir', 'valor': 'portal-2'})['bien']; assert v.sh('flatpak --version')[1] == 0
 r = manda({'hacer': 'codigo-editar'}); assert r['bien'], r; v.sh('pkill foot'); assert v.sh('test -f /datos/codigo/escritorio/index.html')[1] == 0; assert manda({'hacer': 'codigo-guardar', 'valor': 'nada'})['bien']; v.sh("sed -i 's/instantiate/noexiste/g' /datos/codigo/escritorio/app.js; pkill chromium"); print('código roto: esperando que vuelva el original'); v.hasta('ls /datos/codigo', r'escritorio \d', 150); v.hasta('pgrep -c -f "[c]hromium.*8181"', r'^[1-9]'); viva('recuperado'); print('el escritorio original volvió solo:', ve('codigo')['aviso'])
 print('controlador Broadcom:', v.sh('modinfo -F version wl')[0]); assert v.sh('modinfo -F alias wl')[1] == 0
 manda = lambda d: v.sh(f"curl -s -H 'X-Blackline: equipo' -H 'Content-Type: application/json' -d '{json.dumps(d)}' http://127.0.0.1:8181/_equipo/orden")[0]

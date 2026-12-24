@@ -3,9 +3,9 @@
 Sólo atiende al propio escritorio: exige la dirección exacta y un encabezado que otra página no puede mandar."""
 import http.server, json, mimetypes, os, re, subprocess, sys, threading, time, urllib.parse, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), 'py')); sys.dont_write_bytecode = True
-import codigo, discos, impresoras, salud
+import codigo, discos, impresoras, juegos, salud
 from base import permitida, persona, DESCARGAS
-PARTES = (impresoras, discos, salud, codigo)
+PARTES = (impresoras, discos, salud, codigo, juegos)
 RAIZ = os.environ.get('BLACKLINE_WEB', '/usr/share/blackline'); PUERTO = int(os.environ.get('BLACKLINE_PUERTO', '8181')); SITIO = f'127.0.0.1:{PUERTO}'
 mimetypes.add_type('application/wasm', '.wasm'); mimetypes.add_type('text/javascript', '.mjs'); mimetypes.add_type('text/javascript', '.js'); mimetypes.add_type('application/manifest+json', '.webmanifest')
 MAC = re.compile(r'^([0-9A-F]{2}:){5}[0-9A-F]{2}$')

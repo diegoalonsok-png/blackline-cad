@@ -10,7 +10,7 @@ P=(linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv udev dbus 
   pipewire pipewire-pulse pipewire-alsa wireplumber libspa-0.2-bluetooth alsa-ucm-conf
   cups cups-client cups-filters cups-ipp-utils ipp-usb avahi-daemon avahi-utils libnss-mdns bluez-cups printer-driver-hpcups printer-driver-brlaser printer-driver-splix printer-driver-gutenprint printer-driver-ptouch foomatic-db-compressed-ppds sane-utils sane-airscan
   grim slurp systemd-zram-generator smartmontools exfatprogs eject xorriso iproute2 foot fonts-noto-mono bash nano less git
-  upower brightnessctl thermald pciutils usbutils mesa-va-drivers intel-media-va-driver v4l-utils
+  upower brightnessctl thermald pciutils usbutils mesa-vulkan-drivers flatpak bubblewrap mesa-va-drivers intel-media-va-driver v4l-utils
   labwc chromium python3 fonts-noto-core fonts-noto-color-emoji xwayland libgl1-mesa-dri
   shim-signed grub-efi-amd64-signed grub-efi-amd64-bin grub-pc-bin grub2-common efibootmgr parted gdisk fdisk e2fsprogs dosfstools debian-archive-keyring ca-certificates curl tzdata systemd-timesyncd
   firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211 firmware-mediatek firmware-libertas firmware-misc-nonfree firmware-sof-signed firmware-amd-graphics firmware-intel-graphics intel-microcode amd64-microcode)
