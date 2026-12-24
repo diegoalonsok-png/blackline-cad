@@ -1,6 +1,6 @@
 /* Blackline Axo · pantalla. El modelo se arma en el navegador; sólo un pedido que el intérprete local no entiende, o una foto, va a la IA. */
 import {LOOKS} from './looks.js?v=1';import {FlatStage} from './flat.js?v=2';
-import {modeller} from './edit.js?v=11';import {openingMenu} from './openings.js?v=1';import {navigator_} from './nav.js?v=6';import {toolbar} from './bar.js?v=12';import {filemenu} from './menu.js?v=4';import {toSTEP,readModel} from './files.mjs';
+import {modeller} from './edit.js?v=13';import {openingMenu} from './openings.js?v=1';import {navigator_} from './nav.js?v=6';import {toolbar} from './bar.js?v=12';import {filemenu} from './menu.js?v=4';import {toSTEP,readModel} from './files.mjs';
 import {pick,onPlane} from './pick.mjs';
 import {TYPES,ORDER,INKS,build,clean,shown,solids,faces,toCAD,toSTL,toOBJ} from './model.mjs';import {LAYERS,layerOf} from './colors.mjs';
 import {apply} from './parse.mjs';import {need,missing} from './kit.mjs';
@@ -10,7 +10,7 @@ let lang=new URLSearchParams(location.search).get('lang')||store.get('axo-lang')
 const t=(en,es)=>lang==='es'?es:en,num=(v,d=0)=>v.toLocaleString(lang==='es'?'es-AR':'en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
 const marked=[...document.querySelectorAll('[data-es],[data-es-aria],[data-es-placeholder]')].map(n=>({n,text:n.dataset.es?n.textContent:null,aria:n.getAttribute('aria-label'),ph:n.placeholder}));
 // Con WebGL, el dibujo fino; sin placa gráfica o con el 3D bloqueado, el mismo modelo en el lienzo 2D.
-let Engine=FlatStage;try{const probe=document.createElement('canvas'),gl=probe.getContext('webgl2');if(gl){gl.getExtension('WEBGL_lose_context')?.loseContext();Engine=(await import('./draw.js?v=4')).Stage}}catch{}
+let Engine=FlatStage;try{const probe=document.createElement('canvas'),gl=probe.getContext('webgl2');if(gl){gl.getExtension('WEBGL_lose_context')?.loseContext();Engine=(await import('./draw.js?v=5')).Stage}}catch{}
 const make=c=>{try{return new Engine(c)}catch{Engine=FlatStage;const n=c.cloneNode();c.replaceWith(n);return new FlatStage(n)}};
 const stage=make($('stage'));let spec=null,model=null,past=[],next_=[],explode=0,seen=false,ed=null;
 /* ---------- Dibujo por pedido: sólo se pinta cuando algo cambia ---------- */
