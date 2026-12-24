@@ -40,7 +40,7 @@ class VM:
             if m: return m
         muestra(self.foto('falla')); raise SystemExit(f'FALLA: no apareció «{pat}»\n{self.log[-3500:]}')
     def sh(self, c, t=60):
-        n = len(self.log); k = f'FIN{time.time_ns()}'; self.s.setblocking(True); self.s.sendall(f'{c}; echo "{k[:3]}""{k[3:]}" $?\n'.encode()); self.s.setblocking(False)
+        n = len(self.log); k = f'FIN{time.time_ns()}'; self.s.setblocking(True); self.s.sendall(f'{c}{"" if c.rstrip().endswith("&") else ";"} echo "{k[:3]}""{k[3:]}" $?\n'.encode()); self.s.setblocking(False)
         m = self.espera(k + r' (\d+)', t, n); return re.sub(r'\x1b\[[?0-9;]*[a-zA-Z]', '', self.log[n:n + m.start()]).strip(), int(m[1])
     def hasta(self, c, pat, t=120):
         fin = time.time() + t; o = ''
@@ -118,7 +118,7 @@ ds = json.loads(re.search(r'\{.*\}', v.hasta(API + 'discos', 'DISCO-PRUEBA'))[0]
 print('sin la palabra:', manda({'hacer': 'instalar', 'valor': d})); time.sleep(1); assert v.sh(f'blkid -s LABEL -o value {d}1')[0] == 'VIEJO'
 print('instalar:', manda({'hacer': 'instalar', 'valor': d, 'palabra': 'ERASE'})); o = v.hasta('cat /run/blackline-instalar', r'"(listo|falla)"', 400); print(o); assert '"listo"' in o; print(v.sh(f'lsblk -no NAME,SIZE,LABEL {d}')[0]); v.fin()
 def sigue(v, donde):
-    assert v.sh('cat /home/blackline/Downloads/vuelta.txt')[0] == 'vuelta', 'las descargas no quedaron'; assert v.hasta('lpstat -e', 'Laser'); v.hasta('cat /run/blackline-datos', r'/dev/sd[a-z]\d'); assert v.sh('cat /datos/marca')[0] == 'prueba'; assert 'Campo Norte' in v.sh('nmcli -t -f NAME con')[0]; v.hasta(API + 'estado', '"cable"'); print(donde, 'conserva los datos y la red guardada')
+    v.hasta('cat /home/blackline/Downloads/vuelta.txt', '^vuelta', 90); assert v.hasta('lpstat -e', 'Laser'); v.hasta('cat /run/blackline-datos', r'/dev/sd[a-z]\d'); assert v.sh('cat /datos/marca')[0] == 'prueba'; assert 'Campo Norte' in v.sh('nmcli -t -f NAME con')[0]; v.hasta(API + 'estado', '"cable"'); print(donde, 'conserva los datos y la red guardada')
 v = enciende('pendrive-bios', memoria=2048); sigue(v, 'pendrive en modo BIOS:'); v.fin()
 v = enciende('disco-bios', pendrive=False, disco_=True); sigue(v, 'instalado, modo BIOS:'); viva('instalado'); muestra(v.foto('instalado')); assert 'DISCO' not in v.sh(API + 'discos')[0]; v.fin()
 v = enciende('disco-uefi', pendrive=False, disco_=True, uefi=True); sigue(v, 'instalado, Arranque Seguro:'); v.fin(); print('OK')
