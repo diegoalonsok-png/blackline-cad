@@ -12,12 +12,12 @@ test('fallback returns independent sourced results without Wikipedia or user coo
  const response=await api({request:req(),env:{}}),data=await response.json();
  assert.equal(response.status,200);assert.equal(data.scope,'academic');assert.equal(data.results.length,2);
  assert.equal(response.headers.get('Cache-Control'),'no-store, private');
- assert.equal(calls.length,6);assert.ok(calls.every(c=>c.opts.redirect==='manual'&&!c.opts.headers.Cookie&&!/wikipedia/.test(c.url)));
+ assert.equal(calls.length,5);assert.ok(calls.every(c=>c.opts.redirect==='manual'&&!c.opts.headers.Cookie&&!/wikipedia/.test(c.url)));
  assert.equal((await api({request:req('https://other.example'),env:{}})).status,403);
 });
 test('local correction and local index do not use network',()=>{
  const js=fs.readFileSync('search/search.js','utf8'),html=fs.readFileSync('search/index.html','utf8');
- const part=js.slice(js.indexOf('const fold='),js.indexOf('function setTheme'));
+ const part=js.slice(js.indexOf('const fold='),js.indexOf('// Aspecto:'));
  const api=new Function('location',part+'\nreturn {correction,localSearch};')({origin:'https://blackline-cad.org'});
  assert.equal(api.correction('leonardoo da vinci'),'Leonardo da vinci');
  assert.equal(api.correction('leonardo da vinci'),null);

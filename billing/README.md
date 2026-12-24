@@ -126,3 +126,7 @@ Antes de cobrar, consultá con un gestor:
 - Términos y condiciones, política de privacidad (RGPD) y de reembolsos o desistimiento (14 días en la UE para consumidores, salvo renuncia expresa al empezar a usar el servicio).
 - Alta fiscal en España y emisión de facturas. Stripe Invoicing o una herramienta compatible con VERI*FACTU pueden automatizarlas.
 - No soy abogado ni gestor: estas notas son técnicas, no asesoramiento legal o fiscal.
+
+## Suite anual
+
+El plan anual del CAD incluye Blackline OS Pro. `GET /api/suite-license` (con sesión) informa si corresponde y entrega la licencia; al cobrarse un plan anual se manda por correo una sola vez.

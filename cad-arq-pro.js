@@ -1856,6 +1856,7 @@ function openArchitectureBar(focus=true){
   const css=document.createElement('style');css.id='cadArqBarStyle';css.textContent=`
 #cadArqInstructionBar{width:min(620px,calc(100% - 12px));box-sizing:border-box;color:#f2f5f7}
 #cadArqInstructionBar button{flex:none}
+#cadArqInstructionBar button:not(.btn):not(.qb-handle){width:28px}
 #cadArqInstructionBar button:disabled{opacity:.4;cursor:wait}
 #cadArqInstructionBar .qb-handle{touch-action:none}
 #cadArqInstructionBar .qb-sep{flex:none}
@@ -1868,7 +1869,7 @@ function openArchitectureBar(focus=true){
 #cadArqInstructionBar.arq-expanded{border-radius:22px;align-items:flex-start}
 #cadArqInstructionBar.arq-expanded b{margin-top:11px}
 #cadArqInstructionBar.arq-expanded .qb-sep{margin-top:6px}
-#cadArqInstructionBar.arq-min textarea,#cadArqInstructionBar.arq-min button[aria-label="Abrir catálogo de plantas"],#cadArqInstructionBar.arq-min [data-arq-run],#cadArqInstructionBar.arq-min [data-arq-voice],#cadArqInstructionBar.arq-min .qb-sep{display:none}
+#cadArqInstructionBar.arq-min textarea,#cadArqInstructionBar.arq-min button[aria-label="Abrir catálogo de plantas"],#cadArqInstructionBar.arq-min [data-arq-run],#cadArqInstructionBar.arq-min [data-arq-voice],#cadArqInstructionBar.arq-min [data-arq-web],#cadArqInstructionBar.arq-min .qb-sep{display:none}
 `;document.head.append(css);
   bar=document.createElement('div');bar.id='cadArqInstructionBar';bar.setAttribute('role','region');bar.setAttribute('aria-label','ARQASSIST');
   bar.innerHTML='<button class="qb-handle" type="button" title="Arrastrar · doble clic para plegar / Drag · double-click to collapse">⠿</button><b>ARQASSIST</b><span class="qb-sep"></span><textarea rows="1" wrap="soft" data-arq-text aria-label="Architectural instruction" autocomplete="off" spellcheck="false" placeholder="Habitaciones x 5 · Pileta 8 x 4 · Cocheras x 6 de 2,5 x 5"></textarea><span class="qb-sep"></span><button type="button" data-arq-run title="Dibujar / Draw" aria-label="Dibujar / Draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button type="button" data-arq-close title="Ocultar / Hide ARQASSIST" aria-label="Ocultar / Hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>';
@@ -1876,6 +1877,8 @@ function openArchitectureBar(focus=true){
   const input=bar.querySelector('[data-arq-text]'),run=bar.querySelector('[data-arq-run]'),handle=bar.querySelector('.qb-handle');
   // Dictation uses the same editable instruction and submit path as typed input.
   const mic=document.createElement('button');mic.type='button';mic.dataset.arqVoice='';mic.title='Dictar instrucción / Dictate instruction';mic.setAttribute('aria-label',mic.title);mic.setAttribute('aria-pressed','false');mic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8"/></svg>';bar.insertBefore(mic,run);
+  // Lleva lo escrito a Blackline Search, en otra pestaña. El texto va después del «#»: no pasa por el servidor en la dirección.
+  const web=document.createElement('button');web.type='button';web.dataset.arqWeb='';web.title='Buscar en la web / Search the web';web.setAttribute('aria-label',web.title);web.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-5 5.2-5 11.800 0 17 5-5.200 5-11.800 0-17"/></svg>';web.onclick=()=>{const q=input.value.trim().slice(0,300);window.open('/search/'+(q?'#q='+encodeURIComponent(q):''),'_blank','noopener')};bar.insertBefore(web,run);
   let recognition=null;
   const stopDictation=()=>{const rec=recognition;recognition=null;mic.setAttribute('aria-pressed','false');if(rec)try{rec.abort()}catch(e){}};
   mic.onclick=()=>{
@@ -1924,7 +1927,8 @@ function openArchitectureBar(focus=true){
    const style=getComputedStyle(quick),px=p=>parseFloat(style.getPropertyValue(p))||0;
    const measured=parseFloat(style.width);
    const outer=Number.isFinite(measured)?measured+(style.boxSizing==='border-box'?0:px('padding-left')+px('padding-right')+px('border-left-width')+px('border-right-width')):quick.offsetWidth;
-   const target=Math.min(outer,host.clientWidth-8)+'px';
+   // Nunca tan angosta que el pedido no se lea: ARQASSIST tiene más botones que la barra de herramientas (23 dic 2026).
+   const target=Math.min(Math.max(outer,620),host.clientWidth-8)+'px';
    for(const [p,v] of [['box-sizing','border-box'],['width',target],['min-width',target],['max-width',target]])if(bar.style.getPropertyValue(p)!==v||bar.style.getPropertyPriority(p)!=='important')bar.style.setProperty(p,v,'important');
   };
   const resizeText=()=>{if(bar.style.display==='none'||bar.classList.contains('arq-min'))return;syncBarWidth();input.style.height='30px';const floor=arqSize?Math.max(30,Math.min(420,arqSize[1]-12)):30,cap=Math.max(192,floor);input.style.maxHeight=cap+'px';const h=Math.max(floor,Math.min(cap,input.scrollHeight));input.style.height=h+'px';input.style.overflowY=input.scrollHeight>h?'auto':'hidden';bar.classList.toggle('arq-expanded',h>34);if(autoDock)dock();else place(bar.offsetLeft,bar.offsetTop)};
@@ -2123,6 +2127,18 @@ function toggleArchitectureBar(){
  if(bar&&bar.style.display!=='none'){EXT.cancelArchitectureCommand();bar.style.display='none';syncArchitectureToggle()}else openArchitectureBar();
 }
 EXT.toggleArchitectureBar=toggleArchitectureBar;
+// «90 m² house, 2 bedrooms» → «casa de 90 m2 con 2 dormitorios»: el pedido que ARQASSIST resuelve mostrando tres distribuciones.
+function arqFromSearch(raw){
+ const q=String(raw).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),flat=/\b(?:departamento|depto|apartment|flat)s?\b/.test(q);if(!flat&&!/\b(?:casa|vivienda|house|home|chalet)s?\b/.test(q))return '';
+ const n=re=>{const m=re.exec(q);return m?Number(m[1].replace(',','.')):0},ft=n(/(\d+(?:[.,]\d+)?)\s*(?:sq\.? ?ft|square feet|ft2|ft²)/),area=n(/(\d+(?:[.,]\d+)?)\s*(?:m2|m²|m\b|metros|sqm|square met)/)||Math.round(ft*.092903),beds=n(/(\d+)[\s-]*(?:dorm|hab|bed|cuarto)/),baths=n(/(\d+)\s*(?:bano|bath)/);
+ if(!(area>=25&&area<=400)&&!beds&&!baths)return '';
+ return (flat?'departamento':'casa')+(area>=25&&area<=400?' de '+area+' m2':'')+(beds?' con '+beds+(beds===1?' dormitorio':' dormitorios'):'')+(baths?(beds?' y ':' con ')+baths+(baths===1?' baño':' baños'):'');
+}
+window.CAD2D_ARQ_FROM_SEARCH=arqFromSearch;
+// Un pedido que llega desde Blackline Search («#arq=casa de 75 m² con 2 baños»): abre ARQASSIST con el texto puesto.
+// Sólo un pedido de vivienda se resuelve solo, porque muestra los tres modelos y no dibuja nada hasta que la persona elige.
+{const m=/^#arq=(.+)$/.exec(location.hash);if(m){let text='';try{text=decodeURIComponent(m[1]).replace(/\p{Cc}/gu,' ').trim().slice(0,200)}catch(e){}history.replaceState(null,'',location.pathname+location.search);
+ if(text){let left=40;const start=()=>{const host=document.getElementById('canvasWrap');if(!host?.offsetWidth||!S()){if(left--)setTimeout(start,250);return}window.CAD2D_ARQ_PENDING=true;openArchitectureBar();const bar=document.getElementById('cadArqInstructionBar'),input=bar?.querySelector('[data-arq-text]');if(!input)return;input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}));const own=arqFromSearch(text);if(own){input.value=own;input.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(()=>EXT.drawArchitectureCommand(own,true),400)}};setTimeout(start,900)}}}
 function openArchitectureAssistant(category){
  let panel=document.getElementById('arqAssistant');
  if(!panel){

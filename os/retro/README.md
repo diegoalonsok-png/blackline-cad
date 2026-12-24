@@ -2,7 +2,7 @@
 
 El escritorio de Blackline OS para computadoras de 8 bits: Commodore 64 (y 128 en modo 64), ZX Spectrum 48K y 128K, y MSX. No es Blackline OS recortado: es un programa aparte, en C y ensamblador, de unos 20 KB, porque esas máquinas tienen un procesador de 8 bits y 48 o 64 KB de memoria.
 
-Reloj, cuentas con decimales exactos, notas que se guardan en disco o cinta, calendario, un dibujo técnico simple, conversor de unidades, seis juegos de colores y español o inglés. Teclado o mando.
+Reloj, cuentas con decimales exactos, notas que se guardan en disco o cinta, calendario, un dibujo técnico simple, conversor de unidades, seis juegos de colores y en inglés o español (abre en inglés; I cambia el idioma). Teclado o mando.
 
 | Máquina | Archivo en `bin/` | Cómo se carga |
 | --- | --- | --- |

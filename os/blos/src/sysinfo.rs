@@ -3,6 +3,12 @@
 #[cfg(target_os = "linux")] fn mem(k: &str) -> u64 { rd("/proc/meminfo").unwrap_or_default().lines().find(|l| l.starts_with(k)).and_then(|l| l.split_whitespace().nth(1)?.parse().ok()).unwrap_or(0) * 1024 }
 pub fn size(b: u64) -> String { let g = b as f64 / (1u64 << 30) as f64; if g >= 1.0 { format!("{g:.1} GB") } else if b >= 1 << 20 { format!("{} MB", b >> 20) } else { format!("{} kB", b >> 10) } }
 #[cfg(target_os = "linux")] pub fn battery() -> Option<(u32, bool)> { std::fs::read_dir("/sys/class/power_supply").ok()?.flatten().find_map(|e| { let r = |f: &str| rd(e.path().join(f)).ok().map(|s| s.trim().to_string()); (r("type")? == "Battery").then_some(())?; Some((r("capacity")?.parse().ok()?, r("status")? == "Charging")) }) }
+/// Uso en porcentaje: 0 procesador (desde la lectura anterior), 1 memoria, 2 espacio de datos.
+#[cfg(target_os = "linux")] pub fn load() -> Vec<(u8, u32)> {
+    static LAST: std::sync::Mutex<(u64, u64)> = std::sync::Mutex::new((0, 0)); let mut v = vec![];
+    if let Some(n) = rd("/proc/stat").ok().and_then(|s| Some(s.lines().next()?.split_whitespace().skip(1).filter_map(|x| x.parse::<u64>().ok()).collect::<Vec<_>>())).filter(|n| n.len() > 4) { let all: u64 = n.iter().take(8).sum(); let idle = n[3] + n[4]; if let Ok(mut l) = LAST.lock() { let (a, i) = (all.saturating_sub(l.0), idle.saturating_sub(l.1)); if a > 0 { v.push((0, (100 * a.saturating_sub(i) / a) as u32)); } *l = (all, idle); } }
+    let tot = mem("MemTotal"); if tot > 0 { v.push((1, (100 * tot.saturating_sub(mem("MemAvailable")) / tot) as u32)); } let (t, f) = disk(); if t > 0 { v.push((2, (100 * t.saturating_sub(f) / t) as u32)); } v
+}
 /// (total, libre) de la carpeta de datos.
 #[cfg(target_os = "linux")] pub fn disk() -> (u64, u64) { let mut s: libc::statvfs = unsafe { std::mem::zeroed() }; if unsafe { libc::statvfs(c"/data".as_ptr(), &mut s) } < 0 { return (0, 0); } (s.f_blocks as u64 * s.f_frsize as u64, s.f_bavail as u64 * s.f_frsize as u64) }
 #[cfg(target_os = "linux")] pub fn rows(en: bool, w: i32, h: i32) -> Vec<(String, String)> {
@@ -19,6 +25,8 @@ pub fn size(b: u64) -> String { let g = b as f64 / (1u64 << 30) as f64; if g >= 
 
 /// En el navegador: lo que la página informa del aparato.
 #[cfg(not(target_os = "linux"))] pub mod web { use std::cell::RefCell; thread_local!(pub static DEVICE: RefCell<String> = const { RefCell::new(String::new()) }; pub static QUOTA: RefCell<(u64, u64)> = const { RefCell::new((0, 0)) }; pub static BATTERY: RefCell<Option<(u32, bool)>> = const { RefCell::new(None) }); }
+/// El navegador sólo informa cuánto lugar usa la página.
+#[cfg(not(target_os = "linux"))] pub fn load() -> Vec<(u8, u32)> { let q = web::QUOTA.with_borrow(|q| *q); if q.1 > 0 { vec![(2, (100 * q.0 / q.1).min(100) as u32)] } else { vec![] } }
 #[cfg(not(target_os = "linux"))] pub fn battery() -> Option<(u32, bool)> { web::BATTERY.with_borrow(|b| *b) }
 #[cfg(not(target_os = "linux"))] pub fn rows(en: bool, w: i32, h: i32) -> Vec<(String, String)> {
     let t = |a: &str, b: &str| if en { b.to_string() } else { a.to_string() };

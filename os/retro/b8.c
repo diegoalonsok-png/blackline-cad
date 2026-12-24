@@ -204,7 +204,7 @@ static void cover(void) { static u8 k, old; paper(); fill(2, 3, 28, 7, TH[3]); m
   for (;;) { if (old != mm) { clocktext(0); fill(5, 13, 22, 6, TH[2]); bigtext(6, 14, buf, 4, TH[2]); old = mm; } tick(); k = hal_key(); if (k == 'i' || k == 'I') { en = !en; cover(); return; } if (k) return; }
 }
 int main(void) {
-  static u8 k, old; hal_init(); theme = 0; wall = 0; en = 0; hh = 12; mm = 0; ss = 0; day = 1; mon = 1; year = 2027; note[0] = 0; sel = 0; acc = 0; last = hal_ticks(); cover();
+  static u8 k, old; hal_init(); theme = 0; wall = 0; en = 1; hh = 12; mm = 0; ss = 0; day = 1; mon = 1; year = 2027; note[0] = 0; sel = 0; acc = 0; last = hal_ticks(); cover();
   for (;;) { paper(); bar("Blackline 8"); hal_bar(23, TH[1]); text(1, 23, S("Flechas y Enter, o 1 a 8", "Arrows and Enter, or 1 to 8"), TH[1]); for (k = 0; k < 8; ++k) tile(k);
     for (;;) { k = key(); old = sel; if (k == K_RIGHT) sel = (sel + 1) & 7; if (k == K_LEFT) sel = (sel - 1) & 7; if (k == K_UP || k == K_DOWN) sel ^= 4; if (k == K_ESC) { cover(); break; }
       if (k >= '1' && k <= '8') { sel = k - '1'; k = K_ENTER; } if (sel != old) { tile(old); tile(sel); }

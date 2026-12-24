@@ -12,6 +12,13 @@
     "/blocks/polyhaven",
     "/search/api",
     "/search/related",
+    "/search/overview",
+    "/search/look",
+    "/search/topic",
+    "/search/picture",
+    "/search/site-icon",
+    "/axo/plan",
+    "/site/data",
     "/search/quantum-api",
     "/media/podcasts",
     "/media/hora"

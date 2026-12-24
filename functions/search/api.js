@@ -1,4 +1,4 @@
-import {findSites} from "../../lib/web-search.mjs";
+import {findSites,inLanguage as ownLanguage} from "../../lib/web-search.mjs";
 const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store, private","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex"};
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
 const cats=new Set(["general","images","news","science","documents"]);
@@ -51,15 +51,15 @@ async function agentCall(env,payload){
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),650);
  try{const r=await safeFetch(u,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+env.SEARCH_AGENT_TOKEN},body:JSON.stringify(payload),redirect:"manual",signal:ctrl.signal});if(!r.ok)throw Error("agent unavailable");return await boundedJson(r,16384)}finally{clearTimeout(timer)}
 }
-async function rankedReply(env,q,results,scope,source,body,answer=[],trained=false){
- if(!results.length)return reply({results,scope,source,agent:"none"});
+async function rankedReply(env,q,results,scope,source,body,answer=[],trained=false,providers=[]){
+ if(!results.length)return reply({results,scope,source,agent:"none",providers});
  const features=featuresFor(q,results),weights=body.learn===true&&weightsOK(body.weights)?body.weights:baseWeights;
  // Preserve the trained server ranking and domain diversity unless a session explicitly opts into learning.
  const score=i=>features[i].reduce((s,x,k)=>s+x*weights[k],0);
  let order=features.map((_,i)=>i),agent=trained?"torch-export":"local-ranking";
  if(!trained||body.learn===true)order.sort((a,b)=>score(b)-score(a)||a-b);
  if(!trained||body.learn===true)try{const r=await agentCall(env,{action:"rank",features,weights});if(r.engine==="pytorch-rank-v1"&&Array.isArray(r.order)&&r.order.length===results.length&&new Set(r.order).size===results.length&&r.order.every(i=>Number.isInteger(i)&&i>=0&&i<results.length)){order=r.order;agent="pytorch"}}catch{}
- return reply({results:order.map(i=>({...results[i],...(body.learn===true?{features:features[i]}:{})})),scope,source,agent,answer});
+ return reply({results:order.map(i=>({...results[i],...(body.learn===true?{features:features[i]}:{})})),scope,source,agent,answer,providers});
 }
 
 export async function onRequest({request,env,quantum=false}){
@@ -87,5 +87,6 @@ export async function onRequest({request,env,quantum=false}){
   ["Crossref",crossref],["Open Library",books],["Internet Archive",archive]
  ]);
  if(data.unavailable)return reply({error:"sources unavailable"},502);
- return rankedReply(env,q,data.results,data.scope,data.source,body,data.answer,true);
+ const own=ownLanguage(data.results,data.answer,body.lang==="es"?"es":"en");
+ return rankedReply(env,q,own.results,data.scope,data.source,body,own.answer,true,data.providers);
 }
