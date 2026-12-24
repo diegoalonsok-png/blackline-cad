@@ -1,8 +1,7 @@
 /* Página «plano DWG a 3D» en dos idiomas. Uso: node scripts/axo-plan-page.mjs */
-import {readFileSync,writeFileSync} from 'node:fs';
+import {LAYERSGUIDE} from './axo-layers.mjs';import {writeFileSync} from 'node:fs';
 const B='https://blackline-cad.org',U={en:'/axo/dwg-to-3d',es:'/axo/dwg-a-3d'};
-/* La misma sección que la guía de Axo: se corrige allá. */
-const cut=f=>{const s=readFileSync(new URL('../axo/'+f,import.meta.url),'utf8'),i=s.indexOf('<section id="prepare">');return s.slice(i,s.indexOf('</section>',i)+10)+'\n'},PREP={en:cut('guide.html'),es:cut('guia.html')};
+const PREP=Object.fromEntries(Object.entries(LAYERSGUIDE).map(([l,[h,b]])=>[l,`<section id="prepare"><h2>${h}</h2>${b}</section>\n`]));
 const page=l=>{const t=(a,b)=>l==='es'?b:a,url=B+U[l];
  const title=t('Convert a DWG or DXF floor plan to 3D online | Blackline Axo','Pasar un plano DWG o DXF a 3D online | Blackline Axo');
  const desc=t('Open a DWG or DXF floor plan in the browser and raise it to 3D: walls, doors, windows, furniture and fixtures become editable pieces. Free, no installation.','Abrí una planta DWG o DXF en el navegador y levantala en 3D: muros, puertas, ventanas, muebles y artefactos quedan como piezas editables. Gratis y sin instalar.');
