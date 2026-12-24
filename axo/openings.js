@@ -1,0 +1,28 @@
+/* Blackline Axo · menú del botón derecho sobre una puerta o ventana (24 dic 2026): cada estilo se muestra con las medidas del vano elegido. */
+import {solids,faces} from './model.mjs';import {pick} from './pick.mjs';import {LOOKS} from './looks.js?v=1';import {stylesOf,styleOf} from './leaves.mjs';
+const NS='http://www.w3.org/2000/svg',el=(n,o={},...k)=>{const e=Object.assign(document.createElement(n),o);e.append(...k);return e};
+/** Vano que hay en un punto del modelo, con el muro que lo aloja. */
+export function openingAt(parts,q){let best=null;for(const w of parts){if(w.t!=='wall')continue;const a=((w.rot||0)+(w.along==='y'?90:0))*Math.PI/180,dx=q[0]-w.x,dy=q[1]-w.y,u=dx*Math.cos(a)+dy*Math.sin(a),v=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a)),z=q[2]-w.z;if(v>w.th/2+.12)continue;for(const o of w.openings)if(!o.void&&Math.abs(u-o.at)<=o.w/2+.02&&z>=o.sill-.02&&z<=o.sill+o.h+.02&&(!best||v<best.v))best={w,o,v}}return best}
+/** Lista de piezas con el estilo cambiado: en ese vano o en todos los del mismo tipo. */
+export function restyle(extra,hit,st,all){const door=!!hit.o.door,same=e=>door?e.o==='door':e.o==='window'||e.o==='glassdoor',own=hit.o.own||0,host=hit.w.own||0;let at=-1;
+ if(!own&&host){const op=extra[host-1]?.op||[];op.forEach((o,i)=>{if(!!o.door===door&&!o.void&&(at<0||Math.abs(o.at-hit.o.at)<Math.abs(op[at].at-hit.o.at)))at=i})}
+ return extra.map((e,i)=>same(e)&&(all||i===own-1)?{...e,p:{...e.p,st}}:e.o==='wall'&&e.op&&(all||i===host-1&&at>=0)?{...e,op:e.op.map((o,j)=>!o.void&&!!o.door===door&&(all||j===at)?{...o,st}:o)}:e)}
+/** Alzado de una carpintería, dibujado con las mismas piezas que el modelo. */
+function elevation(o,st,ink){const inks=LOOKS[ink]?.inks||LOOKS.plugin.inks,w=o.w,h=o.h,s=document.createElementNS(NS,'svg'),m=Math.max(w,h)*.06,wide=st==='shutters'?w/2:0;s.setAttribute('viewBox',[-w/2-wide-m,-h-m,w+wide*2+m*2,h+m*2].join(' '));s.setAttribute('aria-hidden','true');
+ const L=[];for(const p of solids([{t:'wall',x:0,y:0,z:0,len:w,th:.2,h,along:'x',c:4,openings:[{at:0,w,h,sill:0,door:o.door,c:o.c,own:1,st}]}]))faces(p,(v,n)=>{if(n[1]<-.5)L.push([Math.min(...v.map(q=>q[1])),p.c,v,p.t==='mesh'])});
+ for(const [,c,v,flat] of L.sort((a,b)=>b[0]-a[0])){const g=document.createElementNS(NS,'polygon');g.setAttribute('points',v.map(q=>q[0].toFixed(3)+','+(-q[2]).toFixed(3)).join(' '));g.setAttribute('fill',inks[c]||inks[0]);if(flat)g.style.stroke=inks[c]||inks[0];s.append(g)}return s}
+export function openingMenu({A,ed,C}){
+ const {stage,t,num,say}=A,box=el('div',{id:'openmenu',hidden:true});box.setAttribute('role','menu');document.body.append(box);let from=null,all=false;
+ const close=()=>{box.hidden=true};
+ function open(x,y){const h=pick(stage,x,y),hit=h&&openingAt(A.model.parts,h.p);if(!hit)return false;const o=hit.o,door=!!o.door,now=styleOf(o.st,door);all=false;
+  const apply=st=>{let H=hit;if(A.spec.type!=='blank'){ed.separate();H=openingAt(A.model.parts,h.p)}if(!H)return close();A.show({...A.spec,extra:restyle(A.spec.extra||[],H,st,all)});close();const n=stylesOf(door).find(s=>s[0]===st);say((all?door?t('All doors: ','Todas las puertas: '):t('All windows: ','Todas las ventanas: '):door?t('Door: ','Puerta: '):t('Window: ','Ventana: '))+t(n[1],n[2]).toLowerCase()+'.',{undo:true});ed.refresh()};
+  const tick=el('input',{type:'checkbox',onchange(){all=tick.checked}}),grid=el('div',{className:'styles'},...stylesOf(door).map(([k,en,es])=>{const b=el('button',{type:'button',onclick:()=>apply(k)},elevation(o,k,A.spec.ink),el('span',{textContent:t(en,es)}));b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',String(k===now));return b}));
+  box.setAttribute('aria-label',t('Change style','Cambiar estilo'));box.replaceChildren(el('p',{},el('b',{textContent:door?t('Change door','Cambiar puerta'):t('Change window','Cambiar ventana')}),' '+num(o.w,2)+' × '+num(o.h,2)+' m'),grid,el('label',{},tick,door?t('Apply to all doors','Aplicar a todas las puertas'):t('Apply to all windows','Aplicar a todas las ventanas')));
+  box.hidden=false;const r=box.getBoundingClientRect();box.style.left=Math.max(8,Math.min(x+6,innerWidth-r.width-8))+'px';box.style.top=Math.max(8,Math.min(y+6,innerHeight-r.height-8))+'px';(box.querySelector('[aria-checked=true]')||box.querySelector('button')).focus({preventScroll:true});return true}
+ // El arrastre con el botón derecho sigue moviendo la vista: el menú sale sólo si no hubo arrastre.
+ C.addEventListener('pointerdown',e=>{from=e.button===2||e.button===0&&e.ctrlKey?[e.clientX,e.clientY]:null},true);C.addEventListener('pointerup',e=>{if(from&&Math.hypot(e.clientX-from[0],e.clientY-from[1])<5){const [x,y]=from;setTimeout(()=>open(x,y))}from=null});
+ C.addEventListener('contextmenu',e=>{if(e.pointerType==='touch')open(e.clientX,e.clientY)});
+ document.addEventListener('pointerdown',e=>{if(!box.hidden&&!box.contains(e.target))close()},true);
+ addEventListener('keydown',e=>{if(box.hidden)return;const l=[...box.querySelectorAll('button')],i=l.indexOf(document.activeElement),d={ArrowRight:1,ArrowLeft:-1,ArrowDown:3,ArrowUp:-3}[e.key];if(e.key==='Escape'){close();C.focus()}else if(d&&i>=0)l[Math.max(0,Math.min(l.length-1,i+d))].focus();else return;e.preventDefault();e.stopImmediatePropagation()},true);
+ return {open,close}
+}
