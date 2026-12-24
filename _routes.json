@@ -13,6 +13,8 @@
     "/search/api",
     "/search/related",
     "/search/overview",
+    "/search/answer",
+    "/search/make",
     "/search/look",
     "/search/topic",
     "/search/picture",
