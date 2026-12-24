@@ -6,7 +6,7 @@
 'use strict';
 const EN=()=>{try{return global.BlacklineUILanguage?.getLanguage?.()!=='es'}catch(e){return true}},L=(es,en)=>EN()?en:es;
 const fmt=(v,d=2)=>v.toFixed(d).replace('.',EN()?'.':','),lev=z=>(Math.abs(z)<.005?'±':z>0?'+':'−')+fmt(Math.abs(z));
-let R=null;const rooms=()=>R||(R=import('/axo/rooms.mjs?v=1'));
+let R=null;const rooms=()=>R||(R=import('/axo/rooms.mjs?v=2'));
 const rot=r=>((+r.rot||0)*180/Math.PI);
 /* Muros que cruzan una altura, y equipamiento de ese nivel, en el formato que entiende rooms.mjs. */
 function at(C,z){const V=C.records.filter(C.visible);return {
@@ -63,17 +63,25 @@ function materials(solids,mm,bars){const m=[],TR={concrete:['concrete',1.5],maso
   const c=Math.min(.035,T*.2),rr=Math.min(T*.13,Math.max(.006,mm(.32))),P=(u,v)=>flat?[x0+u,y0+v]:[x0+v,y0+u],step=Math.max(.2,mm(2.2)),n=Math.max(2,Math.floor((len-2*c)/step)+1);steel=true;
   for(const [v,s] of [[c,1],[T-c,-1]]){m.push({t:'poly',on:'steel',solid:1,p:[P(c,v+s*T*.45),P(c,v),P(len-c,v),P(len-c,v+s*T*.45)]});for(let i=0;i<n&&n<400;i++){const u=c+rr*1.6+(len-2*c-rr*3.2)*i/(n-1),q=P(u,v+s*rr*1.5);m.push({t:'fill',on:'steel',p:Array.from({length:8},(_,j)=>[q[0]+rr*Math.cos(j*Math.PI/4),q[1]+rr*Math.sin(j*Math.PI/4)])})}}}
  return {m,steel}}
+/* Cotas de la lámina, prendidas o apagadas: 'room' las de los ambientes, 'all' las generales. Se recuerda entre láminas. */
+const dimsOn=k=>{try{return localStorage.getItem('blackline-sheet-dims-'+k)!=='off'}catch(e){return true}};
+function dims(k,on){try{localStorage.setItem('blackline-sheet-dims-'+k,on?'on':'off')}catch(e){}(global.opener&&!global.opener.closed&&global.opener.cadSheetDims||global.cadSheetDims)?.(k,on)}
 const DEFAULT=['A3','A2','A1','A0'],SCALES=[50,75,100,125,150,200,250,500,1000];
 async function sheet(fixed){const PAPERS=fixed?[fixed]:DEFAULT;
  const C=global.BlacklineCAD3DCore,B=global.BlacklineCAD3DBridge,M=await rooms(),s0=C.section;if(!B?.sheet)return C.text(L('Recargá la página para usar la lámina','Reload the page to use the sheet'));
  const s={axis:s0.axis==='z'?'y':s0.axis,offset:s0.axis==='z'?null:s0.offset,reverse:s0.axis==='z'?false:!!s0.reverse},b=hull(C);if(!b)return C.text(L('La lámina necesita muros en el modelo','The sheet needs walls in the model'));if(s.offset===null)s.offset=(b.y0+b.y1)/2+.01;
  C.text(L('Armando la lámina…','Building the sheet…'));await new Promise(r=>setTimeout(r,30));
- const F=frame(s),H=heights(C),[h0,h1]=F.span(roofed(C,b)),floors=H.filter(q=>q.l&&q.l.walls).slice(0,4),zTop=H.at(-1).z,W=b.x1-b.x0,D=b.y1-b.y0;
+ const F=frame(s),H=heights(C),e=roofed(C,b),[h0,h1]=F.span(e),floors=H.filter(q=>q.l&&q.l.walls).slice(0,4),zTop=H.at(-1).z,W=e.x1-e.x0,D=e.y1-e.y0;
  const key='sheet:'+s.axis+':'+s.offset.toFixed(3)+':'+(s.reverse?1:0),known=B.sheets(),mark=String.fromCharCode(65+Math.max(0,known.includes(key)?known.indexOf(key):known.length)%26);
+ // Planillas: aberturas con su código, superficie por ambiente y resumen. Se miden antes de elegir la hoja.
+ const es=!EN(),asOp=o=>{const c=C.opening?.(o)||{};return {kind:o.kind,w:+o.w,h:+o.h,sill:+o.sill||0,op:c.operation,leaves:c.leaves||1}},seen=new Set(),every=[],plans=floors.map(q=>{const N=at(C,q.z+1.2),list=M.roomsOf(N.walls,N.things);for(const w of N.walls)for(const o of w.rec.openings||[])if(['door','window'].includes(o.kind)&&!seen.has(w.id+':'+(o.id??o.offset))){seen.add(w.id+':'+(o.id??o.offset));every.push(asOp(o))}return {N,list}}),types=M.openingTypes(every,es),tables=M.schedules(types,floors.map((q,i)=>({name:q.name,rooms:plans[i].list,covered:plans[i].list.covered||0})),es,v=>fmt(v),[[L('Altura máxima','Top of building'),fmt(zTop)+' m']]);
+ const spots=(A,iw,ih,sw,sh,pw,ph,cols,rows)=>[[A.l+sw+4,A.t+4,iw-sw-8,sh-8],[A.l+cols*pw+4,A.t+sh+4,iw-cols*pw-8,ih-sh-A.TH-10],[A.l+4,A.t+sh+rows*ph+3,iw-A.TW-10,ih-sh-rows*ph-4]];
+ // Cada planilla va al primer lugar libre en el que entra; en un mismo lugar se ponen una al lado de la otra o apiladas.
+ const seat=free=>{const F=free.map(f=>({x:f[0],y:f[1],w:f[2],h:f[3],cx:0,cy:0,col:0})),out=[];for(const t of tables){let o=null;for(const f of F){const w=t.W+4,h=t.H+3;if(w>f.w||h>f.h)continue;if(f.cy&&f.cy+h<=f.h&&w<=f.w-f.cx+f.col){o={t,x:f.x+f.cx-f.col,y:f.y+f.cy};f.cy+=h+3;f.cx=Math.max(f.cx,f.cx-f.col+w+3);f.col=Math.max(f.col,w+3);break}if(f.cx+w<=f.w){o={t,x:f.x+f.cx,y:f.y};f.cx+=w+3;f.col=w+3;f.cy=h+3;break}}if(o)out.push(o)}return out};
  // Papel y escala: la hoja más chica en la que el corte y todas las plantas entran a una escala usual.
  let best=null;const secM=[34,52,14,24],planM=[30,26,24,24];// márgenes en mm: izquierda, derecha, arriba, abajo
  for(const sc of SCALES){for(const paper of PAPERS){const A=B.sheetRoom(paper),k=1000/sc,iw=A.w-A.l-A.r,ih=A.h-A.t-A.b,sw=(h1-h0)*k+secM[0]+secM[1],sh=(zTop+1)*k+secM[2]+secM[3],pw=W*k+planM[0]+planM[1],ph=D*k+planM[2]+planM[3];
-   for(let cols=floors.length;cols>=1;cols--){const rows=Math.ceil(floors.length/cols),gw=Math.max(sw,cols*pw),gh=sh+rows*ph;const clash=gw>iw-A.TW-4&&gh>ih-A.TH-4;if(gw<=iw&&gh<=ih&&!clash){const cost=PAPERS.indexOf(paper)*1.1+SCALES.indexOf(sc);if(!best||cost<best.cost)best={cost,paper,A,sc,k,cols,sw,sh,pw,ph,iw,ih}}}}}
+   for(let cols=floors.length;cols>=1;cols--){const rows=Math.ceil(floors.length/cols),gw=Math.max(sw,cols*pw),gh=sh+rows*ph;const clash=gw>iw-A.TW-4&&gh>ih-A.TH-4;if(gw<=iw&&gh<=ih&&!clash){const cost=PAPERS.indexOf(paper)*1.1+SCALES.indexOf(sc)+(tables.length-seat(spots(A,iw,ih,sw,sh,pw,ph,cols,rows)).length)*2.5;if(!best||cost<best.cost)best={cost,paper,A,sc,k,cols,sw,sh,pw,ph,iw,ih}}}}}
  if(!best){const paper=PAPERS.at(-1),A=B.sheetRoom(paper);best={paper,A,sc:1000,k:1,cols:floors.length,sw:200,sh:90,pw:200,ph:200,iw:A.w-A.l-A.r,ih:A.h-A.t-A.b}}
  const {A,sc,k}=best,mm=v=>v/k,t=mm(2.5),groups=[],num={x:0};
  const line=(on,a,b2,o)=>({t:'line',on,a,b:b2,...o}),txt=(on,p,v,h,o)=>({t:'text',on,p,s:v,h,...o}),dim=(a,b2,p,v)=>({t:'dim',a,b:b2,p,v,on:'dim'});
@@ -94,30 +102,36 @@ async function sheet(fixed){const PAPERS=fixed?[fixed]:DEFAULT;
    if(K.steel){m.push({t:'line',on:'steel',a:[x,y+mm(1.8)],b:[x+mm(7),y+mm(1.8)],solid:1},txt('table',[x+mm(8.5),y+mm(.9)],L('Acero: armadura esquemática, a definir por cálculo estructural','Steel: schematic reinforcement, to be defined by structural design'),mm(2)))}}
   groups.push({origin:r0.origin,marks:m,view:{x:A.l,y:A.t,w:best.sw,h:best.sh,cx:h0-mm(secM[0])+mm(best.sw)/2,cy:zTop+mm(secM[2])-mm(best.sh)/2,title:L('Corte ','Section ')+mark+'–'+mark}})}
  /* plantas */
- const kinds=new Map(),ops=[];
  for(const [i,q] of floors.entries()){
-  const p=C.to2D({section:{axis:'z',offset:q.z+1.2,reverse:true,below:true,zmin:q.z-.02,plain:true},plain:true,quiet:true,gap:14,title:q.name});if(!p?.count)continue;const N=at(C,q.z+1.2),list=M.roomsOf(N.walls,N.things),m=materials(p.solids||[],mm,false).m;
-  for(const r of list){const nm=L(r.name.es,r.name.en).toUpperCase(),hh=Math.max(mm(1.4),Math.min(mm(2.4),r.w*.9/(nm.length*.62)));m.push(txt('text',[r.x,r.y+mm(.6)],nm,hh,{al:'c',b:1}),txt('text',[r.x,r.y-mm(2.8)],fmt(r.area)+' m²',mm(2.2),{al:'c'}))}
-  // cotas: cadena por ejes y total
-  const cx=[b.x0,...M.axesOf(N.walls).x.filter(v=>v>b.x0+.4&&v<b.x1-.4),b.x1],cy=[b.y0,...M.axesOf(N.walls).y.filter(v=>v>b.y0+.4&&v<b.y1-.4),b.y1],yb=b.y0-mm(7),xb=b.x0-mm(7);
+  const p=C.to2D({section:{axis:'z',offset:q.z+1.2,reverse:true,below:true,zmin:q.z-.02,plain:true},plain:true,quiet:true,gap:14,title:q.name});if(!p?.count)continue;const {N,list}=plans[i],m=materials(p.solids||[],mm,false).m;
+  const PV=global.BlacklinePlanView,busy=(p.boxes||[]).slice(),rd=M.roomDims(list,mm(5),busy);for(const q of rd)busy.push(q.v?[q.p[0]-mm(3.2),q.a[1],q.p[0]+mm(.6),q.b[1]]:[q.a[0],q.p[1]-mm(.6),q.b[0],q.p[1]+mm(3.2)]);
+  /* Lugar de la etiqueta: del lado contrario al que abre la puerta; vertical en los muros verticales. */
+  const tagAt=(w,o)=>{const a=w.r*Math.PI/180,c=C.opening?.(o)||{},sd=o.kind==='door'?(c.swing==='out'?1:-1):1,u=+o.offset||0,v=sd*(w.t/2+mm(2.3)),vert=Math.abs(Math.sin(a))>.7;return {x:w.x+Math.cos(a)*u-Math.sin(a)*v,y:w.y+Math.sin(a)*u+Math.cos(a)*v,v:vert}};
+  for(const w of N.walls)for(const o of w.rec.openings||[]){const q=tagAt(w,o),l=mm(8),h=mm(1.5);busy.push(q.v?[q.x-h,q.y-l,q.x+h,q.y+l]:[q.x-l,q.y-h,q.x+l,q.y+h])}
+  for(const r of list){const nm=L(r.name.es,r.name.en).toUpperCase(),hh=Math.max(mm(1.4),Math.min(mm(2.4),r.w*.9/(nm.length*.62)));if(r.spans?.[0]&&PV)[r.x,r.y]=PV.place(r.spans[0],nm.length*hh*.66,mm(7.5),busy);m.push(txt('text',[r.x,r.y+mm(.6)],nm,hh,{al:'c',b:1}),txt('text',[r.x,r.y-mm(2.8)],fmt(r.area)+' m²',mm(2.2),{al:'c'}))}
+  // cotas interiores de los espacios principales, y por afuera cadena por ejes y total
+  for(const q of rd)m.push({...dim(q.a,q.b,q.p,q.v),on:'roomdim'});
+  const cx=[b.x0,...M.axesOf(N.walls).x.filter(v=>v>b.x0+.4&&v<b.x1-.4),b.x1],cy=[b.y0,...M.axesOf(N.walls).y.filter(v=>v>b.y0+.4&&v<b.y1-.4),b.y1],yb=e.y0-mm(7),xb=e.x0-mm(7);
   if(cx.length>2)for(let j=0;j+1<cx.length;j++)m.push(dim([cx[j],b.y0],[cx[j+1],b.y0],[(cx[j]+cx[j+1])/2,yb],0));m.push(dim([b.x0,b.y0],[b.x1,b.y0],[(b.x0+b.x1)/2,cx.length>2?yb-mm(6):yb],0));
   if(cy.length>2)for(let j=0;j+1<cy.length;j++)m.push(dim([b.x0,cy[j]],[b.x0,cy[j+1]],[xb,(cy[j]+cy[j+1])/2],1));m.push(dim([b.x0,b.y0],[b.x0,b.y1],[cy.length>2?xb-mm(6):xb,(b.y0+b.y1)/2],1));
-  gx.forEach((v,j)=>{m.push(line('grid',[v,b.y0-mm(3)],[v,b.y1+mm(5)]));bubble(m,[v,b.y1+mm(9)],String(j+1))});gy.forEach((v,j)=>{m.push(line('grid',[b.x0-mm(3),v],[b.x1+mm(5),v]));bubble(m,[b.x1+mm(9),v],String.fromCharCode(65+j))});
+  gx.forEach((v,j)=>{m.push(line('grid',[v,e.y0-mm(3)],[v,e.y1+mm(5)]));bubble(m,[v,e.y1+mm(9)],String(j+1))});gy.forEach((v,j)=>{m.push(line('grid',[e.x0-mm(3),v],[e.x1+mm(5),v]));bubble(m,[e.x1+mm(9),v],String.fromCharCode(65+j))});
+  // rótulo de la proyección: junto al tramo horizontal más largo que vuela por fuera de los muros
+  {const tag=L('PROYECCIÓN DE TECHO','ROOF PROJECTION ABOVE'),h=mm(1.6),tw=tag.length*h*.6,O=global.BlacklineOverhead,W=N.walls.map(w=>{const q=O.rect(w.x,w.y,w.w,w.t,w.r),X=q.map(v=>v[0]),Y=q.map(v=>v[1]);return [Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]}),free=(x,y)=>!W.some(w=>w[0]<x+tw+mm(1)&&w[2]>x-mm(1)&&w[1]<y+h+mm(1)&&w[3]>y-mm(1))&&!gx.some(v=>v>x-mm(.5)&&v<x+tw+mm(.5));let at_=null;
+   for(const [u,v] of (p.overhead||[]).filter(([u,v])=>Math.abs(u[1]-v[1])<.02).sort((q1,q2)=>Math.abs(q2[1][0]-q2[0][0])-Math.abs(q1[1][0]-q1[0][0]))){const x0=Math.min(u[0],v[0])+mm(2),x1=Math.max(u[0],v[0])-mm(2)-tw;for(const y of [u[1]-mm(2.4),u[1]+mm(.8)]){for(let x=x0;x<=x1&&!at_;x+=mm(2))if(free(x,y))at_=[x,y];if(at_)break}if(at_)break}
+   if(at_)m.push(txt('text',at_,tag,h))}
   // marca del corte: tramo grueso en cada punta, círculo con la letra y flecha hacia donde mira
-  {const X=s.axis==='x',dir=s.reverse?-1:1,n=X?[dir,0]:[0,dir];for(const e of X?[b.y0-mm(18),b.y1+mm(17)]:[b.x0-mm(22),b.x1+mm(15)]){const c=X?[s.offset,e]:[e,s.offset],mid=X?(b.y0+b.y1)/2:(b.x0+b.x1)/2,g=e<mid?1:-1,q1=X?[s.offset,e+g*mm(3.2)]:[e+g*mm(3.2),s.offset],q2=X?[s.offset,e+g*mm(12)]:[e+g*mm(12),s.offset];m.push(line('mark',q1,q2,{solid:1}));bubble(m,c,mark,'mark');const tip=[c[0]+n[0]*mm(8),c[1]+n[1]*mm(8)],sd=[-n[1],n[0]];m.push({t:'fill',on:'mark',p:[tip,[c[0]+n[0]*mm(4.2)+sd[0]*mm(2.4),c[1]+n[1]*mm(4.2)+sd[1]*mm(2.4)],[c[0]+n[0]*mm(4.2)-sd[0]*mm(2.4),c[1]+n[1]*mm(4.2)-sd[1]*mm(2.4)]]})}}
-  // códigos de aberturas
-  for(const w of N.walls){const a=w.r*Math.PI/180,ow=w.rec.openings||[];for(const o of ow){if(!['door','window'].includes(o.kind))continue;const id=[o.kind,(+o.w).toFixed(2),(+o.h).toFixed(2),(+o.sill||0).toFixed(2)].join('|');if(!kinds.has(id))kinds.set(id,{kind:o.kind,w:+o.w,h:+o.h,sill:+o.sill||0,n:0});const K=kinds.get(id);K.n++;ops.push([m,w,o,K,a])}}
+  {const X=s.axis==='x',dir=s.reverse?-1:1,n=X?[dir,0]:[0,dir];for(const q0 of X?[e.y0-mm(18),e.y1+mm(17)]:[e.x0-mm(22),e.x1+mm(18)]){const c=X?[s.offset,q0]:[q0,s.offset],mid=X?(b.y0+b.y1)/2:(b.x0+b.x1)/2,g=q0<mid?1:-1,q1=X?[s.offset,q0+g*mm(3.2)]:[q0+g*mm(3.2),s.offset],q2=X?[s.offset,q0+g*mm(12)]:[q0+g*mm(12),s.offset];m.push(line('mark',q1,q2,{solid:1}));bubble(m,c,mark,'mark');const tip=[c[0]+n[0]*mm(8),c[1]+n[1]*mm(8)],sd=[-n[1],n[0]];m.push({t:'fill',on:'mark',p:[tip,[c[0]+n[0]*mm(4.2)+sd[0]*mm(2.4),c[1]+n[1]*mm(4.2)+sd[1]*mm(2.4)],[c[0]+n[0]*mm(4.2)-sd[0]*mm(2.4),c[1]+n[1]*mm(4.2)-sd[1]*mm(2.4)]]})}}
+  // etiqueta de cada abertura: código y ancho, a lo largo del muro
+  for(const w of N.walls){const a=w.r*Math.PI/180;for(const o of w.rec.openings||[]){if(!['door','window'].includes(o.kind))continue;const T=types.of(asOp(o));if(!T)continue;const q=tagAt(w,o);m.push(txt('tag',[q.x,q.y-(q.v?0:mm(.8))],M.openingTag(T,v=>fmt(v)),mm(1.7),{al:'c',b:1,...(q.v?{rot:90}:{})}))}}
   m.push(txt('text',[b.x0+mm(2),b.y1+mm(1.6)],L('Nivel de piso ','Floor level ')+lev(q.z),mm(2)));
-  const col=i%best.cols,row=Math.floor(i/best.cols);groups.push({origin:p.origin,marks:m,view:{x:A.l+col*best.pw,y:A.t+best.sh+row*best.ph,w:best.pw,h:best.ph,cx:b.x0-mm(planM[0])+mm(best.pw)/2,cy:b.y1+mm(planM[2])-mm(best.ph)/2,title:q.name}})}
- {let d=0,v=0;const K=[...kinds.values()].sort((p,q)=>p.kind.localeCompare(q.kind)||q.w-p.w);for(const q of K)q.id=q.kind==='door'?L('P','D')+(++d):L('V','W')+(++v);for(const [m,w,o,q,a] of ops){const u=+o.offset||0,o2=w.t/2+mm(3.4);m.push(txt('table',[w.x+Math.cos(a)*u-Math.sin(a)*o2,w.y+Math.sin(a)*u+Math.cos(a)*o2-mm(.9)],q.id,mm(1.8),{al:'c',b:1}))}
-  // planilla: a la derecha del corte si hay lugar, o debajo de las plantas
-  if(K.length){const rows=K.slice(0,24),rh=5,cw=[14,28,16,20,20,20],tw=cw.reduce((p,q)=>p+q),th=(rows.length+2)*rh,free=[[A.l+best.sw+4,A.t+4,best.iw-best.sw-8,best.sh-8],[A.l+best.cols*best.pw+4,A.t+best.sh+4,best.iw-best.cols*best.pw-8,best.ih-best.sh-A.TH-10],[A.l+4,A.t+best.sh+Math.ceil(floors.length/best.cols)*best.ph+3,best.iw-A.TW-10,best.ih-best.sh-Math.ceil(floors.length/best.cols)*best.ph-4]].find(f=>f[2]>=tw&&f[3]>=th);
-   if(free){const m=[],o=r0.origin,bx=h0,by=-mm(60)-2,X=i=>bx+mm(cw.slice(0,i).reduce((p,q)=>p+q,0)),Y=i=>by-mm(i*rh);m.push(txt('table',[bx+mm(1),Y(1)+mm(1.4)],L('PLANILLA DE ABERTURAS','DOOR AND WINDOW SCHEDULE'),mm(2.3),{b:1}));const heads=[L('Tipo','Mark'),L('Clase','Kind'),L('Cant.','Qty'),L('Ancho','Width'),L('Alto','Height'),L('Antep.','Sill')];
-    const cells=[heads,...rows.map(q=>[q.id,q.kind==='door'?L('Puerta','Door'):L('Ventana','Window'),String(q.n),fmt(q.w),fmt(q.h),q.kind==='door'?'–':fmt(q.sill)])];cells.forEach((c,i)=>c.forEach((v2,j)=>m.push(txt('table',[X(j)+mm(1.4),Y(i+2)+mm(1.5)],v2,mm(2),i?{}:{b:1}))));for(let i=0;i<=cells.length;i++)m.push(line('table',[bx,Y(i+1)],[bx+mm(tw),Y(i+1)],{solid:1}));for(let j=0;j<=cw.length;j++)m.push(line('table',[X(j),Y(1)],[X(j),Y(cells.length+1)],{solid:1}));
-    groups.push({origin:o,marks:m,view:{x:free[0],y:free[1],w:tw+4,h:th+3,cx:bx+mm(tw/2),cy:by-mm(th/2),title:'',label:false}})}}}
- const title=L('Corte ','Section ')+mark+'–'+mark+L(' y plantas',' and floor plans'),r=B.sheet({key,groups,paper:best.paper,scale:sc,text:mm(2),title,name:L('Corte ','Section ')+mark+'–'+mark,number:'A-'+(101+Math.max(0,known.length-(known.includes(key)?1:0)))});
+  const col=i%best.cols,row=Math.floor(i/best.cols);groups.push({origin:p.origin,marks:m,view:{x:A.l+col*best.pw,y:A.t+best.sh+row*best.ph,w:best.pw,h:best.ph,cx:e.x0-mm(planM[0])+mm(best.pw)/2,cy:e.y1+mm(planM[2])-mm(best.ph)/2,title:q.name}})}
+ for(const {t:T,x,y} of seat(spots(A,best.iw,best.ih,best.sw,best.sh,best.pw,best.ph,best.cols,Math.ceil(floors.length/best.cols)))){
+  const m=[],bx=h0,by=-mm(60)-2-mm(400)*groups.length,X=i=>bx+mm(T.w.slice(0,i).reduce((p,q)=>p+q,0)),Y=i=>by-mm(i*5);m.push(txt('table',[bx+mm(1),Y(1)+mm(1.4)],T.title,mm(2.3),{b:1}));
+  T.rows.forEach((c,i)=>c.forEach((v2,j)=>{const head=!i||c[0][0]==='#';if(v2)m.push(txt('table',[X(j)+mm(1.4),Y(i+2)+mm(1.5)],String(v2).replace(/^#/,''),mm(2),head?{b:1}:{}))}));for(let i=0;i<=T.rows.length;i++)m.push(line('table',[bx,Y(i+1)],[bx+mm(T.W),Y(i+1)],{solid:1}));for(let j=0;j<=T.w.length;j++)m.push(line('table',[X(j),Y(1)],[X(j),Y(T.rows.length+1)],{solid:1}));
+  groups.push({origin:r0.origin,marks:m,view:{x,y,w:T.W+4,h:T.H+3,cx:bx+mm(T.W/2),cy:by-mm(T.H/2),title:'',label:false}})}
+ const title=L('Corte ','Section ')+mark+'–'+mark+L(' y plantas',' and floor plans'),r=B.sheet({key,groups,paper:best.paper,scale:sc,dims:{room:dimsOn('room'),all:dimsOn('all'),grid:dimsOn('grid'),tag:dimsOn('tag')},text:mm(2),title,name:L('Corte ','Section ')+mark+'–'+mark,number:'A-'+(101+Math.max(0,known.length-(known.includes(key)?1:0)))});
  C.text(L('Lámina lista: ','Sheet ready: ')+r.layout+' · '+best.paper+' · 1:'+sc+L('. Está en el dibujo 2D, en la solapa de abajo.','. It is in the 2D drawing, in the tab below.'));
  const host=global.BlacklineCAD3DHost;if(host&&!host.closed)host.focus();else if(global.BlacklineCAD3D?.enabled&&!new URLSearchParams(location.search).get('stay'))global.BlacklineCAD3D.close();return r}
-global.BlacklineCAD3DSheet=Object.freeze({sheet,heights:()=>heights(global.BlacklineCAD3DCore),labels:on=>{hidden=on===false;ask=''},get labelsOn(){return !hidden}});
+global.BlacklineCAD3DSheet=Object.freeze({sheet,heights:()=>heights(global.BlacklineCAD3DCore),dims,dimsOn,labels:on=>{hidden=on===false;ask=''},get labelsOn(){return !hidden}});
 requestAnimationFrame(overlay);
 })(typeof window==='undefined'?globalThis:window);

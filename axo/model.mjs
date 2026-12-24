@@ -53,7 +53,7 @@ export const FURN={
  person(k,{c=C}={}){k.cyl(0,0,0,.13,1.05,c,{r2:.2});k.cyl(0,0,1.05,.2,.4,c,{r2:.1});k.ball(0,0,1.6,.13,WHITE)},
  car(k,{c=A}={}){k.profile([[-2.1,.3],[2.1,.3],[2.1,.75],[1.25,.86],[.6,1.38],[-1.1,1.38],[-1.7,.88],[-2.1,.82]],-.85,1.7,c);k.profile([[.58,1.3],[-1.02,1.3],[-1.5,.9],[1.08,.9]],-.86,1.72,GLASS);for(const u of [-1.3,1.3])for(const v of [-1,1])k.cyl(u,v*.78,.32,.32,.2,BLACK,{axis:'y',mid:1})},
 };
-const F=(k,name,x,y,rot=0,o={},z=0)=>{const n=k.parts.length;put(k,x,y,z,rot,()=>FURN[name](k,o));if(/^(tree|person|car)$/.test(name))for(const p of k.parts.slice(n))p.lay='site'};
+const F=(k,name,x,y,rot=0,o={},z=0)=>{const n=k.parts.length;put(k,x,y,z,rot,()=>FURN[name](k,o));for(const p of k.parts.slice(n))p.n=name;if(/^(tree|person|car)$/.test(name))for(const p of k.parts.slice(n))p.lay='site'};
 /* ---------- Piezas de edificio ---------- */
 // Fachada: antepecho, vidrio retirado y parantes por módulo. Devuelve nada; todo son cajas.
 function facade(k,x,y,z,len,h,dir,{bay=3,ink=A,fill=.62,sill=.28,solid=()=>false,balcony=()=>false,rot=0,cx=0,cy=0}={}){
