@@ -40,7 +40,7 @@ class VM:
             if m: return m
         muestra(self.foto('falla')); raise SystemExit(f'FALLA: no apareció «{pat}»\n{self.log[-3500:]}')
     def sh(self, c, t=60):
-        n = len(self.log); k = f'FIN{time.time_ns()}'; self.s.setblocking(True); self.s.sendall(f'{c}; echo "{k[:3]}""{k[3:]}" $?\n'.encode()); self.s.setblocking(False)
+        n = len(self.log); k = f'FIN{time.time_ns()}'; self.s.setblocking(True); self.s.sendall(f'{c}{"" if c.rstrip().endswith("&") else ";"} echo "{k[:3]}""{k[3:]}" $?\n'.encode()); self.s.setblocking(False)
         m = self.espera(k + r' (\d+)', t, n); return re.sub(r'\x1b\[[?0-9;]*[a-zA-Z]', '', self.log[n:n + m.start()]).strip(), int(m[1])
     def hasta(self, c, pat, t=120):
         fin = time.time() + t; o = ''
