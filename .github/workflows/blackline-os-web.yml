@@ -1,0 +1,23 @@
+# Compila la versión en línea de Blackline OS (os/app) cuando cambia su código y la guarda en la misma rama del pedido.
+name: Blackline OS en línea
+on:
+  pull_request:
+    paths: ['os/blos/**', 'os/web/**', 'os/Cargo.*', 'os/build-web.sh', '.github/workflows/blackline-os-web.yml']
+permissions:
+  contents: write
+jobs:
+  web:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.event.pull_request.head.ref }}' }
+      - run: rustup target add wasm32-unknown-unknown && ./build-web.sh
+        working-directory: os
+      - name: Guardar en la rama
+        run: |
+          git add os/app
+          git diff --cached --quiet && exit 0
+          git -c user.name='Blackline OS' -c user.email='actions@github.com' commit -qm 'Blackline OS: online version built'
+          git push
