@@ -1,0 +1,16 @@
+/* Blackline Axo · plantas DXF y DWG (23 dic 2026): se abren a escala y sus muros se pueden levantar. */
+const TAU=Math.PI*2,MM={1:25.4,2:304.8,4:1,5:10,6:1000,14:100},HIDE=/defpoints|cota|dim|texto?|text|hatch|sombre|ejes?$|axis|grid|viewport/i;
+/** Entidades del lector DXF → tramos en metros, centrados en el origen. */
+export function planOf(d){const L=new Map((d.layers||[]).map(l=>[l.name,l])),S=[],put=(a,b,l)=>{const v=[a.x,a.y,b.x,b.y];if(v.every(Number.isFinite)&&Math.hypot(v[2]-v[0],v[3]-v[1])>1e-9)S.push([...v,l])};
+ for(const e of d.entities){const l=L.get(e.layer);if(l&&(l.visible===false||l.frozen)||HIDE.test(e.layer||''))continue;const n=e.layer||'0';
+  if(e.type==='line')put(e.a,e.b,n);else if(e.type==='polyline'){for(let i=1;i<e.pts.length;i++)put(e.pts[i-1],e.pts[i],n);if(e.closed&&e.pts.length>2)put(e.pts.at(-1),e.pts[0],n)}
+  else if(['circle','arc','ellipse'].includes(e.type)){const a0=e.type==='arc'?e.a0:0,sw=e.type==='arc'?(((e.a1-e.a0)%TAU)+TAU)%TAU||TAU:TAU,m=Math.max(4,Math.ceil(sw/(Math.PI/10))),rx=e.rx||e.r,ry=e.ry||e.r,r=e.rotation||0,at=i=>{const t=a0+sw*i/m,x=rx*Math.cos(t),y=ry*Math.sin(t);return {x:e.c.x+x*Math.cos(r)-y*Math.sin(r),y:e.c.y+x*Math.sin(r)+y*Math.cos(r)}};for(let i=0;i<m;i++)put(at(i),at(i+1),n)}}
+ if(!S.length)throw Error('bad');let lo=[1/0,1/0],hi=[-1/0,-1/0];for(const s of S)for(let i=0;i<4;i++){lo[i%2]=Math.min(lo[i%2],s[i]);hi[i%2]=Math.max(hi[i%2],s[i])}const W=Math.max(hi[0]-lo[0],hi[1]-lo[1]);
+ let k=(MM[d.unitCode]||0)/1000;if(!k||W*k>2000||W*k<.5)k=W>1500?.001:W>150?.01:1;const c=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2],r=v=>Math.round(v*1e4)/1e4;
+ return {segs:S.filter(s=>Math.hypot(s[2]-s[0],s[3]-s[1])*k>.004).slice(0,14000).map(s=>[r((s[0]-c[0])*k),r((s[1]-c[1])*k),r((s[2]-c[0])*k),r((s[3]-c[1])*k),s[4]]),w:(hi[0]-lo[0])*k,d:(hi[1]-lo[1])*k,cut:S.length>14000}}
+/** Pares de líneas paralelas a distancia de muro → muros con su espesor. */
+export function wallsOf(segs){const own=segs.filter(s=>/muro|wall|pared|mamp|tabique/i.test(s[4])),A=(own.length>7?own:segs).map(s=>{const L=Math.hypot(s[2]-s[0],s[3]-s[1]);let u=[(s[2]-s[0])/L,(s[3]-s[1])/L];if(u[0]<-1e-6||Math.abs(u[0])<=1e-6&&u[1]<0)u=[-u[0],-u[1]];const n=[-u[1],u[0]],t=[s[0]*u[0]+s[1]*u[1],s[2]*u[0]+s[3]*u[1]].sort((a,b)=>a-b);return {u,n,c:s[0]*n[0]+s[1]*n[1],a:t[0],b:t[1],L}}).filter(s=>s.L>.25).sort((a,b)=>b.L-a.L).slice(0,3000);
+ const out=[],free=A.map(s=>[[s.a,s.b]]),clip=(l,a,b)=>l.flatMap(([p,q])=>b<=p||a>=q?[[p,q]]:[[p,a],[b,q]].filter(v=>v[1]-v[0]>.12)),over=(X,Y)=>{let best=null;for(const [p,q] of X)for(const [r,s] of Y){const a=Math.max(p,r),b=Math.min(q,s);if(b-a>.25&&(!best||b-a>best[1]-best[0]))best=[a,b]}return best};
+ for(let i=0;i<A.length;i++)for(let g=0;g<40;g++){const s=A[i];let best=null;for(let j=0;j<A.length;j++){if(j===i)continue;const t=A[j];if(Math.abs(s.u[0]*t.u[1]-s.u[1]*t.u[0])>.01)continue;const d=Math.abs(s.c-t.c);if(d<.06||d>.46)continue;const o=over(free[i],free[j]);if(!o||o[1]-o[0]<d*1.2)continue;const k=(o[1]-o[0])-d*4;if(!best||k>best.k)best={j,d,o,k}}
+  if(!best)break;const {j,d,o}=best,m=(s.c+A[j].c)/2,x=(o[0]+o[1])/2;free[i]=clip(free[i],...o);free[j]=clip(free[j],...o);out.push({x:s.u[0]*x+s.n[0]*m,y:s.u[1]*x+s.n[1]*m,w:o[1]-o[0],t:Math.round(d*200)/200,r:Math.atan2(s.u[1],s.u[0])*180/Math.PI});if(out.length>400)return out}
+ return out}

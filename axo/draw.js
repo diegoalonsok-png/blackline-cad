@@ -11,7 +11,7 @@ function hash(...a){let h=2166136261;for(const v of a){h^=v|0;h=Math.imul(h,1677
 const SKIN={wall:1,window:1,door:1,roof:2};
 export function mesh(model,look){
  const pos=[],col=[],ids=[],ord=[],lvl=[],nrm=[],own=[],grp=[],skin=[],mat=[],L=LOOKS[look],inks=L.inks.map(rgb),top=Math.max(1,model.bounds.max[2]);let n=0;
- const push=(v,c,id,o,f,nn,w,g,kk,mm)=>{const r=(id&255)/255,gg=(id>>>8&255)/255,b=(id>>>16&255)/255;for(let i=1;i<v.length-1;i++)for(const q of [v[0],v[i],v[i+1]]){pos.push(q[0],q[1],q[2]);col.push(c[0],c[1],c[2]);ids.push(r,gg,b);ord.push(o);lvl.push(f);nrm.push(nn[0],nn[1],nn[2]);own.push(w);skin.push(SKIN[kk]||0);mat.push(mm)}for(let i=1;i<v.length-1;i++)grp.push(g)};
+ const push=(v,c,id,o,f,nn,w,g,kk,mm)=>{const r=(id&255)/255,gg=(id>>>8&255)/255,b=(id>>>16&255)/255;for(let i=1;i<v.length-1;i++)for(const q of [v[0],v[i],v[i+1]]){pos.push(q[0],q[1],q[2]);col.push(c[0],c[1],c[2]);ids.push(r,gg,b);ord.push(o);lvl.push(f);nrm.push(nn[0],nn[1],nn[2]);own.push(w);skin.push(SKIN[kk]||0);mat.push(mm||(kk==='plant'||kk==='tree'?21:0))}for(let i=1;i<v.length-1;i++)grp.push(g)};
  for(const p of solids(model.parts)){n++;const M=MATS[p.m],base=M&&!p.tint?rgb(M[3]):inks[p.c]||inks[0];let z=1e9;faces(p,v=>{for(const q of v)z=Math.min(z,q[2])});const o=Math.max(0,Math.min(1,z/top));
   faces(p,(v,nn,curve)=>{const nq=nn.map(x=>Math.round(x*200)),off=Math.round((v[0][0]*nn[0]+v[0][1]*nn[1]+v[0][2]*nn[2])*400);push(v,tone(base,nn),curve?hash(n,77,p.c):hash(...nq,off,p.c,p.f,p.k==='wall'?0:p.own||0),o,p.f||0,nn,p.own||0,p.g,p.k,M?M[2]:0)})}
  const G=new T.BufferGeometry(),A=(a,s)=>new T.BufferAttribute(new Float32Array(a),s);G.setAttribute('position',A(pos,3));G.setAttribute('ink',A(col,3));G.setAttribute('pid',A(ids,3));G.setAttribute('ord',A(ord,1));G.setAttribute('lvl',A(lvl,1));G.setAttribute('nrm',A(nrm,3));G.setAttribute('own',A(own.map(()=>0),1));G.setAttribute('skin',A(skin,1));G.setAttribute('mat',A(mat,1));G.userData={own,grp};return G;
@@ -47,7 +47,7 @@ void main(){if(gone())discard;bool xr=style>2.5&&style<3.5,shell=vSkin>.5;if(xr&
  // Adentro de una pieza cortada sólo se ve su cara interior: ese es el negro del corte.
  bool in_=length(vN)>.5&&dot(vN,isOrthographic?view:cameraPosition-vP)<-.0005;if(ids>.5){gl_FragColor=in_?vec4(.02,.98,.5,1.):vec4(vId,1.);return;}
  vec3 c=vInk;if(style>.5&&style<1.5){float l=.86+.14*dot(vInk,vec3(.3,.6,.1));c=vec3(.985,.98,.97)*(vN.z>.6?1.:abs(vN.x)>abs(vN.y)?.93:.965)*mix(.94,1.,step(.12,l-.86));}else if(style>1.5&&style<2.5)c=paper;
- if(style<1.5||style>2.5)c*=mix(style>.5&&style<1.5?vec3(.72,.75,.80):dark,vec3(1.),lit());if(vMat>.5&&!in_)c=mix(c,c*vec3(.60,.58,.60),weave(int(vMat+.5),flatten_(vN))*(style>1.5&&style<2.5?1.:.75));if(in_)c=black;
+ if(style<1.5||style>2.5)c*=mix(style>.5&&style<1.5?vec3(.72,.75,.80):dark,vec3(1.),lit());if(vMat>.5&&!in_)c=mix(c,c*vec3(.60,.58,.60),weave(int(vMat+.5),flatten_(vN))*(style>1.5&&style<2.5?1.:.75));if(in_&&vMat<20.5)c=black;
  if(vOwn>.5)c=mix(c,mark,step(5.,mod(gl_FragCoord.x+gl_FragCoord.y,10.))*.85);gl_FragColor=vec4(c,xr&&pass>.5?.2:1.);}`;
 const DEPTH=`varying vec3 vP;${CLIP}void main(){if(gone())discard;gl_FragColor=vec4(1.);}`;
 export class Stage{
@@ -99,6 +99,8 @@ export class Stage{
   const r=this.r,keep=u.map.value,g=this.g;u.map.value=null;this.m.material=this.dmat;const gh=this.gh;if(gh)gh.visible=false;if(g)g.visible=false;r.setRenderTarget(this.sunT);r.clear();r.render(this.scene,C);r.setRenderTarget(null);this.m.material=this.mat;if(gh)gh.visible=true;if(g)g.visible=true;u.map.value=keep}
  /** Vista previa de lo que se está por colocar: mismo dibujo, rayado como lo elegido. */
  ghost(model){if(this.gh){this.scene.remove(this.gh);this.gh.geometry.dispose();this.gh=null;this.sunK=''}if(!model||!model.parts.length)return;const G=mesh(model,this.look);G.attributes.own.array.fill(1);this.gh=new T.Mesh(G,this.mat);this.gh.frustumCulled=false;this.gh.renderOrder=4;this.scene.add(this.gh)}
+ /** Persona que recorre la planta: se redibuja en cada paso, con su sombra. */
+ walker(model){if(this.wk){this.scene.remove(this.wk);this.wk.geometry.dispose();this.wk=null;this.sunK=''}if(!model)return;this.wk=new T.Mesh(mesh(model,this.look),this.mat);this.wk.frustumCulled=false;this.scene.add(this.wk);this.sunK=''}
  /** Punto del modelo en píxeles de pantalla. */
  screen(x,y,z){const C=this.now,m=C.matrixWorldInverse.elements,p=C.projectionMatrix.elements,X=m[0]*x+m[4]*y+m[8]*z+m[12],Y=m[1]*x+m[5]*y+m[9]*z+m[13],Z=m[2]*x+m[6]*y+m[10]*z+m[14],W=p[3]*X+p[7]*Y+p[11]*Z+p[15];if(W<=0)return [-1e5,-1e5];return [((p[0]*X+p[4]*Y+p[8]*Z+p[12])/W+1)/2*this.size[0],(1-(p[1]*X+p[5]*Y+p[9]*Z+p[13])/W)/2*this.size[1]]}
  get walk(){return true}

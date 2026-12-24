@@ -1,0 +1,28 @@
+/* Blackline Axo · una persona que camina por la planta (23 dic 2026). Busca camino entre muros y muebles y pasa por las puertas. */
+import {Kit,solids,faces,build} from './model.mjs';
+const rad=Math.PI/180,CELL=.2;
+/** Recorrido [[x,y],…] desde afuera: entra por la puerta principal y visita cada ambiente. */
+export function route(model){
+ const doors=model.parts.filter(p=>p.t==='wall').flatMap(p=>{const a=((p.rot||0)+(p.along==='y'?90:0))*rad;return (p.openings||[]).filter(o=>o.door||o.void&&o.sill<.1).map(o=>({x:p.x+Math.cos(a)*o.at,y:p.y+Math.sin(a)*o.at,z:p.z,n:[-Math.sin(a),Math.cos(a)],w:o.w,th:p.th,door:o.door}))});
+ const z0=doors.length?Math.min(...doors.map(d=>d.z)):0,level=doors.filter(d=>Math.abs(d.z-z0)<.6),b=model.bounds,x0=b.min[0]-2,y0=b.min[1]-3,W=Math.min(700,Math.ceil((b.max[0]-x0+2)/CELL)),H=Math.min(700,Math.ceil((b.max[1]-y0+3)/CELL)),raw=new Uint8Array(W*H),ix=(x,y)=>{const i=Math.floor((x-x0)/CELL),j=Math.floor((y-y0)/CELL);return i<0||j<0||i>=W||j>=H?-1:j*W+i};
+ for(const s of solids(model.parts)){if(['door','slab','roof','line'].includes(s.k))continue;faces(s,v=>{let lo=1/0,hi=-1/0;for(const p of v){lo=Math.min(lo,p[2]);hi=Math.max(hi,p[2])}if(hi<z0+.18||lo>z0+1.75||hi-lo<.02&&hi>z0+1.2)return;for(let i=0;i<v.length;i++){const p=v[i],q=v[(i+1)%v.length],n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/.1));for(let t=0;t<=n;t++){const k=ix(p[0]+(q[0]-p[0])*t/n,p[1]+(q[1]-p[1])*t/n);if(k>=0)raw[k]=1}}})}
+ const g=new Uint8Array(W*H);for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++)if(raw[j*W+i])for(let a=-1;a<2;a++)for(let c=-1;c<2;c++)g[(j+a)*W+i+c]=1;
+ for(const d of level)for(let s=-d.th/2-.45;s<=d.th/2+.45;s+=.08)for(let u=-Math.max(.12,d.w/2-.2);u<=Math.max(.12,d.w/2-.2);u+=.08){const k=ix(d.x+d.n[0]*s+d.n[1]*u,d.y+d.n[1]*s-d.n[0]*u);if(k>=0)g[k]=0}
+ const near=(x,y,r=9)=>{const k=ix(x,y);if(k<0)return -1;if(!g[k])return k;const ci=k%W,cj=(k-ci)/W;let best=-1,bd=1e9;for(let a=-r;a<=r;a++)for(let c=-r;c<=r;c++){const i=ci+c,j=cj+a,d=a*a+c*c;if(i>=0&&j>=0&&i<W&&j<H&&!g[j*W+i]&&d<bd){bd=d;best=j*W+i}}return best};
+ const pt=k=>[x0+(k%W+.5)*CELL,y0+(Math.floor(k/W)+.5)*CELL];
+ const path=(s,e)=>{const from=new Int32Array(W*H).fill(-1),Q=new Int32Array(W*H);let h=0,t=0;Q[t++]=s;from[s]=s;while(h<t){const k=Q[h++];if(k===e)break;const i=k%W;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const ni=i+dx,n=k+dx+dy*W;if(ni<0||ni>=W||n<0||n>=W*H||g[n]||from[n]>=0||dx&&dy&&(g[k+dx]||g[k+dy*W]))continue;from[n]=k;Q[t++]=n}}if(from[e]<0)return null;const o=[e];while(o.at(-1)!==s)o.push(from[o.at(-1)]);return o.reverse()};
+ const sees=(a,c)=>{const p=pt(a),q=pt(c),n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/.08);for(let t=0;t<=n;t++)if(g[ix(p[0]+(q[0]-p[0])*t/n,p[1]+(q[1]-p[1])*t/n)])return false;return true};
+ const main=level.filter(d=>d.door).sort((a,c)=>a.y-c.y)[0]||level[0],start=main?near(main.x-Math.abs(main.n[1])*main.n[0]*3.5,main.y-3.5*Math.sign(main.n[1]||1)*main.n[1],14):near((b.min[0]+b.max[0])/2,b.min[1]+.6,14);if(start<0)return null;
+ let left=[];if(main)for(const d of level)for(const s of [1.3,-1.3]){const k=near(d.x+d.n[0]*s,d.y+d.n[1]*s,3);if(k>=0)left.push(k)}else for(const [u,v] of [[.25,.3],[.75,.3],[.75,.75],[.25,.75]])left.push(near(b.min[0]+(b.max[0]-b.min[0])*u,b.min[1]+(b.max[1]-b.min[1])*v,14));
+ left=left.filter(k=>k>=0).slice(0,28);const cells=[start];let at=start;while(left.length){const p=pt(at);left.sort((a,c)=>{const u=pt(a),v=pt(c);return Math.hypot(u[0]-p[0],u[1]-p[1])-Math.hypot(v[0]-p[0],v[1]-p[1])});const n=left.shift(),q=path(at,n);if(!q)continue;let i=0;while(i<q.length-1){let j=q.length-1;while(j>i+1&&!sees(q[i],q[j]))j--;cells.push(q[j]);i=j}at=n}
+ const back=path(at,start);if(back){let i=0;while(i<back.length-1){let j=back.length-1;while(j>i+1&&!sees(back[i],back[j]))j--;cells.push(back[j]);i=j}}
+ return cells.length>1?{pts:cells.map(pt),z:z0+(main?.05:0),doors:level.length}:null}
+/** Posición y rumbo a una distancia recorrida; suaviza los giros. */
+export function along(R,s){const p=R.pts;let i=0;while(i<p.length-2){const L=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);if(s<=L)break;s-=L;i++}const a=p[i],b=p[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=Math.min(1,s/L);return {x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,yaw:Math.atan2(b[0]-a[0],b[1]-a[1]),end:i===p.length-2&&u>=1}}
+let base;
+/** Figura articulada de 1,72 m. phase en radianes: un ciclo son dos pasos. */
+export function figure(x,y,z,yaw,phase){const k=new Kit(),f=[Math.sin(yaw),Math.cos(yaw)],r=[Math.cos(yaw),-Math.sin(yaw)],bob=Math.abs(Math.cos(phase))*.03,at=(fw,sd,up)=>[x+f[0]*fw+r[0]*sd,y+f[1]*fw+r[1]*sd,z+up+bob],o={k:'person'};
+ for(const s of [-1,1]){const t=Math.sin(phase)*s*.5,kn=Math.max(0,Math.cos(phase)*s)*.75,hip=at(0,s*.09,.88),q=[Math.sin(t)*.43,.88-Math.cos(t)*.43],w=t-kn,a=[q[0]+Math.sin(w)*.42,Math.max(.05-bob,q[1]-Math.cos(w)*.42)];k.bar(hip,at(q[0],s*.09,q[1]),.13,2,o);k.bar(at(q[0],s*.09,q[1]),at(a[0],s*.09,a[1]),.105,2,o);k.bar(at(a[0]-.04,s*.09,a[1]),at(a[0]+.17,s*.09,a[1]-.01),.075,5,o);
+  const m=-t*.85,el=[Math.sin(m)*.28,1.36-Math.cos(m)*.28],hd=[el[0]+Math.sin(m+.45)*.25,el[1]-Math.cos(m+.45)*.25];k.bar(at(0,s*.215,1.36),at(el[0],s*.235,el[1]),.085,3,o);k.bar(at(el[0],s*.235,el[1]),at(hd[0],s*.22,hd[1]),.07,3,o);k.ball(...at(hd[0],s*.22,hd[1]-.03),.045,0,o)}
+ k.bar(at(0,-.115,.86),at(.02,-.115,1.4),.2,3,o);k.bar(at(0,.115,.86),at(.02,.115,1.4),.2,3,o);k.bar(at(.02,0,1.38),at(.03,0,1.5),.09,0,o);k.ball(...at(.03,0,1.59),.115,0,o);k.ball(...at(0,0,1.635),.112,5,o);
+ base||=build({type:'blank',ground:'none',extra:[]});return {...base,parts:k.parts}}

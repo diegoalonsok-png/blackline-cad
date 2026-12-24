@@ -46,3 +46,6 @@ test('the guide lists every command and piece of the modeller, in both languages
  for(const [l,f] of [['en','guide'],['es','guia']])assert.equal(readFileSync(new URL('../axo/'+f+'.html',import.meta.url),'utf8'),page(l),'node scripts/axo-manual.mjs');
 });
 test('dimension, text, smooth curve and ring build and export',async()=>{const {build}=await import('../axo/model.mjs'),{cleanPiece,strokes}=await import('../axo/pieces.mjs');for(const e of [{o:'dim',p:{w:3.5}},{o:'text',txt:'Living 25 m²'},{o:'spline'},{o:'donut'}]){const m=build({type:'blank',extra:[cleanPiece(e)]});assert.ok(m.parts.some(p=>p.own===1),e.o)}assert.ok(strokes('Ñandú 0',1).w>3)});
+
+test('a DXF plan opens at scale and its double lines become walls; a person finds the way in',async()=>{const {planOf,wallsOf}=await import('../axo/plan.mjs'),{route}=await import('../axo/stroll.mjs'),{build}=await import('../axo/model.mjs'),{createRequire}=await import('node:module');const Q=createRequire(import.meta.url)('../cad-dxf-parser.js'),P=globalThis.CAD2DDxfParser||Q;
+ const p=planOf(P.parse(fs.readFileSync(new URL('../examples/plantas/vivienda-planta-baja.dxf',import.meta.url),'utf8'),{explodeInserts:true})),w=wallsOf(p.segs);assert.ok(Math.abs(p.w-11.15)<.02&&w.length>20&&w.every(q=>q.t>=.06&&q.t<=.46));const R=route(build({type:'house'}));assert.ok(R.pts.length>8)});
