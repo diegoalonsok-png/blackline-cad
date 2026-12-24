@@ -1,6 +1,6 @@
 /* Manual de Blackline Axo: se arma desde el mismo código del modelador, así no queda atrás.
    Uso: node scripts/axo-manual.mjs   →  axo/guide.html (EN) y axo/guia.html (ES) */
-import {ASKGUIDE,KITGUIDE,BLOCKSGUIDE,HOUSEGUIDE,SHEETGUIDE,LAYERSGUIDE,OPENINGSGUIDE,EXCHANGEGUIDE} from './axo-layers.mjs';
+import {ASKGUIDE,FILMGUIDE,KITGUIDE,BLOCKSGUIDE,HOUSEGUIDE,SHEETGUIDE,LAYERSGUIDE,OPENINGSGUIDE,EXCHANGEGUIDE} from './axo-layers.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {PIECES,GROUPS} from '../axo/pieces.mjs';
@@ -34,6 +34,7 @@ export function page(l){
   t('Choose Door and click on a wall: the opening is cut in it. Do the same with Window.','Elegí Puerta y hacé clic en un muro: el vano se abre solo. Hacé lo mismo con Ventana.'),
   t('Click any piece to change its measurements, position, colour and material in Edit.','Hacé clic en cualquier pieza para cambiar medidas, posición, color y material en Editar.')])}
  <p>${t(`Any piece also works by name with its measurements in order: ${c('wall 5 2.8 0.2')}, ${c('box 4 3 2')}, ${c('stair')}. While drawing, two numbers place a point (${c('3 2')}).`,`Cualquier pieza también funciona por su nombre, con las medidas en orden: ${c('muro 5 2,8 0,2')}, ${c('caja 4 3 2')}, ${c('escalera')}. Mientras dibujás, dos números ubican un punto (${c('3 2')}).`)}</p>${es?OPENINGSGUIDE.es:OPENINGSGUIDE.en}`],
+ ['film',...(es?FILMGUIDE.es:FILMGUIDE.en)],
  ['kit',...(es?KITGUIDE.es:KITGUIDE.en)],
  ['blocks',...(es?BLOCKSGUIDE.es:BLOCKSGUIDE.en)],
  ['house',...(es?HOUSEGUIDE.es:HOUSEGUIDE.en)],

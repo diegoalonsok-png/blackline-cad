@@ -13,7 +13,7 @@ export function mesh(model,look){
  const pos=[],col=[],ids=[],ord=[],lvl=[],nrm=[],own=[],grp=[],skin=[],mat=[],L=LOOKS[look],inks=L.inks.map(rgb),top=Math.max(1,model.bounds.max[2]);let n=0;
  const push=(v,c,id,o,f,nn,w,g,kk,mm)=>{const r=(id&255)/255,gg=(id>>>8&255)/255,b=(id>>>16&255)/255;for(let i=1;i<v.length-1;i++)for(const q of [v[0],v[i],v[i+1]]){pos.push(q[0],q[1],q[2]);col.push(c[0],c[1],c[2]);ids.push(r,gg,b);ord.push(o);lvl.push(f);nrm.push(nn[0],nn[1],nn[2]);own.push(w);skin.push(SKIN[kk]||0);mat.push(mm||(kk==='plant'||kk==='tree'?21:0))}for(let i=1;i<v.length-1;i++)grp.push(g)};
  for(const p of solids(model.parts)){n++;const M=MATS[p.m],base=M&&!p.tint?rgb(M[3]):inks[p.c]||inks[0];let z=1e9;faces(p,v=>{for(const q of v)z=Math.min(z,q[2])});const o=Math.max(0,Math.min(1,z/top));
-  faces(p,(v,nn,curve)=>{const nq=nn.map(x=>Math.round(x*200)),off=Math.round((v[0][0]*nn[0]+v[0][1]*nn[1]+v[0][2]*nn[2])*400);push(v,tone(base,nn),curve?hash(n,77,p.c):hash(...nq,off,p.c,p.f,p.k==='wall'?0:p.own||0),o,p.f||0,nn,p.own||0,p.g,p.k,M?M[2]:0)})}
+  faces(p,(v,nn,curve)=>{const nq=nn.map(x=>Math.round(x*200)),off=Math.round((v[0][0]*nn[0]+v[0][1]*nn[1]+v[0][2]*nn[2])*400);const who=p.k==='person';push(v,who?base:tone(base,nn),curve?hash(n,77,p.c):hash(...nq,off,p.c,p.f,p.k==='wall'?0:p.own||0),o,p.f||0,who?[0,0,0]:nn,p.own||0,p.g,p.k,who?22:M?M[2]:0)})}
  const G=new T.BufferGeometry(),A=(a,s)=>new T.BufferAttribute(new Float32Array(a),s);G.setAttribute('position',A(pos,3));G.setAttribute('ink',A(col,3));G.setAttribute('pid',A(ids,3));G.setAttribute('ord',A(ord,1));G.setAttribute('lvl',A(lvl,1));G.setAttribute('nrm',A(nrm,3));G.setAttribute('own',A(own.map(()=>0),1));G.setAttribute('skin',A(skin,1));G.setAttribute('mat',A(mat,1));G.userData={own,grp};return G;
 }
 function ground(model,look){
@@ -24,12 +24,12 @@ function ground(model,look){
  else{const x=w/2,y=d/2,q=[[-x,-y],[x,-y],[x,y],[-x,y]];put(q.map(v=>[...v,z]),top,901,1);for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4];put([[...a,z-t],[...b,z-t],[...b,z],[...a,z]],side,902+i)}}
  const G=new T.BufferGeometry(),A=(a,s)=>new T.BufferAttribute(new Float32Array(a),s);G.setAttribute('position',A(pos,3));G.setAttribute('ink',A(col,3));G.setAttribute('pid',A(ids,3));G.setAttribute('ord',A(sh.map(()=>0),1));G.setAttribute('lvl',A(sh.map(()=>0),1));G.setAttribute('nrm',A(nrm,3));G.setAttribute('own',A(sh.map(()=>0),1));G.setAttribute('skin',A(sh.map(()=>0),1));G.setAttribute('mat',A(sh.map(v=>v?20:0),1));return G;
 }
-const VERT=`attribute vec3 ink,pid,nrm;attribute float ord,lvl,own,skin,mat;varying float vMat;varying vec3 vInk,vId,vN,vL,vP;varying float vOwn,vSkin;uniform float grow,lift,top;uniform mat4 sunM;
+const VERT=`attribute vec3 ink,pid,nrm;attribute float ord,lvl,own,skin,mat;varying float vMat;varying vec3 vInk,vId,vN,vL,vP;varying float vOwn,vSkin;uniform float grow,lift,top;uniform mat4 sunM;uniform vec3 sun;
 void main(){vec3 p=position;float t=clamp(grow*1.7-ord*.7,0.,1.);float e=1.-pow(1.-t,3.);p.z+=(1.-e)*top*.55;p.z+=lvl*lift;vP=position;vN=nrm;vOwn=own;vSkin=skin;vMat=mat;
- vec4 l=sunM*vec4(p+nrm*.02,1.);vL=l.xyz/l.w*.5+.5;vInk=ink;vId=pid;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);if(t<=0.)gl_Position=vec4(2.,2.,2.,1.);}`;
+ vec4 l=sunM*vec4(p+(mat>21.5?sun*1.1:nrm*.02),1.);vL=l.xyz/l.w*.5+.5;vInk=ink;vId=pid;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);if(t<=0.)gl_Position=vec4(2.,2.,2.,1.);}`;
 /* La sombra es una tinta más: borde nítido, sin degradé. Se compara con lo que ve el sol y se promedian nueve puntos sólo para suavizar el filo. */
 const CLIP=`uniform float cut,style,pass;uniform vec4 side;bool gone(){return vP.z>cut||dot(vP,side.xyz)>side.w;}`;
-const FRAG=`precision highp float;varying vec3 vInk,vId,vN,vL,vP;varying float vOwn,vSkin,vMat;uniform float ids,sunOn,soft;uniform vec3 sun,dark,mark,view,black,paper;uniform sampler2D map;uniform float texel;${CLIP}
+const FRAG=`precision highp float;varying vec3 vInk,vId,vN,vL,vP;varying float vOwn,vSkin,vMat;uniform float ids,sunOn,soft,hollow;uniform vec3 sun,dark,mark,view,black,paper;uniform sampler2D map;uniform float texel;${CLIP}
 float lit(){if(sunOn<.5)return 1.;float n=length(vN)>.5?dot(vN,sun):1.;if(n<=.02)return 0.;if(vL.x<0.||vL.x>1.||vL.y<0.||vL.y>1.)return 1.;float s=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=step(vL.z-.0006,texture2D(map,vL.xy+vec2(float(i),float(j))*texel*soft).r);return s/9.;}
 /* Tramas en metros reales, de un píxel de ancho; se apagan solas cuando de lejos serían un gris sucio. */
 float H(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -45,7 +45,7 @@ uniform float grid;float weave(int m,vec2 u){float wx=fwidth(u.x),r;if(m==20)ret
 vec2 flatten_(vec3 n){return abs(n.z)>.7?vP.xy:vec2(dot(vP.xy,normalize(vec2(-n.y,n.x)+1e-6)),vP.z/max(.35,sqrt(1.-n.z*n.z)));}
 void main(){if(gone())discard;bool xr=style>2.5&&style<3.5,shell=vSkin>.5;if(xr&&(ids>.5||pass<.5)&&shell)discard;if(xr&&pass>.5&&!shell)discard;
  // Adentro de una pieza cortada sólo se ve su cara interior: ese es el negro del corte.
- bool in_=length(vN)>.5&&dot(vN,isOrthographic?view:cameraPosition-vP)<-.0005;if(ids>.5){gl_FragColor=in_?vec4(.02,.98,.5,1.):vec4(vId,1.);return;}
+ bool in_=length(vN)>.5&&dot(vN,isOrthographic?view:cameraPosition-vP)<-.0005;if(in_&&hollow>.5)discard;gl_FragDepth=gl_FragCoord.z+(in_?5e-6:0.);if(ids>.5){gl_FragColor=in_?vec4(.02,.98,.5,1.):vec4(vId,1.);return;}
  vec3 c=vInk;if(style>.5&&style<1.5){float l=.86+.14*dot(vInk,vec3(.3,.6,.1));c=vec3(.985,.98,.97)*(vN.z>.6?1.:abs(vN.x)>abs(vN.y)?.93:.965)*mix(.94,1.,step(.12,l-.86));}else if(style>1.5&&style<2.5)c=paper;
  if(style<1.5||style>2.5)c*=mix(style>.5&&style<1.5?vec3(.72,.75,.80):dark,vec3(1.),lit());if(vMat>.5&&!in_)c=mix(c,c*vec3(.60,.58,.60),weave(int(vMat+.5),flatten_(vN))*(style>1.5&&style<2.5?1.:.75));if(in_&&vMat<20.5)c=black;
  if(vOwn>.5)c=mix(c,mark,step(5.,mod(gl_FragCoord.x+gl_FragCoord.y,10.))*.85);gl_FragColor=vec4(c,xr&&pass>.5?.2:1.);}`;
@@ -54,7 +54,7 @@ export class Stage{
  constructor(canvas){
   this.canvas=canvas;this.r=new T.WebGLRenderer({canvas,antialias:false,alpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});this.r.outputColorSpace=T.LinearSRGBColorSpace;this.r.autoClear=false;
   this.scene=new T.Scene();this.cam=new T.OrthographicCamera(-1,1,1,-1,-5000,5000);this.cam.up.set(0,0,1);
-  this.u={grow:{value:1},lift:{value:0},top:{value:10},cut:{value:1e9},ids:{value:0},sun:{value:new T.Vector3(-.5,-.4,.77)},sunOn:{value:1},sunM:{value:new T.Matrix4()},map:{value:null},texel:{value:1/2048},soft:{value:.6},grid:{value:1},dark:{value:new T.Vector3(.7,.73,.8)},mark:{value:new T.Vector3()},side:{value:new T.Vector4(1,0,0,1e9)},style:{value:0},pass:{value:0},view:{value:new T.Vector3(0,0,1)},black:{value:new T.Vector3()},paper:{value:new T.Vector3(1,1,1)}};
+  this.u={grow:{value:1},lift:{value:0},top:{value:10},cut:{value:1e9},ids:{value:0},sun:{value:new T.Vector3(-.5,-.4,.77)},sunOn:{value:1},sunM:{value:new T.Matrix4()},map:{value:null},texel:{value:1/2048},soft:{value:.6},grid:{value:1},hollow:{value:0},dark:{value:new T.Vector3(.7,.73,.8)},mark:{value:new T.Vector3()},side:{value:new T.Vector4(1,0,0,1e9)},style:{value:0},pass:{value:0},view:{value:new T.Vector3(0,0,1)},black:{value:new T.Vector3()},paper:{value:new T.Vector3(1,1,1)}};
   const m=(o={},over={})=>new T.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,uniforms:{...this.u,...over},side:T.DoubleSide,...o});
   this.mat=m();this.xmat=m({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor},{pass:{value:1}});this.gmat=m({},{grow:{value:1},cut:{value:1e9},lift:{value:0}});this.dmat=new T.ShaderMaterial({vertexShader:VERT,fragmentShader:DEPTH,uniforms:this.u,side:T.DoubleSide,colorWrite:false});
   const n=Math.min(4096,this.r.capabilities.maxTextureSize);this.sunT=new T.WebGLRenderTarget(n,n,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true});this.sunT.depthTexture=new T.DepthTexture(n,n,T.UnsignedIntType);this.sunT.depthTexture.minFilter=this.sunT.depthTexture.magFilter=T.NearestFilter;this.u.map.value=this.sunT.depthTexture;this.u.texel.value=1/n;this.sunC=new T.OrthographicCamera(-1,1,1,-1,.1,10);
