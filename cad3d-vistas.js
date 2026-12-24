@@ -71,7 +71,7 @@ const css=`#cad3dLab .v3d{position:absolute;top:12px;right:12px;z-index:6;displa
 #cad3dLab .v3dPanel input[type=range]{width:150px;accent-color:#8fd3ea;margin:0}#cad3dLab .v3dPanel output{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
 #cad3dLab .v3dPanel select,#cad3dLab .v3dPanel button{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 9px;border-radius:7px;background:#22303a;color:#eef4f7;font-size:11.5px}
 #cad3dLab .v3dPanel select option{color:#111;background:#fff}#cad3dLab .v3dPanel button:hover{background:#30434f}#cad3dLab .v3dPanel button[aria-pressed=true]{background:#dbe9f0;color:#0d1a22}
-#cad3dLab .v3dSeg{display:flex;gap:2px;padding:2px;border-radius:9px;background:#080d11}#cad3dLab .v3dSeg button{background:none;padding:5px 9px}
+#cad3dLab .v3dPanel button.v3dMain{background:#f0b44c;color:#1a1206}#cad3dLab .v3dPanel button.v3dMain:hover{background:#ffc766}#cad3dLab .v3dSeg{display:flex;gap:2px;padding:2px;border-radius:9px;background:#080d11}#cad3dLab .v3dSeg button{background:none;padding:5px 9px}
 #cad3dLab .v3dTags{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 #cad3dLab .v3dTags span{position:absolute;left:0;top:0;padding:4px 8px;border-radius:6px;background:#0f161ce0;color:#eef4f7;font:500 11px/1.2 Inter,Arial,sans-serif;white-space:nowrap}#cad3dLab .v3dTags i{font-style:normal;opacity:.7;margin-left:6px;font-variant-numeric:tabular-nums}
 #cad3dLab .v3dPad{position:absolute;right:16px;bottom:16px;z-index:6;display:grid;grid-template-columns:repeat(3,42px);gap:5px}
@@ -96,13 +96,26 @@ function solid(o){// relleno del corte: sólo cuerpos opacos; el vidrio y los á
 function clearCaps(){for(const c of caps)c.parent?.remove(c);caps=[];for(const m of skins)m.side=C.T.DoubleSide;skins=[];if(guides){C.scene?.remove(guides);guides.geometry.dispose();guides.material.dispose();guides=null;}}
 function addCaps(){
  const T=C.T;if(!C.modelRoot||!T)return;
- capMat=capMat||new T.MeshBasicMaterial({color:0x15181b,side:T.BackSide,toneMapped:false,fog:false,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-1});
+ capMat=capMat||new T.MeshBasicMaterial({color:0x24272a,side:T.BackSide,toneMapped:false,fog:false,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-1});
  // Las texturas de muros y losas van pegadas por fuera: vistas desde adentro taparían el relleno.
  const list=[];C.modelRoot.traverse(o=>{if(solid(o))list.push(o);else if(o.isMesh&&o.userData.cadWallTexture&&o.material.side===T.DoubleSide){o.material.side=T.FrontSide;skins.push(o.material)}});
  for(const o of list){const c=new T.Mesh(o.geometry,capMat);c.userData={v3dCap:true};c.raycast=()=>{};c.renderOrder=(o.renderOrder||0)+5;c.castShadow=c.receiveShadow=false;o.add(c);caps.push(c);}
 }
+/* Tapa maciza: polígonos reales sobre el plano de corte. Los muros y las losas se ven llenos, en gris oscuro, sin huecos. */
+let lid=null,lidAsk=0;
+function dropLid(){if(!lid)return;lid.parent?.remove(lid);lid.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});lid=null}
+function drawLid(){
+ lidAsk=0;dropLid();const s=C?.section,T=C?.T;if(!s?.enabled||!T||!C.modelRoot||!C.cutCaps||S.mode==='levels')return;let K;try{K=C.cutCaps()}catch(e){console.warn('CAP',e);return}
+ const at=(q,lift)=>[0,1,2].map(i=>K.right[i]*q[0]+K.up[i]*q[1]+K.normal[i]*(K.at-lift)),sets=[[],[]],edge=[];
+ for(const l of K.loops){const V=q=>new T.Vector2(q[0],q[1]),shape=l.pts.map(V),holes=l.holes.map(h=>h.map(V));if(T.ShapeUtils.isClockWise(shape))shape.reverse();for(const h of holes)if(!T.ShapeUtils.isClockWise(h))h.reverse();
+  let F;try{F=T.ShapeUtils.triangulateShape(shape,holes)}catch(e){continue}const all=shape.concat(...holes),out=sets[l.solid?0:1],lift=l.solid?.004:.002;for(const f of F)for(const i of f)out.push(...at([all[i].x,all[i].y],lift));
+  for(const ring of [shape,...holes])ring.forEach((q,i)=>{const n=ring[(i+1)%ring.length];edge.push(...at([q.x,q.y],.005),...at([n.x,n.y],.005))})}
+ lid=new T.Group();lid.userData.v3dLid=true;sets.forEach((v,i)=>{if(!v.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));const m=new T.Mesh(g,new T.MeshBasicMaterial({color:i?0x565b60:0x24272a,side:T.DoubleSide,toneMapped:false,fog:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));m.raycast=()=>{};m.renderOrder=20;lid.add(m)});
+ if(edge.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(edge,3));const e=new T.LineSegments(g,new T.LineBasicMaterial({color:0x08090a,toneMapped:false}));e.raycast=()=>{};e.renderOrder=21;lid.add(e)}
+ C.scene.add(lid)}
+const askLid=()=>{if(!lidAsk)lidAsk=requestAnimationFrame(drawLid)};
 /** Relleno para cualquier corte activo: se arma una vez y se rehace si el modelo cambió. */
-function capsFor(on){if(!C?.modelRoot)return;if(!on){if(S.mode==='model'&&caps.length)clearCaps();return}
+function capsFor(on){if(!C?.modelRoot)return;if(on)askLid();else dropLid();if(!on){if(S.mode==='model'&&caps.length)clearCaps();return}
  let n=0,own=0;C.modelRoot.traverse(o=>{if(o.userData.v3dCap)own++;else if(solid(o))n++});if(caps.length&&own===caps.length&&own===n)return;clearCaps();addCaps()}
 function cutAt(axis,offset,reverse){const s=C.section;Object.assign(s,{enabled:true,axis,offset,reverse,showPlane:false});C.applySection();}
 function leaveCut(){const s=C.section;if(S.saved?.section)Object.assign(s,S.saved.section);C.applySection();}
@@ -232,7 +245,7 @@ function draw(){
  if(S.mode==='plan')h=lv(false)+slide('height',L('Altura','Height'),.3,2.6,.05,S.height)+to2;
  if(S.mode==='levels')h=lv(true,L('Ver','Show'))+slide('gap',L('Separación','Gap'),0,8,.1,S.gap);
  if(S.mode==='xray')h=lv(true,L('Ver','Show'));
- if(S.mode==='cut'){const b=C.bounds(true),a={x:[b.x,b.width],y:[b.y,b.depth],z:[b.z,b.height]}[S.axis];h=`<div class="v3dSeg" role="group" aria-label="${L('Eje','Axis')}">${[['y',L('Largo','Long')],['x',L('Transversal','Cross')],['z',L('Horizontal','Horizontal')]].map(([k,t])=>`<button type="button" data-axis="${k}" aria-pressed="${S.axis===k}">${t}</button>`).join('')}</div>`+slide('off',L('Posición','Position'),(a[0]-a[1]/2-.1).toFixed(2),(a[0]+a[1]/2+.1).toFixed(2),.01,(S.off??a[0]).toFixed(2))+`<button type="button" data-flip aria-pressed="${S.flip}">${L('Mirar al otro lado','Look the other way')}</button>`+to2;}
+ if(S.mode==='cut'){const b=C.bounds(true),a={x:[b.x,b.width],y:[b.y,b.depth],z:[b.z,b.height]}[S.axis];h=`<div class="v3dSeg" role="group" aria-label="${L('Eje','Axis')}">${[['y',L('Largo','Long')],['x',L('Transversal','Cross')],['z',L('Horizontal','Horizontal')]].map(([k,t])=>`<button type="button" data-axis="${k}" aria-pressed="${S.axis===k}">${t}</button>`).join('')}</div>`+slide('off',L('Posición','Position'),(a[0]-a[1]/2-.1).toFixed(2),(a[0]+a[1]/2+.1).toFixed(2),.01,(S.off??a[0]).toFixed(2))+`<button type="button" data-flip aria-pressed="${S.flip}">${L('Mirar al otro lado','Look the other way')}</button>`+(S.axis!=='z'?`<button type="button" data-tags aria-pressed="${global.BlacklineCAD3DSheet?.labelsOn!==false}">${L('Niveles y ambientes','Levels and rooms')}</button>`:'')+to2+`<button type="button" data-sheet class="v3dMain">${L('Lámina: corte y plantas','Sheet: section and plans')}</button>`;}
  if(S.mode==='walk')h=ls.length>1?lv(false,L('Ir a','Go to')).replace('<select data-level>',`<select data-level><option value="-1" selected>${L('Entrada','Entrance')}</option>`):`<button type="button" data-door>${L('Volver a la entrada','Back to the entrance')}</button>`;
  panel.innerHTML=h;panel.hidden=!h;pad.hidden=S.mode!=='walk';if(C?.modelRoot)tags(ls);
 }
@@ -247,7 +260,7 @@ function mount(){
  panel.addEventListener('input',e=>{const k=e.target.dataset.r;if(!k)return;S[k]=+e.target.value;e.target.nextElementSibling.textContent=num(S[k]);
   if(k==='gap'){cancelAnimationFrame(anim);S.shift=S.gap;const ls=place();drawGuides(ls);if(S.level<0)frameLevels(ls)}else if(k==='height'){const l=levels()[S.level];cutAt('z',l.elevation+S.height,true)}else cutAt(S.axis,S.off,S.axis==='z'?!S.flip:S.flip);C.shadows()});
  panel.addEventListener('change',e=>{if(!('level' in e.target.dataset))return;const i=+e.target.value;if(S.mode==='walk'){i<0?startWalk():toLevel(i);C.renderer.domElement.focus({preventScroll:true});return}S.level=i;applyMode();if(S.mode==='levels'){if(i<0)separate(S.gap);else{C.fit();const l=levels()[i];C.target.z=l.elevation+1.4+S.shift*i;C.apply()}}draw()});
- panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.axis){S.axis=b.dataset.axis;S.off=null;applyMode();face();draw()}else if('flip' in b.dataset){S.flip=!S.flip;applyMode();face();draw()}else if('to2d' in b.dataset)C.to2D({section:{axis:C.section.axis,offset:C.section.offset,reverse:C.section.reverse}});else if('door' in b.dataset)startWalk()});
+ panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.axis){S.axis=b.dataset.axis;S.off=null;applyMode();face();draw()}else if('flip' in b.dataset){S.flip=!S.flip;applyMode();face();draw()}else if('tags' in b.dataset){const on=!global.BlacklineCAD3DSheet.labelsOn;global.BlacklineCAD3DSheet.labels(on);b.setAttribute('aria-pressed',String(on))}else if('sheet' in b.dataset){b.disabled=true;global.BlacklineCAD3DSheet.sheet().catch(e=>{console.warn('LAMINA',e);C.text(L('No se pudo armar la lámina','The sheet could not be built'))}).finally(()=>{b.disabled=false})}else if('to2d' in b.dataset)C.to2D({section:{axis:C.section.axis,offset:C.section.offset,reverse:C.section.reverse}});else if('door' in b.dataset)startWalk()});
  for(const b of pad.children){const up=()=>S.keys.delete(b.dataset.k);b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);S.keys.add(b.dataset.k)});for(const t of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,up)}
  // Mirar arrastrando y caminar con un clic. En captura, antes de la selección del CAD.
  view.addEventListener('pointerdown',e=>{if(S.mode!=='walk'||e.button!==0||e.target!==C.renderer.domElement||C.placing)return;e.preventDefault();e.stopPropagation();const el=e.target;el.setPointerCapture(e.pointerId);el.focus({preventScroll:true});down={id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,m:false}},true);

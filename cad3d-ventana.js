@@ -17,7 +17,7 @@ const q=new URLSearchParams(location.search);if(q.get('mode')!=='3d')return;
 document.title='Blackline CAD3D';
 try{const o=global.opener,own=global.BlacklineCAD3DBridge;if(q.get('window')&&o&&!o.closed&&o.location.origin===location.origin&&o.BlacklineCAD3DBridge){
  global.BlacklineCAD3DHost=o;const b={...own},here=x=>x===undefined?x:JSON.parse(JSON.stringify(x));
- for(const k of ['snapshot','addSection','listSections','hasLiveSchedule','addSchedule','addGridSchedule'])b[k]=a=>global.opener&&!global.opener.closed?here(o.BlacklineCAD3DBridge[k](a)):own[k](a);
+ for(const k of ['snapshot','addSection','listSections','hasLiveSchedule','addSchedule','addGridSchedule','sheet','sheetRoom','sheets'])b[k]=a=>global.opener&&!global.opener.closed?here(o.BlacklineCAD3DBridge[k](a)):own[k](a);
  global.BlacklineCAD3DBridge=Object.freeze(b);
 }}catch(e){}
 const st=document.createElement('style');st.textContent='#cad3dLab.cad3dScreen{inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border-radius:0!important}';document.head.append(st);
