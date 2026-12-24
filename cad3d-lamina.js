@@ -86,7 +86,9 @@ async function foreman(C,M,turn=0,known=new Set()){const F=await import('/axo/fo
  if(v==='fix'&&turn<2){await new Promise(q=>setTimeout(q,60));return foreman(C,M,turn+1,known)}
  return true}
 let last=null;
-async function sheet(fixed){last=fixed;const PAPERS=fixed?[fixed]:US()?['ARCHB','ARCHC','ARCHD','ARCHE1','ARCH E']:['A3','A2','A1','A0'],SCALES=US()?[48,64,96,128,192,384]:[50,75,100,125,150,200,250,500,1000];
+/* 90 días con todo abierto; después, la lámina automática es del plan Pro. Las láminas ya hechas se siguen abriendo, editando e imprimiendo. */
+const allowed=()=>{const P=global.CAD2D_PLAN;if(!P?.can||P.can('auto-sheets'))return true;P.upsell?.(L('La lámina automática del modelo, con cortes y planillas,','The automatic sheet from the model, with sections and schedules,'));return false};
+async function sheet(fixed){if(!allowed())return null;last=fixed;const PAPERS=fixed?[fixed]:US()?['ARCHB','ARCHC','ARCHD','ARCHE1','ARCH E']:['A3','A2','A1','A0'],SCALES=US()?[48,64,96,128,192,384]:[50,75,100,125,150,200,250,500,1000];
  const C=global.BlacklineCAD3DCore,B=global.BlacklineCAD3DBridge,M=await rooms(),s0=C.section;if(!B?.sheet)return C.text(L('Recargá la página para usar la lámina','Reload the page to use the sheet'));
  const s={axis:s0.axis==='z'?'y':s0.axis,offset:s0.axis==='z'?null:s0.offset,reverse:s0.axis==='z'?false:!!s0.reverse},b=hull(C);if(!b)return C.text(L('La lámina necesita muros en el modelo','The sheet needs walls in the model'));if(s.offset===null)s.offset=(b.y0+b.y1)/2+.01;
  if(!await foreman(C,M))return null;C.text(L('Armando la lámina…','Building the sheet…'));await new Promise(r=>setTimeout(r,30));
