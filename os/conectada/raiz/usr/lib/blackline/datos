@@ -1,0 +1,15 @@
+#!/bin/sh
+# Monta en /datos la partición BLACKLINE del medio de arranque. Si es un pendrive con lugar libre, la crea ahí. Nunca toca otro disco.
+set -u
+mkdir -p /datos; medio=$(findmnt -no SOURCE /run/live/medium 2>/dev/null); padre=$(lsblk -no PKNAME "$medio" 2>/dev/null | head -1); disco=${padre:+/dev/$padre}; disco=${disco:-$medio}; corto=${disco#/dev/}
+listo() { mkdir -p /datos/red /datos/bluetooth /datos/navegador /var/lib/bluetooth; chown blackline: /datos/navegador; chmod 700 /datos/red /datos/bluetooth; mount --bind /datos/red /etc/NetworkManager/system-connections; mount --bind /datos/bluetooth /var/lib/bluetooth; echo "$1" > /run/blackline-datos; echo "blackline: datos en $1" > /dev/ttyS0 2>/dev/null; exit 0; }
+p=$(lsblk -nrpo NAME,LABEL "$disco" 2>/dev/null | awk '$2=="BLACKLINE"{print $1; exit}')
+[ -n "$p" ] && mount -o noatime,nosuid,nodev "$p" /datos && listo "$p"
+if [ -b "$disco" ] && [ "$(cat "/sys/block/$corto/ro" 2>/dev/null)" = 0 ] && udevadm info -q property "$disco" | grep -q '^ID_BUS=usb'; then
+  sgdisk -e "$disco" >/dev/null 2>&1
+  if sgdisk -n 0:0:0 -t 0:8300 -c 0:"Datos Blackline" "$disco" >/dev/null 2>&1; then
+    partx -u "$disco" 2>/dev/null; udevadm settle; n=$(sgdisk -p "$disco" | awk '/Datos Blackline/{print $1}')
+    for q in "$disco$n" "${disco}p$n"; do [ -n "$n" ] && [ -b "$q" ] && mkfs.ext4 -qF -L BLACKLINE "$q" && mount -o noatime,nosuid,nodev "$q" /datos && listo "$q"; done
+  fi
+fi
+mount -t tmpfs -o nosuid,nodev,size=40% tmpfs /datos; listo memoria

@@ -1,0 +1,82 @@
+name: Blackline OS conectada
+on:
+  pull_request:
+    paths: ['os/conectada/**', '.github/workflows/blackline-os-conectada.yml']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publicar la imagen y su código fuente en la versión de os/Cargo.toml'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  imagen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Herramientas
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends mmdebstrap squashfs-tools grub-common grub-pc-bin grub-efi-ia32-bin dosfstools ovmf xorriso mtools debian-archive-keyring qemu-system-x86 qemu-system-gui python3-pil
+          sudo chmod 666 /dev/kvm 2>/dev/null || true
+      - name: Imagen
+        run: sudo os/conectada/armar.sh
+      - name: Arranque en máquina emulada
+        run: sudo chown -R "$USER" os/out/conectada/iso os/out/conectada/*.iso && sudo chmod 755 os/out os/out/conectada && sudo chown "$USER" os/out os/out/conectada && python3 -u os/conectada/prueba.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capturas-conectada, path: os/out/capturas/*.png }
+      - uses: actions/upload-artifact@v4
+        with: { name: blackline-os-conectada, path: os/out/conectada/*.iso, compression-level: 0, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        with: { name: paquetes-conectada, path: os/out/conectada/iso/PAQUETES.txt }
+  # El código fuente de todo lo que trae la imagen se publica junto a ella: lo piden las licencias libres de sus componentes.
+  fuentes:
+    if: inputs.release && github.ref == 'refs/heads/main'
+    needs: imagen
+    runs-on: ubuntu-24.04
+    container: { image: 'debian:13', volumes: ['/mnt:/trabajo'] }
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: paquetes-conectada, path: lista }
+      - name: Bajar y publicar el código fuente
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'deb-src http://deb.debian.org/debian trixie main contrib non-free non-free-firmware\ndeb-src http://security.debian.org/debian-security trixie-security main contrib non-free non-free-firmware\ndeb http://deb.debian.org/debian trixie main\n' > /etc/apt/sources.list; rm -f /etc/apt/sources.list.d/*
+          apt-get -q update; apt-get install -y -q --no-install-recommends dpkg-dev curl jq ca-certificates
+          v=$(grep -m1 '^version' os/Cargo.toml | cut -d'"' -f2); D=/trabajo/fuentes; mkdir -p "$D"; chmod 777 "$D"; cp lista/PAQUETES.txt "$D/"; cp os/conectada/armar.sh "$D/"
+          # Los paquetes firmados toman su código de otro: se agrega ese también.
+          cut -f1,2 lista/PAQUETES.txt | sort -u | awk '{print $1"="$2}' > pedidos; k=$(awk '$3 ~ /^linux-image-6/ {print $2; exit}' lista/PAQUETES.txt)
+          { cat pedidos; echo "linux=$k"; echo broadcom-sta; } | sort -u | grep -v '^$' > todos; wc -l todos; cd "$D"; : > /tmp/faltan
+          while read -r p; do apt-get source -q --download-only "$p" > /tmp/salida 2>&1 || apt-get source -q --download-only "${p%%=*}" >> /tmp/salida 2>&1 || { tail -2 /tmp/salida; echo "$p" >> /tmp/faltan; }; done < "$OLDPWD/todos"
+          echo "sin fuente:"; cat /tmp/faltan; [ "$(wc -l < /tmp/faltan)" -le 3 ] || exit 1
+          ls | wc -l; du -sh .; cd ..; tar -cf - -C "$D" . | split -b 1900M -d - fuentes-conectada.tar.; ls -lh fuentes-conectada.tar.*; rm -rf "$D"
+          api="https://api.github.com/repos/$REPO/releases"; id=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$api/tags/os-v$v" | jq .id)
+          for f in fuentes-conectada.tar.*; do curl -fsS --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/octet-stream' -T "$f" -X POST "https://uploads.github.com/repos/$REPO/releases/$id/assets?name=$f" | jq -r .name; done
+  publicar:
+    if: inputs.release && github.ref == 'refs/heads/main'
+    needs: fuentes
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: blackline-os-conectada, path: dist }
+      - name: Publicar la imagen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(grep -m1 '^version' os/Cargo.toml | cut -d'"' -f2)
+          (cd dist && sha256sum *.iso > SHA256SUMS-conectada.txt && cat SHA256SUMS-conectada.txt)
+          gh release upload "os-v$v" dist/* --clobber

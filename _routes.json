@@ -20,7 +20,8 @@
     "/axo/plan",
     "/site/data",
     "/search/quantum-api",
-    "/media/podcasts"
+    "/media/podcasts",
+    "/media/hora"
   ],
   "exclude": []
 }

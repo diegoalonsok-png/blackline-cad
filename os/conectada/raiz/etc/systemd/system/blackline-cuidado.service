@@ -1,0 +1,11 @@
+[Unit]
+Description=Reparación y controladores de Blackline OS
+After=blackline-datos.service blackline-sesion.service
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/lib/blackline/cuidado
+Restart=always
+RestartSec=20
+Nice=10
+IOSchedulingClass=idle
+[Install]
+WantedBy=multi-user.target

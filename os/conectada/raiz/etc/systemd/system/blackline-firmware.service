@@ -1,0 +1,12 @@
+[Unit]
+Description=Firmware conseguido en encendidos anteriores
+DefaultDependencies=no
+After=blackline-datos.service
+Before=blackline-placas.service NetworkManager.service
+ConditionPathIsDirectory=/datos/firmware
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/lib/blackline/cuidado aplica
+ExecStartPost=-/usr/bin/udevadm trigger --action=add --subsystem-match=pci --subsystem-match=usb
+[Install]
+WantedBy=multi-user.target
