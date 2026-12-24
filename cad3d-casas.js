@@ -3,8 +3,8 @@
 'use strict';
 const EN=()=>{try{return global.BlacklineUILanguage?.getLanguage?.()!=='es'}catch(e){return true}},L=(es,en)=>EN()?en:es,VER='?v=1';
 const LIST=[
- {k:'patio',file:'patio.mjs',es:'Casa del patio',en:'Courtyard house',des:'Dos plantas, caja en voladizo, terraza y pileta',den:'Two storeys, cantilevered volume, terrace and pool',view:[-2.05,.24,33,0,-2,2.6]},
- {k:'pilar',file:'pilar.mjs',es:'Casa Pilar',en:'Pilar house',des:'Pabellón de una planta, paramétrico, levantado de su plano DWG',den:'Single-storey pavilion, parametric, raised from its DWG plan',view:[1.05,.28,46,17,2,1]},
+ {k:'patio',file:'patio.mjs',es:'Casa del patio',en:'Courtyard house',des:'Dos plantas, caja en voladizo, terraza y pileta',den:'Two storeys, cantilevered volume, terrace and pool',view:[-2.05,.24,33,0,-2,2.6],sun:[205,36]},
+ {k:'pilar',file:'pilar.mjs',es:'Casa Pilar',en:'Pilar house',des:'Pabellón de una planta, paramétrico, levantado de su plano DWG',den:'Single-storey pavilion, parametric, raised from its DWG plan',view:[1.05,.28,46,17,2,1],sun:[150,36]},
  {k:'pabellon',json:'/assets/pabellon.3djson?v=20261217',es:'Pabellón',en:'Pavilion',des:'Una sala, parasoles y espejo de agua, para empezar de a poco',den:'One room, fins and a water mirror, to start small',view:[-1.15,.2,19,0,-.5,1.6]}];
 let C=null,box=null,cur=null,mod=null,params={},ids=[],timer=0,ask=null,busy=false;
 const css=`#cad3dLab .v3dHomes{position:absolute;right:12px;top:76px;z-index:7;width:300px;max-width:calc(100% - 24px);max-height:calc(100% - 90px);overflow:auto;box-sizing:border-box;padding:14px;border-radius:14px;background:#0f161cf5;border:1px solid #45596880;box-shadow:0 12px 40px #0007;color:#dde6eb;font:400 12px/1.45 Inter,Arial,sans-serif;scrollbar-width:thin}
@@ -22,7 +22,7 @@ async function open(k,sure){
  if(C.records.length&&!mine()&&!sure){ask=k;draw();return false}
  busy=true;ask=null;draw();
  try{if(h.json){const r=await fetch(h.json);if(!r.ok)throw Error(r.status);const doc=await r.json();mod={[k]:()=>doc}}else mod=await import('/casas/'+h.file+VER);const fresh=cur!==k||!mine();cur=k;if(fresh)params=mod.clean?mod.clean({}):{};
-  global.BlacklineCAD3DViews?.set?.('model',true);ids=C.example(mod[k](params));C.setMode('perspective','perspective');const v=h.view;C.orbit.az=v[0];C.orbit.el=v[1];C.orbit.dist=v[2];C.target.set(v[3],v[4],v[5]);C.apply();
+  global.BlacklineCAD3DViews?.set?.('model',true);ids=C.example(mod[k](params));C.setMode('perspective','perspective');const v=h.view;C.orbit.az=v[0];C.orbit.el=v[1];C.orbit.dist=v[2];C.target.set(v[3],v[4],v[5]);if(h.sun)C.setSun?.(...h.sun);C.apply();
   C.text(L(h.es+' · cada muro, abertura y mueble se puede editar · Deshacer vuelve al modelo anterior',h.en+' · every wall, opening and piece of furniture can be edited · Undo returns to the previous model'))}
  catch(e){console.warn('CASAS',e);C.text(L('No se pudo abrir la casa. Probá de nuevo.','The house could not be opened. Try again.'))}
  busy=false;draw();return true;

@@ -3821,6 +3821,11 @@ function buildCAD3DBlock(record,group){
      mesh.normalMatrix.getNormalMatrix(mesh.modelViewMatrix);
     };
    }
+   // La sombra de una persona se calcula de cara al sol: su plano mira a la cámara y podría quedar de canto.
+   if(face)mesh.onBeforeShadow=function(_r,_o,_c,sun){
+    var d=new T.Vector3();sun.getWorldDirection(d);var turn=0;for(var p=mesh.parent;p;p=p.parent)turn+=p.rotation?.z||0;
+    mesh.rotation.z=Math.atan2(-d.y,-d.x)-Math.PI/2-turn;mesh.updateMatrixWorld(true);mesh.modelViewMatrix.multiplyMatrices(sun.matrixWorldInverse,mesh.matrixWorld);
+   };
    mesh.castShadow=true;group.add(mesh);
   });return;
  }
@@ -7055,15 +7060,15 @@ function applySunSettings(){
  if(sunAmbient){sunAmbient.intensity=sunSettings.enabled?.52:.82;sunAmbient.color?.setHex(sunSettings.enabled?0xdceefb:0xf0f4f7);sunAmbient.groundColor?.setHex(sunSettings.enabled?0x918c83:0xb0aba2);}
  if(sunFill){sunFill.intensity=sunSettings.enabled?.12:1.05;sunFill.color?.setHex(sunSettings.enabled?0xc4e4fa:0xe6eff6);}
  // Maqueta con sol: cielo claro que rellena las sombras sin ensuciar el blanco.
- if(renderStyle==='model-sun'){if(sunAmbient){sunAmbient.intensity=sunSettings.enabled?1.25:1.7;sunAmbient.color?.setHex(0xe6f0fb);sunAmbient.groundColor?.setHex(0xcfcac2);}}
+ if(renderStyle==='model-sun'){if(sunAmbient){sunAmbient.intensity=sunSettings.enabled?.8:1.7;sunAmbient.color?.setHex(0xe6f0fb);sunAmbient.groundColor?.setHex(0xcfcac2);}}
  // Colores y materiales: las caras a la sombra deben leerse (gris medio), no casi negras.
- if(renderStyle==='realistic'){if(sunAmbient){sunAmbient.intensity=sunSettings.enabled?1.45:1.85;sunAmbient.color?.setHex(0xe8f1fa);sunAmbient.groundColor?.setHex(0xbdb6a8);}if(sunFill)sunFill.intensity=sunSettings.enabled?.38:1.05;}
+ if(renderStyle==='realistic'){if(sunAmbient){sunAmbient.intensity=sunSettings.enabled?1:1.85;sunAmbient.color?.setHex(0xe8f1fa);sunAmbient.groundColor?.setHex(0xbdb6a8);}if(sunFill)sunFill.intensity=sunSettings.enabled?.3:1.05;}
  if(renderer)renderer.toneMappingExposure=renderStyle==="model-sun"?1.32:1;
  if(modelRoot)modelRoot.traverse(function(o){if(o.isMesh){
   o.receiveShadow=sunSettings.enabled&&sunSettings.onFaces&&!['wire2d','wire3d','hidden'].includes(renderStyle);
   o.castShadow=!['wire2d','wire3d','hidden'].includes(renderStyle);
   // Texture overlays and drafting profiles are presentation surfaces, not new solids.
-  if(o.userData?.cadWallTexture||o.userData?.cadCutout)o.castShadow=false;
+  if(o.userData?.cadWallTexture)o.castShadow=false;
   if(o.userData?.cadGlass||o.userData?.cadProfileFace){o.receiveShadow=false;o.castShadow=false;}
  }});
  if(!sunLight||!T||!scene)return;
@@ -7077,7 +7082,7 @@ function applySunSettings(){
   bounds.y+radius*Math.cos(el)*Math.sin(az),bounds.z+radius*Math.sin(el));
  sunLight.target.updateMatrixWorld(true);sunLight.updateMatrixWorld(true);
  var studioModel=renderStyle==='model-sun';
- sunLight.intensity=sunSettings.enabled?(studioModel?2.9:2.6)*Math.max(.2,Math.min(2.5,Number(sunSettings.power)||1)):0;
+ sunLight.intensity=sunSettings.enabled?(studioModel?3.1:renderStyle==='realistic'?3.1:2.6)*Math.max(.2,Math.min(2.5,Number(sunSettings.power)||1)):0;
  sunLight.visible=sunSettings.enabled;
  sunLight.color?.setHex(sunSettings.enabled?0xfff5e7:0xfffaf2);
  sunLight.castShadow=sunSettings.enabled;
@@ -12060,12 +12065,12 @@ function applyRenderStyle(){
   // Cutout imagery retains its intended colors even in sketch and monochrome modes.
   mat.color.setHex(cutout?base:color);
   // Vegetación y personas 2.5D: casi blancas en la maqueta, conservan su silueta.
-  if(cutout&&(renderStyle==='model-sun'||mat.userData?.cadPale)){
+  if(cutout&&(whiteModel||mat.userData?.cadPale)){
    if(!mat.userData)mat.userData={};
    if(!mat.userData.cadPale){const pale=mat.userData.cadPale={value:0},previous=mat.onBeforeCompile;
     mat.onBeforeCompile=function(shader,r){previous?.call(this,shader,r);shader.uniforms.cadPale=pale;shader.fragmentShader='uniform float cadPale;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50+.52*dot(diffuseColor.rgb,vec3(.3,.6,.1))),cadPale);');};
     mat.customProgramCacheKey=function(){return 'cad-pale-cutout';};}
-   mat.userData.cadPale.value=renderStyle==='model-sun'?1:0;
+   mat.userData.cadPale.value=whiteModel?1:0;
   }
   mat.colorWrite=!plainLines;
   mat.depthTest=true;
@@ -16003,6 +16008,7 @@ window.BlacklineCAD3DCore={hooks:cad3dViewHooks,orbit:orbit,get section(){return
  sun:function(lat,lon,ms,turn){const s=cad3dGeo().sun(lat,lon,ms),info=cad3dEN()?'Sun · azimuth '+s.azimuth.toFixed(1)+'° from north · height '+s.elevation.toFixed(1)+'°':'Sol · acimut '+s.azimuth.toFixed(1)+'° desde el norte · altura '+s.elevation.toFixed(1)+'°';
   if(s.elevation<=0){sunSettings.enabled=false;applySunSettings();text(info+(cad3dEN()?' · it is night there: sun off':' · es de noche en el lugar: sol apagado'));return s;}
   sunSettings.azimuth=((90-s.azimuth-(turn||0))%360+360)%360;sunSettings.elevation=s.elevation;sunSettings.enabled=true;applySunSettings();if(renderer)renderer.shadowMap.needsUpdate=true;text(info);return s;},
+ setSun:function(az,el){sunSettings.azimuth=((az%360)+360)%360;sunSettings.elevation=el;sunSettings.enabled=true;applySunSettings();if(renderer)renderer.shadowMap.needsUpdate=true;},
  to2D:cad3dSectionTo2D,text:text,shadows:function(){if(renderer)renderer.shadowMap.needsUpdate=true;}};
 /* Only install a launcher. Three.js is not requested until the explicit user click. */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch,{once:true});else launch();
