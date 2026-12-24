@@ -7028,6 +7028,11 @@ function apply3DEnvironment(){
    if(on)cloudTexture=cad3dMakeClouds(sky,environmentSettings.clouds);
   }
   scene.background=typeof cad3dBackground!=='undefined'&&cad3dBackground?new T.Color(cad3dBackground):cloudTexture&&on?cloudTexture:new T.Color(sky);
+<<<<<<< Updated upstream
+=======
+  cad3dTopDarkNow=typeof cad3dTopDark==='function'&&cad3dTopDark();if(cad3dTopDarkNow)scene.background=new T.Color(0x000000);
+  if(typeof underlayGroup!=='undefined'&&underlayGroup)underlayGroup.children.forEach(function(line){cad3dStyleUnderlay(line.material);});
+>>>>>>> Stashed changes
  }
  if(typeof gridHelper!=='undefined'&&gridHelper&&Array.isArray(gridHelper.material)){
   gridHelper.material[0].color.set(cad3dGridAxisColor());
@@ -7037,7 +7042,11 @@ function apply3DEnvironment(){
   // Authored sRGB albedo: the renderer already performs linear-light conversion.
   var groundAlbedo=cad3dGroundColor();
   sunGround.material.color.set(groundAlbedo);
+<<<<<<< Updated upstream
   sunGround.visible=!environmentSettings.site&&environmentSettings.showGround&&!['hidden','wire2d','wire3d'].includes(renderStyle);
+=======
+  sunGround.visible=!(typeof cad3dTopDark==='function'&&cad3dTopDark())&&!environmentSettings.site&&environmentSettings.showGround&&!['hidden','wire2d','wire3d'].includes(renderStyle);
+>>>>>>> Stashed changes
   sunGround.receiveShadow=sunSettings.enabled&&sunSettings.onGround;
  }
  if(fallbackCanvas)fallbackDraw();
@@ -14777,8 +14786,15 @@ function dxfToUnderlay(raw,filename){
 }
 function cad3dStyleUnderlay(mat){
  var wire=isCad3DWireframe(renderStyle);
+<<<<<<< Updated upstream
  mat.color.setHex(wire?0xffffff:0x86aabc);
  mat.opacity=wire?1:.86;mat.transparent=!wire;mat.depthTest=!wire;mat.depthWrite=!wire;mat.toneMapped=!wire;
+=======
+ // Como en un plano: líneas claras sobre fondo oscuro y negras sobre fondo claro.
+ var g=wire?null:new T.Color(cad3dGroundColor()),light=!!g&&.2126*g.r+.7152*g.g+.0722*g.b>.18;
+ mat.color.setHex(light&&!(typeof cad3dTopDark==='function'&&cad3dTopDark())?0x101010:0xffffff);
+ mat.opacity=1;mat.transparent=false;mat.depthTest=!wire;mat.depthWrite=!wire;mat.toneMapped=!wire;
+>>>>>>> Stashed changes
 }
 function drawUnderlay(){
  if(fallbackCanvas){fallbackDraw();return;}
