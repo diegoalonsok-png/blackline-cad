@@ -10217,6 +10217,7 @@ function cad3dSectionApply(){
  // Plane passes through the chosen coordinate; reversing changes only its normal.
  var origin=cad3dSection.axis==='x'?[cad3dSection.offset,0,0]:cad3dSection.axis==='y'?[0,cad3dSection.offset,0]:[0,0,cad3dSection.offset];
  cad3dSectionPlane.setFromNormalAndCoplanarPoint(new T.Vector3(n[0],n[1],n[2]),new T.Vector3(origin[0],origin[1],origin[2]));
+ cad3dViewHooks.caps?.(cad3dSection.enabled);// lo cortado se rellena siempre, también desde este panel
  renderer.localClippingEnabled=true;
  if(modelRoot)modelRoot.traverse(function(o){
   if(!(o.isMesh||o.isLine)||!o.material)return;
