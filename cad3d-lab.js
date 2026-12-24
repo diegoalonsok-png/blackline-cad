@@ -10553,8 +10553,8 @@ function cad3dSolidItems(glass){
 }
 function cad3dItemName(r){return [r.name,r.type==='block3d'&&CAD3D_COMPONENTS[r.blockId]?.name,r.type==='block3d'&&CAD3D_COMPONENTS[r.blockId]?.group,r.libraryId].filter(Boolean).join(' ');}
 /* Lo que se ve detrás de un corte vertical, objeto por objeto y completo, con lo tapado resuelto. */
-function cad3dElevation(cut){
- var P=window.BlacklinePlanView;if(!P)return null;var list=cad3dSolidItems(false).map(function(q){return {r:q.r,t:P.beyond(q.t,cut.right,cut.up,cut.normal,cut.at)};}).filter(function(q){return q.t.length;});if(!list.length)return [];
+function cad3dElevation(cut,face){
+ var P=window.BlacklinePlanView;if(!P)return null;var list=cad3dSolidItems(face?undefined:false).map(function(q){return {r:q.r,t:P.beyond(q.t,cut.right,cut.up,cut.normal,cut.at)};}).filter(function(q){return q.t.length;});if(!list.length)return [];
  var scene=P.grid(list.map(function(q){return q.t;})),out=[];list.forEach(function(q){var big=/^(slab|wall|railing|stair)$/.test(q.r.type),kind=big?'beyond':P.kindOf(cad3dItemName(q.r));P.top(q.t,[],{grid:scene,seams:q.r.type!=='slab'&&q.r.type!=='wall'}).forEach(function(s){out.push({pts:s,closed:false,kind:kind,fill:false,holes:[]});});});return out;
 }
 /* Planta como la dibuja un arquitecto: muros unidos, carpinterías con su símbolo, muebles y artefactos enteros vistos desde arriba. */
@@ -10735,9 +10735,9 @@ function cad3dSectionTo2DNow(opts){
  var openings=[...openMap.values()].filter(function(b){return b.z1-b.z0>.05;}).slice(0,200)
   .map(function(b){return {h0:b.h0,h1:b.h1,z0:Math.round(b.z0*100)/100,z1:Math.round(b.z1*100)/100};});
 
- if(!loops.length)return text('El plano de sección no corta ningún sólido visible: movelo o usá «Situar en el modelo»');
+ if(!loops.length&&!opts.section?.face)return text('El plano de sección no corta ningún sólido visible: movelo o usá «Situar en el modelo»');
  // Vista más allá del corte (líneas finas, sin las ocultas).
- var beyond=[],elev=null;if(!arch&&cut.axis!=='z'){try{elev=cad3dElevation(cut);}catch(e){console.warn('ALZADO',e);}if(elev){var bigOwn=/^(wall|slab|stair|structure|column|beam)/;loops.forEach(function(l){if(l.kind==='cut'&&l.opening){var ow=rowOf.get(l.owner),oo=ow&&(ow.openings||[]).find(function(q){return String(l.opening).endsWith(':'+q.id);});l.kind=oo&&oo.kind==='door'?'door':'window';}else if(l.kind==='cut'&&l.owner!=null){var q=rowOf.get(l.owner);if(q&&!bigOwn.test(q.type)&&cad3dBimCategory(q)!=='column'&&!window.BlacklinePlanView.isColumn(q.name))l.kind=window.BlacklinePlanView.kindOf(cad3dItemName(q));}});elev.forEach(function(l){loops.push(l);});}}try{if(!arch&&!elev&&(cut.axis!=='z'||opts.below||opts.section?.below))beyond=cad3dChainSegments(cad3dSectionBeyond());}catch(e){beyond=[];}
+ var beyond=[],elev=null;if(!arch&&cut.axis!=='z'){try{elev=cad3dElevation(cut,!!opts.section?.face);}catch(e){console.warn('ALZADO',e);}if(elev){var bigOwn=/^(wall|slab|stair|structure|column|beam)/;loops.forEach(function(l){if(l.kind==='cut'&&l.opening){var ow=rowOf.get(l.owner),oo=ow&&(ow.openings||[]).find(function(q){return String(l.opening).endsWith(':'+q.id);});l.kind=oo&&oo.kind==='door'?'door':'window';}else if(l.kind==='cut'&&l.owner!=null){var q=rowOf.get(l.owner);if(q&&!bigOwn.test(q.type)&&cad3dBimCategory(q)!=='column'&&!window.BlacklinePlanView.isColumn(q.name))l.kind=window.BlacklinePlanView.kindOf(cad3dItemName(q));}});elev.forEach(function(l){loops.push(l);});}}try{if(!arch&&!elev&&(cut.axis!=='z'||opts.below||opts.section?.below))beyond=cad3dChainSegments(cad3dSectionBeyond());}catch(e){beyond=[];}
  beyond.forEach(function(ch){loops.push({pts:ch.pts,closed:ch.closed,kind:'beyond',fill:false,holes:[]});});
  var overhead=[];if(cut.axis==='z'){try{overhead=cad3dSectionOverhead(cut.offset);}catch(e){overhead=[];}overhead.forEach(function(s){loops.push({pts:s,closed:false,kind:'overhead',fill:false,holes:[]});});}
  // Niveles: bordes horizontales del corte (pisos, losas, techos).
