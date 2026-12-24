@@ -1,5 +1,5 @@
 /* Blackline Axo · archivos: STEP (AP214, caras planas) de salida; proyecto propio, 3DJSON, OBJ y STL de entrada. Sin dependencias. */
-import {solids,faces,clean} from './model.mjs';import {cleanPiece} from './pieces.mjs';
+import {solids,faces,clean} from './model.mjs';import {cleanPiece} from './pieces.mjs';import {parts} from './convert.mjs';
 /** Cada pieza sale como un sólido de caras planas. Las curvas van facetadas: sirve para medir, cortar y fabricar, no conserva el arco exacto. */
 export function toSTEP(model,name='axo'){
  const L=[];const add=s=>{L.push('#'+(L.length+1)+'='+s+';');return '#'+L.length},f=v=>{const s=(Math.abs(v)<1e-9?0:v).toFixed(6).replace(/0+$/,'');return s.endsWith('.')?s:s};
@@ -31,4 +31,4 @@ export function readModel(name,buf){
  if(!extra.length)throw Error('bad');return {extra,skipped}}
 
 /** Triángulos agrupados por tinta → un solo objeto apoyado en su centro. */
-export function meshes(by){const all=[...by.values()].flat();if(!all.length)return null;if(all.length>24000)throw Error('many');const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];for(const q of all)for(const v of q)for(let i=0;i<3;i++){if(!Number.isFinite(v[i]))throw Error('bad');lo[i]=Math.min(lo[i],v[i]);hi[i]=Math.max(hi[i],v[i])}const o=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]],r=v=>+v.toFixed(4);return cleanPiece({o:'group',x:0,y:0,z:0,parts:[...by].map(([c,l])=>({t:'mesh',f:0,k:'furniture',c,polys:l.map(q=>q.map(v=>v.map((u,i)=>r(u-o[i]))))}))})}
+export function meshes(by){const all=[...by.values()].flat();if(!all.length)return null;if(all.length>24000)throw Error('many');const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];for(const q of all)for(const v of q)for(let i=0;i<3;i++){if(!Number.isFinite(v[i]))throw Error('bad');lo[i]=Math.min(lo[i],v[i]);hi[i]=Math.max(hi[i],v[i])}const o=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]],r=v=>+v.toFixed(4);return cleanPiece({o:'group',x:0,y:0,z:0,parts:parts(by).map(({c,cv,polys:l})=>({t:'mesh',f:0,k:'furniture',c,...(cv?{cv:1}:{}),polys:l.map(q=>q.map(v=>v.map((u,i)=>r(u-o[i]))))}))})}

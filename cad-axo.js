@@ -9,7 +9,7 @@ history.replaceState(null,'',location.pathname+location.search);
 const say=t=>window.CAD2D_CORE?.toast?.(t);
 (async()=>{
  try{
-  const A=await import('/axo/model.mjs'),data=A.toCAD(A.build(spec));
+  const A=await import('/axo/model.mjs');await (await import('/axo/kit.mjs')).need(spec.extra);const data=A.toCAD(A.build(spec));
   window.CAD2D_PENDING_3D={name:'Axo '+data.name,data};
   for(let i=0;i<80;i++){const b=document.getElementById('cad3dOpen');if(b&&window.CAD2D_CORE&&document.getElementById('canvasWrap')?.offsetWidth){b.click();
    // Encuadra cuando el modelo terminó de cargarse: una torre no entra en la vista inicial.
