@@ -40,7 +40,10 @@ function entrance(records,centre){
  }
  return best;
 }
-const Logic={levelsOf,entrance};
+/** Lugar para un corte vertical: por la mitad del ambiente más grande que quede cerca del centro, nunca pegado a un muro. spans: caras [desde,hasta] de los muros paralelos al corte. */
+function middleOf(spans,mid){const M=[];for(const q of spans.slice().sort((a,b)=>a[0]-b[0])){const z=M.at(-1);if(z&&q[0]<=z[1]+.05)z[1]=Math.max(z[1],q[1]);else M.push(q.slice())}let best=mid,score=-1/0;for(let i=0;i+1<M.length;i++){const w=M[i+1][0]-M[i][1],c=(M[i+1][0]+M[i][1])/2,s=Math.min(w,5)-Math.abs(c-mid)*.45;if(w>.9&&s>score){score=s;best=c}}return best}
+function clearOf(records,axis,mid){return middleOf(records.filter(r=>r.type==='wall'&&(+r.w||0)>.9&&Math.abs(axis==='x'?Math.cos((+r.rot||0)*Math.PI/180):Math.sin((+r.rot||0)*Math.PI/180))<.3).map(r=>[+r[axis]-(+r.d||0)/2,+r[axis]+(+r.d||0)/2]),mid)}
+const Logic={levelsOf,entrance,clearOf};
 if(typeof module==='object'&&module.exports){module.exports=Logic;return;}
 global.BlacklineCAD3DViews=Logic;
 
@@ -88,6 +91,7 @@ const COMMON={'planta baja':'Ground floor','planta alta':'Upper floor','cubierta
 const levelName=l=>(EN()&&COMMON[l.name.trim().toLowerCase()])||l.name||(l.roof?L('Cubierta','Roof'):l.order===0?L('Planta baja','Ground floor'):L('Nivel ','Level ')+l.order);
 /* Caja del edificio por sus muros: el jardín no debe alejar etiquetas ni encuadre. */
 function body(){const b=C.bounds(true),w=C.records.filter(r=>r.type==='wall'&&C.visible(r));if(w.length<3)return b;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const r of w){const a=(+r.rot||0)*Math.PI/180,u=Math.abs(Math.cos(a))*r.w/2+Math.abs(Math.sin(a))*r.d/2,v=Math.abs(Math.sin(a))*r.w/2+Math.abs(Math.cos(a))*r.d/2;x0=Math.min(x0,r.x-u);x1=Math.max(x1,r.x+u);y0=Math.min(y0,r.y-v);y1=Math.max(y1,r.y+v)}return{...b,x:(x0+x1)/2,y:(y0+y1)/2,width:x1-x0,depth:y1-y0}}
+const clear=(mid,len)=>clearOf(C.records.filter(C.visible),S.axis,mid);
 const levels=()=>levelsOf(C.records.filter(C.visible));
 function solid(o){// relleno del corte: sólo cuerpos opacos; el vidrio y los árboles recortados no se rellenan
  if(!o.isMesh||o.userData.v3dCap||o.userData.cadProfileFace||o.userData.cadCutout||o.userData.cadWallTexture)return false;
@@ -206,7 +210,7 @@ function separate(to){cancelAnimationFrame(anim);const from=S.shift,t0=performan
 function applyMode(){
  clearCaps();const ls=place();if(!ls)return;
  if(S.mode==='plan'){const i=S.level<0?0:S.level,l=ls[i];S.level=i;place();addCaps();cutAt('z',l.elevation+S.height,true);}
- else if(S.mode==='cut'){const b=C.bounds(true);if(S.off===null)S.off=S.axis==='x'?b.x:S.axis==='y'?b.y:b.z;addCaps();cutAt(S.axis,S.off,S.axis==='z'?!S.flip:S.flip);}
+ else if(S.mode==='cut'){const b=C.bounds(true);if(S.off===null)S.off=S.axis==='x'?clear(b.x,b.width):S.axis==='y'?clear(b.y,b.depth):b.z;addCaps();cutAt(S.axis,S.off,S.axis==='z'?!S.flip:S.flip);}
  else if(S.mode==='levels')drawGuides(ls);
 }
 /* La cámara se para siempre del lado cortado: el corte se ve de frente. */

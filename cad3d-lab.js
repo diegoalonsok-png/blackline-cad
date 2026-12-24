@@ -10547,7 +10547,7 @@ function cad3dSolidItems(glass){
  var row=new Map(records.map(function(r){return [r.id,r];}));
  var items=new Map(),v=new T.Vector3(),inst=new T.Matrix4(),m4=new T.Matrix4(),budget=1500000;modelRoot.updateMatrixWorld(true);
  modelRoot.traverseVisible(function(o){if(!o.isMesh||o.userData.v3dCap||!o.geometry?.attributes?.position||budget<0||(glass===false&&o.userData.cadGlass))return;var own=null;for(var p=o;p&&p!==modelRoot;p=p.parent)if(p.userData&&p.userData.owner!=null){own=p.userData.owner;break;}if(own==null||!row.has(own))return;
-  var pos=o.geometry.attributes.position,idx=o.geometry.index,n=idx?idx.count:pos.count,copies=o.isInstancedMesh?o.count:1,it=items.get(own);if(!it)items.set(own,it={r:row.get(own),t:[],z0:Infinity,z1:-Infinity,x0:Infinity,x1:-Infinity,y0:Infinity,y1:-Infinity});budget-=n/3*copies;
+  var pos=o.geometry.attributes.position,idx=o.geometry.index,n=idx?idx.count:pos.count,copies=o.isInstancedMesh?o.count:1,rec=row.get(own),ik=rec.setId?'s'+rec.setId:own,it=items.get(ik);if(!it)items.set(ik,it={r:rec,t:[],z0:Infinity,z1:-Infinity,x0:Infinity,x1:-Infinity,y0:Infinity,y1:-Infinity});budget-=n/3*copies;
   for(var k=0;k<copies;k++){if(o.isInstancedMesh){o.getMatrixAt(k,inst);m4.multiplyMatrices(o.matrixWorld,inst);}else m4.copy(o.matrixWorld);for(var i=0;i<n;i++){v.fromBufferAttribute(pos,idx?idx.getX(i):i).applyMatrix4(m4);it.t.push(v.x,v.y,v.z);it.z0=Math.min(it.z0,v.z);it.z1=Math.max(it.z1,v.z);it.x0=Math.min(it.x0,v.x);it.x1=Math.max(it.x1,v.x);it.y0=Math.min(it.y0,v.y);it.y1=Math.max(it.y1,v.y);}}});
  var out=[...items.values()];out.forEach(function(q){q.t=Float64Array.from(q.t);});return out;
 }
@@ -16201,6 +16201,12 @@ window.BlacklineCAD3DCore={hooks:cad3dViewHooks,orbit:orbit,get section(){return
   const list=doc.records.map(function(r){const q=Object.assign({},r,{id:serial++,layerId:currentLayer,openings:(r.openings||[]).map(o=>Object.assign({},o,{id:serial++}))});ids.push(q.id);return q;});
   records=list.concat(rest);selected=[];selectedOpeningId=null;if(!keep)underlay=null;
   showArchPalette(false);redraw();renderProps();cad3dHistoryCapture();return ids;},
+ /* Cambio de varios objetos con un solo deshacer. */
+ edit:function(fn){cad3dHistoryStart();fn(records);redraw();renderProps();cad3dHistoryCapture();},
+ /* Huella de un conjunto de objetos: centro, giro, ancho y fondo, con el respaldo (la parte alta) hacia +y local. */
+ footprint:function(list){var ids=new Set(list.map(function(r){return r.id;})),t=[];modelRoot.updateMatrixWorld(true);var v=new T.Vector3();modelRoot.traverseVisible(function(o){if(!o.isMesh||o.isInstancedMesh||!o.geometry?.attributes?.position)return;var own=null;for(var p=o;p&&p!==modelRoot;p=p.parent)if(p.userData&&p.userData.owner!=null){own=p.userData.owner;break;}if(!ids.has(own))return;var q=o.geometry.attributes.position;for(var i=0;i<q.count;i++){v.fromBufferAttribute(q,i).applyMatrix4(o.matrixWorld);t.push([v.x,v.y,v.z]);}});if(t.length<3)return null;
+  var base=(+list[0].rot||0),z0=Math.min.apply(null,t.slice(0,60000).map(function(p){return p[2];})),z1=Math.max.apply(null,t.slice(0,60000).map(function(p){return p[2];})),a=base*Math.PI/180,c=Math.cos(a),s=Math.sin(a),u0=1/0,u1=-1/0,v0=1/0,v1=-1/0,hu=0,hv=0,n=0;t.forEach(function(p){var u=p[0]*c+p[1]*s,w=-p[0]*s+p[1]*c;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,w);v1=Math.max(v1,w);if(p[2]>z0+(z1-z0)*.72){hu+=u;hv+=w;n++;}});var cu=(u0+u1)/2,cv=(v0+v1)/2,w=u1-u0,d=v1-v0,r=base;hu=n?hu/n-cu:0;hv=n?hv/n-cv:0;if(Math.abs(hu)>Math.abs(hv)&&Math.abs(hu)>w*.08){r+=hu>0?-90:90;var k=w;w=d;d=k;}else if(hv<0)r+=180;
+  return {x:cu*c-cv*s,y:cu*s+cv*c,r:((r%360)+360)%360,w:w,d:d,h:z1-z0};},
  siteOn:function(on){Object.defineProperty(environmentSettings,'site',{value:!!on,configurable:true,enumerable:false});apply3DEnvironment();applyRenderStyle();if(gridHelper&&on)gridHelper.visible=false;},
  sun:function(lat,lon,ms,turn){const s=cad3dGeo().sun(lat,lon,ms),info=cad3dEN()?'Sun · azimuth '+s.azimuth.toFixed(1)+'° from north · height '+s.elevation.toFixed(1)+'°':'Sol · acimut '+s.azimuth.toFixed(1)+'° desde el norte · altura '+s.elevation.toFixed(1)+'°';
   if(s.elevation<=0){sunSettings.enabled=false;applySunSettings();text(info+(cad3dEN()?' · it is night there: sun off':' · es de noche en el lugar: sol apagado'));return s;}

@@ -39,11 +39,11 @@ export function roomsOf(walls,things=[]){
    L.push({x0:a??X0,x1:b??X1,y0:c??Y0,y1:d??Y1,wx:a!==null&&b!==null?b-a:null,wy:c!==null&&d!==null?d-c:null,cells:B.n})}return L};
  const out=[];let id=0;const Q=new Int32Array(nx*ny);
  /* Pasos sin puerta (45 cm a 1,75 m, en la prolongación de un muro): separan ambientes sólo si de los dos lados queda un lugar de verdad, no un pasillo. */
- {const mark=new Int32Array(nx*ny);let stamp=0;const pour=(c0,stop)=>{if(G[c0])return null;const m=++stamp;let a=0,b=0,i0=nx,i1=0,j0=ny,j1=0;Q[b++]=c0;mark[c0]=m;while(a<b){const c=Q[a++],i=c%nx,j=(c-i)/nx;if(c===stop||!i||!j||i===nx-1||j===ny-1)return null;i0=Math.min(i0,i);i1=Math.max(i1,i);j0=Math.min(j0,j);j1=Math.max(j1,j);for(const e of [c-1,c+1,c-nx,c+nx])if(!G[e]&&mark[e]!==m){mark[e]=m;Q[b++]=e}}
+ {const mark=new Int32Array(nx*ny);let stamp=0;out.pair=[];const pour=(c0,stop)=>{if(G[c0])return null;const m=++stamp;let a=0,b=0,i0=nx,i1=0,j0=ny,j1=0;Q[b++]=c0;mark[c0]=m;while(a<b){const c=Q[a++],i=c%nx,j=(c-i)/nx;if(c===stop||!i||!j||i===nx-1||j===ny-1)return null;i0=Math.min(i0,i);i1=Math.max(i1,i);j0=Math.min(j0,j);j1=Math.max(j1,j);for(const e of [c-1,c+1,c-nx,c+nx])if(!G[e]&&mark[e]!==m){mark[e]=m;Q[b++]=e}}
    if(b*s*s<6)return null;const q=free(m,i0,i1,j0,j1,mark,1)[0];return q&&Math.min(q.x1-q.x0,q.y1-q.y0)>=2};let tries=0;
   walls.forEach((w,k)=>{const a=w.r*Math.PI/180;for(const g of [-1,1]){if(tries>80)return;const ux=Math.cos(a)*g,uy=Math.sin(a)*g,e=ends[k*2+(g>0?1:0)],cells=[];let t=0,open=0;for(;t<2.4;t+=s*.6){const i=Math.floor((e[0]+ux*t-x0)/s),j=Math.floor((e[1]+uy*t-y0)/s);if(i<2||j<2||i>=nx-2||j>=ny-2){open=99;break}const c=j*nx+i;if(G[c]){if(open)break;if(t>.45){open=99;break}continue}open+=s*.6;cells.push([i,j])}
     if(open<.45||open>1.75||t>=2.4)continue;tries++;const put=[],mid=cells[cells.length>>1],px=Math.round(-uy*3),py=Math.round(ux*3),A=(mid[1]+py)*nx+mid[0]+px,B=(mid[1]-py)*nx+mid[0]-px;for(const [i,j] of cells)for(const [u,v] of [[0,0],[1,0],[0,1]]){const c=(j+v)*nx+i+u;if(!G[c]){G[c]=-3;put.push(c)}}
-    if(!(pour(A,B)&&pour(B,A)))for(const c of put)G[c]=0}})}
+    if(!(pour(A,B)&&pour(B,A)))for(const c of put)G[c]=0;else out.pair.push([A,B])}})}
  for(let c0=0;c0<G.length;c0++){if(G[c0])continue;id++;let a=0,b=0;Q[b++]=c0;G[c0]=id;let sx=0,sy=0,edge=false,i0=nx,i1=0,j0=ny,j1=0;
   while(a<b){const c=Q[a++],i=c%nx,j=(c-i)/nx;sx+=i;sy+=j;if(!i||!j||i===nx-1||j===ny-1)edge=true;i0=Math.min(i0,i);i1=Math.max(i1,i);j0=Math.min(j0,j);j1=Math.max(j1,j);if(i&&!G[c-1]){G[c-1]=id;Q[b++]=c-1}if(i<nx-1&&!G[c+1]){G[c+1]=id;Q[b++]=c+1}if(j&&!G[c-nx]){G[c-nx]=id;Q[b++]=c-nx}if(j<ny-1&&!G[c+nx]){G[c+nx]=id;Q[b++]=c+nx}}
   const area=b*s*s;if(edge||area<.9)continue;
@@ -51,6 +51,7 @@ export function roomsOf(walls,things=[]){
   const mx=sx/b,my=sy/b;let best=c0,d=1e18;for(let k=0;k<b;k++){const c=Q[k],i=c%nx,j=(c-i)/nx,v=(i-mx)**2+(j-my)**2;if(v<d){d=v;best=c}}const bi=best%nx,bj=(best-bi)/nx,wd=(i1-i0+1)*s,dp=(j1-j0+1)*s;
   out.push({id,x:x0+(bi+.5)*s,y:y0+(bj+.5)*s,area,w:wd,d:dp,ratio:Math.max(wd,dp)/Math.max(.1,Math.min(wd,dp)),names:[],spans:free(id,i0,i1,j0,j1),n:b});const r=out.at(-1),p=r.spans[0];if(p&&p.wx&&p.wy&&p.cells>b*.985)r.area=p.wx*p.wy;if(p&&p.cells>b*.3){r.x=(p.x0+p.x1)/2;r.y=(p.y0+p.y1)/2}}
  for(const t of things){const i=Math.floor((t.x-x0)/s),j=Math.floor((t.y-y0)/s);if(i<0||j<0||i>=nx||j>=ny)continue;let g=G[j*nx+i];if(g<=0)for(const [u,v] of [[4,0],[-4,0],[0,4],[0,-4]]){const c=(j+v)*nx+i+u;if(G[c]>0){g=G[c];break}}out.find(r=>r.id===g)?.names.push(String(t.n||''))}
+ out.links=(out.pair||[]).map(([a,b])=>[G[a],G[b]]).filter(q=>q[0]>0&&q[1]>0);delete out.pair;
  let covered=0;for(const c of G)if(c===-1||c===-3)covered++;for(const r of out)covered+=r.n;
  for(const r of out){delete r.n;r.kinds=kindsIn(r.names);r.name=nameOf(r.kinds,r.area,r.ratio);delete r.names}
  out.sort((p,q)=>q.y-p.y||p.x-q.x);out.covered=covered*s*s;
