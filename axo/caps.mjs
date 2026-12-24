@@ -15,3 +15,5 @@ export function caps(parts,n,w,triangulate){
   // Un contorno dentro de otro es un hueco: un tubo queda como anillo.
   for(const o of L)o.deep=L.filter(q=>q!==o&&inside(o.q[0],q.q)).length;for(const o of L){if(o.deep%2)continue;const holes=L.filter(h=>h.deep===o.deep+1&&inside(h.q[0],o.q)),all=[o,...holes].flatMap(h=>h.l),T=L.length===1&&o.l.length===4?[[0,1,2],[0,2,3]]:triangulate(o.q,holes.map(h=>h.q));for(const t of T)out.push({f:p.f||0,tri:t.map(i=>all[i])})}}
  return out}
+/** Dónde cortar (en % del largo): cerca del medio, pero sin caer a lo largo de un muro, que taparía toda la vista. i: 0 en x, 1 en y. */
+export function clearAt(model,i){const b=model.bounds,L=b.max[i]-b.min[i]||1,along=model.parts.filter(p=>{if(p.t!=='wall')return false;const r=((p.rot||0)+(p.along==='y'?90:0))*Math.PI/180;return Math.abs(i?Math.sin(r):Math.cos(r))<.3}).map(p=>[(i?p.y:p.x)-p.th/2-.12,(i?p.y:p.x)+p.th/2+.12]);for(let k=0;k<=20;k++)for(const s of k?[1,-1]:[1]){const q=50+s*k*1.5,v=b.min[i]+L*q/100;if(!along.some(w=>v>w[0]&&v<w[1]))return q}return 50}

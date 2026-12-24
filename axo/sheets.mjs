@@ -1,6 +1,6 @@
 /* Blackline Axo · láminas (24 dic 2026): plantas, fachadas, cortes y axonometría del modelo, a escala, en una hoja con marco y rótulo.
    DIN/ISO A0–A4, ANSI A–E, ARCH A–E1 e IRAM. Los marcos y el formulario son los mismos del CAD (/cad-sheets.js). */
-import {LOOKS} from './looks.js?v=1';import {readHouse} from './ficha.mjs';
+import {LOOKS} from './looks.js?v=1';import {readHouse} from './ficha.mjs';import {clearAt} from './caps.mjs';
 const PLAN=90;
 /** Caja de los muros, para acotar la casa y no el terreno ni los árboles. */
 export function built(model){const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];let n=0;for(const p of model.parts){if(p.t!=='wall'||!(p.len>.25))continue;n++;const a=((p.rot||0)+(p.along==='y'?90:0))*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),x=p.len/2*c+p.th/2*s,y=p.len/2*s+p.th/2*c;[[p.x-x,p.x+x],[p.y-y,p.y+y],[p.z,p.z+p.h]].forEach(([a,b],i)=>{lo[i]=Math.min(lo[i],a);hi[i]=Math.max(hi[i],b)})}return n>2&&lo.every(Number.isFinite)?{min:lo,max:hi}:model.bounds}
@@ -19,9 +19,10 @@ function shot(stage,model,{az,el,cut,side,max=2400}){
   const B=built(model),zt=Math.min(B.max[2],cut??1e9),C=[];for(const X of [B.min[0],B.max[0]])for(const Y of [B.min[1],B.max[1]])for(const Z of [Math.min(B.min[2],zt),zt])C.push(stage.screen(X,Y,Z));const cx=C.map(v=>v[0]),cy=C.map(v=>v[1]);return {url:c.toDataURL('image/png'),w:w/q.k,h:h/q.k,m:{x0:(Math.min(...cx)-x)/q.k,x1:(Math.max(...cx)-x)/q.k,y0:(Math.min(...cy)-y)/q.k,y1:(Math.max(...cy)-y)/q.k}}
  }finally{L.paper=keep.paper;u.cut.value=keep.cut;u.lift.value=keep.lift;if(u.sunOn)u.sunOn.value=keep.sun;if(keep.side)u.side.value.set(...keep.side);Object.assign(stage,{az:keep.az,el:keep.el,zoom:keep.zoom,pan:keep.pan,pad:keep.pad,dots:keep.dots,pivot:keep.pivot,persp:keep.persp,eye:keep.eye,fb:keep.fb});if(stage.sunK!==undefined)stage.sunK='';stage.resize(...keep.size,keep.ratio);stage.select?.(keep.mark||[]);stage.render()}}
 /** Vistas posibles del modelo: una planta por nivel, cuatro fachadas, dos cortes y la axonometría. */
-export function viewsOf(model,spec,t,canCut){const b=model.bounds,D=readHouse(model,spec),z=(D?.levels.map(l=>l.z)||[0]).slice(0,8),mid=i=>(b.min[i]+b.max[i])/2,name=i=>i?t('Level ','Nivel ')+i:t('Ground floor plan','Planta baja');
+/** Vistas de la lámina. Los cortes se corren si justo caen a lo largo de un muro. */
+export function viewsOf(model,spec,t,canCut){const b=model.bounds,D=readHouse(model,spec),z=(D?.levels.map(l=>l.z)||[0]).slice(0,8),open_=i=>b.min[i]+(b.max[i]-b.min[i])*clearAt(model,i)/100,name=i=>i?t('Level ','Nivel ')+i:t('Ground floor plan','Planta baja');
  return [...z.map((q,i)=>({id:'plan'+i,n:z.length>1||D?name(i):t('Plan','Planta'),az:0,el:PLAN,cut:D?q+1.2:undefined,on:i<2,dim:1})),{id:'front',n:t('Front elevation','Fachada frontal'),az:0,el:0,on:true,dim:1},{id:'right',n:t('Right elevation','Fachada derecha'),az:90,el:0,dim:1},{id:'back',n:t('Rear elevation','Fachada posterior'),az:180,el:0,dim:1},{id:'left',n:t('Left elevation','Fachada izquierda'),az:270,el:0,dim:1},
-  ...(canCut?[{id:'long',n:t('Section A–A','Corte A–A'),az:0,el:0,side:[0,-1,0,-mid(1)],on:!!D,dim:1},{id:'cross',n:t('Section B–B','Corte B–B'),az:90,el:0,side:[1,0,0,mid(0)],dim:1}]:[]),{id:'axon',n:t('Axonometric view','Axonometría'),az:35,el:30,on:true}]}
+  ...(canCut?[{id:'long',n:t('Section A–A','Corte A–A'),az:0,el:0,side:[0,-1,0,-open_(1)],on:!!D,dim:1},{id:'cross',n:t('Section B–B','Corte B–B'),az:90,el:0,side:[1,0,0,open_(0)],dim:1}]:[]),{id:'axon',n:t('Axonometric view','Axonometría'),az:35,el:30,on:true}]}
 /** Acomoda cajas (mm) en filas, sin pisar el rótulo. null si no entran. */
 export function pack(items,S,gap=12){const R=S.room,B=S.kind==='strip'?null:S.block,out=[];let y=R.y,i=0;
  while(i<items.length){let row=[],x=R.x,h=0,j=i;for(;j<items.length;j++){const q=items[j],H=Math.max(h,q.h),limit=B&&y+H>B.y-3?B.x-3:R.x+R.w;if(x+q.w>limit+.01)break;row.push({...q,x});x+=q.w+gap;h=H}
