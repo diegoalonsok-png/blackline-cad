@@ -494,15 +494,15 @@ function continueTopic(q){
  return q;
 }
 
-// Reyes, reinas y príncipes de Egipto: texto a la izquierda, ficha a la derecha y, debajo, los nombres reales con sus jeroglíficos.
+// Orden de enciclopedia para cualquier tema: introducción, ficha a la derecha y secciones. En Egipto, además, los nombres reales con sus jeroglíficos.
 let royal=null;
 const ROYAL={horus:["Horus name","Nombre de Horus"],nebty:["Two Ladies name (nebty)","Nombre de las Dos Señoras (nebty)"],golden:["Golden Horus name","Nombre de Horus de Oro"],prenomen:["Throne name (nesut-bity)","Nombre de trono (nesut-bity)"],nomen:["Birth name (Sa-Ra)","Nombre de nacimiento (Sa-Ra)"],name:["Name in Egyptian","Nombre en egipcio"]};
 function royalSheet(featured,card){
- if(!/\b(?:farao|pharaoh|egypt|egipt|egipci)/.test(fold(featured.description+" "+featured.content.slice(0,320)))||!featured.names)return;
+ const egypt=/\b(?:farao|pharaoh|egypt|egipt|egipci)/.test(fold(featured.description+" "+featured.content.slice(0,320)));
  const key=featured.qid+lang,ticket=epoch;
  if(royal?.key!==key)royal={key,job:(async()=>{
-  const body={want:"egypt",en:featured.names.en,es:featured.names.es,lang:featured.lang};
-  const [res,signs]=await Promise.all([fetch("/search/topic",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(8000),body:JSON.stringify(body)}),import("/search/hiero.mjs?v=1")]);
+  const body={want:"card",title:featured.title,en:featured.names?.en||"",es:featured.names?.es||"",lang:featured.lang,egypt};
+  const [res,signs]=await Promise.all([fetch("/search/topic",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(9000),body:JSON.stringify(body)}),egypt?import("/search/hiero.mjs?v=1"):{}]);
   const sheet=res.ok?(await res.json()).sheet:null;return sheet&&{sheet,lay:signs.lay};
  })().catch(()=>null)};
  royal.job.then(d=>{if(d&&ticket===epoch&&card.isConnected&&!card.classList.contains("royal"))paintRoyal(featured,card,d)});
@@ -513,10 +513,16 @@ function glyphs(m){
 }
 function paintRoyal(featured,card,{sheet,lay}){
  const es=featured.lang==="es",say=(a,b)=>es?b:a,body=card.lastElementChild,image=card.querySelector(":scope>img"),side=el("aside");card.classList.add("royal");card.lang=es?"es":"en";
- side.append(el("h3",featured.title.replace(/\s*\([^)]*\)$/,"")));if(sheet.title)side.append(el("p",sheet.title));if(image)side.append(image);if(image&&sheet.caption)side.append(el("small",sheet.caption));
+ side.append(el("h3",featured.title.replace(/\s*\([^)]*\)$/,"")));const kind=sheet.title||featured.description;if(kind)side.append(el("p",kind.charAt(0).toUpperCase()+kind.slice(1)));if(image)side.append(image);if(image&&sheet.caption)side.append(el("small",sheet.caption));
  if(sheet.rows.length){const list=el("dl");for(const [k,v] of sheet.rows)list.append(el("dt",k),el("dd",v));side.append(list)}
  const text=[...body.querySelectorAll(":scope>p")].find(p=>p.textContent.endsWith("…"));if(text)text.textContent=featured.content.length>=1090?featured.content.replace(/[^.]*$/,"")||featured.content:featured.content;
- card.append(side);const n=sheet.names;if(!n)return;
+ if(side.childElementCount>2||image)card.append(side);
+ const rest=el("div");rest.className="article";card.append(rest);const n=sheet.names;
+ if(n)titulary(n,sheet,lay,say,es,rest);
+ if(sheet.sections?.length){const all=el("section");all.className="article-sections";for(const [i,x] of sheet.sections.entries()){const d=el("details"),q=el("summary",x.title);d.open=i<2;d.append(q,el("p",x.text));all.append(d)}
+  const note=el("small",say("Text from Wikipedia, CC BY-SA. ","Texto de Wikipedia, CC BY-SA. "));note.append(link(featured.url,say("Read the full article ↗","Leer el artículo completo ↗")));all.append(note);rest.append(all)}
+}
+function titulary(n,sheet,lay,say,es,rest){
  const box=el("section");box.className="titulary";box.append(el("h3",n.royal?say("The five royal names","Los cinco nombres reales"):say("Name in hieroglyphs","Nombre en jeroglíficos")));
  for(const x of n.list){const row=el("div"),forms=el("div");row.className="royal-name";row.append(el("b",say(...ROYAL[x.key])),forms);
   if(!x.forms.length)forms.append(el("p",say("Not recorded in the source","Sin registro en la fuente")));
@@ -524,11 +530,37 @@ function paintRoyal(featured,card,{sheet,lay}){
    for(const line of f.text){const p=el("p",line.t);if(line.i)p.className="translit";one.append(p)}forms.append(one)}
   box.append(row)}
  const note=el("small",(n.royal?"":say("Only kings bore the five names. ","Los cinco nombres eran exclusivos de los reyes. "))+(es?"Transliteraciones y traducciones, en inglés, tal como las cita Wikipedia":"Transliterations and translations as cited by Wikipedia")+(n.refs.length?": "+n.refs.join("; "):"")+". ");
- if(sheet.source)note.append(link("https://en.wikipedia.org/wiki/"+encodeURIComponent(sheet.source.replace(/ /g,"_")),say("Source ↗","Fuente ↗")));box.append(note);card.append(box);
+ if(sheet.source)note.append(link("https://en.wikipedia.org/wiki/"+encodeURIComponent(sheet.source.replace(/ /g,"_")),say("Source ↗","Fuente ↗")));box.append(note);rest.append(box);
 }
 // Pregunta directa: el servidor la entiende aunque tenga errores, lee el artículo entero y responde con citas.
 let asking=null,talked=[];
 const ASK=/^(?:hola|buenas|buen dia|gracias|explic\w+|ayud\w+|calcul\w+|resolv\w+|deduc\w+|razon\w+|tengo|si |necesito saber|quiero saber|aconsej\w+|recomend\w+|escrib\w+|redact\w+|resum\w+|traduc\w+|deberia|puedo|conviene|hi\b|hello|thanks|explain|help me|calculate|solve|if |i have|should i|can i|advise|recommend|write|summari[sz]e|translate|tell me)/;
+// «Haceme un PowerPoint sobre…», «dibujá una casa», «write a letter in Word».
+const VERB=/\b(?:hac(?:e|er|eme|ela)|haz(?:me)?|crea\w*|gener\w+|elabor\w+|arma\w*|prepar\w+|diseñ\w+|disen\w+|dibuj\w+|escrib\w+|redact\w+|quiero|necesito|dame|make|create|generate|draw|design|write|draft|prepare|build|give me|i need|i want)\b/;
+function wantsFile(q){
+ const t=fold(q);if(!VERB.test(t)||/\b(?:convert\w*|pasar|comprimir|unir|dividir|merge|compress|split|download|descargar|dwg|dxf)\b/.test(t))return null;
+ if(/\b(?:power ?points?|pptx?|(?<!cartas? de )presentacion(?:es)?|diapositivas?|slides?|presentation)\b/.test(t))return "pptx";if(/\b(?:word|docx?)\b/.test(t))return "docx";if(/\bpdf\b/.test(t))return "pdf";
+ if(/\b(?:imagen(?:es)?|ilustracion|dibujo|pintura|acuarela|afiche|image|picture|illustration|drawing|painting|poster)\b/.test(t)||/^(?:dibuja\w*|draw)\b/.test(t))return "image";
+ return /\b(?:informe|documento|carta|ensayo|monografia|report|document|letter|essay)\b/.test(t)?"docx":null;
+}
+const FILES=[["docx","Word"],["pptx","PowerPoint"],["pdf","PDF"]];
+function save(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function makeFile(q,kind){
+ startRun();submitted=q;const ticket=epoch,es=/[¿ñáéíóú]/i.test(q)||/\b(?:un|una|de|sobre|para|con|el|la)\b/.test(fold(q)),say=(a,b)=>lang==="es"?b:a,box=$("overview"),wait=el("p",kind==="image"?say("Drawing it…","Dibujando…"):say("Writing it…","Escribiendo…")),ctrl=new AbortController();run=ctrl;wait.className="overview-wait";box.replaceChildren(wait);let d=null,code=0;
+ try{const res=await fetch("/search/make",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.any?.([ctrl.signal,AbortSignal.timeout(60000)])||ctrl.signal,body:JSON.stringify({q,lang:es?"es":"en",what:kind==="image"?"image":"document",past:talked})});code=res.status;if(res.ok)d=await res.json()}catch{}
+ if(ticket!==epoch)return;run=null;$("cancel").hidden=true;$("status").textContent="";
+ if(!d||d.refused)return box.replaceChildren(el("p",d?.refused?say("That picture can’t be made here. Try describing a scene without real people, brands or known characters.","Esa imagen no se puede hacer acá. Probá describiendo una escena sin personas reales, marcas ni personajes conocidos."):code===429?say("Today’s free limit was reached. Try again tomorrow.","Se alcanzó el límite gratuito de hoy. Probá de nuevo mañana."):say("It couldn’t be made. Try again or describe it in more detail.","No se pudo hacer. Probá de nuevo o describilo con más detalle.")));
+ const row=el("div");row.className="make-actions";
+ if(kind==="image"){
+  const bytes=Uint8Array.from(atob(d.image),c=>c.charCodeAt(0)),blob=new Blob([bytes],{type:bytes[0]===0x89?"image/png":"image/jpeg"}),bmp=await createImageBitmap(blob),c=el("canvas");if(ticket!==epoch)return;c.width=bmp.width;c.height=bmp.height;c.className="made-image";c.setAttribute("role","img");c.setAttribute("aria-label",q);c.getContext("2d").drawImage(bmp,0,0);
+  const b=el("button",say("Download image","Descargar imagen"));b.type="button";b.onclick=()=>save(blob,"Blackline."+(bytes[0]===0x89?"png":"jpg"));row.append(b);box.replaceChildren(c,row,el("small",say("Image made by AI.","Imagen hecha con IA.")));return;
+ }
+ const page=el("article");page.className="made-page";page.lang=es?"es":"en";page.append(el("h2",d.title));if(d.subtitle)page.append(el("p",d.subtitle));for(const s of d.sections){if(s.heading)page.append(el("h3",s.heading));for(const t of s.text)page.append(el("p",t));if(s.points.length){const u=el("ul");for(const t of s.points)u.append(el("li",t));page.append(u)}}
+ if(d.source){const p=el("p",es?"Fuente: ":"Source: ");p.append(link(d.source.url,"Wikipedia, "+d.source.title));page.append(p)}
+ const note=el("small",d.source?say("Written by AI from the source above. Read it before you use it.","Escrito por IA a partir de la fuente indicada. Leelo antes de usarlo."):say("Written by AI. Complete what is between brackets and read it before you use it.","Escrito por IA. Completá lo que está entre corchetes y leelo antes de usarlo."));
+ for(const [k,name] of [...FILES].sort((a,b)=>(b[0]===kind)-(a[0]===kind))){const b=el("button",say("Download ","Descargar ")+name);b.type="button";if(k===kind)b.className="first";b.onclick=async()=>{b.disabled=true;try{const m=await import("/search/make.mjs?v=1");save(await m.build(k,d,es),m.fileName(d.title,k))}catch{note.textContent=say("The file couldn’t be built. Try another format.","No se pudo armar el archivo. Probá con otro formato.")}b.disabled=false};row.append(b)}
+ box.replaceChildren(row,page,note);
+}
 const wantsAnswer=q=>!!analysis?.question||ASK.test(fold(q).replace(/^[^\p{L}\d]+/u,""));
 async function askDirect(q,language,ticket,signal){
  const box=$("overview"),wait=el("p",tr("Reading the sources…","Leyendo las fuentes…"));wait.className="overview-wait";box.replaceChildren(el("h2",tr("Answer","Respuesta")),wait);let d=null;
@@ -642,6 +674,7 @@ async function showOverview(q,ticket,signal){
 $("form").addEventListener("submit",async e=>{
  e.preventDefault();
  const q=continueTopic($("q").value.trim());if(!q&&!reference){clearResults();$("q").focus();return}
+ const file=!reference&&["all","web"].includes(scope)&&!$("localOnly").checked&&!$("quantumMode").checked&&wantsFile(q);if(file)return makeFile(q,file);
  if(!reference&&["all","web"].includes(scope)&&q!==webAnyway){const quick=window.BlacklineInstant?.answer(q,lang);if(quick)return showInstant(q,quick)}
  webAnyway="";
  const started=performance.now(),next=meaning?.analyze(q);

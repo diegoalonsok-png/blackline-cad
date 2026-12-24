@@ -1,6 +1,7 @@
 // Resumen con IA de los primeros resultados, con citas [n]. Los extractos llegan del navegador y no se guarda ninguna pregunta.
 import {MODEL,reply,flat,allowed} from "../../lib/search-ai.mjs";
-const DAILY=200;
+// Las preguntas ahora las responde answer.js; el resumen queda para las búsquedas comunes.
+const DAILY=110;
 const fold=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 /** Fuente que respalda una frase sin cita: tiene que contener todos sus números y casi todas sus palabras significativas. */
 function backing(text,sources){
