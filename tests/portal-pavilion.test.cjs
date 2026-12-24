@@ -79,7 +79,7 @@ test('Tour assets, anchors, native controls and accessible descriptions exist',(
   assert.equal(new Set(ids).size,ids.length);
   for(const [,id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(id),id);
   const films=[...html.matchAll(/<video ([^>]+)>/g)];
-  assert.equal(films.length,16);
+  assert.equal(films.length,21);
   assert.ok(html.includes('id="heroDrawing"') && html.includes('id="heroTour"'));
   for (const [,attrs] of films){
     for(const attribute of ['muted','playsinline','loop','controls','preload="none"'])assert.ok(attrs.includes(attribute));
