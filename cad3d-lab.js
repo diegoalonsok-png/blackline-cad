@@ -279,7 +279,11 @@ body:has(.app.bl-light) #cad3dLab .cad3dToolbarMenu button:hover{background:#ccc
 
 #cad3dLab .head [data-cad3d-file-menu]{display:inline-flex;align-items:center;justify-content:center}
 #cad3dLab .head [data-cad3d-file-menu] svg{width:20px;height:20px}
-#cad3dLab .cad3dFileMenu{position:absolute;z-index:100000;width:252px;max-width:calc(100% - 8px);max-height:calc(100% - 8px);overflow:auto;padding:8px;background:#1c2027;color:#f3f5f7;border:1px solid #525c6b;border-radius:11px;box-shadow:0 12px 36px #000b}
+#cad3dLab .cad3dFileMenu{color-scheme:dark;scrollbar-width:thin;scrollbar-color:#6a7684 transparent}
+body:has(.app.bl-light) #cad3dLab .cad3dFileMenu{color-scheme:light}
+#cad3dLab .cad3dFileMenu [data-file-action][aria-expanded] kbd{font-size:0}#cad3dLab .cad3dFileMenu [data-file-action][aria-expanded] kbd::after{content:'▸';font-size:14px}#cad3dLab .cad3dFileMenu [data-file-action][aria-expanded=true] kbd::after{content:'▾'}#cad3dLab .cad3dFileMenu [aria-expanded=true]{background:#2c3641}body:has(.app.bl-light) #cad3dLab .cad3dFileMenu [aria-expanded=true]{background:#e3ebf1}
+#cad3dLab .cad3dFormats{margin:2px 0 8px 20px;padding-left:12px;border-left:2px solid #4a5765}#cad3dLab .cad3dFormats[hidden]{display:none!important}#cad3dLab .cad3dFormats h4{margin:9px 8px 2px;font:600 12px/1.4 Inter,Segoe UI,Arial,sans-serif;color:inherit;opacity:.68}#cad3dLab .cad3dFormats button{padding:6px 8px;gap:8px}#cad3dLab .cad3dFormats b{flex:none;width:78px;font-weight:650}#cad3dLab .cad3dFormats span{font-weight:400;opacity:.85}
+#cad3dLab .cad3dFileMenu{position:absolute;z-index:100000;width:320px;max-width:calc(100% - 8px);max-height:calc(100% - 8px);overflow:auto;padding:8px;background:#1c2027;color:#f3f5f7;border:1px solid #525c6b;border-radius:11px;box-shadow:0 12px 36px #000b}
 #cad3dLab .cad3dFileMenu[hidden]{display:none!important}
 #cad3dLab .cad3dFileTitle{font:700 10px/1.5 Inter,Segoe UI,Arial,sans-serif;letter-spacing:1.2px;color:#9eaab9;padding:8px 10px 11px;border-bottom:1px solid #3d4550;margin-bottom:5px}
 #cad3dLab .cad3dFileMenu button{width:100%;display:flex;align-items:center;gap:12px;padding:11px 10px;border:0;border-radius:7px;background:transparent;color:inherit;text-align:left;font:500 13px/1.3 Inter,Segoe UI,Arial,sans-serif;cursor:pointer}
@@ -15675,16 +15679,46 @@ function cad3dPlotMenu(){
  if(panel.hidden)menu.click();
  panel.querySelector('[data-save-format]').value='pdf';updateSaveViewSettings();
 }
+/* Formatos del menú de archivo: agrupados por uso, cada uno con una línea que dice para qué sirve. Se abre un grupo por vez. */
+function cad3dFormatList(kind){
+ const en=(()=>{try{return window.BlacklineUILanguage?.getLanguage?.()!=='es';}catch(e){return true;}})(),t=(a,b)=>en?a:b;
+ return kind==='import'?[
+  [t('Plans and drawings','Planos y dibujos'),[['.dwg','DWG',t('CAD drawing','dibujo de CAD')],['.dxf','DXF',t('CAD exchange','intercambio de CAD')]]],
+  ['BIM',[['.ifc','IFC',t('building with its data','edificio con sus datos')]]],
+  [t('Solids','Sólidos'),[['.step,.stp','STEP',t('exact solids','sólidos exactos')],['.iges,.igs','IGES',t('surfaces and solids','superficies y sólidos')],['.brep,.brp','BREP',t('exact solids','sólidos exactos')]]],
+  [t('3D models','Modelos 3D'),[['.obj','OBJ',t('general use','uso general')],['.fbx','FBX',t('model with materials','modelo con materiales')],['.dae','DAE','Collada'],['.3ds','3DS',t('older models','modelos antiguos')],['.glb,.gltf','GLB / glTF',t('model for the web','modelo para la web')]]],
+  [t('Meshes','Mallas'),[['.stl','STL',t('3D printing','impresión 3D')],['.ply','PLY',t('3D scan','escaneo 3D')],['.off','OFF',t('simple mesh','malla simple')]]],
+  [t('Any of them','Cualquiera'),[[root.querySelector('.cad3dOBJInput').dataset.all||root.querySelector('.cad3dOBJInput').accept,t('All','Todos'),t('show every format','mostrar todos los formatos')]]]
+ ]:[
+  [t('Drawing','Dibujo'),[['dxf','DXF',t('open it in any CAD','se abre en cualquier CAD')]]],
+  ['BIM',[['ifcout','IFC4',t('for BIM programs','para programas BIM')]]],
+  [t('For rendering','Para renderizar'),[['fbx','FBX',t('model with materials','modelo con materiales')],['obj','OBJ',t('general use','uso general')],['dae','DAE','Collada'],['3ds','3DS',t('older programs','programas antiguos')],['usda','USD',t('film and animation','cine y animación')]]],
+  [t('For the web','Para la web'),[['glb','GLB',t('a single file','un solo archivo')],['gltf','glTF',t('editable text version','versión en texto')],['wrl','VRML',t('older viewers','visores antiguos')]]],
+  [t('3D printing','Impresión 3D'),[['stl','STL',t('the most common','el más usado')],['3mf','3MF',t('keeps units','conserva las unidades')]]],
+  [t('Meshes and points','Mallas y puntos'),[['ply','PLY',t('mesh','malla')],['off','OFF',t('simple mesh','malla simple')],['xyz','XYZ',t('list of points','lista de puntos')]]]
+ ];
+}
+function cad3dFileFormats(key,on){
+ const menu=root.querySelector('.cad3dFileMenu');
+ menu.querySelectorAll('.cad3dFormats').forEach(g=>{
+  const mine=g.dataset.formats===key,open=mine&&(on===undefined?g.hidden:on),b=menu.querySelector('[data-file-action="'+g.dataset.formats+'"]');
+  if(open)g.innerHTML=cad3dFormatList(key).map(([h,l])=>'<h4>'+h+'</h4>'+l.map(([f,n,d])=>'<button type="button" role="menuitem" data-file-action="'+(key==='import'?'imp:':f==='dxf'?'':'exp:')+f+'"><b>'+n+'</b><span>'+d+'</span></button>').join('')).join('');
+  g.hidden=!open;b.setAttribute('aria-expanded',String(open));
+  if(open)requestAnimationFrame(()=>b.scrollIntoView({block:'nearest'}));
+ });
+ if(key)cad3dPlaceFileMenu(menu);
+}
+function cad3dPlaceFileMenu(menu){const mark=root.querySelector('[data-cad3d-file-menu]'),r=root.getBoundingClientRect(),b=mark.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(b.left-r.left,root.clientWidth-menu.offsetWidth-4))+'px';menu.style.top=Math.round(b.bottom-r.top+4)+'px';menu.style.maxHeight=Math.max(220,root.clientHeight-(b.bottom-r.top)-12)+'px';}
 function cad3dFileAction(key){
  switch(key){
  case 'new':return cad3dNewDrawing();
  case 'open':return action('open');
- case 'import':return root.querySelector('.cad3dOBJInput').click();
  case 'save':return cad3dSaveDocument();
  case 'saveas':return cad3dSaveDocument(true);
  case 'dxf':return exportDXF();
- case 'exportas':{const g=root.querySelector('.cad3dExportFormats');if(g){g.hidden=!g.hidden;const m=root.querySelector('.cad3dFileMenu');if(m)m.hidden=false;g.querySelector('button')?.focus();}return;}
+ case 'import':case 'exportas':return cad3dFileFormats(key);
  default:if(String(key).startsWith('exp:'))return action(String(key).slice(4));
+  if(String(key).startsWith('imp:')){const i=root.querySelector('.cad3dOBJInput'),all=i.dataset.all||(i.dataset.all=i.accept);i.accept=String(key).slice(4);i.click();setTimeout(()=>{i.accept=all;},1500);return;}
  case 'bak':return cad3dBackupMenu();
  case 'plot':return cad3dPlotMenu();
  case 'install':return window.CAD2D_INSTALL_APP?window.CAD2D_INSTALL_APP():window.open('https://blackline-cad.org/instalar','_blank','noopener');
@@ -15692,15 +15726,15 @@ function cad3dFileAction(key){
 }
 function cad3dBindFileMenu(){
  const mark=root.querySelector('[data-cad3d-file-menu]'),menu=document.createElement('div');menu.className='cad3dFileMenu';menu.hidden=true;menu.setAttribute('role','menu');menu.setAttribute('aria-label','Blackline CAD3D File');
- const items=[['new','New drawing','file-plus','Ctrl+N'],['open','Open…','folder-open','Ctrl+O'],['import','Import into drawing (DWG, DXF, IFC, OBJ, STL…)','folder-open',''],['save','Save','save','Ctrl+S'],['saveas','Save As…','save','Ctrl+Shift+S'],['cloudsave','Save to cloud','cloud','',true],['cloud','My cloud projects…','cloud','',true],['dxf','Export DXF','download',''],['exportas','Export as… (IFC, GLB, FBX, USD, OBJ…)','download',''],['bak','Copias de seguridad (.bak)…','save',''],['plot','Plot / Export PDF…','printer','Ctrl+P'],['install','Install CAD2D3D…','download','']];
+ const items=[['new','New drawing','file-plus','Ctrl+N'],['open','Open…','folder-open','Ctrl+O'],['import','Import','folder-open',''],['save','Save','save','Ctrl+S'],['saveas','Save As…','save','Ctrl+Shift+S'],['cloudsave','Save to cloud','cloud','',true],['cloud','My cloud projects…','cloud','',true],['exportas','Export','download',''],['bak','Copias de seguridad (.bak)…','save',''],['plot','Plot / Export PDF…','printer','Ctrl+P'],['install','Install CAD2D3D…','download','']];
  const paths={'file-plus':'<path d="M4 3h11l5 5v13H4zM15 3v5h5M12 12v7m-3.5-3.5h7"/>',save:'<path d="M4 3h14l3 3v15H3zM8 3v7h9V3M8 21v-8h9v8"/>',download:'<path d="M5 3h14v18H5zM12 7v10m-4-4 4 4 4-4"/>',printer:'<path d="M6 9V3h12v6M6 18H4V9h16v9h-2M6 14h12v7H6z"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/>'};
  const icon=k=>paths[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+paths[k]+'</svg>':ico(k);
- menu.innerHTML='<div class="cad3dFileTitle">BLACKLINE CAD · FILE</div>'+items.map(([key,label,k,shortcut,disabled])=>'<button type="button" role="menuitem" data-file-action="'+key+'"'+(disabled?' disabled title="3D cloud storage is not supported yet"':'')+'>'+icon(k)+'<span>'+label+'</span><kbd>'+shortcut+'</kbd></button>'+(key==='exportas'?'<div class="cad3dExportFormats" hidden role="group" aria-label="Export formats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 8px 8px">'+[['ifcout','IFC4 · BIM'],['glb','GLB'],['gltf','glTF'],['usda','USD'],['obj','OBJ'],['stl','STL'],['fbx','FBX'],['3ds','3DS'],['dae','DAE · Collada'],['3mf','3MF'],['ply','PLY'],['off','OFF'],['wrl','VRML'],['xyz','XYZ']].map(([f,l])=>'<button type="button" role="menuitem" data-file-action="exp:'+f+'" style="justify-content:center;padding:6px 4px;font-size:12px"><span>'+l+'</span></button>').join('')+'</div>':'')).join('')+'<label class="cad3dFileAuto"><span>Autosave every</span><select data-cad3d-savetime aria-label="Autosave interval">'+[0,1,2,5,10,15,20,30,60].map(v=>'<option value="'+v+'">'+(v?v+' min':'Off')+'</option>').join('')+'</select></label>';
+ menu.innerHTML='<div class="cad3dFileTitle">BLACKLINE CAD · FILE</div>'+items.map(([key,label,k,shortcut,disabled])=>'<button type="button" role="menuitem" data-file-action="'+key+'"'+(disabled?' disabled title="3D cloud storage is not supported yet"':'')+'>'+icon(k)+'<span>'+label+'</span><kbd>'+shortcut+'</kbd></button>'+(key==='exportas'||key==='import'?'<div class="cad3dFormats" data-formats="'+key+'" data-no-cad-translate hidden role="group"></div>':'')).join('')+'<label class="cad3dFileAuto"><span>Autosave every</span><select data-cad3d-savetime aria-label="Autosave interval">'+[0,1,2,5,10,15,20,30,60].map(v=>'<option value="'+v+'">'+(v?v+' min':'Off')+'</option>').join('')+'</select></label>';
  root.append(menu);menu.querySelector('select').value=String(cad3dSaveTime());
  function close(){menu.hidden=true;mark.setAttribute('aria-expanded','false');}
- function toggle(){if(!menu.hidden)return close();menu.hidden=false;mark.setAttribute('aria-expanded','true');const r=root.getBoundingClientRect(),b=mark.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(b.left-r.left,root.clientWidth-menu.offsetWidth-4))+'px';menu.style.top=Math.max(4,Math.min(b.bottom-r.top+4,root.clientHeight-menu.offsetHeight-4))+'px';menu.querySelector('button')?.focus();}
+ function toggle(){if(!menu.hidden)return close();menu.hidden=false;mark.setAttribute('aria-expanded','true');cad3dFileFormats('',false);cad3dPlaceFileMenu(menu);menu.querySelector('button')?.focus();}
  mark.addEventListener('click',toggle);
- menu.addEventListener('click',e=>{const b=e.target.closest('[data-file-action]');if(b&&!b.disabled){if(b.dataset.fileAction==='exportas'){cad3dFileAction('exportas');return;}close();cad3dFileAction(b.dataset.fileAction);}});
+ menu.addEventListener('click',e=>{const b=e.target.closest('[data-file-action]');if(b&&!b.disabled){if(b.dataset.fileAction==='exportas'||b.dataset.fileAction==='import'){cad3dFileAction(b.dataset.fileAction);return;}close();cad3dFileAction(b.dataset.fileAction);}});
  menu.querySelector('select').addEventListener('change',e=>cad3dSetSaveTime(e.target.value));
  document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!mark.contains(e.target))close();},true);
  window.addEventListener('resize',close);
