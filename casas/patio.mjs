@@ -1,5 +1,5 @@
 // Casa del patio: vivienda de dos plantas con caja de madera en voladizo, terraza, pileta y jardín. Dibujo propio.
-import {builder,finish,GL,grey,linen,oak,dark,white,sage,terra,sofa,chair,bed,lounger} from './kit.mjs';
+import {builder,finish,GL,grey,linen,oak,dark,white,sage,terra,sofa,chair,bed,lounger,turn} from './kit.mjs';
 export function patio(){
 const G=.30,L1=3.40,TOP=6.30;const lv=z=>z<0.2?null:z<L1-.45?{name:'Planta baja',elevation:G}:z<TOP-.2?{name:'Planta alta',elevation:L1}:{name:'Cubierta',elevation:TOP};
 const B=builder(lv),{R,nid,mat,faces,put,slab,wall,win,door,kit,plant,car}=B;
@@ -61,8 +61,8 @@ kit('Mesa de comedor',-1.2,-1.7,G,0,[[0,0,.70,2.4,1.0,.05,oak,.02],[-.9,0,0,.08,
 for(const x of [-.75,0,.75])for(const s of [-1,1])kit('Silla',-1.2+x,-1.7+s*.72,G,s>0?0:180,chair(linen),PB);
 for(const x of [-1.9,-1.2,-.5])kit('Lámpara colgante',x,-1.7,G+1.55,0,[[0,0,0,.26,.26,.20,dark,.09],[0,0,.20,.012,.012,H0-1.75,dark]],PB);
 kit('Isla de cocina',-5.4,1.5,G,0,[[0,0,0,2.6,.9,.88,0x4a5a52,.01],[0,0,.88,2.75,1.05,.05,white,.012],[.6,.05,.93,.55,.40,.01,dark],[-.7,0,.93,.34,.24,.05,oak,.02],...[-.9,-.3,.3,.9].flatMap(x=>[[x,-.95,.62,.36,.36,.05,oak,.02],[x-.13,-1.08,0,.025,.025,.62,dark],[x+.13,-1.08,0,.025,.025,.62,dark],[x-.13,-.82,0,.025,.025,.62,dark],[x+.13,-.82,0,.025,.025,.62,dark]])],PB);
-{const p=[[0,0,.08,4.4,.6,.80,0x4a5a52],[0,0,.88,4.45,.64,.04,white],[-2.55,0,.02,.7,.64,2.45,0xb48a5e],[.2,-.02,.92,.6,.42,.02,dark],[-1.2,0,.90,.62,.40,.03,0xbfc6c8],[-1.2,.2,.93,.03,.03,.30,0xbfc6c8],[-1.2,.09,1.21,.03,.24,.03,0xbfc6c8]];for(let i=0;i<7;i++)p.push([-2.0+i*.62,-.305,.12,.60,.012,.72,0x55675e]);kit('Mesada',-5.1,3.55,G,0,p,PB)}
-kit('Biblioteca y pantalla',2.4,1.38,G,0,[[0,0,.25,2.8,.40,.36,oak],[0,.06,.95,1.5,.05,.86,0x14181b],[1.25,.06,.61,.30,.24,.9,oak],[1.25,-.05,.9,.22,.16,.2,terra],[-1.2,0,.61,.22,.22,.34,sage,.06]],PB);
+{const p=[[.25,0,.08,3.9,.6,.80,0x4a5a52],[.25,0,.88,3.9,.64,.04,white],[-2.05,0,.02,.7,.64,2.45,0xb48a5e],[.2,-.02,.92,.6,.42,.02,dark],[-1.2,0,.90,.62,.40,.03,0xbfc6c8],[-1.2,.2,.93,.03,.03,.30,0xbfc6c8],[-1.2,.09,1.21,.03,.24,.03,0xbfc6c8]];for(let i=0;i<6;i++)p.push([-1.3+i*.62,-.305,.12,.60,.012,.72,0x55675e]);kit('Mesada',-5.46,3.55,G,0,p,PB)}
+kit('Biblioteca y pantalla',2.92,1.28,G,0,[[0,0,.25,1.9,.40,.36,oak],[0,.06,.95,1.25,.05,.75,0x14181b],[.8,.06,.61,.30,.24,.9,oak],[.8,-.05,.9,.22,.16,.2,terra],[-.8,0,.61,.22,.22,.34,sage,.06]],PB);
 kit('Perchero',2.0,-2.6,G,0,[[0,0,0,1.6,1.1,.015,0x9b8d78]],PB);
 kit('Cama principal',-1.55,-.05,L1,0,bed(1.8,sage),PA);kit('Alfombra',-1.45,-1.1,L1,0,[[0,0,0,3.0,2.0,.02,0xe3dccd]],PA);kit('Cama simple',2.47,-.05,L1,0,bed(.9,terra).filter((q,i)=>i<4||q[0]<0||i===4+3),PA);kit('Cama simple',6.65,-.05,L1,0,bed(1.0,0x6f8794),PA);
 kit('Escritorio',8.4,-3.2,L1,-90,[[0,0,.70,1.6,.65,.04,oak,.01],[-.74,0,0,.05,.6,.70,dark],[.74,0,0,.05,.6,.70,dark],[0,.15,.84,.62,.03,.36,0x14181b],[0,.15,.74,.05,.05,.12,dark]],PA);kit('Silla',7.8,-3.2,L1,90,chair(sage),PA);
@@ -82,5 +82,6 @@ plant('ent-platano',-11.2,6.4,7.4,9.6);plant('ent-tilo',11.0,5.6,5.6,8.2);plant(
 for(let i=0;i<9;i++)plant('ent-gramineas',.55+(i%2)*.3,-14.8+i*.98,1.0,.8+(i%3)*.12);for(let i=0;i<7;i++)plant('ent-boj',4.2,-14.6+i*1.15,1.1,.8);for(let i=0;i<8;i++)plant('ent-adelfa',-12.1+(i%2)*.4,-13.8+i*1.0,1.5,1.25);
 for(const [x,y] of [[.2,-4.9],[4.75,-5.6]])kit('Maceta',x,y,.24,0,[[0,0,0,.55,.55,.55,0x565c5e,.05],[0,0,.5,.46,.46,.06,0x4d4034]],null);plant('ent-adelfa',.2,-4.9,1.1,1.25,.75);plant('ent-boj',4.75,-5.6,.9,.9,.75);
 plant('ent-pareja',2.4,-9.2,1.15,1.76,.06);plant('ent-mujer-bolso',-4.9,-7.7,.58,1.68,.24);
+turn(B,[['Pasillo',0,'left','out'],['Pasillo',1,'right','out'],['Pasillo',2,'right','out'],['Baño alto',0,'right','out']]);
 return finish('Casa del patio',B);
 }

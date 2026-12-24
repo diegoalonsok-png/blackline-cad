@@ -10969,7 +10969,7 @@ function makeSVG(o){
    let s=makeSVG({...o,__vp:true,viewports:null,w:v.w,h:v.h,margin:0,cx:v.cx,cy:v.cy,factor:v.factor,vpFrozen:v.frozenLayers||[],title:'none',frame:null,__fx:0});
    s=s.replace(/^<svg[^>]*>/,`<svg x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" viewBox="0 0 ${v.w} ${v.h}" overflow="hidden">`)
     .replace(/<rect width="100%" height="100%" fill="[^"]*"\/>/,'').replace(/id="drawing"/g,'id="cadvp'+i+'"').replace(/url\(#drawing\)/g,'url(#cadvp'+i+')');
-   return s+(v.frame!==false?`<rect x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" fill="none" stroke="#000" stroke-width=".25"/>`:'')+(v.label!==false&&v.scale!=='fit'?`<text x="${v.x+1}" y="${v.y+v.h+3.4}" font-family="Arial" font-size="2.6" fill="#222">${escXML(v.title?v.title+' · ':'')}ESC 1:${escXML(String(v.scale))}</text>`:'');
+   return s+(v.frame!==false?`<rect x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" fill="none" stroke="#000" stroke-width=".25"/>`:'')+(v.label!==false&&v.scale!=='fit'?`<text x="${v.x+1}" y="${v.y+v.h+(v.labelSize?v.labelSize*1.1:3.4)}" font-family="Arial" font-size="${+v.labelSize||2.6}"${v.labelSize?' font-weight="700"':''} fill="#222">${escXML(v.title?v.title+' · ':'')}ESC 1:${escXML(String(v.scale))}</text>`:'');
   }).join('');
   return page.replace(/<\/svg>\s*$/,inner+'</svg>');
  }const px=p=>[o.w/2+(o.__fx||0)+(p.x-o.cx)*o.factor,o.h/2-(p.y-o.cy)*o.factor],num=n=>Number(n.toFixed(4)),xy=p=>px(p).map(num).join(',');const frameClip=cadSheetFrameParts(o)?.clip,clipR=frameClip||{x:o.margin,y:o.margin,w:o.w-2*o.margin,h:o.h-2*o.margin};let svg=[`<svg xmlns="http://www.w3.org/2000/svg" width="${num(o.w)}mm" height="${num(o.h)}mm" viewBox="0 0 ${num(o.w)} ${num(o.h)}"><rect width="100%" height="100%" fill="${/^#[0-9a-f]{6}$/i.test(o.paperColor||'')?o.paperColor:'white'}"/>${o.__vp&&!o.__noEntities?'':cadSvgFrame(o)}<defs><clipPath id="drawing"><rect x="${num(clipR.x)}" y="${num(clipR.y)}" width="${num(clipR.w)}" height="${num(clipR.h)}"/></clipPath></defs><g clip-path="url(#drawing)">`];for(const e of (o.__noEntities?[]:flattenCADEntities(state.entities))){if(!layerFor(e).visible||layerFor(e).plot===false||(Array.isArray(o.vpFrozen)&&o.vpFrozen.includes(e.layer)))continue;const c=colorOutput(e,o),sw=Math.max(.05,cadPlotWidth(e,o)),attr=`fill="none" stroke="${c}" stroke-width="${(e.pwidth>0&&(e.type==='polyline'||e.type==='rect'))?Math.max(sw,e.pwidth*o.factor):sw}" stroke-linecap="round" stroke-linejoin="round"${cadSvgDash(e,o.factor)}`,point=p=>{let [x,y]=px(p);return `${num(x)} ${num(y)}`};if(e.type==='hatch'&&e.hatchStyle&&e.hatchStyle!=='solid'){
@@ -11425,7 +11425,7 @@ if(o.viewports?.length){
   Object.assign(o,{w:2*v.x+v.w,h:2*v.y+v.h,cx:v.cx,cy:v.cy,factor:v.factor,__fx:0});
   contents.push('q',`${fmt(v.x)} ${fmt(v.y)} ${fmt(v.w)} ${fmt(v.h)} re W n`);cadPdfDrawEntities(v.frozenLayers||[]);contents.push('Q');
   if(v.frame!==false)contents.push('0 0 0 RG .25 w',`${fmt(v.x)} ${fmt(v.y)} ${fmt(v.w)} ${fmt(v.h)} re S`);
-  if(v.label!==false&&v.scale!=='fit')contents.push('0 0 0 rg',`BT /F1 2.6 Tf 1 0 0 -1 ${fmt(v.x+1)} ${fmt(v.y+v.h+3.4)} Tm (${esc((v.title?v.title+' - ':'')+'ESC 1:'+v.scale)}) Tj ET`);
+  if(v.label!==false&&v.scale!=='fit')contents.push('0 0 0 rg',`BT /F1 ${fmt(+v.labelSize||2.6)} Tf 1 0 0 -1 ${fmt(v.x+1)} ${fmt(v.y+v.h+(v.labelSize?v.labelSize*1.1:3.4))} Tm (${esc((v.title?v.title+' - ':'')+'ESC 1:'+v.scale)}) Tj ET`);
  }
  Object.assign(o,saved);
 }else cadPdfDrawEntities();
@@ -14705,7 +14705,7 @@ function cadSheetFrom3D(p){
    else if(m.t==='text'){const w=String(m.s).length*m.h*.56,dx=m.al==='c'?w/2:m.al==='r'?w:0,g=(m.rot||0)*Math.PI/180;add({type:'text',text:String(m.s).slice(0,120),p:Q([m.p[0]-dx*Math.cos(g),m.p[1]-dx*Math.sin(g)]),h:m.h*k,rotation:m.rot||0,layer,...(m.b?{bold:true}:{})})}
    else if(m.t==='dim')add({type:'dimension',mode:m.v?'vertical':'horizontal',a:Q(m.a),b:Q(m.b),p:Q(m.p),layer,style:{precision:2,textHeight:p.text*k,arrow:p.text*.6*k,suffix:'',displayUnit:'m',tolerance:0,arrowType:'tick',extOffset:p.text*.4*k,extBeyond:p.text*.4*k}});
   }
-  if(g.view)views.push({x:g.view.x,y:g.view.y,w:g.view.w,h:g.view.h,cx:O.x+g.view.cx*k,cy:O.y+g.view.cy*k,scale:String(p.scale),frame:false,label:g.view.label!==false,title:String(g.view.title||'').slice(0,40),frozenLayers:[]});
+  if(g.view)views.push({x:g.view.x,y:g.view.y,w:g.view.w,h:g.view.h,cx:O.x+g.view.cx*k,cy:O.y+g.view.cy*k,scale:String(p.scale),frame:false,label:g.view.label!==false,title:String(g.view.title||'').slice(0,40),...(g.view.size?{labelSize:+g.view.size}:{}),frozenLayers:[]});
  }
  updateAll();
  let i=cadLayouts.findIndex(l=>l.state?.sheet3d===tag||l.sheet3d===tag);if(i<0){cadAddLayout();i=cadLayoutIdx}else if(i!==cadLayoutIdx)cadSwitchLayout(i);else switchCadSpace('layout');
@@ -14855,7 +14855,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad-overhead.js?v=1','cad-plan-view.js?v=2','cad3d-lab.js?v=20261224-planta','cad3d-vistas.js?v=20261224-dims','cad3d-lamina.js?v=20261224-dims','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-7'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad-overhead.js?v=1','cad-plan-view.js?v=3','cad3d-lab.js?v=20261224-planta','cad3d-vistas.js?v=20261224-dims','cad3d-lamina.js?v=20261224-capataz','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-7'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;

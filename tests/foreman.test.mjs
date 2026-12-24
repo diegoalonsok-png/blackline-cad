@@ -14,3 +14,11 @@ test('a closed room, a bedroom through a bathroom, overlapping openings and a re
  const two=[W(2,-1.5,0,8.2,[door(-3)]),W(2,1.5,0,8.2,[win(3)]),W(-2,0,90,3.2),W(6,0,90,3.2),W(1,0,90,3,[door(0)])],items=[{id:1,name:'Toilet',x:-1.56,y:.9,r:90,w:.38,d:.66},{id:2,name:'Bed',x:4.5,y:.3,r:0,w:1.6,d:2}];
  assert.ok(run(two,items).some(e=>/Bedroom can only be reached through a bathroom/.test(e.en)));
 });
+test('bathroom: fixtures on the long wall away from the door, washbasin in view, door hinged on the toilet side',async()=>{
+ const {ways}=await import('../axo/foreman.mjs'),op=[door(-.45,.7)];op[0].hinge='left';op[0].swing='in';
+ const walls=[W(0,-1.6,0,2.2,op),W(0,1.6,0,2.2),W(-1,0,90,3.2),W(1,0,90,3.2)],items=[wc(.1,-1.14,180),bd(.6,-1.2,180),{id:'lv',name:'Washbasin',x:.67,y:.2,r:-90,w:.55,d:.45}];
+ const e=run(walls,items),f=items.map(q=>{const m=e.flatMap(x=>x.moves||[]).find(m=>m.id===q.id);return m?{...q,x:m.to[0],y:m.to[1],r:m.to[2]}:q}),d=e.find(x=>x.doors).doors[0];
+ assert.ok(f[0].x>.4&&f[1].x>.4&&f[0].r===-90,'toilet and bidet on the long wall opposite the door side');assert.ok(Math.abs(f[2].x+.45)<.65,'washbasin in front of the door');assert.equal(d.hinge,'right');
+ Object.assign(op[0],{hinge:d.hinge,swing:d.swing});assert.deepEqual(run(walls,f),[],'approved after the fix');
+ op[0].swing='out';assert.match(run(walls,f)[0].en,/opens outwards/);assert.equal(ways({walls,rooms:roomsOf(walls,f.map(q=>({x:q.x,y:q.y,n:q.name}))),items:f})[0][1].swing,'in');
+});

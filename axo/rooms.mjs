@@ -15,7 +15,7 @@ export function nameOf(kinds,area,ratio){
  if(has('garage'))list=['garage'];else if(has('bed'))list=['bed'];else if(has('bath')&&!has('living')&&!has('kitchen'))list=['bath'];
  else list=['living','dining','kitchen'].filter(has);
  if(!list.length&&has('study'))list=['study'];if(!list.length&&has('stairs'))list=['stairs'];
- if(!list.length)return area<9&&ratio>2.2?{en:'Hall',es:'Paso'}:{en:'Room',es:'Ambiente'};
+ if(!list.length)return area<9&&ratio>2.2||area<4?{en:'Hall',es:'Paso'}:{en:'Room',es:'Ambiente'};
  const low=(s,i)=>i?s.toLowerCase():s;return {en:list.map((k,i)=>low(K(k)[1],i)).join(', '),es:list.map((k,i)=>low(K(k)[2],i)).join(', ')};
 }
 /** walls: {x,y,r° ,w largo,t espesor}. things: {x,y,n nombre}. Devuelve los ambientes con superficie útil, de arriba hacia abajo. */
@@ -70,7 +70,9 @@ export const openingTag=(r,num)=>r.id+' = '+(r.w<.995?Math.round(r.w*100)+' cm':
 /** Las tres planillas de la lámina, en celdas de texto: aberturas, ambientes y resumen. levels: [{name,rooms,covered}]. */
 export function schedules(types,levels,es,num,extra=[]){const L=(e,s)=>es?s:e,out=[],R=types.rows,sum=l=>l.reduce((a,b)=>a+b,0);
  if(R.length)out.push({title:L('DOOR AND WINDOW SCHEDULE','PLANILLA DE PUERTAS Y VENTANAS'),w:[12,40,11,16,16,16],rows:[[L('Mark','Código'),L('Type','Tipo'),L('Qty','Cant.'),L('Width','Ancho'),L('Height','Alto'),L('Sill','Antep.')],...R.map(r=>[r.id,(r.kind==='door'?L('Door, ','Puerta, '):L('Window, ','Ventana, '))+r.type.toLowerCase(),String(r.n),num(r.w),num(r.h),r.kind==='door'?'–':num(r.sill)])]});
- const all=levels.flatMap(l=>l.rooms.map(r=>({...r,l})));if(all.length){const rows=[[L('Room','Ambiente'),L('Size, m','Medidas, m'),L('Area, m²','Superficie, m²')]];for(const l of levels){if(!l.rooms.length)continue;if(levels.length>1)rows.push(['#'+l.name,'','']);for(const r of l.rooms){const q=r.spans?.[0];rows.push([es?r.name.es:r.name.en,q?.wx&&q?.wy?num(q.wx)+' × '+num(q.wy):'–',num(r.area)])}if(levels.length>1)rows.push(['#'+L('Subtotal','Subtotal'),'',num(sum(l.rooms.map(r=>r.area)))])}rows.push(['#Total','',num(sum(all.map(r=>r.area)))]);out.push({title:L('ROOM AREAS','SUPERFICIE POR AMBIENTE'),w:[50,28,28],rows})}
+ // Cada local lleva un número, el mismo en la planta y en la planilla.
+ let no=0;for(const l of levels)for(const r of l.rooms)r.no=++no;
+ const all=levels.flatMap(l=>l.rooms.map(r=>({...r,l})));if(all.length){const rows=[[L('No.','N.º'),L('Room','Local'),L('Size, m','Medidas, m'),L('Area, m²','Superficie, m²')]];for(const l of levels){if(!l.rooms.length)continue;if(levels.length>1)rows.push(['','#'+l.name,'','']);for(const r of l.rooms){const q=r.spans?.[0];rows.push([String(r.no),es?r.name.es:r.name.en,q?.wx&&q?.wy?num(q.wx)+' × '+num(q.wy):'–',num(r.area)])}if(levels.length>1)rows.push(['','#'+L('Subtotal','Subtotal'),'',num(sum(l.rooms.map(r=>r.area)))])}rows.push(['','#Total','',num(sum(all.map(r=>r.area)))]);out.push({title:L('ROOM SCHEDULE','PLANILLA DE LOCALES'),w:[10,50,28,28],rows})}
  const of=k=>sum(R.filter(r=>r.kind===k).map(r=>r.n)),like=re=>all.filter(r=>re.test(r.name.en)).length,rows=[[L('Data','Dato'),L('Value','Valor')],[L('Doors','Puertas'),String(of('door'))],[L('Windows','Ventanas'),String(of('window'))],[L('Window area','Superficie de ventanas'),num(sum(R.filter(r=>r.kind==='window').map(r=>r.n*r.w*r.h)))+' m²'],[L('Rooms','Ambientes'),String(all.length)],[L('Bedrooms','Dormitorios'),String(like(/^Bedroom/))],[L('Bathrooms','Baños'),String(like(/^Bathroom/))],[L('Useful area','Superficie útil'),num(sum(all.map(r=>r.area)))+' m²'],[L('Area with walls','Superficie con muros'),num(sum(levels.map(l=>l.covered||0)))+' m²'],...extra];out.push({title:L('HOUSE DATA','DATOS DE LA CASA'),w:[46,28],rows});
  for(const t of out){t.W=sum(t.w);t.H=(t.rows.length+1)*5}return out}
 /** Los espacios principales: estar, comedor, cocina, dormitorios, estudio, cochera y otros de 6 m² o más. Baños, pasos y escaleras, no. */

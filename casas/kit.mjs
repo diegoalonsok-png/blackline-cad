@@ -35,4 +35,6 @@ export const sofa=(w,c,chaise)=>{const n=Math.round(w/.85),p=[[0,0,.12,w,.95,.24
 export const chair=c=>[[0,0,.43,.48,.48,.05,c,.02],[0,.22,.56,.46,.04,.30,c,.018],...[-1,1].flatMap(x=>[[x*.2,-.2,0,.03,.03,.43,oak],[x*.2,.22,0,.03,.03,.80,oak]])];
 export const bed=(w,c)=>[[0,0,.10,w+.1,2.1,.20,oak,.02],[0,-.02,.30,w,2.0,.24,white,.08],[0,-.35,.40,w+.06,1.35,.18,c,.07],[0,1.03,.10,w+.5,.08,1.0,oak,.02],...[-1,1].flatMap(s=>[[s*w/4,.72,.52,w/2-.12,.40,.16,white,.07],[s*(w/2+.35),.80,.10,.45,.40,.36,oak,.015],[s*(w/2+.35),.80,.46,.16,.16,.28,linen,.06]])];
 export const lounger=[[0,-.25,.22,.65,1.35,.07,linen,.03],[0,.62,.24,.65,.55,.07,linen,.03],[-.28,-.8,0,.05,.05,.22,oak],[.28,-.8,0,.05,.05,.22,oak],[-.28,.75,0,.05,.05,.22,oak],[.28,.75,0,.05,.05,.22,oak],[0,.75,.31,.45,.25,.09,terra,.04]];
+/** Hacia dónde abre cada puerta: [muro, puerta, bisagra, giro]. Siempre hacia adentro del ambiente. */
+export const turn=(b,l)=>{for(const [n,i,hinge,swing] of l)Object.assign(b.R.find(r=>r.type==='wall'&&r.name===n&&r.openings?.[i]).openings[i],{hinge,swing})};
 export const finish=(name,b,lights=[])=>({format:'BLACKLINE-CAD3D-1',units:'m',name,records:b.R,serial:b.id,underlay:null,layers:[{id:'0',name:'0',color:'#c9d1d6',visible:true,locked:false}],currentLayer:'0',materials:{},lights});
