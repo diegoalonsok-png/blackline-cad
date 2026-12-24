@@ -724,7 +724,7 @@ function setLanguage(next){
  let status=$("status").textContent;
  if(old!==lang){const entries=Object.entries(translations).map(([es,en])=>old==="es"?[es,en]:[en,es]).sort((a,b)=>b[0].length-a[0].length);const exact=entries.find(([a])=>status===a);if(exact)status=exact[1];else if(/^\d+ /.test(status)){for(const [a,b] of entries)if(status.includes(a))status=status.replace(a,b)}$("status").textContent=status;}
 }
-$("lang").onclick=()=>{setLanguage(lang==="en"?"es":"en");try{localStorage.setItem("blackline-search-lang",lang)}catch{}};
+$("lang").onclick=()=>{setLanguage(lang==="en"?"es":"en");try{localStorage.setItem("blackline-search-language",lang)}catch{}};
 
 const codeEditor=$("codeText"),codePanel=$("codePanel");
 function clearCode(){codeEditor.value="";$("codeStatus").textContent="";}
@@ -795,7 +795,7 @@ if(typeof window.requestIdleCallback==="function"){
  });
 }
 // English unless the person chose Spanish here or the link asks for it.
-setLanguage((()=>{const q=new URLSearchParams(location.search).get("lang");if(q==="es"||q==="en")return q;try{return localStorage.getItem("blackline-search-lang")==="es"?"es":"en"}catch{return "en"}})());
+setLanguage((()=>{const q=new URLSearchParams(location.search).get("lang");if(q==="es"||q==="en")return q;try{return localStorage.getItem("blackline-search-language")==="es"?"es":"en"}catch{return "en"}})());
 $("q").addEventListener("keydown",e=>{
  if(e.key==="Escape"&&run){e.preventDefault();$("cancel").click()}
 });
