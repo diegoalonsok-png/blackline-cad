@@ -92,3 +92,12 @@ test("axo guide: the layer names it recommends are the ones the program reads",a
  const {readFileSync}=await import("node:fs"),{planOf,raiseOf}=await import("../axo/plan.mjs"),box=l=>[[0,0,8,6],[.2,.2,7.8,5.8]].flatMap(([a,b,c,d])=>[[a,b,c,b],[c,b,c,d],[c,d,a,d],[a,d,a,b]]).map(q=>({type:"line",a:{x:q[0],y:q[1]},b:{x:q[2],y:q[3]},layer:l})),walls=l=>raiseOf(planOf({entities:box(l),layers:[{name:l}],units:6})).walls.length;
  for(const f of ["guide.html","guia.html"]){const rows=[...readFileSync(new URL("../axo/"+f,import.meta.url),"utf8").split('id="prepare"')[1].split("</table>")[0].matchAll(/<tr><td>[^<]*<\/td><td>([^<]*)/g)].map(m=>m[1].split(", "));assert.equal(rows.length,6);for(const l of rows[0])assert.equal(walls(l),4,l);for(const l of rows[5])assert.throws(()=>walls(l),/bad/,l)}
 });
+test("axo exchange: a BIM wall comes back with its measurements, door and window",async()=>{
+ const {toPieces,toRecords,holesOf,toDAE}=await import("../axo/bim.mjs"),{build,solids,faces}=await import("../axo/model.mjs");
+ const m=build({type:"blank",ground:"none",extra:[{o:"wall",x:0,y:0,r:30,p:{w:6}},{o:"door",x:-1.3,y:-.75,r:30,p:{}},{o:"window",x:1.3,y:.75,r:30,p:{}},{o:"column",x:5,y:0,p:{s:"square"}},{o:"slab",x:0,y:0,z:-.2,p:{}},{o:"sphere",x:9,y:0,p:{}}]});
+ const as=()=>{const by=new Map();for(const p of solids(m.parts)){const id=p.own||p.g;if(!by.has(id))by.set(id,{id,cls:/wall|door|window|column|slab/.test(p.k)?p.k:null,name:"x",meshes:[]});const T=[];faces(p,v=>{for(let i=1;i+1<v.length;i++)T.push([v[0],v[i],v[i+1]].map(q=>[q[0]+4e5,q[1]+3e5,q[2]]))});by.get(id).meshes.push({tris:T,rgb:0xffffff,alpha:1})}return [...by.values()]};
+ const r=toPieces(as());assert.deepEqual(r.counts,{doors:1,windows:1,walls:1,columns:1,slabs:1,shapes:1});const w=r.extra.find(e=>e.o==="wall");assert.ok(Math.abs(w.p.w-6)<.01&&Math.abs(w.p.t-.2)<.01&&w.r%180>29.9&&w.r%180<30.1);assert.ok(Math.abs(r.moved[0]-4e5)<20);
+ const again=build({type:"blank",ground:"none",extra:r.extra});assert.equal(again.stats.doors,1);assert.equal(again.stats.windows,1);
+ const n=toRecords(as());assert.deepEqual(n.records.find(q=>q.type==="wall").openings.map(o=>o.kind).sort(),["door","window"]);assert.equal(n.used.size,4);
+ assert.equal(holesOf([[[0,0],[4,0],[2,3]]],0,4,0,3),null);assert.match(toDAE(m),/<node id="n1" name="Wall 1">[\s\S]*Z_UP|Z_UP[\s\S]*name="Wall 1"/);
+});
