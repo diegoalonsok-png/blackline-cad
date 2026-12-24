@@ -1,6 +1,7 @@
 /* Blackline Axo · generador de modelos (23 dic 2026). Sin dependencias ni red: un pedido entra como tipo y medidas,
    y sale una lista de piezas en metros (x a la derecha, y hacia el fondo, z hacia arriba). La misma lista se dibuja,
    se mide, se exporta a STL/OBJ y pasa a CAD2D3D BIM. Diseños propios. */
+import {cleanDesign} from './design.mjs';
 import {addExtra,cleanExtra,normal} from './pieces.mjs';
 import {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN,MATS,LAYERS,layerOf} from './colors.mjs';export {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN};
 const TAU=Math.PI*2,rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -158,7 +159,7 @@ export function clean(spec){
 }
 const keys=v=>Array.isArray(v)?[...new Set(v.filter(q=>typeof q==='string').map(q=>q.slice(0,40)))].slice(0,40):[];
 function cleanLayers(s){const o={},own=keys(s?.layers).filter(n=>n.trim()&&!LAYERS.some(l=>l[0]===n)),hide=keys(s?.hide),lock=keys(s?.lock),skin={};for(const [k,m] of Object.entries(s?.skin||{}))if(MATS[m]&&(LAYERS.some(l=>l[0]===k)||own.includes(k)))skin[k]=m;if(own.length)o.layers=own;if(hide.length)o.hide=hide;if(lock.length)o.lock=lock;if(Object.keys(skin).length)o.skin=skin;const n=(v,a,b,d=0)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):d,tri=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v.map(q=>n(q,-1e4,1e4)):null;
- const V=(Array.isArray(s?.views)?s.views:[]).slice(0,24).map(v=>({n:String(v?.n||'').slice(0,40),az:n(v?.az,-1e5,1e5,35),el:n(v?.el,0,90,30),zoom:n(v?.zoom,.3,40,1),pan:[n(v?.pan?.[0],-1e4,1e4),n(v?.pan?.[1],-1e4,1e4)],pivot:tri(v?.pivot),persp:!!v?.persp,eye:v?.eye&&['x','y','z','yaw','pitch'].every(k=>Number.isFinite(v.eye[k]))?{x:v.eye.x,y:v.eye.y,z:v.eye.z,yaw:v.eye.yaw,pitch:v.eye.pitch}:null}));if(V.length)o.views=V;const L=(Array.isArray(s?.levels)?s.levels:[]).slice(0,60).map(v=>({n:String(v?.n||'').slice(0,40),z:n(v?.z,-50,500)}));if(L.length)o.levels=L;return o}
+ const dz=cleanDesign(s?.design);if(dz)o.design=dz;const V=(Array.isArray(s?.views)?s.views:[]).slice(0,24).map(v=>({n:String(v?.n||'').slice(0,40),az:n(v?.az,-1e5,1e5,35),el:n(v?.el,0,90,30),zoom:n(v?.zoom,.3,40,1),pan:[n(v?.pan?.[0],-1e4,1e4),n(v?.pan?.[1],-1e4,1e4)],pivot:tri(v?.pivot),persp:!!v?.persp,eye:v?.eye&&['x','y','z','yaw','pitch'].every(k=>Number.isFinite(v.eye[k]))?{x:v.eye.x,y:v.eye.y,z:v.eye.z,yaw:v.eye.yaw,pitch:v.eye.pitch}:null}));if(V.length)o.views=V;const L=(Array.isArray(s?.levels)?s.levels:[]).slice(0,60).map(v=>({n:String(v?.n||'').slice(0,40),z:n(v?.z,-50,500)}));if(L.length)o.levels=L;return o}
 /** Lo que se ve: sin las capas ocultas y con el material de cada capa. El modelo completo no cambia. */
 export function shown(model){const S=model.spec,h=new Set(S.hide||[]),k=S.skin||{};if(!h.size&&!S.skin)return model;const parts=[];for(let p of model.parts){const l=layerOf(p);if(h.has(l))continue;if(p.t==='wall'&&p.openings.length&&(h.has('openings')||k.openings))p={...p,openings:p.openings.map(o=>h.has('openings')?{...o,void:true}:o)};if(k[l]&&!p.m)p={...p,m:k[l]};parts.push(p)}return {...model,parts}}
 export function build(raw){
