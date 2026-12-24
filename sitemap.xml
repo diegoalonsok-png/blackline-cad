@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-  <url><loc>https://blackline-cad.org/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://blackline-cad.org/portal/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://blackline-cad.org/manual-comandos</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://blackline-cad.org/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://blackline-cad.org/portal/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://blackline-cad.org/manual-comandos</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://blackline-cad.org/legal</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://blackline-cad.org/acerca</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://blackline-cad.org/novedades</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://blackline-cad.org/novedades</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://blackline-cad.org/guia-cad-2d-online</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://blackline-cad.org/plano-casa-cad-2d-online</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://blackline-cad.org/cad-2d-educacion</loc><lastmod>2026-12-01</lastmod></url>
@@ -53,17 +53,19 @@
   <url><loc>https://blackline-cad.org/online-2d-cad-guide</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://blackline-cad.org/downloads</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://blackline-cad.org/baixar-cad2d3d</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://blackline-cad.org/cad-release-notes</loc><lastmod>2026-12-18</lastmod></url>
-  <url><loc>https://blackline-cad.org/cad-command-reference</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://blackline-cad.org/cad-release-notes</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://blackline-cad.org/cad-command-reference</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/</loc><lastmod>2026-12-23</lastmod><video:video><video:thumbnail_loc>https://blackline-cad.org/portal/media/convert-es.webp</video:thumbnail_loc><video:title>Cómo convertir un DWG a PDF a escala y abrirlo en el CAD</video:title><video:description>Blackline Convert de principio a fin. El buscador encuentra DWG a PDF, se elige una planta, se pone en A4 a escala 1:100 y se convierte, y aparece la lámina en PDF. Después el mismo DWG se elige en el renglón de CAD y se abre en CAD2D3D, listo para editar.</video:description><video:content_loc>https://blackline-cad.org/portal/media/convert-es.mp4</video:content_loc><video:duration>20</video:duration><video:publication_date>2026-12-23T21:00:00-03:00</video:publication_date></video:video><video:video><video:thumbnail_loc>https://blackline-cad.org/portal/media/convert-en.webp</video:thumbnail_loc><video:title>How to convert a DWG to PDF to scale and open it in the CAD</video:title><video:description>Blackline Convert, start to finish. The search box finds DWG to PDF, a floor plan is chosen, set to A4 at 1:100 and converted, and the PDF sheet appears. Then the same DWG is chosen on the CAD line and opens in CAD2D3D, ready to edit.</video:description><video:content_loc>https://blackline-cad.org/portal/media/convert-en.mp4</video:content_loc><video:duration>20</video:duration><video:publication_date>2026-12-23T21:00:00-03:00</video:publication_date></video:video></url>
   <url><loc>https://blackline-cad.org/bim-command-reference</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://blackline-cad.org/ejemplo-bim</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://blackline-cad.org/bim-example</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://blackline-cad.org/guia-xref</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://blackline-cad.org/xref-guide</loc><lastmod>2026-12-18</lastmod></url>
-  <url><loc>https://blackline-cad.org/axo/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://blackline-cad.org/axo/guide</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://blackline-cad.org/axo/guia</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://blackline-cad.org/axo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://blackline-cad.org/axo/dwg-to-3d</loc><lastmod>2026-12-24</lastmod><video:video><video:thumbnail_loc>https://blackline-cad.org/portal/media/plano3d-en.webp</video:thumbnail_loc><video:title>A DWG floor plan raised to 3D in the browser</video:title><video:description>A DWG house plan opens at scale in Blackline Axo and one button raises walls, doors and windows as editable pieces.</video:description><video:content_loc>https://blackline-cad.org/portal/media/plano3d-en.mp4</video:content_loc><video:duration>9</video:duration><video:publication_date>2026-12-24T00:35:00-03:00</video:publication_date></video:video></url>
+  <url><loc>https://blackline-cad.org/axo/dwg-a-3d</loc><lastmod>2026-12-24</lastmod><video:video><video:thumbnail_loc>https://blackline-cad.org/portal/media/plano3d-es.webp</video:thumbnail_loc><video:title>Una planta DWG levantada en 3D en el navegador</video:title><video:description>Una planta DWG se abre a escala en Blackline Axo y un botón levanta muros, puertas y ventanas como piezas editables.</video:description><video:content_loc>https://blackline-cad.org/portal/media/plano3d-es.mp4</video:content_loc><video:duration>9</video:duration><video:publication_date>2026-12-24T00:35:00-03:00</video:publication_date></video:video></url>
+  <url><loc>https://blackline-cad.org/axo/guide</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://blackline-cad.org/axo/guia</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://blackline-cad.org/reality/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/dwg-a-pdf</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/dwg-to-pdf</loc><lastmod>2026-12-09</lastmod></url>
