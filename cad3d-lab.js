@@ -10618,7 +10618,7 @@ function cad3dSectionTo2D(opts){
   // Planta de un nivel: lo que queda por debajo del piso (jardín, planta inferior) no entra; los árboles y personas tampoco.
   var hiddenRows=[];if((opts.section.plain||opts.plain)&&modelRoot){var skip=new Set(records.filter(function(r){var top=(+r.z||0)+(+r.h||0);return /^ent-/.test(r.blockId||'')||(Number.isFinite(opts.section.zmin)&&top<opts.section.zmin);}).map(function(r){return r.id;}));
    modelRoot.children.forEach(function(o){if(o.visible&&skip.has(o.userData.owner)){o.visible=false;hiddenRows.push(o);}});}
-  try{return cad3dSectionTo2DNow(opts);}finally{cad3dSection.axis=saved.axis;cad3dSection.offset=saved.offset;cad3dSection.reverse=saved.reverse;hiddenRows.forEach(function(o){o.visible=true;});}
+  try{try{return cad3dSectionTo2DNow(opts);}finally{cad3dSection.axis=saved.axis;cad3dSection.offset=saved.offset;cad3dSection.reverse=saved.reverse;}}finally{hiddenRows.forEach(function(o){o.visible=true;});}
  }
  return cad3dSectionTo2DNow(opts);
 }
