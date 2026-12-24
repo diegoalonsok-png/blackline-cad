@@ -8013,7 +8013,7 @@ Object.assign(CAD2D_TYPED_ALIASES,{
  CAMBIARCAPA:'CHANGELAYER',COPIARACAPA:'COPYTOLAYER',
  SELECCIONARSIMILARES:'SELECTSIMILAR',SELECCIONINVERSA:'SELECTINVERT'
 });
-const CAD2D_TO_3D=new Set(['3DARRAY','3DFACE','3DMOVE','3DORBIT','3DPOLY','3DROTATE','3DSCALE','3DMIRROR','MIRROR3D','ARRAY3D','ROTATE3D','3DALIGN','3DWALK','3A','3M','3R','3S','3F','3P','3DO','ORBIT',
+const CAD2D_TO_3D=new Set(['HOUSES','CASAS','SITE','TERRENO','PLANCUT','NIVELES','LIVESECTION','RECORRIDO','3DARRAY','3DFACE','3DMOVE','3DORBIT','3DPOLY','3DROTATE','3DSCALE','3DMIRROR','MIRROR3D','ARRAY3D','ROTATE3D','3DALIGN','3DWALK','3A','3M','3R','3S','3F','3P','3DO','ORBIT',
  'BOX','CONE','CYLINDER','CYL','SPHERE','TORUS','TOR','WEDGE','WE','PYRAMID','PYR','EXTRUDE','PRESSPULL','REVOLVE','REV','LOFT','SWEEP','THICKEN',
  'UNION','UNI','SUBTRACT','SU','INTERSECT','SLICE','SL','SOLIDEDIT','SHELL','FILLETEDGE','CHAMFEREDGE','INTERFERE','INF','SECTIONPLANE','SPLANE',
  'UCS','UCSMAN','UC','UCSICON','CAMERA','VSCURRENT','VS','SHADEMODE','SHA','HIDE','HI','VISUALSTYLES','VSM','REALISTIC','CONCEPTUAL','XRAY',
@@ -14720,7 +14720,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261223-vistas','cad3d-vistas.js?v=20261223-1'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261223-casas','cad3d-vistas.js?v=20261223-3','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-1'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
@@ -14748,7 +14748,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
      }
      if(mode==='3d'&&typeof window.BlacklineCAD3D?.open==='function'){
       if(new URLSearchParams(location.search).get('example')==='pabellon'&&window.BlacklineCAD3D.pavilion)window.BlacklineCAD3D.pavilion();
-      else window.BlacklineCAD3D.open();
+      else{window.BlacklineCAD3D.open();const casa=/^casa-(patio|pilar|pabellon)$/.exec(new URLSearchParams(location.search).get('example')||'');if(casa){let n=0;(function go(){if(window.BlacklineHouses)window.BlacklineHouses.open(casa[1]);else if(n++<200)setTimeout(go,150)})();}}
       return;
      }
      if(mode==='blocks'&&window.CAD2D_BLOCK_BROWSER){const q=new URLSearchParams(location.search).get('block');if(q)window.CAD2D_BLOCK_BROWSER.openSearch(q.slice(0,200));else window.CAD2D_BLOCK_BROWSER.open();return;}

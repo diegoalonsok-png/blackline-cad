@@ -7028,7 +7028,7 @@ function apply3DEnvironment(){
   // Authored sRGB albedo: the renderer already performs linear-light conversion.
   var groundAlbedo=cad3dGroundColor();
   sunGround.material.color.set(groundAlbedo);
-  sunGround.visible=environmentSettings.showGround&&!['hidden','wire2d','wire3d'].includes(renderStyle);
+  sunGround.visible=!environmentSettings.site&&environmentSettings.showGround&&!['hidden','wire2d','wire3d'].includes(renderStyle);
   sunGround.receiveShadow=sunSettings.enabled&&sunSettings.onGround;
  }
  if(fallbackCanvas)fallbackDraw();
@@ -15601,7 +15601,7 @@ async function importCADFile(ev,prefer3D=false){
 
 var cad3dFileName='Untitled.3djson',cad3dFileHandle=null,cad3dAutosaveTimer=null,cad3dSaveBusy=false;
 const cad3dBackupKey=cad3dExampleTab?'blackline-cad3d-pavilion-backup-v1':'blackline-cad3d-document-backup-v1',cad3dSaveTimeKey='blackline-cad3d-savetime-v1';
-function cad3dDocumentData(){return {format:'BLACKLINE-CAD3D-1',units:'m',records,serial,underlay,layers,currentLayer,materials:cad3dCustomMaterials,lights:cad3dLights,...(cad3dBimGrid?{bimGrid:cad3dBimGrid}:{}),...(cad3dBimLinks.length?{bimLinks:cad3dBimLinks}:{})};}
+function cad3dDocumentData(){return {format:'BLACKLINE-CAD3D-1',units:'m',records,serial,underlay,layers,currentLayer,materials:cad3dCustomMaterials,lights:cad3dLights,...(window.BlacklineCAD3DCore?.hooks.site?{site:window.BlacklineCAD3DCore.hooks.site}:{}),...(cad3dBimGrid?{bimGrid:cad3dBimGrid}:{}),...(cad3dBimLinks.length?{bimLinks:cad3dBimLinks}:{})};}
 function cad3dSaveTime(){try{const v=localStorage.getItem(cad3dSaveTimeKey);return v===null?10:Number(v)||0;}catch(e){return 0;}}
 function cad3dBackup(silent=false){
  try{localStorage.setItem(cad3dBackupKey,JSON.stringify({name:cad3dFileName,date:Date.now(),data:cad3dDocumentData()}));if(!silent)text('Copia de seguridad 3D guardada en este navegador');return true;}
@@ -15841,7 +15841,7 @@ async function readJSON(e){
   if(underlay?.segments.length)fitUnderlay();
   else drawUnderlay();
   var ids=layers.map(function(l){return Number(l.id.split('-')[1])||0;}).concat(records.flatMap(function(r){return [r.id].concat((r.openings||[]).map(function(o){return o.id;}));}));
-  serial=ids.reduce(function(max,id){return Math.max(max,finite(id,0));},Math.max(1,finite(data.serial,0)))+1;selected=[];cad3dBimLinks=cad3dBimLinksSanitize(data.bimLinks);cad3dBimSyncTried.clear();cad3dHiddenObjects.clear();cad3dBimSyncSeen=null;cad3dBimGrid=cad3dBimGridSanitize(data.bimGrid);cad3dLightRestore(data.lights);cad3dLightsSave(false);cad3dLightsUpdateScene();cad3dLightPaletteRender();redraw();cad3dBimGridDraw();renderProps();cad3dFileName=file.name.replace(/\.bak$/i,'').replace(/\.json$/i,'.3djson');cad3dFileHandle=null;cad3dHistory.entries=[];cad3dHistory.index=-1;cad3dHistory.chars=0;cad3dHistoryStart();cad3dHistoryMeshPrune();text(records.length+' objetos 3D cargados (sin alterar CAD2D)');return true;
+  serial=ids.reduce(function(max,id){return Math.max(max,finite(id,0));},Math.max(1,finite(data.serial,0)))+1;selected=[];cad3dBimLinks=cad3dBimLinksSanitize(data.bimLinks);cad3dBimSyncTried.clear();cad3dHiddenObjects.clear();cad3dBimSyncSeen=null;cad3dBimGrid=cad3dBimGridSanitize(data.bimGrid);window.BlacklineCAD3DCore?.hooks.siteLoaded?.(data.site);cad3dLightRestore(data.lights);cad3dLightsSave(false);cad3dLightsUpdateScene();cad3dLightPaletteRender();redraw();cad3dBimGridDraw();renderProps();cad3dFileName=file.name.replace(/\.bak$/i,'').replace(/\.json$/i,'.3djson');cad3dFileHandle=null;cad3dHistory.entries=[];cad3dHistory.index=-1;cad3dHistory.chars=0;cad3dHistoryStart();cad3dHistoryMeshPrune();text(records.length+' objetos 3D cargados (sin alterar CAD2D)');return true;
  }catch(err){if(request===importSequence)text('No se pudo abrir .3DJSON: '+String(err.message||err));return false;}
 }
 window.addEventListener('keydown',function(ev){
@@ -15987,7 +15987,19 @@ window.BlacklineCAD3DCore={hooks:cad3dViewHooks,orbit:orbit,get section(){return
  get records(){return records;},get target(){return target;},get mode(){return viewMode;},get style(){return renderStyle;},get placing(){return placing;},get ground(){return sunGround;},get grid(){return gridHelper;},
  get eye(){return cad3dEyeZ;},set eye(z){cad3dEyeZ=z;},setMode:function(m,active){viewMode=m;activeView=active||m;syncViewControls();applyViewCamera();},
  visible:visibleRecord,bounds:cad3dBounds,fit:fit3DModel,apply:applyViewCamera,redraw:redraw,preset:setViewPreset,remember:cad3dRememberView,setStyle:function(k){return setVisualStyle(k);},
- applySection:cad3dSectionApply,to2D:cad3dSectionTo2D,text:text,shadows:function(){if(renderer)renderer.shadowMap.needsUpdate=true;}};
+ applySection:cad3dSectionApply,dae:function(){return cad3dEncodeDAE(cad3dNamedGroups(400000)).content;},
+ /* Casa de ejemplo: reemplaza sólo lo que trajo el ejemplo anterior y conserva lo que la persona agregó. */
+ example:function(doc,keep){
+  if(placing)setPlacement(null);cad3dHistoryStart();
+  const own=new Set(keep||[]),rest=keep?records.filter(r=>!own.has(r.id)):[],ids=[];
+  const list=doc.records.map(function(r){const q=Object.assign({},r,{id:serial++,layerId:currentLayer,openings:(r.openings||[]).map(o=>Object.assign({},o,{id:serial++}))});ids.push(q.id);return q;});
+  records=list.concat(rest);selected=[];selectedOpeningId=null;if(!keep)underlay=null;
+  showArchPalette(false);redraw();renderProps();cad3dHistoryCapture();return ids;},
+ siteOn:function(on){Object.defineProperty(environmentSettings,'site',{value:!!on,configurable:true,enumerable:false});apply3DEnvironment();applyRenderStyle();if(gridHelper&&on)gridHelper.visible=false;},
+ sun:function(lat,lon,ms,turn){const s=cad3dGeo().sun(lat,lon,ms),info=cad3dEN()?'Sun · azimuth '+s.azimuth.toFixed(1)+'° from north · height '+s.elevation.toFixed(1)+'°':'Sol · acimut '+s.azimuth.toFixed(1)+'° desde el norte · altura '+s.elevation.toFixed(1)+'°';
+  if(s.elevation<=0){sunSettings.enabled=false;applySunSettings();text(info+(cad3dEN()?' · it is night there: sun off':' · es de noche en el lugar: sol apagado'));return s;}
+  sunSettings.azimuth=((90-s.azimuth-(turn||0))%360+360)%360;sunSettings.elevation=s.elevation;sunSettings.enabled=true;applySunSettings();if(renderer)renderer.shadowMap.needsUpdate=true;text(info);return s;},
+ to2D:cad3dSectionTo2D,text:text,shadows:function(){if(renderer)renderer.shadowMap.needsUpdate=true;}};
 /* Only install a launcher. Three.js is not requested until the explicit user click. */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch,{once:true});else launch();
 })();

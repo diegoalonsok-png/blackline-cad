@@ -1,0 +1,13 @@
+// Casas para probar: modelos completos, válidos para el importador, y Casa Pilar paramétrica.
+import test from "node:test";import assert from "node:assert/strict";import fs from "node:fs";
+import {patio} from "../casas/patio.mjs";import {pilar,PARAMS,clean,roofs} from "../casas/pilar.mjs";
+const check=d=>{assert.equal(d.format,"BLACKLINE-CAD3D-1");assert.ok(d.records.length>100&&d.records.length<330,"liviana: "+d.records.length);const ids=new Set();
+ for(const r of d.records){assert.ok(!ids.has(r.id));ids.add(r.id);for(const k of ["x","y","z"])assert.ok(Number.isFinite(r[k])&&Math.abs(r[k])<100,r.name+k);if(r.type==="slab"||r.type==="wall")assert.ok(r.w>.02&&r.d>.02&&r.h>=.015,`${r.name} ${r.w} ${r.d} ${r.h}`);
+  for(const o of r.openings||[])if(r.type==="wall")assert.ok(Math.abs(o.offset)+o.w/2<=r.w/2+.02&&o.sill+o.h<=r.h+.01&&o.w>.05&&o.h>.05,`${r.name}: abertura fuera del muro`);
+  if(r.detailSpec){const s=r.detailSpec;assert.ok(s.parts.length>0&&s.parts.length<=100);for(const p of s.parts){assert.ok(p.slice(3,6).every(n=>n>0)&&p[7]<=Math.min(...p.slice(3,6)),r.name);assert.ok(Math.abs(p[0])+p[3]/2<=s.w/2+.001&&Math.abs(p[1])+p[4]/2<=s.d/2+.001&&p[2]>=0&&p[2]+p[5]<=s.h+.001,r.name)}}
+  if(r.meshVertices)assert.ok(r.meshVertices.length%9===0&&r.meshVertices.every(v=>Math.abs(v)<=1))}};
+test("la casa del patio es un modelo válido",()=>check(patio()));
+test("Casa Pilar es válida en sus medidas de plano y en los extremos de cada control",()=>{check(pilar());for(const k of ["min","max"]){const p=Object.fromEntries(PARAMS.filter(q=>q.u).map(q=>[q.k,q[k]]));check(pilar(p));check(pilar({...p,techo:false}))}});
+test("el alero, la altura y los techos responden",()=>{const roof=d=>d.records.filter(r=>r.slabKind==="roof"),a=pilar(),b=pilar({alero:3.5,altura:3.2}),w=d=>roof(d).find(r=>r.name==="Losa de dormitorios");assert.ok(w(b).w>w(a).w&&w(b).d>w(a).d&&w(b).z>w(a).z);assert.equal(roof(pilar({techo:false})).length,0);const r=roofs(clean({}));assert.deepEqual([r[0].x0,r[0].y1,r[1].x1,r[1].y1].map(v=>+v.toFixed(2)),[-1.55,5.49,34.12,6.96])});
+test("los parámetros raros vuelven al plano",()=>{const c=clean({alero:"x",altura:99,muro:"oro"});assert.equal(c.alero,2.05);assert.equal(c.altura,4);assert.equal(c.muro,"wood-walnut")});
+test("la lista, sus imágenes y el portal están enlazados",()=>{const s=fs.readFileSync("cad3d-casas.js","utf8"),h=fs.readFileSync("portal/index.html","utf8");for(const k of [...s.matchAll(/\{k:'(\w+)'/g)].map(m=>m[1]))assert.ok(fs.existsSync(`assets/casas/lista-${k}.webp`),k);for(const m of h.matchAll(/src="(\/assets\/casas\/[^"]+)"/g))assert.ok(fs.existsSync("."+m[1]),m[1]);for(const k of ["patio","pilar"])assert.ok(h.includes("example=casa-"+k))});
