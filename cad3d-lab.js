@@ -8984,7 +8984,7 @@ function cad3dMaterialMarkup(){
  '</div></details>'+
  '<output class="cad3dMaterialStatus" role="status"></output>'+
  '<div class="cad3dMaterialsGrid"></div>'+
- '<div class="cad3dMaterialsControls"><button class="btn" type="button" data-mat-upload>＋ Importar JPG / PNG</button>'+
+ '<div class="cad3dMaterialsControls"><button class="btn" type="button" data-mat-upload>＋ Importar JPG / PNG</button><button class="btn" type="button" data-mat-library>Biblioteca de texturas</button>'+
  '<input data-mat-input type="file" hidden accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">'+
  '<button class="btn" type="button" data-mat-paint>Pintar: OFF</button></div>'+
  '<div class="cad3dMaterialsControls"><label>Ancho (m)<input data-mat-width type="number" min=".05" max="100" step=".1" value="1"></label>'+
@@ -9151,8 +9151,38 @@ function cad3dGetMaterialTexture(id,repeat,properties){
  tex.anisotropy=Math.min(8,renderer?.capabilities?.getMaxAnisotropy?.()||4);
  tex.needsUpdate=true;cad3dTextureCache[key]=tex;return tex;
 }
+/* Relieve propio de una textura de la biblioteca: el mapa de alturas, no los colores. */
+function cad3dReliefTexture(id,repeat){
+ var key='bump/'+id+'/'+(repeat?'tile':'cover'),tex=cad3dTextureCache[key];if(tex)return tex;
+ var c=document.createElement('canvas');c.width=c.height=4;tex=new T.CanvasTexture(c);
+ tex.wrapS=tex.wrapT=repeat?T.RepeatWrapping:T.ClampToEdgeWrapping;tex.anisotropy=Math.min(8,renderer?.capabilities?.getMaxAnisotropy?.()||4);
+ var img=new Image();img.onload=function(){if(cad3dTextureCache[key]!==tex)return;var full=document.createElement('canvas');full.width=img.naturalWidth;full.height=img.naturalHeight;full.getContext('2d').drawImage(img,0,0);tex.dispose();tex.image=full;tex.needsUpdate=true;if(modelRoot)redraw();};
+ img.src=cad3dCustomMaterials[id].relief;return cad3dTextureCache[key]=tex;
+}
+/* Una textura de /textures/ entra como material propio, en su medida real, y queda lista en el pincel. */
+async function cad3dUseLibraryTexture(p,ev){
+ if(!root||root.hidden)throw Error('Abrí la vista 3D para usar texturas');
+ var jpg=function(u){return typeof u==='string'&&u.length<1800000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u);};
+ if(!jpg(p.image)||p.relief&&!jpg(p.relief))throw Error('Textura inválida');
+ var lib=String(p.id),name=String(p.name||'Textura').replace(/[<>]/g,'').slice(0,70),id=Object.keys(cad3dCustomMaterials).find(function(k){return cad3dCustomMaterials[k].lib===lib;});
+ if(!id){
+  if(Object.keys(cad3dCustomMaterials).length>=24)throw Error('Límite de 24 materiales propios por archivo');
+  do{id='user-'+(++cad3dMaterialCounter);}while(cad3dCustomMaterials[id]);
+  var sx=clamp(finite(p.w,1),.05,100),sy=clamp(finite(p.d,1),.05,100);
+  cad3dCustomMaterials[id]={name:name,image:p.image,relief:p.relief||undefined,lib:lib,scaleX:sx,scaleY:sy,tint:'#ffffff',mix:0,bump:Math.round(clamp(finite(p.mm,1),0,8)*10)/10,bumpMode:'auto',roughness:Math.round(clamp(finite(p.rough,.85)*100,5,100))};
+  await new Promise(function(ok,no){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);cad3dTextureCanvases[id]=c;ok();};im.onerror=function(){delete cad3dCustomMaterials[id];no(Error('Textura inválida'));};im.src=p.image;});
+  cad3dHistoryCapture();
+ }
+ if(placing)setPlacement(null);
+ cad3dShowMaterials(true);cad3dLoadMaterialBrush(id);cad3dMaterialCategory='Propios';cad3dMaterialPaint=true;cad3dEndZoom();
+ root.querySelector('.view')?.classList.remove('cad3dPanning');cad3dNavigationTool='select';cad3dSyncCompactBars();cad3dMaterialRender();
+ cad3dMaterialMsg('Pincel listo: clic sobre muro, piso o losa para aplicar '+name);text('Textura '+name+' · clic sobre un muro o losa');
+ if(ev&&Number.isFinite(ev.clientX))cad3dApplyMaterialClick(ev);
+ return id;
+}
 function cad3dGetBumpTexture(id,repeat,mode){
  mode=cad3dBumpMode(mode);if(mode==='smooth'||!T)return null;
+ if(mode==='auto'&&cad3dCustomMaterials[id]?.relief)return cad3dReliefTexture(id,repeat);
  if(mode==='auto'&&!cad3dIsSolidColor(id))return cad3dGetMaterialTexture(id,repeat,null);
  if(mode==='auto')mode='fine';
  var key='bump/'+mode+'/'+(repeat?'tile':'cover');
@@ -9363,6 +9393,7 @@ function cad3dLoadMaterialBrush(id){
    cad3dMaterialBrush.mix=clamp(finite(saved.mix,0),0,100);
    cad3dMaterialBrush.bump=clamp(finite(saved.bump,1),0,8);cad3dMaterialBrush.bumpMode=cad3dBumpMode(saved.bumpMode);
    cad3dMaterialBrush.roughness=clamp(finite(saved.roughness,85),5,100);
+   if(saved.scaleX){cad3dMaterialBrush.scaleX=saved.scaleX;cad3dMaterialBrush.scaleY=saved.scaleY||saved.scaleX;cad3dMaterialBrush.rotation=0;cad3dMaterialBrush.repeat=true;}
   }
 
 }
@@ -9383,6 +9414,7 @@ function cad3dMaterialSetup(){
  dockButton?.addEventListener('click',function(e){e.stopPropagation();cad3dMaterialsSetDocked(!p.classList.contains('cad3dMaterialsDocked'));});
  // The seventh cube and MATERIALS command use cad3dShowMaterials; delegated click handler above.
  p.querySelector('[data-mat-close]').addEventListener('click',function(){cad3dShowMaterials(false);});
+ p.querySelector('[data-mat-library]').addEventListener('click',function(){var s=window.screen;window.open('/textures/','blackline-textures','popup=yes,width='+Math.min(1100,s.availWidth)+',height='+Math.min(860,s.availHeight));cad3dMaterialMsg('Elegí una textura y tocá «Usar en el CAD 3D», o arrastrala al muro.');});
  p.querySelector('[data-mat-upload]').addEventListener('click',function(){p.querySelector('[data-mat-input]').click();});
  p.querySelector('[data-mat-input]').addEventListener('change',async function(){
   var file=this.files?.[0];this.value='';if(!file)return;
@@ -10130,7 +10162,7 @@ function cad3dHistoryJSON(){
  Object.keys(cad3dCustomMaterials).forEach(function(id){
   var m=cad3dCustomMaterials[id];if(!m)return;
   materials[id]={name:m.name||'',image:m.image||'',tint:m.tint||'#ffffff',
-   mix:finite(m.mix,0),bump:finite(m.bump,1),roughness:finite(m.roughness,85)};
+   mix:finite(m.mix,0),bump:finite(m.bump,1),roughness:finite(m.roughness,85),bumpMode:cad3dBumpMode(m.bumpMode),...(m.lib?{lib:m.lib,relief:m.relief,scaleX:m.scaleX,scaleY:m.scaleY}:{})};
  });
  return JSON.stringify({records:records,layers:layers,currentLayer:currentLayer,
   serial:serial,underlay:underlay,materials:materials,lights:cad3dLights,bimGrid:cad3dBimGrid,bimLinks:cad3dBimLinks},function(k,v){return k==='meshVertices'&&Array.isArray(v)?cad3dHistoryMeshRef(v):v;});
@@ -15796,7 +15828,8 @@ async function readJSON(e){
      name:String(m.name||'Textura JPG').slice(0,70),image:m.image,
      tint:/^#[0-9a-f]{6}$/i.test(m.tint||'')?m.tint:'#ffffff',
      mix:clamp(finite(m.mix,0),0,100),bump:clamp(finite(m.bump,1),0,8),
-     roughness:clamp(finite(m.roughness,85),5,100),bumpMode:cad3dBumpMode(m.bumpMode)
+     roughness:clamp(finite(m.roughness,85),5,100),bumpMode:cad3dBumpMode(m.bumpMode),
+     ...(/^tx-[a-z0-9-]{1,80}$/.test(m.lib||'')?{lib:m.lib,scaleX:clamp(finite(m.scaleX,1),.05,100),scaleY:clamp(finite(m.scaleY,1),.05,100),...(typeof m.relief==='string'&&m.relief.length<1800000&&m.relief.startsWith('data:image/jpeg;base64,')?{relief:m.relief}:{})}:{})
     };
     cad3dMaterialCounter=Math.max(cad3dMaterialCounter,Number(id.slice(5))||0);
    });
@@ -16040,6 +16073,7 @@ document.addEventListener('input',function(ev){if(ev.target?.id==='cad3dCommand'
 /* Blackline Blocks → 3D: a model dragged or sent from /blocks/ is imported as editable objects,
    with its footprint centred on the dropped ground point (or on the view target). One undo step. */
 async function cad3dInsertLibraryBlock(payload,ev){
+ if(payload?.fmt==='texture')return cad3dUseLibraryTexture(payload,ev);
  if(!root||root.hidden)throw Error('Abrí la vista 3D para insertar modelos 3D');
  var safe=function(u){return typeof u==='string'&&/^\/[A-Za-z0-9._~\/-]+$/.test(u)&&!u.includes('..')&&!u.startsWith('//');};
  var name=String(payload&&payload.name||'Bloque').replace(/[\\\/:*?"<>|]+/g,' ').slice(0,80)||'Bloque',file;
