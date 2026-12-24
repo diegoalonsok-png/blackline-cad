@@ -62,11 +62,13 @@ function analyze(raw){
  const person=/\b(?:quien(?:es)?|who|qui|arquitect[oa] de|autor de|designed by whom)\b/.test(text);
  const date=/\b(?:cuando|en que (?:ano|fecha|siglo)|when|what year|quand|quelle annee)\b/.test(text);
  const place=/\b(?:donde|ubicacion|where|location|ou se)\b/.test(text);
+ const age=/\b(?:(?:que|cual) (?:era su |es su |fue su )?edad|cuantos anos (?:tenia|tiene|vivio)|how old|(?:what|at what) age)\b/.test(text);
  const compare=/\b(?:compar(?:a|ar|e|ison|acion)|diferencia[s]?|diferencian|distingue|differences?|differ|versus|vs)\b/.test(text);
  if(compare)intents.push("compare");
  if(person)intents.push("person");
  if(date)intents.push("date");
  if(place)intents.push("place");
+ if(age)intents.push("age");
  if(!intents.length&&/\b(?:capital(?:e)? (?:de|del|of|du|des|city of))\b/.test(text))intents.push("capital");
  if(!intents.length&&/\b(?:que (?:es|son|significa)|what (?:is|are)|definition|definicion)\b/.test(text))intents.push("definition");
  if(/\b(?:para que (?:sirve|se usa)|used for|purpose of|what does it do)\b/.test(text))intents.push("use");
@@ -81,6 +83,7 @@ function analyze(raw){
    if((person||date||place)&&roles.test(k))return false;
    if((place||date)&&location.test(k))return false;
    if((date||place)&&/^(?:nacio|murio|born|died|nacimiento|muerte)$/.test(k))return false;
+   if(age&&/^(?:he|she|they|el|ella|edad|anos?|tenia|tiene|vivio|murio|muerio|mureo|fallecio|died|dead|age|old|years?|death|muerte|morir)$/.test(k))return false;
    if(date&&/^(?:ano|fecha|siglo|year|date|annee)$/.test(k))return false;
    if(intents.includes("quantity")&&/^(?:tiene|tienen|posee|poseen|have|has|total)$/.test(k))return false;
    if(intents.includes("use")&&/^(?:sirve|usa|used|purpose)$/.test(k))return false;
@@ -94,9 +97,10 @@ function analyze(raw){
  const images=media&&!intents.length&&parts.some(t=>!isMedia(norm(t))&&!filler.has(norm(t)));
  return {clean,subject,keys,intents,compare,images,concept,constraints,
    credit:person&&parts.some(t=>roles.test(norm(t))),
-   question:intents.length>0||/[?¿]/.test(q)};
+   question:intents.length>0||/[?¿]/.test(q)||parts.length>2&&/^(?:(?:a|en|de|con|por|para|desde|hasta|at|in|on|from|for) )?(?:que|cual(?:es)?|cuant[oa]s?|quien(?:es)?|what|which|whose|whom|did|does|did) /.test(text)};
 }
 const signals={
+ age:/\b(?:aged \d|(?:a los|con|tenia|tuvo) (?:unos |entre |casi )?\d+ (?:y \d+ )?anos|\d+ anos de edad|edad de \d|\d+ years old|age of \d)/,
  quantity:/\b\d+(?:[.,]\d+)?\s*(?:%|metros?|kilometros?|km|m2|m3|mil|millones?|million|billion|personas|habitantes|people|years?|anos?|metros|meters?|floors?|pisos?|plantas?|habitaciones?|rooms?|bedrooms?|dormitorios?|banos?|bathrooms?)\b/,
  capital:/\b(?:es (?:la )?capital|capital de|is (?:the )?capital|capital (?:city )?of|est la capitale|capitale de)\b/,
  person:/\b(?:obra de|(?:proyectad|disenad|cread|escrit|construid|fundad|inventad|descubiert|compuest|pintad)[ao]s? (?:en [0-9]+ )?por|escribio|invento|pinto|compuso|descubrio|wrote|(?:designed|written|built|created|composed|invented|painted|discovered|founded) by|concue? par)\b/,

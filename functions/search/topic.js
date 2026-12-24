@@ -1,5 +1,6 @@
 // Tema principal y fotos de una búsqueda. Lo pide Blackline: la enciclopedia no ve la dirección de quien busca. No se guarda nada.
 import {topic,pictures} from "../../lib/topic.mjs";
+import {sheet} from "../../lib/egypt.mjs";
 const reply=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store, private","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"}});
 const text=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"";
 export async function onRequestPost({request}){
@@ -10,6 +11,7 @@ export async function onRequestPost({request}){
  const lang=b?.lang==="es"?"es":"en",signal=AbortSignal.timeout(b?.want==="pictures"?5000:3000);
  try{
   if(b?.want==="pictures")return reply({pages:await pictures({title:text(b.title,200),lang,terms:(Array.isArray(b.terms)?b.terms:[]).map(t=>text(t,180)).filter(Boolean)},{signal})});
+  if(b?.want==="egypt"){const en=text(b.en,200),es=text(b.es,200);return en||es?reply({sheet:await sheet({en,es,lang},{signal})}):reply({error:"query"},400)}
   const q=text(b?.q,300);return q?reply(await topic(q,lang,{signal})):reply({error:"query"},400);
  }catch(e){return reply({error:"source",detail:String(e?.message||e).slice(0,60)},502)}
 }
