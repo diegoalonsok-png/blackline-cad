@@ -11,9 +11,27 @@ async function thumbnail(id){
   return new Response(body,{headers:{"Content-Type":type,"Cache-Control":"public,max-age=86400,stale-while-revalidate=604800","X-Content-Type-Options":"nosniff"}});
  }catch(e){return new Response("Image unavailable",{status:404,headers:{"Cache-Control":"public,max-age=300"}})}
 }
+const agent="BlacklineBlocks/1.0 (+https://blackline-cad.org/blocks/)";
+/* A model at 1K: its glTF, or one of the files that glTF lists. The address always comes from the Poly Haven index, never from the request. */
+async function model(id,file){
+ const fail=(t,s)=>new Response(t,{status:s,headers:{"Cache-Control":"public,max-age=60","X-Content-Type-Options":"nosniff"}});
+ if(!/^[a-z0-9_-]{1,100}$/i.test(id)||(file!==null&&(!/^[A-Za-z0-9 ._\/-]{1,160}$/.test(file)||file.includes(".."))))return fail("Invalid model",400);
+ try{
+  const res=await fetch("https://api.polyhaven.com/files/"+encodeURIComponent(id),{headers:{"User-Agent":agent,"Accept":"application/json"},cf:{cacheEverything:true,cacheTtl:86400}});
+  if(!res.ok)return fail("Model unavailable",res.status===404?404:502);
+  const g=(await res.json())?.gltf?.["1k"]?.gltf,pick=file===null?g:g?.include&&Object.hasOwn(g.include,file)?g.include[file]:null;
+  if(!pick)return fail("File not found",404);const url=new URL(pick.url);
+  if(url.protocol!=="https:"||url.hostname!=="dl.polyhaven.org")return fail("Unexpected source",502);
+  if(!(pick.size<=40000000))return fail("Model too large",413);
+  const out=await fetch(url,{redirect:"error",headers:{"User-Agent":agent},cf:{cacheEverything:true,cacheTtl:604800}});if(!out.ok)return fail("Model unavailable",502);
+  const type=file===null?"application/json; charset=utf-8":/\.jpe?g$/i.test(file)?"image/jpeg":/\.png$/i.test(file)?"image/png":"application/octet-stream";
+  return new Response(out.body,{headers:{"Content-Type":type,"Cache-Control":"public,max-age=604800","X-Content-Type-Options":"nosniff"}});
+ }catch(e){return fail("Model unavailable",502)}
+}
 export async function onRequestGet(context){
- const thumb=new URL(context.request.url).searchParams.get("thumb");
+ const params=new URL(context.request.url).searchParams,thumb=params.get("thumb");
  if(thumb!==null)return thumbnail(thumb);
+ if(params.has("model"))return model(params.get("model"),params.get("file"));
  const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"public, max-age=3600, stale-while-revalidate=86400","X-Content-Type-Options":"nosniff"};
  try{
   const res=await fetch(upstream,{headers:{"User-Agent":"BlacklineBlocks/1.0 (+https://blackline-cad.org/blocks/)","Accept":"application/json"},cf:{cacheEverything:true,cacheTtl:3600}});
