@@ -90,5 +90,5 @@ test("axo openings: a style changes one opening or all of them, and keeps its si
 });
 test("axo guide: the layer names it recommends are the ones the program reads",async()=>{
  const {readFileSync}=await import("node:fs"),{planOf,raiseOf}=await import("../axo/plan.mjs"),box=l=>[[0,0,8,6],[.2,.2,7.8,5.8]].flatMap(([a,b,c,d])=>[[a,b,c,b],[c,b,c,d],[c,d,a,d],[a,d,a,b]]).map(q=>({type:"line",a:{x:q[0],y:q[1]},b:{x:q[2],y:q[3]},layer:l})),walls=l=>raiseOf(planOf({entities:box(l),layers:[{name:l}],units:6})).walls.length;
- for(const f of ["guide.html","guia.html"]){const rows=[...readFileSync(new URL("../axo/"+f,import.meta.url),"utf8").split('id="prepare"')[1].split("</table>")[0].matchAll(/<tr><td>[^<]*<\/td><td>([^<]*)/g)].map(m=>m[1].split(", "));assert.equal(rows.length,6);for(const l of rows[0])assert.equal(walls(l),4,l);for(const l of rows[5])assert.equal(walls(l),0,l)}
+ for(const f of ["guide.html","guia.html"]){const rows=[...readFileSync(new URL("../axo/"+f,import.meta.url),"utf8").split('id="prepare"')[1].split("</table>")[0].matchAll(/<tr><td>[^<]*<\/td><td>([^<]*)/g)].map(m=>m[1].split(", "));assert.equal(rows.length,6);for(const l of rows[0])assert.equal(walls(l),4,l);for(const l of rows[5])assert.throws(()=>walls(l),/bad/,l)}
 });
