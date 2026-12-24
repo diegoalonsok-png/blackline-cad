@@ -3137,12 +3137,13 @@ function cad3dBimClassFromName(name){
  return null;
 }
 /* Several named objects from one file → one editable record each, at its real position, with its colour and BIM class. */
-function cad3dImportObjects(objects,fileName){
+function cad3dImportObjects(objects,fileName,natives){
  objects=objects.filter(o=>o.faces.length);
  const total=objects.reduce((t,o)=>t+o.faces.reduce((u,f)=>u+Math.max(0,f.length-2),0),0);
- if(!objects.length||total>120000)throw Error('No hay triángulos válidos o el modelo supera 120.000 caras');
+ natives=natives||[];if(!objects.length&&!natives.length||total>120000)throw Error('No hay triángulos válidos o el modelo supera 120.000 caras');
  if(objects.length>600)throw Error('El archivo tiene más de 600 objetos: agrupalos antes de importar');
  const added=[];cad3dHistoryStart();
+ for(const n of natives){const rec=newRecord(n.type);Object.assign(rec,n,{openings:n.openings.map(o=>({...o,id:serial++}))});records.push(rec);added.push(rec.id);}
  for(const o of objects){
   const tris=[];for(const f of o.faces){if(f.length<3||f.some(i=>!Number.isInteger(i)||i<0||i>=o.vertices.length))continue;for(let j=1;j<f.length-1;j++)tris.push(f[0],f[j],f[j+1]);}
   if(!tris.length)continue;
@@ -3215,7 +3216,7 @@ async function cad3dImportIFCWeb(buffer,fileName,category){
    for(let i=0;i<m.geometries.size();i++){
     const pg=m.geometries.get(i),g=api.GetGeometry(id,pg.geometryExpressID),v=api.GetVertexArray(g.GetVertexData(),g.GetVertexDataSize()),ix=api.GetIndexArray(g.GetIndexData(),g.GetIndexDataSize()),T=pg.flatTransformation;
     const col=pg.color,key=[col.x,col.y,col.z,col.w].map(c=>Math.round(c*255)).join(',');
-    let o=byColor.get(key);if(!o){o={name:label,vertices:[],faces:[],color:(Math.round(col.x*255)<<16)|(Math.round(col.y*255)<<8)|Math.round(col.z*255),props:{...labels.get(m.expressID),ifcClass:CAD3D_IFC_CLASS[type]||null,ifcGuid:guid,ifcSourceClass:type}};byColor.set(key,o);}
+    let o=byColor.get(key);if(!o){o={elementId:m.expressID,name:label,vertices:[],faces:[],color:(Math.round(col.x*255)<<16)|(Math.round(col.y*255)<<8)|Math.round(col.z*255),props:{...labels.get(m.expressID),ifcClass:CAD3D_IFC_CLASS[type]||null,ifcGuid:guid,ifcSourceClass:type}};byColor.set(key,o);}
     const base=o.vertices.length;
     for(let j=0;j<v.length;j+=6){const x=v[j],y=v[j+1],z=v[j+2],X=T[0]*x+T[4]*y+T[8]*z+T[12],Y=T[1]*x+T[5]*y+T[9]*z+T[13],Z=T[2]*x+T[6]*y+T[10]*z+T[14];o.vertices.push([X,-Z,Y]);}
     for(let j=0;j+2<ix.length;j+=3){o.faces.push([base+ix[j],base+ix[j+1],base+ix[j+2]]);if(++tris>120000)throw Error('El IFC supera 120.000 triángulos: aislá un sector o nivel antes de importar');}
@@ -3227,9 +3228,16 @@ async function cad3dImportIFCWeb(buffer,fileName,category){
   if(!objects.length)throw Error(category?'IFC · 0 × '+category:'El IFC no tiene geometría visible');
   // Each element keeps its GlobalId only once (first colour part) so re-export does not duplicate identifiers.
   const seen=new Set(records.map(r=>r.ifcGuid).filter(Boolean));for(const o of objects){if(o.props.ifcGuid&&seen.has(o.props.ifcGuid))delete o.props.ifcGuid;else if(o.props.ifcGuid)seen.add(o.props.ifcGuid);}
-  cad3dImportObjects(objects,fileName);
+  // Survey coordinates hundreds of km away lose precision on screen: the model is moved by whole metres and the shift is reported.
+  let far=null;{const lo=[Infinity,Infinity],hi=[-Infinity,-Infinity];for(const o of objects)for(const v of o.vertices)for(let k=0;k<2;k++){lo[k]=Math.min(lo[k],v[k]);hi[k]=Math.max(hi[k],v[k]);}const c=lo.map((v,k)=>Math.round((v+hi[k])/2));if(Math.hypot(c[0],c[1])>2000){far=c;for(const o of objects)o.vertices=o.vertices.map(v=>[v[0]-c[0],v[1]-c[1],v[2]]);}}
+  // Straight walls and flat slabs come back as native elements with their openings; every other shape stays as a classed mesh.
+  let kept=objects,natives=[];
+  if(!category)try{const M=await import('/axo/bim.mjs'),by=new Map();for(const o of objects){if(!by.has(o.elementId))by.set(o.elementId,{id:o.elementId,cls:o.props.ifcClass,name:o.name,guid:o.props.ifcGuid,material:o.props.ifcMaterial,storey:o.props.ifcStorey,meshes:[]});const e=by.get(o.elementId);e.guid=e.guid||o.props.ifcGuid;e.meshes.push({tris:o.faces.map(f=>f.map(i=>o.vertices[i]))});}
+   const R=M.toRecords([...by.values()]);natives=R.records;kept=objects.filter(o=>!R.used.has(o.elementId));}catch(e){console.warn('IFC native',e);natives=[];kept=objects;}
+  cad3dImportObjects(kept,fileName,natives);fit3DModel();
+  const nOpen=natives.reduce((t,r)=>t+r.openings.length,0),nWall=natives.filter(r=>r.type==='wall').length,en=cad3dEN();
   const counts={};objects.forEach(o=>{const k=o.props.ifcSourceClass.replace(/^IFC/,'');counts[k]=(counts[k]||0)+1;});
-  text(fileName+' ('+schema+') importado · '+Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(e=>e[1]+' '+e[0]).join(' · ')+' · '+tris+' triángulos');
+  text(fileName+' ('+schema+') importado · '+Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(e=>e[1]+' '+e[0]).join(' · ')+(natives.length?(en?' · editable as native: ':' · editables como nativos: ')+nWall+(en?' walls, ':' muros, ')+nOpen+(en?' openings, ':' vanos, ')+(natives.length-nWall)+(en?' slabs':' losas'):'')+(far?(en?' · moved to the origin from X ':' · traído al origen desde X ')+far[0]+' Y '+far[1]+' m':'')+' · '+tris+' triángulos');
  }finally{api.CloseModel(id);}
 }
 /* Static 3D Studio binary meshes; local import, no external dependencies. */
