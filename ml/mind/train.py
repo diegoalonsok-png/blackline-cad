@@ -1,0 +1,50 @@
+"""Entrena el cuerpo calloso (PyTorch) y deja sus pesos para la versión en Rust.
+
+    ml/mind/build.sh && python3 ml/mind/train.py --out mind [--seed 7]
+
+Lee cada frase con la misma biblioteca de Rust que usa el navegador. La prueba son 98 frases escritas aparte, más una quinta parte de las del modelo abierto.
+"""
+import argparse,ctypes,json,random,re,struct,unicodedata
+from pathlib import Path
+import torch
+from torch import nn
+from phrases import KINDS,TRAIN,TEST,T_ES,T_EN,O_ES,O_EN,C
+
+D=4096;lib=ctypes.CDLL('/tmp/libcallosum.so');lib.input.restype=ctypes.POINTER(ctypes.c_ubyte);lib.features.restype=ctypes.POINTER(ctypes.c_float);lib.embed.argtypes=[ctypes.c_size_t]
+# Igual que plain() en mind/callosum.mjs.
+def plain(s):return re.sub('[¡¿«»“”‘’–—…·]',' ',''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c)))
+def vec(s):
+    b=plain(s).encode()[:1200];ctypes.memmove(lib.input(),b,len(b));lib.embed(len(b));return torch.tensor(lib.features()[:D])
+def fill(f,es,r):
+    out=f
+    while '{t}' in out:out=out.replace('{t}',r.choice(T_ES if es else T_EN),1)
+    while '{n}' in out:out=out.replace('{n}',str(r.choice([2,3,4,5,8,12,20,36,75,90,120,250])),1)
+    return out.replace('{o}',r.choice(O_ES if es else O_EN)).replace('{c}',r.choice(C))
+# Maneras de pedir que no cambian qué se pide.
+PRE=['','','','','che, ','por favor ','podes ayudarme? ','necesito ayuda: ','please ','can you help? ','hey, ','bueno ']
+def main():
+    a=argparse.ArgumentParser();a.add_argument('--out',type=Path,default=Path('mind'));a.add_argument('--seed',type=int,default=7);a.add_argument('--epochs',type=int,default=60);o=a.parse_args()
+    r=random.Random(o.seed);torch.manual_seed(o.seed);torch.set_num_threads(2);rows=[]
+    for k,name in enumerate(KINDS):
+        F=TRAIN[name];half=len(F)//2
+        for i,f in enumerate(F):
+            for _ in range(10 if '{' in f else 5):rows.append(((r.choice(PRE) if name!='talk' else '')+fill(f,i<half,r),k))
+    # Frases variadas escritas por un modelo abierto (Gemma 4) para enseñarle a éste: 4/5 entrenan, 1/5 prueba.
+    more=json.loads(Path(__file__).with_name('open-phrases.json').read_text());T2=[]
+    for k,name in enumerate(KINDS):
+        for i,q in enumerate(more[name]):
+            if i%5==0:T2.append((q,k))
+            else:rows+=[(q,k)]*3
+    X=torch.stack([vec(q) for q,_ in rows]);Y=torch.tensor([k for _,k in rows]);T=[(q,k) for k,n in enumerate(KINDS) for q in TEST[n]];V=torch.stack([vec(q) for q,_ in T]);Z=torch.tensor([k for _,k in T])
+    m=nn.Linear(D,len(KINDS));op=torch.optim.AdamW(m.parameters(),lr=.03,weight_decay=.03);w=1/torch.bincount(Y).float();w=w/w.mean()
+    for _ in range(o.epochs):
+        for b in torch.randperm(len(Y)).split(128):
+            x=nn.functional.dropout(X[b],.25);op.zero_grad();nn.functional.cross_entropy(m(x),Y[b],weight=w,label_smoothing=.05).backward();op.step()
+    V2=torch.stack([vec(q) for q,_ in T2]);Z2=torch.tensor([k for _,k in T2]);W=m.weight.detach();s=float(W.abs().max()/127);q=(W/s).round().clamp(-127,127);z=V@(q*s).T+m.bias.detach();P=z.softmax(1);g=z.argmax(1)
+    R={'kinds':KINDS,'seed':o.seed,'trained_on':len(rows),'patterns':sum(map(len,TRAIN.values())),'test_phrases':len(T),'test_accuracy':round(float((g==Z).float().mean()),4),
+       'by_kind':{n:round(float((g[Z==k]==k).float().mean()),3) for k,n in enumerate(KINDS)},'sure':round(float((P.max(1).values>.6).float().mean()),3),'accuracy_when_sure':round(float((g==Z)[P.max(1).values>.6].float().mean()),4),
+       'open_test_phrases':len(T2),'open_test_accuracy':round(float(((V2@(q*s).T+m.bias.detach()).argmax(1)==Z2).float().mean()),4),
+       'errors':[[t,KINDS[k],KINDS[int(j)]] for (t,k),j in zip(T,g) if k!=int(j)]}
+    o.out.mkdir(parents=True,exist_ok=True);(o.out/'callosum.bin').write_bytes(struct.pack('<f',s)+struct.pack(f'<{len(KINDS)}f',*m.bias.tolist())+q.to(torch.int8).numpy().tobytes())
+    (Path(__file__).with_name('report.json') if o.out==Path('mind') else o.out/'report.json').write_text(json.dumps(R,indent=1,ensure_ascii=False)+'\n');print(json.dumps(R,ensure_ascii=False,indent=1))
+if __name__=='__main__':main()

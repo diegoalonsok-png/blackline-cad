@@ -1,4 +1,4 @@
-name: Hourly training · ArqAssist and foreman
+name: Hourly training · ArqAssist, foreman and Mind
 on:
   schedule:
     - cron: '17 * * * *'
@@ -11,6 +11,7 @@ on:
       - 'ml/arqassist/train_house_quality.py'
       - 'ml/foreman/**'
       - 'axo/eye.mjs'
+      - 'ml/mind/**'
       - '.github/workflows/arqassist-daily-learning.yml'
 permissions:
   contents: read
@@ -78,6 +79,13 @@ jobs:
           python ml/foreman/train.py /tmp/foreman.json --out candidate --seed $(( $(date +%s) / 3600 )) --champion champion/report.json
           if [ "$(node -p "require('./candidate/report.json').better")" = true ]; then cp candidate/* champion/; echo "The candidate is better." >> "$GITHUB_STEP_SUMMARY"; else echo "The previous network stays." >> "$GITHUB_STEP_SUMMARY"; fi
           { echo '```json'; cat champion/report.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      # Se elige con las frases del modelo abierto; las 98 escritas aparte sólo informan.
+      - name: Train this hour's router for Mind
+        run: |
+          rustc --edition 2021 --crate-type cdylib --crate-name callosum -O -o /tmp/libcallosum.so ml/mind/callosum/src/lib.rs
+          mkdir -p champion/mind; [ -f champion/mind/report.json ] || cp ml/mind/report.json mind/callosum.bin champion/mind/
+          python ml/mind/train.py --out candidate-mind --seed $(( $(date +%s) / 3600 ))
+          if node -e "const a=require('./candidate-mind/report.json'),b=require('./champion/mind/report.json');process.exit(a.open_test_accuracy>b.open_test_accuracy?0:1)"; then cp candidate-mind/* champion/mind/; echo "Mind: the candidate is better." >> "$GITHUB_STEP_SUMMARY"; else echo "Mind: the previous router stays." >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Remember it for the next hour
         if: github.event_name != 'pull_request'
         uses: actions/cache/save@v4
