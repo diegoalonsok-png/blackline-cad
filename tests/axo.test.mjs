@@ -122,3 +122,13 @@ test("rooms: enclosed spaces get their useful area and a name from what is insid
  assert.ok(Math.abs(b.area-4.8*4.8)<.7,b.area);assert.ok(Math.abs(t.area-2.8*4.8)<.6,t.area);assert.equal(R.at(2,2),b);assert.equal(R.at(20,2),null);assert.ok(Math.abs(R.covered-8.2*5.2)<1.2,R.covered);
  assert.deepEqual(axesOf([W(4,0,0,8),W(0,2,90,4),W(8,2,90,4)]),{x:[0,8],y:[0]});
 });
+
+test("house data: areas, openings and rooms measured on the pieces; blocks read as one named object",async()=>{
+ const {build}=await import("../axo/model.mjs"),{readHouse,toCSV}=await import("../axo/ficha.mjs"),W=(x,y,r,w)=>({o:"wall",x,y,r,p:{w,t:.2,h:2.7}});
+ const m=build({type:"blank",ground:"none",extra:[W(4,0,0,8.2),W(4,5,0,8.2),W(0,2.5,90,5.2),W(8,2.5,90,5.2),W(5,2.5,90,5),{o:"door",x:2,y:0,r:0,p:{w:.9,h:2.1}},{o:"window",x:2.5,y:5,r:0,p:{w:1.5,h:1.2,sill:.9}},{o:"bed",x:2,y:2,r:0,p:{}},{o:"wc",x:6.5,y:2,r:0,p:{}}]}),D=readHouse(m,m.spec);
+ assert.equal(D.levels.length,1);assert.equal(D.bedrooms,1);assert.equal(D.bathrooms,1);assert.equal(D.doors,1);assert.equal(D.windows,1);assert.ok(Math.abs(D.glass-1.8)<.01);assert.ok(Math.abs(D.covered-8.2*5.2)<1.2);
+ const b=D.levels[0].rooms.find(r=>r.name.en==="Bedroom");assert.ok(Math.abs(b.glass-1.8)<.01);assert.equal(b.doors,1);assert.match(toCSV(D,(a,b)=>a,v=>v.toFixed(2)),/"Bedroom";"2\d\.\d\d"/);
+ assert.equal(readHouse(build({type:"blank",extra:[W(0,0,0,4)]}),{extra:[]}),null);
+ const {planOf,asBlock,looseThings}=await import("../axo/plan.mjs"),R=(a,b,c,d)=>[[a,b,c,b],[c,b,c,d],[c,d,a,d],[a,d,a,b]].map(q=>({type:"line",a:{x:q[0],y:q[1]},b:{x:q[2],y:q[3]},layer:"0"}));
+ const T=looseThings(planOf(asBlock({entities:[...R(0,0,1.6,2),...R(.2,1.4,.7,1.9)],unitCode:6},"Cama 160")));assert.equal(T.length,1);assert.equal(T[0].o,"bed");
+});

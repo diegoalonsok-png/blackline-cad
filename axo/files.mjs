@@ -29,3 +29,6 @@ export function readModel(name,buf){
   else if(Array.isArray(r.meshVertices)){const m=r.meshVertices,T=[];for(let i=0;i+8<m.length;i+=9)T.push([[m[i],m[i+1],m[i+2]],[m[i+3],m[i+4],m[i+5]],[m[i+6],m[i+7],m[i+8]]]);const g=piece(T,{unit:false,c:0});if(g){g.x+=r.x||0;g.y+=r.y||0;g.z+=r.z||0;g.r=r.rot||0;extra.push(g)}continue}
   const c=e&&cleanPiece(e);if(c)extra.push(c);else skipped++}
  if(!extra.length)throw Error('bad');return {extra,skipped}}
+
+/** Triángulos agrupados por tinta → un solo objeto apoyado en su centro. */
+export function meshes(by){const all=[...by.values()].flat();if(!all.length)return null;if(all.length>24000)throw Error('many');const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];for(const q of all)for(const v of q)for(let i=0;i<3;i++){if(!Number.isFinite(v[i]))throw Error('bad');lo[i]=Math.min(lo[i],v[i]);hi[i]=Math.max(hi[i],v[i])}const o=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]],r=v=>+v.toFixed(4);return cleanPiece({o:'group',x:0,y:0,z:0,parts:[...by].map(([c,l])=>({t:'mesh',f:0,k:'furniture',c,polys:l.map(q=>q.map(v=>v.map((u,i)=>r(u-o[i]))))}))})}
