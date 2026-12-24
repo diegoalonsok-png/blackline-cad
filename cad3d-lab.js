@@ -12005,7 +12005,7 @@ function applyRenderStyle(){
  if(!T)return;
  var sketch=CAD3D_SKETCH_PRESETS[renderStyle]||null;
  var wire=isCad3DWireframe(renderStyle);
- if(gridHelper){gridHelper.visible=!environmentSettings.site&&cad3dShowsGrid();
+ if(gridHelper){gridHelper.visible=cad3dShowsGrid();
   // Keep the drafting grid available, but subordinate it to the live architectural model.
   if(gridHelper.material)(Array.isArray(gridHelper.material)?gridHelper.material:[gridHelper.material]).forEach(function(mat){mat.transparent=true;mat.opacity=renderStyle==='shaded-edges'?.28:.65;mat.depthWrite=false;mat.toneMapped=false;});
  }
@@ -15995,7 +15995,7 @@ window.BlacklineCAD3DCore={hooks:cad3dViewHooks,orbit:orbit,get section(){return
   const list=doc.records.map(function(r){const q=Object.assign({},r,{id:serial++,layerId:currentLayer,openings:(r.openings||[]).map(o=>Object.assign({},o,{id:serial++}))});ids.push(q.id);return q;});
   records=list.concat(rest);selected=[];selectedOpeningId=null;if(!keep)underlay=null;
   showArchPalette(false);redraw();renderProps();cad3dHistoryCapture();return ids;},
- siteOn:function(on){environmentSettings.site=!!on;apply3DEnvironment();applyRenderStyle();},
+ siteOn:function(on){Object.defineProperty(environmentSettings,'site',{value:!!on,configurable:true,enumerable:false});apply3DEnvironment();applyRenderStyle();if(gridHelper&&on)gridHelper.visible=false;},
  sun:function(lat,lon,ms,turn){const s=cad3dGeo().sun(lat,lon,ms),info=cad3dEN()?'Sun · azimuth '+s.azimuth.toFixed(1)+'° from north · height '+s.elevation.toFixed(1)+'°':'Sol · acimut '+s.azimuth.toFixed(1)+'° desde el norte · altura '+s.elevation.toFixed(1)+'°';
   if(s.elevation<=0){sunSettings.enabled=false;applySunSettings();text(info+(cad3dEN()?' · it is night there: sun off':' · es de noche en el lugar: sol apagado'));return s;}
   sunSettings.azimuth=((90-s.azimuth-(turn||0))%360+360)%360;sunSettings.elevation=s.elevation;sunSettings.enabled=true;applySunSettings();if(renderer)renderer.shadowMap.needsUpdate=true;text(info);return s;},

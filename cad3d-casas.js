@@ -4,7 +4,8 @@
 const EN=()=>{try{return global.BlacklineUILanguage?.getLanguage?.()!=='es'}catch(e){return true}},L=(es,en)=>EN()?en:es,VER='?v=1';
 const LIST=[
  {k:'patio',file:'patio.mjs',es:'Casa del patio',en:'Courtyard house',des:'Dos plantas, caja en voladizo, terraza y pileta',den:'Two storeys, cantilevered volume, terrace and pool',view:[-2.05,.24,33,0,-2,2.6]},
- {k:'pilar',file:'pilar.mjs',es:'Casa Pilar',en:'Pilar house',des:'Pabellón de una planta, paramétrico, levantado de su plano DWG',den:'Single-storey pavilion, parametric, raised from its DWG plan',view:[1.05,.28,46,17,2,1]}];
+ {k:'pilar',file:'pilar.mjs',es:'Casa Pilar',en:'Pilar house',des:'Pabellón de una planta, paramétrico, levantado de su plano DWG',den:'Single-storey pavilion, parametric, raised from its DWG plan',view:[1.05,.28,46,17,2,1]},
+ {k:'pabellon',json:'/assets/pabellon.3djson?v=20261217',es:'Pabellón',en:'Pavilion',des:'Una sala, parasoles y espejo de agua, para empezar de a poco',den:'One room, fins and a water mirror, to start small',view:[-1.15,.2,19,0,-.5,1.6]}];
 let C=null,box=null,cur=null,mod=null,params={},ids=[],timer=0,ask=null,busy=false;
 const css=`#cad3dLab .v3dHomes{position:absolute;right:12px;top:76px;z-index:7;width:300px;max-width:calc(100% - 24px);max-height:calc(100% - 90px);overflow:auto;box-sizing:border-box;padding:14px;border-radius:14px;background:#0f161cf5;border:1px solid #45596880;box-shadow:0 12px 40px #0007;color:#dde6eb;font:400 12px/1.45 Inter,Arial,sans-serif;scrollbar-width:thin}
 #cad3dLab .v3dHomes[hidden]{display:none}#cad3dLab .v3dHomes h3{margin:0;font:600 14px/1.3 Inter,Arial,sans-serif;color:#fff;letter-spacing:0;text-transform:none}#cad3dLab .v3dHomes header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
@@ -20,7 +21,7 @@ async function open(k,sure){
  const h=LIST.find(x=>x.k===k);if(!h||busy)return false;
  if(C.records.length&&!mine()&&!sure){ask=k;draw();return false}
  busy=true;ask=null;draw();
- try{mod=await import('/casas/'+h.file+VER);const fresh=cur!==k||!mine();cur=k;if(fresh)params=mod.clean?mod.clean({}):{};
+ try{if(h.json){const r=await fetch(h.json);if(!r.ok)throw Error(r.status);const doc=await r.json();mod={[k]:()=>doc}}else mod=await import('/casas/'+h.file+VER);const fresh=cur!==k||!mine();cur=k;if(fresh)params=mod.clean?mod.clean({}):{};
   global.BlacklineCAD3DViews?.set?.('model',true);ids=C.example(mod[k](params));C.setMode('perspective','perspective');const v=h.view;C.orbit.az=v[0];C.orbit.el=v[1];C.orbit.dist=v[2];C.target.set(v[3],v[4],v[5]);C.apply();
   C.text(L(h.es+' · cada muro, abertura y mueble se puede editar · Deshacer vuelve al modelo anterior',h.en+' · every wall, opening and piece of furniture can be edited · Undo returns to the previous model'))}
  catch(e){console.warn('CASAS',e);C.text(L('No se pudo abrir la casa. Probá de nuevo.','The house could not be opened. Try again.'))}
@@ -28,11 +29,11 @@ async function open(k,sure){
 }
 function rebuild(){clearTimeout(timer);timer=setTimeout(()=>{if(mod&&mine()){ids=C.example(mod[cur](params),ids);C.shadows()}},60)}
 function draw(){
- if(!box)return;let h=`<header><h3>${L('Casas de ejemplo','Example houses')}</h3><button type="button" data-x aria-label="${L('Cerrar','Close')}">✕</button></header>`;
+ if(!box)return;let h=`<header><h3>${L('Modelos para probar','Models to try')}</h3><button type="button" data-x aria-label="${L('Cerrar','Close')}">✕</button></header>`;
  if(ask)h+=`<p role="alert">${L('Ya tenés un modelo abierto. La casa lo reemplaza; con Deshacer volvés al tuyo.','You already have a model open. The house replaces it; Undo brings yours back.')}</p><div class="two" style="margin-bottom:12px"><button type="button" class="main" data-sure>${L('Reemplazar','Replace')}</button><button type="button" data-no>${L('Cancelar','Cancel')}</button></div>`;
  const on=mod&&cur&&mine();
  if(on&&mod.PARAMS){h+=`<p>${L('Cambiá una medida y la casa se vuelve a armar.','Change a dimension and the house rebuilds itself.')}</p>`+mod.PARAMS.map(q=>q.toggle?`<label class="c"><input type="checkbox" data-p="${q.k}"${params[q.k]?' checked':''}>${L(q.es,q.en)}</label>`:q.options?`<label class="r">${L(q.es,q.en)}<select data-p="${q.k}">${q.options.map(o=>`<option value="${o[0]}"${o[0]===params[q.k]?' selected':''}>${L(o[1],o[2])}</option>`).join('')}</select></label>`:`<label class="r">${L(q.es,q.en)}<input type="range" data-p="${q.k}" min="${q.min}" max="${q.max}" step="${q.step}" value="${params[q.k]}"><output>${val(params[q.k],q)}</output></label>`).join('')+`<div class="two" style="margin-bottom:14px"><button type="button" data-reset>${L('Medidas del plano','Plan dimensions')}</button><button type="button" data-place>${L('Llevar a su terreno','Place on its site')}</button></div>`}
- h+=LIST.map(x=>`<button type="button" class="card" data-k="${x.k}" aria-pressed="${!!on&&cur===x.k}"${busy?' disabled':''}><img src="/assets/casas/${x.k}.webp" alt="" width="640" height="320"><span><b>${L(x.es,x.en)}</b>${L(x.des,x.den)}</span></button>`).join('');
+ h+=LIST.map(x=>`<button type="button" class="card" data-k="${x.k}" aria-pressed="${!!on&&cur===x.k}"${busy?' disabled':''}><img loading="lazy" src="/assets/casas/lista-${x.k}.webp" alt="" width="640" height="320"><span><b>${L(x.es,x.en)}</b>${L(x.des,x.den)}</span></button>`).join('');
  box.innerHTML=h;
 }
 function mount(){

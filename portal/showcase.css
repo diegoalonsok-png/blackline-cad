@@ -272,3 +272,13 @@ html[data-theme=light]{--grid:#0000000f}
 /* Tres videos seguidos: bloques, plantas y ArqAssist */
 .insert-films .story+.story{margin-top:clamp(56px,7vw,120px)}
 .os-still{margin:0;overflow:hidden}.os-still img{width:100%;height:auto;display:block}html[lang=es] .os-still .only-en,html:not([lang=es]) .os-still .only-es{display:none}
+
+/* Casas para probar */
+.house-models img{display:block;width:100%;height:auto;object-fit:cover}.house-models figure{margin:0}
+.house-hero{position:relative;overflow:hidden;border-radius:22px;margin-top:36px!important}.house-hero img{aspect-ratio:16/8.6}
+.house-hero figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:64px 28px 24px;color:#fff;background:linear-gradient(transparent,#0b1115e0)}.house-hero figcaption>b{font-size:22px;font-weight:600}.house-hero figcaption>span{flex:1 1 320px;line-height:1.45;color:#e3eaee}
+.house-pair{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr);gap:clamp(24px,4vw,60px);align-items:center;margin:clamp(40px,6vw,84px) 0}.house-pair h3{margin:0 0 14px;font-size:clamp(24px,2.6vw,36px);line-height:1.15;letter-spacing:-.02em;font-weight:600}
+.house-shot img{border-radius:18px;aspect-ratio:16/10}.house-shot figcaption{margin-top:10px;font-size:13px;opacity:.7}
+.house-how{margin:0 0 22px;font-size:clamp(22px,2.2vw,30px);letter-spacing:-.02em;font-weight:600}
+.house-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 26px}.house-steps h4{margin:16px 0 6px;font-size:18px;font-weight:600}.house-steps p{margin:0;font-size:15px;line-height:1.5;opacity:.8}.house-steps .house-shot img{border-radius:14px}
+@media(max-width:960px){.house-pair{grid-template-columns:1fr}.house-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.house-steps{grid-template-columns:1fr}.house-hero img{aspect-ratio:4/3}.house-hero figcaption{position:static;background:#0f161c;padding:20px}}

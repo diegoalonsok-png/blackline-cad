@@ -211,7 +211,7 @@ function mount(){
 function shift(dx,dy){const m=P.r*.9;P.x=Math.max(-m,Math.min(m,P.x+dx));P.y=Math.max(-m,Math.min(m,P.y+dy));map();moved()}
 global.BlacklineTerrain=Object.assign({toggle,active:false,load:p=>{mount();return load(clean(p))}},Logic);
 let tries=0;(function hook(){const c=global.BlacklineCAD3DCore,v=global.BlacklineCAD3DViews;if(!c||!v){if(tries++<600)setTimeout(hook,100);return}
- const before=c.hooks.redraw,cmd=c.hooks.command;c.hooks.redraw=()=>{before?.();if(group&&P){const f=footprint(),k=[f.w,f.d,f.mx,f.my].map(n=>n.toFixed(2)).join();if(k!==parts.key){parts.key=k;moved()}}};
+ const before=c.hooks.redraw,cmd=c.hooks.command;c.hooks.redraw=()=>{before?.();if(group&&P){if(C.grid)C.grid.visible=false;const f=footprint(),k=[f.w,f.d,f.mx,f.my].map(n=>n.toFixed(2)).join();if(k!==parts.key){parts.key=k;moved()}}};
  c.hooks.command=raw=>{if(/^(?:SITE|TERRENO|TERRAIN|GEOSITE|IMPLANTACION)$/i.test(String(raw).trim())){toggle(true);return true}return cmd?.(raw)};
  c.hooks.siteLoaded=s=>{if(group){drop();C.siteOn(false);data=null;P=null}c.hooks.site=clean(s);if(box&&!box.hidden)draw()};v.refresh?.()})();
 })(typeof window!=='undefined'?window:globalThis);
