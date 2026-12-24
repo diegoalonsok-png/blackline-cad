@@ -1,7 +1,7 @@
 """Graba el flujo real de CAD2D3D en Chrome y arma los videos del portal (camara, cursor y rotulos).
 
 Uso, con el sitio servido en http://localhost:8123 (python3 -m http.server 8123):
-    python3 scripts/portal-films/film.py blocks|plans|arq es|en
+    python3 scripts/portal-films/film.py blocks|plans|arq|section|sheets es|en
 Requiere playwright, numpy, opencv y Pillow. Imprime los tiempos de cada capitulo.
 Los archivos publicados se comprimen despues a menos de 1,75 MB (limite de tests/portal-pavilion.test.cjs).
 """
@@ -108,4 +108,4 @@ with sync_playwright() as p:
     exec(open(HERE/f'{KIND}.py').read())
     b.close()
 import os
-out=str(ROOT/f'portal/media/insert-{KIND}-{L}.mp4');compose(out);print(KIND,L,len(R.fr)/FPS,'s',os.path.getsize(out)//1024,'KB marcas',R.marks)
+out=str(ROOT/f"portal/media/{globals().get('OUT',f'insert-{KIND}-{L}')}.mp4");compose(out);print(KIND,L,len(R.fr)/FPS,'s',os.path.getsize(out)//1024,'KB marcas',R.marks)

@@ -10542,6 +10542,61 @@ function cad3dSectionCaps(){
  loose.forEach(function(segs,owner){if(segs.length<20000)nest(cad3dChainSegments(segs).filter(function(c){return c.closed;}),owner);});
  return {loops:out,right:cut.right,up:cut.up,normal:cut.normal,at:cut.at};
 }
+/* Triángulos de cada objeto visible, en coordenadas del modelo. */
+function cad3dSolidItems(glass){
+ var row=new Map(records.map(function(r){return [r.id,r];}));
+ var items=new Map(),v=new T.Vector3(),inst=new T.Matrix4(),m4=new T.Matrix4(),budget=1500000;modelRoot.updateMatrixWorld(true);
+ modelRoot.traverseVisible(function(o){if(!o.isMesh||o.userData.v3dCap||!o.geometry?.attributes?.position||budget<0||(glass===false&&o.userData.cadGlass))return;var own=null;for(var p=o;p&&p!==modelRoot;p=p.parent)if(p.userData&&p.userData.owner!=null){own=p.userData.owner;break;}if(own==null||!row.has(own))return;
+  var pos=o.geometry.attributes.position,idx=o.geometry.index,n=idx?idx.count:pos.count,copies=o.isInstancedMesh?o.count:1,rec=row.get(own),ik=rec.setId?'s'+rec.setId:own,it=items.get(ik);if(!it)items.set(ik,it={r:rec,t:[],z0:Infinity,z1:-Infinity,x0:Infinity,x1:-Infinity,y0:Infinity,y1:-Infinity});budget-=n/3*copies;
+  for(var k=0;k<copies;k++){if(o.isInstancedMesh){o.getMatrixAt(k,inst);m4.multiplyMatrices(o.matrixWorld,inst);}else m4.copy(o.matrixWorld);for(var i=0;i<n;i++){v.fromBufferAttribute(pos,idx?idx.getX(i):i).applyMatrix4(m4);it.t.push(v.x,v.y,v.z);it.z0=Math.min(it.z0,v.z);it.z1=Math.max(it.z1,v.z);it.x0=Math.min(it.x0,v.x);it.x1=Math.max(it.x1,v.x);it.y0=Math.min(it.y0,v.y);it.y1=Math.max(it.y1,v.y);}}});
+ var out=[...items.values()];out.forEach(function(q){q.t=Float64Array.from(q.t);});return out;
+}
+function cad3dItemName(r){return [r.name,r.type==='block3d'&&CAD3D_COMPONENTS[r.blockId]?.name,r.type==='block3d'&&CAD3D_COMPONENTS[r.blockId]?.group,r.libraryId].filter(Boolean).join(' ');}
+/* Lo que se ve detrás de un corte vertical, objeto por objeto y completo, con lo tapado resuelto. */
+function cad3dElevation(cut){
+ var P=window.BlacklinePlanView;if(!P)return null;var list=cad3dSolidItems(false).map(function(q){return {r:q.r,t:P.beyond(q.t,cut.right,cut.up,cut.normal,cut.at)};}).filter(function(q){return q.t.length;});if(!list.length)return [];
+ var scene=P.grid(list.map(function(q){return q.t;})),out=[];list.forEach(function(q){var big=/^(slab|wall|railing|stair)$/.test(q.r.type),kind=big?'beyond':P.kindOf(cad3dItemName(q.r));P.top(q.t,[],{grid:scene,seams:q.r.type!=='slab'&&q.r.type!=='wall'}).forEach(function(s){out.push({pts:s,closed:false,kind:kind,fill:false,holes:[]});});});return out;
+}
+/* Planta como la dibuja un arquitecto: muros unidos, carpinterías con su símbolo, muebles y artefactos enteros vistos desde arriba. */
+function cad3dArchPlan(cut,matOf){
+ var P=window.BlacklinePlanView,O=window.BlacklineOverhead;if(!P||!O||!modelRoot)return null;
+ var z=cut.offset,row=new Map(records.map(function(r){return [r.id,r];})),loops=[],by=new Map(),solidOf=function(r){return !!r&&(r.type==='wall'||/^(structure|column)/.test(r.type)||cad3dBimCategory(r)==='column'||(r.type!=='slab'&&P.isColumn(r.name)));};
+ // Muros y columnas cortados: contorno único, sin las juntas entre piezas.
+ cut.parts.forEach(function(p){if(p.glass||p.flat||p.opening||!solidOf(row.get(p.owner)))return;if(!by.has(p.owner))by.set(p.owner,[]);p.segs.forEach(function(s){by.get(p.owner).push(s);});});
+ var tri=[];by.forEach(function(segs,owner){var closed=cad3dChainSegments(segs).filter(function(c){return c.closed&&c.pts.length>2;});closed.forEach(function(c){c.area=Math.abs(cad3dPolyArea(c.pts));});closed.sort(function(a,b){return b.area-a.area;});
+  closed.forEach(function(c,i){if(c.hole||c.area<1e-5)return;var holes=[];for(var j=i+1;j<closed.length;j++)if(!closed[j].hole&&cad3dPointInPoly(closed[j].pts[0],c.pts)&&closed[j].area<c.area*.98){closed[j].hole=true;holes.push(closed[j].pts);}
+   loops.push({pts:c.pts,closed:true,kind:'poche',holes:holes,mat:matOf(owner)||'masonry'});
+   var V=function(l){return l.map(function(q){return new T.Vector2(q[0],q[1]);});},all=c.pts.concat.apply(c.pts,holes);T.ShapeUtils.triangulateShape(V(c.pts),holes.map(V)).forEach(function(f){tri.push(f.map(function(k){return all[k];}));});});});
+ if(!tri.length)return null;loops.boxes=[];
+ O.outline(tri).forEach(function(s){loops.push({pts:s,closed:false,kind:'wall',holes:[]});});
+ // Puertas y ventanas que el plano atraviesa.
+ records.forEach(function(r){if(r.type!=='wall'||!visibleRecord(r)||!Array.isArray(r.openings))return;var b=+r.z||0;if(b>z||b+(+r.h||0)<z)return;r.openings.forEach(function(o){if(o.kind!=='door'&&o.kind!=='window'||b+(+o.sill||0)>z||b+(+o.sill||0)+(+o.h||0)<z)return;
+  P.opening({x:+r.x,y:+r.y,r:+r.rot||0,t:+r.d},Object.assign({kind:o.kind,offset:+o.offset||0,w:+o.w},cad3DOpeningConfig(o))).forEach(function(l){loops.push({pts:l.pts,closed:!!l.closed,kind:o.kind,dash:!!l.dash,holes:[]});});});});
+ // Todo lo demás, objeto por objeto, visto desde arriba.
+ var list=cad3dSolidItems().filter(function(q){return q.z0<z-.02;});
+ var scene=P.grid(list.map(function(q){return q.t;}));
+ list.forEach(function(q){var r=q.r,name=cad3dItemName(r);if(solidOf(r)&&q.z1>z)return;
+  var big=/^(slab|wall|railing)$/.test(r.type),kind=r.type==='stair'?'stairs':big?'floor':P.kindOf(name);
+  if(kind!=='floor'&&q.z1-q.z0>.06)loops.boxes.push([q.x0,q.y0,q.x1,q.y1]);
+  // Un inodoro hecho de cajas se dibuja con su símbolo: el depósito es la parte alta.
+  if(P.isToilet(name)&&/^(block3d|box|imported3d)$/.test(r.type)&&q.x1-q.x0<1.1&&q.y1-q.y0<1.1){var ang=(+r.rot||0)*Math.PI/180,cs=Math.cos(ang),sn=Math.sin(ang),cx=(q.x0+q.x1)/2,cy=(q.y0+q.y1)/2,sum=0,cnt=0,u=[1/0,-1/0,1/0,-1/0],zh=q.z0+(q.z1-q.z0)*.72;for(var i=0;i<q.t.length;i+=3){var dx=q.t[i]-cx,dy=q.t[i+1]-cy,lx=dx*cs+dy*sn,ly=-dx*sn+dy*cs;u[0]=Math.min(u[0],lx);u[1]=Math.max(u[1],lx);u[2]=Math.min(u[2],ly);u[3]=Math.max(u[3],ly);if(q.t[i+2]>zh){sum+=ly;cnt++;}}
+   var side=cnt?sum/cnt:0;if(u[3]-u[2]>=(u[1]-u[0])*.9&&Math.abs(side)>(u[3]-u[2])*.12){P.toilet({x:cx,y:cy,r:+r.rot||0,w:u[1]-u[0],d:u[3]-u[2]},side>0?1:-1).forEach(function(l){loops.push({pts:l.pts,closed:true,kind:'bath',holes:[]});});return;}}
+  P.top(q.t,[],{grid:scene,seams:kind!=='floor'}).forEach(function(s){loops.push({pts:s,closed:false,kind:kind,holes:[]});});});
+ return loops;
+}
+/* Lo que queda por encima de una planta cortada: aleros, techos, galerías y vacíos de losa, en línea de trazos. Lo tapado por muros no se repite. */
+function cad3dSectionOverhead(z){
+ var O=window.BlacklineOverhead;if(!O||!modelRoot)return [];
+ var row=new Map(records.map(function(r){return [r.id,r];})),roof=/techo|cubierta|alero|roof|eave|canopy|galer[ií]a|p[eé]rgola|pergola|voladizo|overhang|marquesina|awning/i,by=new Map(),v=[new T.Vector3(),new T.Vector3(),new T.Vector3()];
+ modelRoot.updateMatrixWorld(true);
+ modelRoot.traverseVisible(function(o){if(!o.isMesh||o.isInstancedMesh||o.userData.v3dCap||!o.geometry?.attributes?.position)return;var own=null;for(var p=o;p&&p!==modelRoot;p=p.parent)if(p.userData&&p.userData.owner!=null){own=p.userData.owner;break;}
+  var r=row.get(own);if(!r||!(r.type==='slab'||/^(roof|slab|covering)$/.test(cad3dBimCategory(r))||(r.type!=='wall'&&!/^ent-/.test(r.blockId||'')&&roof.test(r.name||''))))return;
+  var pos=o.geometry.attributes.position,idx=o.geometry.index,n=Math.min(4000,(idx?idx.count:pos.count)/3),it=by.get(own)||{z:Infinity,polys:[]};by.set(own,it);
+  for(var i=0;i<n;i++){for(var k=0;k<3;k++){v[k].fromBufferAttribute(pos,idx?idx.getX(i*3+k):i*3+k).applyMatrix4(o.matrixWorld);it.z=Math.min(it.z,v[k].z);}
+   var a=(v[1].x-v[0].x)*(v[2].y-v[0].y)-(v[1].y-v[0].y)*(v[2].x-v[0].x);if(a>1e-5)it.polys.push(v.map(function(q){return [q.x,q.y];}));}});
+ var walls=records.filter(function(r){return r.type==='wall'&&visibleRecord(r)&&(+r.z||0)<=z&&(+r.z||0)+(+r.h||0)>=z;}).map(function(r){return O.rect(+r.x,+r.y,+r.w,+r.d,+r.rot||0);});
+ return O.project([...by.values()],z,walls);
+}
 /* Lo que se ve más allá del corte: aristas del modelo del lado conservado, con líneas ocultas eliminadas
  * comparando contra un mapa de profundidad (cámara ortogonal sobre el plano, mirando hacia el modelo). */
 function cad3dSectionBeyond(){
@@ -10670,8 +10725,9 @@ function cad3dSectionTo2DNow(opts){
   closed.forEach(function(c){c.area=Math.abs(cad3dPolyArea(c.pts));});
   closed.sort(function(a,b){return b.area-a.area;});
   closed.forEach(function(c,i){if(c.parent)return;c.holes=[];for(var j=i+1;j<closed.length;j++){var h=closed[j];if(!h.parent&&cad3dPointInPoly(h.pts[0],c.pts)){h.parent=c;c.holes.push(h.pts);}}});
-  chains.forEach(function(c){loops.push({pts:c.pts,closed:c.closed,kind:part.glass?'glass':'cut',fill:!plainFill&&!part.glass&&c.closed&&!c.parent,mat:plainFill&&!part.glass&&c.closed&&!c.parent&&!part.opening?matOf(part.owner):null,holes:c.holes||[],opening:part.opening});});
+  chains.forEach(function(c){loops.push({pts:c.pts,closed:c.closed,kind:part.glass?'glass':'cut',fill:!plainFill&&!part.glass&&c.closed&&!c.parent,mat:plainFill&&!part.glass&&c.closed&&!c.parent&&!part.opening?matOf(part.owner):null,holes:c.holes||[],opening:part.opening,owner:part.owner});});
  });
+ var arch=null;if(cut.axis==='z'&&cad3dSection.reverse){try{arch=cad3dArchPlan(cut,matOf);}catch(e){console.warn('PLANTA',e);}if(arch){if(!plainFill)arch.forEach(function(l){if(l.kind==='poche')l.fill=true;});loops=arch;}}
  // Aberturas cortadas (puertas, ventanas): extensión de marco + hoja + vidrio, para acotar antepecho y altura.
  var openMap=new Map();
  loops.forEach(function(l){if(!l.opening)return;var b=openMap.get(l.opening)||{h0:Infinity,h1:-Infinity,z0:Infinity,z1:-Infinity};
@@ -10681,8 +10737,9 @@ function cad3dSectionTo2DNow(opts){
 
  if(!loops.length)return text('El plano de sección no corta ningún sólido visible: movelo o usá «Situar en el modelo»');
  // Vista más allá del corte (líneas finas, sin las ocultas).
- var beyond=[];try{if(cut.axis!=='z'||opts.below||opts.section?.below)beyond=cad3dChainSegments(cad3dSectionBeyond());}catch(e){beyond=[];}
+ var beyond=[],elev=null;if(!arch&&cut.axis!=='z'){try{elev=cad3dElevation(cut);}catch(e){console.warn('ALZADO',e);}if(elev){var bigOwn=/^(wall|slab|stair|structure|column|beam)/;loops.forEach(function(l){if(l.kind==='cut'&&l.opening){var ow=rowOf.get(l.owner),oo=ow&&(ow.openings||[]).find(function(q){return String(l.opening).endsWith(':'+q.id);});l.kind=oo&&oo.kind==='door'?'door':'window';}else if(l.kind==='cut'&&l.owner!=null){var q=rowOf.get(l.owner);if(q&&!bigOwn.test(q.type)&&cad3dBimCategory(q)!=='column'&&!window.BlacklinePlanView.isColumn(q.name))l.kind=window.BlacklinePlanView.kindOf(cad3dItemName(q));}});elev.forEach(function(l){loops.push(l);});}}try{if(!arch&&!elev&&(cut.axis!=='z'||opts.below||opts.section?.below))beyond=cad3dChainSegments(cad3dSectionBeyond());}catch(e){beyond=[];}
  beyond.forEach(function(ch){loops.push({pts:ch.pts,closed:ch.closed,kind:'beyond',fill:false,holes:[]});});
+ var overhead=[];if(cut.axis==='z'){try{overhead=cad3dSectionOverhead(cut.offset);}catch(e){overhead=[];}overhead.forEach(function(s){loops.push({pts:s,closed:false,kind:'overhead',fill:false,holes:[]});});}
  // Niveles: bordes horizontales del corte (pisos, losas, techos).
  var levelMap=new Map();
  if(cut.axis!=='z')loops.forEach(function(l){if(l.kind!=='cut'||!l.closed||l.opening)return;for(var i=0;i<l.pts.length;i++){var a=l.pts[i],b=l.pts[(i+1)%l.pts.length],len=Math.abs(b[0]-a[0]);
@@ -10693,11 +10750,12 @@ function cad3dSectionTo2DNow(opts){
  levels=levels.filter(function(z,i,all){return i===0||i===all.length-1||!openings.some(function(o){return Math.abs(z-o.z0)<.04||Math.abs(z-o.z1)<.04;});});
  var name=cut.axis==='x'?'CORTE X = ':cut.axis==='y'?'CORTE Y = ':'PLANTA DE CORTE Z = ';
  var title=opts.title||name+cut.offset.toFixed(2).replace('.',',')+' m',plain=!!(opts.plain||opts.section?.plain);
- loops.forEach(function(l){delete l.opening;});
+ loops.forEach(function(l){delete l.opening;delete l.owner;});
  var meta={key:cad3dSectionKey(cad3dSection),axis:cad3dSection.axis,offset:Number(cad3dSection.offset)||0,reverse:!!cad3dSection.reverse};
  if(opts.section?.below)meta.below=true;if(Number.isFinite(opts.section?.zmin))meta.zmin=opts.section.zmin;if(plain)meta.plain=true;
  var res=bridge.addSection({title:title,plain:plain,gap:opts.gap,axis:cut.axis,loops:loops,levels:levels,openings:cut.axis==='z'?[]:openings,toLayout:!!(opts&&opts.toLayout),section:meta});
  if(plainFill&&res)res.solids=loops.filter(function(l){return l.mat;}).map(function(l){return {pts:l.pts,holes:l.holes,mat:l.mat};});
+ if(res){res.overhead=overhead;res.boxes=arch?.boxes||[];}
  if(opts&&opts.quiet)return res;
  text((res&&res.replaced?'Corte actualizado en su lugar · ':'')+(res&&res.count?res.count+' objetos 2D · ':'')+title+' enviado al plano 2D (polilíneas editables, relleno y cotas de nivel)'+(cut.truncated?' · modelo muy grande: corte parcial':''));
  return res;
@@ -16134,7 +16192,7 @@ window.BlacklineCAD3DCore={hooks:cad3dViewHooks,orbit:orbit,get section(){return
  get T(){return T;},get root(){return root;},get scene(){return scene;},get camera(){return camera;},get wide(){return perspectiveCamera;},get renderer(){return renderer;},get modelRoot(){return modelRoot;},
  get records(){return records;},get target(){return target;},get mode(){return viewMode;},get style(){return renderStyle;},get placing(){return placing;},get ground(){return sunGround;},get grid(){return gridHelper;},
  get eye(){return cad3dEyeZ;},set eye(z){cad3dEyeZ=z;},setMode:function(m,active){viewMode=m;activeView=active||m;syncViewControls();applyViewCamera();},
- visible:visibleRecord,bounds:cad3dBounds,fit:fit3DModel,apply:applyViewCamera,redraw:redraw,preset:setViewPreset,remember:cad3dRememberView,setStyle:function(k){return setVisualStyle(k);},
+ visible:visibleRecord,opening:cad3DOpeningConfig,bounds:cad3dBounds,fit:fit3DModel,apply:applyViewCamera,redraw:redraw,preset:setViewPreset,remember:cad3dRememberView,setStyle:function(k){return setVisualStyle(k);},
  applySection:cad3dSectionApply,dae:function(){return cad3dEncodeDAE(cad3dNamedGroups(400000)).content;},
  /* Casa de ejemplo: reemplaza sólo lo que trajo el ejemplo anterior y conserva lo que la persona agregó. */
  example:function(doc,keep){
@@ -16143,6 +16201,12 @@ window.BlacklineCAD3DCore={hooks:cad3dViewHooks,orbit:orbit,get section(){return
   const list=doc.records.map(function(r){const q=Object.assign({},r,{id:serial++,layerId:currentLayer,openings:(r.openings||[]).map(o=>Object.assign({},o,{id:serial++}))});ids.push(q.id);return q;});
   records=list.concat(rest);selected=[];selectedOpeningId=null;if(!keep)underlay=null;
   showArchPalette(false);redraw();renderProps();cad3dHistoryCapture();return ids;},
+ /* Cambio de varios objetos con un solo deshacer. */
+ edit:function(fn){cad3dHistoryStart();fn(records);redraw();renderProps();cad3dHistoryCapture();},
+ /* Huella de un conjunto de objetos: centro, giro, ancho y fondo, con el respaldo (la parte alta) hacia +y local. */
+ footprint:function(list){var ids=new Set(list.map(function(r){return r.id;})),t=[];modelRoot.updateMatrixWorld(true);var v=new T.Vector3();modelRoot.traverseVisible(function(o){if(!o.isMesh||o.isInstancedMesh||!o.geometry?.attributes?.position)return;var own=null;for(var p=o;p&&p!==modelRoot;p=p.parent)if(p.userData&&p.userData.owner!=null){own=p.userData.owner;break;}if(!ids.has(own))return;var q=o.geometry.attributes.position;for(var i=0;i<q.count;i++){v.fromBufferAttribute(q,i).applyMatrix4(o.matrixWorld);t.push([v.x,v.y,v.z]);}});if(t.length<3)return null;
+  var base=(+list[0].rot||0),z0=Math.min.apply(null,t.slice(0,60000).map(function(p){return p[2];})),z1=Math.max.apply(null,t.slice(0,60000).map(function(p){return p[2];})),a=base*Math.PI/180,c=Math.cos(a),s=Math.sin(a),u0=1/0,u1=-1/0,v0=1/0,v1=-1/0,hu=0,hv=0,n=0;t.forEach(function(p){var u=p[0]*c+p[1]*s,w=-p[0]*s+p[1]*c;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,w);v1=Math.max(v1,w);if(p[2]>z0+(z1-z0)*.72){hu+=u;hv+=w;n++;}});var cu=(u0+u1)/2,cv=(v0+v1)/2,w=u1-u0,d=v1-v0,r=base;hu=n?hu/n-cu:0;hv=n?hv/n-cv:0;if(Math.abs(hu)>Math.abs(hv)&&Math.abs(hu)>w*.08){r+=hu>0?-90:90;var k=w;w=d;d=k;}else if(hv<0)r+=180;
+  return {x:cu*c-cv*s,y:cu*s+cv*c,r:((r%360)+360)%360,w:w,d:d,h:z1-z0};},
  siteOn:function(on){Object.defineProperty(environmentSettings,'site',{value:!!on,configurable:true,enumerable:false});apply3DEnvironment();applyRenderStyle();if(gridHelper&&on)gridHelper.visible=false;},
  sun:function(lat,lon,ms,turn){const s=cad3dGeo().sun(lat,lon,ms),info=cad3dEN()?'Sun · azimuth '+s.azimuth.toFixed(1)+'° from north · height '+s.elevation.toFixed(1)+'°':'Sol · acimut '+s.azimuth.toFixed(1)+'° desde el norte · altura '+s.elevation.toFixed(1)+'°';
   if(s.elevation<=0){sunSettings.enabled=false;applySunSettings();text(info+(cad3dEN()?' · it is night there: sun off':' · es de noche en el lugar: sol apagado'));return s;}
