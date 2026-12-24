@@ -6,7 +6,7 @@
 let win=null;
 global.BlacklineCAD3DWindow=function(){
  try{
-  if(win&&!win.closed){win.focus();return true}
+  if(win&&!win.closed){win.focus();if(global.BLACKLINE_RAISE)try{win.BlacklinePlan3D?.take()}catch(e){}return true}
   const lab=document.getElementById('cad3dLab');
   if(!navigator.userActivation?.isActive||global.BlacklineCAD3DHost||innerWidth<900||matchMedia('(pointer:coarse)').matches||(lab&&(!lab.hidden||global.BlacklineCAD3DCore?.records?.length)))return false;
   const s=global.screen;win=global.open('./?mode=3d&window=1','blackline-cad3d','popup=yes,left='+(s.availLeft||0)+',top='+(s.availTop||0)+',width='+s.availWidth+',height='+s.availHeight);
