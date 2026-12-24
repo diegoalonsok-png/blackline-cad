@@ -3,12 +3,13 @@
 (function(){
 'use strict';
 const m=/^#axo=(.+)$/.exec(location.hash);if(!m||m[1].length>4000)return;
-let spec;try{spec=JSON.parse(decodeURIComponent(m[1]))}catch(e){return}
+// Un modelo con muchas piezas no entra en la dirección: Axo lo deja en este navegador y acá se lee.
+let spec;try{spec=JSON.parse(m[1]==='saved'?localStorage.getItem('axo-last'):decodeURIComponent(m[1]));if(!spec)return}catch(e){return}
 history.replaceState(null,'',location.pathname+location.search);
 const say=t=>window.CAD2D_CORE?.toast?.(t);
 (async()=>{
  try{
-  const A=await import('/axo/model.mjs?v=1'),data=A.toCAD(A.build(spec));
+  const A=await import('/axo/model.mjs'),data=A.toCAD(A.build(spec));
   window.CAD2D_PENDING_3D={name:'Axo '+data.name,data};
   for(let i=0;i<80;i++){const b=document.getElementById('cad3dOpen');if(b&&window.CAD2D_CORE&&document.getElementById('canvasWrap')?.offsetWidth){b.click();
    // Encuadra cuando el modelo terminó de cargarse: una torre no entra en la vista inicial.

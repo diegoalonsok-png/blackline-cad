@@ -2,7 +2,7 @@ import test from "node:test";import assert from "node:assert/strict";
 import {TYPES,ORDER,build,clean,solids,faces,toCAD,toSTL,toOBJ} from "../axo/model.mjs";import {apply} from "../axo/parse.mjs";import {read,onRequestPost} from "../functions/axo/plan.js";
 test("axo: every model builds at its limits with finite, outward faces, and fits a CAD project",()=>{
  assert.deepEqual([...ORDER].sort(),Object.keys(TYPES).sort());
- for(const type of ORDER)for(const edge of ["def","min","max"]){const p=Object.fromEntries(TYPES[type].params.map(q=>[q.key,q.bool?edge!=="min":q[edge]])),m=build({type,p});assert.ok(m.parts.length,type);
+ for(const type of ORDER)for(const edge of ["def","min","max"]){const p=Object.fromEntries(TYPES[type].params.map(q=>[q.key,q.bool?edge!=="min":q[edge]])),m=build({type,p});if(type!=="blank")assert.ok(m.parts.length,type);
   for(const s of solids(m.parts))faces(s,(v,n)=>{assert.ok(v.flat().every(Number.isFinite),type);const u=v[1].map((q,i)=>q-v[0][i]),w=v[2].map((q,i)=>q-v[0][i]),d=(u[1]*w[2]-u[2]*w[1])*n[0]+(u[2]*w[0]-u[0]*w[2])*n[1]+(u[0]*w[1]-u[1]*w[0])*n[2];assert.ok(d>-1e-9,type+" "+s.t+" "+edge)});
   const c=toCAD(m);assert.equal(c.format,"BLACKLINE-CAD3D-1");assert.ok(c.records.length<=1000);assert.equal(new Set(c.records.map(r=>r.id)).size,c.records.length);
   for(const r of c.records){assert.ok(r.w>=.001&&r.d>=.001&&r.h>=.001&&r.z>=-1e-6);if(r.type==="imported3d"){assert.equal(r.meshVertices.length%9,0);assert.ok(r.meshVertices.length<=1080000)}if(r.type==="wall")for(const o of r.openings)assert.ok(Math.abs(o.offset)+o.w/2<=r.w/2+1e-6&&o.sill+o.h<=r.h+1e-6,type)}}
@@ -21,3 +21,22 @@ test("axo: the AI answer is only ever a known model inside its limits",async()=>
  const r=read('```json\n{"type":"tower","p":{"floors":900,"hack":1},"ink":"zzz","say":"<b>Torre</b>"}\n```',clean({type:"tower",p:{w:30}}));assert.equal(r.spec.p.floors,40);assert.equal(r.spec.p.w,30);assert.equal(r.spec.p.hack,undefined);assert.ok(!/[<>]/.test(r.say));
  const res=await onRequestPost({request:new Request("https://blackline-cad.org/axo/plan",{method:"POST",headers:{Origin:"https://otro.org"},body:"{}"}),env:{}});assert.equal(res.status,403);
 });
+import {PIECES,fresh,cleanPiece,polys,volume,loosen,combine} from "../axo/pieces.mjs";import {toSTEP,readModel} from "../axo/files.mjs";import {sunAt} from "../axo/sun.mjs";import fs from "node:fs";
+const V=e=>volume(polys(cleanPiece(e))),near=(a,b,m)=>assert.ok(Math.abs(a-b)<1e-3*Math.max(1,Math.abs(b)),m+" "+a+" ≠ "+b);
+test("axo: every piece builds at its limits, turned and tilted, with closed outward solids",()=>{
+ for(const [o,T] of Object.entries(PIECES)){if(!T.g)continue;for(const edge of ["def","min","max"])for(const at of [{},{r:33},{rx:20,ry:15}]){const p=Object.fromEntries(T.params.map(q=>[q.key,q.bool||q.opts?q.def:edge==="max"&&q.key==="n"?Math.min(q.max,40):q[edge]])),m=build({type:"blank",extra:[{o,p,...at}]});assert.ok(m.parts.length,o);for(const s of solids(m.parts))faces(s,v=>assert.ok(v.flat().every(Number.isFinite),o+" "+edge))}if(T.solid)assert.ok(V(fresh(o))>0,o)}
+});
+test("axo: join, subtract and intersect give exact volumes and nest",()=>{
+ const a=fresh("box"),b=fresh("box",{x:1}),B=(op,a,b)=>({o:"bool",op,a,b});near(V(B("join",a,b)),12,"join");near(V(B("cut",a,b)),4,"cut");near(V(B("common",a,b)),4,"common");
+ const c=fresh("cylinder",{p:{w:1,h:9},z:-2}),hole=B("cut",a,c);near(V(hole),8-V(fresh("cylinder",{p:{w:1,h:2}})),"hole");near(V(B("cut",hole,fresh("box",{z:1}))),V(hole)/2,"nested");near(V({...a,rep:{n:3,x:5}}),24,"array");near(V({...a,s:2,m:1,rx:30}),64,"scale, mirror and tilt");
+});
+test("axo: doors and windows find their wall, even turned, and corners close",()=>{
+ const m=build({type:"blank",extra:[{o:"wall",r:30,p:{w:5}},{o:"door",x:.5,y:.3},{o:"window",x:-1.3,y:-.75}]});assert.equal(m.stats.doors,1);assert.equal(m.stats.windows,1);assert.equal(m.parts.length,1);
+ const c=build({type:"blank",extra:[{o:"wall",p:{w:4},x:2},{o:"wall",p:{w:3},x:4,y:1.5,r:90}]});near(c.bounds.max[0],4.1,"corner");near(c.bounds.min[1],-.1,"corner");
+});
+test("axo: a parametric model separates into pieces without changing size",()=>{const h=build({type:"house",p:{floors:2}}),l=loosen(h.parts),m=build({type:"blank",p:{w:40,d:40},extra:l});for(let i=0;i<3;i++){near(m.bounds.min[i],h.bounds.min[i],"min");near(m.bounds.max[i],h.bounds.max[i],"max")}assert.equal(m.stats.doors,h.stats.doors);assert.ok(l.some(e=>e.o==="wall"))});
+test("axo: STEP writes one closed shell per solid and projects open again",()=>{
+ const m=build({type:"blank",extra:[{o:"box"},{o:"cylinder",x:4}]}),s=toSTEP(m);assert.equal((s.match(/MANIFOLD_SOLID_BREP/g)||[]).length,2);const uses=new Map();for(const q of s.matchAll(/ORIENTED_EDGE\('',\*,\*,(#\d+),\.([TF])\.\)/g))uses.set(q[1],(uses.get(q[1])||"")+q[2]);for(const v of uses.values())assert.ok(v==="TF"||v==="FT",v);
+ const r=readModel("a.json",new TextEncoder().encode(JSON.stringify({format:"BLACKLINE-AXO-1",...m.spec})).buffer);assert.deepEqual(r.spec.extra,m.spec.extra);const c=readModel("a.3djson",fs.readFileSync("examples/casa-dos-plantas/casa-dos-plantas.3djson"));assert.ok(c.extra.length>=128);assert.throws(()=>readModel("a.stl",new ArrayBuffer(90)));
+});
+test("axo: the sun is north at noon in Buenos Aires and south in Madrid",()=>{const b=sunAt({hour:12,month:12,lat:-34.6}),m=sunAt({hour:12,month:6,lat:40.4});assert.ok(b.dir[1]>0&&b.alt>76&&b.alt<80);assert.ok(m.dir[1]<0&&m.alt>71&&m.alt<74);assert.ok(sunAt({hour:9,month:3,lat:40}).dir[0]>0);assert.equal(sunAt({hour:1,month:3,lat:40}).up,false)});

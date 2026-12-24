@@ -15,6 +15,10 @@
   Cache-Control: public, max-age=0, must-revalidate
   X-Robots-Tag: noindex
 
+/axo/*.mjs
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex
+
 /examples/*
   X-Robots-Tag: noindex
 
