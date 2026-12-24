@@ -11742,6 +11742,7 @@ function openCadContextMenu(x,y,worldPoint,dockRight=false){
    item('Encuadre · PAN',()=>setTool('pan')),
  ];
  // Accessible in every contextual menu, not just while a command is active.
+ if(!active&&window.BlacklineTransfer?.ready())actions.unshift(item(cad2dAliasLanguage==='es'?'Levantar en CAD 3D ↗':'Raise in 3D CAD ↗',()=>window.BlacklineTransfer.cad3d(state.selected)),item(cad2dAliasLanguage==='es'?'Enviar a Axo ↗':'Send to Axo ↗',()=>window.BlacklineTransfer.axo(state.selected)),null);
  actions.unshift(item('↵ Enter',()=>cadRightClickEnter()),null);
  actions.push(null,
   item('Deshacer · Ctrl+Z',()=>undo(),!state.history.length),
@@ -14708,7 +14709,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="cad-comandos-plus.js?v=20261222-paridad2"></script>
 <script src="cad-comandos-extra.js?v=20261215-spell-review-v1"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
-<script src="cad-tablas.js?v=20261218-estructura"></script><script src="cad-ficha.js?v=20261223-1"></script><script src="cad-axo.js?v=20261223-piezas"></script>
+<script src="cad-tablas.js?v=20261218-estructura"></script><script src="cad-ficha.js?v=20261223-1"></script><script src="cad-axo.js?v=20261223-piezas"></script><script src="cad-transferir.js?v=1"></script>
 <script src="cad-bim.js?v=20261218-pro-bim"></script>
 <script src="cad-aberturas.js?v=20261212-studio-openings"></script>
 <script src="assets/cad-calco-ia.js?v=20261127-calcoia1"></script>
@@ -14720,7 +14721,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261224-corte','cad3d-vistas.js?v=20261224-3','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-4'];
+ var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad3d-lab.js?v=20261224-corte','cad3d-vistas.js?v=20261224-3','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-5'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
@@ -14733,7 +14734,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
  if(document.readyState==='complete')idle();else addEventListener('load',idle,{once:true});
 })();
 </script>
-<script src="cad3d-ventana.js?v=20261224-1"></script>
+<script src="cad3d-ventana.js?v=20261224-2"></script>
 <script id="blackline-portal-deep-link">
 (function(){
  const mode=new URLSearchParams(location.search).get('mode');
