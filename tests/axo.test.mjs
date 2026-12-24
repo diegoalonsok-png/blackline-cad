@@ -42,6 +42,7 @@ test("axo: STEP writes one closed shell per solid and projects open again",()=>{
 test("axo: the sun is north at noon in Buenos Aires and south in Madrid",()=>{const b=sunAt({hour:12,month:12,lat:-34.6}),m=sunAt({hour:12,month:6,lat:40.4});assert.ok(b.dir[1]>0&&b.alt>76&&b.alt<80);assert.ok(m.dir[1]<0&&m.alt>71&&m.alt<74);assert.ok(sunAt({hour:9,month:3,lat:40}).dir[0]>0);assert.equal(sunAt({hour:1,month:3,lat:40}).up,false)});
 
 test('the guide lists every command and piece of the modeller, in both languages',async()=>{
- const {page,COMMANDS}=await import('../scripts/axo-manual.mjs'),{readFileSync}=await import('node:fs');assert.ok(COMMANDS.length>=48);
+ const {page,COMMANDS}=await import('../scripts/axo-manual.mjs'),{readFileSync}=await import('node:fs');assert.ok(COMMANDS.length>=60);
  for(const [l,f] of [['en','guide'],['es','guia']])assert.equal(readFileSync(new URL('../axo/'+f+'.html',import.meta.url),'utf8'),page(l),'node scripts/axo-manual.mjs');
 });
+test('dimension, text, smooth curve and ring build and export',async()=>{const {build}=await import('../axo/model.mjs'),{cleanPiece,strokes}=await import('../axo/pieces.mjs');for(const e of [{o:'dim',p:{w:3.5}},{o:'text',txt:'Living 25 m²'},{o:'spline'},{o:'donut'}]){const m=build({type:'blank',extra:[cleanPiece(e)]});assert.ok(m.parts.some(p=>p.own===1),e.o)}assert.ok(strokes('Ñandú 0',1).w>3)});
