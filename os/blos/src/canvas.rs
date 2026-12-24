@@ -168,6 +168,11 @@ impl Canvas {
     pub fn adopt(&mut self, o: Canvas) { self.contrast = o.contrast; self.light = o.light; self.accent = o.accent; self.face = o.face; self.corner = o.corner; self.photo = o.photo; self.photo_id = o.photo_id; }
     /// Prepara una imagen JPG o PNG para usarla de fondo. Falso si no se puede leer.
     pub fn set_photo(&mut self, b: &[u8]) -> bool { let p = open_photo(b); let ok = p.is_some(); if ok { self.photo = p; self.photo_id += 1; } ok }
+    pub fn readable(b: &[u8]) -> bool { open_photo(b).is_some() }
+    /// Una imagen recortada al cuadrado y reducida a `n` puntos por lado.
+    pub fn small(b: &[u8], n: u32) -> Option<Vec<Color>> { let i = image::load_from_memory(b).ok()?.resize_to_fill(n, n, image::imageops::FilterType::Triangle).to_rgb8(); Some(i.pixels().map(|p| (p[0] as u32) << 16 | (p[1] as u32) << 8 | p[2] as u32).collect()) }
+    /// La dibuja dentro de un cuadrado de puntas redondeadas.
+    pub fn stamp(&mut self, r: Rect, p: &[Color], n: i32) { let q = r.cut(self.clip); let rad = r.w as f32 * 0.24; let (cx, cy, h) = (r.x as f32 + r.w as f32 / 2.0, r.y as f32 + r.h as f32 / 2.0, r.w as f32 / 2.0); for y in q.y..q.y + q.h { for x in q.x..q.x + q.w { let (dx, dy) = (((x as f32 + 0.5 - cx).abs() - h + rad).max(0.0), ((y as f32 + 0.5 - cy).abs() - h + rad).max(0.0)); let a = (rad - (dx * dx + dy * dy).sqrt() + 0.5).clamp(0.0, 1.0); if a <= 0.0 { continue; } let (u, v) = ((x - r.x) * n / r.w, (y - r.y) * n / r.h); let c = p[(v.clamp(0, n - 1) * n + u.clamp(0, n - 1)) as usize]; let i = (y * self.w + x) as usize; let o = self.px[i]; let m = |s: u32| { let (f, b) = ((c >> s & 255) as f32, (o >> s & 255) as f32); ((b + (f - b) * a) as u32) << s }; self.px[i] = m(16) | m(8) | m(0); } } }
     pub fn has_photo(&self) -> bool { self.photo.is_some() }
     pub fn photo_thumb(&self, w: i32, h: i32) -> Option<Vec<Color>> { self.photo.as_ref().map(|p| fill_with(p, w, h)) }
     /// Pinta el fondo elegido; lo calcula sólo cuando cambia.

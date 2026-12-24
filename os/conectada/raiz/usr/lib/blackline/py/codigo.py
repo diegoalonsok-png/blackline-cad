@@ -38,24 +38,45 @@ def caido():
 def carpeta(base):
     """De dónde sale cada archivo del escritorio: primero lo cambiado, después el original."""
     p = os.path.realpath(PROPIO); return p if os.path.isfile(p + '/index.html') else os.path.realpath(base)
+def entorno(admin=False):
+    u, g = persona(); R = f'/run/user/{u}'; s = sorted(glob.glob(R + '/wayland-*[0-9]'))
+    return (u, g, {'PATH': '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'XDG_RUNTIME_DIR': R, 'WAYLAND_DISPLAY': os.path.basename(s[-1]), 'LANG': 'C.UTF-8', 'TERM': 'foot', 'EDITOR': 'nano', 'HOME': '/root' if admin else '/home/blackline', 'USER': 'root' if admin else 'blackline', 'XCURSOR_SIZE': '24'}) if s else None
+def captura(toda, en):
+    """Foto de la pantalla, con cualquier programa a la vista. Sin «toda», se arrastra sobre lo que se quiere guardar."""
+    e = entorno()
+    if not e: return 1, '', 'pantalla'
+    u, g, amb = e; yo = ['setpriv', f'--reuid={u}', f'--regid={g}', '--init-groups', '--']; zona = []
+    if not toda:
+        r = subprocess.run([*yo, 'slurp', '-b', '05080c80', '-c', '8dcce0ff'], env=amb, capture_output=True, text=True, timeout=90)
+        if r.returncode: return 0, '', ''
+        zona = ['-g', r.stdout.strip()]
+    s = libre(f"{DESCARGAS}/{'Screenshot' if en else 'Captura'} {time.strftime('%Y-%m-%d %H.%M.%S')}.png"); r = subprocess.run([*yo, 'grim', *zona, s], env=amb, capture_output=True, text=True, timeout=20); return r.returncode, s, r.stderr
+def programa(u):
+    """Un programa web en su propia ventana, con la misma sesión del navegador."""
+    if not re.fullmatch(r'https://[A-Za-z0-9.\-]+(:\d+)?(/[^\s\x00-\x1f"\'\\<>]*)?', u) or len(u) > 600: return MAL
+    x = entorno()
+    if not x: return 1, '', 'pantalla'
+    a, b, e = x; subprocess.Popen(['setpriv', f'--reuid={a}', f'--regid={b}', '--init-groups', '--', 'chromium', '--user-data-dir=/datos/navegador', f'--app={u}', '--ozone-platform=wayland'], env=e, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); return 0, '', ''
 def terminal(admin):
     """Abre una terminal en una ventana. La de administrador puede cambiar cualquier cosa hasta que se apague el equipo."""
-    u, g = persona(); R = f'/run/user/{u}'; s = sorted(glob.glob(R + '/wayland-*[0-9]')); casa = PROPIO if os.path.isdir(PROPIO) else '/home/blackline'
-    if not s: return 1, '', 'pantalla'
-    e = {'PATH': '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'XDG_RUNTIME_DIR': R, 'WAYLAND_DISPLAY': os.path.basename(s[-1]), 'LANG': 'C.UTF-8', 'TERM': 'foot', 'EDITOR': 'nano', 'HOME': '/root' if admin else '/home/blackline', 'USER': 'root' if admin else 'blackline', 'XCURSOR_SIZE': '24'}
+    x = entorno(admin); casa = PROPIO if os.path.isdir(PROPIO) else '/home/blackline'
+    if not x: return 1, '', 'pantalla'
+    u, g, e = x
     quien = [] if admin else ['setpriv', f'--reuid={u}', f'--regid={g}', '--init-groups', '--']
     try: subprocess.Popen([*quien, 'foot', '--config=/usr/share/blackline-terminal/foot.ini', f"--title=Terminal{' · admin' if admin else ''}", '/usr/lib/blackline/consola'], env=e, cwd=casa, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     except OSError as x: return 1, '', str(x)
     return 0, '', ''
 def orden(h, x, q):
     if h == 'terminal': return terminal(x is True)
+    if h == 'programa': return programa(str(x))
+    if h == 'captura': return captura(x is True, q.get('en') is True)
     if h == 'latido': return latido()
     if h == 'codigo-editar': r = preparar(); return r if r[0] else terminal(False)
     if h == 'codigo-guardar': return guardar(x if isinstance(x, str) else '')
     if h == 'codigo-volver': return volver(str(x))
     if h == 'codigo-original': return original()
 VER = {'codigo': lambda _: {'propio': os.path.isfile(PROPIO + '/index.html'), 'historia': historia(), 'aviso': avisado, 'sueltos': len(git('status', '--porcelain')[1].splitlines()) if os.path.isdir(PROPIO + '/.git') else 0}}
-ORDENES = ('terminal', 'latido', 'codigo-editar', 'codigo-guardar', 'codigo-volver', 'codigo-original')
+ORDENES = ('terminal', 'programa', 'captura', 'latido', 'codigo-editar', 'codigo-guardar', 'codigo-volver', 'codigo-original')
 if __name__ == '__main__': # la orden «codigo» de la terminal
     import sys; a = sys.argv[1:] or ['ayuda']; r = (0, '', '')
     if a[0] == 'editar': r = preparar(); print(PROPIO)

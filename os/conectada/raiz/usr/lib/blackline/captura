@@ -1,0 +1,5 @@
+#!/bin/sh
+# Foto de la pantalla a Descargas. Sin «toda», se arrastra sobre lo que se quiere guardar.
+f="$HOME/Downloads/Screenshot $(date "+%Y-%m-%d %H.%M.%S").png"
+if [ "${1:-}" = toda ]; then exec grim "$f"; fi
+z=$(slurp -b 05080c80 -c 8dcce0ff) && exec grim -g "$z" "$f"

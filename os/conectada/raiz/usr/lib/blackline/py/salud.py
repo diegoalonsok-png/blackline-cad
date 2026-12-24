@@ -45,6 +45,37 @@ def pesados():
         p = l.split(None, 1)
         if len(p) == 2: v[p[1]] = v.get(p[1], 0) + int(p[0]) * 1024
     return [{'nombre': k, 'peso': x} for k, x in sorted(v.items(), key=lambda x: -x[1])[:5]]
+SISTEMA_PROC = {'systemd', 'systemd-journald', 'systemd-udevd', 'systemd-logind', 'systemd-timesyncd', 'dbus-daemon', 'NetworkManager', 'wpa_supplicant', 'polkitd', 'labwc', 'pipewire', 'pipewire-pulse', 'wireplumber', 'bluetoothd', 'ModemManager', 'cupsd', 'avahi-daemon', 'upowerd', 'thermald', 'Xwayland'}
+def procesos():
+    v = {}; hz = os.sysconf('SC_CLK_TCK'); pag = os.sysconf('SC_PAGE_SIZE')
+    for d in glob.glob('/proc/[0-9]*'):
+        s = lee(d + '/stat'); c = lee(d + '/cmdline').replace('\0', ' ').strip()
+        if not s or not c: continue
+        n, r_ = s[s.index('(') + 1:s.rindex(')')], s[s.rindex(')') + 2:].split(); v[int(d[6:])] = {'nombre': n, 'cpu': (int(r_[11]) + int(r_[12])) / hz, 'mem': int(r_[21]) * pag, 'quieto': r_[0] == 'T', 'propio': 'blackline/equipo' in c or '8181' in c and '--type' not in c, 'ini': r_[19]}
+    return v
+def programas(_=None):
+    """Lo que está en marcha, agrupado por programa, con lo que usa de procesador en este momento."""
+    a = procesos(); time.sleep(.6); b = procesos(); g = {}
+    for p, x in b.items():
+        o = g.setdefault(x['nombre'], {'nombre': x['nombre'], 'cpu': 0, 'mem': 0, 'n': 0, 'quieto': True, 'sistema': x['nombre'] in SISTEMA_PROC}); o['mem'] += x['mem']; o['n'] += 1; o['quieto'] &= x['quieto']; o['sistema'] |= x['propio']
+        if p in a: o['cpu'] += max(0, x['cpu'] - a[p]['cpu']) / .6 * 100
+    sw = dict(re.findall(r'^(Swap\w+):\s+(\d+)', lee('/proc/meminfo'), re.M)); return {'programas': sorted(({**o, 'cpu': round(o['cpu'], 1)} for o in g.values()), key=lambda o: (-o['cpu'], -o['mem']))[:60], 'virtual': {'total': int(sw.get('SwapTotal', 0)) * 1024, 'usada': (int(sw.get('SwapTotal', 0)) - int(sw.get('SwapFree', 0))) * 1024}, 'memoria': memoria()}
+def proceso(que, nombre):
+    """Pausa, sigue o cierra un programa. Las partes del sistema no se tocan. Al cerrar se le da tiempo para guardar."""
+    import signal
+    v = [p for p, x in procesos().items() if x['nombre'] == nombre]; todos = procesos()
+    if not v or nombre in SISTEMA_PROC or any(todos.get(p, {}).get('propio') for p in v): return MAL
+    def manda(s):
+        for p in v:
+            try: os.kill(p, s)
+            except OSError: pass
+    if que == 'pausar': manda(signal.SIGSTOP)
+    elif que == 'seguir': manda(signal.SIGCONT)
+    else:
+        manda(signal.SIGCONT); manda(signal.SIGTERM); fin = time.time() + 5
+        while time.time() < fin and any(os.path.exists(f'/proc/{p}') and lee(f'/proc/{p}/stat').split(') ')[-1][:1] != 'Z' for p in v): time.sleep(.2)
+        manda(signal.SIGKILL)
+    return 0, '', ''
 def vistazo(_=None):
     d = discos.lista(); return {'cpu': procesador(), 'temperatura': temperatura(), 'memoria': memoria(), 'bateria': bateria(), 'red': trafico(), 'conectados': conectados(), 'discos': [{'id': x['id'], 'nombre': p['nombre'] or x['nombre'], 'clase': x['clase'], 'sistema': x['sistema'], 'total': p.get('total') or p['gb'], 'libre': p.get('libre'), 'ruta': p['ruta']} for x in d['discos'] for p in x['partes']], 'encendido': int(float((lee('/proc/uptime') or '0').split()[0])), 'pesados': pesados(), 'ultima': ultima()}
 def equipo(_=None):
@@ -188,10 +219,11 @@ def arreglar(x, q):
     if x == 'controladores': return corre('systemctl', 'restart', 'blackline-cuidado')
     return MAL
 def orden(h, x, q):
+    if h.startswith('prog-'): return proceso(h[5:], str(x))
     if h == 'auditar': return auditar(q)
     if h == 'informe': return informe(q)
     if h == 'limpiar': return limpiar(q)
     if h == 'arreglar': return arreglar(x, q)
     if h == 'falla': fallas.append(limpio(x, 160)); del fallas[:-20]; return 0, '', ''
-VER = {'vistazo': vistazo, 'equipo': equipo, 'auditoria': auditoria, 'basura': basura}
-ORDENES = ('auditar', 'informe', 'limpiar', 'arreglar', 'falla')
+VER = {'programas': programas, 'vistazo': vistazo, 'equipo': equipo, 'auditoria': auditoria, 'basura': basura}
+ORDENES = ('prog-pausar', 'prog-seguir', 'prog-cerrar', 'auditar', 'informe', 'limpiar', 'arreglar', 'falla')

@@ -8,7 +8,7 @@ def muestra(p):
     import base64, io; from PIL import Image
     b = io.BytesIO(); Image.open(p).convert('RGB').resize((800, 500)).save(b, 'WEBP', quality=60); print(f'CAPTURA {os.path.basename(p)} {base64.b64encode(b.getvalue()).decode()}')
 class VM:
-    def __init__(self, n, pendrive=True, disco_=False, uefi=False):
+    def __init__(self, n, pendrive=True, disco_=False, uefi=False, memoria=3072):
         self.ser, self.qmp = f'/tmp/bl-{os.getpid()}-{n}.ser', f'/tmp/bl-{os.getpid()}-{n}.qmp'
         kvm = ['-enable-kvm', '-cpu', 'host'] if os.access('/dev/kvm', os.W_OK) else ['-cpu', 'max']; b64 = lambda t: base64.b64encode(t.encode()).decode()
         # La consola de la prueba entra como credencial de la máquina virtual: la imagen que se prueba es la misma que se publica.
@@ -17,7 +17,7 @@ class VM:
         firme = []
         if uefi: shutil.copy('/usr/share/OVMF/OVMF_VARS_4M.ms.fd', f'{O}/vars-{n}.fd'); firme = ['-global', 'driver=cfi.pflash01,property=secure,value=on', '-drive', 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.ms.fd', '-drive', f'if=pflash,format=raw,file={O}/vars-{n}.fd']
         disp = (['-drive', f'file={pen},if=none,id=p,format=raw', '-device', 'usb-storage,drive=p,removable=on,bootindex=0'] if pendrive else []) + (['-drive', f'file={disco},if=none,id=d,format=raw', '-device', 'ide-hd,drive=d,bus=ide.0,model=DISCO-PRUEBA,bootindex=1'] if disco_ else [])
-        self.p = subprocess.Popen(['qemu-system-x86_64', '-M', 'q35,smm=on', *kvm, *firme, '-m', '3072', '-smp', '4', '-display', 'none', '-vga', 'none', '-device', 'virtio-vga,xres=1280,yres=800', *cons,
+        self.p = subprocess.Popen(['qemu-system-x86_64', '-M', 'q35,smm=on', *kvm, *firme, '-m', str(memoria), '-smp', '4', '-display', 'none', '-vga', 'none', '-device', 'virtio-vga,xres=1280,yres=800', *cons,
             '-device', 'qemu-xhci', *disp, '-nic', 'user,model=e1000e', '-device', 'ich9-intel-hda', '-audiodev', 'none,id=a', '-device', 'hda-duplex,audiodev=a', '-device', 'virtio-keyboard-pci', '-device', 'virtio-tablet-pci', '-serial', f'unix:{self.ser},server=on,wait=off', '-qmp', f'unix:{self.qmp},server=on,wait=off'])
         atexit.register(self.p.kill); self.s, self.q = self.une(self.ser), self.une(self.qmp); self.f = self.q.makefile('rw'); self.f.readline(); self.pide('qmp_capabilities'); self.s.setblocking(False); self.log = ''
     def une(self, r):
@@ -107,6 +107,8 @@ def clic(x, y):
     v.pide('input-send-event', events=[{'type': 'abs', 'data': {'axis': 'x', 'value': int(x / 1280 * 32767)}}, {'type': 'abs', 'data': {'axis': 'y', 'value': int(y / 800 * 32767)}}]); time.sleep(.3)
     for d in (True, False): v.pide('input-send-event', events=[{'type': 'btn', 'data': {'down': d, 'button': 'left'}}]); time.sleep(.2)
 v.tecla('esc'); time.sleep(1); clic(163, 766); time.sleep(4); muestra(v.foto('paleta')); v.tecla('esc'); time.sleep(1); clic(24, 18); time.sleep(2); muestra(v.foto('cubo')); v.tecla('esc'); v.tecla('esc')
+pr = ve('programas'); print('programas:', [(x['nombre'], x['cpu'], x['n']) for x in pr['programas'][:6]], 'virtual:', pr['virtual']); assert pr['virtual']['total'] > 0 and any(x['nombre'].startswith('chrom') for x in pr['programas']); v.sh('(sleep 500 &) >/dev/null 2>&1'); assert manda({'hacer': 'prog-pausar', 'valor': 'sleep'})['bien']; assert manda({'hacer': 'prog-cerrar', 'valor': 'sleep'})['bien']; assert not manda({'hacer': 'prog-cerrar', 'valor': 'labwc'})['bien']; assert v.sh('pgrep -x sleep')[1] != 0
+r = manda({'hacer': 'captura', 'valor': True}); assert r['bien'] and 'png' in v.sh('ls /home/blackline/Downloads')[0], r; print('captura:', r['dato'])
 # Terminal, y código del escritorio con vuelta automática si no llega a dibujarse.
 r = manda({'hacer': 'terminal', 'valor': True}); assert r['bien'], r; v.hasta('pgrep -a foot', 'foot'); time.sleep(3); muestra(v.foto('terminal')); v.sh('pkill foot')
 r = manda({'hacer': 'codigo-editar'}); assert r['bien'], r; v.sh('pkill foot'); assert v.sh('test -f /datos/codigo/escritorio/index.html')[1] == 0; assert manda({'hacer': 'codigo-guardar', 'valor': 'nada'})['bien']; v.sh("sed -i 's/instantiate/noexiste/g' /datos/codigo/escritorio/app.js; pkill chromium"); print('código roto: esperando que vuelva el original'); v.hasta('ls /datos/codigo', r'escritorio \d', 150); v.hasta('pgrep -c -f "[c]hromium.*8181"', r'^[1-9]'); viva('recuperado'); print('el escritorio original volvió solo:', ve('codigo')['aviso'])
@@ -117,6 +119,6 @@ print('sin la palabra:', manda({'hacer': 'instalar', 'valor': d})); time.sleep(1
 print('instalar:', manda({'hacer': 'instalar', 'valor': d, 'palabra': 'ERASE'})); o = v.hasta('cat /run/blackline-instalar', r'"(listo|falla)"', 400); print(o); assert '"listo"' in o; print(v.sh(f'lsblk -no NAME,SIZE,LABEL {d}')[0]); v.fin()
 def sigue(v, donde):
     assert v.sh('cat /home/blackline/Downloads/vuelta.txt')[0] == 'vuelta', 'las descargas no quedaron'; assert v.hasta('lpstat -e', 'Laser'); v.hasta('cat /run/blackline-datos', r'/dev/sd[a-z]\d'); assert v.sh('cat /datos/marca')[0] == 'prueba'; assert 'Campo Norte' in v.sh('nmcli -t -f NAME con')[0]; v.hasta(API + 'estado', '"cable"'); print(donde, 'conserva los datos y la red guardada')
-v = enciende('pendrive-bios'); sigue(v, 'pendrive en modo BIOS:'); v.fin()
+v = enciende('pendrive-bios', memoria=2048); sigue(v, 'pendrive en modo BIOS:'); v.fin()
 v = enciende('disco-bios', pendrive=False, disco_=True); sigue(v, 'instalado, modo BIOS:'); viva('instalado'); muestra(v.foto('instalado')); assert 'DISCO' not in v.sh(API + 'discos')[0]; v.fin()
 v = enciende('disco-uefi', pendrive=False, disco_=True, uefi=True); sigue(v, 'instalado, Arranque Seguro:'); v.fin(); print('OK')

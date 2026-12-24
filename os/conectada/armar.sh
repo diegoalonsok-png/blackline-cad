@@ -9,7 +9,7 @@ P=(linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv udev dbus 
   network-manager wpasupplicant dnsmasq-base modemmanager usb-modeswitch iw rfkill wireless-regdb bluez
   pipewire pipewire-pulse pipewire-alsa wireplumber libspa-0.2-bluetooth alsa-ucm-conf
   cups cups-client cups-filters cups-ipp-utils ipp-usb avahi-daemon avahi-utils libnss-mdns bluez-cups printer-driver-hpcups printer-driver-brlaser printer-driver-splix printer-driver-gutenprint printer-driver-ptouch foomatic-db-compressed-ppds sane-utils sane-airscan
-  smartmontools exfatprogs eject xorriso iproute2 foot fonts-noto-mono bash nano less git
+  grim slurp systemd-zram-generator smartmontools exfatprogs eject xorriso iproute2 foot fonts-noto-mono bash nano less git
   upower brightnessctl thermald pciutils usbutils mesa-va-drivers intel-media-va-driver v4l-utils
   labwc chromium python3 fonts-noto-core fonts-noto-color-emoji xwayland libgl1-mesa-dri
   shim-signed grub-efi-amd64-signed grub-efi-amd64-bin grub-pc-bin grub2-common efibootmgr parted gdisk fdisk e2fsprogs dosfstools debian-archive-keyring ca-certificates curl tzdata systemd-timesyncd
@@ -34,6 +34,7 @@ chroot "$R" sh -ec '
   systemctl enable blackline-firmware blackline-cuidado blackline-placas blackline-datos blackline-equipo blackline-sesion cups avahi-daemon NetworkManager bluetooth ModemManager systemd-timesyncd; systemctl disable getty@tty1 || true; systemctl set-default multi-user.target
   sed -i "s/^Browsing .*/Browsing No/; s/^WebInterface .*/WebInterface No/" /etc/cups/cupsd.conf; sed -i "s/^v4l$/#v4l/; s/^escl$/#escl/; s/^net$/#net/" /etc/sane.d/dll.conf
   systemctl disable smartmontools 2>/dev/null || true; ls /usr/sbin/cups-browsed 2>/dev/null && exit 1
+  printf "[zram0]\nzram-size = min(ram, 8192)\ncompression-algorithm = zstd\nswap-priority = 100\n" > /etc/systemd/zram-generator.conf; printf "vm.swappiness=150\nvm.page-cluster=0\n" > /etc/sysctl.d/60-blackline.conf
   update-initramfs -u -k all'
 mkdir -p "$R/usr/lib/blackline-efi"; grub-mkimage -O i386-efi -p /EFI/debian -o "$R/usr/lib/blackline-efi/BOOTIA32.EFI" part_gpt part_msdos fat iso9660 search search_label search_fs_uuid normal configfile linux all_video gfxterm echo test
 cp "$R"/boot/vmlinuz-* "$O/iso/live/vmlinuz"; cp "$R"/boot/initrd.img-* "$O/iso/live/initrd"

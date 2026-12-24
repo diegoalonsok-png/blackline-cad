@@ -75,6 +75,6 @@
   for (const x of [barra, caja]) for (const k of ['pointerdown', 'pointerup', 'click', 'wheel']) x.addEventListener(k, v => v.stopPropagation());
   addEventListener('pointerdown', v => { if (!caja.hidden && !caja.contains(v.target) && !barra.contains(v.target)) abre(''); });
   // El menú del cubo llega por acá: energía y paneles.
-  window.BlacklineEquipo = k => { const a = { 10: 'apagar', 11: 'reiniciar', 12: 'suspender' }[k]; if (a) return void manda({ hacer: a }); if (k === 20 || k === 21) return abre(k === 20 ? 'red' : 'bt'); abre(''); window.BlacklinePanel?.abrir({ 22: 'discos', 23: 'impresoras', 24: 'estado' }[k] || 'estado'); };
+  window.BlacklineEquipo = k => { if (typeof k === 'string') return void manda({ hacer: 'programa', valor: k }); const a = { 10: 'apagar', 11: 'reiniciar', 12: 'suspender' }[k]; if (a) return void manda({ hacer: a }); if (k === 30 || k === 32) return void setTimeout(() => manda({ hacer: 'captura', valor: k === 32, en: !es() }), 250); if (k === 20 || k === 21) return abre(k === 20 ? 'red' : 'bt'); abre(''); window.BlacklinePanel?.abrir({ 22: 'discos', 23: 'impresoras', 24: 'estado', 25: 'programas' }[k] || 'estado'); };
   document.body.append(caja, barra); lee(); setInterval(() => { if (!document.hidden && !ocupado) lee(); }, 8000);
 })();
