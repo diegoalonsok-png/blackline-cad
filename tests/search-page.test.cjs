@@ -26,7 +26,7 @@ function page(fetch){
  for(const [,file] of html.matchAll(/<script defer src="\.\/([\w.-]+)\?/g))vm.runInContext(read(file),ctx,{filename:file});
  const tab=s=>tabs.find(b=>b.dataset.scope===s);
  const search=q=>{nodes.q.value=q;return nodes.form.requestSubmit()};
- const first=()=>nodes.catalogue.children.find(n=>n.className==="cad-grid")?.children[0];
+ const first=()=>{const c=nodes.catalogue.children.find(n=>n.className==="cad-grid")?.children[0];return c?.className==="cad-item"?c.children[0]:c};
  return {nodes,tab,search,first,ctx};
 }
 test("private search uses no requests or remote previews and clears state",async()=>{
