@@ -1,6 +1,6 @@
 /* Blackline Axo · modelos 3D de cualquier programa (24 dic 2026): GLB, glTF, OBJ con su MTL, 3DS y STL. Cada uno se convierte a las tintas
    de Axo, en metros, y si trae demasiado detalle se simplifica. Todo pasa en la computadora de quien lo abre. */
-import {openGLB,trisOf,inkOf,count,simplify,bounds,read3DS} from './convert.mjs';import {meshes} from './files.mjs';
+import {openGLB,trisOf,inkOf,count,bounds,read3DS} from './convert.mjs';import {meshes} from './files.mjs';import {refine} from './fine.mjs';
 export const OPENS=/\.(glb|gltf|obj|3ds|stl)$/i,MAX=9000;
 const paint=async(json,bins,file)=>{const px=[];for(const im of json.images||[]){try{let b;if(im.bufferView!==undefined){const v=json.bufferViews[im.bufferView],d=bins[v.buffer||0];b=new Blob([new Uint8Array(d.buffer,d.byteOffset+(v.byteOffset||0),v.byteLength)],{type:im.mimeType||'image/png'})}else b=im.uri.startsWith('data:')?await (await fetch(im.uri)).blob():file(im.uri);if(!b)throw Error('no');const m=await createImageBitmap(b,{resizeWidth:256,resizeHeight:256}),c=new OffscreenCanvas(256,256),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0);px.push(x.getImageData(0,0,256,256).data)}catch{px.push(null)}}
  return (i,u,v)=>{const d=px[i];if(!d)return null;const x=Math.min(255,(u-Math.floor(u))*256|0),y=Math.min(255,(v-Math.floor(v))*256|0),o=(y*256+x)*4;return [d[o],d[o+1],d[o+2]]}};
@@ -15,6 +15,6 @@ export async function bring(files){
  else if(ext==='obj')by=readOBJ(await main.text(),await (L.find(f=>/\.mtl$/i.test(f.name))?.text()??''));else if(ext==='3ds')by=read3DS(await main.arrayBuffer());else by=readSTL(await main.arrayBuffer());
  for(const l of by.values())for(const t of l)for(const v of t)if(!v.every(Number.isFinite))throw Error('bad');const n=count(by);if(!n)throw Error('bad');
  // Sólo glTF dice su unidad. En los demás, algo de más de 200 está en milímetros.
- const long=Math.max(...bounds(by).size),k=ext!=='glb'&&ext!=='gltf'&&long>200?.001:1;by=simplify(by,MAX);if(k!==1)for(const [c,l] of by)by.set(c,l.map(t=>t.map(v=>v.map(q=>q*k))));const g=meshes(by);if(!g)throw Error('bad');return {g,name:main.name.replace(/\.\w+$/,''),size:bounds(by).size,cut:n>MAX?[n,count(by)]:null}}
+ const long=Math.max(...bounds(by).size),k=ext!=='glb'&&ext!=='gltf'&&long>200?.001:1;by=await refine(by,MAX);if(k!==1)for(const [c,l] of by)by.set(c,l.map(t=>t.map(v=>v.map(q=>q*k))));const g=meshes(by);if(!g)throw Error('bad');return {g,name:main.name.replace(/\.\w+$/,''),size:bounds(by).size,cut:n>MAX?[n,count(by)]:null}}
 /** Pone de pie un modelo que vino acostado, o al revés. */
 export function stand(g){const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0],parts=g.parts.map(p=>({...p,polys:p.polys.map(q=>q.map(v=>{const w=[v[0],-v[2],v[1]];w.forEach((n,i)=>{lo[i]=Math.min(lo[i],n);hi[i]=Math.max(hi[i],n)});return w}))}));const o=[0,(lo[1]+hi[1])/2,lo[2]];return {...g,parts:parts.map(p=>({...p,polys:p.polys.map(q=>q.map(v=>v.map((n,i)=>+(n-o[i]).toFixed(4))))}))}}
