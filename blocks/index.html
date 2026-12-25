@@ -368,4 +368,4 @@ const urlParams=new URLSearchParams(location.search),requestedCategory=urlParams
 const requestedBlock=urlParams.get('block');
 if(safeId(requestedBlock))$('search').value=requestedBlock;else if(urlParams.get('q'))$('search').value=urlParams.get('q').slice(0,160);
 lang=urlParams.get('lang')==='en'?'en':urlParams.get('lang')==='es'?'es':saved('blackline-blocks-lang')==='es'?'es':'en';theme=saved('blackline-blocks-theme')==='dark'?'dark':'light';apply();load();
-</script></body></html>
+</script><script defer src="/assets/mind-link.js?v=1"></script></body></html>

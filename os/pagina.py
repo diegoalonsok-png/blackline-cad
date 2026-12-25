@@ -167,7 +167,7 @@ if(new URLSearchParams(location.search).get('pago')==='cancelado')msg.textConten
 buy.onclick=function(){{buy.disabled=true;msg.textContent=T.open;
 fetch(api+'/api/os-checkout',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{lang:T.lang}})}}).then(function(r){{return r.json()}}).then(function(j){{if(!/^https:\\/\\/([a-z0-9-]+\\.)*stripe\\.com\\//.test(j.url||''))throw 0;location.assign(j.url)}}).catch(function(){{buy.disabled=false;msg.textContent=T.fail}})}};
 addEventListener('pageshow',function(e){{if(e.persisted)buy.disabled=false}})}})();
-</script><!--/email_off--></body></html>
+</script><!--/email_off--><script defer src="/assets/mind-link.js?v=1"></script></body></html>
 '''
 os.makedirs(f'{here}/es', exist_ok=True)
 for en, f in ((False, 'es/index.html'), (True, 'index.html')): open(f'{here}/{f}', 'w').write(page(en))
