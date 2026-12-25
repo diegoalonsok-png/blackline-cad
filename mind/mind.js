@@ -1,4 +1,4 @@
-import {callosum,KINDS} from './callosum.mjs?v=3';import {verify,execute} from './run.mjs?v=2';import * as U from './files-ui.mjs?v=2';import {COVERS,image} from './covers.mjs?v=1';import {studio} from './studio.mjs?v=1';let desk=null;
+import {callosum,KINDS} from './callosum.mjs?v=3';import {verify,execute} from './run.mjs?v=2';import * as U from './files-ui.mjs?v=3';import {COVERS,image} from './covers.mjs?v=1';import {studio} from './studio.mjs?v=1';let desk=null;
 const $=i=>document.getElementById(i),store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}},del(k){try{localStorage.removeItem(k)}catch{}}},list=k=>{try{const v=JSON.parse(store.get(k)||'[]');return Array.isArray(v)?v:[]}catch{return []}};
 let lang=new URLSearchParams(location.search).get('lang')||store.get('blackline-mind-lang')||'en';if(lang!=='es')lang='en';const t=(e,s)=>lang==='es'?s:e,es=()=>lang==='es';
 const el=(n,o={},...k)=>{const e=Object.assign(document.createElement(n),o);e.append(...k);return e},btn=(a,fn,c='')=>el('button',{type:'button',textContent:a,onclick:fn,className:c});

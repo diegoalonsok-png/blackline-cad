@@ -420,7 +420,7 @@
   }
   return out;
  }
- const simpleName=(it,names)=>{const n=names.get(it.id)||tr(it.name);return /^userdx4-/.test(it.id)?n.replace(/ · escala estimada| · parcial/g,'')+(it.importFlags&1?' · '+T('check scale','revisar escala'):'')+(it.importFlags&6?' · '+T('partial','parcial'):''):n};
+ const simpleName=(it,names)=>{const n=names.get(it.id)||(it.en&&!es()?it.en:tr(it.name));return /^userdx4-/.test(it.id)?n.replace(/ · escala estimada| · parcial/g,'')+(it.importFlags&1?' · '+T('check scale','revisar escala'):'')+(it.importFlags&6?' · '+T('partial','parcial'):''):n};
  // Prebuilt thumbnails are optional; local geometry remains the insertion source.
  let previewObserver=null,previewFrame=0,previewQueue=[],previewEpoch=0,staticIds=new Set(),staticLoad=null;
  function loadStaticPreviews(){
