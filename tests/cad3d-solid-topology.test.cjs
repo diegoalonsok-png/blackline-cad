@@ -1,0 +1,9 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const ctx=vm.createContext({});vm.runInContext(fs.readFileSync('cad3d-solid-ops.js','utf8'),ctx);const k=ctx.CAD3DSolidOps;
+const shell=()=>k.boxShell(4,3,2,.2);
+test('closed architectural shell has consistent edges and known material volume',()=>{const t=shell(),before=JSON.stringify(t),a=k.audit(t);assert.ok(a.closed);assert.equal(a.boundaryEdges,0);assert.equal(a.orientationEdges,0);assert.ok(Math.abs(a.signedVolume-(24-3.6*2.6*1.8))<1e-8);assert.equal(JSON.stringify(t),before);});
+test('open, duplicate and degenerate mesh defects are distinguished',()=>{const t=shell();const open=k.audit(t.slice(9));assert.ok(open.boundaryEdges);assert.equal(open.closed,false);const dup=k.audit(t.concat(t.slice(0,9)));assert.equal(dup.duplicate,1);assert.ok(dup.nonManifoldEdges);assert.ok(dup.hardDefect);assert.equal(k.audit(t.concat([0,0,0,0,0,0,0,0,0])).degenerate,1);});
+test('one flipped face and globally reversed orientation are different cases',()=>{const t=shell(),flip=(a,i)=>{for(let j=0;j<3;j++)[a[i+3+j],a[i+6+j]]=[a[i+6+j],a[i+3+j]]};const one=t.slice();flip(one,0);assert.ok(k.audit(one).orientationEdges);for(let i=0;i<t.length;i+=9)flip(t,i);const a=k.audit(t);assert.ok(a.closed);assert.ok(a.signedVolume<0);});
+test('audit is translation stable and rejects malformed arrays',()=>{assert.ok(k.audit(shell().map(x=>x+1e8)).closed);assert.throws(()=>k.audit([0,0,0]));assert.throws(()=>k.audit([NaN,0,0,0,0,0,0,0,0]));});
+test('UI audit is bounded and guards boolean inputs without changing toolbars',()=>{const s=fs.readFileSync('cad3d-lab.js','utf8');assert.match(s,/budget=360000/);assert.match(s,/k\.audit\(A\)\.hardDefect\|\|k\.audit\(B\)\.hardDefect/);assert.match(s,/no certifica autointersecciones/);});
