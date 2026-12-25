@@ -13,9 +13,12 @@ export function cover(W){const S=.1,R=6,B=W.map(span),x0=Math.min(...B.map(b=>b[
  const ex=[...new Set(B.flatMap(b=>[b[0],b[2]]))],ey=[...new Set(B.flatMap(b=>[b[1],b[3]]))],snap=(v,L)=>{const n=L.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a,1e9);return Math.abs(n-v)<.16?n:v};
  return done.map(([a,b,c,d])=>[snap(x0+a*S,ex),snap(y0+b*S,ey),snap(x0+c*S,ex),snap(y0+d*S,ey)]).filter(r=>r[2]-r[0]>.15&&r[3]-r[1]>.15)}
 /** Piezas de losa que le faltan a la casa; [] si ya tiene cubierta o si no hay casa que cubrir. */
+export const EAVE=.3;
+/** Une rectángulos que se pisan y los devuelve sin superponerse, en la menor cantidad de paños. */
+export function join(L){const u=i=>[...new Set(L.flatMap(r=>[r[i],r[i+2]]).map(v=>+v.toFixed(3)))].sort((a,b)=>a-b).filter((v,k,a)=>!k||v-a[k-1]>.02),X=u(0),Y=u(1),out=[];let live=[];for(let j=0;j+1<Y.length;j++){const y=(Y[j]+Y[j+1])/2,row=[];for(let i=0;i+1<X.length;i++){const x=(X[i]+X[i+1])/2;if(!L.some(r=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3]))continue;const z=row.at(-1);if(z&&z[1]===X[i])z[1]=X[i+1];else row.push([X[i],X[i+1]])}const keep=[];for(const q of live){const m=row.find(r=>r[0]===q[0]&&r[1]===q[2]);if(m){m.got=1;q[3]=Y[j+1];keep.push(q)}else out.push(q)}for(const r of row)if(!r.got)keep.push([r[0],Y[j],r[1],Y[j+1]]);live=keep}return [...out,...live]}
 /** Las piezas que puso este programa: si la casa cambió, se vuelven a hacer sobre el contorno nuevo. */
 export const isAuto=e=>e?.o==='flatroof'&&e.p?.h===.2&&e.p?.b===0&&!e.r;
 export function roofFor(parts,thick=.2){const T=top(parts);if(!T)return [];const R=cover(T.W),area=l=>l.reduce((n,r)=>n+(r[2]-r[0])*(r[3]-r[1]),0),A=area(R);if(A<6)return [];
  const inside=(p,q)=>R.some(r=>p>r[0]&&p<r[2]&&q>r[1]&&q<r[3]);let has=0;for(const p of parts){if(p.k!=='roof'&&!(p.k==='slab'&&p.z>=T.z-.45)&&!(p.k==='roof'))continue;if(p.t!=='box'){has+=A;break}if(inside(p.x,p.y)||p.w*p.d>A*.3)has+=p.w*p.d}
  if(has>A*.5)return [];const L=R.length<=24?R:[T.W.map(span).reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])])];
- return L.map(r=>({o:'flatroof',x:+((r[0]+r[2])/2).toFixed(3),y:+((r[1]+r[3])/2).toFixed(3),z:+T.z.toFixed(3),p:{w:+(r[2]-r[0]).toFixed(3),d:+(r[3]-r[1]).toFixed(3),h:thick,b:0}}))}
+ /* La losa de techo siempre vuela hacia afuera: protege el muro y da sombra en la fachada. */const E=EAVE;return join(L.map(r=>[r[0]-E,r[1]-E,r[2]+E,r[3]+E])).map(r=>({o:'flatroof',x:+((r[0]+r[2])/2).toFixed(3),y:+((r[1]+r[3])/2).toFixed(3),z:+T.z.toFixed(3),p:{w:+(r[2]-r[0]).toFixed(3),d:+(r[3]-r[1]).toFixed(3),h:thick,b:0}}))}
