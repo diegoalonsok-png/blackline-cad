@@ -75,10 +75,14 @@ sums: when figures must be calculated, up to 4 arithmetic expressions with digit
  }catch{return reply({error:"source",query,subject},502)}
 }
 /** Los párrafos de la enciclopedia más cercanos a una pregunta: {found, best:[{p:{title,url},text,s}]}. */
-export async function articles(env,{subject,query,lang,signal}){
-  const found=await topic(subject,lang,{signal}),picks=new Map(),add=(l,t)=>{if(t&&picks.size<3)picks.set(l+t,{lang:l,title:t})};
+export async function articles(env,{subject,query,lang,signal,wide}){
+  const [T,S]=await Promise.allSettled([topic(subject,lang,{signal}),wide?Promise.allSettled([[lang,subject],[lang==='es'?'en':'es',wide]].filter(x=>x[1]).map(async([l,t])=>(await wiki(l+'.wikipedia.org',{action:'query',list:'search',srsearch:t,srlimit:'3',srnamespace:'0'},signal)).query.search.map(x=>[l,x.title]))):[]]);
+  // Un tema («fisuras del hormigón») no siempre tiene un artículo con su nombre: se busca también por contenido, en los dos idiomas.
+  const found=T.status==='fulfilled'?T.value:{entity:null,related:[]},text=(S.value||[]).flatMap(x=>x.status==='fulfilled'?x.value:[]);if(T.status==='rejected'&&!text.length)throw T.reason;
+  const picks=new Map(),add=(l,t,n=3)=>{if(t&&picks.size<n)picks.set(l+t,{lang:l,title:t})};
   if(found.entity){add(found.entity.lang,found.entity.title);const other=found.entity.lang==="es"?"en":"es";add(other,found.entity.names?.[other])}
   else for(const x of found.related.slice(0,2))add(x.lang,x.title);
+  for(const [l,t] of text)add(l,t,6);
   if(!picks.size)return {found,best:[]};
   const pages=(await Promise.allSettled([...picks.values()].map(async p=>{
    const host=p.lang+".wikipedia.org",[a,b]=await Promise.allSettled([wiki(host,{action:"query",prop:"extracts|info",inprop:"url",explaintext:"1",exlimit:"1",redirects:"1",titles:p.title},signal),wiki(host,{action:"query",prop:"revisions",rvprop:"content",rvslots:"main",rvsection:"0",redirects:"1",titles:p.title},signal)]);
