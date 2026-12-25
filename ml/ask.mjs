@@ -1,0 +1,4 @@
+/* Le hace a Mind, en el sitio publicado, las preguntas de ASK (separadas por |) y escribe cada respuesta entera, con sus pasos. */
+const S='https://blackline-cad.org';
+const A=String(process.env.ASK||'').trim(),LIST=A.startsWith('[')?JSON.parse(A):A.split('|').map(x=>x.trim()).filter(Boolean).map(q=>({q,lang:/^(what|how|why|who|when|which|is|explain|compare)\b/i.test(q)?'en':'es'}));
+for(const b of LIST.slice(0,14)){const {q}=b;const t0=Date.now();try{const r=await fetch(S+'/mind/think',{method:'POST',headers:{'user-agent':'BlacklineGuard/1.0',Origin:S,'Sec-Fetch-Site':'same-origin','Content-Type':'application/json'},body:JSON.stringify(b),signal:AbortSignal.timeout(150000)});console.log('ASK '+JSON.stringify({q,status:r.status,ms:Date.now()-t0,lines:(await r.text()).trim().split('\n')}))}catch(e){console.log('ASK '+JSON.stringify({q,error:String(e)}))}}
