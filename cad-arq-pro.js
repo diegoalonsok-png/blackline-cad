@@ -1992,6 +1992,7 @@ function openArchitectureBar(focus=true){
    if(run.disabled)return;stopDictation();const raw=input.value.trim().replace(/\s+/g,' ');if(!raw){input.focus();return}
    if(S().tool!=='select'||S().stage.length){CORE.toast('Terminá el comando CAD actual o presioná Esc / Finish current CAD command first');return}
    const autoDim=window.CAD2D_AUTO_DIM?.mode(raw);if(autoDim){EXT.cancelArchitectureCommand();window.CAD2D_AUTO_DIM.run(autoDim);return;}
+   if(window.BlacklineRoomsBar?.ask(raw)){input.value='';return true}
    {const want=window.BlacklineAutoSheet&&S().entities.length>3&&!/\b(?:detalles?|egip\w*|details?)\b/i.test(raw)?await window.BlacklineAutoSheet.asked(raw):null;if(want){EXT.cancelArchitectureCommand();input.value='';run.disabled=true;try{const r=window.BlacklineOrders?await window.BlacklineOrders.ask(raw):[await window.BlacklineAutoSheet.run(want)];CORE.toast(r.map(q=>q.say).join(' '))}finally{run.disabled=false}return;}}
    if(window.BlacklineLaminas?.parse(raw)&&!/\b(?:ba[ñn]os?|cocinas?|detalles?|egip\w*|bathrooms?|kitchens?|details?)\b/i.test(raw)){EXT.cancelArchitectureCommand();window.BlacklineLaminas.open(raw);return;}
    const route=arqRouteOf(raw);
