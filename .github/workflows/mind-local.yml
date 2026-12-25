@@ -2,11 +2,12 @@ name: Mind on the device
 on:
   push: {branches: [prueba-modelos]}
 permissions: {contents: read}
+concurrency: {group: modelos, cancel-in-progress: true}
 jobs:
   models:
     runs-on: macos-15
     timeout-minutes: 90
-    strategy: {fail-fast: false, matrix: {ids: ['Qwen3.5-0.8B-q4f16_1-MLC Qwen2.5-1.5B-Instruct-q4f16_1-MLC MiniCPM5-2B-q4f16_1-MLC','Qwen3.5-2B-q4f16_1-MLC gemma-4-E2B-it-q4f16_1-MLC','Qwen3.5-4B-q4f16_1-MLC']}}
+    strategy: {fail-fast: false, matrix: {ids: ['Qwen2.5-1.5B-Instruct-q4f16_1-MLC MiniCPM5-2B-q4f16_1-MLC Qwen3.5-0.8B-q4f16_1-MLC','Qwen3.5-2B-q4f16_1-MLC gemma-4-E2B-it-q4f16_1-MLC','Qwen3.5-4B-q4f16_1-MLC']}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
