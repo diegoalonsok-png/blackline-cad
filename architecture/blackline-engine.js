@@ -623,7 +623,7 @@ function compoundPlan(spec){
   const prefix='v'+v+'-',rects=[],requests=[],raw=[],roomSpecs=[];
   const makeRoom=(id,kind,x,y,w,d,side,fixtures)=>{
    const X=x+w+t,Y=y+d+t;
-   const room={id:prefix+id,kind,clearBounds:[dx+x+t/2,y+t/2,w,d]};
+   const room={id:prefix+id,kind,clearBounds:[dx+x+t/2,y+t/2,w,d],...(id==='service'&&kind==='bathroom'?{use:'toilette'}:{})};
    out.rooms.push(room);
    out.virtualDimensions.push({room:room.id,axis:'width',value:w,editable:false},{room:room.id,axis:'depth',value:d,editable:false});
    rects.push({x,y,X,Y});roomSpecs.push({room,x,y,X,Y,w,d,side,fixtures});
@@ -710,7 +710,13 @@ function compoundPlan(spec){
   }
   for(const {room,x,y,X,Y,w,d,side,fixtures,entryX,exitX,exitY,hallEntry,sideWindow,sideWindowRight} of roomSpecs){
    const reverse=side==='N',west=side==='W',entry=entryX??(west?d:w)/2,zone=R(entry-door/2,0,door,door),zones=[zone,...(exitX==null?[]:[R(exitX-door/2,d-door,door,door)]),...(exitY==null?[]:[R(w-door,exitY-door/2,door,door)])];
-   let layout=null;const options=(spec.lastSuite||spec.integrated)&&room.kind==='bedroom'?[fixtures,['singlebed','wardrobe'],['bed'],['singlebed']]:spec.kind==='compound_linked_pair'||spec.lastSuite&&room.kind==='bathroom'||['laundry','office'].includes(room.kind)||spec.integrated&&room.kind==='living'?[fixtures]:spec.integrated&&room.kind==='bathroom'&&fixtures.includes('shower')?[fixtures,['toilet','basin','shower']]:[fixtures,fixtures.filter(k=>k!=='bidet'),fixtures.slice(0,1),[]];for(const items of options){
+   let layout=null;const options=(spec.lastSuite||spec.integrated)&&room.kind==='bedroom'?[fixtures,['singlebed','wardrobe'],['bed'],['singlebed']]:spec.kind==='compound_linked_pair'||spec.lastSuite&&room.kind==='bathroom'||['laundry','office'].includes(room.kind)||spec.integrated&&room.kind==='living'?[fixtures]:spec.integrated&&room.kind==='bathroom'&&fixtures.includes('shower')?[fixtures,['toilet','basin','shower']]:[fixtures,fixtures.filter(k=>k!=='bidet'),fixtures.slice(0,1),[]];
+   // Try smaller real fixtures before deleting essential equipment.
+   if(spec.kind==='compound_house'&&room.kind==='bathroom'&&room.use!=='toilette'&&fixtures.includes('shower')&&options.some(o=>o.length<3)){
+    const at=options.findIndex(o=>o.length<3);
+    options.splice(at,0,['toilet','basin45','shower'],['toiletCompact','basin45','shower'],['toiletCompact','basin45','shower75']);
+   }
+   for(const items of options){
     try{layout=arrange(west?d:w,west?w:d,items,zones,lv);if(items.join(',')!==fixtures.join(','))notes.add(room.kind+': equipamiento adaptado ('+items.join(', ')+'); revisar '+fixtures.filter(k=>!items.includes(k)).join(', '));break}catch(e){}
    }
    if(!layout)throw Error('No se pudo preparar el ambiente.');
