@@ -254,3 +254,4 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 ## 2026-12-25 · Pie del portal
 - CAD2D3D BIM™ by Blackline · Empresa privada · © 2025–2026 Diego Kurilo · Todos los derechos reservados. Se usa ™ y no ®: el ® queda para cuando exista el registro de la marca.
 - Los precios pasaron al final del portal (`#pricing`, antes del cierre) como un cuadro: lo gratis arriba y lo pago abajo, por plan. Los valores salen de `cad-plan.js`; si cambian allí, cambian también acá. No se prueba ningún cobro con este cambio.
+- Paso «Caminá por adentro» del portal: imagen terminada del comedor de Casa Pilar con texturas propias (`assets/casas/pilar-interior-real.webp`). La captura anterior sigue en `assets/casas/pilar-interior.webp`.
