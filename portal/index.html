@@ -77,7 +77,7 @@ h1,h2,h3,p{margin:0}
 .footer-links{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:18px 30px;justify-content:end;max-width:500px;margin-left:auto}
 .footer-links a{color:#888484;font-size:15px}
 .footer-links a:hover{color:#eee}
-.footer-bottom{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;margin-top:22px;display:flex;justify-content:space-between;color:#666;font:10px/14px var(--mono);letter-spacing:.4px}
+.footer-bottom{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;margin-top:22px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;color:#a3a3a3;font:14px/20px var(--sans,Roboto,sans-serif)}.footer-brand sup{font-size:.95em;line-height:0;vertical-align:baseline;margin-left:1px;font-weight:400}
 @media(max-width:1050px){.hero{grid-template-columns:1fr 1fr;gap:2%;padding-left:3%;padding-right:3%;min-height:520px}.hero-title{max-width:560px}.feature-row{gap:24px}.tool-board{grid-template-columns:repeat(3,minmax(0,1fr))}.block-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.header{margin-top:6px}.hero{grid-template-columns:1fr;min-height:0;padding:24px 4% 38px;gap:12px}.hero-left{width:min(100%,460px)}.hero-title{width:min(100%,440px);justify-self:center;margin-top:-20px}.hero-title img{max-height:430px}.section{padding:48px 4%}.section-head,.blocks-intro{display:block}.feature-row{grid-template-columns:1fr;gap:22px}.visual-panel{min-height:240px}.tool-board{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px}.bim-grid{grid-template-columns:1fr}.bim-card{border-right:0;border-bottom:1px solid var(--line)}.block-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.block-preview{height:130px}.download-section{padding:50px 4%}.download-pill{height:70px}.download-pill .arrow{width:44px;height:44px}.footer{grid-template-columns:1fr;padding:48px 4% 24px}.footer-links{margin-left:0;justify-content:start}.footer-bottom{flex-direction:column;gap:8px}}
 
@@ -841,13 +841,13 @@ html[data-theme=light] .portal-header .brand .cad2d-logo-symbol{color:#555}
 </main>
 
   <footer class="footer">
-    <div><div class="footer-brand">CAD2D3D BIM</div><p>The web-based CAD solution for designers, architects, and engineers. Create professional 2D and 3D projects directly in your browser.</p></div>
+    <div><div class="footer-brand">CAD2D3D BIM<sup>™</sup></div><p>The web-based CAD solution for designers, architects, and engineers. Create professional 2D and 3D projects directly in your browser.</p></div>
     <nav class="footer-links" aria-label="Footer"><a href="#download">Download</a><a href="/axo/">Blackline Axo</a><a href="/mind/">Blackline Mind</a><a href="/games/">Blackline Games</a><a href="/convert/">Blackline Convert</a><a href="/blocks/">Blackline Blocks</a><a href="/plans/">Blackline Plans</a><a href="/styles/">Blackline Styles</a><a href="/hatches/">Blackline Hatches</a><a href="/textures/">Blackline Textures</a><a href="/os/">Blackline OS</a>
       <a href="/plans/works" lang="en">Architectural works index</a><a href="/blocks/categories" lang="en">CAD block categories</a><a href="/online-2d-3d-cad" lang="en">Online 2D/3D CAD</a><a href="/cad-2d-3d-online" lang="es">CAD 2D/3D en español</a><a href="#top">Home</a><a href="#features">Features</a><a href="https://blackline-cad.org/?mode=plans" target="_blank" rel="noopener">Pricing</a>
       <a id="portal-docs" href="https://blackline-cad.org/manual-comandos.html" target="_blank" rel="noopener">Documentation</a><a href="https://github.com/diegoalonsok-png/blackline-cad" target="_blank" rel="noopener">GitHub Repository</a>
       <a id="portal-contact" href="mailto:contacto@blackline-cad.org?subject=CAD2D3D%20BIM%20-%20Contact">Contact</a>
     </nav>
-    <div class="footer-bottom"><span>CAD2D3D BIM · BLACKLINE</span><a href="/legal">Legal and privacy</a></div>
+    <div class="footer-bottom"><span>CAD2D3D BIM™ by Blackline · <span data-module-en="Privately owned company" data-module-es="Empresa privada">Privately owned company</span></span><span>© 2025–2026 Diego Kurilo · <span data-module-en="All rights reserved" data-module-es="Todos los derechos reservados">All rights reserved</span></span><a href="/legal">Legal and privacy</a></div>
   </footer>
 </div>
 

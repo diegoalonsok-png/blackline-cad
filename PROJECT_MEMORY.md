@@ -245,3 +245,6 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Hoja a medida (`CUSTOM`, por ejemplo 150 × 75 cm) en `cad-sheets.js`, con marco y rótulo de la norma elegida.
 - `axo/casas.mjs`: Casa Pilar y Casa del patio como modelos editables de Axo («casa pilar» en el cuadro de pedidos).
 - En las láminas y videos de la portada se usan casas con carácter (Casa Pilar), nunca una casa que parezca una caja.
+
+## 2026-12-25 · Pie del portal
+- CAD2D3D BIM™ by Blackline · Empresa privada · © 2025–2026 Diego Kurilo · Todos los derechos reservados. Se usa ™ y no ®: el ® queda para cuando exista el registro de la marca.
