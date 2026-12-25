@@ -21,6 +21,15 @@ CHESS=f'''<body class="play">{top("Chess","Ajedrez")}<div class="table"><section
 <dialog id="crown" aria-labelledby="crownT"><h2 id="crownT" data-es="¿Qué pieza?">Which piece?</h2><div id="crownList" class="pick"></div></dialog>
 <dialog id="end" aria-labelledby="endT"><h2 id="endT"></h2><p id="endP"></p><div class="row"><button id="again" class="b go" type="button">Play again</button><button class="b" type="button" data-close data-es="Ver el tablero">See the board</button></div></dialog>
 <script type="module" src="/games/chess.mjs?v=1"></script></body>'''
-P={'chess':('Chess with buildings and birds: play online free','','Play chess in 3D with columns, spires and towers, or with herons, owls and condors. Against the computer, with a friend, or online. No account needed.','',CHESS)}
+CUBE=f'''<body class="play">{top("Elements cube","Cubo de los elementos")}<div class="table"><section class="scene" id="scene" aria-label="Cube" data-es-aria="Cubo"><canvas id="c"></canvas></section>
+<aside><p class="say" id="say" role="timer"></p><p id="best"></p><div class="row"><button id="mix" class="b go" type="button" data-es="Mezclar">Scramble</button><button id="undo" class="b" type="button" data-es="Deshacer">Undo</button></div>
+<p data-es="Arrastrá una ficha para girar su capa. Arrastrá el fondo para dar vuelta el cubo. Tocá una ficha para leer sobre su elemento.">Drag a tile to turn its layer. Drag the background to turn the whole cube. Tap a tile to read about its element.</p>
+<div id="elem" class="card"></div><div class="row" id="turns" role="group" aria-label="Turns" data-es-aria="Giros"></div>
+<label><span data-es="Estilo">Style</span><select id="style"></select></label><div class="row"><button id="solve" class="b" type="button" data-es="Que se arme solo">Solve it for me</button><button id="sound" class="b" type="button">Sound on</button></div>
+<h2 data-es="Una familia por cara">One family per face</h2><ul id="fams" class="fams"></ul></aside></div>
+<dialog id="end" aria-labelledby="endT"><h2 id="endT"></h2><p id="endP"></p><div class="row"><button id="again" class="b go" type="button" data-es="Mezclar otra vez">Scramble again</button><button class="b" type="button" data-close data-es="Cerrar">Close</button></div></dialog>
+<script type="module" src="/games/cube.mjs?v=1"></script></body>'''
+P={'chess':('Chess with buildings and birds: play online free','','Play chess in 3D with columns, spires and towers, or with herons, owls and condors. Against the computer, with a friend, or online. No account needed.','',CHESS),
+'cube':('Periodic table cube: a 3D twisty puzzle of elements','','Turn a 3D cube whose faces are six families of the periodic table. Five drawing styles, and a note on what each element does in a building.','',CUBE)}
 if __name__=='__main__':
     for k,v in P.items(): (R/(k+'.html')).write_text(page(k,*v),encoding='utf8')
