@@ -64,7 +64,7 @@ function boolean(a,b,op){
   clipTo(n){this.p=n.clip(this.p);if(this.f)this.f.clipTo(n);if(this.b)this.b.clipTo(n)}
   all(){return this.p.concat(this.f?this.f.all():[],this.b?this.b.all():[])}
  }
- function input(t){if(!Array.isArray(t)||!t.length||t.length%9||t.length>MAX||!t.every(Number.isFinite))throw Error('Malla inválida o demasiado grande');const out=[],reverse=volume(t)<0;for(let i=0;i<t.length;i+=9){let p=poly([t.slice(i,i+3),t.slice(i+3,i+6),t.slice(i+6,i+9)]);if(p)out.push(reverse?flip(p):p)}if(Math.abs(volume(t))<EPS*EPS)throw Error('El objeto no encierra volumen');return out}
+ function input(t){if(!Array.isArray(t)||!t.length||t.length%9||t.length>MAX||!t.every(Number.isFinite))throw Error('Malla inválida o demasiado grande');const signedVolume=volume(t);if(!Number.isFinite(signedVolume)||Math.abs(signedVolume)<EPS*EPS)throw Error('El objeto no encierra volumen válido');const out=[],reverse=signedVolume<0;for(let i=0;i<t.length;i+=9){let p=poly([t.slice(i,i+3),t.slice(i+3,i+6),t.slice(i+6,i+9)]);if(p)out.push(reverse?flip(p):p)}return out}
  // Perform the BSP in local coordinates to keep plane offsets numerically stable.
  const valid=t=>Array.isArray(t)&&t.length>0&&t.length%9===0&&t.length<=MAX&&t.every(Number.isFinite);
  if(!valid(a)||!valid(b))throw Error('Malla inválida o demasiado grande');
@@ -87,8 +87,9 @@ function revolve(profile,angle,faces){
  function tri(a,b,c){if(poly([a,b,c]))out.push(...a,...b,...c)}
  for(let j=0;j<n;j++)for(let i=0;i<profile.length;i++){const p=profile[i],q=profile[(i+1)%profile.length],u=pt(p,j),v=pt(q,j),w=pt(q,j+1),x=pt(p,j+1);tri(u,w,v);tri(u,x,w)}
  if(!full){for(const f of faces){let [i,j,k]=f;const p=profile[i],q=profile[j],r=profile[k];if((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])<0)[j,k]=[k,j];tri(pt(profile[i],0),pt(profile[j],0),pt(profile[k],0));tri(pt(profile[k],n),pt(profile[j],n),pt(profile[i],n))}}
- if(out.length>MAX||Math.abs(volume(out))<EPS*EPS)throw Error('Revolución sin volumen válido');
- if(volume(out)<0)for(let i=0;i<out.length;i+=9)for(let j=0;j<3;j++)[out[i+3+j],out[i+6+j]]=[out[i+6+j],out[i+3+j]];
+ const signedVolume=volume(out);
+ if(out.length>MAX||!out.every(Number.isFinite)||!Number.isFinite(signedVolume)||Math.abs(signedVolume)<EPS*EPS)throw Error('Revolución sin volumen válido');
+ if(signedVolume<0)for(let i=0;i<out.length;i+=9)for(let j=0;j<3;j++)[out[i+3+j],out[i+6+j]]=[out[i+6+j],out[i+3+j]];
  return out;
 }
 // Open-top rectangular shell with a solid bottom. Model units are metres.
@@ -121,7 +122,7 @@ function advancedSolidOps(){
   const first=rings[0],last=rings[rings.length-1];for(let i=1;i<n-1;i++){tri(first[0],first[i+1],first[i]);tri(last[0],last[i],last[i+1]);}
   if(out.length>max||!out.every(Number.isFinite))throw Error('Malla demasiado grande o inválida');
   let vol=0;const o=first[0];for(let i=0;i<out.length;i+=9){const [a,b,c]=[0,3,6].map(j=>out.slice(i+j,i+j+3).map((v,k)=>v-o[k]));vol+=(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6;}
-  if(Math.abs(vol)<eps)throw Error('Sólido sin volumen');if(vol<0)for(let i=0;i<out.length;i+=9)for(let j=0;j<3;j++)[out[i+3+j],out[i+6+j]]=[out[i+6+j],out[i+3+j]];
+  if(!Number.isFinite(vol)||Math.abs(vol)<eps)throw Error('Sólido sin volumen válido');if(vol<0)for(let i=0;i<out.length;i+=9)for(let j=0;j<3;j++)[out[i+3+j],out[i+6+j]]=[out[i+6+j],out[i+3+j]];
   return out;
  }
  function loft(sections){
