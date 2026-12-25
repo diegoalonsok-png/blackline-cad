@@ -29,6 +29,18 @@ mmdebstrap --variant=minbase --architectures=amd64 --components='main non-free n
 M=$(find "$W/lib/modules/$N/updates" -name 'wl.ko*' | head -1); [ -n "$M" ] || { cat "$W"/var/lib/dkms/broadcom-sta/*/build/make.log 2>/dev/null | tail -30; echo 'No se compiló el controlador de Broadcom'; exit 1; }
 mkdir -p "$R/lib/modules/$N/updates" "$R/usr/share/doc/broadcom-sta"; cp "$M" "$R/lib/modules/$N/updates/"; cp "$W/usr/share/doc/broadcom-sta-dkms/copyright" "$R/usr/share/doc/broadcom-sta/"; echo 'blacklist wl' > "$R/etc/modprobe.d/blackline-wl.conf"; chroot "$R" depmod "$N"
 cp -r raiz/. "$R/"; chmod 755 "$R"/usr/lib/blackline/* "$R"/usr/bin/codigo "$R"/usr/bin/blackline-auditar; mkdir -p "$R/usr/share/blackline"; cp -r ../app/. "$R/usr/share/blackline/"; sed -i 's#</body>#<script src="equipo.js"></script><script src="panel.js"></script></body>#' "$R/usr/share/blackline/index.html"; grep -q equipo.js "$R/usr/share/blackline/index.html"; echo "$V" > "$R/usr/share/blackline/VERSION"
+# La suite que anda sin conexión: Mind y los juegos.
+python3 suite.py "$R/usr/share/blackline"
+# La IA del sistema: el motor se compila de su código, con variantes para cada generación de procesador, y el modelo se baja con su suma comprobada.
+LC=030ebb558a5820b444a8f836ed5cdd46c9b4bd7a; L=$O/mente; C=$O/taller; mkdir -p "$L" "$R/usr/lib/blackline-mente" "$R/usr/share/doc/blackline-mente"
+curl -fsSL --retry 5 -o "$L/llama.tar.gz" "https://github.com/ggml-org/llama.cpp/archive/$LC.tar.gz"
+mmdebstrap --variant=minbase --architectures=amd64 --include=g++,cmake,make,git,ca-certificates trixie "$C" "deb [signed-by=$K] http://deb.debian.org/debian trixie main"
+mkdir -p "$C/obra"; tar xzf "$L/llama.tar.gz" -C "$C/obra" --strip-components=1
+chroot "$C" sh -ec 'cd /obra; cmake -B b -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DGGML_NATIVE=OFF -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON -DGGML_OPENMP=OFF -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_WEBUI=OFF -DLLAMA_BUILD_UI=OFF -DCMAKE_INSTALL_RPATH="\$ORIGIN" -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON >/dev/null; cmake --build b --target llama-server -j "$(nproc)"; cmake --build b --target help | grep -o "ggml-cpu-[a-z0-9_]*" | sort -u | xargs -r cmake --build b -j "$(nproc)" --target; strip b/bin/llama-server b/bin/*.so*'
+cp -a "$C"/obra/b/bin/llama-server "$C"/obra/b/bin/*.so* "$R/usr/lib/blackline-mente/"; cp "$C/obra/LICENSE" "$R/usr/share/doc/blackline-mente/llama.cpp"; ls -lh "$R/usr/lib/blackline-mente"
+curl -fsSL --retry 5 -o "$O/iso/live/mente.gguf" "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/b83da395aa5d550d6749c007cbdccd7997ff17ea/Qwen3.5-2B-IQ4_XS.gguf"
+echo "3639f34b5ca22aa1c51f3616566eae8c355111554f6924ad97ee2652ed11c1cd  $O/iso/live/mente.gguf" | sha256sum -c -
+printf 'Modelo: Qwen3.5-2B, Alibaba Cloud, licencia Apache 2.0. https://huggingface.co/Qwen/Qwen3.5-2B\nConversión a GGUF: Unsloth. https://huggingface.co/unsloth/Qwen3.5-2B-GGUF\nMotor: llama.cpp %s, licencia MIT. https://github.com/ggml-org/llama.cpp\n' "$LC" > "$R/usr/share/doc/blackline-mente/LEEME"; cp /usr/share/common-licenses/Apache-2.0 "$R/usr/share/doc/blackline-mente/" ; rm -rf "$C"
 chroot "$R" sh -ec '
   groupadd -rf scanner; groupadd -rf lp; useradd -m -s /bin/sh -G audio,video,input,render,netdev,bluetooth,lp,scanner blackline; passwd -l root >/dev/null; echo blackline > /etc/hostname; echo "127.0.0.1 localhost blackline" > /etc/hosts
   systemctl enable blackline-firmware blackline-cuidado blackline-placas blackline-datos blackline-equipo blackline-sesion cups avahi-daemon NetworkManager bluetooth ModemManager systemd-timesyncd; systemctl disable getty@tty1 || true; systemctl set-default multi-user.target
@@ -40,7 +52,7 @@ mkdir -p "$R/usr/lib/blackline-efi"; grub-mkimage -O i386-efi -p /EFI/debian -o 
 cp "$R"/boot/vmlinuz-* "$O/iso/live/vmlinuz"; cp "$R"/boot/initrd.img-* "$O/iso/live/initrd"
 chroot "$R" dpkg-query -W -f '${source:Package}\t${source:Version}\t${Package}\n' | sort > "$O/iso/PAQUETES.txt"
 mksquashfs "$R" "$O/iso/live/filesystem.squashfs" -comp zstd -Xcompression-level 19 -noappend -quiet -wildcards -e 'boot/*' 'var/lib/apt/lists/*' 'var/cache/apt/*'
-(cd "$O/iso/live" && sha256sum filesystem.squashfs > SUMA)
+(cd "$O/iso/live" && sha256sum filesystem.squashfs mente.gguf > SUMA)
 cat > "$O/iso/boot/grub/grub.cfg" <<'G'
 set timeout=0
 insmod all_video
@@ -57,4 +69,4 @@ printf 'search --no-floppy --set=root --label BLACKLINE_CX\nset prefix=($root)/b
 cp -r /usr/lib/grub/i386-pc "$O/iso/boot/grub/"; grub-mkimage -O i386-pc-eltorito -p /boot/grub -o "$O/iso/boot/grub/eltorito.img" biosdisk iso9660 part_gpt part_msdos search search_label normal configfile
 xorriso -as mkisofs -quiet -R -J -joliet-long -V BLACKLINE_CX -o "$O/blackline-os-conectada-x86_64.iso" --grub2-mbr /usr/lib/grub/i386-pc/boot_hybrid.img -partition_offset 16 --mbr-force-bootable -append_partition 2 28732ac11ff8d211ba4b00a0c93ec93b "$E" -appended_part_as_gpt -iso_mbr_part_type a2a0d0ebe5b9334487c068b6b72699c7 \
   -c /boot/boot.cat -b /boot/grub/eltorito.img -no-emul-boot -boot-load-size 4 -boot-info-table --grub2-boot-info -eltorito-alt-boot -e '--interval:appended_partition_2:::' -no-emul-boot "$O/iso"
-ls -lh "$O"/*.iso; du -sh "$R"
+ls -lh "$O"/*.iso; du -sh "$R"; [ "$(stat -c %s "$O/blackline-os-conectada-x86_64.iso")" -lt 2147483648 ] || { echo "La imagen pasa los 2 GB que admite la descarga"; exit 1; }

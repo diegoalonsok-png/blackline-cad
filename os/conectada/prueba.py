@@ -56,7 +56,7 @@ API = "curl -s -H 'X-Blackline: equipo' http://127.0.0.1:8181/_equipo/"
 shutil.copy(f'{O}/blackline-os-conectada-x86_64.iso', pen); os.truncate(pen, os.path.getsize(pen) + (2 << 30)); 
 subprocess.run(f'rm -f {disco}; truncate -s 16G {disco}; echo "label: gpt\n,,0FC63DAF-8483-4772-8E79-3D69D8477DE4" | sfdisk -q {disco}; mkfs.ext4 -qF -L VIEJO -E offset=1048576 {disco} 15G', shell=True, check=True)
 def enciende(n, **k): t = time.time(); v = VM(n, **k); v.espera(r'[#$] $'); v.sh('stty -echo cols 400; export TERM=dumb SYSTEMD_PAGER=cat'); print(f'arranque {n}: {time.time() - t:.0f} s'); return v
-v = enciende('pendrive-uefi', disco_=True, uefi=True); print('arranque seguro:', v.sh('od -An -tu1 -j4 /sys/firmware/efi/efivars/SecureBoot-*')[0]); assert v.sh('od -An -tu1 -j4 /sys/firmware/efi/efivars/SecureBoot-*')[0].strip() == '1'
+v = enciende('pendrive-uefi', disco_=True, uefi=True, memoria=5120); print('arranque seguro:', v.sh('od -An -tu1 -j4 /sys/firmware/efi/efivars/SecureBoot-*')[0]); assert v.sh('od -An -tu1 -j4 /sys/firmware/efi/efivars/SecureBoot-*')[0].strip() == '1'
 print('datos:', v.hasta('cat /run/blackline-datos', r'/dev/sd[a-z]\d'))
 e = json.loads(re.search(r'\{.*\}', v.hasta(API + 'estado', r'"cable"'))[0]); print('red por cable:', e['redes'])
 print('internet:', v.hasta('curl -sI -m 20 https://blackline-cad.org/ | head -1', 'HTTP/')); v.hasta('pgrep -c -f "[c]hromium.*8181"', r'^[1-9]')
@@ -111,6 +111,16 @@ pr = ve('programas'); print('programas:', [(x['nombre'], x['cpu'], x['n']) for x
 r = manda({'hacer': 'captura', 'valor': True}); assert r['bien'] and 'png' in v.sh('ls /home/blackline/Downloads')[0], r; print('captura:', r['dato'])
 # Terminal, y código del escritorio con vuelta automática si no llega a dibujarse.
 r = manda({'hacer': 'terminal', 'valor': True}); assert r['bien'], r; v.hasta('pgrep -a foot', 'foot'); time.sleep(3); muestra(v.foto('terminal')); v.sh('pkill foot')
+# La IA del sistema: enciende sola, contesta en español sin red y se puede apagar. Los juegos y Mind se sirven desde la imagen.
+def piensa(q, t=600):
+    a = time.time(); o = v.sh("curl -sN -m 580 -H 'X-Blackline: equipo' -H 'Content-Type: application/json' -d '" + json.dumps({'messages': [{'role': 'system', 'content': 'Contestá en español, en una o dos frases.'}, {'role': 'user', 'content': q}], 'max_tokens': 90, 'temperature': 0}) + "' http://127.0.0.1:8181/_mente/chat | grep -o '\"content\":\"[^\"]*' | cut -d'\"' -f4 | tr -d '\\n'", t)[0]
+    return o, time.time() - a
+m = json.loads(re.search(r'\{.*\}', v.hasta("curl -s -H 'X-Blackline: equipo' http://127.0.0.1:8181/_mente/estado", 'ok'))[0]); print('mente:', m); assert m['ok'] and not m['viva'], m
+v.sh('nmcli networking off'); o, s = piensa('Que es un muro portante?'); print(f'mente, primera respuesta sin red ({s:.0f} s):', o); assert re.search(r'carga|peso|sost|soport|estruct', o, re.I), o + v.sh('systemctl status blackline-mente --no-pager; ls -l /usr/lib/blackline-mente /run/live/medium/live')[0]
+o, s = piensa('Para que sirve un patio en una casa?'); print(f'mente, encendida ({s:.0f} s):', o); assert len(o) > 20; print('memoria de la mente:', v.sh('systemctl show -p MemoryCurrent blackline-mente; free -m | head -2; ls /usr/lib/blackline-mente | wc -l')[0]); v.sh('nmcli networking on')
+for c in ('mind/', 'games/', 'games/chess', 'games/solitaire', 'games/cube', 'games/towers', 'games/chess-sets.mjs', 'mind/local.mjs'): assert v.sh(f'curl -s -o /dev/null -w "%{{http_code}}" http://127.0.0.1:8181/{c}')[0].endswith('200'), c
+v.sh("echo '" + base64.b64encode(json.dumps({'hacer': 'programa', 'valor': 'http://127.0.0.1:8181/games/chess?lang=es'}).encode()).decode() + "' | base64 -d > /run/p.json; curl -s -H 'X-Blackline: equipo' -H 'Content-Type: application/json' -d @/run/p.json http://127.0.0.1:8181/_equipo/orden"); time.sleep(25); muestra(v.foto('ajedrez')); v.sh("pkill -f 'app=http://127.0.0.1:8181/games'")
+r = manda({'hacer': 'mente-apagar'}); assert r['bien']; assert v.sh('systemctl is-active blackline-mente')[0].strip() != 'active'; print('mente apagada')
 # Juegos: la lista responde, nadie ajeno a la lista se instala y flatpak corre como la persona.
 j = ve('juegos'); assert j['puestos'] == [] and j['trabajo'] == '' and j['libre'] > 0, j; assert not manda({'hacer': 'juego-instalar', 'valor': 'otro'})['bien'] and not manda({'hacer': 'juego-abrir', 'valor': 'portal-2'})['bien']; assert v.sh('flatpak --version')[1] == 0
 r = manda({'hacer': 'codigo-editar'}); assert r['bien'], r; v.sh('pkill foot'); assert v.sh('test -f /datos/codigo/escritorio/index.html')[1] == 0; assert manda({'hacer': 'codigo-guardar', 'valor': 'nada'})['bien']; v.sh("sed -i 's/instantiate/noexiste/g' /datos/codigo/escritorio/app.js; pkill chromium"); print('código roto: esperando que vuelva el original'); v.hasta('ls /datos/codigo', r'escritorio \d', 150); v.hasta('pgrep -c -f "[c]hromium.*8181"', r'^[1-9]'); viva('recuperado'); print('el escritorio original volvió solo:', ve('codigo')['aviso'])
