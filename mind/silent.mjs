@@ -19,7 +19,7 @@ export function sense(L){const rs=L.rooms.slice(0,MAX),n=rs.length,ix=new Map(rs
  rs.forEach((r,i)=>{const s=r.spans?.[0],a=s?s.x1-s.x0:r.w,b=s?s.y1-s.y0:r.d,lo=Math.min(a,b),hi=Math.max(a,b);let k=i*FEAT;for(const v of [Math.sqrt(r.area)/6,r.area/40,r.area<5?1-r.area/5:0,lo/5,hi/8,lo<1.6?1-lo/1.6:0,(hi/Math.max(.3,lo)-1)/4,a*b?r.area/(r.w*r.d):1,r.area/tot,r.area/big,order.indexOf(r)/Math.max(1,n-1),n/12,tot/150,D[i]/4,O[i],S[i]<9?(S[i]-.8)*3:0,G[i]/Math.max(1,r.area)*3,W[i]/3,small[i]/2,P[i]?E[i]/P[i]:0])f[k++]=c1(v)});
  return {n,f,door,wall}}
 let ready=null;
-const load=async(n,b)=>{b||=await fetch(new URL(n+'.wasm?v=1',import.meta.url)).then(r=>{if(!r.ok)throw Error('silent '+r.status);return r.arrayBuffer()});return (await WebAssembly.instantiate(b,{})).instance.exports};
+const load=async(n,b)=>{b||=await fetch(new URL(n+'.wasm?v=2',import.meta.url)).then(r=>{if(!r.ok)throw Error('silent '+r.status);return r.arrayBuffer()});return (await WebAssembly.instantiate(b,{})).instance.exports};
 /** Junta los dos motores. bytes: [forma, relaciones], sólo para las pruebas. */
 export const silent=bytes=>ready||=(async()=>{const [C,Q]=await Promise.all([load('form',bytes?.[0]),load('bonds',bytes?.[1])]),K=USES.length,view=(x,p,n)=>new Float32Array(x.memory.buffer,p,n);
  return {/** Devuelve, para cada vuelta, la opinión de cada ambiente, y cuánto se movió el pensamiento. */
