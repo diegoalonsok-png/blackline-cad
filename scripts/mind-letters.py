@@ -3,7 +3,7 @@
 
 Los contornos salen de tipografías libres (OFL 1.1, y Permanent Marker Apache 2.0) bajadas de npm; la i, los puntos,
 los rellenos y las letras de Bauhaus y Cápsulas son dibujo propio. Uso:
-  mkdir f && cd f && npm i @fontsource/{space-grotesk,michroma,jost,tilt-neon,bowlby-one,playfair-display,saira-stencil-one,vt323,rubik,syne,abril-fatface,comfortaa,monoton,righteous,chango,permanent-marker,pacifico,lobster,shrikhand,limelight,big-shoulders-stencil-display}
+  mkdir f && cd f && npm i @fontsource/{space-grotesk,michroma,jost,tilt-neon,bowlby-one,playfair-display,saira-stencil-one,vt323,rubik,syne,abril-fatface,comfortaa,monoton,righteous,permanent-marker,pacifico,lobster,shrikhand,limelight,big-shoulders-stencil-display}
   python3 scripts/mind-letters.py f/node_modules/@fontsource
 """
 import json, re, sys
@@ -57,7 +57,7 @@ def bands(id_, colours, top=-112, bottom=2):
 W = {}
 def put(key, svg, w, up=108, down=6, pad=4): W[key] = [round(-pad), round(-up), round(w + 2 * pad), round(up + down), svg]
 
-f = Face('space-grotesk', 500); L, w = word(f, 0, 'i', slab(27, 8)); put('blackline', body(L) + rect(mid(L) - 13.5, -106, 27, 24, 0, ON), w)
+f = Face('space-grotesk', 400); L, w = word(f, 1, 'i', slab(20, 8)); put('blackline', body(L) + rect(mid(L) - 10, -100, 20, 18, 0, ON), w)
 f = Face('michroma'); L, w = word(f, 2, '\u0131'); put('pro', body(L) + rect(mid(L) - 15, -100, 30, 9, 0, ON), w)
 f = Face('jost', 300); L, w = word(f, 5, '\u0131'); put('minimal', body(L) + circ(mid(L), -92, 12), w)
 f = Face('tilt-neon'); L, w = word(f, 3)
@@ -72,29 +72,29 @@ f = Face('saira-stencil-one'); L, w = word(f, 1, 'i', slab(34, 7, 100)); put('co
 # Bauhaus: triángulos, un rectángulo, un arco y un círculo.
 put('bauhaus', P('M0 0V-100L50 -36 100 -100V0H74V-46L50 -14 26 -46V0z') + rect(112, -66, 30, 66, 0, '#1f4e9c') + circ(127, -89, 16) + P('M154 0v-33a33 33 0 0 1 66 0V0h-24v-31a9 9 0 0 0-18 0V0z') + f'<circle cx="263" cy="-33" r="33" fill="{FG}"/><circle cx="263" cy="-33" r="11" fill="var(--bg)"/>' + P('M300 -108V0h-22V-108z', '#e6a817'), 300, 110)
 f = Face('vt323'); L, w = word(f, 2); put('terminal', body(L) + rect(w + 5, -100, 44, 104, 0, ON), w + 49, 112, 8)
-f = Face('rubik', 700); L, w = word(f, 3); d = ''.join(x[1] for x in L)
+f = Face('rubik', 500); L, w = word(f, 3); d = ''.join(x[1] for x in L)
 put('axonometric', f'<defs><path id="mxo" d="{d}"/></defs>' + ''.join(f'<use href="#mxo" x="{n(k)}" y="{n(k*.62)}" fill="{ON}"/>' for k in range(18, 0, -1)) + '<use href="#mxo" fill="var(--card)"/>' + P(d, 'none', stroke=FG, stroke_width=2, stroke_linejoin='round'), w + 18, 112, 16)
 # Cápsulas: todo con el mismo caño de puntas redondas.
 q = f'fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="25"'
 put('capsules', f'<path d="M13 -13V-87L55 -44 97 -87V-13" {q} stroke="{FG}"/><path d="M136 -13V-54" {q} stroke="{ON}"/>' + circ(136, -92, 14, FG) + f'<path d="M175 -13V-37a22 22 0 0 1 44 0V-13M302 -95V-13M302 -36a23 23 0 1 0-46 0 23 23 0 0 0 46 0" {q} stroke="{FG}"/>', 315, 110)
-f = Face('big-shoulders-stencil-display', 800); L, w = word(f, 5, '\u0131'); m = mid(L)
+f = Face('big-shoulders-stencil-display', 700); L, w = word(f, 5, '\u0131'); m = mid(L)
 put('section', f'<defs><pattern id="msc" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="{ON}" stroke-width="3.4"/></pattern></defs>' + body(L, 'url(#msc)', stroke=FG, stroke_width=3) + rect(m - 9, -104, 18, 16) + f'<path d="M-14 2H{n(w+14)}" stroke="{FG}" stroke-width="4"/>', w, 110, 6, 14)
 f = Face('abril-fatface'); L, w = word(f, 0, '\u0131'); m = mid(L); put('city', body(L) + ''.join(rect(m - 14 + 15 * a, -108 + 15 * b, 13, 13, 0, ON if a == b else FG) for a in (0, 1) for b in (0, 1)), w, 112)
 f = Face('comfortaa', 600); L, w = word(f, 2, '\u0131'); put('aurora', f'<linearGradient id="mau" gradientUnits="userSpaceOnUse" x1="0" x2="{n(w)}" y1="0" y2="-60"><stop stop-color="{ON}"/><stop offset=".55" stop-color="{FG}"/><stop offset="1" stop-color="#b79bff"/></linearGradient>' + body(L, 'url(#mau)') + P(f'M{n(mid(L))} -112q2.5 13.500 15 16-12.500 2.500-15 16-2.500-13.500-15-16 12.500-2.500 15-16z', ON), w, 114)
-f = Face('syne', 800); L, w = word(f, 0, '\u0131'); m = mid(L); put('planes', body(L) + P(f'M{n(m-19)} -78L{n(m)} -104L{n(m+19)} -78z', ON), w)
+f = Face('syne', 600); L, w = word(f, 0, '\u0131'); m = mid(L); put('planes', body(L) + P(f'M{n(m-19)} -78L{n(m)} -104L{n(m+19)} -78z', ON), w)
 f = Face('monoton'); L, w = word(f, 0); put('arches', body(L, only='Mnd') + body(L, ON, 'i'), w, 114, 8)
 RB = ['#e40303', '#ff8c00', '#ffed00', '#008026', '#004cff', '#750787']
 def flag(key, face, colours, i='i', track=1, up=112, down=8, lw=3, **k):
     L, w = word(face, track, i); put(key, bands('m' + key.replace('pride', 'p').replace('-', ''), colours, -104, 2) + body(L, f'url(#m{key.replace("pride", "p").replace("-", "")})', stroke=FG, stroke_width=lw, stroke_linejoin='round', paint_order='stroke'), w, up, down, 6)
 flag('pride', Face('righteous'), RB)
-f = Face('chango'); L, w = word(f, 1, '\u0131'); put('pride-city', ''.join(body([x], c, stroke=FG, stroke_width=3, paint_order='stroke') for x, c in zip(L, ('#e40303', '#ff8c00', '#008026', '#004cff'))) + circ(mid(L), -100, 17, '#ffed00', f' stroke="{FG}" stroke-width="1.5"'), w, 120, 8, 6)
+f = Face('rubik', 600); L, w = word(f, 1, '\u0131'); put('pride-city', ''.join(body([x], c, stroke=FG, stroke_width=3, paint_order='stroke') for x, c in zip(L, ('#e40303', '#ff8c00', '#008026', '#004cff'))) + circ(mid(L), -92, 13, '#ffed00', f' stroke="{FG}" stroke-width="1.5"'), w, 120, 8, 6)
 f = Face('permanent-marker'); L, w = word(f, 2); put('pride-brush', ''.join(body([x], c) for x, c in zip(L, ('#d1006b', '#e05a00', '#00753a', '#3b3fd1'))) + P(f'M4 20C{n(w*.3)} 10 {n(w*.6)} 26 {n(w-4)} 14C{n(w*.6)} 34 {n(w*.3)} 20 4 28z', '#ffc400'), w, 118, 34, 6)
 flag('pride-trans', Face('pacifico'), ['#5bcefa', '#f5a9b8', '#ffffff', '#f5a9b8', '#5bcefa'], up=128, down=10)
 flag('pride-bi', Face('lobster'), ['#e0218a', '#e0218a', '#a86ad0', '#3d6bff', '#3d6bff'], up=114)
 flag('pride-lesbian', Face('shrikhand'), ['#d62900', '#ff9b55', '#ffffff', '#d461a6', '#a50062'], up=118)
 flag('pride-nonbinary', Face('limelight'), ['#fcf434', '#ffffff', '#9c59d1', '#2c2c2c'], up=116)
-flag('pride-pan', Face('bowlby-one'), ['#ff218c', '#ffd800', '#21b1ff'], up=118)
-f = Face('rubik', 800); L, w = word(f, 3, 'i', slab(34, 7)); put('contrast', body(L) + circ(mid(L), -92, 17), w, 112)
+flag('pride-pan', Face('comfortaa', 700), ['#ff218c', '#ffd800', '#21b1ff'], up=118)
+f = Face('rubik', 500); L, w = word(f, 3, 'i', slab(24, 8)); put('contrast', body(L) + circ(mid(L), -90, 13), w, 112)
 
-OUT.write_text('/* La palabra Mind de cada carátula. Generado por scripts/mind-letters.py: no editar a mano. */\n/** clave: [x, y, ancho, alto, dibujo]; la línea de base es y=0 y la mayúscula mide 100. */\nexport const LETTERS={\n' + ',\n'.join(f"{json.dumps(k)}:{json.dumps(v[:4])[:-1].replace(' ', '')},{json.dumps(v[4])}]" for k, v in W.items()) + '};\n/** Dibujo de la palabra, a la altura de la letra que la rodea. */\nlet n=0;export const draw=(k,em=.8)=>{const l=LETTERS[k];if(!l)return\'\';n++;/* Un nombre propio por copia: un degradado dentro de un panel cerrado no pinta. */const [x,y,w,h]=l,u=em/100,d=l[4].replace(/( id="|url\\(#|href="#)(\\w+)/g,(m,a,b)=>a+b+n);return `<svg viewBox="${x} ${y} ${w} ${h}" style="height:${+(h*u).toFixed(3)}em;width:${+(w*u).toFixed(3)}em;vertical-align:${+(-(h+y)*u).toFixed(3)}em" aria-hidden="true">${d}</svg>`};\n', encoding='utf8')
+OUT.write_text('/* La palabra Mind de cada carátula. Generado por scripts/mind-letters.py: no editar a mano. */\n/** clave: [x, y, ancho, alto, dibujo]; la línea de base es y=0 y la mayúscula mide 100. */\nexport const LETTERS={\n' + ',\n'.join(f"{json.dumps(k)}:{json.dumps(v[:4])[:-1].replace(' ', '')},{json.dumps(v[4])}]" for k, v in W.items()) + '};\n/** Dibujo de la palabra, a la altura de la letra que la rodea. */\nlet n=0;export const draw=(k,em=.66)=>{const l=LETTERS[k];if(!l)return\'\';n++;/* Un nombre propio por copia: un degradado dentro de un panel cerrado no pinta. *//* Nunca más ancha que la palabra escrita con la letra de al lado. */const [x,y,w,h]=l,u=Math.min(em,em*3.05*100/w)/100,d=l[4].replace(/( id="|url\\(#|href="#)(\\w+)/g,(m,a,b)=>a+b+n);return `<svg viewBox="${x} ${y} ${w} ${h}" style="height:${+(h*u).toFixed(3)}em;width:${+(w*u).toFixed(3)}em;vertical-align:${+(-(h+y)*u).toFixed(3)}em" aria-hidden="true">${d}</svg>`};\n', encoding='utf8')
 print(len(W), OUT.stat().st_size)
