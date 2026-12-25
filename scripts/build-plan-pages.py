@@ -58,6 +58,30 @@ def load():
     return sorted(out, key=lambda t: t[0]["es"].lower())
 
 
+PEOPLE = {"Antemio de Tralles": "Anthemius of Tralles", "Isidoro de Mileto": "Isidore of Miletus", "Ictino": "Ictinus", "Calícrates": "Callicrates",
+          "Libón de Élide": "Libon of Elis", "Miguel Ángel": "Michelangelo", "Cesare Cesariano (dibujante)": "Cesare Cesariano (draughtsman)"}
+CREDITS = {"Dibujo propio de Blackline CAD": "Original drawing by Blackline CAD", "Lámina histórica": "Historical sheet"}
+
+
+def person(a, es):
+    """Un solo idioma por página: resuelve «español / English» y traduce los nombres."""
+    a = str(a or "")
+    if es:
+        a = a.replace("Ictino y Calícrates / Ictinus & Callicrates", "Ictino y Calícrates")
+        return re.sub(r"\((\w+) / [\w ]+\)", r"(\1)", a)
+    a = a.replace("Ictino y Calícrates / Ictinus & Callicrates", "Ictino y Calícrates")
+    a = re.sub(r"\(\w+ / ([\w ]+)\)", r"(\1)", a).replace("(atribución)", "(attributed)")
+    if a.startswith("Antemio"): a = a.replace(" e ", " and ")
+    a = re.sub(r" y (?=[A-ZÁÉÍÓÚ])", " and ", a)
+    for k, v in PEOPLE.items(): a = a.replace(k, v)
+    return a
+
+
+def fit(limit, *options):
+    """La primera versión que entra en el ancho que muestran los buscadores."""
+    return next((o for o in options if len(o) <= limit), options[-1])
+
+
 def head(L, title, desc, path, alt_es, alt_en, image=None, ld=None):
     canon = BASE + path
     t = ['<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' % L,
@@ -87,25 +111,30 @@ def foot(L):
 def work_page(w, sheets, L, others):
     es = L == "es"
     name = w["es"] if es else w["en"]
-    authors = ", ".join(w.get("authors") or [])
+    names = [person(a, es) for a in w.get("authors") or []]
+    authors = ", ".join(names)
+    place = w.get("place") if es else w.get("placeEn") or w.get("place")
+    date = w.get("date") if es else w.get("dateEn") or w.get("date")
     kinds = []
     for x in sheets:
         k = DRAW.get(x.get("drawing"), ("Lámina", "Sheet"))[0 if es else 1]
         if k not in kinds:
             kinds.append(k)
     kinds_txt = ", ".join(k.lower() for k in kinds)
-    bits = [b for b in (authors, w.get("place"), w.get("date")) if b]
-    title = ("%s: %s" % (name, kinds_txt) if es else "%s: %s" % (name, kinds_txt)) + (" | Blackline Plans")
-    desc = ("%s%s. %d lámina%s (%s) para estudiar y descargar gratis, con créditos y licencia." % (name, " — " + " · ".join(bits) if bits else "", len(sheets), "" if len(sheets) == 1 else "s", kinds_txt)
-            if es else "%s%s. %d sheet%s (%s) to study and download for free, with credits and license." % (name, " — " + " · ".join(bits) if bits else "", len(sheets), "" if len(sheets) == 1 else "s", kinds_txt))
+    bits = [b for b in (authors, place, date) if b]
+    title = fit(65, "%s: %s | Blackline Plans" % (name, kinds_txt), "%s: %s | Blackline" % (name, kinds_txt), "%s: %s" % (name, kinds_txt), "%s | Blackline Plans" % name)
+    n = "%d lámina%s" % (len(sheets), "" if len(sheets) == 1 else "s") if es else "%d sheet%s" % (len(sheets), "" if len(sheets) == 1 else "s")
+    end = "%s (%s) para descargar gratis, con créditos y licencia." % (n, kinds_txt) if es else "%s (%s) to download for free, with credits and licence." % (n, kinds_txt)
+    about = lambda b: "%s%s. " % (name, " — " + " · ".join(b) if b else "")
+    desc = fit(158, about(bits) + end, about(bits) + (n + (" para descargar gratis." if es else " to download for free.")), about(bits[:1]) + end, about([]) + end)
     p_es, p_en = "/plans/obra/" + w["id"], "/plans/work/" + w["id"]
     path = p_es if es else p_en
     ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": name, "url": BASE + path, "inLanguage": L, "description": desc,
            "isPartOf": {"@type": "WebSite", "name": "Blackline Plans", "url": BASE + "/plans/"},
            "about": {"@type": "LandmarksOrHistoricalBuildings" if w.get("cat") != "house" else "House", "name": name,
-                     **({"address": w["place"]} if w.get("place") else {}), **({"architect": [{"@type": "Person", "name": a} for a in w["authors"]]} if w.get("authors") else {})},
+                     **({"address": place} if w.get("place") else {}), **({"architect": [{"@type": "Person", "name": a} for a in names]} if w.get("authors") else {})},
            "hasPart": [{"@type": "ImageObject", "contentUrl": BASE + x["preview"], "name": x["name"] if es else x.get("en") or x["name"],
-                        **({"license": x["licenseUrl"]} if x.get("licenseUrl") else {}), **({"creditText": x["credit"]} if x.get("credit") else {}),
+                        **({"license": x["licenseUrl"]} if x.get("licenseUrl") else {}), **({"creditText": x["credit"] if es else CREDITS.get(x["credit"], x["credit"])} if x.get("credit") else {}),
                         "acquireLicensePage": x.get("source") or BASE + "/legal"} for x in sheets]},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Blackline Plans", "item": BASE + "/plans/"},
@@ -116,8 +145,8 @@ def work_page(w, sheets, L, others):
     t.append("<h1>%s</h1>" % E(name))
     meta = []
     if authors: meta.append(("Autor" if es else "Author") + ("es" if es and len(w["authors"]) > 1 else "s" if not es and len(w["authors"]) > 1 else "") + ": " + authors)
-    if w.get("place"): meta.append(("Lugar: " if es else "Place: ") + w["place"])
-    if w.get("date"): meta.append(("Fecha: " if es else "Date: ") + w["date"])
+    if w.get("place"): meta.append(("Lugar: " if es else "Place: ") + place)
+    if w.get("date"): meta.append(("Fecha: " if es else "Date: ") + date)
     if w.get("period") in PERIOD: meta.append(("Época: " if es else "Period: ") + PERIOD[w["period"]][0 if es else 1])
     if w.get("cat") in CAT: meta.append(("Tipología: " if es else "Type: ") + CAT[w["cat"]][0 if es else 1])
     t.append('<p class="meta">%s</p>' % E(" · ".join(meta)))
@@ -129,7 +158,7 @@ def work_page(w, sheets, L, others):
     t.append('<ul class="grid">')
     for x in sheets:
         nm = x["name"] if es else x.get("en") or x["name"]
-        cred = " · ".join(b for b in (x.get("author"), ("Créditos: " if es else "Credit: ") + x["credit"] if x.get("credit") else "", x.get("license")) if b)
+        cred = " · ".join(b for b in (person(x.get("author"), es), ("Créditos: " if es else "Credit: ") + (x["credit"] if es else CREDITS.get(x["credit"], x["credit"])) if x.get("credit") else "", x.get("license")) if b)
         src = ' · <a href="%s" rel="nofollow noopener">%s</a>' % (E(x["source"]), "Fuente" if es else "Source") if str(x.get("source", "")).startswith("https://") else ""
         t.append('<li><a href="/plans/?sheet=%s%s"><img src="%s" alt="%s" loading="lazy" decoding="async"></a><div><strong>%s</strong><small>%s%s</small></div></li>'
                  % (E(x["id"]), "" if es else "&amp;lang=en", E(x["preview"]), E(nm), E(nm), E(cred), src))
@@ -147,9 +176,9 @@ def work_page(w, sheets, L, others):
 
 def hub(L, rows):
     es = L == "es"
-    title = "Obras de arquitectura: plantas, cortes y alzados | Blackline Plans" if es else "Architectural works: plans, sections and elevations | Blackline Plans"
-    desc = ("Índice de %d obras de arquitectura, del antiguo Egipto y Grecia al Renacimiento y el movimiento moderno, con plantas, cortes y alzados para estudiar y descargar." % len(rows)
-            if es else "Index of %d architectural works, from ancient Egypt and Greece to the Renaissance and the Modern Movement, with plans, sections and elevations to study and download." % len(rows))
+    title = "Obras de arquitectura: plantas, cortes y alzados | Blackline" if es else "Architectural works: plans, sections, elevations | Blackline"
+    desc = ("%d obras de arquitectura, del antiguo Egipto y Grecia al movimiento moderno, con plantas, cortes y alzados para estudiar y descargar." % len(rows)
+            if es else "%d architectural works, from ancient Egypt and Greece to the Modern Movement, with plans, sections and elevations to study and download." % len(rows))
     path = "/plans/obras" if es else "/plans/works"
     t = [head(L, title, desc, path, "/plans/obras", "/plans/works", rows[0][1][0]["preview"], {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": BASE + path, "inLanguage": L}), "<main>"]
     t.append("<h1>%s</h1><p>%s</p>" % ("Obras de arquitectura" if es else "Architectural works", E(desc)))
@@ -160,7 +189,7 @@ def hub(L, rows):
         if per not in groups: continue
         t.append("<h2>%s</h2><ul class=\"list\">" % E(PERIOD[per][0 if es else 1] if per in PERIOD else ("Otras" if es else "Other")))
         for w, s in sorted(groups[per], key=lambda r: (r[0]["es"] if es else r[0]["en"]).lower()):
-            au = ", ".join(w.get("authors") or [])
+            au = ", ".join(person(a, es) for a in w.get("authors") or [])
             t.append('<li><a href="%s/%s">%s</a>%s</li>' % ("/plans/obra" if es else "/plans/work", w["id"], E(w["es"] if es else w["en"]), (" — " + E(au)) if au else ""))
         t.append("</ul>")
     t.append("</main>" + foot(L))
@@ -185,7 +214,9 @@ def build():
 if __name__ == "__main__":
     files = build()
     check = "--check" in sys.argv
-    stale = [p for p, c in files.items() if not (ROOT / p).exists() or (ROOT / p).read_text() != c]
+    # Las fechas las agrega scripts/page-dates.mjs después de generar.
+    bare = lambda t: re.sub(r',\s*"dateModified":\s*"[\d-]+"|<lastmod>[^<]*</lastmod>', "", t)
+    stale = [p for p, c in files.items() if not (ROOT / p).exists() or bare((ROOT / p).read_text()) != c]
     if check:
         if stale: raise SystemExit("Páginas de obras desactualizadas: python scripts/build-plan-pages.py")
     else:
@@ -194,4 +225,5 @@ if __name__ == "__main__":
             for old in (ROOT / d).glob("*.html"):
                 if str(old.relative_to(ROOT)) not in files: old.unlink()
         for p, c in files.items(): (ROOT / p).write_text(c)
+        import subprocess; subprocess.run(["node", str(ROOT / "scripts/page-dates.mjs")], check=True)
         print(len(files), "archivos;", len(stale), "actualizados")

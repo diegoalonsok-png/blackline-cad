@@ -203,6 +203,12 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - La página se genera con `os/pagina.py` (`/os/` en español, `/os/en/` en inglés); tamaños y sumas en `os/descargas.json`, tomados de la versión publicada. Licencia Pro: uso personal y comercial por una persona o un estudio, en todos sus equipos.
 - Decir siempre dónde se probó: máquinas emuladas. Equipos físicos, placas ARM y teléfonos, pendientes.
 
+## Línea de tiempo de Mind y metadatos (25 dic 2026)
+- `mind/timeline.mjs`: muestra cada actividad cuando empieza, con sus segundos, y se pliega al terminar. Sólo registra hechos (avisos del servidor o del navegador); queda guardada con el chat en `log`.
+- `scripts/mind-plan-bench.cjs` mide el lector de planos sobre las 331 viviendas; la guía `mind/ejemplo-de-plano-analizado` toma de ahí sus cifras. Recalcular si cambia el lector.
+- `/os/web/` redirige a `/os/app/`. La licencia de Blackline OS toma el idioma en que se compró.
+- Quedan sin indexar a propósito: 404, `instalar`, `guia-rapida-cad2d`, `split-workspace`, `structural/`, `research/` , `os/licencia/` y los dos editores de video.
+
 ## 2026-12-25 — Galerías de estudio, planta de Mind en CAD2D3D y botones Search/Mind
 - `assets/galerias/v1` (114 bloques propios, DWG/DXF/SVG) y `assets/cad2d-galerias.js` salen de `research/galerias/publicar.py`; no se editan a mano. Las láminas aportadas por el titular sirvieron de lista de piezas: la geometría es original, sin calco. Después de publicar: `node publicar-dwg.mjs` y `python scripts/build-block-pages.py`.
 - Blackline Blocks tiene categoría Personas solo para los ids `gal-`.
@@ -217,3 +223,4 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - **25/12/2026 — Galerías, segunda serie**: `research/galerias/catalogo2.py` con 138 bloques propios más (estares, muebles, baño en vista, sanitarios en tres proyecciones). Las láminas que envía Diego se usan como lista de piezas, no se calcan.
 - **25/12/2026 — Planillas en Mind**: `mind/table.mjs` lee Excel y CSV completos y calcula en el navegador. El modelo sólo recibe nombres de columnas y algunos valores, y devuelve un plan (filtros, grupos, operaciones) que `sound` valida. No sumar nunca con el modelo. Subtotales afuera, filas sin número y unidades mezcladas se avisan. Pruebas: `tests/mind-table.test.mjs`. Se ensayó cambiar el modelo de comprensión por otros más rápidos (GLM 4.7 Flash, gpt-oss-20b): entienden peor; sigue Gemma.
 - **25/12/2026 — Energía de Mind**: no son dos buscadores: Search busca, Mind es la IA amplia y el centro de la suite, y nunca de pago. `think.js` usa todas las regiones hasta `FULL` y después, hasta `MINE`, el modo breve (un modelo, auditoría exacta, sin verificador). Los vectores `bge` se cuentan. Si la persona corta, se devuelve la reserva. La automejora corre una vez por día, con lo que sobró. `mind/suite.mjs` abre herramientas y conversiones sin IA. No subir `MINE` sin bajar `POOL` u otro tope: juntos no deben pasar las 10.000 neuronas diarias sin cargo.
+- **25/12/2026 — Órdenes sobre planos en Mind**: `mind/orders.mjs` entiende formato (DWG, DXF, PDF, PNG, JPG, SVG), hoja, escala, estilo, cotas y redibujo, y lo hace en el navegador sin IA. Si no entra en la hoja a esa escala, no achica: ofrece las salidas exactas. Lo pedido (estilo, cotas, escala) vale para los pedidos siguientes del mismo plano. ArqAssist se usa desde el chat por el puente `axo/assist.js`. Pruebas: `tests/mind-orders.test.mjs`.

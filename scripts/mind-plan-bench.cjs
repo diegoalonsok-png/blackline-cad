@@ -1,0 +1,13 @@
+/* Mide el error del lector de planos de Mind: abre las 331 viviendas de la biblioteca con el mismo código que usa el sitio y compara cada ambiente con la superficie rotulada en el plano.
+   Uso: node scripts/mind-plan-bench.cjs   (necesita playwright; escribe scripts/data/mind-plan-bench.json) */
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'..');const {chromium}=require(process.env.PLAYWRIGHT||'playwright');
+const TYPE={html:'text/html',js:'text/javascript',mjs:'text/javascript',json:'application/json',wasm:'application/wasm'};
+const server=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname));if(!f.startsWith(root)||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':TYPE[f.split('.').pop()]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
+const KIND=n=>/^BAÑO/.test(n)?'bath':/^DORMITORIO/.test(n)?'bed':/^COCINA/.test(n)?'kitchen':/^(ESTUDIO|LAVADERO)/.test(n)?'other':'open';
+(async()=>{await new Promise(ok=>server.listen(0,ok));const base=`http://localhost:${server.address().port}`,b=await chromium.launch(),p=await b.newPage();await p.goto(base+'/legal.html');
+ const list=JSON.parse(fs.readFileSync(path.join(root,'assets/arq-tipologias/v1/index.json'))),K={},ms=[],tot=[];let fail=0;
+ for(const x of list){let r;try{r=await p.evaluate(async c=>{const P=await import('/mind/plans.mjs'),F=await import('/mind/files.mjs?v=4'),t=await P.dxfOf(c),s=performance.now(),d=(await F.readPlan(new File([t],c+'.dxf'))).data;return {ms:performance.now()-s,rooms:d.V.flatMap(v=>v.rooms.map(q=>q.area))}},x.code)}catch{fail++;continue}
+  ms.push(r.ms);const pool=[...r.rooms],lab=x.rooms.map(s=>s.match(/^(.*?)\s+([\d.,]+) m²/)).filter(Boolean).map(m=>[m[1],+m[2].replace('.','').replace(',','.')]);tot.push(100*Math.abs(pool.reduce((a,v)=>a+v,0)/lab.reduce((a,v)=>a+v[1],0)-1));
+  for(const [n,a] of lab){const k=K[KIND(n)]||={rooms:0,ok:0,err:0};k.rooms++;if(!pool.length)continue;const i=pool.reduce((m,v,j)=>Math.abs(v-a)<Math.abs(pool[m]-a)?j:m,0),e=100*Math.abs(pool[i]-a)/a;if(e<=1){pool.splice(i,1);k.ok++;k.err+=e}}}
+ const med=v=>v.sort((a,b)=>a-b)[v.length>>1],out={plans:list.length,failed:fail,medianMs:Math.round(med(ms)),medianTotalError:+med(tot).toFixed(2),kinds:Object.fromEntries(Object.entries(K).map(([k,v])=>[k,{rooms:v.rooms,within1:v.ok,meanError:+(v.err/v.ok).toFixed(2)}]))};
+ fs.writeFileSync(path.join(root,'scripts/data/mind-plan-bench.json'),JSON.stringify(out,null,1)+'\n');console.log(out);await b.close();server.close()})();

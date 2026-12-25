@@ -10,8 +10,8 @@ css = open(f'{here}/pagina.css').read()
 def page(en):
     t = lambda es, ing: ing if en else es
     url = 'https://blackline-cad.org/os/' + ('' if en else 'es/')
-    title = t('Blackline OS: sistema operativo liviano para PC viejas y nuevas, con Wi-Fi', 'Blackline OS: lightweight operating system for old and new PCs, with Wi-Fi')
-    desc = t('Sistema operativo gratis que corre desde un pendrive o se instala: Wi-Fi, Bluetooth, navegador, películas y notas. PC de 64 y 32 bits, Mac Intel y Raspberry Pi.', 'Free operating system that runs from a USB stick or installs: Wi-Fi, Bluetooth, browser, films and notes. For 64-bit and 32-bit PCs, Intel Macs and Raspberry Pi.')
+    title = t('Blackline OS: sistema operativo liviano para PC viejas y nuevas', 'Blackline OS: lightweight operating system for old and new PCs')
+    desc = t('Sistema operativo gratis que corre desde un pendrive o se instala: Wi-Fi, Bluetooth, navegador, películas y notas. PC de 64 y 32 bits, Mac Intel y Raspberry Pi.', 'Free operating system that runs from a USB stick or installs: Wi-Fi, Bluetooth, browser, films and notes. For PCs, Intel Macs and Raspberry Pi.')
     size = lambda f: (lambda b: f'{b / 1e6:.0f} MB' if b >= 1e7 else f'{b / 1e6:.1f} MB'.replace('.', '.' if en else ','))(D['files'][f]['size'])
     def dl(f, kind, what): x = D['files'][f]; return f'<a class="cta" href="{REL}/{f}">{what}</a><small>{kind} · {size(f)}</small>', f'<details><summary>SHA-256</summary><code class="sum">{x["sha256"]}</code></details>'
     rows = [
@@ -85,7 +85,7 @@ def page(en):
 <script type="application/ld+json">{ld}</script><script type="application/ld+json">{faq}</script><script type="application/ld+json">{vids}</script>
 <script>(function(){{var p=new URLSearchParams(location.search),l=p.get('lang');if(l==='{t('en', 'es')}'){{p.delete('lang');var q=p.toString();location.replace('{t('/os/', '/os/es/')}'+(q?'?'+q:'')+location.hash)}}}})()</script>
 <style>
-{css}</style><script defer src="/assets/mind-link.js?v=1"></script></head><body><!--email_off-->
+{css}</style><script defer src="/assets/mind-link.js?v=2"></script></head><body><!--email_off-->
 <header><a class="brand" href="{t('/os/es/', '/os/')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg>Blackline OS™</a>
 <nav aria-label="Blackline"><a href="/">CAD2D3D BIM</a><a href="/plans/">Plans</a><a href="/blocks/">Blocks</a><a href="/convert/">Convert</a><a href="/search/">Search</a></nav><a id="lang" class="lang" href="{t('/os/', '/os/es/')}" hreflang="{t('en', 'es')}" lang="{t('en', 'es')}" aria-label="{t('English', 'Español')}">{t('EN', 'ES')}</a></header>
 <main>
@@ -140,6 +140,7 @@ def page(en):
 <p class="suite">{t('¿Dibujás? El <a href="/?mode=plans">plan anual de CAD2D3D BIM</a>, 49,99 €, ya trae Blackline OS Pro.', 'Do you draw? The <a href="/?mode=plans">yearly CAD2D3D BIM plan</a>, €49.99, already includes Blackline OS Pro.')}</p><div id="buybox" hidden><button class="cta buy" id="buy" type="button">{t('Comprar Pro', 'Get Pro')}</button><p class="muted" id="buymsg" role="status">{t('Pago seguro con Stripe. No hace falta crear una cuenta.', 'Secure payment with Stripe. No account needed.')}</p></div><p class="muted" id="soon" hidden></p></div>
 <figure><img loading="lazy" src="/os/media/informe{x}.webp" width="910" height="740" alt="{t('Informe de superficies en PDF, con el nombre del estudio y de la obra', 'Schedule of areas in PDF, with the name of the studio and the project')}"><figcaption>{t('Informe hecho con Superficies, listo para entregar', 'Report made with Areas, ready to hand over')}</figcaption></figure></div>
 <div class="card free"><div><p class="tag">{t('Gratis', 'Free')}</p><p class="cost">0 €</p><a class="cta" href="/os/app/">{t('Probar en línea', 'Try it online')}</a></div><ul class="ticks">{ticks(plain)}</ul></div>
+<h3>{t('Cómo se compra y se activa', 'How to buy and activate it')}</h3><ol>{li(t('<b>Probá el sistema gratis</b>, en línea o desde un pendrive, y comprobá que anda en tu equipo.', '<b>Try the system free</b>, online or from a USB stick, and check that it works on your device.'), t('<b>Tocá Comprar Pro</b> y pagá con Stripe. No hace falta crear una cuenta.', '<b>Press Get Pro</b> and pay with Stripe. You do not need to create an account.'), t('<b>Recibís la licencia al confirmarse el pago:</b> en pantalla, con un botón para activarla en ese navegador, y por correo, en el archivo <code>licencia.txt</code>.', '<b>You get the licence when the payment is confirmed:</b> on screen, with a button to activate it in that browser, and by email, as an attached file.'), t('<b>En otro equipo,</b> copiá <code>licencia.txt</code> a un pendrive, abrí Cuenta y tocá «Comprobar licencia».', '<b>On another device,</b> copy that file to a USB stick, open Account and press “Check licence”.'))}</ol>
 <h3>{t('Qué incluye la licencia', 'What the licence covers')}</h3><ul>{li(t('Uso personal y comercial por una persona o un estudio, en todos sus equipos.', 'Personal and commercial use by one person or one practice, on all their devices.'), t('Pago único, sin renovación ni vencimiento, con las versiones que se publiquen después.', 'One-time payment, with no renewal or expiry, including versions published later.'), t('Se activa sin internet, con un archivo que recibís en pantalla y por correo.', 'It activates offline, with a file you get on screen and by email.'), t('No permite revender el sistema ni ceder la licencia a terceros.', 'It does not allow reselling the system or passing the licence on to others.'), t('Condiciones y desistimiento: <a href="/legal">Legal</a>. Ayuda: <a href="mailto:contacto@blackline-cad.org">contacto@blackline-cad.org</a>.', 'Terms and withdrawal: <a href="/legal">Legal</a>. Help: <a href="mailto:contacto@blackline-cad.org">contacto@blackline-cad.org</a>.'))}</ul></section>
 <section id="guias"><h2>{t('Guías', 'Guides')}</h2><ul class="guides">{guides}</ul></section>
 <section id="preguntas"><h2>{t('Preguntas frecuentes', 'Common questions')}</h2>{asked}</section>
@@ -163,8 +164,8 @@ var d=navigator.userAgentData;if(d&&d.getHighEntropyValues)d.getHighEntropyValue
 // El botón aparece sólo si el servicio de cobro responde.
 (function(){{var T={msgs},api='https://api.blackline-cad.org',box=document.getElementById('buybox'),buy=document.getElementById('buy'),msg=document.getElementById('buymsg'),soon=document.getElementById('soon');
 fetch(api+'/api/os-key').then(function(r){{if(!r.ok)throw 0;box.hidden=false;if(location.hash==='#pro')document.getElementById('pro').scrollIntoView()}}).catch(function(){{soon.textContent=T.down;soon.hidden=false}});
-if(new URLSearchParams(location.search).get('pago')==='cancelado')msg.textContent=T.cancel;
-buy.onclick=function(){{buy.disabled=true;msg.textContent=T.open;
+var q=new URLSearchParams(location.search);if(q.get('pago')==='cancelado'){{if(T.lang==='en'&&q.get('lang')!=='en')return location.replace('/os/es/'+location.search+'#pro');msg.textContent=T.cancel}}
+buy.onclick=function(){{buy.disabled=true;msg.textContent=T.open;try{{localStorage.setItem('blackline-os-lang',T.lang)}}catch(e){{}}
 fetch(api+'/api/os-checkout',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{lang:T.lang}})}}).then(function(r){{return r.json()}}).then(function(j){{if(!/^https:\\/\\/([a-z0-9-]+\\.)*stripe\\.com\\//.test(j.url||''))throw 0;location.assign(j.url)}}).catch(function(){{buy.disabled=false;msg.textContent=T.fail}})}};
 addEventListener('pageshow',function(e){{if(e.persisted)buy.disabled=false}})}})();
 </script><!--/email_off--></body></html>

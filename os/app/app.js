@@ -49,7 +49,7 @@
   try {
     const inline = $('wasm'); let m;
     if (inline) m = await WebAssembly.instantiate(Uint8Array.from(atob(inline.textContent.trim()), c => c.charCodeAt(0)), { env });
-    else { const r = await fetch('blos.wasm?v=3506ac48d19f'); if (!r.ok) throw new Error(r.status);
+    else { const r = await fetch('blos.wasm?v=f3d01cf5ecfc'); if (!r.ok) throw new Error(r.status);
       const parts = []; let n = 0; if (r.body) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; bar.style.width = Math.min(96, n / 1.9e4) + '%'; say(`${t('Cargando el sistema', 'Loading the system')}: ${(n / 1e6).toFixed(1)} MB`); } } else parts.push(await r.arrayBuffer());
       m = await WebAssembly.instantiate(await new Blob(parts).arrayBuffer(), { env }); }
     x = m.instance.exports;

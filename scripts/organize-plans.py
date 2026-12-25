@@ -182,7 +182,7 @@ if __name__ == "__main__":
     text = build()
     for path, want in ((SITEMAP, sitemap(text)),):
         if "--check" not in sys.argv: path.write_text(want)
-        elif not path.exists() or path.read_text() != want: raise SystemExit(f"{path.name} desactualizado: python scripts/organize-plans.py")
+        elif not path.exists() or re.sub(r"<lastmod>[^<]*</lastmod>", "", path.read_text()) != want: raise SystemExit(f"{path.name} desactualizado: python scripts/organize-plans.py")
     if "--check" in sys.argv:
         if not OUT.exists() or json.loads(OUT.read_text()) != json.loads(text): raise SystemExit("plans/catalog.json desactualizado: python scripts/organize-plans.py")
     else:

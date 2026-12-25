@@ -17,6 +17,7 @@
       "period": "modern",
       "cat": "public",
       "place": "Barcelona, España",
+      "placeEn": "Barcelona, Spain",
       "date": "1929",
       "dateType": "construction",
       "noteEs": "Reconstrucción inaugurada en 1986.",
@@ -44,6 +45,7 @@
       "period": "modern",
       "cat": "office",
       "place": "Nueva York, Estados Unidos",
+      "placeEn": "New York, United States",
       "date": "1956–1958",
       "dateType": "construction",
       "noteEs": "Proyecto desde 1954.",
@@ -66,6 +68,7 @@
       "period": "modern",
       "cat": "house",
       "place": "Oak Park, Illinois, Estados Unidos",
+      "placeEn": "Oak Park, Illinois, United States",
       "date": "1902",
       "dateType": "project",
       "source": "https://franklloydwright.org/site/arthur-heurtley-house/",
@@ -87,6 +90,7 @@
       "period": "modern",
       "cat": "house",
       "place": "Kankakee, Illinois, Estados Unidos",
+      "placeEn": "Kankakee, Illinois, United States",
       "date": "1900",
       "dateType": "project",
       "source": "https://flwright.org/explore/buildings-wrights-chicago-years",
@@ -108,6 +112,7 @@
       "period": "modern",
       "cat": "house",
       "place": "Oak Park, Illinois, Estados Unidos",
+      "placeEn": "Oak Park, Illinois, United States",
       "date": "1906",
       "dateType": "remodel",
       "source": "https://www.flwright.org/explore/hills-house",
@@ -130,6 +135,7 @@
       "period": "greek",
       "cat": "temple",
       "place": "Atenas, Grecia",
+      "placeEn": "Athens, Greece",
       "files": [
         "commons-11439530",
         "commons-48024859"
@@ -137,7 +143,8 @@
       "prefixes": [
         "Partenón"
       ],
-      "date": "447–432 a. C. / BC",
+      "date": "447–432 a. C.",
+      "dateEn": "447–432 BC",
       "dateType": "historical",
       "dateSource": "https://whc.unesco.org/en/list/404/",
       "styleEs": "Grecia clásica · orden dórico",
@@ -151,6 +158,7 @@
       "period": "roman",
       "cat": "temple",
       "place": "Roma, Italia",
+      "placeEn": "Rome, Italy",
       "files": [
         "commons-1815491",
         "commons-65465"
@@ -159,7 +167,8 @@
         "Panteón de Roma",
         "Panteón ·"
       ],
-      "date": "c. 125 d. C. / AD",
+      "date": "c. 125 d. C.",
+      "dateEn": "c. AD 125",
       "dateType": "historical",
       "dateSource": "https://smarthistory.org/the-pantheon/",
       "styleEs": "Arquitectura romana imperial",
@@ -176,6 +185,7 @@
       "period": "renaissance",
       "cat": "religious",
       "place": "Florencia, Italia",
+      "placeEn": "Florence, Italy",
       "noteEs": "Brunelleschi: cúpula.",
       "noteEn": "Brunelleschi: dome.",
       "files": [
@@ -197,6 +207,7 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Vicenza, Italia",
+      "placeEn": "Vicenza, Italy",
       "files": [
         "commons-4378682"
       ],
@@ -215,6 +226,7 @@
       "period": "gothic",
       "cat": "religious",
       "place": "Chartres, Francia",
+      "placeEn": "Chartres, France",
       "files": [
         "commons-287032"
       ],
@@ -232,6 +244,7 @@
       "period": "nineteenth",
       "cat": "hospital",
       "place": "Berlín, Alemania",
+      "placeEn": "Berlin, Germany",
       "files": [
         "commons-513227",
         "commons-514035"
@@ -247,6 +260,7 @@
       "authors": [],
       "cat": "hospital",
       "place": "Beaune, Francia",
+      "placeEn": "Beaune, France",
       "files": [
         "commons-36466579"
       ],
@@ -262,6 +276,7 @@
       "period": "preromanesque",
       "cat": "religious",
       "place": "Silchester, Reino Unido",
+      "placeEn": "Silchester, United Kingdom",
       "files": [
         "commons-16198337"
       ],
@@ -277,6 +292,7 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Londres, Reino Unido",
+      "placeEn": "London, United Kingdom",
       "noteEs": "La lámina de John Thorpe está fechada en 1605; no se confunde con la fecha de construcción.",
       "noteEn": "John Thorpe's drawing is dated 1605, distinct from construction.",
       "files": [
@@ -298,6 +314,7 @@
       "period": "renaissance",
       "cat": "religious",
       "place": "Ciudad del Vaticano",
+      "placeEn": "Vatican City",
       "files": [
         "commons-25875916"
       ],
@@ -316,6 +333,7 @@
       "period": "nineteenth",
       "cat": "office",
       "place": "Buffalo, Nueva York, Estados Unidos",
+      "placeEn": "Buffalo, New York, United States",
       "files": [
         "commons-10015015"
       ],
@@ -330,6 +348,7 @@
       "authors": [],
       "cat": "public",
       "place": "Filadelfia, Estados Unidos",
+      "placeEn": "Philadelphia, United States",
       "files": [
         "commons-1779569"
       ],
@@ -345,6 +364,7 @@
       "period": "greek",
       "cat": "monument",
       "place": "Atenas, Grecia",
+      "placeEn": "Athens, Greece",
       "prefixes": [
         "Acrópolis de Atenas"
       ],
@@ -358,6 +378,7 @@
       "period": "gothic",
       "cat": "religious",
       "place": "Toulouse, Francia",
+      "placeEn": "Toulouse, France",
       "prefixes": [
         "Iglesia de los Jacobinos de Toulouse"
       ],
@@ -371,13 +392,15 @@
       "period": "gothic",
       "cat": "religious",
       "place": "París, Francia",
+      "placeEn": "Paris, France",
       "prefixes": [
         "Notre-Dame de París"
       ],
       "files": [
         "commons-346062"
       ],
-      "date": "1163–siglo XIV / 14th century",
+      "date": "1163–siglo XIV",
+      "dateEn": "1163–14th century",
       "dateType": "historical",
       "dateSource": "https://www.notredamedeparis.fr/en/understand/architecture/",
       "styleEs": "Gótico francés",
@@ -393,6 +416,7 @@
       "period": "baroque",
       "cat": "religious",
       "place": "Londres, Reino Unido",
+      "placeEn": "London, United Kingdom",
       "prefixes": [
         "Catedral de San Pablo"
       ],
@@ -408,6 +432,7 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Agugliaro, Italia",
+      "placeEn": "Agugliaro, Italy",
       "prefixes": [
         "Villa Saraceno"
       ],
@@ -423,6 +448,7 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Vicenza, Italia",
+      "placeEn": "Vicenza, Italy",
       "prefixes": [
         "Villa Gazzotti"
       ],
@@ -438,6 +464,7 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Fratta Polesine, Italia",
+      "placeEn": "Fratta Polesine, Italy",
       "prefixes": [
         "Villa Badoer"
       ],
@@ -453,6 +480,7 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Maser, Italia",
+      "placeEn": "Maser, Italy",
       "prefixes": [
         "Villa Barbaro"
       ],
@@ -468,6 +496,7 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Montecchio Precalcino, Italia",
+      "placeEn": "Montecchio Precalcino, Italy",
       "prefixes": [
         "Villa Forni Cerato"
       ],
@@ -483,6 +512,7 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Caprarola, Italia",
+      "placeEn": "Caprarola, Italy",
       "prefixes": [
         "Villa Farnese de Caprarola"
       ],
@@ -496,6 +526,7 @@
       "period": "nineteenth",
       "cat": "hospital",
       "place": "Devon, Reino Unido",
+      "placeEn": "Devon, United Kingdom",
       "prefixes": [
         "Hospital Moorhaven"
       ],
@@ -509,6 +540,7 @@
       "period": "unknown",
       "cat": "hospital",
       "place": "Cambridge, Reino Unido",
+      "placeEn": "Cambridge, United Kingdom",
       "prefixes": [
         "Hospital Addenbrooke"
       ],
@@ -522,6 +554,7 @@
       "period": "unknown",
       "cat": "hospital",
       "place": "Londres, Reino Unido",
+      "placeEn": "London, United Kingdom",
       "prefixes": [
         "London Hospital"
       ],
@@ -535,6 +568,7 @@
       "period": "unknown",
       "cat": "hospital",
       "place": "Oxfordshire, Reino Unido",
+      "placeEn": "Oxfordshire, United Kingdom",
       "prefixes": [
         "Hospital Ewelme"
       ],
@@ -588,6 +622,7 @@
       "period": "modern",
       "cat": "house",
       "place": "Buffalo, Estados Unidos",
+      "placeEn": "Buffalo, United States",
       "prefixes": [
         "Casa Darwin D. Martin"
       ],
@@ -605,6 +640,7 @@
       "period": "modern",
       "cat": "house",
       "place": "South Bend, Estados Unidos",
+      "placeEn": "South Bend, United States",
       "prefixes": [
         "Casa DeRhodes"
       ],
@@ -622,6 +658,7 @@
       "period": "modern",
       "cat": "house",
       "place": "Minneapolis, Estados Unidos",
+      "placeEn": "Minneapolis, United States",
       "prefixes": [
         "Casa Willey"
       ],
@@ -639,6 +676,7 @@
       "period": "renaissance",
       "cat": "hospital",
       "place": "Milán, Italia",
+      "placeEn": "Milan, Italy",
       "prefixes": [
         "Ospedale Maggiore"
       ],
@@ -652,6 +690,7 @@
       "period": "nineteenth",
       "cat": "public",
       "place": "Washington D. C., Estados Unidos",
+      "placeEn": "Washington, D.C., United States",
       "prefixes": [
         "Capitolio de Estados Unidos"
       ],
@@ -667,6 +706,7 @@
       "period": "modern",
       "cat": "transport",
       "place": "Cincinnati, Estados Unidos",
+      "placeEn": "Cincinnati, United States",
       "prefixes": [
         "Cincinnati Union Terminal"
       ],
@@ -680,7 +720,9 @@
       "period": "romanesque",
       "cat": "religious",
       "place": "Toulouse, Francia",
+      "placeEn": "Toulouse, France",
       "date": "Siglos XI–XII",
+      "dateEn": "11th–12th centuries",
       "dateType": "historical",
       "prefixes": [
         "Saint-Sernin de Toulouse"
@@ -696,7 +738,9 @@
       "period": "romanesque",
       "cat": "religious",
       "place": "Cluny, Francia",
+      "placeEn": "Cluny, France",
       "date": "Siglos XI–XII",
+      "dateEn": "11th–12th centuries",
       "dateType": "historical",
       "prefixes": [
         "Abadía de Cluny"
@@ -712,7 +756,9 @@
       "period": "romanesque",
       "cat": "religious",
       "place": "Durham, Inglaterra",
+      "placeEn": "Durham, England",
       "date": "Siglos XI–XII",
+      "dateEn": "11th–12th centuries",
       "dateType": "historical",
       "prefixes": [
         "Catedral de Durham"
@@ -731,7 +777,9 @@
       "period": "romanesque",
       "cat": "religious",
       "place": "Pisa, Italia",
+      "placeEn": "Pisa, Italy",
       "date": "Siglos XI–XII",
+      "dateEn": "11th–12th centuries",
       "dateType": "historical",
       "prefixes": [
         "Catedral de Pisa"
@@ -747,7 +795,9 @@
       "period": "romanesque",
       "cat": "religious",
       "place": "Caen, Francia",
+      "placeEn": "Caen, France",
       "date": "Siglos XI–XII",
+      "dateEn": "11th–12th centuries",
       "dateType": "historical",
       "prefixes": [
         "Saint-Étienne de Caen"
@@ -763,7 +813,9 @@
       "period": "romanesque",
       "cat": "religious",
       "place": "Caen, Francia",
+      "placeEn": "Caen, France",
       "date": "Siglos XI–XII",
+      "dateEn": "11th–12th centuries",
       "dateType": "historical",
       "prefixes": [
         "Abbaye aux Dames de Caen"
@@ -781,7 +833,9 @@
       "period": "renaissance",
       "cat": "religious",
       "place": "Florencia, Italia",
+      "placeEn": "Florence, Italy",
       "date": "Siglo XV",
+      "dateEn": "15th century",
       "dateType": "historical",
       "prefixes": [
         "Capilla Pazzi"
@@ -799,7 +853,9 @@
       "period": "renaissance",
       "cat": "religious",
       "place": "Mantua, Italia",
+      "placeEn": "Mantua, Italy",
       "date": "Desde 1472",
+      "dateEn": "From 1472",
       "dateType": "historical",
       "prefixes": [
         "Sant'Andrea de Mantua"
@@ -817,7 +873,9 @@
       "period": "renaissance",
       "cat": "religious",
       "place": "Roma, Italia",
+      "placeEn": "Rome, Italy",
       "date": "Principios del siglo XVI",
+      "dateEn": "Early 16th century",
       "dateType": "historical",
       "prefixes": [
         "Tempietto de San Pietro in Montorio"
@@ -833,7 +891,9 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Chambord, Francia",
+      "placeEn": "Chambord, France",
       "date": "Siglo XVI",
+      "dateEn": "16th century",
       "dateType": "historical",
       "prefixes": [
         "Castillo de Chambord"
@@ -851,6 +911,7 @@
       "period": "modern",
       "cat": "house",
       "place": "Plano, Illinois, Estados Unidos",
+      "placeEn": "Plano, Illinois, United States",
       "date": "1945–1951",
       "dateType": "historical",
       "prefixes": [
@@ -889,6 +950,7 @@
       "period": "modern",
       "cat": "house",
       "place": "Pensilvania, Estados Unidos",
+      "placeEn": "Pennsylvania, United States",
       "date": "1935–1939",
       "dateType": "historical",
       "prefixes": [
@@ -907,6 +969,7 @@
       "period": "modern",
       "cat": "house",
       "place": "Chicago, Estados Unidos",
+      "placeEn": "Chicago, United States",
       "date": "1908–1910",
       "dateType": "historical",
       "prefixes": [
@@ -923,6 +986,7 @@
       "es": "Villa Savoye",
       "en": "Villa Savoye",
       "place": "Poissy, Francia",
+      "placeEn": "Poissy, France",
       "cat": "house",
       "period": "modern",
       "authors": [
@@ -974,6 +1038,7 @@
       "es": "Capilla de Ronchamp",
       "en": "Notre-Dame-du-Haut chapel",
       "place": "Ronchamp, Francia",
+      "placeEn": "Ronchamp, France",
       "cat": "religious",
       "period": "modern",
       "authors": [
@@ -999,6 +1064,7 @@
       "es": "Unité d’habitation de Marsella",
       "en": "Unité d'habitation, Marseille",
       "place": "Marsella, Francia",
+      "placeEn": "Marseille, France",
       "cat": "apartment",
       "period": "modern",
       "authors": [
@@ -1024,6 +1090,7 @@
       "es": "Convento de La Tourette",
       "en": "Sainte-Marie de La Tourette",
       "place": "Éveux, Francia",
+      "placeEn": "Éveux, France",
       "cat": "religious",
       "period": "modern",
       "authors": [
@@ -1051,6 +1118,7 @@
       "es": "Cabanon de Le Corbusier",
       "en": "Le Corbusier's Cabanon",
       "place": "Roquebrune-Cap-Martin, Francia",
+      "placeEn": "Roquebrune-Cap-Martin, France",
       "cat": "house",
       "period": "modern",
       "authors": [
@@ -1098,6 +1166,7 @@
       "es": "Casas Weissenhof de Le Corbusier",
       "en": "Weissenhof houses by Le Corbusier",
       "place": "Stuttgart, Alemania",
+      "placeEn": "Stuttgart, Germany",
       "cat": "house",
       "period": "modern",
       "authors": [
@@ -1124,6 +1193,7 @@
       "es": "Cité Frugès",
       "en": "Cité Frugès",
       "place": "Pessac, Francia",
+      "placeEn": "Pessac, France",
       "cat": "house",
       "period": "modern",
       "authors": [
@@ -1150,6 +1220,7 @@
       "es": "Edificio Molitor",
       "en": "Immeuble Molitor",
       "place": "París, Francia",
+      "placeEn": "Paris, France",
       "cat": "apartment",
       "period": "modern",
       "authors": [
@@ -1176,6 +1247,7 @@
       "es": "Museo Nacional de Arte Occidental",
       "en": "National Museum of Western Art",
       "place": "Tokio, Japón",
+      "placeEn": "Tokyo, Japan",
       "cat": "museum",
       "period": "modern",
       "authors": [
@@ -1201,6 +1273,7 @@
       "es": "Casa de la Cultura de Firminy",
       "en": "Firminy House of Culture",
       "place": "Firminy, Francia",
+      "placeEn": "Firminy, France",
       "cat": "public",
       "period": "modern",
       "authors": [
@@ -1226,6 +1299,7 @@
       "es": "Villa La Roche",
       "en": "Villa La Roche",
       "place": "París, Francia",
+      "placeEn": "Paris, France",
       "period": "modern",
       "cat": "house",
       "authors": [
@@ -1262,6 +1336,7 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Montagnana, Italia",
+      "placeEn": "Montagnana, Italy",
       "prefixes": [
         "Villa Pisani de Montagnana"
       ],
@@ -1283,6 +1358,7 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Bagnolo di Lonigo, Italia",
+      "placeEn": "Bagnolo di Lonigo, Italy",
       "prefixes": [
         "Villa Pisani de Bagnolo"
       ],
@@ -1304,6 +1380,7 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Fanzolo, Italia",
+      "placeEn": "Fanzolo, Italy",
       "prefixes": [
         "Villa Emo"
       ],
@@ -1328,6 +1405,7 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Vicenza, Italia",
+      "placeEn": "Vicenza, Italy",
       "prefixes": [
         "Casa Cogollo"
       ],
@@ -1353,6 +1431,7 @@
       "period": "baroque",
       "cat": "religious",
       "place": "Roma, Italia",
+      "placeEn": "Rome, Italy",
       "prefixes": [
         "San Carlo alle Quattro Fontane"
       ],
@@ -1378,6 +1457,7 @@
       "period": "baroque",
       "cat": "religious",
       "place": "Roma, Italia",
+      "placeEn": "Rome, Italy",
       "prefixes": [
         "Sant’Ivo alla Sapienza",
         "Sant'Ivo alla Sapienza"
@@ -1397,6 +1477,7 @@
       "period": "egyptian",
       "cat": "temple",
       "place": "Dendera, Egipto",
+      "placeEn": "Dendera, Egypt",
       "prefixes": [
         "Templo de Hathor en Dendera"
       ],
@@ -1416,7 +1497,8 @@
       ],
       "period": "neoclassical",
       "cat": "monument",
-      "place": "Proyecto no construido / unbuilt",
+      "place": "Proyecto no construido",
+      "placeEn": "Unbuilt design",
       "prefixes": [
         "Cenotafio de Newton"
       ],
@@ -1441,7 +1523,8 @@
       ],
       "period": "neoclassical",
       "cat": "library",
-      "place": "París, Francia (proyecto / design)",
+      "place": "París, Francia (proyecto)",
+      "placeEn": "Paris, France (design)",
       "prefixes": [
         "Biblioteca Real ·"
       ],
@@ -1459,7 +1542,8 @@
       ],
       "period": "neoclassical",
       "cat": "religious",
-      "place": "Proyecto no construido / unbuilt",
+      "place": "Proyecto no construido",
+      "placeEn": "Unbuilt design",
       "prefixes": [
         "Metrópolis ·"
       ],
@@ -1480,7 +1564,8 @@
       ],
       "period": "neoclassical",
       "cat": "public",
-      "place": "París, Francia (proyecto / design)",
+      "place": "París, Francia (proyecto)",
+      "placeEn": "Paris, France (design)",
       "prefixes": [
         "Ópera del Carrousel"
       ],
@@ -1499,6 +1584,7 @@
       "period": "neoclassical",
       "cat": "industrial",
       "place": "Arc-et-Senans, Francia",
+      "placeEn": "Arc-et-Senans, France",
       "prefixes": [
         "Salina de Chaux"
       ],
@@ -1525,6 +1611,7 @@
       "period": "neoclassical",
       "cat": "public",
       "place": "Francia",
+      "placeEn": "France",
       "prefixes": [
         "Ferme générale"
       ],
@@ -1542,7 +1629,8 @@
       ],
       "period": "renaissance",
       "cat": "public",
-      "place": "Reconstrucción gráfica / graphic reconstruction",
+      "place": "Reconstrucción gráfica",
+      "placeEn": "Graphic reconstruction",
       "prefixes": [
         "Basílica de Fano ·"
       ],
@@ -1565,6 +1653,7 @@
       "period": "renaissance",
       "cat": "religious",
       "place": "Milán, Italia",
+      "placeEn": "Milan, Italy",
       "prefixes": [
         "Catedral de Milán ·"
       ],
@@ -1584,7 +1673,9 @@
       "period": "renaissance",
       "cat": "religious",
       "place": "Florencia, Italia",
+      "placeEn": "Florence, Italy",
       "date": "Siglo XV",
+      "dateEn": "15th century",
       "dateType": "historical",
       "prefixes": [
         "San Lorenzo de Florencia"
@@ -1602,7 +1693,9 @@
       "period": "renaissance",
       "cat": "religious",
       "place": "Florencia, Italia",
+      "placeEn": "Florence, Italy",
       "date": "Siglo XV",
+      "dateEn": "15th century",
       "dateType": "historical",
       "prefixes": [
         "Santo Spirito de Florencia"
@@ -1620,7 +1713,9 @@
       "period": "renaissance",
       "cat": "library",
       "place": "Florencia, Italia",
+      "placeEn": "Florence, Italy",
       "date": "Siglo XVI",
+      "dateEn": "16th century",
       "dateType": "historical",
       "prefixes": [
         "San Lorenzo, Library, plan; reflected ceiling plan",
@@ -1641,7 +1736,9 @@
       "period": "baroque",
       "cat": "religious",
       "place": "Turín, Italia",
+      "placeEn": "Turin, Italy",
       "date": "Siglo XVII",
+      "dateEn": "17th century",
       "dateType": "historical",
       "prefixes": [
         "San Lorenzo de Turín"
@@ -1659,7 +1756,9 @@
       "period": "baroque",
       "cat": "religious",
       "place": "Turín, Italia",
+      "placeEn": "Turin, Italy",
       "date": "Siglo XVII",
+      "dateEn": "17th century",
       "dateType": "historical",
       "prefixes": [
         "San Filippo Neri de Turín"
@@ -1677,7 +1776,9 @@
       "period": "renaissance",
       "cat": "religious",
       "place": "Roma, Italia",
+      "placeEn": "Rome, Italy",
       "date": "Siglo XVI",
+      "dateEn": "16th century",
       "dateType": "historical",
       "prefixes": [
         "Il Gesù ·"
@@ -1695,7 +1796,9 @@
       "period": "renaissance",
       "cat": "religious",
       "place": "Roma, Italia",
+      "placeEn": "Rome, Italy",
       "date": "Siglo XVI",
+      "dateEn": "16th century",
       "dateType": "historical",
       "prefixes": [
         "Sant’Andrea del Vignola"
@@ -1713,7 +1816,9 @@
       "period": "baroque",
       "cat": "religious",
       "place": "Roma, Italia",
+      "placeEn": "Rome, Italy",
       "date": "Siglo XVII",
+      "dateEn": "17th century",
       "dateType": "historical",
       "prefixes": [
         "Sant’Andrea al Quirinale"
@@ -1731,7 +1836,9 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Florencia, Italia",
+      "placeEn": "Florence, Italy",
       "date": "Siglo XV",
+      "dateEn": "15th century",
       "dateType": "historical",
       "prefixes": [
         "Palacio Rucellai"
@@ -1751,6 +1858,7 @@
       "period": "renaissance",
       "cat": "religious",
       "place": "Florencia, Italia",
+      "placeEn": "Florence, Italy",
       "files": [],
       "prefixes": [
         "Sacristía Nueva de San Lorenzo"
@@ -1768,6 +1876,7 @@
       "period": "renaissance",
       "cat": "house",
       "place": "Roma, Italia",
+      "placeEn": "Rome, Italy",
       "files": [],
       "prefixes": [
         "Villa Giulia ·"
@@ -1783,6 +1892,7 @@
       "period": "baroque",
       "cat": "house",
       "place": "París, Francia",
+      "placeEn": "Paris, France",
       "files": [],
       "prefixes": [
         "Hôtel de Beauvais"
@@ -1798,6 +1908,7 @@
       "period": "baroque",
       "cat": "house",
       "place": "París, Francia",
+      "placeEn": "Paris, France",
       "files": [],
       "prefixes": [
         "Petit Luxembourg"
@@ -1813,6 +1924,7 @@
       "period": "twentieth",
       "cat": "house",
       "place": "Saint-Cloud, Francia",
+      "placeEn": "Saint-Cloud, France",
       "files": [],
       "prefixes": [
         "Villa Hemsy"
@@ -1828,6 +1940,7 @@
       "period": "modern",
       "cat": "office",
       "place": "Nueva York, Estados Unidos",
+      "placeEn": "New York, United States",
       "files": [],
       "prefixes": [
         "Edificio Chrysler"
@@ -1841,6 +1954,7 @@
       "period": "persian",
       "cat": "monument",
       "place": "Fars, Irán",
+      "placeEn": "Fars, Iran",
       "files": [],
       "prefixes": [
         "Persépolis"
@@ -1854,6 +1968,7 @@
       "period": "roman",
       "cat": "public",
       "place": "Roma, Italia",
+      "placeEn": "Rome, Italy",
       "files": [
         "commons-2693928",
         "commons-60892047",
@@ -1862,7 +1977,8 @@
       "prefixes": [
         "Coliseo de Roma"
       ],
-      "date": "70–80 d. C. / AD",
+      "date": "70–80 d. C.",
+      "dateEn": "AD 70–80",
       "dateType": "construction",
       "dateSource": "https://turismoroma.it/en/node/1155",
       "styleEs": "Arquitectura romana imperial",
@@ -1873,10 +1989,12 @@
       "es": "Gran templo de Amón en Karnak",
       "en": "Great Temple of Amun at Karnak",
       "place": "Karnak, Egipto",
+      "placeEn": "Karnak, Egypt",
       "period": "egyptian",
       "cat": "temple",
       "authors": [],
       "date": "II milenio a. C. y etapas posteriores",
+      "dateEn": "2nd millennium BC and later phases",
       "dateType": "historical",
       "files": [],
       "prefixes": [
@@ -1888,10 +2006,12 @@
       "es": "Templo de Luxor",
       "en": "Luxor Temple",
       "place": "Luxor, Egipto",
+      "placeEn": "Luxor, Egypt",
       "period": "egyptian",
       "cat": "temple",
       "authors": [],
       "date": "Siglos XIV–XIII a. C. y etapas posteriores",
+      "dateEn": "14th–13th centuries BC and later phases",
       "dateType": "historical",
       "files": [],
       "prefixes": [
@@ -1903,10 +2023,12 @@
       "es": "Templo de Horus en Edfu",
       "en": "Temple of Horus at Edfu",
       "place": "Edfu, Egipto",
+      "placeEn": "Edfu, Egypt",
       "period": "egyptian",
       "cat": "temple",
       "authors": [],
       "date": "237–57 a. C.",
+      "dateEn": "237–57 BC",
       "dateType": "historical",
       "files": [],
       "prefixes": [
@@ -1918,10 +2040,12 @@
       "es": "Templo de Afaya en Egina",
       "en": "Temple of Aphaia at Aegina",
       "place": "Egina, Grecia",
+      "placeEn": "Aegina, Greece",
       "period": "greek",
       "cat": "temple",
       "authors": [],
       "date": "c. 500–480 a. C.",
+      "dateEn": "c. 500–480 BC",
       "dateType": "historical",
       "files": [],
       "prefixes": [
@@ -1933,10 +2057,12 @@
       "es": "Templo de Apolo en Bassae",
       "en": "Temple of Apollo at Bassae",
       "place": "Bassae, Grecia",
+      "placeEn": "Bassae, Greece",
       "period": "greek",
       "cat": "temple",
       "authors": [],
       "date": "Siglo V a. C.",
+      "dateEn": "5th century BC",
       "dateType": "historical",
       "files": [],
       "prefixes": [
@@ -1948,12 +2074,14 @@
       "es": "Templo de Zeus en Olimpia",
       "en": "Temple of Zeus at Olympia",
       "place": "Olimpia, Grecia",
+      "placeEn": "Olympia, Greece",
       "period": "greek",
       "cat": "temple",
       "authors": [
         "Libón de Élide"
       ],
       "date": "c. 470–456 a. C.",
+      "dateEn": "c. 470–456 BC",
       "dateType": "historical",
       "files": [],
       "prefixes": [
@@ -1965,6 +2093,7 @@
       "es": "Santa Sofía de Constantinopla",
       "en": "Hagia Sophia of Constantinople",
       "place": "Estambul, Turquía",
+      "placeEn": "Istanbul, Turkey",
       "period": "byzantine",
       "cat": "religious",
       "authors": [
@@ -1972,6 +2101,7 @@
         "Isidoro de Mileto"
       ],
       "date": "532–537 d. C.",
+      "dateEn": "AD 532–537",
       "dateType": "historical",
       "files": [],
       "prefixes": [
@@ -1987,6 +2117,7 @@
       "cat": "temple",
       "authors": [],
       "date": "Siglos VIII–IX d. C.",
+      "dateEn": "8th–9th centuries AD",
       "dateType": "historical",
       "files": [],
       "prefixes": [
@@ -2000,10 +2131,12 @@
       "es": "Mezquita de Córdoba",
       "en": "Mosque of Córdoba",
       "place": "Córdoba, España",
+      "placeEn": "Córdoba, Spain",
       "period": "islamic",
       "cat": "religious",
       "authors": [],
       "date": "Siglos VIII–X d. C.",
+      "dateEn": "8th–10th centuries AD",
       "dateType": "historical",
       "files": [],
       "prefixes": [
@@ -2015,7 +2148,9 @@
       "es": "Erecteion",
       "en": "Erechtheion",
       "place": "Atenas, Grecia",
+      "placeEn": "Athens, Greece",
       "date": "421–406 a. C.",
+      "dateEn": "421–406 BC",
       "dateType": "historical",
       "period": "greek",
       "cat": "temple",
@@ -2030,7 +2165,9 @@
       "es": "Templo de Hera II en Paestum",
       "en": "Second Temple of Hera at Paestum",
       "place": "Paestum, Italia",
+      "placeEn": "Paestum, Italy",
       "date": "Siglo V a. C.",
+      "dateEn": "5th century BC",
       "dateType": "historical",
       "period": "greek",
       "cat": "temple",
@@ -2045,7 +2182,9 @@
       "es": "Templo de Hera en Olimpia",
       "en": "Temple of Hera at Olympia",
       "place": "Olimpia, Grecia",
+      "placeEn": "Olympia, Greece",
       "date": "c. 600 a. C.",
+      "dateEn": "c. 600 BC",
       "dateType": "historical",
       "period": "greek",
       "cat": "temple",
@@ -2060,7 +2199,9 @@
       "es": "Templo doble de Kom Ombo",
       "en": "Double Temple at Kom Ombo",
       "place": "Kom Ombo, Egipto",
+      "placeEn": "Kom Ombo, Egypt",
       "date": "Época ptolemaica y romana",
+      "dateEn": "Ptolemaic and Roman periods",
       "dateType": "historical",
       "period": "egyptian",
       "cat": "temple",
@@ -2075,7 +2216,9 @@
       "es": "San Miguel de Lillo",
       "en": "San Miguel de Lillo",
       "place": "Oviedo, Asturias, España",
+      "placeEn": "Oviedo, Asturias, Spain",
       "date": "Siglo IX",
+      "dateEn": "9th century",
       "dateType": "historical",
       "period": "preromanesque",
       "cat": "religious",
@@ -2092,7 +2235,9 @@
       "es": "San Salvador de Valdediós",
       "en": "San Salvador de Valdediós",
       "place": "Villaviciosa, Asturias, España",
+      "placeEn": "Villaviciosa, Asturias, Spain",
       "date": "893 d. C.",
+      "dateEn": "AD 893",
       "dateType": "historical",
       "period": "preromanesque",
       "cat": "religious",
@@ -2109,7 +2254,9 @@
       "es": "Santa María del Naranco",
       "en": "Santa María del Naranco",
       "place": "Oviedo, Asturias, España",
+      "placeEn": "Oviedo, Asturias, Spain",
       "date": "848 d. C.",
+      "dateEn": "AD 848",
       "dateType": "historical",
       "period": "preromanesque",
       "cat": "public",
@@ -2126,7 +2273,9 @@
       "es": "San Julián de los Prados",
       "en": "San Julián de los Prados",
       "place": "Oviedo, Asturias, España",
+      "placeEn": "Oviedo, Asturias, Spain",
       "date": "Primera mitad del siglo IX",
+      "dateEn": "First half of the 9th century",
       "dateType": "historical",
       "period": "preromanesque",
       "cat": "religious",
