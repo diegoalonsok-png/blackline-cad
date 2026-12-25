@@ -211,3 +211,4 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - El dibujo técnico de Mind exporta capas WALLS, WALL_FILL, OPENINGS, FURNITURE, DIMENSIONS y TEXT, con color por capa y sin hoja blanca.
 - Search y Mind usan `.btn.slim`: siguen el tema como Focus y Single.
 - Seis pruebas ya fallaban en main antes de este cambio: bathroom-reference-sheets, browser-command-e2e, cad3d-professional-solid-commands, hatches, light-theme-controls y r09-reference-door-clearance.
+- **25/12/2026 — Ambientes de plantas abiertas**: `roomsIn` (axo/rooms.mjs) prueba primero con muros y, si quedan muebles afuera, cierra también con vidrios, carpintería (`barsOf`) y pasos: cierra todo, mira qué separa cada cierre y reabre lo demás. Lo usan Styles, Axo y Mind. En Mind, pedir los ambientes no abre el 3D.
