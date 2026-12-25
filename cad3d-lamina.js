@@ -184,6 +184,9 @@ async function sheet(fixed){if(!allowed())return null;last=fixed;const PAPERS=fi
  const missing=tables.length+extras.length-placed.length;
  C.text(L('Lámina lista: ','Sheet ready: ')+r.layout+' · '+best.paper+' · '+(US()?U().scale(sc):'1:'+sc)+L('. Está en el dibujo 2D, en la solapa de abajo.','. It is in the 2D drawing, in the tab below.')+(missing?L(' No entraron '+missing+' piezas (corte, fachada o planilla): elegí una hoja más grande.',' '+missing+' items (section, elevation or schedule) did not fit: choose a larger sheet.'):L(' El capataz la revisó.',' Checked by the foreman.')));
  const host=global.BlacklineCAD3DHost;if(host&&!host.closed)host.focus();else if(global.BlacklineCAD3D?.enabled&&!new URLSearchParams(location.search).get('stay'))global.BlacklineCAD3D.close();return r}
-global.BlacklineCAD3DSheet=Object.freeze({sheet,get last(){return last},heights:()=>heights(global.BlacklineCAD3DCore),dims,dimsOn,labels:on=>{hidden=on===false;ask=''},get labelsOn(){return !hidden}});
+/** Los niveles del modelo 3D, medidos, para preguntarle a Mind. */
+async function mind(){const C=global.BlacklineCAD3DCore,T=global.BlacklineTransfer||global.opener?.BlacklineTransfer,M=await import('/axo/rooms.mjs'),levels=[];for(const q of heights(C).filter(q=>q.l&&q.l.walls).slice(0,12)){const N=at(C,q.z+1.2),R=M.roomsOf(N.walls,N.things);levels.push({covered:R.covered||0,walls:N.walls.map(w=>({w:w.w,t:w.t,h:+w.rec.h||2.7,op:(w.rec.openings||[]).map(o=>({kind:o.kind,w:+o.w,h:+o.h}))})),rooms:R.map(r=>({name:r.name,area:r.area,spans:r.spans?.slice(0,1)}))})}
+ if(!levels.length){C.text(L('Todavía no hay muros para medir en el modelo','There are no walls to measure in the model yet'));return false}return T?.study({name:L('Modelo del CAD 3D','3D CAD model'),levels})}
+global.BlacklineCAD3DSheet=Object.freeze({sheet,mind,get last(){return last},heights:()=>heights(global.BlacklineCAD3DCore),dims,dimsOn,labels:on=>{hidden=on===false;ask=''},get labelsOn(){return !hidden}});
 requestAnimationFrame(overlay);
 })(typeof window==='undefined'?globalThis:window);
