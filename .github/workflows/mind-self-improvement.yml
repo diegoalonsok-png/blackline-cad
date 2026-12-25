@@ -1,0 +1,45 @@
+name: Mind improves itself
+# En segundo plano, con la energía gratuita que sobró del día (se renueva a las 00:00 UTC): rinde examen contra textos de internet y de la biblioteca, y guarda las reglas que le subieron la nota.
+on:
+  schedule:
+    # GitHub saltea tareas cuando está cargado: varios horarios dentro de las dos últimas horas; corre una sola por día.
+    - cron: '7,27,47 22,23 * * *'
+  workflow_dispatch:
+    inputs:
+      questions:
+        description: 'How many questions'
+        default: '4'
+permissions:
+  contents: write
+concurrency: mind-self-improvement
+jobs:
+  improve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Once a day
+        id: once
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = schedule ] && grep -q "\"day\":\"$(date -u +%F)\"" ml/exam-log.json; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Sit the exam
+        if: steps.once.outputs.skip != '1'
+        env:
+          N: ${{ inputs.questions || '12' }}
+        run: node ml/improve.mjs "$N"
+      - name: Check what it learned and keep it
+        if: steps.once.outputs.skip != '1'
+        run: |
+          node --test tests/mind-lessons.test.mjs tests/mind.test.mjs
+          git add lib/lessons.mjs ml/exam-log.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "Blackline Mind"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --cached --quiet -- lib/lessons.mjs; then M="Mind: exam results [CF-Pages-Skip]"; else M="Mind: rules learned in the exam"; fi
+          git commit -qm "$M"; git pull -q --rebase origin main; git push -q origin HEAD:main
