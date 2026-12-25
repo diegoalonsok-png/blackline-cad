@@ -1,7 +1,0 @@
-version: 1.2.0
-files:
-  - url: https://github.com/diegoalonsok-png/blackline-cad/releases/download/desktop-v1.2.0/CAD2D3D-linux-x64.AppImage
-    sha512: 5Hs+nnF+5ZtKqHBrkoK+OvlVhVVl+4xMxcCBht5sIq+Fd9iy0ePP9vekymWqPsXrclkGWcr8NXQdVdjhsTZUcw==
-    size: 126880354
-path: https://github.com/diegoalonsok-png/blackline-cad/releases/download/desktop-v1.2.0/CAD2D3D-linux-x64.AppImage
-sha512: 5Hs+nnF+5ZtKqHBrkoK+OvlVhVVl+4xMxcCBht5sIq+Fd9iy0ePP9vekymWqPsXrclkGWcr8NXQdVdjhsTZUcw==

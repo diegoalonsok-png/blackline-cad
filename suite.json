@@ -86,12 +86,11 @@
   }
  ],
  "desktop": {
-  "version": "1.2.0",
+  "version": "1.0.3",
   "files": {
-   "mac-arm64": "https://github.com/diegoalonsok-png/blackline-cad/releases/download/desktop-v1.2.0/CAD2D3D-mac-arm64.dmg",
-   "mac-intel": "https://github.com/diegoalonsok-png/blackline-cad/releases/download/desktop-v1.2.0/CAD2D3D-mac-intel.dmg",
-   "mac-legacy": "https://github.com/diegoalonsok-png/blackline-cad/releases/download/desktop-v1.2.0/CAD2D3D-mac-legacy.dmg",
-   "linux-deb": "https://github.com/diegoalonsok-png/blackline-cad/releases/download/desktop-v1.2.0/CAD2D3D-linux-x64.deb"
+   "mac-arm64": "https://github.com/diegoalonsok-png/blackline-cad/releases/download/desktop-v1.0.3/CAD2D3D-mac-arm64.dmg",
+   "mac-intel": "https://github.com/diegoalonsok-png/blackline-cad/releases/download/desktop-v1.0.3/CAD2D3D-mac-intel.dmg",
+   "mac-legacy": "https://github.com/diegoalonsok-png/blackline-cad/releases/download/desktop-v1.0.3/CAD2D3D-mac-legacy.dmg"
   }
  }
 }
