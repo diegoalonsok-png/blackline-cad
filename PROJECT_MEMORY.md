@@ -202,3 +202,12 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Para 0.4, pedido o aprobado como idea por Diego: búsqueda por contenido, IA local opcional que cree módulos aislados (PC de 8 GB o más; descarga aparte; nunca modifica el núcleo) y arranque compatible con Arranque Seguro. Compatibilidad amplia: PC de 32 bits y un primer celular abierto.
 - La página se genera con `os/pagina.py` (`/os/` en español, `/os/en/` en inglés); tamaños y sumas en `os/descargas.json`, tomados de la versión publicada. Licencia Pro: uso personal y comercial por una persona o un estudio, en todos sus equipos.
 - Decir siempre dónde se probó: máquinas emuladas. Equipos físicos, placas ARM y teléfonos, pendientes.
+
+## 2026-12-25 — Galerías de estudio, planta de Mind en CAD2D3D y botones Search/Mind
+- `assets/galerias/v1` (114 bloques propios, DWG/DXF/SVG) y `assets/cad2d-galerias.js` salen de `research/galerias/publicar.py`; no se editan a mano. Las láminas aportadas por el titular sirvieron de lista de piezas: la geometría es original, sin calco. Después de publicar: `node publicar-dwg.mjs` y `python scripts/build-block-pages.py`.
+- Blackline Blocks tiene categoría Personas solo para los ids `gal-`.
+- `cadHouseAnalysis`: si no hay aberturas como bloque, `cadHouseLooseGaps` cierra los vanos entre testas de muro. Ejemplo de prueba: `tests/fixtures/mind-75m2.dwg`.
+- `cadScreenColor`: tinta casi negra se aclara sobre fondo oscuro; con hoja clara a la vista se respetan los colores del plano.
+- El dibujo técnico de Mind exporta capas WALLS, WALL_FILL, OPENINGS, FURNITURE, DIMENSIONS y TEXT, con color por capa y sin hoja blanca.
+- Search y Mind usan `.btn.slim`: siguen el tema como Focus y Single.
+- Seis pruebas ya fallaban en main antes de este cambio: bathroom-reference-sheets, browser-command-e2e, cad3d-professional-solid-commands, hatches, light-theme-controls y r09-reference-door-clearance.
