@@ -25,7 +25,7 @@ const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s
 /** La planta puesta al día: cotas y bloques. Devuelve la escena y lo que cambió. */
 export async function updated(key,dxf,{dims,blocks}={}){let S=await scene(key,dxf),done={};if(dims||blocks){const U=await import('/styles/update.mjs?v=1');if(blocks){symbols||=fetch('/styles/symbols.json?v=1').then(r=>{if(!r.ok)throw Error('symbols');return r.json()}).catch(e=>{symbols=null;throw e});const r=U.reblock(S,await symbols);S=r.scene;done.blocks=[...r.swapped].map(([k,n])=>[n,...(U.NAMES[k]||[k,k])]);done.left=r.left}if(dims){const r=U.redim(S);S=r.scene;done.dims=r}}return {S,done}}
 /** El DXF de la planta tal como se ve: estilo, cotas y bloques. */
-export async function export_(key,dxf,look,opt){const E=await import('/styles/engine.mjs'),{S}=await updated(key,dxf,opt),st=E.STYLES.find(s=>s.id===look)||{...E.STYLES[0],paper:'#ffffff',floor:'#ffffff',wall:'#4a4a4a',item:'#ffffff',ink:'#1a1a1a',green:'#ffffff'};return E.dxf(S,st)}
+export async function export_(key,dxf,look,opt){const E=await import('/styles/engine.mjs'),{S}=await updated(key,dxf,opt),st=E.STYLES.find(s=>s.id===look);return st?E.dxf(S,st):E.dxf(S,E.STYLES[0],{cad:true})}
 let mineText='';
 export async function scene(key,dxf){if(key==='mine'&&dxf!==mineText){scenes.delete('mine');mineText=dxf}if(scenes.has(key))return scenes.get(key);const E=await import('/styles/engine.mjs');if(!window.CAD2DDxfParser)await script('/cad-dxf-parser.js?v=20261224-3');const S=E.read(window.CAD2DDxfParser.parse(dxf||await dxfOf(key),{explodeInserts:true,tagBlocks:true}));scenes.set(key,S);return S}
 /** Sólo el dibujo, a la escala pedida: {svg,w,h} con las medidas en milímetros de papel. */

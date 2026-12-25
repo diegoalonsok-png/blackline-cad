@@ -113,18 +113,19 @@ var icons={
  view:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>'
 };
 var css=`
-#cad3dLab .cad3dCommandRibbon{flex:none;min-width:0;background:#25282b;color:#ededed;border-bottom:1px solid #555}
-#cad3dLab .cad3dRibbonTabs{display:flex;align-items:center;gap:3px;padding:4px 7px;overflow-x:auto;white-space:nowrap}
-#cad3dLab .cad3dRibbonTabs strong{font:600 11px system-ui;padding:0 8px}
-#cad3dLab .cad3dRibbonTabs button{flex:none;border:1px solid transparent;background:transparent;color:inherit;border-radius:4px;padding:5px 9px;font:13px system-ui;cursor:pointer}
+#cad3dLab .cad3dCommandRibbon{container-type:inline-size;flex:none;display:flex;align-items:center;min-width:0;height:30px;background:#25282b;color:#ededed;border-bottom:1px solid #555}
+#cad3dLab .cad3dRibbonTabs{display:flex;align-items:center;gap:1px;padding:0 4px;flex:none;max-width:66%;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+#cad3dLab .cad3dRibbonTabs strong{font:600 10px system-ui;padding:0 6px}
+#cad3dLab .cad3dRibbonTabs button{flex:none;border:1px solid transparent;background:transparent;color:inherit;border-radius:4px;padding:3px 7px;font:12px system-ui;cursor:pointer}
 #cad3dLab .cad3dRibbonTabs button[aria-pressed=true]{background:#45484c;border-color:#777}
-#cad3dLab [data-ribbon-collapse]{margin-left:auto}
-#cad3dLab .cad3dRibbonPanel{display:flex;align-items:stretch;gap:3px;padding:3px 8px;overflow-x:auto;scrollbar-width:thin}
+#cad3dLab .cad3dRibbonTabs [data-ribbon-collapse]{padding:3px 6px}
+@container (max-width:1500px){#cad3dLab .cad3dRibbonTabs strong{display:none}#cad3dLab .cad3dRibbonTabs button{padding:3px 5px;font-size:11px}}
+#cad3dLab .cad3dRibbonPanel{display:flex;flex:1;min-width:0;align-items:center;gap:2px;padding:0 6px;border-left:1px solid #555;overflow-x:auto;scrollbar-width:none}
 #cad3dLab .cad3dRibbonPanel[hidden],#cad3dLab#cad3dLab.cad3dCompactMode .cad3dDockZone>.cad3dDockBar.cad3dUserHiddenBar,#cad3dLab#cad3dLab .cad3dUserHiddenBar{display:none!important}
-#cad3dLab .cad3dRibbonPanel button{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;min-width:48px;min-height:46px;padding:2px 5px;gap:1px;background:#303337;border:1px solid #62666a;border-radius:5px;color:#f3f3f3;cursor:pointer;font:600 11px system-ui}
+#cad3dLab .cad3dRibbonPanel button{display:flex;flex:none;align-items:center;justify-content:center;min-width:28px;height:24px;padding:0 5px;gap:4px;background:#303337;border:1px solid #62666a;border-radius:4px;color:#f3f3f3;cursor:pointer;font:600 10px system-ui}
 #cad3dLab .cad3dRibbonPanel button:hover{background:#484b4e;border-color:#aaa}
-#cad3dLab .cad3dRibbonPanel svg{width:18px;height:18px}
-#cad3dLab .cad3dRibbonPanel small{font:9px monospace;color:#ccc}
+#cad3dLab .cad3dRibbonPanel svg{width:16px;height:16px;flex:none}
+#cad3dLab .cad3dRibbonPanel :is(small,button:not(.named)>span){display:none}
 #cad3dLab .cad3dToolbarMenu{position:absolute;z-index:9999;min-width:270px;max-width:calc(100% - 8px);max-height:calc(100% - 8px);overflow:auto;padding:7px;background:#26282b;border:1px solid #868686;border-radius:7px;color:#eee;box-shadow:0 8px 25px #0008;font:14px system-ui}
 #cad3dLab .cad3dToolbarMenu[hidden]{display:none!important}
 #cad3dLab#cad3dLab .cad3dDuplicateTool{display:none!important}
@@ -4610,10 +4611,12 @@ function cad3dCommandRibbon(){
  const image=cad3dRibbonIcon;
  const groups=cad3dUniqueToolbarRows(CAD3D_RIBBON_GROUPS);
  const limited=new Set(['PRESSPULL','EXTRUDEFACE','OFFSETFACE','UNION','SUBTRACT','INTERSECT','FILLETEDGE','CHAMFEREDGE','INTERFERE','IFCMESH','ROTATE','3DROTATE','3DSCALE']);
- return '<section class="cad3dCommandRibbon" aria-label="3D Modeling ribbon"><div class="cad3dRibbonTabs"><strong>3D MODELING</strong>'+groups.map((g,i)=>'<button type="button" data-ribbon-tab="'+i+'" aria-pressed="'+(i===1)+'">'+g[0]+'</button>').join('')+'<button type="button" data-ribbon-collapse aria-expanded="true" title="Collapse or expand ribbon">▴</button></div>'+groups.map((g,i)=>'<div class="cad3dRibbonPanel" role="toolbar" aria-label="'+g[0]+'" data-ribbon-panel="'+i+'"'+(i===1?'':' hidden')+'>'+g[1].map(([cmd,alias,k])=>'<button type="button" data-ribbon-command="'+cmd+'" title="'+cmd+(alias?' · '+alias.toUpperCase():'')+(limited.has(cmd)?' · limited implementation':'')+'">'+image(k)+'<span>'+cmd+'</span>'+(alias?'<small>'+alias.toUpperCase()+'</small>':'')+'</button>').join('')+'</div>').join('')+'</section>';
+ return '<section class="cad3dCommandRibbon" aria-label="3D Modeling ribbon"><div class="cad3dRibbonTabs"><strong>3D MODELING</strong>'+groups.map((g,i)=>'<button type="button" data-ribbon-tab="'+i+'" aria-pressed="'+(i===1)+'">'+g[0]+'</button>').join('')+'<button type="button" data-ribbon-collapse aria-expanded="true" title="Collapse or expand ribbon">▴</button></div>'+groups.map((g,i)=>'<div class="cad3dRibbonPanel" role="toolbar" aria-label="'+g[0]+'" data-ribbon-panel="'+i+'"'+(i===1?'':' hidden')+'>'+g[1].map(([cmd,alias,k])=>'<button type="button"'+(g[1].filter(q=>q[2]===k).length>1?' class="named"':'')+' data-ribbon-command="'+cmd+'" aria-label="'+cmd+'" title="'+cmd+(alias?' · '+alias.toUpperCase():'')+(limited.has(cmd)?' · limited implementation':'')+'">'+image(k)+'<span>'+cmd+'</span>'+(alias?'<small>'+alias.toUpperCase()+'</small>':'')+'</button>').join('')+'</div>').join('')+'</section>';
 }
 function cad3dBindCommandRibbon(){
  const bar=root.querySelector('.cad3dCommandRibbon');let active=1,collapsed=false;
+ // Los comandos que no entran en la fila se recorren con la rueda.
+ bar.addEventListener('wheel',e=>{const p=e.target.closest('.cad3dRibbonPanel,.cad3dRibbonTabs');if(!p||p.scrollWidth<=p.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();p.scrollLeft+=e.deltaY},{passive:false});
  function sync(){bar.querySelectorAll('[data-ribbon-tab]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.ribbonTab===active)));bar.querySelectorAll('[data-ribbon-panel]').forEach(p=>p.hidden=collapsed||+p.dataset.ribbonPanel!==active);const b=bar.querySelector('[data-ribbon-collapse]');b.setAttribute('aria-expanded',String(!collapsed));b.textContent=collapsed?'▾':'▴';}
  bar.addEventListener('click',e=>{
   const tab=e.target.closest('[data-ribbon-tab]');if(tab){active=+tab.dataset.ribbonTab;collapsed=false;sync();return;}

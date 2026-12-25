@@ -241,15 +241,18 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&wallDrag){wallDra
 
 /* =================== 3. VENTANAS GRÁFICAS (MVIEW) =================== */
 const SCALES=['fit','20','25','50','75','100','125','200','250','500','1000'];
-let vpCreate=false,vpDrag=null;
+let vpCreate=false,vpDrag=null,vpPanel=false;
 function pageMetrics(){const o=CORE.layout.options(),page=$('cadLayoutPage');if(!page||!page.clientWidth)return null;return {o,page,k:page.clientWidth/o.w}}
 function modelViewCenter(){const c=CORE.canvas;return CORE.world(P((c.clientWidth||800)/2,(c.clientHeight||600)/2))}
-function saveVp(list){CORE.layout.viewports=list;CORE.layout.render();renderVpPanel();CORE.queueLocalBackup()}
+function saveVp(list,added){CORE.layout.viewports=list;CORE.layout.render();renderVpPanel();CORE.queueLocalBackup();try{window.dispatchEvent(new CustomEvent('cad2d-viewports',{detail:{added}}))}catch(e){}}
 function addViewport(rect){
- const list=CORE.layout.viewports.slice(),c=modelViewCenter(),sel=S().entities.filter(e=>S().selected.includes(e.id));
- let cx=c.x,cy=c.y;if(sel.length){const b=CORE.getBounds(sel);cx=(b.minX+b.maxX)/2;cy=(b.minY+b.maxY)/2}
- list.push({id:'vp'+Date.now().toString(36),x:+rect.x.toFixed(1),y:+rect.y.toFixed(1),w:+rect.w.toFixed(1),h:+rect.h.toFixed(1),cx,cy,scale:'100',frame:true});
- saveVp(list);CORE.toast('Ventana creada a 1:100 centrada en '+(sel.length?'la selección':'la vista actual del modelo')+' · cambiá la escala en el panel VENTANAS');
+ const list=CORE.layout.viewports.slice(),o=CORE.layout.options(),b=CORE.getBounds();
+ // Hasta ahora la hoja mostraba el dibujo sin viewport: si el nuevo no lo tapa, esa vista queda como primer viewport, en su lugar y a su escala.
+ if(!list.length&&S().entities.length){const W=(b.maxX-b.minX)*o.factor,H=(b.maxY-b.minY)*o.factor,x=o.w/2+(o.__fx||0)+((b.minX+b.maxX)/2-o.cx)*o.factor-W/2,y=o.h/2-((b.minY+b.maxY)/2-o.cy)*o.factor-H/2,over=Math.max(0,Math.min(x+W,rect.x+rect.w)-Math.max(x,rect.x))*Math.max(0,Math.min(y+H,rect.y+rect.h)-Math.max(y,rect.y));
+  const x0=Math.max(2,x-3),y0=Math.max(2,y-3),x1=Math.min(o.w-2,x+W+3),y1=Math.min(o.h-2,y+H+3),u=CORE.U[S().unit]||1000,r=v=>+v.toFixed(1);
+  if(over<W*H*.35&&x1-x0>10&&y1-y0>10)list.push({id:'vp'+Date.now().toString(36)+'a',x:r(x0),y:r(y0),w:r(x1-x0),h:r(y1-y0),cx:o.cx+((x0+x1)/2-o.w/2-(o.__fx||0))/o.factor,cy:o.cy-((y0+y1)/2-o.h/2)/o.factor,scale:String(+(u/o.factor).toFixed(2)),frame:false})}
+ const n={id:'vp'+Date.now().toString(36),x:+rect.x.toFixed(1),y:+rect.y.toFixed(1),w:+rect.w.toFixed(1),h:+rect.h.toFixed(1),scale:'100',frame:true};Object.assign(n,window.CAD2D_SHEET?.frame?.(n)||{cx:(b.minX+b.maxX)/2,cy:(b.minY+b.maxY)/2});
+ list.push(n);saveVp(list,n.id);
 }
 // Ventana rápida: busca un lugar libre en la hoja (mitades, cuartos, sextos) y la crea a la escala pedida.
 function quickViewport(scale){
@@ -263,7 +266,8 @@ function quickViewport(scale){
  CORE.toast('No hay lugar libre en la hoja: achicá o borrá una ventana');
 }
 function renderVpPanel(){
- const ws=$('cadLayoutWorkspace');if(!ws)return;let panel=$('cadVpPanel');
+ // Con el cartel al costado de cada viewport, este panel se abre sólo a pedido (VPORTS).
+ const ws=$('cadLayoutWorkspace');if(!ws)return;let panel=$('cadVpPanel');if(!vpPanel){panel?.remove();return}
  if(!panel){panel=document.createElement('section');panel.id='cadVpPanel';panel.style.cssText='position:absolute;right:14px;top:14px;z-index:5;width:280px;max-height:70%;overflow:auto;background:#141c24;border:1px solid #4d6676;border-radius:10px;padding:9px;color:#e5eef7;font-size:11px;box-shadow:0 8px 24px rgba(0,0,0,.35)';ws.append(panel);
   // Panel movible: se arrastra desde el título; la posición se recuerda.
   try{const pos=JSON.parse(localStorage.getItem('cad2d-vp-panel')||'null');if(pos){panel.style.left=pos[0]+'px';panel.style.top=pos[1]+'px';panel.style.right='auto'}}catch(e){}
@@ -303,7 +307,7 @@ document.addEventListener('pointerdown',ev=>{
  const now=Date.now(),last=vpLastDown;vpLastDown={t:now,x:q.x,y:q.y};
  if(!vpCreate&&last&&now-last.t<380&&Math.hypot(q.x-last.x,q.y-last.y)<4){ev.stopPropagation();vpLastDown=null;return vpToggleAt(q)}
  if(vpCreate){ev.stopPropagation();vpDrag={mode:'create',x0:q.x,y0:q.y,x:q.x,y:q.y};return}
- const list=CORE.layout.viewports;for(let i=list.length-1;i>=0;i--){const v=list[i];if(q.x>=v.x&&q.x<=v.x+v.w&&q.y>=v.y&&q.y<=v.y+v.h){const corner=q.x>v.x+v.w-6&&q.y>v.y+v.h-6;ev.stopPropagation();if(vpActive===v.id&&!corner){const r=vpResolve(v);vpDrag={mode:'pan',i,x0:q.x,y0:q.y,orig:{...v,cx:r.cx,cy:r.cy,scale:r.scale},factor:r.factor};return}vpDrag={mode:corner?'resize':'move',i,x0:q.x,y0:q.y,orig:{...v}};return}}
+ const list=CORE.layout.viewports;for(let i=list.length-1;i>=0;i--){const v=list[i];if(q.x>=v.x&&q.x<=v.x+v.w&&q.y>=v.y&&q.y<=v.y+v.h){const corner=q.x>v.x+v.w-6&&q.y>v.y+v.h-6;ev.stopPropagation();if(vpActive===v.id&&!corner){if(v.locked)return;const r=vpResolve(v);vpDrag={mode:'pan',i,x0:q.x,y0:q.y,orig:{...v,cx:r.cx,cy:r.cy,scale:r.scale},factor:r.factor};return}vpDrag={mode:corner?'resize':'move',i,x0:q.x,y0:q.y,orig:{...v}};return}}
 },true);
 document.addEventListener('pointermove',ev=>{
  if(!vpDrag)return;const q=pagePoint(ev);if(!q)return;
@@ -336,12 +340,12 @@ function vpHighlight(){
 new MutationObserver(()=>{if(vpActive)requestAnimationFrame(vpHighlight)}).observe(document.body,{childList:true,subtree:true,attributes:false});
 function vpToggleAt(q){
  const v=CORE.layout.viewports.slice().reverse().find(v=>q.x>=v.x&&q.x<=v.x+v.w&&q.y>=v.y&&q.y<=v.y+v.h);
- if(v&&vpActive!==v.id){vpActive=v.id;vpHighlight();CORE.toast('Inside viewport: drag to pan · mouse wheel to zoom · double-click outside to exit')}
- else if(!v||vpActive===v.id){vpActive=null;vpHighlight();CORE.toast('Back to paper space')}
+ if(v&&vpActive!==v.id){vpActive=v.id;vpHighlight();window.dispatchEvent(new Event('cad2d-sheet-drawn'));CORE.toast('Inside viewport: drag to pan · mouse wheel to zoom · double-click outside to exit')}
+ else if(!v||vpActive===v.id){vpActive=null;vpHighlight();window.dispatchEvent(new Event('cad2d-sheet-drawn'));CORE.toast('Back to paper space')}
 }
 document.addEventListener('wheel',ev=>{
  if(!vpActive||CORE.layout.active!=='layout')return;const page=$('cadLayoutPage');if(!page||!page.contains(ev.target))return;
- const q=pagePoint(ev);if(!q)return;const l=CORE.layout.viewports.slice(),i=l.findIndex(v=>v.id===vpActive);if(i<0)return;const v=l[i];
+ const q=pagePoint(ev);if(!q)return;const l=CORE.layout.viewports.slice(),i=l.findIndex(v=>v.id===vpActive);if(i<0)return;const v=l[i];if(v.locked)return;
  if(!(q.x>=v.x&&q.x<=v.x+v.w&&q.y>=v.y&&q.y<=v.y+v.h))return;
  ev.preventDefault();ev.stopPropagation();
  const r=vpResolve(v),k=ev.deltaY>0?1/1.15:1.15,f2=r.factor*k,ox=q.x-(v.x+v.w/2),oy=q.y-(v.y+v.h/2);
@@ -359,9 +363,10 @@ window.addEventListener('cad2d-layout-changed',()=>{if(CORE.layout.active==='lay
 new MutationObserver(()=>{if(CORE.layout.active==='layout')renderVpPanel()}).observe($('cadLayoutWorkspace')||document.body,{attributes:true,attributeFilter:['hidden']});
 Object.assign(EXT.commands,{
  MVIEW:()=>{CORE.layout.switchTo('layout');vpCreate=true;renderVpPanel();CORE.toast('VENTANA: arrastrá un rectángulo sobre la hoja')},
- MV:()=>EXT.commands.MVIEW(),VP100:()=>{CORE.layout.switchTo('layout');setTimeout(()=>quickViewport('100'),60)},VP50:()=>{CORE.layout.switchTo('layout');setTimeout(()=>quickViewport('50'),60)},VP20:()=>{CORE.layout.switchTo('layout');setTimeout(()=>quickViewport('20'),60)},VENTANA:()=>EXT.commands.MVIEW(),VENTANAGRAFICA:()=>EXT.commands.MVIEW(),VPORTS:()=>EXT.commands.MVIEW(),
+ MV:()=>EXT.commands.MVIEW(),VP100:()=>{CORE.layout.switchTo('layout');setTimeout(()=>quickViewport('100'),60)},VP50:()=>{CORE.layout.switchTo('layout');setTimeout(()=>quickViewport('50'),60)},VP20:()=>{CORE.layout.switchTo('layout');setTimeout(()=>quickViewport('20'),60)},VENTANA:()=>EXT.commands.MVIEW(),VENTANAGRAFICA:()=>EXT.commands.MVIEW(),VPORTS:()=>{CORE.layout.switchTo('layout');vpPanel=!vpPanel;renderVpPanel()},
  TIPOLINEA:()=>{const r=window.prompt('Tipo de línea para la selección: C = continua · D = discontinua · P = punteada · E = eje','P');if(r===null)return;setLinetype({C:'CONTINUOUS',D:'DASHED',P:'DOTTED',E:'CENTER'}[r.trim().toUpperCase()[0]]||'DOTTED')},
  PUNTEADA:()=>setLinetype('DOTTED'),DISCONTINUA:()=>setLinetype('DASHED')
 });
+window.CAD2D_VIEWPORTS=Object.freeze({get active(){return vpActive},set active(id){vpActive=id||null;vpHighlight()},get creating(){return vpCreate},get busy(){return !!vpDrag},create:v=>{vpCreate=!!v;renderVpPanel()},save:saveVp,add:addViewport,resolve:vpResolve,width:()=>CORE.layout.options().w,height:()=>CORE.layout.options().h});
 window.CAD2D_ARQTOOLS=Object.freeze({icons:Object.keys(I),wallOfSelection,applyWallChange});
 })();

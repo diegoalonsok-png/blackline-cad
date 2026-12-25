@@ -144,11 +144,12 @@ function draw(d,opt,right){
 function layer(name,color){const st=S();let l=st.layers.find(x=>x.name===name);if(!l){let id='ficha-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');while(st.layers.some(x=>x.id===id))id+='-';l={id,name,visible:true,locked:false,color,width:.18,linetype:'CONTINUOUS'};st.layers.push(l)}l.locked=false;l.visible=true;return l.id}
 function insert(list,opt){
  const d=read(list,opt);if(!d)return false;const st=S();let right=d.bounds.x1;for(const e of list){if(e.houseSheet)continue;try{const b=CORE.boundsEntity(e);if(Number.isFinite(b.maxX))right=Math.max(right,b.maxX/d.upm)}catch(x){}}
- const {back,out}=draw(d,opt,right);CORE.saveHistory();
+ // Con hoja blanca a la vista, los rótulos sobre la planta van en tinta oscura y el color por sector por encima de la hoja.
+ const {back,out}=draw(d,opt,right),sheet=!!CORE.lightSheet?.();if(sheet)for(const e of out)if(e.type==='text'&&e.p.x/d.upm<right)e.color='#1a1a1a';CORE.saveHistory();
  const id={texto:layer('FICHA-TEXTO','#e8edf1'),linea:layer('FICHA-LINEAS','#9aa7b0'),color:layer('FICHA-COLOR','#6f9fcf')};
  const fin=e=>{e.layer=id[e.layer];e.id=CORE.nextId();if(e.width==null)e.width=.13;e.houseSheet=true;return e};
  // Los colores van detrás de la planta. Si ya había una ficha, se reemplaza en el mismo paso de Ctrl+Z.
- st.entities=[...back.map(fin),...st.entities.filter(e=>!e.houseSheet),...out.map(fin)];st.selected=[];CORE.updateAll();CORE.zoomExtents();
+ const plan=st.entities.filter(e=>!e.houseSheet),cut=sheet?plan.findLastIndex(e=>e.type==='hatch')+1:0;st.entities=[...plan.slice(0,cut),...back.map(fin),...plan.slice(cut),...out.map(fin)];st.selected=[];CORE.updateAll();CORE.zoomExtents();
  CORE.log?.(T('FICHA · ','SHEET · ')+d.rooms.length+T(' ambientes · útil ',' rooms · usable ')+num(d.useful)+' m² · '+T('cubierta ','covered ')+num(d.covered)+' m²');CORE.toast(T('Ficha agregada al lado de la casa · Ctrl+Z la quita','Sheet added next to the house · Ctrl+Z removes it'));return true;
 }
 function csv(d){const q=v=>{v=String(v??'');if(/^[=+@-]/.test(v)&&!/^[+−-]?[\d.,]+$/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};return '\ufeff'+sections(d).flatMap(s=>[[s.title],s.cols,...s.rows.map(r=>r.cells),[]]).map(r=>r.map(q).join(';')).join('\r\n')}

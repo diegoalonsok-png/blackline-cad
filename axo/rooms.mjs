@@ -15,11 +15,17 @@ export function nameOf(kinds,area,ratio){
  if(has('garage'))list=['garage'];else if(has('bed'))list=['bed'];else if(has('bath')&&!has('living')&&(!has('kitchen')||area<9))list=['bath'];
  else list=['living','dining','kitchen'].filter(has);
  if(!list.length&&has('study'))list=['study'];if(!list.length&&has('stairs'))list=['stairs'];
- if(!list.length)return area<9&&ratio>2.2||area<4?{en:'Hall',es:'Paso'}:{en:'Room',es:'Ambiente'};
+ if(!list.length)return area<9&&ratio>2.2||area<4||ratio>4.5?{en:'Hall',es:'Paso'}:{en:'Room',es:'Ambiente'};
  const low=(s,i)=>i?s.toLowerCase():s;return {en:list.map((k,i)=>low(K(k)[1],i)).join(', '),es:list.map((k,i)=>low(K(k)[2],i)).join(', ')};
 }
 /** walls: {x,y,r° ,w largo,t espesor}. things: {x,y,n nombre}. Devuelve los ambientes con superficie útil, de arriba hacia abajo. */
-export function roomsOf(walls,things=[]){
+/** Muebles y artefactos de interior que quedaron fuera de todo ambiente: señal de que el contorno se escapa. */
+export const strays=(rooms,things)=>things.filter(t=>/\b(?:bed|cama|wc|toilet|inodoro|bidet|basin|lavatorio|shower|ducha|tub|kitchen|cocina|sofa|dining|comedor)\b/i.test(String(t.n||''))&&!rooms.at?.(t.x,t.y)).length;
+/** Dos lecturas: la de los muros y, si deja cosas afuera, otra que además cierra con vidrios, marcos y pasos. Queda la que deja menos afuera. */
+export function roomsIn(walls,things,glass=[],bars=[]){const A=roomsOf(walls,things),a=strays(A,things);if(a<2&&A.length)return A;const B=roomsOf([...walls,...glass.map(g=>({...g,t:Math.max(.06,Math.min(.15,g.t||0))}))],things,{close:true,bars});return strays(B,things)<a||!A.length&&B.length?B:A}
+/** Tramos de carpintería del plano (vidrios, marcos, ventanas) que cierran un ambiente aunque no haya muro. */
+export const barsOf=segs=>{const long=segs.filter(q=>Math.hypot(q[2]-q[0],q[3]-q[1])>.2&&/vidri|glas|carp|marco|ventan|window|abertura|frame|mamp/i.test(q[4]||''));long.wet=segs.filter(q=>/ba.{1,2}o\b|sanit|bath|plumb/i.test(q[4]||'')).map(q=>[(q[0]+q[2])/2,(q[1]+q[3])/2]);return long};
+export function roomsOf(walls,things=[],{close=false,bars=[]}={}){
  if(walls.length<3||walls.length>900)return [];
  const ends=walls.flatMap(w=>{const a=w.r*Math.PI/180,c=Math.cos(a)*w.w/2,s=Math.sin(a)*w.w/2;return [[w.x-c,w.y-s],[w.x+c,w.y+s]]});
  const x0=Math.min(...ends.map(q=>q[0]))-1,y0=Math.min(...ends.map(q=>q[1]))-1,W=Math.max(...ends.map(q=>q[0]))+1-x0,H=Math.max(...ends.map(q=>q[1]))+1-y0,s=Math.max(.05,Math.max(W,H)/900),nx=Math.ceil(W/s),ny=Math.ceil(H/s),G=new Int32Array(nx*ny);
@@ -30,6 +36,9 @@ export function roomsOf(walls,things=[]){
  const block=(x,y)=>{const i=Math.floor((x-x0)/s),j=Math.floor((y-y0)/s);for(const [u,v] of [[0,0],[1,0],[0,1]])if(i+u<nx&&j+v<ny&&i>=0&&j>=0)G[(j+v)*nx+i+u]=-1};
  walls.forEach((w,k)=>{for(const e of [ends[k*2],ends[k*2+1]]){let best=null,d=.45;for(const q of walls){if(q===w)continue;const a=q.r*Math.PI/180,c=Math.cos(a),n=Math.sin(a),u=(e[0]-q.x)*c+(e[1]-q.y)*n,v=-(e[0]-q.x)*n+(e[1]-q.y)*c,U=Math.max(-q.w/2,Math.min(q.w/2,u)),V=Math.max(-q.t/2,Math.min(q.t/2,v)),D=Math.hypot(u-U,v-V);if(D<1e-6){best=null;break}if(D<d){d=D;best=[q.x+U*c-V*n,q.y+U*n+V*c]}}
   if(best)for(let t=0;t<=1;t+=s/2/d)block(e[0]+(best[0]-e[0])*t,e[1]+(best[1]-e[1])*t)}});
+ const thin=new Set();if(close)for(const [ax,ay,bx,by] of bars){const n=Math.ceil(Math.hypot(bx-ax,by-ay)/s*2);for(let k=0;k<=n;k++){const i=Math.floor((ax+(bx-ax)*k/n-x0)/s),j=Math.floor((ay+(by-ay)*k/n-y0)/s);if(i<1||j<1||i>=nx-1||j>=ny-1)continue;for(const c of [j*nx+i,j*nx+i+1])if(!G[c]){G[c]=-1;thin.add(c)}}}
+ // La carpintería que no llega a tocar el muro se prolonga hasta 35 cm.
+ if(close)for(const [ax,ay,bx,by] of bars){const L=Math.hypot(bx-ax,by-ay);for(const [ex,ey,g] of [[ax,ay,-1],[bx,by,1]]){const ux=(bx-ax)/L*g,uy=(by-ay)/L*g,put=[];let open=false;for(let t=s*.5;t<.35;t+=s/2){const i=Math.floor((ex+ux*t-x0)/s),j=Math.floor((ey+uy*t-y0)/s);if(i<1||j<1||i>=nx-1||j>=ny-1)break;const c=j*nx+i;if(G[c]){if(!open)continue;for(const k of put)for(const e of [k,k+1,k+nx])if(!G[e]){G[e]=-1;thin.add(e)}break}open=true;put.push(c)}}}
  // Caras de los muros a escuadra: ahí se apoyan las cotas de cada ambiente.
  const FX=[],FY=[];for(const w of walls){const a=w.r*Math.PI/180,c=Math.abs(Math.cos(a)),n=Math.abs(Math.sin(a));if(Math.min(c,n)>.01)continue;const X=c>.5?w.w/2:w.t/2,Y=c>.5?w.t/2:w.w/2;FX.push([w.x-X,w.y-Y,w.y+Y],[w.x+X,w.y-Y,w.y+Y]);FY.push([w.y-Y,w.x-X,w.x+X],[w.y+Y,w.x-X,w.x+X])}
  const face=(F,v,a,b)=>{let o=null,d=s*1.9;for(const f of F)if(f[2]>a+.05&&f[1]<b-.05&&Math.abs(f[0]-v)<d){d=Math.abs(f[0]-v);o=f[0]}return o};
@@ -39,7 +48,26 @@ export function roomsOf(walls,things=[]){
    L.push({x0:a??X0,x1:b??X1,y0:c??Y0,y1:d??Y1,wx:a!==null&&b!==null?b-a:null,wy:c!==null&&d!==null?d-c:null,cells:B.n})}return L};
  const out=[];let id=0;const Q=new Int32Array(nx*ny);
  /* Pasos sin puerta (45 cm a 1,75 m, en la prolongación de un muro): separan ambientes sólo si de los dos lados queda un lugar de verdad, no un pasillo. */
- {const mark=new Int32Array(nx*ny);let stamp=0;out.pair=[];const pour=(c0,stop)=>{if(G[c0])return null;const m=++stamp;let a=0,b=0,i0=nx,i1=0,j0=ny,j1=0;Q[b++]=c0;mark[c0]=m;while(a<b){const c=Q[a++],i=c%nx,j=(c-i)/nx;if(c===stop||!i||!j||i===nx-1||j===ny-1)return null;i0=Math.min(i0,i);i1=Math.max(i1,i);j0=Math.min(j0,j);j1=Math.max(j1,j);for(const e of [c-1,c+1,c-nx,c+nx])if(!G[e]&&mark[e]!==m){mark[e]=m;Q[b++]=e}}
+ if(close){out.pair=[];
+  /* Lectura con cierres: cada punta de muro, vidrio o columna se prolonga hasta lo que tiene enfrente. Se cierran todos los pasos a la vez, se mira qué lugar quedó a cada lado y se reabren los que no separan nada. */
+  const cand=[];walls.forEach((w,k)=>{const a=w.r*Math.PI/180;for(const g of [-1,1])for(const off of [0,-.35,.35]){const ux=Math.cos(a)*g,uy=Math.sin(a)*g,e=ends[k*2+(g>0?1:0)],ex=e[0]-uy*off*w.t,ey=e[1]+ux*off*w.t,cells=[];let t=0,open=0,hit=false;for(;t<3.9;t+=s*.6){const i=Math.floor((ex+ux*t-x0)/s),j=Math.floor((ey+uy*t-y0)/s);if(i<4||j<4||i>=nx-4||j>=ny-4)break;const c=j*nx+i;if(G[c]){if(open){hit=true;break}if(t>.2)break;continue}open+=s*.6;cells.push([i,j])}if(hit&&open>=.12&&open<=3.4&&cells.length>1){cand.push({open,cells,ux:-uy,uy:ux});break}}});
+  // Dos prolongaciones del mismo paso son un solo cierre: queda la más corta.
+  cand.sort((a,b)=>a.open-b.open);{const near=new Uint8Array(nx*ny),L=cand.splice(0);for(const q of L){if(q.cells.filter(([i,j])=>near[j*nx+i]).length>q.cells.length*.4)continue;cand.push(q);for(const [i,j] of q.cells)for(let v=-3;v<4;v++)for(let u=-3;u<4;u++)near[(j+v)*nx+i+u]=1}}
+  for(const q of cand){q.put=[];for(const [i,j] of q.cells)for(const [u,v] of [[0,0],[1,0],[0,1]]){const c=(j+v)*nx+i+u;if(!G[c]||G[c]===-3)q.put.push(c)}for(const c of q.put)G[c]=-3}
+  // Lugares que quedan con todo cerrado.
+  const M=new Int32Array(nx*ny),P=[null],up=[0],root=k=>{while(up[k]!==k)k=up[k];return k};for(let c0=0;c0<G.length;c0++){if(G[c0]||M[c0])continue;const m=P.length,r={area:0,edge:false,home:false,wc:false,wet:false,bed:false,cook:false};P.push(r);up.push(m);let a=0,b=0;Q[b++]=c0;M[c0]=m;while(a<b){const c=Q[a++],i=c%nx,j=(c-i)/nx;if(!i||!j||i===nx-1||j===ny-1)r.edge=true;for(const e of [i?c-1:c,i<nx-1?c+1:c,j?c-nx:c,j<ny-1?c+nx:c])if(!G[e]&&!M[e]){M[e]=m;Q[b++]=e}}r.area=b*s*s}
+  const USE={wc:/\bwc\b|toilet|inodoro/i,wet:/basin|lavator|shower|ducha|\btub\b/i,bed:/\bbed\b|cama/i,cook:/kitchen|cocina/i,home:/\b(?:bed|cama|wc|toilet|bidet|basin|shower|tub|kitchen|cocina|sofa|dining|comedor)\b/i},at=(x,y)=>{const i=Math.floor((x-x0)/s),j=Math.floor((y-y0)/s);for(const [u,v] of [[0,0],[4,0],[-4,0],[0,4],[0,-4]])if(i+u>=0&&j+v>=0&&i+u<nx&&j+v<ny&&M[(j+v)*nx+i+u])return P[M[(j+v)*nx+i+u]]};
+  for(const t of things){const r=at(t.x,t.y);if(r)for(const k in USE)if(USE[k].test(String(t.n||'')))r[k]=true}for(const [x,y] of bars.wet||[]){const r=at(x,y);if(r&&!r.edge&&!r.wc)r.wet=true}
+  const side=(q,g)=>{const [i,j]=q.cells[q.cells.length>>1];for(let d=2;d<9;d++){const c=Math.round(j+q.uy*d*g)*nx+Math.round(i+q.ux*d*g);if(M[c])return M[c];if(G[c]===-1)return 0}return 0},join=(a,b)=>{const x=P[a],y=P[b];x.area+=y.area;for(const k of ['edge','home','wc','wet','bed','cook'])x[k]=x[k]||y[k];up[b]=a};
+  for(const q of cand){q.a=side(q,1);q.b=side(q,-1)}cand.sort((a,b)=>b.open-a.open);
+  // Primero entre lugares de adentro; después, lo que da afuera: ahí sólo se cierra lo que tiene uso de interior o un vano del ancho de una puerta.
+  for(const outside of [false,false,true,true])for(const q of cand){if(!q.a||!q.b||q.open<=.4)continue;const a=root(q.a),b=root(q.b),A=P[a],B=P[b];if(a===b||(A.edge||B.edge)!==outside)continue;
+   if(outside){const I=A.edge?B:A;if(A.edge&&B.edge||I.area<1.1||(I.home?I.area>160:q.open>1.1))join(a,b);continue}
+   // El baño compartimentado (inodoro de un lado, lavatorio o ducha del otro) es un solo baño.
+   const one=A.area+B.area<=7.5&&!A.bed&&!B.bed&&(A.wc&&B.wet&&!B.wc||B.wc&&A.wet&&!A.wc);if(one||A.area<1.1||B.area<1.1||q.open>1.35&&!(A.area>=8&&B.area>=8&&A.cook!==B.cook))join(a,b)}
+  const keep=new Set();for(const q of cand){const a=q.a&&root(q.a),b=q.b&&root(q.b);if(q.open<=.4||a!==b){for(const c of q.put)keep.add(c);if(a&&b&&a!==b){const at=g=>{const [i,j]=q.cells[q.cells.length>>1];for(let d=2;d<9;d++){const c=Math.round(j+q.uy*d*g)*nx+Math.round(i+q.ux*d*g);if(M[c])return c}return 0};out.pair.push([at(1),at(-1)])}}}
+  for(const q of cand)for(const c of q.put)if(!keep.has(c))G[c]=0;
+ }else{const mark=new Int32Array(nx*ny);let stamp=0;out.pair=[];const pour=(c0,stop)=>{if(G[c0])return null;const m=++stamp;let a=0,b=0,i0=nx,i1=0,j0=ny,j1=0;Q[b++]=c0;mark[c0]=m;while(a<b){const c=Q[a++],i=c%nx,j=(c-i)/nx;if(c===stop||!i||!j||i===nx-1||j===ny-1)return null;i0=Math.min(i0,i);i1=Math.max(i1,i);j0=Math.min(j0,j);j1=Math.max(j1,j);for(const e of [c-1,c+1,c-nx,c+nx])if(!G[e]&&mark[e]!==m){mark[e]=m;Q[b++]=e}}
    if(b*s*s<6)return null;const q=free(m,i0,i1,j0,j1,mark,1)[0];return q&&Math.min(q.x1-q.x0,q.y1-q.y0)>=2};let tries=0;
   walls.forEach((w,k)=>{const a=w.r*Math.PI/180;for(const g of [-1,1]){if(tries>80)return;const ux=Math.cos(a)*g,uy=Math.sin(a)*g,e=ends[k*2+(g>0?1:0)],cells=[];let t=0,open=0;for(;t<2.4;t+=s*.6){const i=Math.floor((e[0]+ux*t-x0)/s),j=Math.floor((e[1]+uy*t-y0)/s);if(i<2||j<2||i>=nx-2||j>=ny-2){open=99;break}const c=j*nx+i;if(G[c]){if(open)break;if(t>.45){open=99;break}continue}open+=s*.6;cells.push([i,j])}
     if(open<.45||open>1.75||t>=2.4)continue;tries++;const put=[],mid=cells[cells.length>>1],px=Math.round(-uy*3),py=Math.round(ux*3),A=(mid[1]+py)*nx+mid[0]+px,B=(mid[1]-py)*nx+mid[0]-px;for(const [i,j] of cells)for(const [u,v] of [[0,0],[1,0],[0,1]]){const c=(j+v)*nx+i+u;if(!G[c]){G[c]=-3;put.push(c)}}
@@ -50,8 +78,10 @@ export function roomsOf(walls,things=[]){
   // El rótulo va en la celda del ambiente más cercana a su centro (en una L el centro puede caer afuera).
   const mx=sx/b,my=sy/b;let best=c0,d=1e18;for(let k=0;k<b;k++){const c=Q[k],i=c%nx,j=(c-i)/nx,v=(i-mx)**2+(j-my)**2;if(v<d){d=v;best=c}}const bi=best%nx,bj=(best-bi)/nx,wd=(i1-i0+1)*s,dp=(j1-j0+1)*s;
   out.push({id,x:x0+(bi+.5)*s,y:y0+(bj+.5)*s,area,w:wd,d:dp,ratio:Math.max(wd,dp)/Math.max(.1,Math.min(wd,dp)),names:[],spans:free(id,i0,i1,j0,j1),n:b});const r=out.at(-1),p=r.spans[0];if(p&&p.wx&&p.wy&&p.cells>b*.985)r.area=p.wx*p.wy;if(p&&p.cells>b*.3){r.x=(p.x0+p.x1)/2;r.y=(p.y0+p.y1)/2}}
+ if(close)for(const r of out){let wall=0,all=0;for(let c=nx;c<G.length-nx;c++){if(G[c]!==r.id)continue;for(const e of [c-1,c+1,c-nx,c+nx])if(G[e]!==r.id){all++;if(G[e]===-1&&!thin.has(e))wall++}}r.solid=all?wall/all:1}
  for(const t of things){const i=Math.floor((t.x-x0)/s),j=Math.floor((t.y-y0)/s);if(i<0||j<0||i>=nx||j>=ny)continue;let g=G[j*nx+i];if(g<=0)for(const [u,v] of [[4,0],[-4,0],[0,4],[0,-4]]){const c=(j+v)*nx+i+u;if(G[c]>0){g=G[c];break}}out.find(r=>r.id===g)?.names.push(String(t.n||''))}
  out.links=(out.pair||[]).map(([a,b])=>[G[a],G[b]]).filter(q=>q[0]>0&&q[1]>0);delete out.pair;
+ if(close){for(let k=out.length-1;k>=0;k--){const r=out[k],home=kindsIn(r.names).length>0;if(!home&&(r.solid<.42||r.area<1.5)){for(let c=0;c<G.length;c++)if(G[c]===r.id)G[c]=0;out.splice(k,1)}}for(const r of out)delete r.solid}
  let covered=0;for(const c of G)if(c===-1||c===-3)covered++;for(const r of out)covered+=r.n;
  for(const r of out){delete r.n;r.kinds=kindsIn(r.names);r.name=nameOf(r.kinds,r.area,r.ratio);delete r.names}
  out.sort((p,q)=>q.y-p.y||p.x-q.x);out.covered=covered*s*s;

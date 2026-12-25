@@ -38,6 +38,8 @@ CATS = {
           "Árboles, arbustos, palmeras y equipamiento exterior en planta y alzado.", "Trees, shrubs, palms and outdoor equipment in plan and elevation."),
  "vehicle": ("vehiculos", "vehicles", "Bloques CAD de vehículos y maquinaria", "Vehicle and machinery CAD blocks",
              "Autos, camionetas, camiones, motos, bicicletas y maquinaria de obra en planta y vista.", "Cars, vans, trucks, motorcycles, bikes and construction machinery in plan and side view."),
+ "people": ("personas", "people", "Bloques CAD de personas", "People CAD blocks",
+            "Personas sentadas, caminando, leyendo o trabajando, en planta y vista, para dar escala al dibujo.", "People sitting, walking, reading or working, in plan and elevation, to give scale to a drawing."),
  "symbols": ("simbologia-instalaciones", "symbols-services", "Simbología e instalaciones en CAD", "CAD symbols and building services",
              "Símbolos eléctricos, sanitarios y de incendio, flechas, norte y rótulos.", "Electrical, plumbing and fire symbols, arrows, north signs and title marks."),
  "bathplans": ("plantas-banos", "bathroom-plans", "Plantas de baños en CAD", "Bathroom floor plans in CAD",

@@ -208,3 +208,18 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `scripts/mind-plan-bench.cjs` mide el lector de planos sobre las 331 viviendas; la guía `mind/ejemplo-de-plano-analizado` toma de ahí sus cifras. Recalcular si cambia el lector.
 - `/os/web/` redirige a `/os/app/`. La licencia de Blackline OS toma el idioma en que se compró.
 - Quedan sin indexar a propósito: 404, `instalar`, `guia-rapida-cad2d`, `split-workspace`, `structural/`, `research/` , `os/licencia/` y los dos editores de video.
+
+## 2026-12-25 — Galerías de estudio, planta de Mind en CAD2D3D y botones Search/Mind
+- `assets/galerias/v1` (114 bloques propios, DWG/DXF/SVG) y `assets/cad2d-galerias.js` salen de `research/galerias/publicar.py`; no se editan a mano. Las láminas aportadas por el titular sirvieron de lista de piezas: la geometría es original, sin calco. Después de publicar: `node publicar-dwg.mjs` y `python scripts/build-block-pages.py`.
+- Blackline Blocks tiene categoría Personas solo para los ids `gal-`.
+- `cadHouseAnalysis`: si no hay aberturas como bloque, `cadHouseLooseGaps` cierra los vanos entre testas de muro. Ejemplo de prueba: `tests/fixtures/mind-75m2.dwg`.
+- `cadScreenColor`: tinta casi negra se aclara sobre fondo oscuro; con hoja clara a la vista se respetan los colores del plano.
+- El dibujo técnico de Mind exporta capas WALLS, WALL_FILL, OPENINGS, FURNITURE, DIMENSIONS y TEXT, con color por capa y sin hoja blanca.
+- Search y Mind usan `.btn.slim`: siguen el tema como Focus y Single.
+- Seis pruebas ya fallaban en main antes de este cambio: bathroom-reference-sheets, browser-command-e2e, cad3d-professional-solid-commands, hatches, light-theme-controls y r09-reference-door-clearance.
+- **25/12/2026 — Ambientes de plantas abiertas**: `roomsIn` (axo/rooms.mjs) prueba primero con muros y, si quedan muebles afuera, cierra también con vidrios, carpintería (`barsOf`) y pasos: cierra todo, mira qué separa cada cierre y reabre lo demás. Lo usan Styles, Axo y Mind. En Mind, pedir los ambientes no abre el 3D.
+- **25/12/2026 — Layouts**: `cad-layout-view.js` maneja lupa y viewports en pantalla; la geometría sigue en `cad-arq-tools.js` (`CAD2D_VIEWPORTS`) e index.html. El panel de lista se abre sólo con VPORTS.
+- **25/12/2026 — Vistas 3D de lámina**: tipos en `PROJ` (axo/sheets.mjs); `stage.shear`, `dist` y `rise` (axo/draw.js) se restauran siempre después de dibujar.
+- **25/12/2026 — Galerías, segunda serie**: `research/galerias/catalogo2.py` con 138 bloques propios más (estares, muebles, baño en vista, sanitarios en tres proyecciones). Las láminas que envía Diego se usan como lista de piezas, no se calcan.
+- **25/12/2026 — Planillas en Mind**: `mind/table.mjs` lee Excel y CSV completos y calcula en el navegador. El modelo sólo recibe nombres de columnas y algunos valores, y devuelve un plan (filtros, grupos, operaciones) que `sound` valida. No sumar nunca con el modelo. Subtotales afuera, filas sin número y unidades mezcladas se avisan. Pruebas: `tests/mind-table.test.mjs`. Se ensayó cambiar el modelo de comprensión por otros más rápidos (GLM 4.7 Flash, gpt-oss-20b): entienden peor; sigue Gemma.
+- **25/12/2026 — Energía de Mind**: no son dos buscadores: Search busca, Mind es la IA amplia y el centro de la suite, y nunca de pago. `think.js` usa todas las regiones hasta `FULL` y después, hasta `MINE`, el modo breve (un modelo, auditoría exacta, sin verificador). Los vectores `bge` se cuentan. Si la persona corta, se devuelve la reserva. La automejora corre una vez por día, con lo que sobró. `mind/suite.mjs` abre herramientas y conversiones sin IA. No subir `MINE` sin bajar `POOL` u otro tope: juntos no deben pasar las 10.000 neuronas diarias sin cargo.
