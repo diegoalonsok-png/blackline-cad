@@ -29,3 +29,12 @@ test('beyond-the-cut view with hidden lines removed, one-step section to layout,
  assert.match(html,/function cadSectionToLayout\(bb,title\)/);assert.match(html,/const scales=\[10,20,25,50,75,100,125,200,250,500,1000\]/);
  assert.ok(!/Experimental \(se puede desactivar\)/.test(src),'stairs no longer labelled experimental');
 });
+
+test('architectural section preserves disconnected wall and slab contours',()=>{
+ const rect=(x,y,w,h)=>[[[x,y],[x+w,y]],[[x+w,y],[x+w,y+h]],[[x+w,y+h],[x,y+h]],[[x,y+h],[x,y]]];
+ const contours=api.cad3dChainSegments([...rect(0,0,.2,2.6),...rect(4,0,.2,2.6),...rect(0,2.8,4.2,.2)]);
+ assert.equal(contours.length,3);
+ assert.ok(contours.every(c=>c.closed&&c.pts.length===4));
+ const areas=contours.map(c=>Math.abs(api.cad3dPolyArea(c.pts))).sort((a,b)=>a-b);
+ for(const [i,a] of [.52,.52,.84].entries())assert.ok(Math.abs(areas[i]-a)<1e-8);
+});
