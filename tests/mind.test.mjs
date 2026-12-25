@@ -60,3 +60,7 @@ test('mind: sums, plans and attached documents also pass the final reviewer',asy
  for(const b of[{q:'how much is 2+2 slabs',kind:'reason',sure:true},{q:'how many bathrooms',plan:'Bathrooms: 2',kind:'plan',sure:true},{q:'summarise',doc:{name:'a.txt',text:'The slab weighs 6,000 kg.'}}]){
   const s=setup((m,o)=>/oss-20b/.test(m)?'{"ok":true}':/comprehension region/.test(o.messages[0].content)?'{"kind":"reason","goal":"x","look":"","look2":"","sums":["2+2"],"note":"","skill":"","args":[]}':'The answer is in the data given.'),r=await run(s,b),last=r.findLast(x=>x.text);
   assert.ok(r.some(x=>x.verify),JSON.stringify(b));assert.deepEqual(last.rev,{fixed:0,clean:true});assert.ok(!last.draft)}});
+test('mind: a question about a spreadsheet becomes a checked plan; the rows never reach the model and a wrong column is corrected',async()=>{
+ const S=[{table:0,name:'C',rows:3000,columns:[{name:'Rubro',type:'text',distinct:2,values:['A','B']},{name:'Importe',type:'number',min:1,max:9}]}];let n=0,s=setup(()=>++n===1?'{"plan":{"agg":[{"op":"sum","col":"Costo"}]}}':'{"plan":{"group":["rubro"],"agg":[{"op":"sum","col":"importe"}],"sort":{"by":0,"desc":true}}}'),r=await run(s,{q:'total por rubro',table:S,lang:'es'});
+ assert.equal(s.used.length,2);assert.deepEqual(r.find(x=>x.calc).calc,{table:0,where:[],any:false,group:[{col:'Rubro'}],agg:[{op:'sum',col:'Importe'}],select:[],sort:{by:0,desc:true},limit:0});
+ s=setup(()=>'{"plan":null}');r=await run(s,{q:'de qué trata',table:S});assert.equal(s.used.length,1);assert.equal(r.find(x=>'calc' in x).calc,null)});
