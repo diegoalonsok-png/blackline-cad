@@ -1,0 +1,4 @@
+// Servidor de prueba de la renovación: ofrece el mismo instalador con un número de versión mayor. Sólo en este equipo.
+import {createServer} from 'node:http';import {createHash} from 'node:crypto';import {readFileSync} from 'node:fs';import {basename} from 'node:path';
+const file=process.argv[2],data=readFileSync(file),name=basename(file).replace(/\s/g,'-'),sha=createHash('sha512').update(data).digest('base64'),yml=`version: 99.0.0\nfiles:\n  - url: ${name}\n    sha512: ${sha}\n    size: ${data.length}\npath: ${name}\nsha512: ${sha}\nreleaseDate: '2026-01-01T00:00:00.000Z'\n`;
+createServer((q,r)=>{if(/\/latest[\w-]*\.yml/.test(q.url))return r.end(yml);if(q.url.startsWith('/'+encodeURI(name))){r.setHeader('Content-Length',data.length);return r.end(data)}r.statusCode=404;r.end()}).listen(8199,'127.0.0.1',()=>console.log('feed',name));

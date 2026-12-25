@@ -251,5 +251,12 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Hace: cotas, capas, revisar y corregir, espejar puertas o la planta, cambiar cómo abren, correr puertas dentro de su muro, agrandar o achicar un ambiente (corta por donde no hay puertas ni muebles y corre muros, cotas y sombreados; actualiza el m² escrito), cambiar sombreados o ponerlos en un piso, cambiar bloques por otros de la biblioteca e imprimir a escala en PDF, PNG o JPG. Todo con Ctrl+Z.
 - Pruebas: `tests/ordenes.test.mjs`, `tests/capataz.test.mjs`; recorrido en Chrome con T-3D-L-130c. La voz usa el reconocimiento del navegador: no se probó con un micrófono real.
 
+## 2026-12-25 · Pie del portal
+- CAD2D3D BIM™ by Blackline · Empresa privada · © 2025–2026 Diego Kurilo · Todos los derechos reservados. Se usa ™ y no ®: el ® queda para cuando exista el registro de la marca.
+- Los precios pasaron al final del portal (`#pricing`, antes del cierre) como un cuadro: lo gratis arriba y lo pago abajo, por plan. Los valores salen de `cad-plan.js`; si cambian allí, cambian también acá. No se prueba ningún cobro con este cambio.
+- Paso «Caminá por adentro» del portal: imagen terminada del comedor de Casa Pilar con texturas propias (`assets/casas/pilar-interior-real.webp`). La captura anterior sigue en `assets/casas/pilar-interior.webp`.
+
 ## 2026-12-25 · Axo: botón Láminas
 - «Láminas» está en la cabecera, al lado de «Abrir plano o 3D», con el mismo tamaño y peso. Abre el mismo panel que «Láminas con rótulo».
+- Portal, «Caminá por adentro»: imagen del comedor elegida por Diego (`assets/casas/comedor.webp`).
+- Mind: el pincel va abajo a la derecha, redondo; en el chat se oculta en pantallas angostas.
