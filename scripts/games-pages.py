@@ -29,7 +29,19 @@ CUBE=f'''<body class="play">{top("Elements cube","Cubo de los elementos")}<div c
 <h2 data-es="Una familia por cara">One family per face</h2><ul id="fams" class="fams"></ul></aside></div>
 <dialog id="end" aria-labelledby="endT"><h2 id="endT"></h2><p id="endP"></p><div class="row"><button id="again" class="b go" type="button" data-es="Mezclar otra vez">Scramble again</button><button class="b" type="button" data-close data-es="Cerrar">Close</button></div></dialog>
 <script type="module" src="/games/cube.mjs?v=1"></script></body>'''
+arrow=lambda d:f'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{d}"/></svg>'
+key=lambda i,en,es,d:f'<button id="{i}" class="b" type="button" aria-label="{en}" data-es-aria="{es}">{arrow(d)}</button>'
+TOWERS=f'''<body class="play">{top("Towers","Torres")}<div class="table"><section class="scene" id="scene" aria-label="Building plot" data-es-aria="Terreno"><canvas id="c"></canvas></section>
+<aside><p class="say" id="say" role="status"></p><ul id="score" class="score"></ul><div class="row"><button id="pause" class="b go" type="button">Start</button><button id="new" class="b" type="button" data-es="Empezar de nuevo">Start again</button></div>
+<div class="next"><canvas id="nextC" width="330" height="220" aria-hidden="true"></canvas><p><span data-es="Sigue">Next</span> <b id="nextN"></b></p></div>
+<div class="pad"><div class="cross">{key("kU","Away","Alejar","M12 19V5M6 11l6-6 6 6")}{key("kL","Left","Izquierda","M19 12H5M11 6l-6 6 6 6")}{key("kR","Right","Derecha","M5 12h14M13 6l6 6-6 6")}{key("kD","Closer","Acercar","M12 5v14M6 13l6 6 6-6")}</div><div class="turns"><button id="rY" class="b" type="button" data-es="Girar">Spin</button><button id="rX" class="b" type="button" data-es="Volcar">Tip</button><button id="rZ" class="b" type="button" data-es="Rodar">Roll</button><button id="fall" class="b go" type="button" data-es="Soltar">Drop</button></div></div>
+<p class="keys" data-es="Teclado: flechas para mover; A, S y D para girar; espacio para soltar; mayúsculas para bajar rápido; P para pausar. Arrastrá para mirar desde otro lado.">Keyboard: arrows to move; A, S and D to turn; space to drop; shift to go down fast; P to pause. Drag to look from another side.</p>
+<label><span data-es="Estilo">Style</span><select id="look"></select></label><label><span data-es="Terreno">Plot</span><select id="plot"></select></label><div class="row"><button id="sound" class="b" type="button">Sound on</button></div>
+<p data-es="Completá un piso entero, sin huecos, y se entrega: desaparece y lo de arriba baja.">Fill a whole floor with no gaps and it is delivered: it disappears and what is above comes down.</p></aside></div>
+<dialog id="end" aria-labelledby="endT"><h2 id="endT"></h2><p id="endP"></p><div class="row"><button id="again" class="b go" type="button" data-es="Otra obra">Build again</button><button class="b" type="button" data-close data-es="Cerrar">Close</button></div></dialog>
+<script type="module" src="/games/towers.mjs?v=1"></script></body>'''
 P={'chess':('Chess with buildings and birds: play online free','','Play chess in 3D with columns, spires and towers, or with herons, owls and condors. Against the computer, with a friend, or online. No account needed.','',CHESS),
-'cube':('Periodic table cube: a 3D twisty puzzle of elements','','Turn a 3D cube whose faces are six families of the periodic table. Five drawing styles, and a note on what each element does in a building.','',CUBE)}
+'cube':('Periodic table cube: a 3D twisty puzzle of elements','','Turn a 3D cube whose faces are six families of the periodic table. Five drawing styles, and a note on what each element does in a building.','',CUBE),
+'towers':('Towers: 3D falling blocks made of architecture','','Columns, arches, stairs, houses and slabs fall into a building plot. Fit them together, complete whole floors and keep the tower low. Plays in the browser.','',TOWERS)}
 if __name__=='__main__':
     for k,v in P.items(): (R/(k+'.html')).write_text(page(k,*v),encoding='utf8')
