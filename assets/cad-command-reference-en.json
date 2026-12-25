@@ -1195,6 +1195,10 @@
     "TILEMODE": {
       "source": "1 pasa al espacio modelo y 0 a la lámina activa.",
       "en": "1 switches to model space and 0 to the active layout."
+    },
+    "CAPATAZ": {
+      "source": "El capataz revisa la planta abierta o seleccionada: puertas, pasos, baños y muebles. Corrige lo que aceptás, cambia cómo abre cada puerta, ordena las capas y coloca las cotas que faltan. Deshacer lo vuelve atrás.",
+      "en": "The foreman checks the open or selected plan: doors, passages, bathrooms and furniture. He corrects what you accept, changes how each door opens, puts the layers in order and adds the missing dimensions. Undo brings it back."
     }
   },
   "categories": {

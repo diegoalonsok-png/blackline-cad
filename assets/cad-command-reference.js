@@ -47,6 +47,7 @@ const rows=[
 ['OPENING','HUECO, VANO','OPENINGADD','','Arquitectura','Abre un vano en un muro.'],
 ['DOORADD','PUERTA, PUERTAS, VENTANAS','WINDOWADD','','Arquitectura','Inserta puertas y ventanas dinámicas que cortan el muro y se estiran.'],
 ['CAMBIARABERTURA','CAMBIARPUERTA, CAMBIARVENTANA, REEMPLAZARABERTURA','SWAPOPENING, REPLACEOPENING','','Arquitectura','Cambia el tipo de puerta o ventana seleccionada conservando su lugar en el muro.'],
+['CAPATAZ','REVISOR, REVISARPLANTA','FOREMAN, CHECKPLAN','','Arquitectura','El capataz revisa la planta abierta o seleccionada: puertas, pasos, baños y muebles. Corrige lo que aceptás, cambia cómo abre cada puerta, ordena las capas y coloca las cotas que faltan. Deshacer lo vuelve atrás.'],
 ['SLABADD','LOSA','','','Arquitectura','Losa a partir de un contorno.'],
 ['ROOFADD','TECHO','','','Arquitectura','Techo a partir de un contorno.'],
 ['STAIRADD','ESCALERA, ESCALERAS','STAIR, STAIRS','','Arquitectura','Escalera paramétrica o bloques de escalera de la biblioteca.'],

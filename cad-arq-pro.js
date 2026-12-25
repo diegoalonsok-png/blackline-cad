@@ -1870,7 +1870,7 @@ function openArchitectureBar(focus=true){
 #cadArqInstructionBar.arq-expanded{border-radius:22px;align-items:flex-start}
 #cadArqInstructionBar.arq-expanded b{margin-top:11px}
 #cadArqInstructionBar.arq-expanded .qb-sep{margin-top:6px}
-#cadArqInstructionBar.arq-min textarea,#cadArqInstructionBar.arq-min button[aria-label="Abrir catálogo de plantas"],#cadArqInstructionBar.arq-min [data-arq-run],#cadArqInstructionBar.arq-min [data-arq-voice],#cadArqInstructionBar.arq-min [data-arq-web],#cadArqInstructionBar.arq-min .qb-sep{display:none}
+#cadArqInstructionBar.arq-min textarea,#cadArqInstructionBar.arq-min button[aria-label="Abrir catálogo de plantas"],#cadArqInstructionBar.arq-min [data-arq-run],#cadArqInstructionBar.arq-min [data-arq-voice],#cadArqInstructionBar.arq-min [data-arq-web],#cadArqInstructionBar.arq-min [data-arq-foreman],#cadArqInstructionBar.arq-min .qb-sep{display:none}
 `;document.head.append(css);
   bar=document.createElement('div');bar.id='cadArqInstructionBar';bar.setAttribute('role','region');bar.setAttribute('aria-label','ARQASSIST');
   bar.innerHTML='<button class="qb-handle" type="button" title="Arrastrar · doble clic para plegar / Drag · double-click to collapse">⠿</button><b>ARQASSIST</b><span class="qb-sep"></span><textarea rows="1" wrap="soft" data-arq-text aria-label="Architectural instruction" autocomplete="off" spellcheck="false" placeholder="Habitaciones x 5 · Pileta 8 x 4 · Cocheras x 6 de 2,5 x 5"></textarea><span class="qb-sep"></span><button type="button" data-arq-run title="Dibujar / Draw" aria-label="Dibujar / Draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button type="button" data-arq-mind title="Preguntarle a Mind / Ask Mind" aria-label="Preguntarle a Mind / Ask Mind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5l8 8.5L20 5v14"/></svg></button><button type="button" data-arq-close title="Ocultar / Hide ARQASSIST" aria-label="Ocultar / Hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>';
@@ -1880,6 +1880,8 @@ function openArchitectureBar(focus=true){
   const mic=document.createElement('button');mic.type='button';mic.dataset.arqVoice='';mic.title='Dictar instrucción / Dictate instruction';mic.setAttribute('aria-label',mic.title);mic.setAttribute('aria-pressed','false');mic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8"/></svg>';bar.insertBefore(mic,run);
   // Lleva lo escrito a Blackline Search, en otra pestaña. El texto va después del «#»: no pasa por el servidor en la dirección.
   const web=document.createElement('button');web.type='button';web.dataset.arqWeb='';web.title='Buscar en la web / Search the web';web.setAttribute('aria-label',web.title);web.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-5 5.2-5 11.800 0 17 5-5.200 5-11.800 0-17"/></svg>';web.onclick=()=>{const q=input.value.trim().slice(0,300);window.open('/search/'+(q?'#q='+encodeURIComponent(q):''),'_blank','noopener')};bar.insertBefore(web,run);
+  // El capataz revisa y corrige la planta que está en el dibujo.
+  if(window.BlacklineForeman)bar.insertBefore(window.BlacklineForeman.button(),bar.querySelector('[data-arq-close]'));
   let recognition=null;
   const stopDictation=()=>{const rec=recognition;recognition=null;mic.setAttribute('aria-pressed','false');if(rec)try{rec.abort()}catch(e){}};
   mic.onclick=()=>{
