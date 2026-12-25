@@ -1,7 +1,7 @@
 /* Blackline Mind · lo que se entrega: documentos, planillas, plantas a escala y su paso a 3D. */
 import * as P from './plans.mjs?v=3';
 export {P};
-const Kit=()=>import('/search/make.mjs?v=3');
+const Kit=()=>import('/search/make.mjs?v=4');
 export const FORMATS=[['docx','Word'],['pdf','PDF'],['pptx','PowerPoint'],['xlsx','Excel'],['csv','CSV'],['txt','TXT'],['md','Markdown'],['html','HTML']];
 const SHEET=/\b(excel|xlsx?|planillas?|hojas? de c[aá]lculo|spreadsheets?|csv|workbook)\b/i,FILE=/\b(word|docx?|pdf|power ?point|pptx?|presentaci[oó]n(?:es)?|presentations?|slides?|diapositivas?|txt|markdown|html|documentos?|documents?|informes?|reports?|monograf[ií]as?|memoria (?:descriptiva|t[eé]cnica)|pliegos?|cartas?|letters?|contratos?|contracts?|folletos?|brochures?|curr[ií]culum|resume|apuntes?|handouts?|ensayos?|essays?|manual(?:es)?)\b/i,ASK=/\b(?:cre[aáeo]|gener|hac[eé]|hag|haz|arm[aáeo]|escrib|redact|prepar|elabor|dise[ñn]|dibuj|necesito|quiero|dame|pas[aá]|convert|export|make|creat|generat|draw|write|draft|prepare|build|design|turn|give me|i need|i want)/i;
 /** Qué hay que fabricar con este pedido: 'sheet', 'doc', 'plan' o nada. */
