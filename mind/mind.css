@@ -45,3 +45,4 @@ form#form{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;gap
 @media(max-width:1100px){#studio{position:fixed;inset:0;width:auto;z-index:6;border:0}}
 @media(max-width:560px){#hello h1{font-size:40px}#hello p{font-size:15px;margin-bottom:18px}#dial{gap:12px 14px;margin-top:22px!important}#dial a{width:60px;font-size:13px}#dial i{width:48px;height:48px}#modes{gap:2px 16px}#form #q{font-size:16px}.bar{padding:6px 8px}.plain{padding:5px 7px;font-size:14px}}
 #q::placeholder{white-space:nowrap}#photoVeil{width:130px;accent-color:var(--on)}body.busy:not(.chat) .x{display:none}
+body:not(.chat) #codeTop,body:not(.chat) #side nav .suite{display:none}

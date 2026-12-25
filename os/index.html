@@ -42,7 +42,7 @@ h2+h3{margin-top:0}.after{margin-top:16px}.sum{overflow-wrap:anywhere;font-size:
 #preguntas h3{margin:26px 0 4px}#preguntas p{max-width:70ch;margin:0}
 .guide{max-width:900px}.guide h1{font-size:clamp(34px,5vw,56px);line-height:1.08;margin:8px 0 16px}.guide .crumb{margin:32px 0 0;font-size:15px}.guide section{padding:26px 0}.guide li{margin:8px 0;max-width:70ch}.guide .guides li{margin:0}.guide p{max-width:70ch}
 .films{display:grid;gap:44px;margin-top:24px}.films figure{margin:0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:center}.films figure:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.films figure:nth-child(even) video{order:2}.films video{width:100%;height:auto;aspect-ratio:3/2;border:1px solid var(--edge);border-radius:12px;background:#08090a}.films figcaption{color:var(--muted);font:17px/1.6 Roboto,"Segoe UI",system-ui,Arial,sans-serif;letter-spacing:0}.films b{display:block;color:var(--text);font-size:24px;line-height:1.25;font-weight:600;margin-bottom:8px}@media(max-width:820px){.films figure,.films figure:nth-child(even){grid-template-columns:1fr;gap:12px}.films figure:nth-child(even) video{order:0}}
-</style></head><body><!--email_off-->
+</style><script defer src="/assets/mind-link.js?v=1"></script></head><body><!--email_off-->
 <header><a class="brand" href="/os/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg>Blackline OS™</a>
 <nav aria-label="Blackline"><a href="/">CAD2D3D BIM</a><a href="/plans/">Plans</a><a href="/blocks/">Blocks</a><a href="/convert/">Convert</a><a href="/search/">Search</a></nav><a id="lang" class="lang" href="/os/es/" hreflang="es" lang="es" aria-label="Español">ES</a></header>
 <main>
@@ -124,4 +124,4 @@ if(new URLSearchParams(location.search).get('pago')==='cancelado')msg.textConten
 buy.onclick=function(){buy.disabled=true;msg.textContent=T.open;
 fetch(api+'/api/os-checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lang:T.lang})}).then(function(r){return r.json()}).then(function(j){if(!/^https:\/\/([a-z0-9-]+\.)*stripe\.com\//.test(j.url||''))throw 0;location.assign(j.url)}).catch(function(){buy.disabled=false;msg.textContent=T.fail})};
 addEventListener('pageshow',function(e){if(e.persisted)buy.disabled=false})})();
-</script><!--/email_off--><script defer src="/assets/mind-link.js?v=1"></script></body></html>
+</script><!--/email_off--></body></html>

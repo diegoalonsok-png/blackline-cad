@@ -85,7 +85,7 @@ def page(en):
 <script type="application/ld+json">{ld}</script><script type="application/ld+json">{faq}</script><script type="application/ld+json">{vids}</script>
 <script>(function(){{var p=new URLSearchParams(location.search),l=p.get('lang');if(l==='{t('en', 'es')}'){{p.delete('lang');var q=p.toString();location.replace('{t('/os/', '/os/es/')}'+(q?'?'+q:'')+location.hash)}}}})()</script>
 <style>
-{css}</style></head><body><!--email_off-->
+{css}</style><script defer src="/assets/mind-link.js?v=1"></script></head><body><!--email_off-->
 <header><a class="brand" href="{t('/os/es/', '/os/')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg>Blackline OS™</a>
 <nav aria-label="Blackline"><a href="/">CAD2D3D BIM</a><a href="/plans/">Plans</a><a href="/blocks/">Blocks</a><a href="/convert/">Convert</a><a href="/search/">Search</a></nav><a id="lang" class="lang" href="{t('/os/', '/os/es/')}" hreflang="{t('en', 'es')}" lang="{t('en', 'es')}" aria-label="{t('English', 'Español')}">{t('EN', 'ES')}</a></header>
 <main>
@@ -167,7 +167,7 @@ if(new URLSearchParams(location.search).get('pago')==='cancelado')msg.textConten
 buy.onclick=function(){{buy.disabled=true;msg.textContent=T.open;
 fetch(api+'/api/os-checkout',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{lang:T.lang}})}}).then(function(r){{return r.json()}}).then(function(j){{if(!/^https:\\/\\/([a-z0-9-]+\\.)*stripe\\.com\\//.test(j.url||''))throw 0;location.assign(j.url)}}).catch(function(){{buy.disabled=false;msg.textContent=T.fail}})}};
 addEventListener('pageshow',function(e){{if(e.persisted)buy.disabled=false}})}})();
-</script><!--/email_off--><script defer src="/assets/mind-link.js?v=1"></script></body></html>
+</script><!--/email_off--></body></html>
 '''
 os.makedirs(f'{here}/es', exist_ok=True)
 for en, f in ((False, 'es/index.html'), (True, 'index.html')): open(f'{here}/{f}', 'w').write(page(en))
