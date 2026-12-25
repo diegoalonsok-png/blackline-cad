@@ -2,7 +2,8 @@ name: Suite guard · live site
 # Cada hora mira el sitio publicado como lo haría una persona. Si algo falla, abre un aviso con el detalle; cuando se arregla, lo cierra.
 on:
   schedule:
-    - cron: '41 * * * *'
+    # GitHub saltea tareas cuando está cargado: tres horarios para que al menos uno corra.
+    - cron: '11,31,51 * * * *'
   workflow_dispatch:
     inputs:
       ask:
@@ -11,6 +12,7 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: write
 concurrency: suite-guard
 jobs:
   guard:
@@ -30,6 +32,14 @@ jobs:
         id: check
         run: node ml/guard.mjs report.md
         continue-on-error: true
+      # Si el entrenamiento de la hora no arrancó, lo despierta.
+      - name: Wake up the hourly training
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          W=arqassist-daily-learning.yml
+          LAST=$(gh run list --workflow $W --branch main --limit 1 --json createdAt --jq '.[0].createdAt // "2000-01-01T00:00:00Z"')
+          if [ $(( $(date +%s) - $(date -d "$LAST" +%s) )) -gt 3300 ]; then gh workflow run $W --ref main && echo "Hourly training started." >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Open or close the notice
         env:
           GH_TOKEN: ${{ github.token }}

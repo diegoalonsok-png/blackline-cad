@@ -39,7 +39,7 @@ test('room set bar routing takes priority without hijacking the gallery',()=>{
  for(const [raw] of cases)assert.equal(saved(raw),null,raw);
  assert.equal(saved('insertar bloque de casa de 80 m2'),'Casas de 80 m²');
  assert.equal(saved('dibujar casa de 80 m2'),null);
- assert.match(source,/EXT\.drawArchitectureCommand=async raw=>\{\s*const savedHouse=arqSavedHouseRequest\(raw\);if\(savedHouse\)\{arqOpenHouseGallery\(savedHouse\);return;\}\s*if\(!arqRoomSetRequest\(raw\)&&!arqHouseDesignRequest\(raw\)\)/);
+ assert.match(source,/EXT\.drawArchitectureCommand=async \(raw,forceNew=false\)=>\{[\s\S]{0,400}?const savedHouse=arqSavedHouseRequest\(raw\);if\(savedHouse\)\{arqOpenHouseGallery\(savedHouse\);return;\}\s*if\(area===null&&!arqRoomSetRequest\(raw\)&&!arqHouseDesignRequest\(raw\)\)/);
 });
 
 

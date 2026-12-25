@@ -51,7 +51,7 @@ test('el núcleo expone un puente acotado para extensiones',()=>{
 });
 test('los objetos ocultos (AISLAR/OCULTAR) no se dibujan ni se seleccionan',()=>{
  assert.match(html,/!layerFor\(e\)\.visible\|\|e\.cadHidden\)continue;/);
- assert.match(html,/if\(!l\.visible\|\|l\.locked\|\|e\.cadHidden\)continue;/);
+ assert.match(html,/l\.visible&&!l\.locked&&!l\.frozen&&!e\.cadHidden/);
 });
 test('comandos nuevos registrados con alias en español e inglés',()=>{
  for(const c of ['GALERIA','BANO','COCINA','AISLAR','ISOLATEOBJECTS','OCULTAR','MOSTRARTODO','GRUPO','DESAGRUPAR','CONTARBLOQUES','BCOUNT','DIVIDIR','DIVIDE','GRADUAR','NUBEREV','REVCLOUD','LINEACONST','XLINE','SEMIRRECTA','LOCAL','ALFRENTE','ALFONDO','PLAN'])
