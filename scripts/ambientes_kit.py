@@ -4,7 +4,7 @@ import math, ezdxf
 from shapely.geometry import box, Polygon
 from shapely.ops import unary_union
 from ezdxf.enums import TextEntityAlignment
-LAYERS={'MUROS':(7,50),'MUROS-RELLENO':(253,0),'PUERTAS':(30,25),'VENTANAS':(140,25),'VIDRIO':(150,18),'SANITARIOS':(4,25),'ARTEFACTOS':(4,25),'GRIFERIA':(8,13),'MESADAS':(7,25),'MOBILIARIO':(7,25),'PLACARES':(8,18),'PISO':(9,9),'TEXTOS':(7,18),'COTAS':(82,13)}
+LAYERS={'MUROS':(7,50),'MUROS-RELLENO':(253,0),'PUERTAS':(30,25),'VENTANAS':(140,25),'VIDRIO':(150,18),'SANITARIOS':(4,25),'ARTEFACTOS':(4,25),'GRIFERIA':(8,13),'MESADAS':(7,25),'MOBILIARIO':(7,25),'ESCALERA':(6,18),'PLACARES':(8,18),'PISO':(9,9),'TEXTOS':(7,18),'COTAS':(82,13)}
 class Room:
     def __init__(s): s.p=[]; s.w=[]; s.c=[]; s.d=[]; s.T=(0,0,0,1)
     def at(s,x,y,r=0,m=1): s.T=(x,y,r,m); return s
@@ -107,6 +107,22 @@ class Room:
     def sofa(s,x,y,r=0,w=2.1,d=.88,n=3):
         s.at(x,y,r); s.rect('MOBILIARIO',-w/2,0,w/2,d,.08); s.rect('MOBILIARIO',-w/2,0,-w/2+.18,d,.06); s.rect('MOBILIARIO',w/2-.18,0,w/2,d,.06); k=(w-.36)/n
         for i in range(n): s.rect('MOBILIARIO',-w/2+.18+k*i,.24,-w/2+.18+k*(i+1),d,.05)
+    def lsofa(s,x,y,r=0,w=2.1,l=1.8,d=.85,m=1):
+        """Sofá en L: esquina en el origen, un brazo hacia +x y otro hacia +y."""
+        s.at(x,y,r,m); s.rect('MOBILIARIO',0,0,w,d,.08); s.rect('MOBILIARIO',0,0,d,l,.08); s.rect('MOBILIARIO',.22,.22,d,d,.05); n=max(1,round((w-d)/.72)); k=(w-d-.16)/n
+        for i in range(n): s.rect('MOBILIARIO',d+k*i,.22,d+k*(i+1),d,.05)
+        n=max(1,round((l-d)/.72)); k=(l-d-.16)/n
+        for i in range(n): s.rect('MOBILIARIO',.22,d+k*i,d,d+k*(i+1),.05)
+    def cushion(s,x,y,r=0): s.at(x,y,r); s.rect('MOBILIARIO',-.19,-.19,.19,.19,.05)
+    def box(s,l,x0,y0,x1,y1,r=0): s.at(0,0); s.rect(l,x0,y0,x1,y1,r)
+    def fire(s,x,y,r=0,w=1.5,d=.55): s.at(x,y,r); s.rect('MESADAS',-w/2,0,w/2,d); s.poly('MESADAS',[(-w*.32,d),(-w*.24,.12),(w*.24,.12),(w*.32,d)],False,False); s.rect('PISO',-w/2-.1,d,w/2+.1,d+.35)
+    def lounger(s,x,y,r=0): s.at(x,y,r); s.rect('MOBILIARIO',-.33,0,.33,1.9,.06); [s.line('PISO',(-.28,.62+.1*i),(.28,.62+.1*i)) for i in range(12)]; s.line('MOBILIARIO',(-.33,.55),(.33,.55))
+    def folds(s,x0,y0,x1,y1,n=4,side=1):
+        """Puerta plegable vidriada entre dos puntos: hojas a medio abrir."""
+        L=math.hypot(x1-x0,y1-y0); a=math.degrees(math.atan2(y1-y0,x1-x0)); s.at(x0,y0,a); k=L/n; h=side*math.sqrt(max(0,(k*.62)**2-(k*.5)**2))+side*.12; s.line('VIDRIO',(0,0),(L,0),True); s.poly('VIDRIO',[(k*i,h if i%2 else 0) for i in range(n+1)],False,False)
+    def stairs(s,x0,y0,x1,y1,n=9,v=True):
+        s.at(0,0); s.rect('ESCALERA',x0,y0,x1,y1)
+        for i in range(1,n): s.line('ESCALERA',(x0,y0+(y1-y0)*i/n) if v else (x0+(x1-x0)*i/n,y0),(x1,y0+(y1-y0)*i/n) if v else (x0+(x1-x0)*i/n,y1))
     # muebles
     def bed(s,x,y,r=0,w=1.8,l=2.05,head=True):
         s.at(x,y,r)
@@ -163,7 +179,7 @@ class Room:
         for ax,pos,a,b in s.d: (X if ax=='v' else Y).append(pos)
         for q in s.p:
             for v in (q[2] if q[0]=='poly' else [(q[2][0]-q[3],q[2][1]-q[3]),(q[2][0]+q[3],q[2][1]+q[3])] if q[0]=='circ' else []): X.append(v[0]); Y.append(v[1])
-        g=th*1.9; x0,x1,y0,y1=min(X)-g,max(X)+g,min(Y)-g,max(Y)+g; W,H=x1-x0,y1-y0; k=640/max(W,H); f=lambda v:('%.1f'%v).rstrip('0').rstrip('.'); P=lambda q:f((q[0]-x0)*k)+' '+f((y1-q[1])*k)
+        g=max(th*1.9,max(max(X)-min(X),max(Y)-min(Y))*.03); x0,x1,y0,y1=min(X)-g,max(X)+g,min(Y)-g,max(Y)+g; W,H=x1-x0,y1-y0; k=640/max(W,H); f=lambda v:('%.1f'%v).rstrip('0').rstrip('.'); P=lambda q:f((q[0]-x0)*k)+' '+f((y1-q[1])*k)
         sw={'MUROS':2.2,'PISO':.5,'GRIFERIA':.7,'PLACARES':.7,'VENTANAS':.9}; o=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" width="%d" height="%d"><rect width="100%%" height="100%%" fill="#fff"/><g stroke="#14181c" fill="none" stroke-linejoin="round" stroke-linecap="round">'%(f(W*k),f(H*k),W*k,H*k)]
         body=[]
         for q in s.p:
