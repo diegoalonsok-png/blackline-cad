@@ -255,3 +255,9 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - CAD2D3D BIM™ by Blackline · Empresa privada · © 2025–2026 Diego Kurilo · Todos los derechos reservados. Se usa ™ y no ®: el ® queda para cuando exista el registro de la marca.
 - Los precios pasaron al final del portal (`#pricing`, antes del cierre) como un cuadro: lo gratis arriba y lo pago abajo, por plan. Los valores salen de `cad-plan.js`; si cambian allí, cambian también acá. No se prueba ningún cobro con este cambio.
 - Paso «Caminá por adentro» del portal: imagen terminada del comedor de Casa Pilar con texturas propias (`assets/casas/pilar-interior-real.webp`). La captura anterior sigue en `assets/casas/pilar-interior.webp`.
+
+## 2026-12-25 · Escritorio 1.2.0
+- La aplicación instala los doce programas y lee la lista de `/suite.json`: sumar un programa ahí alcanza para que aparezca en las copias instaladas. El contenido se abre siempre como está publicado.
+- La aplicación se renueva sola en Windows y AppImage con `/app-updates/`; en macOS y .deb avisa y abre la descarga; la copia de Microsoft Store depende de subir el paquete .appx a Partner Center.
+- Para publicar otra versión: subir el número en `desktop/package.json`, esperar «Desktop preview builds», correr «Prepare desktop release», bajar los paquetes y ejecutar `scripts/desktop-publish.py`.
+- Probado en GitHub: instalación, apertura de los doce programas y descarga de la renovación en Windows x64 y ARM y en Linux; instalación y apertura en Mac Intel (actual y 10.15). La versión Apple Silicon se compila y se verifica su firma, pero no se abrió en un equipo con ese chip.

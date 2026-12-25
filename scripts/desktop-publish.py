@@ -26,7 +26,7 @@ def pages(s, portal):
     out, lang = [], 'en'
     for part in re.split(r'(<article.*?</article>|<section[^>]*data-lang="\w+"[^>]*>|<html lang="\w+")', s, flags=re.S):
         m = re.search(r'(?:data-lang|<html lang)="(\w+)"', part); lang = m[1] if m and not part.startswith('<article') else lang
-        if part.startswith('<article'):
+        if part.startswith('<article') and 'download/desktop-v' in part:
             f = re.search(r'download/desktop-v[\d.]+/([\w.-]+)', part)[1]; os_ = re.search(r'data-os="([\w-]+)"', part)[1]
             if portal: part = re.sub(r'<small>\d+ MB</small>', f'<small>{mb(f):.0f} MB</small>', part)
             if os_ in MORE:
@@ -35,5 +35,5 @@ def pages(s, portal):
         out.append(part)
     return ''.join(out)
 for p in ['portal/index.html', 'descargas.html', 'downloads.html', 'baixar-cad2d3d.html']:
-    s = open(p, encoding='utf8').read(); open(p, 'w', encoding='utf8').write(pages(s, p.startswith('portal')))
+    s = pages(open(p, encoding='utf8').read(), p.startswith('portal')); open(p, 'w', encoding='utf8').write(s)
 print('listo', V, {k: round(v / 1e6, 1) for k, v in size.items()})
