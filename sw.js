@@ -9,6 +9,8 @@ self.addEventListener('activate',ev=>{ev.waitUntil(caches.keys().then(keys=>Prom
 self.addEventListener('fetch',ev=>{
  const req=ev.request,url=new URL(req.url);
  if(req.method!=='GET'||url.origin!==self.location.origin||req.headers.has('range')||req.headers.has('authorization')||req.cache==='no-store')return;   // API, Stripe, Google: siempre por red
+ // Mind instalada en el equipo: su página abre también sin conexión, con la copia que guardó al instalarse.
+ if(/^\/(?:mind|lib)\//.test(url.pathname)&&!/\/motor\/Qwen/.test(url.pathname)){ev.respondWith(caches.has('blackline-mind-local').then(own=>!own?fetch(req):fetch(req).then(res=>{if(res.ok&&res.type==='basic'){const copy=res.clone();ev.waitUntil(caches.open('blackline-mind-local').then(c=>c.put(url.pathname+url.search.replace(/[?&]lang=\w+/,''),copy)).catch(()=>{}))}return res}).catch(async e=>{const c=await caches.open('blackline-mind-local'),r=await c.match(url.pathname+url.search)||await c.match(url.pathname,{ignoreSearch:true});if(r)return r;throw e})));return}
  // User-uploaded assets and account/API endpoints must never use shared app cache,
  // including images or other resources with a normally cacheable extension.
  if(/\/assets\/user-cad\/v1(?:\/|$)/i.test(url.pathname)||/\/(?:api|auth|billing)(?:\/|$)/i.test(url.pathname))return;

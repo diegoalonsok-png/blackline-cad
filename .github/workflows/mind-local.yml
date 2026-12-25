@@ -1,0 +1,21 @@
+name: Mind on the device
+on:
+  workflow_dispatch:
+    inputs:
+      size: {description: 'Model size', default: '0.8B', type: choice, options: ['0.8B', '2B']}
+  pull_request:
+    paths: ['mind/local*.mjs', 'mind/motor/**', 'tests/browser/mind-local.mjs', '.github/workflows/mind-local.yml']
+permissions: {contents: read}
+concurrency: {group: 'mind-local-${{ github.ref }}', cancel-in-progress: true}
+jobs:
+  real-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: node --test tests/mind-local.test.mjs
+      - run: node tests/browser/mind-local.mjs
+        env: {SIZE: "${{ inputs.size || '0.8B' }}"}
