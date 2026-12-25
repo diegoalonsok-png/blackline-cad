@@ -554,6 +554,7 @@ function allReplacementModels(){
  return LIB.library.filter(v=>!v.hideFromGallery&&!v.dxfPlan&&!/^views26-/.test(v.id)&&!v.dynamicOpening?.kind&&[v.w,v.d].every(x=>Number.isFinite(x)&&x>0));
 }
 function variantContext(ref,all=false){
+ /* Un ambiente completo no se cambia por una alfombra. */if(CORE.state.blocks?.[ref?.blockName]?.room)return null;
  const def=ref?.type==='blockRef'&&S().blocks[ref.blockName];if(!def||def.xref)return null;
  // The opening palette has priority even on imported doors recognized by geometry.
  if(typeof window!=='undefined'&&window.CAD2D_OPENINGS?.isOpening?.(ref))return null;

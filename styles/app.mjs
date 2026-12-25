@@ -44,7 +44,7 @@ $('foreman').onclick=async()=>{if(!need()||!source)return;try{const U=await impo
 let source=null;$('mind').onclick=async()=>{if(!need()||!source)return;const id=Math.random().toString(36).slice(2,12);try{const c=await caches.open('blackline-paso');await c.put('/axo/paso/'+id,new Response(source));window.open('/mind/?lang='+(es?'es':'en')+'#plan='+id,'_blank','noopener')}catch{say('This browser does not allow it. Open Mind and drop the plan there.','Este navegador no lo permite. Abrí Mind y soltá el plano ahí.')}};
 tries();
 /* Baños, cocinas, habitaciones y casas de la biblioteca: se elige uno y toma el estilo que esté puesto. */
-strip=window.BlacklineRooms?.mount($('rooms-strip'),{light:true,use:['Use','Usar'],es:()=>es,say:t=>say(t,t),pick:(x,text)=>open(new File([text],x.id+'.dxf'),true)});
+strip=window.BlacklineRooms?.mount($('rooms-strip'),{light:true,files:false,use:['Use','Usar'],es:()=>es,say:t=>say(t,t),pick:(x,text)=>open(new File([text],x.id+'.dxf'),true)});
 words();
 /* El CAD manda el dibujo abierto por un canal del propio navegador: no pasa por ningún servidor. */
 const from=new URLSearchParams(location.search).get('from');if(from&&/^cad-[a-z0-9]{6,20}$/.test(from)&&'BroadcastChannel' in window){const ch=new BroadcastChannel('blackline-styles');ch.onmessage=e=>{const d=e.data;if(d?.to!==from||typeof d.dxf!=='string')return;ch.close();if(d.title)$('title').value=String(d.title).slice(0,40);open(new File([d.dxf],'drawing.dxf'),true)};busy++;say('Opening the drawing from CAD2D3D…','Abriendo el dibujo de CAD2D3D…');ch.postMessage({ready:from})}else fetch('/styles/example.dxf?v=2').then(r=>r.ok?r.blob():null).then(b=>{if(b&&!busy)open(new File([b],'example.dxf'),false)}).catch(()=>{});
