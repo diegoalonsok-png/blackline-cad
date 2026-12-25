@@ -1,22 +1,16 @@
 name: Mind on the device
 on:
-  workflow_dispatch:
-    inputs:
-      size: {description: 'Model size', default: '0.8B', type: choice, options: ['0.8B', '2B']}
-  pull_request:
-    paths: ['mind/local*.mjs', 'mind/motor/**', 'tests/browser/mind-local.mjs', '.github/workflows/mind-local.yml']
+  push: {branches: [prueba-modelos]}
 permissions: {contents: read}
-concurrency: {group: 'mind-local-${{ github.ref }}', cancel-in-progress: true}
 jobs:
-  real-model:
-    # Los equipos Apple de GitHub tienen una placa de verdad, compartida; en Linux el modelo no entra en la placa simulada.
+  models:
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 90
+    strategy: {fail-fast: false, matrix: {ids: ['Qwen3.5-0.8B-q4f16_1-MLC Qwen2.5-1.5B-Instruct-q4f16_1-MLC MiniCPM5-2B-q4f16_1-MLC','Qwen3.5-2B-q4f16_1-MLC gemma-4-E2B-it-q4f16_1-MLC','Qwen3.5-4B-q4f16_1-MLC']}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: npm install --no-save --no-package-lock playwright-core@1.56.1
-      - run: node --test tests/mind-local.test.mjs
-      - run: node tests/browser/mind-local.mjs
-        env: {SIZE: "${{ inputs.size || '0.8B' }}", CHROME: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}
+      - run: node tests/browser/models.mjs
+        env: {IDS: "${{ matrix.ids }}", CHROME: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}
