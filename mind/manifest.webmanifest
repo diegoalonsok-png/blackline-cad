@@ -1,0 +1,41 @@
+{
+ "id": "/mind/",
+ "name": "Blackline Mind",
+ "short_name": "Mind",
+ "description": "A free AI chat that answers with sources, reads plans, counts materials and draws in 3D.",
+ "start_url": "/mind/?source=pwa",
+ "scope": "/mind/",
+ "display": "standalone",
+ "background_color": "#17191b",
+ "theme_color": "#17191b",
+ "lang": "en",
+ "categories": [
+  "productivity",
+  "education",
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "/mind/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/mind/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/mind/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Mind monitor",
+   "url": "/mind/monitor"
+  }
+ ]
+}
