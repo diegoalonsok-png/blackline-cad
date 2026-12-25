@@ -1,0 +1,33 @@
+name: Suite guard · live site
+# Cada hora mira el sitio publicado como lo haría una persona. Si algo falla, abre un aviso con el detalle; cuando se arregla, lo cierra.
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: suite-guard
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check the live site
+        id: check
+        run: node ml/guard.mjs report.md
+        continue-on-error: true
+      - name: Open or close the notice
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BAD: ${{ steps.check.outcome }}
+        run: |
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          N=$(gh issue list --search "Suite guard in:title" --state open --json number --jq '.[0].number // empty')
+          if [ "$BAD" = failure ]; then
+            if [ -n "$N" ]; then gh issue comment "$N" --body-file report.md; else gh issue create --title "Suite guard: the live site needs attention" --body-file report.md; fi
+          elif [ -n "$N" ]; then gh issue close "$N" --comment "Everything answers again."; fi
