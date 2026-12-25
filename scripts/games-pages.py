@@ -29,6 +29,14 @@ CUBE=f'''<body class="play">{top("Elements cube","Cubo de los elementos")}<div c
 <h2 data-es="Una familia por cara">One family per face</h2><ul id="fams" class="fams"></ul></aside></div>
 <dialog id="end" aria-labelledby="endT"><h2 id="endT"></h2><p id="endP"></p><div class="row"><button id="again" class="b go" type="button" data-es="Mezclar otra vez">Scramble again</button><button class="b" type="button" data-close data-es="Cerrar">Close</button></div></dialog>
 <script type="module" src="/games/cube.mjs?v=1"></script></body>'''
+slots='<div class="slot st" aria-hidden="true">↻</div>'+''.join(f'<div class="slot" aria-hidden="true">{x}</div>' for x in '♠♥♣♦')+'<div class="slot" aria-hidden="true"></div>'*7
+SOL=f'''<body class="play">{top("Architects solitaire","Solitario de los arquitectos")}<div class="table"><section class="scene felt" id="felt" aria-label="Card table" data-es-aria="Mesa de cartas">{slots}</section>
+<aside><p class="say" id="say" role="status"></p><p id="best"></p><div class="row"><button id="new" class="b go" type="button" data-es="Repartir">Deal</button><button id="undo" class="b" type="button" data-es="Deshacer">Undo</button><button id="hint" class="b" type="button" data-es="Ayuda">Hint</button></div><div class="row"><button id="rush" class="b go" type="button" hidden data-es="Terminar solo">Finish for me</button></div>
+<div id="who" class="who"></div>
+<label><span data-es="Dorso">Card back</span><select id="back"></select></label><label><span data-es="Sacar de a tres">Draw three at a time</span><input id="three" type="checkbox"></label><label><span data-es="Sólo repartos con salida">Only deals that can be won</span><input id="fair" type="checkbox"></label><div class="row"><button id="sound" class="b" type="button">Sound on</button></div>
+<h2 data-es="Cuatro épocas">Four eras</h2><ul id="eras" class="fams"></ul><p data-es="Ordená cada época del as al rey. Tocá una carta para moverla o arrastrala.">Put each era in order from ace to king. Tap a card to move it, or drag it.</p></aside></div>
+<dialog id="end" aria-labelledby="endT"><h2 id="endT" data-es="Ganaste">You won</h2><p id="endP"></p><div class="row"><button id="again" class="b go" type="button" data-es="Repartir otra vez">Deal again</button><button class="b" type="button" data-close data-es="Ver las cartas">See the cards</button></div></dialog>
+<script type="module" src="/games/solitaire.mjs?v=1"></script></body>'''
 arrow=lambda d:f'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{d}"/></svg>'
 key=lambda i,en,es,d:f'<button id="{i}" class="b" type="button" aria-label="{en}" data-es-aria="{es}">{arrow(d)}</button>'
 TOWERS=f'''<body class="play">{top("Towers","Torres")}<div class="table"><section class="scene" id="scene" aria-label="Building plot" data-es-aria="Terreno"><canvas id="c"></canvas></section>
@@ -42,6 +50,7 @@ TOWERS=f'''<body class="play">{top("Towers","Torres")}<div class="table"><sectio
 <script type="module" src="/games/towers.mjs?v=1"></script></body>'''
 P={'chess':('Chess with buildings and birds: play online free','','Play chess in 3D with columns, spires and towers, or with herons, owls and condors. Against the computer, with a friend, or online. No account needed.','',CHESS),
 'cube':('Periodic table cube: a 3D twisty puzzle of elements','','Turn a 3D cube whose faces are six families of the periodic table. Five drawing styles, and a note on what each element does in a building.','',CUBE),
-'towers':('Towers: 3D falling blocks made of architecture','','Columns, arches, stairs, houses and slabs fall into a building plot. Fit them together, complete whole floors and keep the tower low. Plays in the browser.','',TOWERS)}
+'towers':('Towers: 3D falling blocks made of architecture','','Columns, arches, stairs, houses and slabs fall into a building plot. Fit them together, complete whole floors and keep the tower low. Plays in the browser.','',TOWERS),
+'solitaire':('Architects solitaire: 52 pencil portraits, from Imhotep','','Klondike solitaire where every card is a pencil sketch of an architect, from Imhotep to Zaha Hadid, with dates and a key work. Free, in the browser.','',SOL)}
 if __name__=='__main__':
     for k,v in P.items(): (R/(k+'.html')).write_text(page(k,*v),encoding='utf8')
