@@ -8883,6 +8883,8 @@ function cadDispatchNamed(value){
 }
 function runCommand(){let value=$('command').value.trim();$('command').value='';
  if(window.BlacklineShortcutMenu.command(value,toast))return;
+ // «Capataz, espejá la puerta del baño»: una orden en palabras, escrita en la línea de comandos.
+ {const m=/^(?:capataz|foreman)(?:[,:]\s*|\s+)(\S.*)$/i.exec(value);if(m&&window.BlacklineOrders){window.BlacklineOrders.open(m[1]);return}}
  if(cadBlockBaseJob){const p=value?parseCoordinate(value):cadBlockBaseJob.fallback;if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return toast(cad2dAliasLanguage==='es'?'Indicá un punto X,Y válido o hacé clic':'Enter valid X,Y coordinates or click');return cadBlockBaseJob.finish(p)}
  if(state.blockCreatePending){if(!value)return $('createBlockBtn').click();state.blockCreatePending=false;prompt()}
  if(value)window.CAD2D_EXTENSIONS?.cancelArchitectureCommand?.();
@@ -14286,7 +14288,7 @@ initCadExportPopover();
 initCadQuickProperties();setTimeout(initCadHatchPalette,0);setTimeout(initCadDimStylePalette,0);
 initCadColorPopover();
 /* CAD2D extension bridge (Nov 2026). Narrow, documented surface for add-on modules
-   (cad-arq-pro.js?v=20261225-capataz). Extensions register commands, context-menu items and canvas overlays;
+   (cad-arq-pro.js?v=20261225-ordenes). Extensions register commands, context-menu items and canvas overlays;
    they never replace core functions. */
 window.CAD2D_EXTENSIONS=window.CAD2D_EXTENSIONS||{commands:{},context:[],overlays:[],ribbon:{}};
 /* Cinta extensible: los módulos agregan grupos con id, rótulo, icono SVG y acción. */
@@ -14919,7 +14921,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="assets/cad2d-cc0-curated-web-20261123.js?v=20261123-v1"></script>
 <script src="assets/cad2d-galerias.js?v=2"></script>
 <script src="assets/cad-arq-docs.js?v=20261202-details-49"></script>
-<script src="cad-capataz.js?v=1"></script><script src="cad-arq-pro.js?v=20261225-capataz"></script>
+<script src="cad-capataz.js?v=20261225-ordenes"></script><script src="cad-ordenes.js?v=20261225"></script><script src="cad-arq-pro.js?v=20261225-ordenes"></script>
 <script src="cad-dxf-proxy-2d.js?v=20261203-aec-v2"></script>
 <script src="cad-dxf-parser.js?v=20261224-2"></script>
 <script src="cad-model-compare.js?v=20261203-compare-v4"></script>
