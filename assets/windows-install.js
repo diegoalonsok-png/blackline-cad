@@ -2,9 +2,9 @@
  * El EXE queda como alternativa secundaria porque, sin firma comercial, Windows muestra un aviso. */
 (()=>{'use strict';
 const STORE='https://apps.microsoft.com/detail/9MW7S24LDSGW';
-const TXT={es:['Instalar desde Microsoft Store','Oficial · sin avisos de seguridad','Instalador EXE (Windows puede mostrar un aviso)','Instalado. Buscalo como CAD2D3D en el menú Inicio.','En Edge: menú ⋯ → Aplicaciones → Instalar este sitio. En Chrome: menú ⋮ → Transmitir, guardar y compartir → Instalar.','Abrir CAD2D3D'],
-en:['Get it from Microsoft Store','Official · no security warnings','EXE installer (Windows may show a warning)','Installed. Find CAD2D3D in the Start menu.','In Edge: menu ⋯ → Apps → Install this site. In Chrome: menu ⋮ → Cast, save and share → Install.','Open CAD2D3D'],
-pt:['Instalar pela Microsoft Store','Oficial · sem avisos de segurança','Instalador EXE (o Windows pode mostrar um aviso)','Instalado. Procure CAD2D3D no menu Iniciar.','No Edge: menu ⋯ → Aplicativos → Instalar este site. No Chrome: menu ⋮ → Transmitir, salvar e compartilhar → Instalar.','Abrir CAD2D3D']};
+const TXT={es:['Instalar desde Microsoft Store','Oficial · sin avisos de seguridad','Instalador EXE con los doce programas (Windows puede mostrar un aviso)','Instalado. Buscalo como CAD2D3D en el menú Inicio.','En Edge: menú ⋯ → Aplicaciones → Instalar este sitio. En Chrome: menú ⋮ → Transmitir, guardar y compartir → Instalar.','Abrir CAD2D3D'],
+en:['Get it from Microsoft Store','Official · no security warnings','EXE installer with the twelve programs (Windows may show a warning)','Installed. Find CAD2D3D in the Start menu.','In Edge: menu ⋯ → Apps → Install this site. In Chrome: menu ⋮ → Cast, save and share → Install.','Open CAD2D3D'],
+pt:['Instalar pela Microsoft Store','Oficial · sem avisos de segurança','Instalador EXE com os doze programas (o Windows pode mostrar um aviso)','Instalado. Procure CAD2D3D no menu Iniciar.','No Edge: menu ⋯ → Aplicativos → Instalar este site. No Chrome: menu ⋮ → Transmitir, salvar e compartilhar → Instalar.','Abrir CAD2D3D']};
 let prompt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
