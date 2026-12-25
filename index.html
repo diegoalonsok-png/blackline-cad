@@ -14286,7 +14286,7 @@ initCadExportPopover();
 initCadQuickProperties();setTimeout(initCadHatchPalette,0);setTimeout(initCadDimStylePalette,0);
 initCadColorPopover();
 /* CAD2D extension bridge (Nov 2026). Narrow, documented surface for add-on modules
-   (cad-arq-pro.js?v=20261224-mind). Extensions register commands, context-menu items and canvas overlays;
+   (cad-arq-pro.js?v=20261225-capataz). Extensions register commands, context-menu items and canvas overlays;
    they never replace core functions. */
 window.CAD2D_EXTENSIONS=window.CAD2D_EXTENSIONS||{commands:{},context:[],overlays:[],ribbon:{}};
 /* Cinta extensible: los módulos agregan grupos con id, rótulo, icono SVG y acción. */
@@ -14352,7 +14352,7 @@ window.CAD2D_CORE=Object.freeze({
   if(names.length!==1)throw Error('IFCZIP · 1 IFC per archive');
   return new File([await archive.read(names[0],true)],names[0].split('/').pop());
  },
- readSheet:cadReadXlsx,houseAnalysis:list=>cadHouseAnalysis(list),lightSheet:()=>cadLightSheetVisible(),get state(){return state},get canvas(){return canvas},zoomShortcut:cadZoomShortcut,get ctx(){return ctx},U,
+ reflection:cadReflection,transformEntity,readSheet:cadReadXlsx,houseAnalysis:list=>cadHouseAnalysis(list),lightSheet:()=>cadLightSheetVisible(),get state(){return state},get canvas(){return canvas},zoomShortcut:cadZoomShortcut,get ctx(){return ctx},U,
  perfFrames:()=>cadPerfFrames.slice(),
  plotOptions:()=>plotOptions(),
  dxf:Object.freeze({build:(entities,name,layers)=>buildDXFText(entities,name,layers),parse:(text,opts={})=>importDXF(text,'',{...opts,parseOnly:true})}),
@@ -14919,7 +14919,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="assets/cad2d-cc0-curated-web-20261123.js?v=20261123-v1"></script>
 <script src="assets/cad2d-galerias.js?v=2"></script>
 <script src="assets/cad-arq-docs.js?v=20261202-details-49"></script>
-<script src="cad-arq-pro.js?v=20261224-mind"></script>
+<script src="cad-capataz.js?v=1"></script><script src="cad-arq-pro.js?v=20261225-capataz"></script>
 <script src="cad-dxf-proxy-2d.js?v=20261203-aec-v2"></script>
 <script src="cad-dxf-parser.js?v=20261224-2"></script>
 <script src="cad-model-compare.js?v=20261203-compare-v4"></script>
@@ -14939,7 +14939,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261225-topologia','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad-overhead.js?v=1','cad-plan-view.js?v=3','cad3d-lab.js?v=20261225-topologia','cad3d-vistas.js?v=20261224-mind','cad3d-lamina.js?v=20261224-mind','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-7'];
+ var urls=['cad3d-solid-ops.js?v=20261225-topologia','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad-overhead.js?v=1','cad-plan-view.js?v=3','cad3d-lab.js?v=20261225-topologia','cad3d-vistas.js?v=20261225-capataz','cad3d-lamina.js?v=20261225-capataz','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-7'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;
