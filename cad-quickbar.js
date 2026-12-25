@@ -111,7 +111,9 @@
   ['voiceGuide','Voice Guide · command explanations','<path d="M3 9v6h4l5 4V5L7 9H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',openVoiceGuide],
   ['arqassist','ARQASSIST · Show / hide architectural AI','<path d="M3 21V5h18v16H3zM3 13h8V5M11 13h10M11 13v4"/><path d="M15 21v-4h6"/>',()=>{const toggle=window.CAD2D_EXTENSIONS?.toggleArchitectureBar;if(toggle)toggle();else CORE.command('ARQASSIST')}],
   ['ficha','House data sheet · areas, heights and openings','<path d="M3 11 9 5l6 6v9H3z"/><path d="M7 20v-5h4v5"/><path d="M18 7h3M18 12h3M18 17h3"/>',()=>window.CAD2D_HOUSE_SHEET?window.CAD2D_HOUSE_SHEET.open():CORE.command('HOUSESHEET')],
-  ['search','Search the web · Blackline Search','<circle cx="10.5" cy="10.5" r="7"/><path d="M15.600 15.600 21 21M10.500 13.600V7.600M8 10l2.500-2.500L13 10"/>',()=>window.open('/search/','_blank','noopener')]
+  ['search','Search the web · Blackline Search','<circle cx="10.5" cy="10.5" r="7"/><path d="M15.600 15.600 21 21M10.500 13.600V7.600M8 10l2.500-2.500L13 10"/>',()=>window.open('/search/','_blank','noopener')],
+  ['foreman','Foreman · checks and corrects the plan: doors, layers, dimensions / Capataz: revisa y corrige la planta','<path d="M2.5 18.500h19M4.5 18.500v-2.700a7.5 7.5 0 0 1 15 0v2.700M10 12V6.200c0-.7.5-1.2 1.2-1.200h1.600c.7 0 1.2.5 1.2 1.200V12"/>',()=>window.BlacklineForeman?window.BlacklineForeman.run():CORE.command('CAPATAZ')],
+  ['mind','Mind · opens the AI with this drawing / Mind: abre la IA con este dibujo','<path d="M4 19V5l8 9.500L20 5v14"/><circle cx="12" cy="18.6" r=".9" fill="currentColor"/>',()=>{if(!window.BlacklineTransfer?.mind())window.open('/mind/','_blank','noopener')}]
  ];
  const css=document.createElement('style');
  css.textContent=`:is(#cadQuickBar,#cadArqInstructionBar){position:absolute;z-index:40;display:flex;align-items:center;gap:2px;padding:5px 8px 5px 4px;border-radius:999px;background:#202326;border:1.5px solid #7c838a;box-shadow:0 8px 22px #0008;user-select:none;touch-action:none}
@@ -145,7 +147,9 @@ body:has(.app.cad-simple-drawing) #cadQuickBar.qb-min button{display:grid}
  #cadQuickBar .qb-grip{position:absolute;right:3px;bottom:3px;width:13px;height:13px;cursor:nwse-resize;touch-action:none;opacity:.55;border-radius:3px;background:linear-gradient(135deg,transparent 0 45%,currentColor 45% 52%,transparent 52% 64%,currentColor 64% 71%,transparent 71% 83%,currentColor 83% 90%,transparent 90%);color:#c9d0d6}
  #cadQuickBar .qb-grip:hover,#cadQuickBar .qb-grip:focus-visible{opacity:1;outline:none;background-color:#3a4046}
  #cadQuickBar.qb-min .qb-grip{display:none}
- #cadQuickBar.qb-sized{border-radius:14px!important;align-content:flex-start;justify-content:flex-start;padding-right:16px!important;padding-bottom:14px!important}
+ #cadQuickBar.qb-sized{border-radius:14px!important;align-content:flex-start;justify-content:flex-start;padding-right:6px!important;padding-bottom:14px!important}
+ #cadQuickBar.qb-sized .qb-sep{display:none!important}
+ :root body:has(.app.blackline-modern) #cadQuickBar.qb-sized{padding:3px 5px 14px 5px!important}
  #cadQuickBar.qb-col .qb-sep{display:none!important}
  #cadQuickBar.qb-col .qb-handle{transform:rotate(90deg)}
  `;

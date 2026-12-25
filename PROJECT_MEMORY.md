@@ -231,3 +231,17 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 ## 2026-12-25 · Ajedrez: Cristal de noche y Afiche a dos tintas
 - Dos tableros nuevos en `games/chess.mjs`. «Cristal de noche» (principal): piezas de vidrio con transmisión y cantos encendidos, cuarto oscuro con persianas, luz ámbar y celeste, todo dibujado por el programa. «Afiche a dos tintas»: rojo, crema y negro, sombra plana y contorno. Los seis tableros anteriores quedan como estaban. Nombres propios: no se usa el título de ninguna película ni la foto de nadie, por pedido del responsable.
 - En teléfonos con poca memoria el vidrio usa un material más liviano. El tablero plano se ajusta al recuadro y hay aviso si el equipo no tiene 3D.
+
+- **25/12/2026 — Pincel de Mind y barra rápida**: el botón del pincel (`#brush`) abre fondo, detalles y ocho carátulas de Orgullo (`scripts/mind-pride-covers.mjs`, motivos propios de arquitectura con los colores de cada bandera). En la barra rápida del CAD, a pedido de Diego, se sumaron Capataz y Mind después de la lupa; con la barra achicada no se dibujan separadores, así entran en dos renglones.
+
+## 2026-12-25 · Mind: una palabra dibujada para cada carátula
+- `mind/letters.mjs` (generado por `scripts/mind-letters.py`, no editar a mano) trae 26 armados de la palabra Mind: i más gruesa, con y sin punto, puntos cuadrados, de rombo, de techo, rayas de Orgullo, axonométrica, cianotipia acotada, etc. Contornos de tipografías OFL/Apache; ninguna fuente se descarga en la página.
+- La portada central (Search oscuro y claro) conserva «Blackline Mind» escrito tal cual, por pedido del responsable. Cada carátula aplica su dibujo; en el pincel se puede elegir otro («Letras de Mind», `looks.word`).
+- Pruebas: `tests/mind-front.test.mjs`; recorrido en Chrome a 1280 y 390 px.
+- Pedido del responsable: «Blackline» no se quita nunca y la relación con Mind no cambia: en todas las carátulas Mind conserva la altura, la base y el ancho que tiene escrito en la portada central (`WIDE` en el generador).
+
+## 2026-12-25 · Láminas de Axo: reglas de composición pedidas por el responsable
+- `axo/sheets.mjs` (`album`): plantas, cortes y fachadas juntos y alineados por la casa; planillas en columna a la derecha; axonometría chica sobre el rótulo. La planta nunca baja de 1:100 (1:75 si la casa es chica) en el formato automático; el texto de las planillas mide 2,5 mm como mínimo; lo que no entra va en otra hoja y se avisa. La hoja se recorta al dibujo: nada de papel en blanco. No volver al acomodo suelto de antes.
+- Hoja a medida (`CUSTOM`, por ejemplo 150 × 75 cm) en `cad-sheets.js`, con marco y rótulo de la norma elegida.
+- `axo/casas.mjs`: Casa Pilar y Casa del patio como modelos editables de Axo («casa pilar» en el cuadro de pedidos).
+- En las láminas y videos de la portada se usan casas con carácter (Casa Pilar), nunca una casa que parezca una caja.
