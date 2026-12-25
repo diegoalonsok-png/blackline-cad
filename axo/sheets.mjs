@@ -44,6 +44,10 @@ export function inspect(model,spec,F,levels){const all=[];
   // Las que no dicen hacia dónde abren se dibujan solas hacia adentro del ambiente.
   for(const [d,way] of F.ways(seen))if(way&&d.o.auto)Object.assign(d.o.src,{hinge:way.hinge,swing:way.swing,auto:1})}
  return all}
+/** Los niveles para la mesa del capataz: lo que es parte de un modelo armado se ve, pero no se mueve. */
+export function bench(model,spec){return levelsOf(model,spec).filter(l=>l.walls.length>2).map(l=>({...l,walls:l.walls.map(w=>({...w,op:w.op.map(o=>({...o,locked:!(o.src.own||w.own),own:o.src.own,host:w.own,at:o.src.at}))})),items:l.items.map(q=>({...q,locked:q.id[0]!=='o',es:(e=>PIECES[e?.o]?.es)((spec.extra||[])[+q.id.slice(1)-1])||q.name}))}))}
+/** Lleva a las piezas lo que quedó decidido en la mesa. */
+export const settle=(extra,levels)=>mend(extra,levels.map(q=>({moves:q.moves,doors:q.doors.map(d=>{const w=q.L.walls[d.wall],o=w.op[d.op];return {...d,own:o.own,host:o.host,at:o.at,r:w.r}})})));
 /** Lo que vio la red del capataz. Sólo ofrece mover lo que es una pieza propia del dibujo. */
 export async function suggest(levels,list){const E=await import('./eye.mjs'),out=[];for(const l of levels)for(const q of await E.hints(l,list)){if(q.moves?.some(m=>String(m.id)[0]!=='o'))delete q.moves;out.push(q)}return out.sort((a,b)=>a.p-b.p).slice(0,3)}
 /** Pasa las correcciones a las piezas del dibujo. */
