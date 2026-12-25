@@ -68,8 +68,8 @@ test('INSERT with different X/Y scale stays a block (scaleX/scaleY) and exports 
  const ref=p.entities.find(e=>e.type==='blockRef');
  assert.ok(ref,'kept as block');assert.equal(ref.scaleX,2);assert.equal(ref.scaleY,-0.5);assert.ok(Math.abs(ref.rotation-30)<1e-9);
  assert.match(html,/function cadNonUniformInsertion\(block,point,sx,sy,angle\)/);
- assert.match(f,/'41',dxfNum\(sc\*\(Number\.isFinite\(Number\(r\.scaleX\)\)/);
- assert.match(f,/const \{attrs,scaleX,scaleY,\.\.\.bare\}=r/);
+ assert.match(f,/'41',dxfNum\(sc\*\(r\.flipBlockX\?-1:1\)\*\(Number\.isFinite\(Number\(r\.scaleX\)\)/);
+ assert.match(f,/const \{attrs,scaleX,scaleY,flipBlockX,\.\.\.bare\}=r/);
 });
 test('DXF layouts become CAD2D sheets with viewports (position, model center, 1:N)',()=>{
  global.self=globalThis;new Function(fs.readFileSync(path.join(__dirname,'../cad-dxf-parser.js'),'utf8')).call(globalThis);

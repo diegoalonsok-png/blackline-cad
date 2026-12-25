@@ -49,8 +49,9 @@ test('ArqAssist sources and plan filters occupy one independently scrollable row
  assert.equal(strip.scrollLeft,290);
 });
 
+const GALLERY=src.match(/^ function isPlanGalleryQuery\(raw\)\{.*\}$/m)[0];
 test('site catalogue search includes graphic H-shaped houses and architectural references',()=>{
- const match=new Function("const ucNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').trim();const houseAreaMatch=(x,a)=>!a||Number.isFinite(x.area)&&Math.abs(x.area-a)<=Math.max(5,a*.08);"+part(' function sitePlanMatches(',' function openSitePlans(')+';return sitePlanMatches')();
+ const match=new Function("const ucNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').trim();const houseAreaMatch=(x,a)=>!a||Number.isFinite(x.area)&&Math.abs(x.area-a)<=Math.max(5,a*.08);"+GALLERY+part(' function sitePlanMatches(',' function openSitePlans(')+';return sitePlanMatches')();
  const h={category:'house',searchText:'Vivienda en H con garaje doble y patio H-shaped house',area:90};
  const l={category:'house',searchText:'Casa en L',area:90};
  assert.equal(match(h,'casas en forma de H',null),true);
@@ -66,7 +67,7 @@ test('site catalogue search includes graphic H-shaped houses and architectural r
 test('R08 and all editable site houses remain searchable in both galleries without inventing area',()=>{
  const fixture=JSON.parse(fs.readFileSync('assets/plans-vectorized/v1/index.json','utf8')).find(x=>x.id==='trace-20261212-01');
  assert.ok(fixture);
- const run=new Function("const T=(a,b)=>b;const ucNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').trim();const houseAreaMatch=(x,a)=>!a||Number.isFinite(x.area)&&Math.abs(x.area-a)<=Math.max(5,a*.08);const editableGalleryItem=x=>!!(x.planId||x.cadUrl);"+part(' function sitePlanDescriptor(',' function openSitePlans(')+';return {sitePlanDescriptor,sitePlanMatches,sharedResidentialPlans,mergeSharedHousePlans}')();
+ const run=new Function("const T=(a,b)=>b;const ucNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').trim();const houseAreaMatch=(x,a)=>!a||Number.isFinite(x.area)&&Math.abs(x.area-a)<=Math.max(5,a*.08);const editableGalleryItem=x=>!!(x.planId||x.cadUrl);"+GALLERY+part(' function sitePlanDescriptor(',' function openSitePlans(')+';return {sitePlanDescriptor,sitePlanMatches,sharedResidentialPlans,mergeSharedHousePlans}')();
  const row=run.sitePlanDescriptor(fixture);
  assert.equal(row.cadUrl,fixture.files.DXF);assert.equal(row.area,null);
  assert.equal(run.sitePlanMatches(row,'vivienda lineal 2 dormitorios',null),true);

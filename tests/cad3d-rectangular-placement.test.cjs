@@ -28,9 +28,9 @@ function openDrawing() {
     bindCanvas(canvas);
     return {tool:action,records:records,submit:run3DCommand};
   })();`;
-  const cad = vm.runInNewContext(source.slice(0, source.indexOf('window.BlacklineCAD3D=Object.freeze')) + setup, {
+  const cad = vm.runInNewContext(source.slice(0, source.indexOf('window.BlacklineCAD3D=Object.freeze')) + setup, { URLSearchParams, URL,
     canvas, panel, window: {addEventListener() {}}, URL, location: {href: 'https://blackline-cad.org/'},
-    document: {baseURI: 'https://blackline-cad.org/', createElement() { return {}; }, head: {appendChild() {}}}
+    document: {addEventListener() {}, removeEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; }, getElementById() { return null; }, baseURI: 'https://blackline-cad.org/', createElement() { return {}; }, head: {appendChild() {}}}
   });
   function pointer(name, x, y) {
     handlers.get(name)({button: 0, pointerId: 1, clientX: x, clientY: y, preventDefault() {}});

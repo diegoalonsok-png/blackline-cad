@@ -29,8 +29,8 @@ test('diagnostics and asynchronous solver wrapper initialize together',async()=>
  const end=source.indexOf('EXT.commands.ARQAI=',start);
  assert.ok(start>=0&&end>start);
  assert.doesNotMatch(source,/\basync\s*\/\/ Diagnostics from the solver/);
- const h=new Function('solveGeometry',source.slice(start,end)+';return {arqVariantSummary,solveArchitecture}')((...args)=>args);
+ const h=new Function('solveGeometry','arqValidateGeneratedHouse',source.slice(start,end)+';return {arqVariantSummary,solveArchitecture}')(async(...args)=>args,plan=>plan);
  assert.equal(h.solveArchitecture.constructor.name,'AsyncFunction');
- assert.deepEqual(await h.solveArchitecture('casa'),['casa',null,false]);
+ assert.deepEqual((await h.solveArchitecture('casa')).slice(0,3),['casa',null,false]);
  assert.equal(h.arqVariantSummary({}),'');
 });
