@@ -1,0 +1,86 @@
+{
+ "net": {
+  "form": [
+   20,
+   32,
+   24
+  ],
+  "bonds": 24,
+  "rounds": 6
+ },
+ "seed": 24,
+ "plans": 341,
+ "homes": 157,
+ "rooms": 2063,
+ "most_common_use": 0.4178,
+ "accuracy_by_round": [
+  0.8958,
+  0.936,
+  0.9535,
+  0.9622,
+  0.9651,
+  0.9646,
+  0.9646
+ ],
+ "by_use": {
+  "bath": {
+   "rooms": 596,
+   "before": 0.9866,
+   "after": 0.9547
+  },
+  "bed": {
+   "rooms": 862,
+   "before": 0.9594,
+   "after": 0.9861
+  },
+  "kitchen": {
+   "rooms": 218,
+   "before": 0.5,
+   "after": 0.945
+  },
+  "living": {
+   "rooms": 315,
+   "before": 0.9746,
+   "after": 0.981
+  },
+  "study": {
+   "rooms": 50,
+   "before": 0.0,
+   "after": 0.76
+  },
+  "hall": {
+   "rooms": 22,
+   "before": 0.7727,
+   "after": 0.8182
+  }
+ },
+ "when_sure": {
+  "0.6": {
+   "share": 0.9646,
+   "accuracy": 0.9824
+  },
+  "0.7": {
+   "share": 0.9443,
+   "accuracy": 0.9861
+  },
+  "0.8": {
+   "share": 0.9055,
+   "accuracy": 0.993
+  },
+  "0.9": {
+   "share": 0.6956,
+   "accuracy": 0.9958
+  }
+ },
+ "other_source": {
+  "rooms": 50,
+  "before": 0.54,
+  "after": 0.56,
+  "when_sure_0.8": {
+   "share": 0.5,
+   "accuracy": 0.64
+  }
+ },
+ "data_sha256": "3da21f7b3cc0c76b971015434f76d6315c9dd89eaea33e2f0a88e1cdfe5ae425",
+ "parameters": 4542
+}
