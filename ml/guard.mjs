@@ -4,7 +4,7 @@ const S='https://blackline-cad.org',bad=[],ok=[],UA={'user-agent':'BlacklineGuar
 const again=async f=>{let e;for(let i=0;i<3;i++){try{return await f()}catch(x){e=x;await new Promise(r=>setTimeout(r,8000))}}throw e};
 const test=async(n,f)=>{try{await again(f);ok.push(n)}catch(e){bad.push(n+': '+String(e.message||e).slice(0,300))}};
 const get=async(p,o={})=>{const r=await fetch(S+p,{headers:UA,signal:AbortSignal.timeout(30000),...o});if(!r.ok)throw Error('HTTP '+r.status);return r};
-for(const p of ['/','/axo/','/mind/','/search/','/plans/','/blocks/','/convert/','/styles/'])await test('page '+p,async()=>{const t=await (await get(p)).text();if(!/<title>[^<]*\S/.test(t)||t.length<2000)throw Error('the page is not the expected one')});
+for(const p of ['/','/axo/','/mind/','/mind/monitor','/search/','/plans/','/blocks/','/convert/','/styles/'])await test('page '+p,async()=>{const t=await (await get(p)).text();if(!/<title>[^<]*\S/.test(t)||t.length<2000)throw Error('the page is not the expected one')});
 for(const f of ['mind/callosum.wasm','mind/form.wasm','mind/bonds.wasm','axo/foreman-net.wasm'])await test('network '+f,async()=>{const b=Buffer.from(await (await get('/'+f)).arrayBuffer());await WebAssembly.compile(b);if(sha(b)!==sha(readFileSync(new URL('../'+f,import.meta.url))))throw Error('it is not the file of the repository')});
 await test('security headers',async()=>{const h=(await get('/')).headers;for(const k of ['content-security-policy','x-content-type-options'])if(!h.get(k))throw Error('missing '+k)});
 // Cada seis horas, una pregunta de verdad, distinta cada vez: gasta poco y comprueba la cadena completa.

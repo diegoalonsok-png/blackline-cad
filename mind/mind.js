@@ -72,7 +72,7 @@ async function send(q,as){if(busy)return;q=q.trim();const F=files;if(!q&&!F.leng
    }if(m.draw&&!m.draw.say)paint()}
   if(!it.childNodes.length)throw Error('empty')
  }catch(e){if(S.aborted)fail=t('Stopped.','Detenido.');else{fail=e.why==='walls'?t('I opened the plan, but I did not find walls to measure.','Abrí el plano, pero no encontré muros para medir.'):WHY[e.why]?t(...WHY[e.why]):t('The answer did not arrive. Try again.','No llegó la respuesta. Probá de nuevo.');console.warn('MIND',e)}it.append(el('p',{textContent:fail}))}
- now.remove();busy=null;document.body.classList.remove('busy');$('go').textContent='↑';$('go').setAttribute('aria-label',t('Send','Enviar'));
+ now.remove();store.set('blackline-mind-last',JSON.stringify({q:q.slice(0,200),steps:[...steps.children].map(x=>x.textContent)}));busy=null;document.body.classList.remove('busy');$('go').textContent='↑';$('go').setAttribute('aria-label',t('Send','Enviar'));
  if(m.text||m.parts||m.skill||m.table||m.pic){C.msgs.push({...m,pic:undefined,draw:m.draw?.say?m.draw:undefined});C.msgs=C.msgs.slice(-40);const {live,...rest}=C;chat===C&&(chat={...rest});if(chat?.id===C.id){keep();chat.live=live}}
  const plain=()=>m.skill?m.skill.code:m.parts?m.parts.map(p=>p.map(x=>x.text).join(' ')).join('\n'):it.innerText,c=btn(t('Copy','Copiar'),()=>copy(m.text||plain(),c)),acts=el('div',{className:'acts'},c);if(!F.length)acts.append(btn(t('Try again','Otra vez'),()=>send(q,as)));$('talk').insertBefore(acts,null);acts.after(trace);
  if(route&&!fail){const f=el('div',{className:'fixit'},t('It was for:','Era para:'));for(const k of KINDS)if(k!==route.kind)f.append(btn(nameOf(KIND[k]),()=>{net?.teach(q,k);send(q,k)}));trace.append(f)}
