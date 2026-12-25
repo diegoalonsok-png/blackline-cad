@@ -19,6 +19,6 @@ export function join(L){const u=i=>[...new Set(L.flatMap(r=>[r[i],r[i+2]]).map(v
 /** Las piezas que puso este programa: si la casa cambió, se vuelven a hacer sobre el contorno nuevo. */
 export const isAuto=e=>e?.o==='flatroof'&&e.p?.h===.2&&e.p?.b===0&&!e.r;
 export function roofFor(parts,thick=.2){const T=top(parts);if(!T)return [];const R=cover(T.W),area=l=>l.reduce((n,r)=>n+(r[2]-r[0])*(r[3]-r[1]),0),A=area(R);if(A<6)return [];
- const inside=(p,q)=>R.some(r=>p>r[0]&&p<r[2]&&q>r[1]&&q<r[3]);let has=0;for(const p of parts){if(p.k!=='roof'&&!(p.k==='slab'&&p.z>=T.z-.45)&&!(p.k==='roof'))continue;if(p.t!=='box'){has+=A;break}if(inside(p.x,p.y)||p.w*p.d>A*.3)has+=p.w*p.d}
+ const inside=(p,q)=>R.some(r=>p>r[0]&&p<r[2]&&q>r[1]&&q<r[3]);let has=0;for(const p of parts){/* El techo de un piso de abajo no cubre la casa. */if(!(p.k==='roof'||p.k==='slab')||(p.t==='box'||p.k==='slab')&&p.z<T.z-.45)continue;if(p.t!=='box'){has+=A;break}if(inside(p.x,p.y)||p.w*p.d>A*.3)has+=p.w*p.d}
  if(has>A*.5)return [];const L=R.length<=24?R:[T.W.map(span).reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])])];
  /* La losa de techo siempre vuela hacia afuera: protege el muro y da sombra en la fachada. */const E=EAVE;return join(L.map(r=>[r[0]-E,r[1]-E,r[2]+E,r[3]+E])).map(r=>({o:'flatroof',x:+((r[0]+r[2])/2).toFixed(3),y:+((r[1]+r[3])/2).toFixed(3),z:+T.z.toFixed(3),p:{w:+(r[2]-r[0]).toFixed(3),d:+(r[3]-r[1]).toFixed(3),h:thick,b:0}}))}
