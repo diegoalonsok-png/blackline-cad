@@ -234,3 +234,9 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - La portada central (Search oscuro y claro) conserva «Blackline Mind» escrito tal cual, por pedido del responsable. Cada carátula aplica su dibujo; en el pincel se puede elegir otro («Letras de Mind», `looks.word`).
 - Pruebas: `tests/mind-front.test.mjs`; recorrido en Chrome a 1280 y 390 px.
 - Pedido del responsable: «Blackline» no se quita nunca y la relación con Mind no cambia: en todas las carátulas Mind conserva la altura, la base y el ancho que tiene escrito en la portada central (`WIDE` en el generador).
+
+## 2026-12-25 · Láminas de Axo: reglas de composición pedidas por el responsable
+- `axo/sheets.mjs` (`album`): plantas, cortes y fachadas juntos y alineados por la casa; planillas en columna a la derecha; axonometría chica sobre el rótulo. La planta nunca baja de 1:100 (1:75 si la casa es chica) en el formato automático; el texto de las planillas mide 2,5 mm como mínimo; lo que no entra va en otra hoja y se avisa. La hoja se recorta al dibujo: nada de papel en blanco. No volver al acomodo suelto de antes.
+- Hoja a medida (`CUSTOM`, por ejemplo 150 × 75 cm) en `cad-sheets.js`, con marco y rótulo de la norma elegida.
+- `axo/casas.mjs`: Casa Pilar y Casa del patio como modelos editables de Axo («casa pilar» en el cuadro de pedidos).
+- En las láminas y videos de la portada se usan casas con carácter (Casa Pilar), nunca una casa que parezca una caja.
