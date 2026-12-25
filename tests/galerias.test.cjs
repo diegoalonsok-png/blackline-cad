@@ -5,7 +5,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const R=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(R,p),'utf8'),idx=JSON.parse(read('assets/galerias/v1/index.json'));
 const ctx=vm.createContext({window:{}});for(const f of ['assets/cad2d-arq-generators.js','assets/cad2d-galerias.js'])vm.runInContext(read(f),ctx,{filename:f});
 const L=ctx.window.CAD2D_ARQ_LIBRARY;
-test('every gallery block has its DXF, DWG and preview',()=>{assert.equal(idx.schema,'blackline-galerias-v1');assert.ok(idx.items.length>=100);
+test('every gallery block has its DXF, DWG and preview',()=>{assert.equal(idx.schema,'blackline-galerias-v1');assert.ok(idx.items.length>=250);
  for(const x of idx.items)for(const e of ['dxf','dwg','svg'])assert.ok(fs.statSync(path.join(R,'assets/galerias/v1',x.id+'.'+e)).size>400,x.id+'.'+e)});
 test('the drawing program carries the same blocks at the same real size',()=>{assert.equal(ctx.window.CAD2D_GALERIAS.count,idx.items.length);assert.equal(new Set(L.library.map(x=>x.id)).size,L.library.length);
  for(const x of idx.items){if(['gal-norte','gal-escala-grafica'].includes(x.id))continue;const g=L.build(x.id,x.w,x.d);let w=0,d=0,a=9,b=9;

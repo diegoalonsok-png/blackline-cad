@@ -212,3 +212,6 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Search y Mind usan `.btn.slim`: siguen el tema como Focus y Single.
 - Seis pruebas ya fallaban en main antes de este cambio: bathroom-reference-sheets, browser-command-e2e, cad3d-professional-solid-commands, hatches, light-theme-controls y r09-reference-door-clearance.
 - **25/12/2026 — Ambientes de plantas abiertas**: `roomsIn` (axo/rooms.mjs) prueba primero con muros y, si quedan muebles afuera, cierra también con vidrios, carpintería (`barsOf`) y pasos: cierra todo, mira qué separa cada cierre y reabre lo demás. Lo usan Styles, Axo y Mind. En Mind, pedir los ambientes no abre el 3D.
+- **25/12/2026 — Layouts**: `cad-layout-view.js` maneja lupa y viewports en pantalla; la geometría sigue en `cad-arq-tools.js` (`CAD2D_VIEWPORTS`) e index.html. El panel de lista se abre sólo con VPORTS.
+- **25/12/2026 — Vistas 3D de lámina**: tipos en `PROJ` (axo/sheets.mjs); `stage.shear`, `dist` y `rise` (axo/draw.js) se restauran siempre después de dibujar.
+- **25/12/2026 — Galerías, segunda serie**: `research/galerias/catalogo2.py` con 138 bloques propios más (estares, muebles, baño en vista, sanitarios en tres proyecciones). Las láminas que envía Diego se usan como lista de piezas, no se calcan.
