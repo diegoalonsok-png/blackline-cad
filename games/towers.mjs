@@ -1,5 +1,5 @@
 /* Torres: bloques de arquitectura en 3D. El dibujo, los controles y los estilos de obra. */
-import {T,stage,weld,put,block,paint,seeded,el,$,store,t,es,speak,knock,quiet,hush} from './kit.mjs?v=1';import {Tower,PIECES,LEVEL} from './towers-core.mjs?v=1';
+import {T,stage,weld,put,block,paint,seeded,el,$,store,t,es,speak,knock,quiet,hush} from './kit.mjs?v=2';import {Tower,PIECES,LEVEL} from './towers-core.mjs?v=1';
 /* ---------- Cada celda es un pedazo de edificio, siempre derecho aunque la pieza gire ---------- */
 const S=.96,half=S/2,side4=f=>[0,1,2,3].flatMap(i=>f(i*Math.PI/2)),wallAt=(g,a,o=half)=>{g.translate(0,0,o);g.rotateY(a);return g};
 const hole=(w,h,y0,vault,d=.12)=>{const s=new T.Shape([[-half,0],[half,0],[half,S],[-half,S]].map(p=>new T.Vector2(...p))),p=new T.Path(),r=w/2;p.moveTo(-r,y0);if(vault){p.lineTo(-r,y0+h-r);p.absarc(0,y0+h-r,r,Math.PI,0,true)}else{p.lineTo(-r,y0+h);p.lineTo(r,y0+h)}p.lineTo(r,y0);p.closePath();s.holes.push(p);const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:10});g.translate(0,0,-d);return g};
