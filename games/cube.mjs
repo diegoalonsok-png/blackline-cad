@@ -1,5 +1,5 @@
 /* Cubo de los elementos: seis familias de la tabla periódica, cinco estilos dibujados en el momento. */
-import {T,stage,block,paint,seeded,el,$,store,t,es,speak,knock,quiet,hush} from './kit.mjs?v=1';import {FAMILIES} from './elements.mjs?v=1';import {Cube,parse,say,mix,back,trim} from './cube-core.mjs?v=1';
+import {T,stage,block,paint,seeded,el,$,store,t,es,speak,knock,quiet,hush} from './kit.mjs?v=3';import {FAMILIES} from './elements.mjs?v=1';import {Cube,parse,say,mix,back,trim} from './cube-core.mjs?v=1';
 const N=320,roman='Roboto,system-ui,sans-serif',txt=(g,s,x,y,f,c,al='left')=>{g.font=f;g.fillStyle=c;g.textAlign=al;g.textBaseline='alphabetic';g.fillText(s,x,y)},shade=(c,k)=>'#'+new T.Color(c).multiplyScalar(k).getHexString(),soft=(c,w,k)=>'#'+new T.Color(c).lerp(new T.Color(w),k).getHexString();
 const fit=(g,s,x,y,w,f,c,al)=>{let n=f;g.font=`500 ${n}px ${roman}`;while(g.measureText(s).width>w&&n>14){n--;g.font=`500 ${n}px ${roman}`}txt(g,s,x,y,`500 ${n}px ${roman}`,c,al)};
 /** Átomo por capas: un círculo por capa y un punto por electrón. */
