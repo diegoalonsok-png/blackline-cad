@@ -21,3 +21,5 @@ dialog{width:min(620px,calc(100vw - 28px));max-height:86vh;overflow:auto;border:
 .it .loose{border-left:3px solid var(--on);padding-left:11px;color:var(--muted);font-size:15px}
 #codeBox label{display:block;margin-top:10px}#codeBox label span{display:block;color:var(--muted);font-size:14px}#codeBox textarea,#codeBox input:not([type=file]),#codeBox select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}#codeBox textarea{font:14px/1.5 ui-monospace,Consolas,monospace;resize:vertical}#codeBox .two{display:flex;gap:10px;align-items:end}#codeBox .two label{flex:1}#codeOut{white-space:pre-wrap;min-height:1.6em;max-height:180px;overflow:auto}
 #codeBox .do{margin-top:12px}
+#side nav #install{min-height:0;padding:0;border:0;color:var(--muted);font-size:14px}#mic[aria-pressed=true]{background:var(--on);color:#1c1f22;border-color:var(--on)}
+@media(max-width:520px){#whole,#mic,#codeOpen{white-space:nowrap;padding:5px 9px;font-size:14px}}
