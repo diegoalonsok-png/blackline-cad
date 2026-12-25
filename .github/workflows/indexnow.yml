@@ -1,0 +1,19 @@
+name: Tell the search engines what changed
+# Avisa a los buscadores que usan IndexNow qué páginas cambiaron en esta publicación. Gratis; la clave es pública por diseño.
+on:
+  push:
+    branches: [main]
+    paths: ['**/*.html', 'sitemap*.xml']
+permissions:
+  contents: read
+jobs:
+  tell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Wait for the site to be published
+        run: sleep 150
+      - run: node scripts/indexnow.mjs $(git diff --name-only HEAD~1 HEAD -- '*.html')
