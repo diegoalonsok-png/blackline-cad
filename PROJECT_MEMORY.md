@@ -233,4 +233,4 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `mind/letters.mjs` (generado por `scripts/mind-letters.py`, no editar a mano) trae 26 armados de la palabra Mind: i más gruesa, con y sin punto, puntos cuadrados, de rombo, de techo, rayas de Orgullo, axonométrica, cianotipia acotada, etc. Contornos de tipografías OFL/Apache; ninguna fuente se descarga en la página.
 - La portada central (Search oscuro y claro) conserva «Blackline Mind» escrito tal cual, por pedido del responsable. Cada carátula aplica su dibujo; en el pincel se puede elegir otro («Letras de Mind», `looks.word`).
 - Pruebas: `tests/mind-front.test.mjs`; recorrido en Chrome a 1280 y 390 px.
-- Pedido del responsable: «Blackline» no se quita nunca y Mind va sutil, más chico que el resto del nombre (66 % del cuerpo y con ancho limitado).
+- Pedido del responsable: «Blackline» no se quita nunca y la relación con Mind no cambia: en todas las carátulas Mind conserva la altura, la base y el ancho que tiene escrito en la portada central (`WIDE` en el generador).
