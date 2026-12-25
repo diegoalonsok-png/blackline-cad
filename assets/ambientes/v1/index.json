@@ -1,0 +1,286 @@
+{
+"schema": "blackline-seleccion-v1",
+"units": "m",
+"license": "© Blackline CAD",
+"items": [
+{
+"id": "amb-bano-01",
+"es": "Baño con ducha, bidet y vanitory · 2,62 × 2,10 m",
+"en": "Bathroom with shower, bidet and vanity · 2.62 × 2.10 m",
+"cat": "bathroom",
+"type": "room",
+"w": 2.62,
+"d": 2.1
+},
+{
+"id": "amb-bano-02",
+"es": "Baño alargado con bañera y ducha · 3,82 × 2,10 m",
+"en": "Long bathroom with tub and shower · 3.82 × 2.10 m",
+"cat": "bathroom",
+"type": "room",
+"w": 3.82,
+"d": 2.1
+},
+{
+"id": "amb-bano-03",
+"es": "Baño cuadrado con ducha en esquina · 2,20 × 2,20 m",
+"en": "Square bathroom with corner shower · 2.20 × 2.20 m",
+"cat": "bathroom",
+"type": "room",
+"w": 2.2,
+"d": 2.2
+},
+{
+"id": "amb-bano-04",
+"es": "Baño cuadrado con bañera · 2,20 × 2,20 m",
+"en": "Square bathroom with tub · 2.20 × 2.20 m",
+"cat": "bathroom",
+"type": "room",
+"w": 2.2,
+"d": 2.2
+},
+{
+"id": "amb-bano-05",
+"es": "Baño con ducha pasante · 2,60 × 2,20 m",
+"en": "Bathroom with walk-in shower · 2.60 × 2.20 m",
+"cat": "bathroom",
+"type": "room",
+"w": 2.6,
+"d": 2.2
+},
+{
+"id": "amb-bano-06",
+"es": "Baño con ducha y lavarropas · 2,70 × 2,20 m",
+"en": "Bathroom with shower and washing machine · 2.70 × 2.20 m",
+"cat": "bathroom",
+"type": "room",
+"w": 2.7,
+"d": 2.2
+},
+{
+"id": "amb-bano-07",
+"es": "Baño con bañera exenta · 2,50 × 2,30 m",
+"en": "Bathroom with freestanding tub · 2.50 × 2.30 m",
+"cat": "bathroom",
+"type": "room",
+"w": 2.5,
+"d": 2.3
+},
+{
+"id": "amb-bano-08",
+"es": "Baño con bañera y ducha separadas · 2,80 × 2,30 m",
+"en": "Bathroom with separate tub and shower · 2.80 × 2.30 m",
+"cat": "bathroom",
+"type": "room",
+"w": 2.8,
+"d": 2.3
+},
+{
+"id": "amb-bano-09",
+"es": "Baño lineal con sector húmedo · 3,77 × 2,40 m",
+"en": "Linear bathroom with wet zone · 3.77 × 2.40 m",
+"cat": "bathroom",
+"type": "room",
+"w": 3.77,
+"d": 2.4
+},
+{
+"id": "amb-bano-10",
+"es": "Baño familiar compacto · 2,62 × 2,50 m",
+"en": "Compact family bathroom · 2.62 × 2.50 m",
+"cat": "bathroom",
+"type": "room",
+"w": 2.62,
+"d": 2.5
+},
+{
+"id": "amb-bano-11",
+"es": "Baño con ducha de fondo · 2,80 × 2,50 m",
+"en": "Bathroom with full-width shower · 2.80 × 2.50 m",
+"cat": "bathroom",
+"type": "room",
+"w": 2.8,
+"d": 2.5
+},
+{
+"id": "amb-bano-12",
+"es": "Baño con doble bacha, bidet y ducha · 2,56 × 2,57 m",
+"en": "Bathroom with double sink, bidet and shower · 2.56 × 2.57 m",
+"cat": "bathroom",
+"type": "room",
+"w": 2.555,
+"d": 2.57
+},
+{
+"id": "amb-bano-13",
+"es": "Baño principal simétrico con bañera central · 4,50 × 2,40 m",
+"en": "Symmetric main bathroom with central tub · 4.50 × 2.40 m",
+"cat": "bathroom",
+"type": "room",
+"w": 4.5,
+"d": 2.4
+},
+{
+"id": "amb-bano-14",
+"es": "Baño principal con tocador y doble acceso · 5,00 × 2,40 m",
+"en": "Main bathroom with dressing table and two doors · 5.00 × 2.40 m",
+"cat": "bathroom",
+"type": "room",
+"w": 5.0,
+"d": 2.4
+},
+{
+"id": "amb-bano-15",
+"es": "Baño con vanitory doble y ducha con asiento · 2,59 × 2,66 m",
+"en": "Bathroom with double vanity and seated shower · 2.59 × 2.66 m",
+"cat": "bathroom",
+"type": "room",
+"w": 2.59,
+"d": 2.66
+},
+{
+"id": "amb-bano-16",
+"es": "Baño con bañera girada y dos cabinas · 4,00 × 2,50 m",
+"en": "Bathroom with angled tub and two cabins · 4.00 × 2.50 m",
+"cat": "bathroom",
+"type": "room",
+"w": 4.0,
+"d": 2.5
+},
+{
+"id": "amb-bano-17",
+"es": "Baño con sector de ducha y bañera pasante · 2,70 × 3,99 m",
+"en": "Bathroom with wet room behind the vanity · 2.70 × 3.99 m",
+"cat": "bathroom",
+"type": "room",
+"w": 2.7,
+"d": 3.99
+},
+{
+"id": "amb-bano-18",
+"es": "Baño en suite con vestidor pasante · 4,10 × 4,15 m",
+"en": "Ensuite with walk-through wardrobe · 4.10 × 4.15 m",
+"cat": "bedroom",
+"type": "room",
+"w": 4.1,
+"d": 4.15
+},
+{
+"id": "amb-suite-01",
+"es": "Suite con vestidor y baño al fondo · 4,24 × 8,61 m",
+"en": "Suite with walk-in closet and bathroom behind · 4.24 × 8.61 m",
+"cat": "bedroom",
+"type": "room",
+"w": 4.24,
+"d": 8.61
+},
+{
+"id": "amb-suite-02",
+"es": "Suite principal con vestidor y baño a lo ancho · 8,68 × 5,20 m",
+"en": "Wide main suite with dressing room and bathroom · 8.68 × 5.20 m",
+"cat": "bedroom",
+"type": "room",
+"w": 8.68,
+"d": 5.2
+},
+{
+"id": "amb-suite-03",
+"es": "Habitación de hotel con placard, baño y balcón · 3,85 × 6,80 m",
+"en": "Hotel room with closet, bathroom and balcony · 3.85 × 6.80 m",
+"cat": "bedroom",
+"type": "room",
+"w": 3.85,
+"d": 6.8
+},
+{
+"id": "amb-suite-04",
+"es": "Suite con dos vestidores y baño abierto · 5,20 × 8,20 m",
+"en": "Suite with twin closets and open bathroom · 5.20 × 8.20 m",
+"cat": "bedroom",
+"type": "room",
+"w": 5.2,
+"d": 8.2
+},
+{
+"id": "amb-suite-05",
+"es": "Suite con dos vestidores y baño con sector húmedo · 5,20 × 8,20 m",
+"en": "Suite with twin closets and wet-zone bathroom · 5.20 × 8.20 m",
+"cat": "bedroom",
+"type": "room",
+"w": 5.2,
+"d": 8.2
+},
+{
+"id": "amb-suite-06",
+"es": "Suite con placard lateral y baño integrado · 5,20 × 8,20 m",
+"en": "Suite with side wardrobe and integrated bathroom · 5.20 × 8.20 m",
+"cat": "bedroom",
+"type": "room",
+"w": 5.2,
+"d": 8.2
+},
+{
+"id": "amb-suite-07",
+"es": "Suite con escritorio tras la cama y vestidor · 5,20 × 8,20 m",
+"en": "Suite with desk behind the bed and closet · 5.20 × 8.20 m",
+"cat": "bedroom",
+"type": "room",
+"w": 5.2,
+"d": 8.2
+},
+{
+"id": "amb-suite-08",
+"es": "Suite con vestidor detrás de la cama y tocador · 5,20 × 8,20 m",
+"en": "Suite with closet behind the bed and dressing table · 5.20 × 8.20 m",
+"cat": "bedroom",
+"type": "room",
+"w": 5.2,
+"d": 8.2
+},
+{
+"id": "amb-suite-09",
+"es": "Suite con vestidor en L y baño completo · 5,20 × 8,20 m",
+"en": "Suite with L-shaped closet and full bathroom · 5.20 × 8.20 m",
+"cat": "bedroom",
+"type": "room",
+"w": 5.2,
+"d": 8.2
+},
+{
+"id": "amb-suite-10",
+"es": "Suite con galería de acceso y baño en esquina · 5,20 × 8,20 m",
+"en": "Suite with entry gallery and corner bathroom · 5.20 × 8.20 m",
+"cat": "bedroom",
+"type": "room",
+"w": 5.2,
+"d": 8.2
+},
+{
+"id": "amb-suite-11",
+"es": "Suite con cama al centro y respaldo exento · 5,20 × 8,20 m",
+"en": "Suite with freestanding headboard · 5.20 × 8.20 m",
+"cat": "bedroom",
+"type": "room",
+"w": 5.2,
+"d": 8.2
+},
+{
+"id": "amb-suite-12",
+"es": "Suite principal con baño grande y vestidor · 10,70 × 8,10 m",
+"en": "Master suite with large bathroom and dressing room · 10.70 × 8.10 m",
+"cat": "bedroom",
+"type": "room",
+"w": 10.7,
+"d": 8.1
+},
+{
+"id": "amb-suite-13",
+"es": "Retiro con vestidor, baño y estudio · 7,29 × 8,10 m",
+"en": "Retreat with closet, bathroom and study · 7.29 × 8.10 m",
+"cat": "bedroom",
+"type": "room",
+"w": 7.29,
+"d": 8.1
+}
+]
+}
