@@ -1,0 +1,11 @@
+Blackline Mind en tu equipo / Blackline Mind on your device
+
+Motor de inferencia / inference engine: WebLLM 0.2.89 (web-llm.mjs), Apache License 2.0
+  https://github.com/mlc-ai/web-llm — LICENSE-web-llm.txt
+Bibliotecas de cada modelo / model libraries (*.wasm): mlc-ai/binary-mlc-llm-libs, Apache License 2.0
+  https://github.com/mlc-ai/binary-mlc-llm-libs
+Modelo de lenguaje / language model: Qwen3.5 (0.8B, 2B, 4B, 9B), Alibaba Cloud, Apache License 2.0
+  https://huggingface.co/Qwen — pesos cuantizados por / quantized weights by mlc-ai
+
+El texto completo de la licencia Apache 2.0 está en LICENSE-web-llm.txt.
+The full text of the Apache License 2.0 is in LICENSE-web-llm.txt.

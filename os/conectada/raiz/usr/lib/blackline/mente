@@ -1,0 +1,8 @@
+#!/bin/sh
+# Enciende el modelo de lenguaje del sistema. Sólo escucha en este equipo y con una llave nueva cada vez.
+set -e
+for M in /run/live/medium/live/mente.gguf /usr/lib/blackline-mente/mente.gguf; do [ -f "$M" ] && break; done
+umask 077; head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > /run/blackline-mente/llave
+# Un hilo por núcleo real: los hilos dobles no suman y calientan el equipo.
+N=$(lscpu -p=CORE,SOCKET | grep -v '^#' | sort -u | wc -l); [ "$N" -gt 1 ] || N=$(nproc)
+exec /usr/lib/blackline-mente/llama-server -m "$M" --host 127.0.0.1 --port 8182 --api-key-file /run/blackline-mente/llave -c 4096 -np 1 -t "$N" --jinja --no-webui --no-slots --log-disable

@@ -3,7 +3,7 @@
 import {MODEL,reply,flat,allowed} from "../../lib/search-ai.mjs";
 import {topic,wiki,tidy} from "../../lib/topic.mjs";
 import {boxes,read} from "../../lib/egypt.mjs";
-import {check} from "./overview.js";
+import {check} from "./overview.js";import {calc} from "../../lib/calc.mjs";
 const DAILY=80,EMBED="@cf/baai/bge-m3";
 // Para razonar y sacar cuentas: el que mejor respondió la prueba del 24/12/2026 entre los modelos abiertos disponibles (unas 20 neuronas por respuesta).
 const REASON="@cf/openai/gpt-oss-120b";
@@ -31,13 +31,7 @@ export function fields(t){
  return {kind:of("kind"),subject:of("subject"),query:of("query"),sums:(s.match(/"sums"\s*:\s*\[([\s\S]*?)(?:\]|$)/)?.[1]||"").split(/[,"]+/).map(x=>x.trim()).filter(Boolean)};
 }
 /** Cuenta exacta: + − × ÷ ^ % paréntesis, raíz y pi. La cuenta la hace este código, no el modelo. Devuelve null si no es una cuenta. */
-export function calc(text){
- const s=String(text||"").toLowerCase().replace(/\s+/g,"").replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");if(!s||s.length>200||!/[-+*\/^%]|sqrt/.test(s)||/[^\d.+\-*\/^%()a-z]/.test(s))return null;let i=0;
- const atom=()=>{if(s[i]==="("){i++;const v=sum();if(s[i++]!==")")throw 0;return v}if(s.startsWith("sqrt(",i)){i+=5;const v=sum();if(s[i++]!==")")throw 0;return Math.sqrt(v)}if(s.startsWith("pi",i)){i+=2;return Math.PI}const m=s.slice(i).match(/^\d+(?:\.\d+)?|^\.\d+/);if(!m)throw 0;i+=m[0].length;return +m[0]};
- const post=()=>{let v=atom();while(s[i]==="%"){i++;v/=100}return v},pow=()=>{const v=post();if(s[i]==="^"){i++;return v**unary()}return v},unary=()=>s[i]==="-"?(i++,-unary()):pow();
- const mul=()=>{let v=unary();while(s[i]==="*"||s[i]==="/"){const o=s[i++],b=unary();v=o==="*"?v*b:v/b}return v},sum=()=>{let v=mul();while(s[i]==="+"||s[i]==="-"){const o=s[i++],b=mul();v=o==="+"?v+b:v-b}return v};
- try{const v=sum();return i===s.length&&Number.isFinite(v)?+v.toPrecision(12):null}catch{return null}
-}
+export {calc};
 /** Texto libre del modelo, sin marcas de formato ni enlaces, en párrafos. */
 export const prose=t=>String(t||"").replace(/\*\*|__|`|^#+ /gm,"").split(/\n+/).map(x=>x.replace(/^\s*[-*•]\s+/,"").replace(/https?:\S+/g,"").trim()).filter(x=>x.length>1).slice(0,10).map(x=>[{text:x.slice(0,900),ids:[]}]);
 export async function onRequestPost({request,env}){

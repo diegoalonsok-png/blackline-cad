@@ -3,9 +3,9 @@
 Sólo atiende al propio escritorio: exige la dirección exacta y un encabezado que otra página no puede mandar."""
 import http.server, json, mimetypes, os, re, subprocess, sys, threading, time, urllib.parse, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), 'py')); sys.dont_write_bytecode = True
-import codigo, discos, impresoras, juegos, salud
+import codigo, discos, impresoras, juegos, mente, salud
 from base import permitida, persona, DESCARGAS
-PARTES = (impresoras, discos, salud, codigo, juegos)
+PARTES = (impresoras, discos, salud, codigo, juegos, mente)
 RAIZ = os.environ.get('BLACKLINE_WEB', '/usr/share/blackline'); PUERTO = int(os.environ.get('BLACKLINE_PUERTO', '8181')); SITIO = f'127.0.0.1:{PUERTO}'
 mimetypes.add_type('application/wasm', '.wasm'); mimetypes.add_type('text/javascript', '.mjs'); mimetypes.add_type('text/javascript', '.js'); mimetypes.add_type('application/manifest+json', '.webmanifest')
 MAC = re.compile(r'^([0-9A-F]{2}:){5}[0-9A-F]{2}$')
@@ -152,12 +152,15 @@ class Puerta(http.server.BaseHTTPRequestHandler):
             q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query))
             if c == '/_equipo/archivo': return self.archivo(q)
             f = {'estado': lambda _: estado(), 'wifi': lambda _: wifi(), 'discos': lambda _: donde()}.get(c[9:]) or next((m.VER[c[9:]] for m in PARTES if c[9:] in m.VER), None); return self.manda(200, json.dumps(f(q), ensure_ascii=False).encode()) if f else self.manda(404)
+        if c == '/_mente/estado': return self.manda(200, json.dumps(mente.estado()).encode()) if self.propia() else self.manda(403)
+        if c == '/games/room': return mente.trae(self, self.path)
         if c == '/media/podcasts': # el lector de podcasts del sitio, que el escritorio pide a su propia dirección
             try:
                 with urllib.request.urlopen(urllib.request.Request('https://blackline-cad.org/media/podcasts?' + urllib.parse.urlsplit(self.path).query, headers={'User-Agent': 'BlacklineOS'}), timeout=15) as r: return self.manda(200, r.read(1 << 22))
             except (OSError, ValueError): return self.manda(424, b'{"error":"busqueda"}')
         base = codigo.carpeta(RAIZ); c == '/' and codigo.servido(); p = os.path.realpath(os.path.join(base, c.lstrip('/') + ('index.html' if c.endswith('/') else '')))
-        if '/.git' in p or not p.startswith(base + os.sep) or not os.path.isfile(p): return self.manda(404, b'404', 'text/plain')
+        if not os.path.isfile(p) and re.fullmatch(r'/(mind|games)/[a-z\-]+', c): p += '.html'
+        if '/.git' in p or not p.startswith(base + os.sep) or not os.path.isfile(p): return mente.trae(self, self.path)
         with open(p, 'rb') as f: self.manda(200, f.read(), mimetypes.guess_type(p)[0] or 'application/octet-stream', [('Cache-Control', 'no-cache')])
     def archivo(self, q):
         """Un archivo de Descargas o de un disco, para verlo en el escritorio. Se manda por partes."""
@@ -183,10 +186,16 @@ class Puerta(http.server.BaseHTTPRequestHandler):
         except OSError as e: self.manda(200, json.dumps({'bien': False, 'motivo': 'lugar' if e.errno == 28 else 'solo'}).encode())
     def do_POST(self):
         n = int(self.headers.get('Content-Length') or 0)
+        # La suite que corre dentro del sistema: su búsqueda y sus partidas pasan por acá, y sólo desde esta misma página.
+        if self.path in mente.ESCRIBE and self.headers.get('Host') == SITIO and self.headers.get('Origin') == f'http://{SITIO}' and n <= 3 << 20: return mente.trae(self, self.path, self.rfile.read(n))
+        if self.path == '/_mente/chat' and self.propia() and n <= 1 << 20:
+            try: q = json.loads(self.rfile.read(n)); assert isinstance(q, dict)
+            except (ValueError, AssertionError): return self.manda(400)
+            return mente.charla(self, q)
         if not self.propia() or self.path != '/_equipo/orden' or n > 65536: self.close_connection = True; return self.manda(403)
         d = ''
         try: r, d, e = orden(json.loads(self.rfile.read(n)))
         except (ValueError, TypeError, AttributeError): r, e = 1, 'datos'
         motivo = '' if not r else 'clave' if re.search(r'[Ss]ecrets were required|802-11-wireless-security|property is invalid', e) else 'alcance' if 'No network with SSID' in e else e if e in MOTIVOS else 'falla'
         self.manda(200, json.dumps({'bien': r == 0, 'motivo': motivo, 'dato': d[:400] if r == 0 else ''}, ensure_ascii=False).encode())
-if __name__ == '__main__': [threading.Thread(target=f, daemon=True).start() for f in (hora, discos.nuevos)]; http.server.ThreadingHTTPServer(('127.0.0.1', PUERTO), Puerta).serve_forever()
+if __name__ == '__main__': [threading.Thread(target=f, daemon=True).start() for f in (hora, discos.nuevos, mente.reposo)]; http.server.ThreadingHTTPServer(('127.0.0.1', PUERTO), Puerta).serve_forever()
