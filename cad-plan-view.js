@@ -47,7 +47,7 @@ function opening(w,o){const a=(w.r||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),a
   if(op==='sliding'){if(n>1)slide();else{const right=o.hinge==='right',d=W0*.55*(right?1:-1);box(in0+d,g*(t+.015),in1+d,g*(t+.055));line([in0,g*(t+.035)],[in1,g*(t+.035)],{dash:1})}}
   else if(op==='sectional'){line([in0,-t],[in1,-t]);line([in0,t],[in1,t],{dash:1})}
   else if(op==='fixed'){line([in0,-.012],[in1,-.012]);line([in0,.012],[in1,.012])}
-  else if(op==='folding'){const m=Math.max(2,n+n%2),k=W0/m,h=Math.sqrt(Math.max(.0001,k*k-(k*.55)**2)),p=[[in0,g*t]];for(let i=1;i<=m;i++)p.push([in0+k*.55*i,g*(t+(i%2?h:0))]);out.push({pts:p.map(q=>at(...q))});line([in0,g*t],[in1,g*t],{dash:1})}
+  else if(op==='folding'){const m=(q=>q+q%2)(Math.max(2,Math.min(12,o.leaves||2))),k=W0/m,h=Math.sqrt(Math.max(.0001,k*k-(k*.55)**2)),p=[[in0,g*t]];for(let i=1;i<=m;i++)p.push([in0+k*.55*i,g*(t+(i%2?h:0))]);out.push({pts:p.map(q=>at(...q))});line([in0,g*t],[in1,g*t],{dash:1})}
   else{const k=W0/n;for(let i=0;i<n;i++){let right=o.hinge==='right';if(n>1)right=i%2===0?right:!right;const x=right?in0+k*(i+1):in0+k*i,d=right?-1:1;for(const e of op==='double-acting'?[1,-1]:[g]){box(x,e*t,x+d*.04,e*(t+k));const p=[];for(let q=0;q<=14;q++){const b=Math.PI/2*q/14;p.push(at(x+d*k*Math.sin(b),e*(t+k*Math.cos(b))))}out.push({pts:p})}}}}
  else{line([u0,-t],[u1,-t]);line([u0,t],[u1,t]);box(u0,-f,in0,f);box(in1,-f,u1,f);if(op==='sliding')slide();else{line([in0,-.01],[in1,-.01]);line([in0,.01],[in1,.01]);const k=W0/n;for(let i=1;i<n;i++)box(in0+k*i-.02,-.03,in0+k*i+.02,.03)}}
  return out}
