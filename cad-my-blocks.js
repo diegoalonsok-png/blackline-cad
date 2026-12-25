@@ -186,7 +186,7 @@ CORE.canvas.addEventListener('pointerup',ev=>{
 },true);
 CORE.canvas.addEventListener('pointercancel',resetDrag);
 CORE.canvas.addEventListener('lostpointercapture',resetDrag);
-window.addEventListener('blur',resetDrag);
+window.addEventListener?.('blur',resetDrag);
 
 /* ---------- Comandos y clic derecho ---------- */
 for(const k of ['ADDTOMYBLOCKS','AGREGARBLOQUE','MISBLOQUES+','GUARDARBLOQUE'])EXT.commands[k]=()=>addSelectionToMyBlocks();
