@@ -85,9 +85,10 @@ jobs:
           rustc --edition 2021 --crate-type cdylib --crate-name callosum -O -o /tmp/libcallosum.so ml/mind/callosum/src/lib.rs
           mkdir -p champion/mind; [ -f champion/mind/report.json ] || cp ml/mind/report.json mind/callosum.bin champion/mind/
           pip install -q transformers==4.57.1 numpy || true
+          python ml/mind/read.py champion/topics.json || true
           S=$(( $(date +%s) / 3600 ))
           # Si el modelo semántico no se puede bajar, esta hora se entrena sin él: el programa nunca queda sin red.
-          python ml/mind/train.py --out candidate-mind --seed $S --teacher intfloat/multilingual-e5-small || python ml/mind/train.py --out candidate-mind --seed $S
+          python ml/mind/train.py --out candidate-mind --seed $S --topics champion/topics.json --teacher intfloat/multilingual-e5-small || python ml/mind/train.py --out candidate-mind --seed $S --topics champion/topics.json
           if node -e "const a=require('./candidate-mind/report.json'),b=require('./champion/mind/report.json');process.exit(a.open_test_accuracy>b.open_test_accuracy?0:1)"; then cp candidate-mind/* champion/mind/; echo "Mind: the candidate is better." >> "$GITHUB_STEP_SUMMARY"; else echo "Mind: the previous router stays." >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Remember it for the next hour
         if: github.event_name != 'pull_request'

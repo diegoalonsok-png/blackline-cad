@@ -41,7 +41,11 @@ def meaning(name,texts):
             t=K(['query: '+x for x in texts[i:i+64]],padding=True,truncation=True,max_length=64,return_tensors='pt');h=M(**t).last_hidden_state*t['attention_mask'][...,None];v=h.sum(1)/t['attention_mask'].sum(1,keepdim=True);out.append(nn.functional.normalize(v,dim=1))
     return torch.cat(out)
 def main():
-    a=argparse.ArgumentParser();a.add_argument('--out',type=Path,default=Path('mind'));a.add_argument('--seed',type=int,default=7);a.add_argument('--epochs',type=int,default=25);a.add_argument('--teacher',help='modelo semántico abierto que enseña, por ejemplo intfloat/multilingual-e5-small');o=a.parse_args()
+    a=argparse.ArgumentParser();a.add_argument('--out',type=Path,default=Path('mind'));a.add_argument('--seed',type=int,default=7);a.add_argument('--epochs',type=int,default=25);a.add_argument('--topics',type=Path);a.add_argument('--teacher',help='modelo semántico abierto que enseña, por ejemplo intfloat/multilingual-e5-small');o=a.parse_args()
+    if o.topics and o.topics.exists():
+        # Temas leídos de internet: cada hora la red practica con nombres que no había visto.
+        more_=json.loads(o.topics.read_text());rr=random.Random(o.seed)
+        for T_,l in ((T_ES,'es'),(T_EN,'en')):T_.extend(rr.sample(more_[l],min(400,len(more_[l]))))
     r=random.Random(o.seed);torch.manual_seed(o.seed);torch.set_num_threads(2);rows=[]
     for k,name in enumerate(KINDS):
         F=TRAIN[name];half=len(F)//2
