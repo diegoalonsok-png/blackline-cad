@@ -9,6 +9,8 @@ self.addEventListener('activate',ev=>{ev.waitUntil(caches.keys().then(keys=>Prom
 self.addEventListener('fetch',ev=>{
  const req=ev.request,url=new URL(req.url);
  if(req.method!=='GET'||url.origin!==self.location.origin||req.headers.has('range')||req.headers.has('authorization')||req.cache==='no-store')return;   // API, Stripe, Google: siempre por red
+ // Los juegos se abren también sin conexión: la última copia vista queda guardada (la partida en línea, no).
+ if(/^\/games\/(?!room)/.test(url.pathname)||url.pathname==='/assets/three-cad3d-r160.module.js'&&/\/games\//.test(req.referrer)){const key=url.pathname+url.search.replace(/^\?(?:game|lang)=.*$/,'');ev.respondWith(fetch(req).then(res=>{if(res.ok&&res.type==='basic'){const copy=res.clone();ev.waitUntil(caches.open('blackline-games').then(c=>c.put(key,copy)).catch(()=>{}))}return res}).catch(async e=>{const c=await caches.open('blackline-games'),r=await c.match(key)||await c.match(url.pathname,{ignoreSearch:true});if(r)return r;throw e}));return}
  // User-uploaded assets and account/API endpoints must never use shared app cache,
  // including images or other resources with a normally cacheable extension.
  if(/\/assets\/user-cad\/v1(?:\/|$)/i.test(url.pathname)||/\/(?:api|auth|billing)(?:\/|$)/i.test(url.pathname))return;
