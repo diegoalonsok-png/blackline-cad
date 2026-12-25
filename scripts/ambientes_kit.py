@@ -4,7 +4,7 @@ import math, ezdxf
 from shapely.geometry import box, Polygon
 from shapely.ops import unary_union
 from ezdxf.enums import TextEntityAlignment
-LAYERS={'MUROS':(7,50),'MUROS-RELLENO':(253,0),'PUERTAS':(30,25),'VENTANAS':(140,25),'VIDRIO':(150,18),'SANITARIOS':(4,25),'GRIFERIA':(8,13),'MESADAS':(7,25),'MOBILIARIO':(7,25),'PLACARES':(8,18),'PISO':(9,9),'TEXTOS':(7,18),'COTAS':(82,13)}
+LAYERS={'MUROS':(7,50),'MUROS-RELLENO':(253,0),'PUERTAS':(30,25),'VENTANAS':(140,25),'VIDRIO':(150,18),'SANITARIOS':(4,25),'ARTEFACTOS':(4,25),'GRIFERIA':(8,13),'MESADAS':(7,25),'MOBILIARIO':(7,25),'PLACARES':(8,18),'PISO':(9,9),'TEXTOS':(7,18),'COTAS':(82,13)}
 class Room:
     def __init__(s): s.p=[]; s.w=[]; s.c=[]; s.d=[]; s.T=(0,0,0,1)
     def at(s,x,y,r=0,m=1): s.T=(x,y,r,m); return s
@@ -71,6 +71,42 @@ class Room:
         for i in range(1,4): s.line('GRIFERIA',(cx-.06,cy-.06+.03*i),(cx+.06,cy-.06+.03*i))
         r={'N':180,'S':0,'E':90,'W':-90}[wall]; p={'N':(cx,y1),'S':(cx,y0),'E':(x1,cy),'W':(x0,cy)}[wall]; s.at(*p,r); s.rect('GRIFERIA',-.012,0,.012,.24); s.circ('GRIFERIA',0,.30,.11); s.circ('GRIFERIA',0,.30,.02); s.rect('GRIFERIA',.16,0,.22,.05)
     def towel(s,x,y,r=0,w=.55): s.at(x,y,r); s.rect('GRIFERIA',-w/2,.05,w/2,.075); [s.rect('GRIFERIA',q-.012,0,q+.012,.05) for q in (-w/2+.04,w/2-.04)]
+    # cocina: origen en el medio del respaldo, mirando a +y
+    def sink(s,x,y,r=0,w=.75,d=.42,n=2,drain=False):
+        s.at(x,y,r); y0=.10; s.rect('SANITARIOS',-w/2,y0,w/2,y0+d,.03); q=w-(.32 if drain else 0); x0=-w/2; k=q/n
+        for i in range(n): a=x0+k*i+.03; b=x0+k*(i+1)-.03; s.rect('SANITARIOS',a,y0+.04,b,y0+d-.04,.05); s.circ('GRIFERIA',(a+b)/2,y0+d/2,.025)
+        if drain: [s.line('GRIFERIA',(x0+q+.04+.055*i,y0+.05),(x0+q+.04+.055*i,y0+d-.05)) for i in range(5)]
+        c=x0+q/2; s.circ('GRIFERIA',c,y0-.03,.022); s.rect('GRIFERIA',c-.01,y0-.03,c+.01,y0+.17)
+    def hob(s,x,y,r=0,w=.60,d=.52,n=4):
+        s.at(x,y,r); s.rect('ARTEFACTOS',-w/2,.04,w/2,.04+d,.02); P=[(-w*.25,.17),(w*.25,.17),(-w*.25,.40),(w*.25,.40)] if n==4 else [(-w*.25,.28),(w*.25,.28)]
+        for px,py in P:
+            R=.085 if n==4 else .12; s.circ('ARTEFACTOS',px,py,R); s.circ('GRIFERIA',px,py,R*.45)
+            for u,v in ((1,0),(0,1)): s.line('GRIFERIA',(px-u*R*1.2,py-v*R*1.2),(px+u*R*1.2,py+v*R*1.2))
+        [s.circ('GRIFERIA',-w*.25+w*.167*i,.04+d-.035,.014) for i in range(4)]
+    def fridge(s,x,y,r=0,w=.70,d=.65):
+        s.at(x,y,r); s.rect('ARTEFACTOS',-w/2,.02,w/2,d-.05,.02); s.rect('ARTEFACTOS',-w/2,d-.05,w/2,d,.015); s.line('PISO',(-w/2,.02),(w/2,d-.05)); s.line('PISO',(w/2,.02),(-w/2,d-.05)); s.rect('GRIFERIA',w/2-.09,d,w/2-.06,d+.03)
+    def tall(s,x0,y0,x1,y1): s.at(0,0); s.rect('MESADAS',x0,y0,x1,y1); s.line('PISO',(x0,y0),(x1,y1)); s.line('PISO',(x1,y0),(x0,y1))
+    def upper(s,a,b): s.at(0,0); s.line('PLACARES',a,b,True)
+    def flue(s,x0,y0,x1,y1): s.at(0,0); s.rect('MESADAS',x0,y0,x1,y1); w,d=x1-x0,y1-y0; s.rect('MESADAS',x0+w*.18,y0+d*.18,x1-w*.18,y1-d*.18); s.line('MESADAS',(x0+w*.18,y0+d*.18),(x1-w*.18,y1-d*.18))
+    def stool(s,x,y,r=0): s.at(x,y,r); s.circ('MOBILIARIO',0,0,.19); s.arc('MOBILIARIO',0,0,.225,200,340)
+    def dining(s,x0,y0,x1,y1,n=3,ends=False,sides='NS'):
+        """Mesa con sillas en los lados largos."""
+        h=x1-x0>=y1-y0; L=(x1-x0) if h else (y1-y0)
+        for i in range(n):
+            q=L*(i+.5)/n
+            if h: 
+                if 'N' in sides: s.chair(x0+q,y1+.16,180)
+                if 'S' in sides: s.chair(x0+q,y0-.16,0)
+            else:
+                if 'E' in sides or sides=='NS': s.chair(x1+.16,y0+q,90)
+                if 'W' in sides or sides=='NS': s.chair(x0-.16,y0+q,-90)
+        if ends:
+            if h: s.chair(x0-.16,(y0+y1)/2,-90); s.chair(x1+.16,(y0+y1)/2,90)
+            else: s.chair((x0+x1)/2,y0-.16,0); s.chair((x0+x1)/2,y1+.16,180)
+        s.at(0,0); s.rect('MOBILIARIO',x0,y0,x1,y1,.03)
+    def sofa(s,x,y,r=0,w=2.1,d=.88,n=3):
+        s.at(x,y,r); s.rect('MOBILIARIO',-w/2,0,w/2,d,.08); s.rect('MOBILIARIO',-w/2,0,-w/2+.18,d,.06); s.rect('MOBILIARIO',w/2-.18,0,w/2,d,.06); k=(w-.36)/n
+        for i in range(n): s.rect('MOBILIARIO',-w/2+.18+k*i,.24,-w/2+.18+k*(i+1),d,.05)
     # muebles
     def bed(s,x,y,r=0,w=1.8,l=2.05,head=True):
         s.at(x,y,r)
@@ -125,6 +161,8 @@ class Room:
         X,Y=[],[]
         for g in s.walls(): b=g.bounds; X+=[b[0],b[2]]; Y+=[b[1],b[3]]
         for ax,pos,a,b in s.d: (X if ax=='v' else Y).append(pos)
+        for q in s.p:
+            for v in (q[2] if q[0]=='poly' else [(q[2][0]-q[3],q[2][1]-q[3]),(q[2][0]+q[3],q[2][1]+q[3])] if q[0]=='circ' else []): X.append(v[0]); Y.append(v[1])
         g=th*1.9; x0,x1,y0,y1=min(X)-g,max(X)+g,min(Y)-g,max(Y)+g; W,H=x1-x0,y1-y0; k=640/max(W,H); f=lambda v:('%.1f'%v).rstrip('0').rstrip('.'); P=lambda q:f((q[0]-x0)*k)+' '+f((y1-q[1])*k)
         sw={'MUROS':2.2,'PISO':.5,'GRIFERIA':.7,'PLACARES':.7,'VENTANAS':.9}; o=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" width="%d" height="%d"><rect width="100%%" height="100%%" fill="#fff"/><g stroke="#14181c" fill="none" stroke-linejoin="round" stroke-linecap="round">'%(f(W*k),f(H*k),W*k,H*k)]
         body=[]
