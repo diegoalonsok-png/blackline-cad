@@ -6324,7 +6324,8 @@ function build(){
  '<label>Dirección horizontal (°) <input type="number" min="-360" max="360" step="5" data-light-field="azimuth"></label>'+
  '<label>Inclinación (°) <input type="number" min="-90" max="90" step="5" data-light-field="elevation"></label>'+
  '<label>Semiángulo foco (°) <input type="number" min="3" max="90" step="1" data-light-field="angleDeg"></label>'+
- '<label>Longitud tubo (m) <input type="number" min=".1" max="12" step=".1" data-light-field="length"></label>'+
+ '<label>Longitud tubo / panel (m) <input type="number" min=".1" max="12" step=".1" data-light-field="length"></label>'+
+ '<label>Ancho panel (m) <input type="number" min=".1" max="12" step=".1" data-light-field="width"></label>'+
  '<label><input type="checkbox" data-light-field="shadow"> Sombras (puntual / foco)</label>'+
  '</div><button type="button" class="btn" data-light-copy>Duplicar luz</button> <button type="button" class="btn" data-light-remove>Eliminar luz</button>'+
  '<small>Luces locales sin costo. Globo, panel y tubo: aproximaciones visuales; no son simulación fotométrica IES.</small>'+
@@ -10310,11 +10311,21 @@ function cad3dLightNormalize(v){
  x:bounded(v.x,0,-1000000,1000000),y:bounded(v.y,0,-1000000,1000000),z:bounded(v.z,0,-1000000,1000000),
  power:bounded(v.power,12,0,80),color:/^#[0-9a-f]{6}$/i.test(v.color||'')?v.color:'#fff2dd',
  range:bounded(v.range,10,1,100),angleDeg:bounded(v.angleDeg,Number.isFinite(v.angle)?v.angle*180/Math.PI:30,3,90),
- azimuth:bounded(v.azimuth,0,-360,360),elevation:bounded(v.elevation,-75,-90,90),length:bounded(v.length,1.2,.1,12),shadow:!!v.shadow};
+ azimuth:bounded(v.azimuth,0,-360,360),elevation:bounded(v.elevation,-75,-90,90),length:bounded(v.length,1.2,.1,12),width:bounded(v.width,bounded(v.length,1.2,.1,12),.1,12),shadow:!!v.shadow};
 }
 function cad3dLightDirection(v){
  var az=v.azimuth*Math.PI/180,el=v.elevation*Math.PI/180;
  return [Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)];
+}
+function cad3dPanelSampleOffsets(v){
+ var az=v.azimuth*Math.PI/180,el=v.elevation*Math.PI/180;
+ var u=[-Math.sin(el)*Math.cos(az),-Math.sin(el)*Math.sin(az),Math.cos(el)];
+ var w=[-Math.sin(az),Math.cos(az),0],out=[];
+ for(var j=0;j<4;j++){
+  var a=(j%2-.5)*v.length/2,b=(Math.floor(j/2)-.5)*v.width/2;
+  out.push(u.map((k,i)=>k*a+w[i]*b));
+ }
+ return out;
 }
 function cad3dLightDefault(kind,id,b){
  var names={point:'Luz puntual',spot:'Foco',linear:'Luz lineal',ceiling:'Cenital',globe:'Globo',distant:'Direccional',panel:'Panel cenital'};
@@ -10323,7 +10334,7 @@ function cad3dLightDefault(kind,id,b){
  return cad3dLightNormalize({id:id,type:kind,name:names[kind]+' '+id,enabled:true,x:b.x,y:b.y,
  z:overhead?(b.empty?2.7:b.z+b.height/2-.05):Math.max(2.4,b.z),
  power:kind==='distant'?2:kind==='linear'||kind==='panel'?22:kind==='spot'||kind==='ceiling'?14:12,
- color:'#fff2dd',range:10,angleDeg:kind==='ceiling'?45:30,azimuth:0,elevation:overhead?-90:-75,length:1.2,shadow:false});
+ color:'#fff2dd',range:10,angleDeg:kind==='ceiling'?45:30,azimuth:0,elevation:overhead?-90:-75,length:1.2,width:kind==='panel'?.6:1.2,shadow:false});
 }
 function cad3dLightRestore(saved){
  var seen=new Set();cad3dLights=(Array.isArray(saved)?saved:[]).slice(0,48).map(cad3dLightNormalize).filter(v=>v&&!seen.has(v.id)&&seen.add(v.id));
@@ -10350,10 +10361,10 @@ function cad3dLightsUpdateScene(){
   if(v.type==='distant'){
    var sun=new T.DirectionalLight(color,power),dir=cad3dLightDirection(v);sun.position.copy(at);sun.target.position.copy(at).add(new T.Vector3(...dir));sun.castShadow=!!v.shadow;sun.userData.lightId=v.id;scene.add(sun,sun.target);cad3dLightObjects.push(sun);
   }else if(v.type==='spot'||v.type==='ceiling'||v.type==='panel'){
-   var samples=v.type==='panel'?4:1;
+   var offsets=v.type==='panel'?cad3dPanelSampleOffsets(v):[[0,0,0]],samples=offsets.length;
    for(var j=0;j<samples;j++){
    var spot=new T.SpotLight(color,power/samples);
-   spot.position.copy(at);if(samples===4){spot.position.x+=(j%2-.5)*v.length/2;spot.position.y+=(Math.floor(j/2)-.5)*v.length/2;}
+   spot.position.copy(at).add(new T.Vector3(...offsets[j]));
    spot.angle=v.angleDeg*Math.PI/180;
    spot.penumbra=.28;spot.decay=2;spot.distance=Math.max(1,Number(v.range)||12);
    var dir=cad3dLightDirection(v);
@@ -10451,7 +10462,7 @@ function cad3dLightPaletteRender(){
  var light=cad3dLights.find(function(v){return String(v.id)===old;})||cad3dLights[0];
  if(light)select.value=String(light.id);
  panel.querySelectorAll('[data-light-field]').forEach(function(el){
-  el.disabled=!light;
+  el.disabled=!light||(el.dataset.lightField==='width'&&light.type!=='panel');
   if(light)el.type==='checkbox'?el.checked=!!light[el.dataset.lightField]:el.value=String(light[el.dataset.lightField]??'');
  });
  panel.querySelector('[data-light-edit]').hidden=!light;
@@ -11787,7 +11798,15 @@ function cad3dSolidTriangles(r){
  else if(['cylinder','cone'].includes(r.type)){g=new T.CylinderGeometry(r.type==='cone'?0:r.radius,r.radius,r.h,32);g.rotateX(Math.PI/2);g.translate(0,0,r.h/2);}
  else if(r.type==='profile2d'&&r.profileClosed&&r.extrudedHeight>0&&cad3dProfileSimple(r.profilePoints)){
   var p=r.profilePoints,shape=new T.Shape();shape.moveTo(p[0][0],p[0][1]);p.slice(1).forEach(v=>shape.lineTo(v[0],v[1]));shape.closePath();g=new T.ExtrudeGeometry(shape,{depth:r.extrudedHeight,steps:1,bevelEnabled:false});
- }else if(r.type==='boolean'&&Array.isArray(r.triangles)&&r.triangles.length){g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(r.triangles,3));}
+ }else if(r.type==='boolean'&&Array.isArray(r.triangles)&&r.triangles.length){
+  // Keep stored solid coordinates at double precision for modeling, not display precision.
+  var raw=r.triangles,origin=[r.x??0,r.y??0,r.z??0],angle=(r.rot??0)*Math.PI/180;
+  if(raw.length%9||raw.length>120000||!raw.every(Number.isFinite)||!origin.every(Number.isFinite)||!Number.isFinite(angle))throw Error('Malla inválida');
+  var co=Math.cos(angle),si=Math.sin(angle),precise=[];
+  for(var j=0;j<raw.length;j+=3){var px=raw[j],py=raw[j+1];precise.push(origin[0]+px*co-py*si,origin[1]+px*si+py*co,origin[2]+raw[j+2]);}
+  if(!precise.every(Number.isFinite))throw Error('Coordenadas de sólido fuera de rango');
+  return precise;
+ }
  else throw Error('Sólidos compatibles: BOX, SPHERE, CYLINDER, CONE, perfil extrudado y malla resultante. Muros y losas conservan sus propias herramientas.');
  try{
   var m=new T.Matrix4().makeRotationZ((r.rot||0)*Math.PI/180);m.setPosition(r.x||0,r.y||0,r.z||0);
@@ -11803,10 +11822,14 @@ function cad3dSolidBounds(t){
  return {min,max};
 }
 function cad3dMakeSolid(t,source,name){
+ if(!Array.isArray(t)||!t.length||t.length%9||t.length>120000||!t.every(Number.isFinite))throw Error('El resultado no contiene geometría válida');
  var v=Math.abs(cad3dSolidKernel().volume(t));
- if(!t.length||t.length%9||t.length>120000||!t.every(Number.isFinite)||v<1e-9)throw Error('El resultado no contiene volumen válido');
- var b=cad3dSolidBounds(t),x=(b.min[0]+b.max[0])/2,y=(b.min[1]+b.max[1])/2,z=b.min[2];
- return {type:'boolean',name,layerId:source.layerId||'0',x,y,z,rot:0,w:Math.max(.01,b.max[0]-b.min[0]),d:Math.max(.01,b.max[1]-b.min[1]),h:Math.max(.01,b.max[2]-z),triangles:t.map((v,i)=>v-[x,y,z][i%3])};
+ if(!Number.isFinite(v)||v<1e-9)throw Error('El resultado no contiene volumen válido');
+ var b=cad3dSolidBounds(t),span=b.max.map((v,i)=>v-b.min[i]),x=b.min[0]+span[0]/2,y=b.min[1]+span[1]/2,z=b.min[2];
+ if(!span.every(v=>Number.isFinite(v)&&v>0)||![x,y,z].every(Number.isFinite))throw Error('Dimensiones del sólido fuera de rango');
+ var triangles=t.map((v,i)=>v-[x,y,z][i%3]);
+ if(!triangles.every(Number.isFinite))throw Error('Coordenadas del sólido fuera de rango');
+ return {type:'boolean',name,layerId:source.layerId||'0',x,y,z,rot:0,w:Math.max(.01,span[0]),d:Math.max(.01,span[1]),h:Math.max(.01,span[2]),triangles};
 }
 function cad3dCommitSolids(remove,results,message){
  cad3dHistoryStart();records=records.filter(r=>!remove.includes(r.id));
@@ -11857,7 +11880,9 @@ function cad3dSweepSelection(){
 }
 function cad3dMeshBoolean(kind,a,b,remove){
  try{
-  var k=cad3dSolidKernel(),A=cad3dSolidTriangles(a),B=cad3dSolidTriangles(b),t=k.boolean(A,B,kind);
+  var k=cad3dSolidKernel(),A=cad3dSolidTriangles(a),B=cad3dSolidTriangles(b);
+  if(k.audit(A).hardDefect||k.audit(B).hardDefect)throw Error('Malla de entrada con caras duplicadas, degeneradas o aristas incompatibles; objetos conservados');
+  var t=k.boolean(A,B,kind);
   var av=Math.abs(k.volume(A)),bv=Math.abs(k.volume(B)),v=Math.abs(k.volume(t)),tol=Math.max(1e-8,av*1e-5,bv*1e-5);
   if(kind==='subtract'&&(v>=av-tol||v<=tol))throw Error('La sustracción no deja un volumen nuevo válido; no se modificaron los objetos');
   if(kind==='intersect'&&v>Math.min(av,bv)+tol||kind==='union'&&(v<Math.max(av,bv)-tol||v>av+bv+tol))throw Error('Validación de volumen fallida; objetos conservados');
@@ -12731,18 +12756,24 @@ function checkVisibleShadows(){
  }
 }
 function verify3DSolids(){
- var supported=new Set(['box','sphere','cylinder','cone','wall','slab','boolean','stair','railing']);
- var invalid=records.filter(function(r){
-  if(!supported.has(r.type))return true;
-  var dims=r.type==='sphere'?[r.radius]:r.type==='cylinder'||r.type==='cone'?[r.radius,r.h]:r.type==='boolean'?[]:[r.w,r.d,r.h];
-  return dims.some(function(v){return !Number.isFinite(v)||v<=0;});
- });
- var meshCount=0,geometryValid=true;
- if(T&&modelRoot)modelRoot.traverse(function(o){if(o.isMesh){meshCount++;var p=o.geometry?.getAttribute('position');if(!p||p.count<3)geometryValid=false;}});
- var ok=!invalid.length&&geometryValid&&(records.length===0||!T||!modelRoot||meshCount>0);
- var message=records.length===0?'No 3D objects yet. Create a Box, Wall or Sphere.':
- (ok?'3D geometry OK: '+records.length+' object(s)'+(T&&modelRoot?' · '+meshCount+' mesh(es)':' · compatibility preview mode'):
- '3D geometry warning: '+invalid.length+' invalid record(s), '+meshCount+' mesh(es).');
+ var compatible=new Set(['box','sphere','cylinder','cone','boolean','profile2d']);
+ var targets=selected.length?records.filter(r=>selected.includes(r.id)):records;
+ var checked=0,skipped=0,defective=0,boundary=0,reversed=0,failed=0,budget=360000;
+ var kernel=window.CAD3DSolidOps;
+ for(var r of targets){
+  if(!T||!kernel?.audit||!compatible.has(r.type)||(r.type==='profile2d'&&!(r.extrudedHeight>0))){skipped++;continue;}
+  if(budget<=0){skipped++;continue;}
+  try{
+   var t=cad3dSolidTriangles(r);if(t.length>budget){skipped++;continue;}budget-=t.length;
+   var a=kernel.audit(t);checked++;
+   if(a.hardDefect||Math.abs(a.signedVolume)<=a.tolerance**3)defective++;
+   if(a.boundaryEdges)boundary++;
+   if(a.signedVolume<0)reversed++;
+  }catch(e){failed++;}
+ }
+ var ok=checked>0&&!defective&&!boundary&&!reversed&&!failed&&!skipped;
+ var message=targets.length===0?'Sin objetos 3D / No 3D objects':
+  'Solid audit · '+checked+' comprobados / checked · '+defective+' defectos / defects · '+boundary+' bordes abiertos o T-junctions · '+reversed+' orientación global inversa · '+failed+' errores · '+skipped+' no evaluados / unchecked. '+(ok?'Incidencia de aristas OK; no certifica autointersecciones.':'Revisar antes de operar; no se cambió la geometría.');
  root.querySelector('.solidCheck').textContent=message;text(message);return ok;
 }
 function updateDynamicReadout(e){
@@ -13049,23 +13080,31 @@ function cad3dInterferenceShape(r,wallJoin=null){
  }
  // Only walls whose actual miter/trim resolver confirms unchanged ends.
  const solidWall=r.type==='wall'&&wallJoin&&wallJoin.start===null&&wallJoin.end===null;
- if(!(r.type==='box'||solidWall||r.type==='slab'&&!r.pitch&&!r.openings?.length&&!r.slabPolyHoles?.length)||!positive(r.w,r.d,r.h))return null;
+ const flatSlab=r.type==='slab'&&!r.pitch&&!r.slabPolyHoles?.length;
+ if(!(r.type==='box'||solidWall||flatSlab)||!positive(r.w,r.d,r.h))return null;
  const a=rot*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),u=[c,sn],v=[-sn,c],hx=r.w/2,hy=r.d/2;
  const dx=Math.abs(c)*hx+Math.abs(sn)*hy,dy=Math.abs(sn)*hx+Math.abs(c)*hy;
  const outer={id:r.id,kind:'box',x,y,z:z+r.h/2,u,v,hx,hy,hz:r.h/2,minX:x-dx,maxX:x+dx,minY:y-dy,maxY:y+dy,minZ:z,maxZ:z+r.h};
- if(!solidWall||!r.openings?.length)return outer;
- // Match architectureParts' masonry partition; exclude frames and moving leaves.
+ if(!(solidWall||flatSlab)||!r.openings?.length)return outer;
+ // Match architectureParts' solid partition; exclude frames and moving leaves.
  // Invalid or unusually complex hosts stay explicitly unsupported.
  if(!Array.isArray(r.openings)||r.openings.length>12)return null;
  const cuts=[];for(const o of r.openings){
-  if(!o||![o.offset,o.w,o.h,o.sill].every(Number.isFinite)||o.w<=.01||o.h<=.01||o.sill<0||o.sill+o.h>r.h||Math.abs(o.offset)+o.w/2>hx)return null;
-  cuts.push({l:o.offset-o.w/2,r:o.offset+o.w/2,b:o.sill,t:o.sill+o.h});
+  if(!o||![o.offset,o.w].every(Number.isFinite)||o.w<=.01||Math.abs(o.offset)+o.w/2>hx)return null;
+  if(solidWall){
+   if(![o.h,o.sill].every(Number.isFinite)||o.h<=.01||o.sill<0||o.sill+o.h>r.h)return null;
+   cuts.push({l:o.offset-o.w/2,r:o.offset+o.w/2,b:o.sill,t:o.sill+o.h});
+  }else{
+   if(![o.d,o.offsetY].every(Number.isFinite)||o.d<=.01||Math.abs(o.offsetY)+o.d/2>hy)return null;
+   cuts.push({l:o.offset-o.w/2,r:o.offset+o.w/2,b:o.offsetY-o.d/2,t:o.offsetY+o.d/2});
+  }
  }
- const xs=[...new Set([-hx,hx,...cuts.flatMap(o=>[o.l,o.r])])].sort((a,b)=>a-b),zs=[...new Set([0,r.h,...cuts.flatMap(o=>[o.b,o.t])])].sort((a,b)=>a-b),parts=[];
+ const xs=[...new Set([-hx,hx,...cuts.flatMap(o=>[o.l,o.r])])].sort((a,b)=>a-b),zs=[...new Set([solidWall?0:-hy,solidWall?r.h:hy,...cuts.flatMap(o=>[o.b,o.t])])].sort((a,b)=>a-b),parts=[];
  for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){
   const cx=(xs[i]+xs[i-1])/2,cz=(zs[j]+zs[j-1])/2;
   if(cuts.some(o=>cx>o.l&&cx<o.r&&cz>o.b&&cz<o.t))continue;
-  const part=cad3dInterferenceShape({type:'box',id:r.id,x:x+c*cx,y:y+sn*cx,z:z+zs[j-1],rot,w:xs[i]-xs[i-1],d:r.d,h:zs[j]-zs[j-1]});
+  const part=cad3dInterferenceShape(solidWall?{type:'box',id:r.id,x:x+c*cx,y:y+sn*cx,z:z+zs[j-1],rot,w:xs[i]-xs[i-1],d:r.d,h:zs[j]-zs[j-1]}:
+   {type:'box',id:r.id,x:x+c*cx-sn*cz,y:y+sn*cx+c*cz,z,rot,w:xs[i]-xs[i-1],d:zs[j]-zs[j-1],h:r.h});
   if(!part)return null;parts.push(part);
  }
  return {...outer,kind:'compound',parts};
@@ -13122,13 +13161,13 @@ function cad3dInterferenceReport(){
  if(root.querySelector('[data-interfere-report]'))return;
  const d=document.createElement('dialog');d.setAttribute('data-interfere-report','');
  d.style.cssText='width:min(590px,92vw);max-height:80vh;overflow:auto;background:#1d2933;color:#eaf5fc;border:1px solid #536879;border-radius:6px;padding:14px';
- d.innerHTML='<div style="display:flex;align-items:center;gap:8px"><strong style="flex:1">INTERFERE · Interferencias 3D</strong><button type="button" class="btn" data-close>×</button></div><p>Comprueba prismas, esferas, cilindros verticales, losas horizontales sin huecos y cuerpos de muros sin ajustes de encuentros, con hasta 12 vanos rectangulares válidos, según sus geometrías analíticas nominales (sin carpinterías). El contacto sin penetración no se considera interferencia.</p><label>Alcance <select data-scope><option value="all">Modelo visible</option><option value="selection">Entre objetos seleccionados</option><option value="against">Selección contra modelo visible</option></select></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="btn" data-scan>Analizar</button><button type="button" class="btn" data-select disabled>Seleccionar interferencias listadas</button><button type="button" class="btn" data-export disabled>TXT</button></div><pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>';
+ d.innerHTML='<div style="display:flex;align-items:center;gap:8px"><strong style="flex:1">INTERFERE · Interferencias 3D</strong><button type="button" class="btn" data-close>×</button></div><p>Comprueba prismas, esferas, cilindros verticales, losas horizontales y cuerpos de muros sin ajustes de encuentros, con hasta 12 vanos rectangulares válidos, según sus geometrías analíticas nominales (sin carpinterías). El contacto sin penetración no se considera interferencia.</p><label>Alcance <select data-scope><option value="all">Modelo visible</option><option value="selection">Entre objetos seleccionados</option><option value="against">Selección contra modelo visible</option></select></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="btn" data-scan>Analizar</button><button type="button" class="btn" data-select disabled>Seleccionar interferencias listadas</button><button type="button" class="btn" data-export disabled>TXT</button></div><pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>';
  let result=null,report='';
  const output=d.querySelector('pre'),select=d.querySelector('[data-select]'),exp=d.querySelector('[data-export]'),scope=d.querySelector('[data-scope]');
  d.querySelector('[data-scan]').onclick=()=>{
   if(scope.value!=='all'&&!selected.length){output.textContent='Seleccioná objetos antes de usar este alcance.';return}
   result=cad3dInterferenceScan(records.filter(visibleRecord),selected,scope.value,200000,wallJoinOffsets);
-  report=['Interferencias confirmadas: '+result.found,'Objetos compatibles: '+result.supported,'Pares examinados en barrido X: '+result.tested,'Objetos visibles no evaluados: '+result.unsupported.length,result.truncated?'ANÁLISIS PARCIAL: alcanzado el presupuesto de comparaciones.':'Barrido de objetos compatibles completado.',result.found>result.pairs.length?'Detalle limitado a '+result.pairs.length+' pares.':'','PARES:',...result.pairs.map(p=>'#'+p[0]+' ↔ #'+p[1]),'','NO EVALUADOS:',...result.unsupported.slice(0,150).map(x=>'#'+x.id+' · '+x.type),result.unsupported.length>150?'Listado de no evaluados limitado a 150.':'','No se verificaron carpinterías, muros con vanos inválidos o complejos o ajustes de encuentros, escaleras, conos, mallas o sólidos booleanos. Las penetraciones pueden ser uniones constructivas intencionales. La ausencia de resultados no certifica un modelo libre de interferencias.'].filter(Boolean).join('\n');
+  report=['Interferencias confirmadas: '+result.found,'Objetos compatibles: '+result.supported,'Pares examinados en barrido X: '+result.tested,'Objetos visibles no evaluados: '+result.unsupported.length,result.truncated?'ANÁLISIS PARCIAL: alcanzado el presupuesto de comparaciones.':'Barrido de objetos compatibles completado.',result.found>result.pairs.length?'Detalle limitado a '+result.pairs.length+' pares.':'','PARES:',...result.pairs.map(p=>'#'+p[0]+' ↔ #'+p[1]),'','NO EVALUADOS:',...result.unsupported.slice(0,150).map(x=>'#'+x.id+' · '+x.type),result.unsupported.length>150?'Listado de no evaluados limitado a 150.':'','No se verificaron carpinterías, muros con ajustes de encuentros, losas inclinadas o con cortes poligonales, vanos inválidos o complejos, escaleras, conos, mallas o sólidos booleanos. Las penetraciones pueden ser uniones constructivas intencionales. La ausencia de resultados no certifica un modelo libre de interferencias.'].filter(Boolean).join('\n');
   output.textContent=report;select.disabled=!result.pairs.length;exp.disabled=false;
  };
  scope.onchange=()=>{result=null;report='';output.textContent='';select.disabled=true;exp.disabled=true};

@@ -2383,20 +2383,28 @@ function cadAssociateDim(d){
  return false;
 }
 function cadSyncAssocDims(){
- let byId=null;
+ // Index only targets referenced by associative dimensions; a large imported
+ // drawing may contain hundreds of thousands of unrelated primitives.
+ const dims=[],byId=new Map();
  for(const d of state.entities){
   if(d.type!=='dimension'||!d.assoc)continue;
+  dims.push(d);
+  if(d.assoc.owner!==d.id)continue;
+  if(d.assoc.a)byId.set(d.assoc.a.id,undefined);
+  if(d.assoc.b)byId.set(d.assoc.b.id,undefined);
+ }
+ if(byId.size)for(const e of state.entities)if(byId.has(e.id))byId.set(e.id,e);
+ for(const d of dims){
   // Copia de una cota (COPY, MATRIZ, pegar): se reasocia con lo que tenga debajo.
   if(d.assoc.owner!==d.id){cadAssociateDim(d);continue}
-  byId=byId||new Map(state.entities.map(e=>[e.id,e]));
   const at=k=>{const r=d.assoc[k];if(!r)return null;const v=cadAssocVertices(byId.get(r.id))[r.i];if(!v||!Number.isFinite(v.x)||!Number.isFinite(v.y)){delete d.assoc[k];return null}return v};
   const na=at('a'),nb=at('b');
   if(!d.assoc.a&&!d.assoc.b){delete d.assoc;continue}
-  const da=na?P(na.x-d.a.x,na.y-d.a.y):P(0,0),db=nb?P(nb.x-d.b.x,nb.y-d.b.y):P(0,0);
-  if(!da.x&&!da.y&&!db.x&&!db.y)continue;
-  const rigid=!!(na&&nb)&&Math.abs(da.x-db.x)<1e-9&&Math.abs(da.y-db.y)<1e-9;
+  const dax=na?na.x-d.a.x:0,day=na?na.y-d.a.y:0,dbx=nb?nb.x-d.b.x:0,dby=nb?nb.y-d.b.y:0;
+  if(!dax&&!day&&!dbx&&!dby)continue;
+  const rigid=!!(na&&nb)&&Math.abs(dax-dbx)<1e-9&&Math.abs(day-dby)<1e-9;
   if(na)d.a=P(na.x,na.y);if(nb)d.b=P(nb.x,nb.y);
-  if(rigid&&d.p)d.p=P(d.p.x+da.x,d.p.y+da.y);
+  if(rigid&&d.p)d.p=P(d.p.x+dax,d.p.y+day);
  }
 }
 function cadDimAssocCommand(mode){
@@ -2730,7 +2738,7 @@ function cadDrawFrame(){drawPending=false;if(cadFastInteractiveFrame())return;co
   ctx.fillStyle='#ffe15a';ctx.fillRect(a.x-3,a.y-3,6,6);ctx.restore();
  }
  drawOtrackGuides();drawWallDragMeasurement();cadDrawOpeningWallClearances();cadDrawOpeningDisplacement();drawCadLiveMeasure();drawCrosshair();drawSnapMarker();cadPerfVisible=painted;cadPerfFrames.push(performance.now()-perfStart);if(cadPerfFrames.length>120)cadPerfFrames.shift();}
-function drawGrid(w,h){const s=state.view.scale*state.grid;if(!Number.isFinite(s)||s<3)return;const step=s<13?Math.ceil(14/s):1,spacing=s*step;if(spacing>1800)return;const ox=((state.view.ox%spacing)+spacing)%spacing,oy=((state.view.oy%spacing)+spacing)%spacing;ctx.beginPath();for(let x=ox;x<w;x+=spacing){ctx.moveTo(x,0);ctx.lineTo(x,h)}for(let y=oy;y<h;y+=spacing){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.lineWidth=.6;ctx.strokeStyle=displayColors.grid;ctx.stroke();if(spacing>24&&spacing<180){ctx.fillStyle=displayColors.grid;for(let x=ox;x<w;x+=spacing)for(let y=oy;y<h;y+=spacing)ctx.fillRect(x-1,y-1,2,2)}}
+function drawGrid(w,h){const s=state.view.scale*state.grid;if(!Number.isFinite(s)||s<3)return;const step=s<13?Math.ceil(14/s):1,spacing=s*step;if(spacing>1800)return;const ox=((state.view.ox%spacing)+spacing)%spacing,oy=((state.view.oy%spacing)+spacing)%spacing;ctx.beginPath();for(let x=ox;x<w;x+=spacing){ctx.moveTo(x,0);ctx.lineTo(x,h)}for(let y=oy;y<h;y+=spacing){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.lineWidth=.6;ctx.strokeStyle=displayColors.grid;ctx.stroke();if(spacing>24&&spacing<180){ctx.fillStyle=displayColors.grid;ctx.beginPath();for(let x=ox;x<w;x+=spacing)for(let y=oy;y<h;y+=spacing)ctx.rect(x-1,y-1,2,2);ctx.fill()}}
 function drawAxes(w,h){ctx.strokeStyle=displayColors.axes;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(state.view.ox,0);ctx.lineTo(state.view.ox,h);ctx.stroke();ctx.strokeStyle=displayColors.axes;ctx.beginPath();ctx.moveTo(0,state.view.oy);ctx.lineTo(w,state.view.oy);ctx.stroke()}
 function hasActiveCadCommand(){return (state.tool!=='select'&&state.tool!=='pan')||state.stage.length>0||!!state.modifyCandidate}
 function drawCrosshair(){
@@ -14920,7 +14928,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="cad-comandos-extra.js?v=20261215-spell-review-v1"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
 <script src="cad-tablas.js?v=20261218-estructura"></script><script src="cad-ficha.js?v=20261225-vanos"></script><script src="cad-axo.js?v=20261224-kit"></script><script src="cad-transferir.js?v=2"></script><script src="cad-estilos.js?v=1"></script><script src="cad-entrada.js?v=20261224-1" defer></script><script src="cad-capas.js?v=3"></script>
-<script src="cad-bim.js?v=20261218-pro-bim"></script>
+<script src="cad-bim.js?v=20261225-precision"></script>
 <script src="cad-aberturas.js?v=20261212-studio-openings"></script>
 <script src="assets/cad-calco-ia.js?v=20261127-calcoia1"></script>
 <script src="cad-touch.js?v=20261203-gestures-v2"></script><script src="cad-quickbar.js?v=20261223-ficha"></script><script src="cad-cmd-resize.js?v=20261120-1850"></script><script src="cad-buy-guide.js?v=20261218-pro-bim"></script>
@@ -14931,7 +14939,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <!-- CAD3D (≈1 MB) se descarga después de que el 2D queda listo, o al tocar el botón 3D: el dibujo 2D abre sin esperarlo. Orden de ejecución conservado. -->
 <script>
 (function(){
- var urls=['cad3d-solid-ops.js?v=20261127-loft1','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad-overhead.js?v=1','cad-plan-view.js?v=3','cad3d-lab.js?v=20261225-barra','cad3d-vistas.js?v=20261225-capataz','cad3d-lamina.js?v=20261225-capataz','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-7'];
+ var urls=['cad3d-solid-ops.js?v=20261225-topologia','cad3d-mesh-tools.js?v=20261222-ordenes3d2','cad3d-entourage.js?v=20261210-nobrand1','cad3d-croquis-studio.js?v=20261210-nobrand1','cad-overhead.js?v=1','cad-plan-view.js?v=3','cad3d-lab.js?v=20261225-topologia','cad3d-vistas.js?v=20261225-capataz','cad3d-lamina.js?v=20261225-capataz','cad3d-terreno.js?v=20261223-2','cad3d-casas.js?v=20261223-sombras','cad-planta3d.js?v=20261224-7'];
  var started=false;
  function load(){
   if(started||window.BlacklineCAD3D)return;started=true;var i=0;

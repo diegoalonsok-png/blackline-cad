@@ -6,6 +6,44 @@ const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),c
 // Closed-mesh volume: shift to a nearby vertex before the tetrahedron sum.
 // Compensated summation reduces cancellation on shells and complex solids.
 function volume(t){if(!t.length)return 0;const o=t.slice(0,3);let v=0,c=0;for(let i=0;i<t.length;i+=9){const a=sub(t.slice(i,i+3),o),b=sub(t.slice(i+3,i+6),o),d=sub(t.slice(i+6,i+9),o),term=dot(a,cross(b,d))/6-c,next=v+term;c=(next-v)-term;v=next;}return v}
+
+// Non-destructive mesh inspection in metres. Weld only for analysis, never
+// modify the model. Edge incidence alone cannot certify self-intersection
+// freedom or T-junctions, so "closed" is a necessary condition, not proof.
+function audit(t,tolerance=EPS){
+ if(!Array.isArray(t)||!t.length||t.length%9||t.length>MAX||!t.every(Number.isFinite))throw Error('Malla inválida o demasiado grande');
+ if(!Number.isFinite(tolerance)||tolerance<1e-9||tolerance>1e-3)throw Error('Tolerancia inválida');
+ const origin=t.slice(0,3),cells=new Map(),vertices=[],edges=new Map(),faces=new Set();
+ let degenerate=0,duplicate=0,area=0;
+ function weld(p){
+  const q=p.map((x,i)=>x-origin[i]),c=q.map(x=>Math.floor(x/tolerance));
+  if(!c.every(Number.isSafeInteger))throw Error('Extensión de malla fuera de tolerancia');
+  let best=-1;
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+   const list=cells.get([c[0]+x,c[1]+y,c[2]+z].join(','));
+   if(list)for(const id of list){const v=vertices[id];if(Math.hypot(q[0]-v[0],q[1]-v[1],q[2]-v[2])<=tolerance&&(best<0||id<best))best=id;}
+  }
+  if(best>=0)return best;
+  const id=vertices.length,key=c.join(',');vertices.push(q);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(id);return id;
+ }
+ for(let i=0;i<t.length;i+=9){
+  const p=[0,3,6].map(j=>t.slice(i+j,i+j+3)),ids=p.map(weld);
+  const a=sub(p[1],p[0]),b=sub(p[2],p[0]),len=Math.hypot(...cross(a,b));
+  if(new Set(ids).size<3||len<=tolerance*tolerance){degenerate++;continue;}
+  area+=len/2;
+  const key=ids.slice().sort((a,b)=>a-b).join(',');if(faces.has(key))duplicate++;faces.add(key);
+  for(let j=0;j<3;j++){
+   const a=ids[j],b=ids[(j+1)%3],key=Math.min(a,b)+','+Math.max(a,b);
+   const edge=edges.get(key)||{count:0,balance:0};edge.count++;edge.balance+=a<b?1:-1;edges.set(key,edge);
+  }
+ }
+ let boundaryEdges=0,nonManifoldEdges=0,orientationEdges=0;
+ for(const e of edges.values()){if(e.count===1)boundaryEdges++;else if(e.count>2)nonManifoldEdges++;else if(e.balance!==0)orientationEdges++;}
+ const signedVolume=volume(t);
+ const hardDefect=!!(degenerate||duplicate||nonManifoldEdges||orientationEdges||!Number.isFinite(signedVolume)||!Number.isFinite(area));
+ return {triangles:t.length/9,vertices:vertices.length,degenerate,duplicate,boundaryEdges,nonManifoldEdges,orientationEdges,signedVolume,area,tolerance,hardDefect,closed:!hardDefect&&!boundaryEdges&&Math.abs(signedVolume)>tolerance**3};
+}
+
 function poly(v){let n;for(let i=2;i<v.length;i++){const c=cross(sub(v[i-1],v[0]),sub(v[i],v[0])),l=Math.hypot(...c);if(l>EPS*EPS){n=c.map(x=>x/l);break}}return n?{v,n,w:dot(n,v[0])}:null}
 function flip(p){return {v:p.v.slice().reverse(),n:p.n.map(x=>-x),w:-p.w}}
 function boolean(a,b,op){
@@ -26,7 +64,7 @@ function boolean(a,b,op){
   clipTo(n){this.p=n.clip(this.p);if(this.f)this.f.clipTo(n);if(this.b)this.b.clipTo(n)}
   all(){return this.p.concat(this.f?this.f.all():[],this.b?this.b.all():[])}
  }
- function input(t){if(!Array.isArray(t)||!t.length||t.length%9||t.length>MAX||!t.every(Number.isFinite))throw Error('Malla inválida o demasiado grande');const out=[],reverse=volume(t)<0;for(let i=0;i<t.length;i+=9){let p=poly([t.slice(i,i+3),t.slice(i+3,i+6),t.slice(i+6,i+9)]);if(p)out.push(reverse?flip(p):p)}if(Math.abs(volume(t))<EPS*EPS)throw Error('El objeto no encierra volumen');return out}
+ function input(t){if(!Array.isArray(t)||!t.length||t.length%9||t.length>MAX||!t.every(Number.isFinite))throw Error('Malla inválida o demasiado grande');const signedVolume=volume(t);if(!Number.isFinite(signedVolume)||Math.abs(signedVolume)<EPS*EPS)throw Error('El objeto no encierra volumen válido');const out=[],reverse=signedVolume<0;for(let i=0;i<t.length;i+=9){let p=poly([t.slice(i,i+3),t.slice(i+3,i+6),t.slice(i+6,i+9)]);if(p)out.push(reverse?flip(p):p)}return out}
  // Perform the BSP in local coordinates to keep plane offsets numerically stable.
  const valid=t=>Array.isArray(t)&&t.length>0&&t.length%9===0&&t.length<=MAX&&t.every(Number.isFinite);
  if(!valid(a)||!valid(b))throw Error('Malla inválida o demasiado grande');
@@ -49,8 +87,9 @@ function revolve(profile,angle,faces){
  function tri(a,b,c){if(poly([a,b,c]))out.push(...a,...b,...c)}
  for(let j=0;j<n;j++)for(let i=0;i<profile.length;i++){const p=profile[i],q=profile[(i+1)%profile.length],u=pt(p,j),v=pt(q,j),w=pt(q,j+1),x=pt(p,j+1);tri(u,w,v);tri(u,x,w)}
  if(!full){for(const f of faces){let [i,j,k]=f;const p=profile[i],q=profile[j],r=profile[k];if((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])<0)[j,k]=[k,j];tri(pt(profile[i],0),pt(profile[j],0),pt(profile[k],0));tri(pt(profile[k],n),pt(profile[j],n),pt(profile[i],n))}}
- if(out.length>MAX||Math.abs(volume(out))<EPS*EPS)throw Error('Revolución sin volumen válido');
- if(volume(out)<0)for(let i=0;i<out.length;i+=9)for(let j=0;j<3;j++)[out[i+3+j],out[i+6+j]]=[out[i+6+j],out[i+3+j]];
+ const signedVolume=volume(out);
+ if(out.length>MAX||!out.every(Number.isFinite)||!Number.isFinite(signedVolume)||Math.abs(signedVolume)<EPS*EPS)throw Error('Revolución sin volumen válido');
+ if(signedVolume<0)for(let i=0;i<out.length;i+=9)for(let j=0;j<3;j++)[out[i+3+j],out[i+6+j]]=[out[i+6+j],out[i+3+j]];
  return out;
 }
 // Open-top rectangular shell with a solid bottom. Model units are metres.
@@ -83,7 +122,7 @@ function advancedSolidOps(){
   const first=rings[0],last=rings[rings.length-1];for(let i=1;i<n-1;i++){tri(first[0],first[i+1],first[i]);tri(last[0],last[i],last[i+1]);}
   if(out.length>max||!out.every(Number.isFinite))throw Error('Malla demasiado grande o inválida');
   let vol=0;const o=first[0];for(let i=0;i<out.length;i+=9){const [a,b,c]=[0,3,6].map(j=>out.slice(i+j,i+j+3).map((v,k)=>v-o[k]));vol+=(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6;}
-  if(Math.abs(vol)<eps)throw Error('Sólido sin volumen');if(vol<0)for(let i=0;i<out.length;i+=9)for(let j=0;j<3;j++)[out[i+3+j],out[i+6+j]]=[out[i+6+j],out[i+3+j]];
+  if(!Number.isFinite(vol)||Math.abs(vol)<eps)throw Error('Sólido sin volumen válido');if(vol<0)for(let i=0;i<out.length;i+=9)for(let j=0;j<3;j++)[out[i+3+j],out[i+6+j]]=[out[i+6+j],out[i+3+j]];
   return out;
  }
  function loft(sections){
@@ -156,5 +195,5 @@ function boxEdges(w,d,h,r,mode){
  if(out.length>MAX||!out.every(Number.isFinite)||!(vol>0&&vol<w*d*h))throw Error('Tratamiento de aristas: volumen inválido');
  return out;
 }
-root.CAD3DSolidOps={boolean,revolve,volume,boxShell,boxEdges,...advancedSolidOps()};
+root.CAD3DSolidOps={boolean,revolve,volume,audit,boxShell,boxEdges,...advancedSolidOps()};
 })(globalThis);
