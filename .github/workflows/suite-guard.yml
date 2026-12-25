@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: '41 * * * *'
   workflow_dispatch:
+    inputs:
+      ask:
+        description: 'Questions for Mind, separated by |. Their full answers are kept in the log.'
+        required: false
 permissions:
   contents: read
   issues: write
@@ -17,6 +21,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Ask Mind
+        if: inputs.ask != ''
+        env:
+          ASK: ${{ inputs.ask }}
+        run: node ml/ask.mjs
       - name: Check the live site
         id: check
         run: node ml/guard.mjs report.md
