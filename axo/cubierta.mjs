@@ -13,6 +13,8 @@ export function cover(W){const S=.1,R=6,B=W.map(span),x0=Math.min(...B.map(b=>b[
  const ex=[...new Set(B.flatMap(b=>[b[0],b[2]]))],ey=[...new Set(B.flatMap(b=>[b[1],b[3]]))],snap=(v,L)=>{const n=L.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a,1e9);return Math.abs(n-v)<.16?n:v};
  return done.map(([a,b,c,d])=>[snap(x0+a*S,ex),snap(y0+b*S,ey),snap(x0+c*S,ex),snap(y0+d*S,ey)]).filter(r=>r[2]-r[0]>.15&&r[3]-r[1]>.15)}
 /** Piezas de losa que le faltan a la casa; [] si ya tiene cubierta o si no hay casa que cubrir. */
+/** Las piezas que puso este programa: si la casa cambió, se vuelven a hacer sobre el contorno nuevo. */
+export const isAuto=e=>e?.o==='flatroof'&&e.p?.h===.2&&e.p?.b===0&&!e.r;
 export function roofFor(parts,thick=.2){const T=top(parts);if(!T)return [];const R=cover(T.W),area=l=>l.reduce((n,r)=>n+(r[2]-r[0])*(r[3]-r[1]),0),A=area(R);if(A<6)return [];
  const inside=(p,q)=>R.some(r=>p>r[0]&&p<r[2]&&q>r[1]&&q<r[3]);let has=0;for(const p of parts){if(p.k!=='roof'&&!(p.k==='slab'&&p.z>=T.z-.45)&&!(p.k==='roof'))continue;if(p.t!=='box'){has+=A;break}if(inside(p.x,p.y)||p.w*p.d>A*.3)has+=p.w*p.d}
  if(has>A*.5)return [];const L=R.length<=24?R:[T.W.map(span).reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])])];
