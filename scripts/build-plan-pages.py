@@ -70,7 +70,7 @@ def head(L, title, desc, path, alt_es, alt_en, image=None, ld=None):
         t.append('<meta property="og:image" content="%s"><meta name="twitter:card" content="summary_large_image">' % E(BASE + image))
     if ld:
         t.append('<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"))
-    t.append('<script src="/assets/cad-analytics.js" defer></script>' + CSS + "</head><body>")
+    t.append('<script src="/assets/cad-analytics.js" defer></script>' + CSS + '<script defer src="/assets/mind-link.js?v=2"></script></head><body>')
     es = L == "es"
     t.append('<header><a class="brand" href="/plans/%s">BLACKLINE <b>PLANS</b></a><nav><a href="%s">%s</a><a href="/blocks/">%s</a><a href="/convert/%s">Blackline Convert</a><a href="/os/" title="Blackline OS">OS</a><a href="%s" hreflang="%s" lang="%s">%s</a></nav></header>'
              % ("" if es else "?lang=en", "/plans/obras" if es else "/plans/works", "Obras" if es else "Works", "Biblioteca CAD" if es else "CAD Library",

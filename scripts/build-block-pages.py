@@ -80,7 +80,7 @@ def head(L, title, desc, path, a_es, a_en, image=None, ld=None):
          '<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s">' % (E(title), E(desc), E(BASE + path))]
     if image: t.append('<meta property="og:image" content="%s">' % E(BASE + image))
     if ld: t.append('<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"))
-    t.append('<script src="/assets/cad-analytics.js" defer></script>' + CSS + "</head><body>")
+    t.append('<script src="/assets/cad-analytics.js" defer></script>' + CSS + '<script defer src="/assets/mind-link.js?v=2"></script></head><body>')
     t.append('<header><a class="brand" href="/blocks/%s">BLACKLINE <b>BLOCKS</b></a><nav><a href="%s">%s</a><a href="/plans/%s">Blackline Plans</a><a href="/convert/%s">Blackline Convert</a><a href="/os/" title="Blackline OS">OS</a><a href="%s" hreflang="%s" lang="%s">%s</a></nav></header>'
              % ("" if es else "?lang=en", "/blocks/categorias" if es else "/blocks/categories", "Categorías" if es else "Categories", "" if es else "?lang=en",
                 "" if es else "?lang=en", a_en if es else a_es, "en" if es else "es", "en" if es else "es", "English" if es else "Español"))
