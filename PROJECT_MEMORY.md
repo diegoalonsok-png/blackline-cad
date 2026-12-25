@@ -202,3 +202,9 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Para 0.4, pedido o aprobado como idea por Diego: búsqueda por contenido, IA local opcional que cree módulos aislados (PC de 8 GB o más; descarga aparte; nunca modifica el núcleo) y arranque compatible con Arranque Seguro. Compatibilidad amplia: PC de 32 bits y un primer celular abierto.
 - La página se genera con `os/pagina.py` (`/os/` en español, `/os/en/` en inglés); tamaños y sumas en `os/descargas.json`, tomados de la versión publicada. Licencia Pro: uso personal y comercial por una persona o un estudio, en todos sus equipos.
 - Decir siempre dónde se probó: máquinas emuladas. Equipos físicos, placas ARM y teléfonos, pendientes.
+
+## Línea de tiempo de Mind y metadatos (25 dic 2026)
+- `mind/timeline.mjs`: muestra cada actividad cuando empieza, con sus segundos, y se pliega al terminar. Sólo registra hechos (avisos del servidor o del navegador); queda guardada con el chat en `log`.
+- `scripts/mind-plan-bench.cjs` mide el lector de planos sobre las 331 viviendas; la guía `mind/ejemplo-de-plano-analizado` toma de ahí sus cifras. Recalcular si cambia el lector.
+- `/os/web/` redirige a `/os/app/`. La licencia de Blackline OS toma el idioma en que se compró.
+- Quedan sin indexar a propósito: 404, `instalar`, `guia-rapida-cad2d`, `split-workspace`, `structural/`, `research/` , `os/licencia/` y los dos editores de video.

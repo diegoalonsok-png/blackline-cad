@@ -104,6 +104,23 @@ def clean(items):
     return out
 
 
+# En la instantánea, src trae el nombre en el otro idioma o, si lo hay, el crédito: sólo se muestra el crédito.
+SNAP = {l: json.loads((ROOT / ("scripts/data/blocks-snapshot-%s.json" % l)).read_text()) for l in ("es", "en")}
+NAMES = {x["n"] for s in SNAP.values() for v in s.values() for x in v["items"]}
+CREDIT = {x["img"]: x["src"] for x in (x for v in SNAP["es"].values() for x in v["items"]) if x.get("img") and x.get("src") and x["src"] not in NAMES}
+EN = {"trazado arquitectónico propio": "original architectural drawing", "Colección Olimpiadas · dibujos originales aportados por el usuario": "Original drawings contributed by the owner",
+      "Modelo arquitectónico conceptual": "Conceptual architectural model", "PRO · disponible en CAD2D3D": "PRO · available in CAD2D3D", "Referencia preliminar · verificar medidas": "Preliminary reference · verify dimensions"}
+
+
+def credit(x, es):
+    c = x.get("src") if x.get("src") not in NAMES else ""
+    c = CREDIT.get(x.get("img")) or c or ""
+    c = c.replace("texturas reducidas / textures resized", "texturas reducidas" if es else "textures resized").replace("Unknown author Unknown author", "Autor desconocido" if es else "Unknown author")
+    if not es:
+        for k, v in EN.items(): c = c.replace(k, v)
+    return c.replace("dibujos originales aportados por el usuario", "dibujos originales propios")
+
+
 def page(key, L, data, cats):
     es = L == "es"
     s_es, s_en, t_es, t_en, d_es, d_en = CATS[key]
@@ -112,11 +129,13 @@ def page(key, L, data, cats):
     fmts = sorted({f for x in items for f in x.get("f", []) if f in ("DWG", "DXF", "GLB", "PDF", "SVG")}, key=["DWG", "DXF", "GLB", "PDF", "SVG"].index)
     ftxt = " y ".join([", ".join(fmts[:-1]), fmts[-1]]) if len(fmts) > 1 else (fmts[0] if fmts else "DXF")
     if not es: ftxt = ftxt.replace(" y ", " and ")
-    h1 = (t_es + " gratis") if es else ("Free " + t_en[0].lower() + t_en[1:]) if not t_en.startswith("Free") else t_en
+    h1 = (t_es + " gratis") if es else ("Free " + (t_en if t_en[1].isupper() else t_en[0].lower() + t_en[1:])) if not t_en.startswith("Free") else t_en
     if es and t_es.endswith("gratis"): h1 = t_es
-    title = "%s en %s | Blackline Blocks" % (h1, ftxt) if es else "%s in %s | Blackline Blocks" % (h1, ftxt)
+    j = "en" if es else "in"
+    title = next((o for o in ("%s %s %s | Blackline Blocks" % (h1, j, ftxt), "%s %s %s | Blackline" % (h1, j, ftxt), "%s %s %s" % (h1, j, ftxt)) if len(o) <= 65), "%s | Blackline Blocks" % h1)
     intro = d_es if es else d_en
     desc = ("%s %d recursos para descargar en %s, sin cuenta." % (intro, n, ftxt)) if es else ("%s %d resources to download in %s, no account needed." % (intro, n, ftxt))
+    if len(desc) > 158: desc = "%s %s" % (intro, ("%d en %s, sin cuenta." if es else "%d in %s, no account.") % (n, ftxt))
     p_es, p_en = "/blocks/categoria/" + s_es, "/blocks/category/" + s_en
     path = p_es if es else p_en
     img = next((x["img"] for x in items if x["img"]), None)
@@ -134,7 +153,7 @@ def page(key, L, data, cats):
     t.append('<a class="cta" href="%s">%s</a>' % (open_url, "Abrir y descargar en Blackline Blocks →" if es else "Open and download in Blackline Blocks →"))
     t.append('<ul class="grid">')
     for x in items:
-        meta = " · ".join(b for b in (x.get("d"), x.get("src"), "/".join(f for f in x.get("f", []) if f in ("DWG", "DXF", "GLB"))) if b)
+        meta = " · ".join(b for b in (x.get("d"), credit(x, es), "/".join(f for f in x.get("f", []) if f in ("DWG", "DXF", "GLB"))) if b)
         im = '<img src="%s" alt="%s" loading="lazy" decoding="async">' % (E(x["img"]), E(x["n"])) if x["img"] else ""
         t.append('<li><a href="%s">%s</a><div><strong>%s</strong><small>%s</small></div></li>' % (open_url, im, E(x["n"]), E(meta)))
     t.append("</ul>")
@@ -151,7 +170,7 @@ def page(key, L, data, cats):
 
 def hub(L, data, cats):
     es = L == "es"
-    title = "Bloques CAD gratis por categoría: DWG, DXF y 3D | Blackline Blocks" if es else "Free CAD blocks by category: DWG, DXF and 3D | Blackline Blocks"
+    title = "Bloques CAD gratis por categoría: DWG, DXF y 3D | Blackline" if es else "Free CAD blocks by category: DWG, DXF and 3D | Blackline Blocks"
     desc = ("Todas las categorías de Blackline Blocks: sanitarios, cocinas, muebles, puertas, ventanas, vegetación, vehículos, plantas de ambientes y modelos 3D."
             if es else "All Blackline Blocks categories: bathroom fixtures, kitchens, furniture, doors, windows, landscape, vehicles, room plans and 3D models.")
     path = "/blocks/categorias" if es else "/blocks/categories"
@@ -184,4 +203,5 @@ if __name__ == "__main__":
         for old in (ROOT / d).glob("*.html"):
             if str(old.relative_to(ROOT)) not in files: old.unlink()
     for p, c in files.items(): (ROOT / p).write_text(c)
+    import subprocess; subprocess.run(["node", str(ROOT / "scripts/page-dates.mjs")], check=True)
     print(len(files), "archivos")

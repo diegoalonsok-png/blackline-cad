@@ -1,0 +1,33 @@
+{
+ "plans": 331,
+ "failed": 0,
+ "medianMs": 21,
+ "medianTotalError": 0.26,
+ "kinds": {
+  "open": {
+   "rooms": 651,
+   "within1": 32,
+   "meanError": 0.25
+  },
+  "bath": {
+   "rooms": 580,
+   "within1": 561,
+   "meanError": 0.05
+  },
+  "kitchen": {
+   "rooms": 308,
+   "within1": 197,
+   "meanError": 0.06
+  },
+  "bed": {
+   "rooms": 823,
+   "within1": 803,
+   "meanError": 0.02
+  },
+  "other": {
+   "rooms": 82,
+   "within1": 75,
+   "meanError": 0.04
+  }
+ }
+}
