@@ -9,14 +9,14 @@ permissions: {contents: read}
 concurrency: {group: 'mind-local-${{ github.ref }}', cancel-in-progress: true}
 jobs:
   real-model:
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # Los equipos Apple de GitHub tienen una placa de verdad, compartida; en Linux el modelo no entra en la placa simulada.
+    runs-on: macos-15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libvulkan1 mesa-vulkan-drivers
       - run: npm install --no-save --no-package-lock playwright-core@1.56.1
       - run: node --test tests/mind-local.test.mjs
       - run: node tests/browser/mind-local.mjs
-        env: {SIZE: "${{ inputs.size || '0.8B' }}"}
+        env: {SIZE: "${{ inputs.size || '0.8B' }}", CHROME: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}
