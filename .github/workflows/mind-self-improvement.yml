@@ -2,8 +2,7 @@ name: Mind improves itself
 # En segundo plano, con la energía gratuita que sobró del día (se renueva a las 00:00 UTC): rinde examen contra textos de internet y de la biblioteca, y guarda las reglas que le subieron la nota.
 on:
   schedule:
-    # Tres turnos por día; GitHub saltea tareas cuando está cargado, así que cada turno tiene varios horarios y corre una sola vez.
-    - cron: '7,37 5,6,13,14 * * *'
+    # Un turno por día, al final: rinde sólo con lo que la gente no usó. GitHub saltea tareas cuando está cargado, así que tiene varios horarios y corre una sola vez.
     - cron: '7,27,47 22,23 * * *'
   workflow_dispatch:
     inputs:
