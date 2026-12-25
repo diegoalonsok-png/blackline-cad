@@ -6,6 +6,10 @@ on:
     paths:
       - 'desktop/**'
       - '.github/workflows/desktop-build.yml'
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop-build.yml'
 permissions:
   contents: read
 jobs:
@@ -27,6 +31,9 @@ jobs:
           - os: windows-latest
             args: --win --x64
             label: windows-x64
+          - os: windows-11-arm
+            args: --win nsis --arm64
+            label: windows-arm64
           - os: ubuntu-latest
             args: --linux --x64
             label: linux-x64
@@ -42,7 +49,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
-      - run: for f in main.cjs suite.cjs preload.cjs launcher.js launcher-preload.cjs; do node --check $f; done
+      - run: for f in main.cjs suite.cjs remote.cjs preload.cjs launcher.js launcher-preload.cjs; do node --check $f; done
         shell: bash
       - run: node -e "require('node:fs').copyFileSync('../assets/icons/icon-512.png','icon.png')"
       # Electron 44 y posteriores exigen macOS 13. La 43 es la última que abre en Macs con macOS 12 (2015-2017).
@@ -70,13 +77,37 @@ jobs:
           "$BIN" & PID=$!
           sleep 15
           kill -0 $PID
-          kill $PID
-      # Abre la pantalla de inicio y cada programa contra el sitio real.
-      - name: Open every program of the suite
+          kill $PID; wait $PID || true
+          # Instala desde el DMG, como lo hace una persona, y abre los programas de la suite.
+          DMG=$(find dist -maxdepth 1 -name '*.dmg' | head -1); hdiutil attach -nobrowse -mountpoint /tmp/dmg "$DMG"; mkdir -p ~/Applications; cp -R /tmp/dmg/*.app ~/Applications/; hdiutil detach /tmp/dmg
+          "$HOME/Applications/$(basename "$APP")/Contents/MacOS/$(basename "$BIN")" --smoke
+      # Instala el paquete como lo hace una persona, abre cada programa contra el sitio real y prueba la renovación.
+      - name: Install, open every program and update (Linux)
         if: runner.os == 'Linux'
         run: |
+          set -euo pipefail
           sudo apt-get update && sudo apt-get install -y xvfb libgtk-3-0t64 libnss3 libgbm1 libasound2t64
-          xvfb-run -a dist/linux-unpacked/$(node -p "require('./package.json').name") --no-sandbox --disable-gpu --smoke
+          sudo apt-get install -y ./dist/*.deb
+          node ../scripts/desktop-feed.mjs dist/*.AppImage & sleep 2
+          xvfb-run -a blackline-cad-desktop --no-sandbox --disable-gpu --smoke
+          chmod +x dist/*.AppImage; cp dist/*.AppImage /tmp/suite.AppImage
+          BLACKLINE_LOG=/tmp/update.log BLACKLINE_FEED=http://127.0.0.1:8199/ xvfb-run -a /tmp/suite.AppImage --appimage-extract-and-run --no-sandbox --disable-gpu --smoke-update
+          cat /tmp/update.log
+      - name: Install, open every program and update (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dist/*.exe | Select-Object -First 1).FullName
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\blackline-cad-desktop\CAD2D3D BIM.exe"
+          if (!(Test-Path $exe)) { Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 1; throw 'No se instaló' }
+          $links = (Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Blackline\*.lnk").Count
+          "Accesos en el menú Inicio: $links"; if ($links -lt 12) { throw 'Faltan accesos' }
+          $env:BLACKLINE_LOG = "$env:RUNNER_TEMP\smoke.log"
+          $p = Start-Process $exe -ArgumentList '--smoke' -PassThru -Wait; Get-Content $env:BLACKLINE_LOG; if ($p.ExitCode -ne 0) { throw "Suite: $($p.ExitCode)" }
+          Start-Process node -ArgumentList '../scripts/desktop-feed.mjs', "`"$setup`"" -NoNewWindow; Start-Sleep 3
+          $env:BLACKLINE_LOG = "$env:RUNNER_TEMP\update.log"; $env:BLACKLINE_FEED = 'http://127.0.0.1:8199/'
+          $p = Start-Process $exe -ArgumentList '--smoke-update' -PassThru -Wait; Get-Content $env:BLACKLINE_LOG; if ($p.ExitCode -ne 0) { throw "Renovación: $($p.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
           name: blackline-preview-${{ matrix.label }}
@@ -85,5 +116,6 @@ jobs:
             desktop/dist/*.exe
             desktop/dist/*.appx
             desktop/dist/*.AppImage
+            desktop/dist/*.deb
           if-no-files-found: error
           retention-days: 7

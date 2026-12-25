@@ -13,6 +13,9 @@
   !insertmacro blacklineShortcut "Blackline Convert" "convert"
   !insertmacro blacklineShortcut "Blackline Photogrammetry" "photo"
   !insertmacro blacklineShortcut "Blackline Search" "search"
+  !insertmacro blacklineShortcut "Blackline Hatches" "hatches"
+  !insertmacro blacklineShortcut "Blackline Textures" "textures"
+  !insertmacro blacklineShortcut "Blackline Games" "games"
 !macroend
 !macro customUnInstall
   RMDir /r "$SMPROGRAMS\Blackline"

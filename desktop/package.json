@@ -1,9 +1,12 @@
 {
   "name": "blackline-cad-desktop",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "Blackline suite: CAD2D3D BIM, Axo, Mind, Styles, Plans, Blocks, Convert, Photogrammetry and Search",
-  "author": "Blackline CAD",
+  "description": "Blackline suite: CAD2D3D BIM, Axo, Mind, Styles, Plans, Blocks, Convert, Photogrammetry, Search, Hatches, Textures and Games",
+  "author": {
+    "name": "Blackline CAD",
+    "email": "contacto@blackline-cad.org"
+  },
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
@@ -19,6 +22,7 @@
     "files": [
       "main.cjs",
       "suite.cjs",
+      "remote.cjs",
       "preload.cjs",
       "launcher.html",
       "launcher.js",
@@ -53,9 +57,11 @@
     },
     "linux": {
       "target": [
-        "AppImage"
+        "AppImage",
+        "deb"
       ],
-      "category": "Graphics"
+      "category": "Graphics",
+      "synopsis": "2D CAD, 3D modelling and BIM suite"
     },
     "artifactName": "CAD2D3D-${version}-${os}-${arch}.${ext}",
     "icon": "icon.png",
@@ -82,6 +88,16 @@
     ],
     "nsis": {
       "include": "build/installer.nsh"
-    }
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://blackline-cad.org/app-updates/"
+      }
+    ]
+  },
+  "homepage": "https://blackline-cad.org",
+  "dependencies": {
+    "electron-updater": "^6.6.0"
   }
 }
