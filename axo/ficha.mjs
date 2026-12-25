@@ -1,6 +1,6 @@
 /* Blackline Axo · datos de la casa (24 dic 2026): ambientes, superficies, niveles, muros y aberturas del modelo o de una planta levantada.
    Todo se mide sobre las piezas que hay en pantalla; no usa inteligencia artificial ni sale de la computadora. */
-import {roomsOf} from './rooms.mjs';import {PIECES} from './pieces.mjs';
+import {roomsIn} from './rooms.mjs';import {PIECES} from './pieces.mjs';
 const sum=l=>l.reduce((a,b)=>a+b,0);
 /** Lee el modelo armado (partes) y el pedido (piezas con nombre). */
 export function readHouse(model,spec){
@@ -11,7 +11,7 @@ export function readHouse(model,spec){
  const stairs=model.parts.filter(p=>p.k==='stair'&&Number.isFinite(p.x)).map(p=>({x:p.x,y:p.y,z:p.z,n:'stair'}));
  // Muebles que ya vienen puestos en los modelos armados.
  const built=[...model.parts.filter(p=>p.n&&!p.own&&Number.isFinite(p.x)).reduce((m,p)=>{const k=p.g||p.n+p.x;if(!m.has(k))m.set(k,{x:p.x,y:p.y,z:p.z,n:p.n});return m},new Map()).values()];
- const levels=zs.map((z,i)=>{const at=q=>q.z<=z+1.2&&q.z+q.h>=z+1.2,walls=W.filter(at),glass=curtain.filter(at),things=[...E.filter(e=>Math.abs((e.z||0)-z)<1.3&&!['door','window','opening','curtain'].includes(e.o)).map(e=>({x:e.x||0,y:e.y||0,n:e.o+' '+PIECES[e.o].en})),...stairs.filter(q=>q.z>=z-.2&&q.z<z+1.5),...built.filter(q=>Math.abs(q.z-z)<1.3)],rooms=roomsOf([...walls,...glass],things),ops=walls.flatMap(w=>w.op.map(o=>({...o,x:w.x+Math.cos(w.r*Math.PI/180)*o.at,y:w.y+Math.sin(w.r*Math.PI/180)*o.at,r:w.r,t:w.t})));
+ const levels=zs.map((z,i)=>{const at=q=>q.z<=z+1.2&&q.z+q.h>=z+1.2,walls=W.filter(at),glass=curtain.filter(at),things=[...E.filter(e=>Math.abs((e.z||0)-z)<1.3&&!['door','window','opening','curtain'].includes(e.o)).map(e=>({x:e.x||0,y:e.y||0,n:e.o+' '+PIECES[e.o].en})),...stairs.filter(q=>q.z>=z-.2&&q.z<z+1.5),...built.filter(q=>Math.abs(q.z-z)<1.3)],rooms=roomsIn([...walls,...glass],things,[],i?[]:spec.bars||[]),ops=walls.flatMap(w=>w.op.map(o=>({...o,x:w.x+Math.cos(w.r*Math.PI/180)*o.at,y:w.y+Math.sin(w.r*Math.PI/180)*o.at,r:w.r,t:w.t})));
   // Cuánta ventana da a cada ambiente: se mira a los dos lados del muro.
   for(const r of rooms){r.glass=0;r.doors=0}for(const o of ops){const a=(o.r+90)*Math.PI/180;for(const s of [-1,1]){const r=rooms.at?.(o.x+Math.cos(a)*s*(o.t/2+.25),o.y+Math.sin(a)*s*(o.t/2+.25));if(r)o.door||o.void?r.doors++:r.glass+=o.w*o.h}}
   for(const g of glass){const a=(g.r+90)*Math.PI/180;for(const s of [-1,1]){const r=rooms.at?.(g.x+Math.cos(a)*s*.35,g.y+Math.sin(a)*s*.35);if(r)r.glass+=g.w*g.h}}
