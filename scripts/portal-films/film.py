@@ -1,7 +1,8 @@
 """Graba el flujo real de CAD2D3D en Chrome y arma los videos del portal (camara, cursor y rotulos).
 
 Uso, con el sitio servido en http://localhost:8123 (python3 -m http.server 8123):
-    python3 scripts/portal-films/film.py blocks|plans|arq|section|sheets es|en
+    python3 scripts/portal-films/film.py blocks|plans|arq|section|sheets|capataz-puertas|… es|en [--muestra]
+    SITIO=http://localhost:8126 cambia el servidor; --muestra guarda un cuadro por segundo en /tmp/muestra-*.jpg en vez del video
 Requiere playwright, numpy, opencv y Pillow. Imprime los tiempos de cada capitulo.
 Los archivos publicados se comprimen despues a menos de 1,75 MB (limite de tests/portal-pavilion.test.cjs).
 """
@@ -12,7 +13,7 @@ import numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont
 from playwright.sync_api import sync_playwright
 KIND,L=sys.argv[1],sys.argv[2];ES=L=='es'
-B='http://localhost:8123';W,H=1560,1040;DPR=1.5;OW,OH=1008,672;FPS=24
+import os;B=os.environ.get('SITIO','http://localhost:8123');W,H=1560,1040;DPR=1.5;OW,OH=1008,672;FPS=24
 RF='/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf'
 def font(s,w):
     f=ImageFont.truetype(RF,s);f.set_variation_by_axes([w,100] if f.get_variation_axes()[0]['name'] in(b'Weight','Weight') else [100,w]);return f
@@ -67,7 +68,7 @@ def wheel(g,x,y,steps,film=True,d=-1,sec=.045):
         g.mouse.wheel(0,d*100);time.sleep(sec)
         if film: R.shot(g);R.put();R.put();R.put()
 def compose(out):
-    fr=R.fr;f1,f2,f3=font(23,600),font(14,400),None
+    test='--muestra' in sys.argv;fr=R.fr[::FPS] if test else R.fr;f1,f2,f3=font(23,600),font(14,400),None
     cur=Image.new('RGBA',(120,160),(0,0,0,0));d=ImageDraw.Draw(cur);P=[(8,6),(8,112),(33,88),(50,128),(68,120),(51,81),(86,81)]
     d.polygon(P,fill=(255,255,255,255));d.line(P+[P[0]],fill=(15,18,22,255),width=7,joint='curve');cur=cur.resize((30,40),Image.LANCZOS);C=np.array(cur)
     caps={}
@@ -82,7 +83,7 @@ def compose(out):
         h,w=A.shape[:2];x,y=int(round(x)),int(round(y));x0,y0=max(0,x),max(0,y);x1,y1=min(OW,x+w),min(OH,y+h)
         if x1<=x0 or y1<=y0:return
         S=A[y0-y:y1-y,x0-x:x1-x];al=S[...,3:4].astype(np.float32)/255*a;im[y0:y1,x0:x1]=(im[y0:y1,x0:x1]*(1-al)+S[...,2::-1]*al).astype(np.uint8)
-    ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{OW}x{OH}','-r',str(FPS),'-i','-','-an','-c:v','libx264','-preset','slow','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart',out],stdin=subprocess.PIPE)
+    ff=None if test else subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{OW}x{OH}','-r',str(FPS),'-i','-','-an','-c:v','libx264','-preset','slow','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart',out],stdin=subprocess.PIPE)
     last=None;age=99
     for i,(im,(cx,cy,w),(mx,my),sh,cp,ck) in enumerate(fr):
         h=w*OH/OW;cx=min(max(cx,w/2),W-w/2);cy=min(max(cy,h/2),H-h/2);s=OW/w
@@ -97,8 +98,9 @@ def compose(out):
         if cp!=last: last=cp;age=0
         age+=1
         if cp[0]: over(o,chip(cp),18,OH-18-chip(cp).shape[0],min(1,age/7))
-        ff.stdin.write(o.tobytes())
-    ff.stdin.close();ff.wait()
+        if test: cv2.imwrite(f'/tmp/muestra-{KIND}-{L}-{i:02d}.jpg',o)
+        else: ff.stdin.write(o.tobytes())
+    if ff: ff.stdin.close();ff.wait()
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--force-color-profile=srgb'])
     c=b.new_context(viewport={'width':W,'height':H},device_scale_factor=DPR,locale='es-AR' if ES else 'en-US')
@@ -108,4 +110,4 @@ with sync_playwright() as p:
     exec(open(HERE/f'{KIND}.py').read())
     b.close()
 import os
-out=str(ROOT/f"portal/media/{globals().get('OUT',f'insert-{KIND}-{L}')}.mp4");compose(out);print(KIND,L,len(R.fr)/FPS,'s',os.path.getsize(out)//1024,'KB marcas',R.marks)
+out=str(ROOT/f"portal/media/{globals().get('OUT',f'insert-{KIND}-{L}')}.mp4");compose(out);print(KIND,L,len(R.fr)/FPS,'s',os.path.getsize(out)//1024 if os.path.exists(out) else 0,'KB marcas',R.marks)

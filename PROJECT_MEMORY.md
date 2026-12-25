@@ -245,3 +245,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Hoja a medida (`CUSTOM`, por ejemplo 150 × 75 cm) en `cad-sheets.js`, con marco y rótulo de la norma elegida.
 - `axo/casas.mjs`: Casa Pilar y Casa del patio como modelos editables de Axo («casa pilar» en el cuadro de pedidos).
 - En las láminas y videos de la portada se usan casas con carácter (Casa Pilar), nunca una casa que parezca una caja.
+
+## 2026-12-25 · Capataz por órdenes, escritas o por voz
+- `axo/ordenes.mjs` entiende el pedido con reglas propias (castellano e inglés, sin modelo ni servidor) y hace las cuentas; `cad-ordenes.js` lo aplica al dibujo y pone el panel con micrófono. Se abre con el casco → «Dar una orden», con el comando ORDEN o escribiendo «capataz, …» en la línea de comandos.
+- Hace: cotas, capas, revisar y corregir, espejar puertas o la planta, cambiar cómo abren, correr puertas dentro de su muro, agrandar o achicar un ambiente (corta por donde no hay puertas ni muebles y corre muros, cotas y sombreados; actualiza el m² escrito), cambiar sombreados o ponerlos en un piso, cambiar bloques por otros de la biblioteca e imprimir a escala en PDF, PNG o JPG. Todo con Ctrl+Z.
+- Pruebas: `tests/ordenes.test.mjs`, `tests/capataz.test.mjs`; recorrido en Chrome con T-3D-L-130c. La voz usa el reconocimiento del navegador: no se probó con un micrófono real.
