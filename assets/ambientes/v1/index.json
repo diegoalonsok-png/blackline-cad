@@ -479,6 +479,114 @@
 "type": "room",
 "w": 5.35,
 "d": 7.95
+},
+{
+"id": "amb-estar-01",
+"es": "Living con sofá en L y dos cuerpos · 3,05 × 3,65 m",
+"en": "Living room with L-shaped and two-seat sofas · 3.05 × 3.65 m",
+"cat": "living",
+"type": "room",
+"w": 3.05,
+"d": 3.65
+},
+{
+"id": "amb-estar-02",
+"es": "Living comedor con hogar · 5,60 × 10,40 m",
+"en": "Living and dining room with fireplace · 5.60 × 10.40 m",
+"cat": "living",
+"type": "room",
+"w": 5.6,
+"d": 10.4
+},
+{
+"id": "amb-estar-03",
+"es": "Living con puertas plegables a la terraza · 8,80 × 6,40 m",
+"en": "Living room with folding doors to the terrace · 8.80 × 6.40 m",
+"cat": "living",
+"type": "room",
+"w": 8.8,
+"d": 6.4
+},
+{
+"id": "amb-estar-04",
+"es": "Living con dos sofás enfrentados · 5,00 × 4,20 m",
+"en": "Living room with facing sofas · 5.00 × 4.20 m",
+"cat": "living",
+"type": "room",
+"w": 5.0,
+"d": 4.2
+},
+{
+"id": "amb-estar-05",
+"es": "Living compacto con escritorio · 3,60 × 4,80 m",
+"en": "Compact living room with desk · 3.60 × 4.80 m",
+"cat": "living",
+"type": "room",
+"w": 3.6,
+"d": 4.8
+},
+{
+"id": "amb-estar-06",
+"es": "Living con hogar en la esquina y biblioteca · 5,20 × 6,00 m",
+"en": "Living room with fireplace and bookcase · 5.20 × 6.00 m",
+"cat": "living",
+"type": "room",
+"w": 5.2,
+"d": 6.0
+},
+{
+"id": "amb-estar-07",
+"es": "Living comedor alargado · 3,60 × 6,60 m",
+"en": "Long living and dining room · 3.60 × 6.60 m",
+"cat": "living",
+"type": "room",
+"w": 3.6,
+"d": 6.6
+},
+{
+"id": "amb-estar-08",
+"es": "Living con piano y rincón de lectura · 5,60 × 5,00 m",
+"en": "Living room with piano and reading corner · 5.60 × 5.00 m",
+"cat": "living",
+"type": "room",
+"w": 5.6,
+"d": 5.0
+},
+{
+"id": "amb-estar-09",
+"es": "Estar, comedor y cocina con deck y escalera · 6,20 × 11,30 m",
+"en": "Living, dining and kitchen floor with deck and stair · 6.20 × 11.30 m",
+"cat": "living",
+"type": "room",
+"w": 6.2,
+"d": 11.3
+},
+{
+"id": "amb-estar-10",
+"es": "Estar comedor con sofá en L y barra · 6,00 × 8,80 m",
+"en": "Living and dining with L sofa and kitchen bar · 6.00 × 8.80 m",
+"cat": "living",
+"type": "room",
+"w": 6.0,
+"d": 8.8
+},
+{
+"id": "amb-depto-01",
+"es": "Departamento de 3 dormitorios con terraza · 8,60 × 17,60 m",
+"en": "Three-bedroom apartment with terrace · 8.60 × 17.60 m",
+"cat": "house",
+"type": "room",
+"w": 8.6,
+"d": 17.6
+},
+{
+"id": "amb-depto-02",
+"es": "Departamento de 3 ambientes con vestidor · 9,30 × 14,60 m",
+"en": "Two-bedroom apartment with dressing room and study · 9.30 × 14.60 m",
+"cat": "house",
+"type": "room",
+"w": 9.3,
+"d": 14.6
 }
 ]
 }
