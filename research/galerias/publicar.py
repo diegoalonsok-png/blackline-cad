@@ -3,6 +3,8 @@ Después: node publicar-dwg.mjs. Dibujos originales Blackline, a medida real, en
 import json, pathlib
 from shapely.geometry import LineString
 from catalogo import *
+from catalogo2 import B2
+B = B+B2
 ROOT = pathlib.Path(__file__).resolve().parents[2]; OUT = ROOT/"assets/galerias/v1"; OUT.mkdir(parents=True, exist_ok=True)
 CAT = {"sofas": "Mobiliario", "chairs": "Mobiliario", "tables": "Mobiliario", "furniture": "Mobiliario", "bed": "Dormitorio", "kitchen": "Cocina · equipos", "bath": "Sanitarios", "office": "Oficina", "other": "Escaleras", "windows": "Puertas y ventanas", "lighting": "Iluminación", "land": "Exterior", "people": "Personas", "symbols": "Símbolos"}
 filas, nat = [], []
