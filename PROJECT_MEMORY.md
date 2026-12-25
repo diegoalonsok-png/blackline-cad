@@ -250,3 +250,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `axo/ordenes.mjs` entiende el pedido con reglas propias (castellano e inglés, sin modelo ni servidor) y hace las cuentas; `cad-ordenes.js` lo aplica al dibujo y pone el panel con micrófono. Se abre con el casco → «Dar una orden», con el comando ORDEN o escribiendo «capataz, …» en la línea de comandos.
 - Hace: cotas, capas, revisar y corregir, espejar puertas o la planta, cambiar cómo abren, correr puertas dentro de su muro, agrandar o achicar un ambiente (corta por donde no hay puertas ni muebles y corre muros, cotas y sombreados; actualiza el m² escrito), cambiar sombreados o ponerlos en un piso, cambiar bloques por otros de la biblioteca e imprimir a escala en PDF, PNG o JPG. Todo con Ctrl+Z.
 - Pruebas: `tests/ordenes.test.mjs`, `tests/capataz.test.mjs`; recorrido en Chrome con T-3D-L-130c. La voz usa el reconocimiento del navegador: no se probó con un micrófono real.
+
+## 2026-12-25 · Pie del portal
+- CAD2D3D BIM™ by Blackline · Empresa privada · © 2025–2026 Diego Kurilo · Todos los derechos reservados. Se usa ™ y no ®: el ® queda para cuando exista el registro de la marca.
+- Los precios pasaron al final del portal (`#pricing`, antes del cierre) como un cuadro: lo gratis arriba y lo pago abajo, por plan. Los valores salen de `cad-plan.js`; si cambian allí, cambian también acá. No se prueba ningún cobro con este cambio.
+- Paso «Caminá por adentro» del portal: imagen terminada del comedor de Casa Pilar con texturas propias (`assets/casas/pilar-interior-real.webp`). La captura anterior sigue en `assets/casas/pilar-interior.webp`.
