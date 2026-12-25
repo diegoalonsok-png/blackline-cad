@@ -1,6 +1,6 @@
 /* Los juegos de piezas. Todo es geometría propia, calculada al abrir: arquitectura, aves y el juego clásico.
    Cada pieza devuelve {a: cuerpo, b: detalle}, con la base en y=0 y una casilla de lado 1. */
-import {T,weld,put,lathe,block,sweep} from './kit.mjs?v=2';
+import {T,weld,put,lathe,block,sweep} from './kit.mjs?v=3';
 const cyl=(r0,r1,h,s=32)=>put(new T.CylinderGeometry(r1,r0,h,s),0,h/2,0),ball=(r,s=[1,1,1])=>{const g=new T.SphereGeometry(r,28,20);g.scale(...s);return g},cone=(r,h,s=24)=>put(new T.ConeGeometry(r,h,s),0,h/2,0),ring=(r,w,s=40)=>put(new T.TorusGeometry(r,w,10,s),0,0,0,Math.PI/2),up=(g,y)=>put(g,0,y,0),round=(n,f)=>Array.from({length:n},(_,i)=>f(i/n*2*Math.PI,i)).flat();
 const foot=(r,h=.1)=>lathe([[0,0],[r,0],[r,h*.35],[r*.93,h*.5],[r*.93,h*.72],[r*.85,h],[0,h]]);
 /** Arco de medio punto calado: pared de ancho w y alto h con un vano. */
