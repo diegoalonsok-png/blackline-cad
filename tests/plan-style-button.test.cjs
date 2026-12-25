@@ -1,0 +1,2 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+test('the plan style button sits with the zoom controls and never edits the original',()=>{const s=fs.readFileSync('cad-estilos.js','utf8'),h=fs.readFileSync('index.html','utf8');assert.match(h,/cad-estilos\.js\?v=/);assert.match(s,/querySelector\('\.view-tools'\)/);assert.match(s,/c\.saveHistory\(\)/);assert.ok(!/state\.entities\s*=|s\.entities\s*=[^=]/.test(s),'only adds objects');assert.match(s,/\/styles\/engine\.mjs/)});
