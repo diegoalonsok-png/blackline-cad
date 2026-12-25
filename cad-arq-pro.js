@@ -671,7 +671,7 @@ EXT.overlays.push(()=>{
  const ref=S().tool==='select'&&S().selected.length===1&&!gripDrag&&!pick.active?variantSelection():null;
  if(ref&&variantDismissed===ref.id)return;
   if(ref&&variantActive===ref.id&&$('arqVariantMenu')?.isConnected)return;
- const ctx=ref&&variantContext(ref);
+ /* Un ambiente completo no se cambia por una alfombra. */const ctx=ref&&!CORE.state?.blocks?.[ref.blockName]?.room&&variantContext(ref);
  const eligible=ref&&ctx&&ctx.items.length>0;
  if(!eligible){if(variantActive)closeVariantMenu(false);if(!ref||ref.id!==variantDismissed)variantDismissed='';return}
  
