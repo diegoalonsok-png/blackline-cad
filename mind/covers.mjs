@@ -21,5 +21,13 @@ export const COVERS=[
 ['aurora','Aurora','Aurora',1,'#12162a','#171c33','#222843','#434b70','#f2f3fa','#c0c5dc','#8fe3c0','',.4],
 ['planes','Planes','Planos',1,'#0f161c','#141d25','#1e2a34','#3a4a57','#edf2f5','#adbac4','#e08a62','',.35],
 ['arches','Arches','Arcos',0,'#f7efe6','#fbf6f0','#ffffff','#d8c7bb','#2b2622','#5f554e','#a8483f','',.6],
+['pride','Pride: rainbow arches','Orgullo: arcos arcoíris',1,'#14121a','#1b1824','#262232','#4a4360','#f6f3fa','#c3bcd2','#ffcf33','',.42],
+['pride-city','Pride: city','Orgullo: ciudad',0,'#fbf7f0','#fffdf8','#ffffff','#d5cdbf','#1c1a20','#57515c','#750787','',.42],
+['pride-brush','Pride: brush strokes','Orgullo: pinceladas',0,'#fffdf8','#ffffff','#ffffff','#d8d2c4','#1c1a20','#57515c','#c4005f','',.5],
+['pride-trans','Pride: trans','Orgullo: trans',0,'#f3fafd','#fbfdfe','#ffffff','#bcdbe6','#1b2a33','#4b5c66','#b0305a','',.48],
+['pride-bi','Pride: bisexual','Orgullo: bisexual',1,'#170f2a','#1e1535','#2a1e47','#55427f','#f6f1ff','#c6b9e2','#ff7ac0','',.4],
+['pride-lesbian','Pride: lesbian','Orgullo: lésbico',0,'#fff6f0','#fffaf7','#ffffff','#e6c9ba','#2a1712','#664a40','#a30262','',.48],
+['pride-nonbinary','Pride: non-binary','Orgullo: no binario',0,'#fbf9ee','#fffef7','#ffffff','#d6d0b4','#201d24','#5a5560','#7a35b0','',.4],
+['pride-pan','Pride: pansexual','Orgullo: pansexual',0,'#fffdf8','#ffffff','#ffffff','#d8d2c4','#1c1a20','#57515c','#c2005e','',.5],
 ['contrast','High contrast','Alto contraste',1,'#000000','#000000','#000000','#ffffff','#ffffff','#ffffff','#ffff00','',0]];
 export const image=(k,small)=>['search','light','contrast'].includes(k)?'':`/mind/covers/${k}${small?'-s':''}.webp?v=1`;
