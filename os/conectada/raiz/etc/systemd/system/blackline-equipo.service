@@ -1,0 +1,9 @@
+[Unit]
+Description=Escritorio y conexiones de Blackline OS
+After=blackline-datos.service NetworkManager.service
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/lib/blackline/equipo
+Restart=always
+RestartSec=1
+[Install]
+WantedBy=multi-user.target

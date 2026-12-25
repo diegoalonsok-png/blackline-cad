@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Cuida el equipo mientras está encendido: levanta lo que se cae, consigue los controladores que faltan y apaga a tiempo si se acaba la batería.
+Sólo instala firmware de los paquetes firmados de Debian. Lo que consigue queda en /datos/firmware y se reaplica en cada encendido."""
+import glob, gzip, json, os, re, subprocess, sys, time, urllib.request
+ESTADO = '/run/blackline-cuidado'; FW = '/datos/firmware'; DEB = 'http://deb.debian.org/debian'
+def corre(*a, t=60):
+    try: r = subprocess.run(a, capture_output=True, text=True, timeout=t); return r.returncode, r.stdout
+    except (OSError, subprocess.TimeoutExpired): return 1, ''
+def lee(p):
+    try: return open(p).read().strip()
+    except OSError: return ''
+def dice(x): print(x, flush=True)
+# --- levantar lo que se cae -------------------------------------------------
+veces = {}
+def reinicia(n, *orden):
+    """A lo sumo tres intentos por hora: si no alcanza, insistir empeora."""
+    v = veces.setdefault(n, []); v[:] = [x for x in v if time.time() - x < 3600]
+    if len(v) >= 3: return
+    v.append(time.time()); dice(f'se reinicia {n}'); corre(*orden)
+def servicios():
+    for n in corre('systemctl', 'list-units', '--failed', '--type=service', '--plain', '--no-legend')[1].split('\n'):
+        n = n.split()[0] if n.split() else ''
+        if n.endswith('.service') and not n.startswith('user@'): corre('systemctl', 'reset-failed', n); reinicia(n, 'systemctl', 'restart', n)
+    for n in ('NetworkManager', 'bluetooth', 'blackline-equipo', 'blackline-sesion'):
+        if n == 'bluetooth' and not os.path.isdir('/sys/class/bluetooth'): continue
+        if corre('systemctl', 'is-active', '--quiet', n)[0]: reinicia(n, 'systemctl', 'restart', n)
+mudo = 0
+def escritorio():
+    global mudo
+    try: urllib.request.urlopen('http://127.0.0.1:8181/VERSION', timeout=8).read(); mudo = 0
+    except OSError:
+        mudo += 1
+        if mudo >= 2: mudo = 0; reinicia('el servidor del escritorio', 'systemctl', 'restart', 'blackline-equipo')
+def sonido():
+    if not lee('/proc/asound/cards') or 'no soundcards' in lee('/proc/asound/cards'): return
+    import pwd; u = pwd.getpwnam('blackline').pw_uid
+    if not os.path.exists(f'/run/user/{u}/bus'): return
+    s = ('runuser', '-u', 'blackline', '--', 'env', f'XDG_RUNTIME_DIR=/run/user/{u}')
+    if corre(*s, 'wpctl', 'status', t=8)[0]: reinicia('el sonido', *s, 'systemctl', '--user', 'restart', 'pipewire', 'pipewire-pulse', 'wireplumber')
+def bateria():
+    for b in glob.glob('/sys/class/power_supply/*'):
+        if lee(b + '/type') == 'Battery' and lee(b + '/scope') != 'Device' and lee(b + '/status') == 'Discharging' and lee(b + '/capacity').isdigit() and int(lee(b + '/capacity')) <= 3: dice('batería agotada: se apaga con los datos guardados'); corre('systemctl', 'poweroff')
+# --- controladores ----------------------------------------------------------
+CLASES = {'0x0200': 'red por cable', '0x0280': 'Wi-Fi', '0x0403': 'sonido', '0x0401': 'sonido'}
+def sin_controlador():
+    v = []
+    for d in glob.glob('/sys/bus/pci/devices/*'):
+        c = CLASES.get(lee(d + '/class')[:6])
+        if c and not os.path.exists(d + '/driver'): v.append({'que': c, 'id': f"{lee(d + '/vendor')[2:]}:{lee(d + '/device')[2:]}", 'nombre': re.sub(r'^\S+ [^:]+: ', '', corre('lspci', '-s', os.path.basename(d))[1].strip())[:90]})
+    return v
+def faltantes():
+    """Archivos de firmware que el núcleo pidió y no encontró, con la placa que los pidió."""
+    v = {}; hay = bool(glob.glob('/sys/class/net/*/wireless'))
+    for l in corre('journalctl', '-k', '-b', '-o', 'cat', '--no-pager')[1].splitlines():
+        m = re.search(r'(?:^\S+ (\S+): )?.*(?:Direct firmware load for|firmware: failed to load) (\S+)', l)
+        if m and not m[2].startswith('regulatory') and not (hay and m[2].startswith('iwlwifi')) and not os.path.exists(f'{FW}/{m[2]}'): v[m[2]] = m[1] or ''
+    return v
+def consigue(f):
+    """Busca en los índices de Debian qué paquete trae cada archivo, baja el paquete (apt comprueba la firma) y extrae sólo lo pedido."""
+    donde = {}; arq = corre('dpkg', '--print-architecture')[1].strip()
+    for parte in ('non-free-firmware', 'main', 'non-free'):
+        for a in (arq, 'all'):
+            if parte == 'main' and a == arq: continue # pesa demasiado y casi no trae firmware
+            try:
+                with urllib.request.urlopen(f'{DEB}/dists/trixie/{parte}/Contents-{a}.gz', timeout=60) as r, gzip.open(r, 'rt', errors='replace') as g:
+                    for l in g:
+                        p = l.split()
+                        if len(p) == 2 and '/firmware/' in p[0]:
+                            n = p[0].split('/firmware/', 1)[1]
+                            for x in f:
+                                if n == x or n == x + '.xz' or n == x + '.zst': donde.setdefault(p[1].split(',')[0].split('/')[-1], []).append((x, p[0]))
+            except (OSError, EOFError): continue
+    if not donde: return []
+    D = '/run/blackline-fw'; os.makedirs(D, exist_ok=True); corre('apt-get', 'update', t=240); listo = []
+    for paq, arch in donde.items():
+        if subprocess.run(['apt-get', 'download', paq], cwd=D, capture_output=True, timeout=600).returncode: continue
+        for deb in glob.glob(f'{D}/{paq}_*.deb'):
+            corre('dpkg-deb', '-x', deb, f'{D}/x', t=300); os.remove(deb)
+            for x, ruta in arch:
+                o = f'{D}/x/{ruta}'
+                if not os.path.isfile(o): continue
+                s = f'{FW}/{x}' + (os.path.splitext(o)[1] if o.endswith(('.xz', '.zst')) else ''); os.makedirs(os.path.dirname(s), exist_ok=True); corre('cp', '-L', o, s); listo.append(x)
+    return listo
+def aplica():
+    if os.path.isdir(FW): open('/sys/module/firmware_class/parameters/path', 'w').write(FW)
+def reconecta(lugar):
+    for bus in ('pci', 'usb'):
+        d = f'/sys/bus/{bus}/devices/{lugar}/driver'
+        if lugar and os.path.exists(d):
+            r = os.path.realpath(d)
+            for a in ('unbind', 'bind'):
+                try: open(f'{r}/{a}', 'w').write(lugar)
+                except OSError: pass
+def controladores():
+    f = faltantes()
+    if f:
+        dice('firmware pedido y ausente: ' + ', '.join(f)); listo = consigue(f)
+        if listo:
+            aplica(); dice('firmware conseguido: ' + ', '.join(listo)); [reconecta(f[x]) for x in dict.fromkeys(listo)]
+    sin = sin_controlador(); open(ESTADO + '.t', 'w').write(json.dumps({'sin': sin, 'firmware': sorted(faltantes())}, ensure_ascii=False)); os.replace(ESTADO + '.t', ESTADO)
+if __name__ == '__main__':
+    if sys.argv[1:] == ['aplica']: aplica(); sys.exit()
+    hecho = False; time.sleep(25)
+    while True:
+        for tarea in (servicios, escritorio, sonido, bateria):
+            try: tarea()
+            except Exception as e: dice(f'{tarea.__name__}: {e}')
+        if not hecho and corre('nmcli', '-t', 'networking', 'connectivity')[1].strip() == 'full':
+            hecho = True
+            try: controladores()
+            except Exception as e: dice(f'controladores: {e}')
+        time.sleep(30)

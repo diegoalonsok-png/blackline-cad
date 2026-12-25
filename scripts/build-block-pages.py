@@ -38,6 +38,8 @@ CATS = {
           "Árboles, arbustos, palmeras y equipamiento exterior en planta y alzado.", "Trees, shrubs, palms and outdoor equipment in plan and elevation."),
  "vehicle": ("vehiculos", "vehicles", "Bloques CAD de vehículos y maquinaria", "Vehicle and machinery CAD blocks",
              "Autos, camionetas, camiones, motos, bicicletas y maquinaria de obra en planta y vista.", "Cars, vans, trucks, motorcycles, bikes and construction machinery in plan and side view."),
+ "people": ("personas", "people", "Bloques CAD de personas", "People CAD blocks",
+            "Personas sentadas, caminando, leyendo o trabajando, en planta y vista, para dar escala al dibujo.", "People sitting, walking, reading or working, in plan and elevation, to give scale to a drawing."),
  "symbols": ("simbologia-instalaciones", "symbols-services", "Simbología e instalaciones en CAD", "CAD symbols and building services",
              "Símbolos eléctricos, sanitarios y de incendio, flechas, norte y rótulos.", "Electrical, plumbing and fire symbols, arrows, north signs and title marks."),
  "bathplans": ("plantas-banos", "bathroom-plans", "Plantas de baños en CAD", "Bathroom floor plans in CAD",
@@ -80,8 +82,8 @@ def head(L, title, desc, path, a_es, a_en, image=None, ld=None):
          '<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s">' % (E(title), E(desc), E(BASE + path))]
     if image: t.append('<meta property="og:image" content="%s">' % E(BASE + image))
     if ld: t.append('<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"))
-    t.append('<script src="/assets/cad-analytics.js" defer></script>' + CSS + "</head><body>")
-    t.append('<header><a class="brand" href="/blocks/%s">BLACKLINE <b>BLOCKS</b></a><nav><a href="%s">%s</a><a href="/plans/%s">Blackline Plans</a><a href="/convert/%s">Blackline Convert</a><a href="%s" hreflang="%s" lang="%s">%s</a></nav></header>'
+    t.append('<script src="/assets/cad-analytics.js" defer></script>' + CSS + '<script defer src="/assets/mind-link.js?v=2"></script></head><body>')
+    t.append('<header><a class="brand" href="/blocks/%s">BLACKLINE <b>BLOCKS</b></a><nav><a href="%s">%s</a><a href="/plans/%s">Blackline Plans</a><a href="/convert/%s">Blackline Convert</a><a href="/os/" title="Blackline OS">OS</a><a href="%s" hreflang="%s" lang="%s">%s</a></nav></header>'
              % ("" if es else "?lang=en", "/blocks/categorias" if es else "/blocks/categories", "Categorías" if es else "Categories", "" if es else "?lang=en",
                 "" if es else "?lang=en", a_en if es else a_es, "en" if es else "es", "en" if es else "es", "English" if es else "Español"))
     return "".join(t)

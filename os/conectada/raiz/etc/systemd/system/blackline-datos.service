@@ -1,0 +1,11 @@
+[Unit]
+Description=Espacio de datos de Blackline OS
+DefaultDependencies=no
+After=local-fs.target systemd-udev-trigger.service
+Before=cups.service cups.socket avahi-daemon.service NetworkManager.service bluetooth.service blackline-equipo.service blackline-sesion.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/blackline/datos
+[Install]
+WantedBy=multi-user.target

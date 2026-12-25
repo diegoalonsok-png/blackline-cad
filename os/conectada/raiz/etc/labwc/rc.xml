@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <core><decoration>client</decoration><gap>0</gap></core>
+  <keyboard>
+    <default/>
+    <keybind key="Print"><action name="Execute" command="/usr/lib/blackline/captura toda"/></keybind>
+    <keybind key="A-S-3"><action name="Execute" command="/usr/lib/blackline/captura toda"/></keybind>
+    <keybind key="A-S-4"><action name="Execute" command="/usr/lib/blackline/captura"/></keybind>
+    <keybind key="XF86AudioRaiseVolume"><action name="Execute" command="wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"/></keybind>
+    <keybind key="XF86AudioLowerVolume"><action name="Execute" command="wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"/></keybind>
+    <keybind key="XF86AudioMute"><action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"/></keybind>
+    <keybind key="XF86AudioMicMute"><action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"/></keybind>
+    <keybind key="XF86MonBrightnessUp"><action name="Execute" command="brightnessctl -q -c backlight set 7%+"/></keybind>
+    <keybind key="XF86MonBrightnessDown"><action name="Execute" command="brightnessctl -q -c backlight --min-value=1 set 7%-"/></keybind>
+    <keybind key="XF86KbdBrightnessUp"><action name="Execute" command="brightnessctl -q -d *kbd_backlight set 20%+"/></keybind>
+    <keybind key="XF86KbdBrightnessDown"><action name="Execute" command="brightnessctl -q -d *kbd_backlight set 20%-"/></keybind>
+  </keyboard>
+  <libinput>
+    <device category="touchpad"><tap>yes</tap><tapAndDrag>yes</tapAndDrag><disableWhileTyping>yes</disableWhileTyping><clickMethod>clickfinger</clickMethod></device>
+  </libinput>
+  <windowRules><windowRule identifier="*"><action name="Maximize"/></windowRule></windowRules>
+</labwc_config>

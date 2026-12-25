@@ -2,6 +2,8 @@
    The default interface (Clásica) stays exactly as it is and is what every new user sees.
    A skin only sets .app[data-bl-skin] (styles in cad-skins.css); no command, tool, geometry,
    canvas colour or palette position is changed, and the single right-hand palette column is kept.
+   One exception, asked for by the owner: Cápsulas and Axonométrico also show the sheet in their own paper
+   colours. They are never stored and the person's own colours come back when leaving them.
    The choice is saved per browser in localStorage ('cad2d-ui-skin'). */
 (function initInterfaceSkins(){
  'use strict';
@@ -16,6 +18,8 @@
   ['minimal','Minimal','Minimal','#1b1d21','#202329','#e3a43a','#8a929b'],
   ['neon','Neon','Neón','#1c1f25','#1a1e25','#33e0ff','#ff3cac'],
   ['pop','Pop','Pop','#26d4ec','#ffd23f','#ff3d9a','#111111'],
+ ['capsulas','Capsules','Cápsulas','#ffffff','#f9c62f','#dd0b2c','#2557d6'],
+ ['axon','Axonometric','Axonométrico','#ebe9e6','#f5f3f1','#ff5348','#111111'],
  ['blueprint','Blueprint','Cianotipia','#0b3160','#11427a','#ffffff','#9fbde0'],
  ['drafting','Drafting table','Tablero','#e3d9c3','#f4eee0','#b8322a','#2a2722'],
  ['concrete','Concrete','Hormigón','#38393c','#3d3e42','#ff7a1a','#a3a19b'],
@@ -27,8 +31,22 @@
  const es=()=>{const v=document.querySelector('.brandbar select')?.value||'';return v?/^es/i.test(v):/^es/i.test(document.documentElement.lang||'')};
 
  function read(){try{const v=localStorage.getItem(KEY)||'';return valid.has(v)?v:''}catch(e){return ''}}
+ // Sheet colours of Cápsulas and Axonométrico: paper, grid, axes, cursor, selection. Shown, never stored.
+ const FIELDS=['modelBgColor','modelGridColor','modelAxesColor','cursorColor','selectionColor'],PAPERS={axon:['#ebe9e6','#f2c8c3','#d9625a','#d13a2f','#e0392d'],capsulas:['#ffffff','#e9dfda','#b9aca6','#dd0b2c','#2557d6']};
+ let own=null;
+ function sheet(values){
+  let kept=null,ok=false;try{kept=localStorage.getItem('cad2d-display-colors');ok=true}catch(e){}
+  FIELDS.forEach((f,i)=>{const el=document.getElementById(f);if(el&&values[i]){el.value=values[i];el.dispatchEvent(new Event('input',{bubbles:true}))}});
+  if(ok)try{if(kept===null)localStorage.removeItem('cad2d-display-colors');else localStorage.setItem('cad2d-display-colors',kept)}catch(e){}
+ }
+ function paperFor(id){
+  const now=FIELDS.map(f=>document.getElementById(f)?.value||''),mine=Object.values(PAPERS).some(p=>p[0]===now[0]);
+  if(PAPERS[id]){if(!own)own=now;sheet(PAPERS[id])}
+  else if(own){const back=own;own=null;if(mine)sheet(back)}
+ }
  function apply(id,save){
   if(id)app.dataset.blSkin=id;else delete app.dataset.blSkin;
+  paperFor(id);
   if(save)try{if(id)localStorage.setItem(KEY,id);else localStorage.removeItem(KEY)}catch(e){}
   panel.querySelectorAll('button[data-skin]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===id)));
   window.dispatchEvent(new Event('resize'));

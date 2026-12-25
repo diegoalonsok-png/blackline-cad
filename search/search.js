@@ -32,7 +32,7 @@ function showCorrection(q){
  if(!value)return;
  const b=el("button",caption);b.type="button";b.onclick=()=>submitText(value);panel.append(b);
 }
-const localIndex=[{title:"CAD2D3D BIM",url:"/",content:"Editor CAD 2D y arquitectura BIM",tags:"cad dibujo arquitectura editor cad2d3d"},{title:"Blackline Blocks",url:"/blocks/",content:"Biblioteca de bloques CAD 2D y 3D",tags:"bloques blocks dwg dxf mobiliario 2d 3d"},{title:"Blackline Plans",url:"/plans/",content:"Biblioteca de plantas de arquitectura",tags:"plantas planos arquitectura plans floor plan vivienda casa"},{title:"Blackline Convert",url:"/convert/",content:"Conversor de archivos CAD y documentos",tags:"conversor convertir convert converter pdf dxf dwg"},{title:"REALITY",url:"/reality/",content:"Fotogrametría y reconstrucción 3D",tags:"fotogrametria fotogrametría reality"},{title:"Vitruvius Digital Library",url:"https://vitruvius-digital-library.org/",content:"Biblioteca digital de Vitruvio",tags:"vitruvio vitruvius vitruvia biblioteca"}];
+const localIndex=[{title:"CAD2D3D BIM",url:"/",content:"Editor CAD 2D y arquitectura BIM",tags:"cad dibujo arquitectura editor cad2d3d"},{title:"Blackline Blocks",url:"/blocks/",content:"Biblioteca de bloques CAD 2D y 3D",tags:"bloques blocks dwg dxf mobiliario 2d 3d"},{title:"Blackline Hatches",url:"/hatches/",content:"Biblioteca de sombreados de arquitectura en PAT y DXF",tags:"sombreado sombreados hatch hatches trama pat ladrillo textura patron"},{title:"Blackline Textures",url:"/textures/",content:"Texturas de arquitectura para 3D con bump, normal, rugosidad y desplazamiento",tags:"textura texturas texture textures bump normal roughness pbr material render ladrillo madera marmol hormigon"},{title:"Blackline Plans",url:"/plans/",content:"Biblioteca de plantas de arquitectura",tags:"plantas planos arquitectura plans floor plan vivienda casa"},{title:"Blackline Convert",url:"/convert/",content:"Conversor de archivos CAD y documentos",tags:"conversor convertir convert converter pdf dxf dwg"},{title:"REALITY",url:"/reality/",content:"Fotogrametría y reconstrucción 3D",tags:"fotogrametria fotogrametría reality"},{title:"Vitruvius Digital Library",url:"https://vitruvius-digital-library.org/",content:"Biblioteca digital de Vitruvio",tags:"vitruvio vitruvius vitruvia biblioteca"}];
 function localSearch(q){
  const terms=(fold(q).match(/[a-z0-9]+/g)||[]).filter(t=>!/^(el|los|de|del|para|a|to|the|how|do|i|como|puedo|un|una|en|por|favor)$/.test(t));
  if(!terms.length)return [];
@@ -67,87 +67,58 @@ async function learnResult(r,ordered,b){
 }
 function scoreFeatures(r){return validVector(r.features)?r.features.reduce((s,x,i)=>s+x*modelWeights[i],0):1;}
 
-function setTheme(dark){document.documentElement.dataset.theme=dark?"dark":"light";document.body.style.removeProperty("background-color");$("color").value=dark?"#151515":"#ffffff"}
-setTheme(true);
-$("theme").onclick=()=>setTheme(document.documentElement.dataset.theme!=="dark");
-$("paint").onclick=()=>{$("palette").hidden=!$("palette").hidden;$("paint").setAttribute("aria-expanded",String(!$("palette").hidden))};
-$("color").oninput=()=>{const c=$("color").value;const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));setTheme(.299*v[0]+.587*v[1]+.114*v[2]<128);$("color").value=c;document.body.style.backgroundColor=c};
-$("resetColor").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark");
+// Aspecto: tema (claro, oscuro o el del equipo), combinación de color e imagen propia. Queda sólo en este navegador.
+const BACK="blackline-search-look",PAIRS=[["#151515","#ffffff","Graphite","Grafito"],["#000000","#ffffff","Black","Negro"],["#0f2338","#e6eef8","Navy","Marino"],["#1b2a4a","#dfe7f7","Ink blue","Azul tinta"],["#12332f","#e2f0ec","Pine","Pino"],["#24361c","#eaf1e2","Olive","Oliva"],["#3b2413","#f6ece0","Copper","Cobre"],["#432018","#f9e6df","Brick","Ladrillo"],["#3d1a2c","#f8e4ec","Wine","Vino"],["#2c2145","#ece6f8","Violet","Violeta"],["#33302a","#f3efe6","Sand","Arena"],["#2a3238","#e8edf0","Steel","Acero"]];
+let look={mode:"dark",pair:0,own:"",src:"",strength:45},picture=null;
+const system=matchMedia("(prefers-color-scheme: dark)"),isDark=()=>look.mode==="dark"||look.mode==="auto"&&system.matches;
+const light=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.slice(i,i+2),16)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+function keepLook(){try{localStorage.setItem(BACK,JSON.stringify(look));return true}catch{const s=look.src;try{localStorage.setItem(BACK,JSON.stringify({...look,src:""}))}catch{}return !s}}
+function paintLook(){
+ const base=look.own||PAIRS[look.pair][isDark()?0:1],dark=light(base)<.18,ink=dark?"#ffffff":"#101418",mix=(n,c=base)=>`color-mix(in srgb,${c} ${n}%,${ink})`,r=document.documentElement;
+ r.dataset.theme=dark?"dark":"light";const plain=!look.own&&look.pair===0;
+ for(const [k,v] of [["--bg",base],["--fg",dark?"#dcdcdc":"#1c2126"],["--card",mix(94)],["--panel",mix(96)],["--border",mix(dark?83:80)],["--muted",mix(picture?12:dark?42:38)]])plain&&dark&&!picture?r.style.removeProperty(k):r.style.setProperty(k,v);
+ document.body.classList.toggle("with-picture",!!picture);$("backdrop")?.remove();if(picture){const c=document.createElement("canvas");c.id="backdrop";c.setAttribute("aria-hidden","true");c.width=picture.width;c.height=picture.height;c.getContext("2d").drawImage(picture,0,0);c.style.opacity=look.strength/100*.85;document.body.prepend(c)}
+ // Panel: vista previa y estado de cada control.
+ const pv=$("palPreview"),k=pv.querySelector("canvas"),x=k.getContext("2d");pv.style.background=base;pv.style.color=ink;x.clearRect(0,0,320,180);if(picture){const s=Math.max(320/picture.width,180/picture.height),w=picture.width*s,h=picture.height*s;x.globalAlpha=look.strength/100*.85;x.drawImage(picture,(320-w)/2,(180-h)/2,w,h);x.globalAlpha=1}
+ $("palName").textContent=look.own?look.own.toUpperCase():tr(PAIRS[look.pair][2],PAIRS[look.pair][3]);
+ for(const b of $("palMode").children)b.setAttribute("aria-pressed",String(b.dataset.m===look.mode&&!look.own));
+ [...$("swatches").children].forEach((b,i)=>{b.setAttribute("aria-pressed",String(!look.own&&i===look.pair));b.setAttribute("aria-label",tr(PAIRS[i][2],PAIRS[i][3]));b.title=b.getAttribute("aria-label")});
+ $("color").value=base;$("dropPicture").hidden=$("strengthRow").hidden=!picture;$("pickPicture").textContent=picture?tr("Change image","Cambiar imagen"):tr("Choose an image","Elegir una imagen");$("strength").value=look.strength;
+}
+function changeLook(o){Object.assign(look,o);paintLook();return keepLook()}
+// La política de la página no admite imágenes ajenas: la propia se achica y se dibuja en un lienzo, detrás de todo.
+async function backPicture(f){const i=await createImageBitmap(f),k=Math.min(1,1920/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext("2d").drawImage(i,0,0,c.width,c.height);i.close();picture=c;return c.toDataURL("image/jpeg",.8)}
 $("q").addEventListener("input",()=>$("correction").replaceChildren());
 $("learn").onchange=()=>{if(!$("learn").checked){resetLearning();rows=rows.map(({features,...r})=>r)}if(rows.length)render(lastResearch)};
 $("localOnly").onchange=()=>{erase();$("status").textContent=$("localOnly").checked?T("Índice local · sin transmisión de consultas"):T("Modo estándar");};
 $("quantumMode").onchange=()=>{erase();$("status").textContent=$("quantumMode").checked?T("Modo Quantum solicitado · sin degradación automática"):T("Modo estándar");};
 function erase(){
- removeReference();window.VitruviaEntityResolver?.clearCache();clearCode();clearResults();resetLearning();
+ talked=[];
+ imageEpoch++;speech?.abort();$("inputStatus").textContent="";
+ removeReference();clearCode();clearResults();resetLearning();
  $("form").reset();$("learn").checked=false;
  scope="all";updateScopes();
 }
-$("erase").onclick=()=>{erase();$("q").focus()};window.addEventListener("pagehide",erase);
-// Entity-first retrieval follows Vitruvia's canonical title and redirect strategy.
+window.addEventListener("pagehide",erase);
+// De qué trata la búsqueda lo decide el servidor (lib/topic.mjs), que consulta la enciclopedia en los dos idiomas.
 function entityKey(s){return fold(s).replace(/[^\p{L}\p{N}]/gu,"")}
 function simpleSubject(q){return q.trim().split(/\s+/).length<=5&&!/[?!]/.test(q)&&!/^(?:who|what|when|where|how|why|quien|que|cuando|donde|como|por que)\b/i.test(fold(q))&&!/\b(?:dwg|dxf|cad|3d|download|descargar|comprar|buy)\b/i.test(q)}
-async function encyclopediaSearch(q,language,signal,skip=false,onEarly=null){
+async function encyclopediaSearch(q,language,signal,skip=false){
  if(skip)return [];
- const locale=language==="es"?"es":"en",ctrl=new AbortController(),stop=()=>ctrl.abort(),timer=setTimeout(stop,4800);
- if(signal.aborted)stop();else signal.addEventListener("abort",stop,{once:true});
- const request=async(host,params)=>{
-  const url=new URL("https://"+host+"/w/api.php");
-  url.search=new URLSearchParams({...params,format:"json",formatversion:"2",origin:"*"});
-  const res=await fetch(url,{signal:ctrl.signal,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"});
-  if(!res.ok)throw Error("source unavailable");const data=await res.json();if(data.error)throw Error("source API error");return data;
- };
- const parse=(data,l,canonical=false)=>(Array.isArray(data.query?.pages)?data.query.pages:[]).sort((a,b)=>(a.index||0)-(b.index||0)).flatMap(x=>{
-  const u=clean(x.fullurl),image=clean(x.thumbnail?.source);
-  if(!u||u.hostname!==l+".wikipedia.org"||!x.title||x.missing||x.pageprops?.disambiguation!==undefined)return [];
-  const text=String(x.extract||"").replace(/\s+/g," ").slice(0,1200);
-  return [{url:u.href,title:String(x.title).slice(0,300),content:text,source:"Wikipedia",kind:"web",
-   entity:canonical&&!!text,description:String(x.description||"").slice(0,180),
-   image:image?.hostname==="upload.wikimedia.org"&&image.protocol==="https:"?image.href:null}];
- });
- const props={prop:"extracts|info|pageimages|pageprops",exintro:"1",explaintext:"1",exlimit:"8",inprop:"url",pithumbsize:"320",pilimit:"8"};
- const focus=typeof window!=="undefined"&&window.BlacklineMeaning?.analyze(q);
- const topic=focus?.question||focus?.constraints?.active?focus.subject:q;
- const search=l=>request(l+".wikipedia.org",{...props,action:"query",generator:"search",gsrsearch:topic,gsrlimit:"8"}).then(d=>parse(d,l));
- const lookup=l=>request(l+".wikipedia.org",{...props,action:"query",titles:q,redirects:"1"}).then(d=>parse(d,l,true));
- const resolve=async()=>{
-  if(!simpleSubject(q))return [];
-  const hits=await Promise.allSettled([...new Set([locale,"es","en"])].map(l=>request("www.wikidata.org",{action:"wbsearchentities",search:q,language:l,type:"item",limit:"5"})));
-  const exact=hits.flatMap(h=>h.status==="fulfilled"?(h.value.search||[]):[]).find(x=>/^Q\d+$/.test(x.id)&&[x.label,x.match?.text,...(x.aliases||[])].some(n=>entityKey(n||"")===entityKey(q)));
-  if(!exact)return [];
-  const data=await request("www.wikidata.org",{action:"wbgetentities",ids:exact.id,props:"sitelinks|descriptions",languages:"en|es",sitefilter:"enwiki|eswiki"});
-  const entity=data.entities?.[exact.id],l=entity?.sitelinks?.[locale+"wiki"]?locale:entity?.sitelinks?.eswiki?"es":"en",title=entity?.sitelinks?.[l+"wiki"]?.title;
-  if(!title)return [];
-  const pages=parse(await request(l+".wikipedia.org",{...props,action:"query",titles:title,redirects:"1"}),l,true);
-  return pages.map(row=>({...row,description:entity.descriptions?.[locale]?.value||entity.descriptions?.[l]?.value||row.description,source:"Wikipedia / Wikidata",qid:exact.id}));
- };
- try{
-  // A precise local-language article may be ready while cross-language
-  // disambiguation and related records are still pending.
-  const initial=search(locale);
-  const jobs=[initial];
-  // Questions can use the exact topic article as evidence, without promoting it to an entity card.
-  // Render whichever source arrives first; the other request can still improve coverage.
-  if(focus?.question&&!focus.constraints.active){
-    const emit=items=>{if(onEarly&&!ctrl.signal.aborted&&items.length)onEarly(items)};
-    initial.then(emit).catch(()=>{});
-    if(topic&&topic.length<=100&&!focus.compare){
-      const topicJob=request(locale+".wikipedia.org",{...props,action:"query",titles:topic,redirects:"1"}).then(d=>parse(d,locale));
-      topicJob.then(emit).catch(()=>{});jobs.push(topicJob);
-    }
-  }
-  if(simpleSubject(q)){
-    const direct=lookup(locale);
-    if(onEarly)direct.then(items=>{if(!ctrl.signal.aborted&&items.some(x=>x.entity))onEarly(items)}).catch(()=>{});
-    const other=locale==="en"?"es":"en";
-    jobs.push(direct,lookup(other),search(other),resolve());
-  }
-  const results=await Promise.allSettled(jobs);
-  if(results.every(x=>x.status==="rejected"))throw Error("encyclopedia unavailable");
-  const rows=results.flatMap(x=>x.status==="fulfilled"?x.value:[]);
-  const canonical=rows.filter(x=>x.entity).sort((a,b)=>Number(!!b.qid)-Number(!!a.qid));
-  const exact=rows.filter(x=>!x.entity&&x.content&&(entityKey(x.title)===entityKey(q)||(simpleSubject(q)&&typeof window!=="undefined"&&window.VitruviaEntityResolver?.fullNameMatch(q,x.title)&&window.VitruviaEntityResolver.academicCandidate(q,x))));
-  return mergeResults(canonical,exact.map(x=>({...x,entity:true})),rows);
- }finally{clearTimeout(timer);signal.removeEventListener("abort",stop)}
+ const focus=typeof window!=="undefined"&&window.BlacklineMeaning?.analyze(q),asked=!!focus?.question,ask=asked||focus?.constraints?.active?focus.subject||q:q;
+ const res=await fetch("/search/topic",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({q:ask,lang:language})});
+ const data=res.ok?await res.json():await (await import("/lib/topic.mjs")).topic(ask,language,{signal});
+ const row=(x,entity)=>{const u=clean(x?.url),image=clean(x?.image),site=clean(x?.site);if(!u||!/^(?:es|en)\.wikipedia\.org$/.test(u.hostname)||!x.title)return [];
+  return [{url:u.href,title:String(x.title).slice(0,300),content:String(x.content||"").slice(0,1200),source:"Wikipedia",kind:"web",entity,names:entity&&x.names?{en:String(x.names.en||"").slice(0,200),es:String(x.names.es||"").slice(0,200)}:null,lang:x.lang,qid:x.qid,description:String(x.description||"").slice(0,180),site:site?.href||null,
+   others:(Array.isArray(x.others)?x.others:[]).slice(0,4).map(o=>({title:String(o.title).slice(0,120),description:String(o.description||"").slice(0,100)})),
+   image:/^(?:upload|thumb)\.wikimedia\.org$/.test(image?.hostname||"")&&image.protocol==="https:"?image.href:null}]};
+ return [...(data.entity?row(data.entity,!asked):[]),...(data.related||[]).flatMap(x=>row(x,false))];
+}
+// Con el tema claro, un resultado que sólo comparte el nombre (un aceite Borges, un gimnasio Einstein) no compite con los que hablan de él.
+const plainWords=s=>fold(s).match(/[\p{L}]{5,}/gu)||[];
+function aboutTopic(topic,q){
+ const name=new Set(plainWords(q)),known=new Set(plainWords(topic.title+" "+topic.description+" "+topic.content).filter(w=>!name.has(w)&&!/^(?:sobre|entre|desde|hasta|donde|cuando|tambien|which|their|there|these|other|after|being|first|known|about|where|while|would|considerado|conocido)$/.test(w))),site=topic.site?new URL(topic.site).hostname.replace(/^www\./,""):"";
+ return r=>{const h=new URL(r.url).hostname.replace(/^www\./,"");if(site&&h===site)return 9;return new Set(plainWords(r.title+" "+r.content).filter(w=>known.has(w))).size};
 }
 function reliableExcerpt(item,rows){
  const row=rows.find(r=>r.url===item.url);if(!row)return false;
@@ -163,6 +134,22 @@ function mergeResults(...groups){
 
 let answer=[],report=null;
 const tr=(en,es)=>lang==="es"?es:en;
+$("swatches").replaceChildren(...PAIRS.map((p,i)=>{const b=document.createElement("button");b.type="button";b.style.background=`linear-gradient(${p[0]} 50%,${p[1]} 50%)`;b.onclick=()=>changeLook({pair:i,own:""});return b}));
+for(const b of $("palMode").children)b.onclick=()=>changeLook({mode:b.dataset.m,own:""});
+$("theme").onclick=()=>changeLook({mode:document.documentElement.dataset.theme==="dark"?"light":"dark",own:""});
+system.addEventListener("change",()=>{if(look.mode==="auto")paintLook()});
+const openPalette=on=>{$("palette").hidden=!on;$("paint").setAttribute("aria-expanded",String(on));document.body.classList.toggle("with-palette",on);if(on)$("closePalette").focus()};
+$("paint").onclick=()=>openPalette($("palette").hidden);$("closePalette").onclick=()=>{openPalette(false);$("paint").focus()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("palette").hidden){openPalette(false);$("paint").focus()}});
+$("color").oninput=()=>changeLook({own:$("color").value});
+$("strength").oninput=()=>changeLook({strength:+$("strength").value});
+$("pickPicture").onclick=()=>$("pictureFile").click();
+$("dropPicture").onclick=()=>{picture=null;changeLook({src:""})};
+$("pictureFile").onchange=async()=>{const f=$("pictureFile").files[0];$("pictureFile").value="";if(!f)return;const say=t=>{$("pictureNote").textContent=t};try{const src=await backPicture(f);say(changeLook({src})?tr("Done. It stays only in this browser.","Listo. Queda sólo en este navegador."):tr("It shows until you close the page: there is no room to save it.","Se ve hasta cerrar la página: no hay lugar para guardarla."))}catch{say(tr("That image could not be opened. Try a JPG or PNG.","No se pudo abrir esa imagen. Probá con JPG o PNG."))}};
+$("resetColor").onclick=()=>{picture=null;look={mode:"dark",pair:0,own:"",src:"",strength:45};try{localStorage.removeItem(BACK)}catch{}paintLook()};
+try{const v=JSON.parse(localStorage.getItem(BACK)||"null");if(v&&["light","dark","auto"].includes(v.mode)&&PAIRS[v.pair]&&/^(?:#[0-9a-f]{6})?$/i.test(v.own)&&v.strength>=15&&v.strength<=100)look={mode:v.mode,pair:v.pair,own:v.own,strength:v.strength,src:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v.src||"")?v.src:""}}catch{}
+if(look.src){const raw=atob(look.src.slice(23));createImageBitmap(new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:"image/jpeg"})).then(b=>{picture=b;paintLook()}).catch(()=>{})}
+paintLook();
 const scopes=[...document.querySelectorAll("[data-scope]")];
 let scope="all",catalogue=null,cadHits=[],cadQuery=null,limit=0;
 const scopeName=k=>({plans:tr("Plans","Plantas"),blocks:tr("Blocks","Bloques"),commands:tr("Commands","Comandos")})[k];
@@ -211,12 +198,12 @@ for(const b of scopes)b.onclick=()=>{
 function clearResults(){
  epoch++;run?.abort();run=null;learnRun?.abort();learnRun=null;
  cadQuery=null;cadHits=[];limit=0;
- rows=[];report=null;answer=[];relatedItems=[];lastResearch=false;
- submitted="";firstAnswerMs=null;analysis=null;photos=[];pictureIndex=0;stopSummary();
+ rows=[];report=null;answer=[];relatedItems=[];sidePhotos=[];lastResearch=false;
+ submitted="";asking=null;royal=null;firstAnswerMs=null;analysis=null;photos=[];pictureIndex=0;stopSummary();
  if($("viewer").open)$("viewer").close();
  $("picture").replaceChildren();$("photos").replaceChildren();$("photos").hidden=true;
  $("followups").replaceChildren();
- for(const id of ["correction","results","research","catalogue","related","status"])$(id).replaceChildren();
+ for(const id of ["correction","results","overview","research","next","catalogue","related","status"])$(id).replaceChildren();
  for(const id of ["related","catalogue","cancel","retry"])$(id).hidden=true;
  document.body.classList.remove("has-results");
 }
@@ -268,8 +255,13 @@ function cadCard({item:x,type,delta}){
  }
  const action=el("span",plan?tr("View drawing ↗","Ver lámina ↗"):tr("Open in Blocks ↗","Abrir en Bloques ↗"));
  action.className="cad-link";a.append(action);
- return a;
+ const files=directFiles(x);if(!files.length)return a;
+ const box=el("div"),row=el("div");box.className="cad-item";row.className="cad-files";
+ for(const [name,url,zipped] of files){const b=el("button",tr("Download ","Descargar ")+name);b.type="button";b.onclick=async()=>{b.disabled=true;try{const r=await fetch(url,{credentials:"omit"});if(!r.ok)throw 0;const blob=zipped&&!/gzip/.test(r.headers.get("content-encoding")||"")?await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).blob():await r.blob();save(blob,x.id+"."+name.toLowerCase())}catch{window.open(u.href,"_blank","noopener")}b.disabled=false};row.append(b)}
+ box.append(a,row);return box;
 }
+// Láminas propias con el archivo CAD al lado de su imagen: se bajan sin salir del buscador.
+function directFiles(x){const m=String(x.image||"").match(/^(\/assets\/arq-tipologias\/v1\/[\w-]+)\.webp$/);return m?[["DWG",m[1]+".dwg"],["DXF",m[1]+".dxf.gz",true]].filter(f=>x.formats.includes(f[0])):[]}
 function commandRow(x){
  const card=el("article");card.className="command-match";
  const label=el("div"),details=el("div"),copy=el("button",tr("Copy command","Copiar comando"));
@@ -344,7 +336,7 @@ function showCounts(){
  if(stopped)info.push(tr("Search stopped","Búsqueda detenida"));
  else if(unavailable)info.push(tr("Web service unavailable","Servicio web no disponible"));
  else if(pending)info.push(firstAnswerMs==null?tr("Searching the web…","Buscando en la web…"):tr("Checking other sources…","Consultando más fuentes…"));
- else if(!count&&!sites.size&&!photos.length&&!reference)info.push(tr("No matches. Try fewer terms or change the filter.","Sin coincidencias. Probá con menos palabras o cambiá el filtro."));
+ else if(!count&&!sites.size&&!photos.length&&!reference&&!$("overview").childElementCount)info.push(tr("No matches. Try fewer terms or change the filter.","Sin coincidencias. Probá con menos palabras o cambiá el filtro."));
  if(firstAnswerMs!=null)info.push(tr("First answer in ","Primera respuesta en ")+Math.max(.01,firstAnswerMs/1000).toFixed(2)+" s");
  else if(!pending&&(count||sites.size||photos.length))info.push((ms/1000).toFixed(2)+" s");
  $("status").textContent=info.join(" · ");
@@ -355,26 +347,33 @@ function link(url,text){
  a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";return a;
 }
 let relatedItems=[];
-function renderRelated(ordered,featured){
+function renderRelated(){
  const panel=$("related");if(!panel)return;
- panel.replaceChildren();const items=[],seen=new Set();
- if(!$("localOnly").checked&&!$("quantumMode").checked){
-  for(const r of [...(featured?[featured]:[]),...ordered]){
-   if(!r.image||seen.has(r.image))continue;seen.add(r.image);items.push({...r,category:"image"});
-  }
-  items.push(...relatedItems);
+ panel.replaceChildren();const off=$("localOnly").checked||$("quantumMode").checked,pics=off?[]:sidePhotos,items=off?[]:relatedItems;
+ panel.hidden=!items.length&&!pics.length;if(panel.hidden)return;
+ if(pics.length){
+  const grid=el("div");grid.className="side-pictures";panel.append(el("h2",tr("Images","Imágenes")),grid);
+  // Si una foto no carga, entra la siguiente en su lugar.
+  let next=0;const put=()=>{if(next>=pics.length)return;const i=next++,r=pics[i],b=el("button"),img=el("img");b.type="button";b.title=r.title;b.setAttribute("aria-label",tr("Enlarge: ","Ampliar: ")+r.title);img.alt=r.title;img.decoding="async";img.onerror=()=>{b.remove();put()};img.src=via(r.image);b.onclick=()=>openPicture(i,pics);b.append(img);grid.append(b)};
+  for(let k=0;k<7;k++)put();
+  const more=el("button",tr("More images","Más imágenes"));more.type="button";more.className="side-more";more.onclick=()=>{scope="images";updateScopes();submitText(sideTerm||submitted)};panel.append(more);
  }
- panel.hidden=!items.length;if(!items.length)return;
- panel.append(el("h2",tr("Related to your search","Relacionado con tu búsqueda")));
- for(const [kind,label] of [["image",tr("Documentary images","Imágenes documentadas")],["book",tr("Books and editions","Libros y ediciones")],["album",tr("Albums","Discos")]]){
+ for(const [kind,label] of [["book",tr("Books and editions","Libros y ediciones")],["album",tr("Albums","Discos")]]){
   const group=items.filter(r=>r.category===kind).slice(0,6);if(!group.length)continue;
   panel.append(el("h3",label));const grid=el("div");grid.className="related-grid";
-  for(const r of group){const a=link(r.url,"");const img=el("img");img.src=r.image;img.alt=r.title;img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>{a.remove();if(!grid.children.length){grid.previousElementSibling?.remove();grid.remove();}};a.append(img,el("span",r.title),el("small",r.source||""));grid.append(a)}
+  for(const r of group){const a=link(r.url,"");const img=el("img");img.src=via(r.image);img.alt=r.title;img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>{a.remove();if(!grid.children.length){grid.previousElementSibling?.remove();grid.remove();}};a.append(img,el("span",r.title),el("small",r.source||""));grid.append(a)}
   panel.append(grid);
  }
 }
+// Fotos de lo que se busca, para cualquier tema: las del artículo si lo hay, y si no, las que llevan ese nombre.
+let sideTerm="";
+async function besidePhotos(q,topic,ticket,signal){
+ const name=topic?topic.title.replace(/\s*\([^)]*\)$/,""):(analysis?.subject||q).replace(/^(?:recetas?|c[oó]mo (?:se )?(?:hace|hacer|preparar|cocinar)|precios? de|fotos? de|im[aá]genes de|recipes? for|how to (?:make|cook)|best|mejores?|pictures of|photos of)\s+(?:(?:de|del|la|las|el|los|un|una|an?|the)\s+)*/i,"").replace(/\s+(?:recipes?|recetas?|precios?|price|(?:19|20)\d\d)$/i,"");if(!window.BlacklineImages?.beside||name.length>90)return;
+ try{const rows=await window.BlacklineImages.beside({title:topic?.title,lang:topic?.lang,terms:[name],lead:topic?.image},signal);
+  if(ticket!==epoch)return;sideTerm=name;sidePhotos=rows.length>1||topic?rows:[];renderRelated()}catch{}
+}
 async function relatedSearch(q,featured,signal){
- const topic=featured?.title||q;
+ const topic=(featured?.title||q).replace(/\s*\([^)]*\)$/,"");
  const music=/\b(?:band|musician|singer|composer|music group|rock group|cantante|musico|compositor|banda|grupo musical|album|disco|discography|discografia)\b/i.test(fold((featured?.description||"")+" "+(featured?.content||"").slice(0,350)+" "+q));
  const response=await fetch("/search/related",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:topic.slice(0,180),music}),signal});
  if(!response.ok)return [];
@@ -389,12 +388,14 @@ const facet=k=>({
  date:tr("Date","Fecha"),place:tr("Location","Ubicación"),compare:tr("Comparison","Comparación"),
  capital:tr("Capital","Capital"),quantity:tr("Quantity","Cantidad"),use:tr("Uses","Usos"),how:tr("Explanation","Explicación"),definition:tr("Definition","Definición")
 })[k];
-function openPicture(i){
- if(!photos.length)return;
+let shown=[],sidePhotos=[];
+const via=u=>window.BlacklineImages?.via?window.BlacklineImages.via(u):u;
+function openPicture(i,set){
+ if(set)shown=set;const photos=shown;if(!photos.length)return;
  pictureIndex=(i+photos.length)%photos.length;
  const r=photos[pictureIndex],img=el("img"),caption=el("figcaption");
  caption.id="pictureCaption";
- img.alt=r.title;img.referrerPolicy="no-referrer";img.src=r.image;
+ img.alt=r.title;img.referrerPolicy="no-referrer";img.src=via(r.image);
  caption.append(el("strong",r.title),el("small",[r.credit,r.license].filter(Boolean).join(" · ")),
    link(r.url,tr("Original, credits and license ↗","Original, créditos y licencia ↗")));
  $("picture").replaceChildren(img,caption);
@@ -415,15 +416,15 @@ function renderPhotos(){
  panel.append(el("h2",tr("Web images","Imágenes de Internet")+" · "+photos.length),grid);
  for(const [i,r] of photos.entries()){
    const card=el("article"),btn=el("button"),img=el("img");
-   btn.type="button";btn.onclick=()=>openPicture(i);
+   btn.type="button";btn.onclick=()=>openPicture(i,photos);
    img.alt="";img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";
    img.onerror=()=>{img.remove();btn.append(el("small",tr("Open source","Ver fuente")))};
-   img.src=r.image;
+   img.src=via(r.image);
    btn.append(img,el("span",r.title));
    card.append(btn,link(r.url,[r.credit||"Wikimedia Commons",r.license].join(" · ")+" ↗"));
    grid.append(card);
  }
- if($("viewer").open)openPicture(pictureIndex);
+ if($("viewer").open)openPicture(pictureIndex,photos);
 }
 function stopSummary(){
  summaryRun?.abort();summaryRun=null;
@@ -498,20 +499,109 @@ function continueTopic(q){
  return q;
 }
 
+// Orden de enciclopedia para cualquier tema: introducción, ficha a la derecha y secciones. En Egipto, además, los nombres reales con sus jeroglíficos.
+let royal=null;
+const ROYAL={horus:["Horus name","Nombre de Horus"],nebty:["Two Ladies name (nebty)","Nombre de las Dos Señoras (nebty)"],golden:["Golden Horus name","Nombre de Horus de Oro"],prenomen:["Throne name (nesut-bity)","Nombre de trono (nesut-bity)"],nomen:["Birth name (Sa-Ra)","Nombre de nacimiento (Sa-Ra)"],name:["Name in Egyptian","Nombre en egipcio"]};
+function royalSheet(featured,card){
+ const egypt=/\b(?:farao|pharaoh|egypt|egipt|egipci)/.test(fold(featured.description+" "+featured.content.slice(0,320)));
+ const key=featured.qid+lang,ticket=epoch;
+ if(royal?.key!==key)royal={key,job:(async()=>{
+  const body={want:"card",title:featured.title,en:featured.names?.en||"",es:featured.names?.es||"",lang:featured.lang,egypt};
+  const [res,signs]=await Promise.all([fetch("/search/topic",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(9000),body:JSON.stringify(body)}),egypt?import("/search/hiero.mjs?v=1"):{}]);
+  const sheet=res.ok?(await res.json()).sheet:null;return sheet&&{sheet,lay:signs.lay};
+ })().catch(()=>null)};
+ royal.job.then(d=>{if(d&&ticket===epoch&&card.isConnected&&!card.classList.contains("royal"))paintRoyal(featured,card,d)});
+}
+function glyphs(m){
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox",`0 -30 ${m.w} ${m.h+60}`);svg.setAttribute("class","glyphs");svg.setAttribute("aria-hidden","true");svg.style.aspectRatio=m.w+"/"+(m.h+60);
+ for(const g of m.signs){const t=document.createElementNS(ns,"text");t.setAttribute("x",g.x);t.setAttribute("y",g.y);t.setAttribute("font-size",g.s);t.textContent=g.char;svg.append(t)}return svg;
+}
+function paintRoyal(featured,card,{sheet,lay}){
+ const es=featured.lang==="es",say=(a,b)=>es?b:a,body=card.lastElementChild,image=card.querySelector(":scope>img"),side=el("aside");card.classList.add("royal");card.lang=es?"es":"en";
+ side.append(el("h3",featured.title.replace(/\s*\([^)]*\)$/,"")));const kind=sheet.title||featured.description;if(kind)side.append(el("p",kind.charAt(0).toUpperCase()+kind.slice(1)));if(image)side.append(image);if(image&&sheet.caption)side.append(el("small",sheet.caption));
+ if(sheet.rows.length){const list=el("dl");for(const [k,v] of sheet.rows)list.append(el("dt",k),el("dd",v));side.append(list)}
+ const text=[...body.querySelectorAll(":scope>p")].find(p=>p.textContent.endsWith("…"));if(text)text.textContent=featured.content.length>=1090?featured.content.replace(/[^.]*$/,"")||featured.content:featured.content;
+ if(side.childElementCount>2||image)card.append(side);
+ const rest=el("div");rest.className="article";card.append(rest);const n=sheet.names;
+ if(n)titulary(n,sheet,lay,say,es,rest);
+ if(sheet.sections?.length){const all=el("section");all.className="article-sections";for(const [i,x] of sheet.sections.entries()){const d=el("details"),q=el("summary",x.title);d.open=i<2;d.append(q,el("p",x.text));all.append(d)}
+  const note=el("small",say("Text from Wikipedia, CC BY-SA. ","Texto de Wikipedia, CC BY-SA. "));note.append(link(featured.url,say("Read the full article ↗","Leer el artículo completo ↗")));all.append(note);rest.append(all)}
+}
+function titulary(n,sheet,lay,say,es,rest){
+ const box=el("section");box.className="titulary";box.append(el("h3",n.royal?say("The five royal names","Los cinco nombres reales"):say("Name in hieroglyphs","Nombre en jeroglíficos")));
+ for(const x of n.list){const row=el("div"),forms=el("div");row.className="royal-name";row.append(el("b",say(...ROYAL[x.key])),forms);
+  if(!x.forms.length)forms.append(el("p",say("Not recorded in the source","Sin registro en la fuente")));
+  for(const f of x.forms){const one=el("div"),m=f.signs&&lay(f.signs);if(m){const frame=el("div");frame.className="frame"+(["prenomen","nomen"].includes(x.key)?" cartouche":x.key==="horus"?" serekh":"");frame.append(glyphs(m));one.append(frame)}
+   for(const line of f.text){const p=el("p",line.t);if(line.i)p.className="translit";one.append(p)}forms.append(one)}
+  box.append(row)}
+ const note=el("small",(n.royal?"":say("Only kings bore the five names. ","Los cinco nombres eran exclusivos de los reyes. "))+(es?"Transliteraciones y traducciones, en inglés, tal como las cita Wikipedia":"Transliterations and translations as cited by Wikipedia")+(n.refs.length?": "+n.refs.join("; "):"")+". ");
+ if(sheet.source)note.append(link("https://en.wikipedia.org/wiki/"+encodeURIComponent(sheet.source.replace(/ /g,"_")),say("Source ↗","Fuente ↗")));box.append(note);rest.append(box);
+}
+// Pregunta directa: el servidor la entiende aunque tenga errores, lee el artículo entero y responde con citas.
+let asking=null,talked=[];
+const ASK=/^(?:hola|buenas|buen dia|gracias|explic\w+|ayud\w+|calcul\w+|resolv\w+|deduc\w+|razon\w+|tengo|si |necesito saber|quiero saber|aconsej\w+|recomend\w+|escrib\w+|redact\w+|resum\w+|traduc\w+|deberia|puedo|conviene|hi\b|hello|thanks|explain|help me|calculate|solve|if |i have|should i|can i|advise|recommend|write|summari[sz]e|translate|tell me)/;
+// «Haceme un PowerPoint sobre…», «dibujá una casa», «write a letter in Word».
+const VERB=/\b(?:hac(?:e|er|eme|ela)|haz(?:me)?|crea\w*|gener\w+|elabor\w+|arma\w*|prepar\w+|diseñ\w+|disen\w+|dibuj\w+|escrib\w+|redact\w+|quiero|necesito|dame|make|create|generate|draw|design|write|draft|prepare|build|give me|i need|i want)\b/;
+function wantsFile(q){
+ const t=fold(q);if(!VERB.test(t)||/\b(?:convert\w*|pasar|comprimir|unir|dividir|merge|compress|split|download|descargar|dwg|dxf)\b/.test(t))return null;
+ if(/\b(?:power ?points?|pptx?|(?<!cartas? de )presentacion(?:es)?|diapositivas?|slides?|presentation)\b/.test(t))return "pptx";if(/\b(?:word|docx?)\b/.test(t))return "docx";if(/\bpdf\b/.test(t))return "pdf";
+ if(/\b(?:imagen(?:es)?|ilustracion|dibujo|pintura|acuarela|afiche|image|picture|illustration|drawing|painting|poster)\b/.test(t)||/^(?:dibuja\w*|draw)\b/.test(t))return "image";
+ return /\b(?:informe|documento|carta|ensayo|monografia|report|document|letter|essay)\b/.test(t)?"docx":null;
+}
+const FILES=[["docx","Word"],["pptx","PowerPoint"],["pdf","PDF"]];
+function save(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function makeFile(q,kind){
+ startRun();submitted=q;const ticket=epoch,es=/[¿ñáéíóú]/i.test(q)||/\b(?:un|una|de|sobre|para|con|el|la)\b/.test(fold(q)),say=(a,b)=>lang==="es"?b:a,box=$("overview"),wait=el("p",kind==="image"?say("Drawing it…","Dibujando…"):say("Writing it…","Escribiendo…")),ctrl=new AbortController();run=ctrl;wait.className="overview-wait";box.replaceChildren(wait);let d=null,code=0;
+ try{const res=await fetch("/search/make",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.any?.([ctrl.signal,AbortSignal.timeout(60000)])||ctrl.signal,body:JSON.stringify({q,lang:es?"es":"en",what:kind==="image"?"image":"document",past:talked})});code=res.status;if(res.ok)d=await res.json()}catch{}
+ if(ticket!==epoch)return;run=null;$("cancel").hidden=true;$("status").textContent="";
+ if(!d||d.refused)return box.replaceChildren(el("p",d?.refused?say("That picture can’t be made here. Try describing a scene without real people, brands or known characters.","Esa imagen no se puede hacer acá. Probá describiendo una escena sin personas reales, marcas ni personajes conocidos."):code===429?say("Today’s free limit was reached. Try again tomorrow.","Se alcanzó el límite gratuito de hoy. Probá de nuevo mañana."):say("It couldn’t be made. Try again or describe it in more detail.","No se pudo hacer. Probá de nuevo o describilo con más detalle.")));
+ const row=el("div");row.className="make-actions";
+ if(kind==="image"){
+  const bytes=Uint8Array.from(atob(d.image),c=>c.charCodeAt(0)),blob=new Blob([bytes],{type:bytes[0]===0x89?"image/png":"image/jpeg"}),bmp=await createImageBitmap(blob),c=el("canvas");if(ticket!==epoch)return;c.width=bmp.width;c.height=bmp.height;c.className="made-image";c.setAttribute("role","img");c.setAttribute("aria-label",q);c.getContext("2d").drawImage(bmp,0,0);
+  const b=el("button",say("Download image","Descargar imagen"));b.type="button";b.onclick=()=>save(blob,"Blackline."+(bytes[0]===0x89?"png":"jpg"));row.append(b);box.replaceChildren(c,row,el("small",say("Image made by AI.","Imagen hecha con IA.")));return;
+ }
+ const page=el("article");page.className="made-page";page.lang=es?"es":"en";page.append(el("h2",d.title));if(d.subtitle)page.append(el("p",d.subtitle));for(const s of d.sections){if(s.heading)page.append(el("h3",s.heading));for(const t of s.text)page.append(el("p",t));if(s.points.length){const u=el("ul");for(const t of s.points)u.append(el("li",t));page.append(u)}}
+ if(d.source){const p=el("p",es?"Fuente: ":"Source: ");p.append(link(d.source.url,"Wikipedia, "+d.source.title));page.append(p)}
+ const note=el("small",d.source?say("Written by AI from the source above. Read it before you use it.","Escrito por IA a partir de la fuente indicada. Leelo antes de usarlo."):say("Written by AI. Complete what is between brackets and read it before you use it.","Escrito por IA. Completá lo que está entre corchetes y leelo antes de usarlo."));
+ for(const [k,name] of [...FILES].sort((a,b)=>(b[0]===kind)-(a[0]===kind))){const b=el("button",say("Download ","Descargar ")+name);b.type="button";if(k===kind)b.className="first";b.onclick=async()=>{b.disabled=true;try{const m=await import("/search/make.mjs?v=2");save(await m.build(k,d,es),m.fileName(d.title,k))}catch{note.textContent=say("The file couldn’t be built. Try another format.","No se pudo armar el archivo. Probá con otro formato.")}b.disabled=false};row.append(b)}
+ box.replaceChildren(row,page,note);
+}
+const wantsAnswer=q=>!!analysis?.question||!cadHits.length&&q.trim().split(/\s+/).length>4&&VERB.test(fold(q))||ASK.test(fold(q).replace(/^[^\p{L}\d]+/u,""));
+async function askDirect(q,language,ticket,signal){
+ const box=$("overview"),wait=el("p",tr("Reading the sources…","Leyendo las fuentes…"));wait.className="overview-wait";box.replaceChildren(el("h2",tr("Answer","Respuesta")),wait);let d=null;
+ try{const res=await fetch("/search/answer",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal,body:JSON.stringify({q,lang:language,past:talked})});if(res.ok)d=await res.json()}catch{}
+ if(ticket!==epoch)return null;box.replaceChildren();const src=(d?.sources||[]).filter(x=>/^https:\/\/(?:es|en)\.wikipedia\.org\//.test(x.url));if(!d?.parts?.length||src.length!==d.sources.length)return d;
+ paintAnswer(box,el("h2",tr("Answer","Respuesta")),d.parts,src);firstAnswerMs??=performance.now()-asking.at;d.done=true;talked=[...talked,{q:String(d.query||q).slice(0,300),a:d.parts.flat().map(x=>x.text).join(" ").slice(0,900)}].slice(-3);if(d.sums?.length){const c=el("p",d.sums.join("  ·  "));c.className="answer-sums";box.querySelector("p").after(c)}if(report)showCounts();return d;
+}
+function paintAnswer(box,h,parts,src){
+ box.replaceChildren(h);const used=new Set();
+ for(const line of parts){const p=el("p");for(const s of line){p.append(String(s.text)+" ");for(const n of s.ids){const x=src[n-1];if(!x)continue;used.add(n);const a=link(x.url,String(n));a.className="cite";a.title=x.title;p.append(a," ")}}box.append(p)}
+ const list=el("div");list.className="overview-sources";for(const n of [...used].sort((a,b)=>a-b)){const x=src[n-1],a=link(x.url,"");a.append(el("small",n+" · "+new URL(x.url).hostname.replace(/^www\./,"")),el("b",x.title));list.append(a)}
+ if(!used.size)return void box.append(el("small",tr("Answered by AI without consulting sources. Check anything important. You can keep asking.","Respondido por IA sin consultar fuentes. Verificá lo importante. Podés seguir preguntando.")));
+ box.append(list,el("small",tr("Written by AI from these sources. It can be wrong: open them to check.","Escrito por IA a partir de estas fuentes. Puede equivocarse: abrilas para comprobar.")));
+}
 function render(research){
  lastResearch=research;
  const results=$("results"),summary=$("research");
  results.replaceChildren();summary.replaceChildren();
- const ordered=rows.map((r,i)=>({r,s:(r.entity?10:0)+(weights.get(new URL(r.url).hostname)||0)*.05-i/Math.max(1,rows.length)}))
+ const topicRow=rows.find(r=>r.entity&&r.content),theme=topicRow||analysis?.question&&asking?.about&&rows.find(r=>r.source==="Wikipedia"&&r.content&&entityKey(r.title)===entityKey(asking.about)),near=theme&&(theme===topicRow?!analysis?.question:true)?aboutTopic(theme,analysis?.question?asking.about:submitted):null;
+ let ordered=rows.map((r,i)=>({r,s:(r.entity?20:0)+(near&&!r.entity&&!r.local?Math.min(9,near(r))*.12-(r.source==="Wikipedia"?.55:0):0)+(weights.get(new URL(r.url).hostname)||0)*.05-i/Math.max(1,rows.length)}))
   .sort((a,b)=>b.s-a.s).map(x=>x.r);
- const featured=ordered.find(r=>r.entity&&r.content);
- renderRelated(ordered,featured);
+ // Con suficientes páginas que hablan del tema, las que sólo comparten el nombre no se muestran.
+ if(near){const good=ordered.filter(r=>r.entity||r.local||near(r)>=2);if(good.length>=6)ordered=good}
+ const featured=topicRow;
+ // La ficha del tema va primero; la biblioteca de planos, enseguida después, salvo que se haya pedido un plano.
+ const main=$("catalogue").parentElement;if(main){const lib=cadQuery?.catalogue||!featured;main.insertBefore($("catalogue"),lib?$("localSummary"):$("next"))}
+ renderRelated();
  refinements(ordered);
  if(featured&&!analysis?.question){
   const card=el("article");card.className="entity-result";
-  if(featured.image){const img=el("img");img.src=featured.image;img.alt=featured.title;img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();card.append(img)}
-  const details=el("div");details.append(el("small",featured.source),el("h2",featured.title));if(featured.description)details.append(el("p",featured.description));details.append(el("p",featured.content),link(featured.url,tr("Read source and image attribution","Leer fuente y atribución de imagen")));card.append(details);summary.append(card);
- }else if(research||analysis?.question){
+  if(featured.image){const img=el("img");img.src=via(featured.image);img.alt=featured.title;img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();card.append(img)}
+  const details=el("div"),text=featured.content.length>520?featured.content.slice(0,520).replace(/[\s,;:.]+\S*$/,"")+"…":featured.content,links=el("p");links.className="entity-links";
+  details.append(el("h2",featured.title));if(featured.description)details.append(el("p",featured.description.charAt(0).toUpperCase()+featured.description.slice(1)));details.append(el("p",text));
+  if(featured.site)links.append(link(featured.site,tr("Official site ↗","Sitio oficial ↗")));links.append(link(featured.url,"Wikipedia ↗"));details.append(links);card.append(details);summary.append(card);royalSheet(featured,card);
+  if(featured.others?.length){const row=el("div");row.className="entity-others";row.append(el("small",tr("Others with this name","Otros con ese nombre")));for(const o of featured.others){const b=el("button");b.type="button";b.append(el("b",o.title));if(o.description)b.append(el("span",o.description));b.onclick=()=>submitText(o.title.replace(/\s*\(([^)]*)\)$/," $1"));row.append(b)}summary.append(row)}
+ }else if(analysis?.question&&!asking?.done){
   const supported=item=>ordered.some(r=>r.kind==="web"&&r.url===item.url&&r.content.includes(item.text))&&reliableExcerpt(item,ordered);
   const extracts=answer.filter(supported);
   const parts=analysis?.question?meaning.passages(analysis,ordered).filter(supported):[];
@@ -536,6 +626,7 @@ function render(research){
   }
  }
  const cards=document.createDocumentFragment();
+ if(featured&&!analysis?.question)ordered=ordered.filter(r=>r!==featured);
  if(ordered.length&&cadHits.length){
    const h=el("h2",ordered.some(r=>!r.local)?tr("Sources and links","Fuentes y enlaces"):tr("More from Blackline","Más de Blackline"));
    cards.append(h);
@@ -543,7 +634,7 @@ function render(research){
  for(const [i,r] of ordered.entries()){
   const card=el("article");card.className="result";
   const name=new URL(r.url).hostname.replace(/^www\./,"");
-  const info=el("small","["+(i+1)+"] "+name+(r.source?" · "+r.source:"")+(r.kind==="academic"?tr(" · catalog"," · catálogo"):""));
+  const info=el("small","["+(i+1)+"] "+name+(r.kind==="academic"?tr(" · catalog"," · catálogo"):""));
   card.append(info,link(r.url,r.title||name));
   if(r.content)card.append(el("p",r.local?T(r.content):r.content));
   if($("learn").checked&&!r.local){const b=el("button",T("Fuente útil"));b.onclick=()=>learnResult(r,ordered,b);card.append(b)}
@@ -558,9 +649,39 @@ $("cancel").onclick=()=>{
  showCounts();
 };
 $("retry").onclick=()=>{if($("q").value.trim())$("form").requestSubmit();else $("q").focus()};
+// Lo que se puede calcular se responde acá mismo, sin consultar la web.
+let webAnyway="";
+function showInstant(q,a){
+ startRun();submitted=q;$("cancel").hidden=true;$("status").textContent=tr("Answered on this device","Resuelto en este equipo");
+ const box=$("research"),v=el("p",a.value),row=el("div"),web=el("button",tr("Search the web too","Buscar también en la web"));v.className="instant-value";row.className="instant-actions";
+ if(a.copy){const c=el("button",tr("Copy","Copiar"));c.type="button";c.onclick=()=>navigator.clipboard?.writeText(a.copy).then(()=>{c.textContent=tr("Copied","Copiado")}).catch(()=>{});row.append(c)}
+ web.type="button";web.onclick=()=>{webAnyway=q;submitText(q)};row.append(web);const label=el("p",a.label);label.className="instant-label";box.append(label,v,row);showNext(q);
+}
+// Un solo paso siguiente dentro de Blackline, según lo que se buscó. Va después de la respuesta y se decide en este navegador.
+const NEXT=[
+ [/\b(?:convert|convertir|convertidor|pasar|unir|merge|comprimir|compress|dividir|split)\b.*\b(?:pdf|word|docx|xlsx?|excel|jpe?g|png|heic|dwg|dxf|svg|ifc|obj|stl)\b|\b(?:pdf|word|docx|xlsx?|excel|jpe?g|png|heic|dwg|dxf) (?:a|to|en|into) (?:pdf|word|docx|xlsx?|excel|jpe?g|png|dwg|dxf|svg)\b/,"/convert/?utm_source=blackline-search","Convert it now, free","Convertilo ahora, gratis","Blackline Convert does it in the browser: PDF, Word, Excel, images, DWG and DXF.","Blackline Convert lo hace en el navegador: PDF, Word, Excel, imágenes, DWG y DXF.","Open Convert","Abrir Convert"],
+ [/\b(?:mkv|avi|wmv|flv|subtitulos?|subtitles?|srt)\b|\b(?:reproductor|player)\b.*\b(?:video|peliculas?|movies?|films?)\b/,"/os/app/video/?utm_source=blackline-search","Play it here","Reproducilo acá","Blackline Video opens over twenty formats and lines up the subtitles by itself.","Blackline Video abre más de veinte formatos y acomoda solo los subtítulos.","Open the player","Abrir el reproductor"],
+ [/\b(?:sistema operativo|operating system|linux|chromebook)\b|\b(?:pc|compu|computadora|notebook|laptop|computer|mac|macbook)\b.*\b(?:viej[ao]s?|old|lent[ao]|slow|revivir|revive)\b|\b(?:viej[ao]s?|old|slow|revivir|revive)\b.*\b(?:pc|compu|computadora|notebook|laptop|computer|mac|macbook)\b/,"/os/?utm_source=blackline-search","A light system for that computer","Un sistema liviano para esa máquina","Blackline OS starts from a USB stick without touching the disk. Free.","Blackline OS arranca desde un pendrive sin tocar el disco. Gratis.","See Blackline OS","Ver Blackline OS"],
+ [/\b(?:superficies?|metros cuadrados|square (?:meters?|metres?|feet)|floor area|computo|schedule of areas)\b/,"/os/?utm_source=blackline-search#pro","Turn the rooms into a report","Convertí los locales en un informe","Areas adds up every room and makes a PDF with your studio’s name.","Superficies suma cada local y arma un PDF con el nombre de tu estudio.","See Areas","Ver Superficies"],
+ [/\b(?:casas?|houses?|homes?|viviendas?|departamentos?|apartments?|monoambientes?)\b.*(?:\bm2\b|m²|metros|dormitorio|bedroom|bano|bath|plano|plan|dise|design)|\b(?:dise\w+|design|plano|floor ?plans?|planta)\b.*\b(?:casas?|houses?|homes?|viviendas?|departamentos?|apartments?)\b/,q=>"/?mode=workspace&utm_source=blackline-search#arq="+encodeURIComponent(q),"Let ArqAssist design it","Que la diseñe ArqAssist","It draws three layouts for what you asked, with real walls, doors and fixtures. Choose one and keep editing.","Dibuja tres distribuciones para lo que pediste, con muros, puertas y artefactos reales. Elegís una y la seguís editando.","See three options","Ver tres opciones"],
+ [/\b(?:casas?|houses?|viviendas?|departamentos?|apartments?|planos?|plantas? (?:de|arquitect)|floor ?plans?|dormitorios?|bedrooms?|cocinas?|kitchens?|banos?|bathrooms?|bim|ifc|revit|cad|dwg|dxf|arquitect\w*|architect\w*|villa|escaleras?|staircase|puertas?|doors?|ventanas?|windows?|muebles?|furniture)\b/,"/?mode=workspace&utm_source=blackline-search","Draw yours","Dibujá el tuyo","Open CAD2D3D in the browser, with plans and blocks ready to insert. BIM is free to try for 90 days.","Abrí CAD2D3D en el navegador, con plantas y bloques listos para insertar. El BIM se prueba gratis 90 días.","Start drawing","Empezar a dibujar"]];
+function showNext(q){const n=NEXT.find(x=>x[0].test(fold(q))),box=$("next");box.replaceChildren();const ask=el("a",tr("Continue this in Mind →","Seguir esto en Mind →"));ask.className="ask-mind";ask.href="/mind/?lang="+(tr("en","es"))+"#ask="+encodeURIComponent(q);if(!n){box.append(ask);return}const t=(i)=>tr(n[i],n[i+1]),d=el("div");d.append(el("small",tr("From Blackline","De Blackline")),el("b",t(2)),el("span",t(4)));const a=el("a",t(6)+" →");a.href=typeof n[1]==="function"?n[1](q):n[1];box.append(d,a,ask)}
+// Resumen con IA sobre los resultados ya visibles. Si no alcanza o no hay cupo, quedan los extractos citados.
+async function showOverview(q,ticket,signal){
+ const src=rows.filter(r=>!r.local&&(r.kind==="web"||!r.kind)&&r.content?.length>60).slice(0,5),box=$("overview");if(src.length<2)return;
+ const h=el("h2",tr("AI overview","Resumen con IA")),wait=el("p",tr("Reading the sources…","Leyendo las fuentes…"));wait.className="overview-wait";box.replaceChildren(h,wait);
+ let parts=[];
+ try{const res=await fetch("/search/overview",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal,body:JSON.stringify({q,lang,sources:src.map(({title,content})=>({title,content:content.slice(0,900)}))})});if(res.ok)parts=(await res.json()).parts||[]}catch{}
+ if(ticket!==epoch)return;if(!parts.length)return box.replaceChildren();
+ paintAnswer(box,h,parts,src);
+ $("research").querySelector(":scope>small:only-child")?.remove();
+}
 $("form").addEventListener("submit",async e=>{
  e.preventDefault();
  const q=continueTopic($("q").value.trim());if(!q&&!reference){clearResults();$("q").focus();return}
+ const file=!reference&&["all","web"].includes(scope)&&!$("localOnly").checked&&!$("quantumMode").checked&&wantsFile(q);if(file)return makeFile(q,file);
+ if(!reference&&["all","web"].includes(scope)&&q!==webAnyway){const quick=window.BlacklineInstant?.answer(q,lang);if(quick)return showInstant(q,quick)}
+ webAnyway="";
  const started=performance.now(),next=meaning?.analyze(q);
  // Reuse only the visible sources for an explicit same-topic follow-up.
  // No extra history. New evidence replaces older excerpts from the same URL.
@@ -616,6 +737,8 @@ $("form").addEventListener("submit",async e=>{
   }
   const drawingSearch=(analysis?.constraints.sites.length&&!analysis.constraints.sites.some(s=>s.endsWith("wikipedia.org")))||analysis?.constraints.formats.length||(cadQuery?.catalogue&&cadHits.length>0)||cadHits[0]?.type==="commands";
   const language=/\b(?:what|where|which|who|how|when|why)\b/i.test(q)?"en":/[¿ñ]|\b(planta|casa|quien|como|donde|que|cuando|del|las|los|con|arquitectura|bloques|comando)\b/.test(fold(q))?"es":lang;
+  // Las preguntas se responden en paralelo con la búsqueda, sin esperar a que lleguen los enlaces.
+  if(!quantum&&analysis&&wantsAnswer(q)&&["all","web"].includes(scope)&&!analysis.constraints.active&&!drawingSearch){asking={at:started};asking.job=askDirect(q,language,ticket,AbortSignal.timeout(20000))}
   paint(true);
   const webJob=(async()=>{
    const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",
@@ -633,24 +756,41 @@ $("form").addEventListener("submit",async e=>{
    answer=(Array.isArray(data.answer)?data.answer:[]).flatMap(a=>{const u=clean(a?.url);return u&&typeof a.text==="string"&&remote.some(r=>r.url===u.href&&r.content.includes(a.text))?[{url:u.href,text:a.text}]:[]}).slice(0,3);
    serverOK=true;paint(true);
   })();
-  const early=items=>{
-   if(ticket!==epoch||ctrl.signal.aborted||analysis?.constraints.active)return;
-   direct=mergeResults(items,direct);paint(true);
-  };
-  const wikiJob=quantum?Promise.resolve():encyclopediaSearch(q,language,ctrl.signal,drawingSearch,early).then(results=>{
+  const wikiJob=quantum?Promise.resolve():encyclopediaSearch(q,language,ctrl.signal,drawingSearch).then(results=>{
    if(ticket!==epoch||ctrl.signal.aborted)return;
-   directOK=true;direct=mergeResults(results.filter(r=>!analysis||meaning.accepts(analysis.constraints,r)),direct);paint(true);
+   directOK=true;if(!drawingSearch)void besidePhotos(q,results.find(r=>r.entity)||(analysis?.question?results[0]:null),ticket,AbortSignal.timeout(9000));
+   direct=mergeResults(results.filter(r=>!analysis||meaning.accepts(analysis.constraints,r)),direct);paint(true);
   });
   await Promise.allSettled([webJob,wikiJob]);
   if(ticket!==epoch)return;
+  // Un nombre suelto trae homónimos. Con el tema resuelto, se busca una vez más por su nombre completo y su descripción.
+  const theme=!quantum&&!analysis?.question&&!analysis?.constraints.active&&direct.find(r=>r.entity);
+  if(theme&&!ctrl.signal.aborted){
+   const near=aboutTopic(theme,q);
+   if(remote.filter(r=>near(r)>=2).length<6)try{
+    const name=theme.title.replace(/\s*\([^)]*\)$/,""),full=(name+" "+theme.description.replace(/\([^)]*\)/g,"")).replace(/\s+/g," ").trim().slice(0,110);
+    const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({q:full,lang:theme.lang||language,category:"general",research:true})});
+    if(res.ok){const data=await res.json();if(ticket!==epoch)return;remote=mergeResults((data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind}]:[]}),remote)}
+   }catch{}
+   if(ticket!==epoch)return;
+  }
   $("cancel").hidden=true;
   if(quantum&&!serverOK)throw Error("protected");
-  paint();
+  paint();if(!quantum)showNext(q);
+  const told=asking?.job?await asking.job:null;if(ticket!==epoch)return;
+  if(told?.done){asking.done=true;asking.about=typeof told.subject==="string"?told.subject:"";paint()}
+  // Con pocos enlaces, se busca otra vez con la pregunta ya corregida.
+  if(typeof told?.query==="string"&&remote.length<4&&fold(told.query)!==fold(q))try{
+   const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(6000),body:JSON.stringify({q:told.query,lang:language,category:"general",research:true})});
+   if(res.ok){const data=await res.json();if(ticket!==epoch)return;remote=mergeResults((data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind}]:[]}),remote);serverOK=true;paint()}
+  }catch{}
+  if(ticket!==epoch)return;
+  if(!quantum&&!$("localOnly").checked&&["all","web"].includes(scope)&&(analysis?.question||!theme&&q.trim().split(/\s+/).length>1)&&!analysis?.constraints.active&&!drawingSearch&&!told?.done)showOverview(q,ticket,AbortSignal.timeout(20000));
   if(!quantum&&!analysis?.constraints.active&&!drawingSearch&&directOK&&!ctrl.signal.aborted&&rows.some(r=>!r.local)&&simpleSubject(q)){
    const featured=rows.find(r=>r.entity);
    try{
      const items=await relatedSearch(q,featured,ctrl.signal);
-     if(items.length&&ticket===epoch&&!ctrl.signal.aborted){relatedItems=items;renderRelated(rows,featured)}
+     if(items.length&&ticket===epoch&&!ctrl.signal.aborted){relatedItems=items;renderRelated()}
    }catch{}
   }
  }catch{
@@ -674,12 +814,12 @@ function setLanguage(next){
  for(const x of localized){const n=x.node;if(x.text!==null)n.textContent=lang==="es"?n.dataset.es:x.text;
  for(const [key,attr] of [["aria","aria-label"],["placeholder","placeholder"],["title","title"]]){const v=n.dataset["es"+key[0].toUpperCase()+key.slice(1)];if(v!==undefined)n.setAttribute(attr,lang==="es"?v:x[key]);}}
  $("lang").setAttribute("aria-label",lang==="en"?"Switch language to Spanish":"Cambiar idioma a inglés");$("lang").textContent=lang==="en"?"EN / ES":"ES / EN";
- updateScopes();if(cadHits.length)renderCatalogue();if(old!==lang)stopSummary();if(photos.length)renderPhotos();if(rows.length)render(lastResearch);if(report)showCounts();
+ paintLook();updateScopes();window.BlacklineHome?.paint();if(cadHits.length)renderCatalogue();if(old!==lang)stopSummary();if(photos.length)renderPhotos();if(rows.length)render(lastResearch);if(report)showCounts();
  if($("correction").childElementCount)showCorrection($("q").value);
  let status=$("status").textContent;
  if(old!==lang){const entries=Object.entries(translations).map(([es,en])=>old==="es"?[es,en]:[en,es]).sort((a,b)=>b[0].length-a[0].length);const exact=entries.find(([a])=>status===a);if(exact)status=exact[1];else if(/^\d+ /.test(status)){for(const [a,b] of entries)if(status.includes(a))status=status.replace(a,b)}$("status").textContent=status;}
 }
-$("lang").onclick=()=>setLanguage(lang==="en"?"es":"en");
+$("lang").onclick=()=>{setLanguage(lang==="en"?"es":"en");try{localStorage.setItem("blackline-search-language",lang)}catch{}};
 
 const codeEditor=$("codeText"),codePanel=$("codePanel");
 function clearCode(){codeEditor.value="";$("codeStatus").textContent="";}
@@ -695,7 +835,7 @@ let speech=null,imageEpoch=0;
 
 $("mic").onclick=()=>{if(speech){speech.stop();return;}const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){$("inputStatus").textContent=tr("Voice recognition is unavailable in this browser.","Reconocimiento de voz no disponible en este navegador.");return;}if($("localOnly").checked){$("inputStatus").textContent=tr("Voice disabled in local-only mode: browser speech may use a remote service.","Voz desactivada en modo local: el navegador puede usar un servicio remoto.");return;}speech=new R();speech.lang=lang==="es"?"es-AR":"en-US";speech.onresult=e=>{$("q").value=e.results[0][0].transcript;};speech.onerror=()=>{$("inputStatus").textContent=tr("Microphone unavailable or permission denied.","Micrófono no disponible o permiso denegado.");};speech.onend=()=>{speech=null;$("mic").setAttribute("aria-pressed","false");};try{speech.start();$("mic").setAttribute("aria-pressed","true");}catch{speech=null;}};
 function removeReference(){
- imageEpoch++;reference=null;
+ imageEpoch++;reference=null;photo=null;
  $("reference").hidden=true;$("referencePreview").replaceChildren();
  $("inputStatus").textContent="";updateScopes();
 }
@@ -707,7 +847,7 @@ async function inspectImage(file){
  try{
    const result=await window.BlacklineReference.inspect(file);
    if(token!==imageEpoch)return;
-   reference=result;
+   reference=result;photo=file;$("lookPhoto").hidden=$("localOnly").checked;
    $("referencePreview").append(result.canvas);$("reference").hidden=false;
    $("inputStatus").textContent="";
    if(!["blocks","plans"].includes(scope))scope="images";
@@ -716,6 +856,18 @@ async function inspectImage(file){
    if(token===imageEpoch)$("inputStatus").textContent=window.BlacklineReference.message(error,lang==="es");
  }
 }
+let photo=null;
+// La foto sale del equipo sólo al tocar este botón, achicada y sin sus datos de cámara o ubicación.
+$("lookPhoto").onclick=async()=>{
+ if(!photo)return;const token=imageEpoch,b=$("lookPhoto"),say=t=>{$("inputStatus").textContent=t};b.disabled=true;say(tr("Looking at the photo…","Mirando la foto…"));
+ try{
+  const i=await createImageBitmap(photo),k=Math.min(1,896/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);i.close();
+  const res=await fetch("/search/look",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(25000),body:JSON.stringify({lang,image:c.toDataURL("image/jpeg",.82)})});
+  if(token!==imageEpoch)return;if(!res.ok)throw Error(res.status===429?"quota":"");const d=await res.json();if(token!==imageEpoch)return;
+  removeReference();scope="all";updateScopes();submitText(d.query);say(d.what||"");
+ }catch(e){if(token===imageEpoch)say(e.message==="quota"?tr("Today’s photo searches are used up. Describe it in words, or try tomorrow.","Se acabaron las búsquedas por foto de hoy. Describila con palabras o probá mañana."):tr("The photo could not be identified. Try a closer or clearer one.","No se pudo identificar la foto. Probá con una más cercana o nítida."))}
+ finally{b.disabled=false}
+};
 $("findByPhoto").onclick=()=>$("imageFile").click();
 $("removePhoto").onclick=()=>{removeReference();clearResults();$("q").focus()};
 $("form").addEventListener("dragover",e=>{if(e.dataTransfer?.types.includes("Files"))e.preventDefault()});
@@ -726,7 +878,7 @@ $("q").addEventListener("paste",e=>{
  const file=e.clipboardData?.files?.[0];if(file?.type.startsWith("image/")){e.preventDefault();inspectImage(file)}
 });
 $("attach").onclick=()=>$("imageFile").click();$("imageFile").onchange=e=>{inspectImage(e.target.files[0]);e.target.value="";};$("capture").onclick=()=>$("cameraFile").click();$("cameraFile").onchange=e=>{inspectImage(e.target.files[0]);e.target.value="";};
-$("erase").addEventListener("click",()=>{imageEpoch++;speech?.abort();$("inputStatus").textContent="";});$("localOnly").addEventListener("change",()=>{speech?.abort();imageEpoch++;$("inputStatus").textContent="";});window.addEventListener("pagehide",()=>{speech?.abort();imageEpoch++;});
+$("localOnly").addEventListener("change",()=>{speech?.abort();imageEpoch++;$("inputStatus").textContent="";});window.addEventListener("pagehide",()=>{speech?.abort();imageEpoch++;});
 
 function syncPrivate(){const on=$("localOnly").checked;$("privateToggle").setAttribute("aria-pressed",String(on));$("privateNotice").hidden=!on;document.body.classList.toggle("private-search",on);updateScopes();$("learn").disabled=on;$("privacySettings").open=false;}
 if($("privateToggle")){$("privateToggle").onclick=()=>{$("localOnly").checked=!$("localOnly").checked;$("localOnly").dispatchEvent(new Event("change"));syncPrivate();$("q").focus();};$("localOnly").addEventListener("change",syncPrivate);$("privacyOpen").onclick=()=>{const d=$("privacySettings");d.hidden=false;d.open=true;d.scrollIntoView({block:"nearest"});};syncPrivate();}
@@ -737,7 +889,8 @@ if(typeof window.requestIdleCallback==="function"){
    if(window.BlacklineCadSearch&&window.BlacklineCadData)catalogue??=window.BlacklineCadSearch.create(window.BlacklineCadData);
  });
 }
-setLanguage(/^es(?:-|$)/i.test(navigator.language||"")?"es":"en");
+// English unless the person chose Spanish here or the link asks for it.
+setLanguage((()=>{const q=new URLSearchParams(location.search).get("lang");if(q==="es"||q==="en")return q;try{return localStorage.getItem("blackline-search-language")==="es"?"es":"en"}catch{return "en"}})());
 $("q").addEventListener("keydown",e=>{
  if(e.key==="Escape"&&run){e.preventDefault();$("cancel").click()}
 });
@@ -746,3 +899,6 @@ document.addEventListener("keydown",e=>{
    e.preventDefault();$("q").focus();$("q").select();
  }
 });
+
+// Una pregunta que llega desde el CAD viene después del «#», que el navegador no envía al servidor.
+{const m=/^#q=(.+)$/.exec(location.hash);if(m){let q="";try{q=decodeURIComponent(m[1]).slice(0,300)}catch{}history.replaceState(null,"",location.pathname+location.search);if(q){$("q").value=q;$("q").dispatchEvent(new Event("input",{bubbles:true}));addEventListener("load",()=>setTimeout(()=>$("form").requestSubmit(),50))}}}

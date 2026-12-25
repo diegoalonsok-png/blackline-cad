@@ -1,0 +1,52 @@
+name: Suite guard · live site
+# Cada hora mira el sitio publicado como lo haría una persona. Si algo falla, abre un aviso con el detalle; cuando se arregla, lo cierra.
+on:
+  schedule:
+    # GitHub saltea tareas cuando está cargado: tres horarios para que al menos uno corra.
+    - cron: '11,31,51 * * * *'
+  workflow_dispatch:
+    inputs:
+      ask:
+        description: 'Questions for Mind, separated by |. Their full answers are kept in the log.'
+        required: false
+permissions:
+  contents: read
+  issues: write
+  actions: write
+concurrency: suite-guard
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Ask Mind
+        if: inputs.ask != ''
+        env:
+          ASK: ${{ inputs.ask }}
+        run: node ml/ask.mjs
+      - name: Check the live site
+        id: check
+        run: node ml/guard.mjs report.md
+        continue-on-error: true
+      # Si el entrenamiento de la hora no arrancó, lo despierta.
+      - name: Wake up the hourly training
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          W=arqassist-daily-learning.yml
+          LAST=$(gh run list --workflow $W --branch main --limit 1 --json createdAt --jq '.[0].createdAt // "2000-01-01T00:00:00Z"')
+          if [ $(( $(date +%s) - $(date -d "$LAST" +%s) )) -gt 3300 ]; then gh workflow run $W --ref main && echo "Hourly training started." >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Open or close the notice
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BAD: ${{ steps.check.outcome }}
+        run: |
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          N=$(gh issue list --search "Suite guard in:title" --state open --json number --jq '.[0].number // empty')
+          if [ "$BAD" = failure ]; then
+            if [ -n "$N" ]; then gh issue comment "$N" --body-file report.md; else gh issue create --title "Suite guard: the live site needs attention" --body-file report.md; fi
+          elif [ -n "$N" ]; then gh issue close "$N" --comment "Everything answers again."; fi

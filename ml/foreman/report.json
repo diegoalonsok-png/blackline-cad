@@ -1,0 +1,56 @@
+{
+ "net": [
+  42,
+  48,
+  24,
+  1
+ ],
+ "seed": 24,
+ "plans": 341,
+ "trained_on": 21220,
+ "threshold": 0.15326,
+ "validation": {
+  "good": 1311,
+  "bad": 6091,
+  "auc": 0.9868,
+  "false_alarms": 0.0084,
+  "caught": 0.805,
+  "caught_by_type": {
+   "at-door": 0.992,
+   "moved": 0.732,
+   "off-wall": 0.538,
+   "other-room": 0.879,
+   "turned": 0.842
+  }
+ },
+ "sealed_homes": {
+  "good": 1846,
+  "bad": 8569,
+  "auc": 0.9878,
+  "false_alarms": 0.0054,
+  "caught": 0.8223,
+  "caught_by_type": {
+   "at-door": 0.99,
+   "moved": 0.766,
+   "off-wall": 0.564,
+   "other-room": 0.882,
+   "turned": 0.869
+  }
+ },
+ "other_source_cross_validated": {
+  "good": 111,
+  "bad": 476,
+  "auc": 0.9302,
+  "false_alarms": 0.045,
+  "caught": 0.7857,
+  "caught_by_type": {
+   "at-door": 0.98,
+   "moved": 0.679,
+   "off-wall": 0.684,
+   "other-room": 0.78,
+   "turned": 0.795
+  }
+ },
+ "data_sha256": "6a85df3c5a25b9698b244367ffc25a937caa4686a2694609c52d992c7e8144d6",
+ "parameters": 3265
+}

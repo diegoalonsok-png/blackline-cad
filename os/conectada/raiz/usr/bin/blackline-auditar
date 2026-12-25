@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+"""Audita el equipo desde la terminal. / Audits the computer from the terminal."""
+import sys; sys.path.insert(0, '/usr/lib/blackline/py'); sys.dont_write_bytecode = True
+import os, salud
+if os.getuid(): sys.exit('Usá la terminal de administrador. / Use the administrator terminal.')
+salud.auditar(); [print({'bien': '  ok ', 'aviso': '  !  ', 'falla': '  X  ', 'nada': '  -  '}[p['estado']] + p['es'] + (f"  ({p['des']})" if p['des'] else '')) for p in salud.ultima()['pruebas']]

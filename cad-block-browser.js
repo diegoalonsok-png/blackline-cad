@@ -420,7 +420,7 @@
   }
   return out;
  }
- const simpleName=(it,names)=>{const n=names.get(it.id)||tr(it.name);return /^userdx4-/.test(it.id)?n.replace(/ · escala estimada| · parcial/g,'')+(it.importFlags&1?' · '+T('check scale','revisar escala'):'')+(it.importFlags&6?' · '+T('partial','parcial'):''):n};
+ const simpleName=(it,names)=>{const n=names.get(it.id)||(it.en&&!es()?it.en:tr(it.name));return /^userdx4-/.test(it.id)?n.replace(/ · escala estimada| · parcial/g,'')+(it.importFlags&1?' · '+T('check scale','revisar escala'):'')+(it.importFlags&6?' · '+T('partial','parcial'):''):n};
  // Prebuilt thumbnails are optional; local geometry remains the insertion source.
  let previewObserver=null,previewFrame=0,previewQueue=[],previewEpoch=0,staticIds=new Set(),staticLoad=null;
  function loadStaticPreviews(){
@@ -1131,7 +1131,7 @@
   if(area&&!parseArea(q))q+=' '+area+' square meters';if(style&&!q.toLowerCase().includes(style.toLowerCase()))q+=' '+style;
   return q.replace(/\s+/g,' ').trim();
  }
- function liveThumb(u){const v=safeHttps(u);if(!v)return null;const p=new URL(v);return (p.hostname==='upload.wikimedia.org'||p.hostname==='api.openverse.org'&&/^\/v1\/images\/[a-f0-9-]+\/thumb\/?$/i.test(p.pathname))?v:null;}
+ function liveThumb(u){const v=safeHttps(u);if(!v)return null;const p=new URL(v);return (p.hostname==='upload.wikimedia.org'||p.hostname==='thumb.wikimedia.org'||p.hostname==='api.openverse.org'&&/^\/v1\/images\/[a-f0-9-]+\/thumb\/?$/i.test(p.pathname))?v:null;}
  function normalizeLiveRows(openverse,commons,type='plan'){
   const rows=[],seen=new Set();
   const add=(title,thumb,source,creator,license,tags='')=>{
@@ -1326,7 +1326,7 @@
   const f=x.files||{},native=/^plan-\d{3}$/.test(x.id)&&x.kind==='native',typology=/^T-[A-Z0-9-]{1,8}-\d{3}[a-z]$/.test(x.id);
   const cad=!native&&!typology&&!x.g&&local(f.DXF)&&/\.dxf$/i.test(f.DXF)?f.DXF:!native&&!typology&&!x.g&&local(f.DWG)&&/\.dwg$/i.test(f.DWG)?f.DWG:null;
   const planId=native||typology?x.id:null;
-  return {siteId:x.id,title:T(x.en||x.name,x.name||x.en)||x.id,category:x.cat,area:Number.isFinite(x.area)?x.area:null,local:true,roomCad:!!cad&&/\.dxf$/i.test(cad),drawingType:'floor-plan',floorPlan:true,planId,cadUrl:cad,siteReference:!planId&&!cad,sitePlan:true,thumb:x.preview,source:'/plans/?sheet='+encodeURIComponent(x.id),license:[x.author,x.license,x.note,!planId&&!cad?T('Reference / open source sheet','Referencia / abrir lámina'):null].filter(Boolean).join(' · '),searchText:[x.id,x.name,x.en,x.author,x.scheme,x.cat,Number.isInteger(x.dorms)?x.dorms+' dormitorios '+x.dorms+' bedrooms':'',Object.keys(f).join(' '),x.searchText].filter(Boolean).join(' '),...(typology?{tipo:x.id,dxfGz:f.DXF,dwg:f.DWG}: {})};
+  return {siteId:x.id,names:{en:String(x.en||x.name||x.id),es:String(x.name||x.en||x.id)},title:T(x.en||x.name,x.name||x.en)||x.id,category:x.cat,area:Number.isFinite(x.area)?x.area:null,local:true,roomCad:!!cad&&/\.dxf$/i.test(cad),drawingType:'floor-plan',floorPlan:true,planId,cadUrl:cad,siteReference:!planId&&!cad,sitePlan:true,thumb:x.preview,source:'/plans/?sheet='+encodeURIComponent(x.id),license:[x.author,x.license,x.note,!planId&&!cad?T('Reference / open source sheet','Referencia / abrir lámina'):null].filter(Boolean).join(' · '),searchText:[x.id,x.name,x.en,x.author,x.scheme,x.cat,Number.isInteger(x.dorms)?x.dorms+' dormitorios '+x.dorms+' bedrooms':'',Object.keys(f).join(' '),x.searchText].filter(Boolean).join(' '),...(typology?{tipo:x.id,dxfGz:f.DXF,dwg:f.DWG}: {})};
  }
  // Bilingual concept matching; geometry, surface and metadata are never inferred from a picture.
  function sitePlanMatches(x,raw,area){
@@ -1394,6 +1394,11 @@
    // No generic external photographs are appended.
   }catch(e){if(epoch===webEpoch&&houseMode){webStatus=T('House library unavailable. Retry.','Biblioteca no disponible. Volvé a buscar.');paintWeb();}}finally{if(epoch===webEpoch&&houseMode)scheduleHouseRefresh();}
  }
+ // Plantas guardadas que se pueden dibujar (Axo las pide por el puente de ARQASSIST).
+ async function planItems(raw){
+  const area=parseArea(raw),[site,own]=await Promise.all([readSitePlans().then(d=>d.rows.map(sitePlanDescriptor).filter(x=>x&&editableGalleryItem(x)&&sitePlanMatches(x,raw,area))).catch(()=>[]),localHousePreviews(raw).catch(()=>[])]);
+  return mergeSharedHousePlans(site,own).filter(x=>x.planId||x.cadUrl).sort(area?(a,b)=>Math.abs((a.area??1e6)-area)-Math.abs((b.area??1e6)-area):()=>0).slice(0,60).map(x=>({title:String(x.title||'').slice(0,120),names:x.names||null,area:Number.isFinite(x.area)?x.area:null,thumb:x.thumb,planId:x.planId||null,cadUrl:x.cadUrl?new URL(x.cadUrl,location.origin).href:null}));
+ }
  function loadHouseRect(bar){
   const w=Math.min(1220,innerWidth-16),h=Math.min(690,innerHeight-16);
   let saved;try{saved=JSON.parse(localStorage.getItem('cad2d.houseGallery.rect.v2')||'null')}catch(e){}
@@ -1408,7 +1413,7 @@
  }
  function openWeb(term){sitePlansMode=false;leaveLiveRefs();stopHouseRefresh();classicMode=false;el?.querySelectorAll('.classic-links').forEach(n=>n.remove());houseMode=false;webMode=true;webItems=[];webStatus='';commandGallery=true;searchPage=0;selectionEpoch++;st.q=term;const bar=document.getElementById('cadArqInstructionBar')?.getBoundingClientRect();compactRect={x:bar?bar.left:40,y:bar?bar.bottom+8:80,w:Math.min(760,innerWidth-16),h:Math.min(690,innerHeight-16)};open();el.querySelector('input[type=search]').value=term;searchWeb(term)}
 
- window.CAD2D_BLOCK_BROWSER=Object.freeze({open:openBlockBrowser,openSearch,openWeb,openHouses,openSitePlans,isPlanGalleryQuery,openClassics,openVisual,openRecovered,openOlimpiadas,openImported,roomQuery,showBathroomSheets,typology:arqTypology,close,refresh:paint});
+ window.CAD2D_BLOCK_BROWSER=Object.freeze({planItems,open:openBlockBrowser,openSearch,openWeb,openHouses,openSitePlans,isPlanGalleryQuery,openClassics,openVisual,openRecovered,openOlimpiadas,openImported,roomQuery,showBathroomSheets,typology:arqTypology,close,refresh:paint});
  const EXT=window.CAD2D_EXTENSIONS;
  if(EXT?.commands){
   for(const key of termIndex.keys()){const command=key.toUpperCase();if(!EXT.commands[command])EXT.commands[command]=()=>openSearch(key)}

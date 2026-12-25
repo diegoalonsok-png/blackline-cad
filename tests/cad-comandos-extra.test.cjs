@@ -77,7 +77,7 @@ test('CAD3D (~1 MB) is not parsed before the 2D editor opens',()=>{
  for(const f of ['cad3d-lab.js','cad3d-solid-ops.js','cad3d-entourage.js','cad3d-croquis-studio.js'])
   assert.doesNotMatch(html,new RegExp('<script[^>]*src="'+f.replace('.','\\.')),f+' must load on demand, not as a startup <script src>');
  assert.match(html,/window\.BlacklineCAD3DLoad=load/);
- assert.match(html,/id="cad3dOpen"[^>]*onclick="\(function w\(n\)\{if\(window\.BlacklineCAD3D\)/,'3D button keeps waiting for the module');
+ assert.match(html,/<a href="\.\/\?mode=3d"[^>]*id="cad3dOpen"/,'the 3D button is a link that also works before the module loads');
 });
 test('social preview image exists with declared size',()=>{
  const html=fs.readFileSync('index.html','utf8');

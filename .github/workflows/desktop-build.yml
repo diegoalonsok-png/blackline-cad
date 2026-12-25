@@ -42,7 +42,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
-      - run: node --check main.cjs
+      - run: for f in main.cjs suite.cjs preload.cjs launcher.js launcher-preload.cjs; do node --check $f; done
+        shell: bash
       - run: node -e "require('node:fs').copyFileSync('../assets/icons/icon-512.png','icon.png')"
       # Electron 44 y posteriores exigen macOS 13. La 43 es la última que abre en Macs con macOS 12 (2015-2017).
       # Electron 44+ exige macOS 13; la 43 abre desde macOS 12 y la 32 desde macOS 10.15 (Mac 2012-2017 sin actualizar).
@@ -70,6 +71,12 @@ jobs:
           sleep 15
           kill -0 $PID
           kill $PID
+      # Abre la pantalla de inicio y cada programa contra el sitio real.
+      - name: Open every program of the suite
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y xvfb libgtk-3-0t64 libnss3 libgbm1 libasound2t64
+          xvfb-run -a dist/linux-unpacked/$(node -p "require('./package.json').name") --no-sandbox --disable-gpu --smoke
       - uses: actions/upload-artifact@v4
         with:
           name: blackline-preview-${{ matrix.label }}

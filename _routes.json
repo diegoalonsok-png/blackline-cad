@@ -12,7 +12,20 @@
     "/blocks/polyhaven",
     "/search/api",
     "/search/related",
-    "/search/quantum-api"
+    "/search/overview",
+    "/search/answer",
+    "/search/make",
+    "/search/look",
+    "/search/topic",
+    "/search/picture",
+    "/search/site-icon",
+    "/axo/plan",
+    "/mind/think",
+    "/mind/stats",
+    "/site/data",
+    "/search/quantum-api",
+    "/media/podcasts",
+    "/media/hora"
   ],
   "exclude": []
 }

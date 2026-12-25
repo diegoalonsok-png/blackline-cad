@@ -1,7 +1,7 @@
-name: ArqAssist daily learning candidates
+name: Hourly training · ArqAssist, foreman and Mind
 on:
   schedule:
-    - cron: '0 9 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
   pull_request:
     branches: [main]
@@ -9,6 +9,10 @@ on:
       - 'ml/arqassist/daily_candidates.py'
       - 'ml/arqassist/house_practice.cjs'
       - 'ml/arqassist/train_house_quality.py'
+      - 'ml/foreman/**'
+      - 'axo/eye.mjs'
+      - 'ml/mind/**'
+      - 'ml/silent/**'
       - '.github/workflows/arqassist-daily-learning.yml'
 permissions:
   contents: read
@@ -48,5 +52,61 @@ jobs:
         with:
           name: arqassist-daily-${{ github.run_id }}
           path: /tmp/arqassist-daily/
-          retention-days: 14
+          retention-days: 3
           if-no-files-found: error
+  foreman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU PyTorch
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+      - name: Best network so far
+        uses: actions/cache/restore@v4
+        with:
+          path: champion
+          key: foreman-${{ github.run_id }}
+          restore-keys: foreman-
+      - name: Train this hour's candidate and keep the better one
+        run: |
+          [ -f champion/report.json ] || { mkdir -p champion; cp ml/foreman/report.json ml/foreman/weights.h ml/foreman/check.json champion/; }
+          node ml/foreman/dataset.mjs /tmp/foreman.json
+          python ml/foreman/train.py /tmp/foreman.json --out candidate --seed $(( $(date +%s) / 3600 )) --champion champion/report.json
+          if [ "$(node -p "require('./candidate/report.json').better")" = true ]; then cp candidate/* champion/; echo "The candidate is better." >> "$GITHUB_STEP_SUMMARY"; else echo "The previous network stays." >> "$GITHUB_STEP_SUMMARY"; fi
+          { echo '```json'; cat champion/report.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      # Se elige con las frases del modelo abierto; las 98 escritas aparte sólo informan.
+      - name: Train this hour's router for Mind
+        run: |
+          rustc --edition 2021 --crate-type cdylib --crate-name callosum -O -o /tmp/libcallosum.so ml/mind/callosum/src/lib.rs
+          mkdir -p champion/mind; [ -f champion/mind/report.json ] || cp ml/mind/report.json mind/callosum.bin champion/mind/
+          pip install -q transformers==4.57.1 numpy || true
+          python ml/mind/read.py champion/topics.json || true
+          S=$(( $(date +%s) / 3600 ))
+          # Si el modelo semántico no se puede bajar, esta hora se entrena sin él: el programa nunca queda sin red.
+          python ml/mind/train.py --out candidate-mind --seed $S --topics champion/topics.json --teacher intfloat/multilingual-e5-small || python ml/mind/train.py --out candidate-mind --seed $S --topics champion/topics.json
+          if node -e "const a=require('./candidate-mind/report.json'),b=require('./champion/mind/report.json');process.exit(a.open_test_accuracy>b.open_test_accuracy?0:1)"; then cp candidate-mind/* champion/mind/; echo "Mind: the candidate is better." >> "$GITHUB_STEP_SUMMARY"; else echo "Mind: the previous router stays." >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Train this hour's wordless thinking
+        run: |
+          mkdir -p champion/silent; [ -f champion/silent/report.json ] || cp ml/silent/report.json ml/silent/form.h ml/silent/bonds_weights.rs ml/silent/check.json champion/silent/
+          node ml/silent/dataset.mjs /tmp/silent.json
+          python ml/silent/train.py /tmp/silent.json --out candidate-silent --seed $(( $(date +%s) / 3600 ))
+          # Gana si mejora la suma de las dos fuentes, siempre en viviendas que no vio.
+          if node -e "const f=r=>r.accuracy_by_round.at(-1)+r.other_source.after,a=f(require('./candidate-silent/report.json')),b=f(require('./champion/silent/report.json'));process.exit(a>b+.005?0:1)"; then cp candidate-silent/* champion/silent/; echo "Wordless thinking: the candidate is better." >> "$GITHUB_STEP_SUMMARY"; else echo "Wordless thinking: the previous one stays." >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Remember it for the next hour
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/save@v4
+        with:
+          path: champion
+          key: foreman-${{ github.run_id }}
+      # Llega al programa sólo por un cambio revisado y con sus pruebas: acá nada se publica solo.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foreman-${{ github.run_id }}
+          path: champion/
+          retention-days: 3

@@ -158,6 +158,65 @@ css += skin('drafting', dict(app='#e9e1cf', bar='#e3d9c3', tabs='#ebe3d1', edge=
     rail=common_labeled, extra=DARK_ICONS+"""{p} header.brandbar :is(label,span):not(.btn *):not(select *){{color:#2a2722!important}}
 {p} aside.sidebar.rightside .panel-content :is(p,small,div:not(.arq-card *)){{color:#3a352c!important}}
 """)
+# Cápsulas: blanco, blanco rosado y amarillo pleno, contorno negro fino, rojo y azul para lo que está en uso; fichas con filetes.
+css += skin('capsulas', dict(app='#e8dfdb', bar='#ffffff', tabs='#ffffff', edge='#1a1a1c', ink='#1a1a1c', muted='#57504d',
+    accent='#f9c62f', onaccent='#1a1a1c', btn='#ffffff', btnedge='#1a1a1c', panel='#ffffff', paneledge='#1a1a1c', tool='transparent', tooledge='transparent',
+    icon='#1a1a1c', stroke='#1a1a1c', input='#ffffff', chip='#ffffff', chipedge='#1a1a1c', chipon='#f9c62f', chiponink='#1a1a1c', chiponedge='#1a1a1c',
+    r='0px', r2='0px', active='#f9c62f', onactive='#1a1a1c', activeedge='#1a1a1c', cmd='#ffffff', cmdedge='#1a1a1c', cmdlabel='#cf0a28', headink='#1a1a1c',
+    card='#ffffff', status='#ffffff', railink='#1a1a1c', font='"Helvetica Neue",Inter,"Segoe UI",Arial,sans-serif'),
+    rail=common_labeled, extra=DARK_ICONS+"""{p} header.brandbar h1.brand{{letter-spacing:-.03em!important;font-weight:700!important}}
+{p} header.brandbar :is(label,span):not(.btn *):not(select *){{color:#1a1a1c!important}}
+{p} nav#tabs .tab,{p} footer.status button,{p} nav.bl-icon-rail > button::after{{font-family:ui-monospace,"Roboto Mono",Menlo,Consolas,monospace!important;text-transform:uppercase!important;letter-spacing:.04em!important}}
+{p} nav#tabs .tab:not(.active){{border-color:transparent!important}}
+{p} nav#tabs > .tab.active:not([hidden]):not(#blTabNone){{background:#f9c62f!important;color:#1a1a1c!important;border-color:#1a1a1c!important}}
+{p} #ribbonShell button.tool:hover,{p} nav.bl-icon-rail > button:hover{{filter:none!important;background:#fde59a!important;border-color:#1a1a1c!important}}
+{p} nav.bl-icon-rail{{border-radius:0!important;border-width:1.5px!important}}
+{p} nav.bl-icon-rail::before{{content:"01 / DIBUJO · DRAW";font-family:ui-monospace,"Roboto Mono",Menlo,monospace;background:#f9c62f;color:#1a1a1c!important;padding:14px 8px 6px!important;margin:0 0 4px;border:1px solid #1a1a1c}}
+{p} nav.bl-icon-rail > button::after{{letter-spacing:0!important;font-size:8.5px}}
+{p} aside.sidebar.rightside{{background:#e8dfdb!important}}
+{p} aside.sidebar.rightside .panel{{border-width:1.5px!important}}
+{p} aside.sidebar.rightside .panel-title{{background:#f9c62f!important;color:#1a1a1c!important;border-bottom:1.5px solid #1a1a1c!important;font-weight:700!important;letter-spacing:-.01em!important}}
+{p} aside.sidebar.rightside .panel-content :is(p,small,div:not(.arq-card *)){{color:#1a1a1c!important}}
+{p} #blToolStatus{{background:#dd0b2c!important;color:#fff!important;border-radius:0!important}}
+{p} footer.status #cadSnapLive{{background:#2557d6!important;color:#fff!important;border-radius:0!important}}
+{p} #cadSpaceTabs .cad-space-tab span{{background:transparent!important;color:#1a1a1c!important}}
+{p} .view-tools button{{background:#fff!important;color:#1a1a1c!important;border:1.5px solid #1a1a1c!important;border-radius:0!important;box-shadow:none!important}}
+{p} #canvasWrap > .canvas-overlay{{background:#fff!important;color:#1a1a1c!important;border:1.5px solid #1a1a1c!important;border-radius:0!important}}
+{p} #canvasWrap > .canvas-overlay :is(span,b,strong,div,small){{color:#1a1a1c!important}}
+{p} #canvasWrap > .canvas-overlay button{{background:#f9c62f!important;color:#1a1a1c!important;border-color:#1a1a1c!important;border-radius:0!important}}
+{p} #ribbonShell .cad-ribbon-size{{background:#fff!important}}
+{p} #ribbonShell .cad-ribbon-size button,{p} aside.sidebar.rightside .panel-title .palette-actions button{{background:#fff!important;color:#1a1a1c!important;border:1px solid #1a1a1c!important;border-radius:0!important}}
+""")
+# Axonométrico: papel gris cálido con puntos coral al tresbolillo, tinta negra, coral y rosa; esquinas rectas y rótulos en letra de máquina.
+AXON_DOTS = 'radial-gradient(circle,rgba(255,83,72,.55) 1px,transparent 1.3px) 0 0/26px 26px,radial-gradient(circle,rgba(255,83,72,.55) 1px,transparent 1.3px) 13px 13px/26px 26px'
+css += skin('axon', dict(app='#ebe9e6', bar='#ebe9e6', tabs='#ebe9e6', edge='#d9a39d', ink='#111111', muted='#5f5855',
+    accent='#ff5348', onaccent='#111111', btn='#f5f3f1', btnedge='#cfc9c5', panel='#f5f3f1', paneledge='#e08a82', tool='transparent', tooledge='transparent',
+    icon='#111111', stroke='#111111', input='#ffffff', chip='#f5f3f1', chipedge='#cfc9c5', chipon='#ff5348', chiponink='#111111', chiponedge='#c8372d',
+    r='0px', r2='0px', active='#fbd0cb', onactive='#111111', activeedge='#ff5348', cmd='#ebe9e6', cmdedge='#e08a82', cmdlabel='#b52d24', headink='#111111',
+    card='#ffffff', status='#ebe9e6', glow='0 1px 0 rgba(17,17,17,.06)', railink='#111111', font='"Helvetica Neue",Inter,"Segoe UI",Arial,sans-serif'),
+    rail=common_labeled, extra=DARK_ICONS+"""{p} header.brandbar{{background:"""+AXON_DOTS+""",#ebe9e6!important}}
+{p} header.brandbar h1.brand{{letter-spacing:-.03em!important;font-weight:600!important}}
+{p} header.brandbar :is(label,span):not(.btn *):not(select *){{color:#111!important}}
+{p} nav#tabs .tab,{p} footer.status button,{p} aside.sidebar.rightside .panel-title,{p} nav.bl-icon-rail > button::after{{font-family:ui-monospace,"Roboto Mono",Menlo,Consolas,monospace!important;text-transform:uppercase!important;letter-spacing:.06em!important}}
+{p} nav#tabs .tab:not(.active){{background:transparent!important;border-color:transparent!important;border-bottom-color:#e08a82!important}}
+{p} nav.bl-icon-rail{{border-radius:0!important;border-top:3px solid #ff5348!important}}
+{p} nav.bl-icon-rail::before{{content:"01 · DIBUJO · DRAW";font-family:ui-monospace,"Roboto Mono",Menlo,monospace;color:#b52d24!important}}
+{p} nav.bl-icon-rail > button::after{{letter-spacing:0!important;font-size:8.5px}}
+{p} aside.sidebar.rightside .panel-title{{color:#b52d24!important;border-bottom:1px solid #e08a82!important}}
+{p} aside.sidebar.rightside .panel-content :is(p,small,div:not(.arq-card *)){{color:#2b2726!important}}
+{p} .cmd .command-row{{border-left:3px solid #ff5348!important}}
+{p} nav#tabs > .tab.active:not([hidden]):not(#blTabNone){{background:#ff5348!important;color:#111!important;border-color:#c8372d!important}}
+{p} aside.sidebar.rightside{{background:"""+AXON_DOTS+""",#ebe9e6!important}}
+{p} #blToolStatus,{p} footer.status #cadSnapLive{{background:#111!important;color:#ffb3ac!important;border-radius:0!important}}
+{p} #cadSpaceTabs .cad-space-tab span{{background:transparent!important;color:#111!important}}
+{p} .view-tools button{{background:#f5f3f1!important;color:#111!important;border:1px solid #e08a82!important;border-radius:0!important;box-shadow:none!important}}
+{p} #canvasWrap > .canvas-overlay{{background:#f5f3f1!important;color:#111!important;border:1px solid #e08a82!important;border-radius:0!important}}
+{p} #canvasWrap > .canvas-overlay :is(span,b,strong,div,small){{color:#111!important}}
+{p} #canvasWrap > .canvas-overlay button{{background:#ff5348!important;color:#111!important;border-color:#c8372d!important;border-radius:0!important}}
+{p} #ribbonShell .cad-ribbon-size{{background:#ebe9e6!important}}
+{p} #ribbonShell .cad-ribbon-size button,{p} aside.sidebar.rightside .panel-title .palette-actions button{{background:#f5f3f1!important;color:#111!important;border:1px solid #e08a82!important;border-radius:0!important}}
+{p} :is(header.brandbar,nav#tabs) :is(.btn,.tab,a.tab,select,#filename):hover,{p} #ribbonShell button.tool:hover{{filter:none!important;background:#fbd0cb!important}}
+""")
 css += skin('concrete', dict(app='#2a2b2d', bar='#38393c', tabs='#323336', edge='#56575b', ink='#e7e4de', muted='#a3a19b',
     accent='#ff7a1a', onaccent='#1d1d1d', btn='#45464a', panel='#3d3e42', tool='transparent', tooledge='transparent',
     icon='#e7e4de', input='#2f3033', chip='#45464a', chipon='#ff7a1a', chiponink='#1d1d1d',

@@ -1,4 +1,4 @@
-"""Daily bounded candidate search. Evaluation only; no unvalidated production promotion."""
+"""Hourly bounded candidate search. Evaluation only; no unvalidated production promotion."""
 import argparse, datetime, json, subprocess, sys
 from pathlib import Path
 
@@ -11,9 +11,10 @@ def main():
     if geometry['total']!=100 or geometry['complete']<59 or geometry['negativePassed']!=geometry['negativeTotal']:
         raise RuntimeError('CAD geometry regression; candidate selection blocked')
     day=datetime.datetime.now(datetime.timezone.utc).date()
-    # Fixed reference and two bounded alternatives; vary training effort daily,
+    step=int(datetime.datetime.now(datetime.timezone.utc).timestamp()//3600)
+    # Fixed reference and two bounded alternatives; vary training effort every hour,
     # never change the evaluation templates or use failed evaluation cases for training.
-    configs=[(100,10000),(60+10*(day.toordinal()%7),10000),(100+10*(day.toordinal()%5),15000)]
+    configs=[(100,10000),(60+10*(step%7),10000),(100+10*(step%5),15000)]
     candidates=[]
     for i,(epochs,count) in enumerate(configs):
         dest=a.out/f'candidate-{i}.json'

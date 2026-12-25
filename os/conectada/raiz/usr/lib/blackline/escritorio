@@ -1,0 +1,8 @@
+#!/bin/sh
+# El escritorio es una ventana a pantalla completa; los sitios se abren en ventanas comunes del navegador y al cerrarlas se vuelve.
+D=/datos/navegador; [ -w "$D" ] || D=$HOME/navegador
+systemctl --user start pipewire pipewire-pulse wireplumber 2>/dev/null &
+while :; do
+  chromium --user-data-dir="$D" --app=http://127.0.0.1:8181/ --start-fullscreen --no-first-run --no-default-browser-check --ozone-platform=wayland --disable-features=Translate --autoplay-policy=no-user-gesture-required --password-store=basic --hide-crash-restore-bubble
+  sleep 1
+done

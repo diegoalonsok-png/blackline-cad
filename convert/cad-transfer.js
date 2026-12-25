@@ -43,7 +43,10 @@ async function attach(container,name,blob){
 window.BlacklineConvertTransfer=Object.freeze({attach,clear,classify});
 function init(){
  const input=document.getElementById('cadDirectFile'),out=document.getElementById('cadDirectResult');if(!input||!out)return;
- input.addEventListener('change',async()=>{out.replaceChildren();const f=input.files[0];if(!f)return;const row=document.createElement('div');row.className='selected-file';row.textContent=f.name;out.append(row);try{if(!await attach(row,f.name,f)&&row.isConnected)row.append(document.createTextNode(' · '+L('Formato CAD no reconocido o no compatible.','Unrecognized or unsupported CAD format.')));}catch{if(row.isConnected)row.append(document.createTextNode(' · '+L('No se pudo leer el archivo.','Could not read the file.')));}});
+ const take=async f=>{out.replaceChildren();if(!f)return;const row=document.createElement('div');row.className='selected-file';row.textContent=f.name;out.append(row);try{if(!await attach(row,f.name,f)&&row.isConnected)row.append(document.createTextNode(' · '+L('Formato CAD no reconocido o no compatible.','Unrecognized or unsupported CAD format.')));}catch{if(row.isConnected)row.append(document.createTextNode(' · '+L('No se pudo leer el archivo.','Could not read the file.')));}};
+ input.addEventListener('change',()=>take(input.files[0]));
+ // También se puede soltar el archivo sobre el renglón.
+ const strip=input.closest('.cad-direct');if(strip)for(const [k,f] of [['dragover',()=>strip.classList.add('over')],['dragleave',()=>strip.classList.remove('over')],['drop',e=>{strip.classList.remove('over');take(e.dataTransfer.files[0]);}]])strip.addEventListener(k,e=>{if(![...(e.dataTransfer?.types||[])].includes('Files'))return;e.preventDefault();f(e);});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

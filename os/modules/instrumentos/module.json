@@ -1,0 +1,1 @@
+{"id":"instrumentos","name":{"es":"Instrumentos","en":"Instruments"},"summary":{"es":"Leer y registrar equipos por USB-serie","en":"Read and log USB-serial devices"},"version":"0.1.0","exec":"instrumentos","plan":"free","permissions":["data","serial"]}

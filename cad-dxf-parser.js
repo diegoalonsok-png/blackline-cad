@@ -5,7 +5,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
  // Bounds protect the main thread against malformed arrays, cyclic block references
  // and unexpected expansion. Exceeding them aborts before replacing the open drawing.
  const importStart=performance.now(),MAX_PAIRS=3500000,MAX_WALK=2000000,MAX_ENTITIES=350000,MAX_VERTICES=2500000;
- const activeRecords=new Set();let walkCount=0,entityCount=0,vertexCount=0;
+ const activeRecords=new Set(),insertTree=[];let insertNow=-1;let walkCount=0,entityCount=0,vertexCount=0;
  const abortImport=message=>{const err=Error('DXF: '+message+' · dibujo anterior conservado');err.cadImportFatal=true;throw err};
  const checkTime=()=>{if(performance.now()-importStart>20000)abortImport('procesamiento excedió el límite de 20 segundos')};
  const budgetEntity=e=>{entityCount++;vertexCount+=Array.isArray(e.pts)?e.pts.length:1;if(entityCount>MAX_ENTITIES||vertexCount>MAX_VERTICES)abortImport('expansión geométrica demasiado grande')};
@@ -42,7 +42,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
   if(section==='TABLES'&&table==='LAYER'&&type==='LAYER'){
    let name=str(2,'0'),flags=get(70),colorIndex=get(62,7),trueColor=get(420,NaN),weight=get(370,-1);
    let layer=getLayer(name);{const h=str(5,'');if(h)layerByHandle.set(h.toUpperCase(),name)}
-   Object.assign(layer,{color:Number.isFinite(trueColor)?toHex(trueColor):aciHex(colorIndex),visible:colorIndex>=0,frozen:Boolean(flags&1),locked:Boolean(flags&4),width:weight>=0?weight/100:.25,linetype:str(6,'CONTINUOUS')});
+   Object.assign(layer,{color:Number.isFinite(trueColor)?toHex(trueColor):aciHex(colorIndex),visible:colorIndex>=0,frozen:Boolean(flags&1),locked:Boolean(flags&4),width:weight>=0?weight/100:.25,linetype:str(6,'CONTINUOUS'),...(get(290,1)===0?{plot:false}:{})});
    continue;
   }
   if(section==='TABLES'&&table==='BLOCK_RECORD'&&type==='BLOCK_RECORD'){const h=str(5,'');if(h)brNames.set(h.toUpperCase(),str(2,''));continue}
@@ -173,7 +173,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
   const outers=paths.filter(p=>p.outer);let groups=paths.map(p=>({pts:p.pts,holes:[]}));
   if(outers.length&&outers.length<paths.length){
    groups=outers.map(p=>({pts:p.pts,holes:[],b:box(p.pts)}));
-   for(const p of paths){if(p.outer)continue;const b=box(p.pts),g=groups.find(g=>b.x0>=g.b.x0-1e-9&&b.y0>=g.b.y0-1e-9&&b.x1<=g.b.x1+1e-9&&b.y1<=g.b.y1+1e-9);if(g)g.holes.push(p.pts);else groups.push({pts:p.pts,holes:[]})}
+   for(const p of paths){if(p.outer)continue;const b=box(p.pts),g=groups.find(g=>b.x0>=g.b.x0-1e-9&&b.y0>=g.b.y0-1e-9&&b.x1<=g.b.x1+1e-9&&b.y1<=g.b.y1+1e-9);if(g)g.holes.push(p.pts);else groups.push({pts:p.pts,holes:[],b})}
   }
   // Patrón original del archivo (nombre, escala, ángulo y líneas): se devuelve tal cual al exportar si no se cambió el estilo.
   let dxfPattern=null;
@@ -309,14 +309,16 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
       let L=[Math.cos(rot)*sx,Math.sin(rot)*sx,-Math.sin(rot)*sy,Math.cos(rot)*sy,tx,ty];
       L=mul2(L,[1,0,0,1,-def.base.x,-def.base.y]);
       if(ext<0)L=mul2([-1,0,0,1,0,0],L);
-      walk(def.recs,mul2(m,L),sub,depth+1,out);
+      // Con tagBlocks cada entidad recuerda de qué bloque salió: así Axo puede levantar muebles enteros.
+      if(opts?.tagBlocks&&!out&&insertTree.length<20000){const M=mul2(m,L),was=insertNow;insertNow=insertTree.push({name:String(def.name??get(2,'')??''),layer:lname,parent:was,rot:Math.atan2(M[1],M[0])})-1;try{walk(def.recs,M,sub,depth+1,out)}finally{insertNow=was}}
+      else walk(def.recs,mul2(m,L),sub,depth+1,out);
      }
      expanded++;continue;
     }
     let ent=readRecord(type,record,recs,idx);
     if(ent===undefined){if(!silent.has(type))note(type);continue}
     if(!ent)continue;
-    for(const one of[].concat(ent)){const w=xform({...common,...one},m);budgetEntity(w);if(one.width&&one.type==='hatch')w.width=one.width;if(out){if(!w.color&&lname!==(ctx?.layer)&&layer.color)w.color=layer.color;out.push(w)}else entities.push({...w,id:entities.length+1})}
+    for(const one of[].concat(ent)){const w=xform({...common,...one},m);budgetEntity(w);if(one.width&&one.type==='hatch')w.width=one.width;if(out){if(!w.color&&lname!==(ctx?.layer)&&layer.color)w.color=layer.color;out.push(w)}else entities.push(insertNow<0?{...w,id:entities.length+1}:{...w,id:entities.length+1,src:insertNow})}
    }catch(error){if(error.cadImportFatal)throw error;note(type);if(unsupported.get(type)<=3)console.warn('Skipped DXF entity',type,error)}
   }
   }finally{activeRecords.delete(recs)}
@@ -357,7 +359,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
   }
   layouts.sort((a,b)=>a.order-b.order);
  }catch(err){layouts.length=0}
- return {entities,layers:[...layers.values()],blocks:importedBlocks,unitCode,dimStyles:importedDimStyles,layouts,warnings:[...unsupported].filter(([key])=>key!=='ENDSEC').map(([key,n])=>key+' ('+n+')').concat([...interoperability].map(([key,n])=>key+' ('+n+')')).concat(paperCount?['Espacio papel / presentaciones: '+paperCount+' objeto(s) fuera del modelo (no se mezclan con el dibujo 1:1)']:[])};
+ return {entities,...(opts?.tagBlocks?{inserts:insertTree}:{}),layers:[...layers.values()],blocks:importedBlocks,unitCode,dimStyles:importedDimStyles,layouts,warnings:[...unsupported].filter(([key])=>key!=='ENDSEC').map(([key,n])=>key+' ('+n+')').concat([...interoperability].map(([key,n])=>key+' ('+n+')')).concat(paperCount?['Espacio papel / presentaciones: '+paperCount+' objeto(s) fuera del modelo (no se mezclan con el dibujo 1:1)']:[])};
 }
 root.CAD2DDxfParser={parse};
 })(globalThis);

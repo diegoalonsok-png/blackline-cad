@@ -636,6 +636,7 @@ function variantPreview(item,size){
  return {html:svgFor(item,size.w,size.d,{height:96}),nominal:false};
 }
 function variantMenu(ref,x,y,all=false,preparedContext=null){
+ if(window.BlacklineLaminas?.isSheet(ref))return;
  closeVariantMenu(false);
  const ctx=preparedContext||variantContext(ref,all),a=ctx?.a,item=ctx?.item;if(!item||CORE.layerFor(ref).locked)return;
  const menu=document.createElement('div');menu.id='arqVariantMenu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label',variantLang('Cambiar bloque','Replace block'));variantActive=ref.id;
@@ -1856,6 +1857,7 @@ function openArchitectureBar(focus=true){
   const css=document.createElement('style');css.id='cadArqBarStyle';css.textContent=`
 #cadArqInstructionBar{width:min(620px,calc(100% - 12px));box-sizing:border-box;color:#f2f5f7}
 #cadArqInstructionBar button{flex:none}
+#cadArqInstructionBar button:not(.btn):not(.qb-handle){width:28px}
 #cadArqInstructionBar button:disabled{opacity:.4;cursor:wait}
 #cadArqInstructionBar .qb-handle{touch-action:none}
 #cadArqInstructionBar .qb-sep{flex:none}
@@ -1868,14 +1870,16 @@ function openArchitectureBar(focus=true){
 #cadArqInstructionBar.arq-expanded{border-radius:22px;align-items:flex-start}
 #cadArqInstructionBar.arq-expanded b{margin-top:11px}
 #cadArqInstructionBar.arq-expanded .qb-sep{margin-top:6px}
-#cadArqInstructionBar.arq-min textarea,#cadArqInstructionBar.arq-min button[aria-label="Abrir catálogo de plantas"],#cadArqInstructionBar.arq-min [data-arq-run],#cadArqInstructionBar.arq-min [data-arq-voice],#cadArqInstructionBar.arq-min .qb-sep{display:none}
+#cadArqInstructionBar.arq-min textarea,#cadArqInstructionBar.arq-min button[aria-label="Abrir catálogo de plantas"],#cadArqInstructionBar.arq-min [data-arq-run],#cadArqInstructionBar.arq-min [data-arq-voice],#cadArqInstructionBar.arq-min [data-arq-web],#cadArqInstructionBar.arq-min .qb-sep{display:none}
 `;document.head.append(css);
   bar=document.createElement('div');bar.id='cadArqInstructionBar';bar.setAttribute('role','region');bar.setAttribute('aria-label','ARQASSIST');
-  bar.innerHTML='<button class="qb-handle" type="button" title="Arrastrar · doble clic para plegar / Drag · double-click to collapse">⠿</button><b>ARQASSIST</b><span class="qb-sep"></span><textarea rows="1" wrap="soft" data-arq-text aria-label="Architectural instruction" autocomplete="off" spellcheck="false" placeholder="Habitaciones x 5 · Pileta 8 x 4 · Cocheras x 6 de 2,5 x 5"></textarea><span class="qb-sep"></span><button type="button" data-arq-run title="Dibujar / Draw" aria-label="Dibujar / Draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button type="button" data-arq-close title="Ocultar / Hide ARQASSIST" aria-label="Ocultar / Hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>';
+  bar.innerHTML='<button class="qb-handle" type="button" title="Arrastrar · doble clic para plegar / Drag · double-click to collapse">⠿</button><b>ARQASSIST</b><span class="qb-sep"></span><textarea rows="1" wrap="soft" data-arq-text aria-label="Architectural instruction" autocomplete="off" spellcheck="false" placeholder="Habitaciones x 5 · Pileta 8 x 4 · Cocheras x 6 de 2,5 x 5"></textarea><span class="qb-sep"></span><button type="button" data-arq-run title="Dibujar / Draw" aria-label="Dibujar / Draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button type="button" data-arq-mind title="Preguntarle a Mind / Ask Mind" aria-label="Preguntarle a Mind / Ask Mind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5l8 8.5L20 5v14"/></svg></button><button type="button" data-arq-close title="Ocultar / Hide ARQASSIST" aria-label="Ocultar / Hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>';
   host.append(bar);
   const input=bar.querySelector('[data-arq-text]'),run=bar.querySelector('[data-arq-run]'),handle=bar.querySelector('.qb-handle');
   // Dictation uses the same editable instruction and submit path as typed input.
   const mic=document.createElement('button');mic.type='button';mic.dataset.arqVoice='';mic.title='Dictar instrucción / Dictate instruction';mic.setAttribute('aria-label',mic.title);mic.setAttribute('aria-pressed','false');mic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8"/></svg>';bar.insertBefore(mic,run);
+  // Lleva lo escrito a Blackline Search, en otra pestaña. El texto va después del «#»: no pasa por el servidor en la dirección.
+  const web=document.createElement('button');web.type='button';web.dataset.arqWeb='';web.title='Buscar en la web / Search the web';web.setAttribute('aria-label',web.title);web.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-5 5.2-5 11.800 0 17 5-5.200 5-11.800 0-17"/></svg>';web.onclick=()=>{const q=input.value.trim().slice(0,300);window.open('/search/'+(q?'#q='+encodeURIComponent(q):''),'_blank','noopener')};bar.insertBefore(web,run);
   let recognition=null;
   const stopDictation=()=>{const rec=recognition;recognition=null;mic.setAttribute('aria-pressed','false');if(rec)try{rec.abort()}catch(e){}};
   mic.onclick=()=>{
@@ -1899,6 +1903,17 @@ function openArchitectureBar(focus=true){
   const KEY='cad2d-arqbar-pos',SIZE_KEY='cad2d-arqbar-size-v1';
   let arqSize=null;try{const z=JSON.parse(localStorage.getItem(SIZE_KEY)||'null');if(Array.isArray(z)&&z.length===2&&z.every(Number.isFinite))arqSize=z}catch(e){}
   const place=(x,y)=>{const w=host.clientWidth,h=host.clientHeight;x=Math.max(4,Math.min(w-bar.offsetWidth-4,x));y=Math.max(4,Math.min(h-bar.offsetHeight-4,y));bar.style.left=x+'px';bar.style.top=y+'px'};
+  // Until the user moves it, ARQASSIST sits beside the quick bar, below it, or above it: never on top of it.
+  // The quick bar is position:fixed, so both are compared in viewport coordinates.
+  let autoDock=true;
+  const dock=()=>{
+   const quick=document.getElementById('cadQuickBar');
+   if(!quick||!quick.offsetWidth)return place((host.clientWidth-bar.offsetWidth)/2,60);
+   const h=host.getBoundingClientRect(),q=quick.getBoundingClientRect(),x=q.left-h.left,y=q.top-h.top,w=bar.offsetWidth,t=bar.offsetHeight;
+   if(x+q.width+8+w<=host.clientWidth)return place(x+q.width+8,Math.min(y,host.clientHeight-t-4));
+   if(y+q.height+8+t<=host.clientHeight-4)return place(x,y+q.height+8);
+   place(x,y-t-8);
+  };
   // Match the visible outer width of the floating CAD toolbar; do not resize its icons.
   const syncBarWidth=()=>{
    const props=['width','min-width','max-width','box-sizing'];
@@ -1913,10 +1928,11 @@ function openArchitectureBar(focus=true){
    const style=getComputedStyle(quick),px=p=>parseFloat(style.getPropertyValue(p))||0;
    const measured=parseFloat(style.width);
    const outer=Number.isFinite(measured)?measured+(style.boxSizing==='border-box'?0:px('padding-left')+px('padding-right')+px('border-left-width')+px('border-right-width')):quick.offsetWidth;
-   const target=Math.min(outer,host.clientWidth-8)+'px';
+   // Nunca tan angosta que el pedido no se lea: ARQASSIST tiene más botones que la barra de herramientas (23 dic 2026).
+   const target=Math.min(Math.max(outer,620),host.clientWidth-8)+'px';
    for(const [p,v] of [['box-sizing','border-box'],['width',target],['min-width',target],['max-width',target]])if(bar.style.getPropertyValue(p)!==v||bar.style.getPropertyPriority(p)!=='important')bar.style.setProperty(p,v,'important');
   };
-  const resizeText=()=>{if(bar.style.display==='none'||bar.classList.contains('arq-min'))return;syncBarWidth();input.style.height='30px';const floor=arqSize?Math.max(30,Math.min(420,arqSize[1]-12)):30,cap=Math.max(192,floor);input.style.maxHeight=cap+'px';const h=Math.max(floor,Math.min(cap,input.scrollHeight));input.style.height=h+'px';input.style.overflowY=input.scrollHeight>h?'auto':'hidden';bar.classList.toggle('arq-expanded',h>34);place(bar.offsetLeft,bar.offsetTop)};
+  const resizeText=()=>{if(bar.style.display==='none'||bar.classList.contains('arq-min'))return;syncBarWidth();input.style.height='30px';const floor=arqSize?Math.max(30,Math.min(420,arqSize[1]-12)):30,cap=Math.max(192,floor);input.style.maxHeight=cap+'px';const h=Math.max(floor,Math.min(cap,input.scrollHeight));input.style.height=h+'px';input.style.overflowY=input.scrollHeight>h?'auto':'hidden';bar.classList.toggle('arq-expanded',h>34);if(autoDock)dock();else place(bar.offsetLeft,bar.offsetTop)};
   input.addEventListener('input',updateCatalogue);bar.arqResize=updateCatalogue;
   // Show saved plans for complete catalogue requests. Preserve the caret when
   // the user continues typing a design brief, without running a drawing command.
@@ -1947,10 +1963,10 @@ function openArchitectureBar(focus=true){
    if(!watchQuick()){const waitQuick=new MutationObserver(()=>{if(watchQuick())waitQuick.disconnect()});waitQuick.observe(host,{childList:true,subtree:true});}
   }
   let pos=null;try{pos=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-  requestAnimationFrame(()=>{const quick=document.getElementById('cadQuickBar');if(Array.isArray(pos)&&pos.length===2&&pos.every(Number.isFinite))place(...pos);else if(quick&&quick.offsetWidth){const x=quick.offsetLeft+quick.offsetWidth+8;place(x+bar.offsetWidth<=host.clientWidth?x:quick.offsetLeft,x+bar.offsetWidth<=host.clientWidth?quick.offsetTop:quick.offsetTop+quick.offsetHeight+8)}else place((host.clientWidth-bar.offsetWidth)/2,60)});
+  requestAnimationFrame(()=>{if(Array.isArray(pos)&&pos.length===2&&pos.every(Number.isFinite)){autoDock=false;place(...pos)}else dock()});
   window.addEventListener('resize',()=>{if(bar.style.display!=='none')resizeText()});
   let drag=null;handle.addEventListener('pointerdown',e=>{drag={dx:e.clientX-bar.offsetLeft,dy:e.clientY-bar.offsetTop};handle.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation()});
-  handle.addEventListener('pointermove',e=>{if(drag)place(e.clientX-drag.dx,e.clientY-drag.dy)});
+  handle.addEventListener('pointermove',e=>{if(drag){autoDock=false;place(e.clientX-drag.dx,e.clientY-drag.dy)}});
   const endDrag=()=>{if(!drag)return;drag=null;try{localStorage.setItem(KEY,JSON.stringify([bar.offsetLeft,bar.offsetTop]))}catch(e){}};
   handle.addEventListener('pointerup',endDrag);handle.addEventListener('pointercancel',endDrag);
   // Esquina ◢ propia: ancho y alto de ARQASSIST a gusto, independiente de la barra rápida. Doble clic restablece.
@@ -1972,6 +1988,7 @@ function openArchitectureBar(focus=true){
    if(run.disabled)return;stopDictation();const raw=input.value.trim().replace(/\s+/g,' ');if(!raw){input.focus();return}
    if(S().tool!=='select'||S().stage.length){CORE.toast('Terminá el comando CAD actual o presioná Esc / Finish current CAD command first');return}
    const autoDim=window.CAD2D_AUTO_DIM?.mode(raw);if(autoDim){EXT.cancelArchitectureCommand();window.CAD2D_AUTO_DIM.run(autoDim);return;}
+   if(window.BlacklineLaminas?.parse(raw)&&!/\b(?:ba[ñn]os?|cocinas?|detalles?|egip\w*|bathrooms?|kitchens?|details?)\b/i.test(raw)){EXT.cancelArchitectureCommand();window.BlacklineLaminas.open(raw);return;}
    const route=arqRouteOf(raw);
    if(route.kind==='calco'){EXT.cancelArchitectureCommand();if(window.CAD2D_CALCO)await window.CAD2D_CALCO();else CORE.toast('CALCO no disponible; actualizá la página.');return;}
    if(route.kind==='furnish'){EXT.cancelArchitectureCommand();arqFurnish(raw);return;}
@@ -1990,6 +2007,7 @@ function openArchitectureBar(focus=true){
   input.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}else if(e.key==='Escape'){EXT.cancelArchitectureCommand();input.blur()}});
   for(const type of ['pointerdown','pointerup','mousedown','click','wheel','contextmenu','keyup','keypress'])bar.addEventListener(type,e=>e.stopPropagation());
   run.addEventListener('click',submit);
+  bar.querySelector('[data-arq-mind]').onclick=()=>{const q=bar.querySelector('[data-arq-text]').value.trim(),T=window.BlacklineTransfer;if(q)T?.ask(q);else if(!T?.mind())window.open('/mind/','_blank','noopener')};
   bar.querySelector('[data-arq-close]').onclick=()=>{stopDictation();EXT.cancelArchitectureCommand();bar.style.display='none';syncArchitectureToggle()};
  }
  bar.style.display='flex';if(focus){bar.classList.remove('arq-min');bar.querySelector('[data-arq-text]').focus();}bar.arqResize?.();syncArchitectureToggle();
@@ -2103,6 +2121,28 @@ function arqRouteOf(raw){
 }
 window.CAD2D_ARQ_ROUTE=raw=>{const r=arqRouteOf(raw);return {kind:r.kind,area:r.area||null,length:r.length||null,category:r.category||null,object:r.object||null,docs:r.docs?String(r.docs.kind||r.docs.type||r.docs):null}};
 window.CAD2D_ARQ_SOLVE_PREVIEW=async raw=>{const plan=await solveArchitecture(String(raw||''));return {walls:plan.walls?.length||0,openings:plan.openings?.length||0,blocks:plan.blocks?.length||0,rooms:plan.rooms?.length||0,assumptions:plan.assumptions||[],warning:plan.warning||'',areaFits:plan.areaFits||[],variantDiversity:plan.variantDiversity||[],variantSummary:arqVariantSummary(plan)}};
+/* Puente para Axo: el mismo motor de ARQASSIST, sin interfaz. Axo abre el CAD en un marco oculto (?arqBridge=1),
+   pide propuestas o plantas guardadas y se lleva la elegida como DXF. No toca el dibujo ni la copia local de la persona. */
+if(new URLSearchParams(location.search).has('arqBridge')&&window.parent!==window){
+ let kept=[];
+ const bridgeCard=(plan,i)=>{let svg='';try{svg=arqPlanThumbnail(plan)}catch(e){}return {i,svg,area:plan.areaFit?.estimatedCoveredArea||null,beds:(plan.rooms||[]).filter(r=>r.kind==='bedroom').length,baths:(plan.rooms||[]).filter(r=>r.kind==='bathroom').length}};
+ const bridgeDXF=plan=>{const st=S();st.entities=[];st.selected=[];applyArchitecture(plan,P(0,0));const text=CORE.dxf.build(st.entities.slice(),'plano',st.layers);st.entities=[];st.selected=[];CORE.updateAll();return text};
+ const bridgeModels=async(raw,avoid)=>{
+  const plans=[],seen=new Set(avoid.map(arqPlanSignature));let last=null;
+  for(let i=0;i<12&&plans.length<3;i++){let p;try{p=await solveArchitecture(raw)}catch(e){last=e;if(!plans.length&&i>=2)break;continue}
+   if(!Array.isArray(p.walls)||!p.walls.length)throw Error('DETAIL');
+   const s=arqPlanSignature(p);if(!seen.has(s)){seen.add(s);plans.push(p)}if(!arqHouseChoice(p))break}
+  if(!plans.length&&!avoid.length&&last)throw last;return plans};
+ window.CAD2D_ARQ_BRIDGE=Object.freeze({
+  route:raw=>window.CAD2D_ARQ_ROUTE(raw),
+  async models(raw,more=false){if(!more)kept=[];const start=kept.length,next=await bridgeModels(raw,kept);kept.push(...next);return {cards:next.map((p,k)=>bridgeCard(p,start+k)),note:next.map(p=>p.warning||'').find(Boolean)||'',omitted:next[0]?.understood?.omitted||[],house:!!next[0]&&arqHouseChoice(next[0])}},
+  dxf:i=>{if(!kept[i])throw Error('Propuesta inexistente');return bridgeDXF(kept[i])},
+  saved:raw=>window.CAD2D_BLOCK_BROWSER?.planItems?.(raw)||Promise.resolve([]),
+  async savedDXF(id){if(!/^(?:plan-\d+|T-[A-Z0-9-]{1,8}-\d{3}[a-z])$/.test(id))throw Error('Identificador de planta inválido');
+   const r=await fetch(new URL(id+'.json?v=20261128-kitchen-passage1',id.startsWith('T-')?arqTypologyBase:arqCatalogueBase));if(!r.ok)throw Error('No se pudo descargar la planta.');
+   const checked=arqCheckSanitary(await r.json(),LIB.library);if(checked.issues.length)throw Error('Planta pendiente de revisión sanitaria');return bridgeDXF(checked.plan)}
+ });
+}
 function syncArchitectureToggle(){
  const bar=document.getElementById('cadArqInstructionBar'),on=!!bar&&bar.style.display!=='none';
  for(const b of document.querySelectorAll('[data-tool="arqAssistantOpen"],[data-tool="arqAssistantHome"],[data-qb="arqassist"]')){b.setAttribute('aria-pressed',String(on));b.classList.toggle('arq-toggle-active',on)}
@@ -2112,6 +2152,18 @@ function toggleArchitectureBar(){
  if(bar&&bar.style.display!=='none'){EXT.cancelArchitectureCommand();bar.style.display='none';syncArchitectureToggle()}else openArchitectureBar();
 }
 EXT.toggleArchitectureBar=toggleArchitectureBar;
+// «90 m² house, 2 bedrooms» → «casa de 90 m2 con 2 dormitorios»: el pedido que ARQASSIST resuelve mostrando tres distribuciones.
+function arqFromSearch(raw){
+ const q=String(raw).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),flat=/\b(?:departamento|depto|apartment|flat)s?\b/.test(q);if(!flat&&!/\b(?:casa|vivienda|house|home|chalet)s?\b/.test(q))return '';
+ const n=re=>{const m=re.exec(q);return m?Number(m[1].replace(',','.')):0},ft=n(/(\d+(?:[.,]\d+)?)\s*(?:sq\.? ?ft|square feet|ft2|ft²)/),area=n(/(\d+(?:[.,]\d+)?)\s*(?:m2|m²|m\b|metros|sqm|square met)/)||Math.round(ft*.092903),beds=n(/(\d+)[\s-]*(?:dorm|hab|bed|cuarto)/),baths=n(/(\d+)\s*(?:bano|bath)/);
+ if(!(area>=25&&area<=400)&&!beds&&!baths)return '';
+ return (flat?'departamento':'casa')+(area>=25&&area<=400?' de '+area+' m2':'')+(beds?' con '+beds+(beds===1?' dormitorio':' dormitorios'):'')+(baths?(beds?' y ':' con ')+baths+(baths===1?' baño':' baños'):'');
+}
+window.CAD2D_ARQ_FROM_SEARCH=arqFromSearch;
+// Un pedido que llega desde Blackline Search («#arq=casa de 75 m² con 2 baños»): abre ARQASSIST con el texto puesto.
+// Sólo un pedido de vivienda se resuelve solo, porque muestra los tres modelos y no dibuja nada hasta que la persona elige.
+{const m=/^#arq=(.+)$/.exec(location.hash);if(m){let text='';try{text=decodeURIComponent(m[1]).replace(/\p{Cc}/gu,' ').trim().slice(0,200)}catch(e){}history.replaceState(null,'',location.pathname+location.search);
+ if(text){let left=40;const start=()=>{const host=document.getElementById('canvasWrap');if(!host?.offsetWidth||!S()){if(left--)setTimeout(start,250);return}window.CAD2D_ARQ_PENDING=true;openArchitectureBar();const bar=document.getElementById('cadArqInstructionBar'),input=bar?.querySelector('[data-arq-text]');if(!input)return;input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}));const own=arqFromSearch(text);if(own){input.value=own;input.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(()=>EXT.drawArchitectureCommand(own,true),400)}};setTimeout(start,900)}}}
 function openArchitectureAssistant(category){
  let panel=document.getElementById('arqAssistant');
  if(!panel){
@@ -2178,20 +2230,29 @@ function openArchitectureAssistant(category){
 function arqHouseChoice(plan){return !!plan&&Array.isArray(plan.walls)&&plan.walls.length>0&&(plan.variants?.length||1)===1&&plan.rooms?.some(r=>r.kind==='bedroom')&&plan.rooms.some(r=>r.kind==='living')}
 function arqPlanFacts(plan){
  const c=k=>plan.rooms.filter(r=>r.kind===k).length,area=plan.areaFit?.estimatedCoveredArea;
- const parts=[Number.isFinite(area)?area.toFixed(1).replace('.',',')+' m²':'',c('bedroom')+(c('bedroom')===1?' dormitorio':' dormitorios'),c('bathroom')+(c('bathroom')===1?' baño':' baños')];
+ const parts=[Number.isFinite(area)?arqL(area.toFixed(1).replace('.',','),area.toFixed(1))+' m²':'',c('bedroom')+(c('bedroom')===1?arqL(' dormitorio',' bedroom'):arqL(' dormitorios',' bedrooms')),c('bathroom')+(c('bathroom')===1?arqL(' baño',' bathroom'):arqL(' baños',' bathrooms'))];
  return parts.filter(Boolean).join(' · ');
 }
+const arqL=(es,en)=>{try{return localStorage.getItem('cad2d-alias-language')==='es'?es:en}catch(e){return en}};
 let arqModelsBusy=false;
+// The three cards must be three different houses: a repeated proposal or an identical layout is skipped.
+function arqPlanSignature(plan){return JSON.stringify([plan.walls,plan.openings,plan.blocks],(k,v)=>typeof v==='number'?Math.round(v*1000)/1000:k==='id'?undefined:v)}
+async function arqCollectHouseModels(raw,plans,count,epoch,avoid=[]){
+ const seen=new Set([...plans,...avoid].map(arqPlanSignature));
+ for(let i=0;i<12&&plans.length<count;i++){
+  try{const p=await solveArchitecture(raw);if(epoch!==arqCommandEpoch)return null;if(!arqHouseChoice(p))continue;const s=arqPlanSignature(p);if(!seen.has(s)){seen.add(s);plans.push(p)}}catch(e){}
+ }
+ return epoch===arqCommandEpoch?plans:null;
+}
 async function arqOfferHouseModels(raw,first,epoch){
  if(arqModelsBusy)return;arqModelsBusy=true;
  try{
-  const plans=[first];
-  for(let i=0;i<2;i++){try{const p=await solveArchitecture(raw);if(epoch!==arqCommandEpoch)return;if(arqHouseChoice(p))plans.push(p)}catch(e){}}
-  if(epoch!==arqCommandEpoch)return;
+  const plans=await arqCollectHouseModels(raw,[first],3,epoch);
+  if(!plans)return;
   arqShowHouseModels(raw,plans,epoch);
  }finally{arqModelsBusy=false}
 }
-function arqShowHouseModels(raw,plans,epoch){
+function arqShowHouseModels(raw,plans,epoch,shown=[]){
  document.getElementById('cadArqModels')?.remove();
  const host=document.getElementById('canvasWrap');if(!host)return;
  if(!document.getElementById('cadArqModelsStyle')){const css=document.createElement('style');css.id='cadArqModelsStyle';css.textContent=`
@@ -2208,22 +2269,24 @@ function arqShowHouseModels(raw,plans,epoch){
 .bl-light #cadArqModels{background:#fbfcfd;color:#17222a;border-color:#cdd6dd}.bl-light #cadArqModels .m{background:#eef3f6;border-color:#cdd6dd}.bl-light #cadArqModels .hd span,.bl-light #cadArqModels .m small,.bl-light #cadArqModels .ft p{color:#55646f}.bl-light #cadArqModels button.b{background:#eef3f6;color:#17222a;border-color:#cdd6dd}
 @media (max-width:640px){#cadArqModels .grid{grid-template-columns:1fr}}
 `;document.head.append(css);}
- const box=document.createElement('section');box.id='cadArqModels';box.setAttribute('role','dialog');box.setAttribute('aria-label','Elegí un modelo');box.setAttribute('translate','no');box.dataset.noCadTranslate='';
+ const box=document.createElement('section');box.id='cadArqModels';box.setAttribute('role','dialog');box.setAttribute('aria-label',arqL('Elegí un modelo','Choose a layout'));box.setAttribute('translate','no');box.dataset.noCadTranslate='';
  const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
  const omitted=plans[0]?.understood?.omitted||[];
- box.innerHTML='<div class="hd"><b>ELEGÍ UN MODELO</b><span>'+esc(raw)+'</span><button type="button" class="x" data-x aria-label="Cerrar">×</button></div><div class="grid">'+
-  plans.map((p,i)=>{let svg='';try{svg=arqPlanThumbnail(p)}catch(e){svg='<div style="height:120px"></div>'}return '<button type="button" class="m" data-i="'+i+'">'+svg+'<b>Modelo '+((p.proposal??i)%12+1)+'</b><small>'+esc(arqPlanFacts(p))+'</small></button>'}).join('')+
-  '</div><div class="ft"><p>'+esc(omitted.length?'No incluido en el dibujo: '+omitted.join(', ')+'.':'Anteproyecto editable: muros nativos, aberturas y bloques dinámicos. No verifica estructura, terreno ni normativa.')+'</p>'+(Number.isFinite(plans[0]?.areaFit?.target)&&window.CAD2D_BLOCK_BROWSER?.openHouses?'<button type="button" class="b" data-saved>Casas guardadas de '+plans[0].areaFit.target+' m²</button>':'')+'<button type="button" class="b" data-more>Otros 3</button></div>';
+ box.innerHTML='<div class="hd"><b>'+arqL('ELEGÍ UN MODELO','CHOOSE A LAYOUT')+'</b><span>'+esc(raw)+'</span><button type="button" class="x" data-x aria-label="'+arqL('Cerrar','Close')+'">×</button></div><div class="grid">'+
+  plans.map((p,i)=>{let svg='';try{svg=arqPlanThumbnail(p)}catch(e){svg='<div style="height:120px"></div>'}return '<button type="button" class="m" data-i="'+i+'">'+svg+'<b>'+arqL('Modelo ','Layout ')+(shown.length+i+1)+'</b><small>'+esc(arqPlanFacts(p))+'</small></button>'}).join('')+
+  '</div><div class="ft"><p>'+esc(omitted.length?arqL('No incluido en el dibujo: ','Not included in the drawing: ')+omitted.join(', ')+'.':arqL('Anteproyecto editable: muros nativos, aberturas y bloques dinámicos. No verifica estructura, terreno ni normativa.','Editable preliminary design: native walls, openings and dynamic blocks. It does not check structure, site or code.'))+'</p>'+(Number.isFinite(plans[0]?.areaFit?.target)&&window.CAD2D_BLOCK_BROWSER?.openHouses?'<button type="button" class="b" data-saved>'+arqL('Casas guardadas de ','Saved houses of ')+plans[0].areaFit.target+' m²</button>':'')+'<button type="button" class="b" data-more>'+arqL('Otros 3','3 more')+'</button></div>';
  host.append(box);
+ const bar=document.getElementById('cadArqInstructionBar');
+ if(bar&&bar.offsetHeight&&bar.offsetTop>box.offsetHeight+16)box.style.bottom=(host.clientHeight-bar.offsetTop+8)+'px';
  box.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')box.remove()});
  box.addEventListener('click',async e=>{
   if(e.target.closest('[data-x]'))return box.remove();
   if(e.target.closest('[data-saved]')){box.remove();return arqOpenHouseGallery('Casas de '+plans[0].areaFit.target+' m²');}
-  if(e.target.closest('[data-more]')){const b=e.target.closest('[data-more]');b.disabled=true;b.textContent='Calculando…';const next=[];for(let i=0;i<3;i++){try{const p=await solveArchitecture(raw);if(epoch!==arqCommandEpoch)return;if(arqHouseChoice(p))next.push(p)}catch(err){}}if(next.length)arqShowHouseModels(raw,next,epoch);else{b.disabled=false;b.textContent='Otros 3'}return;}
+  if(e.target.closest('[data-more]')){const b=e.target.closest('[data-more]');b.disabled=true;b.textContent=arqL('Calculando…','Calculating…');const next=await arqCollectHouseModels(raw,[],3,epoch,[...shown,...plans]);if(!next)return;if(next.length)arqShowHouseModels(raw,next,epoch,[...shown,...plans]);else{b.disabled=false;b.textContent=arqL('Otros 3','3 more')}return;}
   const m=e.target.closest('[data-i]');if(!m)return;
   const plan=plans[Number(m.dataset.i)];box.remove();
   if(S().tool!=='select'||S().stage.length)return CORE.toast('Terminá el comando CAD actual.');
-  CORE.toast('ARQASSIST · clic en el origen para ubicar el modelo');
+  CORE.toast(arqL('ARQASSIST · clic en el origen para ubicar el modelo','ARQASSIST · click the origin to place the layout'));
   startPick(1,'ARQASSIST · clic en origen / click origin',([p])=>{
    if(epoch!==arqCommandEpoch)return;
    try{const n=applyArchitecture(plan,p);CORE.toast('ARQASSIST · '+n+' entidades CAD / entities drawn')}

@@ -48,7 +48,24 @@
  ['Exportar a formatos abiertos: DXF, SVG, PDF, PNG y CADJSON','Export to open formats: DXF, SVG, PDF, PNG and CADJSON'],
  ['Clic para cambiar el nombre del dibujo','Click to rename drawing'],
  ['MURO: primer punto','WALL: first point'],['MURO: siguiente punto','WALL: next point'],
- ['Enter finaliza','Enter to finish'],['espesor','thickness']
+ ['Enter finaliza','Enter to finish'],['espesor','thickness'],
+ // Módulo 3D
+ ["Fondo", "Background"],["Gris medio", "Medium grey"],["Gris oscuro", "Dark grey"],["Gris claro", "Light grey"],["Blanco técnico", "Technical white"],["Estudio claro", "Light studio"],["BIM técnico", "Technical BIM"],["Personalizado", "Custom"],
+ ["Hora azul", "Blue hour"],["Interior cálido", "Warm interior"],["Color IA", "AI colour"],["⟳ Girar ▴", "⟳ Orbit ▴"],
+ ["⟳ Girar ▾", "⟳ Orbit ▾"],["Sol / Sun", "Sun"],["Blanco técnico / Technical white", "Technical white"],["BIM técnico / BIM technical", "Technical BIM"],
+ ["CÁMARAS · CAMERA", "CAMERAS"],["Restaurar perspectiva", "Reset perspective"],["+ Crear cámara", "+ Create camera"],["Adelante ▶", "Forward ▶"],
+ ["◀ Atrás", "◀ Back"],["Adelante", "Forward"],["Atrás", "Back"],["Color de mezcla", "Blend colour"],
+ ["Piso roble", "Oak floor"],["Piso nogal", "Walnut floor"],["Piso madera clara", "Light wood floor"],["Color liso", "Plain colour"],
+ ["Planta alámbrica", "Wireframe plan"],["Croquis / otro", "Sketch / other"],["Restaurar", "Restore"],["Mostrar símbolos de luz", "Show light symbols"],
+ ["Semiángulo foco (°)", "Spot half-angle (°)"],["Luces locales sin costo. Globo, panel y tubo: aproximaciones visuales; no son simulación fotométrica IES.", "Local lights at no cost. Globe, panel and tube are visual approximations, not an IES photometric simulation."],["Corte a lámina", "Section to sheet"],["Cortes vivos (se actualizan solos)", "Live sections (update by themselves)"],
+ ["Mostrar componentes provisionales (esquemáticos / no revisados)", "Show schematic components"],["estilos de visualización", "display styles"],["Color del cielo", "Sky colour"],["Color línea clara", "Light line colour"],
+ ["Color base", "Base colour"],["Sketch · geometría 3D", "Sketch · 3D geometry"],["Luz diurna · presentación", "Daylight · presentation"],["Cielo cubierto · presentación", "Overcast · presentation"],
+ ["Luz cálida · presentación", "Warm light · presentation"],["Hora azul · presentación", "Blue hour · presentation"],["Interior cálido · presentación", "Warm interior · presentation"],["▯ Chica", "▯ Small"],
+ ["◧ Media", "◧ Medium"],["▣ Grande", "▣ Large"],["↗ Desacoplar", "↗ Undock"],["⇥ Acoplar", "⇥ Dock"],
+ ["Escaleras y barandas paramétricas (se pueden desactivar)", "Parametric stairs and railings (can be turned off)"],["Barandas", "Railings"],["Muro cortina 1,00 m / dense curtain wall", "Curtain wall 1.00 m, dense"],["Muro cortina / curtain wall", "Curtain wall"],
+ ["Perspectiva libre", "Free perspective"],["Isométrica", "Isometric"],["Axonométrica", "Axonometric"],["Frontal", "Front"],
+ ["Posterior", "Rear"],["Inferior", "Underside"],["Axonométrica NE", "Axonometric NE"],["Axonométrica NO", "Axonometric NW"],
+ ["Axonométrica SE", "Axonometric SE"],["Axonométrica SO", "Axonometric SW"],["Peatonal 1,65 m", "Eye level 1.65 m"]
  ];
  const G=root.CAD2D_UI_GLOSSARY||{phrases:[],words:{}};
  for(const pr of G.phrases)pairs.push(pr);

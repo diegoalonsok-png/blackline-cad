@@ -410,7 +410,8 @@ const key='blackline-mac-tool-palettes-v1';
 let prefs={draw:false,model:false,design:false,bim:false};
 try{const saved=JSON.parse(localStorage.getItem(key)||'{}');prefs={draw:saved.draw===true,model:saved.model===true,design:saved.design===true,bim:saved.bim===true};if(prefs.bim){prefs.draw=false;prefs.model=false;prefs.design=false}else if(prefs.design){prefs.draw=false;prefs.model=false}}catch(_){}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(prefs))}catch(_){}};
-const es=()=>/^es/i.test(doc.documentElement.lang||'es');
+// La página se escribe en español y se traduce después: el idioma vigente es el elegido por la persona, inglés si no eligió.
+const es=()=>{try{return /^es/i.test(localStorage.getItem('cad2d-alias-language')||'')}catch(_){return false}};
 const tr=(s,e)=>es()?s:e;
 const style=doc.createElement('style');style.id='blMacPaletteStyle';
 style.textContent=
@@ -514,6 +515,30 @@ style.textContent+=`
 .bl-mac-footer{background:#0f1113!important;border-top-color:#25292e!important;color:#9aa4ae!important}
 .bl-design-options select{background:#0f1113!important;border-color:#353b43!important}
 `;
+/* Modo claro: rótulos y ayudas que quedaban casi del color del fondo. */
+style.textContent+=`
+.app.bl-light aside.sidebar.rightside .panel-content :is(label,label output,.format-row strong,.format-row span,p,.bl-imported-title,.cad-quick-summary,.cad-quick-help,.font-preview),.app.bl-light header.brandbar label,.app.bl-light .cmd .cad-command-active{color:#2b3640!important}
+`;
+/* Modo claro: la paleta acompaña en gris espacial (23 dic 2026). Los dibujos se oscurecen en bloque para que se lean. */
+style.textContent+=`
+.bl-light .bl-mac-palette{background:#b4bac2!important;border-color:#8b929c!important;color:#171c22!important}
+.bl-light .bl-mac-head{background:#9ea5ae!important;border-bottom-color:#828a94!important}
+.bl-light .bl-mac-head button{border-right-color:#8b929c!important;color:#2a3038!important}
+.bl-light .bl-mac-head button[aria-selected=true]{background:#b4bac2!important;color:#0f1317!important;box-shadow:inset 0 -2px #1c62a6!important}
+.bl-light .bl-mac-head button:hover{background:#a9b0b9!important}
+.bl-light .bl-mac-search{background:#d9dde2!important;border-color:#868e98!important;color:#171c22!important}
+.bl-light .bl-mac-search::placeholder{color:#4a525c!important;opacity:1!important}
+.bl-light .bl-mac-scroll{scrollbar-color:#767e88 #b4bac2!important}
+.bl-light .bl-mac-group{border-bottom-color:#98a0a9!important;box-shadow:0 1px 0 #ffffff38!important}
+.bl-light .bl-mac-group summary,.bl-light .bl-mac-group summary::marker,.bl-light .bl-mac-density{color:#171c22!important}
+.bl-light .bl-mac-tools button svg{filter:brightness(.4) saturate(1.9)!important}
+.bl-light .bl-mac-hierarchy button:hover,.bl-light .bl-mac-tools button:hover{background:#cbd0d6!important;border-color:#7d858f!important}
+.bl-light .bl-mac-hierarchy button:active,.bl-light .bl-mac-tools button:active{background:#c3d6ea!important;border-color:#1c62a6!important}
+.bl-light .bl-mac-footer{background:#9ea5ae!important;border-top-color:#828a94!important;color:#1f252c!important}
+.bl-light .bl-design-tools button span,.bl-light .bl-mac-options label{color:#171c22!important}
+.bl-light .bl-design-options select{background:#d9dde2!important;border-color:#868e98!important;color:#171c22!important}
+`;
+style.textContent+=`.bl-mac-tools button[data-away]{position:relative}.bl-mac-tools button[data-away]::after{content:'2D';position:absolute;right:1px;bottom:0;font:600 8px/1 system-ui,sans-serif;color:#8acbf9}.bl-light .bl-mac-tools button[data-away]::after{color:#1c62a6}`;
 doc.head.append(style);
 const make=(tag,cls,txt)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
 const btn=(txt,title,fn)=>{const b=make('button','',txt);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.addEventListener('click',fn);return b};
@@ -598,12 +623,22 @@ function complete3DGroups(){
  }
 }
 
-let drawPanel,modelPanel,previewPanel,modelRoot,drawLaunch,modelLaunch,drawCheck,modelCheck,visibleLaunch,modelTab,designTab,design2D,design3D,designLaunch,bim2D,bim3D,bimTab,bimLaunch;
+let drawPanel,draw3Panel,modelPanel,previewPanel,modelRoot,drawLaunch,modelLaunch,drawCheck,modelCheck,visibleLaunch,modelTab,designTab,design2D,design3D,designLaunch,bim2D,bim3D,bimTab,bimLaunch;
 function source3d(cmd){return Array.from(modelRoot?.querySelectorAll('[data-ribbon-command]')||[]).find(b=>b.dataset.ribbonCommand===cmd)}
 function setPref(which,on){if(on)for(const k of ['draw','model','design','bim'])prefs[k]=k===which;else prefs[which]=false;save();sync();resize()}
 function openModel(){setPref('model',true)}
 function openDraw(){setPref('draw',true)}
+/* Herramientas 2D dentro del 3D: las que el 3D sabe dibujar se usan ahí mismo; las demás (cotas, textos, sombreados, bloques)
+   abren el dibujo 2D con la herramienta puesta. */
+const draw3={line:'LINE',polyline:'PLINE',circle:'CIRCLE',rect:'RECTANG',arc:'ARC',ellipse:'ELLIPSE',polygon:'POLYGON',wall2d:'WALL',move:'MOVE',copy:'COPY',rotate:'ROTATE',trim:'TRIM',extend:'EXTEND',offset:'OFFSET',mirror:'MIRROR3D',scale:'3DSCALE',stretch:'STRETCH',fillet:'FILLETEDGE',chamfer:'CHAMFEREDGE',array:'3DARRAY',arraypolar:'ARRAYPOLAR',join:'JOIN',erase:'ERASE',explode:'EXPLODE',select:'SELECT',pan:'PAN',zoom:'ZOOM',distance:'DIST',area:'AREA',undo:'UNDO',redo:'REDO',
+ 'cmd:SPLINE':'SPLINE','cmd:POINT':'POINT','cmd:DONUT':'DONUT','cmd:DIVIDE':'DIVIDE','cmd:MEASURE':'MEASURE','cmd:BREAK':'BREAK','cmd:LENGTHEN':'LENGTHEN','cmd:ALIGN':'3DALIGN','cmd:ARRAYPATH':'ARRAYPATH','cmd:MATCHPROP':'MATCHPROP','cmd:OVERKILL':'OVERKILL','cmd:DOORSCHEDULE':'DOORSCHEDULE'};
 function run(mode,id){
+ if(mode==='draw3d'){
+  const here=draw3[id];if(here){window.BlacklineCAD3D?.run(here);return}
+  const host=window.BlacklineCAD3DHost;
+  if(host&&!host.closed&&host.BlacklineMacPalettes?.tool){host.focus();host.BlacklineMacPalettes.tool(id);window.BlacklineCAD3DCore?.text(tr('Esa herramienta es del dibujo 2D: quedó lista en su ventana.','That is a 2D drawing tool: it is ready in its window.'));return}
+  window.BlacklineCAD3D?.close();run('draw',id);return;
+ }
  if(mode==='model'){
   const invoke=()=>{const b=source3d(id);if(b&&!b.disabled){b.click();return true}return false};
   if(window.BlacklineCAD3D?.enabled){if(!invoke())window.CAD2D_CORE?.toast(tr('Herramienta no disponible: ','Tool unavailable: ')+id);return}
@@ -828,7 +863,7 @@ function designPanel(is3D,isBIM=false){
  const active=isBIM?'bim':'design';el.setAttribute('aria-label',isBIM?'BIM':tr('Diseño arquitectónico','Architectural design'));
  const head=make('div','bl-mac-head');
  for(const [id,label] of [['draw','2D'],['model','3D'],['design','Design'],['bim','BIM']]){
-  const b=btn(label,label,()=>{if(id==='draw'&&is3D)window.BlacklineCAD3D?.close();setPref(id,true)});b.setAttribute('aria-selected',String(id===active));head.append(b);
+  const b=btn(label,label,()=>setPref(id,true));b.setAttribute('aria-selected',String(id===active));head.append(b);
  }
  const close=btn('«',tr('Ocultar paleta','Hide palette'),()=>setPref(active,false));close.className='bl-mac-close';head.append(close);el.append(head);
  const search=make('input','bl-mac-search');search.type='search';search.placeholder=tr('Buscar objeto…','Find an object…');search.setAttribute('aria-label',search.placeholder);el.append(search);
@@ -886,10 +921,10 @@ function macGroupDensity(group,summary){
  gear.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});summary.append(gear);
 }
 function panel(mode,groups){
- const el=make('aside','bl-mac-palette');el.id=mode==='draw'?'blMacDrawPalette':'blMacModelPalette';el.hidden=true;el.setAttribute('aria-label',tr('Paleta de herramientas '+(mode==='draw'?'2D':'3D'),mode==='draw'?'2D tool palette':'3D tool palette'));
+ const el=make('aside','bl-mac-palette');el.id=mode==='draw'?'blMacDrawPalette':mode==='draw3d'?'blMacDrawPalette3D':'blMacModelPalette';const flat=mode!=='model';el.hidden=true;el.setAttribute('aria-label',tr('Paleta de herramientas '+(flat?'2D':'3D'),flat?'2D tool palette':'3D tool palette'));
  const head=make('div','bl-mac-head');head.setAttribute('role','tablist');
  for(const [type,s,e,fn] of [['draw','Dibujo','Drawing',openDraw],['model','Modelado','Modeling',openModel],['design','Diseño','Design',()=>setPref('design',true)],['bim','BIM','BIM',()=>setPref('bim',true)]]){
-  const b=btn(tr(s,e),tr(s,e),fn);b.setAttribute('role','tab');b.setAttribute('aria-selected',String(mode===type));head.append(b);
+  const b=btn(tr(s,e),tr(s,e),fn);b.setAttribute('role','tab');b.setAttribute('aria-selected',String(type==='draw'?flat:mode===type));head.append(b);
  }
  const close=btn('«',tr('Ocultar paleta','Hide palette'),()=>setPref(mode,false));close.className='bl-mac-close';head.append(close);el.append(head);
  const search=make('input','bl-mac-search');search.type='search';search.placeholder=tr('Buscar herramienta…','Find a tool…');search.setAttribute('aria-label',search.placeholder);el.append(search);
@@ -898,8 +933,8 @@ function panel(mode,groups){
   const group=make('details','bl-mac-group');group.open=groups.indexOf(groups.find(g=>g[0]===s))<8;group.dataset.family=macFamily(e);const summary=make('summary','',tr(s,e));macGroupDensity(group,summary);group.append(summary);
   const grid=make('div','bl-mac-tools bl-mac-hierarchy');
   for(const {row:[id,spanish,english,glyph],rank} of macLayoutRows(items,e,mode)){
-   const label=tr(spanish,english),b=btn('',label+' · '+id,()=>run(mode,id));b.dataset.tone=tone;b.dataset.blMacCommand=id;b.dataset.size=rank>=0?'primary':'secondary';
-   const svg=getIcon(mode,id,glyph);
+   const away=mode==='draw3d'&&!draw3[id],label=tr(spanish,english)+(away?tr(' (se abre en el dibujo 2D)',' (opens in the 2D drawing)'):''),b=btn('',label+' · '+id.replace(/^cmd:/,''),()=>run(mode,id));if(away)b.dataset.away='';b.dataset.tone=tone;b.dataset.blMacCommand=id;b.dataset.size=rank>=0?'primary':'secondary';
+   const svg=getIcon(mode==='draw3d'?'draw':mode,id,glyph);
    b.append(svg||macVector(id,glyph,mode));
    if(mode==='model'&&modelRoot&&!source3d(id))b.disabled=true;
    const show=()=>footer.textContent=label+' · '+id;b.addEventListener('pointerenter',show);b.addEventListener('focus',show);grid.append(b);
@@ -911,6 +946,7 @@ function panel(mode,groups){
 }
 function sync(){
  const in3D=!!modelRoot&&!modelRoot.hidden;
+ if(draw3Panel)draw3Panel.hidden=!prefs.draw||!in3D;
  if(drawPanel){drawPanel.hidden=!prefs.draw||in3D;app.classList.toggle('bl-mac2d-open',(prefs.draw||prefs.model||prefs.design||prefs.bim)&&!in3D)}
  if(design2D)design2D.hidden=!prefs.design||in3D;
  if(design3D)design3D.hidden=!prefs.design||!in3D;
@@ -949,7 +985,7 @@ if(menu){
 function mountModel(){
  const root=doc.getElementById('cad3dLab');if(!root||root===modelRoot)return;
  const body=root.querySelector('.body'),head=root.querySelector('.head');if(!body||!head)return;
- modelRoot=root;complete3DGroups();modelPanel=panel('model',modelGroups);body.prepend(modelPanel);design3D=designPanel(true);body.prepend(design3D);bim3D=designPanel(true,true);body.prepend(bim3D);
+ modelRoot=root;complete3DGroups();modelPanel=panel('model',modelGroups);body.prepend(modelPanel);draw3Panel=panel('draw3d',drawGroups);body.prepend(draw3Panel);design3D=designPanel(true);body.prepend(design3D);bim3D=designPanel(true,true);body.prepend(bim3D);
  const next=panel('model',modelGroups);next.id='blMacModelPreview';previewPanel.replaceWith(next);previewPanel=next;
  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['hidden']});
  modelLaunch=btn(tr('Paleta 3D','3D palette'),tr('Mostrar/ocultar paleta izquierda de modelado 3D','Show/hide left 3D modeling palette'),()=>setPref('model',!prefs.model));modelLaunch.className='btn bl-mac-launch';
@@ -979,5 +1015,5 @@ else if(direct==='model'||direct==='3d'){setPref('model',true)}
 else if(direct==='design'){setPref('design',true)}
 else if(direct==='bim'){setPref('bim',true)}
 sync();resize();
-window.BlacklineMacPalettes=Object.freeze({show2D:()=>setPref('draw',true),hide2D:()=>setPref('draw',false),show3D:openModel,hide3D:()=>setPref('model',false),showDesign:()=>setPref('design',true),hideDesign:()=>setPref('design',false),showBIM:()=>setPref('bim',true),hideBIM:()=>setPref('bim',false),get preferences(){return {...prefs}}});
+window.BlacklineMacPalettes=Object.freeze({tool:id=>{if(drawGroups.some(g=>g[3].some(q=>q[0]===id)))run('draw',id)},show2D:()=>setPref('draw',true),hide2D:()=>setPref('draw',false),show3D:openModel,hide3D:()=>setPref('model',false),showDesign:()=>setPref('design',true),hideDesign:()=>setPref('design',false),showBIM:()=>setPref('bim',true),hideBIM:()=>setPref('bim',false),get preferences(){return {...prefs}}});
 })();

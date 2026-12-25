@@ -69,7 +69,7 @@ test('el mismo pedido propone distribuciones distintas (Otros 3) y todas pasan e
  assert.ok(seen.size>=10,'distintas: '+seen.size);
 });
 test('pedidos de vivienda muestran tres modelos para elegir',()=>{
- assert.match(src,/function arqShowHouseModels\(/);assert.match(src,/ELEGÍ UN MODELO/);assert.match(src,/data-more>Otros 3/);
+ assert.match(src,/function arqShowHouseModels\(/);assert.match(src,/ELEGÍ UN MODELO/);assert.match(src,/data-more>'\+arqL\('Otros 3'/);
  assert.match(src,/if\(route\.kind==='house-first'\)\{EXT\.drawArchitectureCommand\(raw,true\);return;\}/);
  assert.match(src,/worker\.postMessage\(\{id,text,brief,semantic,variant\}\)/);
 });

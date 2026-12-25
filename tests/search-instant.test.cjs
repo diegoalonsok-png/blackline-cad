@@ -1,0 +1,8 @@
+const test=require("node:test"),assert=require("node:assert/strict");require("../search/instant.js");
+const now=new Date(2026,11,23,15,0),v=(q,l="en")=>globalThis.BlacklineInstant.answer(q,l,now)?.value;
+test("cuentas escritas como se habla",()=>{
+ for(const [q,r,l] of [["si sumo 5+49 cuanto es?","54"],["5+49","54"],["2+3*4","14"],["(2+3)*4","20"],["cuánto es 15 por ciento de 200","30"],["15% of 80","12"],["200 + 10%","220"],["200 - 10% * 2","199,8","es"],["raíz cuadrada de 144","12"],["square root of 2","1.41421356237"],["2^10","1,024"],["2**-1","0.5"],["10 dividido 4","2,5","es"],["1.234,5 + 0,5","1.235","es"],["1,234.5 + 0.5","1,235"],["-5 + 3","-2"],["0.1+0.2","0.3"],["cuánto es 7 por 8, por favor","56"],["what is 12 divided by 5?","2.4"],["3 x 4","12"],["12 al cuadrado","144"]])assert.equal(v(q,l),r,q);
+});
+test("no inventa cuando no es una cuenta",()=>{for(const q of ["Villa Savoye","5","1/0","casa de 90 m2","24/12/2026","2026-12-23","covid 19","5+","top 10 films of 2020","mesa 3 x 4 roble","area 51",""])assert.equal(v(q),undefined,q)});
+test("unidades",()=>{for(const [q,r] of [["10 pies en metros","3,048 m"],["how many feet in 3 meters","9.8425197 ft"],["100 f to c","37.777778 °C"],["1 ha a m2","10.000 m²"],["cuántos litros hay en 2 m3","2.000 L"],["5 kg to m",undefined],["-300 c to f",undefined]])assert.equal(v(q,/pies|cu|ha a/.test(q)?"es":"en"),r,q)});
+test("hora y días",()=>{assert.match(v("qué hora es en Tokio","es"),/^\d{1,2}:\d{2}$/);assert.match(v("what time is it in New York?"),/^\d{1,2}:\d{2}.(AM|PM)$/);assert.equal(v("time in Atlantis"),undefined);assert.equal(v("cuántos días faltan para navidad","es"),"2 días");assert.equal(v("days until December 22"),"364 days");assert.equal(v("days until February 30"),undefined)});

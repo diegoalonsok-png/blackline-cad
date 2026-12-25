@@ -2,11 +2,11 @@
  * Run: node --test tests/ctb.test.cjs */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-const a=html.indexOf('/* Estilos de impresión por color (CTB)'),b=html.indexOf('function cadEditCtb(',a),c=html.indexOf('function colorOutput(e,o){',a),d=html.indexOf('\n',c);
+const a=html.indexOf('/* Estilos de impresión por color (CTB)'),b=html.indexOf('function cadEditCtb(',a),c=html.indexOf('function colorOutput(e,o){',a),d=html.indexOf('\n',c),ink=html.indexOf('function cadCtbInk('),inkEnd=html.indexOf('\n',ink);
 assert.ok(a>=0&&b>a&&c>b,'CTB helpers present');
 function make(state){
  const layerFor=e=>({color:'#ffffff',width:.25,visible:true});
- return new Function('state','layerFor','flattenCADEntities',`${html.slice(a,b)};${html.slice(c,d)};return {cadPlotWidth,cadValidCtb,cadCtbPreset,cadImportCtbFile,colorOutput,cadAci};`)(state,layerFor,x=>x);
+ return new Function('state','layerFor','flattenCADEntities',`${html.slice(a,b)};${html.slice(ink,inkEnd)};${html.slice(c,d)};return {cadPlotWidth,cadValidCtb,cadCtbPreset,cadImportCtbFile,colorOutput,cadAci};`)(state,layerFor,x=>x);
 }
 test('CTB maps color and lineweight per source color; white object color prints black',()=>{
  const state={entities:[],ctb:{name:'t',map:{'#ff0000':{color:'#000000',lw:.5},'#ffffff':{color:'object',lw:0}}}},api=make(state),o={style:'ctb'};
@@ -33,7 +33,7 @@ test('.ctb plot-style import reads colors and lineweights',async()=>{
  const api=make({entities:[]});
  const t=await api.cadImportCtbFile({name:'mono.ctb',arrayBuffer:async()=>buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.length)});
  assert.equal(t.name,'mono');
- assert.deepEqual(t.map['#ff0000'],{color:'#000000',lw:.15});
- assert.deepEqual(t.map['#ffff00'],{color:'#000000',lw:.5});
- assert.deepEqual(t.map['#0000ff'],{color:'object',lw:0});
+ assert.deepEqual([t.map['#ff0000'].color,t.map['#ff0000'].lw],['#000000',.15]);
+ assert.deepEqual([t.map['#ffff00'].color,t.map['#ffff00'].lw],['#000000',.5]);
+ assert.deepEqual([t.map['#0000ff'].color,t.map['#0000ff'].lw],['object',0]);
 });

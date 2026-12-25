@@ -9,8 +9,16 @@ Se usaron los ejemplos y los motores de Blackline (el recorrido del pabellón, d
 
 - `hero.mp4` (14,4 s), el video de portada, muestra el modelo `examples/casa-dos-plantas/casa-dos-plantas.3djson` desde la calle con luz de atardecer. La cubierta y la planta alta se elevan solo para mostrar los ambientes; al final el modelo pasa a una vista de líneas. `hero.webp` es su portada.
 - `tour.mp4` (14 s) muestra los 28 elementos de `assets/pabellon.3djson`. La cubierta y el cielorraso se elevan solo para explicar el modelo. Ya no está en la portada; `tour.webp` sigue como imagen de la sección del pabellón.
-- `plan.mp4` (21,5 s) dibuja las dos plantas de `examples/plantas/casa-dos-plantas.dxf` (casa de 323 m², escala 1:1, bloques editables) con su misma geometría, capas, rayados y cotas; tiene zooms, cambios de visibilidad de capas y vista en papel.
+- `plan.mp4` (21,5 s) dibuja las dos plantas de `examples/plantas/casa-dos-plantas.dxf` (casa de 323 m², escala 1:1, bloques editables) con su misma geometría, capas, rayados y cotas; tiene zooms, cambios de visibilidad de capas y vista en papel. Se genera con `python3 scripts/render-portal-plan-film.py`.
 - `bim.mp4` (16,6 s) muestra el modelo `examples/casa-dos-plantas/casa-dos-plantas.3djson` exportado a GLB por el motor CAD3D, con materiales e iluminación de presentación. La planta alta y las cubiertas se separan solo para explicar los niveles.
-- `casa-papel.webp`, `casa-3d.webp` y `casa-niveles.webp` son cuadros de esos dos videos; `casa-interior.webp` (planta baja amueblada) y `casa-lineas.webp` (vista de líneas) son cuadros de `bim.mp4` y `hero.mp4`, y reemplazan en la página a las ilustraciones de máquinas.
+- `casa-papel.webp`, `casa-3d.webp` y `casa-niveles.webp` son cuadros de esos dos videos.
 
-Son animaciones de presentación. En el pabellón se procesaron las mallas de `buildObject` del módulo CAD3D, y en la casa el GLB que exporta ese mismo motor, con cámara, iluminación y materiales para el video. La planta de la casa abre en el editor 2D con 317 entidades y 70 bloques. No son capturas de pantalla ni mediciones del rendimiento en vivo. El visor interactivo simplifica las carpinterías y usa los registros originales para exportar.
+Son animaciones de presentación. En el pabellón se procesaron las mallas de `buildObject` del módulo CAD3D, y en la casa el GLB que exporta ese mismo motor, con cámara, iluminación y materiales para el video. La planta de la casa abre en el editor 2D con 319 entidades. No son capturas de pantalla ni mediciones del rendimiento en vivo. El visor interactivo simplifica las carpinterías y usa los registros originales para exportar.
+
+## Insertar bloques y plantas (22 dic 2026)
+
+`insert-blocks-*.mp4`, `insert-plans-*.mp4` e `insert-arq-*.mp4` (17 a 19 s, en español e inglés) son grabaciones del programa real en Chrome: búsqueda, botón de inserción, clic en el dibujo y resultado. Se agregaron el cursor, los rótulos y los movimientos de cámara, y se abreviaron las esperas. La planta filmada en Blackline Plans es la tipología propia `T-3D-120a`. Se regraban con `scripts/portal-films/film.py`.
+
+## Sombreados y láminas (24 dic 2026)
+
+`hatch-*.mp4` (29 s, en español e inglés) muestra el programa real: biblioteca de sombreados dentro del dibujo, búsqueda, inserción y clic en la pileta, el estar y el jardín. Se agregaron el cursor y los movimientos de cámara, y se abreviaron las esperas. `lamina-patio.webp` y `lamina-pilar.webp` son las láminas que arma el corte del CAD3D con las dos casas de ejemplo; la armadura dibujada es esquemática.

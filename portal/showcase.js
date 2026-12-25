@@ -9,13 +9,32 @@ document.addEventListener('click', e => {
   if (!menu.contains(e.target)) menu.open = false;
 });
 
+// Program screenshots follow the page language.
+const screens = [...document.querySelectorAll('img[data-src-es]')];
+const localizeScreens = () => screens.forEach(img => { const src = es() ? img.dataset.srcEs : img.dataset.srcEn; if (img.getAttribute('src') !== src) img.src = src; });
+localizeScreens();
+new MutationObserver(localizeScreens).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
+
 function filmControls(frame) {
   const video = frame.querySelector('video');
   const bar = frame.querySelector('.transport');
   const toggle = bar.querySelector('.toggle');
   const expand = bar.querySelector('.expand');
   const chapters = [...bar.querySelectorAll('[data-start]')];
-  const starts = chapters.map(button => Number(button.dataset.start));
+  let starts = [], pendingStart = null;
+  // Screen recordings exist in both languages, with their own chapter times.
+  const original = {src: video.getAttribute('src'), poster: video.getAttribute('poster')};
+  function localize() {
+    const local = es() && video.dataset.srcEs;
+    const src = local ? video.dataset.srcEs : original.src;
+    starts = chapters.map(button => Number(local && button.dataset.startEs || button.dataset.start));
+    if (video.getAttribute('src') === src) return;
+    video.poster = local ? video.dataset.posterEs : original.poster;
+    frame.querySelector('.fallback').href = src;
+    pendingStart = null;
+    requested = false;
+    video.src = src;
+  }
   let visible = false, manual = null, requested = false, failed = false;
 
   function label() {
@@ -65,13 +84,13 @@ function filmControls(frame) {
     bar.hidden = true;
     frame.querySelector('.fallback').hidden = false;
   }
+  localize();
   if (!video.canPlayType('video/mp4') || video.error) return fallback();
   video.muted = true;
   video.controls = false;
   bar.hidden = false;
   toggle.addEventListener('click', togglePlayback);
   video.addEventListener('click', () => { if (!video.controls) togglePlayback(); });
-  let pendingStart = null;
   function seek() {
     if (pendingStart !== null && video.readyState >= 1) {
       video.currentTime = pendingStart;
@@ -114,7 +133,12 @@ function filmControls(frame) {
     label();
   });
   video.addEventListener('timeupdate', progress);
-  document.addEventListener('portal-language', label);
+  document.addEventListener('portal-language', () => {
+    localize();
+    label();
+    progress();
+    sync();
+  });
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('portal-studio', sync);
   motion.addEventListener?.('change', sync);
@@ -170,30 +194,3 @@ if (studio.showModal) {
   sharedDesign();
 }
 
-// The hero opens the sample house in the 3D editor with the editor's one-file transfer.
-// Only a random, one-use key crosses the URL; the editor keeps the sample apart from the user's saved model.
-document.querySelectorAll('[data-open-house]').forEach(link => {
-  if (typeof BroadcastChannel !== 'function' || !globalThis.crypto?.randomUUID) return;
-  const source = link.getAttribute('href');
-  link.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const id = crypto.randomUUID();
-    const file = fetch(source).then(r => {
-      if (!r.ok) throw new Error('House missing');
-      return r.blob();
-    });
-    const channel = new BroadcastChannel('blackline-convert-file-v1');
-    const expire = setTimeout(() => channel.close(), 60000);
-    channel.onmessage = async ({data:m}) => {
-      if (m?.type !== 'request' || m.id !== id || typeof m.request !== 'string') return;
-      try {
-        channel.postMessage({type:'file',id,request:m.request,dim:'3d',name:'Blackline-Casa-dos-plantas.3djson',blob:await file});
-      } finally {
-        clearTimeout(expire);
-        channel.close();
-      }
-    };
-    link.href = '/?example=pabellon&convertFile=' + id;
-    setTimeout(() => { link.href = source; }, 0);
-  });
-});

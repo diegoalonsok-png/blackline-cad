@@ -1,0 +1,14 @@
+[package]
+name = "blos-web"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+blos = { path = "../blos" }
+unidades = { path = "../modules/unidades" }
+superficies = { path = "../modules/superficies" }
+serde_json = "1"

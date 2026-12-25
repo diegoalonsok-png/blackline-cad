@@ -1,0 +1,2 @@
+#!/bin/sh
+exec python3 -I -c 'import sys; sys.path.insert(0, "/usr/lib/blackline/py"); import runpy; sys.argv[0] = "codigo"; runpy.run_module("codigo", run_name="__main__")' "$@"

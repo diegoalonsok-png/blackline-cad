@@ -3,7 +3,7 @@
  * Luego: python scripts/build-block-pages.py */
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const L=process.env.BL_LANG==='en'?'en':'es';const base=process.env.BL_URL||'http://127.0.0.1:8765';
-const cats=['models3d','doors3d','windows3d','bathplans','kitchenplans','bedplans','houseplans','roomplans','bath','kitchen','furniture','bed','office','doors','windows','sofas','chairs','tables','land','vehicle','symbols','other'];
+const cats=['models3d','doors3d','windows3d','bathplans','kitchenplans','bedplans','houseplans','roomplans','bath','kitchen','furniture','bed','office','doors','windows','sofas','chairs','tables','land','vehicle','people','symbols','other'];
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:900},locale:L==='es'?'es-AR':'en-US'});await p.route(/polyhaven|googletagmanager|cloudflareinsights/,r=>r.abort());const out={};
 for(const c of cats){await p.goto(base+'/blocks/?category='+c+'&lang='+L,{waitUntil:'networkidle'});await p.waitForTimeout(1500);
  const total=await p.textContent('#count').catch(()=>'');const items=[];

@@ -41,7 +41,8 @@ async function convertLocal(file,direction,options={}){
  catch(err){
   const reason=String(err.message||err);
   if(direction!=='dwg-dxf'||!reason.startsWith('AEC_OMISSIONS:'))throw err;
-  if(!window.confirm(reason.replace('AEC_OMISSIONS: ','')+'\n\nLa copia DXF puede quedar incompleta y perder objetos o propiedades arquitectónicas. El DWG original no cambia. ¿Abrir o convertir solamente lo recuperable?'))throw Error('Conversión cancelada; DWG original conservado.');
+  // «0 entidades» quiere decir que el dibujo está completo: sólo faltan estilos internos y no hace falta preguntar.
+  if(!/^AEC_OMISSIONS:\s*0 entidades\b/.test(reason)&&!window.confirm(reason.replace('AEC_OMISSIONS: ','')+'\n\nLa copia DXF puede quedar incompleta y perder objetos o propiedades arquitectónicas. El DWG original no cambia. ¿Abrir o convertir solamente lo recuperable?'))throw Error('Conversión cancelada; DWG original conservado.');
   const output=await convertOnce(file,direction,true,options);
   options.onPartial?.(reason);return output;
  }

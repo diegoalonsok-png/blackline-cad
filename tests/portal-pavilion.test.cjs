@@ -79,11 +79,12 @@ test('Tour assets, anchors, native controls and accessible descriptions exist',(
   assert.equal(new Set(ids).size,ids.length);
   for(const [,id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(id),id);
   const films=[...html.matchAll(/<video ([^>]+)>/g)];
-  assert.equal(films.length,3);
+  assert.equal(films.length,24);
+  assert.ok(html.includes('id="heroDrawing"') && html.includes('id="heroTour"'));
   for (const [,attrs] of films){
     for(const attribute of ['muted','playsinline','loop','controls','preload="none"'])assert.ok(attrs.includes(attribute));
     assert.ok(ids.includes(attrs.match(/aria-describedby="([^"]+)"/)[1]));
-    for(const [,asset] of attrs.matchAll(/(?:poster|src)="([^"]+)"/g)){
+    for(const [,asset] of attrs.matchAll(/(?:poster|src|poster-es|src-es)="([^"?]+)/g)){
       const data=fs.readFileSync(path.join(root,'portal',asset));
       assert.ok(data.length>4000 && data.length<1750000);
       if(asset.endsWith('.mp4')){

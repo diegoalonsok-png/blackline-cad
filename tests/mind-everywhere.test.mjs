@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const t=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
+test('every site of the suite leads to Mind',()=>{for(const f of ['blocks/index.html','plans/index.html','styles/index.html','hatches/index.html','textures/index.html','convert/index.html','os/index.html','reality/index.html','split-workspace.html','structural/index.html','plans/works.html','cad-command-reference.html','hatches/category/roof.html'])assert.match(t(f),/mind-link\.js\?v=2/,f);for(const f of ['axo/index.html','search/index.html','portal/index.html','index.html'])assert.match(t(f),/href="\/mind\//,f)});
+test('pages that are generated keep the link',()=>{for(const f of ['hatches-pages.mjs','textures-pages.mjs','build-plan-pages.py','build-block-pages.py','axo-manual.mjs'])assert.match(t('scripts/'+f),/mind-link\.js/,f)});

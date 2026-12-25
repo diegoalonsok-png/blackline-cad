@@ -4,6 +4,8 @@ import json, sys, os, math
 import ezdxf
 from ezdxf.enums import TextEntityAlignment
 
+# Colores de capa de docs/architecture-plan-drawing-standard.md (los mismos de layer-colors.py)
+COLORS = {"PUERTAS": 0xF2BC79, "VENTANAS": 0x82D5FF, "SANITARIOS": 0x8AE3DF, "COCINA": 0xFFD17D, "EQUIPAMIENTO": 0xE1B5FF, "COTAS": 0xFFFFFF}
 CAPAS = {"MUROS": 7, "VENTANAS": 4, "PUERTAS": 3, "SANITARIOS": 5, "COCINA": 5, "EQUIPAMIENTO": 8, "LOCALES": 9, "TEXTOS": 7, "COTAS": 1, "ROTULO": 7}
 
 
@@ -26,6 +28,7 @@ def convertir(tmp, out, code):
     doc.header["$MEASUREMENT"] = 1
     for n, c in CAPAS.items():
         if n not in doc.layers: doc.layers.add(n, color=c)
+        if n in COLORS: doc.layers.get(n).dxf.true_color = COLORS[n]
     doc.layers.get("LOCALES").off()  # contornos de locales para superficies; ocultos por defecto
     if "Arial" not in doc.styles: doc.styles.add("Arial", font="arial.ttf")
     for name, prims in d["blocks"].items():

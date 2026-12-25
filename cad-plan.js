@@ -31,10 +31,10 @@ let desktopNoticeShown=false;
    puede abrir y exportar sus propios dibujos (evita "secuestrar" el trabajo del cliente). */
 const PLANS={
  free:{label:'Gratis',price:'0 €',features:['draw','dxf','pdf-a4','pdf-all','arq-basic','arq-pro','dwg','projects-3']},
- pro:{label:'Pro',price:'5,99 € / mes · 49,99 € / año (ahorrás 30 %) · IVA incl.',features:['draw','dxf','pdf-a4','pdf-all','arq-basic','arq-pro','projects-unlimited','dwg','cloud','ai-retouch','bim']},
- studio:{label:'Estudio',price:'9,99 € / mes · 89,99 € / año · 5 usuarios · IVA incl.',features:['draw','dxf','pdf-a4','pdf-all','arq-basic','arq-pro','projects-unlimited','dwg','cloud','ai-retouch','bim','team']}
+ pro:{label:'Pro',price:'5,99 € / mes · 49,99 € / año (ahorrás 30 %) · IVA incl.',features:['draw','dxf','pdf-a4','pdf-all','arq-basic','arq-pro','projects-unlimited','dwg','cloud','ai-retouch','bim','auto-sheets']},
+ studio:{label:'Estudio',price:'9,99 € / mes · 89,99 € / año · 5 usuarios · IVA incl.',features:['draw','dxf','pdf-a4','pdf-all','arq-basic','arq-pro','projects-unlimited','dwg','cloud','ai-retouch','bim','auto-sheets','team']}
 };
-const FEATURE_LABEL={'bim':'Módulo BIM: propiedades, cómputo, planillas, validación, presupuesto 5D y exportación IFC4','arq-pro':'Bloques Pro de la galería (baño principal, cocinas con isla, sanitario público…)','pdf-all':'Ploteo PDF A0–A3 y escalas personalizadas','dwg':'Apertura de archivos .dwg','cloud':'Proyectos en la nube y recuperación entre dispositivos','projects-unlimited':'Proyectos ilimitados','ai-retouch':'Retoque con IA del render artístico 3D','team':'Equipo: el titular + 4 personas con Pro'};
+const FEATURE_LABEL={'bim':'Módulo BIM: propiedades, cómputo, planillas, validación, presupuesto 5D y exportación IFC4','auto-sheets':'Láminas automáticas estilo BIM: plantas, cortes, fachadas y planillas desde el modelo','arq-pro':'Bloques Pro de la galería (baño principal, cocinas con isla, sanitario público…)','pdf-all':'Ploteo PDF A0–A3 y escalas personalizadas','dwg':'Apertura de archivos .dwg','cloud':'Proyectos en la nube y recuperación entre dispositivos','projects-unlimited':'Proyectos ilimitados','ai-retouch':'Retoque con IA del render artístico 3D','team':'Equipo: el titular + 4 personas con Pro'};
 
 /* Prueba por persona: 90 días desde el primer uso en este navegador (sin registrarse).
    Con cuenta, manda la fecha del servidor. Es una indicación local, no un control de pago. */
@@ -162,6 +162,7 @@ css.textContent=`#cadPlanDlg{position:fixed;inset:0;z-index:9300;background:rgba
 #cadPlanDlg .team{border:1px solid #33495a;border-radius:12px;padding:10px 12px;margin:0 0 12px}#cadPlanDlg .team .row{display:flex;gap:6px;align-items:center;margin:4px 0}#cadPlanDlg .team .row span{flex:1}#cadPlanDlg .team input{flex:1;padding:7px;border-radius:7px;border:1px solid #4d6676;background:#0f151b;color:#e5eef7}
 #cadPlanDlg [hidden]{display:none!important}
 @media (max-width:760px){#cadPlanDlg .cols.three{grid-template-columns:1fr}}
+#cadPlanDlg .opt .gift{display:block;margin-top:7px;padding:4px 7px;border-radius:7px;background:#f0b84a;color:#17120a;font-size:11px;font-weight:700;line-height:1.25}
 @media (max-width:640px){#cadPlanDlg .cols,#cadPlanDlg .cols.two{grid-template-columns:1fr}}`;
 document.head.append(css);
 function featureList(p){return '<ul>'+PLANS[p].features.filter(f=>FEATURE_LABEL[f]).map(f=>'<li>'+FEATURE_LABEL[f]+'</li>').join('')+'</ul>'}
@@ -177,8 +178,8 @@ function showPlans(reason,notice){
    :'<p>'+L('Tu prueba PRO está activa. Disfrutá las herramientas sin interrupciones.','Your PRO trial is active. Enjoy the tools without interruption.')+'</p>')
   :'<p>'+L('Plan actual','Current plan')+': <b>'+(cur==='pro'?'Pro':cur==='studio'?L('Estudio','Studio'):L('Gratis','Free'))+'</b>'+(status.email?' · '+esc(status.email):'')+(status.teamOf?' · '+L('incluido en el equipo de ','included in the team of ')+esc(status.teamOf):'')+'</p>';
  const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
- const free=li([L('Dibujo 2D completo, capas, cotas y láminas','Full 2D drafting, layers, dimensions and layouts'),L('Modelado 3D y render (navegador y Blender)','3D modeling and rendering (browser and Blender)'),L('XREF y toda la galería de bloques dinámicos','XREF and the whole dynamic block gallery'),L('DXF, DWG, SVG, PNG y PDF en todos los tamaños de hoja','DXF, DWG, SVG, PNG and PDF on every sheet size'),L('Hasta 3 proyectos en la nube','Up to 3 cloud projects')]);
- const pro=li([L('Todo lo gratis','Everything in Free'),L('Módulo BIM: propiedades, cómputo, planillas, validación y presupuesto 5D','BIM module: properties, quantities, schedules, validation and 5D cost'),L('Exportación IFC4','IFC4 export'),L('Proyectos ilimitados en la nube, con 30 versiones','Unlimited cloud projects, with 30 versions')]);
+ const free=li([L('Dibujo 2D completo, capas, cotas y láminas armadas a mano','Full 2D drafting, layers, dimensions and sheets you lay out yourself'),L('Modelado 3D y render (navegador y Blender)','3D modeling and rendering (browser and Blender)'),L('XREF y toda la galería de bloques dinámicos','XREF and the whole dynamic block gallery'),L('DXF, DWG, SVG, PNG y PDF en todos los tamaños de hoja','DXF, DWG, SVG, PNG and PDF on every sheet size'),L('Hasta 3 proyectos en la nube','Up to 3 cloud projects')]);
+ const pro=li([L('Todo lo gratis','Everything in Free'),L('Módulo BIM: propiedades, cómputo, planillas, validación y presupuesto 5D','BIM module: properties, quantities, schedules, validation and 5D cost'),L('Láminas automáticas desde el modelo: plantas, cortes, fachadas y planillas','Automatic sheets from the model: plans, sections, elevations and schedules'),L('Exportación IFC4','IFC4 export'),L('Proyectos ilimitados en la nube, con 30 versiones','Unlimited cloud projects, with 30 versions')]);
  const isPro=cur==='pro'||cur==='studio';
  const studio=li([L('Todo lo de Pro','Everything in Pro'),L('El titular + 4 personas con Pro','The owner + 4 people with Pro'),L('Invitás y quitás personas por correo cuando quieras','Add or remove people by email at any time')]);
  d.innerHTML='<div class="box"><div class="top"><b>BLACKLINE CAD · '+L('PLANES','PLANS')+'</b><button class="x" data-go="close" aria-label="Close">×</button></div>'+head+state+
@@ -187,12 +188,12 @@ function showPlans(reason,notice){
    '<div class="col pro'+(isPro?' cur':'')+'"><h3>Pro</h3>'+
     '<div class="opts">'+
      '<button class="opt" data-go="checkout" data-plan="pro"><span class="per">'+L('Mensual','Monthly')+'</span><span class="amt">5,99 €</span><span class="sub">'+L('por mes','per month')+'</span></button>'+
-     '<button class="opt best" data-go="checkout" data-plan="pro-yearly"><span class="tag">'+L('Ahorrás 30 %','Save 30 %')+'</span><span class="per">'+L('Anual','Yearly')+'</span><span class="amt">49,99 €</span><span class="sub">'+L('por año · ≈ 4,17 € / mes','per year · ≈ €4.17 / month')+'</span></button>'+
-    '</div>'+pro+'<p class="fine">'+L('IVA incluido · tarjeta, Apple Pay, Google Pay · cancelás cuando quieras','VAT included · card, Apple Pay, Google Pay · cancel anytime')+'</p></div>'+
+     '<button class="opt best" data-go="checkout" data-plan="pro-yearly"><span class="tag">'+L('Ahorrás 30 %','Save 30 %')+'</span><span class="per">'+L('Anual','Yearly')+'</span><span class="amt">49,99 €</span><span class="sub">'+L('por año · ≈ 4,17 € / mes','per year · ≈ €4.17 / month')+'</span><span class="gift">'+L('Incluye Blackline OS Pro','Includes Blackline OS Pro')+'</span></button>'+
+    '</div>'+pro+'<p class="fine">'+L('IVA incluido · tarjeta, Apple Pay, Google Pay · cancelás cuando quieras. La licencia de Blackline OS Pro, que suelta cuesta 19,99 €, llega con el primer pago anual y es tuya aunque después canceles.','VAT included · card, Apple Pay, Google Pay · cancel anytime. The Blackline OS Pro licence, €19.99 on its own, comes with the first yearly payment and stays yours even if you cancel later.')+'</p></div>'+
    '<div class="col studio'+(cur==='studio'?' cur':'')+'"><h3>'+L('Estudio','Studio')+' · '+L('5 personas','5 people')+'</h3>'+
     '<div class="opts">'+
      '<button class="opt" data-go="checkout" data-plan="studio"><span class="per">'+L('Mensual','Monthly')+'</span><span class="amt">9,99 €</span><span class="sub">'+L('por mes','per month')+'</span></button>'+
-     '<button class="opt" data-go="checkout" data-plan="studio-yearly"><span class="tag">'+L('Ahorrás 25 %','Save 25 %')+'</span><span class="per">'+L('Anual','Yearly')+'</span><span class="amt">89,99 €</span><span class="sub">'+L('por año · ≈ 7,50 € / mes','per year · ≈ €7.50 / month')+'</span></button>'+
+     '<button class="opt" data-go="checkout" data-plan="studio-yearly"><span class="tag">'+L('Ahorrás 25 %','Save 25 %')+'</span><span class="per">'+L('Anual','Yearly')+'</span><span class="amt">89,99 €</span><span class="sub">'+L('por año · ≈ 7,50 € / mes','per year · ≈ €7.50 / month')+'</span><span class="gift">'+L('Incluye Blackline OS Pro','Includes Blackline OS Pro')+'</span></button>'+
     '</div>'+studio+'<p class="fine">'+L('IVA incluido · 2 € por persona al mes','VAT included · €2 per person per month')+'</p></div>'+
   '</div>'+(cur==='studio'&&!status.teamOf&&urls.team?'<div class="team" id="cadPlanTeam"><b>'+L('Tu equipo','Your team')+'</b> <span class="fine">'+L('Cada persona entra con su correo y tiene Pro mientras tu plan esté vigente.','Each person signs in with their email and has Pro while your plan is active.')+'</span><div class="list">…</div><div class="row"><input type="email" placeholder="'+L('correo@estudio.com','name@studio.com')+'" aria-label="Email"><button class="btn" data-team="add">'+L('Agregar','Add')+'</button></div></div>':'')+
   arsBlock(isPro)+studentBlock()+
@@ -200,6 +201,7 @@ function showPlans(reason,notice){
   (urls.login&&!status.email?'<button class="btn" data-go="login">'+L('Ingresar / crear cuenta','Sign in / create account')+'</button>':'')+
   (status.billing==='mercadopago'?'<button class="btn" data-go="mpCancel">'+L('Cancelar renovación en Mercado Pago','Cancel Mercado Pago renewal')+'</button>':'')+
   (urls.portal&&status.billing==='stripe'?'<button class="btn" data-go="portal">'+L('Administrar suscripción','Manage subscription')+'</button>':'')+
+  (isPro&&!status.teamOf?'<a class="btn" href="/os/licencia/?suite=1" target="_blank" rel="noopener" style="text-decoration:none">Blackline OS Pro ↗</a>':'')+
   (window.CAD2D_BUY_GUIDE?'<button class="btn" data-go="guide">'+L('▶ Cómo funciona · 1 min','▶ How it works · 1 min')+'</button>':'')+
   '<button class="btn" data-go="close">'+L('Seguir con el plan gratis','Keep using the free plan')+'</button></div></div>';
  if(isPro)d.querySelectorAll('.opt').forEach(b=>b.disabled=true);

@@ -11,12 +11,12 @@ function setup(){
  vm.runInNewContext(source.slice(start,end)+";globalThis.run=encyclopediaSearch;globalThis.merge=mergeResults",context);
  return {context,calls};
 }
-test("direct Wikipedia retrieval in Spanish keeps only actual matching-host links",async()=>{
- const {context,calls}=setup(),controller=new AbortController();
- const rows=await context.run("Andrea Palladio","es",controller.signal);
- assert.equal(rows.length,1);assert.equal(rows[0].source,"Wikipedia");assert.equal(rows[0].title,"Andrea Palladio");
- assert.equal(calls[0].url.hostname,"es.wikipedia.org");assert.equal(calls[0].url.searchParams.get("origin"),"*");
- assert.equal(calls[0].options.credentials,"omit");
+test("the topic comes from Blackline's own server and only real encyclopedia links survive",async()=>{
+ const {context,calls}=setup();
+ context.fetch=async(url,options)=>{calls.push({url,options});return {ok:true,json:async()=>({entity:{title:"Andrea Palladio",url:"https://es.wikipedia.org/wiki/Andrea_Palladio",content:"Arquitecto italiano.",lang:"es",qid:"Q1",image:"https://bad.example/x.jpg"},related:[{title:"Falso",url:"https://es.wikipedia.org.bad.example/x",content:"x"}]})}};
+ const rows=await context.run("Andrea Palladio","es",new AbortController().signal);
+ assert.equal(rows.length,1);assert.equal(rows[0].entity,true);assert.equal(rows[0].image,null);
+ assert.equal(calls.length,1);assert.equal(calls[0].url,"/search/topic");assert.equal(calls[0].options.credentials,"omit");
 });
 test("deduplication preserves server ranking and direct fallback",()=>{
  const {context}=setup();const url="https://es.wikipedia.org/wiki/Andrea_Palladio";
@@ -28,7 +28,7 @@ test("privacy and Quantum routes do not call direct encyclopedia",()=>{
  assert.match(source,/const wikiJob=quantum\?Promise\.resolve\(\):encyclopediaSearch/);
  assert.match(source,/await Promise\.allSettled\(\[webJob,wikiJob\]\)/);
  const html=readFileSync("search/index.html","utf8");
- assert.match(html,/connect-src 'self' https:\/\/en\.wikipedia\.org https:\/\/es\.wikipedia\.org/);assert.match(html,/id="related"/);assert.match(html,/entity-resolver\.js/);
+ assert.match(html,/connect-src 'self' https:\/\/en\.wikipedia\.org https:\/\/es\.wikipedia\.org/);assert.match(html,/id="related"/);assert.match(html,/img-src 'self';/);
 });
 
 test("commercial download and newsletter excerpts cannot become the answer",()=>{const {context}=setup();const url="https://example.com/item";assert.equal(vm.runInNewContext(source.slice(source.indexOf("function reliableExcerpt("),source.indexOf("function mergeResults("))+";reliableExcerpt({url:'https://example.com/item',text:'Tutankamon 3D Models Download for Free in various formats' },[{url:'https://example.com/item'}])"),false);});

@@ -1,0 +1,19 @@
+/* Planta generada en Mind y abierta en CAD2D3D: ficha de la vivienda con aberturas dibujadas como líneas sueltas, y tinta legible.
+ * Run: node --test tests/mind-plan-in-cad.test.mjs */
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import zlib from 'node:zlib';
+const R=new URL('../',import.meta.url),read=p=>fs.readFileSync(new URL(p,R));const html=read('index.html').toString();
+const parserCtx={console,TextDecoder,performance};parserCtx.window=parserCtx.globalThis=parserCtx;vm.createContext(parserCtx);vm.runInContext(read('cad-dxf-parser.js').toString(),parserCtx);const Parser=parserCtx.CAD2DDxfParser;
+const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert.ok(i>0&&j>i,a);return html.slice(i,j)};
+const run=entities=>{const layerFor=e=>({name:e.layer,visible:true});const c={state:{unit:'m',blocks:{}},U:{m:1000},P:(x,y)=>({x,y}),TAU:2*Math.PI,dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),arcSweep:(a,b)=>b-a,layerFor,flattenCADEntities:x=>x,console};vm.createContext(c);vm.runInContext(cut('const CAD_HOUSE_SKIP_LAYER','const CAD_HOUSE_SIDES')+';this.go=cadHouseAnalysis',c);return c.go(entities)};
+const names=r=>Object.fromEntries(r.rooms.map(x=>[x.name,x.area]));
+const expected={'ESTAR · COMEDOR':20.68,'DORMITORIO PPAL.':12.30,COCINA:11.31,DORMITORIO:10.75,'BAÑO':4.86};
+async function fromDwg(){const m=await import(new URL('dwg-wasm/pkg/blackline_dwg.js',R));m.initSync({module:read('dwg-wasm/pkg/blackline_dwg_bg.wasm')});const o=m.dwg_to_dxf(new Uint8Array(read('tests/fixtures/mind-75m2.dwg')));return typeof o==='string'?o:new TextDecoder('windows-1252').decode(o)}
+const flat=text=>{const d=Parser.parse(text,{explodeInserts:true}),L=new Map((d.layers||[]).map(l=>[l.id,l.name]));return d.entities.map((e,i)=>({...e,id:i+1,layer:L.get(e.layer)??e.layer}))};
+const check=a=>{assert.ok(a);assert.equal(a.rooms.length,6);const n=names(a);for(const k in expected)assert.ok(Math.abs((n[k]??0)-expected[k])<.12,k+' '+n[k]);assert.ok(Math.abs(a.covered-74.82)<.5);assert.equal(a.openings.filter(o=>o.kind==='Ventana').length,6);assert.equal(a.openings.filter(o=>o.kind==='Puerta').length,4)};
+test('a plan already downloaded from Mind gives its rooms, doors and windows',async()=>check(run(flat(await fromDwg()))));
+test('the technical export uses working layers, colour by layer and no white sheet, and gives the same rooms',async()=>{const E=await import(new URL('styles/engine.mjs',R)),src=zlib.gunzipSync(read('assets/arq-tipologias/v1/T-2D-075a.dxf.gz')).toString('utf8'),S=E.read(Parser.parse(src,{explodeInserts:true,tagBlocks:true})),out=E.dxf(S,E.STYLES[0],{cad:true});
+ for(const l of ['WALLS','OPENINGS','FURNITURE','DIMENSIONS','TEXT'])assert.ok(out.includes('\r\n8\r\n'+l+'\r\n'),l);assert.ok(!/STYLE_|\r\n8\r\n[^\r]+\r\n420\r\n/.test(out));check(run(flat(out)))});
+test('near-black ink is shown light on a dark canvas, colours stay, and a white sheet keeps its own colours',()=>{const c={state:{entities:[],layers:[]},displayColors:{background:'#292b2f'},cadDrawEpoch:1,cadShowHatches:true,cadHatchTransparency:0,layerFor:()=>({visible:true,color:'#ffffff'}),cadHexLumMemo:new Map(),cadScreenColorCache:new Map()};vm.createContext(c);vm.runInContext(cut('function cadHexLum(','let cadShowLineweights')+cut('let cadLightSheetMemo','/* Dibujo rápido de referencias')+';this.sc=cadScreenColor',c);
+ assert.ok(parseInt(c.sc('#1a1a1a').slice(1,3),16)>200);assert.equal(c.sc('#0000ff'),'#0000ff');assert.equal(c.sc('#ffffff'),'#ffffff');
+ const box=(x,y)=>[{x:0,y:0},{x,y:0},{x,y},{x:0,y}];c.state.entities=[{type:'hatch',hatchStyle:'solid',color:'#ffffff',pts:box(10,10)}];assert.equal(c.sc('#1a1a1a'),'#1a1a1a');
+ c.displayColors.background='#d9dde1';assert.equal(c.sc('#ffffff'),'#ffffff');c.cadShowHatches=false;assert.notEqual(c.sc('#ffffff'),'#ffffff')});

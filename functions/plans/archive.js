@@ -40,7 +40,7 @@ const named=[
 ];
 const strip=s=>String(s||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim().slice(0,500);
 function allowed(s){return /^(?:Public domain|PD(?:-[A-Za-z]+)?|CC0(?: 1\.0)?|CC BY(?:-SA)? [234](?:\.[0-9])?(?: [A-Z]{2})?)$/i.test(s)}
-function wikimedia(u){try{const x=new URL(u);return x.protocol==="https:"&&x.hostname==="upload.wikimedia.org"?x.href:null}catch(e){return null}}
+function wikimedia(u){try{const x=new URL(u);return x.protocol==="https:"&&/^(?:upload|thumb)\.wikimedia\.org$/.test(x.hostname)?x.href:null}catch(e){return null}}
 function normalize(p,group,exact){
  const i=p.imageinfo?.[0],m=i?.extmetadata||{},lic=strip(m.LicenseShortName?.value);
  if(!i||!allowed(lic)||!["image/jpeg","image/png","image/svg+xml","image/webp"].includes(i.mime)||i.width<250||i.height<200)return null;
