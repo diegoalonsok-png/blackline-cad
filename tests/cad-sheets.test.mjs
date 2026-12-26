@@ -45,7 +45,9 @@ test('cada viewport de planta, alzado o corte de Axo puede llevar su propio esti
 test('una planta de la lámina puede llevar luces y sombras con el motor de la casa abierta',()=>{
   const src=readFileSync(new URL('../axo/sheets.mjs',import.meta.url),'utf8');
   assert.match(src,/lit:id=>!!D\.vp\[id\]\?\.lit/);
-  assert.match(src,/LIT=v\.vlit\?\{plain:false,shade:true,sun:true,lamps:lampsOf\(places\(\)\),ray:\{az:sunSide\(model\),house:model\}\}:\{\}/);
+  // La planta con luces usa la casa abierta: muros bajos, el sol por las ventanas de la casa entera y las luces de cada ambiente.
+  assert.match(src,/if\(v\.vlit\)\{const L0=lk\|\|spec\.ink,o=openHouse\(shown\(model\),v\.az\|\|0,places\(\),PLAN\)/);
+  assert.match(src,/lamps:lampsOf\(places\(\)\),glass:\.34,ray:\{az:sunSide\(model\),house:model\}/);
   assert.match(src,/\(v\.vlit\?'-lit'\+\(v\.vlook\|\|theme0\):''\)/);
   assert.match(src,/t\('Lights and shadows','Luces y sombras'\)/);
   assert.match(src,/import \{[^}]*lampsOf[^}]*sunSide[^}]*\} from '\.\/abierta\.mjs'/);
