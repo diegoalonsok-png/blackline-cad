@@ -20,3 +20,14 @@ test('Axo lleva la misma rueda de mover y girar del CAD 3D, al lado del cubo',as
   assert.match(css,/#views>#orbit\{grid-column:2;grid-row:1;align-self:center\}/);
   assert.match(read('axo/app.js'),/nav\.js\?v=7/);
 });
+
+test('un botón y la orden «centrar» llevan las plantas al medio del terreno, y se deshace',()=>{
+  const ed=read('axo/edit.js'),nav=read('axo/nav.js'),app=read('axo/app.js');
+  assert.match(ed,/def\('centre center','centrar','centre'/);
+  // Corre todo lo dibujado lo mismo, en planta, sin tocar la altura, y ofrece deshacer.
+  assert.match(ed,/const dx=-\(lo\[0\]\+hi\[0\]\)\/2,dy=-\(lo\[1\]\+hi\[1\]\)\/2/);
+  assert.match(ed,/put\(l\.map\(q=>cleanPiece\(\{\.\.\.q,x:\(q\.x\|\|0\)\+dx,y:\(q\.y\|\|0\)\+dy\}\)\)\);say\(t\('Centred on the site\.','Centrado en el terreno\.'\),\{undo:true\}\)/);
+  assert.match(nav,/\['middle','Centre the plans on the site','Centrar las plantas en el terreno'\]/);
+  assert.match(nav,/middle\(\)\{A\.centre\?\.\(\)\}/);
+  assert.match(app,/centre:\(\)=>window\.AXO\?\.ed\.cmd\('centrar'\)\?\.f\(\[\],\[\]\)/);
+});
