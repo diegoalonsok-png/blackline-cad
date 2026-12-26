@@ -277,3 +277,4 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Autos propios: `scripts/axo-autos.py` → `scripts/axo-autos.mjs` (reemplazan siete de la paleta con el mismo id).
 - `cad-atajos.js`: atajos 3D, BIM y 2D dentro del programa (F1, botón «Atajos» del 3D o ATAJOS).
 - Pedido siguiente del responsable: el equipamiento completo de una casa en 3D con detalle (camas, baño, cocina, vajilla, bicicletas, juguetes, bibliotecas, cavas de vino), insertable en Axo y en BIM.
+- Pedidos del 25/12 a la noche, en orden: (1) video persona de rojo caminando en casa amueblada; (2) video «sumar bloques 3D a una casa» en Axo y CAD 3D; (3) Styles: simular la perspectiva de un punto en la planta o el corte que se suba, y estilo de corte con cielo rayado, nubes y terreno de piedras, cortado en azul y personas en rojo; (4) Axo: «casa abierta», apagar solas las paredes exteriores del lado de la cámara, con el corte de muros en color.
