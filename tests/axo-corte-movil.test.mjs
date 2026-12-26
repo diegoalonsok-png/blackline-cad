@@ -1,4 +1,10 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {openHouse,openKey,roomsOf,lampsOf} from '../axo/abierta.mjs';import {LOOKS,LOOK_NAMES} from '../axo/looks.js';import {INKS,CAD_COLORS} from '../axo/model.mjs';
 const s=fs.readFileSync(new URL('../axo/sheets.mjs',import.meta.url),'utf8');
-test('the open house is a view type of the sheet and drops the ground plate',()=>{assert.match(s,/\['open','Open house','Casa abierta'/);assert.match(s,/openHouse\(shown\(model\),az\)[\s\S]{0,120}base:null/)});
+const wall=(x,y,len,rot)=>({t:'wall',k:'wall',x,y,z:0,len,th:.2,h:2.7,rot,openings:[]}),house={parts:[wall(0,-3,8,0),wall(0,3,8,0),wall(-4,0,6,90),wall(4,0,6,90),{t:'box',k:'roof',x:0,y:0,z:2.7,w:8,d:6,h:.2}],bounds:{min:[-4,-3,0],max:[4,3,2.9]}};
+test('the open house is a view type of the sheet and drops the ground plate',()=>{assert.match(s,/\['open','Open house','Casa abierta'/);assert.match(s,/openHouse\(shown\(model\),az[\s\S]{0,140}base:null/)});
 test('dragging a section line redraws only that section and is remembered for the house',()=>{assert.match(s,/data-cutline/);assert.match(s,/k===id\|\|k\.startsWith\(id\+'-'\)\)cache\.delete/);assert.match(s,/blackline-axo-cuts/)});
+test('walls in front go down to their footprint, the roof goes and the floor stays inside',()=>{const o=openHouse(house,35);assert.equal(o.parts.filter(p=>p.t==='wall').length,2);assert.ok(!o.parts.some(p=>p.k==='roof'));const f=o.parts.filter(p=>p.k==='slab');const a=f.reduce((n,p)=>n+p.w*p.d,0);assert.ok(a>45&&a<50,String(a));assert.notEqual(openKey(house,35),openKey(house,200))});
+test('from above every wall stays',()=>{assert.equal(openHouse(house,0,null,90).parts.filter(p=>p.t==='wall').length,4);assert.equal(openKey(house,0,90),'top')});
+test('each room gets a floor and a lamp kept inside its walls',()=>{const R=roomsOf([{z:0,h:2.7,rooms:[{name:{en:'Bathroom',es:'Baño'},area:4,spans:[{x0:0,y0:0,x1:2,y1:2}]}]}]);assert.equal(R[0].k,'bath');const [l]=lampsOf(R);assert.ok(l.x>0&&l.x<2&&l.b[2]<2.1);assert.ok(openHouse(house,35,R).parts.some(p=>p.room==='bath'))});
+test('every ink has its name and its CAD colours',()=>{for(const k of INKS){assert.ok(LOOKS[k],k);assert.equal(LOOK_NAMES[k]?.length,2,k);assert.equal(CAD_COLORS[k]?.length,8,k)}});
