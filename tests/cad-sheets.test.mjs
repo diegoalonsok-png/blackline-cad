@@ -60,3 +60,34 @@ test('la vista con luces lee el estilo de la lámina sin tropezar con el suyo',(
   // Con luces, los muros cortados y los nombres siguen dibujados en línea encima de la imagen.
   assert.match(src,/IK=v=>v\?\.vlit\?\(v\.vlook==='colour'\?'colour':'line'\):/);
 });
+
+test('la vista previa de la lámina se puede ampliar sin tocar el dibujo que se baja',()=>{
+  // Un DOM mínimo: la vista, su SVG y la barra de zoom.
+  const el=(tag)=>{const e={tag,children:[],style:{},dataset:{},attrs:{},listeners:{},parentNode:null,classList:{s:new Set(),add(...c){c.forEach(x=>this.s.add(x))},remove(c){this.s.delete(c)},toggle(c,on){on?this.s.add(c):this.s.delete(c)},contains(c){return this.s.has(c)}},
+    append(...k){for(const c of k){c.parentNode=this;this.children.push(c)}},setAttribute(k,v){this.attrs[k]=String(v)},getAttribute(k){return this.attrs[k]??null},addEventListener(n,f){(this.listeners[n]||=[]).push(f)},dispatchEvent(){},closest(){return null}};return e};
+  const saved={document:globalThis.document,getComputedStyle:globalThis.getComputedStyle,MutationObserver:globalThis.MutationObserver,requestAnimationFrame:globalThis.requestAnimationFrame,cancelAnimationFrame:globalThis.cancelAnimationFrame,CustomEvent:globalThis.CustomEvent};
+  globalThis.document={getElementById:()=>null,createElement:el,head:el('head')};globalThis.getComputedStyle=()=>({position:'relative',paddingLeft:'0',paddingRight:'0',paddingTop:'0',paddingBottom:'0'});
+  globalThis.MutationObserver=class{observe(){}};globalThis.requestAnimationFrame=()=>0;globalThis.cancelAnimationFrame=()=>{};globalThis.CustomEvent=class{};
+  try{
+    const svg=el('svg');svg.setAttribute('viewBox','0 0 841 594');svg.getBoundingClientRect=()=>({width:841,height:594,left:0,top:0});svg.getScreenCTM=()=>({a:1,d:1,e:0,f:0});
+    const view=el('div');view.clientWidth=841;view.clientHeight=594;view.append(svg);view.querySelector=q=>q===':scope>svg'?svg:null;
+    const Z=S.zoom(view,{lang:'es'});
+    assert.ok(Z&&view.children.includes(Z.bar),'la barra queda en la vista');
+    assert.equal(Z.zoom,1);
+    Z.set(2);assert.equal(Z.zoom,2);
+    assert.deepEqual(svg.getAttribute('viewBox').split(' ').map(Number),[210.25,148.5,420.5,297]);
+    // Con la rueda sobre la esquina de arriba a la izquierda, esa esquina queda quieta.
+    Z.set(1);Z.by(2,0,0);assert.deepEqual(svg.getAttribute('viewBox').split(' ').map(Number).slice(0,2),[0,0]);
+    // Nunca se aleja más que la hoja entera, y Ajustar vuelve al original.
+    Z.by(1/10);assert.equal(Z.zoom,1);assert.equal(svg.getAttribute('viewBox'),'0 0 841 594');
+    // Otra hoja (otro formato) vuelve a verse entera.
+    Z.set(3);const s2=el('svg');s2.setAttribute('viewBox','0 0 594 420');s2.getBoundingClientRect=()=>({width:594,height:420});view.querySelector=()=>s2;Z.apply();assert.equal(Z.zoom,1);assert.equal(s2.getAttribute('viewBox'),'0 0 594 420');
+  }finally{Object.assign(globalThis,saved)}
+  // Axo y el diálogo del CAD lo reciben del formulario común; Axo vuelve a poner los tiradores al cambiar el zoom.
+  const src=readFileSync(new URL('../cad-sheets.js',import.meta.url),'utf8'),axo=readFileSync(new URL('../axo/sheets.mjs',import.meta.url),'utf8'),sty=readFileSync(new URL('../styles/app.mjs',import.meta.url),'utf8');
+  assert.match(src,/const Z=zoom\(view,\{lang\}\);/);
+  assert.match(src,/return \{state:st,build,view,paint,zoom:Z\}/);
+  assert.match(axo,/f\.zoom\?\.apply\(\);VW\.show\(f\.view,P,S,k\)/);
+  assert.match(axo,/view\.addEventListener\('blzoom',\(\)=>\{if\(S&&P\.length\)show\(view,P,S,k0\)\}\)/);
+  assert.match(sty,/window\.BlacklineSheets\?\.zoom\(\$\('sheet'\)/);
+});

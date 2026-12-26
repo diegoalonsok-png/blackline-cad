@@ -16,5 +16,5 @@ test('each viewport can take its own visual style on screen and in the PDF',()=>
  assert.match(html,/if\(o\.style==='line'&&\(!e\.hatchStyle\|\|e\.hatchStyle==='solid'\|\|cadIsGradient\(e\)\)\)continue;/);
  const sp=html.slice(html.indexOf('function cadVpStyle('));const d={CAD_VP_LOOKS:['color','mono','mono-hatch','gray','line','ctb']};vm.createContext(d);vm.runInContext(sp.slice(0,sp.indexOf('\n'))+';this.f=cadVpStyle',d);
  assert.equal(d.f({look:'gray'},'mono'),'gray');assert.equal(d.f({},'mono'),'mono');assert.equal(d.f({look:'x'},'color'),'color');
- assert.match(view,/data-f="look"/);assert.match(view,/Como la hoja/);assert.match(html,/cad-layout-view\.js\?v=2/);
+ assert.match(view,/data-f="look"/);assert.match(view,/Como la hoja/);assert.match(html,/cad-layout-view\.js\?v=\d+/);
 });
