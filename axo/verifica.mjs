@@ -11,7 +11,7 @@ const inWall=(w,x,y,m=.04)=>{const [u,v]=local(w,x,y);return Math.abs(u)<=w.w/2+
 const OK={san:/^(?:wc|bidet|basin|tub|shower|kitchen|washer)$/,fix:/^(?:wc|bidet|basin|tub|shower|kitchen|washer|fridge)$/,app:/^(?:kitchen|fridge|washer)$/,top:/^(?:kitchen|basin|fridge|wardrobe|island)$/,closet:/^(?:wardrobe|shelf|tv)$/,furn:/^(?!(?:wc|bidet|basin|tub|shower|kitchen|fridge|washer)$)/};
 const KEY=s=>s.slice(0,4).map(v=>(+v).toFixed(3)).join();
 /** Las diferencias entre lo dibujado y lo levantado, cada una con su lugar. */
-export function compare(p,R){const out=[],W=R.walls||[],O=R.openings||[],T=R.things||[],eaten=R.eaten||new Set();if(!W.length)return [{k:'nowalls',x:0,y:0}];
+export function compare(p,R){/* Varios pisos: cada uno se compara con lo que se levantó de él. */if(p.levels&&R?.per?.length===p.levels.length)return p.levels.flatMap((v,i)=>compare(v.plan,R.per[i]).map(d=>({...d,level:i})));const out=[],W=R.walls||[],O=R.openings||[],T=R.things||[],eaten=R.eaten||new Set();if(!W.length)return [{k:'nowalls',x:0,y:0}];
  const box=o=>{const w=W.find(w=>inWall(w,o.x,o.y,.12)&&Math.abs(Math.sin((w.r-o.r)*D))<.1);return w};
  const inOpening=(x,y)=>O.some(o=>{const w=box(o);if(!w)return Math.hypot(o.x-x,o.y-y)<o.w/2+.1;const [u,v]=local(w,x,y),[a]=local(w,o.x,o.y);return Math.abs(u-a)<=o.w/2+.08&&Math.abs(v)<=w.t/2+.12});
  // Muros: cada tramo dibujado en la capa de muros tiene que caer sobre un muro levantado o en uno de sus vanos.

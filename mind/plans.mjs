@@ -3,7 +3,7 @@ const BASE='/assets/arq-tipologias/v1/',V='?v=20261225';let index=null,uid=0;
 export const list=()=>index||=fetch(BASE+'index.json'+V).then(r=>{if(!r.ok)throw Error('plans');return r.json()}).catch(e=>{index=null;throw e});
 let stock=null;
 /** Todo lo que se puede dibujar: las 331 viviendas, los ambientes y plantas de Plans, y los bloques con CAD propio. */
-export const all=()=>stock||=Promise.all([list(),fetch('/mind/stock.json?v=5').then(r=>r.ok?r.json():[])]).then(([L,S])=>[...L.map(x=>({id:x.code,g:'p',es:nameOf(x,true),en:nameOf(x,false),cat:'house',x,image:BASE+x.code+'.webp'+V})),...S]).catch(e=>{stock=null;throw e});
+export const all=()=>stock||=Promise.all([list(),fetch('/mind/stock.json?v=6').then(r=>r.ok?r.json():[])]).then(([L,S])=>[...L.map(x=>({id:x.code,g:'p',es:nameOf(x,true),en:nameOf(x,false),cat:'house',x,image:BASE+x.code+'.webp'+V})),...S]).catch(e=>{stock=null;throw e});
 /** Filtra el catálogo por grupo y palabras; sin acentos ni mayúsculas. */
 export async function browse(g,q=''){const W=flat(q).split(/\s+/).filter(Boolean);return (await all()).filter(x=>x.g===g&&(!W.length||W.every(w=>flat(x.id+' '+x.es+' '+x.en).includes(w))))}
 const flat=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(),WORD={un:1,una:1,uno:1,one:1,a:1,dos:2,two:2,tres:3,three:3,cuatro:4,four:4,cinco:5,five:5,seis:6,six:6};
