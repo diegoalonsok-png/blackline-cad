@@ -1,7 +1,7 @@
 /* Blackline Axo · modelador (23 dic 2026). Una paleta a la derecha con cinco pestañas y un solo juego de comandos: el botón, el texto
    y la tecla llaman a la misma función. Las piezas viven en spec.extra con sus medidas; acá no se guarda ninguna malla. */
 import {clearAt} from './caps.mjs';import {PIECES,GROUPS,outline,combine,cleanPiece,fresh,hostOf,polys,volume,loosen} from './pieces.mjs';
-import {build,solids,faces,ears} from './model.mjs';import {sunAt,dayOf} from './sun.mjs';import {pick,onPlane,onSide} from './pick.mjs';import {LOOKS,LOOK_NAMES} from './looks.js?v=2';import {MATS,LAYERS,layerOf} from './colors.mjs';
+import {build,solids,faces,ears} from './model.mjs';import {sunAt,dayOf} from './sun.mjs';import {pick,onPlane,onSide} from './pick.mjs';import {LOOKS,LOOK_NAMES} from './looks.js?v=3';import {MATS,LAYERS,layerOf} from './colors.mjs';
 const $=id=>document.getElementById(id),rad=Math.PI/180,r2=v=>Math.round(v*1000)/1000;
 const el=(tag,o={},...kids)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(o)){if(k==='on')for(const [e,f] of Object.entries(v))n.addEventListener(e,f);else if(k==='text')n.textContent=v;else if(k in n&&k!=='list')n[k]=v;else n.setAttribute(k,v)}n.append(...kids.filter(v=>v!=null));return n};
 const SOUTH=/Argentina|Buenos_Aires|Santiago|Montevideo|Sao_Paulo|Asuncion|La_Paz|Lima|Australia|Auckland|Johannesburg|Harare/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'');
