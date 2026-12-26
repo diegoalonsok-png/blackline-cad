@@ -4137,11 +4137,30 @@ function cadDrawRefFast(e){
  }
  for(const k of c.rest)drawEntity(k,null);
 }
+/* Un mueble apoyado sobre un piso lo tapa: la silueta del bloque se pinta con el fondo antes de dibujar sus líneas. */
+const cadMaskCache=new WeakMap();
+function cadFurnitureMask(ref){
+ const def=state.blocks?.[ref.blockName];if(!def||def.room||def.parametric||def.parametric?.kind||cadDetailedArqOpening(ref)||/puerta|door|ventana|window|norte|north|eje|axis|arbol|árbol|tree/i.test(ref.blockName))return;
+ const m=U[state.unit]/1000,b=boundsEntity(ref);if(!b)return;const w=b.maxX-b.minX,h=b.maxY-b.minY,big=Math.max(w,h);if(!(big*m<=4.2&&Math.min(w,h)*m>=.25))return;
+ const p=screen(P(b.minX,b.maxY)),k=state.view.scale;if(big*k<12||p.x>canvas.clientWidth||p.y>canvas.clientHeight||p.x+w*k<0||p.y+h*k<0)return;
+ const parts=cadBlockChildrenCached(ref);if(parts.length>900)return;
+ let q=cadMaskCache.get(parts);
+ if(!q){
+  // Se dibuja chico, se inunda desde afuera y lo que queda seco es la silueta.
+  const z=176/big,W=Math.ceil(w*z)+6,H=Math.ceil(h*z)+6,c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),view={...state.view};c.width=W;c.height=H;
+  try{Object.assign(state.view,{scale:z,ox:3-b.minX*z,oy:3+b.maxY*z});x.lineWidth=1.6;x.beginPath();for(const e of parts)if(/^(line|polyline|rect|circle|ellipse|arc)$/.test(e.type))tracePath(e,x);x.stroke()}finally{Object.assign(state.view,view)}
+  const I=x.getImageData(0,0,W,H),D=I.data,out=new Uint8Array(W*H),Q=[0];out[0]=1;while(Q.length){const i=Q.pop(),X=i%W;for(const j of [X&&i-1,X<W-1&&i+1,i-W,i+W])if(j>=0&&j!==false&&j<W*H&&!out[j]&&D[j*4+3]<70&&(j||!X)){out[j]=1;Q.push(j)}}
+  for(let i=0;i<W*H;i++){D[i*4]=D[i*4+1]=D[i*4+2]=0;D[i*4+3]=out[i]?0:255}x.putImageData(I,0,0);const inside=v=>v&&v.x>b.minX&&v.x<b.maxX&&v.y>b.minY&&v.y<b.maxY;q={c,z,W,H,color:'',skip:state.entities.some(e=>(e.type==='text'||e.type==='dimension')&&inside(e.p))};cadMaskCache.set(parts,q)}
+ if(q.skip)return;/* Un nombre o una cota encima del mueble se tiene que leer. */
+ const color=cadActiveSpace==='model'?displayColors.background:cadPaperColor();if(q.color!==color){const x=q.c.getContext('2d');x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,q.W,q.H);q.color=color}
+ const r=k/q.z;ctx.drawImage(q.c,p.x-3*r,p.y-3*r,q.W*r,q.H*r);
+}
 function drawEntity(e,forceColor,selectedIds){const isSelected=selectedIds?selectedIds.has(e.id):state.selected.includes(e.id);if(e.type==='point'){const lay=layerFor(e);if((!forceColor&&!lay.visible)||!e.p)return;const q=screen(e.p),r=isSelected?3:1.6;ctx.save();ctx.fillStyle=forceColor||(isSelected?displayColors.selection:cadScreenColor(e.color||lay.color));ctx.fillRect(q.x-r,q.y-r,r*2,r*2);ctx.restore();return}if(e.type==='image')return drawImageEntity(e,forceColor);if(e.type==='line'&&cadTGapCache?.has(e.id)&&!e.__tPiece){for(const part of cadLineWithoutGaps(e,cadTGapCache.get(e.id)))drawEntity({...part,__tPiece:true},forceColor,selectedIds);return}if(e.type==='blockRef'){
   if(!forceColor&&!layerFor(e).visible)return;
   const fade=e.xref&&!forceColor&&!isSelected;if(fade){ctx.save();ctx.globalAlpha*=cadXrefFade}
   const xclip=Array.isArray(e.xclip)&&e.xclip.length>=3?cadXclipWorld(e):null;
   if(xclip){ctx.save();ctx.beginPath();xclip.forEach((q,i)=>{const t=screen(q);i?ctx.lineTo(t.x,t.y):ctx.moveTo(t.x,t.y)});ctx.closePath();ctx.clip()}
+  if(!forceColor&&!xclip&&!fade)cadFurnitureMask(e);
   if(!forceColor&&!isSelected&&!xclip)cadDrawRefFast(e);
   else for(const part of cadBlockChildrenCached(e))drawEntity(part,forceColor||(isSelected?displayColors.selection:null),selectedIds);
   if(xclip){ctx.restore();if(isSelected&&!forceColor){ctx.save();ctx.setLineDash([6,4]);ctx.strokeStyle=displayColors.selection;ctx.beginPath();xclip.forEach((q,i)=>{const t=screen(q);i?ctx.lineTo(t.x,t.y):ctx.moveTo(t.x,t.y)});ctx.closePath();ctx.stroke();ctx.restore()}}
