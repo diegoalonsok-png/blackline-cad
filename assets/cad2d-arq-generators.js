@@ -60,31 +60,43 @@ Builder.prototype.rrect=function(x,y,w,h,r,st,seg=5){
  return this.poly(pts,true,st);
 };
 
+/* Huevo (taza de inodoro o de bidé): más ancho del lado del muro (v chico) y más angosto al frente. */
+Builder.prototype.egg=function(cx,cy,rx,ry,e=.14,n=48){const p=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI,s=Math.sin(a);p.push([cx+rx*Math.cos(a)*(1-e*s),cy+ry*s])}return this.poly(p,true)};
+/* Rectángulo redondeado con un radio por esquina: [abajo izq., abajo der., arriba der., arriba izq.]. */
+Builder.prototype.rrect4=function(x,y,w,h,r,seg=6){const m=Math.min(w,h)/2,k=r.map(v=>Math.max(0,Math.min(v,m))),p=[],arc=(cx,cy,rr,a)=>{if(!rr){p.push([cx,cy]);return}for(let i=0;i<=seg;i++){const b=(a+90*i/seg)*DEG;p.push([cx+rr*Math.cos(b),cy+rr*Math.sin(b)])}};
+ arc(x+w-k[1],y+k[1],k[1],-90);arc(x+w-k[2],y+h-k[2],k[2],0);arc(x+k[3],y+h-k[3],k[3],90);arc(x+k[0],y+k[0],k[0],180);return this.poly(p,true)};
+/* Monocomando visto de arriba: el cuerpo y el pico hacia el frente (+v). */
+Builder.prototype.tap=function(x,y,len=.07,r=.021){this.circle(x,y,r);return this.rrect(x-.008,y+r*.6,.016,len,.008)};
 /* ---------- Artefactos (ancho u a lo largo del muro, profundidad v desde el muro) ---------- */
 // Todos se dibujan con el muro en v=0 y el frente hacia +v.
+/* Bacha de vanitory: cubeta redondeada, desagüe y monocomando entre la bacha y el muro. cx: centro; cell: ancho que le toca. */
+function bachaLav(b,cx,cell,d){const bw=Math.min(.27,cell/2-.07),bd=Math.min(.19,d*.36),cy=d-.04-bd-.01,r=Math.min(bw,bd);b.rrect(cx-bw,cy-bd,2*bw,2*bd,r*.85);b.rrect(cx-bw+.022,cy-bd+.022,2*bw-.044,2*bd-.044,r*.72);b.circle(cx,cy,.017);b.tap(cx,Math.max(.045,cy-bd-.05),.035)}
 const F={
- wc(b){ // inodoro con mochila 0.40 × 0.70
-  b.rrect(.03,0,.34,.17,.03);b.ellipse(.20,.45,.18,.25);b.ellipse(.20,.47,.12,.18);b.line(.08,.20,.32,.20);
+ wc(b){ // inodoro con mochila 0.40 × 0.70: mochila con su pulsador, taza ovalada y tapa
+  b.rrect(.01,0,.38,.19,.03);b.rrect(.03,.02,.34,.15,.02);b.rrect(.168,.083,.064,.024,.012);
+  b.egg(.20,.433,.184,.267,.16);b.egg(.20,.446,.13,.198,.2);b.ellipse(.20,.48,.062,.095);b.line(.07,.196,.33,.196);
  },
- wcSuspendido(b){b.rect(.05,0,.30,.08);b.ellipse(.19,.37,.17,.22);b.ellipse(.19,.39,.11,.15)},
- bidet(b){b.rect(.05,0,.28,.06);b.ellipse(.19,.33,.17,.25);b.ellipse(.19,.34,.11,.17);b.circle(.19,.13,.02);b.circle(.19,.46,.018)},
- lavatorio(b,w=.60,d=.48){ // vanitory con bacha oval
-  b.rect(0,0,w,d);b.ellipse(w/2,d*.55,Math.min(.21,w*.36),Math.min(.15,d*.32));b.circle(w/2,d*.55,.02);b.circle(w/2,.07,.022);b.line(w/2,.07,w/2,.13);
+ wcSuspendido(b){b.rrect(.04,0,.30,.07,.015);b.rrect(.165,.024,.05,.022,.011);b.egg(.19,.335,.172,.265,.16);b.egg(.19,.35,.12,.195,.2);b.ellipse(.19,.38,.058,.088)},
+ bidet(b){ // bidé 0.38 × 0.58: sin mochila, con grifería al fondo y desagüe en medio de la taza
+  b.rrect(.015,0,.35,.06,.02);b.egg(.19,.312,.17,.262,.1);b.egg(.19,.36,.105,.16,.06);b.circle(.19,.36,.014);b.tap(.19,.125,.06);b.circle(.105,.14,.011);b.circle(.275,.14,.011);
+ },
+ lavatorio(b,w=.60,d=.48){ // vanitory con bacha y monocomando
+  b.rect(0,0,w,d);b.line(.008,d-.025,w-.008,d-.025);bachaLav(b,w/2,w,d);
  },
  lavatorioDoble(b,w=1.40,d=.50){
-  b.rect(0,0,w,d);for(const k of [.27,.73]){const cx=w*k;b.ellipse(cx,d*.55,.20,.14);b.circle(cx,d*.55,.02);b.circle(cx,.07,.022);b.line(cx,.07,cx,.13)}
+  b.rect(0,0,w,d);b.line(.008,d-.025,w-.008,d-.025);for(const k of [.25,.75])bachaLav(b,w*k,w/2,d);
  },
  lavatorioPie(b){b.rect(.20,0,.15,.06);b.ellipse(.275,.25,.26,.20);b.ellipse(.275,.26,.19,.13);b.circle(.275,.26,.02);b.circle(.275,.08,.02)},
  lavatorioChico(b){b.rect(0,0,.42,.32);b.ellipse(.21,.18,.14,.10);b.circle(.21,.18,.018);b.circle(.21,.05,.018)},
  lavatorioAccesible(b){b.rrect(0,0,.60,.50,.08);b.ellipse(.30,.27,.21,.15);b.circle(.30,.27,.02);b.circle(.30,.06,.022);b.rect(-.08,.05,.03,.40);b.rect(.65,.05,.03,.40)},
- ducha(b,w=.90,d=.90,screen=true){ // plato de ducha con desagüe y diagonales convencionales
-  b.rect(0,0,w,d);b.rect(.04,.04,w-.08,d-.08);b.line(.04,.04,w-.04,d-.04,{dashed:true});b.line(.04,d-.04,w-.04,.04,{dashed:true});
-  b.circle(w/2,d/2,.045);b.circle(w*.2,.07,.03);
-  if(screen)b.line(0,d+.01,w,d+.01,{width:.18});
+ ducha(b,w=.90,d=.90,screen=true){ // plato con pendientes al desagüe, flor de ducha y mampara al frente
+  const a=.04;b.rect(0,0,w,d);b.rrect(a,a,w-2*a,d-2*a,.03);for(const [x,y] of [[0,0],[1,0],[1,1],[0,1]])b.line(x?w-a-.03:a+.03,y?d-a-.03:a+.03,w/2+(x?.06:-.06)*.7,d/2+(y?.06:-.06)*.7);
+  b.circle(w/2,d/2,.05);b.circle(w/2,d/2,.022);b.circle(w-.2,.095,.075);b.line(w-.2,.015,w-.2,.02);
+  if(screen){b.line(0,d+.003,w,d+.003);b.line(0,d+.01,w,d+.01)}
  },
  duchaPiso(b,w=1.00,d=1.00){b.rect(0,0,w,d,{dashed:true});b.rect(w/2-.35,d/2-.03,.70,.06);b.rect(w-.45,.05,.40,.35);b.circle(w*.2,.07,.03)},
- banera(b,w=1.70,d=.75){
-  b.rect(0,0,w,d);b.rrect(.08,.08,w-.16,d-.16,.18);b.circle(w-.22,d/2,.035);b.circle(w-.06,d/2,.025);b.line(w-.06,d/2-.08,w-.06,d/2+.08);
+ banera(b,w=1.70,d=.75){ // bañera con la cabecera redondeada, desagüe y grifería al pie
+  const a=.065,h=Math.min(.32,d*.42);b.rect(0,0,w,d);b.rrect4(a,a,w-2*a,d-2*a,[h,.1,.1,h]);b.circle(w-a-.13,d/2,.026);b.circle(w-a-.13,d/2,.012);b.circle(w-.035,d/2,.022);b.rrect(w-a-.004,d/2-.05,.016,.10,.006);
  },
  baneraEsquinera(b,s=1.40){
   // contorno: dos lados contra muros y frente curvo
@@ -378,9 +390,9 @@ one('mob-mesa4','Mesa comedor 4 personas',MOB,1.20,1.80,(b,W,D)=>mesaConSillas(b
 one('mob-mesa6','Mesa comedor 6 personas',MOB,1.80,1.90,(b,W,D)=>mesaConSillas(b,W,D),{wMin:1.60,wMax:2.20,dMin:1.80,dMax:2.10,family:'mesa'});
 one('mob-mesa8','Mesa comedor 8 personas',MOB,2.40,2.00,(b,W,D)=>mesaConSillas(b,W,D),{wMin:2.20,wMax:3.20,dMin:1.90,dMax:2.20,family:'mesa'});
 one('mob-mesa-red','Mesa redonda con sillas',MOB,2.10,2.10,(b,W,D)=>mesaConSillas(b,W,D,{round:true}),{wMin:1.80,wMax:2.80,dMin:1.80,dMax:2.80,family:'mesa',lockAspect:true});
-one('mob-sofa2','Sofá 2 cuerpos',MOB,1.70,.90,(b,W,D)=>{b.rrect(0,0,W,D,.06);b.rect(.15,.20,W-.30,D-.38);b.line(W/2,.20,W/2,D-.18);b.rect(0,D-.20,W,.20)},{wMin:1.40,wMax:2.00,family:'sofa'});
-one('mob-sofa3','Sofá 3 cuerpos',MOB,2.30,.92,(b,W,D)=>{b.rrect(0,0,W,D,.06);b.rect(.16,.20,W-.32,D-.40);b.line(.16+(W-.32)/3,.20,.16+(W-.32)/3,D-.20);b.line(.16+2*(W-.32)/3,.20,.16+2*(W-.32)/3,D-.20);b.rect(0,D-.20,W,.20)},{wMin:2.00,wMax:2.80,family:'sofa'});
-one('mob-sillon','Sillón individual',MOB,.85,.85,(b,W,D)=>{b.rrect(0,0,W,D,.06);b.rect(.15,.15,W-.30,D-.33);b.rect(0,D-.18,W,.18)},{family:'sofa'});
+one('mob-sofa2','Sofá 2 cuerpos',MOB,1.70,.90,(b,W,D)=>{sofa(b,W,D,2)},{wMin:1.40,wMax:2.00,family:'sofa'});
+one('mob-sofa3','Sofá 3 cuerpos',MOB,2.30,.92,(b,W,D)=>{sofa(b,W,D,3)},{wMin:2.00,wMax:2.80,family:'sofa'});
+one('mob-sillon','Sillón individual',MOB,.85,.85,(b,W,D)=>{sofa(b,W,D,1)},{family:'sofa'});
 one('mob-ratona','Mesa ratona',MOB,1.10,.60,(b,W,D)=>{b.rect(0,0,W,D);b.rect(.05,.05,W-.10,D-.10)},{wMin:.60,wMax:1.60,dMin:.50,dMax:1.00});
 one('mob-escritorio','Escritorio con silla',MOB,1.40,1.20,(b,W)=>{b.rect(0,.50,W,.70);b.at(W/2,.30,180,bb=>{bb.circle(0,0,.25);bb.rect(-.20,-.30,.40,.08)})},{wMin:1.00,wMax:2.00});
 one('mob-pupitre','Pupitre individual con silla',MOB,.65,.90,(b,W,D)=>{b.rect(0,D-.42,W,.42);b.rrect((W-.38)/2,.05,.38,.34,.035);b.line((W-.38)/2,.08,(W+.38)/2,.08)},{wMin:.60,wMax:.80,dMin:.85,dMax:1.05});
@@ -395,20 +407,26 @@ one('mob-butaca-auditorio','Butaca de auditorio',MOB,.60,.75,(b,W,D)=>{b.rrect(.
 one('mob-pantalla-auditorio','Pantalla de proyección',MOB,4,.12,(b,W,D)=>{b.rect(0,0,W,D);b.line(.04,D/2,W-.04,D/2)},{wMin:1.50,wMax:12,dMin:.08,dMax:.20});
 one('mob-escenario','Escenario rectangular',MOB,6,2,(b,W,D)=>{b.rect(0,0,W,D);b.line(0,.08,W,.08)},{wMin:2,wMax:14,dMin:1,dMax:5});
 one('mob-pizarra','Pizarra de aula',MOB,2.40,.08,(b,W,D)=>{b.rect(0,0,W,D);b.line(.03,D/2,W-.03,D/2)},{wMin:1.20,wMax:4,dMin:.05,dMax:.12});
-one('mob-placard','Placard corredizo',MOB,1.80,.62,(b,W,D)=>{b.rect(0,0,W,D);b.line(0,.10,W/2+.05,.10);b.line(W/2-.05,.18,W,.18);b.line(.05,D/2,W-.05,D/2,{dashed:true})},{wMin:.80,wMax:4.00,family:'placard'});
+one('mob-placard','Placard corredizo',MOB,1.80,.62,(b,W,D)=>{b.rect(0,0,W,D);b.line(0,.03,W/2+.05,.03);b.line(W/2-.05,.06,W,.06);b.line(.03,D/2+.03,W-.03,D/2+.03,{dashed:true});const n=Math.max(2,Math.round((W-.1)/.15));for(let i=0;i<n;i++){const x=.08+(W-.16)*i/(n-1);b.line(x-.05,D/2+.03-D*.32,x+.05,D/2+.03+D*.32)}},{wMin:.80,wMax:4.00,family:'placard'});
 one('mob-placard-bat','Placard puertas batientes',MOB,1.20,.62,(b,W,D)=>{b.rect(0,0,W,D);const n=Math.max(2,Math.round(W/.45));for(let i=0;i<n;i++){const x=i*W/n,w=W/n;if(i%2)b.arc(x+w,0,w,180,270,{dashed:true});else b.arc(x,0,w,270,360,{dashed:true})}b.line(.05,D/2,W-.05,D/2,{dashed:true})},{wMin:.80,wMax:3.20,family:'placard'});
 one('mob-biblioteca','Biblioteca',MOB,1.60,.35,(b,W,D)=>{b.rect(0,0,W,D);const n=Math.max(2,Math.round(W/.80));for(let i=1;i<n;i++)b.line(i*W/n,0,i*W/n,D)},{wMin:.80,wMax:4.00});
 one('mob-tv','Mueble TV',MOB,1.80,.45,(b,W,D)=>{b.rect(0,0,W,D);b.rect(W*.15,D-.06,W*.7,.05)},{wMin:1.20,wMax:2.60});
 
+/* Sofá: brazos, respaldo con sus almohadones y un almohadón de asiento por cuerpo. El respaldo va en y=D. */
+function sofa(b,W,D,n){const arm=Math.min(.2,W*.14),back=Math.min(.2,D*.24);b.rrect(0,0,W,D,.06);b.rrect4(0,0,arm,D-back+.02,[.05,.02,.02,.05]);b.rrect4(W-arm,0,arm,D-back+.02,[.02,.05,.05,.02]);b.line(arm,D-back,W-arm,D-back);
+ const cw=(W-2*arm)/n;for(let i=0;i<n;i++){const x=arm+cw*i+.008;b.rrect(x,.03,cw-.016,D-back-.045,.05);b.rrect(x+.02,D-back+.02,cw-.056,back-.055,.04)}}
 /* ===== DORMITORIO ===== */
 const DOR='Dormitorio';
+/* Cama: cabecera, colchón, almohadas, acolchado con el embozo doblado y la punta vuelta. La cabecera va en y=D. */
+function camaCuerpo(b,x0,bw,D){const hb=.07;b.rect(x0-.04,D-hb,bw+.08,hb);b.rrect4(x0,0,bw,D-hb,[.03,.03,0,0]);
+ const n=bw>1.2?2:1,pw=(bw-.1-(n-1)*.06)/n,py1=D-hb-.06,py0=py1-.36;for(let i=0;i<n;i++){const x=x0+.05+i*(pw+.06);b.rrect(x,py0,pw,py1-py0,.07);b.rrect(x+.03,py0+.03,pw-.06,py1-py0-.06,.05)}
+ const top=py0-.09,fold=top-.3;b.rrect4(x0+.012,.012,bw-.024,top-.012,[.03,.03,.02,.02]);b.line(x0+.012,fold,x0+bw-.012,fold);b.line(x0+bw-.4,fold,x0+bw-.012,fold-.4)}
+function mesaDeLuz(b,x,D,w=.42){b.rrect(x,D-.45,w,.42,.02);b.circle(x+w/2,D-.24,.1);b.circle(x+w/2,D-.24,.03)}
 function cama(b,W,D,{mesas=true}={}){
- const mw=mesas?.50:0,bw=W-2*mw;b.rect(mw,0,bw,D);b.line(mw,D-.55,mw+bw,D-.55);
- const n=bw>1.2?2:1;for(let i=0;i<n;i++)b.rrect(mw+.08+i*bw/n,D-.48,bw/n-.16,.38,.06);
- b.line(mw,D*.45,mw+bw,D*.30,{dashed:true});
- if(mesas){b.rect(0,D-.45,.45,.42);b.rect(W-.45,D-.45,.45,.42);b.circle(.225,D-.24,.09);b.circle(W-.225,D-.24,.09)}
+ const mw=mesas?.50:0,bw=W-2*mw;camaCuerpo(b,mw,bw,D);
+ if(mesas){mesaDeLuz(b,.02,D);mesaDeLuz(b,W-.44,D)}
 }
-one('dor-cama1','Cama 1 plaza + mesa de luz',DOR,1.40,2.00,(b,W,D)=>{b.rect(0,0,.90,D);b.line(0,D-.55,.90,D-.55);b.rrect(.10,D-.48,.70,.38,.06);b.line(0,D*.45,.90,D*.30,{dashed:true});b.rect(W-.45,D-.45,.45,.42);b.circle(W-.225,D-.24,.09)},{family:'cama'});
+one('dor-cama1','Cama 1 plaza + mesa de luz',DOR,1.40,2.00,(b,W,D)=>{camaCuerpo(b,0,.90,D);mesaDeLuz(b,W-.44,D)},{family:'cama'});
 one('dor-cama2','Cama 2 plazas 1,40',DOR,2.40,1.90,(b,W,D)=>cama(b,W,D),{family:'cama'});
 one('dor-queen','Cama Queen 1,60',DOR,2.60,2.00,(b,W,D)=>cama(b,W,D),{family:'cama'});
 one('dor-king','Cama King 2,00',DOR,3.00,2.00,(b,W,D)=>cama(b,W,D),{wMin:2.80,wMax:3.20,family:'cama'});
@@ -535,7 +553,7 @@ one('obra-andamio','Andamio (planta)',OBRA,3.00,1.10,(b,W,D)=>{const n=Math.max(
 one('obra-obrador','Obrador / casilla',OBRA,2.40,6.00,(b,W,D)=>{b.rect(0,0,W,D);b.rect(.08,.08,W-.16,D-.16);b.line(.08,D*.55,W-.08,D*.55);b.arc(W-.08,D*.55-.90,.80,90,180,{dashed:true});b.rect(.3,D-.75,1.0,.55);b.text(.3,D*.25,'OBRADOR',.22)},{wMin:2,wMax:3,dMin:3,dMax:12});
 
 /* ===== MÁS MOBILIARIO DE DORMITORIO Y ESTAR ===== */
-one('dor-mesa-luz','Mesa de luz',DOR,.45,.40,(b,W,D)=>{b.rect(0,0,W,D);b.circle(W/2,D/2,Math.min(W,D)*.22);b.circle(W/2,D/2,Math.min(W,D)*.08)},{wMin:.35,wMax:.65,dMin:.30,dMax:.55});
+one('dor-mesa-luz','Mesa de luz',DOR,.45,.40,(b,W,D)=>{b.rrect(0,0,W,D,.02);b.circle(W/2,D/2,Math.min(W,D)*.24);b.circle(W/2,D/2,Math.min(W,D)*.07)},{wMin:.35,wMax:.65,dMin:.30,dMax:.55});
 one('dor-comoda','Cómoda',DOR,1.20,.50,(b,W,D)=>{b.rect(0,0,W,D);b.line(0,.06,W,.06);const n=Math.max(2,Math.round(W/.40));for(let i=1;i<n;i++)b.line(i*W/n,.06,i*W/n,D)},{wMin:.6,wMax:2.4,dMin:.4,dMax:.6});
 one('dor-vestidor','Vestidor en L',DOR,2.40,1.80,(b,W,D)=>{b.rect(0,D-.60,W,.60);b.rect(0,0,.60,D-.60);b.line(.05,D-.30,W-.05,D-.30,{dashed:true});b.line(.30,.05,.30,D-.65,{dashed:true})},{wMin:1.6,wMax:4,dMin:1.2,dMax:3,family:'placard'});
 one('mob-sofa-L','Sofá en L',MOB,2.80,2.00,(b,W,D)=>{b.poly([[0,0],[W,0],[W,.92],[.92,.92],[.92,D],[0,D]],true);b.rect(.18,.18,W-.36,.56);b.rect(.18,.74,.56,D-.92);b.rect(0,0,W,.18);b.rect(0,0,.18,D);b.line(.92+(W-.92)/2,.18,.92+(W-.92)/2,.74)},{wMin:2.2,wMax:4,dMin:1.6,dMax:3,family:'sofa'});
