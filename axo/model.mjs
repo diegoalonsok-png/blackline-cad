@@ -3,7 +3,7 @@
    se mide, se exporta a STL/OBJ y pasa a CAD2D3D BIM. Diseños propios. */
 import {cleanDesign} from './design.mjs';
 import {addExtra,cleanExtra,normal,PIECES} from './pieces.mjs';
-import {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN,MATS,LAYERS,layerOf} from './colors.mjs';export {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN};import {leaf} from './leaves.mjs';
+import {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN,MATS,LAYERS,layerOf} from './colors.mjs';export {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN};import {leaf} from './leaves.mjs';import {drawn} from './kit.mjs';
 const TAU=Math.PI*2,rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export class Kit{
  constructor(){this.parts=[];this.floor=0;this.area=0}
@@ -54,6 +54,18 @@ export const FURN={
  person(k,{c=C}={}){k.cyl(0,0,0,.13,1.05,c,{r2:.2});k.cyl(0,0,1.05,.2,.4,c,{r2:.1});k.ball(0,0,1.6,.13,WHITE)},
  car(k,{c=A}={}){k.profile([[-2.1,.3],[2.1,.3],[2.1,.75],[1.25,.86],[.6,1.38],[-1.1,1.38],[-1.7,.88],[-2.1,.82]],-.85,1.7,c);k.profile([[.58,1.3],[-1.02,1.3],[-1.5,.9],[1.08,.9]],-.86,1.72,GLASS);for(const u of [-1.3,1.3])for(const v of [-1,1])k.cyl(u,v*.78,.32,.32,.2,BLACK,{axis:'y',mid:1})},
 };
+/* ---------- Muebles detallados: el simple da la medida y el lugar; el detallado, la forma. Se prende y se apaga ---------- */
+export const RICH={on:false};
+const fitted=(name,o)=>{const w=o.w||0,s=o.seats||0;return {bed:()=>(o.w||1.6)<1.25?'cama-simple':'cama-doble',sofa:()=>(o.seats||3)<=2?'sofa-dos':'sofa-tres',armchair:()=>'sillon-madera',chair:()=>'silla',table:()=>'mesa',dining:()=>s>6?'mesa-ocho':(s||6)>4?'mesa-seis':'mesa-puesta',coffee:()=>'mesa-ratona',desk:()=>'escritorio',wardrobe:()=>'placard',shelf:()=>w&&w<1.1?'':'biblioteca',tv:()=>'mueble-tv',fridge:()=>'heladera',basin:()=>'vanitory',wc:()=>'inodoro',bidet:()=>'bide',tub:()=>'banera',shower:()=>'ducha',island:()=>'isla-cocina',plant:()=>'planta-interior',lamp:()=>'lampara-arco',kitchen:()=>(o.w||3)<2.4?'cocina-compacta':'cocina-lineal'}[name]?.()};
+/** Los bloques que hacen falta para vestir cualquier casa. */
+export const RICH_KIT=['cama-simple','cama-doble','sofa-dos','sofa-tres','sillon-madera','silla','mesa','mesa-puesta','mesa-seis','mesa-ocho','mesa-ratona','escritorio','placard','biblioteca','mueble-tv','heladera','vanitory','inodoro','bide','banera','ducha','isla-cocina','planta-interior','lampara-arco','cocina-compacta','cocina-lineal','cocina-modulo','mesa-luz'].map(id=>'casa-'+id);
+const span=P=>{const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];for(const q of P)for(const t of q.polys)for(const v of t)for(let i=0;i<3;i++){if(v[i]<lo[i])lo[i]=v[i];if(v[i]>hi[i])hi[i]=v[i]}return {lo,hi}};
+const lay=(k,id,x0,x1,y0,y1,tall)=>{const P=drawn('casa-'+id);if(!P?.length)return false;const {lo,hi}=span(P),a=(x1-x0)/(hi[0]-lo[0]),b=(y1-y0)/(hi[1]-lo[1]),h=tall?tall/(hi[2]-lo[2]):1;for(const q of P)k.add({t:'mesh',polys:q.polys.map(t=>t.map(v=>[x0+(v[0]-lo[0])*a,y0+(v[1]-lo[1])*b,(v[2]-lo[2])*h])),c:q.c,k:'furniture',rich:1,...(q.cv?{cv:1}:{})});return true};
+for(const name of Object.keys(FURN)){const plain=FURN[name];FURN[name]=(k,o={})=>{const id=RICH.on&&fitted(name,o);if(!id||!drawn('casa-'+id)?.length)return plain(k,o);
+  const q=new Kit();RICH.on=false;try{plain(q,o)}finally{RICH.on=true}const lo=[1/0,1/0],hi=[-1/0,-1/0];for(const p of solids(q.parts))faces(p,v=>{for(const w of v)for(let i=0;i<2;i++){if(w[i]<lo[i])lo[i]=w[i];if(w[i]>hi[i])hi[i]=w[i]}});
+  if(name==='bed'){const w=(o.w||1.6)/2+.08;if(hi[0]>w+.3)for(const s of [-1,1])lay(k,'mesa-luz',s*(w+.25)-.21,s*(w+.25)+.21,hi[1]-.46,hi[1]-.04);lo[0]=-w;hi[0]=w}
+  if(name==='kitchen'&&(o.w||3)>3.6){const n=Math.max(1,Math.round((hi[0]-lo[0]-3)/.6)),u=(hi[0]-lo[0]-3)/n;lay(k,id,lo[0],lo[0]+3,lo[1],hi[1]);for(let i=0;i<n;i++)lay(k,'cocina-modulo',lo[0]+3+i*u,lo[0]+3+(i+1)*u,lo[1],hi[1]);return}
+  lay(k,id,lo[0],hi[0],lo[1],hi[1],name==='plant'||name==='lamp'?(o.h||(name==='lamp'?1.7:1.2)):0)}}
 const F=(k,name,x,y,rot=0,o={},z=0)=>{const n=k.parts.length;put(k,x,y,z,rot,()=>FURN[name](k,o));for(const p of k.parts.slice(n))p.n=name;if(/^(tree|person|car)$/.test(name))for(const p of k.parts.slice(n))p.lay='site'};
 /* ---------- Piezas de edificio ---------- */
 // Fachada: antepecho, vidrio retirado y parantes por módulo. Devuelve nada; todo son cajas.
