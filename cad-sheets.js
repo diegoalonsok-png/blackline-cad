@@ -120,8 +120,8 @@ function zoom(view,{lang='en',busy}={}){
  /* Pone la ventana del SVG según el zoom y el centro guardados. */
  function apply(){if(bar.parentNode!==view)view.append(bar);label();const s=svgOf();if(!s)return;const b=base(s);if(b.length!==4||!(b[2]>0&&b[3]>0))return;const k=b.join(',');if(key&&k!==key){z=1;c=null}key=k;
   s.setAttribute('viewBox',b.join(' '));for(const p of ['width','height','maxWidth','maxHeight'])s.style[p]='';if(z<=1){z=1;c=null;label();return}
-  const r=s.getBoundingClientRect(),s0=Math.min(r.width/b[2],r.height/b[3])||1,cs=getComputedStyle(view),W=Math.max(40,view.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),H=Math.max(40,view.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom));px=s0*z;
-  const vw=W/px,vh=H/px,cl=(v,lo,len,vis)=>vis>=len?lo+len/2:Math.max(lo+vis/2,Math.min(lo+len-vis/2,v));c=c||[b[0]+b[2]/2,b[1]+b[3]/2];c=[cl(c[0],b[0],b[2],vw),cl(c[1],b[1],b[3],vh)];
+  const r=s.getBoundingClientRect(),s0=Math.min(r.width/b[2],r.height/b[3])||1,cs=getComputedStyle(view);let W=Math.max(40,view.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),H=Math.max(40,view.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom));px=s0*z;
+  /* La ventana no pasa del papel: si la hoja ampliada es más angosta que la vista, se ve entera de ese lado. */W=Math.min(W,b[2]*px);H=Math.min(H,b[3]*px);const vw=W/px,vh=H/px,cl=(v,lo,len,vis)=>vis>=len?lo+len/2:Math.max(lo+vis/2,Math.min(lo+len-vis/2,v));c=c||[b[0]+b[2]/2,b[1]+b[3]/2];c=[cl(c[0],b[0],b[2],vw),cl(c[1],b[1],b[3],vh)];
   Object.assign(s.style,{width:W+'px',height:H+'px',maxWidth:'none',maxHeight:'none'});s.setAttribute('viewBox',[c[0]-vw/2,c[1]-vh/2,vw,vh].map(v=>+v.toFixed(3)).join(' '))}
  /* Después de un cambio hecho a mano: se redibuja ya y se avisa (los tiradores de los viewports se acomodan al zoom). */
  const done=()=>{apply();cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>view.dispatchEvent(new CustomEvent('blzoom',{detail:{zoom:z}})))};
