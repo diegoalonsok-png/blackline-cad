@@ -1,7 +1,7 @@
 /* Blackline Axo · muebles de una planta (26 dic 2026). Dos trabajos, los dos con reglas y en esta computadora:
    looseThings reconoce los muebles dibujados con líneas sueltas, sin bloque ni capa que diga qué son, por su medida, lo que tienen adentro y el ambiente en el que están;
    furnish amuebla los ambientes que están vacíos, sin tapar puertas, ventanas ni el paso. */
-import {roomsIn} from './rooms.mjs';import {placeThings} from './plan.mjs';
+import {roomsIn} from './rooms.mjs';import {placeThings,famOf,guessOf} from './plan.mjs';
 const D=Math.PI/180;
 const inWall=(W,x,y,m=.03)=>W.some(w=>{const a=w.r*D,dx=x-w.x,dy=y-w.y;return Math.abs(dx*Math.cos(a)+dy*Math.sin(a))<w.w/2+m&&Math.abs(-dx*Math.sin(a)+dy*Math.cos(a))<w.t/2+m});
 const NOT=/muro|wall|pared|puert|door|ventan|window|glaz|vidri|cota|dim|text|eje|axis|roof|techo|alero|hatch|sombre|north|norte|a-anno|contorno|terreno|lote|deck|piso|floor|veget|tree|arbol/i;
@@ -92,6 +92,8 @@ export function looseThings(segs,{walls,openings=[],rooms,used=new Set(),arcs=[]
  {const W=out.filter(o=>o.k==='wc'||o.k==='bidet'),L=o=>Math.max(o.w,o.d)*Math.min(o.w,o.d);for(const p of W){const q=W.find(o=>o!==p&&room(o)===room(p)&&Math.hypot(o.x-p.x,o.y-p.y)<1.8);if(!q||L(p)<L(q))continue;if(L(p)>L(q)*1.06){p.k='wc';q.k='bidet'}}}
  // Lo que se apoya en la pared cambia de nombre según el ambiente: frente a un sillón es el mueble del televisor.
  for(const w of out)if(w.k==='wardrobe'){const R=rooms.at(w.x,w.y),same=out.filter(o=>rooms.at(o.x,o.y)===R);if(same.some(o=>o.k==='sofa')&&!same.some(o=>o.k==='bed')){const so=same.find(o=>o.k==='sofa');w.k=Math.max(w.w,w.d)<=2.6&&!same.some(o=>o.k==='tv')&&Math.hypot(so.x-w.x,so.y-w.y)<5.5?'tv':'shelf'}}
+ /* La capa manda sobre la medida: un placard dibujado con líneas sueltas es un placard, una mesada es una mesada, y nada de la capa de muebles es un artefacto de baño. */
+ const WET=/^(?:wc|bidet|basin|tub|shower)$/;for(const t of out){const F=new Map();for(const s of t.segs||[]){const f=famOf(s[4]||'');F.set(f,(F.get(f)||0)+len(s))}const [f]=[...F].sort((a,b)=>b[1]-a[1])[0]||[];if(f==='closet'&&t.k!=='wardrobe')t.k='wardrobe';else if(f==='top'&&!/^(?:kitchen|island)$/.test(t.k))t.k='kitchen';else if(f==='furn'&&WET.test(t.k)){const g=guessOf(Math.max(t.w,t.d),Math.min(t.w,t.d),t.segs[0][4],t.segs);t.k=g&&!WET.test(g)?g:Math.min(t.w,t.d)<=.45?'tv':'coffee'}}
  return out}
 
 const KEY=s=>s.slice(0,4).map(v=>v.toFixed(3)).join();
