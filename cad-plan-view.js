@@ -83,6 +83,11 @@ const SYM=(()=>{const T=Math.PI*2,S=[];
   basin(W,D){const n=W>=1.25?2:1,o=[R(-W/2,-D/2,W/2,D/2,.012),L([-W/2+.008,-D/2+.025],[W/2-.008,-D/2+.025])],cell=W/n;
    for(let i=0;i<n;i++){const cx=-W/2+cell*(i+.5),bw=Math.min(.27,cell/2-.07),bd=Math.min(.19,D*.36),cy=-D/2+.04+bd+.01;o.push(R(cx-bw,cy-bd,cx+bw,cy+bd,Math.min(bw,bd)*.85),R(cx-bw+.022,cy-bd+.022,cx+bw-.022,cy+bd-.022,Math.min(bw,bd)*.72),C(cx,cy,.017,14),...tap(cx,Math.min(D/2-.045,cy+bd+.045),.06))}
    return o},
+  /* Auto moderno visto desde arriba, con la trompa hacia +x: carrocería redondeada, parabrisas, techo, luneta, espejos, capó y ópticas. */
+  car(W,D){const L_=Math.max(W,D),B=Math.min(W,D),k=L_/4.6,b=B/1.85,X=v=>v*k,Y=v=>v*b,P=(...q)=>({pts:q.map(([x,y])=>[X(x),Y(y)]),closed:true}),o=[R(-L_/2,-B/2,L_/2,B/2,[.30*k,.55*k,.55*k,.30*k])];
+   o.push(P([.30,-.66],[.30,.66],[.86,.80],[.86,-.80]),R(X(-.96),Y(-.68),X(.26),Y(.68),.1*k),P([-1.38,-.72],[-1.38,.72],[-1.0,.66],[-1.0,-.66]));
+   for(const s of [-1,1]){o.push(R(X(.56),Y(s<0?-1.06:.925),X(.74),Y(s<0?-.925:1.06),.04*k),L([X(1.0),Y(s*.56)],[X(2.0),Y(s*.42)]),L([X(1.92),Y(s*.86)],[X(2.2),Y(s*.52)]),L([X(-2.14),Y(s*.86)],[X(-2.25),Y(s*.56)]),L([X(-.1),Y(s*.925)],[X(-.1),Y(s*.8)]),L([X(-1.1),Y(s*.925)],[X(-1.1),Y(s*.8)]))}
+   return W>=D?o:o.map(q=>({...q,pts:q.pts.map(([u,v])=>[v,-u])}))},
   tub(W,D){const L_=Math.max(W,D),S_=Math.min(W,D),o=[R(-L_/2,-S_/2,L_/2,S_/2,.02)],a=.065,head=Math.min(.32,S_*.42);o.push(R(-L_/2+a,-S_/2+a,L_/2-a,S_/2-a,[head,.1,.1,head]),C(L_/2-a-.13,0,.026,16),C(L_/2-a-.13,0,.012,10),...tap(L_/2-.035,0,.0,.022).slice(0,1),R(L_/2-a-.004,-.05,L_/2-a+.012,.05,.006));
    return W>=D?o:o.map(q=>({...q,pts:q.pts.map(([u,v])=>[v,-u])}))},
   shower(W,D){const a=.04,o=[R(-W/2,-D/2,W/2,D/2,.01),R(-W/2+a,-D/2+a,W/2-a,D/2-a,.03)];for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]])o.push(L([x*(W/2-a-.03),y*(D/2-a-.03)],[x*.06,y*.06]));

@@ -7,18 +7,39 @@ ambientes_kit.LAYERS.setdefault('VEHICULOS', (8, 18)); ambientes_kit.LAYERS.setd
 C = 'house'
 CARS = {}   # id → [(x, y)] autos de la cochera: van al DXF como bloque AUTO, que Axo reconoce por su nombre
 
+def car_shapes():
+    """Auto moderno visto desde arriba, 1,85 × 4,60, con el frente hacia +y: carrocería redondeada, parabrisas, techo,
+    luneta, espejos, capó, ópticas y puertas. Lo usan la miniatura y el bloque AUTO del DXF. [(puntos, cerrado)]"""
+    import math
+    def rr(x0, y0, x1, y1, rb, rt, n=8):
+        P = []
+        for cx, cy, r, a in ((x1 - rb, y0 + rb, rb, -90), (x1 - rt, y1 - rt, rt, 0), (x0 + rt, y1 - rt, rt, 90), (x0 + rb, y0 + rb, rb, 180)):
+            for i in range(n + 1):
+                t = math.radians(a + 90 * i / n); P.append((round(cx + r * math.cos(t), 4), round(cy + r * math.sin(t), 4)))
+        return P
+    S = [(rr(-.925, 0, .925, 4.6, .30, .55), True),                                     # carrocería: cola recta, trompa redondeada
+         ([(-.66, 2.60), (.66, 2.60), (.80, 3.16), (-.80, 3.16)], True),                 # parabrisas
+         (rr(-.68, 1.34, .68, 2.56, .10, .10, 4), True),                                  # techo
+         ([(-.72, .92), (.72, .92), (.66, 1.30), (-.66, 1.30)], True),                    # luneta
+         (rr(-1.06, 2.86, -.925, 3.04, .04, .04, 3), True), (rr(.925, 2.86, 1.06, 3.04, .04, .04, 3), True),   # espejos
+         ([(-.56, 3.30), (-.42, 4.30)], False), ([(.56, 3.30), (.42, 4.30)], False),       # nervios del capó
+         ([(-.86, 4.22), (-.52, 4.50)], False), ([(.86, 4.22), (.52, 4.50)], False),       # ópticas
+         ([(-.86, .16), (-.56, .05)], False), ([(.86, .16), (.56, .05)], False),           # faros traseros
+         ([(-.925, 2.20), (-.80, 2.20)], False), ([(.925, 2.20), (.80, 2.20)], False),     # puertas
+         ([(-.925, 1.20), (-.80, 1.20)], False), ([(.925, 1.20), (.80, 1.20)], False)]
+    return S
+
 def car(r, x, y):
-    """Auto visto desde arriba, 1,85 × 4,60, con el frente hacia +y."""
-    r.at(0, 0); r.rect('VEHICULOS', x - .925, y, x + .925, y + 4.6, .35); r.rect('VEHICULOS', x - .78, y + 1.35, x + .78, y + 3.25, .2)
-    r.line('VEHICULOS', (x - .78, y + 3.05), (x + .78, y + 3.05)); r.line('VEHICULOS', (x - .78, y + 1.6), (x + .78, y + 1.6))
+    """Auto moderno visto desde arriba, 1,85 × 4,60, con el frente hacia +y."""
+    r.at(x, y)
+    for P, c in car_shapes(): r.poly('VEHICULOS', P, c, c)
+    r.at(0, 0)
 
 def cars_dxf(path, P):
     """Suma al DXF el bloque AUTO y lo inserta en cada lugar de la cochera."""
     import ezdxf
     d = ezdxf.readfile(path); b = d.blocks.new('AUTO'); a = {'layer': '0'}
-    b.add_lwpolyline([(-.925, 0), (.925, 0), (.925, 4.6), (-.925, 4.6)], close=True, dxfattribs=a)
-    b.add_lwpolyline([(-.78, 1.35), (.78, 1.35), (.78, 3.25), (-.78, 3.25)], close=True, dxfattribs=a)
-    for y in (1.6, 3.05): b.add_line((-.78, y), (.78, y), dxfattribs=a)
+    for Q, c in car_shapes(): b.add_lwpolyline(Q, close=c, dxfattribs=a)
     m = d.modelspace()
     for x, y in P: m.add_blockref('AUTO', (x, y), dxfattribs={'layer': 'VEHICULOS'})
     d.saveas(path)
@@ -45,7 +66,7 @@ def add(room, base):
         W(0, 4.0 - h, 6.0, 4.0 + h); r.cut(3.6, 3.9, 4.5, 4.1); r.door(3.6, 4.0, .9, 0, 90)          # estar → hall
         W(6.0 - h, 0, 6.0 + h, 10.0); r.cut(5.9, 5.6, 6.1, 6.45); r.door(6.0, 5.6, .85, 90, -90)        # hall → estudio
         r.cut(5.9, 8.75, 6.1, 9.45); r.door(6.0, 8.75, .7, 90, -90)                                    # pasillo → toilette
-        W(6.0, 4.0 - h, 11.0, 4.0 + h); r.cut(9.5, 3.9, 10.35, 4.1); r.door(9.5, 4.0, .85, 0, 90)      # cochera → estudio
+        W(6.0, 5.0 - h, 11.0, 5.0 + h); r.cut(9.5, 4.9, 10.35, 5.1); r.door(9.5, 5.0, .85, 0, 90)      # cochera → estudio
         W(2.6 - h, 4.0, 2.6 + h, 8.5); r.cut(2.5, 4.0 + h, 2.7, 5.35)                                  # escalera abierta al hall
         W(0, 8.5 - h, 2.6, 8.5 + h); W(6.0, 8.5 - h, 11.0, 8.5 + h)
         W(0, 10.45 - h, 2.4, 10.45 + h); W(6.0, 10.0 - h, 11.0, 10.0 + h); r.cut(9.2, 9.9, 9.95, 10.1); r.door(9.95, 10.0, .75, 180, -90)
@@ -68,10 +89,10 @@ def add(room, base):
         r.shower(0, 8.5 + h, .90, 10.45 - h, 'W'); r.glass(.90, 8.5 + h, .90, 10.45 - h); r.wc(1.24, 10.45 - h, 180, False); r.bidet(1.90, 10.45 - h, 180); r.basin(1.55, 8.5 + h, 0, .5, .36, .07)
         r.wc(8.2 - h, 9.0, 90); r.basin(6.9, 10.0 - h, 180, .45, .34, .07)
         r.top(8.2 + h, 8.5 + h, 9.2, 10.0 - h); r.sink(8.2 + h, 9.2, -90, .5, .42, 1)
-        r.desk(8.4, 7.75, 10.92, 8.5 - h); r.chair(9.65, 7.35, 0); r.closet(10.32, 4.0 + h, 10.92, 6.6, .6, False)
-        CARS['amb-casa-2p-01'] = [(7.35, .6), (9.65, .6)]
+        r.desk(8.4, 7.75, 10.92, 8.5 - h); r.chair(9.65, 7.35, 0); r.closet(10.32, 5.0 + h, 10.92, 7.2, .6, False)
+        CARS['amb-casa-2p-01'] = [(7.25, .2), (9.75, .2)]
         r.at(0, 0)
-        for t_, x, y in [('Estar', 2.4, 3.55), ('Hall', 4.3, 7.2), ('Escalera', 1.3, 4.45), ('Estudio', 8.5, 6.2), ('Cochera', 8.5, 3.3), ('Baño', 1.6, 9.45),
+        for t_, x, y in [('Estar', 2.4, 3.55), ('Hall', 4.3, 7.2), ('Escalera', 1.3, 4.45), ('Estudio', 8.5, 6.6), ('Cochera', 8.5, .55), ('Baño', 1.6, 9.45),
                          ('Toilette', 7.1, 8.85), ('Lavadero', 10.1, 8.85), ('Cocina comedor', 5.5, 12.9)]:
             r.text(t_, x, y, .18)
         r.cota('h', -.85, [0, 2.6, 6.0, 11.0]); r.cota('h', -1.35, [0, 11.0])

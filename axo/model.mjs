@@ -53,7 +53,12 @@ export const FURN={
  coffee(k,{w=1.1,c=WHITE}={}){k.cyl(0,0,.34,w/2,.04,c);k.cyl(0,0,0,w*.18,.34,C)},
  tree(k,{h=5,c=GREEN}={}){k.cyl(0,0,0,h*.028,h*.45,BLACK);k.ball(0,0,h*.68,h*.27,c);k.ball(h*.14,-h*.08,h*.55,h*.17,c)},
  person(k,{c=C}={}){k.cyl(0,0,0,.13,1.05,c,{r2:.2});k.cyl(0,0,1.05,.2,.4,c,{r2:.1});k.ball(0,0,1.6,.13,WHITE)},
- car(k,{c=A}={}){k.profile([[-2.1,.3],[2.1,.3],[2.1,.75],[1.25,.86],[.6,1.38],[-1.1,1.38],[-1.7,.88],[-2.1,.82]],-.85,1.7,c);k.profile([[.58,1.3],[-1.02,1.3],[-1.5,.9],[1.08,.9]],-.86,1.72,GLASS);for(const u of [-1.3,1.3])for(const v of [-1,1])k.cyl(u,v*.78,.32,.32,.2,BLACK,{axis:'y',mid:1})},
+ car(k,{c=A}={}){/* Auto moderno, 4,50 × 1,82: carrocería con trompa y cola redondeadas, habitáculo más angosto con vidrios, techo, ruedas con llantas, espejos y ópticas. */
+  const arc=(cx,cz,r,a0,a1,n=6)=>Array.from({length:n+1},(_,i)=>{const t=(a0+(a1-a0)*i/n)*Math.PI/180;return [cx+r*Math.cos(t),cz+r*Math.sin(t)]});
+  k.profile([[-2.2,.24],[2.18,.24],...arc(2.05,.5,.24,-30,40,4),[1.55,.8],[.55,.86],[-1.55,.88],...arc(-2.0,.62,.26,80,200,5)],-.9,1.8,c);
+  k.profile([[1.12,.86],[.36,1.36],[-.98,1.39],[-1.62,.9]],-.76,1.52,GLASS);k.profile([[.3,1.36],[-.96,1.39],[-.98,1.43],[.28,1.41]],-.74,1.48,c);
+  for(const u of [-1.38,1.42])for(const v of [-1,1]){k.cyl(u,v*.82,.33,.33,.24,BLACK,{axis:'y',mid:1});k.cyl(u,v*.95,.33,.2,.02,WHITE,{axis:'y',mid:1})}
+  for(const v of [-1,1]){k.box(.62,v*.98,.92,.14,.12,.09,c);k.box(2.2,v*.62,.62,.06,.36,.1,WHITE);k.box(-2.24,v*.66,.66,.05,.34,.08,BLACK)}},
 };
 /* ---------- Muebles detallados: el simple da la medida y el lugar; el detallado, la forma. Se prende y se apaga ---------- */
 export const RICH={on:false};
