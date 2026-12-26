@@ -33,7 +33,7 @@ test('la lista de formatos ofrece cada lámina apaisada y vertical',()=>{
 test('cada viewport de planta, alzado o corte de Axo puede llevar su propio estilo visual',()=>{
   const src=readFileSync(new URL('../axo/sheets.mjs',import.meta.url),'utf8');
   assert.match(src,/const VLOOK=l=>l==='line'\|\|l==='colour'\|\|!!LOOKS\[l\]/);
-  assert.match(src,/const pick=v=>\{const theme0=theme,ink=IK\(v\),theme=TH\(v\),/);
+  assert.match(src,/const pick=v=>\{const theme0=T0\(\),ink=IK\(v\),theme=TH\(v\),/);
   assert.match(src,/\(\(\{v,s,x,y:y0,w,T,k\}\)=>\{const ink=IK\(v\),theme=TH\(v\);/);
   assert.match(src,/\(v=>\(\{v,id,s:trim\(v,pick\(v\)\)\}\)\)\(vl\(v,id\)\)/);
   assert.match(src,/if\(q\.s&&!q\.T&&q\.v\.id!=='axon'\)\{const Y=el\('select'/);
@@ -49,4 +49,10 @@ test('una planta de la lámina puede llevar luces y sombras con el motor de la c
   assert.match(src,/\(v\.vlit\?'-lit'\+\(v\.vlook\|\|theme0\):''\)/);
   assert.match(src,/t\('Lights and shadows','Luces y sombras'\)/);
   assert.match(src,/import \{[^}]*lampsOf[^}]*sunSide[^}]*\} from '\.\/abierta\.mjs'/);
+});
+
+test('la vista con luces lee el estilo de la lámina sin tropezar con el suyo',()=>{
+  const src=readFileSync(new URL('../axo/sheets.mjs',import.meta.url),'utf8');
+  assert.match(src,/const pick=v=>\{const theme0=T0\(\),ink=IK\(v\),theme=TH\(v\)/);
+  assert.doesNotMatch(src,/const theme0=theme,/);
 });
