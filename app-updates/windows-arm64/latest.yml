@@ -1,0 +1,7 @@
+version: 1.2.0
+files:
+  - url: https://github.com/diegoalonsok-png/blackline-cad/releases/download/desktop-v1.2.0/CAD2D3D-windows-arm64.exe
+    sha512: 0BbNS9tMBuE0RvatzzuVNlqpmi3kdgmNkx1Xbo1C2lMsLbxA2q/FwbTsPbK4mUde48A3OW6TcuczRZOxsx24dg==
+    size: 116247419
+path: https://github.com/diegoalonsok-png/blackline-cad/releases/download/desktop-v1.2.0/CAD2D3D-windows-arm64.exe
+sha512: 0BbNS9tMBuE0RvatzzuVNlqpmi3kdgmNkx1Xbo1C2lMsLbxA2q/FwbTsPbK4mUde48A3OW6TcuczRZOxsx24dg==
