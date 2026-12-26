@@ -6,9 +6,9 @@ const S=window.BlacklineSheets,CORE=window.CAD2D_CORE;if(!S||!CORE)return;
 const es=()=>{try{return /^es/i.test(localStorage.getItem('cad2d-alias-language')||document.documentElement.lang||'')}catch(e){return false}},T=(a,b)=>es()?a:b,norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 /** «lámina A2 iso», «ansi d sheet», «rótulo arch e1» → norma y formato; null si no es un pedido de lámina. */
 function parse(q){q=norm(q);if(!/\b(?:laminas?|rotulos?|cajetin(?:es)?|sheets?|title ?blocks?|formatos? (?:din|iso|ansi|asme|arch|iram)|(?:din|iso|iram) ?a[0-4]|(?:ansi|arch|asme) ?[a-e]1?)\b/.test(q))return null;
- const a=q.match(/\ba ?([0-4])\b/),us=q.match(/\b(ansi|asme|asis|arch)\b\s*(e1|[a-e])?\b/),fam=/\biram\b/.test(q)?'iram':us?(us[1]==='arch'?'arch':'ansi'):/\b(?:din|iso|europ\w*)\b/.test(q)||a?'iso':/americ|usa\b|ee ?uu/.test(q)?'arch':null,name=us?us[2]?.toUpperCase():a?'A'+a[1]:null;
+ const ax=q.match(/\ba ?([0-4]) ?[x×] ?([2-9])\b/),a=q.match(/\ba ?([0-4])\b/),us=q.match(/\b(ansi|asme|asis|arch)\b\s*(e1|[a-e])?\b/),fam=/\biram\b/.test(q)?'iram':us?(us[1]==='arch'?'arch':'ansi'):/\b(?:din|iso|europ\w*)\b/.test(q)||a?'iso':/americ|usa\b|ee ?uu/.test(q)?'arch':null,name=us?us[2]?.toUpperCase():ax?'A'+ax[1]+'x'+ax[2]:a?'A'+a[1]:null;
  return {family:fam,name:fam&&name&&S.find(fam,name)?name:fam==='ansi'||fam==='arch'?'D':name&&S.find('iso',name)?name:null,portrait:/\b(?:vertical|portrait)\b/.test(q)?true:/\b(?:apaisad\w*|horizontal|landscape)\b/.test(q)?false:null}}
-const PAPER={iso:n=>n,iram:n=>n,ansi:n=>n==='A'?'LETTER':'ANSI'+n,arch:n=>n==='E'?'ARCH E':'ARCH'+n};
+const PAPER={iso:n=>S.key(n),iram:n=>S.key(n),ansi:n=>n==='A'?'LETTER':'ANSI'+n,arch:n=>n==='E'?'ARCH E':'ARCH'+n};
 function open(q,x={}){
  document.getElementById('cadLaminas')?.remove();const want=parse(q)||{},lang=es()?'es':'en',b=x.replace?x.bounds:CORE.getBounds?.()||null,upm=(CORE.U?.m||1)/(CORE.U?.[CORE.state.unit]||1),any=CORE.state.entities.length>(x.replace?1:0)&&b&&b.maxX>b.minX,W=any?(b.maxX-b.minX)/upm:0,H=any?(b.maxY-b.minY)/upm:0;
  const d=document.createElement('dialog');d.id='cadLaminas';d.dataset.noCadTranslate='';d.setAttribute('translate','no');d.setAttribute('aria-label',T('Láminas con rótulo','Sheets with title block'));
@@ -31,7 +31,7 @@ function open(q,x={}){
 async function around(B,k,b,upm,at){const u=v=>v*k/1000*upm,m={x:u(at.x),y:u(B.h-at.y)},c=b?{x:(b.minX+b.maxX)/2,y:(b.minY+b.maxY)/2}:m;
  await window.cadInsertDxfPlan(null,B.format.label+' 1:'+k,{asBlock:true,base:CORE.P(c.x-m.x,c.y-m.y),text:S.dxf(B,k)});const st=CORE.state,ref=[...st.entities].reverse().find(e=>e.type==='blockRef');if(ref)ref.sheet={family:B.format.family,name:B.format.name,portrait:B.tall,title:B.kind,fields:{...B.fields},scale:k,at:{x:c.x,y:c.y},p0:{x:ref.p.x,y:ref.p.y}};st.selected=[];CORE.updateAll();if(b!==false)CORE.zoomExtents();CORE.toast?.(B.format.label+' · 1:'+k+T(' · Ctrl+Z la quita',' · Ctrl+Z removes it'))}
 /* ---- Tocar una lámina: un panel chico para cambiarla por otra, sin perder el lugar, la escala ni los datos. ---- */
-const LABEL=/^(DIN\/ISO|ANSI|ARCH|IRAM) (A[0-4]|E1|[A-E])(?: 1:(\d+))?/;
+const LABEL=/^(DIN\/ISO|ANSI|ARCH|IRAM) (A[0-4](?:[x×]\d)?|E1|[A-E])(?: 1:(\d+))?/;
 function sheetOf(ref){if(ref?.type!=='blockRef')return null;if(ref.sheet?.family)return ref.sheet;const d=CORE.state.blocks?.[ref.blockName],m=LABEL.exec(String(d?.name||ref.blockName).replace(/^ARQ DXF · /,''));return m?{family:{'DIN/ISO':'iso',ANSI:'ansi',ARCH:'arch',IRAM:'iram'}[m[1]],name:m[2],scale:Number(m[3])||1,fields:{},ref}:null}
 const chosen=()=>{const st=CORE.state;if(st.selected?.length!==1)return null;const e=st.entities.find(x=>x.id===st.selected[0]);return e&&sheetOf(e)?e:null};
 async function swap(ref,family,name){const o=sheetOf(ref);if(!o)return;const st=CORE.state,upm=(CORE.U?.m||1)/(CORE.U?.[st.unit]||1),us=['ansi','arch'].includes(family),B=S.sheet({family,name,portrait:o.portrait&&S.find(family,name).h<=S.find(family,name).w?true:undefined,title:o.title==='none'?'none':undefined,fields:{...o.fields,scale:o.fields?.scale||S.scaleName(o.scale,us)},lang:es()?'es':'en'});
