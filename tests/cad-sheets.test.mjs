@@ -21,3 +21,11 @@ test('elongated ISO and IRAM sizes, the municipal cover and the sheet typefaces'
  const ax=read('axo/sheets.mjs');assert.match(ax,/typeBar\(K,t,lang,el,\(\)=>compose\(\)\)/);assert.match(ax,/h=DIM;for\(const q of roomDims/);assert.match(ax,/zx=ox-4\*T0,h=DIM;/);assert.match(ax,/K\.dxf\(now\.S,1,\{font:TYPE\.font\}\)/);
  const cad=read('index.html');for(const n of ['A3x3','A0x2','LEGAL'])assert.match(cad,new RegExp('<select id="layoutPaper">[^]*?value="'+n+'"'));assert.match(cad,/A3x3:\[420,891\]/);
 });
+
+test('la lista de formatos ofrece cada lámina apaisada y vertical',()=>{
+  const L=(a,b)=>b;
+  assert.deepEqual(S.orients(['A4',210,297],L),[['A4@land','A4 apaisada · 297 × 210 mm'],['A4@port','A4 vertical · 210 × 297 mm']]);
+  assert.deepEqual(S.orients(['A3x3',891,420],L).map(o=>o[1]),['A3×3 apaisada · 891 × 420 mm','A3×3 vertical · 420 × 891 mm']);
+  assert.deepEqual(S.orients(['B',17*25.4,11*25.4,'17 × 11 in'],L).map(o=>o[1]),['B apaisada · 17 × 11 in','B vertical · 11 × 17 in']);
+  const src=read('cad-sheets.js');assert.match(src,/F\[st\.family\]\.list\.flatMap\(q=>orients\(q,L\)\)/);assert.match(src,/const \[n,o\]=v\.split\('@'\);st\.name=n;if\(o\)st\.portrait=o==='port'/);
+});
