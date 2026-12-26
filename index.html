@@ -11166,7 +11166,7 @@ function cadSheetFrameParts(o){
   for(let i=0;i+1<cols.length;i++){const x=(cols[i]+cols[i+1])/2,t=String(i+1);if(sides.includes('top'))texts.push({x,y:fy-1.2,text:t,size:3.5,align:'middle'});if(sides.includes('bottom'))texts.push({x,y:gy+gh-1.2,text:t,size:3.5,align:'middle'})}
   for(let i=0;i+1<rowsY.length;i++){const y=(rowsY[i]+rowsY[i+1])/2+1.2,t=letters[i]||'?';if(sides.includes('left'))texts.push({x:gx+g/2,y,text:t,size:3.5,align:'middle'});if(sides.includes('right'))texts.push({x:fx+fw+g/2,y,text:t,size:3.5,align:'middle'})}
  }
- const nm=String(o.sheetName||'').replace(/^ARCH ?/,'ARCH ').replace(/^ANSI/,'ANSI ');
+ const nm=String(o.sheetName||'').replace(/^ARCH ?/,'ARCH ').replace(/^ANSI/,'ANSI ').replace(/^(A\d)x(\d)$/,'$1×$2');
  texts.push({x:W-M.r,y:H-2.2,text:(o.frame==='iram'?'IRAM 4504':'ISO 5457')+(nm&&nm!=='CUSTOM'?' · '+nm:' · '+Math.round(Math.min(W,H))+'×'+Math.round(Math.max(W,H))),size:2.2,align:'end'});
  return {rects,lines,texts,clip:{x:fx,y:fy,w:fw,h:fh}};
 }
