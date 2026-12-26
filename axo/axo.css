@@ -110,4 +110,4 @@ header h1,header .brand{white-space:nowrap}
 #abierta #abierta-looks button[aria-checked=true]{border-color:#15181b;box-shadow:inset 0 0 0 1.5px #15181b;background:#fff;color:#15181b}
 #abierta-looks button:focus-visible{outline:2px solid #1f6fd6;outline-offset:1px}
 #abierta-looks i{display:block;width:62px;height:24px;border:1.5px solid;border-radius:5px;box-sizing:border-box}
-#abierta-looks span{height:26px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#abierta #abierta-looks span{height:26px;width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere}
