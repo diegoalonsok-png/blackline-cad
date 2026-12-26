@@ -831,6 +831,8 @@
   if(!houseTypologyPromise)houseTypologyPromise=fetch(new URL('assets/arq-tipologias/v1/index.json?v=20261210-tipologias2',document.baseURI)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(rows=>{if(!Array.isArray(rows))throw Error('Invalid typology catalogue');return rows}).catch(e=>{houseTypologyPromise=null;throw e});
   return houseTypologyPromise;
  }
+ let ambientesPromise=null;
+ function ambientesHouses(){if(!ambientesPromise)ambientesPromise=fetch(new URL('assets/ambientes/v1/index.json?v=20261226-2p',document.baseURI)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>Array.isArray(d?.items)?d.items:[]).catch(e=>{ambientesPromise=null;throw e});return ambientesPromise}
  function localGallery(){
   if(!localGalleryPromise)localGalleryPromise=fetch(new URL('assets/arq-catalogue/v1/index.json?v=20261129-house-pilot905',document.baseURI)).then(r=>{if(!r.ok)throw Error('Catálogo no disponible');return r.json()}).then(rows=>rows.filter(row=>!['plan-901','plan-902','plan-904','plan-066'].includes(row.id))).catch(e=>{localGalleryPromise=null;throw e});
   return localGalleryPromise;
@@ -988,11 +990,15 @@
  }
  async function localHousePreviews(raw){
   const typ=arqTypology(raw);
-  if(!typ&&!generalPlanQuery(raw)&&!/\b(?:casa|casas|vivienda|viviendas|house|houses|home|homes)\b/i.test(raw))return [];
-  const a=parseArea(raw),[rows,ix]=await Promise.all([localGallery().catch(()=>[]),houseTypologyIndex().catch(()=>[])]),base=new URL('assets/arq-catalogue/v1/',document.baseURI);
+  if(!typ&&!generalPlanQuery(raw)&&!/\b(?:casa|casas|vivienda|viviendas|house|houses|home|homes|duplex|d[uú]plex|dos plantas|two[- ]stor(?:e?y|ies))\b/i.test(raw))return [];
+  const a=parseArea(raw),[rows,ix,amb]=await Promise.all([localGallery().catch(()=>[]),houseTypologyIndex().catch(()=>[]),ambientesHouses().catch(()=>[])]),base=new URL('assets/arq-catalogue/v1/',document.baseURI);
   const tb=new URL('assets/arq-tipologias/v1/',document.baseURI);let tip=[];
   try{if(Array.isArray(ix))tip=ix.filter(x=>/^T-[A-Z0-9-]{1,8}-\d{3}[a-z]$/.test(x.code)&&localHouseTypologyMatch(x,typ)&&(!a||Math.abs(x.area-a)<=Math.max(5,a*.08))).map(x=>({title:x.name+' · '+x.schemeName,area:x.area,houseScheme:x.schemeName,houseVariantKey:x.code.slice(0,-1),thumb:new URL(x.code+'.webp',tb).href,url:new URL(x.code+'.jpg',tb).href,source:new URL(x.code+'.jpg',tb).href,license:T('CAD2D3D typology · editable CAD','Tipología CAD2D3D · CAD editable'),local:true,planId:x.code,tipo:x.code,dxfGz:new URL(x.code+'.dxf.gz',tb).href,dwg:new URL(x.code+'.dwg',tb).href,dims:x.dims}));}catch(e){}
-  return tip.concat(rows.filter(x=>x.category==='house'&&localHouseTypologyMatch(x,typ)&&(!a||Math.abs(x.area-a)<=Math.max(5,a*.15))).map(x=>({title:x.name,area:x.area,houseScheme:x.typology||'legacy-native',thumb:new URL(x.id+'.svg',base).href,url:new URL(x.id+'.svg',base).href,source:new URL(x.id+'.svg',base).href,license:T('Own preliminary plan','Planta propia preliminar'),local:true,planId:x.id})));
+  /* Las casas del stock de ambientes (la de dos plantas, departamentos), con su DXF editable; las de dos plantas primero. */
+  const ab=new URL('assets/ambientes/v1/',document.baseURI),two=/dos plantas|two-storey|duplex/i,want2=two.test(raw)||/\bdos plantas\b|\bplanta alta\b|two[- ]stor/i.test(ucNorm(raw));
+  const own=amb.filter(x=>x.cat==='house'&&/^amb-[a-z0-9-]+$/.test(x.id)&&(!typ||localHouseTypologyMatch({name:x.es+' '+x.en},typ))&&(!want2||two.test(x.es+' '+x.en))&&(!a||Math.abs(x.w*x.d-a)<=Math.max(5,a*.15))).sort((p,q)=>two.test(q.es)-two.test(p.es)).map(x=>({title:T(x.en,x.es),category:'house',area:Math.round(x.w*x.d),houseScheme:'ambientes',floorPlan:true,drawingType:'floor-plan',thumb:new URL(x.id+'.svg',ab).href,url:new URL(x.id+'.svg',ab).href,source:new URL(x.id+'.dxf',ab).href,cadUrl:new URL(x.id+'.dxf',ab).href,license:T(two.test(x.es)?'Ground and upper floor on one sheet · editable DXF':'CAD2D3D plan · editable DXF',two.test(x.es)?'Planta baja y planta alta en una lámina · DXF editable':'Planta CAD2D3D · DXF editable'),roomCad:true,local:true}));
+  if(want2)return own;
+  return own.concat(tip).concat(rows.filter(x=>x.category==='house'&&localHouseTypologyMatch(x,typ)&&(!a||Math.abs(x.area-a)<=Math.max(5,a*.15))).map(x=>({title:x.name,area:x.area,houseScheme:x.typology||'legacy-native',thumb:new URL(x.id+'.svg',base).href,url:new URL(x.id+'.svg',base).href,source:new URL(x.id+'.svg',base).href,license:T('Own preliminary plan','Planta propia preliminar'),local:true,planId:x.id})));
  }
  // Interleave distinct architectural schemes before repeating a family.
  function diversifyHousePlans(items){
