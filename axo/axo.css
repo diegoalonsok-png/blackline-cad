@@ -113,3 +113,10 @@ header h1,header .brand{white-space:nowrap}
 #abierta #abierta-looks span{height:26px;width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere}
 
 .vpCard select{max-width:100%;min-width:0;text-overflow:ellipsis}#sheets .vpCard button{white-space:normal;overflow-wrap:anywhere}
+
+/* Rueda de mover y girar al lado del cubo, la misma del CAD 3D (26 dic 2026). */
+#views{width:auto;grid-template-columns:122px 74px;column-gap:10px}#views>*{grid-column:1}#views>#orbit{grid-column:2;grid-row:1;align-self:center}
+#orbit{width:74px;height:74px;padding:0;display:grid;place-items:center;border:1px solid #628094;border-radius:50%;background:radial-gradient(circle at 32% 22%,#3a5265 0%,#192c3b 57%,#0c1823 100%);box-shadow:inset 0 1px 0 #d5edf24c,inset 0 -7px 12px #020b16c2,0 4px 15px #0006;cursor:grab;touch-action:none;user-select:none;overflow:hidden}
+#orbit svg{display:block;width:70px;height:70px;pointer-events:none}#orbit:hover{border-color:#b0daee}#orbit[data-dragging=true]{cursor:grabbing}#orbit[data-drag-mode=pan] .orbitCore{fill:#64889d}#orbit:focus-visible{outline:2px solid #1f6fd6;outline-offset:2px}
+@media(max-height:680px) and (min-width:901px){.bars #views{grid-template-columns:122px 56px}.bars #orbit{width:56px;height:56px}.bars #orbit svg{width:52px;height:52px}}
+@media(max-width:900px){#views{grid-template-columns:64px minmax(0,1fr) 52px}#views>*{grid-column:2}#views>#cube{grid-column:1}#views>#orbit{grid-column:3;grid-row:1/span 2;width:52px;height:52px}#orbit svg{width:48px;height:48px}}

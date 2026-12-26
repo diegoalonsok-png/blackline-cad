@@ -25,7 +25,9 @@ export async function solve(q,fresh=false){const B=await engine(),r=B.route(q);
 export const more=async q=>(await engine()).models(q,true);
 export const saved=async q=>(await engine()).saved(q);
 export async function drawing(c){const B=await engine();if(Number.isInteger(c.i))return new File([await B.dxf(c.i)],'plano.dxf');if(c.planId)return new File([await B.savedDXF(c.planId)],'plano.dxf');
- const u=new URL(c.cadUrl);if(u.origin!==location.origin)throw Error('origin');const r=await fetch(u);if(!r.ok)throw Error('net');return new File([await r.blob()],u.pathname.split('/').pop())}
+ const u=new URL(c.cadUrl);if(u.origin!==location.origin)throw Error('origin');const r=await fetch(u);if(!r.ok)throw Error('net');const name=u.pathname.split('/').pop();
+ /* Las tipologías de Plans viajan comprimidas (.dxf.gz): se abren como DXF. */
+ if(/\.gz$/i.test(name))return new File([await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).blob()],name.replace(/\.gz$/i,''));return new File([await r.blob()],name)}
 /** El dispenser: tarjetas con la planta dibujada; un clic la inserta. */
 export function dispenser(host,{t,q,res,pick,again,library,close}){
  const box=document.createElement('section');box.id='plans';box.setAttribute('role','dialog');box.setAttribute('aria-label',t('Choose a plan','Elegí una planta'));
