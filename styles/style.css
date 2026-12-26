@@ -32,3 +32,4 @@ button,input,select{font:inherit;color:inherit;background:var(--paper);border:1p
 .axo3 input[type=checkbox]{min-height:0;width:18px;height:18px}
 .axo3 select{width:100%;font-size:16px}
 #styles.looks i:before{inset:9px 12px;border-width:6px}
+#swatch[hidden],.side [hidden],.f[hidden],details[hidden],fieldset[hidden]{display:none!important}

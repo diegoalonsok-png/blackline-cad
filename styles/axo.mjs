@@ -8,7 +8,7 @@ export const VIEWS=[['plan','Colour plan','Planta en color'],['open','Open house
 export const ORDER=['stone','grain','blueline','pastel','whitecut','sketch','techgrey','bluepeach','oldpaper','kraft','concrete','maquette','amber','terracotta','sage','teal','plum','oldrose','graphite','plugin','cobalt','signal','leaf','ink'].filter(k=>LOOKS[k]);
 for(const k of Object.keys(LOOKS))if(!ORDER.includes(k))ORDER.push(k);
 let frame=null,ready=null,src=null,seq=0;const waits=new Map();
-addEventListener('message',e=>{if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;const q=e.data;if(q?.type==='styles-axo-ready'){waits.get('ready')?.(q);return}if(q?.type!=='styles-axo')return;const w=waits.get(q.id);if(!w)return;waits.delete(q.id);q.error?w.no(Error(q.error)):w.ok(q)});
+globalThis.addEventListener?.('message',e=>{if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;const q=e.data;if(q?.type==='styles-axo-ready'){waits.get('ready')?.(q);return}if(q?.type!=='styles-axo')return;const w=waits.get(q.id);if(!w)return;waits.delete(q.id);q.error?w.no(Error(q.error)):w.ok(q)});
 /** Levanta la planta en Axo. Devuelve {walls, flat, rooms, box}. La misma planta no se vuelve a levantar. */
 export function raise(text,es){if(text===src&&ready)return ready;src=text;frame?.remove();frame=null;waits.delete('ready');
  ready=(async()=>{const id=Math.random().toString(36).slice(2,12),c=await caches.open('blackline-paso');await c.put('/axo/paso/'+id,new Response(text));
