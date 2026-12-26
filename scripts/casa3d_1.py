@@ -148,6 +148,26 @@ def dining(o):
     bowl(o,0,0,.75,.13,'blue')
     for a,b,m in((-.04,.02,'red'),(.045,.03,'amber'),(.0,-.045,'green'),(.01,.03,'red')):o.ball(m,(a,b,.815+(.02 if a==.01 else 0)),.036,14,8,1,1,.92);o.tube('walnut',[(a,b,.845+(.02 if a==.01 else 0)),(a+.004,b,.862+(.02 if a==.01 else 0))],.002,5)
     bottle(o,.0,.24,.75);bread(o,-.02,-.27,.75)
+def table(o,n=6,bare=False):
+    """Mesa con n lugares, sillas incluidas."""
+    m=n//2;W=m*.62+.36;D=.95;o.box('oak',-W/2,W/2,-D/2,D/2,.715,.75,.012,2)
+    for s in(-1,1):
+        for y in(-1,1):o.tube('oak',[(s*(W/2-.16),y*(D/2-.12),.72),(s*(W/2-.08),y*(D/2-.06),0)],[.036,.02],10)
+    if bare:return
+    for i in range(m):
+        x=(i-(m-1)/2)*.62
+        for s in(-1,1):plate(o,x,s*.30,.75,.125);wineglass(o,x+.16,s*.13,.75,False) if i%2==0 else None;chair(o,x,s*.68,0 if s<0 else 180)
+    bowl(o,0,0,.75,.13,'blue')
+    for a,b,q in((-.04,.02,'red'),(.045,.03,'amber'),(.0,-.045,'green')):o.ball(q,(a,b,.815),.036,12,7,1,1,.92)
+def kitchensmall(o):
+    """Cocina de 1,80: pileta, anafe y alacena."""
+    W=1.8;D=.62;y=-D/2+.02;counter(o,W);front(o,-.9,-.5,y,.10,.87,h='v',s=1);front(o,-.5,-.1,y,.10,.87,h='v',s=-1);o.box('steel',-.82,-.18,-.20,.20,.897,.906,.004);o.box('black',-.79,-.21,-.17,.17,.9035,.907,.03,3);o.box('steel',-.775,-.225,-.155,.155,.9045,.9078,.03,3);o.tap(-.5,.24,.90,.34,.20)
+    o.box('steel',.1,.7,y-.022,y,.12,.86,.006);o.box('screen',.15,.65,y-.028,y-.02,.22,.60,.01);o.handle(.15,.65,y-.022,.67,'chrome',.010);front(o,-.1,.1,y,.10,.87,h='v',s=1);front(o,.7,.9,y,.10,.87,h='v',s=-1);burners(o,.40,0,.90);pot(o,.55,.12,.934,.09,.11)
+    for a in(-.9,-.45,.0,.45):front(o,a,a+.45,D/2-.34,1.48,2.16,'oak','v',1 if a in(-.9,.0) else -1)
+    o.box('oak',-.9,.9,D/2-.34,D/2,1.48,2.16,.004)
+def kitchenbay(o):
+    """Módulo de 0,60 para alargar una cocina."""
+    D=.62;y=-D/2+.02;o.box('black',-.3,.3,-D/2+.07,D/2,0,.10,.003);o.box('white',-.3,.3,-D/2+.02,D/2,.10,.87,.002);o.box('stone',-.301,.301,-D/2-.015,D/2+.005,.87,.90,.002);front(o,-.3,.3,y,.10,.60,h='h');front(o,-.3,.3,y,.60,.87,h='h');o.box('oak',-.3,.3,D/2-.34,D/2,1.48,2.20,.002);front(o,-.3,.3,D/2-.34,1.48,2.20,'oak','v')
 def bread(o,x,y,z):
     o.box('walnut',x-.17,x+.17,y-.07,y+.07,z,z+.016,.006)
     o.soft('amber',x-.15,x+.13,y-.038,y+.038,z+.014,z+.075,.8,18,7)
@@ -242,4 +262,4 @@ def dishes(o):
     for i,k in enumerate(('fork','knife','spoon')):cutlery(o,-.42+i*.03,0,0,k)
 SET=[('cama-doble','Double bed with quilt','Cama doble con acolchado','bed',lambda o:bed(o)),('cama-simple','Single bed','Cama de una plaza','bed',lambda o:bed(o,.9,1.9,False,'white','red')),('cama-cucheta','Bunk bed','Cama cucheta','bed',bunk),('cuna','Cot','Cuna','bed',crib),('mesa-luz','Bedside table with lamp','Mesa de luz con velador','bed',nightstand),('comoda','Chest of drawers','Cómoda','bed',drawers),('placard','Wardrobe with clothes','Placard con ropa','bed',wardrobe),
 ('inodoro','Toilet','Inodoro','bath',toilet),('bide','Bidet','Bidé','bath',bidet),('vanitory','Vanity with mirror','Vanitory con espejo','bath',vanity),('banera','Freestanding bathtub','Bañera exenta','bath',tub),('ducha','Shower with glass screen','Ducha con mampara','bath',shower),('lavarropas','Washing machine','Lavarropas','bath',washer),
-('cocina-lineal','Fitted kitchen','Cocina completa','kitchen',kitchenrun),('isla-cocina','Kitchen island with stools','Isla de cocina con banquetas','kitchen',island),('heladera','Double-door fridge','Heladera de dos puertas','kitchen',fridge),('mesa-puesta','Table laid for four','Mesa puesta para cuatro','kitchen',dining),('vajilla','Dinner service','Juego de vajilla','kitchen',dishes)]
+('cocina-lineal','Fitted kitchen','Cocina completa','kitchen',kitchenrun),('isla-cocina','Kitchen island with stools','Isla de cocina con banquetas','kitchen',island),('heladera','Double-door fridge','Heladera de dos puertas','kitchen',fridge),('mesa-puesta','Table laid for four','Mesa puesta para cuatro','kitchen',dining),('mesa-seis','Table for six','Mesa para seis','kitchen',lambda o:table(o,6)),('mesa-ocho','Table for eight','Mesa para ocho','kitchen',lambda o:table(o,8)),('mesa','Wooden table','Mesa de madera','kitchen',lambda o:table(o,4,True)),('silla','Dining chair','Silla de comedor','kitchen',lambda o:chair(o)),('cocina-compacta','Compact kitchen','Cocina compacta','kitchen',kitchensmall),('cocina-modulo','Kitchen unit, 60 cm','Módulo de cocina de 60','kitchen',kitchenbay),('vajilla','Dinner service','Juego de vajilla','kitchen',dishes)]
