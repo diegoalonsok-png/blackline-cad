@@ -1,11 +1,11 @@
 /* Blackline · el capataz trabaja sobre el plano (25 dic 2026). Las reglas están en foreman.mjs; acá se lee una planta 2D como la mira él,
    se corrige hasta que no queda nada por arreglar y cada cambio se lleva al dibujo original, sin rehacerlo. Lo usan el CAD, Axo, Styles y Mind. */
-import {planOf,raiseOf} from './plan.mjs';import {best} from './check.mjs';import {complete,keyOf} from './muebles.mjs';import {roomsIn,barsOf,roomDims} from './rooms.mjs';import {review,ways} from './foreman.mjs';
+import {planOf,raiseOf} from './plan.mjs';import {best} from './check.mjs';import {complete,keyOf} from './muebles.mjs';import {roomsIn,barsOf,roomDims} from './rooms.mjs';import {review,ways} from './foreman.mjs';import {fix} from './verifica.mjs';
 const R=Math.PI/180,norm=r=>((r%360)+360)%360;
 const THING={wc:['Toilet','El inodoro'],bidet:['Bidet','El bidé'],basin:['Washbasin','El lavamanos'],shower:['Shower','La ducha'],tub:['Bathtub','La bañera'],bed:['Bed','La cama'],sofa:['Sofa','El sofá'],armchair:['Armchair','El sillón'],dining:['Dining table','La mesa de comedor'],coffee:['Coffee table','La mesa baja'],table:['Table','La mesa'],desk:['Desk','El escritorio'],chair:['Chair','La silla'],wardrobe:['Wardrobe','El placard'],shelf:['Bookcase','La biblioteca'],tv:['TV','El televisor'],kitchen:['Kitchen counter','La mesada'],fridge:['Fridge','La heladera'],washer:['Washing machine','El lavarropas'],car:['Car','El auto'],tree:['Tree plant','El árbol'],plant:['Plant','La planta'],person:['Person','La persona']};
 const face=w=>[[Math.cos(w.r*R),Math.sin(w.r*R)],[-Math.sin(w.r*R),Math.cos(w.r*R)]];
 /** La planta 2D ya leída por el parser → un nivel para el capataz, con los muebles en su medida dibujada. null si no hay muros que cierren una casa. */
-export function level2D(d){const p=planOf(d),Q=complete(p,best(p,raiseOf));if(Q.walls.length<3)return null;
+export function level2D(d){const p=planOf(d),Q=fix(p,complete(p,best(p,raiseOf))).R;if(Q.walls.length<3)return null;
  const walls=Q.walls.map(w=>({...w,op:[]}));for(const o of Q.openings){let b=null;for(const w of walls){const [u,n]=face(w);if(Math.abs(Math.sin((w.r-o.r)*R))>.06)continue;const dx=o.x-w.x,dy=o.y-w.y,s=dx*u[0]+dy*u[1],v=Math.abs(dx*n[0]+dy*n[1]);if(v<w.t/2+.12&&Math.abs(s)<w.w/2+.05&&(!b||v<b.v))b={w,s,v,back:Math.cos((w.r-o.r)*R)<0}}if(!b)continue;const f=(v,a,c)=>v&&b.back?v===a?c:a:v;
   b.w.op.push({kind:o.o,offset:b.s,w:o.w,h:o.o==='door'?2.1:1.2,sill:o.o==='door'?0:.9,op:o.o==='door'?o.w>1.35?'double':'hinged':'fixed',hinge:f(o.hinge,'left','right'),swing:f(o.swing,'in','out'),auto:!o.hinge})}
  for(const g of Q.glass||[])walls.push({...g,t:Math.max(.08,g.t||0),glass:1,op:[{kind:'opening',offset:0,w:Math.max(.7,g.w-.1),h:2.7,sill:0}]});
