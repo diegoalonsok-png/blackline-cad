@@ -8,19 +8,21 @@ const NOT=/muro|wall|pared|puert|door|ventan|window|glaz|vidri|cota|dim|text|eje
 
 /** ¿Esta línea es la hoja o el arco de una puerta que ya se levantó? */
 const leafOf=(openings,arcs)=>{const doors=openings.filter(o=>o.o==='door');return s=>{for(const [cx,cy,r] of arcs){if(r<.35||r>1.4||!doors.some(o=>Math.hypot(o.x-cx,o.y-cy)<o.w/2+.35))continue;const e=[[s[0],s[1]],[s[2],s[3]]].map(p=>Math.hypot(p[0]-cx,p[1]-cy));if(e.every(v=>Math.abs(v-r)<.05)||Math.min(...e)<.09&&Math.abs(Math.max(...e)-r)<.09||Math.hypot(s[2]-s[0],s[3]-s[1])<.12&&e.some(v=>v<.1))return true}return false}};
+const len=s=>Math.hypot(s[2]-s[0],s[3]-s[1]);
+/** Un grupo de líneas medido en su propia dirección. */
+const measure=l=>{const A=new Map();for(const s of l){const a=((Math.round(Math.atan2(s[3]-s[1],s[2]-s[0])/D)%90)+90)%90;A.set(a,(A.get(a)||0)+len(s))}const r=[...A].sort((a,b)=>b[1]-a[1])[0][0],u=[Math.cos(r*D),Math.sin(r*D)];let x0=1/0,x1=-1/0,y0=1/0,y1=-1/0;for(const s of l)for(const [x,y] of [[s[0],s[1]],[s[2],s[3]]]){const p=x*u[0]+y*u[1],q=-x*u[1]+y*u[0];x0=Math.min(x0,p);x1=Math.max(x1,p);y0=Math.min(y0,q);y1=Math.max(y1,q)}const w=x1-x0,d=y1-y0,mx=(x0+x1)/2,my=(y0+y1)/2,per=l.reduce((n,s)=>n+len(s),0),short=l.filter(s=>len(s)<Math.max(w,d)*.36).length;
+  return {l,r,w,d,L:Math.max(w,d),S:Math.min(w,d),x:mx*u[0]-my*u[1],y:mx*u[1]+my*u[0],n:l.length,round:l.length>=10&&short>=l.length*.85&&Math.min(w,d)>Math.max(w,d)*.72&&per<Math.PI*Math.max(w,d)*2.3,has:[]}};
 /* ---------- Muebles dibujados con líneas sueltas ---------- */
 /** segs: [x0,y0,x1,y1,capa,bloque]. used: bloques ya reconocidos. rooms.at(x,y) da el ambiente. */
 export function looseThings(segs,{walls,openings=[],rooms,used=new Set(),arcs=[]}){
- const len=s=>Math.hypot(s[2]-s[0],s[3]-s[1]),mid=s=>[(s[0]+s[2])/2,(s[1]+s[3])/2];
+ const mid=s=>[(s[0]+s[2])/2,(s[1]+s[3])/2];
  // Afuera quedan los muros, las hojas y arcos de las puertas, las ventanas y las líneas largas.
  const leaf=leafOf(openings,arcs);
  const S=segs.filter(s=>!used.has(s[5])&&!NOT.test(s[4]||'')&&len(s)<7&&!(inWall(walls,s[0],s[1])&&inWall(walls,s[2],s[3])&&inWall(walls,...mid(s)))&&rooms.at(...mid(s))&&!leaf(s)).slice(0,9000);if(S.length<4)return [];
  const up=S.map((_,i)=>i),find=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i},c=.5,e=.012,grid=new Map(),near=(x,y,s)=>{const a=s[2]-s[0],b=s[3]-s[1],t=Math.max(0,Math.min(1,((x-s[0])*a+(y-s[1])*b)/(a*a+b*b||1)));return Math.hypot(x-s[0]-a*t,y-s[1]-b*t)<e},hit=(a,b)=>near(a[0],a[1],b)||near(a[2],a[3],b)||near(b[0],b[1],a)||near(b[2],b[3],a);
  S.forEach((s,i)=>{for(let x=Math.floor((Math.min(s[0],s[2])-e)/c);x<=Math.floor((Math.max(s[0],s[2])+e)/c);x++)for(let y=Math.floor((Math.min(s[1],s[3])-e)/c);y<=Math.floor((Math.max(s[1],s[3])+e)/c);y++){const k=x+'/'+y;if(!grid.has(k))grid.set(k,[]);const G=grid.get(k);for(const j of G)if(find(i)!==find(j)&&hit(s,S[j]))up[find(i)]=find(j);G.push(i)}});
  const G=new Map();S.forEach((s,i)=>{const k=find(i);if(!G.has(k))G.set(k,[]);G.get(k).push(s)});
- // Cada grupo se mide en su propia dirección.
- const size=l=>{const A=new Map();for(const s of l){const a=((Math.round(Math.atan2(s[3]-s[1],s[2]-s[0])/D)%90)+90)%90;A.set(a,(A.get(a)||0)+len(s))}const r=[...A].sort((a,b)=>b[1]-a[1])[0][0],u=[Math.cos(r*D),Math.sin(r*D)];let x0=1/0,x1=-1/0,y0=1/0,y1=-1/0;for(const s of l)for(const [x,y] of [[s[0],s[1]],[s[2],s[3]]]){const p=x*u[0]+y*u[1],q=-x*u[1]+y*u[0];x0=Math.min(x0,p);x1=Math.max(x1,p);y0=Math.min(y0,q);y1=Math.max(y1,q)}const w=x1-x0,d=y1-y0,mx=(x0+x1)/2,my=(y0+y1)/2,per=l.reduce((n,s)=>n+len(s),0),short=l.filter(s=>len(s)<Math.max(w,d)*.36).length;
-  return {l,r,w,d,L:Math.max(w,d),S:Math.min(w,d),x:mx*u[0]-my*u[1],y:mx*u[1]+my*u[0],n:l.length,round:l.length>=10&&short>=l.length*.85&&Math.min(w,d)>Math.max(w,d)*.72&&per<Math.PI*Math.max(w,d)*2.3,has:[]}};
+ const size=measure;
  const box=q=>{const a=q.r*D,x=(Math.abs(Math.cos(a))*q.w+Math.abs(Math.sin(a))*q.d)/2,y=(Math.abs(Math.sin(a))*q.w+Math.abs(Math.cos(a))*q.d)/2;return [q.x-x,q.y-y,q.x+x,q.y+y]};
  const all=[...G.values()].map(size).filter(q=>q.L>.02).sort((a,b)=>b.L*b.S-a.L*a.S),top=[];
  for(const q of all){const b=box(q),h=top.filter(o=>{const B=box(o);return (o.S<=1.15||o.L<=2.5&&o.S<=2.35)&&b[0]>=B[0]-.03&&b[1]>=B[1]-.03&&b[2]<=B[2]+.03&&b[3]<=B[3]+.03}).at(-1);if(h){h.has.push(q);h.l=[...h.l,...q.l]}else top.push(q)}
@@ -56,7 +58,9 @@ const KEY=s=>s.slice(0,4).map(v=>v.toFixed(3)).join();
 export function complete(p,R){if(!R?.walls?.length||R.levels||R.pieces||!p.segs)return R;const old=R.things||[],W=R.walls.map(w=>({...w,op:[]}));for(const o of R.openings||[]){let b=null;for(const w of W){const a=w.r*D,dx=o.x-w.x,dy=o.y-w.y,u=dx*Math.cos(a)+dy*Math.sin(a),v=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));if(v<w.t/2+.1&&Math.abs(u)<w.w/2+.1&&(!b||v<b.v))b={w,u,v}}if(b)b.w.op.push({at:b.u,w:o.w,h:2.1,door:o.o==='door',void:o.o==='opening'})}
  /* Un paso entre dos puertas enfrentadas no es otra puerta: los arcos son de ellas. */const openings=(R.openings||[]).map(o=>o.o==='door'&&o.w>1.4&&R.openings.filter(q=>q!==o&&q.o==='door'&&q.w<1.15&&Math.abs(Math.cos((q.r-o.r)*D))<.2&&Math.hypot(q.x-o.x,q.y-o.y)<o.w/2+.75).length>1?{o:'opening',w:o.w,x:o.x,y:o.y,r:o.r}:o);R={...R,openings};
  const rooms=roomsIn(W,old.map(t=>({x:t.x,y:t.y,n:t.o})),R.glass||[],[]);if(!rooms.length)return R;const used=new Set(old.flatMap(t=>t.ids||[]).filter(i=>i>=0)),found=looseThings(p.segs,{walls:R.walls,openings:R.openings||[],rooms,used,arcs:p.arcs||[]}).filter(t=>!old.some(o=>Math.hypot(o.x-t.x,o.y-t.y)<.35)&&t.k!=='washer'),leaf=leafOf(openings,p.arcs||[]),swing=p.segs.filter(leaf).map(KEY);if(!found.length)return swing.length?{...R,eaten:new Set(swing)}:R;
- return {...R,things:[...old,...placeThings(found.map(({segs,...t})=>({...t,ids:[]})),R.walls,()=>true)],eaten:new Set([...swing,...found.flatMap(t=>t.segs.map(KEY))])}}
+ const placed=placeThings(found.map(({segs,...t},i)=>({...t,ids:[-10-i]})),R.walls,()=>true).map(t=>{const f=found[-10-t.ids[0]];return {...t,ids:[],...(f?{draw:{...measure(f.segs),segs:new Set(f.segs.map(KEY))}}:{})}});
+ return {...R,things:[...old,...placed],eaten:new Set([...swing,...found.flatMap(t=>t.segs.map(KEY))])}}
+export const keyOf=KEY;
 export const eatenBy=(R,s)=>!!R.eaten?.has(KEY(s));
 
 /* ---------- Amueblar lo que está vacío ---------- */

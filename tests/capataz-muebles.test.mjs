@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createRequire} from 'node:module';
+globalThis.window=globalThis;createRequire(import.meta.url)('../cad-dxf-parser.js');const O=await import('../axo/obra.mjs?v=2');
+const L=O.level2D(CAD2DDxfParser.parse(readFileSync(new URL('../examples/plantas/muebles-sueltos.dxf',import.meta.url),'utf8'),{explodeInserts:true,tagBlocks:true}));
+test('the foreman sees the loose furniture and names its blocks and layers',()=>{const l=L.items.filter(q=>q.loose);assert.ok(l.length>=14);const bed=l.find(q=>q.k==='bed'&&q.w>1.5);assert.match(O.blockName(bed,true),/^Cama 1\d\d x 1\d\d$/);assert.equal(O.LAYERS[O.roleOfItem(bed)][0],'MUEBLES');assert.equal(O.LAYERS[O.roleOfItem({k:'wc'})][0],'SANITARIOS')});
+test('each loose piece takes only the lines that lie inside it, once',()=>{const bed=L.items.find(q=>q.k==='bed'),mk=(id,x,y,t='line')=>({id,type:t,layer:'X',pts:[[bed.x+x,bed.y+y],[bed.x+x+.1,bed.y+y]]}),P=O.loosePieces(L,[mk(1,0,0),mk(2,.2,.2),mk(3,0,0,'text'),mk(4,9,9)]);assert.deepEqual(P.map(p=>p.ids),[[1,2]])});
