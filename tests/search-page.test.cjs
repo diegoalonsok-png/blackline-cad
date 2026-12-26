@@ -1,7 +1,7 @@
 // Exercise the actual submit and privacy handlers with a small offline DOM.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=file=>fs.readFileSync('search/'+file,'utf8');
-function page(fetch){
+function page(fetch, suffix="?lang=es"){
  const html=read('index.html'),nodes={};
  function element(tag){
    return {tagName:tag.toUpperCase(),value:"",checked:false,hidden:false,dataset:{},children:[],attrs:{},listeners:{},
@@ -20,7 +20,9 @@ function page(fetch){
  const document={getElementById:id=>nodes[id],createElement:element,createDocumentFragment:()=>element('div'),
    createElementNS:(_,tag)=>element(tag),documentElement:element("html"),body:element("body"),
    querySelectorAll:s=>s==="[data-scope]"?tabs:[],addEventListener(){}};
- const ctx=vm.createContext({document,location:{origin:"https://blackline-cad.org",search:"?lang=es"},navigator:{language:"es-AR"},
+ const location=new URL("https://blackline-cad.org/search/"+suffix);
+ const history={state:null,replaceState(state,_,url){this.state=state;location.href=new URL(url,location).href}};
+ const ctx=vm.createContext({document,location,history,navigator:{language:"es-AR"},
    fetch,Event,URL,AbortSignal,innerWidth:1200,URLSearchParams,AbortController,setTimeout,clearTimeout,performance,addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){}})});
  vm.runInContext("this.window=this;",ctx);
  for(const [,file] of html.matchAll(/<script defer src="\.\/([\w.-]+)\?/g))vm.runInContext(read(file),ctx,{filename:file});
@@ -29,6 +31,47 @@ function page(fetch){
  const first=()=>{const c=nodes.catalogue.children.find(n=>n.className==="cad-grid")?.children[0];return c?.className==="cad-item"?c.children[0]:c};
  return {nodes,tab,search,first,ctx};
 }
+test("language button switches the interface and guide without submitting the query or changing the filter",()=>{
+ const {nodes,ctx,tab}=page(()=>assert.fail("unexpected request"),"?lang=en&source=cad#help");
+ const language=()=>ctx.document.documentElement.lang;
+ assert.equal(language(),"en");
+ tab("blocks").click();
+ nodes.q.value="puerta privada";
+ nodes.lang.click();
+ assert.equal(language(),"es");
+ assert.equal(nodes.langTarget.textContent,"English");
+ assert.equal(nodes.searchGuide.getAttribute("href"),"/search/guia");
+ assert.equal(nodes.q.value,"puerta privada");
+ assert.equal(tab("blocks").attrs["aria-pressed"],"true");
+ assert.equal(ctx.location.href,"https://blackline-cad.org/search/?lang=es&source=cad#help");
+ const reopened=page(()=>assert.fail("unexpected request"),ctx.location.search);
+ assert.equal(reopened.ctx.document.documentElement.lang,"es");
+ nodes.lang.click();
+ assert.equal(language(),"en");
+ assert.equal(nodes.langTarget.textContent,"Español");
+ assert.equal(nodes.searchGuide.getAttribute("href"),"/search/guide");
+ assert.equal(ctx.location.href,"https://blackline-cad.org/search/?source=cad#help");
+});
+test("the language still switches when the browser disallows changing the address",()=>{
+ const {nodes,ctx}=page(()=>assert.fail("unexpected request"),"");
+ ctx.history.replaceState=()=>{throw new Error("unavailable")};
+ nodes.lang.click();
+ assert.equal(ctx.document.documentElement.lang,"es");
+ assert.equal(nodes.searchGuide.getAttribute("href"),"/search/guia");
+});
+test("choosing Spanish changes only the current link and resetting it returns to the English default",()=>{
+ const offline=()=>assert.fail("unexpected request");
+ const {nodes,ctx}=page(offline,"");
+ assert.equal(ctx.document.documentElement.lang,"en");
+ nodes.lang.click();
+ assert.equal(ctx.location.search,"?lang=es");
+ assert.equal(page(offline,"").ctx.document.documentElement.lang,"en");
+ nodes.erase.click();
+ nodes.wipeLang.checked=true;
+ nodes.wipeGo.click();
+ assert.equal(ctx.location.search,"");
+ assert.equal(ctx.document.documentElement.lang,"en");
+});
 test("private search uses no requests or remote previews and clears state",async()=>{
  let calls=0;
  const {nodes,search,first,tab}=page(()=>{calls++;throw Error("offline")});
