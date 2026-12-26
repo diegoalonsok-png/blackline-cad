@@ -116,7 +116,7 @@ class Bath:
     def bidet(s, wc):
         p = s.at(wc)
         for c in s.of('bidet'):
-            if math.dist(p, s.at(c)) < 1.6 and s.same(p, s.at(c)):
+            if math.dist(p, s.at(c)) < 2.3 and s.same(p, s.at(c)):
                 return 'ok'
         x, y = p
         rot = wc['a'][2] if len(wc['a']) > 2 else wc['k'].get('r', 0)
@@ -137,7 +137,7 @@ class Bath:
                     continue
                 if not s.same(p, (bx, by)):
                     continue
-                if not box(-.02, -.02, s.r.W + .02, s.r.D + .02).contains(body):
+                if not box(*s.W.bounds).contains(body):
                     continue
                 s.add('bidet', bx, by, rot)
                 return 'added'
@@ -160,7 +160,7 @@ class Bath:
                         continue
                     if local(x, y, rot, -.19, 0, .19, .70).intersects(body) or not s.same((x, y), (bx, by)):
                         continue
-                    if not box(-.02, -.02, s.r.W + .02, s.r.D + .02).contains(body):
+                    if not box(*s.W.bounds).contains(body):
                         continue
                     best = (dd, bx, by, r2)
         if best:
