@@ -19,35 +19,44 @@ export function looseThings(segs,{walls,openings=[],rooms,used=new Set(),arcs=[]
  // Afuera quedan los muros, las hojas y arcos de las puertas, las ventanas y las líneas largas.
  const leaf=leafOf(openings,arcs);
  const S=segs.filter(s=>!used.has(s[5])&&!NOT.test(s[4]||'')&&len(s)<7&&!(inWall(walls,s[0],s[1])&&inWall(walls,s[2],s[3])&&inWall(walls,...mid(s)))&&rooms.at(...mid(s))&&!leaf(s)).slice(0,9000);if(S.length<4)return [];
- const up=S.map((_,i)=>i),find=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i},c=.5,e=.012,grid=new Map(),near=(x,y,s)=>{const a=s[2]-s[0],b=s[3]-s[1],t=Math.max(0,Math.min(1,((x-s[0])*a+(y-s[1])*b)/(a*a+b*b||1)));return Math.hypot(x-s[0]-a*t,y-s[1]-b*t)<e},hit=(a,b)=>near(a[0],a[1],b)||near(a[2],a[3],b)||near(b[0],b[1],a)||near(b[2],b[3],a);
- S.forEach((s,i)=>{for(let x=Math.floor((Math.min(s[0],s[2])-e)/c);x<=Math.floor((Math.max(s[0],s[2])+e)/c);x++)for(let y=Math.floor((Math.min(s[1],s[3])-e)/c);y<=Math.floor((Math.max(s[1],s[3])+e)/c);y++){const k=x+'/'+y;if(!grid.has(k))grid.set(k,[]);const G=grid.get(k);for(const j of G)if(find(i)!==find(j)&&hit(s,S[j]))up[find(i)]=find(j);G.push(i)}});
- const G=new Map();S.forEach((s,i)=>{const k=find(i);if(!G.has(k))G.set(k,[]);G.get(k).push(s)});
+ const group=S=>{const up=S.map((_,i)=>i),find=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i},c=.5,e=.012,grid=new Map(),near=(x,y,s)=>{const a=s[2]-s[0],b=s[3]-s[1],t=Math.max(0,Math.min(1,((x-s[0])*a+(y-s[1])*b)/(a*a+b*b||1)));return Math.hypot(x-s[0]-a*t,y-s[1]-b*t)<e},hit=(a,b)=>near(a[0],a[1],b)||near(a[2],a[3],b)||near(b[0],b[1],a)||near(b[2],b[3],a);
+  S.forEach((s,i)=>{for(let x=Math.floor((Math.min(s[0],s[2])-e)/c);x<=Math.floor((Math.max(s[0],s[2])+e)/c);x++)for(let y=Math.floor((Math.min(s[1],s[3])-e)/c);y<=Math.floor((Math.max(s[1],s[3])+e)/c);y++){const k=x+'/'+y;if(!grid.has(k))grid.set(k,[]);const G=grid.get(k);for(const j of G)if(find(i)!==find(j)&&hit(s,S[j]))up[find(i)]=find(j);G.push(i)}});
+  const G=new Map();S.forEach((s,i)=>{const k=find(i);if(!G.has(k))G.set(k,[]);G.get(k).push(s)});return [...G.values()]};
+ // Una alfombra une todo lo que pisa: su rectángulo, el más grande del grupo, se aparta y lo demás se agrupa de nuevo.
+ const rug=l=>{const E=l.filter(s=>len(s)>1.05),K=(x,y)=>Math.round(x/.03)+'/'+Math.round(y/.03),at=new Map(),nb=(x,y)=>{const o=[],i=Math.round(x/.03),j=Math.round(y/.03);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const s of at.get((i+a)+'/'+(j+b))||[])o.push(s);return o};for(const s of E)for(const k of [K(s[0],s[1]),K(s[2],s[3])]){if(!at.has(k))at.set(k,[]);at.get(k).push(s)}
+  let best=null;const sq=(p,q)=>Math.abs((p[2]-p[0])*(q[2]-q[0])+(p[3]-p[1])*(q[3]-q[1]))<.05*len(p)*len(q),far=(s,x,y)=>Math.hypot(s[0]-x,s[1]-y)<.05?[s[2],s[3]]:[s[0],s[1]];for(const s of E){if(best&&len(s)*4<best.v)continue;for(const q of nb(s[2],s[3]))if(q!==s&&sq(s,q)){const p=far(q,s[2],s[3]);for(const r of nb(...p))if(r!==q&&r!==s&&sq(q,r)&&Math.abs(len(r)-len(s))<.06){const o=far(r,...p);for(const z of nb(...o))if(z!==r&&z!==q&&Math.hypot(...(e=>[e[0]-s[0],e[1]-s[1]])(far(z,...o)))<.06){const v=len(s)*len(q);if(v>1.6&&(!best||v>best.v))best={v,l:[s,q,r,z]}}}}}return best};
+ const split=(l,n=0)=>{const m=measure(l);if(n>7||!(m.L>2.7&&m.S>1.25||m.S>2.3))return [l];const r=rug(l);if(!r)return [l];const cut=new Set(r.l),rest=l.filter(s=>!cut.has(s));if(rest.length<4)return [l];return group(rest).flatMap(q=>split(q,n+1))};
  const size=measure;
  const box=q=>{const a=q.r*D,x=(Math.abs(Math.cos(a))*q.w+Math.abs(Math.sin(a))*q.d)/2,y=(Math.abs(Math.sin(a))*q.w+Math.abs(Math.cos(a))*q.d)/2;return [q.x-x,q.y-y,q.x+x,q.y+y]};
- const all=[...G.values()].map(size).filter(q=>q.L>.02).sort((a,b)=>b.L*b.S-a.L*a.S),top=[];
+ const all=group(S).flatMap(l=>split(l)).map(size).filter(q=>q.L>.02).sort((a,b)=>b.L*b.S-a.L*a.S),top=[];
  for(const q of all){const b=box(q),h=top.filter(o=>{const B=box(o);return (o.S<=1.15||o.L<=2.5&&o.S<=2.35)&&b[0]>=B[0]-.03&&b[1]>=B[1]-.03&&b[2]<=B[2]+.03&&b[3]<=B[3]+.03}).at(-1);if(h){h.has.push(q);h.l=[...h.l,...q.l]}else top.push(q)}
  // Piezas chicas que tocan de costado a otra (el depósito del inodoro, el brazo del sillón) son parte de ella.
  for(const q of [...top].reverse()){if(q.L>.8||q.S>.5||q.L>.3&&q.S>.3)continue;const b=box(q),h=top.find(o=>{if(o===q||o.L*o.S<q.L*q.S)return false;const B=box(o),gx=Math.max(b[0]-B[2],B[0]-b[2]),gy=Math.max(b[1]-B[3],B[1]-b[3]);return Math.max(gx,gy)<.03&&Math.min(b[2],B[2])-Math.max(b[0],B[0])>-.03&&Math.min(b[3],B[3])-Math.max(b[1],B[1])>-.03&&o.L<.75&&o.L+q.S<.95});if(h){const m=size([...h.l,...q.l]);m.has=[...h.has,...q.has,q];top.splice(top.indexOf(h),1,m);top.splice(top.indexOf(q),1)}}
  const out=[],gone=new Set(),put=(k,q,x={})=>{gone.add(q);out.push({k,x:q.x,y:q.y,w:q.w,d:q.d,r:q.round?0:q.r,segs:q.l,sure:true,...x})},room=q=>rooms.at(q.x,q.y),gap=q=>{const a=q.r*D;let m=9;for(const [ux,uy,h] of [[Math.cos(a),Math.sin(a),q.w/2],[-Math.sin(a),Math.cos(a),q.d/2]])for(const s of [-1,1])for(let t=0;t<.7;t+=.04)if(inWall(walls,q.x+s*ux*(h+t),q.y+s*uy*(h+t),0)){m=Math.min(m,t);break}return m},rough=q=>q.has.filter(h=>h.L>.12&&h.L<.75);
  // Una mesa con sillas alrededor.
  const seats=q=>top.filter(o=>o!==q&&!gone.has(o)&&o.L>=.28&&o.L<=.68&&o.S>=.14&&!inWall(walls,o.x,o.y)&&(()=>{const a=q.r*D,dx=o.x-q.x,dy=o.y-q.y,u=Math.abs(dx*Math.cos(a)+dy*Math.sin(a))-q.w/2,v=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a))-q.d/2;return Math.max(u,v)<.45&&Math.max(u,v)>-.2})());
+ // La cama va primero: sus mesas de luz podrían pasar por sillas. Las almohadas están en una punta del largo.
+ const local=(q,h)=>{const a=q.r*D,x=h.x-q.x,y=h.y-q.y;return [Math.abs(x*Math.cos(a)+y*Math.sin(a))/(q.w/2),Math.abs(-x*Math.sin(a)+y*Math.cos(a))/(q.d/2)]},pillows=q=>q.has.filter(h=>h.L>=.3&&h.L<=1.05&&h.S>=.17&&h.S<=.65&&(p=>q.L-q.S<.3?Math.max(...p)>.5:p[q.w>=q.d?0:1]>.5)(local(q,h))).length;
+ for(const q of top){if(q.L<1.65||q.L>2.45||q.S<.72||q.S>2.2)continue;const wide=q.S>=1.15,R=room(q),p=pillows(q);if(!p&&!(q.L>=1.8&&q.L<=2.2&&(q.S>=1.3||q.S<=1.05)&&gap(q)<.16&&q.n+q.has.length>=5&&q.n+q.has.length<60)||R&&R.area<8&&!wide&&!p)continue;if(p&&seats(q).length>3)continue;
+  const near=top.filter(o=>o!==q&&!gone.has(o)&&o.L<=.72&&o.S>=.22&&(p=>p[0]*q.w/2<q.w/2+.65&&p[1]*q.d/2<q.d/2+.65)(local(q,o))&&gap(o)<.2);for(const o of near.slice(0,2)){gone.add(o);q.side=[...(q.side||[]),...o.l]}put('bed',q);if(q.side)out.at(-1).also=q.side}
  for(const q of top){if(gone.has(q)||q.S<.6||q.L>3.6||q.S>1.6)continue;const c=seats(q);if(c.length>=2&&c.length<=14){for(const s of c){gone.add(s);q.l=[...q.l,...s.l]}put('dining',q,{seats:Math.max(2,c.length),w:Math.max(q.w,.9),d:Math.max(q.d,.8)})}}
- const wetRoom=R=>R&&R.area<9.5;
- for(const q of top){if(gone.has(q))continue;const {L,S:s,n}=q,R=room(q),wet=wetRoom(R),g=gap(q),in_=rough(q);
-  const full=q.has.filter(h=>h.L<L*.95).reduce((m,h)=>m+h.L*h.S,0)/(L*s),round=q.has.some(h=>h.round);
-  if(s>=.42&&s<=.8&&L>=1.6&&L<=6&&g<.14&&in_.length>=2&&!(L<2&&wet)&&(round||s<.68&&full<.6)){put('kitchen',q);continue}
-  if(L>=1.75&&L<=2.35&&s>=.8&&s<=2.15&&n+q.has.length>=6&&!(wet&&s<1)){put('bed',q);continue}
-  if(wet&&L>=1.3&&L<=1.95&&s>=.58&&s<=1&&n+q.has.length>=5){put('tub',q);continue}
-  if(wet&&L>=.45&&L<=.82&&s>=.24&&s<=.47&&(n>=7||q.has.length&&q.has.some(h=>h.n>=4))&&!(q.has.some(h=>h.round)&&s>.4)){put('wc',q);continue}
-  if(L>=.45&&L<=.75&&s>=.45&&q.has.some(h=>h.round&&h.L>.2)){if(wet)put('washer',q);continue}
-  if(wet&&L>=.7&&L<=1.45&&s>=.68&&n+q.has.length>=5){put('shower',q);continue}
-  if(wet&&L>=.28&&L<=1.8&&s>=.22&&s<=.62&&g<.25&&q.has.length){put('basin',q);continue}
-  if(L>=1.25&&L<=3.4&&s>=.62&&s<=1.15&&n+q.has.length>=6&&!wet){put('sofa',q);continue}
-  if(L>=.55&&L<=1.1&&s>=.55&&n+q.has.length>=5&&!q.round&&!wet){put('armchair',q);continue}
+ // Un baño se reconoce por su inodoro, no por su tamaño; sin él, sólo un ambiente chico puede serlo.
+ const like=q=>q.L>=.42&&q.L<=.85&&q.S>=.26&&q.S<=.5&&q.L/q.S>1.22&&(q.n>=9||q.has.some(h=>h.n>=8)),wcs=top.filter(like),R_=new Map(),wetRoom=R=>{if(!R)return false;if(!R_.has(R))R_.set(R,R.area<30&&wcs.some(q=>room(q)===R)?true:R.area<6.2);return R_.get(R)};
+ for(const q of top){if(gone.has(q))continue;const {L,S:s,n}=q,R=room(q),wet=wetRoom(R),g=gap(q),in_=rough(q),m=n+q.has.length,eye=q.has.some(h=>h.round),full=q.has.filter(h=>h.L<L*.95).reduce((m,h)=>m+h.L*h.S,0)/(L*s),deep=q.has.some(h=>h.L>L*.55&&h.S>s*.5);
+  if(s>=.42&&s<=.8&&L>=1.5&&L<=6.5&&g<.16&&m>=6&&(eye||in_.length>=2&&s<.72&&full<.6)&&!(wet&&(R.area<12||L<2.2))){put('kitchen',q);continue}
+  if(wet&&L>=1.25&&L<=2.05&&s>=.55&&s<=1.05&&(deep||m>=8)){put('tub',q);continue}
+  if(wet&&L>=.68&&L<=1.9&&s>=.62&&s<=1.25&&m>=3&&(L>.95||s>.75)&&(m>=4||g<.2)&&!(L<1.15&&s<.7)){put('shower',q);continue}
+  if(L>=.4&&L<=.85&&s>=.24&&s<=.5&&(n>=7||q.has.some(h=>h.n>=4))&&wet&&!(eye&&s>.4&&n<9)&&L/s>1.18&&!(q.has.some(h=>h.round&&h.L>.2&&h.S>s*.55)&&L<.62)){put(q.has.some(h=>h.round&&h.L<.09)&&top.some(o=>o!==q&&!gone.has(o)&&o.L>=.4&&o.L<=.85&&o.S>=.24&&o.S<=.5&&o.L/o.S>1.22&&Math.hypot(o.x-q.x,o.y-q.y)<1.1)?'bidet':'wc',q);continue}
+  // Lavarropas: caja casi cuadrada con dos círculos grandes concéntricos; una pileta tiene un solo cuenco y el desagüe chico.
+  if(L>=.42&&L<=.78&&L-s<.12&&q.has.filter(h=>h.round&&h.L>.14&&h.L<.55&&Math.hypot(h.x-q.x,h.y-q.y)<.09).length>1){put('washer',q);continue}
+  if(L>=.5&&L<=.78&&s>=.5&&q.has.some(h=>h.round&&h.L>.25&&h.L<.5&&h.S>.25)&&L-s<.1&&n<9&&!wet&&R?.kitchen){continue}
+  if(wet&&L>=.26&&L<=2&&s>=.2&&s<=.66&&g<.35&&(q.has.length||n>=10)){put('basin',q);continue}
+  if(L>=1.2&&L<=3.6&&s>=.6&&s<=1.2&&m>=6&&!wet){put('sofa',q);continue}
+  if(L>=.52&&L<=1.15&&s>=.52&&L/s<1.32&&m>=5&&!q.round&&!wet){put('armchair',q);continue}
   if(q.round&&L>=.35&&L<=1.8){put(L>1.05?'table':'coffee',q);continue}
-  if(s>=.28&&s<=.75&&L>=.85&&L<=5&&g<.16){put('wardrobe',q);continue}
-  if(L>=.6&&L<=2.2&&s>=.35&&s<=1.25&&g>=.16&&!wet){put(s>.75&&L>1.5?'table':'coffee',q);continue}
-  if(L<=.62&&s>=.3&&n+q.has.length>=4&&!wet){put('chair',q);continue}
+  if(s>=.26&&s<=.78&&L>=.8&&L<=6&&g<.18){put(!wet||L>1.2?'wardrobe':'basin',q);continue}
+  if(L>=.55&&L<=2.4&&s>=.35&&s<=1.35&&g>=.18&&!wet){put(s>.75&&L>1.5?'table':'coffee',q);continue}
+  if(L<=.7&&s>=.28&&m>=4&&!wet){put('chair',q);continue}
  }
  // Lo que se apoya en la pared cambia de nombre según el ambiente: frente a un sillón es el mueble del televisor.
  for(const w of out)if(w.k==='wardrobe'){const R=rooms.at(w.x,w.y),same=out.filter(o=>rooms.at(o.x,o.y)===R);if(same.some(o=>o.k==='sofa')&&!same.some(o=>o.k==='bed')){const so=same.find(o=>o.k==='sofa');w.k=Math.max(w.w,w.d)<=2.6&&!same.some(o=>o.k==='tv')&&Math.hypot(so.x-w.x,so.y-w.y)<5.5?'tv':'shelf'}}
@@ -59,7 +68,7 @@ export function complete(p,R){if(!R?.walls?.length||R.levels||R.pieces||!p.segs)
  /* Un paso entre dos puertas enfrentadas no es otra puerta: los arcos son de ellas. */const openings=(R.openings||[]).map(o=>o.o==='door'&&o.w>1.4&&R.openings.filter(q=>q!==o&&q.o==='door'&&q.w<1.15&&Math.abs(Math.cos((q.r-o.r)*D))<.2&&Math.hypot(q.x-o.x,q.y-o.y)<o.w/2+.75).length>1?{o:'opening',w:o.w,x:o.x,y:o.y,r:o.r}:o);R={...R,openings};
  const rooms=roomsIn(W,old.map(t=>({x:t.x,y:t.y,n:t.o})),R.glass||[],[]);if(!rooms.length)return R;const used=new Set(old.flatMap(t=>t.ids||[]).filter(i=>i>=0)),found=looseThings(p.segs,{walls:R.walls,openings:R.openings||[],rooms,used,arcs:p.arcs||[]}).filter(t=>!old.some(o=>Math.hypot(o.x-t.x,o.y-t.y)<.35)&&t.k!=='washer'),leaf=leafOf(openings,p.arcs||[]),swing=p.segs.filter(leaf).map(KEY);if(!found.length)return swing.length?{...R,eaten:new Set(swing)}:R;
  const placed=placeThings(found.map(({segs,...t},i)=>({...t,ids:[-10-i]})),R.walls,()=>true).map(t=>{const f=found[-10-t.ids[0]];return {...t,ids:[],...(f?{draw:{...measure(f.segs),segs:new Set(f.segs.map(KEY))}}:{})}});
- return {...R,things:[...old,...placed],eaten:new Set([...swing,...found.flatMap(t=>t.segs.map(KEY))])}}
+ return {...R,things:[...old,...placed],eaten:new Set([...swing,...found.flatMap(t=>[...t.segs,...(t.also||[])].map(KEY))])}}
 export const keyOf=KEY;
 export const eatenBy=(R,s)=>!!R.eaten?.has(KEY(s));
 

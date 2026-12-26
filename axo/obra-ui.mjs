@@ -1,6 +1,6 @@
 /* Blackline · la mesa del capataz (25 dic 2026). La misma ventana en ArqAssist, en el CAD 2D y 3D, en Axo, en Styles y en Mind:
    la planta a la izquierda, lo que encontró a la derecha. Cada corrección se ve en el momento y nada cambia en el plano hasta que la persona lo aplica. */
-import {look,correct,apply,copy,swing,doorsIn,changes,weight,level2D,missing,tidy} from './obra.mjs?v=2';
+import {look,correct,apply,copy,swing,doorsIn,changes,weight,level2D,missing,tidy} from './obra.mjs?v=3';
 const R=Math.PI/180,n=v=>(+v).toFixed(3);
 /** El símbolo del capataz: un casco de obra. Trazo de 24 × 24. */
 export const HAT='M2.500 18.500h19M4.500 18.500v-2.700a7.500 7.500 0 0 1 15 0v2.700M10 12V6.200c0-.7.500-1.200 1.200-1.200h1.600c.7 0 1.200.500 1.200 1.200V12';
