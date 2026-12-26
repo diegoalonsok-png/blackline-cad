@@ -1,5 +1,6 @@
 # Imágenes del portal
 - `photogrammetry.webp`: captura de REALITY con 18 fotos de https://github.com/pierotofy/drone_dataset_sheffield_cross (dominio público, Unlicense).
+- `fotogrametria-casa-es.mp4`, `fotogrametria-casa-en.mp4` y sus `.webp`: grabación de REALITY con 16 cuadros del video `House.mp4` de Piero Toffanin, https://github.com/pierotofy/dataset_house (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Los videos se comparten con la misma licencia.
 - `editor-front.webp`, `3d-cubo.webp`, `3d-barrio.webp`: capturas propias de CAD2D3D.
 
 ## Recorrido de arquitectura
