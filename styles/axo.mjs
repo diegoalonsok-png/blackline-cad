@@ -1,0 +1,44 @@
+/* Blackline Styles · vistas 3D de la planta con el motor de Axo (26 dic 2026): casa abierta en axonometría, planta en perspectiva
+   desde arriba y cámara. Axo trabaja escondido en un marco de la misma página: levanta la planta que se subió a Styles y devuelve
+   cada vista ya dibujada con el estilo elegido. Nada sale del navegador. Sin placa gráfica, Axo dibuja en el lienzo 2D. */
+import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=3';
+export {LOOKS,LOOK_NAMES};
+export const VIEWS=[['plan','Colour plan','Planta en color'],['open','Open house, axonometric','Casa abierta en axonometría'],['top','Plan in perspective, from above','Planta en perspectiva desde arriba'],['cam','Camera view','Vista de cámara']];
+/* El orden de las muestras: primero los de interiores, que son los que más se usan con la casa abierta. */
+export const ORDER=['stone','grain','blueline','pastel','whitecut','sketch','techgrey','bluepeach','oldpaper','kraft','concrete','maquette','amber','terracotta','sage','teal','plum','oldrose','graphite','plugin','cobalt','signal','leaf','ink'].filter(k=>LOOKS[k]);
+for(const k of Object.keys(LOOKS))if(!ORDER.includes(k))ORDER.push(k);
+let frame=null,ready=null,src=null,seq=0;const waits=new Map();
+globalThis.addEventListener?.('message',e=>{if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;const q=e.data;if(q?.type==='styles-axo-ready'){waits.get('ready')?.(q);return}if(q?.type!=='styles-axo')return;const w=waits.get(q.id);if(!w)return;waits.delete(q.id);q.error?w.no(Error(q.error)):w.ok(q)});
+/** Levanta la planta en Axo. Devuelve {walls, flat, rooms, box}. La misma planta no se vuelve a levantar. */
+export function raise(text,es){if(text===src&&ready)return ready;src=text;frame?.remove();frame=null;waits.delete('ready');
+ ready=(async()=>{const id=Math.random().toString(36).slice(2,12),c=await caches.open('blackline-paso');await c.put('/axo/paso/'+id,new Response(text));
+  const f=document.createElement('iframe');f.title='Axo';f.tabIndex=-1;f.setAttribute('aria-hidden','true');Object.assign(f.style,{position:'fixed',left:'-12000px',top:'0',width:'1400px',height:'1000px',border:'0',pointerEvents:'none'});
+  f.src='/axo/?embed=styles&lang='+(es?'es':'en')+'#plan='+id;frame=f;
+  const got=new Promise((ok,no)=>{const t=setTimeout(()=>{waits.delete('ready');no(Error('time'))},120000);waits.set('ready',q=>{clearTimeout(t);waits.delete('ready');ok(q)})});document.body.append(f);return got})();
+ ready.catch(()=>{ready=null;src=null});return ready}
+/** Una vista: {kind:'open'|'top'|'cam', look, az, el, lamps, eye}. Devuelve {url, w, h, flat}. */
+export async function shot(o){if(!frame)throw Error('raise first');const id=++seq;frame.contentWindow.postMessage({type:'styles-axo',id,...o},location.origin);
+ return new Promise((ok,no)=>{waits.set(id,{ok,no});setTimeout(()=>{if(waits.delete(id))no(Error('time'))},90000)})}
+export const forget=()=>{frame?.remove();frame=null;ready=null;src=null};
+/* ---------- Cámara ---------- */
+const KIND={bed:['Bedroom','Dormitorio'],bath:['Bathroom','Baño'],living:['Living and dining','Living comedor'],kitchen:['Kitchen','Cocina'],study:['Study','Estudio'],garage:['Garage','Cochera'],hall:['Hall','Paso'],'':['Room','Ambiente']};
+const bigOf=r=>r.spans.reduce((a,s)=>(s.x1-s.x0)*(s.y1-s.y0)>(a.x1-a.x0)*(a.y1-a.y0)?s:a);
+/** Lugares donde poner la cámara: cada ambiente con nombre y, al final, afuera frente a la casa. */
+export function spots(info,es){const list=(info?.rooms||[]).filter(r=>r.area>2.5&&r.spans?.length).sort((a,b)=>b.area-a.area).map(r=>{const k=KIND[r.k]?r.k:'';return {r,name:es?KIND[k][1]:KIND[k][0]}}),same={};for(const q of list)same[q.name]=(same[q.name]||0)+1;const seen={};for(const q of list)if(same[q.name]>1)q.name+=' '+(seen[q.name]=(seen[q.name]||0)+1);
+ return [...list,{out:true,name:es?'Afuera, frente a la casa':'Outside, facing the house'}]}
+/** La cámara de Axo: x, y, altura, hacia dónde mira (yaw), inclinación y ángulo de lente. corner 0–3 elige el rincón del ambiente. */
+export function eyeOf(spot,info,{corner=0,turn=0,lens=30,az=200}={}){const fov=2*Math.atan(12/lens)*180/Math.PI,R=Math.PI/180;
+ if(spot.out){const S=(info.rooms||[]).flatMap(r=>r.spans),b=S.length?[Math.min(...S.map(s=>s.x0)),Math.min(...S.map(s=>s.y0)),Math.max(...S.map(s=>s.x1)),Math.max(...S.map(s=>s.y1))]:info.box,cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,d=Math.max(b[2]-b[0],b[3]-b[1])*.55+Math.max(4,lens/6),a=az*R,x=cx+Math.sin(a)*d,y=cy-Math.cos(a)*d,z0=Math.min(...(info.rooms||[]).map(r=>r.z),info.box?.[4]??0);
+  return {x,y,z:Math.max(0,z0)+1.6,yaw:Math.atan2(cx-x,cy-y)+turn*R,pitch:-.05,fov}}
+ const s=bigOf(spot.r),i=.38,P=[[s.x0+i,s.y0+i],[s.x1-i,s.y0+i],[s.x1-i,s.y1-i],[s.x0+i,s.y1-i]][corner%4],cx=(s.x0+s.x1)/2,cy=(s.y0+s.y1)/2;
+ return {x:P[0],y:P[1],z:spot.r.z+1.6,yaw:Math.atan2(cx-P[0],cy-P[1])+turn*R,pitch:-.06,fov}}
+/* ---------- Lámina ---------- */
+const F=v=>+v.toFixed(2),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/** La lámina con la vista: imagen, título, bajada, estudio, vista y estilo. W, H en milímetros. */
+export function sheetOf(img,{W,H,look,title,subtitle,studio,es,view,cam}){const L=LOOKS[look]||LOOKS.plugin,ink=L.line,paper=L.paper,u0=Math.min(W,H)/297,T=v=>v*u0,M=T(14),top=M,bot=T(50),aw=W-2*M,ah=H-top-bot,r=img.w/img.h,w=Math.min(aw,ah*r),h=w/r,x=M+(aw-w)/2,y=top+(ah-h)/2,lw=v=>F(v*Math.max(.75,u0)),
+ vn=VIEWS.find(v=>v[0]===view),ln=LOOK_NAMES[look]||[look,look],t=title||(es?vn[2]:vn[1]),tx=(x,y,s,h,m={})=>`<text x="${F(x)}" y="${F(y)}" font-size="${F(h)}"${m.b?` font-weight="${m.b}"`:''}${m.a?` text-anchor="${m.a}"`:''}>${esc(s)}</text>`;
+ const out=[`<rect width="${F(W)}" height="${F(H)}" fill="${paper}"/>`,`<image x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}" href="${img.url}" preserveAspectRatio="xMidYMid meet"/>`];
+ if(cam)out.push(`<rect x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}" fill="none" stroke="${ink}" stroke-width="${lw(.35)}"/>`);
+ out.push(`<path d="M${F(M)} ${F(H-T(48))}H${F(W-M)}" stroke="${ink}" stroke-width="${lw(.5)}"/>`,tx(M,H-T(37),t,T(8),{b:700}),subtitle?tx(M,H-T(29.5),subtitle,T(4.4)):'',
+  tx(M,H-T(15),(es?vn[2]:vn[1])+' · '+(es?'Estilo ':'Style ')+(es?ln[1]:ln[0]).toLowerCase(),T(3.6),{b:600}),tx(M,H-T(9.5),es?'Sin escala':'Not to scale',T(3)),studio?tx(W-M,H-T(14),studio,T(5),{a:'end',b:700}):'');
+ return {W,H,fits:true,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${F(W)} ${F(H)}" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" fill="${ink}">${out.join('')}</svg>`}}
