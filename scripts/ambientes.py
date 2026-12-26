@@ -127,4 +127,8 @@ if __name__=='__main__':
         if not only or id in only:
             f(r); th=.09 if W*D<13 else .13; r.dxf(f'{OUT}/{id}.dxf',th); r.svg(f'{OUT}/{id}.svg',th)
         n=lambda v,s:(f'{v:.2f}').replace('.',s); idx.append(dict(id=id,es=f'{es} · {n(W,",")} × {n(D,",")} m',en=f'{en} · {n(W,".")} × {n(D,".")} m',cat=cat,type='room',w=W,d=D))
-    json.dump(dict(schema='blackline-seleccion-v1',units='m',license='© Blackline CAD',items=idx),open(f'{OUT}/index.json','w'),ensure_ascii=False,indent=0); print(len(idx))
+    # Los ambientes que arman otros guiones (los baños con vistas) quedan donde estaban.
+    try: old=json.load(open(f'{OUT}/index.json'))['items']
+    except Exception: old=[]
+    new={x['id']:x for x in idx}; out=[new.pop(x['id'],x) for x in old]; out+=[x for x in idx if x['id'] in new]
+    json.dump(dict(schema='blackline-seleccion-v1',units='m',license='© Blackline CAD',items=out),open(f'{OUT}/index.json','w'),ensure_ascii=False,indent=0); print(len(out))

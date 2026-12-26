@@ -8,7 +8,7 @@ const len=s=>Math.hypot(s[2]-s[0],s[3]-s[1]);
 const local=(w,x,y)=>{const a=w.r*D,dx=x-w.x,dy=y-w.y;return [dx*Math.cos(a)+dy*Math.sin(a),-dx*Math.sin(a)+dy*Math.cos(a)]};
 const inWall=(w,x,y,m=.04)=>{const [u,v]=local(w,x,y);return Math.abs(u)<=w.w/2+m&&Math.abs(v)<=w.t/2+m};
 /** Qué familia de piezas admite cada capa. */
-const OK={san:/^(?:wc|bidet|basin|tub|shower|kitchen|washer)$/,fix:/^(?:wc|bidet|basin|tub|shower|kitchen|washer|fridge)$/,app:/^(?:kitchen|fridge|washer)$/,top:/^(?:kitchen|basin|fridge|wardrobe|island)$/,closet:/^(?:wardrobe|shelf|tv)$/,furn:/^(?!(?:wc|bidet|basin|tub|shower|kitchen|fridge|washer)$)/};
+const OK={san:/^(?:wc|bidet|basin|tub|shower|kitchen|washer)$/,fix:/^(?:wc|bidet|basin|tub|shower|kitchen|washer|fridge)$/,app:/^(?:kitchen|fridge|washer)$/,top:/^(?:kitchen|basin|fridge|wardrobe|island|box)$/,closet:/^(?:wardrobe|shelf|tv)$/,furn:/^(?!(?:wc|bidet|basin|tub|shower|kitchen|fridge|washer)$)/};
 const KEY=s=>s.slice(0,4).map(v=>(+v).toFixed(3)).join();
 /** Las diferencias entre lo dibujado y lo levantado, cada una con su lugar. */
 export function compare(p,R){/* Varios pisos: cada uno se compara con lo que se levantó de él. */if(p.levels&&R?.per?.length===p.levels.length)return p.levels.flatMap((v,i)=>compare(v.plan,R.per[i]).map(d=>({...d,level:i})));const out=[],W=R.walls||[],O=R.openings||[],T=R.things||[],eaten=R.eaten||new Set();if(!W.length)return [{k:'nowalls',x:0,y:0}];

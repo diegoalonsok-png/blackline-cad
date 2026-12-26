@@ -155,15 +155,22 @@ class Room:
             if b-a>.03: s.d.append((ax,pos,a,b))
     def walls(s):
         g=unary_union(s.w); g=g.difference(unary_union(s.c)) if s.c else g; return [q for q in (g.geoms if hasattr(g,'geoms') else [g]) if q.area>1e-4]
-    # salidas
+    # salidas: antes de dibujar, el capataz revisa los baños (ambientes_capataz.py) una sola vez.
+    def _review(s):
+        if getattr(s,'_rev',None) is None:
+            import ambientes_capataz; s._rev=ambientes_capataz.banos(s)
+        return s._rev
     def dxf(s,path,th):
-        d=ezdxf.new('R2010',setup=True); d.header['$INSUNITS']=6; d.header['$MEASUREMENT']=1; m=d.modelspace()
+        s._review(); d=ezdxf.new('R2010',setup=True); d.header['$INSUNITS']=6; d.header['$MEASUREMENT']=1; m=d.modelspace()
         for n,(c,w) in LAYERS.items(): d.layers.add(n,color=c,lineweight=w)
         st=d.dimstyles.new('BL'); st.dxf.dimtxt=th; st.dxf.dimtsz=th*.5; st.dxf.dimexe=th*.5; st.dxf.dimexo=th*.6; st.dxf.dimdec=2; st.dxf.dimtad=1; st.dxf.dimgap=th*.35; st.dxf.dimscale=1; st.dxf.dimlfac=1; st.dxf.dimzin=0; st.dxf.dimdsep=ord(','); st.dxf.dimtxsty='OpenSans'; st.dxf.dimtih=0; st.dxf.dimtoh=0
         for g in s.walls():
             R=[g.exterior,*g.interiors]; h=m.add_hatch(color=253,dxfattribs={'layer':'MUROS-RELLENO'})
             for i,r in enumerate(R): P=list(r.coords)[:-1]; h.paths.add_polyline_path(P,is_closed=True,flags=1 if i==0 else 16); m.add_lwpolyline(P,close=True,dxfattribs={'layer':'MUROS'})
+        for i,(x0,y0,x1,y1) in enumerate(getattr(s,'ledges',[])):
+            n='BANQUINA' if i==0 else 'BANQUINA-%d'%(i+1); B=d.blocks.new(n); B.add_lwpolyline([(0,0),(x1-x0,0),(x1-x0,y1-y0),(0,y1-y0)],close=True,dxfattribs={'layer':'0'}); m.add_blockref(n,(x0,y0),dxfattribs={'layer':'MESADAS'})
         for q in s.p:
+            if q[1]=='BANQUINA': continue
             a={'layer':q[1]}
             if q[0]=='poly':
                 if q[5]: a['linetype']='DASHED'; a['ltscale']=.12
@@ -174,7 +181,7 @@ class Room:
             P=((a,pos),(b,pos)) if ax=='h' else ((pos,a),(pos,b)); m.add_linear_dim(base=P[0],p1=P[0],p2=P[1],angle=0 if ax=='h' else 90,dimstyle='BL',dxfattribs={'layer':'COTAS'}).render()
         d.saveas(path)
     def svg(s,path,th):
-        X,Y=[],[]
+        s._review(); X,Y=[],[]
         for g in s.walls(): b=g.bounds; X+=[b[0],b[2]]; Y+=[b[1],b[3]]
         for ax,pos,a,b in s.d: (X if ax=='v' else Y).append(pos)
         for q in s.p:
@@ -196,3 +203,16 @@ class Room:
             for q in (A,B): o.append('<path d="M%sL%s" stroke-width="1.3"/>'%(P((q[0]-e,q[1]-e)),P((q[0]+e,q[1]+e))))
             s_=fs if (b-a)*k>len(t)*fs*.6 else fs*.72; v=ax=='v'; o.append('<text x="%s" y="%s" font-family="Helvetica,Arial,sans-serif" font-size="%s" text-anchor="middle" fill="#14181c" stroke="none"%s>%s</text>'%(c[0],f(float(c[1])-4),f(s_),' transform="rotate(-90 %s %s)"'%(c[0],c[1]) if v else '',t))
         open(path,'w').write(''.join(o)+'</g></svg>')
+
+# Cada pieza que se dibuja queda anotada (nombre, datos y trazos), para que el capataz de baños la pueda leer, mover o rehacer.
+def _keep(n,f):
+    def g(s,*a,**k):
+        if not hasattr(s,'calls'): s.calls=[]
+        d=getattr(s,'_deep',0); s._deep=d+1; i=len(s.p)
+        try: return f(s,*a,**k)
+        finally:
+            s._deep=d
+            if d==0: s.calls.append(dict(n=n,a=a,k=k,i=i,j=len(s.p),T=s.T))
+    return g
+for _n in ('door','slide','glass','wc','bidet','basin','top','tub','shower','towel','sink','hob','fridge','tall','flue','stool','dining','sofa','lsofa','cushion','box','fire','lounger','folds','stairs','bed','night','rug','bench','armchair','chair','table','desk','tv','plant','closet','text'):
+    setattr(Room,_n,_keep(_n,getattr(Room,_n)))
