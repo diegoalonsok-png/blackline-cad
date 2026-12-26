@@ -43,10 +43,11 @@ export function dimsOf(info,{view,az=0,eye=null,spot=null}={}){const R=Math.PI/1
 /* ---------- Lámina ---------- */
 const F=v=>+v.toFixed(2),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /** La lámina con la vista: imagen, título, bajada, estudio, vista y estilo. W, H en milímetros. */
-export function sheetOf(img,{W,H,look,title,subtitle,studio,es,view,cam,dims=null}){const L=LOOKS[look]||LOOKS.plugin,ink=L.line,paper=L.paper,u0=Math.min(W,H)/297,T=v=>v*u0,M=T(14),top=M,bot=T(50),aw=W-2*M,ah=H-top-bot,r=img.w/img.h,w=Math.min(aw,ah*r),h=w/r,x=M+(aw-w)/2,y=top+(ah-h)/2,lw=v=>F(v*Math.max(.75,u0)),
+export function sheetOf(img,{W,H,look,title,subtitle,studio,es,view,cam,dims=null,mark=null}){const L=LOOKS[look]||LOOKS.plugin,ink=L.line,paper=L.paper,u0=Math.min(W,H)/297,T=v=>v*u0,M=T(14),top=M,bot=T(50),aw=W-2*M,ah=H-top-bot,r=img.w/img.h,w=Math.min(aw,ah*r),h=w/r,x=M+(aw-w)/2,y=top+(ah-h)/2,lw=v=>F(v*Math.max(.75,u0)),
  vn=VIEWS.find(v=>v[0]===view),ln=LOOK_NAMES[look]||[look,look],t=title||(es?vn[2]:vn[1]),tx=(x,y,s,h,m={})=>`<text x="${F(x)}" y="${F(y)}" font-size="${F(h)}"${m.b?` font-weight="${m.b}"`:''}${m.a?` text-anchor="${m.a}"`:''}>${esc(s)}</text>`;
  const out=[`<rect width="${F(W)}" height="${F(H)}" fill="${paper}"/>`,`<image x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}" href="${img.url}" preserveAspectRatio="xMidYMid meet"/>`];
  if(dims?.length&&img.pts)out.push(dimSVG(dims,img.pts,{x,y,w,h,ink,paper,T,lw,es}));
+ /* El mueble elegido en la paleta: un aro sobre la vista, sólo en pantalla. */if(mark&&mark.every(v=>v>-.1&&v<1.1)){const c=[x+mark[0]*w,y+mark[1]*h],R=T(7);out.push(`<g data-mark="" fill="none"><circle cx="${F(c[0])}" cy="${F(c[1])}" r="${F(R)}" stroke="${paper}" stroke-width="${lw(2.2)}"/><circle cx="${F(c[0])}" cy="${F(c[1])}" r="${F(R)}" stroke="#e8590c" stroke-width="${lw(1)}" stroke-dasharray="${F(T(2.2))} ${F(T(1.2))}"/></g>`)}
  if(cam)out.push(`<rect x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}" fill="none" stroke="${ink}" stroke-width="${lw(.35)}"/>`);
  out.push(`<path d="M${F(M)} ${F(H-T(48))}H${F(W-M)}" stroke="${ink}" stroke-width="${lw(.5)}"/>`,tx(M,H-T(37),t,T(8),{b:700}),subtitle?tx(M,H-T(29.5),subtitle,T(4.4)):'',
   tx(M,H-T(15),(es?vn[2]:vn[1])+' · '+(es?'Estilo ':'Style ')+(es?ln[1]:ln[0]).toLowerCase(),T(3.6),{b:600}),tx(M,H-T(9.5),es?'Sin escala':'Not to scale',T(3)),studio?tx(W-M,H-T(14),studio,T(5),{a:'end',b:700}):'');
@@ -56,3 +57,22 @@ function dimSVG(D,P,{x,y,w,h,ink,paper,T,lw,es}){const at=q=>[x+q[0]*w,y+q[1]*h]
  D.forEach((q,i)=>{const A=P[2*i],B=P[2*i+1];if(!A||!B||[...A,...B].some(v=>v<-.15||v>1.15))return;const a=at(A),b=at(B),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<T(9))return;const ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,t=T(1.3),k=(p,s)=>`M${F(p[0]-(ux+uy*s)*t)} ${F(p[1]-(uy-ux*s)*t)}L${F(p[0]+(ux+uy*s)*t)} ${F(p[1]+(uy-ux*s)*t)}`;let ang=Math.atan2(uy,ux)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],n=q.v.toFixed(2),txt=es?n.replace('.',','):n,hh=Math.min(T(2.8),L/(txt.length*.75));
   o.push(`<path d="M${F(a[0])} ${F(a[1])}L${F(b[0])} ${F(b[1])}${k(a,1)}${k(b,1)}" fill="none" stroke="${ink}" stroke-width="${lw(.22)}" stroke-linecap="round"/>`,`<text x="${F(m[0])}" y="${F(m[1]-hh*.35)}" font-size="${F(hh)}" text-anchor="middle" transform="rotate(${F(ang)} ${F(m[0])} ${F(m[1])})" stroke="${paper}" stroke-width="${F(hh*.32)}" stroke-linejoin="round" paint-order="stroke" fill="${ink}">${txt}</text>`)});
  return `<g data-dims="">${o.join('')}</g>`}
+
+/* ---------- Cambiar muebles ---------- */
+/* Para cada mueble de Axo, los modelos de la biblioteca que lo pueden reemplazar (todos de la casa, hechos a la misma orientación). */
+export const SWAP={bed:['cama-simple','cama-doble','cama-king','cama-respaldo-tapizado','cama-marinera','cama-cucheta','cuna'],sofa:['sofa-dos','sofa-tres','sofa-chaise','sofa-esquinero'],armchair:['sillon-madera','sillon-orejero','sillon-club','puf'],chair:['silla','silla-tapizada','banqueta-alta','silla-oficina'],
+ dining:['mesa-puesta','mesa-seis','mesa-ocho','mesa-redonda','mesa-cuadrada','mesa'],table:['mesa','mesa-redonda','mesa-cuadrada','mesa-puesta','mesa-reunion'],coffee:['mesa-ratona','mesa-ratona-vidrio','mesa-auxiliar','puf'],desk:['escritorio','escritorio-l','tocador'],
+ wardrobe:['placard','vestidor','comoda','sinfonier','cristalero','aparador'],shelf:['biblioteca','biblioteca-baja','estanteria-metal','cava-madera','aparador','cristalero'],tv:['mueble-tv','aparador','biblioteca-baja','hogar-lena'],
+ kitchen:['cocina-lineal','cocina-compacta','cocina-l','cocina-modulo'],island:['isla-cocina','carro-cocina','mesa'],fridge:['heladera','cava-refrigerada'],washer:['lavarropas','secarropas','pileta-lavadero'],
+ basin:['vanitory','vanitory-doble','lavatorio-pie'],wc:['inodoro','inodoro-suspendido','inodoro-accesible'],bidet:['bide'],tub:['banera','banera-empotrada','hidromasaje'],shower:['ducha','ducha-abierta'],
+ plant:['planta-interior','ficus','kentia','macetero-grande'],lamp:['lampara-arco','lampara-tripode']};
+for(const k in SWAP)SWAP[k]=SWAP[k].map(i=>'casa-'+i);
+const THING={bed:['Bed','Cama'],sofa:['Sofa','Sofá'],armchair:['Armchair','Sillón'],chair:['Chair','Silla'],dining:['Dining table','Mesa de comedor'],table:['Table','Mesa'],coffee:['Coffee table','Mesa baja'],desk:['Desk','Escritorio'],wardrobe:['Wardrobe','Placard'],shelf:['Bookcase','Biblioteca'],tv:['TV unit','Mueble de TV'],kitchen:['Kitchen','Cocina'],island:['Kitchen island','Isla'],fridge:['Fridge','Heladera'],washer:['Washing machine','Lavarropas'],basin:['Basin','Lavatorio'],wc:['Toilet','Inodoro'],bidet:['Bidet','Bidé'],tub:['Bathtub','Bañera'],shower:['Shower','Ducha'],plant:['Plant','Planta'],lamp:['Lamp','Lámpara']};
+/** Los muebles con un nombre que se entiende: qué es y en qué ambiente está, numerados si se repiten. */
+export function thingsNamed(things,info,es){const S=spots(info,es).filter(q=>!q.out),room=t=>S.find(q=>Math.abs((q.r.z||0)-(t.z||0))<1.3&&q.r.spans.some(s=>t.x>=s.x0-.05&&t.x<=s.x1+.05&&t.y>=s.y0-.05&&t.y<=s.y1+.05))?.name||'';
+ const L=(things||[]).filter(t=>SWAP[t.o]).map(t=>({...t,name:(THING[t.o]||['',''])[es?1:0],room:room(t)})),n={},seen={};for(const t of L){const k=t.name+'|'+t.room;n[k]=(n[k]||0)+1}for(const t of L){const k=t.name+'|'+t.room;if(n[k]>1)t.name+=' '+(seen[k]=(seen[k]||0)+1)}
+ return L.sort((a,b)=>a.room.localeCompare(b.room)||a.name.localeCompare(b.name,undefined,{numeric:true}))}
+/** El catálogo de la biblioteca 3D, con las miniaturas de la casa. */
+let cat=null;export const library=()=>cat||=fetch('/axo/blocks3d/index.json?v=7').then(r=>{if(!r.ok)throw Error('net');return r.json()}).then(j=>({rows:j.rows.home||1,by:new Map(j.items.filter(i=>i.cat==='home').map(i=>[i.id,i])),sprite:'/axo/blocks3d/home.webp?v=7'})).catch(e=>{cat=null;throw e});
+/** Pedidos a Axo: la lista de muebles, amueblar o cambiar uno. Devuelve {things}. */
+export const ask=o=>shot(o);
