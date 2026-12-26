@@ -32,13 +32,27 @@ export function eyeOf(spot,info,{corner=0,turn=0,lens=30,az=200}={}){const fov=2
   return {x,y,z:Math.max(0,z0)+1.6,yaw:Math.atan2(cx-x,cy-y)+turn*R,pitch:-.05,fov}}
  const s=bigOf(spot.r),i=.38,P=[[s.x0+i,s.y0+i],[s.x1-i,s.y0+i],[s.x1-i,s.y1-i],[s.x0+i,s.y1-i]][corner%4],cx=(s.x0+s.x1)/2,cy=(s.y0+s.y1)/2;
  return {x:P[0],y:P[1],z:spot.r.z+1.6,yaw:Math.atan2(cx-P[0],cy-P[1])+turn*R,pitch:-.06,fov}}
+/* ---------- Cotas de los ambientes ---------- */
+/** Cotas interiores de cada ambiente, ancho y largo de su tramo mayor, a ras del piso y del lado que se ve. En la cámara, sólo las del ambiente donde está, contra las paredes de enfrente. Devuelve [{a, b, v}] en metros. */
+export function dimsOf(info,{view,az=0,eye=null,spot=null}={}){const R=Math.PI/180,e=.32,out=[];let list=(info?.rooms||[]).filter(r=>r.area>2.5&&r.spans?.length);if(view==='cam'){if(!spot?.r)return [];list=[spot.r]}
+ for(const r of list){const s=bigOf(r),w=s.x1-s.x0,d=s.y1-s.y0,z=r.z+.03;if(w<1.2||d<1.2)continue;let xs,ys;
+  if(view==='cam'&&eye){ys=Math.abs(eye.y-s.y0)>Math.abs(eye.y-s.y1)?s.y0+e:s.y1-e;xs=Math.abs(eye.x-s.x0)>Math.abs(eye.x-s.x1)?s.x0+e:s.x1-e}
+  else{ys=-Math.cos(az*R)<0?s.y0+e:s.y1-e;xs=Math.sin(az*R)>0?s.x1-e:s.x0+e}
+  out.push({a:[s.x0,ys,z],b:[s.x1,ys,z],v:w},{a:[xs,s.y0,z],b:[xs,s.y1,z],v:d})}
+ return out}
 /* ---------- Lámina ---------- */
 const F=v=>+v.toFixed(2),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /** La lámina con la vista: imagen, título, bajada, estudio, vista y estilo. W, H en milímetros. */
-export function sheetOf(img,{W,H,look,title,subtitle,studio,es,view,cam}){const L=LOOKS[look]||LOOKS.plugin,ink=L.line,paper=L.paper,u0=Math.min(W,H)/297,T=v=>v*u0,M=T(14),top=M,bot=T(50),aw=W-2*M,ah=H-top-bot,r=img.w/img.h,w=Math.min(aw,ah*r),h=w/r,x=M+(aw-w)/2,y=top+(ah-h)/2,lw=v=>F(v*Math.max(.75,u0)),
+export function sheetOf(img,{W,H,look,title,subtitle,studio,es,view,cam,dims=null}){const L=LOOKS[look]||LOOKS.plugin,ink=L.line,paper=L.paper,u0=Math.min(W,H)/297,T=v=>v*u0,M=T(14),top=M,bot=T(50),aw=W-2*M,ah=H-top-bot,r=img.w/img.h,w=Math.min(aw,ah*r),h=w/r,x=M+(aw-w)/2,y=top+(ah-h)/2,lw=v=>F(v*Math.max(.75,u0)),
  vn=VIEWS.find(v=>v[0]===view),ln=LOOK_NAMES[look]||[look,look],t=title||(es?vn[2]:vn[1]),tx=(x,y,s,h,m={})=>`<text x="${F(x)}" y="${F(y)}" font-size="${F(h)}"${m.b?` font-weight="${m.b}"`:''}${m.a?` text-anchor="${m.a}"`:''}>${esc(s)}</text>`;
  const out=[`<rect width="${F(W)}" height="${F(H)}" fill="${paper}"/>`,`<image x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}" href="${img.url}" preserveAspectRatio="xMidYMid meet"/>`];
+ if(dims?.length&&img.pts)out.push(dimSVG(dims,img.pts,{x,y,w,h,ink,paper,T,lw,es}));
  if(cam)out.push(`<rect x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}" fill="none" stroke="${ink}" stroke-width="${lw(.35)}"/>`);
  out.push(`<path d="M${F(M)} ${F(H-T(48))}H${F(W-M)}" stroke="${ink}" stroke-width="${lw(.5)}"/>`,tx(M,H-T(37),t,T(8),{b:700}),subtitle?tx(M,H-T(29.5),subtitle,T(4.4)):'',
   tx(M,H-T(15),(es?vn[2]:vn[1])+' · '+(es?'Estilo ':'Style ')+(es?ln[1]:ln[0]).toLowerCase(),T(3.6),{b:600}),tx(M,H-T(9.5),es?'Sin escala':'Not to scale',T(3)),studio?tx(W-M,H-T(14),studio,T(5),{a:'end',b:700}):'');
  return {W,H,fits:true,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${F(W)} ${F(H)}" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" fill="${ink}">${out.join('')}</svg>`}}
+/** Las cotas encima de la vista: línea, trazo oblicuo en cada punta y la medida a lo largo, con un halo del color del papel. */
+function dimSVG(D,P,{x,y,w,h,ink,paper,T,lw,es}){const at=q=>[x+q[0]*w,y+q[1]*h],o=[];
+ D.forEach((q,i)=>{const A=P[2*i],B=P[2*i+1];if(!A||!B||[...A,...B].some(v=>v<-.15||v>1.15))return;const a=at(A),b=at(B),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<T(9))return;const ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,t=T(1.3),k=(p,s)=>`M${F(p[0]-(ux+uy*s)*t)} ${F(p[1]-(uy-ux*s)*t)}L${F(p[0]+(ux+uy*s)*t)} ${F(p[1]+(uy-ux*s)*t)}`;let ang=Math.atan2(uy,ux)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],n=q.v.toFixed(2),txt=es?n.replace('.',','):n,hh=Math.min(T(2.8),L/(txt.length*.75));
+  o.push(`<path d="M${F(a[0])} ${F(a[1])}L${F(b[0])} ${F(b[1])}${k(a,1)}${k(b,1)}" fill="none" stroke="${ink}" stroke-width="${lw(.22)}" stroke-linecap="round"/>`,`<text x="${F(m[0])}" y="${F(m[1]-hh*.35)}" font-size="${F(hh)}" text-anchor="middle" transform="rotate(${F(ang)} ${F(m[0])} ${F(m[1])})" stroke="${paper}" stroke-width="${F(hh*.32)}" stroke-linejoin="round" paint-order="stroke" fill="${ink}">${txt}</text>`)});
+ return `<g data-dims="">${o.join('')}</g>`}

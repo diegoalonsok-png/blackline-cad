@@ -10571,6 +10571,17 @@ function cad3dElevation(cut,face){
  var P=window.BlacklinePlanView;if(!P)return null;var list=cad3dSolidItems(face?undefined:false).map(function(q){return {r:q.r,t:P.beyond(q.t,cut.right,cut.up,cut.normal,cut.at)};}).filter(function(q){return q.t.length;});if(!list.length)return [];
  var scene=P.grid(list.map(function(q){return q.t;})),out=[];list.forEach(function(q){var big=/^(slab|wall|railing|stair)$/.test(q.r.type),kind=big?'beyond':P.kindOf(cad3dItemName(q.r));P.top(q.t,[],{grid:scene,seams:q.r.type!=='slab'&&q.r.type!=='wall'}).forEach(function(s){out.push({pts:s,closed:false,kind:kind,fill:false,holes:[]});});});return out;
 }
+/* El grafismo de planta de una pieza: tipo por su nombre, ejes por su giro y la pared del lado donde el 3D es más alto (mochila, cabecera, respaldo). */
+function cad3dPieceSymbol(P,q,r,name){
+ if(!P.kindOfPiece||!P.hasSymbol)return null;var k=P.kindOfPiece(name);if(!k||!P.hasSymbol(k)||/^(wall|slab|stair|railing|structure|column|beam)/.test(r.type)||q.x1-q.x0>5||q.y1-q.y0>5)return null;
+ var ang=(+r.rot||0)*Math.PI/180,cs=Math.cos(ang),sn=Math.sin(ang),cx=(q.x0+q.x1)/2,cy=(q.y0+q.y1)/2,u=[1/0,-1/0,1/0,-1/0],zh=q.z0+(q.z1-q.z0)*.72,su=0,sv=0,cnt=0,i;
+ for(i=0;i<q.t.length;i+=3){var dx=q.t[i]-cx,dy=q.t[i+1]-cy,lx=dx*cs+dy*sn,ly=-dx*sn+dy*cs;if(lx<u[0])u[0]=lx;if(lx>u[1])u[1]=lx;if(ly<u[2])u[2]=ly;if(ly>u[3])u[3]=ly;if(q.t[i+2]>zh){su+=lx;sv+=ly;cnt++;}}
+ var W=u[1]-u[0],D=u[3]-u[2];if(!(W>.08&&D>.08))return null;var mu=(u[0]+u[1])/2,mv=(u[2]+u[3])/2,au=cnt?su/cnt-mu:0,av=cnt?sv/cnt-mv:0,back='+v';
+ if(Math.abs(au)/W>.12&&Math.abs(au)/W>Math.abs(av)/D)back=au>0?'+u':'-u';else if(Math.abs(av)/D>.12)back=av>0?'+v':'-v';else if(/^(wc|bidet|bed|sofa|armchair|chair)$/.test(k))return null;
+ var rot=+r.rot||0,w=W,d=D;if(back==='-v')rot+=180;else if(back==='+u'){rot-=90;w=D;d=W;}else if(back==='-u'){rot+=90;w=D;d=W;}
+ var c0=[cx+mu*cs-mv*sn,cy+mu*sn+mv*cs],o={};if(k==='bed'){var m=/king/i.test(name)?1.9:/simple|single|individual|1 ?plaza/i.test(name)?.9:/queen/i.test(name)?1.55:0;o.w=m?Math.min(w,m):(w>1.9?w-.9:w);}
+ return P.symbol(k,w,d,{x:c0[0],y:c0[1],r:rot},o);
+}
 /* Planta como la dibuja un arquitecto: muros unidos, carpinterías con su símbolo, muebles y artefactos enteros vistos desde arriba. */
 function cad3dArchPlan(cut,matOf){
  var P=window.BlacklinePlanView,O=window.BlacklineOverhead;if(!P||!O||!modelRoot)return null;
@@ -10592,6 +10603,8 @@ function cad3dArchPlan(cut,matOf){
  list.forEach(function(q){var r=q.r,name=cad3dItemName(r);if(solidOf(r)&&q.z1>z)return;
   var big=/^(slab|wall|railing)$/.test(r.type),kind=r.type==='stair'?'stairs':big?'floor':P.kindOf(name);
   if(kind!=='floor'&&q.z1-q.z0>.06)loops.boxes.push([q.x0,q.y0,q.x1,q.y1]);
+  // Muebles y artefactos con nombre conocido: su grafismo de planta, en sus ejes y a la medida de su 3D.
+  {var sym=cad3dPieceSymbol(P,q,r,name);if(sym){sym.forEach(function(l){loops.push({pts:l.pts,closed:l.closed,kind:kind,holes:[]});});return;}}
   // Un inodoro hecho de cajas se dibuja con su símbolo: el depósito es la parte alta.
   if(P.isToilet(name)&&/^(block3d|box|imported3d)$/.test(r.type)&&q.x1-q.x0<1.1&&q.y1-q.y0<1.1){var ang=(+r.rot||0)*Math.PI/180,cs=Math.cos(ang),sn=Math.sin(ang),cx=(q.x0+q.x1)/2,cy=(q.y0+q.y1)/2,sum=0,cnt=0,u=[1/0,-1/0,1/0,-1/0],zh=q.z0+(q.z1-q.z0)*.72;for(var i=0;i<q.t.length;i+=3){var dx=q.t[i]-cx,dy=q.t[i+1]-cy,lx=dx*cs+dy*sn,ly=-dx*sn+dy*cs;u[0]=Math.min(u[0],lx);u[1]=Math.max(u[1],lx);u[2]=Math.min(u[2],ly);u[3]=Math.max(u[3],ly);if(q.t[i+2]>zh){sum+=ly;cnt++;}}
    var side=cnt?sum/cnt:0;if(u[3]-u[2]>=(u[1]-u[0])*.9&&Math.abs(side)>(u[3]-u[2])*.12){P.toilet({x:cx,y:cy,r:+r.rot||0,w:u[1]-u[0],d:u[3]-u[2]},side>0?1:-1).forEach(function(l){loops.push({pts:l.pts,closed:true,kind:'bath',holes:[]});});return;}}
