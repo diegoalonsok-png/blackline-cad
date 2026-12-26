@@ -316,3 +316,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - ArqAssist, el site de Plans dentro del CAD y Axo insertan las tipologías desde ese DXF (`.dxf.gz`), con DXF y DWG activos; ya no pasan por el control viejo `arqCheckSanitary` del JSON, que las dejaba como «solo referencia». El JSON queda para el diseñador de ArqAssist.
 - Banco de Axo: `node scripts/axo-bench.mjs salida.json` (405 plantas: tipologías + ambientes). Comparar con el de main antes de fusionar cambios de plantas.
 - Etiqueta «Casas de 2 plantas» en ArqAssist (`twoStoreyQuery` en `cad-block-browser.js`): entiende dos/2 plantas, planta alta, dúplex y two-storey; vale también para el buscador de plantas de Axo.
+
+## 2026-12-26 · Axo · escaleras en corte y barandas de balcones
+- En las láminas de Axo el corte de escalera usa contorno y rayado diagonal gris de pluma 0,00 mm. Los dos cantos de la losa vista por el hueco van en línea de pelo. Se conserva el grafismo estructural donde la sección atraviesa hormigón. El SVG incluye un respaldo visible de un punto a 600 ppp para los visores sin soporte de hairline.
+- En plantas apiladas se incorporan barandas editables en los bordes libres de terrazas y balcones identificados por rótulo o acceso. Se aprovechan los ejes de BARANDAS. La planta de apoyo muestra pasamanos y postes. En modelos anteriores con losas rectangulares ortogonales y puerta de salida, la lámina puede completar la representación sin alterar el archivo de origen. Se excluyen cubiertas verdes y paños marcados como no transitables.
+- Control con amb-casa-2p-01, planta alta y cortes A–A y B–B a 1:75, vistas en línea y en color. Pasaron las 96 pruebas de Axo y del candado de diseño. El banco de 405 plantas dio resultados idénticos a main.
