@@ -56,3 +56,4 @@ button,input,select{font:inherit;color:inherit;background:var(--paper);border:1p
 [data-dark] .pal{box-shadow:0 18px 48px rgba(0,0,0,.6)}[data-dark] .pal-t i{background-color:#e9ebef}
 @media (prefers-reduced-motion:no-preference){.pal-t{transition:border-color .12s,box-shadow .12s}}
 .pal-q{width:100%;font-size:15px;min-height:36px}.pal-c{grid-column:1/-1;margin:8px 0 0;font-size:13px;font-weight:600;color:var(--soft)}.pal-s:disabled{opacity:.4;cursor:default}
+.northturn{display:flex;gap:9px;align-items:center;min-height:38px;font-size:15px;flex-wrap:wrap}.northturn span:first-child{flex:1 0 100%}fieldset .northturn input[type=range]{flex:1;width:auto;height:auto;min-width:120px;padding:0}fieldset .northturn input[type=number]{width:64px;height:auto;min-height:32px;font-size:16px;padding:2px 6px}
