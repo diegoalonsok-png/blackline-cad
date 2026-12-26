@@ -1,6 +1,6 @@
 // Suma al índice visual de Search los ambientes propios que todavía no están, sin instalar nada:
 // rasteriza en gris sus SVG (trazos, rellenos y círculos; sin textos) como lo haría build-visual-index.cjs.
-// Uso: node scripts/ambientes-visual.cjs
+// Uso: node scripts/ambientes-visual.cjs [prefijo para rehacer]
 "use strict";
 const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 process.chdir(path.resolve(__dirname,".."));
@@ -22,8 +22,10 @@ function raster(svg,size){
  const out=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0;for(let j=0;j<S;j++)for(let i=0;i<S;i++)s+=px[(y*S+j)*WW+x*S+i];out[y*w+x]=Math.round(s/(S*S))}
  return {data:out,w,h}};
 const ctx={window:{}};vm.runInNewContext(fs.readFileSync("search/cad-data.js","utf8"),ctx);vm.runInNewContext(fs.readFileSync("search/visual-data.js","utf8"),ctx);
-const have=ctx.window.BlacklineVisualData.plans,add=ctx.window.BlacklineCadData.plans.filter(x=>x.id.startsWith("amb-")&&x.image&&!have[x.id]);
-let src=fs.readFileSync("search/visual-data.js","utf8");
+/* Con un prefijo (node scripts/ambientes-visual.cjs amb-bano-vista), también se rehacen los que ya están y empiezan así. */
+const re=process.argv[2]||null;let src=fs.readFileSync("search/visual-data.js","utf8");
+const have=ctx.window.BlacklineVisualData.plans;if(re)for(const k of Object.keys(have))if(k.startsWith(re)){src=src.replace(new RegExp('  "'+k+'": "[^"]+",?\n'),m=>m.endsWith(',\n')?'':'');delete have[k]}
+const add=ctx.window.BlacklineCadData.plans.filter(x=>x.id.startsWith("amb-")&&x.image&&!have[x.id]);
 for(const x of add){const {data,w,h}=raster(fs.readFileSync(x.image.slice(1),"utf8"),size),hash=describe(data,w,h);if(!hash)throw Error(x.id);
  /* va después del último ambiente de su clase ya indexado, o al final de plans */
  const kin=Object.keys(have).filter(k=>k.split("-").slice(0,2).join("-")===x.id.split("-").slice(0,2).join("-")),after=kin.at(-1);
