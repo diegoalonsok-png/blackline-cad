@@ -79,7 +79,7 @@ const spot=()=>{const b=model.bounds,on=known();return on?[b.max[0]+1.2,(b.min[1
 /** Agrega piezas al modelo, elegidas para poder moverlas enseguida. at: punto del piso; sin punto, al lado de lo que hay. */
 function put(list,at){const base=known()?spec:{type:'blank',ink:spec.ink},n=(base.extra||[]).length,[x,y]=at||spot(),off=at?0:known()?Math.max(...list.map(e=>e.p?.w||e.half||1))/2:0;show({...base,extra:[...(base.extra||[]),...list.map(e=>({...e,x:(e.x||0)+x+off,y:(e.y||0)+y}))]},{view:!known()});ed.choose(list.map((_,i)=>n+i+1))}
 const groundAt=(cx,cy)=>{const r=$('stage').getBoundingClientRect(),q=stage.ray(cx-r.left,cy-r.top);if(!(q.d[2]<-.02))return null;const k=-q.o[2]/q.d[2];return [q.o[0]+q.d[0]*k,q.o[1]+q.d[1]*k]};let lib=null;
-async function library(dim){lib=lib||(await import('./blocks.js')).blocks({t,say,num,ground:groundAt,
+async function library(dim){const M=await import('./blocks.js?v=2');lib=lib||M.blocks({t,say,num,ground:groundAt,
  place:(g,name,at)=>{const half=Math.max(...g.parts.flatMap(p=>p.polys.flatMap(q=>q.map(v=>Math.abs(v[0])*2))));put([{...g,half}],at);say(name+t(' placed. Drag it to its spot.',' colocado. Arrastralo a su lugar.'),{undo:true})},
  flat:async(p,up,at)=>{// Un alzado, un corte o una vista de frente es un dibujo: no se levanta.
   if(/frontal|alzado|lateral|perfil|secci[oó]n|\bcorte\b|\b(?:front|side|elevation|section|rear)\b/i.test(p.name))up=false;if(!window.CAD2DDxfParser)await script('/cad-dxf-parser.js?v=20261224-2');const M=await import('./plan.mjs'),d=window.CAD2DDxfParser.parse(p.text,{explodeInserts:true,tagBlocks:true}),q=M.planOf(up?M.asBlock(d,p.name):d),th=up?M.raiseOf(q):null,got=up?M.looseThings(q):[];
