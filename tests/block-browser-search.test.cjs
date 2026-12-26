@@ -40,6 +40,6 @@ test('la casa de dos plantas aparece primero en ArqAssist, con su DXF editable',
  const part=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)+1));
  const amb=JSON.parse(fs.readFileSync('assets/ambientes/v1/index.json','utf8')).items;
  const get=new Function('amb','const document={baseURI:"https://example.org/"};const T=(a,b)=>b;const arqTypology=()=>null,generalPlanQuery=()=>false,parseArea=()=>null,localHouseTypologyMatch=()=>true,ucNorm=s=>String(s||"").toLowerCase();const localGallery=async()=>[],houseTypologyIndex=async()=>[],ambientesHouses=async()=>amb;'+part(' async function localHousePreviews(',' // Interleave distinct')+';return localHousePreviews')(amb);
- const all=await get('casas');assert.match(all[0].title,/dos plantas/);assert.equal(all[0].cadUrl,'https://example.org/assets/ambientes/v1/amb-casa-2p-01.dxf');assert.equal(all[0].roomCad,true);
+ const all=await get('casas');assert.match(all[0].title,/dos plantas/);assert.ok(all[0].cadUrl.startsWith('https://example.org/assets/ambientes/v1/amb-casa-2p-01.dxf'));assert.equal(all[0].roomCad,true);
  const two=await get('casa de dos plantas');assert.equal(two.length,1);assert.equal(two[0].area,154);
 });

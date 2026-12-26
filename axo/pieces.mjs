@@ -124,7 +124,7 @@ export function place(k,e){
  const T=PIECES[e.o],n=e.rep?.n||1;for(let i=0;i<n;i++){const from=k.parts.length,rot=(e.r||0)+(e.rep?.a||0)*i,dx=(e.rep?.x||0)*i,dy=(e.rep?.y||0)*i;
   put(k,0,0,0,0,()=>T.build(k,e.p,e.c,e));if(e.s||e.m)reshape(k.parts,from,e.s||1,e.m);if(e.rx||e.ry)tilt(k.parts,from,e.rx||0,e.ry||0);
   for(const p of k.parts.slice(from)){if(!T.g||T.g==='furniture'||T.g==='bath'||T.g==='site'||p.k!=='furniture'||e.o==='group');else p.k=T.g==='solids'?'solid':p.k}
-  /* Los ejes de la pieza, para dibujarla en planta con su grafismo. */if(T.g==='furniture'||T.g==='bath')for(const p of k.parts.slice(from))p.fr=[0,0,0,e.m?1:0,e.o,e.p||{},e.s||1];const a=k.parts.splice(from);put(k,e.x+dx,e.y+dy,e.z+(e.rep?.z||0)*i,rot,()=>{for(const p of a)k.parts.push(p)})}
+  /* Los ejes de la pieza, para dibujarla en planta con su grafismo (también el auto). */if(T.g==='furniture'||T.g==='bath'||e.o==='car')for(const p of k.parts.slice(from))p.fr=[0,0,0,e.m?1:0,e.o,e.p||{},e.s||1];const a=k.parts.splice(from);put(k,e.x+dx,e.y+dy,e.z+(e.rep?.z||0)*i,rot,()=>{for(const p of a)k.parts.push(p)})}
 }
 /* Inclinación sobre los ejes propios de la pieza: pasa a malla, porque cajas y muros sólo giran en planta. */
 function tilt(parts,from,rx,ry){const l=parts.splice(from),a=rx*Math.PI/180,b=ry*Math.PI/180,m=([x,y,z])=>{const Y=y*Math.cos(a)-z*Math.sin(a),Z=y*Math.sin(a)+z*Math.cos(a);return [x*Math.cos(b)+Z*Math.sin(b),Y,-x*Math.sin(b)+Z*Math.cos(b)]};for(const p of solids(l)){const polys=[];faces(p,(q,_,c)=>polys.push(Object.assign(q.map(m),{curve:c})));parts.push({t:'mesh',f:p.f,k:p.k,c:p.c,polys})}}
