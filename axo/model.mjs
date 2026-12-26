@@ -66,7 +66,7 @@ const lay=(k,id,x0,x1,y0,y1,tall)=>{const P=drawn(id[0]==='@'?id.slice(1):'casa-
 const LOOSE=/^(table|dining|coffee|island|chair|plant|lamp|rug|armchair)$/;
 for(const name of Object.keys(FURN)){const plain=FURN[name];FURN[name]=(k,o={})=>{const own=o.kit&&drawn(o.kit)?.length?o.kit:null,id=!own&&RICH.on&&fitted(name,o);if(!own&&(!id||!drawn('casa-'+id)?.length))return plain(k,o);
   const q=new Kit(),was=RICH.on;RICH.on=false;try{plain(q,o)}finally{RICH.on=was}const lo=[1/0,1/0],hi=[-1/0,-1/0];for(const p of solids(q.parts))faces(p,v=>{for(const w of v)for(let i=0;i<2;i++){if(w[i]<lo[i])lo[i]=w[i];if(w[i]>hi[i])hi[i]=w[i]}});
-  if(own){const s=span(drawn(own)),W=s.hi[0]-s.lo[0],D=s.hi[1]-s.lo[1],cx=(lo[0]+hi[0])/2,y1=LOOSE.test(name)?(lo[1]+hi[1])/2+D/2:hi[1];lay(k,'@'+own,cx-W/2,cx+W/2,y1-D,y1);return}
+  if(own){const s=span(drawn(own)),W=s.hi[0]-s.lo[0],D=s.hi[1]-s.lo[1],cx=(lo[0]+hi[0])/2,y1=LOOSE.test(name)?(lo[1]+hi[1])/2+D/2:hi[1];lay(k,'@'+own,cx-W/2,cx+W/2,y1-D,y1);if(name==='bed'&&hi[0]-lo[0]>(o.w||1.6)+.6&&W>1.2)for(const v of [-1,1])lay(k,'mesa-luz',cx+v*(W/2+.27)-.21,cx+v*(W/2+.27)+.21,y1-.46,y1-.04);return}
   if(name==='bed'){const w=(o.w||1.6)/2+.08;if(hi[0]>w+.3)for(const s of [-1,1])lay(k,'mesa-luz',s*(w+.25)-.21,s*(w+.25)+.21,hi[1]-.46,hi[1]-.04);lo[0]=-w;hi[0]=w}
   if(name==='kitchen'&&(o.w||3)>3.6){const n=Math.max(1,Math.round((hi[0]-lo[0]-3)/.6)),u=(hi[0]-lo[0]-3)/n;lay(k,id,lo[0],lo[0]+3,lo[1],hi[1]);for(let i=0;i<n;i++)lay(k,'cocina-modulo',lo[0]+3+i*u,lo[0]+3+(i+1)*u,lo[1],hi[1]);return}
   lay(k,id,lo[0],hi[0],lo[1],hi[1],name==='plant'||name==='lamp'?(o.h||(name==='lamp'?1.7:1.2)):0)}}
