@@ -667,6 +667,15 @@
 "type": "room",
 "w": 9.3,
 "d": 14.6
+},
+{
+"id": "amb-casa-2p-01",
+"es": "Casa en dos plantas con cochera para dos autos, tres dormitorios y cubierta verde · 11,00 × 14,00 m",
+"en": "Two-storey house with double carport, three bedrooms and green roof · 11.00 × 14.00 m",
+"cat": "house",
+"type": "room",
+"w": 11.0,
+"d": 14.0
 }
 ]
 }
