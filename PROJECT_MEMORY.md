@@ -260,3 +260,11 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - «Láminas» está en la cabecera, al lado de «Abrir plano o 3D», con el mismo tamaño y peso. Abre el mismo panel que «Láminas con rótulo».
 - Portal, «Caminá por adentro»: imagen del comedor elegida por Diego (`assets/casas/comedor.webp`).
 - Mind: el pincel va abajo a la derecha, redondo; en el chat se oculta en pantallas angostas.
+
+## 2026-12-25 · Ambientes, atajos 3D/BIM y pendientes pedidos por el responsable
+
+- Franja de ambientes del CAD: borde como la barra de ArqAssist, esquina rayada para el tamaño, **sin pinzamientos azules**; la barra de botones queda en una fila con nombres. Un ambiente elegido se arrastra tomándolo de cualquier parte (`index.html`, `blockGrip` con `body`).
+- 65 ambientes propios (`scripts/ambientes*.py`): 18 baños, 13 suites, 22 cocinas, 10 livings, 2 departamentos. Para sumar: escribir la función, `ambientes.py` → `ambientes-dwg.mjs` → `ambientes-catalogo.py` → `build-visual-index.cjs`, y la cantidad en `tests/ambientes.test.mjs`.
+- `axo/plan.mjs` `returns()`: tramos cortos de muro que doblan la esquina. Lo usan Styles, Axo, Mind y el capataz.
+- Portal: atajos en tres columnas parejas; cada orden de 3D y BIM se probó escribiéndola en el programa. Videos `ambientes` y `ambientes-color` con `scripts/portal-films/film.py`.
+- **Pendiente, en este orden:** (1) video «Personas caminando» con Casa Pilar y una o dos personas: `scripts/portal-films/gente.cjs` graba `behind`, `close` y `cut`; unirlas en `portal/media/people.mp4`. (2) «Lámina con cortes» de Casa Pilar sale a 1:125 con las cuatro fachadas: nunca bajar de 1:100, pasar fachadas a otra hoja; después renovar `portal/media/sheets-*.webp`. (3) **Blackline Detalles**: sitio parecido a Styles con detalles constructivos propios para insertar en el plano (corte de muro, umbral, ventana en corte, antepechos, cubierta y alero, fundación, parapeto, entrepiso), con el mismo sistema que los ambientes. (4) Axo: sector de bloques 3D más realistas, de licencia libre o propios; los 264 actuales quedan. No usar colecciones comerciales.
