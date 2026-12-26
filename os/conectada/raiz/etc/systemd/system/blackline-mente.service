@@ -1,0 +1,17 @@
+[Unit]
+Description=IA de Blackline OS, en este equipo
+[Service]
+ExecStart=/usr/lib/blackline/mente
+RuntimeDirectory=blackline-mente
+RuntimeDirectoryMode=0700
+Nice=5
+OOMScoreAdjust=800
+MemoryDenyWriteExecute=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost

@@ -53,7 +53,7 @@ def captura(toda, en):
     s = libre(f"{DESCARGAS}/{'Screenshot' if en else 'Captura'} {time.strftime('%Y-%m-%d %H.%M.%S')}.png"); r = subprocess.run([*yo, 'grim', *zona, s], env=amb, capture_output=True, text=True, timeout=20); return r.returncode, s, r.stderr
 def programa(u):
     """Un programa web en su propia ventana, con la misma sesión del navegador."""
-    if not re.fullmatch(r'https://[A-Za-z0-9.\-]+(:\d+)?(/[^\s\x00-\x1f"\'\\<>]*)?', u) or len(u) > 600: return MAL
+    if not re.fullmatch(r'(https://[A-Za-z0-9.\-]+(:\d+)?|http://127\.0\.0\.1:8181/(?:mind|games)(?=/))(/[^\s\x00-\x1f"\'\\<>]*)?', u) or len(u) > 600: return MAL
     x = entorno()
     if not x: return 1, '', 'pantalla'
     a, b, e = x; subprocess.Popen(['setpriv', f'--reuid={a}', f'--regid={b}', '--init-groups', '--', 'chromium', '--user-data-dir=/datos/navegador', f'--app={u}', '--ozone-platform=wayland'], env=e, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); return 0, '', ''
