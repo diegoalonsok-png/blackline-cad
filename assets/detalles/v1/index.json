@@ -1,0 +1,979 @@
+[
+{
+"id": "det-01",
+"cat": "detail",
+"es": "D-01 · Cubierta plana transitable con parapeto · 1:10",
+"en": "D-01 · Walkable flat roof with parapet · 1:10",
+"tags": "cubierta azotea terraza losa parapeto membrana",
+"tagsEn": "flat roof terrace slab parapet membrane",
+"image": "/assets/detalles/v1/det-01.svg?v=20261226",
+"url": "/assets/detalles/v1/det-01.dxf?v=20261226",
+"urlEn": "/assets/detalles/v1/det-01-en.dxf?v=20261226",
+"dwg": "/assets/detalles/v1/det-01.dwg?v=20261226",
+"dwgEn": "/assets/detalles/v1/det-01-en.dwg?v=20261226",
+"scale": 10,
+"refs": [
+[
+1,
+"Cupertina premoldeada de hormigón con goterón",
+"Precast concrete coping with drip"
+],
+[
+2,
+"Parapeto de ladrillo común 15 cm",
+"Solid brick parapet, 15 cm"
+],
+[
+3,
+"Babeta: membrana en canaleta, sellada",
+"Upstand: membrane tucked in a sealed chase"
+],
+[
+4,
+"Revoque exterior grueso y fino, hidrófugo",
+"Exterior two-coat render, water-repellent"
+],
+[
+5,
+"Junta perimetral con sellador elástico",
+"Perimeter joint with elastic sealant"
+],
+[
+6,
+"Baldosa cerámica sobre mortero de asiento",
+"Ceramic tile on mortar bed"
+],
+[
+7,
+"Membrana asfáltica con foil de aluminio 4 mm",
+"Asphalt membrane with aluminium foil, 4 mm"
+],
+[
+8,
+"Carpeta de concreto 1:3, 2 cm",
+"Cement screed 1:3, 2 cm"
+],
+[
+9,
+"Contrapiso alivianado con pendiente 1,5 %",
+"Lightweight screed laid to falls, 1.5 %"
+],
+[
+10,
+"Aislación térmica EPS 5 cm, 20 kg/m³",
+"Thermal insulation EPS 5 cm, 20 kg/m³"
+],
+[
+11,
+"Barrera de vapor: polietileno 200 µm",
+"Vapour barrier: polyethylene 200 µm"
+],
+[
+12,
+"Losa de hormigón armado 12 cm",
+"Reinforced concrete slab, 12 cm"
+],
+[
+13,
+"Cielorraso de yeso aplicado",
+"Gypsum plaster ceiling"
+],
+[
+14,
+"Viga de borde de hormigón armado",
+"Reinforced concrete edge beam"
+],
+[
+15,
+"Muro de ladrillo hueco 18 cm",
+"Hollow brick wall, 18 cm"
+]
+]
+},
+{
+"id": "det-02",
+"cat": "detail",
+"es": "D-02 · Entrepiso con piso de madera flotante y cielorraso suspendido · 1:10",
+"en": "D-02 · Intermediate floor with floating timber floor and suspended ceiling · 1:10",
+"tags": "entrepiso losa piso madera cielorraso suspendido placa de yeso zócalo",
+"tagsEn": "floor slab timber floor suspended ceiling plasterboard skirting",
+"image": "/assets/detalles/v1/det-02.svg?v=20261226",
+"url": "/assets/detalles/v1/det-02.dxf?v=20261226",
+"urlEn": "/assets/detalles/v1/det-02-en.dxf?v=20261226",
+"dwg": "/assets/detalles/v1/det-02.dwg?v=20261226",
+"dwgEn": "/assets/detalles/v1/det-02-en.dwg?v=20261226",
+"scale": 10,
+"refs": [
+[
+1,
+"Tabique de ladrillo hueco 12 cm, revocado",
+"Rendered hollow brick partition, 12 cm"
+],
+[
+2,
+"Zócalo de madera 7 cm",
+"Timber skirting, 7 cm"
+],
+[
+3,
+"Piso de madera machihembrado 20 mm, flotante",
+"Floating tongue-and-groove timber floor, 20 mm"
+],
+[
+4,
+"Junta de dilatación perimetral 1 cm",
+"Perimeter expansion gap, 1 cm"
+],
+[
+5,
+"Manta de polietileno espumado 3 mm",
+"Foamed polyethylene underlay, 3 mm"
+],
+[
+6,
+"Carpeta niveladora 2 cm",
+"Levelling screed, 2 cm"
+],
+[
+7,
+"Contrapiso de hormigón de cascote 6 cm",
+"Rubble concrete screed, 6 cm"
+],
+[
+8,
+"Losa de hormigón armado 12 cm",
+"Reinforced concrete slab, 12 cm"
+],
+[
+9,
+"Vela rígida de chapa galvanizada",
+"Galvanised steel hanger"
+],
+[
+10,
+"Lana de vidrio 50 mm",
+"Glass wool, 50 mm"
+],
+[
+11,
+"Perfil omega de chapa galvanizada",
+"Galvanised omega furring channel"
+],
+[
+12,
+"Buña perimetral con perfil ángulo",
+"Perimeter shadow gap with angle trim"
+],
+[
+13,
+"Placa de yeso 12,5 mm, juntas tomadas",
+"Plasterboard 12.5 mm, taped joints"
+]
+]
+},
+{
+"id": "det-03",
+"cat": "detail",
+"es": "D-03 · Fundación de muro exterior con cajón hidrófugo · 1:20",
+"en": "D-03 · Exterior wall foundation with damp-proof course · 1:20",
+"tags": "fundación zapata corrida cimiento cajón hidrófugo capa aisladora contrapiso terreno vereda",
+"tagsEn": "foundation strip footing damp proof course ground slab pavement",
+"image": "/assets/detalles/v1/det-03.svg?v=20261226",
+"url": "/assets/detalles/v1/det-03.dxf?v=20261226",
+"urlEn": "/assets/detalles/v1/det-03-en.dxf?v=20261226",
+"dwg": "/assets/detalles/v1/det-03.dwg?v=20261226",
+"dwgEn": "/assets/detalles/v1/det-03-en.dwg?v=20261226",
+"scale": 20,
+"refs": [
+[
+1,
+"Muro de ladrillo común 30 cm",
+"Solid brick wall, 30 cm"
+],
+[
+2,
+"Revoque exterior hidrófugo",
+"Water-repellent exterior render"
+],
+[
+3,
+"Capa aisladora horizontal superior",
+"Upper horizontal damp-proof course"
+],
+[
+4,
+"Zócalo cerámico 8 cm",
+"Ceramic skirting, 8 cm"
+],
+[
+5,
+"Piso cerámico sobre carpeta 2 cm",
+"Ceramic floor on 2 cm screed"
+],
+[
+6,
+"Capa aisladora vertical: cierra el cajón",
+"Vertical damp-proof course closing the box"
+],
+[
+7,
+"Contrapiso de hormigón pobre 12 cm",
+"Lean concrete ground slab, 12 cm"
+],
+[
+8,
+"Capa aisladora horizontal inferior",
+"Lower horizontal damp-proof course"
+],
+[
+9,
+"Vereda perimetral de hormigón con pendiente",
+"Perimeter concrete pavement laid to falls"
+],
+[
+10,
+"Film de polietileno 200 µm",
+"Polyethylene sheet, 200 µm"
+],
+[
+11,
+"Base de tosca compactada 10 cm",
+"Compacted base, 10 cm"
+],
+[
+12,
+"Relleno de tosca compactada",
+"Compacted fill"
+],
+[
+13,
+"Muro de cimiento de ladrillo común",
+"Solid brick footing wall"
+],
+[
+14,
+"Terreno natural",
+"Natural ground"
+],
+[
+15,
+"Zapata corrida de hormigón armado 70 × 30 cm",
+"Reinforced concrete strip footing, 70 × 30 cm"
+],
+[
+16,
+"Hormigón de limpieza 5 cm",
+"Blinding concrete, 5 cm"
+]
+]
+},
+{
+"id": "det-04",
+"cat": "detail",
+"es": "D-04 · Ventana de aluminio con DVH: dintel y alféizar · 1:10",
+"en": "D-04 · Aluminium window with double glazing: head and sill · 1:10",
+"tags": "ventana carpintería aluminio dvh dintel alféizar antepecho vano",
+"tagsEn": "window aluminium double glazing lintel sill opening",
+"image": "/assets/detalles/v1/det-04.svg?v=20261226",
+"url": "/assets/detalles/v1/det-04.dxf?v=20261226",
+"urlEn": "/assets/detalles/v1/det-04-en.dxf?v=20261226",
+"dwg": "/assets/detalles/v1/det-04.dwg?v=20261226",
+"dwgEn": "/assets/detalles/v1/det-04-en.dwg?v=20261226",
+"scale": 10,
+"refs": [
+[
+1,
+"Muro de ladrillo hueco 18 cm",
+"Hollow brick wall, 18 cm"
+],
+[
+2,
+"Revoque exterior hidrófugo",
+"Water-repellent exterior render"
+],
+[
+3,
+"Dintel de hormigón armado 20 cm",
+"Reinforced concrete lintel, 20 cm"
+],
+[
+4,
+"Sellador poliuretánico perimetral",
+"Perimeter polyurethane sealant"
+],
+[
+5,
+"Marco de aluminio, línea de 70 mm",
+"Aluminium frame, 70 mm system"
+],
+[
+6,
+"Hoja corrediza con burlete y felpa",
+"Sliding sash with gaskets and brush seal"
+],
+[
+7,
+"DVH 4 + 12 + 4 mm",
+"Double glazing 4 + 12 + 4 mm"
+],
+[
+8,
+"Marco inferior con desagüe",
+"Bottom frame with drainage slots"
+],
+[
+9,
+"Repisa interior de granito",
+"Granite inner sill"
+],
+[
+10,
+"Alféizar de granito con pendiente y goterón",
+"Granite sill with fall and drip"
+],
+[
+11,
+"Mortero de asiento",
+"Mortar bed"
+],
+[
+12,
+"Revoque interior a la cal, enlucido",
+"Lime plaster, finished"
+]
+]
+},
+{
+"id": "det-05",
+"cat": "detail",
+"es": "D-05 · Muro doble de ladrillo visto con cámara y aislación · 1:10",
+"en": "D-05 · Cavity wall with facing brick and insulation · 1:10",
+"tags": "muro doble ladrillo visto cámara de aire aislación losa puente térmico llave",
+"tagsEn": "cavity wall facing brick air gap insulation wall tie thermal bridge",
+"image": "/assets/detalles/v1/det-05.svg?v=20261226",
+"url": "/assets/detalles/v1/det-05.dxf?v=20261226",
+"urlEn": "/assets/detalles/v1/det-05-en.dxf?v=20261226",
+"dwg": "/assets/detalles/v1/det-05.dwg?v=20261226",
+"dwgEn": "/assets/detalles/v1/det-05-en.dwg?v=20261226",
+"scale": 10,
+"refs": [
+[
+1,
+"Barrera de vapor",
+"Vapour barrier"
+],
+[
+2,
+"Ladrillo hueco 12 cm",
+"Hollow brick, 12 cm"
+],
+[
+3,
+"Ladrillo visto 12 cm, junta tomada",
+"Facing brick, 12 cm, pointed joints"
+],
+[
+4,
+"Aislación térmica EPS 4 cm",
+"Thermal insulation EPS, 4 cm"
+],
+[
+5,
+"Revoque interior a la cal",
+"Lime plaster"
+],
+[
+6,
+"Cámara de aire ventilada 2 cm",
+"Ventilated air cavity, 2 cm"
+],
+[
+7,
+"Llave de anclaje de acero inoxidable cada 40 cm",
+"Stainless steel wall tie every 40 cm"
+],
+[
+8,
+"Zócalo cerámico",
+"Ceramic skirting"
+],
+[
+9,
+"Porcelanato sobre carpeta",
+"Porcelain tile on screed"
+],
+[
+10,
+"Barrera hidrófuga con salida a la cámara",
+"Cavity tray draining to the outside"
+],
+[
+11,
+"Junta abierta de drenaje cada 60 cm",
+"Open weep joint every 60 cm"
+],
+[
+12,
+"Contrapiso de cascote 6 cm",
+"Rubble screed, 6 cm"
+],
+[
+13,
+"Losa de hormigón armado: la aislación pasa por delante",
+"RC slab: insulation runs continuous in front of it"
+],
+[
+14,
+"Cielorraso de yeso aplicado",
+"Gypsum plaster ceiling"
+]
+]
+},
+{
+"id": "det-06",
+"cat": "detail",
+"es": "D-06 · Cubierta de chapa sobre estructura de madera con alero · 1:10",
+"en": "D-06 · Metal sheet roof on timber rafters with eaves · 1:10",
+"tags": "cubierta inclinada techo chapa madera cabio machimbre alero canaleta",
+"tagsEn": "pitched roof metal sheet timber rafter eaves gutter",
+"image": "/assets/detalles/v1/det-06.svg?v=20261226",
+"url": "/assets/detalles/v1/det-06.dxf?v=20261226",
+"urlEn": "/assets/detalles/v1/det-06-en.dxf?v=20261226",
+"dwg": "/assets/detalles/v1/det-06.dwg?v=20261226",
+"dwgEn": "/assets/detalles/v1/det-06-en.dwg?v=20261226",
+"scale": 10,
+"refs": [
+[
+1,
+"Chapa sinusoidal galvanizada C25, pendiente 15°",
+"Corrugated galvanised steel sheet, 15° pitch"
+],
+[
+2,
+"Solera de madera 2\" × 4\" anclada",
+"Anchored timber wall plate 2\" × 4\""
+],
+[
+3,
+"Membrana hidrófuga respirable",
+"Breathable roofing membrane"
+],
+[
+4,
+"Clavadera de madera 2\" × 2\"",
+"Timber batten 2\" × 2\""
+],
+[
+5,
+"Aislación térmica EPS 5 cm entre clavaderas",
+"EPS insulation 5 cm between battens"
+],
+[
+6,
+"Barrera de vapor",
+"Vapour barrier"
+],
+[
+7,
+"Cenefa de madera 1\" × 6\"",
+"Timber fascia board 1\" × 6\""
+],
+[
+8,
+"Entablonado machihembrado 1/2\", cielorraso visto",
+"Exposed 1/2\" tongue-and-groove boarding"
+],
+[
+9,
+"Canaleta de chapa galvanizada",
+"Galvanised steel gutter"
+],
+[
+10,
+"Viga de encadenado de hormigón armado",
+"Reinforced concrete ring beam"
+],
+[
+11,
+"Cabio de madera 2\" × 6\" cada 60 cm",
+"Timber rafter 2\" × 6\" at 60 cm centres"
+],
+[
+12,
+"Muro de ladrillo común 20 cm",
+"Solid brick wall, 20 cm"
+]
+]
+},
+{
+"id": "det-07",
+"cat": "detail",
+"es": "D-07 · Cubierta verde extensiva con parapeto de hormigón · 1:10",
+"en": "D-07 · Extensive green roof with concrete upstand · 1:10",
+"tags": "cubierta verde terraza jardín sustrato drenaje membrana antirraíz parapeto",
+"tagsEn": "green roof garden substrate drainage root barrier parapet",
+"image": "/assets/detalles/v1/det-07.svg?v=20261226",
+"url": "/assets/detalles/v1/det-07.dxf?v=20261226",
+"urlEn": "/assets/detalles/v1/det-07-en.dxf?v=20261226",
+"dwg": "/assets/detalles/v1/det-07.dwg?v=20261226",
+"dwgEn": "/assets/detalles/v1/det-07-en.dwg?v=20261226",
+"scale": 10,
+"refs": [
+[
+1,
+"Cupertina de chapa plegada con goterón",
+"Folded sheet metal coping with drip"
+],
+[
+2,
+"Parapeto de hormigón armado 15 cm",
+"Reinforced concrete upstand, 15 cm"
+],
+[
+3,
+"Membrana doble con lámina antirraíz",
+"Double membrane with root barrier"
+],
+[
+4,
+"Vegetación de bajo mantenimiento (sedum)",
+"Low-maintenance planting (sedum)"
+],
+[
+5,
+"Perfil de borde de aluminio",
+"Aluminium edge profile"
+],
+[
+6,
+"Sustrato liviano 12 cm",
+"Lightweight growing medium, 12 cm"
+],
+[
+7,
+"Franja de grava 25 cm junto al parapeto",
+"Gravel strip 25 cm along the upstand"
+],
+[
+8,
+"Filtro geotextil 150 g/m²",
+"Geotextile filter, 150 g/m²"
+],
+[
+9,
+"Placa nodular de drenaje y retención",
+"Dimpled drainage and retention board"
+],
+[
+10,
+"Carpeta de concreto 2 cm",
+"Cement screed, 2 cm"
+],
+[
+11,
+"Contrapiso alivianado con pendiente 1,5 %",
+"Lightweight screed laid to falls, 1.5 %"
+],
+[
+12,
+"Poliestireno extruido XPS 6 cm",
+"Extruded polystyrene XPS, 6 cm"
+],
+[
+13,
+"Barrera de vapor",
+"Vapour barrier"
+],
+[
+14,
+"Losa de hormigón armado 12 cm",
+"Reinforced concrete slab, 12 cm"
+]
+]
+},
+{
+"id": "det-08",
+"cat": "detail",
+"es": "D-08 · Balcón en voladizo con umbral y baranda de vidrio · 1:10",
+"en": "D-08 · Cantilevered balcony with threshold and glass balustrade · 1:10",
+"tags": "balcón voladizo baranda vidrio umbral goterón puerta ventana",
+"tagsEn": "balcony cantilever glass balustrade threshold drip door",
+"image": "/assets/detalles/v1/det-08.svg?v=20261226",
+"url": "/assets/detalles/v1/det-08.dxf?v=20261226",
+"urlEn": "/assets/detalles/v1/det-08-en.dxf?v=20261226",
+"dwg": "/assets/detalles/v1/det-08.dwg?v=20261226",
+"dwgEn": "/assets/detalles/v1/det-08-en.dwg?v=20261226",
+"scale": 10,
+"refs": [
+[
+1,
+"Pasamanos de acero inoxidable",
+"Stainless steel handrail"
+],
+[
+2,
+"Vidrio laminado templado 6 + 6 mm",
+"Laminated toughened glass 6 + 6 mm"
+],
+[
+3,
+"Puerta ventana de aluminio con DVH",
+"Aluminium French door with double glazing"
+],
+[
+4,
+"Marco inferior de aluminio con burlete",
+"Aluminium bottom frame with gasket"
+],
+[
+5,
+"Umbral de granito con pendiente",
+"Granite threshold with fall"
+],
+[
+6,
+"Baldosa cerámica antideslizante",
+"Slip-resistant ceramic tile"
+],
+[
+7,
+"Perfil U de aluminio anclado al canto",
+"Aluminium U-channel fixed to the slab edge"
+],
+[
+8,
+"Mortero de asiento",
+"Mortar bed"
+],
+[
+9,
+"Contrapiso y carpeta interior",
+"Interior screed"
+],
+[
+10,
+"Membrana de poliuretano bajo piso",
+"Polyurethane membrane under tiles"
+],
+[
+11,
+"Carpeta con pendiente 1 % hacia el borde",
+"Screed falling 1 % to the edge"
+],
+[
+12,
+"Escalón de 3 cm en la losa contra el ingreso de agua",
+"3 cm step in the slab against water ingress"
+],
+[
+13,
+"Losa en voladizo de hormigón armado 12 cm",
+"Cantilevered RC slab, 12 cm"
+],
+[
+14,
+"Revoque exterior bajo losa",
+"Exterior soffit render"
+],
+[
+15,
+"Goterón",
+"Drip groove"
+]
+]
+},
+{
+"id": "det-09",
+"cat": "detail",
+"es": "D-09 · Escalera de hormigón armado con revestimiento · 1:10",
+"en": "D-09 · Reinforced concrete stair with finishes · 1:10",
+"tags": "escalera hormigón peldaño alzada pedada nariz revestimiento",
+"tagsEn": "stair concrete tread riser nosing finish",
+"image": "/assets/detalles/v1/det-09.svg?v=20261226",
+"url": "/assets/detalles/v1/det-09.dxf?v=20261226",
+"urlEn": "/assets/detalles/v1/det-09-en.dxf?v=20261226",
+"dwg": "/assets/detalles/v1/det-09.dwg?v=20261226",
+"dwgEn": "/assets/detalles/v1/det-09-en.dwg?v=20261226",
+"scale": 10,
+"refs": [
+[
+1,
+"Losa de descanso de hormigón armado",
+"RC landing slab"
+],
+[
+2,
+"Mortero de asiento 2 cm",
+"Mortar bed, 2 cm"
+],
+[
+3,
+"Pedada de porcelanato 1 cm con nariz",
+"Porcelain tread 1 cm with nosing"
+],
+[
+4,
+"Losa de escalera de hormigón armado 12 cm",
+"Reinforced concrete stair slab, 12 cm"
+],
+[
+5,
+"Contrahuella de porcelanato",
+"Porcelain riser"
+],
+[
+6,
+"Enlucido de yeso bajo losa",
+"Gypsum plaster soffit"
+],
+[
+7,
+"Piso del nivel inferior",
+"Lower floor finish"
+]
+]
+},
+{
+"id": "det-10",
+"cat": "detail",
+"es": "D-10 · Muro de steel framing con EIFS sobre platea · 1:10",
+"en": "D-10 · Light steel frame wall with EIFS on raft · 1:10",
+"tags": "steel framing construcción en seco eifs osb montante solera platea",
+"tagsEn": "light steel frame drywall eifs osb stud track raft slab",
+"image": "/assets/detalles/v1/det-10.svg?v=20261226",
+"url": "/assets/detalles/v1/det-10.dxf?v=20261226",
+"urlEn": "/assets/detalles/v1/det-10-en.dxf?v=20261226",
+"dwg": "/assets/detalles/v1/det-10.dwg?v=20261226",
+"dwgEn": "/assets/detalles/v1/det-10-en.dwg?v=20261226",
+"scale": 10,
+"refs": [
+[
+1,
+"Barrera de vapor",
+"Vapour barrier"
+],
+[
+2,
+"Revoque base con malla y terminación acrílica",
+"Base coat with mesh and acrylic finish"
+],
+[
+3,
+"Montante PGC 100 cada 40 cm con lana de vidrio",
+"PGC 100 steel stud at 40 cm with glass wool"
+],
+[
+4,
+"Poliestireno expandido EPS 30 mm",
+"Expanded polystyrene EPS, 30 mm"
+],
+[
+5,
+"Barrera de agua y viento",
+"Water and wind barrier"
+],
+[
+6,
+"Placa de yeso 12,5 mm",
+"Plasterboard, 12.5 mm"
+],
+[
+7,
+"Placa OSB 11 mm",
+"OSB board, 11 mm"
+],
+[
+8,
+"Zócalo de madera",
+"Timber skirting"
+],
+[
+9,
+"Perfil de arranque de aluminio",
+"Aluminium starter track"
+],
+[
+10,
+"Solera PGU 100 sobre banda selladora",
+"PGU 100 track on sealing strip"
+],
+[
+11,
+"Piso vinílico sobre carpeta",
+"Vinyl floor on screed"
+],
+[
+12,
+"Platea de hormigón armado 15 cm",
+"Reinforced concrete raft, 15 cm"
+],
+[
+13,
+"Anclaje químico con varilla roscada",
+"Chemical anchor with threaded rod"
+],
+[
+14,
+"Film de polietileno 200 µm",
+"Polyethylene sheet, 200 µm"
+],
+[
+15,
+"Viga de borde de la platea",
+"Raft edge beam"
+],
+[
+16,
+"Suelo compactado",
+"Compacted soil"
+]
+]
+},
+{
+"id": "det-11",
+"cat": "detail",
+"es": "D-11 · Encuentro losa–muro con aislación térmica exterior · 1:10",
+"en": "D-11 · Slab–wall junction with external thermal insulation · 1:10",
+"tags": "aislación exterior eifs puente térmico losa muro fachada",
+"tagsEn": "external insulation etics thermal bridge slab wall facade",
+"image": "/assets/detalles/v1/det-11.svg?v=20261226",
+"url": "/assets/detalles/v1/det-11.dxf?v=20261226",
+"urlEn": "/assets/detalles/v1/det-11-en.dxf?v=20261226",
+"dwg": "/assets/detalles/v1/det-11.dwg?v=20261226",
+"dwgEn": "/assets/detalles/v1/det-11-en.dwg?v=20261226",
+"scale": 10,
+"refs": [
+[
+1,
+"Revoque base con malla de fibra de vidrio",
+"Base coat with glass-fibre mesh"
+],
+[
+2,
+"Revoque interior a la cal",
+"Lime plaster"
+],
+[
+3,
+"Muro de ladrillo hueco portante 18 cm",
+"Load-bearing hollow brick wall, 18 cm"
+],
+[
+4,
+"Aislación EPS 8 cm, pegada y fijada",
+"EPS insulation 8 cm, bonded and fixed"
+],
+[
+5,
+"Terminación texturada acrílica",
+"Textured acrylic finish"
+],
+[
+6,
+"Zócalo cerámico",
+"Ceramic skirting"
+],
+[
+7,
+"Porcelanato sobre carpeta",
+"Porcelain tile on screed"
+],
+[
+8,
+"Contrapiso de cascote 6 cm",
+"Rubble screed, 6 cm"
+],
+[
+9,
+"Cielorraso de yeso aplicado",
+"Gypsum plaster ceiling"
+],
+[
+10,
+"Tarugo de fijación con disco",
+"Insulation anchor with plate"
+],
+[
+11,
+"Viga y losa de hormigón: aislación continua delante",
+"RC beam and slab: insulation continuous in front"
+]
+]
+},
+{
+"id": "det-12",
+"cat": "detail",
+"es": "D-12 · Fundación de muro interior portante sobre viga y pilote · 1:20",
+"en": "D-12 · Interior load-bearing wall on ground beam and pile · 1:20",
+"tags": "fundación pilote viga de fundación muro portante capa aisladora",
+"tagsEn": "foundation pile ground beam load bearing wall damp proof course",
+"image": "/assets/detalles/v1/det-12.svg?v=20261226",
+"url": "/assets/detalles/v1/det-12.dxf?v=20261226",
+"urlEn": "/assets/detalles/v1/det-12-en.dxf?v=20261226",
+"dwg": "/assets/detalles/v1/det-12.dwg?v=20261226",
+"dwgEn": "/assets/detalles/v1/det-12-en.dwg?v=20261226",
+"scale": 20,
+"refs": [
+[
+1,
+"Muro portante de ladrillo común 20 cm",
+"Load-bearing solid brick wall, 20 cm"
+],
+[
+2,
+"Capa aisladora horizontal superior",
+"Upper horizontal damp-proof course"
+],
+[
+3,
+"Piso cerámico sobre carpeta",
+"Ceramic floor on screed"
+],
+[
+4,
+"Contrapiso de hormigón pobre 12 cm",
+"Lean concrete ground slab, 12 cm"
+],
+[
+5,
+"Capas aisladoras verticales a ambos lados",
+"Vertical damp-proof courses on both faces"
+],
+[
+6,
+"Film de polietileno 200 µm",
+"Polyethylene sheet, 200 µm"
+],
+[
+7,
+"Capa aisladora horizontal inferior",
+"Lower horizontal damp-proof course"
+],
+[
+8,
+"Relleno de tosca compactada",
+"Compacted fill"
+],
+[
+9,
+"Viga de fundación de hormigón armado 30 × 40 cm",
+"RC ground beam, 30 × 40 cm"
+],
+[
+10,
+"Cabezal de hormigón armado",
+"RC pile cap"
+],
+[
+11,
+"Terreno natural",
+"Natural ground"
+],
+[
+12,
+"Pilote de hormigón armado Ø 40 cm",
+"RC bored pile, Ø 40 cm"
+]
+]
+}
+]
