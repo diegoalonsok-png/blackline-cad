@@ -6,6 +6,7 @@ const valid=p=>!!p&&p.v===1&&typeof p.id==='string'&&/^[a-z0-9_-]{1,100}$/i.test
 const safe=u=>typeof u==='string'&&/^\/[A-Za-z0-9._~\/-]+$/.test(u)&&!u.includes('..')&&!u.startsWith('//');
 /** Contenido de un bloque 3D como triángulos por tinta. */
 async function solid(p){
+ if(/^ph-/.test(p.id))return (await import('./fine.mjs')).bringFine(p.id.slice(3));
  if(p.fmt==='obj')return readOBJ(String(p.text));
  const list=p.fmt==='glb'?[p.url]:p.parts;if(!Array.isArray(list)||!list.length||list.length>64||!list.every(safe))throw Error('bad');const parts=await Promise.all(list.map(async u=>{const r=await fetch(u);if(!r.ok)throw Error('net');return r.arrayBuffer()}));return trisOf(openGLB(await new Blob(parts).arrayBuffer()))}
 export function blocks({t,say,place,flat,num,ground}){

@@ -10,6 +10,7 @@
     "/assets/3d-object-library/v1/*",
     "/assets/render-ai/v1/*",
     "/blocks/polyhaven",
+    "/blocks/glb/*",
     "/search/api",
     "/search/related",
     "/search/overview",
