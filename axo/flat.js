@@ -19,7 +19,7 @@ export class FlatStage{
   const b=model.bounds,m=model.base,k=model.spec.ground==='hills'?1.35:1;this.box={min:b.min.slice(),max:b.max.slice()};if(m)for(const i of [0,1]){this.box.min[i]=Math.min(this.box.min[i],-m[i]/2*k);this.box.max[i]=Math.max(this.box.max[i],m[i]/2*k)}
  }
  /** Tapa del corte vertical: lo que sostiene la casa en gris oscuro; muebles y aberturas, en gris claro. */
- lid(){const S=this.u.side.value;if(S.w>1e8)return [];const k=[S.x,S.y,S.z,S.w].join();if(this.lidK!==k||this.lidM!==this.model){this.lidK=k;this.lidM=this.model;try{this.lidT=caps(this.model.parts,[S.x,S.y,S.z],S.w-.0008,c=>c.slice(2).map((_,i)=>[0,i+1,i+2])).map(t=>({v:t.tri,s:/^(?:wall|slab|column|beam|roof|stair|footing|ground)$/.test(t.k)}))}catch(e){this.lidT=[]}}return this.lidT}
+ lid(){const S=this.u.side.value;if(S.w>1e8)return [];const k=[S.x,S.y,S.z,S.w].join();if(this.lidK!==k||this.lidM!==this.model){this.lidK=k;this.lidM=this.model;try{this.lidT=caps(this.model.parts,[S.x,S.y,S.z],S.w-.0008,c=>c.slice(2).map((_,i)=>[0,i+1,i+2])).map(t=>({v:t.tri,s:/^(?:wall|slab|column|beam|roof|stair|footing|ground)$/.test(t.k),c:/^(?:slab|roof|beam|footing)$/.test(t.k)}))}catch(e){this.lidT=[]}}return this.lidT}
  /* Mismas consultas que la versión con placa: elegir, ubicar puntos y marcar. */
  select(l){this.marked=l;this.on=new Set(l)}
  triangles(){if(!this.T){const L=new Float32Array(this.t.n*3);for(let i=0;i<this.t.n;i++)L.fill(this.t.F[i],i*3,i*3+3);this.T={P:this.t.P,L,own:this.t.W,grp:this.t.Q}}return this.T}
@@ -49,7 +49,8 @@ export class FlatStage{
    for(let j=0;j<3;j++){const x=P[i*9+j*3],y=P[i*9+j*3+1];let z=P[i*9+j*3+2];if(z>cut){z=cut;over++}z+=up;v[j*3]=x;v[j*3+1]=y;v[j*3+2]=z}if(over===3)continue;
    if(mode){for(let j=0;j<3;j++){const z=Math.max(0,v[j*3+2]);v[j*3]+=z*.42;v[j*3+1]+=z*.3;v[j*3+2]=0}}
    put([[v[0],v[1],v[2]],[v[3],v[4],v[5]],[v[6],v[7],v[8]]],Z?white:mode?shade:this.on?.size&&this.on.has(this.t.W[i*3])?mark:C[i],I[i],mode)}
-  for(const q of this.lid())put(q.v,q.s?pack(120,125,130):pack(230,230,230),q.s?771:772,0);
+  for(const q of this.lid())put(q.v,q.c?pack(178,180,183):q.s?pack(120,125,130):pack(248,248,248),q.c?773:q.s?771:772,0);
+   /* Tapas del corte con su rayado, sobre el papel: el mueble con líneas finas y claras, la losa de hormigón con puntos. */{const st=Math.max(4,Math.round(5*S)),fl=pack(170,170,170),dk=pack(98,100,103);for(let y=0;y<h;y++)for(let x=0,i=y*w;x<w;x++,i++){const id=ib[i];if(id===772){if((x+y)%st===0)cb[i]=fl}else if(id===773){const cx=Math.floor(x/st),cy=Math.floor(y/st),hh=hash(cx,cy,7)>>>0;if(hh%5<2&&x%st===hh%st&&y%st===(hh>>>8)%st)cb[i]=dk}}}
   if(Z?.sun)this.cast(Z.sun,w,h,{ca,sa,ce,se,ox,oy,k});
   const wide=Math.max(1,Math.round(S*.95));for(let y=0;y<h-wide;y++)for(let i=y*w,end=i+w-wide;i<end;i++){const id=ib[i];if(id!==ib[i+1]||id!==ib[i+w]||wide>1&&(id!==ib[i+wide]||id!==ib[i+wide*w]))cb[i]=line}
   if(ss===1)this.x.putImageData(this.im,0,0);else{const c=this.tmp||=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(this.im,0,0);this.x.imageSmoothingEnabled=true;this.x.imageSmoothingQuality='high';this.x.drawImage(c,0,0,this.canvas.width,this.canvas.height)}
