@@ -79,7 +79,7 @@ const SYM=(()=>{const T=Math.PI*2,S=[];
    return [R(-W/2+.005,yt,W/2-.005,y1,.03),R(-W/2+.025,yt+.022,W/2-.025,y1-.02,.018),R(-.032,yt+t*.42,.032,yt+t*.42+.024,.012),
     egg(0,cy,bw,ry,.16),egg(0,cy-.012,bw*.7,ry*.74,.2),E(0,cy-ry*.18,bw*.34,ry*.36,30),L([-bw*.72,yt-.006],[bw*.72,yt-.006])]},
   bidet(W,D){const y1=D/2,p=Math.min(.06,D*.1),f=-D/2,bw=Math.min(W*.46,.18),ry=(y1-p-f)/2+.008,cy=f+ry,by=cy-ry*.12;
-   return [R(-W*.32,y1-p,W*.32,y1,.015),egg(0,cy,bw,ry,.1),egg(0,by,bw*.62,ry*.6,.06),C(0,by,.014,14),...tap(0,cy+ry*.66,ry*.3,.021),C(-bw*.5,cy+ry*.62,.011,12),C(bw*.5,cy+ry*.62,.011,12)]},
+   return [R(-W*.46,y1-p,W*.46,y1,.02),egg(0,cy,bw,ry,.1),egg(0,by,bw*.62,ry*.6,.06),C(0,by,.014,14),...tap(0,cy+ry*.66,ry*.3,.021),C(-bw*.5,cy+ry*.62,.011,12),C(bw*.5,cy+ry*.62,.011,12)]},
   basin(W,D){const n=W>=1.25?2:1,o=[R(-W/2,-D/2,W/2,D/2,.012),L([-W/2+.008,-D/2+.025],[W/2-.008,-D/2+.025])],cell=W/n;
    for(let i=0;i<n;i++){const cx=-W/2+cell*(i+.5),bw=Math.min(.27,cell/2-.07),bd=Math.min(.19,D*.36),cy=-D/2+.04+bd+.01;o.push(R(cx-bw,cy-bd,cx+bw,cy+bd,Math.min(bw,bd)*.85),R(cx-bw+.022,cy-bd+.022,cx+bw-.022,cy+bd-.022,Math.min(bw,bd)*.72),C(cx,cy,.017,14),...tap(cx,Math.min(D/2-.045,cy+bd+.045),.06))}
    return o},
