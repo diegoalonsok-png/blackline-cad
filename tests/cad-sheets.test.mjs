@@ -29,3 +29,32 @@ test('la lista de formatos ofrece cada lámina apaisada y vertical',()=>{
   assert.deepEqual(S.orients(['B',17*25.4,11*25.4,'17 × 11 in'],L).map(o=>o[1]),['B apaisada · 17 × 11 in','B vertical · 11 × 17 in']);
   const src=read('cad-sheets.js');assert.match(src,/F\[st\.family\]\.list\.flatMap\(q=>orients\(q,L\)\)/);assert.match(src,/const \[n,o\]=v\.split\('@'\);st\.name=n;if\(o\)st\.portrait=o==='port'/);
 });
+
+test('cada viewport de planta, alzado o corte de Axo puede llevar su propio estilo visual',()=>{
+  const src=readFileSync(new URL('../axo/sheets.mjs',import.meta.url),'utf8');
+  assert.match(src,/const VLOOK=l=>l==='line'\|\|l==='colour'\|\|!!LOOKS\[l\]/);
+  assert.match(src,/const pick=v=>\{const theme0=T0\(\),ink=IK\(v\),theme=TH\(v\),/);
+  assert.match(src,/\(\(\{v,s,x,y:y0,w,T,k\}\)=>\{const ink=IK\(v\),theme=TH\(v\);/);
+  assert.match(src,/\(v=>\(\{v,id,s:trim\(v,pick\(v\)\)\}\)\)\(vl\(v,id\)\)/);
+  assert.match(src,/if\(q\.s&&!q\.T&&q\.v\.id!=='axon'\)\{const Y=el\('select'/);
+  assert.match(src,/t\('Visual style','Estilo visual'\)/);
+  // Una vista con estilo propio no reutiliza la imagen de otra con otro estilo.
+  assert.match(src,/key=v\.id\+\(plain\?'-line':''\)\+\(show\.shadow\?'':'-clean'\)\+\(theme\?'-'\+theme:''\)/);
+});
+
+test('una planta de la lámina puede llevar luces y sombras con el motor de la casa abierta',()=>{
+  const src=readFileSync(new URL('../axo/sheets.mjs',import.meta.url),'utf8');
+  assert.match(src,/lit:id=>!!D\.vp\[id\]\?\.lit/);
+  // La planta con luces usa la casa abierta: muros bajos, el sol por las ventanas de la casa entera y las luces de cada ambiente.
+  assert.match(src,/if\(v\.vlit\)\{const L0=lk\|\|spec\.ink,o=openHouse\(shown\(model\),v\.az\|\|0,places\(\),PLAN\)/);
+  assert.match(src,/lamps:lampsOf\(places\(\)\),glass:\.34,ray:\{az:sunSide\(model\),house:model\}/);
+  assert.match(src,/\(v\.vlit\?'-lit'\+\(v\.vlook\|\|theme0\):''\)/);
+  assert.match(src,/t\('Lights and shadows','Luces y sombras'\)/);
+  assert.match(src,/import \{[^}]*lampsOf[^}]*sunSide[^}]*\} from '\.\/abierta\.mjs'/);
+});
+
+test('la vista con luces lee el estilo de la lámina sin tropezar con el suyo',()=>{
+  const src=readFileSync(new URL('../axo/sheets.mjs',import.meta.url),'utf8');
+  assert.match(src,/const pick=v=>\{const theme0=T0\(\),ink=IK\(v\),theme=TH\(v\)/);
+  assert.doesNotMatch(src,/const theme0=theme,/);
+});
