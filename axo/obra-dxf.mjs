@@ -1,5 +1,5 @@
 /* Blackline · lleva lo que corrigió el capataz al archivo DXF original (25 dic 2026). Sólo cambia las entidades que hay que cambiar: el resto del archivo queda igual, línea por línea. */
-import {steps,by,tidy,layerFor,LAYERS} from './obra.mjs?v=1';
+import {steps,by,tidy,layerFor,LAYERS} from './obra.mjs?v=3';
 const R=Math.PI/180,D=180/Math.PI,num=v=>String(Math.round(v*1e8)/1e8);
 /* Pares código/valor en registros: cada registro empieza con un 0. */
 function records(text){const l=text.split(/\r\n|\r|\n/),out=[];let r=null;for(let i=0;i+1<l.length;i+=2){const c=+l[i],v=l[i+1];if(c===0){r={t:v.trim(),g:[]};out.push(r)}r?r.g.push([c,v]):out.push(r={t:'',g:[[c,v]]})}return out}

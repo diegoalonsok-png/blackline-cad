@@ -3,6 +3,8 @@
 Copia el mismo sistema del medio de arranque, así que lo instalado es exactamente lo que se probó. Nunca ofrece ni acepta el medio de arranque."""
 import json, os, re, subprocess, sys, time
 AVANCE = '/run/blackline-instalar'; MEDIO = '/run/live/medium'; MIN = 8 << 30
+# El sistema y, si viene, el modelo de lenguaje.
+def PIEZAS(): return [f for f in ('vmlinuz', 'initrd', 'filesystem.squashfs', 'mente.gguf') if os.path.exists(f'{MEDIO}/live/{f}')]
 def corre(*a, **k): return subprocess.run(a, check=True, capture_output=True, text=True, **k).stdout
 def discos():
     todo = json.loads(corre('lsblk', '-bJo', 'NAME,TYPE,SIZE,MODEL,RO,TRAN,RM,PKNAME,LABEL,FSTYPE,MOUNTPOINTS'))['blockdevices']
@@ -28,8 +30,8 @@ def instalar(d):
         time.sleep(.2)
     corre('mkfs.vfat', '-F', '32', '-n', 'BLACKLINEOS', p(2)); corre('mkfs.ext4', '-qF', '-L', 'BLACKLINE', p(3)); os.makedirs(M, exist_ok=True); corre('mount', p(2), M)
     try:
-        os.makedirs(f'{M}/live'); total = sum(os.path.getsize(f'{MEDIO}/live/{f}') for f in ('vmlinuz', 'initrd', 'filesystem.squashfs')); os.path.exists(f'{MEDIO}/live/SUMA') and open(f'{M}/live/SUMA', 'w').write(open(f'{MEDIO}/live/SUMA').read()); hecho = 0
-        for f in ('vmlinuz', 'initrd', 'filesystem.squashfs'):
+        os.makedirs(f'{M}/live'); total = sum(os.path.getsize(f'{MEDIO}/live/{f}') for f in PIEZAS()); os.path.exists(f'{MEDIO}/live/SUMA') and open(f'{M}/live/SUMA', 'w').write(open(f'{MEDIO}/live/SUMA').read()); hecho = 0
+        for f in PIEZAS():
             with open(f'{MEDIO}/live/{f}', 'rb') as a, open(f'{M}/live/{f}', 'wb') as b:
                 while t := a.read(4 << 20): b.write(t); hecho += len(t); b.flush(); os.fdatasync(b.fileno()); dice(8 + 78 * hecho // total, 'copia')
         dice(88, 'arranque'); uuid = corre('blkid', '-s', 'UUID', '-o', 'value', p(2)).strip(); os.makedirs(f'{M}/boot/grub')
@@ -45,7 +47,7 @@ def instalar(d):
         try: subprocess.run(['cp', '-a', '/datos/.', D + '/'], capture_output=True)
         finally: corre('umount', D)
         corre('sync')
-        for f in ('vmlinuz', 'initrd', 'filesystem.squashfs'): corre('cmp', f'{MEDIO}/live/{f}', f'{M}/live/{f}')
+        for f in PIEZAS(): corre('cmp', f'{MEDIO}/live/{f}', f'{M}/live/{f}')
     finally: subprocess.run(['umount', M], capture_output=True)
     dice(100, 'listo')
 if __name__ == '__main__':

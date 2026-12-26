@@ -1,5 +1,5 @@
 /* Blackline Axo · menú del botón derecho sobre una puerta o ventana (24 dic 2026): cada estilo se muestra con las medidas del vano elegido. */
-import {solids,faces} from './model.mjs';import {pick} from './pick.mjs';import {LOOKS} from './looks.js?v=1';import {stylesOf,styleOf} from './leaves.mjs';
+import {solids,faces} from './model.mjs';import {pick} from './pick.mjs';import {LOOKS} from './looks.js?v=2';import {stylesOf,styleOf} from './leaves.mjs';
 const NS='http://www.w3.org/2000/svg',el=(n,o={},...k)=>{const e=Object.assign(document.createElement(n),o);e.append(...k);return e};
 /** Vano que hay en un punto del modelo, con el muro que lo aloja. */
 export function openingAt(parts,q){let best=null;for(const w of parts){if(w.t!=='wall')continue;const a=((w.rot||0)+(w.along==='y'?90:0))*Math.PI/180,dx=q[0]-w.x,dy=q[1]-w.y,u=dx*Math.cos(a)+dy*Math.sin(a),v=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a)),z=q[2]-w.z;if(v>w.th/2+.12)continue;for(const o of w.openings)if(!o.void&&Math.abs(u-o.at)<=o.w/2+.02&&z>=o.sill-.02&&z<=o.sill+o.h+.02&&(!best||v<best.v))best={w,o,v}}return best}

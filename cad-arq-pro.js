@@ -671,7 +671,7 @@ EXT.overlays.push(()=>{
  const ref=S().tool==='select'&&S().selected.length===1&&!gripDrag&&!pick.active?variantSelection():null;
  if(ref&&variantDismissed===ref.id)return;
   if(ref&&variantActive===ref.id&&$('arqVariantMenu')?.isConnected)return;
- const ctx=ref&&variantContext(ref);
+ /* Un ambiente completo no se cambia por una alfombra. */const ctx=ref&&!CORE.state?.blocks?.[ref.blockName]?.room&&variantContext(ref);
  const eligible=ref&&ctx&&ctx.items.length>0;
  if(!eligible){if(variantActive)closeVariantMenu(false);if(!ref||ref.id!==variantDismissed)variantDismissed='';return}
  
@@ -1870,7 +1870,7 @@ function openArchitectureBar(focus=true){
 #cadArqInstructionBar.arq-expanded{border-radius:22px;align-items:flex-start}
 #cadArqInstructionBar.arq-expanded b{margin-top:11px}
 #cadArqInstructionBar.arq-expanded .qb-sep{margin-top:6px}
-#cadArqInstructionBar.arq-min textarea,#cadArqInstructionBar.arq-min button[aria-label="Abrir catálogo de plantas"],#cadArqInstructionBar.arq-min [data-arq-run],#cadArqInstructionBar.arq-min [data-arq-voice],#cadArqInstructionBar.arq-min [data-arq-web],#cadArqInstructionBar.arq-min [data-arq-foreman],#cadArqInstructionBar.arq-min .qb-sep{display:none}
+#cadArqInstructionBar.arq-min textarea,#cadArqInstructionBar.arq-min button[aria-label="Abrir catálogo de plantas"],#cadArqInstructionBar.arq-min [data-arq-run],#cadArqInstructionBar.arq-min [data-arq-voice],#cadArqInstructionBar.arq-min [data-arq-web],#cadArqInstructionBar.arq-min [data-arq-foreman],#cadArqInstructionBar.arq-min [data-arq-sheet],#cadArqInstructionBar.arq-min .qb-sep{display:none}
 `;document.head.append(css);
   bar=document.createElement('div');bar.id='cadArqInstructionBar';bar.setAttribute('role','region');bar.setAttribute('aria-label','ARQASSIST');
   bar.innerHTML='<button class="qb-handle" type="button" title="Arrastrar · doble clic para plegar / Drag · double-click to collapse">⠿</button><b>ARQASSIST</b><span class="qb-sep"></span><textarea rows="1" wrap="soft" data-arq-text aria-label="Architectural instruction" autocomplete="off" spellcheck="false" placeholder="Habitaciones x 5 · Pileta 8 x 4 · Cocheras x 6 de 2,5 x 5"></textarea><span class="qb-sep"></span><button type="button" data-arq-run title="Dibujar / Draw" aria-label="Dibujar / Draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button type="button" data-arq-mind title="Preguntarle a Mind / Ask Mind" aria-label="Preguntarle a Mind / Ask Mind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5l8 8.5L20 5v14"/></svg></button><button type="button" data-arq-close title="Ocultar / Hide ARQASSIST" aria-label="Ocultar / Hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>';
@@ -1881,7 +1881,9 @@ function openArchitectureBar(focus=true){
   // Lleva lo escrito a Blackline Search, en otra pestaña. El texto va después del «#»: no pasa por el servidor en la dirección.
   const web=document.createElement('button');web.type='button';web.dataset.arqWeb='';web.title='Buscar en la web / Search the web';web.setAttribute('aria-label',web.title);web.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-5 5.2-5 11.800 0 17 5-5.200 5-11.800 0-17"/></svg>';web.onclick=()=>{const q=input.value.trim().slice(0,300);window.open('/search/'+(q?'#q='+encodeURIComponent(q):''),'_blank','noopener')};bar.insertBefore(web,run);
   // El capataz revisa y corrige la planta que está en el dibujo.
-  if(window.BlacklineForeman)bar.insertBefore(window.BlacklineForeman.button(),bar.querySelector('[data-arq-close]'));
+  if(window.BlacklineForeman)bar.insertBefore(window.BlacklineForeman.button(),bar.querySelector('[data-arq-close]'));if(window.BlacklineNorth)bar.insertBefore(window.BlacklineNorth.button(),bar.querySelector('[data-arq-close]'));
+  // Lámina con cortes: un clic lleva la planta abierta a 3D y la devuelve en una hoja con rótulo.
+  if(window.BlacklineAutoSheet)bar.insertBefore(window.BlacklineAutoSheet.button(),bar.querySelector('[data-arq-close]'));
   let recognition=null;
   const stopDictation=()=>{const rec=recognition;recognition=null;mic.setAttribute('aria-pressed','false');if(rec)try{rec.abort()}catch(e){}};
   mic.onclick=()=>{
@@ -1990,6 +1992,8 @@ function openArchitectureBar(focus=true){
    if(run.disabled)return;stopDictation();const raw=input.value.trim().replace(/\s+/g,' ');if(!raw){input.focus();return}
    if(S().tool!=='select'||S().stage.length){CORE.toast('Terminá el comando CAD actual o presioná Esc / Finish current CAD command first');return}
    const autoDim=window.CAD2D_AUTO_DIM?.mode(raw);if(autoDim){EXT.cancelArchitectureCommand();window.CAD2D_AUTO_DIM.run(autoDim);return;}
+   if(window.BlacklineRoomsBar?.ask(raw)){input.value='';return true}
+   {const want=window.BlacklineAutoSheet&&S().entities.length>3&&!/\b(?:detalles?|egip\w*|details?)\b/i.test(raw)?await window.BlacklineAutoSheet.asked(raw):null;if(want){EXT.cancelArchitectureCommand();input.value='';run.disabled=true;try{const r=window.BlacklineOrders?await window.BlacklineOrders.ask(raw):[await window.BlacklineAutoSheet.run(want)];CORE.toast(r.map(q=>q.say).join(' '))}finally{run.disabled=false}return;}}
    if(window.BlacklineLaminas?.parse(raw)&&!/\b(?:ba[ñn]os?|cocinas?|detalles?|egip\w*|bathrooms?|kitchens?|details?)\b/i.test(raw)){EXT.cancelArchitectureCommand();window.BlacklineLaminas.open(raw);return;}
    const route=arqRouteOf(raw);
    if(route.kind==='calco'){EXT.cancelArchitectureCommand();if(window.CAD2D_CALCO)await window.CAD2D_CALCO();else CORE.toast('CALCO no disponible; actualizá la página.');return;}

@@ -809,17 +809,30 @@ $("premium").onclick=()=>showQuantum($("quantum").hidden);$("closeQuantum").oncl
 
 
 const localized=[...document.querySelectorAll("[data-es],[data-es-aria],[data-es-placeholder],[data-es-title]")].map(node=>({node,text:node.hasAttribute("data-es")?node.textContent:null,aria:node.getAttribute("aria-label"),placeholder:node.getAttribute("placeholder"),title:node.getAttribute("title")}));
-function setLanguage(next){
+function setLanguage(next,updateLink=true){
  const old=lang;lang=next;document.documentElement.lang=lang;
  for(const x of localized){const n=x.node;if(x.text!==null)n.textContent=lang==="es"?n.dataset.es:x.text;
  for(const [key,attr] of [["aria","aria-label"],["placeholder","placeholder"],["title","title"]]){const v=n.dataset["es"+key[0].toUpperCase()+key.slice(1)];if(v!==undefined)n.setAttribute(attr,lang==="es"?v:x[key]);}}
- $("lang").setAttribute("aria-label",lang==="en"?"Switch language to Spanish":"Cambiar idioma a inglés");$("lang").textContent=lang==="en"?"EN / ES":"ES / EN";
+ const target=$("langTarget");
+ target.textContent=tr("Español","English");
+ target.lang=tr("es","en");
+ $("lang").setAttribute("aria-label",tr("Español · Switch to Spanish","English · Cambiar a inglés"));
+ $("searchGuide").setAttribute("href",tr("/search/guide","/search/guia"));
+ // Only the current link remembers the choice. Never put the search box in the address.
+ if(updateLink){
+  try{
+   const url=new URL(location.href);
+   if(lang==="es")url.searchParams.set("lang","es");
+   else url.searchParams.delete("lang");
+   history.replaceState(history.state,"",url);
+  }catch{/* The interface still works when history access is restricted. */}
+ }
  paintLook();updateScopes();window.BlacklineHome?.paint();if(cadHits.length)renderCatalogue();if(old!==lang)stopSummary();if(photos.length)renderPhotos();if(rows.length)render(lastResearch);if(report)showCounts();
  if($("correction").childElementCount)showCorrection($("q").value);
  let status=$("status").textContent;
  if(old!==lang){const entries=Object.entries(translations).map(([es,en])=>old==="es"?[es,en]:[en,es]).sort((a,b)=>b[0].length-a[0].length);const exact=entries.find(([a])=>status===a);if(exact)status=exact[1];else if(/^\d+ /.test(status)){for(const [a,b] of entries)if(status.includes(a))status=status.replace(a,b)}$("status").textContent=status;}
 }
-$("lang").onclick=()=>{setLanguage(lang==="en"?"es":"en");try{localStorage.setItem("blackline-search-language",lang)}catch{}};
+$("lang").onclick=()=>setLanguage(tr("es","en"));
 
 const codeEditor=$("codeText"),codePanel=$("codePanel");
 function clearCode(){codeEditor.value="";$("codeStatus").textContent="";}
@@ -889,8 +902,8 @@ if(typeof window.requestIdleCallback==="function"){
    if(window.BlacklineCadSearch&&window.BlacklineCadData)catalogue??=window.BlacklineCadSearch.create(window.BlacklineCadData);
  });
 }
-// English unless the person chose Spanish here or the link asks for it.
-setLanguage((()=>{const q=new URLSearchParams(location.search).get("lang");if(q==="es"||q==="en")return q;try{return localStorage.getItem("blackline-search-language")==="es"?"es":"en"}catch{return "en"}})());
+// A fresh visit always starts in English, even with an older saved preference.
+setLanguage(new URLSearchParams(location.search).get("lang")==="es"?"es":"en",false);
 $("q").addEventListener("keydown",e=>{
  if(e.key==="Escape"&&run){e.preventDefault();$("cancel").click()}
 });

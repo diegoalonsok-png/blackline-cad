@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-  <url><loc>https://blackline-cad.org/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://blackline-cad.org/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://blackline-cad.org/mind/sandbox</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://blackline-cad.org/mind/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://blackline-cad.org/mind/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://blackline-cad.org/games/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/games/chess</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/games/solitaire</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/games/cube</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/games/towers</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://blackline-cad.org/styles/</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://blackline-cad.org/portal/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://blackline-cad.org/styles/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://blackline-cad.org/portal/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://blackline-cad.org/manual-comandos</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/legal</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://blackline-cad.org/acerca</loc><lastmod>2026-12-25</lastmod></url>
@@ -69,11 +69,11 @@
   <url><loc>https://blackline-cad.org/bim-example</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/guia-xref</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/xref-guide</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://blackline-cad.org/axo/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://blackline-cad.org/axo/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://blackline-cad.org/axo/dwg-to-3d</loc><lastmod>2026-12-25</lastmod><video:video><video:thumbnail_loc>https://blackline-cad.org/portal/media/plano3d-en.webp</video:thumbnail_loc><video:title>A DWG floor plan raised to 3D in the browser</video:title><video:description>A DWG house plan opens at scale in Blackline Axo and one button raises walls, doors and windows as editable pieces.</video:description><video:content_loc>https://blackline-cad.org/portal/media/plano3d-en.mp4</video:content_loc><video:duration>9</video:duration><video:publication_date>2026-12-24T00:35:00-03:00</video:publication_date></video:video></url>
   <url><loc>https://blackline-cad.org/axo/dwg-a-3d</loc><lastmod>2026-12-25</lastmod><video:video><video:thumbnail_loc>https://blackline-cad.org/portal/media/plano3d-es.webp</video:thumbnail_loc><video:title>Una planta DWG levantada en 3D en el navegador</video:title><video:description>Una planta DWG se abre a escala en Blackline Axo y un botón levanta muros, puertas y ventanas como piezas editables.</video:description><video:content_loc>https://blackline-cad.org/portal/media/plano3d-es.mp4</video:content_loc><video:duration>9</video:duration><video:publication_date>2026-12-24T00:35:00-03:00</video:publication_date></video:video></url>
-  <url><loc>https://blackline-cad.org/axo/guide</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://blackline-cad.org/axo/guia</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://blackline-cad.org/axo/guide</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://blackline-cad.org/axo/guia</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://blackline-cad.org/reality/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/dwg-a-pdf</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/dwg-to-pdf</loc><lastmod>2026-12-25</lastmod></url>
@@ -111,8 +111,8 @@
   <url><loc>https://blackline-cad.org/convert/webp-to-jpg</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/proteger-pdf</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/convert/protect-pdf</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://blackline-cad.org/blocks/</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://blackline-cad.org/os/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://blackline-cad.org/blocks/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://blackline-cad.org/os/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://blackline-cad.org/os/old-computers/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/os/es/computadora-vieja/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/os/run-from-usb/</loc><lastmod>2026-12-25</lastmod></url>
@@ -123,10 +123,10 @@
   <url><loc>https://blackline-cad.org/os/es/raspberry-pi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/os/wifi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/os/es/wifi/</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://blackline-cad.org/os/es/</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://blackline-cad.org/plans/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://blackline-cad.org/os/es/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://blackline-cad.org/plans/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://blackline-cad.org/instalar-cad</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://blackline-cad.org/search/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://blackline-cad.org/search/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://blackline-cad.org/software-bim-online</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/online-bim-software</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://blackline-cad.org/mind/monitor</loc><lastmod>2026-12-25</lastmod></url>
@@ -144,5 +144,5 @@
   <url><loc>https://blackline-cad.org/search/guia</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/about</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://blackline-cad.org/install-cad</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://blackline-cad.org/os/app/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://blackline-cad.org/os/app/</loc><lastmod>2026-12-26</lastmod></url>
 </urlset>

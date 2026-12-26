@@ -21,6 +21,6 @@ function cad3d(ids){
  if(global.BlacklineCAD3DWindow?.())return true;
  document.getElementById('cad3dOpen')?.click();let n=0;(function go(){if(!global.BLACKLINE_RAISE)return;if(global.BlacklinePlan3D?.take?.())return;if(n++<300)setTimeout(go,200)})();return true;
 }
-global.BlacklineTransfer=Object.freeze({axo,cad3d,mind,study:data=>pass(mindPage('study'),JSON.stringify(data),'application/json'),ask:q=>!!global.open(mindPage('ask')+encodeURIComponent(String(q).slice(0,900)),'_blank'),ready:()=>!!global.CAD2D_CORE?.state?.entities?.length});
+global.BlacklineTransfer=Object.freeze({axo,cad3d,mind,drawing,study:data=>pass(mindPage('study'),JSON.stringify(data),'application/json'),ask:q=>!!global.open(mindPage('ask')+encodeURIComponent(String(q).slice(0,900)),'_blank'),ready:()=>!!global.CAD2D_CORE?.state?.entities?.length});
 for(const [q,go] of [['#tabs a[href="/axo/"]',axo],['#cadMindOpen',mind]])document.querySelectorAll(q).forEach(a=>a.addEventListener('click',e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;if(global.BlacklineTransfer.ready()&&go(global.CAD2D_CORE.state.selected))e.preventDefault()}));
 })(window);

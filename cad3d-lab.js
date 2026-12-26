@@ -6182,7 +6182,7 @@ function build(){
  if(root)return;
  root=document.createElement('section');root.id='cad3dLab';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-label','Blackline CAD 3D');
  root.innerHTML='<div class="head"><button type="button" class="btn" data-cad3d-file-menu aria-haspopup="menu" aria-expanded="false" title="Blackline CAD · File menu" aria-label="Blackline CAD3D File menu">'+ico('cube')+'</button><strong>BLACKLINE · CAD3D</strong><button type="button" class="btn" data-open-local title="Open… · Ctrl+O / Cmd+O · Abrir archivo local" aria-label="Open local file">'+ico('folder-open')+'</button><div class="stretch"></div>'+
- '<div class="cad3dRenderEntry"><button type="button" class="btn cad3dHeadSun" data-head-sun title="Sol: hora, dirección, altura e intensidad">'+ico('sun')+'<span>SOL</span></button><button type="button" class="btn cad3dHeadRender" data-head-render title="Render de la vista actual con el sol y el estilo elegidos">'+ico('renderSketch')+'<span>RENDER</span></button></div><div style="display:none!important" aria-hidden="true"><select class="cad3dRenderModeQuick"><option value="legacy">Croquis</option></select><button type="button" class="cad3dRenderSketchLaunch" tabindex="-1"></button></div><button type="button" class="btn cad3dPlanBarsBtn" data-plan-bars title="Mostrar las barras de herramientas 3D">Mostrar barras</button>'+'<button type="button" class="btn" data-max title="Maximizar o restaurar ventana 3D">□</button>'+
+ '<div class="cad3dRenderEntry"><button type="button" class="btn cad3dHeadSun" data-head-sun title="Sol: hora, dirección, altura e intensidad">'+ico('sun')+'<span>SOL</span></button><button type="button" class="btn cad3dHeadRender" data-head-render title="Render de la vista actual con el sol y el estilo elegidos">'+ico('renderSketch')+'<span>RENDER</span></button></div><div style="display:none!important" aria-hidden="true"><select class="cad3dRenderModeQuick"><option value="legacy">Croquis</option></select><button type="button" class="cad3dRenderSketchLaunch" tabindex="-1"></button></div><button type="button" class="btn" data-cad-keys data-no-cad-translate title="F1" style="flex:none;width:auto;white-space:nowrap">⌨</button><button type="button" class="btn cad3dPlanBarsBtn" data-plan-bars title="Mostrar las barras de herramientas 3D">Mostrar barras</button>'+'<button type="button" class="btn" data-max title="Maximizar o restaurar ventana 3D">□</button>'+
  '<button type="button" class="btn" data-close title="Cerrar 3D">×</button></div>'+
  cad3dCommandRibbon()+cad3dBasicBars()+cad3dIndependentBars()+cad3dCompact3DBar()+
  '<div class="camera3DBar" role="toolbar" aria-label="Cámaras 3D"><button type="button" class="btn cad3dBlenderLaunch" hidden title="Render con Blender instalado en esta computadora (gratis)">Render Blender</button><strong>CÁMARAS · CAMERA</strong><button type="button" class="btn" data-camera-restore title="Corregir perspectiva y reducir distorsión óptica sin cambiar el modelo">Restaurar perspectiva</button><button type="button" class="btn" data-camera-create title="Guardar la cámara actual">＋ Crear cámara</button><select class="camera3DList" aria-label="Cámaras guardadas"><option value="">Seleccionar cámara…</option></select><button type="button" class="btn" data-camera-back title="Retroceder por el recorrido">◀ Atrás</button><button type="button" class="btn" data-camera-forward title="Avanzar por el recorrido">Adelante ▶</button></div>'+cad3dSketchRenderMarkup()+
@@ -16184,7 +16184,7 @@ async function cad3dInsertLibraryBlock(payload,ev){
   file=new File(parts,name+'.glb');if(Number.isFinite(payload.bytes)&&file.size!==payload.bytes)throw Error('Modelo incompleto');
  }else throw Error('Formato 3D no admitido');
  var point=null;try{if(ev&&Number.isFinite(ev.clientX)){var vr=root.querySelector('.view').getBoundingClientRect();if(ev.clientX>=vr.left&&ev.clientX<=vr.right&&ev.clientY>=vr.top&&ev.clientY<=vr.bottom)point=groundAt({clientX:ev.clientX,clientY:ev.clientY});}}catch(_e){point=null;}
- if(!point&&target)point={x:target.x,y:target.y};
+ var point_=point;if(!point&&target)point={x:target.x,y:target.y};
  var before=new Set(records.map(function(r){return r.id;}));
  cad3dHistoryStart();cad3dHistory.suspended=true;
  try{await cad3dImportMeshFile(file);}finally{cad3dHistory.suspended=false;}
@@ -16197,7 +16197,7 @@ async function cad3dInsertLibraryBlock(payload,ev){
   if(Number.isFinite(dx)&&Number.isFinite(dy))added.forEach(function(r){r.x+=dx;r.y+=dy;});
  }
  selected=added.map(function(r){return r.id;});redraw();renderProps();cad3dHistoryCapture();
- text(name+' · insertado desde Blackline Blocks');
+ if(!before.size&&!point_)fit3DModel();text(name+' · insertado desde Blackline Blocks');
  return selected.slice();
 }
 window.BlacklineCAD3D=Object.freeze({open:open,close:close,pavilion:cad3dPavilion,
