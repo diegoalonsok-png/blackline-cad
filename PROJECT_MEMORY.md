@@ -282,3 +282,13 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - A medias, rama `laminas-interiores`: «Lámina de interiores» desde el botón Láminas. Ya está la proyección «Casa abierta» para las axonometrías de la hoja y `want.interior`; falta: importar `openHouse` en sheets.mjs, vistas interiores de cada pared por ambiente, botón en Láminas y tras abrir una planta, estilos de la hoja.
 - Videos para la portada: persona de rojo (tomas con `PLANTA=styles/example.dxf node scripts/portal-films/gente.cjs`, cut/close/behind de 8-9 s, van en ese orden en people.mp4); sumar bloques 3D (`scripts/portal-films/casa3d.py`, sin probar); casa abierta y su lámina.
 - Después: Estilos con perspectiva simulada de un punto en planta o corte subido, y estilo de corte con cielo rayado, nubes y piedras.
+
+## Pedidos del 26 dic 2026 (en este orden)
+1. Reconocimiento de muebles sueltos: subir de 80 % a 99 % (medido contra el nombre real de cada bloque).
+2. Norte: botón que lo prende y apaga, prendido por defecto, en CAD, Axo, Láminas y Styles; triángulo chico en la entrada de la casa.
+3. Baño (o cualquier ambiente) en planta acotada y corte en perspectiva alineado debajo.
+4. Estilos nuevos para Styles y Axo: línea fina con figuras amarillas y muros gris oscuro; tinta roja con llamadas y cotas punteadas; baño con azulejos; ambiente en esquina con madera y celeste grisáceo; local con franja de color, piso de granito y muros cortados grises. Más una planta de ejemplo propia de un dormitorio, 31 m2.
+5. Planta en perspectiva desde arriba: muros cortados grises, sombra larga por las ventanas, exterior con deck y escalones; también en Láminas y en Styles.
+6. Ocho baños propios para la biblioteca, en m: 2.62x2.10, 3.82x2.10, 2.20x2.20 (dos), 2.60x2.20, 2.70x2.20, 2.50x2.30, 2.80x2.30, con ducha e inodoro separados.
+7. Baño o cocina abiertos en axonometría (un solo ambiente, como Casa abierta): muros cortados, borde de losa rayado, mampara transparente, etiquetas; en Axo, Láminas y Styles.
+8. Un video corto de aprendizaje por cada función de esta lista en el portal (español e inglés), filmado del programa real: muebles sueltos a bloques y a 3D, Amueblar, Casa abierta y estilos, corte que se mueve, norte y entrada, baño en planta y corte, perspectiva desde arriba.
