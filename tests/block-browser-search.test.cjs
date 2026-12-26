@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const src=fs.readFileSync('cad-block-browser.js','utf8');
+const TWO=src.match(/^ const twoStoreyQuery=.*$/m)[0]+'\n';
 test('block browser search: counts follow the query, widens to all collections and handles plurals',()=>{
  assert.match(src,/if\(countQuery\.q&&blockMatchRank\(it,countQuery\)<0\)continue;/);
  assert.match(src,/if\(!list\.length&&countQuery\.q&&st\.view!=='all'\)\{const wide=allItems\.filter/);
@@ -31,7 +32,7 @@ test('real native house indexes populate the toolbar for bilingual searches',asy
  const rows=JSON.parse(fs.readFileSync('assets/arq-catalogue/v1/index.json','utf8')).filter(x=>!['plan-901','plan-902','plan-904','plan-066'].includes(x.id));
  const ix=JSON.parse(fs.readFileSync('assets/arq-tipologias/v1/index.json','utf8'));
  const amb=JSON.parse(fs.readFileSync('assets/ambientes/v1/index.json','utf8')).items;
- const get=new Function('rows','ix','amb','const document={baseURI:"https://example.org/"};const T=(a,b)=>a;const arqTypology=()=>null,generalPlanQuery=()=>false,parseArea=()=>null,localHouseTypologyMatch=()=>true;const localGallery=async()=>rows,houseTypologyIndex=async()=>ix,ambientesHouses=async()=>amb,ucNorm=s=>String(s||\'\').toLowerCase();'+part(' async function localHousePreviews(',' // Interleave distinct')+part(' function approvedArchitecturalDrawing(',' function cadFirst(')+part(' function isScaleFloorPlan(',' const rejectedRasterUrls')+part(' function uniqueHouseBlockRows(',' function houseBlockRows(')+';return async q=>uniqueHouseBlockRows(await localHousePreviews(q))')(rows,ix,amb);
+ const get=new Function('rows','ix','amb','const document={baseURI:"https://example.org/"};const T=(a,b)=>a;const arqTypology=()=>null,generalPlanQuery=()=>false,parseArea=()=>null,localHouseTypologyMatch=()=>true;const localGallery=async()=>rows,houseTypologyIndex=async()=>ix,ambientesHouses=async()=>amb,ucNorm=s=>String(s||\'\').toLowerCase();'+TWO+part(' async function localHousePreviews(',' // Interleave distinct')+part(' function approvedArchitecturalDrawing(',' function cadFirst(')+part(' function isScaleFloorPlan(',' const rejectedRasterUrls')+part(' function uniqueHouseBlockRows(',' function houseBlockRows(')+';return async q=>uniqueHouseBlockRows(await localHousePreviews(q))')(rows,ix,amb);
  const count=(await get('casas')).length;assert(count>1);
  for(const q of ['casa','vivienda','viviendas','house','houses','home','homes'])assert.equal((await get(q)).length,count);
 });
@@ -39,7 +40,7 @@ test('real native house indexes populate the toolbar for bilingual searches',asy
 test('la casa de dos plantas aparece primero en ArqAssist, con su DXF editable',async()=>{
  const part=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)+1));
  const amb=JSON.parse(fs.readFileSync('assets/ambientes/v1/index.json','utf8')).items;
- const get=new Function('amb','const document={baseURI:"https://example.org/"};const T=(a,b)=>b;const arqTypology=()=>null,generalPlanQuery=()=>false,parseArea=()=>null,localHouseTypologyMatch=()=>true,ucNorm=s=>String(s||"").toLowerCase();const localGallery=async()=>[],houseTypologyIndex=async()=>[],ambientesHouses=async()=>amb;'+part(' async function localHousePreviews(',' // Interleave distinct')+';return localHousePreviews')(amb);
+ const get=new Function('amb','const document={baseURI:"https://example.org/"};const T=(a,b)=>b;const arqTypology=()=>null,generalPlanQuery=()=>false,parseArea=()=>null,localHouseTypologyMatch=()=>true,ucNorm=s=>String(s||"").toLowerCase();const localGallery=async()=>[],houseTypologyIndex=async()=>[],ambientesHouses=async()=>amb;'+TWO+part(' async function localHousePreviews(',' // Interleave distinct')+';return localHousePreviews')(amb);
  const all=await get('casas');assert.match(all[0].title,/dos plantas/);assert.equal(all[0].cadUrl,'https://example.org/assets/ambientes/v1/amb-casa-2p-01.dxf');assert.equal(all[0].roomCad,true);
  const two=await get('casa de dos plantas');assert.equal(two.length,1);assert.equal(two[0].area,154);
 });
