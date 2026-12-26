@@ -1,5 +1,5 @@
 """Blackline · capataz de baños (26 dic 2026). Revisa cada baño completo de un ambiente antes de dibujarlo:
-- lleva inodoro, bidé, lavatorio (doble si la mesada da 1,40 m o más) y ducha o bañera;
+- lleva inodoro, bidé, lavatorio (doble si la mesada da 1,25 m o más, como el vanitory doble de Axo) y ducha o bañera;
 - el bidé va al lado del inodoro, contra el mismo muro, con 0,55 m libres al frente y sin tocar la puerta;
 - la bañera va contra el muro; si entre su punta y el otro muro queda un hueco, se completa con una banquina
   a la altura de la bañera, y si el hueco pasa de 1,20 m, con una ducha.
@@ -210,7 +210,7 @@ class Bath:
                 continue
             on = [b for b in s.of('basin') if T.buffer(.06).contains(Point(s.at(b)))]
             L = max(abs(x1 - x0), abs(y1 - y0))
-            if len(on) != 1 or L < 1.40:
+            if len(on) != 1 or L < 1.25:
                 continue
             b = on[0]
             v = args(b, ('x', 'y', 'r', 'w', 'd', 'off', 'kind'), (0, 0, 0, .5, .36, .07, 'rect'))
