@@ -48,17 +48,17 @@ function draw(id){const B=data[id],{W,D:Dp,t,fx}=B,V={};
   V[k]={L,poly,lines,glass,counter,wet:wet.length>0}}
  return V}
 /* ---------- DXF ---------- */
-const NEW=[['VISTA',7,25],['VISTA-CORTE',8,50],['VISTA-REVEST',9,9]];
+const NEW=[['VISTA',7,25],['VISTA-REVEST',9,9]];
 function write(id){const B=data[id],{W,D:Dp,t}=B,V=draw(id),src=readFileSync(new URL(id+'.dxf',D),'latin1').replace(/\r\n/g,'\n').split('\n');
  const hi=src.findIndex(l=>l==='$HANDSEED');let h=parseInt(src[hi+2],16);const N=()=>(h++).toString(16).toUpperCase(),out=[],e=(...a)=>{for(let i=0;i<a.length;i+=2)out.push(String(a[i]).padStart(3,' '),String(a[i+1]))};
  const ms=(()=>{for(let i=0;i<src.length;i++)if(src[i]==='*Model_Space'&&src[i-1]==='  2'){for(let j=i;j>0;j--)if(src[j]==='BLOCK_RECORD')return src[j+2]}})(),head=(t_,l)=>e(0,t_,5,N(),330,ms,100,'AcDbEntity',8,l);
  const pl=(l,P,close=true)=>{head('LWPOLYLINE',l);e(100,'AcDbPolyline',90,P.length,70,close?1:0);for(const [x,y] of P)e(10,F(x),20,F(y))},ln=(l,s)=>{head('LINE',l);e(100,'AcDbLine',10,F(s[0]),20,F(s[1]),30,0,11,F(s[2]),21,F(s[3]),31,0)},
   tx=(s,x,y,hh,al=0)=>{head('TEXT','TEXTOS');e(100,'AcDbText',10,F(x),20,F(y),30,0,40,hh,1,s,7,'OpenSans',...(al?[72,al,11,F(x),21,F(y),31,0]:[]),100,'AcDbText',...(al?[73,2]:[]))},
   hatch=(l,loops)=>{head('HATCH',l);e(62,253,100,'AcDbHatch',10,0,20,0,30,0,210,0,220,0,230,1,2,'SOLID',70,1,71,0,91,loops.length);loops.forEach((P,i)=>{e(92,i?16:1|2,72,0,73,1,93,P.length);for(const [x,y] of P)e(10,F(x),20,F(y));e(97,0)});e(75,0,76,1,98,0)};
- /* Lugar de las vistas: dos filas de dos, debajo de las cotas de la planta. */
- const gap=1.25,row=H+2*SLAB+1.05,top0=-t-1.35-SLAB-H,X=[0,Math.max(W,Dp)+2*t+gap],place={N:[X[0],top0],E:[X[1],top0],S:[X[0],top0-row],W:[X[1],top0-row]};
+ /* Lugar de las vistas: dos filas de dos, debajo de las cotas de la planta y a más de 2,5 m de ella, para que Styles las lea como vistas. */
+ const gap=1.25,row=H+2*SLAB+1.05,top0=-t-2.6-SLAB-H,X=[0,Math.max(W,Dp)+2*t+gap],place={N:[X[0],top0],E:[X[1],top0],S:[X[0],top0-row],W:[X[1],top0-row]};
  for(const k of SIDES){const v=V[k],[ox,oz]=place[k],T=([u,z])=>[ox+u,oz+z],L=v.L;
-  const outer=[[-t,-SLAB],[L+t,-SLAB],[L+t,H+SLAB],[-t,H+SLAB]].map(T),inner=[[0,0],[L,0],[L,H],[0,H]].map(T);hatch('VISTA-CORTE',[outer,inner]);pl('VISTA-CORTE',outer);pl('VISTA',inner);
+  /* Muros y losas cortados, en la capa de muros: así Styles los pinta como muros de una vista y no los toma por ambientes. */for(const [a0,b0,a1,b1] of [[-t,-SLAB,0,H+SLAB],[L,-SLAB,L+t,H+SLAB],[0,-SLAB,L,0],[0,H,L,H+SLAB]]){const R_=[[a0,b0],[a1,b0],[a1,b1],[a0,b1]].map(T);hatch('MUROS-RELLENO',[R_]);pl('MUROS',R_)}
   for(const [l,P,c] of v.poly)pl(l,P.map(T),c);for(const [l,s] of v.lines){const a=T([s[0],s[1]]),b=T([s[2],s[3]]);ln(l,[...a,...b])}
   /* Niveles a la derecha. */const lv=[[0,'±0,00'],...(v.counter?[[.89,'+0,89']]:[]),[TILE,'+2,10'],[H,'+'+dec(H)]],ux=L+t+.18;for(const [z,s] of lv){const [x,y]=T([ux,z]);pl('VISTA',[[x,y],[x+.07,y+.08],[x-.07,y+.08]]);ln('VISTA',[x-.12,y,x+.32,y]);tx(s,x+.1,y+.03,.08)}
   /* Cota total abajo, de filo a filo de pared. */const zc=-SLAB-.32,[a0,b0]=[T([0,zc]),T([L,zc])];ln('COTAS',[a0[0],a0[1],b0[0],b0[1]]);for(const p of [a0,b0]){ln('COTAS',[p[0],p[1]+.32-.05,p[0],p[1]-.06]);ln('COTAS',[p[0]-.045,p[1]-.045,p[0]+.045,p[1]+.045])}tx(dec(L),(a0[0]+b0[0])/2,a0[1]+.05,.09,1);
@@ -78,7 +78,7 @@ function write(id){const B=data[id],{W,D:Dp,t}=B,V=draw(id),src=readFileSync(new
 export function svgOf(dxf){const s=dxf.replace(/\r\n/g,'\n').split('\n'),E=[];let i=s.indexOf('ENTITIES');
  while(i<s.length-1){if(s[i]==='  0'){const t=s[i+1];if(t==='ENDSEC')break;const g=[];let j=i+2;while(j<s.length-1&&s[j]!=='  0'){g.push([s[j].trim(),s[j+1]]);j+=2}E.push([t,g]);i=j}else i++}
  const X=[],Y=[],num=v=>+v,body={fill:[],line:[],text:[]};
- const SW={MUROS:2.2,'VISTA-CORTE':1.6,PISO:.5,GRIFERIA:.7,VENTANAS:.9,'VISTA-REVEST':.35,VIDRIO:.7,COTAS:.6},COL={PISO:'#8a9299','VISTA-REVEST':'#9aa1a7',VIDRIO:'#5b7f99'};
+ const SW={MUROS:2.2,PISO:.5,GRIFERIA:.7,VENTANAS:.9,'VISTA-REVEST':.35,VIDRIO:.7,COTAS:.6},COL={PISO:'#8a9299','VISTA-REVEST':'#9aa1a7',VIDRIO:'#5b7f99'};
  const shapes=[];for(const [t,g] of E){const L=g.find(q=>q[0]==='8')?.[1]||'0';
   if(t==='LWPOLYLINE'){const P=[];let close=false;for(let k=0;k<g.length;k++){if(g[k][0]==='10')P.push([num(g[k][1]),num(g[k+1][1])]);if(g[k][0]==='70')close=(+g[k][1]&1)===1}shapes.push(['p',L,P,close])}
   else if(t==='LINE'){const v=c=>num(g.find(q=>q[0]===c)[1]);shapes.push(['p',L,[[v('10'),v('20')],[v('11'),v('21')]],false])}
