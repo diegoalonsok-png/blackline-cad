@@ -1,6 +1,22 @@
-const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs');
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm');
 const js = fs.readFileSync('search/search.js', 'utf8'), page = fs.readFileSync('search/index.html', 'utf8');
-const inicio = js.match(/setLanguage\((\(\(\)=>\{const q=new URLSearchParams[\s\S]*?\}\)\(\))\);/)[1];
-const abre = (search, guardado) => new Function('location', 'localStorage', 'return ' + inicio)({ search }, { getItem: k => k === 'blackline-search-language' ? guardado : 'es' });
-test('Search abre en inglés salvo que la persona elija español', () => { assert.equal(abre('', null), 'en'); assert.equal(abre('?q=jesus', null), 'en'); assert.equal(abre('', 'es'), 'es'); assert.equal(abre('?lang=es', null), 'es'); assert.match(page, /<html lang="en"/); });
-test('la elección se guarda sólo con el botón de idioma', () => { assert.equal(js.split('setItem("blackline-search-language"').length, 2); assert.match(js, /\$\("lang"\)\.onclick=.*setItem\("blackline-search-language"/); });
+const boot = js.match(/^setLanguage\(.+\);$/m)[0];
+function openLanguage(search) {
+  let language;
+  vm.runInNewContext(boot, {
+    location: {search}, URLSearchParams, setLanguage(value) { language = value },
+    navigator: {language: 'es-AR'}, localStorage: {getItem: () => 'es'}
+  });
+  return language;
+}
+test('Search opens in English even with a previous Spanish preference, unless the link requests Spanish', () => {
+  for (const query of ['', '?lang=en', '?lang=it', '?lang=', '?view=plans']) assert.equal(openLanguage(query), 'en');
+  assert.equal(openLanguage('?lang=es'), 'es');
+  assert.match(page, /<html lang="en"/);
+  assert.doesNotMatch(js, /setItem\(["']blackline-search-language["']/);
+});
+test('the language button is outside the scrolling navigation and names its target', () => {
+  const header = page.match(/<header>[\s\S]*?<\/header>/)[0];
+  assert.match(header.split('<nav>')[0], /<button id="lang"[^>]*type="button"[^>]*>[\s\S]*Español/);
+  assert.equal((header.match(/id="lang"/g) || []).length, 1);
+});
