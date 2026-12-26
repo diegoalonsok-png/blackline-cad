@@ -72,7 +72,12 @@ const THING={bed:['Bed','Cama'],sofa:['Sofa','Sofá'],armchair:['Armchair','Sill
 export function thingsNamed(things,info,es){const S=spots(info,es).filter(q=>!q.out),room=t=>S.find(q=>Math.abs((q.r.z||0)-(t.z||0))<1.3&&q.r.spans.some(s=>t.x>=s.x0-.05&&t.x<=s.x1+.05&&t.y>=s.y0-.05&&t.y<=s.y1+.05))?.name||'';
  const L=(things||[]).filter(t=>SWAP[t.o]).map(t=>({...t,name:(THING[t.o]||['',''])[es?1:0],room:room(t)})),n={},seen={};for(const t of L){const k=t.name+'|'+t.room;n[k]=(n[k]||0)+1}for(const t of L){const k=t.name+'|'+t.room;if(n[k]>1)t.name+=' '+(seen[k]=(seen[k]||0)+1)}
  return L.sort((a,b)=>a.room.localeCompare(b.room)||a.name.localeCompare(b.name,undefined,{numeric:true}))}
-/** El catálogo de la biblioteca 3D, con las miniaturas de la casa. */
-let cat=null;export const library=()=>cat||=fetch('/axo/blocks3d/index.json?v=7').then(r=>{if(!r.ok)throw Error('net');return r.json()}).then(j=>({rows:j.rows.home||1,by:new Map(j.items.filter(i=>i.cat==='home').map(i=>[i.id,i])),sprite:'/axo/blocks3d/home.webp?v=7'})).catch(e=>{cat=null;throw e});
+/** Todo el surtido de bloques 3D de la biblioteca (el mismo de Blocks y de Axo), con sus miniaturas por categoría.
+    Los muebles de la casa van primero; después, el resto de las categorías. */
+const FIRST=['home','seat','table','bed','kitchen','bath','light','decor','office'];
+let cat=null;export const library=()=>cat||=fetch('/axo/blocks3d/index.json?v=7').then(r=>{if(!r.ok)throw Error('net');return r.json()}).then(j=>{const cats=[...j.cats].sort((a,b)=>(FIRST.indexOf(a[0])+1||99)-(FIRST.indexOf(b[0])+1||99));
+ return {cats,rows:j.rows,by:new Map(j.items.map(i=>[i.id,i])),sprite:c=>'/axo/blocks3d/'+c+'.webp?v=7'}}).catch(e=>{cat=null;throw e});
+/** Los modelos detallados libres (CC0) que también ofrece Blocks: se bajan de a uno al elegirlos. */
+export const detailed=()=>import('../axo/fine.mjs').then(F=>F.fine().then(L=>({...L,thumb:F.thumb})));
 /** Pedidos a Axo: la lista de muebles, amueblar o cambiar uno. Devuelve {things}. */
 export const ask=o=>shot(o);

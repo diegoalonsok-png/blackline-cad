@@ -1,5 +1,5 @@
 /* Blackline Styles · interfaz. Todo pasa en el navegador. */
-import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches} from './engine.mjs?v=3';import {turnOf,setTurn} from '../axo/norte.mjs';import * as AX from './axo.mjs?v=3';import {palette as furniturePalette} from './paleta.mjs?v=1';
+import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches} from './engine.mjs?v=3';import {turnOf,setTurn} from '../axo/norte.mjs';import * as AX from './axo.mjs?v=4';import {palette as furniturePalette} from './paleta.mjs?v=2';
 const $=id=>document.getElementById(id),store={get(k){try{return localStorage.getItem('blackline-styles-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('blackline-styles-'+k,v)}catch{}}};
 let es=(new URLSearchParams(location.search).get('lang')||store.get('lang')||'en')==='es',style={...STYLES.find(s=>s.id===store.get('style'))||STYLES[0]},scene=null,parsed=null,last=null,busy=0;const L=(e,s)=>es?s:e;
 const SHOW=[['floor','Floor pattern','Trama del piso',1],['shadow','Shadows','Sombras',1],['items','Furniture','Muebles',1],['rooms','Room names and areas','Nombre y superficie de ambientes',1],['dims','Dimensions','Cotas',1],['texts','Texts of the drawing','Textos del dibujo',0],['people','People','Personas',0],['garden','Trees around the plan','Árboles alrededor',0],['axes','Axes with bubbles','Ejes con sus círculos',0],['ground','Missing ground line in elevations and sections','Línea de piso que falte en vistas y cortes',1],['legend','Numbered room list','Lista numerada de ambientes',0],['swatches','Colour card on the sheet','Tarjeta de colores en la lámina',0],['north','North','Norte',1],['entry','Entrance triangle','Triángulo de la entrada',1]],show=Object.fromEntries(SHOW.map(q=>[q[0],q[3]]));
@@ -54,8 +54,8 @@ let source=null;$('mind').onclick=async()=>{if(!need()||!source)return;const id=
 let things3=[],rev3=0,pal=null;let src3=null,view='plan',look=AX.LOOKS[store.get('look3')]?store.get('look3'):'stone',info3=null,ask3=0,shot3=null;const aim={open:[35,35],top:[0,90]},cam={spot:0,corner:0,turn:0,lens:30,az:200},lit={on:false},cot={on:true},sh={on:false,c:store.get('shade3')||'#5b6478',k:+(store.get('shade3k')||40)};
 /* La paleta de muebles: se elige un mueble de la casa y un clic en un modelo lo cambia en la vista. */
 const named=()=>AX.thingsNamed(things3,info3,es);
-function pal3(){return pal||=furniturePalette({L,store,lib:AX.library,swaps:o=>AX.SWAP[o],
- onPick:async(t,kit)=>{const r=await AX.ask({op:'swap',i:t.i,kit});things3=r.things||things3;rev3++;pal.set(named());await draw3()},
+function pal3(){return pal||=furniturePalette({L,store,lib:AX.library,more:AX.detailed,swaps:o=>AX.SWAP[o],
+ onPick:async(t,kit,kt)=>{const r=await AX.ask({op:'swap',i:t.i,kit,kt});things3=r.things||things3;rev3++;pal.set(named());await draw3()},
  onSelect:()=>compose(),
  onFurnish:async()=>{const r=await AX.ask({op:'furnish'});things3=r.things||[];rev3++;pal.set(named(),{keep:false});await draw3()}})}
 /* Tocar un mueble en la vista lo elige en la paleta. */
