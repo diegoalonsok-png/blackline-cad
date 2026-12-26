@@ -57,4 +57,6 @@ test('la vista con luces lee el estilo de la lámina sin tropezar con el suyo',(
   const src=readFileSync(new URL('../axo/sheets.mjs',import.meta.url),'utf8');
   assert.match(src,/const pick=v=>\{const theme0=T0\(\),ink=IK\(v\),theme=TH\(v\)/);
   assert.doesNotMatch(src,/const theme0=theme,/);
+  // Con luces, los muros cortados y los nombres siguen dibujados en línea encima de la imagen.
+  assert.match(src,/IK=v=>v\?\.vlit\?\(v\.vlook==='colour'\?'colour':'line'\):/);
 });
