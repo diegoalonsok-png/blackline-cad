@@ -1,7 +1,7 @@
 /* Blackline Axo · bloques 3D de la paleta (24 dic 2026). La pieza guarda sólo el nombre del bloque: el dibujo se baja una vez, por
    categoría, así un modelo lleno de muebles sigue siendo un archivo chico. */
 import {unpack,parts} from './convert.mjs';
-const BASE='/axo/blocks3d/',V='?v=1',polys=new Map(),bins=new Map();let list=null;
+const BASE='/axo/blocks3d/',V='?v=2',polys=new Map(),bins=new Map();let list=null;
 const get=async(f,k)=>{const r=await fetch(BASE+f+V);if(!r.ok)throw Error('net');return r[k]()};
 export const catalogue=()=>list||=get('index.json','json').then(j=>({...j,by:new Map(j.items.map(i=>[i.id,i]))})).catch(e=>{list=null;throw e});
 export const sprite=cat=>BASE+cat+'.webp'+V;
