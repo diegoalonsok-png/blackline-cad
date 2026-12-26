@@ -11,7 +11,9 @@ J=json.load(open(root+'/axo/blocks3d/index.json'));W,HH=200,150
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']);g=b.new_page();g.on('pageerror',lambda e:print('ERR',e))
     g.goto(f'http://127.0.0.1:{port}/axo/');g.wait_for_function('window.AXO?.ready');g.wait_for_timeout(1500)
+    only=sys.argv[3:]
     for cat,*_ in J['cats']:
+        if only and cat not in only:continue
         L=[i for i in J['items'] if i['cat']==cat];S=Image.new('RGB',(W*6,HH*J['rows'][cat]),'white')
         for i in L:
             u=g.evaluate("""async([id,c])=>{const K=await import('/axo/kit.mjs');await K.need([{o:'kit',id}]);const m=AXO.maker();[m.az,m.el]=c==='openings'?[28,18]:[35,24];m.load(AXO.build({type:'blank',ground:'none',extra:[{o:'kit',id}]}),'plugin');return m.image(400,300,'image/png')}""",[i['id'],cat])

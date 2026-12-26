@@ -6,6 +6,7 @@ const valid=p=>!!p&&p.v===1&&typeof p.id==='string'&&/^[a-z0-9_-]{1,100}$/i.test
 const safe=u=>typeof u==='string'&&/^\/[A-Za-z0-9._~\/-]+$/.test(u)&&!u.includes('..')&&!u.startsWith('//');
 /** Contenido de un bloque 3D como triángulos por tinta. */
 async function solid(p){
+ if(/^ph-/.test(p.id))return (await import('./fine.mjs')).bringFine(p.id.slice(3));
  if(p.fmt==='obj')return readOBJ(String(p.text));
  const list=p.fmt==='glb'?[p.url]:p.parts;if(!Array.isArray(list)||!list.length||list.length>64||!list.every(safe))throw Error('bad');const parts=await Promise.all(list.map(async u=>{const r=await fetch(u);if(!r.ok)throw Error('net');return r.arrayBuffer()}));return trisOf(openGLB(await new Blob(parts).arrayBuffer()))}
 export function blocks({t,say,place,flat,num,ground}){
@@ -20,5 +21,5 @@ export function blocks({t,say,place,flat,num,ground}){
  function open(dim){
   if(box){box.remove();box=null;return}focused();box=document.createElement('section');box.id='blockbox';box.setAttribute('aria-label',t('Block library','Biblioteca de bloques'));const h=document.createElement('header'),b=document.createElement('b'),l=document.createElement('label'),c=document.createElement('input'),x=document.createElement('button'),f=document.createElement('iframe');
   b.textContent=t('Blocks 2D and 3D','Bloques 2D y 3D');c.type='checkbox';c.setAttribute('role','switch');c.checked=raise;c.onchange=()=>{raise=c.checked};l.append(c,t('Raise 2D blocks in 3D','Levantar los 2D en 3D'));x.type='button';x.textContent='×';x.setAttribute('aria-label',t('Close','Cerrar'));x.onclick=()=>open();h.append(b,l,x);
-  f.title=t('Block library','Biblioteca de bloques');f.src='/blocks/?'+new URLSearchParams({embed:'cad',lang:t('en','es'),...(dim?{dimension:dim}:{})});box.append(h,f);document.body.append(box);f.addEventListener('load',()=>{try{f.contentDocument.addEventListener('pointerdown',focused,true)}catch{}});say(t('Press Insert on a block, or drag it onto the model.','Tocá Insertar en un bloque, o arrastralo al modelo.'))}
+  f.title=t('Block library','Biblioteca de bloques');f.src='/blocks/?'+new URLSearchParams({embed:'cad',lang:t('en','es'),dimension:dim||'3D'});box.append(h,f);document.body.append(box);f.addEventListener('load',()=>{try{f.contentDocument.addEventListener('pointerdown',focused,true)}catch{}});say(t('Press Insert on a block, or drag it onto the model.','Tocá Insertar en un bloque, o arrastralo al modelo.'))}
  focused();return {open,take}}
