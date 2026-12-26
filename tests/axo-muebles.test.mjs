@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createRequire} from 'node:module';
+globalThis.window=globalThis;createRequire(import.meta.url)('../cad-dxf-parser.js');const P=await import('../axo/plan.mjs'),K=await import('../axo/check.mjs'),M=await import('../axo/muebles.mjs'),{readHouse}=await import('../axo/ficha.mjs'),{build}=await import('../axo/model.mjs');
+const read=f=>P.planOf(CAD2DDxfParser.parse(readFileSync(new URL('../examples/plantas/'+f,import.meta.url),'utf8'),{explodeInserts:true,tagBlocks:true})),raise=f=>{const p=read(f);return {p,R:M.complete(p,K.best(p,P.raiseOf,{stacked:P.stacked}))}};
+const n=(l,k)=>l.filter(t=>t.o===k).length;
+test('furniture drawn with loose lines, no blocks and no layer, is recognised',()=>{const {R}=raise('muebles-sueltos.dxf'),T=R.things;for(const [k,v] of [['bed',2],['sofa',1],['kitchen',1],['dining',1],['tub',1],['wc',1],['basin',1]])assert.equal(n(T,k),v,k);assert.ok(n(T,'wardrobe')>=4);assert.equal(R.openings.filter(o=>o.o==='door').length,5);assert.ok(R.eaten.size>60)});
+test('an empty plan is furnished room by room, clear of doors, walls and windows',()=>{const {R}=raise('sin-muebles.dxf');assert.equal((R.things||[]).length,0);const spec={type:'blank',extra:P.piecesOf(R,2.7,{})},m=build(spec),H=readHouse(m,m.spec),L=H.levels[0],T=M.furnish(L,[],[]);for(const k of ['bed','sofa','kitchen','wc','basin','dining'])assert.ok(n(T,k)>=1,k);
+ for(const t of T)assert.ok(L.plan.at(t.x,t.y),t.o+' inside a room');
+ for(const o of L.ops.filter(o=>o.door))for(const t of T)assert.ok(Math.hypot(o.x-t.x,o.y-t.y)>.55,t.o+' away from the door');
+ assert.equal(M.furnish(L,T,[]).length,0,'nothing is placed twice')});
+test('a room label decides its furniture',()=>{const {R}=raise('sin-muebles.dxf'),m=build({type:'blank',extra:P.piecesOf(R,2.7,{})}),L=readHouse(m,m.spec).levels[0],r=[...L.rooms].filter(r=>r.area>7).at(-1),T=M.furnish(L,[],[{x:r.x,y:r.y,s:'ESTUDIO'}]);assert.ok(T.some(t=>t.o==='desk'&&L.plan.at(t.x,t.y).id===r.id))});
