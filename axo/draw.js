@@ -2,7 +2,7 @@
    traza la línea negra donde el plano cambia. Las caras coplanares no llevan junta y las curvas sólo llevan contorno. */
 import * as T from '/assets/three-cad3d-r160.module.js';
 import {solids,faces} from './model.mjs';import {caps} from './caps.mjs';
-import {LOOKS} from './looks.js?v=2';import {MATS} from './colors.mjs';
+import {LOOKS} from './looks.js?v=3';import {MATS} from './colors.mjs';
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // Sombreado por orientación: arriba pleno, un costado apenas más oscuro, el otro un poco más. Nada de degradés.
 const tone=(c,n)=>{const f=n[2]>.6?1:n[2]<-.6?.72:Math.abs(n[0])>Math.abs(n[1])?(n[0]>0?.9:.86):(n[1]<0?.965:.84);return c.map(v=>v*f)};
