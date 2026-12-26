@@ -256,6 +256,28 @@ def water_cooler(o):
     o.box('grey',-.09,.09,-.20,-.10,.55,.565,.004)
     o.lathe('water',[(.03,.98),(.04,1.02),(.13,1.06),(.135,1.40),(.12,1.46),(.04,1.48),(.03,1.50)],n=32)
 
+# ---------- música ----------
+def grand_piano(o):
+    """Piano de cola de 1,80 con tapa abierta sobre la vara, atril, lira de tres pedales y banqueta."""
+    C=[(-.74,-.90),(.74,-.90),(.74,-.42),(.71,-.16),(.60,.08),(.42,.26),(.26,.42),(.17,.60),(.10,.76),(-.02,.86),(-.20,.90),(-.56,.90),(-.70,.84),(-.74,.72)]
+    o.prism('black',C,.60,.95,'z');o.prism('amber',[(x*.9-.01,y*.9+.02) for x,y in C if y>-.75]+[(.62,-.70),(-.66,-.70)][::-1],.95,.956,'z')
+    for i in range(22):x=-.62+i*.058;L=.82-.42*max(0,(x+.1)/.7);o.box('white',x,x+.004,-.66,-.66+L+.40,.956,.96,.001)
+    with o.at(-.74,0,.955,ry=-42):o.prism('black',[(x+.74,y) for x,y in C if y>-.60]+[(1.48,-.58),(0,-.58)][::-1],.0,.022,'z')
+    o.tube('black',[(.50,-.05,.95),(.48,-.05,1.50)],.008,6)
+    o.box('black',-.74,.74,-.92,-.58,.95,.975,.004)
+    o.box('black',-.80,.80,-1.08,-.90,.60,.66,.008)
+    for sx in(-1,1):o.box('black',min(sx*.80,sx*.72),max(sx*.80,sx*.72),-1.08,-.90,.60,.78,.012,2)
+    n=52;w=1.40/n
+    for i in range(n):x=-.70+i*w;o.box('white',x+.0006,x+w-.0006,-1.07,-.92,.66,.678,.0015)
+    for i in range(n-1):
+        if (i%7) in(0,2,3,5,6):x=-.70+(i+1)*w;o.box('black',x-.0065,x+.0065,-1.01,-.92,.678,.690,.0015)
+    o.box('black',-.72,.72,-.92,-.86,.66,.78,.006)
+    with o.at(0,-.74,.975,rx=-14):o.box('black',-.32,.32,-.01,.01,0,.26,.004);o.box('white',-.20,-.004,-.016,-.012,.06,.24,.001);o.box('white',.004,.20,-.016,-.012,.06,.24,.001)
+    for x,y in((-.66,-.82),(.66,-.82),(-.52,.74)):o.lathe('black',[(.05,0),(.04,.02),(.035,.30),(.05,.56),(.06,.60)],(x,y,0),16);o.cyl('amber',x,y,.03,0,.02,12)
+    o.box('black',-.10,.10,-.84,-.80,.06,.60,.006);o.box('black',-.14,.14,-.86,-.76,.04,.08,.008)
+    for i in range(3):x=-.05+i*.05;o.box('amber',x-.012,x+.012,-.92,-.84,.07,.08,.003)
+    o.legs('black',-.30,.30,-1.62,-1.40,.46,.018,.01);o.box('black',-.36,.36,-1.68,-1.34,.44,.48,.008);o.soft('black',-.35,.35,-1.67,-1.35,.47,.54,.3,24,7)
+
 SET=[('sofa-esquinero','Corner sofa','Sofá esquinero en L','sofas',corner_sofa),('sillon-orejero','Wingback armchair','Sillón orejero','chairs',wingback),('sillon-club','Leather club armchair','Sillón de cuero','chairs',club),('puf','Round pouf','Puf redondo','chairs',pouf),
 ('mesa-auxiliar','Side table with lamp','Mesa auxiliar con velador','tables',sidetable),('mesa-ratona-vidrio','Coffee table with glass top','Mesa ratona con tapa de vidrio','tables',coffee_rect),('alfombra','Bordered rug','Alfombra con guarda','furniture',rug),
 ('hogar-lena','Wood-burning fireplace','Hogar a leña','furniture',fireplace),('salamandra','Wood stove with flue','Salamandra con caño','furniture',stove),('aparador','Sideboard','Aparador','furniture',sideboard),('espejo-pie','Floor mirror','Espejo de pie','furniture',mirror_floor),
@@ -265,4 +287,5 @@ SET=[('sofa-esquinero','Corner sofa','Sofá esquinero en L','sofas',corner_sofa)
 ('cama-king','King bed','Cama king','bed',king),('cama-respaldo-tapizado','Bed with upholstered headboard','Cama con respaldo tapizado','bed',queen_upholstered),('cama-marinera','Captain bed with trundle','Cama marinera con carrito','bed',trundle),('tocador','Dressing table with stool','Tocador con banqueta','bed',dressing_table),
 ('vestidor','Walk-in closet unit','Vestidor abierto','bed',walk_in),('sinfonier','Tall chest of drawers','Sinfonier','bed',tallboy),('banco-pie-cama','Bench for the foot of the bed','Banco de pie de cama','bed',bed_bench),
 ('silla-oficina','Office chair','Silla de oficina','office',lambda o:office_chair(o)),('escritorio-l','L-shaped desk with monitor','Escritorio en L con monitor','office',l_desk),('mesa-reunion','Meeting table for six','Mesa de reunión para seis','office',meeting),
-('archivo','Filing cabinet','Archivo de cuatro cajones','office',filing),('estanteria-metal','Metal shelving with boxes','Estantería metálica con cajas','office',metal_shelf),('dispenser-agua','Water cooler','Dispenser de agua','office',water_cooler)]
+('archivo','Filing cabinet','Archivo de cuatro cajones','office',filing),('estanteria-metal','Metal shelving with boxes','Estantería metálica con cajas','office',metal_shelf),('dispenser-agua','Water cooler','Dispenser de agua','office',water_cooler),
+('piano-cola','Grand piano','Piano de cola','furniture',grand_piano)]
