@@ -6,7 +6,7 @@ export const isOn=()=>get(KEY,'on')!=='off',setOn=v=>put(KEY,v?'on':'off');
 const all=()=>{try{return JSON.parse(get(KEY+'-turn','{}'))||{}}catch{return {}}};
 /** Grados que el norte está girado en sentido horario respecto de «arriba» del plano. */
 export const turnOf=house=>+all()[house]||0;
-export function setTurn(house,deg){const m=all();delete m[house];const v=((Math.round(deg)%360)+360)%360;if(v)m[house]=v;const n=Object.keys(m);for(const k of n.slice(0,Math.max(0,n.length-40)))delete m[k];put(KEY+'-turn',JSON.stringify(m))}
+export function setTurn(house,deg){const m=all();delete m[house];const v=((Math.round(deg)%360)+360)%360;if(v)m[house]=v;const n=Object.keys(m);for(const k of n.slice(0,Math.max(0,n.length-40)))delete m[k];put(KEY+'-turn',JSON.stringify(m));/* Avisa del giro: el sol y las sombras lo siguen. */try{globalThis.document?.dispatchEvent(new CustomEvent('blackline-north',{detail:{house,deg:v}}))}catch{}}
 /** Nombre de una casa por su tamaño: sirve para guardar su norte. */
 export const houseKey=b=>b?[...b.min,...b.max].map(v=>(+v).toFixed(1)).join(','):'';
 
@@ -28,7 +28,7 @@ export function overlay({stage,t,ask}){let entry=null,house='',seen='model',bar=
  b.onclick=()=>{if(bar){bar.remove();bar=null;return}bar=document.createElement('form');const i=document.createElement('input'),l=document.createElement('label'),o=document.createElement('span'),x=document.createElement('button');i.type='range';i.min=0;i.max=355;i.step=5;i.value=turnOf(house);o.textContent=t('North ','Norte ')+i.value+'°';i.oninput=()=>{setTurn(house,+i.value);o.textContent=t('North ','Norte ')+i.value+'°';ask()};x.type='button';x.textContent=t('Hide','Apagar');x.onclick=()=>{setOn(false);bar.remove();bar=null;ask();document.dispatchEvent(new Event('axo-north'))};l.append(o,i);bar.append(l,x);bar.onsubmit=e=>e.preventDefault();box.append(bar)};
  document.addEventListener('axo-view',e=>{seen=e.detail;ask()});
  return {get on(){return isOn()},toggle(v=!isOn()){setOn(v);ask();document.dispatchEvent(new Event('axo-north'));return v},
-  house(key,e){house=key;entry=e;ask()},
+  get key(){return house},house(key,e){house=key;entry=e;ask()},
   draw(){const on=isOn()&&!!house&&!!FLAT[seen];b.hidden=!on;if(!on&&bar){bar.remove();bar=null}b.setAttribute('aria-label',t('North: turn it or hide it','Norte: girarlo o apagarlo'));b.title=b.getAttribute('aria-label');
    if(on){/* Hacia dónde apunta el norte en la pantalla. */const a=turnOf(house)*D,A=stage.screen(0,0,0),B=stage.screen(Math.sin(a),Math.cos(a),0),d=Math.atan2(B[0]-A[0],A[1]-B[1])/D;b.innerHTML='<svg viewBox="-34 -34 68 68" width="68" height="68" aria-hidden="true">'+northSVG(0,0,15,d,{pen:1.2})+'</svg>'}
    /* En la casa abierta, la puerta del fondo queda del otro lado del muro: su marca no se ve. */const back=on&&entry&&seen==='open'&&stage.screen(entry.x+entry.n[0],entry.y+entry.n[1],0)[1]<stage.screen(entry.x,entry.y,0)[1]-1,w=on&&entry&&!back;s.toggleAttribute('hidden',!w);if(w){const z=entry.z||0,A=stage.screen(entry.x+entry.n[0]*.12,entry.y+entry.n[1]*.12,z),t_=[-entry.n[1],entry.n[0]],q=(u,v)=>{const S=stage.screen(entry.x+entry.n[0]*(.12+u)+t_[0]*v,entry.y+entry.n[1]*(.12+u)+t_[1]*v,z);return (S[0]-A[0]).toFixed(1)+' '+(S[1]-A[1]).toFixed(1)};s.style.transform=`translate(${A[0].toFixed(1)}px,${A[1].toFixed(1)}px)`;p.setAttribute('d',`M${q(0,0)}L${q(.55,.34)}L${q(.55,-.34)}Z`)}}}}
