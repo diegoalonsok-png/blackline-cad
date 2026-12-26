@@ -1,6 +1,6 @@
 /* Blackline Axo · pantalla. El modelo se arma en el navegador; sólo un pedido que el intérprete local no entiende, o una foto, va a la IA. */
 import {LOOKS,LOOK_NAMES} from './looks.js?v=3';import {FlatStage} from './flat.js?v=4';
-import {modeller} from './edit.js?v=19';import {openingMenu} from './openings.js?v=1';import {navigator_} from './nav.js?v=6';import {toolbar} from './bar.js?v=20';import {filemenu} from './menu.js?v=4';import {toSTEP,readModel} from './files.mjs';
+import {modeller} from './edit.js?v=20';import {openingMenu} from './openings.js?v=1';import {navigator_} from './nav.js?v=6';import {toolbar} from './bar.js?v=21';import {filemenu} from './menu.js?v=4';import {toSTEP,readModel} from './files.mjs';
 import {pick,onPlane} from './pick.mjs';
 import {TYPES,ORDER,INKS,build,clean,shown,solids,faces,toCAD,toSTL,toOBJ,RICH,RICH_KIT} from './model.mjs';import {LAYERS,layerOf} from './colors.mjs';
 import {apply} from './parse.mjs';import {openHouse,openKey,roomsOf,lampsOf,closedHouse,sunSide,sunRay} from './abierta.mjs';import {need,missing} from './kit.mjs';import {overlay,entryOf,houseKey} from './norte.mjs';
