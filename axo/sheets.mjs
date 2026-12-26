@@ -1,6 +1,10 @@
 /* Blackline Axo · láminas (24 dic 2026): plantas, fachadas, cortes y axonometría del modelo, a escala, en una hoja con marco y rótulo.
    DIN/ISO A0–A4, ANSI A–E, ARCH A–E1 e IRAM. Los marcos y el formulario son los mismos del CAD (/cad-sheets.js). */
-import {sunAt} from './sun.mjs';import {detail as buildDetail,legendSVG,legendSize,TYPES as DET_TYPES,ROOFS as DET_ROOFS,FLOORS as DET_FLOORS,STYLES as DET_STYLES} from './detalle.mjs?v=1';import {entryOf,northSVG,entrySVG,turnOf,setTurn,houseKey} from './norte.mjs';import {LOOKS,LOOK_NAMES} from './looks.js?v=3';/* Estilo propio de un viewport 2D: línea, color o uno de los estilos de la lámina. */const VLOOK=l=>l==='line'||l==='colour'||!!LOOKS[l];import {marks as opens} from './marks.mjs';import {joinery} from './joinery.mjs';import {readHouse} from './ficha.mjs';import {clearAt,loops} from './caps.mjs';import {solids,faces,shown} from './model.mjs';import {archPlan,namesOf} from './plan.mjs';import {roomDims,openingTypes,openingTag,schedules,axesOf} from './rooms.mjs';import {PIECES} from './pieces.mjs';import {PAID} from './pro.mjs';import {openHouse,roomsOf,lampsOf,kindOf,closedHouse,sunSide,sunRay} from './abierta.mjs';
+import {stairInk,stairWells,slabEdge} from './escalera-corte.mjs';
+import {guards} from './barandas.mjs';
+import {cover} from './cubierta.mjs';
+import {minus} from './niveles.mjs';
+import {sunAt} from './sun.mjs';import {detail as buildDetail,legendSVG,legendSize,TYPES as DET_TYPES,ROOFS as DET_ROOFS,FLOORS as DET_FLOORS,STYLES as DET_STYLES} from './detalle.mjs?v=1';import {entryOf,northSVG,entrySVG,turnOf,setTurn,houseKey} from './norte.mjs';import {LOOKS,LOOK_NAMES} from './looks.js?v=3';/* Estilo propio de un viewport 2D: línea, color o uno de los estilos de la lámina. */const VLOOK=l=>l==='line'||l==='colour'||!!LOOKS[l];import {marks as opens} from './marks.mjs';import {joinery} from './joinery.mjs';import {readHouse} from './ficha.mjs';import {clearAt,loops} from './caps.mjs';import {Kit,solids,faces,shown} from './model.mjs';import {archPlan,namesOf} from './plan.mjs';import {roomDims,openingTypes,openingTag,schedules,axesOf} from './rooms.mjs';import {PIECES,addExtra,cleanPiece} from './pieces.mjs';import {PAID} from './pro.mjs';import {openHouse,roomsOf,lampsOf,kindOf,closedHouse,sunSide,sunRay} from './abierta.mjs';
 /* La página acepta marcas que un archivo SVG suelto no: se pasa por el navegador para que abra en cualquier programa. */
 const xml=s=>{const d=document.createElement('div');d.innerHTML=s;const g=d.querySelector('svg');for(const e of g.querySelectorAll('[data-vp-ui]'))e.remove();return new XMLSerializer().serializeToString(g)};
 const BEARING=/^(?:wall|slab|column|beam|roof|stair|footing|ground)$/;const INK=globalThis.BlacklinePlanView.W;
@@ -166,7 +170,49 @@ export function viewports({t,el,K,compose,model,views,us,rich=true,tidy,cuts=()=
  let blank=false;function reset(scales){const old=D;D={vp:{},copies:[],k:0};if(scales!==true){sel=''}else for(const id in old.vp)if(old.vp[id].k&&!id.includes('~'))D.vp[id]={k:old.vp[id].k};store()}
  return {show,wrap,warn,reset,at,boxes,clash,loosen,seed,det:id=>{const d=D.vp[id]?.det;return d&&d.type?d:null},drop:id=>{const i=D.copies.indexOf(id);if(i>=0)D.copies.splice(i,1);delete D.vp[id]},crop:id=>D.vp[id]?.crop||null,trimTo:(id,c)=>{const o=D.vp[id];if(o&&!o.crop)o.crop=c;return o?.crop||null},aim:(id,proj,turn)=>{Object.assign(D.vp[id]||={},{proj,turn})},gone:()=>D.gone||[],fresh:v=>{blank=v},name:id=>D.vp[id]?.name||'',scale:id=>D.vp[id]?.k,lit:id=>!!D.vp[id]?.lit,proj:id=>[D.vp[id]?.proj||'tri',D.vp[id]?.turn||0,D.vp[id]?.look||'',D.vp[id]?.dark,D.vp[id]?.lamps,D.vp[id]?.spin||0,D.vp[id]?.tilt,D.vp[id]?.ray,D.vp[id]?.pane,D.vp[id]?.hour,D.vp[id]?.month],base:()=>D.k,copies:id=>D.copies.filter(c=>c.split('~')[0]===id),keep:L=>{for(const q of L)Object.assign(own(q.id),{x:q.x,y:q.y})},
   sheet(n){n=who+' '+n;if(n===sig)return;sig=n;sel='';pan=false;let d=blank?{vp:{},copies:[],k:0}:kept.get(sig);if(!d)try{d=JSON.parse(localStorage.getItem(KEY)||'{}')[sig]}catch(e){}D=d&&d.vp&&Array.isArray(d.copies)?d:{vp:{},copies:[],k:0}}}}
+/** En un archivo guardado sin barandas sólo se completa el dibujo de la lámina.
+ * Hace falta una puerta a nivel de la losa exterior. No se modifica el proyecto. */
+export function guardedSheet(model){
+ const extra=model.spec.extra||[],byHeight=new Map(),rails=[];
+ for(const p of model.parts){
+  if(p.t!=='box'||!['slab','roof'].includes(p.k)||p.h>1||Math.min(p.w,p.d)<=.45||Math.abs(Math.sin((p.rot||0)*Math.PI/90))>.001)continue;
+  const e=extra[p.own-1];
+  if(!e||!['slab','flatroof'].includes(e.o)||e.p.v||e.p.b>0||e.walk===false)continue;
+  const z=+(p.z+p.h).toFixed(3);
+  if(z<model.bounds.min[2]+.5)continue;
+  const [a,b]=Math.abs(Math.sin((p.rot||0)*Math.PI/180))>.5?[p.d,p.w]:[p.w,p.d];
+  if(!byHeight.has(z))byHeight.set(z,[]);
+  byHeight.get(z).push([p.x-a/2,p.y-b/2,p.x+a/2,p.y+b/2]);
+ }
+ for(const [z,rects] of byHeight){
+  const W=model.parts.filter(p=>p.t==='wall'&&Math.abs(p.z-z)<.12),walls=[],doors=[];
+  for(const w of W){
+   const r=(w.rot||0)+(w.along==='y'?90:0),a=r*Math.PI/180;
+   walls.push({x:w.x,y:w.y,r,w:w.len,t:w.th});
+   for(const o of w.openings||[])if(o.door&&!o.void&&o.sill<.12)doors.push({o:'door',x:w.x+o.at*Math.cos(a),y:w.y+o.at*Math.sin(a),r});
+  }
+  if(!doors.length||W.length<3)continue;
+  const high=W.filter(w=>w.h>1.9);
+  if(high.length<3)continue;
+  const floor=cover(high);
+  if(!floor.length)continue;
+  const existing=model.parts.filter(p=>p.k==='railing'&&p.t==='bar'&&Math.abs(p.a[2]-p.b[2])<.01&&p.a[2]>z+.3&&p.a[2]<z+2).map(p=>[p.a,p.b]);
+  rails.push(...guards(minus(rects,floor),z,walls,doors,{},existing));
+ }
+ if(!rails.length)return model;
+ const K=new Kit(),added=rails.map(e=>cleanPiece(e));
+ addExtra(K,added);
+ for(const p of K.parts){p.own+=extra.length;p.g='sheet-rail-'+p.own}
+ return {...model,parts:model.parts.concat(K.parts),spec:{...model.spec,extra:extra.concat(added)}};
+}
 export async function openSheets({pro=true,stage,model,spec,t,lang,num:raw,say,bare,place,now:want,sun:sunNow=()=>null}){
+ const source=model;
+ model=guardedSheet(source);
+ if(model!==source){
+  const rawDraw=bare;
+  spec={...spec,extra:model.spec.extra};
+  bare=fn=>rawDraw(()=>{stage.load(shown(model),spec.ink);try{return fn()}finally{stage.load(shown(source),spec.ink)}});
+ }
  const K=await lib(),Q=window.BlacklineUnits,US=()=>Q.us,num=(v,d)=>US()?Q.len(v,undefined,lang==='es'):raw(v,d),sq=v=>US()?Q.area(v,undefined,lang==='es'):raw(v,2)+' m²',V=viewsOf(model,spec,t,!!stage.u.side),cache=new Map(),locked=v=>!pro&&PAID.has(v.id),el=(n,o={},...k)=>{const e=Object.assign(document.createElement(n),o);e.append(...k);return e};document.getElementById('sheets')?.remove();
  const d=el('dialog',{id:'sheets'});d.setAttribute('aria-label',t('Sheets','Láminas'));const x=el('button',{type:'button',textContent:'×',className:'x',onclick:()=>d.close()});x.setAttribute('aria-label',t('Close','Cerrar'));const host=el('div',{className:'host'}),note=el('p',{role:'status'}),b=(a,fn,c='')=>el('button',{type:'button',textContent:a,className:c,onclick:fn});
  for(const v of V)if(locked(v))v.on=false;
@@ -221,20 +267,27 @@ export async function openSheets({pro=true,stage,model,spec,t,lang,num:raw,say,b
    const line=(a,b,c,e)=>`<path d="M${F(a)} ${F(b)}L${F(c)} ${F(e)}" stroke="#111" stroke-width=".18"/>`,tick=(a,b)=>`<path d="M${F(a-1)} ${F(b+1)}L${F(a+1)} ${F(b-1)}" stroke="#111" stroke-width=".35"/>`;
    // Planta de línea: cada cosa con el espesor de su layer. En color, sólo se suma el alero.
    if(flat){const B=built(model),px=p=>F(X0+(p[0]-B.min[0])*u)+' '+F(Y1-(p[1]-B.min[1])*u),A=planOf(v),by={};const LK=theme&&LOOKS[theme];if(LK&&v.rooms){const hue=r=>LK.rooms?.[kindOf(r)]?.[0]||LK.floor?.[0];o+=v.rooms.map(r=>hue(r)?(r.spans||[]).map(s=>`<rect x="${F(X0+(s.x0-B.min[0])*u)}" y="${F(Y1-(s.y1-B.min[1])*u)}" width="${F((s.x1-s.x0)*u)}" height="${F((s.y1-s.y0)*u)}" fill="${hue(r)}"/>`).join(''):'').join('')}if(ink==='line'&&A.poche.length)o+=`<path data-poche d="${A.poche.map(q=>'M'+q.map(px).join('L')+'Z').join('')}" fill="${LK?.cut||'#d5d9dc'}"${LK?.cut?' fill-opacity=".55"':''}/>`;
-    for(const q of A){if(ink!=='line'&&q.kind!=='overhead')continue;const k=q.kind+(q.dash?'-':'');(by[k]=by[k]||[]).push('M'+q.pts.map(px).join('L')+(q.closed?'Z':''))}
+    for(const q of A){if(ink!=='line'&&q.kind!=='overhead'&&q.kind!=='railing')continue;const k=q.kind+(q.dash?'-':'');(by[k]=by[k]||[]).push('M'+q.pts.map(px).join('L')+(q.closed?'Z':''))}
     for(const k in by){const n=k.replace('-','');o+=`<path data-plan="${n}" d="${by[k].join('')}" fill="none" stroke="#111" stroke-width="${INK[n]||.13}" stroke-linecap="round"${k.endsWith('-')?' stroke-dasharray="2 1"':''}/>`}}
    if(flat&&ink==='line'){const ft=US()?.3048:1,st=([.5,1,2,5,10,20,50].find(q=>q*ft*u>=8*T0)||100)*ft,h=1.2*T0,x0=ox+9*T0,yy=y+H+26*T0+TF;let g='';for(let i=0;i<4;i++)g+=`<rect x="${F(x0+st*u*i)}" y="${F(yy)}" width="${F(st*u)}" height="${F(h)}" fill="${i%2?'#fff':'#111'}" stroke="#111" stroke-width=".13"/>`;for(let i=0;i<=4;i++)g+=`<text x="${F(x0+st*u*i)}" y="${F(yy+h+2.1*T0)}" font-size="${F(TYPE.text?TXT*.85:1.7*T0)}" text-anchor="middle">${+(st*i/ft).toFixed(2)}${i===4?(US()?' ft':' m'):''}</text>`;tl+=`<g data-scale>${g}</g>`}
    /* La casa apoya: línea de terreno gruesa con su rayado, contrapiso lleno en los cortes y borde de losa marcado. */
    if(!flat&&v.el===0){const B=built(model),hx=p=>v.az===0?p[0]-B.min[0]:v.az===90?p[1]-B.min[1]:v.az===180?B.max[0]-p[0]:B.max[1]-p[1],px=p=>X0+hx(p)*u,pz=z=>Y1-(z-B.min[2])*u,g=pz(Math.min(0,B.min[2])),far=v.az===0?p=>p[1]:v.az===90?p=>-p[0]:v.az===180?p=>-p[1]:p=>p[0],span=p=>{const a=((p.rot||0)+(p.along==='y'?90:0))*Math.PI/180,w=(p.len??p.w??0)/2,d_=(p.th??p.d??0)/2,c=Math.abs(Math.cos(a)),n=Math.abs(Math.sin(a)),x=w*c+d_*n,y_=w*n+d_*c,Q=[[p.x-x,p.y-y_],[p.x+x,p.y+y_]],h=Q.map(px),f_=Q.map(far);return {a:Math.min(...h),b:Math.max(...h),near:Math.min(...f_),far:Math.max(...f_),z0:p.z,z1:p.z+p.h}},W=model.parts.filter(p=>p.t==='wall').map(span),cutAt=v.side?far([v.side[0]?v.side[3]:0,v.side[1]?-v.side[3]:0]):null;let e='';
     /* Grafismo del corte. Mampostería: en blanco, con dinteles y antepechos, trazo de 0,25 mm. Hormigón (losas, vigas, columnas, contrapiso): gris oscuro rayado a 45°, trazo de 0,30 mm. La losa es una tapa entera: se dibuja encima del muro y nunca baja por él.
        El contorno se traza doble y el relleno tapa la mitad de adentro: las piezas pegadas del mismo material quedan como una sola. */
-    if(v.side){const low=W.filter(q=>q.z0<Math.min(0,B.min[2])+1&&q.near<=cutAt&&q.far>=cutAt).sort((p,q)=>p.a-q.a),M_=[],H_=[],C_=[],PC_=[];for(const p of solids(model.parts))if(BEARING.test(p.k||''))for(const l of loops(p,v.side.slice(0,3),v.side[3]-.0008)){const Q=l.map(q=>[px(q),pz(q[2])]);if(Q.reduce((n,a,i)=>{const b=Q[(i+1)%Q.length];return n+a[0]*b[1]-b[0]*a[1]},0)<0)Q.reverse();(p.k==='wall'?M_:p.k==='column'?C_:H_).push('M'+Q.map(q=>F(q[0])+' '+F(q[1])).join('L')+'Z');PC_.push({k:p.k==='column'?'beam':p.k,Q})}
+    const steps=[],cutSlabs=[],wells=stairWells(model.parts,px,pz,far,cutAt,u);
+    if(v.side){const low=W.filter(q=>q.z0<Math.min(0,B.min[2])+1&&q.near<=cutAt&&q.far>=cutAt).sort((p,q)=>p.a-q.a),M_=[],H_=[],C_=[],PC_=[];for(const p of solids(model.parts))if(BEARING.test(p.k||''))for(const l of loops(p,v.side.slice(0,3),v.side[3]-.0008)){const Q=l.map(q=>[px(q),pz(q[2])]);if(Q.reduce((n,a,i)=>{const b=Q[(i+1)%Q.length];return n+a[0]*b[1]-b[0]*a[1]},0)<0)Q.reverse();
+     if(p.k==='stair'){steps.push(Q);continue}
+     if(p.k==='slab'||p.k==='roof'){
+      const x=Q.map(q=>q[0]),y=Q.map(q=>q[1]);
+      cutSlabs.push({a:Math.min(...x),b:Math.max(...x),top:Math.min(...y),bottom:Math.max(...y)});
+     }
+     (p.k==='wall'?M_:p.k==='column'?C_:H_).push('M'+Q.map(q=>F(q[0])+' '+F(q[1])).join('L')+'Z');PC_.push({k:p.k==='column'?'beam':p.k,Q})}
      if(low.length>1){const a=low[0].a,b=Math.max(...low.map(q=>q.b)),t_=Math.max(1.4,.25*u);H_.push(`M${F(a)} ${F(pz(low[0].z0))}H${F(b)}V${F(g+t_)}H${F(a)}Z`);PC_.push({k:'ground',Q:[[a,pz(low[0].z0)],[b,pz(low[0].z0)],[b,g+t_],[a,g+t_]]})}
      const id='ray'+q0.id.replace(/\W/g,'')+Math.round(k),st=Math.max(.9,Math.min(1.5,.1*u))*Math.max(1,T0*.85),group=(L,pen,conc)=>L.length?`<path d="${L.join('')}" fill="none" stroke="#111" stroke-width="${pen*2}"/><path d="${L.join('')}" fill="${conc?'#b9bdc1':'#fff'}" fill-rule="nonzero"/>${conc?`<path d="${L.join('')}" fill="url(#${id})" fill-rule="nonzero"/><path d="${L.join('')}" fill="url(#${id}h)" fill-rule="nonzero"/>`:''}`:'';
      /* Hormigón: gris con el rayado de la norma, puntos y piedras sueltas de árido y una raya fina a 45°. */const cs=st*3.2,dot=(x,y,r)=>`<circle cx="${F(x*cs)}" cy="${F(y*cs)}" r="${F(r*cs)}"/>`,stone=(x,y,r)=>`<path d="M${F(x*cs)} ${F((y-r)*cs)}L${F((x+r*.95)*cs)} ${F((y+r*.6)*cs)}L${F((x-r*.9)*cs)} ${F((y+r*.7)*cs)}Z"/>`;if(M_.length||H_.length)e+=`<defs><pattern id="${id}" width="${F(cs)}" height="${F(cs)}" patternUnits="userSpaceOnUse"><g fill="#55595d" stroke="none">${dot(.12,.18,.035)}${dot(.47,.09,.025)}${dot(.81,.33,.04)}${dot(.29,.56,.03)}${dot(.66,.71,.035)}${dot(.92,.88,.025)}${dot(.08,.84,.03)}${dot(.54,.38,.02)}</g><g fill="none" stroke="#55595d" stroke-width="${F(.22*T0)}">${stone(.33,.28,.07)}${stone(.76,.55,.06)}${stone(.18,.69,.055)}${stone(.6,.9,.05)}</g></pattern><pattern id="${id}h" width="${F(st*2.4)}" height="${F(st*2.4)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V${F(st*2.4)}" stroke="#7d8185" stroke-width="${F(.18*T0)}"/></pattern></defs><g data-section stroke-linejoin="miter">${group(C_,.3,1)}${group(M_,.25*Math.max(1,T0*.9))}${group(H_,.3*Math.max(1,T0*.9),1)}</g>`;
      /* Corte constructivo (26 dic 2026): con un tipo de detalle elegido, cada pieza cortada se arma con sus capas, armaduras, hiladas y vanos. */const DQ=VW.det(q0.id);q0._dk=false;if(DQ&&PC_.length)try{const sp_=DQ.span>0&&XR(s)>DQ.span+.5?DQ.span:0,r_=buildDetail({P:PC_,u,g,gv:g+VEREDA*u,T0,TXT,type:DQ.type,roof:DQ.roof,floor:DQ.floor,style:DQ.style,uid:id+'k',lang,x0:ox,x1:ox+s.w*1000/k,vx0:sp_?ox+(XR(s)-sp_)*1000/k+1.5:ox});if(r_){e=r_.svg;q0._dk=true;DLEG.set(q0.id,r_.legend);LEGN.set(q0.id,r_.legend.length)}}catch(err){console.warn('DETALLE',err)}}
     /* Columna redonda que se ve de frente: rayas verticales que se juntan hacia los bordes, así se lee cilíndrica. La cuadrada queda lisa, como un muro. */
-    let cutart=e;e='';
+    const cutart=wells.map(w=>stairInk(w.projection,true)).join('')+stairInk(steps)+e;e='';
     /* Árboles: copa y tronco en gris suave, sin relleno, para que se sepa que están sin tapar la fachada. */
     if(!v.side&&ink==='line')for(const q of TREES.values()){const x=px([(q.x0+q.x1)/2,(q.y0+q.y1)/2,0]),r=Math.max(q.x1-q.x0,q.y1-q.y0)/2*u,top=pz(q.z1),low=pz(q.z0),H_=low-top,ry=Math.min(H_*.42,Math.max(r,H_*.3)),cy=top+ry,n=11,sd=Math.round((q.x0+q.y0)*97);let d_='';for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,f=1-.09*(Math.abs(Math.sin(sd+i%n*2.4))),X=x+Math.cos(a)*r*f,Y=cy+Math.sin(a)*ry*f;d_+=i?`A${F(r*.36)} ${F(r*.36)} 0 0 1 ${F(X)} ${F(Y)}`:`M${F(X)} ${F(Y)}`}const tw=Math.max(.35*T0,r*.07);e+=`<path data-tree d="${d_}M${F(x-tw)} ${F(low)}L${F(x-tw*.7)} ${F(cy+ry*.55)}M${F(x+tw)} ${F(low)}L${F(x+tw*.7)} ${F(cy+ry*.55)}M${F(x)} ${F(cy+ry*.6)}L${F(x-r*.3)} ${F(cy+ry*.05)}M${F(x)} ${F(cy+ry*.35)}L${F(x+r*.28)} ${F(cy-ry*.2)}" stroke="#aeb4b8" stroke-width="${F(.15*T0)}" fill="none"/>`}
     for(const p of model.parts){if(p.t!=='cyl'||p.k!=='column'||!(p.r>.04))continue;const c=[p.x,p.y,0],d=far(c),x=px(c);if(cutAt!==null&&d-p.r<cutAt)continue;if(W.some(w=>w.far<d-p.r&&(cutAt===null||w.near>=cutAt-.05)&&w.a<x&&w.b>x&&w.z1>p.z+p.h*.6&&w.z0<p.z+p.h*.4))continue;let l='';for(const f of [.35,.62,.8,.91,.97])for(const m of [-1,1])l+=`M${F(x+m*f*p.r*u)} ${F(pz(p.z))}V${F(pz(p.z+p.h))}`;e+=`<path data-round d="${l}" stroke="#111" stroke-width="${F(.1*T0)}" fill="none"/>`}if(!q0._dk)e+=`<path data-ground d="M${F(ox)} ${F(g)}H${F(ox+s.w*1000/k)}" stroke="#111" stroke-width="${F(.7*T0)}"/>`;
@@ -243,7 +296,8 @@ export async function openSheets({pro=true,stage,model,spec,t,lang,num:raw,say,b
     const E_=[];for(const p of model.parts){if(p.t!=='box'||!(p.k==='roof'||p.k==='slab')||p.z<B.min[2]+1.5||p.h>1)continue;const q=span(p);if(cutAt!==null&&q.far<cutAt)continue;if(q.b-q.a<4*T0)continue;const hid=W.some(w=>w.far<q.near-.05&&(cutAt===null||w.near>=cutAt-.05)&&w.z1>q.z1-.05&&Math.min(w.b,q.b)-Math.max(w.a,q.a)>(q.b-q.a)*.5);if(hid)continue;let n={...q};for(let i=E_.length;i--;){const m=E_[i];if(Math.abs(m.z0-n.z0)<.02&&Math.abs(m.z1-n.z1)<.02&&m.a<=n.b+.3&&m.b>=n.a-.3){n={...n,a:Math.min(m.a,n.a),b:Math.max(m.b,n.b),near:Math.min(m.near,n.near)};E_.splice(i,1)}}E_.push(n)}
     // Un árbol delante del alero tapa la línea.
     const G_=v.side||ink==='line'?[]:model.parts.filter(p=>p.k==='tree'||p.k==='plant').map(p=>{const r=p.r??Math.max(p.w||0,p.d||0)/2,x=px([p.x,p.y,0]);return {x,r:r*u,z0:p.z,z1:p.z+(p.h||2*r),far:far([p.x,p.y])}});
-    for(const q of E_){let S_=[[q.a,q.b]];for(const w of G_)if(w.r>0&&w.far<q.near&&w.z0<q.z0&&w.z1>q.z1)S_=S_.flatMap(([a,b])=>[[a,Math.min(b,w.x-w.r)],[Math.max(a,w.x+w.r),b]].filter(z=>z[1]-z[0]>.5));const y0_=pz(q.z1),y1_=pz(q.z0);let d_='';for(const [a,b] of S_)d_+=`M${F(a)} ${F(y0_)}H${F(b)}M${F(a)} ${F(y1_)}H${F(b)}`;if(S_.length){if(Math.abs(S_[0][0]-q.a)<.01)d_+=`M${F(q.a)} ${F(y0_)}V${F(y1_)}`;if(Math.abs(S_.at(-1)[1]-q.b)<.01)d_+=`M${F(q.b)} ${F(y0_)}V${F(y1_)}`}if(d_)e=`<path data-edge d="${d_}" fill="none" stroke="#111" stroke-width="${F(.5*T0)}" stroke-linecap="square"/>`+e}
+    for(const q of E_){let S_=[[q.a,q.b]];for(const w of G_)if(w.r>0&&w.far<q.near&&w.z0<q.z0&&w.z1>q.z1)S_=S_.flatMap(([a,b])=>[[a,Math.min(b,w.x-w.r)],[Math.max(a,w.x+w.r),b]].filter(z=>z[1]-z[0]>.5));const edge=slabEdge(q,S_,wells,cutSlabs,pz);e+=edge.svg;S_=edge.normal;
+     const y0_=pz(q.z1),y1_=pz(q.z0);let d_='';for(const [a,b] of S_)d_+=`M${F(a)} ${F(y0_)}H${F(b)}M${F(a)} ${F(y1_)}H${F(b)}`;if(S_.length){if(Math.abs(S_[0][0]-q.a)<.01)d_+=`M${F(q.a)} ${F(y0_)}V${F(y1_)}`;if(Math.abs(S_.at(-1)[1]-q.b)<.01)d_+=`M${F(q.b)} ${F(y0_)}V${F(y1_)}`}if(d_)e=`<path data-edge d="${d_}" fill="none" stroke="#111" stroke-width="${F(.5*T0)}" stroke-linecap="square"/>`+e}
     o+=e+cutart;{const sp=VW.det(q0.id)?.span;if(sp>0&&XR(s)>sp+.5){const bx=ox+(XR(s)-sp)*1000/k+1.5,y1=y-2*T0,y2=y+H+DX(q0.id,k,s).h,m=(y1+y2)/2,a=1.6*T0;o+=`<path d="M${F(bx)} ${F(y1)}V${F(m-a)}L${F(bx+a)} ${F(m-a/2)}L${F(bx-a)} ${F(m+a/2)}L${F(bx)} ${F(m+a)}V${F(y2)}" fill="none" stroke="#555" stroke-width=".18" data-detail-break="1"/>`}}if(DLEG.has(q0.id)){const dx_=DX(q0.id,k,s),sp_=VW.det(q0.id)?.span,cut_=sp_>0&&XR(s)>sp_+.5,l0=cut_?ox+(XR(s)-sp_)*1000/k+4*T0:ox;o+=dx_.below?legendSVG(DLEG.get(q0.id),l0,y+H+dx_.fh+5*T0,LT,'#222',t('Construction references','Referencias constructivas')):legendSVG(DLEG.get(q0.id),cut_?ox+XR(s)*1000/k+Math.max(PR(v),LX(v,k,q0.id))+2*T0:ox+s.w*1000/k+PR(v)+4*T0,y+3*T0,LT,'#222',t('Construction references','Referencias constructivas'))}}
    // Fachadas y cortes de línea: cómo abre cada puerta y ventana.
    if(!flat&&v.el===0&&ink==='line'){const B=built(model),dir={0:[0,1],90:[-1,0],180:[0,-1],270:[1,0]}[v.az],hx=p=>v.az===0?p[0]-B.min[0]:v.az===90?p[1]-B.min[1]:v.az===180?B.max[0]-p[0]:B.max[1]-p[1],at=p=>F(X0+hx(p)*u)+' '+F(Y1-(p[2]-B.min[2])*u);let d='',s='';for(const q of opens({dir,from:v.side?(v.az===0?-v.side[3]:-v.side[3]):null,walls:model.parts.filter(p=>p.t==='wall').map(p=>({x:p.x,y:p.y,z:p.z,h:p.h,w:p.len,r:(p.rot||0)+(p.along==='y'?90:0),op:p.openings.filter(o=>!o.void).map(o=>({kind:o.door?'door':'window',offset:o.at,w:o.w,h:o.h,sill:o.sill,hinge:o.hinge,operation:o.door?'hinged':{sliding:'sliding',casement:'casement',transom:'awning',shutters:'casement'}[o.st]||'fixed',leaves:o.st==='double'||o.door&&o.w>1.35?2:o.st==='sliding'?Math.max(2,Math.min(4,Math.round(o.w/1.2))):o.st==='casement'||o.st==='shutters'?Math.max(1,Math.ceil(o.w/.85-.05)):1}))}))})){const l='M'+q.p.map(at).join('L');if(q.t==='dash')d+=l;else s+=l}

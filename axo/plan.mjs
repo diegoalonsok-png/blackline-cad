@@ -188,6 +188,16 @@ export function archPlan(model,z,{solids,faces,nameOf=()=>''}){const O=globalThi
   if(p.t==='bar'&&p.k==='line'&&Math.max(p.a[2],p.b[2])<z){if(!flat)return;const l=String(p.lay||''),k=/muro|wall|pared|tabique/i.test(l)?'wall':/puert|door/i.test(l)?'door':/vent|wind|vidr|glas/i.test(l)?'window':/sanit|ba[ñn]o|bath|fixt/i.test(l)?'bath':/mueb|mobil|furn|equip|cocin|kitchen/i.test(l)?'furniture':'floor';put(k,{pts:[[p.a[0],p.a[1]],[p.b[0],p.b[1]]]});return}
   if(['line','person','plant','tree','roof','beam','member','footing','window','door'].includes(p.k)||p.t==='ball'&&!p.k||/^(person|plant|tree)$/.test(p.n||''))return;
   if(p.k==='column'){const q={t:[],z0:1/0,z1:-1/0},T=[];for(const s of solids([p]))faces(s,(v,m)=>{for(const w of v){q.z0=Math.min(q.z0,w[2]);q.z1=Math.max(q.z1,w[2])}if(m[2]>.5)for(let i=1;i+1<v.length;i++)T.push([v[0],v[i],v[i+1]].map(w=>[w[0],w[1]]))});if(q.z0<z&&q.z1>z)cut.push(...T);return}
+  // Pasamanos en doble línea y postes en su posición real, sólo en la planta de apoyo.
+  if(p.k==='railing'&&model.spec?.extra?.[p.own-1]?.o==='railing'){
+   if(p.t!=='bar')return;
+   const [x,y,h]=p.a,[X,Y,H]=p.b,e=model.spec.extra[p.own-1],scale=e.s||1;
+   const L=Math.hypot(X-x,Y-y),post=L<.001,base=post?Math.min(h,H):h-e.p.h*scale;
+   if(base>=z||base<z-1.6||p.s<.035*scale||(!post&&Math.abs(h-H)>.001))return;
+   const w=post?.09:.065;
+   put('railing',{pts:O.rect((x+X)/2,(y+Y)/2,post?w:L,w,Math.atan2(Y-y,X-x)*180/Math.PI),closed:true});
+   return;
+  }
   const name=nameOf(p)||'',big=['slab','railing'].includes(p.k),kind=p.k==='stair'?'stairs':big?'floor':P.kindOf(name);if(p.k&&!['furniture','stair','slab','railing','solid','service'].includes(p.k)&&!name)return;const key=p.own?'o'+p.own:p.n&&p.g?'g'+p.g:'';if(!key){let lo=1/0,hi=-1/0;for(const s of solids([p]))faces(s,v=>{for(const w of v){lo=Math.min(lo,w[2]);hi=Math.max(hi,w[2])}});if(lo>=z-.02||hi<z-1.25)return}add(key||kind,kind,p)});
  for(const [a,b] of O.outline(cut))put('wall',{pts:[a,b]});
  const L=[...groups.values()].filter(q=>q.z0<z-.02&&q.z1>z-1.25);for(const q of L)q.t=Float64Array.from(q.t);for(const q of L){if(q.kind==='cut')continue;const over=L.filter(p=>p!==q&&p.z1>q.z0+.001&&p.b[0]<q.b[2]&&p.b[2]>q.b[0]&&p.b[1]<q.b[3]&&p.b[3]>q.b[1]).map(p=>p.t);if(q.kind!=='floor'&&q.z1-q.z0>.06&&q.b[2]-q.b[0]<5&&q.b[3]-q.b[1]<5)out.boxes.push(q.b);{const sy=drawnAs(P,q);if(sy){for(const l of sy)put(q.kind,l);continue}}for(const l of P.top(q.t,over,{max:4000,...(q.kind==='floor'?{seams:false}:{})}))put(q.kind,{pts:l})}
