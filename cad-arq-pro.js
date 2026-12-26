@@ -1881,7 +1881,7 @@ function openArchitectureBar(focus=true){
   // Lleva lo escrito a Blackline Search, en otra pestaña. El texto va después del «#»: no pasa por el servidor en la dirección.
   const web=document.createElement('button');web.type='button';web.dataset.arqWeb='';web.title='Buscar en la web / Search the web';web.setAttribute('aria-label',web.title);web.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-5 5.2-5 11.800 0 17 5-5.200 5-11.800 0-17"/></svg>';web.onclick=()=>{const q=input.value.trim().slice(0,300);window.open('/search/'+(q?'#q='+encodeURIComponent(q):''),'_blank','noopener')};bar.insertBefore(web,run);
   // El capataz revisa y corrige la planta que está en el dibujo.
-  if(window.BlacklineForeman)bar.insertBefore(window.BlacklineForeman.button(),bar.querySelector('[data-arq-close]'));
+  if(window.BlacklineForeman)bar.insertBefore(window.BlacklineForeman.button(),bar.querySelector('[data-arq-close]'));if(window.BlacklineNorth)bar.insertBefore(window.BlacklineNorth.button(),bar.querySelector('[data-arq-close]'));
   // Lámina con cortes: un clic lleva la planta abierta a 3D y la devuelve en una hoja con rótulo.
   if(window.BlacklineAutoSheet)bar.insertBefore(window.BlacklineAutoSheet.button(),bar.querySelector('[data-arq-close]'));
   let recognition=null;
