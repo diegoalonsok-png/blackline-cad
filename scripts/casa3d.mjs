@@ -22,9 +22,9 @@ if(autos){const A=JSON.parse(fs.readFileSync(autos)),ink=['#f4f3ef','#e3a62a','#
 const D=new URL('axo/blocks3d/',root),I=JSON.parse(fs.readFileSync(new URL('index.json',D)));
 if(add){/* La tanda reemplaza sólo sus propios objetos: los anteriores conservan su lugar, su dibujo y su miniatura. */
  const ids=new Set(J.items.map(i=>i.id)),was=JSON.parse(fs.readFileSync(new URL('index.json',dir)));list.unshift(...was.items.filter(i=>!ids.has(i.id)));
- const bin=new Uint16Array(fs.readFileSync(new URL('home.bin',D)).buffer.slice(0)),keep=I.items.filter(i=>i.cat==='home'&&!ids.has(i.id.slice(5)));let at=0,s=Math.max(-1,...keep.map(i=>i.s));const old=[];
+ const bin=new Uint16Array(fs.readFileSync(new URL('home.bin',D)).buffer.slice(0)),keep=I.items.filter(i=>i.cat==='home'&&!ids.has(i.id.slice(5))),had=new Map(I.items.filter(i=>i.cat==='home').map(i=>[i.id,i.s]));let at=0,s=Math.max(-1,...[...had.values()]);const old=[];
  for(const i of keep){let n=0;for(const [,v,t] of i.head)n+=(v+t)*3;old.push(bin.slice(i.o,i.o+n));i.o=at;at+=n}
- for(const k of kit){k.o+=at;k.s=++s}chunks.unshift(...old);off+=at;kit.unshift(...keep)}
+ for(const k of kit){k.o+=at;k.s=had.has(k.id)?had.get(k.id):++s/* un objeto que ya estaba conserva su casilla de miniatura */}chunks.unshift(...old);off+=at;kit.unshift(...keep)}
 fs.writeFileSync(new URL('index.json',dir),JSON.stringify({schema:'blackline-casa3d-v1',items:list}));
 const all=new Uint16Array(off);let o=0;for(const c of chunks){all.set(c,o);o+=c.length}fs.writeFileSync(new URL('home.bin',D),Buffer.from(all.buffer));
 I.rows={...I.rows,home:Math.ceil((Math.max(...kit.map(k=>k.s))+1)/6)};
