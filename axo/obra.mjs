@@ -13,10 +13,16 @@ export function level2D(d){const p=planOf(d),Q=fix(p,complete(p,best(p,raiseOf))
  const rooms=roomsIn(walls.filter(w=>!w.glass),items.map(q=>({x:q.x,y:q.y,n:q.k+' '+q.name})),walls.filter(w=>w.glass),barsOf(p.segs));
  // El dibujo de cada mueble, para mostrarlo donde quede; lo demás es el fondo.
  const own=new Map();for(const q of items){q.segs=[];for(const i of q.ids)own.set(i,q)}const back=[];const free=items.filter(q=>q.loose);for(const v of p.segs){const q=own.get(v[5])||free.length&&free.find(q=>q.loose.has(keyOf(v)));q?q.segs.push(v):!WALL.test(v[4])&&!DOOR.test(v[4])&&back.push(v)}
- return {walls,rooms,items,entries:[],at:p.at,flat:1,back}}
+ return {walls,rooms,items,entries:[],at:p.at,flat:1,back,windowIssues:(Q.review?.issues||[]).filter(i=>i.k==='window'||i.k==='windowConflict')}}
 export const copy=L=>({...L,walls:L.walls.map(w=>({...w,op:(w.op||[]).map(o=>({...o}))})),items:L.items.map(q=>({...q}))});
 /** Lo que ve el capataz. Un aviso sólo se puede corregir si todo lo que mueve es parte editable del dibujo. */
-export function look(L){let l=review(L);const shut=l.filter(e=>/has no door or passage$/.test(e.en));
+export function look(L){let l=review(L);
+ for(const q of L.windowIssues||[]){
+  const conflict=q.k==='windowConflict',w=q.w.toFixed(2);
+  l.push({level:'warn',spot:[q.x,q.y],en:conflict?`A ${w} m window overlaps another opening. Check the plan.`:`Check the ${w} m window against the 2D plan.`,
+   es:conflict?`La ventana de ${w} m se superpone con otra abertura. Revisá la planta.`:`Revisá la ventana de ${w} m con la planta 2D.`});
+ }
+ const shut=l.filter(e=>/has no door or passage$/.test(e.en));
  // Si no se llega a ningún ambiente, lo que falta reconocer es la entrada: un aviso, no uno por ambiente.
  if(L.flat&&shut.length>1&&shut.length>=L.rooms.filter(r=>r.area>1.2).length)l=[{level:'warn',en:'I do not see the entrance door; check that it is drawn with its swing',es:'No veo la puerta de entrada; revisá que esté dibujada con su giro'},...l.filter(e=>!shut.includes(e))];
  return l.map(e=>{if(e.moves?.some(m=>L.items.find(q=>q.id===m.id)?.locked))delete e.moves;if(e.doors){e.doors=e.doors.filter(d=>!L.walls[d.wall].op[d.op].locked);if(!e.doors.length)delete e.doors}return e})}

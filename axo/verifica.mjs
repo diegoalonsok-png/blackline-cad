@@ -2,6 +2,7 @@
    compare: cada línea de muro tiene que tener su muro; cada arco de puerta, su puerta; cada ventana dibujada, su ventana;
    cada dibujo en una capa de artefactos o de muebles, su pieza, y del tipo que dice su capa.
    fix: corrige lo que la comparación encuentra y vuelve a comparar, hasta tres pasadas, y se queda con la mejor. */
+import {windowIssues} from './ventanas.mjs';
 import {famOf,guessOf,raiseOf,stacked} from './plan.mjs';import {review} from './check.mjs';import {complete} from './muebles.mjs';
 const D=Math.PI/180,WALL=/muro|wall|pared|mamp|tabique/i,DOOR=/puert|door|abert|carpint/i,WIN=/ventan|window|vidri|glaz/i;
 const len=s=>Math.hypot(s[2]-s[0],s[3]-s[1]);
@@ -21,6 +22,8 @@ export function compare(p,R){/* Varios pisos: cada uno se compara con lo que se 
  if(F.length)for(const w of W){if(w.added)continue;const a=w.r*D,ux=Math.cos(a),uy=Math.sin(a),n=Math.max(2,Math.floor(w.w/.25));let bad=0,all=0,bx=0,by=0;for(let i=1;i<n;i++){const t=-w.w/2+w.w*i/n,x=w.x+ux*t,y=w.y+uy*t;if(inOpening(x,y)||W.some(q=>q!==w&&Math.abs(Math.sin((q.r-w.r)*D))>.2&&inWall(q,x,y,.06)))continue;all++;const l=ray(x,y,-uy,ux,w.t/2+.06),r=ray(x,y,uy,-ux,w.t/2+.06);if(l===1/0||r===1/0){bad++;bx+=x;by+=y}}if(all&&bad>=Math.max(2,all*.34))out.push({k:'extra',x:bx/bad,y:by/bad,w,m:bad*w.w/n})}
  // Puertas: un arco de giro junto a un muro sin vano al lado.
  for(const [x,y,r] of p.arcs||[]){if(r<.55||r>1.25)continue;const w=W.find(w=>inWall(w,x,y,.12));if(!w)continue;if(O.some(o=>o.o!=='window'&&Math.hypot(o.x-x,o.y-y)<r+.35+(o.w>1.3?o.w/2:0)))continue;out.push({k:'door',x,y,r})}
+ // Un marco entre jambas se contrasta aunque falte el muro entero.
+ for(const issue of windowIssues(R.frames||[],O))out.push({...issue,k:'frame',issue});
  // Ventanas: líneas de la capa de ventanas metidas en un muro sin ventana.
  for(const s of p.segs){if(!WIN.test(s[4]||'')||DOOR.test(s[4])||len(s)<.3)continue;const x=(s[0]+s[2])/2,y=(s[1]+s[3])/2,w=W.find(w=>inWall(w,x,y,.08));if(!w||inOpening(x,y))continue;if(!out.some(q=>q.k==='window'&&Math.hypot(q.x-x,q.y-y)<.6))out.push({k:'window',x,y,s})}
  // Piezas: lo dibujado en una capa de artefactos o de muebles que quedó sin pieza, y la pieza que no es de su capa.
@@ -37,7 +40,7 @@ function groups(S){const up=S.map((_,i)=>i),find=i=>{while(up[i]!==i)i=up[i]=up[
  const G=new Map(),c=.5;S.forEach((s,i)=>{for(let x=Math.floor((Math.min(s[0],s[2])-e)/c);x<=Math.floor((Math.max(s[0],s[2])+e)/c);x++)for(let y=Math.floor((Math.min(s[1],s[3])-e)/c);y<=Math.floor((Math.max(s[1],s[3])+e)/c);y++){const k=s[4]+'/'+x+'/'+y;if(!G.has(k))G.set(k,[]);for(const j of G.get(k))if(find(i)!==find(j)&&(near(s[0],s[1],S[j])||near(s[2],s[3],S[j])||near(S[j][0],S[j][1],s)||near(S[j][2],S[j][3],s)))up[find(i)]=find(j);G.get(k).push(i)}});
  const B=new Map();S.forEach((s,i)=>{const k=find(i);if(!B.has(k))B.set(k,[]);B.get(k).push(s)});return [...B.values()]}
 /** Peso de las diferencias: un muro o una puerta que falta pesa más que una pieza. */
-export const weight=L=>L.reduce((n,d)=>n+({wall:3,door:3,window:2,extra:3,nowalls:50}[d.k]||1)*(d.m?Math.max(.5,d.m):1),0);
+export const weight=L=>L.reduce((n,d)=>n+({wall:3,door:3,window:2,frame:2,extra:3,nowalls:50}[d.k]||1)*(d.m?Math.max(.5,d.m):1),0);
 /** Una corrección por cada diferencia que se puede resolver con lo dibujado. */
 function amend(p,R,L){const W=[...R.walls],O=[...(R.openings||[])],T=[...(R.things||[])];let n=0;
  // Un muro dibujado con sus dos caras: dos tramos paralelos a la distancia de un muro, que se pisan.
@@ -76,4 +79,5 @@ function amend(p,R,L){const W=[...R.walls],O=[...(R.openings||[])],T=[...(R.thin
 export function fix(p,R,rounds=8){if(!R||R.levels)return {R,left:[],passes:0};let L=compare(p,R),passes=0;const tried=new Set();
  for(let i=0;i<rounds&&L.length;i++){let N=null;if(L.some(d=>d.k==='wall'||d.k==='nowalls'))for(const o of [{hi:.9},{coarse:true,hi:.9},{all:true,hi:.9}]){const k=JSON.stringify(o);if(tried.has(k))continue;tried.add(k);let B;try{B=complete(p,review(p,raiseOf(p,o)))}catch{continue}if(!B.walls.length)continue;const M=compare(p,B);if(weight(M)<weight(L)){N=B;break}}
   if(!N)N=amend(p,R,L);if(!N)break;const M=compare(p,N);passes++;if(weight(M)>=weight(L))break;R=N;L=M}
+ if(R.review)R.review={...R.review,issues:[...R.review.issues.filter(i=>i.k!=='window'&&i.k!=='windowConflict'),...L.filter(d=>d.k==='frame').map(d=>d.issue)]};
  R.verify={left:L.length,passes,by:L.reduce((m,d)=>(m[d.k]=(m[d.k]||0)+1,m),{})};return {R,left:L,passes}}
