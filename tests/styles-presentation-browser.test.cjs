@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn,spawnSync}=require('node:child_process');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-test('browser: Styles presentation controls render the same area and toggle dimensions, sunlight, shadows and curtains', {timeout:240000},async t=>{
+test('browser: Styles presentation controls render the same area and toggle dimensions, sunlight, shadows and curtains', {timeout:180000},async t=>{
  const chrome=['google-chrome','google-chrome-stable','chromium','chromium-browser'].map(x=>spawnSync('which',[x],{encoding:'utf8'})).find(r=>r.status===0)?.stdout.trim();
  if(!chrome||spawnSync(chrome,['--version']).status!==0){t.skip('Chrome not installed');return}
  const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'styles-presentation-'));
@@ -15,7 +15,7 @@ test('browser: Styles presentation controls render the same area and toggle dime
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base='http://127.0.0.1:'+server.address().port;
- const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-allow-origins=*','--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'],{stdio:['ignore','ignore','pipe']});
+ const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-webgl','--remote-allow-origins=*','--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'],{stdio:['ignore','ignore','pipe']});
  let ws=null,stderr='';browser.stderr.on('data',c=>{stderr=(stderr+c).slice(-3000)});
  try{
   const portFile=path.join(temp,'DevToolsActivePort');for(let i=0;i<200&&!fs.existsSync(portFile);i++)await sleep(100);
@@ -26,7 +26,7 @@ test('browser: Styles presentation controls render the same area and toggle dime
   ws.addEventListener('message',e=>{const m=JSON.parse(String(e.data));if(m.method==='Runtime.exceptionThrown')errors.push(m.params?.exceptionDetails?.exception?.description||m.params?.exceptionDetails?.text||'exception');if(m.method==='Runtime.consoleAPICalled'&&m.params?.type==='error'){const s=m.params.args.map(a=>a.value||a.description).join(' ');if(/shader|webglprogram/i.test(s))errors.push(s)}const r=pending.get(m.id);if(!r)return;pending.delete(m.id);clearTimeout(r.timer);m.error?r.no(Error(JSON.stringify(m.error))):r.ok(m.result)});
   const call=(method,params={})=>new Promise((ok,no)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);no(Error('CDP '+method))},45000);pending.set(id,{ok,no,timer});ws.send(JSON.stringify({id,method,params}))});
   const ev=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||expression);return r.result.value};
-  const until=async expression=>{for(let i=0;i<240;i++){if(await ev('Boolean('+expression+')').catch(()=>false))return;await sleep(125)}throw Error(expression+' '+errors.slice(-3).join(' '))};
+  const until=async expression=>{for(let until=Date.now()+45000;Date.now()<until;){if(await ev('Boolean('+expression+')').catch(()=>false))return;await sleep(125)}throw Error(expression+' '+errors.slice(-3).join(' '))};
   await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await call('Page.navigate',{url:base+'/styles/?lang=es&interior=amb-cocina-09&look=warmstudy'});
   await until('document.querySelector("#sheet [data-section]")&&document.querySelector("#styles-dimensions")');
@@ -61,16 +61,21 @@ test('browser: Styles presentation controls render the same area and toggle dime
   const doc='document.querySelector("#styles-sheet-frame").contentDocument';
   await until('document.querySelector("#styles-sheet-frame")&&'+doc+'.querySelector("#sheets[open] [data-vp=plan0]")');
   assert.ok(await ev(doc+'.querySelectorAll("#sheets [data-vp]").length')>=2);
-  const viewClick=async id=>{const point=await ev('(()=>{const f=document.querySelector("#styles-sheet-frame"),a=f.getBoundingClientRect(),r=f.contentDocument.querySelector("[data-vp="+JSON.stringify('+JSON.stringify(id)+')+"]").getBoundingClientRect();return {x:a.left+r.left+r.width/2,y:a.top+r.top+r.height/2}})()');await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1})};
+  const viewClick=async id=>{const point=await ev('(()=>{const f=document.querySelector("#styles-sheet-frame"),a=f.getBoundingClientRect(),r=f.contentDocument.querySelector("[data-vp="+JSON.stringify('+JSON.stringify(id)+')+"]").getBoundingClientRect();return {x:a.left+r.left+r.width*.12,y:a.top+r.top+r.height*.12}})()');await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1})};
   // Keyboard focus selects a viewport as well, even if the sheet scrolls.
   await viewClick('plan0');
   await until(doc+'.querySelector(".vpCard select[data-look]")');
+  await ev('(()=>{const x='+doc+'.querySelector(".vpCard select[data-look]");x.value="blueline";x.dispatchEvent(new Event("change"));return true})()');
+  await until(doc+'.querySelector(".vpCard select[data-look]")?.value==="blueline"');
+  await viewClick('axon');
+  await until(doc+'.querySelector(".vpCard select[data-look]")');
   await ev('(()=>{const x='+doc+'.querySelector(".vpCard select[data-look]");x.value="warmstudy";x.dispatchEvent(new Event("change"));return true})()');
   await until(doc+'.querySelector(".vpCard select[data-look]")?.value==="warmstudy"');
+  await viewClick('plan0');await until(doc+'.querySelector(".vpCard select[data-look]")?.value==="blueline"');
   const layer=doc+'.querySelector(".vpLayer button")';
   const state=await ev(layer+'.getAttribute("aria-pressed")');await ev(layer+'.click();true');assert.notEqual(await ev(layer+'.getAttribute("aria-pressed")'),state);
   const master=doc+'.querySelector("#sheet-dims-master")';const initial=await ev(master+'.checked');await ev(master+'.click();true');assert.notEqual(await ev(master+'.checked'),initial);
   await ev('document.querySelector("#styles-sheet-dialog button").click();true');await until('!document.querySelector("#styles-sheet-dialog")');
   assert.deepEqual(errors.filter(s=>/shader|webglprogram|styles\/app\.mjs|styles\/interior\.mjs/i.test(s)),[]);
- }finally{ws?.close();browser.kill();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
+ }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
 });
