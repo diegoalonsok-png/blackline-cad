@@ -107,6 +107,13 @@ test('browser: Styles presentation controls render the same area and toggle dime
   await until(doc+'.querySelectorAll("#sheets [data-vp-art^=data]").length>=4');
   assert.ok(await ev(doc+'.querySelector("#sheets").sheet().svg.includes("FICHA DE DATOS DE LA CASA")'));
     await ev('document.querySelector("#styles-sheet-dialog button").click();true');await until('!document.querySelector("#styles-sheet-dialog")');
+  // Simulate an architect importing a real DWG after working in a perspective.
+  // The fixture is a stock DXF with a separate architectural detail, converted locally.
+  await ev('Array.from(document.querySelectorAll("#views button")).find(x=>x.textContent==="Planta en perspectiva desde arriba").click();true');
+  await until('document.querySelector("#sheet svg image")');
+  const imported=await ev('(async()=>{let src=await (await fetch("/styles/example.dxf")).text();const marker=/(\\r?\\n\\s*0\\r?\\nSECTION\\r?\\n\\s*2\\r?\\nENTITIES\\r?\\n)/i,tail="0\\nLINE\\n8\\n0\\n10\\n35\\n20\\n20\\n11\\n45\\n21\\n20\\n";if(!marker.test(src))throw Error("DXF fixture");src=src.replace(marker,"$1"+tail);const bytes=new TextEncoder().encode(src).buffer;const bin=await new Promise((ok,no)=>{const w=new Worker("/cad-dwg-local-worker.js",{type:"module"}),timer=setTimeout(()=>{w.terminate();no(Error("DWG timeout"))},60000);w.onmessage=e=>{clearTimeout(timer);w.terminate();e.data.error?no(Error(e.data.error)):ok(e.data.output)};w.onerror=()=>{clearTimeout(timer);w.terminate();no(Error("DWG worker"))};w.postMessage({bytes,direction:"dxf-dwg"},[bytes])});await window.STYLES_APP.open(new File([bin],"complete.dwg"),true);const {scene,last}=window.STYLES_APP;return {full:scene.fullDrawing,span:scene.box[2]-scene.box[0],view:document.querySelector("#views [aria-checked=true]").textContent,fit:last.fits,scale:document.querySelector("#scale").value,detail:scene.lines.some(q=>Math.abs(Math.hypot(q.s[2]-q.s[0],q.s[3]-q.s[1])-10)<.02&&Math.max(q.s[0],q.s[2])>scene.box[0]+30)}})()');
+  assert.equal(imported.full,true);assert.ok(imported.span>40);assert.equal(imported.view,"Planta en color");assert.equal(imported.scale,"auto");assert.equal(imported.fit,true);assert.equal(imported.detail,true);
+  await click('full-view');assert.ok(await ev('window.STYLES_APP.last.fits'));
   assert.deepEqual(errors.filter(s=>/shader|webglprogram|styles\/app\.mjs|styles\/interior\.mjs/i.test(s)),[]);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
 });
