@@ -111,7 +111,7 @@ export function solarProjector(windows,parts,{local,rot,faces,slope,height}){
 }
 /** A single-opacity group avoids repeated darkening where solid components overlap. */
 export function solarDetailSVG(patches,project,{lightInk,shadowInk,power,strength,clearGlass=false,shadowOnly=false,detailed=false}={}){
- const alpha=Math.min(.65,Math.max(0,power*(clearGlass?(detailed?.45:.37):(detailed?.30:.25)))),shade=Math.min(detailed?.65:.58,Math.max(0,strength*(detailed?.56+.24*power:.50+.18*power))),mode=detailed?'refined':'basic';
+ const alpha=Math.min(.72,Math.max(0,power*(clearGlass?(detailed?.72:.60):(detailed?.48:.40)))),shade=Math.min(detailed?.65:.58,Math.max(0,strength*(detailed?.56+.24*power:.50+.18*power))),mode=detailed?'refined':'basic';
  const poly=(P,ink,attr='')=>'<polygon points="'+P.map(project).map(format).join(' ')+'" fill="'+ink+'" stroke="none" '+attr+'/>';
  let out='';
  for(const p of patches){

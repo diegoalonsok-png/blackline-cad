@@ -71,3 +71,33 @@ test('ordinary orthogonal plan + perspective section has clearly adjustable dire
  assert.doesNotMatch(plan(scene({sunStrength:0})),/data-solar-shadow-face/);
  assert.match(plan(scene({enhanced:true})),/data-solar-detail="refined" opacity="0.577"/);
 });
+
+test('sun strength paints recognized faces with increasing opacity and selected hue, without changing geometry',async()=>{
+ const {solarDetailSVG}=await import('../styles/solar-detail.mjs');
+ const patches=[{light:[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],shadows:[[[0,0,0],[.4,0,0],[.4,.4,0],[0,.4,0]]]}],project=p=>p.slice(0,2),opt={lightInk:'#ffb95d',shadowInk:'#545454',strength:.8,clearGlass:true};
+ const opacity=s=>+(s.match(/data-solar-receiver="true" data-solar-detail="(?:basic|refined)" opacity="([^"]+)"/)?.[1]||0);
+ for(const detailed of [false,true]){
+  const render=(power,clearGlass=true)=>solarDetailSVG(patches,project,{...opt,power,detailed,clearGlass});
+  assert.equal(opacity(render(0)),0);
+  assert.equal(opacity(render(.65)),detailed?.468:.39);
+  assert.equal(opacity(render(1)),detailed?.72:.60);
+  assert.ok(opacity(render(.65,false))<opacity(render(.65)));
+  assert.match(render(1),/fill="#ffb95d" stroke="none" data-solar-face-light/);
+  const polygon=s=>s.match(/<polygon[^>]*data-solar-face-light[^>]*>/)?.[0];
+  assert.equal(polygon(render(.65)),polygon(render(1)),'light changes intensity, not shape');
+ }
+ const {read}=await import('../styles/engine.mjs'),{interiorModel,interiorSheet}=await import('../styles/interior.mjs');
+ globalThis.window=globalThis;vm.runInThisContext(readFileSync(path.join(__dirname,'../cad-dxf-parser.js'),'utf8'));
+ const d=interiorModel(read(window.CAD2DDxfParser.parse(readFileSync(path.join(__dirname,'../styles/example.dxf'),'utf8'),{explodeInserts:true,tagBlocks:true})));
+ const f=o=>interiorSheet(d,{room:d.rooms.length-1,side:0,cut:15,look:'whitecut',sunlight:true,sunStrength:65,sunColor:'#ffb95d',enhanced:true,clearGlass:true,shadowStrength:80,perspectivePlan:true,...o});
+ const normal=f({}),max=f({sunStrength:100}),off=f({sunStrength:0}),noShadow=f({shadows:false});
+ assert.equal(opacity(normal.svg),.468);assert.equal(opacity(max.svg),.72);
+ assert.match(normal.svg,/fill="#ffc475" stroke="none" data-solar-face-light/);
+ const lightFaces=s=>s.match(/<polygon[^>]*data-solar-face-light[^>]*>/g)||[];
+ assert.ok(lightFaces(normal.svg).length>20);
+ assert.deepEqual(lightFaces(normal.svg),lightFaces(max.svg),'strength preserves receiving polygons');
+ assert.deepEqual(lightFaces(normal.svg),lightFaces(noShadow.svg),'shadows toggle does not erase paint');
+ assert.equal(lightFaces(off.svg).length,0);
+ assert.doesNotMatch(noShadow.svg,/data-solar-shadow-face/);
+ assert.equal(normal.faces,max.faces);assert.equal(normal.faces,off.faces);
+});

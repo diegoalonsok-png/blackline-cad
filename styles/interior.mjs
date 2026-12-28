@@ -6,7 +6,7 @@ import {build,solids,faces} from '../axo/model.mjs';
 import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=4';
 import {curtainParts,objectLamps,windowOpenings} from './presentation.mjs?v=2';
 import {detailMaterial,detailPatterns,patternFor,tone as detailTone} from './visual-detail.mjs?v=1';
-import {solarProjector,solarDetailSVG} from './solar-detail.mjs?v=1';
+import {solarProjector,solarDetailSVG} from './solar-detail.mjs?v=2';
 
 const F=n=>+n.toFixed(3),xy=p=>p.map(F).join(','),D=Math.PI/180;
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -112,7 +112,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  // Direct sunlight projects the real solids through recognized apertures, not
  // a single convex footprint per item. Use the same model in both sheet views.
  const allParts=solids(model.parts),detailSun=sunlight&&sunPower>0&&!curtains&&windows.length?solarProjector(windows,allParts,{local,rot,faces,slope:solarSlope,height:h}):null;
- const detailLight=(V,N,p,project,shadowOnly=false)=>detailSun?solarDetailSVG(detailSun(V,N,p,shadows&&str>0,shadowOnly?0:(p?.k==='wall'?.1:0)),project,{lightInk:mix(solarInk,'#ffffff',.35),shadowInk,power:sunPower,strength:str,clearGlass,shadowOnly,detailed:enhanced}):'';
+ const detailLight=(V,N,p,project,shadowOnly=false)=>detailSun?solarDetailSVG(detailSun(V,N,p,shadows&&str>0,shadowOnly?0:(p?.k==='wall'?.1:0)),project,{lightInk:mix(solarInk,'#ffffff',.15),shadowInk,power:sunPower,strength:str,clearGlass,shadowOnly,detailed:enhanced}):'';
  // Project rays from the actual low/high edges of each recognized glass aperture.
  // Clip to its measured room spans and the selected view bounds; opaque modeled
  // furniture is painted over these floor footprints. Presentation-only lighting.
