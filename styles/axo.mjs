@@ -83,7 +83,7 @@ export function areasOf(info,{view,spot,es=false,sourceRooms=null}={}){
 /* ---------- Lámina ---------- */
 const F=v=>+v.toFixed(2),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /** La lámina con la vista: imagen, título, bajada, estudio, vista y estilo. W, H en milímetros. */
-export function sheetOf(img,{W,H,look,title,subtitle,studio,es,view,cam,dims=null,areas=null,mark=null,north=null,northBasis='plan-reference',sunAzimuth=null}){const L=LOOKS[look]||LOOKS.plugin,ink=L.line,paper=L.paper,u0=Math.min(W,H)/297,T=v=>v*u0,M=T(14),top=M,bot=T(50),aw=W-2*M,ah=H-top-bot,r=img.w/img.h,w=Math.min(aw,ah*r),h=w/r,x=M+(aw-w)/2,y=top+(ah-h)/2,lw=v=>F(v*Math.max(.75,u0)),
+export function sheetOf(img,{W,H,look,title,subtitle,studio,es,view,cam,dims=null,areas=null,mark=null,north=null,northBasis='plan-reference',sunAzimuth=null,viewport=false}){const L=LOOKS[look]||LOOKS.plugin,ink=L.line,paper=L.paper,u0=viewport?Math.max(.60,Math.min(W,H)/297):Math.min(W,H)/297,T=v=>v*u0,M=T(viewport?6:14),top=M,bot=T(viewport?12:50),aw=W-2*M,ah=H-top-bot,r=img.w/img.h,w=Math.min(aw,ah*r),h=w/r,x=M+(aw-w)/2,y=top+(ah-h)/2,lw=v=>F(v*Math.max(.75,u0)),
  vn=VIEWS.find(v=>v[0]===view),ln=LOOK_NAMES[look]||[look,look],t=title||(es?vn[2]:vn[1]),tx=(x,y,s,h,m={})=>`<text x="${F(x)}" y="${F(y)}" font-size="${F(h)}"${m.b?` font-weight="${m.b}"`:''}${m.a?` text-anchor="${m.a}"`:''}>${esc(s)}</text>`;
  const out=[`<rect width="${F(W)}" height="${F(H)}" fill="${paper}"/>`,`<image x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}" href="${img.url}" preserveAspectRatio="xMidYMid meet"/>`];
  if(dims?.length&&img.pts)out.push(dimSVG(dims,img.pts,{x,y,w,h,ink,paper,T,lw,es}));
@@ -95,12 +95,12 @@ export function sheetOf(img,{W,H,look,title,subtitle,studio,es,view,cam,dims=nul
  /* El mueble elegido en la paleta: un aro sobre la vista, sólo en pantalla. */if(mark&&mark.every(v=>v>-.1&&v<1.1)){const c=[x+mark[0]*w,y+mark[1]*h],R=T(7);out.push(`<g data-mark="" fill="none"><circle cx="${F(c[0])}" cy="${F(c[1])}" r="${F(R)}" stroke="${paper}" stroke-width="${lw(2.2)}"/><circle cx="${F(c[0])}" cy="${F(c[1])}" r="${F(R)}" stroke="#e8590c" stroke-width="${lw(1)}" stroke-dasharray="${F(T(2.2))} ${F(T(1.2))}"/></g>`)}
  if(cam)out.push(`<rect x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}" fill="none" stroke="${ink}" stroke-width="${lw(.35)}"/>`);
  if(Number.isFinite(north)){
-  const at=p=>Array.isArray(p)&&p.length>=2&&p.slice(0,2).every(v=>Number.isFinite(v)&&v>-.5&&v<1.5)?[x+p[0]*w,y+p[1]*h]:null,N=projectedNorthAngle(at(img.northPts?.[0]),at(img.northPts?.[1]),north),mx=W-M-T(8),my=H-T(35);
+  const at=p=>Array.isArray(p)&&p.length>=2&&p.slice(0,2).every(v=>Number.isFinite(v)&&v>-.5&&v<1.5)?[x+p[0]*w,y+p[1]*h]:null,N=projectedNorthAngle(at(img.northPts?.[0]),at(img.northPts?.[1]),north),mx=W-M-T(8),my=viewport?M+T(7):H-T(35);
   out.push('<g data-styles-north="true" data-north-turn="'+F(north)+'" data-north-basis="'+esc(northBasis)+'" data-north-screen="'+F(N.angle)+'" data-north-angle-basis="'+N.basis+'">'+northSVG(mx,my,T(4.5),N.angle,{ink,paper,pen:lw(.25)})+tx(mx,my+T(10),N.basis==='projected'?(es?'Norte proyectado':'Projected north'):(es?'Norte de planta':'Plan north'),T(2.6),{a:'middle'})+'</g>');
  }
 
- out.push(`<path d="M${F(M)} ${F(H-T(48))}H${F(W-M)}" stroke="${ink}" stroke-width="${lw(.5)}"/>`,tx(M,H-T(37),t,T(8),{b:700}),subtitle?tx(M,H-T(29.5),subtitle,T(4.4)):'',
-  tx(M,H-T(15),(es?vn[2]:vn[1])+' · '+(es?'Estilo ':'Style ')+(es?ln[1]:ln[0]).toLowerCase()+(Number.isFinite(sunAzimuth)?' · '+(es?'Azimut ':'Azimuth ')+F(sunAzimuth)+'° '+(es?'desde N':'from N'):''),T(3.6),{b:600}),tx(M,H-T(9.5),es?'Sin escala':'Not to scale',T(3)),studio?tx(W-M,H-T(14),studio,T(5),{a:'end',b:700}):'');
+ if(!viewport)out.push(`<path d="M${F(M)} ${F(H-T(48))}H${F(W-M)}" stroke="${ink}" stroke-width="${lw(.5)}"/>`,tx(M,H-T(37),t,T(8),{b:700}),subtitle?tx(M,H-T(29.5),subtitle,T(4.4)):'',
+  tx(M,H-T(15),(es?vn[2]:vn[1])+' · '+(es?'Estilo ':'Style ')+(es?ln[1]:ln[0]).toLowerCase()+(Number.isFinite(sunAzimuth)?' · '+(es?'Azimut ':'Azimuth ')+F(sunAzimuth)+'° '+(es?'desde N':'from N'):''),T(3.6),{b:600}),tx(M,H-T(9.5),es?'Sin escala':'Not to scale',T(3)),studio?tx(W-M,H-T(14),studio,T(5),{a:'end',b:700}):'');else out.push(tx(M,H-T(3),(es?'Sin escala':'Not to scale')+(Number.isFinite(sunAzimuth)?' · '+F(sunAzimuth)+'° AZ':''),T(3)));
  return {W,H,fits:true,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${F(W)} ${F(H)}" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" fill="${ink}">${out.join('')}</svg>`}}
 /** Las cotas encima de la vista: línea, trazo oblicuo en cada punta y la medida a lo largo, con un halo del color del papel. */
 function dimSVG(D,P,{x,y,w,h,ink,paper,T,lw,es}){const at=q=>[x+q[0]*w,y+q[1]*h],o=[],valid=p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=1);
