@@ -1,11 +1,12 @@
 // Single worker per tab. Ignore stale frames after switching drawings, rooms
 // or exposure. A failed download still leaves the parametric AXO pieces.
+function photoRenderer(){
 let worker,token=0,timer;
-export function cancelPhoto(){
+function cancelPhoto(){
  token++;clearTimeout(timer);
  if(worker){worker.terminate();worker=null}
 }
-export function makePhoto(scene,options,done,fail){
+function makePhoto(scene,options,done,fail){
  const id=++token;
  clearTimeout(timer);
  const finish=({result,error,fallback})=>{
@@ -37,4 +38,14 @@ export function makePhoto(scene,options,done,fail){
    worker.postMessage({id,scene,options});
   }catch{local()}
  },65);
+}
+return {makePhoto,cancelPhoto};
+}
+export const {makePhoto,cancelPhoto}=photoRenderer();
+// Multi-view sheets render serially and must not cancel the active single view.
+const sheets=photoRenderer();
+export function photoViewport(scene,options,W,H){
+ return new Promise((resolve,reject)=>sheets.makePhoto(scene,options,({url})=>resolve({W,H,fits:true,
+  svg:'<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" data-view="photo"><image width="'+W+'" height="'+H+'" preserveAspectRatio="xMidYMid meet" href="'+url+'"/></svg>'
+ }),reject));
 }

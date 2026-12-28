@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn,spawnSync}=require('node:child_process');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-test('browser: Styles presentation controls render the same area and toggle dimensions, sunlight, shadows and curtains', {timeout:180000},async t=>{
+test('browser: Styles presentation controls render the same area and toggle dimensions, sunlight, shadows and curtains', {timeout:240000},async t=>{
  const chrome=['google-chrome','google-chrome-stable','chromium','chromium-browser'].map(x=>spawnSync('which',[x],{encoding:'utf8'})).find(r=>r.status===0)?.stdout.trim();
  if(!chrome||spawnSync(chrome,['--version']).status!==0){t.skip('Chrome not installed');return}
  const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'styles-presentation-'));
@@ -64,56 +64,62 @@ test('browser: Styles presentation controls render the same area and toggle dime
    assert.equal(await ev('document.querySelector("#styles-sun").checked'),false);
    console.log('Styles: WebGL camera and sun state verified');
   }else console.log('Styles: WebGL unavailable; verified SVG and axonometric fallback');
-  // Multi-viewport uses the actual native editor inside the same model iframe.
+  // Native Styles compositor, not the Axo iframe/modal. The first viewport
+  // is the selected open/camera view; all additions are real renderer output.
+  const priorView=await ev('document.querySelector("#views [aria-checked=true]").textContent'),priorLook=await ev('document.querySelector("#styles [aria-checked=true]").textContent');
   await click('multi-sheet');
-  const doc='document.querySelector("#styles-sheet-frame").contentDocument';
-  await until('document.querySelector("#styles-sheet-frame")&&'+doc+'.querySelector("#sheets[open] [data-vp=plan0]")');
-  assert.ok(await ev(doc+'.querySelectorAll("#sheets [data-vp]").length')>=2);
-  assert.equal(await ev(doc+'.querySelector("[data-view=data]").checked'),false,'house data must be off in a normal Styles sheet');
-  assert.equal(await ev(doc+'.querySelectorAll("#sheets [data-vp-art^=data]").length'),0);
-  const viewClick=async id=>{const point=await ev('(()=>{const f=document.querySelector("#styles-sheet-frame"),a=f.getBoundingClientRect(),r=f.contentDocument.querySelector("[data-vp="+JSON.stringify('+JSON.stringify(id)+')+"]").getBoundingClientRect();return {x:a.left+r.left+r.width*.12,y:a.top+r.top+r.height*.12}})()');await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1})};
-  // Keyboard focus selects a viewport as well, even if the sheet scrolls.
-  await viewClick('plan0');
-  await until(doc+'.querySelector(".vpCard select[data-look]")');
-  await ev('(()=>{const x='+doc+'.querySelector(".vpCard input[data-vp-caption]");x.value="Planta A & B";x.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));return true})()');
-  await until(doc+'.querySelector("[data-vp-art=plan0] [data-viewport-caption]")?.textContent.includes("Planta A & B")');
-  assert.ok(await ev('!'+doc+'.querySelector("[data-vp-art=axon] [data-viewport-caption]")'));
-  await ev('(()=>{const x='+doc+'.querySelector(".vpCard select[data-look]");x.value="blueline";x.dispatchEvent(new Event("change"));return true})()');
-  await until(doc+'.querySelector(".vpCard select[data-look]")?.value==="blueline"');
-  await viewClick('axon');
-  await until(doc+'.querySelector(".vpCard select[data-look]")');
-  await ev('(()=>{const x='+doc+'.querySelector(".vpCard select[data-look]");x.value="warmstudy";x.dispatchEvent(new Event("change"));return true})()');
-  await until(doc+'.querySelector(".vpCard select[data-look]")?.value==="warmstudy"');
-  await viewClick('plan0');await until(doc+'.querySelector(".vpCard select[data-look]")?.value==="blueline"');
-  // Paper fill is independent from the views and is part of the exported SVG.
-  const paper=doc+'.querySelector("#sheets [data-sheet-paper]")', exported='(()=>{const d='+doc+'.querySelector("#sheets");return new DOMParser().parseFromString(d.sheet().svg,"image/svg+xml").querySelector("[data-sheet-paper]").getAttribute("fill")})()';
-  const art='(()=>{const d='+doc+',s=[...d.querySelectorAll("#sheets [data-vp-art]")].map(n=>n.outerHTML).join("");let h=0;for(let i=0;i<s.length;i++)h=(Math.imul(h,31)+s.charCodeAt(i))|0;return [s.length,h]})()';
-  const beforeArt=await ev(art);
-  await ev(doc+'.querySelector("#sheet-paper-white").click();true');
-  assert.equal(await ev(paper+'.getAttribute("fill")'),'#ffffff');
-  assert.equal(await ev(exported),'#ffffff');
-  await ev('(()=>{const x='+doc+'.querySelector("#sheet-paper-color");x.value="#d9e8f0";x.dispatchEvent(new Event("change"));return true})()');
-  assert.equal(await ev(paper+'.getAttribute("fill")'),'#d9e8f0');
-  assert.equal(await ev(exported),'#d9e8f0');
-  assert.deepEqual(await ev(art),beforeArt,'changing paper must not change or reposition any viewport');
-  assert.equal(await ev(doc+'.querySelector(".vpCard select[data-look]").value'),'blueline');
-  await ev(doc+'.querySelector("#sheet-paper-style").click();true');
-  assert.notEqual(await ev(paper+'.getAttribute("fill")'),'#d9e8f0');
-  assert.equal(await ev(paper+'.getAttribute("fill")'),await ev(exported));
-  const layer=doc+'.querySelector(".vpLayer button")';
-  const state=await ev(layer+'.getAttribute("aria-pressed")');await ev(layer+'.click();true');assert.notEqual(await ev(layer+'.getAttribute("aria-pressed")'),state);
-  const master=doc+'.querySelector("#sheet-dims-master")';const initial=await ev(master+'.checked');await ev(master+'.click();true');assert.notEqual(await ev(master+'.checked'),initial);
-  // Add all house data to a small paper, automatically enlarge it, then remove it.
-  await ev('(()=>{const d='+doc+',s=[...d.querySelectorAll("#sheets select")].find(x=>[...x.options].some(o=>o.value==="A4@land"));s.value="A4@land";s.dispatchEvent(new Event("change"));return true})()');
-  const beforePaper=await ev('Number('+doc+'.querySelector("#sheets [data-sheet-paper]").getAttribute("width"))');
-  await ev(doc+'.querySelector("[data-view=data]").click();true');
-  await until(doc+'.querySelectorAll("#sheets [data-vp-art^=data]").length>=4');
-  const houseInfo=await ev('(()=>{const d='+doc+',q=d.querySelector("#sheets").sheet();return {w:q.w,k:q.k,out:q.out,clash:q.clash,summary:q.svg.includes("Volumen interior"),room:q.svg.includes("DATOS DE AMBIENTES"),glass:q.svg.includes("Vidrio/piso"),csv:!!d.querySelector("#house-data-csv")}})()');
-  assert.ok(houseInfo.w>beforePaper,'a small sheet grows to accommodate the documentation');assert.ok(houseInfo.k<=50,'automatic layout must keep this small room at a readable scale');assert.equal(houseInfo.out,0);assert.equal(houseInfo.clash,0);assert.ok(houseInfo.summary&&houseInfo.room&&houseInfo.glass&&houseInfo.csv);
-  await ev(doc+'.querySelector("[data-view=data]").click();true');
-  assert.equal(await ev(doc+'.querySelectorAll("#sheets [data-vp-art^=data]").length'),0);
-  assert.ok(await ev(doc+'.querySelector("#sheets [data-vp=plan0]")!==null'));
-  await ev('document.querySelector("#styles-sheet-dialog button").click();true');await until('!document.querySelector("#styles-sheet-dialog")');
+  const readyN=n=>until('STYLES_APP.last?.nativeSheet&&document.querySelectorAll("#sheet [data-vp-art]").length==='+n);
+  await readyN(1);assert.equal(await ev('!!document.querySelector("#styles-sheet-dialog")'),false);
+  assert.equal(await ev('document.querySelector("#views [aria-checked=true]").textContent'),priorView);
+  assert.equal(await ev('document.querySelector("#styles [aria-checked=true]").textContent'),priorLook);
+  await click('native-vp-add');await readyN(2);await set('native-vp-view','plan');await until('STYLES_APP.last?.nativeSheet&&document.querySelector("[data-native-view=plan]")');await set('native-vp-style','old-blue');
+  await until('STYLES_APP.last?.nativeSheet&&document.querySelector("[data-native-style=old-blue]")');
+  const pId=await ev('document.querySelector("#native-vp-list").value');
+  await ev('(()=>{const x=document.querySelector("#native-vp-dims");x.checked=false;x.dispatchEvent(new Event("change"));return true})()');
+  await until('STYLES_APP.last?.nativeSheet&&document.querySelector("[data-vp-art='+pId+']").dataset.nativeDims==="false"');
+  await set('native-vp-caption','Planta <A> & B');await readyN(2);
+  assert.equal(await ev('document.querySelector("#sheet [data-vp-art='+pId+'] [data-viewport-caption]").textContent'),'Planta <A> & B');
+  await click('native-vp-border');await until('STYLES_APP.last?.nativeSheet&&document.querySelector("[data-vp-art='+pId+']").dataset.nativeBorder==="false"');
+  await click('native-vp-add');await readyN(3);await set('native-vp-view','section');await until('STYLES_APP.last?.nativeSheet&&document.querySelector("[data-native-view=section] [data-section]")');
+  await set('native-vp-style','blueline');await until('STYLES_APP.last?.nativeSheet&&document.querySelector("[data-native-view=section][data-native-style=blueline]")');
+  const sectionId=await ev('document.querySelector("#native-vp-list").value');
+  await ev('(()=>{const x=document.querySelector("#native-vp-dims");x.checked=true;x.dispatchEvent(new Event("change"));return true})()');await until('STYLES_APP.last?.nativeSheet&&document.querySelector("[data-vp-art='+sectionId+']").dataset.nativeDims==="true"');
+  await click('native-vp-add');await readyN(4);await set('native-vp-view','top');await until('STYLES_APP.last?.nativeSheet&&document.querySelector("[data-native-view=top] image")');
+  assert.ok(await ev('document.querySelector("[data-native-view=plan][data-native-style=old-blue][data-native-dims=false][data-native-border=false]")!==null'));
+  assert.ok(await ev('document.querySelector("[data-native-view=section][data-native-style=blueline][data-native-dims=true]")!==null'));
+  // Unique identifier prefixes prevent cross-viewport hatch and clip collisions.
+  assert.equal(await ev('(()=>{const ids=[...new DOMParser().parseFromString(STYLES_APP.last.svg,"image/svg+xml").querySelectorAll("[id]")].map(n=>n.id);return ids.length===new Set(ids).size})()'),true);
+  await set('native-vp-list',pId);await readyN(4);
+  assert.equal(await ev('document.querySelector("#native-vp-style").value'),'old-blue');
+  const geom=()=>ev('(()=>{const id=document.querySelector("#native-vp-list").value,a=document.querySelector("#sheet [data-vp-art="+id+"]>svg");return ["x","y","width","height"].map(k=>+a.getAttribute(k))})()');
+  const g0=await geom();
+  // Actual AXO drag selection and handle resize, not just setting numeric fields.
+  const point=async selector=>ev('(()=>{const n=document.querySelector('+JSON.stringify(selector)+');n.scrollIntoView({block:"center"});const r=n.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()');
+  const drag=async(p,dx,dy)=>{await call('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:p.x+dx,y:p.y+dy,buttons:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x+dx,y:p.y+dy,button:'left',clickCount:1})};
+  let pt=await point('#native-vp-host [data-vp='+pId+']');await drag(pt,-12,10);await until('STYLES_APP.last?.nativeSheet');const g1=await geom();assert.notDeepEqual(g1,g0,'drag moved viewport');
+  pt=await point('#native-vp-host [data-h="1,1"]');await drag(pt,-10,-10);await readyN(4);const g2=await geom();assert.ok(g2[2]<g1[2]||g2[3]<g1[3],'resize handle changed size');
+  // Existing Styles Layers + Objects edits the shared source presentation;
+  // all viewport renders must refresh, with no change to original DXF.
+  const object=await ev('(()=>{const x=document.querySelector("#objects-panel input[data-object]:checked:not(:disabled)");return x?.dataset.object||null})()');
+  if(object){const art=()=>ev('document.querySelector("[data-native-view=plan]").innerHTML');const a=await art();const toggle=()=>ev('document.querySelector("#objects-panel [data-object="+JSON.stringify('+JSON.stringify(object)+')+"]").click();true');await toggle();await readyN(4);assert.notEqual(await art(),a,'shared object visibility redraws the 2D viewport');await toggle();await readyN(4);assert.equal(await art(),a,'restoring object restores exact 2D artwork')}
+  // Paper colour is global, per-view art isn't recoloured.
+  const artHash=()=>ev('(()=>{const q=[...document.querySelectorAll("#sheet [data-vp-art]")].map(n=>n.outerHTML).join("");let h=0;for(let i=0;i<q.length;i++)h=(Math.imul(h,31)+q.charCodeAt(i))|0;return [q.length,h]})()');
+  const beforeArt=await artHash();await ev('(()=>{const x=document.querySelector("#native-vp-paper");x.value="#d9e8f0";x.dispatchEvent(new Event("input"));return true})()');
+  assert.equal(await ev('new DOMParser().parseFromString(STYLES_APP.last.svg,"image/svg+xml").querySelector("svg>rect").getAttribute("fill")'),'#d9e8f0');assert.deepEqual(await artHash(),beforeArt);
+  // House documentation is appended once to the same native sheet, not migrated.
+  await click('house-data-sheet');await until('STYLES_APP.last?.nativeSheet&&document.querySelector("#sheet [data-styles-house-data]")');assert.equal(await ev('document.querySelectorAll("#sheet [data-vp-art]").length'),4);assert.ok(await ev('document.querySelectorAll("#sheet [data-house-table]").length>=4'));
+  await set('house-data-size',125);await until('STYLES_APP.last?.houseData?.textScale===125');
+  assert.ok(await ev('STYLES_APP.last.svg.includes("Planta &lt;A&gt; &amp; B")'));await set('house-data-size',100);
+  assert.equal(await ev('document.querySelectorAll("#sheet [data-styles-house-data]").length'),1);assert.equal(await ev('!!document.querySelector("#styles-sheet-dialog")'),false);
+  const exportState=await ev('({svg:STYLES_APP.last.svg,W:STYLES_APP.last.W,H:STYLES_APP.last.H})');
+  const downloaded=await ev('(async()=>{const saved=URL.createObjectURL,old=HTMLAnchorElement.prototype.click;let blob;URL.createObjectURL=b=>{blob=b;return saved.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};try{document.querySelector("#svg").click();return await blob.text()}finally{URL.createObjectURL=saved;HTMLAnchorElement.prototype.click=old}})()');assert.equal(downloaded,exportState.svg);assert.ok(!downloaded.includes('data-vp-ui'));
+  const print=await ev('(()=>{window.print=()=>{};document.querySelector("#pdf").click();return document.querySelector("#print svg").outerHTML})()');assert.ok(print.includes('data-styles-native-sheet')&&print.includes('data-styles-house-data'));
+  const pdf=await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});assert.ok(pdf.data.length>3000);const box=Buffer.from(pdf.data,'base64').toString('latin1').match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/);assert.ok(box);assert.ok(Math.abs(+box[1]-exportState.W*72/25.4)<3&&Math.abs(+box[2]-exportState.H*72/25.4)<3);
+  const png=await ev('(async()=>{const saved=URL.createObjectURL,old=HTMLAnchorElement.prototype.click;try{return await new Promise((ok,no)=>{const timer=setTimeout(()=>no(Error("PNG timeout")),20000);URL.createObjectURL=b=>{if(b.type==="image/png"){clearTimeout(timer);b.arrayBuffer().then(bytes=>{const d=new DataView(bytes);ok({size:b.size,width:d.getUint32(16),height:d.getUint32(20)})},no)}return saved.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};document.querySelector("#png").click()})}finally{URL.createObjectURL=saved;HTMLAnchorElement.prototype.click=old}})()');
+  assert.ok(png.size>10000);assert.ok(Math.abs(png.width/png.height-exportState.W/exportState.H)<.002,'PNG contains full physical paper');
+  await click('house-data-sheet');await readyN(4);await until('!document.querySelector("#sheet [data-styles-house-data]")');
+  assert.equal(await ev('document.querySelector("#sheet [data-native-view=section]").dataset.vpArt'),sectionId,'section id captured correctly');await set('native-vp-list',sectionId);assert.equal(await ev('document.querySelector("#native-vp-list").value'),sectionId,'selected section before deletion');await click('native-vp-delete');await readyN(3);assert.equal(await ev('!!document.querySelector("#sheet [data-vp-art='+sectionId+']")'),false);assert.equal(await ev('!!new DOMParser().parseFromString(STYLES_APP.last.svg,"image/svg+xml").querySelector("[data-vp-art='+sectionId+']")'),false,"deleted viewport excluded from next export");const printedAgain=await ev('(()=>{document.querySelector("#pdf").click();return !!document.querySelector("#print [data-vp-art='+sectionId+']")})()');assert.equal(printedAgain,false,"new print excludes deleted viewport");
+  await click('native-vp-exit');await until('STYLES_APP.last&&!STYLES_APP.last.nativeSheet');assert.equal(await ev('document.querySelector("#native-sheet-panel").hidden'),true);
   // The dedicated Styles control now adds the data to the current drawing, not the AXO multi-sheet editor.
   const original=await ev('({W:STYLES_APP.last.W,H:STYLES_APP.last.H,scale:STYLES_APP.last.scale})');
   await click('house-data-sheet');await until('document.querySelector("#sheet [data-styles-house-data]")');
@@ -130,10 +136,14 @@ test('browser: Styles presentation controls render the same area and toggle dime
   const imported=await ev('(async()=>{let src=await (await fetch("/styles/example.dxf")).text();const marker=/(\\r?\\n\\s*0\\r?\\nSECTION\\r?\\n\\s*2\\r?\\nENTITIES\\r?\\n)/i,tail="0\\nLINE\\n8\\n0\\n10\\n35\\n20\\n20\\n11\\n45\\n21\\n20\\n";if(!marker.test(src))throw Error("DXF fixture");src=src.replace(marker,"$1"+tail);const bytes=new TextEncoder().encode(src).buffer;const bin=await new Promise((ok,no)=>{const w=new Worker("/cad-dwg-local-worker.js",{type:"module"}),timer=setTimeout(()=>{w.terminate();no(Error("DWG timeout"))},60000);w.onmessage=e=>{clearTimeout(timer);w.terminate();e.data.error?no(Error(e.data.error)):ok(e.data.output)};w.onerror=()=>{clearTimeout(timer);w.terminate();no(Error("DWG worker"))};w.postMessage({bytes,direction:"dxf-dwg"},[bytes])});await window.STYLES_APP.open(new File([bin],"complete.dwg"),true);const {scene,last}=window.STYLES_APP;return {full:scene.fullDrawing,span:scene.box[2]-scene.box[0],view:document.querySelector("#views [aria-checked=true]").textContent,fit:last.fits,scale:document.querySelector("#scale").value,detail:scene.lines.some(q=>Math.abs(Math.hypot(q.s[2]-q.s[0],q.s[3]-q.s[1])-10)<.02&&Math.max(q.s[0],q.s[2])>scene.box[0]+30)}})()');
   assert.equal(imported.full,true);assert.ok(imported.span>40);assert.equal(imported.view,"Planta en color");assert.equal(imported.scale,"auto");assert.equal(imported.fit,true);assert.equal(imported.detail,true);
   await click('full-view');assert.ok(await ev('window.STYLES_APP.last.fits'));
+  await click('multi-sheet');await readyN(1);await ev('(async()=>{const text=await (await fetch("/styles/example.dxf")).text();await STYLES_APP.open(new File([text],"new-source.dxf"),true);return true})()');await until('STYLES_APP.last&&!STYLES_APP.last.nativeSheet');assert.equal(await ev('document.querySelector("#native-sheet-panel").hidden&& !document.querySelector("#sheet [data-vp-art]")'),true,'source change clears old viewport drawings');
   await call('Page.navigate',{url:base+'/styles/?lang=es&interior=amb-estar-08&view=photo'});
   await until('STYLES_APP.last?.photo&&STYLES_APP.last.litWalls>0&&document.querySelector("#sheet [data-view=photo] image")');
   assert.equal(await ev('STYLES_APP.last.url.startsWith("data:image/png;")'),true);
   await set('styles-door-opening',10);await until('STYLES_APP.last?.doors===1');
+  await click('multi-sheet');await readyN(1);await set('native-vp-caption','Luz de tarde');await readyN(1);
+  assert.ok(await ev('!!document.querySelector("#sheet [data-native-view=photo] image")'));
+  await click('native-vp-exit');await until('STYLES_APP.last?.photo');
   await click('styles-sun');await until('STYLES_APP.last?.litPixels===0');
   await ev('document.querySelector("#views [data-view=section]").click();true');
   await until('document.querySelector("#sheet [data-door-opening]")?.getAttribute("data-door-opening")==="10"');
