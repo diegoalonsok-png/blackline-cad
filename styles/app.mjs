@@ -79,7 +79,7 @@ $('try').onchange=async()=>{
  try{
   const t=await stockText(await fetch(url),url);
   if(turn!==busy)return;
-  if(example){ask3++;view='section';pal?.hide();shot3=null;detail.cut=k==='amb-cocina-09'?40:35;words()}
+  if(example){ask3++;view='section';pal?.hide();shot3=null;detail.cut=k==='amb-cocina-09'?45:35;words()}
   await open(new File([t],'example.dxf'),false);
  }catch{if(turn===busy)say('That plan did not arrive. Try again.','No llegó esa planta. Probá de nuevo.')}
 };
@@ -112,7 +112,7 @@ function controls(){const box=$('axo3');box.hidden=view==='plan';if(box.hidden)r
    out.push(
     pick(L('Room','Ambiente'),rooms.map((r,i)=>[i,(r.name?.[es?'es':'en']||L('Room ','Ambiente ')+(i+1))+(r.area?' · '+r.area.toFixed(1)+' m²':'')]),detail.room,v=>{detail.room=+v;detail.side=rooms[+v].side;controls()}),
     pick(L('Face wall in original plan','Mirar hacia el muro de la planta original'),[[0,L('Top','Superior')],[1,L('Left','Izquierdo')],[2,L('Bottom','Inferior')],[3,L('Right','Derecho')]],detail.side,v=>detail.side=+v),
-    pick(L('Cut from front','Corte desde el frente'),[0,10,20,30,35,40,50,60,70,80].map(v=>[v,v+' %']),detail.cut,v=>detail.cut=+v),
+    pick(L('Cut from front','Corte desde el frente'),Array.from({length:17},(_,i)=>[5*i,5*i+' %']),detail.cut,v=>detail.cut=+v),
     pick(L('Clear height','Altura libre'),[2.4,2.5,2.6,2.7,2.8,2.9,3,3.2,3.5].map(v=>[v,(es?v.toFixed(2).replace('.',','):v.toFixed(2))+' m']),detail.height,v=>detail.height=+v));
   }
   return box.replaceChildren(...out);
@@ -144,7 +144,8 @@ function ground(on){document.documentElement.toggleAttribute('data-dark',on);lab
 $('dark').onclick=()=>{const on=!document.documentElement.hasAttribute('data-dark');store.set('dark',on?'1':'0');ground(on)};ground(document.documentElement.hasAttribute('data-dark'));
 words();
 /* El CAD manda el dibujo abierto por un canal del propio navegador: no pasa por ningún servidor. */
-const demo=new URLSearchParams(location.search).get('interior');
+const query=new URLSearchParams(location.search),demo=query.get('interior');
+if(AX.ORDER.includes(query.get('look')))look=query.get('look');
 const from=new URLSearchParams(location.search).get('from');if(from&&/^cad-[a-z0-9]{6,20}$/.test(from)&&'BroadcastChannel' in window){const ch=new BroadcastChannel('blackline-styles');ch.onmessage=e=>{const d=e.data;if(d?.to!==from||typeof d.dxf!=='string')return;ch.close();if(d.title)$('title').value=String(d.title).slice(0,40);open(new File([d.dxf],'drawing.dxf'),true)};busy++;say('Opening the drawing from CAD2D3D…','Abriendo el dibujo de CAD2D3D…');ch.postMessage({ready:from})}else if(demo?.startsWith('amb-')&&TRY.some(([id])=>id===demo)){$('try').value=demo;$('try').onchange()}else fetch('/styles/example.dxf?v=2').then(r=>r.ok?r.blob():null).then(b=>{if(b&&!busy)open(new File([b],'example.dxf'),false)}).catch(()=>{});
 globalThis.STYLES_APP=Object.freeze({open,get scene(){return scene},get last(){return last}});
 /* Zoom de la lámina (26 dic 2026): el mismo de las láminas de Axo y del CAD, con la rueda, el pellizco y los botones − / + / Ajustar. */

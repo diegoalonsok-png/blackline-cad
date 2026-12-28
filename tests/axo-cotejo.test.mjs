@@ -66,10 +66,14 @@ test('Styles: room plan and perspective section share geometry and cut control a
   assert.match(a.svg,/CORTE PERSPECTIVADO/);
   const floor=r=>r.svg.match(/<g data-floor="true".*?<\/g>/)[0];
   assert.equal(floor(a),floor(b));assert.notEqual(a.svg.split('data-section')[1],b.svg.split('data-section')[1]);
+  const plans=new Set(),sections=new Set();
   for(const [i,look] of ORDER.entries()){
+   const sheet=interiorSheet(data,{look,cut:35});
+   plans.add(floor(sheet));sections.add(sheet.svg.split('data-section')[1].split('</g>')[0]);
    const q=interiorSheet(data,{side:i%4,look,cut:30,height:2.6,W:210,H:297});
    assert.doesNotMatch(q.svg,/NaN|Infinity|undefined/);
    assert.match(q.svg,/PERSPECTIVE SECTION/);
   }
+  assert.equal(plans.size,ORDER.length);assert.equal(sections.size,ORDER.length);
  }
 });

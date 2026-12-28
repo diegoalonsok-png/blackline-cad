@@ -2,7 +2,7 @@
    conserva la escala de planta. Los puntos del fondo fugan al ojo. */
 import {piecesOf} from '../axo/plan.mjs';
 import {build,solids,faces} from '../axo/model.mjs';
-import {LOOKS} from '../axo/looks.js?v=3';
+import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=3';
 
 const F=n=>+n.toFixed(3),xy=p=>p.map(F).join(','),D=Math.PI/180;
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -47,7 +47,8 @@ function clip(P,i,b,sign){
 }
 export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut=0,height=2.7,look='stone',title,subtitle,studio}={}){
  const {S,extra,rooms}=data,r=rooms[room]||rooms[data.best],turn=side??r.side;
- const L=(en,sp)=>es?sp:en,st=LOOKS[look]||LOOKS.stone,paper='#ffffff',ink=st.line,dark=st.cut||ink;
+ const L=(en,sp)=>es?sp:en,st=Object.hasOwn(LOOKS,look)?LOOKS[look]:LOOKS.stone,ink=st.line,dark=st.cut||ink;
+ const paper=look==='stone'?'#ffffff':st.paper,styleName=LOOK_NAMES[look]?.[es?1:0]||LOOK_NAMES.stone[es?1:0];
  const c=Math.cos(turn*Math.PI/2),s=Math.sin(turn*Math.PI/2);
  const rot=(x,y)=>[x*c+y*s,y*c-x*s];
  const [a,b,m,n]=limits(corners(r.box).map(p=>rot(...p))),w=b-a,d=n-m;
@@ -59,7 +60,10 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  const plan=(x,y)=>{const [u,v]=local([x,y]);return [x0+u*scale,foot-v*scale]};
  const proj=([x,y,z])=>{const k=eye/(eye+y-near);return [x0+(w/2+(x-w/2)*k)*scale,bottom-(oh+(z-oh)*k)*scale]};
  const X=x0+w*scale,thin=F(.16*U),pale=mix(ink,paper,.46),wood=look==='stone'?'#c5a37d':st.inks[1];
- const tile=look==='stone'?'#b9c9c4':mix(st.inks[2],paper,.64);
+ const tile=st.tile||(look==='stone'?'#b9c9c4':mix(st.inks[2],paper,.64));
+ const zone=extra.some(e=>/^(basin|tub|wc|bidet|shower)$/.test(e.o)&&e.x>=r.box[0]&&e.x<=r.box[1]&&e.y>=r.box[2]&&e.y<=r.box[3])?'bath':'kitchen';
+ const floor=st.rooms?.[zone]?.[0]||st.floor?.[0]||st.ground;
+ const cutPen='stroke="'+ink+'" stroke-width="'+F(.17*U)+'"';
  const fmt=v=>v.toFixed(2).replace('.',es?',':'.'),name=r.name?.[es?'es':'en']||L('Interior','Interior');
  const border=Math.min(.15*scale,5*U),xL=x0-border,xR=X+border;
  const out=['<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" font-family="Arial, sans-serif" fill="'+ink+'" stroke-linejoin="round" data-view="section">',
@@ -91,8 +95,13 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   if(t<w||start>0)dim(x0+start*scale,y0-border-6*U,(t-start)*scale,t-start);
   start=t;
  }
- out.push('<g data-floor="true" clip-path="url(#floorCrop)">',rect(x0,y0,w*scale,d*scale,'#fafaf9'));
- for(const pts of S.pieces)out.push(poly(pts.map(p=>plan(...p)),dark));
+ out.push('<g data-floor="true" clip-path="url(#floorCrop)">',rect(x0,y0,w*scale,d*scale,mix(floor,paper,.38)));
+ if(!['blueline','techgrey','maquette'].includes(look)){
+  const pen='stroke="'+mix(floor,ink,.16)+'" stroke-width="'+F(.11*U)+'"';
+  for(let u=.6;u<w;u+=.6)out.push(line([x0+u*scale,y0],[x0+u*scale,foot],pen));
+  for(let v=.6;v<d;v+=.6)out.push(line([x0,y0+v*scale],[X,y0+v*scale],pen));
+ }
+ for(const pts of S.pieces)out.push(poly(pts.map(p=>plan(...p)),dark,cutPen));
  const lines=(segs,color,width)=>{
   const path=[];
   for(const [x,y,X,Y] of segs){
@@ -114,7 +123,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  const projLine=(p,q,tone=pale)=>line(proj(p),proj(q),'stroke="'+tone+'"');
  const surface=(pts,fill)=>poly(pts.map(proj),fill);
  const plane=z=>[[0,near,z],[w,near,z],[w,d,z],[0,d,z]];
- out.push(surface(plane(0),st.floor?.[0]||st.ground),surface(plane(h),mix(st.paper,paper,.55)));
+ out.push(surface(plane(0),floor),surface(plane(h),mix(st.paper,paper,.55)));
  for(let t=.6;t<w;t+=.6)out.push(projLine([t,near,0],[t,d,0]));
  for(let t=d-.6;t>near;t-=.6)out.push(projLine([0,t,0],[w,t,0]));
  const body=[],walls=[],caps=[];
@@ -152,7 +161,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
    let path=poly(P.map(proj),faceInk,curve?'stroke="none"':'');
    if(rear){
     const [x0,x1,z0,z1]=limits(P.map(([x,,z])=>[x,z]));
-    const tint=mix(tile,ink,.27);
+    const tint=st.tile?mix(tile,paper,.42):mix(tile,ink,.27);
     for(let x=Math.ceil(x0/.12)*.12;x<x1;x+=.12)path+=projLine([x,depth,z0],[x,depth,z1],tint);
     for(let z=Math.ceil(z0/.6)*.6;z<z1;z+=.6)path+=projLine([x0,depth,z],[x1,depth,z],tint);
     path+=surface(P,'url(#shade)');
@@ -167,12 +176,12 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  }
  const draw=list=>list.sort((a,b)=>b.depth-a.depth).map(q=>q.path).join('');
  out.push(draw(walls),rect(x0,top,w*scale,h*scale,'url(#shade)','stroke="none" opacity=".48"'),draw(body),...caps,'</g>');
- for(const i of edge)out.push(rect(i?X:xL,top,border,h*scale,dark));
- out.push(rect(xL,top-border,xR-xL,border,dark),rect(xL,bottom,xR-xL,border,dark));
+ for(const i of edge)out.push(rect(i?X:xL,top,border,h*scale,dark,cutPen));
+ out.push(rect(xL,top-border,xR-xL,border,dark,cutPen),rect(xL,bottom,xR-xL,border,dark,cutPen));
  const footer=H-19*U;
  out.push(line([12*U,footer-5*U],[W-12*U,footer-5*U],'stroke="'+pale+'" stroke-width="'+thin+'"'),
   txt(12*U,footer+2*U,(title||name).slice(0,50),5*U,'font-weight="bold"'),
-  txt(12*U,footer+8*U,(subtitle||L('Interior study','Estudio de interior')).slice(0,64),3.2*U),
+  txt(12*U,footer+8*U,(subtitle||styleName+L(' · Assumed height',' · Altura supuesta')).slice(0,64),3.2*U),
   txt(W-12*U,footer+2*U,(studio||'Blackline Styles').slice(0,32),3.8*U,'text-anchor="end"'),
   txt(W-12*U,footer+8*U,L('Section height ','Altura del corte ')+fmt(h)+' m',3.1*U,'text-anchor="end"'),'</svg>');
  return {svg:out.join(''),W,H,fits:true,scale,faces:body.length+caps.length,back:back.size};
