@@ -1,7 +1,7 @@
 /* Blackline Styles · interfaz. Todo pasa en el navegador. */
-import {interiorModel,interiorSheet} from './interior.mjs';
+import {interiorModel,interiorSheet} from './interior.mjs?v=2';
 import {stockText} from '../assets/stock-layers.mjs';
-import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches} from './engine.mjs?v=6';import {turnOf,setTurn} from '../axo/norte.mjs';import * as AX from './axo.mjs?v=5';import {palette as furniturePalette} from './paleta.mjs?v=2';
+import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches} from './engine.mjs?v=6';import {turnOf,setTurn} from '../axo/norte.mjs';import * as AX from './axo.mjs?v=6';import {palette as furniturePalette} from './paleta.mjs?v=2';
 const $=id=>document.getElementById(id),store={get(k){try{return localStorage.getItem('blackline-styles-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('blackline-styles-'+k,v)}catch{}}};
 let es=(new URLSearchParams(location.search).get('lang')||store.get('lang')||'en')==='es',style={...STYLES.find(s=>s.id===store.get('style'))||STYLES[0]},scene=null,parsed=null,last=null,busy=0;const L=(e,s)=>es?s:e;
 const SHOW=[['floor','Floor pattern','Trama del piso',1],['shadow','Shadows','Sombras',1],['items','Furniture','Muebles',1],['rooms','Room names and areas','Nombre y superficie de ambientes',1],['dims','Dimensions','Cotas',1],['texts','Texts of the drawing','Textos del dibujo',0],['people','People','Personas',0],['garden','Trees around the plan','Árboles alrededor',0],['axes','Axes with bubbles','Ejes con sus círculos',0],['ground','Missing ground line in elevations and sections','Línea de piso que falte en vistas y cortes',1],['legend','Numbered room list','Lista numerada de ambientes',0],['swatches','Colour card on the sheet','Tarjeta de colores en la lámina',0],['north','North','Norte',1],['entry','Entrance triangle','Triángulo de la entrada',1]],show=Object.fromEntries(SHOW.map(q=>[q[0],q[3]]));
@@ -19,6 +19,7 @@ const Un=globalThis.BlacklineUnits,paperName=k=>{for(const g of PAPERS)for(const
 const home=()=>scene?'s'+scene.box.map(v=>v.toFixed(1)).join(','):'';const make=(page,scale)=>sheet(scene,style,{page,scale,title:$('title').value.trim(),subtitle:$('subtitle').value.trim(),studio:$('studio').value.trim(),show,es,north:turnOf(home())});
 /* Si a la escala elegida el dibujo no entra, se dice y se ofrece la hoja donde sí entra o la escala que corresponde. */
 let interior=null,detail={cut:0,height:2.7};
+const presentation={shadows:true,objectLights:false,clearGlass:false,curtains:false,areas:true};
 function drawInterior(){
  if(!scene||!parsed)return;
  last=null;
@@ -33,9 +34,9 @@ function drawInterior(){
    controls();
   }
   const [W,H]=PAGES[$('page').value]||PAGES.a3p;
-  last=interiorSheet(interior,{...detail,W,H,es,look,title:$('title').value.trim(),subtitle:$('subtitle').value.trim(),studio:$('studio').value.trim()});
+  last=interiorSheet(interior,{...detail,...presentation,roomLights:lit.on,W,H,es,look,title:$('title').value.trim(),subtitle:$('subtitle').value.trim(),studio:$('studio').value.trim()});
   $('sheet').innerHTML=last.svg;
-  say('Check the cut and the assumed height before printing. Materials are illustrative.','Verificá el corte y la altura supuesta antes de imprimir. Los materiales son ilustrativos.');
+  say('Check the cut and the assumed height before printing. Materials and lighting are illustrative.'+(presentation.objectLights&&!last.fixtures?' No recognised light fixtures in this room.':''),'Verificá el corte y la altura supuesta antes de imprimir. Los materiales y la iluminación son ilustrativos.'+(presentation.objectLights&&!last.fixtures?' No hay luminarias reconocidas en este ambiente.':''));
  }catch(e){
   console.warn('Section',e);$('sheet').replaceChildren();
   say('Could not draw this section. Try a different room.','No pude dibujar el corte. Probá con otro ambiente.');
@@ -106,6 +107,14 @@ function setView(k){ask3++;view=k;if(k==='section'){pal?.hide();shot3=null;}word
 function pickLook(k){look=k;store.set('look3',k);words();draw();$('styles').querySelector('[aria-checked=true]')?.focus()}
 /* Controles de cada vista: giro y altura; en la cámara, lugar, rincón, mirada y lente, como en Axo. */
 function controls(){const box=$('axo3');box.hidden=view==='plan';if(box.hidden)return box.replaceChildren();const el=(n,o={})=>Object.assign(document.createElement(n),o),range=(text,min,max,val,set)=>{const l=el('label'),o=el('span'),i=el('input',{type:'range',min,max,step:1,value:val});const w=()=>o.textContent=text+' '+i.value+'°';w();i.oninput=w;i.onchange=()=>{set(+i.value);draw()};l.append(o,i);return l},pick=(text,list,val,set)=>{const l=el('label'),o=el('span',{textContent:text}),q=el('select');q.append(...list.map(([v,n])=>new Option(n,v)));q.value=String(val);q.onchange=()=>{set(q.value);draw()};l.append(o,q);return l},out=[];
+ const toggle=(id,label,on,set)=>{const l=el('label',{className:'ck'}),i=el('input',{type:'checkbox',id,checked:!!on});i.onchange=()=>{set(i.checked);draw()};l.append(i,label);return l};
+ const visual=()=>[
+  toggle('styles-shadows',L('Cast shadows','Sombras proyectadas'),presentation.shadows,v=>presentation.shadows=v),
+  toggle('styles-room-light',L('Room lights','Luces por ambiente'),lit.on,v=>lit.on=v),
+  toggle('styles-object-light',L('Light from recognised fixtures','Luz de luminarias reconocidas'),presentation.objectLights,v=>presentation.objectLights=v),
+  toggle('styles-glass',L('Transparent windows','Ventanas transparentes'),presentation.clearGlass,v=>presentation.clearGlass=v),
+  toggle('styles-curtains',L('Interior curtains (presentation)','Cortinas interiores (presentación)'),presentation.curtains,v=>presentation.curtains=v),
+  toggle('styles-areas',L('Room areas (m²)','Superficie de ambientes (m²)'),presentation.areas,v=>presentation.areas=v)];
  if(view==='section'){
   if(interior){
    const rooms=interior.rooms;
@@ -115,26 +124,27 @@ function controls(){const box=$('axo3');box.hidden=view==='plan';if(box.hidden)r
     pick(L('Cut from front','Corte desde el frente'),Array.from({length:17},(_,i)=>[5*i,5*i+' %']),detail.cut,v=>detail.cut=+v),
     pick(L('Clear height','Altura libre'),[2.4,2.5,2.6,2.7,2.8,2.9,3,3.2,3.5].map(v=>[v,(es?v.toFixed(2).replace('.',','):v.toFixed(2))+' m']),detail.height,v=>detail.height=+v));
   }
+  out.push(...visual());
   return box.replaceChildren(...out);
  }
  if(view==='open')out.push(range(L('Turn','Giro'),0,359,aim.open[0],v=>aim.open[0]=v),range(L('Height','Altura'),15,70,aim.open[1],v=>aim.open[1]=v));
  if(view==='top')out.push(range(L('Turn','Giro'),0,359,aim.top[0],v=>aim.top[0]=v));
- if(view==='cam'){const S=AX.spots(info3,es),sp=S[Math.min(cam.spot,S.length-1)];out.push(pick(L('Camera in','Cámara en'),S.map((q,i)=>[i,q.name]),Math.min(cam.spot,S.length-1),v=>{cam.spot=+v;cam.turn=0;controls()}));
+ if(view==='cam'){const S=AX.spots(info3,es),sp=S[Math.min(cam.spot,S.length-1)];out.push(pick(L('Camera in','Cámara en'),S.map((q,i)=>[i,q.name+(q.r?.area?' · '+q.r.area.toFixed(1)+' m²':'')]),Math.min(cam.spot,S.length-1),v=>{cam.spot=+v;cam.turn=0;controls()}));
   if(sp?.out)out.push(range(L('Around the house','Alrededor de la casa'),0,359,cam.az,v=>cam.az=v));else out.push(pick(L('Corner','Rincón'),[0,1,2,3].map(i=>[i,L('Corner ','Rincón ')+(i+1)]),cam.corner,v=>{cam.corner=+v;cam.turn=0;controls()}));
   out.push(range(L('Look','Mirar'),-60,60,cam.turn,v=>cam.turn=v),pick(L('Lens','Lente'),[18,24,28,30,35,50].map(v=>[v,v+' mm'+(v===30?L(' (43°)',' (43°)'):'')]),cam.lens,v=>cam.lens=+v))}
- const l=el('label',{className:'ck'}),i=el('input',{type:'checkbox',checked:lit.on});i.onchange=()=>{lit.on=i.checked;draw()};l.append(i,L('Lights in each room','Luces por ambiente'));const l2=el('label',{className:'ck'}),i2=el('input',{type:'checkbox',checked:cot.on});i2.onchange=()=>{cot.on=i2.checked;compose()};l2.append(i2,L('Room dimensions','Cotas de los ambientes'));/* Sombras: las del estilo, o a medida con su color y su fuerza. */const l3=el('label',{className:'ck'}),i3=el('input',{type:'checkbox',checked:sh.on});i3.onchange=()=>{sh.on=i3.checked;controls();draw()};l3.append(i3,L('Custom shadows','Sombras a medida'));const fb=el('button',{type:'button',className:'axo-f',textContent:L('Change furniture','Cambiar muebles')});fb.onclick=()=>{const P=pal3();P.set(named());P.show()};out.push(l,l2,l3,fb);
+ out.push(...visual());const l2=el('label',{className:'ck'}),i2=el('input',{type:'checkbox',checked:cot.on});i2.onchange=()=>{cot.on=i2.checked;compose()};l2.append(i2,L('Room dimensions','Cotas de los ambientes'));/* Sombras: las del estilo, o a medida con su color y su fuerza. */const l3=el('label',{className:'ck'}),i3=el('input',{type:'checkbox',checked:sh.on});i3.onchange=()=>{sh.on=i3.checked;controls();draw()};l3.append(i3,L('Custom shadows','Sombras a medida'));const fb=el('button',{type:'button',className:'axo-f',textContent:L('Change furniture','Cambiar muebles')});fb.onclick=()=>{const P=pal3();P.set(named());P.show()};out.push(l2,l3,fb);
  if(sh.on){const c=el('label'),ci=el('input',{type:'color',value:sh.c});c.append(el('span',{textContent:L('Shadow colour','Color de la sombra')}),ci);ci.onchange=()=>{sh.c=ci.value;store.set('shade3',sh.c);draw()};out.push(c,range(L('Shadow strength','Fuerza de la sombra'),0,100,sh.k,v=>{sh.k=v;store.set('shade3k',String(v))}));const last_=out.at(-1);last_.firstChild.textContent=L('Shadow strength ','Fuerza de la sombra ')+sh.k+' %';last_.lastChild.oninput=e=>last_.firstChild.textContent=L('Shadow strength ','Fuerza de la sombra ')+e.target.value+' %'}
  box.replaceChildren(...out)}
-function compose(){if(!shot3)return;const [W,H]=PAGES[$('page').value]||PAGES.a3l,o={W,H,look,title:$('title').value.trim(),subtitle:$('subtitle').value.trim(),studio:$('studio').value.trim(),es,view,cam:view==='cam',dims:cot.on?shot3.dims:null};last=AX.sheetOf(shot3,o);
+function compose(){if(!shot3)return;const [W,H]=PAGES[$('page').value]||PAGES.a3l,o={W,H,look,title:$('title').value.trim(),subtitle:$('subtitle').value.trim(),studio:$('studio').value.trim(),es,view,cam:view==='cam',dims:cot.on?shot3.dims:null,areas:presentation.areas?shot3.areas:null};last=AX.sheetOf(shot3,o);
  /* El aro del mueble elegido se ve en pantalla, nunca en la lámina que se baja. */const t=pal?.sel>=0?pal.list[pal.sel]:null,m=t&&shot3.pts?.[shot3.ti?.get(t.i)];$('sheet').innerHTML=m?AX.sheetOf(shot3,{...o,mark:m}).svg:last.svg}
 async function draw3(){if(!source)return;const n=++ask3,keep=()=>n===ask3;let info;
  try{if(src3!==source){src3=source;info3=null;shot3=null;say('Raising the house in 3D with Axo…','Levantando la casa en 3D con Axo…')}info=await AX.raise(source,es)}catch(e){console.warn('AXO',e);if(keep())say('The 3D house could not be raised in this browser. The colour plan still works.','No se pudo levantar la casa en 3D en este navegador. La planta en color sigue andando.');return}
- if(!keep())return;const fresh=info3!==info;info3=info;if(fresh){things3=info.things||[];rev3=0;pal?.set(named(),{keep:false})}if(fresh&&view==='cam')controls();
+ if(!keep())return;const fresh=info3!==info;info3=info;if(fresh){things3=info.things||[];rev3=0;pal?.set(named(),{keep:false})}if(fresh)controls();
  if(!info.walls){shot3=null;last=null;$('sheet').replaceChildren();return say('I found no walls to raise in this plan. Put the walls on their own layer, or try a plan from the library.','No encontré muros para levantar en esta planta. Poné los muros en una capa propia, o probá con una planta de la biblioteca.')}
  if(view==='cam'&&info.flat){shot3=null;last=null;$('sheet').replaceChildren();return say('The camera needs 3D in the browser, and this one has it turned off. Open house and plan in perspective do work.','La cámara necesita 3D en el navegador, y este lo tiene apagado. La casa abierta y la planta en perspectiva sí funcionan.')}
- const S=AX.spots(info,es),sp=S[Math.min(cam.spot,S.length-1)],eye=view==='cam'?AX.eyeOf(sp,info,cam):null,dims=AX.dimsOf(info,{view,az:view==='cam'?0:aim[view][0],eye,spot:sp}),q={kind:view,look,lamps:lit.on,north:turnOf(home()),eye,az:view==='cam'?undefined:aim[view][0],el:view==='cam'?undefined:aim[view][1],max:2400,shade:sh.on?{c:[1,3,5].map(i=>parseInt(sh.c.slice(i,i+2),16)/255),k:sh.k/100}:null,probe:dims.flatMap(d=>[d.a,d.b])},nd=q.probe.length,TP=things3.slice(0,Math.max(0,600-nd));q.probe.push(...TP.map(t=>[t.x,t.y,(t.z||0)+.45]));const key=JSON.stringify(q)+'|'+source.length+'|'+rev3;
- if(shot3?.key!==key){say('Drawing the view…','Dibujando la vista…');let r;try{r=await AX.shot(q)}catch(e){console.warn('AXO',e);if(keep())say('That view could not be drawn. Try another turn or style.','No se pudo dibujar esa vista. Probá otro giro u otro estilo.');return}if(!keep())return;shot3={url:r.url,w:r.w,h:r.h,flat:r.flat,pts:r.pts,dims,key,ti:new Map(TP.map((t,k)=>[t.i,nd+k]))}}
- compose();const vn=AX.VIEWS.find(v=>v[0]===view);say(`${vn[1]} ready, drawn by Axo. Download it as PDF, PNG or SVG.${shot3.flat?' This browser has no 3D, so it is drawn on the 2D canvas.':''}`,`${vn[2]} lista, dibujada por Axo. Bajala en PDF, PNG o SVG.${shot3.flat?' Este navegador no tiene 3D: se dibuja en el lienzo 2D.':''}`)}
+ const S=AX.spots(info,es),sp=S[Math.min(cam.spot,S.length-1)],eye=view==='cam'?AX.eyeOf(sp,info,cam):null,dims=AX.dimsOf(info,{view,az:view==='cam'?0:aim[view][0],eye,spot:sp}).slice(0,200),areas=presentation.areas?AX.areasOf(info,{view,spot:sp,es}):[],q={kind:view,look,lamps:lit.on,...presentation,north:turnOf(home()),eye,az:view==='cam'?undefined:aim[view][0],el:view==='cam'?undefined:aim[view][1],max:2400,shade:sh.on?{c:[1,3,5].map(i=>parseInt(sh.c.slice(i,i+2),16)/255),k:sh.k/100}:null,probe:dims.flatMap(d=>[d.a,d.b])},nd=q.probe.length,AQ=areas.filter(a=>a.point).slice(0,Math.max(0,600-nd));q.probe.push(...AQ.map(a=>a.point));const nt=q.probe.length,TP=things3.slice(0,Math.max(0,600-nt));q.probe.push(...TP.map(t=>[t.x,t.y,(t.z||0)+.45]));const key=JSON.stringify(q)+'|'+source.length+'|'+rev3;
+ if(shot3?.key!==key){say('Drawing the view…','Dibujando la vista…');let r;try{r=await AX.shot(q)}catch(e){console.warn('AXO',e);if(keep())say('That view could not be drawn. Try another turn or style.','No se pudo dibujar esa vista. Probá otro giro u otro estilo.');return}if(!keep())return;shot3={url:r.url,w:r.w,h:r.h,flat:r.flat,pts:r.pts,dims,areas:areas.map(a=>({...a,pt:a.point?r.pts?.[nd+AQ.indexOf(a)]:null})),key,ti:new Map(TP.map((t,k)=>[t.i,nt+k]))}}
+ compose();const vn=AX.VIEWS.find(v=>v[0]===view);say(`${vn[1]} ready, drawn by Axo. Download it as PDF, PNG or SVG.${shot3.flat?' This browser has no WebGL: lighting, transparency and cast-shadow controls require 3D; try the perspective section.':''}`,`${vn[2]} lista, dibujada por Axo. Bajala en PDF, PNG o SVG.${shot3.flat?' Este navegador no tiene WebGL: luces, transparencia y sombras proyectadas requieren 3D; probá con el corte perspectivado.':''}`)}
 tries();
 /* Baños, cocinas, habitaciones y casas de la biblioteca: se elige uno y toma el estilo que esté puesto. */
 strip=window.BlacklineRooms?.mount($('rooms-strip'),{light:true,files:false,use:['Use','Usar'],es:()=>es,say:t=>say(t,t),pick:(x,text)=>open(new File([text],x.id+'.dxf'),true)});
