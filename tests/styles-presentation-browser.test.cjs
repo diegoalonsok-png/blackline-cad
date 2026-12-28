@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn,spawnSync}=require('node:child_process');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-test('browser: Styles presentation controls render the same area and toggle dimensions, sunlight, shadows and curtains', {timeout:300000},async t=>{
+test('browser: Styles presentation controls render the same area and toggle dimensions, sunlight, shadows and curtains', {timeout:360000},async t=>{
  const chrome=['google-chrome','google-chrome-stable','chromium','chromium-browser'].map(x=>spawnSync('which',[x],{encoding:'utf8'})).find(r=>r.status===0)?.stdout.trim();
  if(!chrome||spawnSync(chrome,['--version']).status!==0){t.skip('Chrome not installed');return}
  const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'styles-presentation-'));
@@ -64,6 +64,7 @@ test('browser: Styles presentation controls render the same area and toggle dime
    assert.equal(await ev('document.querySelector("#styles-sun").checked'),false);
    console.log('Styles: WebGL camera and sun state verified');
   }else console.log('Styles: WebGL unavailable; verified SVG and axonometric fallback');
+  assert.equal(await ev('document.querySelector("#native-sheet").hidden&&getComputedStyle(document.querySelector("#native-sheet")).display==="none"'),true,'historical AXO workflow is the only presented compositor');
   // Primary button opens the proven AXO sheet editor; source and native editor stay separate.
   {const sourceBefore=await ev('STYLES_APP.scene.box.join(",")');
   await click('multi-sheet');
@@ -185,6 +186,21 @@ test('browser: Styles presentation controls render the same area and toggle dime
   assert.equal(imported.full,true);assert.ok(imported.span>40);assert.equal(imported.view,"Planta en color");assert.equal(imported.scale,"auto");assert.equal(imported.fit,true);assert.equal(imported.detail,true);
   await click('full-view');assert.ok(await ev('window.STYLES_APP.last.fits'));
   await click('native-sheet');await readyN(1);await ev('(async()=>{const text=await (await fetch("/styles/example.dxf")).text();await STYLES_APP.open(new File([text],"new-source.dxf"),true);return true})()');await until('STYLES_APP.last&&!STYLES_APP.last.nativeSheet');assert.equal(await ev('document.querySelector("#native-sheet-panel").hidden&& !document.querySelector("#sheet [data-vp-art]")'),true,'source change clears old viewport drawings');
+  // Exact transfer regression: instrument only the test browser's cache to
+  // compare the raw DXF text put into the AXO handoff to each selected source.
+  await ev('(()=>{const put=Cache.prototype.put;window.__axoPass=[];Cache.prototype.put=async function(k,v){if(String(k).includes("/axo/paso/"))window.__axoPass.push(await v.clone().text());return put.call(this,k,v)};return true})()');
+  await set('try','T-2D-L-090b');await until('document.querySelector("#sheet svg")?.textContent.includes("11,80")&&document.querySelector("#sheet svg")?.textContent.includes("10,08 m²")');
+  await click('multi-sheet');const doc2='document.querySelector("#styles-sheet-frame").contentDocument';await until('document.querySelector("#styles-sheet-frame")&&'+doc2+'.querySelector("#sheets[open] [data-vp=plan0]")');
+  const lPlan=await ev(doc2+'.querySelector("#sheets [data-vp-art=plan0]").textContent');assert.ok(lPlan.includes("11,80")&&lPlan.includes("10,08 m²")&&lPlan.includes("9,05 m²")&&lPlan.includes("6,19 m²"),'AXO opens L dwelling not default plan');
+  assert.equal(await ev('(async()=>{const u="/assets/arq-tipologias/v1/T-2D-L-090b.dxf.gz",m=await import("/assets/stock-layers.mjs");return window.__axoPass.at(-1)===await m.stockText(await fetch(u),u)})()'),true,'raw selected L DXF passed unchanged');
+  await ev('document.querySelector("#styles-sheet-dialog button").click();true');await until('!document.querySelector("#styles-sheet-dialog")');
+  await ev('document.querySelector("#rooms-strip [data-k=house]").click();true');await until('Array.from(document.querySelectorAll("#rooms-strip button[aria-label]")).some(b=>b.getAttribute("aria-label").includes("Departamento de 3 dormitorios con terraza"))');
+  await ev('Array.from(document.querySelectorAll("#rooms-strip button[aria-label]")).find(b=>b.getAttribute("aria-label").includes("Departamento de 3 dormitorios con terraza")).click();true');
+  await until('document.querySelector("#sheet svg")?.textContent.includes("17,60")&&document.querySelector("#sheet svg")?.textContent.includes("10,03 m²")&&document.querySelector("#try").value.startsWith("catalog:")');
+  const catId=await ev('document.querySelector("#try").value.slice(8)');await click('multi-sheet');await until('document.querySelector("#styles-sheet-frame")&&'+doc2+'.querySelector("#sheets[open] [data-vp=plan0]")');
+  const apt=await ev(doc2+'.querySelector("#sheets [data-vp-art=plan0]").textContent');assert.ok(apt.includes("10,03 m²")&&apt.includes("11,06 m²")&&apt.includes("5,26 m²")&&apt.includes("6,97 m²"),'AXO opens the chosen apartment, not prior L plan');
+  assert.equal(await ev('(async()=>{const id='+JSON.stringify(catId)+',stock=await (await fetch("/mind/stock.json?v=12")).json(),u=stock.find(x=>x.id===id)?.url,m=await import("/assets/stock-layers.mjs");return !!u&&window.__axoPass.at(-1)===await m.stockText(await fetch(u),u)})()'),true,'catalog DXF passed unchanged');
+  await ev('document.querySelector("#styles-sheet-dialog button").click();true');await until('!document.querySelector("#styles-sheet-dialog")');assert.ok(await ev('document.querySelector("#sheet svg").textContent.includes("17,60")'));
   assert.deepEqual(errors.filter(s=>/shader|webglprogram|styles\/app\.mjs|styles\/interior\.mjs/i.test(s)),[]);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
 });
