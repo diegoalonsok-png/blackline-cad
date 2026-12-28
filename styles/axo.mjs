@@ -7,18 +7,21 @@ export const VIEWS=[['plan','Colour plan','Planta en color'],['open','Open house
 /* El orden de las muestras: primero los de interiores, que son los que más se usan con la casa abierta. */
 export const ORDER=['warmstudy','stone','oak','grain','blueline','pastel','whitecut','sketch','techgrey','bluepeach','oldpaper','kraft','concrete','maquette','amber','terracotta','sage','teal','plum','oldrose','graphite','plugin','cobalt','signal','leaf','ink'].filter(k=>LOOKS[k]);
 for(const k of Object.keys(LOOKS))if(!ORDER.includes(k))ORDER.push(k);
-let frame=null,ready=null,src=null,seq=0;const waits=new Map();
-globalThis.addEventListener?.('message',e=>{if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;const q=e.data;if(q?.type==='styles-axo-ready'){waits.get('ready')?.(q);return}if(q?.type!=='styles-axo')return;const w=waits.get(q.id);if(!w)return;waits.delete(q.id);q.error?w.no(Error(q.error)):w.ok(q)});
-/** Levanta la planta en Axo. Devuelve {walls, flat, rooms, box}. La misma planta no se vuelve a levantar. */
-export function raise(text,es){if(text===src&&ready)return ready;src=text;frame?.remove();frame=null;waits.delete('ready');
- ready=(async()=>{const id=Math.random().toString(36).slice(2,12),c=await caches.open('blackline-paso');await c.put('/axo/paso/'+id,new Response(text));
+let frame=null,ready=null,src=null,seq=0,epoch=0;const waits=new Map();
+globalThis.addEventListener?.('message',e=>{if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;const q=e.data,key=q?.type==='styles-axo-ready'?'ready':q?.type==='styles-axo'?q.id:null;if(key===null)return;const w=waits.get(key);if(!w)return;waits.delete(key);clearTimeout(w.timer);q.error?w.no(Error(q.error)):w.ok(q)});
+/** Invalidate the previous frame and every pending callback together. A late
+ * cache write or a rejected old promise must never replace/reset the new one. */
+function invalidate(){epoch++;frame?.remove();frame=null;ready=null;src=null;for(const w of waits.values()){clearTimeout(w.timer);w.no(Error('superseded'))}waits.clear()}
+function waiter(key,ms){return new Promise((ok,no)=>{const timer=setTimeout(()=>{if(waits.delete(key))no(Error('time'))},ms);waits.set(key,{ok,no,timer})})}
+export function raise(text,es){if(text===src&&ready)return ready;invalidate();src=text;const request=epoch;
+ const promise=(async()=>{const id=Math.random().toString(36).slice(2,12),c=await caches.open('blackline-paso');await c.put('/axo/paso/'+id,new Response(text));
+  if(request!==epoch){await c.delete('/axo/paso/'+id);throw Error('superseded')}
   const f=document.createElement('iframe');f.title='Axo';f.tabIndex=-1;f.setAttribute('aria-hidden','true');Object.assign(f.style,{position:'fixed',left:'-12000px',top:'0',width:'1400px',height:'1000px',border:'0',pointerEvents:'none'});
   f.src='/axo/?embed=styles&presentation=3&lang='+(es?'es':'en')+'#plan='+id;frame=f;
-  const got=new Promise((ok,no)=>{const t=setTimeout(()=>{waits.delete('ready');no(Error('time'))},120000);waits.set('ready',q=>{clearTimeout(t);waits.delete('ready');ok(q)})});document.body.append(f);return got})();
- ready.catch(()=>{ready=null;src=null});return ready}
+  const got=waiter('ready',120000);document.body.append(f);return got})();
+ ready=promise;promise.catch(()=>{if(request===epoch&&ready===promise)invalidate()});return promise}
 /** Una vista: {kind:'open'|'top'|'cam', look, az, el, lamps, eye}. Devuelve {url, w, h, flat}. */
-export async function shot(o){if(!frame)throw Error('raise first');const id=++seq;frame.contentWindow.postMessage({type:'styles-axo',id,...o},location.origin);
- return new Promise((ok,no)=>{waits.set(id,{ok,no});setTimeout(()=>{if(waits.delete(id))no(Error('time'))},90000)})}
+export async function shot(o){if(!frame)throw Error('raise first');const id=++seq,result=waiter(id,90000);frame.contentWindow.postMessage({type:'styles-axo',id,...o},location.origin);return result}
 /** Reuse the actual Axo sheet editor without copying its viewport/layout engine. */
 export async function openMultiSheet(text,es,look,dimensions,shadows,withData=false){
  const result=await raise(text,es);if(!result.walls)throw Error('walls');
@@ -36,7 +39,7 @@ export async function openMultiSheet(text,es,look,dimensions,shadows,withData=fa
  globalThis.addEventListener('message',closed);close.onclick=()=>{f.contentWindow.postMessage({type:'styles-axo',op:'close-sheets',session},location.origin);end()};close.focus();
  try{const q=await shot({op:'sheets',look,dimensions,shadows,withData,session});if(!q.opened)throw Error('sheet');f.focus();return q}catch(e){end();throw e}
 }
-export const forget=()=>{frame?.remove();frame=null;ready=null;src=null};
+export const forget=()=>invalidate();
 /* ---------- Cámara ---------- */
 const KIND={bed:['Bedroom','Dormitorio'],bath:['Bathroom','Baño'],living:['Living and dining','Living comedor'],kitchen:['Kitchen','Cocina'],study:['Study','Estudio'],garage:['Garage','Cochera'],hall:['Hall','Paso'],'':['Room','Ambiente']};
 const bigOf=r=>r.spans.reduce((a,s)=>(s.x1-s.x0)*(s.y1-s.y0)>(a.x1-a.x0)*(a.y1-a.y0)?s:a);
