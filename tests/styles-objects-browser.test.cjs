@@ -39,20 +39,35 @@ test('browser: Styles layer/object panel hides and replaces furniture directly i
   const first=await state(),row=first.rows.find(r=>r.kind==='sofa'&&r.replaceable)||first.rows.find(r=>r.replaceable);assert.ok(row,'recognised replaceable object');assert.ok(first.rows.length>3);
   const id=JSON.stringify(row.id);
   const click=on=>ev('(()=>{const b=document.querySelector("[data-object="+JSON.stringify('+id+')+"]");b.closest("details").open=true;if(b.checked!=='+String(on)+')b.click();return b.checked})()');
+  await ev('(()=>{const b=document.querySelector("[data-object="+JSON.stringify('+id+')+"]"),c=b.closest("details").querySelector("summary input");if(c.disabled)return false;c.click();return true})()').then(v=>assert.equal(v,true));
+  const layerOff=await state();assert.ok(layerOff.presented.length<first.presented.length);assert.equal(layerOff.wallLength,first.wallLength);
+  await ev('document.querySelector(".objects-reset").click();true');await until('STYLES_APP.last');
   await click(false);const hidden=await state();assert.equal(hidden.rows.find(r=>r.id===row.id).visible,false);assert.ok(hidden.presented.length<first.presented.length);assert.equal(hidden.wallLength,first.wallLength);assert.notEqual(hidden.sheet,first.sheet);
   await click(true);const restored=await state();assert.deepEqual(restored.presented,first.presented);assert.equal(restored.items,first.items);
   await view(top);await ready();const originalTop=await state();
   await click(false);await ready();const hiddenTop=await state();assert.notEqual(hiddenTop.sheet,originalTop.sheet);assert.equal(hiddenTop.rows.find(r=>r.id===row.id).visible,false);
   await click(true);await ready();
   await view(colour);await until('STYLES_APP.last&&document.querySelector("#sheet svg")');
-  const change=async(type)=>{await ev('(()=>{const b=document.querySelector("[data-replace-object="+JSON.stringify('+id+')+"]");b.closest("details").open=true;b.click();const e=document.querySelector(".objects-editor select");e.value='+JSON.stringify(type)+';e.parentElement.querySelector("button").click();return true})()');await until('STYLES_APP.objectRows.some(r=>r.id==='+id+'&&r.replacement?.type==='+JSON.stringify(type)+')&&STYLES_APP.last')};
+  const change=async(type,which=id)=>{await ev('(()=>{const b=document.querySelector("[data-replace-object="+JSON.stringify('+which+')+"]");b.closest("details").open=true;b.click();const e=document.querySelector(".objects-editor select");e.value='+JSON.stringify(type)+';e.parentElement.querySelector("button").click();return true})()');await until('STYLES_APP.objectRows.some(r=>r.id==='+which+'&&r.replacement?.type==='+JSON.stringify(type)+')&&STYLES_APP.last')};
   await change('tub');const tub=await state();assert.ok(tub.presented.includes('tub'));assert.notDeepEqual(tub.presented,tub.original);assert.deepEqual(tub.original,first.original);
   await view(section);await until('STYLES_APP.last&&document.querySelector("#sheet [data-perspective-plan]")');const tubSection=await state();assert.ok(tubSection.sheet.includes('data-section'));
+  const downloaded=await ev('(async()=>{const saved=URL.createObjectURL,old=HTMLAnchorElement.prototype.click;let blob;URL.createObjectURL=b=>{blob=b;return saved.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};try{document.querySelector("#svg").click();return await blob.text()}finally{URL.createObjectURL=saved;HTMLAnchorElement.prototype.click=old}})()');assert.equal(downloaded,tubSection.sheet);
+  const print=await ev('(()=>{window.print=()=>{};document.querySelector("#pdf").click();return document.querySelector("#print svg").outerHTML})()');assert.ok(print.includes('data-perspective-plan')&&print.includes('data-section'));const pdf=await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});assert.ok(pdf.data.length>3000);
   await view(top);await ready();const tubTop=await state();assert.notEqual(tubTop.sheet,originalTop.sheet);
   await view(colour);await until('STYLES_APP.last');await change('bidet');const bidet=await state();assert.ok(bidet.presented.includes('bidet'));assert.notEqual(bidet.sheet,tub.sheet);
   await ev('document.querySelector(".objects-reset").click();true');await until('STYLES_APP.last');const reset=await state();assert.deepEqual(reset.presented,first.presented);assert.equal(reset.items,first.items);assert.ok(reset.rows.every(r=>r.visible&&!r.replacement));
   await ev('(()=>{const x=document.querySelector("#try");x.value="T-M-030a";x.dispatchEvent(new Event("change"));return true})()');
   await until('STYLES_APP.last&&STYLES_APP.scene.rooms.length===2');const nextPlan=await state();assert.ok(nextPlan.rows.every(r=>r.visible&&!r.replacement));assert.notDeepEqual(nextPlan.original,first.original);
+  // Exact bathroom reported by the owner: the selector handles misclassified
+  // armchair/sofa and kitchen objects too, without requiring the AXO page.
+  await ev('document.querySelector("#rooms-strip [data-k=bathroom]").click();true');await until('document.querySelector("#rooms-strip input[type=search]")');
+  await ev('(()=>{const x=document.querySelector("#rooms-strip input[type=search]");x.value="amb-bano-02";x.dispatchEvent(new Event("input"));return true})()');
+  await until('document.querySelectorAll("#rooms-strip article .go").length===1');await ev('document.querySelector("#rooms-strip article .go").click();true');await until('STYLES_APP.last&&document.querySelector("#try").value==="catalog:amb-bano-02"');
+  await view(section);await until('STYLES_APP.last&&document.querySelector("#sheet [data-perspective-plan]")');const bath=await state();
+  const a=bath.rows.find(r=>r.replaceable&&['armchair','sofa'].includes(r.kind)),b=bath.rows.find(r=>r.replaceable&&r.kind==='kitchen');
+  if(a){await change('tub',JSON.stringify(a.id));assert.ok((await state()).presented.includes('tub'))}
+  if(b){await change('bidet',JSON.stringify(b.id));assert.ok((await state()).presented.includes('bidet'))}
+  const fixed=await state();assert.deepEqual(fixed.original,bath.original);assert.equal(fixed.wallLength,bath.wallLength);await ev('document.querySelector(".objects-reset").click();true');await until('STYLES_APP.last');assert.deepEqual((await state()).presented,bath.original);
   assert.deepEqual(errors.filter(s=>s.includes('styles/app.mjs')||s.includes('styles/objects.mjs')),[]);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
 });
