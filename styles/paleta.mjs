@@ -6,7 +6,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),plain=s=>String(s).normalize('NFD
  * L(en,es) traduce; store guarda lugar y tamaño; lib() trae el catálogo {rows, by, sprite}; swaps(o) da los modelos de cada mueble.
  * onPick(thing, kit|null) cambia el mueble; onSelect(index) marca el elegido en la vista; onFurnish() amuebla una casa vacía.
  */
-export function palette({L,store,lib,more,swaps,onPick,onSelect,onFurnish}){
+export function palette({L,store,lib,more,swaps,onPick,onSelect,onFurnish,defaultLabel}){
  let list=[],sel=0,all=false,size=clamp(+store.get('pal3s')||96,60,170),busy=false,C=null,X=null,ask='';
  const close=el('button',{type:'button',className:'pal-x','aria-label':L('Close the furniture palette','Cerrar la paleta de muebles'),textContent:'×'});
  const title=el('b',{textContent:L('Furniture','Muebles')}),count=el('span',{className:'pal-n'});
@@ -43,7 +43,7 @@ export function palette({L,store,lib,more,swaps,onPick,onSelect,onFurnish}){
  const hit=(i,txt)=>!ask||ask.split(/\s+/).every(w=>txt.includes(w));
  const sizeOf=i=>[i.w,i.d].map(v=>(Math.round(v*100)/100).toString().replace('.',L('.',','))).join(' × ')+' m';
  function tile(id,far){const t=list[sel],on=(t?.kit||null)===id;
-  if(!id){const b=el('button',{type:'button',className:'pal-t pal-0','aria-pressed':String(on),role:'listitem'},el('i',{textContent:L('Plan','Planta')}),el('span',{textContent:L('As in the plan','Como en la planta')}));b.onclick=()=>pick(null);return b}
+  if(!id){const b=el('button',{type:'button',className:'pal-t pal-0','aria-pressed':String(on),role:'listitem'},el('i',{textContent:L('Plan','Planta')}),el('span',{textContent:defaultLabel?.()||L('As in the plan','Como en la planta')}));b.onclick=()=>pick(null);return b}
   if(far){const i=far,b=el('button',{type:'button',className:'pal-t','aria-pressed':String(on),role:'listitem',title:i.name},el('i'),el('span',{textContent:i.name}),el('small',{textContent:i.w&&i.d?sizeOf(i):''})),p=b.firstChild;p.style.backgroundImage=`url(${X.thumb(i.id)})`;p.style.backgroundSize='cover';p.style.backgroundPosition='center';b.onclick=()=>pick(id);return b}
   const i=C.by.get(id),n=i.s,R=C.rows[i.cat]||1,b=el('button',{type:'button',className:'pal-t','aria-pressed':String(on),role:'listitem',title:L(i.en,i.es)},el('i'),el('span',{textContent:L(i.en,i.es)}),el('small',{textContent:sizeOf(i)})),p=b.firstChild;
   p.style.backgroundImage=`url(${C.sprite(i.cat)})`;p.style.backgroundPosition=(n%6)*20+'% '+(R>1?Math.floor(n/6)/(R-1)*100:0)+'%';p.style.backgroundSize='600% '+R*100+'%';b.onclick=()=>pick(id);return b}

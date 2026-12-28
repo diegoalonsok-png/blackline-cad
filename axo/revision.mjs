@@ -5,6 +5,7 @@ import {best} from './check.mjs';
 import {complete} from './muebles.mjs';
 import {fix} from './verifica.mjs';
 import {build} from './model.mjs';
+import {reviewBathroomFixtures} from './bath-fixtures.mjs';
 import {placedOpenings,matches,overlaps,doubleLeaves,windowIssues} from './ventanas.mjs';
 const close=(a,b)=>a.o===b.o&&matches(a,b)&&Math.abs((a.z||0)-(b.z||0))<.06;
 function made(R,h){
@@ -46,12 +47,12 @@ function one(p,h){
  if(missing.length&&fixed!==initial){
   const prev=made(initial,h);
   if(unresolved(initial,prev).length<missing.length&&actual.every(v=>prev.some(t=>close(t,v)))){
-   return finish(initial,prev,fix(p,initial,0).left);
+   return finish(initial,prev,fix(p,initial,0).left,p);
   }
  }
- return finish(R,actual,left);
+ return finish(R,actual,left,p);
 }
-function finish(R,actual,left){
+function finish(R,actual,left,p){
  const loose=unresolved(R,actual),windows=windowIssues(R.frames||[],actual);
  const issues=(R.review?.issues||[]).filter(q=>!['loose','window','windowConflict'].includes(q.k)&&!(q.k==='door'&&actual.some(o=>{
   if(o.o!=='door')return false;
@@ -61,7 +62,7 @@ function finish(R,actual,left){
  R.review={...R.review,issues:[...issues,...windows,...loose.map(o=>({k:'loose',x:o.x,y:o.y}))]};
  R.pending=left.filter(q=>['wall','extra','piece','kind','door'].includes(q.k)).map(q=>({k:q.k,x:q.x,y:q.y}));
  R.pending.push(...loose.map(o=>({k:'loose',x:o.x,y:o.y})));
- return R;
+ const review=reviewBathroomFixtures(p,R);review.R.pending.push(...review.doubtful);review.R.fixtureCorrections=review.corrected;return review.R;
 }
 // Guardar sólo avisos localizables en cada planta, incluso al reabrir el proyecto.
 export function checksFor(R){
