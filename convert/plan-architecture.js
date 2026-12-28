@@ -70,6 +70,57 @@ function strips(mask,w,h,k,vertical,thin=false){
  for(const g of active)finish(g);
  return rects;
 }
+/* Recover source-supported solid bands that a thin intersecting CAD line extends
+   on only a few scanlines. First select longitudinally supported ink, then measure
+   transverse thickness. This does not dilate, complete white space, or grow from
+   a recovered fragment; it must attach to an original solid band. */
+function recoverSolidBands(mask,w,h,k,solid){
+ if(!solid.length||k>.04)return [];
+ const minT=Math.max(2,Math.ceil(.075/k)),maxT=Math.max(minT,Math.floor(.42/k)),minRun=Math.max(4,Math.ceil(.35/k)),out=[];
+ for(let axis=0;axis<2;axis++){
+  const L=axis?h:w,C=axis?w:h,idx=(a,t)=>axis?a*w+t:t*w+a;
+  const support=new Uint8Array(mask.length);
+  for(let t=0;t<C;t++){
+   let a0=-1;
+   for(let a=0;a<=L;a++){
+    if(a<L&&mask[idx(a,t)]){if(a0<0)a0=a}
+    else if(a0>=0){if(a-a0>=minRun)for(let x=a0;x<a;x++)support[idx(x,t)]=1;a0=-1}
+   }
+  }
+  // Cross-sections may have very different longitudinal extents. Match only
+  // near-identical cross sections and retain their common, evidenced interval.
+  let active=[];
+  const finish=g=>{
+   const t=g.end-g.start+1,l=g.last-g.first+1;
+   if(t<minT||t>maxT||l<Math.max(minRun,2*t))return;
+   const r=axis?[g.start,g.first,g.end+1,g.last+1]:[g.first,g.start,g.last+1,g.end+1];
+   const contact=solid.some(q=>{
+    const ox=Math.min(q[2],r[2])-Math.max(q[0],r[0]),oy=Math.min(q[3],r[3])-Math.max(q[1],r[1]);
+    return (ox>=0&&oy>=Math.max(2,Math.ceil(.04/k)))||(oy>=0&&ox>=Math.max(2,Math.ceil(.04/k)));
+   });
+   if(contact){out.push(r);if(out.length>10000)throw Error('complex');}
+  };
+  for(let a=0;a<L;a++){
+   const runs=[];let t0=-1;
+   for(let t=0;t<=C;t++){
+    if(t<C&&support[idx(a,t)]){if(t0<0)t0=t}
+    else if(t0>=0){if(t-t0>=minT&&t-t0<=maxT)runs.push([t0,t-1]);t0=-1}
+   }
+   const next=[];let i=0;
+   for(const [start,end] of runs){
+    while(i<active.length&&active[i].start<start-1)finish(active[i++]);
+    const old=active[i];
+    if(old&&Math.abs(old.start-start)<=1&&Math.abs(old.end-end)<=1){
+     old.start=Math.max(old.start,start);old.end=Math.min(old.end,end);old.last=a;next.push(old);i++;
+    }else next.push({start,end,first:a,last:a});
+   }
+   while(i<active.length)finish(active[i++]);
+   active=next;
+  }
+  for(const g of active)finish(g);
+ }
+ return out;
+}
 /* Double-line candidates: paired parallel edges, both caps observed, interior blank, and
    orthogonal contact with a separate supported band. Detached rectangles remain review. */
 function outlined(mask,w,h,k,solid){
@@ -133,7 +184,7 @@ function rebuild(rgba,w,h,{k,threshold=160,invert=false,minArea=1,normalizeLight
  if(!ink||ink>w*h*.85)throw Error('ink');
  // Highly unresolved scales cannot support physically meaningful 2+ px wall widths.
  const possible=k<=.075;
- const bands=possible?strips(mask,w,h,k,false).concat(strips(mask,w,h,k,true)):[];
+ const solid=possible?strips(mask,w,h,k,false).concat(strips(mask,w,h,k,true)):[],recovered=recoverSolidBands(mask,w,h,k,solid),bands=solid.concat(recovered);
  for(const [x0,y0,x1,y1] of bands)for(let y=y0;y<y1;y++)wall.fill(1,y*w+x0,y*w+x1);
  // A geometry-only Foreman check: support, calibrated band thickness and edge contacts.
  // Use row boundary indexes instead of an O(rectangles²) intersection pass.
@@ -159,7 +210,7 @@ function rebuild(rgba,w,h,{k,threshold=160,invert=false,minArea=1,normalizeLight
    if(a[1]<b[1])i++;else if(a[1]>b[1])j++;else{i++;j++}
   }
  }
- const audit={unsupportedPixels:unsupported,contacts,thickness:thickness.length?[Math.min(...thickness),Math.max(...thickness)]:null,semanticBlocksApproved:false,outlineBands:outlineBands.length,outlinedArea:outlinedArea*k*k};
+ const audit={unsupportedPixels:unsupported,contacts,thickness:thickness.length?[Math.min(...thickness),Math.max(...thickness)]:null,semanticBlocksApproved:false,outlineBands:outlineBands.length,outlinedArea:outlinedArea*k*k,recoveredBands:recovered.length};
  const O=root.BlacklinePlanOpenings,doors=recognizeDoors&&O?O.detect(mask,wall,w,h,k,walls):[];
  const doorInk=new Uint8Array(w*h);
  for(const d of doors)for(const i of d.pixels)doorInk[i]=1;
