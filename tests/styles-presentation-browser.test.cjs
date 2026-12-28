@@ -44,7 +44,7 @@ test('browser: Styles presentation controls render the same area and toggle dime
   await click('styles-curtains');assert.equal(await ev('document.querySelectorAll("#sheet [data-interior-curtain]").length>0'),true);
   assert.equal(await ev('!!document.querySelector("#sheet [data-window-light]")'),false);await click('styles-curtains');
   await click('styles-shadows');await click('styles-shadow-custom');await set('styles-shadow-strength',85);await set('styles-shadow-color','#75654c');
-  assert.equal(await ev('document.querySelector("#sheet [data-cast-shadows]").getAttribute("fill-opacity")'),'0.51');
+  assert.equal(await ev('document.querySelector("#sheet [data-cast-shadows] [data-solar-occlusion]").getAttribute("opacity")'),'0.563');
   assert.equal(await ev('document.querySelector("#sheet [data-cast-shadows] polygon").getAttribute("fill")'),'#75654c');
   // The same code drives the actual Axo renderer, not a static illustration.
   const hasGL=await ev('!!document.createElement("canvas").getContext("webgl2")');

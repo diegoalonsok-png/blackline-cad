@@ -62,11 +62,16 @@ test('browser: paired perspective plan and section show measured geometry, optio
   assert.deepEqual(strengths,[[.16,.16],[.32,.32]]);assert.ok(await ev('document.querySelectorAll("#sheet [data-sun-core]").length>0'));await click('styles-glass');await set('styles-sun-strength',65);assert.ok(await ev('document.querySelector("#sheet [data-sun-core]").getAttribute("fill-opacity")==="0.351"'));
   assert.ok(await ev('document.querySelector("#sheet [data-overhead-sunlight] polygon")!==null'));
   assert.ok(await ev('window.STYLES_APP.last.svg.includes("15,00 m²")'));
+  assert.ok(await ev('document.querySelectorAll("#sheet [data-solar-face-light]").length>5'));
+  assert.ok(await ev('document.querySelectorAll("#sheet [data-section] [data-solar-shadow-face]").length>10'));
+  await click('styles-shadows');assert.ok(await ev('!document.querySelector("#sheet [data-solar-occlusion]")&&document.querySelector("#sheet [data-solar-receiver]")'));await click('styles-shadows');
+  await click('enhance-view');assert.ok(await ev('document.querySelector("#sheet [data-solar-occlusion][data-solar-detail=basic]")&&document.querySelector("#sheet [data-sun-core]")'));await click('enhance-view');
+  await set('styles-sun-strength',0);assert.ok(await ev('!document.querySelector("#sheet [data-solar-receiver],#sheet [data-solar-occlusion]")'));await set('styles-sun-strength',65);
   // Exercise the real SVG download path without writing outside Chrome, and print the exact source.
   const downloaded=await ev('(async()=>{const saved=URL.createObjectURL,old=HTMLAnchorElement.prototype.click;let blob;URL.createObjectURL=b=>{blob=b;return saved.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};try{document.querySelector("#svg").click();return await blob.text()}finally{URL.createObjectURL=saved;HTMLAnchorElement.prototype.click=old}})()');
-  assert.ok(downloaded.includes('data-perspective-plan="true"'));assert.ok(downloaded.includes('data-dim-metres'));assert.ok(downloaded.includes('15,00 m²'));
+  assert.ok(downloaded.includes('data-perspective-plan="true"'));assert.ok(downloaded.includes('data-dim-metres'));assert.ok(downloaded.includes('15,00 m²'));assert.ok(downloaded.includes('data-solar-shadow-face'));
   const print=await ev('(()=>{window.print=()=>{};document.querySelector("#pdf").click();return document.querySelector("#print svg").outerHTML})()');
-  assert.ok(print.includes('data-perspective-plan="true"'));assert.ok(print.includes('data-section="true"'));assert.ok(print.includes('15,00 m²'));
+  assert.ok(print.includes('data-perspective-plan="true"'));assert.ok(print.includes('data-section="true"'));assert.ok(print.includes('15,00 m²'));assert.ok(print.includes('data-solar-shadow-face'));
   const pdf=await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});assert.ok(pdf.data.length>3000);
   await ev('Array.from(document.querySelectorAll("#views button")).find(x=>x.textContent==="Planta + corte perspectivado").click();true');
   assert.ok(await ev('document.querySelector("#sheet [data-floor]")&&!document.querySelector("#sheet [data-perspective-plan]")'));
