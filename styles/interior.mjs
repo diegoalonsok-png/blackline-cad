@@ -2,7 +2,8 @@
    conserva la escala de planta. Los puntos del fondo fugan al ojo. */
 import {piecesOf} from '../axo/plan.mjs';
 import {build,solids,faces} from '../axo/model.mjs';
-import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=3';
+import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=4';
+import {curtainParts,objectLamps,windowOpenings} from './presentation.mjs';
 
 const F=n=>+n.toFixed(3),xy=p=>p.map(F).join(','),D=Math.PI/180;
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -51,6 +52,12 @@ export function interiorModel(S){
  const best=rooms.length===1?0:rooms.slice(0,-1).reduce((k,r,i)=>r.score>rooms[k].score?i:k,0);
  return {S,extra,rooms,best};
 }
+function hull(P){
+ const D=[...new Map(P.map(p=>[p.map(F).join(','),p])).values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ if(D.length<3)return D;
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),chain=L=>{const out=[];for(const p of L){while(out.length>1&&cross(out.at(-2),out.at(-1),p)<=0)out.pop();out.push(p)}return out.slice(0,-1)};
+ return chain(D).concat(chain(D.slice().reverse()));
+}
 function clip(P,i,b,sign){
  const A=[];
  for(let j=0;j<P.length;j++){
@@ -60,9 +67,11 @@ function clip(P,i,b,sign){
  }
  return A;
 }
-export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut=0,height=2.7,look='stone',title,subtitle,studio}={}){
+export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut=0,height=2.7,look='stone',title,subtitle,studio,shadows=true,roomLights=false,objectLights=false,clearGlass=false,curtains=false,areas=true,dimensions=true,shadowColor=null,shadowStrength=40,sunlight=false,sunStrength=65,sunColor="#fff1ca",sunAltitude=35}={}){
  const {S,extra,rooms}=data,r=rooms[room]||rooms[data.best],turn=side??r.side;
  const L=(en,sp)=>es?sp:en,st=Object.hasOwn(LOOKS,look)?LOOKS[look]:LOOKS.stone,ink=st.line,dark=st.cut||ink;
+ const safeColor=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:f,clamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(+v)?+v:a));
+ const shadowInk=safeColor(shadowColor,st.shade||ink),str=clamp(shadowStrength,0,100)/100,solarInk=safeColor(sunColor,'#fff1ca'),sunPower=clamp(sunStrength,0,100)/100,solarSlope=1/Math.tan(clamp(sunAltitude,15,75)*D);
  const paper=look==='stone'?'#ffffff':st.paper,styleName=LOOK_NAMES[look]?.[es?1:0]||LOOK_NAMES.stone[es?1:0];
  const c=Math.cos(turn*Math.PI/2),s=Math.sin(turn*Math.PI/2);
  const rot=(x,y)=>[x*c+y*s,y*c-x*s];
@@ -74,26 +83,33 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  const local=([x,y,z])=>{const [u,v]=rot(x,y);return [u-a,v-m,z]};
  const plan=(x,y)=>{const [u,v]=local([x,y]);return [x0+u*scale,foot-v*scale]};
  const proj=([x,y,z])=>{const k=eye/(eye+y-near);return [x0+(w/2+(x-w/2)*k)*scale,bottom-(oh+(z-oh)*k)*scale]};
- const X=x0+w*scale,thin=F(.16*U),pale=mix(ink,paper,.46),wood=look==='stone'?'#c5a37d':st.inks[1];
+ const X=x0+w*scale,thin=F((look==='warmstudy'?.15:.16)*U),pale=mix(ink,paper,look==='warmstudy'?.24:.46),wood=look==='stone'?'#c5a37d':st.inks[1];
  const tile=st.tile||(look==='stone'?'#b9c9c4':mix(st.inks[2],paper,.64));
  const zone=extra.some(e=>/^(basin|tub|wc|bidet|shower)$/.test(e.o)&&e.x>=r.box[0]&&e.x<=r.box[1]&&e.y>=r.box[2]&&e.y<=r.box[3])?'bath':'kitchen';
  const floor=st.rooms?.[zone]?.[0]||st.floor?.[0]||st.ground;
+ const measuredRooms=S.rooms.filter(q=>q.spans?.length).map(q=>({...q,z:q.z||0,h}));
+ const model=build({type:'blank',ground:'none',extra:extra.map(e=>e.o==='wall'?{...e,p:{...e.p,h}}:e)});
+ const within=(x,y)=>{const p=local([x,y]);return p[0]>=-.2&&p[0]<=w+.2&&p[1]>=-.2&&p[1]<=d+.2};
+ const windows=windowOpenings(model,measuredRooms).filter(q=>within(q.x,q.y)),lamps=objectLights?objectLamps(model,measuredRooms).filter(q=>within(q.x,q.y)):[];
+ const lighting=lamps.map(q=>({...q,local:local([q.x,q.y,q.z])}));
  const cutPen='stroke="'+ink+'" stroke-width="'+F(.17*U)+'"';
  const fmt=v=>v.toFixed(2).replace('.',es?',':'.'),name=r.name?.[es?'es':'en']||L('Interior','Interior');
  const border=Math.min(.15*scale,5*U),xL=x0-border,xR=X+border;
  const out=['<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" font-family="Arial, sans-serif" fill="'+ink+'" stroke-linejoin="round" data-view="section">',
   '<defs><clipPath id="floorCrop">'+rect(xL,y0-border,xR-xL,foot-y0+2*border,paper)+'</clipPath><clipPath id="secCrop">'+rect(x0,top,w*scale,h*scale,paper)+'</clipPath>',
   '<linearGradient id="glass" x2="0.3" y2="1"><stop stop-color="#f9ffff"/><stop offset="1" stop-color="'+st.inks[6]+'"/></linearGradient>',
-  '<linearGradient id="shade" x2="0" y2="1"><stop stop-opacity=".17"/><stop offset=".18" stop-opacity="0"/><stop offset=".8" stop-opacity="0"/><stop offset="1" stop-opacity=".12"/></linearGradient>',
+  '<linearGradient id="shade" x2="0" y2="1"><stop stop-color="'+shadowInk+'" stop-opacity="'+F(str*.425)+'"/><stop offset=".18" stop-opacity="0"/><stop offset=".8" stop-opacity="0"/><stop offset="1" stop-color="'+shadowInk+'" stop-opacity="'+F(str*.3)+'"/></linearGradient>',
+  '<radialGradient id="fixtureGlow"><stop stop-color="#fff4cf" stop-opacity=".46"/><stop offset="1" stop-color="#fff4cf" stop-opacity="0"/></radialGradient>',
   '<pattern id="timber" width="'+F(1.8*U)+'" height="'+H+'" patternUnits="userSpaceOnUse">'+rect(0,0,1.8*U,H,wood,'stroke="none"')+line([0,0],[0,H],'stroke="'+mix(wood,ink,.38)+'" stroke-width="'+thin+'"')+'</pattern></defs>',rect(0,0,W,H,paper)];
  function dim(x,y,len,v,angle=0){
+  if(!dimensions)return;
   out.push('<g transform="translate('+xy([x,y])+') rotate('+angle+')" stroke="'+pale+'" stroke-width="'+thin+'">',line([0,0],[len,0]));
   for(const t of [0,len])out.push(line([t,-1.5*U],[t,2.7*U]),line([t-.85*U,.85*U],[t+.85*U,-.85*U]));
   out.push(txt(len/2,-1.5*U,fmt(v),3*U,'text-anchor="middle" stroke="none"'),'</g>');
  }
  const tag=(y,t)=>out.push(txt(12*U,y,t,3*U,'letter-spacing="'+F(.45*U)+'" font-weight="bold"'));
  tag(12*U,L('01   FLOOR PLAN','01   PLANTA'));
- out.push(txt(W-12*U,12*U,(r.area?fmt(r.area)+' m²    /    ':'')+L('Dimensions in m','Cotas en m'),3*U,'text-anchor="end"'));
+ out.push(txt(W-12*U,12*U,(areas&&r.area?fmt(r.area)+' m²'+(dimensions?'    /    ':''):'')+(dimensions?L('Dimensions in m','Cotas en m'):''),3*U,'text-anchor="end"'));
  dim(x0,y0-border-14*U,w*scale,w);dim(xL-7*U,foot,d*scale,d,-90);
  // Cadena de cotas de las piezas que se apoyan en el muro del fondo.
  const marks=[0];
@@ -128,6 +144,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  };
  lines(S.lines.map(q=>q.s),pale,.16);
  for(const i of S.items)lines(i.lines,ink,.2);
+ if(areas){out.push('<g data-room-areas="true">');for(const q of measuredRooms){const b=q.spans.reduce((a,v)=>v.wx*v.wy>a.wx*a.wy?v:a),p=plan((b.x0+b.x1)/2,(b.y0+b.y1)/2);if(p[0]<x0||p[0]>X||p[1]<y0||p[1]>foot||!(q.area>0))continue;const size=Math.min(4*U,Math.max(2.5*U,Math.min(b.x1-b.x0,b.y1-b.y0)*scale*.1)),style='text-anchor="middle" stroke="'+paper+'" stroke-width="'+F(.7*U)+'" paint-order="stroke"';out.push(txt(p[0],p[1],(q.name?.[es?'es':'en']||L('Room','Ambiente')).slice(0,26),size,style),txt(p[0],p[1]+size*1.2,fmt(q.area)+' m²',size*.9,style))}out.push('</g>');}
  out.push('</g>');
  const cutY=foot-near*scale;
  out.push(line([xL-3*U,cutY],[xR+3*U,cutY],'stroke="'+ink+'" stroke-dasharray="5 1 1 1" stroke-width="'+thin+'"'));
@@ -139,13 +156,16 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  const surface=(pts,fill)=>poly(pts.map(proj),fill);
  const plane=z=>[[0,near,z],[w,near,z],[w,d,z],[0,d,z]];
  out.push(surface(plane(0),floor),surface(plane(h),mix(st.paper,paper,.55)));
- for(let t=.6;t<w;t+=.6)out.push(projLine([t,near,0],[t,d,0]));
- for(let t=d-.6;t>near;t-=.6)out.push(projLine([0,t,0],[w,t,0]));
+ if(look==='warmstudy'){for(let x=.24;x<w;x+=.24)out.push(projLine([x,near,0],[x,d,0]));for(let row=0,x=0;x<w;row++,x+=.24)for(let y=near+.48+(row%3)*.36;y<d;y+=1.2)out.push(projLine([x,y,0],[Math.min(w,x+.24),y,0]));}else{for(let t=.6;t<w;t+=.6)out.push(projLine([t,near,0],[t,d,0]));for(let t=d-.6;t>near;t-=.6)out.push(projLine([0,t,0],[w,t,0]));}
  const body=[],walls=[],caps=[];
- const model=build({type:'blank',ground:'none',extra:extra.map(e=>e.o==='wall'?{...e,p:{...e.p,h}}:e)});
- const back=new Set(),edge=new Set();
- for(const p of solids(model.parts)){
-  const e=extra[p.own-1];if(!e)continue;
+ const back=new Set(),edge=new Set(),parts=solids(model.parts),silhouettes=new Map();
+ // Directional presentation shadows from real furniture footprints; clip to the room floor.
+ // They are illustrative and do not claim a physical lighting calculation.
+ if(shadows){for(const p of parts){const e=extra[p.own-1];if(!e||p.k==='wall'||p.k==='window'||p.k==='door'||p.k==='slab'||!p.own||!within(e.x,e.y))continue;const P=silhouettes.get(p.own)||[];faces(p,V=>{for(const v of V){const [x,y,z]=local(v);if(z>=0&&z<=h)P.push([x+Math.min(z,1.8)*.22*solarSlope,y-Math.min(z,1.8)*.34*solarSlope,0])}});if(P.length)silhouettes.set(p.own,P)}
+ out.push('<g data-cast-shadows="true" fill-opacity="'+F(str*.60)+'" stroke="none">');for(const P of silhouettes.values()){let C=hull(P);for(const [i,v,sign] of [[0,0,1],[0,w,-1],[1,near,1],[1,n-m,-1]]){C=clip(C,i,v,sign);if(C.length<3)break}if(C.length>=3)out.push(surface(C,shadowInk))}out.push('</g>');}
+ if(sunlight&&!curtains){out.push('<g data-window-light="true" fill-opacity="'+F(sunPower*(clearGlass?.55:.32))+'" stroke="none">');for(const q of windows){const E=local([q.x,q.y,q.z]),u=rot(...q.u),v=rot(...q.n),a=E[0],b=E[1],z0=E[2];if(z0<0||z0>h)continue;const travel=Math.min(3.8,Math.max(.25,z0)*solarSlope),length=Math.min(2.4,q.h*solarSlope),P=[[-1,0],[1,0],[1,1],[-1,1]].map(([s,t])=>[a+u[0]*q.w*s/2+v[0]*(travel+t*length),b+u[1]*q.w*s/2+v[1]*(travel+t*length),0]);let C=P;for(const [i,bound,sign] of [[0,0,1],[0,w,-1],[1,near,1],[1,n-m,-1]]){C=clip(C,i,bound,sign);if(C.length<3)break}if(C.length>=3)out.push(surface(C,solarInk))}out.push('</g>');}
+ for(const p of [...parts,...(curtains?curtainParts(model,measuredRooms):[])]){
+  const e=p.stylesCurtain?{o:'curtain',x:p.x,y:p.y}:extra[p.own-1];if(!e)continue;
   const wall=p.k==='wall',item=e.o,glass=p.c===6;
   if(!wall){
    const [x,y]=local([e.x,e.y]);
@@ -171,18 +191,19 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
    if(rear)back.add(e);
    if(wall&&P.some(q=>Math.abs(q[1]-near)<.1)&&Math.abs(N[0])>.95)edge.add(N[0]>0?0:1);
    const cabinet=['kitchen','basin','wardrobe','dresser','island'].includes(item);
-   const color=wall?(rear?tile:mix(st.paper,ink,N[0]<0?.18:.06)):st.inks[p.c]||st.inks[0];
+   let color=wall?(rear?tile:mix(st.paper,ink,N[0]<0?.18:.06)):st.inks[p.c]||st.inks[0];
+   if(roomLights)color=mix(color,'#fff5df',.13);
+   for(const q of lighting){const m=P.reduce((a,v)=>a.map((x,i)=>x+v[i]/P.length),[0,0,0]),d2=m.reduce((t,v,i)=>t+(v-q.local[i])**2,0);if(d2<5)color=mix(color,'#fff0c7',.23/(1+d2))}
    const faceInk=glass?'url(#glass)':cabinet&&p.c===1&&N[1]<-.9?'url(#timber)':mix(color,ink,Math.max(0,.065-N[2]*.09-N[0]*.065));
    let path=poly(P.map(proj),faceInk,curve?'stroke="none"':'');
    if(rear){
     const [x0,x1,z0,z1]=limits(P.map(([x,,z])=>[x,z]));
-    const tint=st.tile?mix(tile,paper,.42):mix(tile,ink,.27);
-    for(let x=Math.ceil(x0/.12)*.12;x<x1;x+=.12)path+=projLine([x,depth,z0],[x,depth,z1],tint);
-    for(let z=Math.ceil(z0/.6)*.6;z<z1;z+=.6)path+=projLine([x0,depth,z],[x1,depth,z],tint);
-    path+=surface(P,'url(#shade)');
+    const tint=look==='warmstudy'?mix(tile,ink,.30):st.tile?mix(tile,paper,.42):mix(tile,ink,.27);
+    if(look==='warmstudy'){for(let row=0,z=z0;z<z1;row++,z+=.14){if(row)path+=projLine([x0,depth,z],[x1,depth,z],tint);for(let x=x0+(row%2?.14:.28);x<x1;x+=.28)path+=projLine([x,depth,z],[x,depth,Math.min(z+.14,z1)],tint)}}else{for(let x=Math.ceil(x0/.12)*.12;x<x1;x+=.12)path+=projLine([x,depth,z0],[x,depth,z1],tint);for(let z=Math.ceil(z0/.6)*.6;z<z1;z+=.6)path+=projLine([x0,depth,z],[x1,depth,z],tint)}
+    if(shadows)path+=surface(P,'url(#shade)');
    }
    const group=wall?walls:body;
-   group.push({depth,path:glass?'<g opacity="'+(item==='shower'?.26:item==='basin'?1:.76)+'">'+path+'</g>':path});
+   group.push({depth,path:glass?'<g data-glazing="'+(p.k==='window'?'window':'other')+'" opacity="'+(p.k==='window'&&clearGlass?.14:item==='shower'?.26:item==='basin'?1:.76)+'">'+path+'</g>':p.stylesCurtain?'<g data-interior-curtain="true">'+path+'</g>':path});
   });
   if(cross.length===2){
    const [l,r]=cross.sort((x,y)=>x-y),z=Math.max(0,p.z),end=Math.min(h,p.z+p.h);
@@ -190,7 +211,9 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   }
  }
  const draw=list=>list.sort((a,b)=>b.depth-a.depth).map(q=>q.path).join('');
- out.push(draw(walls),rect(x0,top,w*scale,h*scale,'url(#shade)','stroke="none" opacity=".48"'),draw(body),...caps,'</g>');
+ out.push(draw(walls),shadows?rect(x0,top,w*scale,h*scale,'url(#shade)','stroke="none" opacity=".48"'):'',draw(body),...caps);
+ if(roomLights)out.push('<g data-room-light="true" stroke="none">'+rect(x0,top,w*scale,h*scale,'#fff6df','opacity=".075"')+'</g>');
+ if(objectLights){out.push('<g data-object-lights="true" stroke="none">');for(const q of lighting){const [x,y,z]=q.local;if(x<0||x>w||y<near||y>d||z>h||z<0)continue;const p=proj(q.local),radius=Math.max(4*U,Math.min(34*U,scale*.65));out.push('<circle cx="'+F(p[0])+'" cy="'+F(p[1])+'" r="'+F(radius)+'" fill="url(#fixtureGlow)"/>')}out.push('</g>')}out.push('</g>');
  for(const i of edge)out.push(rect(i?X:xL,top,border,h*scale,dark,cutPen));
  out.push(rect(xL,top-border,xR-xL,border,dark,cutPen),rect(xL,bottom,xR-xL,border,dark,cutPen));
  const footer=H-19*U;
@@ -199,5 +222,5 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   txt(12*U,footer+8*U,(subtitle||styleName+L(' · Assumed height',' · Altura supuesta')).slice(0,64),3.2*U),
   txt(W-12*U,footer+2*U,(studio||'Blackline Styles').slice(0,32),3.8*U,'text-anchor="end"'),
   txt(W-12*U,footer+8*U,L('Section height ','Altura del corte ')+fmt(h)+' m',3.1*U,'text-anchor="end"'),'</svg>');
- return {svg:out.join(''),W,H,fits:true,scale,faces:body.length+caps.length,back:back.size};
+ return {svg:out.join(''),W,H,fits:true,scale,faces:body.length+caps.length,back:back.size,fixtures:lamps.length,windows:windows.length};
 }
