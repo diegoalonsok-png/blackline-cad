@@ -54,23 +54,38 @@ export const FURN={
  island(k,{w=2,c=B}={}){k.box(0,0,0,w-.3,.7,.86,c);k.box(0,-.08,.86,w,.95,.05,WHITE);const n=Math.max(1,Math.floor(w/.62));for(let i=0;i<n;i++){const x=(i-(n-1)/2)*.6;k.cyl(x,-.72,0,.17,.02,BLACK);k.cyl(x,-.72,.02,.02,.6,BLACK);k.cyl(x,-.72,.62,.17,.06,A)}},
  washer(k,{c=WHITE}={}){k.box(0,0,.02,.6,.58,.83,c);k.box(0,0,.85,.62,.6,.03,c);k.box(0,-.295,.7,.56,.012,.1,c);k.box(.17,-.305,.73,.12,.01,.04,BLACK);for(let i=0;i<6;i++){const a=i*Math.PI/6;k.box(0,-.3-i*.0006,.39-.2*Math.cos(a)-.02,Math.max(.06,.4*Math.sin(a)+.06),.014,.04,BLACK);k.box(0,-.3-i*.0006,.39+.2*Math.cos(a)-.02,Math.max(.06,.4*Math.sin(a)+.06),.014,.04,BLACK)}k.box(0,-.302,.24,.32,.012,.3,BLACK)},
  fridge(k,{c=WHITE}={}){k.box(0,0,.02,.7,.68,1.85,c);k.box(0,-.345,1.18,.66,.01,.66,c);k.box(-.27,-.37,.9,.02,.03,.24,BLACK);k.box(-.27,-.37,1.22,.02,.03,.24,BLACK)},
- basin(k,{w=.9,c=A}={}){k.box(0,0,.3,w,.46,.5,c);k.box(0,0,.8,w+.04,.5,.05,WHITE);k.cyl(0,-.02,.85,.19,.06,WHITE,{r2:.22});k.cyl(0,.17,.85,.014,.2,BLACK);k.box(0,.22,1.15,w,.03,.85,GLASS)},
- bidet(k,{w,d}={}){
-  if(w&&d){
-   const r=Math.min(w/2,d*.38);
-   k.box(0,d*.235,0,w,d*.53,.38,WHITE);k.cyl(0,r-d/2,0,r*.8,.36,WHITE,{r2:r});
-   k.cyl(0,r-d/2,.36,r*.7,.02,A);k.box(0,d*.36,.38,.05,.05,.09,A);return;
-  }
-  k.box(0,.13,0,.35,.28,.38,WHITE);k.cyl(0,-.07,0,.14,.36,WHITE,{r2:.175});k.cyl(0,-.07,.36,.12,.02,A);k.box(0,.2,.38,.05,.05,.09,A)},
+ basin(k,{w=.9,c=A}={}){k.box(0,0,.3,w,.46,.5,c);k.box(0,0,.8,w+.04,.5,.05,WHITE);
+  // The recessed bowl is separate from the ceramic rim; a drain and a raised bent spout make the washbasin readable.
+  k.cyl(0,-.025,.85,.205,.016,WHITE);k.cyl(0,-.025,.867,.158,.009,PALE);k.cyl(0,-.025,.876,.015,.008,BLACK);
+  k.cyl(0,.18,.85,.018,.13,BLACK);k.bar([0,.18,.98],[0,.04,.98],.024,BLACK);k.cyl(0,.04,.951,.013,.029,BLACK);
+  k.box(0,.22,1.15,w,.03,.85,GLASS)},
+ bidet(k,{w=.35,d=.58}={}){
+  const r=Math.min(w/2,d*.38);
+  k.box(0,d*.235,0,w,d*.53,.38,WHITE);k.cyl(0,r-d/2,0,r*.8,.36,WHITE,{r2:r});
+  k.cyl(0,r-d/2,.36,r*.84,.023,WHITE);k.cyl(0,r-d/2,.384,r*.64,.01,PALE);
+  k.cyl(0,r-d/2,.395,.013,.006,BLACK);k.cyl(0,d*.34,.38,.015,.10,BLACK);
+  k.bar([0,d*.34,.48],[0,d*.14,.48],.018,BLACK);k.cyl(0,d*.14,.454,.012,.026,BLACK);
+  for(const u of [-1,1])k.cyl(u*w*.24,d*.34,.38,.017,.032,BLACK)},
  wc(k,{w,d}={}){
   if(w&&d){
    const r=Math.min(w/2,d*.34);
    k.box(0,d*.38,.35,w,d*.24,.42,WHITE);k.box(0,d*.14,.09,w*.7,d*.48,.28,WHITE);
-   k.cyl(0,r-d/2,0,r*.7,.36,WHITE,{r2:r*.96});k.cyl(0,r-d/2,.36,r,.05,A);return;
+   k.cyl(0,r-d/2,0,r*.7,.36,WHITE,{r2:r*.96});k.cyl(0,r-d/2,.36,r,.05,WHITE);k.cyl(0,r-d/2,.411,r*.69,.008,PALE);return;
   }
-  k.box(0,.24,.35,.38,.16,.42,WHITE);k.cyl(0,-.06,0,.13,.36,WHITE,{r2:.2});k.cyl(0,-.06,.36,.21,.05,A)},
- tub(k,{c=B}={}){k.box(0,0,0,1.7,.78,.1,c);k.box(0,.355,.1,1.7,.07,.46,c);k.box(0,-.355,.1,1.7,.07,.46,c);for(const u of [-1,1])k.box(u*.815,0,.1,.07,.64,.46,c);k.box(0,0,.1,1.56,.64,.3,GLASS)},
- shower(k){k.box(0,0,0,.95,.95,.08,WHITE);k.box(0,-.46,.08,.95,.02,1.9,GLASS,{see:1});k.cyl(.3,.42,.9,.015,1.15,BLACK);k.cyl(.3,.25,2.02,.12,.03,BLACK)},
+  k.box(0,.24,.35,.38,.16,.42,WHITE);k.cyl(0,-.06,0,.13,.36,WHITE,{r2:.2});k.cyl(0,-.06,.36,.21,.05,WHITE);k.cyl(0,-.06,.411,.145,.008,PALE)},
+ tub(k,{w=1.7,d=.78}={}){
+  const rim=Math.min(.075,d*.13),h=.52;
+  // White ceramic shell, recessed bowl (not a seat/cushion) with drain and deck-mounted faucet.
+  k.box(0,0,0,w,d,.10,WHITE);k.box(0,(d-rim)/2,.10,w,rim,h-.10,WHITE);k.box(0,-(d-rim)/2,.10,w,rim,h-.10,WHITE);
+  for(const u of [-1,1])k.box(u*(w-rim)/2,0,.10,rim,d-2*rim,h-.10,WHITE);
+  k.box(0,0,.10,w-2*rim,d-2*rim,.075,PALE);k.cyl(0,0,.176,.027,.01,BLACK);
+  const x=w/2-rim*.5,reach=Math.min(.19,w*.15);k.cyl(x,0,h,.018,.14,BLACK);k.bar([x,0,h+.14],[x-reach,0,h+.14],.024,BLACK);k.cyl(x-reach,0,h+.112,.014,.028,BLACK);
+  for(const u of [-1,1])k.cyl(x,u*Math.min(d*.25,.13),h,.02,.027,BLACK)},
+ shower(k,{w=.95,d=.95}={}){
+  k.box(0,0,0,w,d,.08,WHITE);k.box(0,-d/2+.012,.08,w,.024,1.9,GLASS,{see:1});
+  k.cyl(0,0,.081,.042,.008,BLACK);const x=w*.32,y=d/2-.055;k.cyl(x,y,.9,.015,1.15,BLACK);
+  k.bar([x,y,2.04],[x,y-.22,2.04],.025,BLACK);k.cyl(x,y-.22,2.02,.10,.028,BLACK);k.box(x,y,.98,.07,.03,.07,BLACK)},
+
  desk(k,{w=1.6,c=A}={}){k.box(0,0,.7,w,.75,.04,WHITE);for(const u of [-1,1])for(const v of [-1,1])k.bar([u*(w/2-.12),v*.26,.7],[u*(w/2-.03),v*.34,0],.04,BLACK);k.box(w/2-.28,.04,.12,.4,.55,.56,c);k.box(-.1,.18,.74,.26,.18,.015,BLACK);k.box(-.1,.2,.86,.72,.03,.42,BLACK);k.box(-.1,.182,.89,.67,.006,.36,GLASS)},
  wardrobe(k,{w=2,c=WHITE}={}){const n=Math.max(2,Math.round(w/.5));k.box(0,.02,0,w,.56,2.3,WHITE);for(let i=0;i<n;i++){k.box(((i+.5)/n-.5)*w,-.27,.05,w/n-.02,.02,2.2,i%2?c:A);k.box(((i+(i%2?.12:.88))/n-.5)*w,-.29,1,.02,.02,.24,BLACK)}},
  tv(k,{w=1.8}={}){k.box(0,0,.12,w+.4,.42,.36,A);k.box(0,.06,.62,w,.05,w*.56,BLACK);k.box(0,.03,.65,w-.06,.012,w*.56-.06,GLASS)},

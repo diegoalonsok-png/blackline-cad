@@ -1,5 +1,5 @@
 /* Blackline · lleva lo que corrigió el capataz al archivo DXF original (25 dic 2026). Sólo cambia las entidades que hay que cambiar: el resto del archivo queda igual, línea por línea. */
-import {steps,by,tidy,layerFor,LAYERS} from './obra.mjs?v=3';
+import {steps,by,tidy,layerFor,LAYERS,level2D} from './obra.mjs?v=5';
 const R=Math.PI/180,D=180/Math.PI,num=v=>String(Math.round(v*1e8)/1e8);
 /* Pares código/valor en registros: cada registro empieza con un 0. */
 function records(text){const l=text.split(/\r\n|\r|\n/),out=[];let r=null;for(let i=0;i+1<l.length;i+=2){const c=+l[i],v=l[i+1];if(c===0){r={t:v.trim(),g:[]};out.push(r)}r?r.g.push([c,v]):out.push(r={t:'',g:[[c,v]]})}return out}
@@ -39,13 +39,31 @@ const corner0=(e,P)=>e.r.t==='INSERT'?corner(P):P;
 export const dims=(X,at)=>X.E.filter(e=>e.r.t==='DIMENSION').map(e=>{const a=pts(e.r,13)[0],b=pts(e.r,14)[0],T=([x,y])=>[(x-at.c[0])*at.k,(y-at.c[1])*at.k];return a&&b?[T(a),T(b),(one(e.r,70,0)&7)===0?Math.abs(Math.sin(one(e.r,50,0)*R))>.7?1:0:undefined]:null}).filter(Boolean);
 const write=(all,eol)=>all.flatMap(r=>r.g.flatMap(([c,v])=>[String(c).padStart(3),v])).join(eol)+eol;
 /** El archivo corregido. L: el nivel como vino; C: changes(). Devuelve {dxf, done, failed, layers}: failed son los cambios que el dibujo no deja hacer. */
-export function edit(text,L,C,{layers=false}={}){const X=open(text,L.at),{k,c}=L.at,done=[],failed=[];
+export function edit(text,L,C,{layers=false,preserveBath=true}={}){const X=open(text,L.at),{k,c}=L.at,done=[],failed=[];
  for(const S of steps(L,C)){const hit=S.pick(X.view);if(!hit.length){failed.push(S.what);continue}
   // La matriz está en metros del nivel; en el archivo cambia sólo el desplazamiento.
   const [a,b,d,e,x,y]=S.M,M=[a,b,d,e,x/k+c[0]-a*c[0]-d*c[1],y/k+c[1]-b*c[0]-e*c[1]];let n=0;for(const v of hit)if(bend(X.E[v.id],S,M)){n++;v.pts=v.pts.map(p=>by(S.M,p))}(n?done:failed).push(S.what)}
- let moved=0;const made=[];if(layers&&X.layers.length){const names=X.layers.map(r=>str(r,2)),plan=tidy(L,X.view);let h=0;for(const r of X.all)for(const q of r.g)if(q[0]===5||q[0]===105){const v=parseInt(q[1],16);if(v>h)h=v}
+ let moved=0;const made=[];if(layers&&X.layers.length){const names=X.layers.map(r=>str(r,2)),plan=tidy(C.L||L,X.view);let h=0;for(const r of X.all)for(const q of r.g)if(q[0]===5||q[0]===105){const v=parseInt(q[1],16);if(v>h)h=v}
   const lw=r=>r.g.some(q=>q[0]===370),modern=X.layers.some(lw),use=new Map();
   for(const {id,role} of plan){let n=use.get(role);if(!n){n=layerFor(names,role);if(!names.includes(n)){const src=X.layers.find(r=>str(r,2)==='0')||X.layers[0],[,color,mm]=LAYERS[role],copy={t:'LAYER',g:src.g.map(q=>[...q])},put=(c,v)=>{const q=copy.g.find(q=>q[0]===c);if(q)q[1]=v};put(2,n);put(70,'0');put(62,'7');put(5,(++h).toString(16).toUpperCase());if(modern){copy.g=copy.g.filter(q=>q[0]!==370&&q[0]!==420);const i=copy.g.findIndex(q=>q[0]===62);copy.g.splice(i+1,0,[420,String(parseInt(color.slice(1),16))]);const j=copy.g.findIndex(q=>q[0]===6);copy.g.splice((j<0?i+1:j)+1,0,[370,String(Math.round(mm*100))])}X.all.splice(X.all.indexOf(X.layers.at(-1))+1,0,copy);X.layers.push(copy);names.push(n);made.push(n)}use.set(role,n)}
    const e=X.E[id];for(const r of [e.r,...e.k]){const q=r.g.find(q=>q[0]===8);if(q)q[1]=n}moved++}
   if(made.length)for(const r of X.all){if(r.t==='TABLE'&&str(r,2)==='LAYER'){const q=r.g.find(q=>q[0]===70);if(q)q[1]=String(X.layers.length)}if(r.t==='SECTION'||r.t==='')for(let i=0;i<r.g.length;i++)if(r.g[i][0]===9&&r.g[i][1].trim()==='$HANDSEED'&&r.g[i+1])r.g[i+1][1]=(h+1).toString(16).toUpperCase()}}
- return {dxf:write(X.all,/\r\n/.test(text)?'\r\n':'\n'),done,failed,layers:{moved,made}}}
+ const result={dxf:write(X.all,/\r\n/.test(text)?'\r\n':'\n'),done,failed,layers:{moved,made}};
+ // In a real DXF, a moved bowl may merge with other linework when reread.
+ // Retest the resulting DXF, not just the proposal: never publish a layout
+ // that loses a toilet, bidet, bathtub, basin or shower. If there is no
+ // safe geometric edit, leave those source pieces intact and report it.
+ const wet=/^(?:wc|bidet|basin|tub|shower)$/;
+ if(preserveBath&&L.flat&&globalThis.CAD2DDxfParser&&L.items.some(q=>wet.test(q.k))&&(layers||C.moves.some(q=>wet.test(q.k)))){
+  const types=['wc','bidet','basin','tub','shower'],counts=q=>types.map(k=>q?.items?.filter(x=>x.k===k).length||0),before=counts(L);
+  const valid=r=>{try{const n=counts(level2D(globalThis.CAD2DDxfParser.parse(r.dxf,{explodeInserts:true,tagBlocks:true})));return before.every((v,i)=>n[i]>=v)}catch{return false}};
+  if(!valid(result)){
+   const blocked=C.moves.filter(q=>wet.test(q.k)),ids=new Set(blocked.map(q=>q.id)),fallback={...C,moves:C.moves.filter(q=>!ids.has(q.id)),...(C.L?{L:{...C.L,items:C.L.items.map(q=>ids.has(q.id)?L.items.find(t=>t.id===q.id)||q:q)}}:{})};
+   const safe=edit(text,L,fallback,{layers,preserveBath:false});
+   if(valid(safe)){safe.failed.push(...blocked);return safe}
+   const unchangedLayers=edit(text,L,fallback,{layers:false,preserveBath:false});
+   if(valid(unchangedLayers)){unchangedLayers.failed.push(...blocked);return unchangedLayers}
+   return {dxf:text,done:[],failed:[...C.moves,...C.doors],layers:{moved:0,made:[]}};
+  }
+ }
+ return result}

@@ -42,10 +42,16 @@ const makeRows=(scene,parsed)=>{
 export function objectPresentation(){
  let current=null,rows=[],layers=[],hidden=new Set(),offLayers=new Set(),replacements=new Map();
  const visible=r=>!hidden.has(r.id)&&![...r.layers].some(l=>offLayers.has(l));
- function sync(scene,parsed,{reset=false}={}){
+ function sync(scene,parsed,{reset=false,moves=[]}={}){
   if(!scene){current=null;rows=[];layers=[];hidden.clear();offLayers.clear();replacements.clear();return}
   if(current===scene)return;const same=!!current&&!reset;current=scene;const before=rows;rows=makeRows(scene,parsed);
-  if(same){const idOf=r=>r.things.map(x=>[kind(x),x.x.toFixed(3),x.y.toFixed(3)].join(':')).join('|')+';'+r.items.map(i=>i.src).join(',');const old=new Map(before.map(r=>[idOf(r),r.id])),H=new Set(),R=new Map();for(const r of rows){const id=old.get(idOf(r));if(hidden.has(id))H.add(r.id);if(replacements.has(id))R.set(r.id,replacements.get(id))}hidden=H;replacements=R}else{hidden.clear();offLayers.clear();replacements.clear()}
+  if(same){const idOf=r=>r.things.map(x=>[kind(x),x.x.toFixed(3),x.y.toFixed(3)].join(':')).join('|')+';'+r.items.map(i=>i.src).join(','),old=new Map(before.map(r=>[idOf(r),r.id])),H=new Set(),R=new Map(),used=new Set();
+   // The Foreman edits the source DXF, not presentation overrides. Preserve
+   // overrides only for a uniquely identified item, including a verified
+   // source move or layer adjustment; never carry these into a different plan.
+   const moved=t=>moves.find(m=>m.k===kind(t)&&Math.hypot(t.x-m.from[0],t.y-m.from[1])<.08)?.to||[t.x,t.y];
+   const samePieces=(a,b)=>a.things.length>0&&a.things.length===b.things.length&&a.things.every(t=>{const p=moved(t),matches=b.things.filter(q=>kind(q)===kind(t)&&Math.hypot(q.x-p[0],q.y-p[1])<.06);return matches.length===1});
+   for(const r of rows){let id=old.get(idOf(r));if(id!==undefined&&used.has(id))id=undefined;if(id===undefined){const candidates=before.filter(q=>!used.has(q.id)&&samePieces(q,r));if(candidates.length===1)id=candidates[0].id}if(id===undefined)continue;used.add(id);if(hidden.has(id))H.add(r.id);if(replacements.has(id))R.set(r.id,replacements.get(id))}hidden=H;replacements=R}else{hidden.clear();offLayers.clear();replacements.clear()}
   layers=[...new Set([...(scene.layers||[]),...rows.flatMap(r=>[...r.layers])])].map(name=>({name,count:rows.filter(r=>r.layers.has(name)).length,protected:STRUCT.test(name)})).sort((a,b)=>b.count-a.count);
   for(const l of [...offLayers])if(!layers.some(r=>r.name===l&&r.count))offLayers.delete(l);
  }
