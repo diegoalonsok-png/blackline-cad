@@ -111,10 +111,12 @@ test('browser: Styles presentation controls render the same area and toggle dime
   assert.equal(await ev(doc+'.querySelectorAll("#sheets [data-vp-art^=data]").length'),0);
   assert.ok(await ev(doc+'.querySelector("#sheets [data-vp=plan0]")!==null'));
   await ev('document.querySelector("#styles-sheet-dialog button").click();true');await until('!document.querySelector("#styles-sheet-dialog")');
-  await click('house-data-sheet');await until(doc+'.querySelector("#sheets[open] [data-view=data]")?.checked');
-  await until(doc+'.querySelectorAll("#sheets [data-vp-art^=data]").length>=4');
-  assert.ok(await ev(doc+'.querySelector("#sheets").sheet().svg.includes("FICHA DE DATOS DE LA CASA")'));
-    await ev('document.querySelector("#styles-sheet-dialog button").click();true');await until('!document.querySelector("#styles-sheet-dialog")');
+  // The dedicated Styles control now adds the data to the current drawing, not the AXO multi-sheet editor.
+  const original=await ev('({W:STYLES_APP.last.W,H:STYLES_APP.last.H,scale:STYLES_APP.last.scale})');
+  await click('house-data-sheet');await until('document.querySelector("#sheet [data-styles-house-data]")');
+  const current=await ev('({W:STYLES_APP.last.W,H:STYLES_APP.last.H,scale:STYLES_APP.last.scale,n:document.querySelectorAll("#sheet [data-house-table]").length,svg:STYLES_APP.last.svg,dialog:!!document.querySelector("#styles-sheet-dialog")})');
+  assert.equal(current.dialog,false);assert.ok(current.n>=4);assert.ok(current.W*current.H>original.W*original.H);assert.equal(current.scale,original.scale);assert.ok(current.svg.includes("FICHA DE DATOS DE LA CASA"));
+  await click('house-data-sheet');await until('!document.querySelector("#sheet [data-styles-house-data]")');assert.deepEqual(await ev('({W:STYLES_APP.last.W,H:STYLES_APP.last.H,scale:STYLES_APP.last.scale})'),original);
   // Simulate an architect importing a real DWG after working in a perspective.
   // The fixture is a stock DXF with a separate architectural detail, converted locally.
   await ev('Array.from(document.querySelectorAll("#views button")).find(x=>x.textContent==="Planta en perspectiva desde arriba").click();true');

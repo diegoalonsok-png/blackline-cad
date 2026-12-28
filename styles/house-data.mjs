@@ -1,0 +1,74 @@
+/* Blackline Styles: an optional data schedule on the current physical sheet.
+ * Original DXF measurements and model-derived assumptions remain distinct.
+ * No navigation, no iframe, no change to the drawing or its printed scale. */
+import {piecesOf} from '../axo/plan.mjs';
+import {build} from '../axo/model.mjs';
+import {readHouse,houseDataTables} from '../axo/ficha.mjs?v=2';
+const F=n=>+n.toFixed(3),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const positive=v=>Number.isFinite(v)&&v>0,sum=a=>a.reduce((n,x)=>n+x,0),cache=new WeakMap(),metres=(v,num)=>Number.isFinite(v)?num(v)+' m':'—';
+function modelData(scene,height){
+ if(!scene?.raised)return null;
+ let C=cache.get(scene);if(!C){C=new Map();cache.set(scene,C)}if(C.has(height))return C.get(height);
+ let d=null;try{const extra=piecesOf(scene.raised,height);if(extra.length){const spec={type:'blank',ground:'none',extra};d=readHouse(build(spec),spec)}}catch(e){console.warn('Styles data model',e)}
+ C.set(height,d);return d;
+}
+function spanBox(r){return (r?.spans||[]).map(b=>({...b,wx:b.wx??b.x1-b.x0,wy:b.wy??b.y1-b.y0})).filter(b=>positive(b.wx)&&positive(b.wy)).sort((a,b)=>b.wx*b.wy-a.wx*a.wy)[0]||null}
+function matchModelRoom(r,D){const a=r.spans||[];if(!a.length||!D)return null;const size=l=>sum(l.map(b=>(b.x1-b.x0)*(b.y1-b.y0))),sa=size(a),out=[];
+ for(const l of D.levels||[])for(const q of l.rooms||[]){const b=q.spans||[],sb=size(b),inter=sum(a.map(u=>sum(b.map(v=>Math.max(0,Math.min(u.x1,v.x1)-Math.max(u.x0,v.x0))*Math.max(0,Math.min(u.y1,v.y1)-Math.max(u.y0,v.y0))))));out.push({l,q,over:inter/Math.max(sa,sb,1e-9)})}
+ out.sort((a,b)=>b.over-a.over);return out[0]?.over>=.65&&(!out[1]||out[0].over-out[1].over>.12)?out[0]:null;
+}
+function table(id,title,w,rows){return {id,title,w,rows,W:sum(w)}}
+export function stylesHouseTables(scene,{es=false,height=2.7,scope='',model}={}){
+ const L=(a,b)=>es?b:a,num=(v,d=2)=>Number.isFinite(v)?Number(v).toFixed(d).replace('.',es?',':'.'):'—',units=(v,u,d=2)=>Number.isFinite(v)?num(v,d)+' '+u:'—',source=(scene?.rooms||[]).filter(r=>positive(r.area)),D=model===undefined?modelData(scene,height):model,R=[];
+ // Room areas are the same recognised DXF areas used on the Styles sheet, never silently substituted by raised-model areas.
+ const sourceTotal=sum(source.map(r=>r.area)),b=scene?.plan||scene?.box,hasBox=b?.length===4&&b.every(Number.isFinite);
+ R.push(table('summary',L('HOUSE DATA SHEET','FICHA DE DATOS DE LA CASA'),[66,37],[[L('Original plan · recognised','Planta original · datos reconocidos'),L('Value','Valor')],[L('Sum of recognised room areas','Suma de superficies de ambientes'),source.length?units(sourceTotal,'m²'):'—'],[L('Measured rooms','Ambientes medidos'),String(source.length)],...(scope?[[L('Current view (sheet covers whole drawing)','Vista actual (ficha del dibujo completo)'),scope]]:[]),[L('Plan envelope (not covered area)','Envolvente de planta (no superficie cubierta)'),hasBox?num(b[2]-b[0])+' × '+num(b[3]-b[1])+' m':'—']]));
+ const H=[L('No.','N.º'),L('Room','Ambiente'),L('Largest span, m','Tramo mayor, m'),L('Area, m²','Superficie, m²'),L('Model height*, m','Altura modelo*, m'),L('Volume*, m³','Volumen*, m³')],widths=[11,52,35,28,31,29],rows=source.map((r,i)=>{const q=spanBox(r),name=r.name?.[es?'es':'en']||L('Unnamed room','Ambiente sin nombre'),M=matchModelRoom(r,D),h=M?.l?.h;return [String(i+1),name,q?num(q.wx)+' × '+num(q.wy):'—',num(r.area),positive(h)?num(h):'—',positive(h)?num(r.area*h):'—']});
+ if(!rows.length)rows.push(['',L('No recognised enclosed rooms','No se reconocieron ambientes cerrados'),'—','—','—','—']);
+ for(let i=0;i<rows.length;i+=18)R.push(table('rooms-'+i,L('ROOM DATA · SOURCE PLAN','DATOS DE AMBIENTES · PLANTA ORIGINAL')+(rows.length>18?' · '+(i/18+1):''),widths,[H,...rows.slice(i,i+18)]));
+ if(D){
+  const old=houseDataTables(D,L,num),summary=old[0];if(summary?.rows?.length)R.push(table('model',L('RAISED MODEL DATA*','DATOS DEL MODELO LEVANTADO*'),summary.w,summary.rows));
+  const OH=[L('Kind','Tipo'),L('Width, m','Ancho, m'),L('Model height*, m','Altura modelo*, m'),L('Sill*, m','Antepecho*, m'),L('Quantity','Cantidad')],ops=(D.kinds||[]).map(k=>[k.kind==='door'?L('Door','Puerta'):L('Window','Ventana'),num(k.w),num(k.h),k.kind==='door'?'—':num(k.sill),String(k.n)]);
+  if(!ops.length)ops.push([L('No measured openings','Sin aberturas medidas'),'—','—','—','0']);
+  for(let i=0;i<ops.length;i+=20)R.push(table('openings-'+i,L('OPENINGS · RECOGNISED MODEL','ABERTURAS · MODELO RECONOCIDO')+(ops.length>20?' · '+(i/20+1):''),[41,26,36,31,23],[OH,...ops.slice(i,i+20)]));
+ }
+ R.push(table('notes',L('MEASUREMENT NOTES','NOTAS DE MEDICIÓN'),[186],[[L('Source areas and largest spans come from the recognised DXF plan, not a survey. Sum excludes unrecognised spaces.','Las superficies y tramos mayores provienen del DXF reconocido, no de un relevamiento. La suma excluye espacios no reconocidos.')],[L('* Raised model quantities, height, glass and volume depend on modelled or assumed heights. Verify against the original; default height '+num(height)+' m.','* Cantidades, alturas, vidrio y volumen del modelo dependen de alturas modeladas o supuestas. Verificar con el original; altura de referencia '+num(height)+' m.')],[L('A dash means data could not be measured or matched. Largest span is not the full dimensions of irregular rooms.','Un guion indica datos no medidos o no vinculados. El tramo mayor no equivale a las dimensiones completas de ambientes irregulares.')],[L('Presentation changes do not change measured walls, openings or room areas. Not a building-code check.','Los cambios de presentación no modifican muros, vanos ni superficies medidas. No es una verificación normativa.')]]));
+ return R
+}
+const textW=(s,h)=>Array.from(String(s)).reduce((n,c)=>n+h*(/[ilI.,'!| ]/.test(c)?.28:/[MW@%]/.test(c)?.8:.55),0);
+function wrap(s,w,h){s=String(s??'');if(!s)return [''];const lines=[];let line='';for(const word of s.split(/\s+/)){if(textW((line?line+' ':'')+word,h)<=w){line+=(line?' ':'')+word;continue}if(line){lines.push(line);line=''}for(const c of word){if(line&&textW(line+c,h)>w){lines.push(line);line=''}line+=c}}if(line)lines.push(line);return lines.length?lines:['']}
+const ROW=4.2,PAD=2.1,FONT=2.9,TITLE=3.6;
+function measure(T){
+ const title=wrap(T.title,T.W-2*PAD,TITLE),th=title.length*4.9+4,rows=T.rows.map(R=>{const cells=T.w.map((w,i)=>wrap(R[i]??'',w-2*PAD,FONT));return {cells,h:Math.max(6.3,...cells.map(c=>c.length*ROW+3))}});
+ return {...T,titleLines:title,titleH:th,renderRows:rows,H:th+sum(rows.map(r=>r.h))}
+}
+function place(tables,W,H,x,y){const gap=7,colW=Math.max(...tables.map(T=>T.W));if(W<colW||H<Math.max(...tables.map(T=>T.H)))return null;const count=Math.max(1,Math.floor((W+gap)/(colW+gap))),heights=Array(count).fill(0),out=[];
+ for(const T of tables){let j=-1;for(let i=0;i<count;i++)if(heights[i]+T.H<=H+.001&&(j===-1||heights[i]<heights[j]))j=i;if(j<0)return null;out.push({T,x:x+j*(colW+gap),y:y+heights[j]});heights[j]+=T.H+gap}return out;
+}
+const margin=10,gap=8;
+function paperLayout(tables,W,H,PAGES,page){
+ // Only larger physical paper can be used: the source sheet stays at x=0,y=0 and 1:1.
+ const family=/^a[0-9]/.test(page)?'iso':/^ar/.test(page)?'arch':null,all=Object.entries(PAGES||{}).filter(([k,d])=>d?.length===2&&d[0]>=W-.001&&d[1]>=H-.001&&d[0]*d[1]>W*H+1&&!['post','square','story','wide'].includes(k));
+ const same=k=>family==='iso'?/^a[0-9]/.test(k):family==='arch'?/^ar/.test(k):true,candidates=all.sort((a,b)=>(Number(!same(a[0]))-Number(!same(b[0])))||a[1][0]*a[1][1]-b[1][0]*b[1][1]||Math.min(Math.abs(a[1][0]-W),Math.abs(a[1][1]-H))-Math.min(Math.abs(b[1][0]-W),Math.abs(b[1][1]-H))||Math.abs(a[1][1]-H)-Math.abs(b[1][1]-H));
+ for(const [key,[w,h]] of candidates){const side=place(tables,w-W-gap-margin,h-2*margin,W+gap,margin);if(side)return {W:w,H:h,key,positions:side};const below=place(tables,w-2*margin,h-H-gap-margin,margin,H+gap);if(below)return {W:w,H:h,key,positions:below}}
+ // Very large schedules never get scaled down or cut off; use a custom sheet.
+ const colW=Math.max(...tables.map(T=>T.W)),stack=sum(tables.map(T=>T.H+7))-7,cols=Math.max(1,Math.ceil(stack/Math.max(H-2*margin,220))),w=W+gap+cols*(colW+7)+margin,h=Math.max(H,...tables.map(T=>T.H+2*margin),Math.ceil(stack/cols+2*margin+Math.max(...tables.map(T=>T.H)))),positions=place(tables,w-W-gap-margin,h-2*margin,W+gap,margin)||place(tables,colW,stack,W+gap,margin);
+ return {W:w,H:positions?Math.max(h,...positions.map(q=>q.y+q.T.H+margin)):h,key:'custom',positions:positions||[]}
+}
+function mix(a,b,k){const A=a.match(/[0-9a-f]{2}/gi)||['ff','ff','ff'],B=b.match(/[0-9a-f]{2}/gi)||['00','00','00'];return '#'+[0,1,2].map(i=>Math.round(parseInt(A[i],16)*(1-k)+parseInt(B[i],16)*k).toString(16).padStart(2,'0')).join('')}
+function tableSVG(T,x,y,paper,ink){const out=['<g data-house-table="'+esc(T.id)+'" transform="translate('+F(x)+' '+F(y)+')" font-family="Helvetica Neue,Arial,sans-serif" fill="'+ink+'">'],edge=mix(paper,ink,.36),band=mix(paper,ink,.09),tx=(x,y,s,h,b=false)=>'<text x="'+F(x)+'" y="'+F(y)+'" font-size="'+h+'"'+(b?' font-weight="700"':'')+'>'+esc(s)+'</text>';
+ out.push('<rect width="'+F(T.W)+'" height="'+F(T.H)+'" fill="'+paper+'" stroke="'+edge+'" stroke-width=".32"/>');T.titleLines.forEach((s,i)=>out.push(tx(PAD,4.5+i*4.9,s,TITLE,true)));
+ let at=T.titleH;T.renderRows.forEach((row,ri)=>{if(ri===0)out.push('<rect y="'+F(at)+'" width="'+F(T.W)+'" height="'+F(row.h)+'" fill="'+band+'"/>');out.push('<path d="M0 '+F(at)+'H'+F(T.W)+'" stroke="'+edge+'" stroke-width=".2" fill="none"/>');
+  let xx=0;row.cells.forEach((cell,j)=>{if(j)out.push('<path d="M'+F(xx)+' '+F(at)+'v'+F(row.h)+'" stroke="'+edge+'" stroke-width=".18" fill="none"/>');cell.forEach((s,i)=>out.push(tx(xx+PAD,at+4+i*ROW,s,FONT,ri===0)));xx+=T.w[j]});at+=row.h});
+ return out.join('')+'</g>'
+}
+export function withStylesHouseData(base,scene,{es=false,height=2.7,scope='',PAGES={},page='',paper,model}={}){
+ if(!base?.svg||!positive(base.W)||!positive(base.H)||!scene)return base;
+ const tables=stylesHouseTables(scene,{es,height,scope,model}).map(measure),L=paperLayout(tables,base.W,base.H,PAGES,page),match=base.svg.match(/<svg\b[^>]*>/i);if(!match)return base;
+ // Nested svg uses unitless dimensions in the outer mm-based viewBox, so an
+ // original 1:50 drawing remains 1:50 on the expanded page. The artwork itself is unchanged.
+ const header=match[0].replace(/\s(?:width|height|x|y)=(?:"[^"]*"|'[^']*')/gi,'').replace(/>$/,' x="0" y="0" width="'+base.W+'" height="'+base.H+'">'),art=base.svg.slice(match.index).replace(match[0],header).replace(/<[^!?][^>]*>/g,tag=>tag.replace(/(\sdata-[\w:-]+)(?=\s|\/?>)(?!\s*=)/g,'$1=""'));
+ const originalRect=(base.svg.split('</defs>').at(-1).match(/<rect\b[^>]*\bfill="(#[0-9a-f]{6})"/i)||[])[1],P=/^#[0-9a-f]{6}$/i.test(paper||'')?paper:originalRect||'#ffffff',v=parseInt(P.slice(1),16),l=((v>>16)*.299+(v>>8&255)*.587+(v&255)*.114),ink=l<125?'#f1f1f1':'#24272b';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+F(L.W)+'mm" height="'+F(L.H)+'mm" viewBox="0 0 '+F(L.W)+' '+F(L.H)+'"><rect width="'+F(L.W)+'" height="'+F(L.H)+'" fill="'+P+'"/><g data-styles-original-drawing="" data-width-mm="'+base.W+'" data-height-mm="'+base.H+'">'+art+'</g><g data-styles-house-data="" data-table-count="'+L.positions.length+'">'+L.positions.map(q=>tableSVG(q.T,q.x,q.y,P,ink)).join('')+'</g></svg>';
+ return {...base,W:L.W,H:L.H,svg,houseData:{paper:L.key,baseW:base.W,baseH:base.H,tables:L.positions.length,rows:tables.reduce((n,t)=>n+t.rows.length,0)}}
+}
