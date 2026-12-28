@@ -31,3 +31,9 @@ test('house sheet is reachable from the command line, the ribbon and LIST; a doo
  const {EXT}=load();for(const c of ['FICHACASA','HOUSESHEET'])assert.equal(typeof EXT.commands[c],'function');
  assert.match(src,/ribbon\?\.add\?\.\('home','MEDIR'/);assert.match(html,/cad-ficha\.js\?v=/);assert.match(html,/data-sheet>Ficha con alturas/);assert.match(html,/if\(swing\.has\(si\)\)return/);
 });
+
+test('AXO house data tables contain complete metric summary, rooms, heights, volume, glass and notes; split long room tables',async()=>{
+ const {houseDataTables}=await import('../axo/ficha.mjs');const room={name:{en:'Kitchen',es:'Cocina'},area:15,glass:1.5,doors:1,spans:[{wx:4,wy:3.75}]};const D={levels:[{i:0,z:0,h:2.7,rooms:Array.from({length:27},()=>({...room}))}],covered:450,useful:405,rooms:27,bedrooms:0,bathrooms:0,height:2.7,volume:1093.5,walls:80,wallArea:216,wallVolume:43.2,doors:27,windows:27,glass:40.5};
+ const T=houseDataTables(D,(en,es)=>es,(v,d=2)=>v.toFixed(d));assert.equal(T.length,4);assert.equal(T[0].title,'FICHA DE DATOS DE LA CASA');assert.equal(T[1].rows.length,25);assert.equal(T[2].rows.length,4);
+ assert.match(JSON.stringify(T),/Volumen interior/);assert.match(JSON.stringify(T),/15\.00/);assert.match(JSON.stringify(T),/40\.5/);assert.match(JSON.stringify(T),/Vidrio\/piso/);assert.match(JSON.stringify(T),/alturas modeladas o supuestas/);assert.ok(T.every(q=>q.W===q.w.reduce((a,b)=>a+b,0)&&q.H===(q.rows.length+1)*5));
+});

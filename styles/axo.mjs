@@ -20,21 +20,21 @@ export function raise(text,es){if(text===src&&ready)return ready;src=text;frame?
 export async function shot(o){if(!frame)throw Error('raise first');const id=++seq;frame.contentWindow.postMessage({type:'styles-axo',id,...o},location.origin);
  return new Promise((ok,no)=>{waits.set(id,{ok,no});setTimeout(()=>{if(waits.delete(id))no(Error('time'))},90000)})}
 /** Reuse the actual Axo sheet editor without copying its viewport/layout engine. */
-export async function openMultiSheet(text,es,look,dimensions,shadows){
+export async function openMultiSheet(text,es,look,dimensions,shadows,withData=false){
  const result=await raise(text,es);if(!result.walls)throw Error('walls');
  if(!frame)throw Error('frame');if(document.getElementById('styles-sheet-dialog'))return;
  const f=frame,previous=f.getAttribute('style'),overlay=document.createElement('div'),header=document.createElement('div'),label=document.createElement('strong'),close=document.createElement('button');
  overlay.id='styles-sheet-dialog';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',es?'Láminas con varios viewports':'Multiple viewport sheets');
  Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'2147483645',background:'#303236'});
  Object.assign(header.style,{height:'44px',display:'flex',alignItems:'center',justifyContent:'space-between',padding:'0 14px',borderBottom:'1px solid #aaa',boxSizing:'border-box',background:'#fff',color:'#25272b'});
- label.textContent=es?'Styles · Láminas de AXO':'Styles · AXO sheets';close.type='button';close.textContent=es?'Volver a Styles':'Back to Styles';header.append(label,close);overlay.append(header);document.body.append(overlay);
+ label.textContent=withData?(es?'Styles · Ficha de datos de la casa':'Styles · House Data Sheet'):(es?'Styles · Láminas de AXO':'Styles · AXO sheets');close.type='button';close.textContent=es?'Volver a Styles':'Back to Styles';header.append(label,close);overlay.append(header);document.body.append(overlay);
  // Do not move the iframe: reparenting it would reload the already-raised model.
  const oldOverflow=document.body.style.overflow,background=[...document.body.children].filter(n=>n!==overlay&&n!==f&&!n.inert);for(const n of background)n.inert=true;document.body.style.overflow='hidden';f.id='styles-sheet-frame';overlay.setAttribute('aria-owns',f.id);
  Object.assign(f.style,{position:'fixed',left:'1vw',top:'48px',width:'98vw',height:'calc(100dvh - 54px)',border:'0',pointerEvents:'auto',zIndex:'2147483646',background:'#fff'});f.removeAttribute('aria-hidden');f.tabIndex=0;
- const end=()=>{if(!overlay.isConnected)return;overlay.remove();if(previous===null)f.removeAttribute('style');else f.setAttribute('style',previous);f.tabIndex=-1;f.setAttribute('aria-hidden','true');document.body.style.overflow=oldOverflow;for(const n of background)n.inert=false;globalThis.removeEventListener('message',closed);document.getElementById('multi-sheet')?.focus()};
+ const end=()=>{if(!overlay.isConnected)return;overlay.remove();if(previous===null)f.removeAttribute('style');else f.setAttribute('style',previous);f.tabIndex=-1;f.setAttribute('aria-hidden','true');document.body.style.overflow=oldOverflow;for(const n of background)n.inert=false;globalThis.removeEventListener('message',closed);document.getElementById(withData?'house-data-sheet':'multi-sheet')?.focus()};
  const closed=e=>{if(e.origin===location.origin&&e.source===f.contentWindow&&e.data?.type==='styles-axo-sheet-closed')end()};
  globalThis.addEventListener('message',closed);close.onclick=()=>{f.contentWindow.postMessage({type:'styles-axo',op:'close-sheets'},location.origin);end()};close.focus();
- try{const q=await shot({op:'sheets',look,dimensions,shadows});if(!q.opened)throw Error('sheet');f.focus();return q}catch(e){end();throw e}
+ try{const q=await shot({op:'sheets',look,dimensions,shadows,withData});if(!q.opened)throw Error('sheet');f.focus();return q}catch(e){end();throw e}
 }
 export const forget=()=>{frame?.remove();frame=null;ready=null;src=null};
 /* ---------- Cámara ---------- */
