@@ -37,12 +37,13 @@ test('browser: Styles north and manual solar angle change real openings, preserv
   const click=id=>ev('document.querySelector("#'+id+'").click();true');
   const change=(id,v)=>ev('(()=>{const el=document.querySelector("#'+id+'");el.value='+JSON.stringify(String(v))+';el.dispatchEvent(new Event("change"));return true})()');
 
+  const validImage=()=>ev('(async()=>{const img=new Image(),u=URL.createObjectURL(new Blob([window.STYLES_APP.last.svg],{type:"image/svg+xml"}));try{img.src=u;await img.decode();return img.naturalHeight>0}finally{URL.revokeObjectURL(u)}})()');
+  assert.equal(await validImage(),true,'2D colour-plan SVG with north and entrance symbols decodes');
   await change('try','amb-cocina-09');
   await until('window.STYLES_APP.scene?.rooms?.length&&document.querySelector("#try").value==="amb-cocina-09"&&window.STYLES_APP.last?.svg?.includes("15.00 m²")');
   await view('Perspective plan + perspective section');
   await until('document.querySelector("#styles-north-visible")&&document.querySelector("#sheet [data-styles-north]")');
   const state=()=>ev('(()=>{const svg=document.querySelector("#sheet svg"),g=svg.querySelector("[data-manual-sun]"),a=svg.querySelector("[data-styles-north]");return {box:window.STYLES_APP.scene.box,svg:svg.outerHTML,angle:g?.getAttribute("data-sun-world-angle"),count:Number(g?.getAttribute("data-sun-apertures")),north:a?.outerHTML,hasSun:!!svg.querySelector("[data-sun-core], [data-solar-face-light]"),az:document.querySelector("#styles-sun-azimuth")?.value}})()');
-  const validImage=()=>ev('(async()=>{const img=new Image(),u=URL.createObjectURL(new Blob([window.STYLES_APP.last.svg],{type:"image/svg+xml"}));try{img.src=u;await img.decode();return img.naturalHeight>0}finally{URL.revokeObjectURL(u)}})()');
   assert.equal(await validImage(),true,'section SVG decodes with North symbol');
   const original=await state();assert.ok(original.svg.includes('15.00 m²'));assert.ok(original.north);assert.ok(original.svg.includes('data-section-mark'));
   if(!await ev('document.querySelector("#styles-sun").checked'))await click('styles-sun');
