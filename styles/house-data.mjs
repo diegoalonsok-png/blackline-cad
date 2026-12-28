@@ -62,13 +62,39 @@ function tableSVG(T,x,y,paper,ink){const out=['<g data-house-table="'+esc(T.id)+
   let xx=0;row.cells.forEach((cell,j)=>{if(j)out.push('<path d="M'+F(xx)+' '+F(at)+'v'+F(row.h)+'" stroke="'+edge+'" stroke-width=".18" fill="none"/>');cell.forEach((s,i)=>out.push(tx(xx+PAD,at+4+i*ROW,s,FONT,ri===0)));xx+=T.w[j]});at+=row.h});
  return out.join('')+'</g>'
 }
+export const HOUSE_PAPERS=Object.freeze({white:'#ffffff',cream:'#fff8e8'});
+const attr=(tag,n)=>{const m=tag.match(new RegExp('(?:^|\\s)'+n+'\\s*=\\s*["\\x27]([^"\\x27]*)["\\x27]','i'));return m?.[1]};
+const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'');
+const rgb=v=>[1,3,5].map(k=>parseInt(v.slice(k,k+2),16));
+const luminance=v=>rgb(v).map(n=>{n/=255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4}).reduce((a,b,i)=>a+b*[.2126,.7152,.0722][i],0);
+const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
+export function housePaper(paper){
+ const p=HOUSE_PAPERS[paper]||paper;
+ // Explicit light, near-neutral papers are respected; arbitrary style palettes must not leak into documentation.
+ if(hex(p)){const [r,g,b]=rgb(p);if(Math.min(r,g,b)>=220&&Math.max(r,g,b)-Math.min(r,g,b)<=35)return p.toLowerCase()}
+ return HOUSE_PAPERS.white
+}
+/** Recolour only the first untransformed, full-size paper rectangle after the SVG header and defs.
+ * Dark viewport styles and unknown markup remain intact; artwork never gets recoloured. */
+export function neutralHouseArtwork(svg,W,H,paper){
+ const opening=svg.match(/<svg\b[^>]*>/i);if(!opening)return {svg,changed:false,retained:true};
+ let at=opening.index+opening[0].length,rest=svg.slice(at),leading=rest.match(/^\s*(?:<defs\b[^>]*>[\s\S]*?<\/defs>\s*)?/i)?.[0]||'';at+=leading.length;
+ const prior=svg.slice(at).match(/^<rect\b[^>]*\/?>/i)?.[0];if(!prior)return {svg,changed:false,retained:true};
+ const col=attr(prior,'fill'),ink=attr(opening[0],'fill'),dim=(n,w)=>{const x=attr(prior,n);return x!==undefined&&Math.abs(Number(x)-w)<.02},zero=n=>attr(prior,n)===undefined||Number(attr(prior,n))===0;
+ if(!hex(col)||!dim('width',W)||!dim('height',H)||!zero('x')||!zero('y')||/\s(?:transform|style|mask|clip-path|filter|opacity|fill-opacity)=/i.test(prior)||!['none',undefined].includes(attr(prior,'stroke')))return {svg,changed:false,retained:true};
+ if(col.toLowerCase()===paper)return {svg,changed:false,retained:false};
+ // Preserve a dark viewport or light linework rather than destroy its legibility on white.
+ if((!ink&&luminance(col)<.35)||(ink&&hex(ink)&&contrast(ink,paper)<4.5)||(ink&&!hex(ink)))return {svg,changed:false,retained:true};
+ const next=prior.replace(/(\bfill\s*=\s*["\x27])#[0-9a-f]{6}(["\x27])/i,'$1'+paper+'$2');
+ return {svg:svg.slice(0,at)+next+svg.slice(at+prior.length),changed:next!==prior,retained:false};
+}
 export function withStylesHouseData(base,scene,{es=false,height=2.7,scope='',PAGES={},page='',paper,model}={}){
  if(!base?.svg||!positive(base.W)||!positive(base.H)||!scene)return base;
  const tables=stylesHouseTables(scene,{es,height,scope,model}).map(measure),L=paperLayout(tables,base.W,base.H,PAGES,page),match=base.svg.match(/<svg\b[^>]*>/i);if(!match)return base;
  // Nested svg uses unitless dimensions in the outer mm-based viewBox, so an
  // original 1:50 drawing remains 1:50 on the expanded page. The artwork itself is unchanged.
- const header=match[0].replace(/\s(?:width|height|x|y)=(?:"[^"]*"|'[^']*')/gi,'').replace(/>$/,' x="0" y="0" width="'+base.W+'" height="'+base.H+'">'),art=base.svg.slice(match.index).replace(match[0],header).replace(/<[^!?][^>]*>/g,tag=>tag.replace(/(\sdata-[\w:-]+)(?=\s|\/?>)(?!\s*=)/g,'$1=""'));
- const originalRect=(base.svg.split('</defs>').at(-1).match(/<rect\b[^>]*\bfill="(#[0-9a-f]{6})"/i)||[])[1],P=/^#[0-9a-f]{6}$/i.test(paper||'')?paper:originalRect||'#ffffff',v=parseInt(P.slice(1),16),l=((v>>16)*.299+(v>>8&255)*.587+(v&255)*.114),ink=l<125?'#f1f1f1':'#24272b';
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+F(L.W)+'mm" height="'+F(L.H)+'mm" viewBox="0 0 '+F(L.W)+' '+F(L.H)+'"><rect width="'+F(L.W)+'" height="'+F(L.H)+'" fill="'+P+'"/><g data-styles-original-drawing="" data-width-mm="'+base.W+'" data-height-mm="'+base.H+'">'+art+'</g><g data-styles-house-data="" data-table-count="'+L.positions.length+'">'+L.positions.map(q=>tableSVG(q.T,q.x,q.y,P,ink)).join('')+'</g></svg>';
- return {...base,W:L.W,H:L.H,svg,houseData:{paper:L.key,baseW:base.W,baseH:base.H,tables:L.positions.length,rows:tables.reduce((n,t)=>n+t.rows.length,0)}}
+ const P=housePaper(paper),ink='#24272b',doc=neutralHouseArtwork(base.svg,base.W,base.H,P),neutralHeader=doc.svg.match(/<svg\b[^>]*>/i);
+ const header=neutralHeader[0].replace(/\s(?:width|height|x|y)=(?:"[^"]*"|'[^']*')/gi,'').replace(/>$/,' x="0" y="0" width="'+base.W+'" height="'+base.H+'">'),art=doc.svg.slice(neutralHeader.index).replace(neutralHeader[0],header).replace(/<[^!?][^>]*>/g,tag=>tag.replace(/(\sdata-[\w:-]+)(?=\s|\/?>)(?!\s*=)/g,'$1=""'));
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+F(L.W)+'mm" height="'+F(L.H)+'mm" viewBox="0 0 '+F(L.W)+' '+F(L.H)+'"><rect width="'+F(L.W)+'" height="'+F(L.H)+'" fill="'+P+'"/><g data-styles-original-drawing="" data-width-mm="'+base.W+'" data-height-mm="'+base.H+'">'+art+'</g><g data-styles-house-data="" data-house-paper="'+P+'" data-table-count="'+L.positions.length+'">'+L.positions.map(q=>tableSVG(q.T,q.x,q.y,P,ink)).join('')+'</g></svg>';
+ return {...base,W:L.W,H:L.H,svg,houseData:{paper:L.key,paperColor:P,artPaperRetained:doc.retained,baseW:base.W,baseH:base.H,tables:L.positions.length,rows:tables.reduce((n,t)=>n+t.rows.length,0)}}
 }
