@@ -64,6 +64,7 @@ const base=process.env.CONVERT_URL||'http://127.0.0.1:8765/convert/';
    await page.locator('#metres').fill('8');await page.locator('#review').click();
    await page.waitForFunction(()=>!document.querySelector('#dxf').disabled,{},{timeout:30000});
    assert.match(await page.locator('#audit').textContent(),/0 unsupported wall pixels/);
+   assert.ok((await page.locator('#loopLog li').count())>=3&&await page.locator('#loopLog li').count()<=6);assert.match(await page.locator('#loopMetrics').textContent(),/structural ink coverage/);
    const dl=page.waitForEvent('download');await page.locator('#dxf').click();const d=await dl,txt=await fs.readFile(await d.path(),'utf8'),refs=CAD2DDxfParser.parse(txt),cad=CAD2DDxfParser.parse(txt,{explodeInserts:true,tagBlocks:true}),walls=cad.entities.filter(e=>e.layer==='A-WALL-CANDIDATE');
    assert.equal(cad.unitCode,6);assert.equal(refs.entities.filter(e=>e.layer==='A-WALL-CANDIDATE'&&e.type==='blockRef').length,walls.length);assert.ok(walls.length>=5,key+' wall rectangles');assert.ok(walls.every(e=>e.type==='polyline'&&e.closed&&e.pts.length===4));assert.ok(cad.entities.some(e=>e.layer==='A-REVIEW'));
    const boxes=walls.map(e=>[Math.min(...e.pts.map(p=>p.x)),Math.min(...e.pts.map(p=>p.y)),Math.max(...e.pts.map(p=>p.x)),Math.max(...e.pts.map(p=>p.y))]);
@@ -76,6 +77,7 @@ const base=process.env.CONVERT_URL||'http://127.0.0.1:8765/convert/';
    console.log('PASS architectural '+key+': '+walls.length+' wall rectangles, '+wallArea.toFixed(3)+' m², '+cad.entities.length+' CAD entities, span '+span.toFixed(3)+' m');
    assert.ok(wallArea>4&&wallArea<7.5,key+' plausible wall area');
    if(key==='png'){
+    const chosen=await page.locator('#loopChoice').inputValue();await page.locator('#loopChoice').selectOption(chosen==='1'?'2':'1');assert.ok(await page.locator('#dxf').isEnabled());await page.locator('#loopChoice').selectOption(chosen);await page.locator('#showDiff').check();assert.ok(await page.locator('#diffLegend').isVisible());await page.locator('#showDiff').uncheck();
     await page.locator('#showSource').uncheck();assert.equal(await page.locator('#dxf').isEnabled(),true);await page.locator('#showSource').check();
     const dw=page.waitForEvent('download',{timeout:190000});await page.locator('#dwg').click();const f=await dw,buf=await fs.readFile(await f.path());assert.match(buf.subarray(0,6).toString(),/^AC10\d{2}$/);
     const round=await page.evaluate(arr=>new Promise((ok,no)=>{const w=new Worker('/cad-dwg-local-worker.js',{type:'module'}),bytes=new Uint8Array(arr).buffer;w.onmessage=e=>{w.terminate();if(e.data.error)no(Error(e.data.error));else ok(new TextDecoder().decode(e.data.output))};w.onerror=no;w.postMessage({bytes,direction:'dwg-dxf'},[bytes])}),Array.from(buf));
@@ -108,6 +110,7 @@ const base=process.env.CONVERT_URL||'http://127.0.0.1:8765/convert/';
    await page.waitForFunction(()=>!document.querySelector('#mark').disabled,{},{timeout:30000});
    await page.locator('#mark').click();const box=await page.locator('#preview').boundingBox();for(const x of [.1,.9])await page.locator('#preview').click({position:{x:box.width*x,y:box.height*.125}});
    await page.locator('#metres').fill('8');await page.locator('#review').click();await page.waitForFunction(()=>!document.querySelector('#dxf').disabled,{},{timeout:30000});
+   assert.ok((await page.locator('#loopLog li').count())>=3&&await page.locator('#loopLog li').count()<=6,item.name+' Foreman passes');assert.match(await page.locator('#loopMetrics').textContent(),/structural ink coverage/);
    const evt=page.waitForEvent('download');await page.locator('#dxf').click();const dx=await evt,txt=await fs.readFile(await dx.path(),'utf8');
    const read=t=>({cad:CAD2DDxfParser.parse(t),flat:CAD2DDxfParser.parse(t,{explodeInserts:true,tagBlocks:true})});
    const first=read(txt),wall='A-WALL-CANDIDATE',door='A-DOOR-CANDIDATE',refs=(m,l)=>m.entities.filter(e=>e.type==='blockRef'&&e.layer===l),geom=(m,l)=>m.entities.filter(e=>e.layer===l);
@@ -134,6 +137,10 @@ const base=process.env.CONVERT_URL||'http://127.0.0.1:8765/convert/';
   }
   // Assisted scale: confirmed printed dimension, independent cross-check and
   // estimated doorway. Actual UI controls and actual DXF/DWG roundtrip.
+  const uncertain=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=1000;c.height=800;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,1000,800);g.fillStyle='black';for(let i=0;i<40;i++)g.fillRect(120+i*16,160+(i%9)*35,8,10);return Array.from(Uint8Array.from(atob(c.toDataURL('image/jpeg',.6).split(',')[1]),v=>v.charCodeAt(0)))});
+  await page.locator('#file').setInputFiles({name:'ambiguous.jpg',mimeType:'image/jpeg',buffer:Buffer.from(uncertain)});await page.waitForFunction(()=>!document.querySelector('#mark').disabled);
+  await page.locator('#mark').click();const ab=await page.locator('#preview').boundingBox();for(const x of [.1,.9])await page.locator('#preview').click({position:{x:ab.width*x,y:ab.height*.125}});await page.locator('#metres').fill('8');await page.locator('#review').click();await page.waitForFunction(()=>!document.querySelector('#dxf').disabled,{},{timeout:30000});
+  assert.match(await page.locator('#loopMetrics').textContent(),/Not approved/);assert.ok(await page.locator('#loopLog li').count()>=3);console.log('PASS ambiguous JPG stopped with review rather than approval');
   await page.locator('#file').setInputFiles({name:'calibration-studio.jpg',mimeType:'image/jpeg',buffer:Buffer.from(rooms[0].jpg)});
   await page.waitForFunction(()=>!document.querySelector('#mark').disabled);
   const markRef=async(id,x0,x1,y)=>{await page.locator(id).click();const box=await page.locator('#preview').boundingBox();for(const x of [x0,x1])await page.locator('#preview').click({position:{x:box.width*x,y:box.height*y}})};
@@ -155,6 +162,7 @@ const base=process.env.CONVERT_URL||'http://127.0.0.1:8765/convert/';
   assert.ok(await page.locator('#confirmEstimated').isVisible());assert.ok(await page.locator('#review').isDisabled());
   await page.locator('#confirmEstimated').check();assert.ok(await page.locator('#review').isEnabled());
   await page.locator('#review').click();await page.waitForFunction(()=>!document.querySelector('#dxf').disabled);
+  const selectedPass=await page.locator('#loopChoice').inputValue();await page.locator('#loopChoice').selectOption(selectedPass==='1'?'2':'1');assert.ok(await page.locator('#dxf').isEnabled());const alternateReport=JSON.parse((await download('#calibration-report')).bytes.toString());assert.equal(alternateReport.estimated,true);assert.ok(Math.abs(alternateReport.k-.01)<.001);await page.locator('#loopChoice').selectOption(selectedPass);
   rp=await download('#calibration-report');report=JSON.parse(rp.bytes.toString());assert.equal(report.estimated,true);assert.equal(report.confirmedEstimate,true);assert.equal(report.primary.kind,'door-estimate');assert.equal(report.primary.metres,.9);assert.ok(Math.abs(report.k-.01)<.001);
   const dx=await download('#dxf'),dw=await download('#dwg');
   assert.match(dx.name,/-estimated\.dxf$/);assert.match(dw.name,/-estimated\.dwg$/);assert.match(dw.bytes.subarray(0,6).toString(),/^AC10\d{2}$/);
