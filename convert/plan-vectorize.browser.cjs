@@ -38,7 +38,7 @@ const base=process.env.CONVERT_URL||'http://127.0.0.1:8765/convert/';
    console.log('PASS calibrated '+name+' → DXF ('+method+')');
   }
   await page.locator('#language').click();assert.equal(await page.locator('h1').innerText(),'Vectorizar una planta');
-  await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.goto(new URL('/mind/?lang=es',base).href);const opened=page.waitForEvent('popup');await page.locator('#vectorizePlan').click();const next=await opened;await next.waitForURL(/\/plan-vectorize(?:\.html)?\?lang=es/);console.log('PASS Spanish Mind route and mobile viewport');
+  await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.goto(new URL('/mind/?lang=es',base).href);const opened=page.context().waitForEvent('page');await page.locator('#vectorizePlan').click();const next=await opened;await next.waitForURL(/\/plan-vectorize(?:\.html)?\?lang=es/);console.log('PASS Spanish Mind route and mobile viewport');
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

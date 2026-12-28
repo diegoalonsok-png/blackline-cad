@@ -29,9 +29,10 @@ jobs:
       - run: node convert/mesh.test.cjs
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium
-      - name: Serve static site and run real conversions
+      - name: Serve static site and test calibrated floor plan vectorizer
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/convert-http.log 2>&1 &
           for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/convert/ > /dev/null && break; sleep 1; done
           node convert/plan-vectorize.browser.cjs
-          node convert/browser-smoke.cjs
+      - name: All conversion catalog regressions
+        run: node convert/browser-smoke.cjs

@@ -75,7 +75,7 @@ const errors={
 function report(e){console.warn('Plan vectorizer:',e);status(...(e?.user||errors[e?.message]||['No se pudo procesar el archivo. Revisá el formato o probá otro método.','Could not process the file. Check the format or try another method.']),true)}
 $('file').onchange=()=>load($('file').files[0]);
 $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag')};$('drop').ondragleave=()=>$('drop').classList.remove('drag');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');if(e.dataTransfer.files.length!==1){status('Elegí una planta por vez.','Choose one floor plan at a time.',true);return}load(e.dataTransfer.files[0])};
-$('page').onchange=async()=>{if(busy||!pdf)return;busy=true;update();try{await loadPage();draw()}catch(e){$('page').value=pdfPage;report(e)}finally{busy=false;update()}};
+$('page').onchange=async()=>{if(busy||!pdf)return;busy=true;update();try{await loadPage();draw()}catch(e){resetCalibration();preview.width=preview.height=1;file=null;report(e)}finally{busy=false;update()}};
 $('mark').onclick=()=>{points=[];marking=true;invalidate();preview.scrollIntoView({block:'nearest',behavior:'smooth'})};preview.onclick=e=>{if(busy||!file||!marking)return;const r=preview.getBoundingClientRect();points.push([(e.clientX-r.left)*preview.width/r.width,(e.clientY-r.top)*preview.height/r.height]);if(points.length>=2)marking=false;invalidate()};
 for(const id of ['metres','threshold','minArea','invert','mode'])$(id).oninput=invalidate;
 $('language').onclick=()=>{lang=lang==='es'?'en':'es';const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u);translate()};
