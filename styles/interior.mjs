@@ -1,5 +1,6 @@
 /* Una misma terna local para planta y corte. En el plano de corte se
    conserva la escala de planta. Los puntos del fondo fugan al ojo. */
+import {floorContours,cutIntervals} from './level-view.mjs';
 import {piecesOf} from '../axo/plan.mjs';
 import {build,solids,faces} from '../axo/model.mjs';
 import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=4';
@@ -81,12 +82,23 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  const [a,b,m,n]=limits(corners(r.box).map(p=>rot(...p))),w=b-a,d=n-m;
  if(!(w>.15&&d>.15&&w<=250&&d<=250))throw Error('room bounds');
  const near=d*Math.min(.8,Math.max(0,cut/100)),eye=Math.max(w*.88,d*.9,2.3),oh=Math.min(1.47,height*.55);
- const U=Math.min(W,H)/297,h=height,scale=Math.min((W-46*U)/(w+.36),(H-104*U)/(d+h+.6));
- const x0=(W-w*scale)/2,y0=38*U+Math.max(0,H-110*U-(d+h)*scale)*.38,foot=y0+d*scale,top=foot+37*U,bottom=top+h*scale;
+ // A house plan stays in original DXF orientation when the cut facing changes.
+ // The common presentation scale reserves enough width for either cut direction.
+ const fixedPlan=!!r.whole,pw=fixedPlan?r.box[1]-r.box[0]:w,pd=fixedPlan?r.box[3]-r.box[2]:d;
+ const U=Math.min(W,H)/297,h=height,scale=Math.min((W-46*U)/((fixedPlan?Math.max(pw,pd):w)+.36),(H-104*U)/(pd+h+.6));
+ const x0=(W-w*scale)/2,px0=(W-pw*scale)/2,y0=38*U+Math.max(0,H-110*U-(pd+h)*scale)*.38,foot=y0+pd*scale,top=foot+37*U,bottom=top+h*scale;
  const local=([x,y,z])=>{const [u,v]=rot(x,y);return [u-a,v-m,z]};
- const plan=(x,y)=>{const [u,v]=local([x,y]);return [x0+u*scale,foot-v*scale]};
+ const unlocal=([x,y,z])=>[(x+a)*c-(y+m)*s,(x+a)*s+(y+m)*c,z];
+ const upperLocal=p=>fixedPlan?[p[0]-r.box[0],p[1]-r.box[2],p[2]]:local(p),upperFromLocal=p=>fixedPlan?upperLocal(unlocal(p)):p,upperRot=(x,y)=>fixedPlan?[x,y]:rot(x,y);
+ const plan=(x,y)=>{const [u,v]=upperLocal([x,y,0]);return [px0+u*scale,foot-v*scale]};
+ const footprint=floorContours(S),localContours=L=>L.map(P=>P.map(p=>local([...p,0]))),footprintLoops=localContours(footprint.loops),footprintVoids=localContours(footprint.voids);
+ const roofless=!!r.whole;
+ const cropFloor=(L,front=0,z=0)=>L.map(P=>{let V=P.map(q=>[q[0],q[1],z]);for(const [i,b,sign] of [[0,0,1],[0,w,-1],[1,front,1],[1,d,-1]])V=clip(V,i,b,sign);return V}).filter(P=>P.length>2);
+ const footprintPath=(L,fn,front=0,z=0)=>cropFloor(L,front,z).map(P=>'M'+P.map(p=>xy(fn(p))).join('L')+'Z').join('');
+ const floorMask=(id,fn,front=0,z=0)=>'<mask id="'+id+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'" mask-type="luminance"><path d="'+footprintPath(footprintLoops,fn,front,z)+'" fill="#ffffff" fill-rule="evenodd"/><path d="'+footprintPath(footprintVoids,fn,front,z)+'" fill="#000000" fill-rule="nonzero"/></mask>';
  const proj=([x,y,z])=>{const k=eye/(eye+y-near);return [x0+(w/2+(x-w/2)*k)*scale,bottom-(oh+(z-oh)*k)*scale]};
- const X=x0+w*scale,thin=F((look==='warmstudy'?.15:.16)*U),pale=mix(ink,paper,look==='warmstudy'?.24:.46),wood=look==='stone'?'#c5a37d':st.inks[1];
+ const floorPlanProjection=p=>{const [x,y]=upperFromLocal(p);return [px0+x*scale,foot-y*scale]};
+ const X=x0+w*scale,pX=px0+pw*scale,thin=F((look==='warmstudy'?.15:.16)*U),pale=mix(ink,paper,look==='warmstudy'?.24:.46),wood=look==='stone'?'#c5a37d':st.inks[1];
  const tile=st.tile||(look==='stone'?'#b9c9c4':mix(st.inks[2],paper,.64));
  const zone=r.kind||roomKind(r,extra.filter(e=>e.x>=r.box[0]&&e.x<=r.box[1]&&e.y>=r.box[2]&&e.y<=r.box[3])),wetRoom=zone==='bath'||zone==='kitchen';
  const floor=st.rooms?.[zone]?.[0]||st.floor?.[0]||st.ground;
@@ -109,10 +121,10 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  }
  const cutPen='stroke="'+ink+'" stroke-width="'+F(.17*U)+'"';
  const fmt=v=>v.toFixed(2).replace('.',es?',':'.'),name=(r.whole&&wholeLabel)||r.name?.[es?'es':'en']||L('Interior','Interior');
- const border=Math.min(.15*scale,5*U),xL=x0-border,xR=X+border;
+ const border=Math.min(.15*scale,5*U),xL=x0-border,xR=X+border,pxL=px0-border,pxR=pX+border;
  const grades=new Map(),di='section-detail',grade=(base,N)=>{const key=base+'|'+(Math.abs(N[2])>.8?'top':N[0]>0?'right':'left');if(!grades.has(key)){const id=di+'-g'+grades.size,a=detailTone(base,paper,Math.abs(N[2])>.8?.22:.13),b=detailTone(base,ink,N[0]<0?.19:.11);grades.set(key,{id,svg:'<linearGradient id="'+id+'" x1="0" y1="0" x2="'+(N[0]>0?'0.8':'1')+'" y2="1"><stop stop-color="'+a+'"/><stop offset=".48" stop-color="'+base+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>'})}return 'url(#'+grades.get(key).id+')'};
- const out=['<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" font-family="Arial, sans-serif" fill="'+ink+'" stroke-linejoin="round" data-view="'+(perspectivePlan?'perspective-section':'section')+'" data-room-kind="'+zone+'"'+(enhanced?' data-enhanced="true"':'')+'>',
-  '<defs><clipPath id="floorCrop">'+rect(xL,y0-border,xR-xL,foot-y0+2*border,paper)+'</clipPath><clipPath id="secCrop">'+rect(x0,top,w*scale,h*scale,paper)+'</clipPath>',
+ const out=['<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" font-family="Arial, sans-serif" fill="'+ink+'" stroke-linejoin="round" data-view="'+(perspectivePlan?'perspective-section':'section')+'" data-room-kind="'+zone+'"'+(S.activeLevel?' data-level-rank="'+F(S.activeLevel.rank)+'" data-level-z="'+F(S.activeLevel.z)+'"':'')+(enhanced?' data-enhanced="true"':'')+'>',
+  '<defs><clipPath id="floorCrop">'+rect(pxL,y0-border,pxR-pxL,foot-y0+2*border,paper)+'</clipPath><clipPath id="secCrop">'+rect(x0,top,w*scale,h*scale,paper)+'</clipPath>'+floorMask('realPlanFloor',floorPlanProjection)+floorMask('realSectionFloor',proj,near)+floorMask('realSectionCeiling',proj,near,h),
   '<linearGradient id="glass" x2="0.3" y2="1"><stop stop-color="#f9ffff"/><stop offset="1" stop-color="'+st.inks[6]+'"/></linearGradient>',
   '<linearGradient id="shade" x2="0" y2="1"><stop stop-color="'+shadowInk+'" stop-opacity="'+F(str*.425)+'"/><stop offset=".18" stop-opacity="0"/><stop offset=".8" stop-opacity="0"/><stop offset="1" stop-color="'+shadowInk+'" stop-opacity="'+F(str*.3)+'"/></linearGradient>',
   '<radialGradient id="fixtureGlow"><stop stop-color="#fff4cf" stop-opacity=".46"/><stop offset="1" stop-color="#fff4cf" stop-opacity="0"/></radialGradient>',
@@ -123,41 +135,46 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   for(const t of [0,len])out.push(line([t,-1.5*U],[t,2.7*U]),line([t-.85*U,.85*U],[t+.85*U,-.85*U]));
   out.push(txt(len/2,-1.5*U,fmt(v),3*U,'text-anchor="middle" stroke="none"'),'</g>');
  }
+ function sectionMark(A,B,dirA,dirB,projected=false){
+  const p=(v,D)=>{const len=Math.hypot(D[0]-v[0],D[1]-v[1])||1,u=[(D[0]-v[0])/len,(D[1]-v[1])/len],n=[-u[1],u[0]],end=[v[0]+u[0]*4*U,v[1]+u[1]*4*U],base=[v[0]+u[0]*.5*U,v[1]+u[1]*.5*U];return poly([end,[base[0]+n[0]*1.6*U,base[1]+n[1]*1.6*U],[base[0]-n[0]*1.6*U,base[1]-n[1]*1.6*U]],ink,'stroke="'+paper+'" stroke-width="'+F(.23*U)+'"')+txt(v[0]-u[0]*3*U,v[1]-u[1]*3*U,'A',3.8*U,'font-weight="bold" text-anchor="middle" stroke="'+paper+'" stroke-width="'+F(.85*U)+'" paint-order="stroke"')};
+  out.push('<g data-section-mark="A–A"'+(projected?' data-perspective-cut="true"':'')+'>',line(A,B,'stroke="'+paper+'" stroke-width="'+F(.95*U)+'" stroke-opacity=".9"'),line(A,B,'stroke="'+ink+'" stroke-dasharray="5 1 1 1" stroke-width="'+F(.43*U)+'"'),p(A,dirA),p(B,dirB),'</g>');
+ }
  const tag=(y,t)=>out.push(txt(12*U,y,t,3*U,'letter-spacing="'+F(.45*U)+'" font-weight="bold"'));
  tag(12*U,perspectivePlan?L('01   PERSPECTIVE PLAN · NOT TO SCALE','01   PLANTA EN PERSPECTIVA · SIN ESCALA'):L('01   FLOOR PLAN','01   PLANTA'));
  out.push(txt(W-12*U,12*U,(areas&&r.area?fmt(r.area)+' m²'+(dimensions?'    /    ':''):'')+(dimensions?L('Dimensions in m','Cotas en m'):''),3*U,'text-anchor="end"'));
  if(perspectivePlan){
   // Real pinhole projection of the same room model, pitched 12° from vertical.
   // Wall solids are clipped at a declared presentation height so furniture stays visible.
-  const tilt=12*D,cs=Math.cos(tilt),sn=Math.sin(tilt),distance=Math.max(w,d,h)*2.8,wallCut=Math.min(1.05,h);
-  const camera=[w/2,d/2-distance*sn,distance*cs],raw=([x,y,z])=>{const k=distance/(distance+(y-d/2)*sn-z*cs);return [(x-w/2)*k,-((y-d/2)*cs+z*sn)*k]};
-  const bounds=limits([-.18,w+.18].flatMap(x=>[-.18,d+.18].flatMap(y=>[0,h].map(z=>raw([x,y,z]))))),[l,R,t,bot]=bounds;
+  const tilt=12*D,cs=Math.cos(tilt),sn=Math.sin(tilt),distance=Math.max(pw,pd,h)*2.8,wallCut=Math.min(1.05,h);
+  const camera=[pw/2,pd/2-distance*sn,distance*cs],raw=([x,y,z])=>{const k=distance/(distance+(y-pd/2)*sn-z*cs);return [(x-pw/2)*k,-((y-pd/2)*cs+z*sn)*k]};
+  const bounds=limits([-.18,pw+.18].flatMap(x=>[-.18,pd+.18].flatMap(y=>[0,h].map(z=>raw([x,y,z]))))),[l,R,t,bot]=bounds;
   const k=Math.min((W-42*U)/(R-l),(foot-y0-4*U)/(bot-t)),cx=W/2-k*(l+R)/2,cy=(y0+foot)/2-k*(t+bot)/2;
-  const P=q=>{const [x,y]=raw(q);return [cx+x*k,cy+y*k]},shape=(V,color,attr='')=>poly(V.map(P),color,attr),trace=(p,q,pen)=>line(P(p),P(q),pen);
-  const surfaces=[],floorV=[[0,0,0],[w,0,0],[w,d,0],[0,d,0]],pen='stroke="'+mix(floor,ink,.22)+'" stroke-width="'+F(.12*U)+'"';
-  out.push('<g data-perspective-plan="true" data-projection="pinhole" data-wall-cut-m="'+F(wallCut)+'">',shape(floorV,enhanced?grade(roomLights?mix(floor,'#fff5df',.20):floor,[0,0,1]):roomLights?mix(floor,'#fff5df',.20):floor,cutPen));
-  if(roomLights){out.push('<g data-overhead-room-light="true" fill-opacity=".15">');for(const q of measuredRooms)for(const b of q.spans){let V=corners([b.x0,b.x1,b.y0,b.y1]).map(p=>local([...p,0]));for(const [i,b,s] of [[0,0,1],[0,w,-1],[1,0,1],[1,d,-1]])V=clip(V,i,b,s);if(V.length>=3)out.push(shape(V,'#fff2d0','stroke="none"'))}out.push('</g>')}
+  const P=q=>{const [x,y]=raw(q);return [cx+x*k,cy+y*k]},Pcut=q=>P(upperFromLocal(q)),shape=(V,color,attr='')=>poly(V.map(P),color,attr),trace=(p,q,pen)=>line(P(p),P(q),pen);
+  const surfaces=[],floorV=[[0,0,0],[pw,0,0],[pw,pd,0],[0,pd,0]],pen='stroke="'+mix(floor,ink,.22)+'" stroke-width="'+F(.12*U)+'"';
+  out.push('<defs>'+floorMask('realOverheadFloor',Pcut)+'</defs>','<g data-perspective-plan="true" data-projection="pinhole" data-wall-cut-m="'+F(wallCut)+'"><g data-real-floor="overhead" mask="url(#realOverheadFloor)">',shape(floorV,enhanced?grade(roomLights?mix(floor,'#fff5df',.20):floor,[0,0,1]):roomLights?mix(floor,'#fff5df',.20):floor,cutPen));
+  if(roomLights){out.push('<g data-overhead-room-light="true" fill-opacity=".15">');for(const q of measuredRooms)for(const b of q.spans){let V=corners([b.x0,b.x1,b.y0,b.y1]).map(p=>upperLocal([...p,0]));for(const [i,b,s] of [[0,0,1],[0,pw,-1],[1,0,1],[1,pd,-1]])V=clip(V,i,b,s);if(V.length>=3)out.push(shape(V,'#fff2d0','stroke="none"'))}out.push('</g>')}
   if(enhanced)out.push(shape(floorV,'url(#'+di+'-'+(look==='warmstudy'||look==='oak'?'wood':'stone')+')','stroke="none" data-detail-floor="true"'));
   if(!['blueline','techgrey','maquette'].includes(look)){
-   for(let x=.6;x<w;x+=.6)out.push(trace([x,0,0],[x,d,0],pen));
-   for(let y=.6;y<d;y+=.6)out.push(trace([0,y,0],[w,y,0],pen));
+   for(let x=.6;x<pw;x+=.6)out.push(trace([x,0,0],[x,pd,0],pen));
+   for(let y=.6;y<pd;y+=.6)out.push(trace([0,y,0],[pw,y,0],pen));
   }
-  const ps=solids(model.parts),depth=V=>V.reduce((q,v)=>q+(v[1]-d/2)*sn-v[2]*cs,0)/V.length;
-  if(sunlight&&sunPower>0&&!curtains){out.push('<g data-overhead-sunlight="true" fill-opacity="'+F(sunPower*(clearGlass?.55:.32))+'">');for(const q of windows)for(const V of sunPatches(q))out.push(shape(V,solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,0,.075))out.push(shape(V,mix(solarInk,'#ffffff',.48),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.54:.38))+'" stroke="none"'));out.push('</g>')}
-  if(shadows){out.push('<g data-overhead-shadows="true" fill-opacity="'+F(str*.6)+'" stroke="none">');for(const p of ps){const e=extra[p.own-1];if(!e||p.k==='wall'||p.k==='slab'||p.k==='window'||p.k==='door'||!within(e.x,e.y))continue;const V=[];faces(p,F=>{for(const v of F){const [x,y,z]=local(v);if(z>=0&&z<=h)V.push([x+Math.min(z,1.8)*.22*solarSlope,y-Math.min(z,1.8)*.34*solarSlope,0])}});let C=hull(V);for(const [i,b,s] of [[0,0,1],[0,w,-1],[1,0,1],[1,d,-1]])C=clip(C,i,b,s);if(C.length>=3)out.push(shape(C,shadowInk))}out.push('</g>')}
+  const ps=solids(model.parts),depth=V=>V.reduce((q,v)=>q+(v[1]-pd/2)*sn-v[2]*cs,0)/V.length;
+  if(sunlight&&sunPower>0&&!curtains){out.push('<g data-overhead-sunlight="true" fill-opacity="'+F(sunPower*(clearGlass?.55:.32))+'">');for(const q of windows)for(const V of sunPatches(q))out.push(shape(V.map(upperFromLocal),solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,0,.075))out.push(shape(V.map(upperFromLocal),mix(solarInk,'#ffffff',.48),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.54:.38))+'" stroke="none"'));out.push('</g>')}
+  if(shadows){out.push('<g data-overhead-shadows="true" fill-opacity="'+F(str*.6)+'" stroke="none">');for(const p of ps){const e=extra[p.own-1];if(!e||p.k==='wall'||p.k==='slab'||p.k==='window'||p.k==='door'||!within(e.x,e.y))continue;const V=[];faces(p,F=>{for(const v of F){const [x,y,z]=upperLocal(v);if(z>=0&&z<=h)V.push([x+Math.min(z,1.8)*.22*solarSlope,y-Math.min(z,1.8)*.34*solarSlope,0])}});let C=hull(V);for(const [i,b,s] of [[0,0,1],[0,pw,-1],[1,0,1],[1,pd,-1]])C=clip(C,i,b,s);if(C.length>=3)out.push(shape(C,shadowInk))}out.push('</g>')}
+  out.push('</g>');
   for(const p of [...ps,...(curtains?curtainParts(model,measuredRooms):[])]){
    const e=p.stylesCurtain?{o:'curtain',x:p.x,y:p.y}:extra[p.own-1];if(!e||p.k==='slab')continue;
    const wall=p.k==='wall',glass=p.c===6,cap=wall?wallCut:h,intersections=[];
    if(!wall&&!within(e.x,e.y))continue;
-   const bounds=[[0,-.18,1],[0,w+.18,-1],[1,-.18,1],[1,d+.18,-1],[2,0,1],[2,cap,-1]];
+   const bounds=[[0,-.18,1],[0,pw+.18,-1],[1,-.18,1],[1,pd+.18,-1],[2,0,1],[2,cap,-1]];
    faces(p,(F,N0,curve)=>{
-    let V=F.map(local),N=[...rot(N0[0],N0[1]),N0[2]];
+    let V=F.map(upperLocal),N=[...upperRot(N0[0],N0[1]),N0[2]];
     if(wall)for(let j=0;j<V.length;j++){const a=V[j],b=V[(j+1)%V.length];if((a[2]<cap)!==(b[2]<cap))intersections.push(a.map((q,i)=>q+(b[i]-q)*(cap-a[2])/(b[2]-a[2])))}
     if(N.reduce((sum,v,i)=>sum+v*(camera[i]-V[0][i]),0)<=1e-6)return;
     for(const [i,b,s] of bounds){V=clip(V,i,b,s);if(V.length<3)return}
     let color=wall?(N[2]>.8?dark:mix(st.paper,ink,N[0]<0?.23:.12)):st.inks[p.c]||st.inks[0];
     if(roomLights)color=mix(color,'#fff5df',.13);
-    if(objectLights)for(const q of lighting){const m=V.reduce((a,v)=>a.map((x,i)=>x+v[i]/V.length),[0,0,0]),d2=m.reduce((a,v,i)=>a+(v-q.local[i])**2,0);if(d2<5)color=mix(color,'#fff0c7',.23/(1+d2))}
+    if(objectLights)for(const q of lighting){const m=V.reduce((a,v)=>a.map((x,i)=>x+v[i]/V.length),[0,0,0]),d2=m.reduce((a,v,i)=>a+(v-upperFromLocal(q.local)[i])**2,0);if(d2<5)color=mix(color,'#fff0c7',.23/(1+d2))}
     const material=enhanced&&!wall&&!glass?patternFor(detailMaterial(e.o)):null,attr=curve?'stroke="none"':cutPen;
     let path=shape(V,glass?'url(#glass)':enhanced&&!wall?grade(color,N):color,attr);
     if(material)path+=shape(V,'url(#'+di+'-'+material+')','stroke="none" data-detail-plan-material="true"');
@@ -167,17 +184,17 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
    if(wall&&intersections.length>=3){let V=hull(intersections);for(const [i,b,s] of bounds.slice(0,4))V=clip(V,i,b,s);if(V.length>=3)surfaces.push({depth:depth(V),path:shape(V,dark,cutPen+' data-overhead-wall-cap="true"')})}
   }
   out.push('<g data-overhead-solids="true">',surfaces.sort((a,b)=>b.depth-a.depth).map(q=>q.path).join(''),'</g>');
-  if(objectLights){out.push('<g data-overhead-lights="true">');for(const q of lighting){if(q.local[2]<0||q.local[2]>h)continue;const v=P(q.local);out.push('<circle cx="'+F(v[0])+'" cy="'+F(v[1])+'" r="'+F(5*U)+'" fill="url(#fixtureGlow)"/>')}out.push('</g>')}
-  if(areas){out.push('<g data-room-areas="true">');for(const q of measuredRooms){const b=q.spans.reduce((a,v)=>v.wx*v.wy>a.wx*a.wy?v:a),v=local([(b.x0+b.x1)/2,(b.y0+b.y1)/2,0]);if(v[0]<0||v[0]>w||v[1]<0||v[1]>d||!(q.area>0))continue;const p=P(v),size=3*U,attr='text-anchor="middle" stroke="'+paper+'" stroke-width="'+F(.7*U)+'" paint-order="stroke"';out.push(txt(p[0],p[1],(q.name?.[es?'es':'en']||L('Room','Ambiente')).slice(0,26),size,attr),txt(p[0],p[1]+size*1.2,fmt(q.area)+' m²',size*.9,attr))}out.push('</g>')}
+  if(objectLights){out.push('<g data-overhead-lights="true">');for(const q of lighting){if(q.local[2]<0||q.local[2]>h)continue;const v=Pcut(q.local);out.push('<circle cx="'+F(v[0])+'" cy="'+F(v[1])+'" r="'+F(5*U)+'" fill="url(#fixtureGlow)"/>')}out.push('</g>')}
+  if(areas){out.push('<g data-room-areas="true">');for(const q of measuredRooms){const b=q.spans.reduce((a,v)=>v.wx*v.wy>a.wx*a.wy?v:a),v=upperLocal([(b.x0+b.x1)/2,(b.y0+b.y1)/2,0]);if(v[0]<0||v[0]>pw||v[1]<0||v[1]>pd||!(q.area>0))continue;const p=P(v),size=3*U,attr='text-anchor="middle" stroke="'+paper+'" stroke-width="'+F(.7*U)+'" paint-order="stroke"';out.push(txt(p[0],p[1],(q.name?.[es?'es':'en']||L('Room','Ambiente')).slice(0,26),size,attr),txt(p[0],p[1]+size*1.2,fmt(q.area)+' m²',size*.9,attr))}out.push('</g>')}
   const dimP=(a,b,metres)=>{if(!dimensions)return;const A=P(a),B=P(b),x=(A[0]+B[0])/2,y=(A[1]+B[1])/2,attr='stroke="'+ink+'" stroke-width="'+thin+'"';out.push('<g data-dim-metres="'+F(metres)+'">',line(A,B,attr),...([A,B].map(p=>line([p[0]-U,p[1]+U],[p[0]+U,p[1]-U],attr))),txt(x,y-1.5*U,fmt(metres)+' m',3*U,'text-anchor="middle" font-weight="bold" stroke="'+paper+'" stroke-width="'+F(.7*U)+'" paint-order="stroke"'),'</g>')};
-  dimP([0,-.36,0],[w,-.36,0],w);dimP([-.36,0,0],[-.36,d,0],d);
-  const A=P([-.20,near,0]),B=P([w+.20,near,0]);
-  out.push('<g data-perspective-cut="true">',line(A,B,'stroke="'+ink+'" stroke-dasharray="5 1 1 1" stroke-width="'+thin+'"'),txt(A[0]-2*U,A[1]+3*U,'A',3*U,'text-anchor="end"'),txt(B[0]+2*U,B[1]+3*U,'A',3*U),'</g></g>');
+  dimP([0,-.36,0],[pw,-.36,0],pw);dimP([-.36,0,0],[-.36,pd,0],pd);
+  const A=Pcut([-.20,near,0]),B=Pcut([w+.20,near,0]);
+  sectionMark(A,B,Pcut([-.20,near+.45,0]),Pcut([w+.20,near+.45,0]),true);out.push('</g>');
   out.push(txt(12*U,foot+9*U,L('Walls cut for presentation at ','Muros cortados para presentación a ')+fmt(wallCut)+' m',2.8*U));
  }else{
- dim(x0,y0-border-14*U,w*scale,w);dim(xL-7*U,foot,d*scale,d,-90);
+ dim(px0,y0-border-14*U,pw*scale,pw);dim(pxL-7*U,foot,pd*scale,pd,-90);
  // Cadena de cotas de las piezas que se apoyan en el muro del fondo.
- const marks=[0];
+ if(!fixedPlan||turn===0){const marks=[0];
  for(const e of extra){
   if(!wet.test(e.o)&&!['window','door','wardrobe'].includes(e.o))continue;
   const [x,y]=local([e.x,e.y]),ang=(e.r||0)*D-turn*Math.PI/2;
@@ -190,32 +207,31 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   if((t-start)*scale<12*U||t!==w&&(w-t)*scale<12*U)continue;
   if(t<w||start>0)dim(x0+start*scale,y0-border-6*U,(t-start)*scale,t-start);
   start=t;
- }
- out.push('<g data-floor="true" clip-path="url(#floorCrop)">',rect(x0,y0,w*scale,d*scale,enhanced?grade(mix(floor,paper,.38),[0,0,1]):mix(floor,paper,.38)));if(enhanced)out.push(rect(x0,y0,w*scale,d*scale,'url(#'+di+'-'+(look==='warmstudy'||look==='oak'?'wood':'stone')+')','stroke="none" data-detail-plan-floor="true"'));if(roomLights){out.push('<g data-plan-room-light="true" fill-opacity=".14">');for(const q of measuredRooms)for(const b of q.spans)out.push(poly(corners([b.x0,b.x1,b.y0,b.y1]).map(p=>plan(...p)),'#fff2d0','stroke="none"'));out.push('</g>')}
+ }}
+ out.push('<g data-floor="true" clip-path="url(#floorCrop)"><g data-real-floor="orthogonal" mask="url(#realPlanFloor)">',rect(px0,y0,pw*scale,pd*scale,enhanced?grade(mix(floor,paper,.38),[0,0,1]):mix(floor,paper,.38)));if(enhanced)out.push(rect(px0,y0,pw*scale,pd*scale,'url(#'+di+'-'+(look==='warmstudy'||look==='oak'?'wood':'stone')+')','stroke="none" data-detail-plan-floor="true"'));if(roomLights){out.push('<g data-plan-room-light="true" fill-opacity=".14">');for(const q of measuredRooms)for(const b of q.spans)out.push(poly(corners([b.x0,b.x1,b.y0,b.y1]).map(p=>plan(...p)),'#fff2d0','stroke="none"'));out.push('</g>')}
  if(!['blueline','techgrey','maquette'].includes(look)){
   const pen='stroke="'+mix(floor,ink,.16)+'" stroke-width="'+F(.11*U)+'"';
-  for(let u=.6;u<w;u+=.6)out.push(line([x0+u*scale,y0],[x0+u*scale,foot],pen));
-  for(let v=.6;v<d;v+=.6)out.push(line([x0,y0+v*scale],[X,y0+v*scale],pen));
+  for(let u=.6;u<pw;u+=.6)out.push(line([px0+u*scale,y0],[px0+u*scale,foot],pen));
+  for(let v=.6;v<pd;v+=.6)out.push(line([px0,y0+v*scale],[pX,y0+v*scale],pen));
  }
- if(sunlight&&sunPower>0&&!curtains){out.push('<g data-plan-sunlight="true" fill-opacity="'+F(sunPower*(clearGlass?.55:.32))+'" stroke="none">');for(const q of windows)for(const V of sunPatches(q))out.push(poly(V.map(([x,y])=>[x0+x*scale,foot-y*scale]),solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,0,.075))out.push(poly(V.map(([x,y])=>[x0+x*scale,foot-y*scale]),mix(solarInk,'#ffffff',.48),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.54:.38))+'" stroke="none"'));out.push('</g>')}
+ if(sunlight&&sunPower>0&&!curtains){out.push('<g data-plan-sunlight="true" fill-opacity="'+F(sunPower*(clearGlass?.55:.32))+'" stroke="none">');for(const q of windows)for(const V of sunPatches(q))out.push(poly(V.map(floorPlanProjection),solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,0,.075))out.push(poly(V.map(floorPlanProjection),mix(solarInk,'#ffffff',.48),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.54:.38))+'" stroke="none"'));out.push('</g>')}
  if(enhanced&&shadows){out.push('<g data-detail-plan-contact="true" fill-opacity="'+F(str*.32)+'" stroke="none">');for(const i of S.items){if(i.tree)continue;for(const loop of i.loops||[]){if(loop.length>2)out.push(poly(loop.map(p=>{const [x,y]=plan(...p);return [x+.55*U,y+.85*U]}),shadowInk))}}out.push('</g>')}
+ out.push('</g>');
  for(const pts of S.pieces)out.push(poly(pts.map(p=>plan(...p)),dark,cutPen));
  const lines=(segs,color,width)=>{
   const path=[];
   for(const [x,y,X,Y] of segs){
    const p=plan(x,y),q=plan(X,Y);
-   if(Math.min(p[0],q[0])>xR||Math.max(p[0],q[0])<xL||Math.min(p[1],q[1])>foot+border||Math.max(p[1],q[1])<y0-border)continue;
+   if(Math.min(p[0],q[0])>pxR||Math.max(p[0],q[0])<pxL||Math.min(p[1],q[1])>foot+border||Math.max(p[1],q[1])<y0-border)continue;
    path.push('M'+xy(p)+'L'+xy(q));
   }
   out.push('<path fill="none" stroke="'+color+'" stroke-width="'+F(width*U)+'" d="'+path.join('')+'"/>');
  };
  lines(S.lines.map(q=>q.s),pale,.16);
  for(const i of S.items){if(enhanced&&i.loops?.length&&!i.tree){const kind=detailMaterial(i.o||i.from),k=patternFor(kind);out.push('<g data-detail-plan-item="'+kind+'">');const d=i.loops.map(P=>'M'+P.map(p=>xy(plan(...p))).join('L')+'Z').join('');out.push('<path d="'+d+'" fill-rule="evenodd" fill="'+grade(mix(st.inks[1],paper,.58),[0,0,1])+'" stroke="none" opacity=".72"/>');if(k)out.push('<path d="'+d+'" fill-rule="evenodd" fill="url(#'+di+'-'+k+')" stroke="none"/>');lines(i.lines,ink,.20);out.push('</g>')}else lines(i.lines,ink,.2)}
- if(areas){out.push('<g data-room-areas="true">');for(const q of measuredRooms){const b=q.spans.reduce((a,v)=>v.wx*v.wy>a.wx*a.wy?v:a),p=plan((b.x0+b.x1)/2,(b.y0+b.y1)/2);if(p[0]<x0||p[0]>X||p[1]<y0||p[1]>foot||!(q.area>0))continue;const size=Math.min(4*U,Math.max(2.5*U,Math.min(b.x1-b.x0,b.y1-b.y0)*scale*.1)),style='text-anchor="middle" stroke="'+paper+'" stroke-width="'+F(.7*U)+'" paint-order="stroke"';out.push(txt(p[0],p[1],(q.name?.[es?'es':'en']||L('Room','Ambiente')).slice(0,26),size,style),txt(p[0],p[1]+size*1.2,fmt(q.area)+' m²',size*.9,style))}out.push('</g>');}
+ if(areas){out.push('<g data-room-areas="true">');for(const q of measuredRooms){const b=q.spans.reduce((a,v)=>v.wx*v.wy>a.wx*a.wy?v:a),p=plan((b.x0+b.x1)/2,(b.y0+b.y1)/2);if(p[0]<px0||p[0]>pX||p[1]<y0||p[1]>foot||!(q.area>0))continue;const size=Math.min(4*U,Math.max(2.5*U,Math.min(b.x1-b.x0,b.y1-b.y0)*scale*.1)),style='text-anchor="middle" stroke="'+paper+'" stroke-width="'+F(.7*U)+'" paint-order="stroke"';out.push(txt(p[0],p[1],(q.name?.[es?'es':'en']||L('Room','Ambiente')).slice(0,26),size,style),txt(p[0],p[1]+size*1.2,fmt(q.area)+' m²',size*.9,style))}out.push('</g>');}
  out.push('</g>');
- const cutY=foot-near*scale;
- out.push(line([xL-3*U,cutY],[xR+3*U,cutY],'stroke="'+ink+'" stroke-dasharray="5 1 1 1" stroke-width="'+thin+'"'));
- for(const x of [xL-3*U,xR+3*U])out.push(poly([[x-1.15*U,cutY],[x,cutY-2.6*U],[x+1.15*U,cutY]],ink),txt(x,cutY+4.2*U,'A',3*U,'text-anchor="middle"'));
+  sectionMark(floorPlanProjection([-.20,near,0]),floorPlanProjection([w+.20,near,0]),floorPlanProjection([-.20,near+.45,0]),floorPlanProjection([w+.20,near+.45,0]));
  }
  tag(foot+20*U,L('02   PERSPECTIVE SECTION   A–A','02   CORTE PERSPECTIVADO   A–A'));
  dim(xR+7*U,bottom,h*scale,h,-90);
@@ -223,7 +239,8 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  const projLine=(p,q,tone=pale)=>line(proj(p),proj(q),'stroke="'+tone+'"');
  const surface=(pts,fill)=>poly(pts.map(proj),fill);
  const plane=z=>[[0,near,z],[w,near,z],[w,d,z],[0,d,z]];
- out.push(surface(plane(0),enhanced?grade(floor,[0,0,1]):floor),surface(plane(h),mix(st.paper,paper,.55)));if(enhanced)out.push(poly(plane(0).map(proj),'url(#'+di+'-'+(look==='warmstudy'||look==='oak'?'wood':'stone')+')','data-detail-floor="true" stroke="none"'));
+ if(!roofless)out.push('<g mask="url(#realSectionCeiling)" data-assumed-ceiling="true">',surface(plane(h),mix(st.paper,paper,.55)),'</g>');
+ out.push('<g data-real-floor="section" mask="url(#realSectionFloor)">',surface(plane(0),enhanced?grade(floor,[0,0,1]):floor));if(enhanced)out.push(poly(plane(0).map(proj),'url(#'+di+'-'+(look==='warmstudy'||look==='oak'?'wood':'stone')+')','data-detail-floor="true" stroke="none"'));
  if(look==='warmstudy'){for(let x=.24;x<w;x+=.24)out.push(projLine([x,near,0],[x,d,0]));for(let row=0,x=0;x<w;row++,x+=.24)for(let y=near+.48+(row%3)*.36;y<d;y+=1.2)out.push(projLine([x,y,0],[Math.min(w,x+.24),y,0]));}else{for(let t=.6;t<w;t+=.6)out.push(projLine([t,near,0],[t,d,0]));for(let t=d-.6;t>near;t-=.6)out.push(projLine([0,t,0],[w,t,0]));}
  const body=[],walls=[],caps=[];
  const back=new Set(),edge=new Set(),parts=solids(model.parts),silhouettes=new Map(),contacts=new Map();
@@ -232,6 +249,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   if(sunlight&&sunPower>0&&!curtains){out.push('<g data-window-light="true" fill-opacity="'+F(sunPower*(clearGlass?.55:.32))+'" stroke="none">');for(const q of windows)for(const V of sunPatches(q,near))out.push(poly(V.map(proj),solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,near,.075))out.push(poly(V.map(proj),mix(solarInk,'#ffffff',.48),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.54:.38))+'" stroke="none"'));out.push('</g>')}
  if(shadows){for(const p of parts){const e=extra[p.own-1];if(!e||p.k==='wall'||p.k==='window'||p.k==='door'||p.k==='slab'||!p.own||!within(e.x,e.y))continue;const P=silhouettes.get(p.own)||[];faces(p,V=>{for(const v of V){const [x,y,z]=local(v);if(z>=0&&z<=h)P.push([x+Math.min(z,1.8)*.22*solarSlope,y-Math.min(z,1.8)*.34*solarSlope,0]);if(enhanced&&z>=-.01&&z<=.12){const q=contacts.get(p.own)||[];q.push([x,y,0]);contacts.set(p.own,q)}}});if(P.length)silhouettes.set(p.own,P)}
  out.push('<g data-cast-shadows="true" fill-opacity="'+F(str*.60)+'" stroke="none">');for(const P of silhouettes.values()){let C=hull(P);for(const [i,v,sign] of [[0,0,1],[0,w,-1],[1,near,1],[1,n-m,-1]]){C=clip(C,i,v,sign);if(C.length<3)break}if(C.length>=3)out.push(surface(C,shadowInk))}out.push('</g>');if(enhanced){out.push('<g data-contact-shadows="true" fill-opacity="'+F(str*.38)+'" stroke="none">');for(const P of contacts.values()){let C=hull(P);for(const [i,v,sign] of [[0,0,1],[0,w,-1],[1,near,1],[1,d,-1]]){C=clip(C,i,v,sign);if(C.length<3)break}if(C.length>=3)out.push(surface(C,shadowInk))}out.push('</g>')}}
+ out.push('</g>');
  for(const p of [...parts,...(curtains?curtainParts(model,measuredRooms):[])]){
   const e=p.stylesCurtain?{o:'curtain',x:p.x,y:p.y}:extra[p.own-1];if(!e)continue;
   const wall=p.k==='wall',item=e.o,glass=p.c===6;
@@ -286,12 +304,12 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  if(roomLights)out.push('<g data-room-light="true" stroke="none">'+rect(x0,top,w*scale,h*scale,'#fff6df','opacity=".075"')+'</g>');
  if(objectLights){out.push('<g data-object-lights="true" stroke="none">');for(const q of lighting){const [x,y,z]=q.local;if(x<0||x>w||y<near||y>d||z>h||z<0)continue;const p=proj(q.local),radius=Math.max(4*U,Math.min(34*U,scale*.65));out.push('<circle cx="'+F(p[0])+'" cy="'+F(p[1])+'" r="'+F(radius)+'" fill="url(#fixtureGlow)"/>')}out.push('</g>')}out.push('</g>');
  for(const i of edge)out.push(rect(i?X:xL,top,border,h*scale,dark,cutPen));
- out.push(rect(xL,top-border,xR-xL,border,dark,cutPen),rect(xL,bottom,xR-xL,border,dark,cutPen));
+ const cutAt=Math.min(d-.01,near+.08),sections=cutIntervals(footprintLoops,footprintVoids,cutAt,w);for(const [a,b] of sections){const x=x0+a*scale,span=(b-a)*scale;if(!roofless)out.push(rect(x,top-border,span,border,dark,cutPen+' data-presentation-section-edge="true"'));out.push(rect(x,bottom,span,border,dark,cutPen+' data-presentation-section-edge="true"'))}
  const footer=H-19*U;
  out.push(line([12*U,footer-5*U],[W-12*U,footer-5*U],'stroke="'+pale+'" stroke-width="'+thin+'"'),
   txt(12*U,footer+2*U,(title||name).slice(0,50),5*U,'font-weight="bold"'),
   txt(12*U,footer+8*U,(subtitle||styleName+L(' · Assumed height',' · Altura supuesta')).slice(0,64),3.2*U),
   txt(W-12*U,footer+2*U,(studio||'Blackline Styles').slice(0,32),3.8*U,'text-anchor="end"'),
   txt(W-12*U,footer+8*U,L('Section height ','Altura del corte ')+fmt(h)+' m',3.1*U,'text-anchor="end"'),'</svg>');
- return {svg:out.join('').replace('<!--DETAIL_GRADES-->',[...grades.values()].map(q=>q.svg).join('')),W,H,fits:true,scale,faces:body.length+caps.length,back:back.size,fixtures:lamps.length,windows:windows.length};
+ return {svg:out.join('').replace('<!--DETAIL_GRADES-->',[...grades.values()].map(q=>q.svg).join('')),W,H,fits:true,scale,faces:body.length+caps.length,back:back.size,fixtures:lamps.length,windows:windows.length,floorContours:footprint.loops.length};
 }
