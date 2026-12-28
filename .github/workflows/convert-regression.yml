@@ -27,6 +27,7 @@ jobs:
         with:
           node-version: '22'
       - run: node convert/mesh.test.cjs
+      - run: node --test tests/convert-plan-trace.test.cjs tests/convert-plan-architecture.test.cjs
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - name: Serve static site and test calibrated floor plan vectorizer

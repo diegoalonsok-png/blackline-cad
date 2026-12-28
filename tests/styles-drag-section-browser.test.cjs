@@ -34,14 +34,13 @@ test('browser: draggable Styles A–A marks update actual section in both views 
 
   const view=name=>ev('Array.from(document.querySelectorAll("#views button")).find(x=>x.textContent==='+JSON.stringify(name)+').click();true');
   const state=()=>ev('({box:window.STYLES_APP.scene.box,pct:document.querySelector("#styles-cut-percent")?.value,svg:window.STYLES_APP.last?.svg,section:document.querySelector("#sheet [data-section]")?.outerHTML,cut:document.querySelector("#sheet [data-section-mark] path:not([data-cut-hit])")?.getAttribute("d")})');
-  const drag=async target=>{
+  const drag=async (target,touch=false)=>{
    await until('window.STYLES_APP.last?.cutRail?.length===17&&document.querySelector("#sheet [data-cut-hit]")');
    await ev('document.querySelector("#sheet [data-section-mark]").scrollIntoView({block:"center",inline:"center"});true');
    const coords=await ev('(()=>{const g=document.querySelector("#sheet [data-section-mark]"),M=g.parentNode.getScreenCTM(),r=window.STYLES_APP.last.cutRail,pt=i=>{const p=new DOMPoint(...r[i]).matrixTransform(M);return [p.x,p.y]},k=Number(document.querySelector("#styles-cut-percent").value)/5;return {a:pt(k),b:pt('+target+')}})()');
    const [x,y]=coords.a,[u,v]=coords.b;
-   await call('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',buttons:1,clickCount:1});
-   for(let j=1;j<=6;j++)await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:x+(u-x)*j/6,y:y+(v-y)*j/6,button:'none',buttons:1});
-   await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:u,y:v,button:'left',buttons:0,clickCount:1});
+   if(touch){await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:0}]});for(let j=1;j<=6;j++)await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+(u-x)*j/6,y:y+(v-y)*j/6,id:0}]});await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+   else{await call('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',buttons:1,clickCount:1});for(let j=1;j<=6;j++)await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:x+(u-x)*j/6,y:y+(v-y)*j/6,button:'none',buttons:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:u,y:v,button:'left',buttons:0,clickCount:1})}
    await until('document.querySelector("#styles-cut-percent").value==="'+(target*5)+'"&&window.STYLES_APP.last.svg.includes("data-section-mark")');
   };
   await ev('(()=>{const x=document.querySelector("#try");x.value="T-2D-L-090b";x.dispatchEvent(new Event("change"));return true})()');
@@ -52,6 +51,7 @@ test('browser: draggable Styles A–A marks update actual section in both views 
   await view('Plan + perspective section');const ortho=await state();assert.equal(ortho.pct,'45');
   await drag(3);const moved=await state();assert.equal(moved.pct,'15');assert.deepEqual(moved.box,before.box);assert.notEqual(moved.svg,ortho.svg);assert.notEqual(moved.section,ortho.section,'orthogonal plan redraws the actual cut');assert.notEqual(moved.cut,ortho.cut);
   assert.ok(!moved.svg.includes('data-cut-hit')&&!moved.svg.includes('aria-valuenow'));
+  await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});await drag(5,true);const touched=await state();assert.equal(touched.pct,'25');assert.notEqual(touched.section,moved.section);assert.deepEqual(touched.box,before.box);
   assert.deepEqual(errors.filter(s=>s.includes('styles/app.mjs')||s.includes('styles/interior.mjs')),[]);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
 });
