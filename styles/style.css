@@ -63,3 +63,6 @@ button,input,select{font:inherit;color:inherit;background:var(--paper);border:1p
 
 /* The optional data sheet grows the actual paper, not the view's scale. */
 #house-data-page{flex-basis:100%;font-size:12px;line-height:1.4;opacity:.86;text-align:center}#house-data-page[hidden]{display:none}#house-data-sheet[aria-pressed=true]{box-shadow:inset 0 -3px #e2a33a;border-color:#e2a33a}
+
+/* La lámina es un área de pan/zoom. Evitar el resaltado de títulos al arrastrar; no afecta el SVG descargado ni #print. */
+#sheet>svg,#sheet>svg text{-webkit-user-select:none;user-select:none}
