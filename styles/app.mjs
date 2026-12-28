@@ -5,7 +5,7 @@ import {stockText} from '../assets/stock-layers.mjs';
 import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from './engine.mjs?v=15';import {turnOf,setTurn} from '../axo/norte.mjs';import {detectNorth,degrees,northVector} from './solar-orientation.mjs?v=1';import * as AX from './axo.mjs?v=14';import {palette as furniturePalette} from './paleta.mjs?v=3';
 import {objectPresentation,objectsPanel,TYPES_FOR_PALETTE} from './objects.mjs?v=3';
 import {withStylesHouseData} from './house-data.mjs?v=2';
-import {nativeSheets} from './native-sheets.mjs?v=1';
+import {nativeSheets} from './native-sheets.mjs?v=2';
 const $=id=>document.getElementById(id),store={get(k){try{return localStorage.getItem('blackline-styles-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('blackline-styles-'+k,v)}catch{}}};
 let loading=false,catalogItem=null,native=null,nativeEpoch=0;
 let es=(new URLSearchParams(location.search).get('lang')||store.get('lang')||'en')==='es',style={...STYLES.find(s=>s.id===store.get('style'))||STYLES[0]},scene=null,parsed=null,last=null,busy=0,fullDrawing=false,wallLayer=null;const L=(e,s)=>es?s:e;
