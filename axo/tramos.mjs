@@ -4,20 +4,69 @@ import {flights,stairOf} from './niveles.mjs';
 const stair=/escaler|stair|pelda[nñ]|escal[oó]n|huella.?esc/i;
 const rad=Math.PI/180;
 export function stairData(d,p){
- const S=[];
+ const S=[],groups=new Map();
  for(const e of d.entities){
   const layer=(e.layer||'')+' '+(d.inserts?.[e.src]?.name||'');
   const named=stair.test(layer)&&!/hatch|sombr|rellen|deck|pavim|madera|solado|barand|rail/i.test(layer);
-  if(!named||!['line','polyline'].includes(e.type))continue;
+  if(!named)continue;
+  const ref=e.src>=0?d.inserts?.[e.src]:null;
+  if(ref&&stair.test(ref.name)){
+   if(!groups.has(ref))groups.set(ref,[]);
+   groups.get(ref).push(e);continue;
+  }
+  if(!['line','polyline'].includes(e.type))continue;
   const {c,k}=p.at,P=(e.pts||[e.a,e.b]).filter(Boolean).map(q=>[(q.x-c[0])*k,(q.y-c[1])*k]);
   for(let i=1;P.length>1&&i<P.length+Number(!!e.closed);i++)S.push([...P[i-1],...P[i%P.length],'stairs']);
  }
+ return [...flightsOf(S),...[...groups].flatMap(([b,es])=>blockFlight(b,es,p.at))];
+}
+// Los bloques de la herramienta Escalera se dibujan en su eje local.
+// Separarlos por inserción evita juntar tramos de dos escaleras vecinas.
+function blockFlight(ref,E,{c,k}){
+ const a=ref.rot||0,u=Math.cos(a),v=Math.sin(a),r=a/rad,S=[],X=[],Y=[];
+ const xy=q=>{const x=(q.x-c[0])*k,y=(q.y-c[1])*k;return [x*u+y*v,y*u-x*v]};
+ const at=(x,y)=>({x:x*u-y*v,y:y*u+x*v,r});
+ for(const e of E){
+  if(!['line','polyline','rect'].includes(e.type))continue;
+  const pts=(e.pts||[e.a,e.b]).filter(Boolean).map(xy);
+  if(e.type==='rect'&&pts.length===2){const [q,w]=pts;pts.splice(1,1,[w[0],q[1]],w,[q[0],w[1]])}
+  for(const [x,y] of pts){X.push(x);Y.push(y)}
+  for(let i=1;i<pts.length+Number(!!e.closed||e.type==='rect');i++)S.push([...pts[i-1],...pts[i%pts.length],'stairs']);
+ }
+ const name=ref.name,rows=flights(S),x=Math.min(...X),y=Math.min(...Y),W=Math.max(...X)-x,D=Math.max(...Y)-y;
+ if(/caracol|spiral|curva|curved/i.test(name)){
+  const arc=E.filter(e=>['arc','circle'].includes(e.type)&&e.r*k>.58).sort((a,b)=>b.r-a.r)[0];
+  if(arc&&S.length>=6){
+   const spiral=/caracol|spiral/i.test(name),R=arc.r*k,inner=spiral?.1:R*.4;
+   return [{o:spiral?/inversa|clockwise/i.test(name)?'stair-spiral-clockwise':'stair-spiral':'stair-semicircle',...at(...xy(arc.c)),p:{h:2.8,d:R-inner,innerRadius:inner,n:spiral?14:12,turnAngle:spiral?300:180}}];
+  }
+ }
+ if(!rows.length)return [];
+ const f=rows.find(q=>q.r===0);
+ if(f&&/en [lL]\b|l stair/i.test(name)&&W>f.w+.5&&D>f.w+.5){
+  const left=f.x>x+W/2,len=D-f.w,second=W-f.w,n1=f.n-1,n2=Math.max(3,Math.round(second/.28));
+  const t=at(f.x,y+(len+second)/2);
+  return [{o:'stair-l',...t,r:r+(left?90:270),...(!left?{m:1}:{}),p:{w:len+second,d:f.w,n:n1+n2,h:Math.min(2.9,(n1+n2)*.19),firstRun:len}}];
+ }
+ if(f&&rows.length===2&&/recta con descanso|straight.*landing/i.test(name)){
+  const run=D-f.w;
+  return [{o:'stair-landing',...at(f.x,y+run/2),r:r+90,p:{w:run,d:f.w,h:2.8,n:rows.reduce((s,b)=>s+b.n-1,0)}}];
+ }
+ if(f&&/en u|u stair/i.test(name)&&rows.length>=2&&W>=2*f.w-.01&&W<=2*f.w+2){
+  return [{o:'ustair',...at(x+W/2,y+D/2),p:{w:f.w,d:f.d,gap:W-2*f.w,h:2.9,r:2.9/(f.n*2)+.0005}}];
+ }
+ return flightsOf(S).map(q=>({...q,...at(q.x,q.y),r:q.r+r}));
+}
+export function flightsOf(S){
  const rows=flights(S).filter(f=>f.d>=.22&&f.d<=.4&&f.n<=28);
- const stairs=rows.map(f=>({o:'stair',x:f.x,y:f.y,r:f.r,p:{w:f.w,h:f.n*.17,d:f.d,r:.17,rail:'none'}}));
+ const stairs=rows.map(f=>({o:'stair',x:f.x,y:f.y,r:f.r,p:{w:f.w,h:f.n*.17,d:f.d,r:.17,rail:'wires'}}));
  if(rows.length===2&&Math.abs(rows[0].r-rows[1].r)<2&&Math.abs(rows[0].n-rows[1].n)<3){
   const [a,b]=rows,u=Math.cos(a.r*rad),v=Math.sin(a.r*rad),dx=a.x-b.x,dy=a.y-b.y;
   if(Math.abs(dx*v-dy*u)<.25&&Math.abs(Math.abs(dx*u+dy*v)-(a.w+b.w)/2)<.34){
-   const q=stairOf({segs:S},{segs:[]},.17*(a.n+b.n));if(q?.piece.o==='ustair')return [q.piece];
+   const q=stairOf({segs:S},{segs:[]},.17*(a.n+b.n));if(q?.piece.o==='ustair'){
+    q.piece.p.gap=+Math.max(0,Math.abs(dx*u+dy*v)-(a.w+b.w)/2).toFixed(3);
+    return [q.piece];
+   }
   }
  }
  return stairs;

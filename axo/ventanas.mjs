@@ -88,8 +88,10 @@ export function framesOf({segs,windowIds=[]}){
   }
   const u=(left+right)/2,v=(low+high)/2,w=right-left,t=high-low;
   if(w<.3||w>12||t<.018||t>.65||w<1.5*t)continue;
-  const f={x:c*u-s*v,y:s*u+c*v,r:(Math.atan2(s,c)/D+180)%180,w,t,blockOnly:true};
-  if(!frames.some(q=>matches(q,f)))frames.push(f);
+  const awning=lines.every(s=>s[4]==='VENTANAS_PROYECTANTES');
+  const f={x:c*u-s*v,y:s*u+c*v,r:(Math.atan2(s,c)/D+180)%180,w,t,...(awning?{framed:true,awning:true}:{blockOnly:true})};
+  const same=frames.find(q=>matches(q,f));
+  if(!same)frames.push(f);else if(awning)same.awning=true;
  }
  for(const f of glazed){
   const same=frames.find(q=>overlaps(q,f,-Math.min(q.w,f.w)*.6));
@@ -101,6 +103,7 @@ export function framesOf({segs,windowIds=[]}){
 
 // El ancho de la abertura lo dan los filos del dibujo, no la distancia hasta
 // el siguiente tramo de muro largo. Conservar los dos paños y el machón.
+export const frameStyle=f=>f.awning?{st:'bl-carp3-awning-white-plain',sill:1.2,h:1}:f.leaves?{leaves:f.leaves,st:'sliding'}:{};
 export function fitFrames(frames,walls,openings){
  for(const f of frames){
   if(openings.some(o=>o.o!=='window'&&overlaps(f,o,-.02)))continue;
@@ -108,11 +111,11 @@ export function fitFrames(frames,walls,openings){
   if(!host&&f.blockOnly)continue;
   if(!host)walls.push({x:f.x,y:f.y,r:f.r,t:f.t,w:f.w+.08});
   const same=openings.find(o=>o.o==='window'&&matches(f,o)&&Math.abs(f.w-o.w)<.01);
-  if(same){if(f.leaves)Object.assign(same,{leaves:f.leaves,st:'sliding'});continue}
+  if(same){if(!f.awning||same.sill==null)Object.assign(same,frameStyle(f));continue}
   for(let i=openings.length-1;i>=0;i--){
    if(openings[i].o==='window'&&overlaps(f,openings[i],-.025))openings.splice(i,1);
   }
-  openings.push({o:'window',x:f.x,y:f.y,r:f.r,w:f.w,...(f.leaves?{leaves:f.leaves,st:'sliding'}:{})});
+  openings.push({o:'window',x:f.x,y:f.y,r:f.r,w:f.w,...frameStyle(f)});
  }
 }
 

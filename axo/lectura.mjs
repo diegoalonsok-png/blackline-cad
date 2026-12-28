@@ -3,6 +3,30 @@
 const walls=/muro|wall|pared|mamp|tabique/i;
 const metal=/marco.*(?:alumin|carp)|alum.*frame/i;
 const pane=/vidri|glass|glaz/i;
+const projection=/proyec|projec|apertura|swing|overhead/i;
+// Las diagonales indican el giro de la hoja, no el fondo del marco. Exigir
+// jambas opuestas, un perfil transversal y un paño dentro del espesor.
+const awningLayer='VENTANAS_PROYECTANTES';
+function compactFrame(list,k){
+ if(!list.some(e=>projection.test(e.layer))||!list.some(e=>walls.test(e.layer)))return false;
+ const lines=list.filter(e=>e.type==='line'&&!projection.test(e.layer));
+ for(const a of lines){
+  if(!walls.test(a.layer))continue;
+  const dx=a.b.x-a.a.x,dy=a.b.y-a.a.y,l=Math.hypot(dx,dy),t=l*k;
+  if(t<.075||t>.25)continue;
+  const local=p=>{const x=(p.x-a.a.x)*k,y=(p.y-a.a.y)*k;return [(x*dy-y*dx)/l,(x*dx+y*dy)/l]};
+  for(const b of lines){
+   if(!metal.test(b.layer))continue;
+   const [u,v]=local(b.a),[x,y]=local(b.b),w=Math.abs(u);
+   if(w<Math.max(.3,2*t)||w>1.2||Math.abs(u-x)>.01||Math.abs(Math.min(v,y))>.02||Math.abs(Math.max(v,y)-t)>.02)continue;
+   const edges=list.filter(e=>!projection.test(e.layer)).flatMap(coords).map(local);
+   if(!edges.every(([s,z])=>s/u>=-.03&&s/u<=1.03&&z>=-.02&&z<=t+.02))continue;
+   const glass=list.filter(e=>pane.test(e.layer)).flatMap(coords).map(local);
+   if(glass.length&&glass.every(([,z])=>z>.001&&z<t-.001)&&Math.max(...glass.map(p=>p[0]))-Math.min(...glass.map(p=>p[0]))>w*.5)return true;
+  }
+ }
+ return false;
+}
 const toilet=/sanit|baño|bano|bath|plumb/i;
 const coords=e=>e.pts||(e.a&&e.b?[e.a,e.b]:e.c?[e.c]:e.p?[e.p]:[]);
 function bounds(list){
@@ -73,6 +97,7 @@ export function interpret(d,k){
   }else if(al&&glass&&k>0){
    const [x,y,X,Y]=bounds(list),L=Math.max(X-x,Y-y)*k,S=Math.min(X-x,Y-y)*k;
    if(list.some(e=>e.type==='arc'&&e.r*k>.48&&e.r*k<1.65))name='door';
+   else if(L<1.5&&list.length<150&&!/puert|door/i.test(n+' '+layer)&&compactFrame(list,k)){name='window';layer=awningLayer}
    else if(S<=.24&&S>=.065&&L>=.6&&L>3*S)name='window';
    else if(L<.8){name='carpinteria';if(list.some(e=>walls.test(e.layer)))roles.set(i,'CARPINTERIA')}
   }
@@ -83,7 +108,7 @@ export function interpret(d,k){
  if(!skip&&!roles.size&&!steps.length)return {...d,inserts};
  const entities=[];
  for(const e of d.entities){
-  if(floor.has(e)||skip?.(e))continue;
+  if(floor.has(e)||skip?.(e)||roles.get(e.src)===awningLayer&&projection.test(e.layer))continue;
   entities.push(roles.has(e.src)?{...e,layer:roles.get(e.src)}:e);
  }
  return {...d,entities,inserts,steps,elevation:!!skip};

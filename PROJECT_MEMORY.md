@@ -334,3 +334,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 ### 2026-12-28 UTC · AXO · equipamiento y circulación
 - Leer mesadas rectas, en L y U por contorno, respaldo, mobiliario y artefactos. Conservar bacha y anafe en su tramo, también en el modo detallado. Separar lavadero, corredizas embutidas y escaleras.
 - Los tramos con huellas identificadas se construyen también con una sola planta. Las tramas de accesos o pisos no son escaleras. El banco de 405 archivos compara la geometría interpretada, no garantiza equivalencia con la intención del proyectista.
+
+### 2026-12-28 UTC · AXO · estilos BIM, mesa de edición y escalera de ARQASSIST
+- Paleta BIM flotante en AXO, búsqueda y recambio de carpinterías. Capataz permite colocar y reemplazar en su planta antes de aplicar. Se comprueba el alojamiento de los vanos al construir. Se comparten las revisiones con el CAD.
+- La colección de Blocks comparte 25 muebles y artefactos, 14 escaleras y 7 barandas con AXO. Regenerar las tablas mediante node scripts/axo-catalogo.mjs si cambian los catálogos del CAD. El campo de ARQASSIST se adapta al ancho sin modificar el candado de la interfaz.
+- Pruebas en tests/axo-mesa.test.mjs y tests/axo-browser.test.cjs. En amb-estar-09 se conservan los dos tramos, el descanso y la salida al deck. La altura es estimada cuando no hay cotas de nivel. El banco de 405 dibujos mide la coherencia interna de la conversión y no certifica cada elemento de obra.

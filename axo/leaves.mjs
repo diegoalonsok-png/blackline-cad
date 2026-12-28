@@ -1,11 +1,13 @@
 /* Blackline Axo · carpinterías (24 dic 2026). Cada estilo se arma con las medidas del vano: cambiarlo no toca el muro ni el hueco. */
+import {variants,bimLeaf} from './carpinteria.mjs';
 import {A,BLACK,GLASS} from './colors.mjs';
-export const WINDOWS=[['panes','Fixed panes','Paños fijos'],['fixed','Single pane','Paño entero'],['sliding','Sliding','Corrediza'],['casement','Casement','De abrir'],['transom','With fanlight','Con banderola'],['grid','Small panes','Vidrio repartido'],['arch','Arched','De arco'],['louvre','Louvres','Celosía'],['shutters','With shutters','Con postigos']];
-export const DOORS=[['plain','Plain','Lisa'],['panel','Panelled','De tableros'],['glazed','Glazed','Vidriada'],['double','Double','Doble hoja'],['half','Half glazed','Medio vidrio'],['folding','Glass folding','Plegable vidriada'],['sliding','Glazed sliding','Corrediza vidriada'],['pocket','Pocket door','Corrediza embutida'],['pocketGlass','Glazed pocket door','Embutida vidriada']];
+export const WINDOWS=[['panes','Fixed panes','Paños fijos'],['fixed','Single pane','Paño entero'],['sliding','Sliding','Corrediza'],['casement','Casement','De abrir'],['transom','With fanlight','Con banderola'],['grid','Small panes','Vidrio repartido'],['arch','Arched','De arco'],['louvre','Louvres','Celosía'],['shutters','With shutters','Con postigos'],...variants(false)];
+export const DOORS=[['plain','Plain','Lisa'],['panel','Panelled','De tableros'],['glazed','Glazed','Vidriada'],['double','Double','Doble hoja'],['half','Half glazed','Medio vidrio'],['folding','Glass folding','Plegable vidriada'],['sliding','Glazed sliding','Corrediza vidriada'],['pocket','Pocket door','Corrediza embutida'],['pocketGlass','Glazed pocket door','Embutida vidriada'],...variants(true)];
 export const stylesOf=door=>door?DOORS:WINDOWS;
 export const styleOf=(v,door)=>stylesOf(door).some(s=>s[0]===v)?v:stylesOf(door)[0][0];
 /** Vano o: at, w, sill; alto h libre. box(u,z,ancho,alto,fondo,color,uso,corrimiento). band(dentro,fuera,fondo,color,uso) cierra una franja entre dos líneas (u,z). */
 export function leaf(o,h,th,wall,box,band){
+ if(bimLeaf(o,h,th,box,GLASS,BLACK))return;
  const u0=o.at,z0=o.sill,W=o.w,k=o.door?'door':'window',c=o.door?o.c??A:o.own||o.st?o.c??A:A,ring=(u,z,w,hh,b,d,off=0)=>{for(const s of [-1,1])box(u+s*(w-b)/2,z,b,hh,d,c,k,off);box(u,z,w-b*2,b,d,c,k,off);box(u,z+hh-b,w-b*2,b,d,c,k,off)},glass=(u,z,w,hh,off=0)=>box(u,z,w,hh,.014,GLASS,k,off),pull=(u,z,s=1)=>{for(const f of [-1,1])box(u,z,.03,.14*s,.03,BLACK,k,f*.05)},row=(w,most)=>Math.max(1,Math.ceil(w/most-.05));
  // El riel y las hojas de la embutida quedan en el eje del tabique.
  if(o.door&&/^pocket/.test(o.st)){
