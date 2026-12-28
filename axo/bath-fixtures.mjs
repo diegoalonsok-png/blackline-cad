@@ -4,6 +4,10 @@
 import {roomsIn,barsOf} from './rooms.mjs';
 const BATH=/\b(?:baño|bano|bathroom|bath|toilette|w\.?c\.?|lavatory|washroom)\b/i;
 const NOT_BATH=/\b(?:cocina|kitchen|living|estar|comedor|dining|bedroom|dormitorio|lavadero|laundry)\b/i;
+const KITCHEN=/\b(?:cocina|kitchen)\b/i;
+const NOT_KITCHEN=/\b(?:ba[ñn]o|bathroom|bath|toilette|w\.?c\.?|lavatory|washroom|living|estar|sala|comedor|dining|bedroom|dormitorio|lavadero|laundry|studio|estudio|garage|cochera)\b/i;
+const KITCHEN_INCOMPATIBLE=/^(?:wc|bidet)$/;
+const sinkLayer=/(?:cocina?|kitchen|kitch|kq)[\s_-]*(?:bacha|sink|pileta|fregadero)|(?:bacha|sink|pileta|fregadero)[\s_-]*(?:cocina?|kitchen)/i;
 const WET=/^(?:wc|bidet|basin|tub|shower)$/;
 export const BATH_INCOMPATIBLE=/^(?:kitchen|island|fridge|hob|oven|sofa|armchair)$/;
 const rad=Math.PI/180,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),round=x=>Math.round(x*1000)/1000;
@@ -47,11 +51,35 @@ export function reviewBathroomFixtures(p,R){
   if(q.o===o)return;
   corrected.push({from:q.o,to:o,x:t.x,y:t.y,reason});
   q.o=o;q.p=params;delete q.kit;delete q.kt;
-  if(o==='box'){q.c=0;q.fixtureReview=true}
+  if(o==='box'){q.c=0;q.fixtureReview=true;q.fixtureContext=reason.includes('kitchen')?'kitchen':'bath'}
  };
  for(const r of rooms){
   const items=source.filter(t=>inMeasuredRoom(t,r)),labels=labelOf(r),name=(r.name?.en||'')+' '+(r.name?.es||'');
-  if(!items.length||NOT_BATH.test(labels)||!(BATH.test(labels)||BATH.test(name)||r.area<=15&&items.filter(t=>WET.test(t.o)).length>=2))continue;
+  if(!items.length)continue;
+  // A kitchen from explicit text (not an inferred name), or two different
+  // source-named kitchen anchors. Do not use the misclassified WC itself to
+  // decide the room, and do not recategorize a mixed or unlabelled wet room.
+  const certain=items.map(t=>g(t).src).filter(s=>s?.sure);
+  const sourceKitchen=certain.some(s=>s.k==='kitchen')&&certain.some(s=>s.k==='fridge')&&!certain.some(s=>/^(?:wc|bidet|shower|tub|bed|sofa|dining)$/.test(s.k))&&!items.some(t=>/^(?:bed|sofa|dining|shower|tub)$/.test(t.o));
+  const kitchen=!NOT_KITCHEN.test(labels)&&(KITCHEN.test(labels)||sourceKitchen);
+  if(kitchen){
+   for(const t of items){
+    if(t.o==='box'&&t.fixtureReview&&t.fixtureContext==='kitchen'){doubtful.push({x:t.x,y:t.y,k:'kitchenFixture'});continue}
+    if(!KITCHEN_INCOMPATIBLE.test(t.o))continue;
+    const {src,w,d,L,S,ink}=g(t),ids=new Set(t.ids||[]),layers=(p.segs||[]).filter(q=>ids.has(q[5])).map(q=>String(q[4]||''));
+    // A sink-specific kitchen source/layer plus a plausible footprint and
+    // independent tap lines is needed to reconstruct an existing kitchen sink.
+    // A WC name or a tap alone is never evidence of a stove/fridge or sink.
+    if(!src?.sure&&L>=.38&&L<=.95&&S>=.28&&S<=.65&&ink>.025&&(src?.sub==='sink'||layers.some(l=>sinkLayer.test(l)))){
+     revise(t,'kitchen',{w:round(w),d:round(d),sink:0,hob:'none',upper:false},'kitchen-sink-evidence');continue;
+    }
+    revise(t,'box',{w:round(clamp(w,.2,4)),d:round(clamp(d,.2,2)),h:.45},'unconfirmed-kitchen-fixture');
+    doubtful.push({x:t.x,y:t.y,k:'kitchenFixture'});
+   }
+   continue;
+  }
+  // Mixed text is not sufficient evidence for either room.
+  if(KITCHEN.test(labels)||NOT_BATH.test(labels)||!(BATH.test(labels)||BATH.test(name)||r.area<=15&&items.filter(t=>WET.test(t.o)).length>=2))continue;
   const already=items.some(t=>t.o==='bidet');
   // Strong evidence: a bidet has a drain in the bowl on the tap layer,
   // unlike a WC with a rear flushing tank. Do not create another toilet/bidet.
