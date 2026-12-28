@@ -52,3 +52,38 @@ test('paired wall outlines with both caps and perpendicular contact; detached th
  const hit=(x,y)=>r.wallRects.some(([a,b,c,d])=>x>=a&&x<c&&y>=b&&y<d);
  assert.ok(hit(500,110));assert.ok(hit(110,300));assert.ok(!hit(400,410));assert.equal(r.audit.outlineBands,2);assert.ok(r.audit.outlinedArea>0);assert.ok(r.layers.includes(A.REVIEW));assert.equal(r.doors.length,0);
 });
+
+// Center-pivot and framed swing glyphs: the wall gap is measured independently
+// of the leaf. These raw mask fixtures isolate symbol recognition from wall extraction.
+function swingFixture(kind='center',short=false,reverse=false){
+ const w=800,h=600,k=.01,mask=new Uint8Array(w*h),wall=new Uint8Array(w*h);
+ const rect=(x0,y0,x1,y1,physical=false)=>{for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){mask[y*w+x]=1;if(physical)wall[y*w+x]=1}};
+ const left=[80,280,300,300],right=short?[390,280,400,300]:[390,280,700,300],rects=[left,right];if(short)rects.push([400,240,420,400]);
+ if(kind==='blocked')rects.push([340,280,350,300]);
+ for(const r of rects)rect(...r,true);
+ const inset=kind==='framed'?3.5:0,cx=reverse?390-inset:300+inset,cy=290,radius=90-2*inset,dir=reverse?-1:1,swing=reverse?1:-1;
+ const leaf=['center','framed','attached','blocked','circle','chair'].includes(kind),arc=['center','framed','attached','blocked','arc','chair'].includes(kind);
+ for(let y=190;y<390;y++)for(let x=200;x<490;x++){
+  const a=(x+.5-cx)*dir,b=(y+.5-cy)*swing;
+  if(leaf&&Math.abs(a)<.85&&b>=0&&b<=radius)mask[y*w+x]=1;
+  if(arc&&a>=0&&b>=0&&Math.abs(Math.hypot(a,b)-radius)<.9)mask[y*w+x]=1;
+  if(kind==='circle'&&Math.abs(Math.hypot(a-50,b-50)-32)<1)mask[y*w+x]=1;
+ }
+ if(kind==='framed'){const z=Math.round(cx);rect(z-1,287,z+1,299);rect(387,284,389,296)}
+ if(kind==='attached')rect(300,197,325,200);
+ if(kind==='chair'){rect(300,195,330,198);rect(327,195,330,230);rect(300,227,330,230)}
+ return {w,h,k,mask,wall,rects,cx,cy,radius};
+}
+test('mid-wall pivots and framed leaves retain measured hinge and radius in both directions',()=>{
+ for(const [kind,short,reverse] of [['center',false,false],['center',false,true],['framed',false,false],['framed',true,false]]){
+  const f=swingFixture(kind,short,reverse),r=O.detect(f.mask,f.wall,f.w,f.h,f.k,f.rects);
+  assert.equal(r.length,1,kind+' short='+short+' reverse='+reverse);
+  assert.ok(Math.hypot(r[0].center[0]-f.cx,r[0].center[1]-f.cy)<=2);
+  assert.ok(Math.abs(r[0].radius-f.radius)<=2);
+ }
+});
+test('negative bank: arc alone, circle, chair, attached linework, and blocked gap stay unclassified',()=>{
+ for(const kind of ['arc','circle','chair','attached','blocked']){
+  const f=swingFixture(kind),r=O.detect(f.mask,f.wall,f.w,f.h,f.k,f.rects);assert.equal(r.length,0,kind);
+ }
+});

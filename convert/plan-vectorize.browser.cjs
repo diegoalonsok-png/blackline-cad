@@ -95,7 +95,8 @@ const base=process.env.CONVERT_URL||'http://127.0.0.1:8765/convert/';
    const layouts=[
     {name:'studio',walls:[[100,100,750,120],[100,120,120,650],[730,120,750,650],[120,630,430,650],[520,630,730,650]],door:[430,630,90]},
     {name:'two-bedroom',walls:[[100,100,900,120],[100,120,120,700],[880,120,900,700],[120,680,480,700],[570,680,880,700],[120,350,430,370],[520,350,880,370],[380,120,400,350]],door:[480,680,90]},
-    {name:'L-courtyard',walls:[[100,100,900,120],[100,120,120,700],[880,120,900,430],[600,410,880,430],[580,430,600,700],[120,680,350,700],[440,680,580,700]],door:[350,680,90]}
+    {name:'L-courtyard',walls:[[100,100,900,120],[100,120,120,700],[880,120,900,430],[600,410,880,430],[580,430,600,700],[120,680,350,700],[440,680,580,700]],door:[350,680,90]},
+    {name:'framed-center',walls:[[100,100,750,120],[100,120,120,650],[730,120,750,650],[120,630,430,650],[520,630,730,650]],door:[433.5,640,83]}
    ];
    return layouts.map(({name,walls,door:[x,y,r]})=>{
     const c=document.createElement('canvas');c.width=1000;c.height=800;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,1000,800);g.fillStyle='black';
@@ -116,14 +117,14 @@ const base=process.env.CONVERT_URL||'http://127.0.0.1:8765/convert/';
    const first=read(txt),wall='A-WALL-CANDIDATE',door='A-DOOR-CANDIDATE',refs=(m,l)=>m.entities.filter(e=>e.type==='blockRef'&&e.layer===l),geom=(m,l)=>m.entities.filter(e=>e.layer===l);
    assert.equal(first.cad.unitCode,6);assert.ok(refs(first.cad,wall).length>=5);assert.equal(refs(first.cad,door).length,1,item.name+' evidenced door');
    assert.ok(geom(first.cad,'A-REVIEW').length);assert.ok(geom(first.flat,wall).every(e=>e.closed&&e.pts.length===4));
-   const arc=geom(first.flat,door).find(e=>e.type==='arc');assert.ok(Math.abs(arc.r-.9)<.03);
+   const arc=geom(first.flat,door).find(e=>e.type==='arc'),[hx,hy,hr]=item.door;assert.ok(Math.abs(arc.r-hr*.01)<.03);assert.ok(Math.hypot(arc.c.x-hx*.01,arc.c.y-(800-hy)*.01)<.05,item.name+' measured hinge preserved');
    const dw=page.waitForEvent('download',{timeout:190000});await page.locator('#dwg').click();const dwg=await dw,buf=await fs.readFile(await dwg.path());assert.match(buf.subarray(0,6).toString(),/^AC10\d{2}$/);
    const round=await page.evaluate(arr=>new Promise((ok,no)=>{const w=new Worker('/cad-dwg-local-worker.js',{type:'module'}),bytes=new Uint8Array(arr).buffer;w.onmessage=e=>{w.terminate();if(e.data.error)no(Error(e.data.error));else ok(new TextDecoder().decode(e.data.output))};w.onerror=no;w.postMessage({bytes,direction:'dwg-dxf'},[bytes])}),Array.from(buf));
    const rec=read(round);assert.equal(rec.cad.unitCode,6);assert.equal(refs(rec.cad,wall).length,refs(first.cad,wall).length);assert.equal(refs(rec.cad,door).length,1);
    const ra=geom(rec.flat,door).find(e=>e.type==='arc');assert.ok(Math.abs(ra.r-arc.r)<.001);assert.ok(Math.hypot(ra.c.x-arc.c.x,ra.c.y-arc.c.y)<.001);
    const bounds=m=>geom(m,wall).map(e=>[Math.min(...e.pts.map(p=>p.x)),Math.min(...e.pts.map(p=>p.y)),Math.max(...e.pts.map(p=>p.x)),Math.max(...e.pts.map(p=>p.y))].map(v=>v.toFixed(4)).join(':')).sort();
    assert.deepEqual(bounds(rec.flat),bounds(first.flat));
-   const P=await import('../axo/plan.mjs'),plan=P.planOf(rec.flat);assert.ok(plan.segs.filter(e=>e[4]===wall).length>=20);assert.ok(plan.arcs.some(a=>Math.abs(a[2]-.9)<.03));
+   const P=await import('../axo/plan.mjs'),plan=P.planOf(rec.flat);assert.ok(plan.segs.filter(e=>e[4]===wall).length>=20);assert.ok(plan.arcs.some(a=>Math.abs(a[2]-hr*.01)<.03));
    if(artifactDir){
     const path=require('node:path'),f=name=>path.join(artifactDir,item.name+name);
     await fs.writeFile(f('.jpg'),Buffer.from(item.jpg));await fs.writeFile(f('.dxf'),txt);await fs.writeFile(f('.dwg'),buf);await fs.writeFile(f('-roundtrip.dxf'),round);
