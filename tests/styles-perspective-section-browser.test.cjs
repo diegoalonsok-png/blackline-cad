@@ -72,6 +72,6 @@ test('browser: paired perspective plan and section show measured geometry, optio
   assert.ok(await ev('document.querySelector("#sheet [data-floor]")&&!document.querySelector("#sheet [data-perspective-plan]")'));
   assert.ok(await ev('!!document.querySelector("#sheet [data-plan-sunlight] polygon")'));
   assert.equal(await ev('document.querySelector("#axo3 select").value'),room);
-  assert.deepEqual(errors.filter(s=>/styles\\/app\\.mjs|styles\\/interior\\.mjs/i.test(s)),[]);
+  assert.deepEqual(errors.filter(s=>s.includes('styles/app.mjs')||s.includes('styles/interior.mjs')),[]);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
 });
