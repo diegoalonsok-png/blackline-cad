@@ -114,5 +114,11 @@ export function withStylesHouseData(base,scene,{es=false,height=2.7,scope='',PAG
  const P=housePaper(paper),ink='#24272b',doc=neutralHouseArtwork(base.svg,base.W,base.H,P),neutralHeader=doc.svg.match(/<svg\b[^>]*>/i);
  const header=neutralHeader[0].replace(/\s(?:width|height|x|y)=(?:"[^"]*"|'[^']*')/gi,'').replace(/>$/,' x="0" y="0" width="'+base.W+'" height="'+base.H+'">'),art=doc.svg.slice(neutralHeader.index).replace(neutralHeader[0],header).replace(/<[^!?][^>]*>/g,tag=>tag.replace(/(\sdata-[\w:-]+)(?=\s|\/?>)(?!\s*=)/g,'$1=""'));
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+F(L.W)+'mm" height="'+F(L.H)+'mm" viewBox="0 0 '+F(L.W)+' '+F(L.H)+'"><rect width="'+F(L.W)+'" height="'+F(L.H)+'" fill="'+P+'"/><g data-styles-original-drawing="" data-width-mm="'+base.W+'" data-height-mm="'+base.H+'">'+art+'</g><g data-styles-house-data="" data-house-paper="'+P+'" data-table-count="'+L.positions.length+'">'+L.positions.map(q=>tableSVG(q.T,q.x,q.y,P,ink)).join('')+'</g></svg>';
- return {...base,W:L.W,H:L.H,svg,houseData:{textScale:Math.round(100*factor),paper:L.key,paperColor:P,artPaperRetained:doc.retained,baseW:base.W,baseH:base.H,tables:L.positions.length,rows:tables.reduce((n,t)=>n+t.rows.length,0)}}
+ const result={...base,W:L.W,H:L.H,svg,houseData:{textScale:Math.round(100*factor),paper:L.key,paperColor:P,artPaperRetained:doc.retained,baseW:base.W,baseH:base.H,tables:L.positions.length,rows:tables.reduce((n,t)=>n+t.rows.length,0)}};
+ // Provide one movable viewport per table on request, never the complete composite as a single image.
+ Object.defineProperty(result,'transferArt',{get:()=>({base,tables:L.positions.map(({T,x,y})=>({
+   x,y,w:T.W,h:T.H,label:T.title,view:'schedule',
+   svg:'<svg xmlns="http://www.w3.org/2000/svg" width="'+F(T.W)+'mm" height="'+F(T.H)+'mm" viewBox="0 0 '+F(T.W)+' '+F(T.H)+'">'+tableSVG(T,0,0,P,ink)+'</svg>'
+ }))})});
+ return result
 }

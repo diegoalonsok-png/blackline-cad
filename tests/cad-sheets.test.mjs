@@ -36,7 +36,7 @@ test('cada viewport de planta, alzado o corte de Axo puede llevar su propio esti
   assert.match(src,/const pick=v=>\{const theme0=T0\(\),ink=IK\(v\),theme=TH\(v\),/);
   assert.match(src,/\(\(\{v,s,x,y:y0,w,T,k\}\)=>\{const ink=IK\(v\),theme=TH\(v\);/);
   assert.match(src,/\(v=>\(\{v,id,s:trim\(v,pick\(v\)\)\}\)\)\(vl\(v,id\)\)/);
-  assert.match(src,/if\(q\.s&&!q\.T&&q\.v\.id!=='axon'\)\{const Y=el\('select'/);
+  assert.match(src,/if\(q\.s&&!q\.T&&!q\.v\.styles&&q\.v\.id!=='axon'\)\{const Y=el\('select'/);
   assert.match(src,/t\('Visual style','Estilo visual'\)/);
   // Una vista con estilo propio no reutiliza la imagen de otra con otro estilo.
   assert.match(src,/key=v\.id\+\(plain\?'-line':''\)\+\(show\.shadow\?'':'-clean'\)\+\(theme\?'-'\+theme:''\)/);

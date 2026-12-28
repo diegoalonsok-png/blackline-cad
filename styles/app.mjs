@@ -6,8 +6,8 @@ import {doorKey,poseable} from './door-pose.mjs';
 import {stockText} from '../assets/stock-layers.mjs';
 import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from './engine.mjs?v=15';import {turnOf,setTurn} from '../axo/norte.mjs';import {detectNorth,degrees,northVector} from './solar-orientation.mjs?v=2';import * as AX from './axo.mjs?v=15';import {palette as furniturePalette} from './paleta.mjs?v=3';
 import {objectPresentation,objectsPanel,TYPES_FOR_PALETTE} from './objects.mjs?v=3';
-import {withStylesHouseData} from './house-data.mjs?v=3';
-import {nativeSheets} from './native-sheets.mjs?v=2';
+import {withStylesHouseData} from './house-data.mjs?v=4';
+import {packet,sendSheet} from './sheet-transfer.mjs?v=1';
 const $=id=>document.getElementById(id),store={get(k){try{return localStorage.getItem('blackline-styles-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('blackline-styles-'+k,v)}catch{}}};
 let loading=false,catalogItem=null,native=null,nativeEpoch=0;
 let es=(new URLSearchParams(location.search).get('lang')||store.get('lang')||'en')==='es',style={...STYLES.find(s=>s.id===store.get('style'))||STYLES[0]},scene=null,parsed=null,last=null,busy=0,fullDrawing=false,wallLayer=null;const L=(e,s)=>es?s:e;
@@ -149,7 +149,9 @@ function understand(layer,presentationOptions){nativeEpoch++;wallLayer=layer||nu
  if(!scene.ok)say('I could not recognise the walls, so only the lines are coloured. Choose the wall layer, or put the walls on their own layer.','No pude reconocer los muros: por ahora sólo se colorean las líneas. Elegí la capa de muros, o poné los muros en una capa propia.');else say(`Plan ready: ${n} room${n===1?'':'s'} recognised, ${scene.items.length} pieces of furniture.${blank?` ${blank} more space${blank===1?'':'s'} without a name: write it under “Room names”.`:''}${scene.ground.length?' I added the missing ground line.':''}`,`Plano listo: ${n} ambiente${n===1?'':'s'} reconocido${n===1?'':'s'}, ${scene.items.length} muebles y artefactos.${blank?` ${blank} espacio${blank===1?'':'s'} sin nombre: escribilo en «Nombres de ambientes».`:''}${scene.ground.length?' Agregué la línea de piso que faltaba.':''}`)}
 // A newly selected plan owns the preview, the export and the AXO model from
 // the moment the user selects it, not when its asynchronous DXF load finishes.
-function beginLoad(){cancelPhoto();openings={};doorSelection='';photograph.cut=0;native?.stop();nativeEpoch++;loading=true;ask3++;last=null;houseNote(null);shot3=null;src3=null;info3=null;things3=[];rev3=0;source=null;parsed=null;scene=null;sourceNorth=null;interior=null;levelIndex=null;detail.roomKey=null;detail.levelDatum=null;detail.cut=0;objectState.sync(null,null);objectPalette?.hide();objectPanel.clear();AX.forget();pal?.hide();$('sheet').replaceChildren();$('ask').hidden=true;$('fit').hidden=true;rooms();controls();say('Reading the selected plan…','Leyendo la planta seleccionada…')}
+let cancelSheetTransfer;
+function clearTransfer(){cancelSheetTransfer?.();cancelSheetTransfer=null;$('send-axo-status').hidden=true}
+function beginLoad(){clearTransfer();cancelPhoto();openings={};doorSelection='';photograph.cut=0;native?.stop();nativeEpoch++;loading=true;ask3++;last=null;houseNote(null);shot3=null;src3=null;info3=null;things3=[];rev3=0;source=null;parsed=null;scene=null;sourceNorth=null;interior=null;levelIndex=null;detail.roomKey=null;detail.levelDatum=null;detail.cut=0;objectState.sync(null,null);objectPalette?.hide();objectPanel.clear();AX.forget();pal?.hide();$('sheet').replaceChildren();$('ask').hidden=true;$('fit').hidden=true;rooms();controls();say('Reading the selected plan…','Leyendo la planta seleccionada…')}
 function loadFailed(){native?.stop();loading=false;last=null;source=null;parsed=null;scene=null;sourceNorth=null;$('sheet').replaceChildren();rooms();controls()}
 async function open(f,own,whole=!!own){if(!/\.(dxf|dwg)$/i.test(f.name))return say('Choose a DWG or DXF file.','Elegí un archivo DWG o DXF.');const turn=++busy;if(whole){catalogItem={id:'upload',en:f.name,es:f.name};tries('catalog:upload')}beginLoad();try{const t=await textOf(f);if(turn!==busy)return;await new Promise(r=>setTimeout(r,20));if(turn!==busy)return;const next=window.CAD2DDxfParser.parse(t,{explodeInserts:true,tagBlocks:true});source=t;parsed=next;loading=false;fullDrawing=whole;if(!own&&$('try').value.startsWith('amb-'))detail.cut=$('try').value==='amb-cocina-09'?45:35;wallLayer=null;if(whole){view='plan';show.texts=1;$('scale').value='auto';words()}understand();if(!own&&view==='plan')say('Example plan. Choose yours to change its style.','Plano de ejemplo. Elegí el tuyo para cambiarle el estilo.')}catch(e){if(turn!==busy)return;console.warn('STYLES',e);loadFailed();say('I found no plan lines in that file. If it is a recent DWG, save it as DXF and try again.','No encontré líneas de planta en ese archivo. Si es un DWG reciente, guardalo como DXF y probá de nuevo.')}}
 $('file').onchange=e=>{const f=e.target.files[0];if(f)open(f,true);e.target.value=''};const drop=$('drop');for(const n of ['dragover','dragleave','drop'])document.addEventListener(n,e=>{e.preventDefault();drop.classList.toggle('over',n==='dragover');if(n==='drop'&&e.dataTransfer.files[0])open(e.dataTransfer.files[0],true)});
@@ -158,7 +160,34 @@ for(const i of ['title','subtitle','studio'])$(i).oninput=draw;for(const i of ['
 $('enhance-view').onclick=()=>{presentation.enhanced=!presentation.enhanced;store.set('enhanced',presentation.enhanced?'1':'0');$('enhance-view').setAttribute('aria-pressed',String(presentation.enhanced));draw()};
 $('full-view').onclick=()=>{if(!parsed)return say('Choose a plan first.','Primero elegí un plano.');fullDrawing=true;show.texts=1;ask3++;view='plan';shot3=null;pal?.hide();$('scale').value='auto';words();understand(wallLayer)};
 $('house-data-size').onchange=e=>{houseTextScale=Number(e.target.value);store.set('data-text-size',String(houseTextScale));if(houseDataOn)redrawHouseData()};
-$('multi-sheet').onclick=()=>{if(native.active){native.stop();draw();return}if(!scene||loading||!last)return say('Wait for the current view before composing a sheet.','Esperá la vista actual antes de componer una lámina.');ask3++;native.start(viewportConfig(),viewportMeta());nativeNotice(false)};$('house-data-sheet').onclick=toggleHouseData;$('house-data-paper').onchange=e=>{housePaperChoice=e.target.value==='cream'?'cream':'white';store.set('house-data-paper',housePaperChoice);if(houseDataOn)redrawHouseData()};
+$('multi-sheet').onclick=()=>{
+ const layout=native?.layout;if(loading||!source||!last||native?.active&&!layout)return say('Wait for your sheet to finish drawing.','Esperá a que se termine de dibujar la lámina.');
+ clearTransfer();
+ const status=$('send-axo-status'),update=(state,url)=>{
+  status.hidden=false;
+  status.textContent=({
+   waiting:L('Opening AXO in a new tab. ','Abriendo AXO en otra pestaña. '),
+   loading:L('Loading viewports in AXO…','Cargando los viewports en AXO…'),
+   done:L('Sheet opened in AXO.','Lámina abierta en AXO.'),
+   timeout:L('Transfer expired. Try again and allow the new tab.','Venció el envío. Volvé a intentar y permití la pestaña nueva.'),
+   error:L('Could not open the sheet in AXO. Your original is here.','No pude abrir la lámina en AXO. El original sigue acá.')
+  })[state];
+  if(url){const a=Object.assign(document.createElement('a'),{href:url,target:'_blank',rel:'noopener',textContent:L('Open if blocked','Abrir si se bloqueó')});status.append(a)}
+ };
+ try{
+  const payload=packet({source,layer:wallLayer,layout,sheet:last,view,label:$('views').querySelector('[aria-checked=true]')?.textContent,
+   title:$('title').value.trim(),studio:$('studio').value.trim(),paper:'#ffffff'});
+  cancelSheetTransfer=sendSheet(payload,es,update)
+ }catch(e){console.warn('AXO',e);update('error')}
+};
+$('local-sheet').onclick=async()=>{
+ if(!native){
+  const trigger=$('local-sheet');trigger.disabled=true;
+  try{const {nativeSheets}=await import('./native-sheets.mjs?v=3');native=createLocalEditor(nativeSheets)}
+  catch(e){return say('Could not load local layout tools.','No pude cargar las herramientas de composición local.')}
+  finally{trigger.disabled=false}
+ }
+ if(native.active){native.stop();draw();return}if(!scene||loading||!last)return say('Wait for the current view before composing a sheet.','Esperá la vista actual antes de componer una lámina.');ask3++;native.start(viewportConfig(),viewportMeta());nativeNotice(false)};$('house-data-sheet').onclick=toggleHouseData;$('house-data-paper').onchange=e=>{housePaperChoice=e.target.value==='cream'?'cream':'white';store.set('house-data-paper',housePaperChoice);if(houseDataOn)redrawHouseData()};
 const name=x=>'plan-'+(view==='plan'?style.id:view+'-'+look)+x,save=(data,type,file)=>{const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(u),5e3)},need=()=>last||(say(loading||source?'Wait for the selected view to finish.':'Choose a plan first.',loading||source?'Esperá a que termine de dibujar la vista elegida.':'Primero elegí un plano.'),null);
 $('svg').onclick=()=>need()&&save(last.svg,'image/svg+xml',name('.svg'));$('dxf').onclick=()=>need()&&view==='plan'&&save(dxf(visibleScene(),style,{show}),'application/dxf',name('.dxf'));
 $('dwg').onclick=async()=>{if(!need()||view!=='plan')return;say('Writing the DWG…','Escribiendo el DWG…');try{const out=await worker(new TextEncoder().encode(dxf(visibleScene(),style,{show})).buffer,'dxf-dwg');save(out,'application/acad',name('.dwg'));say('DWG ready.','DWG listo.')}catch(e){console.warn(e);say('The DWG could not be written. Download the DXF: it opens in the same programs.','No se pudo escribir el DWG. Descargá el DXF: abre en los mismos programas.')}};
@@ -354,9 +383,9 @@ function nativeCommit(base){
  last=houseDataOn?withStylesHouseData(base,scene,{es,height:2.7,scope:L('Multiple viewports','Varios viewports'),textScale:houseTextScale,PAGES,page:$('page').value,paper:housePaperChoice}):base;houseNote(last);$('fit').hidden=true;return last
 }
 function nativeNotice(redraw){
- const on=!!native?.active;$('multi-sheet').setAttribute('aria-pressed',String(on));$('multi-sheet').textContent=on?L('Exit multiple viewports','Salir de varios viewports'):L('Create sheet · multiple viewports','Crear lámina · varios viewports');for(const id of ['dxf','dwg'])$(id).disabled=on||view!=='plan';$('sheet').classList.toggle('native-sheet-active',on);if(redraw)draw()
+ const on=!!native?.active;$('local-sheet').setAttribute('aria-pressed',String(on));$('local-sheet').textContent=on?L('Exit multiple viewports','Salir de varios viewports'):L('Arrange views in Styles','Organizar vistas en Styles');for(const id of ['dxf','dwg'])$(id).disabled=on||view!=='plan';$('sheet').classList.toggle('native-sheet-active',on);if(redraw)draw()
 }
-native=nativeSheets({panel:$('native-sheet-panel'),host:$('sheet'),render:renderNativeViewport,apply:applyNativeViewport,commit:nativeCommit,read:viewportConfig,t:L,views:AX.VIEWS,styleOf:k=>({...STYLES.find(s=>s.id===k)||STYLES[0]}),styleOptions:c=>c.view==='plan'?STYLES.map(s=>[s.id,L(s.en,s.es)]):AX.ORDER.map(k=>[k,L(...AX.LOOK_NAMES[k])]),notice:nativeNotice});
+const createLocalEditor=nativeSheets=>nativeSheets({panel:$('native-sheet-panel'),host:$('sheet'),render:renderNativeViewport,apply:applyNativeViewport,commit:nativeCommit,read:viewportConfig,t:L,views:AX.VIEWS,styleOf:k=>({...STYLES.find(s=>s.id===k)||STYLES[0]}),styleOptions:c=>c.view==='plan'?STYLES.map(s=>[s.id,L(s.en,s.es)]):AX.ORDER.map(k=>[k,L(...AX.LOOK_NAMES[k])]),notice:nativeNotice});
 
 tries();
 /* Baños, cocinas, habitaciones y casas de la biblioteca: se elige uno y toma el estilo que esté puesto. */

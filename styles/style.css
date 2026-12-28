@@ -76,3 +76,5 @@ button,input,select{font:inherit;color:inherit;background:var(--paper);border:1p
 #house-data-size,#house-data-paper{font:inherit;padding:7px;border-radius:5px}
 #axo3 input[type=range]{accent-color:var(--ink)}
 #styles-blinds,#styles-sun-strength{accent-color:#b77c20!important}
+
+.native-label-panel{margin:0;padding:8px;min-width:0;border:1px solid var(--line);border-radius:6px;display:grid;gap:7px}.native-label-panel legend{font-weight:650;font-size:.85rem}.native-label-panel label{font-size:.82rem}.native-label-panel select,.native-label-panel input{max-width:100%;min-width:0}.native-vp-host [data-label-ui]{cursor:move;touch-action:none;pointer-events:all}
