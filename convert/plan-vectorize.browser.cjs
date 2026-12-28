@@ -64,8 +64,8 @@ const base=process.env.CONVERT_URL||'http://127.0.0.1:8765/convert/';
    await page.locator('#metres').fill('8');await page.locator('#review').click();
    await page.waitForFunction(()=>!document.querySelector('#dxf').disabled,{},{timeout:30000});
    assert.match(await page.locator('#audit').textContent(),/0 unsupported wall pixels/);
-   const dl=page.waitForEvent('download');await page.locator('#dxf').click();const d=await dl,txt=await fs.readFile(await d.path(),'utf8'),cad=CAD2DDxfParser.parse(txt),walls=cad.entities.filter(e=>e.layer==='A-WALL-CANDIDATE');
-   assert.equal(cad.unitCode,6);assert.ok(walls.length>=5,key+' wall rectangles');assert.ok(walls.every(e=>e.type==='polyline'&&e.closed&&e.pts.length===4));assert.ok(cad.entities.some(e=>e.layer==='A-REVIEW'));
+   const dl=page.waitForEvent('download');await page.locator('#dxf').click();const d=await dl,txt=await fs.readFile(await d.path(),'utf8'),refs=CAD2DDxfParser.parse(txt),cad=CAD2DDxfParser.parse(txt,{explodeInserts:true,tagBlocks:true}),walls=cad.entities.filter(e=>e.layer==='A-WALL-CANDIDATE');
+   assert.equal(cad.unitCode,6);assert.equal(refs.entities.filter(e=>e.layer==='A-WALL-CANDIDATE'&&e.type==='blockRef').length,walls.length);assert.ok(walls.length>=5,key+' wall rectangles');assert.ok(walls.every(e=>e.type==='polyline'&&e.closed&&e.pts.length===4));assert.ok(cad.entities.some(e=>e.layer==='A-REVIEW'));
    const boxes=walls.map(e=>[Math.min(...e.pts.map(p=>p.x)),Math.min(...e.pts.map(p=>p.y)),Math.max(...e.pts.map(p=>p.x)),Math.max(...e.pts.map(p=>p.y))]);
    const hit=(x,y)=>boxes.some(([a,b,c,d])=>a<x&&x<c&&b<y&&y<d);
    const span=Math.max(...boxes.map(p=>p[2]))-Math.min(...boxes.map(p=>p[0]));
@@ -79,12 +79,57 @@ const base=process.env.CONVERT_URL||'http://127.0.0.1:8765/convert/';
     await page.locator('#showSource').uncheck();assert.equal(await page.locator('#dxf').isEnabled(),true);await page.locator('#showSource').check();
     const dw=page.waitForEvent('download',{timeout:190000});await page.locator('#dwg').click();const f=await dw,buf=await fs.readFile(await f.path());assert.match(buf.subarray(0,6).toString(),/^AC10\d{2}$/);
     const round=await page.evaluate(arr=>new Promise((ok,no)=>{const w=new Worker('/cad-dwg-local-worker.js',{type:'module'}),bytes=new Uint8Array(arr).buffer;w.onmessage=e=>{w.terminate();if(e.data.error)no(Error(e.data.error));else ok(new TextDecoder().decode(e.data.output))};w.onerror=no;w.postMessage({bytes,direction:'dwg-dxf'},[bytes])}),Array.from(buf));
-    const recovered=CAD2DDxfParser.parse(round),recWalls=recovered.entities.filter(e=>e.layer==='A-WALL-CANDIDATE');assert.equal(recovered.unitCode,6);assert.ok(recWalls.length>=walls.length);assert.ok(recovered.entities.some(e=>e.layer==='A-REVIEW'));
+    const recRefs=CAD2DDxfParser.parse(round),recovered=CAD2DDxfParser.parse(round,{explodeInserts:true,tagBlocks:true}),recWalls=recovered.entities.filter(e=>e.layer==='A-WALL-CANDIDATE');assert.equal(recovered.unitCode,6);assert.equal(recRefs.entities.filter(e=>e.type==='blockRef'&&e.layer==='A-WALL-CANDIDATE').length,walls.length);assert.equal(recWalls.length,walls.length);assert.ok(recovered.entities.some(e=>e.layer==='A-REVIEW'));
     const recoveredX=recWalls.flatMap(e=>e.pts?.map(p=>p.x)||[]);assert.ok(Math.abs(Math.max(...recoveredX)-Math.min(...recoveredX)-span)<.03);
     const recoveredBoxes=recWalls.map(e=>[Math.min(...e.pts.map(p=>p.x)),Math.min(...e.pts.map(p=>p.y)),Math.max(...e.pts.map(p=>p.x)),Math.max(...e.pts.map(p=>p.y))]);
     const recHit=(x,y)=>recoveredBoxes.some(([a,b,c,d])=>a<x&&x<c&&b<y&&y<d);
     assert.ok(!recHit(5.25,1.6)&&!recHit(4.9,3.45),'DWG roundtrip preserves both gaps');assert.ok(recHit(2,6.9)&&recHit(4.9,5.5),'DWG roundtrip retains wall interiors');
     console.log('PASS layered architectural PNG → DWG → DXF, wall/review layers and scale preserved');
+   }
+  }
+  // Three distinct floorplans; actual JPG encoder and upload/calibrate/download/worker path.
+  const artifactDir=process.env.CONVERT_ARTIFACT_DIR;if(artifactDir)await fs.mkdir(artifactDir,{recursive:true});
+  const rooms=await page.evaluate(()=>{
+   const layouts=[
+    {name:'studio',walls:[[100,100,750,120],[100,120,120,650],[730,120,750,650],[120,630,430,650],[520,630,730,650]],door:[430,630,90]},
+    {name:'two-bedroom',walls:[[100,100,900,120],[100,120,120,700],[880,120,900,700],[120,680,480,700],[570,680,880,700],[120,350,430,370],[520,350,880,370],[380,120,400,350]],door:[480,680,90]},
+    {name:'L-courtyard',walls:[[100,100,900,120],[100,120,120,700],[880,120,900,430],[600,410,880,430],[580,430,600,700],[120,680,350,700],[440,680,580,700]],door:[350,680,90]}
+   ];
+   return layouts.map(({name,walls,door:[x,y,r]})=>{
+    const c=document.createElement('canvas');c.width=1000;c.height=800;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,1000,800);g.fillStyle='black';
+    for(const [a,b,d,e] of walls)g.fillRect(a,b,d-a,e-b);
+    g.lineWidth=1.5;g.strokeStyle='black';g.beginPath();g.moveTo(x,y);g.lineTo(x,y-r);g.moveTo(x,y-r);g.arc(x,y,r,-Math.PI/2,0);g.stroke();
+    g.strokeRect(160,170,180,80);g.strokeRect(170,180,60,60);g.strokeRect(240,180,90,60);
+    return {name,door:[x,y,r],jpg:Array.from(Uint8Array.from(atob(c.toDataURL('image/jpeg',.95).split(',')[1]),v=>v.charCodeAt(0)))};
+   })
+  });
+  for(const item of rooms){
+   await page.locator('#file').setInputFiles({name:item.name+'.jpg',mimeType:'image/jpeg',buffer:Buffer.from(item.jpg)});
+   await page.waitForFunction(()=>!document.querySelector('#mark').disabled,{},{timeout:30000});
+   await page.locator('#mark').click();const box=await page.locator('#preview').boundingBox();for(const x of [.1,.9])await page.locator('#preview').click({position:{x:box.width*x,y:box.height*.125}});
+   await page.locator('#metres').fill('8');await page.locator('#review').click();await page.waitForFunction(()=>!document.querySelector('#dxf').disabled,{},{timeout:30000});
+   const evt=page.waitForEvent('download');await page.locator('#dxf').click();const dx=await evt,txt=await fs.readFile(await dx.path(),'utf8');
+   const read=t=>({cad:CAD2DDxfParser.parse(t),flat:CAD2DDxfParser.parse(t,{explodeInserts:true,tagBlocks:true})});
+   const first=read(txt),wall='A-WALL-CANDIDATE',door='A-DOOR-CANDIDATE',refs=(m,l)=>m.entities.filter(e=>e.type==='blockRef'&&e.layer===l),geom=(m,l)=>m.entities.filter(e=>e.layer===l);
+   assert.equal(first.cad.unitCode,6);assert.ok(refs(first.cad,wall).length>=5);assert.equal(refs(first.cad,door).length,1,item.name+' evidenced door');
+   assert.ok(geom(first.cad,'A-REVIEW').length);assert.ok(geom(first.flat,wall).every(e=>e.closed&&e.pts.length===4));
+   const arc=geom(first.flat,door).find(e=>e.type==='arc');assert.ok(Math.abs(arc.r-.9)<.03);
+   const dw=page.waitForEvent('download',{timeout:190000});await page.locator('#dwg').click();const dwg=await dw,buf=await fs.readFile(await dwg.path());assert.match(buf.subarray(0,6).toString(),/^AC10\d{2}$/);
+   const round=await page.evaluate(arr=>new Promise((ok,no)=>{const w=new Worker('/cad-dwg-local-worker.js',{type:'module'}),bytes=new Uint8Array(arr).buffer;w.onmessage=e=>{w.terminate();if(e.data.error)no(Error(e.data.error));else ok(new TextDecoder().decode(e.data.output))};w.onerror=no;w.postMessage({bytes,direction:'dwg-dxf'},[bytes])}),Array.from(buf));
+   const rec=read(round);assert.equal(rec.cad.unitCode,6);assert.equal(refs(rec.cad,wall).length,refs(first.cad,wall).length);assert.equal(refs(rec.cad,door).length,1);
+   const ra=geom(rec.flat,door).find(e=>e.type==='arc');assert.ok(Math.abs(ra.r-arc.r)<.001);assert.ok(Math.hypot(ra.c.x-arc.c.x,ra.c.y-arc.c.y)<.001);
+   const bounds=m=>geom(m,wall).map(e=>[Math.min(...e.pts.map(p=>p.x)),Math.min(...e.pts.map(p=>p.y)),Math.max(...e.pts.map(p=>p.x)),Math.max(...e.pts.map(p=>p.y))].map(v=>v.toFixed(4)).join(':')).sort();
+   assert.deepEqual(bounds(rec.flat),bounds(first.flat));
+   const P=await import('../axo/plan.mjs'),plan=P.planOf(rec.flat);assert.ok(plan.segs.filter(e=>e[4]===wall).length>=20);assert.ok(plan.arcs.some(a=>Math.abs(a[2]-.9)<.03));
+   if(artifactDir){
+    const path=require('node:path'),f=name=>path.join(artifactDir,item.name+name);
+    await fs.writeFile(f('.jpg'),Buffer.from(item.jpg));await fs.writeFile(f('.dxf'),txt);await fs.writeFile(f('.dwg'),buf);await fs.writeFile(f('-roundtrip.dxf'),round);
+    await fs.writeFile(f('-report.json'),JSON.stringify({fixture:item.name,source:'synthetic browser-generated JPG',units:'metres',wallBlocks:refs(first.cad,wall).length,doorBlocks:refs(first.cad,door).length,reviewEntities:geom(first.cad,'A-REVIEW').length,wallLayer:wall,doorLayer:door,reviewLayer:'A-REVIEW',doorRadiusM:arc.r,wallBoundsM:bounds(first.flat),roundtrip:'equal block counts, metric wall bounds to 0.1 mm and door centre/radius to 1 mm; AXO plan parser accepted walls and arc',qualification:'Candidate geometry only; no semantic/BIM certification; unknown ink remains for review.'},null,2));
+   }
+   console.log('PASS '+item.name+' JPG → DXF → DWG → DXF: '+refs(first.cad,wall).length+' wall INSERTs, one door INSERT, review retained, AXO plan parser walls + arc');
+   if(item.name==='studio'){
+    await page.locator('#exportBlocks').uncheck();assert.ok(await page.locator('#dxf').isDisabled());await page.locator('#review').click();await page.waitForFunction(()=>!document.querySelector('#dxf').disabled);
+    const next=page.waitForEvent('download');await page.locator('#dxf').click();const a=await next,variant=CAD2DDxfParser.parse(await fs.readFile(await a.path(),'utf8'));assert.ok(!variant.entities.some(e=>e.type==='blockRef'));assert.ok(variant.entities.some(e=>e.type==='arc'&&e.layer===door));await page.locator('#exportBlocks').check();
    }
   }
   await page.locator('#language').click();assert.equal(await page.locator('h1').innerText(),'Vectorizar una planta');

@@ -27,13 +27,21 @@ jobs:
         with:
           node-version: '22'
       - run: node convert/mesh.test.cjs
-      - run: node --test tests/convert-plan-trace.test.cjs tests/convert-plan-architecture.test.cjs
+      - run: node --test tests/convert-plan-trace.test.cjs tests/convert-plan-architecture.test.cjs tests/convert-plan-blocks.test.cjs
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - name: Serve static site and test calibrated floor plan vectorizer
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/convert-http.log 2>&1 &
           for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/convert/ > /dev/null && break; sleep 1; done
-          node convert/plan-vectorize.browser.cjs
+          CONVERT_ARTIFACT_DIR=/tmp/convert-fixtures node convert/plan-vectorize.browser.cjs
+      - name: Save synthetic CAD conversion proof files
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: architectural-jpg-dxf-dwg-fixtures
+          path: /tmp/convert-fixtures/
+          retention-days: 14
+          if-no-files-found: warn
       - name: All conversion catalog regressions
         run: node convert/browser-smoke.cjs

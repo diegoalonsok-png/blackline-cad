@@ -63,22 +63,53 @@ function trace(rgba,w,h,{threshold=160,invert=false,tolerance=.8,minArea=1}={}){
  if(!paths.length)throw Error('ink');
  return {paths,vertices:n,discarded,inkFraction:count/(w*h)};
 }
-function dxf(paths,k,height,layers=null){
- const permitted={'RASTER_TRACE':7,'A-WALL-CANDIDATE':4,'A-REVIEW':2};
+function dxf(paths,k,height,layers=null,{blocks=false,doors=[]}={}){
+ const permitted={'RASTER_TRACE':[7,13],'A-WALL-CANDIDATE':[4,35],'A-REVIEW':[2,13],'A-DOOR-CANDIDATE':[3,18]};
  if(layers&&(!Array.isArray(layers)||layers.length!==paths.length||layers.some(l=>!Object.hasOwn(permitted,l))))throw Error('settings');
- const names=layers?[...new Set(['RASTER_TRACE',...layers])]:['RASTER_TRACE'];
+ const names=layers?[...new Set(['RASTER_TRACE',...layers,...(doors.length?['A-DOOR-CANDIDATE']:[])])]:['RASTER_TRACE'];
  if(!Number.isFinite(k)||k<=0||!Number.isFinite(height)||height<=0||!paths.length)throw Error('scale');
- const o=[],write=(...a)=>o.push(...a),num=x=>String(+x.toFixed(8));
- write(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1015',9,'$INSUNITS',70,6,9,'$MEASUREMENT',70,1,0,'ENDSEC');
- write(0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,1,0,'LTYPE',100,'AcDbSymbolTableRecord',100,'AcDbLinetypeTableRecord',2,'CONTINUOUS',70,0,3,'Solid line',72,65,73,0,40,0,0,'ENDTAB',0,'TABLE',2,'LAYER',70,names.length+1);
- for(const name of ['0',...names])write(0,'LAYER',100,'AcDbSymbolTableRecord',100,'AcDbLayerTableRecord',2,name,70,0,62,permitted[name]||7,6,'CONTINUOUS');
- write(0,'ENDTAB',0,'ENDSEC');
- write(0,'SECTION',2,'ENTITIES');
+ const o=[],write=(...a)=>o.push(...a),num=x=>{if(!Number.isFinite(x))throw Error('trace');return String(+x.toFixed(8))};
+ const xy=([x,y])=>[x*k,(height-y)*k],rel=([x,y],[a,b])=>[(x-a)*k,(b-y)*k];
+ const point=(code,p)=>write(code,num(p[0]),code+10,num(p[1]));
+ const defs=[],insertions=[],direct=[];
  for(const [i,p] of paths.entries()){
   if(p.length<3)continue;
-  write(0,'LWPOLYLINE',100,'AcDbEntity',8,layers?layers[i]:'RASTER_TRACE',100,'AcDbPolyline',90,p.length,70,1);
-  for(const [x,y] of p){if(!Number.isFinite(x)||!Number.isFinite(y))throw Error('trace');write(10,num(x*k),20,num((height-y)*k))}
+  const layer=layers?layers[i]:'RASTER_TRACE';
+  if(blocks&&layer==='A-WALL-CANDIDATE'){
+   const origin=p[0],name='WALL_CANDIDATE_'+String(i+1).padStart(5,'0');
+   defs.push({name,layer,poly:p.map(q=>rel(q,origin))});insertions.push({name,layer,p:xy(origin)});
+  }else direct.push({layer,poly:p.map(xy)});
  }
+ for(const [i,d] of doors.entries()){
+  const layer='A-DOOR-CANDIDATE',origin=d.center,name='DOOR_CANDIDATE_'+String(i+1).padStart(5,'0'),v=rel(d.open,origin),u=rel(d.closed,origin);
+  const deg=p=>(Math.atan2(p[1],p[0])*180/Math.PI+360)%360;
+  let a=deg(u),b=deg(v);if((b-a+360)%360>180)[a,b]=[b,a];
+  const data={line:[[0,0],v],arc:{c:[0,0],r:d.radius*k,a,b}};
+  if(blocks){defs.push({name,layer,...data});insertions.push({name,layer,p:xy(origin)})}
+  else{const c=xy(origin);direct.push({layer,line:[c,[c[0]+v[0],c[1]+v[1]]],arc:{...data.arc,c}})}
+ }
+ let next=256;const handle=()=>String((next++).toString(16)).toUpperCase(),record=handle(),model=handle(),paper=handle();
+ const allDefs=[{name:'*Model_Space',h:model},{name:'*Paper_Space',h:paper},...defs.map(d=>({...d,h:handle()}))];
+ const ltype=handle(),layerTable=handle();
+ function entity(type,layer,owner){write(0,type,5,handle(),330,owner,100,'AcDbEntity',8,layer)}
+ function primitives(d,layer,owner){
+  if(d.poly){entity('LWPOLYLINE',layer,owner);write(100,'AcDbPolyline',90,d.poly.length,70,1);for(const p of d.poly)point(10,p)}
+  if(d.line){entity('LINE',layer,owner);write(100,'AcDbLine');point(10,d.line[0]);write(30,0);point(11,d.line[1]);write(31,0)}
+  if(d.arc){const a=d.arc;entity('ARC',layer,owner);write(100,'AcDbCircle');point(10,a.c);write(30,0,40,num(a.r),100,'AcDbArc',50,num(a.a),51,num(a.b))}
+ }
+ write(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1015',9,'$INSUNITS',70,6,9,'$MEASUREMENT',70,1,9,'$HANDSEED',5,'FFFFFF',0,'ENDSEC');
+ write(0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',5,ltype,330,0,100,'AcDbSymbolTable',70,1,0,'LTYPE',5,handle(),330,ltype,100,'AcDbSymbolTableRecord',100,'AcDbLinetypeTableRecord',2,'CONTINUOUS',70,0,3,'Solid line',72,65,73,0,40,0,0,'ENDTAB',0,'TABLE',2,'LAYER',5,layerTable,330,0,100,'AcDbSymbolTable',70,names.length+1);
+ for(const name of ['0',...names])write(0,'LAYER',5,handle(),330,layerTable,100,'AcDbSymbolTableRecord',100,'AcDbLayerTableRecord',2,name,70,0,62,permitted[name]?.[0]||7,6,'CONTINUOUS',370,permitted[name]?.[1]||25);
+ write(0,'ENDTAB',0,'TABLE',2,'BLOCK_RECORD',5,record,330,0,100,'AcDbSymbolTable',70,allDefs.length);
+ for(const d of allDefs)write(0,'BLOCK_RECORD',5,d.h,330,record,100,'AcDbSymbolTableRecord',100,'AcDbBlockTableRecord',2,d.name,70,0,280,1,281,0);
+ write(0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'BLOCKS');
+ for(const d of allDefs){
+  entity('BLOCK','0',d.h);write(100,'AcDbBlockBegin',2,d.name,70,0,10,0,20,0,30,0,3,d.name,1,'');
+  primitives(d,'0',d.h);entity('ENDBLK','0',d.h);write(100,'AcDbBlockEnd');
+ }
+ write(0,'ENDSEC',0,'SECTION',2,'ENTITIES');
+ for(const d of direct)primitives(d,d.layer,model);
+ for(const d of insertions){entity('INSERT',d.layer,model);write(100,'AcDbBlockReference',2,d.name);point(10,d.p);write(30,0,41,1,42,1,43,1,50,0)}
  write(0,'ENDSEC',0,'EOF');return o.join('\r\n')+'\r\n';
 }
 root.BlacklinePlanTrace={trace,scale,dxf};
