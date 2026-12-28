@@ -33,6 +33,10 @@ test('browser: Styles presentation controls render the same area and toggle dime
   const click=id=>ev('document.querySelector("#'+id+'").click();true');
   const set=(id,value)=>ev('(()=>{const x=document.querySelector("#'+id+'");x.value='+JSON.stringify(String(value))+';x.dispatchEvent(new Event("change"));return true})()');
   assert.equal(await ev('document.querySelector("#sheet [data-room-areas]").textContent.includes("15,00 m²")'),true);
+  await click('enhance-view');await until('document.querySelector("#sheet svg[data-enhanced]")&&document.querySelector("#sheet [data-detail-material]")');
+  assert.ok(await ev('!!document.querySelector("#sheet [data-detail-plan-item]")'));assert.ok(await ev('!!document.querySelector("#sheet [data-contact-shadows]")'));
+  assert.ok(await ev('window.STYLES_APP.last.svg.includes("section-detail-g")'));assert.ok(await ev('document.querySelector("#sheet svg").textContent.includes("15,00 m²")'));
+  await click('enhance-view');assert.equal(await ev('!!document.querySelector("#sheet svg[data-enhanced]")'),false);
   await click('styles-dimensions');assert.equal(await ev('document.querySelector("#sheet svg").textContent.includes("Cotas en m")'),false);
   await click('styles-shadows');assert.equal(await ev('!!document.querySelector("#sheet [data-cast-shadows]")'),false);
   await click('styles-sun');await set('styles-sun-strength',90);await set('styles-sun-color','#ffcc88');assert.equal(await ev('!!document.querySelector("#sheet [data-window-light]")'),true);
@@ -47,6 +51,10 @@ test('browser: Styles presentation controls render the same area and toggle dime
   await ev('Array.from(document.querySelectorAll("#views button")).find(x=>x.textContent==="Casa abierta en axonometría").click();true');
   await until('document.querySelector("#sheet svg image")&&document.querySelector("#msg").textContent.includes("lista")');
   assert.equal(await ev('document.querySelector("#sheet svg").textContent.includes("15,00 m²")'),true);
+  const imageHash='(()=>{const s=document.querySelector("#sheet image")?.getAttribute("href")||"";let h=0;for(let i=0;i<s.length;i++)h=(Math.imul(h,31)+s.charCodeAt(i))|0;return h})()';
+  const baseImage=await ev(imageHash);await click('enhance-view');await until('document.querySelector("#msg").textContent.includes("lista")&&'+imageHash+'!=='+baseImage);
+  assert.equal(await ev('document.querySelector("#enhance-view").getAttribute("aria-pressed")'),'true');assert.ok(await ev('window.STYLES_APP.last.svg.includes("15,00 m²")'));
+  await click('enhance-view');await until('document.querySelector("#msg").textContent.includes("lista")&&'+imageHash+'==='+baseImage);
   if(hasGL&&!await ev('document.querySelector("#msg").textContent.includes("no tiene WebGL")')){
    await ev('Array.from(document.querySelectorAll("#views button")).find(x=>x.textContent==="Vista de cámara").click();true');
    await until('document.querySelector("#sheet svg image")&&document.querySelector("#msg").textContent.includes("lista")');

@@ -13,7 +13,7 @@ globalThis.addEventListener?.('message',e=>{if(e.origin!==location.origin||!fram
 export function raise(text,es){if(text===src&&ready)return ready;src=text;frame?.remove();frame=null;waits.delete('ready');
  ready=(async()=>{const id=Math.random().toString(36).slice(2,12),c=await caches.open('blackline-paso');await c.put('/axo/paso/'+id,new Response(text));
   const f=document.createElement('iframe');f.title='Axo';f.tabIndex=-1;f.setAttribute('aria-hidden','true');Object.assign(f.style,{position:'fixed',left:'-12000px',top:'0',width:'1400px',height:'1000px',border:'0',pointerEvents:'none'});
-  f.src='/axo/?embed=styles&presentation=2&lang='+(es?'es':'en')+'#plan='+id;frame=f;
+  f.src='/axo/?embed=styles&presentation=3&lang='+(es?'es':'en')+'#plan='+id;frame=f;
   const got=new Promise((ok,no)=>{const t=setTimeout(()=>{waits.delete('ready');no(Error('time'))},120000);waits.set('ready',q=>{clearTimeout(t);waits.delete('ready');ok(q)})});document.body.append(f);return got})();
  ready.catch(()=>{ready=null;src=null});return ready}
 /** Una vista: {kind:'open'|'top'|'cam', look, az, el, lamps, eye}. Devuelve {url, w, h, flat}. */
