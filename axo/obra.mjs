@@ -24,6 +24,7 @@ export function look(L){let l=review(L);
    extra:['Check this wall against the drawing.','Comprobá este muro con el dibujo.'],
    piece:['Check the furniture symbol.','Revisá el símbolo del mueble.','sofa'],
    kind:['Check the fixture type.','Revisá el tipo de artefacto.','basin'],
+   bidetWithoutWc:['Bidet without a detected toilet in this bathroom. Check the original plan or an adjoining WC compartment; no fixture has been added.','Bidé sin inodoro detectado en este baño. Revisá la planta original o el compartimento contiguo del WC; no se agregó ningún artefacto.'],
    kitchenFixture:['Unconfirmed fixture in a kitchen. Check the original symbol and replace it from Styles if necessary.','Artefacto de cocina no confirmado. Revisá el símbolo original y reemplazalo desde Styles si es necesario.','kitchen'],
    bathFixture:['Unconfirmed bathroom fixture. Check the original symbol and replace it from Styles if necessary.','Artefacto de baño no confirmado. Revisá el símbolo original y reemplazalo desde Styles si es necesario.','basin'],
    loose:['Opening outside a wall. Check the plan.','Vano fuera de un muro. Revisá la planta.'],

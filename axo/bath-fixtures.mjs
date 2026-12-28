@@ -42,7 +42,7 @@ function washerSymbol(p,t,s){
 }
 export function reviewBathroomFixtures(p,R){
  if(!R?.walls?.length||!R.things?.length)return {R,corrected:[],doubtful:[]};
- const rooms=roomsIn(R.walls,R.things.map(t=>({x:t.x,y:t.y,n:t.o})),R.glass||[],barsOf(p.segs||[])),corrected=[],doubtful=[];
+ const rooms=roomsIn(R.walls,R.things.map(t=>({x:t.x,y:t.y,n:t.o})),R.glass||[],barsOf(p.segs||[])),corrected=[],doubtful=[],bathRooms=[];
  const source=R.things,updated=source.map(t=>({...t,p:{...t.p}}));
  const labelOf=r=>(p.labels||[]).filter(l=>inMeasuredRoom(l,r)).map(l=>l.s).join(' ');
  const tapSegments=(p.segs||[]).filter(s=>taps.test(s[4]||'')),cache=new Map(),g=t=>{if(!cache.has(t))cache.set(t,shape(p,t,tapSegments));return cache.get(t)};
@@ -80,6 +80,8 @@ export function reviewBathroomFixtures(p,R){
   }
   // Mixed text is not sufficient evidence for either room.
   if(KITCHEN.test(labels)||NOT_BATH.test(labels)||!(BATH.test(labels)||BATH.test(name)||r.area<=15&&items.filter(t=>WET.test(t.o)).length>=2))continue;
+  bathRooms.push(r);
+  const confirmedWetTypes=new Set(certain.filter(s=>WET.test(s.k)).map(s=>s.k)),explicitBath=BATH.test(labels)||confirmedWetTypes.size>=2;
   const already=items.some(t=>t.o==='bidet');
   // Strong evidence: a bidet has a drain in the bowl on the tap layer,
   // unlike a WC with a rear flushing tank. Do not create another toilet/bidet.
@@ -93,8 +95,12 @@ export function reviewBathroomFixtures(p,R){
    if((t.o==='chair'||t.o==='armchair')&&washerSymbol(p,t,size)){
     revise(t,'washer',{},'square-with-circular-drum');continue;
    }
-   if(!BATH_INCOMPATIBLE.test(t.o))continue;
+   const tableInBath=explicitBath&&/^(?:table|dining)$/.test(t.o);
+   if(!BATH_INCOMPATIBLE.test(t.o)&&!tableInBath)continue;
    const {src,L,S,central,ink}=size,cert=!!src?.sure;
+   // A misread table in a confirmed bathroom can be a vanity only with
+   // source family and faucet evidence; otherwise preserve its footprint for review.
+   if(tableInBath&&!cert&&/^(?:san|top|fix)$/.test(src?.fam||'')&&ink>.04&&L>=.45&&L<=2.45&&S>=.24&&S<=.8){revise(t,'basin',{w:round(L),d:round(S)},'bath-vanity-from-table');continue}
    if((t.o==='sofa'||t.o==='armchair')&&!cert&&L>=1.1&&L<=2.4&&S>=.55&&S<=1.18&&(src?.fam==='san'||ink>.06||L/S>=1.6)){
     revise(t,'tub',{w:round(L),d:round(S)},'elongated-wet-fixture');continue;
    }
@@ -109,5 +115,8 @@ export function reviewBathroomFixtures(p,R){
    doubtful.push({x:t.x,y:t.y,k:'bathFixture'});
   }
  }
+ // A toilet-only room is valid. A bidet without a detected WC in the same
+ // bathroom is only a localized discrepancy: never manufacture another fixture.
+ for(const r of bathRooms){const items=updated.filter(t=>inMeasuredRoom(t,r)),bidet=items.find(t=>t.o==='bidet');if(bidet&&!items.some(t=>t.o==='wc'))doubtful.push({x:bidet.x,y:bidet.y,k:'bidetWithoutWc'})}
  return {R:{...R,things:updated},corrected,doubtful};
 }
