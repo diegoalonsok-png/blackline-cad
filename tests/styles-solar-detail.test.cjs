@@ -92,7 +92,7 @@ test('sun strength paints recognized faces with increasing opacity and selected 
  const f=o=>interiorSheet(d,{room:d.rooms.length-1,side:0,cut:15,look:'whitecut',sunlight:true,sunStrength:65,sunColor:'#ffb95d',enhanced:true,clearGlass:true,shadowStrength:80,perspectivePlan:true,...o});
  const normal=f({}),max=f({sunStrength:100}),off=f({sunStrength:0}),noShadow=f({shadows:false});
  assert.equal(opacity(normal.svg),.611);assert.equal(opacity(max.svg),.94);
- assert.match(normal.svg,/fill="#ffc475" stroke="none" data-solar-face-light/);
+ assert.match(normal.svg,/fill="#ffb95d" stroke="none" data-solar-face-light/);
  const lightFaces=s=>s.match(/<polygon[^>]*data-solar-face-light[^>]*>/g)||[];
  assert.ok(lightFaces(normal.svg).length>20);
  assert.deepEqual(lightFaces(normal.svg),lightFaces(max.svg),'strength preserves receiving polygons');
@@ -102,17 +102,7 @@ test('sun strength paints recognized faces with increasing opacity and selected 
  assert.equal(normal.faces,max.faces);assert.equal(normal.faces,off.faces);
 });
 
-test('geometric sunlight creates local material contrast while preserving hue, geometry and independent controls',async()=>{
- const {solarAmbient}=await import('../styles/solar-detail.mjs');
- const rgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),lum=s=>rgb(s).reduce((a,b,i)=>a+b*[.2126,.7152,.0722][i],0);
- const white='#eeeeee',dark='#234158',amber='#f6b443';
- assert.equal(solarAmbient(white,0,{clearGlass:true}),white);
- assert.ok(lum(white)-lum(solarAmbient(white,.65,{clearGlass:true}))>55,'outside aperture noticeably darker');
- for(const c of [dark,amber]){
-  const a=rgb(c),b=rgb(solarAmbient(c,.65,{clearGlass:true})),f=b[0]/a[0];
-  assert.ok(b.every((v,i)=>Math.abs(v-a[i]*f)<2),'ambient changes value, not the style hue');
-  assert.ok(lum(solarAmbient(c,.65,{clearGlass:true,roomLights:true}))>lum(solarAmbient(c,.65,{clearGlass:true})));
- }
+test('geometric sunlight paints only the local receiver polygons, preserving material bases and independent controls',async()=>{
  const {read}=await import('../styles/engine.mjs'),{interiorModel,interiorSheet}=await import('../styles/interior.mjs');globalThis.window=globalThis;vm.runInThisContext(readFileSync(path.join(__dirname,'../cad-dxf-parser.js'),'utf8'));
  const d=interiorModel(read(window.CAD2DDxfParser.parse(readFileSync(path.join(__dirname,'../assets/ambientes/v1/amb-estar-01.dxf'),'utf8'),{explodeInserts:true,tagBlocks:true})));
  const f=o=>interiorSheet(d,{room:0,side:3,look:'whitecut',sunlight:true,sunStrength:65,sunAltitude:15,shadowStrength:71,clearGlass:true,perspectivePlan:true,...o});
@@ -120,11 +110,19 @@ test('geometric sunlight creates local material contrast while preserving hue, g
  const shapes=s=>[...s.svg.matchAll(/<polygon points="([^"]+)"[^>]*data-solar-face-light="true"/g)].map(m=>m[1]);
  assert.ok(shapes(a).length>10);assert.notDeepEqual(shapes(a),shapes(b),'altitude moves actual receiving polygons');
  assert.deepEqual(shapes(a),shapes(color));assert.deepEqual(shapes(a),shapes(strength));assert.deepEqual(shapes(a),shapes(room));assert.deepEqual(shapes(a),shapes(noShadows));
- assert.match(color.svg,/fill="#53c0ff" stroke="none" data-solar-face-light/);
- assert.match(a.svg,/data-solar-ambient="true"/);assert.match(room.svg,/data-room-light="true"/);
+ assert.match(color.svg,/fill="#35b5ff" stroke="none" data-solar-face-light/);
+ assert.doesNotMatch(a.svg,/data-solar-ambient/);assert.match(room.svg,/data-room-light="true"/);assert.equal(a.solarCut,true);assert.equal(zero.solarCut,false);assert.equal(curtain.solarCut,false);
  assert.doesNotMatch(noShadows.svg,/data-solar-occlusion/);
  assert.doesNotMatch(zero.svg,/data-solar-(?:ambient|receiver|occlusion)/);assert.doesNotMatch(curtain.svg,/data-solar-(?:ambient|receiver|occlusion)/);
  assert.equal(zero.svg,off.svg);assert.equal(a.faces,b.faces);assert.equal(a.faces,color.faces);
  const paper=s=>s.svg.match(/<rect x="0" y="0" width="297" height="420" fill="[^"]+"/)?.[0];
  assert.equal(paper(a),paper(off),'page colour is unchanged');
+ // With shadows off, all ordinary material polygons keep their exact fills and
+ // coordinates when toggling sunlight. Only the aperture/receiver fills differ;
+ // technical edge pens are drawn once after the affected receiver.
+ const material=s=>[...s.svg.matchAll(/<polygon points="([^"]+)" fill="([^"]+)"[^>]*>/g)].filter(m=>m[2]!=='none'&&!/data-solar-|data-sun-/.test(m[0])).map(m=>m[1]+'|'+m[2]).sort();
+ for(const look of ['amber','whitecut','teal'])assert.deepEqual(material(f({look,shadows:false})),material(f({look,shadows:false,sunlight:false})),look);
+ const empty={...d,extra:d.extra.filter(e=>e.o!=='window')},absent=interiorSheet(empty,{room:0,side:3,sunlight:true,sunStrength:65,shadows:false,perspectivePlan:true});
+ assert.equal(absent.solarCut,false);
+ assert.doesNotMatch(absent.svg,/data-solar-face-light|data-sun-aperture/);
 });

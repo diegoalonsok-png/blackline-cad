@@ -7,7 +7,7 @@ import {build,solids,faces} from '../axo/model.mjs';
 import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=4';
 import {curtainParts,objectLamps,windowOpenings} from './presentation.mjs?v=2';
 import {detailMaterial,detailPatterns,patternFor,tone as detailTone} from './visual-detail.mjs?v=1';
-import {solarProjector,solarDetailSVG,solarAmbient} from './solar-detail.mjs?v=3';
+import {solarProjector,solarDetailSVG} from './solar-detail.mjs?v=4';
 
 const F=n=>+n.toFixed(3),xy=p=>p.map(F).join(','),D=Math.PI/180;
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -115,8 +115,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  // Direct sunlight projects the real solids through recognized apertures, not
  // a single convex footprint per item. Use the same model in both sheet views.
  const allParts=solids(model.parts),detailSun=sunlight&&sunPower>0&&!curtains&&windows.length?solarProjector(windows,allParts,{local,rot,faces,slope:solarSlope,height:h}):null;
- const ambient=base=>detailSun?solarAmbient(base,sunPower,{roomLights,clearGlass}):base;
- const detailLight=(V,N,p,project,shadowOnly=false)=>detailSun?solarDetailSVG(detailSun(V,N,p,shadows&&str>0,shadowOnly?0:(p?.k==='wall'?.1:0)),project,{lightInk:mix(solarInk,'#ffffff',.15),shadowInk,power:sunPower,strength:str,clearGlass,shadowOnly,detailed:enhanced}):'';
+ const detailLight=(V,N,p,project,shadowOnly=false)=>detailSun?solarDetailSVG(detailSun(V,N,p,shadows&&str>0,shadowOnly?0:(p?.k==='wall'?.1:0)),project,{lightInk:solarInk,shadowInk,power:sunPower,strength:str,clearGlass,shadowOnly,detailed:enhanced}):'';
  // Project rays from the actual low/high edges of each recognized glass aperture.
  // Clip to its measured room spans and the selected view bounds; opaque modeled
  // furniture is painted over these floor footprints. Presentation-only lighting.
@@ -132,13 +131,13 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  const fmt=v=>v.toFixed(2).replace('.',es?',':'.'),name=(r.whole&&wholeLabel)||r.name?.[es?'es':'en']||L('Interior','Interior');
  const border=Math.min(.15*scale,5*U),xL=x0-border,xR=X+border,pxL=px0-border,pxR=pX+border;
  const grades=new Map(),di='section-detail',grade=(base,N)=>{const key=base+'|'+(Math.abs(N[2])>.8?'top':N[0]>0?'right':'left');if(!grades.has(key)){const id=di+'-g'+grades.size,a=detailTone(base,paper,Math.abs(N[2])>.8?.22:.13),b=detailTone(base,ink,N[0]<0?.19:.11);grades.set(key,{id,svg:'<linearGradient id="'+id+'" x1="0" y1="0" x2="'+(N[0]>0?'0.8':'1')+'" y2="1"><stop stop-color="'+a+'"/><stop offset=".48" stop-color="'+base+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>'})}return 'url(#'+grades.get(key).id+')'};
- const out=['<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" font-family="Arial, sans-serif" fill="'+ink+'" stroke-linejoin="round" data-view="'+(perspectivePlan?'perspective-section':'section')+'" data-room-kind="'+zone+'"'+(S.activeLevel?' data-level-rank="'+F(S.activeLevel.rank)+'" data-level-z="'+F(S.activeLevel.z)+'"':'')+(enhanced?' data-enhanced="true"':'')+(detailSun?' data-solar-ambient="true"':'')+'>',
+ const out=['<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" font-family="Arial, sans-serif" fill="'+ink+'" stroke-linejoin="round" data-view="'+(perspectivePlan?'perspective-section':'section')+'" data-room-kind="'+zone+'"'+(S.activeLevel?' data-level-rank="'+F(S.activeLevel.rank)+'" data-level-z="'+F(S.activeLevel.z)+'"':'')+(enhanced?' data-enhanced="true"':'')+'>',
   '<defs><clipPath id="floorCrop">'+rect(pxL,y0-border,pxR-pxL,foot-y0+2*border,paper)+'</clipPath><clipPath id="secCrop">'+rect(x0,top,w*scale,h*scale,paper)+'</clipPath>'+floorMask('realPlanFloor',floorPlanProjection)+floorMask('realSectionFloor',proj,near)+floorMask('realSectionCeiling',proj,near,h),
   ...(showSlabs?['<pattern id="sectionSlabHatch" width="'+F(3*U)+'" height="'+F(3*U)+'" patternUnits="userSpaceOnUse">'+line([0,3*U],[3*U,0],'stroke="'+ink+'" stroke-width="'+F(.15*U)+'" stroke-opacity=".65"')+'</pattern>']:[]),
   '<linearGradient id="glass" x2="0.3" y2="1"><stop stop-color="#f9ffff"/><stop offset="1" stop-color="'+st.inks[6]+'"/></linearGradient>',
   '<linearGradient id="shade" x2="0" y2="1"><stop stop-color="'+shadowInk+'" stop-opacity="'+F(str*.425)+'"/><stop offset=".18" stop-opacity="0"/><stop offset=".8" stop-opacity="0"/><stop offset="1" stop-color="'+shadowInk+'" stop-opacity="'+F(str*.3)+'"/></linearGradient>',
   '<radialGradient id="fixtureGlow"><stop stop-color="#fff4cf" stop-opacity=".46"/><stop offset="1" stop-color="#fff4cf" stop-opacity="0"/></radialGradient>',
-  '<pattern id="timber" width="'+F(1.8*U)+'" height="'+H+'" patternUnits="userSpaceOnUse">'+rect(0,0,1.8*U,H,ambient(wood),'stroke="none"')+line([0,0],[0,H],'stroke="'+mix(wood,ink,.38)+'" stroke-width="'+thin+'"')+'</pattern>'+(enhanced?detailPatterns(di,U,ink)+'<!--DETAIL_GRADES-->':'')+'</defs>',rect(0,0,W,H,paper)];
+  '<pattern id="timber" width="'+F(1.8*U)+'" height="'+H+'" patternUnits="userSpaceOnUse">'+rect(0,0,1.8*U,H,wood,'stroke="none"')+line([0,0],[0,H],'stroke="'+mix(wood,ink,.38)+'" stroke-width="'+thin+'"')+'</pattern>'+(enhanced?detailPatterns(di,U,ink)+'<!--DETAIL_GRADES-->':'')+'</defs>',rect(0,0,W,H,paper)];
  function dim(x,y,len,v,angle=0){
   if(!dimensions)return;
   out.push('<g transform="translate('+xy([x,y])+') rotate('+angle+')" stroke="'+pale+'" stroke-width="'+thin+'">',line([0,0],[len,0]));
@@ -162,7 +161,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   const k=Math.min((W-42*U)/(R-l),(foot-y0-4*U)/(bot-t)),cx=W/2-k*(l+R)/2,cy=(y0+foot)/2-k*(t+bot)/2;
   const P=q=>{const [x,y]=raw(q);return [cx+x*k,cy+y*k]},Pcut=q=>P(upperFromLocal(q)),shape=(V,color,attr='')=>poly(V.map(P),color,attr),trace=(p,q,pen)=>line(P(p),P(q),pen);
   const surfaces=[],floorV=[[0,0,0],[pw,0,0],[pw,pd,0],[0,pd,0]],pen='stroke="'+mix(floor,ink,.22)+'" stroke-width="'+F(.12*U)+'"';
-  out.push('<defs>'+floorMask('realOverheadFloor',Pcut)+'</defs>','<g data-perspective-plan="true" data-projection="pinhole" data-wall-cut-m="'+F(wallCut)+'"><g data-real-floor="overhead" mask="url(#realOverheadFloor)">',shape(floorV,enhanced?grade(ambient(roomLights?mix(floor,'#fff5df',.20):floor),[0,0,1]):ambient(roomLights?mix(floor,'#fff5df',.20):floor),cutPen));
+  out.push('<defs>'+floorMask('realOverheadFloor',Pcut)+'</defs>','<g data-perspective-plan="true" data-projection="pinhole" data-wall-cut-m="'+F(wallCut)+'"><g data-real-floor="overhead" mask="url(#realOverheadFloor)">',shape(floorV,enhanced?grade(roomLights?mix(floor,'#fff5df',.20):floor,[0,0,1]):roomLights?mix(floor,'#fff5df',.20):floor,cutPen));
   if(roomLights){out.push('<g data-overhead-room-light="true" fill-opacity=".15">');for(const q of measuredRooms)for(const b of q.spans){let V=corners([b.x0,b.x1,b.y0,b.y1]).map(p=>upperLocal([...p,0]));for(const [i,b,s] of [[0,0,1],[0,pw,-1],[1,0,1],[1,pd,-1]])V=clip(V,i,b,s);if(V.length>=3)out.push(shape(V,'#fff2d0','stroke="none"'))}out.push('</g>')}
   if(enhanced)out.push(shape(floorV,'url(#'+di+'-'+(look==='warmstudy'||look==='oak'?'wood':'stone')+')','stroke="none" data-detail-floor="true"'));
   if(!['blueline','techgrey','maquette'].includes(look)){
@@ -170,7 +169,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
    for(let y=.6;y<pd;y+=.6)out.push(trace([0,y,0],[pw,y,0],pen));
   }
   const ps=allParts,depth=V=>V.reduce((q,v)=>q+(v[1]-pd/2)*sn-v[2]*cs,0)/V.length;
-  if(sunlight&&sunPower>0&&!curtains){out.push('<g data-overhead-sunlight="true" fill-opacity="'+F(sunPower*(clearGlass?.55:.32))+'">');for(const q of windows)for(const V of sunPatches(q))out.push(shape(V.map(upperFromLocal),solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,0,.075))out.push(shape(V.map(upperFromLocal),mix(solarInk,'#ffffff',.48),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.54:.38))+'" stroke="none"'));out.push('</g>')}
+  if(sunlight&&sunPower>0&&!curtains){out.push('<g data-overhead-sunlight="true" fill-opacity="'+F(sunPower*(clearGlass?.78:.48))+'">');for(const q of windows)for(const V of sunPatches(q))out.push(shape(V.map(upperFromLocal),solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,0,.075))out.push(shape(V.map(upperFromLocal),mix(solarInk,'#ffffff',.08),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.84:.62))+'" stroke="none"'));out.push('</g>')}
   if(shadows&&detailSun)out.push('<g data-overhead-shadows="true" data-directional-solar="true">',detailLight(floorV.map(fromUpper),[0,0,1],null,Pcut,true),'</g>');
   if(shadows&&!detailSun){out.push('<g data-overhead-shadows="true" fill-opacity="'+F(str*.6)+'" stroke="none">');for(const p of ps){const e=extra[p.own-1];if(!e||p.k==='wall'||p.k==='slab'||p.k==='window'||p.k==='door'||!within(e.x,e.y))continue;const V=[];faces(p,F=>{for(const v of F){const [x,y,z]=upperLocal(v);if(z>=0&&z<=h)V.push([x+Math.min(z,1.8)*.22*solarSlope,y-Math.min(z,1.8)*.34*solarSlope,0])}});let C=hull(V);for(const [i,b,s] of [[0,0,1],[0,pw,-1],[1,0,1],[1,pd,-1]])C=clip(C,i,b,s);if(C.length>=3)out.push(shape(C,shadowInk))}out.push('</g>')}
   out.push('</g>');
@@ -188,11 +187,10 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
     if(roomLights)color=mix(color,'#fff5df',.13);
     if(objectLights)for(const q of lighting){const m=V.reduce((a,v)=>a.map((x,i)=>x+v[i]/V.length),[0,0,0]),d2=m.reduce((a,v,i)=>a+(v-upperFromLocal(q.local)[i])**2,0);if(d2<5)color=mix(color,'#fff0c7',.23/(1+d2))}
     const material=enhanced&&!wall&&!glass?patternFor(detailMaterial(e.o)):null,attr=curve?'stroke="none"':cutPen;
-    const tone=glass||wall&&N[2]>.8?color:ambient(color);
-    let path=shape(V,glass?'url(#glass)':enhanced&&!wall?grade(tone,N):tone,attr);
-    if(!glass)path+=detailLight(V.map(fromUpper),toSectionNormal(N),p,Pcut);
+    const beam=glass?'':detailLight(V.map(fromUpper),toSectionNormal(N),p,Pcut);
+    let path=shape(V,glass?'url(#glass)':enhanced&&!wall?grade(color,N):color,beam&&!curve?'stroke="none"':attr)+beam;
     if(material)path+=shape(V,'url(#'+di+'-'+material+')','stroke="none" data-detail-plan-material="true"');
-    if(detailSun&&!glass&&!curve)path+=shape(V,'none',cutPen);
+    if(beam&&!curve)path+=shape(V,'none',cutPen);
     if(glass)path=(exteriorGlass(p,e)?shape(V,'url(#windowClouds)','data-window-clouds="true" stroke="none"'):'')+'<g data-overhead-glazing="true" opacity="'+(p.k==='window'&&clearGlass?.14:.65)+'">'+path+'</g>';
     surfaces.push({depth:depth(V),path});
    });
@@ -224,7 +222,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   if(t<w||start>0)dim(x0+start*scale,y0-border-6*U,(t-start)*scale,t-start);
   start=t;
  }}
- out.push('<g data-floor="true" clip-path="url(#floorCrop)"><g data-real-floor="orthogonal" mask="url(#realPlanFloor)">',rect(px0,y0,pw*scale,pd*scale,enhanced?grade(ambient(mix(floor,paper,.38)),[0,0,1]):ambient(mix(floor,paper,.38))));if(enhanced)out.push(rect(px0,y0,pw*scale,pd*scale,'url(#'+di+'-'+(look==='warmstudy'||look==='oak'?'wood':'stone')+')','stroke="none" data-detail-plan-floor="true"'));if(roomLights){out.push('<g data-plan-room-light="true" fill-opacity=".14">');for(const q of measuredRooms)for(const b of q.spans)out.push(poly(corners([b.x0,b.x1,b.y0,b.y1]).map(p=>plan(...p)),'#fff2d0','stroke="none"'));out.push('</g>')}
+ out.push('<g data-floor="true" clip-path="url(#floorCrop)"><g data-real-floor="orthogonal" mask="url(#realPlanFloor)">',rect(px0,y0,pw*scale,pd*scale,enhanced?grade(mix(floor,paper,.38),[0,0,1]):mix(floor,paper,.38)));if(enhanced)out.push(rect(px0,y0,pw*scale,pd*scale,'url(#'+di+'-'+(look==='warmstudy'||look==='oak'?'wood':'stone')+')','stroke="none" data-detail-plan-floor="true"'));if(roomLights){out.push('<g data-plan-room-light="true" fill-opacity=".14">');for(const q of measuredRooms)for(const b of q.spans)out.push(poly(corners([b.x0,b.x1,b.y0,b.y1]).map(p=>plan(...p)),'#fff2d0','stroke="none"'));out.push('</g>')}
  if(!['blueline','techgrey','maquette'].includes(look)){
   const pen='stroke="'+mix(floor,ink,.16)+'" stroke-width="'+F(.11*U)+'"';
   for(let u=.6;u<pw;u+=.6)out.push(line([px0+u*scale,y0],[px0+u*scale,foot],pen));
@@ -238,7 +236,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   }
   out.push('<defs><mask id="planSolarMask" maskUnits="userSpaceOnUse" x="'+F(px0)+'" y="'+F(y0)+'" width="'+F(pw*scale)+'" height="'+F(pd*scale)+'" style="mask-type:luminance">',rect(px0,y0,pw*scale,pd*scale,'#ffffff','stroke="none"'),...footprint,'</mask></defs><g data-plan-solar-mask="true" mask="url(#planSolarMask)">');
  }
- if(sunlight&&sunPower>0&&!curtains){out.push('<g data-plan-sunlight="true" fill-opacity="'+F(sunPower*(clearGlass?.55:.32))+'" stroke="none">');for(const q of windows)for(const V of sunPatches(q))out.push(poly(V.map(floorPlanProjection),solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,0,.075))out.push(poly(V.map(floorPlanProjection),mix(solarInk,'#ffffff',.48),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.54:.38))+'" stroke="none"'));out.push('</g>')}
+ if(sunlight&&sunPower>0&&!curtains){out.push('<g data-plan-sunlight="true" fill-opacity="'+F(sunPower*(clearGlass?.78:.48))+'" stroke="none">');for(const q of windows)for(const V of sunPatches(q))out.push(poly(V.map(floorPlanProjection),solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,0,.075))out.push(poly(V.map(floorPlanProjection),mix(solarInk,'#ffffff',.08),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.84:.62))+'" stroke="none"'));out.push('</g>')}
  if(shadows&&detailSun)out.push('<g data-plan-directional-shadows="true">',detailLight([[0,0,0],[w,0,0],[w,d,0],[0,d,0]],[0,0,1],null,floorPlanProjection,true),'</g>');
  if(detailSun)out.push('</g>');
  if(enhanced&&shadows){out.push('<g data-detail-plan-contact="true" fill-opacity="'+F(str*.32)+'" stroke="none">');for(const i of S.items){if(i.tree)continue;for(const loop of i.loops||[]){if(loop.length>2)out.push(poly(loop.map(p=>{const [x,y]=plan(...p);return [x+.55*U,y+.85*U]}),shadowInk))}}out.push('</g>')}
@@ -262,18 +260,19 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  }
  tag(foot+20*U,L('02   PERSPECTIVE SECTION   A–A','02   CORTE PERSPECTIVADO   A–A'));
  dim(xR+7*U,bottom,h*scale,h,-90);
+ const sectionStart=out.length;
  out.push('<g data-section="true" clip-path="url(#secCrop)" stroke="'+ink+'" stroke-width="'+thin+'">');
  const projLine=(p,q,tone=pale)=>line(proj(p),proj(q),'stroke="'+tone+'"');
  const surface=(pts,fill)=>poly(pts.map(proj),fill);
  const plane=z=>[[0,near,z],[w,near,z],[w,d,z],[0,d,z]];
- if(!roofless)out.push('<g mask="url(#realSectionCeiling)" data-assumed-ceiling="true">',surface(plane(h),ambient(mix(st.paper,paper,.55))),'</g>');
- out.push('<g data-real-floor="section" mask="url(#realSectionFloor)">',surface(plane(0),enhanced?grade(ambient(floor),[0,0,1]):ambient(floor)));if(enhanced)out.push(poly(plane(0).map(proj),'url(#'+di+'-'+(look==='warmstudy'||look==='oak'?'wood':'stone')+')','data-detail-floor="true" stroke="none"'));
+ if(!roofless)out.push('<g mask="url(#realSectionCeiling)" data-assumed-ceiling="true">',surface(plane(h),mix(st.paper,paper,.55)),'</g>');
+ out.push('<g data-real-floor="section" mask="url(#realSectionFloor)">',surface(plane(0),enhanced?grade(floor,[0,0,1]):floor));if(enhanced)out.push(poly(plane(0).map(proj),'url(#'+di+'-'+(look==='warmstudy'||look==='oak'?'wood':'stone')+')','data-detail-floor="true" stroke="none"'));
  if(look==='warmstudy'){for(let x=.24;x<w;x+=.24)out.push(projLine([x,near,0],[x,d,0]));for(let row=0,x=0;x<w;row++,x+=.24)for(let y=near+.48+(row%3)*.36;y<d;y+=1.2)out.push(projLine([x,y,0],[Math.min(w,x+.24),y,0]));}else{for(let t=.6;t<w;t+=.6)out.push(projLine([t,near,0],[t,d,0]));for(let t=d-.6;t>near;t-=.6)out.push(projLine([0,t,0],[w,t,0]));}
  const body=[],walls=[],caps=[];
  const back=new Set(),edge=new Set(),parts=allParts,silhouettes=new Map(),contacts=new Map();
  // Directional presentation shadows from real furniture footprints; clip to the room floor.
  // They are illustrative and do not claim a physical lighting calculation.
-  if(sunlight&&sunPower>0&&!curtains){out.push('<g data-window-light="true" fill-opacity="'+F(sunPower*(clearGlass?.55:.32))+'" stroke="none">');for(const q of windows)for(const V of sunPatches(q,near))out.push(poly(V.map(proj),solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,near,.075))out.push(poly(V.map(proj),mix(solarInk,'#ffffff',.48),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.54:.38))+'" stroke="none"'));out.push('</g>')}
+  if(sunlight&&sunPower>0&&!curtains){out.push('<g data-window-light="true" fill-opacity="'+F(sunPower*(clearGlass?.78:.48))+'" stroke="none">');for(const q of windows)for(const V of sunPatches(q,near))out.push(poly(V.map(proj),solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,near,.075))out.push(poly(V.map(proj),mix(solarInk,'#ffffff',.08),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.84:.62))+'" stroke="none"'));out.push('</g>')}
  if(shadows){for(const p of parts){const e=extra[p.own-1];if(!e||p.k==='wall'||p.k==='window'||p.k==='door'||p.k==='slab'||!p.own||!within(e.x,e.y))continue;const P=silhouettes.get(p.own)||[];faces(p,V=>{for(const v of V){const [x,y,z]=local(v);if(z>=0&&z<=h)P.push([x+Math.min(z,1.8)*.22*solarSlope,y-Math.min(z,1.8)*.34*solarSlope,0]);if(enhanced&&z>=-.01&&z<=.12){const q=contacts.get(p.own)||[];q.push([x,y,0]);contacts.set(p.own,q)}}});if(P.length)silhouettes.set(p.own,P)}
  if(detailSun)out.push('<g data-cast-shadows="true" data-directional-solar="true">',detailLight(plane(0),[0,0,1],null,proj,true),'</g>');else{out.push('<g data-cast-shadows="true" fill-opacity="'+F(str*.60)+'" stroke="none">');for(const P of silhouettes.values()){let C=hull(P);for(const [i,v,sign] of [[0,0,1],[0,w,-1],[1,near,1],[1,n-m,-1]]){C=clip(C,i,v,sign);if(C.length<3)break}if(C.length>=3)out.push(surface(C,shadowInk))}out.push('</g>')}if(enhanced){out.push('<g data-contact-shadows="true" fill-opacity="'+F(str*.38)+'" stroke="none">');for(const P of contacts.values()){let C=hull(P);for(const [i,v,sign] of [[0,0,1],[0,w,-1],[1,near,1],[1,d,-1]]){C=clip(C,i,v,sign);if(C.length<3)break}if(C.length>=3)out.push(surface(C,shadowInk))}out.push('</g>')}}
  out.push('</g>');
@@ -307,9 +306,9 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
    let color=wall?(rear&&wetRoom?tile:mix(st.paper,ink,N[0]<0?.18:.06)):st.inks[p.c]||st.inks[0];
    if(roomLights)color=mix(color,'#fff5df',.13);
    for(const q of lighting){const m=P.reduce((a,v)=>a.map((x,i)=>x+v[i]/P.length),[0,0,0]),d2=m.reduce((t,v,i)=>t+(v-q.local[i])**2,0);if(d2<5)color=mix(color,'#fff0c7',.23/(1+d2))}
-   const baseFace=mix(color,ink,Math.max(0,.065-N[2]*.09-N[0]*.065)),faceTone=glass?baseFace:ambient(baseFace),faceInk=glass?'url(#glass)':cabinet&&p.c===1&&N[1]<-.9?'url(#timber)':enhanced?grade(faceTone,N):faceTone;
-   const projected=P.map(proj);let path=poly(projected,faceInk,curve?'stroke="none"':'');
-   if(!glass)path+=detailLight(P,N,p,proj);
+   const baseFace=mix(color,ink,Math.max(0,.065-N[2]*.09-N[0]*.065)),faceInk=glass?'url(#glass)':cabinet&&p.c===1&&N[1]<-.9?'url(#timber)':enhanced?grade(baseFace,N):baseFace;
+   const projected=P.map(proj),beam=glass?'':detailLight(P,N,p,proj);
+   let path=poly(projected,faceInk,curve||beam?'stroke="none"':'')+beam;
    if(enhanced&&!wall&&!glass){const kind=detailMaterial(item),k=patternFor(kind);if(k)path+=poly(projected,'url(#'+di+'-'+k+')','data-detail-material="'+kind+'" stroke="none"');if(!curve&&projected.length>2){const e=projected.map((v,i)=>[v,projected[(i+1)%projected.length]]).sort((a,b)=>(a[0][1]+a[1][1])-(b[0][1]+b[1][1]))[0];path+=line(e[0],e[1],'data-detail-edge="true" stroke="'+detailTone(baseFace,paper,.44)+'" stroke-width="'+F(.24*U)+'" stroke-opacity=".7"')}}
    if(rear&&wetRoom){
     path='<g data-wet-rear-finish="true">'+path;
@@ -318,7 +317,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
     if(look==='warmstudy'){for(let row=0,z=z0;z<z1;row++,z+=.14){if(row)path+=projLine([x0,depth,z],[x1,depth,z],tint);for(let x=x0+(row%2?.14:.28);x<x1;x+=.28)path+=projLine([x,depth,z],[x,depth,Math.min(z+.14,z1)],tint)}}else{for(let x=Math.ceil(x0/.12)*.12;x<x1;x+=.12)path+=projLine([x,depth,z0],[x,depth,z1],tint);for(let z=Math.ceil(z0/.6)*.6;z<z1;z+=.6)path+=projLine([x0,depth,z],[x1,depth,z],tint)}
     path+='</g>';
    }
-   if(detailSun&&!glass&&!curve)path+=poly(projected,'none','');
+   if(beam&&!curve)path+=poly(projected,'none','');
    if(rear&&shadows&&!detailSun)path+=surface(P,'url(#shade)');
    const group=wall?walls:body;
    group.push({depth,path:glass?(exteriorGlass(p,e)?poly(projected,'url(#windowClouds)','data-window-clouds="true" stroke="none"'):'')+'<g data-glazing="'+(p.k==='window'?'window':'other')+'" opacity="'+(p.k==='window'&&clearGlass?.14:item==='shower'?.26:item==='basin'?1:.76)+'">'+path+'</g>':p.stylesCurtain?'<g data-interior-curtain="true">'+path+'</g>':path});
@@ -372,5 +371,6 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   txt(12*U,footer+8*U,(subtitle||styleName+L(' · Assumed height',' · Altura supuesta')).slice(0,64),3.2*U),
   txt(W-12*U,footer+2*U,(studio||'Blackline Styles').slice(0,32),3.8*U,'text-anchor="end"'),
   txt(W-12*U,footer+8*U,L('Section height ','Altura del corte ')+fmt(h)+' m',3.1*U,'text-anchor="end"'),'</svg>');
- return {svg:out.join('').replace('<!--DETAIL_GRADES-->',[...grades.values()].map(q=>q.svg).join('')),W,H,fits:true,scale,faces:body.length+caps.length,back:back.size,fixtures:lamps.length,windows:windows.length,floorContours:footprint.loops.length,cutRail,slabCount:slabView.profiles.length};
+ const solarCut=/data-solar-face-light="true"|data-sun-aperture=/.test(out.slice(sectionStart).join(''));
+ return {solarCut,svg:out.join('').replace('<!--DETAIL_GRADES-->',[...grades.values()].map(q=>q.svg).join('')),W,H,fits:true,scale,faces:body.length+caps.length,back:back.size,fixtures:lamps.length,windows:windows.length,floorContours:footprint.loops.length,cutRail,slabCount:slabView.profiles.length};
 }

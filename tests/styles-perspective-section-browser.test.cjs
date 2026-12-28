@@ -59,7 +59,7 @@ test('browser: paired perspective plan and section show measured geometry, optio
   assert.ok(await ev('!document.querySelector("#sheet [data-overhead-sunlight]")&&!document.querySelector("#sheet [data-window-light]")'));
   const strengths=[];
   for(const v of [50,100]){await set('styles-sun-strength',v);strengths.push(await ev('[...document.querySelectorAll("#sheet [data-overhead-sunlight],#sheet [data-window-light]")].map(x=>+x.getAttribute("fill-opacity"))'))}
-  assert.deepEqual(strengths,[[.16,.16],[.32,.32]]);assert.ok(await ev('document.querySelectorAll("#sheet [data-sun-core]").length>0'));await click('styles-glass');await set('styles-sun-strength',65);assert.ok(await ev('document.querySelector("#sheet [data-sun-core]").getAttribute("fill-opacity")==="0.351"'));
+  assert.deepEqual(strengths,[[.24,.24],[.48,.48]]);assert.ok(await ev('document.querySelectorAll("#sheet [data-sun-core]").length>0'));await click('styles-glass');await set('styles-sun-strength',65);assert.ok(await ev('document.querySelector("#sheet [data-sun-core]").getAttribute("fill-opacity")==="0.546"'));
   assert.ok(await ev('document.querySelector("#sheet [data-overhead-sunlight] polygon")!==null'));
   assert.ok(await ev('window.STYLES_APP.last.svg.includes("15,00 m²")'));
   assert.ok(await ev('document.querySelectorAll("#sheet [data-solar-face-light]").length>5'));

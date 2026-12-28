@@ -1,6 +1,6 @@
 /* Blackline Styles · interfaz. Todo pasa en el navegador. */
 import {scopeScene,levelName,sourceRoomsAtLevel} from './level-view.mjs';
-import {interiorModel,interiorSheet} from './interior.mjs?v=13';
+import {interiorModel,interiorSheet} from './interior.mjs?v=14';
 import {stockText} from '../assets/stock-layers.mjs';
 import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from './engine.mjs?v=13';import {turnOf,setTurn} from '../axo/norte.mjs';import * as AX from './axo.mjs?v=12';import {palette as furniturePalette} from './paleta.mjs?v=3';
 import {objectPresentation,objectsPanel,TYPES_FOR_PALETTE} from './objects.mjs?v=3';
@@ -90,7 +90,8 @@ function drawInterior(){
   const [W,H]=PAGES[$('page').value]||PAGES.a3p;
   const S=visibleScene(),shown=S===scene?interior:interiorModel(scopeScene(S,levelIndex));last=interiorSheet(shown===interior?interior:{...shown,rooms:interior.rooms,best:interior.best},{...detail,...presentation,wholeLabel:isDwelling()?dwellingLabel():undefined,perspectivePlan:view==='perspective-section',roomLights:lit.on,dimensions:cot.on,shadowColor:sh.on?sh.c:null,shadowStrength:sh.on?sh.k:40,W,H,es,look,title:$('title').value.trim(),subtitle:$('subtitle').value.trim(),studio:$('studio').value.trim()});
   last=houseSheet(last);$('sheet').innerHTML=last.svg;prepareCutTarget();
-  const multi=scene.groups?.length>1&&!scene.levels?.length,warning=multi?L(' Separate drawing bodies are shown without connecting floors; a level could not be identified.',' Los cuerpos separados se muestran sin unir sus pisos; no se pudo identificar un nivel.'):'';say('Check the cut and the assumed height before printing. Materials and lighting are illustrative.'+(presentation.objectLights&&!last.fixtures?' No recognised light fixtures in this room.':'')+(last.floorContours? '':' No recognised floor outline: no floor fill drawn.')+warning,'Verificá el corte y la altura supuesta antes de imprimir. Los materiales y la iluminación son ilustrativos.'+(presentation.objectLights&&!last.fixtures?' No hay luminarias reconocidas en este ambiente.':'')+(last.floorContours?'':' No hay huella de piso reconocida: no se inventa relleno.')+warning);
+  const noSunPatch=presentation.sunlight&&presentation.sunStrength>0&&!presentation.curtains&&!last.solarCut,solarWarning=noSunPatch?L(' No direct sunlight reaches a recognised surface in this cut at the selected angle.',' Con este ángulo no llega luz solar directa a una superficie reconocida del corte.'):'';
+  const multi=scene.groups?.length>1&&!scene.levels?.length,warning=multi?L(' Separate drawing bodies are shown without connecting floors; a level could not be identified.',' Los cuerpos separados se muestran sin unir sus pisos; no se pudo identificar un nivel.'):'';say('Check the cut and the assumed height before printing. Materials and lighting are illustrative.'+(presentation.objectLights&&!last.fixtures?' No recognised light fixtures in this room.':'')+(last.floorContours? '':' No recognised floor outline: no floor fill drawn.')+warning+solarWarning,'Verificá el corte y la altura supuesta antes de imprimir. Los materiales y la iluminación son ilustrativos.'+(presentation.objectLights&&!last.fixtures?' No hay luminarias reconocidas en este ambiente.':'')+(last.floorContours?'':' No hay huella de piso reconocida: no se inventa relleno.')+warning+solarWarning);
  }catch(e){
   console.warn('Section',e);$('sheet').replaceChildren();
   say('Could not draw this section. Try a different room.','No pude dibujar el corte. Probá con otro ambiente.');
