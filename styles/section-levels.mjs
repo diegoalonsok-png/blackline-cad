@@ -61,7 +61,7 @@ export function levelReference(S,manual){if(finite(manual)&&Math.abs(manual)<100
 /* Floor profiles intersect the same cut and current room bounds. For a source
    slab contour missing Z/thickness, show explicit indicative thickness only.
    A closed DXF outline alone is not proof of structure or its elevation. */
-export function slabProfiles(S,{local,w,d,near,height,footprintLoops,footprintVoids,roomWhole,assumedThickness=.20}){
+export function slabProfiles(S,{local,w,d,near,height,footprintLoops,footprintVoids,roomWhole,assumedThickness=.20,floorOverhang=0,roofOverhang=0}){
  const assumeThickness=finite(assumedThickness)?Math.max(.05,Math.min(.60,assumedThickness)):.20;
  const slab=(S.slabs||[]).filter(q=>nearBox(q.box,S.activeLevel?.box||S.box)),real=slab.filter(q=>q.role==='slab'),holes=slab.filter(q=>q.role==='void').map(q=>q.points.map(p=>local([...p,0])));
  const y=Math.min(d-.004,near+.003),datum=sourceDatum(S),groups=new Map();
@@ -77,20 +77,38 @@ export function slabProfiles(S,{local,w,d,near,height,footprintLoops,footprintVo
   }
   const key=[z0,z1,basis].map(x=>typeof x==='number'?x.toFixed(4):x).join('|');let g=groups.get(key);if(!g){g={z0,z1,basis,loops:[]};groups.set(key,g)}g.loops.push(P);
  }
- const profiles=[],append=(q)=>{const last=profiles.at(-1);if(last&&last.basis===q.basis&&Math.abs(last.z0-q.z0)<.001&&Math.abs(last.z1-q.z1)<.001&&Math.abs(last.b-q.a)<.005)last.b=q.b;else profiles.push(q)};
- for(const g of groups.values())for(const [a,b] of cutIntervals(g.loops,[...holes,...footprintVoids],y,w,false))append({a,b,z0:g.z0,z1:g.z1,basis:g.basis});
- if(real.length)return {profiles,source:true};
- if(!footprintLoops.length)return {profiles,source:false};
- // An indicative floor is measured room coverage plus actual wall footprints,
- // never a bounding rectangle. Subtract a named courtyard/void and, on upper
- // floors, the recognized stair-room footprint as a conservative opening.
- const walls=(S.pieces||[]).map(P=>P.map(p=>local([...p,0]))),stairs=(S.activeLevel?.rank>0?S.rooms||[]:[]).filter(r=>/\b(escalera|escaleras|stair|stairs|sube|baja)\b/.test(flatten((r.name?.en||'')+' '+(r.name?.es||'')))).flatMap(r=>(r.spans||[]).map(s=>[[s.x0,s.y0],[s.x1,s.y0],[s.x1,s.y1],[s.x0,s.y1]].map(p=>local([...p,0]))));
- const cutAt=Math.min(d-.01,near+.08);
- for(const [a,b] of cutIntervals([...footprintLoops,...walls],[...footprintVoids,...holes,...stairs],cutAt,w,true)){
-  append({a,b,z0:-assumeThickness,z1:0,basis:'indicative'});
-  // Only a separately selected enclosed room already showing an illustrative
-  // ceiling receives an indicative upper slab. No inferred whole-house roof.
-  if(!roomWhole)append({a,b,z0:height,z1:height+assumeThickness,basis:'indicative'});
+ const overhang=v=>roomWhole&&finite(v)?Math.max(0,Math.min(1,v)):0,profiles=[],append=(q)=>{const last=profiles.at(-1);if(last&&last.basis===q.basis&&Math.abs(last.z0-q.z0)<.001&&Math.abs(last.z1-q.z1)<.001&&Math.abs(last.b-q.a)<.005)last.b=q.b;else profiles.push(q)};
+ // Explicit DXF profiles in a whole-house cut may extend past its wall box:
+ // keep that actual extent. Only crop to the selected room for a room cut.
+ for(const g of groups.values()){const lo=roomWhole?Math.min(0,...g.loops.flatMap(P=>P.map(p=>p[0]))):0,hi=roomWhole?Math.max(w,...g.loops.flatMap(P=>P.map(p=>p[0]))):w,shift=P=>P.map(L=>L.map(q=>[q[0]-lo,q[1],q[2]]));
+  for(const [a,b] of cutIntervals(shift(g.loops),shift([...holes,...footprintVoids]),y,hi-lo,false))append({a:a+lo,b:b+lo,z0:g.z0,z1:g.z1,basis:g.basis});
  }
- return {profiles,source:false};
+ const hasSourceRoof=[...groups.values()].some(q=>q.z0>=height-.20);
+ // An indicative floor is measured room coverage plus actual wall footprints.
+ // Exclude named courtyard/void and upper-level stair apertures; never create
+ // a rectangle over an unrecognized or empty area.
+ const roomName=r=>flatten((r.name?.en||'')+' '+(r.name?.es||'')),stair=r=>/\b(escalera|escaleras|stair|stairs|staircase|sube|baja)\b/.test(roomName(r)),outdoor=r=>/\b(patio|courtyard|void|vacio|hueco|jardin|garden|lightwell|shaft|terraza|terrace|balcon|balcony|deck|azotea|carport|cochera abierta|open porch)\b/.test(roomName(r)),spanLoops=rows=>rows.flatMap(r=>(r.spans||[]).map(s=>[[s.x0,s.y0],[s.x1,s.y0],[s.x1,s.y1],[s.x0,s.y1]].map(p=>local([...p,0]))));
+ const rooms=S.rooms||[],walls=(S.pieces||[]).map(P=>P.map(p=>local([...p,0]))),stairs=spanLoops((S.activeLevel?.rank>0?rooms:[]).filter(stair)),voids=[...footprintVoids,...holes,...stairs],cutAt=Math.min(d-.01,near+.08);
+ const addIndicative=(sections,{z0,z1,basis,flight=0})=>{const merged=[];
+  for(const [a,b] of sections){const last=merged.at(-1);if(last&&Math.abs(last[1]-a)<.005)last[1]=b;else merged.push([a,b])}
+  for(let k=0;k<merged.length;k++){const [a,b]=merged[k];append({a:k===0&&flight>0&&a<=.36?-flight:a,b:k===merged.length-1&&flight>0&&b>=w-.36?w+flight:b,z0,z1,basis})}
+ };
+ if(!real.length&&footprintLoops.length){
+  const bottom=cutIntervals([...footprintLoops,...walls],voids,cutAt,w,true);
+  addIndicative(bottom,{z0:-assumeThickness,z1:0,basis:'indicative',flight:overhang(floorOverhang)});
+  // A separately selected enclosed room retains its existing indicative upper slab.
+  if(!roomWhole)addIndicative(bottom,{z0:height,z1:height+assumeThickness,basis:'indicative',flight:0});
+ }
+ // Whole-house roof slab is opt-in and explicitly indicative, only for
+ // named/recognized interior room spans. Exclude both levels' stairs, patios,
+ // terraces and open carports. At exactly the front edge, a wall or doorway may
+ // hide the interior spans from the section line: look no more than 35 cm
+ // behind it and require actual measured room coverage, never a full bbox.
+ if(roomWhole&&!hasSourceRoof){
+  const covered=spanLoops(rooms.filter(r=>!stair(r)&&!outdoor(r)&&!!roomName(r).trim())),excluded=[...footprintVoids,...holes,...spanLoops(rooms.filter(r=>stair(r)||outdoor(r)))];
+  let top=cutIntervals(covered,excluded,cutAt,w,true);
+  if(near<.035&&d>.35){const inside=cutIntervals(covered,excluded,Math.min(d-.01,near+.35),w,true);if(inside.length)top=inside}
+  addIndicative(top,{z0:height,z1:height+assumeThickness,basis:'indicative-roof',flight:overhang(roofOverhang)});
+ }
+ return {profiles,source:real.length>0};
 }

@@ -55,3 +55,15 @@ test('A cut with no supported slab outline does not invent one',()=>{
  const result=interiorSheet(d,{look:'warmstudy',es:true,enhanced:true,cut:35,showSlabs:true});
  assert.equal(result.slabCount,0);assert.doesNotMatch(result.svg,/data-section-slab="true"/);assert.match(result.svg,/No hay contorno de losa en este corte/);
 });
+
+test('Whole-dwelling indicative top cover follows measured interior spans; requested overhang extends exterior edges only and explicit DXF overhang is retained',()=>{
+ const b=[0,0,8,6],span=(x0,y0,x1,y1)=>({x0,y0,x1,y1}),rooms=[{name:{es:'Estar'},spans:[span(.20,.20,7.80,2.8)]},{name:{es:'Dormitorio'},spans:[span(.2,2.8,2.8,5.8)]},{name:{es:'Patio'},spans:[span(3,3,8,6)]},{name:{es:'Escalera'},spans:[span(1,3,2,5)]}],S={box:b,slabs:[],pieces:[],rooms};
+ const opts={local:p=>p,w:8,d:6,near:0,height:2.7,footprintLoops:[P(0,0,8,3),P(0,3,3,6)],footprintVoids:[],roomWhole:true,floorOverhang:.20,roofOverhang:.10};
+ const q=slabProfiles(S,opts).profiles,lower=q.filter(x=>x.z1===0),upper=q.filter(x=>x.basis==='indicative-roof');
+ assert.deepEqual(lower.map(x=>[x.a,x.b]),[[-.2,8.2]]);assert.deepEqual(upper.map(x=>[x.a,x.b]),[[-.1,8.1]]);assert.equal(upper[0].z0,2.7);
+ const patio=slabProfiles(S,{...opts,near:4}).profiles.filter(x=>x.basis==='indicative-roof');
+ assert.deepEqual(patio.map(x=>[x.a,x.b]),[[-.1,1],[2,2.8]],'no roof over patio/void or across stairs and no internal eave into void');
+ const explicit={box:b,rooms:[],pieces:[],texts:[ref(b,'NPT 0.00')],slabs:[{role:'slab',points:P(-.40,0,8.30,6),box:[-.4,0,8.3,6],thickness:.2,base:-.2,top:0,explicitZ:true}]};
+ const e=slabProfiles(explicit,{...opts,floorOverhang:.70,roofOverhang:.70,near:2}).profiles;
+ assert.equal(e.length,1);assert.equal(e[0].basis,'source-z');assert.ok(Math.abs(e[0].a+.4)<1e-8&&Math.abs(e[0].b-8.3)<1e-8,'real DXF overhang survives and illustrative controls do not alter it');
+});
