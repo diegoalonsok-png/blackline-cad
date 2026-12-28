@@ -18,3 +18,5 @@ test('output names are distinct, case insensitive and safe',()=>{
  assert.equal(api.uniqueOutputName('A.pdf',[{name:'a.PDF'}]),'A (2).pdf');
  assert.equal(api.uniqueOutputName('../x.pdf',[]),'_x.pdf');
 });
+
+test('calibrated floor plan tool is discoverable for either output',()=>{const plan={id:'plan-vectorize',c:'cad',es:'Planta JPG PNG PDF a DXF DWG',en:'Floor plan JPG PNG PDF to DXF DWG',out:'dxf / dwg',accept:'.jpg,.jpeg,.png,.pdf'};assert.deepEqual(api.converterSearch([...list,plan],'PNG to DWG').map(t=>t.id),['plan-vectorize']);assert.deepEqual(api.converterSearch([...list,plan],'JPG a DXF').map(t=>t.id),['plan-vectorize']);});

@@ -33,4 +33,5 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/convert-http.log 2>&1 &
           for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/convert/ > /dev/null && break; sleep 1; done
+          node convert/plan-vectorize.browser.cjs
           node convert/browser-smoke.cjs
