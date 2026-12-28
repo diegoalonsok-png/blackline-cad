@@ -1,7 +1,7 @@
 /* Una misma terna local para planta y corte. En el plano de corte se
    conserva la escala de planta. Los puntos del fondo fugan al ojo. */
 import {floorContours,cutIntervals} from './level-view.mjs';
-import {northSVG} from '../axo/norte.mjs';import {northVector,solarDirection,apertureBeam,apertureFloorPatch,projectedNorthAngle} from './solar-orientation.mjs?v=1';
+import {northSVG} from '../axo/norte.mjs?v=2';import {northVector,solarDirection,apertureBeam,apertureFloorPatch,projectedNorthAngle} from './solar-orientation.mjs?v=1';
 import {slabProfiles,levelReference} from './section-levels.mjs?v=2';
 import {piecesOf} from '../axo/plan.mjs';
 import {build,solids,faces} from '../axo/model.mjs';

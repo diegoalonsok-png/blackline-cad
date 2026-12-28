@@ -30,7 +30,7 @@ test('Styles real kitchen sheet changes eligible apertures and projected light w
  const raw=readFileSync(path.join(__dirname,'../assets/ambientes/v1/amb-cocina-09.dxf'),'utf8'),S=read(window.CAD2DDxfParser.parse(raw,{explodeInserts:true,tagBlocks:true})),d=interiorModel(S),before=JSON.stringify(d.extra);
  for(const perspectivePlan of [false,true]){const f=o=>interiorSheet(d,{perspectivePlan,enhanced:true,sunlight:true,sunStrength:65,clearGlass:true,look:'warmstudy',cut:0,showSlabs:true,levelMarks:true,...o}),values=[0,90,180,270].map(sunAzimuth=>f({sunAzimuth,northTurn:0})),positive=values.findIndex(z=>z.sunApertures>0),none=values.findIndex(z=>z.sunApertures===0);
  assert.ok(positive>=0&&none>=0,'some cardinal sun directions face the actual window, others do not');const a=values[positive],z=values[none];
- assert.match(a.svg,/data-styles-north="true"/);assert.match(a.svg,/data-section-mark="A–A"/);assert.match(a.svg,/data-section-level-marks="true"/);assert.match(a.svg,/data-section-slab-note/);
+ assert.match(a.svg,/data-styles-north="true"/);assert.doesNotMatch(a.svg,/<g data-north>|<path data-n d=/);assert.match(a.svg,/data-section-mark="A–A"/);assert.match(a.svg,/data-section-level-marks="true"/);assert.match(a.svg,/data-section-slab-note/);
  assert.ok(a.svg.includes('15.00 m²'));assert.equal(a.faces,z.faces);assert.doesNotMatch(z.svg,/data-sun-core="true"|data-solar-face-light="true"/);
  const rotated=f({northTurn:(none-positive+4)%4*90,sunAzimuth:positive*90});assert.equal(rotated.sunApertures,z.sunApertures,'rotating north rotates the same selected azimuth to the other cardinal face');
  const off=f({northTurn:0,sunAzimuth:positive*90,sunStrength:0});assert.doesNotMatch(off.svg,/data-sun-core="true"|data-solar-face-light="true"/);
