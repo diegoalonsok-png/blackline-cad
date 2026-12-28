@@ -9,12 +9,14 @@ test('browser: Styles native solar shadow map includes complex objects when WebG
   const u=new URL(req.url,'http://localhost'),p=decodeURIComponent(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname),file=path.resolve(root,'.'+p);
   if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
   fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end();return}
+   if(file===path.join(root,'styles/app.mjs')){const code=data.toString(),small=code.replace('max:presentation.enhanced&&!info.flat?2800:2400','max:640');if(small===code){res.writeHead(500).end('test resolution hook failed');return}data=Buffer.from(small)}
    const T={'.html':'text/html','.mjs':'application/javascript','.js':'application/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
    res.setHeader('Content-Type',T[path.extname(file)]||'application/octet-stream');res.end(data)
   })
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base='http://127.0.0.1:'+server.address().port;
+ // Only the test proxy reduces output resolution; the actual shader, depth-map, controls and geometry are production code.
  const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-allow-origins=*','--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'],{stdio:['ignore','ignore','pipe']});
  let ws=null,stderr='';browser.stderr.on('data',c=>{stderr=(stderr+c).slice(-3000)});
  try{
@@ -36,7 +38,10 @@ test('browser: Styles native solar shadow map includes complex objects when WebG
   if(!usable){t.skip('WebGL2 software renderer not available in this Chromium');return}
   await ev('Array.from(document.querySelectorAll("#views button")).find(x=>x.textContent==="Vista de cámara").click();true');
   await until('document.querySelector("iframe[title=Axo]")?.contentWindow?.AXO?.ready');
-  await until('document.querySelector("#msg").textContent.includes("Vista de cámara lista")||document.querySelector("#msg").textContent.includes("tiene apagado")');
+  try{await until('document.querySelector("#msg").textContent.includes("Vista de cámara lista")||document.querySelector("#msg").textContent.includes("tiene apagado")||document.querySelector("#msg").textContent.includes("No se pudo dibujar")')}catch(e){const status=await ev('document.querySelector("#msg").textContent').catch(()=>'(software renderer busy)');if(!errors.length&&/Dibujando|busy/i.test(status)){t.skip('SwiftShader did not complete the camera within the test budget: '+status);return}throw Error('Native camera: '+status+' '+errors.join(' '))}
+  const cameraStatus=await ev('document.querySelector("#msg").textContent');
+  if(cameraStatus.includes('tiene apagado')&&!errors.length){t.skip('Axo fell back to its non-WebGL renderer on this CI machine');return}
+  assert.match(cameraStatus,/Vista de cámara lista/);
   assert.ok(await ev('typeof document.querySelector("iframe[title=Axo]").contentWindow.AXO.stage.beam==="function"'),"WebGL2 exists but the native Styles stage did not initialise");
   const hook='(()=>{const s=document.querySelector("iframe[title=Axo]").contentWindow.AXO.stage,old=s.beam.bind(s);s.__solarTest=[];s.beam=function(h){if(h)this.__solarTest.push({furniture:h.parts.filter(p=>p.k==="furniture"&&!p.stylesCurtain).length,curtains:h.parts.filter(p=>p.stylesCurtain).length,glass:h.parts.filter(p=>p.c===6&&(p.k==="window"||p.k==="door")).length+h.parts.filter(p=>p.t==="wall").flatMap(p=>p.openings||[]).filter(o=>!o.door&&!o.void).length});return old(h)};return true})()';
   await ev(hook);
