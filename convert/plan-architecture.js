@@ -1,4 +1,4 @@
-/* Architecture-oriented candidate layers. Preserve measured contours; no inferred walls, openings or text. */
+/* Architecture-oriented candidate layers. Preserve source-supported bands; only evidenced outline interiors and swing-door candidates are reconstructed. */
 (function(root){
 'use strict';
 const MAX_PIXELS=9000000, WALL='A-WALL-CANDIDATE', REVIEW='A-REVIEW', TRACE='RASTER_TRACE';
@@ -39,9 +39,9 @@ function normalize(rgba,w,h,{k,threshold=160,invert=false}={}){
 /* Collect groups of nearly identical contiguous runs on successive scanlines.
    No interpolation across breaks: common supported interval, with a maximum 1px endpoint jitter.
    Filled strips, not outlines or drawing semantics. */
-function strips(mask,w,h,k,vertical){
+function strips(mask,w,h,k,vertical,thin=false){
  const len=vertical?h:w,lines=vertical?w:h,step=vertical?w:1,across=vertical?1:w;
- const minRun=Math.max(4,Math.ceil(.9/k)),minT=Math.max(2,Math.ceil(.075/k)),maxT=Math.max(minT,Math.floor(.42/k));
+ const minRun=Math.max(4,Math.ceil(.9/k)),minT=thin?1:Math.max(2,Math.ceil(.075/k)),maxT=thin?Math.max(1,Math.floor(.045/k)):Math.max(minT,Math.floor(.42/k));
  let active=[],rects=[];
  function finish(g){
   const t=g.last-g.first+1,l=g.end-g.start+1;
@@ -70,6 +70,37 @@ function strips(mask,w,h,k,vertical){
  for(const g of active)finish(g);
  return rects;
 }
+/* Double-line candidates: paired parallel edges, both caps observed, interior blank, and
+   orthogonal contact with a separate supported band. Detached rectangles remain review. */
+function outlined(mask,w,h,k,solid){
+ if(k>.025)return [];
+ const all=[];
+ for(let a=0;a<2;a++){
+  const thin=strips(mask,w,h,k,Boolean(a),true).map(r=>a?[r[1],r[0],r[3],r[2]]:r);
+  thin.sort((e,f)=>e[1]-f[1]);
+  const endTol=Math.floor(.42/k);
+  for(let m=0;m<thin.length;m++)for(let n=m+1;n<thin.length;n++){
+   const e=thin[m],f=thin[n];
+   if(f[1]-e[1]>endTol)break;
+   if(Math.abs(e[0]-f[0])>endTol)continue;
+   const thick=f[3]-e[1],l=Math.min(e[2],f[2])-Math.max(e[0],f[0]);
+   if(f[1]<=e[3]||thick*k<.075||thick*k>.42||l<4*thick||Math.abs(e[2]-f[2])>endTol)continue;
+   const x0=Math.max(e[0],f[0]),x1=Math.min(e[2],f[2]),y0=e[1],y1=f[3],sample=(x,y)=>mask[a?x*w+y:y*w+x];
+   let caps=0;for(let y=e[3];y<f[1];y++){if(sample(x0,y)&&sample(x1-1,y))caps++}
+   if(caps<f[1]-e[3])continue;
+   let empty=true;
+   for(let y=e[3];y<f[1]&&empty;y++)for(let x=x0+4;x<x1-4;x++)if(sample(x,y)){empty=false;break}
+   if(!empty)continue;
+   all.push({a,r:a?[y0,x0,y1,x1]:[x0,y0,x1,y1]});
+   if(all.length>2000)throw Error('complex');
+  }
+ }
+ const ax=r=>r[2]-r[0]>=r[3]-r[1]?0:1;
+ const connection=(u,v)=>{const a=u.r,b=v.r;if(u.a===v.a)return false;
+  const overlapX=Math.min(a[2],b[2])-Math.max(a[0],b[0]),overlapY=Math.min(a[3],b[3])-Math.max(a[1],b[1]);
+  return (overlapX>=2&&overlapY>=-1)||(overlapY>=2&&overlapX>=-1)};
+ return all.filter(u=>all.some(v=>v!==u&&connection(u,v))||solid.some(r=>connection(u,{a:ax(r),r}))).map(u=>u.r);
+}
 /* Union accepted rectangles as a mask, then split into non-overlapping orthogonal rectangles.
    The union is from analytically reconstructed strips, not a traced drawing. Adjacent faces
    share the same coordinate, leaving detected openings untouched. */
@@ -91,7 +122,7 @@ function partition(mask,w,h){
  }
  return out.concat([...active.values()]);
 }
-function rebuild(rgba,w,h,{k,threshold=160,invert=false,minArea=1,normalizeLight=true,trace}={}){
+function rebuild(rgba,w,h,{k,threshold=160,invert=false,minArea=1,normalizeLight=true,trace,recognizeDoors=false}={}){
  if(typeof trace!=='function'||!Number.isFinite(k)||k<=0||minArea<1||minArea>100||!Number.isFinite(threshold)||threshold<1||threshold>254)throw Error('settings');
  const normalized=normalizeLight?normalize(rgba,w,h,{k,threshold,invert}):null;
  const input=normalized?.rgba||rgba,mask=new Uint8Array(w*h),wall=new Uint8Array(w*h);let ink=0;
@@ -108,7 +139,13 @@ function rebuild(rgba,w,h,{k,threshold=160,invert=false,minArea=1,normalizeLight
  // Use row boundary indexes instead of an O(rectangles²) intersection pass.
  let unsupported=0;for(let i=0;i<wall.length;i++)if(wall[i]&&!mask[i])unsupported++;
  if(unsupported)throw Error('trace');
- const thickness=bands.map(([x0,y0,x1,y1])=>Math.min(x1-x0,y1-y0)*k);
+ const outlineBands=possible?outlined(mask,w,h,k,bands):[];
+ let outlinedArea=0;
+ for(const [x0,y0,x1,y1] of outlineBands)for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+  const i=y*w+x;if(!wall[i]&&!mask[i])outlinedArea++;
+  wall[i]=1;
+ }
+ const thickness=bands.concat(outlineBands).map(([x0,y0,x1,y1])=>Math.min(x1-x0,y1-y0)*k);
  const walls=partition(wall,w,h),paths=walls.map(([x0,y0,x1,y1])=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]);
  const layers=paths.map(()=>WALL);
  const edgeGroups=new Map();
@@ -122,11 +159,15 @@ function rebuild(rgba,w,h,{k,threshold=160,invert=false,minArea=1,normalizeLight
    if(a[1]<b[1])i++;else if(a[1]>b[1])j++;else{i++;j++}
   }
  }
- const audit={unsupportedPixels:unsupported,contacts,thickness:thickness.length?[Math.min(...thickness),Math.max(...thickness)]:null,semanticBlocksApproved:false};
+ const audit={unsupportedPixels:unsupported,contacts,thickness:thickness.length?[Math.min(...thickness),Math.max(...thickness)]:null,semanticBlocksApproved:false,outlineBands:outlineBands.length,outlinedArea:outlinedArea*k*k};
+ const O=root.BlacklinePlanOpenings,doors=recognizeDoors&&O?O.detect(mask,wall,w,h,k,walls):[];
+ const doorInk=new Uint8Array(w*h);
+ for(const d of doors)for(const i of d.pixels)doorInk[i]=1;
+ audit.doorCandidates=doors.length;
  const residual=new Uint8Array(w*h*4);let wallInk=0,residualInk=0;
  for(let i=0,j=0;i<mask.length;i++,j+=4){
-  if(wall[i])wallInk++;
-  const v=mask[i]&&!wall[i]?0:255;residualInk+=v===0;
+  if(wall[i]&&mask[i])wallInk++;
+  const v=mask[i]&&!wall[i]&&!doorInk[i]?0:255;residualInk+=v===0;
   residual[j]=residual[j+1]=residual[j+2]=v;residual[j+3]=255;
  }
  let discarded=0;
@@ -135,16 +176,14 @@ function rebuild(rgba,w,h,{k,threshold=160,invert=false,minArea=1,normalizeLight
    const r=trace(residual,w,h,{threshold:160,minArea,tolerance:.6});
    discarded=r.discarded;
    for(const p of r.paths){
-    let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
-    for(const [x,y] of p){xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y)}
-    layers.push(Math.max(xmax-xmin,ymax-ymin)*k<.2?TRACE:REVIEW);paths.push(p);
+    layers.push(REVIEW);paths.push(p);
    }
   }catch(e){if(e.message!=='ink'||!walls.length)throw e;discarded=null}
  }
  if(!paths.length)throw Error('ink');
  const counts={[WALL]:0,[REVIEW]:0,[TRACE]:0};for(const l of layers)counts[l]++;
  const vertices=paths.reduce((n,p)=>n+p.length,0);if(vertices>350000)throw Error('complex');
- return {paths,layers,counts,vertices,discarded,wallInkFraction:wallInk/ink,lowBackground:normalized?.lowBackground||0,wallRects:walls,possible,audit};
+ return {paths,layers,counts,vertices,discarded,wallInkFraction:wallInk/ink,lowBackground:normalized?.lowBackground||0,wallRects:walls,possible,audit,doors:doors.map(({pixels,...d})=>d)};
 }
 root.BlacklinePlanArchitecture={normalize,rebuild,WALL,REVIEW,TRACE};
 if(typeof module!=='undefined')module.exports=root.BlacklinePlanArchitecture;

@@ -15,8 +15,8 @@ function translate(){
 function update(){
  const m=Number($('metres').value),ok=points.length===2&&Math.hypot(points[0][0]-points[1][0],points[0][1]-points[1][1])>=2&&m>0&&m<=100000&&Number.isFinite(m);
  $('mark').disabled=busy||!file;$('review').disabled=busy||!file||!ok;$('dxf').disabled=$('dwg').disabled=busy||!drawing;
- $('file').disabled=$('page').disabled=$('mode').disabled=$('metres').disabled=$('threshold').disabled=$('invert').disabled=$('minArea').disabled=$('imageMethod').disabled=$('normalizeLight').disabled=busy;
- $('architectSettings').hidden=$('imageMethod').value!=='architectural';$('layerLegend').hidden=!drawing?.layers;$('audit').hidden=!drawing?.audit;if(drawing?.audit){const a=drawing.audit,t=a.thickness?a.thickness.map(v=>(v*100).toFixed(1)).join('–')+' cm':'–';$('audit').textContent=L('Capataz · espesores de franjas: '+t+'; '+a.contacts+' encuentros de rectángulos; '+a.unsupportedPixels+' píxeles de muro sin soporte. Sin aprobación semántica de bloques, puertas o ventanas.','Foreman · strip thickness: '+t+'; '+a.contacts+' rectangle contacts; '+a.unsupportedPixels+' unsupported wall pixels. No semantic approval of blocks, doors or windows.')}
+ $('file').disabled=$('page').disabled=$('mode').disabled=$('metres').disabled=$('threshold').disabled=$('invert').disabled=$('minArea').disabled=$('imageMethod').disabled=$('normalizeLight').disabled=$('exportBlocks').disabled=$('recognizeDoors').disabled=busy;
+ $('architectSettings').hidden=$('imageMethod').value!=='architectural';$('layerLegend').hidden=!drawing?.layers;$('audit').hidden=!drawing?.audit;if(drawing?.audit){const a=drawing.audit,t=a.thickness?a.thickness.map(v=>(v*100).toFixed(1)).join('–')+' cm':'–';$('audit').textContent=L('Capataz · espesores de franjas: '+t+'; '+a.contacts+' encuentros de rectángulos; '+a.unsupportedPixels+' píxeles de muro sin soporte. '+a.outlineBands+' franjas delineadas ('+a.outlinedArea.toFixed(2)+' m² de interior reconstruido). Puertas candidatas: '+a.doorCandidates+'. Sin certificación semántica.','Foreman · strip thickness: '+t+'; '+a.contacts+' rectangle contacts; '+a.unsupportedPixels+' unsupported wall pixels. '+a.outlineBands+' outlined bands ('+a.outlinedArea.toFixed(2)+' m² reconstructed interior). Door candidates: '+a.doorCandidates+'. No semantic certification.')}
  $('rasterSettings').hidden=!!pdf&&method==='vector'&&$('mode').value==='auto';
  $('calibration').textContent=ok?L('Escala: ','Scale: ')+(T.scale(points[0],points[1],m)).toPrecision(5)+' m/px':points.length===1?L('Marcá el segundo punto.','Mark the second point.'):L('Se requiere una referencia métrica.','A metric reference is required.');
  $('instructions').textContent=file?(marking?L('Marcá dos extremos de una distancia conocida.','Mark the two ends of a known distance.'):L('Comprobá que la referencia coincide con la cota.','Check that the reference matches the dimension.')):L('Cargá una planta para empezar.','Load a floor plan to begin.');
@@ -33,6 +33,9 @@ function draw(){
    for(const [i,p] of drawing.paths.entries()){if(p.length<2||(drawing.layers&&drawing.layers[i]!==layer))continue;g.moveTo(...p[0]);for(let n=1;n<p.length;n++)g.lineTo(...p[n]);if(drawing.raster||p.closed)g.closePath()}
    g.stroke();
   }
+  g.strokeStyle='#159244';
+  for(const d of drawing.doors||[]){const dx=d.closed[0]-d.center[0],dy=d.closed[1]-d.center[1],ox=d.open[0]-d.center[0],oy=d.open[1]-d.center[1];
+   g.beginPath();g.moveTo(...d.center);g.lineTo(...d.open);g.moveTo(...d.closed);g.arc(...d.center,d.radius,Math.atan2(dy,dx),Math.atan2(oy,ox),dx*oy-dy*ox<0);g.stroke()}
  }
  g.lineWidth=ui*2;g.fillStyle=g.strokeStyle='#fa5b2d';
  for(const p of points){g.beginPath();g.arc(p[0],p[1],ui*5,0,Math.PI*2);g.fill()}
@@ -85,7 +88,7 @@ $('file').onchange=()=>load($('file').files[0]);
 $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag')};$('drop').ondragleave=()=>$('drop').classList.remove('drag');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');if(e.dataTransfer.files.length!==1){status('Elegí una planta por vez.','Choose one floor plan at a time.',true);return}load(e.dataTransfer.files[0])};
 $('page').onchange=async()=>{if(busy||!pdf)return;busy=true;update();try{await loadPage();draw()}catch(e){resetCalibration();preview.width=preview.height=1;file=null;report(e)}finally{busy=false;update()}};
 $('mark').onclick=()=>{points=[];marking=true;invalidate();preview.scrollIntoView({block:'nearest',behavior:'smooth'})};preview.onclick=e=>{if(busy||!file||!marking)return;const r=preview.getBoundingClientRect();points.push([(e.clientX-r.left)*preview.width/r.width,(e.clientY-r.top)*preview.height/r.height]);if(points.length>=2)marking=false;invalidate()};
-for(const id of ['metres','threshold','minArea','invert','mode','imageMethod','normalizeLight'])$(id).oninput=invalidate;
+for(const id of ['metres','threshold','minArea','invert','mode','imageMethod','normalizeLight','exportBlocks','recognizeDoors'])$(id).oninput=invalidate;
 $('imageMethod').onchange=()=>{$('minArea').value=$('imageMethod').value==='architectural'?'4':'1';invalidate()};
 $('showSource').oninput=$('showGeometry').oninput=draw;
 $('language').onclick=()=>{lang=lang==='es'?'en':'es';const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u);translate()};
@@ -101,10 +104,10 @@ $('review').onclick=async()=>{
   }else{
    const rgba=source.getContext('2d').getImageData(0,0,source.width,source.height).data;
    if($('imageMethod').value==='architectural'){
-    const r=A.rebuild(rgba,source.width,source.height,{k,threshold:+$('threshold').value,invert:$('invert').checked,minArea:+$('minArea').value,normalizeLight:$('normalizeLight').checked,trace:T.trace});
-    drawing={text:T.dxf(r.paths,k,source.height,r.layers),paths:r.paths,layers:r.layers,raster:true,audit:r.audit};
+    const r=A.rebuild(rgba,source.width,source.height,{k,threshold:+$('threshold').value,invert:$('invert').checked,minArea:+$('minArea').value,normalizeLight:$('normalizeLight').checked,trace:T.trace,recognizeDoors:$('recognizeDoors').checked});
+    drawing={text:T.dxf(r.paths,k,source.height,r.layers,{blocks:$('exportBlocks').checked,doors:r.doors}),paths:r.paths,layers:r.layers,doors:r.doors,raster:true,audit:r.audit};
     const w=r.counts[A.WALL],n=r.counts[A.REVIEW]+r.counts[A.TRACE];
-    status(w+' rectángulos de muro candidatos · '+n+' contornos por revisar.'+(w===0?' Sin muros verificables a esta resolución; revisá el original.':' No son muros certificados.'),w+' candidate wall rectangles · '+n+' outlines for review.'+(w===0?' No verifiable wall candidates at this resolution; review the source.':' Not certified walls.'));
+    status(w+' rectángulos de muro candidatos · '+r.doors.length+' puertas candidatas · '+n+' contornos por revisar.'+(w===0?' Sin muros verificables a esta resolución; revisá el original.':' No son muros certificados.'),w+' candidate wall rectangles · '+r.doors.length+' door candidates · '+n+' outlines for review.'+(w===0?' No verifiable wall candidates at this resolution; review the source.':' Not certified walls.'));
    }else{
    const r=T.trace(rgba,source.width,source.height,{threshold:+$('threshold').value,invert:$('invert').checked,minArea:+$('minArea').value});
    drawing={text:T.dxf(r.paths,k,source.height),paths:r.paths,raster:true};status(r.paths.length+' contornos / '+r.vertices+' vértices · '+r.discarded+' motas omitidas. Revisá el trazado.',r.paths.length+' outlines / '+r.vertices+' vertices · '+r.discarded+' specks omitted. Review trace.');
