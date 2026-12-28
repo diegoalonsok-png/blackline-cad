@@ -140,6 +140,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   for(const t of [0,len])out.push(line([t,-1.5*U],[t,2.7*U]),line([t-.85*U,.85*U],[t+.85*U,-.85*U]));
   out.push(txt(len/2,-1.5*U,fmt(v),3*U,'text-anchor="middle" stroke="none"'),'</g>');
  }
+ let cutRail=[];
  function sectionMark(A,B,dirA,dirB,projected=false){
   const p=(v,D)=>{const len=Math.hypot(D[0]-v[0],D[1]-v[1])||1,u=[(D[0]-v[0])/len,(D[1]-v[1])/len],n=[-u[1],u[0]],end=[v[0]+u[0]*4*U,v[1]+u[1]*4*U],base=[v[0]+u[0]*.5*U,v[1]+u[1]*.5*U];return poly([end,[base[0]+n[0]*1.6*U,base[1]+n[1]*1.6*U],[base[0]-n[0]*1.6*U,base[1]-n[1]*1.6*U]],ink,'stroke="'+paper+'" stroke-width="'+F(.23*U)+'"')+txt(v[0]-u[0]*3*U,v[1]-u[1]*3*U,'A',3.8*U,'font-weight="bold" text-anchor="middle" stroke="'+paper+'" stroke-width="'+F(.85*U)+'" paint-order="stroke"')};
   out.push('<g data-section-mark="A–A"'+(projected?' data-perspective-cut="true"':'')+'>',line(A,B,'stroke="'+paper+'" stroke-width="'+F(.95*U)+'" stroke-opacity=".9"'),line(A,B,'stroke="'+ink+'" stroke-dasharray="5 1 1 1" stroke-width="'+F(.43*U)+'"'),p(A,dirA),p(B,dirB),'</g>');
@@ -195,6 +196,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   if(areas){out.push('<g data-room-areas="true">');for(const q of measuredRooms){const b=q.spans.reduce((a,v)=>v.wx*v.wy>a.wx*a.wy?v:a),v=upperLocal([(b.x0+b.x1)/2,(b.y0+b.y1)/2,0]);if(v[0]<0||v[0]>pw||v[1]<0||v[1]>pd||!(q.area>0))continue;const p=P(v),size=3*U,attr='text-anchor="middle" stroke="'+paper+'" stroke-width="'+F(.7*U)+'" paint-order="stroke"';out.push(txt(p[0],p[1],(q.name?.[es?'es':'en']||L('Room','Ambiente')).slice(0,26),size,attr),txt(p[0],p[1]+size*1.2,fmt(q.area)+' m²',size*.9,attr))}out.push('</g>')}
   const dimP=(a,b,metres)=>{if(!dimensions)return;const A=P(a),B=P(b),x=(A[0]+B[0])/2,y=(A[1]+B[1])/2,attr='stroke="'+ink+'" stroke-width="'+thin+'"';out.push('<g data-dim-metres="'+F(metres)+'">',line(A,B,attr),...([A,B].map(p=>line([p[0]-U,p[1]+U],[p[0]+U,p[1]-U],attr))),txt(x,y-1.5*U,fmt(metres)+' m',3*U,'text-anchor="middle" font-weight="bold" stroke="'+paper+'" stroke-width="'+F(.7*U)+'" paint-order="stroke"'),'</g>')};
   dimP([0,-.36,0],[pw,-.36,0],pw);dimP([-.36,0,0],[-.36,pd,0],pd);
+  cutRail=Array.from({length:17},(_,i)=>Pcut([w/2,d*i*.05,0]));
   const A=Pcut([-.20,near,0]),B=Pcut([w+.20,near,0]);
   sectionMark(A,B,Pcut([-.20,near+.45,0]),Pcut([w+.20,near+.45,0]),true);out.push('</g>');
   out.push(txt(12*U,foot+9*U,L('Walls cut for presentation at ','Muros cortados para presentación a ')+fmt(wallCut)+' m',2.8*U));
@@ -248,6 +250,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  for(const i of S.items){if(enhanced&&i.loops?.length&&!i.tree){const kind=detailMaterial(i.o||i.from),k=patternFor(kind);out.push('<g data-detail-plan-item="'+kind+'">');const d=i.loops.map(P=>'M'+P.map(p=>xy(plan(...p))).join('L')+'Z').join('');out.push('<path d="'+d+'" fill-rule="evenodd" fill="'+grade(mix(st.inks[1],paper,.58),[0,0,1])+'" stroke="none" opacity=".72"/>');if(k)out.push('<path d="'+d+'" fill-rule="evenodd" fill="url(#'+di+'-'+k+')" stroke="none"/>');lines(i.lines,ink,.20);out.push('</g>')}else lines(i.lines,ink,.2)}
  if(areas){out.push('<g data-room-areas="true">');for(const q of measuredRooms){const b=q.spans.reduce((a,v)=>v.wx*v.wy>a.wx*a.wy?v:a),p=plan((b.x0+b.x1)/2,(b.y0+b.y1)/2);if(p[0]<px0||p[0]>pX||p[1]<y0||p[1]>foot||!(q.area>0))continue;const size=Math.min(4*U,Math.max(2.5*U,Math.min(b.x1-b.x0,b.y1-b.y0)*scale*.1)),style='text-anchor="middle" stroke="'+paper+'" stroke-width="'+F(.7*U)+'" paint-order="stroke"';out.push(txt(p[0],p[1],(q.name?.[es?'es':'en']||L('Room','Ambiente')).slice(0,26),size,style),txt(p[0],p[1]+size*1.2,fmt(q.area)+' m²',size*.9,style))}out.push('</g>');}
  out.push('</g>');
+  cutRail=Array.from({length:17},(_,i)=>floorPlanProjection([w/2,d*i*.05,0]));
   sectionMark(floorPlanProjection([-.20,near,0]),floorPlanProjection([w+.20,near,0]),floorPlanProjection([-.20,near+.45,0]),floorPlanProjection([w+.20,near+.45,0]));
  }
  tag(foot+20*U,L('02   PERSPECTIVE SECTION   A–A','02   CORTE PERSPECTIVADO   A–A'));
@@ -329,5 +332,5 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   txt(12*U,footer+8*U,(subtitle||styleName+L(' · Assumed height',' · Altura supuesta')).slice(0,64),3.2*U),
   txt(W-12*U,footer+2*U,(studio||'Blackline Styles').slice(0,32),3.8*U,'text-anchor="end"'),
   txt(W-12*U,footer+8*U,L('Section height ','Altura del corte ')+fmt(h)+' m',3.1*U,'text-anchor="end"'),'</svg>');
- return {svg:out.join('').replace('<!--DETAIL_GRADES-->',[...grades.values()].map(q=>q.svg).join('')),W,H,fits:true,scale,faces:body.length+caps.length,back:back.size,fixtures:lamps.length,windows:windows.length,floorContours:footprint.loops.length};
+ return {svg:out.join('').replace('<!--DETAIL_GRADES-->',[...grades.values()].map(q=>q.svg).join('')),W,H,fits:true,scale,faces:body.length+caps.length,back:back.size,fixtures:lamps.length,windows:windows.length,floorContours:footprint.loops.length,cutRail};
 }

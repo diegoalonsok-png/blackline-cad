@@ -1,6 +1,6 @@
 /* Blackline Styles · interfaz. Todo pasa en el navegador. */
 import {scopeScene,levelName,sourceRoomsAtLevel} from './level-view.mjs';
-import {interiorModel,interiorSheet} from './interior.mjs?v=8';
+import {interiorModel,interiorSheet} from './interior.mjs?v=9';
 import {stockText} from '../assets/stock-layers.mjs';
 import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from './engine.mjs?v=12';import {turnOf,setTurn} from '../axo/norte.mjs';import * as AX from './axo.mjs?v=12';import {palette as furniturePalette} from './paleta.mjs?v=3';
 import {objectPresentation,objectsPanel,TYPES_FOR_PALETTE} from './objects.mjs?v=3';
@@ -47,6 +47,32 @@ const isSection=v=>v==='section'||v==='perspective-section';
  function houseSheet(base,note=true){const result=houseDataOn&&base&&!base.houseData&&scene?withStylesHouseData(base,scene,{es,height:isSection(view)?detail.height:2.7,scope:houseScope(),PAGES,page:$('page').value}):base;if(note)houseNote(result);return result}
  function toggleHouseData(){if(!scene||loading){say('Choose a plan first.','Primero elegí un plano.');return}houseDataOn=!houseDataOn;houseButton();if(last&&view!=='plan'&&!isSection(view)&&shot3?.kind===view)compose();else draw()}
  
+// Cut-line editing is presentation-only. The rail consists of actual projected
+// points on the selected section's centreline; export always uses last.svg.
+let cutDrag=null;
+const cutTarget=()=>document.querySelector('#sheet [data-section-mark]');
+function prepareCutTarget(){const g=cutTarget();if(!g||!Array.isArray(last?.cutRail)||!isSection(view))return;g.setAttribute('tabindex','0');g.setAttribute('role','slider');g.setAttribute('aria-label',L('Move the section line','Mover la línea de corte'));g.setAttribute('aria-valuemin','0');g.setAttribute('aria-valuemax','80');g.setAttribute('aria-valuenow',String(detail.cut));g.style.cursor='grab';g.style.touchAction='none';g.setAttribute('aria-description',L('Drag the A–A line or use arrow keys to move the cut.','Arrastrá la línea A–A o usá las flechas del teclado para mover el corte.'));g.setAttribute('aria-valuetext',String(detail.cut)+'%');if(!g.querySelector('[data-cut-hit]')){const edge=g.querySelector('path')?.cloneNode(false);if(edge){edge.setAttribute('data-cut-hit','true');edge.setAttribute('stroke','transparent');edge.setAttribute('stroke-width','8');edge.setAttribute('pointer-events','stroke');edge.style.touchAction='none';g.prepend(edge)}}}
+function pointInMark(e,g){const matrix=g.parentNode?.getScreenCTM?.();if(!matrix)return null;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());return [p.x,p.y]}
+function applyCut(v){const n=Math.max(0,Math.min(80,Math.round(v/5)*5));if(n===detail.cut){prepareCutTarget();let sel=$('styles-cut-percent');if(sel)sel.value=String(n);return;}detail.cut=n;controls();draw();cutTarget()?.focus({preventScroll:true})}
+function startCut(e,g,pointer){const q=pointInMark(e,g);if(!q)return;const rail=last.cutRail,k=Math.max(0,Math.min(rail.length-1,Math.round(detail.cut/5)));cutDrag={id:e.pointerId,g,rail,k,next:k,pointer,offset:[rail[k][0]-q[0],rail[k][1]-q[1]],transform:g.getAttribute('transform')||''};e.preventDefault();e.stopPropagation();if(pointer)$('sheet').setPointerCapture(e.pointerId);g.style.cursor='grabbing'}
+function moveCut(e){const c=cutDrag;if(!c||e.pointerId!==c.id)return;const q=pointInMark(e,c.g);if(!q)return;const [x,y]=[q[0]+c.offset[0],q[1]+c.offset[1]];let best=Infinity,k=c.next;for(let i=0;i<c.rail.length;i++){const [a,b]=c.rail[i],distance=(a-x)**2+(b-y)**2;if(distance<best){best=distance;k=i}}c.next=k;const [a,b]=c.rail[k],[u,v]=c.rail[c.k];c.g.setAttribute('transform',(c.transform?c.transform+' ':'')+'translate('+(a-u)+','+(b-v)+')');const sel=$('styles-cut-percent');if(sel)sel.value=String(k*5);c.g.setAttribute('aria-valuenow',String(k*5));c.g.setAttribute('aria-valuetext',String(k*5)+'%');e.preventDefault();e.stopPropagation()}
+function finishCut(e,cancel){const c=cutDrag;if(!c||e.pointerId!==c.id)return;cutDrag=null;if(c.pointer&&$('sheet').hasPointerCapture(e.pointerId))$('sheet').releasePointerCapture(e.pointerId);c.g.setAttribute('transform',c.transform);if(cancel){const sel=$('styles-cut-percent');if(sel)sel.value=String(c.k*5);prepareCutTarget()}else applyCut(c.next*5);e.preventDefault();e.stopPropagation()}
+const cutCandidate=e=>{const g=e.target.closest?.('[data-section-mark]');return g&&isSection(view)&&Array.isArray(last?.cutRail)?g:null};
+$('sheet').addEventListener('pointerdown',e=>{const g=cutCandidate(e);if(!g||e.button!==0)return;if(e.pointerType==='touch'){e.stopImmediatePropagation();return}startCut(e,g,true)},true);
+$('sheet').addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&cutDrag&&!cutDrag.pointer){e.stopImmediatePropagation();return}if(cutDrag?.pointer)moveCut(e)},true);
+$('sheet').addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&cutDrag&&!cutDrag.pointer){e.stopImmediatePropagation();return}if(cutDrag?.pointer)finishCut(e,false)},true);
+$('sheet').addEventListener('pointercancel',e=>{if(e.pointerType==='touch'&&cutDrag&&!cutDrag.pointer){e.stopImmediatePropagation();return}if(cutDrag?.pointer)finishCut(e,true)},true);
+// A touch drag starting on A–A is captured explicitly because SVG touch-action
+// alone does not prevent every mobile browser from handing it to page scrolling.
+// All touches outside the line are left for ordinary sheet pan/pinch/scroll.
+const touchEvent=(e,t)=>({pointerId:t.identifier,clientX:t.clientX,clientY:t.clientY,preventDefault:()=>{if(e.cancelable)e.preventDefault()},stopPropagation:()=>e.stopImmediatePropagation()});
+$('sheet').addEventListener('touchstart',e=>{const g=cutCandidate(e);if(!g||e.touches.length!==1||cutDrag)return;startCut(touchEvent(e,e.touches[0]),g,false)},{capture:true,passive:false});
+$('sheet').addEventListener('touchmove',e=>{if(!cutDrag||cutDrag.pointer)return;const t=[...e.touches].find(t=>t.identifier===cutDrag.id);if(t)moveCut(touchEvent(e,t))},{capture:true,passive:false});
+function endTouch(e,cancel){if(!cutDrag||cutDrag.pointer)return;const t=[...e.changedTouches].find(t=>t.identifier===cutDrag.id);if(t)finishCut(touchEvent(e,t),cancel)}
+$('sheet').addEventListener('touchend',e=>endTouch(e,false),{capture:true,passive:false});
+$('sheet').addEventListener('touchcancel',e=>endTouch(e,true),{capture:true,passive:false});
+$('sheet').addEventListener('keydown',e=>{if(!e.target.closest?.('[data-section-mark]')||!isSection(view))return;const d={ArrowUp:5,ArrowRight:5,ArrowDown:-5,ArrowLeft:-5}[e.key],v=e.key==='Home'?0:e.key==='End'?80:d?detail.cut+d:null;if(v===null)return;e.preventDefault();applyCut(v)});
+
 function drawInterior(){
  if(!scene||!parsed)return;
  last=null;
@@ -62,7 +88,7 @@ function drawInterior(){
   }
   const [W,H]=PAGES[$('page').value]||PAGES.a3p;
   const S=visibleScene(),shown=S===scene?interior:interiorModel(scopeScene(S,levelIndex));last=interiorSheet(shown===interior?interior:{...shown,rooms:interior.rooms,best:interior.best},{...detail,...presentation,wholeLabel:isDwelling()?dwellingLabel():undefined,perspectivePlan:view==='perspective-section',roomLights:lit.on,dimensions:cot.on,shadowColor:sh.on?sh.c:null,shadowStrength:sh.on?sh.k:40,W,H,es,look,title:$('title').value.trim(),subtitle:$('subtitle').value.trim(),studio:$('studio').value.trim()});
-  last=houseSheet(last);$('sheet').innerHTML=last.svg;
+  last=houseSheet(last);$('sheet').innerHTML=last.svg;prepareCutTarget();
   const multi=scene.groups?.length>1&&!scene.levels?.length,warning=multi?L(' Separate drawing bodies are shown without connecting floors; a level could not be identified.',' Los cuerpos separados se muestran sin unir sus pisos; no se pudo identificar un nivel.'):'';say('Check the cut and the assumed height before printing. Materials and lighting are illustrative.'+(presentation.objectLights&&!last.fixtures?' No recognised light fixtures in this room.':'')+(last.floorContours? '':' No recognised floor outline: no floor fill drawn.')+warning,'Verificá el corte y la altura supuesta antes de imprimir. Los materiales y la iluminación son ilustrativos.'+(presentation.objectLights&&!last.fixtures?' No hay luminarias reconocidas en este ambiente.':'')+(last.floorContours?'':' No hay huella de piso reconocida: no se inventa relleno.')+warning);
  }catch(e){
   console.warn('Section',e);$('sheet').replaceChildren();
@@ -172,7 +198,7 @@ function controls(){const box=$('axo3');box.hidden=view==='plan';if(box.hidden)r
    const rooms=interior.rooms,labels=rooms.map((r,i)=>r.whole?(isDwelling()?dwellingLabel():L('Whole drawing','Dibujo completo')):r.name?.[es?'es':'en']||L('Room ','Ambiente ')+(i+1)),seen=new Map();
    const scope=pick(L('Choose room or whole dwelling','Elegir ambiente o vivienda completa'),rooms.map((r,i)=>{const name=labels[i],n=(seen.get(name)||0)+1;seen.set(name,n);return [i,name+(labels.filter(q=>q===name).length>1?' ('+n+')':'')+(r.area?' · '+r.area.toFixed(2).replace('.',es?',':'.')+' m²':'')]}),detail.room,v=>{detail.room=+v;detail.roomKey=roomKey(rooms[+v]);detail.side=rooms[+v].whole?0:rooms[+v].side;controls()});scope.querySelector('select').id='styles-room-scope';out.push(scope,
     pick(L('Face wall in original plan','Mirar hacia el muro de la planta original'),[[0,L('Top','Superior')],[1,L('Left','Izquierdo')],[2,L('Bottom','Inferior')],[3,L('Right','Derecho')]],detail.side,v=>detail.side=+v),
-    pick(L('Cut from front','Corte desde el frente'),Array.from({length:17},(_,i)=>[5*i,5*i+' %']),detail.cut,v=>detail.cut=+v),
+    (()=>{const l=pick(L('Cut from front (drag A–A)','Corte desde el frente (arrastrá A–A)'),Array.from({length:17},(_,i)=>[5*i,5*i+' %']),detail.cut,v=>detail.cut=+v);l.querySelector('select').id='styles-cut-percent';return l})(),
     pick(L('Clear height','Altura libre'),[2.4,2.5,2.6,2.7,2.8,2.9,3,3.2,3.5].map(v=>[v,(es?v.toFixed(2).replace('.',','):v.toFixed(2))+' m']),detail.height,v=>detail.height=+v));
   }
   out.push(...visual(),toggle('styles-window-clouds',L('Clouds behind windows','Nubes detrás de las ventanas'),presentation.clouds,v=>presentation.clouds=v),toggle('styles-dimensions',L('Dimensions','Cotas'),cot.on,v=>cot.on=v),...lightSettings());
