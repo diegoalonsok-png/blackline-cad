@@ -3,7 +3,7 @@
 import {poseDoors,originalLeaf} from './door-pose.mjs';
 import {floorContours,cutIntervals} from './level-view.mjs';
 import {northSVG} from './north-export.mjs?v=1';import {northVector,solarDirection,automaticSun,apertureBeam,apertureFloorPatch,projectedNorthAngle} from './solar-orientation.mjs?v=2';
-import {slabProfiles,levelReference} from './section-levels.mjs?v=2';
+import {slabProfiles,levelReference} from './section-levels.mjs?v=3';
 import {piecesOf} from '../axo/plan.mjs';
 import {build,solids,faces} from '../axo/model.mjs';
 import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=4';
@@ -343,7 +343,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  if(showSlabs&&slabView.profiles.length){
   out.push('<g data-section-slabs="true">');
   for(const q of slabView.profiles){const x=x0+q.a*scale,y=bottom-q.z1*scale,sw=(q.b-q.a)*scale,sh=(q.z1-q.z0)*scale,assumed=q.basis==='indicative'||q.basis==='indicative-roof'||q.basis==='source-outline';
-   const attr='data-section-slab="true" data-slab-basis="'+q.basis+'" data-slab-thickness-m="'+F(q.z1-q.z0)+'" data-slab-z0="'+F(q.z0)+'" data-slab-z1="'+F(q.z1)+'" data-slab-left-overhang-m="'+F(Math.max(0,-q.a))+'" data-slab-right-overhang-m="'+F(Math.max(0,q.b-w))+'"';
+   const attr='data-section-slab="true" data-slab-basis="'+q.basis+'" data-slab-thickness-m="'+F(q.z1-q.z0)+'" data-slab-z0="'+F(q.z0)+'" data-slab-z1="'+F(q.z1)+'" data-slab-a-m="'+F(q.a)+'" data-slab-b-m="'+F(q.b)+'" data-slab-left-overhang-m="'+F(Math.max(0,-q.a))+'" data-slab-right-overhang-m="'+F(Math.max(0,q.b-w))+'"';
    out.push(rect(x,y,sw,sh,mix(st.paper,ink,.34),attr+' stroke="'+ink+'" stroke-width="'+F(.28*U)+'"'+(assumed?' stroke-dasharray="'+F(1.3*U)+' '+F(.65*U)+'"':'')),rect(x,y,sw,sh,'url(#sectionSlabHatch)','stroke="none"'));
   }
   out.push('</g>');

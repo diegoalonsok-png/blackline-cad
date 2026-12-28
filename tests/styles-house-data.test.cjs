@@ -19,7 +19,11 @@ test('Actual Styles library house produces a physically larger readable data she
  const fs=require('node:fs'),path=require('node:path');globalThis.window=globalThis;await import('../cad-dxf-parser.js');
  const {read,sheet,STYLES,PAGES}=await import('../styles/engine.mjs'),{withStylesHouseData}=await import('../styles/house-data.mjs');
  const raw=fs.readFileSync(path.resolve(__dirname,'../styles/example.dxf'),'utf8'),S=read(globalThis.CAD2DDxfParser.parse(raw,{explodeInserts:true,tagBlocks:true})),B=sheet(S,STYLES[0],{page:'a3p',scale:'50',es:true}),R=withStylesHouseData(B,S,{es:true,PAGES,page:'a3p'});
- assert.equal(S.rooms.length,4);assert.equal(R.scale,50);assert.equal(R.houseData.tables,5);assert.equal(R.houseData.paper,'a2l');assert.ok(R.svg.includes('62,07 m²'));assert.ok(R.svg.includes('75,18 m²'));assert.ok(!/\sdata-(?:entry|north)(?=\s|\/?>)(?!\s*=)/.test(R.svg),'packaged SVG uses valid XML attributes');
+ assert.equal(S.rooms.length,4);assert.equal(R.scale,50);assert.equal(R.houseData.tables,5);assert.equal(R.houseData.paper,'a2l');
+ const wide=sheet(S,STYLES[0],{page:'a3l',scale:'50',es:true}),large=withStylesHouseData(wide,S,{es:true,PAGES,page:'a3l',textScale:200});
+ assert.equal(large.scale,50);assert.equal(large.houseData.tables,5);
+ assert.ok(large.W*large.H<=841*594,'Use both margins before growing A1 to A0');
+ assert.ok(R.svg.includes('62,07 m²'));assert.ok(R.svg.includes('75,18 m²'));assert.ok(!/\sdata-(?:entry|north)(?=\s|\/?>)(?!\s*=)/.test(R.svg),'packaged SVG uses valid XML attributes');
 });
 test('house documentation uses white or cream paper, never the palette; changes only known full-page paper',async()=>{
  const {housePaper,neutralHouseArtwork,withStylesHouseData}=await import('../styles/house-data.mjs');

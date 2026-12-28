@@ -1,6 +1,6 @@
 /* Blackline Styles · interfaz. Todo pasa en el navegador. */
 import {scopeScene,levelName,sourceRoomsAtLevel} from './level-view.mjs';
-import {interiorModel,interiorSheet} from './interior.mjs?v=17';
+import {interiorModel,interiorSheet} from './interior.mjs?v=18';
 import {makePhoto,cancelPhoto,photoViewport} from './photo-view.mjs?v=1';
 import {doorKey,poseable} from './door-pose.mjs';
 import {stockText} from '../assets/stock-layers.mjs';

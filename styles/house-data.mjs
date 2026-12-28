@@ -52,7 +52,22 @@ function paperLayout(tables,W,H,PAGES,page){
  // Only larger physical paper can be used: the source sheet stays at x=0,y=0 and 1:1.
  const family=/^a[0-9]/.test(page)?'iso':/^ar/.test(page)?'arch':null,all=Object.entries(PAGES||{}).filter(([k,d])=>d?.length===2&&d[0]>=W-.001&&d[1]>=H-.001&&d[0]*d[1]>W*H+1&&!['post','square','story','wide'].includes(k));
  const same=k=>family==='iso'?/^a[0-9]/.test(k):family==='arch'?/^ar/.test(k):true,candidates=all.sort((a,b)=>(Number(!same(a[0]))-Number(!same(b[0])))||a[1][0]*a[1][1]-b[1][0]*b[1][1]||Math.min(Math.abs(a[1][0]-W),Math.abs(a[1][1]-H))-Math.min(Math.abs(b[1][0]-W),Math.abs(b[1][1]-H))||Math.abs(a[1][1]-H)-Math.abs(b[1][1]-H));
- for(const [key,[w,h]] of candidates){const side=place(tables,w-W-gap-margin,h-2*margin,W+gap,margin);if(side)return {W:w,H:h,key,positions:side};const below=place(tables,w-2*margin,h-H-gap-margin,margin,H+gap);if(below)return {W:w,H:h,key,positions:below}}
+ for(const [key,[w,h]] of candidates){
+  const right=(rows,height=h-2*margin)=>place(rows,w-W-gap-margin,height,W+gap,margin);
+  const under=(rows,width=w-2*margin)=>place(rows,width,h-H-gap-margin,margin,H+gap);
+  const positions=right(tables)||under(tables);
+  if(positions)return {W:w,H:h,key,positions};
+  // Keep each table intact. Try both ways of allocating the lower-right
+  // corner before paying for a larger sheet. Preserve reading order.
+  if(w<=W+gap+margin||h<=H+gap+margin)continue;
+  for(let n=1;n<tables.length;n++){
+   const head=tables.slice(0,n),tail=tables.slice(n),a=right(head);if(!a)break;
+   const b=under(tail,W-margin);
+   if(b)return {W:w,H:h,key,positions:a.concat(b)};
+   const c=right(head,H-margin),d=c&&under(tail);
+   if(d)return {W:w,H:h,key,positions:c.concat(d)}
+  }
+ }
  // Very large schedules never get scaled down or cut off; use a custom sheet.
  const colW=Math.max(...tables.map(T=>T.W)),stack=sum(tables.map(T=>T.H+7))-7,cols=Math.max(1,Math.ceil(stack/Math.max(H-2*margin,220))),w=W+gap+cols*(colW+7)+margin,h=Math.max(H,...tables.map(T=>T.H+2*margin),Math.ceil(stack/cols+2*margin+Math.max(...tables.map(T=>T.H)))),positions=place(tables,w-W-gap-margin,h-2*margin,W+gap,margin)||place(tables,colW,stack,W+gap,margin);
  return {W:w,H:positions?Math.max(h,...positions.map(q=>q.y+q.T.H+margin)):h,key:'custom',positions:positions||[]}
