@@ -109,9 +109,19 @@ export function solarProjector(windows,parts,{local,rot,faces,slope,height}){
   }return out;
  };
 }
+/* A drawing-tone ambient term, not a scene-wide overlay: the caller shades only
+   modeled opaque receiver surfaces and floor material, never paper or linework.
+   Relative neutral prevents lightening already-dark styles. No sun/aperture means
+   exactly the original inks. Room lights soften the ambient contrast. */
+export function solarAmbient(base,power,{roomLights=false,clearGlass=false}={}){
+ if(!/^#[0-9a-f]{6}$/i.test(base)||!(power>0))return base;
+ const rgb=[1,3,5].map(i=>parseInt(base.slice(i,i+2),16)),lum=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2],grey=Math.min(110,lum*.62),amount=Math.min(.60,power*.85)*(roomLights?.86:1)*(clearGlass?1:.72);
+ const factor=lum>0?1-amount*(1-grey/lum):1;
+ return '#'+rgb.map(v=>Math.round(v*factor).toString(16).padStart(2,'0')).join('');
+}
 /** A single-opacity group avoids repeated darkening where solid components overlap. */
 export function solarDetailSVG(patches,project,{lightInk,shadowInk,power,strength,clearGlass=false,shadowOnly=false,detailed=false}={}){
- const alpha=Math.min(.72,Math.max(0,power*(clearGlass?(detailed?.72:.60):(detailed?.48:.40)))),shade=Math.min(detailed?.65:.58,Math.max(0,strength*(detailed?.56+.24*power:.50+.18*power))),mode=detailed?'refined':'basic';
+ const alpha=Math.min(.94,Math.max(0,power*(clearGlass?(detailed?.94:.88):(detailed?.69:.62)))),shade=Math.min(detailed?.65:.58,Math.max(0,strength*(detailed?.56+.24*power:.50+.18*power))),mode=detailed?'refined':'basic';
  const poly=(P,ink,attr='')=>'<polygon points="'+P.map(project).map(format).join(' ')+'" fill="'+ink+'" stroke="none" '+attr+'/>';
  let out='';
  for(const p of patches){
