@@ -1,11 +1,11 @@
 /* Blackline Styles · vistas 3D de la planta con el motor de Axo (26 dic 2026): casa abierta en axonometría, planta en perspectiva
    desde arriba y cámara. Axo trabaja escondido en un marco de la misma página: levanta la planta que se subió a Styles y devuelve
    cada vista ya dibujada con el estilo elegido. Nada sale del navegador. Sin placa gráfica, Axo dibuja en el lienzo 2D. */
-import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=3';
+import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=4';
 export {LOOKS,LOOK_NAMES};
 export const VIEWS=[['plan','Colour plan','Planta en color'],['open','Open house, axonometric','Casa abierta en axonometría'],['top','Plan in perspective, from above','Planta en perspectiva desde arriba'],['cam','Camera view','Vista de cámara'],['section','Plan + perspective section','Planta + corte perspectivado']];
 /* El orden de las muestras: primero los de interiores, que son los que más se usan con la casa abierta. */
-export const ORDER=['stone','oak','grain','blueline','pastel','whitecut','sketch','techgrey','bluepeach','oldpaper','kraft','concrete','maquette','amber','terracotta','sage','teal','plum','oldrose','graphite','plugin','cobalt','signal','leaf','ink'].filter(k=>LOOKS[k]);
+export const ORDER=['warmstudy','stone','oak','grain','blueline','pastel','whitecut','sketch','techgrey','bluepeach','oldpaper','kraft','concrete','maquette','amber','terracotta','sage','teal','plum','oldrose','graphite','plugin','cobalt','signal','leaf','ink'].filter(k=>LOOKS[k]);
 for(const k of Object.keys(LOOKS))if(!ORDER.includes(k))ORDER.push(k);
 let frame=null,ready=null,src=null,seq=0;const waits=new Map();
 globalThis.addEventListener?.('message',e=>{if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;const q=e.data;if(q?.type==='styles-axo-ready'){waits.get('ready')?.(q);return}if(q?.type!=='styles-axo')return;const w=waits.get(q.id);if(!w)return;waits.delete(q.id);q.error?w.no(Error(q.error)):w.ok(q)});
@@ -13,12 +13,29 @@ globalThis.addEventListener?.('message',e=>{if(e.origin!==location.origin||!fram
 export function raise(text,es){if(text===src&&ready)return ready;src=text;frame?.remove();frame=null;waits.delete('ready');
  ready=(async()=>{const id=Math.random().toString(36).slice(2,12),c=await caches.open('blackline-paso');await c.put('/axo/paso/'+id,new Response(text));
   const f=document.createElement('iframe');f.title='Axo';f.tabIndex=-1;f.setAttribute('aria-hidden','true');Object.assign(f.style,{position:'fixed',left:'-12000px',top:'0',width:'1400px',height:'1000px',border:'0',pointerEvents:'none'});
-  f.src='/axo/?embed=styles&lang='+(es?'es':'en')+'#plan='+id;frame=f;
+  f.src='/axo/?embed=styles&presentation=2&lang='+(es?'es':'en')+'#plan='+id;frame=f;
   const got=new Promise((ok,no)=>{const t=setTimeout(()=>{waits.delete('ready');no(Error('time'))},120000);waits.set('ready',q=>{clearTimeout(t);waits.delete('ready');ok(q)})});document.body.append(f);return got})();
  ready.catch(()=>{ready=null;src=null});return ready}
 /** Una vista: {kind:'open'|'top'|'cam', look, az, el, lamps, eye}. Devuelve {url, w, h, flat}. */
 export async function shot(o){if(!frame)throw Error('raise first');const id=++seq;frame.contentWindow.postMessage({type:'styles-axo',id,...o},location.origin);
  return new Promise((ok,no)=>{waits.set(id,{ok,no});setTimeout(()=>{if(waits.delete(id))no(Error('time'))},90000)})}
+/** Reuse the actual Axo sheet editor without copying its viewport/layout engine. */
+export async function openMultiSheet(text,es,look,dimensions,shadows){
+ const result=await raise(text,es);if(!result.walls)throw Error('walls');
+ if(!frame)throw Error('frame');if(document.getElementById('styles-sheet-dialog'))return;
+ const f=frame,previous=f.getAttribute('style'),overlay=document.createElement('div'),header=document.createElement('div'),label=document.createElement('strong'),close=document.createElement('button');
+ overlay.id='styles-sheet-dialog';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',es?'Láminas con varios viewports':'Multiple viewport sheets');
+ Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'2147483645',background:'#303236'});
+ Object.assign(header.style,{height:'44px',display:'flex',alignItems:'center',justifyContent:'space-between',padding:'0 14px',borderBottom:'1px solid #aaa',boxSizing:'border-box',background:'#fff',color:'#25272b'});
+ label.textContent=es?'Styles · Láminas de AXO':'Styles · AXO sheets';close.type='button';close.textContent=es?'Volver a Styles':'Back to Styles';header.append(label,close);overlay.append(header);document.body.append(overlay);
+ // Do not move the iframe: reparenting it would reload the already-raised model.
+ const oldOverflow=document.body.style.overflow,background=[...document.body.children].filter(n=>n!==overlay&&n!==f&&!n.inert);for(const n of background)n.inert=true;document.body.style.overflow='hidden';f.id='styles-sheet-frame';overlay.setAttribute('aria-owns',f.id);
+ Object.assign(f.style,{position:'fixed',left:'1vw',top:'48px',width:'98vw',height:'calc(100dvh - 54px)',border:'0',pointerEvents:'auto',zIndex:'2147483646',background:'#fff'});f.removeAttribute('aria-hidden');f.tabIndex=0;
+ const end=()=>{if(!overlay.isConnected)return;overlay.remove();if(previous===null)f.removeAttribute('style');else f.setAttribute('style',previous);f.tabIndex=-1;f.setAttribute('aria-hidden','true');document.body.style.overflow=oldOverflow;for(const n of background)n.inert=false;globalThis.removeEventListener('message',closed);document.getElementById('multi-sheet')?.focus()};
+ const closed=e=>{if(e.origin===location.origin&&e.source===f.contentWindow&&e.data?.type==='styles-axo-sheet-closed')end()};
+ globalThis.addEventListener('message',closed);close.onclick=()=>{f.contentWindow.postMessage({type:'styles-axo',op:'close-sheets'},location.origin);end()};close.focus();
+ try{const q=await shot({op:'sheets',look,dimensions,shadows});if(!q.opened)throw Error('sheet');f.focus();return q}catch(e){end();throw e}
+}
 export const forget=()=>{frame?.remove();frame=null;ready=null;src=null};
 /* ---------- Cámara ---------- */
 const KIND={bed:['Bedroom','Dormitorio'],bath:['Bathroom','Baño'],living:['Living and dining','Living comedor'],kitchen:['Kitchen','Cocina'],study:['Study','Estudio'],garage:['Garage','Cochera'],hall:['Hall','Paso'],'':['Room','Ambiente']};
@@ -40,13 +57,37 @@ export function dimsOf(info,{view,az=0,eye=null,spot=null}={}){const R=Math.PI/1
   else{ys=-Math.cos(az*R)<0?s.y0+e:s.y1-e;xs=Math.sin(az*R)>0?s.x1-e:s.x0+e}
   out.push({a:[s.x0,ys,z],b:[s.x1,ys,z],v:w},{a:[xs,s.y0,z],b:[xs,s.y1,z],v:d})}
  return out}
+/** Room areas are measurements from the recognized plan, not estimates from the rendered image. */
+// Match original plan and raised room by geometric overlap. Preserve the plan
+// value (not the slightly shifted 3D inference) when the match is unambiguous.
+export function measuredArea(r,sourceRooms,es=false){
+ if(!r?.spans?.length)return null;
+ const a=r.spans.reduce((n,s)=>n+(s.x1-s.x0)*(s.y1-s.y0),0);
+ const matches=(sourceRooms||[]).filter(s=>s.spans?.length&&s.area>0).map(s=>{
+  const b=s.spans.reduce((n,t)=>n+(t.x1-t.x0)*(t.y1-t.y0),0),over=r.spans.reduce((n,u)=>n+s.spans.reduce((m,v)=>m+Math.max(0,Math.min(u.x1,v.x1)-Math.max(u.x0,v.x0))*Math.max(0,Math.min(u.y1,v.y1)-Math.max(u.y0,v.y0)),0),0),q=over/Math.max(a,b,1e-9);
+  return {s,q}
+ }).sort((a,b)=>b.q-a.q);
+ if(matches[0]?.q>=.7&&(!matches[1]||matches[0].q-matches[1].q>.15))return {area:matches[0].s.area,name:matches[0].s.name?.[es?'es':'en'],fromPlan:true};
+ return {area:r.area,fromPlan:false};
+}
+export function areasOf(info,{view,spot,es=false,sourceRooms=null}={}){
+ const get=(r,name)=>{const m=measuredArea(r,sourceRooms,es);return {name:m?.name||name,area:m?.area??r.area,fromPlan:m?.fromPlan??false}};
+ if(view==='cam')return spot?.r&&spot.r.area>0?[get(spot.r,spot.name)]:[];
+ const list=(info?.rooms||[]).filter(r=>Number.isFinite(r.area)&&r.area>0&&r.spans?.length),seen={};
+ return list.map(r=>{const s=bigOf(r),names=KIND[r.k]||KIND[''],name=names[es?1:0],i=seen[name]=(seen[name]||0)+1;return {...get(r,name+(i>1?' '+i:'')),point:[(s.x0+s.x1)/2,(s.y0+s.y1)/2,(r.z||0)+.04]}});
+}
 /* ---------- Lámina ---------- */
 const F=v=>+v.toFixed(2),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /** La lámina con la vista: imagen, título, bajada, estudio, vista y estilo. W, H en milímetros. */
-export function sheetOf(img,{W,H,look,title,subtitle,studio,es,view,cam,dims=null,mark=null}){const L=LOOKS[look]||LOOKS.plugin,ink=L.line,paper=L.paper,u0=Math.min(W,H)/297,T=v=>v*u0,M=T(14),top=M,bot=T(50),aw=W-2*M,ah=H-top-bot,r=img.w/img.h,w=Math.min(aw,ah*r),h=w/r,x=M+(aw-w)/2,y=top+(ah-h)/2,lw=v=>F(v*Math.max(.75,u0)),
+export function sheetOf(img,{W,H,look,title,subtitle,studio,es,view,cam,dims=null,areas=null,mark=null}){const L=LOOKS[look]||LOOKS.plugin,ink=L.line,paper=L.paper,u0=Math.min(W,H)/297,T=v=>v*u0,M=T(14),top=M,bot=T(50),aw=W-2*M,ah=H-top-bot,r=img.w/img.h,w=Math.min(aw,ah*r),h=w/r,x=M+(aw-w)/2,y=top+(ah-h)/2,lw=v=>F(v*Math.max(.75,u0)),
  vn=VIEWS.find(v=>v[0]===view),ln=LOOK_NAMES[look]||[look,look],t=title||(es?vn[2]:vn[1]),tx=(x,y,s,h,m={})=>`<text x="${F(x)}" y="${F(y)}" font-size="${F(h)}"${m.b?` font-weight="${m.b}"`:''}${m.a?` text-anchor="${m.a}"`:''}>${esc(s)}</text>`;
  const out=[`<rect width="${F(W)}" height="${F(H)}" fill="${paper}"/>`,`<image x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}" href="${img.url}" preserveAspectRatio="xMidYMid meet"/>`];
  if(dims?.length&&img.pts)out.push(dimSVG(dims,img.pts,{x,y,w,h,ink,paper,T,lw,es}));
+ if(areas?.length){
+  const format=a=>a.name+' · '+a.area.toFixed(2).replace('.',es?',':'.')+' m²'+(a.fromPlan?'':(es?' (3D)':' (3D)'));
+  if(cam)out.push('<g data-room-areas="">'+tx(W-M,H-T(23),format(areas[0]),T(3.6),{a:'end',b:600})+'</g>');
+  else{const labels=[],used=[];for(const a of areas){const p=a.pt;if(!p||p.some(v=>!Number.isFinite(v)||v<.04||v>.96))continue;const u=x+p[0]*w,v=y+p[1]*h;if(used.some(q=>Math.hypot(q[0]-u,q[1]-v)<T(16)))continue;used.push([u,v]);labels.push(`<text x="${F(u)}" y="${F(v)}" text-anchor="middle" font-size="${F(T(3.6))}" fill="${ink}" stroke="${paper}" stroke-width="${F(T(.85))}" paint-order="stroke" stroke-linejoin="round">${esc(format(a))}</text>`)}out.push('<g data-room-areas="">'+labels.join('')+'</g>')}
+ }
  /* El mueble elegido en la paleta: un aro sobre la vista, sólo en pantalla. */if(mark&&mark.every(v=>v>-.1&&v<1.1)){const c=[x+mark[0]*w,y+mark[1]*h],R=T(7);out.push(`<g data-mark="" fill="none"><circle cx="${F(c[0])}" cy="${F(c[1])}" r="${F(R)}" stroke="${paper}" stroke-width="${lw(2.2)}"/><circle cx="${F(c[0])}" cy="${F(c[1])}" r="${F(R)}" stroke="#e8590c" stroke-width="${lw(1)}" stroke-dasharray="${F(T(2.2))} ${F(T(1.2))}"/></g>`)}
  if(cam)out.push(`<rect x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}" fill="none" stroke="${ink}" stroke-width="${lw(.35)}"/>`);
  out.push(`<path d="M${F(M)} ${F(H-T(48))}H${F(W-M)}" stroke="${ink}" stroke-width="${lw(.5)}"/>`,tx(M,H-T(37),t,T(8),{b:700}),subtitle?tx(M,H-T(29.5),subtitle,T(4.4)):'',
