@@ -6,6 +6,7 @@ import {build,solids,faces} from '../axo/model.mjs';
 import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=4';
 import {curtainParts,objectLamps,windowOpenings} from './presentation.mjs?v=2';
 import {detailMaterial,detailPatterns,patternFor,tone as detailTone} from './visual-detail.mjs?v=1';
+import {solarProjector,solarDetailSVG} from './solar-detail.mjs?v=1';
 
 const F=n=>+n.toFixed(3),xy=p=>p.map(F).join(','),D=Math.PI/180;
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -89,13 +90,13 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  const x0=(W-w*scale)/2,px0=(W-pw*scale)/2,y0=38*U+Math.max(0,H-110*U-(pd+h)*scale)*.38,foot=y0+pd*scale,top=foot+37*U,bottom=top+h*scale;
  const local=([x,y,z])=>{const [u,v]=rot(x,y);return [u-a,v-m,z]};
  const unlocal=([x,y,z])=>[(x+a)*c-(y+m)*s,(x+a)*s+(y+m)*c,z];
- const upperLocal=p=>fixedPlan?[p[0]-r.box[0],p[1]-r.box[2],p[2]]:local(p),upperFromLocal=p=>fixedPlan?upperLocal(unlocal(p)):p,upperRot=(x,y)=>fixedPlan?[x,y]:rot(x,y);
+ const upperLocal=p=>fixedPlan?[p[0]-r.box[0],p[1]-r.box[2],p[2]]:local(p),upperFromLocal=p=>fixedPlan?upperLocal(unlocal(p)):p,upperRot=(x,y)=>fixedPlan?[x,y]:rot(x,y),fromUpper=p=>fixedPlan?local([p[0]+r.box[0],p[1]+r.box[2],p[2]]):p,toSectionNormal=N=>fixedPlan?[...rot(N[0],N[1]),N[2]]:N;
  const plan=(x,y)=>{const [u,v]=upperLocal([x,y,0]);return [px0+u*scale,foot-v*scale]};
- const footprint=floorContours(S),localContours=L=>L.map(P=>P.map(p=>local([...p,0]))),footprintLoops=localContours(footprint.loops),footprintVoids=localContours(footprint.voids);
+ const footprint=floorContours(S,{preferRooms:!!r.whole}),localContours=L=>L.map(P=>P.map(p=>local([...p,0]))),footprintLoops=localContours(footprint.loops),footprintVoids=localContours(footprint.voids);
  const roofless=!!r.whole;
  const cropFloor=(L,front=0,z=0)=>L.map(P=>{let V=P.map(q=>[q[0],q[1],z]);for(const [i,b,sign] of [[0,0,1],[0,w,-1],[1,front,1],[1,d,-1]])V=clip(V,i,b,sign);return V}).filter(P=>P.length>2);
  const footprintPath=(L,fn,front=0,z=0)=>cropFloor(L,front,z).map(P=>'M'+P.map(p=>xy(fn(p))).join('L')+'Z').join('');
- const floorMask=(id,fn,front=0,z=0)=>'<mask id="'+id+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'" mask-type="luminance"><path d="'+footprintPath(footprintLoops,fn,front,z)+'" fill="#ffffff" fill-rule="evenodd"/><path d="'+footprintPath(footprintVoids,fn,front,z)+'" fill="#000000" fill-rule="nonzero"/></mask>';
+ const floorMask=(id,fn,front=0,z=0)=>'<mask id="'+id+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'" mask-type="luminance"><path d="'+footprintPath(footprintLoops,fn,front,z)+'" fill="#ffffff" fill-rule="'+(footprint.union?'nonzero':'evenodd')+'"/><path d="'+footprintPath(footprintVoids,fn,front,z)+'" fill="#000000" fill-rule="nonzero"/></mask>';
  const proj=([x,y,z])=>{const k=eye/(eye+y-near);return [x0+(w/2+(x-w/2)*k)*scale,bottom-(oh+(z-oh)*k)*scale]};
  const floorPlanProjection=p=>{const [x,y]=upperFromLocal(p);return [px0+x*scale,foot-y*scale]};
  const X=x0+w*scale,pX=px0+pw*scale,thin=F((look==='warmstudy'?.15:.16)*U),pale=mix(ink,paper,look==='warmstudy'?.24:.46),wood=look==='stone'?'#c5a37d':st.inks[1];
@@ -108,6 +109,10 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  const windows=windowOpenings(model,measuredRooms).filter(q=>within(q.x,q.y)),lamps=objectLights?objectLamps(model,measuredRooms).filter(q=>within(q.x,q.y)):[];
  const exteriorGlass=(p,e)=>clouds&&!curtains&&p.k==='window'&&p.c===6&&windows.some(q=>{const x=(p.x??e.x)-q.x,y=(p.y??e.y)-q.y;return Math.abs(x*q.u[0]+y*q.u[1])<=q.w/2+.12&&Math.abs(x*q.n[0]+y*q.n[1])<q.th/2+.18});
  const lighting=lamps.map(q=>({...q,local:local([q.x,q.y,q.z])}));
+ // Direct sunlight projects the real solids through recognized apertures, not
+ // a single convex footprint per item. Use the same model in both sheet views.
+ const allParts=solids(model.parts),detailSun=sunlight&&sunPower>0&&!curtains&&windows.length?solarProjector(windows,allParts,{local,rot,faces,slope:solarSlope,height:h}):null;
+ const detailLight=(V,N,p,project,shadowOnly=false)=>detailSun?solarDetailSVG(detailSun(V,N,p,shadows&&str>0,shadowOnly?0:(p?.k==='wall'?.1:0)),project,{lightInk:mix(solarInk,'#ffffff',.35),shadowInk,power:sunPower,strength:str,clearGlass,shadowOnly,detailed:enhanced}):'';
  // Project rays from the actual low/high edges of each recognized glass aperture.
  // Clip to its measured room spans and the selected view bounds; opaque modeled
  // furniture is painted over these floor footprints. Presentation-only lighting.
@@ -158,9 +163,10 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
    for(let x=.6;x<pw;x+=.6)out.push(trace([x,0,0],[x,pd,0],pen));
    for(let y=.6;y<pd;y+=.6)out.push(trace([0,y,0],[pw,y,0],pen));
   }
-  const ps=solids(model.parts),depth=V=>V.reduce((q,v)=>q+(v[1]-pd/2)*sn-v[2]*cs,0)/V.length;
+  const ps=allParts,depth=V=>V.reduce((q,v)=>q+(v[1]-pd/2)*sn-v[2]*cs,0)/V.length;
   if(sunlight&&sunPower>0&&!curtains){out.push('<g data-overhead-sunlight="true" fill-opacity="'+F(sunPower*(clearGlass?.55:.32))+'">');for(const q of windows)for(const V of sunPatches(q))out.push(shape(V.map(upperFromLocal),solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,0,.075))out.push(shape(V.map(upperFromLocal),mix(solarInk,'#ffffff',.48),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.54:.38))+'" stroke="none"'));out.push('</g>')}
-  if(shadows){out.push('<g data-overhead-shadows="true" fill-opacity="'+F(str*.6)+'" stroke="none">');for(const p of ps){const e=extra[p.own-1];if(!e||p.k==='wall'||p.k==='slab'||p.k==='window'||p.k==='door'||!within(e.x,e.y))continue;const V=[];faces(p,F=>{for(const v of F){const [x,y,z]=upperLocal(v);if(z>=0&&z<=h)V.push([x+Math.min(z,1.8)*.22*solarSlope,y-Math.min(z,1.8)*.34*solarSlope,0])}});let C=hull(V);for(const [i,b,s] of [[0,0,1],[0,pw,-1],[1,0,1],[1,pd,-1]])C=clip(C,i,b,s);if(C.length>=3)out.push(shape(C,shadowInk))}out.push('</g>')}
+  if(shadows&&detailSun)out.push('<g data-overhead-shadows="true" data-directional-solar="true">',detailLight(floorV.map(fromUpper),[0,0,1],null,Pcut,true),'</g>');
+  if(shadows&&!detailSun){out.push('<g data-overhead-shadows="true" fill-opacity="'+F(str*.6)+'" stroke="none">');for(const p of ps){const e=extra[p.own-1];if(!e||p.k==='wall'||p.k==='slab'||p.k==='window'||p.k==='door'||!within(e.x,e.y))continue;const V=[];faces(p,F=>{for(const v of F){const [x,y,z]=upperLocal(v);if(z>=0&&z<=h)V.push([x+Math.min(z,1.8)*.22*solarSlope,y-Math.min(z,1.8)*.34*solarSlope,0])}});let C=hull(V);for(const [i,b,s] of [[0,0,1],[0,pw,-1],[1,0,1],[1,pd,-1]])C=clip(C,i,b,s);if(C.length>=3)out.push(shape(C,shadowInk))}out.push('</g>')}
   out.push('</g>');
   for(const p of [...ps,...(curtains?curtainParts(model,measuredRooms):[])]){
    const e=p.stylesCurtain?{o:'curtain',x:p.x,y:p.y}:extra[p.own-1];if(!e||p.k==='slab')continue;
@@ -178,6 +184,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
     const material=enhanced&&!wall&&!glass?patternFor(detailMaterial(e.o)):null,attr=curve?'stroke="none"':cutPen;
     let path=shape(V,glass?'url(#glass)':enhanced&&!wall?grade(color,N):color,attr);
     if(material)path+=shape(V,'url(#'+di+'-'+material+')','stroke="none" data-detail-plan-material="true"');
+    if(!glass)path+=detailLight(V.map(fromUpper),toSectionNormal(N),p,Pcut);
     if(glass)path=(exteriorGlass(p,e)?shape(V,'url(#windowClouds)','data-window-clouds="true" stroke="none"'):'')+'<g data-overhead-glazing="true" opacity="'+(p.k==='window'&&clearGlass?.14:.65)+'">'+path+'</g>';
     surfaces.push({depth:depth(V),path});
    });
@@ -214,7 +221,17 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   for(let u=.6;u<pw;u+=.6)out.push(line([px0+u*scale,y0],[px0+u*scale,foot],pen));
   for(let v=.6;v<pd;v+=.6)out.push(line([px0,y0+v*scale],[pX,y0+v*scale],pen));
  }
+ if(detailSun){
+  const footprint=[];
+  for(const p of allParts){
+   const e=extra[p.own-1];if(!e||!within(e.x,e.y)||!['furniture','plant','tree','person'].includes(p.k)||p.c===6)continue;
+   faces(p,(V,N)=>{if(N[2]>.25&&V.every(v=>v[2]>=-.02&&v[2]<=h+.02))footprint.push(poly(V.map(v=>plan(v[0],v[1])),'#000000','stroke="none"'))});
+  }
+  out.push('<defs><mask id="planSolarMask" maskUnits="userSpaceOnUse" x="'+F(px0)+'" y="'+F(y0)+'" width="'+F(pw*scale)+'" height="'+F(pd*scale)+'" style="mask-type:luminance">',rect(px0,y0,pw*scale,pd*scale,'#ffffff','stroke="none"'),...footprint,'</mask></defs><g data-plan-solar-mask="true" mask="url(#planSolarMask)">');
+ }
  if(sunlight&&sunPower>0&&!curtains){out.push('<g data-plan-sunlight="true" fill-opacity="'+F(sunPower*(clearGlass?.55:.32))+'" stroke="none">');for(const q of windows)for(const V of sunPatches(q))out.push(poly(V.map(floorPlanProjection),solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,0,.075))out.push(poly(V.map(floorPlanProjection),mix(solarInk,'#ffffff',.48),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.54:.38))+'" stroke="none"'));out.push('</g>')}
+ if(shadows&&detailSun)out.push('<g data-plan-directional-shadows="true">',detailLight([[0,0,0],[w,0,0],[w,d,0],[0,d,0]],[0,0,1],null,floorPlanProjection,true),'</g>');
+ if(detailSun)out.push('</g>');
  if(enhanced&&shadows){out.push('<g data-detail-plan-contact="true" fill-opacity="'+F(str*.32)+'" stroke="none">');for(const i of S.items){if(i.tree)continue;for(const loop of i.loops||[]){if(loop.length>2)out.push(poly(loop.map(p=>{const [x,y]=plan(...p);return [x+.55*U,y+.85*U]}),shadowInk))}}out.push('</g>')}
  out.push('</g>');
  for(const pts of S.pieces)out.push(poly(pts.map(p=>plan(...p)),dark,cutPen));
@@ -243,12 +260,12 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  out.push('<g data-real-floor="section" mask="url(#realSectionFloor)">',surface(plane(0),enhanced?grade(floor,[0,0,1]):floor));if(enhanced)out.push(poly(plane(0).map(proj),'url(#'+di+'-'+(look==='warmstudy'||look==='oak'?'wood':'stone')+')','data-detail-floor="true" stroke="none"'));
  if(look==='warmstudy'){for(let x=.24;x<w;x+=.24)out.push(projLine([x,near,0],[x,d,0]));for(let row=0,x=0;x<w;row++,x+=.24)for(let y=near+.48+(row%3)*.36;y<d;y+=1.2)out.push(projLine([x,y,0],[Math.min(w,x+.24),y,0]));}else{for(let t=.6;t<w;t+=.6)out.push(projLine([t,near,0],[t,d,0]));for(let t=d-.6;t>near;t-=.6)out.push(projLine([0,t,0],[w,t,0]));}
  const body=[],walls=[],caps=[];
- const back=new Set(),edge=new Set(),parts=solids(model.parts),silhouettes=new Map(),contacts=new Map();
+ const back=new Set(),edge=new Set(),parts=allParts,silhouettes=new Map(),contacts=new Map();
  // Directional presentation shadows from real furniture footprints; clip to the room floor.
  // They are illustrative and do not claim a physical lighting calculation.
   if(sunlight&&sunPower>0&&!curtains){out.push('<g data-window-light="true" fill-opacity="'+F(sunPower*(clearGlass?.55:.32))+'" stroke="none">');for(const q of windows)for(const V of sunPatches(q,near))out.push(poly(V.map(proj),solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,near,.075))out.push(poly(V.map(proj),mix(solarInk,'#ffffff',.48),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.54:.38))+'" stroke="none"'));out.push('</g>')}
  if(shadows){for(const p of parts){const e=extra[p.own-1];if(!e||p.k==='wall'||p.k==='window'||p.k==='door'||p.k==='slab'||!p.own||!within(e.x,e.y))continue;const P=silhouettes.get(p.own)||[];faces(p,V=>{for(const v of V){const [x,y,z]=local(v);if(z>=0&&z<=h)P.push([x+Math.min(z,1.8)*.22*solarSlope,y-Math.min(z,1.8)*.34*solarSlope,0]);if(enhanced&&z>=-.01&&z<=.12){const q=contacts.get(p.own)||[];q.push([x,y,0]);contacts.set(p.own,q)}}});if(P.length)silhouettes.set(p.own,P)}
- out.push('<g data-cast-shadows="true" fill-opacity="'+F(str*.60)+'" stroke="none">');for(const P of silhouettes.values()){let C=hull(P);for(const [i,v,sign] of [[0,0,1],[0,w,-1],[1,near,1],[1,n-m,-1]]){C=clip(C,i,v,sign);if(C.length<3)break}if(C.length>=3)out.push(surface(C,shadowInk))}out.push('</g>');if(enhanced){out.push('<g data-contact-shadows="true" fill-opacity="'+F(str*.38)+'" stroke="none">');for(const P of contacts.values()){let C=hull(P);for(const [i,v,sign] of [[0,0,1],[0,w,-1],[1,near,1],[1,d,-1]]){C=clip(C,i,v,sign);if(C.length<3)break}if(C.length>=3)out.push(surface(C,shadowInk))}out.push('</g>')}}
+ if(detailSun)out.push('<g data-cast-shadows="true" data-directional-solar="true">',detailLight(plane(0),[0,0,1],null,proj,true),'</g>');else{out.push('<g data-cast-shadows="true" fill-opacity="'+F(str*.60)+'" stroke="none">');for(const P of silhouettes.values()){let C=hull(P);for(const [i,v,sign] of [[0,0,1],[0,w,-1],[1,near,1],[1,n-m,-1]]){C=clip(C,i,v,sign);if(C.length<3)break}if(C.length>=3)out.push(surface(C,shadowInk))}out.push('</g>')}if(enhanced){out.push('<g data-contact-shadows="true" fill-opacity="'+F(str*.38)+'" stroke="none">');for(const P of contacts.values()){let C=hull(P);for(const [i,v,sign] of [[0,0,1],[0,w,-1],[1,near,1],[1,d,-1]]){C=clip(C,i,v,sign);if(C.length<3)break}if(C.length>=3)out.push(surface(C,shadowInk))}out.push('</g>')}}
  out.push('</g>');
  for(const p of [...parts,...(curtains?curtainParts(model,measuredRooms):[])]){
   const e=p.stylesCurtain?{o:'curtain',x:p.x,y:p.y}:extra[p.own-1];if(!e)continue;
@@ -290,7 +307,8 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
     if(look==='warmstudy'){for(let row=0,z=z0;z<z1;row++,z+=.14){if(row)path+=projLine([x0,depth,z],[x1,depth,z],tint);for(let x=x0+(row%2?.14:.28);x<x1;x+=.28)path+=projLine([x,depth,z],[x,depth,Math.min(z+.14,z1)],tint)}}else{for(let x=Math.ceil(x0/.12)*.12;x<x1;x+=.12)path+=projLine([x,depth,z0],[x,depth,z1],tint);for(let z=Math.ceil(z0/.6)*.6;z<z1;z+=.6)path+=projLine([x0,depth,z],[x1,depth,z],tint)}
     path+='</g>';
    }
-   if(rear&&shadows)path+=surface(P,'url(#shade)');
+   if(!glass)path+=detailLight(P,N,p,proj);
+   if(rear&&shadows&&!detailSun)path+=surface(P,'url(#shade)');
    const group=wall?walls:body;
    group.push({depth,path:glass?(exteriorGlass(p,e)?poly(projected,'url(#windowClouds)','data-window-clouds="true" stroke="none"'):'')+'<g data-glazing="'+(p.k==='window'?'window':'other')+'" opacity="'+(p.k==='window'&&clearGlass?.14:item==='shower'?.26:item==='basin'?1:.76)+'">'+path+'</g>':p.stylesCurtain?'<g data-interior-curtain="true">'+path+'</g>':path});
   });
@@ -300,11 +318,11 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   }
  }
  const draw=list=>list.sort((a,b)=>b.depth-a.depth).map(q=>q.path).join('');
- out.push(draw(walls),shadows?rect(x0,top,w*scale,h*scale,'url(#shade)','stroke="none" opacity=".48"'):'',draw(body),...caps);
- if(roomLights)out.push('<g data-room-light="true" stroke="none">'+rect(x0,top,w*scale,h*scale,'#fff6df','opacity=".075"')+'</g>');
+ out.push(draw(walls),shadows&&!detailSun&&!roofless?rect(x0,top,w*scale,h*scale,'url(#shade)','stroke="none" opacity=".48"'):'',draw(body),...caps);
+ if(roomLights)out.push('<g data-room-light="true" stroke="none"'+(roofless?' mask="url(#realSectionFloor)"':'')+'>'+rect(x0,top,w*scale,h*scale,'#fff6df','opacity=".075"')+'</g>');
  if(objectLights){out.push('<g data-object-lights="true" stroke="none">');for(const q of lighting){const [x,y,z]=q.local;if(x<0||x>w||y<near||y>d||z>h||z<0)continue;const p=proj(q.local),radius=Math.max(4*U,Math.min(34*U,scale*.65));out.push('<circle cx="'+F(p[0])+'" cy="'+F(p[1])+'" r="'+F(radius)+'" fill="url(#fixtureGlow)"/>')}out.push('</g>')}out.push('</g>');
  for(const i of edge)out.push(rect(i?X:xL,top,border,h*scale,dark,cutPen));
- const cutAt=Math.min(d-.01,near+.08),sections=cutIntervals(footprintLoops,footprintVoids,cutAt,w);for(const [a,b] of sections){const x=x0+a*scale,span=(b-a)*scale;if(!roofless)out.push(rect(x,top-border,span,border,dark,cutPen+' data-presentation-section-edge="true"'));out.push(rect(x,bottom,span,border,dark,cutPen+' data-presentation-section-edge="true"'))}
+ const cutAt=Math.min(d-.01,near+.08),sections=cutIntervals(footprintLoops,footprintVoids,cutAt,w,footprint.union);for(const [a,b] of sections){const x=x0+a*scale,span=(b-a)*scale;if(!roofless)out.push(rect(x,top-border,span,border,dark,cutPen+' data-presentation-section-edge="true"'));out.push(rect(x,bottom,span,border,dark,cutPen+' data-presentation-section-edge="true"'))}
  const footer=H-19*U;
  out.push(line([12*U,footer-5*U],[W-12*U,footer-5*U],'stroke="'+pale+'" stroke-width="'+thin+'"'),
   txt(12*U,footer+2*U,(title||name).slice(0,50),5*U,'font-weight="bold"'),

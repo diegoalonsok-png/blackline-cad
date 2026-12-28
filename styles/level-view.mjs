@@ -21,25 +21,28 @@ export function drawingLevels(levels,groups,rooms=[]){
 export function scopeScene(S,index){
  const level=S?.levels?.[index];if(!level)return S;
  const b=level.box,rooms=S.rooms.filter(r=>inside(r.x??r.spans?.[0]?.x0,r.y??r.spans?.[0]?.y0,b,.06));
- return {...S,box:b.slice(),rooms,activeLevel:level};
+ const all=S.raised,at=p=>Array.isArray(p)?p.slice(0,2):[p?.x,p?.y],on=p=>{const [x,y]=at(p);return Number.isFinite(x)&&Number.isFinite(y)&&inside(x,y,b,.35)},raised=all?{...all}:all;
+ if(raised)for(const key of ['walls','openings','glass','cols','things','flights','steps'])if(Array.isArray(all[key]))raised[key]=all[key].filter(on);
+ return {...S,box:b.slice(),rooms,raised,activeLevel:level};
 }
 export function sourceRoomsAtLevel(S,index){const scoped=scopeScene(S,index),offset=scoped?.activeLevel?.offset;if(!offset)return scoped?.rooms||[];const [x,y]=offset;return scoped.rooms.map(r=>({...r,x:r.x-x,y:r.y-y,spans:r.spans.map(s=>({...s,x0:s.x0-x,x1:s.x1-x,y0:s.y0-y,y1:s.y1-y}))}))}
 /* Real outlines come from the source plan's flood/footprint contours; if those
    are unavailable, use only verified room spans. Explicitly named outdoor
    voids subtract from the footprint. Terraces are not voids. */
-export function floorContours(S){
+export function floorContours(S,{preferRooms=false}={}){
  const valid=L=>Array.isArray(L)&&L.length>=3&&L.every(p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1]));
  const box=s=>[[s.x0,s.y0],[s.x1,s.y0],[s.x1,s.y1],[s.x0,s.y1]],roomName=r=>((r.name?.en||'')+' '+(r.name?.es||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const isVoid=r=>/\b(patio|courtyard|void|vacio|hueco|jardin|garden|lightwell|shaft)\b/.test(roomName(r));
- let loops=(S.floor||[]).filter(valid);const voids=(S.rooms||[]).filter(isVoid).flatMap(r=>(r.spans||[]).map(box)).filter(valid);
- if(!loops.length)loops=(S.rooms||[]).filter(r=>!isVoid(r)).flatMap(r=>(r.spans||[]).map(box)).filter(valid);
- return {loops,voids};
+ let loops=(S.floor||[]).filter(valid),union=false;const voids=(S.rooms||[]).filter(isVoid).flatMap(r=>(r.spans||[]).map(box)).filter(valid);
+ const measured=(S.rooms||[]).filter(r=>!isVoid(r)).flatMap(r=>(r.spans||[]).map(box)).filter(valid);
+ if((preferRooms||!loops.length)&&measured.length){loops=measured;union=true}
+ return {loops,voids,union};
 }
-export function cutIntervals(loops,voids,y,w){
+export function cutIntervals(loops,voids,y,w,union=false){
  const x=[0,w],intersects=(p,q)=>((p[1]>y)!==(q[1]>y));
  for(const L of [...loops,...voids])for(let i=0;i<L.length;i++){const a=L[i],b=L[(i+1)%L.length];if(intersects(a,b)){const t=a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]);if(t>0&&t<w)x.push(t)}}
  x.sort((a,b)=>a-b);const hit=(L,p)=>{let n=0;for(let i=0;i<L.length;i++){const a=L[i],b=L[(i+1)%L.length];if(intersects(a,b)&&p<a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]))n++}return n%2===1};
- const result=[];for(let i=0;i<x.length-1;i++){const a=x[i],b=x[i+1],m=(a+b)/2;if(b-a>.002&&loops.reduce((n,L)=>n+Number(hit(L,m)),0)%2&&!voids.some(L=>hit(L,m)))result.push([a,b])}return result;
+ const result=[];for(let i=0;i<x.length-1;i++){const a=x[i],b=x[i+1],m=(a+b)/2;if(b-a>.002&&(union?loops.some(L=>hit(L,m)):loops.reduce((n,L)=>n+Number(hit(L,m)),0)%2)&&!voids.some(L=>hit(L,m)))result.push([a,b])}return result;
 }
 /* A floor selected by actual AXO wall datum: keep only that level's solids
    and support slab, never overlay the next floor. */
