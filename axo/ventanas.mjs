@@ -45,7 +45,7 @@ export function framesOf({segs,windowIds=[]}){
   }
   if(w>=.2&&w<=12.1&&(ids.has(s[5])||WIN.test(s[4])))rails.push(s);
  }
- if(!rails.length)return [];
+ const glazed=aluminum(segs);if(!rails.length)return glazed;
  // Indexar por el centro de la jamba, no por el dibujo de la hoja.
  function jamb(x,y,c,s){
   let best=null,cost=Infinity;
@@ -91,6 +91,11 @@ export function framesOf({segs,windowIds=[]}){
   const f={x:c*u-s*v,y:s*u+c*v,r:(Math.atan2(s,c)/D+180)%180,w,t,blockOnly:true};
   if(!frames.some(q=>matches(q,f)))frames.push(f);
  }
+ for(const f of glazed){
+  const same=frames.find(q=>overlaps(q,f,-Math.min(q.w,f.w)*.6));
+  if(!same)frames.push(f);
+  else if(same.blockOnly){same.framed=true;if(f.leaves)same.leaves=f.leaves;delete same.blockOnly}
+ }
  return frames;
 }
 
@@ -102,11 +107,12 @@ export function fitFrames(frames,walls,openings){
   const host=walls.find(w=>overlaps(w,f)&&Math.abs(local(w,f)[0])+f.w/2<=w.w/2+.02);
   if(!host&&f.blockOnly)continue;
   if(!host)walls.push({x:f.x,y:f.y,r:f.r,t:f.t,w:f.w+.08});
-  if(openings.some(o=>o.o==='window'&&matches(f,o)&&Math.abs(f.w-o.w)<.01))continue;
+  const same=openings.find(o=>o.o==='window'&&matches(f,o)&&Math.abs(f.w-o.w)<.01);
+  if(same){if(f.leaves)Object.assign(same,{leaves:f.leaves,st:'sliding'});continue}
   for(let i=openings.length-1;i>=0;i--){
    if(openings[i].o==='window'&&overlaps(f,openings[i],-.025))openings.splice(i,1);
   }
-  openings.push({o:'window',x:f.x,y:f.y,r:f.r,w:f.w});
+  openings.push({o:'window',x:f.x,y:f.y,r:f.r,w:f.w,...(f.leaves?{leaves:f.leaves,st:'sliding'}:{})});
  }
 }
 
@@ -156,4 +162,44 @@ export function auditModel(plan,R,model,first=0){
  });
  R.review.issues=R.review.issues.filter(i=>!['window','windowConflict'].includes(i.k)).concat(issues);
  return actual;
+}
+
+// Carpintería dibujada sin nombre de bloque. Dos rieles de marco con los
+// mismos extremos y vidrio entre ellos. Cada módulo conserva sus jambas.
+function aluminum(segs){
+ const rails=[],glass=[];
+ for(const s of segs){
+  const l=len(s);
+  if(l<.28||l>12||/curtain|muro.cortina|puert|door|hatch/i.test(s[4]))continue;
+  const list=/marco.*(?:alumin|carp)|alum.*frame/i.test(s[4])?rails:/vidri|glass|glaz/i.test(s[4])?glass:null;
+  if(!list)continue;
+  list.push({w:l,x:(s[0]+s[2])/2,y:(s[1]+s[3])/2,r:(Math.atan2(s[3]-s[1],s[2]-s[0])/D+180)%180});
+ }
+ const frames=[];
+ if(!glass.length||rails.length>1800)return frames;
+ for(let i=0;i<rails.length;i++){
+  const a=rails[i];if(a.w<.62)continue;
+  for(let j=i+1;j<rails.length;j++){
+   const b=rails[j];if(Math.abs(a.w-b.w)>.09||!parallel(a,b))continue;
+   const [u,v]=local(a,b),t=Math.abs(v);
+   if(t<.105||t>.23||Math.abs(u)>.055)continue;
+   const f={x:(a.x+b.x)/2,y:(a.y+b.y)/2,r:a.r,t,w:(a.w+b.w)/2,framed:true};
+   if(frames.some(q=>matches(q,f)))continue;
+   const inside=glass.filter(g=>{
+    if(!parallel(g,a))return false;
+    const [u,v]=local(f,g);return Math.abs(v)<t/2-.003&&Math.abs(u)+g.w/2<=f.w/2+.03;
+   });
+   if(!inside.length)continue;
+   const spans=inside.map(g=>{const [u]=local(f,g);return [u-g.w/2,u+g.w/2]}).sort((a,b)=>a[0]-b[0]);
+   let length=0,end=-Infinity;
+   for(const [x,y] of spans){length+=Math.max(0,y-Math.max(x,end));end=Math.max(end,y)}
+   if(length>.68*f.w){
+    const panes=[];
+    for(const [x,y] of spans)if(y-x>.25&&!panes.some(q=>Math.abs(q-(x+y)/2)<.055))panes.push((x+y)/2);
+    if(panes.length>=2&&panes.length<=12)f.leaves=panes.length;
+    frames.push(f);
+   }
+  }
+ }
+ return frames;
 }
