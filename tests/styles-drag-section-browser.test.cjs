@@ -41,7 +41,7 @@ test('browser: draggable Styles A–A marks update actual section in both views 
    const [x,y]=coords.a,[u,v]=coords.b;
    if(touch){await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:0}]});for(let j=1;j<=6;j++)await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+(u-x)*j/6,y:y+(v-y)*j/6,id:0}]});await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
    else{await call('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',buttons:1,clickCount:1});for(let j=1;j<=6;j++)await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:x+(u-x)*j/6,y:y+(v-y)*j/6,button:'none',buttons:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:u,y:v,button:'left',buttons:0,clickCount:1})}
-   await until('document.querySelector("#styles-cut-percent").value==="'+(target*5)+'"&&window.STYLES_APP.last.svg.includes("data-section-mark")');
+   try{await until('document.querySelector("#styles-cut-percent").value==="'+(target*5)+'"&&window.STYLES_APP.last.svg.includes("data-section-mark")')}catch(e){if(touch)throw Error('Touch did not reach '+target*5+'%: '+JSON.stringify(await ev('({selected:document.querySelector("#styles-cut-percent").value,events:window.__cutTouchDebug})')));throw e}
   };
   await ev('(()=>{const x=document.querySelector("#try");x.value="T-2D-L-090b";x.dispatchEvent(new Event("change"));return true})()');
   await until('window.STYLES_APP.last&&document.querySelector("#sheet svg")');
@@ -51,7 +51,7 @@ test('browser: draggable Styles A–A marks update actual section in both views 
   await view('Plan + perspective section');const ortho=await state();assert.equal(ortho.pct,'45');
   await drag(3);const moved=await state();assert.equal(moved.pct,'15');assert.deepEqual(moved.box,before.box);assert.notEqual(moved.svg,ortho.svg);assert.notEqual(moved.section,ortho.section,'orthogonal plan redraws the actual cut');assert.notEqual(moved.cut,ortho.cut);
   assert.ok(!moved.svg.includes('data-cut-hit')&&!moved.svg.includes('aria-valuenow'));
-  await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});await drag(5,true);const touched=await state();assert.equal(touched.pct,'25');assert.notEqual(touched.section,moved.section);assert.deepEqual(touched.box,before.box);
+  await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});await ev('window.__cutTouchDebug=[];for(const type of ["pointerdown","pointermove","pointerup","pointercancel","touchstart","touchmove","touchend","touchcancel"])document.addEventListener(type,e=>window.__cutTouchDebug.push([e.type,e.pointerType||"",e.target?.tagName,!!e.target.closest?.("[data-section-mark]"),e.clientX??e.changedTouches?.[0]?.clientX,e.clientY??e.changedTouches?.[0]?.clientY]),{capture:true,passive:true});true');await drag(5,true);const touched=await state();assert.equal(touched.pct,'25');assert.notEqual(touched.section,moved.section);assert.deepEqual(touched.box,before.box);
   assert.deepEqual(errors.filter(s=>s.includes('styles/app.mjs')||s.includes('styles/interior.mjs')),[]);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
 });
