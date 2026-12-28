@@ -3,6 +3,8 @@
 import {GROUPS,PIECES,fresh} from './pieces.mjs';
 import {MATS} from './colors.mjs';
 import {stylesOf} from './leaves.mjs';
+import {FIN,DOOR_OPS,WIN_OPS} from './catalogo-bim.mjs';
+import {bimOf} from './carpinteria.mjs';
 import {elevation} from './openings.js?v=2';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const el=(tag,opts={},...kids)=>{const a=Object.assign(document.createElement(tag),opts);a.append(...kids);return a};
@@ -14,7 +16,9 @@ export function catalogue(){
   if(o==='door'||o==='window'){
    const door=o==='door';
    for(const [st,a,b,w=door?.9:1.5,h=door?2.1:1.2,sill=door?0:.9] of stylesOf(door)){
-    list.push({o,g,en:en+' · '+a,es:es+' · '+b,p:{w,h,sill,st}});
+    const spec=bimOf({door,st});
+    const tags=/pocket/.test(spec?.op)?'corrediza embutida sliding pocket':/sliding/.test(spec?.op)?'corredera corrediza sliding':'';
+    list.push({o,g,en:en+' · '+a,es:es+' · '+b,p:{w,h,sill,st},tags,operation:spec?.op||'standard',finish:spec?.tone});
    }
   }else if(o==='wall'){
    for(const [mt,t] of Object.entries({plaster:[.1,.15,.2],brick:[.12,.15,.18,.25,.3,.45],whitebrick:[.12,.18,.3],block:[.12,.15,.2],concrete:[.15,.18,.2,.25,.3],stone:[.3,.45],wood:[.12,.18],cladding:[.15],metal:[.1],glass:[.08]}).flatMap(([k,a])=>a.map(n=>[k,n]))){
@@ -60,15 +64,29 @@ export function mountPalette(A,ed,blocks,detail){
    prev=button('‹',()=>{page--;draw()}),next=button('›',()=>{page++;draw()});
   prev.title=t('Previous','Anterior');next.title=t('Next','Siguiente');
   const nav=el('div',{className:'bim-pages'},prev,count,next);
+  const op=el('select'),finish=el('select'),filters=el('div',{className:'bim-filters'},op,finish);
+  const category=el('div',{className:'bim-category'},select,filters);
+  function options(){
+   filters.hidden=!['door','window'].includes(cat);
+   if(filters.hidden){op.value='';finish.value='';return}
+   const fill=(field,rows,title)=>{
+    const value=field.value;
+    field.replaceChildren(new Option(title,''),...rows.map(([k,es,en])=>new Option(t(en,es),k)));
+    field.setAttribute('aria-label',title);
+    if(rows.some(([k])=>value===k))field.value=value;
+   };
+   fill(op,[['standard','Clásicas','Classic'],...(cat==='door'?DOOR_OPS:WIN_OPS)],t('Opening','Apertura'));
+   fill(finish,FIN,t('Finish','Acabado'));
+  }
   function kinds(){
    const cats=modal&&['column','beam'].includes(kind)?[[kind,PIECES[kind].en,PIECES[kind].es]]:modal?groups.filter(([k])=>kind==='furn'?['furniture','bath'].includes(k):k===kind):groups;
    select.replaceChildren(...cats.map(([k,en,es])=>new Option(t(en,es),k)));
    if(kind==='furn')select.prepend(new Option(t('Furniture and fixtures','Muebles y artefactos'),'furn'));
-   select.value=cat;
+   select.value=cat;options();
   }
   function draw(){
    const q=norm(query.value).trim().split(/\s+/);
-   const show=rows.filter(v=>(!cat||v.o===cat||cat==='handrails'&&(v.o.startsWith('rail-')||v.o==='railing')||cat===v.g||cat==='furn'&&['bath','furniture'].includes(v.g))&&q.every(a=>norm(v.en+' '+v.es+' '+v.o+' '+(v.tags||'')).includes(a)));
+   const show=rows.filter(v=>(!op.value||v.operation===op.value)&&(!finish.value||v.finish===finish.value)&&(!cat||v.o===cat||cat==='handrails'&&(v.o.startsWith('rail-')||v.o==='railing')||cat===v.g||cat==='furn'&&['bath','furniture'].includes(v.g))&&q.every(a=>norm(v.en+' '+v.es+' '+v.o+' '+(v.tags||'')).includes(a)));
    page=Math.max(0,Math.min(page,Math.ceil(show.length/per)-1));
    if(!cat&&!query.value.trim()){
     const picks=['wall','window','door','stair-u','rail-wood','gable','column','beam','cocinaL','sofaIzq','vanitoryDoble','parrilla'];
@@ -97,9 +115,10 @@ export function mountPalette(A,ed,blocks,detail){
    count.textContent=show.length?[(start+1)+'–'+Math.min(start+per,show.length),show.length].join(' / '):'0';
   }
   const reset=()=>{page=0;draw()};
-  query.oninput=reset;select.onchange=()=>{cat=select.value;query.value='';reset()};
+  op.onchange=finish.onchange=query.oninput=reset;
+  select.onchange=()=>{cat=select.value;query.value=op.value=finish.value='';options();reset()};
   const shortcuts=el('div',{className:'bim-shortcuts'},...['wall','door','window'].map(o=>button(t(PIECES[o].en,PIECES[o].es),()=>{select.value=o;select.onchange()})));
-  box.append(head,query,...modal?[]:[shortcuts],select,grid,nav);
+  box.append(head,query,...modal?[]:[shortcuts],category,grid,nav);
   if(!modal)box.append(el('div',{className:'bim-links'},button('Blocks 3D',blocks),button(t('Detailed','Detallados'),detail)));
   document.body.append(box);kinds();draw();
   for(const k of ['keydown','keyup','pointerdown','wheel'])box.addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&e.key==='Escape'&&!modal){ed.arm(null);box.hidden=true}});
@@ -119,7 +138,7 @@ export function mountPalette(A,ed,blocks,detail){
   head.onpointermove=e=>{if(!drag)return;box.style.left=e.clientX-drag[0]+'px';box.style.top=e.clientY-drag[1]+'px';clamp()};
   head.onlostpointercapture=()=>{drag=null;save()};
   new ResizeObserver(save).observe(box);addEventListener('resize',clamp);
-  return {open(o){box.hidden=false;box.classList.remove('compact');hide.textContent='−';cat=o.kind||'';query.value='';kinds();reset();clamp()},words(){head.firstChild.textContent=t('BIM · Styles','BIM · Estilos');query.placeholder=t('Search models…','Buscar modelos…');query.setAttribute('aria-label',query.placeholder);[...shortcuts.children].forEach((b,i)=>{const p=PIECES[['wall','door','window'][i]];b.textContent=t(p.en,p.es)});box.lastChild.lastChild.textContent=t('Detailed','Detallados');kinds();draw()}};
+  return {open(o){box.hidden=false;box.classList.remove('compact');hide.textContent='−';cat=o.kind||'';query.value=op.value=finish.value='';kinds();reset();clamp()},words(){head.firstChild.textContent=t('BIM · Styles','BIM · Estilos');query.placeholder=t('Search models…','Buscar modelos…');query.setAttribute('aria-label',query.placeholder);[...shortcuts.children].forEach((b,i)=>{const p=PIECES[['wall','door','window'][i]];b.textContent=t(p.en,p.es)});box.lastChild.lastChild.textContent=t('Detailed','Detallados');kinds();draw()}};
  }
  const open=(o={})=>{if(o.choose)return panel(o);if(floating)floating.open(o);else floating=panel(o)};
  open.words=()=>floating?.words();return open;

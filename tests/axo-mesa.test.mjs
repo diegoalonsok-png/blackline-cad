@@ -99,3 +99,22 @@ test('Imanes · clic en extremo y colocación por pantalla sobre muro libre',()=
  assert.ok(q);assert.equal(q.p[1],3);
  assert.equal(snapOpening(parts,{...spec,hide:['walls']},e,{x:2,y:303,screen}),undefined);
 });
+test('El giro de una proyectante no agranda el vano ni se interpreta como artefacto',async()=>{
+ const {framesOf,fitFrames}=await import('../axo/ventanas.mjs');
+ const pt=(x,y)=>({x:-y,y:x});
+ const line=(layer,a,b)=>({type:'line',layer,src:0,a:pt(...a),b:pt(...b)});
+ const entities=[line('muros',[0,0],[0,.15]),line('marco carp aluminio',[.56,0],[.56,.15]),
+  line('0',[0,.13],[.56,.13]),line('vidrios',[.04,.06],[.52,.06]),
+  line('proyecciones',[0,.13],[.28,.39]),line('proyecciones',[.28,.39],[.56,.13])];
+ const d={inserts:[{name:'ABC',layer:'0'}],k:1,entities};
+ const p=planOf(d),frames=framesOf(p),walls=[],ops=[];
+ assert.equal(p.things.length,0);
+ assert.equal(frames.length,1);assert.equal(frames[0].awning,true);
+ fitFrames(frames,walls,ops);
+ assert.equal(walls.length,1);assert.equal(ops.length,1);
+ assert.ok(Math.abs(ops[0].w-.56)<.001);assert.equal(ops[0].sill,1.2);
+ assert.equal(ops[0].st,'bl-carp3-awning-white-plain');
+ const weak=planOf({...d,entities:entities.filter(e=>e.layer!=='vidrios')});
+ assert.ok(!framesOf(weak).some(f=>f.awning));
+ assert.equal(entities.length,6);assert.equal(entities[0].layer,'muros');
+});

@@ -59,7 +59,7 @@ function blockFlight(ref,E,{c,k}){
 }
 export function flightsOf(S){
  const rows=flights(S).filter(f=>f.d>=.22&&f.d<=.4&&f.n<=28);
- const stairs=rows.map(f=>({o:'stair',x:f.x,y:f.y,r:f.r,p:{w:f.w,h:f.n*.17,d:f.d,r:.17,rail:'none'}}));
+ const stairs=rows.map(f=>({o:'stair',x:f.x,y:f.y,r:f.r,p:{w:f.w,h:f.n*.17,d:f.d,r:.17,rail:'wires'}}));
  if(rows.length===2&&Math.abs(rows[0].r-rows[1].r)<2&&Math.abs(rows[0].n-rows[1].n)<3){
   const [a,b]=rows,u=Math.cos(a.r*rad),v=Math.sin(a.r*rad),dx=a.x-b.x,dy=a.y-b.y;
   if(Math.abs(dx*v-dy*u)<.25&&Math.abs(Math.abs(dx*u+dy*v)-(a.w+b.w)/2)<.34){

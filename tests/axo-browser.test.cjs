@@ -101,6 +101,15 @@ test('browser: ARQASSIST resize, Blocks, AXO and Foreman', {timeout:240000},asyn
   assert.ok(r[0]>=46);assert.deepEqual(r.slice(1),['obj',true]);
   await call('Page.navigate',{url:url+'axo/index.html?lang=es'});
   await until('window.AXO?.ready&&document.querySelector("section.bim-palette")');
+  const choices=await evaluate(`(()=>{
+   const b=document.querySelector('section.bim-palette'),s=b.querySelector('.bim-category select');
+   s.value='door';s.dispatchEvent(new Event('change'));
+   const [op,finish]=b.querySelectorAll('.bim-filters select');
+   op.value='double-pocket';finish.value='oak';finish.dispatchEvent(new Event('change'));
+   const n=b.querySelectorAll('.bim-tiles button').length;
+   s.value='';s.dispatchEvent(new Event('change'));return n;
+  })()`);
+  assert.equal(choices,7);
   const count=await evaluate(`(()=>{
    const box=document.querySelector('section.bim-palette'),q=box.querySelector('input');
    q.value='pasamanos';q.dispatchEvent(new Event('input',{bubbles:true}));

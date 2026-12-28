@@ -3,7 +3,7 @@
    de la fachada ni las líneas de una lámina. */
 import {build} from './model.mjs';
 import {knit,piecesOf} from './plan.mjs';
-import {framesOf,placedOpenings,windowIssues,overlaps,matches} from './ventanas.mjs';
+import {framesOf,frameStyle,placedOpenings,windowIssues,overlaps,matches} from './ventanas.mjs';
 
 export function windowOrder(q){
  const s=q.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -52,7 +52,7 @@ export function recoverWindows(model){
   });
   if(!near||near.h<2.1||(!host&&f.blockOnly))continue;
   if(!host)spans.push({...f,w:f.w+.08,h:near.h});
-  add.push({...f,o:'window'});
+  add.push({...f,o:'window',...frameStyle(f)});
  }
  if(!add.length&&!resize.size)return keep;
  const revised=extra.map((e,i)=>{
