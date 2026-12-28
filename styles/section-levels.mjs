@@ -88,7 +88,11 @@ export function slabProfiles(S,{local,w,d,near,height,footprintLoops,footprintVo
  // Exclude named courtyard/void and upper-level stair apertures; never create
  // a rectangle over an unrecognized or empty area.
  const roomName=r=>flatten((r.name?.en||'')+' '+(r.name?.es||'')),stair=r=>/\b(escalera|escaleras|stair|stairs|staircase|sube|baja)\b/.test(roomName(r)),outdoor=r=>/\b(patio|courtyard|void|vacio|hueco|jardin|garden|lightwell|shaft|terraza|terrace|balcon|balcony|deck|azotea|carport|cochera abierta|open porch)\b/.test(roomName(r)),spanLoops=rows=>rows.flatMap(r=>(r.spans||[]).map(s=>[[s.x0,s.y0],[s.x1,s.y0],[s.x1,s.y1],[s.x0,s.y1]].map(p=>local([...p,0]))));
- const rooms=S.rooms||[],walls=(S.pieces||[]).map(P=>P.map(p=>local([...p,0]))),stairs=spanLoops((S.activeLevel?.rank>0?rooms:[]).filter(stair)),voids=[...footprintVoids,...holes,...stairs],cutAt=Math.min(d-.01,near+.08);
+ /* Use actual raised wall runs, not just their wall-fill fragments: openings split
+    S.pieces but the indicative slab belongs beneath/above the full wall line.
+    No inferred wall or thickness is added. */
+ const fullWall=(roomWhole?S.raised?.walls||[]:[]).filter(q=>[q.x,q.y,q.w,q.t,q.r].every(finite)&&q.w>.02&&q.t>.015&&q.t<=1.5).map(q=>{const a=q.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),w=q.w/2,t=q.t/2;return [[-w,-t],[w,-t],[w,t],[-w,t]].map(([u,v])=>[q.x+u*c-v*s,q.y+u*s+v*c])});
+ const rooms=S.rooms||[],walls=[...(S.pieces||[]),...fullWall].map(P=>P.map(p=>local([...p,0]))),stairs=spanLoops((S.activeLevel?.rank>0?rooms:[]).filter(stair)),voids=[...footprintVoids,...holes,...stairs],cutAt=Math.min(d-.01,near+.08);
  const addIndicative=(sections,{z0,z1,basis,flight=0})=>{const merged=[];
   for(const [a,b] of sections){const last=merged.at(-1);if(last&&Math.abs(last[1]-a)<.005)last[1]=b;else merged.push([a,b])}
   for(let k=0;k<merged.length;k++){const [a,b]=merged[k];append({a:k===0&&flight>0&&a<=.36?-flight:a,b:k===merged.length-1&&flight>0&&b>=w-.36?w+flight:b,z0,z1,basis})}
@@ -106,8 +110,17 @@ export function slabProfiles(S,{local,w,d,near,height,footprintLoops,footprintVo
  // behind it and require actual measured room coverage, never a full bbox.
  if(roomWhole&&!hasSourceRoof){
   const covered=spanLoops(rooms.filter(r=>!stair(r)&&!outdoor(r)&&!!roomName(r).trim())),excluded=[...footprintVoids,...holes,...spanLoops(rooms.filter(r=>stair(r)||outdoor(r)))];
-  let top=cutIntervals(covered,excluded,cutAt,w,true);
-  if(near<.035&&d>.35){const inside=cutIntervals(covered,excluded,Math.min(d-.01,near+.35),w,true);if(inside.length)top=inside}
+  // The indicative cover meets the real outer wall face, not the inner face
+  // of the measured room span. Only wall slices touching room coverage are
+  // admitted; a detached wall or patio cannot generate a roof. A small
+  // room-detection tolerance (35 mm) may meet an adjacent wall, then all
+  // explicitly excluded openings are subtracted again.
+  const coverAt=y=>{const inside=cutIntervals(covered,excluded,y,w,true);if(!inside.length)return [];const adjacent=cutIntervals(walls,excluded,y,w,true).filter(p=>inside.some(q=>p[0]<=q[1]+.035&&p[1]>=q[0]-.035)),joined=[];
+   for(const [a,b] of [...inside,...adjacent].sort((a,b)=>a[0]-b[0])){const p=joined.at(-1);if(p&&a<=p[1]+.035)p[1]=Math.max(p[1],b);else joined.push([a,b])}
+   return cutIntervals(joined.map(([a,b])=>[[a,y-.003],[b,y-.003],[b,y+.003],[a,y+.003]]),excluded,y,w,true);
+  };
+  let top=coverAt(cutAt);
+  if(near<.035&&d>.35){const inside=coverAt(Math.min(d-.01,near+.35));if(inside.length)top=inside}
   addIndicative(top,{z0:height,z1:height+assumeThickness,basis:'indicative-roof',flight:overhang(roofOverhang)});
  }
  return {profiles,source:real.length>0};

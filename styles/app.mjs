@@ -1,6 +1,6 @@
 /* Blackline Styles · interfaz. Todo pasa en el navegador. */
 import {scopeScene,levelName,sourceRoomsAtLevel} from './level-view.mjs';
-import {interiorModel,interiorSheet} from './interior.mjs?v=15';
+import {interiorModel,interiorSheet} from './interior.mjs?v=16';
 import {stockText} from '../assets/stock-layers.mjs';
 import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from './engine.mjs?v=14';import {turnOf,setTurn} from '../axo/norte.mjs';import {detectNorth,degrees,northVector} from './solar-orientation.mjs?v=1';import * as AX from './axo.mjs?v=13';import {palette as furniturePalette} from './paleta.mjs?v=3';
 import {objectPresentation,objectsPanel,TYPES_FOR_PALETTE} from './objects.mjs?v=3';

@@ -67,3 +67,16 @@ test('Whole-dwelling indicative top cover follows measured interior spans; reque
  const e=slabProfiles(explicit,{...opts,floorOverhang:.70,roofOverhang:.70,near:2}).profiles;
  assert.equal(e.length,1);assert.equal(e[0].basis,'source-z');assert.ok(Math.abs(e[0].a+.4)<1e-8&&Math.abs(e[0].b-8.3)<1e-8,'real DXF overhang survives and illustrative controls do not alter it');
 });
+
+test('Indicative roof and floor meet actual exterior wall faces at front/offset/rotated cuts; no fabricated connection over a patio',()=>{
+ const W=(x,y,w,t,r)=>({x,y,w,t,r}),R=(x0,y0,x1,y1)=>({x0,y0,x1,y1}),name={es:'Estar'},S={box:[0,0,8,3],slabs:[],rooms:[{name,spans:[R(.2,.2,7.8,2.8)]}],pieces:[P(0,0,.4,.2),P(2,0,8,.2)],raised:{walls:[W(4,.1,8,.2,0),W(.1,1.5,3,.2,90),W(7.9,1.5,3,.2,90),W(4,2.9,8,.2,0)]}},local=p=>p;
+ const opts={local,w:8,d:3,near:0,height:2.7,footprintLoops:[P(.2,.2,7.8,2.8)],footprintVoids:[],roomWhole:true,assumedThickness:.2},fmt=z=>z.profiles.map(p=>[+p.a.toFixed(5),+p.b.toFixed(5),p.basis]);
+ for(const near of [0,.7,2.2])assert.deepEqual(fmt(slabProfiles(S,{...opts,near})),[[0,8,'indicative'],[0,8,'indicative-roof']],'both slabs reach measured outer wall faces without default overhang');
+ assert.deepEqual(fmt(slabProfiles(S,{...opts,floorOverhang:.2,roofOverhang:.1})),[[-.2,8.2,'indicative'],[-.1,8.1,'indicative-roof']]);
+ const rotate=p=>[3-p[1],p[0],p[2]],turned={...opts,local:rotate,w:3,d:8,footprintLoops:opts.footprintLoops.map(L=>L.map(rotate))};
+ assert.deepEqual(fmt(slabProfiles(S,{...turned,near:1.4})),[[0,3,'indicative'],[0,3,'indicative-roof']],'a rotated actual wall width is used');
+ const patio={box:[0,0,8,3],slabs:[],pieces:[],rooms:[{name,spans:[R(.2,.2,2.8,2.8),R(5.2,.2,7.8,2.8)]},{name:{es:'Patio'},spans:[R(3,0,5,3)]}],raised:{walls:[W(.1,1.5,3,.2,90),W(2.9,1.5,3,.2,90),W(5.1,1.5,3,.2,90),W(7.9,1.5,3,.2,90),W(4,.1,8,.2,0)]}};
+ const split=slabProfiles(patio,{...opts,near:0,footprintLoops:[P(.2,.2,2.8,2.8),P(5.2,.2,7.8,2.8)],footprintVoids:[P(3,0,5,3)]}).profiles;
+ assert.ok(!split.some(p=>p.a<4&&p.b>4),'wall support cannot fabricate a slab across the explicitly measured courtyard');
+ assert.deepEqual(split.filter(x=>x.basis==='indicative-roof').map(x=>[+x.a.toFixed(4),+x.b.toFixed(4)]),[[0,3],[5,8]]);
+});

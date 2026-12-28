@@ -40,8 +40,10 @@ test('browser: Styles slab and level controls default off, preserve each floor, 
   // Exact user's example house: roof was previously absent in a whole cut.
   await view('Plan + perspective section');await until('document.querySelector("#styles-slabs")&&window.STYLES_APP.last?.svg');
   const first=await state();await click('styles-slabs');
-  const roofState=()=>ev('([...document.querySelectorAll("#sheet [data-section-slab]")].map(x=>({basis:x.getAttribute("data-slab-basis"),z0:Number(x.getAttribute("data-slab-z0")),left:Number(x.getAttribute("data-slab-left-overhang-m")),right:Number(x.getAttribute("data-slab-right-overhang-m"))})))');
+  const roofState=()=>ev('([...document.querySelectorAll("#sheet [data-section-slab]")].map(x=>({basis:x.getAttribute("data-slab-basis"),z0:Number(x.getAttribute("data-slab-z0")),a:Number(x.getAttribute("data-slab-a-m")),b:Number(x.getAttribute("data-slab-b-m")),left:Number(x.getAttribute("data-slab-left-overhang-m")),right:Number(x.getAttribute("data-slab-right-overhang-m"))})))');
   const roof0=await roofState();assert.ok(roof0.some(x=>x.basis==="indicative-roof"&&x.z0>=2.5),'whole house has visible indicated upper slab');assert.ok(roof0.every(x=>x.left===0&&x.right===0),'no invented default overhang');
+  const width=first.box[2]-first.box[0];for(const basis of ['indicative','indicative-roof']){const p=roof0.filter(x=>x.basis===basis);assert.ok(p.length&&Math.abs(Math.min(...p.map(x=>x.a)))<=.06&&Math.abs(Math.max(...p.map(x=>x.b))-width)<=.06,'actual '+basis+' meets both exterior wall faces: '+JSON.stringify({width,p}));assert.ok(p.reduce((sum,x)=>sum+x.b-x.a,0)>=width-.08,'no broken slab at front window/door line: '+JSON.stringify(p))}
+  await click('house-data-sheet');await until('document.querySelector("#sheet [data-styles-house-data]")');assert.deepEqual(await roofState(),roof0,'House Data sheet preserves complete slab geometry');await click('house-data-sheet');await until('!document.querySelector("#sheet [data-styles-house-data]")');
   await change('styles-floor-overhang',20);await change('styles-roof-overhang',10);const over=await roofState();
   assert.ok(over.some(x=>x.basis==="indicative"&&(x.left===.2||x.right===.2)),'lower indicative slab projects 20 cm');
   assert.ok(over.some(x=>x.basis==="indicative-roof"&&(x.left===.1||x.right===.1)),'upper indicated slab projects 10 cm');
