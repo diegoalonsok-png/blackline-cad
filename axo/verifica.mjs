@@ -9,7 +9,7 @@ const len=s=>Math.hypot(s[2]-s[0],s[3]-s[1]);
 const local=(w,x,y)=>{const a=w.r*D,dx=x-w.x,dy=y-w.y;return [dx*Math.cos(a)+dy*Math.sin(a),-dx*Math.sin(a)+dy*Math.cos(a)]};
 const inWall=(w,x,y,m=.04)=>{const [u,v]=local(w,x,y);return Math.abs(u)<=w.w/2+m&&Math.abs(v)<=w.t/2+m};
 /** Qué familia de piezas admite cada capa. */
-const OK={san:/^(?:wc|bidet|basin|tub|shower|kitchen|washer)$/,fix:/^(?:wc|bidet|basin|tub|shower|kitchen|washer|fridge)$/,app:/^(?:kitchen|fridge|washer)$/,top:/^(?:kitchen|basin|fridge|wardrobe|island|box)$/,closet:/^(?:wardrobe|shelf|tv)$/,furn:/^(?!(?:wc|bidet|basin|tub|shower|kitchen|fridge|washer)$)/};
+const OK={san:/^(?:wc|bidet|basin|tub|shower|kitchen|washer)$/,fix:/^(?:wc|bidet|basin|tub|shower|kitchen|washer|fridge)$/,app:/^(?:kitchen|fridge|washer|waterHeater|laundrySink)$/,top:/^(?:kitchen|basin|fridge|wardrobe|island|box)$/,closet:/^(?:wardrobe|dresser|shelf|tv)$/,furn:/^(?!(?:wc|bidet|basin|tub|shower|kitchen|fridge|washer)$)/};
 const KEY=s=>s.slice(0,4).map(v=>(+v).toFixed(3)).join();
 /** Las diferencias entre lo dibujado y lo levantado, cada una con su lugar. */
 export function compare(p,R){/* Varios pisos: cada uno se compara con lo que se levantó de él. */if(p.levels&&R?.per?.length===p.levels.length)return p.levels.flatMap((v,i)=>compare(v.plan,R.per[i]).map(d=>({...d,level:i})));const out=[],W=R.walls||[],O=R.openings||[],T=R.things||[],eaten=R.eaten||new Set();if(!W.length)return [{k:'nowalls',x:0,y:0}];
@@ -75,13 +75,35 @@ function amend(p,R,L){const W=[...R.walls],O=[...(R.openings||[])],T=[...(R.thin
  // La puerta del arco: la hoja cerrada va por el muro desde la bisagra. Dos hojas que se tocan son una puerta doble, y la ventana que se pisa con la puerta se achica hasta ella.
  const leaves=[];for(const d of L.filter(d=>d.k==='door')){const arc0=(p.arcs||[]).find(a=>a[0]===d.x&&a[1]===d.y),fits=w=>{const ux=Math.cos(w.r*D),uy=Math.sin(w.r*D),m=arc0?arc0[3]:0,dir=Math.cos(m)*ux+Math.sin(m)*uy>=0?1:-1,[u]=local(w,d.x,d.y);return Math.max(Math.abs(u),Math.abs(u+dir*d.r))<=w.w/2+.05};let w=W.find(w=>inWall(w,d.x,d.y,.12)&&fits(w));if(!w){/* La puerta en el hueco entre dos tramos del mismo muro: el hueco se cierra con un dintel, un tramo del mismo muro, y la puerta va en él. */const arc=(p.arcs||[]).find(a=>a[0]===d.x&&a[1]===d.y);let best=null;for(const a of W){const [u,v]=local(a,d.x,d.y);if(Math.abs(v)>a.t/2+.12||Math.abs(u)<a.w/2-.02||Math.abs(u)>a.w/2+.12)continue;const s0=Math.sign(u),e0=s0*a.w/2;for(const b of W){if(b===a||Math.abs(Math.sin((b.r-a.r)*D))>.02||Math.abs(b.t-a.t)>.06)continue;const [ub,vb]=local(a,b.x,b.y);if(Math.abs(vb)>.05)continue;const g0=ub-s0*b.w/2,gap=(g0-e0)*s0;if(gap<d.r*.8||gap>d.r+.25)continue;if(!best||gap<best.gap)best={a,e0,g0,gap}}}if(!best)continue;const {a:A,e0,g0}=best,m=(e0+g0)/2,ux=Math.cos(A.r*D),uy=Math.sin(A.r*D);w={x:A.x+ux*m,y:A.y+uy*m,w:Math.abs(g0-e0),t:A.t,r:A.r,added:true};W.push(w);n++;void arc}const arc=(p.arcs||[]).find(a=>a[0]===d.x&&a[1]===d.y),m=arc?arc[3]:0,ux=Math.cos(w.r*D),uy=Math.sin(w.r*D),dir=Math.cos(m)*ux+Math.sin(m)*uy>=0?1:-1,[u]=local(w,d.x,d.y),a=Math.min(u,u+dir*d.r),b=Math.max(u,u+dir*d.r);if(Math.max(Math.abs(a),Math.abs(b))>w.w/2+.05)continue;const q=leaves.find(q=>q.w===w&&a<=q.b+.06&&b>=q.a-.06);if(q){q.a=Math.min(q.a,a);q.b=Math.max(q.b,b);q.n++}else leaves.push({w,a,b,dir,n:1})}
  for(const q of leaves){const w=q.w,ux=Math.cos(w.r*D),uy=Math.sin(w.r*D),at=(q.a+q.b)/2;for(let i=O.length-1;i>=0;i--){const o=O[i];if(o.o!=='window'||!inWall(w,o.x,o.y,.12))continue;const [c]=local(w,o.x,o.y),lo=c-o.w/2,hi=c+o.w/2;if(hi<=q.a+.02||lo>=q.b-.02)continue;const L1=q.a-lo,L2=hi-q.b;if(Math.max(L1,L2)<.3){O.splice(i,1);continue}const [x0,x1]=L1>=L2?[lo,q.a-.032]:[q.b+.032,hi],m=(x0+x1)/2;O[i]={...o,w:Math.round((x1-x0)*100)/100,x:w.x+ux*m,y:w.y+uy*m,fixed:true}}
-  if(w.added&&w.w<q.b-q.a+.065&&w.w>=q.b-q.a-.02){
+  if(w.added&&w.w<q.b-q.a+.065&&w.w>=q.b-q.a-.05){
    const i=W.indexOf(w);
    if(i>=0)W[i]={...w,w:q.b-q.a+.07,x:w.x+ux*at,y:w.y+uy*at};
   }
-  O.push({o:'door',w:Math.round((q.b-q.a)*100)/100,x:w.x+ux*at,y:w.y+uy*at,r:w.r,hinge:q.dir>0?'left':'right',swing:'in',...(q.n>1?{double:true}:{}),added:true});n++}
+  // Una hoja indicada sólo por el radio puede incluir el marco. Cuando el
+  // tramo es corto mantener las caras del muro y reservar las jambas.
+  const fit=!w.added&&w.w<q.b-q.a+.03&&w.w>=q.b-q.a-.05&&Math.abs(at)<.05&&w.w>=.66;
+  const width=fit?w.w-.06:Math.round((q.b-q.a)*100)/100,center=fit?0:at;
+  O.push({o:'door',w:width,x:w.x+ux*center,y:w.y+uy*center,r:w.r,hinge:q.dir>0?'left':'right',swing:'in',...(q.n>1?{double:true}:{}),added:true});n++}
  // La ventana dibujada: el tramo de muro que ocupan sus líneas.
- for(const d of L.filter(d=>d.k==='window')){const w=W.find(w=>inWall(w,d.x,d.y,.08));if(!w)continue;const S=p.segs.filter(s=>WIN.test(s[4]||'')&&[[s[0],s[1]],[s[2],s[3]]].every(([x,y])=>inWall(w,x,y,.08))),A=S.flatMap(s=>[local(w,s[0],s[1])[0],local(w,s[2],s[3])[0]]),[c]=local(w,d.x,d.y),near=A.filter(v=>Math.abs(v-c)<2.5);if(!near.length)continue;const lo=Math.min(...near),hi=Math.max(...near);if(hi-lo<.3||O.some(o=>o.o==='window'&&Math.hypot(o.x-d.x,o.y-d.y)<(hi-lo)/2))continue;const at=(lo+hi)/2;O.push({o:'window',w:Math.round((hi-lo)*100)/100,x:w.x+Math.cos(w.r*D)*at,y:w.y+Math.sin(w.r*D)*at,r:w.r,added:true});n++}
+ for(const d of L.filter(d=>d.k==='window')){
+  // Sólo el paño señalado por esta línea. Una búsqueda por radio mezcla
+  // ventanas distintas y puede borrar el machón que hay entre ellas.
+  const [x,y,X,Y]=d.s;
+  const w=W.find(w=>inWall(w,x,y,.08)&&inWall(w,X,Y,.08)&&
+   Math.abs((X-x)*Math.sin(w.r*D)-(Y-y)*Math.cos(w.r*D))<.025);
+  if(!w)continue;
+  const [u]=local(w,x,y),[v]=local(w,X,Y),at=(u+v)/2;
+  let lo=Math.max(-w.w/2+.03,Math.min(u,v)),hi=Math.min(w.w/2-.03,Math.max(u,v));
+  for(const o of O){
+   if(!inWall(w,o.x,o.y,.05)||Math.abs(Math.sin((o.r-w.r)*D))>.025)continue;
+   const [c]=local(w,o.x,o.y);
+   if(c<at)lo=Math.max(lo,c+o.w/2+.025);
+   else hi=Math.min(hi,c-o.w/2-.025);
+  }
+  if(hi-lo<.3||hi-lo<Math.abs(u-v)-.12||lo>at||hi<at)continue;
+  const mid=(lo+hi)/2;
+  O.push({o:'window',w:hi-lo,x:w.x+Math.cos(w.r*D)*mid,y:w.y+Math.sin(w.r*D)*mid,r:w.r,added:true});n++;
+ }
  // La pieza sin leer se lee con su capa; la pieza que no es de su capa, se lee de nuevo con ella.
  /* Un placar o una mesada en L, dibujados con líneas: cada tramo recto entre dos líneas paralelas, a la profundidad de un mueble, es una pieza. */
  const strips=g=>{const E=g.filter(s=>len(s)>.5),out=[];for(const a of E){const ra=Math.atan2(a[3]-a[1],a[2]-a[0]),u=[Math.cos(ra),Math.sin(ra)],nv=[-u[1],u[0]];let best=null;for(const b of E){if(b===a||Math.abs(Math.sin(ra-Math.atan2(b[3]-b[1],b[2]-b[0])))>.03)continue;const t=(b[0]-a[0])*nv[0]+(b[1]-a[1])*nv[1];if(Math.abs(t)<.35||Math.abs(t)>.8)continue;const pb=[(b[0]-a[0])*u[0]+(b[1]-a[1])*u[1],(b[2]-a[0])*u[0]+(b[3]-a[1])*u[1]].sort((x,y)=>x-y),lo=Math.max(0,pb[0]),hi=Math.min(len(a),pb[1]);if(hi-lo<.4)continue;if(!best||Math.abs(t)<Math.abs(best.t))best={t,lo,hi}}

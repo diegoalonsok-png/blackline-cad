@@ -51,12 +51,19 @@ export function review(L){
    const price=(s,p,q)=>(long.includes(s[0])?0:3)+(own(s)?1.5:0)+Math.hypot(p.x-q.x,p.y-q.y)*.4+(!WC.test(q.name)&&mine.some(d=>sees(d,p.b))?.8:0),okay=(p,q,T)=>free(p,T)&&!(WC.test(q.name)&&mine.some(d=>sees(d,p.b)));
    for(const s of SIDES)for(const seq of list.length>1?[list,[...list].reverse()]:[list])for(let u=s[4]+.16;u<s[5];u+=.05){let t=u,cost=0,ok=true;const M=[],T=[];for(const q of seq){const p=at(q,s,t+q.w/2,.45);if(t+q.w>s[5]-.12||!okay(p,q,[...rest,...T.map(z=>z.b)])){ok=false;break}cost+=price(s,p,q);M.push(p.m);T.push(p);t+=q.w+.22}if(ok)seat(M,T,cost)}
    if(!best&&list.length===2){const spots=q=>SIDES.flatMap(s=>{const out=[];for(let c=s[4]+.16+q.w/2;c<s[5]-.12-q.w/2;c+=.1){const p=at(q,s,c,.45);if(okay(p,q,rest))out.push({p,k:price(s,p,q)+.5})}return out}).sort((a,b)=>a.k-b.k);const Q=spots(list[1]);for(const a of spots(list[0]))for(const b of Q){if(best&&a.k+b.k>=best.cost)break;if(hit(a.p.b,b.p.b,-.2)||hit(a.p.f,b.p.b,.05)||hit(b.p.f,a.p.b,.05))continue;seat([a.p.m,b.p.m],[a.p,b.p],a.k+b.k)}}
-   const M=(best?.M||[]).filter(m=>Math.hypot(m.to[0]-m.from[0],m.to[1]-m.from[1])>.004||Math.abs(Math.sin((m.to[2]-m.from[2])*R/2))>.01);
+   // Si sólo falta arrimar los sanitarios, probar primero el desplazamiento
+   // mínimo normal al muro. No llevarlos al otro extremo del ambiente.
+   const gaps=F.map(gap),close=gaps.every(g=>g>=-.12&&g<=.12)&&gaps.some(g=>g>.021||g<-.03);
+   const snap=close&&why.length===gaps.filter(g=>g>.021||g<-.03).length?F.map((q,i)=>{
+    const a=q.r*R,d=gaps[i]-.01;
+    return {id:q.id,from:[q.x,q.y,q.r],to:[q.x-d*Math.sin(a),q.y+d*Math.cos(a),q.r]};
+   }):null;
+   const M=(snap||best?.M||[]).filter(m=>Math.hypot(m.to[0]-m.from[0],m.to[1]-m.from[1])>.004||Math.abs(Math.sin((m.to[2]-m.from[2])*R/2))>.01);
    // El espejo acompaña al lavamanos.
    const lm=lav&&M.find(m=>m.id===lav.id);if(lm){const a=(lm.to[2]-lm.from[2])*R,c=Math.cos(a),s=Math.sin(a);for(const q of items)if(/espejo|mirror/i.test(q.name)&&Math.hypot(q.x-lav.x,q.y-lav.y)<.6){const dx=q.x-lav.x,dy=q.y-lav.y;M.push({id:q.id,from:[q.x,q.y,q.r],to:[+(lm.to[0]+dx*c-dy*s).toFixed(4),+(lm.to[1]+dx*s+dy*c).toFixed(4),q.r+lm.to[2]-lm.from[2]]})}}
    for(const q of [...F,...(lav?[lav]:[])])fixed.add(q.id);
    // Lo que es preferencia sólo se dice si hay una distribución mejor.
-   const bed=M.length&&M.every(m=>m.id!==undefined)&&soft.length?best.cost<3:false,all=why.length?[...why,...(bed?soft:[])]:bed?soft:[];
+   const bed=M.length&&M.every(m=>m.id!==undefined)&&soft.length&&!snap?best.cost<3:false,all=why.length?[...why,...(bed?soft:[])]:bed?soft:[];
    if(all.length){const uniq=[...new Map(all.map(w=>[w[0],w])).values()],none=!M.length;if(!none)for(const m of M)put.set(m.id,m.to);say(why.length?'error':'warn',`${r.name.en}: ${uniq.map(w=>w[0]).join('; ')}${none?'. There is no room to fix it without moving the door or the walls':''}`,`${r.name.es}: ${uniq.map(w=>w[1]).join('; ')}${none?'. No hay lugar para corregirlo sin mover la puerta o los muros':''}`,M);if(!why.length)out.at(-1).soft=1}}}
  // Puertas: abren hacia adentro del ambiente; la del baño, con la bisagra del lado del inodoro, para que al abrir se vea el lavamanos.
  for(const [d,way] of ways(L,put)){const o=d.o;if(!way||o.auto)continue;const now={hinge:o.hinge==='right'?'right':'left',swing:o.swing==='out'?'out':'in'};if(now.hinge===way.hinge&&now.swing===way.swing)continue;const n=way.room.name,bath=isBath(way.room);

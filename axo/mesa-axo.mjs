@@ -5,7 +5,7 @@ import {bench,settle} from './sheets.mjs';
 import {fresh,PIECES} from './pieces.mjs';
 import {layerOf,itemLayer,openingLayer} from './colors.mjs';
 import {fits,vertex} from './imanes.mjs';
-import {placedOpenings,windowIssues} from './ventanas.mjs';
+import {placedOpenings,windowIssues,matches} from './ventanas.mjs';
 import {flightsOf} from './tramos.mjs';
 import {openingAt,restyle} from './openings.js?v=2';
 import {controls} from './mesa-ui.mjs';
@@ -32,10 +32,14 @@ const structures=(model,L)=>Object.entries(model.spec.extra||[]).flatMap(([i,e])
  const {min:a,max:b}=bounds(ps);
  return [{x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,w:e.o==='beam'?e.p.w:b[0]-a[0],d:e.o==='beam'?e.p.d:b[1]-a[1],r:e.o==='beam'?e.r:0,stairs:PIECES[e.o].g==='stairs'&&!isRail(e.o)}];
 });
-function scene(input,issues){
- const model=build(input),s=model.spec,x=s.extra||[],levels=bench(model,s),made=placedOpenings(model);
+export function scene(input,issues=[],model=build(input)){
+ const s=model.spec,x=s.extra||[],levels=bench(model,s),made=placedOpenings(model);
  for(const L of levels){
-  L.pending=(s.checks||[]).filter(c=>Math.abs(c.z-L.z)<.06);
+  const checks=(s.checks||[]).filter(c=>Math.abs(c.z-L.z)<.06),placed=made.filter(o=>Math.abs(o.z-L.z)<.05);
+  L.pending=checks.filter(c=>!c.k.startsWith('window'));
+  const frames=checks.filter(c=>c.k.startsWith('window')&&c.w);
+  if(Math.abs(L.z)<.05)for(const f of issues)if(!frames.some(t=>matches(t,f)))frames.push(f);
+  L.windowIssues=windowIssues(frames,placed);
   L.structure=structures(model,L);
   for(const w of L.walls)for(const o of w.op)o.locked||=!!(off(s,'walls')||off(s,x[w.own-1]?.l)||off(s,x[o.own-1]?.l)||off(s,'openings')||off(s,openingLayer(o.src)));
   for(const item of L.items){
@@ -44,7 +48,6 @@ function scene(input,issues){
  }
  const base=levels.find(L=>Math.abs(L.z)<.05);
  if(base){
-  base.windowIssues=windowIssues(issues||[],made.filter(o=>Math.abs(o.z)<.05));
   // También sirve para un modelo anterior si aún conserva la guía.
   const strokes=model.parts.filter(p=>p.t==='bar'&&p.k==='line'&&/^(plan|plano)$/i.test(p.l)&&Math.abs(p.a[2])<.08&&/escaler|stair/i.test(p.lay)&&!/hatch|deck|sombr|rail|barand/i.test(p.lay)).map(p=>[...p.a.slice(0,2),...p.b.slice(0,2),'stairs']);
   for(const f of flightsOf(strokes)){

@@ -12,7 +12,13 @@ test('every place that offers the foreman opens the same table',()=>{const has=(
 
 /* Las plantas publicadas en Plans ya pasaron por Capataz (scripts/capataz-dwg.mjs): sin observaciones, salvo las que Axo no deja tocar. */
 test('the published typologies are approved by the foreman, with the line weights of the standard on every layer',()=>{const idx=JSON.parse(readFileSync(at('assets/arq-tipologias/v1/index.json'))),left=[];let ok=0;
- for(const {code} of idx){const t=plan(code),l=O.look(read(t));if(l.length)left.push(code);else ok++;assert.ok(!l.some(e=>e.level==='error')||/^T-2D-P-1[13]/.test(code),code+' '+l.map(e=>e.en).join(' | '))
+ for(const {code} of idx){const t=plan(code),l=O.look(read(t));
+  // Las ventanas que se superponen en el original deben seguir indicadas
+  // como conflicto aunque la puerta ya tenga sitio en el modelo.
+  const {openings}=JSON.parse(readFileSync(at('assets/arq-tipologias/v1/'+code+'.json')));
+  const conflicts=openings.filter(w=>w.kind==='framed-window'&&openings.some(o=>o.kind==='double-door'&&w.host===o.host&&Math.abs(w.offset-o.offset)<(w.width+o.width)/2-.02));
+  assert.equal(l.filter(e=>e.missingWindow?.k==='windowConflict').length,conflicts.length,code);
+  if(l.length>conflicts.length)left.push(code);else ok++;assert.ok(!l.some(e=>e.level==='error')||/^T-2D-P-1[13]/.test(code),code+' '+l.map(e=>e.en).join(' | '))
   const w=[...t.replace(/\r/g,'').matchAll(/\n  0\nLAYER\n[\s\S]*?\n  2\n([^\n]+)[\s\S]*?\n370\n\s*(-?\d+)/g)].map(m=>[m[1].trim(),+m[2]]),get=n=>w.find(q=>q[0]===n)?.[1];
   assert.equal(get('MUROS'),40,code);assert.equal(get('SANITARIOS'),15,code);assert.equal(get('PUERTAS'),9,code);assert.equal(get('VENTANAS'),9,code);assert.equal(get('COTAS'),0,code)}
  /* Las que quedan con nota son baños donde la regla de la biblioteca (inodoro y bidé a 25 cm) pesa sobre la sugerencia de Capataz. */

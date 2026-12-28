@@ -27,6 +27,10 @@
   Cache-Control: public, max-age=0, must-revalidate
   X-Robots-Tag: noindex
 
+/assets/stock-layers.mjs
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex
+
 /styles/*.mjs
   Cache-Control: public, max-age=0, must-revalidate
   X-Robots-Tag: noindex

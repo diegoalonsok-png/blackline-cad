@@ -26,6 +26,8 @@ export const more=async q=>(await engine()).models(q,true);
 export const saved=async q=>(await engine()).saved(q);
 export async function drawing(c){const B=await engine();if(Number.isInteger(c.i))return new File([await B.dxf(c.i)],'plano.dxf');if(c.planId)return new File([await B.savedDXF(c.planId)],'plano.dxf');
  const u=new URL(c.cadUrl);if(u.origin!==location.origin)throw Error('origin');const r=await fetch(u);if(!r.ok)throw Error('net');const name=u.pathname.split('/').pop();
+ if(/\/assets\/(?:arq-tipologias|ambientes|seleccion|arq-room-cad|plans-vectorized|arq-reference-dxf)\//.test(u.pathname))
+  return new File([await (await import('../assets/stock-layers.mjs')).stockText(r,u.href)],name.replace(/\.gz$/i,''));
  /* Las tipologías de Plans viajan comprimidas (.dxf.gz): se abren como DXF. */
  if(/\.gz$/i.test(name))return new File([await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).blob()],name.replace(/\.gz$/i,''));return new File([await r.blob()],name)}
 /** El dispenser: tarjetas con la planta dibujada; un clic la inserta. */
