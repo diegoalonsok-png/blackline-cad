@@ -63,15 +63,20 @@ function trace(rgba,w,h,{threshold=160,invert=false,tolerance=.8,minArea=1}={}){
  if(!paths.length)throw Error('ink');
  return {paths,vertices:n,discarded,inkFraction:count/(w*h)};
 }
-function dxf(paths,k,height){
+function dxf(paths,k,height,layers=null){
+ const permitted={'RASTER_TRACE':7,'A-WALL-CANDIDATE':4,'A-REVIEW':2};
+ if(layers&&(!Array.isArray(layers)||layers.length!==paths.length||layers.some(l=>!Object.hasOwn(permitted,l))))throw Error('settings');
+ const names=layers?[...new Set(['RASTER_TRACE',...layers])]:['RASTER_TRACE'];
  if(!Number.isFinite(k)||k<=0||!Number.isFinite(height)||height<=0||!paths.length)throw Error('scale');
  const o=[],write=(...a)=>o.push(...a),num=x=>String(+x.toFixed(8));
  write(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1015',9,'$INSUNITS',70,6,9,'$MEASUREMENT',70,1,0,'ENDSEC');
- write(0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,1,0,'LTYPE',100,'AcDbSymbolTableRecord',100,'AcDbLinetypeTableRecord',2,'CONTINUOUS',70,0,3,'Solid line',72,65,73,0,40,0,0,'ENDTAB',0,'TABLE',2,'LAYER',70,2,0,'LAYER',100,'AcDbSymbolTableRecord',100,'AcDbLayerTableRecord',2,'0',70,0,62,7,6,'CONTINUOUS',0,'LAYER',100,'AcDbSymbolTableRecord',100,'AcDbLayerTableRecord',2,'RASTER_TRACE',70,0,62,7,6,'CONTINUOUS',0,'ENDTAB',0,'ENDSEC');
+ write(0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,1,0,'LTYPE',100,'AcDbSymbolTableRecord',100,'AcDbLinetypeTableRecord',2,'CONTINUOUS',70,0,3,'Solid line',72,65,73,0,40,0,0,'ENDTAB',0,'TABLE',2,'LAYER',70,names.length+1);
+ for(const name of ['0',...names])write(0,'LAYER',100,'AcDbSymbolTableRecord',100,'AcDbLayerTableRecord',2,name,70,0,62,permitted[name]||7,6,'CONTINUOUS');
+ write(0,'ENDTAB',0,'ENDSEC');
  write(0,'SECTION',2,'ENTITIES');
- for(const p of paths){
+ for(const [i,p] of paths.entries()){
   if(p.length<3)continue;
-  write(0,'LWPOLYLINE',100,'AcDbEntity',8,'RASTER_TRACE',100,'AcDbPolyline',90,p.length,70,1);
+  write(0,'LWPOLYLINE',100,'AcDbEntity',8,layers?layers[i]:'RASTER_TRACE',100,'AcDbPolyline',90,p.length,70,1);
   for(const [x,y] of p){if(!Number.isFinite(x)||!Number.isFinite(y))throw Error('trace');write(10,num(x*k),20,num((height-y)*k))}
  }
  write(0,'ENDSEC',0,'EOF');return o.join('\r\n')+'\r\n';
