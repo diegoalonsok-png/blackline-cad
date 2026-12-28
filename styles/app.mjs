@@ -1,6 +1,6 @@
 /* Blackline Styles · interfaz. Todo pasa en el navegador. */
 import {scopeScene,levelName,sourceRoomsAtLevel} from './level-view.mjs';
-import {interiorModel,interiorSheet} from './interior.mjs?v=12';
+import {interiorModel,interiorSheet} from './interior.mjs?v=13';
 import {stockText} from '../assets/stock-layers.mjs';
 import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from './engine.mjs?v=13';import {turnOf,setTurn} from '../axo/norte.mjs';import * as AX from './axo.mjs?v=12';import {palette as furniturePalette} from './paleta.mjs?v=3';
 import {objectPresentation,objectsPanel,TYPES_FOR_PALETTE} from './objects.mjs?v=3';
@@ -24,7 +24,7 @@ const say=(e,s)=>{$('msg').textContent=L(e,s)};
 const Un=globalThis.BlacklineUnits,paperName=k=>{for(const g of PAPERS)for(const q of g.list)if(q[0]===k)return L(q[1],q[2]);return k},scaleName=k=>Un?.us?Un.scale(k):'1:'+k;
 const home=()=>scene?'s'+scene.box.map(v=>v.toFixed(1)).join(','):'';const make=(page,scale)=>sheet(visibleScene(),style,{page,scale,title:$('title').value.trim(),subtitle:$('subtitle').value.trim(),studio:$('studio').value.trim(),show,enhanced:presentation.enhanced,effects:planEffects,es,north:turnOf(home())});
 /* Si a la escala elegida el dibujo no entra, se dice y se ofrece la hoja donde sí entra o la escala que corresponde. */
-let interior=null,levelIndex=null,detail={cut:0,height:2.7,roomKey:null,slabThickness:.20,levelDatum:null};
+let interior=null,levelIndex=null,detail={cut:0,height:2.7,roomKey:null,slabThickness:.20,floorOverhang:0,roofOverhang:0,levelDatum:null};
 const activeLevel=()=>scene?.levels?.[levelIndex]||null;
 const levelLabel=()=>activeLevel()?levelName(activeLevel(),es):'';
 const dwellingLabel=()=>activeLevel()?L('Whole floor','Planta completa')+' · '+levelLabel():L('Whole dwelling','Vivienda completa');
@@ -204,6 +204,7 @@ function controls(){const box=$('axo3');box.hidden=view==='plan';if(box.hidden)r
   }
   out.push(toggle('styles-slabs',L('Slab layer (section)','Capa losa (corte)'),presentation.showSlabs,v=>{presentation.showSlabs=v;controls()}));
   if(presentation.showSlabs){const l=el('label'),i=el('input',{type:'number',min:.05,max:.60,step:.01,value:detail.slabThickness,id:'styles-slab-thickness'});i.setAttribute('aria-label',L('Assumed slab thickness (m)','Espesor supuesto de losa (m)'));i.onchange=()=>{const q=+i.value;if(Number.isFinite(q)&&q>=.05&&q<=.60)detail.slabThickness=q;i.value=String(detail.slabThickness);draw()};l.append(el('span',{textContent:L('Assumed slab thickness (m)','Espesor supuesto de losa (m)')}),i);out.push(l)}
+  if(presentation.showSlabs){for(const [id,key,en,sp] of [['styles-floor-overhang','floorOverhang','Lower slab overhang (cm; indicative)','Vuelo losa inferior (cm; indicativo)'],['styles-roof-overhang','roofOverhang','Upper slab overhang (cm; indicative)','Vuelo losa superior (cm; indicativo)']]){const l=el('label'),i=el('input',{type:'number',min:0,max:100,step:1,value:Math.round(detail[key]*100),id,disabled:!!interior&&!interior.rooms[detail.room]?.whole});i.setAttribute('aria-label',L(en,sp));i.onchange=()=>{const q=+i.value;if(Number.isFinite(q)&&q>=0&&q<=100)detail[key]=q/100;i.value=String(Math.round(detail[key]*100));draw()};l.append(el('span',{textContent:L(en,sp)}),i);out.push(l)}}
   out.push(toggle('styles-level-marks',L('Level dimensions (section)','Cotas de nivel (corte)'),presentation.levelMarks,v=>{presentation.levelMarks=v;controls()}));
   if(presentation.levelMarks){const l=el('label'),i=el('input',{type:'number',min:-9999,max:9999,step:.01,value:detail.levelDatum??'',placeholder:L('Auto','Automático'),id:'styles-level-datum'});i.setAttribute('aria-label',L('Finished floor datum in m (optional)','Referencia NPT en m (opcional)'));i.onchange=()=>{const q=+i.value;detail.levelDatum=i.value!==''&&Number.isFinite(q)&&Math.abs(q)<10000?q:null;i.value=detail.levelDatum??'';draw()};l.append(el('span',{textContent:L('Finished floor datum (m; blank = auto)','Referencia NPT (m; vacío = automático)')}),i);out.push(l)}
   out.push(...visual(),toggle('styles-window-clouds',L('Clouds behind windows','Nubes detrás de las ventanas'),presentation.clouds,v=>presentation.clouds=v),toggle('styles-dimensions',L('Dimensions','Cotas'),cot.on,v=>cot.on=v),...lightSettings());

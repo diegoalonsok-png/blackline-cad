@@ -37,6 +37,15 @@ test('browser: Styles slab and level controls default off, preserve each floor, 
   const click=id=>ev('document.querySelector("#'+id+'").click();true');
   const change=(id,v)=>ev('(()=>{const el=document.querySelector("#'+id+'");el.value='+JSON.stringify(String(v))+';el.dispatchEvent(new Event("change"));return true})()');
   const state=()=>ev('({svg:window.STYLES_APP.last?.svg,box:window.STYLES_APP.scene.box,level:document.querySelector("#styles-level")?.selectedOptions[0]?.textContent,rank:document.querySelector("#sheet svg")?.dataset.levelRank,slabs:document.querySelectorAll("#sheet [data-section-slab]").length,marks:document.querySelectorAll("#sheet [data-level-mark]").length,basis:document.querySelector("#sheet [data-level-mark=floor]")?.dataset.levelBasis,datum:document.querySelector("#sheet [data-level-mark=floor]")?.dataset.levelElevationM,cut:document.querySelector("#styles-cut-percent")?.value,section:document.querySelector("#sheet [data-section]")?.outerHTML})');
+  // Exact user's example house: roof was previously absent in a whole cut.
+  await view('Plan + perspective section');await until('document.querySelector("#styles-slabs")&&window.STYLES_APP.last?.svg');
+  const first=await state();await click('styles-slabs');
+  const roofState=()=>ev('([...document.querySelectorAll("#sheet [data-section-slab]")].map(x=>({basis:x.getAttribute("data-slab-basis"),z0:Number(x.getAttribute("data-slab-z0")),left:Number(x.getAttribute("data-slab-left-overhang-m")),right:Number(x.getAttribute("data-slab-right-overhang-m"))})))');
+  const roof0=await roofState();assert.ok(roof0.some(x=>x.basis==="indicative-roof"&&x.z0>=2.5),'whole house has visible indicated upper slab');assert.ok(roof0.every(x=>x.left===0&&x.right===0),'no invented default overhang');
+  await change('styles-floor-overhang',20);await change('styles-roof-overhang',10);const over=await roofState();
+  assert.ok(over.some(x=>x.basis==="indicative"&&(x.left===.2||x.right===.2)),'lower indicative slab projects 20 cm');
+  assert.ok(over.some(x=>x.basis==="indicative-roof"&&(x.left===.1||x.right===.1)),'upper indicated slab projects 10 cm');
+  await change('styles-floor-overhang',0);await change('styles-roof-overhang',0);await click('styles-slabs');assert.equal((await state()).svg,first.svg,'slab off restores existing sheet exactly');await view('Colour plan');
   await ev('document.querySelector("#rooms-strip [data-k=house]").click();true');await until('Array.from(document.querySelectorAll("#rooms-strip article p")).some(x=>x.textContent.includes("Two-storey house with double carport"))');
   await ev('Array.from(document.querySelectorAll("#rooms-strip article")).find(x=>x.querySelector("p").textContent.includes("Two-storey house with double carport")).querySelector(".go").click();true');
   await until('window.STYLES_APP.last&&window.STYLES_APP.scene?.levels?.length===2');await view('Plan + perspective section');
