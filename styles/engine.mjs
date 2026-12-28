@@ -107,7 +107,7 @@ export function read(d,layer,{fullDrawing=false}={}){let p=planOf(d);const L=lay
   if(walls.length&&inWall((s[0]+s[2])/2,(s[1]+s[3])/2)&&!DOOR.test(ly))continue;lines.push({s,heavy:WALL.test(ly)&&!DOOR.test(ly)})}
  const kinds=new Map();for(const t of p.things||[])for(const i of t.ids||[])kinds.set(i,t.k||t.o||'');
  const what=new Map();for(const t of Q.things||[])for(const i of t.ids||[])if(t.o)what.set(i,{o:/bid[eé]t?(?![a-z])/i.test(names.get(i)||'')?'bidet':t.o,r:t.r||0,kitchen:/bacha|sink|pileta|coc|kitchen|_KQ_/i.test(names.get(i)||'')});
- const items=[];for(const [i,S] of groups){const o=outline(S);if(!o.length){lines.push(...S.map(s=>({s})));continue}const A=o.map(area),a=Math.max(...A);items.push({...what.get(i),from:names.get(i)||'',loops:o,lines:S,area:a,tree:kinds.get(i)==='tree'||TREE.test(names.get(i)||'')||TREE.test(S[0][4]||'')})}
+ const items=[];for(const [i,S] of groups){const o=outline(S);if(!o.length){lines.push(...S.map(s=>({s})));continue}const A=o.map(area),a=Math.max(...A);items.push({src:i,...what.get(i),from:names.get(i)||'',loops:o,lines:S,area:a,tree:kinds.get(i)==='tree'||TREE.test(names.get(i)||'')||TREE.test(S[0][4]||'')})}
  items.sort((a,b)=>b.area-a.area);
  // Textos y cotas del dibujo, tal como están.
  const lay=new Map((d.layers||[]).map(l=>[l.name,l])),texts=[],notes=[];for(const e of d.entities){const l=lay.get(e.layer);if(l&&(l.visible===false||l.frozen))continue;
