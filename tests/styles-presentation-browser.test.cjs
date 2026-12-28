@@ -75,6 +75,9 @@ test('browser: Styles presentation controls render the same area and toggle dime
   // Keyboard focus selects a viewport as well, even if the sheet scrolls.
   await viewClick('plan0');
   await until(doc+'.querySelector(".vpCard select[data-look]")');
+  await ev('(()=>{const x='+doc+'.querySelector(".vpCard input[data-vp-caption]");x.value="Planta A & B";x.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));return true})()');
+  await until(doc+'.querySelector("[data-vp-art=plan0] [data-viewport-caption]")?.textContent.includes("Planta A & B")');
+  assert.ok(await ev('!'+doc+'.querySelector("[data-vp-art=axon] [data-viewport-caption]")'));
   await ev('(()=>{const x='+doc+'.querySelector(".vpCard select[data-look]");x.value="blueline";x.dispatchEvent(new Event("change"));return true})()');
   await until(doc+'.querySelector(".vpCard select[data-look]")?.value==="blueline"');
   await viewClick('axon');
@@ -116,6 +119,9 @@ test('browser: Styles presentation controls render the same area and toggle dime
   await click('house-data-sheet');await until('document.querySelector("#sheet [data-styles-house-data]")');
   const current=await ev('({W:STYLES_APP.last.W,H:STYLES_APP.last.H,scale:STYLES_APP.last.scale,n:document.querySelectorAll("#sheet [data-house-table]").length,svg:STYLES_APP.last.svg,dialog:!!document.querySelector("#styles-sheet-dialog")})');
   assert.equal(current.dialog,false);assert.ok(current.n>=4);assert.ok(current.W*current.H>original.W*original.H);assert.equal(current.scale,original.scale);assert.ok(current.svg.includes("FICHA DE DATOS DE LA CASA"));
+  await set('house-data-size',150);await until('STYLES_APP.last?.houseData?.textScale===150');
+  assert.equal(await ev('STYLES_APP.last.scale'),original.scale);
+  await set('house-data-size',100);
   await click('house-data-sheet');await until('!document.querySelector("#sheet [data-styles-house-data]")');assert.deepEqual(await ev('({W:STYLES_APP.last.W,H:STYLES_APP.last.H,scale:STYLES_APP.last.scale})'),original);
   // Simulate an architect importing a real DWG after working in a perspective.
   // The fixture is a stock DXF with a separate architectural detail, converted locally.
@@ -124,6 +130,13 @@ test('browser: Styles presentation controls render the same area and toggle dime
   const imported=await ev('(async()=>{let src=await (await fetch("/styles/example.dxf")).text();const marker=/(\\r?\\n\\s*0\\r?\\nSECTION\\r?\\n\\s*2\\r?\\nENTITIES\\r?\\n)/i,tail="0\\nLINE\\n8\\n0\\n10\\n35\\n20\\n20\\n11\\n45\\n21\\n20\\n";if(!marker.test(src))throw Error("DXF fixture");src=src.replace(marker,"$1"+tail);const bytes=new TextEncoder().encode(src).buffer;const bin=await new Promise((ok,no)=>{const w=new Worker("/cad-dwg-local-worker.js",{type:"module"}),timer=setTimeout(()=>{w.terminate();no(Error("DWG timeout"))},60000);w.onmessage=e=>{clearTimeout(timer);w.terminate();e.data.error?no(Error(e.data.error)):ok(e.data.output)};w.onerror=()=>{clearTimeout(timer);w.terminate();no(Error("DWG worker"))};w.postMessage({bytes,direction:"dxf-dwg"},[bytes])});await window.STYLES_APP.open(new File([bin],"complete.dwg"),true);const {scene,last}=window.STYLES_APP;return {full:scene.fullDrawing,span:scene.box[2]-scene.box[0],view:document.querySelector("#views [aria-checked=true]").textContent,fit:last.fits,scale:document.querySelector("#scale").value,detail:scene.lines.some(q=>Math.abs(Math.hypot(q.s[2]-q.s[0],q.s[3]-q.s[1])-10)<.02&&Math.max(q.s[0],q.s[2])>scene.box[0]+30)}})()');
   assert.equal(imported.full,true);assert.ok(imported.span>40);assert.equal(imported.view,"Planta en color");assert.equal(imported.scale,"auto");assert.equal(imported.fit,true);assert.equal(imported.detail,true);
   await click('full-view');assert.ok(await ev('window.STYLES_APP.last.fits'));
+  await call('Page.navigate',{url:base+'/styles/?lang=es&interior=amb-estar-08&view=photo'});
+  await until('STYLES_APP.last?.photo&&STYLES_APP.last.litWalls>0&&document.querySelector("#sheet [data-view=photo] image")');
+  assert.equal(await ev('STYLES_APP.last.url.startsWith("data:image/png;")'),true);
+  await set('styles-door-opening',10);await until('STYLES_APP.last?.doors===1');
+  await click('styles-sun');await until('STYLES_APP.last?.litPixels===0');
+  await ev('document.querySelector("#views [data-view=section]").click();true');
+  await until('document.querySelector("#sheet [data-door-opening]")?.getAttribute("data-door-opening")==="10"');
   assert.deepEqual(errors.filter(s=>/shader|webglprogram|styles\/app\.mjs|styles\/interior\.mjs/i.test(s)),[]);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
 });

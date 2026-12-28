@@ -50,7 +50,7 @@ test('una planta de la lámina puede llevar luces y sombras con el motor de la c
   assert.match(src,/lamps:lampsOf\(places\(\)\),glass:\.34,ray:\{az:sunSide\(model\),house:model\}/);
   assert.match(src,/\(v\.vlit\?'-lit'\+\(v\.vlook\|\|theme0\):''\)/);
   assert.match(src,/t\('Lights and shadows','Luces y sombras'\)/);
-  assert.match(src,/import \{[^}]*lampsOf[^}]*sunSide[^}]*\} from '\.\/abierta\.mjs'/);
+  assert.match(src,/import \{[^}]*lampsOf[^}]*sunSide[^}]*\} from '\.\/abierta\.mjs(?:\?v=\d+)?'/);
 });
 
 test('la vista con luces lee el estilo de la lámina sin tropezar con el suyo',()=>{
@@ -90,4 +90,12 @@ test('la vista previa de la lámina se puede ampliar sin tocar el dibujo que se 
   assert.match(axo,/f\.zoom\?\.apply\(\);VW\.show\(f\.view,P,S,k\)/);
   assert.match(axo,/view\.addEventListener\('blzoom',\(\)=>\{if\(S&&P\.length\)show\(view,P,S,k0\)\}\)/);
   assert.match(sty,/window\.BlacklineSheets\?\.zoom\(\$\('sheet'\)/);
+});
+
+test('individual viewport captions survive rearrangement and blank restores automatic title',async()=>{
+ const {viewports}=await import('../axo/sheets.mjs');
+ const V=viewports({t:a=>a,el:()=>({}),K:S,compose(){},model:{bounds:{min:[0,0,0],max:[4,5,3]}},views:[],us:()=>false});
+ V.sheet('iso A3 labels');V.setCaption('plan0','   Cocina   y comedor   ');V.setCaption('cross','Corte B–B');
+ V.loosen();assert.equal(V.name('plan0'),'Cocina y comedor');assert.equal(V.name('cross'),'Corte B–B');
+ V.setCaption('cross',' ');assert.equal(V.name('cross'),'');assert.equal(V.name('plan0'),'Cocina y comedor');
 });

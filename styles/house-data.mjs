@@ -38,9 +38,11 @@ export function stylesHouseTables(scene,{es=false,height=2.7,scope='',model}={})
 const textW=(s,h)=>Array.from(String(s)).reduce((n,c)=>n+h*(/[ilI.,'!| ]/.test(c)?.28:/[MW@%]/.test(c)?.8:.55),0);
 function wrap(s,w,h){s=String(s??'');if(!s)return [''];const lines=[];let line='';for(const word of s.split(/\s+/)){if(textW((line?line+' ':'')+word,h)<=w){line+=(line?' ':'')+word;continue}if(line){lines.push(line);line=''}for(const c of word){if(line&&textW(line+c,h)>w){lines.push(line);line=''}line+=c}}if(line)lines.push(line);return lines.length?lines:['']}
 const ROW=4.2,PAD=2.1,FONT=2.9,TITLE=3.6;
-function measure(T){
+function measure(T,factor){
+ // Scale type and its cell together before packing. Keep rule weights in mm.
  const title=wrap(T.title,T.W-2*PAD,TITLE),th=title.length*4.9+4,rows=T.rows.map(R=>{const cells=T.w.map((w,i)=>wrap(R[i]??'',w-2*PAD,FONT));return {cells,h:Math.max(6.3,...cells.map(c=>c.length*ROW+3))}});
- return {...T,titleLines:title,titleH:th,renderRows:rows,H:th+sum(rows.map(r=>r.h))}
+ return {...T,factor,w:T.w.map(x=>x*factor),W:T.W*factor,titleLines:title,titleH:th*factor,
+  renderRows:rows.map(row=>({...row,h:row.h*factor})),H:(th+sum(rows.map(r=>r.h)))*factor}
 }
 function place(tables,W,H,x,y){const gap=7,colW=Math.max(...tables.map(T=>T.W));if(W<colW||H<Math.max(...tables.map(T=>T.H)))return null;const count=Math.max(1,Math.floor((W+gap)/(colW+gap))),heights=Array(count).fill(0),out=[];
  for(const T of tables){let j=-1;for(let i=0;i<count;i++)if(heights[i]+T.H<=H+.001&&(j===-1||heights[i]<heights[j]))j=i;if(j<0)return null;out.push({T,x:x+j*(colW+gap),y:y+heights[j]});heights[j]+=T.H+gap}return out;
@@ -56,10 +58,10 @@ function paperLayout(tables,W,H,PAGES,page){
  return {W:w,H:positions?Math.max(h,...positions.map(q=>q.y+q.T.H+margin)):h,key:'custom',positions:positions||[]}
 }
 function mix(a,b,k){const A=a.match(/[0-9a-f]{2}/gi)||['ff','ff','ff'],B=b.match(/[0-9a-f]{2}/gi)||['00','00','00'];return '#'+[0,1,2].map(i=>Math.round(parseInt(A[i],16)*(1-k)+parseInt(B[i],16)*k).toString(16).padStart(2,'0')).join('')}
-function tableSVG(T,x,y,paper,ink){const out=['<g data-house-table="'+esc(T.id)+'" transform="translate('+F(x)+' '+F(y)+')" font-family="Helvetica Neue,Arial,sans-serif" fill="'+ink+'">'],edge=mix(paper,ink,.36),band=mix(paper,ink,.09),tx=(x,y,s,h,b=false)=>'<text x="'+F(x)+'" y="'+F(y)+'" font-size="'+h+'"'+(b?' font-weight="700"':'')+'>'+esc(s)+'</text>';
- out.push('<rect width="'+F(T.W)+'" height="'+F(T.H)+'" fill="'+paper+'" stroke="'+edge+'" stroke-width=".32"/>');T.titleLines.forEach((s,i)=>out.push(tx(PAD,4.5+i*4.9,s,TITLE,true)));
+function tableSVG(T,x,y,paper,ink){const k=T.factor,out=['<g data-house-table="'+esc(T.id)+'" transform="translate('+F(x)+' '+F(y)+')" font-family="Helvetica Neue,Arial,sans-serif" fill="'+ink+'">'],edge=mix(paper,ink,.36),band=mix(paper,ink,.09),tx=(x,y,s,h,b=false)=>'<text x="'+F(x)+'" y="'+F(y)+'" font-size="'+h+'"'+(b?' font-weight="700"':'')+'>'+esc(s)+'</text>';
+ out.push('<rect width="'+F(T.W)+'" height="'+F(T.H)+'" fill="'+paper+'" stroke="'+edge+'" stroke-width=".32"/>');T.titleLines.forEach((s,i)=>out.push(tx(PAD*k,(4.5+i*4.9)*k,s,F(TITLE*k),true)));
  let at=T.titleH;T.renderRows.forEach((row,ri)=>{if(ri===0)out.push('<rect y="'+F(at)+'" width="'+F(T.W)+'" height="'+F(row.h)+'" fill="'+band+'"/>');out.push('<path d="M0 '+F(at)+'H'+F(T.W)+'" stroke="'+edge+'" stroke-width=".2" fill="none"/>');
-  let xx=0;row.cells.forEach((cell,j)=>{if(j)out.push('<path d="M'+F(xx)+' '+F(at)+'v'+F(row.h)+'" stroke="'+edge+'" stroke-width=".18" fill="none"/>');cell.forEach((s,i)=>out.push(tx(xx+PAD,at+4+i*ROW,s,FONT,ri===0)));xx+=T.w[j]});at+=row.h});
+  let xx=0;row.cells.forEach((cell,j)=>{if(j)out.push('<path d="M'+F(xx)+' '+F(at)+'v'+F(row.h)+'" stroke="'+edge+'" stroke-width=".18" fill="none"/>');cell.forEach((s,i)=>out.push(tx(xx+PAD*k,at+(4+i*ROW)*k,s,F(FONT*k),ri===0)));xx+=T.w[j]});at+=row.h});
  return out.join('')+'</g>'
 }
 export const HOUSE_PAPERS=Object.freeze({white:'#ffffff',cream:'#fff8e8'});
@@ -88,13 +90,14 @@ export function neutralHouseArtwork(svg,W,H,paper){
  const next=prior.replace(/(\bfill\s*=\s*["\x27])#[0-9a-f]{6}(["\x27])/i,'$1'+paper+'$2');
  return {svg:svg.slice(0,at)+next+svg.slice(at+prior.length),changed:next!==prior,retained:false};
 }
-export function withStylesHouseData(base,scene,{es=false,height=2.7,scope='',PAGES={},page='',paper,model}={}){
+export function withStylesHouseData(base,scene,{es=false,height=2.7,scope='',PAGES={},page='',paper,model,textScale=100}={}){
  if(!base?.svg||!positive(base.W)||!positive(base.H)||!scene)return base;
- const tables=stylesHouseTables(scene,{es,height,scope,model}).map(measure),L=paperLayout(tables,base.W,base.H,PAGES,page),match=base.svg.match(/<svg\b[^>]*>/i);if(!match)return base;
+ const factor=[100,115,125,150,175,200].includes(+textScale)?+textScale/100:1;
+ const tables=stylesHouseTables(scene,{es,height,scope,model}).map(t=>measure(t,factor)),L=paperLayout(tables,base.W,base.H,PAGES,page),match=base.svg.match(/<svg\b[^>]*>/i);if(!match)return base;
  // Nested svg uses unitless dimensions in the outer mm-based viewBox, so an
  // original 1:50 drawing remains 1:50 on the expanded page. The artwork itself is unchanged.
  const P=housePaper(paper),ink='#24272b',doc=neutralHouseArtwork(base.svg,base.W,base.H,P),neutralHeader=doc.svg.match(/<svg\b[^>]*>/i);
  const header=neutralHeader[0].replace(/\s(?:width|height|x|y)=(?:"[^"]*"|'[^']*')/gi,'').replace(/>$/,' x="0" y="0" width="'+base.W+'" height="'+base.H+'">'),art=doc.svg.slice(neutralHeader.index).replace(neutralHeader[0],header).replace(/<[^!?][^>]*>/g,tag=>tag.replace(/(\sdata-[\w:-]+)(?=\s|\/?>)(?!\s*=)/g,'$1=""'));
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+F(L.W)+'mm" height="'+F(L.H)+'mm" viewBox="0 0 '+F(L.W)+' '+F(L.H)+'"><rect width="'+F(L.W)+'" height="'+F(L.H)+'" fill="'+P+'"/><g data-styles-original-drawing="" data-width-mm="'+base.W+'" data-height-mm="'+base.H+'">'+art+'</g><g data-styles-house-data="" data-house-paper="'+P+'" data-table-count="'+L.positions.length+'">'+L.positions.map(q=>tableSVG(q.T,q.x,q.y,P,ink)).join('')+'</g></svg>';
- return {...base,W:L.W,H:L.H,svg,houseData:{paper:L.key,paperColor:P,artPaperRetained:doc.retained,baseW:base.W,baseH:base.H,tables:L.positions.length,rows:tables.reduce((n,t)=>n+t.rows.length,0)}}
+ return {...base,W:L.W,H:L.H,svg,houseData:{textScale:Math.round(100*factor),paper:L.key,paperColor:P,artPaperRetained:doc.retained,baseW:base.W,baseH:base.H,tables:L.positions.length,rows:tables.reduce((n,t)=>n+t.rows.length,0)}}
 }

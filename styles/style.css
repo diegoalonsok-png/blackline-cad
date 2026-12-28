@@ -66,3 +66,10 @@ button,input,select{font:inherit;color:inherit;background:var(--paper);border:1p
 
 /* La lámina es un área de pan/zoom. Evitar el resaltado de títulos al arrastrar; no afecta el SVG descargado ni #print. */
 #sheet>svg,#sheet>svg text{-webkit-user-select:none;user-select:none}
+/* Interior photo and data schedule controls inherit the light/dark palette. */
+#views [data-view=photo]{display:flex;align-items:center;gap:9px}
+#views [data-view=photo]::before{content:"";width:15px;height:15px;border:1px solid currentColor;border-radius:3px;background:linear-gradient(145deg,transparent 43%,var(--sun) 44% 66%,transparent 67%)}
+#house-data-size-wrap:not([hidden]),#house-data-paper-wrap:not([hidden]){display:flex;align-items:center;gap:6px;font-size:14px}
+#house-data-size,#house-data-paper{font:inherit;padding:7px;border-radius:5px}
+#axo3 input[type=range]{accent-color:var(--ink)}
+#styles-blinds,#styles-sun-strength{accent-color:#b77c20!important}

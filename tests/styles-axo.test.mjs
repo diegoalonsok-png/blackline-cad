@@ -2,7 +2,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {spots,eyeOf,sheetOf,VIEWS,ORDER,LOOKS} from '../styles/axo.mjs';
 const info={walls:10,rooms:[{k:'living',z:0,h:2.6,area:34,spans:[{x0:0,y0:0,x1:8,y1:4.2}]},{k:'bed',z:0,h:2.6,area:12,spans:[{x0:0,y0:4.3,x1:3.5,y1:8}]},{k:'bed',z:0,h:2.6,area:10.7,spans:[{x0:5,y0:4.3,x1:8,y1:8}]},{k:'bath',z:0,h:2.6,area:1.5,spans:[{x0:3.6,y0:4.3,x1:4.9,y1:5.4}]}],box:[-6,-4,14,12,0,2.7]};
-test('styles-axo: every Axo style can be picked, and the five views are named in both languages',()=>{assert.equal(new Set(ORDER).size,Object.keys(LOOKS).length);for(const v of VIEWS)assert.ok(v[1]&&v[2]);assert.deepEqual(VIEWS.map(v=>v[0]),['plan','open','top','cam','section'])});
+test('styles-axo: every Axo style can be picked, and the seven views are named in both languages',()=>{assert.equal(new Set(ORDER).size,Object.keys(LOOKS).length);for(const v of VIEWS)assert.ok(v[1]&&v[2]);assert.deepEqual(VIEWS.map(v=>v[0]),['plan','open','top','cam','section','perspective-section','photo'])});
 test('styles-axo: camera spots are the rooms by size, numbered when repeated, then outside',()=>{const S=spots(info,true);assert.deepEqual(S.map(s=>s.name),['Living comedor','Dormitorio 1','Dormitorio 2','Afuera, frente a la casa'])});
 test('styles-axo: the camera stands in its corner at 1.60 m and looks into the room with the 30 mm lens',()=>{const S=spots(info,false),e=eyeOf(S[0],info,{corner:0,lens:30});assert.ok(e.x>0&&e.x<1&&e.y>0&&e.y<1);assert.equal(e.z,1.6);assert.ok(Math.abs(e.fov-43.6)<.1);const d=[Math.sin(e.yaw),Math.cos(e.yaw)];assert.ok(d[0]>0&&d[1]>0);
  const o=eyeOf(S.at(-1),info,{az:180});assert.ok(o.y>8);const look=[Math.sin(o.yaw),Math.cos(o.yaw)];assert.ok(look[1]<0)});

@@ -31,3 +31,22 @@ test('house documentation uses white or cream paper, never the palette; changes 
  const d=withStylesHouseData(dark,scene,{PAGES,page:'a3p',model:null,paper:'cream'});assert.ok(d.houseData.artPaperRetained);assert.match(d.svg,/<\/defs><rect width="297" height="420" fill="#15171b"\/>/);assert.ok(d.svg.includes('data-house-paper="#fff8e8"'));assert.ok(d.svg.includes('fill="#24272b"'));
  const geometry=amber.svg.replace('<rect width="297" height="420" fill="#cdcfda"/>','<rect x="12" width="297" height="420" fill="#cdcfda"/>');assert.equal(neutralHouseArtwork(geometry,297,420,'#ffffff').svg,geometry);
 });
+test('larger schedule type is packed before layout without resizing the original plan',async()=>{
+ const {withStylesHouseData}=await import('../styles/house-data.mjs');
+ const f=textScale=>withStylesHouseData(base,scene,{es:true,PAGES,page:'a3p',model,textScale});
+ const initial=f(100);
+ for(const pct of [115,125,150,175,200]){
+  const r=f(pct);
+  assert.equal(r.houseData.textScale,pct);
+  assert.equal(r.scale,base.scale);assert.equal(r.houseData.baseW,base.W);assert.equal(r.houseData.baseH,base.H);
+  assert.equal(r.houseData.rows,initial.houseData.rows);
+  assert.ok(r.svg.includes('font-size="'+(2.9*pct/100).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+'"'));
+  const blocks=[...r.svg.matchAll(/data-house-table="[^"]+" transform="translate\(([\d.]+) ([\d.]+)\)"[^>]*><rect width="([\d.]+)" height="([\d.]+)"/g)].map(x=>x.slice(1).map(Number));
+  assert.equal(blocks.length,initial.houseData.tables);
+  for(const [i,[x,y,w,h]] of blocks.entries()){
+   assert.ok(x+w<=r.W+.01&&y+h<=r.H+.01&&(x>=base.W||y>=base.H));
+   for(const [a,b,c,d] of blocks.slice(0,i))assert.ok(x>=a+c||a>=x+w||y>=b+d||b>=y+h);
+  }
+ }
+ assert.equal(f(Infinity).svg,initial.svg);
+});

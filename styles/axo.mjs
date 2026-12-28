@@ -4,7 +4,7 @@
 import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=4';
 import {northSVG} from './north-export.mjs?v=1';import {projectedNorthAngle} from './solar-orientation.mjs?v=1';
 export {LOOKS,LOOK_NAMES};
-export const VIEWS=[['plan','Colour plan','Planta en color'],['open','Open house, axonometric','Casa abierta en axonometría'],['top','Plan in perspective, from above','Planta en perspectiva desde arriba'],['cam','Camera view','Vista de cámara'],['section','Plan + perspective section','Planta + corte perspectivado'],['perspective-section','Perspective plan + perspective section','Planta en perspectiva + corte perspectivado']];
+export const VIEWS=[['plan','Colour plan','Planta en color'],['open','Open house, axonometric','Casa abierta en axonometría'],['top','Plan in perspective, from above','Planta en perspectiva desde arriba'],['cam','Camera view','Vista de cámara'],['section','Plan + perspective section','Planta + corte perspectivado'],['perspective-section','Perspective plan + perspective section','Planta en perspectiva + corte perspectivado'],['photo','Interior photo · sunlight','Foto de interior · sol']];
 /* El orden de las muestras: primero los de interiores, que son los que más se usan con la casa abierta. */
 export const ORDER=['warmstudy','stone','oak','grain','blueline','pastel','whitecut','sketch','techgrey','bluepeach','oldpaper','kraft','concrete','maquette','amber','terracotta','sage','teal','plum','oldrose','graphite','plugin','cobalt','signal','leaf','ink'].filter(k=>LOOKS[k]);
 for(const k of Object.keys(LOOKS))if(!ORDER.includes(k))ORDER.push(k);
@@ -18,7 +18,7 @@ export function raise(text,es){if(text===src&&ready)return ready;invalidate();sr
  const promise=(async()=>{const id=Math.random().toString(36).slice(2,12),c=await caches.open('blackline-paso');await c.put('/axo/paso/'+id,new Response(text));
   if(request!==epoch){await c.delete('/axo/paso/'+id);throw Error('superseded')}
   const f=document.createElement('iframe');f.title='Axo';f.tabIndex=-1;f.setAttribute('aria-hidden','true');Object.assign(f.style,{position:'fixed',left:'-12000px',top:'0',width:'1400px',height:'1000px',border:'0',pointerEvents:'none'});
-  f.src='/axo/?embed=styles&presentation=3&lang='+(es?'es':'en')+'#plan='+id;frame=f;
+  f.src='/axo/?embed=styles&presentation=4&lang='+(es?'es':'en')+'#plan='+id;frame=f;
   const got=waiter('ready',120000);document.body.append(f);return got})();
  ready=promise;promise.catch(()=>{if(request===epoch&&ready===promise)invalidate()});return promise}
 /** Una vista: {kind:'open'|'top'|'cam', look, az, el, lamps, eye}. Devuelve {url, w, h, flat}. */
