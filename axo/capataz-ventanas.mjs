@@ -24,7 +24,7 @@ export function recoverWindows(model){
  const frames=framesOf({segs,windowIds:ids}),level=old.filter(o=>Math.abs(o.z)<.05);
  const pending=windowIssues(frames,level);
  const keep={extra,n:0,issues:pending,checked:frames.length};
- if(!pending.length||walls.length<3||spec.lock?.some(l=>l==='walls'||l==='openings'))return keep;
+ if(!pending.length||walls.length<3||spec.lock?.some(l=>l==='walls'||l==='openings'||l==='windows'))return keep;
  const add=[],spans=[],resize=new Map();
  for(const f of frames){
   const existing=level.filter(o=>overlaps(f,o,.02));
