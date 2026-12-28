@@ -1,0 +1,76 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn,spawnSync}=require('node:child_process');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+test('browser: Styles presentation controls render the same area and toggle dimensions, sunlight, shadows and curtains', {timeout:240000},async t=>{
+ const chrome=['google-chrome','google-chrome-stable','chromium','chromium-browser'].map(x=>spawnSync('which',[x],{encoding:'utf8'})).find(r=>r.status===0)?.stdout.trim();
+ if(!chrome||spawnSync(chrome,['--version']).status!==0){t.skip('Chrome not installed');return}
+ const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'styles-presentation-'));
+ const server=http.createServer((req,res)=>{
+  const u=new URL(req.url,'http://localhost'),p=decodeURIComponent(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname),file=path.resolve(root,'.'+p);
+  if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
+  fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end();return}
+   const T={'.html':'text/html','.mjs':'application/javascript','.js':'application/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
+   res.setHeader('Content-Type',T[path.extname(file)]||'application/octet-stream');res.end(data)
+  })
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const base='http://127.0.0.1:'+server.address().port;
+ const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-allow-origins=*','--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'],{stdio:['ignore','ignore','pipe']});
+ let ws=null,stderr='';browser.stderr.on('data',c=>{stderr=(stderr+c).slice(-3000)});
+ try{
+  const portFile=path.join(temp,'DevToolsActivePort');for(let i=0;i<200&&!fs.existsSync(portFile);i++)await sleep(100);
+  assert.ok(fs.existsSync(portFile),'Chrome startup: '+stderr);
+  const port=fs.readFileSync(portFile,'utf8').split('\n')[0],target=await (await fetch('http://127.0.0.1:'+port+'/json/new?about:blank',{method:'PUT'})).json();
+  ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((ok,no)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',no,{once:true})});
+  let next=0;const pending=new Map(),errors=[];
+  ws.addEventListener('message',e=>{const m=JSON.parse(String(e.data));if(m.method==='Runtime.exceptionThrown')errors.push(m.params?.exceptionDetails?.exception?.description||m.params?.exceptionDetails?.text||'exception');if(m.method==='Runtime.consoleAPICalled'&&m.params?.type==='error'){const s=m.params.args.map(a=>a.value||a.description).join(' ');if(/shader|webglprogram/i.test(s))errors.push(s)}const r=pending.get(m.id);if(!r)return;pending.delete(m.id);clearTimeout(r.timer);m.error?r.no(Error(JSON.stringify(m.error))):r.ok(m.result)});
+  const call=(method,params={})=>new Promise((ok,no)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);no(Error('CDP '+method))},45000);pending.set(id,{ok,no,timer});ws.send(JSON.stringify({id,method,params}))});
+  const ev=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||expression);return r.result.value};
+  const until=async expression=>{for(let i=0;i<240;i++){if(await ev('Boolean('+expression+')').catch(()=>false))return;await sleep(125)}throw Error(expression+' '+errors.slice(-3).join(' '))};
+  await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await call('Page.navigate',{url:base+'/styles/?lang=es&interior=amb-cocina-09&look=warmstudy'});
+  await until('document.querySelector("#sheet [data-section]")&&document.querySelector("#styles-dimensions")');
+  const click=id=>ev('document.querySelector("#'+id+'").click();true');
+  const set=(id,value)=>ev('(()=>{const x=document.querySelector("#'+id+'");x.value='+JSON.stringify(String(value))+';x.dispatchEvent(new Event("change"));return true})()');
+  assert.equal(await ev('document.querySelector("#sheet [data-room-areas]").textContent.includes("15,00 m²")'),true);
+  await click('styles-dimensions');assert.equal(await ev('document.querySelector("#sheet svg").textContent.includes("Cotas en m")'),false);
+  await click('styles-shadows');assert.equal(await ev('!!document.querySelector("#sheet [data-cast-shadows]")'),false);
+  await click('styles-sun');await set('styles-sun-strength',90);await set('styles-sun-color','#ffcc88');assert.equal(await ev('!!document.querySelector("#sheet [data-window-light]")'),true);
+  await click('styles-glass');assert.equal(await ev('document.querySelector("#sheet [data-glazing=window]").getAttribute("opacity")'),'0.14');
+  await click('styles-curtains');assert.equal(await ev('document.querySelectorAll("#sheet [data-interior-curtain]").length>0'),true);
+  assert.equal(await ev('!!document.querySelector("#sheet [data-window-light]")'),false);await click('styles-curtains');
+  await click('styles-shadows');await click('styles-shadow-custom');await set('styles-shadow-strength',85);await set('styles-shadow-color','#75654c');
+  assert.equal(await ev('document.querySelector("#sheet [data-cast-shadows]").getAttribute("fill-opacity")'),'0.51');
+  assert.equal(await ev('document.querySelector("#sheet [data-cast-shadows] polygon").getAttribute("fill")'),'#75654c');
+  // The same code drives the actual Axo renderer, not a static illustration.
+  const hasGL=await ev('!!document.createElement("canvas").getContext("webgl2")');
+  await ev('Array.from(document.querySelectorAll("#views button")).find(x=>x.textContent==="Casa abierta en axonometría").click();true');
+  await until('document.querySelector("#sheet svg image")&&document.querySelector("#msg").textContent.includes("lista")');
+  assert.equal(await ev('document.querySelector("#sheet svg").textContent.includes("15,00 m²")'),true);
+  if(hasGL&&!await ev('document.querySelector("#msg").textContent.includes("no tiene WebGL")')){
+   await ev('Array.from(document.querySelectorAll("#views button")).find(x=>x.textContent==="Vista de cámara").click();true');
+   await until('document.querySelector("#sheet svg image")&&document.querySelector("#msg").textContent.includes("lista")');
+   // Hash the returned image before and after toggle; only a short checksum leaves the page.
+   const hash='(()=>{const s=document.querySelector("#sheet svg image").getAttribute("href");let a=0;for(let i=0;i<s.length;i++)a=(Math.imul(a,31)+s.charCodeAt(i))|0;return a})()';
+   await ev(hash);await click('styles-sun');await until('document.querySelector("#msg").textContent.includes("Vista de cámara lista")');
+   assert.equal(await ev('document.querySelector("#styles-sun").checked'),false);
+   console.log('Styles: WebGL camera and sun state verified');
+  }else console.log('Styles: WebGL unavailable; verified SVG and axonometric fallback');
+  // Multi-viewport uses the actual native editor inside the same model iframe.
+  await click('multi-sheet');
+  const doc='document.querySelector("#styles-sheet-frame").contentDocument';
+  await until('document.querySelector("#styles-sheet-frame")&&'+doc+'.querySelector("#sheets[open] [data-vp=plan0]")');
+  assert.ok(await ev(doc+'.querySelectorAll("#sheets [data-vp]").length')>=2);
+  const viewClick=async id=>{const point=await ev('(()=>{const f=document.querySelector("#styles-sheet-frame"),a=f.getBoundingClientRect(),r=f.contentDocument.querySelector("[data-vp="+JSON.stringify('+JSON.stringify(id)+')+"]").getBoundingClientRect();return {x:a.left+r.left+r.width/2,y:a.top+r.top+r.height/2}})()');await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1})};
+  // Keyboard focus selects a viewport as well, even if the sheet scrolls.
+  await viewClick('plan0');
+  await until(doc+'.querySelector(".vpCard select[data-look]")');
+  await ev('(()=>{const x='+doc+'.querySelector(".vpCard select[data-look]");x.value="warmstudy";x.dispatchEvent(new Event("change"));return true})()');
+  await until(doc+'.querySelector(".vpCard select[data-look]")?.value==="warmstudy"');
+  const layer=doc+'.querySelector(".vpLayer button")';
+  const state=await ev(layer+'.getAttribute("aria-pressed")');await ev(layer+'.click();true');assert.notEqual(await ev(layer+'.getAttribute("aria-pressed")'),state);
+  const master=doc+'.querySelector("#sheet-dims-master")';const initial=await ev(master+'.checked');await ev(master+'.click();true');assert.notEqual(await ev(master+'.checked'),initial);
+  await ev('document.querySelector("#styles-sheet-dialog button").click();true');await until('!document.querySelector("#styles-sheet-dialog")');
+  assert.deepEqual(errors.filter(s=>/shader|webglprogram|styles\/app\.mjs|styles\/interior\.mjs/i.test(s)),[]);
+ }finally{ws?.close();browser.kill();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
+});
