@@ -1,0 +1,61 @@
+import {STAIRS,RAILS,cad3dStairLayoutPlan,cad3dStairSpec,cad3dStairRadial,cad3dRadialStairPlan} from './tramos-bim.mjs';
+const en=['Concrete stair','Wood stair','Wide entry stair','L stair','U stair','Imperial stair','Straight with landing','Spiral stair with post','Quarter turn stair','Semicircular stair','Steel open stair','Stair with glass railing','Open wooden stair','Clockwise spiral stair'];
+export const stairsBIM=({P,loft,put,rail})=>Object.fromEntries(STAIRS.map((v,j)=>{
+ const radial=cad3dStairRadial(v);
+ const params=[P('h','Height','Altura',.5,12,.01,'m',v.h),P('d','Width','Ancho',.3,6,.01,'m',v.d),P('n','Steps','Escalones',6,48,1,'',v.stepCount)];
+ if(radial)params.push(P('innerRadius','Inner radius','Radio interior',.06,20,.01,'m',v.innerRadius),P('turnAngle','Turn','Giro',30,720,5,'°',v.turnAngle));
+ else params.push(P('w','Total run','Desarrollo',.5,18,.01,'m',v.w));
+ if(v.stairLayout==='l')params.push(P('firstRun','First flight (0 = auto)','Primer tramo (0 = auto)',0,18,.01,'m',0));
+ if(v.stairLayout==='u')params.push(P('stairGap','Gap','Ojo',0,2,.01,'m',v.stairGap));
+ return [v.id,{en:en[j],es:v.name,g:'stairs',params,c:v.id.includes('wood')?1:4,bim:v,build(k,p,c){
+  const r={...v,...p,stepCount:p.n},st=cad3dStairSpec(r),step={k:'stair'},guard={k:'railing'};
+  const style=r.railStyle==='glass'?'glass':r.railStyle==='cable'?'wires':'bars',height=r.railHeight;
+  if(radial){
+   const a=cad3dRadialStairPlan(r),da=a.sweep/a.n;
+   if(v.stairLayout==='spiral')k.cyl(0,0,0,a.inner,p.h+height,5,step);
+   for(let i=0;i<a.n;i++){
+    const z=(i+1)*a.rise,point=(t,r,h)=>[r*Math.cos(t),r*Math.sin(t),h];
+    const arc=(t,u)=>{const l=[[a.inner,t],[a.outer,t],[a.outer,u],[a.inner,u]];if(da<0)l.reverse();
+     loft(k,[z-Math.min(a.rise,.055),z].map(h=>l.map(([R,b])=>point(b,R,h))),c,step)};
+    const n=Math.ceil(Math.abs(da)/.22);for(let s=0;s<n;s++)arc((i+s/n)*da,(i+(s+1)/n)*da);
+    for(const R of (r.rails==='both'?[a.inner+.035,a.outer-.035]:[a.outer-.035])){
+     const x=point((i+.5)*da,R,z),y=point((i+.5)*da,R,z+height);
+     k.bar(x,y,.024,5,guard);if(i)k.bar(point((i-.5)*da,R,z+height-a.rise),y,.041,c,guard);
+    }
+   }
+   return;
+  }
+  const plan=cad3dStairLayoutPlan(r)||{flights:[{x:0,y:0,z:0,rot:0,w:p.w,n:p.n,h:p.h}],rails:[]};
+  const land=plan.landing;
+  if(v.stairLayout==='l'&&p.firstRun>0&&p.firstRun<p.w-.2){
+   const [first,last]=plan.flights,dx=p.firstRun-first.w,n1=Math.max(2,Math.min(p.n-2,Math.round(p.n*p.firstRun/p.w)));
+   first.w+=dx;first.x+=dx/2;last.x+=dx;last.w-=dx;last.y-=dx/2;land.x+=dx;
+   first.n=n1;last.n=p.n-n1;land.z=first.h=last.z=n1*st.rise;last.h=last.n*st.rise;
+   for(const b of plan.rails){b.a[0]+=dx;b.b[0]+=dx}
+  }
+  if(land)k.box(land.x,land.y,land.z-.16,land.w,land.d,.16,c,step);
+  for(const a of plan.flights)put(k,a.x,a.y,a.z,a.rot,()=>{
+   const dx=a.w/a.n,z=a.h/a.n,from=-a.w/2;
+   for(let i=0;i<a.n;i++){
+    const h=(i+1)*z,u=r.stairBuild==='open'?Math.min(z,.055):r.stairBuild==='waist'?Math.min(h,z+.14):h;
+    k.box(from+dx*(i+.5),0,h-u,dx,p.d,u,c,step);
+   }
+   for(const side of [-1,1]){
+    const y=side*(p.d/2-.045);
+    if(r.stairBuild==='open')k.bar([from,y,0],[-from,y,a.h-.055],.087,5,step);
+    if(r.rails==='both'||r.rails===(side===1?'left':'right'))rail(k,[from,y,z],[-from,y,a.h],height,style,c);
+   }
+  });
+  for(const b of plan.rails)if(Math.hypot(b.a[0]-b.b[0],b.a[1]-b.b[1])>.01)rail(k,[...b.a,land.z],[...b.b,land.z],height,style,c);
+  k.riser=st.rise;
+ }}];
+}));
+const railsEn=['Straight metal railing','Timber handrail','Glass railing','Horizontal cable railing','Vertical picket railing','Sloping stair handrail','Sloping glass railing'];
+export const railsBIM=({P,rail})=>Object.fromEntries(RAILS.map((v,i)=>[v.id,{
+ en:railsEn[i],es:v.name,g:'stairs',draw:'line',c:i===1?1:5,bim:v,
+ params:[P('w','Length','Largo',.2,60,.05,'m',v.w),P('h','Height','Altura',.3,2.5,.05,'m',v.h),
+ P('railRise','Rise','Desnivel',-12,12,.01,'m',v.railRise),P('postSpacing','Post spacing','Separación',.25,3,.05,'m',v.postSpacing),
+ P('d','Handrail','Pasamanos',.025,.15,.005,'m',v.d)],
+ build(k,p,c){const style=({cable:'wires',picket:'bars'})[v.railStyle]||v.railStyle;
+  rail(k,[-p.w/2,0,0],[p.w/2,0,p.railRise],p.h,style,c,p.postSpacing,p.d)}
+}]));

@@ -42,6 +42,21 @@ export function read(p,R){const all=[...R.walls,...R.glass],told={slide:0,fold:0
   const [x,y]=loc(o,s[0],s[1]),[X,Y]=loc(o,s[2],s[3]);
   return Math.max(Math.abs(y),Math.abs(Y))<.2&&Math.abs(x+X)<o.w&&Math.abs(x-X)>.25;
  });if(slide){o.o='door';o.st=/embuti|pocket/i.test(slide[4])?(/vidri|glas/i.test(slide[4])?'pocketGlass':'pocket'):'sliding';o.h=o.h||2.4;delete o.sill;delete o.hinge;delete o.swing}}
+ // Dos hojas que se solapan en guías paralelas junto a una terraza rotulada.
+ // No inferir una salida sólo por el largo, ni modificar el antepecho explícito.
+ for(const o of R.openings){
+  if(o.o!=='window'||o.st||o.sill!==undefined||o.w<1.5)continue;
+  if(!p.labels?.some(t=>{const [a,b]=loc(o,t.x,t.y);return /^(deck|galer[ií]a|balc[oó]n|terraza|terrace|balcony)$/i.test(t.s.trim())&&Math.abs(a)<=o.w/2+.1&&Math.abs(b)<1.8}))continue;
+  const rails=[];
+  for(const s of p.segs){
+   if(!/^(vidrio|glass|glazing)$/i.test(s[4]))continue;
+   const [a,b]=loc(o,s[0],s[1]),[c,d]=loc(o,s[2],s[3]);
+   if(Math.abs(b-d)<.015&&Math.abs(b)<.09&&Math.abs(a-c)>o.w*.35)rails.push([Math.min(a,c),Math.max(a,c),b]);
+  }
+  if(rails.some(([a,b,y])=>Math.abs(a+o.w/2)<.06&&rails.some(([c,d,z])=>Math.abs(d-o.w/2)<.06&&b-c>.025&&b-c<.2&&Math.abs(z-y)>.025&&Math.abs(z-y)<.12))){
+   Object.assign(o,{o:'door',st:'sliding',h:2.25});told.slide++;
+  }
+ }
  R.roofs=eaves(p,R);R.told=told;return R}
 /** Alero dibujado en la planta (línea de proyección): paños que cubren lo que encierra, apoyado también en los muros. */
 export function eaves(p,R){const S=p.segs.filter(s=>ROOF.test(s[4]||'')&&Math.hypot(s[2]-s[0],s[3]-s[1])>.9);if(S.reduce((n,s)=>n+Math.hypot(s[2]-s[0],s[3]-s[1]),0)<10||!R.walls.length)return [];

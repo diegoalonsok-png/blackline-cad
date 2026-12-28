@@ -1,6 +1,7 @@
 /* Blackline Axo · generador de modelos (23 dic 2026). Sin dependencias ni red: un pedido entra como tipo y medidas,
    y sale una lista de piezas en metros (x a la derecha, y hacia el fondo, z hacia arriba). La misma lista se dibuja,
    se mide, se exporta a STL/OBJ y pasa a CAD2D3D BIM. Diseños propios. */
+import {panels,slides,plainStyle} from './carpinteria.mjs';
 import {cleanDesign} from './design.mjs';
 import {addExtra,cleanExtra,normal,PIECES} from './pieces.mjs';
 import {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN,MATS,LAYERS,layerOf,openingLayer} from './colors.mjs';export {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN};import {leaf} from './leaves.mjs';import {drawn} from './kit.mjs';
@@ -185,6 +186,7 @@ export function clean(spec){
 }
 const keys=v=>Array.isArray(v)?[...new Set(v.filter(q=>typeof q==='string').map(q=>q.slice(0,40)))].slice(0,40):[];
 function cleanLayers(s){const o={},own=keys(s?.layers).filter(n=>n.trim()&&!LAYERS.some(l=>l[0]===n)),hide=keys(s?.hide),lock=keys(s?.lock),skin={};for(const [k,m] of Object.entries(s?.skin||{}))if(MATS[m]&&(LAYERS.some(l=>l[0]===k)||own.includes(k)))skin[k]=m;if(own.length)o.layers=own;if(hide.length)o.hide=hide;if(lock.length)o.lock=lock;if(Object.keys(skin).length)o.skin=skin;const n=(v,a,b,d=0)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):d,tri=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v.map(q=>n(q,-1e4,1e4)):null;
+ if(Array.isArray(s?.checks)&&s.checks.length)o.checks=s.checks.slice(0,64).filter(q=>q&&['wall','extra','piece','kind','door'].includes(q.k)&&[q.x,q.y,q.z].every(Number.isFinite)).map(({k,x,y,z})=>({k,x,y,z}));
  const dz=cleanDesign(s?.design);if(dz)o.design=dz;const V=(Array.isArray(s?.views)?s.views:[]).slice(0,24).map(v=>({n:String(v?.n||'').slice(0,40),az:n(v?.az,-1e5,1e5,35),el:n(v?.el,0,90,30),zoom:n(v?.zoom,.3,40,1),pan:[n(v?.pan?.[0],-1e4,1e4),n(v?.pan?.[1],-1e4,1e4)],pivot:tri(v?.pivot),persp:!!v?.persp,eye:v?.eye&&['x','y','z','yaw','pitch'].every(k=>Number.isFinite(v.eye[k]))?{x:v.eye.x,y:v.eye.y,z:v.eye.z,yaw:v.eye.yaw,pitch:v.eye.pitch}:null}));if(V.length)o.views=V;const L=(Array.isArray(s?.levels)?s.levels:[]).slice(0,60).map(v=>({n:String(v?.n||'').slice(0,40),z:n(v?.z,-50,500)}));if(L.length)o.levels=L;return o}
 /** Lo que se ve: sin las capas ocultas y con el material de cada capa. El modelo completo no cambia. */
 export function shown(model){const S=model.spec,h=new Set(S.hide||[]),k=S.skin||{};if(!h.size&&!S.skin)return model;const parts=[];for(let p of model.parts){const l=layerOf(p);if(h.has(l))continue;if(p.t==='wall'&&p.openings.length&&(h.has('openings')||p.openings.some(o=>h.has(openingLayer(o)))))p={...p,openings:p.openings.map(o=>h.has('openings')||h.has(openingLayer(o))?{...o,void:true}:o)};if(k[l]&&!p.m)p={...p,m:k[l]};parts.push(p)}return {...model,parts}}
@@ -200,7 +202,7 @@ export function build(raw){
 /** Los muros con vanos se reparten en cajas; el resto pasa igual. */
 export function solids(parts){
  const out=[];for(const p of parts){if(p.t!=='wall'){out.push(p);continue}
-  const X=p.along==='x',R=(p.rot||0)*Math.PI/180,co=Math.cos(R),si=Math.sin(R);let own=p.own;const box=(u,z,w,h,d,c,k,off=0)=>{const a=X?u:off,b=X?off:u;if(w>1e-3&&h>1e-3)out.push({t:'box',f:p.f,x:p.x+a*co-b*si,y:p.y+a*si+b*co,z:p.z+z,w:X?w:d,d:X?d:w,h,c,rot:p.rot||0,k,g:p.g,own,...(k==='wall'&&p.m?{m:p.m,tint:p.tint}:{}),l:p.l,lay:p.lay})};
+  const X=p.along==='x',R=(p.rot||0)*Math.PI/180,co=Math.cos(R),si=Math.sin(R);let own=p.own;const box=(u,z,w,h,d,c,k,off=0,finish)=>{const a=X?u:off,b=X?off:u;if(w>1e-3&&h>1e-3)out.push({t:'box',f:p.f,x:p.x+a*co-b*si,y:p.y+a*si+b*co,z:p.z+z,w:X?w:d,d:X?d:w,h,c,rot:p.rot||0,k,g:p.g,own,...(finish?{m:finish}:{}),...(k==='wall'&&p.m?{m:p.m,tint:p.tint}:{}),l:p.l,lay:p.lay})};
   // Franja maciza entre dos líneas del plano del muro: arcos y sus enjutas.
   const band=(I,E,d,c,k)=>{const V=(q,v)=>{const a=X?q[0]:v,b=X?v:q[0];return [p.x+a*co-b*si,p.y+a*si+b*co,p.z+q[1]]},polys=[],push=(q,curve)=>polys.push(Object.assign(X?q:q.reverse(),{curve})),h=d/2;for(let i=0;i+1<I.length;i++){const [a,b,e,f]=[I[i],I[i+1],E[i+1],E[i]];push([V(a,-h),V(b,-h),V(e,-h),V(f,-h)]);push([V(f,h),V(e,h),V(b,h),V(a,h)]);push([V(b,-h),V(a,-h),V(a,h),V(b,h)],1);push([V(f,-h),V(e,-h),V(e,h),V(f,h)],2)}const m=I.length-1;push([V(I[0],-h),V(E[0],-h),V(E[0],h),V(I[0],h)]);push([V(E[m],-h),V(I[m],-h),V(I[m],h),V(E[m],h)]);out.push({t:'mesh',f:p.f,c,k,g:p.g,own,polys,...(k==='wall'&&p.m?{m:p.m,tint:p.tint}:{}),l:p.l,lay:p.lay})};
   let u=-p.len/2;for(const o of p.openings){const l=o.at-o.w/2,r=o.at+o.w/2,top=Math.min(p.h,o.sill+o.h);box((u+l)/2,0,l-u,p.h,p.th,p.c,'wall');box(o.at,0,o.w,o.sill,p.th,p.c,'wall');box(o.at,top,o.w,p.h-top,p.th,p.c,'wall');
@@ -233,8 +235,18 @@ export const CAD_COLORS={plugin:['#f4f4f1','#f5b400','#2459d6','#e5442e','#dfe4e
 export function toCAD(model){
  const col=CAD_COLORS[model.spec.ink],records=[],meshes=new Map(),lift=Math.max(0,-model.bounds.min[2]);let id=1;const T=TYPES[model.spec.type],name=T.en;
  const cls={column:'column',beam:'beam',member:'other',footing:'footing',stair:'stair',railing:'railing',window:'window',door:'door',wall:'wall',slab:'slab',roof:'roof',furniture:'furniture'};
+ const stairRecords=new Set();
  const loose=[];for(const p of model.parts){
-  if(p.t==='wall'&&records.length<500){records.push({id:id++,name:'Wall',type:'wall',x:p.x,y:p.y,z:p.z+lift,w:p.len,d:p.th,h:p.h,rot:(p.rot||0)+(p.along==='x'?0:90),layerId:'0',ifcMaterial:MATS[p.m]?.[4]||'plaster',bimLevel:{name:'Level '+p.f,elevation:+(p.z+lift).toFixed(3)},openings:p.openings.map(o=>({id:id++,kind:o.void?'opening':o.door?'door':'window',offset:o.at,w:o.w,h:Math.min(o.h,p.h-o.sill),sill:o.sill,operation:o.door?(/^(sliding|pocket)/.test(o.st)?'sliding':o.st==='folding'?'folding':'hinged'):{sliding:'sliding',casement:'casement',transom:'awning',shutters:'casement'}[o.st]||'fixed',...(o.st==='folding'?{leaves:Math.max(2,Math.min(12,Math.round(o.w/.65/2)*2))}:o.st==='double'||o.door&&o.w>1.35?{leaves:2}:o.st==='sliding'?{leaves:Math.max(2,Math.min(4,Math.round(o.w/1.2)))}:o.st==='casement'||o.st==='shutters'?{leaves:Math.max(1,Math.min(6,Math.ceil(o.w/.85-.05)))}:{}),...(o.hinge?{hinge:o.hinge}:{}),...(o.swing?{swing:o.swing}:{})}))});continue}
+  const src=p.own&&model.spec.extra?.[p.own-1],preset=src&&PIECES[src.o]?.bim;
+  if(preset&&!src.p.firstRun&&!src.rep&&!src.s&&!src.m&&!src.rx&&!src.ry){
+   if(stairRecords.has(p.own))continue;
+   if(records.length<500){
+    const {id:key,...data}=preset,{n,...params}=src.p;
+    records.push({...data,...params,type:n?'stair':'railing',id:id++,styleId:key,...(n?{stepCount:n}:{}),x:src.x,y:src.y,z:src.z+lift,rot:src.r,layerId:'0'});
+    stairRecords.add(p.own);continue;
+   }
+  }
+  if(p.t==='wall'&&records.length<500){records.push({id:id++,name:'Wall',type:'wall',x:p.x,y:p.y,z:p.z+lift,w:p.len,d:p.th,h:p.h,rot:(p.rot||0)+(p.along==='x'?0:90),layerId:'0',ifcMaterial:MATS[p.m]?.[4]||'plaster',bimLevel:{name:'Level '+p.f,elevation:+(p.z+lift).toFixed(3)},openings:p.openings.map(o=>({id:id++,kind:o.void?'opening':o.door?'door':'window',offset:o.at,w:o.w,h:Math.min(o.h,p.h-o.sill),sill:o.sill,operation:o.door?(slides(o)?'sliding':plainStyle(o)==='folding'?'folding':'hinged'):{sliding:'sliding',casement:'casement',transom:'awning',shutters:'casement'}[plainStyle(o)]||'fixed',...(panels(o)?{leaves:panels(o)}:o.st==='folding'?{leaves:Math.max(2,Math.min(12,Math.round(o.w/.65/2)*2))}:o.st==='double'||o.door&&o.w>1.35?{leaves:2}:o.st==='sliding'?{leaves:Math.max(2,Math.min(4,Math.round(o.w/1.2)))}:o.st==='casement'||o.st==='shutters'?{leaves:Math.max(1,Math.min(6,Math.ceil(o.w/.85-.05)))}:{}),...(o.hinge?{hinge:o.hinge}:{}),...(o.swing?{swing:o.swing}:{})}))});continue}
   if(p.t==='box'&&p.k==='slab'&&p.w>2&&p.d>2&&records.length<500){records.push({id:id++,name:'Slab',type:'slab',x:p.x,y:p.y,z:p.z+lift,w:p.w,d:p.d,h:p.h,rot:p.rot||0,layerId:'0',slabKind:'floor',ifcMaterial:MATS[p.m]?.[4]||'concrete',openings:[]});continue}
   loose.push(p)}
  // Cada mueble va por separado, con su nombre: así la planta lo reconoce y se puede mover solo.

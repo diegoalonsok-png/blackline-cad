@@ -120,3 +120,19 @@ header h1,header .brand{white-space:nowrap}
 #orbit svg{display:block;width:70px;height:70px;pointer-events:none}#orbit:hover{border-color:#b0daee}#orbit[data-dragging=true]{cursor:grabbing}#orbit[data-drag-mode=pan] .orbitCore{fill:#64889d}#orbit:focus-visible{outline:2px solid #1f6fd6;outline-offset:2px}
 @media(max-height:680px) and (min-width:901px){.bars #views{grid-template-columns:122px 56px}.bars #orbit{width:56px;height:56px}.bars #orbit svg{width:52px;height:52px}}
 @media(max-width:900px){#views{grid-template-columns:64px minmax(0,1fr) 52px}#views>*{grid-column:2}#views>#cube{grid-column:1}#views>#orbit{grid-column:3;grid-row:1/span 2;width:52px;height:52px}#orbit svg{width:48px;height:48px}}
+/* Paleta de estilos. Su geometría se recuerda sólo en este equipo. */
+.bim-palette{box-sizing:border-box;position:fixed;z-index:9;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;gap:5px;left:116px;top:27vh;width:249px;height:min(46vh,460px);min-width:min(234px,96vw);min-height:min(260px,93dvh);max-width:97vw;max-height:96dvh;padding:6px 7px 8px;resize:both;overflow:hidden;border:1px solid #73787c;border-radius:6px;color:#212528;background:#d8dcde;box-shadow:0 6px 22px #0b142835;font:13px/1.25 system-ui;touch-action:auto;color-scheme:light}
+.bim-palette[hidden],dialog.bim-palette:not([open]),.bim-palette.compact>:not(.bim-head){display:none}
+.bim-palette.compact{display:block;height:auto!important;min-height:0;resize:none;padding-bottom:5px}
+.bim-palette :is(button,select,input){box-sizing:border-box;margin:0;min-height:26px;height:auto;min-width:0;padding:4px 6px;border:1px solid #a5aaad;border-radius:3px;background:#f5f6f6;color:#22282d;font:inherit;white-space:normal}
+.bim-palette :is(input,select){width:100%;background:white}.bim-palette button:hover,.bim-palette button[aria-pressed=true]{background:#e4f1ff;border-color:#2764a5;color:#113e71}
+.bim-palette .bim-head,.bim-pages,.bim-links,.bim-shortcuts{display:flex;align-items:center;gap:4px}
+.bim-links button,.bim-shortcuts button,.bim-pages span{flex:1;text-align:center}
+.bim-palette .bim-head{margin:-6px -7px 0;padding:4px 6px 4px 10px;background:#474e54;color:white;cursor:move;touch-action:none;user-select:none}
+.bim-head strong{flex:1}.bim-head button{background:#596167;color:white;border:0;font-size:16px}.bim-pages button,.bim-head button{min-width:30px}
+.bim-palette .bim-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));grid-auto-rows:max-content;gap:4px;align-content:start;overflow:auto;overscroll-behavior:contain}
+.bim-tiles button{display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.2;font-size:12px;overflow-wrap:anywhere}
+.bim-tiles :is(svg,img){display:block;width:100%;height:54px;object-fit:contain;stroke:#283039;stroke-width:.008px}
+dialog.bim-palette{inset:0;margin:auto;width:min(600px,92vw);height:min(620px,84dvh);grid-template-rows:auto auto auto minmax(0,1fr) auto}
+dialog.bim-palette::backdrop{background:#16202a69}
+@media(max-width:760px){section.bim-palette{left:8px;top:28dvh;height:37dvh;width:238px}}

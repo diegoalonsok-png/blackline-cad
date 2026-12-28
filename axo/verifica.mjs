@@ -1,7 +1,7 @@
 /* Blackline Axo · la planta y su 3D, pieza por pieza (26 dic 2026).
    compare: cada línea de muro tiene que tener su muro; cada arco de puerta, su puerta; cada ventana dibujada, su ventana;
    cada dibujo en una capa de artefactos o de muebles, su pieza, y del tipo que dice su capa.
-   fix: corrige lo que la comparación encuentra y vuelve a comparar, hasta tres pasadas, y se queda con la mejor. */
+   fix: corrige lo que la comparación encuentra y vuelve a comparar, hasta cuatro pasadas, y se queda con la mejor. */
 import {windowIssues} from './ventanas.mjs';
 import {famOf,guessOf,raiseOf,stacked} from './plan.mjs';import {review} from './check.mjs';import {complete} from './muebles.mjs';
 const D=Math.PI/180,WALL=/muro|wall|pared|mamp|tabique/i,DOOR=/puert|door|abert|carpint/i,WIN=/ventan|window|vidri|glaz/i;
@@ -70,10 +70,15 @@ function amend(p,R,L){const W=[...R.walls],O=[...(R.openings||[])],T=[...(R.thin
    // Conservar sólo el soporte de las aberturas documentadas si faltan
    // caras en el resto del tramo. Nunca borrar también las ventanas.
    const supported=(R.frames||[]).filter(f=>Math.abs(Math.sin((f.r-w.r)*D))<.02&&inWall(w,f.x,f.y,.03)&&O.some(o=>o.o==='window'&&Math.hypot(o.x-f.x,o.y-f.y)<.08));
+   for(const q of O)if(q.o==='door'&&q.hinge&&Math.abs(Math.sin((q.r-w.r)*D))<.02&&inWall(w,q.x,q.y,.03)&&!W.some(b=>b!==w&&Math.abs(Math.sin((q.r-b.r)*D))<.02&&inWall(b,q.x,q.y,.03)&&b.w>=q.w+.06))supported.push(q);
    W.splice(i,1,...supported.map(f=>({x:f.x,y:f.y,r:f.r,t:w.t,w:f.w+.08,added:true})));n++}}
  // La puerta del arco: la hoja cerrada va por el muro desde la bisagra. Dos hojas que se tocan son una puerta doble, y la ventana que se pisa con la puerta se achica hasta ella.
  const leaves=[];for(const d of L.filter(d=>d.k==='door')){const arc0=(p.arcs||[]).find(a=>a[0]===d.x&&a[1]===d.y),fits=w=>{const ux=Math.cos(w.r*D),uy=Math.sin(w.r*D),m=arc0?arc0[3]:0,dir=Math.cos(m)*ux+Math.sin(m)*uy>=0?1:-1,[u]=local(w,d.x,d.y);return Math.max(Math.abs(u),Math.abs(u+dir*d.r))<=w.w/2+.05};let w=W.find(w=>inWall(w,d.x,d.y,.12)&&fits(w));if(!w){/* La puerta en el hueco entre dos tramos del mismo muro: el hueco se cierra con un dintel, un tramo del mismo muro, y la puerta va en él. */const arc=(p.arcs||[]).find(a=>a[0]===d.x&&a[1]===d.y);let best=null;for(const a of W){const [u,v]=local(a,d.x,d.y);if(Math.abs(v)>a.t/2+.12||Math.abs(u)<a.w/2-.02||Math.abs(u)>a.w/2+.12)continue;const s0=Math.sign(u),e0=s0*a.w/2;for(const b of W){if(b===a||Math.abs(Math.sin((b.r-a.r)*D))>.02||Math.abs(b.t-a.t)>.06)continue;const [ub,vb]=local(a,b.x,b.y);if(Math.abs(vb)>.05)continue;const g0=ub-s0*b.w/2,gap=(g0-e0)*s0;if(gap<d.r*.8||gap>d.r+.25)continue;if(!best||gap<best.gap)best={a,e0,g0,gap}}}if(!best)continue;const {a:A,e0,g0}=best,m=(e0+g0)/2,ux=Math.cos(A.r*D),uy=Math.sin(A.r*D);w={x:A.x+ux*m,y:A.y+uy*m,w:Math.abs(g0-e0),t:A.t,r:A.r,added:true};W.push(w);n++;void arc}const arc=(p.arcs||[]).find(a=>a[0]===d.x&&a[1]===d.y),m=arc?arc[3]:0,ux=Math.cos(w.r*D),uy=Math.sin(w.r*D),dir=Math.cos(m)*ux+Math.sin(m)*uy>=0?1:-1,[u]=local(w,d.x,d.y),a=Math.min(u,u+dir*d.r),b=Math.max(u,u+dir*d.r);if(Math.max(Math.abs(a),Math.abs(b))>w.w/2+.05)continue;const q=leaves.find(q=>q.w===w&&a<=q.b+.06&&b>=q.a-.06);if(q){q.a=Math.min(q.a,a);q.b=Math.max(q.b,b);q.n++}else leaves.push({w,a,b,dir,n:1})}
- for(const q of leaves){const w=q.w,ux=Math.cos(w.r*D),uy=Math.sin(w.r*D),at=(q.a+q.b)/2;for(let i=O.length-1;i>=0;i--){const o=O[i];if(o.o!=='window'||!inWall(w,o.x,o.y,.12))continue;const [c]=local(w,o.x,o.y),lo=c-o.w/2,hi=c+o.w/2;if(hi<=q.a+.02||lo>=q.b-.02)continue;const L1=q.a-lo,L2=hi-q.b;if(Math.max(L1,L2)<.3){O.splice(i,1);continue}const [x0,x1]=L1>=L2?[lo,q.a]:[q.b,hi],m=(x0+x1)/2;O[i]={...o,w:Math.round((x1-x0)*100)/100,x:w.x+ux*m,y:w.y+uy*m,fixed:true}}
+ for(const q of leaves){const w=q.w,ux=Math.cos(w.r*D),uy=Math.sin(w.r*D),at=(q.a+q.b)/2;for(let i=O.length-1;i>=0;i--){const o=O[i];if(o.o!=='window'||!inWall(w,o.x,o.y,.12))continue;const [c]=local(w,o.x,o.y),lo=c-o.w/2,hi=c+o.w/2;if(hi<=q.a+.02||lo>=q.b-.02)continue;const L1=q.a-lo,L2=hi-q.b;if(Math.max(L1,L2)<.3){O.splice(i,1);continue}const [x0,x1]=L1>=L2?[lo,q.a-.032]:[q.b+.032,hi],m=(x0+x1)/2;O[i]={...o,w:Math.round((x1-x0)*100)/100,x:w.x+ux*m,y:w.y+uy*m,fixed:true}}
+  if(w.added&&w.w<q.b-q.a+.065&&w.w>=q.b-q.a-.02){
+   const i=W.indexOf(w);
+   if(i>=0)W[i]={...w,w:q.b-q.a+.07,x:w.x+ux*at,y:w.y+uy*at};
+  }
   O.push({o:'door',w:Math.round((q.b-q.a)*100)/100,x:w.x+ux*at,y:w.y+uy*at,r:w.r,hinge:q.dir>0?'left':'right',swing:'in',...(q.n>1?{double:true}:{}),added:true});n++}
  // La ventana dibujada: el tramo de muro que ocupan sus líneas.
  for(const d of L.filter(d=>d.k==='window')){const w=W.find(w=>inWall(w,d.x,d.y,.08));if(!w)continue;const S=p.segs.filter(s=>WIN.test(s[4]||'')&&[[s[0],s[1]],[s[2],s[3]]].every(([x,y])=>inWall(w,x,y,.08))),A=S.flatMap(s=>[local(w,s[0],s[1])[0],local(w,s[2],s[3])[0]]),[c]=local(w,d.x,d.y),near=A.filter(v=>Math.abs(v-c)<2.5);if(!near.length)continue;const lo=Math.min(...near),hi=Math.max(...near);if(hi-lo<.3||O.some(o=>o.o==='window'&&Math.hypot(o.x-d.x,o.y-d.y)<(hi-lo)/2))continue;const at=(lo+hi)/2;O.push({o:'window',w:Math.round((hi-lo)*100)/100,x:w.x+Math.cos(w.r*D)*at,y:w.y+Math.sin(w.r*D)*at,r:w.r,added:true});n++}
@@ -87,8 +92,8 @@ function amend(p,R,L){const W=[...R.walls],O=[...(R.openings||[])],T=[...(R.thin
  return n?{...R,walls:W,openings:O,things:T}:null}
 /** Compara, corrige y vuelve a comparar, en bucle hasta que no quede diferencia o ya nada mejore (tope de 8 pasadas).
     Cuando faltan muros, también vuelve a leer la planta de otra manera: con muros más gruesos (hasta 90 cm), con los tramos cortos unidos o con todas las líneas, y sigue con la lectura que deja menos diferencias. */
-export function fix(p,R,rounds=8){if(!R||R.levels)return {R,left:[],passes:0};let L=compare(p,R),passes=0;const tried=new Set();
- for(let i=0;i<rounds&&L.length;i++){let N=null;if(L.some(d=>d.k==='wall'||d.k==='nowalls'))for(const o of [{hi:.9},{coarse:true,hi:.9},{all:true,hi:.9}]){const k=JSON.stringify(o);if(tried.has(k)||o.all&&p.segs.filter(s=>WALL.test(s[4])).length>7)continue;tried.add(k);let B;try{B=complete(p,review(p,raiseOf(p,o)))}catch{continue}if(!B.walls.length)continue;const M=compare(p,B);if(weight(M)<weight(L)){N=B;break}}
-  if(!N)N=amend(p,R,L);if(!N)break;const M=compare(p,N);passes++;if(weight(M)>=weight(L))break;R=N;L=M}
+export function fix(p,R,rounds=4,accept=()=>true){if(!R||R.levels)return {R,left:[],passes:0};let L=compare(p,R),passes=0;const tried=new Set();
+ for(let i=0;i<rounds&&L.length;i++){let N=null;if(L.some(d=>d.k==='wall'||d.k==='nowalls'))for(const o of [{hi:.9},{coarse:true,hi:.9},{all:true,hi:.9}]){const k=JSON.stringify(o);if(tried.has(k)||o.all&&p.segs.filter(s=>WALL.test(s[4])).length>7)continue;tried.add(k);let B;try{B=complete(p,review(p,raiseOf(p,o)))}catch{continue}if(!B.walls.length)continue;const M=compare(p,B);if(weight(M)<weight(L)&&accept(R,B)){N=B;break}}
+  if(!N)N=amend(p,{...R,eaten:new Set(R.eaten||[])},L.map(q=>({...q})));if(!N||!accept(R,N))break;const M=compare(p,N);passes++;if(weight(M)>=weight(L))break;R=N;L=M}
  if(R.review)R.review={...R.review,issues:[...R.review.issues.filter(i=>i.k!=='window'&&i.k!=='windowConflict'),...L.filter(d=>d.k==='frame').map(d=>d.issue)]};
  R.verify={left:L.length,passes,by:L.reduce((m,d)=>(m[d.k]=(m[d.k]||0)+1,m),{})};return {R,left:L,passes}}

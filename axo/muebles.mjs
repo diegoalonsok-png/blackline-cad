@@ -5,7 +5,7 @@ import {fitKitchen} from './cocina.mjs';
 import {bathSills} from './lectura.mjs';import {roomsIn} from './rooms.mjs';import {placeThings,famOf,guessOf,closetLike,closetStrips} from './plan.mjs';
 const D=Math.PI/180;
 const inWall=(W,x,y,m=.03)=>W.some(w=>{const a=w.r*D,dx=x-w.x,dy=y-w.y;return Math.abs(dx*Math.cos(a)+dy*Math.sin(a))<w.w/2+m&&Math.abs(-dx*Math.sin(a)+dy*Math.cos(a))<w.t/2+m});
-const NOT=/marco.*(?:alumin|carp)|alum.*frame|muro|wall|pared|puert|door|ventan|window|glaz|vidri|cota|dim|text|eje|axis|roof|techo|alero|hatch|sombre|north|norte|a-anno|contorno|terreno|lote|deck|piso|floor|veget|tree|arbol/i;
+const NOT=/escaler|stair|pelda[nñ]|huella.?esc|escal[oó]n|marco.*(?:alumin|carp)|alum.*frame|muro|wall|pared|puert|door|ventan|window|glaz|vidri|cota|dim|text|eje|axis|roof|techo|alero|hatch|sombre|north|norte|a-anno|contorno|terreno|lote|deck|piso|floor|veget|tree|arbol/i;
 
 /** ¿Esta línea es la hoja o el arco de una puerta que ya se levantó? */
 const leafOf=(openings,arcs)=>{const doors=openings.filter(o=>o.o==='door');return s=>{for(const [cx,cy,r] of arcs){if(r<.35||r>1.4||!doors.some(o=>Math.hypot(o.x-cx,o.y-cy)<o.w/2+.35))continue;const e=[[s[0],s[1]],[s[2],s[3]]].map(p=>Math.hypot(p[0]-cx,p[1]-cy));if(e.every(v=>Math.abs(v-r)<.05)||Math.min(...e)<.09&&Math.abs(Math.max(...e)-r)<.09||Math.hypot(s[2]-s[0],s[3]-s[1])<.12&&e.some(v=>v<.1))return true}return false}};

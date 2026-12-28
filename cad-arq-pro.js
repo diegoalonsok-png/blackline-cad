@@ -1865,6 +1865,14 @@ function openArchitectureBar(focus=true){
 #cadArqInstructionBar .qb-sep{flex:none}
 #cadArqInstructionBar b{font:600 11px Arial,sans-serif;white-space:nowrap;padding:0 3px}
 #cadArqInstructionBar textarea{flex:1;min-width:0;width:100%;height:30px;min-height:30px;max-height:192px;resize:none;overflow-y:hidden;box-sizing:border-box;background:transparent;border:0;border-radius:15px;padding:6px 8px;color:inherit;font:12px/18px Arial,sans-serif;user-select:text;touch-action:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+/* Al reducir sólo esta barra, dejá la primera fila para escribir.
+   El catálogo de casas y los complementos pueden aparecer al teclear. */
+#cadArqInstructionBar.arq-narrow:not(.arq-min){flex-wrap:wrap;align-items:center;align-content:start;justify-content:center;row-gap:1px;border-radius:18px}
+#cadArqInstructionBar.arq-narrow:not(.arq-min) .qb-sep,#cadArqInstructionBar.arq-small:not(.arq-min) b{display:none}
+#cadArqInstructionBar.arq-narrow:not(.arq-min) b{margin:0 5px 0 0}
+#cadArqInstructionBar.arq-narrow:not(.arq-min) textarea{flex:1 1 0;width:0;min-width:min(140px,75%);padding-inline:6px;touch-action:pan-y}
+#cadArqInstructionBar.arq-narrow:not(.arq-min)::after{content:"";order:1;flex:0 0 100%;height:0}
+#cadArqInstructionBar.arq-narrow:not(.arq-min) button:not(.qb-handle){order:2}
 #cadArqInstructionBar textarea:focus-visible{outline:2px solid #9adff3}
 #cadArqInstructionBar textarea::placeholder{color:#929aa1}
 .bl-light #cadArqInstructionBar{color:#18232b}
@@ -1938,7 +1946,13 @@ function openArchitectureBar(focus=true){
    const target=Math.min(Math.max(outer,620),host.clientWidth-8)+'px';
    for(const [p,v] of [['box-sizing','border-box'],['width',target],['min-width',target],['max-width',target]])if(bar.style.getPropertyValue(p)!==v||bar.style.getPropertyPriority(p)!=='important')bar.style.setProperty(p,v,'important');
   };
-  const resizeText=()=>{if(bar.style.display==='none'||bar.classList.contains('arq-min'))return;syncBarWidth();input.style.height='30px';const floor=arqSize?Math.max(30,Math.min(420,arqSize[1]-12)):30,cap=Math.max(192,floor);input.style.maxHeight=cap+'px';const h=Math.max(floor,Math.min(cap,input.scrollHeight));input.style.height=h+'px';input.style.overflowY=input.scrollHeight>h?'auto':'hidden';bar.classList.toggle('arq-expanded',h>34);if(autoDock)dock();else place(bar.offsetLeft,bar.offsetTop)};
+  const resizeText=()=>{if(bar.style.display==='none'||bar.classList.contains('arq-min'))return;syncBarWidth();
+   const width=bar.offsetWidth;
+   bar.classList.toggle('arq-narrow',width<620);
+   bar.classList.toggle('arq-small',width<335);
+   input.style.height='30px';
+   const chrome=Math.max(12,bar.offsetHeight-input.offsetHeight),room=Math.max(30,host.clientHeight-8-chrome);
+   const floor=arqSize?Math.max(30,Math.min(room,420,arqSize[1]-chrome)):30,cap=Math.min(room,Math.max(192,floor));input.style.maxHeight=cap+'px';const h=Math.max(floor,Math.min(cap,input.scrollHeight));input.style.height=h+'px';input.style.overflowY=input.scrollHeight>h?'auto':'hidden';bar.classList.toggle('arq-expanded',h>34);if(autoDock)dock();else place(bar.offsetLeft,bar.offsetTop)};
   input.addEventListener('input',updateCatalogue);bar.arqResize=updateCatalogue;
   // Show saved plans for complete catalogue requests. Preserve the caret when
   // the user continues typing a design brief, without running a drawing command.
