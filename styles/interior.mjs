@@ -16,6 +16,7 @@ const rect=(x,y,w,h,fill,attr='')=>'<rect x="'+F(x)+'" y="'+F(y)+'" width="'+F(w
 const limits=pts=>[0,1].flatMap(i=>[Math.min(...pts.map(p=>p[i])),Math.max(...pts.map(p=>p[i]))]);
 const corners=([a,b,c,d])=>[[a,c],[b,c],[b,d],[a,d]];
 const wet=/^(basin|shower|tub|bidet|wc|kitchen|island|fridge|laundrySink|washer)$/;
+function roomKind(r,items){if(r.whole)return 'whole';const name=((r.name?.en||'')+' '+(r.name?.es||'')).toLowerCase();if(/dormit|bedroom|habitaci[oó]n|\bbed\b/.test(name))return 'bed';if(/ba[ñn]o|bath|toilette|aseo|\bwc\b/.test(name))return 'bath';if(/kitchen|cocina|laundry|lavadero/.test(name)&&!/living|estar|sala/.test(name))return 'kitchen';if(/living|estar|comedor|dining|sala/.test(name))return 'living';if(/study|estudio|office|oficina/.test(name))return 'study';if(/hall|paso|pasillo|corridor/.test(name))return 'hall';if(/garage|cochera/.test(name))return 'garage';if(/kitchen|cocina|laundry|lavadero/.test(name))return 'kitchen';if(items.some(e=>/^(basin|shower|tub|bidet|wc)$/.test(e.o)))return 'bath';if(items.some(e=>/^(kitchen|island|fridge|laundrySink|washer)$/.test(e.o)))return 'kitchen';if(items.some(e=>e.o==='bed'))return 'bed';return 'dry'}
 export function interiorModel(S){
  const extra=piecesOf(S.raised);
  if(!extra.length)return null;
@@ -24,14 +25,15 @@ export function interiorModel(S){
   return {box:[b.x0,b.x1,b.y0,b.y1],name:r.name,area:r.area};
  });
  const [x,y,X,Y]=S.box;
- rooms.push({box:[x,X,y,Y],name:{en:'Whole drawing',es:'Dibujo completo'}});
+ rooms.push({box:[x,X,y,Y],name:{en:'Whole drawing',es:'Dibujo completo'},whole:true,kind:'whole'});
  for(const r of rooms){
-  const [a,b,c,d]=r.box,items=extra.filter(e=>wet.test(e.o)&&e.x>=a-.03&&e.x<=b+.03&&e.y>=c-.03&&e.y<=d+.03);
-  r.score=items.length;
+  const [a,b,c,d]=r.box,inside=extra.filter(e=>e.x>=a-.03&&e.x<=b+.03&&e.y>=c-.03&&e.y<=d+.03),items=inside.filter(e=>wet.test(e.o));
+  r.kind=roomKind(r,inside);r.score=items.length;
   const score=[0,0,0,0];
-  for(const e of items){
+  const facingItems=r.kind==='bath'||r.kind==='kitchen'||r.whole?items:inside.filter(e=>/^(bed|sofa|desk|armchair)$/.test(e.o));
+  for(const e of facingItems){
    const i=((Math.round((e.r||0)/90)%4)+4)%4;
-   score[i]+=(e.o==='basin'||e.o==='kitchen'?4:1)*(e.p?.w||.55);
+   score[i]+=(/^(basin|kitchen|bed|sofa)$/.test(e.o)?4:1)*(e.p?.w||.55);
   }
   // En cocinas abiertas una barra puede dar a un lado sin muro.
   // Para la primera vista exigir una cara trasera cuando esté dibujada.
@@ -68,7 +70,7 @@ function clip(P,i,b,sign){
  }
  return A;
 }
-export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut=0,height=2.7,look='stone',title,subtitle,studio,shadows=true,roomLights=false,objectLights=false,clearGlass=false,curtains=false,areas=true,dimensions=true,shadowColor=null,shadowStrength=40,sunlight=false,sunStrength=65,sunColor="#fff1ca",sunAltitude=35,enhanced=false,perspectivePlan=false,clouds=false}={}){
+export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut=0,height=2.7,look='stone',title,subtitle,studio,shadows=true,roomLights=false,objectLights=false,clearGlass=false,curtains=false,areas=true,dimensions=true,shadowColor=null,shadowStrength=40,sunlight=false,sunStrength=65,sunColor="#fff1ca",sunAltitude=35,enhanced=false,perspectivePlan=false,clouds=false,wholeLabel}={}){
  const {S,extra,rooms}=data,r=rooms[room]||rooms[data.best],turn=side??r.side;
  const L=(en,sp)=>es?sp:en,st=Object.hasOwn(LOOKS,look)?LOOKS[look]:LOOKS.stone,ink=st.line,dark=st.cut||ink;
  const safeColor=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:f,clamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(+v)?+v:a));
@@ -86,7 +88,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  const proj=([x,y,z])=>{const k=eye/(eye+y-near);return [x0+(w/2+(x-w/2)*k)*scale,bottom-(oh+(z-oh)*k)*scale]};
  const X=x0+w*scale,thin=F((look==='warmstudy'?.15:.16)*U),pale=mix(ink,paper,look==='warmstudy'?.24:.46),wood=look==='stone'?'#c5a37d':st.inks[1];
  const tile=st.tile||(look==='stone'?'#b9c9c4':mix(st.inks[2],paper,.64));
- const zone=extra.some(e=>/^(basin|tub|wc|bidet|shower)$/.test(e.o)&&e.x>=r.box[0]&&e.x<=r.box[1]&&e.y>=r.box[2]&&e.y<=r.box[3])?'bath':'kitchen';
+ const zone=r.kind||roomKind(r,extra.filter(e=>e.x>=r.box[0]&&e.x<=r.box[1]&&e.y>=r.box[2]&&e.y<=r.box[3])),wetRoom=zone==='bath'||zone==='kitchen';
  const floor=st.rooms?.[zone]?.[0]||st.floor?.[0]||st.ground;
  const measuredRooms=S.rooms.filter(q=>q.spans?.length).map(q=>({...q,z:q.z||0,h}));
  const model=build({type:'blank',ground:'none',extra:extra.map(e=>e.o==='wall'?{...e,p:{...e.p,h}}:e)});
@@ -106,10 +108,10 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   return result;
  }
  const cutPen='stroke="'+ink+'" stroke-width="'+F(.17*U)+'"';
- const fmt=v=>v.toFixed(2).replace('.',es?',':'.'),name=r.name?.[es?'es':'en']||L('Interior','Interior');
+ const fmt=v=>v.toFixed(2).replace('.',es?',':'.'),name=(r.whole&&wholeLabel)||r.name?.[es?'es':'en']||L('Interior','Interior');
  const border=Math.min(.15*scale,5*U),xL=x0-border,xR=X+border;
  const grades=new Map(),di='section-detail',grade=(base,N)=>{const key=base+'|'+(Math.abs(N[2])>.8?'top':N[0]>0?'right':'left');if(!grades.has(key)){const id=di+'-g'+grades.size,a=detailTone(base,paper,Math.abs(N[2])>.8?.22:.13),b=detailTone(base,ink,N[0]<0?.19:.11);grades.set(key,{id,svg:'<linearGradient id="'+id+'" x1="0" y1="0" x2="'+(N[0]>0?'0.8':'1')+'" y2="1"><stop stop-color="'+a+'"/><stop offset=".48" stop-color="'+base+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>'})}return 'url(#'+grades.get(key).id+')'};
- const out=['<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" font-family="Arial, sans-serif" fill="'+ink+'" stroke-linejoin="round" data-view="'+(perspectivePlan?'perspective-section':'section')+'"'+(enhanced?' data-enhanced="true"':'')+'>',
+ const out=['<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" font-family="Arial, sans-serif" fill="'+ink+'" stroke-linejoin="round" data-view="'+(perspectivePlan?'perspective-section':'section')+'" data-room-kind="'+zone+'"'+(enhanced?' data-enhanced="true"':'')+'>',
   '<defs><clipPath id="floorCrop">'+rect(xL,y0-border,xR-xL,foot-y0+2*border,paper)+'</clipPath><clipPath id="secCrop">'+rect(x0,top,w*scale,h*scale,paper)+'</clipPath>',
   '<linearGradient id="glass" x2="0.3" y2="1"><stop stop-color="#f9ffff"/><stop offset="1" stop-color="'+st.inks[6]+'"/></linearGradient>',
   '<linearGradient id="shade" x2="0" y2="1"><stop stop-color="'+shadowInk+'" stop-opacity="'+F(str*.425)+'"/><stop offset=".18" stop-opacity="0"/><stop offset=".8" stop-opacity="0"/><stop offset="1" stop-color="'+shadowInk+'" stop-opacity="'+F(str*.3)+'"/></linearGradient>',
@@ -257,18 +259,20 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
    if(rear)back.add(e);
    if(wall&&P.some(q=>Math.abs(q[1]-near)<.1)&&Math.abs(N[0])>.95)edge.add(N[0]>0?0:1);
    const cabinet=['kitchen','basin','wardrobe','dresser','island'].includes(item);
-   let color=wall?(rear?tile:mix(st.paper,ink,N[0]<0?.18:.06)):st.inks[p.c]||st.inks[0];
+   let color=wall?(rear&&wetRoom?tile:mix(st.paper,ink,N[0]<0?.18:.06)):st.inks[p.c]||st.inks[0];
    if(roomLights)color=mix(color,'#fff5df',.13);
    for(const q of lighting){const m=P.reduce((a,v)=>a.map((x,i)=>x+v[i]/P.length),[0,0,0]),d2=m.reduce((t,v,i)=>t+(v-q.local[i])**2,0);if(d2<5)color=mix(color,'#fff0c7',.23/(1+d2))}
    const baseFace=mix(color,ink,Math.max(0,.065-N[2]*.09-N[0]*.065)),faceInk=glass?'url(#glass)':cabinet&&p.c===1&&N[1]<-.9?'url(#timber)':enhanced?grade(baseFace,N):baseFace;
    const projected=P.map(proj);let path=poly(projected,faceInk,curve?'stroke="none"':'');
    if(enhanced&&!wall&&!glass){const kind=detailMaterial(item),k=patternFor(kind);if(k)path+=poly(projected,'url(#'+di+'-'+k+')','data-detail-material="'+kind+'" stroke="none"');if(!curve&&projected.length>2){const e=projected.map((v,i)=>[v,projected[(i+1)%projected.length]]).sort((a,b)=>(a[0][1]+a[1][1])-(b[0][1]+b[1][1]))[0];path+=line(e[0],e[1],'data-detail-edge="true" stroke="'+detailTone(baseFace,paper,.44)+'" stroke-width="'+F(.24*U)+'" stroke-opacity=".7"')}}
-   if(rear){
+   if(rear&&wetRoom){
+    path='<g data-wet-rear-finish="true">'+path;
     const [x0,x1,z0,z1]=limits(P.map(([x,,z])=>[x,z]));
     const tint=look==='warmstudy'?mix(tile,ink,.30):st.tile?mix(tile,paper,.42):mix(tile,ink,.27);
     if(look==='warmstudy'){for(let row=0,z=z0;z<z1;row++,z+=.14){if(row)path+=projLine([x0,depth,z],[x1,depth,z],tint);for(let x=x0+(row%2?.14:.28);x<x1;x+=.28)path+=projLine([x,depth,z],[x,depth,Math.min(z+.14,z1)],tint)}}else{for(let x=Math.ceil(x0/.12)*.12;x<x1;x+=.12)path+=projLine([x,depth,z0],[x,depth,z1],tint);for(let z=Math.ceil(z0/.6)*.6;z<z1;z+=.6)path+=projLine([x0,depth,z],[x1,depth,z],tint)}
-    if(shadows)path+=surface(P,'url(#shade)');
+    path+='</g>';
    }
+   if(rear&&shadows)path+=surface(P,'url(#shade)');
    const group=wall?walls:body;
    group.push({depth,path:glass?(exteriorGlass(p,e)?poly(projected,'url(#windowClouds)','data-window-clouds="true" stroke="none"'):'')+'<g data-glazing="'+(p.k==='window'?'window':'other')+'" opacity="'+(p.k==='window'&&clearGlass?.14:item==='shower'?.26:item==='basin'?1:.76)+'">'+path+'</g>':p.stylesCurtain?'<g data-interior-curtain="true">'+path+'</g>':path});
   });
