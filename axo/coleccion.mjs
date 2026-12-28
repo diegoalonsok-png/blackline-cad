@@ -58,6 +58,21 @@ model('heladeraDoble','kitchen','Heladera de dos puertas','French door refrigera
  for(const i of [-1,1]){b(i*.226,-.32,.615,.444,.08,1.25,G);b(i*.055,-.38,.79,.024,.05,.73,K)}
  b(0,-.38,.52,.72,.04,.025,K);
 });
+model('waterHeater','kitchen','Termotanque','Water heater',(b,d)=>{
+ d(0,0,.06,.24,1.22,W);d(0,0,.015,.22,.05,K);d(0,0,1.28,.22,.04,G);
+ d(0,0,1.32,.07,.12,K);b(0,-.236,.21,.15,.024,.1,K);b(0,-.25,.21,.07,.008,.03,B);
+});
+model('laundrySink','kitchen','Pileta de lavadero','Laundry sink',(b,d)=>{
+ b(0,0,.06,.58,.53,.58,W);b(0,0,.64,.59,.55,.04,G);
+ for(const x of [-1,1]){b(x*.27,0,.68,.06,.55,.21,W);b(0,x*.245,.68,.48,.06,.21,W)}
+ d(0,.24,.89,.018,.21,K);b(0,.16,1.07,.034,.17,.03,K);d(0,0,.68,.04,.008,K);
+});
+model('dresser','bed','Cómoda de seis cajones','Six-drawer chest',b=>{
+ legs(b,1.14,.44,.11);b(0,.02,.11,1.18,.46,.69,W);b(0,0,.8,1.2,.5,.035,O);
+ for(const x of [-.295,.295])for(let i=0;i<3;i++){
+  b(x,-.22,.115+i*.23,.58,.025,.22,O);b(x,-.24,.25+i*.23,.18,.02,.018,K);
+ }
+});
 model('lavadero','kitchen','Mueble de lavadero con pileta','Laundry cabinet with sink',(b,d)=>{
  run(b,.33,0,.8);sink(b,d,.33,0);b(-.4,0,.855,.66,.63,.045,W);b(-.715,0,0,.03,.63,.855,W);
  b(-.39,.02,0,.58,.56,.83,W);b(-.39,-.28,.69,.57,.04,.1,G);

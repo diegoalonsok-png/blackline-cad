@@ -9,5 +9,5 @@ export const LAYERS=[['walls','Walls','Muros'],['openings','All openings','Todas
 const KIND={wall:'walls',window:'openings',door:'openings',slab:'slabs',roof:'roofs',column:'structure',beam:'structure',member:'structure',footing:'structure',stair:'stairs',railing:'stairs',furniture:'furniture',service:'services',solid:'solids',line:'drawing'};
 export const openingLayer=o=>o.door?(slides(o)?'slidingDoors':'doors'):'windows';
 import {collection} from './coleccion.mjs';
-export const itemLayer=o=>o==='lavadero'||o==='washer'?'laundry':collection[o]?.cat==='kitchen'||['kitchen','island','fridge'].includes(o)?'kitchen':collection[o]?.cat==='bath'||['wc','tub','bidet','shower','basin'].includes(o)?'bath':null;
+export const itemLayer=o=>['lavadero','washer','waterHeater','laundrySink'].includes(o)?'laundry':collection[o]?.cat==='kitchen'||['kitchen','island','fridge'].includes(o)?'kitchen':collection[o]?.cat==='bath'||['wc','tub','bidet','shower','basin'].includes(o)?'bath':null;
 export const layerOf=p=>p.l||p.lay||KIND[p.k]||'other';

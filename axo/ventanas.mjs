@@ -135,6 +135,69 @@ export function removeDuplicatePiers(walls,frames){
  });
 }
 
+// Los centros de los arcos marcan las bisagras, no el ancho del hueco.
+// Si ambas hojas se cierran en un mismo punto, medir hasta las jambas.
+// Recuperar también la ventana contigua si se leyó como parte de la puerta.
+export function doubleLeaves(p,R){
+ const arcs=(p.arcs||[]).filter(a=>a[2]>=.45&&a[2]<=1.4&&Number.isFinite(a[3]));
+ if(arcs.length<2)return;
+ const doors=R.openings.filter(o=>o.o==='door'&&!o.st&&o.w>=.88);
+ for(const door of doors){
+  const r=door.r,c=Math.cos(r*D),s=Math.sin(r*D);
+  const xy=u=>({x:door.x+c*u,y:door.y+s*u,r});
+  const hinges=[];
+  for(const [x,y,a,t] of arcs){
+   const [u,v]=local(door,{x,y}),dx=Math.cos(t-r*D),dy=Math.sin(t-r*D);
+   if(Math.abs(v)>.35||Math.abs(u)>door.w/2+.1||Math.abs(Math.abs(dx)-Math.SQRT1_2)>.035)continue;
+   hinges.push({u,v,a,end:u+Math.sign(dx)*a,side:Math.sign(dy),dir:Math.sign(dx)});
+  }
+  const A=hinges.find(a=>a.dir>0),B=hinges.find(a=>a.dir<0);
+  if(hinges.length!==2||!A||!B||A.side!==B.side||Math.abs(A.end-B.end)>.02||Math.abs(A.v-B.v)>.02)continue;
+  const host=R.walls.find(w=>parallel(w,door)&&Math.abs(Math.abs(A.v)-w.t/2)<.035&&
+    [A,B].every(h=>{const [x,y]=local(w,xy(h.u));return Math.abs(y)<.025&&Math.abs(x)<=w.w/2+.01}));
+  if(!host)continue;
+  const jambs=[],ends=[],rails=[],leaves=new Set();
+  for(const [x,y,X,Y,l] of p.segs){
+   const [u,v]=local(door,{x,y}),[U,V]=local(door,{x:X,y:Y});
+   if(Math.abs(u-U)<.012&&/puert|door/i.test(l)){
+    for(const h of [A,B])if(Math.abs(h.u-u)<.02&&Math.abs(Math.abs(v-V)-h.a)<.03&&Math.min(Math.abs(v-h.v),Math.abs(V-h.v))<.02)leaves.add(h);
+   }
+   if(SKIP.test(l)||Math.max(Math.abs(v),Math.abs(V))>host.t/2+.02)continue;
+   if(Math.abs(u-U)<.012&&Math.abs(Math.abs(v-V)-host.t)<.025){
+    if(WIN.test(l))ends.push(u);
+    else if(WALL.test(l))jambs.push(u);
+   }
+   if(WIN.test(l)&&Math.abs(v-V)<.01&&Math.abs(u-U)>.3)rails.push([Math.min(u,U),Math.max(u,U),v]);
+  }
+  if(leaves.size!==2)continue;
+  const margins=[...jambs.map(x=>A.u-x),...jambs.map(x=>x-B.u)].filter(n=>n>=-.002&&n<=.075);
+  if(!margins.length)continue;
+  const gap=Math.max(0,Math.min(...margins)),a=A.u-gap,b=B.u+gap;
+  const next={...door,...xy((a+b)/2),w:b-a,double:true,st:'double',swing:A.side>0?'in':'out'};
+  const changes=[];
+  for(const [lo,hi,v] of rails){
+   if(hi<=a+.015||lo>=b-.015||Math.max(a-lo,hi-b)<.34)continue;
+   if(![lo,hi].every(u=>ends.some(x=>Math.abs(x-u)<.012))||
+    !rails.some(([x,y,V])=>Math.abs(x-lo)<.012&&Math.abs(y-hi)<.012&&Math.abs(V-v)>.025))continue;
+   const frame={...xy((lo+hi)/2),w:hi-lo,t:host.t};
+   if(changes.some(q=>matches(q.frame,frame)))continue;
+   const [l,h]=a-lo>hi-b?[lo,a-.032]:[b+.032,hi];
+   const old=R.openings.find(o=>o.o==='window'&&overlaps(frame,o,-.1));
+   const win={...old,o:'window',...xy((l+h)/2),w:h-l,fixed:true};
+   changes.push({frame,old,win});
+  }
+  // Nunca partir una abertura grande sin respaldo de la carpintería dibujada.
+  if(door.w>next.w+.1&&!changes.length||R.openings.some(o=>o!==door&&!changes.some(q=>q.old===o)&&
+   (overlaps(next,o,-.01)||changes.some(q=>overlaps(q.win,o,-.01)))))continue;
+  R.openings[R.openings.indexOf(door)]=next;
+  for(const {old,win,frame} of changes){
+   if(old)R.openings[R.openings.indexOf(old)]=win;
+   else R.openings.push(win);
+   if(!(R.frames||=[]).some(f=>matches(f,frame)))R.frames.push(frame);
+  }
+ }
+}
+
 // Comprobar vanos reales del modelo, no contar las piezas que se intentó colocar.
 export function placedOpenings(model){
  const out=[];
@@ -150,8 +213,8 @@ export function placedOpenings(model){
 export function windowIssues(frames,openings){
  const issues=[];
  for(const f of frames){
-  if(openings.some(o=>o.o==='window'&&matches(f,o)))continue;
   const conflict=openings.some(o=>o.o!=='window'&&overlaps(f,o,-.02));
+  if(!conflict&&openings.some(o=>o.o==='window'&&matches(f,o)))continue;
   issues.push({k:conflict?'windowConflict':'window',x:f.x,y:f.y,w:f.w,r:f.r});
  }
  return issues;

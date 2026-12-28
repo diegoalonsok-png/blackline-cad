@@ -4,7 +4,7 @@ import {flights,stairOf} from './niveles.mjs';
 const stair=/escaler|stair|pelda[nñ]|escal[oó]n|huella.?esc/i;
 const rad=Math.PI/180;
 export function stairData(d,p){
- const S=[],groups=new Map();
+ const S=[],groups=new Map(),spirals=[];
  for(const e of d.entities){
   const layer=(e.layer||'')+' '+(d.inserts?.[e.src]?.name||'');
   const named=stair.test(layer)&&!/hatch|sombr|rellen|deck|pavim|madera|solado|barand|rail/i.test(layer);
@@ -14,11 +14,21 @@ export function stairData(d,p){
    if(!groups.has(ref))groups.set(ref,[]);
    groups.get(ref).push(e);continue;
   }
+  if(/caracol|spiral/i.test(layer)&&!ref){spirals.push(e);continue}
   if(!['line','polyline'].includes(e.type))continue;
   const {c,k}=p.at,P=(e.pts||[e.a,e.b]).filter(Boolean).map(q=>[(q.x-c[0])*k,(q.y-c[1])*k]);
   for(let i=1;P.length>1&&i<P.length+Number(!!e.closed);i++)S.push([...P[i-1],...P[i%P.length],'stairs']);
  }
- return [...flightsOf(S),...[...groups].flatMap(([b,es])=>blockFlight(b,es,p.at))];
+ const round=[];
+ for(const circle of spirals.filter(e=>e.type==='circle'&&e.r*p.at.k>.58)){
+  const {c,r}=circle,k=p.at.k,dist=q=>Math.hypot(q.x-c.x,q.y-c.y);
+  const spokes=spirals.filter(e=>e.type==='line'&&[e.a,e.b].some(q=>Math.abs(dist(q)-r)*k<.02)&&Math.min(dist(e.a),dist(e.b))<r*.42);
+  if(spokes.length<6)continue;
+  const hub=spirals.find(e=>e.type==='circle'&&e.r<r*.42&&dist(e.c)*k<.02);
+  const innerRadius=hub?hub.r*k:.1;
+  round.push({o:'stair-spiral',x:(c.x-p.at.c[0])*k,y:(c.y-p.at.c[1])*k,r:0,p:{n:spokes.length,d:r*k-innerRadius,innerRadius,h:2.8,turnAngle:360}});
+ }
+ return [...round,...flightsOf(S),...[...groups].flatMap(([b,es])=>blockFlight(b,es,p.at))];
 }
 // Los bloques de la herramienta Escalera se dibujan en su eje local.
 // Separarlos por inserción evita juntar tramos de dos escaleras vecinas.
@@ -33,7 +43,7 @@ function blockFlight(ref,E,{c,k}){
   for(const [x,y] of pts){X.push(x);Y.push(y)}
   for(let i=1;i<pts.length+Number(!!e.closed||e.type==='rect');i++)S.push([...pts[i-1],...pts[i%pts.length],'stairs']);
  }
- const name=ref.name,rows=flights(S),x=Math.min(...X),y=Math.min(...Y),W=Math.max(...X)-x,D=Math.max(...Y)-y;
+ const name=ref.name,rows=flights(S,true),x=Math.min(...X),y=Math.min(...Y),W=Math.max(...X)-x,D=Math.max(...Y)-y;
  if(/caracol|spiral|curva|curved/i.test(name)){
   const arc=E.filter(e=>['arc','circle'].includes(e.type)&&e.r*k>.58).sort((a,b)=>b.r-a.r)[0];
   if(arc&&S.length>=6){
@@ -58,8 +68,10 @@ function blockFlight(ref,E,{c,k}){
  return flightsOf(S).map(q=>({...q,...at(q.x,q.y),r:q.r+r}));
 }
 export function flightsOf(S){
- const rows=flights(S).filter(f=>f.d>=.22&&f.d<=.4&&f.n<=28);
- const stairs=rows.map(f=>({o:'stair',x:f.x,y:f.y,r:f.r,p:{w:f.w,h:f.n*.17,d:f.d,r:.17,rail:'wires'}}));
+ // En capas o bloques inequívocos conservar el paso medido, también para
+ // escalinatas de acceso cortas, anchas o dibujadas a otra orientación.
+ const rows=flights(S,true).filter(f=>f.n<=28&&f.w>=.58&&(f.n>=5||f.w>=.9));
+ const stairs=rows.map(f=>({o:'stair',x:f.x,y:f.y,r:f.r,p:{w:f.w,h:f.n*.17,d:f.d,r:.17,rail:'wires',measured:true}}));
  if(rows.length===2&&Math.abs(rows[0].r-rows[1].r)<2&&Math.abs(rows[0].n-rows[1].n)<3){
   const [a,b]=rows,u=Math.cos(a.r*rad),v=Math.sin(a.r*rad),dx=a.x-b.x,dy=a.y-b.y;
   if(Math.abs(dx*v-dy*u)<.25&&Math.abs(Math.abs(dx*u+dy*v)-(a.w+b.w)/2)<.34){

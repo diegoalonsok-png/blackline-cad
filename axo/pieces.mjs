@@ -115,6 +115,17 @@ const MAX=1200,fin=(v,d,a=-1e4,b=1e4)=>{v=Number(v);return Number.isFinite(v)?Ma
 export function cleanPiece(e,deep=0){
  const T=PIECES[e?.o];if(!T||deep>12)return null;const p={};for(const q of T.params){const v=e.p?.[q.key];if(q.bool)p[q.key]=typeof v==='boolean'?v:q.def;else if(q.opts)p[q.key]=q.opts.some(o=>o[0]===v)?v:q.def;else p[q.key]=['n','nx','ny','nz','seats','cols','rows'].includes(q.key)?Math.round(fin(v,q.def,q.min,q.max)):fin(v,q.def,q.min,q.max)}
  const r={o:e.o,p,x:fin(e.x,0),y:fin(e.y,0),z:fin(e.z,0,-100,1000),r:((fin(e.r,0)%360)+360)%360,c:Number.isInteger(e.c)&&e.c>=0&&e.c<8?e.c:T.c};
+ if(['sofa','armchair','desk','wardrobe','basin'].includes(e.o)&&Number.isFinite(e.p?.d)){
+  p.d=fin(e.p.d,.6,.2,1.6);
+  if(['sofa','armchair'].includes(e.o)&&Number.isFinite(e.p.w))p.w=fin(e.p.w,1,.35,5);
+ }
+ if(e.o==='stair'&&e.p?.measured===true){
+  p.measured=true;p.d=fin(e.p.d,.28,.12,.65);p.w=fin(e.p.w,1.1,.58,6);
+ }
+ if(['bed','wc','bidet'].includes(e.o)&&Number.isFinite(e.p?.d)){
+  if(e.o==='bed'){p.d=fin(e.p.d,2,1.65,2.5);if(e.p.pair===true)p.pair=true}
+  else if(Number.isFinite(e.p.w)){p.d=fin(e.p.d,.65,.35,1.05);p.w=fin(e.p.w,.36,.22,.75)}
+ }
  if(e.o==='kitchen')for(const key of ['sink','hob']){
   const v=e.p?.[key];if(v==='none'||Number.isFinite(v)&&Math.abs(v)<=p.w/2)p[key]=v;
  }
@@ -146,18 +157,28 @@ function reshape(parts,from,s,m){const g=m?-1:1;for(let i=from;i<parts.length;i+
 function dress(parts,n,e,own){for(const p of parts.slice(n)){p.own=own;if(e.l)p.l=e.l;else if(itemLayer(e.o))p.lay=itemLayer(e.o);if(PIECES[e.o].g==='site'&&p.k==='furniture')p.lay='site';if(e.mt&&p.c!==GLASS&&p.c!==BLACK){p.m=e.mt;if(e.tint)p.tint=1}}}
 export function addExtra(k,extra){
  const later=[];extra.forEach((e,i)=>{if(PIECES[e.o].host){later.push([e,i]);return}const n=k.parts.length;k.floor=e.f||0;place(k,e);dress(k.parts,n,e,i+1)});
- corners(k.parts.filter(p=>p.own&&p.t==='wall'));
+ corners(k.parts.filter(p=>p.own&&p.t==='wall'),later);
  for(const [e,i] of later){const n=e.rep?.n||1;for(let j=0;j<n;j++){const q={x:e.x+(e.rep?.x||0)*j,y:e.y+(e.rep?.y||0)*j,z:e.z+(e.rep?.z||0)*j},h=hostOf(k.parts,q.x,q.y,q.z,e.p.w,e.p.h+(e.p.sill||0));if(h){h.wall.openings.push({at:h.at,w:e.p.w,sill:h.up+(e.p.sill||0),h:Math.min(e.p.h,h.wall.h-h.up-(e.p.sill||0)),door:PIECES[e.o].host==='door',void:PIECES[e.o].host==='void'||undefined,c:e.c,own:i+1,...(e.leaves?{leaves:e.leaves}:{}),...(e.p.st?{st:e.p.st}:{}),...turnOf(e,h.wall)});h.wall.openings.sort((a,b)=>a.at-b.at);k.hosted=(k.hosted||0)+1}else{const m=k.parts.length;k.floor=e.f||0;place(k,{...e,...q,rep:null});dress(k.parts,m,e,i+1)}}}
 }
 /* Encuentros de muros, resueltos cada vez que se dibuja: los tramos alineados se tocan, las esquinas cierran hasta la cara exterior y los tabiques llegan a la cara del muro. Lo que la persona dibujó no cambia. */
-function corners(P0){const W=P0.map(p=>{const a=((p.rot||0)+(p.along==='y'?90:0))*Math.PI/180;let u=[Math.cos(a),Math.sin(a)],f=1;if(u[0]<-1e-6||Math.abs(u[0])<=1e-6&&u[1]<0){u=[-u[0],-u[1]];f=-1}const n=[-u[1],u[0]],m=p.x*u[0]+p.y*u[1];return {p,u,n,f,c:p.x*n[0]+p.y*n[1],a:m-p.len/2,b:m+p.len/2,t:p.th,z:p.z}}).sort((p,q)=>q.b-q.a-(p.b-p.a)),par=(p,q)=>Math.abs(p.u[0]*q.u[1]-p.u[1]*q.u[0])<.012,level=(p,q)=>Math.abs(p.z-q.z)<.05;if(W.length>900)return;
+function corners(P0,later){const W=P0.map(p=>{const a=((p.rot||0)+(p.along==='y'?90:0))*Math.PI/180;let u=[Math.cos(a),Math.sin(a)],f=1;if(u[0]<-1e-6||Math.abs(u[0])<=1e-6&&u[1]<0){u=[-u[0],-u[1]];f=-1}const n=[-u[1],u[0]],m=p.x*u[0]+p.y*u[1];return {p,u,n,f,c:p.x*n[0]+p.y*n[1],a:m-p.len/2,b:m+p.len/2,t:p.th,z:p.z}}).sort((p,q)=>q.b-q.a-(p.b-p.a)),par=(p,q)=>Math.abs(p.u[0]*q.u[1]-p.u[1]*q.u[0])<.012,level=(p,q)=>Math.abs(p.z-q.z)<.05;if(W.length>900)return;
  const cross=(p,q)=>{const z=p.u[0]*q.n[0]+p.u[1]*q.n[1];if(Math.abs(z)<.25)return null;const s=(q.c-p.c*(p.n[0]*q.n[0]+p.n[1]*q.n[1]))/z,x=p.u[0]*s+p.n[0]*p.c,y=p.u[1]*s+p.n[1]*p.c;return {s,v:x*q.u[0]+y*q.u[1],k:Math.abs(z)}};
  // Alineados: el más corto toma el eje y el espesor del más largo, para que no quede un escalón.
  for(let i=0;i<W.length;i++)for(let j=0;j<i;j++){const p=W[i],q=W[j];if(!level(p,q)||!par(p,q)||Math.abs(p.c-q.c)>.06||Math.abs(p.t-q.t)>.04)continue;const g=Math.max(p.a,q.a)-Math.min(p.b,q.b);if(g>.45)continue;const lo=Math.min(p.b,q.b),hi=Math.max(p.a,q.a),filled=g<=.08||W.some(w=>{if(w===p||w===q||par(p,w)||!level(p,w))return false;const h=cross(p,w);return h&&h.s>lo-.03&&h.s<hi+.03&&h.v>w.a-p.t/2-.32&&h.v<w.b+p.t/2+.32&&w.t/h.k>g-.12});if(!filled)continue;p.c=q.c;p.t=q.t;if(g>0){if(p.a>q.b)p.a=q.b;else p.b=q.a}}
  const old=W.map(w=>({a:w.a,b:w.b})),next=W.map(w=>({a:w.a,b:w.b}));
  W.forEach((p,i)=>{for(const [e,d] of [['a',-1],['b',1]]){if(W.some((q,j)=>j!==i&&level(p,q)&&par(p,q)&&Math.abs(p.c-q.c)<.03&&q.a<old[i][e]+.02&&q.b>old[i][e]-.02))continue;let best=null;W.forEach((q,j)=>{if(j===i||!level(p,q)||par(p,q))return;const h=cross(p,q);if(!h)return;const half=q.t/2/h.k,out=(h.s-old[i][e])*d,slack=p.t/2+.3;if(out<-half-.12||out>half+.3||h.v<old[j].a-slack||h.v>old[j].b+slack)return;const miss=Math.abs(out-half);if(!best||miss<best.miss)best={q,j,h,half,miss}});if(!best)continue;
    const {j,h,half}=best,o=old[j],corner=h.v-o.a<p.t/2+.06||o.b-h.v<p.t/2+.06;next[i][e]=h.s+(corner?half:-half)*d}});
- W.forEach((w,i)=>{const {a,b}=next[i],p=w.p;if(b-a<.05)return;const m=(a+b)/2,x=w.u[0]*m+w.n[0]*w.c,y=w.u[1]*m+w.n[1]*w.c,shift=((x-p.x)*w.u[0]+(y-p.y)*w.u[1])*w.f;p.x=x;p.y=y;p.len=b-a;p.th=w.t;for(const o of p.openings)o.at-=shift})}
+ W.forEach((w,i)=>{let {a,b}=next[i];const p=w.p;if(b-a<.05)return;
+  // Un encuentro en T no debe acortar el dintel y expulsar su puerta.
+  // Mantener sólo lo necesario del tramo original bajo el muro transversal.
+  if(a>old[i].a||b<old[i].b)for(const [e] of later){
+   if(Math.abs(e.z-w.z)>.05||Math.abs(w.n[0]*e.x+w.n[1]*e.y-w.c)>.04||
+      Math.abs(Math.cos(e.r*Math.PI/180)*w.n[0]+Math.sin(e.r*Math.PI/180)*w.n[1])>.025)continue;
+   const u=w.u[0]*e.x+w.u[1]*e.y,half=e.p.w/2+.015;
+   if(u-half<old[i].a-1e-6||u+half>old[i].b+1e-6)continue;
+   a=Math.min(a,u-half);b=Math.max(b,u+half);
+  }
+  const m=(a+b)/2,x=w.u[0]*m+w.n[0]*w.c,y=w.u[1]*m+w.n[1]*w.c,shift=((x-p.x)*w.u[0]+(y-p.y)*w.u[1])*w.f;p.x=x;p.y=y;p.len=b-a;p.th=w.t;for(const o of p.openings)o.at-=shift})}
 export function hostOf(parts,x,y,z,w,h,reach=.45){let best=null;for(const p of parts){if(p.t!=='wall')continue;const a=((p.rot||0)+(p.along==='y'?90:0))*Math.PI/180,dx=x-p.x,dy=y-p.y,u=dx*Math.cos(a)+dy*Math.sin(a),v=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a)),up=z-p.z;if(v>p.th/2+reach||Math.abs(u)>p.len/2||up<-.25||up+Math.min(h,.3)>p.h)continue;const jamb=Math.min(.03,(p.len-w)/2),at=Math.max(-p.len/2+w/2+jamb,Math.min(p.len/2-w/2-jamb,u));if(jamb<.015-1e-6||p.openings.some(o=>Math.abs(o.at-at)<(o.w+w)/2+.02))continue;if(!best||v<best.v)best={wall:p,at,v,up:Math.max(0,up),x:p.x+Math.cos(a)*at,y:p.y+Math.sin(a)*at,rot:(p.rot||0)+(p.along==='y'?90:0)}}return best}
 /** Polígonos de una pieza en el lugar que ocupa. */
 export function polys(e){const k=new Kit();place(k,e);const out=[];for(const p of solids(k.parts))faces(p,(v,n,c)=>out.push(Object.assign(v.map(q=>q.slice()),{curve:c?1:0})));return out}

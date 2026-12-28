@@ -1804,12 +1804,19 @@ function arqCheckSanitary(plan,library,{preserveFixtures=false}={}){
 }
 
 
+async function stockTypology(id){
+ const u=new URL(id+'.dxf.gz',arqTypologyBase);
+ return (await import('./assets/stock-layers.mjs')).stockText(await fetch(u),u.href);
+}
 async function insertCataloguePlanById(id,isCurrent=()=>true){
  const typology=/^T-[A-Z0-9-]{1,8}-\d{3}[a-z]$/.test(id);
  if(!typology&&!/^plan-\d+$/.test(id))throw Error('Identificador de planta inválido');
  if(S().tool!=='select'||S().stage.length)throw Error('Terminá el comando CAD actual.');
  // Las tipologías se insertan desde su DXF revisado por Capataz: el mismo archivo que se descarga en DXF y DWG, con cada pieza como bloque en su capa.
- if(typology&&window.cadInsertDxfPlan)return window.cadInsertDxfPlan(new URL(id+'.dxf.gz',arqTypologyBase).href,id,{isCurrent,asBlock:false,preservePlanBlocks:true});
+ if(typology&&window.cadInsertDxfPlan){
+  const text=await stockTypology(id);if(!isCurrent())return false;
+  return window.cadInsertDxfPlan(new URL(id+'.dxf.gz',arqTypologyBase).href,id,{text,isCurrent,asBlock:false,preservePlanBlocks:true});
+ }
  const epoch=++arqCommandEpoch;
  const response=await fetch(new URL(id+'.json?v=20261128-kitchen-passage1',typology?arqTypologyBase:arqCatalogueBase));if(!response.ok)throw Error('No se pudo descargar la planta.');
  let plan=await response.json();if(epoch!==arqCommandEpoch||!isCurrent())return false;
@@ -2161,7 +2168,7 @@ if(new URLSearchParams(location.search).has('arqBridge')&&window.parent!==window
   dxf:i=>{if(!kept[i])throw Error('Propuesta inexistente');return bridgeDXF(kept[i])},
   saved:raw=>window.CAD2D_BLOCK_BROWSER?.planItems?.(raw)||Promise.resolve([]),
   async savedDXF(id){if(!/^(?:plan-\d+|T-[A-Z0-9-]{1,8}-\d{3}[a-z])$/.test(id))throw Error('Identificador de planta inválido');
-   if(id.startsWith('T-')){const z=await fetch(new URL(id+'.dxf.gz',arqTypologyBase));if(!z.ok)throw Error('No se pudo descargar la planta.');return await new Response(z.body.pipeThrough(new DecompressionStream('gzip'))).text()}
+   if(id.startsWith('T-'))return stockTypology(id);
    const r=await fetch(new URL(id+'.json?v=20261128-kitchen-passage1',id.startsWith('T-')?arqTypologyBase:arqCatalogueBase));if(!r.ok)throw Error('No se pudo descargar la planta.');
    const checked=arqCheckSanitary(await r.json(),LIB.library);if(checked.issues.length)throw Error('Planta pendiente de revisión sanitaria');return bridgeDXF(checked.plan)}
  });

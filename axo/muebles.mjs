@@ -121,7 +121,7 @@ export const keyOf=KEY;
 export const eatenBy=(R,s)=>!!R.eaten?.has(KEY(s));
 
 /* ---------- Amueblar lo que está vacío ---------- */
-const HOME=/^(sofa|armchair|chair|dining|table|coffee|bed|wardrobe|desk|shelf|tv|kitchen|island|fridge|washer|basin|wc|bidet|tub|shower|car)$/;
+const HOME=/^(waterHeater|laundrySink|dresser|sofa|armchair|chair|dining|table|coffee|bed|wardrobe|desk|shelf|tv|kitchen|island|fridge|washer|basin|wc|bidet|tub|shower|car)$/;
 /** level: {rooms (con spans y at), W muros, ops}. things: [{o,x,y}]. labels: [{x,y,s}] rótulos del plano. Devuelve piezas nuevas {o,x,y,z,r,p}. */
 export function furnish(level,things=[],labels=[]){
  const {W,ops=[],z=0}=level,at=(x,y)=>level.plan?.at?.(x,y)||level.rooms.at?.(x,y)||null,out=[],doors=ops.filter(o=>o.door||o.void),wins=ops.filter(o=>!o.door&&!o.void);

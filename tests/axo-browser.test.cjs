@@ -123,6 +123,11 @@ test('browser: ARQASSIST resize, Blocks, AXO and Foreman', {timeout:240000},asyn
    return await AXO.bring(new File([await d.blob()],'planta.dxf'));
   })()`));
   assert.ok(await evaluate('AXO.spec.extra.some(e=>e.o==="ustair")'));
+  assert.ok(await evaluate(`(async()=>{
+   const before=JSON.stringify(AXO.spec.extra);
+   await AXO.raise();
+   return AXO.spec.planRaised&&before===JSON.stringify(AXO.spec.extra)&&/3D/.test(document.getElementById('say').textContent);
+  })()`));
   await evaluate(`AXO.put({type:'blank',extra:[[0,-3,8,0],[0,3,8,0],[4,0,6,90],[-4,0,6,90]].map(([x,y,w,r])=>({o:'wall',x,y,p:{w,t:.2,h:2.7},r}))});void AXO.tell('Capataz, agregá una ventana de 1,2 x 1,1')`);
   await until('document.querySelector(".fmn[open] .desk-tools")');
   const canApply=await evaluate(`(()=>{
@@ -134,6 +139,32 @@ test('browser: ARQASSIST resize, Blocks, AXO and Foreman', {timeout:240000},asyn
   })()`);
   assert.equal(canApply,true);
   await until('AXO.spec.extra.some(e=>e.o==="window"&&e.p.w===1.2&&e.p.h===1.1)');
+  for(const id of ['amb-bano-09','amb-cocina-09']){
+   await call('Page.navigate',{url:url+'styles/index.html?lang=es&look=teal&interior='+id});
+   await until('document.querySelector("#try")?.value==="'+id+'"&&document.querySelector("#sheet svg[data-view=section] [data-section] polygon")');
+   assert.equal(await evaluate(`(async()=>{
+    const sel=document.querySelectorAll('#axo3 select'),current=STYLES_APP.last;
+    if(sel.length!==4||!current.faces)return 'missing controls or faces';
+    if(!current.svg.includes('Verde petróleo'))return 'wrong initial style';
+    const dims=()=>Array.from(document.querySelectorAll('#sheet text'),e=>e.textContent).filter(t=>/^\\d+,\\d+$/.test(t)).join('|');
+    const cut=sel[2].value,dimensions=dims(),seen=new Set();
+    const n=document.querySelectorAll('#styles button').length;
+    for(let i=0;i<n;i++){
+     const b=document.querySelectorAll('#styles button')[i];b.click();
+     const svg=STYLES_APP.last?.svg;
+     if(!svg?.includes('data-floor')||!svg.includes('data-section')||!svg.includes(b.textContent.trim()))return 'style '+b.textContent;
+     if(document.querySelectorAll('#axo3 select')[2].value!==cut||!dimensions||dims()!==dimensions)return 'geometry changed';
+     seen.add(svg);
+    }
+    if(seen.size!==n||n<25)return 'looks '+seen.size;
+    const input=document.querySelectorAll('#axo3 select')[2],before=STYLES_APP.last.svg;
+    input.value='50';input.dispatchEvent(new Event('change'));
+    const svg=STYLES_APP.last.svg;
+    if(svg===before||!svg.includes('data-floor')||!svg.includes('CORTE PERSPECTIVADO'))return 'unchanged';
+    const img=new Image(),u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+    try{img.src=u;await img.decode();return img.naturalHeight>0}finally{URL.revokeObjectURL(u)}
+   })()`),true,id);
+  }
  }finally{
   ws?.close();browser.kill('SIGKILL');await new Promise(resolve=>server.close(resolve));
   try{fs.rmSync(temp,{recursive:true,force:true,maxRetries:10,retryDelay:100})}catch(error){console.warn('Chrome test cleanup: '+error.message)}

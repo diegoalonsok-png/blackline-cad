@@ -3,9 +3,9 @@
    cada vista ya dibujada con el estilo elegido. Nada sale del navegador. Sin placa gráfica, Axo dibuja en el lienzo 2D. */
 import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=3';
 export {LOOKS,LOOK_NAMES};
-export const VIEWS=[['plan','Colour plan','Planta en color'],['open','Open house, axonometric','Casa abierta en axonometría'],['top','Plan in perspective, from above','Planta en perspectiva desde arriba'],['cam','Camera view','Vista de cámara']];
+export const VIEWS=[['plan','Colour plan','Planta en color'],['open','Open house, axonometric','Casa abierta en axonometría'],['top','Plan in perspective, from above','Planta en perspectiva desde arriba'],['cam','Camera view','Vista de cámara'],['section','Plan + perspective section','Planta + corte perspectivado']];
 /* El orden de las muestras: primero los de interiores, que son los que más se usan con la casa abierta. */
-export const ORDER=['stone','grain','blueline','pastel','whitecut','sketch','techgrey','bluepeach','oldpaper','kraft','concrete','maquette','amber','terracotta','sage','teal','plum','oldrose','graphite','plugin','cobalt','signal','leaf','ink'].filter(k=>LOOKS[k]);
+export const ORDER=['stone','oak','grain','blueline','pastel','whitecut','sketch','techgrey','bluepeach','oldpaper','kraft','concrete','maquette','amber','terracotta','sage','teal','plum','oldrose','graphite','plugin','cobalt','signal','leaf','ink'].filter(k=>LOOKS[k]);
 for(const k of Object.keys(LOOKS))if(!ORDER.includes(k))ORDER.push(k);
 let frame=null,ready=null,src=null,seq=0;const waits=new Map();
 globalThis.addEventListener?.('message',e=>{if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;const q=e.data;if(q?.type==='styles-axo-ready'){waits.get('ready')?.(q);return}if(q?.type!=='styles-axo')return;const w=waits.get(q.id);if(!w)return;waits.delete(q.id);q.error?w.no(Error(q.error)):w.ok(q)});

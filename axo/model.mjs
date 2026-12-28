@@ -36,7 +36,18 @@ export const FURN={
  rug(k,{w=3,d=2,c=B}={}){k.box(0,0,0,w,d,.02,c);k.box(0,0,.02,w-.3,d-.3,.005,WHITE);k.box(0,0,.025,w-.44,d-.44,.005,c)},
  lamp(k,{h=1.7,c=C}={}){k.cyl(0,0,0,.16,.03,BLACK);k.cyl(0,0,.03,.015,h-.3,BLACK);k.cyl(0,0,h-.32,.2,.3,c,{r2:.12})},
  plant(k,{h=1.2}={}){k.cyl(0,0,0,.17,.32,WHITE,{r2:.22});for(let i=0;i<7;i++){const a=i*TAU/7,r=.14+.1*(i%2);k.ball(Math.cos(a)*r,Math.sin(a)*r,.32+h*(.35+.09*(i%4)),.17,GREEN)}},
- bed(k,{w=1.6,c=B}={}){k.box(0,0,.05,w+.1,2.1,.25,WHITE);k.box(0,-.02,.3,w,2,.2,WHITE);k.box(0,-.37,.32,w+.04,1.34,.22,c);k.box(0,1.03,.05,w+.16,.08,.95,c);for(const u of w>1.2?[-1,1]:[0])k.box(u*w/4,.72,.5,w>1.2?w/2-.12:w-.2,.42,.12,WHITE);if(w>1.2)for(const u of [-1,1]){k.box(u*(w/2+.32),.82,0,.42,.4,.45,WHITE);k.cyl(u*(w/2+.32),.82,.45,.09,.24,C,{r2:.06})}},
+ bed(k,{w=1.6,c=B,d,pair}={}){
+  if(d){
+   k.box(0,0,.05,w,d,.25,WHITE);k.box(0,-.02,.3,w-.04,d-.12,.2,WHITE);
+   k.box(0,-d*.16,.32,w-.02,d*.65,.22,c);k.box(0,d/2-.04,.05,w,.08,.95,c);
+   for(const u of w>1.2?[-1,1]:[0])k.box(u*w/4,d/2-.35,.5,w>1.2?w/2-.12:w-.2,.42,.12,WHITE);
+   if(pair)for(const u of [-1,1]){
+    k.box(u*(w/2+.28),d/2-.22,0,.42,.4,.45,WHITE);
+    k.cyl(u*(w/2+.28),d/2-.22,.45,.09,.24,C,{r2:.06});
+   }
+   return;
+  }
+  k.box(0,0,.05,w+.1,2.1,.25,WHITE);k.box(0,-.02,.3,w,2,.2,WHITE);k.box(0,-.37,.32,w+.04,1.34,.22,c);k.box(0,1.03,.05,w+.16,.08,.95,c);for(const u of w>1.2?[-1,1]:[0])k.box(u*w/4,.72,.5,w>1.2?w/2-.12:w-.2,.42,.12,WHITE);if(w>1.2)for(const u of [-1,1]){k.box(u*(w/2+.32),.82,0,.42,.4,.45,WHITE);k.cyl(u*(w/2+.32),.82,.45,.09,.24,C,{r2:.06})}},
  shelf(k,{w=1.8,h=2,d=.34,cols=3,rows=5,c=A,seed=3}={}){const r=rng(seed);k.box(0,d/2-.02,.01,w-.02,.02,h-.05,c);for(let i=0;i<=cols;i++)k.box((i/cols-.5)*(w-.03),0,0,.03,d,h,WHITE);for(let j=0;j<=rows;j++)k.box(0,0,j/rows*(h-.03),w,d,.03,WHITE);
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const cw=w/cols-.06,x0=(i/cols-.5)*w+.045,z=j/rows*(h-.03)+.03,m=h/rows-.07;if(r()<.22)continue;let x=0;const full=cw*(.45+.5*r());while(x<full-.03){const t=.03+r()*.03;k.box(x0+x+t/2,-.03,z,t*.94,d*.6,m*(.62+.33*r()),[A,B,C,WHITE,WHITE][Math.floor(r()*5)]);x+=t}}},
  kitchen(k,{w=3,d=.63,c=A,sink,hob,upper=true}={}){/* La pileta y el anafe van donde están dibujados (sink y hob: distancia al medio, o 'none'); sin dato, en su lugar de siempre. */const n=Math.max(1,Math.round(w/.6)),sx=sink==null?-w*.22:sink,hx=hob==null?w*.24:hob,hasS=sink!=='none',hasH=hob!=='none';k.box(0,.02,0,w,d-.07,.1,BLACK);for(let i=0;i<n;i++)k.box(((i+.5)/n-.5)*w,0,.1,w/n-.015,d-.03,.76,c);k.box(0,0,.86,upper?w+.02:w,d,.04,WHITE);if(hasS){k.box(sx,-.02,.88,Math.min(.7,w-.06),.4,.025,BLACK);k.cyl(sx,.2,.9,.015,.28,BLACK)}if(hasH){k.box(hx,0,.9,Math.min(.58,w-.04),.5,.01,BLACK);for(const [u,v] of [[-1,-1],[1,-1],[-1,1],[1,1]])k.cyl(hx+u*.14,v*.12,.91,.08,.012,WHITE)}if(upper&&(sink==null&&hob==null||w>=1.2))for(let i=0;i<n;i++)if(!hasH||Math.abs(((i+.5)/n-.5)*w-hx)>Math.max(.3,w/n/2))k.box(((i+.5)/n-.5)*w,.13,1.5,w/n-.015,.34,.7,WHITE);if(upper&&hasH){k.box(hx,.1,1.62,.6,.4,.1,C);k.box(hx,.18,1.72,.22,.22,.5,C)}},
@@ -44,8 +55,20 @@ export const FURN={
  washer(k,{c=WHITE}={}){k.box(0,0,.02,.6,.58,.83,c);k.box(0,0,.85,.62,.6,.03,c);k.box(0,-.295,.7,.56,.012,.1,c);k.box(.17,-.305,.73,.12,.01,.04,BLACK);for(let i=0;i<6;i++){const a=i*Math.PI/6;k.box(0,-.3-i*.0006,.39-.2*Math.cos(a)-.02,Math.max(.06,.4*Math.sin(a)+.06),.014,.04,BLACK);k.box(0,-.3-i*.0006,.39+.2*Math.cos(a)-.02,Math.max(.06,.4*Math.sin(a)+.06),.014,.04,BLACK)}k.box(0,-.302,.24,.32,.012,.3,BLACK)},
  fridge(k,{c=WHITE}={}){k.box(0,0,.02,.7,.68,1.85,c);k.box(0,-.345,1.18,.66,.01,.66,c);k.box(-.27,-.37,.9,.02,.03,.24,BLACK);k.box(-.27,-.37,1.22,.02,.03,.24,BLACK)},
  basin(k,{w=.9,c=A}={}){k.box(0,0,.3,w,.46,.5,c);k.box(0,0,.8,w+.04,.5,.05,WHITE);k.cyl(0,-.02,.85,.19,.06,WHITE,{r2:.22});k.cyl(0,.17,.85,.014,.2,BLACK);k.box(0,.22,1.15,w,.03,.85,GLASS)},
- bidet(k){k.box(0,.13,0,.35,.28,.38,WHITE);k.cyl(0,-.07,0,.14,.36,WHITE,{r2:.175});k.cyl(0,-.07,.36,.12,.02,A);k.box(0,.2,.38,.05,.05,.09,A)},
- wc(k){k.box(0,.24,.35,.38,.16,.42,WHITE);k.cyl(0,-.06,0,.13,.36,WHITE,{r2:.2});k.cyl(0,-.06,.36,.21,.05,A)},
+ bidet(k,{w,d}={}){
+  if(w&&d){
+   const r=Math.min(w/2,d*.38);
+   k.box(0,d*.235,0,w,d*.53,.38,WHITE);k.cyl(0,r-d/2,0,r*.8,.36,WHITE,{r2:r});
+   k.cyl(0,r-d/2,.36,r*.7,.02,A);k.box(0,d*.36,.38,.05,.05,.09,A);return;
+  }
+  k.box(0,.13,0,.35,.28,.38,WHITE);k.cyl(0,-.07,0,.14,.36,WHITE,{r2:.175});k.cyl(0,-.07,.36,.12,.02,A);k.box(0,.2,.38,.05,.05,.09,A)},
+ wc(k,{w,d}={}){
+  if(w&&d){
+   const r=Math.min(w/2,d*.34);
+   k.box(0,d*.38,.35,w,d*.24,.42,WHITE);k.box(0,d*.14,.09,w*.7,d*.48,.28,WHITE);
+   k.cyl(0,r-d/2,0,r*.7,.36,WHITE,{r2:r*.96});k.cyl(0,r-d/2,.36,r,.05,A);return;
+  }
+  k.box(0,.24,.35,.38,.16,.42,WHITE);k.cyl(0,-.06,0,.13,.36,WHITE,{r2:.2});k.cyl(0,-.06,.36,.21,.05,A)},
  tub(k,{c=B}={}){k.box(0,0,0,1.7,.78,.1,c);k.box(0,.355,.1,1.7,.07,.46,c);k.box(0,-.355,.1,1.7,.07,.46,c);for(const u of [-1,1])k.box(u*.815,0,.1,.07,.64,.46,c);k.box(0,0,.1,1.56,.64,.3,GLASS)},
  shower(k){k.box(0,0,0,.95,.95,.08,WHITE);k.box(0,-.46,.08,.95,.02,1.9,GLASS,{see:1});k.cyl(.3,.42,.9,.015,1.15,BLACK);k.cyl(.3,.25,2.02,.12,.03,BLACK)},
  desk(k,{w=1.6,c=A}={}){k.box(0,0,.7,w,.75,.04,WHITE);for(const u of [-1,1])for(const v of [-1,1])k.bar([u*(w/2-.12),v*.26,.7],[u*(w/2-.03),v*.34,0],.04,BLACK);k.box(w/2-.28,.04,.12,.4,.55,.56,c);k.box(-.1,.18,.74,.26,.18,.015,BLACK);k.box(-.1,.2,.86,.72,.03,.42,BLACK);k.box(-.1,.182,.89,.67,.006,.36,GLASS)},
@@ -74,10 +97,25 @@ const LOOSE=/^(table|dining|coffee|island|chair|plant|lamp|rug|armchair)$/;
    tienen un respaldo claro (camas, sofás, sillas, inodoros) se mira dónde está lo alto y, si queda adelante, se da vuelta. */
 const quarter=(v,q)=>{let [x,y,z]=v;for(let i=0;i<q;i++)[x,y]=[-y,x];return [x,y,z]},FACE=new Map();
 const backOf=(id,name,P)=>{if(id.startsWith('casa-')||!/^(bed|sofa|armchair|chair|wc|bidet)$/.test(name))return 0;if(FACE.has(id))return FACE.get(id);const s=span(P),h=s.hi[2]-s.lo[2],m=(s.lo[1]+s.hi[1])/2,D=s.hi[1]-s.lo[1]||1;let a=0,n=0;for(const p of P)for(const t of p.polys)for(const v of t)if(v[2]-s.lo[2]>h*.75){a+=v[1];n++}const f=n&&(a/n-m)/D<-.2?2:0;FACE.set(id,f);return f};
-for(const name of Object.keys(FURN)){const plain=FURN[name];FURN[name]=(k,o={})=>{const own=o.kit&&drawn(o.kit)?.length?o.kit:null;if(!own&&name==='kitchen'&&(o.sink!=null||o.hob!=null||o.upper===false))return plain(k,o);const id=!own&&RICH.on&&fitted(name,o);if(!own&&(!id||!drawn('casa-'+id)?.length))return plain(k,o);
+// Ajustar las piezas locales al rectángulo del bloque antes de girarlas.
+function footprint(draw,name){
+ if(!['sofa','armchair','desk','wardrobe','basin'].includes(name))return draw;
+ return (k,o)=>{
+  if(!o.d||!o.w)return draw(k,o);
+  const W={sofa:(o.seats||3)*.7+.4,armchair:.8,desk:o.w,wardrobe:o.w,basin:o.w+.04}[name];
+  const D={sofa:.9,armchair:.8,desk:.75,wardrobe:.6,basin:.5}[name];
+  const u=o.w/W,v=o.d/D,pt=([x,y,z])=>[x*u,y*v,z];
+  draw({
+   box:(x,y,z,w,d,...rest)=>k.box(x*u,y*v,z,w*u,d*v,...rest),
+   bar:(a,b,...rest)=>k.bar(pt(a),pt(b),...rest),
+   cyl:(x,y,z,r,h,c,opt)=>k.cyl(x*u,y*v,z,r*Math.min(u,v),h,c,opt?.r2?{...opt,r2:opt.r2*Math.min(u,v)}:opt)
+  },o);
+ };
+}
+for(const name of Object.keys(FURN)){const plain=footprint(FURN[name],name);FURN[name]=(k,o={})=>{const own=o.kit&&drawn(o.kit)?.length?o.kit:null;if(!own&&name==='kitchen'&&(o.sink!=null||o.hob!=null||o.upper===false))return plain(k,o);const id=!own&&RICH.on&&fitted(name,o);if(!own&&(!id||!drawn('casa-'+id)?.length))return plain(k,o);
   const q=new Kit(),was=RICH.on;RICH.on=false;try{plain(q,o)}finally{RICH.on=was}const lo=[1/0,1/0],hi=[-1/0,-1/0];for(const p of solids(q.parts))faces(p,v=>{for(const w of v)for(let i=0;i<2;i++){if(w[i]<lo[i])lo[i]=w[i];if(w[i]>hi[i])hi[i]=w[i]}});
   if(own){let P=drawn(own);const q=((backOf(own,name,P)+(o.kt|0))%4+4)%4;if(q)P=P.map(p=>({...p,polys:p.polys.map(t=>t.map(v=>quarter(v,q)))}));const s=span(P),W=s.hi[0]-s.lo[0],D=s.hi[1]-s.lo[1],cx=(lo[0]+hi[0])/2,y1=LOOSE.test(name)?(lo[1]+hi[1])/2+D/2:hi[1];for(const p of P)k.add({t:'mesh',polys:p.polys.map(t=>t.map(v=>[cx-W/2+v[0]-s.lo[0],y1-D+v[1]-s.lo[1],v[2]-s.lo[2]])),c:p.c,k:'furniture',rich:1,...(p.cv?{cv:1}:{})});if(name==='bed'&&hi[0]-lo[0]>(o.w||1.6)+.6&&W>1.2)for(const v of [-1,1])lay(k,'mesa-luz',cx+v*(W/2+.27)-.21,cx+v*(W/2+.27)+.21,y1-.46,y1-.04);return}
-  if(name==='bed'){const w=(o.w||1.6)/2+.08;if(hi[0]>w+.3)for(const s of [-1,1])lay(k,'mesa-luz',s*(w+.25)-.21,s*(w+.25)+.21,hi[1]-.46,hi[1]-.04);lo[0]=-w;hi[0]=w}
+  if(name==='bed'&&(!o.d||o.pair)){const w=(o.w||1.6)/2+(o.d?0:.08);if(hi[0]>w+.3)for(const s of [-1,1])lay(k,'mesa-luz',s*(w+.25)-.21,s*(w+.25)+.21,hi[1]-.46,hi[1]-.04);lo[0]=-w;hi[0]=w}
   if(name==='kitchen'&&(o.w||3)>3.6){const n=Math.max(1,Math.round((hi[0]-lo[0]-3)/.6)),u=(hi[0]-lo[0]-3)/n;lay(k,id,lo[0],lo[0]+3,lo[1],hi[1]);for(let i=0;i<n;i++)lay(k,'cocina-modulo',lo[0]+3+i*u,lo[0]+3+(i+1)*u,lo[1],hi[1]);return}
   lay(k,id,lo[0],hi[0],lo[1],hi[1],name==='plant'||name==='lamp'?(o.h||(name==='lamp'?1.7:1.2)):0)}}
 const F=(k,name,x,y,rot=0,o={},z=0)=>{const n=k.parts.length;put(k,x,y,z,rot,()=>FURN[name](k,o));for(const p of k.parts.slice(n)){p.n=name;p.fr=[x,y,rot,0,name,o]}if(/^(tree|person|car)$/.test(name))for(const p of k.parts.slice(n))p.lay='site'};
@@ -186,7 +224,8 @@ export function clean(spec){
 }
 const keys=v=>Array.isArray(v)?[...new Set(v.filter(q=>typeof q==='string').map(q=>q.slice(0,40)))].slice(0,40):[];
 function cleanLayers(s){const o={},own=keys(s?.layers).filter(n=>n.trim()&&!LAYERS.some(l=>l[0]===n)),hide=keys(s?.hide),lock=keys(s?.lock),skin={};for(const [k,m] of Object.entries(s?.skin||{}))if(MATS[m]&&(LAYERS.some(l=>l[0]===k)||own.includes(k)))skin[k]=m;if(own.length)o.layers=own;if(hide.length)o.hide=hide;if(lock.length)o.lock=lock;if(Object.keys(skin).length)o.skin=skin;const n=(v,a,b,d=0)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):d,tri=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v.map(q=>n(q,-1e4,1e4)):null;
- if(Array.isArray(s?.checks)&&s.checks.length)o.checks=s.checks.slice(0,64).filter(q=>q&&['wall','extra','piece','kind','door'].includes(q.k)&&[q.x,q.y,q.z].every(Number.isFinite)).map(({k,x,y,z})=>({k,x,y,z}));
+ if(s?.planRaised===true)o.planRaised=true;
+ if(Array.isArray(s?.checks)&&s.checks.length)o.checks=s.checks.slice(0,64).filter(q=>q&&['wall','extra','piece','kind','door','loose','windowConflict','window'].includes(q.k)&&[q.x,q.y,q.z].every(Number.isFinite)).map(({k,x,y,z,w,r})=>({k,x,y,z,...(k.startsWith('window')&&Number.isFinite(w)&&w>0&&w<=30&&Number.isFinite(r)?{w,r}:{})}));
  const dz=cleanDesign(s?.design);if(dz)o.design=dz;const V=(Array.isArray(s?.views)?s.views:[]).slice(0,24).map(v=>({n:String(v?.n||'').slice(0,40),az:n(v?.az,-1e5,1e5,35),el:n(v?.el,0,90,30),zoom:n(v?.zoom,.3,40,1),pan:[n(v?.pan?.[0],-1e4,1e4),n(v?.pan?.[1],-1e4,1e4)],pivot:tri(v?.pivot),persp:!!v?.persp,eye:v?.eye&&['x','y','z','yaw','pitch'].every(k=>Number.isFinite(v.eye[k]))?{x:v.eye.x,y:v.eye.y,z:v.eye.z,yaw:v.eye.yaw,pitch:v.eye.pitch}:null}));if(V.length)o.views=V;const L=(Array.isArray(s?.levels)?s.levels:[]).slice(0,60).map(v=>({n:String(v?.n||'').slice(0,40),z:n(v?.z,-50,500)}));if(L.length)o.levels=L;return o}
 /** Lo que se ve: sin las capas ocultas y con el material de cada capa. El modelo completo no cambia. */
 export function shown(model){const S=model.spec,h=new Set(S.hide||[]),k=S.skin||{};if(!h.size&&!S.skin)return model;const parts=[];for(let p of model.parts){const l=layerOf(p);if(h.has(l))continue;if(p.t==='wall'&&p.openings.length&&(h.has('openings')||p.openings.some(o=>h.has(openingLayer(o)))))p={...p,openings:p.openings.map(o=>h.has('openings')||h.has(openingLayer(o))?{...o,void:true}:o)};if(k[l]&&!p.m)p={...p,m:k[l]};parts.push(p)}return {...model,parts}}
