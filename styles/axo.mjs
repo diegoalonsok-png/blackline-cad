@@ -2,7 +2,7 @@
    desde arriba y cámara. Axo trabaja escondido en un marco de la misma página: levanta la planta que se subió a Styles y devuelve
    cada vista ya dibujada con el estilo elegido. Nada sale del navegador. Sin placa gráfica, Axo dibuja en el lienzo 2D. */
 import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=4';
-import {northSVG} from '../axo/norte.mjs?v=2';import {projectedNorthAngle} from './solar-orientation.mjs?v=1';
+import {northSVG} from './north-export.mjs?v=1';import {projectedNorthAngle} from './solar-orientation.mjs?v=1';
 export {LOOKS,LOOK_NAMES};
 export const VIEWS=[['plan','Colour plan','Planta en color'],['open','Open house, axonometric','Casa abierta en axonometría'],['top','Plan in perspective, from above','Planta en perspectiva desde arriba'],['cam','Camera view','Vista de cámara'],['section','Plan + perspective section','Planta + corte perspectivado'],['perspective-section','Perspective plan + perspective section','Planta en perspectiva + corte perspectivado']];
 /* El orden de las muestras: primero los de interiores, que son los que más se usan con la casa abierta. */

@@ -2,7 +2,7 @@
 import {scopeScene,levelName,sourceRoomsAtLevel} from './level-view.mjs';
 import {interiorModel,interiorSheet} from './interior.mjs?v=15';
 import {stockText} from '../assets/stock-layers.mjs';
-import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from './engine.mjs?v=14';import {turnOf,setTurn} from '../axo/norte.mjs?v=2';import {detectNorth,degrees,northVector} from './solar-orientation.mjs?v=1';import * as AX from './axo.mjs?v=13';import {palette as furniturePalette} from './paleta.mjs?v=3';
+import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from './engine.mjs?v=14';import {turnOf,setTurn} from '../axo/norte.mjs';import {detectNorth,degrees,northVector} from './solar-orientation.mjs?v=1';import * as AX from './axo.mjs?v=13';import {palette as furniturePalette} from './paleta.mjs?v=3';
 import {objectPresentation,objectsPanel,TYPES_FOR_PALETTE} from './objects.mjs?v=3';
 import {withStylesHouseData} from './house-data.mjs?v=2';
 const $=id=>document.getElementById(id),store={get(k){try{return localStorage.getItem('blackline-styles-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('blackline-styles-'+k,v)}catch{}}};
