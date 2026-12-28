@@ -52,6 +52,12 @@ export function interiorModel(S){
  const best=rooms.length===1?0:rooms.slice(0,-1).reduce((k,r,i)=>r.score>rooms[k].score?i:k,0);
  return {S,extra,rooms,best};
 }
+function hull(P){
+ const D=[...new Map(P.map(p=>[p.map(F).join(','),p])).values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ if(D.length<3)return D;
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),chain=L=>{const out=[];for(const p of L){while(out.length>1&&cross(out.at(-2),out.at(-1),p)<=0)out.pop();out.push(p)}return out.slice(0,-1)};
+ return chain(D).concat(chain(D.slice().reverse()));
+}
 function clip(P,i,b,sign){
  const A=[];
  for(let j=0;j<P.length;j++){
@@ -75,7 +81,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  const local=([x,y,z])=>{const [u,v]=rot(x,y);return [u-a,v-m,z]};
  const plan=(x,y)=>{const [u,v]=local([x,y]);return [x0+u*scale,foot-v*scale]};
  const proj=([x,y,z])=>{const k=eye/(eye+y-near);return [x0+(w/2+(x-w/2)*k)*scale,bottom-(oh+(z-oh)*k)*scale]};
- const X=x0+w*scale,thin=F((look==='warmstudy'?.10:.16)*U),pale=mix(ink,paper,.46),wood=look==='stone'?'#c5a37d':st.inks[1];
+ const X=x0+w*scale,thin=F((look==='warmstudy'?.15:.16)*U),pale=mix(ink,paper,look==='warmstudy'?.24:.46),wood=look==='stone'?'#c5a37d':st.inks[1];
  const tile=st.tile||(look==='stone'?'#b9c9c4':mix(st.inks[2],paper,.64));
  const zone=extra.some(e=>/^(basin|tub|wc|bidet|shower)$/.test(e.o)&&e.x>=r.box[0]&&e.x<=r.box[1]&&e.y>=r.box[2]&&e.y<=r.box[3])?'bath':'kitchen';
  const floor=st.rooms?.[zone]?.[0]||st.floor?.[0]||st.ground;
@@ -135,7 +141,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  };
  lines(S.lines.map(q=>q.s),pale,.16);
  for(const i of S.items)lines(i.lines,ink,.2);
- if(areas){out.push('<g data-room-areas="true">');for(const q of measuredRooms){const b=q.spans.reduce((a,v)=>v.wx*v.wy>a.wx*a.wy?v:a),p=plan((b.x0+b.x1)/2,(b.y0+b.y1)/2);if(p[0]<x0||p[0]>X||p[1]<y0||p[1]>foot||!(q.area>0))continue;const size=Math.min(3.5*U,Math.max(1.6*U,Math.min(b.x1-b.x0,b.y1-b.y0)*scale*.1)),style='text-anchor="middle" stroke="'+paper+'" stroke-width="'+F(.7*U)+'" paint-order="stroke"';out.push(txt(p[0],p[1],(q.name?.[es?'es':'en']||L('Room','Ambiente')).slice(0,26),size,style),txt(p[0],p[1]+size*1.2,fmt(q.area)+' m²',size*.9,style))}out.push('</g>');}
+ if(areas){out.push('<g data-room-areas="true">');for(const q of measuredRooms){const b=q.spans.reduce((a,v)=>v.wx*v.wy>a.wx*a.wy?v:a),p=plan((b.x0+b.x1)/2,(b.y0+b.y1)/2);if(p[0]<x0||p[0]>X||p[1]<y0||p[1]>foot||!(q.area>0))continue;const size=Math.min(4*U,Math.max(2.5*U,Math.min(b.x1-b.x0,b.y1-b.y0)*scale*.1)),style='text-anchor="middle" stroke="'+paper+'" stroke-width="'+F(.7*U)+'" paint-order="stroke"';out.push(txt(p[0],p[1],(q.name?.[es?'es':'en']||L('Room','Ambiente')).slice(0,26),size,style),txt(p[0],p[1]+size*1.2,fmt(q.area)+' m²',size*.9,style))}out.push('</g>');}
  out.push('</g>');
  const cutY=foot-near*scale;
  out.push(line([xL-3*U,cutY],[xR+3*U,cutY],'stroke="'+ink+'" stroke-dasharray="5 1 1 1" stroke-width="'+thin+'"'));
@@ -153,7 +159,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  // Directional presentation shadows from real furniture footprints; clip to the room floor.
  // They are illustrative and do not claim a physical lighting calculation.
  if(shadows){for(const p of parts){const e=extra[p.own-1];if(!e||p.k==='wall'||p.k==='window'||p.k==='door'||p.k==='slab'||!p.own||!within(e.x,e.y))continue;const P=silhouettes.get(p.own)||[];faces(p,V=>{for(const v of V){const [x,y,z]=local(v);if(z>=0&&z<=h)P.push([x+Math.min(z,1.8)*.32,y-Math.min(z,1.8)*.48,0])}});if(P.length)silhouettes.set(p.own,P)}
- out.push('<g data-cast-shadows="true" fill-opacity=".19" stroke="none">');for(const P of silhouettes.values()){const [a,b,c,d]=limits(P),Q=[[a,c,0],[b,c,0],[b,d,0],[a,d,0]];let C=Q;for(const [i,v,sign] of [[0,0,1],[0,w,-1],[1,near,1],[1,n-m,-1]]){C=clip(C,i,v,sign);if(C.length<3)break}if(C.length>=3)out.push(surface(C,st.shade||ink))}out.push('</g>');}
+ out.push('<g data-cast-shadows="true" fill-opacity=".24" stroke="none">');for(const P of silhouettes.values()){let C=hull(P);for(const [i,v,sign] of [[0,0,1],[0,w,-1],[1,near,1],[1,n-m,-1]]){C=clip(C,i,v,sign);if(C.length<3)break}if(C.length>=3)out.push(surface(C,st.shade||ink))}out.push('</g>');}
  if(clearGlass&&!curtains){out.push('<g data-window-light="true" fill-opacity=".24" stroke="none">');for(const q of windows){const E=local([q.x,q.y,q.z]),u=rot(...q.u),v=rot(...q.n),a=E[0],b=E[1],z0=E[2];if(z0<0||z0>h)continue;const travel=Math.min(3.8,Math.max(.25,z0)*1.25),length=Math.min(2.4,q.h*1.25),P=[[-1,0],[1,0],[1,1],[-1,1]].map(([s,t])=>[a+u[0]*q.w*s/2+v[0]*(travel+t*length),b+u[1]*q.w*s/2+v[1]*(travel+t*length),0]);let C=P;for(const [i,bound,sign] of [[0,0,1],[0,w,-1],[1,near,1],[1,n-m,-1]]){C=clip(C,i,bound,sign);if(C.length<3)break}if(C.length>=3)out.push(surface(C,'#fff4d4'))}out.push('</g>');}
  for(const p of [...parts,...(curtains?curtainParts(model,measuredRooms):[])]){
   const e=p.stylesCurtain?{o:'curtain',x:p.x,y:p.y}:extra[p.own-1];if(!e)continue;
@@ -189,7 +195,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
    let path=poly(P.map(proj),faceInk,curve?'stroke="none"':'');
    if(rear){
     const [x0,x1,z0,z1]=limits(P.map(([x,,z])=>[x,z]));
-    const tint=st.tile?mix(tile,paper,.42):mix(tile,ink,.27);
+    const tint=look==='warmstudy'?mix(tile,ink,.30):st.tile?mix(tile,paper,.42):mix(tile,ink,.27);
     if(look==='warmstudy'){for(let row=0,z=z0;z<z1;row++,z+=.14){if(row)path+=projLine([x0,depth,z],[x1,depth,z],tint);for(let x=x0+(row%2?.14:.28);x<x1;x+=.28)path+=projLine([x,depth,z],[x,depth,Math.min(z+.14,z1)],tint)}}else{for(let x=Math.ceil(x0/.12)*.12;x<x1;x+=.12)path+=projLine([x,depth,z0],[x,depth,z1],tint);for(let z=Math.ceil(z0/.6)*.6;z<z1;z+=.6)path+=projLine([x0,depth,z],[x1,depth,z],tint)}
     if(shadows)path+=surface(P,'url(#shade)');
    }

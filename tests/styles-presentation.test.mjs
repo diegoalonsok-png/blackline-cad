@@ -51,5 +51,6 @@ test('camera and open-view sheets include only measured room area labels when en
  assert.doesNotMatch(sheetOf(img,opts).svg,/data-room-areas/);
  const cam=areasOf(info,{view:'cam',spot:{r:info.rooms[0],name:'Living comedor'},es:true});
  assert.match(sheetOf(img,{...opts,view:'cam',cam:true,areas:cam}).svg,/Living comedor · 15,00 m²/);
- assert.ok(LOOKS.warmstudy);
+ const src=[{area:15.04,spans:info.rooms[0].spans,name:{es:'Comedor',en:'Dining'}}];
+ const source=areasOf(info,{view:'open',es:true,sourceRooms:src});assert.equal(source[0].area,15.04);assert.equal(source[0].name,'Comedor');assert.equal(source[0].fromPlan,true);assert.equal(source[1].fromPlan,false);assert.ok(LOOKS.warmstudy);
 });

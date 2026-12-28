@@ -41,10 +41,23 @@ export function dimsOf(info,{view,az=0,eye=null,spot=null}={}){const R=Math.PI/1
   out.push({a:[s.x0,ys,z],b:[s.x1,ys,z],v:w},{a:[xs,s.y0,z],b:[xs,s.y1,z],v:d})}
  return out}
 /** Room areas are measurements from the recognized plan, not estimates from the rendered image. */
-export function areasOf(info,{view,spot,es=false}={}){
- if(view==='cam')return spot?.r&&spot.r.area>0?[{name:spot.name,area:spot.r.area}]:[];
+// Match original plan and raised room by geometric overlap. Preserve the plan
+// value (not the slightly shifted 3D inference) when the match is unambiguous.
+export function measuredArea(r,sourceRooms,es=false){
+ if(!r?.spans?.length)return null;
+ const a=r.spans.reduce((n,s)=>n+(s.x1-s.x0)*(s.y1-s.y0),0);
+ const matches=(sourceRooms||[]).filter(s=>s.spans?.length&&s.area>0).map(s=>{
+  const b=s.spans.reduce((n,t)=>n+(t.x1-t.x0)*(t.y1-t.y0),0),over=r.spans.reduce((n,u)=>n+s.spans.reduce((m,v)=>m+Math.max(0,Math.min(u.x1,v.x1)-Math.max(u.x0,v.x0))*Math.max(0,Math.min(u.y1,v.y1)-Math.max(u.y0,v.y0)),0),0),q=over/Math.max(a,b,1e-9);
+  return {s,q}
+ }).sort((a,b)=>b.q-a.q);
+ if(matches[0]?.q>=.7&&(!matches[1]||matches[0].q-matches[1].q>.15))return {area:matches[0].s.area,name:matches[0].s.name?.[es?'es':'en'],fromPlan:true};
+ return {area:r.area,fromPlan:false};
+}
+export function areasOf(info,{view,spot,es=false,sourceRooms=null}={}){
+ const get=(r,name)=>{const m=measuredArea(r,sourceRooms,es);return {name:m?.name||name,area:m?.area??r.area,fromPlan:m?.fromPlan??false}};
+ if(view==='cam')return spot?.r&&spot.r.area>0?[get(spot.r,spot.name)]:[];
  const list=(info?.rooms||[]).filter(r=>Number.isFinite(r.area)&&r.area>0&&r.spans?.length),seen={};
- return list.map(r=>{const s=bigOf(r),names=KIND[r.k]||KIND[''],name=names[es?1:0],i=seen[name]=(seen[name]||0)+1;return {name:name+(i>1?' '+i:''),area:r.area,point:[(s.x0+s.x1)/2,(s.y0+s.y1)/2,(r.z||0)+.04]}});
+ return list.map(r=>{const s=bigOf(r),names=KIND[r.k]||KIND[''],name=names[es?1:0],i=seen[name]=(seen[name]||0)+1;return {...get(r,name+(i>1?' '+i:'')),point:[(s.x0+s.x1)/2,(s.y0+s.y1)/2,(r.z||0)+.04]}});
 }
 /* ---------- Lámina ---------- */
 const F=v=>+v.toFixed(2),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -54,9 +67,9 @@ export function sheetOf(img,{W,H,look,title,subtitle,studio,es,view,cam,dims=nul
  const out=[`<rect width="${F(W)}" height="${F(H)}" fill="${paper}"/>`,`<image x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}" href="${img.url}" preserveAspectRatio="xMidYMid meet"/>`];
  if(dims?.length&&img.pts)out.push(dimSVG(dims,img.pts,{x,y,w,h,ink,paper,T,lw,es}));
  if(areas?.length){
-  const format=a=>a.name+' · '+a.area.toFixed(2).replace('.',es?',':'.')+' m²';
+  const format=a=>a.name+' · '+a.area.toFixed(2).replace('.',es?',':'.')+' m²'+(a.fromPlan?'':(es?' (3D)':' (3D)'));
   if(cam)out.push('<g data-room-areas="">'+tx(W-M,H-T(23),format(areas[0]),T(3.6),{a:'end',b:600})+'</g>');
-  else{const labels=[],used=[];for(const a of areas){const p=a.pt;if(!p||p.some(v=>!Number.isFinite(v)||v<.04||v>.96))continue;const u=x+p[0]*w,v=y+p[1]*h;if(used.some(q=>Math.hypot(q[0]-u,q[1]-v)<T(16)))continue;used.push([u,v]);labels.push(`<text x="${F(u)}" y="${F(v)}" text-anchor="middle" font-size="${F(T(3))}" fill="${ink}" stroke="${paper}" stroke-width="${F(T(.85))}" paint-order="stroke" stroke-linejoin="round">${esc(format(a))}</text>`)}out.push('<g data-room-areas="">'+labels.join('')+'</g>')}
+  else{const labels=[],used=[];for(const a of areas){const p=a.pt;if(!p||p.some(v=>!Number.isFinite(v)||v<.04||v>.96))continue;const u=x+p[0]*w,v=y+p[1]*h;if(used.some(q=>Math.hypot(q[0]-u,q[1]-v)<T(16)))continue;used.push([u,v]);labels.push(`<text x="${F(u)}" y="${F(v)}" text-anchor="middle" font-size="${F(T(3.6))}" fill="${ink}" stroke="${paper}" stroke-width="${F(T(.85))}" paint-order="stroke" stroke-linejoin="round">${esc(format(a))}</text>`)}out.push('<g data-room-areas="">'+labels.join('')+'</g>')}
  }
  /* El mueble elegido en la paleta: un aro sobre la vista, sólo en pantalla. */if(mark&&mark.every(v=>v>-.1&&v<1.1)){const c=[x+mark[0]*w,y+mark[1]*h],R=T(7);out.push(`<g data-mark="" fill="none"><circle cx="${F(c[0])}" cy="${F(c[1])}" r="${F(R)}" stroke="${paper}" stroke-width="${lw(2.2)}"/><circle cx="${F(c[0])}" cy="${F(c[1])}" r="${F(R)}" stroke="#e8590c" stroke-width="${lw(1)}" stroke-dasharray="${F(T(2.2))} ${F(T(1.2))}"/></g>`)}
  if(cam)out.push(`<rect x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}" fill="none" stroke="${ink}" stroke-width="${lw(.35)}"/>`);
