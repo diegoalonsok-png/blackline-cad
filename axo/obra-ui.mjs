@@ -1,6 +1,6 @@
 /* Blackline · la mesa del capataz (25 dic 2026). La misma ventana en ArqAssist, en el CAD 2D y 3D, en Axo, en Styles y en Mind:
    la planta a la izquierda, lo que encontró a la derecha. Cada corrección se ve en el momento y nada cambia en el plano hasta que la persona lo aplica. */
-import {look,correct,apply,copy,swing,doorsIn,changes,weight,level2D,missing,tidy} from './obra.mjs?v=4';
+import {look,correct,apply,copy,swing,doorsIn,changes,weight,level2D,missing,tidy} from './obra.mjs?v=5';
 const R=Math.PI/180,n=v=>(+v).toFixed(3);
 /** El símbolo del capataz: un casco de obra. Trazo de 24 × 24. */
 export const HAT='M2.500 18.500h19M4.500 18.500v-2.700a7.500 7.500 0 0 1 15 0v2.700M10 12V6.200c0-.7.500-1.200 1.200-1.200h1.600c.7 0 1.200.500 1.200 1.200V12';
@@ -63,5 +63,5 @@ export function open({levels,es,windows=0,layers=0,dims=0,loose=0,where='',order
  // La red del capataz mira aparte y sólo sugiere.
  import('./eye.mjs').then(async E=>{for(const q of S)q.hints=(await E.hints(q.L,look(q.L))).filter(e=>e.moves&&!e.moves.some(m=>q.L.items.find(i=>i.id===m.id)?.locked));if(d.isConnected&&S.some(q=>q.hints.length))show()}).catch(e=>console.warn('FOREMAN NET',e))})}
 /** Una planta en DXF, de punta a punta: la lee, abre la mesa y devuelve {dxf,result,failed,layers} o null. dims: la superficie sabe poner cotas. */
-export async function onDXF(text,{es,dims=false,where}={}){const X=await import('./obra-dxf.mjs?v=1'),read=q=>level2D(globalThis.CAD2DDxfParser.parse(q,{explodeInserts:true,tagBlocks:true})),L=read(text);if(!L)throw Error('walls');const V=X.open(text,L.at),r=await open({levels:[{L}],es,layers:tidy(L,V.view).length,dims:dims?missing(L,X.dims(V,L.at)).length:0,where});if(!r)return null;
+export async function onDXF(text,{es,dims=false,where}={}){const X=await import('./obra-dxf.mjs?v=2'),read=q=>level2D(globalThis.CAD2DDxfParser.parse(q,{explodeInserts:true,tagBlocks:true})),L=read(text);if(!L)throw Error('walls');const V=X.open(text,L.at),r=await open({levels:[{L}],es,layers:tidy(L,V.view).length,dims:dims?missing(L,X.dims(V,L.at)).length:0,where});if(!r)return null;
  return {...X.edit(text,L,r.levels[0],{layers:r.layers}),result:r}}
