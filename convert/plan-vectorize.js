@@ -1,10 +1,10 @@
 /* One floor-plan page at a time, explicit scale; no remote processing. */
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id),T=globalThis.BlacklinePlanTrace,A=globalThis.BlacklinePlanArchitecture;
+const $=id=>document.getElementById(id),T=globalThis.BlacklinePlanTrace,A=globalThis.BlacklinePlanArchitecture,C=globalThis.BlacklinePlanCalibration;
 let lang=new URLSearchParams(location.search).get('lang')==='es'?'es':'en';
 const L=(a,b)=>lang==='es'?a:b,source=document.createElement('canvas'),preview=$('preview');
-let file=null,pdf=null,pdfPage=1,renderScale=1,method='raster',points=[],marking=false,drawing=null,busy=false;
+let file=null,pdf=null,pdfPage=1,renderScale=1,method='raster',points=[],points2=[],marking=false,markTarget=1,drawing=null,busy=false;
 let statusPair=null,statusError=false;
 function status(es,en,error=false){statusPair=[es,en];statusError=error;$('status').textContent=L(es,en);$('status').classList.toggle('error',error)}
 function translate(){
@@ -12,14 +12,36 @@ function translate(){
  $('language').textContent=L('English','Español');$('back').href='/convert/?lang='+lang;$('mind').href='/mind/?lang='+lang;
  if(statusPair)status(...statusPair,statusError);update();
 }
+function refValue(n){const key=n===1?'':'2';return {kind:$('referenceType'+key).value,points:n===1?points:points2,metres:Number($('metres'+key).value)*($('units'+key).value==='cm'?.01:1)}}
+function calibrationNow(){return C.resolve(refValue(1),$('secondaryEnabled').checked?refValue(2):null,$('confirmEstimated').checked)}
+function referenceHint(n){
+ const key=n===1?'':'2',kind=$('referenceType'+key).value,h=$('referenceHint'+key);
+ h.hidden=C.measured(kind);
+ h.textContent=kind==='door-estimate'?L('Marcá el ancho libre de la puerta, no el arco. 75 cm es un ejemplo editable, no una medida universal: verificá la abertura.','Mark the clear doorway width, not its swing arc. 75 cm is an editable example, not a universal measurement: verify the opening.'):L('Marcá el ancho o largo exacto del inodoro que corresponde al valor ingresado. Consultá la medida del modelo: no hay una medida universal.','Mark the actual width or length of the toilet matching the entered value. Check the specific model dimension: there is no universal size.');
+}
+function updateCalibration(){
+ const c=calibrationNow(),secondary=$('secondaryEnabled').checked,possibleEstimate=c.estimated??(!C.measured($('referenceType').value)&&(!secondary||!C.measured($('referenceType2').value)));
+ $('referenceTwo').hidden=!secondary;$('estimateConfirmation').hidden=!possibleEstimate;
+ $('referenceType').disabled=$('units').disabled=$('secondaryEnabled').disabled=busy;
+ $('referenceType2').disabled=$('units2').disabled=$('metres2').disabled=busy||!secondary;
+ $('mark2').disabled=busy||!file||!secondary;$('confirmEstimated').disabled=busy||!possibleEstimate;
+ referenceHint(1);referenceHint(2);
+ const el=$('calibration'),percent=c.discrepancy===null||c.discrepancy===undefined?'':(c.discrepancy*100).toFixed(1)+'%';
+ el.classList.toggle('error',c.error==='mismatch');el.classList.toggle('estimate-text',!!c.estimated&&c.error!=='mismatch');
+ if(c.error==='mismatch')el.textContent=L('Las referencias discrepan '+percent+' (máximo 5%). Revisá las cotas, los extremos o desactivá la comparación. No se deformará el plano.','References differ by '+percent+' (maximum 5%). Check dimensions and endpoints or turn off the cross-check. The plan will not be distorted.');
+ else if(c.error==='primary')el.textContent=points.length===1?L('Marcá el segundo punto de la referencia 1.','Mark the second point of reference 1.'):L('Se requiere una referencia métrica válida.','A valid metric reference is required.');
+ else if(c.error==='secondary')el.textContent=L('Completá los dos puntos y distancia de la referencia 2, o desactivala.','Complete the two endpoints and distance of reference 2, or turn it off.');
+ else if(c.error==='confirm')el.textContent=L('Escala estimada: '+c.k.toPrecision(5)+' m/px. Confirmá la estimación para continuar.','Estimated scale: '+c.k.toPrecision(5)+' m/px. Confirm the estimate to continue.');
+ else if(c.ok){const q=c.reference==='secondary'?2:1;el.textContent=L((c.estimated?'Escala ESTIMADA: ':'Escala por referencia confirmada: ')+c.k.toPrecision(5)+' m/px · referencia '+q+(percent?' · diferencia '+percent:'')+'. Verificá el dibujo antes de construir.',(c.estimated?'ESTIMATED scale: ':'Confirmed-reference scale: ')+c.k.toPrecision(5)+' m/px · reference '+q+(percent?' · difference '+percent:'')+'. Verify before construction.')}
+ return c;
+}
 function update(){
- const m=Number($('metres').value),ok=points.length===2&&Math.hypot(points[0][0]-points[1][0],points[0][1]-points[1][1])>=2&&m>0&&m<=100000&&Number.isFinite(m);
- $('mark').disabled=busy||!file;$('review').disabled=busy||!file||!ok;$('dxf').disabled=$('dwg').disabled=busy||!drawing;
+ const cal=updateCalibration(),ok=cal.ok;
+ $('mark').disabled=busy||!file;$('review').disabled=busy||!file||!ok;$('dxf').disabled=$('dwg').disabled=$('calibration-report').disabled=busy||!drawing||!ok;
  $('file').disabled=$('page').disabled=$('mode').disabled=$('metres').disabled=$('threshold').disabled=$('invert').disabled=$('minArea').disabled=$('imageMethod').disabled=$('normalizeLight').disabled=$('exportBlocks').disabled=$('recognizeDoors').disabled=busy;
  $('architectSettings').hidden=$('imageMethod').value!=='architectural';$('layerLegend').hidden=!drawing?.layers;$('audit').hidden=!drawing?.audit;if(drawing?.audit){const a=drawing.audit,t=a.thickness?a.thickness.map(v=>(v*100).toFixed(1)).join('–')+' cm':'–';$('audit').textContent=L('Capataz · espesores de franjas: '+t+'; '+a.contacts+' encuentros de rectángulos; '+a.unsupportedPixels+' píxeles de muro sin soporte. '+a.outlineBands+' franjas delineadas ('+a.outlinedArea.toFixed(2)+' m² de interior reconstruido). Puertas candidatas: '+a.doorCandidates+'. Sin certificación semántica.','Foreman · strip thickness: '+t+'; '+a.contacts+' rectangle contacts; '+a.unsupportedPixels+' unsupported wall pixels. '+a.outlineBands+' outlined bands ('+a.outlinedArea.toFixed(2)+' m² reconstructed interior). Door candidates: '+a.doorCandidates+'. No semantic certification.')}
  $('rasterSettings').hidden=!!pdf&&method==='vector'&&$('mode').value==='auto';
- $('calibration').textContent=ok?L('Escala: ','Scale: ')+(T.scale(points[0],points[1],m)).toPrecision(5)+' m/px':points.length===1?L('Marcá el segundo punto.','Mark the second point.'):L('Se requiere una referencia métrica.','A metric reference is required.');
- $('instructions').textContent=file?(marking?L('Marcá dos extremos de una distancia conocida.','Mark the two ends of a known distance.'):L('Comprobá que la referencia coincide con la cota.','Check that the reference matches the dimension.')):L('Cargá una planta para empezar.','Load a floor plan to begin.');
+ $('instructions').textContent=file?(marking?L('Marcá dos extremos de la referencia '+markTarget+'.','Mark both ends of reference '+markTarget+'.'):L('Comprobá que la referencia coincide con la cota.','Check that the reference matches the dimension.')):L('Cargá una planta para empezar.','Load a floor plan to begin.');
 }
 function invalidate(){drawing=null;draw();update()}
 function draw(){
@@ -37,11 +59,17 @@ function draw(){
   for(const d of drawing.doors||[]){const dx=d.closed[0]-d.center[0],dy=d.closed[1]-d.center[1],ox=d.open[0]-d.center[0],oy=d.open[1]-d.center[1];
    g.beginPath();g.moveTo(...d.center);g.lineTo(...d.open);g.moveTo(...d.closed);g.arc(...d.center,d.radius,Math.atan2(dy,dx),Math.atan2(oy,ox),dx*oy-dy*ox<0);g.stroke()}
  }
- g.lineWidth=ui*2;g.fillStyle=g.strokeStyle='#fa5b2d';
- for(const p of points){g.beginPath();g.arc(p[0],p[1],ui*5,0,Math.PI*2);g.fill()}
- if(points.length===2){g.beginPath();g.moveTo(...points[0]);g.lineTo(...points[1]);g.stroke()}
+ g.lineWidth=ui*2;
+ for(const [ps,color] of [[points,'#fa5b2d'],...($('secondaryEnabled').checked?[[points2,'#377dab']]:[])]){
+  g.fillStyle=g.strokeStyle=color;for(const p of ps){g.beginPath();g.arc(p[0],p[1],ui*5,0,Math.PI*2);g.fill()}
+  if(ps.length===2){g.beginPath();g.moveTo(...ps[0]);g.lineTo(...ps[1]);g.stroke()}
+ }
 }
-function resetCalibration(){points=[];drawing=null;marking=true;$('metres').value='';}
+function resetCalibration(){
+ points=[];points2=[];drawing=null;marking=true;markTarget=1;
+ for(const key of ['','2']){$('metres'+key).value='';$('referenceType'+key).value='dimension';$('units'+key).value='m'}
+ $('secondaryEnabled').checked=$('confirmEstimated').checked=false;
+}
 function sized(w,h,up=1){if(!(w>0&&h>0))throw Error('size');const k=Math.min(up,3000/Math.max(w,h),Math.sqrt(9000000/(w*h)));source.width=Math.max(2,Math.floor(w*k));source.height=Math.max(2,Math.floor(h*k));return k}
 async function loadPage(){
  if(!pdf)return;
@@ -87,15 +115,24 @@ function report(e){console.warn('Plan vectorizer:',e);status(...(e?.user||errors
 $('file').onchange=()=>load($('file').files[0]);
 $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag')};$('drop').ondragleave=()=>$('drop').classList.remove('drag');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');if(e.dataTransfer.files.length!==1){status('Elegí una planta por vez.','Choose one floor plan at a time.',true);return}load(e.dataTransfer.files[0])};
 $('page').onchange=async()=>{if(busy||!pdf)return;busy=true;update();try{await loadPage();draw()}catch(e){resetCalibration();preview.width=preview.height=1;file=null;report(e)}finally{busy=false;update()}};
-$('mark').onclick=()=>{points=[];marking=true;invalidate();preview.scrollIntoView({block:'nearest',behavior:'smooth'})};preview.onclick=e=>{if(busy||!file||!marking)return;const r=preview.getBoundingClientRect();points.push([(e.clientX-r.left)*preview.width/r.width,(e.clientY-r.top)*preview.height/r.height]);if(points.length>=2)marking=false;invalidate()};
-for(const id of ['metres','threshold','minArea','invert','mode','imageMethod','normalizeLight','exportBlocks','recognizeDoors'])$(id).oninput=invalidate;
+function calibrationChanged(){$('confirmEstimated').checked=false;invalidate()}
+function beginMark(n){if(n===1)points=[];else points2=[];markTarget=n;marking=true;calibrationChanged();preview.scrollIntoView({block:'nearest',behavior:'smooth'})}
+$('mark').onclick=()=>beginMark(1);$('mark2').onclick=()=>beginMark(2);
+preview.onclick=e=>{if(busy||!file||!marking)return;const r=preview.getBoundingClientRect(),ps=markTarget===2?points2:points;ps.push([(e.clientX-r.left)*preview.width/r.width,(e.clientY-r.top)*preview.height/r.height]);if(ps.length>=2)marking=false;calibrationChanged()};
+for(const key of ['','2']){
+ $('referenceType'+key).onchange=()=>{const kind=$('referenceType'+key).value;$('units'+key).value='m';$('metres'+key).value=kind==='door-estimate'?'0.75':'';calibrationChanged()};
+ $('metres'+key).oninput=$('units'+key).onchange=calibrationChanged;
+}
+$('secondaryEnabled').onchange=()=>{if(!$('secondaryEnabled').checked){points2=[];$('metres2').value='';$('referenceType2').value='dimension';$('units2').value='m';if(markTarget===2){marking=false;markTarget=1}}calibrationChanged()};
+$('confirmEstimated').oninput=invalidate;
+for(const id of ['threshold','minArea','invert','mode','imageMethod','normalizeLight','exportBlocks','recognizeDoors'])$(id).oninput=invalidate;
 $('imageMethod').onchange=()=>{$('minArea').value=$('imageMethod').value==='architectural'?'4':'1';invalidate()};
 $('showSource').oninput=$('showGeometry').oninput=draw;
 $('language').onclick=()=>{lang=lang==='es'?'en':'es';const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u);translate()};
 $('review').onclick=async()=>{
- if(busy||!file)return;busy=true;drawing=null;update();status('Generando geometría…','Generating geometry…');await new Promise(r=>setTimeout(r,20));
+ const cal=calibrationNow();if(busy||!file||!cal.ok)return;busy=true;drawing=null;update();status('Generando geometría…','Generating geometry…');await new Promise(r=>setTimeout(r,20));
  try{
-  const k=T.scale(points[0],points[1],Number($('metres').value));
+  const k=cal.k;
   if(pdf&&method==='vector'&&$('mode').value==='auto'){
    const text=await BC.pdfToDXF(pdf,pdfPage,k*renderScale*72/25.4,6),model=CAD2DDxfParser.parse(text,{explodeInserts:true}),paths=[];
    for(const e of model.entities){const p=e.type==='line'?[e.a,e.b]:e.type==='polyline'?e.pts:null;if(p?.length>1){const q=p.map(({x,y})=>[x/k,source.height-y/k]);q.closed=e.closed;paths.push(q)}}
@@ -113,13 +150,14 @@ $('review').onclick=async()=>{
    drawing={text:T.dxf(r.paths,k,source.height),paths:r.paths,raster:true};status(r.paths.length+' contornos / '+r.vertices+' vértices · '+r.discarded+' motas omitidas. Revisá el trazado.',r.paths.length+' outlines / '+r.vertices+' vertices · '+r.discarded+' specks omitted. Review trace.');
    }
   }
-  draw();
- }catch(e){report(e);draw()}finally{busy=false;update()}
+  drawing.calibration={...cal,rasterWidth:source.width,rasterHeight:source.height,pdfPage:pdf?pdfPage:null};draw();
+ }catch(e){drawing=null;report(e);draw()}finally{busy=false;update()}
 };
-function download(bytes,ext){const url=URL.createObjectURL(new Blob([bytes],{type:ext==='dxf'?'application/dxf':'application/octet-stream'})),a=document.createElement('a');a.href=url;a.download=file.name.replace(/\.[^.]+$/,'')+(pdf?'-p'+pdfPage:'')+'-calibrated.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
-$('dxf').onclick=()=>{if(drawing&&!busy)download(drawing.text,'dxf')};
+function download(bytes,ext){const url=URL.createObjectURL(new Blob([bytes],{type:ext==='dxf'?'application/dxf':ext==='json'?'application/json':'application/octet-stream'})),a=document.createElement('a');a.href=url;a.download=file.name.replace(/\.[^.]+$/,'')+(pdf?'-p'+pdfPage:'')+(drawing.calibration?.estimated?'-estimated':'-calibrated')+(ext==='json'?'-scale-report':'')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+$('dxf').onclick=()=>{if(drawing&&!busy&&calibrationNow().ok)download(drawing.text,'dxf')};
+$('calibration-report').onclick=()=>{if(drawing&&!busy&&calibrationNow().ok&&drawing.calibration)download(JSON.stringify({...drawing.calibration,unit:'metres',qualification:'Calibration by declared reference; estimated values are not verified dimensions. Uniform scale only.'},null,2),'json')};
 $('dwg').onclick=async()=>{
- if(!drawing||busy)return;busy=true;update();status('Convirtiendo DXF a DWG localmente…','Converting DXF to DWG locally…');
+ if(!drawing||busy||!calibrationNow().ok)return;busy=true;update();status('Convirtiendo DXF a DWG localmente…','Converting DXF to DWG locally…');
  try{
   const bytes=new TextEncoder().encode(drawing.text).buffer;
   const out=await new Promise((resolve,reject)=>{
@@ -127,7 +165,7 @@ $('dwg').onclick=async()=>{
    w.onmessage=e=>{const d=e.data;if(d.error||!(d.output instanceof ArrayBuffer)||!/^AC10\d{2}/.test(new TextDecoder().decode(d.output.slice(0,6))))done(true);else done(false,d.output)};
    w.onerror=()=>done(true);w.postMessage({bytes,direction:'dxf-dwg',allowPartial:false},[bytes]);
   });
-  download(out,'dwg');status('DWG generado; verificá geometría y unidades en CAD.','DWG generated; verify geometry and units in CAD.');
+  download(out,'dwg');status(drawing.calibration?.estimated?'DWG generado con ESCALA ESTIMADA; comprobá medidas antes de usar.':'DWG generado; verificá geometría y unidades en CAD.',drawing.calibration?.estimated?'DWG generated with ESTIMATED SCALE; verify dimensions before use.':'DWG generated; verify geometry and units in CAD.');
  }catch(e){report(e)}finally{busy=false;update()}
 };
 translate();
