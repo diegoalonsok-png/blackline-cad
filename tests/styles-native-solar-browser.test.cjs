@@ -38,7 +38,8 @@ test('browser: Styles native solar shadow map includes complex objects when WebG
   if(!usable){t.skip('WebGL2 software renderer not available in this Chromium');return}
   await ev('Array.from(document.querySelectorAll("#views button")).find(x=>x.textContent==="Vista de cámara").click();true');
   await until('document.querySelector("iframe[title=Axo]")?.contentWindow?.AXO?.ready');
-  try{await until('document.querySelector("#msg").textContent.includes("Vista de cámara lista")||document.querySelector("#msg").textContent.includes("tiene apagado")||document.querySelector("#msg").textContent.includes("No se pudo dibujar")')}catch(e){const status=await ev('document.querySelector("#msg").textContent').catch(()=>'(software renderer busy)');if(!errors.length&&/Dibujando|busy/i.test(status)){t.skip('SwiftShader did not complete the camera within the test budget: '+status);return}throw Error('Native camera: '+status+' '+errors.join(' '))}
+  try{await until('document.querySelector("#msg").textContent.includes("Vista de cámara lista")||document.querySelector("#msg").textContent.includes("tiene apagado")||document.querySelector("#msg").textContent.includes("No se pudo dibujar")')}catch(e){const status=await ev('document.querySelector("#msg").textContent').catch(()=>'(software renderer busy)');// A software frame may finish between the final poll and the diagnostic read.
+   if(!/Vista de cámara lista/.test(status)||errors.length){if(!errors.length&&/Dibujando|busy/i.test(status)){t.skip('SwiftShader did not complete the camera within the test budget: '+status);return}throw Error('Native camera: '+status+' '+errors.join(' '))}}
   const cameraStatus=await ev('document.querySelector("#msg").textContent');
   if(cameraStatus.includes('tiene apagado')&&!errors.length){t.skip('Axo fell back to its non-WebGL renderer on this CI machine');return}
   assert.match(cameraStatus,/Vista de cámara lista/);
