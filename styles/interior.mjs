@@ -1,6 +1,7 @@
 /* Una misma terna local para planta y corte. En el plano de corte se
    conserva la escala de planta. Los puntos del fondo fugan al ojo. */
 import {floorContours,cutIntervals} from './level-view.mjs';
+import {slabProfiles,levelReference} from './section-levels.mjs?v=1';
 import {piecesOf} from '../axo/plan.mjs';
 import {build,solids,faces} from '../axo/model.mjs';
 import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=4';
@@ -72,7 +73,7 @@ function clip(P,i,b,sign){
  }
  return A;
 }
-export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut=0,height=2.7,look='stone',title,subtitle,studio,shadows=true,roomLights=false,objectLights=false,clearGlass=false,curtains=false,areas=true,dimensions=true,shadowColor=null,shadowStrength=40,sunlight=false,sunStrength=65,sunColor="#fff1ca",sunAltitude=35,enhanced=false,perspectivePlan=false,clouds=false,wholeLabel}={}){
+export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut=0,height=2.7,look='stone',title,subtitle,studio,shadows=true,roomLights=false,objectLights=false,clearGlass=false,curtains=false,areas=true,dimensions=true,shadowColor=null,shadowStrength=40,sunlight=false,sunStrength=65,sunColor="#fff1ca",sunAltitude=35,enhanced=false,perspectivePlan=false,clouds=false,showSlabs=false,slabThickness=.20,levelMarks=false,levelDatum=null,wholeLabel}={}){
  const {S,extra,rooms}=data,r=rooms[room]||rooms[data.best],turn=side??r.side;
  const L=(en,sp)=>es?sp:en,st=Object.hasOwn(LOOKS,look)?LOOKS[look]:LOOKS.stone,ink=st.line,dark=st.cut||ink;
  const safeColor=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:f,clamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(+v)?+v:a));
@@ -86,13 +87,15 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  // A house plan stays in original DXF orientation when the cut facing changes.
  // The common presentation scale reserves enough width for either cut direction.
  const fixedPlan=!!r.whole,pw=fixedPlan?r.box[1]-r.box[0]:w,pd=fixedPlan?r.box[3]-r.box[2]:d;
- const U=Math.min(W,H)/297,h=height,scale=Math.min((W-46*U)/((fixedPlan?Math.max(pw,pd):w)+.36),(H-104*U)/(pd+h+.6));
- const x0=(W-w*scale)/2,px0=(W-pw*scale)/2,y0=38*U+Math.max(0,H-110*U-(pd+h)*scale)*.38,foot=y0+pd*scale,top=foot+37*U,bottom=top+h*scale;
+ const U=Math.min(W,H)/297,h=height;
  const local=([x,y,z])=>{const [u,v]=rot(x,y);return [u-a,v-m,z]};
  const unlocal=([x,y,z])=>[(x+a)*c-(y+m)*s,(x+a)*s+(y+m)*c,z];
  const upperLocal=p=>fixedPlan?[p[0]-r.box[0],p[1]-r.box[2],p[2]]:local(p),upperFromLocal=p=>fixedPlan?upperLocal(unlocal(p)):p,upperRot=(x,y)=>fixedPlan?[x,y]:rot(x,y),fromUpper=p=>fixedPlan?local([p[0]+r.box[0],p[1]+r.box[2],p[2]]):p,toSectionNormal=N=>fixedPlan?[...rot(N[0],N[1]),N[2]]:N;
- const plan=(x,y)=>{const [u,v]=upperLocal([x,y,0]);return [px0+u*scale,foot-v*scale]};
  const footprint=floorContours(S,{preferRooms:!!r.whole}),localContours=L=>L.map(P=>P.map(p=>local([...p,0]))),footprintLoops=localContours(footprint.loops),footprintVoids=localContours(footprint.voids);
+ const slabView=showSlabs?slabProfiles(S,{local,w,d,near,height:h,footprintLoops,footprintVoids,roomWhole:!!r.whole,assumedThickness:slabThickness}):{profiles:[],source:false},slabBelow=Math.max(0,...slabView.profiles.map(q=>-q.z0)),slabAbove=Math.max(0,...slabView.profiles.map(q=>q.z1-h)),levelPad=levelMarks?58*U:0;
+ const scale=Math.min((W-46*U-levelPad)/((fixedPlan?Math.max(pw,pd):w)+.36),(H-104*U)/(pd+h+.6+slabBelow+slabAbove));
+ const x0=(W-w*scale)/2,px0=(W-pw*scale)/2,y0=38*U+Math.max(0,H-110*U-(pd+h+slabBelow+slabAbove)*scale)*.38,foot=y0+pd*scale,top=foot+37*U+slabAbove*scale,bottom=top+h*scale;
+ const plan=(x,y)=>{const [u,v]=upperLocal([x,y,0]);return [px0+u*scale,foot-v*scale]};
  const roofless=!!r.whole;
  const cropFloor=(L,front=0,z=0)=>L.map(P=>{let V=P.map(q=>[q[0],q[1],z]);for(const [i,b,sign] of [[0,0,1],[0,w,-1],[1,front,1],[1,d,-1]])V=clip(V,i,b,sign);return V}).filter(P=>P.length>2);
  const footprintPath=(L,fn,front=0,z=0)=>cropFloor(L,front,z).map(P=>'M'+P.map(p=>xy(fn(p))).join('L')+'Z').join('');
@@ -130,6 +133,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  const grades=new Map(),di='section-detail',grade=(base,N)=>{const key=base+'|'+(Math.abs(N[2])>.8?'top':N[0]>0?'right':'left');if(!grades.has(key)){const id=di+'-g'+grades.size,a=detailTone(base,paper,Math.abs(N[2])>.8?.22:.13),b=detailTone(base,ink,N[0]<0?.19:.11);grades.set(key,{id,svg:'<linearGradient id="'+id+'" x1="0" y1="0" x2="'+(N[0]>0?'0.8':'1')+'" y2="1"><stop stop-color="'+a+'"/><stop offset=".48" stop-color="'+base+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>'})}return 'url(#'+grades.get(key).id+')'};
  const out=['<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" font-family="Arial, sans-serif" fill="'+ink+'" stroke-linejoin="round" data-view="'+(perspectivePlan?'perspective-section':'section')+'" data-room-kind="'+zone+'"'+(S.activeLevel?' data-level-rank="'+F(S.activeLevel.rank)+'" data-level-z="'+F(S.activeLevel.z)+'"':'')+(enhanced?' data-enhanced="true"':'')+'>',
   '<defs><clipPath id="floorCrop">'+rect(pxL,y0-border,pxR-pxL,foot-y0+2*border,paper)+'</clipPath><clipPath id="secCrop">'+rect(x0,top,w*scale,h*scale,paper)+'</clipPath>'+floorMask('realPlanFloor',floorPlanProjection)+floorMask('realSectionFloor',proj,near)+floorMask('realSectionCeiling',proj,near,h),
+  ...(showSlabs?['<pattern id="sectionSlabHatch" width="'+F(3*U)+'" height="'+F(3*U)+'" patternUnits="userSpaceOnUse">'+line([0,3*U],[3*U,0],'stroke="'+ink+'" stroke-width="'+F(.15*U)+'" stroke-opacity=".65"')+'</pattern>']:[]),
   '<linearGradient id="glass" x2="0.3" y2="1"><stop stop-color="#f9ffff"/><stop offset="1" stop-color="'+st.inks[6]+'"/></linearGradient>',
   '<linearGradient id="shade" x2="0" y2="1"><stop stop-color="'+shadowInk+'" stop-opacity="'+F(str*.425)+'"/><stop offset=".18" stop-opacity="0"/><stop offset=".8" stop-opacity="0"/><stop offset="1" stop-color="'+shadowInk+'" stop-opacity="'+F(str*.3)+'"/></linearGradient>',
   '<radialGradient id="fixtureGlow"><stop stop-color="#fff4cf" stop-opacity=".46"/><stop offset="1" stop-color="#fff4cf" stop-opacity="0"/></radialGradient>',
@@ -326,11 +330,40 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  if(objectLights){out.push('<g data-object-lights="true" stroke="none">');for(const q of lighting){const [x,y,z]=q.local;if(x<0||x>w||y<near||y>d||z>h||z<0)continue;const p=proj(q.local),radius=Math.max(4*U,Math.min(34*U,scale*.65));out.push('<circle cx="'+F(p[0])+'" cy="'+F(p[1])+'" r="'+F(radius)+'" fill="url(#fixtureGlow)"/>')}out.push('</g>')}out.push('</g>');
  for(const i of edge)out.push(rect(i?X:xL,top,border,h*scale,dark,cutPen));
  const cutAt=Math.min(d-.01,near+.08),sections=cutIntervals(footprintLoops,footprintVoids,cutAt,w,footprint.union);for(const [a,b] of sections){const x=x0+a*scale,span=(b-a)*scale;if(!roofless)out.push(rect(x,top-border,span,border,dark,cutPen+' data-presentation-section-edge="true"'));out.push(rect(x,bottom,span,border,dark,cutPen+' data-presentation-section-edge="true"'))}
+ // Optional slab profiles live outside the furniture/wall clip. They are
+ // cut intervals of source contours or explicitly indicative room footprint.
+ if(showSlabs&&slabView.profiles.length){
+  out.push('<g data-section-slabs="true">');
+  for(const q of slabView.profiles){const x=x0+q.a*scale,y=bottom-q.z1*scale,sw=(q.b-q.a)*scale,sh=(q.z1-q.z0)*scale,assumed=q.basis==='indicative'||q.basis==='source-outline';
+   const attr='data-section-slab="true" data-slab-basis="'+q.basis+'" data-slab-thickness-m="'+F(q.z1-q.z0)+'" data-slab-z0="'+F(q.z0)+'" data-slab-z1="'+F(q.z1)+'"';
+   out.push(rect(x,y,sw,sh,mix(st.paper,ink,.34),attr+' stroke="'+ink+'" stroke-width="'+F(.28*U)+'"'+(assumed?' stroke-dasharray="'+F(1.3*U)+' '+F(.65*U)+'"':'')),rect(x,y,sw,sh,'url(#sectionSlabHatch)','stroke="none"'));
+  }
+  out.push('</g>');
+ }
+ if(levelMarks){
+  const ref=levelReference(S,levelDatum),elev=v=>Math.abs(v)<.005?'±'+fmt(0):(v>0?'+':'−')+fmt(Math.abs(v)),baseLabel={source:L('DXF reference','Referencia DXF'),manual:L('User reference','Referencia elegida'),model:L('Estimated model level','Nivel modelado estimado'),reference:L('Local reference','Referencia local')}[ref.basis],lx=X+(dimensions?14:5)*U;
+  const spot=(y,value,key,basis,label,note)=>{
+   const pen='stroke="'+ink+'" stroke-width="'+F(.27*U)+'"',paint='stroke="'+paper+'" stroke-width="'+F(.75*U)+'" paint-order="stroke"';
+   out.push('<g data-level-mark="'+key+'" data-level-elevation-m="'+F(value)+'" data-level-basis="'+basis+'">',line([X,y],[lx+2.2*U,y],pen),poly([[lx,y],[lx+2.2*U,y-2.3*U],[lx+4.4*U,y]],ink,'stroke="'+paper+'" stroke-width="'+F(.20*U)+'"'),line([lx,y],[lx+25*U,y],pen),txt(lx+5*U,y-1.4*U,label+' '+elev(value)+' m',3.1*U,'font-weight="bold" '+paint),txt(lx+5*U,y+3.1*U,note,2.3*U,paint),'</g>');
+  };
+  out.push('<g data-section-level-marks="true">');spot(bottom,ref.value,'floor',ref.basis,L('FFL','NPT'),baseLabel);
+  spot(top,ref.value+h,'clear-height','selected-height',L('Ceiling','Cielorraso'),L('Selected height (assumed)','Altura elegida (supuesta)'));out.push('</g>');
+ }
  const footer=H-19*U;
+ if(showSlabs){const profiles=slabView.profiles,bases=new Set(profiles.map(q=>q.basis)),notes=[];
+  if(!profiles.length)notes.push(L('No slab contour at this cut.','No hay contorno de losa en este corte.'));
+  if(bases.has('indicative'))notes.push(L('Indicative slab · assumed '+fmt(slabThickness)+' m; no structural measurement.','Losa indicativa · supuesta '+fmt(slabThickness)+' m; no es medición estructural.'));
+  if(bases.has('source-outline'))notes.push(L('DXF slab outline · assumed '+fmt(slabThickness)+' m and position.','Contorno de losa DXF · espesor supuesto '+fmt(slabThickness)+' m y posición supuesta.'));
+  const measured=[...new Set(profiles.filter(q=>['source-thickness','source-z','source-model-z'].includes(q.basis)).map(q=>fmt(q.z1-q.z0)))].join(' / ');if(bases.has('source-thickness'))notes.push(L('DXF slab thickness '+measured+' m · floor alignment assumed.','Espesor de losa DXF '+measured+' m · referencia al piso supuesta.'));
+  if(bases.has('source-z'))notes.push(L('DXF slab '+measured+' m · elevation relative to source FFL.','Losa DXF '+measured+' m · nivel relativo al NPT de origen.'));
+  if(bases.has('source-model-z'))notes.push(L('DXF slab '+measured+' m · model floor datum estimated.','Losa DXF '+measured+' m · cota de piso modelada estimada.'));
+  out.push('<g data-section-slab-note="true">');let yy=footer-8*U-(notes.length-1)*3.2*U;for(const note of notes){out.push(txt(12*U,yy,note,2.55*U));yy+=3.2*U}out.push('</g>');
+ }
+
  out.push(line([12*U,footer-5*U],[W-12*U,footer-5*U],'stroke="'+pale+'" stroke-width="'+thin+'"'),
   txt(12*U,footer+2*U,(title||name).slice(0,50),5*U,'font-weight="bold"'),
   txt(12*U,footer+8*U,(subtitle||styleName+L(' · Assumed height',' · Altura supuesta')).slice(0,64),3.2*U),
   txt(W-12*U,footer+2*U,(studio||'Blackline Styles').slice(0,32),3.8*U,'text-anchor="end"'),
   txt(W-12*U,footer+8*U,L('Section height ','Altura del corte ')+fmt(h)+' m',3.1*U,'text-anchor="end"'),'</svg>');
- return {svg:out.join('').replace('<!--DETAIL_GRADES-->',[...grades.values()].map(q=>q.svg).join('')),W,H,fits:true,scale,faces:body.length+caps.length,back:back.size,fixtures:lamps.length,windows:windows.length,floorContours:footprint.loops.length,cutRail};
+ return {svg:out.join('').replace('<!--DETAIL_GRADES-->',[...grades.values()].map(q=>q.svg).join('')),W,H,fits:true,scale,faces:body.length+caps.length,back:back.size,fixtures:lamps.length,windows:windows.length,floorContours:footprint.loops.length,cutRail,slabCount:slabView.profiles.length};
 }
