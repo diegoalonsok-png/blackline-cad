@@ -1,12 +1,9 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
-import {sourceSlabs,sourceDatum,levelReference,slabProfiles} from '../styles/section-levels.mjs';
-import {read} from '../styles/engine.mjs';
-import {interiorModel,interiorSheet} from '../styles/interior.mjs';
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),{readFileSync}=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+let sourceSlabs,sourceDatum,levelReference,slabProfiles,read,interiorModel,interiorSheet;
 globalThis.window=globalThis;
-vm.runInThisContext(readFileSync(new URL('../cad-dxf-parser.js',import.meta.url),'utf8'));
+vm.runInThisContext(readFileSync(path.join(__dirname,'../cad-dxf-parser.js'),'utf8'));
+test.before(async()=>{({sourceSlabs,sourceDatum,levelReference,slabProfiles}=await import('../styles/section-levels.mjs'));({read}=await import('../styles/engine.mjs'));({interiorModel,interiorSheet}=await import('../styles/interior.mjs'))});
 const P=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]],poly=(layer,points)=>({type:'polyline',closed:true,layer,pts:points.map(([x,y])=>({x,y}))}),base=P(0,0,8,6),hole=P(3,2,5,4);
 const raw=(layer,P,z,th)=>[0,'SECTION',2,'ENTITIES',0,'LWPOLYLINE',8,layer,70,1,90,P.length,38,z,39,th,...P.flatMap(([x,y])=>[10,x,20,y]),0,'ENDSEC',0,'EOF'].join('\n')+'\n';
 const ref=(b,text)=>({p:[(b[0]+b[2])/2,(b[1]+b[3])/2],s:[text]});
@@ -40,7 +37,7 @@ test('Styles spot-level reference is sourced, local, estimated, or manually chos
  assert.equal(sourceDatum({...S,texts:[...S.texts,ref(b,'NPT 0.00')]}),null);
 });
 test('Styles section slab layer and spot-level marks are independent, off restores exact sheet, assumed dimensions are labeled, source not altered',()=>{
- const raw=readFileSync(new URL('../assets/ambientes/v1/amb-cocina-09.dxf',import.meta.url),'utf8'),S=read(window.CAD2DDxfParser.parse(raw,{explodeInserts:true,tagBlocks:true}),null,{rawDXF:raw}),d=interiorModel(S),before=JSON.stringify(d.extra);
+ const raw=readFileSync(path.join(__dirname,'../assets/ambientes/v1/amb-cocina-09.dxf'),'utf8'),S=read(window.CAD2DDxfParser.parse(raw,{explodeInserts:true,tagBlocks:true}),null,{rawDXF:raw}),d=interiorModel(S),before=JSON.stringify(d.extra);
  for(const perspectivePlan of [false,true]){const f=opts=>interiorSheet(d,{look:'warmstudy',es:true,enhanced:true,cut:35,perspectivePlan,...opts});
   const off=f({}),slab=f({showSlabs:true,slabThickness:.26}),lev=f({levelMarks:true,levelDatum:-.45}),both=f({showSlabs:true,levelMarks:true,levelDatum:-.45,slabThickness:.26,dimensions:false});
   assert.doesNotMatch(off.svg,/data-section-slabs|data-section-level-marks/);assert.ok(slab.slabCount>0);assert.match(slab.svg,/data-section-slabs="true"/);assert.doesNotMatch(slab.svg,/data-section-level-marks/);
