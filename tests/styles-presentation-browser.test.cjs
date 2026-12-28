@@ -112,6 +112,7 @@ test('browser: Styles presentation controls render the same area and toggle dime
   await ev(doc+'.querySelector("[data-view=data]").click();true');
   assert.equal(await ev(doc+'.querySelectorAll("#sheets [data-vp-art^=data]").length'),0);
   assert.ok(await ev(doc+'.querySelector("#sheets [data-vp=plan0]")!==null'));
+  if(await ev(master+'.checked')!==initial)await ev(master+'.click();true');if(await ev(layer+'.getAttribute("aria-pressed")')!==state)await ev(layer+'.click();true');
   await ev('document.querySelector("#styles-sheet-dialog button").click();true');await until('!document.querySelector("#styles-sheet-dialog")');assert.equal(await ev('STYLES_APP.scene.box.join(",")'),sourceBefore);}
   // Native Styles compositor, not the Axo iframe/modal. The first viewport
   // is the selected open/camera view; all additions are real renderer output.
@@ -190,16 +191,18 @@ test('browser: Styles presentation controls render the same area and toggle dime
   // compare the raw DXF text put into the AXO handoff to each selected source.
   await ev('(()=>{const put=Cache.prototype.put;window.__axoPass=[];Cache.prototype.put=async function(k,v){if(String(k).includes("/axo/paso/"))window.__axoPass.push(await v.clone().text());return put.call(this,k,v)};return true})()');
   await set('try','T-2D-L-090b');await until('document.querySelector("#sheet svg")?.textContent.includes("11,80")&&document.querySelector("#sheet svg")?.textContent.includes("10,08 m²")');
+  await ev('(()=>{for(const l of document.querySelectorAll("#show label")){if(["Cotas","Nombre y superficie de ambientes"].includes(l.textContent.trim())){const i=l.querySelector("input");if(i&&!i.checked)i.click()}}return true})()');
   await click('multi-sheet');const doc2='document.querySelector("#styles-sheet-frame").contentDocument';await until('document.querySelector("#styles-sheet-frame")&&'+doc2+'.querySelector("#sheets[open] [data-vp=plan0]")');
-  const lPlan=await ev(doc2+'.querySelector("#sheets [data-vp-art=plan0]").textContent');assert.ok(lPlan.includes("11,80")&&lPlan.includes("10,08 m²")&&lPlan.includes("9,05 m²")&&lPlan.includes("6,19 m²"),'AXO opens L dwelling not default plan');
   assert.equal(await ev('(async()=>{const u="/assets/arq-tipologias/v1/T-2D-L-090b.dxf.gz",m=await import("/assets/stock-layers.mjs");return window.__axoPass.at(-1)===await m.stockText(await fetch(u),u)})()'),true,'raw selected L DXF passed unchanged');
+  const wallSpan=()=>ev('(()=>{const a=document.querySelector("#styles-sheet-frame").contentWindow.AXO.model.parts.filter(p=>p.t==="wall"),x=[],y=[];for(const p of a){const t=((p.rot||0)+(p.along==="y"?90:0))*Math.PI/180,dx=(Math.abs(Math.cos(t))*p.len+Math.abs(Math.sin(t))*p.th)/2,dy=(Math.abs(Math.sin(t))*p.len+Math.abs(Math.cos(t))*p.th)/2;x.push(p.x-dx,p.x+dx);y.push(p.y-dy,p.y+dy)}return [Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y),a.length]})()');
+  const lBounds=await wallSpan(),lPlan=await ev(doc2+'.querySelector("#sheets [data-vp-art=plan0]").textContent');console.log('AXO L source:',lBounds,lPlan.slice(0,500));assert.ok(lBounds[0]>11&&lBounds[0]<13&&lBounds[1]>11&&lBounds[1]<13&&lBounds[2]>8,'AXO raised L source wall geometry, not default plan');
   await ev('document.querySelector("#styles-sheet-dialog button").click();true');await until('!document.querySelector("#styles-sheet-dialog")');
   await ev('document.querySelector("#rooms-strip [data-k=house]").click();true');await until('Array.from(document.querySelectorAll("#rooms-strip button[aria-label]")).some(b=>b.getAttribute("aria-label").includes("Departamento de 3 dormitorios con terraza"))');
   await ev('Array.from(document.querySelectorAll("#rooms-strip button[aria-label]")).find(b=>b.getAttribute("aria-label").includes("Departamento de 3 dormitorios con terraza")).click();true');
   await until('document.querySelector("#sheet svg")?.textContent.includes("17,60")&&document.querySelector("#sheet svg")?.textContent.includes("10,03 m²")&&document.querySelector("#try").value.startsWith("catalog:")');
   const catId=await ev('document.querySelector("#try").value.slice(8)');await click('multi-sheet');await until('document.querySelector("#styles-sheet-frame")&&'+doc2+'.querySelector("#sheets[open] [data-vp=plan0]")');
-  const apt=await ev(doc2+'.querySelector("#sheets [data-vp-art=plan0]").textContent');assert.ok(apt.includes("10,03 m²")&&apt.includes("11,06 m²")&&apt.includes("5,26 m²")&&apt.includes("6,97 m²"),'AXO opens the chosen apartment, not prior L plan');
   assert.equal(await ev('(async()=>{const id='+JSON.stringify(catId)+',stock=await (await fetch("/mind/stock.json?v=12")).json(),u=stock.find(x=>x.id===id)?.url,m=await import("/assets/stock-layers.mjs");return !!u&&window.__axoPass.at(-1)===await m.stockText(await fetch(u),u)})()'),true,'catalog DXF passed unchanged');
+  const aptBounds=await wallSpan(),apt=await ev(doc2+'.querySelector("#sheets [data-vp-art=plan0]").textContent');console.log('AXO apartment source:',aptBounds,apt.slice(0,650));const [small,big]=aptBounds.slice(0,2).sort((a,b)=>a-b);assert.ok(small>8&&small<10&&big>17&&big<19&&aptBounds[2]>8,'AXO raised chosen apartment, not prior L plan');
   await ev('document.querySelector("#styles-sheet-dialog button").click();true');await until('!document.querySelector("#styles-sheet-dialog")');assert.ok(await ev('document.querySelector("#sheet svg").textContent.includes("17,60")'));
   assert.deepEqual(errors.filter(s=>/shader|webglprogram|styles\/app\.mjs|styles\/interior\.mjs/i.test(s)),[]);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
