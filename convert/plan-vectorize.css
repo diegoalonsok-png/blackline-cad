@@ -3,3 +3,5 @@
 .view-options label{margin:.1rem 0;font-size:.85rem}#layerLegend{display:flex;flex-wrap:wrap;gap:.8rem;font-size:.8rem;margin:.4rem 0}.key:before{content:'';display:inline-block;width:.8rem;height:.28rem;background:currentColor;margin-right:.3rem;vertical-align:middle}.key.wall{color:#007fa9}.key.review{color:#a66300}.key.trace{color:#008870}
 
 .key.door{color:#159244}
+
+.reference-two{border-left:3px solid #377dab;padding-left:.7rem;margin:.7rem 0}.estimate{background:#fff4d9;padding:.6rem;border-radius:6px;color:#704809}.reference-two .row label{min-width:70px}#calibration.error{color:#a32727}#calibration.estimate-text{color:#78530b}

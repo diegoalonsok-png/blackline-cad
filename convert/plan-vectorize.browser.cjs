@@ -132,6 +132,47 @@ const base=process.env.CONVERT_URL||'http://127.0.0.1:8765/convert/';
     const next=page.waitForEvent('download');await page.locator('#dxf').click();const a=await next,variant=CAD2DDxfParser.parse(await fs.readFile(await a.path(),'utf8'));assert.ok(!variant.entities.some(e=>e.type==='blockRef'));assert.ok(variant.entities.some(e=>e.type==='arc'&&e.layer===door));await page.locator('#exportBlocks').check();
    }
   }
+  // Assisted scale: confirmed printed dimension, independent cross-check and
+  // estimated doorway. Actual UI controls and actual DXF/DWG roundtrip.
+  await page.locator('#file').setInputFiles({name:'calibration-studio.jpg',mimeType:'image/jpeg',buffer:Buffer.from(rooms[0].jpg)});
+  await page.waitForFunction(()=>!document.querySelector('#mark').disabled);
+  const markRef=async(id,x0,x1,y)=>{await page.locator(id).click();const box=await page.locator('#preview').boundingBox();for(const x of [x0,x1])await page.locator('#preview').click({position:{x:box.width*x,y:box.height*y}})};
+  await markRef('#mark',.1,.9,.125);await page.locator('#metres').fill('8');
+  await page.locator('#secondaryEnabled').check();assert.ok(await page.locator('#review').isDisabled());
+  await markRef('#mark2',.2,.4,.125);await page.locator('#metres2').fill('300');await page.locator('#units2').selectOption('cm');
+  assert.match(await page.locator('#calibration').textContent(),/differ by/);assert.ok(await page.locator('#review').isDisabled());assert.ok(await page.locator('#dxf').isDisabled());
+  await page.locator('#metres2').fill('200');assert.ok(await page.locator('#review').isEnabled());
+  await page.locator('#review').click();await page.waitForFunction(()=>!document.querySelector('#dxf').disabled);
+  const download=async(id)=>{const dl=page.waitForEvent('download',{timeout:190000});await page.locator(id).click();const d=await dl;return {name:d.suggestedFilename(),bytes:await fs.readFile(await d.path())}};
+  let rp=await download('#calibration-report'),report=JSON.parse(rp.bytes.toString());
+  assert.equal(report.estimated,false);assert.equal(report.reference,'primary');assert.ok(report.discrepancy<.03);assert.ok(Math.abs(report.k-.01)<.001);
+  const known=await download('#dxf');assert.match(known.name,/-calibrated\.dxf$/);
+  // Choose the source reference explicitly. 75 cm is a suggestion only; the
+  // fixture door is 90 cm. Set the actual assumed value in centimetres.
+  await page.locator('#secondaryEnabled').uncheck();await page.locator('#referenceType').selectOption('door-estimate');
+  assert.equal(await page.locator('#metres').inputValue(),'0.75');await markRef('#mark',.43,.52,.7875);
+  await page.locator('#units').selectOption('cm');await page.locator('#metres').fill('90');
+  assert.ok(await page.locator('#confirmEstimated').isVisible());assert.ok(await page.locator('#review').isDisabled());
+  await page.locator('#confirmEstimated').check();assert.ok(await page.locator('#review').isEnabled());
+  await page.locator('#review').click();await page.waitForFunction(()=>!document.querySelector('#dxf').disabled);
+  rp=await download('#calibration-report');report=JSON.parse(rp.bytes.toString());assert.equal(report.estimated,true);assert.equal(report.confirmedEstimate,true);assert.equal(report.primary.kind,'door-estimate');assert.equal(report.primary.metres,.9);assert.ok(Math.abs(report.k-.01)<.001);
+  const dx=await download('#dxf'),dw=await download('#dwg');
+  assert.match(dx.name,/-estimated\.dxf$/);assert.match(dw.name,/-estimated\.dwg$/);assert.match(dw.bytes.subarray(0,6).toString(),/^AC10\d{2}$/);
+  const round=await page.evaluate(arr=>new Promise((ok,no)=>{const w=new Worker('/cad-dwg-local-worker.js',{type:'module'}),bytes=new Uint8Array(arr).buffer;w.onmessage=e=>{w.terminate();if(e.data.error)no(Error(e.data.error));else ok(new TextDecoder().decode(e.data.output))};w.onerror=no;w.postMessage({bytes,direction:'dwg-dxf'},[bytes])}),Array.from(dw.bytes));
+  const a=CAD2DDxfParser.parse(dx.bytes.toString()),r=CAD2DDxfParser.parse(round);
+  assert.equal(a.unitCode,6);assert.equal(r.unitCode,6);assert.equal(r.entities.filter(e=>e.type==='blockRef').length,a.entities.filter(e=>e.type==='blockRef').length);
+  const af=CAD2DDxfParser.parse(dx.bytes.toString(),{explodeInserts:true}),rf=CAD2DDxfParser.parse(round,{explodeInserts:true});
+  const span=q=>{const xs=q.entities.filter(e=>e.layer==='A-WALL-CANDIDATE').flatMap(e=>e.pts.map(p=>p.x));return Math.max(...xs)-Math.min(...xs)};
+  assert.ok(Math.abs(span(af)-span(rf))<.001);assert.ok(Math.abs(span(af)-6.5)<.2);
+  // A real printed/known secondary cota takes precedence over a compatible estimate.
+  await page.locator('#secondaryEnabled').check();await markRef('#mark2',.1,.75,.125);await page.locator('#metres2').fill('6.5');
+  assert.equal(await page.locator('#confirmEstimated').isVisible(),false);assert.ok(await page.locator('#review').isEnabled());
+  await page.locator('#review').click();await page.waitForFunction(()=>!document.querySelector('#dxf').disabled);
+  rp=await download('#calibration-report');report=JSON.parse(rp.bytes.toString());assert.equal(report.estimated,false);assert.equal(report.reference,'secondary');assert.equal(report.confirmedEstimate,false);
+  // Changing any calibration inputs invalidates the old drawing/export.
+  await page.locator('#secondaryEnabled').uncheck();assert.ok(await page.locator('#dxf').isDisabled());assert.ok(await page.locator('#review').isDisabled());
+  await page.locator('#referenceType').selectOption('wc-estimate');assert.equal(await page.locator('#metres').inputValue(),'');assert.ok(await page.locator('#review').isDisabled());
+  console.log('PASS assisted scale: secondary cross-check, 5% discrepancy block, explicit estimate confirmation, known cota priority, JSON scale report and estimated DXF/DWG roundtrip');
   await page.locator('#language').click();assert.equal(await page.locator('h1').innerText(),'Vectorizar una planta');
   await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.goto(new URL('/mind/?lang=es',base).href);const opened=page.context().waitForEvent('page');await page.locator('#vectorizePlan').click();const next=await opened;await next.waitForURL(/\/plan-vectorize(?:\.html)?\?lang=es/);console.log('PASS Spanish Mind route and mobile viewport');
   assert.deepEqual(errors,[]);
