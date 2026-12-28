@@ -14,7 +14,7 @@ test('perspective plan uses real wall caps, furnishing faces, measured dimension
   const f=(opts={})=>interiorSheet(d,{...base,perspectivePlan,...opts});
   const off=f({roomLights:false,sunlight:true,sunStrength:0}),half=f({roomLights:false,sunlight:true,sunStrength:50}),on=f({roomLights:true,sunlight:true,sunStrength:100});
   assert.doesNotMatch(off.svg,/data-(overhead-sunlight|plan-sunlight|window-light)="true"/);
-  assert.match(half.svg,/data-window-light="true" fill-opacity="0.16"/);assert.match(on.svg,/data-window-light="true" fill-opacity="0.32"/);
+  assert.match(half.svg,/data-window-light="true" fill-opacity="0.16"/);assert.match(half.svg,/data-sun-core="true" fill-opacity="0.19"/);assert.doesNotMatch(off.svg,/data-sun-core/);assert.match(on.svg,/data-window-light="true" fill-opacity="0.32"/);
   assert.match(on.svg,perspectivePlan?/data-overhead-room-light="true"/:/data-plan-room-light="true"/);
   assert.match(on.svg,/15,00 m²/);assert.match(off.svg,/15,00 m²/);assert.equal(off.faces,on.faces);
   assert.doesNotMatch(on.svg,/NaN|undefined|Infinity/);assert.equal(JSON.stringify(d.extra),before);
@@ -28,5 +28,5 @@ test('explicit full-height side glazing projects onto measured interior floor, n
  const q=windowOpenings(model,[room]);assert.equal(q.length,1);assert.equal(q[0].curtainWall,true);assert.ok(q[0].n[0]>.99);assert.ok(q[0].z<.05);assert.equal(windowOpenings(model,[]).length,0);
  assert.equal(windowOpenings(model,[room,{...room,spans:[{x0:-4,x1:-.1,y0:0,y1:4}]}]).length,0,'ambiguous room side');
  const S={rooms:[room],pieces:[],lines:[],items:[]},data={S,extra,rooms:[{box:[.1,4.1,0,4],area:16,name:room.name,side:0}],best:0};
- for(const perspectivePlan of [false,true]){const r=interiorSheet(data,{perspectivePlan,sunlight:true,sunStrength:100,clearGlass:true});assert.match(r.svg,/data-sun-aperture="curtain-wall"/);assert.match(interiorSheet(data,{perspectivePlan,clouds:true,clearGlass:true}).svg,/data-window-clouds="true"/);assert.doesNotMatch(interiorSheet(data,{perspectivePlan,clouds:true,curtains:true}).svg,/data-window-clouds="true"/);assert.doesNotMatch(r.svg,/data-window-clouds="true"/);assert.match(r.svg,/data-window-light="true" fill-opacity="0.55"/);assert.doesNotMatch(interiorSheet(data,{perspectivePlan,sunlight:true,sunStrength:0}).svg,/data-sun-aperture/);}
+ for(const perspectivePlan of [false,true]){const r=interiorSheet(data,{perspectivePlan,sunlight:true,sunStrength:100,clearGlass:true});assert.match(r.svg,/data-sun-aperture="curtain-wall"/);assert.match(interiorSheet(data,{perspectivePlan,clouds:true,clearGlass:true}).svg,/data-window-clouds="true"/);assert.doesNotMatch(interiorSheet(data,{perspectivePlan,clouds:true,curtains:true}).svg,/data-window-clouds="true"/);assert.doesNotMatch(r.svg,/data-window-clouds="true"/);assert.match(r.svg,/data-window-light="true" fill-opacity="0.55"/);const normal=interiorSheet(data,{perspectivePlan,sunlight:true,sunStrength:65,clearGlass:true});assert.match(normal.svg,/data-sun-core="true" fill-opacity="0.351"/);assert.doesNotMatch(interiorSheet(data,{perspectivePlan,sunlight:true,sunStrength:0}).svg,/data-sun-aperture/);}
 });
