@@ -19,7 +19,7 @@ const Un=globalThis.BlacklineUnits,paperName=k=>{for(const g of PAPERS)for(const
 const home=()=>scene?'s'+scene.box.map(v=>v.toFixed(1)).join(','):'';const make=(page,scale)=>sheet(scene,style,{page,scale,title:$('title').value.trim(),subtitle:$('subtitle').value.trim(),studio:$('studio').value.trim(),show,es,north:turnOf(home())});
 /* Si a la escala elegida el dibujo no entra, se dice y se ofrece la hoja donde sí entra o la escala que corresponde. */
 let interior=null,detail={cut:0,height:2.7};
-const presentation={shadows:true,objectLights:false,clearGlass:false,curtains:false,areas:true};
+const presentation={shadows:true,objectLights:false,clearGlass:false,curtains:false,areas:true,sunlight:false,sunStrength:65,sunColor:"#fff1ca",sunAltitude:35};
 function drawInterior(){
  if(!scene||!parsed)return;
  last=null;
@@ -34,7 +34,7 @@ function drawInterior(){
    controls();
   }
   const [W,H]=PAGES[$('page').value]||PAGES.a3p;
-  last=interiorSheet(interior,{...detail,...presentation,roomLights:lit.on,W,H,es,look,title:$('title').value.trim(),subtitle:$('subtitle').value.trim(),studio:$('studio').value.trim()});
+  last=interiorSheet(interior,{...detail,...presentation,roomLights:lit.on,dimensions:cot.on,shadowColor:sh.on?sh.c:null,shadowStrength:sh.on?sh.k:40,W,H,es,look,title:$('title').value.trim(),subtitle:$('subtitle').value.trim(),studio:$('studio').value.trim()});
   $('sheet').innerHTML=last.svg;
   say('Check the cut and the assumed height before printing. Materials and lighting are illustrative.'+(presentation.objectLights&&!last.fixtures?' No recognised light fixtures in this room.':''),'Verificá el corte y la altura supuesta antes de imprimir. Los materiales y la iluminación son ilustrativos.'+(presentation.objectLights&&!last.fixtures?' No hay luminarias reconocidas en este ambiente.':''));
  }catch(e){
@@ -109,12 +109,19 @@ function pickLook(k){look=k;store.set('look3',k);words();draw();$('styles').quer
 function controls(){const box=$('axo3');box.hidden=view==='plan';if(box.hidden)return box.replaceChildren();const el=(n,o={})=>Object.assign(document.createElement(n),o),range=(text,min,max,val,set)=>{const l=el('label'),o=el('span'),i=el('input',{type:'range',min,max,step:1,value:val});const w=()=>o.textContent=text+' '+i.value+'°';w();i.oninput=w;i.onchange=()=>{set(+i.value);draw()};l.append(o,i);return l},pick=(text,list,val,set)=>{const l=el('label'),o=el('span',{textContent:text}),q=el('select');q.append(...list.map(([v,n])=>new Option(n,v)));q.value=String(val);q.onchange=()=>{set(q.value);draw()};l.append(o,q);return l},out=[];
  const toggle=(id,label,on,set)=>{const l=el('label',{className:'ck'}),i=el('input',{type:'checkbox',id,checked:!!on});i.onchange=()=>{set(i.checked);draw()};l.append(i,label);return l};
  const visual=()=>[
-  toggle('styles-shadows',L('Cast shadows','Sombras proyectadas'),presentation.shadows,v=>presentation.shadows=v),
+  toggle('styles-shadows',L('Cast shadows','Sombras proyectadas'),presentation.shadows,v=>{presentation.shadows=v;controls()}),
+  toggle('styles-sun',L('Sunlight','Luz solar'),presentation.sunlight,v=>{presentation.sunlight=v;controls()}),
   toggle('styles-room-light',L('Room lights','Luces por ambiente'),lit.on,v=>lit.on=v),
   toggle('styles-object-light',L('Light from recognised fixtures','Luz de luminarias reconocidas'),presentation.objectLights,v=>presentation.objectLights=v),
   toggle('styles-glass',L('Transparent windows','Ventanas transparentes'),presentation.clearGlass,v=>presentation.clearGlass=v),
   toggle('styles-curtains',L('Interior curtains (presentation)','Cortinas interiores (presentación)'),presentation.curtains,v=>presentation.curtains=v),
   toggle('styles-areas',L('Room areas (m²)','Superficie de ambientes (m²)'),presentation.areas,v=>presentation.areas=v)];
+ const intensity=(id,label,value,change)=>{const l=el('label'),o=el('span'),i=el('input',{type:'range',min:0,max:100,step:1,value,id});i.setAttribute('aria-label',label);const w=()=>o.textContent=label+' '+i.value+' %';w();i.oninput=w;i.onchange=()=>{change(+i.value);draw()};l.append(o,i);return l};
+ const color=(id,label,value,change)=>{const l=el('label'),i=el('input',{type:'color',value,id});i.setAttribute('aria-label',label);i.onchange=()=>{change(i.value);draw()};l.append(el('span',{textContent:label}),i);return l};
+ const lightSettings=()=>{const a=[];
+  if(presentation.shadows){a.push(toggle('styles-shadow-custom',L('Custom shadows','Sombras a medida'),sh.on,v=>{sh.on=v;controls()}));if(sh.on)a.push(color('styles-shadow-color',L('Shadow colour','Color de sombra'),sh.c,v=>{sh.c=v;store.set('shade3',v)}),intensity('styles-shadow-strength',L('Shadow strength','Intensidad de sombra'),sh.k,v=>{sh.k=v;store.set('shade3k',String(v))}));}
+  if(presentation.sunlight)a.push(intensity('styles-sun-strength',L('Sunlight strength','Intensidad solar'),presentation.sunStrength,v=>presentation.sunStrength=v),color('styles-sun-color',L('Sunlight colour','Color de luz solar'),presentation.sunColor,v=>presentation.sunColor=v),range(L('Sun altitude','Altura solar'),15,75,presentation.sunAltitude,v=>presentation.sunAltitude=v));
+  return a};
  if(view==='section'){
   if(interior){
    const rooms=interior.rooms;
@@ -124,7 +131,7 @@ function controls(){const box=$('axo3');box.hidden=view==='plan';if(box.hidden)r
     pick(L('Cut from front','Corte desde el frente'),Array.from({length:17},(_,i)=>[5*i,5*i+' %']),detail.cut,v=>detail.cut=+v),
     pick(L('Clear height','Altura libre'),[2.4,2.5,2.6,2.7,2.8,2.9,3,3.2,3.5].map(v=>[v,(es?v.toFixed(2).replace('.',','):v.toFixed(2))+' m']),detail.height,v=>detail.height=+v));
   }
-  out.push(...visual());
+  out.push(...visual(),toggle('styles-dimensions',L('Dimensions','Cotas'),cot.on,v=>cot.on=v),...lightSettings());
   return box.replaceChildren(...out);
  }
  if(view==='open')out.push(range(L('Turn','Giro'),0,359,aim.open[0],v=>aim.open[0]=v),range(L('Height','Altura'),15,70,aim.open[1],v=>aim.open[1]=v));
@@ -132,8 +139,7 @@ function controls(){const box=$('axo3');box.hidden=view==='plan';if(box.hidden)r
  if(view==='cam'){const S=AX.spots(info3,es),sp=S[Math.min(cam.spot,S.length-1)];out.push(pick(L('Camera in','Cámara en'),S.map((q,i)=>{const m=q.r&&AX.measuredArea(q.r,scene?.rooms,es);return [i,(m?.name||q.name)+(m?.area?' · '+m.area.toFixed(2).replace('.',es?',':'.')+' m²':'')]}),Math.min(cam.spot,S.length-1),v=>{cam.spot=+v;cam.turn=0;controls()}));
   if(sp?.out)out.push(range(L('Around the house','Alrededor de la casa'),0,359,cam.az,v=>cam.az=v));else out.push(pick(L('Corner','Rincón'),[0,1,2,3].map(i=>[i,L('Corner ','Rincón ')+(i+1)]),cam.corner,v=>{cam.corner=+v;cam.turn=0;controls()}));
   out.push(range(L('Look','Mirar'),-60,60,cam.turn,v=>cam.turn=v),pick(L('Lens','Lente'),[18,24,28,30,35,50].map(v=>[v,v+' mm'+(v===30?L(' (43°)',' (43°)'):'')]),cam.lens,v=>cam.lens=+v))}
- out.push(...visual());const l2=el('label',{className:'ck'}),i2=el('input',{type:'checkbox',checked:cot.on});i2.onchange=()=>{cot.on=i2.checked;compose()};l2.append(i2,L('Room dimensions','Cotas de los ambientes'));/* Sombras: las del estilo, o a medida con su color y su fuerza. */const l3=el('label',{className:'ck'}),i3=el('input',{type:'checkbox',checked:sh.on});i3.onchange=()=>{sh.on=i3.checked;controls();draw()};l3.append(i3,L('Custom shadows','Sombras a medida'));const fb=el('button',{type:'button',className:'axo-f',textContent:L('Change furniture','Cambiar muebles')});fb.onclick=()=>{const P=pal3();P.set(named());P.show()};out.push(l2,l3,fb);
- if(sh.on){const c=el('label'),ci=el('input',{type:'color',value:sh.c});c.append(el('span',{textContent:L('Shadow colour','Color de la sombra')}),ci);ci.onchange=()=>{sh.c=ci.value;store.set('shade3',sh.c);draw()};out.push(c,range(L('Shadow strength','Fuerza de la sombra'),0,100,sh.k,v=>{sh.k=v;store.set('shade3k',String(v))}));const last_=out.at(-1);last_.firstChild.textContent=L('Shadow strength ','Fuerza de la sombra ')+sh.k+' %';last_.lastChild.oninput=e=>last_.firstChild.textContent=L('Shadow strength ','Fuerza de la sombra ')+e.target.value+' %'}
+ out.push(...visual(),toggle('styles-dimensions',L('Room dimensions','Cotas de los ambientes'),cot.on,v=>cot.on=v),...lightSettings());const fb=el('button',{type:'button',className:'axo-f',textContent:L('Change furniture','Cambiar muebles')});fb.onclick=()=>{const P=pal3();P.set(named());P.show()};out.push(fb);
  box.replaceChildren(...out)}
 function compose(){if(!shot3)return;const [W,H]=PAGES[$('page').value]||PAGES.a3l,o={W,H,look,title:$('title').value.trim(),subtitle:$('subtitle').value.trim(),studio:$('studio').value.trim(),es,view,cam:view==='cam',dims:cot.on?shot3.dims:null,areas:presentation.areas?shot3.areas:null};last=AX.sheetOf(shot3,o);
  /* El aro del mueble elegido se ve en pantalla, nunca en la lámina que se baja. */const t=pal?.sel>=0?pal.list[pal.sel]:null,m=t&&shot3.pts?.[shot3.ti?.get(t.i)];$('sheet').innerHTML=m?AX.sheetOf(shot3,{...o,mark:m}).svg:last.svg}
