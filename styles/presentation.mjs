@@ -23,6 +23,16 @@ export function windowOpenings(model,rooms){
    out.push({wall,x,y,z:wall.z+sill,h:top-sill,w:o.w,rot,u,n:n.map(t=>t*sign),th,room});
   }
  }
+ // Standalone floor-to-ceiling glazing is an explicit curtain-wall piece
+ // (not a fabric curtain). Require modeled glass and an unambiguous room side.
+ for(const [i,e] of (model.spec?.extra||[]).entries()){
+  if(e.o!=='curtain'||!Number.isFinite(e.x)||!Number.isFinite(e.y)||!(e.p?.w>.25&&e.p?.h>.2))continue;
+  if(!(model.parts||[]).some(p=>p.own===i+1&&p.k==='window'&&p.c===6))continue;
+  const z=e.z||0,h=e.p.h,w=e.p.w,rot=e.r||0,a=rot*R,u=[Math.cos(a),Math.sin(a)],n=[-u[1],u[0]],th=.14;
+  const sample=s=>roomAt(rooms,e.x+n[0]*s*(th/2+.18),e.y+n[1]*s*(th/2+.18),z),A=sample(1),B=sample(-1);
+  if(!!A===!!B||out.some(q=>Math.hypot(q.x-e.x,q.y-e.y)<.18&&Math.abs(q.w-w)<.2))continue;
+  out.push({wall:{z,h,f:e.f||0},x:e.x,y:e.y,z:z+.03,h:h-.06,w,rot,u,n:n.map(v=>v*(A?1:-1)),th,room:A||B,curtainWall:true});
+ }
  return out;
 }
 export function curtainParts(model,rooms){
