@@ -52,7 +52,12 @@ export class FlatStage{
   for(const q of this.lid())put(q.v,q.c?pack(178,180,183):q.s?pack(120,125,130):pack(248,248,248),q.c?773:q.s?771:772,0);
    /* Tapas del corte con su rayado, sobre el papel: el mueble con líneas finas y claras, la losa de hormigón con puntos. */{const st=Math.max(4,Math.round(5*S)),fl=pack(170,170,170),dk=pack(98,100,103);for(let y=0;y<h;y++)for(let x=0,i=y*w;x<w;x++,i++){const id=ib[i];if(id===772){if((x+y)%st===0)cb[i]=fl}else if(id===773){const cx=Math.floor(x/st),cy=Math.floor(y/st),hh=hash(cx,cy,7)>>>0;if(hh%5<2&&x%st===hh%st&&y%st===(hh>>>8)%st)cb[i]=dk}}}
   if(Z?.sun)this.cast(Z.sun,w,h,{ca,sa,ce,se,ox,oy,k});
-  const wide=Math.max(1,Math.round(S*.95));for(let y=0;y<h-wide;y++)for(let i=y*w,end=i+w-wide;i<end;i++){const id=ib[i];if(id!==ib[i+1]||id!==ib[i+w]||wide>1&&(id!==ib[i+wide]||id!==ib[i+wide*w]))cb[i]=line}
+  /* Optional Styles presentation pass: fine artistic grain on actual rendered
+   * faces only, subtle contrast rather than new geometry. Do it only for the
+   * final quality pass, not while the model is moving. */
+  const enhanced=this.stylesDetail===true&&!Z&&ss>1;
+  if(enhanced){for(let y=0;y<h;y++)for(let x=0,i=y*w;x<w;x++,i++){const id=ib[i];if(!id||id===901||id===771||id===772||id===773)continue;const n=(Math.imul((x>>2)+17,73856093)^Math.imul((y>>2)+29,19349663)^id)>>>0,g=((n^(n>>>13))&255)/255-.5,c=cb[i],lum=(c&255)*.3+(c>>>8&255)*.6+(c>>>16&255)*.1,fac=.96+.075*g+.045*(lum/255);cb[i]=pack(Math.min(255,Math.round((c&255)*fac)),Math.min(255,Math.round((c>>>8&255)*fac)),Math.min(255,Math.round((c>>>16&255)*fac)))}}
+  const wide=Math.max(1,Math.round(S*.95));for(let y=0;y<h-wide;y++)for(let i=y*w,end=i+w-wide;i<end;i++){const id=ib[i];if(id!==ib[i+1]||id!==ib[i+w]||wide>1&&(id!==ib[i+wide]||id!==ib[i+wide*w])){if(enhanced&&id){const c=cb[i];cb[i]=pack(Math.round((c&255)*.20+(line&255)*.80),Math.round((c>>>8&255)*.20+(line>>>8&255)*.80),Math.round((c>>>16&255)*.20+(line>>>16&255)*.80))}else cb[i]=line}}
   if(ss===1)this.x.putImageData(this.im,0,0);else{const c=this.tmp||=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(this.im,0,0);this.x.imageSmoothingEnabled=true;this.x.imageSmoothingQuality='high';this.x.drawImage(c,0,0,this.canvas.width,this.canvas.height)}
  }
  /** Sombras de fachada: se mira la casa desde el sol y se oscurece lo que el sol no ve. */
