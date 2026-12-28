@@ -72,6 +72,21 @@ test('browser: Styles presentation controls render the same area and toggle dime
   await ev('(()=>{const x='+doc+'.querySelector(".vpCard select[data-look]");x.value="warmstudy";x.dispatchEvent(new Event("change"));return true})()');
   await until(doc+'.querySelector(".vpCard select[data-look]")?.value==="warmstudy"');
   await viewClick('plan0');await until(doc+'.querySelector(".vpCard select[data-look]")?.value==="blueline"');
+  // Paper fill is independent from the views and is part of the exported SVG.
+  const paper=doc+'.querySelector("#sheets [data-sheet-paper]")', exported='(()=>{const d='+doc+'.querySelector("#sheets");return new DOMParser().parseFromString(d.sheet().svg,"image/svg+xml").querySelector("[data-sheet-paper]").getAttribute("fill")})()';
+  const art='(()=>{const d='+doc+',s=[...d.querySelectorAll("#sheets [data-vp-art]")].map(n=>n.outerHTML).join("");let h=0;for(let i=0;i<s.length;i++)h=(Math.imul(h,31)+s.charCodeAt(i))|0;return [s.length,h]})()';
+  const beforeArt=await ev(art);
+  await ev(doc+'.querySelector("#sheet-paper-white").click();true');
+  assert.equal(await ev(paper+'.getAttribute("fill")'),'#ffffff');
+  assert.equal(await ev(exported),'#ffffff');
+  await ev('(()=>{const x='+doc+'.querySelector("#sheet-paper-color");x.value="#d9e8f0";x.dispatchEvent(new Event("change"));return true})()');
+  assert.equal(await ev(paper+'.getAttribute("fill")'),'#d9e8f0');
+  assert.equal(await ev(exported),'#d9e8f0');
+  assert.deepEqual(await ev(art),beforeArt,'changing paper must not change or reposition any viewport');
+  assert.equal(await ev(doc+'.querySelector(".vpCard select[data-look]").value'),'blueline');
+  await ev(doc+'.querySelector("#sheet-paper-style").click();true');
+  assert.notEqual(await ev(paper+'.getAttribute("fill")'),'#d9e8f0');
+  assert.equal(await ev(paper+'.getAttribute("fill")'),await ev(exported));
   const layer=doc+'.querySelector(".vpLayer button")';
   const state=await ev(layer+'.getAttribute("aria-pressed")');await ev(layer+'.click();true');assert.notEqual(await ev(layer+'.getAttribute("aria-pressed")'),state);
   const master=doc+'.querySelector("#sheet-dims-master")';const initial=await ev(master+'.checked');await ev(master+'.click();true');assert.notEqual(await ev(master+'.checked'),initial);
