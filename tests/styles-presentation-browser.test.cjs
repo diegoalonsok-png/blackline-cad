@@ -61,6 +61,8 @@ test('browser: Styles presentation controls render the same area and toggle dime
   const doc='document.querySelector("#styles-sheet-frame").contentDocument';
   await until('document.querySelector("#styles-sheet-frame")&&'+doc+'.querySelector("#sheets[open] [data-vp=plan0]")');
   assert.ok(await ev(doc+'.querySelectorAll("#sheets [data-vp]").length')>=2);
+  assert.equal(await ev(doc+'.querySelector("[data-view=data]").checked'),false,'house data must be off in a normal Styles sheet');
+  assert.equal(await ev(doc+'.querySelectorAll("#sheets [data-vp-art^=data]").length'),0);
   const viewClick=async id=>{const point=await ev('(()=>{const f=document.querySelector("#styles-sheet-frame"),a=f.getBoundingClientRect(),r=f.contentDocument.querySelector("[data-vp="+JSON.stringify('+JSON.stringify(id)+')+"]").getBoundingClientRect();return {x:a.left+r.left+r.width*.12,y:a.top+r.top+r.height*.12}})()');await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1})};
   // Keyboard focus selects a viewport as well, even if the sheet scrolls.
   await viewClick('plan0');
@@ -90,7 +92,21 @@ test('browser: Styles presentation controls render the same area and toggle dime
   const layer=doc+'.querySelector(".vpLayer button")';
   const state=await ev(layer+'.getAttribute("aria-pressed")');await ev(layer+'.click();true');assert.notEqual(await ev(layer+'.getAttribute("aria-pressed")'),state);
   const master=doc+'.querySelector("#sheet-dims-master")';const initial=await ev(master+'.checked');await ev(master+'.click();true');assert.notEqual(await ev(master+'.checked'),initial);
+  // Add all house data to a small paper, automatically enlarge it, then remove it.
+  await ev('(()=>{const d='+doc+',s=[...d.querySelectorAll("#sheets select")].find(x=>[...x.options].some(o=>o.value==="A4@land"));s.value="A4@land";s.dispatchEvent(new Event("change"));return true})()');
+  const beforePaper=await ev('Number('+doc+'.querySelector("#sheets [data-sheet-paper]").getAttribute("width"))');
+  await ev(doc+'.querySelector("[data-view=data]").click();true');
+  await until(doc+'.querySelectorAll("#sheets [data-vp-art^=data]").length>=4');
+  const houseInfo=await ev('(()=>{const d='+doc+',q=d.querySelector("#sheets").sheet();return {w:q.w,k:q.k,out:q.out,clash:q.clash,summary:q.svg.includes("Volumen interior"),room:q.svg.includes("DATOS DE AMBIENTES"),glass:q.svg.includes("Vidrio/piso"),csv:!!d.querySelector("#house-data-csv")}})()');
+  assert.ok(houseInfo.w>beforePaper,'a small sheet grows to accommodate the documentation');assert.ok(houseInfo.k<=50,'automatic layout must keep this small room at a readable scale');assert.equal(houseInfo.out,0);assert.equal(houseInfo.clash,0);assert.ok(houseInfo.summary&&houseInfo.room&&houseInfo.glass&&houseInfo.csv);
+  await ev(doc+'.querySelector("[data-view=data]").click();true');
+  assert.equal(await ev(doc+'.querySelectorAll("#sheets [data-vp-art^=data]").length'),0);
+  assert.ok(await ev(doc+'.querySelector("#sheets [data-vp=plan0]")!==null'));
   await ev('document.querySelector("#styles-sheet-dialog button").click();true');await until('!document.querySelector("#styles-sheet-dialog")');
+  await click('house-data-sheet');await until(doc+'.querySelector("#sheets[open] [data-view=data]")?.checked');
+  await until(doc+'.querySelectorAll("#sheets [data-vp-art^=data]").length>=4');
+  assert.ok(await ev(doc+'.querySelector("#sheets").sheet().svg.includes("FICHA DE DATOS DE LA CASA")'));
+    await ev('document.querySelector("#styles-sheet-dialog button").click();true');await until('!document.querySelector("#styles-sheet-dialog")');
   assert.deepEqual(errors.filter(s=>/shader|webglprogram|styles\/app\.mjs|styles\/interior\.mjs/i.test(s)),[]);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
 });
