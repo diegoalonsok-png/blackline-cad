@@ -97,8 +97,8 @@ test('browser: Styles presentation controls render the same area and toggle dime
   const beforePaper=await ev('Number('+doc+'.querySelector("#sheets [data-sheet-paper]").getAttribute("width"))');
   await ev(doc+'.querySelector("[data-view=data]").click();true');
   await until(doc+'.querySelectorAll("#sheets [data-vp-art^=data]").length>=4');
-  const houseInfo=await ev('(()=>{const d='+doc+',q=d.querySelector("#sheets").sheet();return {w:q.w,out:q.out,clash:q.clash,summary:q.svg.includes("Volumen interior"),room:q.svg.includes("DATOS DE AMBIENTES"),glass:q.svg.includes("Vidrio/piso"),csv:!!d.querySelector("#house-data-csv")}})()');
-  assert.ok(houseInfo.w>beforePaper,'a small sheet grows to accommodate the documentation');assert.equal(houseInfo.out,0);assert.equal(houseInfo.clash,0);assert.ok(houseInfo.summary&&houseInfo.room&&houseInfo.glass&&houseInfo.csv);
+  const houseInfo=await ev('(()=>{const d='+doc+',q=d.querySelector("#sheets").sheet();return {w:q.w,k:q.k,out:q.out,clash:q.clash,summary:q.svg.includes("Volumen interior"),room:q.svg.includes("DATOS DE AMBIENTES"),glass:q.svg.includes("Vidrio/piso"),csv:!!d.querySelector("#house-data-csv")}})()');
+  assert.ok(houseInfo.w>beforePaper,'a small sheet grows to accommodate the documentation');assert.ok(houseInfo.k<=50,'automatic layout must keep this small room at a readable scale');assert.equal(houseInfo.out,0);assert.equal(houseInfo.clash,0);assert.ok(houseInfo.summary&&houseInfo.room&&houseInfo.glass&&houseInfo.csv);
   await ev(doc+'.querySelector("[data-view=data]").click();true');
   assert.equal(await ev(doc+'.querySelectorAll("#sheets [data-vp-art^=data]").length'),0);
   assert.ok(await ev(doc+'.querySelector("#sheets [data-vp=plan0]")!==null'));

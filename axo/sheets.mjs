@@ -359,7 +359,7 @@ export async function openSheets({pro=true,stage,model,spec,t,lang,num:raw,say,b
   * Keep the drawing scale and per-viewport look/crop when a larger page is needed. */
  function fitHouseData(goal=now?.k){
   if(!embeddedHouseData||!DV?.on)return;
-  const st=f.state,from=st.name,was=scale,requested=was==='auto'?(goal|| (US()?96:fine)):+was,origW=now?.S?.w||f.build().w,origH=now?.S?.h||f.build().h;
+  const st=f.state,from=st.name,was=scale,optimal=US()?(fine<100?48:96):fine,requested=was==='auto'?Math.min(goal||optimal,optimal):+was,origW=now?.S?.w||f.build().w,origH=now?.S?.h||f.build().h;
   const complete=()=>!!now?.k&&now.out===0&&!VW.clash()&&f.view.querySelectorAll('[data-vp-art^="data"]').length===tables.length;
   scale=String(requested);compose();
   if(!complete()){
