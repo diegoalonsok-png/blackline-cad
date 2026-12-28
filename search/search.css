@@ -322,3 +322,23 @@ body.with-picture #examples button{background:var(--card)}
 .make-actions{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 18px}.make-actions .first{background:var(--fg);color:var(--bg);border-color:var(--fg)}.made-page{border:1px solid var(--border);padding:26px 30px;margin-bottom:14px;max-height:620px;overflow:auto}.made-page h2{margin:0 0 4px}.made-page h3{margin:22px 0 6px;font-size:18px}.made-page p{margin:0 0 10px;line-height:1.55}.made-page li{margin:4px 0}.made-image{display:block;width:100%;max-width:640px;height:auto;margin-bottom:14px}@media(max-width:760px){.made-page{padding:18px}}
 .cad-item{display:flex;flex-direction:column;min-width:0}.cad-item>.cad-card{flex:1}.cad-files{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cad-files button{padding:7px 12px;font-size:13px}
 #next .ask-mind{background:transparent;color:var(--fg);border:1px solid var(--border)}
+
+/* Mind cover profiles, adapted to the existing Search wordmark and landing.
+   Default mode and search/result structure are unchanged. The existing
+   palette panel remains the single entrance for appearance changes. */
+body.with-search-cover{font-family:var(--cover-font,system-ui,-apple-system,Segoe UI,sans-serif)}
+body.with-search-cover-picture{background-image:linear-gradient(var(--cover-veil),var(--cover-veil)),var(--cover-image);background-size:cover;background-position:center;background-attachment:fixed}
+body.with-search-cover-picture header,body.with-search-cover-picture:not(.has-results) .hero>h1,body.with-search-cover-picture:not(.has-results) .hero>p{text-shadow:0 0 12px var(--bg),0 0 3px var(--bg)}
+body.with-search-cover .brand b{color:var(--cover-accent)}
+body.with-search-cover:not(.has-results) .hero h1{font-family:var(--cover-title-font);font-weight:var(--cover-title-weight);letter-spacing:var(--cover-title-tracking)}
+body.with-search-cover:not(.has-results) .hero h1 b{display:var(--cover-title-part);color:var(--cover-accent);text-transform:var(--cover-title-case);font-weight:inherit}
+body.with-search-cover:not(.has-results) .searchbox{border-radius:var(--cover-radius);margin-top:var(--cover-gap)}
+#coverGallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:clamp(210px,42vh,430px);overflow:auto;padding:3px 3px 5px;scrollbar-gutter:stable}
+#coverGallery:empty{display:none}#coverGallery .cover-choice{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;min-width:0;padding:5px;border-radius:9px;background:var(--card);color:var(--fg);border:1px solid var(--border)}
+#coverGallery .cover-choice[aria-pressed=true]{outline:2px solid var(--fg);outline-offset:-2px}
+#coverGallery .cover-choice:focus-visible{outline:3px solid var(--button);outline-offset:1px}
+.cover-sample{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:16/9;gap:6px;border-radius:6px;overflow:hidden;min-height:54px;border:1px solid #8885}
+.cover-sample strong{font-size:clamp(10px,3vw,14px);line-height:1.05;text-align:center;max-width:95%;overflow:hidden;text-overflow:ellipsis}.cover-sample i{display:block;width:68%;height:9px;border:1px solid}
+.cover-name{font-size:12px;font-weight:650;overflow-wrap:anywhere;line-height:1.2;min-height:2em}
+.cover-note,#coverLoad{font-size:13px;color:var(--muted);margin:4px 0 10px;line-height:1.4}
+.pal-image{flex-wrap:wrap}.pal-image #useSavedPicture{flex-basis:100%}
