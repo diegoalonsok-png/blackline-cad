@@ -31,7 +31,22 @@ export function interiorModel(S){
    const i=((Math.round((e.r||0)/90)%4)+4)%4;
    score[i]+=(e.o==='basin'||e.o==='kitchen'?4:1)*(e.p?.w||.55);
   }
-  r.side=score.indexOf(Math.max(...score));
+  // En cocinas abiertas una barra puede dar a un lado sin muro.
+  // Para la primera vista exigir una cara trasera cuando esté dibujada.
+  const supported=[false,false,false,false];
+  for(const w of S.raised.walls){
+   const t=w.r*D,lim=(w.t||.15)/2+.18;
+   if(Math.abs(Math.sin(t))<.05&&Math.min(b,w.x+w.w/2)-Math.max(a,w.x-w.w/2)>.32){
+    if(Math.abs(w.y-d)<lim)supported[0]=true;
+    if(Math.abs(w.y-c)<lim)supported[2]=true;
+   }
+   if(Math.abs(Math.cos(t))<.05&&Math.min(d,w.y+w.w/2)-Math.max(c,w.y-w.w/2)>.32){
+    if(Math.abs(w.x-a)<lim)supported[1]=true;
+    if(Math.abs(w.x-b)<lim)supported[3]=true;
+   }
+  }
+  const facing=score.map((v,i)=>supported.some(Boolean)&&!supported[i]?-1:v);
+  r.side=facing.indexOf(Math.max(...facing));
  }
  const best=rooms.length===1?0:rooms.slice(0,-1).reduce((k,r,i)=>r.score>rooms[k].score?i:k,0);
  return {S,extra,rooms,best};
@@ -70,7 +85,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   '<defs><clipPath id="floorCrop">'+rect(xL,y0-border,xR-xL,foot-y0+2*border,paper)+'</clipPath><clipPath id="secCrop">'+rect(x0,top,w*scale,h*scale,paper)+'</clipPath>',
   '<linearGradient id="glass" x2="0.3" y2="1"><stop stop-color="#f9ffff"/><stop offset="1" stop-color="'+st.inks[6]+'"/></linearGradient>',
   '<linearGradient id="shade" x2="0" y2="1"><stop stop-opacity=".17"/><stop offset=".18" stop-opacity="0"/><stop offset=".8" stop-opacity="0"/><stop offset="1" stop-opacity=".12"/></linearGradient>',
-  '<pattern id="timber" width="'+F(1.8*U)+'" height="5" patternUnits="userSpaceOnUse">'+rect(0,0,1.8*U,5,wood)+line([0,0],[0,5],'stroke="'+mix(wood,ink,.38)+'" stroke-width="'+thin+'"')+'</pattern></defs>',rect(0,0,W,H,paper)];
+  '<pattern id="timber" width="'+F(1.8*U)+'" height="'+H+'" patternUnits="userSpaceOnUse">'+rect(0,0,1.8*U,H,wood,'stroke="none"')+line([0,0],[0,H],'stroke="'+mix(wood,ink,.38)+'" stroke-width="'+thin+'"')+'</pattern></defs>',rect(0,0,W,H,paper)];
  function dim(x,y,len,v,angle=0){
   out.push('<g transform="translate('+xy([x,y])+') rotate('+angle+')" stroke="'+pale+'" stroke-width="'+thin+'">',line([0,0],[len,0]));
   for(const t of [0,len])out.push(line([t,-1.5*U],[t,2.7*U]),line([t-.85*U,.85*U],[t+.85*U,-.85*U]));
@@ -167,7 +182,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
     path+=surface(P,'url(#shade)');
    }
    const group=wall?walls:body;
-   group.push({depth,path:glass?'<g opacity="'+(item==='shower'?.26:.76)+'">'+path+'</g>':path});
+   group.push({depth,path:glass?'<g opacity="'+(item==='shower'?.26:item==='basin'?1:.76)+'">'+path+'</g>':path});
   });
   if(cross.length===2){
    const [l,r]=cross.sort((x,y)=>x-y),z=Math.max(0,p.z),end=Math.min(h,p.z+p.h);

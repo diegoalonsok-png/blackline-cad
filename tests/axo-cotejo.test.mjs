@@ -3,7 +3,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {stockDXF} from '../assets/stock-layers.mjs';
-import {planOf,piecesOf} from '../axo/plan.mjs';
+import {planOf,piecesOf,wallsOf} from '../axo/plan.mjs';
 import {revised,checksFor,unresolved} from '../axo/revision.mjs';
 import {review3D} from '../axo/revision-3d.mjs';
 import {build} from '../axo/model.mjs';
@@ -56,6 +56,19 @@ test('all nine stock plans with stairs and the spiral stair block make 3D flight
   if(id.startsWith('sel'))assert.equal(stairs[0].o,'stair-spiral');
  }
  assert.equal(raise('T-2D-B-080a').m.spec.extra.filter(q=>/stair/.test(q.o)).length,0);
+});
+test('open kitchens: choose a real back wall and keep fittings out of the walls',()=>{
+ const single=[[0,0,4,0],[0,.15,4,.15],[0,0,0,3],[.15,0,.15,3],[0,3,4,3],[0,2.85,4,2.85],[4,0,4,3],[3.85,0,3.85,3]];
+ assert.deepEqual(wallsOf(single.map(q=>[...q,'Piso 1'])),wallsOf(single.map(q=>[...q,'0'])));
+ for(const id of ['amb-cocina-01','amb-cocina-03','amb-cocina-04','amb-cocina-19']){
+  const S=read(drawing(id).d),data=interiorModel(S);
+  const sheet=interiorSheet(data,{cut:35});
+  assert.ok(sheet.faces&&sheet.back,id);
+  if(id==='amb-cocina-19'){
+   assert.ok(S.named);
+   assert.equal(S.raised.walls.length,2,'two arms of the L');
+  }
+ }
 });
 test('Styles: room plan and perspective section share geometry and cut control across looks',()=>{
  for(const id of ['amb-bano-09','amb-cocina-09']){
