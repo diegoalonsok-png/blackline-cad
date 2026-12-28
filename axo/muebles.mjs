@@ -1,6 +1,7 @@
 /* Blackline Axo · muebles de una planta (26 dic 2026). Dos trabajos, los dos con reglas y en esta computadora:
    looseThings reconoce los muebles dibujados con líneas sueltas, sin bloque ni capa que diga qué son, por su medida, lo que tienen adentro y el ambiente en el que están;
    furnish amuebla los ambientes que están vacíos, sin tapar puertas, ventanas ni el paso. */
+import {fitKitchen} from './cocina.mjs';
 import {bathSills} from './lectura.mjs';import {roomsIn} from './rooms.mjs';import {placeThings,famOf,guessOf,closetLike,closetStrips} from './plan.mjs';
 const D=Math.PI/180;
 const inWall=(W,x,y,m=.03)=>W.some(w=>{const a=w.r*D,dx=x-w.x,dy=y-w.y;return Math.abs(dx*Math.cos(a)+dy*Math.sin(a))<w.w/2+m&&Math.abs(-dx*Math.sin(a)+dy*Math.cos(a))<w.t/2+m});
@@ -101,7 +102,7 @@ const KEY=s=>s.slice(0,4).map(v=>v.toFixed(3)).join();
 /** Suma a lo levantado los muebles dibujados con líneas sueltas. Devuelve R con más things y eaten: las líneas que ya son muebles. */
 export function complete(p,R){if(!R?.walls?.length||R.levels||R.pieces||!p.segs)return R;const old=R.things||[],W=R.walls.map(w=>({...w,op:[]}));for(const o of R.openings||[]){let b=null;for(const w of W){const a=w.r*D,dx=o.x-w.x,dy=o.y-w.y,u=dx*Math.cos(a)+dy*Math.sin(a),v=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));if(v<w.t/2+.1&&Math.abs(u)<w.w/2+.1&&(!b||v<b.v))b={w,u,v}}if(b)b.w.op.push({at:b.u,w:o.w,h:2.1,door:o.o==='door',void:o.o==='opening'})}
  /* Un paso entre dos puertas enfrentadas no es otra puerta: los arcos son de ellas. */const openings=(R.openings||[]).map(o=>o.o==='door'&&o.w>1.4&&R.openings.filter(q=>q!==o&&q.o==='door'&&q.w<1.15&&Math.abs(Math.cos((q.r-o.r)*D))<.2&&Math.hypot(q.x-o.x,q.y-o.y)<o.w/2+.75).length>1?{o:'opening',w:o.w,x:o.x,y:o.y,r:o.r}:o);R={...R,openings};
- const rooms=roomsIn(W,old.map(t=>({x:t.x,y:t.y,n:t.o})),R.glass||[],[]);if(!rooms.length)return R;
+ const rooms=roomsIn(W,old.map(t=>({x:t.x,y:t.y,n:t.o})),R.glass||[],[]);if(!rooms.length)return p.units?{...R,things:fitKitchen(p.units,old)}:R;
  bathSills(R.openings,rooms,old,p.labels);
  const used=new Set(old.flatMap(t=>t.ids||[]).filter(i=>i>=0)),found=looseThings(p.segs,{walls:R.walls,openings:R.openings||[],rooms,used,arcs:p.arcs||[]}).filter(t=>!old.some(o=>Math.hypot(o.x-t.x,o.y-t.y)<.35)),leaf=leafOf(openings,p.arcs||[]),swing=p.segs.filter(leaf).map(KEY);
  /* El placard que quedó sin leer, en una capa que no dice nada: sus perchas u hojas en cruz lo delatan. */{const ate=new Set(found.flatMap(t=>t.segs||[])),box=t=>{const a=(t.r||0)*D,dx=Math.abs(Math.cos(a))*(t.w||.6)/2+Math.abs(Math.sin(a))*(t.d||.6)/2,dy=Math.abs(Math.sin(a))*(t.w||.6)/2+Math.abs(Math.cos(a))*(t.d||.6)/2;return [t.x-dx,t.y-dy,t.x+dx,t.y+dy]},taken=[...old.map(t=>({x:t.x,y:t.y,w:t.p?.w??t.w??.6,d:t.p?.d??t.d??.6,r:t.r})),...found].map(box),inT=(x,y)=>taken.some(b=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]);/* adentro de la casa, aunque el vestidor no cierre como ambiente */const E=R.walls.flatMap(w=>{const a=w.r*D;return [[w.x-Math.cos(a)*w.w/2,w.y-Math.sin(a)*w.w/2],[w.x+Math.cos(a)*w.w/2,w.y+Math.sin(a)*w.w/2]]}),X0=Math.min(...E.map(q=>q[0])),X1=Math.max(...E.map(q=>q[0])),Y0=Math.min(...E.map(q=>q[1])),Y1=Math.max(...E.map(q=>q[1])),inHouse=(x,y)=>x>X0&&x<X1&&y>Y0&&y<Y1;const left=p.segs.filter(s=>s[5]<0&&!ate.has(s)&&(()=>{const f=famOf(s[4]||'');return !f||f==='furn'||f==='closet'})()&&!NOT.test(s[4]||'')&&len(s)<7&&inHouse((s[0]+s[2])/2,(s[1]+s[3])/2)&&!inT((s[0]+s[2])/2,(s[1]+s[3])/2)).slice(0,6000);if(left.length>=6)for(const c of closetStrips(left,(x,y)=>inWall(R.walls,x,y,.02)))if(!found.some(t=>Math.hypot(t.x-c.x,t.y-c.y)<.35))found.push({k:'wardrobe',x:c.x,y:c.y,w:c.w,d:c.d,r:c.r,segs:c.segs,sure:true})}
@@ -115,7 +116,7 @@ export function complete(p,R){if(!R?.walls?.length||R.levels||R.pieces||!p.segs)
   const r=rooms.at(q.x,q.y);
   return !(r&&old.some(t=>/^(wc|bidet|tub|shower)$/.test(t.o)&&rooms.at(t.x,t.y)===r)&&old.some(t=>t.o==='basin'&&Math.hypot(q.x-t.x,q.y-t.y)<1));
  });
- return {...R,things:final,eaten:new Set([...swing,...found.flatMap(t=>[...t.segs,...(t.also||[])].map(KEY))])}}
+ return {...R,things:fitKitchen(p.units,final),eaten:new Set([...swing,...found.flatMap(t=>[...t.segs,...(t.also||[])].map(KEY))])}}
 export const keyOf=KEY;
 export const eatenBy=(R,s)=>!!R.eaten?.has(KEY(s));
 

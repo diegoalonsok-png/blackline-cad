@@ -56,7 +56,7 @@ export function interpret(d,k){
   const list=grouped.get(i);if(!list)return q;
   const n=q.name||'',wet=toilet.test(q.layer),al=list.some(e=>metal.test(e.layer)),glass=list.some(e=>pane.test(e.layer));
   let name=n,layer=q.layer;
-  if(/(?:puert|door).*?(?:corred|slid)|slid.*door/i.test(n+' '+layer))layer='PUERTAS_CORREDIZAS';
+  if(/(?:puert|door).*?(?:corred|slid)|slid.*door/i.test(n+' '+layer))layer=/embuti|pocket/i.test(n+' '+layer)?'PUERTAS_CORREDIZAS_EMBUTIDAS'+(/vidri|glas/i.test(n+' '+layer)?'_VIDRIADAS':''):'PUERTAS_CORREDIZAS';
   else if(/bacha.*cocin|pileta.*cocin|kitchen.?sink|fregadero/i.test(n))layer='COCINA';
   else if(/\b(?:cama|bed)\b/i.test(n)&&list.some(e=>toilet.test(e.layer)))layer='MOBILIARIO';
   else if(wet&&k>0&&!/inodor|bid[eé]|lavab|lavator|ducha|tub|bañera|basin|toilet|\bwc\b/i.test(n)){
