@@ -64,10 +64,10 @@ test('ordinary orthogonal plan + perspective section has clearly adjustable dire
  const d=interiorModel(read(window.CAD2DDxfParser.parse(readFileSync(path.join(__dirname,'../assets/ambientes/v1/amb-estar-01.dxf'),'utf8'),{explodeInserts:true,tagBlocks:true})));
  const scene=o=>interiorSheet(d,{look:'amber',enhanced:false,perspectivePlan:false,sunlight:true,sunStrength:67,sunAltitude:35,shadowColor:'#111111',shadowStrength:80,roomLights:true,objectLights:true,clearGlass:true,clouds:true,...o}).svg;
  const plan=s=>s.slice(s.indexOf('<g data-floor='),s.indexOf('<g data-section=')),on=plan(scene({})),low=plan(scene({shadowStrength:20}));
- assert.ok((on.match(/data-solar-shadow-face="true"/g)||[]).length>10);
- assert.match(on,/data-solar-detail="basic" opacity="0.72"/);assert.match(on,/fill="#111111" stroke="none" data-solar-shadow-face/);
- assert.match(low,/data-solar-detail="basic" opacity="0.2"/);
+ assert.ok((on.match(/data-solar-shadow-face="true"/g)||[]).length>10);assert.match(on,/data-plan-solar-mask="true" mask="url\(#planSolarMask\)"/);
+ assert.match(on,/data-solar-detail="basic" opacity="0.496"/);assert.match(on,/fill="#111111" stroke="none" data-solar-shadow-face/);
+ assert.match(low,/data-solar-detail="basic" opacity="0.124"/);
  assert.doesNotMatch(plan(scene({shadows:false})),/data-solar-shadow-face/);
  assert.doesNotMatch(plan(scene({sunStrength:0})),/data-solar-shadow-face/);
- assert.match(plan(scene({enhanced:true})),/data-solar-detail="refined" opacity="0.78"/);
+ assert.match(plan(scene({enhanced:true})),/data-solar-detail="refined" opacity="0.577"/);
 });

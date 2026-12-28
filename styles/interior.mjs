@@ -204,8 +204,17 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   for(let u=.6;u<w;u+=.6)out.push(line([x0+u*scale,y0],[x0+u*scale,foot],pen));
   for(let v=.6;v<d;v+=.6)out.push(line([x0,y0+v*scale],[X,y0+v*scale],pen));
  }
+ if(detailSun){
+  const footprint=[];
+  for(const p of allParts){
+   const e=extra[p.own-1];if(!e||!within(e.x,e.y)||!['furniture','plant','tree','person'].includes(p.k)||p.c===6)continue;
+   faces(p,(V,N)=>{if(N[2]>.25&&V.every(v=>v[2]>=-.02&&v[2]<=h+.02))footprint.push(poly(V.map(v=>plan(v[0],v[1])),'#000000','stroke="none"'))});
+  }
+  out.push('<defs><mask id="planSolarMask" maskUnits="userSpaceOnUse" x="'+F(x0)+'" y="'+F(y0)+'" width="'+F(w*scale)+'" height="'+F(d*scale)+'" style="mask-type:luminance">',rect(x0,y0,w*scale,d*scale,'#ffffff','stroke="none"'),...footprint,'</mask></defs><g data-plan-solar-mask="true" mask="url(#planSolarMask)">');
+ }
  if(sunlight&&sunPower>0&&!curtains){out.push('<g data-plan-sunlight="true" fill-opacity="'+F(sunPower*(clearGlass?.55:.32))+'" stroke="none">');for(const q of windows)for(const V of sunPatches(q))out.push(poly(V.map(([x,y])=>[x0+x*scale,foot-y*scale]),solarInk,'data-sun-aperture="'+(q.curtainWall?'curtain-wall':'window')+'" stroke="'+mix(solarInk,paper,.55)+'" stroke-width="'+F(.6*U)+'" stroke-opacity="'+F(.7*sunPower)+'"'));for(const q of windows)for(const V of sunPatches(q,0,.075))out.push(poly(V.map(([x,y])=>[x0+x*scale,foot-y*scale]),mix(solarInk,'#ffffff',.48),'data-sun-core="true" fill-opacity="'+F(sunPower*(clearGlass?.54:.38))+'" stroke="none"'));out.push('</g>')}
  if(shadows&&detailSun)out.push('<g data-plan-directional-shadows="true">',detailLight([[0,0,0],[w,0,0],[w,d,0],[0,d,0]],[0,0,1],null,([x,y])=>[x0+x*scale,foot-y*scale],true),'</g>');
+ if(detailSun)out.push('</g>');
  if(enhanced&&shadows){out.push('<g data-detail-plan-contact="true" fill-opacity="'+F(str*.32)+'" stroke="none">');for(const i of S.items){if(i.tree)continue;for(const loop of i.loops||[]){if(loop.length>2)out.push(poly(loop.map(p=>{const [x,y]=plan(...p);return [x+.55*U,y+.85*U]}),shadowInk))}}out.push('</g>')}
  for(const pts of S.pieces)out.push(poly(pts.map(p=>plan(...p)),dark,cutPen));
  const lines=(segs,color,width)=>{
