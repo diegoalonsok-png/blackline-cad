@@ -12,7 +12,7 @@ export function stacks(segs){const G=new Map(),out=[];for(const s of segs){if(!L
  for(const l of G.values()){l.sort((a,b)=>a.c-b.c);const used=new Set();for(let i=0;i<l.length;i++){if(used.has(i))continue;const run=[l[i]];let last=l[i];for(let j=i+1;j<l.length&&l[j].c-last.c<.14;j++)if(Math.abs(l[j].m-l[i].m)<.1){run.push(l[j]);used.add(j);last=l[j]}const cs=[...new Set(run.map(q=>q.c.toFixed(2)))],depth=last.c-l[i].c;if(cs.length<6||depth<.14||depth>1.5)continue;const u=axis(l[i].r),m=l[i].m,c=(last.c+l[i].c)/2,x=m*u[0]-c*u[1],y=m*u[1]+c*u[0];if(!out.some(q=>Math.hypot(q.x-x,q.y-y)<.4))out.push({x,y,r:(l[i].r+90)%180,half:l[i].L/2,depth,n:cs.length,sliding:run.some(q=>/corred|slid/i.test(q.layer))||new Set(run.filter(q=>q.src>=0&&/marco.*(?:alumin|carp)|alum.*frame/i.test(q.layer)).map(q=>q.src)).size>=4})}}return out}
 export function read(p,R){const all=[...R.walls,...R.glass],told={slide:0,fold:0,glazed:0,sill:0};
  const between=(P,u,r,g,o)=>{/* El muro del vano sigue el eje del que está alineado con él. */const s=[g.lo,g.hi].find(w=>par(w.r,r)&&w.t<.5)||g.lo,t=Math.max(.08,Math.min(.4,s.t||.15)),n=[-u[1],u[0]],k=par(s.r,r)?(s.x-P[0])*n[0]+(s.y-P[1])*n[1]:0,off=Math.abs(k)<.3?k:0,m=(g.a+g.b)/2,x=P[0]+u[0]*m+n[0]*off,y=P[1]+u[1]*m+n[1]*off,W=g.b-g.a;R.walls.push({x,y,r,w:W+.04,t});all.push(R.walls.at(-1));R.openings.push({o:'door',x,y,r,w:W-.02,...o})};
- for(const s of stacks(p.segs)){const st=s.sliding?'sliding':'folding',u=axis(s.r),n=[-u[1],u[0]],on=R.openings.find(o=>{if(!par(o.r,s.r))return false;const [a,b]=loc(o,s.x,s.y);return Math.abs(b)<s.half+.35&&Math.abs(a)<o.w/2+s.depth/2+.15});
+ for(const s of stacks(p.segs)){const st=s.sliding?'pocketGlass':'folding',u=axis(s.r),n=[-u[1],u[0]],on=R.openings.find(o=>{if(!par(o.r,s.r))return false;const [a,b]=loc(o,s.x,s.y);return Math.abs(b)<s.half+.35&&Math.abs(a)<o.w/2+s.depth/2+.15});
   if(on){if(on.w<1.1)continue;Object.assign(on,{o:'door',st,h:2.4});delete on.hinge;told[s.sliding?'slide':'fold']++;continue}
   let best=null;for(const side of [-1,1])for(const d of [0,-.06,.06,-.12,.12]){const k=side*(s.half+d),P=[s.x+n[0]*k,s.y+n[1]*k],g=gap(all,P,u,-s.depth/2,s.depth/2);if(!g||g.b-g.a<1.2||g.b-g.a>14||Math.min(-s.depth/2-g.a,g.b-s.depth/2)>.6)continue;const c=(par(g.lo.r,s.r)?0:1)+(par(g.hi.r,s.r)?0:1)+(g.b-g.a)*.1+Math.abs(d);if(!best||c<best.c)best={c,g,P}}
   if(best){between(best.P,u,s.r,best.g,{st,h:2.4});told[s.sliding?'slide':'fold']++}}
@@ -37,11 +37,11 @@ export function read(p,R){const all=[...R.walls,...R.glass],told={slide:0,fold:0
  for(const g of L){const t=Math.max(.12,Math.min(.2,g.t||.15));R.walls.push({x:g.x,y:g.y,r:g.r,w:g.w,t});R.openings.push({o:'window',x:g.x,y:g.y,r:g.r,w:Math.max(.4,g.w-.08),sill:1,h:1.6,st:'panes'});told.sill++}
  R.glass=R.glass.filter(g=>!L.includes(g));for(const o of R.openings)if(o.o==='window'&&!o.st&&(cooks(o)||kit.some(t=>close(o,t,.8)))){o.sill=1;o.h=1.1;o.st=o.w>=1.15?'sliding':'casement';told.sill++}
  // La capa explícita del vano prevalece sobre el ancho y la falta de arco.
- for(const o of R.openings)if(p.segs.some(s=>{
-  if(!/(?:puert|door).*?(?:corred|slid)|(?:corred|slid).*?(?:puert|door)/i.test(s[4]))return false;
+ for(const o of R.openings){const slide=p.segs.find(s=>{
+  if(!/(?:puert|door).*?(?:corred|slid|embuti|pocket)|(?:corred|slid|pocket).*?(?:puert|door)/i.test(s[4]))return false;
   const [x,y]=loc(o,s[0],s[1]),[X,Y]=loc(o,s[2],s[3]);
   return Math.max(Math.abs(y),Math.abs(Y))<.2&&Math.abs(x+X)<o.w&&Math.abs(x-X)>.25;
- })){o.o='door';o.st='sliding';o.h=2.4;delete o.sill}
+ });if(slide){o.o='door';o.st=/embuti|pocket/i.test(slide[4])?(/vidri|glas/i.test(slide[4])?'pocketGlass':'pocket'):'sliding';o.h=o.h||2.4;delete o.sill;delete o.hinge;delete o.swing}}
  R.roofs=eaves(p,R);R.told=told;return R}
 /** Alero dibujado en la planta (línea de proyección): paños que cubren lo que encierra, apoyado también en los muros. */
 export function eaves(p,R){const S=p.segs.filter(s=>ROOF.test(s[4]||'')&&Math.hypot(s[2]-s[0],s[3]-s[1])>.9);if(S.reduce((n,s)=>n+Math.hypot(s[2]-s[0],s[3]-s[1]),0)<10||!R.walls.length)return [];

@@ -1,12 +1,25 @@
 /* Blackline Axo · carpinterías (24 dic 2026). Cada estilo se arma con las medidas del vano: cambiarlo no toca el muro ni el hueco. */
 import {A,BLACK,GLASS} from './colors.mjs';
 export const WINDOWS=[['panes','Fixed panes','Paños fijos'],['fixed','Single pane','Paño entero'],['sliding','Sliding','Corrediza'],['casement','Casement','De abrir'],['transom','With fanlight','Con banderola'],['grid','Small panes','Vidrio repartido'],['arch','Arched','De arco'],['louvre','Louvres','Celosía'],['shutters','With shutters','Con postigos']];
-export const DOORS=[['plain','Plain','Lisa'],['panel','Panelled','De tableros'],['glazed','Glazed','Vidriada'],['double','Double','Doble hoja'],['half','Half glazed','Medio vidrio'],['folding','Glass folding','Plegable vidriada'],['sliding','Glazed sliding','Corrediza vidriada']];
+export const DOORS=[['plain','Plain','Lisa'],['panel','Panelled','De tableros'],['glazed','Glazed','Vidriada'],['double','Double','Doble hoja'],['half','Half glazed','Medio vidrio'],['folding','Glass folding','Plegable vidriada'],['sliding','Glazed sliding','Corrediza vidriada'],['pocket','Pocket door','Corrediza embutida'],['pocketGlass','Glazed pocket door','Embutida vidriada']];
 export const stylesOf=door=>door?DOORS:WINDOWS;
 export const styleOf=(v,door)=>stylesOf(door).some(s=>s[0]===v)?v:stylesOf(door)[0][0];
 /** Vano o: at, w, sill; alto h libre. box(u,z,ancho,alto,fondo,color,uso,corrimiento). band(dentro,fuera,fondo,color,uso) cierra una franja entre dos líneas (u,z). */
 export function leaf(o,h,th,wall,box,band){
  const u0=o.at,z0=o.sill,W=o.w,k=o.door?'door':'window',c=o.door?o.c??A:o.own||o.st?o.c??A:A,ring=(u,z,w,hh,b,d,off=0)=>{for(const s of [-1,1])box(u+s*(w-b)/2,z,b,hh,d,c,k,off);box(u,z,w-b*2,b,d,c,k,off);box(u,z+hh-b,w-b*2,b,d,c,k,off)},glass=(u,z,w,hh,off=0)=>box(u,z,w,hh,.014,GLASS,k,off),pull=(u,z,s=1)=>{for(const f of [-1,1])box(u,z,.03,.14*s,.03,BLACK,k,f*.05)},row=(w,most)=>Math.max(1,Math.ceil(w/most-.05));
+ // El riel y las hojas de la embutida quedan en el eje del tabique.
+ if(o.door&&/^pocket/.test(o.st)){
+  const n=Math.max(1,Math.min(8,Math.round(W/1.05))),w=(W-.05)/n,d=Math.min(.04,th*.34);
+  box(u0,z0+h-.05,W,.05,Math.min(.09,th*.9),BLACK,k);
+  for(const sign of [-1,1])box(u0+sign*(W-.025)/2,z0,.025,h-.05,Math.min(.095,th*.95),c,k);
+  for(let i=0;i<n;i++){
+   const u=u0+(i-(n-1)/2)*w,f=n===1?0:(i%2?.55:-.55)*d;
+   if(o.st==='pocketGlass'){ring(u,z0+.01,w-.005,h-.065,.045,d,f);glass(u,z0+.055,w-.095,h-.155,f)}
+   else box(u,z0+.01,w-.005,h-.065,d,c,k,f);
+   for(const s of [-1,1])box(u+(i<n/2?1:-1)*(w/2-.072),z0+.94,.03,.13,.004,BLACK,k,f+s*d/2);
+  }
+  return;
+ }
  if(o.door&&o.st==='sliding'){
   const n=Math.max(2,Math.min(12,o.leaves||Math.round(W/.9))),w=(W-.08)/n+.025;
   ring(u0,z0,W,h,.04,.1);

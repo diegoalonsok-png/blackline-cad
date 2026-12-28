@@ -13,7 +13,7 @@ export const houseKey=b=>b?[...b.min,...b.max].map(v=>(+v).toFixed(1)).join(',')
 /** La puerta por la que se entra: da afuera, es de una hoja y llega al hall, al estar o a la cocina antes que a un dormitorio. ops: [{door,x,y,r,t,w}]. at(x,y): ambiente o null. */
 export function entryOf(ops,at){let best=null;for(const o of ops||[]){if(!o.door||o.void)continue;const a=(o.r||0)*D,n=[-Math.sin(a),Math.cos(a)],side=g=>{for(const k of [.12,.25,.4,.6]){const q=at(o.x+n[0]*g*((o.t||.15)/2+k),o.y+n[1]*g*((o.t||.15)/2+k));if(q)return q}return null},p=side(1),q=side(-1);if(!!p===!!q)continue;
   const r=p||q,s=String(r.name?.en||''),g=p?-1:1,rank=/^(Hall|Entrance|Stairs)/i.test(s)?0:/^(Living|Dining)/i.test(s)?.6:/^Kitchen/i.test(s)?1.2:/^(Bedroom|Study)/i.test(s)?4:/^(Bathroom|Garage|Laundry)/i.test(s)?5:2,
-   cost=rank+(o.w>1.25?2.2:o.w<.75?1:0)+(o.st==='sliding'||o.st==='folding'?1.5:0)-Math.min(.5,(r.area||0)/80);
+   cost=rank+(o.w>1.25?2.2:o.w<.75?1:0)+(/^(sliding|pocket|folding)/.test(o.st)?1.5:0)-Math.min(.5,(r.area||0)/80);
   if(!best||cost<best.cost)best={cost,x:o.x+n[0]*g*(o.t||.15)/2,y:o.y+n[1]*g*(o.t||.15)/2,n:[n[0]*g,n[1]*g],w:o.w}}return best}
 
 /** El norte en SVG: aguja mitad llena, mitad vacía, en su círculo. La letra queda siempre derecha y va en trazos: sale igual en cualquier hoja. */

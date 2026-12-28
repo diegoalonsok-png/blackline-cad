@@ -330,3 +330,7 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 ### 2026-12-28 UTC · AXO y Capataz · capas y vistas en planos complejos
 - Sobre #862, separar alzados rayados, reconocer solados repetidos, diferenciar sanitarios y cocina, aislar capas de puertas, corredizas y ventanas. Los rieles con vidrio conservan sus módulos y hojas. Antepecho de baño inferido de 1,20 m si falta la medida. Evitar el relleno por paridad de recintos abiertos. Omitir etiquetas de vano sin sitio en la lámina.
 - Lectura en memoria, sin mutar el original. 137 pruebas locales de AXO, Capataz, láminas, metadatos y disposición. Banco de 405 plantas sin diferencias internas. En un DWG privado con alzado, 33 vanos alojados, dos corredizas, 16 pasos, 10 diferencias por revisar. No adjuntar archivos de clientes. Queda revisar visualmente los avisos y el PDF final.
+
+### 2026-12-28 UTC · AXO · equipamiento y circulación
+- Leer mesadas rectas, en L y U por contorno, respaldo, mobiliario y artefactos. Conservar bacha y anafe en su tramo, también en el modo detallado. Separar lavadero, corredizas embutidas y escaleras.
+- Los tramos con huellas identificadas se construyen también con una sola planta. Las tramas de accesos o pisos no son escaleras. El banco de 405 archivos compara la geometría interpretada, no garantiza equivalencia con la intención del proyectista.
