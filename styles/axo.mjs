@@ -94,10 +94,14 @@ export function sheetOf(img,{W,H,look,title,subtitle,studio,es,view,cam,dims=nul
   tx(M,H-T(15),(es?vn[2]:vn[1])+' · '+(es?'Estilo ':'Style ')+(es?ln[1]:ln[0]).toLowerCase(),T(3.6),{b:600}),tx(M,H-T(9.5),es?'Sin escala':'Not to scale',T(3)),studio?tx(W-M,H-T(14),studio,T(5),{a:'end',b:700}):'');
  return {W,H,fits:true,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${F(W)} ${F(H)}" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" fill="${ink}">${out.join('')}</svg>`}}
 /** Las cotas encima de la vista: línea, trazo oblicuo en cada punta y la medida a lo largo, con un halo del color del papel. */
-function dimSVG(D,P,{x,y,w,h,ink,paper,T,lw,es}){const at=q=>[x+q[0]*w,y+q[1]*h],o=[];
- D.forEach((q,i)=>{const A=P[2*i],B=P[2*i+1];if(!A||!B||[...A,...B].some(v=>v<-.15||v>1.15))return;const a=at(A),b=at(B),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<T(9))return;const ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,t=T(1.3),k=(p,s)=>`M${F(p[0]-(ux+uy*s)*t)} ${F(p[1]-(uy-ux*s)*t)}L${F(p[0]+(ux+uy*s)*t)} ${F(p[1]+(uy-ux*s)*t)}`;let ang=Math.atan2(uy,ux)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],n=q.v.toFixed(2),txt=es?n.replace('.',','):n,hh=Math.min(T(2.8),L/(txt.length*.75));
-  o.push(`<path d="M${F(a[0])} ${F(a[1])}L${F(b[0])} ${F(b[1])}${k(a,1)}${k(b,1)}" fill="none" stroke="${ink}" stroke-width="${lw(.22)}" stroke-linecap="round"/>`,`<text x="${F(m[0])}" y="${F(m[1]-hh*.35)}" font-size="${F(hh)}" text-anchor="middle" transform="rotate(${F(ang)} ${F(m[0])} ${F(m[1])})" stroke="${paper}" stroke-width="${F(hh*.32)}" stroke-linejoin="round" paint-order="stroke" fill="${ink}">${txt}</text>`)});
- return `<g data-dims="">${o.join('')}</g>`}
+function dimSVG(D,P,{x,y,w,h,ink,paper,T,lw,es}){const at=q=>[x+q[0]*w,y+q[1]*h],o=[],valid=p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=1);
+ D.forEach((q,i)=>{const A=P[2*i],B=P[2*i+1];if(!valid(A)||!valid(B)||!Number.isFinite(q.v)||q.v<=0)return;const a=at(A),b=at(B),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<T(9))return;const ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,t=T(1.45),k=(p,s)=>`M${F(p[0]-(ux+uy*s)*t)} ${F(p[1]-(uy-ux*s)*t)}L${F(p[0]+(ux+uy*s)*t)} ${F(p[1]+(uy-ux*s)*t)}`;let ang=Math.atan2(uy,ux)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],n=q.v.toFixed(2),txt=(es?n.replace('.',','):n)+' m',hh=Math.min(T(3.8),L/(txt.length*.65));if(hh<T(2.5))return;
+  const d=`M${F(a[0])} ${F(a[1])}L${F(b[0])} ${F(b[1])}${k(a,1)}${k(b,1)}`;
+  // Two strokes keep measured endpoints visible against dark cabinetry,
+  // pale floors and furniture; the paper halo does not change model geometry.
+  o.push(`<path d="${d}" fill="none" stroke="${paper}" stroke-width="${lw(1.1)}" stroke-linecap="round"/>`,`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${lw(.42)}" stroke-linecap="round"/>`,`<text data-dim-metres="${n}" x="${F(m[0])}" y="${F(m[1]-hh*.42)}" font-size="${F(hh)}" font-weight="700" text-anchor="middle" transform="rotate(${F(ang)} ${F(m[0])} ${F(m[1])})" stroke="${paper}" stroke-width="${F(hh*.34)}" stroke-linejoin="round" paint-order="stroke" fill="${ink}">${txt}</text>`)});
+ return o.length?`<g data-dims="" data-dimension-unit="m" aria-label="${es?'Cotas en metros':'Dimensions in metres'}">${o.join('')}</g>`:''}
+
 
 /* ---------- Cambiar muebles ---------- */
 /* Para cada mueble de Axo, los modelos de la biblioteca que lo pueden reemplazar (todos de la casa, hechos a la misma orientación). */
