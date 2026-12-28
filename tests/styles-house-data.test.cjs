@@ -19,7 +19,11 @@ test('Actual Styles library house produces a physically larger readable data she
  const fs=require('node:fs'),path=require('node:path');globalThis.window=globalThis;await import('../cad-dxf-parser.js');
  const {read,sheet,STYLES,PAGES}=await import('../styles/engine.mjs'),{withStylesHouseData}=await import('../styles/house-data.mjs');
  const raw=fs.readFileSync(path.resolve(__dirname,'../styles/example.dxf'),'utf8'),S=read(globalThis.CAD2DDxfParser.parse(raw,{explodeInserts:true,tagBlocks:true})),B=sheet(S,STYLES[0],{page:'a3p',scale:'50',es:true}),R=withStylesHouseData(B,S,{es:true,PAGES,page:'a3p'});
- assert.equal(S.rooms.length,4);assert.equal(R.scale,50);assert.equal(R.houseData.tables,5);assert.equal(R.houseData.paper,'a2l');assert.ok(R.svg.includes('62,07 m²'));assert.ok(R.svg.includes('75,18 m²'));assert.ok(!/\sdata-(?:entry|north)(?=\s|\/?>)(?!\s*=)/.test(R.svg),'packaged SVG uses valid XML attributes');
+ assert.equal(S.rooms.length,4);assert.equal(R.scale,50);assert.equal(R.houseData.tables,5);assert.equal(R.houseData.paper,'a2l');
+ const wide=sheet(S,STYLES[0],{page:'a3l',scale:'50',es:true}),large=withStylesHouseData(wide,S,{es:true,PAGES,page:'a3l',textScale:200});
+ assert.equal(large.scale,50);assert.equal(large.houseData.tables,5);
+ assert.ok(large.W*large.H<=841*594,'Use both margins before growing A1 to A0');
+ assert.ok(R.svg.includes('62,07 m²'));assert.ok(R.svg.includes('75,18 m²'));assert.ok(!/\sdata-(?:entry|north)(?=\s|\/?>)(?!\s*=)/.test(R.svg),'packaged SVG uses valid XML attributes');
 });
 test('house documentation uses white or cream paper, never the palette; changes only known full-page paper',async()=>{
  const {housePaper,neutralHouseArtwork,withStylesHouseData}=await import('../styles/house-data.mjs');
@@ -30,4 +34,23 @@ test('house documentation uses white or cream paper, never the palette; changes 
  const dark={...amber,svg:amber.svg.replace('fill="#17181c"','fill="#e8e6df"').replace('fill="#cdcfda"','fill="#15171b"')};
  const d=withStylesHouseData(dark,scene,{PAGES,page:'a3p',model:null,paper:'cream'});assert.ok(d.houseData.artPaperRetained);assert.match(d.svg,/<\/defs><rect width="297" height="420" fill="#15171b"\/>/);assert.ok(d.svg.includes('data-house-paper="#fff8e8"'));assert.ok(d.svg.includes('fill="#24272b"'));
  const geometry=amber.svg.replace('<rect width="297" height="420" fill="#cdcfda"/>','<rect x="12" width="297" height="420" fill="#cdcfda"/>');assert.equal(neutralHouseArtwork(geometry,297,420,'#ffffff').svg,geometry);
+});
+test('larger schedule type is packed before layout without resizing the original plan',async()=>{
+ const {withStylesHouseData}=await import('../styles/house-data.mjs');
+ const f=textScale=>withStylesHouseData(base,scene,{es:true,PAGES,page:'a3p',model,textScale});
+ const initial=f(100);
+ for(const pct of [115,125,150,175,200]){
+  const r=f(pct);
+  assert.equal(r.houseData.textScale,pct);
+  assert.equal(r.scale,base.scale);assert.equal(r.houseData.baseW,base.W);assert.equal(r.houseData.baseH,base.H);
+  assert.equal(r.houseData.rows,initial.houseData.rows);
+  assert.ok(r.svg.includes('font-size="'+(2.9*pct/100).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+'"'));
+  const blocks=[...r.svg.matchAll(/data-house-table="[^"]+" transform="translate\(([\d.]+) ([\d.]+)\)"[^>]*><rect width="([\d.]+)" height="([\d.]+)"/g)].map(x=>x.slice(1).map(Number));
+  assert.equal(blocks.length,initial.houseData.tables);
+  for(const [i,[x,y,w,h]] of blocks.entries()){
+   assert.ok(x+w<=r.W+.01&&y+h<=r.H+.01&&(x>=base.W||y>=base.H));
+   for(const [a,b,c,d] of blocks.slice(0,i))assert.ok(x>=a+c||a>=x+w||y>=b+d||b>=y+h);
+  }
+ }
+ assert.equal(f(Infinity).svg,initial.svg);
 });

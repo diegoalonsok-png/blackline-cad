@@ -69,3 +69,14 @@ export function detectNorth(d){
  if(!found.length||found.some(t=>!same(t,found[0])))return null;
  return {turn:degrees(Math.round(found[0])),basis:'dxf-label'};
 }
+
+// Automatic illustration uses one oblique ray across all windows. The sign
+// favours a side-lit back wall in the current cut. The returned ray is in CAD
+// axes so plan, section, photo and the north-based override agree.
+export function automaticSun(windows,rot=(x,y)=>[x,y]){
+ const source=windows.reduce((a,b)=>!a||a.w*a.h<b.w*b.h?b:a,null);
+ if(!source)return null;
+ const [x,y]=source.n,[lateral]=rot(x,y);
+ const a=(lateral<-.01?-1:1)*(Math.abs(lateral)>.5?33:42)*R,c=Math.cos(a),s=Math.sin(a);
+ return {ray:[x*c-y*s,y*c+x*s]};
+}

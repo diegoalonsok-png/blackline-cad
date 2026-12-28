@@ -144,7 +144,7 @@ test('browser: ARQASSIST resize, Blocks, AXO and Foreman', {timeout:240000},asyn
    await until('document.querySelector("#try")?.value==="'+id+'"&&document.querySelector("#sheet svg[data-view=section] [data-section] polygon")');
    assert.equal(await evaluate(`(async()=>{
     const sel=document.querySelectorAll('#axo3 select'),current=STYLES_APP.last;
-    if(sel.length!==4||!current.faces)return 'missing controls or faces';
+    if(sel.length<4||!current.faces)return 'missing controls or faces';
     if(!current.svg.includes('Verde petróleo'))return 'wrong initial style';
     const dims=()=>Array.from(document.querySelectorAll('#sheet text'),e=>e.textContent).filter(t=>/^\\d+,\\d+$/.test(t)).join('|');
     const cut=sel[2].value,dimensions=dims(),seen=new Set();

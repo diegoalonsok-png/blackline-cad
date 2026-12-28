@@ -64,9 +64,9 @@ test('browser: Styles presentation controls render the same area and toggle dime
    assert.equal(await ev('document.querySelector("#styles-sun").checked'),false);
    console.log('Styles: WebGL camera and sun state verified');
   }else console.log('Styles: WebGL unavailable; verified SVG and axonometric fallback');
-  // Primary button opens the proven AXO sheet editor; source and native editor stay separate.
+  // The optional embedded editor still opens AXO; source and native editor stay separate.
   {const sourceBefore=await ev('STYLES_APP.scene.box.join(",")');
-  await click('multi-sheet');
+  await ev('document.querySelector("#local-layout-options").open=true');await click('embedded-sheet');
   const doc='document.querySelector("#styles-sheet-frame").contentDocument';
   await until('document.querySelector("#styles-sheet-frame")&&'+doc+'.querySelector("#sheets[open] [data-vp=plan0]")');
   assert.ok(await ev(doc+'.querySelectorAll("#sheets [data-vp]").length')>=2);
@@ -115,7 +115,7 @@ test('browser: Styles presentation controls render the same area and toggle dime
   // Native Styles compositor, not the Axo iframe/modal. The first viewport
   // is the selected open/camera view; all additions are real renderer output.
   const priorView=await ev('document.querySelector("#views [aria-checked=true]").textContent'),priorLook=await ev('document.querySelector("#styles [aria-checked=true]").textContent');
-  await click('native-sheet');
+  await click('local-sheet');
   const readyN=n=>until('STYLES_APP.last?.nativeSheet&&document.querySelectorAll("#sheet [data-vp-art]").length==='+n);
   await readyN(1);assert.equal(await ev('!!document.querySelector("#styles-sheet-dialog")'),false);
   assert.equal(await ev('document.querySelector("#views [aria-checked=true]").textContent'),priorView);
@@ -184,7 +184,7 @@ test('browser: Styles presentation controls render the same area and toggle dime
   const imported=await ev('(async()=>{let src=await (await fetch("/styles/example.dxf")).text();const marker=/(\\r?\\n\\s*0\\r?\\nSECTION\\r?\\n\\s*2\\r?\\nENTITIES\\r?\\n)/i,tail="0\\nLINE\\n8\\n0\\n10\\n35\\n20\\n20\\n11\\n45\\n21\\n20\\n";if(!marker.test(src))throw Error("DXF fixture");src=src.replace(marker,"$1"+tail);const bytes=new TextEncoder().encode(src).buffer;const bin=await new Promise((ok,no)=>{const w=new Worker("/cad-dwg-local-worker.js",{type:"module"}),timer=setTimeout(()=>{w.terminate();no(Error("DWG timeout"))},60000);w.onmessage=e=>{clearTimeout(timer);w.terminate();e.data.error?no(Error(e.data.error)):ok(e.data.output)};w.onerror=()=>{clearTimeout(timer);w.terminate();no(Error("DWG worker"))};w.postMessage({bytes,direction:"dxf-dwg"},[bytes])});await window.STYLES_APP.open(new File([bin],"complete.dwg"),true);const {scene,last}=window.STYLES_APP;return {full:scene.fullDrawing,span:scene.box[2]-scene.box[0],view:document.querySelector("#views [aria-checked=true]").textContent,fit:last.fits,scale:document.querySelector("#scale").value,detail:scene.lines.some(q=>Math.abs(Math.hypot(q.s[2]-q.s[0],q.s[3]-q.s[1])-10)<.02&&Math.max(q.s[0],q.s[2])>scene.box[0]+30)}})()');
   assert.equal(imported.full,true);assert.ok(imported.span>40);assert.equal(imported.view,"Planta en color");assert.equal(imported.scale,"auto");assert.equal(imported.fit,true);assert.equal(imported.detail,true);
   await click('full-view');assert.ok(await ev('window.STYLES_APP.last.fits'));
-  await click('native-sheet');await readyN(1);await ev('(async()=>{const text=await (await fetch("/styles/example.dxf")).text();await STYLES_APP.open(new File([text],"new-source.dxf"),true);return true})()');await until('STYLES_APP.last&&!STYLES_APP.last.nativeSheet');assert.equal(await ev('document.querySelector("#native-sheet-panel").hidden&& !document.querySelector("#sheet [data-vp-art]")'),true,'source change clears old viewport drawings');
+  await click('local-sheet');await readyN(1);await ev('(async()=>{const text=await (await fetch("/styles/example.dxf")).text();await STYLES_APP.open(new File([text],"new-source.dxf"),true);return true})()');await until('STYLES_APP.last&&!STYLES_APP.last.nativeSheet');assert.equal(await ev('document.querySelector("#native-sheet-panel").hidden&& !document.querySelector("#sheet [data-vp-art]")'),true,'source change clears old viewport drawings');
   assert.deepEqual(errors.filter(s=>/shader|webglprogram|styles\/app\.mjs|styles\/interior\.mjs/i.test(s)),[]);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
 });

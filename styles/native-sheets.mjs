@@ -1,6 +1,6 @@
 /* In-place Styles compositor: actual independent Styles render requests,
    AXO viewport gestures and placement. Interaction overlays never export. */
-import {viewports,nest} from '../axo/sheets.mjs?v=styles-native1';
+import {viewports,nest} from '../axo/sheets.mjs?v=styles-native3';
 import {titleSVG,freeLabelsSVG,labelEditor} from './native-labels.mjs?v=1';
 const F=n=>+n.toFixed(3),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),clone=structuredClone,num=Number.isFinite;
 export const MAX_VIEWPORTS=6;
@@ -110,5 +110,8 @@ export function nativeSheets({panel,host,render,apply,commit,read,styleOf,styleO
  $('native-vp-arrange').onclick=()=>{items=arranged(items,W,H);for(const q of items)q.render=null;vw?.reset(true);ui();refresh()};
  $('native-vp-paper').oninput=e=>{paper=e.target.value;commitSheet()};
  $('native-vp-exit').onclick=()=>{stop();notice(true)};
- return {get active(){return active},start,stop,sync,refreshAll:()=>{if(active){for(const q of items)q.render=null;refresh()}},get count(){return items.length}};
+ return {get active(){return active},get layout(){
+  if(!active||busy||!items.length||items.some(q=>!q.render))return null;
+  return {paper,labels:notes.list,items:items.map(q=>({...q,view:q.cfg.view,caption:q.title,label:label(q)}))}
+ },start,stop,sync,refreshAll:()=>{if(active){for(const q of items)q.render=null;refresh()}},get count(){return items.length}};
 }

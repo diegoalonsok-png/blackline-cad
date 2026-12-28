@@ -69,5 +69,12 @@ button,input,select{font:inherit;color:inherit;background:var(--paper);border:1p
 
 /* Native multiple viewport sheet. Actual AXO interaction overlays, Styles drawing. */
 .native-sheet-panel{border:1px solid var(--line);border-radius:8px;padding:10px;margin:12px 0;background:var(--paper);display:grid;gap:8px}.native-sheet-panel[hidden]{display:none}.native-sheet-panel h2,.native-sheet-panel p{margin:0}.native-sheet-panel p,.native-sheet-panel small{font-size:.82rem;color:var(--soft)}.native-vp-buttons{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.native-vp-buttons button{font-size:.8rem;padding:6px}.native-vp-buttons label{display:flex;gap:5px;align-items:center;font-size:.85rem}.native-vp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.native-vp-grid input{width:100%;min-width:0}.native-vp-host{position:relative;display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;touch-action:none}.native-vp-host>svg{max-width:100%;max-height:100%;width:auto;height:100%;box-shadow:0 10px 34px #1b1e2a3d;user-select:none}.native-vp-host>svg [data-vp-ui]{touch-action:none}.native-sheet-active>.blZoom{display:none!important}.native-vp-host [data-vp]{outline:none}.native-vp-host [data-vp]:focus-visible{stroke:#236ac6;stroke-width:1}.native-vp-host [data-h]{touch-action:none}@media(max-width:880px){.native-vp-host{height:auto;min-height:0}.native-vp-host>svg{height:auto;max-height:70vh}}
+/* Interior photo and data schedule controls inherit the light/dark palette. */
+#views [data-view=photo]{display:flex;align-items:center;gap:9px}
+#views [data-view=photo]::before{content:"";width:15px;height:15px;border:1px solid currentColor;border-radius:3px;background:linear-gradient(145deg,transparent 43%,var(--sun) 44% 66%,transparent 67%)}
+#house-data-size-wrap:not([hidden]),#house-data-paper-wrap:not([hidden]){display:flex;align-items:center;gap:6px;font-size:14px}
+#house-data-size,#house-data-paper{font:inherit;padding:7px;border-radius:5px}
+#axo3 input[type=range]{accent-color:var(--ink)}
+#styles-blinds,#styles-sun-strength{accent-color:#b77c20!important}
 
 .native-label-panel{margin:0;padding:8px;min-width:0;border:1px solid var(--line);border-radius:6px;display:grid;gap:7px}.native-label-panel legend{font-weight:650;font-size:.85rem}.native-label-panel label{font-size:.82rem}.native-label-panel select,.native-label-panel input{max-width:100%;min-width:0}.native-vp-host [data-label-ui]{cursor:move;touch-action:none;pointer-events:all}

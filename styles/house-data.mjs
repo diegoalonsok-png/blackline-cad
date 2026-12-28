@@ -38,9 +38,11 @@ export function stylesHouseTables(scene,{es=false,height=2.7,scope='',model}={})
 const textW=(s,h)=>Array.from(String(s)).reduce((n,c)=>n+h*(/[ilI.,'!| ]/.test(c)?.28:/[MW@%]/.test(c)?.8:.55),0);
 function wrap(s,w,h){s=String(s??'');if(!s)return [''];const lines=[];let line='';for(const word of s.split(/\s+/)){if(textW((line?line+' ':'')+word,h)<=w){line+=(line?' ':'')+word;continue}if(line){lines.push(line);line=''}for(const c of word){if(line&&textW(line+c,h)>w){lines.push(line);line=''}line+=c}}if(line)lines.push(line);return lines.length?lines:['']}
 const ROW=4.2,PAD=2.1,FONT=2.9,TITLE=3.6;
-function measure(T){
+function measure(T,factor){
+ // Scale type and its cell together before packing. Keep rule weights in mm.
  const title=wrap(T.title,T.W-2*PAD,TITLE),th=title.length*4.9+4,rows=T.rows.map(R=>{const cells=T.w.map((w,i)=>wrap(R[i]??'',w-2*PAD,FONT));return {cells,h:Math.max(6.3,...cells.map(c=>c.length*ROW+3))}});
- return {...T,titleLines:title,titleH:th,renderRows:rows,H:th+sum(rows.map(r=>r.h))}
+ return {...T,factor,w:T.w.map(x=>x*factor),W:T.W*factor,titleLines:title,titleH:th*factor,
+  renderRows:rows.map(row=>({...row,h:row.h*factor})),H:(th+sum(rows.map(r=>r.h)))*factor}
 }
 function place(tables,W,H,x,y){const gap=7,colW=Math.max(...tables.map(T=>T.W));if(W<colW||H<Math.max(...tables.map(T=>T.H)))return null;const count=Math.max(1,Math.floor((W+gap)/(colW+gap))),heights=Array(count).fill(0),out=[];
  for(const T of tables){let j=-1;for(let i=0;i<count;i++)if(heights[i]+T.H<=H+.001&&(j===-1||heights[i]<heights[j]))j=i;if(j<0)return null;out.push({T,x:x+j*(colW+gap),y:y+heights[j]});heights[j]+=T.H+gap}return out;
@@ -50,16 +52,31 @@ function paperLayout(tables,W,H,PAGES,page){
  // Only larger physical paper can be used: the source sheet stays at x=0,y=0 and 1:1.
  const family=/^a[0-9]/.test(page)?'iso':/^ar/.test(page)?'arch':null,all=Object.entries(PAGES||{}).filter(([k,d])=>d?.length===2&&d[0]>=W-.001&&d[1]>=H-.001&&d[0]*d[1]>W*H+1&&!['post','square','story','wide'].includes(k));
  const same=k=>family==='iso'?/^a[0-9]/.test(k):family==='arch'?/^ar/.test(k):true,candidates=all.sort((a,b)=>(Number(!same(a[0]))-Number(!same(b[0])))||a[1][0]*a[1][1]-b[1][0]*b[1][1]||Math.min(Math.abs(a[1][0]-W),Math.abs(a[1][1]-H))-Math.min(Math.abs(b[1][0]-W),Math.abs(b[1][1]-H))||Math.abs(a[1][1]-H)-Math.abs(b[1][1]-H));
- for(const [key,[w,h]] of candidates){const side=place(tables,w-W-gap-margin,h-2*margin,W+gap,margin);if(side)return {W:w,H:h,key,positions:side};const below=place(tables,w-2*margin,h-H-gap-margin,margin,H+gap);if(below)return {W:w,H:h,key,positions:below}}
+ for(const [key,[w,h]] of candidates){
+  const right=(rows,height=h-2*margin)=>place(rows,w-W-gap-margin,height,W+gap,margin);
+  const under=(rows,width=w-2*margin)=>place(rows,width,h-H-gap-margin,margin,H+gap);
+  const positions=right(tables)||under(tables);
+  if(positions)return {W:w,H:h,key,positions};
+  // Keep each table intact. Try both ways of allocating the lower-right
+  // corner before paying for a larger sheet. Preserve reading order.
+  if(w<=W+gap+margin||h<=H+gap+margin)continue;
+  for(let n=1;n<tables.length;n++){
+   const head=tables.slice(0,n),tail=tables.slice(n),a=right(head);if(!a)break;
+   const b=under(tail,W-margin);
+   if(b)return {W:w,H:h,key,positions:a.concat(b)};
+   const c=right(head,H-margin),d=c&&under(tail);
+   if(d)return {W:w,H:h,key,positions:c.concat(d)}
+  }
+ }
  // Very large schedules never get scaled down or cut off; use a custom sheet.
  const colW=Math.max(...tables.map(T=>T.W)),stack=sum(tables.map(T=>T.H+7))-7,cols=Math.max(1,Math.ceil(stack/Math.max(H-2*margin,220))),w=W+gap+cols*(colW+7)+margin,h=Math.max(H,...tables.map(T=>T.H+2*margin),Math.ceil(stack/cols+2*margin+Math.max(...tables.map(T=>T.H)))),positions=place(tables,w-W-gap-margin,h-2*margin,W+gap,margin)||place(tables,colW,stack,W+gap,margin);
  return {W:w,H:positions?Math.max(h,...positions.map(q=>q.y+q.T.H+margin)):h,key:'custom',positions:positions||[]}
 }
 function mix(a,b,k){const A=a.match(/[0-9a-f]{2}/gi)||['ff','ff','ff'],B=b.match(/[0-9a-f]{2}/gi)||['00','00','00'];return '#'+[0,1,2].map(i=>Math.round(parseInt(A[i],16)*(1-k)+parseInt(B[i],16)*k).toString(16).padStart(2,'0')).join('')}
-function tableSVG(T,x,y,paper,ink){const out=['<g data-house-table="'+esc(T.id)+'" transform="translate('+F(x)+' '+F(y)+')" font-family="Helvetica Neue,Arial,sans-serif" fill="'+ink+'">'],edge=mix(paper,ink,.36),band=mix(paper,ink,.09),tx=(x,y,s,h,b=false)=>'<text x="'+F(x)+'" y="'+F(y)+'" font-size="'+h+'"'+(b?' font-weight="700"':'')+'>'+esc(s)+'</text>';
- out.push('<rect width="'+F(T.W)+'" height="'+F(T.H)+'" fill="'+paper+'" stroke="'+edge+'" stroke-width=".32"/>');T.titleLines.forEach((s,i)=>out.push(tx(PAD,4.5+i*4.9,s,TITLE,true)));
+function tableSVG(T,x,y,paper,ink){const k=T.factor,out=['<g data-house-table="'+esc(T.id)+'" transform="translate('+F(x)+' '+F(y)+')" font-family="Helvetica Neue,Arial,sans-serif" fill="'+ink+'">'],edge=mix(paper,ink,.36),band=mix(paper,ink,.09),tx=(x,y,s,h,b=false)=>'<text x="'+F(x)+'" y="'+F(y)+'" font-size="'+h+'"'+(b?' font-weight="700"':'')+'>'+esc(s)+'</text>';
+ out.push('<rect width="'+F(T.W)+'" height="'+F(T.H)+'" fill="'+paper+'" stroke="'+edge+'" stroke-width=".32"/>');T.titleLines.forEach((s,i)=>out.push(tx(PAD*k,(4.5+i*4.9)*k,s,F(TITLE*k),true)));
  let at=T.titleH;T.renderRows.forEach((row,ri)=>{if(ri===0)out.push('<rect y="'+F(at)+'" width="'+F(T.W)+'" height="'+F(row.h)+'" fill="'+band+'"/>');out.push('<path d="M0 '+F(at)+'H'+F(T.W)+'" stroke="'+edge+'" stroke-width=".2" fill="none"/>');
-  let xx=0;row.cells.forEach((cell,j)=>{if(j)out.push('<path d="M'+F(xx)+' '+F(at)+'v'+F(row.h)+'" stroke="'+edge+'" stroke-width=".18" fill="none"/>');cell.forEach((s,i)=>out.push(tx(xx+PAD,at+4+i*ROW,s,FONT,ri===0)));xx+=T.w[j]});at+=row.h});
+  let xx=0;row.cells.forEach((cell,j)=>{if(j)out.push('<path d="M'+F(xx)+' '+F(at)+'v'+F(row.h)+'" stroke="'+edge+'" stroke-width=".18" fill="none"/>');cell.forEach((s,i)=>out.push(tx(xx+PAD*k,at+(4+i*ROW)*k,s,F(FONT*k),ri===0)));xx+=T.w[j]});at+=row.h});
  return out.join('')+'</g>'
 }
 export const HOUSE_PAPERS=Object.freeze({white:'#ffffff',cream:'#fff8e8'});
@@ -88,13 +105,20 @@ export function neutralHouseArtwork(svg,W,H,paper){
  const next=prior.replace(/(\bfill\s*=\s*["\x27])#[0-9a-f]{6}(["\x27])/i,'$1'+paper+'$2');
  return {svg:svg.slice(0,at)+next+svg.slice(at+prior.length),changed:next!==prior,retained:false};
 }
-export function withStylesHouseData(base,scene,{es=false,height=2.7,scope='',PAGES={},page='',paper,model}={}){
+export function withStylesHouseData(base,scene,{es=false,height=2.7,scope='',PAGES={},page='',paper,model,textScale=100}={}){
  if(!base?.svg||!positive(base.W)||!positive(base.H)||!scene)return base;
- const tables=stylesHouseTables(scene,{es,height,scope,model}).map(measure),L=paperLayout(tables,base.W,base.H,PAGES,page),match=base.svg.match(/<svg\b[^>]*>/i);if(!match)return base;
+ const factor=[100,115,125,150,175,200].includes(+textScale)?+textScale/100:1;
+ const tables=stylesHouseTables(scene,{es,height,scope,model}).map(t=>measure(t,factor)),L=paperLayout(tables,base.W,base.H,PAGES,page),match=base.svg.match(/<svg\b[^>]*>/i);if(!match)return base;
  // Nested svg uses unitless dimensions in the outer mm-based viewBox, so an
  // original 1:50 drawing remains 1:50 on the expanded page. The artwork itself is unchanged.
  const P=housePaper(paper),ink='#24272b',doc=neutralHouseArtwork(base.svg,base.W,base.H,P),neutralHeader=doc.svg.match(/<svg\b[^>]*>/i);
  const header=neutralHeader[0].replace(/\s(?:width|height|x|y)=(?:"[^"]*"|'[^']*')/gi,'').replace(/>$/,' x="0" y="0" width="'+base.W+'" height="'+base.H+'">'),art=doc.svg.slice(neutralHeader.index).replace(neutralHeader[0],header).replace(/<[^!?][^>]*>/g,tag=>tag.replace(/(\sdata-[\w:-]+)(?=\s|\/?>)(?!\s*=)/g,'$1=""'));
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+F(L.W)+'mm" height="'+F(L.H)+'mm" viewBox="0 0 '+F(L.W)+' '+F(L.H)+'"><rect width="'+F(L.W)+'" height="'+F(L.H)+'" fill="'+P+'"/><g data-styles-original-drawing="" data-width-mm="'+base.W+'" data-height-mm="'+base.H+'">'+art+'</g><g data-styles-house-data="" data-house-paper="'+P+'" data-table-count="'+L.positions.length+'">'+L.positions.map(q=>tableSVG(q.T,q.x,q.y,P,ink)).join('')+'</g></svg>';
- return {...base,W:L.W,H:L.H,svg,houseData:{paper:L.key,paperColor:P,artPaperRetained:doc.retained,baseW:base.W,baseH:base.H,tables:L.positions.length,rows:tables.reduce((n,t)=>n+t.rows.length,0)}}
+ const result={...base,W:L.W,H:L.H,svg,houseData:{textScale:Math.round(100*factor),paper:L.key,paperColor:P,artPaperRetained:doc.retained,baseW:base.W,baseH:base.H,tables:L.positions.length,rows:tables.reduce((n,t)=>n+t.rows.length,0)}};
+ // Provide one movable viewport per table on request, never the complete composite as a single image.
+ Object.defineProperty(result,'transferArt',{get:()=>({base,tables:L.positions.map(({T,x,y})=>({
+   x,y,w:T.W,h:T.H,label:T.title,view:'schedule',
+   svg:'<svg xmlns="http://www.w3.org/2000/svg" width="'+F(T.W)+'mm" height="'+F(T.H)+'mm" viewBox="0 0 '+F(T.W)+' '+F(T.H)+'">'+tableSVG(T,0,0,P,ink)+'</svg>'
+ }))})});
+ return result
 }

@@ -65,3 +65,19 @@ export function objectLamps(model,rooms){
  return lights.slice(0,16);
 }
 export const mergeLamps=(object,ambient)=>[...(object||[]),...(ambient||[])].slice(0,16);
+
+// Horizontal slats are solids in metres. The fabric curtain can close in
+// front of them. This geometry is also used by the shadow pass.
+export function blindParts(windows,percent){
+ const fraction=Math.max(0,Math.min(100,+percent||0))/100,parts=[];
+ if(!fraction)return parts;
+ for(const q of windows){
+  const offset=q.th/2+.025,x=q.x+q.n[0]*offset,y=q.y+q.n[1]*offset;
+  const n=Math.max(1,Math.ceil(q.h*fraction/.059)),pitch=q.h*fraction/n;
+  for(let i=0;i<n;i++){
+   const slat={t:'box',x,y,z:q.z+q.h-(i+1)*pitch,w:q.w,d:.042,h:Math.min(pitch*.42,i===n-1?.015:.006),rot:q.rot,c:5,k:'furniture',stylesBlind:true,f:q.wall.f||0};
+   parts.push(slat);
+  }
+ }
+ return parts;
+}
