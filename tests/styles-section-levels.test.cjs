@@ -37,8 +37,8 @@ test('Styles spot-level reference is sourced, local, estimated, or manually chos
  assert.equal(sourceDatum({...S,texts:[...S.texts,ref(b,'NPT 0.00')]}),null);
 });
 test('Styles section slab layer and spot-level marks are independent, off restores exact sheet, assumed dimensions are labeled, source not altered',()=>{
- const raw=readFileSync(path.join(__dirname,'../assets/ambientes/v1/amb-cocina-09.dxf'),'utf8'),S=read(window.CAD2DDxfParser.parse(raw,{explodeInserts:true,tagBlocks:true}),null,{rawDXF:raw}),d=interiorModel(S),before=JSON.stringify(d.extra);
- for(const perspectivePlan of [false,true]){const f=opts=>interiorSheet(d,{look:'warmstudy',es:true,enhanced:true,cut:35,perspectivePlan,...opts});
+ const raw=readFileSync(path.join(__dirname,'../styles/example.dxf'),'utf8'),S=read(window.CAD2DDxfParser.parse(raw,{explodeInserts:true,tagBlocks:true}),null,{rawDXF:raw}),d=interiorModel(S),before=JSON.stringify(d.extra);
+ for(const perspectivePlan of [false,true]){const f=opts=>interiorSheet(d,{look:'warmstudy',es:true,enhanced:true,room:d.rooms.length-1,side:0,cut:0,perspectivePlan,...opts});
   const off=f({}),slab=f({showSlabs:true,slabThickness:.26}),lev=f({levelMarks:true,levelDatum:-.45}),both=f({showSlabs:true,levelMarks:true,levelDatum:-.45,slabThickness:.26,dimensions:false});
   assert.doesNotMatch(off.svg,/data-section-slabs|data-section-level-marks/);assert.ok(slab.slabCount>0);assert.match(slab.svg,/data-section-slabs="true"/);assert.doesNotMatch(slab.svg,/data-section-level-marks/);
   assert.match(slab.svg,/Losa indicativa · supuesta 0,26 m|Contorno de losa DXF · espesor supuesto 0,26 m|Losa DXF/);
@@ -48,4 +48,10 @@ test('Styles section slab layer and spot-level marks are independent, off restor
   assert.equal(f({showSlabs:false,levelMarks:false,levelDatum:-.45,slabThickness:.26}).svg,off.svg);
  }
  assert.equal(JSON.stringify(d.extra),before);
+});
+
+test('A cut with no supported slab outline does not invent one',()=>{
+ const raw=readFileSync(path.join(__dirname,'../assets/ambientes/v1/amb-cocina-09.dxf'),'utf8'),S=read(window.CAD2DDxfParser.parse(raw,{explodeInserts:true,tagBlocks:true}),null,{rawDXF:raw}),d=interiorModel(S);
+ const result=interiorSheet(d,{look:'warmstudy',es:true,enhanced:true,cut:35,showSlabs:true});
+ assert.equal(result.slabCount,0);assert.doesNotMatch(result.svg,/data-section-slab="true"/);assert.match(result.svg,/No hay contorno de losa en este corte/);
 });
