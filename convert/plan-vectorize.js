@@ -1,16 +1,17 @@
 /* One floor-plan page at a time, explicit scale; no remote processing. */
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id),T=globalThis.BlacklinePlanTrace,A=globalThis.BlacklinePlanArchitecture,C=globalThis.BlacklinePlanCalibration;
+const $=id=>document.getElementById(id),T=globalThis.BlacklinePlanTrace,A=globalThis.BlacklinePlanArchitecture,C=globalThis.BlacklinePlanCalibration,F=globalThis.BlacklinePlanLoop;
 let lang=new URLSearchParams(location.search).get('lang')==='es'?'es':'en';
 const L=(a,b)=>lang==='es'?a:b,source=document.createElement('canvas'),preview=$('preview');
 let file=null,pdf=null,pdfPage=1,renderScale=1,method='raster',points=[],points2=[],marking=false,markTarget=1,drawing=null,busy=false;
-let statusPair=null,statusError=false;
+let statusPair=null,statusError=false,loopState=null,loopRunning=false,loopCancel=false,loopRevision=0;
+const parseCAD=text=>CAD2DDxfParser.parse(text,{explodeInserts:true,tagBlocks:true});
 function status(es,en,error=false){statusPair=[es,en];statusError=error;$('status').textContent=L(es,en);$('status').classList.toggle('error',error)}
 function translate(){
  document.documentElement.lang=lang;for(const n of document.querySelectorAll('[data-es]')){n.dataset.en??=n.textContent;n.textContent=L(n.dataset.es,n.dataset.en)}
  $('language').textContent=L('English','Español');$('back').href='/convert/?lang='+lang;$('mind').href='/mind/?lang='+lang;
- if(statusPair)status(...statusPair,statusError);update();
+ if(statusPair)status(...statusPair,statusError);renderLoop();update();
 }
 function refValue(n){const key=n===1?'':'2';return {kind:$('referenceType'+key).value,points:n===1?points:points2,metres:Number($('metres'+key).value)*($('units'+key).value==='cm'?.01:1)}}
 function calibrationNow(){return C.resolve(refValue(1),$('secondaryEnabled').checked?refValue(2):null,$('confirmEstimated').checked)}
@@ -40,13 +41,24 @@ function update(){
  $('mark').disabled=busy||!file;$('review').disabled=busy||!file||!ok;$('dxf').disabled=$('dwg').disabled=$('calibration-report').disabled=busy||!drawing||!ok;
  $('file').disabled=$('page').disabled=$('mode').disabled=$('metres').disabled=$('threshold').disabled=$('invert').disabled=$('minArea').disabled=$('imageMethod').disabled=$('normalizeLight').disabled=$('exportBlocks').disabled=$('recognizeDoors').disabled=busy;
  $('architectSettings').hidden=$('imageMethod').value!=='architectural';$('layerLegend').hidden=!drawing?.layers;$('audit').hidden=!drawing?.audit;if(drawing?.audit){const a=drawing.audit,t=a.thickness?a.thickness.map(v=>(v*100).toFixed(1)).join('–')+' cm':'–';$('audit').textContent=L('Capataz · espesores de franjas: '+t+'; '+a.contacts+' encuentros de rectángulos; '+a.unsupportedPixels+' píxeles de muro sin soporte. '+a.outlineBands+' franjas delineadas ('+a.outlinedArea.toFixed(2)+' m² de interior reconstruido). Puertas candidatas: '+a.doorCandidates+'. Sin certificación semántica.','Foreman · strip thickness: '+t+'; '+a.contacts+' rectangle contacts; '+a.unsupportedPixels+' unsupported wall pixels. '+a.outlineBands+' outlined bands ('+a.outlinedArea.toFixed(2)+' m² reconstructed interior). Door candidates: '+a.doorCandidates+'. No semantic certification.')}
+ $('cancelLoop').hidden=!loopRunning;$('loopChoice').disabled=busy||!loopState?.choices?.length;$('diffOption').hidden=!drawing?.diff;$('diffLegend').hidden=!drawing?.diff||!$('showDiff').checked;
  $('rasterSettings').hidden=!!pdf&&method==='vector'&&$('mode').value==='auto';
  $('instructions').textContent=file?(marking?L('Marcá dos extremos de la referencia '+markTarget+'.','Mark both ends of reference '+markTarget+'.'):L('Comprobá que la referencia coincide con la cota.','Check that the reference matches the dimension.')):L('Cargá una planta para empezar.','Load a floor plan to begin.');
 }
-function invalidate(){drawing=null;draw();update()}
+function invalidate(){loopRevision++;loopCancel=true;loopState=null;drawing=null;renderLoop();draw();update()}
+function resetLoop(){loopState=null;renderLoop();$('showDiff').checked=false}
 function draw(){
  if(!file||source.width<2)return;
  preview.width=source.width;preview.height=source.height;const g=preview.getContext('2d');g.fillStyle='white';g.fillRect(0,0,preview.width,preview.height);if($('showSource').checked)g.drawImage(source,0,0);
+ if(drawing?.diff&&$('showDiff').checked){
+  const {difference,W,H}=drawing.diff,overlay=document.createElement('canvas');overlay.width=W;overlay.height=H;
+  const q=overlay.getContext('2d'),pixels=q.createImageData(W,H);
+  for(let i=0,j=0;i<difference.length;i++,j+=4){
+   const kind=difference[i];if(!kind)continue;
+   pixels.data[j]=kind===1?230:0;pixels.data[j+1]=kind===1?0:120;pixels.data[j+2]=kind===1?130:255;pixels.data[j+3]=200;
+  }
+  q.putImageData(pixels,0,0);g.imageSmoothingEnabled=false;g.drawImage(overlay,0,0,preview.width,preview.height);g.imageSmoothingEnabled=true;
+ }
  const ui=Math.max(1,preview.width/750);g.lineWidth=ui*1.25;g.strokeStyle='#00a980';
  if(drawing?.paths&&$('showGeometry').checked){
   const colors=drawing.layers?{[A.WALL]:'#007fa9',[A.REVIEW]:'#c57903',[A.TRACE]:'#00a980'}:{all:'#00a980'};
@@ -66,7 +78,7 @@ function draw(){
  }
 }
 function resetCalibration(){
- points=[];points2=[];drawing=null;marking=true;markTarget=1;
+ resetLoop();points=[];points2=[];drawing=null;marking=true;markTarget=1;
  for(const key of ['','2']){$('metres'+key).value='';$('referenceType'+key).value='dimension';$('units'+key).value='m'}
  $('secondaryEnabled').checked=$('confirmEstimated').checked=false;
 }
@@ -88,7 +100,7 @@ async function load(f){
  if(busy)return;busy=true;update();status('Leyendo archivo…','Reading file…');
  try{
   if(!f||!f.size||f.size>50*1048576||! /\.(jpe?g|png|pdf)$/i.test(f.name))throw Error('format');
-  if(pdf)await pdf.destroy();pdf=null;file=null;drawing=null;points=[];preview.width=preview.height=1;$('filename').textContent='';
+  if(pdf)await pdf.destroy();pdf=null;file=null;drawing=null;resetLoop();points=[];preview.width=preview.height=1;$('filename').textContent='';
   $('pageLabel').hidden=$('modeLabel').hidden=true;
   if(/\.pdf$/i.test(f.name)){
    pdf=await BC.openPdf(f);$('page').max=pdf.numPages;$('page').value=1;$('pageLabel').hidden=$('modeLabel').hidden=false;$('mode').value='auto';await loadPage();
@@ -128,9 +140,34 @@ $('confirmEstimated').oninput=invalidate;
 for(const id of ['threshold','minArea','invert','mode','imageMethod','normalizeLight','exportBlocks','recognizeDoors'])$(id).oninput=invalidate;
 $('imageMethod').onchange=()=>{$('minArea').value=$('imageMethod').value==='architectural'?'4':'1';invalidate()};
 $('showSource').oninput=$('showGeometry').oninput=draw;
+$('showDiff').oninput=()=>{draw();update()};$('cancelLoop').onclick=()=>{loopCancel=true;$('cancelLoop').disabled=true};
+$('loopChoice').onchange=()=>{if(!busy&&loopState){selectCandidate(+$('loopChoice').value);renderLoop();draw();update()}};
 $('language').onclick=()=>{lang=lang==='es'?'en':'es';const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u);translate()};
+const pct=v=>(100*v).toFixed(1)+'%';
+function renderLoop(){
+ const panel=$('loopPanel');panel.hidden=!loopState;if(!loopState)return;
+ const {passes,choices,best,reason}=loopState,selected=choices.find(c=>c.index===loopState.selected)||best;
+ const reasonText={gate:L('criterio geométrico alcanzado','geometric gate reached'),stable:L('resultado estable','stable result'),time:L('límite de tiempo','time limit'),memory:L('límite de memoria','memory limit'),cancelled:L('detenido por el usuario','stopped by user'),limit:L('límite de pasadas','pass limit')};
+ $('loopSummary').textContent=L('Pasadas: ','Passes: ')+passes.length+' / '+F.MAX_PASSES+' · '+reasonText[reason]+'. '+L('Mejor propuesta: ','Best proposal: ')+(best?.index||'–')+'.';
+ const choice=$('loopChoice');choice.replaceChildren();
+ for(const c of choices){const opt=document.createElement('option');opt.value=c.index;opt.textContent=L('Pasada ','Pass ')+c.index+(c.index===best?.index?L(' · recomendada',' · recommended'):'')+' · '+pct(c.metrics.score);choice.append(opt)}
+ if(selected)choice.value=selected.index;choice.disabled=busy||!selected;
+ $('loopLog').replaceChildren();
+ for(const p of passes){const li=document.createElement('li'),m=p.metrics;li.textContent=L('Pasada ','Pass ')+p.index+' · '+p.config.threshold+' · '+(p.config.normalizeLight?L('luz compensada','light compensated'):L('luz original','original light'))+' · '+(m?L('puntaje ','score ')+pct(m.score)+' · '+L('muros ','walls ')+m.wallCount+' · '+L('puertas ','doors ')+m.doorCount+' · '+L('bloques ','blocks ')+(m.blocks??'–')+' · '+L('por revisar ','review ')+m.reviewEntities+' · '+L('faltantes/sobrantes (px) ','missing/extra (px) ')+m.missing+'/'+m.extra+' · '+L('tinta recuperada ','ink recalled ')+pct(m.recall):L('sin candidato','no candidate'));$('loopLog').append(li)}
+ if(selected){
+  const m=selected.metrics,gate=m.gate&&passes.length>=3&&reason!=='cancelled';
+  $('loopMetrics').textContent=(gate?L('Contraste geométrico supera el umbral; revisión semántica pendiente.','Geometry passes comparison gate; semantic review pending.'):L('No aprobado: revisar geometría y residuales.','Not approved: review geometry and residuals.'))+' '+L('Precisión de tinta ','Ink precision ')+pct(m.precision)+'; '+L('recuperación ','recall ')+pct(m.recall)+'; '+L('cobertura estructural (estimada) ','structural ink coverage (estimate) ')+pct(m.structuralRecall)+'; '+L('soporte de muros ','wall ink support ')+pct(m.wallPrecision)+'; '+L('residuales ','residual ink ')+pct(m.reviewFraction)+'; '+L('posibles vanos tapados ','possible blocked openings ')+m.bridged+'; '+L('solapes (px) ','overlap pixels ')+m.overlaps+'; '+L('muros sin soporte ','unsupported walls ')+m.unsupportedWalls+'; '+L('encuentros ','contacts ')+m.contacts+'.';
+ }else $('loopMetrics').textContent=L('Sin candidato para revisar.','No candidate to review.');
+}
+function selectCandidate(index){
+ const selected=loopState?.choices.find(c=>c.index===index);if(!selected)return;
+ const r=selected.candidate;loopState.selected=index;
+ drawing={calibration:drawing?.calibration||loopState.calibration,text:r.text,paths:r.paths,layers:r.layers,doors:r.doors,raster:true,audit:r.audit,diff:F.auditDXF(parseCAD(r.text),loopState.ref,r.audit,true)};
+ const w=r.counts[A.WALL],n=r.counts[A.REVIEW]+r.counts[A.TRACE];
+ status(w+' rectángulos de muro candidatos · '+r.doors.length+' puertas candidatas · '+n+' contornos por revisar. No son muros certificados.',w+' candidate wall rectangles · '+r.doors.length+' door candidates · '+n+' outlines for review. Not certified walls.');
+}
 $('review').onclick=async()=>{
- const cal=calibrationNow();if(busy||!file||!cal.ok)return;busy=true;drawing=null;update();status('Generando geometría…','Generating geometry…');await new Promise(r=>setTimeout(r,20));
+ const cal=calibrationNow();if(busy||!file||!cal.ok)return;busy=true;drawing=null;resetLoop();loopCancel=false;update();status('Generando geometría…','Generating geometry…');await new Promise(r=>setTimeout(r,20));
  try{
   const k=cal.k;
   if(pdf&&method==='vector'&&$('mode').value==='auto'){
@@ -141,17 +178,23 @@ $('review').onclick=async()=>{
   }else{
    const rgba=source.getContext('2d').getImageData(0,0,source.width,source.height).data;
    if($('imageMethod').value==='architectural'){
-    const r=A.rebuild(rgba,source.width,source.height,{k,threshold:+$('threshold').value,invert:$('invert').checked,minArea:+$('minArea').value,normalizeLight:$('normalizeLight').checked,trace:T.trace,recognizeDoors:$('recognizeDoors').checked});
-    drawing={text:T.dxf(r.paths,k,source.height,r.layers,{blocks:$('exportBlocks').checked,doors:r.doors}),paths:r.paths,layers:r.layers,doors:r.doors,raster:true,audit:r.audit};
-    const w=r.counts[A.WALL],n=r.counts[A.REVIEW]+r.counts[A.TRACE];
-    status(w+' rectángulos de muro candidatos · '+r.doors.length+' puertas candidatas · '+n+' contornos por revisar.'+(w===0?' Sin muros verificables a esta resolución; revisá el original.':' No son muros certificados.'),w+' candidate wall rectangles · '+r.doors.length+' door candidates · '+n+' outlines for review.'+(w===0?' No verifiable wall candidates at this resolution; review the source.':' Not certified walls.'));
+    loopRunning=true;$('cancelLoop').disabled=false;update();
+    const base={threshold:+$('threshold').value,normalizeLight:$('normalizeLight').checked},invert=$('invert').checked,minArea=+$('minArea').value,blocks=$('exportBlocks').checked,recognizeDoors=$('recognizeDoors').checked;
+    const revision=loopRevision,result=await F.run({rgba,w:source.width,h:source.height,k,invert,base,parse:parseCAD,cancelled:()=>loopCancel||revision!==loopRevision,yieldPass:()=>new Promise(r=>setTimeout(r,20)),
+     makeCandidate:config=>{const r=A.rebuild(rgba,source.width,source.height,{k,threshold:config.threshold,invert,minArea,normalizeLight:config.normalizeLight,trace:T.trace,recognizeDoors});const text=T.dxf(r.paths,k,source.height,r.layers,{blocks,doors:r.doors}),blockCount=CAD2DDxfParser.parse(text).entities.filter(e=>e.type==='blockRef').length;return {...r,text,blockCount}},
+     onPass:({passes,bestIndex})=>status('Capataz: '+passes.length+' pasadas · mejor '+(bestIndex||'–')+' · contrastando…','Foreman: '+passes.length+' passes · best '+(bestIndex||'–')+' · comparing…')
+    });
+    if(revision!==loopRevision){resetLoop();drawing=null;status('Cambió la entrada; generá otra revisión.','Input changed; generate another review.');return}
+    loopState=result;loopState.calibration={...cal,rasterWidth:source.width,rasterHeight:source.height,pdfPage:pdf?pdfPage:null};
+    if(loopState.best)selectCandidate(loopState.best.index);
+    else status('Revisión detenida sin candidato.','Review stopped without a candidate.');
    }else{
    const r=T.trace(rgba,source.width,source.height,{threshold:+$('threshold').value,invert:$('invert').checked,minArea:+$('minArea').value});
    drawing={text:T.dxf(r.paths,k,source.height),paths:r.paths,raster:true};status(r.paths.length+' contornos / '+r.vertices+' vértices · '+r.discarded+' motas omitidas. Revisá el trazado.',r.paths.length+' outlines / '+r.vertices+' vertices · '+r.discarded+' specks omitted. Review trace.');
    }
   }
-  drawing.calibration={...cal,rasterWidth:source.width,rasterHeight:source.height,pdfPage:pdf?pdfPage:null};draw();
- }catch(e){drawing=null;report(e);draw()}finally{busy=false;update()}
+  if(drawing)drawing.calibration={...cal,rasterWidth:source.width,rasterHeight:source.height,pdfPage:pdf?pdfPage:null};draw();
+ }catch(e){drawing=null;report(e);draw()}finally{busy=false;loopRunning=false;renderLoop();update()}
 };
 function download(bytes,ext){const url=URL.createObjectURL(new Blob([bytes],{type:ext==='dxf'?'application/dxf':ext==='json'?'application/json':'application/octet-stream'})),a=document.createElement('a');a.href=url;a.download=file.name.replace(/\.[^.]+$/,'')+(pdf?'-p'+pdfPage:'')+(drawing.calibration?.estimated?'-estimated':'-calibrated')+(ext==='json'?'-scale-report':'')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 $('dxf').onclick=()=>{if(drawing&&!busy&&calibrationNow().ok)download(drawing.text,'dxf')};

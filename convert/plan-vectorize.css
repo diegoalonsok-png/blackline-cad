@@ -5,3 +5,5 @@
 .key.door{color:#159244}
 
 .reference-two{border-left:3px solid #377dab;padding-left:.7rem;margin:.7rem 0}.estimate{background:#fff4d9;padding:.6rem;border-radius:6px;color:#704809}.reference-two .row label{min-width:70px}#calibration.error{color:#a32727}#calibration.estimate-text{color:#78530b}
+
+#loopPanel{border:1px solid var(--line);border-radius:8px;padding:.7rem;margin:.7rem 0}#loopPanel h3{font-size:.95rem;margin:0}#loopPanel p{margin:.5rem 0}.loop-log{font-size:.78rem;margin:.5rem 0;padding-left:1.25rem}#diffLegend{font-size:.8rem;margin:.3rem 0;color:var(--fg)}#diffLegend span:first-child{color:#b5096f}#diffLegend span:last-child{color:#006dbd}#cancelLoop{background:#755443}
