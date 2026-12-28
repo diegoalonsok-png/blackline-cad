@@ -1,9 +1,10 @@
 /* Directional daylight on modeled receiving faces. The sun direction at each
-   recognized aperture is the same illustrative inward direction as the floor
-   patch, not a geolocated photometric calculation.
+   recognized aperture shares the chosen global direction and floor patch; the
+   default automatic mode retains illustrative inward rays, never geolocated.
    In light-space [u,t,d], u and t stay constant along a ray; d increases
    toward the room. Clip convex silhouettes there, then map back to the actual
    receiver plane. A blocker must be closer to the aperture than the receiver. */
+import {apertureSpace} from './solar-orientation.mjs?v=1';
 const EPS=1e-7;
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const sub=(a,b)=>a.map((v,i)=>v-b[i]);
@@ -45,7 +46,7 @@ function cropRoom(P,b,pad=0){
 }
 const format=p=>p.map(n=>+n.toFixed(3)).join(',');
 /** Does not mutate solids, apertures or the receiver. Geometry is model metres. */
-export function solarProjector(windows,parts,{local,rot,faces,slope,height}){
+export function solarProjector(windows,parts,{local,rot,faces,slope,height,direction=null}){
  if(!(slope>0&&height>0))return ()=>[];
  const surfaces=[];
  // Capture the actual polygonal model once; use the same solids as the renderer,
@@ -58,13 +59,12 @@ export function solarProjector(windows,parts,{local,rot,faces,slope,height}){
   });
  }
  const lights=windows.flatMap(q=>{
-  const origin=local([q.x,q.y,0]),u=rot(...q.u),n=rot(...q.n),low=Math.max(0,q.z),high=Math.min(height,q.z+q.h),w=q.w/2;
-  if(!(high>low&&w>.1))return [];
+  const space=apertureSpace(q,{local,rot,slope,direction}),low=Math.max(0,q.z),high=Math.min(height,q.z+q.h),w=q.w/2;
+  if(!space||!(high>low&&w>.1))return [];
   const spans=(q.room?.spans||[]).map(s=>bounds3([[s.x0,s.y0,0],[s.x1,s.y0,0],[s.x1,s.y1,0],[s.x0,s.y1,0]].map(local)));
   if(!spans.length)return [];
   const bound=[Math.min(...spans.map(b=>b[0])),Math.max(...spans.map(b=>b[1])),Math.min(...spans.map(b=>b[2])),Math.max(...spans.map(b=>b[3]))];
-  const beam=[n[0]*slope,n[1]*slope,-1],to=p=>{const dx=p[0]-origin[0],dy=p[1]-origin[1],d=dx*n[0]+dy*n[1];return [dx*u[0]+dy*u[1],p[2]+d/slope,d]};
-  const from=([a,t,d])=>[origin[0]+u[0]*a+n[0]*d,origin[1]+u[1]*a+n[1]*d,t-d/slope];
+  const {beam,to,from}=space;
   const rect=[[-w,low],[w,low],[w,high],[-w,high]];
   let blockers=null;
   function occluders(){
