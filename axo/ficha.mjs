@@ -27,6 +27,21 @@ export function toCSV(D,t,num){const q=v=>'"'+String(v).replace(/"/g,'""')+'"',R
  R.push([],[t('Opening','Abertura'),t('Width m','Ancho m'),t('Height m','Alto m'),t('Sill m','Antepecho m'),t('Quantity','Cantidad')]);for(const k of D.kinds)R.push([k.kind==='door'?t('Door','Puerta'):t('Window','Ventana'),num(k.w),num(k.h),num(k.sill),k.n]);
  return '\ufeff'+R.map(r=>r.map(q).join(';')).join('\r\n')}
 export const summary=(D,t,num)=>[[t('Covered area','Superficie cubierta'),num(D.covered)+' m²'],[t('Useful area','Superficie útil'),num(D.useful)+' m²'],[t('Levels','Niveles'),D.levels.length],[t('Enclosed rooms','Ambientes cerrados'),D.rooms],[t('Bedrooms','Dormitorios'),D.bedrooms],[t('Bathrooms','Baños'),D.bathrooms],[t('Height of the walls','Altura de los muros'),num(D.height)+' m'],[t('Inner volume','Volumen interior'),num(D.volume,1)+' m³'],[t('Wall length','Largo de muros'),num(D.walls)+' m'],[t('Wall area without openings','Muros sin aberturas'),num(D.wallArea)+' m²'],[t('Wall volume','Volumen de muros'),num(D.wallVolume)+' m³'],[t('Doors','Puertas'),D.doors],[t('Windows','Ventanas'),D.windows],[t('Glass','Vidrio'),num(D.glass)+' m²']];
+/** Complete house-data tables for a technical sheet, in metres. The model is
+ * the source of truth here; measured heights/volumes are not survey certification. */
+export function houseDataTables(D,t,num){
+ const table=(title,w,rows)=>({title,w,rows,W:sum(w),H:(rows.length+1)*5}),out=[];
+ out.push(table(t('HOUSE DATA SHEET','FICHA DE DATOS DE LA CASA'),[65,34],[[t('Data','Dato'),t('Value','Valor')],...summary(D,t,num).map(([k,v])=>[k,String(v)])]));
+ const H=[t('No.','N.º'),t('Room','Ambiente'),t('Size, m','Medidas, m'),t('Area m²','Superficie m²'),t('Height m','Altura m'),t('Volume m³','Volumen m³'),t('Glass m²','Vidrio m²'),t('Glass/floor %','Vidrio/piso %'),t('Doors','Puertas')],w=[10,53,30,26,21,23,23,25,15];
+ let no=0;for(const [i,l] of D.levels.entries()){
+  const R=l.rooms.map(r=>{const b=(r.spans||[]).reduce((a,b)=>!a||b.wx*b.wy>a.wx*a.wy?b:a,null);no++;return [String(r.no||no),t(r.name.en,r.name.es),b?.wx>0&&b?.wy>0?num(b.wx)+' × '+num(b.wy):'–',num(r.area),num(l.h),num(r.area*l.h,1),num(r.glass||0),r.area>0?num((r.glass||0)/r.area*100,0)+' %':'–',String(r.doors||0)]});
+  if(!R.length)R.push(['',t('No enclosed rooms','Sin ambientes cerrados'),'–','–','–','–','–','–','–']);
+  const name=(D.levels.length===2?(i?t('Upper floor','Planta alta'):t('Ground floor','Planta baja')):t('Level ','Nivel ')+(i+1))+' · '+num(l.z)+' m';
+  for(let j=0;j<R.length;j+=24)out.push(table(t('ROOM DATA','DATOS DE AMBIENTES')+' · '+name+(R.length>24?' · '+(j/24+1):''),w,[H,...R.slice(j,j+24)]))
+ }
+ out.push(table(t('MEASUREMENT NOTES','NOTAS DE MEDICIÓN'),[142],[[t('Measured on the raised model; confirm dimensions on the original plan.','Medido sobre el modelo levantado; verificar medidas en la planta original.')],[t('Heights and volumes depend on the modelled or assumed heights.','Las alturas y volúmenes dependen de alturas modeladas o supuestas.')],[t('Room use is inferred from recognised objects; no building-code check.','El uso se infiere de objetos reconocidos; no es una verificación normativa.')]]));
+ return out
+}
 /** La ventana con los datos. */
 export function openHouse({model,spec,t,num,name}){
  const D=readHouse(model,spec);if(!D)return null;document.getElementById('house')?.remove();
