@@ -14,7 +14,7 @@ export function replacementPiece(t,choice){
  const o=choice?.type||kind(t);if(!REPLACE.test(o))return t;
  if(o===kind(t)){const n={...t};delete n.kit;delete n.kt;return {...n,...(choice?.kit?{kit:choice.kit,kt:choice.kt||0}:{})}}
  const p={};for(const q of PIECES[o]?.params||[]){p[q.key]=q.def;if(['w','d'].includes(q.key)&&Number.isFinite(t.p?.[q.key])&&t.p[q.key]>=q.def*.65&&t.p[q.key]<=q.def*1.5)p[q.key]=t.p[q.key]}
- return {o,p,x:t.x,y:t.y,z:t.z||0,r:t.r||0,...(t.f!=null?{f:t.f}:{}),...(choice?.kit?{kit:choice.kit,kt:choice.kt||0}:{}),ids:t.ids||[]};
+ return {o,p,x:t.x,y:t.y,z:t.z||0,r:((t.r||0)+(choice?.turn||0))%360,...(choice?.scale<1?{s:choice.scale}:{}),...(t.f!=null?{f:t.f}:{}),...(choice?.kit?{kit:choice.kit,kt:choice.kt||0}:{}),ids:t.ids||[]};
 }
 const getLayer=(i,parsed)=>(parsed?.inserts?.[i.src]?.layer==='0'?i.lines?.[0]?.[4]:parsed?.inserts?.[i.src]?.layer)||i.lines?.[0]?.[4]||'0';
 const kind=t=>t.o||t.k;
@@ -31,7 +31,7 @@ const makeRows=(scene,parsed)=>{
  }
  for(const i of items){
   if(rows.some(r=>r.items.includes(i)))continue;
-  const p=point(i);let match=null;if(p&&i.o)match=nearest({x:p[0],y:p[1]},things.filter(t=>kind(t)===i.o&&t.ids?.includes(i.src)),.5);
+  const p=point(i);let match=null;if(p&&i.o)match=nearest({x:p[0],y:p[1]},things.filter(t=>kind(t)===i.o),.25);
   let row=match&&rows.find(r=>r.things.includes(match));
   if(!row){row={id:'o'+rows.length,items:[],things:[],layers:new Set(),name:i.from||'',kind:i.o||''};rows.push(row)}
   row.items.push(i);
@@ -55,7 +55,7 @@ export function objectPresentation(){
  function axRow(a,ax){return rows.find(r=>r.things.some(t=>match(t,ax)?.i===a.i))}
  function mapAX(ax){const out=new Map();for(const r of rows)for(const t of r.things){const a=match(t,ax);if(a&&!out.has(a.i))out.set(a.i,r)}return out}
  function hiddenAX(ax){const M=mapAX(ax);return ax.filter(a=>M.has(a.i)&&!visible(M.get(a.i))).map(a=>a.i)}
- function swapsAX(ax){const M=mapAX(ax);return ax.flatMap(a=>{const r=M.get(a.i),v=r&&replacements.get(r.id);if(!v||!canReplace(r))return [];const n=replacementPiece(r.things[0],v);return [{i:a.i,o:n.o,p:n.p,kit:n.kit||null,kt:n.kt||0}]})}
+ function swapsAX(ax){const M=mapAX(ax);return ax.flatMap(a=>{const r=M.get(a.i),v=r&&replacements.get(r.id);if(!v||!canReplace(r))return [];const n=replacementPiece(r.things[0],v);return [{i:a.i,o:n.o,p:n.p,r:n.r,s:n.s||1,kit:n.kit||null,kt:n.kt||0}]})}
  function derive(scene){
   if(!scene||(!hidden.size&&!offLayers.size&&!replacements.size))return scene;
   const removeItems=new Set(),removeThings=new Set(),swapThings=new Map(),add=[];
@@ -63,17 +63,25 @@ export function objectPresentation(){
   const ids=new Set([...removeItems].map(i=>i.src).filter(i=>Number.isInteger(i)&&i>=0));
   return {...scene,items:[...scene.items.filter(i=>!removeItems.has(i)),...add],lines:scene.lines.filter(q=>q.heavy||STRUCT.test(q.s[4]||'')||!ids.has(q.s[5])),raised:{...scene.raised,things:(scene.raised.things||[]).filter(t=>!removeThings.has(t)).map(t=>swapThings.get(t)||t)}};
  }
- async function replace(r,kit,kt=0,type=r?.kind){if(!r||!canReplace(r)||!rows.includes(r)||!REPLACE.test(type))throw Error('object');const old=current;if(kit)await need([{o:'kit',id:kit}]);if(old!==current||!rows.includes(r))throw Error('plan changed');if(kit||type!==r.kind)replacements.set(r.id,{kit,kt,type});else replacements.delete(r.id)}
+ async function replace(r,kit,kt=0,type=r?.kind){if(!r||!canReplace(r)||!rows.includes(r)||!REPLACE.test(type))throw Error('object');const old=current;if(kit)await need([{o:'kit',id:kit}]);if(old!==current||!rows.includes(r))throw Error('plan changed');if(kit||type!==r.kind){const v={kit,kt,type};if(type!==r.kind)Object.assign(v,fitReplacement(r,v));replacements.set(r.id,v)}else replacements.delete(r.id)}
  return {sync,derive,visible,canReplace,rowName,match,axRow,hiddenAX,swapsAX,replace,
   get rows(){return rows},get layers(){return layers},get current(){return current},
   layerOn:name=>!offLayers.has(name),toggleLayer(name,on){if(!layers.some(l=>l.name===name&&l.count&&!l.protected))return;on?offLayers.delete(name):offLayers.add(name)},
   toggle(r,on){on?hidden.delete(r.id):hidden.add(r.id)},reset(){hidden.clear();offLayers.clear();replacements.clear()},replacement:r=>replacements.get(r.id)};
 }
+function modelPoints(t){const P=new Map(),ext=[];try{for(const p of solids(build({type:'blank',ground:'none',extra:[t]}).parts))if(p.own===1)faces(p,v=>{for(const x of v)if(Number.isFinite(x[0])&&Number.isFinite(x[1])){const q=x.slice(0,2);if(P.size<24000)P.set(q.map(v=>v.toFixed(4)).join(','),q);for(let i=0;i<4;i++)if(!ext[i]||(i%2?1:-1)*q[i>>1]>(i%2?1:-1)*ext[i][i>>1])ext[i]=q}})}catch{}return [...P.values(),...ext.filter(Boolean)]}
+function fitReplacement(row,choice){
+ // A type change can have a different native orientation (e.g. kitchen→bidet).
+ // Compare the actual CAD footprint and model envelopes, retain the centre,
+ // and turn only when the fit improves significantly. Never enlarge the model.
+ const t=row.things[0],a=(t.r||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),size=P=>{if(P.length<3)return null;const u=P.map(p=>p[0]*c+p[1]*s),v=P.map(p=>-p[0]*s+p[1]*c);return [Math.max(...u)-Math.min(...u),Math.max(...v)-Math.min(...v)]},original=size(row.items.flatMap(i=>(i.loops||[]).flat()))||size(modelPoints(t));if(!original)return {};
+ const measure=turn=>{const n=replacementPiece(t,{...choice,turn}),q=size(modelPoints(n));return q?Math.min(1,(original[0]+.025)/Math.max(.01,q[0]),(original[1]+.025)/Math.max(.01,q[1])):1};
+ const a0=measure(0),a1=measure(90),turn=a1>a0+.12?90:0,scale=Math.min(1,Math.max(.55,turn?a1:a0));return {turn,scale:Math.round(scale*1000)/1000};
+}
 function replacementItem(t,row){
  // Orthographic CAD footprint of the new real 3D model: preserve position,
  // rotation and dimensions from the recognised object; simplify only the mesh outline.
- let parts;try{parts=solids(build({type:'blank',ground:'none',extra:[t]}).parts)}catch{return null}
- const P=[];for(const p of parts)if(p.own===1)faces(p,(v)=>{for(const x of v)if(x.slice(0,2).every(Number.isFinite))P.push(x.slice(0,2))});if(P.length<3)return null;
+ const P=modelPoints(t);if(P.length<3)return null;
  const Q=[...new Map(P.map(v=>[v.map(x=>x.toFixed(4)).join(','),v])).values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),chain=l=>{const h=[];for(const v of l){while(h.length>1&&cross(h.at(-2),h.at(-1),v)<=1e-8)h.pop();h.push(v)}return h.slice(0,-1)},hull=chain(Q).concat(chain(Q.slice().reverse()));if(hull.length<3)return null;
  const lines=hull.map((v,i)=>[...v,...hull[(i+1)%hull.length],row.layer,-1]);
  // Add a readable plan symbol for the semantic sanitary type, using the
