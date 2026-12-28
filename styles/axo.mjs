@@ -3,7 +3,7 @@
    cada vista ya dibujada con el estilo elegido. Nada sale del navegador. Sin placa gráfica, Axo dibuja en el lienzo 2D. */
 import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=4';
 export {LOOKS,LOOK_NAMES};
-export const VIEWS=[['plan','Colour plan','Planta en color'],['open','Open house, axonometric','Casa abierta en axonometría'],['top','Plan in perspective, from above','Planta en perspectiva desde arriba'],['cam','Camera view','Vista de cámara'],['section','Plan + perspective section','Planta + corte perspectivado']];
+export const VIEWS=[['plan','Colour plan','Planta en color'],['open','Open house, axonometric','Casa abierta en axonometría'],['top','Plan in perspective, from above','Planta en perspectiva desde arriba'],['cam','Camera view','Vista de cámara'],['section','Plan + perspective section','Planta + corte perspectivado'],['perspective-section','Perspective plan + perspective section','Planta en perspectiva + corte perspectivado']];
 /* El orden de las muestras: primero los de interiores, que son los que más se usan con la casa abierta. */
 export const ORDER=['warmstudy','stone','oak','grain','blueline','pastel','whitecut','sketch','techgrey','bluepeach','oldpaper','kraft','concrete','maquette','amber','terracotta','sage','teal','plum','oldrose','graphite','plugin','cobalt','signal','leaf','ink'].filter(k=>LOOKS[k]);
 for(const k of Object.keys(LOOKS))if(!ORDER.includes(k))ORDER.push(k);
