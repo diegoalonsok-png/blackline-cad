@@ -1,0 +1,17 @@
+name: AXO exact construction reopen regression QA
+on:
+  push:
+    branches: ['qa/963-construction-reopen']
+permissions:
+  contents: read
+jobs:
+  focal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run unmodified construction sheet browser test
+        run: node --test tests/axo-construction-details-browser.test.cjs
