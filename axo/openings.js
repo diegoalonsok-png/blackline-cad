@@ -1,3 +1,5 @@
+import {assignFamilyType} from './family-types.mjs';
+import {isOpening,preservesOpeningHosts} from './opening-host.mjs';
 /* Blackline Axo · menú del botón derecho sobre una puerta o ventana (24 dic 2026): cada estilo se muestra con las medidas del vano elegido. */
 import {MATS,openingLayer,layerOf} from './colors.mjs';
 import {solids,faces} from './model.mjs';import {pick} from './pick.mjs';import {LOOKS} from './looks.js?v=3';import {stylesOf,styleOf} from './leaves.mjs';
@@ -15,12 +17,27 @@ export function elevation(o,st,ink){const inks=LOOKS[ink]?.inks||LOOKS.plugin.in
 export function openingMenu({A,ed,C}){
  const {stage,t,num,say}=A,box=el('div',{id:'openmenu',hidden:true});box.setAttribute('role','menu');document.body.append(box);let from=null,all=false;
  const close=()=>{box.hidden=true};
- function open(x,y){const h=pick(stage,x,y),top=stage.el>80,hit=h&&openingAt(A.model.parts,h.p,top);if(!hit)return false;const o=hit.o,door=!!o.door,now=styleOf(o.st,door);all=false;
-  const apply=st=>{const locked=w=>[layerOf(w),'openings',...w.openings.filter(q=>!q.void&&!!q.door===door&&(all||q===o)).flatMap(q=>[openingLayer(q),openingLayer({...q,st}),A.spec.extra?.[q.own-1]?.l])].some(l=>l&&A.spec.lock?.includes(l));
+ function open(x,y){
+  if(ed.tool)return false;
+  const h=pick(stage,x,y),top=stage.el>80;
+  let hit=h&&openingAt(A.model.parts,h.p,top);
+  // The rendered leaf carries its own BIM piece id, even on a thin sash.
+  // Prefer that identity to the nearest geometric wall when both exist.
+  const source=h?.own&&A.spec.extra?.[h.own-1];
+  if(isOpening(source)){
+   const matches=A.model.parts.flatMap(w=>w.t==='wall'?w.openings.filter(o=>o.own===h.own&&!o.void).map(o=>({w,o,v:Math.hypot(w.x-h.p[0],w.y-h.p[1])})):[]);
+   if(matches.length)hit=matches.sort((a,b)=>a.v-b.v)[0];
+  }
+  if(!hit)return false;
+  if(h?.own&&h.own!==hit.o.own&&h.own!==hit.w.own&&!isOpening(source))return false;
+  const o=hit.o,door=!!o.door,now=styleOf(o.st,door);all=false;
+  const edit=()=>{if(!o.own||!isOpening(A.spec.extra?.[o.own-1]))return;const item=A.spec.extra[o.own-1],locked=[layerOf(hit.w),'openings',openingLayer(o),item.l].some(l=>l&&A.spec.lock?.includes(l));if(locked){close();say(t('Unlock the layer first.','Desbloqueá la capa primero.'));return}close();ed.choose([o.own]);ed.open('edit')};
+  const apply=st=>{const isLinked=(A.spec.extra||[]).some((e,i)=>e.typeId&&(door?e.o==='door':e.o==='window'||e.o==='glassdoor')&&(all||i===o.own-1));if(isLinked){close();if(o.own){ed.choose([o.own]);ed.open('edit')}say(t('Edit the linked type or unlink the individual opening first.','Editá el tipo vinculado o desvinculá primero la abertura.'));return}const locked=w=>[layerOf(w),'openings',...w.openings.filter(q=>!q.void&&!!q.door===door&&(all||q===o)).flatMap(q=>[openingLayer(q),openingLayer({...q,st}),A.spec.extra?.[q.own-1]?.l])].some(l=>l&&A.spec.lock?.includes(l));
    if((all?A.model.parts.filter(w=>w.t==='wall'&&w.openings.some(q=>!q.void&&!!q.door===door)):[hit.w]).some(locked)){close();return say(t('Unlock the layer first.','Desbloqueá la capa primero.'))}
-   let H=hit;if(A.spec.type!=='blank'){ed.separate();H=openingAt(A.model.parts,h.p,top)}if(!H)return close();A.show({...A.spec,extra:restyle(A.spec.extra||[],H,st,all)});close();const n=stylesOf(door).find(s=>s[0]===st);say((all?door?t('All doors: ','Todas las puertas: '):t('All windows: ','Todas las ventanas: '):door?t('Door: ','Puerta: '):t('Window: ','Ventana: '))+t(n[1],n[2]).toLowerCase()+'.',{undo:true});ed.refresh()};
+   let H=hit;if(A.spec.type!=='blank'){ed.separate();H=openingAt(A.model.parts,h.p,top)}if(!H)return close();const old=A.spec.extra||[],next=restyle(old,H,st,all),ids=next.flatMap((q,j)=>q!==old[j]&&isOpening(q)?[j+1]:[]);if(!preservesOpeningHosts(A.spec,A.model,next,ids)){close();say(t('The change would move or clip a hosted opening.','El cambio desplazaría o recortaría un vano de muro.'));return}A.show({...A.spec,extra:next});close();const n=stylesOf(door).find(s=>s[0]===st);say((all?door?t('All doors: ','Todas las puertas: '):t('All windows: ','Todas las ventanas: '):door?t('Door: ','Puerta: '):t('Window: ','Ventana: '))+t(n[1],n[2]).toLowerCase()+'.',{undo:true});ed.refresh()};
+  const unlink=()=>{const e=A.spec.extra?.[o.own-1];if(!e?.typeId)return;if([layerOf(hit.w),'openings',openingLayer(o),e.l].some(l=>l&&A.spec.lock?.includes(l))){close();say(t('Unlock the layer first.','Desbloqueá la capa primero.'));return}const r=assignFamilyType(A.spec,[o.own],null);if(!r.ok){close();say(t(r.en,r.es));return}A.show(r.spec,{view:false});close();ed.choose([o.own]);ed.open('edit');say(t('Opening unlinked from its type.','Abertura desvinculada de su tipo.'),{undo:true})};
   const tick=el('input',{type:'checkbox',onchange(){all=tick.checked}}),grid=el('div',{className:'styles'},...stylesOf(door).filter(([k])=>!k.startsWith("bl-carp3-")||k===now).map(([k,en,es])=>{const b=el('button',{type:'button',onclick:()=>apply(k)},elevation(o,k,A.spec.ink),el('span',{textContent:t(en,es)}));b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',String(k===now));return b}));
-  box.setAttribute('aria-label',t('Change style','Cambiar estilo'));box.replaceChildren(el('p',{},el('b',{textContent:door?t('Change door','Cambiar puerta'):t('Change window','Cambiar ventana')}),' '+num(o.w,2)+' × '+num(o.h,2)+' m'),grid,el('button',{type:'button',textContent:t('More BIM models…','Más modelos BIM…'),onclick:()=>{close();A.styles({kind:door?'door':'window',choose:v=>apply(v.p.st)})}}),el('label',{},tick,door?t('Apply to all doors','Aplicar a todas las puertas'):t('Apply to all windows','Aplicar a todas las ventanas')));
+  box.setAttribute('aria-label',t('Change style','Cambiar estilo'));box.replaceChildren(el('p',{},el('b',{textContent:door?t('Change door','Cambiar puerta'):t('Change window','Cambiar ventana')}),' '+num(o.w,2)+' × '+num(o.h,2)+' m'),...(o.own&&isOpening(A.spec.extra?.[o.own-1])?[el('button',{type:'button',textContent:t('Edit parameters and family','Editar parámetros y familia'),onclick:edit})]:[]),...(A.spec.extra?.[o.own-1]?.typeId?[el('button',{type:'button',textContent:t('Unlink instance','Desvincular instancia'),onclick:unlink})]:[]),grid,el('button',{type:'button',textContent:t('Change family / BIM type…','Cambiar familia / tipo BIM…'),onclick:()=>{close();A.styles({kind:door?'door':'window',choose:v=>apply(v.p.st)})}}),el('label',{},tick,door?t('Apply to all doors','Aplicar a todas las puertas'):t('Apply to all windows','Aplicar a todas las ventanas')));
   box.hidden=false;const r=box.getBoundingClientRect();box.style.left=Math.max(8,Math.min(x+6,innerWidth-r.width-8))+'px';box.style.top=Math.max(8,Math.min(y+6,innerHeight-r.height-8))+'px';(box.querySelector('[aria-checked=true]')||box.querySelector('button')).focus({preventScroll:true});return true}
  // El arrastre con el botón derecho sigue moviendo la vista: el menú sale sólo si no hubo arrastre.
  C.addEventListener('pointerdown',e=>{from=e.button===2||e.button===0&&e.ctrlKey?[e.clientX,e.clientY]:null},true);C.addEventListener('pointerup',e=>{if(from&&Math.hypot(e.clientX-from[0],e.clientY-from[1])<5){const [x,y]=from;setTimeout(()=>open(x,y))}from=null});
