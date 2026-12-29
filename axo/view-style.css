@@ -1,0 +1,7 @@
+/* Two existing view shortcuts share one compact row on mobile, no new ribbon row. */
+#views>.axo-view-pickers{display:grid;grid-column:1/-1;gap:5px;min-width:0}
+#views .axo-view-pickers select{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis;cursor:pointer}
+@media(max-width:900px){#views>.axo-view-pickers{grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}#views .axo-view-pickers select{min-height:34px;font-size:13px;padding:0 4px}}
+/* Neutral Mind greys on the panel's heading and active tab. Only the chrome, never inks or drawing. */
+html[data-axo-theme=light] #panel #fold,html[data-axo-theme=light] #panel #tabs button[aria-selected=true]{background:#d7d7d7!important;color:#242424!important}
+html[data-axo-theme=dark] #panel #fold,html[data-axo-theme=dark] #panel #tabs button[aria-selected=true]{background:#353639!important;color:#ece9e3!important}
