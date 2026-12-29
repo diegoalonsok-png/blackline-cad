@@ -26,6 +26,9 @@ export async function vectorDxf(doc,page,scale=null){
  await getEngine();
  if(scale!==null&&!validPdfScale(scale))throw Error('Invalid PDF scale');
  // Importer emits mm for source-paper preview, and metres only after user-confirmed scale.
- return globalThis.BC.pdfToDXF(doc,page,scale===null?1:scale/1000,scale===null?4:6);
+ const dxf=await globalThis.BC.pdfToDXF(doc,page,scale===null?1:scale/1000,scale===null?4:6);
+ // The shared vector importer emits legacy AC1009; INSUNITS is a later DXF header.
+ // Promote only the version marker so the local native DWG converter preserves the explicit units; LINE/POLYLINE/TEXT entities are valid in AC1015.
+ return dxf.replace(/(\$ACADVER\r?\n1\r?\n)AC1009(?=\r?\n)/,'$1AC1015');
 }
 export function hasVectorGeometry(parsed){return (parsed?.entities||[]).some(e=>e.type==='line'||(e.type==='polyline'&&e.pts?.length>1))}

@@ -1,5 +1,5 @@
 import {UNITS,SCALES,unitFactor,makeSheet,suggestPaper,dist,segments,nearestSegment,nearestEntity,snapPoint,areaOf,polygonArea,measurementLabel,darkScreenInk,DARK_CANVAS} from './geometry.mjs?v=3';
-import {openVectorPdf,inspectVectorPage,vectorDxf,validPdfScale,referenceScale,hasVectorGeometry} from './pdf-vector.mjs?v=1';
+import {openVectorPdf,inspectVectorPage,vectorDxf,validPdfScale,referenceScale,hasVectorGeometry} from './pdf-vector.mjs?v=2';
 const $=id=>document.getElementById(id),Sheets=globalThis.BlacklineSheets;
 let es=new URLSearchParams(location.search).get('lang')==='es',parsed=null,source=null,unitCode=0,hidden=new Set(),overlays=[],selected=null,selectedPoint=null,mode='select',draft=[],draftSnaps=[],uid=0,paperSheet=null,zoom=1,epoch=0,workers=new Map(),roundRequest=0,unsupportedCurves=false,unitProvenance='unknown',lastError='';
 let pdfState=null;
