@@ -30,6 +30,13 @@ jobs:
           python -m pip install numpy==2.2.6 opencv-python-headless==4.12.0.88 pillow==11.3.0
       - name: Train and evaluate fixed stock geometry split
         run: python ml/raster-architecture/train_doors.py --out /tmp/raster-pilot
+      - name: Actual DWG conversion worker for research proposal artifacts
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python -m http.server 8765 --bind 127.0.0.1 > /tmp/raster-http.log 2>&1 &
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/convert/ > /dev/null && break; sleep 1; done
+          node ml/raster-architecture/roundtrip.browser.cjs /tmp/raster-pilot/drawings
       - name: Preserve reproducible research evidence, not production model
         if: always()
         uses: actions/upload-artifact@v4

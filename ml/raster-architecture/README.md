@@ -28,7 +28,5 @@ ceiling. Candidate class is not architectural certification.
 Run `python ml/raster-architecture/train_doors.py --out /tmp/raster-pilot`
 after installing CPU torch and image dependencies (pinned in CI workflow).
 Weights and report are downloadable as Actions artifacts, never loaded by site.
-If held-out improvement is real, separately test valid editable DXF / DWG
-geometry, source arc/leaf support, independent audit/residual preservation and
-furniture false positives before any product integration or publication. A
+Candidate compilation re-reads actual editable LINE/ARC/INSERT geometry and independently checks source arc and leaf support at the existing strict 92% rule. The browser workflow tests the actual DXF→DWG→DXF worker on up to two research proposal drawings. All original review geometry/residual is retained (can overlap proposal strokes), so these artifacts are NOT APPROVED, not deployable/automatic semantic replacements. Before any product integration, validate safe residual separation and furniture false positives. A
 negative/no-improvement result is valid research evidence.

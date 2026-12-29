@@ -240,6 +240,32 @@ def threshold(rows,key):
         q=totals(rows,key,c)
         if q["fp"]<=base["fp"]:choices.append((q["tp"],c))
     return max(choices)[1] if choices else 1.01
+def compile_eval(r,cut,out,diagnostic=False):
+    chosen=select(r,"score",cut)[len(r["baseline"]):]
+    if not chosen and diagnostic and r["candidates"]:
+        chosen=[max(r["candidates"],key=lambda q:q["score"])]
+    if not chosen:return None
+    with tempfile.TemporaryDirectory() as d:
+        tmp=Path(d);raw=tmp/"raster.rgba";spec=tmp/"proposals.json"
+        with Image.open(STOCK/(r["id"]+".jpg")) as im:rgb=np.array(im.convert("RGB"))
+        h,w=rgb.shape[:2];raw.write_bytes(np.dstack([rgb,np.full((h,w),255,np.uint8)]).tobytes())
+        specs=[{"door":{k:q[k] for k in ("center","radius","closed","open")}} for q in chosen]
+        spec.write_text(json.dumps(specs))
+        result=bridge("compile",raw,w,h,r["cal"][2],spec,out/(r["id"]+("-diagnostic" if diagnostic else "")))
+    # Re-read actual individual DXF entities and convert their metre-space
+    # positions back to paired truth coordinates, not inferred candidate labels.
+    k=r["cal"][2]
+    def pix(v):return [v[0]/k,h-v[1]/k]
+    reRead=[];sourceGated=[]
+    for q in result["individual"]:
+        d={"center":pix(q["center"]),"radius":q["metres"]/k,"closed":pix(q["ends"][0]),"open":pix(q["ends"][1])}
+        reRead.append(d)
+        if q["sourceGate"]:sourceGated.append(d)
+    result["id"]=r["id"];result["split"]=r["split"];result["diagnosticNotSelected"]=diagnostic
+    result["compiledMatch"]=match(r["baseline"]+reRead,r["doors"],r["cal"])
+    result["sourceGatedMatch"]=match(r["baseline"]+sourceGated,r["doors"],r["cal"])
+    print("COMPILED SOURCE CONTRAST",json.dumps({"id":r["id"],"diagnostic":diagnostic,"compiled":result["compiledMatch"],"sourceGated":result["sourceGatedMatch"],"individual":result["individual"]}),flush=True)
+    return result
 def run(out):
     out.mkdir(parents=True,exist_ok=True);cv2.setNumThreads(1);torch.set_num_threads(2);torch.manual_seed(SEED);np.random.seed(SEED);random.seed(SEED)
     src=bridge("truth");manifest=split_rows(src["rows"])
@@ -272,8 +298,29 @@ def run(out):
     perPlan=[]
     for r in groups["holdout"]+groups["validation"]:
         perPlan.append({"id":r["id"],"split":r["split"],"truth":r["truthDoors"],"base":match(r["baseline"],r["doors"],r["cal"]),"learned":match(select(r,"score",cut),r["doors"],r["cal"]),"heuristic":match(select(r,"heuristic",heur),r["doors"],r["cal"]),"wallIoU":r["wallIoU"],"windowsUnaffected":r["windows"],"baselineResidualInk":r["residualInk"],"candidates":len(r["candidates"])})
-    h=records["holdout"];eligible=(h["torch"]["tp"]>max(h["baseline"]["tp"],h["heuristic"]["tp"]) and h["torch"]["fp"]==h["baseline"]["fp"] and h["torch"]["fp"]==0)
-    result={"status":"RESEARCH_ONLY_NO_PUBLICATION","frozen":frozen,"manifest":len(manifest),"registered":{s:len(v) for s,v in groups.items()},"trainingCandidates":sum(len(r["candidates"]) for r in groups["train"]),"trainingPositive":sum(int(q["target"]) for r in groups["train"] for q in r["candidates"]),"exclusions":skipped,"truthParseFailures":src["fail"],"metrics":records,"perPlan":perPlan,"promotionCandidate":eligible,"limitations":"Paired DXF wall registration supplies controlled scale; no autonomous scale claim. Holdout excludes inspected families. Exact wall fingerprint and named variants are grouped, near-duplicate layouts may remain. Candidate ranking only; no geometry compilation, residual deletion, DWG export, or automated approval. Weights artifact is never deployed. Known classic doors, windows, walls unaffected."}
+    # Compile frozen selected candidates and re-read real LINE/ARC/INSERT
+    # entities, with separate original-raster support for each stroke. Preserve
+    # all original review geometry and mark outputs research-only.
+    compiled=[];drawings=out/"drawings";drawings.mkdir(exist_ok=True)
+    for rr in (groups["validation"],groups["holdout"]):
+        for r in rr:
+            q=compile_eval(r,cut,drawings)
+            if q:compiled.append(q)
+    if not compiled:
+        # Diagnostic artifact is NOT counted as selected or passed. It proves
+        # CAD serialization of a candidate even if validation forces abstention.
+        test=next((r for r in groups["validation"] if r["candidates"]),None)
+        if test:compiled.append(compile_eval(test,cut,drawings,diagnostic=True))
+    artifacts={q["id"]:q for q in compiled if not q["diagnosticNotSelected"]}
+    gated={"tp":0,"fp":0,"fn":0}
+    for r in groups["holdout"]:
+        q=artifacts.get(r["id"])
+        counts=q["sourceGatedMatch"] if q else match(r["baseline"],r["doors"],r["cal"])
+        for k,v in counts.items():gated[k]+=v
+    gated["precision"]=gated["tp"]/(gated["tp"]+gated["fp"]) if gated["tp"]+gated["fp"] else None
+    gated["recall"]=gated["tp"]/(gated["tp"]+gated["fn"]) if gated["tp"]+gated["fn"] else None
+    h=records["holdout"];eligible=(h["torch"]["tp"]>max(h["baseline"]["tp"],h["heuristic"]["tp"]) and h["torch"]["fp"]==h["baseline"]["fp"] and h["torch"]["fp"]==0 and gated["tp"]>h["baseline"]["tp"] and gated["fp"]==0)
+    result={"status":"RESEARCH_ONLY_NO_PUBLICATION","frozen":frozen,"manifest":len(manifest),"registered":{s:len(v) for s,v in groups.items()},"trainingCandidates":sum(len(r["candidates"]) for r in groups["train"]),"trainingPositive":sum(int(q["target"]) for r in groups["train"] for q in r["candidates"]),"exclusions":skipped,"truthParseFailures":src["fail"],"metrics":records,"perPlan":perPlan,"promotionCandidate":eligible,"compiled":compiled,"sourceGatedHoldout":gated,"limitations":"Paired DXF wall registration supplies controlled scale; no autonomous scale claim. Holdout excludes inspected families. Exact wall fingerprint and named variants are grouped, near-duplicate layouts may remain. Candidate DXF compilation and re-read are research-only; original residual is retained and can overlap candidates. No residual deletion or automated approval. Weights artifact is never deployed. Known classic doors, windows, walls unaffected."}
     (out/"report.json").write_text(json.dumps(result,indent=2));print("PILOT RESULT",json.dumps(result),flush=True)
 if __name__=="__main__":
     a=argparse.ArgumentParser();a.add_argument("--out",type=Path,required=True);args=a.parse_args();run(args.out)
