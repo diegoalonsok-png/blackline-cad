@@ -4,7 +4,8 @@ DXF references, calibration and stock labels are deliberately never loaded.
 import argparse,hashlib,json,os,time,platform,resource
 from pathlib import Path
 from PIL import Image
-from vl_schema import PROMPT,parse
+from vl_schema import PROMPT as QWEN_PROMPT,parse as qwen_parse
+from vl_schema_simple import PROMPT as INTERN_PROMPT,parse as intern_parse
 ROOT=Path(__file__).resolve().parents[2]
 CASES=(("case-01","T-2D-055b",(433,235,654,604)),("case-02","T-2D-055b",(111,235,457,604)),("case-03","T-3D-100a",(319,172,472,457)))
 MODELS={"qwen":"Qwen/Qwen3-VL-2B-Instruct","internvl":"OpenGVLab/InternVL3_5-2B-HF"}
@@ -16,6 +17,7 @@ def run(out,variant="qwen",max_seconds=180,max_tokens=700):
     out.mkdir(parents=True,exist_ok=True)
     torch.set_num_threads(min(4,os.cpu_count() or 2));torch.set_num_interop_threads(1)
     torch.manual_seed(7324)
+    PROMPT,parse=(INTERN_PROMPT,intern_parse) if variant=='internvl' else (QWEN_PROMPT,qwen_parse)
     name=MODELS[variant];api=HfApi();info=api.model_info(name,files_metadata=True)
     license_=getattr(info.card_data,"license",None) if info.card_data else None
     if license_!="apache-2.0":raise RuntimeError(f"official license not confirmed: {license_}")

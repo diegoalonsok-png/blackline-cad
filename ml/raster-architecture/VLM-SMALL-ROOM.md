@@ -40,3 +40,9 @@ Run actual native Qwen CPU: `python ml/raster-architecture/vl_infer.py --out
 /tmp/vlm-small-room --variant qwen`, then `python ml/raster-architecture/vl_audit.py
 --out /tmp/vlm-small-room`. Pinned dependencies and optional manual InternVL
 experiment in workflow. Research artifacts only, no site integration.
+
+## Qwen actual result (not approved)
+
+CPU run [52423478291](https://github.com/diegoalonsok-png/blackline-cad/actions/runs/52423478291), [raw outputs, audit and candidate DXF artifact](https://github.com/diegoalonsok-png/blackline-cad/actions/runs/52423478291/artifacts/18104063298). Official 89644892e4d85e24eaac8bacfd4f463576704203, 2,127,532,032 params BF16, 4 threads. Three true inferences, about 180s each. No case completed strict protocol. Two bathrooms emitted repeated invalid nested empty paths/closures, but visibly read literal areas; bedroom repeated the prompt wall example coordinates, 5 valid path records, 5 false wall matches, 0/5 source support. 0 supported polylines or objects/door/window approvals, 0 complete rooms. Existing Convert baseline wall box union IoU .910/.926/.768 on same crops. No detector publication.
+
+Second explicitly authorized native InternVL HF comparison uses same crops and a simpler SEMANTIC FIRST protocol, no numeric/example coordinates, optional explicit path. Malformed path is recorded and rejected, but independently valid semantic fields may be counted separately; no path fabricated or promoted. Different model AND prompt, diagnostic not controlled architecture-only comparison. No Qwen rerun. Source support/DXF checks unchanged.

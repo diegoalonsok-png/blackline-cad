@@ -9,6 +9,8 @@ on:
       - 'ml/raster-architecture/vl_stock_truth.cjs'
       - 'ml/raster-architecture/vl_small_crops.json'
       - 'ml/raster-architecture/test_vl_schema.py'
+      - 'ml/raster-architecture/vl_schema_simple.py'
+      - 'ml/raster-architecture/test_vl_schema_simple.py'
       - '.github/workflows/vlm-small-room-research.yml'
   workflow_dispatch:
     inputs:
@@ -16,7 +18,7 @@ on:
         description: 'Official native checkpoint; no remote code'
         type: choice
         options: [qwen, internvl]
-        default: qwen
+        default: internvl
 permissions:
   contents: read
 jobs:
@@ -38,7 +40,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Validate structured protocol without model
-        run: python -m unittest discover -s ml/raster-architecture -p test_vl_schema.py -v
+        run: python -m unittest discover -s ml/raster-architecture -p 'test_vl_schema*.py' -v
       - name: Install official CPU runtime, verify resource limits
         run: |
           free -h
@@ -46,7 +48,7 @@ jobs:
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0 torchvision==0.25.0
           python -m pip install transformers==4.57.3 accelerate==1.11.0 numpy==2.2.6 opencv-python-headless==4.12.0.88 pillow==11.3.0 ezdxf==1.4.2
       - name: Actual native CPU multimodal inference (JPG ONLY)
-        run: python ml/raster-architecture/vl_infer.py --out /tmp/vlm-small-room --variant "${{ inputs.variant || 'qwen' }}"
+        run: python ml/raster-architecture/vl_infer.py --out /tmp/vlm-small-room --variant "${{ inputs.variant || 'internvl' }}"
       - name: Independent DXF reference audit and supported polyline candidates
         if: always()
         run: python ml/raster-architecture/vl_audit.py --out /tmp/vlm-small-room
