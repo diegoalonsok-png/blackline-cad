@@ -14208,6 +14208,8 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
  };
  const DOOR_OPS={hinged1left:'SINGLE_SWING_LEFT','double-acting1left':'DOUBLE_SWING_LEFT','double-acting1right':'DOUBLE_SWING_RIGHT','double-acting2':'DOUBLE_DOOR_DOUBLE_SWING',hinged1right:'SINGLE_SWING_RIGHT',hinged2:'DOUBLE_DOOR_SINGLE_SWING',sliding1left:'SLIDING_TO_LEFT',sliding1right:'SLIDING_TO_RIGHT',sliding2:'DOUBLE_DOOR_SLIDING',folding1left:'FOLDING_TO_LEFT',folding1right:'FOLDING_TO_RIGHT',folding2:'DOUBLE_DOOR_FOLDING',revolving:'REVOLVING',rollingup:'ROLLINGUP'};
  const WIN_PART=['NOTDEFINED','SINGLE_PANEL','DOUBLE_PANEL_VERTICAL','TRIPLE_PANEL_VERTICAL'];
+ // IFC4 partitioning describes horizontal/vertical pane subdivisions, not the opening mechanism.
+ const windowPartition=o=>{const n=Number(o.leaves)||1,id=String(o.styleId||'');if(n===2&&/^bl-carp3-(?:sash|fixed-awning)-/.test(id))return 'DOUBLE_PANEL_HORIZONTAL';return WIN_PART[n]||'NOTDEFINED'};
  const report={walls:0,openings:0,doors:0,windows:0,slabs:0,others:{}};
  /* walls */
  for(const w of model.walls||[]){
@@ -14247,7 +14249,7 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
     el=add('IFCDOOR',guid()+',$,'+str(name)+',$,'+str(o.styleId||'Puerta')+','+fpl+','+rep+','+str(o.id)+','+num(o.h)+','+num(o.w)+',.DOOR.,.'+(DOOR_OPS[k]||'NOTDEFINED')+'.,$');typeOf('door',o.styleId,o.w,o.h,DOOR_OPS[k]||'NOTDEFINED',el);
     pset(el,'Pset_DoorCommon',{Reference:o.styleId});qto(el,'Qto_DoorBaseQuantities',{Width:o.w,Height:o.h,Area:o.w*o.h});report.doors++;
    }else{
-    el=add('IFCWINDOW',guid()+',$,'+str(name)+',$,'+str(o.styleId||'Ventana')+','+fpl+','+rep+','+str(o.id)+','+num(o.h)+','+num(o.w)+',.WINDOW.,.'+(WIN_PART[Math.min(3,o.leaves||1)]||'NOTDEFINED')+'.,$');typeOf('window',o.styleId,o.w,o.h,WIN_PART[Math.min(3,o.leaves||1)]||'NOTDEFINED',el);
+    el=add('IFCWINDOW',guid()+',$,'+str(name)+',$,'+str(o.styleId||'Ventana')+','+fpl+','+rep+','+str(o.id)+','+num(o.h)+','+num(o.w)+',.WINDOW.,.'+(windowPartition(o))+'.,$');typeOf('window',o.styleId,o.w,o.h,windowPartition(o),el);
     pset(el,'Pset_WindowCommon',{Reference:o.styleId});qto(el,'Qto_WindowBaseQuantities',{Width:o.w,Height:o.h,Area:apertureArea});report.windows++;
    }
    add('IFCRELFILLSELEMENT',guid()+',$,$,$,'+op+','+el);contain(w.level,el);
