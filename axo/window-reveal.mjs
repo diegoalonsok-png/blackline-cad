@@ -17,3 +17,8 @@ export function revealFaces(p,v,n){const plain=[{v,ink:0}];if(p.t!=='box'||p.c!=
 export function unionSpans(spans,tol=.0001){const s=spans.filter(([a,b])=>Number.isFinite(a)&&Number.isFinite(b)&&b-a>tol).map(q=>q.slice()).sort((a,b)=>a[0]-b[0]);const out=[];for(const q of s){const p=out.at(-1);if(p&&q[0]<=p[1]+tol)p[1]=Math.max(p[1],q[1]);else out.push(q)}return out;}
 
 export function orthogonalInk(segments){const groups=new Map(),F=v=>+v.toFixed(2);for(const [x0,y0,x1,y1] of segments){const h=F(y0)===F(y1),v=F(x0)===F(x1);if(h===v)continue;const c=h?F(y0):F(x0),key=(h?'H':'V')+c;if(!groups.has(key))groups.set(key,[]);const a=h?F(x0):F(y0),b=h?F(x1):F(y1);groups.get(key).push([Math.min(a,b),Math.max(a,b)])}let d='';for(const [key,spans] of groups){const h=key[0]==='H',c=key.slice(1);for(const [a,b] of unionSpans(spans))d+=h?`M${a} ${c}H${b}`:`M${c} ${a}V${b}`}return d;}
+
+// Coplanar slab and roof fragments do not form a visible seam just because
+// their BIM owners differ. Actual separate planes, colours, gaps and picking
+// IDs are preserved by the caller's plane hash and owner buffer.
+export const planeOwner=p=>['wall','slab','roof'].includes(p.k)?0:p.own||0;

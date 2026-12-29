@@ -2,7 +2,7 @@
    traza la línea negra donde el plano cambia. Las caras coplanares no llevan junta y las curvas sólo llevan contorno. */
 import * as T from '/assets/three-cad3d-r160.module.js';
 import {solids,faces} from './model.mjs';import {caps} from './caps.mjs';
-import {LOOKS} from './looks.js?v=4';import {MATS} from './colors.mjs';import {revealFaces} from './window-reveal.mjs';
+import {LOOKS} from './looks.js?v=4';import {MATS} from './colors.mjs';import {revealFaces,planeOwner} from './window-reveal.mjs';
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // Sombreado por orientación: arriba pleno, un costado apenas más oscuro, el otro un poco más. Nada de degradés.
 const tone=(c,n)=>{const f=n[2]>.6?1:n[2]<-.6?.72:Math.abs(n[0])>Math.abs(n[1])?(n[0]>0?.9:.86):(n[1]<0?.965:.84);return c.map(v=>v*f)};
@@ -13,7 +13,7 @@ export function mesh(model,look){
  const pos=[],col=[],ids=[],ord=[],lvl=[],nrm=[],own=[],grp=[],skin=[],mat=[],reveal=[],L=LOOKS[look],inks=L.inks.map(rgb),top=Math.max(1,model.bounds.max[2]);let n=0;
  const push=(v,c,id,o,f,nn,w,g,kk,mm,sk,rv)=>{const r=(id&255)/255,gg=(id>>>8&255)/255,b=(id>>>16&255)/255;for(let i=1;i<v.length-1;i++)for(const q of [v[0],v[i],v[i+1]]){pos.push(q[0],q[1],q[2]);col.push(c[0],c[1],c[2]);ids.push(r,gg,b);ord.push(o);lvl.push(f);nrm.push(nn[0],nn[1],nn[2]);own.push(w);skin.push(sk||SKIN[kk]||0);reveal.push(rv||0);mat.push((mm||(kk==='plant'||kk==='tree'?21:0))+(kk==='furniture'?.25:0))}for(let i=1;i<v.length-1;i++)grp.push(g)};
  for(const p of solids(model.parts)){n++;const M=MATS[p.m],glassy=p.c===6&&(p.k==='window'||p.k==='door'||p.see)||p.m==='glass'?4:0,cut_=p.cut&&L.cut,base=cut_?rgb(L.cut):M&&!p.tint&&!L.mono?rgb(M[3]):inks[p.c]||inks[0],floor=L.floor&&p.k==='slab'&&(p.h??1)<.6?L.rooms?.[p.room]||L.floor:null;let z=1e9;faces(p,v=>{for(const q of v)z=Math.min(z,q[2])});const o=Math.max(0,Math.min(1,z/top));
-  faces(p,(v,nn,curve)=>{const nq=nn.map(x=>Math.round(x*200)),off=Math.round((v[0][0]*nn[0]+v[0][1]*nn[1]+v[0][2]*nn[2])*400);const who=p.k==='person';const F_=floor&&nn[2]>.9;for(const rb of revealFaces(p,v,nn))push(rb.v,who||cut_?base:F_?rgb(floor[0]):tone(base,nn),curve?hash(n,77,p.c):hash(...nq,off,p.c,p.f,p.k==='wall'?0:p.own||0),o,p.f||0,who?[0,0,0]:nn,p.own||0,p.g,p.k,who||p.cut?22:F_?floor[1]:M&&!(L.mono&&p.k==='furniture')?M[2]:0,glassy,rb.ink)})}
+  faces(p,(v,nn,curve)=>{const nq=nn.map(x=>Math.round(x*200)),off=Math.round((v[0][0]*nn[0]+v[0][1]*nn[1]+v[0][2]*nn[2])*400);const who=p.k==='person';const F_=floor&&nn[2]>.9;for(const rb of revealFaces(p,v,nn))push(rb.v,who||cut_?base:F_?rgb(floor[0]):tone(base,nn),curve?hash(n,77,p.c):hash(...nq,off,p.c,p.f,planeOwner(p)),o,p.f||0,who?[0,0,0]:nn,p.own||0,p.g,p.k,who||p.cut?22:F_?floor[1]:M&&!(L.mono&&p.k==='furniture')?M[2]:0,glassy,rb.ink)})}
  const G=new T.BufferGeometry(),A=(a,s)=>new T.BufferAttribute(new Float32Array(a),s);G.setAttribute('position',A(pos,3));G.setAttribute('ink',A(col,3));G.setAttribute('pid',A(ids,3));G.setAttribute('ord',A(ord,1));G.setAttribute('lvl',A(lvl,1));G.setAttribute('nrm',A(nrm,3));G.setAttribute('own',A(own.map(()=>0),1));G.setAttribute('skin',A(skin,1));G.setAttribute('mat',A(mat,1));G.setAttribute('reveal',A(reveal,1));G.userData={own,grp};return G;
 }
 function ground(model,look){
