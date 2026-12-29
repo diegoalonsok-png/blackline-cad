@@ -30,6 +30,7 @@ def run(artifact,out):
         experts={v["expert"] for j in result["journal"] for v in j["experts"]}
         summary={"id":q["id"],"split":split,"source":plan["source_id"],"calibrationMetresPerPixel":plan["calibrationMetresPerPixel"],"candidates":len(plan["candidates"]),"walls":sum(c["kind"]=="wall" for c in plan["candidates"]),"windows":sum(c["kind"]=="window" for c in plan["candidates"]),"doors":sum(c["kind"]=="door" for c in plan["candidates"]),"doorsReview":sum(c["kind"]=="door" and c["status"]=="review" for c in result["plan"]["candidates"]),"fixturesDetected":0,"passes":len(result["journal"]),"acceptedPasses":sum(j["accepted"] for j in result["journal"]),"sourceInk":plan["source_ink_pixels"],"residualInkUnchanged":plan["residual_ink_pixels"],"experts":sorted(experts),"stop":result["stop"],"published":False}
         print("REAL STOCK FOREMAN JOURNAL",json.dumps(summary),flush=True)
+        print("STOCK REPLAY FIXTURE",json.dumps({"id":q["id"],"split":split,"source":plan["source_id"],"calibrationMetresPerPixel":plan["calibrationMetresPerPixel"],"raster":[w,h],"counts":{k:summary[k] for k in ("walls","windows","doors","sourceInk","residualInkUnchanged")},"doorGeometry":[c["geometry"] for c in plan["candidates"] if c["kind"]=="door"]}),flush=True)
         (out/(q["id"]+"-journal.json")).write_text(json.dumps(result,indent=2))
         results.append(summary)
     (out/"summary.json").write_text(json.dumps(results,indent=2))
