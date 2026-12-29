@@ -33,7 +33,10 @@ test('the section draws independently enabled shadows, real window glazing and c
   const off=interiorSheet(data,{look:'warmstudy',cut:25,es:true,shadows:false,roomLights:false,objectLights:false,clearGlass:false,curtains:false,areas:false});
   const on=interiorSheet(data,{look:'warmstudy',cut:25,es:true,shadows:true,roomLights:true,objectLights:true,clearGlass:true,curtains:true,areas:true});
   const clean=interiorSheet(data,{look:'warmstudy',cut:25,es:true,dimensions:false,shadows:false,areas:false});assert.doesNotMatch(clean.svg,/Cotas en m|<g transform="translate/);
-  const lit=interiorSheet(data,{look:'warmstudy',cut:25,es:true,dimensions:true,shadows:true,shadowColor:'#75654c',shadowStrength:85,sunlight:true,sunColor:'#ffcc88',sunStrength:90,sunAltitude:25,clearGlass:true});assert.match(lit.svg,/data-cast-shadows="true" fill-opacity="0.51"/);assert.match(lit.svg,/data-window-light="true" fill-opacity="0.702"/);assert.match(lit.svg,/#75654c/);assert.match(lit.svg,/#ffcc88/);assert.doesNotMatch(off.svg,/data-window-light="true"/);
+  const lit=interiorSheet(data,{look:'warmstudy',cut:25,es:true,dimensions:true,shadows:true,shadowColor:'#75654c',shadowStrength:85,sunlight:true,sunColor:'#ffcc88',sunStrength:90,sunAltitude:25,clearGlass:true});assert.match(lit.svg,/data-cast-shadows="true" data-directional-solar="true"/);
+  assert.match(lit.svg,/data-solar-occlusion="true" data-solar-detail="basic" opacity="0.563"/);
+  const ambient=interiorSheet(data,{look:'warmstudy',cut:25,shadows:true,shadowStrength:85,sunlight:false});
+  assert.match(ambient.svg,/data-cast-shadows="true" fill-opacity="0.51"/);assert.match(lit.svg,/data-window-light="true" fill-opacity="0.702"/);assert.match(lit.svg,/#75654c/);assert.match(lit.svg,/#ffcc88/);assert.doesNotMatch(off.svg,/data-window-light="true"/);
   assert.doesNotMatch(off.svg,/data-(cast-shadows|room-light|object-lights|interior-curtain|room-areas)="true"/);
   for(const tag of ['cast-shadows','room-light','object-lights','interior-curtain','room-areas'])assert.match(on.svg,new RegExp('data-'+tag+'="true"'));
   assert.match(on.svg,/data-glazing="window" opacity="0.14"/);
