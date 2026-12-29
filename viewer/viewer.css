@@ -18,3 +18,32 @@
 [data-theme=dark] #sheet [data-selected]>*{stroke:#75bbff!important}[data-theme=dark] #sheet [data-selected] text{fill:#75bbff!important;stroke:none!important}
 
 #pdf-panel[hidden]{display:none!important}#pdf-panel{border-top:2px solid var(--accent)}#pdf-paper,#pdf-reference-status,#pdf-status{overflow-wrap:anywhere}
+
+/* Header and action dressing copied from Blackline Styles (14px nav, amber badge, 4px buttons). */
+:root{--ink:#17181c;--soft:#5b5f69;--edge:#a9adb8;--sun:#f6b443;--header-paper:#fff;--accent:#f6b443}
+:root[data-theme=dark]{--ink:#f2f4f5;--soft:#aeb4bc;--edge:#565d66;--header-paper:#000;--line:#30353b}
+body{font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--header-paper);color:var(--ink);justify-content:initial}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.02em;color:inherit;text-decoration:none}
+.brand b{background:var(--sun);padding:1px 7px;margin-left:2px;color:#17181c}
+nav{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-left:auto}
+nav a{color:inherit;font-size:14px;text-decoration:none;padding:6px 0;white-space:nowrap}nav a:hover{text-decoration:underline;text-underline-offset:4px}
+[data-theme=dark] header{background:var(--header-paper);color:var(--ink)}[data-theme=dark] header .brand,[data-theme=dark] header nav a{color:inherit}
+header button,.toolbar button,#pdf-save-dxf,#pdf-save-dwg,#pdf-open-cad{font:inherit;color:var(--ink);background:var(--header-paper);border:1px solid var(--edge);border-radius:4px;min-height:40px;padding:6px 12px}
+header button:hover:not(:disabled),.toolbar button:hover:not(:disabled),#pdf-save-dxf:hover:not(:disabled),#pdf-save-dwg:hover:not(:disabled),#pdf-open-cad:hover:not(:disabled){border-color:var(--ink)}
+[data-theme=dark] header button,[data-theme=dark] .toolbar button,[data-theme=dark] #pdf-save-dxf,[data-theme=dark] #pdf-save-dwg,[data-theme=dark] #pdf-open-cad{background:#15181b;color:var(--ink);border-color:var(--edge)}
+.toolbar{justify-content:flex-end;background:var(--header-paper);color:var(--ink);gap:8px;padding:9px 13px}
+[data-theme=dark] .toolbar{background:var(--header-paper);color:var(--ink)}
+.toolbar .primary{background:var(--ink);color:var(--header-paper);border-color:var(--ink);font-weight:600}
+.toolbar .primary:hover:not(:disabled){background:var(--ink);color:var(--header-paper);filter:brightness(.9)}
+[data-theme=dark] .toolbar .primary{background:var(--ink);color:var(--header-paper);border-color:var(--ink)}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:normal;line-height:1.25}.action svg{flex:none}
+#theme{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}#theme i{width:15px;height:15px;border-radius:50%;border:1px solid currentColor;background:linear-gradient(90deg,#fff 50%,#000 50%);flex:none}
+:is(a,button,input,select,summary,.drop):focus-visible,.drop:focus-within{outline:3px solid #2b62e3;outline-offset:2px}
+.paper-area{position:relative;display:flex;flex:1;min-height:0;min-width:0}.paper-area #paper-scroll{flex:1;min-width:0}
+.zoom-tools{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;align-items:center;gap:4px;padding:4px;border-radius:9px;background:#ffffffe6;box-shadow:0 1px 6px #0004;font:13px/1 system-ui,sans-serif;color:#15181b}
+.zoom-tools button,[data-theme=dark] .zoom-tools button{font:inherit;min-width:32px;height:30px;min-height:30px;padding:0 9px;border:1px solid #9aa3aa;border-radius:6px;background:#fff;color:#15181b;cursor:pointer}
+.zoom-tools button:focus-visible{outline:2px solid #1f6fd6;outline-offset:1px}
+.zoom-tools output,[data-theme=dark] .zoom-tools output{min-width:44px;text-align:center;font-variant-numeric:tabular-nums;color:#15181b;margin:0}
+@media(max-width:880px){header{padding:12px 14px;gap:8px 16px}nav{gap:4px 12px}.toolbar button{min-height:40px;font-size:14px}}
+@media(max-width:540px){header{padding:10px 14px}nav{width:100%;margin-left:0;gap:4px 12px}nav a{font-size:14px}.toolbar{padding:8px}.export-tools{gap:6px}.export-tools button{font-size:13px}.paper-area .zoom-tools{right:8px;bottom:8px}}

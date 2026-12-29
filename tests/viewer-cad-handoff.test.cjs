@@ -1,0 +1,7 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+test('viewer local CAD handoff sends matching native bytes once and rejects stale/mismatched requests',{timeout:5000},async()=>{
+ const {createCadHandoff,isNativeDwg}=await import('../viewer/cad-handoff.mjs');const b=new TextEncoder().encode('AC1015 original test'),bytes=b.buffer;assert.equal(isNativeDwg(bytes),true);assert.equal(isNativeDwg(new TextEncoder().encode('NOT DWG').buffer),false);
+ const receiver=new BroadcastChannel('blackline-convert-file-v1');let done=0,seen=[];const h=createCadHandoff(bytes,'source.dwg',{timeout:2000,onDelivered:()=>done++});
+ try{receiver.onmessage=e=>{if(e.data?.type==='file')seen.push(e.data)};const request=crypto.randomUUID();receiver.postMessage({type:'request',id:crypto.randomUUID(),request});receiver.postMessage({type:'request',id:h.id,request:'invalid'});receiver.postMessage({type:'request',id:h.id,request});receiver.postMessage({type:'request',id:h.id,request:crypto.randomUUID()});for(let i=0;i<50&&!seen.length;i++)await new Promise(r=>setTimeout(r,10));assert.equal(seen.length,1);assert.equal(seen[0].request,request);assert.equal(seen[0].id,h.id);assert.equal(seen[0].name,'source.dwg');assert.equal(seen[0].dim,'2d');assert.deepEqual(new Uint8Array(await seen[0].blob.arrayBuffer()),b);receiver.postMessage({type:'request',id:h.id,request:crypto.randomUUID()});await new Promise(r=>setTimeout(r,60));assert.equal(seen.length,1);assert.equal(done,1);assert.equal(h.url,'/?convertFile='+h.id)}finally{h.close();receiver.close()}
+});
