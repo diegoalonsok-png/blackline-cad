@@ -11,8 +11,8 @@ import {drainageAudit} from './drainage.mjs';
 import {gradeAudit} from './access-grade.mjs';
 import {nativeSunAzimuth} from '../styles/solar-orientation.mjs?v=1';
 import {detailCandidates,constructionCard,DETAIL_KINDS} from './construction-details.mjs?v=1';
-import {sectionGeometry,linkedCutCard,CUT_DETAIL_NAMES,CUT_DETAIL_SCALES} from './cut-details.mjs?v=3';
-import {DETAIL_LIBRARY,exampleDetail,exampleCard,detailDownload} from './detail-catalog.mjs?v=2';
+import {sectionGeometry,linkedCutCard,CUT_DETAIL_NAMES,CUT_DETAIL_SCALES} from './cut-details.mjs?v=4';
+import {DETAIL_LIBRARY,ALL_DETAIL_LIBRARY,exampleDetail,exampleCard,detailDownload} from './detail-catalog.mjs?v=3';
 import {slides,plainStyle,panels,operationOf} from './carpinteria.mjs';
 /* Blackline Axo · láminas (24 dic 2026): plantas, fachadas, cortes y axonometría del modelo, a escala, en una hoja con marco y rótulo.
    DIN/ISO A0–A4, ANSI A–E, ARCH A–E1 e IRAM. Los marcos y el formulario son los mismos del CAD (/cad-sheets.js). */
@@ -205,9 +205,9 @@ export function viewports({t,el,K,compose,model,views,us,rich=true,cpuPerspectiv
     if(!list.length)sc.append(new Option(data?.limited?t('Cut too complex','Corte demasiado complejo'):t('No source geometry intersects this cut','Sin geometría de origen en este corte'),''));
     const add=B(t('Add linked detail','Agregar detalle vinculado'),()=>{if(!sc.value)return;freeze();onCutAdd(q,sc.value);store()});add.dataset.cutDetailAdd='';add.disabled=!list.length;
     c.append(el('label',{},t('Model cut detail','Detalle del corte del modelo'),sc),add,el('small',{textContent:t('Geometry only; no structural design.','Solo geometría; sin cálculo estructural.')}));
-    const lib=el('select',{},...DETAIL_LIBRARY.map(k=>new Option(t(...CUT_DETAIL_NAMES[k]),k)));lib.dataset.cutDetailLibrary='';
+    const lib=el('select',{},...ALL_DETAIL_LIBRARY.map(k=>new Option(t(...CUT_DETAIL_NAMES[k]),k)));lib.dataset.cutDetailLibrary='';
     const dx=el('a',{textContent:t('Example DXF','Ejemplo DXF'),download:''}),dw=el('a',{textContent:t('Example DWG','Ejemplo DWG'),download:''});
-    dx.dataset.cutLibraryDxf='';dw.dataset.cutLibraryDwg='';const sync=()=>{dx.href=new URL('./detail-library/'+lib.value+'.dxf',import.meta.url).href;dw.href=new URL('./detail-library/'+lib.value+'.dwg',import.meta.url).href};lib.onchange=sync;sync();
+    dx.dataset.cutLibraryDxf='';dw.dataset.cutLibraryDwg='';const sync=()=>{const fixed=DETAIL_LIBRARY.includes(lib.value);for(const [a,isDWG] of [[dx,false],[dw,true]]){a.href=fixed?new URL('./detail-library/'+lib.value+(isDWG?'.dwg':'.dxf'),import.meta.url).href:'#';a.onclick=fixed?null:e=>{e.preventDefault();const card=exampleCard({kind:lib.value,id:'catalogue',ref:lib.value.toUpperCase(),scale:20,title:''},t);if(card)onCutDownload?.(card,isDWG)};}};lib.onchange=sync;sync();
     const ins=B(t('Insert library example','Insertar ejemplo de biblioteca'),()=>{freeze();onCutAdd(q,'catalogue:'+lib.value);store()});ins.dataset.cutLibraryAdd='';
     c.append(el('label',{},t('Example library (not project geometry)','Biblioteca de ejemplos (no son del proyecto)'),lib),ins,el('div',{className:'vpLit'},dx,dw),el('small',{textContent:t('Independent example viewport; verify and adapt. Not for construction.','Viewport de ejemplo independiente: verificar y adaptar. No apto para obra.')}));
    }
@@ -384,7 +384,7 @@ export async function openSheets({pro=true,stage,model,spec,t,lang,num:raw,say,b
  const linkFingerprint=(()=>{if(embeddedHouseData)return '';let r='';try{r=JSON.stringify(constructionSource.spec||{})}catch(e){return ''}let h=2166136261;for(const ch of r){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+r.length+':'+houseKey(constructionSource.bounds)})();
  const linkedMemo=()=>{try{return JSON.parse(localStorage.getItem(LINK_KEY)||'{}')}catch(e){return {}}};
  const saveLinked=()=>{if(!linkFingerprint)return;try{const all=linkedMemo();delete all[linkFingerprint];if(linkedCutRecords.length)all[linkFingerprint]=linkedCutRecords.map(({page,...r})=>r);for(const q of Object.keys(all).slice(0,-12))delete all[q];localStorage.setItem(LINK_KEY,JSON.stringify(all))}catch(e){}};
- if(linkFingerprint){const list=linkedMemo()[linkFingerprint];if(Array.isArray(list))for(const r of list.slice(0,30)){if(!r||!/^cut-detail-\d+$/.test(r.id)||!(/^(long|cross)(~[\w-]+)?$/).test(r.source)||!Object.hasOwn(CUT_DETAIL_NAMES,r.kind)||typeof r.key!=='string'||(r.catalogue===true&&(!DETAIL_LIBRARY.includes(r.kind)||r.key!=='catalogue:'+r.kind))||!CUT_DETAIL_SCALES.includes(+r.scale))continue;const n=+r.id.slice(11);if(!Number.isFinite(n))continue;linkedCutNumber=Math.max(linkedCutNumber,n);linkedCutRecords.push({...r,ref:'D'+String(n).padStart(2,'0'),title:String(r.title||'').slice(0,52),cutLabel:V.find(v=>v.id===r.source.split('~')[0])?.n||t('Source section','Corte de origen'),page:null});const v=V.find(v=>v.id===r.source.split('~')[0]);if(v&&!locked(v))v.on=true}}
+ if(linkFingerprint){const list=linkedMemo()[linkFingerprint];if(Array.isArray(list))for(const r of list.slice(0,30)){if(!r||!/^cut-detail-\d+$/.test(r.id)||!(/^(long|cross)(~[\w-]+)?$/).test(r.source)||!Object.hasOwn(CUT_DETAIL_NAMES,r.kind)||typeof r.key!=='string'||(r.catalogue===true&&(!ALL_DETAIL_LIBRARY.includes(r.kind)||r.key!=='catalogue:'+r.kind))||!CUT_DETAIL_SCALES.includes(+r.scale))continue;const n=+r.id.slice(11);if(!Number.isFinite(n))continue;linkedCutNumber=Math.max(linkedCutNumber,n);linkedCutRecords.push({...r,ref:'D'+String(n).padStart(2,'0'),title:String(r.title||'').slice(0,52),cutLabel:V.find(v=>v.id===r.source.split('~')[0])?.n||t('Source section','Corte de origen'),page:null});const v=V.find(v=>v.id===r.source.split('~')[0]);if(v&&!locked(v))v.on=true}}
 
  const linkedGeometry=v=>{const key=v?.side?.join(',');if(!key)return sectionGeometry(constructionSource,null);if(!linkedCutCache.has(key)){if(linkedCutCache.size>12)linkedCutCache.clear();linkedCutCache.set(key,sectionGeometry(constructionSource,v.side))}return linkedCutCache.get(key)};
  const linkedCurrent=()=>linkedCutRecords.filter(r=>!PAGES.length||PAGE?.includes(r.source)||PAGE===r.page);
