@@ -79,7 +79,12 @@ export function mountOpeningGrips(A,ed){
  const {stage,t,num,say}=A,host=document.createElement('div'),svg=document.createElementNS(NS,'svg');host.id='opening-grips';host.hidden=true;svg.setAttribute('aria-hidden','true');host.append(svg);document.body.append(host);let key='',H=null,drag=null,buttons={};
  const refuse=()=>say(t('This change cannot retain the opening in the same wall.','El cambio no puede conservar el vano en el mismo muro.'));
  const linked=()=>say(t('This opening is linked to a type. Unlink the instance before a local dimension or swing grip change.','Este vano está vinculado a un tipo. Desvinculá la instancia antes de modificar un grip local de medida o apertura.'));
- function commit(next,centre,limited=false,kind='resize'){const q=H;if(!q||!next)return;if(q.e.typeId&&kind!=='move')return linked();const s=validatedGripEdit(A.spec,A.model,q,next,centre);if(!s)return refuse();A.show(s,{view:false});ed.choose([q.id]);say(limited?t('Opening limited by its wall or adjacent opening.','Vano limitado por el muro o la abertura vecina.'):t('Opening updated.','Vano actualizado.'),{undo:true})}
+ // Invalidate detached controls before RAF; retained pointer/keyboard events must match the live native owner.
+ const current=()=>{if(document.querySelector('#gallery:not([hidden]),dialog[open]')||!isTopOpeningView(stage)||ed.tool||ed.sel.length!==1)return null;const q=selectedHostedOpening(A.model,ed.sel[0]);return q&&openingInteractive(A.spec,q)&&stage.u.cut.value+.03>=q.z?q:null};
+ const sameOwner=q=>!!(H&&q&&H.id===q.id&&H.e===q.e&&H.w===q.w&&H.o===q.o);
+ function syncSelection(){if(H&&!sameOwner(current()))clear()}
+ const active=(k,b)=>buttons[k]===b&&!host.hidden&&!b.hidden&&sameOwner(current());
+ function commit(next,centre,limited=false,kind='resize'){const q=H;if(!q||!next||!sameOwner(current()))return;if(q.e.typeId&&kind!=='move')return linked();const s=validatedGripEdit(A.spec,A.model,q,next,centre);if(!s)return refuse();A.show(s,{view:false});ed.choose([q.id]);say(limited?t('Opening limited by its wall or adjacent opening.','Vano limitado por el muro o la abertura vecina.'):t('Opening updated.','Vano actualizado.'),{undo:true})}
  const point=u=>{const [x,y]=xy(H.w,u);return stage.screen(x,y,H.z)};
  const place=(b,p,dx=0,dy=0)=>{if(!b)return;const x=p[0]+dx,y=p[1]+dy,covered=[...document.querySelectorAll('header,#panel,#bar,#views,#talk,#fly,.bim-palette:not([hidden])')].some(e=>{if(e.hidden||!e.getClientRects().length)return false;const r=e.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});b.hidden=!drag&&(covered||x<8||y<8||x>innerWidth-8||y>innerHeight-8);b.style.left=x+'px';b.style.top=y+'px'};
  function line(a,b,cls=''){const p=document.createElementNS(NS,'line');p.setAttribute('x1',a[0]);p.setAttribute('y1',a[1]);p.setAttribute('x2',b[0]);p.setAttribute('y2',b[1]);p.setAttribute('stroke','#1689d5');p.setAttribute('stroke-width','1.7');if(cls)p.dataset.gripTrace=cls;svg.append(p);}
@@ -101,18 +106,18 @@ export function mountOpeningGrips(A,ed){
  }
  function button(key,label,text){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.title=label;b.textContent=text;b.dataset.grip=key;host.append(b);buttons[key]=b;return b}
  function dragButton(key){const move=key==='move',label=move?t('Move opening along its wall','Mover abertura por su muro'):key==='left'?t('Stretch left opening jamb','Estirar jamba izquierda de abertura'):t('Stretch right opening jamb','Estirar jamba derecha de abertura'),b=button(key,label,move?'✥':'□');
-  b.addEventListener('pointerdown',ev=>{if(ev.button!==0||!H)return;ev.stopPropagation();ev.preventDefault();if(H.e.typeId&&!move){linked();return}const p=onPlane(stage,ev.clientX,ev.clientY,H.z);if(!p)return;drag={kind:move?'move':'resize',edge:key,id:H.id,result:null,start:local(H.w,p[0],p[1]),anchor:move?H.o.at:H.o.at+(key==='left'?-1:1)*H.o.w/2};b.setPointerCapture(ev.pointerId)});
-  b.addEventListener('pointermove',ev=>{if(!drag||drag.edge!==key||!H)return;const p=onPlane(stage,ev.clientX,ev.clientY,H.z);if(!p)return;const u=drag.anchor+local(H.w,p[0],p[1])-drag.start;drag.result=move?movedOpening(H,u):resizedOpening(H,key,u);preview()});
-  b.addEventListener('pointerup',ev=>{if(!drag||drag.edge!==key)return;ev.stopPropagation();const q=drag.result;drag=null;if(q&&(!near(q.width,H.o.w)||Math.hypot(q.centre[0]-xy(H.w,H.o.at)[0],q.centre[1]-xy(H.w,H.o.at)[1])>.002))commit(q.next,q.centre,q.limited,move?'move':'resize');else preview()});
-  b.addEventListener('pointercancel',()=>{drag=null;preview()});
-  b.addEventListener('keydown',ev=>{if(!['ArrowLeft','ArrowRight'].includes(ev.key)||!H)return;ev.preventDefault();ev.stopImmediatePropagation();if(H.e.typeId&&!move)return linked();const u=H.o.at+(move?0:(key==='left'?-1:1)*H.o.w/2)+(ev.key==='ArrowRight'?.05:-.05),q=move?movedOpening(H,u):resizedOpening(H,key,u);if(q)commit(q.next,q.centre,q.limited,move?'move':'resize')});
+  b.addEventListener('pointerdown',ev=>{if(ev.button!==0||!active(key,b))return;ev.stopPropagation();ev.preventDefault();if(H.e.typeId&&!move){linked();return}const p=onPlane(stage,ev.clientX,ev.clientY,H.z);if(!p)return;drag={kind:move?'move':'resize',edge:key,id:H.id,result:null,start:local(H.w,p[0],p[1]),anchor:move?H.o.at:H.o.at+(key==='left'?-1:1)*H.o.w/2};b.setPointerCapture(ev.pointerId)});
+  b.addEventListener('pointermove',ev=>{if(!drag||drag.edge!==key||!active(key,b))return;const p=onPlane(stage,ev.clientX,ev.clientY,H.z);if(!p)return;const u=drag.anchor+local(H.w,p[0],p[1])-drag.start;drag.result=move?movedOpening(H,u):resizedOpening(H,key,u);preview()});
+  b.addEventListener('pointerup',ev=>{if(!drag||drag.edge!==key||!active(key,b))return;ev.stopPropagation();const q=drag.result;drag=null;if(q&&(!near(q.width,H.o.w)||Math.hypot(q.centre[0]-xy(H.w,H.o.at)[0],q.centre[1]-xy(H.w,H.o.at)[1])>.002))commit(q.next,q.centre,q.limited,move?'move':'resize');else preview()});
+  b.addEventListener('pointercancel',()=>{if(buttons[key]!==b)return;drag=null;preview()});
+  b.addEventListener('keydown',ev=>{if(!['ArrowLeft','ArrowRight'].includes(ev.key)||!active(key,b))return;ev.preventDefault();ev.stopImmediatePropagation();if(H.e.typeId&&!move)return linked();const u=H.o.at+(move?0:(key==='left'?-1:1)*H.o.w/2)+(ev.key==='ArrowRight'?.05:-.05),q=move?movedOpening(H,u):resizedOpening(H,key,u);if(q)commit(q.next,q.centre,q.limited,move?'move':'resize')});
  }
- function doorButtons(){for(const [what,txt,label] of [['hinge','↔',t('Mirror door hinge','Espejar bisagra de puerta')],['swing','↕',t('Reverse door swing','Invertir apertura de puerta')]]){const b=button(what,label,txt);b.onclick=()=>{if(H?.e.typeId)return linked();commit(mirroredDoor(H,what),null,false,what)}}}
- function clear(){for(const b of Object.values(buttons))b.remove();buttons={};svg.replaceChildren();host.hidden=true;H=null;drag=null;key=''}
- return {draw(){if(document.querySelector('#gallery:not([hidden]),dialog[open]')||!isTopOpeningView(stage)||ed.tool||ed.sel.length!==1){if(key)clear();return}
-  const q=selectedHostedOpening(A.model,ed.sel[0]);if(!q||!openingInteractive(A.spec,q)||stage.u.cut.value+.03<q.z){if(key)clear();return}
+ function doorButtons(){for(const [what,txt,label] of [['hinge','↔',t('Mirror door hinge','Espejar bisagra de puerta')],['swing','↕',t('Reverse door swing','Invertir apertura de puerta')]]){const b=button(what,label,txt);b.onclick=()=>{if(!active(what,b)||!swingDoor(H.o))return;if(H?.e.typeId)return linked();commit(mirroredDoor(H,what),null,false,what)}}}
+ function clear(){for(const b of Object.values(buttons))b.remove();buttons={};svg.replaceChildren();host.hidden=true;delete host.dataset.openingOwner;H=null;drag=null;key=''}
+ return {syncSelection,draw(){const q=current();if(!q){if(key)clear();return}
+  if(H&&!sameOwner(q))clear();
   if(!drag){const [x,y]=xy(q.w,q.o.at),p=stage.screen(x,y,q.z),h=topHostedHit(A.model,stage,pick(stage,p[0],p[1]));if(h?.own!==q.id){if(key)clear();return}}
   H=q;const k=q.id+':'+q.e.o+':'+swingDoor(q.o);if(k!==key){for(const b of Object.values(buttons))b.remove();buttons={};drag=null;key=k;for(const grip of ['left','right','move'])dragButton(grip);if(swingDoor(q.o))doorButtons()}
-  host.hidden=false;preview();
+  host.dataset.openingOwner=String(q.id);host.hidden=false;preview();
  }}
 }
