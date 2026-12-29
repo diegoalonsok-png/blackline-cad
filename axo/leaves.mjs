@@ -33,7 +33,7 @@ export function leaf(o,h,th,wall,box,band){
   pull(u0-W/2+.09,z0+1);return;
  }
  if(o.door&&o.st==='folding'){/* Hojas vidriadas de unos 65 cm, de lado a lado del vano. */const n=Math.max(2,Math.min(12,Math.round(W/.65/2)*2)),w=(W-.08)/n;ring(u0,z0,W,h,.04,.1);for(let i=0;i<n;i++){const u=u0+(i-(n-1)/2)*w,f=i%2?.012:-.012;ring(u,z0+.02,w-.004,h-.06,.05,.045,f);glass(u,z0+.07,w-.104,h-.16,f)}pull(u0-W/2+.04+w*(n/2)-.03,z0+1,.8);return}
- if(o.door){const st=styleOf(o.st,1),n=st==='double'||W>1.35?2:1,w=W/n;for(let i=0;i<n;i++){const u=u0+(i-(n-1)/2)*w,side=n===2?(i?-1:1):1,v=st==='double'?'panel':st;
+ if(o.door){const st=styleOf(o.st,1),n=st==='double'||W>1.35?2:1,w=W/n;for(let i=0;i<n;i++){const u=u0+(i-(n-1)/2)*w,side=n===2?(i?-1:1):o.hinge==='right'?-1:1,v=st==='double'?'panel':st;
    if(v==='panel'){box(u,z0,w-.008,h,.045,c,k);for(const [a,b] of [[.08,.4],[.47,.93]])for(const s of w>.62?[-1,1]:[0]){const pw=w>.62?(w-.3)/2:w-.24;box(u+s*(pw/2+.04),z0+h*a,pw,h*(b-a),.075,c,k)}}
    else{const low=v==='half'?h*.42:.2;ring(u,z0,w-.008,h,.1,.05);box(u,z0+.1,w-.2,low-.1,.05,c,k);glass(u,z0+low,w-.2,h-low-.1);if(v==='half')box(u,z0+low,w-.2,.08,.05,c,k)}
    pull(u+side*(w/2-.07),z0+Math.min(1,h*.48))}return}

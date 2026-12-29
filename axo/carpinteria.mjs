@@ -45,7 +45,7 @@ export function bimLeaf(o,h,th,box,glass,black){
   }
   if(op!=='fixed'){
    const pull=slides(o),bottom=/awning|hopper|pivot-h/.test(op);
-   const side=i%2?-1:1;
+   const side=o.door&&leaves===1&&o.hinge==='right'?-1:i%2?-1:1;
    for(const dir of [-1,1])box(bottom?u:u+side*(w/2-b*.74),z+(bottom?op==='hopper'?h-b:b:Math.min(1,h*.5)),bottom?.11:.022,Math.min(bottom?.018:pull?.14:.085,h*.45),.015,black,k,f+dir*t*.55);
   }
  }
