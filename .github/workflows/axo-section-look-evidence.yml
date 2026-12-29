@@ -1,0 +1,38 @@
+name: AXO section viewport style evidence
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'axo/section-look.mjs'
+      - 'axo/section-path.mjs'
+      - 'axo/technical-section.mjs'
+      - 'axo/sheets.mjs'
+      - 'axo/looks.js'
+      - 'tests/axo-section-look*.test.cjs'
+      - '.github/workflows/axo-section-look-evidence.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  native-section-style:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Real section palette geometry, viewport actions and PDF
+        env:
+          AXO_SECTION_STYLE_EVIDENCE: /tmp/axo-section-style-evidence
+        run: |
+          google-chrome --version
+          node --test --test-concurrency=1 tests/axo-section-look.test.cjs tests/axo-section-look-browser.test.cjs tests/axo-technical-section.test.cjs tests/axo-section-path.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axo-section-style-evidence
+          path: /tmp/axo-section-style-evidence/
+          if-no-files-found: error

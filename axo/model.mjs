@@ -3,7 +3,7 @@ import {cleanIfcOrigin} from './ifc-origin.mjs';
 import {ifcStoreys,ifcStoreyAt,partStorey,ifcLevelMeta} from './ifc-levels.mjs';
 import {cleanAccessGrade,nativeHouseFFL} from './access-grade.mjs';
 import {nativeMep,mepReferenceOnly} from './mep-ifc.mjs';
-import {spiralSpec,buildSpiral} from './spiral-stair.mjs';
+import {spiralSpec,buildSpiral,isSpiral} from './spiral-stair.mjs';
 import {cleanRoomFinishes,roomFinishGeometry} from './room-finish.mjs?v=3';
 import {readHouse} from './ficha.mjs?v=4';
 import {cleanFamilyTypes,typedInstances} from './family-types.mjs';
@@ -301,7 +301,7 @@ export function toCAD(model){
  const stairRecords=new Set();
  const loose=[];for(const p of model.parts){
   const src=p.own&&model.spec.extra?.[p.own-1],preset=src&&PIECES[src.o]?.bim;
-  if(preset&&!src.p.firstRun&&!src.rep&&!src.s&&!src.m&&!src.rx&&!src.ry){
+  if(preset&&!preset.nativeMesh&&!src.p.firstRun&&!src.rep&&!src.s&&!src.m&&!src.rx&&!src.ry){
    if(stairRecords.has(p.own))continue;
    if(records.length<500){
     const {id:key,...data}=preset,{n,...params}=src.p;
@@ -314,10 +314,11 @@ export function toCAD(model){
   loose.push(p)}
  // Cada mueble va por separado, con su nombre: así la planta lo reconoce y se puede mover solo.
  const own=new Set(loose.filter(p=>p.own||p.n&&p.g).map(p=>p.own?'o'+p.own:'g'+p.g)),each=own.size&&own.size<130,setOf=p=>!each||['slab','roof','wall'].includes(p.k)?'':p.own?'o'+p.own:p.n&&p.g?'g'+p.g:'';
- for(const p of solids(loose)){const e=model.spec.extra?.[p.own-1],mep=p.k==='service'&&nativeMep(e),ref=mepReferenceOnly(e,p),level=ref?null:partStorey(levels,p,e),floor=level?.index??p.f,key=mep?[floor,mep.cls,e.c,'o'+p.own].join('|'):ref?[floor,'proxy',p.c,'o'+p.own].join('|'):[floor,p.k==='service'?'proxy':cls[p.k]||'other',p.c,setOf(p)].join('|');if(!meshes.has(key))meshes.set(key,{p,v:[],level});const v=meshes.get(key).v;faces(p,q=>{for(let i=1;i<q.length-1;i++)v.push(q[0],q[i],q[i+1])})}
+ for(const p of solids(loose)){const e=model.spec.extra?.[p.own-1],newFamily=PIECES[e?.o]?.bim?.nativeMesh,mep=p.k==='service'&&nativeMep(e),ref=mepReferenceOnly(e,p),level=ref?null:partStorey(levels,p,e),floor=level?.index??p.f,key=mep?[floor,mep.cls,e.c,'o'+p.own].join('|'):ref?[floor,'proxy',p.c,'o'+p.own].join('|'):[floor,p.k==='service'?'proxy':cls[p.k]||'other',newFamily?(p.m||'colour-'+p.c):p.c,newFamily&&p.own?'o'+p.own:setOf(p)].join('|');if(!meshes.has(key))meshes.set(key,{p,v:[],level});const v=meshes.get(key).v;faces(p,q=>{for(let i=1;i<q.length-1;i++)v.push(q[0],q[i],q[i+1])})}
  for(const [key,{p,v,level}] of meshes){const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];for(const q of v)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],q[i]);hi[i]=Math.max(hi[i],q[i])}const s=hi.map((h,i)=>Math.max(.001,h-lo[i])),o=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]],[,c,,set]=key.split('|'),e=p.own?(model.spec.extra||[])[p.own-1]:null,nm=set&&(e?PIECES[e.o]?.en:{wc:'Toilet',tub:'Bathtub',basin:'Washbasin',tv:'Television'}[p.n]||p.n[0].toUpperCase()+p.n.slice(1));
-  const mep=p.k==='service'&&nativeMep(e),meta=mep?{ifcNativeProps:{NativeType:e.o,NativeId:'AXO:'+p.own,Style:e.typeId||e.o,...(e.l?{Layer:e.l}:{}),...mep.props},...(e.mt&&MATS[e.mt]?{ifcMaterial:MATS[e.mt][4]}:{})}:mepReferenceOnly(e,p)?{ifcNativeProps:{NativeType:'mep-reference-2d',NativeId:'AXO:'+p.own,Layer:e.l}}:{};
-  records.push({id:id++,name:nm||c[0].toUpperCase()+c.slice(1)+' '+p.f,...(set?{setId:set}:{}),type:'imported3d',x:o[0],y:o[1],z:o[2],w:s[0],d:s[1],h:s[2],rot:0,layerId:'0',ifcClass:c,materialColor:col[mep?e.c:p.c],...ifcLevelMeta(level),...meta,meshVertices:v.flatMap(q=>q.map((n,i)=>+Math.max(-1,Math.min(1,(n-o[i])/s[i])).toFixed(5)))})}
+  const nativeFamily=PIECES[e?.o]?.bim?.nativeMesh&&['stair','railing'].includes(p.k),d=nativeFamily&&isSpiral(e.o)?spiralSpec(e.o,e.p):null,metres=v=>String(+(v*(e?.s||1)).toFixed(5)),familyMeta=nativeFamily?{ifcNativeProps:{NativeType:e.o,NativeId:'AXO:'+p.own,Style:e.typeId||e.o,...(e.l?{Layer:e.l}:{}),...(d?{ModeledDiameterM:metres(d.diameter),ModeledHeightM:metres(d.h)}:e.p.n?{ModeledHeightM:metres(e.p.h),ModeledLengthM:metres(e.p.w),ModeledWidthM:metres(e.p.d)}:{ModeledLengthM:metres(e.p.w),ModeledHeightM:metres(e.p.h)})},...(p.m&&MATS[p.m]?{ifcMaterial:MATS[p.m][4]}:{})}:{};
+  const mep=p.k==='service'&&nativeMep(e),meta=mep?{ifcNativeProps:{NativeType:e.o,NativeId:'AXO:'+p.own,Style:e.typeId||e.o,...(e.l?{Layer:e.l}:{}),...mep.props},...(e.mt&&MATS[e.mt]?{ifcMaterial:MATS[e.mt][4]}:{})}:mepReferenceOnly(e,p)?{ifcNativeProps:{NativeType:'mep-reference-2d',NativeId:'AXO:'+p.own,Layer:e.l}}:familyMeta;
+  records.push({id:id++,name:nativeFamily&&nm&&MATS[p.m]?nm+' · '+({metal:'Steel',wood:'Timber',concrete:'Concrete',glass:'Glass'}[p.m]||MATS[p.m][0]):nm||c[0].toUpperCase()+c.slice(1)+' '+p.f,...(set?{setId:set}:{}),type:'imported3d',x:o[0],y:o[1],z:o[2],w:s[0],d:s[1],h:s[2],rot:0,layerId:'0',ifcClass:c,materialColor:nativeFamily&&MATS[p.m]&&!p.tint?MATS[p.m][3]:col[mep?e.c:p.c],...ifcLevelMeta(level),...meta,meshVertices:v.flatMap(q=>q.map((n,i)=>+Math.max(-1,Math.min(1,(n-o[i])/s[i])).toFixed(5)))})}
  return {format:'BLACKLINE-CAD3D-1',units:'m',name,records};
 }
 /** STL binario en milímetros. */
