@@ -1,0 +1,73 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn,spawnSync}=require('node:child_process');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+test('browser: AXO section viewport creates, edits, moves, persists and removes linked source details', {timeout:240000},async t=>{
+ const chrome=['google-chrome','google-chrome-stable','chromium','chromium-browser'].map(x=>spawnSync('which',[x],{encoding:'utf8'})).find(r=>r.status===0)?.stdout.trim();
+ if(!chrome||spawnSync(chrome,['--version']).status!==0){t.skip('Chrome not installed');return}
+ const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'axo-linked-cut-'));
+ const server=http.createServer((req,res)=>{
+  const u=new URL(req.url,'http://localhost'),p=decodeURIComponent(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname),file=path.resolve(root,'.'+p);
+  if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
+  fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end();return}
+   const T={'.html':'text/html','.mjs':'application/javascript','.js':'application/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
+   res.setHeader('Content-Type',T[path.extname(file)]||'application/octet-stream');res.end(data)
+  })
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const base='http://127.0.0.1:'+server.address().port;
+ const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-webgl','--remote-allow-origins=*','--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'],{stdio:['ignore','ignore','pipe']});
+ let ws=null,stderr='';browser.stderr.on('data',c=>{stderr=(stderr+c).slice(-3000)});
+ try{
+  const portFile=path.join(temp,'DevToolsActivePort');for(let i=0;i<200&&!fs.existsSync(portFile);i++)await sleep(100);
+  assert.ok(fs.existsSync(portFile),'Chrome startup: '+stderr);
+  const port=fs.readFileSync(portFile,'utf8').split('\n')[0],target=await (await fetch('http://127.0.0.1:'+port+'/json/new?about:blank',{method:'PUT'})).json();
+  ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((ok,no)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',no,{once:true})});
+  let next=0;const pending=new Map(),errors=[];
+  ws.addEventListener('message',e=>{const m=JSON.parse(String(e.data));if(m.method==='Runtime.exceptionThrown')errors.push(m.params?.exceptionDetails?.exception?.description||m.params?.exceptionDetails?.text||'exception');if(m.method==='Runtime.consoleAPICalled'&&m.params?.type==='error'){const s=m.params.args.map(a=>a.value||a.description).join(' ');if(/shader|webglprogram/i.test(s))errors.push(s)}const r=pending.get(m.id);if(!r)return;pending.delete(m.id);clearTimeout(r.timer);m.error?r.no(Error(JSON.stringify(m.error))):r.ok(m.result)});
+  const call=(method,params={})=>new Promise((ok,no)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);no(Error('CDP '+method))},45000);pending.set(id,{ok,no,timer});ws.send(JSON.stringify({id,method,params}))});
+  const ev=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||expression);return r.result.value};
+  const until=async expression=>{for(let until=Date.now()+45000;Date.now()<until;){if(await ev('Boolean('+expression+')').catch(()=>false))return;await sleep(125)}throw Error(expression+' '+errors.slice(-3).join(' '))};
+  await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await call('Page.navigate',{url:base+'/axo/?lang=es'});
+  await until('window.AXO?.ready');
+  const open=async spec=>{
+   await ev('AXO.put('+JSON.stringify(spec)+');document.querySelector("#sheets-go").click();true');
+   for(let i=0;i<360&&!await ev('!!document.querySelector("#sheet-construction")');i++){await ev('document.querySelector("dialog.foreman [data-do=go]")?.click();true');await sleep(125)}
+   await until('document.querySelector("#sheet-construction")');
+   await ev('(()=>{const c=document.querySelector("#sheets [data-view=long]");if(c&&!c.checked)c.click();return true})()');
+   await until('document.querySelector("#sheets [data-vp=long]")');
+  };
+  const select=async id=>{
+   const rect=await ev('(()=>{const e=document.querySelector("#sheets [data-vp="+JSON.stringify('+JSON.stringify(id)+')+"]");e.scrollIntoView({block:"center",inline:"center"});const r=e.getBoundingClientRect();return {x:Math.max(5,Math.min(innerWidth-5,r.x+r.width/2)),y:Math.max(5,Math.min(innerHeight-5,r.y+r.height/2))}})()');
+   await call('Input.dispatchMouseEvent',{type:'mousePressed',x:rect.x,y:rect.y,button:'left',buttons:1,clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:rect.x,y:rect.y,button:'left',buttons:0,clickCount:1});await until('document.querySelector("#sheets .vpCard")');
+  };
+  const st=()=>ev('(()=>{const d=document.querySelector("#sheets"),p=d.sheet();return {views:[...d.querySelectorAll("[data-vp-art]")].map(x=>x.dataset.vpArt),refs:[...d.querySelectorAll("[data-cut-detail-ref]")].map(x=>[x.dataset.cutDetailRef,x.dataset.linkedCutSource]),cards:[...d.querySelectorAll("[data-linked-cut-detail]")].map(x=>[x.dataset.linkedCutDetail,x.textContent,x.querySelectorAll("path").length]),spec:JSON.stringify(AXO.spec),paper:{k:p.k,w:p.w,h:p.h,clash:p.clash,out:p.out}}})()');
+  const add=async pref=>{
+   await select('long');await until('document.querySelector("#sheets [data-cut-detail-add]")&&!document.querySelector("#sheets [data-cut-detail-add]").disabled');
+   const opt=await ev('(()=>{const s=document.querySelector("#sheets [data-cut-detail-candidate]"),q=[...s.options].find(x=>x.value.startsWith('+JSON.stringify(pref)+'))||s.options[0];s.value=q.value;return q.value})()');assert.ok(opt);
+   await ev('document.querySelector("#sheets [data-cut-detail-add]").click();true');return opt;
+  };
+  const house={type:'house',p:{floors:2}};
+  await open(house);let before=await st();assert.equal(before.cards.length,0);
+  await select('plan0');assert.ok(await ev('!!document.querySelector("#sheets [data-cut-detail-hint]")'));
+  await add('wall-slab');await until('document.querySelector("#sheets [data-linked-cut-detail=D01]")');
+  let withOne=await st();assert.ok(before.views.every(id=>withOne.views.includes(id)));assert.equal(withOne.paper.k,before.paper.k);assert.equal(withOne.paper.clash,0);assert.equal(withOne.paper.out,0);assert.equal(withOne.spec,before.spec);assert.deepEqual(withOne.refs,[['D01','long']]);assert.ok(withOne.cards[0][2]>0);
+  await select('cut-detail-1');await until('document.querySelector("#sheets [data-cut-detail-title]")');
+  await ev('(()=>{const t=document.querySelector("#sheets [data-cut-detail-title]");t.value="Encuentro revisado";t.dispatchEvent(new Event("change"));return true})()');
+  await ev('(()=>{const s=document.querySelector("#sheets [data-cut-detail-scale]");s.value="20";s.dispatchEvent(new Event("change"));return true})()');
+  const afterEdit=await st();assert.match(afterEdit.cards[0][1],/Encuentro revisado/);assert.match(afterEdit.cards[0][1],/1:20/);assert.equal(afterEdit.paper.k,before.paper.k);
+  const pos=()=>ev('document.querySelector("#sheets [data-vp=cut-detail-1]").getAttribute("x")');
+  const old=+(await pos());await ev('document.querySelector("#sheets [data-vp=cut-detail-1]").dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true}));true');assert.ok(Math.abs(+(await pos())-old-1)<.1);
+  await ev('document.querySelector("#sheets").close();true');await until('!document.querySelector("#sheets")');
+  await open(house);await until('document.querySelector("#sheets [data-linked-cut-detail=D01]")');const restored=await st();assert.match(restored.cards[0][1],/Encuentro revisado/);assert.match(restored.cards[0][1],/1:20/);assert.deepEqual(restored.refs,[['D01','long']]);
+  await select('cut-detail-1');await ev('[...document.querySelectorAll("#sheets .vpCard button")].find(b=>b.textContent==="Quitar").click();true');await until('!document.querySelector("#sheets [data-linked-cut-detail]")');assert.equal((await st()).refs.length,0);
+  await ev('document.querySelector("#sheets").close();true');await until('!document.querySelector("#sheets")');
+  const bim={type:'blank',ground:'none',extra:[{o:'wall',p:{w:6,h:2.7,t:.2},op:[{at:-1.5,w:1.2,sill:.9,h:1.1},{at:1.5,w:.9,sill:0,h:2.1,door:true}]},{o:'slab',z:2.7,p:{w:6,d:3,h:.23}},{o:'beam',z:2.4,p:{w:6,d:.25,h:.3}},{o:'column',x:2.7,p:{s:'square',w:.3,h:2.7}},{o:'group',parts:[{t:'box',k:'footing',x:0,y:0,z:-.35,w:1.2,d:1.2,h:.35,c:4,rot:0}]}]};
+  await open(bim);before=await st();assert.equal(before.cards.length,0);const k=await add('wall-slab');assert.ok(k.startsWith('wall-slab'));await until('document.querySelector("#sheets [data-linked-cut-detail=D01]")');const fkey=await add('wall-footing');assert.ok(fkey.startsWith('wall-footing'));await until('document.querySelectorAll("#sheets [data-linked-cut-detail]").length===2');
+  const result=await st();assert.deepEqual(result.refs,[['D01','long'],['D02','long']]);assert.ok(result.cards.every(q=>q[2]>0&&q[1].includes('no apto para obra')));assert.equal(result.spec,before.spec);assert.equal(result.paper.k,before.paper.k);assert.equal(result.paper.clash,0);
+  const exported=await ev('(async()=>{const old=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;let blob;URL.createObjectURL=b=>{blob=b;return old.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};try{[...document.querySelectorAll("#sheets footer button")].find(x=>x.textContent==="Descargar SVG").click();return await blob.text()}finally{URL.createObjectURL=old;HTMLAnchorElement.prototype.click=click}})()');assert.equal((exported.match(/data-linked-cut-detail=/g)||[]).length,2);assert.equal((exported.match(/data-cut-detail-ref=/g)||[]).length,2);
+  const printed=await ev('(()=>{[...document.querySelectorAll("#sheets footer button")].find(x=>x.textContent==="Imprimir o guardar en PDF").click();const f=[...document.querySelectorAll("iframe[srcdoc]")].at(-1),stub=()=>{const w=f.contentWindow;w.focus=()=>{};w.print=()=>w.dispatchEvent(new w.Event("afterprint"))};f.addEventListener("load",stub);stub();return f.srcdoc})()');assert.equal((printed.match(/data-linked-cut-detail=/g)||[]).length,2);assert.match(printed,/@page\{size:/);
+  const frame=await call('Page.getFrameTree');await call('Page.setDocumentContent',{frameId:frame.frameTree.frame.id,html:printed});await until('document.querySelectorAll("[data-linked-cut-detail]").length===2');const pdf=await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});assert.ok(pdf.data.length>3000);
+  assert.deepEqual(errors.filter(s=>s.includes('cut-details')||s.includes('sheets.mjs')),[]);
+ }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
+});

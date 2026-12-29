@@ -1,0 +1,75 @@
+/* AXO linked construction details: only geometry already intersected by the selected section.
+ * No design, assumed reinforcement, dimensions, or invented foundation geometry. */
+import {solids,faces} from './model.mjs';
+import {loops} from './caps.mjs';
+export const CUT_DETAIL_NAMES={
+ 'wall-slab':['Wall / slab encounter','Encuentro muro / losa'], 'wall-beam':['Wall / beam encounter','Encuentro muro / viga'],
+ 'wall-footing':['Wall / foundation encounter','Encuentro muro / fundación'], 'stair-slab':['Stair / slab encounter','Encuentro escalera / losa'],
+ window:['Window in cut','Ventana en corte'],door:['Door in cut','Puerta en corte'],stair:['Stair in cut','Escalera en corte'],
+ beam:['Beam in cut','Viga en corte'],column:['Column in cut','Columna en corte'],footing:['Foundation in cut','Fundación en corte'],
+ slab:['Slab in cut','Losa en corte'],wall:['Wall in cut','Muro en corte']
+};
+export const CUT_DETAIL_SCALES=[5,10,20,25,50,75,100];
+const allowed=new Set(['wall','slab','beam','column','footing','stair','window','door']);
+const B=ps=>ps.flat().reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[Infinity,Infinity,-Infinity,-Infinity]);
+const mid=b=>[(b[0]+b[2])/2,(b[1]+b[3])/2],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),gap=(a,b)=>Math.hypot(Math.max(0,a[0]-b[2],b[0]-a[2]),Math.max(0,a[1]-b[3],b[1]-a[3]));
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>a[0]*b[1]-a[1]*b[0],sub=(a,b)=>a.map((x,i)=>x-b[i]),add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,x)=>a.map(y=>x*y);
+const nearest=(p,a,b)=>{const d=sub(b,a),l=dot(d,d);return add(a,mul(d,l?Math.max(0,Math.min(1,dot(sub(p,a),d)/l)):0))};
+function edgeContact(a,b,c,d){const ab=sub(b,a),cd=sub(d,c),q=sub(c,a),det=cross(ab,cd);if(Math.abs(det)>1e-10){const ua=cross(q,cd)/det,ub=cross(q,ab)/det;if(ua>=0&&ua<=1&&ub>=0&&ub<=1)return {d:0,p:add(a,mul(ab,ua))}}const L=[[a,nearest(a,c,d)],[b,nearest(b,c,d)],[c,nearest(c,a,b)],[d,nearest(d,a,b)]];let best={d:Infinity};for(const [x,y] of L){const q=dist(x,y);if(q<best.d)best={d:q,p:mul(add(x,y),.5)}}return best}
+const segments=ps=>ps.flatMap(p=>p.map((a,i)=>[a,p[(i+1)%p.length]]));
+function contact(a,b,tol=.035){if(gap(a.bounds,b.bounds)>tol)return null;let best={d:Infinity};for(const p of a.edge)for(const q of b.edge){const c=edgeContact(...p,...q);if(c.d<best.d)best=c;if(best.d<1e-6)return best.p}return best.d<=tol?best.p:null}
+const kindOrder=['wall-slab','wall-beam','wall-footing','stair-slab','window','door','stair','beam','column','footing','slab','wall'];
+const idOf=(p,i)=>String(p.own??'base')+':'+String(p.g??i);
+export function sectionGeometry(model,side){
+ if(!side?.length||side.length!==4||!side.every(Number.isFinite))return {groups:[],candidates:[],axis:0,side:null};
+ const axis=Math.abs(side[1])>=Math.abs(side[0])?0:1,n=side.slice(0,3),w=side[3]-.0008,groups=new Map(),P=solids(model?.parts||[]);
+ let edgeCount=0;
+ for(const [i,p] of P.entries()){
+  if(!allowed.has(p.k))continue;
+  const src=model.spec?.extra?.[p.own-1];if(p.k==='slab'&&src&&['plate','pool','roof','terrain','road'].includes(src.o))continue;if(p.k==='column'&&src&&['stair','ustair'].includes(src.o))continue;
+  let lo=Infinity,hi=-Infinity;faces(p,v=>{for(const q of v){const v=dot(q,n);lo=Math.min(v,lo);hi=Math.max(v,hi)}});if(!(lo<w&&hi>w))continue;
+  const ps=loops(p,n,w).map(l=>l.map(q=>[q[axis],q[2]])).filter(l=>l.length>=3&&l.every(p=>p.every(Number.isFinite)));
+  if(!ps.length)continue;
+  edgeCount+=ps.reduce((s,l)=>s+l.length,0);if(edgeCount>15000)return {groups:[],candidates:[],axis,side,limited:true};
+  const key=p.k+':'+idOf(p,i);
+  if(!groups.has(key))groups.set(key,{key,kind:p.k,polys:[]});
+  groups.get(key).polys.push(...ps);
+ }
+ const all=[...groups.values()].map(g=>({...g,bounds:B(g.polys),edge:segments(g.polys)})),candidates=[];
+ // Junctions are only between real intersected outlines within 35 mm on this cut.
+ // This identifies local adjacency, not a structural load path or an engineered connection.
+ for(const [a,b,k] of [['wall','slab','wall-slab'],['wall','beam','wall-beam'],['wall','footing','wall-footing'],['stair','slab','stair-slab']]){
+  for(const u of all.filter(x=>x.kind===a))for(const v of all.filter(x=>x.kind===b)){
+   if(candidates.length>=40)break;
+   const p=contact(u,v);if(p)candidates.push({key:k+':'+u.key+'|'+v.key,kind:k,anchor:p,scale:10});
+  }
+ }
+ for(const g of all){
+  if(candidates.length>=80)break;
+  const box=g.bounds,max=Math.max(box[2]-box[0],box[3]-box[1]),s=g.kind==='stair'?25:g.kind==='beam'||g.kind==='slab'?20:10;
+  const anchor=mid(box);candidates.push({key:g.key,kind:g.kind,anchor,scale:max>3&&g.kind==='stair'?50:s});
+ }
+ candidates.sort((a,b)=>kindOrder.indexOf(a.kind)-kindOrder.indexOf(b.kind)||a.anchor[0]-b.anchor[0]||a.anchor[1]-b.anchor[1]);
+ return {groups:all,candidates,axis,side};
+}
+// Clip an original segment at the rectangular viewport boundary without inventing a closing edge.
+function clip(a,b,r){let lo=0,hi=1;const d=sub(b,a);for(let j=0;j<2;j++){const min=r[j],max=r[j+2];if(Math.abs(d[j])<1e-12){if(a[j]<min||a[j]>max)return null;continue}const t0=(min-a[j])/d[j],t1=(max-a[j])/d[j];lo=Math.max(lo,Math.min(t0,t1));hi=Math.min(hi,Math.max(t0,t1));if(lo>hi)return null}const p=add(a,mul(d,lo)),q=add(a,mul(d,hi));return dist(p,q)>1e-7?[p,q]:null}
+export function linkedCutCard(record,section,t){
+ const found=section?.candidates?.find(q=>q.key===record.key),title=record.title||t(...(CUT_DETAIL_NAMES[record.kind]||CUT_DETAIL_NAMES.wall)),W=166,H=104,prims=[];
+ const ref=record.ref,cut=record.cutLabel,scale=CUT_DETAIL_SCALES.includes(+record.scale)?+record.scale:20,note=t('Source geometry only; not for construction.','Solo geometría de origen; no apto para obra.');
+ const tx=(x,y,s,h=2.55,b=false)=>prims.push({p:[x,y],s,h,b}),line=(a,b,w=.18,dash=false)=>prims.push({t:'line',a,b,w,dash});
+ const card={cutDetail:true,detailId:record.id,detailRef:ref,detailScale:scale,detailTitle:record.title||'',title:ref+' · '+title,W,H,note,prims,anchor:null};
+ tx(2,10,t('Reference ','Referencia ')+ref+' · '+cut+' · 1:'+scale,2.7,true);
+ if(!found){tx(2,23,t('No matching geometry intersects the current cut.','No hay geometría coincidente interceptada por este corte.'),3,true);tx(2,30,t('Adjust the cut or choose another source element.','Ajustá el corte o elegí otro elemento de origen.'));tx(2,37,t('No shape or dimension has been assumed.','No se supuso ninguna forma ni dimensión.'));return card}
+ const c=found.anchor,u=1000/scale,bw=154,bh=68,r=[c[0]-bw/2/u,c[1]-bh/2/u,c[0]+bw/2/u,c[1]+bh/2/u],at=p=>[6+(p[0]-r[0])*u,15+(r[3]-p[1])*u];
+ // Actual contours only. Dashed frame denotes viewport crop, not material.
+ const edge=[[6,15],[160,15],[160,83],[6,83]];edge.forEach((p,i)=>line(p,edge[(i+1)%4],.12,true));
+ const seen=new Set();let count=0;
+ for(const g of section.groups){if(gap(g.bounds,r)>0)continue;for(const [a,b] of g.edge){
+  const q=clip(a,b,r);if(!q)continue;const [x,y]=q.map(at),key=[x,y].map(p=>p.map(v=>Math.round(v*100)).join(',')).sort().join(';');
+  if(seen.has(key))continue;seen.add(key);line(x,y,['window','door'].includes(g.kind)?.22:.34);count++;
+ }}
+ tx(2,89,t('Detail crop: ','Recorte del detalle: ')+(bw/u).toFixed(2)+' × '+(bh/u).toFixed(2)+' m');
+ tx(2,94,t('Materials, joints and calculations must be verified.','Materiales, uniones y cálculos por verificar.'));
+ card.anchor=[...c];card.geometryCount=count;card.crop=r;return card
+}
