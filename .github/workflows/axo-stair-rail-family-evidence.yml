@@ -1,0 +1,30 @@
+name: AXO native stair and railing family evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/stair-rail-families.mjs', 'axo/spiral-stair.mjs', 'axo/escaleras-bim.mjs', 'axo/familias.mjs', 'axo/pieces.mjs', 'axo/plan.mjs', 'axo/model.mjs', 'axo/edit.js', 'axo/bar.js', 'cad3d-lab.js', 'tests/axo-expanded-stair-rail.test.cjs', 'tests/axo-spiral-stair-browser.test.cjs', '.github/workflows/axo-stair-rail-family-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify native parametric geometry, linked openings, actual IFC4 and AXO editing
+        run: |
+          node --test --test-concurrency=1 tests/axo-expanded-stair-rail.test.cjs tests/axo-spiral-stair.test.cjs tests/axo-familias.test.cjs tests/axo-stair-openings.test.cjs tests/axo-spiral-stair-browser.test.cjs
+          test -s /tmp/blackline-stair-rail/actual-native-stair-gallery.png
+          test -s /tmp/blackline-stair-rail/actual-native-rail-gallery.png
+          test -s /tmp/blackline-stair-rail/actual-axo-family-3d.dxf
+        env:
+          AXO_STAIR_RAIL_EVIDENCE_DIR: /tmp/blackline-stair-rail
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blackline-native-stair-rail-fixtures
+          path: /tmp/blackline-stair-rail/
+          if-no-files-found: error
+          retention-days: 7
