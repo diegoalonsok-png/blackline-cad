@@ -3,9 +3,9 @@
 import {GROUPS,PIECES,fresh} from './pieces.mjs';
 import {MATS} from './colors.mjs';
 import {stylesOf} from './leaves.mjs';
-import {FIN,DOOR_OPS,WIN_OPS} from './catalogo-bim.mjs';
-import {bimOf} from './carpinteria.mjs';
-import {elevation} from './openings.js?v=4';
+import {FIN} from './catalogo-bim.mjs';
+import {bimOf,DOOR_MODELS,WINDOW_MODELS} from './carpinteria.mjs';
+import {elevation} from './openings.js?v=5';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const el=(tag,opts={},...kids)=>{const a=Object.assign(document.createElement(tag),opts);a.append(...kids);return a};
 const button=(s,fn)=>el('button',{type:'button',textContent:s,onclick:fn});
@@ -18,7 +18,7 @@ export function catalogue(){
    for(const [st,a,b,w=door?.9:1.5,h=door?2.1:1.2,sill=door?0:.9] of stylesOf(door)){
     const spec=bimOf({door,st});
     const tags=/pocket/.test(spec?.op)?'corrediza embutida sliding pocket':/sliding/.test(spec?.op)?'corredera corrediza sliding':'';
-    list.push({o,g,en:en+' · '+a,es:es+' · '+b,p:{w,h,sill,st},tags,operation:spec?.op||'standard',finish:spec?.tone});
+    list.push({id:o+':'+st,o,g,en:en+' · '+a,es:es+' · '+b,p:{w,h,sill,st},tags,operation:spec?.op||'standard',finish:spec?.tone});
    }
   }else if(o==='wall'){
    for(const [mt,t] of Object.entries({plaster:[.1,.15,.2],brick:[.12,.15,.18,.25,.3,.45],whitebrick:[.12,.18,.3],block:[.12,.15,.2],concrete:[.15,.18,.2,.25,.3],stone:[.3,.45],wood:[.12,.18],cladding:[.15],metal:[.1],glass:[.08]}).flatMap(([k,a])=>a.map(n=>[k,n]))){
@@ -64,18 +64,19 @@ export function mountPalette(A,ed,blocks,detail){
    prev=button('‹',()=>{page--;draw()}),next=button('›',()=>{page++;draw()});
   prev.title=t('Previous','Anterior');next.title=t('Next','Siguiente');
   const nav=el('div',{className:'bim-pages'},prev,count,next);
-  const op=el('select'),finish=el('select'),filters=el('div',{className:'bim-filters'},op,finish);
-  const category=el('div',{className:'bim-category'},select,filters);
+  const op=el('select'),finish=el('select'),measure=(en,es)=>{const i=el('input',{type:'number',min:0,max:14,step:.05,placeholder:t(en,es)});i.setAttribute('aria-label',t(en,es));i.style.minWidth='0';i.style.width='100%';return i},width=measure('Width (m)','Ancho (m)'),height=measure('Height (m)','Alto (m)'),filters=el('div',{className:'bim-filters'},op,finish,width,height);
+  const hint=el('small',{textContent:t('Closed parametric models. Dimensions are insertion presets; replacements retain the hosted opening size.','Modelos paramétricos cerrados. Medidas de inserción; los recambios conservan el tamaño del vano.')});hint.style.display='block';hint.style.marginTop='4px';
+  const category=el('div',{className:'bim-category'},select,filters,hint);
   function options(){
-   filters.hidden=!['door','window'].includes(cat);
-   if(filters.hidden){op.value='';finish.value='';return}
+   filters.hidden=!['door','window'].includes(cat);hint.hidden=filters.hidden;hint.style.display=filters.hidden?'none':'block';
+   if(filters.hidden){op.value='';finish.value='';width.value='';height.value='';return}
    const fill=(field,rows,title)=>{
     const value=field.value;
     field.replaceChildren(new Option(title,''),...rows.map(([k,es,en])=>new Option(t(en,es),k)));
     field.setAttribute('aria-label',title);
     if(rows.some(([k])=>value===k))field.value=value;
    };
-   fill(op,[['standard','Clásicas','Classic'],...(cat==='door'?DOOR_OPS:WIN_OPS)],t('Opening','Apertura'));
+   fill(op,[['standard','Clásicas','Classic'],...(cat==='door'?DOOR_MODELS:WINDOW_MODELS)],t('Opening','Apertura'));
    fill(finish,FIN,t('Finish','Acabado'));
   }
   function kinds(){
@@ -86,7 +87,8 @@ export function mountPalette(A,ed,blocks,detail){
   }
   function draw(){
    const q=norm(query.value).trim().split(/\s+/);
-   const show=rows.filter(v=>(!op.value||v.operation===op.value)&&(!finish.value||v.finish===finish.value)&&(!cat||cat==='families'&&(['door','window'].includes(v.o)||v.g==='stairs')||v.o===cat||cat==='handrails'&&(v.o.startsWith('rail-')||v.o==='railing')||cat===v.g||cat==='furn'&&['bath','furniture'].includes(v.g))&&q.every(a=>norm(v.en+' '+v.es+' '+v.o+' '+(v.tags||'')).includes(a)));
+   const fits=(n,v)=>!n.value||Math.abs(+n.value-v)<.005;
+   const show=rows.filter(v=>(!op.value||v.operation===op.value)&&(!finish.value||v.finish===finish.value)&&fits(width,v.p?.w)&&fits(height,v.p?.h)&&(!cat||cat==='families'&&(['door','window'].includes(v.o)||v.g==='stairs')||v.o===cat||cat==='handrails'&&(v.o.startsWith('rail-')||v.o==='railing')||cat===v.g||cat==='furn'&&['bath','furniture'].includes(v.g))&&q.every(a=>norm(v.en+' '+v.es+' '+v.o+' '+(v.tags||'')).includes(a)));
    page=Math.max(0,Math.min(page,Math.ceil(show.length/per)-1));
    if((!cat||cat==='families')&&!query.value.trim()){
     const picks=['wall','window','door','stair-u','rail-wood','gable','column','beam','cocinaL','sofaIzq','vanitoryDoble','parrilla'];
@@ -102,21 +104,21 @@ export function mountPalette(A,ed,blocks,detail){
      if(innerWidth<720&&!box.classList.contains('compact'))hide.click();
     });
     b.title=name;b.setAttribute('aria-label',name);
-    if(['door','window'].includes(v.o))b.append(elevation({...v.p,door:v.o==='door'},v.p.st,A.spec.ink));
+    if(['door','window'].includes(v.o)){b.dataset.modelId=v.id;b.append(elevation({...v.p,door:v.o==='door'},v.p.st,A.spec.ink));}
     else{
      const im=el('img',{alt:'',loading:'lazy'});b.append(im);
      ed.pic(v.o,v.p,v.mt).then(src=>{if(b.isConnected)im.src=src}).catch(()=>im.remove());
      if(v.mt)b.style.borderBottom='5px solid '+MATS[v.mt][3];
     }
-    b.append(el('span',{textContent:name}));return b;
+    b.append(el('span',{textContent:name}));if(['door','window'].includes(v.o))b.append(el('small',{textContent:v.p.w.toFixed(2)+' × '+v.p.h.toFixed(2)+' m'}));return b;
    }));
    if(!show.length)grid.append(t('No matches','Sin resultados'));
    grid.scrollTop=0;prev.disabled=!page;next.disabled=start+per>=show.length;
    count.textContent=show.length?[(start+1)+'–'+Math.min(start+per,show.length),show.length].join(' / '):'0';
   }
   const reset=()=>{page=0;draw()};
-  op.onchange=finish.onchange=query.oninput=reset;
-  select.onchange=()=>{cat=select.value;query.value=op.value=finish.value='';options();reset()};
+  op.onchange=finish.onchange=query.oninput=width.oninput=height.oninput=reset;
+  select.onchange=()=>{cat=select.value;query.value=op.value=finish.value=width.value=height.value='';options();reset()};
   const shortcuts=el('div',{className:'bim-shortcuts'},...['wall','door','window'].map(o=>button(t(PIECES[o].en,PIECES[o].es),()=>{select.value=o;select.onchange()})));
   box.append(head,query,...modal?[]:[shortcuts],category,grid,nav);
   if(!modal)box.append(el('div',{className:'bim-links'},button('Blocks 3D',blocks),button(t('Detailed','Detallados'),detail)));
