@@ -5,7 +5,7 @@ import {MATS} from './colors.mjs';
 import {stylesOf} from './leaves.mjs';
 import {FIN,DOOR_OPS,WIN_OPS} from './catalogo-bim.mjs';
 import {bimOf} from './carpinteria.mjs';
-import {elevation} from './openings.js?v=2';
+import {elevation} from './openings.js?v=3';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const el=(tag,opts={},...kids)=>{const a=Object.assign(document.createElement(tag),opts);a.append(...kids);return a};
 const button=(s,fn)=>el('button',{type:'button',textContent:s,onclick:fn});
