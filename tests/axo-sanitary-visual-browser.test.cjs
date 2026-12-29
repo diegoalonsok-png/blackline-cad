@@ -35,6 +35,7 @@ test('browser: actual AXO and Styles default sanitary visuals, source identity a
   await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await call('Network.enable');await call('Network.setCacheDisabled',{cacheDisabled:true});await call('Network.setBypassServiceWorker',{bypass:true});
   const shot=async(name,sel)=>{if(!proof)return;const data=await ev('(()=>{const e=document.querySelector('+JSON.stringify(sel)+');return e?.outerHTML||""})()');if(data.startsWith('<svg'))fs.writeFileSync(path.join(proof,name+'.svg'),data);const img=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});fs.writeFileSync(path.join(proof,name+'.png'),Buffer.from(img.data,'base64'))};
+  const showSheet=async()=>{await ev('document.querySelector("#sheet").click();true');await until('document.querySelector("dialog.foreman[open] [data-do=go]")||document.querySelector("#sheets[open]")?.sheet?.()?.svg?.length>1000');if(await ev('!!document.querySelector("dialog.foreman[open] [data-do=go]")'))await ev('document.querySelector("dialog.foreman[open] [data-do=go]").click();true');await until('document.querySelector("#sheets[open]")?.sheet?.()?.svg?.length>1000')};
   const raw={type:'blank',ground:'none',ink:'techgrey',extra:[{o:'slab',z:-.15,p:{w:6.2,d:4.2,h:.15}},{o:'wall',x:0,y:2,p:{w:6,t:.15,h:2.7}},{o:'wall',x:0,y:-2,p:{w:6,t:.15,h:2.7},op:[{at:-1.4,w:.8,sill:0,h:2.1,door:true},{at:1.4,w:.85,sill:0,h:2.1,door:true}]},{o:'wall',x:-3,y:0,r:90,p:{w:4,t:.15,h:2.7}},{o:'wall',x:3,y:0,r:90,p:{w:4,t:.15,h:2.7}},{o:'wall',x:0,y:0,r:90,p:{w:4,t:.15,h:2.7}},{o:'wc',x:-2.35,y:1.48,p:{w:.4,d:.65}},{o:'bidet',x:-1.55,y:1.48,p:{w:.36,d:.58}},{o:'basin',x:-.7,y:1.6,p:{w:.75,d:.5}},{o:'kitchen',x:1.45,y:1.55,p:{w:2.5,d:.6,sink:-.55,hob:.55,upper:false}}]};
   const proofData={};
   const runAXO=async label=>{
@@ -44,12 +45,12 @@ test('browser: actual AXO and Styles default sanitary visuals, source identity a
    if(await ev('document.querySelector("#rich").checked')){await ev('document.querySelector("#rich").click();true');await until('!AXO.model.parts.some(p=>p.rich)')}
    const source=await ev('JSON.stringify(AXO.spec)');const native=await ev('(()=>({source:AXO.spec.extra.map(e=>[e.o,e.x,e.y,e.p]),parts:AXO.model.parts.length,wcParts:AXO.model.parts.filter(p=>p.own===7).length}))()');
    assert.deepEqual(native.source[6].slice(0,3),['wc',-2.35,1.48]);assert.equal(native.source[6][3].w,.4);assert.equal(native.source[7][3].d,.58);assert.equal(native.source[9][3].sink,-.55);
-   await ev('document.querySelector("#sheet").click();true');await until('document.querySelector("#sheets[open]")?.sheet?.()?.svg?.length>1000');await shot(label+'-axo-native','#sheets svg');
+   await showSheet();await shot(label+'-axo-native','#sheets svg');
    if(proof)fs.writeFileSync(path.join(proof,label+'-axo-native-art.svg'),await ev('document.querySelector("#sheets").sheet().svg'));
    await ev('document.querySelector("#sheets").close();document.querySelector("#rich").click();true');await until('AXO.model.parts.some(p=>p.own===7&&p.rich===1)');
    const rich=await ev('(async()=>{const M=await import("/axo/model.mjs"),P=AXO.model.parts.filter(p=>p.own===7);return {bbox:M.bounds(P),faces:P.flatMap(p=>p.polys).length,source:JSON.stringify(AXO.spec)}})()');
    assert.equal(rich.faces,1996);assert.equal(rich.source,source);
-   await ev('document.querySelector("#sheet").click();true');await until('document.querySelector("#sheets[open]")?.sheet?.()?.svg?.length>1000');await shot(label+'-axo-rich','#sheets svg');
+   await showSheet();await shot(label+'-axo-rich','#sheets svg');
    if(proof)fs.writeFileSync(path.join(proof,label+'-axo-rich-art.svg'),await ev('document.querySelector("#sheets").sheet().svg'));
    await ev('document.querySelector("#sheets").close();true');
    if(label==='after'){
