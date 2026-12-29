@@ -4,8 +4,9 @@ import {scene} from './mesa-axo.mjs';
 import {changes,correct,look,weight} from './obra.mjs';
 import {settle} from './sheets.mjs';
 import {unresolved} from './revision.mjs';
+import {drainageAudit,repairDrainage} from './drainage.mjs';
 
-const review=({levels})=>levels.flatMap((L,i)=>look(L).map(e=>({...e,floor:i})));
+const review=({levels,extra})=>[...levels.flatMap((L,i)=>look(L).map(e=>({...e,floor:i}))),...drainageAudit(extra)];
 function safer(before,after,a,b){
  if(before.levels.length!==after.levels.length||before.extra.length!==after.extra.length||
     before.made.length!==after.made.length||unresolved({openings:before.made},after.made).length)return false;
@@ -21,6 +22,7 @@ function safer(before,after,a,b){
 export function review3D(model,{repair=false}={}){
  let cur=scene(model.spec,[],model),left=review(cur),fixed=0,passes=0;
  const initial=left;
+ if(repair){const d=repairDrainage(cur.extra);if(d.fixed){cur=scene({...cur.model.spec,extra:d.extra});left=review(cur);fixed+=d.fixed}}
  while(repair&&passes<4&&left.some(e=>e.moves?.length||e.doors?.length)){
   const edits=cur.levels.map(L=>{
    const {moves,doors}=changes(L,correct(L,4).L);
