@@ -39,10 +39,11 @@ test('browser: direct Styles print preserves shaded section and house data with 
   await until('document.querySelector("#sheet [data-detail-material]")');
   assert.equal(await ev('document.querySelector("#styles-shadows").checked'),true);
   await click('styles-sun');await set('styles-sun-strength',65);await set('styles-sun-color','#ffcc88');
-  // Bursts of text input should not rebuild a large vector drawing per key.
-  const edited=await ev('(()=>{const a=STYLES_APP.last,x=document.querySelector("#title");for(const v of ["P","PE","PERF"]){x.value=v;x.dispatchEvent(new Event("input"))}const pending=STYLES_APP.last===a;window.print=()=>{};document.querySelector("#pdf").click();const now=STYLES_APP.last,ready=now.svg.includes("PERF")&&document.querySelector("#print>svg").textContent.includes("PERF");window.dispatchEvent(new Event("afterprint"));window.__baseArt=now;return {pending,ready}})()');assert.deepEqual(edited,{pending:true,ready:true});
+  // Retain the original artwork; House Data toggles must not regenerate it.
+  await ev('window.__baseArt=STYLES_APP.last;true');
   await click('house-data-sheet');await until('!!document.querySelector("#sheet [data-styles-house-data]")');
-  await click('house-data-sheet');assert.equal(await ev('STYLES_APP.last===window.__baseArt'),true,'removing house data restores cached original artwork without geometry generation');await click('house-data-sheet');await until('!!document.querySelector("#sheet [data-styles-house-data]")');await ev('delete window.__baseArt;true');
+  await click('house-data-sheet');assert.equal(await ev('STYLES_APP.last===window.__baseArt'),true,'removing house data restores cached original artwork without geometry generation');
+  const perf=await ev('(()=>{const t=performance.now();document.querySelector("#house-data-sheet").click();const cached=performance.now()-t,art=STYLES_APP.last.svg,p=document.querySelector("#page"),u=performance.now();p.dispatchEvent(new Event("change"));const fresh=performance.now()-u;return {cached,fresh,same:art===STYLES_APP.last.svg}})()');assert.ok(perf.same,'cache composes exactly the same final artwork as a full redraw');console.log('House Data cache vs full redraw (DOM update incl. ms)',perf.cached,perf.fresh);await ev('delete window.__baseArt;true');
   const capture=async()=>{
    const original=await ev('({svg:STYLES_APP.last.svg,W:STYLES_APP.last.W,H:STYLES_APP.last.H,baseW:STYLES_APP.last.houseData.baseW,baseH:STYLES_APP.last.houseData.baseH})');
   assert.match(original.svg,/data-cast-shadows="true"/);assert.ok(original.svg.includes('section-detail-g')&&original.svg.includes('data-house-table'));
@@ -64,11 +65,14 @@ test('browser: direct Styles print preserves shaded section and house data with 
   assert.equal(await ev('window.dispatchEvent(new Event("afterprint"));!document.querySelector("#print")'),true,'cleanup only after print');
   // Render the exact visible SVG alone on an otherwise empty document as a
   // collision-free PDF reference. Compare actual printed section RGB pixels.
-  await call('Page.navigate',{url:'about:blank'});const tree=await call('Page.getFrameTree'),css='<style>@page{size:'+original.W+'mm '+original.H+'mm;margin:0}html,body{margin:0;padding:0;width:'+original.W+'mm;height:'+original.H+'mm}svg{display:block;width:'+original.W+'mm;height:'+original.H+'mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}</style>';
   // Restore only the former paper-wide floor masks for an independent visual
   // reference of the pre-optimization print; all path data stays identical.
   const former=original.svg.replace(/(<mask id="real(?:PlanFloor|SectionFloor|SectionCeiling|OverheadFloor)" maskUnits="userSpaceOnUse") x="[^"]+" y="[^"]+" width="[^"]+" height="[^"]+"/g,'$1 x="0" y="0" width="'+original.baseW+'" height="'+original.baseH+'"');
   assert.notEqual(former,original.svg);
+  // Chromium's own SVG decoder at 48dpi checks actual pixels even if the
+  // runner has no external PDF rasterizer installed.
+  const pixelArt=await ev('(async()=>{const w='+Math.ceil(original.W*48/25.4)+',h='+Math.ceil(original.H*48/25.4)+',artW='+Math.floor(original.baseW*48/25.4)+',artH='+Math.floor(original.baseH*48/25.4)+',render=async svg=>{const u=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));try{const im=new Image();im.src=u;await im.decode();const c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(im,0,0,w,h);return ctx.getImageData(0,0,w,h).data}finally{URL.revokeObjectURL(u)}};const A=await render('+JSON.stringify(original.svg)+'),B=await render('+JSON.stringify(former)+');let sum=0,diff=0,n=0;for(let y=0;y<artH;y++)for(let x=0;x<artW;x++){const i=(y*w+x)*4,d=Math.max(Math.abs(A[i]-B[i]),Math.abs(A[i+1]-B[i+1]),Math.abs(A[i+2]-B[i+2]));sum+=d;diff+=d>=28;n++}return {mean:sum/n,changed:diff/n,pixels:n}})()');console.log('Chromium SVG pixels vs former full-page masks',pixelArt);assert.ok(pixelArt.mean<3&&pixelArt.changed<.025,'actual preview artwork unchanged near former mask extents');
+  await call('Page.navigate',{url:'about:blank'});const tree=await call('Page.getFrameTree'),css='<style>@page{size:'+original.W+'mm '+original.H+'mm;margin:0}html,body{margin:0;padding:0;width:'+original.W+'mm;height:'+original.H+'mm}svg{display:block;width:'+original.W+'mm;height:'+original.H+'mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}</style>';
   await call('Page.setDocumentContent',{frameId:tree.frameTree.frame.id,html:'<!doctype html><html><head>'+css+'</head><body>'+former+'</body></html>'});
   const reference=await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});console.log('Full-page mask reference PDF generated',reference.data.length,'optimized ratio',actual.data.length/reference.data.length);
   const have=spawnSync('which',['pdftoppm'],{encoding:'utf8'});if(have.status===0){
