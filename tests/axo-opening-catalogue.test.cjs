@@ -12,11 +12,12 @@ test('AXO carpentry catalogue offers 979 selections and all 960 parametric confi
  for(const op of ['door:sectional','door:pivot','door:vaiven','window:sash','window:fixed-casement','window:fixed-awning'])assert.ok(ops.has(op),op);
 });
 test('new closed families preserve real hosted openings, edit dimensions, export native styles and distinct plan symbols',async()=>{
- const {build,solids,faces,toCAD}=await import('../axo/model.mjs'),{layerOf}=await import('../axo/colors.mjs'),{archPlan,toDXF}=await import('../axo/plan.mjs'),{operationOf}=await import('../axo/carpinteria.mjs');
+ const {familyFields,familyChange}=await import('../axo/familias.mjs'),{build,solids,faces,toCAD}=await import('../axo/model.mjs'),{layerOf}=await import('../axo/colors.mjs'),{archPlan,toDXF}=await import('../axo/plan.mjs'),{operationOf}=await import('../axo/carpinteria.mjs');
  const families=[['door','sectional','plain',2.70,2.2,0],['door','pivot','plain',1.2,2.4,0],['door','double-vaiven','plain',1.6,2.1,0],['door','double-pocket','plain',1.6,2.1,0],['window','sash','plain',1,1.4,.85],['window','fixed-casement','g2x2',1.5,1.2,.9],['window','fixed-awning','plain',1.2,1.2,.9],['window','tilt-turn','plain',.7,1.2,.9]];
  const make=(o,st,w,h,sill,r=0)=>build({type:'blank',ground:'none',extra:[{o:'wall',x:0,y:0,r,p:{w:8,t:.2,h:3.2}},{o,x:0,y:0,r,p:{w,h,sill,st,frame:.05}}]});
  for(const [kind,op,pat,w,h,sill] of families){
   const st='bl-carp3-'+op+'-white-'+pat,m=make(kind,st,w,h,sill),wall=m.parts.find(p=>p.t==='wall'),o=wall.openings[0];
+  assert.ok(familyFields(m.spec.extra[1]).find(p=>p.key==='op').opts.some(p=>p[0]===op),st);assert.ok(familyChange(m.spec.extra[1],'op',op),st);
   assert.equal(wall.openings.length,1);assert.equal(o.st,st);assert.equal(o.own,2);assert.ok(Math.abs(o.w-w)<1e-8);assert.ok(Math.abs(o.h-h)<1e-8);assert.ok(Math.abs(o.sill-sill)<1e-8);
   const parts=solids(m.parts).filter(p=>p.k===kind);assert.ok(parts.length>1,st);for(const p of parts)faces(p,P=>P.forEach(v=>assert.ok(v.every(Number.isFinite),st)));
   const changed=make(kind,st,w+.2,h,sill,90),q=changed.parts.find(p=>p.t==='wall').openings[0];assert.equal(q.st,st);assert.ok(Math.abs(q.w-w-.2)<1e-8);assert.equal(q.own,2);
