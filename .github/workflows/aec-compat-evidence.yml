@@ -16,7 +16,7 @@ jobs:
           node-version: '22'
       - name: Generate original synthetic native AEC fixtures
         run: |
-          cp pkg/Cargo.lock dwg-wasm/Cargo.lock
+          cp dwg-wasm/pkg/Cargo.lock dwg-wasm/Cargo.lock
           rustup toolchain install stable --profile minimal
           cargo +stable run --locked --manifest-path dwg-wasm/Cargo.toml --example aec_compat_fixtures -- "$RUNNER_TEMP/aec-fixtures"
       - name: Real local Viewer and AXO browser import evidence
