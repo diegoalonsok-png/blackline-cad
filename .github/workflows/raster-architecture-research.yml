@@ -4,7 +4,10 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'ml/raster-architecture/**'
+      - 'ml/raster-architecture/train_doors.py'
+      - 'ml/raster-architecture/train_doors_v2.py'
+      - 'ml/raster-architecture/stock_bridge.cjs'
+      - 'ml/raster-architecture/roundtrip.browser.cjs'
       - '.github/workflows/raster-architecture-research.yml'
 permissions:
   contents: read
