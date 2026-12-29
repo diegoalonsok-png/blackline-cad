@@ -1,7 +1,7 @@
 import {labelsFromPlan} from './room-use.mjs';
 /* Blackline Axo · pantalla. El modelo se arma en el navegador; sólo un pedido que el intérprete local no entiende, o una foto, va a la IA. */
 import {LOOKS,LOOK_NAMES} from './looks.js?v=4';import {FlatStage} from './flat.js?v=11';
-import {modeller} from './edit.js?v=29';import {openingMenu} from './openings.js?v=2';import {navigator_} from './nav.js?v=7';import {toolbar} from './bar.js?v=22';import {filemenu} from './menu.js?v=4';import {toSTEP,readModel} from './files.mjs';
+import {modeller} from './edit.js?v=30';import {openingMenu} from './openings.js?v=2';import {navigator_} from './nav.js?v=7';import {toolbar} from './bar.js?v=22';import {filemenu} from './menu.js?v=4';import {toSTEP,readModel} from './files.mjs';
 import {mountPalette} from './paleta.mjs?v=2';
 import {pieceOrder} from './pedido-pieza.mjs';
 import {pick,onPlane} from './pick.mjs';
