@@ -41,10 +41,10 @@ test('Exact single-loop orthogonal L/T equal-pitch hip: valleys, ridges, rotated
   const E=new Map();for(const f of q.faces)f.forEach((a,i)=>{const b=f[(i+1)%f.length],ka=key(a),kb=key(b),k=[ka,kb].sort().join('|'),r=E.get(k)||[0,0];assert.notEqual(ka,kb);r[0]++;r[1]+=ka<kb?1:-1;E.set(k,r)});
   assert.ok([...E.values()].every(([n,d])=>n===2&&d===0),'oriented watertight edge manifold');
   for(const c of q.cells){eq(Math.hypot(...c.f.n),.4);for(const v of c.xy)assert.ok(q.faces.some(f=>f.some(x=>len(x,v)<1e-6&&Math.abs(x[2]-(v[0]*c.f.n[0]+v[1]*c.f.n[1]+c.f.c+.18))<1e-6)))}
-  assert.ok(q.creases.length>=6);
+  assert.ok(q.creases.length>=6);assert.equal(q.cells.length,P0.length,'each test footprint has one planar face per boundary edge; no coplanar subdivision');
  }
  const l=G.roofSkin(L,{pitch:40,eave:0,thick:.18}),has=(r,a,b)=>r.creases.some(([x,y])=>len(x,a)<1e-6&&len(y,b)<1e-6||len(x,b)<1e-6&&len(y,a)<1e-6);
- assert.ok(has(l,[3,3],[1.5,1.5]),'reflex valley from inner corner');assert.ok(has(l,[1.5,1.5],[6.5,1.5]),'horizontal ridge');assert.ok(has(l,[1.5,1.5],[1.5,4.5]),'vertical ridge');
+ assert.ok(has(l,[3,3],[1.5,1.5]),'reflex valley from inner corner');assert.ok(has(l,[1.5,1.5],[6.5,1.5]),'horizontal ridge');assert.ok(has(l,[1.5,1.5],[1.5,4.5]),'vertical ridge');const th=G.roofSkin(T,{pitch:40,eave:0,thick:.18});assert.ok(has(th,[3,3],[4,2])&&has(th,[5,3],[4,2]),'T reflex valleys meet at exact wavefront split');assert.ok(has(th,[4,2],[4,6]),'T stem ridge');
  assert.equal(G.roofSkin(U).error,'convex');assert.equal(G.roofSkin([[0,0],[8,0],[8,3],[3,4],[3,6],[0,6]]).error,'convex');assert.equal(G.roofSkin([L,[[1,1],[2,1],[2,2],[1,2]]]).error,'convex');
  const m=M.build({type:'blank',extra:[{o:'roofskin',pts:L,z:2.7,p:{mode:'hip',pitch:40,eave:0,thick:.18}}]}),part=m.parts.find(p=>p.k==='roof');assert.ok(part?.t==='mesh');for(const x of [1,4,6.8]){const v=C.loops(part,[1,0,0],x);assert.equal(v.length,1);assert.ok(v[0].length>=4);assert.ok(v[0].every(q=>Math.abs(q[0]-x)<1e-6))}
 });
