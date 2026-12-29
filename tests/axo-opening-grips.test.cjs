@@ -32,7 +32,7 @@ test('Top resolves the true visible host cap and never selects through roof, ano
  assert.equal(topHostedHit(m,{...stage,u:{...stage.u,cut:{value:.2}}},{...cap,p:[1.2,0,.2]}).own,1);
 });
 test('door and window native grips resize and translate within an actual rotated wall, protect neighbors, preserve export, and clamp before crossing',async()=>{
- const [{selectedHostedOpening,resizedOpening,movedOpening,validatedGripEdit},{build,solids,faces,toCAD}]=await modules;
+ const [{selectedHostedOpening,resizedOpening,movedOpening,validatedGripEdit,mirroredDoor},{build,solids,faces,toCAD}]=await modules;
  const {archPlan,toDXF}=await import('../axo/plan.mjs'),{layerOf}=await import('../axo/colors.mjs');
  const a=Math.PI/6,pos=u=>({x:u*Math.cos(a),y:u*Math.sin(a)}),initial=build({type:'blank',ground:'none',extra:[{o:'wall',r:30,p:{w:8,h:2.8,t:.2}},{o:'door',...pos(-1.5),r:30,p:{w:.9,h:2.1,hg:'left',sg:'in'}},{o:'window',...pos(1.5),r:30,p:{w:1.2,h:1.2,sill:.9}},{o:'column',x:1,y:2,p:{w:.3,d:.3,h:3}}]});
  let m=initial,H=selectedHostedOpening(m,2);const left=H.o.at-H.o.w/2,other=JSON.stringify(initial.spec.extra[2]),column=JSON.stringify(initial.spec.extra[3]);
@@ -44,4 +44,5 @@ test('door and window native grips resize and translate within an actual rotated
  const plan=archPlan(m2,1.2,{solids,faces});assert.ok(plan.some(r=>r.kind==='door'));assert.ok(plan.some(r=>r.kind==='window'));
  const dxf=toDXF(m2,'3d',{layerOf,solids,faces,names:{},nameOf:()=>''});assert.match(dxf,/3DFACE/);assert.doesNotMatch(dxf,/NaN|Infinity/);
  assert.equal(resizedOpening({...H,e:{...H.e,typeId:'ft-1'}},'right',H.o.at+1),null);
+ for(const st of ['bl-carp3-sectional-white-plain','bl-carp3-pivot-white-plain','bl-carp3-double-sliding-white-plain']){const q=build({type:'blank',ground:'none',extra:[{o:'wall',p:{w:8,h:3,t:.2}},{o:'door',p:{w:2.5,h:2.2,st}}]}),h=selectedHostedOpening(q,2);assert.ok(h);assert.equal(mirroredDoor(h,'hinge'),null,st);assert.equal(mirroredDoor(h,'swing'),null,st);assert.ok(resizedOpening(h,'right',h.o.at+h.o.w/2+.1),st);}
 });

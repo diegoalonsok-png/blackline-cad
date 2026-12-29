@@ -5,7 +5,7 @@ import {cleanPiece,PIECES} from './pieces.mjs';
 import {build} from './model.mjs';
 import {onPlane,pick} from './pick.mjs';
 import {openingLayer,layerOf} from './colors.mjs';
-import {bimOf,slides,plainStyle,panels,operationOf} from './carpinteria.mjs';
+import {panels,operationOf} from './carpinteria.mjs';
 const round=v=>+v.toFixed(4),rad=Math.PI/180,near=(a,b,t=.002)=>Math.abs(a-b)<=t;
 const angle=w=>(w.rot||0)+(w.along==='y'?90:0);
 const axis=w=>{const a=angle(w)*rad;return [Math.cos(a),Math.sin(a)]};
@@ -33,7 +33,7 @@ export function topHostedHit(model,stage,hit){
  }
  return candidates.length===1?{...hit,own:candidates[0].id,hostCap:true}:hit;
 }
-const swingDoor=o=>o.door&&!slides(o)&&plainStyle(o)!=='folding'&&!/pivot|vaiven/.test(bimOf(o)?.op||'');
+const swingDoor=o=>o.door&&['hinged','double'].includes(operationOf(o));
 export function mirroredDoor(H,what='hinge'){
  if(!H||!swingDoor(H.o)||H.e.typeId)return null;
  const {e,w,o}=H,p={...e.p},back=Math.cos(((e.r||0)-angle(w))*rad)<0;
@@ -91,7 +91,7 @@ export function mountOpeningGrips(A,ed){
   if(globalThis.BlacklinePlanView&&!drag){
    const operation=operationOf(o);
    for(const q of globalThis.BlacklinePlanView.opening({x:w.x,y:w.y,r:angle(w),t:w.th},{kind:o.door?'door':'window',offset:o.at,w:o.w,leaves:panels(o)||(o.st==='double'||o.door&&o.w>1.35?2:1),operation,hinge:o.hinge,swing:o.swing})){
-    const p=document.createElementNS(NS,'polyline');p.setAttribute('points',q.pts.concat(q.closed?[q.pts[0]]:[]).map(v=>stage.screen(v[0],v[1],H.z).join(',')).join(' '));p.setAttribute('fill','none');p.setAttribute('stroke','#1689d5');p.setAttribute('stroke-width','1.3');svg.append(p);
+    const p=document.createElementNS(NS,'polyline');p.setAttribute('points',q.pts.concat(q.closed?[q.pts[0]]:[]).map(v=>stage.screen(v[0],v[1],H.z).join(',')).join(' '));p.setAttribute('fill','none');p.setAttribute('stroke','#1689d5');p.setAttribute('stroke-width','1.3');if(q.dash)p.setAttribute('stroke-dasharray','4 3');svg.append(p);
    }
   }
   set('left',pa,0,-spread);set('right',pb,0,spread);set('move',pc,24);
