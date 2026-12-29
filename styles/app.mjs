@@ -1,3 +1,4 @@
+import {stylesPrintMarkup} from './print-sheet.mjs?v=1';
 /* Blackline Styles · interfaz. Todo pasa en el navegador. */
 import {scopeScene,levelName,sourceRoomsAtLevel} from './level-view.mjs';
 import {interiorModel,interiorSheet} from './interior.mjs?v=17';
@@ -138,7 +139,9 @@ const name=x=>'plan-'+(view==='plan'?style.id:view+'-'+look)+x,save=(data,type,f
 $('svg').onclick=()=>need()&&save(last.svg,'image/svg+xml',name('.svg'));$('dxf').onclick=()=>need()&&view==='plan'&&save(dxf(visibleScene(),style,{show}),'application/dxf',name('.dxf'));
 $('dwg').onclick=async()=>{if(!need()||view!=='plan')return;say('Writing the DWG…','Escribiendo el DWG…');try{const out=await worker(new TextEncoder().encode(dxf(visibleScene(),style,{show})).buffer,'dxf-dwg');save(out,'application/acad',name('.dwg'));say('DWG ready.','DWG listo.')}catch(e){console.warn(e);say('The DWG could not be written. Download the DXF: it opens in the same programs.','No se pudo escribir el DWG. Descargá el DXF: abre en los mismos programas.')}};
 $('png').onclick=async()=>{if(!need())return;const [W,H]=[last.W,last.H],k=Math.min(4200/Math.max(W,H),12),i=new Image(),u=URL.createObjectURL(new Blob([last.svg],{type:'image/svg+xml'}));i.src=u;try{await i.decode();const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>b&&save(b,'image/png',name('.png')),'image/png')}finally{setTimeout(()=>URL.revokeObjectURL(u),4e3)}};
-$('pdf').onclick=()=>{if(!need())return;document.getElementById('print')?.remove();const d=document.createElement('div');d.id='print';d.innerHTML=last.svg+`<style>@page{size:${last.W}mm ${last.H}mm;margin:0}@media screen{#print{display:none}}@media print{html,body{margin:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style>`;document.body.append(d);print();setTimeout(()=>d.remove(),1500)};
+// A separate SVG namespace prevents hidden screen defs being used by PDF.
+let finishPrint=null;
+$('pdf').onclick=()=>{if(!need())return;finishPrint?.();document.getElementById('print')?.remove();const d=document.createElement('div');d.id='print';d.innerHTML=stylesPrintMarkup(last);document.body.append(d);const done=()=>{d.remove();window.removeEventListener('afterprint',done);if(finishPrint===done)finishPrint=null};finishPrint=done;window.addEventListener('afterprint',done,{once:true});try{print()}catch(e){done();throw e}};
 /* Plantas de la biblioteca para probar: distintas formas y tamaños. */
 const TRY=[['','House, 2 bedrooms, 75 m²','Casa, 2 dormitorios, 75 m²'],['T-M-030a','Studio, 30 m²','Monoambiente, 30 m²'],['T-1D-L-065a','L-shaped, 1 bedroom, 65 m²','En L, 1 dormitorio, 65 m²'],['T-2D-L-090b','L-shaped with patio, 2 bedrooms, 90 m²','En L con patio, 2 dormitorios, 90 m²'],['T-2D-H-100a','Two wings, 2 bedrooms, 100 m²','Doble ala, 2 dormitorios, 100 m²'],['T-3D-L-110a','L-shaped, 3 bedrooms, 110 m²','En L, 3 dormitorios, 110 m²'],['T-3D-H-125a','Two wings, 3 bedrooms, 125 m²','Doble ala, 3 dormitorios, 125 m²'],
  ['amb-bano-09','Bathroom · plan + section','Baño · planta y corte'],
