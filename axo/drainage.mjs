@@ -7,6 +7,9 @@
 export const FALL=0.01;
 const R=Math.PI/180,eps=1e-8,flat=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const EXTERIOR=/(?:^|[^a-z0-9])(?:maceteros?|jardineras?|planters?|balcon(?:es)?|balcon(?:y|ies)|terrazas?|terraces?|(?:losas?|slabs?|pisos?|solados?|floors?|paving)[\s_-]+(?:exterior(?:es)?|outdoor)|(?:exterior(?:es)?|outdoor)[\s_-]+(?:losas?|slabs?|pisos?|solados?|floors?|paving))(?:$|[^a-z0-9])/;
+const GROUND=/(?:^|[^a-z0-9])(?:(?:solados?|pisos?|floors?|paving)[\s_-]+(?:exterior(?:es)?|outdoor)|(?:exterior(?:es)?|outdoor)[\s_-]+(?:solados?|pisos?|floors?|paving))(?:$|[^a-z0-9])/;
+const BALCONY=/(?:^|[^a-z0-9])(?:balcon(?:es)?|balcon(?:y|ies)|terrazas?|terraces?|maceteros?|jardineras?|planters?)(?:$|[^a-z0-9])/;
+export const groundPaving=e=>e?.p?.drainageUse==='paving'||(e?.p?.drainageUse!=='planter'&&!BALCONY.test(flat(e?.l))&&GROUND.test(flat(e?.l)));
 const EXCLUDE=/(?:^|[^a-z0-9])(?:roof|cubiertas?|techos?|interior|intern[oa]s?)(?:$|[^a-z0-9])/;
 const vec={'x+':[1,0],'x-':[-1,0],'y+':[0,1],'y-':[0,-1]};
 const signed=(x,y)=>x>0?'x+':x<0?'x-':y>0?'y+':'y-';
@@ -14,7 +17,7 @@ export function eligible(e){
  if(e?.o!=='slab'||!e.p||e.p.drainageUse==='off')return false;
  const layer=flat(e.l);
  if(EXCLUDE.test(layer))return false;
- return ['planter','outdoor'].includes(e.p.drainageUse)||EXTERIOR.test(layer);
+ return ['planter','outdoor','paving'].includes(e.p.drainageUse)||EXTERIOR.test(layer);
 }
 const valid=e=>[e.x,e.y,e.z,e.p.w,e.p.d,e.p.h].every(Number.isFinite)&&e.p.w>0&&e.p.d>0&&e.p.h>0;
 // An explicitly exterior rectangle can drain away from a UNIQUE contacting
@@ -39,13 +42,15 @@ function fromWall(e,extra){
  return candidates.length===1&&candidates[0].coverage>=candidates[0].length*.6?candidates[0].d:null;
 }
 export function drainageOf(e,extra=[]){
- if(e?.o==='slab'&&['planter','outdoor'].includes(e.p?.drainageUse)&&EXCLUDE.test(flat(e.l)))return {active:false,eligible:true,reason:'excluded'};
+ if(e?.o==='slab'&&['planter','outdoor','paving'].includes(e.p?.drainageUse)&&EXCLUDE.test(flat(e.l)))return {active:false,eligible:true,reason:'excluded'};
  if(!eligible(e))return {active:false,eligible:false};
  if(!valid(e))return {active:false,eligible:true,reason:'dimensions'};
- const request=e.p.fallDirection||'auto',manual=Object.hasOwn(vec,request),contact=fromWall(e,extra),direction=manual?request:request==='auto'?contact:null;
+ const request=e.p.fallDirection||'auto',manual=Object.hasOwn(vec,request),contact=fromWall(e,extra),paving=groundPaving(e),target=e.p.fallDestination;
+ if(paving&&!['drain','street-approved'].includes(target))return {active:false,eligible:true,reason:'destination'};
+ const direction=manual?request:request==='auto'&&!paving?contact:null;
  if(manual&&contact&&request!==contact)return {active:false,eligible:true,reason:'conflict'};
  if(!direction)return {active:false,eligible:true,reason:'direction'};
- return {active:true,eligible:true,direction,vector:vec[direction].slice(),source:manual?'explicit':'contact',slope:FALL};
+ return {active:true,eligible:true,direction,vector:vec[direction].slice(),source:manual?'explicit':'contact',...(paving?{destination:target}:{}),slope:FALL};
 }
 export function withDrainage(e,extra){
  const q=drainageOf(e,extra);
@@ -69,6 +74,7 @@ export function drainageAudit(extra=[]){
   if(Number.isFinite(e.drainageNpt)&&e.drainageSource&&q.active){const high=e.z+e.p.h*(e.s||1),deltaM=high-e.drainageNpt;if(deltaM>.005){const cm=(deltaM*100).toFixed(1).replace(/\.0$/,'');out.push({level:'warn',code:'drainage-threshold',drainage:true,piece:i+1,deltaM,en:`Exterior terrace modeled high edge is ${cm} cm above the annotated floor level (${e.drainageNpt.toFixed(2)} m). Verify the threshold; no floor level or thickness was changed.`,es:`El borde alto modelado de la terraza está ${cm.replace('.',',')} cm por encima del nivel de piso anotado (${e.drainageNpt.toFixed(2).replace('.',',')} m). Revisá el umbral; no se alteró ninguna cota de piso ni espesor.`})}}
   if(q.reason==='excluded')out.push({level:'warn',code:'drainage-excluded',drainage:true,piece:i+1,en:'Conflicting interior or roof layer: exterior fall was not applied.',es:'Capa interior o de cubierta contradictoria: no se aplicó pendiente exterior.'});
   else if(q.reason==='conflict')out.push({level:'warn',code:'drainage-conflict',drainage:true,piece:i+1,en:'Selected fall conflicts with the unique contacting exterior wall; confirm a direction away from it.',es:'La pendiente elegida contradice el único muro en contacto; confirmá una dirección que se aleje de él.'});
+  else if(q.reason==='destination')out.push({level:'warn',code:'drainage-destination',drainage:true,piece:i+1,en:'Exterior paving: select a verified drain or street edge where discharge is permitted, then select the downhill direction. No fall was assumed.',es:'Solado exterior: indicá un desagüe verificado o borde a la calle con descarga permitida, luego elegí el sentido de bajada. No se supuso pendiente.'});
   else if(!q.active)out.push({level:'warn',code:'drainage-direction',drainage:true,piece:i+1,en:'Exterior slab / planter: 1% fall not applied; select the outward edge or verified drain direction.',es:'Losa exterior / macetero: pendiente del 1% no aplicada; elegí el borde exterior o la dirección de desagüe verificada.'});
   else if(Math.abs(e.rx||0)>eps||Math.abs(e.ry||0)>eps)out.push({level:'warn',code:'drainage-legacy-tilt',drainage:true,piece:i+1,en:'Exterior slab / planter has an old tilt; its model uses the verified 1% fall instead.',es:'Losa exterior / macetero tiene inclinación anterior; el modelo usa la pendiente verificada del 1% en su lugar.'});
  }
