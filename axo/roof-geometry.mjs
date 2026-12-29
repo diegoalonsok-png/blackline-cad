@@ -62,7 +62,7 @@ export function roofOutline(input,mode='hip'){
  const c=convexOutline(input);if(c)return c;
  const f=mode==='hip'?orthFrame(input):null;return f?f.p.map(f.world):null;
 }
-const hull=p=>{const a=p.slice().sort((u,v)=>u[0]-v[0]||u[1]-v[1]).filter((q,i,S)=>!i||dist(q,S[i-1])>EPS),walk=S=>{const L=[];for(const q of S){while(L.length>=2&&cross(sub(L.at(-1),L.at(-2)),sub(q,L.at(-1)))<=EPS)L.pop();L.push(q)}L.pop();return L};return [...walk(a),...walk(a.slice().reverse())]};
+const hull=p=>{const U=[];for(const q of p)if(!U.some(v=>dist(v,q)<EPS))U.push(q);const a=U.sort((u,v)=>Math.round(u[0]/EPS)-Math.round(v[0]/EPS)||Math.round(u[1]/EPS)-Math.round(v[1]/EPS)),walk=S=>{const L=[];for(const q of S){while(L.length>=2&&cross(sub(L.at(-1),L.at(-2)),sub(q,L.at(-1)))<=EPS)L.pop();L.push(q)}L.pop();return L};return [...walk(a),...walk(a.slice().reverse())]};
 function orthHip(f,{pitch,eave,thick}){
  const P=f.p,E=edges(P),rim=E.map((q,i)=>crossLine({...E[(i+E.length-1)%E.length],c:E[(i+E.length-1)%E.length].c+eave},{...q,c:q.c+eave}));
  if(rim.some(q=>!q)||!simpleOrth(rim)||area2(rim)+EPS<area2(P)||P.some(q=>!pointIn(rim,q)&&eave>OROOT))return {error:'eave'};
