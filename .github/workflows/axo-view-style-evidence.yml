@@ -1,0 +1,33 @@
+name: AXO visual style shortcut evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/view-style.mjs','axo/view-style.css','axo/app.js','axo/index.html','axo/looks.js','axo/nav.js','axo/draw.js','axo/flat.js','tests/axo-view-style*.test.cjs','.github/workflows/axo-view-style-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        gpu: [0,1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Real AXO renderer style and mobile layout
+        run: |
+          mkdir -p /tmp/axo-view-style-proof
+          node --test tests/axo-view-style.test.cjs tests/axo-view-style-browser.test.cjs
+        env:
+          AXO_VIEW_STYLE_GPU: ${{ matrix.gpu }}
+          AXO_VIEW_STYLE_ARTIFACT: /tmp/axo-view-style-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axo-view-style-proof-${{ matrix.gpu }}
+          path: /tmp/axo-view-style-proof/
+          retention-days: 7
