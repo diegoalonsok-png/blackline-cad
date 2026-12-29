@@ -48,7 +48,22 @@ test('browser: AXO diagonal and offset path buttons cut actual model and export 
   // Keyboard and pointer-driven handle share the same true model cut; inspect user-facing control after moving the actual plan line.
   const before=await ev('+document.querySelector("[data-path-field=offset-middle]").value');await ev('(()=>{const h=document.querySelector("#sheets [data-path-handle$=offset-middle]");h.focus();h.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowUp",bubbles:true}));return true})()');await until('Number(document.querySelector("[data-path-field=offset-middle]").value)==='+String(before+1));
   const svg=await ev('(async()=>{const old=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;let blob;URL.createObjectURL=b=>{blob=b;return old.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};try{[...document.querySelectorAll("#sheets footer button")].find(x=>x.textContent==="Descargar SVG").click();return await blob.text()}finally{URL.createObjectURL=old;HTMLAnchorElement.prototype.click=click}})()');
-  assert.match(svg,/data-path-profile="diagonal"/);assert.match(svg,/data-path-profile="offset"/);assert.match(svg,/data-path-plan-jog/);assert.doesNotMatch(svg,/data-path-handle|NaN|Infinity/);
+  assert.match(svg,/data-path-profile="diagonal"/);assert.match(svg,/data-path-profile="offset"/);assert.match(svg,/data-path-plan-jog/);const svgAudit=await ev('('+((xml)=>{
+ const d=new DOMParser().parseFromString(xml,'image/svg+xml'),invalid=[],payload=[],re=/(?:data-path-handle|NaN|Infinity)/g;
+ if(d.querySelector('parsererror'))invalid.push({kind:'xml',value:d.querySelector('parsererror').textContent.slice(0,120)});
+ const numeric=/^(?:d|points|transform|viewBox|x|y|x1|x2|y1|y2|cx|cy|r|rx|ry|width|height|stroke-width|stroke-dasharray|stroke-dashoffset|font-size|dx|dy|opacity|fill-opacity|stroke-opacity|data-path-span|data-path-zrange)$/;
+ for(const el of d.querySelectorAll('*'))for(const a of el.attributes){
+  const raster=el.localName==='image'&&/^(?:xlink:)?href$/.test(a.name)&&/^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/i.test(a.value);
+  if(/^(?:data-path-handle|data-path-ghost|data-vp-ui)$/.test(a.name))invalid.push({kind:'editor-attribute',element:el.localName,attribute:a.name});
+  for(const m of a.value.matchAll(re)){const hit={element:el.localName,attribute:a.name,match:m[0],context:a.value.slice(Math.max(0,m.index-12),m.index+20)};(raster?payload:invalid).push(hit);}
+  if(numeric.test(a.name)&&(/undefined/.test(a.value)||(a.value.match(/[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/gi)||[]).some(v=>!Number.isFinite(Number(v)))))invalid.push({kind:'nonfinite-number',element:el.localName,attribute:a.name,value:a.value.slice(0,100)});
+ }
+ const nodes=d.createTreeWalker(d.documentElement,NodeFilter.SHOW_TEXT);for(let n=nodes.nextNode();n;n=nodes.nextNode())for(const m of n.nodeValue.matchAll(re))invalid.push({kind:'text',match:m[0],context:n.nodeValue.slice(Math.max(0,m.index-12),m.index+20)});
+ return {count:[...xml.matchAll(re)].length,payload,invalid};
+}).toString()+')('+JSON.stringify(svg)+')');
+console.log('AXO SVG token audit',JSON.stringify(svgAudit));
+assert.deepEqual(svgAudit.invalid,[],'No leaked editor handles or invalid numeric attributes in exported SVG');
+assert.equal(svgAudit.count,svgAudit.payload.length,'Every raw token must be classified as raster payload, not SVG geometry');
   const printed=await ev('(()=>{[...document.querySelectorAll("#sheets footer button")].find(x=>x.textContent==="Imprimir o guardar en PDF").click();return [...document.querySelectorAll("iframe[srcdoc]")].at(-1).srcdoc})()');assert.match(printed,/data-path-profile="diagonal"/);assert.match(printed,/data-path-profile="offset"/);
   await click('[data-path-toggle=offset]');await until('!document.querySelector("#sheets [data-path-profile=offset]")');assert.ok(await count('[data-path-profile=diagonal]'));assert.equal(await ev('JSON.stringify(AXO.spec)'),spec);
   const frame=await call('Page.getFrameTree');await call('Page.setDocumentContent',{frameId:frame.frameTree.frame.id,html:printed});assert.ok((await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true})).data.length>3000);

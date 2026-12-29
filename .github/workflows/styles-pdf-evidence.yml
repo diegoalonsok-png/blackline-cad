@@ -1,0 +1,66 @@
+name: AXO section and Styles isolated PDF evidence
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'axo/model.mjs'
+      - 'axo/sanitary-visual.mjs'
+      - 'axo/section-path.mjs'
+      - 'axo/sheets.mjs'
+      - 'tests/axo-section-path-browser.test.cjs'
+      - 'styles/**'
+      - 'tests/styles-perspective-section-browser.test.cjs'
+      - 'tests/styles-print-browser.test.cjs'
+      - '.github/workflows/styles-pdf-evidence.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  pdf-compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact PR base
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+      - name: Checkout exact PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify Chromium available
+        run: google-chrome --version
+      - name: Baseline PDF tests (serial)
+        working-directory: baseline
+        run: |
+          git rev-parse HEAD
+          node --test --test-concurrency=1 tests/styles-perspective-section-browser.test.cjs tests/styles-print-browser.test.cjs
+      - name: Candidate PDF tests (serial)
+        if: ${{ always() && !cancelled() }}
+        working-directory: candidate
+        run: |
+          git rev-parse HEAD
+          node --test --test-concurrency=1 tests/styles-perspective-section-browser.test.cjs tests/styles-print-browser.test.cjs
+  section-svg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Native section path and actual SVG/PDF evidence
+        run: |
+          google-chrome --version
+          git rev-parse HEAD
+          node --test --test-concurrency=1 tests/axo-section-path.test.cjs tests/axo-section-path-browser.test.cjs
