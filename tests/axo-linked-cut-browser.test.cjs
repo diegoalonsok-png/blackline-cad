@@ -38,8 +38,10 @@ test('browser: AXO section viewport creates, edits, moves, persists and removes 
    await until('document.querySelector("#sheets [data-vp=long]")');
   };
   const select=async id=>{
-   const rect=await ev('(()=>{const e=document.querySelector("#sheets [data-vp="+JSON.stringify('+JSON.stringify(id)+')+"]");e.scrollIntoView({block:"center",inline:"center"});const r=e.getBoundingClientRect();return {x:Math.max(5,Math.min(innerWidth-5,r.x+r.width/2)),y:Math.max(5,Math.min(innerHeight-5,r.y+r.height/2))}})()');
-   await call('Input.dispatchMouseEvent',{type:'mousePressed',x:rect.x,y:rect.y,button:'left',buttons:1,clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:rect.x,y:rect.y,button:'left',buttons:0,clickCount:1});await until('document.querySelector("#sheets .vpCard")');
+   const selector='#sheets [data-vp='+JSON.stringify(id)+']';
+   const point=await ev('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');e.scrollIntoView({block:"center",inline:"center"});const r=e.getBoundingClientRect(),L=Math.max(5,r.x),R=Math.min(innerWidth-5,r.right),T=Math.max(5,r.y),B=Math.min(innerHeight-5,r.bottom);for(const v of [.2,.35,.65,.8,.1,.9,.5])for(const u of [.2,.35,.65,.8,.1,.9,.5]){const x=L+u*(R-L),y=T+v*(B-T);if(document.elementFromPoint(x,y)===e)return{x,y}}return {miss:true,rect:[L,T,R,B],hit:document.elementFromPoint((L+R)/2,(T+B)/2)?.outerHTML?.slice(0,150)}})()');
+   assert.ok(!point.miss,'No visible viewport target '+id+' '+JSON.stringify(point));
+   await call('Input.dispatchMouseEvent',{type:'mousePressed',x:point.x,y:point.y,button:'left',buttons:1,clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:point.x,y:point.y,button:'left',buttons:0,clickCount:1});await until('document.querySelector("#sheets .vpCard")&&document.querySelector('+JSON.stringify(selector)+')?.getAttribute("stroke")==="#1f6fd6"');
   };
   const st=()=>ev('(()=>{const d=document.querySelector("#sheets"),p=d.sheet();return {views:[...d.querySelectorAll("[data-vp-art]")].map(x=>x.dataset.vpArt),refs:[...d.querySelectorAll("[data-cut-detail-ref]")].map(x=>[x.dataset.cutDetailRef,x.dataset.linkedCutSource]),cards:[...d.querySelectorAll("[data-linked-cut-detail]")].map(x=>[x.dataset.linkedCutDetail,x.textContent,x.querySelectorAll("path").length]),spec:JSON.stringify(AXO.spec),paper:{k:p.k,w:p.w,h:p.h,clash:p.clash,out:p.out}}})()');
   const add=async pref=>{
