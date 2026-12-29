@@ -45,7 +45,7 @@ export function catalogue(){
 }
 export function mountPalette(A,ed,blocks,detail){
  const {t}=A,rows=catalogue(),key='axo-bim-panel-1';
- const groups=[['','All styles','Todos los estilos'],['wall','Walls','Muros'],['door','Doors','Puertas'],['window','Windows','Ventanas'],['handrails','Railings & handrails','Barandas y pasamanos'],...GROUPS];
+ const groups=[['','All styles','Todos los estilos'],['families','Parametric families','Familias paramétricas'],['wall','Walls','Muros'],['door','Doors','Puertas'],['window','Windows','Ventanas'],['handrails','Railings & handrails','Barandas y pasamanos'],...GROUPS];
  let floating;
  function panel({kind='',choose=null}={}){
   let page=0,cat=kind,per=12;
@@ -86,9 +86,9 @@ export function mountPalette(A,ed,blocks,detail){
   }
   function draw(){
    const q=norm(query.value).trim().split(/\s+/);
-   const show=rows.filter(v=>(!op.value||v.operation===op.value)&&(!finish.value||v.finish===finish.value)&&(!cat||v.o===cat||cat==='handrails'&&(v.o.startsWith('rail-')||v.o==='railing')||cat===v.g||cat==='furn'&&['bath','furniture'].includes(v.g))&&q.every(a=>norm(v.en+' '+v.es+' '+v.o+' '+(v.tags||'')).includes(a)));
+   const show=rows.filter(v=>(!op.value||v.operation===op.value)&&(!finish.value||v.finish===finish.value)&&(!cat||cat==='families'&&(['door','window'].includes(v.o)||v.g==='stairs')||v.o===cat||cat==='handrails'&&(v.o.startsWith('rail-')||v.o==='railing')||cat===v.g||cat==='furn'&&['bath','furniture'].includes(v.g))&&q.every(a=>norm(v.en+' '+v.es+' '+v.o+' '+(v.tags||'')).includes(a)));
    page=Math.max(0,Math.min(page,Math.ceil(show.length/per)-1));
-   if(!cat&&!query.value.trim()){
+   if((!cat||cat==='families')&&!query.value.trim()){
     const picks=['wall','window','door','stair-u','rail-wood','gable','column','beam','cocinaL','sofaIzq','vanitoryDoble','parrilla'];
     const top=picks.map(k=>show.find(v=>v.o===k)).filter(Boolean);
     show.splice(0,show.length,...top,...show.filter(r=>!top.includes(r)));

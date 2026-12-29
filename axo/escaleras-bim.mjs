@@ -7,9 +7,11 @@ export const stairsBIM=({P,loft,put,rail})=>Object.fromEntries(STAIRS.map((v,j)=
  else params.push(P('w','Total run','Desarrollo',.5,18,.01,'m',v.w));
  if(v.stairLayout==='l')params.push(P('firstRun','First flight (0 = auto)','Primer tramo (0 = auto)',0,18,.01,'m',0));
  if(v.stairLayout==='u')params.push(P('stairGap','Gap','Ojo',0,2,.01,'m',v.stairGap));
+ if(['u','landing'].includes(v.stairLayout))params.push(P('landingDepth','Landing depth','Fondo de descanso',.3,5,.01,'m',v.landingDepth||v.d));
+ if(!radial)params.push(P('railHeight','Railing height','Altura de baranda',.3,2.5,.01,'m',v.railHeight));
  return [v.id,{en:en[j],es:v.name,g:'stairs',params,c:v.id.includes('wood')?1:4,bim:v,build(k,p,c){
   const r={...v,...p,stepCount:p.n},st=cad3dStairSpec(r),step={k:'stair'},guard={k:'railing'};
-  const style=r.railStyle==='glass'?'glass':r.railStyle==='cable'?'wires':'bars',height=r.railHeight;
+  const style=r.railStyle==='glass'?'glass':r.railStyle==='cable'?'wires':r.railStyle==='wood'?'wood':r.railStyle==='metal'?'metal':'bars',height=r.railHeight;
   if(radial){
    const a=cad3dRadialStairPlan(r),da=a.sweep/a.n;
    if(v.stairLayout==='spiral')k.cyl(0,0,0,a.inner,p.h+height,5,step);
@@ -28,7 +30,7 @@ export const stairsBIM=({P,loft,put,rail})=>Object.fromEntries(STAIRS.map((v,j)=
   const plan=cad3dStairLayoutPlan(r)||{flights:[{x:0,y:0,z:0,rot:0,w:p.w,n:p.n,h:p.h}],rails:[]};
   const land=plan.landing;
   if(v.stairLayout==='l'&&p.firstRun>0&&p.firstRun<p.w-.2){
-   const [first,last]=plan.flights,dx=p.firstRun-first.w,n1=Math.max(2,Math.min(p.n-2,Math.round(p.n*p.firstRun/p.w)));
+   const [first,last]=plan.flights,n1=Math.max(2,Math.min(p.n-2,Math.round(p.n*p.firstRun/p.w))),dx=n1*st.going-first.w;
    first.w+=dx;first.x+=dx/2;last.x+=dx;last.w-=dx;last.y-=dx/2;land.x+=dx;
    first.n=n1;last.n=p.n-n1;land.z=first.h=last.z=n1*st.rise;last.h=last.n*st.rise;
    for(const b of plan.rails){b.a[0]+=dx;b.b[0]+=dx}
