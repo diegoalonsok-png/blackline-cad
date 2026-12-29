@@ -1,6 +1,6 @@
 /* Blackline Axo · piezas sueltas y paramétricas (23 dic 2026): estructura, cerramientos, techos, circulación, sólidos,
    operaciones entre sólidos y muebles. Cada pieza guarda sus medidas, no su malla: se puede volver a editar siempre. Metros. */
-import {roofSkin,convexOutline} from './roof-geometry.mjs?v=1';import {drainageOf,withDrainage,drainageFaces} from './drainage.mjs';
+import {roofSkin,roofOutline} from './roof-geometry.mjs?v=2';import {drainageOf,withDrainage,drainageFaces} from './drainage.mjs';
 import {Kit,FURN,put,solids,faces,ears} from './model.mjs';import {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN,MATS,itemLayer} from './colors.mjs';
 import {WINDOWS,DOORS,styleOf} from './leaves.mjs';import {drawn} from './kit.mjs';
 const TAU=Math.PI*2,P=(key,en,es,min,max,step,unit,def)=>({key,en,es,min,max,step,unit,def}),S=(key,en,es,def)=>({key,en,es,bool:true,def}),O=(key,en,es,opts,def)=>({key,en,es,opts,def});
@@ -140,7 +140,7 @@ export function cleanPiece(e,deep=0){
   const v=e.p?.[key];if(v==='none'||Number.isFinite(v)&&Math.abs(v)<=p.w/2)p[key]=v;
  }
  if(['window','glassdoor'].includes(e.o)&&Number.isInteger(e.leaves)&&e.leaves>=2&&e.leaves<=12)r.leaves=e.leaves;
- if(e.o==='roofskin'){const q=convexOutline(e.pts);if(!q||roofSkin(q,p).error)return null;r.pts=q}
+ if(e.o==='roofskin'){const q=roofOutline(e.pts,p.mode);if(!q||roofSkin(q,p).error)return null;r.pts=q}
  if(e.o==='flatroof'&&e.walk===false)r.walk=false;
  if(e.o==='flatroof'&&e.drainageReview==='terrace-label-no-access')r.drainageReview=e.drainageReview;
  if(['slab','flatroof'].includes(e.o)&&typeof e.drainageSource==='string')r.drainageSource=e.drainageSource.slice(0,40);
@@ -218,7 +218,7 @@ export function combine(op,A0,B0){const mk=l=>new Tree(l.filter(q=>area(q)>1e-9)
 /** Volumen exacto de una pieza cerrada, por el teorema de la divergencia. */
 export const volume=ps=>{let v=0;for(const p of ps)for(let i=1;i<p.length-1;i++){const [a,b,c]=[p[0],p[i],p[i+1]];v+=a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0])}return v/6};
 /** Convierte las partes de un modelo en piezas sueltas: muros, losas y columnas quedan con sus medidas; lo demás, por grupo. */
-export function loosen(parts){const by=new Map();parts.forEach((p,i)=>{if(p.own)return;const g=p.g||'p'+i;if(!by.has(g))by.set(g,[]);by.get(g).push(p)});const out=[];
+export function loosen(parts){const by=new Map();parts.forEach((p,i)=>{if(p.own||p.roomFinish)return;const g=p.g||'p'+i;if(!by.has(g))by.set(g,[]);by.get(g).push(p)});const out=[];
  for(const l of by.values()){const p=l[0];if(l.length===1){const at={x:p.x,y:p.y,z:p.z,r:p.rot||0,c:p.c,f:p.f||0};if(p.t==='wall'){out.push(cleanPiece({o:'wall',...at,r:(p.rot||0)+(p.along==='y'?90:0),p:{w:p.len,h:p.h,t:p.th},op:p.openings.filter(o=>!o.own).map(({own,...o})=>o)}));continue}if(p.t==='box'&&p.k==='slab'&&p.h<=2&&p.w<=60&&p.d<=60){out.push(cleanPiece({o:'slab',...at,p:{w:p.w,d:p.d,h:p.h}}));continue}if(p.t==='cyl'&&p.k==='column'&&!p.axis&&p.r2===undefined&&!p.mid){out.push(cleanPiece({o:'column',...at,p:{s:'round',w:p.r*2,h:p.h}}));continue}}
   const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];for(const q of solids(l))faces(q,v=>{for(const u of v)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],u[i]);hi[i]=Math.max(hi[i],u[i])}});const o=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]],mv=v=>[v[0]-o[0],v[1]-o[1],v[2]-o[2]];
   const inner=l.map(q=>{const r=JSON.parse(JSON.stringify(q));delete r.own;delete r.g;r.f=0;if(r.t==='bar'){r.a=mv(r.a);r.b=mv(r.b)}else if(r.t==='mesh')r.polys=q.polys.map(u=>u.map(mv));else if(r.t==='profile'){const b=r.base||[0,0,0,0];r.base=[b[0]-o[0],b[1]-o[1],b[2]-o[2],b[3]]}else{r.x-=o[0];r.y-=o[1];r.z-=o[2]}return r});out.push(cleanPiece({o:'group',x:o[0],y:o[1],z:o[2],f:p.f||0,parts:inner}))}
