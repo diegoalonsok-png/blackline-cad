@@ -1,0 +1,50 @@
+[
+  {
+    "name": "amb-bano-01-proposal-NOT-APPROVED.dxf",
+    "sig": "AC1015",
+    "bytes": 6232,
+    "ok": true
+  },
+  {
+    "name": "amb-bano-03-proposal-NOT-APPROVED.dxf",
+    "sig": "AC1015",
+    "bytes": 6232,
+    "ok": true
+  },
+  {
+    "name": "amb-suite-03-proposal-NOT-APPROVED.dxf",
+    "sig": "AC1015",
+    "bytes": 6232,
+    "ok": true
+  },
+  {
+    "name": "synth-1-proposal-NOT-APPROVED.dxf",
+    "sig": "AC1015",
+    "bytes": 9477,
+    "ok": true
+  },
+  {
+    "name": "synth-17-proposal-NOT-APPROVED.dxf",
+    "sig": "AC1015",
+    "bytes": 9525,
+    "ok": true
+  },
+  {
+    "name": "synth-23-proposal-NOT-APPROVED.dxf",
+    "sig": "AC1015",
+    "bytes": 9509,
+    "ok": true
+  },
+  {
+    "name": "synth-28-proposal-NOT-APPROVED.dxf",
+    "sig": "AC1015",
+    "bytes": 9576,
+    "ok": true
+  },
+  {
+    "name": "synth-33-lowres-proposal-NOT-APPROVED.dxf",
+    "sig": "AC1015",
+    "bytes": 8464,
+    "ok": true
+  }
+]

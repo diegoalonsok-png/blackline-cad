@@ -1,0 +1,82 @@
+[
+  {
+    "file": "amb-bano-01-proposal-NOT-APPROVED.dxf",
+    "inserts": 0,
+    "original_block_geometry_equal": true,
+    "transform_equal": true,
+    "exploded_bounds_equal": true,
+    "units": 6,
+    "audit_errors": 0,
+    "audit_fixes": 0
+  },
+  {
+    "file": "amb-bano-03-proposal-NOT-APPROVED.dxf",
+    "inserts": 0,
+    "original_block_geometry_equal": true,
+    "transform_equal": true,
+    "exploded_bounds_equal": true,
+    "units": 6,
+    "audit_errors": 0,
+    "audit_fixes": 0
+  },
+  {
+    "file": "amb-suite-03-proposal-NOT-APPROVED.dxf",
+    "inserts": 0,
+    "original_block_geometry_equal": true,
+    "transform_equal": true,
+    "exploded_bounds_equal": true,
+    "units": 6,
+    "audit_errors": 0,
+    "audit_fixes": 0
+  },
+  {
+    "file": "synth-1-proposal-NOT-APPROVED.dxf",
+    "inserts": 6,
+    "original_block_geometry_equal": true,
+    "transform_equal": true,
+    "exploded_bounds_equal": true,
+    "units": 6,
+    "audit_errors": 0,
+    "audit_fixes": 0
+  },
+  {
+    "file": "synth-17-proposal-NOT-APPROVED.dxf",
+    "inserts": 6,
+    "original_block_geometry_equal": true,
+    "transform_equal": true,
+    "exploded_bounds_equal": true,
+    "units": 6,
+    "audit_errors": 0,
+    "audit_fixes": 0
+  },
+  {
+    "file": "synth-23-proposal-NOT-APPROVED.dxf",
+    "inserts": 6,
+    "original_block_geometry_equal": true,
+    "transform_equal": true,
+    "exploded_bounds_equal": true,
+    "units": 6,
+    "audit_errors": 0,
+    "audit_fixes": 0
+  },
+  {
+    "file": "synth-28-proposal-NOT-APPROVED.dxf",
+    "inserts": 6,
+    "original_block_geometry_equal": true,
+    "transform_equal": true,
+    "exploded_bounds_equal": true,
+    "units": 6,
+    "audit_errors": 0,
+    "audit_fixes": 0
+  },
+  {
+    "file": "synth-33-lowres-proposal-NOT-APPROVED.dxf",
+    "inserts": 4,
+    "original_block_geometry_equal": true,
+    "transform_equal": true,
+    "exploded_bounds_equal": true,
+    "units": 6,
+    "audit_errors": 0,
+    "audit_fixes": 0
+  }
+]
