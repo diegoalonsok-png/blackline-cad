@@ -1,3 +1,4 @@
+import {SPIRAL_IDS,isSpiral,spiralSpec} from './spiral-stair.mjs';
 /* Native AXO family/type editing. No replacement mesh or separate model store. */
 import {DOOR_OPS,WIN_OPS,DOOR_PAT,WIN_PAT,FIN} from './catalogo-bim.mjs';
 import {bimOf} from './carpinteria.mjs';
@@ -21,6 +22,7 @@ export function familyFields(e){
   else fields[0].opts.unshift(['','Current style (choose a BIM family)','Estilo actual (elegí familia BIM)']),fields[0].value='';
   return fields;
  }
+ if(isSpiral(e?.o))return [field('type','Spiral family / type','Familia / tipo de caracol',SPIRAL_IDS.map(o=>[o,PIECES[o].en,PIECES[o].es]),e.o)];
  if(stairs(e)||rails(e)){
   const S=stairs(e)?rectStairs:RAILS;
   return [field('type','Family / type','Familia / tipo',[...(!S.some(q=>q.id===e.o)?[[e.o,PIECES[e.o].en,PIECES[e.o].es]]:[]),...S.map(q=>[q.id,PIECES[q.id].en,PIECES[q.id].es])],e.o)];
@@ -38,6 +40,7 @@ export function familyChange(e,field,value){
  }
  if(field!=='type'||value===e.o)return null;
  const p={...e.p};let r=e.r;
+ if(isSpiral(e.o)&&isSpiral(value)){const s=spiralSpec(e.o,e.p);if(!s||value!=='spiral'&&s.n>48)return null;const q={...p,h:s.h,n:s.n,innerRadius:s.inner,w:s.outer,d:s.outer-s.inner,diameter:s.diameter,a:Math.abs(s.turn)*180/Math.PI,turnAngle:Math.abs(s.turn)*180/Math.PI,r:Math.min(.24,Math.max(.12,s.rise)),clockwise:s.clockwise};return cleanPiece({...e,o:value,p:q,r,...(value==='stair-spiral-metal'?{mt:'metal',tint:false}:{})})}
  if(stairs(e)){
   if(['stair','ustair'].includes(e.o)){
    const n=Math.max(6,Math.ceil(p.h/p.r-1e-6)),w=p.w,going=p.d;
@@ -50,6 +53,7 @@ export function familyChange(e,field,value){
  return cleanPiece({...e,o:value,p,r});
 }
 export function stairDimensions(e){
+ if(isSpiral(e?.o)){const s=spiralSpec(e.o,e.p);return s?{rise:s.rise,going:s.going,rises:s.n,diameter:s.diameter,spiral:true}:null}
  if(!rectStairs.some(q=>q.id===e?.o))return null;
  const {h,w,n}=e.p;return n>0?{rise:h/n,going:w/n,rises:n}:null;
 }

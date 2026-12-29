@@ -10,7 +10,7 @@ const rail=o=>/^(?:railing|rail-[\w-]+)$/.test(o);
 export const supportsType=o=>['door','window','glassdoor','wc','bidet','basin','tub','shower'].includes(o)||stair(o)||rail(o);
 export function typeKeys(o){
  if(!supportsType(o)||!PIECES[o])return [];
- const independent=isOpening({o})?['sill','hg','sg']:stair(o)?['h','n',...(['stair','ustair'].includes(o)?['d']:[])]:rail(o)?['w','railRise']:[];
+ const independent=isOpening({o})?['sill','hg','sg']:stair(o)?['h','n','roofAccess','treadThickness',...(['stair','ustair'].includes(o)?['d']:[])]:rail(o)?['w','railRise']:[];
  return PIECES[o].params.map(q=>q.key).filter(k=>!independent.includes(k));
 }
 export const typeParameter=(o,k)=>typeKeys(o).includes(k);
@@ -23,14 +23,14 @@ export function cleanFamilyTypes(input){
  }
  return out;
 }
-export function typedInstances(E,T){
+export function typedInstances(E,T,strict=false){
  const by=new Map(T.map(q=>[q.id,q]));
  return E.map(e=>{
   if(!e.typeId)return e;
   const q=by.get(e.typeId);
   if(!q||q.o!==e.o){const r={...e};delete r.typeId;return r}
   const p=Object.fromEntries(Object.entries(e.p||{}).filter(([k])=>!typeParameter(e.o,k)));
-  return cleanPiece({...e,p:{...p,...q.p},...(['window','glassdoor'].includes(e.o)?{leaves:q.leaves}:{}),typeId:q.id})
+  const next=cleanPiece({...e,p:{...p,...q.p},...(['window','glassdoor'].includes(e.o)?{leaves:q.leaves}:{}),typeId:q.id});if(next||strict)return next;const original={...e};delete original.typeId;return original
  })
 }
 export function compatibleTypes(spec,e){return supportsType(e?.o)?cleanFamilyTypes(spec.familyTypes).filter(q=>q.o===e.o):[]}
@@ -58,7 +58,7 @@ function noNewCollisions(old,next,ids){
  }return true;
 }
 function validate(spec,T,E,ids){
- const current=build(spec),candidate=typedInstances(E,T),m=build({...spec,familyTypes:T,extra:candidate});
+ const current=build(spec),candidate=typedInstances(E,T,true);if(candidate.some(e=>!e))return fail('Invalid linked family dimensions. No changes applied.','Dimensiones de familia vinculada no válidas. No se aplicaron cambios.');const m=build({...spec,familyTypes:T,extra:candidate});
  if(!preservesOpeningHosts(spec,current,candidate,ids,T))return fail('A linked opening would move, lose its wall or be clipped. No changes applied.','Un vano vinculado se desplazaría, perdería su muro o quedaría recortado. No se aplicaron cambios.');
  const others=ids.filter(i=>!isOpening(candidate[i-1]));
  // Conservatively compare owned geometry bounding boxes. Existing contacts
