@@ -18,3 +18,11 @@ test('AXO technical views use physical view depth, preserve direction and distin
  assert.match(art,/stroke-width="0.8"/);
  assert.equal((art.match(/M0 0L1 0L1 1Z/g)||[]).length,14);assert.equal((off.match(/M0 0L1 0L1 1Z/g)||[]).length,10);
 });
+
+test('linked cut emphasizes exact selected geometry and keeps shared edge deduplicated',async()=>{
+ const {linkedCutCard}=await import('../axo/cut-details.mjs');
+ const record={id:'detail-1',ref:'D01',kind:'wall-slab',key:'wall-slab:wall:1|slab:2',scale:20,cutLabel:'A–A'};
+ const groups=[{key:'wall:1',kind:'wall',bounds:[-.4,0,-.2,1],edge:[[[-.4,0],[-.2,0]]]},{key:'slab:2',kind:'slab',bounds:[-.2,0,.2,.2],edge:[[[-.2,0],[.2,0]]]},{key:'wall:3',kind:'wall',bounds:[-.4,0,.4,1],edge:[[[-.4,0],[-.2,0]],[[.2,0],[.4,0]]]}];
+ const card=linkedCutCard(record,{groups,candidates:[{key:record.key,kind:record.kind,anchor:[0,0]}]},(en)=>en);
+ assert.equal(card.geometryCount,3);assert.equal(card.prims.filter(p=>p.layer&&p.w===.45).length,2);assert.equal(card.prims.filter(p=>p.layer&&p.w===.25).length,1);
+});

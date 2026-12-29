@@ -22,14 +22,14 @@ export function cutMaterial(p){
 export function cutMaterialArt(groups,id,fmt,scale=1,patternOn=true){
  const keys=['neutral','masonry','concrete','wood','insulation'],s=Math.max(.9,scale),f=fmt,sp=3*s;
  const shapes={
- concrete:`<circle cx="${f(.6*s)}" cy="${f(.7*s)}" r=".16"/><path d="M${f(1.7*s)} ${f(.5*s)}l.4 .6 -.7 .1Z M${f(.8*s)} ${f(2.3*s)}l.4 -.4 .25 .65Z"/>`,
+ concrete:`<path d="M0 0V${f(sp)}" fill="none" stroke="#95979a"/><circle cx="${f(.6*s)}" cy="${f(.7*s)}" r=".16"/><path d="M${f(1.7*s)} ${f(.5*s)}l.4 .6 -.7 .1Z M${f(.8*s)} ${f(2.3*s)}l.4 -.4 .25 .65Z"/>`,
  masonry:`<path d="M0 0H${f(sp)}M0 ${f(sp/2)}H${f(sp)}M0 0V${f(sp/2)}M${f(sp/2)} ${f(sp/2)}V${f(sp)}" fill="none"/>`,
  wood:`<path d="M0 ${f(.5*s)} Q${f(1*s)} 0 ${f(sp)} ${f(.7*s)} M0 ${f(1.6*s)}Q${f(1.5*s)} ${f(2.2*s)} ${f(sp)} ${f(1.5*s)}" fill="none"/>`,
  insulation:`<path d="M0 ${f(sp/2)} Q${f(sp/4)} 0 ${f(sp/2)} ${f(sp/2)}T${f(sp)} ${f(sp/2)}" fill="none"/>`
  };
  const palette={neutral:'#dadbdd',concrete:'#c6c9cb',masonry:'#e6e2dd',wood:'#e6dfd3',insulation:'#eee'};
  let defs='',body='';
- for(const k of keys){const d=groups[k]?.join('');if(!d)continue;const h=patternOn&&shapes[k],pid=id+'-'+k;if(h)defs+=`<pattern id="${pid}" width="${f(sp)}" height="${f(sp)}" patternUnits="userSpaceOnUse"><g stroke="#707276" stroke-width=".13" fill="#707276">${h}</g></pattern>`;
+ for(const k of keys){const d=groups[k]?.join('');if(!d)continue;const h=patternOn&&shapes[k],pid=id+'-'+k;if(h)defs+=`<pattern id="${pid}" width="${f(sp)}" height="${f(sp)}" patternUnits="userSpaceOnUse"${k==='concrete'?' patternTransform="rotate(45)"':''}><g stroke="#707276" stroke-width=".13" fill="#707276">${h}</g></pattern>`;
  body+=`<g data-cut-material="${k}"><path d="${d}" fill="none" stroke="#161616" stroke-width="${f(.8*s)}"/><path d="${d}" fill="${palette[k]}" fill-rule="nonzero"/>${h?`<path d="${d}" fill="url(#${pid})" fill-rule="nonzero"/>`:''}</g>`;}
  return body?`<defs>${defs}</defs><g data-section stroke-linejoin="miter">${body}</g>`:'';
 }
