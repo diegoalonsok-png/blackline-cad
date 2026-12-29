@@ -1,0 +1,52 @@
+/* Mind cover tokens applied only to AXO application chrome, never to #stage or sheet/paper. */
+html[data-axo-theme] :is(body>header,#panel,#bar,#fly,#filemenu,#showbar,#views,#talk,#gallery,#blockbox,.bim-palette,#axo-paint,#axo-cover-box){
+ --card:var(--axo-ui-card);--paper:var(--axo-ui-bg);--line:var(--axo-ui-fg);--soft:var(--axo-ui-muted);--accent:var(--axo-ui-on);--r:10px;
+ color:var(--axo-ui-fg);font-family:var(--axo-ui-font);color-scheme:var(--axo-ui-scheme)
+}
+html[data-axo-theme] :is(#panel,#bar,#fly,#filemenu,#gallery,#blockbox,.bim-palette){border-radius:14px;border-color:var(--axo-ui-line);background:var(--axo-ui-card)}
+html[data-axo-theme] #bar.thin{background:color-mix(in srgb,var(--axo-ui-card) 82%,transparent)}
+html[data-axo-theme] body>header .mark{background:var(--axo-ui-card);border-radius:10px;padding:2px 5px}
+html[data-axo-theme] :is(body>header,#panel,#bar,#fly,#filemenu,#showbar,#views,#talk,#gallery,#blockbox,.bim-palette) :is(button,a.go,select,input:not([type=range],[type=checkbox],[type=color],[type=file])){border-color:var(--axo-ui-line)}
+html[data-axo-theme] :is(body>header,#panel,#fly,#filemenu,#views,#talk,#blockbox,.bim-palette) :is(button,a.go,select){border-radius:10px}
+html[data-axo-theme] :is(#panel,#fly,#filemenu,#views,#talk,.bim-palette) :is(select,input[type=text],input[type=number]){background:var(--axo-ui-bg);color:var(--axo-ui-fg)}
+html[data-axo-theme] :is(body>header,#panel,#bar,#fly,#filemenu,#views,#talk,.bim-palette) :is(button,a.go):not(#inks button,[data-ink]):hover{background:var(--axo-ui-on)!important;color:var(--axo-ui-ink)!important}
+html[data-axo-theme] :is(body>header,#panel,#bar,#fly,#filemenu,#views,#talk,.bim-palette) :is(button[aria-pressed=true],button[aria-selected=true],button[aria-expanded=true],a.go,.go):not(#inks button,[data-ink]){background:var(--axo-ui-on)!important;color:var(--axo-ui-ink)!important}
+html[data-axo-theme] :is(#tabs,#menu,#ribbon,.tools,#status div,#moves,#form,#stats,#blockbox header){border-color:var(--axo-ui-line)}
+html[data-axo-theme] :is(#form,#filemenu,#fly,#blockbox){box-shadow:0 10px 30px #0003}
+html[data-axo-theme] #grid button{background:var(--axo-ui-card);color:var(--axo-ui-fg);border-color:var(--axo-ui-line)}
+html[data-axo-theme] .bim-palette :is(button,select,input){background:var(--axo-ui-card);color:var(--axo-ui-fg);border-color:var(--axo-ui-line);border-radius:10px}
+html[data-axo-theme] .bim-palette .bim-head{background:var(--axo-ui-side);color:var(--axo-ui-fg)}
+html[data-axo-theme] :is(#cube,#orbit){--line:#15181b;--card:#fbfcfb;color:#15181b} /* Preserve the navigation drawing itself. */
+html[data-axo-theme] #axo-brush{width:40px;height:40px;min-height:0;padding:0;border:1px solid var(--axo-ui-line);border-radius:50%;background:var(--axo-ui-card);color:var(--axo-ui-fg);display:grid;place-items:center;flex:none}
+#axo-paint{position:fixed;z-index:40;top:62px;left:18px;width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 80px);overflow:auto;padding:14px 16px 16px;background:var(--axo-ui-bg);border:1px solid var(--axo-ui-line);border-radius:14px;box-shadow:0 14px 40px #0006}
+#axo-paint h2{margin:14px 0 8px;font-size:14px;font-weight:600}
+#axo-paint .axo-dots{display:grid;grid-template-columns:repeat(auto-fill,30px);gap:8px}
+#axo-paint .axo-dots button,#axo-paint .axo-any{width:30px;height:30px;min-height:0;padding:0;border:1px solid var(--axo-ui-line);border-radius:50%}
+#axo-paint .axo-dots button[aria-pressed=true],#axo-cover-list button[aria-pressed=true]{outline:3px solid var(--axo-ui-on);outline-offset:2px}
+#axo-paint .axo-any{overflow:hidden;cursor:pointer;background:conic-gradient(#e40303,#ff8c00,#ffed00,#008026,#004dff,#750787,#e40303)}
+#axo-paint .axo-any input{opacity:0;width:100%;height:100%;cursor:pointer}
+#axo-paint .axo-look-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#axo-paint .axo-look-row button,#axo-cover-box button{min-height:36px;padding:5px 12px;border:1px solid var(--axo-ui-line);border-radius:10px;background:var(--axo-ui-card);color:var(--axo-ui-fg);white-space:normal}
+#axo-paint .axo-look-row button[aria-pressed=true]{background:var(--axo-ui-on);color:var(--axo-ui-ink)}
+#axo-cover-box{width:min(860px,calc(100vw - 28px));max-height:calc(100dvh - 30px);overflow:auto;padding:16px;border:1px solid var(--axo-ui-line);border-radius:14px;background:var(--axo-ui-bg);color:var(--axo-ui-fg)}
+#axo-cover-box::backdrop{background:#0006}
+#axo-cover-box form{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#axo-cover-title{font-size:20px;margin:0}#axo-cover-note{font-size:14px;color:var(--axo-ui-muted)}
+#axo-cover-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0 4px}
+#axo-cover-list button{display:flex;flex-direction:column;gap:5px;padding:5px;border-radius:14px;font-size:14px;text-align:left}
+#axo-cover-list i{width:100%;display:grid;place-items:center;align-content:center;gap:9px;aspect-ratio:16/9;border-radius:9px;border:1px solid var(--axo-ui-line)}
+#axo-cover-list u{width:66%;height:16px;border-radius:9px;border:1px solid;display:flex;justify-content:flex-end;align-items:center;padding:2px}
+#axo-cover-list s{width:10px;height:10px;border-radius:50%}
+#axo-cover-list em{font-style:normal;font-size:21px;font-weight:500;letter-spacing:-.04em;line-height:1.3}
+@media(max-width:560px){#axo-paint{left:12px;top:58px}#axo-cover-list{grid-template-columns:repeat(2,minmax(0,1fr))}#axo-brush{width:36px;height:36px}#axo-cover-box{padding:12px}}
+@media print{#axo-paint,#axo-brush,#axo-cover-box{display:none!important}}
+
+html[data-axo-theme] #status output{background:var(--axo-ui-card);border-radius:10px;padding:5px 8px}
+
+/* Mind dark chrome must not make inherited black line-art command sprites disappear. */
+html[data-axo-theme=dark] :is(#bar,#fly) .spr{background-color:#e9eceb;border-radius:4px}
+html[data-axo-theme] body>header nav{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
+html[data-axo-theme] body>header nav>*{flex:none}
+html[data-axo-theme] body>header .mark{flex:none}
+html[data-axo-theme] #bar #find{background:var(--axo-ui-bg);color:var(--axo-ui-fg)}
+html[data-axo-theme] #bar #find::placeholder{color:var(--axo-ui-muted)}
