@@ -1,10 +1,13 @@
+import {car} from './car.mjs';
+import {cleanRoomLabels,cleanRoomOverrides} from './room-use.mjs';
 /* Blackline Axo · generador de modelos (23 dic 2026). Sin dependencias ni red: un pedido entra como tipo y medidas,
    y sale una lista de piezas en metros (x a la derecha, y hacia el fondo, z hacia arriba). La misma lista se dibuja,
    se mide, se exporta a STL/OBJ y pasa a CAD2D3D BIM. Diseños propios. */
 import {panels,slides,plainStyle} from './carpinteria.mjs';
 import {cleanDesign} from './design.mjs';
+import {stairOpenings} from './stair-openings.mjs?v=1';
 import {addExtra,cleanExtra,normal,PIECES} from './pieces.mjs';
-import {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN,MATS,LAYERS,layerOf,openingLayer} from './colors.mjs';export {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN};import {leaf} from './leaves.mjs';import {drawn} from './kit.mjs';
+import {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN,MATS,LAYERS,layerOf,openingLayer} from './colors.mjs';export {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN};import {leaf} from './leaves.mjs';import {openingReveal} from './window-reveal.mjs';import {drawn} from './kit.mjs';
 const TAU=Math.PI*2,rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export class Kit{
  constructor(){this.parts=[];this.floor=0;this.area=0}
@@ -54,10 +57,11 @@ export const FURN={
  island(k,{w=2,c=B}={}){k.box(0,0,0,w-.3,.7,.86,c);k.box(0,-.08,.86,w,.95,.05,WHITE);const n=Math.max(1,Math.floor(w/.62));for(let i=0;i<n;i++){const x=(i-(n-1)/2)*.6;k.cyl(x,-.72,0,.17,.02,BLACK);k.cyl(x,-.72,.02,.02,.6,BLACK);k.cyl(x,-.72,.62,.17,.06,A)}},
  washer(k,{c=WHITE}={}){k.box(0,0,.02,.6,.58,.83,c);k.box(0,0,.85,.62,.6,.03,c);k.box(0,-.295,.7,.56,.012,.1,c);k.box(.17,-.305,.73,.12,.01,.04,BLACK);for(let i=0;i<6;i++){const a=i*Math.PI/6;k.box(0,-.3-i*.0006,.39-.2*Math.cos(a)-.02,Math.max(.06,.4*Math.sin(a)+.06),.014,.04,BLACK);k.box(0,-.3-i*.0006,.39+.2*Math.cos(a)-.02,Math.max(.06,.4*Math.sin(a)+.06),.014,.04,BLACK)}k.box(0,-.302,.24,.32,.012,.3,BLACK)},
  fridge(k,{c=WHITE}={}){k.box(0,0,.02,.7,.68,1.85,c);k.box(0,-.345,1.18,.66,.01,.66,c);k.box(-.27,-.37,.9,.02,.03,.24,BLACK);k.box(-.27,-.37,1.22,.02,.03,.24,BLACK)},
- basin(k,{w=.9,c=A}={}){k.box(0,0,.3,w,.46,.5,c);k.box(0,0,.8,w+.04,.5,.05,WHITE);
-  // The recessed bowl is separate from the ceramic rim; a drain and a raised bent spout make the washbasin readable.
-  k.cyl(0,-.025,.85,.205,.016,WHITE);k.cyl(0,-.025,.867,.158,.009,PALE);k.cyl(0,-.025,.876,.015,.008,BLACK);
-  k.cyl(0,.18,.85,.018,.13,BLACK);k.bar([0,.18,.98],[0,.04,.98],.024,BLACK);k.cyl(0,.04,.951,.013,.029,BLACK);
+ basin(k,{w=.9,c=A,bowls=1}={}){k.box(0,0,.3,w,.46,.5,c);k.box(0,0,.8,w+.04,.5,.05,WHITE);
+  // The recessed bowl is separate from the ceramic rim; every actual bowl has its own drain and bent spout.
+  for(const x of bowls===2&&w>=.95?[-w*.25,w*.25]:[0]){
+   k.cyl(x,-.025,.85,.205,.016,WHITE);k.cyl(x,-.025,.867,.158,.009,PALE);k.cyl(x,-.025,.876,.015,.008,BLACK);
+   k.cyl(x,.18,.85,.018,.13,BLACK);k.bar([x,.18,.98],[x,.04,.98],.024,BLACK);k.cyl(x,.04,.951,.013,.029,BLACK)}
   k.box(0,.22,1.15,w,.03,.85,GLASS)},
  bidet(k,{w=.35,d=.58}={}){
   const r=Math.min(w/2,d*.38);
@@ -92,16 +96,11 @@ export const FURN={
  coffee(k,{w=1.1,c=WHITE}={}){k.cyl(0,0,.34,w/2,.04,c);k.cyl(0,0,0,w*.18,.34,C)},
  tree(k,{h=5,c=GREEN}={}){k.cyl(0,0,0,h*.028,h*.45,BLACK);k.ball(0,0,h*.68,h*.27,c);k.ball(h*.14,-h*.08,h*.55,h*.17,c)},
  person(k,{c=C}={}){k.cyl(0,0,0,.13,1.05,c,{r2:.2});k.cyl(0,0,1.05,.2,.4,c,{r2:.1});k.ball(0,0,1.6,.13,WHITE)},
- car(k,{c=A}={}){/* Auto moderno, 4,50 × 1,82: carrocería con trompa y cola redondeadas, habitáculo más angosto con vidrios, techo, ruedas con llantas, espejos y ópticas. */
-  const arc=(cx,cz,r,a0,a1,n=6)=>Array.from({length:n+1},(_,i)=>{const t=(a0+(a1-a0)*i/n)*Math.PI/180;return [cx+r*Math.cos(t),cz+r*Math.sin(t)]});
-  k.profile([[-2.2,.24],[2.18,.24],...arc(2.05,.5,.24,-30,40,4),[1.55,.8],[.55,.86],[-1.55,.88],...arc(-2.0,.62,.26,80,200,5)],-.9,1.8,c);
-  k.profile([[1.12,.86],[.36,1.36],[-.98,1.39],[-1.62,.9]],-.76,1.52,GLASS);k.profile([[.3,1.36],[-.96,1.39],[-.98,1.43],[.28,1.41]],-.74,1.48,c);
-  for(const u of [-1.38,1.42])for(const v of [-1,1]){k.cyl(u,v*.82,.33,.33,.24,BLACK,{axis:'y',mid:1});k.cyl(u,v*.95,.33,.2,.02,WHITE,{axis:'y',mid:1})}
-  for(const v of [-1,1]){k.box(.62,v*.98,.92,.14,.12,.09,c);k.box(2.2,v*.62,.62,.06,.36,.1,WHITE);k.box(-2.24,v*.66,.66,.05,.34,.08,BLACK)}},
+ car,
 };
 /* ---------- Muebles detallados: el simple da la medida y el lugar; el detallado, la forma. Se prende y se apaga ---------- */
 export const RICH={on:false};
-const fitted=(name,o)=>{const w=o.w||0,s=o.seats||0;return {bed:()=>(o.w||1.6)<1.25?'cama-simple':(o.w||1.6)>=1.9?'cama-king':'cama-doble',sofa:()=>(o.seats||3)<=2?'sofa-dos':'sofa-tres',armchair:()=>'sillon-madera',chair:()=>'silla',table:()=>o.piano?(o.piano==='cola'?'piano-cola':'piano'):'mesa',dining:()=>s>6?'mesa-ocho':(s||6)>4?'mesa-seis':'mesa-puesta',coffee:()=>w&&w<=.6?'mesa-auxiliar':'mesa-ratona',desk:()=>'escritorio',wardrobe:()=>o.open?'vestidor':'placard',shelf:()=>w&&w<1.1?'':'biblioteca',tv:()=>'mueble-tv',fridge:()=>'heladera',basin:()=>w>=1.25?'vanitory-doble':'vanitory',washer:()=>'lavarropas',wc:()=>'inodoro',bidet:()=>'bide',tub:()=>'banera',shower:()=>'ducha',island:()=>'isla-cocina',plant:()=>'planta-interior',lamp:()=>'lampara-arco',kitchen:()=>o.sink!=null||o.hob!=null?'':(o.w||3)<2.4?'cocina-compacta':'cocina-lineal'}[name]?.()};
+const fitted=(name,o)=>{const w=o.w||0,s=o.seats||0;return {bed:()=>(o.w||1.6)<1.25?'cama-simple':(o.w||1.6)>=1.9?'cama-king':'cama-doble',sofa:()=>(o.seats||3)<=2?'sofa-dos':'sofa-tres',armchair:()=>'sillon-madera',chair:()=>'silla',table:()=>o.piano?(o.piano==='cola'?'piano-cola':'piano'):'mesa',dining:()=>s>6?'mesa-ocho':(s||6)>4?'mesa-seis':'mesa-puesta',coffee:()=>w&&w<=.6?'mesa-auxiliar':'mesa-ratona',desk:()=>'escritorio',wardrobe:()=>o.open?'vestidor':'placard',shelf:()=>w&&w<1.1?'':'biblioteca',tv:()=>'mueble-tv',fridge:()=>'heladera',basin:()=>o.bowls===2&&w>=.95?'vanitory-doble':'vanitory',washer:()=>'lavarropas',wc:()=>'inodoro',bidet:()=>'bide',tub:()=>'banera',shower:()=>'ducha',island:()=>'isla-cocina',plant:()=>'planta-interior',lamp:()=>'lampara-arco',kitchen:()=>o.sink!=null||o.hob!=null?'':(o.w||3)<2.4?'cocina-compacta':'cocina-lineal'}[name]?.()};
 /** Los bloques que hacen falta para vestir cualquier casa. */
 export const RICH_KIT=['cama-simple','cama-doble','sofa-dos','sofa-tres','sillon-madera','silla','mesa','mesa-puesta','mesa-seis','mesa-ocho','mesa-ratona','escritorio','placard','biblioteca','mueble-tv','heladera','vanitory','inodoro','bide','banera','ducha','isla-cocina','planta-interior','lampara-arco','piano','piano-cola','cama-king','mesa-auxiliar','vestidor','vanitory-doble','lavarropas','cocina-compacta','cocina-lineal','cocina-modulo','mesa-luz'].map(id=>'casa-'+id);
 const span=P=>{const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];for(const q of P)for(const t of q.polys)for(const v of t)for(let i=0;i<3;i++){if(v[i]<lo[i])lo[i]=v[i];if(v[i]>hi[i])hi[i]=v[i]}return {lo,hi}};
@@ -240,6 +239,7 @@ export function clean(spec){
 const keys=v=>Array.isArray(v)?[...new Set(v.filter(q=>typeof q==='string').map(q=>q.slice(0,40)))].slice(0,40):[];
 function cleanLayers(s){const o={},own=keys(s?.layers).filter(n=>n.trim()&&!LAYERS.some(l=>l[0]===n)),hide=keys(s?.hide),lock=keys(s?.lock),skin={};for(const [k,m] of Object.entries(s?.skin||{}))if(MATS[m]&&(LAYERS.some(l=>l[0]===k)||own.includes(k)))skin[k]=m;if(own.length)o.layers=own;if(hide.length)o.hide=hide;if(lock.length)o.lock=lock;if(Object.keys(skin).length)o.skin=skin;const n=(v,a,b,d=0)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):d,tri=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v.map(q=>n(q,-1e4,1e4)):null;
  if(s?.planRaised===true)o.planRaised=true;
+ const labels=cleanRoomLabels(s?.roomLabels),overrides=cleanRoomOverrides(s?.roomOverrides);if(labels.length)o.roomLabels=labels;if(overrides.length)o.roomOverrides=overrides;
  if(Array.isArray(s?.checks)&&s.checks.length)o.checks=s.checks.slice(0,64).filter(q=>q&&['wall','extra','piece','kind','door','loose','windowConflict','window'].includes(q.k)&&[q.x,q.y,q.z].every(Number.isFinite)).map(({k,x,y,z,w,r})=>({k,x,y,z,...(k.startsWith('window')&&Number.isFinite(w)&&w>0&&w<=30&&Number.isFinite(r)?{w,r}:{})}));
  const dz=cleanDesign(s?.design);if(dz)o.design=dz;const V=(Array.isArray(s?.views)?s.views:[]).slice(0,24).map(v=>({n:String(v?.n||'').slice(0,40),az:n(v?.az,-1e5,1e5,35),el:n(v?.el,0,90,30),zoom:n(v?.zoom,.3,40,1),pan:[n(v?.pan?.[0],-1e4,1e4),n(v?.pan?.[1],-1e4,1e4)],pivot:tri(v?.pivot),persp:!!v?.persp,eye:v?.eye&&['x','y','z','yaw','pitch'].every(k=>Number.isFinite(v.eye[k]))?{x:v.eye.x,y:v.eye.y,z:v.eye.z,yaw:v.eye.yaw,pitch:v.eye.pitch}:null}));if(V.length)o.views=V;const L=(Array.isArray(s?.levels)?s.levels:[]).slice(0,60).map(v=>({n:String(v?.n||'').slice(0,40),z:n(v?.z,-50,500)}));if(L.length)o.levels=L;return o}
 /** Lo que se ve: sin las capas ocultas y con el material de cada capa. El modelo completo no cambia. */
@@ -247,20 +247,20 @@ export function shown(model){const S=model.spec,h=new Set(S.hide||[]),k=S.skin||
 /* Los postigos van del lado de afuera: el más alejado del centro de la planta. */
 function facing(parts){const W=parts.filter(p=>p.t==='wall');if(!W.some(p=>p.openings.some(o=>o.st==='shutters')))return;const x=W.map(p=>p.x),y=W.map(p=>p.y),mx=(Math.min(...x)+Math.max(...x))/2,my=(Math.min(...y)+Math.max(...y))/2;for(const p of W){const a=(p.rot||0)*Math.PI/180,n=p.along==='x'?[-Math.sin(a),Math.cos(a)]:[Math.cos(a),Math.sin(a)],s=(p.x-mx)*n[0]+(p.y-my)*n[1]>.01?1:-1;for(const o of p.openings)if(o.st==='shutters')o.side=s}}
 export function build(raw){
- const spec=clean(raw),T=TYPES[spec.type],k=new Kit();gid=0;T.build(k,spec.p,rng(spec.seed));if(spec.extra)addExtra(k,spec.extra);k.parts.forEach((p,i)=>{p.g||='p'+i});for(const e of spec.extra||[])if(e.o==='slab')k.area+=e.p.w*e.p.d*(e.rep?.n||1);let b=bounds(k.parts);if(!k.parts.length)b={min:[-1,-1,0],max:[1,1,1]};if(k.base&&spec.extra?.length){const m=[0,1].map(i=>Math.max(Math.abs(b.min[i]),Math.abs(b.max[i]))*2+2);k.base=k.base.map((v,i)=>Math.max(v,m[i]))}
+ const spec=clean(raw),T=TYPES[spec.type],k=new Kit();gid=0;T.build(k,spec.p,rng(spec.seed));if(spec.extra)addExtra(k,spec.extra);k.parts.forEach((p,i)=>{p.g||='p'+i});const cut=stairOpenings(k.parts,spec,faces);k.parts=cut.parts;for(const e of spec.extra||[])if(e.o==='slab')k.area+=e.p.w*e.p.d*(e.rep?.n||1);let b=bounds(k.parts);if(!k.parts.length)b={min:[-1,-1,0],max:[1,1,1]};if(k.base&&spec.extra?.length){const m=[0,1].map(i=>Math.max(Math.abs(b.min[i]),Math.abs(b.max[i]))*2+2);k.base=k.base.map((v,i)=>Math.max(v,m[i]))}
  facing(k.parts);
  const floors=spec.p.floors||(T.group==='building'||T.group==='house'?1:0),counts={};for(const p of k.parts)if(p.t==='wall')for(const o of p.openings)if(!o.void)counts[o.door?'doors':'windows']=(counts[o.door?'doors':'windows']||0)+1;
- return {spec,parts:k.parts,base:k.base===null||spec.ground==='none'?null:k.base,bounds:b,stats:{group:T.group,area:k.area,floors,height:b.max[2]-Math.min(0,b.min[2]),w:b.max[0]-b.min[0],d:b.max[1]-b.min[1],units:k.units||0,riser:k.riser||0,slope:k.slope||0,pieces:spec.extra?.length||0,...counts}};
+ return {spec,parts:k.parts,stairOpenings:cut.openings,stairOpeningReport:cut.stats,base:k.base===null||spec.ground==='none'?null:k.base,bounds:b,stats:{group:T.group,area:k.area,floors,height:b.max[2]-Math.min(0,b.min[2]),w:b.max[0]-b.min[0],d:b.max[1]-b.min[1],units:k.units||0,riser:k.riser||0,slope:k.slope||0,pieces:spec.extra?.length||0,...counts}};
 }
 /* ---------- De piezas a triángulos ---------- */
 /** Los muros con vanos se reparten en cajas; el resto pasa igual. */
 export function solids(parts){
  const out=[];for(const p of parts){if(p.t!=='wall'){out.push(p);continue}
-  const X=p.along==='x',R=(p.rot||0)*Math.PI/180,co=Math.cos(R),si=Math.sin(R);let own=p.own;const box=(u,z,w,h,d,c,k,off=0,finish)=>{const a=X?u:off,b=X?off:u;if(w>1e-3&&h>1e-3)out.push({t:'box',f:p.f,x:p.x+a*co-b*si,y:p.y+a*si+b*co,z:p.z+z,w:X?w:d,d:X?d:w,h,c,rot:p.rot||0,k,g:p.g,own,...(finish?{m:finish}:{}),...(k==='wall'&&p.m?{m:p.m,tint:p.tint}:{}),l:p.l,lay:p.lay})};
+  const X=p.along==='x',R=(p.rot||0)*Math.PI/180,co=Math.cos(R),si=Math.sin(R);let own=p.own,opening=null;const box=(u,z,w,h,d,c,k,off=0,finish)=>{const a=X?u:off,b=X?off:u;if(w>1e-3&&h>1e-3)out.push({t:'box',f:p.f,x:p.x+a*co-b*si,y:p.y+a*si+b*co,z:p.z+z,w:X?w:d,d:X?d:w,h,c,rot:p.rot||0,k,g:p.g,own,...(finish?{m:finish}:{}),...(opening&&c===GLASS&&(k==='window'||k==='door')?{reveal:openingReveal(p,opening)}:{}),...(k==='wall'&&p.m?{m:p.m,tint:p.tint}:{}),l:p.l,lay:p.lay})};
   // Franja maciza entre dos líneas del plano del muro: arcos y sus enjutas.
   const band=(I,E,d,c,k)=>{const V=(q,v)=>{const a=X?q[0]:v,b=X?v:q[0];return [p.x+a*co-b*si,p.y+a*si+b*co,p.z+q[1]]},polys=[],push=(q,curve)=>polys.push(Object.assign(X?q:q.reverse(),{curve})),h=d/2;for(let i=0;i+1<I.length;i++){const [a,b,e,f]=[I[i],I[i+1],E[i+1],E[i]];push([V(a,-h),V(b,-h),V(e,-h),V(f,-h)]);push([V(f,h),V(e,h),V(b,h),V(a,h)]);push([V(b,-h),V(a,-h),V(a,h),V(b,h)],1);push([V(f,-h),V(e,-h),V(e,h),V(f,h)],2)}const m=I.length-1;push([V(I[0],-h),V(E[0],-h),V(E[0],h),V(I[0],h)]);push([V(E[m],-h),V(I[m],-h),V(I[m],h),V(E[m],h)]);out.push({t:'mesh',f:p.f,c,k,g:p.g,own,polys,...(k==='wall'&&p.m?{m:p.m,tint:p.tint}:{}),l:p.l,lay:p.lay})};
   let u=-p.len/2;for(const o of p.openings){const l=o.at-o.w/2,r=o.at+o.w/2,top=Math.min(p.h,o.sill+o.h);box((u+l)/2,0,l-u,p.h,p.th,p.c,'wall');box(o.at,0,o.w,o.sill,p.th,p.c,'wall');box(o.at,top,o.w,p.h-top,p.th,p.c,'wall');
-   const c=o.c??A;own=o.own??p.own;if(o.void);else if(o.st&&o.st!==(o.door?'plain':'panes'))leaf(o,top-o.sill,p.th,p.c,box,band);else if(o.door)box(o.at,o.sill,o.w,top-o.sill,.05,c,'door');else{box(o.at,o.sill,o.w,top-o.sill,.03,GLASS,'window');const n=Math.max(1,Math.round(o.w/1.1)),b=.05;for(let i=0;i<=n;i++)box(o.at+(i/n-.5)*(o.w-b),o.sill,b,top-o.sill,.08,o.own?c:A,'window');box(o.at,o.sill,o.w,b,.08,o.own?c:A,'window');box(o.at,top-b,o.w,b,.08,o.own?c:A,'window')}own=p.own;u=r}
+   const c=o.c??A;opening=o;own=o.own??p.own;if(o.void);else if(o.st&&o.st!==(o.door?'plain':'panes'))leaf(o,top-o.sill,p.th,p.c,box,band);else if(o.door)box(o.at,o.sill,o.w,top-o.sill,.05,c,'door');else{box(o.at,o.sill,o.w,top-o.sill,.03,GLASS,'window');const n=Math.max(1,Math.round(o.w/1.1)),b=.05;for(let i=0;i<=n;i++)box(o.at+(i/n-.5)*(o.w-b),o.sill,b,top-o.sill,.08,o.own?c:A,'window');box(o.at,o.sill,o.w,b,.08,o.own?c:A,'window');box(o.at,top-b,o.w,b,.08,o.own?c:A,'window')}opening=null;own=p.own;u=r}
   box((u+p.len/2)/2,0,p.len/2-u,p.h,p.th,p.c,'wall')}
  return out;
 }
@@ -301,7 +301,7 @@ export function toCAD(model){
    }
   }
   if(p.t==='wall'&&records.length<500){records.push({id:id++,name:'Wall',type:'wall',x:p.x,y:p.y,z:p.z+lift,w:p.len,d:p.th,h:p.h,rot:(p.rot||0)+(p.along==='x'?0:90),layerId:'0',ifcMaterial:MATS[p.m]?.[4]||'plaster',bimLevel:{name:'Level '+p.f,elevation:+(p.z+lift).toFixed(3)},openings:p.openings.map(o=>({id:id++,kind:o.void?'opening':o.door?'door':'window',offset:o.at,w:o.w,h:Math.min(o.h,p.h-o.sill),sill:o.sill,operation:o.door?(slides(o)?'sliding':plainStyle(o)==='folding'?'folding':'hinged'):{sliding:'sliding',casement:'casement',transom:'awning',shutters:'casement'}[plainStyle(o)]||'fixed',...(panels(o)?{leaves:panels(o)}:o.st==='folding'?{leaves:Math.max(2,Math.min(12,Math.round(o.w/.65/2)*2))}:o.st==='double'||o.door&&o.w>1.35?{leaves:2}:o.st==='sliding'?{leaves:Math.max(2,Math.min(4,Math.round(o.w/1.2)))}:o.st==='casement'||o.st==='shutters'?{leaves:Math.max(1,Math.min(6,Math.ceil(o.w/.85-.05)))}:{}),...(o.hinge?{hinge:o.hinge}:{}),...(o.swing?{swing:o.swing}:{})}))});continue}
-  if(p.t==='box'&&p.k==='slab'&&p.w>2&&p.d>2&&records.length<500){records.push({id:id++,name:'Slab',type:'slab',x:p.x,y:p.y,z:p.z+lift,w:p.w,d:p.d,h:p.h,rot:p.rot||0,layerId:'0',slabKind:'floor',ifcMaterial:MATS[p.m]?.[4]||'concrete',openings:[]});continue}
+  if(p.t==='box'&&p.k==='slab'&&(p.w>2&&p.d>2||p.autoStairCut)&&records.length<500){records.push({id:id++,name:'Slab',type:'slab',x:p.x,y:p.y,z:p.z+lift,w:p.w,d:p.d,h:p.h,rot:p.rot||0,layerId:'0',slabKind:'floor',ifcMaterial:MATS[p.m]?.[4]||'concrete',openings:[]});continue}
   loose.push(p)}
  // Cada mueble va por separado, con su nombre: así la planta lo reconoce y se puede mover solo.
  const own=new Set(loose.filter(p=>p.own||p.n&&p.g).map(p=>p.own?'o'+p.own:'g'+p.g)),each=own.size&&own.size<130,setOf=p=>!each||['slab','roof','wall'].includes(p.k)?'':p.own?'o'+p.own:p.n&&p.g?'g'+p.g:'';

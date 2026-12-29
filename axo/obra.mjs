@@ -16,7 +16,7 @@ export function level2D(d){const p=planOf(d),Q=revised(p,{levels:false});if(Q.wa
  return {walls,rooms,items,steps:p.steps,flights:p.flights,pending:Q.pending,entries:[],at:p.at,flat:1,back,windowIssues:(Q.review?.issues||[]).filter(i=>i.k==='window'||i.k==='windowConflict')}}
 export const copy=L=>({...L,walls:L.walls.map(w=>({...w,op:(w.op||[]).map(o=>({...o}))})),items:L.items.map(q=>({...q}))});
 /** Lo que ve el capataz. Un aviso sólo se puede corregir si todo lo que mueve es parte editable del dibujo. */
-export function look(L){let l=review(L);
+export function look(L){let l=[...review(L),...(L.drainageIssues||[])];
  for(const q of L.pending||[]){
   const [en,es,tool]=({
    stair:['The stair is missing from the 3D model.','Falta la escalera en el modelo 3D.','ustair'],
