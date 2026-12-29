@@ -13,7 +13,7 @@ const shell=(k,rings,c,{bottom=true,top=true,curve=true}={})=>{const p=[];if(bot
 const cover=(k,x,y,w,d,z,h,c=WHITE)=>shell(k,[oval(x,y,w*.97,d*.97,z),oval(x,y,w,d,z+h*.25),oval(x,y,w*.965,d*.965,z+h)],c);
 const ceramicRim=(k,x,y,w,d,z,insideZ)=>{
  const R=oval(x,y,w,d,z),I=oval(x,y,w*.78,d*.78,z),B=oval(x,y,w*.51,d*.56,insideZ);
- mesh(k,strip(R,I),WHITE);mesh(k,[...strip(I,B,true),B],PALE);
+ mesh(k,strip(R,I,true),WHITE);mesh(k,[...strip(I,B,true),B],PALE);
 };
 const faucet=(k,x,y,z,reach=.11,h=.18)=>{
  k.cyl(x,y,z,.024,.01,PALE);k.cyl(x,y,z+.01,.012,h-.01,BLACK);
@@ -65,7 +65,7 @@ export function recessedKitchenSink(k,S,counterD){
  // Fill the corners of the rectangular deck aperture, round the rim inside.
  const Q=[[S.x0,S.y0,.9],[S.x1,S.y0,.9],[S.x1,S.y1,.9],[S.x0,S.y1,.9]];
  const corners=[[Q[0],O[0],O[7]],[Q[1],O[2],O[1]],[Q[2],O[4],O[3]],[Q[3],O[6],O[5]]];
- mesh(k,[...corners,...strip(O,I)],PALE);mesh(k,[...strip(I,B),B],PALE);
+ mesh(k,[...corners,...strip(O,I,true)],PALE);mesh(k,[...strip(I,B),B],PALE);
  k.cyl(x,y,.757,Math.min(.023,w*.13,d*.12),.009,BLACK);k.cyl(x,y,.766,Math.min(.012,w*.075,d*.06),.005,PALE);
  const fy=Math.min(counterD/2-.035,S.y1+.025);faucet(k,x,fy,.9,Math.min(.17,Math.max(.055,fy-y)),.21);
 }

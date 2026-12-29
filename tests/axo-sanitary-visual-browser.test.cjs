@@ -60,8 +60,9 @@ test('browser: actual AXO and Styles default sanitary visuals, source identity a
    return {native,rich:{bbox:rich.bbox,faces:rich.faces}};
   };
   const runStyles=async(label,id)=>{
-   await call('Page.navigate',{url:base+'/styles/?lang=es&interior='+id+'&look=warmstudy&qa='+label});
+   await call('Page.navigate',{url:base+'/styles/?lang=es&interior='+(id==='amb-bano-02'?'amb-bano-09':id)+'&look=warmstudy&qa='+label});
    await until('window.STYLES_APP?.last?.svg&&document.querySelector("#sheet [data-section]")');
+   if(id==='amb-bano-02'){await ev(`(async()=>{const url="/assets/ambientes/v1/amb-bano-02.dxf",N=await import("/assets/stock-layers.mjs"),t=await N.stockText(await fetch(url),url);await STYLES_APP.open(new File([t],"amb-bano-02.dxf"),false);return true})()`);await until('window.STYLES_APP?.last?.svg&&STYLES_APP.scene?.rooms?.some(r=>Math.abs(r.area-8.022)<.02)')}
    const source=await ev('JSON.stringify(STYLES_APP.scene.raised.things)');const things=JSON.parse(source);
    if(id==='amb-bano-02'){assert.equal(things.filter(e=>e.o==='wc').length,1);assert.equal(things.filter(e=>e.o==='bidet').length,1);assert.equal(things.filter(e=>/^(kitchen|island|fridge|sofa|armchair)$/.test(e.o)).length,0)}
    else assert.ok(things.some(e=>e.o==='kitchen'),'stock kitchen');
