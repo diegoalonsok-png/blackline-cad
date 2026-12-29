@@ -128,6 +128,18 @@ function zoom(view,{lang='en',busy}={}){
  /* Acerca o aleja dejando quieto el punto bajo el puntero; sin puntero, el centro de lo que se ve. */
  function by(f,x,y){const s=svgOf();if(!s)return;const b=base(s),z1=Math.max(1,Math.min(MAX,z*f));if(Math.abs(z1-z)<1e-4)return;const cur=c||[b[0]+b[2]/2,b[1]+b[3]/2],m=s.getScreenCTM();if(m&&x!=null){const p=[(x-m.e)/m.a,(y-m.f)/m.d];c=[p[0]-(p[0]-cur[0])*z/z1,p[1]-(p[1]-cur[1])*z/z1]}else c=cur;z=z1;done()}
  function set(v){z=Math.max(1,Math.min(MAX,v));if(z===1)c=null;done()}
+ /* Fit a paper-space rectangle in the preview. Neither the printed SVG nor the
+    scale of any drawing changes. Measure at 1× after the dialog has resized. */
+ function fitBox({x,y,w,h},margin=22){
+  const s=svgOf();
+  if(!s||![x,y,w,h].every(Number.isFinite)||w<=0||h<=0)return;
+  z=1;c=null;apply();
+  const r=s.getBoundingClientRect(),b=base(s);
+  const unit=Math.min(r.width/b[2],r.height/b[3]);
+  if(!(unit>0))return;
+  const factor=Math.min((r.width-2*margin)/w,(r.height-2*margin)/h)/unit;
+  c=[x+w/2,y+h/2];set(factor)
+ }
  view.addEventListener('wheel',e=>{if(e.target.closest?.('.vpCard'))return;e.preventDefault();const d=(e.deltaMode===1?16:e.deltaMode===2?400:1)*e.deltaY;by(Math.exp(-d*(e.ctrlKey?.01:.0018)),e.clientX,e.clientY)},{passive:false});
  view.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){touch.set(e.pointerId,[e.clientX,e.clientY]);if(touch.size===2){pan=null;const [a,b]=[...touch.values()];touch.d=Math.hypot(a[0]-b[0],a[1]-b[1]);touch.m=[(a[0]+b[0])/2,(a[1]+b[1])/2];e.stopImmediatePropagation();return}}
   const middle=e.button===1,free=e.button===0&&z>1&&!hit(e.target);if(!middle&&!free)return;if(middle){e.preventDefault();e.stopImmediatePropagation()}pan={id:e.pointerId,p:[e.clientX,e.clientY]};moved=0;view.classList.add('blPanning');try{view.setPointerCapture(e.pointerId)}catch(_){}});
@@ -138,7 +150,7 @@ function zoom(view,{lang='en',busy}={}){
  view.addEventListener('click',e=>{if(moved>4){e.stopPropagation();e.preventDefault()}moved=0},true);view.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});
  new MutationObserver(()=>{const s=svgOf();if(bar.parentNode!==view||s&&z>1&&s.style.width==='')apply()}).observe(view,{childList:true});
  if(typeof ResizeObserver==='function'){let w=0,h=0;new ResizeObserver(()=>{if(Math.abs(view.clientWidth-w)<1&&Math.abs(view.clientHeight-h)<1)return;w=view.clientWidth;h=view.clientHeight;if(z>1)done()}).observe(view)}
- apply();return view._blZoom={apply,set,by,get zoom(){return z},bar}}
+ apply();return view._blZoom={apply,set,by,fitBox,get zoom(){return z},bar}}
 /** Imprime a tamaño real en una página del formato elegido; desde ahí se guarda en PDF. */
 function print(S,markup){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';f.srcdoc=`<!doctype html><title>${X(S.format.label)}</title><style>@page{size:${n3(S.w)}mm ${n3(S.h)}mm;margin:0}html,body{margin:0}svg{display:block;break-after:page}svg:last-child{break-after:auto}</style>${markup}`;f.onload=()=>{const w=f.contentWindow;w.onafterprint=()=>setTimeout(()=>f.remove(),500);/* Se espera a la tipografía incrustada, así el PDF sale con la letra elegida. */Promise.race([(w.document.fonts?.ready||Promise.resolve()),new Promise(r=>setTimeout(r,4000))]).then(()=>setTimeout(()=>{w.focus();w.print()},60))};document.body.append(f)}
 
