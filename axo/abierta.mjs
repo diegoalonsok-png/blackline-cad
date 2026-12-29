@@ -23,7 +23,7 @@ export function openHouse(model,az,rooms=null,el=30){const off=new Set(el>ABOVE?
   out.push(p);cap(p,p.x,p.y,p.z+p.h,p.len,p.th,E);
   // La punta que quedó a la vista al apagar la pared vecina también va llena.
   for(const s of [-1,1]){if((u[0]*d[0]+u[1]*d[1])*s<.12)continue;const x=p.x+u[0]*s*p.len/2,y=p.y+u[1]*s*p.len/2;for(const q of off){if(Math.abs(q.z-p.z)>1)continue;const v=axis(q),dx=x-q.x,dy=y-q.y;if(Math.abs(dx*v[0]+dy*v[1])<q.len/2+p.th&&Math.abs(-dx*v[1]+dy*v[0])<q.th/2+.12){cap(p,x+u[0]*s*E/2,y+u[1]*s*E/2,p.z,E,p.th,p.h+E);break}}}}
-  out.push(...trimFloorFinishes(floors(model.parts,rooms),model.stairOpenings,model.parts));return {...model,parts:out,base}}
+  out.push(...trimFloorFinishes(floors(model.parts,rooms),model.stairOpenings,model.parts,model.bounds?.min?.[2]));return {...model,parts:out,base}}
 /** Qué es cada ambiente, para su piso y su luz. levels: los niveles de la ficha de la casa. */
 const KIND=[['garage',/garage|cochera/i],['bed',/bedroom|dormitorio/i],['bath',/bath|ba[nñ]o|toilet/i],['living',/living|estar|dining|comedor/i],['kitchen',/kitchen|cocina/i],['study',/study|estudio/i],['hall',/hall|paso|stairs|escalera/i]];
 export const kindOf=r=>KIND.find(k=>k[1].test(r.name?.en+' '+r.name?.es))?.[0]||'';

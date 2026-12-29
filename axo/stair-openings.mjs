@@ -44,8 +44,8 @@ export function stairOpenings(parts,spec,faces){const slabs=parts.filter(p=>targ
 }
 // Rendering-only floor finishes must not bridge the physically open stairwell
 // or a pre-existing patio between verified slab panels. No change to the model.
-export function trimFloorFinishes(parts,openings=[],physical=null){
- const low=physical?Math.min(...physical.filter(p=>p.t==='wall').map(p=>p.z)):Infinity;
+export function trimFloorFinishes(parts,openings=[],physical=null,baseZ=Infinity){
+ const low=physical?Math.min(baseZ,...physical.filter(p=>p.t==='wall').map(p=>p.z)):Infinity;
  const slabs=physical?.filter(p=>p.k==='slab'&&p.h>.06&&!p.room&&p.l!=='paving'&&p.lay!=='paving'&&Number.isFinite(p.z))||[];
  return parts.flatMap(p=>{const P=rectangle(p),holes=openings.filter(r=>Math.abs(p.z-r.target)<.30).flatMap(r=>r.polygons),near=p.z>low+.5?slabs.filter(q=>Math.abs(zTop(q)-p.z)<.10):[];if(!holes.length&&!near.length)return [p];let cells=[P];
   if(near.length){let remaining=[P],covered=[];for(const q of near){const top=q.t==='box'?[rectangle(q)]:(q.polys||[]).filter(v=>v.every(a=>Math.abs(a[2]-zTop(q))<EPS)).map(v=>hull(v.map(a=>a.slice(0,2))));for(const H of top){if(!H.length||!overlaps(bbox(P),bbox(H)))continue;for(const c of remaining){const hit=intersect(c,H);if(hit.length)covered.push(hit)}remaining=remaining.flatMap(c=>subtract(c,H));if(!remaining.length)break}if(!remaining.length)break}cells=covered}
