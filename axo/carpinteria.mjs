@@ -4,7 +4,7 @@ export function variants(door){
  const out=[];
  for(const [op,es,en,w,h,sill] of (door?DOOR_OPS:WIN_OPS)){
   const leaves=op.startsWith('four')?4:op.startsWith('triple')?3:op.startsWith('double')||op==='double'?2:1;
-  const kind=/pocket/.test(op)?'pocket':/sliding/.test(op)?'sliding':/fold/.test(op)?'folding':door?op==='double'?'double':'plain':/casement/.test(op)?'casement':op==='hopper'?'transom':op;
+  const kind=/pocket/.test(op)?'pocket':/sliding/.test(op)?'sliding':/fold/.test(op)?'folding':door?op==='double'?'double':'plain':/casement|tilt-turn/.test(op)?'casement':/awning|hopper/.test(op)?'transom':op;
   for(const [pat,ps,pe] of (door?DOOR_PAT:WIN_PAT))for(const [tone,ts,te] of FIN){
    if(pat==='louver'&&!['swing','double','double-fold','triple-fold','four-fold'].includes(op)||op==='hopper'&&pat!=='plain')continue;
    const id='bl-carp3-'+op+'-'+tone+'-'+pat;
@@ -22,7 +22,7 @@ export function bimLeaf(o,h,th,box,glass,black){
  const spec=bimOf(o);if(!spec)return false;
  const {pat,tone,kind,leaves,op}=spec,k=o.door?'door':'window';
  const m='bim_'+tone,c=({white:0,black:5,oak:2,bronze:3,teak:2,walnut:5})[tone];
- const W=o.w,n=leaves,w=W/n,b=Math.min(.046,w*.12,h*.1),z=o.sill;
+ const W=o.w,n=leaves,w=W/n,b=Math.min(o.frame??.046,w*.12,h*.1),z=o.sill;
  const rail=(u,y,x,d,a,f=0)=>box(u,y,x,d,a,c,k,f,m);
  for(let i=0;i<n;i++){
   const u=o.at-W/2+w*(i+.5),f=kind==='sliding'&&n>1?(i%2?1:-1)*Math.min(.024,th*.21):0;

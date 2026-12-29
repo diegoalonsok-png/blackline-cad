@@ -70,7 +70,16 @@ export const FURN={
   k.cyl(0,r-d/2,.395,.013,.006,BLACK);k.cyl(0,d*.34,.38,.015,.10,BLACK);
   k.bar([0,d*.34,.48],[0,d*.14,.48],.018,BLACK);k.cyl(0,d*.14,.454,.012,.026,BLACK);
   for(const u of [-1,1])k.cyl(u*w*.24,d*.34,.38,.017,.032,BLACK)},
- wc(k,{w,d}={}){
+ wc(k,{w,d,wcType}={}){
+  if(wcType==='wallhung'){
+   // Concealed cistern representation only: wall and services remain untouched.
+   w=w||.38;d=d||.55;const x=w*.5,ry=d*.40,cy=-d*.10;
+   k.box(0,d*.39,.20,w*.82,d*.22,.20,WHITE);
+   k.cyl(0,cy,.25,x*.85,.10,WHITE,{r2:ry*.92});
+   k.cyl(0,cy,.35,x,.06,WHITE,{r2:ry});
+   k.cyl(0,cy,.412,x*.70,.008,PALE,{r2:ry*.70});
+   k.box(0,d*.497,.95,w*.40,.006,.10,BLACK);return;
+  }
   if(w&&d){
    const r=Math.min(w/2,d*.34);
    k.box(0,d*.38,.35,w,d*.24,.42,WHITE);k.box(0,d*.14,.09,w*.7,d*.48,.28,WHITE);
@@ -126,7 +135,7 @@ function footprint(draw,name){
   },o);
  };
 }
-for(const name of Object.keys(FURN)){const plain=footprint(FURN[name],name);FURN[name]=(k,o={})=>{const own=o.kit&&drawn(o.kit)?.length?o.kit:null;if(!own&&name==='kitchen'&&(o.sink!=null||o.hob!=null||o.upper===false))return plain(k,o);const id=!own&&RICH.on&&fitted(name,o);if(!own&&(!id||!drawn('casa-'+id)?.length))return plain(k,o);
+for(const name of Object.keys(FURN)){const plain=footprint(FURN[name],name);FURN[name]=(k,o={})=>{const own=o.kit&&drawn(o.kit)?.length?o.kit:null;if(name==='wc'&&o.wcType||!own&&name==='kitchen'&&(o.sink!=null||o.hob!=null||o.upper===false))return plain(k,o);const id=!own&&RICH.on&&fitted(name,o);if(!own&&(!id||!drawn('casa-'+id)?.length))return plain(k,o);
   const q=new Kit(),was=RICH.on;RICH.on=false;try{plain(q,o)}finally{RICH.on=was}const lo=[1/0,1/0],hi=[-1/0,-1/0];for(const p of solids(q.parts))faces(p,v=>{for(const w of v)for(let i=0;i<2;i++){if(w[i]<lo[i])lo[i]=w[i];if(w[i]>hi[i])hi[i]=w[i]}});
   if(own){let P=drawn(own);const q=((backOf(own,name,P)+(o.kt|0))%4+4)%4;if(q)P=P.map(p=>({...p,polys:p.polys.map(t=>t.map(v=>quarter(v,q)))}));const s=span(P),W=s.hi[0]-s.lo[0],D=s.hi[1]-s.lo[1],cx=(lo[0]+hi[0])/2,y1=LOOSE.test(name)?(lo[1]+hi[1])/2+D/2:hi[1];for(const p of P)k.add({t:'mesh',polys:p.polys.map(t=>t.map(v=>[cx-W/2+v[0]-s.lo[0],y1-D+v[1]-s.lo[1],v[2]-s.lo[2]])),c:p.c,k:'furniture',rich:1,...(p.cv?{cv:1}:{})});if(name==='bed'&&hi[0]-lo[0]>(o.w||1.6)+.6&&W>1.2)for(const v of [-1,1])lay(k,'mesa-luz',cx+v*(W/2+.27)-.21,cx+v*(W/2+.27)+.21,y1-.46,y1-.04);return}
   if(name==='bed'&&(!o.d||o.pair)){const w=(o.w||1.6)/2+(o.d?0:.08);if(hi[0]>w+.3)for(const s of [-1,1])lay(k,'mesa-luz',s*(w+.25)-.21,s*(w+.25)+.21,hi[1]-.46,hi[1]-.04);lo[0]=-w;hi[0]=w}
