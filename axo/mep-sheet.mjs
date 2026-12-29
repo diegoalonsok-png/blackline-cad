@@ -99,3 +99,8 @@ export function mepIdentity(spec){
  });
  const text=JSON.stringify([spec?.type,spec?.p,spec?.levels,spec?.roomLabels,E]);let h=2166136261;for(const c of text){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+text.length;
 }
+/** Installation-only background must not imply an unidentified service is part of another system. */
+export function isServicePart(p,spec){
+ const e=spec?.extra?.[p.own-1];
+ return !!partSystem(p,spec)||p.k==='service'||['water','downpipe','duct','light','socket','board','radiator','aircon','heater','sprinkler'].includes(e?.o);
+}
