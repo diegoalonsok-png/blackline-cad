@@ -56,7 +56,7 @@ test('browser: AXO MEP quantities entry, user circuit register, editable CSV and
   await call('Page.setDownloadBehavior',{behavior:'allow',downloadPath:temp});
   await ev(`[...document.querySelectorAll('#mep-quantities-report button')].find(b=>b.textContent==='Descargar CSV editable').click();true`);
   const csvPath=path.join(temp,'blackline-axo-mep-quantities.csv');for(let i=0;i<100&&!fs.existsSync(csvPath);i++)await sleep(100);
-  assert.ok(fs.existsSync(csvPath),'CSV downloads via actual AXO save entry');const csv=fs.readFileSync(csvPath,'utf8');assert.match(csv,/Buenos Aires/);assert.match(csv,/"C7";"PB";"";"Manual";"2.5";"";"";"";""/);assert.match(csv,/profesional habilitado/);
+  assert.ok(fs.existsSync(csvPath),'CSV downloads via actual AXO save entry');const csv=fs.readFileSync(csvPath,'utf8');if(process.env.AXO_MEP_QUANTITY_CSV)fs.writeFileSync(process.env.AXO_MEP_QUANTITY_CSV,csv);assert.match(csv,/Buenos Aires/);assert.match(csv,/"C7";"PB";"";"Manual";"2.5";"";"";"";""/);assert.match(csv,/profesional habilitado/);
   // Intercept browser print only within this clean test fixture. Verify real UI sets print mode and normalized values.
   const printed=await ev(`(()=>{window.print=()=>{window.__mepPrint=document.documentElement.classList.contains('printing-mepq')};[...document.querySelectorAll('#mep-quantities-report button')].find(b=>b.textContent==='Imprimir o guardar PDF').click();return window.__mepPrint})()`);assert.equal(printed,true);
   await ev("document.documentElement.classList.add('printing-mepq');true");

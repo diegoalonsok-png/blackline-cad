@@ -1,0 +1,29 @@
+name: AXO installation quantity evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/mep-quantities.mjs', 'axo/mep-quantities-ui.mjs', 'tests/axo-mep-quantities.test.cjs', 'tests/axo-mep-quantities-browser.test.cjs', '.github/workflows/axo-mep-quantity-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source-backed takeoff, user circuit inputs and actual browser exports
+        run: node --test tests/axo-mep-quantities.test.cjs tests/axo-mep-quantities-browser.test.cjs
+        env:
+          AXO_MEP_QUANTITY_PDF: /tmp/Blackline-AXO-mep-quantity-example.pdf
+          AXO_MEP_QUANTITY_CSV: /tmp/Blackline-AXO-mep-quantity-example.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blackline-axo-mep-quantity-example
+          path: |
+            /tmp/Blackline-AXO-mep-quantity-example.pdf
+            /tmp/Blackline-AXO-mep-quantity-example.csv
+          if-no-files-found: error
+          retention-days: 7
