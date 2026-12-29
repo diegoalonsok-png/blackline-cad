@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import {build} from '../axo/model.mjs';import {sectionGeometry,linkedCutCard} from '../axo/cut-details.mjs';import {DETAIL_LIBRARY,exampleDetail,exampleCard,detailDXF} from '../axo/detail-catalog.mjs';
+const es=(a,b)=>b;
+test('new architectural detail zones derive from intersected openings and real neighboring outlines',()=>{
+ const m=build({type:'blank',ground:'none',extra:[{o:'wall',p:{w:6,h:2.7,t:.2},op:[{at:-1.5,w:1.2,sill:.9,h:1.1},{at:1.5,w:.9,sill:0,h:2.1,door:true}]},{o:'slab',z:-.15,p:{w:6,d:3,h:.15}},{o:'slab',z:2.7,p:{w:6,d:3,h:.23}},{o:'beam',z:2.4,p:{w:6,d:.25,h:.3}},{o:'column',x:2.7,p:{s:'square',w:.3,h:2.7}}]});
+ const section=sectionGeometry(m,[0,-1,0,0]),kinds=new Set(section.candidates.map(q=>q.kind));for(const k of ['window-head','window-sill','window-jamb','door-head','door-threshold','door-jamb','wall-column','column-slab','column-beam'])assert.ok(kinds.has(k),k);
+ const no=sectionGeometry(build({type:'blank',extra:[{o:'wall'}]}),[0,-1,0,0]);assert.ok(!no.candidates.some(q=>/window|door|beam|footing/.test(q.kind)));
+ const hit=section.candidates.find(q=>q.kind==='window-sill'),card=linkedCutCard({kind:hit.kind,key:hit.key,ref:'D01',scale:20,cutLabel:'A–A'},section,es);assert.ok(card.geometryCount>0);assert.match(detailDXF(card),/A-WINDOW/);assert.match(detailDXF(card),/\$INSUNITS\r\n70\r\n6/);
+});
+test('five independent, explicitly exemplary detail cards preserve physical scales and each has a real downloadable DXF and DWG',()=>{
+ for(const kind of DETAIL_LIBRARY){assert.ok(exampleDetail(kind));const record={kind,id:'catalogue',ref:kind.toUpperCase(),scale:20,title:''},a=exampleCard(record,es),b=exampleCard({...record,scale:50},es);assert.ok(a.geometryCount>0&&b.geometryCount>0);assert.equal(a.anchor,null);assert.equal(b.anchor,null);assert.match(a.note,/Solo ejemplo/);assert.match(a.note,/no es geometría/);assert.equal(b.detailScale,50);assert.ok(Math.abs((b.crop[2]-b.crop[0])/(a.crop[2]-a.crop[0])-2.5)<1e-8);const dxf=detailDXF(a);assert.equal(readFileSync(new URL('../axo/detail-library/'+kind+'.dxf',import.meta.url),'utf8'),dxf);assert.match(dxf,/\r\nBLOCK\r\n/);assert.match(dxf,/\r\nINSERT\r\n/);assert.match(dxf,/\$INSUNITS\r\n70\r\n6/);assert.match(dxf,/SOLO EJEMPLO/);const dwg=readFileSync(new URL('../axo/detail-library/'+kind+'.dwg',import.meta.url));assert.match(dwg.subarray(0,6).toString(),/^AC10\d\d$/);assert.ok(dwg.length>1000);}
+});
