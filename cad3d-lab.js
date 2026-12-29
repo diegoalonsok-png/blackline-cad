@@ -3157,6 +3157,7 @@ function cad3dImportObjects(objects,fileName,natives){
   if(Number.isInteger(o.color))rec.materialColor='#'+(o.color&0xffffff).toString(16).padStart(6,'0');
   if(o.props?.ifcStorey)rec.ifcStorey=o.props.ifcStorey;
   if(o.props?.ifcMaterial)rec.ifcMaterial=o.props.ifcMaterial;
+  if(['pipesegment','ductsegment','lightfixture','outlet','electricdistributionboard'].includes(o.props?.ifcClass)){if(o.props.ifcNativeProps)rec.ifcNativeProps=o.props.ifcNativeProps;if(o.props.bimLevel)rec.bimLevel=o.props.bimLevel;}
   if(cls)rec.ifcClass=cls;
   if(o.props){if(o.props.ifcClass)rec.ifcClass=o.props.ifcClass;else if(o.props.ifcClass===null)delete rec.ifcClass;if(o.props.ifcGuid)rec.ifcGuid=o.props.ifcGuid;if(o.props.ifcSourceClass)rec.ifcSourceClass=o.props.ifcSourceClass;}
   records.push(rec);added.push(rec.id);
@@ -3173,11 +3174,14 @@ function cad3dLoadWebIfc(){
  return cad3dWebIfcPromise;
 }
 const CAD3D_IFC_CLASS={IFCWALL:'wall',IFCWALLSTANDARDCASE:'wall',IFCCURTAINWALL:'wall',IFCDOOR:'door',IFCWINDOW:'window',IFCSLAB:'slab',IFCCOVERING:'slab',IFCROOF:'roof',IFCSTAIR:'stair',IFCSTAIRFLIGHT:'stair',IFCRAMP:'stair',IFCRAILING:'railing',
- IFCCOLUMN:'column',IFCBEAM:'beam',IFCMEMBER:'beam',IFCFOOTING:'footing',IFCFURNISHINGELEMENT:'furniture',IFCFURNITURE:'furniture',IFCGEOGRAPHICELEMENT:'plant'};
+ IFCCOLUMN:'column',IFCBEAM:'beam',IFCMEMBER:'beam',IFCFOOTING:'footing',IFCFURNISHINGELEMENT:'furniture',IFCFURNITURE:'furniture',IFCGEOGRAPHICELEMENT:'plant',IFCPIPESEGMENT:'pipesegment',IFCDUCTSEGMENT:'ductsegment',IFCLIGHTFIXTURE:'lightfixture',IFCOUTLET:'outlet',IFCELECTRICDISTRIBUTIONBOARD:'electricdistributionboard'};
 // Resolve direct spatial and material assignments once.
 // Storey labels do not imply an elevation: IFC placements and units vary.
 function cad3dIfcLabels(api,id,W){
- const labels=new Map();
+ const labels=new Map();let meter=null;
+ try{const r=api.GetLineIDsWithType(id,W.IFCPROJECT);if(r.size()===1){const proj=api.GetLine(id,r.get(0)),unit=api.GetLine(id,proj.UnitsInContext.value);
+  for(const ref of unit.Units||[]){const u=api.GetLine(id,ref.value);if(u.type!==W.IFCSIUNIT||u.UnitType?.value!=='LENGTHUNIT'||u.Name?.value!=='METRE')continue;const pre=u.Prefix?.value||'';if(['','MILLI','CENTI','DECI','KILO'].includes(pre))meter={'':1,MILLI:.001,CENTI:.01,DECI:.1,KILO:1000}[pre]}
+ }}catch(_){}
  function read(key,field,nameKey,kind){
   if(!Number.isInteger(W[key])||!api.GetLineIDsWithType)return;
   const refs=api.GetLineIDsWithType(id,W[key]);
@@ -3191,13 +3195,19 @@ function cad3dIfcLabels(api,id,W){
    for(const ref of rel[nameKey]||[]){
     if(!Number.isInteger(ref.value))continue;
     const entry=labels.get(ref.value)||{};
-    if(kind)entry.ifcStorey=value;else entry.ifcMaterial=value;
+    if(kind){entry.ifcStorey=value;const z=line?.Elevation?.value;if(meter!==null&&Number.isFinite(z))entry.bimLevel={name:value,elevation:z*meter};}else entry.ifcMaterial=value;
     labels.set(ref.value,entry);
    }
   }
  }
  try{read('IFCRELCONTAINEDINSPATIALSTRUCTURE','RelatingStructure','RelatedElements','IFCBUILDINGSTOREY')}catch(e){console.warn('IFC storey',e)}
  try{read('IFCRELASSOCIATESMATERIAL','RelatingMaterial','RelatedObjects')}catch(e){console.warn('IFC material',e)}
+ try{const ids=api.GetLineIDsWithType(id,W.IFCRELDEFINESBYPROPERTIES),allowed=new Set(['NativeType','NativeId','Style','Layer','ModeledDiameterM','ModeledLengthM','ModeledWidthM','ModeledHeightM','ModeledHeightAboveFloorM','ModeledDropM']);
+  for(let i=0;i<ids.size();i++){const rel=api.GetLine(id,ids.get(i)),p=api.GetLine(id,rel.RelatingPropertyDefinition?.value);if(p?.type!==W.IFCPROPERTYSET||p.Name?.value!=='Blackline_Native')continue;
+   const values={};for(const h of p.HasProperties||[]){const v=api.GetLine(id,h.value);if(allowed.has(v?.Name?.value)&&typeof v.NominalValue?.value==='string')values[v.Name.value]=v.NominalValue.value.slice(0,120)}
+   for(const h of rel.RelatedObjects||[]){const entry=labels.get(h.value)||{};entry.ifcNativeProps=values;labels.set(h.value,entry)}
+  }
+ }catch(e){console.warn('IFC native properties',e)}
  return labels;
 }
 async function cad3dImportIFCWeb(buffer,fileName,category){
@@ -3216,7 +3226,7 @@ async function cad3dImportIFCWeb(buffer,fileName,category){
    const label=line?.Name?.value||line?.LongName?.value||type.replace(/^IFC/,''),guid=line?.GlobalId?.value,byColor=new Map();
    for(let i=0;i<m.geometries.size();i++){
     const pg=m.geometries.get(i),g=api.GetGeometry(id,pg.geometryExpressID),v=api.GetVertexArray(g.GetVertexData(),g.GetVertexDataSize()),ix=api.GetIndexArray(g.GetIndexData(),g.GetIndexDataSize()),T=pg.flatTransformation;
-    const col=pg.color,key=[col.x,col.y,col.z,col.w].map(c=>Math.round(c*255)).join(',');
+    const col=pg.color,key=['pipesegment','ductsegment','lightfixture','outlet','electricdistributionboard'].includes(CAD3D_IFC_CLASS[type])?'mep':[col.x,col.y,col.z,col.w].map(c=>Math.round(c*255)).join(',');
     let o=byColor.get(key);if(!o){o={elementId:m.expressID,name:label,vertices:[],faces:[],color:(Math.round(col.x*255)<<16)|(Math.round(col.y*255)<<8)|Math.round(col.z*255),props:{...labels.get(m.expressID),ifcClass:CAD3D_IFC_CLASS[type]||null,ifcGuid:guid,ifcSourceClass:type}};byColor.set(key,o);}
     const base=o.vertices.length;
     for(let j=0;j<v.length;j+=6){const x=v[j],y=v[j+1],z=v[j+2],X=T[0]*x+T[4]*y+T[8]*z+T[12],Y=T[1]*x+T[5]*y+T[9]*z+T[13],Z=T[2]*x+T[6]*y+T[10]*z+T[14];o.vertices.push([X,-Z,Y]);}
@@ -3639,7 +3649,7 @@ function cad3dDecodeIFC(source){
   const a=split(r.args);if(a.length!==6)throw Error('IFC import: invalid world context');
   const f=axis(a[4]);if(f.origin.some(n=>n!==0)||f.basis.some((v,i)=>v.some((n,j)=>n!==identity.basis[i][j])))throw Error('IFC import: nonidentity world context unsupported');
  }
- const types={IFCWALL:'Wall',IFCSLAB:'Slab',IFCROOF:'Roof',IFCSTAIR:'Stair',IFCRAILING:'Railing',IFCCOLUMN:'Column',IFCBEAM:'Beam',IFCFOOTING:'Footing',IFCDOOR:'Door',IFCWINDOW:'Window',IFCBUILDINGELEMENTPROXY:'Other'};
+ const types={IFCWALL:'Wall',IFCSLAB:'Slab',IFCROOF:'Roof',IFCSTAIR:'Stair',IFCRAILING:'Railing',IFCCOLUMN:'Column',IFCBEAM:'Beam',IFCFOOTING:'Footing',IFCDOOR:'Door',IFCWINDOW:'Window',IFCBUILDINGELEMENTPROXY:'Other',IFCPIPESEGMENT:'pipesegment',IFCDUCTSEGMENT:'ductsegment',IFCLIGHTFIXTURE:'lightfixture',IFCOUTLET:'outlet',IFCELECTRICDISTRIBUTIONBOARD:'electricdistributionboard'};
  const assigned=new Map();for(const r of records.values()){if(r.type!=='IFCRELCONTAINEDINSPATIALSTRUCTURE')continue;const a=split(r.args),st=ref(a[5],'IFCBUILDINGSTOREY');if(st[5]!=='$')placement(st[5]);const level=st[9]==='$'?null:{name:label(st[2]),elevation:metric(st[9])};for(const id of list(a[4])){if(assigned.has(id))throw Error('IFC import: duplicate storey assignment');assigned.set(id,level);}}
  // Preserve simple named IFC material associations as metadata, not as a render texture.
  const materials=new Map();
@@ -3654,7 +3664,7 @@ function cad3dDecodeIFC(source){
   }
  }
  // Preserve the original Blackline property set independently of editable CAD fields.
- const nativeProps=new Map(),allowedProps=new Set(['NativeType','NativeId','Style','Layer']);
+ const nativeProps=new Map(),allowedProps=new Set(['NativeType','NativeId','Style','Layer','ModeledDiameterM','ModeledLengthM','ModeledWidthM','ModeledHeightM','ModeledHeightAboveFloorM','ModeledDropM']);
  for(const r of records.values()){
   if(r.type!=='IFCRELDEFINESBYPROPERTIES')continue;
   const a=split(r.args),pset=records.get((a[5]||'').slice(1));
@@ -14083,7 +14093,7 @@ function cad3dEncodeIFC(items,randomBytes){
  function getStorey(level){const name=level?.name||'Unassigned level',elevation=level?.elevation??null;if(elevation!==null&&!Number.isFinite(elevation))throw Error('IFC: invalid level elevation');
  const key=JSON.stringify([name,elevation]);if(!storeys.has(key)){const id=add('IFCBUILDINGSTOREY',guid()+',$,'+str(name)+',$,$,'+placement+',$,$,.ELEMENT.,'+(elevation===null?'$':num(elevation)));storeys.set(key,{id,products:[]});}return storeys.get(key);}
 
- const classes={wall:'IFCWALL',slab:'IFCSLAB',roof:'IFCROOF',stair:'IFCSTAIR',railing:'IFCRAILING',column:'IFCCOLUMN',beam:'IFCBEAM',footing:'IFCFOOTING',door:'IFCDOOR',window:'IFCWINDOW'},products=[];let count=0;
+ const classes={wall:'IFCWALL',slab:'IFCSLAB',roof:'IFCROOF',stair:'IFCSTAIR',railing:'IFCRAILING',column:'IFCCOLUMN',beam:'IFCBEAM',footing:'IFCFOOTING',door:'IFCDOOR',window:'IFCWINDOW',pipesegment:'IFCPIPESEGMENT',ductsegment:'IFCDUCTSEGMENT',lightfixture:'IFCLIGHTFIXTURE',outlet:'IFCOUTLET',electricdistributionboard:'IFCELECTRICDISTRIBUTIONBOARD'},products=[];let count=0;
  for(const item of items){const triangles=item.triangles;if(!triangles?.length)continue;
   count+=triangles.length;if(count>120000)throw Error('IFC: máximo 120.000 caras');
   const points=[],faces=[];
@@ -14097,7 +14107,7 @@ function cad3dEncodeIFC(items,randomBytes){
   products.push(product);getStorey(item.level).products.push(product);
   if(item.material){const material=add('IFCMATERIAL',str(item.material)+',$,$');add('IFCRELASSOCIATESMATERIAL',guid()+',$,$,$,('+product+'),'+material);}
   const original=item.nativeProps||{};
-  const props=[['NativeType',original.NativeType??item.type],['NativeId',original.NativeId??item.id],['Style',original.Style??item.style],['Layer',original.Layer??item.layer]].filter(p=>p[1]!=null&&String(p[1])!=='').map(p=>add('IFCPROPERTYSINGLEVALUE',str(p[0])+',$,IFCLABEL('+str(p[1])+'),$'));
+  const props=[['NativeType',original.NativeType??item.type],['NativeId',original.NativeId??item.id],['Style',original.Style??item.style],['Layer',original.Layer??item.layer],...['ModeledDiameterM','ModeledLengthM','ModeledWidthM','ModeledHeightM','ModeledHeightAboveFloorM','ModeledDropM'].map(k=>[k,original[k]])].filter(p=>p[1]!=null&&String(p[1])!=='').map(p=>add('IFCPROPERTYSINGLEVALUE',str(p[0])+',$,IFCLABEL('+str(p[1])+'),$'));
   if(props.length){const pset=add('IFCPROPERTYSET',guid()+",$,'Blackline_Native',$,("+props.join(',')+')');add('IFCRELDEFINESBYPROPERTIES',guid()+',$,$,$,('+product+'),'+pset);}
  }
  if(!products.length)throw Error('IFC: sin geometría exportable');
@@ -14113,13 +14123,14 @@ function cad3dEncodeIFC(items,randomBytes){
 function cad3dEncodeIFCBim(model,randomBytes,meta){
  const alphabet='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$',used=new Set();
  const validGuid=g=>typeof g==='string'&&/^[0-3][A-Za-z0-9_$]{21}$/.test(g);
+ const reserved=new Set(['walls','slabs','others','stairs','spaces'].flatMap(k=>(model[k]||[]).map(o=>o.guid)).filter(validGuid));
  function guid(preferred){
   if(validGuid(preferred)&&!used.has(preferred)){used.add(preferred);return "'"+preferred+"'";}
   for(let attempt=0;attempt<64;attempt++){
    const b=randomBytes();if(b.length!==16)throw Error('IFC GUID');let x=0n;for(const v of b)x=(x<<8n)|BigInt(v);x+=BigInt(attempt);
    let n=x&((1n<<128n)-1n),g='';for(let i=0;i<22;i++){g=alphabet[Number(n&63n)]+g;n>>=6n;}
    g=alphabet[Number(BigInt(alphabet.indexOf(g[0]))&3n)]+g.slice(1);
-   if(!used.has(g)){used.add(g);return "'"+g+"'";}
+   if(!used.has(g)&&!reserved.has(g)){used.add(g);return "'"+g+"'";}
   }
   throw Error('IFC GUID allocation failed');
  }
@@ -14301,7 +14312,7 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
   if(s.native)pset(stair,'Blackline_Native',s.native);
  }
  /* everything else, in its own BIM class, tessellated with colours */
- const CLS={wall:['IFCWALL','.NOTDEFINED.'],slab:['IFCSLAB','.FLOOR.'],roof:['IFCSLAB','.ROOF.'],stair:['IFCSTAIR','.NOTDEFINED.'],railing:['IFCRAILING','.HANDRAIL.'],column:['IFCCOLUMN','.COLUMN.'],beam:['IFCBEAM','.BEAM.'],footing:['IFCFOOTING','.NOTDEFINED.'],member:['IFCMEMBER','.NOTDEFINED.'],plate:['IFCPLATE','.NOTDEFINED.'],curtainwall:['IFCCURTAINWALL','.NOTDEFINED.'],covering:['IFCCOVERING','.NOTDEFINED.'],furniture:['IFCFURNITURE','.NOTDEFINED.'],plant:['IFCGEOGRAPHICELEMENT','.NOTDEFINED.'],proxy:['IFCBUILDINGELEMENTPROXY','.NOTDEFINED.']};
+ const CLS={wall:['IFCWALL','.NOTDEFINED.'],slab:['IFCSLAB','.FLOOR.'],roof:['IFCSLAB','.ROOF.'],stair:['IFCSTAIR','.NOTDEFINED.'],railing:['IFCRAILING','.HANDRAIL.'],column:['IFCCOLUMN','.COLUMN.'],beam:['IFCBEAM','.BEAM.'],footing:['IFCFOOTING','.NOTDEFINED.'],member:['IFCMEMBER','.NOTDEFINED.'],plate:['IFCPLATE','.NOTDEFINED.'],curtainwall:['IFCCURTAINWALL','.NOTDEFINED.'],covering:['IFCCOVERING','.NOTDEFINED.'],furniture:['IFCFURNITURE','.NOTDEFINED.'],plant:['IFCGEOGRAPHICELEMENT','.NOTDEFINED.'],proxy:['IFCBUILDINGELEMENTPROXY','.NOTDEFINED.'],pipesegment:['IFCPIPESEGMENT','.NOTDEFINED.'],ductsegment:['IFCDUCTSEGMENT','.NOTDEFINED.'],lightfixture:['IFCLIGHTFIXTURE','.NOTDEFINED.'],outlet:['IFCOUTLET','.NOTDEFINED.'],electricdistributionboard:['IFCELECTRICDISTRIBUTIONBOARD','.NOTDEFINED.']};
  for(const o of model.others||[]){
   const [cls,pre]=CLS[o.cls]||CLS.proxy,lvl=storey(o.level),sd=o.solid;
   let pl,rep,qty=null;
@@ -14387,7 +14398,7 @@ function cad3dCollectParts(limit){
  });
  return [...parts.values()];
 }
-const CAD3D_BIM_CLASS_NAMES={column:'Columna',beam:'Viga',footing:'Fundación',member:'Perfil',plate:'Placa',covering:'Revestimiento',curtainwall:'Muro cortina',furniture:'Mobiliario',plant:'Vegetación',wall:'Muro',slab:'Losa',roof:'Techo',railing:'Baranda',stair:'Escalera',door:'Puerta',window:'Ventana',proxy:'Elemento'};
+const CAD3D_BIM_CLASS_NAMES={column:'Columna',beam:'Viga',footing:'Fundación',member:'Perfil',plate:'Placa',covering:'Revestimiento',curtainwall:'Muro cortina',furniture:'Mobiliario',plant:'Vegetación',wall:'Muro',slab:'Losa',roof:'Techo',railing:'Baranda',stair:'Escalera',door:'Puerta',window:'Ventana',proxy:'Elemento',pipesegment:'Cañería',ductsegment:'Conducto',lightfixture:'Luminaria',outlet:'Toma eléctrica',electricdistributionboard:'Tablero eléctrico'};
 /* Exact parametric body of simple solids (box, cylinder, closed extruded profile) for IFC SweptSolid. */
 function cad3dParametricSolid(r){
  const base={x:r.x||0,y:r.y||0,z:r.z||0,rot:r.rot||0};
@@ -14475,13 +14486,14 @@ function cad3dBimCategory(r){
  if(r.type==='wall')return 'wall';if(r.type==='slab')return r.slabKind==='roof'?'roof':'slab';
  if(r.type==='stair')return 'stair';if(r.type==='railing')return 'railing';
  if(['column','beam','footing','member','plate','covering','furniture','plant','proxy'].includes(bc))return bc;
+ if(r.type==='imported3d'&&r.meshVertices?.length&&['pipesegment','ductsegment','lightfixture','outlet','electricdistributionboard'].includes(bc))return bc;
  if(['imported3d','box','profile2d','block3d'].includes(r.type)&&['wall','door','window','slab','roof','stair','railing'].includes(bc))return bc;
  if(r.type==='block3d'||r.type==='imported3d')return /arbol|árbol|planta|tree|plant|palm|arbust|seto|hedge|cesped|césped|vegeta/i.test(name+' '+(CAD3D_COMPONENTS[r.blockId]?.group||''))?'plant':'furniture';
  return 'proxy';
 }
 /* DXF 3D for visualisation programs: one polyface mesh per object and colour, layer per BIM category,
    true colour per material. Units: metres. */
-const CAD3D_DXF_LAYERS={wall:['Muros',8],door:['Puertas',30],window:['Ventanas',5],slab:['Losas',9],roof:['Techos',250],stair:['Escaleras',33],railing:['Barandas',251],column:['Columnas',253],beam:['Vigas',252],footing:['Fundaciones',254],furniture:['Mobiliario',42],plant:['Vegetacion',96],proxy:['Otros',7]};
+const CAD3D_DXF_LAYERS={wall:['Muros',8],door:['Puertas',30],window:['Ventanas',5],slab:['Losas',9],roof:['Techos',250],stair:['Escaleras',33],railing:['Barandas',251],column:['Columnas',253],beam:['Vigas',252],footing:['Fundaciones',254],furniture:['Mobiliario',42],plant:['Vegetacion',96],proxy:['Otros',7],pipesegment:['MEP-Tuberias',5],ductsegment:['MEP-Conductos',4],lightfixture:['MEP-Iluminacion',2],outlet:['MEP-Tomas',1],electricdistributionboard:['MEP-Tableros',1]};
 function cad3dEncodeDXF3D(groups,polylines=[]){
  // Reject malformed paths before emitting any DXF records; never serialize NaN or Infinity.
  for(const p of polylines){
@@ -14530,16 +14542,19 @@ function cad3dNewIfcGuid(){var A='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij
 function cad3dEnsureIfcGuids(){var used=new Set(),n=0;records.forEach(function(r){if(typeof r.ifcGuid==='string'&&/^[0-3][A-Za-z0-9_$]{21}$/.test(r.ifcGuid)){if(used.has(r.ifcGuid))delete r.ifcGuid;else used.add(r.ifcGuid);}});records.forEach(function(r){if(!r.ifcGuid){var g;do{g=cad3dNewIfcGuid();}while(used.has(g));used.add(g);r.ifcGuid=g;n++;}});return n;}
 /* BIM module (IFC4 export and quantity schedules) is part of the Pro plan; 3D modeling and IFC import stay free. */
 function cad3dBimAllowed(){var P=window.CAD2D_PLAN;if(P&&P.can&&!P.can('bim')){var es=false;try{es=/^es/i.test(localStorage.getItem('cad2d-alias-language')||'')}catch(e){}if(P.upsell)P.upsell(es?'El módulo BIM (exportación IFC4 y cómputo)':'The BIM module (IFC4 export and quantities)');return false;}return true;}
+// The original 2D MEP plan stays in CAD/DXF; its display bars are not IFC building elements.
+function cad3dIfcReferenceOnly(r){return r?.type==='imported3d'&&r.ifcNativeProps?.NativeType==='mep-reference-2d'}
 function exportIFC(){
  if(!cad3dBimAllowed())return;
+ const visible=records.filter(visibleRecord),eligible=visible.filter(r=>!cad3dIfcReferenceOnly(r)),referenceCount=visible.length-eligible.length;
  if(T&&records.some(visibleRecord))cad3dEnsureIfcGuids();
- if(!T||!records.some(visibleRecord))return text('IFC: no hay geometría 3D visible');
+ if(!T||!eligible.length)return text('IFC: no hay geometría 3D visible exportable'+(referenceCount?' · referencias MEP 2D conservadas en CAD':''));
  try{
   const groups=cad3dCollectParts(200000),of=cad3dIndexExportParts(groups);
   const model={walls:[],slabs:[],others:[],stairs:[]};
-  for(const r of records.filter(visibleRecord)){
+  for(const r of eligible){
    const st=r.styleId?(archStyle(r.type,r.styleId)||{}):{},level=r.bimLevel||null,mat=r.ifcMaterial||r.materialId||null;
-   const native={NativeType:r.type,NativeId:String(r.id),Layer:layerForRecord(r)?.name};
+   const native={NativeType:r.type,NativeId:String(r.id),Layer:layerForRecord(r)?.name,...(['pipesegment','ductsegment','lightfixture','outlet','electricdistributionboard'].includes(String(r.ifcClass||'').toLowerCase())?r.ifcNativeProps||{}:{})};
    if(cad3dIsCurtainWall(r)){
     model.others.push({id:r.id,guid:r.ifcGuid,cls:'curtainwall',name:r.name||'Muro cortina',style:st.name||'Muro cortina',external:r.bimExternal,level,material:mat||'Vidrio',native,props:r.bimProps,parts:of(r.id),w:r.w,h:r.h});
    }else if(r.type==='wall'){
@@ -14564,18 +14579,20 @@ function exportIFC(){
   model.grid=cad3dBimGridAxes(cad3dBimGrid);
   const out=cad3dEncodeIFCBim(model,()=>crypto.getRandomValues(new Uint8Array(16)),{project:'CAD2D3D'}),rp=out.report;
   download('CAD2D3D-BIM.ifc',out.content,'application/x-step');
-  text('IFC4 BIM exportado · '+(rp.spaces?rp.spaces+' locales · ':'')+(rp.coverings?rp.coverings+' pisos · ':'')+rp.walls+' muros · '+rp.doors+' puertas · '+rp.windows+' ventanas · '+rp.openings+' huecos · '+rp.slabs+' losas · '+Object.entries(rp.others).map(e=>e[1]+' '+(CAD3D_BIM_CLASS_NAMES[e[0]]||e[0]).toLowerCase()).join(' · ')+(rp.stairFlights?' · '+rp.stairFlights+' tramos de escalera':'')+(rp.parametric?' · '+rp.parametric+' sólidos paramétricos':''));
+  text('IFC4 BIM exportado · '+(rp.spaces?rp.spaces+' locales · ':'')+(rp.coverings?rp.coverings+' pisos · ':'')+rp.walls+' muros · '+rp.doors+' puertas · '+rp.windows+' ventanas · '+rp.openings+' huecos · '+rp.slabs+' losas · '+Object.entries(rp.others).map(e=>e[1]+' '+(CAD3D_BIM_CLASS_NAMES[e[0]]||e[0]).toLowerCase()).join(' · ')+(rp.stairFlights?' · '+rp.stairFlights+' tramos de escalera':'')+(rp.parametric?' · '+rp.parametric+' sólidos paramétricos':'')+(referenceCount?' · '+referenceCount+' referencias MEP 2D conservadas en CAD, no exportadas IFC':''));
  }catch(e){text('IFC: '+(e.message||e));}
 }
 function exportIFCMesh(){
  if(!cad3dBimAllowed())return;
- if(!T||!records.some(visibleRecord))return text('IFC: no hay geometría 3D visible');
+ const visible=records.filter(visibleRecord),eligible=visible.filter(r=>!cad3dIfcReferenceOnly(r)),referenceCount=visible.length-eligible.length;
+ if(!T||!eligible.length)return text('IFC: no hay geometría 3D visible exportable'+(referenceCount?' · referencias MEP 2D conservadas en CAD':''));
+ cad3dEnsureIfcGuids();
  try{
-  const items=new Map(records.filter(visibleRecord).map(r=>[r.id,{id:r.id,name:r.name||r.type,type:r.type==='box'&&r.bimClass?r.bimClass.toLowerCase():r.type==='slab'&&r.slabKind==='roof'?'roof':r.type==='imported3d'&&r.ifcClass?r.ifcClass.toLowerCase():r.type,material:r.ifcMaterial||r.materialId,style:r.styleId,layer:layerForRecord(r)?.name,level:r.bimLevel,nativeProps:r.ifcNativeProps,ifcGuid:r.ifcGuid,triangles:[]}]));
+  const items=new Map(eligible.map(r=>[r.id,{id:r.id,name:r.name||r.type,type:r.type==='box'&&r.bimClass?r.bimClass.toLowerCase():r.type==='slab'&&r.slabKind==='roof'?'roof':r.type==='imported3d'&&r.ifcClass?r.ifcClass.toLowerCase():r.type,material:r.ifcMaterial||r.materialId,style:r.styleId,layer:layerForRecord(r)?.name,level:r.bimLevel,nativeProps:r.ifcNativeProps,ifcGuid:r.ifcGuid,triangles:[]}]));
   let count=0;trianglesWorld((p,id,mesh)=>{if(mesh?.userData?.cadCutout||mesh?.userData?.cadProfileFace)return;const item=items.get(id);if(!item)return;if(++count>120000)throw Error('IFC: máximo 120.000 caras');item.triangles.push(p);});
   const content=cad3dEncodeIFC([...items.values()],()=>crypto.getRandomValues(new Uint8Array(16)));
   download('CAD2D3D-model.ifc',content,'application/x-step');
-  text('IFC4 · '+count+' caras · native classes and assigned levels · sin vanos IFC independientes');
+  text('IFC4 · '+count+' caras · native classes and assigned levels · sin vanos IFC independientes'+(referenceCount?' · '+referenceCount+' referencias MEP 2D conservadas en CAD, no exportadas IFC':''));
  }catch(e){text(e.message||'IFC: exportación interrumpida');}
 }
 // 3MF Core package, stored ZIP entries: no external libraries, explicit millimetres.
@@ -15989,14 +16006,14 @@ async function readJSON(e){
    if(r.type==='imported3d'){
     if(!Array.isArray(r.meshVertices)||!r.meshVertices.length||r.meshVertices.length>1080000||r.meshVertices.length%9||!r.meshVertices.every(v=>Number.isFinite(v)&&Math.abs(v)<=1.00001))throw Error('Malla 3D guardada inválida');
     o.meshVertices=r.meshVertices.slice();o.name=String(r.name||'Imported model').slice(0,120);
-    if(typeof r.ifcClass==='string'&&/^(wall|slab|roof|stair|railing|column|beam|footing|door|window|furniture|plant|other)$/i.test(r.ifcClass))o.ifcClass=r.ifcClass;
+    if(typeof r.ifcClass==='string'&&/^(wall|slab|roof|stair|railing|column|beam|footing|door|window|furniture|plant|other|proxy|pipesegment|ductsegment|lightfixture|outlet|electricdistributionboard)$/i.test(r.ifcClass))o.ifcClass=r.ifcClass;
     if(/^IFC[A-Z0-9_]{1,60}$/.test(r.ifcSourceClass||''))o.ifcSourceClass=r.ifcSourceClass;
     if(typeof r.ifcStorey==='string')o.ifcStorey=r.ifcStorey.slice(0,120);
     if(Number.isInteger(r.materialColor)&&r.materialColor>=0&&r.materialColor<=0xffffff)o.materialColor='#'+r.materialColor.toString(16).padStart(6,'0');
     if(typeof r.ifcGuid==='string'&&/^[0-3][A-Za-z0-9_$]{21}$/.test(r.ifcGuid))o.ifcGuid=r.ifcGuid;
     if(typeof r.ifcMaterial==='string'&&r.ifcMaterial.trim())o.ifcMaterial=r.ifcMaterial.slice(0,120);
     if(r.ifcNativeProps&&typeof r.ifcNativeProps==='object'){
-     const props={};for(const k of ['NativeType','NativeId','Style','Layer'])if(typeof r.ifcNativeProps[k]==='string')props[k]=r.ifcNativeProps[k].slice(0,120);
+     const props={};for(const k of ['NativeType','NativeId','Style','Layer','ModeledDiameterM','ModeledLengthM','ModeledWidthM','ModeledHeightM','ModeledHeightAboveFloorM','ModeledDropM'])if(typeof r.ifcNativeProps[k]==='string')props[k]=r.ifcNativeProps[k].slice(0,120);
      if(Object.keys(props).length)o.ifcNativeProps=props;
     }
     ['w','d','h'].forEach(k=>{o[k]=clamp(finite(r[k],2),.001,1000);});
