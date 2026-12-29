@@ -1,0 +1,2783 @@
+{
+  "development_gate_comparison": [
+    {
+      "gate": [
+        0.8,
+        0.75,
+        0.82,
+        0.07
+      ],
+      "tp": 8,
+      "fp": 13,
+      "fn": 6
+    },
+    {
+      "gate": [
+        0.85,
+        0.8,
+        0.85,
+        0.08
+      ],
+      "tp": 8,
+      "fp": 5,
+      "fn": 6
+    },
+    {
+      "gate": [
+        0.9,
+        0.85,
+        0.89,
+        0.09
+      ],
+      "tp": 8,
+      "fp": 3,
+      "fn": 6
+    },
+    {
+      "gate": [
+        0.94,
+        0.9,
+        0.94,
+        0.1
+      ],
+      "tp": 7,
+      "fp": 1,
+      "fn": 7
+    },
+    {
+      "gate": [
+        0.75,
+        0.72,
+        0.78,
+        0.05
+      ],
+      "tp": 11,
+      "fp": 25,
+      "fn": 3
+    }
+  ],
+  "locked_gate": [
+    0.94,
+    0.9,
+    0.94,
+    0.1
+  ],
+  "development_leave_one_file_out": {
+    "amb-bano-01": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 3,
+      "hits": [
+        {
+          "kind": "bidet",
+          "iou": 0.945749703598213,
+          "centre_error_m": 0.010327676391811792,
+          "orientation_exact": true,
+          "axis_exact": true,
+          "truth_index": 3
+        }
+      ],
+      "false": [],
+      "unmatched": [
+        {
+          "kind": "shower",
+          "rotation": 180,
+          "bounds": [
+            0.0,
+            0.0,
+            0.9,
+            2.1
+          ],
+          "source_handles": [
+            "9D",
+            "A2",
+            "A3",
+            "A4",
+            "A5",
+            "A6",
+            "A7",
+            "A8",
+            "A9"
+          ]
+        },
+        {
+          "kind": "basin",
+          "rotation": 0,
+          "bounds": [
+            1.12,
+            1.6700000000000002,
+            1.62,
+            2.0700000000000003
+          ],
+          "source_handles": [
+            "AC",
+            "AD",
+            "AE",
+            "AF",
+            "B0"
+          ]
+        },
+        {
+          "kind": "wc",
+          "rotation": 90,
+          "bounds": [
+            1.9500000000000002,
+            1.51,
+            2.6100000000000003,
+            1.89
+          ],
+          "source_handles": [
+            "B1",
+            "B2",
+            "B3",
+            "B4"
+          ]
+        }
+      ]
+    },
+    "amb-bano-03": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 2,
+      "hits": [
+        {
+          "kind": "basin",
+          "iou": 0.8329008214473866,
+          "centre_error_m": 0.005344935836878264,
+          "orientation_exact": true,
+          "axis_exact": true,
+          "truth_index": 4
+        },
+        {
+          "kind": "basin",
+          "iou": 0.8329008214473869,
+          "centre_error_m": 0.005735294117646958,
+          "orientation_exact": true,
+          "axis_exact": true,
+          "truth_index": 3
+        },
+        {
+          "kind": "bidet",
+          "iou": 0.9191256603734422,
+          "centre_error_m": 0.012769584321230898,
+          "orientation_exact": true,
+          "axis_exact": true,
+          "truth_index": 2
+        }
+      ],
+      "false": [],
+      "unmatched": [
+        {
+          "kind": "shower",
+          "rotation": 180,
+          "bounds": [
+            1.2,
+            1.2,
+            2.2,
+            2.2
+          ],
+          "source_handles": [
+            "A1",
+            "A6",
+            "A7",
+            "A8",
+            "A9",
+            "AA",
+            "AB",
+            "AC",
+            "AD"
+          ]
+        },
+        {
+          "kind": "wc",
+          "rotation": 90,
+          "bounds": [
+            1.5300000000000002,
+            0.79,
+            2.1900000000000004,
+            1.17
+          ],
+          "source_handles": [
+            "B0",
+            "B1",
+            "B2",
+            "B3"
+          ]
+        }
+      ]
+    },
+    "amb-suite-03": {
+      "tp": 3,
+      "fp": 1,
+      "fn": 2,
+      "hits": [
+        {
+          "kind": "bidet",
+          "iou": 0.9044653340932359,
+          "centre_error_m": 0.015409631644034675,
+          "orientation_exact": true,
+          "axis_exact": true,
+          "truth_index": 2
+        },
+        {
+          "kind": "bed",
+          "iou": 0.9799007075461771,
+          "centre_error_m": 0.014528340041444963,
+          "orientation_exact": true,
+          "axis_exact": true,
+          "truth_index": 4
+        },
+        {
+          "kind": "basin",
+          "iou": 0.8647932664900584,
+          "centre_error_m": 0.0074406533180429385,
+          "orientation_exact": true,
+          "axis_exact": true,
+          "truth_index": 3
+        }
+      ],
+      "false": [
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 0,
+          "prototype_scale": 0.8,
+          "bounds": [
+            1.5470588235294118,
+            6.21764705882353,
+            1.8764705882352941,
+            6.53529411764706
+          ],
+          "score": 0.941564559363392,
+          "support": 0.9819004524886877,
+          "precision": 0.9044118523597717,
+          "margin": 0.11872289823892268
+        }
+      ],
+      "unmatched": [
+        {
+          "kind": "shower",
+          "rotation": 180,
+          "bounds": [
+            3.05,
+            5.15,
+            3.85,
+            6.8
+          ],
+          "source_handles": [
+            "B5",
+            "BA",
+            "BB",
+            "BC",
+            "BD",
+            "BE",
+            "BF",
+            "C0",
+            "C1"
+          ]
+        },
+        {
+          "kind": "wc",
+          "rotation": 180,
+          "bounds": [
+            2.2600000000000002,
+            6.13,
+            2.64,
+            6.79
+          ],
+          "source_handles": [
+            "C3",
+            "C4",
+            "C5",
+            "C6"
+          ]
+        }
+      ]
+    }
+  },
+  "baseline_on_development_first_pass": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 14
+  },
+  "bank": [
+    {
+      "source": "amb-bano-01",
+      "kind": "shower",
+      "orientation": 180,
+      "handles": [
+        "9D",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9"
+      ],
+      "fingerprint": "f2a7ceec2be0fa8a883e640e47fe7186572842e9dee3c4dcd6e92679dca028ab"
+    },
+    {
+      "source": "amb-bano-01",
+      "kind": "basin",
+      "orientation": 0,
+      "handles": [
+        "AC",
+        "AD",
+        "AE",
+        "AF",
+        "B0"
+      ],
+      "fingerprint": "57f755bc2331030e4fa87ce30a41227b14f57a89f011e746b72e8038c00af180"
+    },
+    {
+      "source": "amb-bano-01",
+      "kind": "wc",
+      "orientation": 90,
+      "handles": [
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "fingerprint": "6b539715f7f75fac110d6ef3221614326e4059b0a4fa751f68ab6b64af687d1b"
+    },
+    {
+      "source": "amb-bano-01",
+      "kind": "bidet",
+      "orientation": 90,
+      "handles": [
+        "B5",
+        "B6",
+        "B7",
+        "B8",
+        "B9"
+      ],
+      "fingerprint": "82db60274758785f640a478a5f0318d0f94e1f047f398c0d94f4f12b5a2762a0"
+    },
+    {
+      "source": "amb-bano-03",
+      "kind": "shower",
+      "orientation": 180,
+      "handles": [
+        "A1",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "AA",
+        "AB",
+        "AC",
+        "AD"
+      ],
+      "fingerprint": "2e391439b53670042ebd5fa2c5ef8768d01aab3c0c7fe32de4111a2ab62a347d"
+    },
+    {
+      "source": "amb-bano-03",
+      "kind": "wc",
+      "orientation": 90,
+      "handles": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "fingerprint": "6b539715f7f75fac110d6ef3221614326e4059b0a4fa751f68ab6b64af687d1b"
+    },
+    {
+      "source": "amb-bano-03",
+      "kind": "bidet",
+      "orientation": 90,
+      "handles": [
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8"
+      ],
+      "fingerprint": "82db60274758785f640a478a5f0318d0f94e1f047f398c0d94f4f12b5a2762a0"
+    },
+    {
+      "source": "amb-bano-03",
+      "kind": "basin",
+      "orientation": 90,
+      "handles": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5"
+      ],
+      "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7"
+    },
+    {
+      "source": "amb-bano-03",
+      "kind": "basin",
+      "orientation": 90,
+      "handles": [
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "CA"
+      ],
+      "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7"
+    },
+    {
+      "source": "amb-suite-03",
+      "kind": "shower",
+      "orientation": 180,
+      "handles": [
+        "B5",
+        "BA",
+        "BB",
+        "BC",
+        "BD",
+        "BE",
+        "BF",
+        "C0",
+        "C1"
+      ],
+      "fingerprint": "1d19ffd15ab58435e0e18dec9b4843425788eef4abc4f0bf928c3671a54bee75"
+    },
+    {
+      "source": "amb-suite-03",
+      "kind": "wc",
+      "orientation": 180,
+      "handles": [
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "fingerprint": "e7393349387c770c534d6678edea718d70f10950c97aecfbc38fd4592843e881"
+    },
+    {
+      "source": "amb-suite-03",
+      "kind": "bidet",
+      "orientation": 270,
+      "handles": [
+        "C7",
+        "C8",
+        "C9",
+        "CA",
+        "CB"
+      ],
+      "fingerprint": "bcf20f11990e698bc7a45e71b03208d406230435a14ec6afb2e69c6227567e6a"
+    },
+    {
+      "source": "amb-suite-03",
+      "kind": "basin",
+      "orientation": 270,
+      "handles": [
+        "CC",
+        "CD",
+        "CE",
+        "CF",
+        "D0"
+      ],
+      "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4"
+    },
+    {
+      "source": "amb-suite-03",
+      "kind": "bed",
+      "orientation": 90,
+      "handles": [
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "DA"
+      ],
+      "fingerprint": "4ce1bbb6f4521efeb1bd8d42b1984ea308a15d3342bbd8bf478d01afb6d44816"
+    },
+    {
+      "source": "amb-suite-01",
+      "kind": "bath",
+      "orientation": 90,
+      "handles": [
+        "129",
+        "12A",
+        "12B",
+        "12C"
+      ],
+      "fingerprint": "773389065daf2b7b9011630b2379a34694f385810340573c870a23d2ea771bca"
+    },
+    {
+      "source": "amb-suite-01",
+      "kind": "bed",
+      "orientation": 0,
+      "handles": [
+        "FF",
+        "100",
+        "101",
+        "102",
+        "103",
+        "104"
+      ],
+      "fingerprint": "4ce1bbb6f4521efeb1bd8d42b1984ea308a15d3342bbd8bf478d01afb6d44816"
+    }
+  ],
+  "holdout": [
+    {
+      "name": "ref-bath-toilette-150x120",
+      "truth": [
+        {
+          "kind": "wc",
+          "rotation": 180,
+          "bounds": [
+            0.31,
+            0.72,
+            0.71,
+            1.35
+          ],
+          "source_handles": [
+            "1B",
+            "1C",
+            "1D",
+            "1E",
+            "1F",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26"
+          ]
+        },
+        {
+          "kind": "basin",
+          "rotation": 0,
+          "bounds": [
+            1.105,
+            1.01,
+            1.465,
+            1.325
+          ],
+          "source_handles": [
+            "2B",
+            "2C",
+            "2D",
+            "2E",
+            "2F",
+            "30"
+          ]
+        }
+      ],
+      "heldout_geometry_fingerprints": [
+        "b595e172bc3ce5d6b8129da93c0c4159f2df9bfe34c21243b97773b3e60bcb0a",
+        "508b2710bb9ddec1c776bace17fa2d88f864be77fe2509410302e2f06060eb23"
+      ],
+      "semantic": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "hits": [],
+        "false": [],
+        "unmatched": [
+          {
+            "kind": "wc",
+            "rotation": 180,
+            "bounds": [
+              0.31,
+              0.72,
+              0.71,
+              1.35
+            ],
+            "source_handles": [
+              "1B",
+              "1C",
+              "1D",
+              "1E",
+              "1F",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26"
+            ]
+          },
+          {
+            "kind": "basin",
+            "rotation": 0,
+            "bounds": [
+              1.105,
+              1.01,
+              1.465,
+              1.325
+            ],
+            "source_handles": [
+              "2B",
+              "2C",
+              "2D",
+              "2E",
+              "2F",
+              "30"
+            ]
+          }
+        ]
+      },
+      "final": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "hits": [],
+        "false": [],
+        "unmatched": [
+          {
+            "kind": "wc",
+            "rotation": 180,
+            "bounds": [
+              0.31,
+              0.72,
+              0.71,
+              1.35
+            ],
+            "source_handles": [
+              "1B",
+              "1C",
+              "1D",
+              "1E",
+              "1F",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26"
+            ]
+          },
+          {
+            "kind": "basin",
+            "rotation": 0,
+            "bounds": [
+              1.105,
+              1.01,
+              1.465,
+              1.325
+            ],
+            "source_handles": [
+              "2B",
+              "2C",
+              "2D",
+              "2E",
+              "2F",
+              "30"
+            ]
+          }
+        ]
+      },
+      "proposals": [],
+      "unfit": [],
+      "review": [
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 0,
+          "prototype_scale": 1.1,
+          "bounds": [
+            1.0617647058823532,
+            0.9558823529411763,
+            1.508823529411765,
+            1.391176470588235
+          ],
+          "score": 0.9672554158966441,
+          "support": 0.9836601307189542,
+          "precision": 0.9513888955116272,
+          "margin": 0.09773655515030422
+        },
+        {
+          "kind": "wc",
+          "source": "amb-bano-01",
+          "handles": [
+            "B1",
+            "B2",
+            "B3",
+            "B4"
+          ],
+          "fingerprint": "6b539715f7f75fac110d6ef3221614326e4059b0a4fa751f68ab6b64af687d1b",
+          "rotation": 180,
+          "prototype_scale": 1.0,
+          "bounds": [
+            0.3205882352941176,
+            0.7088235294117646,
+            0.6970588235294117,
+            1.3676470588235292
+          ],
+          "score": 0.9394314788221787,
+          "support": 0.9122257053291536,
+          "precision": 0.9683098793029785,
+          "margin": 0.04551437338414066
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 270,
+          "prototype_scale": 0.8,
+          "bounds": [
+            0.44999999999999996,
+            1.1794117647058822,
+            0.7676470588235293,
+            1.5088235294117645
+          ],
+          "score": 0.8351575895765204,
+          "support": 0.7954545454545454,
+          "precision": 0.8790321946144104,
+          "margin": 0.05418501603107129
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 180,
+          "prototype_scale": 0.9,
+          "bounds": [
+            1.461764705882353,
+            1.0029411764705882,
+            1.8264705882352943,
+            1.3676470588235292
+          ],
+          "score": 0.8298256687274305,
+          "support": 0.8221343270403595,
+          "precision": 0.8376622796058655,
+          "margin": 0.028172301057722393
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 90,
+          "prototype_scale": 0.8,
+          "bounds": [
+            0.26176470588235295,
+            1.191176470588235,
+            0.5794117647058824,
+            1.5205882352941174
+          ],
+          "score": 0.8242141971625482,
+          "support": 0.7937219046691073,
+          "precision": 0.8571429252624512,
+          "margin": 0.043241623617099045
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 180,
+          "prototype_scale": 0.9,
+          "bounds": [
+            -0.020588235294117643,
+            1.1558823529411764,
+            0.34411764705882353,
+            1.5205882352941174
+          ],
+          "score": 0.7977050888150863,
+          "support": 0.7984189723320159,
+          "precision": 0.7969924807548523,
+          "margin": 0.06359369166108142
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 90,
+          "prototype_scale": 0.8,
+          "bounds": [
+            1.5205882352941178,
+            -0.032352941176470806,
+            1.8264705882352943,
+            0.3323529411764704
+          ],
+          "score": 0.7844030205356253,
+          "support": 0.7066666666666667,
+          "precision": 0.8813559412956238,
+          "margin": 0.06893477677152993
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 270,
+          "prototype_scale": 0.8,
+          "bounds": [
+            0.13235294117647062,
+            1.038235294117647,
+            0.45000000000000007,
+            1.3676470588235292
+          ],
+          "score": 0.7768490349451513,
+          "support": 0.7681816794655539,
+          "precision": 0.7857142090797424,
+          "margin": 0.05246036904898399
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 270,
+          "prototype_scale": 0.8,
+          "bounds": [
+            -0.008823529411764702,
+            -0.02058823529411774,
+            0.3088235294117647,
+            0.3088235294117646
+          ],
+          "score": 0.7767252396162501,
+          "support": 0.7,
+          "precision": 0.8723402619361877,
+          "margin": 0.10049521797915906
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 180,
+          "prototype_scale": 0.8,
+          "bounds": [
+            1.3323529411764707,
+            1.214705882352941,
+            1.661764705882353,
+            1.5323529411764705
+          ],
+          "score": 0.7625814145337451,
+          "support": 0.7285067873303167,
+          "precision": 0.800000011920929,
+          "margin": 0.011635116505551824
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 0,
+          "prototype_scale": 1.0,
+          "bounds": [
+            -0.032352941176470584,
+            0.8617647058823528,
+            0.36764705882352944,
+            1.2617647058823527
+          ],
+          "score": 0.7551369861354523,
+          "support": 0.7050359712230215,
+          "precision": 0.8129032254219055,
+          "margin": 0.03184205470010015
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 0,
+          "prototype_scale": 1.0,
+          "bounds": [
+            0.6617647058823529,
+            1.0147058823529411,
+            1.1088235294117648,
+            1.391176470588235
+          ],
+          "score": 0.7443554393317389,
+          "support": 0.650349596997241,
+          "precision": 0.8701297640800476,
+          "margin": 0.04583643432158868
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 180,
+          "prototype_scale": 0.8,
+          "bounds": [
+            1.1205882352941179,
+            1.214705882352941,
+            1.4500000000000002,
+            1.5323529411764705
+          ],
+          "score": 0.7427570128149645,
+          "support": 0.7285067182860223,
+          "precision": 0.7575759291648865,
+          "margin": -0.019866858915176366
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 0,
+          "prototype_scale": 0.8,
+          "bounds": [
+            1.308823529411765,
+            0.9205882352941176,
+            1.6735294117647062,
+            1.226470588235294
+          ],
+          "score": 0.7381575513711609,
+          "support": 0.7232142857142857,
+          "precision": 0.753731369972229,
+          "margin": -0.13136130937517898
+        },
+        {
+          "kind": "shower",
+          "source": "amb-bano-01",
+          "handles": [
+            "9D",
+            "A2",
+            "A3",
+            "A4",
+            "A5",
+            "A6",
+            "A7",
+            "A8",
+            "A9"
+          ],
+          "fingerprint": "f2a7ceec2be0fa8a883e640e47fe7186572842e9dee3c4dcd6e92679dca028ab",
+          "rotation": 90,
+          "prototype_scale": 0.8,
+          "bounds": [
+            0.14411764705882357,
+            0.13235294117647056,
+            1.826470588235294,
+            0.85
+          ],
+          "score": 0.667729568094709,
+          "support": 0.5919853724634279,
+          "precision": 0.7657005190849304,
+          "margin": 0.667729568094709
+        }
+      ]
+    },
+    {
+      "name": "ref-bath-linear-220x140",
+      "truth": [
+        {
+          "kind": "basin",
+          "rotation": 0,
+          "bounds": [
+            0.255,
+            1.16,
+            0.715,
+            1.525
+          ],
+          "source_handles": [
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25"
+          ]
+        },
+        {
+          "kind": "wc",
+          "rotation": 180,
+          "bounds": [
+            0.96,
+            0.9199999999999999,
+            1.36,
+            1.55
+          ],
+          "source_handles": [
+            "26",
+            "27",
+            "28",
+            "29",
+            "2A",
+            "2B",
+            "2C",
+            "2D",
+            "2E",
+            "2F",
+            "30",
+            "31"
+          ]
+        }
+      ],
+      "heldout_geometry_fingerprints": [
+        "7919fad3b756601b5c428af0eaaff4ef4f327c67caee53611b38e6b8a19bc7b3",
+        "b595e172bc3ce5d6b8129da93c0c4159f2df9bfe34c21243b97773b3e60bcb0a"
+      ],
+      "semantic": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "hits": [
+          {
+            "kind": "basin",
+            "iou": 0.6466640171244092,
+            "centre_error_m": 0.05169384354260785,
+            "orientation_exact": false,
+            "axis_exact": true,
+            "truth_index": 0
+          }
+        ],
+        "false": [],
+        "unmatched": [
+          {
+            "kind": "wc",
+            "rotation": 180,
+            "bounds": [
+              0.96,
+              0.9199999999999999,
+              1.36,
+              1.55
+            ],
+            "source_handles": [
+              "26",
+              "27",
+              "28",
+              "29",
+              "2A",
+              "2B",
+              "2C",
+              "2D",
+              "2E",
+              "2F",
+              "30",
+              "31"
+            ]
+          }
+        ]
+      },
+      "final": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "hits": [
+          {
+            "kind": "basin",
+            "iou": 0.6466640171244092,
+            "centre_error_m": 0.05169384354260785,
+            "orientation_exact": false,
+            "axis_exact": true,
+            "truth_index": 0
+          }
+        ],
+        "false": [],
+        "unmatched": [
+          {
+            "kind": "wc",
+            "rotation": 180,
+            "bounds": [
+              0.96,
+              0.9199999999999999,
+              1.36,
+              1.55
+            ],
+            "source_handles": [
+              "26",
+              "27",
+              "28",
+              "29",
+              "2A",
+              "2B",
+              "2C",
+              "2D",
+              "2E",
+              "2F",
+              "30",
+              "31"
+            ]
+          }
+        ]
+      },
+      "proposals": [
+        {
+          "kind": "basin",
+          "source": "amb-bano-01",
+          "handles": [
+            "AC",
+            "AD",
+            "AE",
+            "AF",
+            "B0"
+          ],
+          "fingerprint": "57f755bc2331030e4fa87ce30a41227b14f57a89f011e746b72e8038c00af180",
+          "rotation": 180,
+          "prototype_scale": 1.1,
+          "bounds": [
+            0.2147058823529412,
+            1.0735294117647056,
+            0.7676470588235295,
+            1.5088235294117645
+          ],
+          "score": 0.9643084720842185,
+          "support": 0.9676469690659467,
+          "precision": 0.9609929323196411,
+          "margin": 0.12817039230869376,
+          "insert": {
+            "key": "dk-lavatorio",
+            "name": "BL_ORIGINAL_DK_LAVATORIO",
+            "layer": "A-FIXTURE-BASIN",
+            "origin": [
+              0.767681803894517,
+              1.5088236365358272
+            ],
+            "rotation": 180,
+            "sx": 1.4035803721131048,
+            "sy": 1.2433555671392926
+          },
+          "catalogue_ink_support": 0.9059139784946236
+        }
+      ],
+      "unfit": [],
+      "review": [
+        {
+          "kind": "wc",
+          "source": "amb-bano-01",
+          "handles": [
+            "B1",
+            "B2",
+            "B3",
+            "B4"
+          ],
+          "fingerprint": "6b539715f7f75fac110d6ef3221614326e4059b0a4fa751f68ab6b64af687d1b",
+          "rotation": 180,
+          "prototype_scale": 1.0,
+          "bounds": [
+            0.9676470588235293,
+            0.9088235294117646,
+            1.3441176470588234,
+            1.5676470588235292
+          ],
+          "score": 0.9429019520584476,
+          "support": 0.9184952978056427,
+          "precision": 0.9686411023139954,
+          "margin": 0.0431765749149019
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-01",
+          "handles": [
+            "AC",
+            "AD",
+            "AE",
+            "AF",
+            "B0"
+          ],
+          "fingerprint": "57f755bc2331030e4fa87ce30a41227b14f57a89f011e746b72e8038c00af180",
+          "rotation": 270,
+          "prototype_scale": 0.8,
+          "bounds": [
+            -0.032352941176470584,
+            1.3205882352941176,
+            0.28529411764705886,
+            1.7205882352941175
+          ],
+          "score": 0.8328228561624235,
+          "support": 0.8367346938775511,
+          "precision": 0.8289474248886108,
+          "margin": 0.052733782635631
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 270,
+          "prototype_scale": 0.8,
+          "bounds": [
+            1.0970588235294119,
+            1.3794117647058821,
+            1.4147058823529413,
+            1.7088235294117644
+          ],
+          "score": 0.832432354585432,
+          "support": 0.7954545454545454,
+          "precision": 0.8730157017707825,
+          "margin": 0.04658740462012145
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 90,
+          "prototype_scale": 0.8,
+          "bounds": [
+            0.9088235294117646,
+            1.3911764705882352,
+            1.226470588235294,
+            1.7205882352941175
+          ],
+          "score": 0.8276619292215248,
+          "support": 0.7982061411767797,
+          "precision": 0.859375,
+          "margin": 0.041816979256214304
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 270,
+          "prototype_scale": 0.8,
+          "bounds": [
+            -0.008823529411764702,
+            -0.03235294117647064,
+            0.3088235294117647,
+            0.2970588235294117
+          ],
+          "score": 0.8243366845540588,
+          "support": 0.7727272727272727,
+          "precision": 0.8833333253860474,
+          "margin": 0.12944657315055397
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 270,
+          "prototype_scale": 0.9,
+          "bounds": [
+            0.7088235294117646,
+            1.1794117647058822,
+            1.0499999999999998,
+            1.579411764705882
+          ],
+          "score": 0.8109359229504068,
+          "support": 0.7628458498023716,
+          "precision": 0.8654971718788147,
+          "margin": 0.0399919821548117
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 270,
+          "prototype_scale": 0.8,
+          "bounds": [
+            -0.020588235294117643,
+            1.0852941176470585,
+            0.2852941176470588,
+            1.4499999999999997
+          ],
+          "score": 0.8070345862954394,
+          "support": 0.8311111111111111,
+          "precision": 0.7843137383460999,
+          "margin": 0.028794010800633596
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C6",
+            "C7",
+            "C8",
+            "C9",
+            "CA"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 0,
+          "prototype_scale": 1.0,
+          "bounds": [
+            1.5794117647058825,
+            1.214705882352941,
+            1.9794117647058824,
+            1.614705882352941
+          ],
+          "score": 0.8003972749116686,
+          "support": 0.7086330386374494,
+          "precision": 0.9194628596305847,
+          "margin": 0.0866891496511425
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 0,
+          "prototype_scale": 1.0,
+          "bounds": [
+            2.1205882352941177,
+            -0.008823529411764897,
+            2.5205882352941176,
+            0.3911764705882351
+          ],
+          "score": 0.7917703020008207,
+          "support": 0.7410071942446043,
+          "precision": 0.8500000238418579,
+          "margin": 0.06427768070086903
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-01",
+          "handles": [
+            "AC",
+            "AD",
+            "AE",
+            "AF",
+            "B0"
+          ],
+          "fingerprint": "57f755bc2331030e4fa87ce30a41227b14f57a89f011e746b72e8038c00af180",
+          "rotation": 270,
+          "prototype_scale": 0.8,
+          "bounds": [
+            1.3323529411764707,
+            1.1676470588235293,
+            1.6500000000000001,
+            1.5676470588235292
+          ],
+          "score": 0.7851351361543721,
+          "support": 0.6979591213926977,
+          "precision": 0.8971961140632629,
+          "margin": 0.07073383526431021
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 180,
+          "prototype_scale": 0.8,
+          "bounds": [
+            2.191176470588235,
+            1.391176470588235,
+            2.5205882352941176,
+            1.7088235294117644
+          ],
+          "score": 0.7789389915122289,
+          "support": 0.6968325101412259,
+          "precision": 0.8829787373542786,
+          "margin": 0.08236982518744518
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 180,
+          "prototype_scale": 0.8,
+          "bounds": [
+            0.3088235294117647,
+            1.414705882352941,
+            0.638235294117647,
+            1.7323529411764704
+          ],
+          "score": 0.7754442613655699,
+          "support": 0.7239819004524887,
+          "precision": 0.834782600402832,
+          "margin": 0.03155182805192924
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 90,
+          "prototype_scale": 1.0,
+          "bounds": [
+            1.9911764705882355,
+            0.1323529411764704,
+            2.3676470588235294,
+            0.5794117647058822
+          ],
+          "score": 0.7531487467048493,
+          "support": 0.6445993031358885,
+          "precision": 0.9056604504585266,
+          "margin": 0.0256561254048977
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-01",
+          "handles": [
+            "AC",
+            "AD",
+            "AE",
+            "AF",
+            "B0"
+          ],
+          "fingerprint": "57f755bc2331030e4fa87ce30a41227b14f57a89f011e746b72e8038c00af180",
+          "rotation": 0,
+          "prototype_scale": 0.8,
+          "bounds": [
+            1.9676470588235297,
+            1.2735294117647056,
+            2.36764705882353,
+            1.591176470588235
+          ],
+          "score": 0.7453927640780387,
+          "support": 0.6284584377122961,
+          "precision": 0.9157894253730774,
+          "margin": 0.03224526952005735
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-01",
+          "handles": [
+            "AC",
+            "AD",
+            "AE",
+            "AF",
+            "B0"
+          ],
+          "fingerprint": "57f755bc2331030e4fa87ce30a41227b14f57a89f011e746b72e8038c00af180",
+          "rotation": 180,
+          "prototype_scale": 0.8,
+          "bounds": [
+            0.5676470588235294,
+            1.414705882352941,
+            0.9676470588235294,
+            1.7323529411764704
+          ],
+          "score": 0.7292030827924322,
+          "support": 0.7032520325203252,
+          "precision": 0.7571427822113037,
+          "margin": 0.013803677224491495
+        },
+        {
+          "kind": "shower",
+          "source": "amb-bano-03",
+          "handles": [
+            "A1",
+            "A6",
+            "A7",
+            "A8",
+            "A9",
+            "AA",
+            "AB",
+            "AC",
+            "AD"
+          ],
+          "fingerprint": "2e391439b53670042ebd5fa2c5ef8768d01aab3c0c7fe32de4111a2ab62a347d",
+          "rotation": 0,
+          "prototype_scale": 0.8,
+          "bounds": [
+            1.5676470588235296,
+            0.3323529411764704,
+            2.3676470588235294,
+            1.1323529411764703
+          ],
+          "score": 0.7277457380969597,
+          "support": 0.5734265734265734,
+          "precision": 0.9957083463668823,
+          "margin": 0.7277457380969597
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 180,
+          "prototype_scale": 1.2,
+          "bounds": [
+            1.7205882352941178,
+            -0.07941176470588251,
+            2.261764705882353,
+            0.3794117647058822
+          ],
+          "score": 0.7116070282848138,
+          "support": 0.6588235294117647,
+          "precision": 0.7735849618911743,
+          "margin": 0.032608106508067336
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 0,
+          "prototype_scale": 0.9,
+          "bounds": [
+            2.1676470588235293,
+            0.3205882352941175,
+            2.5323529411764705,
+            0.6852941176470587
+          ],
+          "score": 0.7113984885991027,
+          "support": 0.6111111111111112,
+          "precision": 0.8510636687278748,
+          "margin": 0.7113984885991027
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 180,
+          "prototype_scale": 0.9,
+          "bounds": [
+            -0.020588235294117643,
+            0.791176470588235,
+            0.34411764705882353,
+            1.1558823529411761
+          ],
+          "score": 0.6984330334357088,
+          "support": 0.6166008508252532,
+          "precision": 0.8053097128868103,
+          "margin": 0.011948937809209914
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 180,
+          "prototype_scale": 1.0,
+          "bounds": [
+            1.7441176470588238,
+            1.3558823529411765,
+            2.1911764705882355,
+            1.7323529411764704
+          ],
+          "score": 0.6869652533821287,
+          "support": 0.5909090909090909,
+          "precision": 0.8203124403953552,
+          "margin": -0.02037104547315738
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 270,
+          "prototype_scale": 1.1,
+          "bounds": [
+            1.5676470588235296,
+            0.1205882352941175,
+            2.0029411764705882,
+            0.5676470588235293
+          ],
+          "score": 0.6763689314360382,
+          "support": 0.5633333333333334,
+          "precision": 0.8461538553237915,
+          "margin": 0.6763689314360382
+        }
+      ]
+    },
+    {
+      "name": "ref-bath-tub-shower-260x250",
+      "truth": [
+        {
+          "kind": "bath",
+          "rotation": 0,
+          "bounds": [
+            0.15000000000000002,
+            1.9,
+            1.85,
+            2.65
+          ],
+          "source_handles": [
+            "1C",
+            "1D",
+            "1E",
+            "1F",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25"
+          ]
+        },
+        {
+          "kind": "wc",
+          "rotation": 270,
+          "bounds": [
+            0.15,
+            1.27,
+            0.78,
+            1.67
+          ],
+          "source_handles": [
+            "32",
+            "33",
+            "34",
+            "35",
+            "36",
+            "37",
+            "38",
+            "39",
+            "3A",
+            "3B",
+            "3C",
+            "3D"
+          ]
+        },
+        {
+          "kind": "bidet",
+          "rotation": 270,
+          "bounds": [
+            0.15,
+            0.6,
+            0.7100000000000001,
+            0.98
+          ],
+          "source_handles": [
+            "3E",
+            "3F",
+            "40",
+            "41",
+            "42",
+            "43",
+            "44",
+            "45",
+            "46",
+            "47",
+            "48",
+            "49",
+            "4A"
+          ]
+        },
+        {
+          "kind": "basin",
+          "rotation": 180,
+          "bounds": [
+            1.245,
+            0.175,
+            1.805,
+            0.54
+          ],
+          "source_handles": [
+            "4F",
+            "50",
+            "51",
+            "52",
+            "53",
+            "54"
+          ]
+        }
+      ],
+      "heldout_geometry_fingerprints": [
+        "249026297095ebfe2b3307952e29d07bfc39814c6323804614477910f94590f9",
+        "b595e172bc3ce5d6b8129da93c0c4159f2df9bfe34c21243b97773b3e60bcb0a",
+        "ac7b1ca0eec86f21607a4a8d687dc30b3611906c66e79acc97fa95f7fdc2868c",
+        "295d625d87ae989e89a44ddc457c7b67f6b6ddfd0b3db8533d14f53eca197fdd"
+      ],
+      "semantic": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 3,
+        "hits": [
+          {
+            "kind": "basin",
+            "iou": 0.706260162601626,
+            "centre_error_m": 0.01025306941973713,
+            "orientation_exact": true,
+            "axis_exact": true,
+            "truth_index": 3
+          }
+        ],
+        "false": [],
+        "unmatched": [
+          {
+            "kind": "bath",
+            "rotation": 0,
+            "bounds": [
+              0.15000000000000002,
+              1.9,
+              1.85,
+              2.65
+            ],
+            "source_handles": [
+              "1C",
+              "1D",
+              "1E",
+              "1F",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25"
+            ]
+          },
+          {
+            "kind": "wc",
+            "rotation": 270,
+            "bounds": [
+              0.15,
+              1.27,
+              0.78,
+              1.67
+            ],
+            "source_handles": [
+              "32",
+              "33",
+              "34",
+              "35",
+              "36",
+              "37",
+              "38",
+              "39",
+              "3A",
+              "3B",
+              "3C",
+              "3D"
+            ]
+          },
+          {
+            "kind": "bidet",
+            "rotation": 270,
+            "bounds": [
+              0.15,
+              0.6,
+              0.7100000000000001,
+              0.98
+            ],
+            "source_handles": [
+              "3E",
+              "3F",
+              "40",
+              "41",
+              "42",
+              "43",
+              "44",
+              "45",
+              "46",
+              "47",
+              "48",
+              "49",
+              "4A"
+            ]
+          }
+        ]
+      },
+      "final": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 3,
+        "hits": [
+          {
+            "kind": "basin",
+            "iou": 0.706260162601626,
+            "centre_error_m": 0.01025306941973713,
+            "orientation_exact": true,
+            "axis_exact": true,
+            "truth_index": 3
+          }
+        ],
+        "false": [],
+        "unmatched": [
+          {
+            "kind": "bath",
+            "rotation": 0,
+            "bounds": [
+              0.15000000000000002,
+              1.9,
+              1.85,
+              2.65
+            ],
+            "source_handles": [
+              "1C",
+              "1D",
+              "1E",
+              "1F",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25"
+            ]
+          },
+          {
+            "kind": "wc",
+            "rotation": 270,
+            "bounds": [
+              0.15,
+              1.27,
+              0.78,
+              1.67
+            ],
+            "source_handles": [
+              "32",
+              "33",
+              "34",
+              "35",
+              "36",
+              "37",
+              "38",
+              "39",
+              "3A",
+              "3B",
+              "3C",
+              "3D"
+            ]
+          },
+          {
+            "kind": "bidet",
+            "rotation": 270,
+            "bounds": [
+              0.15,
+              0.6,
+              0.7100000000000001,
+              0.98
+            ],
+            "source_handles": [
+              "3E",
+              "3F",
+              "40",
+              "41",
+              "42",
+              "43",
+              "44",
+              "45",
+              "46",
+              "47",
+              "48",
+              "49",
+              "4A"
+            ]
+          }
+        ]
+      },
+      "proposals": [
+        {
+          "kind": "basin",
+          "source": "amb-bano-01",
+          "handles": [
+            "AC",
+            "AD",
+            "AE",
+            "AF",
+            "B0"
+          ],
+          "fingerprint": "57f755bc2331030e4fa87ce30a41227b14f57a89f011e746b72e8038c00af180",
+          "rotation": 180,
+          "prototype_scale": 1.2,
+          "bounds": [
+            1.2264705882352942,
+            0.126470588235294,
+            1.826470588235294,
+            0.6088235294117647
+          ],
+          "score": 0.9447388353406015,
+          "support": 0.9758713136729222,
+          "precision": 0.9155313372612,
+          "margin": 0.1545120066661888,
+          "insert": {
+            "key": "dk-lavatorio",
+            "name": "BL_ORIGINAL_DK_LAVATORIO",
+            "layer": "A-FIXTURE-BASIN",
+            "origin": [
+              1.8265082903335998,
+              0.608823648116807
+            ],
+            "rotation": 180,
+            "sx": 1.5230340208035813,
+            "sy": 1.3777723852084054
+          },
+          "catalogue_ink_support": 0.83
+        }
+      ],
+      "unfit": [],
+      "review": [
+        {
+          "kind": "wc",
+          "source": "amb-bano-01",
+          "handles": [
+            "B1",
+            "B2",
+            "B3",
+            "B4"
+          ],
+          "fingerprint": "6b539715f7f75fac110d6ef3221614326e4059b0a4fa751f68ab6b64af687d1b",
+          "rotation": 270,
+          "prototype_scale": 1.0,
+          "bounds": [
+            0.13235294117647062,
+            1.2911764705882351,
+            0.7911764705882353,
+            1.667647058823529
+          ],
+          "score": 0.9426626379393711,
+          "support": 0.9182389937106918,
+          "precision": 0.9684210419654846,
+          "margin": 0.034276999100735006
+        },
+        {
+          "kind": "wc",
+          "source": "amb-bano-01",
+          "handles": [
+            "B1",
+            "B2",
+            "B3",
+            "B4"
+          ],
+          "fingerprint": "6b539715f7f75fac110d6ef3221614326e4059b0a4fa751f68ab6b64af687d1b",
+          "rotation": 270,
+          "prototype_scale": 0.9,
+          "bounds": [
+            0.12058823529411765,
+            0.6205882352941174,
+            0.7088235294117647,
+            0.9617647058823527
+          ],
+          "score": 0.9272668269651347,
+          "support": 0.9059232386147104,
+          "precision": 0.9496403932571411,
+          "margin": 0.010982229945646349
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 180,
+          "prototype_scale": 0.8,
+          "bounds": [
+            -0.008823529411764702,
+            1.2205882352941173,
+            0.3205882352941176,
+            1.5382352941176467
+          ],
+          "score": 0.832476286301348,
+          "support": 0.7963800904977375,
+          "precision": 0.871999979019165,
+          "margin": 0.0558173799794619
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 0,
+          "prototype_scale": 0.8,
+          "bounds": [
+            -0.020588235294117643,
+            1.4088235294117644,
+            0.3088235294117647,
+            1.7264705882352938
+          ],
+          "score": 0.8288130987850182,
+          "support": 0.7963800904977375,
+          "precision": 0.8639999628067017,
+          "margin": 0.05215419246313213
+        },
+        {
+          "kind": "shower",
+          "source": "amb-bano-03",
+          "handles": [
+            "A1",
+            "A6",
+            "A7",
+            "A8",
+            "A9",
+            "AA",
+            "AB",
+            "AC",
+            "AD"
+          ],
+          "fingerprint": "2e391439b53670042ebd5fa2c5ef8768d01aab3c0c7fe32de4111a2ab62a347d",
+          "rotation": 180,
+          "prototype_scale": 0.9,
+          "bounds": [
+            1.8382352941176472,
+            1.7735294117647056,
+            2.7441176470588236,
+            2.679411764705882
+          ],
+          "score": 0.823850569002886,
+          "support": 0.8012820512820513,
+          "precision": 0.8477272391319275,
+          "margin": 0.19191967448140546
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 270,
+          "prototype_scale": 1.0,
+          "bounds": [
+            -0.032352941176470584,
+            2.43235294117647,
+            0.36764705882352944,
+            2.8323529411764703
+          ],
+          "score": 0.8092509056694105,
+          "support": 0.8122742580592848,
+          "precision": 0.8062499761581421,
+          "margin": 0.07484401415989195
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-01",
+          "handles": [
+            "AC",
+            "AD",
+            "AE",
+            "AF",
+            "B0"
+          ],
+          "fingerprint": "57f755bc2331030e4fa87ce30a41227b14f57a89f011e746b72e8038c00af180",
+          "rotation": 270,
+          "prototype_scale": 0.8,
+          "bounds": [
+            -0.032352941176470584,
+            0.5970588235294114,
+            0.28529411764705886,
+            0.9970588235294114
+          ],
+          "score": 0.8081322918807979,
+          "support": 0.8367346938775511,
+          "precision": 0.7814207077026367,
+          "margin": -0.0076639960717845845
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 180,
+          "prototype_scale": 1.0,
+          "bounds": [
+            1.85,
+            2.302941176470588,
+            2.2970588235294116,
+            2.679411764705882
+          ],
+          "score": 0.8077216830388726,
+          "support": 0.7692307692307693,
+          "precision": 0.8502675294876099,
+          "margin": 0.05763495927376827
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 180,
+          "prototype_scale": 0.8,
+          "bounds": [
+            0.47352941176470587,
+            2.5264705882352936,
+            0.8382352941176471,
+            2.8323529411764703
+          ],
+          "score": 0.7871054203909833,
+          "support": 0.7699115719415445,
+          "precision": 0.805084764957428,
+          "margin": 0.07268086154103792
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 180,
+          "prototype_scale": 0.8,
+          "bounds": [
+            0.85,
+            2.5264705882352936,
+            1.2147058823529413,
+            2.8323529411764703
+          ],
+          "score": 0.7815230668358533,
+          "support": 0.7654867931804826,
+          "precision": 0.7982456088066101,
+          "margin": 0.08309761034858898
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 180,
+          "prototype_scale": 0.8,
+          "bounds": [
+            2.5911764705882354,
+            2.491176470588235,
+            2.920588235294118,
+            2.8088235294117645
+          ],
+          "score": 0.7789390346490225,
+          "support": 0.6968325791855203,
+          "precision": 0.8829787373542786,
+          "margin": 0.0927680936555515
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 270,
+          "prototype_scale": 0.8,
+          "bounds": [
+            1.5911764705882354,
+            2.491176470588235,
+            1.9088235294117648,
+            2.8205882352941174
+          ],
+          "score": 0.7767503475587788,
+          "support": 0.7636364329944957,
+          "precision": 0.7903225421905518,
+          "margin": 0.051596509665055135
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 270,
+          "prototype_scale": 0.8,
+          "bounds": [
+            -0.008823529411764702,
+            -0.014705882352941513,
+            0.3088235294117647,
+            0.31470588235294084
+          ],
+          "score": 0.7767253341252212,
+          "support": 0.7,
+          "precision": 0.8723405003547668,
+          "margin": 0.10049529354603737
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 90,
+          "prototype_scale": 0.8,
+          "bounds": [
+            1.7558823529411767,
+            -0.02647058823529458,
+            2.061764705882353,
+            0.33823529411764663
+          ],
+          "score": 0.7689542321946188,
+          "support": 0.7066666666666667,
+          "precision": 0.8432835936546326,
+          "margin": 0.05532867295885047
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 90,
+          "prototype_scale": 1.2,
+          "bounds": [
+            0.08529411764705884,
+            0.1264705882352939,
+            0.5441176470588236,
+            0.6676470588235291
+          ],
+          "score": 0.7610350985165957,
+          "support": 0.6422287390029325,
+          "precision": 0.9337747693061829,
+          "margin": 0.09722686318587292
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 90,
+          "prototype_scale": 1.0,
+          "bounds": [
+            1.1558823529411766,
+            -0.014705882352941346,
+            1.5558823529411765,
+            0.3852941176470587
+          ],
+          "score": 0.760607450233941,
+          "support": 0.7086331484129103,
+          "precision": 0.8208092451095581,
+          "margin": -0.025246128717714367
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-01",
+          "handles": [
+            "AC",
+            "AD",
+            "AE",
+            "AF",
+            "B0"
+          ],
+          "fingerprint": "57f755bc2331030e4fa87ce30a41227b14f57a89f011e746b72e8038c00af180",
+          "rotation": 0,
+          "prototype_scale": 1.1,
+          "bounds": [
+            0.13235294117647062,
+            0.9264705882352938,
+            0.6852941176470588,
+            1.3617647058823525
+          ],
+          "score": 0.7597848816767028,
+          "support": 0.6793002915451894,
+          "precision": 0.8619047403335571,
+          "margin": 0.062155065668206055
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 270,
+          "prototype_scale": 1.0,
+          "bounds": [
+            1.497058823529412,
+            -0.014705882352941346,
+            1.897058823529412,
+            0.3852941176470587
+          ],
+          "score": 0.7524672368298965,
+          "support": 0.703971119133574,
+          "precision": 0.808139443397522,
+          "margin": -0.03775959184451627
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 0,
+          "prototype_scale": 0.8,
+          "bounds": [
+            1.085294117647059,
+            2.55,
+            1.4500000000000002,
+            2.8558823529411765
+          ],
+          "score": 0.7496475697483673,
+          "support": 0.7366072109767369,
+          "precision": 0.7631579637527466,
+          "margin": 0.0503227037334244
+        },
+        {
+          "kind": "basin",
+          "source": "amb-suite-03",
+          "handles": [
+            "CC",
+            "CD",
+            "CE",
+            "CF",
+            "D0"
+          ],
+          "fingerprint": "07995f5aa258e122a4f9154d0c3ce8da0b645e7dede4dc3ecfd0e473e8391ec4",
+          "rotation": 90,
+          "prototype_scale": 0.8,
+          "bounds": [
+            2.626470588235294,
+            -0.02647058823529458,
+            2.932352941176471,
+            0.33823529411764663
+          ],
+          "score": 0.7486502579693526,
+          "support": 0.6933333333333334,
+          "precision": 0.8135592937469482,
+          "margin": 0.04276790214075399
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-03",
+          "handles": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "fingerprint": "928a0eb14b8619108d704aa3d444bdbe4865422b5def48bda741c3f187ff77c7",
+          "rotation": 270,
+          "prototype_scale": 0.8,
+          "bounds": [
+            -0.032352941176470584,
+            2.067647058823529,
+            0.28529411764705886,
+            2.3970588235294117
+          ],
+          "score": 0.7356052876441507,
+          "support": 0.7363636363636363,
+          "precision": 0.7348484992980957,
+          "margin": 0.039938064690002606
+        },
+        {
+          "kind": "wc",
+          "source": "amb-bano-01",
+          "handles": [
+            "B1",
+            "B2",
+            "B3",
+            "B4"
+          ],
+          "fingerprint": "6b539715f7f75fac110d6ef3221614326e4059b0a4fa751f68ab6b64af687d1b",
+          "rotation": 270,
+          "prototype_scale": 1.2,
+          "bounds": [
+            -0.032352941176470584,
+            1.5499999999999998,
+            0.7558823529411764,
+            2.0088235294117647
+          ],
+          "score": 0.7343480436436203,
+          "support": 0.6970509383378016,
+          "precision": 0.7758620977401733,
+          "margin": -0.009883217795206622
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-01",
+          "handles": [
+            "AC",
+            "AD",
+            "AE",
+            "AF",
+            "B0"
+          ],
+          "fingerprint": "57f755bc2331030e4fa87ce30a41227b14f57a89f011e746b72e8038c00af180",
+          "rotation": 0,
+          "prototype_scale": 0.9,
+          "bounds": [
+            2.3205882352941174,
+            2.3382352941176467,
+            2.7676470588235293,
+            2.702941176470588
+          ],
+          "score": 0.7237359121465413,
+          "support": 0.5851063829787234,
+          "precision": 0.948453426361084,
+          "margin": 0.7237359121465413
+        },
+        {
+          "kind": "basin",
+          "source": "amb-bano-01",
+          "handles": [
+            "AC",
+            "AD",
+            "AE",
+            "AF",
+            "B0"
+          ],
+          "fingerprint": "57f755bc2331030e4fa87ce30a41227b14f57a89f011e746b72e8038c00af180",
+          "rotation": 0,
+          "prototype_scale": 1.0,
+          "bounds": [
+            1.3794117647058826,
+            2.2676470588235293,
+            1.8735294117647059,
+            2.6676470588235293
+          ],
+          "score": 0.7153093434947104,
+          "support": 0.6645162274760584,
+          "precision": 0.7745099663734436,
+          "margin": -0.0204218699165003
+        },
+        {
+          "kind": "bidet",
+          "source": "amb-bano-01",
+          "handles": [
+            "B5",
+            "B6",
+            "B7",
+            "B8",
+            "B9"
+          ],
+          "fingerprint": "82db60274758785f640a478a5f0318d0f94e1f047f398c0d94f4f12b5a2762a0",
+          "rotation": 0,
+          "prototype_scale": 0.8,
+          "bounds": [
+            0.12058823529411765,
+            0.7382352941176469,
+            0.40294117647058825,
+            1.1617647058823526
+          ],
+          "score": 0.7146481589718333,
+          "support": 0.6262135922330098,
+          "precision": 0.8321678042411804,
+          "margin": -0.053710069903826985
+        },
+        {
+          "kind": "shower",
+          "source": "amb-suite-03",
+          "handles": [
+            "B5",
+            "BA",
+            "BB",
+            "BC",
+            "BD",
+            "BE",
+            "BF",
+            "C0",
+            "C1"
+          ],
+          "fingerprint": "1d19ffd15ab58435e0e18dec9b4843425788eef4abc4f0bf928c3671a54bee75",
+          "rotation": 90,
+          "prototype_scale": 0.8,
+          "bounds": [
+            0.42647058823529405,
+            1.9617647058823526,
+            1.7441176470588236,
+            2.5970588235294114
+          ],
+          "score": 0.7064683438663737,
+          "support": 0.6090534351490162,
+          "precision": 0.8409784436225891,
+          "margin": 0.03595580479455729
+        },
+        {
+          "kind": "wc",
+          "source": "amb-bano-01",
+          "handles": [
+            "B1",
+            "B2",
+            "B3",
+            "B4"
+          ],
+          "fingerprint": "6b539715f7f75fac110d6ef3221614326e4059b0a4fa751f68ab6b64af687d1b",
+          "rotation": 270,
+          "prototype_scale": 0.9,
+          "bounds": [
+            0.12058823529411765,
+            2.326470588235294,
+            0.7088235294117647,
+            2.6676470588235293
+          ],
+          "score": 0.6756565940678991,
+          "support": 0.5749128919860628,
+          "precision": 0.8192090392112732,
+          "margin": -0.029873225420535277
+        },
+        {
+          "kind": "wc",
+          "source": "amb-bano-01",
+          "handles": [
+            "B1",
+            "B2",
+            "B3",
+            "B4"
+          ],
+          "fingerprint": "6b539715f7f75fac110d6ef3221614326e4059b0a4fa751f68ab6b64af687d1b",
+          "rotation": 0,
+          "prototype_scale": 0.8,
+          "bounds": [
+            0.9676470588235293,
+            0.008823529411764452,
+            1.2735294117647058,
+            0.5382352941176468
+          ],
+          "score": 0.6756491139770157,
+          "support": 0.5719999389648438,
+          "precision": 0.8251748085021973,
+          "margin": -0.04478376715486643
+        },
+        {
+          "kind": "wc",
+          "source": "amb-bano-01",
+          "handles": [
+            "B1",
+            "B2",
+            "B3",
+            "B4"
+          ],
+          "fingerprint": "6b539715f7f75fac110d6ef3221614326e4059b0a4fa751f68ab6b64af687d1b",
+          "rotation": 90,
+          "prototype_scale": 0.8,
+          "bounds": [
+            1.3441176470588236,
+            1.9735294117647055,
+            1.8735294117647059,
+            2.2794117647058822
+          ],
+          "score": 0.6737031660911652,
+          "support": 0.5617529880478087,
+          "precision": 0.8413792848587036,
+          "margin": -0.003646338778131142
+        },
+        {
+          "kind": "shower",
+          "source": "amb-bano-03",
+          "handles": [
+            "A1",
+            "A6",
+            "A7",
+            "A8",
+            "A9",
+            "AA",
+            "AB",
+            "AC",
+            "AD"
+          ],
+          "fingerprint": "2e391439b53670042ebd5fa2c5ef8768d01aab3c0c7fe32de4111a2ab62a347d",
+          "rotation": 270,
+          "prototype_scale": 1.1,
+          "bounds": [
+            0.12058823529411765,
+            0.1735294117647057,
+            1.226470588235294,
+            1.279411764705882
+          ],
+          "score": 0.6690671683662701,
+          "support": 0.663194497426351,
+          "precision": 0.6750447750091553,
+          "margin": 0.6690671683662701
+        }
+      ]
+    }
+  ]
+}

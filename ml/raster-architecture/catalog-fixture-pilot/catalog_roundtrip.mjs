@@ -1,0 +1,5 @@
+/* Research-only native WASM DWG/DXF, no network. */
+import fs from 'node:fs';import path from 'node:path';import {pathToFileURL} from 'node:url';
+const [repo,dir]=process.argv.slice(2),m=await import(pathToFileURL(path.resolve(repo,'dwg-wasm/pkg/blackline_dwg.js')));await m.default({module_or_path:fs.readFileSync(path.resolve(repo,'dwg-wasm/pkg/blackline_dwg_bg.wasm'))});const entries=[];
+for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('-proposal-NOT-APPROVED.dxf'))){try{const src=fs.readFileSync(path.join(dir,f));const dwg=m.dxf_to_dwg(new Uint8Array(src));const back=m.dwg_to_dxf(dwg),sig=Buffer.from(dwg.slice(0,6)).toString('ascii');if(!/^AC10\d\d$/.test(sig))throw Error('invalid DWG signature '+sig);fs.writeFileSync(path.join(dir,f.replace('.dxf','.dwg')),dwg);fs.writeFileSync(path.join(dir,f.replace('.dxf','-roundtrip.dxf')),back);entries.push({name:f,sig,bytes:dwg.length,ok:true});}catch(e){entries.push({name:f,ok:false,error:String(e)});}}
+fs.writeFileSync(path.join(dir,'roundtrip-wasm.json'),JSON.stringify(entries,null,2));console.log(entries);
