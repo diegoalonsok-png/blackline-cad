@@ -20,3 +20,6 @@ export function packJoinery(items,S,gap=9){
  }
  return out.length===items.length?out:null;
 }
+
+/** Discard only transient auto-layout records; manual source-linked details remain. */
+export function discardAutoDetails(records,autoIds){for(let i=records.length-1;i>=0;i--)if(autoIds.has(records[i].id))records.splice(i,1);autoIds.clear()}

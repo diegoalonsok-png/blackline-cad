@@ -23,3 +23,5 @@ test('generated empty bathroom attempts a double when clear wall and circulation
  const x=big.find(o=>o.o==='basin'),y=small.find(o=>o.o==='basin');assert.equal(x?.p?.bowls,2);assert.ok(x.p.w>=1.3);assert.equal(y?.p?.bowls,1);assert.ok(big.some(o=>o.o==='wc')&&big.some(o=>o.o==='tub'||o.o==='shower'));
  assert.equal(furnish(a,[{o:'basin',x:1.7,y:1.6,z:0}], [{x:1.7,y:1.6,s:'Baño'}]).length,0);
 });
+
+test('manual or source storage/laundry naming controls explicit Furnish even if raw source says bath',()=>{const a=room(3.4,3.2),r=a.rooms[0],labels=[{x:r.x,y:r.y,s:'Baño'}];r.name={en:'Storage',es:'Guardado'};r.nameSource='manual';assert.equal(furnish(a,[],labels).length,0);r.name={en:'Laundry',es:'Lavadero'};r.nameSource='source';assert.equal(furnish(a,[],labels).length,0);});

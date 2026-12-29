@@ -1,5 +1,5 @@
 import {handoffStairCard} from './handoff-stair.mjs?v=1';
-import {handoffJoinery,packJoinery} from './handoff-joinery.mjs?v=1';
+import {handoffJoinery,packJoinery,discardAutoDetails} from './handoff-joinery.mjs?v=2';
 import {orthogonalInk} from './window-reveal.mjs';
 import {drainageAudit} from './drainage.mjs';
 import {nativeSunAzimuth} from '../styles/solar-orientation.mjs?v=1';
@@ -513,10 +513,10 @@ export async function openSheets({pro=true,stage,model,spec,t,lang,num:raw,say,b
   // sheets. Never shrink the typography or silently omit opening types.
   const partition=(ids,kind,formats)=>{if(!ids.length)return [];if(test(ids,kind,formats))return [ids];const pages=[];let group=[];for(const id of ids){const next=[...group,id];if(test(next,kind,formats)){group=next;continue}if(group.length)pages.push(group);group=[id];if(!test(group,kind,formats)){pending.push(id);group=[]}}if(group.length)pages.push(group);return pages};
   handoffPageScales.clear();handoffPageFormats.clear();handoffPageTitles.clear();handoffVisited.clear();
-  let m=null,q=null;
-  for(const v of V.filter(v=>v.on&&v.side)){if(linkedCutRecords.length>=2)break;const hit=linkedGeometry(v).candidates.find(x=>x.kind==='wall-slab');if(hit){const n=++linkedCutNumber;linkedCutRecords.push({id:'cut-detail-'+n,ref:'D'+String(n).padStart(2,'0'),source:v.id,kind:hit.kind,key:hit.key,scale:hit.scale,cutLabel:v.n,title:'',page:null})}}
+  let m=null,q=null;const autoIds=new Set();
+  for(const v of V.filter(v=>v.on&&v.side)){if(linkedCutRecords.length>=2)break;const hit=linkedGeometry(v).candidates.find(x=>x.kind==='wall-slab');if(hit&&!linkedCutRecords.some(r=>r.source===v.id&&r.key===hit.key)){const n=++linkedCutNumber,id='cut-detail-'+n;autoIds.add(id);linkedCutRecords.push({id,ref:'D'+String(n).padStart(2,'0'),source:v.id,kind:hit.kind,key:hit.key,scale:hit.scale,cutLabel:v.n,title:'',page:null})}}
   if(constructionIds.length){if(test(primary,'main-stair',primaryFormats)){m=[primary];q=primary}else{handoffStairScale=50;if(test(primary,'main-stair',primaryFormats)){m=[primary];q=primary}}}
-  if(!m&&linkedCutRecords.length){linkedCutRecords.splice(0,linkedCutRecords.length);if(constructionIds.length){handoffStairScale=25;if(test(primary,'main-stair',primaryFormats)){m=[primary];q=primary}else{handoffStairScale=50;if(test(primary,'main-stair',primaryFormats)){m=[primary];q=primary}}}}
+  if(!m&&autoIds.size){discardAutoDetails(linkedCutRecords,autoIds);if(constructionIds.length){handoffStairScale=25;if(test(primary,'main-stair',primaryFormats)){m=[primary];q=primary}else{handoffStairScale=50;if(test(primary,'main-stair',primaryFormats)){m=[primary];q=primary}}}}
   if(!m)m=partition(primary,'main',primaryFormats);
   const c=partition(secondary,'join',compactFormats);
   if(constructionIds.length&&!q){handoffStairScale=25;q=[];if(!test(q,'detail',compactFormats)){handoffStairScale=50;if(!test(q,'detail',compactFormats)){pending.push(...constructionIds);q=null}}}

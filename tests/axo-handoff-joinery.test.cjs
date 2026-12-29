@@ -12,3 +12,5 @@ test('Dedicated carpentry schedule preserves every source type past the former 1
  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];assert.ok(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y)}
  assert.equal(packJoinery(items,{room:{x:0,y:0,w:100,h:80},kind:'strip'}),null);
 });
+
+test('Handoff fallback drops only tentative automatic linked details, preserving existing manual records',async()=>{const {discardAutoDetails}=await import('../axo/handoff-joinery.mjs'),manual={id:'cut-detail-1',title:'Manual detail',source:'long'},extra={id:'cut-detail-3',title:'User detail',source:'cross'},records=[manual,{id:'cut-detail-2',source:'cross'},extra],autoIds=new Set(['cut-detail-2']);discardAutoDetails(records,autoIds);assert.deepEqual(records,[manual,extra]);assert.equal(autoIds.size,0);});
