@@ -1,0 +1,47 @@
+name: Raster Foreman · specialist contracts
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ml/raster-architecture/coordinator.py'
+      - 'ml/raster-architecture/test_coordinator.py'
+      - 'ml/raster-architecture/COORDINATOR.md'
+      - 'ml/raster-architecture/fixture_expert.py'
+      - 'ml/raster-architecture/test_fixture_expert.py'
+      - 'ml/raster-architecture/FIXTURE-EXPERT.md'
+      - 'ml/raster-architecture/stock_ledger_bridge.cjs'
+      - 'ml/raster-architecture/stock_ledger.py'
+      - 'ml/raster-architecture/stock_replay_fixtures.json'
+      - '.github/workflows/raster-foreman-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s ml/raster-architecture -p 'test_*.py' -v
+  real-stock-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pillow==11.3.0
+      - name: Compare real compiled stock blocks to original JPG and run independent recursive audit
+        run: python ml/raster-architecture/stock_ledger.py --out /tmp/raster-stock-ledger
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raster-stock-foreman-journal
+          path: /tmp/raster-stock-ledger/
+          if-no-files-found: warn

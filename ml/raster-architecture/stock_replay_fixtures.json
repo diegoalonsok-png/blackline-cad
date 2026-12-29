@@ -1,0 +1,90 @@
+{
+  "status": "RESEARCH ONLY - NOT APPROVED",
+  "provenance": "Exact minimal candidate geometry from v1 compiled DXF artifact 18100524651; independently re-read and logged in run 52419004376. Not complete drawings, not new source truth or catalog entries.",
+  "fixtures": [
+    {
+      "id": "T-1D-060b",
+      "split": "validation",
+      "source": "stock-jpg:b26a71d184bdc13f948b997a42496c7ee8431aa84360ded6d0e0c5aa3815988e",
+      "calibrationMetresPerPixel": 0.007952842535918592,
+      "raster": [
+        1200,
+        2018
+      ],
+      "counts": {
+        "walls": 19,
+        "windows": 4,
+        "doors": 1,
+        "sourceInk": 172932,
+        "residualInkUnchanged": 32913
+      },
+      "doorGeometry": [
+        [
+          {
+            "type": "line",
+            "a": {
+              "x": 2.22679591,
+              "y": 10.3943652
+            },
+            "b": {
+              "x": 2.22679591,
+              "y": 11.078309659999999
+            }
+          },
+          {
+            "type": "arc",
+            "c": {
+              "x": 2.22679591,
+              "y": 10.3943652
+            },
+            "r": 0.68394446,
+            "a0": 0,
+            "a1": 1.5707963267948966
+          }
+        ]
+      ]
+    },
+    {
+      "id": "T-2D-P-130a",
+      "split": "holdout",
+      "source": "stock-jpg:49e139c67031724fe01f5bdcfc8a730403e8204cb54fb9a4329e75ca9121ff9b",
+      "calibrationMetresPerPixel": 0.014880304635063669,
+      "raster": [
+        1200,
+        1038
+      ],
+      "counts": {
+        "walls": 48,
+        "windows": 6,
+        "doors": 1,
+        "sourceInk": 110680,
+        "residualInkUnchanged": 18679
+      },
+      "doorGeometry": [
+        [
+          {
+            "type": "line",
+            "a": {
+              "x": 9.15138735,
+              "y": 8.60081608
+            },
+            "b": {
+              "x": 9.15138735,
+              "y": 9.46387375
+            }
+          },
+          {
+            "type": "arc",
+            "c": {
+              "x": 9.15138735,
+              "y": 8.60081608
+            },
+            "r": 0.86305767,
+            "a0": 1.5707963267948966,
+            "a1": 3.141592653589793
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "qualification": "Oracle room crops from two previously inspected stock dwellings, not fresh holdout or autonomous room detection. Pixel anchors from prior stock comparison. Crop coordinates include source wall borders, with 3px padding. No DXF or room labels passed to model. Only crop image.",
+  "cases": [
+    {
+      "id": "case-01",
+      "source": "T-2D-055b",
+      "room": "bathroom",
+      "anchor": [
+        114,
+        238
+      ],
+      "k": 0.008903301886792453,
+      "X": -0.15,
+      "Y": 7.15,
+      "world": [
+        2.725,
+        3.925,
+        4.625,
+        7.15
+      ],
+      "crop": [
+        433,
+        235,
+        654,
+        604
+      ]
+    },
+    {
+      "id": "case-02",
+      "source": "T-2D-055b",
+      "room": "bedroom",
+      "anchor": [
+        114,
+        238
+      ],
+      "k": 0.008903301886792453,
+      "X": -0.15,
+      "Y": 7.15,
+      "world": [
+        -0.15,
+        3.925,
+        2.875,
+        7.15
+      ],
+      "crop": [
+        111,
+        235,
+        457,
+        604
+      ]
+    },
+    {
+      "id": "case-03",
+      "source": "T-3D-100a",
+      "room": "bathroom",
+      "anchor": [
+        90,
+        175
+      ],
+      "k": 0.013008565310492506,
+      "X": -0.15,
+      "Y": 8.1,
+      "world": [
+        2.875,
+        4.475,
+        4.775,
+        8.1
+      ],
+      "crop": [
+        319,
+        172,
+        472,
+        457
+      ]
+    }
+  ]
+}
