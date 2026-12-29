@@ -3,6 +3,7 @@
    se mide, se exporta a STL/OBJ y pasa a CAD2D3D BIM. Diseños propios. */
 import {panels,slides,plainStyle} from './carpinteria.mjs';
 import {cleanDesign} from './design.mjs';
+import {stairOpenings} from './stair-openings.mjs?v=1';
 import {addExtra,cleanExtra,normal,PIECES} from './pieces.mjs';
 import {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN,MATS,LAYERS,layerOf,openingLayer} from './colors.mjs';export {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN};import {leaf} from './leaves.mjs';import {drawn} from './kit.mjs';
 const TAU=Math.PI*2,rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -247,10 +248,10 @@ export function shown(model){const S=model.spec,h=new Set(S.hide||[]),k=S.skin||
 /* Los postigos van del lado de afuera: el más alejado del centro de la planta. */
 function facing(parts){const W=parts.filter(p=>p.t==='wall');if(!W.some(p=>p.openings.some(o=>o.st==='shutters')))return;const x=W.map(p=>p.x),y=W.map(p=>p.y),mx=(Math.min(...x)+Math.max(...x))/2,my=(Math.min(...y)+Math.max(...y))/2;for(const p of W){const a=(p.rot||0)*Math.PI/180,n=p.along==='x'?[-Math.sin(a),Math.cos(a)]:[Math.cos(a),Math.sin(a)],s=(p.x-mx)*n[0]+(p.y-my)*n[1]>.01?1:-1;for(const o of p.openings)if(o.st==='shutters')o.side=s}}
 export function build(raw){
- const spec=clean(raw),T=TYPES[spec.type],k=new Kit();gid=0;T.build(k,spec.p,rng(spec.seed));if(spec.extra)addExtra(k,spec.extra);k.parts.forEach((p,i)=>{p.g||='p'+i});for(const e of spec.extra||[])if(e.o==='slab')k.area+=e.p.w*e.p.d*(e.rep?.n||1);let b=bounds(k.parts);if(!k.parts.length)b={min:[-1,-1,0],max:[1,1,1]};if(k.base&&spec.extra?.length){const m=[0,1].map(i=>Math.max(Math.abs(b.min[i]),Math.abs(b.max[i]))*2+2);k.base=k.base.map((v,i)=>Math.max(v,m[i]))}
+ const spec=clean(raw),T=TYPES[spec.type],k=new Kit();gid=0;T.build(k,spec.p,rng(spec.seed));if(spec.extra)addExtra(k,spec.extra);k.parts.forEach((p,i)=>{p.g||='p'+i});const cut=stairOpenings(k.parts,spec,faces);k.parts=cut.parts;for(const e of spec.extra||[])if(e.o==='slab')k.area+=e.p.w*e.p.d*(e.rep?.n||1);let b=bounds(k.parts);if(!k.parts.length)b={min:[-1,-1,0],max:[1,1,1]};if(k.base&&spec.extra?.length){const m=[0,1].map(i=>Math.max(Math.abs(b.min[i]),Math.abs(b.max[i]))*2+2);k.base=k.base.map((v,i)=>Math.max(v,m[i]))}
  facing(k.parts);
  const floors=spec.p.floors||(T.group==='building'||T.group==='house'?1:0),counts={};for(const p of k.parts)if(p.t==='wall')for(const o of p.openings)if(!o.void)counts[o.door?'doors':'windows']=(counts[o.door?'doors':'windows']||0)+1;
- return {spec,parts:k.parts,base:k.base===null||spec.ground==='none'?null:k.base,bounds:b,stats:{group:T.group,area:k.area,floors,height:b.max[2]-Math.min(0,b.min[2]),w:b.max[0]-b.min[0],d:b.max[1]-b.min[1],units:k.units||0,riser:k.riser||0,slope:k.slope||0,pieces:spec.extra?.length||0,...counts}};
+ return {spec,parts:k.parts,stairOpenings:cut.openings,stairOpeningReport:cut.stats,base:k.base===null||spec.ground==='none'?null:k.base,bounds:b,stats:{group:T.group,area:k.area,floors,height:b.max[2]-Math.min(0,b.min[2]),w:b.max[0]-b.min[0],d:b.max[1]-b.min[1],units:k.units||0,riser:k.riser||0,slope:k.slope||0,pieces:spec.extra?.length||0,...counts}};
 }
 /* ---------- De piezas a triángulos ---------- */
 /** Los muros con vanos se reparten en cajas; el resto pasa igual. */
@@ -301,7 +302,7 @@ export function toCAD(model){
    }
   }
   if(p.t==='wall'&&records.length<500){records.push({id:id++,name:'Wall',type:'wall',x:p.x,y:p.y,z:p.z+lift,w:p.len,d:p.th,h:p.h,rot:(p.rot||0)+(p.along==='x'?0:90),layerId:'0',ifcMaterial:MATS[p.m]?.[4]||'plaster',bimLevel:{name:'Level '+p.f,elevation:+(p.z+lift).toFixed(3)},openings:p.openings.map(o=>({id:id++,kind:o.void?'opening':o.door?'door':'window',offset:o.at,w:o.w,h:Math.min(o.h,p.h-o.sill),sill:o.sill,operation:o.door?(slides(o)?'sliding':plainStyle(o)==='folding'?'folding':'hinged'):{sliding:'sliding',casement:'casement',transom:'awning',shutters:'casement'}[plainStyle(o)]||'fixed',...(panels(o)?{leaves:panels(o)}:o.st==='folding'?{leaves:Math.max(2,Math.min(12,Math.round(o.w/.65/2)*2))}:o.st==='double'||o.door&&o.w>1.35?{leaves:2}:o.st==='sliding'?{leaves:Math.max(2,Math.min(4,Math.round(o.w/1.2)))}:o.st==='casement'||o.st==='shutters'?{leaves:Math.max(1,Math.min(6,Math.ceil(o.w/.85-.05)))}:{}),...(o.hinge?{hinge:o.hinge}:{}),...(o.swing?{swing:o.swing}:{})}))});continue}
-  if(p.t==='box'&&p.k==='slab'&&p.w>2&&p.d>2&&records.length<500){records.push({id:id++,name:'Slab',type:'slab',x:p.x,y:p.y,z:p.z+lift,w:p.w,d:p.d,h:p.h,rot:p.rot||0,layerId:'0',slabKind:'floor',ifcMaterial:MATS[p.m]?.[4]||'concrete',openings:[]});continue}
+  if(p.t==='box'&&p.k==='slab'&&(p.w>2&&p.d>2||p.autoStairCut)&&records.length<500){records.push({id:id++,name:'Slab',type:'slab',x:p.x,y:p.y,z:p.z+lift,w:p.w,d:p.d,h:p.h,rot:p.rot||0,layerId:'0',slabKind:'floor',ifcMaterial:MATS[p.m]?.[4]||'concrete',openings:[]});continue}
   loose.push(p)}
  // Cada mueble va por separado, con su nombre: así la planta lo reconoce y se puede mover solo.
  const own=new Set(loose.filter(p=>p.own||p.n&&p.g).map(p=>p.own?'o'+p.own:'g'+p.g)),each=own.size&&own.size<130,setOf=p=>!each||['slab','roof','wall'].includes(p.k)?'':p.own?'o'+p.own:p.n&&p.g?'g'+p.g:'';

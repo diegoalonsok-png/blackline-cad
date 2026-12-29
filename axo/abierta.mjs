@@ -1,6 +1,7 @@
 /* Blackline Axo · casa abierta (25 dic 2026): se apagan solas las paredes exteriores que tapan, las del lado de la cámara, y queda su huella
    en el piso; los muros que siguen en pie llevan el corte lleno. Al girar la vista cambian las que se apagan. */
 import {BLACK} from './colors.mjs';
+import {trimFloorFinishes} from './stair-openings.mjs?v=1';
 const R=Math.PI/180,axis=p=>{const a=((p.rot||0)+(p.along==='y'?90:0))*R;return [Math.cos(a),Math.sin(a)]};
 /** Muros exteriores con su normal hacia afuera, por piso. */
 export function outer(parts){const W=parts.filter(p=>p.t==='wall'&&p.len>.05),S=W.map(p=>{const u=axis(p);return {p,u,n:[-u[1],u[0]],a:[p.x-u[0]*p.len/2,p.y-u[1]*p.len/2],b:[p.x+u[0]*p.len/2,p.y+u[1]*p.len/2]}});
@@ -22,7 +23,7 @@ export function openHouse(model,az,rooms=null,el=30){const off=new Set(el>ABOVE?
   out.push(p);cap(p,p.x,p.y,p.z+p.h,p.len,p.th,E);
   // La punta que quedó a la vista al apagar la pared vecina también va llena.
   for(const s of [-1,1]){if((u[0]*d[0]+u[1]*d[1])*s<.12)continue;const x=p.x+u[0]*s*p.len/2,y=p.y+u[1]*s*p.len/2;for(const q of off){if(Math.abs(q.z-p.z)>1)continue;const v=axis(q),dx=x-q.x,dy=y-q.y;if(Math.abs(dx*v[0]+dy*v[1])<q.len/2+p.th&&Math.abs(-dx*v[1]+dy*v[0])<q.th/2+.12){cap(p,x+u[0]*s*E/2,y+u[1]*s*E/2,p.z,E,p.th,p.h+E);break}}}}
-  out.push(...floors(model.parts,rooms));return {...model,parts:out,base}}
+  out.push(...trimFloorFinishes(floors(model.parts,rooms),model.stairOpenings,model.parts));return {...model,parts:out,base}}
 /** Qué es cada ambiente, para su piso y su luz. levels: los niveles de la ficha de la casa. */
 const KIND=[['garage',/garage|cochera/i],['bed',/bedroom|dormitorio/i],['bath',/bath|ba[nñ]o|toilet/i],['living',/living|estar|dining|comedor/i],['kitchen',/kitchen|cocina/i],['study',/study|estudio/i],['hall',/hall|paso|stairs|escalera/i]];
 export const kindOf=r=>KIND.find(k=>k[1].test(r.name?.en+' '+r.name?.es))?.[0]||'';
@@ -36,7 +37,7 @@ function floors(parts,rooms){if(!plates.has(parts)){const out=[],W=parts.filter(
  return [...plates.get(parts),...(rooms||[]).flatMap(r=>r.spans.map(s=>({t:'box',x:(s.x0+s.x1)/2,y:(s.y0+s.y1)/2,z:r.z+.004,w:s.x1-s.x0,d:s.y1-s.y0,h:.004,c:0,k:'slab',f:0,room:r.k})))]}
 /** La casa entera y tapada: lo que frena al sol. Donde no hay techo se cierra con una tapa a la altura de los muros. */
 export function closedHouse(model,{objects=false}={}){const W=model.parts.filter(p=>p.t==='wall'),top=Math.max(...W.map(p=>p.z+p.h)),low=new Map();for(const p of floors(model.parts,null)){const h=Math.max(0,...W.filter(w=>Math.abs(w.z-(p.z-.002))<1).map(w=>w.z+w.h));low.set(p,h||top)}
- return {...model,parts:[...model.parts.filter(p=>objects||p.stylesCurtain||!['furniture','plant','tree','person'].includes(p.k)),...[...low].map(([p,z])=>({...p,z:z-.02,h:.06,w:p.w+.02,d:p.d+.02}))]}}
+ return {...model,parts:[...model.parts.filter(p=>objects||p.stylesCurtain||!['furniture','plant','tree','person'].includes(p.k)),...trimFloorFinishes([...low].map(([p,z])=>({...p,z:z-.02,h:.06,w:p.w+.02,d:p.d+.02})),model.stairOpenings)]}}
 /** Desde dónde conviene que entre el sol: la pared de afuera con más vidrio, un poco de costado. Grados de giro, como la cámara. */
 export function sunSide(model){let best=null;for(const o of rim(model.parts)){const a=(o.p.openings||[]).filter(q=>!q.door&&!q.void).reduce((n,q)=>n+q.w*q.h,0);if(a>(best?.a||0))best={a,n:o.n}}if(!best)return 40;return Math.round((Math.atan2(best.n[0],-best.n[1])/R+28+360)%360)}
 /** El rayo de ese giro, a 32° de altura: entra hondo y se ve en el piso. */
