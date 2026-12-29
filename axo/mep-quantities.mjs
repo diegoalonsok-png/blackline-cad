@@ -57,7 +57,7 @@ export const CIRCUIT_FIELDS=Object.freeze(['id','floor','description','cableType
 export function cleanCircuitRows(rows){
  return (Array.isArray(rows)?rows:[]).slice(0,500).map(r=>{
   const row={};for(const k of CIRCUIT_FIELDS)row[k]=clipped(r?.[k]);
-  for(const k of ['sectionMm2','voltageV','currentA']){const s=row[k].replace(',','.');row[k]=s&&/^\d+(?:\.\d+)?$/.test(s)&&finite(+s)&&+s>0?String(+s):''}
+  for(const k of ['sectionMm2','voltageV','currentA']){const s=row[k].replace(',','.');row[k]=s&&/^\d+(?:\.\d+)?$/.test(s)&&finite(+s)&&(k==='sectionMm2'?+s>0:+s>=0)?String(+s):''}
   return {...row,provenance:'user-entered / requires review'};
  }).filter(r=>CIRCUIT_FIELDS.some(k=>r[k]));
 }
@@ -86,7 +86,7 @@ export function mepQuantities(model,{spec=model?.spec,levels=[],circuits=[]}={})
    // Individual native fixture identities, not polygon faces or inferred connections.
    const s=['light','socket','board'].includes(e.o)?nativeSystem(e):mepSystem(layer);
    for(const n of instances(e)){
-    const f=floorOf(n.origin[2],floors),k=JSON.stringify([f,s||'unassigned',e.o,n.origin.map(round),round(n.angle%360)]);
+    const f=floorOf(n.origin[2],floors),k=JSON.stringify([f,s||'unassigned',e.o,n.origin.map(round),round(((n.angle%360)+360)%360)]);
     if(fixtureSeen.has(k)){issue('coincident-fixture',ref,'Coincident same-type fixture omitted; review if intentional.');continue}fixtureSeen.add(k);
     const key=JSON.stringify([f,s||'unassigned',e.o]),r=fixtures.get(key)||{floor:f,system:s||'unassigned',kind:e.o,count:0,refs:[]};r.count++;r.refs.push(ref);fixtures.set(key,r);
    }

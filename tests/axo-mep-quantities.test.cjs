@@ -58,6 +58,7 @@ test('explicit fixtures counted once per instance, not CAD symbols or model face
  assert.ok(r.issues.some(x=>x.code==='route-geometry-required'));assert.ok(r.issues.some(x=>x.code==='unclassified-route'));
  assert.equal(r.circuits.length,1);assert.equal(r.circuits[0].sectionMm2,'2.5');assert.equal(r.circuits[0].currentA,'');assert.equal(r.circuits[0].protection,'');
  assert.equal(cleanCircuitRows([{id:'C1',currentA:'1+1',sectionMm2:'-2'}])[0].sectionMm2,'');
+ assert.equal(cleanCircuitRows([{id:'C0',currentA:'0'}])[0].currentA,'0');
 });
 test('non-collinear and crossing geometry unique; zero-length ignored',async()=>{
  const [{mepQuantities,unionSegments,cleanCircuitRows},{mepSourceGroups},{mepCSV}]=await load;
