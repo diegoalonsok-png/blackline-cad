@@ -1,3 +1,4 @@
+import {floorToilet,bidetVisual,sinkOpening,sinkDeck,recessedKitchenSink,closedToiletAsset} from './sanitary-visual.mjs?v=1';
 import {cleanIfcOrigin} from './ifc-origin.mjs';
 import {ifcStoreys,ifcStoreyAt,partStorey,ifcLevelMeta} from './ifc-levels.mjs';
 import {cleanAccessGrade,nativeHouseFFL} from './access-grade.mjs';
@@ -61,7 +62,7 @@ export const FURN={
   k.box(0,0,.05,w+.1,2.1,.25,WHITE);k.box(0,-.02,.3,w,2,.2,WHITE);k.box(0,-.37,.32,w+.04,1.34,.22,c);k.box(0,1.03,.05,w+.16,.08,.95,c);for(const u of w>1.2?[-1,1]:[0])k.box(u*w/4,.72,.5,w>1.2?w/2-.12:w-.2,.42,.12,WHITE);if(w>1.2)for(const u of [-1,1]){k.box(u*(w/2+.32),.82,0,.42,.4,.45,WHITE);k.cyl(u*(w/2+.32),.82,.45,.09,.24,C,{r2:.06})}},
  shelf(k,{w=1.8,h=2,d=.34,cols=3,rows=5,c=A,seed=3}={}){const r=rng(seed);k.box(0,d/2-.02,.01,w-.02,.02,h-.05,c);for(let i=0;i<=cols;i++)k.box((i/cols-.5)*(w-.03),0,0,.03,d,h,WHITE);for(let j=0;j<=rows;j++)k.box(0,0,j/rows*(h-.03),w,d,.03,WHITE);
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const cw=w/cols-.06,x0=(i/cols-.5)*w+.045,z=j/rows*(h-.03)+.03,m=h/rows-.07;if(r()<.22)continue;let x=0;const full=cw*(.45+.5*r());while(x<full-.03){const t=.03+r()*.03;k.box(x0+x+t/2,-.03,z,t*.94,d*.6,m*(.62+.33*r()),[A,B,C,WHITE,WHITE][Math.floor(r()*5)]);x+=t}}},
- kitchen(k,{w=3,d=.63,c=A,sink,hob,upper=true}={}){/* La pileta y el anafe van donde están dibujados (sink y hob: distancia al medio, o 'none'); sin dato, en su lugar de siempre. */const n=Math.max(1,Math.round(w/.6)),sx=sink==null?-w*.22:sink,hx=hob==null?w*.24:hob,hasS=sink!=='none',hasH=hob!=='none';k.box(0,.02,0,w,d-.07,.1,BLACK);for(let i=0;i<n;i++)k.box(((i+.5)/n-.5)*w,0,.1,w/n-.015,d-.03,.76,c);k.box(0,0,.86,upper?w+.02:w,d,.04,WHITE);if(hasS){k.box(sx,-.02,.88,Math.min(.7,w-.06),.4,.025,BLACK);k.cyl(sx,.2,.9,.015,.28,BLACK)}if(hasH){k.box(hx,0,.9,Math.min(.58,w-.04),.5,.01,BLACK);for(const [u,v] of [[-1,-1],[1,-1],[-1,1],[1,1]])k.cyl(hx+u*.14,v*.12,.91,.08,.012,WHITE)}if(upper&&(sink==null&&hob==null||w>=1.2))for(let i=0;i<n;i++)if(!hasH||Math.abs(((i+.5)/n-.5)*w-hx)>Math.max(.3,w/n/2))k.box(((i+.5)/n-.5)*w,.13,1.5,w/n-.015,.34,.7,WHITE);if(upper&&hasH){k.box(hx,.1,1.62,.6,.4,.1,C);k.box(hx,.18,1.72,.22,.22,.5,C)}},
+ kitchen(k,{w=3,d=.63,c=A,sink,hob,upper=true}={}){/* Preserve the source sink/hob offsets, including explicit 'none'. */const n=Math.max(1,Math.round(w/.6)),sx=sink==null?-w*.22:sink,hx=hob==null?w*.24:hob,hasS=sink!=='none',hasH=hob!=='none',S=hasS?sinkOpening(w,d,sx):null;const W=upper?w+.02:w;k.box(0,.02,0,w,d-.07,.1,BLACK);for(let i=0;i<n;i++){const x=((i+.5)/n-.5)*w,a=x-(w/n-.015)/2,b=x+(w/n-.015)/2,y0=-(d-.03)/2,y1=(d-.03)/2;if(S&&a<S.x1&&b>S.x0){sinkDeck(k,a,b,y0,y1,.1,.76,c,S,.74)}else k.box(x,0,.1,b-a,d-.03,.76,c)}sinkDeck(k,-W/2,W/2,-d/2,d/2,.86,.04,WHITE,S);if(S)recessedKitchenSink(k,S,d);else if(hasS){k.box(sx,-.02,.88,Math.min(.7,w-.06),.4,.025,BLACK);k.cyl(sx,.2,.9,.015,.28,BLACK)}if(hasH){k.box(hx,0,.9,Math.min(.58,w-.04),.5,.01,BLACK);for(const [u,v] of [[-1,-1],[1,-1],[-1,1],[1,1]])k.cyl(hx+u*.14,v*.12,.91,.08,.012,WHITE)}if(upper&&(sink==null&&hob==null||w>=1.2))for(let i=0;i<n;i++)if(!hasH||Math.abs(((i+.5)/n-.5)*w-hx)>Math.max(.3,w/n/2))k.box(((i+.5)/n-.5)*w,.13,1.5,w/n-.015,.34,.7,WHITE);if(upper&&hasH){k.box(hx,.1,1.62,.6,.4,.1,C);k.box(hx,.18,1.72,.22,.22,.5,C)}},
  island(k,{w=2,c=B}={}){k.box(0,0,0,w-.3,.7,.86,c);k.box(0,-.08,.86,w,.95,.05,WHITE);const n=Math.max(1,Math.floor(w/.62));for(let i=0;i<n;i++){const x=(i-(n-1)/2)*.6;k.cyl(x,-.72,0,.17,.02,BLACK);k.cyl(x,-.72,.02,.02,.6,BLACK);k.cyl(x,-.72,.62,.17,.06,A)}},
  washer(k,{c=WHITE}={}){k.box(0,0,.02,.6,.58,.83,c);k.box(0,0,.85,.62,.6,.03,c);k.box(0,-.295,.7,.56,.012,.1,c);k.box(.17,-.305,.73,.12,.01,.04,BLACK);for(let i=0;i<6;i++){const a=i*Math.PI/6;k.box(0,-.3-i*.0006,.39-.2*Math.cos(a)-.02,Math.max(.06,.4*Math.sin(a)+.06),.014,.04,BLACK);k.box(0,-.3-i*.0006,.39+.2*Math.cos(a)-.02,Math.max(.06,.4*Math.sin(a)+.06),.014,.04,BLACK)}k.box(0,-.302,.24,.32,.012,.3,BLACK)},
  fridge(k,{c=WHITE}={}){k.box(0,0,.02,.7,.68,1.85,c);k.box(0,-.345,1.18,.66,.01,.66,c);k.box(-.27,-.37,.9,.02,.03,.24,BLACK);k.box(-.27,-.37,1.22,.02,.03,.24,BLACK)},
@@ -71,29 +72,19 @@ export const FURN={
    k.cyl(x,-.025,.85,.205,.016,WHITE);k.cyl(x,-.025,.867,.158,.009,PALE);k.cyl(x,-.025,.876,.015,.008,BLACK);
    k.cyl(x,.18,.85,.018,.13,BLACK);k.bar([x,.18,.98],[x,.04,.98],.024,BLACK);k.cyl(x,.04,.951,.013,.029,BLACK)}
   k.box(0,.22,1.15,w,.03,.85,GLASS)},
- bidet(k,{w=.35,d=.58}={}){
-  const r=Math.min(w/2,d*.38);
-  k.box(0,d*.235,0,w,d*.53,.38,WHITE);k.cyl(0,r-d/2,0,r*.8,.36,WHITE,{r2:r});
-  k.cyl(0,r-d/2,.36,r*.84,.023,WHITE);k.cyl(0,r-d/2,.384,r*.64,.01,PALE);
-  k.cyl(0,r-d/2,.395,.013,.006,BLACK);k.cyl(0,d*.34,.38,.015,.10,BLACK);
-  k.bar([0,d*.34,.48],[0,d*.14,.48],.018,BLACK);k.cyl(0,d*.14,.454,.012,.026,BLACK);
-  for(const u of [-1,1])k.cyl(u*w*.24,d*.34,.38,.017,.032,BLACK)},
+ bidet(k,o={}){bidetVisual(k,o)},
  wc(k,{w,d,wcType}={}){
   if(wcType==='wallhung'){
-   // Concealed cistern representation only: wall and services remain untouched.
+   // Concealed cistern representation only; the lid is a closed white cap.
    w=w||.38;d=d||.55;const x=w*.5,ry=d*.40,cy=-d*.10;
    k.box(0,d*.39,.20,w*.82,d*.22,.20,WHITE);
    k.cyl(0,cy,.25,x*.85,.10,WHITE,{r2:ry*.92});
    k.cyl(0,cy,.35,x,.06,WHITE,{r2:ry});
-   k.cyl(0,cy,.412,x*.70,.008,PALE,{r2:ry*.70});
+   k.cyl(0,cy,.411,x*.96,.016,PALE,{r2:ry*.96});k.cyl(0,cy,.427,x*.94,.024,WHITE,{r2:ry*.94});
    k.box(0,d*.497,.95,w*.40,.006,.10,BLACK);return;
   }
-  if(w&&d){
-   const r=Math.min(w/2,d*.34);
-   k.box(0,d*.38,.35,w,d*.24,.42,WHITE);k.box(0,d*.14,.09,w*.7,d*.48,.28,WHITE);
-   k.cyl(0,r-d/2,0,r*.7,.36,WHITE,{r2:r*.96});k.cyl(0,r-d/2,.36,r,.05,WHITE);k.cyl(0,r-d/2,.411,r*.69,.008,PALE);return;
-  }
-  k.box(0,.24,.35,.38,.16,.42,WHITE);k.cyl(0,-.06,0,.13,.36,WHITE,{r2:.2});k.cyl(0,-.06,.36,.21,.05,WHITE);k.cyl(0,-.06,.411,.145,.008,PALE)},
+  floorToilet(k,{w,d});
+ },
  tub(k,{w=1.7,d=.78}={}){
   const rim=Math.min(.075,d*.13),h=.52;
   // White ceramic shell, recessed bowl (not a seat/cushion) with drain and deck-mounted faucet.
@@ -121,7 +112,7 @@ const fitted=(name,o)=>{const w=o.w||0,s=o.seats||0;return {bed:()=>(o.w||1.6)<1
 /** Los bloques que hacen falta para vestir cualquier casa. */
 export const RICH_KIT=['cama-simple','cama-doble','sofa-dos','sofa-tres','sillon-madera','silla','mesa','mesa-puesta','mesa-seis','mesa-ocho','mesa-ratona','escritorio','placard','biblioteca','mueble-tv','heladera','vanitory','inodoro','bide','banera','ducha','isla-cocina','planta-interior','lampara-arco','piano','piano-cola','cama-king','mesa-auxiliar','vestidor','vanitory-doble','lavarropas','cocina-compacta','cocina-lineal','cocina-modulo','mesa-luz'].map(id=>'casa-'+id);
 const span=P=>{const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];for(const q of P)for(const t of q.polys)for(const v of t)for(let i=0;i<3;i++){if(v[i]<lo[i])lo[i]=v[i];if(v[i]>hi[i])hi[i]=v[i]}return {lo,hi}};
-const lay=(k,id,x0,x1,y0,y1,tall)=>{const P=drawn(id[0]==='@'?id.slice(1):'casa-'+id);if(!P?.length)return false;const {lo,hi}=span(P),a=(x1-x0)/(hi[0]-lo[0]),b=(y1-y0)/(hi[1]-lo[1]),h=tall?tall/(hi[2]-lo[2]):1;for(const q of P)k.add({t:'mesh',polys:q.polys.map(t=>t.map(v=>[x0+(v[0]-lo[0])*a,y0+(v[1]-lo[1])*b,(v[2]-lo[2])*h])),c:q.c,k:'furniture',rich:1,...(q.cv?{cv:1}:{})});return true};
+const lay=(k,id,x0,x1,y0,y1,tall)=>{const raw=drawn(id[0]==='@'?id.slice(1):'casa-'+id),P=id==='inodoro'?closedToiletAsset(raw):raw;if(!P?.length)return false;const {lo,hi}=span(P),a=(x1-x0)/(hi[0]-lo[0]),b=(y1-y0)/(hi[1]-lo[1]),h=tall?tall/(hi[2]-lo[2]):1;for(const q of P)k.add({t:'mesh',polys:q.polys.map(t=>t.map(v=>[x0+(v[0]-lo[0])*a,y0+(v[1]-lo[1])*b,(v[2]-lo[2])*h])),c:q.c,k:'furniture',rich:1,...(q.cv?{cv:1}:{})});return true};
 /* El modelo elegido para un mueble (kit) va a su medida real: centrado en el mueble simple y apoyado en su fondo (+y), salvo lo que va suelto en el ambiente. */
 const LOOSE=/^(table|dining|coffee|island|chair|plant|lamp|rug|armchair)$/;
 /* Los bloques de la casa miran como los muebles de Axo (respaldo hacia +y). Los demás de la biblioteca pueden venir al revés: en los que
@@ -143,12 +134,12 @@ function footprint(draw,name){
   },o);
  };
 }
-for(const name of Object.keys(FURN)){const plain=footprint(FURN[name],name);FURN[name]=(k,o={})=>{const own=o.kit&&drawn(o.kit)?.length?o.kit:null;if(name==='wc'&&o.wcType||!own&&name==='kitchen'&&(o.sink!=null||o.hob!=null||o.upper===false))return plain(k,o);const id=!own&&RICH.on&&fitted(name,o);if(!own&&(!id||!drawn('casa-'+id)?.length))return plain(k,o);
+for(const name of Object.keys(FURN)){const plain=footprint(FURN[name],name);FURN[name]=(k,o={})=>{const own=o.kit&&drawn(o.kit)?.length?o.kit:null;if(!own&&(name==='wc'&&o.wcType||name==='kitchen'&&(o.sink!=null||o.hob!=null||o.upper===false)))return plain(k,o);const id=!own&&RICH.on&&fitted(name,o);if(!own&&(!id||!drawn('casa-'+id)?.length))return plain(k,o);
   const q=new Kit(),was=RICH.on;RICH.on=false;try{plain(q,o)}finally{RICH.on=was}const lo=[1/0,1/0],hi=[-1/0,-1/0];for(const p of solids(q.parts))faces(p,v=>{for(const w of v)for(let i=0;i<2;i++){if(w[i]<lo[i])lo[i]=w[i];if(w[i]>hi[i])hi[i]=w[i]}});
   if(own){let P=drawn(own);const q=((backOf(own,name,P)+(o.kt|0))%4+4)%4;if(q)P=P.map(p=>({...p,polys:p.polys.map(t=>t.map(v=>quarter(v,q)))}));const s=span(P),W=s.hi[0]-s.lo[0],D=s.hi[1]-s.lo[1],cx=(lo[0]+hi[0])/2,y1=LOOSE.test(name)?(lo[1]+hi[1])/2+D/2:hi[1];for(const p of P)k.add({t:'mesh',polys:p.polys.map(t=>t.map(v=>[cx-W/2+v[0]-s.lo[0],y1-D+v[1]-s.lo[1],v[2]-s.lo[2]])),c:p.c,k:'furniture',rich:1,...(p.cv?{cv:1}:{})});if(name==='bed'&&hi[0]-lo[0]>(o.w||1.6)+.6&&W>1.2)for(const v of [-1,1])lay(k,'mesa-luz',cx+v*(W/2+.27)-.21,cx+v*(W/2+.27)+.21,y1-.46,y1-.04);return}
   if(name==='bed'&&(!o.d||o.pair)){const w=(o.w||1.6)/2+(o.d?0:.08);if(hi[0]>w+.3)for(const s of [-1,1])lay(k,'mesa-luz',s*(w+.25)-.21,s*(w+.25)+.21,hi[1]-.46,hi[1]-.04);lo[0]=-w;hi[0]=w}
   if(name==='kitchen'&&(o.w||3)>3.6){const n=Math.max(1,Math.round((hi[0]-lo[0]-3)/.6)),u=(hi[0]-lo[0]-3)/n;lay(k,id,lo[0],lo[0]+3,lo[1],hi[1]);for(let i=0;i<n;i++)lay(k,'cocina-modulo',lo[0]+3+i*u,lo[0]+3+(i+1)*u,lo[1],hi[1]);return}
-  lay(k,id,lo[0],hi[0],lo[1],hi[1],name==='plant'||name==='lamp'?(o.h||(name==='lamp'?1.7:1.2)):0)}}
+  if(!lay(k,id,lo[0],hi[0],lo[1],hi[1],name==='plant'||name==='lamp'?(o.h||(name==='lamp'?1.7:1.2)):0))plain(k,o)}}
 const F=(k,name,x,y,rot=0,o={},z=0)=>{const n=k.parts.length;put(k,x,y,z,rot,()=>FURN[name](k,o));for(const p of k.parts.slice(n)){p.n=name;p.fr=[x,y,rot,0,name,o]}if(/^(tree|person|car)$/.test(name))for(const p of k.parts.slice(n))p.lay='site'};
 /* ---------- Piezas de edificio ---------- */
 // Fachada: antepecho, vidrio retirado y parantes por módulo. Devuelve nada; todo son cajas.
