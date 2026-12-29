@@ -43,5 +43,19 @@ test('Independent Web-IFC validates full AXO IFC4 classes, void/fill relations a
   for(const k of ['IFCWALL','IFCSLAB','IFCSTAIR','IFCPIPESEGMENT','IFCLIGHTFIXTURE','IFCOUTLET','IFCELECTRICDISTRIBUTIONBOARD'])assert.ok(list(k).every(i=>found.has(i)),k+' geometry');
   const nativeIds=['IFCPIPESEGMENT','IFCLIGHTFIXTURE','IFCOUTLET','IFCELECTRICDISTRIBUTIONBOARD'].flatMap(k=>list(k).map(i=>labels.get(i)?.ifcNativeProps?.NativeId));assert.ok(nativeIds.every(i=>i?.startsWith('AXO:')));assert.equal(new Set(nativeIds).size,55);
   console.log('IFC4 complete-house audit',JSON.stringify({levels,counts,stairFlights:list('IFCSTAIRFLIGHT').length,rooms:list('IFCSPACE').length}));
+  // A second IFC generated from the same geometry at a positive world datum.
+  // Native local import must stay identical, while its retained world offset changes.
+  api.CloseModel(id);id=undefined;
+  const {readIFC}=await import('../axo/bim.mjs');
+  const first=readIFC(api,W,new TextEncoder().encode(result.content));
+  const raw=fixture(),rise=100,raised={...raw,levels:raw.levels.map(q=>({...q,z:q.z+rise})),extra:raw.extra.map(e=>({...e,z:(e.z||0)+rise}))};
+  const shifted=toCAD(build(raised)).records;ctx.records=shifted;ctx.cad3dCollectParts=()=>shifted.filter(p=>p.meshVertices).map(p=>({owner:p.id,opening:null,triangles:world(p),color:[150,170,190],opacity:1}));
+  ctx.exportIFC();const second=readIFC(api,W,new TextEncoder().encode(result.content));
+  assert.deepEqual(first.sourceLevels,[{n:'PB',z:.25},{n:'PA',z:3.3}]);assert.deepEqual(second.sourceLevels,first.sourceLevels);
+  assert.equal(first.ifcOrigin.offset[2],-.25);assert.equal(second.ifcOrigin.offset[2],99.75);
+  assert.deepEqual(second.ifcOrigin.levels.map(q=>q.worldZ),[100,103.05]);
+  assert.deepEqual(second.counts,first.counts);
+  assert.ok(first.extra.filter(e=>e.ifcIdentity).length>140&&second.extra.filter(e=>e.ifcIdentity).length>140);
+
  }finally{if(id!==undefined)api.CloseModel(id);server.closeAllConnections();await new Promise(ok=>server.close(ok))}
 });
