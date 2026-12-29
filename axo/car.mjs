@@ -12,8 +12,12 @@ function loft(k,rings,c){
  const polys=[rings[0].slice().reverse()],n=rings[0].length;
  for(let i=1;i<rings.length;i++)for(let j=0;j<n;j++){
   const a=rings[i-1][j],b=rings[i-1][(j+1)%n],d=rings[i][j],e=rings[i][(j+1)%n];
-  // Triangulate skewed loft panels; curve groups avoid a diagonal seam.
-  polys.push(Object.assign([a,b,e],{curve:1}),Object.assign([a,e,d],{curve:1}));
+  // Keep planar quads intact for vector export. Only split genuinely skewed
+  // bevels, without introducing an artificial panel edge in the raster.
+  const u=b.map((v,i)=>v-a[i]),v=e.map((v,i)=>v-a[i]),w=d.map((v,i)=>v-a[i]);
+  const nn=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+  if(Math.abs(nn.reduce((sum,x,i)=>sum+x*w[i],0))<=1e-8)polys.push(Object.assign([a,b,e,d],{curve:1}));
+  else polys.push(Object.assign([a,b,e],{curve:1}),Object.assign([a,e,d],{curve:1}));
  }
  polys.push(rings.at(-1));k.add({t:'mesh',c,polys});
 }

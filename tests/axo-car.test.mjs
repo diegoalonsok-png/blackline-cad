@@ -46,3 +46,13 @@ test('native sheet raster sees car wheels, body and separated panes in front, si
   }
  }finally{if(previous)globalThis.ImageData=previous;else delete globalThis.ImageData}
 });
+
+test('Styles perspective-plan plus perspective-cut use two recognizable native cars',async()=>{
+ const {interiorSheet}=await import('../styles/interior.mjs');
+ const room={box:[-3.4,3.4,-3,3],name:{en:'Garage',es:'Cochera'},area:40.8,side:0,kind:'garage'};
+ const S={rooms:[{name:room.name,spans:[{x0:-3.4,x1:3.4,y0:-3,y1:3}],area:40.8}],items:[],lines:[],pieces:[],raised:{walls:[],openings:[]},box:[-3.4,-3,3.4,3]};
+ const extra=[{o:'car',x:-1.35,y:0,r:270,c:1},{o:'car',x:1.35,y:0,r:270,c:2},{o:'wall',x:0,y:3,r:0,p:{w:6.8,t:.18,h:2.7}},{o:'wall',x:-3.4,y:0,r:90,p:{w:6,t:.18,h:2.7}},{o:'wall',x:3.4,y:0,r:90,p:{w:6,t:.18,h:2.7}}];
+ const q=interiorSheet({S,extra,rooms:[room],best:0},{look:'amber',perspectivePlan:true,shadows:true,side:0,cut:0,dimensions:false,areas:false,showNorth:false});
+ assert.ok(q.fits&&q.faces>400);assert.match(q.svg,/data-overhead-solids="true"/);assert.match(q.svg,/Perspective section/i);assert.ok(!/NaN|Infinity/.test(q.svg));
+ assert.equal(extra.filter(e=>e.o==='car').length,2);
+});
