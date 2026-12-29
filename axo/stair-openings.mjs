@@ -1,3 +1,4 @@
+import {isSpiral,spiralSpec} from './spiral-stair.mjs';
 /* Derived stair voids in actual floor slabs. Recomputed from editable stairs
  * and slabs on each build; never infer structural properties or code compliance.
  * 2.00 m is a geometric visualization clearance, not a regulatory certification. */
@@ -30,14 +31,15 @@ function boundsPart(p,faces){const pts=[];faces(p,V=>{for(const v of V)if(v.ever
 /** Each physical stair group connects only its own start and its target landing.
  * Non-explicit stairs cannot cut a roof. No slab on a future level is touched. */
 export function stairOpenings(parts,spec,faces){const slabs=parts.filter(p=>targetSlab(p,spec)),groups=new Map(),reports=[];
- for(const p of parts){if(p.k!=='stair'||p.t==='bar'||!p.own&&spec.type!=='house')continue;const q=boundsPart(p,faces);if(!q)continue;const src=spec.extra?.[p.own-1],key=p.own?'o'+p.own+':'+(p.g||''):spec.type==='house'?'house:'+p.f:'base:'+p.f+':'+(p.g||'');if(!groups.has(key))groups.set(key,{key,src,items:[]});groups.get(key).items.push(q)}
+ for(const p of parts){if(p.k!=='stair'||p.t==='bar'||p.spiralPost||!p.own&&spec.type!=='house')continue;const q=boundsPart(p,faces);if(!q)continue;const src=spec.extra?.[p.own-1],key=p.own?'o'+p.own+':'+(p.g||''):spec.type==='house'?'house:'+p.f:'base:'+p.f+':'+(p.g||'');if(!groups.has(key))groups.set(key,{key,src,items:[]});groups.get(key).items.push(q)}
  for(const g of groups.values()){
   const {src,items}=g,lo=Math.min(...items.map(q=>q.z0)),hi=Math.max(...items.map(q=>q.z1));if(hi-lo<.44)continue;
   let landing=hi,base=lo,known=explicit(src)&&Number.isFinite(src.p?.h);if(known){const rep=src.rep?.z||0,repeat=rep?Math.max(0,Math.min((src.rep?.n||1)-1,Math.round((lo-src.z)/rep))):0;base=src.z+repeat*rep;landing=base+src.p.h*(src.s||1)}else if(!src&&spec.type==='house'&&spec.p.floors>1){base=lo;landing=lo+spec.p.fh}
-  const near=slabs.filter(p=>(p.k!=='roof'||known)&&zTop(p)>base+.45&&Math.abs(zTop(p)-landing)<=.24&&items.some(q=>gap(bbox(q.P),bbox(rectangle(p)))<=.16)).sort((a,b)=>Math.abs(zTop(a)-landing)-Math.abs(zTop(b)-landing));
-  if(!near.length)continue;const target=zTop(near[0]),same=slabs.filter(p=>(p.k!=='roof'||known)&&Math.abs(zTop(p)-target)<.035),bottom=Math.min(...same.map(p=>p.z));
-  const selected=items.filter(q=>q.z1>=bottom-CLEARANCE-EPS&&q.z1>base+.08),polygons=selected.map(q=>q.P);if(!polygons.length)continue;
-  reports.push({source:g.key,base,target,clearance:CLEARANCE,polygons,roofAccess:known&&near[0].k==='roof'});
+  const spiral=isSpiral(src?.o)?spiralSpec(src.o,src.p):null;if(spiral&&(Math.abs(src.rx||0)>EPS||Math.abs(src.ry||0)>EPS))continue;const allowRoof=known&&(!spiral||src.p.roofAccess===true);
+  const near=slabs.filter(p=>(p.k!=='roof'||allowRoof)&&zTop(p)>base+.45&&Math.abs(zTop(p)-landing)<=(spiral ? .05 : .24)&&items.some(q=>gap(bbox(q.P),bbox(rectangle(p)))<=.16)).sort((a,b)=>Math.abs(zTop(a)-landing)-Math.abs(zTop(b)-landing)||Number(a.k==='roof')-Number(b.k==='roof'));
+  if(!near.length)continue;const target=zTop(near[0]),same=slabs.filter(p=>(p.k!=='roof'||allowRoof)&&Math.abs(zTop(p)-target)<.035),bottom=Math.min(...same.map(p=>p.z));
+  const selected=items.filter(q=>q.z1>=bottom-CLEARANCE-EPS&&q.z1>base+.08),polygons=spiral&&Math.abs(spiral.turn)>=2*Math.PI-1e-6?[hull(items.flatMap(q=>q.P))]:selected.map(q=>q.P);if(!polygons.length)continue;
+  reports.push({source:g.key,base,target,clearance:CLEARANCE,polygons,roofAccess:allowRoof&&near[0].k==='roof'});
  }
  const out=[];let areaRemoved=0,slabsCut=0,limited=0;for(const p of parts){if(!targetSlab(p,spec)){out.push(p);continue}const polys=reports.filter(r=>Math.abs(zTop(p)-r.target)<.035&&(p.k!=='roof'||r.roofAccess)).flatMap(r=>r.polygons);if(!polys.length){out.push(p);continue}const q=cutSlab(p,polys);out.push(...q.parts);areaRemoved+=q.area;if(q.area)slabsCut++;if(q.limited)limited++}
  return {parts:out,openings:reports,stats:{slabsCut,areaRemoved,limited}};

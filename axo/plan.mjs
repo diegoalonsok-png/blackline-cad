@@ -1,3 +1,4 @@
+import {isSpiral,spiralSpec} from './spiral-stair.mjs';
 import {mepSystem,colourHex} from './mep-sheet.mjs?v=1';
 import {observedBowls} from './basin-evidence.mjs';
 import {slides,plainStyle,panels} from './carpinteria.mjs';
@@ -245,6 +246,23 @@ export function archPlan(model,z,{solids,faces,nameOf=()=>''}){const O=globalThi
   if(p.n==='tree'&&p.t!=='bar'){const g=out.trees=out.trees||new Map(),k=p.g||n,q=g.get(k)||{x0:1/0,x1:-1/0,y0:1/0,y1:-1/0,z:p.z||0};for(const s of solids([p]))faces(s,v=>{for(const w of v){q.x0=Math.min(q.x0,w[0]);q.x1=Math.max(q.x1,w[0]);q.y0=Math.min(q.y0,w[1]);q.y1=Math.max(q.y1,w[1]);q.z=Math.min(q.z,w[2])}});g.set(k,q);return}
   if(p.t==='bar'&&p.k==='line'&&Math.max(p.a[2],p.b[2])<z){if(!flat)return;const l=String(p.lay||''),k=/muro|wall|pared|tabique/i.test(l)?'wall':/puert|door/i.test(l)?'door':/vent|wind|vidr|glas/i.test(l)?'window':/sanit|ba[ñn]o|bath|fixt/i.test(l)?'bath':/mueb|mobil|furn|equip|cocin|kitchen/i.test(l)?'furniture':'floor';put(k,{pts:[[p.a[0],p.a[1]],[p.b[0],p.b[1]]]});return}
   if(['line','person','plant','tree','roof','beam','member','footing','window','door'].includes(p.k)||p.t==='ball'&&!p.k||/^(person|plant|tree)$/.test(p.n||''))return;
+  // Native spiral plan: use the real tessellated top perimeter of each
+  // tread, not the bounding rectangle or the projected whole helix. On
+  // the departure level treads above the cut are dashed; on the landing
+  // level show only tread geometry in the actual view depth.
+  if(p.spiralTread||p.spiralPost||p.spiralRail){
+   const e=model.spec?.extra?.[p.own-1],d=isSpiral(e?.o)?spiralSpec(e.o,e.p):null,scale=e?.s||1;
+   if(p.spiralTread&&p.t==='mesh'){
+    const top=Math.max(...p.polys.flat().map(v=>v[2])),base=d?top-p.tread*d.rise*scale:top-1.2,depart=z>=base-.02&&z<=base+1.6;
+    if(depart||top<z+.02&&top>z-1.25){const T=p.polys.filter(f=>f.every(v=>Math.abs(v[2]-top)<1e-6)).map(f=>f.map(v=>v.slice(0,2))),above=top>z+.02;for(const [a,b] of O.outline(T))put(above?'overhead':'stairs',{pts:[a,b],...(above?{dash:true}:{})})}
+    return;
+   }
+   if(p.spiralHandrail&&p.t==='bar'){
+    const h=Math.min(p.a[2],p.b[2]);if(h<z+.02&&h>z-1.6)put('stairs',{pts:[p.a.slice(0,2),p.b.slice(0,2)]});return;
+   }
+   if(p.spiralPost&&!p.spiralRail&&p.t==='cyl'&&p.z<=z&&p.z+p.h>=z){const T=[];faces(p,(v,n)=>{if(n[2]>.5)for(let i=1;i+1<v.length;i++)T.push([v[0],v[i],v[i+1]].map(w=>w.slice(0,2)))});for(const [a,b] of O.outline(T))put('stairs',{pts:[a,b]});return}
+   return;
+  }
   if(p.k==='column'){const q={t:[],z0:1/0,z1:-1/0},T=[];for(const s of solids([p]))faces(s,(v,m)=>{for(const w of v){q.z0=Math.min(q.z0,w[2]);q.z1=Math.max(q.z1,w[2])}if(m[2]>.5)for(let i=1;i+1<v.length;i++)T.push([v[0],v[i],v[i+1]].map(w=>[w[0],w[1]]))});if(q.z0<z&&q.z1>z)cut.push(...T);return}
   // Pasamanos en doble línea y postes en su posición real, sólo en la planta de apoyo.
   if(p.k==='railing'&&model.spec?.extra?.[p.own-1]?.o==='railing'){
