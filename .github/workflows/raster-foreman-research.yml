@@ -9,10 +9,13 @@ on:
       - 'ml/raster-architecture/fixture_expert.py'
       - 'ml/raster-architecture/test_fixture_expert.py'
       - 'ml/raster-architecture/FIXTURE-EXPERT.md'
+      - 'ml/raster-architecture/stock_ledger_bridge.cjs'
+      - 'ml/raster-architecture/stock_ledger.py'
       - '.github/workflows/raster-foreman-research.yml'
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   contracts:
     runs-on: ubuntu-latest
@@ -22,3 +25,30 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m unittest discover -s ml/raster-architecture -p 'test_*.py' -v
+  real-stock-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pillow==11.3.0
+      - name: Retrieve exact compiled v1 research artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: raster-door-research
+          run-id: '52417782133'
+          github-token: ${{ github.token }}
+          path: /tmp/raster-v1-experiment
+      - name: Compare real compiled stock blocks to original JPG and run independent recursive audit
+        run: python ml/raster-architecture/stock_ledger.py /tmp/raster-v1-experiment --out /tmp/raster-stock-ledger
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raster-stock-foreman-journal
+          path: /tmp/raster-stock-ledger/
+          if-no-files-found: warn

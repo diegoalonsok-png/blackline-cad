@@ -43,7 +43,7 @@ def observed_kind(q,kind):
 def source_signature(plan):
     # Hard invariant: source, candidate original coordinates and evidence,
     # rooms and residual are untouched across all passes.
-    return sha({"source_id":plan["source_id"],"unit":plan["unit"],"observations":plan.get("observations",[]),"rooms":plan.get("rooms",[]),"source_ink_pixels":plan.get("source_ink_pixels"),"residual_ink_pixels":plan.get("residual_ink_pixels"),"candidates":[{k:c.get(k) for k in ("id","geometry","bounds","source_evidence","room_id")} for c in plan["candidates"]]})
+    return sha({"source_id":plan["source_id"],"unit":plan["unit"],"calibrationMetresPerPixel":plan.get("calibrationMetresPerPixel"),"calibrationVerifiedByExactWallReconstruction":plan.get("calibrationVerifiedByExactWallReconstruction"),"observations":plan.get("observations",[]),"rooms":plan.get("rooms",[]),"source_ink_pixels":plan.get("source_ink_pixels"),"residual_ink_pixels":plan.get("residual_ink_pixels"),"candidates":[{k:c.get(k) for k in ("id","geometry","bounds","source_evidence","room_id")} for c in plan["candidates"]]})
 def audit_source(plan):
     reg=registry(plan);I=[];ids=set()
     source=plan["source_id"]

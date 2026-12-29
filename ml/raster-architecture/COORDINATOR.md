@@ -41,3 +41,7 @@ module does not make roundtrip, pixel-coverage or training claims; those
 belong to the separately tested extractors and visual models.
 
 Run `python -m unittest discover -s ml/raster-architecture -p test_coordinator.py -v`.
+
+## Actual stock source audit
+
+The separate CI job reads exact compiled, NOT APPROVED v1 research artifacts from Actions run 52417782133 and original repository stock JPGs. It recovers the serialized calibrated pixel grid only when all existing wall bounds exactly reproduce, re-reads each block, independently contrasts original raster stroke evidence, runs all four specialists and records every pass. Partial door symbols stay REVIEW. No fixtures/rooms are hallucinated in a raster with no verified fixture or room-label observation. Original geometry, source evidence and residual remain unchanged.
