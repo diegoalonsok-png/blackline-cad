@@ -1,7 +1,7 @@
 import {SPIRAL_IDS,isSpiral,spiralSpec} from './spiral-stair.mjs';
 /* Native AXO family/type editing. No replacement mesh or separate model store. */
-import {DOOR_OPS,WIN_OPS,DOOR_PAT,WIN_PAT,FIN} from './catalogo-bim.mjs';
-import {bimOf} from './carpinteria.mjs';
+import {DOOR_PAT,WIN_PAT,FIN} from './catalogo-bim.mjs';
+import {bimOf,DOOR_MODELS,WINDOW_MODELS} from './carpinteria.mjs';
 import {STAIRS,RAILS} from './tramos-bim.mjs';
 import {PIECES,cleanPiece} from './pieces.mjs';
 const rectStairs=STAIRS.filter(q=>!q.stairLayout||['l','u','landing'].includes(q.stairLayout));
@@ -16,7 +16,7 @@ const key=(op,tone,pat)=>'bl-carp3-'+op+'-'+tone+'-'+pat;
 const field=(key,en,es,opts,value)=>({key,en,es,opts,value});
 export function familyFields(e){
  if(opening(e)){
-  const s=config(e),ops=door(e)?DOOR_OPS:WIN_OPS,patterns=door(e)?DOOR_PAT:WIN_PAT;
+  const s=config(e),ops=door(e)?DOOR_MODELS:WINDOW_MODELS,patterns=door(e)?DOOR_PAT:WIN_PAT;
   const fields=[field('op','Operation family','Familia de apertura',opts(ops),s.op)];
   if(bimOf({door:door(e),st:e.p.st}))fields.push(field('pat','Panel type','Tipo de hoja',opts(patterns).filter(q=>validStyle(e,key(s.op,s.tone,q[0]))),s.pat),field('tone','Frame finish','Acabado del marco',opts(FIN),s.tone));
   else fields[0].opts.unshift(['','Current style (choose a BIM family)','Estilo actual (elegí familia BIM)']),fields[0].value='';

@@ -2,7 +2,7 @@ import {cleanMepSymbol,mepSymbolDxfRecords,mepSymbolLayer} from './mep-symbols.m
 import {isSpiral,spiralSpec} from './spiral-stair.mjs';
 import {mepSystem,colourHex} from './mep-sheet.mjs?v=1';
 import {observedBowls} from './basin-evidence.mjs';
-import {slides,plainStyle,panels} from './carpinteria.mjs';
+import {slides,plainStyle,panels,operationOf} from './carpinteria.mjs';
 import {stairData} from './tramos.mjs';
 import {kitchenOf} from './cocina.mjs';
 import {interpret} from './lectura.mjs';
@@ -242,7 +242,7 @@ export function archPlan(model,z,{solids,faces,nameOf=()=>''}){const O=globalThi
  const flat=!model.parts.some(p=>p.t==='wall');// El dibujo original sólo se ve si nadie lo levantó.
  model.parts.forEach((p,n)=>{if(p.t==='wall'){const r=(p.rot||0)+(p.along==='y'?90:0),a=r*Math.PI/180,c=Math.cos(a),s=Math.sin(a);if(p.z>z||p.z+p.h<z){if(p.z<z&&p.z+p.h>z-1.6)add('low'+n,'floor',{...p,openings:[]});return}
    add('w'+n,'cut',{...p,openings:[]});let from=-p.len/2;const pier=(a0,b0)=>{if(b0-a0>.01){const m=(a0+b0)/2;cut.push(O.rect(p.x+c*m,p.y+s*m,b0-a0,p.th,r))}};
-   for(const o of [...(p.openings||[])].sort((u,v)=>u.at-v.at)){if(p.z+o.sill>z||p.z+o.sill+o.h<z)continue;pier(from,o.at-o.w/2);from=o.at+o.w/2;if(o.void)continue;const st=slides(o)?'sliding':plainStyle(o)||'';for(const l of P.opening({x:p.x,y:p.y,r,t:p.th},{kind:o.door?'door':'window',offset:o.at,w:o.w,leaves:panels(o)||(o.door?(st==='sliding'?Math.max(/^pocket/.test(o.st)?1:2,Math.round(o.w/.9)):st==='folding'?foldsOf(o.w):st==='double'||o.w>1.35?2:1):o.leaves||Math.max(1,Math.round(o.w/(st==='sliding'?1.4:1.1)))),operation:o.door?(st==='sliding'?'sliding':st==='folding'?'folding':'hinged'):st==='sliding'?'sliding':'fixed',hinge:o.hinge,swing:o.swing}))put(o.door?'door':'window',l)}
+   for(const o of [...(p.openings||[])].sort((u,v)=>u.at-v.at)){if(p.z+o.sill>z||p.z+o.sill+o.h<z)continue;pier(from,o.at-o.w/2);from=o.at+o.w/2;if(o.void)continue;const st=slides(o)?'sliding':plainStyle(o)||'';for(const l of P.opening({x:p.x,y:p.y,r,t:p.th},{kind:o.door?'door':'window',offset:o.at,w:o.w,leaves:panels(o)||(o.door?(st==='sliding'?Math.max(/^pocket/.test(o.st)?1:2,Math.round(o.w/.9)):st==='folding'?foldsOf(o.w):st==='double'||o.w>1.35?2:1):o.leaves||Math.max(1,Math.round(o.w/(st==='sliding'?1.4:1.1)))),operation:operationOf(o),hinge:o.hinge,swing:o.swing}))put(o.door?'door':'window',l)}
    pier(from,p.len/2);return}
   if(p.n==='tree'&&p.t!=='bar'){const g=out.trees=out.trees||new Map(),k=p.g||n,q=g.get(k)||{x0:1/0,x1:-1/0,y0:1/0,y1:-1/0,z:p.z||0};for(const s of solids([p]))faces(s,v=>{for(const w of v){q.x0=Math.min(q.x0,w[0]);q.x1=Math.max(q.x1,w[0]);q.y0=Math.min(q.y0,w[1]);q.y1=Math.max(q.y1,w[1]);q.z=Math.min(q.z,w[2])}});g.set(k,q);return}
   if(p.t==='bar'&&p.k==='line'&&Math.max(p.a[2],p.b[2])<z){if(!flat)return;const l=String(p.lay||''),k=/muro|wall|pared|tabique/i.test(l)?'wall':/puert|door/i.test(l)?'door':/vent|wind|vidr|glas/i.test(l)?'window':/sanit|ba[ñn]o|bath|fixt/i.test(l)?'bath':/mueb|mobil|furn|equip|cocin|kitchen/i.test(l)?'furniture':'floor';put(k,{pts:[[p.a[0],p.a[1]],[p.b[0],p.b[1]]]});return}

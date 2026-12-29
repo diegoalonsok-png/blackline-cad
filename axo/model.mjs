@@ -9,7 +9,7 @@ import {cleanRoomLabels,cleanRoomOverrides} from './room-use.mjs';
 /* Blackline Axo · generador de modelos (23 dic 2026). Sin dependencias ni red: un pedido entra como tipo y medidas,
    y sale una lista de piezas en metros (x a la derecha, y hacia el fondo, z hacia arriba). La misma lista se dibuja,
    se mide, se exporta a STL/OBJ y pasa a CAD2D3D BIM. Diseños propios. */
-import {panels,slides,plainStyle} from './carpinteria.mjs';
+import {panels,slides,plainStyle,operationOf} from './carpinteria.mjs';
 import {cleanDesign} from './design.mjs';
 import {stairOpenings} from './stair-openings.mjs?v=2';
 import {addExtra,cleanExtra,normal,PIECES} from './pieces.mjs';
@@ -316,7 +316,7 @@ export function toCAD(model){
     stairRecords.add(p.own);continue;
    }
   }
-  if(p.t==='wall'&&records.length<500){records.push({id:id++,name:'Wall',type:'wall',x:p.x,y:p.y,z:p.z+lift,w:p.len,d:p.th,h:p.h,rot:(p.rot||0)+(p.along==='x'?0:90),layerId:'0',ifcMaterial:MATS[p.m]?.[4]||'plaster',bimLevel:{name:'Level '+p.f,elevation:+(p.z+lift).toFixed(3)},openings:p.openings.map(o=>({id:id++,kind:o.void?'opening':o.door?'door':'window',offset:o.at,w:o.w,h:Math.min(o.h,p.h-o.sill),sill:o.sill,operation:o.door?(slides(o)?'sliding':plainStyle(o)==='folding'?'folding':'hinged'):{sliding:'sliding',casement:'casement',transom:'awning',shutters:'casement'}[plainStyle(o)]||'fixed',...(panels(o)?{leaves:panels(o)}:o.st==='folding'?{leaves:Math.max(2,Math.min(12,Math.round(o.w/.65/2)*2))}:o.st==='double'||o.door&&o.w>1.35?{leaves:2}:o.st==='sliding'?{leaves:Math.max(2,Math.min(4,Math.round(o.w/1.2)))}:o.st==='casement'||o.st==='shutters'?{leaves:Math.max(1,Math.min(6,Math.ceil(o.w/.85-.05)))}:{}),...(o.hinge?{hinge:o.hinge}:{}),...(o.swing?{swing:o.swing}:{})}))});continue}
+  if(p.t==='wall'&&records.length<500){records.push({id:id++,name:'Wall',type:'wall',x:p.x,y:p.y,z:p.z+lift,w:p.len,d:p.th,h:p.h,rot:(p.rot||0)+(p.along==='x'?0:90),layerId:'0',ifcMaterial:MATS[p.m]?.[4]||'plaster',bimLevel:{name:'Level '+p.f,elevation:+(p.z+lift).toFixed(3)},openings:p.openings.map(o=>({id:id++,kind:o.void?'opening':o.door?'door':'window',offset:o.at,w:o.w,h:Math.min(o.h,p.h-o.sill),sill:o.sill,styleId:o.st,operation:({pocket:'sliding',double:'hinged',transom:'awning',shutters:'casement',arch:'fixed',grid:'fixed',louvre:'fixed'}[operationOf(o)]||operationOf(o)),...(panels(o)?{leaves:panels(o)}:o.st==='folding'?{leaves:Math.max(2,Math.min(12,Math.round(o.w/.65/2)*2))}:o.st==='double'||o.door&&o.w>1.35?{leaves:2}:o.st==='sliding'?{leaves:Math.max(2,Math.min(4,Math.round(o.w/1.2)))}:o.st==='casement'||o.st==='shutters'?{leaves:Math.max(1,Math.min(6,Math.ceil(o.w/.85-.05)))}:{}),...(o.hinge?{hinge:o.hinge}:{}),...(o.swing?{swing:o.swing}:{})}))});continue}
   if(p.t==='box'&&p.k==='slab'&&(p.w>2&&p.d>2||p.autoStairCut)&&records.length<500){records.push({id:id++,name:'Slab',type:'slab',x:p.x,y:p.y,z:p.z+lift,w:p.w,d:p.d,h:p.h,rot:p.rot||0,layerId:'0',slabKind:'floor',ifcMaterial:MATS[p.m]?.[4]||'concrete',openings:[]});continue}
   loose.push(p)}
  // Cada mueble va por separado, con su nombre: así la planta lo reconoce y se puede mover solo.
