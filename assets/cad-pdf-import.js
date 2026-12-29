@@ -674,13 +674,8 @@ async function traceFile(file,source=null,python=false,brush=false){
  }catch(e){const msg='CALCO: '+(e?.message||e);C.log(msg);C.toast(msg);window.alert(msg);}finally{calcoBusy=false;bitmap?.close?.();doc?.destroy?.();}
 }
 function pickTrace(python=false,brush=false){const S=C.state;const imgs=S.entities.filter(e=>e.type==='image'&&S.layers.find(l=>l.id===e.layer)?.visible!==false);const selected=imgs.filter(e=>S.selected.includes(e.id));const source=selected.length===1?selected[0]:selected.length===0&&imgs.length===1?imgs[0]:null;if(source){return traceFile(null,{...source,a:{...source.a},b:{...source.b}},python,brush);}if(selected.length>1||imgs.length>1){C.toast('Seleccioná una sola imagen para CALCO.');return;}if(brush){C.toast(LX('Insertá primero una imagen en el CAD y seleccionála para CALCOPY.','Insert an image in CAD first and select it for CALCOPY.'));return;}const i=document.createElement('input');i.type='file';i.accept='.jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf';i.onchange=()=>{if(i.files[0])traceFile(i.files[0],null,python,brush)};i.click();}
-for(const k of ['CALCO','CALCAR','TRACEPLAN'])EXT.commands[k]=()=>pickTrace();
-EXT.commands.CALCOPY=()=>pickTrace(true,true);
-EXT.commands.TRACEPYTHON=()=>pickTrace(true,false);
-const TRACE_ICON='<path d="M3 4h18v16H3z M6 16V8h7v4h5v4z"/><path d="M6 19h12" stroke-dasharray="2 2"/>';
-// CALCO toolbar button hidden; command retained for future development.
-window.CAD2D_TRACE_PLAN=traceFile;
-window.CAD2D_CALCO=pickTrace;
+// Automatic Calco entry points retired. Keep the algorithm for archival tests;
+ // PDF import, image calibration and manual editing below remain available.
 
 window.CAD2D_PDF_IMAGE=async function(file){
  let doc;
@@ -858,7 +853,7 @@ async function traceDarkContours(){
   cancel.onclick=cleanup;key=e=>{if(e.key==='Escape'){e.preventDefault();cleanup();}};window.addEventListener('keydown',key,true);paint();
  }catch(err){cleanup();C.toast('CALCOPYCONTORNO: '+String(err.message||err));}
 }
-for(const k of ['CALCOPYCONTORNO','CALCOPYCONTOUR'])EXT.commands[k]=traceDarkContours;
+// Legacy contour extraction is retained as source, no active command registration.
 
 window.CAD2D_PDF_IMPORT=importPdf;
 })();

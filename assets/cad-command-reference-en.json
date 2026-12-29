@@ -224,22 +224,6 @@
       "source": "Calculadora con unidades.",
       "en": "Calculator with units."
     },
-    "CALCO": {
-      "source": "Calca una planta desde una imagen.",
-      "en": "Traces a floor plan from an image."
-    },
-    "CALCOIA": {
-      "source": "Calco de plantas asistido por inteligencia artificial.",
-      "en": "AI-assisted floor plan tracing."
-    },
-    "CALCOPY": {
-      "source": "Convierte una imagen de planta en muros y bloques editables.",
-      "en": "Converts a plan image into editable walls and blocks."
-    },
-    "CALCOPYCONTORNO": {
-      "source": "Calca solo el contorno exterior de una planta.",
-      "en": "Traces only the exterior outline of a floor plan."
-    },
     "CALIBRAR": {
       "source": "Escala una imagen a medida real con dos puntos.",
       "en": "Calibrates image scale to actual size using two points."

@@ -10,6 +10,7 @@ test('first run defaults to five minutes; explicit off and saved values preserve
 test('PGP supports validated aliases and rejects collisions, duplicates and unsupported commands',()=>{
  const parse=extract('function cadParseAliasText(','let cadCustomAliases=','cadParseAliasText');
  const cmds=['LINE','MOVE','PGP'];assert.deepEqual({...parse('LL,*LINE\n; comment\nMM, MOVE',cmds)},{LL:'LINE',MM:'MOVE'});
+ assert.throws(()=>parse('CALCO,*LINE',cmds,new Set(['CALCO'])));
  for(const s of ['LINE,*MOVE','LL,*UNSUPPORTED','LL,*LINE\nLL,*MOVE','LL,*LL','__PROTO__,*MOVE','LL,*LINE;ok\nPGP,*MOVE'])assert.throws(()=>parse(s,cmds));
 });
 test('live BIM totals update with edits and do not count XREF or unmeasured geometry as measured',()=>{
