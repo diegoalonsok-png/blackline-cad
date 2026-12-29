@@ -1,0 +1,38 @@
+name: Raster native dashed-symbol audit (research only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ml/raster-architecture/native_dash_audit.py'
+      - 'ml/raster-architecture/native_dash_truth.cjs'
+      - '.github/workflows/raster-native-dash-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  oracle-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install shared research dependencies (no training)
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+          python -m pip install numpy==2.2.6 opencv-python-headless==4.12.0.88 pillow==11.3.0
+      - name: Fixed native resolution oracle and negative control audit
+        run: python ml/raster-architecture/native_dash_audit.py --out /tmp/native-dash-audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-dash-oracle-research
+          path: /tmp/native-dash-audit/
+          if-no-files-found: warn
