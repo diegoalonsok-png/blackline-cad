@@ -44,12 +44,12 @@ test('browser: actual AXO and Styles default sanitary visuals, source identity a
    if(await ev('document.querySelector("#rich").checked')){await ev('document.querySelector("#rich").click();true');await until('!AXO.model.parts.some(p=>p.rich)')}
    const source=await ev('JSON.stringify(AXO.spec)');const native=await ev('(()=>({source:AXO.spec.extra.map(e=>[e.o,e.x,e.y,e.p]),parts:AXO.model.parts.length,wcParts:AXO.model.parts.filter(p=>p.own===7).length}))()');
    assert.deepEqual(native.source[6].slice(0,3),['wc',-2.35,1.48]);assert.equal(native.source[6][3].w,.4);assert.equal(native.source[7][3].d,.58);assert.equal(native.source[9][3].sink,-.55);
-   await ev('document.querySelector("#sheet-auto").click();true');await until('document.querySelector("#sheets[open]")?.sheet?.()?.svg?.length>1000');await shot(label+'-axo-native','#sheets svg');
+   await ev('document.querySelector("#sheet").click();true');await until('document.querySelector("#sheets[open]")?.sheet?.()?.svg?.length>1000');await shot(label+'-axo-native','#sheets svg');
    if(proof)fs.writeFileSync(path.join(proof,label+'-axo-native-art.svg'),await ev('document.querySelector("#sheets").sheet().svg'));
    await ev('document.querySelector("#sheets").close();document.querySelector("#rich").click();true');await until('AXO.model.parts.some(p=>p.own===7&&p.rich===1)');
    const rich=await ev('(async()=>{const M=await import("/axo/model.mjs"),P=AXO.model.parts.filter(p=>p.own===7);return {bbox:M.bounds(P),faces:P.flatMap(p=>p.polys).length,source:JSON.stringify(AXO.spec)}})()');
    assert.equal(rich.faces,1996);assert.equal(rich.source,source);
-   await ev('document.querySelector("#sheet-auto").click();true');await until('document.querySelector("#sheets[open]")?.sheet?.()?.svg?.length>1000');await shot(label+'-axo-rich','#sheets svg');
+   await ev('document.querySelector("#sheet").click();true');await until('document.querySelector("#sheets[open]")?.sheet?.()?.svg?.length>1000');await shot(label+'-axo-rich','#sheets svg');
    if(proof)fs.writeFileSync(path.join(proof,label+'-axo-rich-art.svg'),await ev('document.querySelector("#sheets").sheet().svg'));
    await ev('document.querySelector("#sheets").close();true');
    if(label==='after'){
