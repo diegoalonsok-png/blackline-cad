@@ -67,7 +67,7 @@ export function linkedLevelChange(spec,levels,index,newZ){
  if(problem)return err('Linked change stopped: '+problem+'. Edit or separate that component first.','Cambio vinculado detenido: '+({'Repeated vertical component':'componente repetido en vertical','Stair dimensions':'medidas de escalera','Wall/opening dimensions':'medidas de muro o abertura','Wall dimensions':'medidas de muro','Unlinked crossing element':'elemento sin vínculo que cruza el nivel'}[problem]||problem)+'. Editá o separá esa pieza primero.');
  // User-edited names and source labels must remain associated with their floor.
  const lift=rows=>rows?.map(q=>q.z>=old-.035?{...q,z:shiftZ(q.z)}:q);
- const candidate={...spec,levels:levelsOut,extra,roomLabels:lift(spec.roomLabels),roomOverrides:lift(spec.roomOverrides),checks:lift(spec.checks)};
+ const candidate={...spec,levels:levelsOut,extra,roomLabels:lift(spec.roomLabels),roomOverrides:lift(spec.roomOverrides),roomFinishes:lift(spec.roomFinishes),checks:lift(spec.checks)};
  const result=build(candidate),before=hosted(oldModel),after=hosted(result);
  for(const [id,o] of before){
   const q=after.get(id);if(!q||q.wall!==o.wall||!near(q.w,o.w,.001)||!near(q.h,o.h,.001)||!near(q.sill,o.sill,.001)||!near(q.at,o.at,.001))return err('An opening would lose its host or be clipped. No changes applied.','Una abertura perdería su muro o quedaría recortada. No se aplicaron cambios.');
