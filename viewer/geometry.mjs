@@ -47,7 +47,7 @@ export const measurementLabel=(o,f,es=true)=>o.type==='dimension'?labelM(dist(o.
 const rgbHex=v=>{const q=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v||'');if(!q)return null;const s=q[1].length===3?q[1].split('').map(c=>c+c).join(''):q[1];return [0,2,4].map(i=>parseInt(s.slice(i,i+2),16))};
 const lightness=rgb=>rgb.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((v,c,i)=>v+c*[.2126,.7152,.0722][i],0);
 export const DARK_CANVAS='#111315';
-export function darkScreenInk(value){const rgb=rgbHex(value);if(!rgb)return value;const bg=lightness(rgbHex(DARK_CANVAS));if((lightness(rgb)+.05)/(bg+.05)>=4.5)return value;for(let t=.05;t<=1.01;t+=.05){const c=rgb.map(x=>Math.round(x+(255-x)*Math.min(1,t)));if((lightness(c)+.05)/(bg+.05)>=4.5)return '#'+c.map(x=>x.toString(16).padStart(2,'0')).join('')}return '#fff'}
+export function darkScreenInk(value){const rgb=rgbHex(value);if(!rgb)return value;const lum=lightness(rgb);if(Math.max(...rgb)-Math.min(...rgb)<=18&&lum<.40)return '#e3e6e9';const bg=lightness(rgbHex(DARK_CANVAS));if((lum+.05)/(bg+.05)>=4.5)return value;for(let t=.05;t<=1.01;t+=.05){const c=rgb.map(x=>Math.round(x+(255-x)*Math.min(1,t)));if((lightness(c)+.05)/(bg+.05)>=4.5)return '#'+c.map(x=>x.toString(16).padStart(2,'0')).join('')}return '#fff'}
 const color=(v,mono)=>mono?'#202326':/^#[0-9a-f]{6}$/i.test(v||'')&&!['#ffffff','#fefefe','#fffffe','#c6cbd1'].includes(v.toLowerCase())?v:'#30343a';
 const poly=(P,T)=>P.map(q=>{const a=T(q);return F(a.x)+','+F(a.y)}).join(' ');
 const line=(a,b,c='#333',w=.18,attr='')=>`<line x1="${F(a.x)}" y1="${F(a.y)}" x2="${F(b.x)}" y2="${F(b.y)}" stroke="${c}" stroke-width="${F(w)}" ${attr}/>`;
