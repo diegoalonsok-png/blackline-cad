@@ -2,7 +2,7 @@ name: AXO editable walk MP4 evidence
 on:
   pull_request:
     branches: [main]
-    paths: ['axo/film.js', 'axo/mp4.mjs', 'axo/walk-path.mjs', 'tests/axo-walk-path*.test.cjs', '.github/workflows/axo-walk-evidence.yml']
+    paths: ['axo/film.js', 'axo/mp4.mjs', 'axo/walk-path.mjs', 'tests/axo-walk-path.test.cjs', 'tests/axo-walk-path-evidence.browser.cjs', '.github/workflows/axo-walk-evidence.yml']
 permissions:
   contents: read
 jobs:
@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: '22'
       - name: Test actual editable AXO walk and decode MP4
-        run: node --test tests/axo-walk-path.test.cjs tests/axo-walk-path-browser.test.cjs
+        run: node --test tests/axo-walk-path.test.cjs tests/axo-walk-path-evidence.browser.cjs
         env:
           AXO_WALK_SAMPLE: /tmp/blackline-axo-walk.mp4
       - uses: actions/upload-artifact@v4
