@@ -1,0 +1,32 @@
+name: DWG DXF viewer physical PDF evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['viewer/**','tests/viewer-geometry.test.cjs','tests/viewer-browser.test.cjs','.github/workflows/viewer-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  viewer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install PDF physical validation tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Actual local DWG DXF geometry, source overlays, title block and measured print
+        run: |
+          google-chrome --version
+          mkdir -p /tmp/blackline-viewer-proof
+          node --test --test-concurrency=1 tests/viewer-geometry.test.cjs tests/viewer-browser.test.cjs
+        env:
+          BLACKLINE_VIEWER_EVIDENCE: /tmp/blackline-viewer-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blackline-viewer-real-dwg-pdf
+          path: /tmp/blackline-viewer-proof/
+          if-no-files-found: error
+          retention-days: 7
