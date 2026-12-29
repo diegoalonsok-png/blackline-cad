@@ -7,7 +7,7 @@ const txt=v=>typeof v==='string'?v.slice(0,120):undefined;
 const factor={EXA:1e18,PETA:1e15,TERA:1e12,GIGA:1e9,MEGA:1e6,KILO:1e3,HECTO:1e2,DECA:1e1,DECI:.1,CENTI:.01,MILLI:.001,MICRO:1e-6,NANO:1e-9,PICO:1e-12,FEMTO:1e-15,ATTO:1e-18};
 export function cleanIfcIdentity(x){if(!x||typeof x!=='object')return;const g=guid(x.guid),cls=typeof x.cls==='string'&&/^IFC[A-Z0-9_]{1,64}$/.test(x.cls)?x.cls:undefined;if(!g||!cls)return;return {guid:g,cls,...(txt(x.name)?{name:txt(x.name)}:{}),...(guid(x.storey)?{storey:guid(x.storey)}:{})}}
 export function cleanIfcOrigin(x){if(!x||!Array.isArray(x.offset)||x.offset.length!==3||!x.offset.every(finite))return;
- const levels=(Array.isArray(x.levels)?x.levels:[]).slice(0,60).map(q=>({...(guid(q.guid)?{guid:q.guid}:{}),name:txt(q.name)||'',...(finite(q.elevation)?{elevation:q.elevation}:{}),...(finite(q.worldZ)?{worldZ:q.worldZ}:{}),...(finite(q.localZ)?{localZ:q.localZ}:{}),...(q.verified===true&&finite(q.localZ)?{verified:true}:{})}));
+ const levels=(Array.isArray(x.levels)?x.levels:[]).slice(0,60).filter(q=>q&&typeof q==='object').map(q=>({...(guid(q.guid)?{guid:q.guid}:{}),name:txt(q.name)||'',...(finite(q.elevation)?{elevation:q.elevation}:{}),...(finite(q.worldZ)?{worldZ:q.worldZ}:{}),...(finite(q.localZ)?{localZ:q.localZ}:{}),...(q.verified===true&&finite(q.localZ)?{verified:true}:{})}));
  return {offset:x.offset.slice(),...(finite(x.unitMetres)&&x.unitMetres>0?{unitMetres:x.unitMetres}:{}),levels,...(guid(x.project)?{project:x.project}:{}),...(txt(x.schema)?{schema:txt(x.schema)}:{})}}
 /* Only use the project's explicitly assigned SI length unit. Conversion-based
    or duplicate/unknown units retain the raw attribute, not a guessed metre Z. */

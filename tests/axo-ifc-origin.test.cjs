@@ -19,5 +19,6 @@ test('AXO cleaner persists provenance only, rejects malformed fields; geometry u
  const {clean,build}=await import('../axo/model.mjs');const guid='0'+'a'.repeat(21),identity={guid,cls:'IFCWALL',name:'Source wall'},origin={offset:[10,20,-.25],unitMetres:1,levels:[{name:'PB',elevation:0,worldZ:0,localZ:.25,verified:true}]};
  const spec={type:'blank',ground:'none',extra:[{o:'wall',x:0,y:0,z:.25,p:{w:3,h:2.7,t:.2},ifcIdentity:identity}],ifcOrigin:origin,levels:[{n:'PB',z:.25}]};
  assert.deepEqual(clean(spec).ifcOrigin,origin);assert.deepEqual(clean(spec).extra[0].ifcIdentity,identity);assert.deepEqual(build(spec).bounds,build({...spec,ifcOrigin:undefined,levels:[],extra:[{...spec.extra[0],ifcIdentity:undefined}]}).bounds);
+ assert.deepEqual(clean({...spec,ifcOrigin:{offset:[0,0,0],levels:[null,false]}}).ifcOrigin.levels,[]);
  assert.equal(clean({...spec,ifcOrigin:{offset:[0,0,NaN]},extra:[{...spec.extra[0],ifcIdentity:{guid:'bad',cls:'IFCWALL'}}]}).ifcOrigin,undefined);
 });
