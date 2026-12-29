@@ -1,10 +1,10 @@
 /* Blackline Axo · datos de la casa (24 dic 2026): ambientes, superficies, niveles, muros y aberturas del modelo o de una planta levantada.
    Todo se mide sobre las piezas que hay en pantalla; no usa inteligencia artificial ni sale de la computadora. */
-import {roomsIn} from './rooms.mjs';import {refineRoomUses,setRoomOverride} from './room-use.mjs';import {PIECES} from './pieces.mjs';
+import {roomsIn} from './rooms.mjs?v=2';import {refineRoomUses,setRoomOverride} from './room-use.mjs';import {PIECES} from './pieces.mjs';
 const sum=l=>l.reduce((a,b)=>a+b,0);
 /** Lee el modelo armado (partes) y el pedido (piezas con nombre). */
 export function readHouse(model,spec){
- const W=model.parts.filter(p=>p.t==='wall'&&p.h>.9&&p.len>.25).map(p=>({x:p.x,y:p.y,z:p.z,h:p.h,w:p.len,t:p.th,r:(p.rot||0)+(p.along==='y'?90:0),own:p.own,op:(p.openings||[]).filter(o=>!o.void||o.w<4)}));if(W.length<3)return null;
+ const W=model.parts.filter(p=>p.t==='wall'&&p.h>.9&&p.len>.25).map(p=>({x:p.x,y:p.y,z:p.z,h:p.h,w:p.len,t:p.th,r:(p.rot||0)+(p.along==='y'?90:0),own:p.own,g:p.g,allOp:p.openings||[],op:(p.openings||[]).filter(o=>!o.void||o.w<4)}));if(W.length<3)return null;
  const G=model.parts.filter(p=>p.k==='curtain').reduce((m,p)=>{const k=p.own||p.g;if(!m.has(k))m.set(k,p);return m},new Map());
  const zs=[];for(const w of [...W].sort((a,b)=>a.z-b.z))if(!zs.some(z=>Math.abs(z-w.z)<1.3))zs.push(w.z);
  const E=(spec.extra||[]).filter(e=>PIECES[e.o]&&e.o!=='wall'),curtain=E.filter(e=>e.o==='curtain').map(e=>({x:e.x,y:e.y,z:e.z||0,r:e.r||0,w:e.p?.w||1,t:.12,h:e.p?.h||2.7,glass:1}));

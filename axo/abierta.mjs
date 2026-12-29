@@ -18,7 +18,7 @@ export const openKey=(model,az,el=30)=>el>ABOVE?'top':rim(model.parts).map(o=>fa
 /** El modelo visto por dentro desde az. */
 export function openHouse(model,az,rooms=null,el=30){const off=new Set(el>ABOVE?[]:rim(model.parts).filter(o=>facing(o.n,az)).map(o=>o.p));if(!off.size&&!(el>ABOVE&&model.parts.some(p=>p.t==='wall')))return model;
  const W=model.parts.filter(p=>p.t==='wall'),top=Math.max(...W.map(p=>p.z+p.h)),base=Math.min(...W.map(p=>p.z)),out=[],d=[Math.sin(az*R),-Math.cos(az*R)],E=.012,cap=(p,x,y,z,w,t,h)=>out.push({t:'box',x,y,z,w,d:t,h,c:BLACK,rot:(p.rot||0)+(p.along==='y'?90:0),f:p.f||0,k:'wall',cut:1});
- for(const p of model.parts){if(p.k==='roof'||p.lay==='roofs'||p.l==='roofs'||p.t!=='wall'&&p.k==='slab'&&(p.z??0)>=top-.25)continue;if(p.t!=='wall'){out.push(p);continue}
+ const offWalls=new Set([...off].map(p=>p.g));for(const p of model.parts){if(p.roomFinish&&p.hostWall&&offWalls.has(p.hostWall))continue;if(p.k==='roof'||p.lay==='roofs'||p.l==='roofs'||p.t!=='wall'&&p.k==='slab'&&(p.z??0)>=top-.25)continue;if(p.t!=='wall'){out.push(p);continue}
   const u=axis(p);if(off.has(p)){cap(p,p.x,p.y,p.z,p.len+p.th*0,p.th,.1);continue}
   out.push(p);cap(p,p.x,p.y,p.z+p.h,p.len,p.th,E);
   // La punta que quedó a la vista al apagar la pared vecina también va llena.

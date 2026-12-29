@@ -86,6 +86,8 @@ export function roomsOf(walls,things=[],{close=false,bars=[]}={}){
  let covered=0;for(const c of G)if(c===-1||c===-3)covered++;for(const r of out)covered+=r.n;
  for(const r of out){delete r.n;r.kinds=kindsIn(r.names);r.name=nameOf(r.kinds,r.area,r.ratio);r.evidence=evidenceOf(r.names);delete r.names}
  out.sort((p,q)=>q.y-p.y||p.x-q.x);out.covered=covered*s*s;
+ // Lazily partition the actual flood-filled room cells into non-overlapping strips.
+ Object.defineProperty(out,'finishRects',{value:id=>{const rects=[],active=new Map();for(let j=0;j<ny;j++){const next=new Map();for(let i=0;i<nx;){if(G[j*nx+i]!==id){i++;continue}const lo=i;while(i<nx&&G[j*nx+i]===id)i++;const key=lo+':'+i,p=active.get(key)||{x0:x0+lo*s,x1:x0+i*s,y0:y0+j*s,y1:y0+(j+1)*s};p.y1=y0+(j+1)*s;next.set(key,p)}for(const [k,p] of active)if(!next.has(k))rects.push(p);active.clear();for(const [k,p] of next)active.set(k,p)}rects.push(...active.values());return rects}});
  const byId=new Map(out.map(r=>[r.id,r]));out.at=(x,y)=>{const i=Math.floor((x-x0)/s),j=Math.floor((y-y0)/s);return i<0||j<0||i>=nx||j>=ny?null:byId.get(G[j*nx+i])||null};
  // Varios dormitorios o baños: se numeran en el orden en que se leen.
  const many={};for(const r of out)many[r.name.en]=(many[r.name.en]||0)+1;const n={};for(const r of out)if(many[r.name.en]>1){const k=n[r.name.en]=(n[r.name.en]||0)+1;r.name={en:r.name.en+' '+k,es:r.name.es+' '+k}}
