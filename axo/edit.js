@@ -1,4 +1,4 @@
-import {getStructuralMetrics,quantityText,openMetricReport} from './structural-metrics-ui.mjs?v=1';
+import {getStructuralMetrics,quantityText,openMetricReport} from './structural-metrics-ui.mjs?v=2';
 import {linkedLevelChange} from './linked-levels.mjs';
 import {familyFields,familyChange,stairDimensions} from './familias.mjs';
 /* Blackline Axo · modelador (23 dic 2026). Una paleta a la derecha con cinco pestañas y un solo juego de comandos: el botón, el texto
