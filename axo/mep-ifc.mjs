@@ -16,3 +16,6 @@ export function nativeMep(e){
  else return null;
  return {cls,props:Object.fromEntries(Object.entries(dims).map(([k,v])=>[k,String(+v.toFixed(6))]))};
 }
+
+/** Explicit AXO source-linework group generated from DXF, not a modeled pipe. */
+export function mepReferenceOnly(e,part){return e?.o==='group'&&e.l==='MEP source'&&part?.k==='line'}

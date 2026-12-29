@@ -14542,14 +14542,17 @@ function cad3dNewIfcGuid(){var A='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij
 function cad3dEnsureIfcGuids(){var used=new Set(),n=0;records.forEach(function(r){if(typeof r.ifcGuid==='string'&&/^[0-3][A-Za-z0-9_$]{21}$/.test(r.ifcGuid)){if(used.has(r.ifcGuid))delete r.ifcGuid;else used.add(r.ifcGuid);}});records.forEach(function(r){if(!r.ifcGuid){var g;do{g=cad3dNewIfcGuid();}while(used.has(g));used.add(g);r.ifcGuid=g;n++;}});return n;}
 /* BIM module (IFC4 export and quantity schedules) is part of the Pro plan; 3D modeling and IFC import stay free. */
 function cad3dBimAllowed(){var P=window.CAD2D_PLAN;if(P&&P.can&&!P.can('bim')){var es=false;try{es=/^es/i.test(localStorage.getItem('cad2d-alias-language')||'')}catch(e){}if(P.upsell)P.upsell(es?'El módulo BIM (exportación IFC4 y cómputo)':'The BIM module (IFC4 export and quantities)');return false;}return true;}
+// The original 2D MEP plan stays in CAD/DXF; its display bars are not IFC building elements.
+function cad3dIfcReferenceOnly(r){return r?.type==='imported3d'&&r.ifcNativeProps?.NativeType==='mep-reference-2d'}
 function exportIFC(){
  if(!cad3dBimAllowed())return;
- if(T&&records.some(visibleRecord))cad3dEnsureIfcGuids();
- if(!T||!records.some(visibleRecord))return text('IFC: no hay geometría 3D visible');
+ const visible=records.filter(visibleRecord),eligible=visible.filter(r=>!cad3dIfcReferenceOnly(r)),referenceCount=visible.length-eligible.length;
+ if(T&&eligible.length)cad3dEnsureIfcGuids();
+ if(!T||!eligible.length)return text('IFC: no hay geometría 3D visible exportable'+(referenceCount?' · referencias MEP 2D conservadas en CAD':''));
  try{
   const groups=cad3dCollectParts(200000),of=cad3dIndexExportParts(groups);
   const model={walls:[],slabs:[],others:[],stairs:[]};
-  for(const r of records.filter(visibleRecord)){
+  for(const r of eligible){
    const st=r.styleId?(archStyle(r.type,r.styleId)||{}):{},level=r.bimLevel||null,mat=r.ifcMaterial||r.materialId||null;
    const native={NativeType:r.type,NativeId:String(r.id),Layer:layerForRecord(r)?.name,...(['pipesegment','ductsegment','lightfixture','outlet','electricdistributionboard'].includes(String(r.ifcClass||'').toLowerCase())?r.ifcNativeProps||{}:{})};
    if(cad3dIsCurtainWall(r)){
@@ -14576,18 +14579,20 @@ function exportIFC(){
   model.grid=cad3dBimGridAxes(cad3dBimGrid);
   const out=cad3dEncodeIFCBim(model,()=>crypto.getRandomValues(new Uint8Array(16)),{project:'CAD2D3D'}),rp=out.report;
   download('CAD2D3D-BIM.ifc',out.content,'application/x-step');
-  text('IFC4 BIM exportado · '+(rp.spaces?rp.spaces+' locales · ':'')+(rp.coverings?rp.coverings+' pisos · ':'')+rp.walls+' muros · '+rp.doors+' puertas · '+rp.windows+' ventanas · '+rp.openings+' huecos · '+rp.slabs+' losas · '+Object.entries(rp.others).map(e=>e[1]+' '+(CAD3D_BIM_CLASS_NAMES[e[0]]||e[0]).toLowerCase()).join(' · ')+(rp.stairFlights?' · '+rp.stairFlights+' tramos de escalera':'')+(rp.parametric?' · '+rp.parametric+' sólidos paramétricos':''));
+  text('IFC4 BIM exportado · '+(rp.spaces?rp.spaces+' locales · ':'')+(rp.coverings?rp.coverings+' pisos · ':'')+rp.walls+' muros · '+rp.doors+' puertas · '+rp.windows+' ventanas · '+rp.openings+' huecos · '+rp.slabs+' losas · '+Object.entries(rp.others).map(e=>e[1]+' '+(CAD3D_BIM_CLASS_NAMES[e[0]]||e[0]).toLowerCase()).join(' · ')+(rp.stairFlights?' · '+rp.stairFlights+' tramos de escalera':'')+(rp.parametric?' · '+rp.parametric+' sólidos paramétricos':'')+(referenceCount?' · '+referenceCount+' referencias MEP 2D conservadas en CAD, no exportadas IFC':''));
  }catch(e){text('IFC: '+(e.message||e));}
 }
 function exportIFCMesh(){
  if(!cad3dBimAllowed())return;
- if(!T||!records.some(visibleRecord))return text('IFC: no hay geometría 3D visible');
+ const visible=records.filter(visibleRecord),eligible=visible.filter(r=>!cad3dIfcReferenceOnly(r)),referenceCount=visible.length-eligible.length;
+ if(!T||!eligible.length)return text('IFC: no hay geometría 3D visible exportable'+(referenceCount?' · referencias MEP 2D conservadas en CAD':''));
+ cad3dEnsureIfcGuids();
  try{
-  const items=new Map(records.filter(visibleRecord).map(r=>[r.id,{id:r.id,name:r.name||r.type,type:r.type==='box'&&r.bimClass?r.bimClass.toLowerCase():r.type==='slab'&&r.slabKind==='roof'?'roof':r.type==='imported3d'&&r.ifcClass?r.ifcClass.toLowerCase():r.type,material:r.ifcMaterial||r.materialId,style:r.styleId,layer:layerForRecord(r)?.name,level:r.bimLevel,nativeProps:r.ifcNativeProps,ifcGuid:r.ifcGuid,triangles:[]}]));
+  const items=new Map(eligible.map(r=>[r.id,{id:r.id,name:r.name||r.type,type:r.type==='box'&&r.bimClass?r.bimClass.toLowerCase():r.type==='slab'&&r.slabKind==='roof'?'roof':r.type==='imported3d'&&r.ifcClass?r.ifcClass.toLowerCase():r.type,material:r.ifcMaterial||r.materialId,style:r.styleId,layer:layerForRecord(r)?.name,level:r.bimLevel,nativeProps:r.ifcNativeProps,ifcGuid:r.ifcGuid,triangles:[]}]));
   let count=0;trianglesWorld((p,id,mesh)=>{if(mesh?.userData?.cadCutout||mesh?.userData?.cadProfileFace)return;const item=items.get(id);if(!item)return;if(++count>120000)throw Error('IFC: máximo 120.000 caras');item.triangles.push(p);});
   const content=cad3dEncodeIFC([...items.values()],()=>crypto.getRandomValues(new Uint8Array(16)));
   download('CAD2D3D-model.ifc',content,'application/x-step');
-  text('IFC4 · '+count+' caras · native classes and assigned levels · sin vanos IFC independientes');
+  text('IFC4 · '+count+' caras · native classes and assigned levels · sin vanos IFC independientes'+(referenceCount?' · '+referenceCount+' referencias MEP 2D conservadas en CAD, no exportadas IFC':''));
  }catch(e){text(e.message||'IFC: exportación interrumpida');}
 }
 // 3MF Core package, stored ZIP entries: no external libraries, explicit millimetres.

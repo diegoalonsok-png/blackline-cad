@@ -1,4 +1,4 @@
-import {nativeMep} from './mep-ifc.mjs';
+import {nativeMep,mepReferenceOnly} from './mep-ifc.mjs';
 import {cleanRoomFinishes,roomFinishGeometry} from './room-finish.mjs?v=3';
 import {readHouse} from './ficha.mjs?v=4';
 import {cleanFamilyTypes,typedInstances} from './family-types.mjs';
@@ -319,9 +319,9 @@ export function toCAD(model){
   loose.push(p)}
  // Cada mueble va por separado, con su nombre: así la planta lo reconoce y se puede mover solo.
  const own=new Set(loose.filter(p=>p.own||p.n&&p.g).map(p=>p.own?'o'+p.own:'g'+p.g)),each=own.size&&own.size<130,setOf=p=>!each||['slab','roof','wall'].includes(p.k)?'':p.own?'o'+p.own:p.n&&p.g?'g'+p.g:'';
- for(const p of solids(loose)){const e=model.spec.extra?.[p.own-1],mep=p.k==='service'&&nativeMep(e),key=mep?[p.f,mep.cls,e.c,'o'+p.own].join('|'):[p.f,p.k==='service'?'proxy':cls[p.k]||'other',p.c,setOf(p)].join('|');if(!meshes.has(key))meshes.set(key,{p,v:[]});const v=meshes.get(key).v;faces(p,q=>{for(let i=1;i<q.length-1;i++)v.push(q[0],q[i],q[i+1])})}
+ for(const p of solids(loose)){const e=model.spec.extra?.[p.own-1],mep=p.k==='service'&&nativeMep(e),ref=mepReferenceOnly(e,p),key=mep?[p.f,mep.cls,e.c,'o'+p.own].join('|'):ref?[p.f,'proxy',p.c,'o'+p.own].join('|'):[p.f,p.k==='service'?'proxy':cls[p.k]||'other',p.c,setOf(p)].join('|');if(!meshes.has(key))meshes.set(key,{p,v:[]});const v=meshes.get(key).v;faces(p,q=>{for(let i=1;i<q.length-1;i++)v.push(q[0],q[i],q[i+1])})}
  for(const [key,{p,v}] of meshes){const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];for(const q of v)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],q[i]);hi[i]=Math.max(hi[i],q[i])}const s=hi.map((h,i)=>Math.max(.001,h-lo[i])),o=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]],[,c,,set]=key.split('|'),e=p.own?(model.spec.extra||[])[p.own-1]:null,nm=set&&(e?PIECES[e.o]?.en:{wc:'Toilet',tub:'Bathtub',basin:'Washbasin',tv:'Television'}[p.n]||p.n[0].toUpperCase()+p.n.slice(1));
-  const mep=p.k==='service'&&nativeMep(e),lev=mep&&model.spec.levels?.[e.f??p.f],meta=mep?{ifcNativeProps:{NativeType:e.o,NativeId:'AXO:'+p.own,Style:e.typeId||e.o,...(e.l?{Layer:e.l}:{}),...mep.props},...(e.mt&&MATS[e.mt]?{ifcMaterial:MATS[e.mt][4]}:{}),...(lev&&Number.isFinite(lev.z)?{bimLevel:{name:lev.n||'Level '+p.f,elevation:+(lev.z+lift).toFixed(3)}}:{})}:{};
+  const mep=p.k==='service'&&nativeMep(e),lev=mep&&model.spec.levels?.[e.f??p.f],meta=mep?{ifcNativeProps:{NativeType:e.o,NativeId:'AXO:'+p.own,Style:e.typeId||e.o,...(e.l?{Layer:e.l}:{}),...mep.props},...(e.mt&&MATS[e.mt]?{ifcMaterial:MATS[e.mt][4]}:{}),...(lev&&Number.isFinite(lev.z)?{bimLevel:{name:lev.n||'Level '+p.f,elevation:+(lev.z+lift).toFixed(3)}}:{})}:mepReferenceOnly(e,p)?{ifcNativeProps:{NativeType:'mep-reference-2d',NativeId:'AXO:'+p.own,Layer:e.l}}:{};
   records.push({id:id++,name:nm||c[0].toUpperCase()+c.slice(1)+' '+p.f,...(set?{setId:set}:{}),type:'imported3d',x:o[0],y:o[1],z:o[2]+lift,w:s[0],d:s[1],h:s[2],rot:0,layerId:'0',ifcClass:c,materialColor:col[mep?e.c:p.c],...meta,meshVertices:v.flatMap(q=>q.map((n,i)=>+Math.max(-1,Math.min(1,(n-o[i])/s[i])).toFixed(5)))})}
  return {format:'BLACKLINE-CAD3D-1',units:'m',name,records};
 }
