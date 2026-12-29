@@ -1,3 +1,4 @@
+import {cleanRoomLabels,cleanRoomOverrides} from './room-use.mjs';
 /* Blackline Axo · generador de modelos (23 dic 2026). Sin dependencias ni red: un pedido entra como tipo y medidas,
    y sale una lista de piezas en metros (x a la derecha, y hacia el fondo, z hacia arriba). La misma lista se dibuja,
    se mide, se exporta a STL/OBJ y pasa a CAD2D3D BIM. Diseños propios. */
@@ -240,6 +241,7 @@ export function clean(spec){
 const keys=v=>Array.isArray(v)?[...new Set(v.filter(q=>typeof q==='string').map(q=>q.slice(0,40)))].slice(0,40):[];
 function cleanLayers(s){const o={},own=keys(s?.layers).filter(n=>n.trim()&&!LAYERS.some(l=>l[0]===n)),hide=keys(s?.hide),lock=keys(s?.lock),skin={};for(const [k,m] of Object.entries(s?.skin||{}))if(MATS[m]&&(LAYERS.some(l=>l[0]===k)||own.includes(k)))skin[k]=m;if(own.length)o.layers=own;if(hide.length)o.hide=hide;if(lock.length)o.lock=lock;if(Object.keys(skin).length)o.skin=skin;const n=(v,a,b,d=0)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):d,tri=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v.map(q=>n(q,-1e4,1e4)):null;
  if(s?.planRaised===true)o.planRaised=true;
+ const labels=cleanRoomLabels(s?.roomLabels),overrides=cleanRoomOverrides(s?.roomOverrides);if(labels.length)o.roomLabels=labels;if(overrides.length)o.roomOverrides=overrides;
  if(Array.isArray(s?.checks)&&s.checks.length)o.checks=s.checks.slice(0,64).filter(q=>q&&['wall','extra','piece','kind','door','loose','windowConflict','window'].includes(q.k)&&[q.x,q.y,q.z].every(Number.isFinite)).map(({k,x,y,z,w,r})=>({k,x,y,z,...(k.startsWith('window')&&Number.isFinite(w)&&w>0&&w<=30&&Number.isFinite(r)?{w,r}:{})}));
  const dz=cleanDesign(s?.design);if(dz)o.design=dz;const V=(Array.isArray(s?.views)?s.views:[]).slice(0,24).map(v=>({n:String(v?.n||'').slice(0,40),az:n(v?.az,-1e5,1e5,35),el:n(v?.el,0,90,30),zoom:n(v?.zoom,.3,40,1),pan:[n(v?.pan?.[0],-1e4,1e4),n(v?.pan?.[1],-1e4,1e4)],pivot:tri(v?.pivot),persp:!!v?.persp,eye:v?.eye&&['x','y','z','yaw','pitch'].every(k=>Number.isFinite(v.eye[k]))?{x:v.eye.x,y:v.eye.y,z:v.eye.z,yaw:v.eye.yaw,pitch:v.eye.pitch}:null}));if(V.length)o.views=V;const L=(Array.isArray(s?.levels)?s.levels:[]).slice(0,60).map(v=>({n:String(v?.n||'').slice(0,40),z:n(v?.z,-50,500)}));if(L.length)o.levels=L;return o}
 /** Lo que se ve: sin las capas ocultas y con el material de cada capa. El modelo completo no cambia. */

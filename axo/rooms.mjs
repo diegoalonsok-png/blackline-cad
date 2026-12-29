@@ -1,5 +1,6 @@
 /* Blackline · ambientes de un nivel a partir de sus muros (24 dic 2026). Lo usan la lámina de corte del CAD 3D y la ficha de Axo.
    Se inunda la planta desde afuera; cada recinto cerrado es un ambiente. El nombre sale de lo que tiene adentro. */
+import {evidenceOf} from './room-use.mjs';
 const KINDS=[
  ['garage','Garage','Cochera',/\bautos?\b|\bcars?\b|coche|cochera|garage/i],
  ['bath','Bathroom','Baño',/inodoro|\bwc\b|toilet|\bba[ñn]o|bath|ducha|shower|ba[ñn]era|\btub\b|bidet|vanitory/i],
@@ -83,7 +84,7 @@ export function roomsOf(walls,things=[],{close=false,bars=[]}={}){
  out.links=(out.pair||[]).map(([a,b])=>[G[a],G[b]]).filter(q=>q[0]>0&&q[1]>0);delete out.pair;
  if(close){for(let k=out.length-1;k>=0;k--){const r=out[k],home=kindsIn(r.names).length>0;if(!home&&(r.solid<.42||r.area<1.5)){for(let c=0;c<G.length;c++)if(G[c]===r.id)G[c]=0;out.splice(k,1)}}for(const r of out)delete r.solid}
  let covered=0;for(const c of G)if(c===-1||c===-3)covered++;for(const r of out)covered+=r.n;
- for(const r of out){delete r.n;r.kinds=kindsIn(r.names);r.name=nameOf(r.kinds,r.area,r.ratio);delete r.names}
+ for(const r of out){delete r.n;r.kinds=kindsIn(r.names);r.name=nameOf(r.kinds,r.area,r.ratio);r.evidence=evidenceOf(r.names);delete r.names}
  out.sort((p,q)=>q.y-p.y||p.x-q.x);out.covered=covered*s*s;
  const byId=new Map(out.map(r=>[r.id,r]));out.at=(x,y)=>{const i=Math.floor((x-x0)/s),j=Math.floor((y-y0)/s);return i<0||j<0||i>=nx||j>=ny?null:byId.get(G[j*nx+i])||null};
  // Varios dormitorios o baños: se numeran en el orden en que se leen.
@@ -107,7 +108,7 @@ export function schedules(types,levels,es,num,extra=[]){const us=US(),ar=v=>us?U
  const of=k=>sum(R.filter(r=>r.kind===k).map(r=>r.n)),like=re=>all.filter(r=>re.test(r.name.en)).length,rows=[[L('Data','Dato'),L('Value','Valor')],[L('Doors','Puertas'),String(of('door'))],[L('Windows','Ventanas'),String(of('window'))],[L('Window area','Superficie de ventanas'),ar(sum(R.filter(r=>r.kind==='window').map(r=>r.n*r.w*r.h)))],[L('Rooms','Ambientes'),String(all.length)],[L('Bedrooms','Dormitorios'),String(like(/^Bedroom/))],[L('Bathrooms','Baños'),String(like(/^Bathroom/))],[L('Useful area','Superficie útil'),ar(sum(all.map(r=>r.area)))],[L('Area with walls','Superficie con muros'),ar(sum(levels.map(l=>l.covered||0)))],...extra];out.push({title:L('HOUSE DATA','DATOS DE LA CASA'),w:[46,28],rows});
  for(const t of out){t.W=sum(t.w);t.H=(t.rows.length+1)*5}return out}
 /** Los espacios principales: estar, comedor, cocina, dormitorios, estudio, cochera y otros de 6 m² o más. Baños, pasos y escaleras, no. */
-export const mainRoom=r=>r.area>=6&&!/^(Bathroom|Hall|Stairs)/.test(r.name.en);
+export const mainRoom=r=>r.area>=6&&!/^(Bathroom|Hall|Stairs|Storage|Laundry)/.test(r.name.en);
 /** Cotas interiores de los espacios principales: [{a,b,p,v}] en metros. off: distancia de la línea de cota al muro. */
 export function roomDims(rooms,off,boxes=[]){const out=[],hit=(v,at,a,b)=>boxes.reduce((s,q)=>{const c=v?0:1,d=v?1:0,lo=Math.max(a,q[d]),hi=Math.min(b,q[d+2]);return at>q[c]-off*.12&&at<q[c+2]+off*.12&&hi>lo?s+hi-lo:s},0);
  // Cerca del muro, del lado y a la distancia que menos muebles cruza.
