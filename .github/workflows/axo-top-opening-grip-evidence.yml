@@ -1,0 +1,29 @@
+name: AXO top hosted opening grip evidence
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'axo/opening-grips.mjs'
+      - 'axo/edit.js'
+      - 'axo/app.js'
+      - 'tests/axo-opening-grips.test.cjs'
+      - 'tests/axo-top-opening-grips-browser.test.cjs'
+      - '.github/workflows/axo-top-opening-grip-evidence.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  top-hosted-opening:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Real top selection, native grips and stale-control lifecycle
+        run: |
+          google-chrome --version
+          node --test --test-concurrency=1 tests/axo-opening-grips.test.cjs tests/axo-top-opening-grips-browser.test.cjs

@@ -251,7 +251,7 @@ export function archPlan(model,z,{solids,faces,nameOf=()=>''}){const O=globalThi
   // tread, not the bounding rectangle or the projected whole helix. On
   // the departure level treads above the cut are dashed; on the landing
   // level show only tread geometry in the actual view depth.
-  if(p.spiralTread||p.spiralPost||p.spiralRail){
+  if(p.spiralTread||p.spiralPost||p.spiralRail||p.spiralSupport){
    const e=model.spec?.extra?.[p.own-1],d=isSpiral(e?.o)?spiralSpec(e.o,e.p):null,scale=e?.s||1;
    if(p.spiralTread&&p.t==='mesh'){
     const top=Math.max(...p.polys.flat().map(v=>v[2])),base=d?top-p.tread*d.rise*scale:top-1.2,depart=z>=base-.02&&z<=base+1.6;
@@ -275,9 +275,12 @@ export function archPlan(model,z,{solids,faces,nameOf=()=>''}){const O=globalThi
    put('railing',{pts:O.rect((x+X)/2,(y+Y)/2,post?w:L,w,Math.atan2(Y-y,X-x)*180/Math.PI),closed:true});
    return;
   }
+  // Native linear rail families project their real panels/rails/posts to the railing layer,
+  // never the generic floor/furniture symbol. Their plan outline is taken from model faces.
+  if(p.k==='railing'&&/^rail-/.test(model.spec?.extra?.[p.own-1]?.o||'')){add('railing:'+p.own,'railing',p);return}
   const name=nameOf(p)||'',big=['slab','railing'].includes(p.k),kind=p.k==='stair'?'stairs':big?'floor':P.kindOf(name);if(p.k&&!['furniture','stair','slab','railing','solid','service'].includes(p.k)&&!name)return;const key=p.own?'o'+p.own:p.n&&p.g?'g'+p.g:'';if(!key){let lo=1/0,hi=-1/0;for(const s of solids([p]))faces(s,v=>{for(const w of v){lo=Math.min(lo,w[2]);hi=Math.max(hi,w[2])}});if(lo>=z-.02||hi<z-1.25)return}add(key||kind,kind,p)});
  for(const [a,b] of O.outline(cut))put('wall',{pts:[a,b]});
- const L=[...groups.values()].filter(q=>q.z0<z-.02&&q.z1>z-1.25);for(const q of L)q.t=Float64Array.from(q.t);for(const q of L){if(q.kind==='cut')continue;const over=L.filter(p=>p!==q&&p.z1>q.z0+.001&&p.b[0]<q.b[2]&&p.b[2]>q.b[0]&&p.b[1]<q.b[3]&&p.b[3]>q.b[1]).map(p=>p.t);if(q.kind!=='floor'&&q.z1-q.z0>.06&&q.b[2]-q.b[0]<5&&q.b[3]-q.b[1]<5)out.boxes.push(q.b);{const sy=drawnAs(P,q);if(sy){for(const l of sy)put(q.kind,l);continue}}for(const l of P.top(q.t,over,{max:4000,...(q.kind==='floor'?{seams:false}:{})}))put(q.kind,{pts:l})}
+ const L=[...groups.values()].filter(q=>q.z0<z-.02&&q.z1>z-1.25);for(const q of L)q.t=Float64Array.from(q.t);for(const q of L){if(q.kind==='cut')continue;const over=L.filter(p=>p!==q&&p.z1>q.z0+.001&&p.b[0]<q.b[2]&&p.b[2]>q.b[0]&&p.b[1]<q.b[3]&&p.b[3]>q.b[1]).map(p=>p.t);if(!['floor','railing'].includes(q.kind)&&q.z1-q.z0>.06&&q.b[2]-q.b[0]<5&&q.b[3]-q.b[1]<5)out.boxes.push(q.b);{const sy=drawnAs(P,q);if(sy){for(const l of sy)put(q.kind,l);continue}}for(const l of P.top(q.t,over,{max:4000,...(['floor','railing'].includes(q.kind)?{seams:false}:{})}))put(q.kind,{pts:l})}
  for(const q of out.trees?.values()||[])if(Math.abs(q.z-z+1.2)<1)for(const l of P.tree((q.x0+q.x1)/2,(q.y0+q.y1)/2,(q.x1-q.x0)/2))put('tree',l);
  for(const l of overheadOf(model,z,{solids,faces}))put('overhead',{pts:l,dash:true});out.poche=cut;return out}
 export function toDXF(model,kind,{layerOf,solids,faces,names,nameOf}){const E=[],B=[],L=new Set(),n=v=>(Math.round(v*1e5)/1e5||0).toString(),lay=k=>{const s=(names[k]||k||'0').toUpperCase().normalize('NFD').replace(/[^A-Z0-9_ -]/g,'').replace(/ /g,'_').slice(0,31)||'0';L.add(s);return s},line=(k,a,b)=>{k=k||'0';if(Math.hypot(b[0]-a[0],b[1]-a[1])>1e-4)E.push(pair(0,'LINE')+pair(8,lay(k))+pair(10,n(a[0]))+pair(20,n(a[1]))+pair(30,0)+pair(11,n(b[0]))+pair(21,n(b[1]))+pair(31,0))};

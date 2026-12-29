@@ -3157,7 +3157,7 @@ function cad3dImportObjects(objects,fileName,natives){
   if(Number.isInteger(o.color))rec.materialColor='#'+(o.color&0xffffff).toString(16).padStart(6,'0');
   if(o.props?.ifcStorey)rec.ifcStorey=o.props.ifcStorey;
   if(o.props?.ifcMaterial)rec.ifcMaterial=o.props.ifcMaterial;
-  if(['pipesegment','ductsegment','lightfixture','outlet','electricdistributionboard'].includes(o.props?.ifcClass)){if(o.props.ifcNativeProps)rec.ifcNativeProps=o.props.ifcNativeProps;if(o.props.bimLevel)rec.bimLevel=o.props.bimLevel;}
+  if(['pipesegment','ductsegment','lightfixture','outlet','electricdistributionboard'].includes(o.props?.ifcClass)||['stair','railing'].includes(o.props?.ifcClass)&&/^(?:stair-(?:spiral-(?:metal|concrete|wood)|l-steel|u-wood)|rail-(?:glass-frameless|timber-balusters|metal-cross|concrete-parapet|wall-handrail))$/.test(o.props?.ifcNativeProps?.NativeType||'')&&/^AXO:[1-9]\d*$/.test(o.props?.ifcNativeProps?.NativeId||'')){if(o.props.ifcNativeProps)rec.ifcNativeProps=o.props.ifcNativeProps;if(o.props.bimLevel)rec.bimLevel=o.props.bimLevel;}
   if(cls)rec.ifcClass=cls;
   if(o.props){if(o.props.ifcClass)rec.ifcClass=o.props.ifcClass;else if(o.props.ifcClass===null)delete rec.ifcClass;if(o.props.ifcGuid)rec.ifcGuid=o.props.ifcGuid;if(o.props.ifcSourceClass)rec.ifcSourceClass=o.props.ifcSourceClass;}
   records.push(rec);added.push(rec.id);
@@ -14556,7 +14556,7 @@ function exportIFC(){
   const model={walls:[],slabs:[],others:[],stairs:[]};
   for(const r of eligible){
    const st=r.styleId?(archStyle(r.type,r.styleId)||{}):{},level=r.bimLevel||null,mat=r.ifcMaterial||r.materialId||null;
-   const native={NativeType:r.type,NativeId:String(r.id),Layer:layerForRecord(r)?.name,...(['pipesegment','ductsegment','lightfixture','outlet','electricdistributionboard'].includes(String(r.ifcClass||'').toLowerCase())?r.ifcNativeProps||{}:{})};
+   const native={NativeType:r.type,NativeId:String(r.id),Layer:layerForRecord(r)?.name,...(['pipesegment','ductsegment','lightfixture','outlet','electricdistributionboard'].includes(String(r.ifcClass||'').toLowerCase())||['stair','railing'].includes(String(r.ifcClass||'').toLowerCase())&&/^(?:stair-(?:spiral-(?:metal|concrete|wood)|l-steel|u-wood)|rail-(?:glass-frameless|timber-balusters|metal-cross|concrete-parapet|wall-handrail))$/.test(r.ifcNativeProps?.NativeType||'')&&/^AXO:[1-9]\d*$/.test(r.ifcNativeProps?.NativeId||'')?r.ifcNativeProps||{}:{})};
    if(cad3dIsCurtainWall(r)){
     model.others.push({id:r.id,guid:r.ifcGuid,cls:'curtainwall',name:r.name||'Muro cortina',style:st.name||'Muro cortina',external:r.bimExternal,level,material:mat||'Vidrio',native,props:r.bimProps,parts:of(r.id),w:r.w,h:r.h});
    }else if(r.type==='wall'){
