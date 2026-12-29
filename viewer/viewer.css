@@ -67,7 +67,7 @@ header{flex:none;min-height:0;gap:8px 16px;flex-wrap:nowrap;padding:10px 20px}
 header nav{flex:1;min-width:0;margin-left:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;gap:12px}
 .header-tools{display:flex;gap:6px;align-items:center;flex:none}.header-tools button{font-size:13px;min-height:34px;white-space:nowrap}
 main{position:relative;flex:1;min-height:0;height:auto;grid-template-columns:minmax(290px,330px) minmax(0,1fr);align-items:stretch;overflow:hidden}
-aside{height:100%;max-height:none;overflow:auto;overscroll-behavior:contain;padding:0 15px 14px}
+aside{height:100%;max-height:none;overflow:auto;overscroll-behavior:contain;scroll-padding-top:52px;padding:0 15px 14px}
 .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:2;padding:10px 0 8px;background:#fff;border-bottom:1px solid var(--line);font-size:.95rem}
 [data-theme=dark] .panel-heading{background:#1a1d20}.panel-heading button{width:auto;margin:0;min-height:34px}#panel-close,#settings-toggle,#panel-backdrop,#palette-toggle{display:none}
 aside section{padding:12px 0}aside h1{font-size:1.25rem;margin-bottom:6px}aside .intro p{font-size:.8rem;margin-bottom:8px}.drop{min-height:75px;padding:7px}
