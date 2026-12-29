@@ -99,8 +99,20 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  const plan=(x,y)=>{const [u,v]=upperLocal([x,y,0]);return [px0+u*scale,foot-v*scale]};
  const roofless=!!r.whole;
  const cropFloor=(L,front=0,z=0)=>L.map(P=>{let V=P.map(q=>[q[0],q[1],z]);for(const [i,b,sign] of [[0,0,1],[0,w,-1],[1,front,1],[1,d,-1]])V=clip(V,i,b,sign);return V}).filter(P=>P.length>2);
- const footprintPath=(L,fn,front=0,z=0)=>cropFloor(L,front,z).map(P=>'M'+P.map(p=>xy(fn(p))).join('L')+'Z').join('');
- const floorMask=(id,fn,front=0,z=0)=>'<mask id="'+id+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'" mask-type="luminance"><path d="'+footprintPath(footprintLoops,fn,front,z)+'" fill="#ffffff" fill-rule="'+(footprint.union?'nonzero':'evenodd')+'"/><path d="'+footprintPath(footprintVoids,fn,front,z)+'" fill="#000000" fill-rule="nonzero"/></mask>';
+ // A luminance mask only exposes the white footprint. Keep identical paths,
+ // but avoid asking Chromium to allocate a paper-sized bitmap for every floor.
+ // Intersect the padded projected footprint with the former page mask bounds.
+ const footprintProjection=(L,fn,front=0,z=0)=>cropFloor(L,front,z).map(P=>P.map(fn));
+ const footprintPath=L=>L.map(P=>'M'+P.map(xy).join('L')+'Z').join('');
+ const floorMask=(id,fn,front=0,z=0)=>{
+  const white=footprintProjection(footprintLoops,fn,front,z),black=footprintProjection(footprintVoids,fn,front,z);
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for(const P of white)for(const [x,y] of P){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}
+  // Two full millimetres of bleed include rounding and anti-aliasing.
+  const x=Math.max(0,Math.floor(left-2)),y=Math.max(0,Math.floor(top-2)),X=Math.min(W,Math.ceil(right+2)),Y=Math.min(H,Math.ceil(bottom+2));
+  const box=Number.isFinite(x+y+X+Y)&&X>x&&Y>y?[x,y,X-x,Y-y]:[0,0,W,H];
+  return '<mask id="'+id+'" maskUnits="userSpaceOnUse" x="'+box[0]+'" y="'+box[1]+'" width="'+box[2]+'" height="'+box[3]+'" mask-type="luminance"><path d="'+footprintPath(white)+'" fill="#ffffff" fill-rule="'+(footprint.union?'nonzero':'evenodd')+'"/><path d="'+footprintPath(black)+'" fill="#000000" fill-rule="nonzero"/></mask>';
+ };
  const proj=([x,y,z])=>{const k=eye/(eye+y-near);return [x0+(w/2+(x-w/2)*k)*scale,bottom-(oh+(z-oh)*k)*scale]};
  const floorPlanProjection=p=>{const [x,y]=upperFromLocal(p);return [px0+x*scale,foot-y*scale]};
  const X=x0+w*scale,pX=px0+pw*scale,thin=F((look==='warmstudy'?.15:.16)*U),pale=mix(ink,paper,look==='warmstudy'?.24:.46),wood=look==='stone'?'#c5a37d':st.inks[1];
