@@ -1,0 +1,33 @@
+name: AXO complete dwelling installation evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tests/fixtures/axo-mep-complete-house.json','tests/axo-mep-complete-house-browser.test.cjs','.github/workflows/axo-complete-mep-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify complete native model and actual AXO sheet print
+        run: |
+          mkdir -p /tmp/axo-complete-mep-proof
+          node --test tests/axo-mep-complete-house-browser.test.cjs
+        env:
+          AXO_MEP_COMPLETE_PDF: /tmp/axo-complete-mep-proof/vivienda-pb-pa-instalaciones.pdf
+          AXO_MEP_COMPLETE_REPORT: /tmp/axo-complete-mep-proof/report.json
+      - name: Render actual printed pages for visual inspection
+        run: |
+          pdfinfo /tmp/axo-complete-mep-proof/vivienda-pb-pa-instalaciones.pdf
+          pdftoppm -png -scale-to 1700 /tmp/axo-complete-mep-proof/vivienda-pb-pa-instalaciones.pdf /tmp/axo-complete-mep-proof/folio
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axo-complete-house-mep-proof
+          path: /tmp/axo-complete-mep-proof/
+          if-no-files-found: error
+          retention-days: 7
