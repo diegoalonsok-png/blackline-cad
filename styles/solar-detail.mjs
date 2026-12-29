@@ -96,15 +96,15 @@ export function solarProjector(windows,parts,{local,rot,faces,slope,height,direc
     const V=cropRoom(P,b,pad);if(V.length<3)continue;
     let patch=intersect(V.map(l.to),l.rect);patch=clip(patch,p=>p[2]);
     if(!valid(patch))continue;
-    const B=uvBounds(patch),shadows=[];
+    const B=uvBounds(patch),shadows=[];let compact=!!owner?.solarCompact;
     if(withShadows)for(const f of l.occluders()){
      if(f.part===owner||!overlap(B,f.bounds))continue;
      let shadow=intersect(f.P,patch);
      // Project the front silhouette only if it intervenes in the light ray.
      shadow=clip(shadow,p=>depth(p)-f.depth(p)-.003);
-     if(valid(shadow))shadows.push(shadow.map(p=>l.from([p[0],p[1],depth(p)])));
+     if(valid(shadow)){shadows.push(shadow.map(p=>l.from([p[0],p[1],depth(p)])));compact||=!!f.part?.solarCompact}
     }
-    out.push({window:l.q,light:patch.map(l.from),shadows});
+    out.push({window:l.q,light:patch.map(l.from),shadows,...(compact?{compact:true}:{})});
    }
   }return out;
  };
@@ -113,10 +113,14 @@ export function solarProjector(windows,parts,{local,rot,faces,slope,height,direc
 export function solarDetailSVG(patches,project,{lightInk,shadowInk,power,strength,clearGlass=false,shadowOnly=false,detailed=false}={}){
  const alpha=Math.min(.94,Math.max(0,power*(clearGlass?(detailed?.94:.88):(detailed?.69:.62)))),shade=Math.min(detailed?.65:.58,Math.max(0,strength*(detailed?.56+.24*power:.50+.18*power))),mode=detailed?'refined':'basic';
  const poly=(P,ink,attr='')=>'<polygon points="'+P.map(project).map(format).join(' ')+'" fill="'+ink+'" stroke="none" '+attr+'/>';
+ // The new sanitary meshes opt in: same projected opaque silhouette union,
+ // now one fill operation instead of hundreds of individual fills. All rings
+ // use the same winding for nonzero union (no holes from opposing normals).
+ const union=P=>P.map(V=>{let Q=V.map(project);if(area(Q)<0)Q=Q.slice().reverse();return 'M'+Q.map(format).join('L')+'Z'}).join('');
  let out='';
  for(const p of patches){
   if(!shadowOnly&&p.light.length>=3&&alpha>0)out+='<g data-solar-receiver="true" data-solar-detail="'+mode+'" opacity="'+(+alpha.toFixed(3))+'">'+poly(p.light,lightInk,'data-solar-face-light="true"')+'</g>';
-  if(shade>0&&p.shadows.length)out+='<g data-solar-occlusion="true" data-solar-detail="'+mode+'" opacity="'+(+shade.toFixed(3))+'">'+p.shadows.map(V=>poly(V,shadowInk,'data-solar-shadow-face="true"')).join('')+'</g>';
+  if(shade>0&&p.shadows.length){const art=p.compact&&p.shadows.length>1?poly(p.shadows[0],shadowInk,'data-solar-shadow-face="true"')+'<path d="'+union(p.shadows.slice(1))+'" fill="'+shadowInk+'" fill-rule="nonzero" stroke="none" data-solar-shadow-face="true" data-solar-union="true"/>':p.shadows.map(V=>poly(V,shadowInk,'data-solar-shadow-face="true"')).join('');out+='<g data-solar-occlusion="true" data-solar-detail="'+mode+'" opacity="'+(+shade.toFixed(3))+'">'+art+'</g>'}
  }
  return out;
 }
