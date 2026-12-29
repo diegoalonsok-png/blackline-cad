@@ -44,6 +44,14 @@ fieldset{border:0;margin:10px 0 4px;padding:0;display:flex;gap:7px}legend{paddin
 #status{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}#status output{font:500 13px/1 'Roboto Mono',ui-monospace,monospace;white-space:pre;min-width:190px}#status div{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card)}#status button,#status select{min-height:30px;padding:0 8px;border:0;border-radius:0;font-size:13px;background:none;max-width:none}#status button+button,#status select{border-left:1.5px solid var(--line)}#status button[aria-pressed=true]{background:var(--line);color:#fff}#status button:hover{background:#ffc21a;color:var(--line)}
 #talk{width:min(860px,calc(100vw - 500px))}#snap{position:fixed;left:-7px;top:-7px;width:14px;height:14px;z-index:4;border:2px solid #f0492f;pointer-events:none}#snap.mid{border-radius:50%}
 .lev{display:grid;gap:5px}.lev>div{display:grid;grid-template-columns:minmax(0,1fr) 52px auto 30px;gap:5px}.lev.cam>div{grid-template-columns:minmax(0,1fr) auto 30px}.lev input{min-width:0;border:0;border-bottom:1.5px solid var(--line);background:none;padding:0;border-radius:0}.lev button{min-height:32px;padding:0 8px;font-size:13px}
+/* Storey datum and relative height share the native level palette. */
+.lev.heights>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;padding:8px;border:1px solid var(--line);border-radius:5px}
+.lev.heights .lev-name{grid-column:1/-1;font-weight:600;min-height:23px}
+.lev.heights label{display:grid;min-width:0;gap:3px;font-size:11px}
+.lev.heights label input{width:100%;font-size:14px;padding:3px 0}
+.lev.heights .lev-link{grid-column:1/-1;font-size:11px;margin:0;overflow-wrap:anywhere}
+.lev.heights .lev-actions{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+
 @media(max-width:1180px) and (min-width:901px){#status output{display:none}#bar button{padding:0 9px}}
 @media(max-width:900px){#talk{width:min(680px,calc(100vw - 32px))}#bar{left:14px;right:14px;top:200px}#fly{left:14px;right:14px;top:246px;max-height:44dvh}#status output{display:none}#status{overflow:hidden}#status div{width:100%}.set{grid-template-columns:repeat(3,1fr)}.set .cmd{grid-column:1/-1}}
 header nav a.go.plain{background:var(--card)!important;color:var(--line)!important}
