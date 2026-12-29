@@ -5,12 +5,12 @@ const $=id=>document.getElementById(id),T=globalThis.BlacklinePlanTrace,A=global
 let lang=new URLSearchParams(location.search).get('lang')==='es'?'es':'en';
 const L=(a,b)=>lang==='es'?a:b,source=document.createElement('canvas'),preview=$('preview');
 let file=null,pdf=null,pdfPage=1,renderScale=1,method='raster',points=[],points2=[],marking=false,markTarget=1,drawing=null,busy=false;
-let statusPair=null,statusError=false,loopState=null,loopRunning=false,loopCancel=false,loopRevision=0;
+let statusPair=null,statusError=false,loopState=null,loopRunning=false,loopCancel=false,loopRevision=0,transfer=null,vectorAPI=null;
 const parseCAD=text=>CAD2DDxfParser.parse(text,{explodeInserts:true,tagBlocks:true});
 function status(es,en,error=false){statusPair=[es,en];statusError=error;$('status').textContent=L(es,en);$('status').classList.toggle('error',error)}
 function translate(){
  document.documentElement.lang=lang;for(const n of document.querySelectorAll('[data-es]')){n.dataset.en??=n.textContent;n.textContent=L(n.dataset.es,n.dataset.en)}
- $('language').textContent=L('English','Español');$('back').href='/convert/?lang='+lang;$('mind').href='/mind/?lang='+lang;
+ $('language').textContent=L('English','Español');$('back').href='/convert/?lang='+lang;$('mind').href='/mind/?lang='+lang;if(!$('mind-result').hidden&&$('mind-result').dataset.token)$('mind-result').href='/mind/?lang='+lang+'#mind-result='+$('mind-result').dataset.token;
  if(statusPair)status(...statusPair,statusError);renderLoop();update();
 }
 function refValue(n){const key=n===1?'':'2';return {kind:$('referenceType'+key).value,points:n===1?points:points2,metres:Number($('metres'+key).value)*($('units'+key).value==='cm'?.01:1)}}
@@ -37,7 +37,8 @@ function updateCalibration(){
  return c;
 }
 function update(){
- const cal=updateCalibration(),ok=cal.ok;
+ const cal=updateCalibration(),ok=cal.ok,live=!!transfer&&Date.now()<transfer.expiresAt;
+ $('mind-transfer').hidden=!transfer;$('send-mind').disabled=busy||!drawing||!ok||!drawing.calibration||!live;$('mind-context').textContent=transfer?live?L('Archivo original de Mind conservado localmente. El DXF volverá sólo a su conversación de origen.','Original file from Mind retained locally. The DXF returns only to its originating chat.'):L('Venció el enlace de Mind. Descargá el DXF y adjuntalo manualmente.','Mind link expired. Download the DXF and attach it manually.'):'';
  $('mark').disabled=busy||!file;$('review').disabled=busy||!file||!ok;$('dxf').disabled=$('dwg').disabled=$('calibration-report').disabled=busy||!drawing||!ok;
  $('file').disabled=$('page').disabled=$('mode').disabled=$('metres').disabled=$('threshold').disabled=$('invert').disabled=$('minArea').disabled=$('imageMethod').disabled=$('normalizeLight').disabled=$('exportBlocks').disabled=$('recognizeDoors').disabled=$('recognizeWindows').disabled=busy;
  $('architectSettings').hidden=$('imageMethod').value!=='architectural';$('layerLegend').hidden=!drawing?.layers;$('audit').hidden=!drawing?.audit;if(drawing?.audit){const a=drawing.audit,t=a.thickness?a.thickness.map(v=>(v*100).toFixed(1)).join('–')+' cm':'–';$('audit').textContent=L('Capataz · espesores de franjas: '+t+'; '+a.contacts+' encuentros de rectángulos; '+a.unsupportedPixels+' píxeles de muro sin soporte. '+a.outlineBands+' franjas delineadas ('+a.outlinedArea.toFixed(2)+' m² de interior reconstruido). Puertas candidatas: '+a.doorCandidates+'; posibles ventanas: '+(a.windowCandidates||0)+'; tinta de ventanas con soporte: '+(a.windowInkPixels||0)+' px; tinta residual: '+(a.residualInkPixels??'–')+' px. Sin certificación semántica.','Foreman · strip thickness: '+t+'; '+a.contacts+' rectangle contacts; '+a.unsupportedPixels+' unsupported wall pixels. '+a.outlineBands+' outlined bands ('+a.outlinedArea.toFixed(2)+' m² reconstructed interior). Door candidates: '+a.doorCandidates+'; possible windows: '+(a.windowCandidates||0)+'; supported window ink: '+(a.windowInkPixels||0)+' px; residual ink: '+(a.residualInkPixels??'–')+' px. No semantic certification.')}
@@ -45,8 +46,8 @@ function update(){
  $('rasterSettings').hidden=!!pdf&&method==='vector'&&$('mode').value==='auto';
  $('instructions').textContent=file?(marking?L('Marcá dos extremos de la referencia '+markTarget+'.','Mark both ends of reference '+markTarget+'.'):L('Comprobá que la referencia coincide con la cota.','Check that the reference matches the dimension.')):L('Cargá una planta para empezar.','Load a floor plan to begin.');
 }
-function invalidate(){loopRevision++;loopCancel=true;loopState=null;drawing=null;renderLoop();draw();update()}
-function resetLoop(){loopState=null;renderLoop();$('showDiff').checked=false}
+function invalidate(){$('mind-result').hidden=true;loopRevision++;loopCancel=true;loopState=null;drawing=null;renderLoop();draw();update()}
+function resetLoop(){$('mind-result').hidden=true;loopState=null;renderLoop();$('showDiff').checked=false}
 function draw(){
  if(!file||source.width<2)return;
  preview.width=source.width;preview.height=source.height;const g=preview.getContext('2d');g.fillStyle='white';g.fillRect(0,0,preview.width,preview.height);if($('showSource').checked)g.drawImage(source,0,0);
@@ -97,8 +98,8 @@ async function loadPage(){
  pdfPage=n;resetCalibration();
  status(method==='vector'?'PDF vectorial detectado; se extraerán líneas y textos.':'PDF escaneado o mixto; se trazará la página completa.',method==='vector'?'Vector PDF detected; lines and text will be extracted.':'Scanned or mixed PDF; the full page will be traced.');
 }
-async function load(f){
- if(busy)return;busy=true;update();status('Leyendo archivo…','Reading file…');
+async function load(f,from=null){
+ if(busy)return;transfer=null;$('mind-result').hidden=true;$('mind-transfer-status').textContent='';if(!from&&location.hash.startsWith('#mind-source='))history.replaceState(null,'',location.pathname+location.search);busy=true;update();status('Leyendo archivo…','Reading file…');
  try{
   if(!f||!f.size||f.size>50*1048576||! /\.(jpe?g|png|pdf)$/i.test(f.name))throw Error('format');
   if(pdf)await pdf.destroy();pdf=null;file=null;drawing=null;resetLoop();points=[];preview.width=preview.height=1;$('filename').textContent='';
@@ -109,9 +110,9 @@ async function load(f){
    const img=await createImageBitmap(f);try{sized(img.width,img.height);const g=source.getContext('2d',{willReadFrequently:true});g.fillStyle='white';g.fillRect(0,0,source.width,source.height);g.drawImage(img,0,0,source.width,source.height)}finally{img.close()}
    method='raster';resetCalibration();status('Imagen cargada. Marcá la referencia.','Image loaded. Mark the reference.');
   }
-  file=f;$('filename').textContent=f.name+(pdf?' · '+pdf.numPages+' PDF':' · '+source.width+' × '+source.height+' px');draw();
+  file=f;transfer=from;$('filename').textContent=f.name+(pdf?' · '+pdf.numPages+' PDF':' · '+source.width+' × '+source.height+' px');draw();
  }catch(e){file=null;preview.width=preview.height=1;$('pageLabel').hidden=$('modeLabel').hidden=true;report(e)}
- finally{busy=false;$('file').value='';update()}
+ finally{busy=false;$('file').value='';update()}return !!file;
 }
 const errors={
  format:['Elegí JPG, PNG o PDF válido de hasta 50 MB.','Choose a valid JPG, PNG or PDF up to 50 MB.'],
@@ -162,7 +163,7 @@ function renderLoop(){
 }
 function selectCandidate(index){
  const selected=loopState?.choices.find(c=>c.index===index);if(!selected)return;
- const r=selected.candidate;loopState.selected=index;
+ const r=selected.candidate;loopState.selected=index;$('mind-result').hidden=true;
  drawing={calibration:drawing?.calibration||loopState.calibration,text:r.text,paths:r.paths,layers:r.layers,doors:r.doors,windows:r.windows||[],raster:true,audit:r.audit,diff:F.auditDXF(parseCAD(r.text),loopState.ref,r.audit,true)};
  const w=r.counts[A.WALL],n=r.counts[A.REVIEW]+r.counts[A.TRACE];
  status(w+' rectángulos de muro candidatos · '+r.doors.length+' puertas candidatas · '+(r.windows?.length||0)+' ventanas candidatas · '+n+' contornos por revisar. No son muros certificados.',w+' candidate wall rectangles · '+r.doors.length+' door candidates · '+(r.windows?.length||0)+' window candidates · '+n+' outlines for review. Not certified walls.');
@@ -212,5 +213,15 @@ $('dwg').onclick=async()=>{
   download(out,'dwg');status(drawing.calibration?.estimated?'DWG generado con ESCALA ESTIMADA; comprobá medidas antes de usar.':'DWG generado; verificá geometría y unidades en CAD.',drawing.calibration?.estimated?'DWG generated with ESTIMATED SCALE; verify dimensions before use.':'DWG generated; verify geometry and units in CAD.');
  }catch(e){report(e)}finally{busy=false;update()}
 };
+$('send-mind').onclick=async()=>{
+ if(busy||!transfer||!drawing?.calibration||!calibrationNow().ok||!vectorAPI)return;if(Date.now()>=transfer.expiresAt){update();return}
+ const token=vectorAPI.vectorToken(),url='/mind/?lang='+lang+'#mind-result='+token,source=transfer,art=drawing,loop=loopState;
+ let w=null;try{w=window.open('about:blank','_blank');if(w)w.opener=null}catch{}
+ busy=true;$('mind-result').hidden=true;update();const note=$('mind-transfer-status');note.textContent=L('Preparando el DXF local y su informe…','Preparing local DXF and report…');
+ try{const review=vectorAPI.reviewRecord(loop,art.raster);await vectorAPI.putVectorResult(window.caches,source.token,art.text,art.calibration,review,{token});const a=$('mind-result');a.dataset.token=token;a.href=url;a.hidden=false;note.textContent=L('DXF y procedencia preparados. Si no se abrió Mind, usá el enlace. La revisión semántica sigue pendiente.','DXF and provenance prepared. If Mind did not open, use the link. Semantic review remains pending.');try{if(w&&!w.closed)w.location.href=url}catch{}}
+ catch(e){console.warn('Vector handoff',e);try{w?.close()}catch{}note.textContent=L('No se completó el envío local. Descargá el DXF y el informe de escala y adjuntalos en Mind.','Local return did not finish. Download the DXF and scale report and attach them in Mind.')}
+ finally{busy=false;update()}
+};
 translate();
+(async()=>{if(!location.hash.startsWith('#mind-source='))return;try{vectorAPI=await import('../mind/plan-vector-handoff.mjs?v=1');const token=vectorAPI.parseVectorHash(location.hash,'mind-source'),r=token?await vectorAPI.readVectorSource(window.caches,token):null;if(r&&await load(r.file,r.meta))return;status('No se encontró el original de Mind o venció el enlace. Elegí el archivo manualmente.','Mind source not found or link expired. Select the file manually.',true)}catch(e){console.warn('Vector handoff',e);status('No se pudo abrir el original local. Elegí el archivo manualmente.','Could not open the local original. Select the file manually.',true)}})();
 })();
