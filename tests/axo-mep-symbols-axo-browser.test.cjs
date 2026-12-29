@@ -32,9 +32,10 @@ test('browser: real AXO sanitary symbol insert, edit, native plan DXF and scale-
   await call('Page.navigate',{url:base+'/axo/?lang=es'});await until('window.AXO?.ready');
   const raw={type:'blank',p:{w:20,d:16},ground:'none',levels:[{n:'PB',z:0}],extra:[
     {o:'slab',p:{w:8,d:6,h:.2},x:0,y:0,z:-.2},
+    {o:'flatroof',p:{w:8.8,d:6.8,h:.24,b:0},x:0,y:0,z:2.7}, // explicit non-auto roof, so AutoSheet does not invent one
     ...[{x:0,y:-3,r:0,w:8},{x:0,y:3,r:0,w:8},{x:-4,y:0,r:90,w:6},{x:4,y:0,r:90,w:6}].map(q=>({o:'wall',x:q.x,y:q.y,z:0,r:q.r,p:{w:q.w,h:2.7,t:.2}})),
     {o:'group',l:'MEP source',z:0,parts:[{t:'bar',k:'line',a:[-3,0,.006],b:[-1,0,.006],s:.012,c:2,lay:'AGUA_FRIA'}]}
-  ],layers:['MEP source'],hide:['MEP source']};
+  ],layers:['MEP source'],hide:['MEP source','roofs']};
   await ev('AXO.put('+JSON.stringify(raw)+');AXO.ed.open("model");true');await until('document.querySelector("#mep-symbols")');
   const before=await ev('JSON.stringify(AXO.spec.extra)');
   const btn=async (id,text)=>ev(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(id+' button')})].find(x=>x.textContent.trim()===${JSON.stringify(text)});if(!b)throw Error('button '+${JSON.stringify(text)});b.click();return true})()`);
