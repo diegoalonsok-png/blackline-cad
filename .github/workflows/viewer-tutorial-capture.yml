@@ -1,0 +1,37 @@
+name: Viewer tutorial actual browser recording
+on:
+  pull_request:
+    branches: ['feat/standalone-dwg-dxf-viewer']
+    paths: ['scripts/viewer-tutorial.browser.cjs','.github/workflows/viewer-tutorial-capture.yml']
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, es]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install recording encoder
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Record actual local DWG workflow
+        run: |
+          google-chrome --version
+          ffmpeg -version
+          mkdir -p /tmp/viewer-film
+          node scripts/viewer-tutorial.browser.cjs ${{ matrix.lang }} /tmp/viewer-film
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,pix_fmt,codec_type -of json /tmp/viewer-film/viewer-${{ matrix.lang }}.mp4
+          ffmpeg -v error -i /tmp/viewer-film/viewer-${{ matrix.lang }}.mp4 -f null -
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: viewer-film-${{ matrix.lang }}
+          path: /tmp/viewer-film/
+          if-no-files-found: error
+          retention-days: 7
