@@ -2,7 +2,7 @@ name: Native AEC interoperability evidence
 on:
   pull_request:
     branches: [main]
-    paths: ['viewer/**','axo/app.js','axo/model.mjs','axo/plan-import.mjs','cad-dwg-aec.mjs','cad-dwg-local-worker.js','cad-dxf-proxy-2d.js','dwg-wasm/**','tests/axo-plan-import*','tests/viewer-aec-evidence.browser.cjs','.github/workflows/aec-compat-evidence.yml']
+    paths: ['viewer/**','axo/app.js','axo/model.mjs','axo/plan-import.mjs','cad-dwg-aec.mjs','cad-dwg-local-worker.js','cad-dxf-proxy-2d.js','dwg-wasm/**','tests/axo-plan-import*','tests/viewer-aec-evidence.browser.cjs','tests/stock-house-aec-evidence.browser.cjs','.github/workflows/aec-compat-evidence.yml']
 permissions:
   contents: read
 jobs:
@@ -22,4 +22,4 @@ jobs:
       - name: Real local Viewer and AXO browser import evidence
         run: |
           export BLACKLINE_AEC_FIXTURES="$RUNNER_TEMP/aec-fixtures"
-          node --test tests/axo-plan-import.test.cjs tests/axo-plan-import-evidence.browser.cjs tests/viewer-aec-evidence.browser.cjs
+          node --test tests/axo-plan-import.test.cjs tests/axo-plan-import-evidence.browser.cjs tests/viewer-aec-evidence.browser.cjs tests/stock-house-aec-evidence.browser.cjs
