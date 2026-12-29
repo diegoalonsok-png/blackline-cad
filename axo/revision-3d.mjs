@@ -5,8 +5,9 @@ import {changes,correct,look,weight} from './obra.mjs';
 import {settle} from './sheets.mjs';
 import {unresolved} from './revision.mjs';
 import {drainageAudit,repairDrainage} from './drainage.mjs';
+import {gradeAudit} from './access-grade.mjs';
 
-const review=({levels,extra})=>{const rows=levels.flatMap((L,i)=>look(L).map(e=>({...e,floor:i}))),seen=new Set(rows.filter(e=>e.drainage).map(e=>e.code+'|'+e.piece));return [...rows,...drainageAudit(extra).filter(e=>!seen.has(e.code+'|'+e.piece))]};
+const review=({levels,extra,model})=>{const rows=levels.flatMap((L,i)=>look(L).map(e=>({...e,floor:i}))),seen=new Set(rows.filter(e=>e.drainage).map(e=>e.code+'|'+e.piece));return [...rows,...drainageAudit(extra).filter(e=>!seen.has(e.code+'|'+e.piece)),...(!levels.length?gradeAudit(model.spec,model):[])]};
 function safer(before,after,a,b){
  if(before.levels.length!==after.levels.length||before.extra.length!==after.extra.length||
     before.made.length!==after.made.length||unresolved({openings:before.made},after.made).length)return false;
