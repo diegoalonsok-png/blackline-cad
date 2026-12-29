@@ -108,16 +108,48 @@ def match(pred,truth,cal):
     for _,i,j in sorted(edges):
         if i not in p and j not in t:p.add(i);t.add(j)
     return {"tp":len(t),"fp":len(pred)-len(p),"fn":len(truth)-len(t)}
-def proposals(rects,wall,gray,k):
+def scanline_bands(wall,k):
+    """Recover opposing jamb intervals across wall-mask partition boundaries.
+    Wall rectangles are an exact pixel union, but horizontal decomposition may
+    fragment a physical face at a perpendicular partition. Only actual runs
+    in the unchanged mask contribute. No new wall ink or geometric closing.
+    """
+    candidate=set()
+    if not 0<k<=.02:return []
+    for axis in (0,1):
+        a=wall if axis==0 else wall.T
+        active={}
+        def finish(key,state):
+            b,e=key;left,right,y0,y1=state
+            if not .073<=(y1-y0)*k<=.425:return
+            if min(b-left,right-e)*k<.075 or max(b-left,right-e)*k<.55:return
+            for u,v in ((left,b),(e,right)):
+                q=(u,y0,v,y1) if axis==0 else (y0,u,y1,v)
+                x0,y0q,x1,y1q=q
+                if x1>x0 and y1q>y0q and wall[y0q:y1q,x0:x1].all():candidate.add(q)
+        for i,row in enumerate(a):
+            edges=np.flatnonzero(np.diff(np.r_[0,row.astype(np.int8),0]))
+            runs=list(zip(edges[::2],edges[1::2]));next0={}
+            for (left,b),(e,right) in zip(runs,runs[1:]):
+                if not .55<=(e-b)*k<=1.25 or e-b<28:continue
+                if min(b-left,right-e)*k<.075 or max(b-left,right-e)*k<.55:continue
+                key=(int(b),int(e));old=active.pop(key,None)
+                next0[key]=(max(int(left),old[0]),min(int(right),old[1]),old[2],i+1) if old else (int(left),int(right),i,i+1)
+            for key,state in active.items():finish(key,state)
+            active=next0
+        for key,state in active.items():finish(key,state)
+    return [list(q) for q in sorted(candidate)]
+def proposals(rects,wall,gray,k,enhanced=False):
     h,w=wall.shape;out=[];seen=set();wallF=wall.astype(np.float32);dark=((gray<205)&(wall==0)).astype(np.uint8)
     if k>.02:return out
+    if enhanced:rects=rects+scanline_bands(wall,k)
     # Opposing raster wall bands, independent of truth. Require empty
     # opening and measured opposing faces, then enumerate possible hinges.
     for axis in (0,1):
         rr=[]
         for x0,y0,x1,y1 in rects:
             a,b,c,d=(x0,x1,y0,y1) if axis==0 else (y0,y1,x0,x1)
-            if .073<=(d-c)*k<=.425 and (b-a)*k>=.18:rr.append((a,b,c,d))
+            if .073<=(d-c)*k<=.425 and (b-a)*k>=(.075 if enhanced else .18):rr.append((a,b,c,d))
         for a,b,c,d in rr:
             for e,f,g,i in rr:
                 gap=e-b;t=min(d-c,i-g);overlap=min(d,i)-max(c,g)
@@ -286,7 +318,7 @@ def run(out):
     model=train(groups["train"]);infer(model,groups["validation"])
     cut=threshold(groups["validation"],"score");heur=threshold(groups["validation"],"heuristic")
     torch.save(model.state_dict(),out/"research-only-weights.pt")
-    frozen={"seed":SEED,"torch":torch.__version__,"modelSHA256":hashlib.sha256((out/"research-only-weights.pt").read_bytes()).hexdigest(),"scoreCut":cut,"heuristicCut":heur}
+    frozen={"seed":SEED,"torch":torch.__version__,"modelSHA256":hashlib.sha256(b"".join(name.encode()+v.detach().cpu().numpy().tobytes() for name,v in sorted(model.state_dict().items()))).hexdigest(),"checkpointSHA256":hashlib.sha256((out/"research-only-weights.pt").read_bytes()).hexdigest(),"scoreCut":cut,"heuristicCut":heur}
     (out/"frozen-before-holdout.json").write_text(json.dumps(frozen,indent=2));print("FROZEN",json.dumps(frozen),flush=True)
     gather("holdout");infer(model,groups["holdout"])
     if len(groups["holdout"])<5:raise ValueError("insufficient registered holdout groups")

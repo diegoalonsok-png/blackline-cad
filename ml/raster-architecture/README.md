@@ -30,3 +30,7 @@ after installing CPU torch and image dependencies (pinned in CI workflow).
 Weights and report are downloadable as Actions artifacts, never loaded by site.
 Candidate compilation re-reads actual editable LINE/ARC/INSERT geometry and independently checks source arc and leaf support at the existing strict 92% rule. The browser workflow tests the actual DXF→DWG→DXF worker on up to two research proposal drawings. All original review geometry/residual is retained (can overlap proposal strokes), so these artifacts are NOT APPROVED, not deployable/automatic semantic replacements. Before any product integration, validate safe residual separation and furniture false positives. A
 negative/no-improvement result is valid research evidence.
+
+## Second, pre-declared experiment
+
+`train_doors_v2.py` preserves v1 train and validation groups, permanently excludes v1 holdout, and chooses a new holdout only from previously unused geometry groups. It adds exact scanline-supported wall bands at opposing jambs, including short wall ends, to overcome decomposition fragmentation. The same arc/leaf source gate, candidate ranking and independent CAD stroke gate apply. Any improved proposal recall and false positives are reported separately from independent CAD source support; no publication if the latter fails.
