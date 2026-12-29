@@ -1,6 +1,6 @@
 /* Blackline Axo · piezas sueltas y paramétricas (23 dic 2026): estructura, cerramientos, techos, circulación, sólidos,
    operaciones entre sólidos y muebles. Cada pieza guarda sus medidas, no su malla: se puede volver a editar siempre. Metros. */
-import {roofSkin,convexOutline} from './roof-geometry.mjs?v=1';import {drainageOf,withDrainage,drainageFaces} from './drainage.mjs';
+import {roofSkin,roofOutline} from './roof-geometry.mjs?v=2';import {drainageOf,withDrainage,drainageFaces} from './drainage.mjs';
 import {Kit,FURN,put,solids,faces,ears} from './model.mjs';import {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN,MATS,itemLayer} from './colors.mjs';
 import {WINDOWS,DOORS,styleOf} from './leaves.mjs';import {drawn} from './kit.mjs';
 const TAU=Math.PI*2,P=(key,en,es,min,max,step,unit,def)=>({key,en,es,min,max,step,unit,def}),S=(key,en,es,def)=>({key,en,es,bool:true,def}),O=(key,en,es,opts,def)=>({key,en,es,opts,def});
@@ -140,7 +140,7 @@ export function cleanPiece(e,deep=0){
   const v=e.p?.[key];if(v==='none'||Number.isFinite(v)&&Math.abs(v)<=p.w/2)p[key]=v;
  }
  if(['window','glassdoor'].includes(e.o)&&Number.isInteger(e.leaves)&&e.leaves>=2&&e.leaves<=12)r.leaves=e.leaves;
- if(e.o==='roofskin'){const q=convexOutline(e.pts);if(!q||roofSkin(q,p).error)return null;r.pts=q}
+ if(e.o==='roofskin'){const q=roofOutline(e.pts,p.mode);if(!q||roofSkin(q,p).error)return null;r.pts=q}
  if(e.o==='flatroof'&&e.walk===false)r.walk=false;
  if(e.o==='flatroof'&&e.drainageReview==='terrace-label-no-access')r.drainageReview=e.drainageReview;
  if(['slab','flatroof'].includes(e.o)&&typeof e.drainageSource==='string')r.drainageSource=e.drainageSource.slice(0,40);
