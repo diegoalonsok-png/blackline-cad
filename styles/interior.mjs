@@ -8,7 +8,7 @@ import {build,solids,faces} from '../axo/model.mjs';
 import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=4';
 import {curtainParts,objectLamps,windowOpenings} from './presentation.mjs?v=2';
 import {detailMaterial,detailPatterns,patternFor,tone as detailTone} from './visual-detail.mjs?v=1';
-import {solarProjector,solarDetailSVG} from './solar-detail.mjs?v=5';
+import {solarProjector,solarDetailSVG} from './solar-detail.mjs?v=6';
 
 const F=n=>+n.toFixed(3),xy=p=>p.map(F).join(','),D=Math.PI/180;
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -199,7 +199,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
     let color=wall?(N[2]>.8?dark:mix(st.paper,ink,N[0]<0?.23:.12)):st.inks[p.c]||st.inks[0];
     if(roomLights)color=mix(color,'#fff5df',.13);
     if(objectLights)for(const q of lighting){const m=V.reduce((a,v)=>a.map((x,i)=>x+v[i]/V.length),[0,0,0]),d2=m.reduce((a,v,i)=>a+(v-upperFromLocal(q.local)[i])**2,0);if(d2<5)color=mix(color,'#fff0c7',.23/(1+d2))}
-    const material=enhanced&&!wall&&!glass?patternFor(detailMaterial(e.o)):null,attr=curve?'stroke="none"':cutPen;
+    const material=enhanced&&!wall&&!glass?patternFor(p.visualMaterial||detailMaterial(e.o)):null,attr=curve?'stroke="none"':cutPen;
     const beam=glass?'':detailLight(V.map(fromUpper),toSectionNormal(N),p,Pcut);
     let path=shape(V,glass?'url(#glass)':enhanced&&!wall?grade(color,N):color,beam&&!curve?'stroke="none"':attr)+beam;
     if(material)path+=shape(V,'url(#'+di+'-'+material+')','stroke="none" data-detail-plan-material="true"');
@@ -322,7 +322,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
    const baseFace=mix(color,ink,Math.max(0,.065-N[2]*.09-N[0]*.065)),faceInk=glass?'url(#glass)':cabinet&&p.c===1&&N[1]<-.9?'url(#timber)':enhanced?grade(baseFace,N):baseFace;
    const projected=P.map(proj),beam=glass?'':detailLight(P,N,p,proj);
    let path=poly(projected,faceInk,curve||beam?'stroke="none"':'')+beam;
-   if(enhanced&&!wall&&!glass){const kind=detailMaterial(item),k=patternFor(kind);if(k)path+=poly(projected,'url(#'+di+'-'+k+')','data-detail-material="'+kind+'" stroke="none"');if(!curve&&projected.length>2){const e=projected.map((v,i)=>[v,projected[(i+1)%projected.length]]).sort((a,b)=>(a[0][1]+a[1][1])-(b[0][1]+b[1][1]))[0];path+=line(e[0],e[1],'data-detail-edge="true" stroke="'+detailTone(baseFace,paper,.44)+'" stroke-width="'+F(.24*U)+'" stroke-opacity=".7"')}}
+   if(enhanced&&!wall&&!glass){const kind=p.visualMaterial||detailMaterial(item),k=patternFor(kind);if(k)path+=poly(projected,'url(#'+di+'-'+k+')','data-detail-material="'+kind+'" stroke="none"');if(!curve&&projected.length>2){const e=projected.map((v,i)=>[v,projected[(i+1)%projected.length]]).sort((a,b)=>(a[0][1]+a[1][1])-(b[0][1]+b[1][1]))[0];path+=line(e[0],e[1],'data-detail-edge="true" stroke="'+detailTone(baseFace,paper,.44)+'" stroke-width="'+F(.24*U)+'" stroke-opacity=".7"')}}
    if(rear&&wetRoom){
     path='<g data-wet-rear-finish="true">'+path;
     const [x0,x1,z0,z1]=limits(P.map(([x,,z])=>[x,z]));

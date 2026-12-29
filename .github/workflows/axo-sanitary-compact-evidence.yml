@@ -1,0 +1,31 @@
+name: Compact sanitary visual evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/model.mjs','axo/sanitary-visual.mjs','styles/solar-detail.mjs','styles/interior.mjs','tests/axo-sanitary-visual.test.cjs','tests/axo-sanitary-visual-browser.test.cjs','tests/styles-sanitary-solar-compact.test.cjs','.github/workflows/axo-sanitary-compact-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source geometry, compact silhouette union and actual browser before/after
+        run: |
+          git fetch --depth=1 origin 7e71d9ed6d9947106dc635308ae988f977235c3e
+          mkdir -p /tmp/axo-sanitary-proof
+          node --test --test-concurrency=1 tests/axo-sanitary-params.test.cjs tests/axo-sanitary-visual.test.cjs tests/styles-bathroom-semantics.test.cjs tests/styles-solar-detail.test.cjs tests/styles-sanitary-solar-compact.test.cjs tests/axo-sanitary-visual-browser.test.cjs
+        env:
+          AXO_SANITARY_PROOF: /tmp/axo-sanitary-proof
+          AXO_SANITARY_BASE: 7e71d9ed6d9947106dc635308ae988f977235c3e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axo-styles-sanitary-compact-before-after
+          path: /tmp/axo-sanitary-proof/
+          if-no-files-found: error
+          retention-days: 7
