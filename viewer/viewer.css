@@ -47,3 +47,16 @@ header button:hover:not(:disabled),.toolbar button:hover:not(:disabled),#pdf-sav
 .zoom-tools output,[data-theme=dark] .zoom-tools output{min-width:44px;text-align:center;font-variant-numeric:tabular-nums;color:#15181b;margin:0}
 @media(max-width:880px){header{padding:12px 14px;gap:8px 16px}nav{gap:4px 12px}.toolbar button{min-height:40px;font-size:14px}}
 @media(max-width:540px){header{padding:10px 14px}nav{width:100%;margin-left:0;gap:4px 12px}nav a{font-size:14px}.toolbar{padding:8px}.export-tools{gap:6px}.export-tools button{font-size:13px}.paper-area .zoom-tools{right:8px;bottom:8px}}
+
+/* Styles' exact swatch card, applied only to an explicitly chosen viewer sheet appearance. */
+#viewer-swatch{align-self:center;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 18px;margin:14px 14px 8px;padding:10px 14px;background:var(--header-paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 14px #1b1e2a1f;max-width:calc(100% - 28px)}
+#viewer-swatch .sq{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#viewer-swatch .sq label{position:relative;display:grid;gap:4px;justify-items:center;cursor:pointer;font-size:11.5px;line-height:1.2;font-variant-numeric:tabular-nums;margin:0}
+#viewer-swatch .sq i{width:58px;height:44px;border-radius:9px;border:1px solid #00000026;transition:transform .12s}#viewer-swatch .sq label:hover i{transform:translateY(-2px)}
+#viewer-swatch .sq input{position:absolute;inset:0;width:100%;height:100%;opacity:0;min-height:0;padding:0;cursor:pointer}#viewer-swatch .sq input:focus-visible~i{outline:3px solid #2b62e3;outline-offset:2px}
+#viewer-swatch .sets{display:grid;grid-template-columns:repeat(4,auto);gap:6px}#viewer-swatch .sets button{display:flex;gap:3px;min-height:0;padding:4px;border-radius:9px;border-color:var(--line)}#viewer-swatch .sets i{width:13px;height:17px;border-radius:4px;border:1px solid #0000001f}
+#viewer-swatch [aria-pressed=true]{outline:2px solid var(--sun);outline-offset:1px}
+#viewer-swatch .palette-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;flex-basis:100%}#viewer-swatch .palette-actions button{min-height:28px;padding:3px 8px;font-size:.75rem}#viewer-palette-status{font-size:.72rem}
+@media(max-width:880px){#viewer-swatch .sq i{width:44px;height:36px}}
+@media(max-width:540px){#viewer-swatch{margin:8px 8px 4px;padding:8px;max-width:calc(100% - 16px);gap:6px}#viewer-swatch .sq{gap:4px}.workspace{height:85vh;min-height:630px}}
+@media print{#viewer-swatch{display:none}}
