@@ -1,3 +1,4 @@
+import {drainageAudit} from './drainage.mjs';
 import {nativeSunAzimuth} from '../styles/solar-orientation.mjs?v=1';
 import {detailCandidates,constructionCard,DETAIL_KINDS} from './construction-details.mjs?v=1';
 import {sectionGeometry,linkedCutCard,CUT_DETAIL_NAMES,CUT_DETAIL_SCALES} from './cut-details.mjs?v=2';
@@ -60,7 +61,7 @@ export function levelsOf(model,spec){const D=readHouse(model,spec);if(!D)return 
   const items=[];for(const [id,ps] of sets){const e=ps[0].own?(spec.extra||[])[ps[0].own-1]:null,base=e?e.r||0:ps.find(p=>Number.isFinite(p.rot))?.rot||0,a=base*Math.PI/180,c=Math.cos(a),n=Math.sin(a);let u0=1/0,u1=-1/0,v0=1/0,v1=-1/0,z0=1/0;for(const q of solids(ps))faces(q,f=>{for(const w of f){const u=w[0]*c+w[1]*n,v=-w[0]*n+w[1]*c;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v);z0=Math.min(z0,w[2])}});if(z0<l.z-.4||z0>l.z+1.15)continue;const cu=(u0+u1)/2,cv=(v0+v1)/2;items.push({id,name:(e&&PIECES[e.o]?.en)||e?.id||{wc:'Toilet',basin:'Washbasin',tub:'Bathtub'}[ps[0].n]||ps[0].n||'',x:cu*c-cv*n,y:cu*n+cv*c,r:base,w:u1-u0,d:v1-v0})}
   const entries=model.parts.filter(p=>p.k==='stair'&&Number.isFinite(p.x)&&p.z<l.z&&p.z>l.z-4).map(p=>[p.x,p.y]);
   const seen={z:l.z,h:l.h,walls:l.W.map(w=>({...w,op:(w.op||[]).map(o=>({src:o,kind:o.door?'door':o.void?'opening':'window',offset:o.at,w:o.w,h:o.h,sill:o.sill||0,op:o.door?(slides(o)?'sliding':plainStyle(o)==='folding'?'folding':o.st==='double'||o.w>1.35?'double':'hinged'):'fixed',hinge:o.hinge,swing:o.swing,auto:o.auto||!o.hinge&&!o.swing}))})),rooms:l.plan,items,entries};return seen})}
-export function inspect(model,spec,F,levels){const all=[];
+export function inspect(model,spec,F,levels){const all=drainageAudit(spec.extra||[]);
  for(const seen of levels||levelsOf(model,spec)){
   for(const q of F.review(seen)){if(q.moves?.some(m=>m.id[0]!=='o')){delete q.moves;if(q.soft)continue}
    // Una puerta puesta a mano se corrige en su pieza; la de un muro importado, en el muro.
