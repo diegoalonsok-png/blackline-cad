@@ -23,6 +23,7 @@ jobs:
         env:
           AXO_MEP_COMPLETE_PDF: /tmp/axo-complete-mep-proof/vivienda-pb-pa-instalaciones.pdf
           AXO_MEP_COMPLETE_REPORT: /tmp/axo-complete-mep-proof/report.json
+          AXO_MEP_COMPLETE_MODEL: /tmp/axo-complete-mep-proof/vivienda-pb-pa-mep.axo.json
       - name: Render actual printed pages for visual inspection
         run: |
           pdfinfo /tmp/axo-complete-mep-proof/vivienda-pb-pa-instalaciones.pdf
