@@ -9,7 +9,7 @@ export function revealFaces(p,v,n){const plain=[{v,ink:0}];if(p.t!=='box'||p.c!=
  const a=(p.rot||0)*Math.PI/180,axis=p.w>=p.d?[Math.cos(a),Math.sin(a)]:[-Math.sin(a),Math.cos(a)];const r=p.reveal,N=[-axis[1],axis[0]];if(Math.abs(dot(n,N))<.99)return plain;
  const U=q=>r?dot([q[0]-r.center[0],q[1]-r.center[1]],r.axis)-r.at:dot([q[0]-p.x,q[1]-p.y],axis),Z=q=>q[2];const uv=v.map(U),zv=v.map(Z),lo=r?-r.width/2:Math.min(...uv),hi=r?r.width/2:Math.max(...uv),bot=r?r.z:Math.min(...zv),top=r?r.z+r.height:Math.max(...zv);if(!(hi>lo&&top>bot))return plain;
  const depth=r?r.th/2-dot([v[0][0]-r.center[0],v[0][1]-r.center[1]],n):.04;
- if(!Number.isFinite(depth)||depth<=.012)return plain;const d=Math.min(.28,depth*1.7,(hi-lo)*.21,(top-bot)*.21);if(d<.012)return plain;
+ if(!Number.isFinite(depth)||depth<=.012)return plain;const d=Math.min(.32,depth*2.6,(hi-lo)*.21,(top-bot)*.21);if(d<.012)return plain;
  let rest=v,result=[];for(const [measure,limit,lower,ink] of [[Z,top-d,false,.27],[U,lo+d*.78,true,.20],[U,hi-d*.55,false,.13],[Z,bot+d*.45,true,.10]]){const band=clip(rest,measure,limit,lower);if(band.length>=3)result.push({v:band,ink});rest=clip(rest,measure,limit,!lower);if(rest.length<3)break;}if(rest.length>=3)result.push({v:rest,ink:0});return result.length?result:plain;
 }
 /* Merge collinear projected vector overlay segments; retain independent top and
