@@ -24,8 +24,8 @@ export function raise(text,es){if(text===src&&ready)return ready;invalidate();sr
 /** Una vista: {kind:'open'|'top'|'cam', look, az, el, lamps, eye}. Devuelve {url, w, h, flat}. */
 export async function shot(o){if(!frame)throw Error('raise first');const id=++seq,result=waiter(id,90000);frame.contentWindow.postMessage({type:'styles-axo',id,...o},location.origin);return result}
 /** Reuse the actual Axo sheet editor without copying its viewport/layout engine. */
-export async function openMultiSheet(text,es,look,dimensions,shadows,withData=false){
- const result=await raise(text,es);if(!result.walls)throw Error('walls');
+export async function openMultiSheet(text,es,look,dimensions,shadows,withData=false,handoffPreset=true){
+ const result=await raise(text,es);if(!result.walls&&!result.sourceLoaded)throw Error('walls');
  if(!frame)throw Error('frame');if(document.getElementById('styles-sheet-dialog'))return;
  const session='sheet-'+Math.random().toString(36).slice(2,12),f=frame,previous=f.getAttribute('style'),overlay=document.createElement('div'),header=document.createElement('div'),label=document.createElement('strong'),close=document.createElement('button');
  overlay.id='styles-sheet-dialog';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',es?'Láminas con varios viewports':'Multiple viewport sheets');
@@ -38,7 +38,7 @@ export async function openMultiSheet(text,es,look,dimensions,shadows,withData=fa
  const end=()=>{if(!overlay.isConnected)return;overlay.remove();if(previous===null)f.removeAttribute('style');else f.setAttribute('style',previous);f.tabIndex=-1;f.setAttribute('aria-hidden','true');document.body.style.overflow=oldOverflow;for(const n of background)n.inert=false;globalThis.removeEventListener('message',closed);document.getElementById(withData?'house-data-sheet':'multi-sheet')?.focus()};
  const closed=e=>{if(e.origin===location.origin&&e.source===f.contentWindow&&e.data?.type==='styles-axo-sheet-closed'&&e.data.session===session)end()};
  globalThis.addEventListener('message',closed);close.onclick=()=>{f.contentWindow.postMessage({type:'styles-axo',op:'close-sheets',session},location.origin);end()};close.focus();
- try{const q=await shot({op:'sheets',look,dimensions,shadows,withData,session});if(!q.opened)throw Error('sheet');f.focus();return q}catch(e){end();throw e}
+ try{const q=await shot({op:'sheets',look,dimensions,shadows,withData,session,handoffPreset});if(!q.opened)throw Error('sheet');f.focus();return q}catch(e){end();throw e}
 }
 export const forget=()=>invalidate();
 /* ---------- Cámara ---------- */

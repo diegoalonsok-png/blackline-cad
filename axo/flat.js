@@ -1,13 +1,13 @@
 /* Blackline Axo · dibujo sin WebGL (23 dic 2026). El mismo método que draw.js hecho en el procesador: un buffer de profundidad,
    otro que guarda a qué plano pertenece cada punto, y línea negra donde el plano cambia. Para equipos sin placa gráfica o con
    el 3D bloqueado. Mientras se mueve dibuja a tamaño simple; al quedarse quieto, al doble y suavizado. */
-import {solids,faces} from './model.mjs';import {caps} from './caps.mjs';
+import {centralFrame} from './perspective-flat.mjs?v=1';import {solids,faces} from './model.mjs';import {caps} from './caps.mjs';
 import {LOOKS} from './looks.js?v=4';import {MATS} from './colors.mjs';
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),pack=(r,g,b)=>255<<24|b<<16|g<<8|r;
 const shadeOf=n=>n[2]>.6?1:n[2]<-.6?.72:Math.abs(n[0])>Math.abs(n[1])?(n[0]>0?.9:.86):(n[1]<0?.965:.84);
 function hash(...a){let h=2166136261;for(const v of a){h^=v|0;h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1540483477);h^=h>>>15;return h||1}
 export class FlatStage{
- constructor(canvas){this.canvas=canvas;this.x=canvas.getContext('2d');this.az=35;this.el=30;this.zoom=1;this.pan=[0,0];this.pad=[0,0,0,0];this.dots=true;this.size=[1,1];this.ratio=1;this.look='plugin';const v=n=>({value:n});this.flat=true;this.plain=null;const S={x:1,y:0,z:0,w:1e9,set(x,y,z,w){Object.assign(S,{x,y,z,w})},toArray:()=>[S.x,S.y,S.z,S.w]};this.u={grow:v(1),lift:v(0),cut:v(1e9),side:v(S)}}
+ constructor(canvas){this.canvas=canvas;this.x=canvas.getContext('2d');this.az=35;this.el=30;this.zoom=1;this.pan=[0,0];this.pad=[0,0,0,0];this.dots=true;this.size=[1,1];this.ratio=1;this.look='plugin';const v=n=>({value:n});this.flat=true;this.flatPerspective=true;this.plain=null;const S={x:1,y:0,z:0,w:1e9,set(x,y,z,w){Object.assign(S,{x,y,z,w})},toArray:()=>[S.x,S.y,S.z,S.w]};this.u={grow:v(1),lift:v(0),cut:v(1e9),side:v(S)}}
  load(model,look=this.look){
   this.look=look;this.model=model;this.levels=Math.max(0,...model.parts.map(p=>p.f||0));const L=LOOKS[look],inks=L.inks.map(rgb),top=Math.max(1,model.bounds.max[2]);
   const P=[],C=[],I=[],N=[],O=[],F=[],W=[],Q=[];let n=0;const push=(v,c,id,nn,o,f,w,g)=>{const k=shadeOf(nn),q=pack(...c.map(u=>Math.round(u*k)));for(let i=1;i<v.length-1;i++){P.push(...v[0],...v[i],...v[i+1]);C.push(q);I.push(id);N.push(...nn);O.push(o);F.push(f);W.push(w,w,w);Q.push(g)}};
@@ -23,35 +23,35 @@ export class FlatStage{
  /* Mismas consultas que la versión con placa: elegir, ubicar puntos y marcar. */
  select(l){this.marked=l;this.on=new Set(l)}
  triangles(){if(!this.T){const L=new Float32Array(this.t.n*3);for(let i=0;i<this.t.n;i++)L.fill(this.t.F[i],i*3,i*3+3);this.T={P:this.t.P,L,own:this.t.W,grp:this.t.Q}}return this.T}
- screen(x,y,z){const v=this.v;return [(v.ox+(x*v.ca+y*v.sa)*v.k)/v.S,(v.oy-(-x*v.sa*v.se+y*v.ca*v.se+z*v.ce)*v.k)/v.S]}
- ray(x,y){const v=this.v,R=(x*v.S-v.ox)/v.k,U=(v.oy-y*v.S)/v.k,t=[v.sa*v.ce,-v.ca*v.ce,v.se],o=[0,1,2].map(i=>R*[v.ca,v.sa,0][i]+U*[-v.sa*v.se,v.ca*v.se,v.ce][i]+t[i]*4000);return {o,d:t.map(q=>-q)}}
+ screen(x,y,z){const v=this.v;if(v.central){const p=v.central.project([x,y,z]);return [(v.ox+p[0]*v.k)/v.S,(v.oy-p[1]*v.k)/v.S]}return [(v.ox+(x*v.ca+y*v.sa)*v.k)/v.S,(v.oy-(-x*v.sa*v.se+y*v.ca*v.se+z*v.ce)*v.k)/v.S]}
+ ray(x,y){const v=this.v,R=(x*v.S-v.ox)/v.k,U=(v.oy-y*v.S)/v.k;if(v.central)return v.central.ray(R,U);const t=[v.sa*v.ce,-v.ca*v.ce,v.se],o=[0,1,2].map(i=>R*[v.ca,v.sa,0][i]+U*[-v.sa*v.se,v.ca*v.se,v.ce][i]+t[i]*4000);return {o,d:t.map(q=>-q)}}
  resize(w,h,ratio=1){this.size=[w,h];this.ratio=Math.min(ratio,1.5);this.canvas.width=Math.round(w*this.ratio);this.canvas.height=Math.round(h*this.ratio)}
  render(){clearTimeout(this.later);if(!this.model)return;this.paint(1);this.later=setTimeout(()=>this.paint(2),140)}
  paint(ss){
   const [W,H]=this.size,S=this.ratio*ss,w=this.canvas.width*ss,h=this.canvas.height*ss,L=LOOKS[this.look],a=this.az*Math.PI/180,e=this.el*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(e),se=Math.sin(e),lift=this.u.lift.value,cut=this.u.cut.value,grow=this.u.grow.value,top=Math.max(1,this.model.bounds.max[2]);
-  const U=p=>-p[0]*sa*se+p[1]*ca*se+p[2]*ce,R=p=>p[0]*ca+p[1]*sa,{min,max}=(this.fb?.box||this.box),b=this.fb?.b||this.model.bounds;let r0=1e9,r1=-1e9,u0=1e9,u1=-1e9;const pv=this.pivot;const hit=p=>{r0=Math.min(r0,R(p));r1=Math.max(r1,R(p));u0=Math.min(u0,U(p));u1=Math.max(u1,U(p))};
+  const {min,max}=(this.fb?.box||this.box),b=this.fb?.b||this.model.bounds,central=this.cpuPerspectiveActive&&this.persp?centralFrame({box:{min,max},target:b.min.map((x,i)=>(x+b.max[i])/2),az:this.az,el:this.el,distance:this.dist}):null,U=p=>central?central.project(p)[1]:-p[0]*sa*se+p[1]*ca*se+p[2]*ce,R=p=>central?central.project(p)[0]:p[0]*ca+p[1]*sa;let r0=1e9,r1=-1e9,u0=1e9,u1=-1e9;const pv=this.pivot;const hit=p=>{r0=Math.min(r0,R(p));r1=Math.max(r1,R(p));u0=Math.min(u0,U(p));u1=Math.max(u1,U(p))};
   for(const X of [min[0],max[0]])for(const Y of [min[1],max[1]])hit([X,Y,min[2]]);const q=this.model.base?.72:1;for(const X of [b.min[0],b.max[0]])for(const Y of [b.min[1],b.max[1]])hit([X*q,Y*q,b.max[2]+lift*this.levels]);
-  const [pt,pr,pb,pl]=this.pad,k=Math.min(Math.max(60,W-pl-pr)/(r1-r0),Math.max(60,H-pt-pb)/(u1-u0))/1.04*this.zoom*S,ox=(pl+(W-pl-pr)/2-this.pan[0])*S-(pv?R(pv):(r0+r1)/2)*k,oy=(pt+(H-pt-pb)/2+this.pan[1])*S+(pv?U(pv):(u0+u1)/2)*k;if(ss===1||!this.v)this.v={ca,sa,ce,se,ox,oy,k,S};
+  const [pt,pr,pb,pl]=this.pad,k=Math.min(Math.max(60,W-pl-pr)/(r1-r0),Math.max(60,H-pt-pb)/(u1-u0))/1.04*this.zoom*S,ox=(pl+(W-pl-pr)/2-this.pan[0])*S-(pv?R(pv):(r0+r1)/2)*k,oy=(pt+(H-pt-pb)/2+this.pan[1])*S+(pv?U(pv):(u0+u1)/2)*k;if(ss===1||!this.v)this.v={ca,sa,ce,se,ox,oy,k,S,central};
   if(this.w!==w||this.h!==h){this.w=w;this.h=h;this.zb=new Float32Array(w*h);this.ib=new Int32Array(w*h);this.im=new ImageData(w,h);this.cb=new Int32Array(this.im.data.buffer)}
   const {zb,ib,cb}=this,paper=pack(...rgb(L.paper)),line=pack(...rgb(L.line)),shade=pack(...rgb(L.shade)),mark=pack(...rgb(this.look==='cobalt'?'#ffc21a':'#2b62e3'));zb.fill(-1e9);ib.fill(0);cb.fill(paper);
   // Triángulo con profundidad: mode 1 sólo tiñe la sombra donde ya está el terreno plano.
   const tri=(x0,y0,z0,x1,y1,z1,x2,y2,z2,c,id,mode)=>{const A=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);if(Math.abs(A)<1e-6)return;const ya=Math.max(0,Math.ceil(Math.min(y0,y1,y2)-.5)),yb=Math.min(h-1,Math.floor(Math.max(y0,y1,y2)-.5)),zx=((z1-z0)*(y2-y0)-(z2-z0)*(y1-y0))/A,zy=((x1-x0)*(z2-z0)-(x2-x0)*(z1-z0))/A;
    for(let y=ya;y<=yb;y++){const Y=y+.5;let l=1e9,r=-1e9;const edge=(ax,ay,bx,by)=>{if((ay<=Y)===(by<=Y))return;const X=ax+(Y-ay)*(bx-ax)/(by-ay);if(X<l)l=X;if(X>r)r=X};edge(x0,y0,x1,y1);edge(x1,y1,x2,y2);edge(x2,y2,x0,y0);if(r<l)continue;const xa=Math.max(0,Math.ceil(l-.5)),xb=Math.min(w-1,Math.floor(r-.5)),o=y*w;let z=z0+(xa+.5-x0)*zx+(Y-y0)*zy;
     if(mode){for(let i=o+xa;i<=o+xb;i++)if(ib[i]===901)cb[i]=c}else for(let i=o+xa;i<=o+xb;i++,z+=zx)if(z>zb[i]){zb[i]=z;ib[i]=id;cb[i]=c}}};
-  const X=(x,y)=>ox+(x*ca+y*sa)*k,Yy=(x,y,z)=>oy-(-x*sa*se+y*ca*se+z*ce)*k,Dd=(x,y,z)=>(x*sa*ce-y*ca*ce+z*se)*k;
+  const X=(x,y)=>ox+(x*ca+y*sa)*k,Yy=(x,y,z)=>oy-(-x*sa*se+y*ca*se+z*ce)*k,Dd=(x,y,z)=>(x*sa*ce-y*ca*ce+z*se)*k,project=p=>{if(!central)return [X(...p),Yy(...p),Dd(...p)];const [r,u,d]=central.project(p);return [ox+r*k,oy-u*k,d*k]};
   const Z=this.plain,white=pack(255,255,255),side=this.u.side.value,on=side.w<1e8,far=p=>p[0]*side.x+p[1]*side.y+p[2]*side.z-side.w,
   /* Lo que queda delante del plano de corte se recorta triángulo por triángulo. */
-  put=(V,c,id,mode)=>{let Q=V;if(on){const d=V.map(far);if(d.every(q=>q>0))return;if(d.some(q=>q>0)){Q=[];for(let i=0;i<V.length;i++){const j=(i+1)%V.length;if(d[i]<=0)Q.push(V[i]);if((d[i]<=0)!==(d[j]<=0)){const t=d[i]/(d[i]-d[j]);Q.push(V[i].map((q,m)=>q+(V[j][m]-q)*t))}}}}for(let i=1;i<Q.length-1;i++){const [p,q,r]=[Q[0],Q[i],Q[i+1]];tri(X(p[0],p[1]),Yy(...p),Dd(...p),X(q[0],q[1]),Yy(...q),Dd(...q),X(r[0],r[1]),Yy(...r),Dd(...r),c,id,mode)}};
+  put=(V,c,id,mode)=>{let Q=V;if(on){const d=V.map(far);if(d.every(q=>q>0))return;if(d.some(q=>q>0)){Q=[];for(let i=0;i<V.length;i++){const j=(i+1)%V.length;if(d[i]<=0)Q.push(V[i]);if((d[i]<=0)!==(d[j]<=0)){const t=d[i]/(d[i]-d[j]);Q.push(V[i].map((q,m)=>q+(V[j][m]-q)*t))}}}}for(let i=1;i<Q.length-1;i++){const [p,q,r]=[Q[0],Q[i],Q[i+1]];tri(...project(p),...project(q),...project(r),c,id,mode)}};
   if(!Z)for(const g of this.g)for(let i=1;i<g.v.length-1;i++){const [p,q,r]=[g.v[0],g.v[i],g.v[i+1]];put([p,q,r],g.c,g.id,0)}
   const {P,C,I,N,O,F,n}=this.t,v=new Float32Array(9);
   for(const mode of this.g.length&&!Z&&!on?[1,0]:[0])for(let i=0;i<n;i++){
-   if(!mode&&N[i*3]*sa*ce-N[i*3+1]*ca*ce+N[i*3+2]*se<=1e-4)continue;const t=Math.max(0,Math.min(1,grow*1.7-O[i]*.7));if(t<=0)continue;const up=F[i]*lift+Math.pow(1-t,3)*top*.55;let over=0;
+   if(!mode&&(central?N[i*3]*(central.camera[0]-P[i*9])+N[i*3+1]*(central.camera[1]-P[i*9+1])+N[i*3+2]*(central.camera[2]-P[i*9+2]):N[i*3]*sa*ce-N[i*3+1]*ca*ce+N[i*3+2]*se)<=1e-4)continue;const t=Math.max(0,Math.min(1,grow*1.7-O[i]*.7));if(t<=0)continue;const up=F[i]*lift+Math.pow(1-t,3)*top*.55;let over=0;
    for(let j=0;j<3;j++){const x=P[i*9+j*3],y=P[i*9+j*3+1];let z=P[i*9+j*3+2];if(z>cut){z=cut;over++}z+=up;v[j*3]=x;v[j*3+1]=y;v[j*3+2]=z}if(over===3)continue;
    if(mode){for(let j=0;j<3;j++){const z=Math.max(0,v[j*3+2]);v[j*3]+=z*.42;v[j*3+1]+=z*.3;v[j*3+2]=0}}
    put([[v[0],v[1],v[2]],[v[3],v[4],v[5]],[v[6],v[7],v[8]]],Z?white:mode?shade:this.on?.size&&this.on.has(this.t.W[i*3])?mark:C[i],I[i],mode)}
   for(const q of this.lid())put(q.v,q.c?pack(178,180,183):q.s?pack(120,125,130):pack(248,248,248),q.c?773:q.s?771:772,0);
    /* Tapas del corte con su rayado, sobre el papel: el mueble con líneas finas y claras, la losa de hormigón con puntos. */{const st=Math.max(4,Math.round(5*S)),fl=pack(170,170,170),dk=pack(98,100,103);for(let y=0;y<h;y++)for(let x=0,i=y*w;x<w;x++,i++){const id=ib[i];if(id===772){if((x+y)%st===0)cb[i]=fl}else if(id===773){const cx=Math.floor(x/st),cy=Math.floor(y/st),hh=hash(cx,cy,7)>>>0;if(hh%5<2&&x%st===hh%st&&y%st===(hh>>>8)%st)cb[i]=dk}}}
-  if(Z?.sun)this.cast(Z.sun,w,h,{ca,sa,ce,se,ox,oy,k});
+  if(Z?.sun&&!central)this.cast(Z.sun,w,h,{ca,sa,ce,se,ox,oy,k});
   /* Optional Styles presentation pass: fine artistic grain on actual rendered
    * faces only, subtle contrast rather than new geometry. Do it only for the
    * final quality pass, not while the model is moving. */

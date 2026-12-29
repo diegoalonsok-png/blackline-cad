@@ -12,7 +12,7 @@ remains intact.
   window precision.
 * Doors: actual opposing jambs and leaf/arc coverage. A learned probability
   alone cannot certify a door, and dashed/partial marks remain review.
-* Fixtures: optional independent bathroom/kitchen specialist via the
+* Fixtures: integrated independent bathroom/kitchen specialist via the
   `audit_fixtures(plan)` contract; room context is a warning, not geometry.
 * Independent reviewer: source reference and residual checks, specialist
   evidence requirements, contextual conflicts; model self-grades do not
@@ -28,8 +28,7 @@ not the raw image itself; the coordinator checks consistency, not authenticity.
 
 A specialist returns `{expert,issues:[{code,candidate_id?,severity,detail}],
 proposals:[{candidate_id,action:'review'|'reclassify'|'reject',kind?,reason,
-evidence_refs}]}`. Reclassification must point to existing source evidence
-supporting the new class and stays a proposal. Review/reject never erases
+evidence_refs}]}`. Reclassification must point to at least two existing independently registered source observations with distinct origins supporting the new class and stays a proposal. Review/reject never erases
 source geometry. New/inconsistent references, new objects or unsupported
 mutations are rejected. Conflicting classifications stay in review.
 

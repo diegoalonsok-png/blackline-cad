@@ -8,10 +8,10 @@ const BOX='blackline-paso';
 /** Deja algo en este navegador y abre la página que lo espera. La pestaña se abre primero: después de una espera el navegador la bloquearía. */
 function pass(page,text,type){
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),w=global.open(page+id,'_blank');if(!w){say('The browser blocked the new tab. Allow it and try again.','El navegador bloqueó la pestaña nueva. Permitila y probá de nuevo.');return true}
- (async()=>{try{await caches.delete(BOX);const c=await caches.open(BOX);await c.put('/axo/paso/'+id,new Response(text,{headers:{'Content-Type':type||'application/dxf'}}))}catch(e){console.warn('PASO',e);say('The drawing could not be sent. Save it as DXF and open it there.','No se pudo enviar el dibujo. Guardalo en DXF y abrilo allá.')}})();return true;
+ (async()=>{try{const c=await caches.open(BOX);await c.put('/axo/paso/'+id,new Response(text,{headers:{'Content-Type':type||'application/dxf'}}))}catch(e){console.warn('PASO',e);say('The drawing could not be sent. Save it as DXF and open it there.','No se pudo enviar el dibujo. Guardalo en DXF y abrilo allá.')}})();return true;
 }
 /** Abre Axo con la planta puesta y los muros levantados. */
-function axo(ids){const text=drawing(ids);return text?pass('/axo/#plan=',text):false}
+function axo(ids){const text=drawing(ids);return text?pass('/axo/?sheet=handoff&lang='+(es()?'es':'en')+'#plan=',text):false}
 /** Abre Mind con la planta medida, lista para preguntar. */
 const mindPage=k=>'/mind/?lang='+(es()?'es':'en')+'#'+k+'=';
 function mind(ids){const text=drawing(ids);return text?pass(mindPage('plan'),text):false}

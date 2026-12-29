@@ -6,12 +6,18 @@ reviewer recomputes objective issues after each pass. No inference from room
 priors is allowed to create geometry; no score certifies architectural design.
 """
 from __future__ import annotations
-import copy, hashlib, json, math
+import copy, hashlib, json, math, unicodedata
+from fixture_expert import audit_fixtures, FIXTURE_ALIASES, BATH, COOK
 from collections import defaultdict
 
 MAX_ROUNDS=6
 KINDS={"wall","door","window","wc","bidet","sink","shower","bathtub","vanity","kitchen_sink","cooktop","oven","refrigerator","counter","cabinet","furniture","unknown"}
+KINDS |= set(FIXTURE_ALIASES) | set(FIXTURE_ALIASES.values())
 STATES={"observed","proposal","review"}
+def canonical(k):
+    if not isinstance(k,str):return ""
+    x="".join(v for v in unicodedata.normalize("NFKD",k.lower()) if not unicodedata.combining(v))
+    x="_".join(x.replace("-"," ").split());return FIXTURE_ALIASES.get(x,x)
 def stable(x):return json.dumps(x,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)
 def sha(x):return hashlib.sha256(stable(x).encode()).hexdigest()
 def ref_id(r):return r.get("id") if isinstance(r,dict) else r
@@ -33,7 +39,7 @@ def evidence(c,reg):
     ids=refs(c)
     return [reg[x] for x in ids if x in reg and reg[x].get("observed") is True]
 def observed_kind(q,kind):
-    return q.get("kind")==kind or kind in q.get("supported_kinds",[])
+    return canonical(q.get("kind"))==canonical(kind) or canonical(kind) in {canonical(x) for x in q.get("supported_kinds",[])}
 def source_signature(plan):
     # Hard invariant: source, candidate original coordinates and evidence,
     # rooms and residual are untouched across all passes.
@@ -47,7 +53,7 @@ def audit_source(plan):
         cid=c["id"]
         if cid in ids:raise ValueError("duplicate candidate id")
         ids.add(cid)
-        if c.get("kind") not in KINDS:I.append(issue("unknown_candidate_kind",cid))
+        if canonical(c.get("kind")) not in KINDS:I.append(issue("unknown_candidate_kind",cid))
         if c.get("status") not in STATES:I.append(issue("invalid_status",cid))
         if not finite_bounds(c.get("bounds")):I.append(issue("invalid_candidate_bounds",cid))
         rs=refs(c);ev=evidence(c,reg)
@@ -93,19 +99,22 @@ def audit_walls(plan):return specialist(plan,"wall")
 def audit_doors(plan):return specialist(plan,"door")
 def audit_windows(plan):return specialist(plan,"window")
 def audit_fixture_context(plan):
-    # Independent context checker. Room association is a warning, never proof
-    # that a symbol is a particular appliance or a command to add one.
-    room_by_id={r.get("id"):r for r in plan.get("rooms",[])}
-    wet={"wc","bidet","shower","bathtub","vanity"}
-    kitchen={"kitchen_sink","cooktop","oven","refrigerator"}
+    # Independently recompute room-source binding, not reuse fixture expert's
+    # issue list or model score. Room type is a warning, never object identity.
+    registry0=registry(plan);rooms={r.get("id"):r for r in plan.get("rooms",[])}
     I=[]
     for c in plan["candidates"]:
-        k=c.get("kind");room=room_by_id.get(c.get("room_id"))
-        if k not in wet|kitchen or not room:continue
-        if room.get("source_evidence",{}).get("observed") is not True:continue
-        typ=str(room.get("kind","")).lower()
-        if (k in wet and typ in {"kitchen","cocina"}) or (k in kitchen and typ in {"bathroom","bath","baño","toilette"}):
-            I.append(issue("fixture_room_context_conflict",c["id"],"warning","Source room association unusual; verify symbol and original geometry."))
+        k=canonical(c.get("kind"));room=rooms.get(c.get("room_id"))
+        if k not in BATH|COOK:continue
+        if room is None:
+            I.append(issue("fixture_room_unverified",c["id"],"warning","Room association lacks original evidence."));continue
+        room_kind=canonical(room.get("kind"));b=room.get("bounds");cb=c.get("bounds")
+        bound=finite_bounds(b) and finite_bounds(cb) and cb[0]>=b[0]-.03 and cb[1]>=b[1]-.03 and cb[2]<=b[2]+.03 and cb[3]<=b[3]+.03
+        source=(room.get("source_evidence",{}).get("observed") is True and any(q.get("source_id")==plan["source_id"] and q.get("type") in {"source_room_label","source_room_type","source_label"} and canonical(q.get("kind"))==room_kind and q.get("room_id")==room.get("id") for q in evidence(room,registry0)))
+        if not bound or not source:
+            I.append(issue("fixture_room_unverified",c["id"],"warning","Room metric bounds or literal source label unverified."))
+        if (k in BATH and room_kind in {"kitchen","cocina"}) or (k in COOK and room_kind in {"bathroom","bath","bano","toilette"}):
+            if source:I.append(issue("fixture_room_context_conflict",c["id"],"warning","Source room association unusual; verify symbol and original geometry."))
     return I
 def independent_review(plan):
     # Independent exact registry/invariant audit is always run, not dependent
@@ -144,8 +153,10 @@ def apply_proposals(plan,results):
                 decisions.append({"candidate_id":cid,"expert":name,"decision":"rejected","reason":"proposal adds unobserved reference"});continue
             if action=="reclassify":
                 kind=q.get("kind");ev=[reg[i] for i in ids if i in reg and reg[i].get("observed") is True and reg[i].get("source_id")==p["source_id"]]
-                if kind not in KINDS or not any(observed_kind(o,kind) for o in ev):
-                    decisions.append({"candidate_id":cid,"expert":name,"decision":"rejected","reason":"new semantic class lacks source evidence"});continue
+                support=[o for o in ev if observed_kind(o,kind)]
+                origins={o.get("origin") for o in support if isinstance(o.get("origin"),str) and o.get("origin")}
+                if canonical(kind) not in KINDS or len(origins)<2:
+                    decisions.append({"candidate_id":cid,"expert":name,"decision":"rejected","reason":"new semantic class lacks two independently registered source observations"});continue
             valid.append((name,q))
         if not valid:continue
         kinds={q.get("kind") for _,q in valid if q["action"]=="reclassify"}
@@ -164,7 +175,7 @@ def coordinate(plan,experts=None,reviewer=independent_review,max_rounds=MAX_ROUN
     if not isinstance(plan.get("candidates"),list):raise ValueError("candidates required")
     # Reject non-finite, unserializable input before processing.
     fixed=source_signature(plan);p=copy.deepcopy(plan)
-    experts=list(experts) if experts is not None else [audit_walls,audit_doors,audit_windows]
+    experts=list(experts) if experts is not None else [audit_walls,audit_doors,audit_windows,audit_fixtures]
     journal=[];seen={sha(p)};stop="max_rounds"
     for step in range(1,max_rounds+1):
         reports=run_experts(p,experts)

@@ -6,6 +6,9 @@ on:
       - 'ml/raster-architecture/coordinator.py'
       - 'ml/raster-architecture/test_coordinator.py'
       - 'ml/raster-architecture/COORDINATOR.md'
+      - 'ml/raster-architecture/fixture_expert.py'
+      - 'ml/raster-architecture/test_fixture_expert.py'
+      - 'ml/raster-architecture/FIXTURE-EXPERT.md'
       - '.github/workflows/raster-foreman-research.yml'
   workflow_dispatch:
 permissions:
@@ -18,4 +21,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m unittest discover -s ml/raster-architecture -p test_coordinator.py -v
+      - run: python -m unittest discover -s ml/raster-architecture -p 'test_*.py' -v

@@ -4,7 +4,7 @@ def cand(cid,kind,refs,status="observed",room=None):
     return {"id":cid,"kind":kind,"geometry":{"points":[[0,0],[1,1]]},"bounds":[0,0,1,1],"source_evidence":{"observed":True,"refs":refs,"confidence":.98},"status":status,"room_id":room}
 def obs(i,k,**metrics):return {"id":i,"source_id":"jpg:fixture","observed":True,"kind":k,"metrics":metrics}
 def plan():
-    return {"source_id":"jpg:fixture","unit":"m","observations":[obs("w","wall",thickness_m=.15,source_coverage=.96),obs("d","door",radius_m=.9,opposing_jambs=True,arc_support=.62,leaf_support=.98),obs("v","window",opposing_jambs=True,supported_rails=4,window_precision=.98),obs("k","kitchen_sink")],"rooms":[{"id":"cook","kind":"kitchen","source_evidence":{"observed":True}}],"source_ink_pixels":1000,"residual_ink_pixels":310,"candidates":[cand("wall","wall",["w"]),cand("door","door",["d"]),cand("window","window",["v"]),cand("sink","wc",["k"],room="cook")]}
+    return {"source_id":"jpg:fixture","unit":"m","observations":[obs("w","wall",thickness_m=.15,source_coverage=.96),obs("d","door",radius_m=.9,opposing_jambs=True,arc_support=.62,leaf_support=.98),obs("v","window",opposing_jambs=True,supported_rails=4,window_precision=.98),{**obs("k","kitchen_sink"),"origin":"source_label","type":"source_label"},{**obs("k2","kitchen_sink"),"origin":"source_symbol","type":"source_symbol"}],"rooms":[{"id":"cook","kind":"kitchen","source_evidence":{"observed":True}}],"source_ink_pixels":1000,"residual_ink_pixels":310,"candidates":[cand("wall","wall",["w"]),cand("door","door",["d"]),cand("window","window",["v"]),cand("sink","wc",["k","k2"],room="cook")]}
 class Coordinator(unittest.TestCase):
     def test_bounded_source_preserving(self):
         p=plan();before=copy.deepcopy(p)
@@ -17,11 +17,21 @@ class Coordinator(unittest.TestCase):
     def test_reclass_only_supported_no_certification(self):
         p=plan()
         def fixture(q):
-            return {"expert":"fixtures","issues":[],"proposals":[{"candidate_id":"sink","action":"reclassify","kind":"kitchen_sink","reason":"source evidence","evidence_refs":["k"]}]}
+            return {"expert":"fixtures","issues":[],"proposals":[{"candidate_id":"sink","action":"reclassify","kind":"kitchen_sink","reason":"source evidence","evidence_refs":["k","k2"]}]}
         out=coordinate(p,experts=[audit_doors,audit_windows,fixture])
         q=out["plan"]["candidates"][-1]
         self.assertEqual(q["kind"],"kitchen_sink");self.assertEqual(q["status"],"proposal")
         self.assertEqual(q["geometry"],p["candidates"][-1]["geometry"]);self.assertEqual(out["status"],"review_required")
+    def test_default_fixture_specialist_source_bound(self):
+        p={"source_id":"jpg:fixture","unit":"m","source_ink_pixels":500,"residual_ink_pixels":200,
+           "rooms":[{"id":"k","kind":"kitchen","bounds":[0,0,4,4],"source_evidence":{"observed":True,"confidence":.95,"refs":["room"]}}],
+           "observations":[{"id":"room","type":"source_room_label","kind":"kitchen","source_id":"jpg:fixture","observed":True,"room_id":"k","origin":"literal"},
+               {"id":"label","type":"source_label","kind":"kitchen_sink","source_id":"jpg:fixture","observed":True,"candidate_id":"sink","origin":"literal"},
+               {"id":"symbol","type":"source_symbol","kind":"kitchen_sink","source_id":"jpg:fixture","observed":True,"candidate_id":"sink","origin":"pixels"}],
+           "candidates":[{**cand("sink","wc",["label","symbol"],room="k"),"bounds":[1,1,1.6,1.5]}]}
+        out=coordinate(p);q=out["plan"]["candidates"][0]
+        self.assertEqual(q["kind"],"kitchen_sink");self.assertEqual(q["status"],"proposal")
+        self.assertTrue(out["sourceUnchanged"]);self.assertTrue(any(r["expert"]=="fixtures" for r in out["journal"][0]["experts"]))
     def test_fabricated_candidate_rejected(self):
         p=plan()
         def hallucinate(q):
