@@ -39,8 +39,10 @@ test('browser: AXO expanded sheet, individual viewport selection, scale, crop, m
   const click=s=>run('q('+JSON.stringify(s)+').click();return true');
   const choose=id=>run('const p=q(".vpTools select"); p.value='+JSON.stringify(id)+';p.dispatchEvent(new Event("change"));return true');
   const size=()=>run('return [d.clientWidth,d.clientHeight,q(".bsView").clientWidth,q(".bsView").clientHeight]');
+  const footer=()=>run('return box(q("footer")).height');
   const rect=id=>run('const r=all("[data-vp]").find(e=>e.dataset.vp==='+JSON.stringify(id)+');return ["x","y","width","height"].map(k=>+r.getAttribute(k))');
   const initial=await size();
+  const originalFooter=await footer();
   await run('window.beforeDrawing=d.sheet().svg;window.beforeModel=JSON.stringify(AXO.spec);return true');
   await click('.blZoom button:nth-of-type(2)');await click('.blZoom button:nth-of-type(2)');
   await click('.vpExpand');
@@ -56,6 +58,8 @@ test('browser: AXO expanded sheet, individual viewport selection, scale, crop, m
    assert.deepEqual(check,[true,true],'accessible frame and separate panel for '+id)
   }
   assert.equal(await run('return d.sheet().svg===window.beforeDrawing'),true,'navigation does not affect print');
+  await click('.vpExpand');assert.deepEqual(await size(),initial,'restore without edits');
+  await click('.vpExpand');
   await choose('plan0');
   await until('document.querySelectorAll("#sheets [data-h]").length===8');
   assert.ok(await run('return parseInt(q(".blZoom output").textContent)>100'));
@@ -72,7 +76,13 @@ test('browser: AXO expanded sheet, individual viewport selection, scale, crop, m
   await click('.vpTools button:nth-of-type(2)');assert.notEqual(await run('return q(".vpTools select").value'),'plan0');
   await click('.vpTools button:first-child');assert.equal(await run('return q(".vpTools select").value'),'plan0');
   assert.equal(await run('return !/data-vp-ui|vpTools|vpCard|vpFrame/.test(d.sheet().svg)&&JSON.stringify(AXO.spec)===window.beforeModel'),true);
-  await click('.vpExpand');assert.deepEqual(await size(),initial);
+  await click('.vpExpand');
+  // Changing print scale can reflow the sheet summary by a line. The preview
+  // must fill exactly the space left by that summary in the restored dialog.
+  const restored=await size();
+  assert.deepEqual(restored.slice(0,3),initial.slice(0,3));
+  assert.ok(Math.abs(restored[3]+await footer()-initial[3]-originalFooter)<=1);
+  assert.ok(await run('return box(q("footer button")).height>0&&box(q(".bsForm")).height>0'));
   await click('.vpExpand');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:800,deviceScaleFactor:1,mobile:true});
   await choose('plan0');
