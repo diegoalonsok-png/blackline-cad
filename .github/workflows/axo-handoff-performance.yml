@@ -1,0 +1,20 @@
+name: AXO handoff performance evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/app.js', 'axo/index.html', 'axo/draw.js', 'axo/model.mjs', 'axo/plan.mjs', 'axo/revision.mjs', 'tests/axo-handoff-performance.browser.cjs', '.github/workflows/axo-handoff-performance.yml']
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Actual Chromium cold cached handoff and warm native plan A/B
+        run: node --test tests/axo-handoff-performance.browser.cjs
