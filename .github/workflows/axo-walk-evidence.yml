@@ -2,20 +2,20 @@ name: AXO editable walk MP4 evidence
 on:
   pull_request:
     branches: [main]
-    paths: ['axo/app.js', 'axo/index.html', 'axo/bar.js', 'axo/draw.js', 'axo/model.mjs', 'axo/stroll.mjs', 'axo/film.js', 'axo/mp4.mjs', 'axo/walk-path.mjs', 'tests/axo-walk-path.test.cjs', 'tests/axo-walk-path-evidence.browser.cjs', '.github/workflows/axo-walk-evidence.yml']
+    paths: ['axo/app.js', 'axo/index.html', 'axo/bar.js', 'axo/draw.js', 'axo/model.mjs', 'axo/stroll.mjs', 'axo/film.js', 'axo/film-style.mjs', 'axo/looks.js', 'styles/presentation.mjs', 'axo/abierta.mjs', 'axo/ficha.mjs', 'tests/axo-film-style.test.cjs', 'axo/mp4.mjs', 'axo/walk-path.mjs', 'tests/axo-walk-path.test.cjs', 'tests/axo-walk-path-evidence.browser.cjs', '.github/workflows/axo-walk-evidence.yml']
 permissions:
   contents: read
 jobs:
   video:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Test actual editable AXO walk and decode MP4
-        run: node --test tests/axo-walk-path.test.cjs tests/axo-walk-path-evidence.browser.cjs
+        run: node --test tests/axo-walk-path.test.cjs tests/axo-film-style.test.cjs tests/axo-walk-path-evidence.browser.cjs
         env:
           AXO_WALK_SAMPLE: /tmp/blackline-axo-walk.mp4
       - uses: actions/upload-artifact@v4
