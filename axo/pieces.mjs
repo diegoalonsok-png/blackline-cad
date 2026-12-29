@@ -150,7 +150,7 @@ export function cleanPiece(e,deep=0){
  if(e.rep&&e.rep.n>1)r.rep={n:Math.round(fin(e.rep.n,1,1,200)),x:fin(e.rep.x,0,-500,500),y:fin(e.rep.y,0,-500,500),z:fin(e.rep.z,0,-500,500),a:fin(e.rep.a,0,-360,360)};
  if(e.o==='wall'&&Array.isArray(e.op))r.op=e.op.slice(0,60).map(o=>({at:fin(o.at,0),w:fin(o.w,1,.1,40),sill:fin(o.sill,0,0,30),h:fin(o.h,1,.1,30),...(o.door?{door:true}:{}),...(o.void?{void:true}:{}),...(o.st&&!o.void&&styleOf(o.st,o.door)===o.st?{st:o.st}:{}),...(o.door&&/^(left|right)$/.test(o.hinge)?{hinge:o.hinge}:{}),...(o.door&&/^(in|out)$/.test(o.swing)?{swing:o.swing}:{}),...(Number.isInteger(o.c)?{c:o.c}:{}),...(Number.isFinite(o.frame)?{frame:fin(o.frame,.046,.02,.12)}:{})}));
  if(e.o==='bool'){r.op=['cut','join','common'].includes(e.op)?e.op:'cut';r.a=cleanPiece(e.a,deep+1);r.b=cleanPiece(e.b,deep+1);if(!r.a||!r.b)return null}
- if(e.o==='group'){r.parts=(Array.isArray(e.parts)?e.parts:[]).slice(0,4000).filter(q=>['box','cyl','ball','bar','profile','wall','mesh'].includes(q?.t));if(!r.parts.length)return null}
+ if(e.o==='group'){r.parts=(Array.isArray(e.parts)?e.parts:[]).slice(0,4000).filter(q=>['box','cyl','ball','bar','profile','wall','mesh'].includes(q?.t));if(!r.parts.length)return null;if(Array.isArray(e.mepLabels))r.mepLabels=e.mepLabels.slice(0,800).filter(q=>Number.isFinite(q?.x)&&Number.isFinite(q?.y)&&typeof q.layer==='string'&&typeof q.s==='string').map(q=>({x:q.x,y:q.y,layer:q.layer.slice(0,160),s:q.s.slice(0,80),...(typeof q.rgb==='string'&&/^#[0-9a-f]{6}$/i.test(q.rgb)?{rgb:q.rgb}:{})}))}
  return r;
 }
 export const cleanExtra=l=>Array.isArray(l)?l.slice(0,MAX).map(e=>cleanPiece(e)).filter(Boolean):[];
