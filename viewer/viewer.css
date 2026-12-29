@@ -16,3 +16,5 @@
 [data-theme=dark] #paper-scroll{background:#07090a}
 [data-theme=dark] #sheet svg{background:#111315;box-shadow:0 4px 18px #000c}
 [data-theme=dark] #sheet [data-selected]>*{stroke:#75bbff!important}[data-theme=dark] #sheet [data-selected] text{fill:#75bbff!important;stroke:none!important}
+
+#pdf-panel[hidden]{display:none!important}#pdf-panel{border-top:2px solid var(--accent)}#pdf-paper,#pdf-reference-status,#pdf-status{overflow-wrap:anywhere}
