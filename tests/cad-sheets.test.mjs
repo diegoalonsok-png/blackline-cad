@@ -33,13 +33,13 @@ test('la lista de formatos ofrece cada lámina apaisada y vertical',()=>{
 test('cada viewport de planta, alzado o corte de Axo puede llevar su propio estilo visual',()=>{
   const src=readFileSync(new URL('../axo/sheets.mjs',import.meta.url),'utf8');
   assert.match(src,/const VLOOK=l=>l==='line'\|\|l==='colour'\|\|!!LOOKS\[l\]/);
-  assert.match(src,/const pick=v=>\{const theme0=T0\(\),ink=IK\(v\),theme=TH\(v\),/);
+  assert.match(src,/const pick=v=>\{const theme0=T0\(\),ink=IK\(v\),theme=v\.mep\?'':TH\(v\),/);
   assert.match(src,/\(\(\{v,s,x,y:y0,w,T,k\}\)=>\{const ink=IK\(v\),theme=TH\(v\);/);
   assert.match(src,/\(v=>\(\{v,id,s:trim\(v,pick\(v\)\)\}\)\)\(vl\(v,id\)\)/);
   assert.match(src,/if\(q\.s&&!q\.T&&q\.v\.id!=='axon'\)\{const Y=el\('select'/);
   assert.match(src,/t\('Visual style','Estilo visual'\)/);
   // Una vista con estilo propio no reutiliza la imagen de otra con otro estilo.
-  assert.match(src,/key=v\.id\+\(plain\?'-line':''\)\+\(show\.shadow\?'':'-clean'\)\+\(theme\?'-'\+theme:''\)/);
+  assert.match(src,/key=v\.id\+\(v\.mep\?'~mep':''\)\+\(v\.el===0\?'-ink'\+\(v\.hierarchy!==false\):''\)\+\(plain\?'-line':''\)\+\(show\.shadow\?'':'-clean'\)\+\(theme\?'-'\+theme:''\)/);
 });
 
 test('una planta de la lámina puede llevar luces y sombras con el motor de la casa abierta',()=>{
@@ -50,12 +50,12 @@ test('una planta de la lámina puede llevar luces y sombras con el motor de la c
   assert.match(src,/lamps:lampsOf\(places\(\)\),glass:\.34,ray:\{az:sunSide\(model\),house:model\}/);
   assert.match(src,/\(v\.vlit\?'-lit'\+\(v\.vlook\|\|theme0\):''\)/);
   assert.match(src,/t\('Lights and shadows','Luces y sombras'\)/);
-  assert.match(src,/import \{[^}]*lampsOf[^}]*sunSide[^}]*\} from '\.\/abierta\.mjs'/);
+  assert.match(src,/import \{[^}]*lampsOf[^}]*sunSide[^}]*\} from '\.\/abierta\.mjs\?v=\d+'/);
 });
 
 test('la vista con luces lee el estilo de la lámina sin tropezar con el suyo',()=>{
   const src=readFileSync(new URL('../axo/sheets.mjs',import.meta.url),'utf8');
-  assert.match(src,/const pick=v=>\{const theme0=T0\(\),ink=IK\(v\),theme=TH\(v\)/);
+  assert.match(src,/const pick=v=>\{const theme0=T0\(\),ink=IK\(v\),theme=v\.mep\?'':TH\(v\)/);
   assert.doesNotMatch(src,/const theme0=theme,/);
   // Con luces, los muros cortados y los nombres siguen dibujados en línea encima de la imagen.
   assert.match(src,/IK=v=>v\?\.vlit\?\(v\.vlook==='colour'\?'colour':'line'\):/);
@@ -80,6 +80,14 @@ test('la vista previa de la lámina se puede ampliar sin tocar el dibujo que se 
     Z.set(1);Z.by(2,0,0);assert.deepEqual(svg.getAttribute('viewBox').split(' ').map(Number).slice(0,2),[0,0]);
     // Nunca se aleja más que la hoja entera, y Ajustar vuelve al original.
     Z.by(1/10);assert.equal(Z.zoom,1);assert.equal(svg.getAttribute('viewBox'),'0 0 841 594');
+    // El enfoque parte de la hoja entera incluso después de otro zoom.
+    Z.set(3);Z.fitBox({x:50,y:40,w:190,h:140},17);
+    const [left,top,width,height]=svg.getAttribute('viewBox').split(' ').map(Number);
+    assert.ok(Z.zoom>3&&left<50&&top<40&&left+width>240&&top+height>180);
+    assert.ok(Math.abs(left+width/2-145)<.01&&Math.abs(top+height/2-110)<.01);
+    Z.fitBox({x:830,y:580,w:10,h:12});
+    assert.equal(Z.zoom,16);
+    Z.set(1);assert.equal(svg.getAttribute('viewBox'),'0 0 841 594');
     // Otra hoja (otro formato) vuelve a verse entera.
     Z.set(3);const s2=el('svg');s2.setAttribute('viewBox','0 0 594 420');s2.getBoundingClientRect=()=>({width:594,height:420});view.querySelector=()=>s2;Z.apply();assert.equal(Z.zoom,1);assert.equal(s2.getAttribute('viewBox'),'0 0 594 420');
   }finally{Object.assign(globalThis,saved)}

@@ -157,3 +157,77 @@ dialog.bim-palette::backdrop{background:#16202a69}
 #opening-grips svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #opening-grips button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none;padding:0;min-width:20px;width:20px;height:20px;min-height:20px;line-height:18px;font-size:14px;font-weight:700;color:#fff;background:#1689d5;border:1px solid #fff;border-radius:3px;box-shadow:0 0 0 1px #075d98;cursor:grab}
 #opening-grips button:active{cursor:grabbing}#opening-grips button[data-grip=hinge],#opening-grips button[data-grip=swing]{cursor:pointer}
+
+/* Expanded sheet preview. The property panel has its own scroll area so that
+   controls, zoom and the selected frame never share the same space. */
+#sheets .hd{gap:10px}
+#sheets .hd h2{margin-inline-end:auto}
+#sheets .vpExpand{font-weight:550;min-height:36px;gap:8px}
+#sheets .vpExpand::before{content:"";width:15px;height:15px;background:linear-gradient(currentColor,currentColor) 0 0/6px 2px,linear-gradient(currentColor,currentColor) 0 0/2px 6px,linear-gradient(currentColor,currentColor) 100% 0/6px 2px,linear-gradient(currentColor,currentColor) 100% 0/2px 6px,linear-gradient(currentColor,currentColor) 0 100%/6px 2px,linear-gradient(currentColor,currentColor) 0 100%/2px 6px,linear-gradient(currentColor,currentColor) 100% 100%/6px 2px,linear-gradient(currentColor,currentColor) 100% 100%/2px 6px;background-repeat:no-repeat}
+#sheets.vpExpanded{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;overflow:hidden}
+#sheets.vpExpanded .hd{padding:6px 12px}
+#sheets.vpExpanded > .vpTip,#sheets.vpExpanded .bsForm,#sheets.vpExpanded footer button{display:none}
+#sheets.vpExpanded .vpExpand{background:var(--line);color:#fff}
+#sheets.vpExpanded .vpExpand::before{border:1.5px solid currentColor;background:none;width:13px;height:10px}
+#sheets .vpTools{display:flex;align-items:center;gap:5px;min-width:0}
+#sheets .vpTools :is(select,button){font:inherit;font-size:14px;min-width:0;height:35px;min-height:35px;padding:0 10px;border:1px solid #909aa4;background:#fff;color:var(--line);border-radius:5px}
+#sheets .vpTools select{width:clamp(195px,26vw,415px);max-width:none;cursor:pointer;text-overflow:ellipsis}
+#sheets .vpTools button:not(:last-child){font:23px/1 system-ui;min-width:34px;padding:0}
+#sheets .vpTools button:disabled{color:#717b82;background:#ebedee;cursor:default}
+#sheets .vpTools button:enabled:hover,#sheets .vpExpand:hover{background:#ffc21a;color:#171a1e}
+#sheets.vpExpanded .vpPages{padding:4px 12px 0;flex-wrap:nowrap;overflow-x:auto;flex:none;scrollbar-width:thin}
+#sheets.vpExpanded .vpPages button{font-size:13px;min-height:30px;flex:none}
+#sheets.vpExpanded .host{padding:7px 10px;min-width:0}
+#sheets.vpExpanded .blSheet{grid-template-columns:minmax(0,1fr) clamp(230px,21vw,310px);grid-template-rows:minmax(0,1fr);gap:10px;overflow:hidden;min-width:0}
+#sheets.vpExpanded .bsView{min-height:0;padding:12px 12px 48px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#sheets.vpExpanded .bsView > svg{max-height:none}
+#sheets.vpExpanded .blZoom{bottom:4px;right:6px}
+#sheets.vpExpanded .blZoom button{min-height:30px}
+#sheets.vpExpanded footer{max-height:54px;overflow:auto;flex:none;padding:5px 12px}
+#sheets.vpExpanded footer p{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+#sheets .vpDock{overflow:hidden;min-height:0;min-width:0}
+#sheets .vpDock>p{margin:0;padding:14px 8px;color:var(--soft);font-size:14px}
+#sheets .vpDock .vpCard{position:static;width:100%;height:100%;max-height:none;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;padding:10px;box-shadow:none;border:1px solid #c5ccd1;overscroll-behavior:contain;overflow-wrap:anywhere}
+#sheets .vpDock .vpCard>strong{font-size:16px;line-height:1.25}
+#sheets .vpDock .vpCard select{padding:5px 6px}
+#sheets .vpDock .vpCard .row{flex-wrap:wrap;gap:5px;display:flex;align-items:center}
+#sheets .vpDock .vpCard input[type=color]{width:40px;padding:2px}
+#sheets .vpActions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#sheets .vpActions:empty{display:none}
+#sheets .vpActions label,#sheets .vpFrame button{grid-column:1/-1}
+#sheets .vpActions button{padding:4px 5px;font-size:13px;text-align:center}
+#sheets .vpFrame{min-width:0;grid-template-columns:1fr 1fr;gap:7px;padding:6px 8px 8px}
+#sheets .vpFrame input{padding:5px}
+#sheets .vpFrame button{min-height:30px;background:#edf4ff;border-color:#b7cef4}
+@media(max-width:880px){
+ #sheets.vpExpanded .hd h2{display:none}
+ #sheets.vpExpanded .vpTools{flex:1}
+ #sheets.vpExpanded .vpTools select{flex:1}
+}
+@media(max-width:650px){
+ #sheets .hd{padding:6px 8px;gap:5px}
+ #sheets .hd h2{font-size:15px}
+ #sheets .vpExpand{padding:0 8px;font-size:13px}
+ #sheets.vpExpanded .hd{padding:4px 6px;flex-wrap:wrap;justify-content:flex-end}
+ #sheets.vpExpanded .vpTools{order:1;flex-basis:100%}
+ #sheets.vpExpanded .vpTools select{width:0}
+ #sheets.vpExpanded .vpTools button:last-child{padding:0 6px}
+ #sheets.vpExpanded .hd h2{display:block}
+ #sheets.vpExpanded .host{padding:5px}
+ #sheets.vpExpanded .blSheet{gap:5px;grid-template-columns:minmax(0,1fr) min(41vw,220px)}
+ #sheets.vpExpanded .bsView{padding:6px 6px 44px}
+ #sheets.vpExpanded footer{max-height:36px;padding:2px 8px}
+ #sheets .vpDock .vpCard{padding:7px}
+ #sheets:not(.vpExpanded) footer{max-height:26dvh;overflow:auto}
+ #sheets:not(.vpExpanded) .vpPages{flex-wrap:nowrap;overflow:auto;flex:none}
+}
+@media(max-width:650px) and (orientation:portrait){
+ #sheets.vpExpanded .blSheet{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,30dvh)}
+}
+@media(max-height:520px){
+ #sheets:not(.vpExpanded) > .vpTip{display:none}
+ #sheets:not(.vpExpanded) footer{max-height:28dvh;overflow:auto}
+ #sheets.vpExpanded .hd h2{display:none}
+ #sheets.vpExpanded .hd{flex-wrap:nowrap}
+ #sheets.vpExpanded .vpTools{order:0;flex:1}
+}
