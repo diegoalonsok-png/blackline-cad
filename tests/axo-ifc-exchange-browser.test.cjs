@@ -58,7 +58,7 @@ test('browser: AXO CAD3D handoff exports real IFC4 with declared storeys and rei
   // Independent IFC decoder in the test process; not the exporting code or browser record list.
   const vm=require('node:vm'),W=vm.runInThisContext(fs.readFileSync(path.join(root,'assets/vendor/web-ifc/web-ifc-api-iife.js'),'utf8')+'\nWebIFC');
   const api=new W.IfcAPI();api.SetWasmPath(base+'/assets/vendor/web-ifc/',true);await api.Init();const id=api.OpenModel(new TextEncoder().encode(ifc));assert.ok(id>=0);
-  let details;try{
+  let details,sourceGuids;try{
    assert.equal(api.GetModelSchema(id),'IFC4');
    const list=k=>{const a=api.GetLineIDsWithType(id,W[k]);return Array.from({length:a.size()},(_,i)=>a.get(i))};
    const val=x=>x?.value,classes=['IFCWALL','IFCSLAB','IFCDOOR','IFCWINDOW','IFCOPENINGELEMENT','IFCSTAIR','IFCSTAIRFLIGHT','IFCRAILING','IFCPIPESEGMENT','IFCDUCTSEGMENT','IFCLIGHTFIXTURE','IFCOUTLET','IFCELECTRICDISTRIBUTIONBOARD','IFCFURNITURE','IFCSPACE','IFCBUILDINGELEMENTPROXY'];
@@ -71,20 +71,28 @@ test('browser: AXO CAD3D handoff exports real IFC4 with declared storeys and rei
    assert.deepEqual([...storeys.values()].sort((a,b)=>a.z-b.z),[{name:'PB',z:0},{name:'PA',z:3.05}]);
    const contained=new Map();for(const i of list('IFCRELCONTAINEDINSPATIALSTRUCTURE')){const r=api.GetLine(id,i),z=storeys.get(val(r.RelatingStructure));for(const e of r.RelatedElements||[])contained.set(val(e),z?.name)}
    for(const [k,pb,pa] of [['IFCWALL',7,8],['IFCSLAB',1,5],['IFCDOOR',4,4],['IFCWINDOW',9,9],['IFCPIPESEGMENT',21,12],['IFCLIGHTFIXTURE',5,5],['IFCOUTLET',5,5],['IFCELECTRICDISTRIBUTIONBOARD',1,1]])assert.deepEqual([products[k].filter(i=>contained.get(i)==='PB').length,products[k].filter(i=>contained.get(i)==='PA').length],[pb,pa],k+' storey');
-   const guids=Object.values(products).flat().map(i=>val(api.GetLine(id,i).GlobalId));assert.ok(guids.every(x=>typeof x==='string'&&x.length===22));assert.equal(new Set(guids).size,guids.length);
+   sourceGuids=new Set(Object.values(products).flat().map(i=>val(api.GetLine(id,i).GlobalId)));const guids=Object.values(products).flat().map(i=>val(api.GetLine(id,i).GlobalId));assert.ok(guids.every(x=>typeof x==='string'&&x.length===22));assert.equal(new Set(guids).size,guids.length);
    const geom=new Map();api.StreamAllMeshes(id,m=>{let n=0;for(let j=0;j<m.geometries.size();j++){const g=api.GetGeometry(id,m.geometries.get(j).geometryExpressID);n+=g.GetIndexDataSize()/3;g.delete?.()}geom.set(m.expressID,n)});
    for(const k of ['IFCWALL','IFCSLAB','IFCDOOR','IFCWINDOW','IFCSTAIR','IFCPIPESEGMENT','IFCLIGHTFIXTURE','IFCOUTLET','IFCELECTRICDISTRIBUTIONBOARD'])assert.ok(products[k].every(i=>geom.get(i)>0),k+' actual geometry');
    details={schema:api.GetModelSchema(id),storeys:[...storeys.values()],counts:Object.fromEntries(classes.map(k=>[k,products[k].length])),withMesh:Object.fromEntries(classes.map(k=>[k,products[k].filter(i=>geom.get(i)>0).length])),guidCount:guids.length};
   }finally{api.CloseModel(id)}
   console.log('AXO full IFC independent audit',JSON.stringify(details));
   // Actual IFC import through AXO Open. Import is geometric reconstruction,
-  // not a promise that source family types, systems, storey names or GUIDs survive.
+  // not a promise that source family types or systems survive. Source level names and attributable GUIDs are retained as provenance.
   await call('Page.navigate',{url:base+'/axo/?lang=en&ifc-roundtrip=1'});await until('window.AXO?.ready');
   await ev('AXO.put({type:"blank",ground:"none",extra:[]});true');
   await ev('(()=>{const dt=new DataTransfer();dt.items.add(new File(['+JSON.stringify(ifc)+'],"audit.ifc",{type:"application/x-step"}));const q=document.querySelector("#project");q.files=dt.files;q.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
   await until('AXO.spec.extra?.length>20&&AXO.spec.extra?.some(e=>e.o==="wall")');
-  const back=await ev('(()=>{const s=AXO.spec,counts={};for(const e of s.extra)counts[e.o]=(counts[e.o]||0)+1;return {counts,levels:s.levels||[],groups:s.extra.filter(e=>e.o==="group").flatMap(e=>e.parts.map(p=>p.k)).reduce((m,k)=>(m[k]=(m[k]||0)+1,m),{}),bounds:AXO.model.bounds}})()');
+  const back=await ev('(()=>{const s=AXO.spec,counts={};for(const e of s.extra)counts[e.o]=(counts[e.o]||0)+1;return {counts,levels:s.levels||[],groups:s.extra.filter(e=>e.o==="group").flatMap(e=>e.parts.map(p=>p.k)).reduce((m,k)=>(m[k]=(m[k]||0)+1,m),{}),bounds:AXO.model.bounds,origin:s.ifcOrigin,identities:s.extra.filter(e=>e.ifcIdentity).map(e=>({kind:e.o,...e.ifcIdentity}))}})()');
   console.log('AXO roundtrip reconstruction (not semantically lossless)',JSON.stringify(back));
   assert.ok(back.counts.wall>=10&&back.counts.slab>=2&&back.counts.group>0,'actual architectural reconstruction and other meshes after import');
+  assert.deepEqual(back.levels,[{n:'PB',z:.25},{n:'PA',z:3.30}]);
+  assert.equal(back.origin.unitMetres,1);assert.equal(back.origin.offset[2],-.25);
+  assert.deepEqual(back.origin.levels.map(q=>[q.name,q.elevation,q.worldZ,q.localZ,q.verified]),[['PB',0,0,.25,true],['PA',3.05,3.05,3.3,true]]);
+  assert.ok(back.identities.length>140);assert.ok(back.identities.every(x=>sourceGuids.has(x.guid)));assert.equal(new Set(back.identities.map(x=>x.guid)).size,back.identities.length);
+  assert.equal(back.identities.filter(x=>x.kind==='wall').length,15);assert.equal(back.identities.filter(x=>x.kind==='door').length,8);assert.equal(back.identities.filter(x=>x.kind==='window').length,18);
+  assert.ok(Math.abs(back.bounds.min[2])<.01&&Math.abs(back.bounds.max[2]-6.35)<.03,'same local import geometry, original Z offset retained separately');
+  await call('Page.reload',{});await until('AXO.spec.ifcOrigin?.levels?.length===2');
+  assert.deepEqual(await ev('AXO.spec.levels'),back.levels);assert.equal(await ev('AXO.spec.extra.filter(e=>e.ifcIdentity).length'),back.identities.length);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
 });
