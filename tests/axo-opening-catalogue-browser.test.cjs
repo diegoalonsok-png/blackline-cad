@@ -43,7 +43,8 @@ test('browser: AXO browse whole door/window catalogue through actual hosted open
   await openCatalogue(-1.5,1.0,"Cambiar puerta",603);
   await filter('Apertura','pivot');await filter('Acabado','white');await filter('Ancho (m)','1.2');await filter('Alto (m)','2.4');
   const door='door:bl-carp3-pivot-white-plain';
-  assert.equal(await ev('document.querySelectorAll("dialog.bim-palette [data-model-id]").length'),8);
+  // Pivot excludes louver; seven compatible patterns are generated per finish.
+  assert.equal(await ev('document.querySelectorAll("dialog.bim-palette [data-model-id]").length'),7);
   assert.ok(await ev('document.querySelector("dialog.bim-palette [data-model-id=\\\"'+door+'\\\"] svg polygon").getAttribute("points").length>5'));
   await ev('document.querySelector("dialog.bim-palette [data-model-id=\\\"'+door+'\\\"]").click();true');
   await until('AXO.spec.extra[1].p.st==="bl-carp3-pivot-white-plain"');
