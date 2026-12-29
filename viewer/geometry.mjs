@@ -1,5 +1,5 @@
 import {validPalette,applyPaper} from './presentation.mjs?v=1';
-import {notesSVG} from './notes.mjs?v=1';
+import {notesSVG} from './notes.mjs?v=2';
 /* Read-only 2D drawing viewer; model coordinates never get overwritten by a
  * paper scale or measurement overlay. All sheet coordinates are millimetres. */
 export const UNITS=Object.freeze({1:['in',.0254],2:['ft',.3048],4:['mm',.001],5:['cm',.01],6:['m',1],7:['km',1000],10:['yd',.9144],14:['dm',.1]});

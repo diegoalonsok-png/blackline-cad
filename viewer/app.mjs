@@ -1,6 +1,6 @@
-import {UNITS,SCALES,unitFactor,makeSheet,suggestPaper,dist,segments,nearestSegment,nearestEntity,snapPoint,areaOf,polygonArea,measurementLabel,darkScreenInk,DARK_CANVAS} from './geometry.mjs?v=5';
+import {UNITS,SCALES,unitFactor,makeSheet,suggestPaper,dist,segments,nearestSegment,nearestEntity,snapPoint,areaOf,polygonArea,measurementLabel,darkScreenInk,DARK_CANVAS} from './geometry.mjs?v=6';
 import {SETS,ROLES,DEFAULT_PALETTE,fromSet} from './presentation.mjs?v=1';
-import {mountPaperNotes} from './notes.mjs?v=1';
+import {mountPaperNotes} from './notes.mjs?v=2';
 import {createCadHandoff} from './cad-handoff.mjs?v=1';
 import {openVectorPdf,inspectVectorPage,vectorDxf,validPdfScale,referenceScale,hasVectorGeometry} from './pdf-vector.mjs?v=2';
 const $=id=>document.getElementById(id),Sheets=globalThis.BlacklineSheets;
@@ -11,7 +11,7 @@ const L=(en,sp)=>es?sp:en,fields=()=>Object.fromEntries([...document.querySelect
 const options=()=>({unitCode,paper:$('paper').value,portrait:$('orientation').value==='portrait',scale:+$('scale').value,margin:+$('margins').value||null,fields:fields(),hidden,overlays,notes:paperNotes.values(),mono:$('mono').checked,gray:$('gray').checked,selected,es,draft,presentation});
 const main=document.querySelector('main'),compact=matchMedia('(max-width:1100px)'),workspace=document.querySelector('.workspace');
 function closePanel(focus=true){const open=main.dataset.panelOpen==='true';main.dataset.panelOpen='false';$('settings-toggle').setAttribute('aria-expanded','false');workspace.inert=false;if(open&&focus&&compact.matches)$('settings-toggle').focus()}
-function openPanel(section=null){if(compact.matches){main.dataset.panelOpen='true';$('settings-toggle').setAttribute('aria-expanded','true');workspace.inert=true;if(!section)$('panel-close').focus()}if(section)requestAnimationFrame(()=>$(section)?.scrollIntoView({block:'start'}))}
+function openPanel(section=null){if(compact.matches){main.dataset.panelOpen='true';$('settings-toggle').setAttribute('aria-expanded','true');workspace.inert=true;if(!section)$('panel-close').focus()}if(section)$(section)?.scrollIntoView({block:'start'})}
 $('settings-toggle').onclick=()=>main.dataset.panelOpen==='true'?closePanel():openPanel('print-settings');$('panel-close').onclick=()=>closePanel();$('panel-backdrop').onclick=()=>closePanel();
 compact.addEventListener('change',()=>closePanel(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&main.dataset.panelOpen==='true'){e.preventDefault();closePanel()}});
 $('quick-open').onclick=()=>$('drawing-file').click();$('quick-example').onclick=()=>$('example').click();$('layers-quick').onclick=()=>openPanel('layer-settings');

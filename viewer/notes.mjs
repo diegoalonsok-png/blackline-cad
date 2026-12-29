@@ -55,7 +55,7 @@ export function mountPaperNotes({host,getSheet,onRender,openEditor,L}){
  let seq=0,notes=[],selected=null,drag=null,consumeClick=false;
  const values=()=>notes.map(n=>({...n})),current=()=>notes.find(n=>n.id===selected),usable=()=>!!getSheet()?.fit;
  const say=s=>{status.textContent=s};
- function select(id,focus=false){selected=notes.some(n=>n.id===id)?id:null;input.value=current()?.text||'';sync();if(focus){openEditor();requestAnimationFrame(()=>input.focus())}}
+ function select(id,focus=false){selected=notes.some(n=>n.id===id)?id:null;input.value=current()?.text||'';sync();if(focus){openEditor();input.focus({preventScroll:true})}}
  function sync(){
   const ok=usable(),n=current();add.disabled=!ok||notes.length>=30;save.disabled=!ok||!n;remove.disabled=!n;quick.disabled=!ok;input.disabled=!ok;
   list.replaceChildren(...notes.map(q=>{const b=document.createElement('button');b.type='button';b.className='sticky-item';b.textContent=q.text.replace(/\s+/g,' ').slice(0,72);b.setAttribute('aria-pressed',String(q.id===selected));b.onclick=()=>select(q.id);return b}));
@@ -64,7 +64,7 @@ export function mountPaperNotes({host,getSheet,onRender,openEditor,L}){
  add.onclick=()=>{const text=noteText(input.value),S=getSheet();if(!usable()||!text){say(L('Enter a note first.','Escribí primero una nota.'));input.focus();return}if(notes.length>=30)return;const n={id:++seq,text,x:S.room.x,y:S.room.y},q=placeNote(n,S,notes);if(!q){say(L('There is no room for this note.','No hay espacio para esta nota.'));return}Object.assign(n,{x:q.x,y:q.y});notes.push(n);selected=n.id;input.value=n.text;say(L('Note added on paper. Drag it to reposition.','Nota agregada al papel. Arrastrala para moverla.'));onRender()};
  save.onclick=()=>{const n=current(),text=noteText(input.value);if(!n||!text||!usable()){say(L('Enter a note first.','Escribí primero una nota.'));return}const q=noteLayout({...n,text},getSheet());if(!q){say(L('The note does not fit this sheet.','La nota no entra en esta lámina.'));return}Object.assign(n,{text,x:q.x,y:q.y});input.value=text;say(L('Note updated.','Nota actualizada.'));onRender()};
  remove.onclick=()=>{if(!current())return;notes=notes.filter(n=>n.id!==selected);selected=null;input.value='';say(L('Note removed.','Nota eliminada.'));onRender()};
- quick.onclick=()=>{openEditor();requestAnimationFrame(()=>input.focus())};
+ quick.onclick=()=>{openEditor();input.focus({preventScroll:true})};
  const paperPoint=e=>{const svg=host.querySelector('svg'),T=svg?.getScreenCTM();if(!T)return null;const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(T.inverse());return {x:q.x,y:q.y}};
  host.addEventListener('pointerdown',e=>{const group=e.target.closest?.('[data-paper-note]');consumeClick=false;if(!group||e.button!==0||!usable())return;const id=+group.dataset.paperNote,n=notes.find(q=>q.id===id),S=getSheet(),q=noteLayout(n,S),p=paperPoint(e);if(!q||!p)return;e.stopPropagation();e.preventDefault();consumeClick=true;select(id);drag={id:e.pointerId,n,group,p,q,start:{x:n.x,y:n.y}};try{host.setPointerCapture(e.pointerId)}catch{}});
  host.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.stopPropagation();const p=paperPoint(e),S=getSheet();if(!p||!S)return;const q=noteLayout({...drag.n,x:drag.q.x+p.x-drag.p.x,y:drag.q.y+p.y-drag.p.y},S);if(!q)return;Object.assign(drag.n,{x:q.x,y:q.y});drag.group.setAttribute('transform',`translate(${q.x} ${q.y})`)});
