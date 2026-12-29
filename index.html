@@ -9703,7 +9703,7 @@ async function convertDWGAutomatically(file,options={}){
  const started=performance.now();
  log('DWG [1/3] Conversión local · '+info.code+' (versión '+info.release+') · '+Math.round(file.size/1024)+' KiB');
  toast('DWG 1/3 · convirtiendo '+file.name+'…');
- const bytes=await local(file,'dwg-dxf',{signal,onPartial:reason=>log('DWG · CONVERSIÓN PARCIAL: '+reason)});check();
+ const conversionWarnings=[];const bytes=await local(file,'dwg-dxf',{signal,onPartial:reason=>{conversionWarnings.push(String(reason));log('DWG · CONVERSIÓN PARCIAL: '+reason)}});check();
  if(!(bytes instanceof ArrayBuffer)||!bytes.byteLength)throw Error('El conversor no devolvió un archivo válido.');
  log('DWG [2/3] DXF generado · '+Math.round(bytes.byteLength/1024)+' KiB · '+((performance.now()-started)/1000).toFixed(1)+' s');
  if(bytes.byteLength>64*1024*1024)throw Error('El DXF convertido supera 64 MiB; dibujo anterior conservado');
@@ -9713,7 +9713,7 @@ async function convertDWGAutomatically(file,options={}){
  toast('DWG 3/3 · importando geometría y bloques…');
  log('DWG [3/3] Importación del modelo');
  await new Promise(resolve=>setTimeout(resolve,40));
- check();await cadOpenDXFAsync(dxf,file.name.replace(/\.(dwg|dwt)$/i,'.dxf'),{signal,epoch,original});
+ check();await cadOpenDXFAsync(dxf,file.name.replace(/\.(dwg|dwt)$/i,'.dxf'),{signal,epoch,original,reportContext:{format:'DWG',sourceName:file.name,dwgVersion:info.code,conversionWarnings}});
  cadSetDrawingName(file.name.replace(/\.dwt$/i,'.dwg'));
  log('DWG convertido localmente · comprobar capas, bloques y escala 1:1.');
 }
@@ -10262,11 +10262,11 @@ function cadImportDXFLayouts(list){
  try{renderLayoutTabs();localStorage.setItem(CAD_LAYOUTS_KEY,JSON.stringify({index:0,list:cadLayouts.map(l=>({name:l.name,state:l.state}))}))}catch(e){}
  return out.length;
 }
-function cadApplyParsedDXF(parsed,name){
+function cadApplyParsedDXF(parsed,name,reportContext={}){
  const {entities,layers,blocks:importedBlocks,unitCode,dimStyles:importedDimStyles={}}=parsed;
  if(!entities.length&&!Object.keys(importedBlocks).length)throw Error('No supported 2D entities found. DXF blocks, spline curves and layout entities may require a more complete CAD import engine.');
  const unitMap={1:'in',2:'ft',3:'mi',4:'mm',5:'cm',6:'m',7:'km',10:'yd'};
- let from=unitMap[unitCode];if(!from){
+ let from=unitMap[unitCode],unitOrigin=from?'header':'user-confirmed';if(!from){
   const input=window.prompt('This DXF has no supported drawing units ($INSUNITS='+unitCode+'). Choose the ORIGINAL drawing units without rescaling coordinates: mm, cm, m, km, in, ft, yd or mi','mm');
   if(input===null)throw Error('Import cancelled: drawing units must be confirmed to preserve model 1:1.');
   from=String(input).trim().toLowerCase();
@@ -10287,7 +10287,8 @@ function cadApplyParsedDXF(parsed,name){
  const warning=(parsed.warnings||[]).map(w=>importedLayouts&&/^Espacio papel/.test(w)?w.replace(/\(no se mezclan con el dibujo 1:1\)/,'(marcos y rótulos: CAD2D usa su propia carátula; las láminas y ventanas sí se importaron)'):w);
  log('DXF imported: '+entities.length+' entities · '+state.layers.length+' layers');
  toast('DXF imported: '+entities.length+' supported entities');
- if(warning.length)alert('Importación con advertencias: CAD2D no puede representar íntegramente estos elementos:\n\n· '+warning.join('\n· ')+'\n\nEl archivo original no se modifica: si lo guardás desde CAD2D con otro nombre, conservá el original para no perderlos.');
+ let reported=false;try{if(window.CAD2D_IMPORT_REPORT?.capture){window.CAD2D_IMPORT_REPORT.capture(parsed,{name,unit:from,unitOrigin,appliedLayers:state.layers.length,appliedLayouts:importedLayouts,warnings:warning,...reportContext});reported=true}}catch(e){console.warn('Import report unavailable',e)}
+ if(!reported&&warning.length)alert('Importación con advertencias: CAD2D no puede representar íntegramente estos elementos:\n\n· '+warning.join('\n· ')+'\n\nEl archivo original no se modifica: si lo guardás desde CAD2D con otro nombre, conservá el original para no perderlos.');
 }
 
 
@@ -10300,7 +10301,7 @@ function cadParseDXFWorker(text,style,signal,options={}){
   const finish=(error,result)=>{if(finished)return;finished=true;clearTimeout(timer);signal?.removeEventListener('abort',cancel);worker?.terminate();if(cadDxfActiveJob===cancel)cadDxfActiveJob=null;if(error)reject(error);else resolve(result)};
   const cancel=()=>finish(Error('Importación cancelada; dibujo anterior conservado'));
   if(cadDxfActiveJob)cadDxfActiveJob();
-  try{worker=new Worker(new URL('cad-dxf-import-worker.js?v=20261224-2',document.baseURI));}
+  try{worker=new Worker(new URL('cad-dxf-import-worker.js?v=20261229-import-report-1',document.baseURI));}
   catch(e){return finish(Error('No se pudo iniciar el lector DXF local: '+e.message))}
   cadDxfActiveJob=cancel;
   if(signal?.aborted)return cancel();signal?.addEventListener('abort',cancel,{once:true});
@@ -10317,7 +10318,7 @@ async function cadOpenDXFAsync(text,name,options={}){
  if(options.signal?.aborted)throw Error('Importación cancelada; dibujo anterior conservado');
  if(job!==cadDxfOpenSequence)throw Error('Se inició otra importación');
  if((epoch!==cadDrawEpoch||original!==state.entities)&&!window.confirm('El dibujo cambió durante la lectura. ¿Reemplazarlo por el archivo importado?'))throw Error('Importación cancelada; dibujo actual conservado');
- cadApplyParsedDXF(parsed,name);
+ cadApplyParsedDXF(parsed,name,options.reportContext);
 }
 /* Plano típico (DXF) insertado dentro del dibujo actual: muros y líneas sueltos, pero el mobiliario,
    los sanitarios, los árboles y el auto siguen siendo BLOQUES, con sus capas y propiedades.
@@ -14961,7 +14962,8 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="assets/cad-arq-docs.js?v=20261228-axo-detail1"></script>
 <script src="cad-capataz.js?v=20261226-espesores"></script><script src="cad-norte.js?v=1"></script><script src="cad-ordenes.js?v=20261226-bloques"></script><script src="cad-lamina-auto.js?v=2"></script><script defer src="/assets/ambientes/franja.js?v=16"></script><script defer src="cad-ambientes.js?v=20261228-axo-detail1"></script><script src="cad-atajos.js?v=20261225a"></script><script src="cad-arq-pro.js?v=20261228-retire1"></script>
 <script src="cad-dxf-proxy-2d.js?v=20261203-aec-v2"></script>
-<script src="cad-dxf-parser.js?v=20261224-2"></script>
+<script src="cad-dxf-parser.js?v=20261229-import-report-1"></script>
+<script src="cad-import-report.js?v=1"></script>
 <script src="cad-model-compare.js?v=20261203-compare-v4"></script>
 <script src="cad-dwg-batch.js?v=20261224-1"></script>
 <script src="cad-comandos-plus.js?v=20261222-paridad2"></script>

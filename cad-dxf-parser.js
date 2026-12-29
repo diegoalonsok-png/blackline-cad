@@ -14,7 +14,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
  const raw=text.replace(/\r/g,'').split('\n'),pairs=[];
  if(raw.length>MAX_PAIRS*2+2)abortImport('demasiados registros DXF');
  for(let i=0;i<raw.length-1;i+=2){if((i&8191)===0)checkTime();const code=Number(raw[i].trim());if(Number.isFinite(code))pairs.push([code,raw[i+1].trim()])}
- let section='',table='',unitCode=0,entities=[],layers=new Map(),unsupported=new Map(),blockCount=0,paperCount=0;
+ let section='',table='',unitCode=0,unitCodePresent=false,acadVersion='',entities=[],layers=new Map(),unsupported=new Map(),blockCount=0,paperCount=0;
  // Presentaciones: registros de bloque, LAYOUT, capas por handle y objetos del espacio papel activo.
  const brNames=new Map(),layerByHandle=new Map(),layoutRecs=[],paperRecs=[];
  const ACI_HEX='000000ff0000ffff0000ff0000ffff0000ffff00ffffffff808080c0c0c0ff0000ff7f7fa50000a552527f00007f3f3f4c00004c2626260000261313ff3f00ff9f7fa52900a567527f1f007f4f3f4c13004c2f26260900261713ff7f00ffbf7fa55200a57c527f3f007f5f3f4c26004c3926261300261c13ffbf00ffdf7fa57c00a591527f5f007f6f3f4c39004c4226261c00262113ffff00ffff7fa5a500a5a5527f7f007f7f3f4c4c004c4c26262600262613bfff00dfff7f7ca50091a5525f7f006f7f3f394c00424c261c26002126137fff00bfff7f52a5007ca5523f7f005f7f3f264c00394c261326001c26133fff009fff7f29a50067a5521f7f004f7f3f134c002f4c2609260017261300ff007fff7f00a50052a552007f003f7f3f004c00264c2600260013261300ff3f7fff9f00a52952a567007f1f3f7f4f004c13264c2f00260913581700ff7f7fffbf00a55252a57c007f3f3f7f5f004c26264c3900261313581c00ffbf7fffdf00a57c52a591007f5f3f7f6f004c39264c4200261c13585800ffff7fffff00a5a552a5a5007f7f3f7f7f004c4c264c4c00262613585800bfff7fdfff007ca55291a5005f7f3f6f7f00394c26427e001c26135858007fff7fbfff0052a5527ca5003f7f3f5f7f00264c26397e001326131c58003fff7f9fff0029a55267a5001f7f3f4f7f00134c262f7e0009261317580000ff7f7fff0000a55252a500007f3f3f7f00004c26267e0000261313583f00ff9f7fff2900a56752a51f007f4f3f7f13004c2f267e0900261713587f00ffbf7fff5200a57c52a53f007f5f3f7f26004c39267e1300261c1358bf00ffdf7fff7c00a59152a55f007f6f3f7f39004c42264c1c0026581358ff00ffff7fffa500a5a552a57f007f7f3f7f4c004c4c264c260026581358ff00bfff7fdfa5007ca552917f005f7f3f6f4c00394c264226001c581358ff007fff7fbfa50052a5527c7f003f7f3f5f4c00264c263926001358131cff003fff7f9fa50029a552677f001f7f3f4f4c00134c262f260009581317000000656565666666999999ccccccffffff';
@@ -27,12 +27,17 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
  const getLayer=(name)=>{if(!layers.has(name))layers.set(name,{id:name,name,color:'#c6cbd1',visible:true,locked:false,width:.25,linetype:'CONTINUOUS'});return layers.get(name)};
  // --- Parse sections: tables, block definitions and model-space records ---
  const blocksDef=new Map(),modelRecs=[];let curBlock=null;
- const interoperability=new Map();const issue=(key)=>interoperability.set(key,(interoperability.get(key)||0)+1);
+ const interoperability=new Map();const diagnosticEvents=new Map();
+ // Counts are parser encounters, NOT a one-to-one census of source entities:
+ // nested/matrix block geometry can be visited more than once.
+ const diag=(kind,type,reason)=>{type=String(type||'').slice(0,80);reason=String(reason||'').slice(0,200);let k=JSON.stringify([kind,type,reason]);if(!diagnosticEvents.has(k)&&diagnosticEvents.size>=400)k=JSON.stringify([kind,'OTHER','diagnostic-limit']);diagnosticEvents.set(k,(diagnosticEvents.get(k)||0)+1)};
+ const issue=(key)=>{interoperability.set(key,(interoperability.get(key)||0)+1);diag('limitation','DXF',key)};
  for(let i=0;i<pairs.length;){
   if((i&8191)===0)checkTime();const [code,val]=pairs[i];
   if(code===0&&val==='SECTION'){section=pairs[i+1]?.[0]===2?pairs[i+1][1]:'';table='';i+=2;continue}
   if(code===0&&val==='ENDSEC'){section='';table='';i++;continue}
-  if(section==='HEADER'&&code===9&&val==='$INSUNITS'){unitCode=Number(pairs[i+1]?.[1]||0);i+=2;continue}
+  if(section==='HEADER'&&code===9&&val==='$INSUNITS'){unitCodePresent=true;unitCode=Number(pairs[i+1]?.[1]||0);i+=2;continue}
+  if(section==='HEADER'&&code===9&&val==='$ACADVER'){acadVersion=String(pairs[i+1]?.[1]||'').slice(0,20);i+=2;continue}
   if(section==='TABLES'&&code===0&&val==='TABLE'){table=pairs[i+1]?.[0]===2?pairs[i+1][1]:'';i+=2;continue}
   if(section==='TABLES'&&code===0&&val==='ENDTAB'){table='';i++;continue}
   if(code!==0){i++;continue}
@@ -62,6 +67,9 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
    modelRecs.push([type,record]);
   }
  }
+ const sourceLayerCount=layers.size,sourceBlockCount=blocksDef.size,sourceNamedBlockCount=[...blocksDef.keys()].filter(n=>n&&!n.startsWith('*')).length;
+ const inventory=items=>{const m=new Map;for(const t of items){let k=String(t||'?').slice(0,80);if(!m.has(k)&&m.size>=256)k='OTHER';m.set(k,(m.get(k)||0)+1)}return [...m].map(([type,count])=>({type,count})).sort((a,b)=>b.count-a.count||a.type.localeCompare(b.type))};
+ const modelInventory=inventory(modelRecs.map(([t])=>t).filter(t=>!['VERTEX','SEQEND'].includes(t)));
  // --- Geometry helpers (affine matrix [a,b,c,d,e,f]: x'=a x+c y+e, y'=b x+d y+f) ---
  const ID=[1,0,0,1,0,0];
  const mul2=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
@@ -75,13 +83,13 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
  const patMap={SOLID:'solid','AR-SAND':'sand',SAND:'sand',EARTH:'earth','AR-CONC':'concrete',GRAVEL:'sand',LINE:'single',ANGLE:'steel',NET:'grid',NET3:'net3',HONEY:'honey',BRICK:'masonry','AR-B816':'masonry','AR-BRSTD':'masonry',STEEL:'steel',CROSS:'cross',DASH:'single'};
  const patFor=n=>{n=String(n||'').toUpperCase().split(',')[0].replace(/_O$/,'');if(patMap[n])return patMap[n];const own=/^CAD2D_([A-Z0-9]+)$/.exec(n),HP=root.BlacklineHatchPatterns;if(own&&HP?.patterns?.[own[1].toLowerCase()])return own[1].toLowerCase();if(/^ANSI3[1-8]$/.test(n))return n.toLowerCase();return 'ansi31'};
  const silent=new Set(['VIEWPORT','SEQEND','VERTEX']);
- const note=t=>unsupported.set(t,(unsupported.get(t)||0)+1);
+ const note=(t,kind='omitted',source=t,reason='unsupported-record')=>{unsupported.set(t,(unsupported.get(t)||0)+1);diag(kind,source,reason)};
  // --- Read one record in block-local coordinates ---
  function readRecord(type,record,recs,idx){
   const {get,str}=fields(record);
   if(type==='ACAD_PROXY_ENTITY'||/^AEC(?:_|[A-Z])/i.test(type)){
    const recovered=root.CAD2DProxy2D?.decode(record)||[];
-   note((type==='ACAD_PROXY_ENTITY'?'Objeto proxy de otra aplicación':type)+(recovered.length?' (representación gráfica parcial, sin propiedades AEC)':' (sin geometría recuperable)'));
+   note((type==='ACAD_PROXY_ENTITY'?'Objeto proxy de otra aplicación':type)+(recovered.length?' (representación gráfica parcial, sin propiedades AEC)':' (sin geometría recuperable)'),recovered.length?'simplified':'omitted',type,recovered.length?'proxy-geometry-only':'proxy-no-geometry');
    const handle=str(5,'').slice(0,32);
    return recovered.length?recovered.map(e=>({...e,sourceProxy:{class:type,handle,geometryOnly:true}})):null;
   }
@@ -256,10 +264,10 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
    if(Number.isFinite(objectColor))common.color=toHex(objectColor);
    else if(indexColor>0&&indexColor<256)common.color=aciHex(indexColor);
    else if(indexColor===0&&ctx?.color)common.color=ctx.color;
-   if(get(60,0)&1)continue;
+   if(get(60,0)&1){diag('excluded',type,'invisible-entity');continue}
    try{
     if(type==='INSERT'||type==='DIMENSION'){
-     const def=blocksDef.get(str(2,''));if(!def){note(type);continue}
+     const def=blocksDef.get(str(2,''));if(!def){note(type,'omitted',type,'missing-block-definition');continue}
      if(depth>12)abortImport('anidamiento de bloques superior a 12 niveles');
      const sub={layer:lname,color:common.color||(indexColor===0?ctx?.color:undefined)||layer.color,linetype:common.linetype,width:common.width};
      if(type==='DIMENSION'){
@@ -295,12 +303,13 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
         budgetEntity(ent);entities.push(ent);expanded++;continue;
        }
       }
-      walk(def.recs,m,sub,depth+1,out);expanded++;continue}
+      diag('simplified',type,'dimension-rendered-as-block-geometry');walk(def.recs,m,sub,depth+1,out);expanded++;continue}
      const ix=get(10),iy=get(20),sx=get(41,1)||1,sy=get(42,1)||1,rot=get(50,0)*Math.PI/180,ext=get(230,1);
      if(depth===0&&!out&&!(opts&&opts.explodeInserts)){const ref=cadDxfBlockRef(def,{ix,iy,sx,sy,rot,ext,cols:get(70,1),rows:get(71,1)},lname,common,sub);if(ref){
       // ATTRIB que siguen al INSERT: valores de los atributos de esta referencia.
       if(get(66,0)===1&&importedBlocks[ref.blockName]?.entities.some(c=>c.attdef)){const attrs={};let j=idx+1;for(;j<recs.length&&recs[j][0]==='ATTRIB';j++){const f=fields(recs[j][1]),t=f.str(2,'').trim().toUpperCase();if(t)attrs[t]=cleanMText(f.str(1,''))}if(Object.keys(attrs).length){ref.attrs=attrs;idx=j-1}}
       budgetEntity(ref);entities.push({...ref,id:entities.length+1});expanded++;continue}}
+     diag('simplified',type,depth?'nested-insert-expanded':'insert-expanded');
      const cols=Math.max(1,get(70,1)),rows=Math.max(1,get(71,1)),cs=get(44,0),rs=get(45,0);
      if(!Number.isSafeInteger(cols)||!Number.isSafeInteger(rows)||cols*rows>MAX_ENTITIES||cols*rows*Math.max(1,def.recs.length)>MAX_WALK-walkCount)abortImport('matriz INSERT excesiva');
      for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
@@ -316,10 +325,19 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
      expanded++;continue;
     }
     let ent=readRecord(type,record,recs,idx);
-    if(ent===undefined){if(!silent.has(type))note(type);continue}
-    if(!ent)continue;
-    for(const one of[].concat(ent)){const w=xform({...common,...one},m);budgetEntity(w);if(one.width&&one.type==='hatch')w.width=one.width;if(out){if(!w.color&&lname!==(ctx?.layer)&&layer.color)w.color=layer.color;out.push(w)}else entities.push(insertNow<0?{...w,id:entities.length+1}:{...w,id:entities.length+1,src:insertNow})}
-   }catch(error){if(error.cadImportFatal)throw error;note(type);if(unsupported.get(type)<=3)console.warn('Skipped DXF entity',type,error)}
+    if(ent===undefined){if(!silent.has(type))note(type);else if(type==='VIEWPORT')diag('excluded',type,'model-viewport-not-imported');continue}
+    if(!ent){if(type==='ATTRIB'&&(get(70)&1))diag('excluded',type,'invisible-attribute');else if(!(type==='ACAD_PROXY_ENTITY'||/^AEC(?:_|[A-Z])/i.test(type)))diag('omitted',type,'no-editable-geometry');continue}
+    if(type==='SPLINE')diag('simplified',type,'spline-as-polyline');
+    if(type==='MTEXT')diag('simplified',type,'mtext-formatting');
+    if(['LINE','POINT','CIRCLE','ARC','TEXT','MTEXT','LWPOLYLINE','ELLIPSE','SPLINE','SOLID','TRACE','POLYLINE'].includes(type)){
+     const z=record.some(([c,v])=>[30,31,32,33,38].includes(c)&&Math.abs(Number(v))>1e-9),ocs=Math.abs(get(210,0))>1e-9||Math.abs(get(220,0))>1e-9||Math.abs(get(230,1)-1)>1e-9;
+     const is3D=type==='POLYLINE'&&((get(70)&(8|16|64))||(()=>{for(let j=idx+1;j<recs.length&&recs[j][0]==='VERTEX';j++)if(Math.abs(fields(recs[j][1]).get(30))>1e-9)return true;return false})());
+     if(z||ocs||is3D)diag('simplified',type,'3d-or-ocs-not-preserved');
+    }
+    if(type==='ELLIPSE'&&ent.type==='polyline')diag('simplified',type,'ellipse-arc-as-polyline');
+    if(type==='LWPOLYLINE'&&record.some(([c,v])=>c===42&&Number(v)!==0)||type==='POLYLINE'&&(()=>{for(let j=idx+1;j<recs.length&&recs[j][0]==='VERTEX';j++)if(recs[j][1].some(([c,v])=>c===42&&Number(v)!==0))return true;return false})())diag('simplified',type,'bulge-as-polyline');
+    for(const one of[].concat(ent)){const w=xform({...common,...one},m);if(w.type!==one.type)diag('simplified',type,'affine-curve-as-polyline');budgetEntity(w);if(one.width&&one.type==='hatch')w.width=one.width;if(out){if(!w.color&&lname!==(ctx?.layer)&&layer.color)w.color=layer.color;out.push(w)}else entities.push(insertNow<0?{...w,id:entities.length+1}:{...w,id:entities.length+1,src:insertNow})}
+   }catch(error){if(error.cadImportFatal)throw error;note(type,'omitted',type,'invalid-or-failed-record');if(unsupported.get(type)<=3)console.warn('Skipped DXF entity',type,error)}
   }
   }finally{activeRecords.delete(recs)}
  }
@@ -359,7 +377,10 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
   }
   layouts.sort((a,b)=>a.order-b.order);
  }catch(err){layouts.length=0}
- return {entities,...(opts?.tagBlocks?{inserts:insertTree}:{}),layers:[...layers.values()],blocks:importedBlocks,unitCode,dimStyles:importedDimStyles,layouts,warnings:[...unsupported].filter(([key])=>key!=='ENDSEC').map(([key,n])=>key+' ('+n+')').concat([...interoperability].map(([key,n])=>key+' ('+n+')')).concat(paperCount?['Espacio papel / presentaciones: '+paperCount+' objeto(s) fuera del modelo (no se mezclan con el dibujo 1:1)']:[])};
+ const diagnostics={version:1,acadVersion,unitCodePresent,source:{modelRecords:modelInventory.reduce((n,v)=>n+v.count,0),modelTypes:modelInventory,declaredLayers:sourceLayerCount,blockDefinitions:sourceBlockCount,namedBlockDefinitions:sourceNamedBlockCount,paperObjects:paperCount,layoutRecords:layoutRecs.length},
+ output:{entities:entities.length,types:inventory(entities.map(e=>e.type)),layers:layers.size,blockDefinitions:Object.keys(importedBlocks).length,blockRefs:entities.filter(e=>e.type==='blockRef').length,blockMembers:Object.values(importedBlocks).reduce((n,b)=>n+b.entities.length,0),parsedLayouts:layouts.length},
+ events:[...diagnosticEvents].map(([key,count])=>{const [kind,type,reason]=JSON.parse(key);return{kind,type,reason,count}})};
+ return {entities,diagnostics,...(opts?.tagBlocks?{inserts:insertTree}:{}),layers:[...layers.values()],blocks:importedBlocks,unitCode,dimStyles:importedDimStyles,layouts,warnings:[...unsupported].filter(([key])=>key!=='ENDSEC').map(([key,n])=>key+' ('+n+')').concat([...interoperability].map(([key,n])=>key+' ('+n+')')).concat(paperCount?['Espacio papel / presentaciones: '+paperCount+' objeto(s) fuera del modelo (no se mezclan con el dibujo 1:1)']:[])};
 }
 root.CAD2DDxfParser={parse};
 })(globalThis);
