@@ -6,7 +6,7 @@ import {settle} from './sheets.mjs';
 import {unresolved} from './revision.mjs';
 import {drainageAudit,repairDrainage} from './drainage.mjs';
 
-const review=({levels,extra})=>[...levels.flatMap((L,i)=>look(L).map(e=>({...e,floor:i}))),...drainageAudit(extra)];
+const review=({levels,extra})=>{const rows=levels.flatMap((L,i)=>look(L).map(e=>({...e,floor:i}))),seen=new Set(rows.filter(e=>e.drainage).map(e=>e.code+'|'+e.piece));return [...rows,...drainageAudit(extra).filter(e=>!seen.has(e.code+'|'+e.piece))]};
 function safer(before,after,a,b){
  if(before.levels.length!==after.levels.length||before.extra.length!==after.extra.length||
     before.made.length!==after.made.length||unresolved({openings:before.made},after.made).length)return false;
