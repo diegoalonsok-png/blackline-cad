@@ -14547,7 +14547,7 @@ function cad3dIfcReferenceOnly(r){return r?.type==='imported3d'&&r.ifcNativeProp
 function exportIFC(){
  if(!cad3dBimAllowed())return;
  const visible=records.filter(visibleRecord),eligible=visible.filter(r=>!cad3dIfcReferenceOnly(r)),referenceCount=visible.length-eligible.length;
- if(T&&eligible.length)cad3dEnsureIfcGuids();
+ if(T&&records.some(visibleRecord))cad3dEnsureIfcGuids();
  if(!T||!eligible.length)return text('IFC: no hay geometría 3D visible exportable'+(referenceCount?' · referencias MEP 2D conservadas en CAD':''));
  try{
   const groups=cad3dCollectParts(200000),of=cad3dIndexExportParts(groups);
