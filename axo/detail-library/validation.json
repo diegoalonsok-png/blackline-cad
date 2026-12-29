@@ -1,0 +1,65 @@
+{
+  "status": "local tests with Blackline production WASM (20261123-wasm-v4), ezdxf 1.4.5",
+  "files": [
+    {
+      "file": "door-threshold.dwg",
+      "signature": "AC1015",
+      "units": "metres (INSUNITS=6)",
+      "block_entities": 9,
+      "roundtrip_lines_equal": true,
+      "roundtrip_layer_lineweights_equal": true,
+      "dxfaudit_errors": 0,
+      "dxfaudit_fixes": 0,
+      "dwg_sha256": "e059a16b2c1b6494166501329608ac4dd8a8a4b8fdb2ab262fd9a3d1dcf1782b",
+      "dxf_sha256": "13136a2d6863967ea1a68f3d247c8672d3809ecc3472c762a4d74ba08048716f"
+    },
+    {
+      "file": "stair-slab.dwg",
+      "signature": "AC1015",
+      "units": "metres (INSUNITS=6)",
+      "block_entities": 23,
+      "roundtrip_lines_equal": true,
+      "roundtrip_layer_lineweights_equal": true,
+      "dxfaudit_errors": 0,
+      "dxfaudit_fixes": 0,
+      "dwg_sha256": "b97fd51d46b5bc78bd28085a9e48ad9769a872827121c3ec78b6d82d77ce232c",
+      "dxf_sha256": "362e32e35b83e60673fd0eaf8519955b34c95f824d4afc5b92839b996e203291"
+    },
+    {
+      "file": "window-head.dwg",
+      "signature": "AC1015",
+      "units": "metres (INSUNITS=6)",
+      "block_entities": 15,
+      "roundtrip_lines_equal": true,
+      "roundtrip_layer_lineweights_equal": true,
+      "dxfaudit_errors": 0,
+      "dxfaudit_fixes": 0,
+      "dwg_sha256": "522ed330427ed20a835076d014d6903f41cabd620d30be8323cb186207e02d00",
+      "dxf_sha256": "54074ac294c46436ef5304830145aa54c7ee18351273e7b85908f4749672786a"
+    },
+    {
+      "file": "window-jamb.dwg",
+      "signature": "AC1015",
+      "units": "metres (INSUNITS=6)",
+      "block_entities": 23,
+      "roundtrip_lines_equal": true,
+      "roundtrip_layer_lineweights_equal": true,
+      "dxfaudit_errors": 0,
+      "dxfaudit_fixes": 0,
+      "dwg_sha256": "9002eda7e4c940e664f06f633eca6380c1029324254dc2bc6a6732863bbecc83",
+      "dxf_sha256": "6f5423c8c41afc8c17f13983f1ea5fbaabea05bc22ad0f6952dbb017ca64f1fc"
+    },
+    {
+      "file": "window-sill.dwg",
+      "signature": "AC1015",
+      "units": "metres (INSUNITS=6)",
+      "block_entities": 15,
+      "roundtrip_lines_equal": true,
+      "roundtrip_layer_lineweights_equal": true,
+      "dxfaudit_errors": 0,
+      "dxfaudit_fixes": 0,
+      "dwg_sha256": "d77cda90e140f1934823f06053aaedee8c0ba5592a3f11a55f4db665d59f702b",
+      "dxf_sha256": "908071b8c969ea7b52aa20f8f3d6f82c5379f2aee69fc3325606e079d26afb25"
+    }
+  ]
+}

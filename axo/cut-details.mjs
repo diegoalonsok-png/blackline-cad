@@ -4,13 +4,15 @@ import {solids,faces} from './model.mjs';
 import {loops} from './caps.mjs';
 export const CUT_DETAIL_NAMES={
  'wall-slab':['Wall / slab encounter','Encuentro muro / losa'], 'wall-beam':['Wall / beam encounter','Encuentro muro / viga'],
+ 'wall-column':['Wall / column encounter','Encuentro muro / columna'], 'wall-roof':['Wall / roof encounter','Encuentro muro / cubierta'], 'column-slab':['Column / slab encounter','Encuentro columna / losa'], 'column-beam':['Column / beam encounter','Encuentro columna / viga'], 'stair-wall':['Stair / wall encounter','Encuentro escalera / muro'],
+ 'window-head':['Window head / lintel zone','Cabezal / zona de dintel de ventana'], 'window-sill':['Window sill','Antepecho de ventana'], 'window-jamb':['Window jamb','Jamba de ventana'], 'door-head':['Door head / lintel zone','Cabezal / zona de dintel de puerta'], 'door-threshold':['Door threshold','Umbral de puerta'], 'door-jamb':['Door jamb','Jamba de puerta'], roof:['Roof in cut','Cubierta en corte'],
  'wall-footing':['Wall / foundation encounter','Encuentro muro / fundación'], 'stair-slab':['Stair / slab encounter','Encuentro escalera / losa'],
  window:['Window in cut','Ventana en corte'],door:['Door in cut','Puerta en corte'],stair:['Stair in cut','Escalera en corte'],
  beam:['Beam in cut','Viga en corte'],column:['Column in cut','Columna en corte'],footing:['Foundation in cut','Fundación en corte'],
  slab:['Slab in cut','Losa en corte'],wall:['Wall in cut','Muro en corte']
 };
 export const CUT_DETAIL_SCALES=[5,10,20,25,50,75,100];
-const allowed=new Set(['wall','slab','beam','column','footing','stair','window','door']);
+const allowed=new Set(['wall','slab','beam','column','footing','stair','window','door','roof']);
 const B=ps=>ps.flat().reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[Infinity,Infinity,-Infinity,-Infinity]);
 const mid=b=>[(b[0]+b[2])/2,(b[1]+b[3])/2],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),gap=(a,b)=>Math.hypot(Math.max(0,a[0]-b[2],b[0]-a[2]),Math.max(0,a[1]-b[3],b[1]-a[3]));
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>a[0]*b[1]-a[1]*b[0],sub=(a,b)=>a.map((x,i)=>x-b[i]),add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,x)=>a.map(y=>x*y);
@@ -18,7 +20,7 @@ const nearest=(p,a,b)=>{const d=sub(b,a),l=dot(d,d);return add(a,mul(d,l?Math.ma
 function edgeContact(a,b,c,d){const ab=sub(b,a),cd=sub(d,c),q=sub(c,a),det=cross(ab,cd);if(Math.abs(det)>1e-10){const ua=cross(q,cd)/det,ub=cross(q,ab)/det;if(ua>=0&&ua<=1&&ub>=0&&ub<=1)return {d:0,p:add(a,mul(ab,ua))}}const L=[[a,nearest(a,c,d)],[b,nearest(b,c,d)],[c,nearest(c,a,b)],[d,nearest(d,a,b)]];let best={d:Infinity};for(const [x,y] of L){const q=dist(x,y);if(q<best.d)best={d:q,p:mul(add(x,y),.5)}}return best}
 const segments=ps=>ps.flatMap(p=>p.map((a,i)=>[a,p[(i+1)%p.length]]));
 function contact(a,b,tol=.035){if(gap(a.bounds,b.bounds)>tol)return null;let best={d:Infinity};for(const p of a.edge)for(const q of b.edge){const c=edgeContact(...p,...q);if(c.d<best.d)best=c;if(best.d<1e-6)return best.p}return best.d<=tol?best.p:null}
-const kindOrder=['wall-slab','wall-beam','wall-footing','stair-slab','window','door','stair','beam','column','footing','slab','wall'];
+const kindOrder=['wall-slab','wall-beam','wall-footing','stair-slab','window','door','stair','beam','column','footing','slab','wall','wall-column','wall-roof','column-slab','column-beam','stair-wall','window-head','window-sill','window-jamb','door-head','door-threshold','door-jamb','roof'];
 const idOf=(p,i)=>String(p.own??'base')+':'+String(p.g??i);
 export function sectionGeometry(model,side){
  if(!side?.length||side.length!==4||!side.every(Number.isFinite))return {groups:[],candidates:[],axis:0,side:null};
@@ -26,13 +28,14 @@ export function sectionGeometry(model,side){
  let edgeCount=0;
  for(const [i,p] of P.entries()){
   if(!allowed.has(p.k))continue;
-  const src=model.spec?.extra?.[p.own-1];if(p.k==='slab'&&src&&['plate','pool','roof','terrain','road'].includes(src.o))continue;if(p.k==='column'&&src&&['stair','ustair'].includes(src.o))continue;
+  const src=model.spec?.extra?.[p.own-1];if(p.k==='slab'&&src&&['plate','pool','terrain','road'].includes(src.o))continue;if(p.k==='column'&&src&&['stair','ustair'].includes(src.o))continue;
   let lo=Infinity,hi=-Infinity;faces(p,v=>{for(const q of v){const v=dot(q,n);lo=Math.min(v,lo);hi=Math.max(v,hi)}});if(!(lo<w&&hi>w))continue;
   const ps=loops(p,n,w).map(l=>l.map(q=>[q[axis],q[2]])).filter(l=>l.length>=3&&l.every(p=>p.every(Number.isFinite)));
   if(!ps.length)continue;
   edgeCount+=ps.reduce((s,l)=>s+l.length,0);if(edgeCount>15000)return {groups:[],candidates:[],axis,side,limited:true};
-  const key=p.k+':'+idOf(p,i);
-  if(!groups.has(key))groups.set(key,{key,kind:p.k,polys:[]});
+  const kind=p.k==='slab'&&src?.o==='roof'?'roof':p.k;
+  const key=kind+':'+idOf(p,i);
+  if(!groups.has(key))groups.set(key,{key,kind,polys:[]});
   groups.get(key).polys.push(...ps);
  }
  const all=[...groups.values()].map(g=>({...g,bounds:B(g.polys),edge:segments(g.polys)})),candidates=[];
@@ -48,6 +51,29 @@ export function sectionGeometry(model,side){
   if(candidates.length>=80)break;
   const box=g.bounds,max=Math.max(box[2]-box[0],box[3]-box[1]),s=g.kind==='stair'?25:g.kind==='beam'||g.kind==='slab'?20:10;
   const anchor=mid(box);candidates.push({key:g.key,kind:g.kind,anchor,scale:max>3&&g.kind==='stair'?50:s});
+ }
+ // Add further junctions only where original cut edges actually meet.
+ for(const [a,b,k] of [['wall','column','wall-column'],['wall','roof','wall-roof'],['column','slab','column-slab'],['column','beam','column-beam'],['stair','wall','stair-wall']]){
+  let n=0;for(const u of all.filter(x=>x.kind===a))for(const v of all.filter(x=>x.kind===b)){
+   if(n>=12)break;const p=contact(u,v);if(p){candidates.push({key:k+':'+u.key+'|'+v.key,kind:k,anchor:p,scale:20});n++}
+  }
+ }
+ // Older grouped window/door IDs can contain several openings in the same wall;
+ // split their section outlines into spatially connected components without changing legacy IDs.
+ for(const g of all.filter(q=>q.kind==='window'||q.kind==='door')){
+  const todo=g.polys.map((p,i)=>({p,i,b:B([p])}));let idx=0;
+  while(todo.length&&idx<24){const first=todo.shift(),component=[first];let changed=true;
+   while(changed){changed=false;for(let i=todo.length-1;i>=0;i--)if(component.some(q=>gap(q.b,todo[i].b)<=.035)){component.push(todo.splice(i,1)[0]);changed=true}}
+   const ps=component.map(q=>q.p),b=B(ps),cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,keys=g.kind==='window'?['window-head','window-sill','window-jamb']:['door-head','door-threshold','door-jamb'];
+   const walls=all.filter(q=>q.kind==='wall'),supports=all.filter(q=>['wall','slab','roof'].includes(q.kind));
+   // Each target is an actual point on the opening boundary. Label a jamb only if an intersected wall adjoins it.
+   const edges=segments(ps),edgeAt=p=>edges.map(([a,b])=>nearest(p,a,b)).sort((a,b)=>dist(a,p)-dist(b,p))[0];
+   for(const [name,target,nearby,suffix] of [[keys[0],[cx,b[3]],walls,'top'],[keys[1],[cx,b[1]],supports,'bottom'],[keys[2],[b[0],cy],walls,'left'],[keys[2],[b[2],cy],walls,'right']]){
+    const p=edgeAt(target);if(!p||dist(p,target)>.035)continue;
+    const hasNeighbor=nearby.some(q=>q.edge.some(([a,b])=>dist(p,nearest(p,a,b))<=.035));if(!hasNeighbor)continue;
+    candidates.push({key:name+':'+g.key+'|'+b.map(v=>Math.round(v*1000)).join(',')+'|'+suffix,kind:name,anchor:p,scale:20});
+   }idx++;
+  }
  }
  candidates.sort((a,b)=>kindOrder.indexOf(a.kind)-kindOrder.indexOf(b.kind)||a.anchor[0]-b.anchor[0]||a.anchor[1]-b.anchor[1]);
  return {groups:all,candidates,axis,side};
@@ -67,7 +93,7 @@ export function linkedCutCard(record,section,t){
  const seen=new Set();let count=0;
  for(const g of section.groups){if(gap(g.bounds,r)>0)continue;for(const [a,b] of g.edge){
   const q=clip(a,b,r);if(!q)continue;const [x,y]=q.map(at),key=[x,y].map(p=>p.map(v=>Math.round(v*100)).join(',')).sort().join(';');
-  if(seen.has(key))continue;seen.add(key);line(x,y,['window','door'].includes(g.kind)?.22:.34);count++;
+  if(seen.has(key))continue;seen.add(key);line(x,y,['window','door'].includes(g.kind)?.22:.34);prims[prims.length-1].layer=g.kind;count++;
  }}
  tx(2,89,t('Detail crop: ','Recorte del detalle: ')+(bw/u).toFixed(2)+' × '+(bh/u).toFixed(2)+' m');
  tx(2,94,t('Materials, joints and calculations must be verified.','Materiales, uniones y cálculos por verificar.'));
