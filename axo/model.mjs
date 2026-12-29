@@ -4,7 +4,7 @@
 import {panels,slides,plainStyle} from './carpinteria.mjs';
 import {cleanDesign} from './design.mjs';
 import {addExtra,cleanExtra,normal,PIECES} from './pieces.mjs';
-import {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN,MATS,LAYERS,layerOf,openingLayer} from './colors.mjs';export {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN};import {leaf} from './leaves.mjs';import {drawn} from './kit.mjs';
+import {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN,MATS,LAYERS,layerOf,openingLayer} from './colors.mjs';export {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN};import {leaf} from './leaves.mjs';import {openingReveal} from './window-reveal.mjs';import {drawn} from './kit.mjs';
 const TAU=Math.PI*2,rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export class Kit{
  constructor(){this.parts=[];this.floor=0;this.area=0}
@@ -256,11 +256,11 @@ export function build(raw){
 /** Los muros con vanos se reparten en cajas; el resto pasa igual. */
 export function solids(parts){
  const out=[];for(const p of parts){if(p.t!=='wall'){out.push(p);continue}
-  const X=p.along==='x',R=(p.rot||0)*Math.PI/180,co=Math.cos(R),si=Math.sin(R);let own=p.own;const box=(u,z,w,h,d,c,k,off=0,finish)=>{const a=X?u:off,b=X?off:u;if(w>1e-3&&h>1e-3)out.push({t:'box',f:p.f,x:p.x+a*co-b*si,y:p.y+a*si+b*co,z:p.z+z,w:X?w:d,d:X?d:w,h,c,rot:p.rot||0,k,g:p.g,own,...(finish?{m:finish}:{}),...(k==='wall'&&p.m?{m:p.m,tint:p.tint}:{}),l:p.l,lay:p.lay})};
+  const X=p.along==='x',R=(p.rot||0)*Math.PI/180,co=Math.cos(R),si=Math.sin(R);let own=p.own,opening=null;const box=(u,z,w,h,d,c,k,off=0,finish)=>{const a=X?u:off,b=X?off:u;if(w>1e-3&&h>1e-3)out.push({t:'box',f:p.f,x:p.x+a*co-b*si,y:p.y+a*si+b*co,z:p.z+z,w:X?w:d,d:X?d:w,h,c,rot:p.rot||0,k,g:p.g,own,...(finish?{m:finish}:{}),...(opening&&c===GLASS&&(k==='window'||k==='door')?{reveal:openingReveal(p,opening)}:{}),...(k==='wall'&&p.m?{m:p.m,tint:p.tint}:{}),l:p.l,lay:p.lay})};
   // Franja maciza entre dos líneas del plano del muro: arcos y sus enjutas.
   const band=(I,E,d,c,k)=>{const V=(q,v)=>{const a=X?q[0]:v,b=X?v:q[0];return [p.x+a*co-b*si,p.y+a*si+b*co,p.z+q[1]]},polys=[],push=(q,curve)=>polys.push(Object.assign(X?q:q.reverse(),{curve})),h=d/2;for(let i=0;i+1<I.length;i++){const [a,b,e,f]=[I[i],I[i+1],E[i+1],E[i]];push([V(a,-h),V(b,-h),V(e,-h),V(f,-h)]);push([V(f,h),V(e,h),V(b,h),V(a,h)]);push([V(b,-h),V(a,-h),V(a,h),V(b,h)],1);push([V(f,-h),V(e,-h),V(e,h),V(f,h)],2)}const m=I.length-1;push([V(I[0],-h),V(E[0],-h),V(E[0],h),V(I[0],h)]);push([V(E[m],-h),V(I[m],-h),V(I[m],h),V(E[m],h)]);out.push({t:'mesh',f:p.f,c,k,g:p.g,own,polys,...(k==='wall'&&p.m?{m:p.m,tint:p.tint}:{}),l:p.l,lay:p.lay})};
   let u=-p.len/2;for(const o of p.openings){const l=o.at-o.w/2,r=o.at+o.w/2,top=Math.min(p.h,o.sill+o.h);box((u+l)/2,0,l-u,p.h,p.th,p.c,'wall');box(o.at,0,o.w,o.sill,p.th,p.c,'wall');box(o.at,top,o.w,p.h-top,p.th,p.c,'wall');
-   const c=o.c??A;own=o.own??p.own;if(o.void);else if(o.st&&o.st!==(o.door?'plain':'panes'))leaf(o,top-o.sill,p.th,p.c,box,band);else if(o.door)box(o.at,o.sill,o.w,top-o.sill,.05,c,'door');else{box(o.at,o.sill,o.w,top-o.sill,.03,GLASS,'window');const n=Math.max(1,Math.round(o.w/1.1)),b=.05;for(let i=0;i<=n;i++)box(o.at+(i/n-.5)*(o.w-b),o.sill,b,top-o.sill,.08,o.own?c:A,'window');box(o.at,o.sill,o.w,b,.08,o.own?c:A,'window');box(o.at,top-b,o.w,b,.08,o.own?c:A,'window')}own=p.own;u=r}
+   const c=o.c??A;opening=o;own=o.own??p.own;if(o.void);else if(o.st&&o.st!==(o.door?'plain':'panes'))leaf(o,top-o.sill,p.th,p.c,box,band);else if(o.door)box(o.at,o.sill,o.w,top-o.sill,.05,c,'door');else{box(o.at,o.sill,o.w,top-o.sill,.03,GLASS,'window');const n=Math.max(1,Math.round(o.w/1.1)),b=.05;for(let i=0;i<=n;i++)box(o.at+(i/n-.5)*(o.w-b),o.sill,b,top-o.sill,.08,o.own?c:A,'window');box(o.at,o.sill,o.w,b,.08,o.own?c:A,'window');box(o.at,top-b,o.w,b,.08,o.own?c:A,'window')}opening=null;own=p.own;u=r}
   box((u+p.len/2)/2,0,p.len/2-u,p.h,p.th,p.c,'wall')}
  return out;
 }
