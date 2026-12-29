@@ -70,7 +70,7 @@ function card(grid,preview,name,sub,actions){
  const pv=document.createElement('div');if(preview instanceof Node)pv.append(preview);else pv.innerHTML=preview;
  const n=document.createElement('div');n.textContent=name;n.style.cssText='font-size:13px;line-height:1.3';
  const s=document.createElement('div');s.textContent=sub;s.style.cssText='font-size:11px;opacity:.75';
- const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;margin-top:auto';
+ const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:auto';
  for(const [label,fn,primary] of actions){const b=document.createElement(fn.href?'a':'button');b.className='btn slim';b.textContent=label;b.style.cssText='flex:1;text-align:center;text-decoration:none;background:#fffaf0;color:#51432e;border:1px solid #b8a17a;min-height:30px'+(primary?';font-weight:600':'');if(fn.href){b.href=fn.href;b.download=fn.download;}else b.onclick=fn;row.append(b);}
  c.append(pv,n,s,row);grid.append(c);
 }
@@ -82,8 +82,15 @@ function openDimStyles(){
 async function openDetails(raw){
  const {dlg,grid,foot}=dialog('ARQASSIST · '+T('Construction details · editable DXF','Detalles constructivos · DXF editables'));
  foot.textContent=T('Loading…','Cargando…');
- let items;try{items=filterDetails(await details(),raw)}catch(e){foot.textContent=T('Catalogue unavailable: ','Catálogo no disponible: ')+e.message;return}
+ let items;try{const original=await details();let axo=[];try{axo=await (await import('/assets/axo-detail-library.mjs?v=1')).loadAxoDetails()}catch(e){console.warn('AXO details unavailable',e)}items=filterDetails([...axo,...original],raw)}catch(e){foot.textContent=T('Catalogue unavailable: ','Catálogo no disponible: ')+e.message;return}
  for(const x of items){
+  if(x.axoDetail){
+   const img=document.createElement('img');img.src=x.image;img.alt=T(x.en,x.es);img.style.cssText='width:100%;height:142px;object-fit:contain;background:#fbf8f1;border-radius:4px';
+   card(grid,img,T(x.en,x.es),T('AXO example · metres · not for construction','Ejemplo AXO · metros · no apto para obra'),[
+    [T('Insert CAD','Insertar CAD'),async()=>{if(!window.cadInsertDxfPlan)return CORE.toast?.(T('DXF importer unavailable','Importador DXF no disponible'));dlg.close();await window.cadInsertDxfPlan(x.url,T(x.en,x.es),{text:x.sourceText});},true],
+    ['DXF ↓',{href:x.url,download:x.stem+'.dxf'}],['DWG ↓',{href:x.dwg,download:x.stem+'.dwg'}]]);
+   continue;
+  }
   const url=new URL(x.id+'.dxf',BASE).href;
   card(grid,'<div style="background:#fbf8f1;border-radius:4px">'+x.preview+'</div>',T(x.en,x.es),'DXF · '+T('scale','esc.')+' '+x.scale+' · '+(x.reviewStatus==='schematic-reference'?T('schematic reference · review required','referencia esquemática · requiere revisión'):T('hatches, layers and notes','sombreados, capas y textos')),[
    [T('Insert CAD','Insertar CAD'),async()=>{if(!window.cadInsertDxfPlan)return CORE.toast?.(T('DXF importer unavailable','Importador DXF no disponible'));dlg.close();await window.cadInsertDxfPlan(url,T(x.en,x.es));},true],
