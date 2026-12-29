@@ -1,17 +1,20 @@
+import {metalFamily,isSpiral,spiralSpec,buildSpiral} from './spiral-stair.mjs';
 import {STAIRS,RAILS,cad3dStairLayoutPlan,cad3dStairSpec,cad3dStairRadial,cad3dRadialStairPlan} from './tramos-bim.mjs';
-const en=['Concrete stair','Wood stair','Wide entry stair','L stair','U stair','Imperial stair','Straight with landing','Spiral stair with post','Quarter turn stair','Semicircular stair','Steel open stair','Stair with glass railing','Open wooden stair','Clockwise spiral stair'];
-export const stairsBIM=({P,loft,put,rail})=>Object.fromEntries(STAIRS.map((v,j)=>{
+const en=['Concrete stair','Wood stair','Wide entry stair','L stair','U stair','Imperial stair','Straight with landing','Spiral stair with post','Quarter turn stair','Semicircular stair','Steel open stair','Stair with glass railing','Open wooden stair','Clockwise spiral stair','Metal spiral stair with handrail'];
+export const stairsBIM=({P,S,O,loft,put,rail})=>Object.fromEntries([...STAIRS,metalFamily].map((v,j)=>{
  const radial=cad3dStairRadial(v);
- const params=[P('h','Height','Altura',.5,12,.01,'m',v.h),P('d','Width','Ancho',.3,6,.01,'m',v.d),P('n','Steps','Escalones',6,48,1,'',v.stepCount)];
+ const params=[P('h','Height','Altura',.5,12,.01,'m',v.h),v.id===metalFamily.id?P('diameter','Outer diameter','Diámetro exterior',.9,8,.01,'m',v.diameter):P('d','Width','Ancho',.3,6,.01,'m',v.d),P('n','Steps','Escalones',6,48,1,'',v.stepCount)];
  if(radial)params.push(P('innerRadius','Inner radius','Radio interior',.06,20,.01,'m',v.innerRadius),P('turnAngle','Turn','Giro',30,720,5,'°',v.turnAngle));
  else params.push(P('w','Total run','Desarrollo',.5,18,.01,'m',v.w));
  if(v.stairLayout==='l')params.push(P('firstRun','First flight (0 = auto)','Primer tramo (0 = auto)',0,18,.01,'m',0));
  if(v.stairLayout==='u')params.push(P('stairGap','Gap','Ojo',0,2,.01,'m',v.stairGap));
  if(['u','landing'].includes(v.stairLayout))params.push(P('landingDepth','Landing depth','Fondo de descanso',.3,5,.01,'m',v.landingDepth||v.d));
+ if(isSpiral(v.id))params.push(P('railHeight','Handrail height','Altura de pasamanos',.3,2.5,.01,'m',v.railHeight),P('treadThickness','Tread thickness','Espesor de huella',.015,.20,.005,'m',.055),O('railSide','Handrails','Pasamanos',[['outer','Outer','Exterior'],['both','Both sides','Ambos lados'],['none','None','Sin pasamanos']],'outer'),S('centerPost','Center post','Eje central',true),S('clockwise','Clockwise','Giro horario',!!v.clockwise),S('roofAccess','Explicit roof access','Acceso a cubierta explícito',false));
  if(!radial)params.push(P('railHeight','Railing height','Altura de baranda',.3,2.5,.01,'m',v.railHeight));
  return [v.id,{en:en[j],es:v.name,g:'stairs',params,c:v.id.includes('wood')?1:4,bim:v,build(k,p,c){
   const r={...v,...p,stepCount:p.n},st=cad3dStairSpec(r),step={k:'stair'},guard={k:'railing'};
   const style=r.railStyle==='glass'?'glass':r.railStyle==='cable'?'wires':r.railStyle==='wood'?'wood':r.railStyle==='metal'?'metal':'bars',height=r.railHeight;
+  if(isSpiral(v.id)){buildSpiral(k,spiralSpec(v.id,p),c);return}
   if(radial){
    const a=cad3dRadialStairPlan(r),da=a.sweep/a.n;
    if(v.stairLayout==='spiral')k.cyl(0,0,0,a.inner,p.h+height,5,step);
