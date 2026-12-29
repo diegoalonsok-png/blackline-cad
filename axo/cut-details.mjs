@@ -90,10 +90,10 @@ export function linkedCutCard(record,section,t){
  const c=found.anchor,u=1000/scale,bw=154,bh=68,r=[c[0]-bw/2/u,c[1]-bh/2/u,c[0]+bw/2/u,c[1]+bh/2/u],at=p=>[6+(p[0]-r[0])*u,15+(r[3]-p[1])*u];
  // Actual contours only. Dashed frame denotes viewport crop, not material.
  const edge=[[6,15],[160,15],[160,83],[6,83]];edge.forEach((p,i)=>line(p,edge[(i+1)%4],.12,true));
- const seen=new Set();let count=0;
- for(const g of section.groups){if(gap(g.bounds,r)>0)continue;for(const [a,b] of g.edge){
+ const focus=g=>found.key===g.key||found.key.startsWith(found.kind+':'+g.key+'|')||found.key.endsWith('|'+g.key),seen=new Set();let count=0;
+ for(const g of [...section.groups].sort((a,b)=>Number(focus(b))-Number(focus(a)))){if(gap(g.bounds,r)>0)continue;for(const [a,b] of g.edge){
   const q=clip(a,b,r);if(!q)continue;const [x,y]=q.map(at),key=[x,y].map(p=>p.map(v=>Math.round(v*100)).join(',')).sort().join(';');
-  if(seen.has(key))continue;seen.add(key);line(x,y,['window','door'].includes(g.kind)?.22:.34);prims[prims.length-1].layer=g.kind;count++;
+  if(seen.has(key))continue;seen.add(key);line(x,y,['window','door'].includes(g.kind)?focus(g)?.24:.16:focus(g)?.45:.25);prims[prims.length-1].layer=g.kind;count++;
  }}
  tx(2,89,t('Detail crop: ','Recorte del detalle: ')+(bw/u).toFixed(2)+' × '+(bh/u).toFixed(2)+' m');
  tx(2,94,t('Materials, joints and calculations must be verified.','Materiales, uniones y cálculos por verificar.'));
