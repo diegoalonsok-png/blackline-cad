@@ -1,0 +1,35 @@
+name: AXO sanitary graphic symbol evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/mep-symbols.mjs', 'axo/mep-symbols-ui.mjs', 'axo/pieces.mjs', 'axo/mep-sheet.mjs', 'axo/plan.mjs', 'axo/sheets.mjs', 'axo/edit.js', 'axo/mep-quantities.mjs', 'tests/axo-mep-symbols*.test.cjs', '.github/workflows/axo-mep-symbol-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify editable sanitary symbols, native AXO/DXF and scaled installation sheets
+        run: node --test tests/axo-mep-symbols.test.cjs tests/axo-mep-symbols-browser.test.cjs tests/axo-mep-symbols-integration.test.cjs tests/axo-mep-symbols-axo-browser.test.cjs
+        env:
+          AXO_MEP_SYMBOLS_PNG: /tmp/Blackline-sanitary-symbol-example.png
+          AXO_MEP_SYMBOLS_DXF: /tmp/Blackline-sanitary-symbol-example.dxf
+          AXO_MEP_SYMBOLS_PLAN_DXF: /tmp/Blackline-AXO-sanitary-native-plan.dxf
+          AXO_MEP_SYMBOLS_AXO_100: /tmp/Blackline-AXO-sanitary-1-100.svg
+          AXO_MEP_SYMBOLS_AXO_50: /tmp/Blackline-AXO-sanitary-1-50.svg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blackline-sanitary-symbol-fixture
+          path: |
+            /tmp/Blackline-sanitary-symbol-example.png
+            /tmp/Blackline-sanitary-symbol-example.dxf
+            /tmp/Blackline-AXO-sanitary-native-plan.dxf
+            /tmp/Blackline-AXO-sanitary-1-100.svg
+            /tmp/Blackline-AXO-sanitary-1-50.svg
+          if-no-files-found: error
+          retention-days: 7

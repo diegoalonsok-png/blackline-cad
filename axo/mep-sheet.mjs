@@ -1,3 +1,4 @@
+import {cleanMepSymbol,mepSymbolGeometry,mepSymbolLayer} from './mep-symbols.mjs?v=1';
 /* Source-backed installation graphics for AXO sheets. No routing, sizing or design. */
 export const SYSTEMS=Object.freeze({
  cold:{en:'Cold water',es:'Agua fría',colour:'#123b73',dash:''},
@@ -50,22 +51,32 @@ export function mepGeometry(model,spec,z,levels,{solids,faces}={}){
  for(const p of model.parts||[]){
   const system=partSystem(p,spec);if(!system)continue;
   const e=spec?.extra?.[p.own-1],layer=p.lay||e?.l||p.l||e?.o;
+  if(e?.mepSymbol&&cleanMepSymbol(e.mepSymbol))continue; // scale-aware graphic symbols, not source route fragments
   if(p.t==='bar'&&p.k==='line'){if(point(p.a)&&point(p.b)&&floorFor(Math.min(p.a[2],p.b[2]),Z)===z)push(system,p.a,p.b,layer,p.mepRGB);continue}
   // The actual projected faces of native fittings, not guessed symbols or network paths.
   const base=Number.isFinite(e?.z)?e.z:p.z;
   if(!Number.isFinite(base)||floorFor(base,Z)!==z||!solids||!faces)continue;
   for(const q of solids([p]))faces(q,poly=>{for(let i=0;i<poly.length;i++)push(system,poly[i],poly[(i+1)%poly.length],layer)});
  }
- out.tags=[];for(const e of spec?.extra||[]){if(e.o!=='group'||!e.mepLabels?.length)continue;const rep=e.rep?.n||1;for(let i=0;i<rep;i++){const ez=(e.z||0)+(e.rep?.z||0)*i;if(floorFor(ez,Z)!==z)continue;const angle=((e.r||0)+(e.rep?.a||0)*i)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);for(const q of e.mepLabels){const system=mepSystem(q.layer);if(!system||!Number.isFinite(q.x)||!Number.isFinite(q.y))continue;const x=q.x*(e.s||1)*(e.m?-1:1),y=q.y*(e.s||1);out.tags.push({system,p:[(e.x||0)+(e.rep?.x||0)*i+x*c-y*s,(e.y||0)+(e.rep?.y||0)*i+x*s+y*c],s:String(q.s||'').slice(0,80),rgb:q.rgb})}}}
+ out.symbols=[];for(const e of spec?.extra||[]){const symbol=e.o==='group'&&cleanMepSymbol(e.mepSymbol);if(!symbol)continue;const rep=e.rep?.n||1;for(let i=0;i<rep;i++){const ez=(e.z||0)+(e.rep?.z||0)*i;if(floorFor(ez,Z)!==z)continue;out.symbols.push({symbol,system:symbol.system,layer:mepSymbolLayer(symbol.system),rgb:symbol.rgb,anchor:[(e.x||0)+(e.rep?.x||0)*i,(e.y||0)+(e.rep?.y||0)*i],angle:((e.r||0)+(e.rep?.a||0)*i)*Math.PI/180,mirror:!!e.m})}}
+ out.tags=[];for(const e of spec?.extra||[]){if(e.o!=='group'||e.mepSymbol||!e.mepLabels?.length)continue;const rep=e.rep?.n||1;for(let i=0;i<rep;i++){const ez=(e.z||0)+(e.rep?.z||0)*i;if(floorFor(ez,Z)!==z)continue;const angle=((e.r||0)+(e.rep?.a||0)*i)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);for(const q of e.mepLabels){const system=mepSystem(q.layer);if(!system||!Number.isFinite(q.x)||!Number.isFinite(q.y))continue;const x=q.x*(e.s||1)*(e.m?-1:1),y=q.y*(e.s||1);out.tags.push({system,p:[(e.x||0)+(e.rep?.x||0)*i+x*c-y*s,(e.y||0)+(e.rep?.y||0)*i+x*s+y*c],s:String(q.s||'').slice(0,80),rgb:q.rgb})}}}
  return out;
 }
 export const validSystems=a=>Array.isArray(a)?Object.keys(SYSTEMS).filter(k=>a.includes(k)):[];
-export function overlaySVG(geometry,systems,px,colours={}){
+export function overlaySVG(geometry,systems,px,colours={},options={}){
  const wanted=validSystems(systems),groups={};for(const q of geometry)if(wanted.includes(q.system)){const c=colourHex(colours[q.system])||colourHex(q.rgb)||SYSTEMS[q.system].colour;(groups[q.system+'|'+c]||=[]).push('M'+px(q.a)+'L'+px(q.b))}
  const art=Object.entries(groups).map(([key,d])=>{const [s,c]=key.split('|');return '<path data-mep-system="'+s+'" d="'+d.join('')+'" fill="none" stroke="'+c+'" style="print-color-adjust:exact;-webkit-print-color-adjust:exact" stroke-width=".42" stroke-linecap="round"'+(SYSTEMS[s].dash?' stroke-dasharray="'+SYSTEMS[s].dash+'"':'')+'/>'}).join('');
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const tags=(geometry.tags||[]).filter(q=>wanted.includes(q.system)).map(q=>{const [x,y]=px(q.p).split(' ');return '<text data-mep-tag="" x="'+x+'" y="'+y+'" font-size="2.6" paint-order="stroke" stroke="#fff" stroke-width=".6" fill="'+(colourHex(colours[q.system])||colourHex(q.rgb)||SYSTEMS[q.system].colour)+'">'+esc(q.s)+'</text>'}).join('');
- return art+tags;
+ const symbolArt=(geometry.symbols||[]).filter(q=>wanted.includes(q.system)).map(q=>{
+  const G=mepSymbolGeometry(q.symbol,Number.isFinite(options.scale)&&options.scale>0?options.scale:100);if(!G)return '';
+  const c=colourHex(colours[q.system])||colourHex(q.rgb)||SYSTEMS[q.system].colour,co=Math.cos(q.angle),si=Math.sin(q.angle),screen=p=>{const x=p[0]*(q.mirror?-1:1),y=p[1];return px([q.anchor[0]+x*co-y*si,q.anchor[1]+x*si+y*co])};
+  const points=[];let o='<g data-mep-symbol="'+esc(q.symbol.kind)+'" data-mep-symbol-id="'+esc(q.symbol.id||'')+'" data-mep-representation="'+G.mode+'">';
+  for(const p of G.modelPaths){const Q=p.pts.map(screen);for(const v of Q)points.push(v.split(' ').map(Number));const d='M'+Q.join('L')+(p.closed?'Z':'');const w=p.role==='branch'&&G.mode==='symbolic'?Math.min(.32,G.strokeMM):G.strokeMM;o+='<path data-mep-system="'+q.system+'" d="'+d+'" stroke="'+c+'" fill="none" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" style="print-color-adjust:exact;-webkit-print-color-adjust:exact"/>'}
+  if(G.label.length&&points.length){const x=Math.min(...points.map(p=>p[0])),y=Math.max(...points.map(p=>p[1]))+3.2;o+='<text data-mep-tag="" x="'+N(x)+'" y="'+N(y)+'" font-size="2.6" paint-order="stroke" stroke="#fff" stroke-width=".6" fill="'+c+'">'+esc(G.label.join(' · '))+'</text>'}
+  return o+'</g>';
+ }).join('');
+ return art+symbolArt+tags;
 }
 
 export function sectionMEP(model,spec,side,{solids,loops}={}){
@@ -84,7 +95,7 @@ export const REGION_REFERENCES=Object.freeze({
  eu:{name:'Europe / Europa',water:['EN 806 / EN 12056','https://www.dinmedia.de/en/standard/din-en-806-1/44698245'],electric:['IEC 60364 (base nacional)','https://webstore.iec.ch/en/publication/63699'],gas:['EN 1775','https://www.dinmedia.de/en/standard/din-en-1775/93163848']}
 });
 export const colourHex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c.toLowerCase():null;
-export const systemColour=(g,k,colours)=>colourHex(colours?.[k])||g.find(q=>q.system===k&&colourHex(q.rgb))?.rgb||SYSTEMS[k]?.colour||'#555555';
+export const systemColour=(g,k,colours)=>colourHex(colours?.[k])||g.find(q=>q.system===k&&colourHex(q.rgb))?.rgb||(g.symbols||[]).find(q=>q.system===k&&colourHex(q.rgb))?.rgb||SYSTEMS[k]?.colour||'#555555';
 export const mepProfile=p=>({region:Object.hasOwn(REGION_REFERENCES,p?.region)?p.region:'',jurisdiction:String(p?.jurisdiction||'').slice(0,36),edition:String(p?.edition||'').slice(0,20)});
 export function profileReference(p,g){const R=REGION_REFERENCES[p?.region];return R?R[g==='sanitary'?'water':g]:null}
 
