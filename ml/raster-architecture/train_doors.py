@@ -20,7 +20,7 @@ SEED=7324
 # Previous five geometries have already been inspected in the window pilot.
 # Do not use them or their siblings for new validation/holdout.
 SEEN={"T-M-025","T-1D-042","T-2D-055","T-3D-100","T-2D-L-075"}
-SIZES={"train":32,"validation":12,"holdout":12}
+SIZES={"train":100,"validation":12,"holdout":12}
 def digest(x):return hashlib.sha256(x.encode()).hexdigest()
 def bridge(*args):
     return json.loads(subprocess.check_output(["node",str(BRIDGE),*map(str,args)],cwd=ROOT,timeout=90))
@@ -196,6 +196,7 @@ def pack(rows):
 def train(rows):
     p,f,y=pack(rows)
     if int(y.sum())<15 or int((1-y).sum())<30:raise ValueError("insufficient independent candidate training labels")
+    print("TRAIN LABELS",len(y),int(y.sum()),int((1-y).sum()),flush=True)
     m=Net();opt=torch.optim.AdamW(m.parameters(),lr=.002,weight_decay=.01)
     pos=((1-y).sum()/y.sum()).clamp(1,12)
     for epoch in range(18):
