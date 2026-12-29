@@ -63,10 +63,10 @@ function trace(rgba,w,h,{threshold=160,invert=false,tolerance=.8,minArea=1}={}){
  if(!paths.length)throw Error('ink');
  return {paths,vertices:n,discarded,inkFraction:count/(w*h)};
 }
-function dxf(paths,k,height,layers=null,{blocks=false,doors=[]}={}){
- const permitted={'RASTER_TRACE':[7,13],'A-WALL-CANDIDATE':[4,35],'A-REVIEW':[2,13],'A-DOOR-CANDIDATE':[3,18]};
+function dxf(paths,k,height,layers=null,{blocks=false,doors=[],windows=[]}={}){
+ const permitted={'RASTER_TRACE':[7,13],'A-WALL-CANDIDATE':[4,35],'A-REVIEW':[2,13],'A-DOOR-CANDIDATE':[3,18],'A-WINDOW-CANDIDATE':[5,18]};
  if(layers&&(!Array.isArray(layers)||layers.length!==paths.length||layers.some(l=>!Object.hasOwn(permitted,l))))throw Error('settings');
- const names=layers?[...new Set(['RASTER_TRACE',...layers,...(doors.length?['A-DOOR-CANDIDATE']:[])])]:['RASTER_TRACE'];
+ const names=layers?[...new Set(['RASTER_TRACE',...layers,...(doors.length?['A-DOOR-CANDIDATE']:[]),...(windows.length?['A-WINDOW-CANDIDATE']:[])])]:['RASTER_TRACE'];
  if(!Number.isFinite(k)||k<=0||!Number.isFinite(height)||height<=0||!paths.length)throw Error('scale');
  const o=[],write=(...a)=>o.push(...a),num=x=>{if(!Number.isFinite(x))throw Error('trace');return String(+x.toFixed(8))};
  const xy=([x,y])=>[x*k,(height-y)*k],rel=([x,y],[a,b])=>[(x-a)*k,(b-y)*k];
@@ -88,13 +88,20 @@ function dxf(paths,k,height,layers=null,{blocks=false,doors=[]}={}){
   if(blocks){defs.push({name,layer,...data});insertions.push({name,layer,p:xy(origin)})}
   else{const c=xy(origin);direct.push({layer,line:[c,[c[0]+v[0],c[1]+v[1]]],arc:{...data.arc,c}})}
  }
+ for(const [i,d] of windows.entries()){
+  if(!Array.isArray(d.center)||d.center.length!==2||!Array.isArray(d.rails)||d.rails.length<3||d.rails.length>5)throw Error('trace');
+  const layer='A-WINDOW-CANDIDATE',origin=d.center,name='WINDOW_CANDIDATE_'+String(i+1).padStart(5,'0');
+  const lines=d.rails.map(q=>{if(!Array.isArray(q.a)||!Array.isArray(q.b)||q.a.length!==2||q.b.length!==2||![...q.a,...q.b].every(Number.isFinite))throw Error('trace');return [rel(q.a,origin),rel(q.b,origin)]});
+  if(blocks){defs.push({name,layer,lines});insertions.push({name,layer,p:xy(origin)})}
+  else direct.push({layer,lines:d.rails.map(q=>[xy(q.a),xy(q.b)])});
+ }
  let next=256;const handle=()=>String((next++).toString(16)).toUpperCase(),record=handle(),model=handle(),paper=handle();
  const allDefs=[{name:'*Model_Space',h:model},{name:'*Paper_Space',h:paper},...defs.map(d=>({...d,h:handle()}))];
  const ltype=handle(),layerTable=handle();
  function entity(type,layer,owner){write(0,type,5,handle(),330,owner,100,'AcDbEntity',8,layer)}
  function primitives(d,layer,owner){
   if(d.poly){entity('LWPOLYLINE',layer,owner);write(100,'AcDbPolyline',90,d.poly.length,70,1);for(const p of d.poly)point(10,p)}
-  if(d.line){entity('LINE',layer,owner);write(100,'AcDbLine');point(10,d.line[0]);write(30,0);point(11,d.line[1]);write(31,0)}
+  for(const L of d.lines||(d.line?[d.line]:[])){entity('LINE',layer,owner);write(100,'AcDbLine');point(10,L[0]);write(30,0);point(11,L[1]);write(31,0)}
   if(d.arc){const a=d.arc;entity('ARC',layer,owner);write(100,'AcDbCircle');point(10,a.c);write(30,0,40,num(a.r),100,'AcDbArc',50,num(a.a),51,num(a.b))}
  }
  write(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1015',9,'$INSUNITS',70,6,9,'$MEASUREMENT',70,1,9,'$HANDSEED',5,'FFFFFF',0,'ENDSEC');

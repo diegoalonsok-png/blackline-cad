@@ -173,13 +173,13 @@ function partition(mask,w,h){
  }
  return out.concat([...active.values()]);
 }
-function rebuild(rgba,w,h,{k,threshold=160,invert=false,minArea=1,normalizeLight=true,trace,recognizeDoors=false}={}){
+function rebuild(rgba,w,h,{k,threshold=160,invert=false,minArea=1,normalizeLight=true,trace,recognizeDoors=false,recognizeWindows=false}={}){
  if(typeof trace!=='function'||!Number.isFinite(k)||k<=0||minArea<1||minArea>100||!Number.isFinite(threshold)||threshold<1||threshold>254)throw Error('settings');
  const normalized=normalizeLight?normalize(rgba,w,h,{k,threshold,invert}):null;
- const input=normalized?.rgba||rgba,mask=new Uint8Array(w*h),wall=new Uint8Array(w*h);let ink=0;
+ const input=normalized?.rgba||rgba,mask=new Uint8Array(w*h),wall=new Uint8Array(w*h),weakWindow=recognizeWindows?new Uint8Array(w*h):null,windowThreshold=Math.max(threshold,Math.min(215,threshold+35));let ink=0;
  for(let i=0,j=0;i<mask.length;i++,j+=4){
   const alpha=input[j+3]/255,gray=(.2126*input[j]+.7152*input[j+1]+.0722*input[j+2])*alpha+255*(1-alpha);
-  mask[i]=!normalized&&invert?gray>255-threshold&&alpha>0:gray<threshold;ink+=mask[i];
+  mask[i]=!normalized&&invert?gray>255-threshold&&alpha>0:gray<threshold;ink+=mask[i];if(weakWindow)weakWindow[i]=!normalized&&invert?gray>255-windowThreshold&&alpha>0:gray<windowThreshold;
  }
  if(!ink||ink>w*h*.85)throw Error('ink');
  // Highly unresolved scales cannot support physically meaningful 2+ px wall widths.
@@ -212,15 +212,17 @@ function rebuild(rgba,w,h,{k,threshold=160,invert=false,minArea=1,normalizeLight
  }
  const audit={unsupportedPixels:unsupported,contacts,thickness:thickness.length?[Math.min(...thickness),Math.max(...thickness)]:null,semanticBlocksApproved:false,outlineBands:outlineBands.length,outlinedArea:outlinedArea*k*k,recoveredBands:recovered.length};
  const O=root.BlacklinePlanOpenings,doors=recognizeDoors&&O?O.detect(mask,wall,w,h,k,walls):[];
- const doorInk=new Uint8Array(w*h);
+ const windows=recognizeWindows&&O?.detectWindows?O.detectWindows(mask,wall,w,h,k,walls,doors,weakWindow):[];
+ const doorInk=new Uint8Array(w*h),windowInk=new Uint8Array(w*h);
  for(const d of doors)for(const i of d.pixels)doorInk[i]=1;
- audit.doorCandidates=doors.length;
+ audit.doorCandidates=doors.length;let claimedWindowInk=0;for(const q of windows)for(const i of q.pixels){if(!mask[i]||wall[i]||doorInk[i])throw Error('trace');if(!windowInk[i])claimedWindowInk++;windowInk[i]=1}audit.windowCandidates=windows.length;audit.windowInkPixels=claimedWindowInk;audit.sourceInkPixels=ink;
  const residual=new Uint8Array(w*h*4);let wallInk=0,residualInk=0;
  for(let i=0,j=0;i<mask.length;i++,j+=4){
   if(wall[i]&&mask[i])wallInk++;
-  const v=mask[i]&&!wall[i]&&!doorInk[i]?0:255;residualInk+=v===0;
+  const v=mask[i]&&!wall[i]&&!doorInk[i]&&!windowInk[i]?0:255;residualInk+=v===0;
   residual[j]=residual[j+1]=residual[j+2]=v;residual[j+3]=255;
  }
+ audit.residualInkPixels=residualInk;
  let discarded=0;
  if(residualInk){
   try{
@@ -234,7 +236,7 @@ function rebuild(rgba,w,h,{k,threshold=160,invert=false,minArea=1,normalizeLight
  if(!paths.length)throw Error('ink');
  const counts={[WALL]:0,[REVIEW]:0,[TRACE]:0};for(const l of layers)counts[l]++;
  const vertices=paths.reduce((n,p)=>n+p.length,0);if(vertices>350000)throw Error('complex');
- return {paths,layers,counts,vertices,discarded,wallInkFraction:wallInk/ink,lowBackground:normalized?.lowBackground||0,wallRects:walls,possible,audit,doors:doors.map(({pixels,...d})=>d)};
+ return {paths,layers,counts,vertices,discarded,wallInkFraction:wallInk/ink,lowBackground:normalized?.lowBackground||0,wallRects:walls,possible,audit,doors:doors.map(({pixels,...d})=>d),windows:windows.map(({pixels,...d})=>d)};
 }
 root.BlacklinePlanArchitecture={normalize,rebuild,WALL,REVIEW,TRACE};
 if(typeof module!=='undefined')module.exports=root.BlacklinePlanArchitecture;
