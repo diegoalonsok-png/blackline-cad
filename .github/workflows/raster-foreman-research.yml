@@ -1,0 +1,21 @@
+name: Raster Foreman · specialist contracts
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ml/raster-architecture/coordinator.py'
+      - 'ml/raster-architecture/test_coordinator.py'
+      - 'ml/raster-architecture/COORDINATOR.md'
+      - '.github/workflows/raster-foreman-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s ml/raster-architecture -p test_coordinator.py -v
