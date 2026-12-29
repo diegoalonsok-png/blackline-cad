@@ -93,7 +93,7 @@ test('browser: real AXO sanitary symbol insert, edit, native plan DXF and scale-
   assert.deepEqual([...symOnly.svg.matchAll(/data-vp-art="([^"]+)"/g)].map(m=>m[1]),['plan0~mep-sanitary~50'],'symbol-only PB included, no fake cut');
   assert.equal(await ev('JSON.stringify(AXO.spec)'),onlySource,'automatic view does not modify native symbol model');
   // A different installation system lacks source and therefore does not make an empty sheet.
-  await go('Lámina 1');await select('plan0');await set('[data-mep-group]','gas');const nPages=await ev('document.querySelector("#sheets").pages().length');await click('[data-mep-template]');
+  const nPages=await ev('document.querySelector("#sheets").pages().length');await go('Lámina 1');await select('plan0');await set('[data-mep-group]','gas');await click('[data-mep-template]');
   assert.equal(await ev('document.querySelector("#sheets").pages().length'),nPages,'no fictitious gas sheet');
   console.log('Actual AXO editable symbol DXF and plan block bytes',nativeDXF.length,planDxf.length,'scale SVG bytes',s100.svg.length,s50.svg.length);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
