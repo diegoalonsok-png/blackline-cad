@@ -32,8 +32,8 @@ test('browser: AXO Gabriela elevation 1:75 shades windows in sheets and actual P
   await call('Page.navigate',{url:base+'/axo/?lang=es'});await until('window.AXO?.ready');
   const ok=await ev('(async()=>{const s=await (await fetch("/assets/ambientes/v1/amb-casa-2p-01.dxf")).text();return AXO.bring(new File([s],"gabriela.dxf",{type:"application/dxf"}))})()');assert.ok(ok);await until('AXO.model.parts.filter(p=>p.t==="wall").length>=4');
   await ev('(async()=>{await AXO.sheet({only:["front","right"],scale:75,tables:false,shadow:true,level:true});return true})()');
-  await until('document.querySelector("#sheets[open] [data-vp=front] image")');
-  const collect=()=>ev(`(()=>{const d=document.querySelector('#sheets'),g=d.querySelector('[data-vp=front]'),im=g.querySelector('image');return {url:im.getAttribute('href'),edge:[...g.querySelectorAll('[data-edge]')].map(x=>x.getAttribute('d')),svg:d.sheet().svg,k:d.sheet().k}})()`);
+  await until('document.querySelector("#sheets[open] [data-vp-art=front] image")');
+  const collect=()=>ev(`(()=>{const d=document.querySelector('#sheets'),g=d.querySelector('[data-vp-art=front]'),im=g.querySelector('image');return {url:im.getAttribute('href'),edge:[...g.querySelectorAll('[data-edge]')].map(x=>x.getAttribute('d')),svg:d.sheet().svg,k:d.sheet().k}})()`);
   const on=await collect();assert.ok(on.url.startsWith('data:image/png'));assert.equal(on.k,75);assert.ok(on.edge.length<=1,'single deduplicated slab outline');assert.match(on.svg,/1:75/);
   await ev(`(()=>{const i=[...document.querySelectorAll('#sheets label')].find(l=>/Sombras en cortes y vistas/.test(l.textContent)).querySelector('input');if(i.checked)i.click();return true})()`);
   const off=await collect();assert.notEqual(on.url,off.url,'actual shadow toggle changes the exported elevation');assert.deepEqual(on.edge,off.edge,'dimension and slab vectors unaffected by shade');assert.equal(on.k,off.k);
