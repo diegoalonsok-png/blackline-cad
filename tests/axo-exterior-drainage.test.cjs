@@ -9,9 +9,10 @@ test('outdoor fall requires explicit exterior semantics and one contacting wall 
  for(const [e,w,d] of [[slab(),wall(),'x+'],[slab(-1.5,0,0,'BALCON_EXTERIOR'),wall(-.35),'x-'],[slab(0,1.5,90,'TERRAZA'),wall(0,.35,180),'x+']]){
   const q=D.drainageOf(e,[w]);assert.equal(q.active,true);assert.equal(q.direction,d);assert.equal(q.source,'contact');near(q.slope,.01);
  }
- assert.equal(D.drainageOf(slab(1.5,0,0,'LOSAS'),[wall()]).eligible,false);
+ assert.equal(D.drainageOf(slab(1.5,0,0,'LOSAS'),[wall()]).eligible,false);assert.equal(D.drainageOf(slab(1.5,0,0,'LOSA_EXTERIOR'),[wall()]).active,true);
  assert.equal(D.drainageOf(slab(1.5,0,0,'MACETEROS_INTERIOR'),[wall()]).eligible,false);
  assert.equal(D.drainageOf(slab(1.5,0,0,'AZOTEA_CUBIERTA'),[wall()]).eligible,false);
+ assert.equal(D.drainageOf(slab(),[{...wall(.35,-.3),p:{...wall().p,w:.7}},{...wall(.35,.3),p:{...wall().p,w:.7}}]).direction,'x+','split collinear facade is combined without guessing');
  assert.equal(D.drainageOf(slab(),[wall(.0)]).active,false,'mere nearby wall does not establish direction');
  assert.equal(D.drainageOf(slab(),[wall(),wall(2.65)]).active,false,'two opposing wall contacts are ambiguous');
  assert.equal(D.drainageOf(slab(),[wall(.35,0,90,0)]).active,false,'different level');
@@ -76,5 +77,14 @@ test('actual Casa Gabriela public DXF retains stair and green roof and never inv
  for(const e of labeled)if(e.o==='slab'){assert.equal(e.p.h,.22,'existing modeled thickness retained');assert.equal(e.p.drainageUse,'outdoor');assert.equal(e.l,'TERRAZA_EXTERIOR')}
  // An ambiguous deck remains either an audited roof or a marked-but-flat
  // terrace; a verified direction is the only route to a sloped mesh.
- for(const [i,e] of M.spec.extra.entries())if(e.drainageSource){const d=D.drainageOf(e,M.spec.extra),part=M.parts.find(p=>p.own===i+1);if(d.active)assert.equal(part.t,'mesh');else assert.ok(D.drainageAudit(M.spec.extra).some(q=>q.piece===i+1));}
+ for(const [i,e] of M.spec.extra.entries())if(e.drainageSource){const d=D.drainageOf(e,M.spec.extra),part=M.parts.find(p=>p.own===i+1);console.log('Casa Gabriela drainage evidence',JSON.stringify({dir:d.direction,active:d.active,reason:d.reason,source:d.source,p:e.p,xyz:[e.x,e.y,e.z],walls:d.active?undefined:M.spec.extra.filter(w=>w.o==='wall'&&Math.abs(w.z-e.z)<.5).map(w=>[w.x,w.y,w.r,w.p.w,w.p.t,w.z])}));if(d.active){assert.equal(part.t,'mesh');const top=part.polys[1],a=top.map(v=>v[2]),span=d.direction.startsWith('x')?e.p.w:e.p.d;near(Math.max(...a)-Math.min(...a),span*.01)}else assert.ok(D.drainageAudit(M.spec.extra).some(q=>q.piece===i+1));}
+});
+
+test('Capataz desk surfaces unresolved exterior direction without proposing furniture moves',async()=>{
+ const {scene}=await import('../axo/mesa-axo.mjs'),{look}=await import('../axo/obra.mjs');
+ const walls=[wall(0,-2,0,0),wall(0,2,0,0),wall(-2,0,90,0),wall(2,0,90,0)].map(w=>({...w,p:{...w.p,w:4}}));
+ const e={...slab(3.3,0,0,'LOSA_EXTERIOR',{fallDirection:'unset'}),z:0};
+ const s=scene(raw([...walls,e]));assert.ok(s.levels.length);
+ const a=s.levels.flatMap(L=>look(L)).filter(q=>q.code==='drainage-direction');
+ assert.equal(a.length,1);assert.deepEqual(a[0].spot,[3.3,0]);assert.ok(!a[0].moves&&!a[0].doors);
 });
