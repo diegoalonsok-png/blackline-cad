@@ -1,0 +1,29 @@
+name: AXO sanitary graphic symbol evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/mep-symbols.mjs', 'axo/mep-symbols-ui.mjs', 'tests/axo-mep-symbols.test.cjs', 'tests/axo-mep-symbols-browser.test.cjs', '.github/workflows/axo-mep-symbol-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test standalone editable symbol fixture and native CAD block
+        run: node --test tests/axo-mep-symbols.test.cjs tests/axo-mep-symbols-browser.test.cjs
+        env:
+          AXO_MEP_SYMBOLS_PNG: /tmp/Blackline-sanitary-symbol-example.png
+          AXO_MEP_SYMBOLS_DXF: /tmp/Blackline-sanitary-symbol-example.dxf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blackline-sanitary-symbol-fixture
+          path: |
+            /tmp/Blackline-sanitary-symbol-example.png
+            /tmp/Blackline-sanitary-symbol-example.dxf
+          if-no-files-found: error
+          retention-days: 7
