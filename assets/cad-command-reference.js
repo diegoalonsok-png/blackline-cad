@@ -66,10 +66,6 @@ const rows=[
 ['ARQPOCHE','ARQRELLENO','','','Arquitectura','Rellena (poché) el espesor de los muros.'],
 ['ARQVALIDATE','','BIMVALIDATE','','Arquitectura','Inspecciona la planta: uniones de muros, aberturas, locales y errores frecuentes.'],
 ['SITEANALYZE','ANALIZARTERRENO','','','Arquitectura','Analiza el terreno y propone implantaciones posibles.'],
-['CALCO','CALCAR, CALCARPLANTA','TRACEPLAN','','Arquitectura','Calca una planta desde una imagen.'],
-['CALCOPY','','TRACEPYTHON','','Arquitectura','Convierte una imagen de planta en muros y bloques editables.'],
-['CALCOIA','CALCARIA','TRACEAI, AITRACE','','Arquitectura','Calco de plantas asistido por inteligencia artificial.'],
-['CALCOPYCONTORNO','','CALCOPYCONTOUR','','Arquitectura','Calca solo el contorno exterior de una planta.'],
 // ---------- Bibliotecas y bloques ----------
 ['BLOCK','BLOQUE, BQ, BL','B, BL','','Bloques','Crea un bloque reutilizable con la selección.'],
 ['INSERT','INSERTAR, INSERTARBLOQUE, INS','I','','Bloques','Inserta un bloque de la biblioteca o del dibujo.'],

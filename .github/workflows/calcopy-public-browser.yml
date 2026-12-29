@@ -1,11 +1,6 @@
-name: CALCOPY public browser verification
+name: Legacy tracing retirement public browser verification
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/calcopy-public-browser.yml'
-      - 'research/calcopy-v2/public-browser-check.cjs'
 permissions:
   contents: read
 jobs:
@@ -17,16 +12,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install isolated browser test runner
-        run: |
-          npm install --prefix /tmp/calcopy-browser playwright
-          /tmp/calcopy-browser/node_modules/.bin/playwright install --with-deps chromium
-      - name: Run actual public-site CALCOPY workflow
+      # Manually dispatch after the Pages release; archived recognizer scripts
+      # remain available in research/ and are no longer run against production.
+      - name: Verify retired commands on the public CAD
         env:
-          NODE_PATH: /tmp/calcopy-browser/node_modules
-        run: node research/calcopy-v2/public-browser-check.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: calcopy-public-browser-evidence
-          path: calcopy-public-output/
+          CALCO_RETIRE_PUBLIC_URL: https://blackline-cad.org/
+        run: node --test tests/calcopy-browser-e2e.test.cjs

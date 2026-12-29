@@ -799,7 +799,7 @@ const ask=(label,def)=>{const r=window.prompt(label,def);if(r===null)return null
 /* ---------- Comandos ---------- */
 const C={};
 const reg=(names,fn)=>{for(const n of names)C[n]=fn};
-reg(['CALCOPRUEBA','TRACEPYTHONTEST'],openReviewedTrace);
+// Legacy reviewed-trace debug command retired; insertion functions preserved.
 reg(['GALERIA','GALERIAARQ','ARQ','DESIGNCENTER','ADC','TOOLPALETTES','TP','BIBLIOTECA','BLOQUESARQ'],()=>openModal());
 reg(['BANO','BANOS','BAÑO','BAÑOS','SANITARIOS'],()=>openModal('Baños completos'));
 reg(['COCINA','COCINAS'],()=>openModal('Cocinas completas'));
@@ -2019,7 +2019,7 @@ function openArchitectureBar(focus=true){
    {const want=window.BlacklineAutoSheet&&S().entities.length>3&&!/\b(?:detalles?|egip\w*|details?)\b/i.test(raw)?await window.BlacklineAutoSheet.asked(raw):null;if(want){EXT.cancelArchitectureCommand();input.value='';run.disabled=true;try{const r=window.BlacklineOrders?await window.BlacklineOrders.ask(raw):[await window.BlacklineAutoSheet.run(want)];CORE.toast(r.map(q=>q.say).join(' '))}finally{run.disabled=false}return;}}
    if(window.BlacklineLaminas?.parse(raw)&&!/\b(?:ba[ñn]os?|cocinas?|detalles?|egip\w*|bathrooms?|kitchens?|details?)\b/i.test(raw)){EXT.cancelArchitectureCommand();window.BlacklineLaminas.open(raw);return;}
    const route=arqRouteOf(raw);
-   if(route.kind==='calco'){EXT.cancelArchitectureCommand();if(window.CAD2D_CALCO)await window.CAD2D_CALCO();else CORE.toast('CALCO no disponible; actualizá la página.');return;}
+   if(route.kind==='calco-retired'){CORE.toast(T('The legacy tool was retired. Open Convert (/convert/) for image-to-CAD reconstruction.','La herramienta anterior fue retirada. Abrí Convert (/convert/) para reconstruir plantas.'));return;}
    if(route.kind==='furnish'){EXT.cancelArchitectureCommand();arqFurnish(raw);return;}
    if(route.kind==='wall'){EXT.cancelArchitectureCommand();const v=route.length*1000/CORE.U[S().unit],txt=String(+v.toFixed(4)).replace('.',',');CORE.command('MURO');CORE.toast(T('WALL · click the start point, move in the direction and type '+txt+' ⏎','MURO · clic en el punto inicial, mové hacia la dirección y escribí '+txt+' ⏎'));return;}
    if(route.kind==='docs'){EXT.cancelArchitectureCommand();window.CAD2D_ARQ_DOCS.open(route.docs,raw);return;}
@@ -2124,7 +2124,7 @@ function arqLinkedRoomRequest(raw){
 }
 function arqRouteOf(raw){
  raw=String(raw||'').trim().replace(/\s+/g,' ');
- if(/^(?:calco|calcar|calcar planta|traceplan|trace plan)$/i.test(raw))return {kind:'calco'};
+ if(/^(?:calco|calcar|calcar planta|traceplan|trace plan)$/i.test(raw))return {kind:'calco-retired'};
  if(window.CAD2D_BLOCK_BROWSER?.isPlanGalleryQuery?.(raw))return {kind:'house'};
  if(arqRestaurantRequest(raw))return {kind:'draw'};
  if(arqAuditoriumRequest(raw))return {kind:'draw'};
@@ -2368,7 +2368,7 @@ function openTracePlan(){
  for(const format of ['dxf','dwg'])q('[data-'+format+']').onclick=action(async()=>{const entities=traceEntities(),name=traceName();if(name===null)return;if(typeof CORE.exportTrace!=='function')throw Error('Recargá CAD2D3D.');if(format==='dwg'&&!window.confirm('Exportar los trazos como DWG mediante conversión local. ¿Continuar?'))return;const saved=await CORE.exportTrace(entities,name,format);status(saved?'Exportación '+format.toUpperCase()+' completada.':'Guardado cancelado o no completado.');});
  q('[data-close]').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove());dlg.showModal();
 }
-EXT.commands.CALCARPLANTA=EXT.commands.CALCAR=openTracePlan;
+// Historical raster tracing dialog is not registered.
 
 EXT.commands.ARQRELLENO=EXT.commands.ARQPOCHE=()=>window.CAD2D_ARQ_POCHE?.();
 /* ARQPLANTA: inserta una planta del catálogo por código o nombre (p. ej. plan-015 o «dormitorio doble»),
@@ -2394,7 +2394,6 @@ EXT.commands.BANO=EXT.commands.BANOS=EXT.commands['BAÑO']=EXT.commands['BAÑOS'
 EXT.commands.COCINA=EXT.commands.COCINAS=()=>openArchitectureAssistant('Cocinas completas');
 CORE.ribbon.add('arq','ASISTENTE',[{id:'arqAssistantOpen',label:'Asistente paramétrico',icon:'<rect x="3" y="3" width="18" height="18"/><path d="M3 12h18M12 3v18"/>',run:()=>toggleArchitectureBar()}]);
 CORE.ribbon.add('home','ASISTENTE',[{id:'arqAssistantHome',label:'Asistente paramétrico',icon:'<rect x="3" y="3" width="18" height="18"/><path d="M3 12h18M12 3v18"/>',run:()=>toggleArchitectureBar()}]);
-CORE.ribbon.add('home','ASISTENTE',[{id:'arqTracePlan',label:'Calcar planta',icon:'<path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 7h10v10H7z"/>',run:openTracePlan}]);
 CORE.ribbon.rebuild();
 
 /* ---------- Conexión ---------- */
