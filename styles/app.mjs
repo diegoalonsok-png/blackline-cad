@@ -2,7 +2,7 @@
 import {scopeScene,levelName,sourceRoomsAtLevel} from './level-view.mjs';
 import {interiorModel,interiorSheet} from './interior.mjs?v=17';
 import {stockText} from '../assets/stock-layers.mjs';
-import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from './engine.mjs?v=15';import {turnOf,setTurn} from '../axo/norte.mjs';import {detectNorth,degrees,northVector} from './solar-orientation.mjs?v=1';import * as AX from './axo.mjs?v=15';import {palette as furniturePalette} from './paleta.mjs?v=3';
+import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from './engine.mjs?v=17';import {turnOf,setTurn} from '../axo/norte.mjs';import {detectNorth,degrees,northVector} from './solar-orientation.mjs?v=1';import * as AX from './axo.mjs?v=15';import {palette as furniturePalette} from './paleta.mjs?v=3';
 import {objectPresentation,objectsPanel,TYPES_FOR_PALETTE} from './objects.mjs?v=3';
 import {withStylesHouseData} from './house-data.mjs?v=2';
 import {nativeSheets} from './native-sheets.mjs?v=2';
@@ -303,4 +303,4 @@ if(AX.ORDER.includes(query.get('look')))look=query.get('look');
 const from=new URLSearchParams(location.search).get('from');if(from&&/^cad-[a-z0-9]{6,20}$/.test(from)&&'BroadcastChannel' in window){const ch=new BroadcastChannel('blackline-styles');ch.onmessage=e=>{const d=e.data;if(d?.to!==from||typeof d.dxf!=='string')return;ch.close();if(d.title)$('title').value=String(d.title).slice(0,40);open(new File([d.dxf],'drawing.dxf'),true)};busy++;say('Opening the drawing from CAD2D3D…','Abriendo el dibujo de CAD2D3D…');ch.postMessage({ready:from})}else if(demo?.startsWith('amb-')&&TRY.some(([id])=>id===demo)){$('try').value=demo;$('try').onchange()}else fetch('/styles/example.dxf?v=2').then(r=>r.ok?r.blob():null).then(b=>{if(b&&!busy)open(new File([b],'example.dxf'),false)}).catch(()=>{});
 globalThis.STYLES_APP=Object.freeze({open,get scene(){return scene},get presentedScene(){return visibleScene()},get objectRows(){return objectState.rows.map(r=>({id:r.id,kind:r.kind,visible:objectState.visible(r),replaceable:objectState.canReplace(r),replacement:objectState.replacement(r)}))},get last(){return last}});
 /* Zoom de la lámina (26 dic 2026): el mismo de las láminas de Axo y del CAD, con la rueda, el pellizco y los botones − / + / Ajustar. */
-{const z=()=>window.BlacklineSheets?.zoom($('sheet'),{lang:()=>/^es/i.test(document.documentElement.lang)?'es':'en'});if(window.BlacklineSheets)z();else{const s=document.createElement('script');s.src='/cad-sheets.js?v=8';s.onload=z;document.head.append(s)}}
+{const z=()=>window.BlacklineSheets?.zoom($('sheet'),{lang:()=>/^es/i.test(document.documentElement.lang)?'es':'en'});if(window.BlacklineSheets)z();else{const s=document.createElement('script');s.src='/cad-sheets.js?v=9';s.onload=z;document.head.append(s)}}
