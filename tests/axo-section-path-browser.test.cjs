@@ -38,6 +38,14 @@ test('browser: AXO diagonal and offset path buttons cut actual model and export 
   const plan=(kind)=>ev('document.querySelector("#sheets [data-path-plan="+'+JSON.stringify(kind)+'+"]")?.outerHTML');
   const field=(name,v)=>ev('(()=>{const x=document.querySelector("[data-path-field="+'+JSON.stringify(name)+'+"]");x.value='+JSON.stringify(String(v))+';x.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
   const click=selector=>ev('document.querySelector('+JSON.stringify(selector)+').click();true');
+  // Fresh sheets never activate special paths, and the transverse marker is independent of the B–B viewport.
+  assert.equal(await count('[data-path-plan],[data-path-profile],[data-cut="B"]'),0);
+  assert.equal(await ev('document.querySelector("[data-cross-marker]").checked'),false);
+  const bWas=await ev('document.querySelector("[data-view=cross]").checked');
+  if(!bWas)await click('[data-view=cross]');
+  await click('[data-cross-marker]');await until('document.querySelector("#sheets [data-cut=B]")');
+  await click('[data-cross-marker]');assert.equal(await count('[data-cut="B"]'),0);
+  if(!bWas)await click('[data-view=cross]');
   await click('[data-path-toggle=diagonal]');await until('document.querySelector("#sheets [data-path-profile=diagonal][data-path-span]")');
   assert.ok(await count('[data-path-plan=diagonal]'));assert.ok(await count('[data-path-profile=diagonal] [data-path-part]'));
   const a=await art('diagonal'),m=await plan('diagonal');await field('diagonal-angle',65);await until('document.querySelector("[data-path-field=diagonal-angle]").value==="65"');
@@ -66,6 +74,22 @@ assert.deepEqual(svgAudit.invalid,[],'No leaked editor handles or invalid numeri
 assert.equal(svgAudit.count,svgAudit.payload.length,'Every raw token must be classified as raster payload, not SVG geometry');
   const printed=await ev('(()=>{[...document.querySelectorAll("#sheets footer button")].find(x=>x.textContent==="Imprimir o guardar en PDF").click();return [...document.querySelectorAll("iframe[srcdoc]")].at(-1).srcdoc})()');assert.match(printed,/data-path-profile="diagonal"/);assert.match(printed,/data-path-profile="offset"/);
   await click('[data-path-toggle=offset]');await until('!document.querySelector("#sheets [data-path-profile=offset]")');assert.ok(await count('[data-path-profile=diagonal]'));assert.equal(await ev('JSON.stringify(AXO.spec)'),spec);
+  // Explicitly saved path persists for the same drawing/open mode; disabling removes SVG and print markers as well.
+  await ev('document.querySelector("#sheets").close();true');await until('!document.querySelector("#sheets[open]")');
+  await click('#sheets-go');await until('document.querySelector("#sheets[open] [data-path-profile=diagonal]")');
+  assert.equal(await count('[data-path-plan=offset],[data-path-profile=offset],[data-cut="B"]'),0);
+  await click('[data-path-toggle=diagonal]');await until('!document.querySelector("#sheets [data-path-profile=diagonal]")');
+  const clean=await ev('document.querySelector("#sheets").sheet().svg');
+  assert.doesNotMatch(clean,/data-path-plan=|data-path-profile=|data-cut="B"/);
+  const cleanPrint=await ev('(()=>{[...document.querySelectorAll("#sheets footer button")].find(x=>x.textContent==="Imprimir o guardar en PDF").click();return [...document.querySelectorAll("iframe[srcdoc]")].at(-1).srcdoc})()');
+  assert.doesNotMatch(cleanPrint,/data-path-plan=|data-path-profile=|data-cut="B"/);
+  await ev('document.querySelector("#sheets").close();true');
+  // Same real sheet renderer, actual handoff preset; only ordinary sections are generated automatically.
+  await ev('(async()=>{const S=await import("./sheets.mjs?v=31");await S.openSheets({stage:AXO.stage,model:AXO.model,spec:AXO.spec,t:(a,b)=>b,lang:"es",num:(v,n=2)=>Number(v).toFixed(n),say:()=>{},bare:f=>f(),place:()=>{},now:{handoffPreset:true,embeddedHouseData:true,initialData:true}});return true})()');
+  await until('document.querySelector("#sheets[open] [data-path-toggle=diagonal]")');
+  assert.equal(await count('[data-path-plan],[data-path-profile],[data-cut="B"]'),0);
+  assert.equal(await ev('document.querySelector("[data-path-toggle=diagonal]").getAttribute("aria-pressed")'),"false");
+  assert.doesNotMatch(await ev('document.querySelector("#sheets").sheet().svg'),/data-path-plan=|data-path-profile=|data-cut="B"/);
   const frame=await call('Page.getFrameTree');await call('Page.setDocumentContent',{frameId:frame.frameTree.frame.id,html:printed});assert.ok((await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true})).data.length>3000);
   assert.deepEqual(errors.filter(s=>s.includes('section-path')||s.includes('sheets.mjs')),[]);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
