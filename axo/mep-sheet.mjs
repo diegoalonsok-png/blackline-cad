@@ -71,9 +71,14 @@ export function overlaySVG(geometry,systems,px,colours={},options={}){
  const symbolArt=(geometry.symbols||[]).filter(q=>wanted.includes(q.system)).map(q=>{
   const G=mepSymbolGeometry(q.symbol,Number.isFinite(options.scale)&&options.scale>0?options.scale:100);if(!G)return '';
   const c=colourHex(colours[q.system])||colourHex(q.rgb)||SYSTEMS[q.system].colour,co=Math.cos(q.angle),si=Math.sin(q.angle),screen=p=>{const x=p[0]*(q.mirror?-1:1),y=p[1];return px([q.anchor[0]+x*co-y*si,q.anchor[1]+x*si+y*co])};
-  const points=[];let o='<g data-mep-symbol="'+esc(q.symbol.kind)+'" data-mep-symbol-id="'+esc(q.symbol.id||'')+'" data-mep-representation="'+G.mode+'">';
+  const points=[];let o='<g data-mep-symbol="'+esc(q.symbol.kind)+'" data-mep-symbol-id="'+esc(q.symbol.id||'')+'" data-mep-representation="'+G.mode+'" data-mep-label="'+esc(G.label.join(' · '))+'">';
   for(const p of G.modelPaths){const Q=p.pts.map(screen);for(const v of Q)points.push(v.split(' ').map(Number));const d='M'+Q.join('L')+(p.closed?'Z':'');const w=p.role==='branch'&&G.mode==='symbolic'?Math.min(.32,G.strokeMM):G.strokeMM;o+='<path data-mep-system="'+q.system+'" d="'+d+'" stroke="'+c+'" fill="none" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" style="print-color-adjust:exact;-webkit-print-color-adjust:exact"/>'}
-  if(G.label.length&&points.length){const x=Math.min(...points.map(p=>p[0])),y=Math.max(...points.map(p=>p[1]))+3.2;o+='<text data-mep-tag="" x="'+N(x)+'" y="'+N(y)+'" font-size="2.6" paint-order="stroke" stroke="#fff" stroke-width=".6" fill="'+c+'">'+esc(G.label.join(' · '))+'</text>'}
+  if(G.label.length&&points.length){
+   const x=N((Math.min(...points.map(p=>p[0]))+Math.max(...points.map(p=>p[0])))/2),y=N(Math.max(...points.map(p=>p[1]))+3.2),rows=[];
+   // Each explicit field is kept intact in data-mep-label; short centered rows are less likely to cross dimensions.
+   for(const field of G.label){let rest=field;while(rest.length>24){let cut=rest.lastIndexOf(' ',24);if(cut<8)cut=24;rows.push(rest.slice(0,cut).trim());rest=rest.slice(cut).trim()}if(rest)rows.push(rest)}
+   o+='<text data-mep-tag="" x="'+x+'" y="'+y+'" text-anchor="middle" font-size="2.6" paint-order="stroke" stroke="#fff" stroke-width=".6" fill="'+c+'">'+rows.map((line,i)=>'<tspan x="'+x+'" dy="'+(i?3.2:0)+'">'+esc(line)+'</tspan>').join('')+'</text>';
+  }
   return o+'</g>';
  }).join('');
  return art+symbolArt+tags;

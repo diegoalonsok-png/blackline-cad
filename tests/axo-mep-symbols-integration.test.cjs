@@ -20,7 +20,7 @@ test('MEP plan overlay draws typed symbol exactly once per instance, scale toggl
  const model=build({...raw,extra:[...raw.extra,src,v]});
  const G=mepGeometry(model,model.spec,0,[0,3.2],{solids,faces});assert.equal(G.length,1);assert.equal(G.symbols.length,1);assert.equal(G.symbols[0].symbol.id,'tee1');
  const px=s=>s.map(q=>String(q*20)).join(' '),a=overlaySVG(G,['cold'],px,{}, {scale:100}),b=overlaySVG(G,['cold'],px,{}, {scale:50});
- assert.match(a,/data-mep-representation="symbolic"/);assert.match(b,/data-mep-representation="explicit-width-outline"/);assert.equal((b.match(/data-mep-symbol="/g)||[]).length,1);assert.equal((b.match(/AF-1 · Ø 50 mm \/ Ø 25 mm/g)||[]).length,1);assert.match(b,/#123456/);
+ assert.match(a,/data-mep-representation="symbolic"/);assert.match(b,/data-mep-representation="explicit-width-outline"/);assert.equal((b.match(/data-mep-symbol="/g)||[]).length,1);assert.equal((b.match(/AF-1 · Ø 50 mm \/ Ø 25 mm/g)||[]).length,1);assert.match(b,/text-anchor="middle"/);assert.equal((b.match(/<tspan /g)||[]).length,2);assert.match(b,/#123456/);
  assert.equal(overlaySVG(G,['hot'],px,{}, {scale:50}),'');assert.equal(mepGeometry(model,model.spec,3.2,[0,3.2],{solids,faces}).symbols.length,0);
  assert.equal(sectionMEP(model,model.spec,[0,1,0,0],{solids,loops:()=>[]}).length,0);
 });
