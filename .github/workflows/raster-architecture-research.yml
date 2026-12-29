@@ -1,0 +1,57 @@
+name: Raster architecture · isolated PyTorch research
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ml/raster-architecture/train_doors.py'
+      - 'ml/raster-architecture/train_doors_v2.py'
+      - 'ml/raster-architecture/stock_bridge.cjs'
+      - 'ml/raster-architecture/roundtrip.browser.cjs'
+      - '.github/workflows/raster-architecture-research.yml'
+permissions:
+  contents: read
+jobs:
+  door-pilot:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: v1
+            script: train_doors.py
+          - variant: v2-fresh-holdout
+            script: train_doors_v2.py
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      CUDA_VISIBLE_DEVICES: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU PyTorch and image dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+          python -m pip install numpy==2.2.6 opencv-python-headless==4.12.0.88 pillow==11.3.0
+      - name: Train and evaluate fixed stock geometry split
+        run: python ml/raster-architecture/${{ matrix.script }} --out /tmp/raster-pilot
+      - name: Actual DWG conversion worker for research proposal artifacts
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python -m http.server 8765 --bind 127.0.0.1 > /tmp/raster-http.log 2>&1 &
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/convert/ > /dev/null && break; sleep 1; done
+          node ml/raster-architecture/roundtrip.browser.cjs /tmp/raster-pilot/drawings
+      - name: Preserve reproducible research evidence, not production model
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raster-door-research-${{ matrix.variant }}
+          path: /tmp/raster-pilot/
+          if-no-files-found: warn
