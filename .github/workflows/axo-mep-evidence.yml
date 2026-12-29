@@ -1,0 +1,26 @@
+name: AXO installation sheet evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/mep-sheet.mjs', 'tests/axo-mep-sheet.test.cjs', 'tests/axo-mep-sheet-browser.test.cjs', '.github/workflows/axo-mep-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm source geometry and print actual schematic AXO installation sheets
+        run: node --test tests/axo-mep-sheet.test.cjs tests/axo-mep-sheet-browser.test.cjs
+        env:
+          AXO_MEP_SAMPLE: /tmp/Blackline-AXO-instalaciones-ejemplo.pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blackline-axo-instalaciones-ejemplo
+          path: /tmp/Blackline-AXO-instalaciones-ejemplo.pdf
+          if-no-files-found: error
+          retention-days: 7
