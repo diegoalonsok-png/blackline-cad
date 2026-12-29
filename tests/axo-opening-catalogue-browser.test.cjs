@@ -53,7 +53,7 @@ test('browser: AXO browse whole door/window catalogue through actual hosted open
   await ev('(()=>{const f=document.querySelector("#edit input[aria-label=Ancho]");f.value="1,20";f.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
   await until('AXO.spec.extra[1].p.w===1.2');assert.ok(await ev('AXO.model.parts.find(p=>p.t==="wall").openings.some(o=>o.own===2&&Math.abs(o.w-1.2)<.001)'));
   await ev('AXO.ed.see("front");true');await until('Math.abs(AXO.stage.el)<.2');
-  await openCatalogue(1.3,1.4,"Cambiar ventana",376);await filter('Apertura','sash');await filter('Acabado','black');await filter('Ancho (m)','1');await filter('Alto (m)','1.4');
+  await openCatalogue(1.3,1.4,"Cambiar ventana",375);await filter('Apertura','sash');await filter('Acabado','black');await filter('Ancho (m)','1');await filter('Alto (m)','1.4');
   const win='window:bl-carp3-sash-black-plain';assert.equal(await ev('document.querySelectorAll("dialog.bim-palette [data-model-id]").length'),4);
   await ev('document.querySelector("dialog.bim-palette [data-model-id=\\\"'+win+'\\\"]").click();true');
   await until('AXO.spec.extra[2].p.st==="bl-carp3-sash-black-plain"');

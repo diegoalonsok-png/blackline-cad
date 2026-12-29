@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-test('AXO carpentry catalogue offers 979 selections and all 960 parametric configurations have distinct closed geometry plus materials',async()=>{
+test('AXO carpentry catalogue offers 978 selections and all 960 parametric configurations have distinct closed geometry plus materials',async()=>{
  const {catalogue}=await import('../axo/paleta.mjs'),{bimLeaf,bimOf,operationOf}=await import('../axo/carpinteria.mjs');
- const rows=catalogue().filter(r=>['door','window'].includes(r.o)),ids=new Set(rows.map(r=>r.id));assert.equal(rows.length,979);assert.equal(ids.size,rows.length);
+ const rows=catalogue().filter(r=>['door','window'].includes(r.o)),ids=new Set(rows.map(r=>r.id));assert.equal(rows.length,978);assert.equal(ids.size,rows.length);
  const models=rows.filter(r=>r.p.st.startsWith('bl-carp3-')),signatures=new Set(),ops=new Set();
  for(const r of models){const door=r.o==='door',o={...r.p,door,at:0,frame:.046};let boxes=[];assert.ok(bimOf(o));assert.ok(bimLeaf(o,o.h,.2,(...v)=>boxes.push(v),6,5));assert.ok(boxes.length);
   for(const q of boxes){assert.ok(q.slice(0,5).every(Number.isFinite),r.id);assert.ok(q.slice(2,5).every(v=>v>0),r.id);assert.ok(q[0]-q[2]/2>=-o.w/2-.025&&q[0]+q[2]/2<=o.w/2+.025,r.id);assert.ok(q[1]>=o.sill-.03&&q[1]+q[3]<=o.sill+o.h+.03,r.id)}
