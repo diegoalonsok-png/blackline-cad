@@ -54,10 +54,11 @@ export const FURN={
  island(k,{w=2,c=B}={}){k.box(0,0,0,w-.3,.7,.86,c);k.box(0,-.08,.86,w,.95,.05,WHITE);const n=Math.max(1,Math.floor(w/.62));for(let i=0;i<n;i++){const x=(i-(n-1)/2)*.6;k.cyl(x,-.72,0,.17,.02,BLACK);k.cyl(x,-.72,.02,.02,.6,BLACK);k.cyl(x,-.72,.62,.17,.06,A)}},
  washer(k,{c=WHITE}={}){k.box(0,0,.02,.6,.58,.83,c);k.box(0,0,.85,.62,.6,.03,c);k.box(0,-.295,.7,.56,.012,.1,c);k.box(.17,-.305,.73,.12,.01,.04,BLACK);for(let i=0;i<6;i++){const a=i*Math.PI/6;k.box(0,-.3-i*.0006,.39-.2*Math.cos(a)-.02,Math.max(.06,.4*Math.sin(a)+.06),.014,.04,BLACK);k.box(0,-.3-i*.0006,.39+.2*Math.cos(a)-.02,Math.max(.06,.4*Math.sin(a)+.06),.014,.04,BLACK)}k.box(0,-.302,.24,.32,.012,.3,BLACK)},
  fridge(k,{c=WHITE}={}){k.box(0,0,.02,.7,.68,1.85,c);k.box(0,-.345,1.18,.66,.01,.66,c);k.box(-.27,-.37,.9,.02,.03,.24,BLACK);k.box(-.27,-.37,1.22,.02,.03,.24,BLACK)},
- basin(k,{w=.9,c=A}={}){k.box(0,0,.3,w,.46,.5,c);k.box(0,0,.8,w+.04,.5,.05,WHITE);
-  // The recessed bowl is separate from the ceramic rim; a drain and a raised bent spout make the washbasin readable.
-  k.cyl(0,-.025,.85,.205,.016,WHITE);k.cyl(0,-.025,.867,.158,.009,PALE);k.cyl(0,-.025,.876,.015,.008,BLACK);
-  k.cyl(0,.18,.85,.018,.13,BLACK);k.bar([0,.18,.98],[0,.04,.98],.024,BLACK);k.cyl(0,.04,.951,.013,.029,BLACK);
+ basin(k,{w=.9,c=A,bowls=1}={}){k.box(0,0,.3,w,.46,.5,c);k.box(0,0,.8,w+.04,.5,.05,WHITE);
+  // The recessed bowl is separate from the ceramic rim; every actual bowl has its own drain and bent spout.
+  for(const x of bowls===2&&w>=.95?[-w*.25,w*.25]:[0]){
+   k.cyl(x,-.025,.85,.205,.016,WHITE);k.cyl(x,-.025,.867,.158,.009,PALE);k.cyl(x,-.025,.876,.015,.008,BLACK);
+   k.cyl(x,.18,.85,.018,.13,BLACK);k.bar([x,.18,.98],[x,.04,.98],.024,BLACK);k.cyl(x,.04,.951,.013,.029,BLACK)}
   k.box(0,.22,1.15,w,.03,.85,GLASS)},
  bidet(k,{w=.35,d=.58}={}){
   const r=Math.min(w/2,d*.38);
@@ -101,7 +102,7 @@ export const FURN={
 };
 /* ---------- Muebles detallados: el simple da la medida y el lugar; el detallado, la forma. Se prende y se apaga ---------- */
 export const RICH={on:false};
-const fitted=(name,o)=>{const w=o.w||0,s=o.seats||0;return {bed:()=>(o.w||1.6)<1.25?'cama-simple':(o.w||1.6)>=1.9?'cama-king':'cama-doble',sofa:()=>(o.seats||3)<=2?'sofa-dos':'sofa-tres',armchair:()=>'sillon-madera',chair:()=>'silla',table:()=>o.piano?(o.piano==='cola'?'piano-cola':'piano'):'mesa',dining:()=>s>6?'mesa-ocho':(s||6)>4?'mesa-seis':'mesa-puesta',coffee:()=>w&&w<=.6?'mesa-auxiliar':'mesa-ratona',desk:()=>'escritorio',wardrobe:()=>o.open?'vestidor':'placard',shelf:()=>w&&w<1.1?'':'biblioteca',tv:()=>'mueble-tv',fridge:()=>'heladera',basin:()=>w>=1.25?'vanitory-doble':'vanitory',washer:()=>'lavarropas',wc:()=>'inodoro',bidet:()=>'bide',tub:()=>'banera',shower:()=>'ducha',island:()=>'isla-cocina',plant:()=>'planta-interior',lamp:()=>'lampara-arco',kitchen:()=>o.sink!=null||o.hob!=null?'':(o.w||3)<2.4?'cocina-compacta':'cocina-lineal'}[name]?.()};
+const fitted=(name,o)=>{const w=o.w||0,s=o.seats||0;return {bed:()=>(o.w||1.6)<1.25?'cama-simple':(o.w||1.6)>=1.9?'cama-king':'cama-doble',sofa:()=>(o.seats||3)<=2?'sofa-dos':'sofa-tres',armchair:()=>'sillon-madera',chair:()=>'silla',table:()=>o.piano?(o.piano==='cola'?'piano-cola':'piano'):'mesa',dining:()=>s>6?'mesa-ocho':(s||6)>4?'mesa-seis':'mesa-puesta',coffee:()=>w&&w<=.6?'mesa-auxiliar':'mesa-ratona',desk:()=>'escritorio',wardrobe:()=>o.open?'vestidor':'placard',shelf:()=>w&&w<1.1?'':'biblioteca',tv:()=>'mueble-tv',fridge:()=>'heladera',basin:()=>o.bowls===2&&w>=.95?'vanitory-doble':'vanitory',washer:()=>'lavarropas',wc:()=>'inodoro',bidet:()=>'bide',tub:()=>'banera',shower:()=>'ducha',island:()=>'isla-cocina',plant:()=>'planta-interior',lamp:()=>'lampara-arco',kitchen:()=>o.sink!=null||o.hob!=null?'':(o.w||3)<2.4?'cocina-compacta':'cocina-lineal'}[name]?.()};
 /** Los bloques que hacen falta para vestir cualquier casa. */
 export const RICH_KIT=['cama-simple','cama-doble','sofa-dos','sofa-tres','sillon-madera','silla','mesa','mesa-puesta','mesa-seis','mesa-ocho','mesa-ratona','escritorio','placard','biblioteca','mueble-tv','heladera','vanitory','inodoro','bide','banera','ducha','isla-cocina','planta-interior','lampara-arco','piano','piano-cola','cama-king','mesa-auxiliar','vestidor','vanitory-doble','lavarropas','cocina-compacta','cocina-lineal','cocina-modulo','mesa-luz'].map(id=>'casa-'+id);
 const span=P=>{const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];for(const q of P)for(const t of q.polys)for(const v of t)for(let i=0;i<3;i++){if(v[i]<lo[i])lo[i]=v[i];if(v[i]>hi[i])hi[i]=v[i]}return {lo,hi}};
