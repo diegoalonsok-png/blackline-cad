@@ -1,10 +1,10 @@
 import {mountViewStyle} from './view-style.mjs?v=1';
 import {mepSystem,mepSourceGroups,SOURCE_LAYER} from './mep-sheet.mjs?v=2';
-import {mountOpeningGrips} from './opening-grips.mjs';
+import {mountOpeningGrips} from './opening-grips.mjs?v=2';
 import {labelsFromPlan} from './room-use.mjs';
 /* Blackline Axo · pantalla. El modelo se arma en el navegador; sólo un pedido que el intérprete local no entiende, o una foto, va a la IA. */
 import {LOOKS,LOOK_NAMES} from './looks.js?v=4';import {FlatStage} from './flat.js?v=14';
-import {modeller} from './edit.js?v=37';import {openingMenu} from './openings.js?v=5';import {navigator_} from './nav.js?v=7';import {toolbar} from './bar.js?v=24';import {filemenu} from './menu.js?v=4';import {toSTEP,readModel} from './files.mjs';
+import {modeller} from './edit.js?v=38';import {openingMenu} from './openings.js?v=5';import {navigator_} from './nav.js?v=7';import {toolbar} from './bar.js?v=24';import {filemenu} from './menu.js?v=4';import {toSTEP,readModel} from './files.mjs';
 import {mountPalette} from './paleta.mjs?v=4';
 import {pieceOrder} from './pedido-pieza.mjs';
 import {pick,onPlane} from './pick.mjs';
