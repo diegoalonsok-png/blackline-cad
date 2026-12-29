@@ -60,6 +60,66 @@
       "dxfaudit_fixes": 0,
       "dwg_sha256": "d77cda90e140f1934823f06053aaedee8c0ba5592a3f11a55f4db665d59f702b",
       "dxf_sha256": "908071b8c969ea7b52aa20f8f3d6f82c5379f2aee69fc3325606e079d26afb25"
+    },
+    {
+      "file": "column-beam.dwg",
+      "signature": "AC1015",
+      "units": "metres (INSUNITS=6)",
+      "block_entities": 9,
+      "roundtrip_lines_equal": true,
+      "roundtrip_layer_lineweights_equal": true,
+      "dxfaudit_errors": 0,
+      "dxfaudit_fixes": 0,
+      "dwg_sha256": "9f3398f1dff933edf784f27da0f7869b7b17ffa5c695933290aff537a3f4d21e",
+      "dxf_sha256": "3d43e9395ab885a722033f4b78a636ee108ac3788e5398b58188df164b040bc7"
+    },
+    {
+      "file": "column-slab.dwg",
+      "signature": "AC1015",
+      "units": "metres (INSUNITS=6)",
+      "block_entities": 11,
+      "roundtrip_lines_equal": true,
+      "roundtrip_layer_lineweights_equal": true,
+      "dxfaudit_errors": 0,
+      "dxfaudit_fixes": 0,
+      "dwg_sha256": "17fa232d54b7a3b1e32efea89352192b6b4f1373b5ef87c74665c75fc54620df",
+      "dxf_sha256": "9993f040d7240db16e5972383afa1b956edab35f6aeceb92f455454803d934d2"
+    },
+    {
+      "file": "wall-column.dwg",
+      "signature": "AC1015",
+      "units": "metres (INSUNITS=6)",
+      "block_entities": 7,
+      "roundtrip_lines_equal": true,
+      "roundtrip_layer_lineweights_equal": true,
+      "dxfaudit_errors": 0,
+      "dxfaudit_fixes": 0,
+      "dwg_sha256": "7ed85389818a5600a25a306ac2daedd87e5cab89c11ea1843c0ae35af40fd94c",
+      "dxf_sha256": "cb0321869a01835f5b18033d866b493fc574fb202750b38243b0747874b332ce"
+    },
+    {
+      "file": "wall-footing.dwg",
+      "signature": "AC1015",
+      "units": "metres (INSUNITS=6)",
+      "block_entities": 13,
+      "roundtrip_lines_equal": true,
+      "roundtrip_layer_lineweights_equal": true,
+      "dxfaudit_errors": 0,
+      "dxfaudit_fixes": 0,
+      "dwg_sha256": "ef23301567382f9bd27ee2b88a2d0bdf0202588ed428e3c046684b356a80fbc1",
+      "dxf_sha256": "e907b15e037248b301e9a843d1012ee13754c9d655a44ce23cb2b1c1030a6fc9"
+    },
+    {
+      "file": "wall-roof.dwg",
+      "signature": "AC1015",
+      "units": "metres (INSUNITS=6)",
+      "block_entities": 15,
+      "roundtrip_lines_equal": true,
+      "roundtrip_layer_lineweights_equal": true,
+      "dxfaudit_errors": 0,
+      "dxfaudit_fixes": 0,
+      "dwg_sha256": "f2735bd086805cbba7b16c5dab872451bf331706d48c5d8ae52691dc9091246b",
+      "dxf_sha256": "0c7fe333a3c15a5419f2c1b6929c22ac1b4c00d1fdc8cf27a717474119bdc6f4"
     }
   ]
 }

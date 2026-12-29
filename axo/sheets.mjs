@@ -1,7 +1,7 @@
 import {nativeSunAzimuth} from '../styles/solar-orientation.mjs?v=1';
 import {detailCandidates,constructionCard,DETAIL_KINDS} from './construction-details.mjs?v=1';
 import {sectionGeometry,linkedCutCard,CUT_DETAIL_NAMES,CUT_DETAIL_SCALES} from './cut-details.mjs?v=2';
-import {DETAIL_LIBRARY,exampleDetail,exampleCard,detailDownload} from './detail-catalog.mjs?v=1';
+import {DETAIL_LIBRARY,exampleDetail,exampleCard,detailDownload} from './detail-catalog.mjs?v=2';
 import {slides,plainStyle,panels} from './carpinteria.mjs';
 /* Blackline Axo · láminas (24 dic 2026): plantas, fachadas, cortes y axonometría del modelo, a escala, en una hoja con marco y rótulo.
    DIN/ISO A0–A4, ANSI A–E, ARCH A–E1 e IRAM. Los marcos y el formulario son los mismos del CAD (/cad-sheets.js). */
