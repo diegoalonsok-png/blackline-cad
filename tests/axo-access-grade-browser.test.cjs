@@ -32,17 +32,17 @@ test('browser: AXO access levels preserve measured geometry and apply new native
   await call('Page.navigate',{url:base+'/axo/?lang=es'});await until('window.AXO?.ready');
 
   await ev('AXO.put({type:"house",p:{floors:1,pilotis:false,pool:false}});true');await until('AXO.model.parts.some(p=>p.t==="wall")');
-  const base=await ev('JSON.stringify(AXO.model.parts.filter(p=>p.t==="wall").map(p=>[p.x,p.y,p.z,p.h]))');
+  const wallBaseline=await ev('JSON.stringify(AXO.model.parts.filter(p=>p.t==="wall").map(p=>[p.x,p.y,p.z,p.h]))');
   await ev('document.querySelector("#access-grade").click();true');await until('document.querySelector("#access-grade-dialog[open]")');
   await ev('(()=>{const d=document.querySelector("#access-grade-dialog"),f=(id,v)=>{const n=d.querySelector("#access-grade-"+id);n.value=v;n.dispatchEvent(new Event("input",{bubbles:true}))};f("sidewalk",.2);f("floor",.27);return true})()');
   assert.match(await ev('document.querySelector("#access-grade-warnings").textContent'),/menor al criterio/);
   await ev('document.querySelector("#access-grade-apply").click();true');await until('!document.querySelector("#access-grade-dialog")&&AXO.spec.accessGrade?.mode==="measured"');
-  assert.equal(await ev('JSON.stringify(AXO.model.parts.filter(p=>p.t==="wall").map(p=>[p.x,p.y,p.z,p.h]))'),base);
+  assert.equal(await ev('JSON.stringify(AXO.model.parts.filter(p=>p.t==="wall").map(p=>[p.x,p.y,p.z,p.h]))'),wallBaseline);
   await ev('document.querySelector("#access-grade").click();true');await until('document.querySelector("#access-grade-dialog[open]")');
   await ev('(()=>{const d=document.querySelector("#access-grade-dialog"),f=(id,v)=>{const n=d.querySelector("#access-grade-"+id);n.value=v;n.dispatchEvent(new Event("input",{bubbles:true}))};f("mode","proposed");f("sidewalk",.35);f("floor",.4);const n=d.querySelector("#access-grade-native");n.checked=true;n.dispatchEvent(new Event("input",{bubbles:true}));return true})()');
   assert.match(await ev('document.querySelector("#access-grade-status").textContent'),/0.55 m/);
   await ev('document.querySelector("#access-grade-apply").click();true');await until('!document.querySelector("#access-grade-dialog")&&AXO.spec.accessGrade?.applyNative');
   const result=await ev('({saved:JSON.parse(localStorage.getItem("axo-last")).accessGrade,min:Math.min(...AXO.model.parts.filter(p=>p.t==="wall").map(p=>p.z))})');assert.ok(Math.abs(result.min-.55)<1e-6);assert.ok(Math.abs(result.saved.floor-.55)<1e-6);assert.equal(result.saved.sidewalk,.35);
-  await ev('AXO.ed.run("undo");true');await until('AXO.spec.accessGrade?.mode==="measured"');assert.equal(await ev('JSON.stringify(AXO.model.parts.filter(p=>p.t==="wall").map(p=>[p.x,p.y,p.z,p.h]))'),base);
+  await ev('AXO.ed.run("undo");true');await until('AXO.spec.accessGrade?.mode==="measured"');assert.equal(await ev('JSON.stringify(AXO.model.parts.filter(p=>p.t==="wall").map(p=>[p.x,p.y,p.z,p.h]))'),wallBaseline);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
 });
