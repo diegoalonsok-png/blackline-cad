@@ -6,7 +6,7 @@
  geometry is never inferred from appearance. Local +X/-X/+Y/-Y are editable. */
 export const FALL=0.01;
 const R=Math.PI/180,eps=1e-8,flat=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const EXTERIOR=/(?:^|[^a-z0-9])(?:maceteros?|jardineras?|planters?|balcon(?:es)?|balcon(?:y|ies)|terrazas?|terraces?)(?:$|[^a-z0-9])/;
+const EXTERIOR=/(?:^|[^a-z0-9])(?:maceteros?|jardineras?|planters?|balcon(?:es)?|balcon(?:y|ies)|terrazas?|terraces?|(?:losas?|slabs?|pisos?|solados?|floors?|paving)[\s_-]+(?:exterior(?:es)?|outdoor)|(?:exterior(?:es)?|outdoor)[\s_-]+(?:losas?|slabs?|pisos?|solados?|floors?|paving))(?:$|[^a-z0-9])/;
 const EXCLUDE=/(?:^|[^a-z0-9])(?:roof|cubiertas?|techos?|interior|intern[oa]s?)(?:$|[^a-z0-9])/;
 const vec={'x+':[1,0],'x-':[-1,0],'y+':[0,1],'y-':[0,-1]};
 const signed=(x,y)=>x>0?'x+':x<0?'x-':y>0?'y+':'y-';
@@ -23,20 +23,20 @@ const valid=e=>[e.x,e.y,e.z,e.p.w,e.p.d,e.p.h].every(Number.isFinite)&&e.p.w>0&&
 // disconnected rectangles, repeated instances or on another floor.
 function fromWall(e,extra){
  if(!valid(e)||e.rep?.n>1)return null;
- const a=(e.r||0)*R,c=Math.cos(a),s=Math.sin(a),scale=e.s||1,hw=e.p.w*scale/2,hd=e.p.d*scale/2,top=e.z+e.p.h*scale,C=new Set();
+ const a=(e.r||0)*R,c=Math.cos(a),s=Math.sin(a),scale=e.s||1,hw=e.p.w*scale/2,hd=e.p.d*scale/2,top=e.z+e.p.h*scale,C=new Map();
+ const add=(d,a,b,length)=>{if(b-a<=.04)return;const q=C.get(d)||{intervals:[],length};q.intervals.push([a,b]);C.set(d,q)};
  for(const w of extra||[]){
   if(w===e||w.o!=='wall'||w.rep?.n>1||![w.x,w.y,w.z,w.p?.w,w.p?.t,w.p?.h].every(Number.isFinite)||w.p.w<=0||w.p.t<=0||w.p.h<=0)continue;
   if(top<w.z-.12||top>w.z+w.p.h+.12)continue;
   const dx=w.x-e.x,dy=w.y-e.y,x=dx*c+dy*s,y=-dx*s+dy*c,r=((w.r||0)-(e.r||0))*R,co=Math.abs(Math.cos(r)),si=Math.abs(Math.sin(r)),l=w.p.w*(w.s||1)/2,t=w.p.t*(w.s||1)/2;
   if(co>.9995){
-   const overlap=Math.min(hw,x+l)-Math.max(-hw,x-l);
-   if(overlap>=Math.max(.12,hw*1.2)&&Math.abs(Math.abs(y)-t-hd)<=.08&&Math.abs(y)>=hd+t-.08)C.add(signed(0,-Math.sign(y)));
+   if(Math.abs(Math.abs(y)-t-hd)<=.08&&Math.abs(y)>=hd+t-.08)add(signed(0,-Math.sign(y)),Math.max(-hw,x-l),Math.min(hw,x+l),2*hw);
   }else if(si>.9995){
-   const overlap=Math.min(hd,y+l)-Math.max(-hd,y-l);
-   if(overlap>=Math.max(.12,hd*1.2)&&Math.abs(Math.abs(x)-t-hw)<=.08&&Math.abs(x)>=hw+t-.08)C.add(signed(-Math.sign(x)*(e.m?-1:1),0));
+   if(Math.abs(Math.abs(x)-t-hw)<=.08&&Math.abs(x)>=hw+t-.08)add(signed(-Math.sign(x)*(e.m?-1:1),0),Math.max(-hd,y-l),Math.min(hd,y+l),2*hd);
   }
  }
- return C.size===1?[...C][0]:null;
+ const candidates=[];for(const [d,q] of C){let coverage=0,end=-Infinity;for(const [a,b] of q.intervals.sort((x,y)=>x[0]-y[0])){coverage+=Math.max(0,b-Math.max(a,end));end=Math.max(end,b)}if(coverage>=Math.max(.12,q.length*.25))candidates.push({d,coverage,length:q.length})}
+ return candidates.length===1&&candidates[0].coverage>=candidates[0].length*.6?candidates[0].d:null;
 }
 export function drainageOf(e,extra=[]){
  if(e?.o==='slab'&&['planter','outdoor'].includes(e.p?.drainageUse)&&EXCLUDE.test(flat(e.l)))return {active:false,eligible:true,reason:'excluded'};
