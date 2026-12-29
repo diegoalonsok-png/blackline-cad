@@ -1,5 +1,6 @@
+import {cleanMepSymbol,mepSymbolGeometry,mepSymbolLayer} from './mep-symbols.mjs?v=1';
 /* Source-based geometric inventory. No network interpretation, sizing or circuit design. */
-import {SYSTEMS,mepSystem,nativeSystem,colourHex} from './mep-sheet.mjs?v=1';
+import {SYSTEMS,mepSystem,nativeSystem,colourHex} from './mep-sheet.mjs?v=2';
 const EPS=1e-6, finite=Number.isFinite, round=x=>Math.round(x*1e6)/1e6, v3=p=>Array.isArray(p)&&p.length===3&&p.every(finite);
 const add=(a,b)=>a.map((x,i)=>x+b[i]), sub=(a,b)=>a.map((x,i)=>x-b[i]), mul=(a,k)=>a.map(x=>x*k), dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0), norm=a=>Math.hypot(...a);
 const floorOf=(z,levels)=>levels.filter(q=>q<=z+EPS).at(-1)??null;
@@ -64,7 +65,7 @@ export function cleanCircuitRows(rows){
 const REF_NOTE='Graphic lengths are projected 2D linework, may include symbols and annotations, not confirmed pipe/conductor lengths. Modeled route lengths are centerline geometry only, not supply or installed quantities. No network connectivity, load, pressure, sizing, protection or compliance verification. Review with qualified professional.';
 export function mepQuantities(model,{spec=model?.spec,levels=[],circuits=[]}={}){
  const L=[...new Set(levels.map(x=>typeof x==='number'?x:x?.z).filter(finite))].sort((a,b)=>a-b),floors=L.length?L:[0];
- const groups=new Map(),issues=[],fixtures=new Map(),fixtureSeen=new Set(),refs=new Map();
+ const groups=new Map(),issues=[],fixtures=new Map(),fixtureSeen=new Set(),symbols=new Map(),symbolSeen=new Set(),missingSymbols=new Set(),refs=new Map();
  const issue=(code,ref,detail)=>issues.push({code,ref,detail});
  const bucket=(f,s,source)=>{const k=JSON.stringify([f,s,source]);if(!groups.has(k))groups.set(k,{floor:f,system:s,source,segments:[],layers:new Set(),colours:new Set()});return groups.get(k)};
  const append=(floor,system,source,a,b,meta,ref,layer,rgb)=>{if(!v3(a)||!v3(b)||norm(sub(a,b))<EPS)return;const q=bucket(floor,system,source);q.segments.push({a,b,meta,ref});if(layer)q.layers.add(layer);if(colourHex(rgb))q.colours.add(colourHex(rgb))};
@@ -72,6 +73,24 @@ export function mepQuantities(model,{spec=model?.spec,levels=[],circuits=[]}={})
  for(let i=0;i<extras.length;i++){
   const e=extras[i];if(!e)continue;const ref=idOf(e,i),layer=clipped(e.l),system=nativeSystem(e)||mepSystem(layer);
   refs.set(ref,label(e,i));
+  const symbol=e.o==='group'&&cleanMepSymbol(e.mepSymbol);
+  if(symbol){
+   refs.set(ref,[label(e,i),symbol.id,symbol.source,symbol.sourceRef].filter(Boolean).join(' · '));
+   if((e.s&&e.s!==1)||e.rx||e.ry)issue('symbol-display-transform',ref,'Graphic display scaling or tilt does not change the explicitly entered dimension.');
+   for(const n of instances(e)){
+    const f=floorOf(n.origin[2],floors);
+    if(symbol.kind==='run'){
+     const G=mepSymbolGeometry(symbol,100),q=G.modelPorts,transform={...e,s:1,rx:0,ry:0},a=world(transform,[...q[0],0],n),b=world(transform,[...q[1],0],n);
+     append(f,symbol.system,'explicit-graphic-run',a,b,{kind:'graphic-run',diameter:symbol.diameterM??null,section:null},ref,mepSymbolLayer(symbol.system),symbol.rgb);
+     continue;
+    }
+    const k=JSON.stringify([f,symbol.system,symbol.kind,n.origin.map(round),round(((n.angle%360)+360)%360)]);
+    if(symbolSeen.has(k)){issue('coincident-symbol',ref,'Coincident same-type schematic symbol omitted; review intent/size.');continue}symbolSeen.add(k);
+    const key=JSON.stringify([f,symbol.system,symbol.kind,symbol.diameterM??null,symbol.otherDiameterM??null,symbol.source]),R=symbols.get(key)||{floor:f,system:symbol.system,kind:symbol.kind,diameter:symbol.diameterM??null,otherDiameter:symbol.otherDiameterM??null,source:symbol.source,count:0,refs:[]};
+    R.count++;R.refs.push(ref);symbols.set(key,R);
+   }
+   continue;
+  }
   if(routeTypes.has(e.o)){
    if(!system){issue('unclassified-route',ref,'Native route has no unequivocal installation-system layer.');continue}
    let local=null;
@@ -98,7 +117,7 @@ export function mepQuantities(model,{spec=model?.spec,levels=[],circuits=[]}={})
  // Graphic bars from explicit source layers only. Height .006 of imported DXF is display-only.
  for(const [i,p] of (model?.parts||[]).entries()){
   if(p.t!=='bar'||p.k!=='line'||!v3(p.a)||!v3(p.b))continue;
-  const e=extras[p.own-1];if(e&&routeTypes.has(e.o))continue;
+  const e=extras[p.own-1];if(e&&routeTypes.has(e.o))continue;if(p.mepRole==='symbol'||e?.mepSymbol){if(!cleanMepSymbol(e?.mepSymbol)&&!missingSymbols.has(p.own)){missingSymbols.add(p.own);issue('symbol-metadata-missing',e?idOf(e,p.own-1):'graphic symbol','Graphic symbol lacks valid typed metadata; strokes not measured as route.')}continue;}
   const layer=clipped(p.lay||p.l||e?.l),system=mepSystem(layer);if(!system)continue;
   const ref=e?idOf(e,p.own-1)+':trace:'+String(i+1):'model-trace:'+String(i+1);
   refs.set(ref,layer);
@@ -113,5 +132,5 @@ export function mepQuantities(model,{spec=model?.spec,levels=[],circuits=[]}={})
   rows.push({floor:g.floor,system:g.system,source:g.source,projectedM:projected.length,true3DM:threeD?.length??null,overlapRemovedM:chosen.removed,layers:[...g.layers].sort(),colours:[...g.colours].sort(),legend:SYSTEMS[g.system].colour,sourceCount:g.segments.length,details:chosen.rows});
  }
  rows.sort((a,b)=>(a.floor??-Infinity)-(b.floor??-Infinity)||a.system.localeCompare(b.system)||a.source.localeCompare(b.source));
- return {rows,fixtures:[...fixtures.values()],issues,refs:Object.fromEntries(refs),circuits:cleanCircuitRows(circuits),note:REF_NOTE,levels:floors,levelsEstimated:!L.length};
+ return {rows,fixtures:[...fixtures.values()],symbols:[...symbols.values()],issues,refs:Object.fromEntries(refs),circuits:cleanCircuitRows(circuits),note:REF_NOTE,levels:floors,levelsEstimated:!L.length};
 }
