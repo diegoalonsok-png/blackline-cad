@@ -1,3 +1,4 @@
+import {spiralSpec,buildSpiral} from './spiral-stair.mjs';
 import {cleanRoomFinishes,roomFinishGeometry} from './room-finish.mjs?v=3';
 import {readHouse} from './ficha.mjs?v=4';
 import {cleanFamilyTypes,typedInstances} from './family-types.mjs';
@@ -8,7 +9,7 @@ import {cleanRoomLabels,cleanRoomOverrides} from './room-use.mjs';
    se mide, se exporta a STL/OBJ y pasa a CAD2D3D BIM. Diseños propios. */
 import {panels,slides,plainStyle} from './carpinteria.mjs';
 import {cleanDesign} from './design.mjs';
-import {stairOpenings} from './stair-openings.mjs?v=1';
+import {stairOpenings} from './stair-openings.mjs?v=2';
 import {addExtra,cleanExtra,normal,PIECES} from './pieces.mjs';
 import {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN,MATS,LAYERS,layerOf,openingLayer} from './colors.mjs';export {WHITE,A,B,C,PALE,BLACK,GLASS,GREEN};import {leaf} from './leaves.mjs';import {openingReveal} from './window-reveal.mjs';import {drawn} from './kit.mjs';
 const TAU=Math.PI*2,rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -236,7 +237,7 @@ export const TYPES={
  table:{en:'Table and chairs',es:'Mesa y sillas',group:'object',view:[35,30],params:[P('seats','Seats','Lugares',2,12,2,'',6)],build(k,p){FURN.dining(k,{seats:p.seats});F(k,'plant',0,0,0,{h:.25},.75);k.base=[p.seats*.33+1.7,2.7]}},
  shelf:{en:'Shelving',es:'Biblioteca',group:'object',view:[-35,22],params:[P('w','Width','Ancho',60,400,5,'cm',200),P('h','Height','Alto',60,300,5,'cm',210),P('d','Depth','Fondo',20,60,1,'cm',34),P('cols','Columns','Columnas',1,8,1,'',4),P('rows','Shelves','Estantes',1,9,1,'',5)],build(k,p){FURN.shelf(k,{w:p.w/100,h:p.h/100,d:p.d/100,cols:p.cols,rows:p.rows});k.base=[p.w/100+.9,1.5]}},
  sofa:{en:'Sofa',es:'Sofá',group:'object',view:[35,28],params:[P('seats','Seats','Cuerpos',1,6,1,'',3)],build(k,p){F(k,'rug',0,-.5,0,{w:p.seats*.7+1.4,d:2.1});FURN.sofa(k,{seats:p.seats});F(k,'lamp',p.seats*.35+.6,.2,0,{});k.base=[p.seats*.7+2.4,3]}},
- stair:{en:'Spiral stair',es:'Escalera caracol',group:'object',view:[35,24],params:[P('h','Height','Altura',2.2,9,.1,'m',3.4),P('r','Radius','Radio',.7,2.5,.05,'m',1.1),P('turn','Turn','Giro',180,1080,15,'°',400)],build(k,p){const n=Math.max(8,Math.round(p.h/.18)),R=p.r;k.cyl(0,0,0,.06,p.h+1,C,{k:'column'});let last=null;for(let i=0;i<n;i++){const a=i/(n-1)*p.turn,q=a*Math.PI/180,z=(i+1)*p.h/n-.05;k.box(Math.cos(q)*R/2,Math.sin(q)*R/2,z,R,Math.max(.24,R*.3),.05,i%2?A:WHITE,{rot:a,k:'stair'});const e=[Math.cos(q)*(R-.04),Math.sin(q)*(R-.04)];k.bar([...e,z+.05],[...e,z+.95],.025,BLACK,{k:'railing'});if(last)k.bar(last,[...e,z+.95],.045,C,{k:'railing'});last=[...e,z+.95]}k.riser=p.h/n;k.base=[R*3.2,R*3.2]}},
+ stair:{en:'Spiral stair',es:'Escalera caracol',group:'object',view:[35,24],params:[P('h','Height','Altura',2.2,9,.1,'m',3.4),P('r','Outer radius','Radio exterior',.7,2.5,.05,'m',1.1),P('turn','Turn','Giro',180,1080,15,'°',400)],build(k,p){const s=spiralSpec('spiral',{h:p.h,w:p.r,a:p.turn,r:.18,n:Math.max(8,Math.round(p.h/.18)),innerRadius:.06,treadThickness:.05,railHeight:.95});buildSpiral(k,s,A);k.base=[p.r*3.2,p.r*3.2]}},
 };
 function room(en,es,W,D,fn){return {en,es,group:'interior',view:[42,33],params:[P('w','Width','Ancho',Math.max(2,Math.round(W*6)/10),Math.round(W*18)/10,.1,'m',W),P('d','Depth','Fondo',Math.max(1.8,Math.round(D*7)/10),Math.round(D*18)/10,.1,'m',D),P('h','Height','Altura',2.3,4,.1,'m',2.7)],build(k,p){const {w,d,h}=p;k.slab(0,0,-.15,w+.3,d+.3,.15,WHITE);k.area=w*d;k.wall(.075,d/2+.075,0,w+.45,.15,h,'x',[{at:w*.16,w:Math.min(2.2,w*.4),sill:1,h:Math.min(1.3,h-1.2)}]);k.wall(-w/2-.075,-.0,0,d,.15,h,'y',[{at:-d*.32,w:.85,sill:0,h:2.05,door:true,c:B}]);fn(k,w,d);k.base=null}}}
 export const ORDER=['plugin','blank','house','tower','living','pavilion','block','kitchen','terraces','factory','bedroom','office','bath','chair','table','sofa','shelf','stair'];
