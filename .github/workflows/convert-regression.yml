@@ -27,15 +27,21 @@ jobs:
         with:
           node-version: '22'
       - run: node convert/mesh.test.cjs
-      - run: node --test tests/convert-plan-trace.test.cjs tests/convert-plan-architecture.test.cjs tests/convert-plan-blocks.test.cjs tests/convert-plan-calibration.test.cjs tests/convert-plan-loop.test.cjs
+      - run: node --test tests/convert-plan-trace.test.cjs tests/convert-plan-architecture.test.cjs tests/convert-plan-blocks.test.cjs tests/convert-plan-calibration.test.cjs tests/convert-plan-loop.test.cjs tests/convert-plan-windows.test.cjs
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - name: Serve static site and test calibrated floor plan vectorizer
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/convert-http.log 2>&1 &
           for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/convert/ > /dev/null && break; sleep 1; done
+          set +e
+          CONVERT_ARTIFACT_DIR=/tmp/convert-fixtures node convert/plan-stock-windows.browser.cjs
+          stock_status=$?
           CONVERT_ARTIFACT_DIR=/tmp/convert-fixtures node convert/plan-vectorize.browser.cjs
-      - name: Save synthetic CAD conversion proof files
+          calibrated_status=$?
+          test "$stock_status" -eq 0 && test "$calibrated_status" -eq 0
+      - name: Save stock benchmark and CAD conversion proof files
+        if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:

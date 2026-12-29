@@ -102,6 +102,95 @@ function detect(mask,wall,w,h,k,rects){
  }
  return out;
 }
-root.BlacklinePlanOpenings={detect,DOOR};
+/* Glazing candidates: an actual interruption between measured wall jambs,
+   two distinct narrow internal rails and at least one observed outer rail.
+   Never fill a gap, alter a wall, or claim a leaf or isolated furniture symbol.
+   Only original residual-ink pixels along accepted rails are removed from REVIEW. */
+const WINDOW='A-WINDOW-CANDIDATE';
+function detectWindows(mask,wall,w,h,k,rects,doors=[],weakMask=mask){
+ if(!(k>0&&k<=.018)||mask.length!==w*h||wall.length!==mask.length||weakMask.length!==mask.length)return [];
+ const claimedDoor=new Uint8Array(mask.length);for(const d of doors)for(const p of d.pixels||[])if(p>=0&&p<claimedDoor.length)claimedDoor[p]=1;
+ const candidates=[],bins=[new Map(),new Map()],cell=Math.max(2,Math.ceil(.025/k)),minGap=Math.max(20,Math.ceil(.38/k)),maxGap=Math.floor(3.8/k),limit=100000;let probes=0;
+ for(const r of rects)for(let a=0;a<2;a++){
+  const lo=a?r[1]:r[0],hi=a?r[3]:r[2],c0=a?r[0]:r[1],c1=a?r[2]:r[3],t=c1-c0;
+  if(t*k<.073||t*k>.425||(hi-lo)*k<.17||hi-lo<Math.max(3,t*.55))continue;
+  const key=Math.floor((c0+c1)/2/cell),q={lo,hi,c0,c1,t};if(!bins[a].has(key))bins[a].set(key,[]);bins[a].get(key).push(q);
+ }
+ const point=(axis,u,v)=>axis?[v,u]:[u,v],at=(axis,u,v)=>{const [x,y]=point(axis,u,v),X=Math.floor(x),Y=Math.floor(y);return X>=0&&Y>=0&&X<w&&Y<h?Y*w+X:-1},
+  observed=(a,u,v)=>{const i=at(a,u,v);return i>=0&&weakMask[i]&&!wall[i]&&!claimedDoor[i]},
+  overlap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+ const metric=(a,b)=>Math.abs(a-b)*k;
+ const nearbyDoor=(axis,l,r,c0,c1)=>doors.some(d=>{const p=d.center,q=d.closed;if(!p||!q)return false;const along=axis?1:0,cross=1-along;
+  const a=Math.min(p[along],q[along]),b=Math.max(p[along],q[along]),v=(p[cross]+q[cross])/2;
+  return Math.abs(p[cross]-q[cross])<Math.max(3,.03/k)&&v>=c0-3&&v<=c1+3&&overlap(l,r,a,b)>.45*Math.min(r-l,b-a)});
+ function inspect(axis,L,R){
+  const lo=L.hi,hi=R.lo,len=hi-lo,c0=Math.max(L.c0,R.c0),c1=Math.min(L.c1,R.c1),t=c1-c0,mid=(c0+c1)/2;
+  if(len<minGap||len>maxGap||t<Math.min(L.t,R.t)*.78||Math.abs((L.c0+L.c1-R.c0-R.c1)/2)>Math.max(2,.025/k)||Math.abs(L.t-R.t)>Math.max(3,.035/k))return null;
+  if(Math.max(L.hi-L.lo,R.hi-R.lo)*k<.45||nearbyDoor(axis,lo,hi,c0,c1))return null;
+  const trim=Math.max(2,Math.min(5,Math.ceil(.022/k))),first=lo+trim,last=hi-trim,span=last-first;
+  if(span<minGap*.65)return null;
+  // No proposed wall may occupy the opening, including a recovered strip.
+  for(let u=first;u<last;u++)for(let v=c0;v<c1;v++){const p=at(axis,u,v);if(p<0||wall[p])return null}
+  // Cheap mid-gap requirement before scanning all rails: at least two distinct source lines.
+  let quick=0,old=false;const sampleU=Math.floor((first+last)/2);
+  for(let v=c0;v<c1;v++){const hit=observed(axis,sampleU,v)||observed(axis,sampleU-1,v)||observed(axis,sampleU+1,v);if(hit&&!old)quick++;old=hit}
+  if(quick<2)return null;
+  const rows=[];
+  for(let v=c0-1;v<=c1;v++){
+   let count=0,near=0,a=Infinity,b=-Infinity,early=0,late=0;
+   for(let u=first;u<last;u++){
+    const exact=observed(axis,u,v);if(exact){count++;a=Math.min(a,u);b=Math.max(b,u)}
+    if(exact||observed(axis,u,v-1)||observed(axis,u,v+1))near++;
+   }
+   for(let u=lo;u<first+2;u++)if(observed(axis,u,v)||observed(axis,u,v-1)||observed(axis,u,v+1))early++;
+   for(let u=last-2;u<hi;u++)if(observed(axis,u,v)||observed(axis,u,v-1)||observed(axis,u,v+1))late++;
+   if(count>=span*.60&&near>=span*.90&&early>=Math.max(1,trim*.5)&&late>=Math.max(1,trim*.5))rows.push({v,score:count/span,near:near/span,a,b});
+  }
+  const clusters=[];for(const r of rows){const q=clusters.at(-1);if(q&&r.v===q.at(-1).v+1)q.push(r);else clusters.push([r])}
+  if(clusters.some(q=>q.length>Math.max(2,Math.floor(.043/k))))return null; // filled strip is not glazing
+  const rails=clusters.map(q=>q.slice().sort((a,b)=>b.score-a.score||b.near-a.near)[0]);
+  if(rails.length<3||rails.length>5)return null;
+  const inner=rails.filter(r=>r.v>c0+Math.max(1.5,.025/k)&&r.v<c1-Math.max(1.5,.025/k));
+  const pairs=[];
+  for(let i=0;i<inner.length;i++)for(let j=i+1;j<inner.length;j++){
+   const dist=(inner[j].v-inner[i].v)*k,off=Math.abs((inner[j].v+inner[i].v)/2-mid)*k;
+   if(dist>=Math.max(.014,k*1.5)&&dist<=.12&&off<=Math.max(.035,k*2)&&Math.abs(inner[i].v-mid)<=t*.36&&Math.abs(inner[j].v-mid)<=t*.36)pairs.push([inner[i],inner[j]]);
+  }
+  // A single central pair plus at least one separate wall-face rail distinguishes
+  // the observed sash symbol from a plain two-line wall, closed door or single line.
+  if(pairs.length!==1||!rails.some(r=>Math.min(Math.abs(r.v-c0),Math.abs(r.v-(c1-1)))<=Math.max(2,.025/k)))return null;
+  const accepted=rails.filter(r=>pairs[0].includes(r)||Math.min(Math.abs(r.v-c0),Math.abs(r.v-(c1-1)))<=Math.max(2,.025/k));
+  if(accepted.length<3)return null;
+  const pixels=new Set(),segments=[];
+  for(const r of accepted){let start=Infinity,end=-Infinity;
+   for(let u=lo;u<hi;u++)for(let v=r.v-1;v<=r.v+1;v++)if(observed(axis,u,v)){start=Math.min(start,u);end=Math.max(end,u);const p=at(axis,u,v);if(mask[p]&&!wall[p]&&!claimedDoor[p])pixels.add(p)}
+   if(start>first||end<last-1||end-start<len*.87)return null;
+   segments.push({a:point(axis,start+.5,r.v+.5),b:point(axis,end+.5,r.v+.5)});
+  }
+  if(pixels.size<accepted.length*span*.35)return null;
+  return {axis,lo,hi,cross:[c0,c1],center:point(axis,(lo+hi)/2,mid),width:len,rails:segments,pixels:[...pixels],fit:accepted.reduce((s,r)=>s+r.near,0)/accepted.length};
+ }
+ for(let axis=0;axis<2;axis++){
+  for(const arr of bins[axis].values())arr.sort((a,b)=>a.lo-b.lo);
+  for(const [key,list] of bins[axis])for(const L of list)for(let key2=key-1;key2<=key+1;key2++){
+   const rows=bins[axis].get(key2);if(!rows)continue;
+   let i=0,j=rows.length;while(i<j){const m=(i+j)>>1;if(rows[m].lo<L.hi+minGap)i=m+1;else j=m}
+   for(;i<rows.length&&rows[i].lo-L.hi<=maxGap;i++){
+    if(++probes>limit)return [];const p=inspect(axis,L,rows[i]);if(p){candidates.push(p);if(candidates.length>1000)return []}
+   }
+  }
+ }
+ // Multiple near-identical jamb raster variants are one candidate; genuinely
+ // conflicting gaps are ambiguous and all stay in REVIEW.
+ const accepted=[],used=new Uint8Array(candidates.length);
+ for(let i=0;i<candidates.length;i++){if(used[i])continue;const group=[candidates[i]];used[i]=1;for(let j=i+1;j<candidates.length;j++){
+  const a=candidates[i],b=candidates[j];if(used[j]||a.axis!==b.axis||Math.abs((a.cross[0]+a.cross[1]-b.cross[0]-b.cross[1])/2)>Math.max(3,.035/k)||overlap(a.lo,a.hi,b.lo,b.hi)<.6*Math.min(a.width,b.width))continue;used[j]=1;group.push(b);
+ }
+  if(group.some(q=>metric(q.lo,group[0].lo)>.045||metric(q.hi,group[0].hi)>.045))continue;
+  group.sort((a,b)=>b.rails.length-a.rails.length||b.fit-a.fit);accepted.push(group[0]);
+ }
+ return accepted.map(({fit,...q})=>q);
+}
+root.BlacklinePlanOpenings={detect,detectWindows,DOOR,WINDOW};
 if(typeof module!=='undefined')module.exports=root.BlacklinePlanOpenings;
 })(globalThis);
