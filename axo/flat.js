@@ -2,6 +2,7 @@
    otro que guarda a qué plano pertenece cada punto, y línea negra donde el plano cambia. Para equipos sin placa gráfica o con
    el 3D bloqueado. Mientras se mueve dibuja a tamaño simple; al quedarse quieto, al doble y suavizado. */
 import {centralFrame} from './perspective-flat.mjs?v=1';import {solids,faces} from './model.mjs';import {caps} from './caps.mjs';
+import {depthInk} from './technical-section.mjs?v=1';
 import {LOOKS} from './looks.js?v=4';import {MATS} from './colors.mjs';import {revealFaces,planeOwner} from './window-reveal.mjs';
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),pack=(r,g,b)=>255<<24|b<<16|g<<8|r;
 const shadeOf=n=>n[2]>.6?1:n[2]<-.6?.72:Math.abs(n[0])>Math.abs(n[1])?(n[0]>0?.9:.86):(n[1]<0?.965:.84);
@@ -39,7 +40,7 @@ export class FlatStage{
    for(let y=ya;y<=yb;y++){const Y=y+.5;let l=1e9,r=-1e9;const edge=(ax,ay,bx,by)=>{if((ay<=Y)===(by<=Y))return;const X=ax+(Y-ay)*(bx-ax)/(by-ay);if(X<l)l=X;if(X>r)r=X};edge(x0,y0,x1,y1);edge(x1,y1,x2,y2);edge(x2,y2,x0,y0);if(r<l)continue;const xa=Math.max(0,Math.ceil(l-.5)),xb=Math.min(w-1,Math.floor(r-.5)),o=y*w;let z=z0+(xa+.5-x0)*zx+(Y-y0)*zy;
     if(mode){for(let i=o+xa;i<=o+xb;i++)if(ib[i]===901)cb[i]=c}else for(let i=o+xa;i<=o+xb;i++,z+=zx)if(z>zb[i]){zb[i]=z;ib[i]=id;cb[i]=c}}};
   const X=(x,y)=>ox+(x*ca+y*sa)*k,Yy=(x,y,z)=>oy-(-x*sa*se+y*ca*se+z*ce)*k,Dd=(x,y,z)=>(x*sa*ce-y*ca*ce+z*se)*k,project=p=>{if(!central)return [X(...p),Yy(...p),Dd(...p)];const [r,u,d]=central.project(p);return [ox+r*k,oy-u*k,d*k]};
-  const Z=this.plain,white=pack(255,255,255),side=this.u.side.value,on=side.w<1e8,far=p=>p[0]*side.x+p[1]*side.y+p[2]*side.z-side.w,
+  const technical=this.sheetTechnical,Z=this.plain,white=pack(255,255,255),side=this.u.side.value,on=side.w<1e8,far=p=>p[0]*side.x+p[1]*side.y+p[2]*side.z-side.w,
   /* Lo que queda delante del plano de corte se recorta triángulo por triángulo. */
   put=(V,c,id,mode)=>{let Q=V;if(on){const d=V.map(far);if(d.every(q=>q>0))return;if(d.some(q=>q>0)){Q=[];for(let i=0;i<V.length;i++){const j=(i+1)%V.length;if(d[i]<=0)Q.push(V[i]);if((d[i]<=0)!==(d[j]<=0)){const t=d[i]/(d[i]-d[j]);Q.push(V[i].map((q,m)=>q+(V[j][m]-q)*t))}}}}for(let i=1;i<Q.length-1;i++){const [p,q,r]=[Q[0],Q[i],Q[i+1]];tri(...project(p),...project(q),...project(r),c,id,mode)}};
   if(!Z)for(const g of this.g)for(let i=1;i<g.v.length-1;i++){const [p,q,r]=[g.v[0],g.v[i],g.v[i+1]];put([p,q,r],g.c,g.id,0)}
@@ -57,7 +58,7 @@ export class FlatStage{
    * final quality pass, not while the model is moving. */
   const enhanced=this.stylesDetail===true&&!Z&&ss>1;
   if(enhanced){for(let y=0;y<h;y++)for(let x=0,i=y*w;x<w;x++,i++){const id=ib[i];if(!id||id===901||id===771||id===772||id===773)continue;const n=(Math.imul((x>>2)+17,73856093)^Math.imul((y>>2)+29,19349663)^id)>>>0,g=((n^(n>>>13))&255)/255-.5,c=cb[i],lum=(c&255)*.3+(c>>>8&255)*.6+(c>>>16&255)*.1,fac=.96+.075*g+.045*(lum/255);cb[i]=pack(Math.min(255,Math.round((c&255)*fac)),Math.min(255,Math.round((c>>>8&255)*fac)),Math.min(255,Math.round((c>>>16&255)*fac)))}}
-  const wide=Math.max(1,Math.round(S*.95));for(let y=0;y<h-wide;y++)for(let i=y*w,end=i+w-wide;i<end;i++){const id=ib[i];if(id!==ib[i+1]||id!==ib[i+w]||wide>1&&(id!==ib[i+wide]||id!==ib[i+wide*w])){if(enhanced&&id){const c=cb[i];cb[i]=pack(Math.round((c&255)*.20+(line&255)*.80),Math.round((c>>>8&255)*.20+(line>>>8&255)*.80),Math.round((c>>>16&255)*.20+(line>>>16&255)*.80))}else cb[i]=line}}
+  const wide=Math.max(1,Math.round(S*.95));for(let y=0;y<h-wide;y++)for(let i=y*w,end=i+w-wide;i<end;i++){const id=ib[i];if(technical?.hierarchy){const adjacent=id!==ib[i+1]||id!==ib[i+w],outer=wide>1&&(id!==ib[i+wide]||id!==ib[i+wide*w]);if(adjacent||outer){const near=Math.max(zb[i],zb[i+1],zb[i+w],outer?Math.max(zb[i+wide],zb[i+wide*w]):-1e9),strength=depthInk(technical.front-near/k,technical.span);if(adjacent||strength>.83){const c=cb[i],a=strength;cb[i]=pack(Math.round((c&255)*(1-a)+(line&255)*a),Math.round((c>>>8&255)*(1-a)+(line>>>8&255)*a),Math.round((c>>>16&255)*(1-a)+(line>>>16&255)*a))}}continue}if(id!==ib[i+1]||id!==ib[i+w]||wide>1&&(id!==ib[i+wide]||id!==ib[i+wide*w])){if(enhanced&&id){const c=cb[i];cb[i]=pack(Math.round((c&255)*.20+(line&255)*.80),Math.round((c>>>8&255)*.20+(line>>>8&255)*.80),Math.round((c>>>16&255)*.20+(line>>>16&255)*.80))}else cb[i]=line}}
   if(ss===1)this.x.putImageData(this.im,0,0);else{const c=this.tmp||=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(this.im,0,0);this.x.imageSmoothingEnabled=true;this.x.imageSmoothingQuality='high';this.x.drawImage(c,0,0,this.canvas.width,this.canvas.height)}
  }
  /** Sombras de fachada: se mira la casa desde el sol y se oscurece lo que el sol no ve. */
