@@ -2,6 +2,7 @@
    después de cada alta y se cotejan los huecos reales, incluidos otros pisos. */
 import {build,bounds} from './model.mjs';
 import {drainageAudit} from './drainage.mjs';
+import {gradeAudit} from './access-grade.mjs';
 import {bench,settle} from './sheets.mjs';
 import {fresh,PIECES} from './pieces.mjs';
 import {layerOf,itemLayer,openingLayer} from './colors.mjs';
@@ -37,6 +38,7 @@ export function scene(input,issues=[],model=build(input)){
  const s=model.spec,x=s.extra||[],levels=bench(model,s),made=placedOpenings(model);
  // These issues are geometry/metadata checks, never room furniture moves.
  for(const L of levels)L.drainageIssues=[];
+ const gradeLevel=Number.isFinite(s.accessGrade?.floor)?levels.reduce((a,b)=>!a||Math.abs(b.z-s.accessGrade.floor)<Math.abs(a.z-s.accessGrade.floor)?b:a,null):levels[0];if(gradeLevel)gradeLevel.drainageIssues.push(...gradeAudit(s,model));
  for(const q of drainageAudit(x)){const e=x[q.piece-1],z=(e?.z||0)+(e?.p?.h||0),L=levels.reduce((a,b)=>!a||Math.abs(b.z-z)<Math.abs(a.z-z)?b:a,null);if(L)L.drainageIssues.push({...q,spot:[e.x,e.y]})}
  for(const L of levels){
   const checks=(s.checks||[]).filter(c=>Math.abs(c.z-L.z)<.06),placed=made.filter(o=>Math.abs(o.z-L.z)<.05);
