@@ -1,0 +1,32 @@
+[
+  {
+    "file": "ref-bath-linear-220x140-proposal-NOT-APPROVED.dxf",
+    "insertions": 1,
+    "units": 6,
+    "catalogue_native_primitives_equal": true,
+    "position_rotation_anisotropic_scale_and_layers_equal": true,
+    "exploded_bounds_equal": true,
+    "audit_errors": 0,
+    "audit_fixes": 0
+  },
+  {
+    "file": "ref-bath-toilette-150x120-proposal-NOT-APPROVED.dxf",
+    "insertions": 0,
+    "units": 6,
+    "catalogue_native_primitives_equal": true,
+    "position_rotation_anisotropic_scale_and_layers_equal": true,
+    "exploded_bounds_equal": true,
+    "audit_errors": 0,
+    "audit_fixes": 0
+  },
+  {
+    "file": "ref-bath-tub-shower-260x250-proposal-NOT-APPROVED.dxf",
+    "insertions": 1,
+    "units": 6,
+    "catalogue_native_primitives_equal": true,
+    "position_rotation_anisotropic_scale_and_layers_equal": true,
+    "exploded_bounds_equal": true,
+    "audit_errors": 0,
+    "audit_fixes": 0
+  }
+]

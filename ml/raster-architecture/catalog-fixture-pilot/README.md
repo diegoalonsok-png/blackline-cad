@@ -38,3 +38,38 @@ python noisy_holdout.py --repo /path/to/repository --out results
 node catalog_roundtrip.mjs /path/to/repository results
 python validate_roundtrip.py --repo /path/to/repository --out results
 ```
+
+## Second corrective pass – source-family semantic variants (NOT APPROVED)
+
+`semantic_variant_pilot.py` builds a small labelled development prototype bank from native source DXF handles of the original three stock cases, plus labelled bathtub/bed variants in `amb-suite-01`. These source geometries serve **only as visual matching descriptors**, never exported as substitute CAD blocks. The model searches the full raster (four rotations, five scales), scores source-supported contour and footprint against each class prototype, requires a class margin, and can abstain. There is no ML neural model, no room-context classifier and no contextual invention. WC rotation is measured relative to rear/tank; bidet rear/faucet; bed head; basin faucet. Native catalogue class mapping uses existing original `architecture-demand-v1` symbols and `blackline-dk-demand-v1/dk-lavatorio.json` for standalone sinks (no invented countertop). Anisotropic native INSERT fit stays bounded by observed footprint and relative proportion; re-rasterized native block must have ≥.50 of its ink supported against original JPG and unmatched source ink remains residual. This is not a manufacturing specification or proof of complete semantic fidelity.
+
+Paired development: same original stock test suite, *now development only*, 14 known targets in three rooms. First retrieval pass 0/14 and 0 false positives, all unresolved. Source variant pass leave-one-source-file-out, no same-file prototypes. Five predeclared gates:
+
+| Min source support | Min precision | Min F1 | Min class margin | TP | FP | FN |
+|---:|---:|---:|---:|---:|---:|---:|
+| .80 | .75 | .82 | .07 | 8 | 13 | 6 |
+| .85 | .80 | .85 | .08 | 8 | 5 | 6 |
+| .90 | .85 | .89 | .09 | 8 | 3 | 6 |
+| .94 | .90 | .94 | .10 | 7 | 1 | 7 |
+| .75 | .72 | .78 | .05 | 11 | 25 | 3 |
+
+No gate gave a clean development result. The lowest-false gate (.94/.90/.94/.10) was locked **before any holdout source processing**. Genuine new holdout from separate public source drawing family `assets/arq-room-cad/v1/ref-bath-*` with LINE/ARC geometry distinct from `ambientes` polyline source templates. All eight manually annotated geometry fingerprints are absent from prototype bank. A shower head/drain alone without a measured enclosing box is not labelled as a shower target. No holdout was used to adjust thresholds or prototype eligibility.
+
+| New independent source | Targets | Correct class | Wrong class | Missed | Correct orientation |
+|---|---:|---:|---:|---:|---:|
+| ref-bath-toilette-150x120 | 2 | 0 | 0 | 2 | 0 |
+| ref-bath-linear-220x140 | 2 | 1 | 0 | 1 | 0 (basin 180° wrong) |
+| ref-bath-tub-shower-260x250 | 4 | 1 | 0 | 3 | 1 |
+| Total | 8 | 2 | 0 | 6 | 1 |
+
+**Class recall 25%, full class+orientation success 12.5%**. Neither WC nor bidet recognized on new source family; cannot pass an autonomous architecture gate. Two lavabo proposals have IoU .647 and .706, centre errors 5.17 cm and 1.03 cm, original-raster support of inserted catalogue ink .906 and .830; one has incorrect faucet-side orientation. They are NOT APPROVED and must not be inserted automatically in product. One development false-positive basin remained too. These results improve recognition compared with exact-original retrieval on development but fail robust semantic recognition. The actual native DK block outputs (2 INSERT in two files) survived Blackline DWG WASM R2000 AC1015 → DXF with original LINE/ARC/CIRCLE/LWPOLYLINE geometry, metres, layers, position, rotation, x/y scale, exploded bounds exactly preserved, zero audit errors/fixes. This proves the *compiler* preserves its proposals, not that the semantic decisions are correct. Third empty stock file excluded from successful native insert count.
+
+Reproduce second pass without altering first:
+
+```
+python semantic_variant_pilot.py --repo /path/to/repository --out results-variant
+node catalog_roundtrip.mjs /path/to/repository results-variant
+python validate_variant_roundtrip.py --repo /path/to/repository --out results-variant
+```
+
+Stop this template family here: additional threshold tuning against holdout would invalidate test independence. The next method should detect semantic fixture instances on labelled distinct source families (with tank/faucet/rear orientation supervision), not reintroduce legacy Calco; leave uncertain geometry/objects as residual, never invent fixtures based on room name. Use independently held-out families and source contrast before enabling any user-facing automation.
