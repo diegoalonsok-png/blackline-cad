@@ -1,0 +1,31 @@
+name: AXO and Styles sanitary visual evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/model.mjs','axo/sanitary-visual.mjs','tests/axo-sanitary-visual.test.cjs','tests/axo-sanitary-visual-browser.test.cjs','.github/workflows/axo-sanitary-visual-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch exact previous model and run actual browser proof
+        run: |
+          git fetch --depth=1 origin bb4e91bc59087583b08b31d8f6dcda06127f0d3f
+          mkdir -p /tmp/axo-sanitary-proof
+          node --test tests/axo-sanitary-params.test.cjs tests/axo-sanitary-visual.test.cjs tests/styles-bathroom-semantics.test.cjs tests/axo-sanitary-visual-browser.test.cjs
+        env:
+          AXO_SANITARY_PROOF: /tmp/axo-sanitary-proof
+          AXO_SANITARY_BASE: bb4e91bc59087583b08b31d8f6dcda06127f0d3f
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axo-styles-sanitary-before-after
+          path: /tmp/axo-sanitary-proof/
+          if-no-files-found: error
+          retention-days: 7
