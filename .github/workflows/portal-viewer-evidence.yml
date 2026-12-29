@@ -1,0 +1,30 @@
+name: Portal DWG viewer tutorial evidence
+on:
+  pull_request:
+    branches: [main, 'feat/standalone-dwg-dxf-viewer']
+    paths: ['portal/index.html','portal/media/viewer-*','scripts/verify-viewer-portal.browser.cjs','.github/workflows/portal-viewer-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  portal-viewer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify visible actual recording and viewer navigation in both languages
+        run: |
+          google-chrome --version
+          mkdir -p /tmp/portal-viewer-proof
+          node scripts/verify-viewer-portal.browser.cjs
+        env:
+          PORTAL_VIEWER_PROOF: /tmp/portal-viewer-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portal-viewer-tutorial-proof
+          path: /tmp/portal-viewer-proof/
+          if-no-files-found: warn
+          retention-days: 7
