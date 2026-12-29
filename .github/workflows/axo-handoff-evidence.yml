@@ -1,0 +1,25 @@
+name: AXO handoff sheet evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/**', 'styles/**', 'cad-transferir.js', 'tests/axo-handoff-evidence.browser.cjs', '.github/workflows/axo-handoff-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Print actual Styles stock dwelling through AXO
+        run: node --test tests/axo-handoff-evidence.browser.cjs
+        env:
+          AXO_EVIDENCE_PDF: /tmp/Blackline-AXO-vivienda.pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blackline-axo-vivienda
+          path: /tmp/Blackline-AXO-vivienda.pdf
+          retention-days: 7
