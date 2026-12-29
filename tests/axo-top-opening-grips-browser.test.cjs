@@ -32,7 +32,7 @@ test('browser: actual Arriba camera selects hosted openings, resizes and moves n
   await call('Page.navigate',{url:base+'/axo/?lang=es'});await until('window.AXO?.ready');
   const initial={type:'blank',ground:'none',extra:[{o:'wall',p:{w:6,h:2.7,t:.2}},{o:'door',x:-1.5,p:{w:.9,h:2.1,hg:'left',sg:'in',st:'panel'}},{o:'window',x:1.2,p:{w:1.2,h:1.2,sill:.8}},{o:'column',x:0,y:2,p:{w:.3,d:.3,h:2.5}}]};
   await ev('AXO.put('+JSON.stringify(initial)+');document.querySelector(".bim-palette button[title=Cerrar]")?.click();document.querySelector("#bar [data-see=top]").click();true');
-  await until('AXO.stage.el>89.8&&!AXO.stage.persp&&AXO.stage.u.cut.value>1e8');
+  await until('AXO.stage.el===90&&Math.abs(AXO.stage.az)<1e-6&&!AXO.stage.persp&&AXO.stage.u.cut.value>1e8');
   const mouse=async(type,p,button='left',buttons=(type==='mouseReleased'?0:1))=>call('Input.dispatchMouseEvent',{type,x:p[0],y:p[1],button,buttons,clickCount:type==='mouseMoved'?0:1});
   const at=(x,y=0,z=2.7)=>ev('AXO.stage.screen('+x+','+y+','+z+')');
   const click=async p=>{await mouse('mousePressed',p);await mouse('mouseReleased',p)};
