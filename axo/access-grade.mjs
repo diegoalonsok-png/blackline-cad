@@ -3,12 +3,19 @@
 export const ACCESS_MIN=.20;
 const valid=v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=500;
 export const canGradeNative=s=>s?.type==='house'&&!s.p?.pilotis&&!s.planRaised&&!s.design&&(!s.extra?.length||s.accessGrade?.applyNative===true&&s.accessGrade.nativeOrigin==='generated');
+// Presentation reference is independent of model elevations (always SI metres).
+export const LEVEL_REGIONS=['AR','US','EU'];
+export function cleanLevelPresentation(p){
+ if(!p||typeof p!=='object')return null;const region=LEVEL_REGIONS.includes(p.region)?p.region:'AR',def=region==='AR'?'sidewalk':'house',reference=['sidewalk','house','custom'].includes(p.reference)?p.reference:def,custom=valid(p.custom)?p.custom:null;
+ return {region,reference:reference==='custom'&&custom===null?def:reference,...(reference==='custom'&&custom!==null?{custom}:{})};
+}
+export const levelPresentation=s=>cleanLevelPresentation(s?.accessGrade?.presentation)||{region:'AR',reference:'sidewalk'};
 export function cleanAccessGrade(s){
  const d=s?.accessGrade;if(!d||typeof d!=='object')return null;
  const mode=d.mode==='proposed'?'proposed':'measured',sidewalk=valid(d.sidewalk)?d.sidewalk:null,requestedFloor=valid(d.requestedFloor)?d.requestedFloor:valid(d.floor)?d.floor:null;
  const minimum=valid(d.minimum)&&d.minimum>=0&&d.minimum<=2?d.minimum:ACCESS_MIN,applyNative=mode==='proposed'&&d.applyNative===true&&canGradeNative(s)&&sidewalk!==null&&requestedFloor!==null&&valid(Math.max(requestedFloor,sidewalk+minimum));
  const floor=applyNative?Math.max(requestedFloor,sidewalk+minimum):requestedFloor;
- return {mode,sidewalk,floor,requestedFloor,minimum,applyNative,...(applyNative?{nativeOrigin:'generated'}:{}),...(d.generatedPlan===true&&mode==='proposed'&&!applyNative?{generatedPlan:true}:{})};
+ const presentation=cleanLevelPresentation(d.presentation);return {mode,sidewalk,floor,requestedFloor,minimum,applyNative,...(presentation?{presentation}:{}),...(applyNative?{nativeOrigin:'generated'}:{}),...(d.generatedPlan===true&&mode==='proposed'&&!applyNative?{generatedPlan:true}:{})};
 }
 export const nativeHouseFFL=s=>s?.accessGrade?.applyNative===true&&canGradeNative(s)&&valid(s.accessGrade.floor)?s.accessGrade.floor:null;
 const fmt=n=>n.toFixed(2);
