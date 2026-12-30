@@ -33,6 +33,9 @@ test('browser: AXO multi-sheet Remove and Delete preserve model and other viewpo
   await ev('document.querySelector("#multi-sheet").click()');const D='document.querySelector("#styles-sheet-frame").contentDocument';
   await until('document.querySelector("#styles-sheet-frame")&&'+D+'.querySelector("#sheets[open]")?.sheet?.()?.views.length>8');
 
+  // Cross-page operations deliberately require a user-selected multi-sheet set.
+  await ev(D+'.defaultView.AXO.sheet({handoffPreset:true,embeddedHouseData:true,initialData:true,sheetSet:"standard"},{open:true}).then(q=>q?.k)');
+  await until(D+'.querySelector("#sheets[open]")?.pages?.()?.length>=2');
   const state=()=>ev('(()=>{const d='+D+',s=d.querySelector("#sheets"),a=d.defaultView.AXO;return {ids:[...s.querySelectorAll("[data-vp]")].map(e=>e.dataset.vp),source:JSON.stringify(a.spec),geometry:JSON.stringify(a.model.parts),pages:s.pages?.()?.length||1}})()');
   const initial=await state();assert.ok(initial.pages>=2);assert.ok(initial.ids.length>=3);console.log('Initial viewport IDs',initial.ids);
   const select=async id=>{const point=await ev('(()=>{const d='+D+',s=d.querySelector("#sheets"),e=[...s.querySelectorAll("[data-vp]")].find(e=>e.dataset.vp==='+JSON.stringify(id)+');e.scrollIntoView({block:"center",inline:"center"});const r=e.getBoundingClientRect(),f=document.querySelector("#styles-sheet-frame").getBoundingClientRect();for(const a of [.2,.5,.8])for(const b of [.2,.5,.8]){const x=r.left+r.width*a,y=r.top+r.height*b;if(d.elementFromPoint(x,y)===e)return {x:f.left+x,y:f.top+y}}throw Error("viewport not reachable "+e.dataset.vp)})()');
