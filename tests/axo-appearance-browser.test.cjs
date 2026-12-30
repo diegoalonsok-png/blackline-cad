@@ -36,6 +36,42 @@ test('browser: AXO Mind appearance, desktop/mobile, persistence and paper isolat
   const theme=()=>ev('(()=>{let r=document.documentElement,p=getComputedStyle(document.querySelector("#panel")),s=getComputedStyle(document.querySelector("#stage"));return {theme:r.dataset.axoTheme,cover:r.dataset.axoCover,card:p.backgroundColor,fg:p.color,radius:p.borderRadius,stage:s.backgroundColor,ink:JSON.stringify(AXO.spec.ink),controls:document.querySelectorAll("#tabs button").length,root:getComputedStyle(r).getPropertyValue("--paper")}})()');
   const click=async selector=>{await until('document.querySelector('+JSON.stringify(selector)+')');const xy=await ev('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');e.scrollIntoView({block:"nearest",inline:"nearest"});const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2,hit:e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))}})()');assert.ok(xy.hit,'visible button '+selector);await call('Input.dispatchMouseEvent',{type:'mousePressed',x:xy.x,y:xy.y,button:'left',clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:xy.x,y:xy.y,button:'left',clickCount:1})};
   const initial=await theme();assert.equal(initial.theme,'light');assert.equal(initial.radius,'14px');assert.ok(initial.controls>=4);
+  // Header regression: the actual CAD handoff remains fully visible independently
+  // of the scrollable tool row, including a high-DPR 1024 CSS / 2048 physical viewport.
+  const headerSnapshot=()=>ev(`(()=>{const h=document.querySelector('body>header'),n=h.querySelector('nav'),a=document.querySelector('#cad'),m=h.querySelector('.mark'),b=x=>{const r=x.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}},A=b(a),N=b(n),M=b(m),inside=(x,r)=>x.left>=r.left-1&&x.right<=r.right+1&&x.top>=r.top-1&&x.bottom<=r.bottom+1;return {width:innerWidth,body:document.documentElement.scrollWidth,bodyX:scrollX,cta:A,nav:N,mark:M,navScroll:n.scrollWidth,navClient:n.clientWidth,items:[...n.children].map(x=>({id:x.id,shown:getComputedStyle(x).display!=='none',rect:b(x),inside:inside(b(x),N)})),label:a.textContent.trim(),href:a.getAttribute('href'),hit:a.contains(document.elementFromPoint(A.left+A.width/2,A.top+A.height/2)),navBelow:N.top>=Math.max(A.bottom,M.bottom)-1}})()`);
+  async function checkHeader(label,atWidths){
+   for(const [width,height,dpr=1] of atWidths){
+    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:dpr,mobile:width<=900});
+    await ev('document.fonts.ready.then(()=>true)');
+    await until('innerWidth==='+width);
+    await ev('document.querySelector("body>header nav").scrollLeft=0;true');
+    const q=await headerSnapshot();
+    assert.equal(q.label,label);
+    assert.match(q.href,/^\/\?mode=workspace(?:#|$)/);
+    assert.ok(q.cta.left>=0&&q.cta.right<=width+1&&q.cta.width>100&&q.cta.height>=34,JSON.stringify(q));
+    assert.ok(q.hit,'CAD link not occluded at CSS width '+width);
+    assert.ok(q.body<=width+1&&q.bodyX===0,'no horizontal page overflow at '+width);
+    assert.ok(q.items.every(x=>x.shown),'all header commands retained at '+width);
+    assert.ok(q.items.some(x=>x.id==='share'),'copy link retained at '+width);
+    if(width>=1440)assert.ok(q.items.every(x=>x.inside),'all tools visible together at '+width+' '+JSON.stringify(q.items));
+    if(width<=900)assert.ok(q.navBelow,'mobile tools form a bounded second row');
+    else assert.ok(q.mark.right<=q.nav.left+1&&q.nav.right<=q.cta.left+1&&q.mark.top===q.cta.top,'no overlaps across desktop header columns');
+    for(const item of q.items){
+     const reachable=await ev(`(()=>{const e=document.getElementById(${JSON.stringify(item.id)}),n=document.querySelector('body>header nav');e.scrollIntoView({block:'nearest',inline:'nearest'});const p=e.getBoundingClientRect(),r=n.getBoundingClientRect();return p.left>=r.left-1&&p.right<=r.right+1&&e.contains(document.elementFromPoint(p.x+p.width/2,p.y+p.height/2))})()`);
+     assert.ok(reachable,item.id+' reachable at '+width);
+    }
+    assert.ok((await headerSnapshot()).hit,'CAD handoff stays visible during tool scrolling');
+    if(width===2048){const png=Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64');assert.equal(png.readUInt32BE(16),2048);assert.equal(png.readUInt32BE(20),height);if(process.env.AXO_HEADER_DESKTOP)fs.writeFileSync(process.env.AXO_HEADER_DESKTOP,png);console.log('AXO header 2048 screenshot',png.length,'bytes, CTA',JSON.stringify(q.cta))}
+   }
+   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});await until('innerWidth===1440');
+  }
+  const widths=[[2048,1152],[1440,960],[1280,800],[1024,768,2],[390,844],[320,640]];
+  await checkHeader('Abrir en CAD2D3D BIM',widths);
+  await click('#lang');await checkHeader('Open in CAD2D3D BIM',widths);
+  await click('#lang');
+  await ev('window._headerCadClicked=0;document.querySelector("#cad").addEventListener("click",e=>{e.preventDefault();window._headerCadClicked++},{once:true});true');
+  await click('#cad');assert.equal(await ev('window._headerCadClicked'),1,'real pointer activates CAD handoff link');
+
   await click('#axo-brush');await click('#axo-look-dark');let dark=await theme();assert.equal(await ev('getComputedStyle(document.querySelector("#bar .spr")).backgroundColor'),'rgb(233, 236, 235)');assert.equal(dark.theme,'dark');assert.equal(dark.cover,'search');assert.notEqual(initial.card,dark.card);assert.equal(dark.stage,initial.stage);assert.equal(dark.root,initial.root);
   await click('#axo-paint-on button[aria-label="#ff8c00"]');assert.equal(await ev('document.documentElement.style.getPropertyValue("--axo-ui-on")'),'#ff8c00');
   await click('#axo-paint-bg button[aria-label="#e3eef6"]');assert.equal((await theme()).theme,'light');assert.equal(await ev('document.documentElement.style.getPropertyValue("--axo-ui-bg")'),'#e3eef6');

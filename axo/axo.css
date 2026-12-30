@@ -231,3 +231,35 @@ dialog.bim-palette::backdrop{background:#16202a69}
  #sheets.vpExpanded .hd{flex-wrap:nowrap}
  #sheets.vpExpanded .vpTools{order:0;flex:1}
 }
+
+/* Main header only: keep the CAD handoff visible; the middle tools alone
+   scroll at reduced CSS viewport widths or browser zoom. */
+body>header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:10px}
+body>header>.mark{min-width:0}
+body>header>nav{min-width:0;max-width:100%;display:flex;flex-wrap:nowrap;justify-content:flex-start;justify-content:safe flex-end;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin!important;overscroll-behavior-x:contain;padding:3px 0;margin:-3px 0}
+body>header>nav>*{flex:0 0 auto}
+body>header>#cad{white-space:nowrap;min-width:max-content;align-self:start}
+@media(min-width:901px) and (max-width:1500px){
+ body>header{gap:8px;padding-inline:12px}
+ body>header .mark{gap:7px}
+ body>header h1{font-size:18px}
+ body>header>nav{gap:4px}
+ body>header>nav :is(button,a.go),body>header>#cad{padding-inline:8px;font-size:14px}
+}
+@media(min-width:901px) and (max-width:1300px){
+ body>header>nav :is(button,a.go),body>header>#cad{padding-inline:6px;font-size:13px}
+}
+@media(max-width:900px){
+ body>header{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ body>header>nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;width:100%}
+ body>header>#cad{grid-column:2;grid-row:1;min-height:36px;padding-inline:8px;font-size:13px}
+ body>header>nav #share{display:inline-flex}
+}
+@media(max-width:420px){
+ body>header{padding-inline:10px}
+ body>header .mark{gap:5px}
+ body>header h1{min-width:0;white-space:normal;font-size:16px;line-height:1.05}
+ body>header .mark #logo{padding-inline:2px;gap:2px}
+ body>header .mark #logo>svg:first-child{width:28px;height:28px}
+ html body>header #axo-brush{width:32px;min-width:32px;height:32px;padding:0}
+}
