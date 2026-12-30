@@ -15,4 +15,4 @@ jobs:
         with:
           node-version: '22'
       - run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
-      - run: node --test --test-concurrency=1 tests/room-wall-quantity.test.mjs tests/room-wall-quantity-browser.test.cjs
+      - run: node --test --test-concurrency=1 tests/room-wall-quantity.test.mjs tests/room-wall-quantity-browser.test.cjs tests/room-wall-quantity-regional.test.mjs tests/room-wall-quantity-regional-browser.test.cjs
