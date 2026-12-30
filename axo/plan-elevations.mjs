@@ -1,25 +1,34 @@
 /* AXO plan spot elevations. Draw in paper millimetres, never modify the model.
  * The declared project datum is only used when it matches the built base.
  * Geometry-only wall bases and slab faces are explicitly labelled reference. */
+import {levelPresentation} from './access-grade.mjs?v=3';
 const finite=Number.isFinite,eps=.06,F=n=>Number(n.toFixed(3)),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-export function levelText(z,lang='es'){
+export function levelText(z,lang='es',region='AR',unit=true){
  if(!finite(z))return '';
+ if(region==='US'){
+  if(Math.abs(z)<1e-8)return '±0′–0″';
+  const exact=Math.abs(z)/.0254,hundredths=Math.round(exact*100),feet=Math.floor(hundredths/1200),inch=(hundredths%1200)/100,rounded=Math.abs(exact-hundredths/100)>1e-7,sign=z>0?'+':'−';
+  return (rounded?'≈ ':'')+sign+feet+'′–'+inch.toFixed(2).replace(/\.?0+$/,'')+'″';
+ }
  const sign=Math.abs(z)<.005?'±':z>0?'+':'−';
- return sign+new Intl.NumberFormat(lang==='es'?'es-AR':'en',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false}).format(Math.abs(z)<.005?0:Math.abs(z))+' m';
+ return sign+new Intl.NumberFormat(lang==='es'?'es-AR':'en',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false}).format(Math.abs(z)<.005?0:Math.abs(z))+(unit?' m':'');
+}
+function verifiedGrade(spec,levels){
+ const g=spec?.accessGrade,z=Math.min(...(levels||[]).map(x=>typeof x==='number'?x:x.z).filter(finite));return finite(g?.sidewalk)&&finite(g?.floor)&&finite(z)&&Math.abs(g.floor-z)<=eps?g:null;
 }
 export function gradeDatum(spec,levels){
- const g=spec?.accessGrade,z=Math.min(...(levels||[]).map(x=>typeof x==='number'?x:x.z).filter(finite));
- return finite(g?.sidewalk)&&finite(g?.floor)&&finite(z)&&Math.abs(g.floor-z)<=eps?g.sidewalk:0;
+ const g=verifiedGrade(spec,levels);if(!g)return 0;const p=levelPresentation(spec);
+ return p.reference==='house'?g.floor:p.reference==='custom'?p.custom:g.sidewalk;
 }
 export function levelValue(z,spec,levels){
  if(!finite(z))return null;
- const g=spec?.accessGrade,decl=(spec?.levels||[]).find(q=>finite(q.z)&&Math.abs(q.z-z)<=eps),base=Math.min(...(levels||[]).map(x=>typeof x==='number'?x:x.z).filter(finite));
- const grade=finite(g?.sidewalk)&&finite(g?.floor)&&finite(base)&&Math.abs(g.floor-base)<=eps;
- const matchGrade=grade&&Math.abs(g.floor-z)<=eps;
- return {z:(matchGrade?g.floor:decl?decl.z:z)-(grade?g.sidewalk:0),provenance:matchGrade?'declared-grade':decl?'declared-level':'geometry-reference'};
+ const grade=verifiedGrade(spec,levels),decl=(spec?.levels||[]).find(q=>finite(q.z)&&Math.abs(q.z-z)<=eps),p=levelPresentation(spec),matchGrade=grade&&Math.abs(grade.floor-z)<=eps;
+ return {z:(matchGrade?grade.floor:decl?decl.z:z)-gradeDatum(spec,levels),provenance:matchGrade?'declared-grade':decl?'declared-level':'geometry-reference',...(p.region!=='AR'?{region:p.region}:{})};
 }
+export const floorLevelName=(region,lang)=>region==='US'?'FFE':lang==='es'?'NPT':'FFL';
+export const terrainLevelName=(region,lang)=>region==='US'?'grade':region==='EU'?(lang==='es'?'terreno':'ground'):(lang==='es'?'vereda':'pavement');
 export function spotLabel(value,lang='es'){
- return (lang==='es'?'NPT':'FFL')+(value.provenance==='geometry-reference'?' ref.':'')+' '+levelText(value.z,lang);
+ return floorLevelName(value.region,lang)+(value.provenance==='geometry-reference'?' ref.':'')+' '+levelText(value.z,lang,value.region);
 }
 const intersects=(a,b,p=.025)=>Array.isArray(b)&&b.length>=4&&a[0]<b[2]+p&&a[2]>b[0]-p&&a[1]<b[3]+p&&a[3]>b[1]-p;
 export const PAPER_SPOT={r:1.75,h:2.4,gap:.85,stroke:.23};
@@ -80,8 +89,8 @@ export function stepCandidates(parts,level){
 /* User's S + ticks drafting convention. Ticks point toward the lower surface.
  * Paper coordinate transform n maps local downward axis to actual lower side.
  * Both elevations are geometry references when not declared. */
-export function stepSVG(x,y,n,low,high,lang='es',side=1){
- const a=Math.atan2(-n[0],-n[1])*180/Math.PI,lo=esc(levelText(low,lang)),hi=esc(levelText(high,lang)),tx=F(x+side*3),anchor=side<0?'end':'start';
+export function stepSVG(x,y,n,low,high,lang='es',side=1,region='AR'){
+ const a=Math.atan2(-n[0],-n[1])*180/Math.PI,lo=esc(levelText(low,lang,region)),hi=esc(levelText(high,lang,region)),tx=F(x+side*3),anchor=side<0?'end':'start';
  return '<g data-plan-step="geometry-reference" aria-label="'+(lang==='es'?'Desnivel de losas, referencia':'Slab step, reference')+' '+hi+' / '+lo+'"><g transform="translate('+F(x)+' '+F(y)+') rotate('+F(a)+')"><path d="M1.5 -2.1C-2.3 -2.1 -2.3 -.2 0 0C2.3 .2 2.3 2.1 -1.5 2.1 M-1.5 2.7v1.05 M0 2.7v1.05 M1.5 2.7v1.05" fill="none" stroke="#fff" stroke-width=".95" stroke-linecap="round"/><path d="M1.5 -2.1C-2.3 -2.1 -2.3 -.2 0 0C2.3 .2 2.3 2.1 -1.5 2.1 M-1.5 2.7v1.05 M0 2.7v1.05 M1.5 2.7v1.05" fill="none" stroke="#111" stroke-width=".26" stroke-linecap="round"/></g><text x="'+tx+'" text-anchor="'+anchor+'" y="'+F(y-1.7)+'" font-size="2.1" fill="#111" stroke="#fff" stroke-width=".55" paint-order="stroke">'+(lang==='es'?'Sup. ':'High ')+hi+' ref.</text><text x="'+tx+'" text-anchor="'+anchor+'" y="'+F(y+1.2)+'" font-size="2.1" fill="#111" stroke="#fff" stroke-width=".55" paint-order="stroke">'+(lang==='es'?'Inf. ':'Low ')+lo+' ref.</text></g>';
 }
 /** Reserve the symbol and its upright labels; if no room, omit it rather than

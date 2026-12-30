@@ -1,0 +1,34 @@
+name: U.S. General Notes native sheet evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'axo/us-general-notes.mjs'
+      - 'axo/sheets.mjs'
+      - 'tests/axo-us-general-notes.test.mjs'
+      - 'tests/axo-us-general-notes-browser.test.cjs'
+      - '.github/workflows/axo-us-general-notes.yml'
+permissions:
+  contents: read
+jobs:
+  us-general-notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          set -euo pipefail
+          command -v pdfinfo || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+          node --check axo/sheets.mjs
+          node --check axo/us-general-notes.mjs
+          node --test tests/axo-us-general-notes.test.mjs
+          AXO_US_NOTES_PROOF=/tmp/axo-us-notes node --test tests/axo-us-general-notes-browser.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-us-general-notes-pdf
+          path: /tmp/axo-us-notes/
+          if-no-files-found: warn
