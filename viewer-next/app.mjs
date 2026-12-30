@@ -7,7 +7,7 @@ import {stylesPrintMarkup} from '/styles/print-sheet.mjs?v=1';
 import {scopeScene,levelName,sourceRoomsAtLevel} from '/styles/level-view.mjs';
 import {interiorModel,interiorSheet} from '/styles/interior.mjs?v=19';
 import {stockText} from '/assets/stock-layers.mjs';
-import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from '/styles/engine.mjs?v=17';import {turnOf,setTurn} from '/axo/norte.mjs';import {detectNorth,degrees,northVector} from '/styles/solar-orientation.mjs?v=1';import * as AX from '/styles/axo.mjs?v=15';import {palette as furniturePalette} from '/styles/paleta.mjs?v=3';
+import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from '/styles/engine.mjs?v=18';import {turnOf,setTurn} from '/axo/norte.mjs';import {detectNorth,degrees,northVector} from '/styles/solar-orientation.mjs?v=1';import * as AX from '/styles/axo.mjs?v=15';import {palette as furniturePalette} from '/styles/paleta.mjs?v=3';
 import {objectPresentation,objectsPanel,TYPES_FOR_PALETTE} from '/styles/objects.mjs?v=3';
 import {withStylesHouseData} from '/styles/house-data.mjs?v=2';
 import {nativeSheets} from '/styles/native-sheets.mjs?v=2';
