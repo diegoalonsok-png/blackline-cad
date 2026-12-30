@@ -36,12 +36,12 @@ test('browser: three public houses in Viewer DXF/DWG and AXO', {timeout:300000},
  const reports=[];
  for(const [name,p] of plans){
   const src=fs.readFileSync(path.join(root,p)),before=require('node:crypto').createHash('sha256').update(src).digest('hex'),raw=p.endsWith('.gz')?Buffer.from(stockDXF(gunzipSync(src).toString(),'/'+p)):src,dxf=raw.toString('base64');
-  await call('Page.navigate',{url:base+'/viewer/?lang=en'});await until('window.BLACKLINE_VIEWER?.load');
+  await call('Page.navigate',{url:base+'/viewer-legacy/?lang=en'});await until('window.BLACKLINE_VIEWER?.load');
   const derived=await ev(`(async()=>{const b=Uint8Array.from(atob(${JSON.stringify(dxf)}),c=>c.charCodeAt(0)).buffer;const out=await new Promise((resolve,reject)=>{const w=new Worker('/cad-dwg-local-worker.js?v=20261123-wasm-v4',{type:'module'});w.onmessage=e=>{w.terminate();e.data.error?reject(Error(e.data.error)):resolve(e.data.output)};w.onerror=e=>{w.terminate();reject(Error(e.message))};w.postMessage({bytes:b,direction:'dxf-dwg'},[b])});const u=new Uint8Array(out);let x='';for(let i=0;i<u.length;i+=8192)x+=String.fromCharCode(...u.subarray(i,i+8192));return {bytes:u.length,header:x.slice(0,6),raw:btoa(x)}})()`);
   assert.match(derived.header,/^AC10/);
   const formats=[['dxf',dxf],['dwg',derived.raw]],row={name,sourceBytes:raw.length,dwgBytes:derived.bytes};
   for(const [ext,bytes] of formats){
-   await call('Page.navigate',{url:base+'/viewer/?lang=en'});await until('window.BLACKLINE_VIEWER?.load');
+   await call('Page.navigate',{url:base+'/viewer-legacy/?lang=en'});await until('window.BLACKLINE_VIEWER?.load');
    const data=await ev(`(async()=>{window.confirm=q=>{throw Error('Ordinary house requested partial approval: '+q)};await BLACKLINE_VIEWER.load(new File([Uint8Array.from(atob(${JSON.stringify(bytes)}),c=>c.charCodeAt(0))],${JSON.stringify(name+'.'+ext)}));const V=BLACKLINE_VIEWER,G=await import('/viewer/geometry.mjs?v=4'),b=G.bounds(V.parsed?.entities||[]),f=G.unitFactor(V.unitCode);if(!b||!f)return {status:document.querySelector('#load-status').textContent,unit:V.unitCode};document.querySelector('#overall').click();if(!V.sheet.fit)document.querySelector('#suggest').click();const q=V.sheet;return {unit:V.unitCode,unitFactor:f,n:V.parsed.entities.length,w:b.w*f,h:b.h*f,fit:q.fit,overlays:V.overlays.length,paper:[q.w,q.h],status:document.querySelector('#load-status').textContent}})()`);
    assert.ok(data.n>10&&data.w>1&&data.h>1&&data.overlays>0&&data.fit,JSON.stringify({name,ext,data}));row[ext]=data;
    if(ext==='dwg'){
