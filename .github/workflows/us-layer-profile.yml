@@ -1,0 +1,23 @@
+name: USA layer preset and actual CAD export
+on:
+  pull_request:
+    branches: [main]
+    paths: ['cad-capas.js', 'index.html', 'tests/us-layer-profile.test.cjs', 'tests/us-layer-profile-browser.test.cjs', '.github/workflows/us-layer-profile.yml']
+permissions:
+  contents: read
+jobs:
+  usa-layer-profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test profile, non-mutating native CAD DXF/DWG and reopen
+        run: |
+          set -o pipefail
+          google-chrome --version
+          node --test --test-concurrency=1 tests/us-layer-profile.test.cjs tests/us-layer-profile-browser.test.cjs | tee /tmp/usa-layer-profile.log
+          grep -Eq '^# pass 3$' /tmp/usa-layer-profile.log
+          grep -Eq '^# skipped 0$' /tmp/usa-layer-profile.log
