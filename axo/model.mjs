@@ -10,7 +10,7 @@ import {nativeMep,mepReferenceOnly} from './mep-ifc.mjs';
 import {spiralSpec,buildSpiral,isSpiral} from './spiral-stair.mjs';
 import {cleanRoomFinishes,roomFinishGeometry} from './room-finish.mjs?v=3';
 import {cleanExteriorMoldings,exteriorMoldingGeometry} from './exterior-molding.mjs';
-import {readHouse} from './ficha.mjs?v=5';
+import {readHouse} from './ficha.mjs?v=7';
 import {cleanFamilyTypes,typedInstances} from './family-types.mjs';
 import {car} from './car.mjs';
 import {cleanRoomLabels,cleanRoomOverrides} from './room-use.mjs';
