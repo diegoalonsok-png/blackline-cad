@@ -33,6 +33,9 @@ test('browser: actual AXO viewport right-click selects, copies, pastes, duplicat
   await ev('document.querySelector("#multi-sheet").click()');const D='document.querySelector("#styles-sheet-frame").contentDocument';
   await until('document.querySelector("#styles-sheet-frame")&&'+D+'.querySelector("#sheets[open]")?.sheet?.()?.views.length>8');
 
+  // The normal clean handoff intentionally opens one sheet. Request the standard set explicitly for cross-page checks.
+  await ev(D+'.defaultView.AXO.sheet({handoffPreset:true,embeddedHouseData:true,initialData:true,sheetSet:"standard"},{open:true}).then(q=>q?.k)');
+  await until(D+'.querySelector("#sheets[open]")?.pages?.()?.length>=2');
   const state=()=>ev('(()=>{const d='+D+',s=d.querySelector("#sheets"),a=d.defaultView.AXO;return {ids:[...s.querySelectorAll("[data-vp]")].map(e=>e.dataset.vp),source:JSON.stringify(a.spec),geometry:JSON.stringify(a.model.parts),pages:s.pages?.()?.length||1}})()');
   const initial=await state();assert.ok(initial.pages>=2);assert.ok(initial.ids.length>=3);console.log('Initial viewport IDs',initial.ids);
   const select=async id=>{const hit=()=>ev('(()=>{const d='+D+',s=d.querySelector("#sheets"),e=[...s.querySelectorAll("[data-vp]")].find(e=>e.dataset.vp==='+JSON.stringify(id)+');e.scrollIntoView({block:"center",inline:"center"});const r=e.getBoundingClientRect(),f=document.querySelector("#styles-sheet-frame").getBoundingClientRect();for(const a of [.2,.5,.8])for(const b of [.2,.5,.8]){const x=r.left+r.width*a,y=r.top+r.height*b;if(d.elementFromPoint(x,y)===e)return {x:f.left+x,y:f.top+y}}return {miss:true,id:e.dataset.vp,rect:[r.x,r.y,r.width,r.height],paper:s.sheet()?.name,clash:s.sheet()?.clash,out:s.sheet()?.out,hit:d.elementFromPoint(r.left+r.width*.5,r.top+r.height*.5)?.outerHTML?.slice(0,250)}})()');
