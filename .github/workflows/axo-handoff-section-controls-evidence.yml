@@ -1,0 +1,24 @@
+name: AXO handoff ordinary section controls evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/sheets.mjs','axo/app.js','axo/index.html','tests/axo-handoff-section-controls-browser.test.cjs','.github/workflows/axo-handoff-section-controls-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  section-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify saved handoff section visibility, removal, scale and real PDF
+        shell: bash
+        run: |
+          set -o pipefail
+          google-chrome --version
+          node --test tests/axo-handoff-section-controls-browser.test.cjs | tee /tmp/section-controls.txt
+          grep -Eq '^# pass 1$' /tmp/section-controls.txt
+          grep -Eq '^# skipped 0$' /tmp/section-controls.txt
