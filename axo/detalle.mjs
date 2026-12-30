@@ -153,7 +153,7 @@ export function detail({P,u,g,T0=1,TXT:th=2,type,roof='trans',floor='porc',style
   const a=(x0??WX0)-m(.3),c=(x1??WX1)+m(.3),EA=Math.min(...low.map(w=>w.x0)),EB=Math.max(...low.map(w=>w.x1));rect('tierra',a,GV,c,deep,'back');ref('tierra',a+(c-a)*.08,(GV+deep)/2+m(.2),(c-a)*.1);
   /* ±0,00 es la vereda: el piso de la casa queda más alto para que no entre el agua. Vereda de hormigón contra cada muro exterior y la línea de terreno solo afuera. */
   if(GV-g>m(.03)){for(const [p0,p1] of [[Math.max(a,EA-m(1)),EA],[EB,Math.min(c,EB+m(1))]])if(p1-p0>m(.3)){rect('horm',p0,GV,p1,GV+m(.08),'top');ref('vereda',(p0+p1)/2,GV+m(.04),p1-p0)}
-   line(`M${F(a)} ${F(GV)}H${F(EA)}M${F(EB)} ${F(GV)}H${F(c)}`,F(S.pen*5))}}
+   lines+=`<path data-detail-ground-edge="1" d="M${F(a)} ${F(GV)}H${F(EA)}M${F(EB)} ${F(GV)}H${F(c)}" fill="none" stroke="${S.ink}" stroke-width="${F(S.pen*5)}"/>`}}
  // ── Referencias numeradas: círculo con su número junto al material, y la leyenda al costado.
  const list=[...used.values()].filter(q=>q.v).sort((p,q)=>p.y-q.y||p.x-q.x),r=Math.max(1.1,th*.62),put=[];let n=0,tg='';list.forEach(q=>q.n=++n);
  /* Los globos van siempre fuera de la casa: arriba de la cubierta, a los costados de los muros exteriores o bajo el relleno, nunca dentro de un ambiente. */
@@ -173,7 +173,7 @@ export function detail({P,u,g,T0=1,TXT:th=2,type,roof='trans',floor='porc',style
  for(const q of near){let best=null;for(const [dx,dy] of [[1,-1],[1,1],[-1,-1],[-1,1],[1.6,0],[-1.6,0],[0,-1.6],[0,1.6],[2,-2],[-2,-2],[2,2],[-2,2],[3,0],[-3,0],[0,3]]){const X=q.x+dx*r*2.6,Y=q.y+dy*r*2.6;if(!out(X,Y)||!inV(X))continue;const hit=put.filter(p=>Math.hypot(p[0]-X,p[1]-Y)<r*2.3).length;if(!best||hit<best.h){best={X,Y,h:hit};if(!hit)break}}
   if(best)tg+=lead(q,best.X,best.Y);else{const sd=side(q),X=sd<0?EA-r*2.8:EB+r*2.8;let Y=q.y;while(put.some(p=>Math.hypot(p[0]-X,p[1]-Y)<r*2.3))Y+=r*2.6;tg+=lead(q,X,Y)}}
  const legend=list.map(q=>[q.n,L(q.k,q.t)+(G_[q.grp]?.illustrative?(es?' · capa tipo':' · typical layer'):'')]);
- return {svg:defs+`<g data-detail="${type}" stroke-linejoin="miter">${back}${body}${lines}${top}${tg}</g>`,legend,deep};
+ return {svg:defs+`<g data-detail="${type}" data-detail-floor-y="${F(g)}" data-detail-pavement-y="${F(GV)}" stroke-linejoin="miter">${back}${body}${lines}${top}${tg}</g>`,legend,deep};
 }
 /** Balanced material references. Same physical measurements drive packing and SVG. */
 const escLegend=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
