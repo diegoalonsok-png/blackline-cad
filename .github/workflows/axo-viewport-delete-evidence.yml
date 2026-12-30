@@ -1,0 +1,17 @@
+name: AXO viewport deletion evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/sheets.mjs','axo/app.js','axo/index.html','tests/axo-viewport-delete-evidence.browser.cjs','.github/workflows/axo-viewport-delete-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  viewport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/axo-viewport-delete-evidence.browser.cjs
