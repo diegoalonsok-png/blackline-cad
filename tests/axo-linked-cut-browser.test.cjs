@@ -51,7 +51,7 @@ test('browser: AXO section viewport creates, edits, moves, persists and removes 
   };
   const house={type:'house',p:{floors:2}};
   await open(house);let before=await st();assert.equal(before.cards.length,0);
-  await select('plan0');assert.ok(await ev('!!document.querySelector("#sheets [data-cut-detail-hint]")'));
+  await select('plan0');assert.equal(await ev('!!document.querySelector("#sheets [data-cut-detail-hint]")'),false,'withdrawn initial plan hint stays absent; actual section creation remains tested');
   await add('wall-slab');await until('document.querySelector("#sheets [data-linked-cut-detail=D01]")');
   let withOne=await st();assert.ok(before.views.every(id=>withOne.views.includes(id)));assert.equal(withOne.paper.k,before.paper.k);assert.equal(withOne.paper.clash,0);assert.equal(withOne.paper.out,0);assert.equal(withOne.spec,before.spec);assert.deepEqual(withOne.refs,[['D01','long']]);assert.ok(withOne.cards[0][2]>0);
   await select('cut-detail-1');await until('document.querySelector("#sheets [data-cut-detail-title]")');
