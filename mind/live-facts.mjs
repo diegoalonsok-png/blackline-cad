@@ -1,3 +1,4 @@
+import {stableFact,refineFact} from '../lib/mind-fact-intent.mjs?v=1';
 /* Narrow, deterministic current facts. No language model invents a time or
  * temperature. An explicit web request uses the existing Blackline Search API. */
 const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -26,10 +27,12 @@ export function liveIntent(q,old=[]){
   if(found.length!==1)return {kind:'clarifyCity',time:T,weather:W};
   const [city,name,zone]=found[0];return {kind:'current',city,name,zone,time:T,weather:W};
  }
+ const stable=stableFact(web&&follow?target:q,prior?.fact);
+ if(!web&&stable)return {kind:'search',query:stable.question,fact:stable};
  if(!web&&prior?.kind==='search'&&followQuestion.test(s)&&!sensitive(prior.query)&&s.length<160)return {kind:'search',query:(prior.query+' — '+q).slice(0,400)};
  if(!web&&fresh.test(s)&&publicFact.test(s)&&!/^\s*(?:redact|escrib|traduc|crea|write|translate|draw|dibuja|design)/.test(s)&&!avoid.test(s))return {kind:'search',query:q.slice(0,400)};
  if(web){if(!follow){target=q.replace(/^\s*(?:por favor\s+)?(?:busc[aáe]|consulta|mir[aáe]|search|look up|check|browse)(?:\s+(?:en|on|the|internet|web|online|google|por|favor|sobre|about))*/i,'').trim();if(!target)return {kind:'clarify'}}
-  return {kind:'search',query:target.slice(0,400)}}
+  const f=stableFact(target,prior?.fact);return {kind:'search',query:target.slice(0,400),...(f?{fact:f}:{})}}
  return null
 }
 const clock=(ts,zone,lang)=>new Intl.DateTimeFormat(lang==='es'?'es-AR':'en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ts);
@@ -63,7 +66,14 @@ export async function answerLive(intent,{lang='es',fetcher=fetch,now=()=>Date.no
   return {parts,sources}
  }
  if(intent.kind==='search'){
-  let d=null;try{const r=await fetcher('/search/api',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',signal,body:JSON.stringify({q:intent.query,lang,category:'general',research:true})});if(r.ok)d=await r.json()}catch{}
+  const lookup=async q=>{try{const r=await fetcher('/search/api',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',signal,body:JSON.stringify({q,lang,category:'general',research:true,...(intent.fact?{mindFactQuery:intent.fact.question}:{})})});if(r.ok)return await r.json()}catch{}return null};
+  let d=await lookup(intent.query);
+  if(intent.fact){const valid=(d?.mindFacts||[]).filter(x=>safeUrl(x.url)&&typeof x.text==='string'&&x.text.length>=24&&x.text.length<=420&&['institution-page','institution-excerpt','encyclopedia'].includes(x.source));
+   if(!valid.some(x=>x.source==='institution-page')&&!signal?.aborted){const next=await lookup(refineFact(intent.fact));for(const x of next?.mindFacts||[])if(safeUrl(x.url)&&typeof x.text==='string'&&x.text.length>=24&&x.text.length<=420&&['institution-page','institution-excerpt','encyclopedia'].includes(x.source)&&!valid.some(z=>z.url===x.url))valid.push(x);if(!d?.results?.length)d=next||d}
+   if(valid.length){const years=valid.map(x=>typeof x.year==='string'&&/^\d{4}$/.test(x.year)&&x.text.includes(x.year)?x.year:null).filter(Boolean);if(['opening','launch','publication'].includes(intent.fact.aspect)&&new Set(years).size>1)append(t('The sources give different years; here are their statements.','Las fuentes indican años distintos; te muestro lo que dice cada una.'));
+    for(const x of valid.slice(0,4)){sources.push({title:String(x.title).slice(0,180),url:safeUrl(x.url)});append(x.text,[sources.length])}
+    append(valid.some(x=>x.source==='institution-page')?t('Retrieved from public pages and any indicated encyclopedia reference.','Pasajes recuperados de páginas públicas y, cuando corresponde, de la enciclopedia indicada.'):t('Available excerpts or encyclopedia references; not independently confirmed by a primary source.','Fragmentos o referencias enciclopédicas disponibles; no pude confirmarlos de forma independiente con una fuente primaria.'));return {parts,sources,synthesis:false}}
+  }
   const seen=new Set(),found=(Array.isArray(d?.results)?d.results:[]).filter(x=>{const url=safeUrl(x.url);if(!url||!String(x.title||'').trim()||seen.has(url))return false;seen.add(url);return true}).slice(0,4);
   if(!found.length)return say(t('Blackline Search did not return verified sources for this query. I cannot confirm the answer.','Blackline Search no devolvió fuentes para esta consulta. No puedo confirmar la respuesta.'));
   // The existing Search overview shares the same daily AI budget. Only real web

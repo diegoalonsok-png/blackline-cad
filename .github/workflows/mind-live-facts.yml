@@ -5,6 +5,9 @@ on:
       - 'mind/**'
       - 'functions/mind/**'
       - 'functions/search/overview.js'
+      - 'functions/search/api.js'
+      - 'lib/mind-fact-*.mjs'
+      - 'tests/mind-fact-evidence.test.cjs'
       - 'tests/mind-live*.test.cjs'
       - 'tests/mind-web-conversation.test.cjs'
       - '.github/workflows/mind-live-facts.yml'
@@ -24,3 +27,4 @@ jobs:
         run: |
           node --test tests/mind-live-facts.test.cjs tests/mind-live-browser.test.cjs
           if [ -f tests/mind-web-conversation.test.cjs ]; then node --test tests/mind-web-conversation.test.cjs; fi
+          if [ -f tests/mind-fact-evidence.test.cjs ]; then node --test tests/mind-fact-evidence.test.cjs; fi

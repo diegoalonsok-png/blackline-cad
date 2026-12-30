@@ -1,0 +1,15 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+test('stable public fact follows entity, denies current or private questions, finds actual source claims and reports contradictory years separately',async()=>{
+ const {stableFact,refineFact}=await import('../lib/mind-fact-intent.mjs'),{publicFactEvidence,evidenceFor}=await import('../lib/mind-fact-evidence.mjs');
+ const initial=stableFact('Quién diseñó el Palacio Barolo');assert.equal(initial.subject,'Palacio Barolo');assert.equal(initial.aspect,'designer');
+ const date=stableFact('y cuándo se inauguró',initial);assert.equal(date.aspect,'opening');assert.equal(date.question,'cuándo se inauguró Palacio Barolo');assert.doesNotMatch(refineFact(date),/diseñó/);
+ for(const q of ['Quién es el presidente actual','Qué temperatura hay hoy','Quién diseñó mi proyecto','Hola','Qué hora es en Buenos Aires'])assert.equal(stableFact(q),null);
+ const gov1={kind:'web',url:'https://example.gov/barolo',title:'Palacio Barolo',content:'Datos de patrimonio del Palacio Barolo.'},gov2={...gov1,url:'https://example2.gov/barolo'};
+ const future=evidenceFor(stableFact('En qué año se lanzó el telescopio espacial James Webb'),{title:'James Webb Space Telescope',url:'https://example.gov/webb',content:'The James Webb Space Telescope was scheduled to launch in 2011.'});assert.equal(future,null);
+ const actual=evidenceFor(stableFact('En qué año se lanzó el telescopio espacial James Webb'),{title:'James Webb Space Telescope',url:'https://example.gov/webb',content:'The James Webb Space Telescope was launched on December 25, 2021.'});assert.equal(actual.year,'2021');
+ const get=async u=>{const url=new URL(u);if(url.hostname.endsWith('wikipedia.org'))return new Response(JSON.stringify({query:{pages:[{title:'Palacio Barolo',fullurl:'https://es.wikipedia.org/wiki/Palacio_Barolo',extract:'Fue diseñado por el italiano Mario Palanti e inaugurado en 1923.'}]}}),{headers:{'Content-Type':'application/json'}});
+  const text=url.hostname==='example.gov'?'El Palacio Barolo se inauguró en 1922 y fue uno de los edificios de mayor altura de la época.':'El Palacio Barolo fue inaugurado en 1923 y tiene una historia arquitectónica destacada.';return new Response('<html><main><p>'+text+'</p></main></html>',{headers:{'Content-Type':'text/html'}})};
+ const facts=await publicFactEvidence(date.question,[gov1,gov2],'es',{fetcher:get,signal:AbortSignal.timeout(2000)});assert.ok(facts.some(x=>x.source==='institution-page'&&x.year==='1922'));assert.ok(facts.some(x=>x.source==='institution-page'&&x.year==='1923'));assert.ok(facts.some(x=>x.source==='encyclopedia'));
+ const {liveIntent,answerLive}=await import('../mind/live-facts.mjs');const i=liveIntent(date.question),result=await answerLive(i,{fetcher:async()=>({ok:true,json:async()=>({mindFacts:facts,results:[]})})});assert.match(result.parts.flat().map(p=>p.text).join(' '),/años distintos/);assert.equal(result.sources.length,3);
+});

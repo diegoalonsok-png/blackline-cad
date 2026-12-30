@@ -1,4 +1,4 @@
-import {liveIntent,answerLive} from './live-facts.mjs?v=2';
+import {liveIntent,answerLive} from './live-facts.mjs?v=3';
 import {putVectorSource,supportedSource,parseVectorHash,readVectorResult,resultChat,MAX_BYTES} from './plan-vector-handoff.mjs?v=1';
 import {parseTransfer,receiveTransfer,ownedPlan,ownedDXF,requireDXF,needsOwnedPlan,sameOwner} from './local-handoff.mjs?v=1';
 import {callosum,KINDS} from './callosum.mjs?v=3';import {verify,execute} from './run.mjs?v=2';import * as U from './files-ui.mjs?v=16';import {COVERS,image} from './covers.mjs?v=2';import {LETTERS,draw} from './letters.mjs?v=3';import {studio} from './studio.mjs?v=1';import * as TB from './table.mjs?v=1';import {link as tools} from './suite.mjs?v=2';import * as O from './orders.mjs?v=3';import {timeline,past as pastLine} from './timeline.mjs?v=1';let desk=null;
