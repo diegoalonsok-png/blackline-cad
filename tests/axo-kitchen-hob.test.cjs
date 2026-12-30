@@ -11,6 +11,7 @@ test('native hob geometry is distinct, bounded, source anchored and absent when 
    assert.equal(q.filter(p=>p.hobVisual===(type==='gas'?'burner-cap':'outer-mark')).length,4);
    assert.equal(q.filter(p=>p.hobVisual===(type==='gas'?'knob':'control-mark')).length,4);
    assert.equal(q.filter(p=>p.hobVisual==='grate').length,type==='gas'?16:0);
+   assert.equal(q.filter(p=>p.hobGraphic).length,type==='gas'?0:10);assert(q.filter(p=>p.hobGraphic).every(p=>p.t==='mesh'));
    for(const part of solids(q))faces(part,vs=>{for(const v of vs){assert(v.every(Number.isFinite));assert(Math.abs(v[0])<=w/2+1e-8);assert(Math.abs(v[1])<=d/2+1e-8);assert(v[2]>=.9-1e-8)}});
   }
  }

@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          node --test --test-concurrency=1 tests/axo-kitchen-hob.test.cjs tests/axo-kitchen-hob-browser.test.cjs
+          node --test --test-concurrency=1 tests/axo-kitchen-hob.test.cjs tests/axo-kitchen-hob-browser.test.cjs tests/styles-sanitary-solar-compact.test.cjs
           test -s /tmp/blackline-hob/ceramic-cooktop.png
           test -s /tmp/blackline-hob/gas-cooktop.png
         env:
