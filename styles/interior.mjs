@@ -13,6 +13,7 @@ import {solarProjector,solarDetailSVG} from './solar-detail.mjs?v=6';
 const F=n=>+n.toFixed(3),xy=p=>p.map(F).join(','),D=Math.PI/180;
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-k)+parseInt(b.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
+const hobGraphicPath=(segments,c)=>'<path data-hob-graphic="true" d="'+segments.map(P=>'M'+P.map(xy).join('L')+'Z').join('')+'" fill="'+c+'" stroke="none"/>';
 const poly=(pts,ink,attr='')=>'<polygon points="'+pts.map(xy).join(' ')+'" fill="'+ink+'" '+attr+'/>';
 const line=(a,b,s='')=>'<path d="M'+xy(a)+'L'+xy(b)+'" fill="none" '+s+'/>';
 const txt=(x,y,s,h,more='')=>'<text x="'+F(x)+'" y="'+F(y)+'" font-size="'+F(h)+'" '+more+'>'+esc(s)+'</text>';
@@ -188,7 +189,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
   out.push('</g>');
   for(const p of [...ps,...(curtains?curtainParts(model,measuredRooms):[])]){
    const e=p.stylesCurtain?{o:'curtain',x:p.x,y:p.y}:extra[p.own-1];if(!e||p.k==='slab')continue;
-   const wall=p.k==='wall',glass=p.c===6,cap=wall?wallCut:h,intersections=[];
+   const wall=p.k==='wall',glass=p.c===6,cap=wall?wallCut:h,intersections=[],paint=[];
    if(!wall&&!within(e.x,e.y))continue;
    const bounds=[[0,-.18,1],[0,pw+.18,-1],[1,-.18,1],[1,pd+.18,-1],[2,0,1],[2,cap,-1]];
    faces(p,(F,N0,curve)=>{
@@ -196,6 +197,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
     if(wall)for(let j=0;j<V.length;j++){const a=V[j],b=V[(j+1)%V.length];if((a[2]<cap)!==(b[2]<cap))intersections.push(a.map((q,i)=>q+(b[i]-q)*(cap-a[2])/(b[2]-a[2])))}
     if(N.reduce((sum,v,i)=>sum+v*(camera[i]-V[0][i]),0)<=1e-6)return;
     for(const [i,b,s] of bounds){V=clip(V,i,b,s);if(V.length<3)return}
+    if(p.hobGraphic){paint.push({xy:V.map(P),depth:depth(V)});return}
     let color=wall?(N[2]>.8?dark:mix(st.paper,ink,N[0]<0?.23:.12)):st.inks[p.c]||st.inks[0];
     if(roomLights)color=mix(color,'#fff5df',.13);
     if(objectLights)for(const q of lighting){const m=V.reduce((a,v)=>a.map((x,i)=>x+v[i]/V.length),[0,0,0]),d2=m.reduce((a,v,i)=>a+(v-upperFromLocal(q.local)[i])**2,0);if(d2<5)color=mix(color,'#fff0c7',.23/(1+d2))}
@@ -207,6 +209,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
     if(glass)path=(exteriorGlass(p,e)?shape(V,'url(#windowClouds)','data-window-clouds="true" stroke="none"'):'')+'<g data-overhead-glazing="true" opacity="'+(p.k==='window'&&clearGlass?.14:.65)+'">'+path+'</g>';
     surfaces.push({depth:depth(V),path});
    });
+   if(paint.length)surfaces.push({depth:paint.reduce((s,q)=>s+q.depth,0)/paint.length,path:hobGraphicPath(paint.map(q=>q.xy),st.inks[p.c]||st.inks[0])});
    if(wall&&intersections.length>=3){let V=hull(intersections);for(const [i,b,s] of bounds.slice(0,4))V=clip(V,i,b,s);if(V.length>=3)surfaces.push({depth:depth(V),path:shape(V,dark,cutPen+' data-overhead-wall-cap="true"')})}
   }
   out.push('<g data-overhead-solids="true">',surfaces.sort((a,b)=>b.depth-a.depth).map(q=>q.path).join(''),'</g>');
@@ -296,7 +299,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
    const [x,y]=local([e.x,e.y]);
    if(x<-.18||x>w+.18||y<-.01||y>d+.2)continue;
   }
-  const cross=[];
+  const cross=[],paint=[];
   faces(p,(face,normal,curve)=>{
    let P=face.map(local),N=[...rot(normal[0],normal[1]),normal[2]],V=P[0];
    // Cortar los sólidos que atraviesan A–A, incluso si el centro queda del otro lado.
@@ -315,6 +318,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
    const rear=wall&&N[1]<-.99&&depth>d-.24;
    if(rear)back.add(e);
    if(wall&&P.some(q=>Math.abs(q[1]-near)<.1)&&Math.abs(N[0])>.95)edge.add(N[0]>0?0:1);
+   if(p.hobGraphic){paint.push({xy:P.map(proj),depth});return}
    const cabinet=['kitchen','basin','wardrobe','dresser','island'].includes(item);
    let color=wall?(rear&&wetRoom?tile:mix(st.paper,ink,N[0]<0?.18:.06)):st.inks[p.c]||st.inks[0];
    if(roomLights)color=mix(color,'#fff5df',.13);
@@ -335,6 +339,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
    const group=wall?walls:body;
    group.push({depth,path:glass?(exteriorGlass(p,e)?poly(projected,'url(#windowClouds)','data-window-clouds="true" stroke="none"'):'')+'<g data-glazing="'+(p.k==='window'?'window':'other')+'" opacity="'+(p.k==='window'&&clearGlass?.14:item==='shower'?.26:item==='basin'?1:.76)+'">'+path+'</g>':p.stylesCurtain?'<g data-interior-curtain="true">'+path+'</g>':path});
   });
+  if(paint.length)body.push({depth:paint.reduce((s,q)=>s+q.depth,0)/paint.length,path:hobGraphicPath(paint.map(q=>q.xy),st.inks[p.c]||st.inks[0])});
   if(cross.length===2){
    const [l,r]=cross.sort((x,y)=>x-y),z=Math.max(0,p.z),end=Math.min(h,p.z+p.h);
    if(r-l>.002&&end>z)caps.push(surface([[l,near,z],[r,near,z],[r,near,end],[l,near,end]],mix(st.inks[p.c]||wood,ink,.28)));
