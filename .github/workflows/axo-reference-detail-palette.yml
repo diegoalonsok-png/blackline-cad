@@ -1,0 +1,31 @@
+name: AXO movable reference detail palette evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/sheets.mjs','axo/reference-detail-palette.mjs','axo/reference-detail-sources.mjs','assets/detalles/v1/index.json','assets/detalles/v1/det-*.dxf','axo/detail-library/validation.json','axo/app.js','axo/index.html','assets/arq-details/v1/window-door-reference-details.json','assets/arq-details/v1/index.json','assets/arq-details/v1/*.dxf','tests/axo-reference-detail-palette*.test.cjs','.github/workflows/axo-reference-detail-palette.yml']
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: command -v pdftotext && command -v pdftoppm || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - run: |
+          node --test --test-concurrency=1 tests/axo-reference-detail-palette.test.cjs tests/axo-reference-detail-palette-browser.test.cjs
+          test -s /tmp/reference-palette/reference-palette.pdf
+          test -s /tmp/reference-palette/reference-suggested-10-15.pdf
+          test -s /tmp/reference-palette/reference-all-eight.pdf
+          test -s /tmp/reference-palette/reference-all-eight.png
+        env:
+          REFERENCE_PALETTE_EVIDENCE_DIR: /tmp/reference-palette
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axo-reference-detail-palette
+          path: /tmp/reference-palette/
+          if-no-files-found: error
+          retention-days: 7

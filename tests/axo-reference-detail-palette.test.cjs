@@ -1,0 +1,40 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const sample={version:1,units:'m',items:[{id:'ref-test-window',en:'Test window',es:'Ventana de prueba',scale:'1:20',status:'schematic-reference',tags:['ventana'],primitives:[{t:'line',a:[0,0],b:[1,0],layer:'A-WALL',w:.35},{t:'polyline',points:[[0,0],[1,0],[1,.6],[0,.6]],closed:true,layer:'A-WINDOW',w:.18},{t:'circle',c:[.5,.3],r:.1,layer:'A-HARDWARE',w:.13},{t:'text',p:[.1,.7],s:'Example',h:.05,layer:'A-NOTE'}]}]};
+test('reference catalogue validates exact metric primitives and renders separate whole card at physical scale',async()=>{
+ const {parseReferenceDetails,referenceCard}=await import('../axo/reference-detail-palette.mjs'),t=(en,es)=>es;
+ const before=JSON.stringify(sample),[item]=parseReferenceDetails(sample);assert.equal(item.file,'/assets/arq-details/v1/ref-test-window.dxf');
+ const r={id:'cut-detail-1',ref:'D01',kind:item.id,scale:20,title:''},big=referenceCard(r,item,t),small=referenceCard({...r,scale:50,title:'Detalle personalizado'},item,t);
+ assert.equal(big.anchor,null);assert.equal(big.reference,true);assert.equal(big.catalogue,true);assert.equal(big.referenceFile,item.file);assert.match(big.note,/no apta para obra/);assert.match(small.title,/Detalle personalizado/);
+ const line=q=>q.prims.find(p=>p.t==='line'&&p.layer==='A-WALL'),len=p=>Math.hypot(p.a[0]-p.b[0],p.a[1]-p.b[1]);
+ assert.equal(len(line(big)),50);assert.equal(len(line(small)),20);assert.equal(line(big).w,.35);assert.equal(line(small).w,.35);assert.equal(big.geometryCount,6);assert.equal(small.geometryCount,6);
+ assert.equal(big.prims.find(p=>p.t==='circle').r,5);assert.equal(small.prims.find(p=>p.t==='circle').r,2);
+ assert.equal(JSON.stringify(sample),before,'library and source geometry remain unchanged');assert.equal(referenceCard(r,null,t).geometryCount,0);
+ for(const change of [x=>x.units='mm',x=>x.items[0].id='../evil',x=>x.items[0].primitives[0].a=[Infinity,0],x=>x.items[0].primitives.push({t:'html',s:'unsafe'}),x=>x.items.push(x.items[0])]){const bad=structuredClone(sample);change(bad);assert.throws(()=>parseReferenceDetails(bad))}
+});
+test('published reference catalogue preserves original metric layers and all DXF links',async t=>{
+ const file=path.join(__dirname,'../assets/arq-details/v1/window-door-reference-details.json');
+ assert.ok(fs.existsSync(file),'Exact shared reference catalogue required');
+ const {parseReferenceDetails,referenceCard}=await import('../axo/reference-detail-palette.mjs'),items=parseReferenceDetails(JSON.parse(fs.readFileSync(file,'utf8')));const expected=['ref-alu-slide-1800','ref-alu-vertical-section','ref-timber-tilt-turn','ref-wood-door-900','ref-steel-slide-3000','ref-ventilated-timber-window','ref-monorail-sill','ref-door-operation-typologies'];assert(expected.every(id=>items.some(q=>q.id===id)));assert.equal(new Set(items.map(q=>q.id)).size,items.length);
+ for(const item of items){assert.ok(fs.existsSync(path.join(__dirname,'..',item.file)));const a=referenceCard({id:item.id,ref:'D01',kind:item.id,scale:20},item,(en,es)=>es),b=referenceCard({id:item.id,ref:'D01',kind:item.id,scale:50},item,(en,es)=>es);assert(a.geometryCount>0&&b.geometryCount===a.geometryCount);assert(a.prims.every(q=>q.t==='line'?q.a.concat(q.b).every(Number.isFinite):q.t==='circle'?[...q.c,q.r].every(Number.isFinite):[...q.p,q.h].every(Number.isFinite)));assert(a.anchor===null&&b.anchor===null)}
+});
+
+test('actual D-series drawings and ten verified model examples are explicit, bilingual metric sources; all native geometry, labels and hatch definitions are retained',async()=>{
+ const {fullReferenceCatalog,loadReferenceGeometry,referencePrimitives,MATURE_IDS,LEGACY_IDS}=await import('../axo/reference-detail-sources.mjs'),{parseReferenceDetails,referenceCard,referenceArtwork}=await import('../axo/reference-detail-palette.mjs'),root=path.join(__dirname,'..');
+ const fetcher=async url=>{const file=path.join(root,String(url).split('?')[0]);try{return new Response(fs.readFileSync(file))}catch{return new Response('',{status:404})}};
+ const es=await fullReferenceCatalog(parseReferenceDetails,true,fetcher),en=await fullReferenceCatalog(parseReferenceDetails,false,fetcher);
+ const windowIds=JSON.parse(fs.readFileSync(path.join(root,'assets/arq-details/v1/window-door-reference-details.json'),'utf8')).items.map(q=>q.id);assert.equal(es.length,22+windowIds.length+MATURE_IDS.length+LEGACY_IDS.length);assert.deepEqual(es.filter(q=>q.group==='mature').map(q=>q.stem),MATURE_IDS);assert.deepEqual(es.filter(q=>q.group==='legacy').map(q=>q.stem),LEGACY_IDS);assert.equal(es.filter(q=>q.group==='developed').length,12);assert.deepEqual(es.filter(q=>q.group==='windows').map(q=>q.id),windowIds);assert.equal(es.filter(q=>q.group==='model').length,10);
+ assert.deepEqual(es.slice(0,3).map(q=>q.id),['det-01','det-02','det-03']);assert.match(es[0].es,/Cubierta plana transitable/);assert.match(es[1].es,/piso de madera flotante y cielorraso suspendido/);assert.match(es[2].es,/Fundación/);
+ for(const item of [...es.filter(q=>q.group==='developed'),...en.filter(q=>q.group==='developed')]){
+  const loaded=await loadReferenceGeometry(item,fetcher);assert(loaded.sourceEntityCount>=90&&loaded.hatchCount>=18);assert(loaded.primitives.some(p=>p.t==='fill')&&loaded.primitives.some(p=>p.t==='text')&&loaded.primitives.some(p=>p.hatch));assert(loaded.file.includes('-en.dxf')===en.includes(item));
+  const c=referenceCard({id:item.id,kind:item.id,ref:'D01',scale:20},loaded,(en,es)=>es),a=referenceArtwork(c);
+  assert.match(a,/data-reference-layer=/);assert.match(a,/data-reference-hatch=/);assert.match(a,/data-reference-fill=/);assert.doesNotMatch(a,/NaN|Infinity/);assert(c.W>100&&c.H>40);assert(c.anchor===null);
+ }
+ const a=await loadReferenceGeometry(es[1],fetcher),r={id:'x',kind:a.id,ref:'D02',scale:20},p=referenceCard(r,a,(e,s)=>s),q=referenceCard({...r,scale:50},a,(e,s)=>s);
+ const len=x=>{const l=x.prims.find(v=>v.t==='line'&&!v.hatch);return Math.hypot(l.b[0]-l.a[0],l.b[1]-l.a[1])};assert(Math.abs(len(p)/len(q)-2.5)<1e-8);
+ assert.match(referenceArtwork(p),/cielorraso/i);assert.match(referenceArtwork(referenceCard(r,await loadReferenceGeometry(en[1],fetcher),(e,s)=>e)),/ceiling/i);
+ for(const item of es.filter(q=>q.group==='mature')){const loaded=await loadReferenceGeometry(item,fetcher);assert(loaded.sourceEntityCount>0&&loaded.primitives.length>0);assert(!loaded.primitives.some(q=>q.hatch))}for(const item of es.filter(q=>q.group==='legacy')){assert.ok(fs.existsSync(path.join(root,item.file)));await assert.rejects(loadReferenceGeometry(item,fetcher),/hatch pattern definitions/)}
+ for(const item of es.filter(q=>q.group==='model')){const loaded=await loadReferenceGeometry(item,fetcher);assert(loaded.primitives.length>=item.source.block_entities);assert(loaded.image.startsWith('data:image/svg+xml'));assert(loaded.primitives.filter(q=>q.t==='line').length===item.source.block_entities)}
+});
+
+test('suggestions require modeled wall/window/stair evidence; 1:15 is a true independent reference scale',async()=>{const {suggestArchitecturalDetails,REFERENCE_SCALES}=await import('../axo/reference-detail-palette.mjs');const W={t:'wall',len:4,z:0,openings:[{w:1.2,h:1.1},{w:.9,h:2.1,door:true},{w:2,h:1,void:true}]},S={t:'mesh',k:'stair',z:0};assert(REFERENCE_SCALES.includes(15));assert.deepEqual(suggestArchitecturalDetails([W,S],{architectural:false,hasStair:true}),[]);assert.deepEqual(suggestArchitecturalDetails([W],{architectural:true,level:0}).map(q=>q.id),['det-05','det-04','ref-alu-vertical-section']);assert(!suggestArchitecturalDetails([W,S],{architectural:true,hasStair:false}).some(q=>q.reason==='stair'));assert(suggestArchitecturalDetails([W,S],{architectural:true,hasStair:true}).some(q=>q.id==='det-09'));assert.deepEqual(suggestArchitecturalDetails([W,S],{architectural:true,level:5,hasStair:true}),[]);assert.deepEqual(suggestArchitecturalDetails([{...W,openings:[{w:.9,h:2.1,door:true},{w:1,h:1,void:true}]}],{architectural:true}).map(q=>q.id),['det-05'])});
