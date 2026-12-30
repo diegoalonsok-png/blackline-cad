@@ -1,0 +1,17 @@
+name: DETAIL-2D partition contract evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/detail-reference-2d.mjs','tests/detail-reference-2d.test.cjs','.github/workflows/detail-reference-2d.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/detail-reference-2d.test.cjs
