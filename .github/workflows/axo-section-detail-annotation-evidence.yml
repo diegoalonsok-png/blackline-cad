@@ -1,0 +1,31 @@
+name: AXO bilingual section detail evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/detalle.mjs','axo/section-annotations.mjs','axo/sheets.mjs','axo/model.mjs','axo/app.js','axo/index.html','tests/axo-detalle.test.mjs','tests/axo-section-detail-annotation-browser.test.cjs','.github/workflows/axo-section-detail-annotation-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  section-detail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify modeled slab envelope, bilingual compact references and slope in actual AXO sheets
+        shell: bash
+        env:
+          AXO_SECTION_DETAIL_EVIDENCE: /tmp/axo-section-detail
+        run: |
+          set -o pipefail
+          google-chrome --version
+          node --test --test-concurrency=1 tests/axo-detalle.test.mjs tests/axo-section-detail-annotation-browser.test.cjs | tee /tmp/section-detail-evidence.txt
+          grep -Eq '^# pass 9$' /tmp/section-detail-evidence.txt
+          grep -Eq '^# skipped 0$' /tmp/section-detail-evidence.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axo-bilingual-section-detail
+          path: /tmp/axo-section-detail/*.pdf
+          if-no-files-found: error
