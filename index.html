@@ -1087,8 +1087,22 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"S
  border-color:var(--lexicon-edge)!important;
  color:var(--lexicon-text)!important;
 }
-/* Hide only the small horizontal scrollbar below Reset interface.
-   Keep horizontal navigation and all header buttons functional. */
+/* Hide only the native tracks belonging to the CAD header.  The outer
+   brandbar is also a horizontal scroll container on desktop (not only .right).
+   On small screens allow the whole row to scroll without displaying a track;
+   nested right-side navigation and sheet/canvas scrollbars are untouched. */
+.app.blackline-modern > header.brandbar{
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ scrollbar-width:none!important;
+ -ms-overflow-style:none;
+}
+.app.blackline-modern > header.brandbar::-webkit-scrollbar{
+ display:none!important;
+ width:0!important;
+ height:0!important;
+}
+
 .app .brandbar .right{
  scrollbar-width:none!important;
  -ms-overflow-style:none;
