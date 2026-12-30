@@ -1,0 +1,28 @@
+name: Styles horizontal opening cut and geometric sun evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['styles/interior.mjs','tests/styles-opening-cut*.test.cjs','.github/workflows/styles-opening-cut.yml']
+permissions:
+  contents: read
+jobs:
+  visible:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --test --test-concurrency=1 tests/styles-opening-cut.test.cjs tests/styles-opening-cut-browser.test.cjs
+          test -s /tmp/styles-opening-cut/house-combined.pdf
+          test -s /tmp/styles-opening-cut/house-section-crop.png
+        env:
+          STYLES_OPENING_CUT_EVIDENCE_DIR: /tmp/styles-opening-cut
+      - uses: actions/upload-artifact@v4
+        with:
+          name: styles-opening-cut
+          path: /tmp/styles-opening-cut/
+          if-no-files-found: error
+          retention-days: 7
