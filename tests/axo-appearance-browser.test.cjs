@@ -83,8 +83,43 @@ test('browser: AXO Mind appearance, desktop/mobile, persistence and paper isolat
   if(process.env.AXO_APPEARANCE_MOBILE){const a=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(process.env.AXO_APPEARANCE_MOBILE,Buffer.from(a.data,'base64'))}
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});await click('#axo-brush');await click('#axo-look-dark');await click('#axo-brush');
   if(process.env.AXO_APPEARANCE_DESKTOP){const a=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(process.env.AXO_APPEARANCE_DESKTOP,Buffer.from(a.data,'base64'))}
+  // The stock house and its actual data dialog use the same corner radii in either cover.
+  await ev('AXO.put({type:"house"});AXO.ed.see("model");true');await until('AXO.model.parts.some(p=>p.t==="wall")');
+  const stock=await ev('JSON.stringify(AXO.spec)');
+  const dialogStyle=sel=>ev(`(()=>{const d=document.querySelector(${JSON.stringify(sel)}),s=getComputedStyle(d),r=d.getBoundingClientRect(),b=d.querySelector('button'),f=b&&getComputedStyle(b);return {radius:s.borderRadius,button:f?.borderRadius,inside:r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,overflow:s.overflow,bg:s.backgroundColor,fg:s.color}})()`);
+  const openDialog=async(button,sel)=>{await ev('document.querySelector('+JSON.stringify(button)+').click();true');await until('document.querySelector('+JSON.stringify(sel+'[open]')+')');const q=await dialogStyle(sel);assert.equal(q.radius,'14px',sel);assert.equal(q.button,'10px',sel+' button');assert.ok(q.inside,sel+' fits '+JSON.stringify(q));assert.notEqual(q.bg,q.fg,sel+' contrast');console.log('Actual round AXO dialog',sel,await ev('innerWidth'),q);return q};
+  for(const cover of ['dark','light']){
+   await click('#axo-brush');await click('#axo-look-'+cover);await click('#axo-brush');
+   await openDialog('#house-data','#house');await click('#house header button');await until('!document.querySelector("#house[open]")');
+   await openDialog('#access-grade','#access-grade-dialog');await click('#access-grade-dialog button[type=submit]');await until('!document.querySelector("#access-grade-dialog[open]")');
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await openDialog('#house-data','#house');await click('#house header button');await until('!document.querySelector("#house[open]")');
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});
+  assert.equal(await ev('JSON.stringify(AXO.spec)'),stock,'opening, closing and rounding stock house dialogs never edits geometry');
+  await click('#axo-brush');await click('#axo-look-dark');await click('#axo-brush');
   // The actual sheet entry point keeps its original paper and controls, even in dark chrome.
   await ev('AXO.put('+JSON.stringify(raw)+');document.querySelector("#sheets-go").click();true');await until('document.querySelector("#sheets[open]")?.sheet?.()');
+  assert.equal((await dialogStyle('#sheets')).radius,'14px','normal sheet dialog rounded');
+  await ev('document.querySelector("#sheets .vpExpand").click();true');await until('document.querySelector("#sheets.vpExpanded")');assert.equal((await dialogStyle('#sheets')).radius,'0px','full-screen viewport editor flush to screen');
+  await ev('document.querySelector("#sheets .vpExpand").click();true');await until('document.querySelector("#sheets[open]:not(.vpExpanded)")');assert.equal((await dialogStyle('#sheets')).radius,'14px','normal sheet restored');
+  // Reflow is a text button, not the neighboring compact 36x40 border icon (existing button min-height).
+  // Measure its actual line rectangles and scroll extent at Diego's desktop
+  // size and a narrow mobile viewport, keeping the original action enabled.
+  const reflowGeometry=()=>ev(`(()=>{const b=document.querySelector('#reflow-print-viewports'),layer=b.closest('.vpLayer'),icon=layer.querySelector('.row button'),br=b.getBoundingClientRect(),lr=layer.getBoundingClientRect(),ir=icon.getBoundingClientRect(),s=getComputedStyle(b),r=document.createRange();r.selectNodeContents(b);const lines=[...r.getClientRects()].map(q=>({left:q.left,right:q.right,top:q.top,bottom:q.bottom,width:q.width,height:q.height}));return {width:br.width,height:br.height,scrollWidth:b.scrollWidth,clientWidth:b.clientWidth,scrollHeight:b.scrollHeight,clientHeight:b.clientHeight,left:br.left,right:br.right,top:br.top,bottom:br.bottom,layer:[lr.left,lr.right],wrap:s.whiteSpace,cursor:s.cursor,opacity:s.opacity,disabled:b.disabled,label:b.textContent.trim(),icon:[ir.width,ir.height],lines}})()`);
+  for(const [width,height,mobile] of [[1363,945,false],[390,844,true]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});await until('innerWidth==='+width);
+   await ev('document.querySelector("#reflow-print-viewports").scrollIntoView({block:"nearest",inline:"nearest"});true');
+   const q=await reflowGeometry();assert.equal(q.disabled,false);assert.match(q.label,/Reacomodar viewports a la escala actual/);
+   assert.ok(q.width>100&&q.height>=36&&q.scrollWidth<=q.clientWidth+1&&q.scrollHeight<=q.clientHeight+1,JSON.stringify(q));
+   assert.equal(q.wrap,'normal');assert.ok(q.left>=q.layer[0]-1&&q.right<=q.layer[1]+1,JSON.stringify(q));
+   assert.ok(q.lines.length&&q.lines.every(r=>r.left>=q.left-1&&r.right<=q.right+1&&r.top>=q.top-1&&r.bottom<=q.bottom+1),JSON.stringify(q));
+   assert.deepEqual(q.icon,[36,40]);console.log('Actual reflow button',width,q);
+   await ev('document.querySelector("#reflow-print-viewports").disabled=true;true');const off=await reflowGeometry();assert.equal(off.disabled,true);assert.equal(off.cursor,'not-allowed');assert.equal(off.opacity,'0.5');assert.equal(off.width,q.width);assert.equal(off.height,q.height);
+   await ev('document.querySelector("#reflow-print-viewports").disabled=false;true');assert.equal((await reflowGeometry()).disabled,false);
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});await until('innerWidth===1440');
+  const priorScale=await ev('document.querySelector("#sheets").sheet().k');await click('#reflow-print-viewports');assert.equal(await ev('document.querySelector("#sheets").sheet().k'),priorScale,'reflow still works at selected scale');
   const printed=await ev('(()=>{const d=document.querySelector("#sheets"),s=d.sheet();[...d.querySelectorAll("footer button")].find(b=>b.textContent==="Imprimir o guardar en PDF").click();const f=[...document.querySelectorAll("iframe[srcdoc]")].at(-1);return {html:f.srcdoc,svg:s.svg,k:s.k,w:s.w,h:s.h}})()');
   assert.ok(printed.k&&printed.w&&printed.h);assert.match(printed.svg,/<svg/);assert.match(printed.html,/@page\{size:/);assert.doesNotMatch(printed.html,/axo-ui-|axo-cover-box|axo-paint/);
   const blank=await (await fetch('http://127.0.0.1:'+port+'/json/new?about:blank',{method:'PUT'})).json();await connect(blank);const documentTree=await call('Page.getFrameTree');await call('Page.setDocumentContent',{frameId:documentTree.frameTree.frame.id,html:printed.html});const pdf=await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});assert.equal(Buffer.from(pdf.data,'base64').subarray(0,4).toString(),'%PDF');
