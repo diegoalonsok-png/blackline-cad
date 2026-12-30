@@ -1,0 +1,27 @@
+name: AXO workspace DETAIL-2D evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/workspace-detail*.mjs','axo/detail-reference-2d.mjs','tests/axo-workspace-detail*.test.cjs','.github/workflows/axo-workspace-detail.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --test --test-concurrency=1 tests/detail-reference-2d.test.cjs tests/axo-workspace-detail.test.cjs tests/axo-workspace-detail-browser.test.cjs
+          test -s /tmp/workspace-detail/source-detail-sheet.pdf
+        env:
+          WORKSPACE_DETAIL_EVIDENCE_DIR: /tmp/workspace-detail
+      - uses: actions/upload-artifact@v4
+        with:
+          name: workspace-detail
+          path: /tmp/workspace-detail/
+          if-no-files-found: error
+          retention-days: 7

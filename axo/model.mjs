@@ -2,6 +2,7 @@ import {poseLocal,sashPose,openFraction} from './opening-motion.mjs?v=1';
 import {kitchenHob} from './kitchen-hob.mjs';
 import {floorToilet,bidetVisual,sinkOpening,sinkDeck,recessedKitchenSink,closedToiletAsset} from './sanitary-visual.mjs?v=1';
 import {cleanIfcOrigin} from './ifc-origin.mjs';
+import {cleanWorkspaceDetails} from './workspace-detail-source.mjs';
 import {cleanPlanImport} from './plan-import.mjs?v=1';
 import {ifcStoreys,ifcStoreyAt,partStorey,ifcLevelMeta} from './ifc-levels.mjs';
 import {cleanAccessGrade,nativeHouseFFL} from './access-grade.mjs';
@@ -248,7 +249,7 @@ export function clean(spec){
  const meta=cleanLayers(spec),extra=spec?.extra?.length?typedInstances(cleanExtra(spec.extra),meta.familyTypes||[]):null;return {type,p,ink:INKS.includes(spec?.ink)?spec.ink:'plugin',seed:Number.isInteger(spec?.seed)?Math.abs(spec.seed)%99991:7,ground:['plate','hills','none'].includes(spec?.ground)?spec.ground:T.group==='interior'?'none':'plate',...(spec?.extra?.length?{extra}:{}),...meta};
 }
 const keys=v=>Array.isArray(v)?[...new Set(v.filter(q=>typeof q==='string').map(q=>q.slice(0,40)))].slice(0,40):[];
-function cleanLayers(s){const o={},origin=cleanIfcOrigin(s?.ifcOrigin);if(origin)o.ifcOrigin=origin;const sourceReview=cleanPlanImport(s?.planImport);if(sourceReview)o.planImport=sourceReview;const own=keys(s?.layers).filter(n=>n.trim()&&!LAYERS.some(l=>l[0]===n)),hide=keys(s?.hide),lock=keys(s?.lock),skin={};for(const [k,m] of Object.entries(s?.skin||{}))if(MATS[m]&&(LAYERS.some(l=>l[0]===k)||own.includes(k)))skin[k]=m;if(own.length)o.layers=own;if(hide.length)o.hide=hide;if(lock.length)o.lock=lock;if(Object.keys(skin).length)o.skin=skin;const n=(v,a,b,d=0)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):d,tri=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v.map(q=>n(q,-1e4,1e4)):null;
+function cleanLayers(s){const o={},details=cleanWorkspaceDetails(s?.detailReferences);if(details.length)o.detailReferences=details;const origin=cleanIfcOrigin(s?.ifcOrigin);if(origin)o.ifcOrigin=origin;const sourceReview=cleanPlanImport(s?.planImport);if(sourceReview)o.planImport=sourceReview;const own=keys(s?.layers).filter(n=>n.trim()&&!LAYERS.some(l=>l[0]===n)),hide=keys(s?.hide),lock=keys(s?.lock),skin={};for(const [k,m] of Object.entries(s?.skin||{}))if(MATS[m]&&(LAYERS.some(l=>l[0]===k)||own.includes(k)))skin[k]=m;if(own.length)o.layers=own;if(hide.length)o.hide=hide;if(lock.length)o.lock=lock;if(Object.keys(skin).length)o.skin=skin;const n=(v,a,b,d=0)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):d,tri=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v.map(q=>n(q,-1e4,1e4)):null;
  if(s?.planRaised===true)o.planRaised=true;const grade=cleanAccessGrade(s);if(grade)o.accessGrade=grade;
  const familyTypes=cleanFamilyTypes(s?.familyTypes);if(familyTypes.length)o.familyTypes=familyTypes;
  const labels=cleanRoomLabels(s?.roomLabels),overrides=cleanRoomOverrides(s?.roomOverrides);if(labels.length)o.roomLabels=labels;if(overrides.length)o.roomOverrides=overrides;if(s?.roomFinishes?.length){const finishes=cleanRoomFinishes(s.roomFinishes);if(finishes.length)o.roomFinishes=finishes}
