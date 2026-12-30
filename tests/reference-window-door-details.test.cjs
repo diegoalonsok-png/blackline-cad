@@ -1,0 +1,35 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'..'),base=path.join(root,'assets/arq-details/v1');
+require('../cad-dxf-parser.js');const parse=globalThis.CAD2DDxfParser.parse;
+const decode=b=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('windows-1252').decode(b)}};
+const n=v=>+v.toFixed(6),p=q=>[n(q.x),n(q.y)];
+function checkGeometry(entities,d){
+ assert.equal(entities.length,d.primitives.length,d.id);for(let i=0;i<entities.length;i++){
+  const e=entities[i],q=d.primitives[i];assert.equal(e.type,q.t,d.id+' primitive '+i);assert.equal(e.layer,q.layer);
+  if(q.t==='line'){assert.deepEqual(p(e.a),q.a);assert.deepEqual(p(e.b),q.b)}
+  if(q.t==='polyline'){assert.deepEqual(e.pts.map(p),q.points);assert.equal(e.closed,q.closed)}
+  if(q.t==='circle'){assert.deepEqual(p(e.c),q.c);assert.equal(n(e.r),q.r)}
+  if(q.t==='text'){assert.equal(e.text,q.s);assert.equal(n(e.h),q.h);assert.equal(n(e.rotation),q.rot);if(!q.al)assert.deepEqual(p(e.p),q.p)}
+ }
+}
+test('seven original window/door detail assets are deterministically generated, metric, editable blocks and exact shared preview/AXO source',async()=>{
+ const {generatedDetails,detailDXF,catalogueItem}=await import('../scripts/window-door-reference-details.mjs');
+ const d=generatedDetails(),g=JSON.parse(fs.readFileSync(path.join(base,'window-door-reference-details.json'),'utf8')),c=JSON.parse(fs.readFileSync(path.join(base,'index.json'),'utf8'));
+ assert.equal(d.length,7);assert.equal(new Set(d.map(x=>x.id)).size,7);assert.deepEqual(g,{version:1,units:'m',items:d});
+ assert.equal(c.items.filter(q=>d.some(x=>x.id===q.id)).length,7);
+ assert.equal(c.items.length,new Set(c.items.map(q=>q.id)).size);
+ for(const q of d){const item=c.items.find(x=>x.id===q.id);assert.deepEqual(item,catalogueItem(q));assert.equal(item.reviewStatus,'schematic-reference');assert.match(item.preview,/NO APTO PARA OBRA/);assert.doesNotMatch(item.preview,/Andes|<image\b|https?:\/\/(?!www\.w3\.org)/i);
+  const s=fs.readFileSync(path.join(base,q.id+'.dxf'),'utf8');assert.equal(s,detailDXF(q));assert.match(s,/\$INSUNITS\s+70\s+6/);assert.match(s,/NO APTO PARA OBRA/);
+  const native=parse(s);assert.equal(native.unitCode,6);assert.equal(native.entities.length,1);assert.equal(native.entities[0].type,'blockRef');assert.equal(Object.keys(native.blocks).length,1);assert.equal(Object.values(native.blocks)[0].entities.length,q.primitives.length);assert.deepEqual(native.warnings,[]);
+  const editable=parse(s,{explodeInserts:true});assert.deepEqual(editable.warnings,[]);checkGeometry(editable.entities,q);
+ }
+ assert.equal(d[0].referenceDimensions.openingWidthM,1.8);assert.equal(d[0].referenceDimensions.openingHeightM,2.2);
+ assert.equal(d[3].referenceDimensions.leafThicknessM,.04);assert.equal(d[4].referenceDimensions.panelWidthM,.75);
+ assert.deepEqual(d[5].referenceDimensions.frameM,[.027,.044]);
+});
+test('actual published DWG kernel roundtrips all seven metric DXF blocks without losing editable primitives',async()=>{
+ const {generatedDetails}=await import('../scripts/window-door-reference-details.mjs');
+ const m=await import('../dwg-wasm/pkg/blackline_dwg.js');await m.default({module_or_path:fs.readFileSync(path.join(root,'dwg-wasm/pkg/blackline_dwg_bg.wasm'))});
+ for(const d of generatedDetails()){const bytes=fs.readFileSync(path.join(base,d.id+'.dxf')),dwg=m.dxf_to_dwg(bytes),back=decode(m.dwg_to_dxf(dwg));assert.match(new TextDecoder().decode(dwg.slice(0,6)),/^AC10\d\d$/);const q=parse(back,{explodeInserts:true});assert.equal(q.unitCode,6);assert.equal(q.entities.length,d.primitives.length);assert.deepEqual(q.warnings,[]);checkGeometry(q.entities,d)}
+});
