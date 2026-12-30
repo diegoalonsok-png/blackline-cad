@@ -1,0 +1,7 @@
+/* Explicit user references and print windows, separate from immutable CAD geometry. */
+const finitePoint=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+export function referenceCalibration(a,b,metres,snapped=[]){if(!finitePoint(a)||!finitePoint(b)||!Number.isFinite(metres)||metres<=0)return null;const distance=Math.hypot(b.x-a.x,b.y-a.y),factor=metres/distance;if(!Number.isFinite(factor)||factor<=0||distance<=1e-10)return null;return {a:{...a},b:{...b},metres,distance,factor,snapped:snapped.slice(0,2).map(Boolean)}}
+export function printWindow(a,b){if(!finitePoint(a)||!finitePoint(b))return null;const x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y),w=x1-x0,h=y1-y0;return w>1e-10&&h>1e-10&&Number.isFinite(w*h)?{x0,x1,y0,y1,w,h,cx:(x0+x1)/2,cy:(y0+y1)/2}:null}
+export const insideWindow=(p,r)=>finitePoint(p)&&p.x>=r.x0-1e-9&&p.x<=r.x1+1e-9&&p.y>=r.y0-1e-9&&p.y<=r.y1+1e-9;
+export function intersectWindow(b,r){if(!b||!r)return null;const x0=Math.max(b.x0,r.x0),x1=Math.min(b.x1,r.x1),y0=Math.max(b.y0,r.y0),y1=Math.min(b.y1,r.y1);if(x1<x0||y1<y0)return null;return {x0,x1,y0,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}}
+export function overlayInWindow(o,r){if(o.type==='overall')return true;if(o.type==='dimension')return insideWindow(o.a,r)&&insideWindow(o.b,r);if(o.type==='area')return insideWindow(o.point,r)&&(o.points||[]).every(p=>insideWindow(p,r));return o.type==='text'&&insideWindow(o.point,r)}
