@@ -1,18 +1,23 @@
-name: AXO USA layer export bridge
+name: AXO USA DXF independent reopen
 on:
   pull_request:
     paths:
       - 'axo/us-layer-export.mjs'
       - 'axo/app.js'
       - 'tests/axo-us-layer-export-browser.test.cjs'
+      - 'tests/verify-axo-usa-dxf.py'
       - '.github/workflows/axo-us-layer-export.yml'
 jobs:
-  axo-usa-layer-export:
+  axo-usa-dxf-independent:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ezdxf==1.4.5
       - run: google-chrome --version
       - run: node --test tests/axo-us-layer-export-browser.test.cjs
