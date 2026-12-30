@@ -1,0 +1,24 @@
+name: AXO real horizontal slab elevation evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/slab-elevation.mjs','axo/sheets.mjs','axo/model.mjs','axo/app.js','axo/index.html','tests/axo-slab-elevation.test.cjs','tests/axo-slab-elevation-browser.test.cjs','.github/workflows/axo-slab-elevation-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  slab-elevation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify actual model caps, right/front AXO saved sheet and PDF
+        shell: bash
+        run: |
+          set -o pipefail
+          google-chrome --version
+          node --test --test-concurrency=1 tests/axo-slab-elevation.test.cjs tests/axo-slab-elevation-browser.test.cjs | tee /tmp/slab-elevation-evidence.txt
+          grep -Eq '^# pass 2$' /tmp/slab-elevation-evidence.txt
+          grep -Eq '^# skipped 0$' /tmp/slab-elevation-evidence.txt
