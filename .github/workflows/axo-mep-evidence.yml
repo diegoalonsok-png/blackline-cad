@@ -2,7 +2,7 @@ name: AXO installation sheet evidence
 on:
   pull_request:
     branches: [main]
-    paths: ['axo/mep-sheet.mjs', 'axo/bathroom-drainage.mjs', 'tests/axo-bathroom-drainage.test.cjs', 'tests/axo-bathroom-drainage-browser.test.cjs', 'tests/axo-mep-sheet.test.cjs', 'tests/axo-mep-sheet-browser.test.cjs', '.github/workflows/axo-mep-evidence.yml']
+    paths: ['axo/mep-sheet.mjs', 'axo/bathroom-drainage.mjs', 'axo/drainage-draft.mjs', 'tests/axo-drainage-draft.test.cjs', 'tests/axo-drainage-draft-browser.test.cjs', 'tests/axo-bathroom-drainage.test.cjs', 'tests/axo-bathroom-drainage-browser.test.cjs', 'tests/axo-mep-sheet.test.cjs', 'tests/axo-mep-sheet-browser.test.cjs', '.github/workflows/axo-mep-evidence.yml']
 permissions:
   contents: read
 jobs:
@@ -22,6 +22,8 @@ jobs:
         run: node --test --test-concurrency=1 tests/axo-bathroom-drainage.test.cjs tests/axo-bathroom-drainage-browser.test.cjs
         env:
           AXO_BATHROOM_SAMPLE: /tmp/Blackline-AXO-bano-desagues-ejemplo.pdf
+      - name: Confirm actual user-selected unverified conceptual draft adapts to two measured bathrooms and never edits source
+        run: node --test --test-concurrency=1 tests/axo-drainage-draft.test.cjs tests/axo-drainage-draft-browser.test.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: blackline-axo-instalaciones-ejemplo
