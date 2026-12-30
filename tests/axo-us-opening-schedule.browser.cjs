@@ -31,10 +31,10 @@ const locale='es';test('browser: US opening schedules use native marks, manual s
   await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});
 
 
-  await call('Page.navigate',{url:base+'/axo/?lang=es'});await until('AXO?.ready&&AXO.model?.parts?.some(p=>p.t==="wall")');
+  await call('Page.navigate',{url:base+'/axo/?lang=es'});await until('window.AXO?.ready');
   // Real public stock architecture DXF, not a synthetic schedule.
   await ev('localStorage.setItem("axo-rich","0");AXO.put({type:"blank",ground:"none",extra:[]});true');
-  assert.equal(await ev('(async()=>AXO.bring(new File([await (await fetch("/styles/example.dxf")).blob()],"house75.dxf")))()'),true);
+  assert.equal(await ev('(async()=>AXO.bring(new File([await (await fetch("/styles/example.dxf")).blob()],"house75.dxf")))()'),true);await until('AXO.model?.parts?.some(p=>p.t==="wall")');
   const geometry=await ev('JSON.stringify(AXO.model.parts)');
   await ev('AXO.put({...AXO.spec,accessGrade:{...AXO.spec.accessGrade,presentation:{region:"US",reference:"house"}}});true');
   const source=await ev('(async()=>{const F=await import("/axo/ficha.mjs"),D=F.readHouse(AXO.model,AXO.spec);return {doors:D.doors,windows:D.windows}})()');
