@@ -1,3 +1,4 @@
+import {publicFactEvidence} from '../../lib/mind-fact-evidence.mjs';
 import {findSites,inLanguage as ownLanguage} from "../../lib/web-search.mjs";
 const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store, private","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex"};
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
@@ -86,7 +87,9 @@ export async function onRequest({request,env,quantum=false}){
  const data=await findSites(env,q,body.lang==="es"?"es":"en",providers,[
   ["Crossref",crossref],["Open Library",books],["Internet Archive",archive]
  ]);
- if(data.unavailable)return reply({error:"sources unavailable"},502);
+ const mindQuery=typeof body.mindFactQuery==='string'&&body.mindFactQuery.length<=200?body.mindFactQuery:'';
+ const facts=mindQuery?await publicFactEvidence(mindQuery,data.results||[],body.lang==='es'?'es':'en',{signal:AbortSignal.timeout(9000)}).catch(()=>[]):[];
+ if(data.unavailable)return facts.length?reply({results:[],scope:'academic',source:'encyclopedia',mindFacts:facts}):reply({error:"sources unavailable"},502);
  const own=ownLanguage(data.results,data.answer,body.lang==="es"?"es":"en");
- return rankedReply(env,q,own.results,data.scope,data.source,body,own.answer,true,data.providers);
+ const result=await rankedReply(env,q,own.results,data.scope,data.source,body,own.answer,true,data.providers);return mindQuery?reply({...await result.json(),mindFacts:facts}):result;
 }
