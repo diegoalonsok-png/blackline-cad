@@ -1,0 +1,31 @@
+name: CAD header scrollbar evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['index.html','blackline-modern.css','tests/cad-header-no-scrollbar-browser.test.cjs','.github/workflows/cad-header-no-scrollbar.yml']
+permissions:
+  contents: read
+jobs:
+  header-scroll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check real header geometry and controls
+        env:
+          CAD_HEADER_EVIDENCE: artifacts/cad-header
+        run: |
+          set -o pipefail
+          google-chrome --version
+          node --test tests/cad-header-no-scrollbar-browser.test.cjs | tee /tmp/cad-header.txt
+          grep -Eq '^# pass 1$' /tmp/cad-header.txt
+          grep -Eq '^# skipped 0$' /tmp/cad-header.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-header-screenshots
+          path: artifacts/cad-header
+          if-no-files-found: ignore
