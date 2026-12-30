@@ -21,7 +21,7 @@ jobs:
           set -o pipefail
           google-chrome --version
           node --test --test-concurrency=1 tests/axo-room-finish-layout.test.cjs tests/axo-room-finish-layout-browser.test.cjs tests/axo-room-finishes-browser.test.cjs | tee /tmp/room-finish-layout.txt
-          grep -Eq '^# pass 2$' /tmp/room-finish-layout.txt
+          grep -Eq '^# pass 3$' /tmp/room-finish-layout.txt
           grep -Eq '^# skipped 0$' /tmp/room-finish-layout.txt
       - uses: actions/upload-artifact@v4
         if: always()
