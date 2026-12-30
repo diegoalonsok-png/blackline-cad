@@ -1,0 +1,24 @@
+name: AXO facade slab depth lineweight evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/slab-elevation.mjs','axo/sheets.mjs','axo/app.js','axo/index.html','tests/axo-slab-depth.test.cjs','tests/axo-slab-depth-browser.test.cjs','tests/axo-window-reveal-browser.test.cjs','.github/workflows/axo-slab-depth-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  slab-depth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify actual source-dependent lineweights and continuous facade slab, printed at scale
+        shell: bash
+        run: |
+          set -o pipefail
+          google-chrome --version
+          node --test --test-concurrency=1 tests/axo-slab-depth.test.cjs tests/axo-slab-depth-browser.test.cjs tests/axo-window-reveal-browser.test.cjs | tee /tmp/slab-depth.txt
+          grep -Eq '^# pass 5$' /tmp/slab-depth.txt
+          grep -Eq '^# skipped 0$' /tmp/slab-depth.txt
