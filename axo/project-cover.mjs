@@ -7,7 +7,7 @@ export const COVER_FIELDS={
  areas:[['garage','Garage (ft²)'],['coveredPorch','Covered porch (ft²)'],['total','Declared total building area (ft²)']]
 };
 const str=(v,n=500)=>typeof v==='string'?v.trim().slice(0,n):'';
-const area=v=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(+v)&&+v>=0&&+v<=1e9?+v:null;
+const area=v=>(typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Number.isFinite(+v)&&+v>=0&&+v<=1e9?+v:null;
 const record=(raw,fields)=>Object.fromEntries(fields.map(([k])=>[k,str(raw?.[k])]));
 const mapData=v=>typeof v==='string'&&v.length<=1_500_000&&/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:'';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));

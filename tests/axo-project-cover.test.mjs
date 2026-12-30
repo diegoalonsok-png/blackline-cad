@@ -5,7 +5,7 @@ const room={x:10,y:10,w:370,h:260};
 const model={levels:[{name:'Ground floor',covered:74.5},{name:'Upper floor',covered:32}]};
 const sheets=[{code:'A-101',title:'Plan & sections'},{code:'A-601',title:'Schedules'}];
 test('no inferred code or conditioned areas, no fictitious sheets, source unchanged',()=>{
- const before=JSON.stringify(model);const c=cleanProjectCover({});assert.equal(c.on,false);assert.equal(c.areas.total,null);assert.equal(c.codes.wind,'');
+ const before=JSON.stringify(model);const c=cleanProjectCover({});assert.equal(c.on,false);assert.equal(c.areas.total,null);assert.equal(c.codes.wind,'');assert.equal(cleanProjectCover({areas:{garage:' ',total:false}}).areas.garage,null);assert.equal(cleanProjectCover({areas:{garage:' ',total:false}}).areas.total,null);
  const b=projectCoverBlocks(c,model,sheets,[]),txt=b.flatMap(q=>q.lines).join('\n');
  assert.match(txt,/Conditioned \/ unconditioned floor areas: TBD/);assert.match(txt,/801.9 ft²/);assert.match(txt,/Occupancy classification: TBD/);assert.match(txt,/A-101   Plan & sections/);
  assert.doesNotMatch(txt,/R-3|Zone X|M-001|S-001|E-001/);assert.equal(JSON.stringify(model),before);

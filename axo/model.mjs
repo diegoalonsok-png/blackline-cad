@@ -5,7 +5,7 @@ import {cleanIfcOrigin} from './ifc-origin.mjs';
 import {cleanWorkspaceDetails} from './workspace-detail-source.mjs';
 import {cleanPlanImport} from './plan-import.mjs?v=1';
 import {ifcStoreys,ifcStoreyAt,partStorey,ifcLevelMeta} from './ifc-levels.mjs';
-import {cleanProjectCover} from './project-cover.mjs?v=1';
+import {cleanProjectCover} from './project-cover.mjs?v=2';
 import {cleanAccessGrade,nativeHouseFFL,cleanPlanDatum} from './access-grade.mjs?v=3';
 import {nativeMep,mepReferenceOnly} from './mep-ifc.mjs';
 import {spiralSpec,buildSpiral,isSpiral} from './spiral-stair.mjs';
