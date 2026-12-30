@@ -53,7 +53,7 @@ export function assertLayers(source,profile,original,phase=''){
 const enc=s=>new TextEncoder().encode(s).buffer,dec=b=>new TextDecoder().decode(b);
 function metadata(source){const rows=parseRecords(source),H=rows.find(r=>kind(r)==='SECTION'&&key(val(r,2))==='HEADER');if(!H)throw Error('DXF HEADER missing');const get=k=>{const i=H.findIndex(([c,v])=>c===9&&v.trim()===k);return i>=0?H[i+1]?.[1]:undefined};return {rows,H,get,version:key(get('$ACADVER')),units:Number(get('$INSUNITS')),measurement:Number(get('$MEASUREMENT'))}}
 function preserveMetadata(original,modern){
- const a=metadata(original),b=metadata(modern);if(a.units!==6||a.measurement!==1||!/^AC10[0-9]{2}$/.test(b.version)||Number(b.version.slice(2))<1015)throw Error('Unverified modern metre DXF metadata');
+ const a=metadata(original),b=metadata(modern);if(a.units!==6||a.measurement!==1||!/^AC(?:1015|1018|1021|1024|1027|1032)$/.test(b.version))throw Error('Unverified modern metre DXF metadata: source '+a.version+'/'+a.units+'/'+a.measurement+', promoted '+b.version+'/'+String(b.get('$INSUNITS')??'omitted')+'/'+String(b.get('$MEASUREMENT')??'omitted'));for(const [k,v] of [['$INSUNITS',6],['$MEASUREMENT',1]]){const q=b.get(k);if(q!==undefined&&Number(q)!==v)throw Error('Contradictory promoted '+k+': '+q+'; source '+v)}
  for(const [k,v] of [['$INSUNITS',6],['$MEASUREMENT',1]]){const i=b.H.findIndex(([c,s])=>c===9&&s.trim()===k);if(i<0)b.H.push([9,k],[70,String(v)]);else{if(b.H[i+1]?.[0]!==70)throw Error('Invalid unit metadata');b.H[i+1]=[70,String(v)]}}
  return text(b.rows)
 }
