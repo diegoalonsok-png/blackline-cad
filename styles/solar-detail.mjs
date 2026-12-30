@@ -52,7 +52,8 @@ export function solarProjector(windows,parts,{local,rot,faces,slope,height,direc
  // Capture the actual polygonal model once; use the same solids as the renderer,
  // including chair legs, tables, window mullions, doors and opaque walls.
  for(const part of parts){
-  if(part.c===6)continue;
+  // Ceramic hob markings are paint on the receiving plate, not opaque blockers.
+  if(part.c===6||part.hobGraphic)continue;
   faces(part,(P,N)=>{
    const V=P.map(local),normal=[...rot(N[0],N[1]),N[2]],bounds=bounds3(V);
    if(V.length>=3&&V.every(p=>p.every(Number.isFinite)))surfaces.push({part,V,normal,bounds});
