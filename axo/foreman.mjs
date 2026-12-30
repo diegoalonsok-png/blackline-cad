@@ -1,5 +1,6 @@
 /* Blackline · el capataz (24 dic 2026). Antes de armar la lámina recorre la casa como en una visita de obra: puertas, pasos, baños y muebles.
    Son reglas medidas sobre el modelo, no una opinión: cada aviso dice qué pasa, dónde y, si se puede, cómo queda corregido. */
+import {wardrobeReview,isWardrobe} from './fitted-wardrobe.mjs?v=1';
 const R=Math.PI/180,WC=/inodoro|\bwc\b|\btoilet\b|water ?closet/i,BD=/\bbid[eé]t?\b/i,SOFT=/alfombra|\brug\b|carpet|l[aá]mpara|\blamp|cuadro|espejo|mirror|cortina|curtain|plant|persona|person|\bcar\b|\bauto|cochera|television|\btv\b/i;
 const wallAt=(w,p)=>{const c=Math.cos(w.r*R),s=Math.sin(w.r*R),dx=p[0]-w.x,dy=p[1]-w.y;return [dx*c+dy*s,-dx*s+dy*c]};
 const hit=(a,b,g=0)=>a[0]<b[2]-g&&a[2]>b[0]+g&&a[1]<b[3]-g&&a[3]>b[1]+g;
@@ -15,7 +16,7 @@ export function ways(L,put=new Map()){const rank=r=>!r?-2:/^Bathroom/.test(r.nam
   return [d,{hinge,swing,room}]})}
 /** L: {walls:[{x,y,r,w,t,op:[{kind,offset,w,h,sill,swing}]}], rooms (de roomsOf), items:[{id,name,x,y,r,w,d}] con el respaldo hacia +y local}. Devuelve [{level,en,es,moves?}]. */
 export function review(L){
- const out=[],{walls,rooms,items}=L,say=(level,en,es,moves)=>out.push({level,en,es,...(moves?.length?{moves}:{})}),doors=doorsOf(L);
+ const out=wardrobeReview(L),{walls,rooms,items}=L,say=(level,en,es,moves)=>out.push({level,en,es,...(moves?.length?{moves}:{})}),doors=doorsOf(L);
  // Aberturas: que entren en su muro y no se pisen.
  for(const w of walls){const O=(w.op||[]).slice().sort((a,b)=>a.offset-b.offset);O.forEach((o,i)=>{const a=o.offset-o.w/2,b=o.offset+o.w/2;if(a<-w.w/2-.02||b>w.w/2+.02)say('error',`A ${o.kind} ${(o.w).toFixed(2)} m wide runs past the end of its wall`,`Una ${o.kind==='door'?'puerta':'ventana'} de ${o.w.toFixed(2)} m se sale del extremo de su muro`);const n=O[i+1];if(n&&n.offset-n.w/2<b-.02&&(o.sill||0)<(n.sill||0)+n.h&&(n.sill||0)<(o.sill||0)+o.h)say('error','Two openings overlap in the same wall','Dos aberturas se pisan en el mismo muro');
    if(o.kind==='door'&&o.w<.6)say('warn',`A door is only ${Math.round(o.w*100)} cm wide`,`Una puerta mide sólo ${Math.round(o.w*100)} cm de ancho`)})}
@@ -70,7 +71,7 @@ export function review(L){
   if(now.swing!==way.swing)say('warn',`The door of ${n.en} opens outwards; doors open into the room`,`La puerta de ${n.es} abre hacia afuera; las puertas abren hacia adentro del ambiente`);else say('warn',bath?`The door of ${n.en} shows the toilet; it must open towards the washbasin`:`The leaf of ${n.en} is better against the side wall`,bath?`La puerta de ${n.es} deja ver el inodoro; tiene que abrir hacia el lavamanos`:`La hoja de ${n.es} va mejor contra el muro lateral`);out.at(-1).doors=[{wall:walls.indexOf(d.w),op:d.w.op.indexOf(o),hinge:way.hinge,swing:way.swing}]}
  // Muebles metidos en un muro, o que tapan una puerta.
  for(const q of items){if(fixed.has(q.id)||SOFT.test(q.name)||!inside(q))continue;const b=boxOf(q.x,q.y,q.r,q.w,q.d);let push=null;for(const w of walls){const c=Math.abs(Math.cos(w.r*R)),s=Math.abs(Math.sin(w.r*R));if(Math.min(c,s)>.02)continue;const z=boxOf(w.x,w.y,w.r,w.w,w.t);if(!hit(b,z,.06))continue;const v=c>.5?1:0,dir=(v?q.y-w.y:q.x-w.x)>=0?1:-1,need=dir>0?z[v+2]-b[v]:b[v+2]-z[v];if(need<=.45&&(!push||need>push.need))push={need,v,dir}}
-  if(push){const to=[q.x,q.y,q.r];to[push.v]=+(to[push.v]+push.dir*(push.need+.01)).toFixed(4);say('warn',`${q.name} goes ${Math.round(push.need*100)} cm into a wall`,`${q.es||q.name} se mete ${Math.round(push.need*100)} cm en un muro`,[{id:q.id,from:[q.x,q.y,q.r],to}])}
+  if(push){const to=[q.x,q.y,q.r];to[push.v]=+(to[push.v]+push.dir*(push.need+.01)).toFixed(4);say('warn',`${q.name} goes ${Math.round(push.need*100)} cm into a wall`,`${q.es||q.name} se mete ${Math.round(push.need*100)} cm en un muro`,isWardrobe(q)?undefined:[{id:q.id,from:[q.x,q.y,q.r],to}])}
   else{const d=D.find(d=>{const m=d.o.w/2-.12,k=d.w.t/2,n=d.n,t=[-n[1],n[0]],g=[-1,1].some(e=>{const P=[[-m,k+.05],[m,k+.05],[m,k+.45],[-m,k+.45]].map(([u,v])=>[d.x+t[0]*u+n[0]*v*e,d.y+t[1]*u+n[1]*v*e]);return hit(b,[Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))],.03)});return g});if(d)say('warn',`${q.name} blocks a door`,`${q.es||q.name} tapa una puerta`)}}
  // Dormitorios sin ventana.
  for(const r of rooms)if(isBed(r)){const lit=walls.some(w=>(w.op||[]).some(o=>{if(o.kind==='door'&&!(o.glass)||o.w<.3)return false;if(o.kind!=='window')return false;const c=Math.cos(w.r*R),s=Math.sin(w.r*R),x=w.x+c*o.offset,y=w.y+s*o.offset;return [-1,1].some(g=>rooms.at?.(x-s*g*(w.t/2+.25),y+c*g*(w.t/2+.25))?.id===r.id)}));if(!lit)say('warn',`${r.name.en} has no window`,`${r.name.es} no tiene ventana`)}
