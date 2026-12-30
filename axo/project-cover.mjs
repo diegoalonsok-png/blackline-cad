@@ -59,29 +59,34 @@ function rect(x,y,w,h){return '<rect x="'+f(x)+'" y="'+f(y)+'" width="'+f(w)+'" 
 // shrink lettering). Actual drawing pages keep their form/scale untouched.
 export function projectCoverLayout(raw,model,actualSheets,legend,room){
  if(![room?.x,room?.y,room?.w,room?.h].every(Number.isFinite)||room.w<158||room.h<100)throw new RangeError('Cover needs a larger printable room.');
- const c=cleanProjectCover(raw),w=(room.w-gap-2*margin)/2,xs=[room.x+margin,room.x+margin+w+gap],y0=room.y+22,yEnd=room.y+room.h-margin;
+ const c=cleanProjectCover(raw),w=(room.w-gap-2*margin)/2,xs=[room.x+margin,room.x+margin+w+gap],titleAll=wrap(c.project.name||'PROJECT DATA SHEET',room.w-2*margin,FONT.title),titleLines=titleAll.slice(0,2);
+ if(titleAll.length>2)titleLines[1]=titleLines[1].slice(0,-1)+'…';
+ const headerExtra=(titleLines.length-1)*6.4,y0=room.y+22+headerExtra,yEnd=room.y+room.h-margin,mapH=Math.min(105,(yEnd-y0)*.55);
  const blocks=projectCoverBlocks(c,model,actualSheets,legend),pages=[];let col=0,page=0,y=y0,art='',positions=[];
- const begin=()=>{art='<g data-project-cover="'+e(c.sheetCode)+'" data-cover-continuation="'+(page+1)+'">'+boxText(room.x+margin,room.y+7,FONT.title,'PROJECT DATA SHEET',true)+boxText(room.x+margin,room.y+13,FONT.body,c.sheetCode+(page?' · CONTINUATION '+(page+1):'')+' · DRAFT / VERIFY PROJECT DATA')+'<path d="M'+f(room.x+margin)+' '+f(room.y+16)+'H'+f(room.x+room.w-margin)+'" stroke="#111" stroke-width=".35"/>';positions=[];col=0;y=y0;};
+ const begin=()=>{art='<g data-project-cover="'+e(c.sheetCode)+'" data-cover-continuation="'+(page+1)+'"><g data-cover-heading="true">'+titleLines.map((title,i)=>boxText(room.x+margin,room.y+7+i*6.4,FONT.title,title,true)).join('')+'</g>'+boxText(room.x+margin,room.y+13+headerExtra,(FONT.body),(c.project.name?'PROJECT DATA SHEET · ':'')+c.sheetCode+(page?' · CONTINUATION '+(page+1):'')+' · DRAFT / VERIFY PROJECT DATA')+'<path d="M'+f(room.x+margin)+' '+f(room.y+16+headerExtra)+'H'+f(room.x+room.w-margin)+'" stroke="#111" stroke-width=".35"/>';positions=[];col=0;y=y0;};
  const next=()=>{if(col===0){col=1;y=y0;return}pages.push({art:art+'</g>',positions});page++;begin()};
- const part=(b,lines,cont,map)=>{const mapH=map?Math.min(44,(yEnd-y0)/3):0,h=headArea+lines.length*bodyLine+mapH+2;
+ const part=(b,lines,cont,includeMap)=>{const reserved=includeMap?mapH:0,h=headArea+lines.length*bodyLine+reserved+2;
   if(y+h>yEnd+.001)throw Error('Cover layout overflow');
   const x=xs[col];art+='<g data-cover-block="'+b.id+'"'+(cont?' data-cover-block-continuation="true"':'')+'>'+rect(x,y,w,h)+boxText(x+2,y+5,FONT.head,b.title+(cont?' · CONT.':''),true);
   lines.forEach((l,i)=>{art+=boxText(x+2,y+headArea+i*bodyLine,FONT.body,l)});
-  if(map){const my=y+headArea+lines.length*bodyLine;art+='<image x="'+f(x+2)+'" y="'+f(my)+'" width="'+f(w-4)+'" height="'+f(mapH-2)+'" href="'+e(map)+'" preserveAspectRatio="xMidYMid meet" data-cover-user-map="true"/>'}
+  if(includeMap){const my=y+headArea+lines.length*bodyLine+1,mw=w-4,mh=mapH-3;
+   art+='<rect data-cover-map-frame="true" x="'+f(x+2)+'" y="'+f(my)+'" width="'+f(mw)+'" height="'+f(mh)+'" fill="#fff" stroke="#999" stroke-width=".18"/>';
+   if(b.map)art+='<image x="'+f(x+3)+'" y="'+f(my+1)+'" width="'+f(mw-2)+'" height="'+f(mh-2)+'" href="'+e(b.map)+'" preserveAspectRatio="xMidYMid meet" data-cover-user-map="true"/>';
+   else art+='<text data-cover-map-placeholder="true" x="'+f(x+w/2)+'" y="'+f(my+mh/2)+'" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="'+FONT.body+'" fill="#555">LOCATION MAP NOT PROVIDED · NTS</text>';
+  }
   art+='</g>';positions.push({id:b.id,x,y,w,h});y+=h+gap;
  };
  begin();
- for(const b of blocks){if(b.id==='index'&&col===0&&y>y0)next();let lines=b.lines.flatMap(l=>wrap(l,w-5)),cont=false, map=b.map||'';
-  // Long titles remain over one line at physical size; minimum layout room
-  // forces sufficient column width. Overflow blocks continue on another leaf.
-  while(lines.length||map){
+ for(const b of blocks){if(b.id==='index'&&col===0&&y>y0)next();let lines=b.lines.flatMap(l=>wrap(l,w-5)),cont=false,mapPending=b.id==='vicinity';
+  // Reserve an actual NTS map footprint even when the project has no map.
+  // Long declarations flow across columns/leaves without shrinking text.
+  while(lines.length||mapPending){
    const capacity=Math.floor((yEnd-y-headArea-2)/bodyLine);
    if(capacity<1){next();continue}
-   const take=Math.min(lines.length,capacity);
-   const chunk=lines.splice(0,take);
-   if(!lines.length&&map&&y+headArea+chunk.length*bodyLine+Math.min(44,(yEnd-y0)/3)+2<=yEnd){part(b,chunk,cont,map);map=''}
-   else {if(!chunk.length&&map){next();continue}part(b,chunk,cont,'')}
-   if(lines.length||map){cont=true;next()}
+   const take=Math.min(lines.length,capacity),chunk=lines.splice(0,take);
+   if(!lines.length&&mapPending&&y+headArea+chunk.length*bodyLine+mapH+2<=yEnd){part(b,chunk,cont,true);mapPending=false}
+   else {if(!chunk.length&&mapPending){next();continue}part(b,chunk,cont,false)}
+   if(lines.length||mapPending){cont=true;next()}
   }
  }
  pages.push({art:art+'</g>',positions});return pages;
