@@ -1,0 +1,31 @@
+name: AXO standard three-sheet handoff evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/sheets.mjs','axo/app.js','axo/index.html','axo/reference-detail-palette.mjs','tests/axo-handoff-browser.test.cjs','tests/axo-handoff-joinery-browser.test.cjs','.github/workflows/axo-standard-sheet-set-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  three-sheet-set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Actual CAD and Styles handoff with physical 100 and 150 scales and third detail sheet
+        shell: bash
+        env:
+          AXO_STANDARD_SHEET_EVIDENCE: /tmp/axo-standard-sheet-set
+        run: |
+          set -o pipefail
+          google-chrome --version
+          node --test --test-concurrency=1 tests/axo-handoff-browser.test.cjs tests/axo-handoff-joinery-browser.test.cjs | tee /tmp/axo-standard-sheet-set.txt
+          grep -Eq '^# pass 2$' /tmp/axo-standard-sheet-set.txt
+          grep -Eq '^# skipped 0$' /tmp/axo-standard-sheet-set.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axo-three-physical-sheets
+          path: /tmp/axo-standard-sheet-set/*.pdf
+          if-no-files-found: error
