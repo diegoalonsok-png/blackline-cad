@@ -92,7 +92,7 @@ export function mountOpeningGrips(A,ed){
   svg.replaceChildren();if(stage.pad)svg.style.clipPath='inset('+stage.pad.map(v=>Math.max(0,v)+'px').join(' ')+')';
   const lo=drag?.edge==='left'&&dr?dr.edge:at-o.w/2,hi=drag?.edge==='right'&&dr?dr.edge:at+o.w/2,pa=point(lo),pb=point(hi),pc=point((lo+hi)/2),span=Math.hypot(pb[0]-pa[0],pb[1]-pa[1])||1,along=[(pb[0]-pa[0])/span,(pb[1]-pa[1])/span],normal=[-along[1],along[0]],spread=Math.max(0,(25-span)/2);
   const off=(n,a=0)=>[normal[0]*n+along[0]*a,normal[1]*n+along[1]*a],set=(k,p,n=0,a=0)=>place(buttons[k],p,...off(n,a));
-  line(pa,pb,'span');
+  line(pa,pb,'span');line(pc,[pc[0]+normal[0]*24,pc[1]+normal[1]*24],'move-guide');
   if(globalThis.BlacklinePlanView&&!drag){
    const operation=operationOf(o);
    for(const q of globalThis.BlacklinePlanView.opening({x:w.x,y:w.y,r:angle(w),t:w.th},{kind:o.door?'door':'window',offset:o.at,w:o.w,leaves:panels(o)||(o.st==='double'||o.door&&o.w>1.35?2:1),operation,hinge:o.hinge,swing:o.swing})){
@@ -105,7 +105,7 @@ export function mountOpeningGrips(A,ed){
   if(drag&&dr){const p=document.createElementNS(NS,'text');p.setAttribute('x',pc[0]+normal[0]*40);p.setAttribute('y',pc[1]+normal[1]*40);p.setAttribute('font-size','13');p.setAttribute('text-anchor','middle');p.setAttribute('fill','#075d98');p.setAttribute('stroke','#fff');p.setAttribute('stroke-width','3');p.setAttribute('paint-order','stroke');p.textContent=drag.kind==='move'?num(dr.at,2)+' m':num(dr.width,2)+' m';svg.append(p);}
  }
  function button(key,label,text){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.title=label;b.textContent=text;b.dataset.grip=key;host.append(b);buttons[key]=b;return b}
- function dragButton(key){const move=key==='move',label=move?t('Move opening along its wall','Mover abertura por su muro'):key==='left'?t('Stretch left opening jamb','Estirar jamba izquierda de abertura'):t('Stretch right opening jamb','Estirar jamba derecha de abertura'),b=button(key,label,move?'✥':'□');
+ function dragButton(key){const move=key==='move',label=move?t('Drag to move opening along its wall','Arrastrá para mover abertura por su muro'):key==='left'?t('Stretch left opening jamb','Estirar jamba izquierda de abertura'):t('Stretch right opening jamb','Estirar jamba derecha de abertura'),b=button(key,label,move?'✥':'□');
   b.addEventListener('pointerdown',ev=>{if(ev.button!==0||!active(key,b))return;ev.stopPropagation();ev.preventDefault();if(H.e.typeId&&!move){linked();return}const p=onPlane(stage,ev.clientX,ev.clientY,H.z);if(!p)return;drag={kind:move?'move':'resize',edge:key,id:H.id,result:null,start:local(H.w,p[0],p[1]),anchor:move?H.o.at:H.o.at+(key==='left'?-1:1)*H.o.w/2};b.setPointerCapture(ev.pointerId)});
   b.addEventListener('pointermove',ev=>{if(!drag||drag.edge!==key||!active(key,b))return;const p=onPlane(stage,ev.clientX,ev.clientY,H.z);if(!p)return;const u=drag.anchor+local(H.w,p[0],p[1])-drag.start;drag.result=move?movedOpening(H,u):resizedOpening(H,key,u);preview()});
   b.addEventListener('pointerup',ev=>{if(!drag||drag.edge!==key||!active(key,b))return;ev.stopPropagation();const q=drag.result;drag=null;if(q&&(!near(q.width,H.o.w)||Math.hypot(q.centre[0]-xy(H.w,H.o.at)[0],q.centre[1]-xy(H.w,H.o.at)[1])>.002))commit(q.next,q.centre,q.limited,move?'move':'resize');else preview()});
@@ -116,7 +116,7 @@ export function mountOpeningGrips(A,ed){
  function clear(){for(const b of Object.values(buttons))b.remove();buttons={};svg.replaceChildren();host.hidden=true;delete host.dataset.openingOwner;H=null;drag=null;key=''}
  return {syncSelection,draw(){const q=current();if(!q){if(key)clear();return}
   if(H&&!sameOwner(q))clear();
-  if(!drag){const [x,y]=xy(q.w,q.o.at),p=stage.screen(x,y,q.z),h=topHostedHit(A.model,stage,pick(stage,p[0],p[1]));if(h?.own!==q.id){if(key)clear();return}}
+  if(!drag){const [x,y]=xy(q.w,q.o.at),p=stage.screen(x,y,q.z),h=topHostedHit(A.model,stage,pick(stage,p[0],p[1]));if(h?.own!==q.id&&h&&(h.p?.[2]??Infinity)>=q.z-.03){if(key)clear();return}}
   H=q;const k=q.id+':'+q.e.o+':'+swingDoor(q.o);if(k!==key){for(const b of Object.values(buttons))b.remove();buttons={};drag=null;key=k;for(const grip of ['left','right','move'])dragButton(grip);if(swingDoor(q.o))doorButtons()}
   host.dataset.openingOwner=String(q.id);host.hidden=false;preview();
  }}
