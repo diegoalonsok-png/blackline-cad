@@ -5,10 +5,10 @@ import {cleanIfcOrigin} from './ifc-origin.mjs';
 import {cleanWorkspaceDetails} from './workspace-detail-source.mjs';
 import {cleanPlanImport} from './plan-import.mjs?v=1';
 import {ifcStoreys,ifcStoreyAt,partStorey,ifcLevelMeta} from './ifc-levels.mjs';
-import {cleanAccessGrade,nativeHouseFFL} from './access-grade.mjs';
+import {cleanAccessGrade,nativeHouseFFL,cleanPlanDatum} from './access-grade.mjs?v=2';
 import {nativeMep,mepReferenceOnly} from './mep-ifc.mjs';
 import {spiralSpec,buildSpiral,isSpiral} from './spiral-stair.mjs';
-import {cleanRoomFinishes,roomFinishGeometry} from './room-finish.mjs?v=3';
+import {cleanRoomFinishes,roomFinishGeometry} from './room-finish.mjs?v=5';
 import {cleanExteriorMoldings,exteriorMoldingGeometry} from './exterior-molding.mjs';
 import {readHouse} from './ficha.mjs?v=7';
 import {cleanFamilyTypes,typedInstances} from './family-types.mjs';
@@ -251,7 +251,7 @@ export function clean(spec){
 }
 const keys=v=>Array.isArray(v)?[...new Set(v.filter(q=>typeof q==='string').map(q=>q.slice(0,40)))].slice(0,40):[];
 function cleanLayers(s){const o={},details=cleanWorkspaceDetails(s?.detailReferences);if(details.length)o.detailReferences=details;const origin=cleanIfcOrigin(s?.ifcOrigin);if(origin)o.ifcOrigin=origin;const sourceReview=cleanPlanImport(s?.planImport);if(sourceReview)o.planImport=sourceReview;const own=keys(s?.layers).filter(n=>n.trim()&&!LAYERS.some(l=>l[0]===n)),hide=keys(s?.hide),lock=keys(s?.lock),skin={};for(const [k,m] of Object.entries(s?.skin||{}))if(MATS[m]&&(LAYERS.some(l=>l[0]===k)||own.includes(k)))skin[k]=m;if(own.length)o.layers=own;if(hide.length)o.hide=hide;if(lock.length)o.lock=lock;if(Object.keys(skin).length)o.skin=skin;const n=(v,a,b,d=0)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):d,tri=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v.map(q=>n(q,-1e4,1e4)):null;
- if(s?.planRaised===true)o.planRaised=true;const grade=cleanAccessGrade(s);if(grade)o.accessGrade=grade;
+ if(s?.planRaised===true)o.planRaised=true;const datum=cleanPlanDatum(s?.planDatum);if(datum)o.planDatum=datum;const grade=cleanAccessGrade(s);if(grade)o.accessGrade=grade;
  const familyTypes=cleanFamilyTypes(s?.familyTypes);if(familyTypes.length)o.familyTypes=familyTypes;
  const labels=cleanRoomLabels(s?.roomLabels),overrides=cleanRoomOverrides(s?.roomOverrides);if(labels.length)o.roomLabels=labels;if(overrides.length)o.roomOverrides=overrides;if(s?.roomFinishes?.length){const finishes=cleanRoomFinishes(s.roomFinishes);if(finishes.length)o.roomFinishes=finishes}
  const exterior=cleanExteriorMoldings(s?.exteriorMoldings);if(exterior.length)o.exteriorMoldings=exterior;
