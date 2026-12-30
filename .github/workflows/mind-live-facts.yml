@@ -1,0 +1,26 @@
+name: Mind live fact and web conversation evidence
+on:
+  pull_request:
+    paths:
+      - 'mind/**'
+      - 'functions/mind/**'
+      - 'functions/search/overview.js'
+      - 'tests/mind-live*.test.cjs'
+      - 'tests/mind-web-conversation.test.cjs'
+      - '.github/workflows/mind-live-facts.yml'
+  workflow_dispatch:
+jobs:
+  browser-and-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Require actual browser
+        run: google-chrome --version
+      - name: Run unit and actual Chromium UI
+        run: |
+          node --test tests/mind-live-facts.test.cjs tests/mind-live-browser.test.cjs
+          if [ -f tests/mind-web-conversation.test.cjs ]; then node --test tests/mind-web-conversation.test.cjs; fi
