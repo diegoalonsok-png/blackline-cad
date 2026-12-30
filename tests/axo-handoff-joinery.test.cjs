@@ -14,3 +14,19 @@ test('Dedicated carpentry schedule preserves every source type past the former 1
 });
 
 test('Handoff fallback drops only tentative automatic linked details, preserving existing manual records',async()=>{const {discardAutoDetails}=await import('../axo/handoff-joinery.mjs'),manual={id:'cut-detail-1',title:'Manual detail',source:'long'},extra={id:'cut-detail-3',title:'User detail',source:'cross'},records=[manual,{id:'cut-detail-2',source:'cross'},extra],autoIds=new Set(['cut-detail-2']);discardAutoDetails(records,autoIds);assert.deepEqual(records,[manual,extra]);assert.equal(autoIds.size,0);});
+
+test('compact joinery shelf tries alternate packing without scaling any cards',async()=>{
+ const {packJoinery}=await import('../axo/handoff-joinery.mjs');
+ const S={kind:'strip',room:{x:0,y:0,w:100,h:90}};
+ const items=[60,10,60,10].map((h,i)=>({id:String(i),w:45,h,T:{joineryCard:String(i)}}));
+ const p=packJoinery(items,S,5);assert.equal(p?.length,items.length);
+ for(const q of p){const a=items.find(x=>x.id===q.id);assert.equal(q.w,a.w);assert.equal(q.h,a.h);assert.ok(q.x>=0&&q.y>=0&&q.x+q.w<=100&&q.y+q.h<=90)}
+ for(const a of p)for(const b of p)if(a!==b)assert.ok(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y);
+});
+
+test('compact free spaces beside a taller schedule while preserving title block and card sizes',async()=>{
+ const {packJoinery}=await import('../axo/handoff-joinery.mjs');const S={kind:'corner',room:{x:0,y:0,w:100,h:100},block:{x:80,y:90,w:20,h:10}};
+ const items=[{id:'table',w:45,h:90,T:{joineryList:true}},{id:'card1',w:45,h:40,T:{joineryCard:true}},{id:'card2',w:45,h:40,T:{joineryCard:true}}];
+ const p=packJoinery(items,S,5);assert.equal(p?.length,3);for(const q of p){const a=items.find(o=>o.id===q.id);assert.equal(q.w,a.w);assert.equal(q.h,a.h);assert.ok(q.x+q.w<=100&&q.y+q.h<=100);assert.ok(q.x+q.w<=77||q.y+q.h<=87)}
+ for(const a of p)for(const b of p)if(a!==b)assert.ok(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y);
+});
