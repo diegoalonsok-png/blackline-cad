@@ -31,7 +31,7 @@ const locale='es';test('browser: regional architecture labels and physical scale
   await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});
 
 
-  await call('Page.navigate',{url:base+'/axo/?lang=es'});await until('AXO?.ready&&AXO.model?.parts?.some(p=>p.t==="wall")');
+  await call('Page.navigate',{url:base+'/axo/?lang=es'});await until('AXO?.ready'); await ev('document.querySelector("#models").click();true'); await until('document.querySelector("#grid button[data-k=house]")'); await ev('document.querySelector("#grid button[data-k=house]").click();true'); await until('AXO?.spec?.type==="house"&&AXO.model?.parts?.some(p=>p.t==="wall")');
   const hash=await ev('(()=>{const s=JSON.stringify(AXO.model.parts),b=AXO.model.bounds;let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return [h,s.length,b]})()');
   await ev('document.querySelector("#sheet-auto").click();true');await until('document.querySelector("#sheets[open]")||document.querySelector("dialog.foreman[open] [data-do=go]")');
   if(await ev('!!document.querySelector("dialog.foreman[open] [data-do=go]")'))await ev('document.querySelector("dialog.foreman[open] [data-do=go]").click();true');
