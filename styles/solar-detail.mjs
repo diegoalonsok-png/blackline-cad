@@ -4,7 +4,7 @@
    In light-space [u,t,d], u and t stay constant along a ray; d increases
    toward the room. Clip convex silhouettes there, then map back to the actual
    receiver plane. A blocker must be closer to the aperture than the receiver. */
-import {apertureSpace} from './solar-orientation.mjs?v=1';
+import {apertureSpace} from './solar-orientation.mjs?v=2';
 const EPS=1e-7;
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const sub=(a,b)=>a.map((v,i)=>v-b[i]);
@@ -60,7 +60,7 @@ export function solarProjector(windows,parts,{local,rot,faces,slope,height,direc
   });
  }
  const lights=windows.flatMap(q=>{
-  const space=apertureSpace(q,{local,rot,slope,direction}),low=Math.max(0,q.z),high=Math.min(height,q.z+q.h),w=q.w/2;
+  const space=apertureSpace(q,{local,rot,slope,direction:typeof direction==='function'?direction(q):direction}),low=Math.max(0,q.z),high=Math.min(height,q.z+q.h),w=q.w/2;
   if(!space||!(high>low&&w>.1))return [];
   const spans=(q.room?.spans||[]).map(s=>bounds3([[s.x0,s.y0,0],[s.x1,s.y0,0],[s.x1,s.y1,0],[s.x0,s.y1,0]].map(local)));
   if(!spans.length)return [];

@@ -8,7 +8,8 @@ import {build,solids,faces} from '../axo/model.mjs';
 import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=6';
 import {curtainParts,objectLamps,windowOpenings} from './presentation.mjs?v=2';
 import {detailMaterial,detailPatterns,patternFor,tone as detailTone} from './visual-detail.mjs?v=1';
-import {solarProjector,solarDetailSVG} from './solar-detail.mjs?v=8';
+import {solarProjector,solarDetailSVG} from './solar-detail.mjs?v=9';
+import {makeWindowWallLight} from './window-wall-light.mjs?v=1';
 
 const F=n=>+n.toFixed(3),xy=p=>p.map(F).join(','),D=Math.PI/180;
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -75,7 +76,8 @@ function clip(P,i,b,sign){
  }
  return A;
 }
-export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut=0,height=2.7,look='stone',title,subtitle,studio,shadows=true,roomLights=false,objectLights=false,clearGlass=false,curtains=false,areas=true,dimensions=true,shadowColor=null,shadowStrength=40,sunlight=false,sunStrength=65,sunColor="#fff1ca",sunAltitude=35,sunAzimuth=null,northTurn=0,northBasis='plan-reference',showNorth=true,enhanced=false,perspectivePlan=false,clouds=false,showSlabs=false,slabThickness=.20,floorOverhang=0,roofOverhang=0,levelMarks=false,levelDatum=null,wholeLabel,viewport=false}={}){
+export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut=0,height=2.7,look='stone',title,subtitle,studio,shadows=true,roomLights=false,objectLights=false,clearGlass=false,curtains=false,areas=true,dimensions=true,shadowColor=null,shadowStrength=40,wallLight=false,wallLightAngle=45,wallLightStrength=85,wallLightColor='#fffdf3',sunlight=false,sunStrength=65,sunColor="#fff1ca",sunAltitude=35,sunAzimuth=null,northTurn=0,northBasis='plan-reference',showNorth=true,enhanced=false,perspectivePlan=false,clouds=false,showSlabs=false,slabThickness=.20,floorOverhang=0,roofOverhang=0,levelMarks=false,levelDatum=null,wholeLabel,viewport=false}={}){
+ if(wallLight)sunlight=false; // Suppress ordinary floor/room sun only during the separate wall-only effect.
  const {S,extra,rooms}=data,r=rooms[room]||rooms[data.best],turn=side??r.side;
  const L=(en,sp)=>es?sp:en,st=Object.hasOwn(LOOKS,look)?LOOKS[look]:LOOKS.stone,ink=st.line,dark=st.cut||ink;
  const safeColor=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:f,clamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(+v)?+v:a));
@@ -129,7 +131,8 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
  // Direct sunlight projects the real solids through recognized apertures, not
  // a single convex footprint per item. Use the same model in both sheet views.
  const allParts=solids(model.parts),solarWindows=direction?windows.filter(q=>apertureBeam(q,direction)):windows,detailSun=sunlight&&sunPower>0&&!curtains&&solarWindows.length?solarProjector(solarWindows,allParts,{local,rot,faces,slope:solarSlope,height:h,direction}):null;
- const detailLight=(V,N,p,project,shadowOnly=false)=>detailSun?solarDetailSVG(detailSun(V,N,p,shadows&&str>0,shadowOnly?0:(p?.k==='wall'?.1:0)),project,{lightInk:solarInk,shadowInk,power:sunPower,strength:str,clearGlass,shadowOnly,detailed:enhanced,hardContrast:!!st.solarContrast,surface:p?.k==='wall'?'wall':p?'object':'floor',owner:p?(extra[p.own-1]?.o||p.k):'floor'}):'';
+ const wallProject=wallLight&&!curtains?makeWindowWallLight(windows,allParts,{local,rot,faces,height:h},{angle:wallLightAngle,power:Math.max(0,Math.min(1,(+wallLightStrength||0)/100)),ink:wallLightColor}):null;
+ const detailLight=(V,N,p,project,shadowOnly=false)=>wallLight?(shadowOnly?'':wallProject?.(V,N,p,project)||''):detailSun?solarDetailSVG(detailSun(V,N,p,shadows&&str>0,shadowOnly?0:(p?.k==='wall'?.1:0)),project,{lightInk:solarInk,shadowInk,power:sunPower,strength:str,clearGlass,shadowOnly,detailed:enhanced,hardContrast:!!st.solarContrast,surface:p?.k==='wall'?'wall':p?'object':'floor',owner:p?(extra[p.own-1]?.o||p.k):'floor'}):'';
  // Project rays from the actual low/high edges of each recognized glass aperture.
  // Clip to its measured room spans and the selected view bounds; opaque modeled
  // furniture is painted over these floor footprints. Presentation-only lighting.
