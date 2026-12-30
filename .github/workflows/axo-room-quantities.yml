@@ -1,0 +1,18 @@
+name: CAD and AXO room quantity evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/ficha.mjs','axo/rooms.mjs','axo/room-wall-areas.mjs','axo/canonical-house-quantities.mjs','cad-ficha.js','tests/room-wall-quantity*.mjs','tests/room-wall-quantity*.cjs','.github/workflows/axo-room-quantities.yml']
+permissions:
+  contents: read
+jobs:
+  quantities:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - run: node --test --test-concurrency=1 tests/room-wall-quantity.test.mjs tests/room-wall-quantity-browser.test.cjs

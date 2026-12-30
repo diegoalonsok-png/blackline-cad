@@ -10,7 +10,7 @@ const CORE=window.CAD2D_CORE,EXT=window.CAD2D_EXTENSIONS;if(!CORE?.houseAnalysis
 const S=()=>CORE.state,P=(x,y)=>({x,y}),KEY='cad2d-ficha-v1';
 const spanish=()=>{if(document.documentElement.lang==='es')return true;try{return localStorage.getItem('cad2d-alias-language')==='es'||localStorage.getItem('cad2d-ui-language')==='es'}catch(e){return false}};
 const T=(es,en)=>spanish()?es:en;
-const num=(v,d=2)=>{const s=Number(v).toFixed(d);return spanish()?s.replace('.',','):s};
+const num=(v,d=2)=>Number(v).toLocaleString(spanish()?'es-AR':'en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const GROUPS=[['social','Social','Shared','#e0a06f'],['intimo','Íntimo','Private','#6f9fcf'],['servicio','Servicio','Service','#a79c92'],['paso','Circulación','Circulation','#8fae7f']];
 const KINDS={
@@ -74,11 +74,14 @@ function read(list,opt){
 /** Secciones de la ficha: cada una con su título, columnas y filas de texto. La misma fuente sirve al cuadro, al CSV y al dibujo. */
 function sections(d){
  const m2=v=>num(v)+' m²',star=o=>o?'':'*',out=[];
- const rows=[];for(const [g,es,en] of GROUPS){const L=d.rooms.filter(r=>r.group===g);if(!L.length)continue;
-  rows.push({head:g,cells:[T(es,en),'',m2(L.reduce((t,r)=>t+r.area,0)),'','']});
-  for(const r of L)rows.push({cells:[r.name,r.rect?num(r.w)+' × '+num(r.d):T('irregular','irregular'),m2(r.area),num(r.h)+star(d.wallOwn),num(r.volume)+' m³']})}
- rows.push({total:1,cells:[T('Superficie útil','Usable area'),'',m2(d.useful),'',num(d.rooms.reduce((t,r)=>t+r.volume,0))+' m³']},{total:1,cells:[T('Superficie cubierta, con muros','Covered area, with walls'),'',m2(d.covered),'','']});
- out.push({key:'rooms',title:T('Ambientes','Rooms'),cols:[T('Ambiente','Room'),T('Medidas (m)','Size (m)'),T('Superficie','Area'),T('Altura','Height'),T('Volumen','Volume')],rows});
+ const rows=[];if(d.canonical){const Q=d.canonical,fmt=(n,f=num)=>Number.isFinite(n)?f(n):'–';
+  for(const r of Q.rooms)rows.push({cells:[r.name[spanish()?'es':'en']+' · '+(r.z>=0?'+':'')+num(r.z)+' m',r.size?r.size.map(v=>num(v)).join(' × '):'–',m2(r.area),fmt(r.height),fmt(r.volume,n=>num(n)+' m³'),fmt(r.wallNet,m2),fmt(r.wallGross,m2)]});
+  rows.push({total:1,cells:[T('Superficie útil','Usable area'),'',m2(Q.useful),'',fmt(Q.volume,n=>num(n)+' m³'),'','']},{total:1,cells:[T('Superficie cubierta','Covered area'),'',m2(Q.covered),'','','','']});
+ }else for(const [g,es,en] of GROUPS){const L=d.rooms.filter(r=>r.group===g);if(!L.length)continue;
+  rows.push({head:g,cells:[T(es,en),'',m2(L.reduce((t,r)=>t+r.area,0)),'','','','']});
+  for(const r of L)rows.push({cells:[r.name,r.rect?num(r.w)+' × '+num(r.d):T('irregular','irregular'),m2(r.area),num(r.h)+star(d.wallOwn),num(r.volume)+' m³','–','–']})}
+ if(!d.canonical)rows.push({total:1,cells:[T('Superficie útil','Usable area'),'',m2(d.useful),'',num(d.rooms.reduce((t,r)=>t+r.volume,0))+' m³','','']},{total:1,cells:[T('Superficie cubierta, con muros','Covered area, with walls'),'',m2(d.covered),'','','','']});
+ out.push({key:'rooms',title:T('Ambientes','Rooms'),cols:[T('Ambiente','Room'),T('Medidas (m)','Size (m)'),T('Superficie','Area'),T('Altura','Height'),T('Volumen','Volume'),T('Muros netos','Net walls'),T('Muros brutos','Gross walls')],rows});
  if(d.openings.length)out.push({title:T('Puertas y ventanas','Doors and windows'),cols:[T('Abertura','Opening'),T('Ancho × alto','Width × height'),T('Antepecho','Sill'),T('Dintel','Head'),T('Entre','Between')],
   rows:d.openings.map(o=>({cells:[o.tag.replace(/^P/,spanish()?'P':'D').replace(/^V/,spanish()?'V':'W')+' '+(o.win?T('Ventana','Window'):o.kind==='Puerta'?T('Puerta','Door'):T('Vano','Opening')),num(o.w)+' × '+num(o.h)+star(o.given),o.win?num(o.sill)+star(o.given):'—',num(o.lintel)+star(o.given),o.between.join(' / ')||'—']}))});
  const main=d.rooms.filter(r=>r.glass>0);if(main.length)out.push({title:T('Iluminación natural','Daylight'),cols:[T('Ambiente','Room'),T('Vidrio','Glazing'),T('Vidrio / piso','Glazing / floor')],rows:main.map(r=>({cells:[r.name,m2(r.glass),num(r.glass/r.area*100,1)+' %']}))});
@@ -86,7 +89,7 @@ function sections(d){
  if(d.lot){const l=d.lot;out.push({title:T('Terreno','Lot'),cols:[T('Dato','Item'),T('Valor','Value')],rows:[[T('Superficie','Area'),m2(l.area)],[T('Ancho × fondo','Width × depth'),num(l.w)+' × '+num(l.d)+' m'],[T('Ocupación','Site coverage'),num(l.used*100,1)+' %'],[T('Retiro abajo','Setback, bottom'),num(l.front)+' m'],[T('Retiro arriba','Setback, top'),num(l.back)+' m'],[T('Retiro izquierda','Setback, left'),num(l.left)+' m'],[T('Retiro derecha','Setback, right'),num(l.right)+' m']].map(c=>({cells:c}))})}
  return out;
 }
-const note=d=>(d.wallOwn&&d.openings.every(o=>o.given))?'':T('* Altura adoptada: la planta no la informa.','* Adopted height: the plan does not state it.');
+const note=d=>{const original=d.wallOwn&&d.openings.every(o=>o.given)?'':T('* Altura adoptada: la planta no la informa.','* Adopted height: the plan does not state it.');if(!d.canonical)return original+' '+T('Muros netos/brutos no determinados sin geometría levantada.','Net/gross walls undetermined without raised geometry.');const Q=d.canonical,base=T('Ambientes de modelo AXO inicial: alturas modeladas o estimadas. Muros netos sin vanos reconocidos; – no determinado. Rótulos 2D, aberturas y corte esquemático conservan la fuente.','Initial AXO room model: modelled or estimated heights. Net walls exclude recognised openings; – undetermined. 2D tags, openings and schematic section retain the source.');const diff=Math.abs(Q.useful-d.useful)>.05||Q.roomCount!==d.rooms.length;return base+(diff?' '+T('Medición 2D: ','2D measurement: ')+d.rooms.length+' · '+num(d.useful)+' m². '+T('Contrastar diferencias con el plano.','Compare differences against the plan.'):'')+(original?' '+original:'')};
 // Contorno de un local sobre la grilla del cálculo, simplificado a sus quiebres.
 function outline(a,r){
  const c=a.cell,b=r.raw.box,nx=Math.round((b.x1-b.x0)/c),ny=Math.round((b.y1-b.y0)/c),on=(i,j)=>i>=0&&j>=0&&i<nx&&j<ny&&a.at(b.x0+(i+.5)*c,b.y0+(j+.5)*c)===r.label,next=new Map(),put=(x,y,X,Y)=>{const k=x+','+y;if(!next.has(k))next.set(k,[]);next.get(k).push([X,Y])};
@@ -129,7 +132,7 @@ function draw(d,opt,right){
   put(s.cols,{h:h*.85});line(x0,y,x0+total,y,.18);
   for(const r of s.rows){if(r.head)fill(back,[[x0,y],[x0+total,y],[x0+total,y-row],[x0,y-row]],GROUPS.find(g=>g[0]===r.head)[3]);if(r.total)line(x0,y,x0+total,y,.25);put(r.cells,{bold:!!(r.head||r.total)});line(x0,y,x0+total,y,.09)}
   y-=h*1.1});
- if(ci===0&&foot){text(x0,y-h*.6,foot,h*.8);y-=h*1.8}
+ if(ci===0&&foot){let line0='';for(const word of foot.split(/\s+/)){const next=line0?(line0+' '+word):word;if(line0&&W(next,h*.8)>total){text(x0,y-h*.6,line0,h*.8);y-=h*1.2;line0=word}else line0=next}if(line0){text(x0,y-h*.6,line0,h*.8);y-=h*1.8}}
  // Corte esquemático a escala real con las alturas adoptadas.
  if(ci===0){const door=d.openings.find(o=>!o.win),win=d.openings.find(o=>o.win),X=x0+1.1,Wd=Math.max(3.4,(door?door.w+.6:0)+(win?win.w+.6:0)+.5),t=.15,H=d.wall;y-=h*2.2;text(x0,y,T('Alturas en corte','Heights in section'),h*1.2,{bold:1});y-=h*.9+d.slab;const g=y-H;
   const box=(a,b,c,e,w)=>{line(a,b,c,b,w);line(c,b,c,e,w);line(c,e,a,e,w);line(a,e,a,b,w)};
@@ -142,8 +145,8 @@ function draw(d,opt,right){
  return {back,out};
 }
 function layer(name,color){const st=S();let l=st.layers.find(x=>x.name===name);if(!l){let id='ficha-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');while(st.layers.some(x=>x.id===id))id+='-';l={id,name,visible:true,locked:false,color,width:.18,linetype:'CONTINUOUS'};st.layers.push(l)}l.locked=false;l.visible=true;return l.id}
-function insert(list,opt){
- const d=read(list,opt);if(!d)return false;const st=S();let right=d.bounds.x1;for(const e of list){if(e.houseSheet)continue;try{const b=CORE.boundsEntity(e);if(Number.isFinite(b.maxX))right=Math.max(right,b.maxX/d.upm)}catch(x){}}
+function insert(list,opt,canonical=null){
+ const d=read(list,opt);if(!d)return false;d.canonical=canonical;const st=S();let right=d.bounds.x1;for(const e of list){if(e.houseSheet)continue;try{const b=CORE.boundsEntity(e);if(Number.isFinite(b.maxX))right=Math.max(right,b.maxX/d.upm)}catch(x){}}
  // Con hoja blanca a la vista, los rótulos sobre la planta van en tinta oscura y el color por sector por encima de la hoja.
  const {back,out}=draw(d,opt,right),sheet=!!CORE.lightSheet?.();if(sheet)for(const e of out)if(e.type==='text'&&e.p.x/d.upm<right)e.color='#1a1a1a';CORE.saveHistory();
  const id={texto:layer('FICHA-TEXTO','#e8edf1'),linea:layer('FICHA-LINEAS','#9aa7b0'),color:layer('FICHA-COLOR','#6f9fcf')};
@@ -156,10 +159,10 @@ function csv(d){const q=v=>{v=String(v??'');if(/^[=+@-]/.test(v)&&!/^[+−-]?[\d
 function open(){
  const st=S();if(CORE.blockEdit?.())return CORE.toast(T('Cerrá el editor de bloques.','Close the block editor.'));
  const sel=new Set(st.selected||[]),picked=st.entities.filter(e=>sel.has(e.id)),list=picked.filter(e=>['line','polyline','rect','arc'].includes(e.type)).length>=8?picked:st.entities.slice();
- const opt=adopted(),model=st.entities;let d=null;try{d=read(list,opt)}catch(e){console.warn('FICHA',e)}
+ const opt=adopted(),model=st.entities;let d=null,canonical=null;try{d=read(list,opt)}catch(e){console.warn('FICHA',e)}
  document.getElementById('cadHouseSheet')?.remove();
  if(!d)return CORE.toast(T('No encontré ambientes cerrados. Dibujá los muros o seleccioná la casa.','No enclosed rooms found. Draw the walls or select the house.'));
- if(!document.getElementById('cadHouseSheetCss')){const c=document.createElement('style');c.id='cadHouseSheetCss';c.textContent=`#cadHouseSheet{position:fixed;z-index:100000;right:16px;top:70px;width:min(600px,calc(100vw - 32px));max-height:calc(100vh - 96px);display:flex;flex-direction:column;background:#1b2026;color:#e8edf1;border:1px solid #46505a;border-radius:16px;box-shadow:0 24px 70px #000a;font:13px/1.45 Inter,Arial,sans-serif}
+ if(!document.getElementById('cadHouseSheetCss')){const c=document.createElement('style');c.id='cadHouseSheetCss';c.textContent=`#cadHouseSheet{position:fixed;z-index:100000;right:16px;top:70px;width:min(880px,calc(100vw - 32px));max-height:calc(100vh - 96px);display:flex;flex-direction:column;background:#1b2026;color:#e8edf1;border:1px solid #46505a;border-radius:16px;box-shadow:0 24px 70px #000a;font:13px/1.45 Inter,Arial,sans-serif}
 #cadHouseSheet header{display:flex;align-items:center;gap:12px;padding:14px 18px 10px}#cadHouseSheet h2{flex:1;margin:0;font-size:17px;font-weight:650}#cadHouseSheet .big{display:flex;gap:26px;padding:0 18px 12px}#cadHouseSheet .big b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}#cadHouseSheet .big span{color:#aab6bf}
 #cadHouseSheet .hs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;padding:12px 18px;border-block:1px solid #333c44}#cadHouseSheet .hs label{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#c6d0d7}#cadHouseSheet .hs input[type=text]{width:58px;box-sizing:border-box;padding:5px 7px;border-radius:7px;border:1px solid #46505a;background:#12161a;color:#fff;font:inherit;text-align:right}
 #cadHouseSheet .tb{overflow:auto;padding:4px 18px 12px}#cadHouseSheet table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#cadHouseSheet h3{font-size:14px;margin:14px 0 4px}#cadHouseSheet td,#cadHouseSheet th{padding:5px 6px;border-bottom:1px solid #2c343b;text-align:right;font-weight:400}#cadHouseSheet th{color:#aab6bf}#cadHouseSheet td:first-child,#cadHouseSheet th:first-child{text-align:left}#cadHouseSheet .g td{font-weight:650}#cadHouseSheet .t td{font-weight:650;border-top:1px solid #59656f}
@@ -170,15 +173,16 @@ body:has(.app.bl-light) #cadHouseSheet{background:#fff;color:#18232b;border-colo
  const F=[['wall',T('Altura libre','Clear height')],['slab',T('Losa o cubierta','Slab or roof')],['floor',T('Nivel de piso','Floor level')],['door',T('Alto de puerta','Door height')],['window',T('Alto de ventana','Window height')],['sill',T('Antepecho','Window sill')]];
  box.innerHTML='<header><h2>'+T('Ficha de la vivienda','House data sheet')+'</h2><button type="button" class="x" aria-label="'+T('Cerrar','Close')+'">×</button></header><div class="big"></div><div class="hs">'+F.map(([k,l])=>'<label>'+l+'<input type="text" inputmode="decimal" data-k="'+k+'" value="'+num(opt[k])+'"></label>').join('')+
   '<label><span><input type="checkbox" data-k="paint"'+(opt.paint?' checked':'')+'> '+T('Pintar por sector','Color by zone')+'</span></label><label><span><input type="checkbox" data-k="tags"'+(opt.tags?' checked':'')+'> '+T('Rotular la planta','Label the plan')+'</span></label></div><div class="tb"></div><footer><button type="button" class="go">'+T('Poner al lado de la casa','Place next to the house')+'</button><button type="button" class="csv">CSV</button></footer>';
- const show=()=>{d=read(list,opt);box.querySelector('.big').innerHTML=[[num(d.covered)+' m²',T('cubierta','covered')],[num(d.useful)+' m²',T('útil','usable')],[d.rooms.length,T('ambientes','rooms')],[num(d.total)+' m',T('altura total','overall height')]].map(([v,l])=>'<div><b>'+v+'</b><span>'+l+'</span></div>').join('');
+ const show=()=>{d=read(list,opt);d.canonical=canonical;box.dataset.quantitySource=canonical?'axo':'2d';const q=canonical||d;box.querySelector('.big').innerHTML=[[num(q.covered)+' m²',T('cubierta','covered')],[num(q.useful)+' m²',T('útil','usable')],[canonical?q.roomCount:d.rooms.length,T('ambientes','rooms')],[num(canonical?q.height:d.total)+' m',canonical?T('altura de muros','wall height'):T('altura total','overall height')]].map(([v,l])=>'<div><b>'+v+'</b><span>'+l+'</span></div>').join('');
   box.querySelector('.tb').innerHTML=sections(d).map(s=>'<h3>'+esc(s.title)+'</h3><table><tr>'+s.cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+s.rows.map(r=>'<tr class="'+(r.head?'g':r.total?'t':'')+'"'+(r.head?' style="background:'+GROUPS.find(g=>g[0]===r.head)[3]+'33"':'')+'>'+r.cells.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>').join('')+(note(d)?'<p>'+esc(note(d))+'</p>':'')};
  const limits={wall:[1.8,12],slab:[0,1.5],floor:[-20,99],door:[1.5,6],window:[.2,8],sill:[0,4]};
  box.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;if(e.target.type==='checkbox')opt[k]=e.target.checked;else{const v=Number(e.target.value.replace(',','.')),[lo,hi]=limits[k],ok=e.target.value.trim()!==''&&v>=lo&&v<=hi;e.target.setAttribute('aria-invalid',String(!ok));e.target.style.borderColor=ok?'':'#e08a7d';if(!ok)return;opt[k]=v}try{localStorage.setItem(KEY,JSON.stringify(opt))}catch(x){}show()});
  const close=()=>{box.remove();CORE.canvas?.focus?.({preventScroll:true})};box.querySelector('.x').onclick=close;
  box.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});
- box.querySelector('.go').onclick=()=>{if(S().entities!==model){CORE.toast(T('El dibujo cambió: abrí la ficha de nuevo.','The drawing changed: open the sheet again.'));return close()}if(insert(list,opt))close()};
+ box.querySelector('.go').onclick=()=>{if(S().entities!==model){CORE.toast(T('El dibujo cambió: abrí la ficha de nuevo.','The drawing changed: open the sheet again.'));return close()}if(insert(list,opt,canonical))close()};
  box.querySelector('.csv').onclick=()=>{const u=URL.createObjectURL(new Blob([csv(d)],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download=T('ficha-vivienda.csv','house-data-sheet.csv');l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
  show();document.body.append(box);box.querySelector('.go').focus({preventScroll:true});
+ const source=list.filter(e=>!e.houseSheet&&CORE.layerFor?.(e)?.visible!==false&&!e.cadUserHidden);if(window.CAD2DDxfParser&&source.length&&source.length<=20000){const buttons=[box.querySelector('.go'),box.querySelector('.csv')];buttons.forEach(b=>b.disabled=true);box.dataset.quantitySource='loading';const status=document.createElement('p');status.textContent=T('Calculando cantidades sobre el modelo AXO inicial…','Calculating quantities on the initial AXO model…');box.querySelector('.tb').prepend(status);Promise.resolve().then(async()=>{const text=CORE.dxf.build(source,'plano',st.layers),M=await import('/axo/canonical-house-quantities.mjs?v=2');if(!box.isConnected||S().entities!==model)return;canonical=M.raisedHouseQuantities(window.CAD2DDxfParser.parse(text,{explodeInserts:true,tagBlocks:true}));if(box.isConnected&&S().entities===model)show()}) .catch(e=>console.warn('FICHA AXO',e)).finally(()=>{buttons.forEach(b=>b.disabled=false);status.remove();if(box.isConnected&&box.dataset.quantitySource==='loading')box.dataset.quantitySource='2d'})}
 }
 for(const c of ['FICHACASA','FICHA','HOUSESHEET','HOUSEDATA'])EXT.commands[c]=open;
 window.CAD2D_HOUSE_SHEET=Object.freeze({open,read,sections,insert,csv});
