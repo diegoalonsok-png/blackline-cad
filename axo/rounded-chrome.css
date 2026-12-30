@@ -1,0 +1,26 @@
+/* AXO interface frames: shared roundness, independent of Mind's cover.
+ * Screen UI only. Deliberately do not modify --r globally, canvas, SVG, paper,
+ * model geometry, or the native print layout. A fullscreen editor is flush. */
+@media screen {
+  html body dialog:not(#axo-review):not(#sheets.vpExpanded):not(:fullscreen),
+  html body :is(#panel,#bar,#fly,#filemenu,#views,#talk,#gallery,#blockbox,#showbar,#plans,#shelf,#openmenu,.bim-palette,#axo-paint,#abierta,#norte form,.review-drawer,#sheets .vpCard,#sheets .vpContextMenu,[data-reference-palette]) {
+    border-radius:14px!important;
+  }
+  html body :is(#axo-review,#sheets.vpExpanded,dialog:fullscreen) {border-radius:0!important}
+  /* Only interface form controls; switches, colour swatches and other
+   * semantic circular controls retain their own shape. */
+  html body dialog :is(button:not([data-cover]),select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden])) {
+    border-radius:10px!important;
+  }
+  /* The sheet layer's compact icon control stays square. Reflow is a
+   * separate text action, spanning its own row and wrapping on narrow screens. */
+  #sheets .vpLayer #reflow-print-viewports {
+    box-sizing:border-box;width:100%;max-width:100%;min-width:0;height:auto;min-height:36px;
+    display:block;padding:7px 9px;text-align:center;white-space:normal;overflow-wrap:anywhere;
+    line-height:1.25;color:#15181b;
+  }
+  #sheets .vpLayer #reflow-print-viewports:disabled {opacity:.5;cursor:not-allowed}
+  html body :is(#plans,#shelf,#openmenu,#blockbox,.bim-palette) :is(button,select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden])) {
+    border-radius:10px!important;
+  }
+}
