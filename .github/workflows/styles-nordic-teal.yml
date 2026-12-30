@@ -1,0 +1,28 @@
+name: Styles Nordic Teal visual evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['styles/engine.mjs','styles/interior.mjs','styles/axo.mjs','axo/looks.js','tests/styles-nordic-teal*.test.cjs','.github/workflows/styles-nordic-teal.yml']
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --test --test-concurrency=1 tests/styles-nordic-teal.test.cjs tests/styles-nordic-teal-browser.test.cjs
+          test -s /tmp/nordic-teal/nordic-teal-section.pdf
+          test -s /tmp/nordic-teal/nordic-teal-axon-render.png
+        env:
+          NORDIC_TEAL_EVIDENCE_DIR: /tmp/nordic-teal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: styles-nordic-teal
+          path: /tmp/nordic-teal/
+          if-no-files-found: error
+          retention-days: 7
