@@ -678,6 +678,42 @@
 "d": 14.0
 },
 {
+"id": "amb-casa-2p-02",
+"es": "Casa en dos plantas en lote angosto, con cochera doble, tres dormitorios y patio al fondo · 8,00 × 14,00 m",
+"en": "Two-storey house on a narrow lot, with double garage, three bedrooms and back yard · 8.00 × 14.00 m",
+"cat": "house",
+"type": "room",
+"w": 8.0,
+"d": 14.0
+},
+{
+"id": "amb-casa-2p-03",
+"es": "Casa en dos plantas con cochera doble, estudio, tres dormitorios y patio · 9,00 × 14,00 m",
+"en": "Two-storey house with double garage, study, three bedrooms and yard · 9.00 × 14.00 m",
+"cat": "house",
+"type": "room",
+"w": 9.0,
+"d": 14.0
+},
+{
+"id": "amb-casa-2p-04",
+"es": "Casa en dos plantas con patio interior, cochera doble y tres dormitorios · 10,00 × 14,00 m",
+"en": "Two-storey house with inner courtyard, double garage and three bedrooms · 10.00 × 14.00 m",
+"cat": "house",
+"type": "room",
+"w": 10.0,
+"d": 14.0
+},
+{
+"id": "amb-casa-2p-05",
+"es": "Casa en dos plantas con galería y parrilla, cochera doble y tres dormitorios · 8,66 × 14,00 m",
+"en": "Two-storey house with porch and barbecue, double garage and three bedrooms · 8.66 × 14.00 m",
+"cat": "house",
+"type": "room",
+"w": 8.66,
+"d": 14.0
+},
+{
 "id": "amb-plac-01",
 "es": "Placard de 1,94 m con doble barral, estantes, cajones y zapatero · 2,40 × 1,80 m",
 "en": "1.94 m wardrobe with double rail, shelves, drawers and shoe rack · 2.40 × 1.80 m",

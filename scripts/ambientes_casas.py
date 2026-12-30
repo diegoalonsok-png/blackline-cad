@@ -136,6 +136,95 @@ def add(room, base):
         r.cota('v', 11.0 + OX + .85, [0, 4.0, 5.6, 8.5, 12.0, 14.0]); r.cota('v', 11.0 + OX + 1.35, [0, 14.0])
         titulo(r, OX, 'PLANTA ALTA', 'N.P.T. +3,20')
 
+
+    # ---------- Cuatro casas en lote angosto (30 dic 2026) ----------
+    # Programa de las láminas de referencia (lote angosto, cochera doble, patios, tres dormitorios arriba), con dibujo propio:
+    # la escalera en U queda en el mismo lugar en las dos plantas, así Axo las encima por ella.
+    def lote(r, id, W, estudio=False, patio=False, galeria=False, OXG=4.5):
+        r.w.clear(); t = .15; h = t / 2; OX = W + OXG; D = 14.0
+        Wl = lambda x0, y0, x1, y1: r.wall(x0, y0, x1, y1)
+        # ---------- PLANTA BAJA ----------
+        shell(r, [(0, 0), (W, 0), (W, D), (0, D)], 0)
+        r.cut(.15, -.25, 5.25, 0)                                                     # cochera doble abierta al frente
+        Wl(5.4 - h, 0, 5.4 + h, 5.6); Wl(0, 5.6 - h, 5.4, 5.6 + h)
+        r.cut(.6, 5.5, 1.4, 5.7); r.door(.6, 5.6, .8, 0, 90)                           # cochera → lavadero
+        e0 = 5.4 + (W - 5.4) / 2 - .9 if W - 5.4 > 2.4 else 5.65; r.cut(e0, -.25, e0 + .95, 0); r.door(e0 + .95, 0, .95, 180, -90)   # entrada
+        tx = W - 1.6; Wl(tx - h, 3.4, tx + h, 5.6 + h); Wl(tx, 3.4 - h, W, 3.4 + h); Wl(tx, 5.6 - h, W, 5.6 + h)                    # toilette
+        r.cut(tx - h, 4.45, tx + h, 5.2); r.door(tx, 5.2, .7, -90, 90); r.wc(W, 4.0, 90); r.basin(W - .55, 5.6 - h, 180, .45, .34, .07)
+        Wl(2.6 - h, 5.6, 2.6 + h, 9.0); Wl(0, 9.0 - h, 2.6, 9.0 + h)                   # lavadero
+        r.cut(1.6, 8.9, 2.4, 9.1); r.door(2.4, 9.0, .8, 180, 90)
+        r.top(1.9, 5.6 + h, 2.6 - h, 6.9); r.sink(2.6 - h, 6.25, 90, .5, .42, 1); r.at(0, 0); r.rect('MOBILIARIO', .05, 7.6, .65, 8.2); r.circ('MOBILIARIO', .35, 7.9, .22, True, True)
+        # escalera en U: tramo de subida a la izquierda desde el estar, descanso contra la cochera, tramo de llegada a la derecha
+        r.stairs(2.75, 6.76, 3.85, 9.0, 8); r.stairs(4.05, 6.76, 5.15, 9.0, 8); r.at(0, 0); r.rect('ESCALERA', 2.75, 5.6 + h, 5.15, 6.76); r.line('ESCALERA', (3.30, 8.85), (3.30, 7.0)); r.poly('ESCALERA', [(3.20, 7.18), (3.30, 7.0), (3.40, 7.18)], False, False); r.text('Sube', 3.30, 9.35, .14)
+        if estudio:
+            Wl(6.4 - h, 5.6, 6.4 + h, 9.0); Wl(6.4, 9.0 - h, W, 9.0 + h); r.cut(6.4 - h, 7.9, 6.4 + h, 8.7); r.door(6.4, 7.9, .8, 90, -90)
+            r.desk(W - .62, 6.0, W, 8.4); r.chair(W - .95, 7.2, -90); r.ward(6.4 + h, 5.6 + h, 8.2, 6.22, 'ee', 'hinge', 'N')
+        elif patio:
+            px = 6.8; Wl(px - h, 5.6, px + h, 9.0); Wl(px, 9.0 - h, W, 9.0 + h); Wl(px, 5.6 - h, tx, 5.6 + h); r.win((px - h, 6.0, px + h, 8.6), 0, 0, 2); r.win((px + .4, 9.0 - h, W - .4, 9.0 + h), 0, 0, 3)
+            r.at(0, 0); r.rect('PISO', px + h, 5.6 + h, W, 9.0 - h); r.plant(px + 1.0, 7.3, .45); r.plant(W - .6, 6.3, .3); r.plant(W - .6, 8.3, .3)
+        else:
+            r.ward(W - .6, 5.6 + h, W, 8.2, 're', 'slide', 'W')
+        # estar, comedor y cocina al fondo
+        r.top(0, 9.8, .62, 12.9); r.sink(0, 10.7, -90, .8, .45, 2); r.hob(0, 12.1, -90); r.fridge(0, 13.3, -90)
+        r.top(1.45, 10.4, 2.35, 12.2); r.stool(2.68, 10.85, 90); r.stool(2.68, 11.75, 90)
+        r.dining(3.25, 9.9, 5.05, 10.8, 3); r.sofa(W, 12.1, 90, 2.3); r.table(W - 1.75, 12.1, .38); r.armchair(W - 3.2, 13.2, -120)
+        r.win((.8, 14.0, W - .8, 14.2), 0, 0, 4)
+        # patio del fondo
+        r.at(0, 0); r.rect('PISO', 0, 14.2, W, 17.2)
+        for i in range(1, int(W / .3)): r.line('PISO', (i * .3, 14.2), (i * .3, 16.2))
+        r.rect('VEGETACION', 0, 16.2, W, 17.2); r.plant(1.2, 16.7, .4); r.plant(W - 1.2, 16.7, .4)
+        if galeria:
+            r.at(0, 0); r.rect('ESCALERA', 0, 14.2, W, 14.32); [r.line('ESCALERA', (x, 14.2), (x, 16.2), True) for x in (.2, W / 2, W - .2)]; r.at(0, 0); r.rect('MESADAS', W - 2.2, 15.6, W, 16.2); r.text('Parrilla', W - 1.1, 15.4, .14); r.dining(1.4, 14.9, 3.4, 15.8, 3)
+        CARS[id] = [(1.45, .25), (3.95, .25)]
+        r.at(0, 0)
+        for t_, x, y in [('Cochera', 2.7, 5.15), ('Lavadero', 1.3, 8.45), ('Toilette', tx + .55, 3.75), ('Hall', (5.4 + tx) / 2, 2.0), ('Escalera', 3.95, 6.3),
+                         ('Cocina comedor estar', W / 2 + .8, 13.6), ('Patio' if not galeria else 'Galería y patio', W / 2, 17.55)] + ([('Estudio', (6.4 + W) / 2, 8.75)] if estudio else []) + ([('Patio', (6.8 + W) / 2, 8.75)] if patio else []):
+            r.text(t_, x, y, .18)
+        r.cota('h', -.85, [0, 5.4, W]); r.cota('h', -1.35, [0, W]); r.cota('v', -.85, [0, 5.6, 9.0, 14.0]); r.cota('v', -1.35, [0, 14.0])
+        titulo(r, 0, 'PLANTA BAJA', 'N.P.T. +0,00')
+        # ---------- PLANTA ALTA ----------
+        X = lambda v: v + OX
+        WA = lambda x0, y0, x1, y1: r.wall(X(x0), y0, X(x1), y1)
+        CA = lambda x0, y0, x1, y1: r.cut(X(x0), y0, X(x1), y1)
+        shell(r, [(0, 0), (W, 0), (W, D), (0, D)], OX)
+        WA(0, 4.2 - h, W, 4.2 + h); WA(4.2 - h, 0, 4.2 + h, 4.2)
+        CA(3.1, 4.1, 3.9, 4.3); r.door(X(3.9), 4.2, .8, 180, 90); CA(4.5, 4.1, 5.3, 4.3); r.door(X(4.5), 4.2, .8, 0, -90)
+        r.bed(X(0), 2.0, -90, 1.4); r.night(X(0), .9, -90, .42); r.night(X(0), 3.1, -90, .42); r.ward(X(3.58), 0, X(4.2 - h), 2.4, 'rRe', 'slide', 'W')
+        r.bed(X(W), 2.0, 90, 1.4); r.night(X(W), .9, 90, .42); r.night(X(W), 3.1, 90, .42); r.ward(X(4.2 + h), 0, X(4.82), 2.4, 'rRc', 'slide', 'E')
+        r.win((X(1.0), -.2, X(3.2), 0), 0, 0, 2); r.win((X(5.2), -.2, X(W - .6), 0), 0, 0, 2)
+        WA(2.6 - h, 5.6, 2.6 + h, 10.2); WA(0, 5.6 - h, 2.6, 5.6 + h); CA(1.0, 5.5, 1.75, 5.7); r.door(X(1.0), 5.6, .75, 0, 90)                 # baño
+        r.tub(X(1.3), 9.8, 180, 1.7, .80, 'in'); r.wc(X(0), 7.8, -90); r.bidet(X(0), 7.15, -90); r.top(X(2.08), 6.7, X(2.6 - h), 8.3); r.basin(X(2.6 - h), 7.5, 90, .5, .36, .07)
+        r.at(0, 0); r.rect('BARANDAS', X(2.75), 6.70, X(2.80), 9.0); r.rect('BARANDAS', X(2.75), 6.70, X(5.15), 6.76)
+        r.stairs(X(2.75), 6.76, X(3.85), 9.0, 8); r.stairs(X(4.05), 6.76, X(5.15), 9.0, 8); r.at(0, 0); r.rect('ESCALERA', X(2.75), 5.6 + h, X(5.15), 6.76); r.line('ESCALERA', (X(4.6), 8.85), (X(4.6), 7.0)); r.poly('ESCALERA', [(X(4.5), 7.18), (X(4.6), 7.0), (X(4.7), 7.18)], False, False); r.text('Baja', X(4.6), 9.45, .14)
+        if patio:
+            px = 6.8; WA(px - h, 5.6 - h, px + h, 9.0 + h); WA(px, 5.6 - h, W, 5.6 + h); WA(px, 9.0 - h, W, 9.0 + h); r.win((X(px - h), 6.0, X(px + h), 8.6), 0, 0, 2); r.at(0, 0); r.text('Vacío del patio', X((px + W) / 2), 7.3, .14)
+        else:
+            r.ward(X(W - .6), 4.2 + h, X(W), 6.6, 'ee', 'hinge', 'W'); r.armchair(X(W - .7), 8.4, -90); r.table(X(W - .7), 7.55, .25)
+        WA(0, 10.2 - h, W, 10.2 + h); CA(3.0, 10.1, 3.8, 10.3); r.door(X(3.0), 10.2, .8, 0, 90)
+        sb = W - 2.6; WA(sb - h, 10.2, sb + h, 14.0); CA(sb - h, 12.6, sb + h, 13.3); r.door(X(sb), 13.3, .7, -90, 90)
+        r.bed(X(2.5), 14.0, 180, 1.6); r.night(X(1.38), 14.0, 180, .45); r.night(X(3.62), 14.0, 180, .45); r.ward(X(sb - .62 - h), 10.2 + h, X(sb - h), 12.4, 'rRec', 'slide', 'W')
+        r.shower(X(W - 1.0), 13.0, X(W), 14.0, 'N'); r.glass(X(W - 1.0), 13.0, X(W - 1.0), 14.0); r.wc(X(W), 11.9, 90); r.bidet(X(W), 11.25, 90); r.top(X(sb + h + .1), 10.2 + h, X(sb + 1.25), 10.75); r.basin(X(sb + .7), 10.2 + h, 0, .5, .36, .07)
+        r.win((X(.8), 14.0, X(4.2), 14.2), 0, 0, 2); r.win((X(sb + .2), 14.0, X(W - 1.1), 14.2), 0, 0, 1)
+        r.at(0, 0)
+        for t_, x, y in [('Dormitorio 2', 2.1, 3.7), ('Dormitorio 3', (4.2 + W) / 2 - .4, 3.7), ('Baño', 1.3, 6.3), ('Hall', 4.0, 4.9), ('Escalera', 3.95, 6.3),
+                         ('Dormitorio principal', sb / 2, 10.75), ('Baño', sb + 1.0, 12.2)] + ([] if patio else [('Estar íntimo', W - 1.4, 9.6)]):
+            r.text(t_, X(x), y, .18)
+        r.cota('h', -.85, [X(0), X(4.2), X(W)]); r.cota('h', -1.35, [X(0), X(W)])
+        r.cota('v', W + OX + .85, [0, 4.2, 5.6, 10.2, 14.0]); r.cota('v', W + OX + 1.35, [0, 14.0])
+        titulo(r, OX, 'PLANTA ALTA', 'N.P.T. +2,90')
+    @room('amb-casa-2p-02', 'Casa en dos plantas en lote angosto, con cochera doble, tres dormitorios y patio al fondo',
+          'Two-storey house on a narrow lot, with double garage, three bedrooms and back yard', C, 8.0, 14.0, .20)
+    def f(r): lote(r, 'amb-casa-2p-02', 8.0)
+    @room('amb-casa-2p-03', 'Casa en dos plantas con cochera doble, estudio, tres dormitorios y patio',
+          'Two-storey house with double garage, study, three bedrooms and yard', C, 9.0, 14.0, .20)
+    def f(r): lote(r, 'amb-casa-2p-03', 9.0, estudio=True)
+    @room('amb-casa-2p-04', 'Casa en dos plantas con patio interior, cochera doble y tres dormitorios',
+          'Two-storey house with inner courtyard, double garage and three bedrooms', C, 10.0, 14.0, .20)
+    def f(r): lote(r, 'amb-casa-2p-04', 10.0, patio=True)
+    @room('amb-casa-2p-05', 'Casa en dos plantas con galería y parrilla, cochera doble y tres dormitorios',
+          'Two-storey house with porch and barbecue, double garage and three bedrooms', C, 8.66, 14.0, .20)
+    def f(r): lote(r, 'amb-casa-2p-05', 8.66, galeria=True)
+
 if __name__ == '__main__':
     # Sólo las casas: dibuja cada una y la suma al índice sin tocar los demás ambientes ni las vistas de baños.
     import sys, os, json
@@ -149,5 +238,5 @@ if __name__ == '__main__':
         r.svg(f'{A.OUT}/{id}.svg', .13)
         it = dict(id=id, es=f'{es} · {n(W, ",")} × {n(Dp, ",")} m', en=f'{en} · {n(W, ".")} × {n(Dp, ".")} m', cat=cat, type='room', w=W, d=Dp)
         if id in have: D['items'][have[id]] = it
-        else: D['items'].insert(next(i for i, x in enumerate(D['items']) if x['id'] == 'amb-depto-02') + 1, it)
+        else: D['items'].insert(max(i for i, x in enumerate(D['items']) if x['id'] == 'amb-depto-02' or x['id'].startswith('amb-casa-')) + 1, it); have = {x['id']: i for i, x in enumerate(D['items'])}
     json.dump(D, open(I, 'w'), ensure_ascii=False, indent=0); print(len(D['items']), 'ambientes')
