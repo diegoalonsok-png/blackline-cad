@@ -1,0 +1,31 @@
+name: Styles intense sun evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['styles/app.mjs','styles/engine.mjs','styles/interior.mjs','styles/solar-detail.mjs','styles/sun-preset.mjs','styles/axo.mjs','styles/index.html','axo/looks.js','tests/styles-intense-sun*.test.cjs','viewer-next/app.mjs','viewer-next/index.html','viewer/index.html','tests/viewer-next-browser.test.cjs','.github/workflows/styles-intense-sun.yml']
+permissions:
+  contents: read
+jobs:
+  sun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: command -v pdfinfo && command -v pdftotext && command -v pdftoppm || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - run: |
+          node --test --test-concurrency=1 tests/styles-intense-sun.test.cjs tests/styles-intense-sun-browser.test.cjs tests/styles-sanitary-solar-compact.test.cjs tests/viewer-next-browser.test.cjs
+          test -s /tmp/intense-sun/intense-sun.pdf
+          test -s /tmp/intense-sun/intense-sun.png
+          test -s /tmp/intense-sun/intense-sun-section-crop.png
+          test -s /tmp/intense-sun/intense-sun-section-screen.png
+        env:
+          INTENSE_SUN_EVIDENCE_DIR: /tmp/intense-sun
+      - uses: actions/upload-artifact@v4
+        with:
+          name: styles-intense-sun
+          path: /tmp/intense-sun/
+          if-no-files-found: error
+          retention-days: 7

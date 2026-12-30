@@ -3,7 +3,7 @@
    el 3D bloqueado. Mientras se mueve dibuja a tamaño simple; al quedarse quieto, al doble y suavizado. */
 import {centralFrame} from './perspective-flat.mjs?v=1';import {solids,faces} from './model.mjs';import {caps} from './caps.mjs';
 import {depthInk} from './technical-section.mjs?v=1';
-import {LOOKS} from './looks.js?v=5';import {MATS} from './colors.mjs';import {revealFaces,planeOwner} from './window-reveal.mjs';
+import {LOOKS} from './looks.js?v=6';import {MATS} from './colors.mjs';import {revealFaces,planeOwner} from './window-reveal.mjs';
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),pack=(r,g,b)=>255<<24|b<<16|g<<8|r;
 const shadeOf=n=>n[2]>.6?1:n[2]<-.6?.72:Math.abs(n[0])>Math.abs(n[1])?(n[0]>0?.9:.86):(n[1]<0?.965:.84);
 function hash(...a){let h=2166136261;for(const v of a){h^=v|0;h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1540483477);h^=h>>>15;return h||1}
