@@ -5,5 +5,56 @@
 #viewer-print-top:disabled,#pdf:disabled{opacity:.45;cursor:not-allowed}
 #viewer-sheet-status{display:block;margin:8px 0;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
 #viewer-source-note{color:inherit;border-left:3px solid #f6b443;padding-left:8px}
-@media(max-width:700px){header{position:sticky;top:0;z-index:20}header nav{flex-wrap:wrap}#viewer-print-top{min-height:36px}}
+
 @media print{#viewer-print-top{display:none!important}}
+
+/* Phone/tablet-only: keep the source sheet and print scale unchanged.
+ * The compact sticky header has one scrollable navigation row; Print stays
+ * in the brand row even when the navigation links scroll horizontally. */
+@media(max-width:1100px){
+ html{scroll-padding-top:92px}
+ header{position:sticky;top:0;z-index:20;background:var(--paper);display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:8px 12px;min-width:0;box-sizing:border-box}
+ header .brand{display:flex;align-items:center;min-height:36px;max-width:calc(100% - 126px);width:max-content;white-space:nowrap}
+ header nav{position:static;display:flex;flex-wrap:nowrap;align-items:center;gap:6px 14px;width:100%;min-width:0;max-width:100%;margin:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+ header nav>a,header nav>button{flex:0 0 auto;white-space:nowrap}
+ header nav>a{font-size:14px;padding:5px 0}
+ #viewer-print-top{position:absolute;top:8px;right:12px;min-height:36px;max-width:126px;white-space:nowrap;margin:0}
+ #viewer-print-top:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+ .lib,.work,.side,.stage{min-width:0;max-width:100%;box-sizing:border-box}
+ #rooms-strip{min-width:0;max-width:100%}
+ .side .f,.side .f input,.side .f select,.side .two>*{min-width:0;max-width:100%;box-sizing:border-box}
+ .side .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sheet{min-width:0;max-width:100%;width:100%;box-sizing:border-box;grid-template-columns:minmax(0,1fr);overflow:hidden}
+ #sheet>svg{min-width:0;max-width:100%;height:auto}
+ #swatch{min-width:0;box-sizing:border-box}
+ #swatch .sq{flex-wrap:wrap;justify-content:center;max-width:100%}
+}
+@media(max-width:880px){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .lib{padding:10px 12px}
+ .side{padding:18px 14px 28px}
+ #sheet{padding:12px}
+ #sheet>svg{max-height:70vh}
+ .out{padding:10px}
+}
+@media(max-width:540px){
+ header{padding:6px 10px;gap:3px}
+ header .brand{font-size:17px;min-height:34px;max-width:calc(100% - 122px)}
+ #viewer-print-top{top:6px;right:10px;min-height:34px;padding:5px 9px;font-size:13px}
+ header nav>a,header nav>button{font-size:12px}
+ header nav{gap:6px 12px}
+ .side{padding:16px 12px 24px}
+ .side .two{grid-template-columns:minmax(0,1fr)}
+ #styles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #styles button{min-width:0;overflow-wrap:anywhere}
+ #swatch{margin:8px 6px 0;padding:8px;max-width:calc(100% - 12px);gap:6px 8px}
+ #swatch .sq{gap:6px}
+ #swatch .sets{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:100%}
+ #swatch .sets button{min-width:0;padding:3px;gap:2px}
+ #swatch .sets i{width:11px}
+ #sheet{padding:10px}
+}
+@media(max-width:360px){
+ #styles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{header{position:static}#viewer-print-top{display:none!important}}
