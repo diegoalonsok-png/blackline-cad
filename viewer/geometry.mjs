@@ -71,10 +71,16 @@ function overlaysSVG(overlays,T,f,geometry,es,visibleIds,presentation){const out
 function printSpace(S,partial){if(!partial)return S;const room={...S.room,y:S.room.y+7,h:S.room.h-7};return {...S,room};}
 const paperMargins=margin=>[10,15,20].includes(margin)?[margin,margin,margin,margin]:undefined;
 const paperPad=overlays=>overlays.some(o=>o.type==='overall'||o.type==='dimension')?12:5;
+const scaleCandidates=minimum=>{const scales=[minimum,...SCALES.filter(n=>n>minimum)];for(let p=1000;p<1e9;p*=10)for(const n of [2*p,5*p,10*p])if(n>minimum)scales.push(n);return scales};
+export function fitOnPaper(drawing,{unitCode,paper='A3',portrait=false,margin=null,overlays=[],partial=false,es=true},Sheets){
+ const f=unitFactor(unitCode);if(!f||!drawing||!Number.isFinite(drawing.w)||!Number.isFinite(drawing.h))return null;
+ const S=printSpace(Sheets.sheet({family:'iso',name:paper,portrait,margins:paperMargins(margin),lang:es?'es':'en'}),partial),pad=paperPad(overlays),w=Math.max(drawing.w,1e-9),h=Math.max(drawing.h,1e-9);
+ // Fixed paper/orientation: choose the largest real drawing scale that fits, not an arbitrary screen zoom.
+ for(const scale of scaleCandidates(1)){const k=f*1000/scale;if(Sheets.spot(S,w*k+2*pad,h*k+2*pad))return {paper,portrait,scale};}return null;
+}
 export function fitSuggestion(drawing,{unitCode,paper='A3',portrait=false,scale=50,margin=null,overlays=[],partial=false,es=true},Sheets){
  const f=unitFactor(unitCode);if(!f||!drawing||!Number.isFinite(drawing.w)||!Number.isFinite(drawing.h))return null;
- const pad=paperPad(overlays),w=Math.max(drawing.w,1e-9),h=Math.max(drawing.h,1e-9),scales=[scale,...SCALES.filter(n=>n>scale)];
- for(let p=1000;p<1e9;p*=10)for(const n of [2*p,5*p,10*p])if(n>scale)scales.push(n);
+ const pad=paperPad(overlays),w=Math.max(drawing.w,1e-9),h=Math.max(drawing.h,1e-9),scales=scaleCandidates(scale);
  for(const n of scales)for(const p of [paper,...PAPERS.filter(q=>q!==paper)])for(const tall of [portrait,!portrait]){const S=printSpace(Sheets.sheet({family:'iso',name:p,portrait:tall,margins:paperMargins(margin),lang:es?'es':'en'}),partial),k=f*1000/n;if(Sheets.spot(S,w*k+2*pad,h*k+2*pad))return {paper:p,portrait:tall,scale:n};}return null;
 }
 export function makeSheet(parsed,{unitCode=0,paper='A3',portrait=false,scale=50,fields={},hidden=new Set(),overlays=[],mono=false,gray=false,selected=null,es=true,draft=[],presentation=null,notes=[],margin=null,partial=false}={},Sheets){
