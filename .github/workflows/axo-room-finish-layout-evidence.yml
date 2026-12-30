@@ -1,0 +1,31 @@
+name: AXO compact room finish dialog evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/room-finish.mjs','axo/app.js','axo/index.html','tests/axo-room-finish-layout*.test.cjs','.github/workflows/axo-room-finish-layout-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  room-finish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check actual stock model, readable controls, whole-home scope and model geometry
+        env:
+          ROOM_FINISH_EVIDENCE_DIR: artifacts/room-finish
+        run: |
+          set -o pipefail
+          google-chrome --version
+          node --test --test-concurrency=1 tests/axo-room-finish-layout.test.cjs tests/axo-room-finish-layout-browser.test.cjs | tee /tmp/room-finish-layout.txt
+          grep -Eq '^# pass 2$' /tmp/room-finish-layout.txt
+          grep -Eq '^# skipped 0$' /tmp/room-finish-layout.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: room-finish-dialog-screenshots
+          path: artifacts/room-finish
+          if-no-files-found: ignore
