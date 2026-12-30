@@ -1,0 +1,34 @@
+name: AXO white-with-shadows evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/looks.js','axo/model.mjs','axo/flat.js','axo/draw.js','axo/sheets.mjs','axo/app.js','axo/index.html','axo/section-look.mjs','axo/view-style.mjs','tests/axo-white-shadow-browser.test.cjs','.github/workflows/axo-white-shadow-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  white-shadow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Actual neutral axon artwork and shadows in native CPU and WebGL
+        shell: bash
+        run: |
+          set -o pipefail
+          google-chrome --version
+          node --check axo/sheets.mjs
+          export AXO_WHITE_EVIDENCE=/tmp/white-shadow
+          node --test tests/axo-white-shadow-browser.test.cjs | tee /tmp/white-cpu.txt
+          grep -Eq '^# pass 1$' /tmp/white-cpu.txt
+          grep -Eq '^# skipped 0$' /tmp/white-cpu.txt
+          AXO_WHITE_GPU=1 node --test tests/axo-white-shadow-browser.test.cjs | tee /tmp/white-gpu.txt
+          grep -Eq '^# pass 1$' /tmp/white-gpu.txt
+          grep -Eq '^# skipped 0$' /tmp/white-gpu.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: white-shadow-axon-proof
+          path: /tmp/white-shadow

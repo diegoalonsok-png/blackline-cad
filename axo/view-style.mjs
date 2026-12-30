@@ -1,6 +1,6 @@
 /* Shortcuts for the renderer AXO already implements. Camera, geometry and sheet appearance are not changed here.
  * Mode 2 is visible-edge linework, not all hidden-edge wireframe. FlatStage has no style uniform. */
-import {LOOK_NAMES} from './looks.js?v=4';
+import {LOOK_NAMES} from './looks.js?v=7';
 const MODES=[['1','Shaded white model','Maqueta blanca sombreada'],['2','Linework · visible edges','Líneas · aristas visibles'],['3','X-ray','Rayos X']];
 export const styleValue=(hasMode,mode,ink)=>hasMode&&Number.isInteger(+mode)&&+mode>0&&+mode<=3?'mode:'+Number(mode):'ink:'+(Object.hasOwn(LOOK_NAMES,ink)?ink:'plugin');
 export function viewStyleOptions(hasMode,t){
