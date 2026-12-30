@@ -2,7 +2,7 @@ name: DWG DXF viewer physical PDF evidence
 on:
   pull_request:
     branches: [main]
-    paths: ['viewer/**','tests/viewer-geometry.test.cjs','tests/viewer-browser.test.cjs','tests/viewer-pdf-vector.test.cjs','tests/viewer-pdf-vector-browser.test.cjs','tests/viewer-cad-handoff.test.cjs','.github/workflows/viewer-evidence.yml']
+    paths: ['viewer/**','tests/viewer-geometry.test.cjs','tests/viewer-browser.test.cjs','tests/viewer-pdf-vector.test.cjs','tests/viewer-pdf-vector-browser.test.cjs','tests/viewer-cad-handoff.test.cjs','tests/viewer-paper-notes.test.cjs','tests/viewer-paper-notes-browser.test.cjs','tests/viewer-large-stock-controls.browser.cjs','.github/workflows/viewer-evidence.yml']
 permissions:
   contents: read
 jobs:
@@ -20,7 +20,7 @@ jobs:
         run: |
           google-chrome --version
           mkdir -p /tmp/blackline-viewer-proof
-          node --test --test-concurrency=1 tests/viewer-geometry.test.cjs tests/viewer-browser.test.cjs tests/viewer-pdf-vector.test.cjs tests/viewer-pdf-vector-browser.test.cjs tests/viewer-cad-handoff.test.cjs
+          node --test --test-concurrency=1 tests/viewer-geometry.test.cjs tests/viewer-browser.test.cjs tests/viewer-pdf-vector.test.cjs tests/viewer-pdf-vector-browser.test.cjs tests/viewer-cad-handoff.test.cjs tests/viewer-paper-notes.test.cjs tests/viewer-paper-notes-browser.test.cjs tests/viewer-large-stock-controls.browser.cjs
         env:
           BLACKLINE_VIEWER_EVIDENCE: /tmp/blackline-viewer-proof
       - uses: actions/upload-artifact@v4
