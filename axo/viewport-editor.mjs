@@ -69,7 +69,7 @@ export function mountViewportEditor({dialog, form, t, el, select, refresh}) {
   observer.observe(view);dialog.addEventListener('close',()=>observer.disconnect(),{once:true})
  }
  labels();
- return {get active(){return active},go,sync,display};
+ return {get active(){return active},go,sync,display,fitSheet(){zoom.set(1);refresh()}};
 }
 
 /** Explicit paper dimensions are independent of the scale of the view. */

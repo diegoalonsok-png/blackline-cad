@@ -267,3 +267,5 @@ body>header>#cad{white-space:nowrap;min-width:max-content;align-self:start}
 /* Move is distinct from the two square jamb stretch grips. */
 #opening-grips button[data-grip=move]{width:30px;height:26px;min-width:30px;min-height:26px;border-radius:13px;font-size:19px;line-height:24px;background:#075d98;box-shadow:0 0 0 1px #1689d5}
 #opening-grips [data-grip-trace="move-guide"]{stroke-dasharray:3 2;stroke-width:1.5}
+
+#sheets .vpClipboard{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px 10px;flex:none;min-width:0}#sheets .vpClipboard button{min-width:0;max-width:100%;white-space:nowrap;padding:5px 3px;font-size:12px;overflow:hidden;text-overflow:ellipsis}@media(max-width:650px){#sheets.vpExpanded>.vpTip{display:none}#sheets .vpClipboard{padding:2px 5px;gap:3px}#sheets .vpClipboard button{padding:3px 1px;font-size:12px;min-height:30px}}

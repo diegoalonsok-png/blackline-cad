@@ -1,0 +1,43 @@
+name: AXO viewport adjacent browser parity
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/sheets.mjs','axo/app.js','axo/index.html','axo/viewport-editor.mjs','axo/axo.css','.github/workflows/axo-viewport-adjacent-browser-parity.yml']
+permissions:
+  contents: read
+jobs:
+  adjacent-browser-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run unchanged baseline and candidate browser tests sequentially
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -o pipefail
+          google-chrome --version
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git worktree add --detach /tmp/axo-adjacent-baseline "$BASE_SHA"
+          git log -1 --format=%H
+          git -C /tmp/axo-adjacent-baseline log -1 --format=%H
+          cmp tests/styles-native-solar-browser.test.cjs /tmp/axo-adjacent-baseline/tests/styles-native-solar-browser.test.cjs
+          # Use the identical synchronized Viewer test harness on both product trees.
+          cp tests/viewer-browser.test.cjs /tmp/axo-adjacent-baseline/tests/viewer-browser.test.cjs
+          cmp tests/viewer-browser.test.cjs /tmp/axo-adjacent-baseline/tests/viewer-browser.test.cjs
+          set +e
+          (cd /tmp/axo-adjacent-baseline && node --test --test-concurrency=1 tests/styles-native-solar-browser.test.cjs tests/viewer-browser.test.cjs) | tee /tmp/adjacent-baseline.txt
+          base=${PIPESTATUS[0]}
+          node --test --test-concurrency=1 tests/styles-native-solar-browser.test.cjs tests/viewer-browser.test.cjs | tee /tmp/adjacent-candidate.txt
+          candidate=${PIPESTATUS[0]}
+          echo "Baseline exit=$base candidate exit=$candidate"
+          set -e
+          test "$base" = 0 && test "$candidate" = 0
+          grep -Eq '^# pass 2$' /tmp/adjacent-baseline.txt
+          grep -Eq '^# pass 2$' /tmp/adjacent-candidate.txt
+          grep -Eq '^# skipped 0$' /tmp/adjacent-baseline.txt
+          grep -Eq '^# skipped 0$' /tmp/adjacent-candidate.txt

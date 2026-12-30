@@ -1,0 +1,24 @@
+name: AXO viewport clipboard evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/sheets.mjs','axo/app.js','axo/index.html','axo/axo.css','tests/axo-viewport-editor-browser.test.cjs','tests/axo-viewport-clipboard-evidence.browser.cjs','.github/workflows/axo-viewport-clipboard-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  viewport-clipboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify real Styles handoff copy, page independence and deletion undo
+        shell: bash
+        run: |
+          set -o pipefail
+          google-chrome --version
+          node --test --test-concurrency=1 tests/axo-viewport-clipboard-evidence.browser.cjs tests/axo-viewport-editor-browser.test.cjs | tee /tmp/viewport-clipboard.txt
+          grep -Eq '^# pass 2$' /tmp/viewport-clipboard.txt
+          grep -Eq '^# skipped 0$' /tmp/viewport-clipboard.txt
