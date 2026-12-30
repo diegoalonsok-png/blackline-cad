@@ -131,7 +131,9 @@ export function cleanPiece(e,deep=0){
  if(['door','window','glassdoor'].includes(e.o)&&e.p?.frame===undefined)delete p.frame;
  if(e.o==='slab'){if(e.p?.drainageUse===undefined)delete p.drainageUse;if(e.p?.fallDirection===undefined)delete p.fallDirection;if(e.p?.fallDestination===undefined)delete p.fallDestination}
  const r={o:e.o,p,x:fin(e.x,0),y:fin(e.y,0),z:fin(e.z,0,-100,1000),r:((fin(e.r,0)%360)+360)%360,c:Number.isInteger(e.c)&&e.c>=0&&e.c<8?e.c:T.c};
- // Straight-wall thickness retains exact metric/inch input, including after removing an assembly. Other parameters retain their established rounding.\n if(e.o==='wall'&&Number.isFinite(e.p?.t))p.t=Math.min(1,Math.max(.05,e.p.t));\n if(e.o==='wall'&&e.wood){const a=woodAssembly(e.wood);if(a){r.wood=a.profile;p.t=a.metres}}
+ // Straight-wall thickness retains exact metric/inch input, including after removing an assembly. Other parameters retain their established rounding.
+ if(e.o==='wall'&&Number.isFinite(e.p?.t))p.t=Math.min(1,Math.max(.05,e.p.t));
+ if(e.o==='wall'&&e.wood){const a=woodAssembly(e.wood);if(a){r.wood=a.profile;p.t=a.metres}}
  if(['sofa','armchair','desk','wardrobe','basin'].includes(e.o)&&Number.isFinite(e.p?.d)){
   p.d=fin(e.p.d,.6,.2,1.6);
   if(['sofa','armchair'].includes(e.o)&&Number.isFinite(e.p.w))p.w=fin(e.p.w,1,.35,5);

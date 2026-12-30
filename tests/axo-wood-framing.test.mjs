@@ -14,7 +14,8 @@ test('actual dressed dimensions and editable layer sums, no region automatic con
  assert.equal(unchanged.p.t,.23);assert.equal(unchanged.wood,undefined);
  const next=cleanPiece({...raw,wood:{id:'2x6-exterior',cladding:.875,sheathing:.5,wrb:.03,datum:'sheathing',spacing:24}});
  near(next.p.t,(.5+5.5+.5+.03+.875)*.0254);assert.equal(next.x,2);assert.equal(next.y,1);assert.equal(next.r,90);
- const manual=cleanPiece({...next,wood:null});near(manual.p.t,next.p.t);assert.equal(manual.wood,undefined);\n const a=woodAssembly(next.wood);near(a.spacing,.6096);
+ const manual=cleanPiece({...next,wood:null});near(manual.p.t,next.p.t);assert.equal(manual.wood,undefined);
+ const a=woodAssembly(next.wood);near(a.spacing,.6096);
  const lines=woodReferenceLines(next,'face-of-stud');assert.equal(lines.length,2);
  near(lines[1].offsetMetres-lines[0].offsetMetres,5.5*.0254);near(lines[0].a[1],-1);near(lines[0].b[1],3);
  const center=woodReferenceLines(next,'centerline')[0];near(center.offsetMetres,(lines[0].offsetMetres+lines[1].offsetMetres)/2);
