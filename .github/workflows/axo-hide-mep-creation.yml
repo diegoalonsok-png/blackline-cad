@@ -1,0 +1,17 @@
+name: AXO hide unreleased MEP creation UI evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/sheets.mjs','tests/axo-hide-mep-creation-browser.test.cjs','.github/workflows/axo-hide-mep-creation.yml']
+permissions:
+  contents: read
+jobs:
+  public-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/axo-hide-mep-creation-browser.test.cjs
