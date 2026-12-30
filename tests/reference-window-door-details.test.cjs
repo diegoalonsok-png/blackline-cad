@@ -29,7 +29,7 @@ test('eight original window/door detail assets are deterministically generated, 
  assert.equal(d[3].referenceDimensions.leafThicknessM,.04);assert.equal(d[4].referenceDimensions.panelWidthM,.75);
  assert.deepEqual(d[5].referenceDimensions.frameM,[.027,.044]);
  const rects=q=>q.primitives.filter(p=>p.t==='polyline'&&p.closed&&p.points.length===4).map(p=>[n(Math.max(...p.points.map(x=>x[0]))-Math.min(...p.points.map(x=>x[0]))),n(Math.max(...p.points.map(x=>x[1]))-Math.min(...p.points.map(x=>x[1])))]),has=(q,w,h)=>assert.ok(rects(q).some(p=>p[0]===w&&p[1]===h),q.id+' physical '+w+'x'+h+' m');
- has(d[0],1.8,2.2);has(d[2],.83,1.75);has(d[3],.9,2.1);has(d[3],.79,.04);has(d[3],.33,.2);has(d[3],.055,.1);has(d[4],3,2.4);has(d[5],.044,.027);
+ has(d[0],1.8,2.2);has(d[2],.83,1.75);has(d[3],.9,2.1);has(d[3],.79,.04);has(d[3],.33,.2);has(d[3],.055,.1);has(d[4],3,2.4);const wood=d[3],open=wood.primitives.find(p=>p.t==='polyline'&&!p.closed&&p.layer==='A-DET-OCULTO'&&p.points.length===25);assert.ok(open&&Math.max(...open.points.map(q=>q[1]))<.20,'plan swing separated below elevation label/cotas');has(d[5],.044,.027);
  const divider=d[4].primitives.filter(q=>q.t==='line'&&q.layer==='A-DET-CORTE'&&q.a[0]===q.b[0]&&Math.abs(Math.abs(q.b[1]-q.a[1])-2.4)<1e-8).map(q=>q.a[0]);assert.ok([.75,1.5,2.25].every(x=>divider.includes(x)),'actual equal steel panel divisions');
  assert.match(d[1].referenceDimensions.scale,/not stated/);assert.match(d[6].referenceDimensions.openingWidthNote,/scope unverified/);assert.match(d[7].referenceDimensions.scale,/no legible dimensions/);assert.equal(d[7].referenceDimensions.families.length,5);
 });

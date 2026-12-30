@@ -70,10 +70,12 @@ function woodDoor(){
  const {line,box,poly,dimH,dimV,arc,material,leader,label,title,note,circle}=b;
  title(0,2.98,'PUERTA MADERA | 900 x 2100',.054);
  box(0,.7,.9,2.1,'cut');box(.045,.7,.81,2.045,'frame');for(let x=.12;x<.8;x+=.14)line(x,.75,x,2.7,'hatch');circle(.78,1.72,.019);line(.78,1.72,.69,1.72);dimH(0,.9,.7,-.12,'900');dimV(.7,2.8,0,-.14,'2100');label(.45,.43,'ALZADO',.04);
- material(0,-.16,.33,.2,.035);material(1.23,-.16,.30,.2,.035);box(.33,-.11,.055,.10,'cut');box(1.175,-.11,.055,.10,'cut');box(.385,-.11,.79,.04,'frame');box(.385,-.11,.04,.79,'frame');arc(.385,-.11,.79,0,90,'hidden');label(.8,-.32,'PLANTA',.04);
- dimH(.33,1.23,-.16,-.08,'900',.028);dimV(-.16,.04,0,-.105,'200',.027);leader(.405,.54,1.52,.55,'Hoja ref. 40 mm',.032);
+ const planStart=b.P.length;material(0,-.16,.33,.2,.035);material(1.23,-.16,.30,.2,.035);box(.33,-.11,.055,.10,'cut');box(1.175,-.11,.055,.10,'cut');box(.385,-.11,.79,.04,'frame');box(.385,-.11,.04,.79,'frame');arc(.385,-.11,.79,0,90,'hidden');label(.8,-.32,'PLANTA',.04);
+ dimH(.33,1.23,-.16,-.08,'900',.028);dimV(-.16,.04,0,-.105,'200',.027);leader(.405,.54,1.02,.55,'Hoja ref. 40 mm',.032);
+ // Separate stacked plan from elevation: this is a drawing layout translation only.
+ const dy=-.55,shift=p=>{p[1]=rnd(p[1]+dy)};for(const q of b.P.slice(planStart)){if(q.t==='line'){shift(q.a);shift(q.b)}else if(q.t==='polyline')q.points.forEach(shift);else if(q.t==='circle')shift(q.c);else if(q.t==='text')shift(q.p)}
  const X=1.69;material(X,.70,.20,2.10,.065);box(X+.045,.70,.10,2.10,'cut');box(X+.075,.70,.04,2.045,'frame');dimH(X+.045,X+.145,2.8,.15,'100',.032);dimH(X+.075,X+.115,.7,-.15,'40',.026);label(X+.11,.43,'CORTE',.038);
- note(0,-.49,'Ref. marco 100 mm, muro 200 mm, hoja 40 mm. Ajustar encuentro y herrajes.',.033);note(0,-.56,'Esquema orientativo · verificar proyecto y fabricante · NO APTO PARA OBRA',.028);
+ note(0,-1.04,'Ref. marco 100 mm, muro 200 mm, hoja 40 mm. Ajustar encuentro y herrajes.',.033);note(0,-1.11,'Esquema orientativo · verificar proyecto y fabricante · NO APTO PARA OBRA',.028);
  return b.finish();
 }
 function steelSlider(){
