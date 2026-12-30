@@ -1,10 +1,10 @@
 /* Dedicated handoff schedules: one editable elevation/plan card per source
    opening type, with fixed 1:50 geometry; no artificial sizes. */
-import {joinery} from './joinery.mjs';
-export function handoffJoinery(rows,summary,es,num){
+import {joinery} from './joinery.mjs?v=regional1';
+export function handoffJoinery(rows,summary,es,num,ratio=globalThis.BlacklineUnits?.us?48:50){
  const S=[];if(!summary||!rows.length)return S;
  const limit=16,body=summary.rows.slice(1);for(let i=0;i<body.length;i+=limit){const r=[summary.rows[0],...body.slice(i,i+limit)],part=Math.floor(i/limit)+1,total=Math.ceil(body.length/limit);S.push({...summary,rows:r,H:(r.length+1)*5,joineryList:true,title:summary.title+(total>1?' · '+part+'/'+total:'')})}
- for(const r of rows){const q=joinery([r],es,num,560);if(!q)continue;S.push({...q,joineryCard:r.id,joineryCount:r.n,joineryKind:r.kind,title:r.id+' · '+(es?'Cant. ':'Qty ')+r.n+' · '+(globalThis.BlacklineUnits?.us?globalThis.BlacklineUnits.scale(48):'1:50'),note:es?'Planta y vista':'Plan and elevation'})}
+ for(const r of rows){const q=joinery([r],es,num,560,ratio);if(!q)continue;S.push({...q,joineryCard:r.id,joineryCount:r.n,joineryKind:r.kind,title:r.id+' · '+(es?'Cant. ':'Qty ')+r.n+' · '+(ratio===48?`1/4\" = 1'-0\"`:'1:'+ratio),note:es?'Planta y vista':'Plan and elevation'})}
  return S;
 }
 /* Keep data first and card rows aligned to the top. No nested arbitrary
