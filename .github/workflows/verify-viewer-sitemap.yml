@@ -1,0 +1,23 @@
+name: Viewer sitemap and canonical evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'sitemap.xml'
+      - 'robots.txt'
+      - 'viewer/index.html'
+      - 'portal/index.html'
+      - 'tests/viewer-sitemap.test.cjs'
+      - '.github/workflows/verify-viewer-sitemap.yml'
+permissions:
+  contents: read
+jobs:
+  sitemap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 --version && node --test tests/viewer-sitemap.test.cjs
