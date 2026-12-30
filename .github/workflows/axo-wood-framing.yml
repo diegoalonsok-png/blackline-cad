@@ -1,0 +1,22 @@
+name: AXO wood framing assemblies
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/wood-framing.mjs', 'axo/wood-framing-ui.mjs', 'axo/pieces.mjs', 'axo/edit.js', 'tests/axo-wood-framing.test.mjs', 'tests/axo-wood-framing-browser.test.cjs', '.github/workflows/axo-wood-framing.yml']
+permissions:
+  contents: read
+jobs:
+  wood-framing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Verify actual dressed dimensions and native wall editor
+        run: |
+          set -o pipefail
+          google-chrome --version
+          node --test --test-concurrency=1 tests/axo-wood-framing.test.mjs tests/axo-wood-framing-browser.test.cjs | tee /tmp/axo-wood-framing.log
+          grep -Eq '^# pass 3$' /tmp/axo-wood-framing.log
+          grep -Eq '^# skipped 0$' /tmp/axo-wood-framing.log
