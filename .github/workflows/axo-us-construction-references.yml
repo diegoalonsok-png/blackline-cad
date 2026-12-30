@@ -1,0 +1,27 @@
+name: AXO USA construction references
+on:
+  pull_request:
+    paths:
+      - 'axo/us-construction-references.mjs'
+      - 'axo/reference-detail-*.mjs'
+      - 'assets/arq-details/v1/ref-us-*'
+      - 'tests/axo-us-construction*'
+      - '.github/workflows/axo-us-construction-references.yml'
+jobs:
+  exact-native-and-sheet-print:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: google-chrome --version
+      - run: node --test tests/axo-us-construction-references.test.cjs tests/axo-reference-detail-palette.test.cjs
+      - run: US_DETAIL_EVIDENCE_DIR=us-detail-evidence node --test tests/axo-us-construction-references-browser.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: us-reference-pdfs
+          path: us-detail-evidence/
+          if-no-files-found: ignore
