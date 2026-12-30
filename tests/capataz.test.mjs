@@ -20,6 +20,8 @@ test('the published typologies are approved by the foreman, with the line weight
   assert.equal(l.filter(e=>e.missingWindow?.k==='windowConflict').length,conflicts.length,code);
   if(l.length>conflicts.length)left.push(code);else ok++;assert.ok(!l.some(e=>e.level==='error')||/^T-2D-P-1[13]/.test(code),code+' '+l.map(e=>e.en).join(' | '))
   const w=[...t.replace(/\r/g,'').matchAll(/\n  0\nLAYER\n[\s\S]*?\n  2\n([^\n]+)[\s\S]*?\n370\n\s*(-?\d+)/g)].map(m=>[m[1].trim(),+m[2]]),get=n=>w.find(q=>q[0]===n)?.[1];
-  assert.equal(get('MUROS'),40,code);assert.equal(get('SANITARIOS'),15,code);assert.equal(get('PUERTAS'),9,code);assert.equal(get('VENTANAS'),9,code);assert.equal(get('COTAS'),0,code)}
+  assert.equal(get('MUROS'),40,code);assert.equal(get('SANITARIOS'),15,code);assert.equal(get('PUERTAS'),9,code);assert.equal(get('VENTANAS'),9,code);assert.equal(get('COTAS'),0,code);
+  if(w.some(x=>x[0]==='PLACARD'))assert.equal(get('PLACARD'),13,code)}
  /* Las que quedan con nota son baños donde la regla de la biblioteca (inodoro y bidé a 25 cm) pesa sobre la sugerencia de Capataz. */
- assert.ok(ok>=290,ok+' '+left.join(' '))});
+ /* Desde dic 2026 Capataz también mira que el placard apoye en un muro sin vanos y la pared larga del baño: 263 de 331 pasan sin notas. */
+ assert.ok(ok>=255,ok+' '+left.join(' '))});

@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 P = json.load(open(sys.argv[1]))
 INK = {'MUROS': (31, 31, 29), 'VENTANAS': (47, 120, 170), 'VIDRIO': (47, 120, 170), 'PUERTAS': (160, 105, 40), 'SANITARIOS': (30, 128, 124),
        'GRIFERIA': (30, 128, 124), 'ARTEFACTOS': (30, 128, 124), 'COCINA': (170, 128, 30), 'MESADAS': (170, 128, 30), 'EQUIPAMIENTO': (112, 72, 150),
-       'MOBILIARIO': (112, 72, 150), 'MUEBLES': (112, 72, 150), 'PLACARES': (98, 130, 40), 'VEHICULOS': (90, 110, 140), 'VEGETACION': (70, 130, 70),
+       'MOBILIARIO': (112, 72, 150), 'MUEBLES': (112, 72, 150), 'PLACAR': (98, 130, 40), 'VEHICULOS': (90, 110, 140), 'VEGETACION': (70, 130, 70),
        'COTAS': (90, 90, 90), 'TEXTOS': (40, 40, 40), 'ROTULO': (40, 40, 40), 'LOCALES': (210, 200, 180)}
 def ink(l):
     for k, v in INK.items():
