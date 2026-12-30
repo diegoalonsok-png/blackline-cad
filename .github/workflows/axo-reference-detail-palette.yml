@@ -8,7 +8,7 @@ permissions:
 jobs:
   reference:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,11 +16,12 @@ jobs:
           node-version: '22'
       - run: command -v pdftotext && command -v pdftoppm || (sudo apt-get update && sudo apt-get install -y poppler-utils)
       - run: |
-          node --test --test-concurrency=1 tests/axo-reference-detail-palette.test.cjs tests/axo-reference-detail-palette-browser.test.cjs
+          node --test --test-concurrency=1 tests/axo-reference-detail-palette.test.cjs tests/axo-reference-detail-palette-browser.test.cjs tests/axo-reference-detail-palette-material-browser.test.cjs
           test -s /tmp/reference-palette/reference-palette.pdf
           test -s /tmp/reference-palette/reference-suggested-10-15.pdf
           test -s /tmp/reference-palette/reference-all-eight.pdf
           test -s /tmp/reference-palette/reference-all-eight.png
+          test -s /tmp/reference-palette/reference-material-proof.pdf
         env:
           REFERENCE_PALETTE_EVIDENCE_DIR: /tmp/reference-palette
       - uses: actions/upload-artifact@v4

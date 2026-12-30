@@ -1,3 +1,4 @@
+import {materialRegistration} from './reference-detail-material.mjs';
 /* The original CAD construction-detail gallery sources. Native DXF in metres,
    no raster substitution or geometry guessed from thumbnails. */
 import {validatedDetails,detailText,detailPreview} from '../assets/axo-detail-library.mjs?v=1';
@@ -82,6 +83,7 @@ export async function loadReferenceGeometry(item,fetcher=fetch){
   let text;if(item.axoDetail)text=await detailText(item,fetcher);else{if(item.group==='mature'){if(!MATURE_IDS.includes(item.stem)||item.file!==WROOT+item.stem+'.dxf')throw Error('Invalid reference DXF URL')}else if(!safePath(item.file,DROOT,item.id+(item.file.includes('-en.dxf')?'-en':''),'dxf'))throw Error('Invalid reference DXF URL');const r=await fetcher(item.file);if(!r.ok)throw Error('Reference DXF unavailable');text=await r.text()}
   if(!globalThis.CAD2DDxfParser)await import('../cad-dxf-parser.js');const parsed=globalThis.CAD2DDxfParser.parse(text,{explodeInserts:true}),result=referencePrimitives(parsed);
   if(item.axoDetail){const preview=await detailPreview(text,item.source.block_entities);return {...item,...result,image:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(preview.svg)}}
-  return {...item,...result}
+  let material=null;if(item.group==='developed'&&item.image){try{const source=await fetcher(item.image);if(source.ok)material=materialRegistration(await source.text(),parsed.entities)}catch{}}
+  return {...item,...result,...(item.group==='developed'?{material,materialUnavailable:!material}:{})}
  })();cache.set(key,work);try{return await work}catch(e){cache.delete(key);throw e}
 }
