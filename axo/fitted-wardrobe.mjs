@@ -33,7 +33,7 @@ export function fittedWardrobe(spans,walls,openings,blocked=[]){
   for(const b of avoid){const ap=horizontal?[b[1],b[3]]:[b[0],b[2]],a=horizontal?[b[0],b[2]]:[b[1],b[3]];if(ap[0]<hi+.01&&ap[1]>lo-.01)runs=subtract(runs,a[0]-.035,a[1]+.035)}
   for(const [a,b] of runs){const width=Math.floor((b-a)*1000)/1000;if(width<.9)continue;const m=(a+b)/2,h=width/2,c=(back+front)/2,body=axesBox(m-h,m+h,Math.min(back,front),Math.max(back,front),horizontal),f=axesBox(m-h,m+h,lo,hi,horizontal);
    if(avoid.some(q=>overlap(f,q)))continue;
-   result.push({x:horizontal?m:c,y:horizontal?c:m,r:Math.round(Math.atan2(-nx,ny)/R),w:width,d:DEPTH,b:body,f});
+   result.push({x:horizontal?m:c,y:horizontal?c:m,r:(Math.round(Math.atan2(-nx,ny)/R)+360)%360,w:width,d:DEPTH,b:body,f});
   }
  }
  return result.sort((a,b)=>b.w-a.w)[0]||null;

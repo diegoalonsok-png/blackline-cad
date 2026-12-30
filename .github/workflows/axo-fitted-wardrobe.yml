@@ -15,4 +15,4 @@ jobs:
         with:
           node-version: '22'
       - run: node --test --test-concurrency=1 tests/axo-fitted-wardrobe.test.mjs tests/axo-fitted-wardrobe.browser.cjs | tee /tmp/fitted-wardrobe.txt
-      - run: grep -Eq '^# pass 4$' /tmp/fitted-wardrobe.txt && grep -Eq '^# skipped 0$' /tmp/fitted-wardrobe.txt && grep -Eq '^# fail 0$' /tmp/fitted-wardrobe.txt
+      - run: grep -Eq '^# pass 5$' /tmp/fitted-wardrobe.txt && grep -Eq '^# skipped 0$' /tmp/fitted-wardrobe.txt && grep -Eq '^# fail 0$' /tmp/fitted-wardrobe.txt

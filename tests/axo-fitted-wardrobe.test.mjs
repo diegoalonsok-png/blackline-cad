@@ -28,3 +28,12 @@ test('actual AXO room model furnishes only empty bedrooms/storage; protects livi
  const store=build(named('Guardado'));assert.ok(furnish(readHouse(store,store.spec).levels[0],[],[{s:'Guardado',x:0,y:0}]).some(q=>q.o==='wardrobe'));
  const existing=[{o:'wardrobe',x:0,y:1.5,z:0,r:0,p:{w:2,d:.6}},{o:'sofa',x:.3,y:1.2,z:0,r:0,p:{w:1.8,d:.9}}],bad=build(named('Estar',existing)),b=JSON.stringify(bad.spec),levels=levelsOf(bad,bad.spec),issues=review(levels[0]);assert.ok(issues.some(q=>/Placard y sofá/.test(q.es)&&!q.moves));assert.ok(issues.some(q=>/estar o circulación/.test(q.es)&&!q.moves));assert.deepEqual(furnish(readHouse(bad,bad.spec).levels[0],existing),[]);assert.equal(JSON.stringify(bad.spec),b);
 });
+test('public two-level Casa Gabriela DXF: existing furniture and source geometry survive review',async()=>{
+ const {readFileSync}=await import('node:fs'),{createRequire}=await import('node:module'),{planOf,piecesOf}=await import('../axo/plan.mjs'),{revised}=await import('../axo/revision.mjs'),{labelsFromPlan}=await import('../axo/room-use.mjs');
+ globalThis.window=globalThis;createRequire(import.meta.url)('../cad-dxf-parser.js');
+ const source=planOf(CAD2DDxfParser.parse(readFileSync(new URL('../assets/ambientes/v1/amb-casa-2p-01.dxf',import.meta.url),'latin1'),{explodeInserts:true,tagBlocks:true})),geom=piecesOf(revised(source),2.7,{roof:true}),m=build({type:'blank',extra:geom,roomLabels:labelsFromPlan(source)}),before=JSON.stringify(m.spec.extra),H=readHouse(m,m.spec),L=levelsOf(m,m.spec);
+ assert.equal(H.levels.length,2);assert.ok(m.spec.extra.length>30);let wardrobes=0,warnings=0;
+ for(const l of L){const q=l.items.filter(q=>/wardrobe|placard/i.test(q.name)),ids=new Set(q.map(t=>t.id)),notes=wardrobeReview(l);wardrobes+=q.length;warnings+=notes.length;assert.ok(notes.every(t=>!t.moves));assert.ok(review(l).every(t=>!(t.moves||[]).some(v=>ids.has(v.id))));}
+ for(const l of H.levels)furnish(l,m.spec.extra,source.labels||[]);
+ assert.ok(H.rooms>=10,'public stock model contains enclosed rooms');assert.equal(JSON.stringify(m.spec.extra),before);console.log('Public Casa Gabriela wardrobe audit',JSON.stringify({wardrobes,warnings,levels:H.levels.length,rooms:H.rooms,sourcePieces:m.spec.extra.length}));
+});
