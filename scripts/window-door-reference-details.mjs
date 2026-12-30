@@ -111,7 +111,28 @@ function monorail(){
  note(0,-.14,'Ref. 2 hojas; ancho 1000-1200 mm, H máxima 1200 mm (alcance a verificar).',.026);note(0,-.19,'Perfiles no reproducen sistema comercial. Verificar espesores, sello y drenaje.',.025);note(0,-.24,'NO APTO PARA OBRA · esquema original.',.023);
  return b.finish();
 }
-export function generatedDetails(){return [aluSlider(),aluVertical(),timberTilt(),woodDoor(),steelSlider(),ventTimber(),monorail()]}
+function doorTypologies(){
+ const b=builder({id:'ref-door-operation-typologies',es:'Cinco tipologías de puertas - abatibles y corredizas',en:'Five door operation types - hinged and sliding',scale:'1:50',tags:'detalle puerta tipologia puerta abatible simple doble corrediza dos hojas embutida bolsillo exterior elevation section plan single double hinged slider pocket external sliding',referenceDimensions:{scale:'Reference has no legible dimensions; all model geometry nominal and schematic only',families:['single hinged','double hinged','two sliding leaves','pocket sliding','surface sliding']}});
+ const {line,box,poly,material,arc,arrow,circle,title,label,note}=b;
+ title(0,8.48,'TIPOLOGÍAS DE PUERTAS / DOOR OPERATION TYPES',.105);
+ const types=[['01 · ABATIBLE SIMPLE','single'],['02 · ABATIBLE DOBLE','double'],['03 · CORREDIZA 2 HOJAS','two'],['04 · CORREDIZA EMBUTIDA','pocket'],['05 · CORREDIZA EXTERIOR','surface']];
+ for(let i=0;i<types.length;i++){const [name,k]=types[i],x=(i%3)*3.25,y=4.14-Math.floor(i/3)*4.14,w=k==='double'||k==='two'?1.50:.84,h=1.95,a=x+.18,p=y+1.19,z=x+2.60,leaf=k==='double'||k==='two'?w/2:w;
+  label(x+1.55,y+3.82,name,.084);label(a+w/2,y+3.45,'ALZADO',.061);label(z+.115,y+3.45,'CORTE',.061);
+  box(a,p,w,h,'cut');box(a+.04,p+.04,w-.08,h-.08);if(k==='double'||k==='two')line(a+leaf,p+.04,a+leaf,p+h-.04,'cut');
+  if(k==='single'||k==='double'){for(const u of k==='double'?[a+leaf-.10,a+leaf+.10]:[a+w-.10]){circle(u,p+.91,.018);line(u,p+.91,u+.045,p+.91)}poly([[a+.06,p+.06],[a+w-.06,p+h*.5],[a+.06,p+h-.06]],false,'hidden');if(k==='double')poly([[a+w-.06,p+.06],[a+leaf+.02,p+h*.5],[a+w-.06,p+h-.06]],false,'hidden')}
+  else {box(a-.04,p+h+.02,w+.08,.045,'frame');if(k==='two'){arrow(a+leaf*.26,p+.99,a+leaf*.72,p+.99);arrow(a+w-leaf*.26,p+.99,a+w-leaf*.72,p+.99)}else{arrow(a+w*.22,p+.99,a+w*.74,p+.99);box(a+w+.055,p,w-.07,h,'hidden');if(k==='pocket'){material(a+w+.055,p,w-.07,.12,.075);material(a+w+.055,p+h-.10,w-.07,.10,.075)}else line(a,p+h+.09,a+2*w,p+h+.09,'frame')}}
+  material(z,p+h,.24,.10,.045);material(z,p-.08,.24,.08,.045);box(z+.085,p,.051,h,'cut');if(k==='single'||k==='double')box(z+.055,p+h-.10,.115,.10);else{box(z+.035,p+h-.08,.15,.08);circle(z+.11,p+h-.10,.025);box(z+.055,p,.112,.05)}
+  label(x+1.50,y+1.02,'PLANTA',.061);const bY=y+.12,xL=a-.12,xR=a+w,wY=.16;material(xL,bY,.12,wY,.05);material(xR,bY,.16,wY,.05);
+  if(k==='single'||k==='double'){const r=leaf-.045;line(a,bY+.035,a,bY+.035+r,'frame');arc(a,bY+.035,r,0,90,'hidden');line(a,bY+.035,a+r,bY+.035,'hidden');if(k==='double'){line(a+w,bY+.035,a+w,bY+.035+r,'frame');arc(a+w,bY+.035,r,90,180,'hidden');line(a+w,bY+.035,a+w-r,bY+.035,'hidden')}}
+  else if(k==='two'){box(a+.025,bY+.035,leaf-.02,.045);box(a+leaf-.006,bY+.10,leaf-.02,.045);arrow(a+.075,bY+.32,a+leaf-.10,bY+.32);arrow(a+w-.075,bY+.39,a+leaf+.10,bY+.39)}
+  else {box(a+.02,bY+.035,w-.04,.047);const q=xR+.16;if(k==='pocket'){material(q,bY,w,.045,.06);material(q,bY+.115,w,.045,.06);box(q+.025,bY+.056,w-.05,.05,'hidden')}else{material(q,bY,w,.16,.07);box(q+.025,bY+.19,w-.05,.047,'hidden');line(a,bY+.25,q+w,bY+.25,'frame')}arrow(a+w*.3,bY+.35,a+w*.85,bY+.35)}
+  if(i!==2&&i!==4)line(x+3.12,y,x+3.12,y+3.88,'dim');
+ }
+ note(0,-.17,'Sin cotas legibles en la referencia. Geometría nominal únicamente para comparar operaciones.',.067);
+ note(0,-.30,'No define medidas, perfiles, herrajes, resistencias ni montaje. NO APTO PARA OBRA.',.067);
+ return b.finish();
+}
+export function generatedDetails(){return [aluSlider(),aluVertical(),timberTilt(),woodDoor(),steelSlider(),ventTimber(),monorail(),doorTypologies()]}
 export function bounds(d){const p=[];for(const q of d.primitives){if(q.t==='line')p.push(q.a,q.b);else if(q.t==='polyline')p.push(...q.points);else if(q.t==='circle')p.push([q.c[0]-q.r,q.c[1]-q.r],[q.c[0]+q.r,q.c[1]+q.r]);else if(q.t==='text'){const w=q.h*.58*q.s.length,a=q.al?-w/2:0;if(q.rot===90)p.push([q.p[0]-q.h,q.p[1]+a],[q.p[0]+q.h*.2,q.p[1]+a+w]);else p.push([q.p[0]+a,q.p[1]-q.h*.25],[q.p[0]+a+w,q.p[1]+q.h])}}return [Math.min(...p.map(x=>x[0])),Math.min(...p.map(x=>x[1])),Math.max(...p.map(x=>x[0])),Math.max(...p.map(x=>x[1]))]}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const layerKey=l=>Object.keys(L).find(k=>L[k]===l)||'frame';
