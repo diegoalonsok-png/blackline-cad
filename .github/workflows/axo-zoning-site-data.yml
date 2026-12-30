@@ -1,0 +1,17 @@
+name: AXO zoning and site data
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/zoning-site-data.mjs','axo/architecture-display.mjs','tests/axo-zoning-site-data*.mjs','.github/workflows/axo-zoning-site-data.yml']
+permissions:
+  contents: read
+jobs:
+  zoning-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/axo-zoning-site-data.test.mjs
