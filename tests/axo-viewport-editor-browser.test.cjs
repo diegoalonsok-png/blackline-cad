@@ -87,7 +87,7 @@ test('browser: AXO expanded sheet, individual viewport selection, scale, crop, m
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:800,deviceScaleFactor:1,mobile:true});
   await choose('plan0');
   await until('document.querySelector(".vpDock").getBoundingClientRect().top>=document.querySelector(".bsView").getBoundingClientRect().bottom-1');
-  assert.ok(await run('return d.scrollWidth<=d.clientWidth+1&&q(".bsView").clientHeight>210&&q(".vpDock").clientHeight>150'));
+  const responsive=await run('return {scroll:d.scrollWidth,width:d.clientWidth,view:q(".bsView").clientHeight,dock:q(".vpDock").clientHeight,buttons:[...d.querySelectorAll(".vpClipboard button")].map(b=>({width:b.clientWidth,overflow:b.scrollWidth>b.clientWidth+1,visible:box(b).height>0}))}');console.log("Responsive sheet",JSON.stringify(responsive));assert.ok(responsive.scroll<=responsive.width+1&&responsive.view>210&&responsive.dock>150,JSON.stringify(responsive));assert.equal(responsive.buttons.length,5);assert.ok(responsive.buttons.every(b=>b.width>35&&!b.overflow&&b.visible),JSON.stringify(responsive));
   await run('d.dispatchEvent(new Event("cancel",{cancelable:true}));return true');
   assert.equal(await run('return d.open&&!d.classList.contains("vpExpanded")'),true);
   assert.deepEqual(errors,[]);
