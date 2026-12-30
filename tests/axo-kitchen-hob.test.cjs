@@ -18,5 +18,5 @@ test('native hob geometry is distinct, bounded, source anchored and absent when 
  assert.equal(e.p.hob,.7);assert.equal(e.p.sink,-.7);assert.equal(e.p.hobType,'gas');assert(Math.abs(deck.x-2)<1e-8);assert(Math.abs(deck.y-3.7)<1e-8);
  assert.equal(cleanPiece({o:'kitchen',p:{hobType:'bogus'}}).p.hobType,'ceramic');
  const empty=new Kit();FURN.kitchen(empty,{w:3,sink:'none',hob:'none'});assert(!empty.parts.some(p=>p.hobVisual));
- const rich=new Kit();RICH.on=true;try{FURN.kitchen(rich,{w:3})}finally{RICH.on=false}assert(rich.parts.some(p=>p.hobVisual==='outer-mark'));
+ const rich=new Kit();RICH.on=true;try{FURN.kitchen(rich,{w:3,hobType:'ceramic'})}finally{RICH.on=false}assert(rich.parts.some(p=>p.hobVisual==='outer-mark'));
 });
