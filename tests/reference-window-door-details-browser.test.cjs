@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn,spawnSync}=require('node:child_process');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-test('browser: Plans and ArqAssist share seven original editable window/door details', {timeout:240000},async t=>{
+test('browser: Plans and ArqAssist share eight original editable window/door details', {timeout:240000},async t=>{
  const chrome=['google-chrome','google-chrome-stable','chromium','chromium-browser'].map(x=>spawnSync('which',[x],{encoding:'utf8'})).find(r=>r.status===0)?.stdout.trim();
  if(!chrome||spawnSync(chrome,['--version']).status!==0){t.skip('Chrome not installed');return}
  const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'axo-linked-cut-'));
@@ -38,17 +38,20 @@ test('browser: Plans and ArqAssist share seven original editable window/door det
    const found=await ev('(()=>{const h=[...document.querySelectorAll(".plan-card:not([hidden]) h3")].find(h=>h.textContent==='+JSON.stringify(q.es)+'||h.textContent==='+JSON.stringify(q.en)+'),a=h.closest("article");const i=a.querySelector("img");return {src:i.src,buttons:[...a.querySelectorAll("button")].map(b=>b.textContent),note:a.textContent}})()');
    assert.match(found.src,/^data:image\/svg\+xml/);assert.ok(found.buttons.some(x=>x.includes('DXF')),q.id);assert.match(found.note,/verificar medidas|verify dimensions/i);
   }
+  // Check actual browser font/rotation extents against each original SVG's own viewBox, rather than just counting preview tags.
+  const catalogue=JSON.parse(fs.readFileSync(path.join(root,'assets/arq-details/v1/index.json'),'utf8'));
+  for(const x of expected){const svg=catalogue.items.find(q=>q.id===x.id).preview;const metrics=await ev('(()=>{const s=new DOMParser().parseFromString('+JSON.stringify(svg)+',"image/svg+xml").documentElement;document.body.append(s);s.style.cssText="position:fixed;left:-20000px;top:0;width:1200px;height:1200px";const box=s.getBBox(),v=s.viewBox.baseVal,over=[v.x-box.x,v.y-box.y,box.x+box.width-v.x-v.width,box.y+box.height-v.y-v.height];const tx=[...s.querySelectorAll("text")].map(e=>{const b=e.getBBox(),m=e.transform.baseVal.consolidate()?.matrix||new DOMMatrix(),p=[[b.x,b.y],[b.x+b.width,b.y],[b.x+b.width,b.y+b.height],[b.x,b.y+b.height]].map(q=>new DOMPoint(...q).matrixTransform(m));return{s:e.textContent,x:Math.min(...p.map(q=>q.x)),y:Math.min(...p.map(q=>q.y)),X:Math.max(...p.map(q=>q.x)),Y:Math.max(...p.map(q=>q.y))}}),hits=[];for(let i=0;i<tx.length;i++)for(let j=i+1;j<tx.length;j++){const a=tx[i],b=tx[j],w=Math.min(a.X,b.X)-Math.max(a.x,b.x),h=Math.min(a.Y,b.Y)-Math.max(a.y,b.y),f=w>0&&h>0?w*h/Math.min((a.X-a.x)*(a.Y-a.y),(b.X-b.x)*(b.Y-b.y)):0;if(f>.25)hits.push([a.s,b.s,f])}s.remove();return {over,scale:Math.max(v.width,v.height),hits}})()');console.log('Reference visual bounds',x.id,JSON.stringify(metrics));assert.ok(Math.max(...metrics.over)<metrics.scale*.005,x.id+' actual SVG geometry and font inside viewport');assert.deepEqual(metrics.hits,[],x.id+' substantial text overlap');}
   const mono=expected.at(-1);
   await until('[...document.querySelectorAll(".plan-card:not([hidden]) img")].some(i=>(i.alt==='+JSON.stringify(mono.es)+'||i.alt==='+JSON.stringify(mono.en)+')&&i.naturalWidth>0)');
   const dl=path.join(temp,'downloads');fs.mkdirSync(dl);await call('Page.setDownloadBehavior',{behavior:'allow',downloadPath:dl});
   await ev('(()=>{const h=[...document.querySelectorAll(".plan-card:not([hidden]) h3")].find(h=>h.textContent==='+JSON.stringify(mono.es)+'||h.textContent==='+JSON.stringify(mono.en)+');[...h.closest("article").querySelectorAll("button")].find(b=>b.textContent.includes("DXF")).click();return true})()');
   for(let i=0;i<160&&!fs.readdirSync(dl).some(f=>f.endsWith('.dxf'));i++)await sleep(125);
-  const saved=fs.readdirSync(dl).find(f=>f.endsWith('.dxf'));assert.ok(saved,'Plans downloaded an actual DXF');assert.deepEqual(fs.readFileSync(path.join(dl,saved)),fs.readFileSync(path.join(root,'assets/arq-details/v1/ref-monorail-sill.dxf')));
+  const saved=fs.readdirSync(dl).find(f=>f.endsWith('.dxf'));assert.ok(saved,'Plans downloaded an actual DXF');assert.deepEqual(fs.readFileSync(path.join(dl,saved)),fs.readFileSync(path.join(root,'assets/arq-details/v1/ref-door-operation-typologies.dxf')));
   if(process.env.REFERENCE_DETAILS_PLANS){const png=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(process.env.REFERENCE_DETAILS_PLANS,Buffer.from(png.data,'base64'))}
   await call('Page.navigate',{url:base+'/'});await until('window.CAD2D_CORE&&window.CAD2D_ARQ_DOCS&&window.cadInsertDxfPlan');
-  assert.equal(await ev('CAD2D_ARQ_DOCS.match("detalle monorriel")'),'detail');
-  await ev('CAD2D_ARQ_DOCS.open("detail","detalle monorriel");true');
-  const url='/assets/arq-details/v1/ref-monorail-sill.dxf';
+  assert.equal(await ev('CAD2D_ARQ_DOCS.match("detalle tipologia puerta")'),'detail');
+  await ev('CAD2D_ARQ_DOCS.open("detail","detalle tipologia puerta");true');
+  const url='/assets/arq-details/v1/ref-door-operation-typologies.dxf';
   await until('document.querySelector("#arqDocsDialog a[href$="+JSON.stringify('+JSON.stringify(url)+')+"]")');
   const info=await ev('(()=>{const a=document.querySelector("#arqDocsDialog a[href$="+JSON.stringify('+JSON.stringify(url)+')+"]"),row=a.parentNode.parentNode;return {text:row.textContent,svg:!!row.querySelector("svg"),href:a.href}})()');
   assert.ok(info.svg);assert.match(info.text,/schematic reference|referencia esquemática/);assert.ok(info.href.endsWith(url));
@@ -57,9 +60,9 @@ test('browser: Plans and ArqAssist share seven original editable window/door det
   await ev('(()=>{const a=document.querySelector("#arqDocsDialog a[href$="+JSON.stringify('+JSON.stringify(url)+')+"]");a.parentNode.querySelector("button").click();return true})()');
   await until('document.querySelector("#cadCanvas").style.cursor==="copy"');
   const pos=await ev('(()=>{const e=document.querySelector("#cadCanvas"),b=e.getBoundingClientRect();for(const dy of [.5,.4,.6,.3])for(const dx of [.5,.4,.6,.3]){const x=b.left+b.width*dx,y=b.top+b.height*dy;if(document.elementFromPoint(x,y)===e)return{x,y}}return null})()');assert.ok(pos,'actual canvas insertion point');await call('Input.dispatchMouseEvent',{type:'mousePressed',x:pos.x,y:pos.y,button:'left',clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:pos.x,y:pos.y,button:'left',clickCount:1});
-  await until('CAD2D_CORE.state.entities.some(e=>e.type==="blockRef"&&e.blockName.includes("BL_REF_MONORAIL_SILL"))');
-  const placed=await ev('(()=>{const S=CAD2D_CORE.state,e=S.entities.find(e=>e.type==="blockRef"&&e.blockName.includes("BL_REF_MONORAIL_SILL")),b=S.blocks[e.blockName];return {scale:e.scale,unit:S.unit,count:b.entities.length,layers:b.entities.map(q=>q.layer),notes:b.entities.filter(q=>q.type==="text").map(q=>q.text)}})()');
+  await until('CAD2D_CORE.state.entities.some(e=>e.type==="blockRef"&&e.blockName.includes("BL_REF_DOOR_OPERATION_TYPOLOGIES"))');
+  const placed=await ev('(()=>{const S=CAD2D_CORE.state,e=S.entities.find(e=>e.type==="blockRef"&&e.blockName.includes("BL_REF_DOOR_OPERATION_TYPOLOGIES")),b=S.blocks[e.blockName];return {scale:e.scale,unit:S.unit,count:b.entities.length,layers:b.entities.map(q=>q.layer),notes:b.entities.filter(q=>q.type==="text").map(q=>q.text)}})()');
   assert.equal(placed.unit,'m');assert.equal(placed.scale,1);assert.equal(placed.count,mono.primitives.length);assert.ok(new Set(placed.layers).size>=4);assert.ok(placed.notes.some(x=>x.includes('NO APTO PARA OBRA')));
-  console.log('Seven actual Plans previews and DXF actions; ArqAssist search and native editable insertion verified.');
+  console.log('Eight actual Plans previews and DXF actions; ArqAssist search and native editable insertion verified.');
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
 });
