@@ -31,10 +31,11 @@ test('browser: explicit standard A-501 reference sheet', {timeout:360000},async 
   await call('Page.navigate',{url:base+'/axo/?lang=es'});
   await until('window.AXO?.ready');
 
-  const model={type:'blank',extra:[{o:'wall',x:0,y:0,p:{w:5,h:2.7,t:.22},op:[{at:0,w:1.2,sill:.9,h:1.1}]},{o:'wall',x:2.5,y:2,r:90,p:{w:4,h:2.7,t:.22}},{o:'wall',x:0,y:4,p:{w:5,h:2.7,t:.22}},{o:'wall',x:-2.5,y:2,r:90,p:{w:4,h:2.7,t:.22}},{o:'slab',x:0,y:2,z:-.2,p:{w:5,d:4,h:.2}}]};
+  const model={type:'blank',accessGrade:{mode:'measured',sidewalk:0,floor:.2,presentation:{region:'US',reference:'house'}},extra:[{o:'wall',x:0,y:0,p:{w:5,h:2.7,t:.22},op:[{at:0,w:1.2,sill:.9,h:1.1}]},{o:'wall',x:2.5,y:2,r:90,p:{w:4,h:2.7,t:.22}},{o:'wall',x:0,y:4,p:{w:5,h:2.7,t:.22}},{o:'wall',x:-2.5,y:2,r:90,p:{w:4,h:2.7,t:.22}},{o:'slab',x:0,y:2,z:-.2,p:{w:5,d:4,h:.2}}]};
   await ev('AXO.put('+JSON.stringify(model)+');document.querySelector("#sheets-go").click();true');await until('document.querySelector("#sheets [data-reference-palette-open]")&&document.querySelector("#sheets").sheet()?.views.length');
   const state=()=>ev('(()=>{const d=document.querySelector("#sheets"),s=d.sheet();return {spec:JSON.stringify(AXO.spec),views:[...d.querySelectorAll("[data-vp-art]")].map(x=>x.getAttribute("data-vp-art")),references:s.linkedDetails.filter(x=>x.reference),all:s.linkedDetails,paper:{w:s.w,h:s.h,k:s.k,clash:s.clash,out:s.out}}})()');
-  const initial=await state();assert(initial.views.length>0);assert.equal(initial.references.length,0);
+  await ev('document.querySelector("#sheet-zoning-site").click();true');await until('document.querySelectorAll("#sheets [data-vp-art=site-zoning]").length===1');
+  const initial=await state();assert(initial.views.length>0);assert.equal(initial.references.length,0);assert.equal(initial.views.filter(id=>id==='site-zoning').length,1);
   const select=(q,v)=>ev('(()=>{const e=document.querySelector('+JSON.stringify(q)+');e.value='+JSON.stringify(String(v))+';e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
   const click=q=>ev('document.querySelector('+JSON.stringify(q)+').click();true');
 
@@ -47,7 +48,7 @@ test('browser: explicit standard A-501 reference sheet', {timeout:360000},async 
   const a501=await ev('[...document.querySelectorAll("#sheets .vpPages button")].find(x=>x.textContent.includes("A-501")).textContent');assert.match(a501,/A-501/);
   // Return to original page; reference-only page did not mutate original views.
   await ev('document.querySelector("#sheets .vpPages button").click();true');await until('document.querySelectorAll("#sheets [data-reference-detail]").length===0');
-  assert.equal((await state()).spec,initial.spec);
+  assert.equal((await state()).spec,initial.spec);const returned=await state();assert.equal(returned.views.filter(id=>id==='site-zoning').length,1);assert.equal(returned.paper.k,initial.paper.k);assert.equal(await ev('document.querySelector("#sheet-level-region").value'),"US");assert(!await ev('[...document.querySelectorAll("#sheets .bsView svg text")].some(e=>e.textContent==="PLANTAS, CORTES Y VISTAS")')); 
   await ev('[...document.querySelectorAll("#sheets .vpPages button")].find(x=>x.textContent.includes("A-501")).click();true');await until('document.querySelectorAll("#sheets [data-reference-detail]").length===4');
   const printed=await ev('(()=>{[...document.querySelectorAll("#sheets footer button")].find(x=>x.textContent==="Imprimir o guardar en PDF").click();const f=[...document.querySelectorAll("iframe[srcdoc]")].at(-1),html=f.srcdoc;f.onload=null;f.remove();return html})()');assert((printed.match(/data-reference-detail=/g)||[]).length===4);const tree=await call('Page.getFrameTree');await call('Page.setDocumentContent',{frameId:tree.frameTree.frame.id,html:printed});await until('document.querySelectorAll("[data-reference-detail]").length===4');
   const pdf=Buffer.from((await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true})).data,'base64');const f=path.join(temp,'A-501.pdf');fs.writeFileSync(f,pdf);const txt=spawnSync('pdftotext',['-raw',f,'-'],{encoding:'utf8'});assert.equal(txt.status,0);assert.match(txt.stdout,/A-501/);assert.match(txt.stdout,/NOT FOR CONSTRUCTION/);const boxes=[...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/g)];assert(boxes.some(q=>Math.abs(+q[1]-actual.w*72/25.4)<3&&Math.abs(+q[2]-actual.h*72/25.4)<3));console.log('A-501 native standard paper and real PDF',actual.name,actual.w,actual.h,pdf.length,actual.refs);
