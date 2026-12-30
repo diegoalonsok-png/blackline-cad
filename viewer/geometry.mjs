@@ -1,4 +1,4 @@
-import {validPalette,applyPaper} from './presentation.mjs?v=1';
+import {validPalette,applyPaper} from './presentation.mjs?v=2';
 import {notesSVG} from './notes.mjs?v=2';
 /* Read-only 2D drawing viewer; model coordinates never get overwritten by a
  * paper scale or measurement overlay. All sheet coordinates are millimetres. */
@@ -53,13 +53,13 @@ export function darkScreenInk(value){const rgb=rgbHex(value);if(!rgb)return valu
 const color=(v,mono,gray=false)=>{if(mono)return '#202326';const c=/^#[0-9a-f]{6}$/i.test(v||'')&&!['#ffffff','#fefefe','#fffffe','#c6cbd1'].includes(v.toLowerCase())?v:'#30343a';if(!gray)return c;const rgb=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),g=Math.min(200,Math.round(rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722)).toString(16).padStart(2,'0');return '#'+g.repeat(3)};
 const poly=(P,T)=>P.map(q=>{const a=T(q);return F(a.x)+','+F(a.y)}).join(' ');
 const line=(a,b,c='#333',w=.18,attr='')=>`<line x1="${F(a.x)}" y1="${F(a.y)}" x2="${F(b.x)}" y2="${F(b.y)}" stroke="${c}" stroke-width="${F(w)}" ${attr}/>`;
-export function entitySVG(e,T,k,{layers,mono=false,gray=false,selected=null,presentation=null}={}){const c=presentation?.ink||color(e.color||layers?.get(e.layer)?.color,mono,gray),w=Math.max(.08,Math.min(1.2,Number(e.lineweight??e.width)||.20)),attr=`fill="none" stroke="${c}" stroke-width="${F(w)}" stroke-linejoin="round"`,wrap=s=>`<g data-entity="${xml(e.id)}"${selected===e.id?' data-selected="true"':''}>${s}</g>`;let a,b;
+export function entitySVG(e,T,k,{layers,mono=false,gray=false,selected=null,presentation=null}={}){const c=presentation?.ink||color(e.color||layers?.get(e.layer)?.color,mono,gray),w=Math.max(.08,Math.min(1.2,(Number(e.lineweight??e.width)||.20)*(Number.isFinite(presentation?.lineScale)?Math.max(.7,Math.min(1.3,presentation.lineScale)):1))),attr=`fill="none" stroke="${c}" stroke-width="${F(w)}" stroke-linejoin="round"`,wrap=s=>`<g data-entity="${xml(e.id)}"${selected===e.id?' data-selected="true"':''}>${s}</g>`;let a,b;
  if(e.type==='line'&&point(e.a)&&point(e.b))return wrap(line(T(e.a),T(e.b),c,w,'data-source-segment="true"'));
  if(e.type==='polyline'&&e.pts?.length>=2)return wrap(`<${e.closed?'polygon':'polyline'} points="${poly(e.pts,T)}" ${attr}/>`);
  if(e.type==='circle'&&point(e.c)&&e.r>0){a=T(e.c);return wrap(`<circle cx="${F(a.x)}" cy="${F(a.y)}" r="${F(e.r*k)}" ${attr}/>`)}
  if(e.type==='ellipse'&&point(e.c)&&e.rx>0&&e.ry>0){a=T(e.c);return wrap(`<ellipse cx="${F(a.x)}" cy="${F(a.y)}" rx="${F(e.rx*k)}" ry="${F(e.ry*k)}" transform="rotate(${F(-(e.rotation||0)*180/Math.PI)} ${F(a.x)} ${F(a.y)})" ${attr}/>`)}
  if(e.type==='arc'&&point(e.c)&&e.r>0){const s=arcSweep(e),r=e.r*k;if(s>=TAU-1e-8)return entitySVG({...e,type:'circle'},T,k,{layers,mono,gray,selected,presentation});a=T(p(e.c.x+e.r*Math.cos(e.a0),e.c.y+e.r*Math.sin(e.a0)));b=T(p(e.c.x+e.r*Math.cos(e.a0+s),e.c.y+e.r*Math.sin(e.a0+s)));return wrap(`<path d="M${F(a.x)} ${F(a.y)}A${F(r)} ${F(r)} 0 ${s>Math.PI?1:0} 0 ${F(b.x)} ${F(b.y)}" ${attr}/>`)}
- if(e.type==='hatch'&&e.pts?.length>=3){const d=[e.pts,...(e.holes||[])].filter(P=>P?.length>=3).map(P=>'M'+poly(P,T).split(' ').join('L')+'Z').join('');return wrap(`<path d="${d}" fill="${presentation?.hatch||c}" fill-opacity="${e.hatchStyle==='solid'?.38:.08}" stroke="${c}" stroke-width="${F(w)}" fill-rule="evenodd"/>`)}
+ if(e.type==='hatch'&&e.pts?.length>=3){const d=[e.pts,...(e.holes||[])].filter(P=>P?.length>=3).map(P=>'M'+poly(P,T).split(' ').join('L')+'Z').join('');return wrap(`<path d="${d}" fill="${presentation?.hatch||c}" fill-opacity="${e.hatchStyle==='solid'?(presentation?.solidAlpha??.38):(presentation?.patternAlpha??.08)}" stroke="${c}" stroke-width="${F(w)}" fill-rule="evenodd"/>`)}
  if(e.type==='point'&&point(e.p)){a=T(e.p);return wrap(line(p(a.x-.8,a.y),p(a.x+.8,a.y),c,w)+line(p(a.x,a.y-.8),p(a.x,a.y+.8),c,w))}
  if(e.type==='text'&&point(e.p)&&e.text){a=T(e.p);const h=Math.max(.01,(e.h||.25)*k),rot=-(e.rotation||0),ls=e.lineSpacing||1.3;return wrap(`<g transform="translate(${F(a.x)} ${F(a.y)}) rotate(${F(rot)})"><text x="0" y="0" font-size="${F(h)}" font-family="Arial,Helvetica,sans-serif" fill="${c}">${String(e.text).split('\n').map((v,i)=>`<tspan x="0" dy="${i?F(h*ls):0}">${xml(v)}</tspan>`).join('')}</text></g>`)}
  return '';

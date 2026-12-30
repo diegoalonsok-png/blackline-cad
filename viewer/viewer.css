@@ -126,3 +126,6 @@ aside section{padding:12px 0}aside h1{font-size:1.25rem;margin-bottom:6px}aside 
 @media print{body,main{display:block;height:auto;overflow:visible}#panel-backdrop,.viewer-controls{display:none!important}}
 
 .print-fit-guidance{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--edge);color:inherit;font-size:.76rem;flex:none}.print-fit-guidance[hidden],.print-fit-guidance button[hidden]{display:none!important}.print-fit-guidance button{margin:0;padding:4px 7px;min-height:30px;font-size:.75rem}.print-fit-guidance span{flex:1 1 200px}
+
+/* Authentic Styles palette adaptations: compact, always available 2D control. */
+.viewer-look-control{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0;min-width:0;font-size:.8rem;white-space:nowrap}.viewer-look-control select{width:clamp(110px,16vw,194px);max-width:100%;min-height:34px;font-size:.8rem;padding:5px 7px}.viewer-look-control select:focus-visible{outline:2px solid var(--sun)}@media(max-width:540px){.viewer-look-control select{width:124px;min-height:32px}.viewer-look-control{font-size:.76rem}}
