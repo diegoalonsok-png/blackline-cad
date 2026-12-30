@@ -1,0 +1,35 @@
+name: AXO isolated MEP exact pair QA (not for merge)
+on:
+  push:
+    branches: [qa/axo-opening-mep-exact-pair]
+    paths: [.github/workflows/qa-opening-mep-exact-pair.yml]
+permissions:
+  contents: read
+jobs:
+  mep:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: candidate
+            sha: b19f049b5cf893a46c2bfc5507b570e14c3d5d93
+          - case: baseline
+            sha: bb432611cc2916112775aabd9cacb9aeb0503607
+    name: MEP exact ${{ matrix.case }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare real Chrome and PDF inspection
+        run: |
+          git rev-parse HEAD
+          google-chrome --version
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+      - name: Real browser MEP exact test
+        run: node --test tests/axo-mep-sheet-browser.test.cjs
