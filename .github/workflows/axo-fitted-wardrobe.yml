@@ -1,0 +1,18 @@
+name: AXO fitted wardrobe and Capataz review
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/fitted-wardrobe.mjs','axo/muebles.mjs','axo/foreman.mjs','axo/obra*.mjs','tests/axo-fitted-wardrobe*','.github/workflows/axo-fitted-wardrobe.yml']
+permissions:
+  contents: read
+jobs:
+  fitted-wardrobe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test --test-concurrency=1 tests/axo-fitted-wardrobe.test.mjs tests/axo-fitted-wardrobe.browser.cjs | tee /tmp/fitted-wardrobe.txt
+      - run: grep -Eq '^# pass 4$' /tmp/fitted-wardrobe.txt && grep -Eq '^# skipped 0$' /tmp/fitted-wardrobe.txt && grep -Eq '^# fail 0$' /tmp/fitted-wardrobe.txt
