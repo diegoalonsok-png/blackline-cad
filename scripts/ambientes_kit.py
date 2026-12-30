@@ -4,10 +4,14 @@ import math, ezdxf
 from shapely.geometry import box, Polygon
 from shapely.ops import unary_union
 from ezdxf.enums import TextEntityAlignment
-LAYERS={'MUROS':(7,50),'MUROS-RELLENO':(253,0),'PUERTAS':(30,25),'VENTANAS':(140,25),'VIDRIO':(150,18),'SANITARIOS':(4,25),'ARTEFACTOS':(4,25),'GRIFERIA':(8,13),'MESADAS':(7,25),'MOBILIARIO':(7,25),'ESCALERA':(6,18),'PLACARES':(8,18),'PISO':(9,9),'TEXTOS':(7,18),'COTAS':(82,13)}
+# Espesores (centésimas de mm) de la norma del estudio, docs/architecture-plan-drawing-standard.md: muros 0,40; sanitarios 0,15; cocina y muebles 0,13; puertas y ventanas 0,09; vidrio y cotas 0,00.
+LAYERS={'MUROS':(7,40),'MUROS-RELLENO':(253,0),'PUERTAS':(30,9),'VENTANAS':(140,9),'VIDRIO':(150,0),'SANITARIOS':(4,15),'ARTEFACTOS':(4,13),'GRIFERIA':(8,15),'MESADAS':(7,13),'MOBILIARIO':(7,13),'ESCALERA':(6,13),'PLACARD':(8,13),'ALACENAS':(7,13),'PISO':(9,5),'TEXTOS':(7,9),'COTAS':(82,0)}
 class Room:
     def __init__(s): s.p=[]; s.w=[]; s.c=[]; s.d=[]; s.T=(0,0,0,1)
-    def at(s,x,y,r=0,m=1): s.T=(x,y,r,m); return s
+    def at(s,x,y,r=0,m=1):
+        s.T=(x,y,r,m)
+        if getattr(s,'_open',None) and s._open[-1]['T'] is None: s._open[-1]['T']=(x,y,r)
+        return s
     def _t(s,q):
         x,y,r,m=s.T; a=math.radians(r); u,v=q[0]*m,q[1]; return (x+u*math.cos(a)-v*math.sin(a),y+u*math.sin(a)+v*math.cos(a))
     def poly(s,l,pts,close=True,fill=True,dash=False): s.p.append(('poly',l,[s._t(q) for q in pts],close,fill,dash))
@@ -86,7 +90,7 @@ class Room:
     def fridge(s,x,y,r=0,w=.70,d=.65):
         s.at(x,y,r); s.rect('ARTEFACTOS',-w/2,.02,w/2,d-.05,.02); s.rect('ARTEFACTOS',-w/2,d-.05,w/2,d,.015); s.line('PISO',(-w/2,.02),(w/2,d-.05)); s.line('PISO',(w/2,.02),(-w/2,d-.05)); s.rect('GRIFERIA',w/2-.09,d,w/2-.06,d+.03)
     def tall(s,x0,y0,x1,y1): s.at(0,0); s.rect('MESADAS',x0,y0,x1,y1); s.line('PISO',(x0,y0),(x1,y1)); s.line('PISO',(x1,y0),(x0,y1))
-    def upper(s,a,b): s.at(0,0); s.line('PLACARES',a,b,True)
+    def upper(s,a,b): s.at(0,0); s.line('ALACENAS',a,b,True)
     def flue(s,x0,y0,x1,y1): s.at(0,0); s.rect('MESADAS',x0,y0,x1,y1); w,d=x1-x0,y1-y0; s.rect('MESADAS',x0+w*.18,y0+d*.18,x1-w*.18,y1-d*.18); s.line('MESADAS',(x0+w*.18,y0+d*.18),(x1-w*.18,y1-d*.18))
     def stool(s,x,y,r=0): s.at(x,y,r); s.circ('MOBILIARIO',0,0,.19); s.arc('MOBILIARIO',0,0,.225,200,340)
     def dining(s,x0,y0,x1,y1,n=3,ends=False,sides='NS'):
@@ -142,14 +146,32 @@ class Room:
         s.at(x,y); 
         for i in range(9): a=2*math.pi*i/9; b=a+.32; s.poly('MOBILIARIO',[(0,0),(r*.6*math.cos(a-.25),r*.6*math.sin(a-.25)),(r*math.cos(a),r*math.sin(a)),(r*.6*math.cos(a+.25),r*.6*math.sin(a+.25))])
     def closet(s,x0,y0,x1,y1,mod=.6,bars=True):
-        s.at(0,0); s.rect('PLACARES',x0,y0,x1,y1); h=x1-x0>=y1-y0; L=(x1-x0) if h else (y1-y0); n=max(1,round(L/mod))
+        """Placard en planta: casco, divisiones de 18 mm, hojas al frente con su tirador y, adentro, barral con perchas o estantes.
+        El frente es el lado que da al ambiente (el más lejos del muro)."""
+        s.at(0,0); P='PLACARD'; x0,x1=min(x0,x1),max(x0,x1); y0,y1=min(y0,y1),max(y0,y1); h=x1-x0>=y1-y0; L=(x1-x0) if h else (y1-y0); D=(y1-y0) if h else (x1-x0)
+        W,DD=getattr(s,'W',None),getattr(s,'D',None)
+        if h: back_hi=DD is not None and (DD-y1)<y0-0   # el fondo contra el muro de arriba: el frente mira hacia abajo
+        else: back_hi=W is not None and (W-x1)<x0-0
+        if s.w:   # mejor: el fondo es el lado largo que toca un muro
+            g=unary_union(s.w); lo=box(x0,y0-.04,x1,y0) if h else box(x0-.04,y0,x0,y1); hi=box(x0,y1,x1,y1+.04) if h else box(x1,y0,x1+.04,y1)
+            a_lo,a_hi=g.intersection(lo).area,g.intersection(hi).area
+            if abs(a_lo-a_hi)>1e-6: back_hi=a_hi>a_lo
+        # coordenadas locales: u a lo largo, v desde el frente (0) hacia el fondo (D)
+        if h: X=(lambda u,v:(x0+u,y0+v)) if back_hi else (lambda u,v:(x0+u,y1-v))
+        else: X=(lambda u,v:(x0+v,y0+u)) if back_hi else (lambda u,v:(x1-v,y0+u))
+        def R(u0,v0,u1,v1): s.poly(P,[X(u0,v0),X(u1,v0),X(u1,v1),X(u0,v1)],True,False)
+        R(0,0,L,D); n=max(1,round(L/mod)); k=L/n; t=.018; e=.022
+        for i in range(1,n): R(k*i-t/2,e,k*i+t/2,D)            # divisiones
+        for i in range(n):                                        # hojas: dos por módulo ancho, una por módulo angosto
+            a,b=k*i,k*(i+1); m=2 if k>=.8 else 1
+            for j in range(m):
+                u0,u1=a+(b-a)*j/m+.003,a+(b-a)*(j+1)/m-.003; R(u0,0,u1,e)
+                q=u1-.05 if (j==0 and m==2) or (m==1 and i%2==0) else u0+.05; s.line(P,X(q,0),X(q,-.03))
         if bars:
-            m=(y0+y1)/2 if h else (x0+x1)/2; s.line('PLACARES',(x0,m) if h else (m,y0),(x1,m) if h else (m,y1)); k=int(L/.13); e=((y1-y0) if h else (x1-x0))*.38
-            for i in range(1,k):
-                q=L*i/k; g=.03*((i*7)%3-1); s.line('PLACARES',(x0+q+g,m-e) if h else (m-e,y0+q+g),(x0+q-g,m+e) if h else (m+e,y0+q-g))
+            s.line(P,X(.03,D/2),X(L-.03,D/2),True); c=int((L-.08)/.11)
+            for i in range(1,c): u=.04+(L-.08)*i/c; s.line(P,X(u,D*.2),X(u,D*.8))
         else:
-            for i in range(n):
-                a,b=L*i/n,L*(i+1)/n; R=(x0+a,y0,x0+b,y1) if h else (x0,y0+a,x1,y0+b); s.rect('PLACARES',*R); s.line('PLACARES',R[:2],R[2:]); s.line('PLACARES',(R[0],R[3]),(R[2],R[1]))
+            for f in (.38,.62): s.line(P,X(.03,D*f),X(L-.03,D*f),True)
     def cota(s,ax,pos,st):
         for a,b in zip(st,st[1:]):
             if b-a>.03: s.d.append((ax,pos,a,b))
@@ -169,14 +191,53 @@ class Room:
             for i,r in enumerate(R): P=list(r.coords)[:-1]; h.paths.add_polyline_path(P,is_closed=True,flags=1 if i==0 else 16); m.add_lwpolyline(P,close=True,dxfattribs={'layer':'MUROS'})
         for i,(x0,y0,x1,y1) in enumerate(getattr(s,'ledges',[])):
             n='BANQUINA' if i==0 else 'BANQUINA-%d'%(i+1); B=d.blocks.new(n); B.add_lwpolyline([(0,0),(x1-x0,0),(x1-x0,y1-y0),(0,y1-y0)],close=True,dxfattribs={'layer':'0'}); m.add_blockref(n,(x0,y0),dxfattribs={'layer':'MESADAS'})
-        for q in s.p:
-            if q[1]=='BANQUINA': continue
+        def put(sp,q,f=lambda v:v):
             a={'layer':q[1]}
             if q[0]=='poly':
                 if q[5]: a['linetype']='DASHED'; a['ltscale']=.12
-                m.add_lwpolyline(q[2],close=q[3],dxfattribs=a)
-            elif q[0]=='circ': m.add_circle(q[2],q[3],dxfattribs=a)
-            else: m.add_text(q[3],height=q[4],dxfattribs={**a,'style':'OpenSans'}).set_placement(q[2],align=TextEntityAlignment.MIDDLE_CENTER)
+                sp.add_lwpolyline([f(v) for v in q[2]],close=q[3],dxfattribs=a)
+            elif q[0]=='circ': sp.add_circle(f(q[2]),q[3],dxfattribs=a)
+            else: sp.add_text(q[3],height=q[4],dxfattribs={**a,'style':'OpenSans'}).set_placement(f(q[2]),align=TextEntityAlignment.MIDDLE_CENTER)
+        live={id(q) for q in s.p}; own={}
+        # La tapa de un vanitory queda suelta en MESADAS: Axo la junta con sus bachas, como en el resto de la biblioteca.
+        def _bb(g):
+            V=[v for q in g['items'] if id(q) in live for v in (q[2] if q[0]=='poly' else [q[2]])]
+            return (min(v[0] for v in V),min(v[1] for v in V),max(v[0] for v in V),max(v[1] for v in V)) if V else None
+        for g in getattr(s,'_groups',[]):
+            if g['name']=='Mesada' and (b:=_bb(g)) and any(h['name']=='Lavatorio' and h['T'] and b[0]-.05<=h['T'][0]<=b[2]+.05 and b[1]-.05<=h['T'][1]<=b[3]+.05 for h in s._groups): g['loose']=True
+        for g in getattr(s,'_groups',[]):
+            g['now']=[] if g.get('loose') else [q for q in g['items'] if id(q) in live and q[1]!='BANQUINA']
+            for q in g['now']: own[id(q)]=g
+        for q in s.p:
+            if q[1]=='BANQUINA' or id(q) in own: continue
+            put(m,q)
+        # Cada artefacto, mueble, cama, silla y mesa es un bloque (INSERT) en la capa que le corresponde; adentro, cada trazo conserva su capa.
+        made={}
+        for g in getattr(s,'_groups',[]):
+            Q=g['now']
+            if not Q: continue
+            x,y,r=g['T'] or (0,0,0)
+            if abs(x)<1e-9 and abs(y)<1e-9 and not r:
+                V=[v for q in Q for v in (q[2] if q[0]=='poly' else [q[2]])]; x,y=min(v[0] for v in V),min(v[1] for v in V)
+            c,sn=math.cos(math.radians(r)),math.sin(math.radians(r))
+            f=lambda v,x=x,y=y,c=c,sn=sn:(round((v[0]-x)*c+(v[1]-y)*sn,6),round(-(v[0]-x)*sn+(v[1]-y)*c,6))
+            V=[f(v) for q in Q for v in (q[2] if q[0]=='poly' else [q[2]])]
+            key=repr([(q[0],q[1],[f(v) for v in q[2]] if q[0]=='poly' else f(q[2]),q[3:] if q[0]=='poly' else q[3:]) for q in Q])
+            if key not in made:
+                nm=g['name']
+                if nm=='Mueble bajo de TV' and max(v[0] for v in V)-min(v[0] for v in V)>2.6: nm='Estante bajo'  # más largo que un rack: es un estante bajo
+                if nm=='Placard' and min(max(v[0] for v in V)-min(v[0] for v in V),max(v[1] for v in V)-min(v[1] for v in V))<.35: nm='Estante'  # menos de 35 cm de fondo no es un placard
+                if nm=='Mesa redonda' and Q and Q[0][0]=='circ' and Q[0][3]<=.45: nm='Mesa ratona'
+                if nm=='Mesada':
+                    bx=[min(v[0] for q in Q for v in (q[2] if q[0]=='poly' else [q[2]])),min(v[1] for q in Q for v in (q[2] if q[0]=='poly' else [q[2]])),max(v[0] for q in Q for v in (q[2] if q[0]=='poly' else [q[2]])),max(v[1] for q in Q for v in (q[2] if q[0]=='poly' else [q[2]]))]
+                    nm='Tablero de bano' if any(h['name']=='Lavatorio' and h['T'] and bx[0]-.05<=h['T'][0]<=bx[2]+.05 and bx[1]-.05<=h['T'][1]<=bx[3]+.05 for h in s._groups) else 'Mesada de cocina'
+                base=nm+' %dx%d'%(round((max(v[0] for v in V)-min(v[0] for v in V))*100),round((max(v[1] for v in V)-min(v[1] for v in V))*100)); n=base; k=2
+                while n in d.blocks: n=base+' (%d)'%k; k+=1
+                b=d.blocks.new(n)
+                for q in Q: put(b,q,f)
+                made[key]=n
+            lay=[q[1] for q in Q if q[1] not in ('GRIFERIA','PISO')] or [Q[0][1]]
+            m.add_blockref(made[key],(x,y),dxfattribs={'layer':max(sorted(set(lay)),key=lay.count),'rotation':r})
         for ax,pos,a,b in s.d:
             P=((a,pos),(b,pos)) if ax=='h' else ((pos,a),(pos,b)); m.add_linear_dim(base=P[0],p1=P[0],p2=P[1],angle=0 if ax=='h' else 90,dimstyle='BL',dxfattribs={'layer':'COTAS'}).render()
         d.saveas(path)
@@ -187,7 +248,7 @@ class Room:
         for q in s.p:
             for v in (q[2] if q[0]=='poly' else [(q[2][0]-q[3],q[2][1]-q[3]),(q[2][0]+q[3],q[2][1]+q[3])] if q[0]=='circ' else []): X.append(v[0]); Y.append(v[1])
         g=max(th*1.9,max(max(X)-min(X),max(Y)-min(Y))*.03); x0,x1,y0,y1=min(X)-g,max(X)+g,min(Y)-g,max(Y)+g; W,H=x1-x0,y1-y0; k=640/max(W,H); f=lambda v:('%.1f'%v).rstrip('0').rstrip('.'); P=lambda q:f((q[0]-x0)*k)+' '+f((y1-q[1])*k)
-        sw={'MUROS':2.2,'PISO':.5,'GRIFERIA':.7,'PLACARES':.7,'VENTANAS':.9}; o=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" width="%d" height="%d"><rect width="100%%" height="100%%" fill="#fff"/><g stroke="#14181c" fill="none" stroke-linejoin="round" stroke-linecap="round">'%(f(W*k),f(H*k),W*k,H*k)]
+        sw={'MUROS':2.2,'PISO':.5,'GRIFERIA':.7,'PLACARD':.7,'ALACENAS':.7,'VENTANAS':.9}; o=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" width="%d" height="%d"><rect width="100%%" height="100%%" fill="#fff"/><g stroke="#14181c" fill="none" stroke-linejoin="round" stroke-linecap="round">'%(f(W*k),f(H*k),W*k,H*k)]
         body=[]
         for q in s.p:
             w=sw.get(q[1],1.2); col='#8a9299' if q[1] in('PISO',) else '#14181c'; fl='#eef1f3' if q[1]=='PISO' else '#fff'
@@ -216,3 +277,29 @@ def _keep(n,f):
     return g
 for _n in ('door','slide','glass','wc','bidet','basin','top','tub','shower','towel','sink','hob','fridge','tall','flue','stool','dining','sofa','lsofa','cushion','box','fire','lounger','folds','stairs','bed','night','rug','bench','armchair','chair','table','desk','tv','plant','closet','text'):
     setattr(Room,_n,_keep(_n,getattr(Room,_n)))
+
+
+# Piezas que van como bloque en el DXF: artefactos de baño y cocina, muebles, camas, sillas y mesas.
+PIECES={'wc':'Inodoro','bidet':'Bide','basin':'Lavatorio','top':'Mesada','tub':'Banera','shower':'Ducha','towel':'Toallero','sink':'Pileta de cocina','hob':'Anafe','fridge':'Heladera',
+ 'tall':'Columna de cocina','flue':'Campana','stool':'Banqueta','dining':'Mesa de comedor','sofa':'Sofa','lsofa':'Sofa en L','fire':'Hogar','lounger':'Reposera','bed':'Cama',
+ 'night':'Velador','bench':'Banco','armchair':'Sillon individual','chair':'Silla','table':'Mesa redonda','desk':'Escritorio','tv':'Mueble bajo de TV','plant':'Maceta','closet':'Placard'}
+def _piece(fn,name):
+    def run(s,*a,**k):
+        if not hasattr(s,'_groups'): s._groups=[]; s._open=[]; s._taken=set()
+        g={'name':name,'T':None,'items':[]}; s._open.append(g); i=len(s.p)
+        try: return fn(s,*a,**k)
+        finally:
+            s._open.pop()
+            # Cada trazo es de la pieza más chica que lo dibujó: las sillas de una mesa son bloques aparte.
+            g['items']=[q for q in s.p[i:] if id(q) not in s._taken and q[0]!='gone']; s._taken.update(id(q) for q in g['items']); s._groups.append(g)
+            if name=='Sofa en L' and g['T'] and g['items']:
+                # El sofá en L son dos sofás que se tocan en la esquina: un bloque por brazo, así cada uno tiene su medida.
+                x,y,r=g['T']; c,sn=math.cos(math.radians(r)),math.sin(math.radians(r)); arm=[[],[]]
+                for q in g['items']:
+                    V=q[2] if q[0]=='poly' else [q[2]]; u=sum(((v[0]-x)*c+(v[1]-y)*sn) for v in V)/len(V); w=sum((-(v[0]-x)*sn+(v[1]-y)*c) for v in V)/len(V)
+                    arm[0 if abs(u)>=abs(w) else 1].append(q)
+                s._groups.pop()
+                for k,Q in enumerate(arm):
+                    if Q: s._groups.append({'name':'Sofa','T':(x,y,r),'items':Q})
+    run.__name__=fn.__name__; run.__doc__=fn.__doc__; return run
+for _n,_k in PIECES.items(): setattr(Room,_n,_piece(getattr(Room,_n),_k))
