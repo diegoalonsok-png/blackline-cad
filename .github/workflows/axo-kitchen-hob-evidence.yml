@@ -1,0 +1,28 @@
+name: AXO cooktop visual geometry evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/kitchen-hob.mjs','axo/model.mjs','axo/pieces.mjs','tests/axo-kitchen-hob*.test.cjs','.github/workflows/axo-kitchen-hob-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  cooktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --test --test-concurrency=1 tests/axo-kitchen-hob.test.cjs tests/axo-kitchen-hob-browser.test.cjs
+          test -s /tmp/blackline-hob/ceramic-cooktop.png
+          test -s /tmp/blackline-hob/gas-cooktop.png
+        env:
+          AXO_HOB_EVIDENCE_DIR: /tmp/blackline-hob
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blackline-hob-visual-fixtures
+          path: /tmp/blackline-hob/
+          if-no-files-found: error
+          retention-days: 7
