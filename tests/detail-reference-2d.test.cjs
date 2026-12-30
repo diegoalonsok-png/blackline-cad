@@ -8,7 +8,7 @@ const insert=(l,n,x,y)=>[0,'INSERT',8,l,2,n,10,x,20,y,30,0,41,1,42,1,43,1,50,0];
 const block=(n,entities)=>[0,'BLOCK',8,'0',2,n,70,0,10,0,20,0,30,0,3,n,1,'',...entities,0,'ENDBLK',8,'0'];
 function fixture(detail=true,units=4){
  const perimeter=(x,y,w,h)=>[...line('MUROS',x,y,x+w,y),...line('MUROS',x+w,y,x+w,y+h),...line('MUROS',x+w,y+h,x,y+h),...line('MUROS',x,y+h,x,y)];
- const blocks=[...block('ARCH_LINE',line('MUROS',0,0,1000,0)),...block('DETAIL_CHILD',[...line('MUROS',0,0,1000,0),...line('MUROS',0,150,1000,150),0,'CIRCLE',8,'SANITARIOS',10,500,20,50,30,0,40,200]),...block('DETAIL_PARENT',insert('0','DETAIL_CHILD',200,100))];
+ const blocks=[...block('ARCH_LINE',line('MUROS',0,0,1000,0)),...block('DETAIL_CHILD',[...line('MUROS',0,0,1000,0),...line('MUROS',0,150,1000,150),0,'CIRCLE',8,'SANITARIOS',10,500,20,50,30,0,40,200]),...block('DETAIL_PARENT',insert('MUROS','DETAIL_CHILD',200,100))];
  const model=[...perimeter(0,0,6000,4000),...perimeter(180,180,5640,3640),...insert('DETAIL-2D-FUZZ','ARCH_LINE',800,1000),...line('A-DETAIL-2D',100,2200,800,2200)];
  const refs=[...insert('DETAIL-2D','DETAIL_PARENT',150000,200000),...line('detail-2d',150000,201000,151000,201000),0,'TEXT',8,'DETAIL-2D',10,150000,20,201200,30,0,40,200,1,'Detail note'];
  return [0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1015',9,'$INSUNITS',70,units,0,'ENDSEC',0,'SECTION',2,'BLOCKS',...blocks,0,'ENDSEC',0,'SECTION',2,'ENTITIES',...model,...(detail?refs:[]),0,'ENDSEC',0,'EOF'].join('\n')+'\n';
@@ -17,7 +17,7 @@ function parse(s,explodeInserts=true){globalThis.window=globalThis;if(!globalThi
 test('exact reserved layer, nested INSERT ancestor, source immutable, unknown/fuzzy remain',async()=>{
  const {isDetailLayer,detailPartition,detailPaperMillimetresPerUnit}=await import('../axo/detail-reference-2d.mjs');
  assert(isDetailLayer('detail-2d'));for(const name of ['DETALLE','DETAIL','A-DETAIL-2D','DETAIL-2D-FUZZ','DETAIL-2D ','wall-detail','COTA'])assert(!isDetailLayer(name));
- const d=parse(fixture()),before=JSON.stringify(d);assert(d.inserts.some(q=>q.name==='DETAIL_CHILD'&&q.parent>=0));assert(d.entities.some(e=>e.layer==='MUROS'&&e.src>=0));freeze(d);
+ const d=parse(fixture()),before=JSON.stringify(d);assert(d.inserts.some(q=>q.name==='DETAIL_CHILD'&&q.parent>=0&&q.layer==='MUROS'));assert(d.entities.some(e=>e.layer==='MUROS'&&e.src>=0));freeze(d);
  const {model,reference}=detailPartition(d);assert.equal(JSON.stringify(d),before);assert(reference&&reference.readOnly);assert(reference.sourceInsertIndices.length===2);
  assert(reference.entities.some(e=>e.layer==='MUROS'&&e.src>=0));assert(reference.entities.some(e=>e.layer==='SANITARIOS'&&e.src>=0));assert(reference.entities.some(e=>e.type==='text'&&e.text==='Detail note'));
  assert(!model.entities.some(e=>isDetailLayer(e.layer)));assert(model.entities.some(e=>e.layer==='A-DETAIL-2D'));assert(model.inserts.some(q=>q.layer==='DETAIL-2D-FUZZ'));assert(!model.inserts.some(q=>q.name==='DETAIL_CHILD'||q.name==='DETAIL_PARENT'));
