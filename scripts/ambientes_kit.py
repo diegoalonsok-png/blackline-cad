@@ -172,6 +172,61 @@ class Room:
             for i in range(1,c): u=.04+(L-.08)*i/c; s.line(P,X(u,D*.2),X(u,D*.8))
         else:
             for f in (.38,.62): s.line(P,X(.03,D*f),X(L-.03,D*f),True)
+    def ward(s,x0,y0,x1,y1,mods='r',doors='slide',front=None):
+        """Placard por módulos (sector Placard + Vestidor): mods es una lista de (tipo, ancho) o una cadena de tipos de igual ancho.
+        r barral con perchas, R doble barral, e estantes, c cajonera, z zapatero, v espejo o hueco. doors: slide, hinge, fold u open.
+        front: N, S, E u W para el lado que da al ambiente; si no, el lado largo que no toca muro."""
+        s.at(0,0); P='PLACARD'; x0,x1=min(x0,x1),max(x0,x1); y0,y1=min(y0,y1),max(y0,y1)
+        if front: h=front in 'NS'; back_hi=front in 'SW'
+        else:
+            h=x1-x0>=y1-y0; back_hi=False
+            if s.w:
+                g=unary_union(s.w); lo=box(x0,y0-.04,x1,y0) if h else box(x0-.04,y0,x0,y1); hi=box(x0,y1,x1,y1+.04) if h else box(x1,y0,x1+.04,y1)
+                back_hi=g.intersection(hi).area>g.intersection(lo).area
+        L=(x1-x0) if h else (y1-y0); D=(y1-y0) if h else (x1-x0)
+        if h: X=(lambda u,v:(x0+u,y0+v)) if back_hi else (lambda u,v:(x0+u,y1-v))
+        else: X=(lambda u,v:(x0+v,y0+u)) if back_hi else (lambda u,v:(x1-v,y0+u))
+        def R(u0,v0,u1,v1,dash=False): s.poly(P,[X(u0,v0),X(u1,v0),X(u1,v1),X(u0,v1)],True,False,dash)
+        M=[(m,L/len(mods)) for m in mods] if isinstance(mods,str) else list(mods); k=L/sum(w for _,w in M); M=[(m,w*k) for m,w in M]
+        t=.018; e=.022 if doors!='open' else 0; R(0,0,L,D); s.line(P,X(t,D-t),X(L-t,D-t))
+        u=0
+        for i,(m,w) in enumerate(M):
+            a,b=u,u+w; u=b
+            if i: R(a-t/2,e,a+t/2,D-t)
+            if m=='r' or m=='R':
+                c=D/2 if m=='r' else D*.42; s.line(P,X(a+.04,c),X(b-.04,c),True); n=int((w-.1)/.09)
+                for j in range(1,n): q=a+.05+(w-.1)*j/n; s.line(P,X(q-.02,c-.2),X(q+.02,c+.2))
+                if m=='R': s.line(P,X(a+.04,D*.62),X(b-.04,D*.62),True)
+            elif m=='e': [s.line(P,X(a+.03,e+(D-e)*f),X(b-.03,e+(D-e)*f),True) for f in (.3,.55,.8)]
+            elif m=='c': R(a+.03,e+.02,b-.03,D-.04); s.line(P,X(a+.03,e+.02),X(b-.03,D-.04),True); s.line(P,X(a+.03,D-.04),X(b-.03,e+.02),True)
+            elif m=='z':
+                n=max(2,int(w/.12))
+                for j in range(n): q=a+.04+(w-.08)*j/n; s.line(P,X(q,e+.04),X(q+(w-.08)/n*.8,D-.06))
+            elif m=='v': s.line(P,X(a+.02,D-.05),X(b-.02,D-.05))
+        if doors=='slide':
+            for i,(m,w) in enumerate(M):
+                a=sum(q for _,q in M[:i]); b=a+w; c=(a+b)/2
+                R(a+.004,0,c+.03,.022); R(c-.03,.03,b-.004,.052)
+                s.line(P,X(a+.05,-.0),X(a+.05,-.03)); s.line(P,X(b-.05,.0),X(b-.05,-.03))
+        elif doors=='hinge':
+            for i,(m,w) in enumerate(M):
+                a=sum(q for _,q in M[:i]); n=2 if w>.7 else 1; lw=w/n
+                for j in range(n):
+                    p0,p1=a+lw*j,a+lw*(j+1); R(p0+.003,0,p1-.003,.02); hinge_lo=(j==0) if n==2 else (i%2==0)
+                    hx,ox=(p0,1) if hinge_lo else (p1,-1); A=[X(hx+ox*lw*math.cos(math.radians(d)),-lw*math.sin(math.radians(d))) for d in range(0,91,6)]; s.poly(P,A,False,False,True)
+        elif doors=='fold':
+            for i,(m,w) in enumerate(M):
+                a=sum(q for _,q in M[:i]); n=4 if w>1.2 else 2; lw=w/n
+                for j in range(n): p0,p1=a+lw*j,a+lw*(j+1); s.line(P,X(p0,0) if j%2==0 else X(p0,-.12),X(p1,-.12) if j%2==0 else X(p1,0))
+                s.line(P,X(a,0),X(a+w,0),True)
+    def island(s,x0,y0,x1,y1):
+        """Isla de cajones del vestidor, con tapa y cajones a los dos lados."""
+        s.at(0,0); s.rect('PLACARD',x0,y0,x1,y1,.02); s.rect('PLACARD',x0+.03,y0+.03,x1-.03,y1-.03,.02); h=x1-x0>=y1-y0
+        if h: [s.line('PLACARD',(x0+(x1-x0)*i/4,y0+.03),(x0+(x1-x0)*i/4,y1-.03),True) for i in (1,2,3)]
+        else: [s.line('PLACARD',(x0+.03,y0+(y1-y0)*i/4),(x1-.03,y0+(y1-y0)*i/4),True) for i in (1,2,3)]
+    def vanity(s,x,y,r=0,w=1.0,d=.45):
+        """Tocador: mesa con espejo contra el muro y banqueta."""
+        s.at(x,y,r); s.rect('MOBILIARIO',-w/2,0,w/2,d,.02); s.rect('MOBILIARIO',-w*.36,0,w*.36,.03); s.circ('MOBILIARIO',0,d+.28,.2)
     def cota(s,ax,pos,st):
         for a,b in zip(st,st[1:]):
             if b-a>.03: s.d.append((ax,pos,a,b))
@@ -275,14 +330,14 @@ def _keep(n,f):
             s._deep=d
             if d==0: s.calls.append(dict(n=n,a=a,k=k,i=i,j=len(s.p),T=s.T))
     return g
-for _n in ('door','slide','glass','wc','bidet','basin','top','tub','shower','towel','sink','hob','fridge','tall','flue','stool','dining','sofa','lsofa','cushion','box','fire','lounger','folds','stairs','bed','night','rug','bench','armchair','chair','table','desk','tv','plant','closet','text'):
+for _n in ('door','slide','glass','wc','bidet','basin','top','tub','shower','towel','sink','hob','fridge','tall','flue','stool','dining','sofa','lsofa','cushion','box','fire','lounger','folds','stairs','bed','night','rug','bench','armchair','chair','table','desk','tv','plant','closet','ward','island','vanity','text'):
     setattr(Room,_n,_keep(_n,getattr(Room,_n)))
 
 
 # Piezas que van como bloque en el DXF: artefactos de baño y cocina, muebles, camas, sillas y mesas.
 PIECES={'wc':'Inodoro','bidet':'Bide','basin':'Lavatorio','top':'Mesada','tub':'Banera','shower':'Ducha','towel':'Toallero','sink':'Pileta de cocina','hob':'Anafe','fridge':'Heladera',
  'tall':'Columna de cocina','flue':'Campana','stool':'Banqueta','dining':'Mesa de comedor','sofa':'Sofa','lsofa':'Sofa en L','fire':'Hogar','lounger':'Reposera','bed':'Cama',
- 'night':'Velador','bench':'Banco','armchair':'Sillon individual','chair':'Silla','table':'Mesa redonda','desk':'Escritorio','tv':'Mueble bajo de TV','plant':'Maceta','closet':'Placard'}
+ 'night':'Velador','bench':'Banco','armchair':'Sillon individual','chair':'Silla','table':'Mesa redonda','desk':'Escritorio','tv':'Mueble bajo de TV','plant':'Maceta','closet':'Placard','ward':'Placard','island':'Isla cajonera','vanity':'Tocador'}
 def _piece(fn,name):
     def run(s,*a,**k):
         if not hasattr(s,'_groups'): s._groups=[]; s._open=[]; s._taken=set()
