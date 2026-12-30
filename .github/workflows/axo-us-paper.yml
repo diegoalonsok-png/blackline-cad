@@ -1,0 +1,21 @@
+name: AXO regional paper and scale proof
+on:
+  pull_request:
+    paths:
+      - 'cad-sheets.js'
+      - 'axo/**'
+      - 'tests/usa-sheet-paper.test.cjs'
+      - 'tests/axo-us-paper-browser.test.cjs'
+      - '.github/workflows/axo-us-paper.yml'
+  workflow_dispatch:
+jobs:
+  regional-paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: node --test tests/usa-sheet-paper.test.cjs tests/axo-us-paper-browser.test.cjs tests/room-wall-quantity-regional-browser.test.cjs
