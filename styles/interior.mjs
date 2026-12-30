@@ -5,7 +5,7 @@ import {northSVG} from './north-export.mjs?v=1';import {northVector,solarDirecti
 import {slabProfiles,levelReference} from './section-levels.mjs?v=3';
 import {piecesOf} from '../axo/plan.mjs';
 import {build,solids,faces} from '../axo/model.mjs';
-import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=4';
+import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=5';
 import {curtainParts,objectLamps,windowOpenings} from './presentation.mjs?v=2';
 import {detailMaterial,detailPatterns,patternFor,tone as detailTone} from './visual-detail.mjs?v=1';
 import {solarProjector,solarDetailSVG} from './solar-detail.mjs?v=7';
@@ -198,7 +198,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
     if(N.reduce((sum,v,i)=>sum+v*(camera[i]-V[0][i]),0)<=1e-6)return;
     for(const [i,b,s] of bounds){V=clip(V,i,b,s);if(V.length<3)return}
     if(p.hobGraphic){paint.push({xy:V.map(P),depth:depth(V)});return}
-    let color=wall?(N[2]>.8?dark:mix(st.paper,ink,N[0]<0?.23:.12)):st.inks[p.c]||st.inks[0];
+    let color=wall?(N[2]>.8?dark:mix(st.wallSide||st.paper,ink,N[0]<0?.23:.12)):st.inks[p.c]||st.inks[0];
     if(roomLights)color=mix(color,'#fff5df',.13);
     if(objectLights)for(const q of lighting){const m=V.reduce((a,v)=>a.map((x,i)=>x+v[i]/V.length),[0,0,0]),d2=m.reduce((a,v,i)=>a+(v-upperFromLocal(q.local)[i])**2,0);if(d2<5)color=mix(color,'#fff0c7',.23/(1+d2))}
     const material=enhanced&&!wall&&!glass?patternFor(p.visualMaterial||detailMaterial(e.o)):null,attr=curve?'stroke="none"':cutPen;
@@ -320,7 +320,7 @@ export function interiorSheet(data,{W=297,H=420,es=false,room=data.best,side,cut
    if(wall&&P.some(q=>Math.abs(q[1]-near)<.1)&&Math.abs(N[0])>.95)edge.add(N[0]>0?0:1);
    if(p.hobGraphic){paint.push({xy:P.map(proj),depth});return}
    const cabinet=['kitchen','basin','wardrobe','dresser','island'].includes(item);
-   let color=wall?(rear&&wetRoom?tile:mix(st.paper,ink,N[0]<0?.18:.06)):st.inks[p.c]||st.inks[0];
+   let color=wall?(rear&&wetRoom?tile:mix(st.wallSide||st.paper,ink,N[0]<0?.18:.06)):st.inks[p.c]||st.inks[0];
    if(roomLights)color=mix(color,'#fff5df',.13);
    for(const q of lighting){const m=P.reduce((a,v)=>a.map((x,i)=>x+v[i]/P.length),[0,0,0]),d2=m.reduce((t,v,i)=>t+(v-q.local[i])**2,0);if(d2<5)color=mix(color,'#fff0c7',.23/(1+d2))}
    const baseFace=mix(color,ink,Math.max(0,.065-N[2]*.09-N[0]*.065)),faceInk=glass?'url(#glass)':cabinet&&p.c===1&&N[1]<-.9?'url(#timber)':enhanced?grade(baseFace,N):baseFace;
