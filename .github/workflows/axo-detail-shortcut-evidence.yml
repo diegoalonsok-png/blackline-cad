@@ -1,0 +1,17 @@
+name: AXO Insert tab 2D construction details evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/app.js','axo/edit.js','axo/index.html','tests/axo-detail-shortcut-browser.test.cjs','.github/workflows/axo-detail-shortcut-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  shortcut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test --test-concurrency=1 tests/axo-detail-shortcut-browser.test.cjs
