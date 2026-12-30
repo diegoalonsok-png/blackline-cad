@@ -22,7 +22,7 @@ import {PATH_DEFAULT,normalisePath,cutPath,cutPathBounds,pathIntersections,pathP
 import {DETAIL_LIBRARY,ALL_DETAIL_LIBRARY,exampleDetail,exampleCard,detailDownload} from './detail-catalog.mjs?v=3';
 import {workspaceDetailItems} from './workspace-detail-cards.mjs';
 import {isWorkspaceDetailId} from './workspace-detail-source.mjs';
-import {loadReferenceDetails,loadReferenceGeometry,isReferenceId,referenceArtwork,referenceCard,mountReferencePalette,REFERENCE_SCALES,suggestArchitecturalDetails} from './reference-detail-palette.mjs?v=5';
+import {loadReferenceDetails,loadReferenceGeometry,isReferenceId,referenceArtwork,referenceCard,mountReferencePalette,REFERENCE_SCALES,suggestArchitecturalDetails} from './reference-detail-palette.mjs?v=us-a5011';
 import {hostedOpenings,openingDetailTypes,validOpeningDetailType,OPENING_DETAIL_SCALES,openingDetailCard,openingDetailArtwork} from './opening-detail-viewport.mjs?v=1';
 import {slides,plainStyle,panels,operationOf} from './carpinteria.mjs';
 /* Blackline Axo · láminas (24 dic 2026): plantas, fachadas, cortes y axonometría del modelo, a escala, en una hoja con marco y rótulo.
