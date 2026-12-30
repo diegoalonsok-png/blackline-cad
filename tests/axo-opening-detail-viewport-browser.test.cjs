@@ -31,9 +31,15 @@ test('browser: AXO native window/door section detail viewports keep physical sca
   await call('Page.navigate',{url:base+'/axo/?lang=es'});
   await until('window.AXO?.ready');
   const spec={type:'blank',extra:[{o:'wall',x:0,y:-2,p:{w:6,h:2.8,t:.24},op:[{at:-1.5,w:1.2,sill:.85,h:1.15,st:'panes'},{at:1.2,w:.92,sill:0,h:2.1,door:true,st:'plain'}]},{o:'wall',x:3,y:0,r:90,p:{w:4,h:2.8,t:.31},op:[{at:0,w:1.8,sill:.7,h:1.4,st:'sliding'}]},{o:'wall',x:0,y:2,p:{w:6,h:2.8,t:.24}},{o:'wall',x:-3,y:0,r:90,p:{w:4,h:2.8,t:.24}},{o:'slab',x:0,y:0,z:-.2,p:{w:6,d:4,h:.2}}]};
-  await ev('AXO.put('+JSON.stringify(spec)+');true');const source=()=>ev('JSON.stringify({spec:AXO.spec,parts:AXO.model.parts})'),before=await source();
+  await ev('AXO.put('+JSON.stringify(spec)+');true');const source=()=>ev('JSON.stringify({spec:AXO.spec,parts:AXO.model.parts})'),initial=await source();
+  // Opening Sheets runs the existing Foreman and determines automatic door swings.
+  // Predict that exact review against detached copies; do not exclude any model fields.
+  const expectedReview=await ev('(async()=>{const m=JSON.parse(JSON.stringify(AXO.model)),s=JSON.parse(JSON.stringify(AXO.spec)),S=await import("/axo/sheets.mjs?v=44"),F=await import("/axo/foreman.mjs");S.inspect(m,s,F,S.levelsOf(m,s));return JSON.stringify({spec:s,parts:m.parts})})()');
+  assert.equal(JSON.stringify(JSON.parse(expectedReview).spec),JSON.stringify(JSON.parse(initial).spec),'pre-existing Foreman review must not mutate source spec');
   await ev('document.querySelector("#sheets-go").click();true');const foreman='[...document.querySelectorAll("button")].some(b=>b.textContent.trim()==="Dibujar igual"&&b.offsetParent!==null)';await until('document.querySelector("#sheets [data-reference-palette-open]")||('+foreman+')');if(await ev(foreman))await ev('[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Dibujar igual"&&b.offsetParent!==null).click();true');
   await until('document.querySelector("#sheets [data-vp^=plan]")');
+  const before=await source();assert.equal(before,expectedReview,'actual sheet entry may only perform the exact existing detached Foreman review');
+  console.log('OPENING SECTION ENTRY REVIEW',JSON.stringify({automaticDoorNormalization:initial!==before,fullModelAfterReviewMatches:true}));
   const select=(q,v)=>ev('(()=>{const e=document.querySelector('+JSON.stringify(q)+');e.value='+JSON.stringify(String(v))+';e.dispatchEvent(new Event("change",{bubbles:true}));return true})()'),click=q=>ev('document.querySelector('+JSON.stringify(q)+').click();true');
   const pointer=async selector=>{const hit=await ev('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e)throw Error("Missing actual viewport "+'+JSON.stringify(selector)+');e.scrollIntoView({block:"nearest",inline:"nearest"});const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}})()');assert(hit.w>0&&hit.h>0);await call('Input.dispatchMouseEvent',{type:'mousePressed',x:hit.x,y:hit.y,button:'left',buttons:1,clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:hit.x,y:hit.y,button:'left',buttons:0,clickCount:1})};
   const pickPlan=async()=>{await pointer('#sheets [data-vp^=plan]');await until('document.querySelector("#sheets [data-opening-detail-candidate]")')};await pickPlan();
