@@ -1,0 +1,17 @@
+name: AXO real opening motion evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/opening-motion.mjs','axo/model.mjs','axo/pieces.mjs','axo/leaves.mjs','axo/carpinteria.mjs','axo/edit.js','tests/axo-opening-motion*.test.cjs','tests/axo-opening-move-grip-browser.test.cjs','axo/opening-grips.mjs','axo/axo.css','.github/workflows/axo-opening-motion-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  opening:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test --test-concurrency=1 tests/axo-opening-motion.test.cjs tests/axo-opening-motion-browser.test.cjs tests/axo-opening-move-grip-browser.test.cjs tests/axo-opening-grips.test.cjs tests/axo-opening-grips-browser.test.cjs tests/axo-family-types.test.cjs

@@ -1,3 +1,4 @@
+import {sashPose,openFraction,openingMotion} from './opening-motion.mjs?v=1';
 import {FIN,DOOR_OPS,DOOR_PAT,WIN_OPS,WIN_PAT} from './catalogo-bim.mjs';
 // Added native closed-state families; the generated CAD/BIM source catalogue is unchanged.
 // Each operation has actual parts and/or drafting symbols; no animated kinematics are claimed.
@@ -44,15 +45,15 @@ export function operationOf(o){
 export function bimLeaf(o,h,th,box,glass,black){
  const spec=bimOf(o);if(!spec)return false;
  const {pat,tone,kind,leaves,op}=spec,k=o.door?'door':'window',m='bim_'+tone,c=({white:0,black:5,oak:2,bronze:3,teak:2,walnut:5})[tone];
- const W=o.w,Z=o.sill,n=leaves,t=Math.min(.04,th*.46),rail=(u,z,w,h,d,f=0)=>{if(w>0&&h>0&&d>0)box(u,z,w,h,d,c,k,f,m)},metal=(u,z,w,h,d,f=0)=>{if(w>0&&h>0&&d>0)box(u,z,w,h,d,black,k,f)};
+ let pose=null;const emit=(u,z,w,h,d,c,k,f=0,finish)=>box(u,z,w,h,d,c,k,f,finish,pose);const W=o.w,Z=o.sill,n=leaves,t=Math.min(.04,th*.46),rail=(u,z,w,h,d,f=0)=>{if(w>0&&h>0&&d>0)emit(u,z,w,h,d,c,k,f,m)},metal=(u,z,w,h,d,f=0)=>{if(w>0&&h>0&&d>0)emit(u,z,w,h,d,black,k,f)};
  const bFor=(w,h)=>Math.min(o.frame??.046,w*.12,h*.1);
  // Each pane has its true individual frame, closed glass/panel and optional hardware.
- function pane(u,z,w,hh,f,mode,side=1){
+ function pane(u,z,w,hh,f,mode,side=1,i=0,n=1,pitch=w){pose=sashPose(o,mode,u,z,w,hh,f,i,n,side,pitch);
   const b=bFor(w,hh),ww=w-2*b,h0=hh-2*b;if(!(ww>0&&h0>0))return;
   for(const s of [-1,1])rail(u+s*(w-b)/2,z,b,hh,t,f);
   rail(u,z,ww,b,t,f);rail(u,z+hh-b,ww,b,t,f);
   if(!o.door||pat.startsWith('glazed')){
-   box(u,z+b,ww,h0,.012,glass,k,f);
+   emit(u,z+b,ww,h0,.012,glass,k,f);
    const [,x=1,y=1]=/g(\d)x(\d)/.exec(pat)||[];
    for(let j=1;j<x;j++)rail(u+ww*(j/x-.5),z+b,.018,h0,t*.7,f);
    for(let j=1;j<y;j++)rail(u,z+b+h0*j/y-.009,ww,.018,t*.7,f);
@@ -64,7 +65,7 @@ export function bimLeaf(o,h,th,box,glass,black){
    for(let j=0;j<rows;j++)rail(u,z+b+h0*j/rows+.012,ww-.035,h0/rows-.024,t*1.2,f);
    if(['fluted','slat'].includes(pat)){const N=Math.max(2,Math.round(ww/(pat==='slat'?.07:.035)));for(let j=0;j<N;j++)rail(u+ww*((j+.5)/N-.5),z+b,ww/N*.55,h0,t*1.2,f)}
   }
-  if(mode==='fixed')return;
+  if(mode==='fixed'){pose=null;return}
   const sideX=u+side*(w/2-b*.72),hingeX=u-side*(w/2-b*.72),vertical=['awning','hopper','pivot-horizontal','sash'].includes(mode);
   for(const dir of [-1,1]){
    const front=f+dir*t*.55;
@@ -76,7 +77,7 @@ export function bimLeaf(o,h,th,box,glass,black){
     if(mode==='pivot')for(const zf of [b,hh-b])metal(u+(o.hinge==='right'?-1:1)*w*.18,z+zf-.012,.065,.026,.025,front);
     else for(const x of [-1,1])metal(u+x*(w/2-b),z+hh*.5-.025,.026,.05,.025,front);
    }
-  }
+  }pose=null;
  }
  if(op==='sectional'){
   const b=bFor(W,h),ww=W-2*b,N=Math.max(3,Math.round((h-b)/.42)),hh=(h-b)/N;
@@ -84,16 +85,17 @@ export function bimLeaf(o,h,th,box,glass,black){
   rail(o.at,Z+h-b,ww,b,Math.min(.09,th),0);
   for(let j=0;j<N;j++){
    const z=Z+j*hh;
-   if(pat==='glazed'&&j===N-2){rail(o.at,z,ww,.025,t);rail(o.at,z+hh-.03,ww,.025,t);for(const s of [-1,1])rail(o.at+s*(ww-.04)/2,z+.025,.04,hh-.055,t);if(ww>.08&&hh>.055)box(o.at,z+.025,ww-.08,hh-.055,.012,glass,k,0)}
+   if(pat==='glazed'&&j===N-2){rail(o.at,z,ww,.025,t);rail(o.at,z+hh-.03,ww,.025,t);for(const s of [-1,1])rail(o.at+s*(ww-.04)/2,z+.025,.04,hh-.055,t);if(ww>.08&&hh>.055)emit(o.at,z+.025,ww-.08,hh-.055,.012,glass,k,0)}
    else {rail(o.at,z,ww,hh-.012,t);if(pat==='panel')for(const s of [-1,1])rail(o.at+s*ww*.25,z+.035,ww*.43,hh-.08,t*1.25)}
    if(j)metal(o.at,z-.006,ww,.012,.012,t*.5);
   }
   return true;
  }
+ if(!o.door&&openFraction(o)){const b=Math.min(o.frame??.046,W*.08,h*.08),depth=Math.min(.09,th*.8);for(const s of [-1,1])rail(o.at+s*(W-b)/2,Z,b,h,depth);rail(o.at,Z,W-2*b,b,depth);rail(o.at,Z+h-b,W-2*b,b,depth)}
  if(op==='sash'||op==='fixed-awning'){
   const hh=h/2;
-  if(op==='sash'){pane(o.at,Z,W,hh+.018,-Math.min(.025,th*.2),'sash');pane(o.at,Z+hh-.018,W,hh+.018,Math.min(.025,th*.2),'sash')}
-  else{pane(o.at,Z,W,h*.64,0,'fixed');pane(o.at,Z+h*.64,W,h*.36,0,'awning')}
+  if(op==='sash'){pane(o.at,Z,W,hh+.018,-Math.min(.025,th*.2),'sash',1,0,2,hh-.018);pane(o.at,Z+hh-.018,W,hh+.018,Math.min(.025,th*.2),'sash',1,1,2,hh-.018)}
+  else{pane(o.at,Z,W,h*.64,0,'fixed');pane(o.at,Z+h*.64,W,h*.36,0,'awning',1,1,2)}
   return true;
  }
  const w=W/n,mode=operationOf(o);
@@ -102,7 +104,7 @@ export function bimLeaf(o,h,th,box,glass,black){
  }
  for(let i=0;i<n;i++){
   const u=o.at-W/2+w*(i+.5),f=o.door&&kind==='sliding'&&n===1?Math.max(0,th/2-t/2):/sliding|pocket/.test(kind)&&n>1?(i%2?1:-1)*Math.min(.024,th*.21):0,side=o.door&&n===1&&o.hinge==='right'?-1:i%2?-1:1;
-  pane(u,Z,w,h,f,op==='fixed-casement'?(i===0?'fixed':'casement'):mode,side);
+  pane(u,Z,w,h,f,op==='fixed-casement'?(i===0?'fixed':'casement'):mode,side,i,n,w);
  }
  return true;
 }
