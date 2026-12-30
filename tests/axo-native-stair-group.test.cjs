@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+test('known native house stairs are grouped into actual flights, never unconnected treads',async()=>{const {build}=await import('../axo/model.mjs'),{detailCandidates}=await import('../axo/construction-details.mjs'),{handoffStairCard}=await import('../axo/handoff-stair.mjs'),t=(en,es)=>es,house=f=>build({type:'house',p:{w:15,d:10,floors:f,beds:3,fh:2.9,roof:false,pool:false}});assert.equal(detailCandidates(house(1)).stair.length,0);
+ const g=detailCandidates(house(2)).stair;assert.equal(g.length,1);assert.equal(g[0].parts.length,15);assert.equal(g[0].measuredFlight,true);
+ const a=handoffStairCard(g[0],t,25),b=handoffStairCard(g[0],t,50);assert(a&&b);assert(a.prims.some(p=>p.t==='line'));assert(a.metrics.dz>2.4&&a.metrics.dz<2.9);assert(a.prims.some(p=>p.s?.includes('Huellas modeladas: 15')));const line=c=>c.prims.find(p=>p.t==='line'),length=p=>Math.hypot(p.a[0]-p.b[0],p.a[1]-p.b[1]);assert(Math.abs(length(line(a))/length(line(b))-2)<1e-8);assert.equal(detailCandidates(house(3)).stair.length,2);
+ const isolated={t:'box',k:'stair',x:0,y:0,z:0,w:1,d:.28,h:.17,c:1,rot:0};assert.equal(detailCandidates({spec:{type:'house'},parts:[isolated]}).stair.length,0);assert.equal(detailCandidates({spec:{type:'house'},parts:[isolated,{...isolated,y:2,h:.34},{...isolated,y:4,h:.51}]}).stair.length,0)
+});
+test('explicit stair with landing keeps both source flights and real sections, ramp is not a stair',async()=>{const {build}=await import('../axo/model.mjs'),{detailCandidates}=await import('../axo/construction-details.mjs'),{handoffStairCard}=await import('../axo/handoff-stair.mjs'),m=build({type:'blank',extra:[{o:'ustair',x:0,y:0,p:{h:2.9,w:1,d:.28,r:.18,gap:.1}},{o:'ramp',x:7,y:0,p:{h:.5,s:8,w:1.2}}]}),g=detailCandidates(m).stair,t=(a,b)=>b;
+ assert.equal(g.length,1);assert.equal(g[0].source.o,'ustair');assert(g[0].parts.length>10);const card=handoffStairCard(g[0],t,25);assert(card&&card.prims.some(p=>p.s?.includes('Corte de tramo 1'))&&card.prims.some(p=>p.s?.includes('Corte de tramo 2')));assert(card.prims.filter(p=>p.t==='line').length>35)
+});

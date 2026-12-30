@@ -1,0 +1,27 @@
+name: AXO native source construction detail evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/construction-details.mjs','axo/handoff-stair.mjs','axo/sheets.mjs','tests/axo-construction-details-browser.test.cjs','tests/axo-native-stair-group.test.cjs','.github/workflows/axo-native-details-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  detail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --test --test-concurrency=1 tests/axo-native-stair-group.test.cjs tests/axo-construction-details-browser.test.cjs
+          test -s /tmp/native-detail/native-two-level.pdf
+        env:
+          NATIVE_DETAIL_EVIDENCE_DIR: /tmp/native-detail
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axo-native-detail-evidence
+          path: /tmp/native-detail/
+          if-no-files-found: error
+          retention-days: 7

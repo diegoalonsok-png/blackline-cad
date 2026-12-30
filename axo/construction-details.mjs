@@ -5,18 +5,46 @@ export const DETAIL_KINDS={stair:['Stair','Escalera'],slab:['Slab','Losa'],beam:
 const dot=(p,n)=>p.reduce((s,x,i)=>s+x*n[i],0);
 const extent=(v,d)=>v.reduce(([lo,hi],p)=>{const n=dot(p,d);return [Math.min(lo,n),Math.max(hi,n)]},[Infinity,-Infinity]);
 const sourcePart=(m,p)=>m.spec?.extra?.[p.own-1];
+/** Group only geometrically connected individual treads from the known
+ * native parametric house builder. Distinct levels/flights stay distinct.
+ * Never infer a missing tread, landing, or stair from other object classes. */
+function houseFlights(parts){
+ const P=parts.filter(p=>p.t==='box'&&[p.x,p.y,p.z,p.w,p.d,p.h].every(Number.isFinite)&&p.h>.01),adj=P.map(()=>[]);
+ const pair=(a,b)=>{
+  if(Math.abs((a.rot||0)-(b.rot||0))>1e-5||a.along!==b.along)return false;
+  const angle=((a.rot||0)+(a.along==='y'?90:0))*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),dx=b.x-a.x,dy=b.y-a.y,u=Math.abs(dx*c+dy*s),v=Math.abs(-dx*s+dy*c),rise=Math.abs((b.z+b.h)-(a.z+a.h)),axis=(along,cross,depth1,depth2,width1,width2)=>depth1>=.12&&depth2>=.12&&depth1<=.65&&depth2<=.65&&Math.abs(depth1-depth2)<.06&&Math.abs(width1-width2)<.06&&cross<=.05&&Math.abs(along-(depth1+depth2)/2)<=.08;
+  return rise>=.04&&rise<=.35&&Math.abs(a.z-b.z)<=.36&&(axis(u,v,a.w,b.w,a.d,b.d)||axis(v,u,a.d,b.d,a.w,b.w))
+ };
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(pair(P[i],P[j])){adj[i].push(j);adj[j].push(i)}
+ const seen=new Set(),groups=[];for(let i=0;i<P.length;i++){if(seen.has(i))continue;const walk=[i],ids=[];seen.add(i);while(walk.length){const x=walk.pop();ids.push(x);for(const y of adj[x])if(!seen.has(y)){seen.add(y);walk.push(y)}}
+  // A connected monotonic chain of 3+ actual treads, not an isolated box.
+  if(ids.length<3||ids.some(x=>adj[x].length>2)||ids.filter(x=>adj[x].length===1).length!==2)continue;
+  const sorted=ids.map(x=>P[x]).sort((a,b)=>(a.z+a.h)-(b.z+b.h)),rise=sorted.slice(1).map((p,j)=>(p.z+p.h)-(sorted[j].z+sorted[j].h));if(rise.some(x=>x<.04||x>.35))continue;
+  groups.push(sorted)
+ }return groups
+}
+const isNativeStair=s=>!!s&&/^(?:stair|ustair|spiral|stair-[\\w-]+)$/.test(s.o||'');
 /** Only classified solid parts, grouped by model object and instance. */
 export function detailCandidates(m){
- const groups=Object.fromEntries(Object.keys(DETAIL_KINDS).map(k=>[k,[]])), map=new Map();
+ const groups=Object.fromEntries(Object.keys(DETAIL_KINDS).map(k=>[k,[]])), map=new Map(),baseStairs=[];
  for(const p of solids(m.parts||[])){
   if(!Object.hasOwn(groups,p.k)||!['box','cyl','mesh','profile','bar'].includes(p.t))continue;
   const src=sourcePart(m,p);
   if(p.k==='column'&&src&&['stair','ustair'].includes(src.o))continue;
   if(p.k==='slab'&&src&&['plate','pool','roof','terrain','road'].includes(src.o))continue;
-  const id=p.k+':'+(p.own||'base')+':'+(p.g||'part'+map.size);
+  if(p.k==='stair'){
+    if(src?.o==='ramp')continue;
+    if(!src&&!p.own&&m.spec?.type==='house'&&p.t==='box'){baseStairs.push(p);continue}
+  }
+  const native=p.k==='stair'&&isNativeStair(src)&&p.own;
+  const id=p.k+':'+(p.own||'base')+':'+(native?'native-stair':p.g||'part'+map.size);
   if(!map.has(id)){const g={id,kind:p.k,parts:[],source:src};map.set(id,g);groups[p.k].push(g)}
   map.get(id).parts.push(p);
  }
+ for(const P of houseFlights(baseStairs))groups.stair.push({id:'stair:base:flight'+groups.stair.length,kind:'stair',parts:P,measuredFlight:true});
+ // One classified box is not evidence of a complete staircase; native mesh
+ // or multiple sourced stair parts remain valid without inventing geometry.
+ groups.stair=groups.stair.filter(g=>g.parts.length>1||g.parts.some(p=>p.t==='mesh'||p.t==='profile'));
  return groups;
 }
 function polygons(parts){
@@ -26,8 +54,8 @@ function polygons(parts){
 }
 const SCALE=[5,10,20,25,50,75,100,125,150,200,250,500,750,1000,2000];
 const round=x=>Number(x.toFixed(3)).toString();
-function stairMeasure(g,u,v){
- if(!['stair'].includes(g.source?.o)||g.parts.length<3||g.parts.some(p=>p.t!=='box'))return null;
+export function stairMeasure(g,u,v){
+ if(!(g.source?.o==='stair'||g.measuredFlight===true)||g.parts.length<3||g.parts.some(p=>p.t!=='box'))return null;
  const P=g.parts.map(p=>({u:dot([p.x,p.y,0],u),v:dot([p.x,p.y,0],v),z:p.z+p.h})).sort((a,b)=>a.z-b.z),run=P.slice(1).map((p,i)=>p.v-P[i].v),rise=P.slice(1).map((p,i)=>p.z-P[i].z);
  const consistent=a=>a.every(x=>Math.abs(x-a[0])<.003);
  if(!consistent(run)||!consistent(rise)||!consistent(P.map(p=>p.u))||Math.abs(run[0])<.04||rise[0]<.04)return null;
