@@ -1,8 +1,116 @@
+/* Optional US residential drafting-layer profile.  NCS-inspired, not a certified
+ * NCS/CTB or municipal template.  The dimensional/model source is never converted.
+ * Reference: USACE ERDC/ITL TR-12-6, §4.1 (discipline/major/minor groups).
+ * Explicit export changes only selected top-level entity layer/style records.
+ * Imported block definitions (BLOCKS) and all geometry are left intact. */
+(function(root){
+'use strict';
+const defs=[
+ ['C-PROP-LINE','PHANTOM2',.50,'#ffffff'],['C-PROP-SETB','DASHED2',.25,'#e0ba83'],
+ ['C-TOPO-MAJR','CONTINUOUS',.25,'#aa875f'],['C-TOPO-MINR','DASHED',.13,'#a69982'],
+ ['C-ROAD-CURB','CONTINUOUS',.30,'#c5cbd0'],['C-PVMT-WALK','CONTINUOUS',.18,'#b4b9bd'],
+ ['C-SITE-UTIL','CENTER2',.25,'#83c6e4'],['C-ANNO-TEXT','CONTINUOUS',.18,'#d7d3e8'],
+ ['A-WALL-EXTR','CONTINUOUS',.40,'#ff7777'],['A-WALL-INTR','CONTINUOUS',.30,'#ffaaaa'],
+ ['A-WALL-PATT','CONTINUOUS',.09,'#a4a4a4'],['A-WALL-HEAD','HIDDEN2',.15,'#d0c7aa'],
+ ['A-DOOR','CONTINUOUS',.18,'#e0ba83'],['A-DOOR-IDEN','CONTINUOUS',.18,'#e0ba83'],
+ ['A-GLAZ','CONTINUOUS',.18,'#83c6e4'],['A-GLAZ-IDEN','CONTINUOUS',.18,'#83c6e4'],
+ ['A-FLOR-STRS','CONTINUOUS',.20,'#e19c91'],['A-FLOR-FIXT','CONTINUOUS',.15,'#8ae3df'],
+ ['A-FLOR-CASE','CONTINUOUS',.15,'#c0b1d7'],['A-FURN','CONTINUOUS',.13,'#a4a4a4'],
+ ['A-ROOF','CONTINUOUS',.25,'#c9aa87'],['A-ROOF-OVHD','DASHED2',.15,'#c9aa87'],
+ ['A-GRID','CENTER2',.15,'#92c697'],['A-ANNO-DIMS','CONTINUOUS',.15,'#92c697'],
+ ['A-ANNO-TEXT','CONTINUOUS',.18,'#d7d3e8'],['A-ANNO-ROOM','CONTINUOUS',.20,'#d7d3e8'],
+ ['A-ANNO-SYMB','CONTINUOUS',.25,'#d7d3e8'],['G-ANNO-TTLB','CONTINUOUS',.35,'#ffffff'],
+ ['G-ANNO-VPRT','CONTINUOUS',.00,'#808080',false]
+];
+const list=Object.freeze(defs.map(([name,linetype,width,color,plot=true])=>Object.freeze({name,linetype,width,color,plot})));
+const key=n=>String(n??'').trim().toUpperCase(),known=new Map(list.map(r=>[r.name,r]));
+const escapeDXF=n=>String(n).replace(/[^\x00-\x7f]/g,c=>'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'));
+const suggested=new Map(Object.entries({DOOR:'A-DOOR',DOORS:'A-DOOR',PUERTAS:'A-DOOR',WINDOWS:'A-GLAZ',WINDOW:'A-GLAZ',VENTANAS:'A-GLAZ',FURNITURE:'A-FURN',MOBILIARIO:'A-FURN',DIMENSIONS:'A-ANNO-DIMS',COTAS:'A-ANNO-DIMS',TEXT:'A-ANNO-TEXT',TEXTOS:'A-ANNO-TEXT',STAIRS:'A-FLOR-STRS',ESCALERAS:'A-FLOR-STRS',GRID:'A-GRID',EJES:'A-GRID',ROOF:'A-ROOF',TECHOS:'A-ROOF','EXTERIOR WALLS':'A-WALL-EXTR','INTERIOR WALLS':'A-WALL-INTR',MUROS_EXTERIORES:'A-WALL-EXTR',MUROS_INTERIORES:'A-WALL-INTR'}));
+function suggest(name){return suggested.get(key(name))||''}
+/** Non-destructive: copies only the array, existing layer objects are unchanged. */
+function withPreset(layers){
+ const out=[...layers],names=new Set(out.map(l=>key(l.name))),ids=new Set(out.map(l=>String(l.id)));
+ for(const d of list){if(names.has(d.name))continue;
+  let id='us-'+d.name.toLowerCase(),i=1;while(ids.has(id))id='us-'+d.name.toLowerCase()+'-'+(++i);
+  ids.add(id);names.add(d.name);out.push({...d,id,visible:true,locked:false,frozen:false});
+ }
+ return out;
+}
+function actualLayerNames(layers){return new Map(layers.map(l=>[key(l.name),escapeDXF(l.name)]))}
+function conflicts(layers){return layers.flatMap(l=>{const d=known.get(key(l.name));return d&&(Math.abs(Number(l.width??.25)-d.width)>1e-8||key(l.linetype||'CONTINUOUS')!==d.linetype||(l.plot!==false)!==d.plot)?[l.name]:[]})}
+/* Native DXF builder writes an AC1015 ASCII document, but presently emits
+ * only base line types/explicit lineweights. Restore named short variants on
+ * the copied export using standard records with fresh handles and owner links.
+ * This intentionally does not try to relayer text inside imported BLOCKS. */
+function profileDXF(dxf,layers,mapping={},byLayer=true){
+ const lines=String(dxf).replace(/\r\n?/g,'\n').replace(/\n$/,'').split('\n');
+ if(lines.length%2)throw Error('Invalid ASCII DXF: expected group pairs');
+ const pairs=[];for(let i=0;i<lines.length;i+=2){
+  const code=Number(lines[i].trim());if(!Number.isInteger(code)||lines[i].trim()==='')throw Error('Invalid DXF group code');
+  pairs.push([code,lines[i+1]]);
+ }
+ const names=actualLayerNames(layers),layerInfo=new Map(layers.map(l=>[key(escapeDXF(l.name)),l]));
+ const remap=new Map();
+ for(const [a,b] of Object.entries(mapping)){
+  if(!b||key(a)==='0'||!known.has(key(b))||!names.has(key(b))||!names.has(key(a)))continue;
+  if(key(a)!==key(b))remap.set(key(names.get(key(a))),names.get(key(b)));
+ }
+ const styles=new Set(list.map(d=>key(names.get(d.name)||d.name)));
+ let next=1;
+ for(const [c,v] of pairs)if(c===5||c===105){const n=parseInt(v,16);if(Number.isSafeInteger(n))next=Math.max(next,n+1)}
+ const handle=()=>String((next++).toString(16)).toUpperCase();
+ const records=[];let rec=[];for(const p of pairs){if(p[0]===0&&rec.length){records.push(rec);rec=[]}rec.push(p)}if(rec.length)records.push(rec);
+ const value=(r,c)=>r.find(p=>p[0]===c)?.[1],is=(r,t)=>r[0]?.[0]===0&&key(r[0]?.[1])===t;
+ const set=(r,c,v)=>{let i=r.findIndex(p=>p[0]===c);if(i>=0)r[i]=[c,String(v)];else r.push([c,String(v)])};
+ const short={DASHED2:[.25,-.125],HIDDEN2:[.125,-.0625],CENTER2:[.625,-.125,.125,-.125],PHANTOM2:[.625,-.125,.125,-.125,.125,-.125]};
+ let section='',table='',ltHeader=null,ltNames=new Set(),ltOwner='',nMapped=0,nStyled=0,header=null;
+ // Count existing types and capture table owner; keep full other sections.
+ for(const r of records){
+  if(is(r,'SECTION')){section=key(value(r,2));table='';if(section==='HEADER')header=r}
+  else if(is(r,'ENDSEC')){section='';table=''}
+  else if(section==='TABLES'&&is(r,'TABLE')){table=key(value(r,2));if(table==='LTYPE'){ltHeader=r;ltOwner=value(r,5)}}
+  else if(is(r,'ENDTAB'))table='';
+  else if(section==='TABLES'&&table==='LTYPE'&&is(r,'LTYPE'))ltNames.add(key(value(r,2)));
+ }
+ if(!ltHeader||!ltOwner)throw Error('Missing native DXF LTYPE table');
+ const desired=new Set(layers.map(l=>key(l.linetype)).filter(t=>short[t]));
+ const additions=[];
+ for(const t of desired){if(ltNames.has(t))continue;const d=short[t];additions.push([[0,'LTYPE'],[5,handle()],[330,ltOwner],[100,'AcDbSymbolTableRecord'],[100,'AcDbLinetypeTableRecord'],[2,t],[70,'0'],[3,t+' (short pattern)'],[72,'65'],[73,String(d.length)],[40,String(d.reduce((a,b)=>a+Math.abs(b),0))],...d.flatMap(x=>[[49,String(x)],[74,'0']])]);ltNames.add(t)}
+ set(ltHeader,70,ltNames.size);
+ const out=[];section='';table='';
+ for(const r of records){
+  if(is(r,'SECTION')){section=key(value(r,2));table=''}
+  else if(is(r,'ENDSEC')){section='';table=''}
+  else if(section==='TABLES'&&is(r,'TABLE'))table=key(value(r,2));
+  else if(is(r,'ENDTAB')){if(section==='TABLES'&&table==='LTYPE')out.push(...additions);table=''}
+  else if(section==='TABLES'&&table==='LAYER'&&is(r,'LAYER')){
+   const l=layerInfo.get(key(value(r,2)));if(l&&short[key(l.linetype)])set(r,6,key(l.linetype));
+  }else if(section==='ENTITIES'&&!is(r,'SECTION')){
+   const at=r.findIndex(p=>p[0]===8);if(at>=0){
+    const orig=key(r[at][1]),to=remap.get(orig);if(to){r[at]=[8,to];nMapped++}
+    if(byLayer&&styles.has(key(r[at][1]))&&!['SEQEND','VERTEX'].includes(key(r[0]?.[1]))){
+     // Limit style changes to the shared AcDbEntity header; HATCH gradient
+     // colors and type-specific fields must not be affected.
+     const begin=r.findIndex(p=>p[0]===100&&p[1].trim()==='AcDbEntity');
+     const end=begin<0?-1:r.findIndex((p,i)=>i>begin&&p[0]===100);
+     if(end>begin){const h=r.slice(begin+1,end).filter(([c])=>![6,62,370,420,430].includes(c));
+      r.splice(begin+1,end-begin-1,...h,[6,'BYLAYER'],[62,'256'],[370,'-1']);nStyled++}
+    }
+   }
+  }
+  out.push(r);
+ }
+ if(header){const i=header.findIndex(p=>p[0]===9&&p[1].trim()==='$HANDSEED');if(i>=0&&header[i+1]?.[0]===5)header[i+1]=[5,handle()]}
+ return {text:out.flat(1).flat().join('\r\n')+'\r\n',mapped:nMapped,byLayer:nStyled};
+}
+const API=Object.freeze({list,suggest,withPreset,conflicts,profileDXF});
+if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.BlacklineUSLayerProfile=API;
+})(typeof globalThis==='object'?globalThis:this);
 /* CAD2D3D · barra de layers sobre el dibujo (24 dic 2026).
    Al tocar un objeto dice en qué layer está; el desplegable prende, apaga, congela y bloquea cada uno sin buscar en el panel.
    Se lleva de los puntos a cualquier lugar y se pega a los bordes y a las otras barras; doble clic en los puntos la devuelve a su lugar.
    En la paleta derecha, cada layer muestra todos sus atributos en una fila. */
-(function(global){
+if(typeof window!=='undefined')(function(global){
 'use strict';
 const C=global.CAD2D_CORE,wrap=C?.canvas?.parentElement;if(!wrap)return;
 const T=(a,b)=>/^es/i.test(document.documentElement.lang||'')?b:a,el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n};
@@ -51,7 +159,69 @@ function rows(){
   const li=el('li',(w.l===l?'on ':'')+(shown(l)?'':'out')),b=(k,on,a,z,what)=>{const n=el('button');n.type='button';n.append(icon(k));n.title=n.ariaLabel=(on?a:z)+' '+l.name;n.setAttribute('aria-pressed',String(on));n.onclick=()=>change(l,what);return n};
   const chip=el('i');chip.style.background=l.color;const name=el('button','name');name.type='button';name.append(el('span','',l.name),el('small','',l.id===s.layerId?T('current','actual')+' · '+(count.get(l.id)||0):String(count.get(l.id)||0)));name.title=w.n?T('Move the selection to ','Pasar lo elegido a ')+l.name:T('Draw on ','Dibujar en ')+l.name;name.onclick=()=>choose(l);
   li.append(b(l.visible!==false?'eye':'off',l.visible!==false,T('Turn off','Apagar'),T('Turn on','Prender'),'visible'),b('cold',!!l.frozen,T('Thaw','Descongelar'),T('Freeze','Congelar'),'frozen'),b(l.locked?'lock':'open',!!l.locked,T('Unlock','Desbloquear'),T('Lock','Bloquear'),'locked'),chip,name);return li}));box.scrollTop=at}
-function open(on){list.hidden=!on;now.setAttribute('aria-expanded',String(on));if(!on)return;find='';const h=el('header'),i=el('input'),a=el('button','',T('Turn all on','Prender todos')),o=el('button','',T('Show only this one','Ver solo este'));i.type='search';i.placeholder=T('Find a layer','Buscar layer');i.setAttribute('aria-label',i.placeholder);i.oninput=()=>{find=i.value.trim().toLocaleLowerCase();rows()};a.type=o.type='button';a.onclick=()=>all(true);o.onclick=only;h.append(i,a,o);list.replaceChildren(h,el('ul'));rows();place()}
+function open(on){list.hidden=!on;now.setAttribute('aria-expanded',String(on));if(!on)return;find='';const h=el('header'),i=el('input'),a=el('button','',T('Turn all on','Prender todos')),o=el('button','',T('Show only this one','Ver solo este'));i.type='search';i.placeholder=T('Find a layer','Buscar layer');i.setAttribute('aria-label',i.placeholder);i.oninput=()=>{find=i.value.trim().toLocaleLowerCase();rows()};a.type=o.type='button';a.onclick=()=>all(true);o.onclick=only;const us=el('button','',T('US layer profile…','Capas USA…'));us.type='button';us.id='cadUsLayersMenu';us.onclick=()=>{open(false);openUSProfile()};h.append(i,a,o,us);list.replaceChildren(h,el('ul'));rows();place()}
+
+/** Explicit new layer preset / non-mutating export copy, with a preview of
+ * source-to-target mappings. Unselected layers are preserved. */
+function openUSProfile(){
+ if(C.blockEdit?.()){C.toast(T('Close the block editor first.','Cerrá el editor de bloques primero.'));return}
+ const Q=global.BlacklineUSLayerProfile;if(!Q)return;
+ const dialog=el('dialog','modal');dialog.id='cad-us-layer-profile';dialog.setAttribute('aria-label',T('US drafting layers','Capas de dibujo USA'));dialog.setAttribute('data-no-cad-translate','');dialog.style.cssText='width:min(720px,94vw);max-height:86vh;overflow:auto;padding:20px;box-sizing:border-box;';
+ const title=el('h2','',T('US layer profile · optional','Perfil de capas USA · opcional'));
+ const desc=el('p','',T('NCS-inspired names, lineweights in mm, non-plot viewport layer. This is a drafting template, not an NCS/CTB certification. Add missing layers or export a separately named model-space copy. Existing layers, block definitions and source geometry stay unchanged.','Nombres basados en NCS, espesores en mm, capa de viewports sin impresión. Es una plantilla gráfica, no una certificación NCS/CTB. Agregá las capas que falten o exportá una copia separada del espacio modelo. Las capas existentes, definiciones de bloques y geometría original quedan intactas.'));
+ const actions=el('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:10px 0';
+ const btn=(s)=>{const b=el('button','btn',s);b.type='button';actions.append(b);return b};
+ const add=btn(T('Add missing preset layers','Agregar capas faltantes USA')),dx=btn(T('Export USA DXF copy','Exportar copia DXF USA')),dw=btn(T('Export USA DWG copy','Exportar copia DWG USA')),close=btn(T('Close','Cerrar'));
+ const msg=el('p');msg.setAttribute('aria-live','polite');msg.style.color='inherit';
+ const rows=el('div');rows.style.cssText='display:grid;grid-template-columns:minmax(80px,1fr) minmax(130px,1fr);gap:5px;align-items:center;margin:8px 0';
+ const check=el('input');check.type='checkbox';check.checked=true;check.id='cad-us-bylayer';const checkLabel=el('label');checkLabel.append(check,document.createTextNode(T(' ByLayer styles on mapped and US preset entities in the exported copy',' Propiedades PorCapa de entidades mapeadas y de capas USA en la copia')));
+ const controls=new Map(),profileNames=new Set(Q.list.map(p=>p.name));
+ const conflict=el('p'),n=el('p');const details=el('details'),summary=el('summary','',T('29 layer definitions / linetypes / weights','29 definiciones de capas / tipos / espesores')),table=el('pre');table.style.cssText='white-space:pre-wrap;font-size:12px;';
+ table.textContent=Q.list.map(p=>p.name+'  '+p.linetype+'  '+p.width.toFixed(2)+' mm'+(p.plot===false?'  '+T('PLOT OFF','NO IMPRIMIR'):'')).join('\n');details.append(summary,table);
+ rows.append(el('strong','',T('Source layer','Capa de origen')),el('strong','',T('USA export target','Destino USA en copia')));
+ for(const l of S().layers){
+  const name=String(l.name),K=name.trim().toUpperCase();if(K==='0'||profileNames.has(K))continue;
+  const select=el('select');select.style.cssText='width:100%;min-width:0';select.setAttribute('aria-label',T('Export target for ','Destino de ')+name);
+  const op=el('option','',T('Keep original','Conservar original'));op.value='';select.append(op);
+  for(const p of Q.list){const o=el('option','',p.name);o.value=p.name;select.append(o)}
+  // Start every layer unmapped. A suggestion is displayed, not applied,
+  // because a legacy layer may mix two different architectural elements.
+  const suggestion=Q.suggest(name),label=el('label','',name+(suggestion?' · '+T('suggested: ','sugerencia: ')+suggestion:''));
+  controls.set(name,select);rows.append(label,select);
+ }
+ function stats(){const s=S(),missing=Q.withPreset(s.layers).length-s.layers.length,conf=Q.conflicts(s.layers);
+  n.textContent=missing+T(' missing preset layers. Existing projects remain untouched unless you add layers explicitly.',' capas de la plantilla faltantes. El proyecto original no se modifica salvo que agregues capas expresamente.');
+  conflict.textContent=conf.length?T('These existing layer styles will be retained (custom): ','Se conservan estos estilos existentes personalizados: ')+conf.join(', '):'';
+  add.disabled=!missing;
+ }
+ add.onclick=()=>{
+  const s=S(),next=Q.withPreset(s.layers),missing=next.length-s.layers.length;if(!missing)return;
+  C.saveHistory();s.layers.push(...next.slice(s.layers.length));C.updateAll();C.queueLocalBackup?.();stats();
+  msg.textContent=T('Added ','Agregadas ')+missing+T(' missing layers. Undo is available.',' capas faltantes. Se puede deshacer.');
+ };
+ const save=(blob,name)=>{const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)};
+ async function exported(format){
+  dx.disabled=dw.disabled=add.disabled=true;close.disabled=true;msg.textContent=T('Preparing export copy…','Preparando copia…');
+  try{
+   const s=S(),layers=Q.withPreset(s.layers),map=Object.fromEntries([...controls].filter(([,sel])=>sel.value).map(([name,sel])=>[name,sel.value]));const fname=String(s.file||'Drawing').replace(/[\\/:*?"<>|]/g,'_').replace(/\.(?:dwg|dxf)$/i,'')+'-USA';
+   const result=Q.profileDXF(C.dxf.build(s.entities,fname,layers),layers,map,check.checked);
+   if(format==='dxf')save(new Blob([result.text],{type:'application/dxf'}),fname+'.dxf');
+   else{
+    const convert=global.CAD2D_DWG_BATCH?.convertLocal;if(typeof convert!=='function')throw Error(T('DWG converter unavailable. Use DXF.','Conversor DWG no disponible. Usá DXF.'));
+    const source=result.text.replace(/(\$ACADVER\r?\n1\r?\n)AC1015(?=\r?\n)/,'$1AC1027');
+    const bytes=await convert(new File([source],fname+'.dxf',{type:'application/dxf'}),'dxf-dwg');
+    if(!(bytes instanceof ArrayBuffer)||bytes.byteLength<128||!/^AC10\d{2}$/.test(new TextDecoder('ascii').decode(bytes.slice(0,6))))throw Error(T('No valid DWG returned. Use DXF.','El conversor no devolvió DWG válido. Usá DXF.'));
+    save(new Blob([bytes],{type:'application/acad'}),fname+'.dwg');
+   }
+   msg.textContent=T('Exported copy. ','Copia exportada. ')+result.mapped+T(' mapped records; ',' registros mapeados; ')+result.byLayer+T(' ByLayer records. Original unchanged.',' registros PorCapa. Original intacto.');
+  }catch(e){msg.textContent=String(e?.message||e)}
+  finally{dx.disabled=dw.disabled=close.disabled=false;stats()}
+ }
+ dx.onclick=()=>exported('dxf');dw.onclick=()=>exported('dwg');close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());dialog.addEventListener('cancel',e=>{if(close.disabled)e.preventDefault()});
+ for(const e of ['keydown','keyup','pointerdown','pointerup','click','dblclick','wheel'])dialog.addEventListener(e,x=>x.stopPropagation());
+ dialog.append(title,desc,n,conflict,details,checkLabel,rows,actions,msg);document.body.append(dialog);stats();dialog.showModal();
+}
+
 /* ---- Lugar de la barra ---- */
 const KEY='blackline.cad.layerbar.place.v1',NEAR=14;let spot=null;try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&['l','r','x'].includes(v.h)&&['t','b','y'].includes(v.v)&&Number.isFinite(v.x)&&Number.isFinite(v.y))spot=v}catch(e){}
 const keep=()=>{try{spot?localStorage.setItem(KEY,JSON.stringify(spot)):localStorage.removeItem(KEY)}catch(e){}};
@@ -78,6 +248,6 @@ function place(){const on=wrap.offsetWidth>0&&!covered()&&(!!spot||C.layout?.act
 eye.onclick=()=>{const l=where().l;if(l)change(l,'visible')};now.onclick=()=>open(list.hidden);
 document.addEventListener('pointerdown',e=>{if(!list.hidden&&!list.contains(e.target)&&!bar.contains(e.target))open(false)},true);list.addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);now.focus()}});
 let queued=0;const sync=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;draw()})};
-global.BlacklineLayers=Object.freeze({sync,where,open});new ResizeObserver(sync).observe(wrap);{let seen=null;const w=new MutationObserver(sync),find3d=()=>{const l=document.getElementById('cad3dLab');if(l&&l!==seen){seen=l;w.observe(l,{attributes:true,attributeFilter:['class','style','hidden']});if(l.parentElement)w.observe(l.parentElement,{attributes:true,attributeFilter:['class','style','hidden']});sync()}};new MutationObserver(find3d).observe(document.body,{childList:true,subtree:true});new ResizeObserver(sync).observe(document.body);find3d()}
+global.BlacklineLayers=Object.freeze({sync,where,open,openUSProfile});new ResizeObserver(sync).observe(wrap);{let seen=null;const w=new MutationObserver(sync),find3d=()=>{const l=document.getElementById('cad3dLab');if(l&&l!==seen){seen=l;w.observe(l,{attributes:true,attributeFilter:['class','style','hidden']});if(l.parentElement)w.observe(l.parentElement,{attributes:true,attributeFilter:['class','style','hidden']});sync()}};new MutationObserver(find3d).observe(document.body,{childList:true,subtree:true});new ResizeObserver(sync).observe(document.body);find3d()}
 new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});draw();
 })(window);
