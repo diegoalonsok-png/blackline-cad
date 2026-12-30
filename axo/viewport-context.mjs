@@ -1,0 +1,23 @@
+/* The menu is an editor-only sibling of the SVG, never part of printed artwork. */
+export function mountViewportContext({dialog,view,t,el,target,select,selected,hasCopy,canRemove,copy,paste,duplicate,remove}){
+ const menu=el('div',{className:'vpContextMenu',hidden:true,role:'menu'});menu.dataset.viewportContext='';menu.tabIndex=-1;menu.setAttribute('aria-label',t('Viewport actions','Acciones de viewport'));dialog.append(menu);
+ let owner=null,returnFocus=null;
+ const buttons=[['copy',t('Copy','Copiar'),t('Ctrl/Cmd+C','Ctrl/Cmd+C'),()=>copy(owner)],['paste',t('Paste','Pegar'),t('Ctrl/Cmd+V','Ctrl/Cmd+V'),()=>paste()],['duplicate',t('Duplicate viewport','Duplicar viewport'),'',()=>duplicate(owner)],['erase',t('Erase viewport','Borrar viewport'),t('Del','Supr'),()=>remove(owner)]].map(([id,label,key,action])=>{
+  const b=el('button',{type:'button',role:'menuitem'},el('span',{textContent:label}),el('kbd',{textContent:key}));b.dataset.viewportContextAction=id;b.onclick=()=>{if(b.disabled)return;close(false);action()};menu.append(b);return b
+ });
+ function close(restore=false){if(menu.hidden)return;menu.hidden=true;delete menu.dataset.owner;if(restore&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true})}
+ const items=()=>buttons.filter(b=>!b.disabled);
+ menu.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return}if(!['ArrowDown','ArrowUp','Home','End','Tab'].includes(e.key))return;const L=items();if(!L.length)return;const i=L.indexOf(document.activeElement);e.preventDefault();e.stopPropagation();const n=e.key==='Home'?0:e.key==='End'?L.length-1:(i+(e.key==='ArrowUp'||e.key==='Tab'&&e.shiftKey?-1:1)+L.length)%L.length;L[n].focus({preventScroll:true})});
+ function open(e){
+  if(!dialog.open||!e.target.closest?.('svg')||e.target.closest?.('.vpCard,.blZoom,input,textarea,select,button,[contenteditable],[data-cutline],[data-path-handle]'))return;
+  const q=target(e.target);e.preventDefault();e.stopPropagation();select(q);owner=q;returnFocus=q?view.querySelector('[data-vp="'+q+'"]'):view.querySelector('svg');buttons[0].disabled=!owner;buttons[1].disabled=!hasCopy();buttons[2].disabled=!owner;buttons[3].disabled=!owner||!canRemove(owner);
+  menu.dataset.owner=owner||'';menu.hidden=false;const r=menu.getBoundingClientRect(),d=dialog.getBoundingClientRect(),a=returnFocus?.getBoundingClientRect();const x=e.clientX||a?.left||d.left+8,y=e.clientY||a?.top||d.top+8;
+  menu.style.left=Math.max(4,Math.min(x,innerWidth-r.width-4))+'px';menu.style.top=Math.max(4,Math.min(y,innerHeight-r.height-4))+'px';(items()[0]||menu).focus({preventScroll:true})
+ }
+ view.addEventListener('contextmenu',open);
+ const outside=e=>{if(!menu.contains(e.target))close(false)};
+ document.addEventListener('pointerdown',outside,true);
+ dialog.addEventListener('close',()=>{close(false);document.removeEventListener('pointerdown',outside,true);view.removeEventListener('contextmenu',open)},{once:true});
+ dialog.addEventListener('cancel',e=>{if(!menu.hidden){e.preventDefault();e.stopImmediatePropagation();close(true)}},true);
+ return {close};
+}

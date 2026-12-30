@@ -1,0 +1,67 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn,spawnSync}=require('node:child_process');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+test('browser: actual AXO viewport right-click selects, copies, pastes, duplicates and deletes with undo', {timeout:120000},async t=>{
+ const chrome=['google-chrome','google-chrome-stable','chromium','chromium-browser'].map(x=>spawnSync('which',[x],{encoding:'utf8'})).find(r=>r.status===0)?.stdout.trim();
+ if(!chrome||spawnSync(chrome,['--version']).status!==0){t.skip('Chrome not installed');return}
+ const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'cad-a1-handoff-'));
+ const server=http.createServer((req,res)=>{
+  const u=new URL(req.url,'http://localhost'),p=decodeURIComponent(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname),file=path.resolve(root,'.'+p);
+  if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
+  fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end();return}
+   const T={'.html':'text/html','.mjs':'application/javascript','.js':'application/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
+   res.setHeader('Content-Type',T[path.extname(file)]||'application/octet-stream');res.end(data)
+  })
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const base='http://127.0.0.1:'+server.address().port;
+ const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-webgl','--remote-allow-origins=*','--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'],{stdio:['ignore','ignore','pipe']});
+ let ws=null,stderr='';browser.stderr.on('data',c=>{stderr=(stderr+c).slice(-3000)});
+ try{
+  const portFile=path.join(temp,'DevToolsActivePort');for(let i=0;i<200&&!fs.existsSync(portFile);i++)await sleep(100);
+  assert.ok(fs.existsSync(portFile),'Chrome startup: '+stderr);
+  const port=fs.readFileSync(portFile,'utf8').split('\n')[0],target=await (await fetch('http://127.0.0.1:'+port+'/json/new?about:blank',{method:'PUT'})).json();
+  ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((ok,no)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',no,{once:true})});
+  let next=0;const pending=new Map(),errors=[];
+  const handle=e=>{const m=JSON.parse(String(e.data));if(m.method==='Runtime.exceptionThrown')errors.push(m.params?.exceptionDetails?.exception?.description||m.params?.exceptionDetails?.text||'exception');if(m.method==='Runtime.consoleAPICalled'&&m.params?.type==='error'){const s=m.params.args.map(a=>a.value||a.description).join(' ');if(/shader|webglprogram/i.test(s))errors.push(s)}const r=pending.get(m.id);if(!r)return;pending.delete(m.id);clearTimeout(r.timer);m.error?r.no(Error(JSON.stringify(m.error))):r.ok(m.result)};ws.addEventListener('message',handle);
+  const call=(method,params={})=>new Promise((ok,no)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);no(Error('CDP '+method))},method==='Page.printToPDF'?120000:45000);pending.set(id,{ok,no,timer});ws.send(JSON.stringify({id,method,params}))});
+  const ev=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||expression);return r.result.value};
+  const until=async expression=>{for(let until=Date.now()+45000;Date.now()<until;){if(await ev('Boolean('+expression+')').catch(()=>false))return;await sleep(125)}throw Error(expression+' '+errors.slice(-3).join(' '))};
+  const connect=async target=>{ws?.close();ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((ok,no)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',no,{once:true})});ws.addEventListener('message',handle);await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false})};
+  await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});
+  await call('Page.navigate',{url:base+'/styles/?lang=es'});await until('window.STYLES_APP?.last&&document.querySelector("#sheet svg")');
+  await ev('document.querySelector("#multi-sheet").click()');const D='document.querySelector("#styles-sheet-frame").contentDocument';
+  await until('document.querySelector("#styles-sheet-frame")&&'+D+'.querySelector("#sheets[open]")?.sheet?.()?.views.length>8');
+
+  const state=()=>ev('(()=>{const d='+D+',s=d.querySelector("#sheets"),a=d.defaultView.AXO;return {ids:[...s.querySelectorAll("[data-vp]")].map(e=>e.dataset.vp),source:JSON.stringify(a.spec),geometry:JSON.stringify(a.model.parts),pages:s.pages?.()?.length||1}})()');
+  const initial=await state();assert.ok(initial.pages>=2);assert.ok(initial.ids.length>=3);console.log('Initial viewport IDs',initial.ids);
+  const select=async id=>{const hit=()=>ev('(()=>{const d='+D+',s=d.querySelector("#sheets"),e=[...s.querySelectorAll("[data-vp]")].find(e=>e.dataset.vp==='+JSON.stringify(id)+');e.scrollIntoView({block:"center",inline:"center"});const r=e.getBoundingClientRect(),f=document.querySelector("#styles-sheet-frame").getBoundingClientRect();for(const a of [.2,.5,.8])for(const b of [.2,.5,.8]){const x=r.left+r.width*a,y=r.top+r.height*b;if(d.elementFromPoint(x,y)===e)return {x:f.left+x,y:f.top+y}}return {miss:true,id:e.dataset.vp,rect:[r.x,r.y,r.width,r.height],paper:s.sheet()?.name,clash:s.sheet()?.clash,out:s.sheet()?.out,hit:d.elementFromPoint(r.left+r.width*.5,r.top+r.height*.5)?.outerHTML?.slice(0,250)}})()');
+   let point=await hit();if(point.miss){console.log("Actual viewport navigation needs Fit",JSON.stringify(point));const canFit=await ev('!'+D+'.querySelector("#sheets .blZoom button:last-child").disabled');assert.ok(canFit,"Viewport is unreachable even at whole-sheet fit "+JSON.stringify(point));await btn('#sheets .blZoom button:last-child');point=await hit()}assert.ok(!point.miss,"Viewport not reachable after real Fit button "+JSON.stringify(point));
+   await call('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point});await call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point});await until(D+'.querySelector("#sheets [data-vp][stroke=\\\"#1f6fd6\\\"]")?.dataset.vp==='+JSON.stringify(id))};
+  const DIALOG=D+'.querySelector("#sheets")';
+  const keys=async(key,mod=0)=>{const code=key.length===1?'Key'+key.toUpperCase():key,n=key.length===1?key.toUpperCase().charCodeAt(0):key==='Delete'?46:8;await call('Input.dispatchKeyEvent',{type:'keyDown',key,code,modifiers:mod,windowsVirtualKeyCode:n});await call('Input.dispatchKeyEvent',{type:'keyUp',key,code,modifiers:mod,windowsVirtualKeyCode:n})};
+  const btn=async(sel)=>{const point=await ev('(()=>{const d='+D+',b=d.querySelector('+JSON.stringify(sel)+');if(!b||b.disabled)throw Error("Button unavailable "+'+JSON.stringify(sel)+');b.scrollIntoView({block:"center",inline:"center"});const r=b.getBoundingClientRect(),f=document.querySelector("#styles-sheet-frame").getBoundingClientRect();if(!b.contains(d.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))throw Error("Button not reachable "+'+JSON.stringify(sel)+');return {x:f.left+r.left+r.width/2,y:f.top+r.top+r.height/2}})()');await call('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point});await call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point})};
+  const label=id=>ev('(()=>{const d='+D+',e=[...d.querySelectorAll("#sheets [data-vp]")].find(e=>e.dataset.vp==='+JSON.stringify(id)+');return e?.getAttribute("aria-label")})()');
+  const getIds=()=>ev('(()=>[...'+DIALOG+'.querySelectorAll("[data-vp]")].map(e=>e.dataset.vp))()');
+  
+  const menu=DIALOG+'.querySelector("[data-viewport-context]")';
+  const right=async id=>{const p=await ev('(()=>{const d='+D+',s=d.querySelector("#sheets"),e='+(id?'[...s.querySelectorAll("[data-vp]")].find(v=>v.dataset.vp==='+JSON.stringify(id)+')':'s.querySelector(".bsView svg")')+',r=e.getBoundingClientRect(),f=document.querySelector("#styles-sheet-frame").getBoundingClientRect(),v=s.querySelector(".bsView").getBoundingClientRect();for(const a of [.05,.1,.2,.35,.5,.65,.8,.9,.95])for(const b of [.05,.1,.2,.35,.5,.65,.8,.9,.95]){const x=r.left+r.width*a,y=r.top+r.height*b,h=d.elementFromPoint(x,y);if(x>=v.left&&x<=v.right&&y>=v.top&&y<=v.bottom&&'+(id?'h===e':'h?.closest("svg")===e&&!h.closest("[data-vp],[data-vp-art],[data-h],[data-cutline],[data-path-handle]")')+')return{x:f.left+x,y:f.top+y}}return {miss:true,rect:[r.x,r.y,r.width,r.height]}})()');assert.ok(!p.miss,JSON.stringify({id,...p}));await call('Input.dispatchMouseEvent',{type:'mousePressed',button:'right',buttons:2,clickCount:1,...p});await call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'right',buttons:0,clickCount:1,...p});await until('!'+menu+'.hidden');assert.equal(await ev(menu+'.dataset.owner'),id||'');assert.ok(await ev('(()=>{const d='+D+',r='+menu+'.getBoundingClientRect(),w=d.defaultView;return r.left>=0&&r.top>=0&&r.right<=w.innerWidth+1&&r.bottom<=w.innerHeight+1})()'));if(id)assert.equal(await ev(DIALOG+'.querySelector("[data-vp][stroke=\\\"#1f6fd6\\\"]")?.dataset.vp'),id)};
+  const action=id=>btn('#sheets [data-viewport-context-action='+id+']');
+  const a='long',b='cross';assert.ok(initial.ids.includes(a)&&initial.ids.includes(b));
+  await select(b);await right(a);assert.equal(await ev(menu+'.querySelector("[data-viewport-context-action=paste]").disabled'),true);
+  assert.match(await ev(menu+'.textContent'),/Copiar.*Pegar.*Duplicar viewport.*Borrar viewport/);const aLabel=await label(a);
+  await action('copy');assert.ok(await ev(menu+'.hidden'));assert.ok(await ev(DIALOG+'.querySelector("[data-viewport-clipboard=paste]")&&!'+DIALOG+'.querySelector("[data-viewport-clipboard=paste]").disabled'));
+  await btn('#sheets [data-viewport-clipboard=paste]');const c1=(await getIds()).find(x=>x.startsWith(a+'~clip-'));assert.ok(c1);assert.equal(await label(c1),aLabel);
+  // Toolbar action also copies the selected viewport, with no change until paste.
+  await select(b);const bLabel=await label(b),beforeIds=await getIds();await btn('#sheets [data-viewport-clipboard=copy]');assert.deepEqual(await getIds(),beforeIds);
+  await btn('#sheets [data-viewport-clipboard=paste]');const c2=(await getIds()).find(x=>x.startsWith(b+'~clip-'));assert.ok(c2);assert.equal(await label(c2),bLabel);
+  await btn('#sheets .vpExpand');await right(a);await keys('Escape');assert.ok(await ev(menu+'.hidden'));assert.ok(await ev(DIALOG+'.classList.contains("vpExpanded")'));
+  await right(b);await action('duplicate');const c3=(await getIds()).find(x=>x.startsWith(b+'~clip-')&&x!==c2);assert.ok(c3);assert.equal(await label(c3),bLabel);
+  await right(c3);await action('erase');assert.ok(!(await getIds()).includes(c3));await keys('z',2);assert.ok((await getIds()).includes(c3));assert.equal(await label(c3),bLabel);
+  await right(a);await action('copy');await btn('#sheets .vpPages button:nth-child(2)');assert.ok(!(await getIds()).includes(c1));
+  await right('');assert.equal(await ev(menu+'.querySelector("[data-viewport-context-action=copy]").disabled'),true);assert.equal(await ev(menu+'.querySelector("[data-viewport-context-action=paste]").disabled'),false);await action('paste');const c4=(await getIds()).find(x=>x.startsWith(a+'~clip-')&&x!==c1);assert.ok(c4);assert.equal(await label(c4),aLabel);
+  await right(c4);await action('erase');assert.ok(!(await getIds()).includes(c4));await keys('z',2);assert.ok((await getIds()).includes(c4));
+  const done=await state();assert.equal(done.source,initial.source);assert.equal(done.geometry,initial.geometry);assert.equal(done.pages,initial.pages);
+  const print=await ev('(()=>{const d='+D+',D=d.querySelector("#sheets"),b=[...D.querySelectorAll("footer button")].find(x=>/^(Print or save as PDF|Imprimir o guardar en PDF)$/.test(x.textContent));b.click();const f=[...d.querySelectorAll("iframe[srcdoc]")].at(-1);f.onload=null;window.__contextPrint=f.srcdoc;f.remove();return {length:window.__contextPrint.length,first:window.__contextPrint.includes('+JSON.stringify(c1)+'),other:window.__contextPrint.includes('+JSON.stringify(c4)+'),menu:window.__contextPrint.includes("data-viewport-context")}})()');assert.ok(print.first&&print.other&&!print.menu,JSON.stringify(print));let html="";for(let i=0;i<print.length;i+=200000)html+=await ev('window.__contextPrint.slice('+i+','+(i+200000)+')');assert.equal(html.length,print.length);await call('Page.navigate',{url:'about:blank'});const frame=await call('Page.getFrameTree');await call('Page.setDocumentContent',{frameId:frame.frameTree.frame.id,html});const pdf=await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});assert.equal(Buffer.from(pdf.data,'base64').subarray(0,4).toString(),'%PDF');console.log('Actual right mouse menu & toolbar clipboard',JSON.stringify({a,b,c1,c2,c3,c4,pages:done.pages,pdfBytes:Buffer.from(pdf.data,'base64').length}));
+ }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
+});

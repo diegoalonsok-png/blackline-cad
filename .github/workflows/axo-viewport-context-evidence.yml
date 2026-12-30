@@ -1,0 +1,26 @@
+name: AXO viewport context menu evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/sheets.mjs','axo/viewport-context.mjs','axo/axo.css','axo/app.js','axo/index.html','tests/axo-viewport-context-evidence.browser.cjs','.github/workflows/axo-viewport-context-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  context-menu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Actual right click, copy paste duplicate delete undo and printed source
+        shell: bash
+        run: |
+          set -o pipefail
+          google-chrome --version
+          node --check axo/viewport-context.mjs
+          node --check axo/sheets.mjs
+          node --test tests/axo-viewport-context-evidence.browser.cjs | tee /tmp/context-menu.txt
+          grep -Eq '^# pass 1$' /tmp/context-menu.txt
+          grep -Eq '^# skipped 0$' /tmp/context-menu.txt
