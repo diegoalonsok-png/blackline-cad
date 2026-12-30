@@ -241,7 +241,7 @@ export const TYPES={
 };
 function room(en,es,W,D,fn){return {en,es,group:'interior',view:[42,33],params:[P('w','Width','Ancho',Math.max(2,Math.round(W*6)/10),Math.round(W*18)/10,.1,'m',W),P('d','Depth','Fondo',Math.max(1.8,Math.round(D*7)/10),Math.round(D*18)/10,.1,'m',D),P('h','Height','Altura',2.3,4,.1,'m',2.7)],build(k,p){const {w,d,h}=p;k.slab(0,0,-.15,w+.3,d+.3,.15,WHITE);k.area=w*d;k.wall(.075,d/2+.075,0,w+.45,.15,h,'x',[{at:w*.16,w:Math.min(2.2,w*.4),sill:1,h:Math.min(1.3,h-1.2)}]);k.wall(-w/2-.075,-.0,0,d,.15,h,'y',[{at:-d*.32,w:.85,sill:0,h:2.05,door:true,c:B}]);fn(k,w,d);k.base=null}}}
 export const ORDER=['plugin','blank','house','tower','living','pavilion','block','kitchen','terraces','factory','bedroom','office','bath','chair','table','sofa','shelf','stair'];
-export const INKS=['plugin','cobalt','signal','leaf','ink','stone','grain','blueline','pastel','whitecut','sketch','techgrey','amber','terracotta','sage','teal','bluepeach','oldpaper','kraft','concrete','maquette','plum','oldrose','graphite'];
+export const INKS=['plugin','cobalt','signal','leaf','ink','stone','grain','blueline','pastel','whitecut','sketch','techgrey','amber','terracotta','sage','teal','bluepeach','oldpaper','kraft','concrete','maquette','white-shadow','plum','oldrose','graphite'];
 
 /** Deja un pedido dentro de lo que cada modelo admite. */
 export function clean(spec){
