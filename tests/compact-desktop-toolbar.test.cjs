@@ -32,3 +32,15 @@ test('desktop rail and quick bar maintain comfortable target sizes',()=>{
  assert.match(css,/nav\.bl-icon-rail button\{width:48px!important;height:48px!important/);
  assert.match(css,/#cadQuickBar button:not\(\.qb-handle\)\{width:43px!important;height:43px!important/);
 });
+
+test('CAD Axo launch adds one understated face without changing outline, label or link',()=>{
+ const m=html.match(/<a\b[^>]*\bid="cadAxoOpen"[^>]*>([\s\S]*?)<\/a>/);
+ assert.ok(m);assert.match(m[0],/href="\/axo\/" target="_blank" rel="noopener"/);
+ assert.match(m[0],/aria-label="Axo · Describe it and get a 3D model"/);
+ assert.match(m[1],/viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"/);
+ assert.match(m[1],/aria-hidden="true" focusable="false"/);
+ assert.match(m[1],/<path d="M12 3 20 7\.500 12 12 4 7\.500Z" fill="#b99a62" fill-opacity="\.7" stroke="none"\/>/);
+ assert.match(m[1],/<path d="M12 3 20 7\.500v9L12 21l-8-4\.500v-9zM4 7\.500l8 4\.500 8-4\.500M12 12v9"\/>/);
+ assert.match(m[1],/<span>Axo<\/span>/);
+ assert.equal((html.match(/fill="#b99a62" fill-opacity="\.7"/g)||[]).length,1,'only Axo launch cube face recolored');
+});
