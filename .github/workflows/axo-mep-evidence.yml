@@ -2,7 +2,7 @@ name: AXO installation sheet evidence
 on:
   pull_request:
     branches: [main]
-    paths: ['axo/mep-sheet.mjs', 'tests/axo-mep-sheet.test.cjs', 'tests/axo-mep-sheet-browser.test.cjs', '.github/workflows/axo-mep-evidence.yml']
+    paths: ['axo/mep-sheet.mjs', 'axo/bathroom-drainage.mjs', 'tests/axo-bathroom-drainage.test.cjs', 'tests/axo-bathroom-drainage-browser.test.cjs', 'tests/axo-mep-sheet.test.cjs', 'tests/axo-mep-sheet-browser.test.cjs', '.github/workflows/axo-mep-evidence.yml']
 permissions:
   contents: read
 jobs:
@@ -18,9 +18,15 @@ jobs:
         run: node --test tests/axo-mep-sheet.test.cjs tests/axo-mep-sheet-browser.test.cjs
         env:
           AXO_MEP_SAMPLE: /tmp/Blackline-AXO-instalaciones-ejemplo.pdf
+      - name: Verify actual bathroom detail, 1:100 and 1:50 physical geometry and PDF colours
+        run: node --test --test-concurrency=1 tests/axo-bathroom-drainage.test.cjs tests/axo-bathroom-drainage-browser.test.cjs
+        env:
+          AXO_BATHROOM_SAMPLE: /tmp/Blackline-AXO-bano-desagues-ejemplo.pdf
       - uses: actions/upload-artifact@v4
         with:
           name: blackline-axo-instalaciones-ejemplo
-          path: /tmp/Blackline-AXO-instalaciones-ejemplo.pdf
+          path: |
+            /tmp/Blackline-AXO-instalaciones-ejemplo.pdf
+            /tmp/Blackline-AXO-bano-desagues-ejemplo.pdf
           if-no-files-found: error
           retention-days: 7

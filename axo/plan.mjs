@@ -1,6 +1,6 @@
 import {cleanMepSymbol,mepSymbolDxfRecords,mepSymbolLayer} from './mep-symbols.mjs?v=1';
 import {isSpiral,spiralSpec} from './spiral-stair.mjs';
-import {mepSystem,colourHex} from './mep-sheet.mjs?v=1';
+import {mepSystem,colourHex} from './mep-sheet.mjs?v=3';
 import {observedBowls} from './basin-evidence.mjs';
 import {slides,plainStyle,panels,operationOf} from './carpinteria.mjs';
 import {stairData} from './tramos.mjs';
