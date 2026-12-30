@@ -66,13 +66,13 @@ test('browser: real AXO sanitary symbol insert, edit, native plan DXF and scale-
   const select=async id=>{
    const sel=JSON.stringify('#sheets [data-vp="'+id+'"]');await until('document.querySelector('+sel+')');
    const r=await ev('(()=>{const e=document.querySelector('+sel+');e.scrollIntoView({block:"center",inline:"center"});const b=e.getBoundingClientRect();for(const yy of [.2,.34,.66,.8,.12,.88,.5])for(const xx of [.2,.34,.66,.8,.12,.88,.5]){const x=b.x+b.width*xx,y=b.y+b.height*yy;if(document.elementFromPoint(x,y)===e)return {x,y}}return null})()');assert.ok(r,'visible viewport hit point '+id);
-   await call('Input.dispatchMouseEvent',{type:'mousePressed',x:r.x,y:r.y,button:'left',clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:r.x,y:r.y,button:'left',clickCount:1});await until('document.querySelector("#sheets [data-mep-create]")');
+   await call('Input.dispatchMouseEvent',{type:'mousePressed',x:r.x,y:r.y,button:'left',clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:r.x,y:r.y,button:'left',clickCount:1});await until('document.querySelector("#sheets [data-viewport-title]")');
   };
   const set=async (selector,value)=>ev('(()=>{const x=document.querySelector('+JSON.stringify(selector)+');x.value='+JSON.stringify(String(value))+';x.dispatchEvent(new Event("change"));return true})()');
   const click=sel=>ev('document.querySelector('+JSON.stringify(sel)+').click();true');
   const page=async()=>ev('(()=>{const d=document.querySelector("#sheets"),s=d.sheet(),doc=new DOMParser().parseFromString(s.svg,"image/svg+xml");return {svg:s.svg,k:s.k,symbols:[...doc.querySelectorAll("[data-mep-symbol]")].map(q=>({kind:q.dataset.mepSymbol,mode:q.dataset.mepRepresentation,id:q.dataset.mepSymbolId,paths:q.querySelectorAll("path").length,tag:q.dataset.mepLabel,rows:[...q.querySelectorAll("tspan")].map(t=>t.textContent),colour:q.querySelector("path")?.getAttribute("stroke")})),text:doc.documentElement.textContent}})()');
   const go=async label=>ev('(()=>{const b=[...document.querySelectorAll("#sheets .vpPages button")].find(x=>x.textContent.includes('+JSON.stringify(label)+'));if(!b)throw Error("Missing tab");b.click();return true})()');
-  const make=async(id,k)=>{await select(id);await set('[data-mep-group]','sanitary');await set('[data-mep-scale]',k);await click('[data-mep-create]');await until('document.querySelector("#sheets [data-vp-art=\\"'+id+'~mep-sanitary~'+k+'\\"]")')};
+  const make=async(id,k)=>{await select(id);assert.equal(await ev('document.querySelector("#sheets").mepSourceAction('+JSON.stringify(id)+',"sanitary",'+k+')'),true);await until('document.querySelector("#sheets [data-vp-art=\\"'+id+'~mep-sanitary~'+k+'\\"]")')};
   assert.equal((await page()).symbols.length,0,'ordinary architecture sheet has no source graphic symbol');
   await make('plan0',100);const s100=await page();assert.equal(s100.k,100);assert.equal(s100.symbols.length,1);assert.equal(s100.symbols[0].mode,'symbolic');assert.match(s100.symbols[0].tag,/Ø 63 mm \/ Ø 25 mm/);assert.ok(s100.symbols[0].rows.length>=3&&s100.symbols[0].rows.every(x=>x.length<=24),'symbol label uses short technical annotation rows');
   if(process.env.AXO_MEP_SYMBOLS_AXO_100)fs.writeFileSync(process.env.AXO_MEP_SYMBOLS_AXO_100,s100.svg);
@@ -88,12 +88,12 @@ test('browser: real AXO sanitary symbol insert, edit, native plan DXF and scale-
   await until('AXO.spec.extra.filter(e=>e.o==="group").length===1&&AXO.spec.extra.some(e=>e.mepSymbol)');
   const onlySource=await ev('JSON.stringify(AXO.spec)');
   await ev('document.querySelector("#sheet-auto").click();true');await until('document.querySelector("#sheets[open]")?.sheet?.()');
-  await select('plan0');await set('[data-mep-group]','sanitary');await set('[data-mep-scale]',50);await click('[data-mep-template]');await until('document.querySelector("#sheets [data-vp-art=\\"plan0~mep-sanitary~50\\"]")');
+  await select('plan0');assert.equal(await ev('document.querySelector("#sheets").mepSourceAction("plan0","sanitary",50,{template:true})'),true);await until('document.querySelector("#sheets [data-vp-art=\\"plan0~mep-sanitary~50\\"]")');
   let symOnly=await page();assert.equal(symOnly.symbols.length,1);assert.equal(symOnly.symbols[0].id,inserted.mepSymbol.id);assert.match(symOnly.text,/profesional competente/);
   assert.deepEqual([...symOnly.svg.matchAll(/data-vp-art="([^"]+)"/g)].map(m=>m[1]),['plan0~mep-sanitary~50'],'symbol-only PB included, no fake cut');
   assert.equal(await ev('JSON.stringify(AXO.spec)'),onlySource,'automatic view does not modify native symbol model');
   // A different installation system lacks source and therefore does not make an empty sheet.
-  const nPages=await ev('document.querySelector("#sheets").pages().length');await go('Lámina 1');await select('plan0');await set('[data-mep-group]','gas');await click('[data-mep-template]');
+  const nPages=await ev('document.querySelector("#sheets").pages().length');await go('Lámina 1');await select('plan0');assert.equal(await ev('document.querySelector("#sheets").mepSourceAction("plan0","gas",50,{template:true})'),true);
   assert.equal(await ev('document.querySelector("#sheets").pages().length'),nPages,'no fictitious gas sheet');
   console.log('Actual AXO editable symbol DXF and plan block bytes',nativeDXF.length,planDxf.length,'scale SVG bytes',s100.svg.length,s50.svg.length);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
