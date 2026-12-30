@@ -46,7 +46,7 @@ function sheet(o){
   line(cx,fy-Math.min(5,t-1),cx,fy+5,.7);line(cx,fy+fh-5,cx,fy+fh+Math.min(5,b-1),.7)}
  let kind=o.title==='none'?'none':template==='US'?'strip':template==='DIN'||template==='IRAM'?'corner':o.title||(residential||o.family==='arch'&&fw>380&&!tall?'strip':'corner');if(kind==='municipal'&&fw<300)kind='corner';const room={x:fx+4,y:fy+4,w:fw-8,h:fh-8};let block=null,approvalStampRect=null,approvalStampUnavailable=false;
  const val=k=>V[k]??(k==='date'?new Date().toISOString().slice(0,10):k==='plan'?L('Building permit','Permiso de obra'):''),name=k=>{const q=FIELDS.find(x=>x[0]===k)||MUNI.find(x=>x[0]===k)||US_FIELDS.find(x=>x[0]===k)||TECH_FIELDS.find(x=>x[0]===k);return k==='author'&&kind==='municipal'?L('Architect (design and site direction)','Profesional (proyecto y dirección)'):(residential||template==='US')&&k==='location'?L('Project address','Dirección del proyecto'):(residential||template==='US')&&k==='author'?L('Responsible professional','Profesional responsable'):template==='IRAM'&&k==='project'?L('Work / project','Obra'):template==='IRAM'&&k==='location'?L('Address','Dirección'):L(q[1],q[2])},fit=(s,size,room)=>{const n=String(s).length*size*.56;return n>room?Math.max(size*.55,size*room/n):size};
- const cell=(x,y,cw,ch,k,big)=>{const s=ch>26?3.4:ch>16?2.6:2.1,v=val(k);text(x+1.6,y+s+1.2,name(k),s);const z=fit(v,Math.min(big||(ch>26?5.5:4),ch*.44),cw-3.4);text(x+1.6,y+ch-Math.max(1.8,ch*.16),v,z,'start',!!big)};
+ const cell=(x,y,cw,ch,k,big)=>{const american=template==='US'||residential,s=american?Math.min(2.38125,ch*.28):(ch>26?3.4:ch>16?2.6:2.1),v=val(k);text(x+1.6,y+s+1.2,name(k),s);const z=fit(v,Math.min(american?(k==='number'?9.525:big?4.7625:2.38125):(big||(ch>26?5.5:4)),ch*.44),cw-3.4);text(x+1.6,y+ch-Math.max(1.8,ch*.16),v,z,'start',!!big)};
  if(kind==='corner'&&['DIN','IRAM'].includes(template)){
   // Independent editable technical template, not a reproduction of a normative drawing or a certification.
   const ir=template==='IRAM',W=Math.min(ir?185:180,fw),H=Math.min(fh,ir?74:70),x=fx+fw-W,y=fy+fh-H;block={x,y,w:W,h:H};rects.push({...block,width:.7});
@@ -76,15 +76,15 @@ function sheet(o){
    // 2 · Consultants. Three independently editable disciplines.
    a=advance(consultH);for(const [i,k] of ['consultStructural','consultSurvey','consultMEP'].entries()){if(i)rule(a);const h=consultH/3;cell(x,a,W,h,k);a+=h}
    // 3 · Key plan: only real, supplied footprint geometry; otherwise labelled blank.
-   a=advance(keyH);text(x+1.6,a+4,L('KEY PLAN','PLANO DE UBICACIÓN'),2.7,'start',true);
+   a=advance(keyH);text(x+1.6,a+4,L('KEY PLAN','PLANO DE UBICACIÓN'),3.175,'start',true);
    const pts=Array.isArray(o.keyPlan?.polygon)&&o.keyPlan.polygon.length>=3&&o.keyPlan.polygon.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))?o.keyPlan.polygon:null;
    if(pts){const X=pts.map(p=>p[0]),Y=pts.map(p=>p[1]),loX=Math.min(...X),loY=Math.min(...Y),w0=Math.max(...X)-loX,h0=Math.max(...Y)-loY,z=Math.min((W-12)/Math.max(w0,1e-6),(keyH-11)/Math.max(h0,1e-6)),px=p=>x+(W-w0*z)/2+(p[0]-loX)*z,py=p=>a+6+(keyH-10-h0*z)/2+(h0-p[1]+loY)*z;
     if(w0>0&&h0>0&&z>0)for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];line(px(p),py(p),px(q),py(q),.35)}
     const m=o.keyPlan.indicator;if(Array.isArray(m)&&m.length===2&&m.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)))line(px(m[0]),py(m[0]),px(m[1]),py(m[1]),.7);
    }
    // 4 · Revision schedule.
-   a=advance(revisionH);text(x+1.6,a+3.6,L('REVISION SCHEDULE','PLANILLA DE REVISIONES'),2.5,'start',true);const head=Math.min(5,(revisionH-4.5)*.3),rowH=(revisionH-4.5-head)/2,top=a+4.5,c=[0,.14,.72,1].map(q=>x+W*q);rule(top);for(const xx of c.slice(1,-1))line(xx,top,xx,a+revisionH);rule(top+head);rule(top+head+rowH);
-   for(const [j,h0] of [L('No.','N.º'),L('Description','Descripción'),L('Date','Fecha')].entries())text(c[j]+1,top+head-1,h0,Math.min(2.5,head*.6));
+   a=advance(revisionH);text(x+1.6,a+3.6,L('REVISION SCHEDULE','PLANILLA DE REVISIONES'),3.175,'start',true);const head=Math.min(5,(revisionH-4.5)*.3),rowH=(revisionH-4.5-head)/2,top=a+4.5,c=[0,.14,.72,1].map(q=>x+W*q);rule(top);for(const xx of c.slice(1,-1))line(xx,top,xx,a+revisionH);rule(top+head);rule(top+head+rowH);
+   for(const [j,h0] of [L('No.','N.º'),L('Description','Descripción'),L('Date','Fecha')].entries())text(c[j]+1,top+head-1,h0,Math.min(2.38125,head*.6));
    for(const [i,keys] of [['rev','revNote','revDate'],['rev2','rev2Note','rev2Date']].entries())for(const [j,key] of keys.entries())text(c[j]+1,top+head+(i+1)*rowH-1,val(key),fit(val(key),Math.min(3,rowH*.56),c[j+1]-c[j]-2));
    // 5 · Professional seal. Physical 2.5-inch blank square; identity never invented.
    a=advance(sealH);text(x+1.6,a+4,L("ARCHITECT'S SEAL AND SIGNATURE",'SELLO Y FIRMA PROFESIONAL'),2.7);rects.push({x:x+(W-professionalSide)/2,y:a+7,w:professionalSide,h:professionalSide,width:.35,professionalSeal:true});
@@ -92,7 +92,7 @@ function sheet(o){
    if(eligible){a=advance(approvalH);approvalStampRect={x:x+(W-side)/2,y:a+6,w:side,h:side};text(x+1.6,a+4,L('FOR MUNICIPAL/CITY APPROVAL STAMP ONLY','SÓLO PARA SELLO DE APROBACIÓN MUNICIPAL'),fit(L('FOR MUNICIPAL/CITY APPROVAL STAMP ONLY','SÓLO PARA SELLO DE APROBACIÓN MUNICIPAL'),2.6,W-3));rects.push({...approvalStampRect,width:.35,approvalStamp:true})}
    // 7 · Project / address / ZIP/APN / view title and large identifier, lower right.
    a=advance(projectH);const R=[ [.15,[['project',.66,6],['client',.34]]], [.13,[['location',.72],['zip',.28]]], [.1,[['apn',.56],['author',.44]]], [.1,[['drawn',.34],['checked',.33],['date',.33]]], [.1,[['scale',.5],['*format',.5]]], [.18,[['*title',1]]], [.24,[['number',1,16]]]];
-   let y0=a;for(const [fr,ks] of R){const hh=projectH*fr;if(y0>a)rule(y0);if(ks[0][0]==='*title'){const v=String(val('title')).toUpperCase();text(x+1.6,y0+3.7,L('SHEET TITLE','TÍTULO DE LÁMINA'),2.6);text(x+1.6,y0+hh-3,v,fit(v,Math.min(8,hh*.42),W-4),'start',true)}else if(ks.some(k=>k[0]==='*format')){cell(x,y0,W/2,hh,'scale');line(x+W/2,y0,x+W/2,y0+hh);text(x+W/2+1.6,y0+3,L('Format','Formato'),2.1);text(x+W/2+1.6,y0+hh-1.8,f.label,fit(f.label,4,W/2-4))}else row(y0,hh,ks);y0+=hh}
+   let y0=a;for(const [fr,ks] of R){const hh=projectH*fr;if(y0>a)rule(y0);if(ks[0][0]==='*title'){const v=String(val('title')).toUpperCase();text(x+1.6,y0+3.7,L('SHEET TITLE','TÍTULO DE LÁMINA'),2.6);text(x+1.6,y0+hh-3,v,fit(v,Math.min(4.7625,hh*.42),W-4),'start',true)}else if(ks.some(k=>k[0]==='*format')){cell(x,y0,W/2,hh,'scale');line(x+W/2,y0,x+W/2,y0+hh);text(x+W/2+1.6,y0+3,L('Format','Formato'),2.1);text(x+W/2+1.6,y0+hh-1.8,f.label,fit(f.label,4,W/2-4))}else row(y0,hh,ks);y0+=hh}
   }else{
    // Small paper remains usable; never squeeze a large mandatory-looking stamp into it.
    approvalStampUnavailable=!!wanted;const simple=[['studio',.17],['project',.19],['location',.14],['title',.18],['scale',.10],['number',.22,12]];for(const [k,fr,bg] of simple){const h=fh*fr,a=advance(h);cell(x,a,W,h,k,bg)}
