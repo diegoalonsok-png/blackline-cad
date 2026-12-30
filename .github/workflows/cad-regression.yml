@@ -38,6 +38,12 @@ jobs:
           }
           console.log('Validated', inline.length, 'inline scripts and structured-data blocks');
           NODE
+      - name: Install PDF physical validation tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+          pdfinfo -v
+          pdftoppm -v
       - name: Run CAD geometry regression tests
         # Browser tests each launch Chromium; cap concurrent test files to avoid
         # resource contention on shared CI runners without skipping checks.
