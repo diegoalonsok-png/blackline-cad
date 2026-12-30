@@ -1,0 +1,17 @@
+name: CAD BIM automation script evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['index.html','axo/index.html','cad-bim-automation*.mjs','tests/cad-bim-automation*.test.cjs','.github/workflows/cad-bim-automation-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  automation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test --test-concurrency=1 tests/cad-bim-automation.test.cjs tests/cad-bim-automation-browser.test.cjs
