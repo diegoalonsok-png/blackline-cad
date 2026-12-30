@@ -1,0 +1,24 @@
+name: AXO viewport print preflight evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/viewport-print-preflight.mjs','axo/sheets.mjs','axo/app.js','axo/index.html','tests/axo-viewport-print-preflight.test.cjs','tests/axo-viewport-print-preflight-browser.test.cjs','tests/axo-detail-caption-browser.test.cjs','.github/workflows/axo-viewport-print-preflight-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  viewport-print-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify native overlap preview, border controls, unchanged scale and PDF
+        shell: bash
+        run: |
+          set -o pipefail
+          google-chrome --version
+          node --test --test-concurrency=1 tests/axo-viewport-print-preflight.test.cjs tests/axo-viewport-print-preflight-browser.test.cjs tests/axo-detail-caption-browser.test.cjs | tee /tmp/viewport-print-preflight.txt
+          grep -Eq '^# pass 4$' /tmp/viewport-print-preflight.txt
+          grep -Eq '^# skipped 0$' /tmp/viewport-print-preflight.txt
