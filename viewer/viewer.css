@@ -126,3 +126,16 @@ aside section{padding:12px 0}aside h1{font-size:1.25rem;margin-bottom:6px}aside 
 @media print{body,main{display:block;height:auto;overflow:visible}#panel-backdrop,.viewer-controls{display:none!important}}
 
 .print-fit-guidance{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--edge);color:inherit;font-size:.76rem;flex:none}.print-fit-guidance[hidden],.print-fit-guidance button[hidden]{display:none!important}.print-fit-guidance button{margin:0;padding:4px 7px;min-height:30px;font-size:.75rem}.print-fit-guidance span{flex:1 1 200px}
+
+/* Authentic Styles palette adaptations: compact, always available 2D control. */
+.viewer-look-control{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0;min-width:0;font-size:.8rem;white-space:nowrap}.viewer-look-control select{width:clamp(110px,16vw,194px);max-width:100%;min-height:34px;font-size:.8rem;padding:5px 7px}.viewer-look-control select:focus-visible{outline:2px solid var(--sun)}@media(max-width:540px){.viewer-look-control select{width:124px;min-height:32px}.viewer-look-control{font-size:.76rem}}
+
+/* Printing controls: full-width rows avoid checkbox/text collision on narrow drawers. */
+.linework-modes{grid-template-columns:1fr;gap:4px}.linework-modes button,.linework-modes label{display:flex;align-items:center;justify-content:flex-start;min-width:0;width:100%;min-height:32px;padding:5px 9px;font-size:.8rem;gap:8px;text-align:left;white-space:normal}.linework-modes label input{position:static;width:16px;height:16px;min-width:16px;min-height:16px;flex:0 0 16px;margin:0}.linework-modes label span{display:block;min-width:0;overflow-wrap:anywhere}
+#palette-toggle{display:inline-flex;align-items:center;justify-content:center}
+main:not([data-palette-open=true]) #viewer-swatch{display:none}
+#viewer-look-library{margin-top:8px}#viewer-look-library summary{cursor:pointer;font-size:.82rem;font-weight:650;padding:5px 0}#viewer-look-library small{display:block;margin-bottom:6px}
+#viewer-look-card-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#viewer-look-card-list button{display:flex;flex-direction:column;gap:3px;align-items:stretch;justify-content:flex-start;min-width:0;min-height:0;margin:0;padding:4px;white-space:normal;font-size:.65rem;line-height:1.15;overflow-wrap:anywhere}
+#viewer-look-card-list button svg{width:100%;height:auto;border:1px solid var(--edge);border-radius:3px}
+#viewer-look-card-list button[aria-pressed=true]{border-color:var(--sun);box-shadow:inset 0 0 0 1px var(--sun)}
