@@ -29,7 +29,7 @@ test('browser: Styles-clone composed native DWG two 125m² plans, elevations and
   const until=async expression=>{for(let until=Date.now()+45000;Date.now()<until;){if(await ev('Boolean('+expression+')').catch(()=>false))return;await sleep(125)}throw Error(expression+' '+errors.slice(-3).join(' '))};
   const connect=async target=>{ws?.close();ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((ok,no)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',no,{once:true})});ws.addEventListener('message',handle);await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false})};
   await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
-  await call('Page.navigate',{url:base+'/viewer-next/?lang=en'});await until('window.VIEWER_STYLES_APP&&VIEWER_STYLES_APP.last&&document.documentElement.lang==="en"');
+  await call('Page.navigate',{url:base+'/viewer/?lang=en'});await until('window.VIEWER_STYLES_APP&&VIEWER_STYLES_APP.last&&document.documentElement.lang==="en"');
  const set=(id,v)=>ev('(()=>{const e=document.getElementById('+JSON.stringify(id)+');e.value='+JSON.stringify(String(v))+';e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
  const click=sel=>ev('document.querySelector('+JSON.stringify(sel)+').click();true');
   // Original synthetic drawing-set stress fixture, not a private project or construction design:

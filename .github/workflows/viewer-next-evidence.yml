@@ -2,7 +2,7 @@ name: Styles-clone Viewer isolated native 2D evidence
 on:
   pull_request:
     branches: [main]
-    paths: ['viewer-next/**','tests/viewer-next-browser.test.cjs','tests/viewer-next-composed.browser.cjs','.github/workflows/viewer-next-evidence.yml']
+    paths: ['viewer/index.html','viewer-next/**','tests/viewer-next-browser.test.cjs','tests/viewer-next-composed.browser.cjs','.github/workflows/viewer-next-evidence.yml']
 permissions:
   contents: read
 jobs:
