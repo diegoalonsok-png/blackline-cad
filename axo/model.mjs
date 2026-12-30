@@ -136,7 +136,7 @@ function footprint(draw,name){
   },o);
  };
 }
-for(const name of Object.keys(FURN)){const plain=footprint(FURN[name],name);FURN[name]=(k,o={})=>{const own=o.kit&&drawn(o.kit)?.length?o.kit:null;if(!own&&(name==='wc'&&o.wcType||name==='kitchen'))return plain(k,o);const id=!own&&RICH.on&&fitted(name,o);if(!own&&(!id||!drawn('casa-'+id)?.length))return plain(k,o);
+for(const name of Object.keys(FURN)){const plain=footprint(FURN[name],name);FURN[name]=(k,o={})=>{const own=o.kit&&drawn(o.kit)?.length?o.kit:null;if(!own&&(name==='wc'&&o.wcType||name==='kitchen'&&(o.hobType!=null||o.sink!=null||o.hob!=null||o.upper===false)))return plain(k,o);const id=!own&&RICH.on&&fitted(name,o);if(!own&&(!id||!drawn('casa-'+id)?.length))return plain(k,o);
   const q=new Kit(),was=RICH.on;RICH.on=false;try{plain(q,o)}finally{RICH.on=was}const lo=[1/0,1/0],hi=[-1/0,-1/0];for(const p of solids(q.parts))faces(p,v=>{for(const w of v)for(let i=0;i<2;i++){if(w[i]<lo[i])lo[i]=w[i];if(w[i]>hi[i])hi[i]=w[i]}});
   if(own){let P=drawn(own);const q=((backOf(own,name,P)+(o.kt|0))%4+4)%4;if(q)P=P.map(p=>({...p,polys:p.polys.map(t=>t.map(v=>quarter(v,q)))}));const s=span(P),W=s.hi[0]-s.lo[0],D=s.hi[1]-s.lo[1],cx=(lo[0]+hi[0])/2,y1=LOOSE.test(name)?(lo[1]+hi[1])/2+D/2:hi[1];for(const p of P)k.add({t:'mesh',polys:p.polys.map(t=>t.map(v=>[cx-W/2+v[0]-s.lo[0],y1-D+v[1]-s.lo[1],v[2]-s.lo[2]])),c:p.c,k:'furniture',rich:1,...(p.cv?{cv:1}:{})});if(name==='bed'&&hi[0]-lo[0]>(o.w||1.6)+.6&&W>1.2)for(const v of [-1,1])lay(k,'mesa-luz',cx+v*(W/2+.27)-.21,cx+v*(W/2+.27)+.21,y1-.46,y1-.04);return}
   if(name==='bed'&&(!o.d||o.pair)){const w=(o.w||1.6)/2+(o.d?0:.08);if(hi[0]>w+.3)for(const s of [-1,1])lay(k,'mesa-luz',s*(w+.25)-.21,s*(w+.25)+.21,hi[1]-.46,hi[1]-.04);lo[0]=-w;hi[0]=w}
