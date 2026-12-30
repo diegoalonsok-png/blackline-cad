@@ -1,3 +1,4 @@
+import {usReferenceRows} from './us-construction-references.mjs?v=1';
 import {materialRegistration} from './reference-detail-material.mjs';
 /* The original CAD construction-detail gallery sources. Native DXF in metres,
    no raster substitution or geometry guessed from thumbnails. */
@@ -25,7 +26,7 @@ export const matureRows=raw=>arqRows(raw,MATURE_IDS,'mature');
 export const legacyRows=raw=>arqRows(raw,LEGACY_IDS,'legacy');
 export async function fullReferenceCatalog(parseWindows,es,fetcher=fetch){
  const [d,w,a,arq]=await Promise.all([json(DROOT+'index.json?v=20261226',fetcher),json(WROOT+'window-door-reference-details.json?v=1',fetcher),json(AXROOT+'validation.json',fetcher),json(WROOT+'index.json?v=20261230-reference-palette',fetcher)]);
- return [...developedRows(d,es),...parseWindows(w).map(q=>({...q,group:'windows'})),...matureRows(arq),...legacyRows(arq),...modelRows(a)]
+ return [...developedRows(d,es),...parseWindows(w).map(q=>({...q,group:'windows'})),...matureRows(arq),...legacyRows(arq),...modelRows(a),...usReferenceRows()]
 }
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,k)=>[a[0]*k,a[1]*k];
 const near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<1e-10;

@@ -1,3 +1,4 @@
+import {woodAssembly} from './wood-framing.mjs?v=1';
 import {openFraction} from './opening-motion.mjs?v=1';
 import {cleanIfcIdentity} from './ifc-origin.mjs';
 import {cleanMepSymbol,mepSymbolGroup} from './mep-symbols.mjs?v=1';
@@ -48,7 +49,7 @@ export const PIECES={
  arc:{en:'Arc',es:'Arco',g:'draw',c:BLACK,params:[P('w','Radius','Radio',.05,60,.05,'m',1.5),P('a','Angle','Ángulo',5,355,5,'°',120),TH()],build(k,p,c){run2(k,oval(p.w,p.w,Math.max(6,Math.ceil(p.a/7)),0,p.a*Math.PI/180),p.t,c)}},
  ellipse:{en:'Ellipse',es:'Elipse',g:'draw',c:BLACK,draw:'rect',params:[len(3),dep(2),TH()],build(k,p,c){run2(k,oval(p.w/2,p.d/2),p.t,c,1)}},
  polygon:{en:'Polygon',es:'Polígono',g:'draw',c:BLACK,params:[P('n','Sides','Lados',3,16,1,'',6),P('w','Diameter','Diámetro',.1,60,.05,'m',2),TH()],build(k,p,c){run2(k,poly(p.n,p.w/2,0,-Math.PI/2+Math.PI/p.n),p.t,c,1)}},
- wall:{en:'Wall',es:'Muro',g:'walls',c:WHITE,draw:'line',params:[len(4),hgt(2.7,30),P('t','Thickness','Espesor',.05,1,.01,'m',.2)],build(k,p,c,e){k.wall(0,0,0,p.w,p.t,p.h,'x',(e?.op||[]).map(o=>({...o})),c)}},
+ wall:{en:'Wall',es:'Muro',g:'walls',c:WHITE,draw:'line',params:[len(4),hgt(2.7,30),P('t','Thickness','Espesor',.05,1,.01,'m',.2)],build(k,p,c,e){k.wall(0,0,0,p.w,p.t,p.h,'x',(e?.op||[]).map(o=>({...o})),c,e?.wood?{wood:e.wood}:{})}},
  door:{en:'Door',es:'Puerta',g:'walls',c:C,host:'door',params:[P('w','Width','Ancho',.5,14,.05,'m',.9),P('h','Height','Alto',1.8,6,.05,'m',2.1),O('st','Style','Estilo',DOORS,'plain'),P('frame','Frame profile','Perfil de marco',.02,.12,.005,'m',.046),O('hg','Hinge','Bisagra',[['auto','Automatic','Automática'],['left','Left','Izquierda'],['right','Right','Derecha']],'auto'),O('sg','Opens','Abre',[['auto','Into the room','Hacia el ambiente'],['in','To one side','Hacia un lado'],['out','To the other side','Hacia el otro lado']],'auto')],build:(k,p,c,e)=>loose(k,p,c,true,e)},
  window:{en:'Window',es:'Ventana',g:'walls',c:A,host:'window',params:[P('w','Width','Ancho',.3,12,.05,'m',1.5),P('h','Height','Alto',.2,6,.05,'m',1.2),P('sill','Sill','Antepecho',0,3,.05,'m',.9),O('st','Style','Estilo',WINDOWS,'panes'),P('frame','Frame profile','Perfil de marco',.02,.12,.005,'m',.046)],build:(k,p,c,e)=>loose(k,p,c,false,e)},
  glassdoor:{en:'Glass opening',es:'Ventanal',g:'walls',c:A,host:'window',params:[P('w','Width','Ancho',.8,14,.05,'m',3),P('h','Height','Alto',1.8,6,.05,'m',2.3),P('sill','Sill','Antepecho',0,1,.05,'m',0),O('st','Style','Estilo',WINDOWS,'panes'),P('frame','Frame profile','Perfil de marco',.02,.12,.005,'m',.046)],build:(k,p,c,e)=>loose(k,p,c,false,e)},
@@ -130,6 +131,9 @@ export function cleanPiece(e,deep=0){
  if(['door','window','glassdoor'].includes(e.o)&&e.p?.frame===undefined)delete p.frame;
  if(e.o==='slab'){if(e.p?.drainageUse===undefined)delete p.drainageUse;if(e.p?.fallDirection===undefined)delete p.fallDirection;if(e.p?.fallDestination===undefined)delete p.fallDestination}
  const r={o:e.o,p,x:fin(e.x,0),y:fin(e.y,0),z:fin(e.z,0,-100,1000),r:((fin(e.r,0)%360)+360)%360,c:Number.isInteger(e.c)&&e.c>=0&&e.c<8?e.c:T.c};
+ // Straight-wall thickness retains exact metric/inch input, including after removing an assembly. Other parameters retain their established rounding.
+ if(e.o==='wall'&&Number.isFinite(e.p?.t))p.t=Math.min(1,Math.max(.05,e.p.t));
+ if(e.o==='wall'&&e.wood){const a=woodAssembly(e.wood);if(a){r.wood=a.profile;p.t=a.metres}}
  if(['sofa','armchair','desk','wardrobe','basin'].includes(e.o)&&Number.isFinite(e.p?.d)){
   p.d=fin(e.p.d,.6,.2,1.6);
   if(['sofa','armchair'].includes(e.o)&&Number.isFinite(e.p.w))p.w=fin(e.p.w,1,.35,5);
@@ -227,7 +231,7 @@ export function combine(op,A0,B0){const mk=l=>new Tree(l.filter(q=>area(q)>1e-9)
 export const volume=ps=>{let v=0;for(const p of ps)for(let i=1;i<p.length-1;i++){const [a,b,c]=[p[0],p[i],p[i+1]];v+=a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0])}return v/6};
 /** Convierte las partes de un modelo en piezas sueltas: muros, losas y columnas quedan con sus medidas; lo demás, por grupo. */
 export function loosen(parts){const by=new Map();parts.forEach((p,i)=>{if(p.own||p.roomFinish)return;const g=p.g||'p'+i;if(!by.has(g))by.set(g,[]);by.get(g).push(p)});const out=[];
- for(const l of by.values()){const p=l[0];if(l.length===1){const at={x:p.x,y:p.y,z:p.z,r:p.rot||0,c:p.c,f:p.f||0};if(p.t==='wall'){out.push(cleanPiece({o:'wall',...at,r:(p.rot||0)+(p.along==='y'?90:0),p:{w:p.len,h:p.h,t:p.th},op:p.openings.filter(o=>!o.own).map(({own,...o})=>o)}));continue}if(p.t==='box'&&p.k==='slab'&&p.h<=2&&p.w<=60&&p.d<=60){out.push(cleanPiece({o:'slab',...at,p:{w:p.w,d:p.d,h:p.h}}));continue}if(p.t==='cyl'&&p.k==='column'&&!p.axis&&p.r2===undefined&&!p.mid){out.push(cleanPiece({o:'column',...at,p:{s:'round',w:p.r*2,h:p.h}}));continue}}
+ for(const l of by.values()){const p=l[0];if(l.length===1){const at={x:p.x,y:p.y,z:p.z,r:p.rot||0,c:p.c,f:p.f||0};if(p.t==='wall'){out.push(cleanPiece({o:'wall',...at,r:(p.rot||0)+(p.along==='y'?90:0),p:{w:p.len,h:p.h,t:p.th},...(p.wood?{wood:p.wood}:{}),op:p.openings.filter(o=>!o.own).map(({own,...o})=>o)}));continue}if(p.t==='box'&&p.k==='slab'&&p.h<=2&&p.w<=60&&p.d<=60){out.push(cleanPiece({o:'slab',...at,p:{w:p.w,d:p.d,h:p.h}}));continue}if(p.t==='cyl'&&p.k==='column'&&!p.axis&&p.r2===undefined&&!p.mid){out.push(cleanPiece({o:'column',...at,p:{s:'round',w:p.r*2,h:p.h}}));continue}}
   const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];for(const q of solids(l))faces(q,v=>{for(const u of v)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],u[i]);hi[i]=Math.max(hi[i],u[i])}});const o=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]],mv=v=>[v[0]-o[0],v[1]-o[1],v[2]-o[2]];
   const inner=l.map(q=>{const r=JSON.parse(JSON.stringify(q));delete r.own;delete r.g;r.f=0;if(r.t==='bar'){r.a=mv(r.a);r.b=mv(r.b)}else if(r.t==='mesh')r.polys=q.polys.map(u=>u.map(mv));else if(r.t==='profile'){const b=r.base||[0,0,0,0];r.base=[b[0]-o[0],b[1]-o[1],b[2]-o[2],b[3]]}else{r.x-=o[0];r.y-=o[1];r.z-=o[2]}return r});out.push(cleanPiece({o:'group',x:o[0],y:o[1],z:o[2],f:p.f||0,parts:inner}))}
  return out.filter(Boolean)}
