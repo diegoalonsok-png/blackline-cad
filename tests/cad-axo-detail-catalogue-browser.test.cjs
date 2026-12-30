@@ -30,13 +30,21 @@ test('browser: CAD construction-details viewer browses, downloads and inserts or
   await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
 
   await call('Page.navigate',{url:base+'/'});
-  await until('window.CAD2D_CORE&&window.BlacklineRoomsBar&&document.querySelector("#cadRoomsBar [data-k=detail]")');
+  await until('window.CAD2DDxfParser&&window.CAD2D_CORE&&window.BlacklineRoomsBar&&document.querySelector("#cadRoomsBar [data-k=detail]")');
   await ev('document.querySelector("#cadRoomsBar [data-k=detail]").click();true');
   const manifest=JSON.parse(fs.readFileSync(path.join(root,'axo/detail-library/validation.json'),'utf8'));
+  const dSeries=JSON.parse(fs.readFileSync(path.join(root,'assets/detalles/v1/index.json'),'utf8')),developed=JSON.parse(fs.readFileSync(path.join(root,'assets/arq-details/v1/index.json'),'utf8')).items;
+  await until('document.querySelectorAll("#cadRoomsStrip [data-developed-detail]").length>=12');
+  const initial=await ev('(()=>[...document.querySelectorAll("#cadRoomsStrip article")].map(c=>({id:c.dataset.drawingId,dev:c.hasAttribute("data-developed-detail"),img:c.querySelector("img").src,note:c.querySelector("small").textContent,buttons:[...c.querySelectorAll("button")].map(b=>b.textContent)})))()');
+  assert.deepEqual(initial.slice(0,3).map(x=>x.id),['det-01','det-02','det-03']);assert.ok(initial.every(x=>x.dev&&/not for construction|no apto para obra/i.test(x.note)&&x.buttons.includes('DXF')&&x.buttons.includes('DWG')));
+  assert.ok(await ev('document.querySelector("#cadRoomsStrip .head [role=status]").textContent.startsWith('+JSON.stringify(String(dSeries.length+developed.length)) +')'));
+  for(const x of dSeries.slice(0,3)){await until('document.querySelector("#cadRoomsStrip [data-drawing-id='+x.id+'] img")?.naturalWidth>0');const svg=fs.readFileSync(path.join(root,x.image.split('?')[0]),'utf8');assert.ok(svg.length>5000&&/<text\b/.test(svg));const dxf=fs.readFileSync(path.join(root,x.url.split('?')[0]),'utf8');const d=await ev('CAD2DDxfParser.parse('+JSON.stringify(dxf)+',{explodeInserts:true})');assert.equal(d.unitCode,6);assert.ok(d.entities.length>25,'developed source not sparse');}
+  await ev('(()=>{const q=document.querySelector("#cadRoomsStrip input[type=search]");q.value="stair";q.dispatchEvent(new Event("input",{bubbles:true}));return true})()');await until('document.querySelector("#cadRoomsStrip [data-drawing-id=arq-detail-escalera-hormigon-arranque]")');
+  await ev('(()=>{const q=document.querySelector("#cadRoomsStrip input[type=search]");q.value="";q.dispatchEvent(new Event("input",{bubbles:true}));const s=document.querySelector("#cadRoomsStrip [data-detail-group]");s.value="model";s.dispatchEvent(new Event("change"));return true})()');
   await until('document.querySelectorAll("#cadRoomsStrip [data-axo-detail]").length==='+manifest.files.length);
   const cards=await ev('(()=>[...document.querySelectorAll("#cadRoomsStrip [data-axo-detail]")].map(c=>({id:c.dataset.drawingId,note:c.querySelector("small").textContent,img:c.querySelector("img").src,buttons:[...c.querySelectorAll("button")].map(b=>b.textContent)})))()');
   assert.equal(cards.length,manifest.files.length);assert.ok(cards.every(x=>/not for construction|no apto para obra/i.test(x.note)&&x.img.startsWith('data:image/svg+xml')&&x.buttons.includes('DXF')&&x.buttons.includes('DWG')));
-  assert.ok(await ev('document.querySelectorAll("#cadRoomsStrip article:not([data-axo-detail])").length>0'),'existing details remain visible');
+  assert.equal(await ev('document.querySelectorAll("#cadRoomsStrip article:not([data-axo-detail])").length'),0,'sparse model examples only after explicit category selection');
   await ev('(()=>{const q=document.querySelector("#cadRoomsStrip input[type=search]");q.value="window head";q.dispatchEvent(new Event("input",{bubbles:true}));return true})()');await until('document.querySelectorAll("#cadRoomsStrip [data-axo-detail]").length===1');
   const selector='#cadRoomsStrip [data-drawing-id="axo-detail-window-head"]';
   await until('document.querySelector('+JSON.stringify(selector+' img')+')?.naturalWidth>0');
