@@ -10,4 +10,12 @@ test('whole-dwelling explicit fields preserve unrelated finishes and reject inva
  assert.equal(A.base.color,'#c27a46');assert.equal(A.base.profile,'stepped');assert.equal(A.base.d,.02);assert.equal(A.floor.color,'#123456');assert.ok(A.floor.on&&!B.floor.on);
  for(const q of [A,B])assert.ok(q.base.on&&q.base.h===.15&&q.upper.on&&q.upper.h===.08);
  const off=M.applyRoomFinishScope(out.records,targets,{base:{on:false}});assert.ok(off.records.every(q=>!q.base.on&&q.upper.on));assert.equal(off.records.filter(q=>q.floor.on).length,1);assert.equal(M.applyRoomFinishScope(old,[{room:invalid,z:0,at}],{base:{on:true}}),null);
+ // Real modeled wall/trim faces in orthogonal paper space; opening remains clear.
+ const {projectedRoomTrim}=await import('../axo/room-finish-projection.mjs'),{solids,faces}=await import('../axo/model.mjs'),{loops}=await import('../axo/caps.mjs');
+ const box=(x,y,z,w,d,h,roomFinish)=>({t:'box',x,y,z,w,d,h,rot:0,...(roomFinish?{roomFinish}:{}),k:roomFinish?'roomFinish':'wall'});
+ const trim=box(0,3,.2,4,.02,.1,'base'),door=box(0,2,.2,1,.05,2.1),behind=box(0,4,0,4,.2,3);
+ const opt={solids,faces,loops,px:p=>100+p[0]*20,pz:z=>100-z*20,far:p=>p[1],side:[0,-1,0,0],cutAt:0,u:20,id:'control',ink:'line',colour:()=> '#ccc'};
+ const clear=projectedRoomTrim([trim,behind],opt);assert.match(clear,/data-room-finish-projection="base"/);assert.doesNotMatch(clear,/<mask/);
+ const obscured=projectedRoomTrim([trim,behind,door],opt);assert.match(obscured,/<mask/);assert.match(obscured,/fill="black"/);assert.match(obscured,/90(?:\.\d+)? 9[46](?:\.\d+)?/);assert.match(obscured,/110(?:\.\d+)? 9[46](?:\.\d+)?/);
+ assert.equal(projectedRoomTrim([behind,door],opt),'');assert.equal(projectedRoomTrim([trim,door],{...opt,cutAt:3.1}),'');
 });
