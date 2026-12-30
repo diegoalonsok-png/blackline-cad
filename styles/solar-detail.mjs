@@ -111,8 +111,9 @@ export function solarProjector(windows,parts,{local,rot,faces,slope,height,direc
  };
 }
 /** A single-opacity group avoids repeated darkening where solid components overlap. */
-export function solarDetailSVG(patches,project,{lightInk,shadowInk,power,strength,clearGlass=false,shadowOnly=false,detailed=false}={}){
- const alpha=Math.min(.94,Math.max(0,power*(clearGlass?(detailed?.94:.88):(detailed?.69:.62)))),shade=Math.min(detailed?.65:.58,Math.max(0,strength*(detailed?.56+.24*power:.50+.18*power))),mode=detailed?'refined':'basic';
+export function solarDetailSVG(patches,project,{lightInk,shadowInk,power,strength,clearGlass=false,shadowOnly=false,detailed=false,hardContrast=false,surface='',owner=''}={}){
+ const alpha=hardContrast?Math.min(.98,Math.max(0,power*(clearGlass?.98:.65))):Math.min(.94,Math.max(0,power*(clearGlass?(detailed?.94:.88):(detailed?.69:.62)))),shade=hardContrast?Math.min(.86,Math.max(0,strength*(.55+.31*power))):Math.min(detailed?.65:.58,Math.max(0,strength*(detailed?.56+.24*power:.50+.18*power))),mode=detailed?'refined':'basic';
+ const meta=hardContrast&&['wall','object','floor'].includes(surface)?' data-solar-surface="'+surface+'"'+(/^[a-z0-9_-]{1,40}$/i.test(owner||'')?' data-solar-owner="'+owner+'"':''):'';
  const poly=(P,ink,attr='')=>'<polygon points="'+P.map(project).map(format).join(' ')+'" fill="'+ink+'" stroke="none" '+attr+'/>';
  // The new sanitary meshes opt in: same projected opaque silhouette union,
  // now one fill operation instead of hundreds of individual fills. All rings
@@ -120,8 +121,8 @@ export function solarDetailSVG(patches,project,{lightInk,shadowInk,power,strengt
  const union=P=>P.map(V=>{let Q=V.map(project);if(area(Q)<0)Q=Q.slice().reverse();return 'M'+Q.map(format).join('L')+'Z'}).join('');
  let out='';
  for(const p of patches){
-  if(!shadowOnly&&p.light.length>=3&&alpha>0)out+='<g data-solar-receiver="true" data-solar-detail="'+mode+'" opacity="'+(+alpha.toFixed(3))+'">'+poly(p.light,lightInk,'data-solar-face-light="true"')+'</g>';
-  if(shade>0&&p.shadows.length){const art=p.compact&&p.shadows.length>1?poly(p.shadows[0],shadowInk,'data-solar-shadow-face="true"')+'<path d="'+union(p.shadows.slice(1))+'" fill="'+shadowInk+'" fill-rule="nonzero" stroke="none" data-solar-shadow-face="true" data-solar-union="true"/>':p.shadows.map(V=>poly(V,shadowInk,'data-solar-shadow-face="true"')).join('');out+='<g data-solar-occlusion="true" data-solar-detail="'+mode+'" opacity="'+(+shade.toFixed(3))+'">'+art+'</g>'}
+  if(!shadowOnly&&p.light.length>=3&&alpha>0)out+='<g data-solar-receiver="true" data-solar-detail="'+mode+'" opacity="'+(+alpha.toFixed(3))+'"'+meta+'>'+poly(p.light,lightInk,'data-solar-face-light="true"')+'</g>';
+  if(shade>0&&p.shadows.length){const art=p.compact&&p.shadows.length>1?poly(p.shadows[0],shadowInk,'data-solar-shadow-face="true"')+'<path d="'+union(p.shadows.slice(1))+'" fill="'+shadowInk+'" fill-rule="nonzero" stroke="none" data-solar-shadow-face="true" data-solar-union="true"/>':p.shadows.map(V=>poly(V,shadowInk,'data-solar-shadow-face="true"')).join('');out+='<g data-solar-occlusion="true" data-solar-detail="'+mode+'" opacity="'+(+shade.toFixed(3))+'"'+meta+'>'+art+'</g>'}
  }
  return out;
 }

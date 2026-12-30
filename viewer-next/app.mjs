@@ -5,12 +5,14 @@ import {createRecognizer} from '/styles/opening-client.mjs?v=1';
 import {stylesPrintMarkup} from '/styles/print-sheet.mjs?v=1';
 /* Blackline Styles · interfaz. Todo pasa en el navegador. */
 import {scopeScene,levelName,sourceRoomsAtLevel} from '/styles/level-view.mjs';
-import {interiorModel,interiorSheet} from '/styles/interior.mjs?v=19';
+import {interiorModel,interiorSheet} from '/styles/interior.mjs?v=22';
 import {stockText} from '/assets/stock-layers.mjs';
-import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from '/styles/engine.mjs?v=18';import {turnOf,setTurn} from '/axo/norte.mjs';import {detectNorth,degrees,northVector} from '/styles/solar-orientation.mjs?v=1';import * as AX from '/styles/axo.mjs?v=15';import {palette as furniturePalette} from '/styles/paleta.mjs?v=3';
+import {STYLES as SHARED_STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from '/styles/engine.mjs?v=19';import {turnOf,setTurn} from '/axo/norte.mjs';import {detectNorth,degrees,northVector} from '/styles/solar-orientation.mjs?v=1';import * as AX from '/styles/axo.mjs?v=17';import {palette as furniturePalette} from '/styles/paleta.mjs?v=3';
 import {objectPresentation,objectsPanel,TYPES_FOR_PALETTE} from '/styles/objects.mjs?v=3';
 import {withStylesHouseData} from '/styles/house-data.mjs?v=2';
 import {nativeSheets} from '/styles/native-sheets.mjs?v=2';
+// Intense sun is a geometrical 3D Styles preset, not a Viewer 2D palette.
+const STYLES=SHARED_STYLES.filter(s=>s.id!=='intense-sun');
 const $=id=>document.getElementById(id),store={get(k){try{return localStorage.getItem('blackline-viewer-style-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('blackline-viewer-style-'+k,v)}catch{}}};
 let pdfReader=null,aecPartial=false;let loading=false,catalogItem=null,native=null,nativeEpoch=0,loadMetrics=null,loadStarted=0;
 const recognizer=createRecognizer(read,(...args)=>globalThis.CAD2DDxfParser.parse(...args));
