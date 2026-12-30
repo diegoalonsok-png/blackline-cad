@@ -50,3 +50,11 @@ html[data-axo-theme] body>header nav>*{flex:none}
 html[data-axo-theme] body>header .mark{flex:none}
 html[data-axo-theme] #bar #find{background:var(--axo-ui-bg);color:var(--axo-ui-fg)}
 html[data-axo-theme] #bar #find::placeholder{color:var(--axo-ui-muted)}
+
+/* Keep every AXO palette consistent with the existing Mind cover, without changing the drawing or printed paper. */
+html[data-axo-theme] :is(#shelf,#plans,#openmenu,body>dialog:not(#sheets)) {--card:var(--axo-ui-card);--paper:var(--axo-ui-bg);--line:var(--axo-ui-fg);--soft:var(--axo-ui-muted);--accent:var(--axo-ui-on);--r:10px;border-radius:14px;border-color:var(--axo-ui-line);background:var(--axo-ui-card);color:var(--axo-ui-fg);color-scheme:var(--axo-ui-scheme)}
+html[data-axo-theme] :is(#shelf,#plans,#openmenu,body>dialog:not(#sheets)) :is(button,select,input:not([type=range],[type=checkbox],[type=color],[type=file])){border-radius:10px;border-color:var(--axo-ui-line);background:var(--axo-ui-bg);color:var(--axo-ui-fg)}
+html[data-axo-theme] #shelf .grid button{border-radius:10px;color:var(--axo-ui-fg);background:var(--axo-ui-card);border-color:var(--axo-ui-line)}
+html[data-axo-theme] #shelf .grid button:hover,html[data-axo-theme] #shelf .kind button[aria-pressed=true]{background:var(--axo-ui-on);color:var(--axo-ui-ink)}
+html[data-axo-theme] #shelf .grid img{border-radius:8px}
+html[data-axo-theme] #sheets:not(.vpExpanded){border-radius:14px}

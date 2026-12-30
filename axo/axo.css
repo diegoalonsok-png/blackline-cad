@@ -274,3 +274,5 @@ body>header>#cad{white-space:nowrap;min-width:max-content;align-self:start}
 #sheets .vpPrintQuick{display:none}
 #sheets.vpExpanded .vpPrintQuick{display:inline-flex;align-items:center;gap:4px;flex:0 1 auto;white-space:normal;font-size:12px;line-height:1.2;cursor:pointer}
 #sheets.vpExpanded .vpPrintQuick input{width:16px;height:16px;margin:0;flex:none;accent-color:#1f6fd6}
+
+#shelf .grid [data-fine-status]{grid-column:1/-1;line-height:1.4;color:var(--soft)}#shelf .grid [data-fine-more]{grid-column:1/-1;min-height:34px;align-items:center;justify-content:center;text-align:center}
