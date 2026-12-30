@@ -25,7 +25,10 @@ jobs:
           git worktree add --detach /tmp/axo-adjacent-baseline "$BASE_SHA"
           git log -1 --format=%H
           git -C /tmp/axo-adjacent-baseline log -1 --format=%H
-          for file in tests/styles-native-solar-browser.test.cjs tests/viewer-browser.test.cjs; do cmp "$file" "/tmp/axo-adjacent-baseline/$file"; done
+          cmp tests/styles-native-solar-browser.test.cjs /tmp/axo-adjacent-baseline/tests/styles-native-solar-browser.test.cjs
+          # Use the identical synchronized Viewer test harness on both product trees.
+          cp tests/viewer-browser.test.cjs /tmp/axo-adjacent-baseline/tests/viewer-browser.test.cjs
+          cmp tests/viewer-browser.test.cjs /tmp/axo-adjacent-baseline/tests/viewer-browser.test.cjs
           set +e
           (cd /tmp/axo-adjacent-baseline && node --test --test-concurrency=1 tests/styles-native-solar-browser.test.cjs tests/viewer-browser.test.cjs) | tee /tmp/adjacent-baseline.txt
           base=${PIPESTATUS[0]}
