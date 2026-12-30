@@ -56,7 +56,7 @@ test('browser: actual AXO viewport right-click selects, copies, pastes, duplicat
   await action('copy');assert.ok(await ev(menu+'.hidden'));assert.ok(await ev(DIALOG+'.querySelector("[data-viewport-clipboard=paste]")&&!'+DIALOG+'.querySelector("[data-viewport-clipboard=paste]").disabled'));
   await btn('#sheets [data-viewport-clipboard=paste]');const c1=(await getIds()).find(x=>x.startsWith(a+'~clip-'));assert.ok(c1);assert.equal(await label(c1),aLabel);
   // Toolbar action also copies the selected viewport, with no change until paste.
-  await select(b);const bLabel=await label(b),beforeIds=await getIds();await btn('#sheets [data-viewport-clipboard=copy]');assert.deepEqual(await getIds(),beforeIds);
+  await btn('#sheets [data-focus-section=cross]');await until(DIALOG+'.querySelector("[data-vp][stroke=\\\"#1f6fd6\\\"]")?.dataset.vp==="cross"');const bLabel=await label(b),beforeIds=await getIds();await btn('#sheets [data-viewport-clipboard=copy]');assert.deepEqual(await getIds(),beforeIds);
   await btn('#sheets [data-viewport-clipboard=paste]');const c2=(await getIds()).find(x=>x.startsWith(b+'~clip-'));assert.ok(c2);assert.equal(await label(c2),bLabel);
   await btn('#sheets .vpExpand');await right(a);await keys('Escape');assert.ok(await ev(menu+'.hidden'));assert.ok(await ev(DIALOG+'.classList.contains("vpExpanded")'));
   await right(b);await action('duplicate');const c3=(await getIds()).find(x=>x.startsWith(b+'~clip-')&&x!==c2);assert.ok(c3);assert.equal(await label(c3),bLabel);
