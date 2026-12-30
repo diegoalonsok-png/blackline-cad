@@ -44,17 +44,17 @@ export function enrichModern(source,profile,added,mapping){
  const checked={};for(const [a,b] of Object.entries(mapping)){if(key(a)==='0'||!R.has(key(a))||!profile.list.some(q=>q.name===key(b)))throw Error('Invalid mapping');if(key(a)!==key(b))checked[key(a)]=key(b)}
  return profile.profileDXF(text(rows),styles,checked,true).text
 }
-export function assertLayers(source,profile,original){
+export function assertLayers(source,profile,original,phase=''){
  const R=layerRecords(parseRecords(source));for(const n of original)if(!R.has(n))throw Error('Original layer lost: '+n);
- for(const q of profile.list){const r=R.get(q.name);if(!r||Number(val(r,370,'25'))!==Math.round(q.width*100)||key(val(r,6))!==q.linetype||(val(r,290,'1')!=='0')!==q.plot)throw Error('Layer style failed roundtrip: '+q.name)}
+ for(const q of profile.list){const r=R.get(q.name);if(!r||Number(val(r,370,'25'))!==Math.round(q.width*100)||key(val(r,6))!==q.linetype||(val(r,290,'1')!=='0')!==q.plot)throw Error('Layer style failed '+phase+': '+q.name+' expected '+q.linetype+'/'+Math.round(q.width*100)+'/'+Number(q.plot)+' found '+(r?[val(r,6),val(r,370,'25'),val(r,290,'1')].join('/'):'missing'))}
  return R.size
 }
 const enc=s=>new TextEncoder().encode(s).buffer,dec=b=>new TextDecoder().decode(b);
 export async function buildUSAExport(source,profile,convert,mapping={}){
  const P=extendLegacy(source,profile),legacy=P.source;const firstDWG=await convert(enc(legacy),'dxf-dwg',false),modern=dec(await convert(firstDWG,'dwg-dxf',false));assertSameGeometry(source,modern);
- let q=enrichModern(modern,profile,P.added,mapping);assertSameGeometry(source,q,mapping);assertLayers(q,profile,P.original);
+ let q=enrichModern(modern,profile,P.added,mapping);assertSameGeometry(source,q,mapping);assertLayers(q,profile,P.original,'before DWG');
  const dwg=await convert(enc(q),'dxf-dwg',false);if(!/^AC10[0-9]{2}$/.test(new TextDecoder().decode(dwg.slice(0,6))))throw Error('Invalid DWG output');
- const reopen=dec(await convert(dwg.slice(0),'dwg-dxf',false)),count=assertSameGeometry(source,reopen,mapping),layers=assertLayers(reopen,profile,P.original);
+ const reopen=dec(await convert(dwg.slice(0),'dwg-dxf',false)),count=assertSameGeometry(source,reopen,mapping),layers=assertLayers(reopen,profile,P.original,'after DWG reopen');
  return {dxf:q,dwg,count,layers}
 }
 export async function openUSAExport({build,convert,save,t,name}){
