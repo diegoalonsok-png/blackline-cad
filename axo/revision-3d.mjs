@@ -5,9 +5,10 @@ import {changes,correct,look,weight} from './obra.mjs';
 import {settle} from './sheets.mjs';
 import {unresolved} from './revision.mjs';
 import {drainageAudit,repairDrainage} from './drainage.mjs';
+import {sanitaryOrientation} from './sanitary-orientation.mjs';
 import {gradeAudit} from './access-grade.mjs';
 
-const review=({levels,extra,model})=>{const rows=levels.flatMap((L,i)=>look(L).map(e=>({...e,floor:i}))),seen=new Set(rows.filter(e=>e.drainage).map(e=>e.code+'|'+e.piece));return [...rows,...drainageAudit(extra).filter(e=>!seen.has(e.code+'|'+e.piece)),...(!levels.length?gradeAudit(model.spec,model):[])]};
+const review=({levels,extra,model})=>{const rows=levels.flatMap((L,i)=>look(L).map(e=>({...e,floor:i}))),seen=new Set(rows.filter(e=>e.drainage).map(e=>e.code+'|'+e.piece));return [...rows,...drainageAudit(extra).filter(e=>!seen.has(e.code+'|'+e.piece)),...(!levels.length?gradeAudit(model.spec,model):[]),...sanitaryOrientation({levels,extra,model}).issues]};
 function safer(before,after,a,b){
  if(before.levels.length!==after.levels.length||before.extra.length!==after.extra.length||
     before.made.length!==after.made.length||unresolved({openings:before.made},after.made).length)return false;
@@ -23,6 +24,7 @@ function safer(before,after,a,b){
 export function review3D(model,{repair=false}={}){
  let cur=scene(model.spec,[],model),left=review(cur),fixed=0,passes=0;
  const initial=left;
+ if(repair){const f=sanitaryOrientation(cur,{repair:true});if(f.fixed){cur=scene({...cur.model.spec,extra:f.extra});left=review(cur);fixed+=f.fixed}}
  if(repair){const d=repairDrainage(cur.extra);if(d.fixed){cur=scene({...cur.model.spec,extra:d.extra});left=review(cur);fixed+=d.fixed}}
  while(repair&&passes<4&&left.some(e=>e.moves?.length||e.doors?.length)){
   const edits=cur.levels.map(L=>{
