@@ -26,7 +26,7 @@ export function apertureSpace(q,{local,rot,slope,direction}){
  const hit=apertureBeam(q,direction);if(!hit||!(slope>0))return null;
  const origin=local([q.x,q.y,0]),u=rot(...q.u),n=rot(...q.n),ray=rot(...hit.ray),normal=dot(ray,n),tangent=dot(ray,u);
  if(!(normal>1e-5))return null;
- const across=tangent/normal,vertical=1/(slope*normal),beam=[ray[0]*slope,ray[1]*slope,-1];
+ const across=tangent/normal,vertical=direction?.horizontal?0:1/(slope*normal),beam=direction?.horizontal?[ray[0],ray[1],0]:[ray[0]*slope,ray[1]*slope,-1];
  return {origin,u,n,ray,beam,to:p=>{const dx=p[0]-origin[0],dy=p[1]-origin[1],d=dx*n[0]+dy*n[1];return [dx*u[0]+dy*u[1]-d*across,p[2]+d*vertical,d]},
   from:([a,t,d])=>[origin[0]+u[0]*(a+d*across)+n[0]*d,origin[1]+u[1]*(a+d*across)+n[1]*d,t-d*vertical]};
 }
