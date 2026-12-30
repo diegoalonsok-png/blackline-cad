@@ -2,7 +2,7 @@ name: Styles-clone Viewer isolated native 2D evidence
 on:
   pull_request:
     branches: [main]
-    paths: ['viewer-next/**','tests/viewer-next-browser.test.cjs','.github/workflows/viewer-next-evidence.yml']
+    paths: ['viewer-next/**','tests/viewer-next-browser.test.cjs','tests/viewer-next-composed.browser.cjs','.github/workflows/viewer-next-evidence.yml']
 permissions:
   contents: read
 jobs:
@@ -17,7 +17,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
       - run: |
           mkdir -p /tmp/blackline-clone-proof
-          node --test tests/viewer-next-browser.test.cjs
+          node --test --test-concurrency=1 tests/viewer-next-browser.test.cjs tests/viewer-next-composed.browser.cjs
         env:
           BLACKLINE_VIEWER_EVIDENCE: /tmp/blackline-clone-proof
       - uses: actions/upload-artifact@v4
