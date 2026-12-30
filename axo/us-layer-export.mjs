@@ -37,7 +37,7 @@ export function extendLegacy(source,profile){
 }
 export function enrichModern(source,profile,added,mapping){
  const rows=parseRecords(source),R=layerRecords(rows),addedNames=new Set(added.map(q=>key(q.name))),styles=[];
- for(const [name,r] of R){const d=added.find(q=>key(q.name)===name);if(d){set(r,370,Math.round(d.width*100));set(r,290,d.plot?1:0);set(r,420,parseInt(d.color.slice(1),16))}styles.push({name:val(r,2),width:d?.width??Number(val(r,370,25))/100,linetype:d?.linetype??val(r,6,'CONTINUOUS'),color:d?.color??'#ffffff',plot:d?.plot??val(r,290,'1')!=='0'})}
+ for(const [name,r] of R){const d=added.find(q=>key(q.name)===name);if(d){set(r,370,Math.round(d.width*100));set(r,290,d.plot?1:0);set(r,420,parseInt(d.color.slice(1),16));set(r,6,d.linetype)}styles.push({name:val(r,2),width:d?.width??Number(val(r,370,25))/100,linetype:d?.linetype??val(r,6,'CONTINUOUS'),color:d?.color??'#ffffff',plot:d?.plot??val(r,290,'1')!=='0'})}
  if(addedNames.size!==styles.filter(q=>addedNames.has(key(q.name))).length)throw Error('Converter lost preset layer definitions');
  // Reject existing conflicting preset layers rather than silently overwrite them.
  const bad=profile.conflicts(styles).filter(n=>!addedNames.has(key(n)));if(bad.length)throw Error('Existing conflicting USA layers retained: '+bad.join(', '));
