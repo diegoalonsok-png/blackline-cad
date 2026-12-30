@@ -7,7 +7,7 @@ import {revised} from './revision.mjs';
 import {labelsFromPlan} from './room-use.mjs';
 import {workspaceDetailImport} from './workspace-detail-source.mjs';
 import {build} from './model.mjs';
-import {readHouse,roomQuantityRows} from './ficha.mjs?v=6';
+import {readHouse,roomQuantityRows} from './ficha.mjs?v=7';
 export function raisedHouseQuantities(parsed){
  const p=planOf(workspaceDetailImport(parsed).model),L=layersOf(p);
  if(!L.named&&L.names.length>1)return null; // AXO requires actual wall layer decision here.
