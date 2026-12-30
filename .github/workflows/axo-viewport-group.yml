@@ -1,0 +1,18 @@
+name: AXO paper viewport group selection
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/viewport-group.mjs','axo/sheets.mjs','tests/axo-viewport-group*','.github/workflows/axo-viewport-group.yml']
+permissions:
+  contents: read
+jobs:
+  viewport-group:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test --test-concurrency=1 tests/axo-viewport-group.test.mjs tests/axo-viewport-group.browser.cjs | tee /tmp/viewport-group.txt
+      - run: grep -Eq '^# pass 3$' /tmp/viewport-group.txt && grep -Eq '^# skipped 0$' /tmp/viewport-group.txt && grep -Eq '^# fail 0$' /tmp/viewport-group.txt
