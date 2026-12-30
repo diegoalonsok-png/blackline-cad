@@ -8,6 +8,7 @@ import {roomFinishColor,roomFinishPlanParts,finishOutline} from './room-finish.m
 import {handoffStairCard} from './handoff-stair.mjs?v=1';
 import {handoffJoinery,packJoinery,discardAutoDetails} from './handoff-joinery.mjs?v=2';
 import {orthogonalInk} from './window-reveal.mjs';
+import {horizontalMeshSpans} from './slab-elevation.mjs?v=1';
 import {drainageAudit} from './drainage.mjs';
 import {gradeAudit} from './access-grade.mjs';
 import {nativeSunAzimuth} from '../styles/solar-orientation.mjs?v=1';
@@ -465,7 +466,15 @@ export async function openSheets({pro=true,stage,model,spec,t,lang,num:raw,say,b
     for(const p of model.parts){if(p.t!=='cyl'||p.k!=='column'||!(p.r>.04))continue;const c=[p.x,p.y,0],d=far(c),x=px(c);if(cutAt!==null&&d-p.r<cutAt)continue;if(W.some(w=>w.far<d-p.r&&(cutAt===null||w.near>=cutAt-.05)&&w.a<x&&w.b>x&&w.z1>p.z+p.h*.6&&w.z0<p.z+p.h*.4))continue;let l='';for(const f of [.35,.62,.8,.91,.97])for(const m of [-1,1])l+=`M${F(x+m*f*p.r*u)} ${F(pz(p.z))}V${F(pz(p.z+p.h))}`;e+=`<path data-round d="${l}" stroke="#111" stroke-width="${F(.1*T0)}" fill="none"/>`}if(!q0._dk)e+=`<path data-ground d="M${F(ox)} ${F(g)}H${F(ox+s.w*1000/k)}" stroke="#111" stroke-width="${F(.7*T0)}"/>`;
     let soil='';const step=7*T0;for(let x=ox+2;x<ox+s.w*1000/k-3;x+=step)for(let i=0;i<3;i++)soil+=`M${F(x+i*1.1*T0)} ${F(g+.4*T0)}l${F(-1.5*T0)} ${F(1.7*T0)}`;if(!q0._dk)e+=`<path data-soil d="${soil}" stroke="#111" stroke-width=".13" fill="none"/>`;
     // Borde de losa: sólo el que se ve, sin un muro más alto adelante.
-    const E_=[];for(const p of model.parts){if(p.t!=='box'||!(p.k==='roof'||p.k==='slab')||p.z<B.min[2]+1.5||p.h>1)continue;const q=span(p);if(cutAt!==null&&q.far<cutAt)continue;if(q.b-q.a<4*T0)continue;const hid=W.some(w=>w.far<q.near-.05&&(cutAt===null||w.near>=cutAt-.05)&&w.z1>q.z1-.05&&Math.min(w.b,q.b)-Math.max(w.a,q.a)>(q.b-q.a)*.5);if(hid)continue;let n={...q};for(let i=E_.length;i--;){const m=E_[i];if(Math.abs(m.z0-n.z0)<.02&&Math.abs(m.z1-n.z1)<.02&&m.a<=n.b+.3&&m.b>=n.a-.3){n={...n,a:Math.min(m.a,n.a),b:Math.max(m.b,n.b),near:Math.min(m.near,n.near)};E_.splice(i,1)}}E_.push(n)}
+    const E_=[];if(v.side){for(const p of model.parts){if(p.t!=='box'||!(p.k==='roof'||p.k==='slab')||p.z<B.min[2]+1.5||p.h>1)continue;const q=span(p);if(cutAt!==null&&q.far<cutAt)continue;if(q.b-q.a<4*T0)continue;const hid=W.some(w=>w.far<q.near-.05&&(cutAt===null||w.near>=cutAt-.05)&&w.z1>q.z1-.05&&Math.min(w.b,q.b)-Math.max(w.a,q.a)>(q.b-q.a)*.5);if(hid)continue;let n={...q};for(let i=E_.length;i--;){const m=E_[i];if(Math.abs(m.z0-n.z0)<.02&&Math.abs(m.z1-n.z1)<.02&&m.a<=n.b+.3&&m.b>=n.a-.3){n={...n,a:Math.min(m.a,n.a),b:Math.max(m.b,n.b),near:Math.min(m.near,n.near)};E_.splice(i,1)}}E_.push(n)}}else{const projEps=Math.max(1e-7,u*1e-6);for(const p of model.parts){
+     if(!['roof','slab'].includes(p.k))continue;const candidates=p.t==='box'?p.h<=1?[span(p)]:[]:p.t==='mesh'?horizontalMeshSpans(p,px,far,faces,projEps):[];
+     for(const q of candidates){if(q.z0<B.min[2]+1.5||cutAt!==null&&q.far<cutAt||q.b-q.a<projEps)continue;
+      const hid=W.some(w=>w.far<q.near-.05&&(cutAt===null||w.near>=cutAt-.05)&&w.z1>q.z1-.05&&Math.min(w.b,q.b)-Math.max(w.a,q.a)>(q.b-q.a)*.5);if(hid)continue;
+      // The facade joins coplanar, physically touching projection intervals;
+      // it never bridges a modeled void sized in paper units.
+      const zTol=1e-5,xTol=projEps;let n={...q},changed=true;while(changed){changed=false;for(let i=E_.length;i--;){const m=E_[i];if(Math.abs(m.z0-n.z0)<zTol&&Math.abs(m.z1-n.z1)<zTol&&m.a<=n.b+xTol&&m.b>=n.a-xTol){n={...n,a:Math.min(m.a,n.a),b:Math.max(m.b,n.b),near:Math.min(m.near,n.near),far:Math.max(m.far,n.far)};E_.splice(i,1);changed=true}}}E_.push(n)
+     }}
+}
     // Un árbol delante del alero tapa la línea.
     const G_=v.side||ink==='line'?[]:model.parts.filter(p=>p.k==='tree'||p.k==='plant').map(p=>{const r=p.r??Math.max(p.w||0,p.d||0)/2,x=px([p.x,p.y,0]);return {x,r:r*u,z0:p.z,z1:p.z+(p.h||2*r),far:far([p.x,p.y])}});
     const slabInk=[];for(const q of E_){let S_=[[q.a,q.b]];for(const w of G_)if(w.r>0&&w.far<q.near&&w.z0<q.z0&&w.z1>q.z1)S_=S_.flatMap(([a,b])=>[[a,Math.min(b,w.x-w.r)],[Math.max(a,w.x+w.r),b]].filter(z=>z[1]-z[0]>.5));const edge=slabEdge(q,S_,wells,cutSlabs,pz);e+=edge.svg;S_=edge.normal;
