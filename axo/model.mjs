@@ -9,7 +9,7 @@ import {cleanAccessGrade,nativeHouseFFL} from './access-grade.mjs';
 import {nativeMep,mepReferenceOnly} from './mep-ifc.mjs';
 import {spiralSpec,buildSpiral,isSpiral} from './spiral-stair.mjs';
 import {cleanRoomFinishes,roomFinishGeometry} from './room-finish.mjs?v=3';
-import {readHouse} from './ficha.mjs?v=4';
+import {readHouse} from './ficha.mjs?v=5';
 import {cleanFamilyTypes,typedInstances} from './family-types.mjs';
 import {car} from './car.mjs';
 import {cleanRoomLabels,cleanRoomOverrides} from './room-use.mjs';
