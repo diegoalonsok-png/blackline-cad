@@ -1,0 +1,19 @@
+name: AXO compact automatic sheet evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/sheets.mjs','axo/handoff-joinery.mjs','axo/app.js','axo/index.html','tests/axo-handoff-joinery.test.cjs','tests/axo-compact-sheet-evidence.browser.cjs','.github/workflows/axo-compact-sheet-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  compact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/axo-handoff-joinery.test.cjs tests/axo-compact-sheet-evidence.browser.cjs

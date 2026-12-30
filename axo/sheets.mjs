@@ -6,7 +6,7 @@ import {technicalDepth,cutMaterial,cutMaterialArt} from './technical-section.mjs
 import {SECTION_GRAPHICS,validSectionGraphic,sectionGraphics} from './section-look.mjs?v=1';
 import {roomFinishColor,roomFinishPlanParts,finishOutline} from './room-finish.mjs?v=3';
 import {handoffStairCard} from './handoff-stair.mjs?v=1';
-import {handoffJoinery,packJoinery,discardAutoDetails} from './handoff-joinery.mjs?v=2';
+import {handoffJoinery,packJoinery,discardAutoDetails} from './handoff-joinery.mjs?v=3';
 import {orthogonalInk} from './window-reveal.mjs';
 import {horizontalMeshSpans} from './slab-elevation.mjs?v=1';
 import {drainageAudit} from './drainage.mjs';
@@ -646,11 +646,11 @@ export async function openSheets({pro=true,stage,model,spec,t,lang,num:raw,say,b
   // Model documentation belongs together on a compact dedicated sheet.
   // The architecture can stay A1/A0 and the schedule can be A3/A2; every
   // joinery graphic retains its physical 1:50 scale.
-  const attempt=(name,k,count)=>{st.family='iso';st.name=name;st.portrait=false;scale=String(k);VW.fresh(true);VW.reset();try{compose()}catch(e){return false}return !!now?.k&&now.count===count&&now.out===0&&!VW.clash()};
+  const attempt=(name,k,count,portrait)=>{st.family='iso';st.name=name;st.portrait=portrait;scale=String(k);VW.fresh(true);VW.reset();try{compose()}catch(e){return false}return !!now?.k&&now.count===count&&now.out===0&&!VW.clash()};
   const set=(pages,joins,details)=>{PAGES=pages;joineryPages=new Set(joins);constructionPage=details};
-  const record=(page,name,k)=>{handoffPageScales.set(page,k);handoffPageFormats.set(page,{family:'iso',name,portrait:false,title:'auto'})};
-  const test=(page,kind,formats)=>{set([page],kind==='join'?[page]:[],kind==='detail'||kind==='main-stair'?page:null);PAGE=page;for(const [name,k] of formats){if(attempt(name,k,page.length+((kind==='detail'||kind==='main-stair')?constructionIds.length:0)+linkedCards().length)){record(page,name,k);return true}}return false};
-  const primaryFormats=[['A1',s50],['A0',s50],['A0',s100]],compactFormats=['A3','A2','A1','A0'].map(n=>[n,s50]),pending=[];
+  const record=(page,name,k,portrait)=>{handoffPageScales.set(page,k);handoffPageFormats.set(page,{family:'iso',name,portrait,title:'auto'})};
+  const test=(page,kind,formats)=>{set([page],kind==='join'?[page]:[],kind==='detail'||kind==='main-stair'?page:null);PAGE=page;for(const [name,k,portrait] of formats){if(attempt(name,k,page.length+((kind==='detail'||kind==='main-stair')?constructionIds.length:0)+linkedCards().length,portrait)){record(page,name,k,portrait);return true}}return false};
+  /* Try both orientations, smallest physical paper first at the requested drawing scale. No automatic change to a manually selected page after initial handoff. */const fixed=want?.name&&['A4','A3','A2','A1','A0'].includes(want.name)?want.name:null,orient=want?.portrait===true?[true]:want?.portrait===false?[false]:[false,true],tries=(names,k)=>names.flatMap(n=>orient.map(p=>[n,k,p])),mainK=Number.isFinite(want?.scale)&&want.scale>0?want.scale:s50,primaryFormats=[...tries(fixed?[fixed]:['A3','A2','A1','A0'],mainK),...(!fixed&&!(want?.scale>0)?tries(['A0'],s100):[])],compactFormats=tries(fixed?[fixed]:['A4','A3','A2','A1','A0'],s50),pending=[];
   // If one sheet cannot carry a whole group, partition into continuation
   // sheets. Never shrink the typography or silently omit opening types.
   const partition=(ids,kind,formats)=>{if(!ids.length)return [];if(test(ids,kind,formats))return [ids];const pages=[];let group=[];for(const id of ids){const next=[...group,id];if(test(next,kind,formats)){group=next;continue}if(group.length)pages.push(group);group=[id];if(!test(group,kind,formats)){pending.push(id);group=[]}}if(group.length)pages.push(group);return pages};
