@@ -1,0 +1,18 @@
+name: AXO zoning and site data
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/zoning-site-data.mjs','axo/architecture-display.mjs','axo/sheets.mjs','tests/axo-zoning-site-data*.mjs','tests/axo-zoning-site-data*.cjs','.github/workflows/axo-zoning-site-data.yml']
+permissions:
+  contents: read
+jobs:
+  zoning-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - run: node --test tests/axo-zoning-site-data.test.mjs tests/axo-zoning-site-data-browser.test.cjs
