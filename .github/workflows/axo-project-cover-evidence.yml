@@ -1,0 +1,17 @@
+name: AXO project data cover evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/project-cover.mjs','axo/sheets.mjs','axo/app.js','axo/model.mjs','tests/axo-project-cover*.test.*','.github/workflows/axo-project-cover-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  project-cover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test --test-concurrency=1 tests/axo-project-cover.test.mjs tests/axo-project-cover-browser.test.cjs

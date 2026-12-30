@@ -1,0 +1,18 @@
+name: AXO explicit A-501 standard sheet
+on:
+  pull_request:
+    paths:
+      - 'axo/sheets.mjs'
+      - 'axo/reference-detail-palette.mjs'
+      - 'tests/axo-a501-standard-sheet-browser.test.cjs'
+      - '.github/workflows/axo-a501-standard-sheet.yml'
+jobs:
+  a501-standard-sheet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: node --test tests/axo-a501-standard-sheet-browser.test.cjs
