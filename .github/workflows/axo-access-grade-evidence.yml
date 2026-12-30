@@ -1,0 +1,17 @@
+name: AXO simplified access level evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['axo/access-grade*.mjs','axo/app.js','axo/index.html','tests/axo-access-grade*.test.cjs','.github/workflows/axo-access-grade-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test --test-concurrency=1 tests/axo-access-grade.test.cjs tests/axo-access-grade-browser.test.cjs
