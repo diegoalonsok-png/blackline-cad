@@ -52,7 +52,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const sourceTitleScale=(T,s)=>T?.sourceWorkspace||!/^det-(?:0[1-9]|1[0-2])$/.test(T?.referenceId)||!REFERENCE_SCALES.includes(T.detailScale)?s:String(s).replace(/^(Esc\. |Scale )1:\d+( · (?:medidas en m · Biblioteca Blackline|dimensions in m · Blackline Library))$/,(m,a,b)=>a+'1:'+T.detailScale+b);
 /** Actual vector artwork in sheet coordinates. Source hatch fills and lines
    are distinct from the model and maintain physical CAD lineweights. */
-export function referenceArtwork(T,x=0,y=0,z=1){
+export function referenceArtwork(T,x=0,y=0,z=1,caption=null){
  const X=n=>F(x+n*z),Y=n=>F(y+n*z),xy=p=>X(p[0])+' '+Y(p[1]),out=[materialArtwork(T.material,x,y,z)];
  for(const q of T.prims){
   const color=safeInk(q.color),layer=q.layer?' data-reference-layer="'+esc(q.layer)+'"':'',hatch=q.hatch?' data-reference-hatch=""':'';
@@ -62,7 +62,21 @@ export function referenceArtwork(T,x=0,y=0,z=1){
   else if(q.t==='fill')out.push('<path d="'+q.loops.map(P=>'M'+P.map(xy).join('L')+'Z').join('')+'" fill="'+color+'" fill-rule="evenodd" stroke="none" data-reference-fill=""'+layer+'/>');
   else out.push('<text x="'+X(q.p[0])+'" y="'+Y(q.p[1])+'" font-size="'+F(q.h*z)+'" fill="'+color+'"'+(q.al?' text-anchor="middle"':'')+(q.b?' font-weight="600"':'')+(q.rot?' transform="rotate(-90 '+xy(q.p)+')"':'')+layer+'>'+esc(sourceTitleScale(T,q.s))+'</text>')
  }
- return '<g data-linked-cut-detail="'+esc(T.detailRef)+'" '+(T.sourceWorkspace?'data-source-detail="true"':'data-library-example="true"')+' data-reference-detail="'+esc(T.referenceId)+'" data-reference-entities="'+(T.sourceEntityCount||0)+'" data-reference-hatches="'+(T.sourceHatchCount||0)+'"'+(T.minTextMM!=null?' data-reference-min-text-mm="'+F(T.minTextMM)+'"':'')+'>'+out.join('')+'<text data-reference-caption="" x="'+X(1)+'" y="'+Y(T.H-5.4)+'" font-size="'+F(3*z)+'" font-weight="600">'+esc((T.captionPrefix?T.captionPrefix+' ':'')+T.title)+' · '+esc(T.captionScale||'')+' 1:'+T.detailScale+'</text><text x="'+X(0)+'" y="'+Y(T.H-.6)+'" font-size="'+F(2.6*z)+'">'+esc(T.footer||'')+'</text></g>'
+ return '<g data-linked-cut-detail="'+esc(T.detailRef)+'" '+(T.sourceWorkspace?'data-source-detail="true"':'data-library-example="true"')+' data-reference-detail="'+esc(T.referenceId)+'" data-reference-entities="'+(T.sourceEntityCount||0)+'" data-reference-hatches="'+(T.sourceHatchCount||0)+'"'+(T.minTextMM!=null?' data-reference-min-text-mm="'+F(T.minTextMM)+'"':'')+'>'+out.join('')+(caption?'<text data-reference-caption="" data-viewport-caption="" x="'+X(1)+'" y="'+Y(caption.y)+'" font-size="'+F(caption.size*z)+'" font-weight="600">'+caption.rows.map((row,i)=>'<tspan x="'+X(1)+'" y="'+Y(caption.y+i*caption.leading)+'">'+esc(row.title)+(row.scale?'<tspan dx="'+(row.title?2:0)+'" font-weight="400">'+esc(row.scale)+'</tspan>':'')+'</tspan>').join('')+'</text><text x="'+X(0)+'" y="'+Y(caption.footer)+'" font-size="'+F(2.6*z)+'">'+esc(T.footer||'')+'</text>':'<text data-reference-caption="" x="'+X(1)+'" y="'+Y(T.H-5.4)+'" font-size="'+F(3*z)+'" font-weight="600">'+esc((T.captionPrefix?T.captionPrefix+' ':'')+T.title)+' · '+esc(T.captionScale||'')+' 1:'+T.detailScale+'</text><text x="'+X(0)+'" y="'+Y(T.H-.6)+'" font-size="'+F(2.6*z)+'">'+esc(T.footer||'')+'</text>')+'</g>'
+}
+
+/* Same paper-mm weight and size as an elevation caption. Keep the CAD source
+   artwork, internal source title and safety note independent of the viewport caption. */
+export function referenceCaptionLayout(T,size,baselineGap,measure){
+ const rows=[],width=T.W-4,prefix=T.captionPrefix||'Detail',name=String(T.title||'').trim();
+ const title=(new RegExp('^'+prefix+'(?:\\s|$)','i').test(name)?name:prefix+' '+name).trim();
+ let line='';
+ const push=()=>{if(line){rows.push({title:line});line=''}};
+ for(const word of title.split(/\s+/)){const candidate=line?line+' '+word:word;if(measure(candidate,600,size)<=width){line=candidate;continue}push();for(const ch of word){if(line&&measure(line+ch,600,size)>width)push();line+=ch}}
+ push();const scale=(T.captionScale||'Scale')+' 1:'+T.detailScale,last=rows.at(-1);
+ if(last&&measure(last.title,600,size)+2+measure(scale,400,size)<=width)last.scale=scale;else rows.push({title:'',scale});
+ const y=T.H-10+Math.max(baselineGap,size+2),leading=size*1.25,footer=y+(rows.length-1)*leading+5;
+ return {size,rows,y,leading,footer,h:footer+3};
 }
 const node=(tag,attrs={},...children)=>{const n=Object.assign(document.createElement(tag),attrs);n.append(...children);return n},css=(n,style)=>Object.assign(n.style,style);
 function previewImage(item,t){
