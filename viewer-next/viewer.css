@@ -1,0 +1,9 @@
+/* Styles itself supplies all visual cards, palettes and layout. Only the clone's
+ * print control and hidden 3D actions differ. */
+#views[hidden],#axo3[hidden],#multi-sheet[hidden],#native-sheet[hidden]{display:none!important}
+#viewer-print-top{background:#f6b443;color:#17181c;border-color:#f6b443;font-weight:650;white-space:nowrap}
+#viewer-print-top:disabled,#pdf:disabled{opacity:.45;cursor:not-allowed}
+#viewer-sheet-status{display:block;margin:8px 0;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+#viewer-source-note{color:inherit;border-left:3px solid #f6b443;padding-left:8px}
+@media(max-width:700px){header{position:sticky;top:0;z-index:20}header nav{flex-wrap:wrap}#viewer-print-top{min-height:36px}}
+@media print{#viewer-print-top{display:none!important}}
