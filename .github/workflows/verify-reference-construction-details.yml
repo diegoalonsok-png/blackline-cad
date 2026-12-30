@@ -1,0 +1,34 @@
+name: Original reference construction detail CAD evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/arq-details/v1/**'
+      - 'assets/cad-arq-docs.js'
+      - 'scripts/window-door-reference-details.mjs'
+      - 'tests/reference-window-door-detail*.test.cjs'
+      - '.github/workflows/verify-reference-construction-details.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact metric blocks, DXF parse and DWG roundtrip, real Plans and ArqAssist
+        run: node --test --test-concurrency=1 tests/reference-window-door-details.test.cjs tests/reference-window-door-details-browser.test.cjs
+        env:
+          REFERENCE_DETAILS_PLANS: /tmp/blackline-reference-plans.png
+          REFERENCE_DETAILS_ARQ: /tmp/blackline-reference-arqassist.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: original-construction-details-browser
+          path: |
+            /tmp/blackline-reference-plans.png
+            /tmp/blackline-reference-arqassist.png
+          if-no-files-found: error
+          retention-days: 7
