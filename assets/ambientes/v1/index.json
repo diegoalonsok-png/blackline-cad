@@ -838,6 +838,60 @@
 "type": "room",
 "w": 3.2,
 "d": 3.0
+},
+{
+"id": "amb-cocina-23",
+"es": "Cocina paralela de dos frentes · 2,40 × 3,90 m",
+"en": "Two-wall galley kitchen · 2.40 × 3.90 m",
+"cat": "kitchen",
+"type": "room",
+"w": 2.4,
+"d": 3.9
+},
+{
+"id": "amb-cocina-24",
+"es": "Cocina en L con isla de trabajo · 3,70 × 3,50 m",
+"en": "L-shaped kitchen with work island · 3.70 × 3.50 m",
+"cat": "kitchen",
+"type": "room",
+"w": 3.7,
+"d": 3.5
+},
+{
+"id": "amb-cocina-25",
+"es": "Cocina en U con paso central · 3,60 × 3,30 m",
+"en": "U-shaped kitchen with central access · 3.60 × 3.30 m",
+"cat": "kitchen",
+"type": "room",
+"w": 3.6,
+"d": 3.3
+},
+{
+"id": "amb-cocina-26",
+"es": "Cocina lineal con mesa para cuatro · 4,00 × 3,40 m",
+"en": "Single-wall kitchen with table for four · 4.00 × 3.40 m",
+"cat": "kitchen",
+"type": "room",
+"w": 4.0,
+"d": 3.4
+},
+{
+"id": "amb-cocina-27",
+"es": "Cocina en G con península · 3,80 × 3,30 m",
+"en": "G-shaped kitchen with peninsula · 3.80 × 3.30 m",
+"cat": "kitchen",
+"type": "room",
+"w": 3.8,
+"d": 3.3
+},
+{
+"id": "amb-cocina-28",
+"es": "Cocina en L con isla, bacha y tres banquetas · 3,80 × 3,50 m",
+"en": "L-shaped kitchen, sink island and three stools · 3.80 × 3.50 m",
+"cat": "kitchen",
+"type": "room",
+"w": 3.8,
+"d": 3.5
 }
 ]
 }
