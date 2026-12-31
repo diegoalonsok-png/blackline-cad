@@ -199,7 +199,7 @@ async function fileRow(file,unknownUnit,recover=true){
  let bytes=await file.arrayBuffer(),flags=0;
  if(/\.dwg$/i.test(file.name)){
   const convert=(input,allowPartial)=>new Promise((resolve,reject)=>{
-   const worker=new Worker(new URL('cad-dwg-local-worker.js?v=20261123-wasm-v4',document.baseURI),{type:'module'});
+   const worker=new Worker(new URL('cad-dwg-local-worker.js?v=20261231-pagina',document.baseURI),{type:'module'});
    const timer=setTimeout(()=>finish('Tiempo límite DWG'),180000);
    let done=false;
    function finish(err,out){if(done)return;done=true;clearTimeout(timer);worker.terminate();err?reject(Error(err)):resolve(out)}
