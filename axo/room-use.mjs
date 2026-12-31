@@ -39,14 +39,15 @@ export function refineRoomUses(rooms,z,labels=[],overrides=[]){
   const wet=!!r.evidence?.wet,storage=!!r.evidence?.storage,deadend=r.doors===1&&r.area<=9,other=r.kinds?.length>0;
   const source=byRoom.get(r)||[],keys=[...new Set(source.map(v=>v.key))];
   if(source.length)r.sourceLabels=source.map(q=>q.label);
-  if(keys.length===1&&generic(r)){
+  /* Una mesada con pileta en un ambiente rotulado «Lavadero» no lo vuelve cocina. */const sinkRoom=keys[0]==='laundry'&&/^Kitchen(?: \d+)?$/.test(r.name.en)&&r.area<14;
+  if(keys.length===1&&(generic(r)||sinkRoom)){
    const use=source[0];
    // Explicit laundry annotation takes precedence over a generic hall. A basin
    // agrees with laundry and does not by itself establish a bathroom.
    if(use.key==='laundry'||use.key==='storage'&&!wet&&!other||use.key==='hall'&&!storage&&!wet){
     r.name=use.name;r.nameSource='source';r.use=use.key;
    }else r.useReview='conflicting-source';
-  }else if(keys.length>1||keys.length===1&&!generic(r)&&!r.use)r.useReview='conflicting-source';
+  }else if(keys.length>1||keys.length===1&&!generic(r)&&!r.use&&!r.nameSource)r.useReview='conflicting-source';
   if(!r.nameSource&&generic(r)&&deadend&&!source.length){
    if(storage&&!wet&&!other){r.name=named('Storage','Guardado');r.use='storage';r.nameSource='evidence'}
    else if(wet||r.area<4)r.useReview=wet?'wet-fixtures':'unconfirmed-hall';

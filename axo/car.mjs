@@ -1,7 +1,7 @@
 /* Original architectural passenger car. Long axis X, nose +X; same placement
    as the legacy block, so its plan orientation, ownership and scale stay intact.
    Each component is a closed native solid, not a screen-space decoration. */
-import {WHITE,A,B,C,PALE,BLACK,GLASS} from './colors.mjs';
+import {WHITE,A,C,PALE,BLACK,GLASS} from './colors.mjs';
 
 // Convex transverse sections in YZ, CCW viewed from +X.
 const ring=(x,w,z0,z1,t=.14)=>[
@@ -28,46 +28,47 @@ function fascia(k,x,shape,c,depth=.022){
  loft(k,area>0?[s,t]:[s.reverse(),t.reverse()],c);
 }
 export function car(k,{c=A}={}){
- const axles=[-1.38,1.42],r=.33,cz=.33,arch=.385;
+ // Contemporary fastback: low nose, long wheelbase stance, one continuous
+ // roof arc and a panoramic canopy. Footprint stays that of the plan block.
+ const axles=[-1.38,1.42],r=.35,cz=.35,arch=.40;
  // Raised underside follows both wheel arches. Narrow undertray below
  // connects the body without covering the visible sidewall of the tires.
- const archBottom=x=>Math.max(.24,...axles.map(a=>Math.abs(x-a)<arch?cz+Math.sqrt(arch*arch-(x-a)**2):.24));
- const stations=[[-2.24,.70,.38,.65],[-2.11,.82,.28,.78],[-1.82,.90,.24,.84]];
- for(const a of axles){
-  for(const q of [-1,-.86,-.57,0,.57,.86,1]){
-   const x=a+q*arch;stations.push([x,.90,archBottom(x),x<0?.89:.85]);
-  }
- }
- stations.push([-.87,.89,.24,.90],[.65,.88,.24,.87],[1.92,.87,.25,.76],[2.13,.80,.31,.70],[2.24,.70,.39,.62]);
- stations.sort((a,b)=>a[0]-b[0]);
- loft(k,stations.map(([x,w,z0,z1])=>ring(x,w,z0,z1,Math.min(.13,w*.18))),c);
- k.box(0,0,.19,3.4,1.07,.09,BLACK);
+ const archBottom=x=>Math.max(.21,...axles.map(a=>Math.abs(x-a)<arch?cz+Math.sqrt(arch*arch-(x-a)**2):.21));
+ const lerp=(T,x)=>{let i=0;while(i<T.length-2&&x>T[i+1][0])i++;const [a,b]=[T[i],T[i+1]],u=Math.max(0,Math.min(1,(x-a[0])/(b[0]-a[0])));return a.slice(1).map((v,j)=>v+(b[j+1]-v)*u)};
+ // Half width and shoulder height along the body, tail to nose.
+ const SKIN=[[-2.25,.66,.80],[-2.18,.78,.875],[-2.02,.865,.915],[-1.70,.905,.925],[-1.00,.905,.905],[-.20,.89,.865],[.70,.895,.845],[1.42,.905,.825],[1.80,.88,.775],[2.05,.80,.705],[2.18,.69,.635],[2.25,.54,.565]];
+ const cut=[[-2.25,.44],[-2.18,.33],[-2.02,.25],[2.02,.21],[2.18,.26],[2.25,.36]];
+ const xs=new Set([...SKIN.map(q=>q[0]),-.6,.25,1.02]);for(const a of axles)for(const q of [-1,-.9,-.62,0,.62,.9,1])xs.add(+(a+q*arch).toFixed(4));
+ loft(k,[...xs].sort((a,b)=>a-b).map(x=>{const [w,top]=lerp(SKIN,x),[low]=lerp(cut,x),z0=Math.max(low,archBottom(x));return ring(x,w,z0,Math.max(top,z0+.055),Math.min(.12,w*.16))}),c);
+ k.box(0,0,.17,3.5,1.10,.08,BLACK);
  for(const x of axles)for(const s of [-1,1]){
-  // Tires sit proud of the painted rocker; two-tone hubs and axle discs.
-  k.cyl(x,s*.80,cz,r,.24,BLACK,{axis:'y',mid:1});
-  k.cyl(x,s*.93,cz,.235,.026,PALE,{axis:'y',mid:1});
-  k.cyl(x,s*.947,cz,.145,.015,B,{axis:'y',mid:1});
-  k.cyl(x,s*.958,cz,.057,.012,WHITE,{axis:'y',mid:1});
+  // Large flush wheels: slim tyre, turbine disc and dark hub.
+  k.cyl(x,s*.80,cz,r,.22,BLACK,{axis:'y',mid:1});
+  k.cyl(x,s*.918,cz,.272,.022,PALE,{axis:'y',mid:1});
+  k.cyl(x,s*.932,cz,.205,.012,BLACK,{axis:'y',mid:1});
+  k.cyl(x,s*.940,cz,.168,.010,WHITE,{axis:'y',mid:1});
+  k.cyl(x,s*.947,cz,.050,.010,BLACK,{axis:'y',mid:1});
  }
- // Sloped windshield, rear glass, body-coloured roof and visible pillars.
- const cabin=(x,b,t,z0,z1)=>[[x,-b,z0],[x,b,z0],[x,t,z1],[x,-t,z1]];
- loft(k,[cabin(-1.66,.68,.65,.855,.93),cabin(-.91,.73,.59,.855,1.385),
-  cabin(.32,.72,.58,.855,1.405),cabin(1.06,.66,.62,.855,.91)],GLASS);
- loft(k,[ring(-.97,.58,1.365,1.415,.075),ring(-.80,.62,1.375,1.43,.07),
-  ring(.22,.61,1.39,1.43,.07),ring(.39,.57,1.37,1.415,.07)],c);
+ // Glasshouse in a single arc, from the windscreen base to the tail.
+ const ROOF=[[-1.92,.60,.60,.925],[-1.62,.66,.585,1.035],[-1.25,.70,.575,1.165],[-.85,.725,.575,1.280],[-.42,.735,.580,1.352],[.02,.735,.580,1.378],[.40,.725,.575,1.345],[.76,.705,.575,1.215],[1.08,.680,.585,1.030],[1.36,.640,.600,.868]];
+ loft(k,ROOF.map(([x,b,t,z])=>[[x,-b,.80],[x,b,.80],[x,t,z],[x,-t,z]]),GLASS);
+ // Panoramic roof panel and body-coloured cant rails that draw the profile.
+ loft(k,ROOF.slice(3,7).map(([x,,t,z])=>ring(x,t-.075,z-.02,z+.022,.03)),BLACK);
  for(const s of [-1,1]){
-  k.bar([-1.61,s*.68,.89],[-.92,s*.60,1.39],.058,c);
-  k.bar([1.03,s*.66,.89],[.32,s*.585,1.40],.057,c);
-  k.bar([-.26,s*.73,.89],[-.26,s*.59,1.40],.071,BLACK);
-  k.box(.68,s*.83,.89,.09,.12,.056,BLACK);
-  k.box(.64,s*.965,.92,.22,.15,.10,c);
-  k.box(.30,s*.895,.795,.16,.023,.035,BLACK);
-  k.box(-.70,s*.902,.805,.16,.023,.035,BLACK);
-  // Angular light units are visible both from the facade and three-quarter view.
-  fascia(k,2.245,[[s*.37,.58],[s*.66,.55],[s*.68,.615],[s*.37,.635]],WHITE,.022);
-  fascia(k,-2.245,[[s*.38,.56],[s*.67,.54],[s*.69,.62],[s*.40,.64]],C,.022);
+  for(let i=1;i<ROOF.length;i++){const [a,b]=[ROOF[i-1],ROOF[i]];k.bar([a[0],s*(a[2]-.012),a[3]-.004],[b[0],s*(b[2]-.012),b[3]-.004],.052,c)}
+  k.bar([-.34,s*.742,.86],[-.30,s*.592,1.335],.05,BLACK);
+  k.bar([-1.62,s*.905,.60],[1.72,s*.905,.50],.020,BLACK);
+  // Slim mirrors and flush handles.
+  k.box(.80,s*.86,.90,.07,.16,.035,BLACK);
+  k.box(.77,s*.955,.915,.19,.13,.075,c);
+  k.box(.22,s*.897,.765,.20,.014,.022,PALE);
+  k.box(-.76,s*.905,.785,.20,.014,.022,PALE);
+  // Thin angular lamps, visible from the facade and three-quarter view.
+  fascia(k,2.236,[[s*.30,.525],[s*.585,.575],[s*.60,.612],[s*.30,.558]],WHITE,.030);
  }
- fascia(k,2.243,[[-.47,.425],[.47,.425],[.55,.51],[.39,.55],[-.39,.55],[-.55,.51]],BLACK,.025);
- fascia(k,2.259,[[-.225,.448],[.225,.448],[.225,.52],[-.225,.52]],PALE,.012);
- fascia(k,-2.245,[[-.23,.44],[.23,.44],[.23,.53],[-.23,.53]],PALE,.020);
+ // Full-width rear light, lower intake, diffuser and plates.
+ fascia(k,-2.248,[[-.62,.735],[.62,.735],[.63,.775],[-.63,.775]],C,.020);
+ fascia(k,2.246,[[-.46,.375],[.46,.375],[.40,.475],[-.40,.475]],BLACK,.016);
+ fascia(k,-2.246,[[-.50,.445],[.50,.445],[.44,.535],[-.44,.535]],BLACK,.016);
+ fascia(k,-2.250,[[-.23,.60],[.23,.60],[.23,.69],[-.23,.69]],PALE,.014);
 }
