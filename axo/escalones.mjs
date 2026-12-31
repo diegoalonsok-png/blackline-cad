@@ -3,7 +3,7 @@ import {solids,faces} from './model.mjs';
 const N=v=>+v.toFixed(2);
 /** [{base,top,riser,steps:[{n,x,y,z,dx,dy,w}]}] en metros; dx,dy: a lo ancho del escalón. */
 export function stairSteps(parts){
- const by=new Map();for(const p of parts)if(p.k==='stair'&&p.t!=='bar'){const k=p.own||0;if(!by.has(k))by.set(k,[]);by.get(k).push(p)}
+ const by=new Map();for(const p of parts)if(p.k==='stair'&&p.t!=='bar'&&!p.body&&!p.fin&&!p.post){const k=p.own||0;if(!by.has(k))by.set(k,[]);by.get(k).push(p)}
  const out=[];for(const L of by.values()){
   const T=[];
   for(const p of L)for(const s of solids([p])){let best=null;faces(s,f=>{const z=f[0][2];if(f.length<3||!f.every(v=>Math.abs(v[2]-z)<1e-4))return;let A=0,cx=0,cy=0;f.forEach((a,i)=>{const b=f[(i+1)%f.length],c=a[0]*b[1]-b[0]*a[1];A+=c;cx+=(a[0]+b[0])*c;cy+=(a[1]+b[1])*c});if(Math.abs(A)<1e-5)return;const q={z,a:Math.abs(A)/2,x:cx/3/A,y:cy/3/A,f};if(!best||z>best.z+1e-4||Math.abs(z-best.z)<1e-4&&q.a>best.a)best=q});if(best)T.push(best)}

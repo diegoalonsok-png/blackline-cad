@@ -4,6 +4,8 @@
  * barandas que quedan detrás del plano ya salen en la vista, con su espesor. */
 const N=v=>+v.toFixed(3);
 export const HANDRAIL={h:.90,d:.042,ext:.25,step:.95};
+/* Escalera editable: el cuerpo inclinado se lee por su caja; los revestimientos no cuentan como escalón. */
+const asBox=p=>{if(p.k!=='stair'||p.fin||p.tread||p.post)return p.k==='stair'&&(p.fin||p.tread||p.post)?{...p,t:'skip'}:p;if(p.t==='mesh'&&p.rect){const V=p.polys.flat(),m=i=>V.map(v=>v[i]),lo=[0,1,2].map(i=>Math.min(...m(i))),hi=[0,1,2].map(i=>Math.max(...m(i)));return {...p,t:'box',x:(lo[0]+hi[0])/2,y:(lo[1]+hi[1])/2,z:lo[2],w:hi[0]-lo[0],d:hi[1]-lo[1],h:hi[2]-lo[2]+(p.tt||0),rot:0}}return p.tt&&p.t==='box'?{...p,h:p.h+p.tt}:p};
 const span=(p,px,far)=>{const a=((p.rot||0)+(p.along==='y'?90:0))*Math.PI/180,w=(p.len??p.w)/2,d=(p.th??p.d)/2,c=Math.cos(a),s=Math.sin(a),Q=[[1,1],[1,-1],[-1,1],[-1,-1]].map(([i,j])=>[p.x+i*w*c-j*d*s,p.y+i*w*s+j*d*c]),X=Q.map(px),F=Q.map(far);return {a:Math.min(...X),b:Math.max(...X),near:Math.min(...F),far:Math.max(...F),z0:p.z,z1:p.z+p.h}};
 /* Corridas de huellas consecutivas que suben parejo. */
 const flights=(L,u)=>{const S=L.filter(q=>q.b-q.a<.5*u).sort((p,q)=>p.a-q.a);if(S.length<3)return [];let run=[S[0]];const runs=[];
@@ -11,7 +13,7 @@ const flights=(L,u)=>{const S=L.filter(q=>q.b-q.a<.5*u).sort((p,q)=>p.a-q.a);if(
 /** Tramos de la misma escalera que quedaron delante del corte: [{top:[[x,z]…],low:[[x,z],[x,z]]}]. */
 export function hiddenFlights(parts,{px,far,cutAt,u}){
  if(cutAt==null)return [];const by=new Map(),out=[];
- for(const p of parts){if(p.k!=='stair'||p.t!=='box'||Math.abs(Math.sin((p.rot||0)*Math.PI/90))>.001)continue;const q=span(p,px,far),k=p.own||0;if(!by.has(k))by.set(k,{cut:[],front:[]});const g=by.get(k);if(q.far<cutAt-.001)g.front.push(q);else if(q.near<=cutAt+.001)g.cut.push(q)}
+ for(const p of parts.map(asBox)){if(p.k!=='stair'||p.t!=='box'||Math.abs(Math.sin((p.rot||0)*Math.PI/90))>.001)continue;const q=span(p,px,far),k=p.own||0;if(!by.has(k))by.set(k,{cut:[],front:[]});const g=by.get(k);if(q.far<cutAt-.001)g.front.push(q);else if(q.near<=cutAt+.001)g.cut.push(q)}
  for(const {cut,front} of by.values()){if(!cut.length)continue;
   for(const r of flights(front,u)){const up=r.at(-1).z1>r[0].z1,top=[];for(const q of r)top.push([q.a,q.z1],[q.b,q.z1]);
    const f=up?r[0]:r.at(-1),l=up?r.at(-1):r[0],rise=Math.abs(r[1].z1-r[0].z1),t=.15*Math.hypot(1,rise/((r[0].b-r[0].a)/u)),foot=Math.max(f.z1-rise,Math.min(...r.map(q=>q.z0)));
@@ -24,7 +26,7 @@ export function hiddenFlights(parts,{px,far,cutAt,u}){
  * los que bajan detrás del corte y los que quedan delante, para que se lean los dos tramos enteros. */
 export function crossFlights(parts,{px,far,cutAt,u}){
  if(cutAt==null)return [];const by=new Map(),out=[];
- for(const p of parts){if(p.k!=='stair'||p.t!=='box'||p.sup||Math.abs(Math.sin((p.rot||0)*Math.PI/90))>.001)continue;const k=p.own||0;if(!by.has(k))by.set(k,[]);by.get(k).push(span(p,px,far))}
+ for(const p of parts.map(asBox)){if(p.k!=='stair'||p.t!=='box'||p.sup||Math.abs(Math.sin((p.rot||0)*Math.PI/90))>.001)continue;const k=p.own||0;if(!by.has(k))by.set(k,[]);by.get(k).push(span(p,px,far))}
  for(const [own,L] of by){const C=new Map();for(const q of L){const k=Math.round(q.a/u*20)+'|'+Math.round(q.b/u*20);if(!C.has(k))C.set(k,[]);C.get(k).push(q)}
   const cols=[...C.values()].map(Q=>{const Z=[...new Set(Q.map(q=>+q.z1.toFixed(3)))].sort((a,b)=>a-b),r=Z.length>1?(Z.at(-1)-Z[0])/(Z.length-1):0;return Z.length<3||r<.1||r>.24?null:{a:Q[0].a,b:Q[0].b,Q,Z,r}}).filter(Boolean),cut=cols.map(c=>c.Q.filter(q=>q.near<=cutAt+.001&&q.far>=cutAt-.001).sort((a,b)=>b.z1-a.z1)[0]);
   if(!cut.some(Boolean))continue;
@@ -49,7 +51,7 @@ export function crossInk(X,{pz,T0=1}){let o='';
 /** Escalera cortada por el descanso: los tramos de adelante, vistos de frente. [{a,b,steps:[z…],z0}] y sus barandas [[x,z],[x,z]]. */
 export function frontFlights(parts,{px,far,cutAt,u}){
  if(cutAt==null)return {flights:[],rails:[]};const by=new Map(),flights=[],rails=[],cross=new Set(crossFlights(parts,{px,far,cutAt,u}).map(q=>q.own));
- for(const p of parts){if(p.k!=='stair'||p.t!=='box'||Math.abs(Math.sin((p.rot||0)*Math.PI/90))>.001)continue;const q=span(p,px,far),k=p.own||0;if(!by.has(k))by.set(k,{cut:0,front:[]});const g=by.get(k);if(q.far<cutAt-.001)g.front.push(q);else if(q.near<=cutAt+.001)g.cut++}
+ for(const p of parts.map(asBox)){if(p.k!=='stair'||p.t!=='box'||Math.abs(Math.sin((p.rot||0)*Math.PI/90))>.001)continue;const q=span(p,px,far),k=p.own||0;if(!by.has(k))by.set(k,{cut:0,front:[]});const g=by.get(k);if(q.far<cutAt-.001)g.front.push(q);else if(q.near<=cutAt+.001)g.cut++}
  for(const [own,{cut,front}] of by){if(!cut||cross.has(own))continue;const F=new Map();for(const q of front){const k=Math.round(q.a/u*20)+'|'+Math.round(q.b/u*20);if(!F.has(k))F.set(k,[]);F.get(k).push(q)}let any=false;
   for(const L of F.values()){const Z=[...new Set(L.map(q=>+q.z1.toFixed(3)))].sort((a,b)=>a-b),r=Z.length>1?(Z.at(-1)-Z[0])/(Z.length-1):0;if(Z.length<3||r<.1||r>.24)continue;any=true;flights.push({a:L[0].a,b:L[0].b,steps:Z,z0:Z[0]-r})}
   if(any)for(const p of parts)if(p.k==='railing'&&p.t==='bar'&&p.vg==null&&(p.own||0)===own){const n=[p.a,p.b];if(n.some(q=>far(q)>cutAt+.001))continue;const A=[px(p.a),p.a[2]],B=[px(p.b),p.b[2]];if(Math.hypot(A[0]-B[0],(A[1]-B[1])*u)>.05*u)rails.push([A,B])}}
@@ -66,7 +68,7 @@ export function flightInk(parts,{px,pz,far,cutAt,u,T0=1}){const L=hiddenFlights(
 export function wallRails(parts,{px,far,cutAt,u}){
  if(cutAt==null)return [];
  const W=parts.filter(p=>p.t==='wall').map(p=>span(p,px,far)),by=new Map(),out=[];
- for(const p of parts){if(p.k!=='stair'||p.t!=='box'||Math.abs(Math.sin((p.rot||0)*Math.PI/90))>.001)continue;const q=span(p,px,far);if(q.near>cutAt+.001||q.far<cutAt-.001)continue;const k=p.own||0;if(!by.has(k))by.set(k,[]);by.get(k).push(q)}
+ for(const p of parts.map(asBox)){if(p.k!=='stair'||p.t!=='box'||Math.abs(Math.sin((p.rot||0)*Math.PI/90))>.001)continue;const q=span(p,px,far);if(q.near>cutAt+.001||q.far<cutAt-.001)continue;const k=p.own||0;if(!by.has(k))by.set(k,[]);by.get(k).push(q)}
  for(const L of by.values()){
   /* Sólo las huellas: el descanso y su apoyo son más largos o no escalonan. */const runs=flights(L,u);
   for(const r of runs){
