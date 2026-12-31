@@ -445,3 +445,7 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 
 ## 31 dic 2026 — Lámina de superficies
 - `axo/superficies.mjs`: `areasOf` (ambientes en rectángulos, semicubierto bajo el piso de arriba, muros), `areaArt` (planta pintada por uso con trama suave) y `areaList` (listado con subtotales). Se agrega desde «Agregar lámina de superficies» o botón derecho (`rmA{piso}-p`, `rmA0-l`, sistema `areas`).
+
+## 31 dic 2026 — Detalles de baños y organización de desagües (Argentina)
+- `axo/detalle-bano.mjs`: `bathsOf`, `bathPlan`, `bathSection`. Lámina «Agregar detalles de baños» (`rmB{n}-p`, `rmB{n}-s`), a 1:20 o 1:25 (USA 1/2" o 3/4"); escala en «Capas de aguas». Los rótulos siguen el material elegido por sistema.
+- Reglas del responsable: ventilación subsidiaria Ø63 (sólo la cloacal va en Ø110); inodoro directo al Ø110; lavatorio, bidé, bañera y ducha a la P.P.A. (entradas Ø40, cuerpo Ø110 y reja 12×12, o Ø160 y 15×15 con ducha, salida Ø63 con sifón); cocina en Ø50 a la B.A., salida Ø63; secundaria al 2 %; empalmes a 45°; caño cámara (C.C.) bajo cada baño de piso alto.
