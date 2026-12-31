@@ -449,3 +449,10 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 ## 31 dic 2026 — Detalles de baños y organización de desagües (Argentina)
 - `axo/detalle-bano.mjs`: `bathsOf`, `bathPlan`, `bathSection`. Lámina «Agregar detalles de baños» (`rmB{n}-p`, `rmB{n}-s`), a 1:20 o 1:25 (USA 1/2" o 3/4"); escala en «Capas de aguas». Los rótulos siguen el material elegido por sistema.
 - Reglas del responsable: ventilación subsidiaria Ø63 (sólo la cloacal va en Ø110); inodoro directo al Ø110; lavatorio, bidé, bañera y ducha a la P.P.A. (entradas Ø40, cuerpo Ø110 y reja 12×12, o Ø160 y 15×15 con ducha, salida Ø63 con sifón); cocina en Ø50 a la B.A., salida Ø63; secundaria al 2 %; empalmes a 45°; caño cámara (C.C.) bajo cada baño de piso alto.
+
+## 31 dic 2026 — Láminas a DXF y DWG, y alturas de los artefactos
+- `axo/lamina-dxf.mjs` `sheetDXF`: la lámina abierta sale como dibujo editable, a medida real según la escala principal (metros; USA pulgadas), con capas por tema y espesores. Lee el SVG, así que todo grupo nuevo de una lámina necesita su marca `data-*` en `MARK` para tener capa propia.
+- `axo/lineas-vista.mjs` `viewLines`: fachadas, interiores de corte y axonometrías pasan a líneas con ocultas eliminadas sólo al exportar (`vectorOut`). Las perspectivas con fuga siguen siendo imagen y no se exportan.
+- Regla del responsable: **ningún caño cloacal asoma sobre el piso** en inodoro, bidé, bañera ni ducha; el lavatorio, la cocina y el lavarropas muestran la salida en la pared.
+- Regla del responsable: en todos los cortes se acotan ingreso de agua, llaves, flor o pico y desagüe (`heightsOf`, `heightDims`), con tabla por país (`OUTLET`: AR, EU, US). Son valores de referencia; manda la hoja técnica.
+- La ventilación del baño (Ø63) empalma en la columna cloacal, debajo del ramal. Codos siempre curvos, sin tramo recto suelto.
