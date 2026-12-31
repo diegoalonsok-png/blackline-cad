@@ -46,7 +46,7 @@ export function liveIntent(q,old=[]){q=mend(q);
  if(!web&&prior?.kind==='search'&&followQuestion.test(s)&&!sensitive(prior.query)&&s.length<160)return {kind:'search',query:(prior.query+' — '+q).slice(0,400)};
  if(!web&&fresh.test(s)&&publicFact.test(s)&&!/^\s*(?:redact|escrib|traduc|crea|write|translate|draw|dibuja|design)/.test(s)&&!avoid.test(s))return {kind:'search',query:q.slice(0,400)};
  if(web){if(!follow){target=q.replace(/^\s*(?:por favor\s+)?(?:busc[aáe]|consulta|mir[aáe]|search|look up|check|browse)(?:\s+(?:en|on|the|internet|web|online|google|por|favor|sobre|about))*/i,'').trim();if(!target)return {kind:'clarify'}}
-  const f=stableFact(target,prior?.fact);return {kind:'search',query:target.slice(0,400),...(f?{fact:f}:{})}}
+  const f=stableFact(target,prior?.fact);/* Lo que se busca, sin el pedido de buscar. */const lean=target.replace(/^\s*(?:me|nos|lo|la)?\s*(?:en\s+)?(?:la\s+)?(?:internet|web|red|google|online)\s*(?:sobre|acerca de|de|about|for)?\s+/i,'').trim();return {kind:'search',query:(lean.length>2?lean:target).slice(0,400),...(f?{fact:f}:{})}}
  return null
 }
 const clock=(ts,zone,lang)=>new Intl.DateTimeFormat(lang==='es'?'es-AR':'en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ts);
