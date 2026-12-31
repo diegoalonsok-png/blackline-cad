@@ -1,3 +1,4 @@
+import {NORDIC} from './nordic.mjs?v=1';
 import {cleanProjectCover} from './project-cover.mjs?v=2';
 import {cleanOpeningSchedule} from './us-opening-schedule.mjs?v=1';
 import {poseLocal,sashPose,openFraction} from './opening-motion.mjs?v=1';
@@ -113,6 +114,8 @@ export const FURN={
  person(k,{c=C}={}){k.cyl(0,0,0,.13,1.05,c,{r2:.2});k.cyl(0,0,1.05,.2,.4,c,{r2:.1});k.ball(0,0,1.6,.13,WHITE)},
  car,
 };
+/* Muebles nórdicos (31 dic 2026): reemplazan a los anteriores en el modelo, los cortes, las vistas y las láminas. */
+Object.assign(FURN,NORDIC);
 /* ---------- Muebles detallados: el simple da la medida y el lugar; el detallado, la forma. Se prende y se apaga ---------- */
 export const RICH={on:false};
 const fitted=(name,o)=>{const w=o.w||0,s=o.seats||0;return {bed:()=>(o.w||1.6)<1.25?'cama-simple':(o.w||1.6)>=1.9?'cama-king':'cama-doble',sofa:()=>(o.seats||3)<=2?'sofa-dos':'sofa-tres',armchair:()=>'sillon-madera',chair:()=>'silla',table:()=>o.piano?(o.piano==='cola'?'piano-cola':'piano'):'mesa',dining:()=>s>6?'mesa-ocho':(s||6)>4?'mesa-seis':'mesa-puesta',coffee:()=>w&&w<=.6?'mesa-auxiliar':'mesa-ratona',desk:()=>'escritorio',wardrobe:()=>o.open?'vestidor':'placard',shelf:()=>w&&w<1.1?'':'biblioteca',tv:()=>'mueble-tv',fridge:()=>'heladera',basin:()=>o.bowls===2&&w>=.95?'vanitory-doble':'vanitory',washer:()=>'lavarropas',wc:()=>'inodoro',bidet:()=>'bide',tub:()=>'banera',shower:()=>'ducha',island:()=>'isla-cocina',plant:()=>'planta-interior',lamp:()=>'lampara-arco',kitchen:()=>o.sink!=null||o.hob!=null?'':(o.w||3)<2.4?'cocina-compacta':'cocina-lineal'}[name]?.()};
@@ -243,7 +246,7 @@ export const TYPES={
 };
 function room(en,es,W,D,fn){return {en,es,group:'interior',view:[42,33],params:[P('w','Width','Ancho',Math.max(2,Math.round(W*6)/10),Math.round(W*18)/10,.1,'m',W),P('d','Depth','Fondo',Math.max(1.8,Math.round(D*7)/10),Math.round(D*18)/10,.1,'m',D),P('h','Height','Altura',2.3,4,.1,'m',2.7)],build(k,p){const {w,d,h}=p;k.slab(0,0,-.15,w+.3,d+.3,.15,WHITE);k.area=w*d;k.wall(.075,d/2+.075,0,w+.45,.15,h,'x',[{at:w*.16,w:Math.min(2.2,w*.4),sill:1,h:Math.min(1.3,h-1.2)}]);k.wall(-w/2-.075,-.0,0,d,.15,h,'y',[{at:-d*.32,w:.85,sill:0,h:2.05,door:true,c:B}]);fn(k,w,d);k.base=null}}}
 export const ORDER=['plugin','blank','house','tower','living','pavilion','block','kitchen','terraces','factory','bedroom','office','bath','chair','table','sofa','shelf','stair'];
-export const INKS=['plugin','cobalt','signal','leaf','ink','stone','grain','blueline','pastel','whitecut','sketch','techgrey','amber','terracotta','sage','teal','bluepeach','oldpaper','kraft','concrete','maquette','white-shadow','plum','oldrose','graphite'];
+export const INKS=['plugin','cobalt','signal','leaf','ink','stone','grain','blueline','pastel','whitecut','sketch','techgrey','amber','terracotta','sage','teal','bluepeach','oldpaper','kraft','concrete','maquette','white-shadow','plum','oldrose','graphite','atelier'];
 
 /** Deja un pedido dentro de lo que cada modelo admite. */
 export function clean(spec){

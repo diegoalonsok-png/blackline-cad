@@ -38,8 +38,9 @@ const locale='es';test('browser: US architecture paper, editable regional preset
   await until('document.querySelector("#sheets[open]")?.sheet()?.views.length');
   const before=await ev('(()=>{const a=document.querySelector("#sheets").sheet();return [a.k,a.family,a.name,a.w,a.h]})()');
   assert.equal(await ev('[...document.querySelector("#sheet-title-template").options].map(x=>x.value).join(",")'),'auto,US,DIN,IRAM');
+  await ev('document.querySelector("#sheet-region-format").click();true');
   await ev('(()=>{const e=document.querySelector("#sheet-level-region");e.value="US";e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
-  const groups=await ev('[...document.querySelectorAll("#sheets select")].map(x=>[...x.querySelectorAll("optgroup")].map(o=>({label:o.label,values:[...o.options].map(n=>+n.value)}))).find(g=>g.length===2&&g[0].values.includes(48)&&g[1].values.includes(120))');
+  const groups=await ev('[...document.querySelectorAll("#sheets select")].map(x=>[...x.querySelectorAll("optgroup")].map(o=>({label:o.label,values:[...o.querySelectorAll("option")].map(n=>+n.value)}))).find(g=>g.length===2&&g[0].values.includes(48)&&g[1].values.includes(120))');
   assert(groups,JSON.stringify(groups));assert(groups[0].values.includes(24)&&groups[0].values.includes(8));assert(groups[1].values.includes(1200));
   assert.deepEqual(await ev('(()=>{const a=document.querySelector("#sheets").sheet();return [a.k,a.family,a.name,a.w,a.h]})()'),before);
   const K=require('../cad-sheets.js');
