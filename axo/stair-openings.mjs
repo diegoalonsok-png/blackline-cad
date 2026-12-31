@@ -28,6 +28,8 @@ const isSlab=p=>p.t==='box'&&['slab','roof'].includes(p.k)&&!p.room&&p.h>.025&&p
 const targetSlab=(p,spec)=>{const src=spec.extra?.[p.own-1];return isSlab(p)&&!(src&&['plate','pool','terrain','road'].includes(src.o))&&p.l!=='paving'&&p.lay!=='paving'};
 const zTop=p=>p.z+p.h;
 function boundsPart(p,faces){const pts=[];faces(p,V=>{for(const v of V)if(v.every(Number.isFinite))pts.push(v)});if(!pts.length)return null;const P=hull(pts.map(v=>v.slice(0,2)));return P.length?{p,P,z0:Math.min(...pts.map(v=>v[2])),z1:Math.max(...pts.map(v=>v[2]))}:null}
+/* El ojo entre los dos tramos es vacío, no losa: va hasta donde los dos tramos están abiertos. */
+function wellEye(src,polygons){if(src?.o!=='ustair'||!(src.p?.gap>.005))return null;const a=(src.r||0)*rad,c=Math.cos(a),s=Math.sin(a),h=src.p.gap/2*(src.s||1),out=[[1/0,-1/0],[1/0,-1/0]];for(const P of polygons){const L=P.map(([x,y])=>[(x-src.x)*c+(y-src.y)*s,-(x-src.x)*s+(y-src.y)*c]),B=bbox(L);if(B[0]<-h&&B[2]>h)continue;const I=out[B[2]<=0?0:1];I[0]=Math.min(I[0],B[1]);I[1]=Math.max(I[1],B[3])}const y0=Math.max(out[0][0],out[1][0]),y1=Math.min(out[0][1],out[1][1]);if(!(y1-y0>.05))return null;const e=.002;return [[-h-e,y0],[h+e,y0],[h+e,y1],[-h-e,y1]].map(([u,v])=>[src.x+u*c-v*s,src.y+u*s+v*c])}
 /** Each physical stair group connects only its own start and its target landing.
  * Non-explicit stairs cannot cut a roof. No slab on a future level is touched. */
 export function stairOpenings(parts,spec,faces){const slabs=parts.filter(p=>targetSlab(p,spec)),groups=new Map(),reports=[];
@@ -38,7 +40,7 @@ export function stairOpenings(parts,spec,faces){const slabs=parts.filter(p=>targ
   const spiral=isSpiral(src?.o)?spiralSpec(src.o,src.p):null;if(spiral&&(Math.abs(src.rx||0)>EPS||Math.abs(src.ry||0)>EPS))continue;const allowRoof=known&&(!spiral||src.p.roofAccess===true);
   const near=slabs.filter(p=>(p.k!=='roof'||allowRoof)&&zTop(p)>base+.45&&Math.abs(zTop(p)-landing)<=(spiral ? .05 : .24)&&items.some(q=>gap(bbox(q.P),bbox(rectangle(p)))<=.16)).sort((a,b)=>Math.abs(zTop(a)-landing)-Math.abs(zTop(b)-landing)||Number(a.k==='roof')-Number(b.k==='roof'));
   if(!near.length)continue;const target=zTop(near[0]),same=slabs.filter(p=>(p.k!=='roof'||allowRoof)&&Math.abs(zTop(p)-target)<.035),bottom=Math.min(...same.map(p=>p.z));
-  const selected=items.filter(q=>q.z1>=bottom-CLEARANCE-EPS&&q.z1>base+.08),polygons=spiral&&Math.abs(spiral.turn)>=2*Math.PI-1e-6?[hull(items.flatMap(q=>q.P))]:selected.map(q=>q.P);if(!polygons.length)continue;
+  const selected=items.filter(q=>q.z1>=bottom-CLEARANCE-EPS&&q.z1>base+.08),polygons=spiral&&Math.abs(spiral.turn)>=2*Math.PI-1e-6?[hull(items.flatMap(q=>q.P))]:selected.map(q=>q.P);if(!polygons.length)continue;const eye=wellEye(src,polygons);if(eye)polygons.push(eye);
   reports.push({source:g.key,base,target,clearance:CLEARANCE,polygons,roofAccess:allowRoof&&near[0].k==='roof'});
  }
  const out=[];let areaRemoved=0,slabsCut=0,limited=0;for(const p of parts){if(!targetSlab(p,spec)){out.push(p);continue}const polys=reports.filter(r=>Math.abs(zTop(p)-r.target)<.035&&(p.k!=='roof'||r.roofAccess)).flatMap(r=>r.polygons);if(!polys.length){out.push(p);continue}const q=cutSlab(p,polys);out.push(...q.parts);areaRemoved+=q.area;if(q.area)slabsCut++;if(q.limited)limited++}

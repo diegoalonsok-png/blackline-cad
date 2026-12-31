@@ -20,13 +20,39 @@ export function hiddenFlights(parts,{px,far,cutAt,u}){
    out.push({top:up?[[x0,foot],...top]:[...top,[x0,foot]],low:[[xs,Math.max(z0,foot)],[x1,z1]]})}}
  return out;
 }
+/** Tramos cortados de través (31 dic 2026): el plano cruza los escalones. De cada tramo, el escalón cortado con su losa,
+ * los que bajan detrás del corte y los que quedan delante, para que se lean los dos tramos enteros. */
+export function crossFlights(parts,{px,far,cutAt,u}){
+ if(cutAt==null)return [];const by=new Map(),out=[];
+ for(const p of parts){if(p.k!=='stair'||p.t!=='box'||p.sup||Math.abs(Math.sin((p.rot||0)*Math.PI/90))>.001)continue;const k=p.own||0;if(!by.has(k))by.set(k,[]);by.get(k).push(span(p,px,far))}
+ for(const [own,L] of by){const C=new Map();for(const q of L){const k=Math.round(q.a/u*20)+'|'+Math.round(q.b/u*20);if(!C.has(k))C.set(k,[]);C.get(k).push(q)}
+  const cols=[...C.values()].map(Q=>{const Z=[...new Set(Q.map(q=>+q.z1.toFixed(3)))].sort((a,b)=>a-b),r=Z.length>1?(Z.at(-1)-Z[0])/(Z.length-1):0;return Z.length<3||r<.1||r>.24?null:{a:Q[0].a,b:Q[0].b,Q,Z,r}}).filter(Boolean),cut=cols.map(c=>c.Q.filter(q=>q.near<=cutAt+.001&&q.far>=cutAt-.001).sort((a,b)=>b.z1-a.z1)[0]);
+  if(!cut.some(Boolean))continue;
+  const flights=cols.map((c,i)=>{const s=cut[i],top=s?s.z1:null,front=c.Q.filter(q=>q.far<cutAt-.001).map(q=>q.z1),back=s?c.Q.filter(q=>q.near>cutAt+.001&&q.z1<top-.01):[];
+   return {a:c.a,b:c.b,r:c.r,cut:top,under:s?Math.max(s.z0,top-c.r-.15):null,front,back:back.map(q=>q.z1),foot:back.length?Math.min(...back.map(q=>Math.max(q.z0,q.z1-c.r-.15))):null}});
+  const wide=L.filter(q=>!cols.some(c=>c.Q.includes(q))&&q.far<cutAt-.001&&cols.some(c=>c.a>=q.a-.05*u&&c.b<=q.b+.05*u)),max=Math.max(...cut.map(q=>q?q.z1:-1/0)),rails=[];
+  for(const p of parts)if(p.k==='railing'&&p.t==='bar'&&p.vg==null&&(p.own||0)===own){const n=[far(p.a),far(p.b)];if(n.some(q=>q>=cutAt-.001)){/* Detrás: sólo la del tramo que baja, tapada por el corte. */if(n.some(q=>q<=cutAt+.001))continue;const x=(px(p.a)+px(p.b))/2,f=flights.find(f=>f.foot!=null&&x>f.a-.12*u&&x<f.b+.12*u);if(!f||Math.max(p.a[2],p.b[2])>f.cut+1)continue}const A=[px(p.a),p.a[2]],B=[px(p.b),p.b[2]];if(Math.hypot(A[0]-B[0],(A[1]-B[1])*u)>.05*u)rails.push([A,B])}
+  out.push({own,flights,landing:wide.map(({a,b,z0,z1})=>({a,b,z0,z1})),rails})}
+ return out;
+}
+/** Dónde termina por abajo el escalón cortado: la garganta de la losa, no el piso. */
+export const crossTrim=(X,steps,{pz,u})=>{for(const Q of steps){const x=Q.map(q=>q[0]),a=Math.min(...x),b=Math.max(...x);for(const c of X)for(const f of c.flights)if(f.cut!=null&&Math.abs(f.a-a)<.03*u&&Math.abs(f.b-b)<.03*u)for(const q of Q)q[1]=Math.min(q[1],pz(f.under))}return steps};
+export function crossInk(X,{pz,T0=1}){let o='';
+ for(const {flights,landing,rails} of X){let mask='',d='',e='';
+  for(const f of flights){if(f.foot!=null&&f.under>f.foot){mask+=`M${N(f.a)} ${N(pz(f.under))}H${N(f.b)}V${N(pz(f.foot))}H${N(f.a)}Z`;e+=`M${N(f.a)} ${N(pz(f.under))}V${N(pz(f.foot))}H${N(f.b)}V${N(pz(f.under))}`}
+   const Z=[...new Set([...f.back.filter(z=>z<f.under),...f.front].map(z=>+z.toFixed(3)))];for(const z of Z)d+=`M${N(f.a)} ${N(pz(z))}H${N(f.b)}`;
+   if(f.front.length){const lo=Math.min(...f.front)-f.r,hi=Math.max(...f.front);e+=`M${N(f.a)} ${N(pz(lo))}V${N(pz(hi))}M${N(f.b)} ${N(pz(lo))}V${N(pz(hi))}`}}
+  for(const q of landing)e+=`M${N(q.a)} ${N(pz(q.z0))}H${N(q.b)}V${N(pz(q.z1))}H${N(q.a)}Z`;
+  const g=[...new Set(rails.map(([a,b])=>`M${N(a[0])} ${N(pz(a[1]))}L${N(b[0])} ${N(pz(b[1]))}`))].join('');
+  o+=`<g data-section-flight="cross" fill="none" stroke-linejoin="round">${mask?`<path d="${mask}" fill="#fff"/>`:''}<path d="${d}" stroke="#9aa1a7" stroke-width="${N(.08*T0)}"/><path d="${e}" stroke="#7d858c" stroke-width="${N(.1*T0)}"/>${g?`<path data-section-railing="cross" d="${g}" stroke="#5d656c" stroke-width="${N(.11*T0)}"/>`:''}</g>`}
+ return o}
 /** Escalera cortada por el descanso: los tramos de adelante, vistos de frente. [{a,b,steps:[z…],z0}] y sus barandas [[x,z],[x,z]]. */
 export function frontFlights(parts,{px,far,cutAt,u}){
- if(cutAt==null)return {flights:[],rails:[]};const by=new Map(),flights=[],rails=[];
+ if(cutAt==null)return {flights:[],rails:[]};const by=new Map(),flights=[],rails=[],cross=new Set(crossFlights(parts,{px,far,cutAt,u}).map(q=>q.own));
  for(const p of parts){if(p.k!=='stair'||p.t!=='box'||Math.abs(Math.sin((p.rot||0)*Math.PI/90))>.001)continue;const q=span(p,px,far),k=p.own||0;if(!by.has(k))by.set(k,{cut:0,front:[]});const g=by.get(k);if(q.far<cutAt-.001)g.front.push(q);else if(q.near<=cutAt+.001)g.cut++}
- for(const [own,{cut,front}] of by){if(!cut)continue;const F=new Map();for(const q of front){const k=Math.round(q.a/u*20)+'|'+Math.round(q.b/u*20);if(!F.has(k))F.set(k,[]);F.get(k).push(q)}let any=false;
+ for(const [own,{cut,front}] of by){if(!cut||cross.has(own))continue;const F=new Map();for(const q of front){const k=Math.round(q.a/u*20)+'|'+Math.round(q.b/u*20);if(!F.has(k))F.set(k,[]);F.get(k).push(q)}let any=false;
   for(const L of F.values()){const Z=[...new Set(L.map(q=>+q.z1.toFixed(3)))].sort((a,b)=>a-b),r=Z.length>1?(Z.at(-1)-Z[0])/(Z.length-1):0;if(Z.length<3||r<.1||r>.24)continue;any=true;flights.push({a:L[0].a,b:L[0].b,steps:Z,z0:Z[0]-r})}
-  if(any)for(const p of parts)if(p.k==='railing'&&p.t==='bar'&&(p.own||0)===own){const n=[p.a,p.b];if(n.some(q=>far(q)>cutAt+.001))continue;const A=[px(p.a),p.a[2]],B=[px(p.b),p.b[2]];if(Math.hypot(A[0]-B[0],(A[1]-B[1])*u)>.05*u)rails.push([A,B])}}
+  if(any)for(const p of parts)if(p.k==='railing'&&p.t==='bar'&&p.vg==null&&(p.own||0)===own){const n=[p.a,p.b];if(n.some(q=>far(q)>cutAt+.001))continue;const A=[px(p.a),p.a[2]],B=[px(p.b),p.b[2]];if(Math.hypot(A[0]-B[0],(A[1]-B[1])*u)>.05*u)rails.push([A,B])}}
  return {flights,rails};
 }
 /** De frente: cada escalón con su línea y los bordes del tramo. Trazo fino, porque está delante del plano; la baranda, apenas más marcada. */
