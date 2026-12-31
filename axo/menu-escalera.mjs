@@ -1,0 +1,41 @@
+/* Axo · botón derecho sobre una escalera (31 dic 2026): forma, medidas, rellano, escalón, fondo, materiales y barandas, con el cambio a la vista. */
+import {pick} from './pick.mjs';import {solids,faces,Kit} from './model.mjs';import {PIECES,cleanPiece,addExtra} from './pieces.mjs';import {layerOf} from './colors.mjs';
+import {EDITABLE,SHAPES,stairPlan,stairFacts,stairNotes,usesParam,toEditable,isEditable} from './escalera-editable.mjs?v=1';
+const NS='http://www.w3.org/2000/svg';
+export const isStair=e=>!!e&&/^(?:stair|ustair|spiral|stair-[\w-]+)$/.test(e.o);
+/** Caja en planta de los escalones de una pieza ya ubicada. */
+export function footprint(e){const k=new Kit();addExtra(k,[{...e,rep:undefined,...(isEditable(e.o)?{p:{...e.p,nose:0}}:{})}]);const b=[1/0,1/0,-1/0,-1/0];for(const p of solids(k.parts.filter(p=>p.k==='stair'&&p.t!=='bar'&&!p.fin&&!p.post&&!p.spiralPost)))faces(p,f=>{for(const v of f){b[0]=Math.min(b[0],v[0]);b[1]=Math.min(b[1],v[1]);b[2]=Math.max(b[2],v[0]);b[3]=Math.max(b[3],v[1])}});return b[0]<b[2]?[(b[0]+b[2])/2,(b[1]+b[3])/2,b[2]-b[0],b[3]-b[1]]:null}
+const defaults=()=>Object.fromEntries(PIECES[EDITABLE].params.map(q=>[q.key,q.def]));
+export const editable=e=>toEditable(e,{clean:cleanPiece,fp:footprint,defaults:defaults()});
+/** Valores de arranque al cambiar de forma: lo demás se conserva. */
+export function reshape(e,shape){const p={...e.p,shape,n1:0},was=e.p.shape,round=s=>!['straight','l','u'].includes(s);if(shape===was)return e;
+ if(shape==='spiral')Object.assign(p,{ri:.1,turn:360,post:true,land:false,under:['solid','slab'].includes(p.under)?p.under:'none'});if(shape==='curved')Object.assign(p,{ri:1,turn:180,land:false});if(shape==='oval')Object.assign(p,{ri:.8,turn:270,ov:1.5,land:false});
+ if(!round(shape)&&round(was))p.under=p.under==='none'?'slab':p.under;if(shape==='straight')p.land=false;if((shape==='l'||shape==='u')&&!['l','u'].includes(was)){p.land=true;p.nw=shape==='u'?6:3}if(shape==='l')p.nw=3;
+ const n=cleanPiece({...e,p}),A=footprint(e),B=n&&footprint(n);if(!n)return null;if(A&&B){n.x+=A[0]-B[0];n.y+=A[1]-B[1]}return n}
+const GROUPS=[['Size','Medidas',['h','n','w','d','ri','turn','ov','left']],['Landing','Rellano',['land','ld','n1','nw','gap']],['Step','Escalón',['tt','nose','riser','skirt']],['Underside','Fondo',['under','wt','post']],['Materials','Materiales',['mTread','mRiser','mBody']],['Railings','Barandas',['rail','outer','rh']]];
+const CM=new Set(['d','tt','nose','wt','gap','ld','ri','w','rh']);
+export function stairMenu({A,ed,C}){
+ const {stage,t,say}=A,el=(n,o={},...k)=>{const e=Object.assign(document.createElement(n),o);e.append(...k);return e},box=el('div',{id:'stairmenu',hidden:true});box.setAttribute('role','dialog');document.body.append(box);let from=null,own=0,open_=new Set(['Medidas']);
+ const close=()=>{box.hidden=true;own=0},get=()=>A.spec.extra?.[own-1],lock=e=>[layerOf({k:'stair',l:e.l}),'stairs'].some(l=>A.spec.lock?.includes(l));
+ const put=(n,note)=>{const old=get();if(!old||!n)return say(t('Those measures do not make a stair.','Con esas medidas no se arma una escalera.'));if(lock(old))return say(t('Unlock the layer first.','Desbloqueá la capa primero.'));const extra=A.spec.extra.slice();extra[own-1]=n;const keep=own;A.show({...A.spec,extra},{view:false});own=keep;ed.choose([own]);say(note||t('Stair updated.','Escalera actualizada.'),{undo:true});draw()};
+ const cur=()=>{const e=get();return e&&(isEditable(e.o)?e:editable(e))};
+ const set=(k,v)=>{const e=cur();if(!e)return;put(cleanPiece({...e,p:{...e.p,[k]:v}}))};
+ const icon=(shape,e)=>{const n=reshape(e,shape)||e,q=stairPlan(n.p),X=q.steps.flatMap(s=>s.P.map(v=>v[0])),Y=q.steps.flatMap(s=>s.P.map(v=>v[1])),x=Math.min(...X),y=Math.min(...Y),w=Math.max(...X)-x,d=Math.max(...Y)-y,m=Math.max(w,d)*.06,s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',[x-m,-y-d-m,w+2*m,d+2*m].join(' '));s.setAttribute('aria-hidden','true');for(const c of q.steps){const g=document.createElementNS(NS,'polygon');g.setAttribute('points',c.P.map(v=>v[0].toFixed(3)+','+(-v[1]).toFixed(3)).join(' '));g.setAttribute('fill',c.land?'#ffe9a8':'#fff');s.append(g)}return s};
+ function field(q,e){const v=e.p[q.key],id='sm-'+q.key,cm=CM.has(q.key),k=cm?100:1,lab=t(q.en,q.es);let c;
+  if(q.bool){c=el('input',{type:'checkbox',id,checked:!!v,onchange(){set(q.key,c.checked)}});return el('label',{className:'chk',htmlFor:id},c,el('span',{textContent:lab}))}
+  if(q.opts){c=el('select',{id,onchange(){set(q.key,c.value)}},...q.opts.map(([a,en,es])=>el('option',{value:a,textContent:t(en,es),selected:a===v})));return el('label',{htmlFor:id},el('span',{textContent:lab}),c)}
+  const show=x=>String(+(x*k).toFixed(cm?1:2)),step=q.key==='n'||q.key==='n1'||q.key==='nw'?1:cm?q.step*100:q.step,to=x=>set(q.key,Math.max(q.min,Math.min(q.max,x/k)));
+  c=el('input',{type:'number',id,value:show(v),min:String(q.min*k),max:String(q.max*k),step:'any',onchange(){if(Number.isFinite(+c.value)&&c.value!=='')to(+c.value)}});const b=(s,x)=>{const n=el('button',{type:'button',textContent:s,onclick:()=>to(+c.value+x)});n.setAttribute('aria-label',lab+' '+(x>0?'+':'−'));return n};
+  return el('div',{className:'num'},el('label',{htmlFor:id,textContent:lab+(cm?' (cm)':q.unit?' ('+q.unit+')':'')}),b('−',-step),c,b('+',step))}
+ function draw(){const e0=get();if(!e0||!isStair(e0)){close();return}const e=cur();if(!e){close();return}
+  const f=stairFacts(e.p),region=A.spec.accessGrade?.presentation?.region||(document.documentElement.lang==='es'?'ar':'us'),R_=/us/i.test(region)?'us':/eu/i.test(region)?'eu':'ar',cm=v=>(v*100).toFixed(1).replace(/\.0$/,'').replace('.',document.documentElement.lang==='es'?',':'.'),top=box.scrollTop;
+  const shapes=el('div',{className:'styles'},...SHAPES.map(([k,en,es])=>{const b=el('button',{type:'button',onclick:()=>put(reshape(e,k))},icon(k,e),el('span',{textContent:t(en,es)}));b.setAttribute('aria-pressed',String(e.p.shape===k));return b}));
+  const P=new Map(PIECES[EDITABLE].params.map(q=>[q.key,q])),notes=stairNotes(e.p,R_);
+  box.setAttribute('aria-label',t('Edit stair','Editar escalera'));box.replaceChildren(el('div',{className:'smHead'},el('b',{textContent:t('Stair','Escalera')}),el('button',{type:'button',textContent:'×',ariaLabel:t('Close','Cerrar'),onclick:()=>{close();C.focus()}})),
+   el('p',{className:'fact',textContent:t(`${f.risers} risers of ${cm(f.riser)} cm · tread ${cm(f.going)} cm · 2R+T ${cm(f.rule)} cm`,`${f.risers} alzadas de ${cm(f.riser)} cm · huella ${cm(f.going)} cm · 2A+H ${cm(f.rule)} cm`)}),...notes.map(n=>el('p',{className:'warn',textContent:t(n[0],n[1].replace(/(\d)\.(\d)/g,'$1,$2'))})),shapes,
+   ...GROUPS.map(([en,es,keys])=>{const K=keys.filter(k=>usesParam(e.p,k));if(!K.length)return '';const d=el('details',{open:open_.has(es)},el('summary',{textContent:t(en,es)}),...K.map(k=>field(P.get(k),e)));d.addEventListener('toggle',()=>{d.open?open_.add(es):open_.delete(es)});return d}));box.scrollTop=top}
+ function open(x,y){if(ed.tool||document.getElementById('openmenu')?.hidden===false)return false;const h=pick(stage,x,y),e=h?.own&&A.spec.extra?.[h.own-1];if(!isStair(e))return false;own=h.own;if(!cur()){own=0;return false}ed.choose([own]);box.hidden=false;draw();const r=box.getBoundingClientRect();/* A un costado, para ver el cambio en la escalera. */box.style.left=Math.max(8,innerWidth-r.width-12)+'px';box.style.right='auto';box.style.top='72px';box.style.maxHeight='calc(100dvh - 84px)';box.querySelector('.styles button')?.focus({preventScroll:true});return true}
+ C.addEventListener('pointerdown',e=>{from=e.button===2||e.button===0&&e.ctrlKey?[e.clientX,e.clientY]:null;if(e.button===0&&!e.ctrlKey&&!box.hidden)close()},true);C.addEventListener('pointerup',e=>{if(from&&Math.hypot(e.clientX-from[0],e.clientY-from[1])<5){const [x,y]=from;setTimeout(()=>open(x,y),1)}from=null});
+ C.addEventListener('contextmenu',e=>{if(e.pointerType==='touch')open(e.clientX,e.clientY)});addEventListener('keydown',e=>{if(!box.hidden&&e.key==='Escape'){close();C.focus();e.stopImmediatePropagation()}},true);
+ return {open,close,edit(i){own=i;if(!cur()){own=0;return false}box.hidden=false;draw();box.style.left='auto';box.style.right='12px';box.style.top='72px';box.style.maxHeight='calc(100dvh - 84px)';return true}};
+}

@@ -3157,7 +3157,7 @@ function cad3dImportObjects(objects,fileName,natives){
   if(Number.isInteger(o.color))rec.materialColor='#'+(o.color&0xffffff).toString(16).padStart(6,'0');
   if(o.props?.ifcStorey)rec.ifcStorey=o.props.ifcStorey;
   if(o.props?.ifcMaterial)rec.ifcMaterial=o.props.ifcMaterial;
-  if(['pipesegment','ductsegment','lightfixture','outlet','electricdistributionboard'].includes(o.props?.ifcClass)||['stair','railing'].includes(o.props?.ifcClass)&&/^(?:stair-(?:spiral-(?:metal|concrete|wood)|l-steel|u-wood)|rail-(?:glass-frameless|timber-balusters|metal-cross|concrete-parapet|wall-handrail))$/.test(o.props?.ifcNativeProps?.NativeType||'')&&/^AXO:[1-9]\d*$/.test(o.props?.ifcNativeProps?.NativeId||'')){if(o.props.ifcNativeProps)rec.ifcNativeProps=o.props.ifcNativeProps;if(o.props.bimLevel)rec.bimLevel=o.props.bimLevel;}
+  if(['pipesegment','ductsegment','lightfixture','outlet','electricdistributionboard'].includes(o.props?.ifcClass)||['stair','railing'].includes(o.props?.ifcClass)&&/^(?:stair-(?:spiral-(?:metal|concrete|wood)|l-steel|u-wood|editable)|rail-(?:glass-frameless|timber-balusters|metal-cross|concrete-parapet|wall-handrail))$/.test(o.props?.ifcNativeProps?.NativeType||'')&&/^AXO:[1-9]\d*$/.test(o.props?.ifcNativeProps?.NativeId||'')){if(o.props.ifcNativeProps)rec.ifcNativeProps=o.props.ifcNativeProps;if(o.props.bimLevel)rec.bimLevel=o.props.bimLevel;}
   if(cls)rec.ifcClass=cls;
   if(o.props){if(o.props.ifcClass)rec.ifcClass=o.props.ifcClass;else if(o.props.ifcClass===null)delete rec.ifcClass;if(o.props.ifcGuid)rec.ifcGuid=o.props.ifcGuid;if(o.props.ifcSourceClass)rec.ifcSourceClass=o.props.ifcSourceClass;}
   records.push(rec);added.push(rec.id);
@@ -14544,6 +14544,8 @@ function cad3dNewIfcGuid(){var A='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij
 function cad3dEnsureIfcGuids(){var used=new Set(),n=0;records.forEach(function(r){if(typeof r.ifcGuid==='string'&&/^[0-3][A-Za-z0-9_$]{21}$/.test(r.ifcGuid)){if(used.has(r.ifcGuid))delete r.ifcGuid;else used.add(r.ifcGuid);}});records.forEach(function(r){if(!r.ifcGuid){var g;do{g=cad3dNewIfcGuid();}while(used.has(g));used.add(g);r.ifcGuid=g;n++;}});return n;}
 /* BIM module (IFC4 export and quantity schedules) is part of the Pro plan; 3D modeling and IFC import stay free. */
 function cad3dBimAllowed(){var P=window.CAD2D_PLAN;if(P&&P.can&&!P.can('bim')){var es=false;try{es=/^es/i.test(localStorage.getItem('cad2d-alias-language')||'')}catch(e){}if(P.upsell)P.upsell(es?'El módulo BIM (exportación IFC4 y cómputo)':'The BIM module (IFC4 export and quantities)');return false;}return true;}
+// Parametric stair: its measures travel as the standard Pset_StairCommon values.
+function cad3dStairNativeProps(r,cls){const n=r?.ifcNativeProps;if(cls!=='stair'||n?.NativeType!=='stair-editable')return {};const v=k=>Number(n[k]),o={NumberOfRiser:v('NumberOfRiser'),NumberOfTreads:v('NumberOfTreads'),RiserHeight:v('RiserHeightM'),TreadLength:v('TreadLengthM'),NosingLength:v('NosingLengthM'),WaistThickness:v('WaistThicknessM')};return Object.fromEntries(Object.entries(o).filter(q=>Number.isFinite(q[1])));}
 // The original 2D MEP plan stays in CAD/DXF; its display bars are not IFC building elements.
 function cad3dIfcReferenceOnly(r){return r?.type==='imported3d'&&r.ifcNativeProps?.NativeType==='mep-reference-2d'}
 function exportIFC(){
@@ -14556,7 +14558,7 @@ function exportIFC(){
   const model={walls:[],slabs:[],others:[],stairs:[]};
   for(const r of eligible){
    const st=r.styleId?(archStyle(r.type,r.styleId)||{}):{},level=r.bimLevel||null,mat=r.ifcMaterial||r.materialId||null;
-   const native={NativeType:r.type,NativeId:String(r.id),Layer:layerForRecord(r)?.name,...(['pipesegment','ductsegment','lightfixture','outlet','electricdistributionboard'].includes(String(r.ifcClass||'').toLowerCase())||['stair','railing'].includes(String(r.ifcClass||'').toLowerCase())&&/^(?:stair-(?:spiral-(?:metal|concrete|wood)|l-steel|u-wood)|rail-(?:glass-frameless|timber-balusters|metal-cross|concrete-parapet|wall-handrail))$/.test(r.ifcNativeProps?.NativeType||'')&&/^AXO:[1-9]\d*$/.test(r.ifcNativeProps?.NativeId||'')?r.ifcNativeProps||{}:{})};
+   const native={NativeType:r.type,NativeId:String(r.id),Layer:layerForRecord(r)?.name,...(['pipesegment','ductsegment','lightfixture','outlet','electricdistributionboard'].includes(String(r.ifcClass||'').toLowerCase())||['stair','railing'].includes(String(r.ifcClass||'').toLowerCase())&&/^(?:stair-(?:spiral-(?:metal|concrete|wood)|l-steel|u-wood|editable)|rail-(?:glass-frameless|timber-balusters|metal-cross|concrete-parapet|wall-handrail))$/.test(r.ifcNativeProps?.NativeType||'')&&/^AXO:[1-9]\d*$/.test(r.ifcNativeProps?.NativeId||'')?r.ifcNativeProps||{}:{})};
    if(cad3dIsCurtainWall(r)){
     model.others.push({id:r.id,guid:r.ifcGuid,cls:'curtainwall',name:r.name||'Muro cortina',style:st.name||'Muro cortina',external:r.bimExternal,level,material:mat||'Vidrio',native,props:r.bimProps,parts:of(r.id),w:r.w,h:r.h});
    }else if(r.type==='wall'){
@@ -14574,7 +14576,7 @@ function exportIFC(){
      landings:ps.filter(g=>g.part==='landing'),rails:ps.filter(g=>g.part==='railing')});
    }else{
     const name=r.name||(r.type==='block3d'&&CAD3D_COMPONENTS[r.blockId]?.name)||r.type,cls=cad3dBimCategory(r);
-    model.others.push({id:r.id,guid:r.ifcGuid,cls,name:r.name||(cls!=='proxy'?CAD3D_BIM_CLASS_NAMES[cls]:null)||name,style:st.name,level,material:mat,native,props:r.bimProps,parts:of(r.id),w:Math.max(r.w||0,r.d||0),h:r.h,solid:cad3dParametricSolid(r),span:r.bimSpan||null});
+    model.others.push({id:r.id,guid:r.ifcGuid,cls,name:r.name||(cls!=='proxy'?CAD3D_BIM_CLASS_NAMES[cls]:null)||name,style:st.name,level,material:mat,native,props:{...cad3dStairNativeProps(r,cls),...r.bimProps},parts:of(r.id),w:Math.max(r.w||0,r.d||0),h:r.h,solid:cad3dParametricSolid(r),span:r.bimSpan||null});
    }
   }
   model.spaces=cad3dSpacesFromCAD2D();
