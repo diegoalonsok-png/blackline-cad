@@ -440,3 +440,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Tanque de reserva siempre partido en dos compartimientos (`parts:2`), en planta, techos, corte y DXF. `manifold(E)` da el colector: una salida con llave por compartimiento, sección = bajada mayor + mitad de las demás; se dibuja en el corte de agua y en detalles a 1:50, acotado.
 - Corte de agua: cada columna lleva cartel (círculo con número, nombre, caño, caudal y destino); los caños se arman por red (`chain` + `pipework`) con espesor real, codos y ramales.
 - Corte cloacal: cada red de piso baja a su pileta o columna con pendiente de 2 a 3 % (primaria 1:20 a 1:60); se dibuja al doble (EX) y el rótulo dice la real.
+- Empalmes cloacales en corte: siempre a 45° en el sentido del escurrimiento (`into`). Número de cada C.D.V. también arriba, junto a la ventilación.
+- Corte de agua por país: AR con tanque partido y colector; USA con reductora (PRV), pulgadas y gpm; Europa con antirretorno. Artefactos siempre en silueta y cota de cada salida (`OUTLET`): son alturas usuales, no reglamentarias; el plano lo dice.
+
+## 31 dic 2026 — Lámina de superficies
+- `axo/superficies.mjs`: `areasOf` (ambientes en rectángulos, semicubierto bajo el piso de arriba, muros), `areaArt` (planta pintada por uso con trama suave) y `areaList` (listado con subtotales). Se agrega desde «Agregar lámina de superficies» o botón derecho (`rmA{piso}-p`, `rmA0-l`, sistema `areas`).
