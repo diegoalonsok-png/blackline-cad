@@ -45,7 +45,7 @@ export function sectionGeometry(model,side){
   if(kind==='roof'&&src?.o==='roofskin'&&Number.isFinite(src.p?.eave)&&src.p.eave>0)for(const [x,tag] of [[q[0],'left'],[q[2],'right']]){const points=ps.flat().filter(a=>Math.abs(a[0]-x)<.001).sort((a,b)=>a[1]-b[1]);if(points.length)extraEdges.push({key:'roof-eave:'+key+'|'+tag,kind:'roof-eave',anchor:points[0],scale:20});}
   // The native U-stair explicitly builds a full-width landing box. Use its actual
   // width/depth/height ratios, invariant under uniform scale, not a guessed landing.
-  if(kind==='stair'&&src?.o==='ustair'&&p.t==='box'&&Number.isFinite(src.p?.w)&&src.p.w>0&&Number.isFinite(src.p?.gap)&&p.d>0&&Math.abs(p.w/p.d-(2+src.p.gap/src.p.w))<1e-6&&Math.abs(p.h/p.d-.2/src.p.w)<1e-6){const anchor=at([(q[0]+q[2])/2,q[3]]);if(anchor)extraEdges.push({key:'stair-landing:'+key+'|landing',kind:'stair-landing',anchor,scale:20});}
+  if(kind==='stair'&&src?.o==='ustair'&&p.t==='box'&&Number.isFinite(src.p?.w)&&src.p.w>0&&Number.isFinite(src.p?.gap)&&p.d>0&&Math.abs(p.w/p.d-(2+src.p.gap/src.p.w))<1e-6&&[.15,.2].some(t=>Math.abs(p.h/p.d-t/src.p.w)<1e-6)){const anchor=at([(q[0]+q[2])/2,q[3]]);if(anchor)extraEdges.push({key:'stair-landing:'+key+'|landing',kind:'stair-landing',anchor,scale:20});}
  }
  const all=[...groups.values()].map(g=>({...g,bounds:B(g.polys),edge:segments(g.polys)})),candidates=[];
  // Junctions are only between real intersected outlines within 35 mm on this cut.

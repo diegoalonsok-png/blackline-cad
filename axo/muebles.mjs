@@ -117,7 +117,25 @@ export function complete(p,R){if(!R?.walls?.length||R.levels||R.pieces||!p.segs)
   const r=rooms.at(q.x,q.y);
   return !(r&&old.some(t=>/^(wc|bidet|tub|shower)$/.test(t.o)&&rooms.at(t.x,t.y)===r)&&old.some(t=>t.o==='basin'&&Math.hypot(q.x-t.x,q.y-t.y)<1));
  });
+ final.push(...laundryKit(final,rooms,R,p));
  return {...R,things:fitKitchen(p.units,final),eaten:new Set([...swing,...found.flatMap(t=>[...t.segs,...(t.also||[])].map(KEY))])}}
+/** Lavadero con lugar: secarropas al lado del lavarropas y mesada en la misma línea. Nada se pone delante de una puerta, en su barrido ni donde estorba el paso. */
+export function laundryKit(things,rooms,R,p){
+ const out=[],SIZE={washer:[.6,.6],laundrySink:[.6,.5],waterHeater:[.5,.5],fridge:[.7,.7]},size=t=>t.o==='kitchen'?[t.p?.w||t.w||1.2,t.p?.d||.63]:SIZE[t.o]||[t.p?.w??t.w??.7,t.p?.d??t.d??.7];
+ const local=(t,x,y)=>{const a=(t.r||0)*D,dx=x-t.x,dy=y-t.y;return [dx*Math.cos(a)+dy*Math.sin(a),-dx*Math.sin(a)+dy*Math.cos(a)]};
+ for(const m of things.filter(t=>t.o==='washer')){const room=rooms.at(m.x,m.y);if(!room||!(p.labels||[]).some(l=>/lavader|laundry|utility/i.test(String(l.s||''))&&rooms.at(l.x,l.y)===room))continue;
+  const a=(m.r||0)*D,U=[Math.cos(a),Math.sin(a)],B=[-Math.sin(a),Math.cos(a)],doors=(R.openings||[]).filter(o=>o.o!=='window');
+  const free=(u,w,d)=>{const all=[...things,...out].filter(t=>t!==m&&rooms.at(t.x,t.y)===room),nx=Math.max(2,Math.ceil(w/.12));
+   for(let i=0;i<=nx;i++)for(const v of [d/2-.03,d/4,0,-d/4,-d/2,-d/2-.35,-d/2-.7]){const s=u+(i/nx-.5)*(w-.02),x=m.x+U[0]*s+B[0]*v,y=m.y+U[1]*s+B[1]*v,body=v>=-d/2;
+    if(rooms.at(x,y)!==room||inWall(R.walls,x,y,body?-.02:0))return false;
+    if(all.some(t=>{const [p_,q_]=local(t,x,y),[W,H]=size(t);return Math.abs(p_)<W/2+.01&&Math.abs(q_)<H/2+.01}))return false;
+    if(body&&((p.arcs||[]).some(([cx,cy,r])=>r>.35&&r<1.4&&doors.some(o=>Math.hypot(o.x-cx,o.y-cy)<o.w/2+.35)&&Math.hypot(x-cx,y-cy)<r+.03)||doors.some(o=>Math.hypot(o.x-x,o.y-y)<o.w/2+.12)))return false}
+   return true},at=(u,v=0)=>({x:+(m.x+U[0]*u+B[0]*v).toFixed(3),y:+(m.y+U[1]*u+B[1]*v).toFixed(3),r:m.r||0,ids:[]});
+  const ends={'-1':-.3,1:.3},twin=things.some(t=>t!==m&&t.o==='washer'&&rooms.at(t.x,t.y)===room);
+  if(!twin){const s=[1,-1].find(s=>free(s*.62,.6,.6));if(s){out.push({o:'washer',...at(s*.62),p:{use:'dryer'}});ends[s]=s*.92}}
+  let best=null;for(const s of [1,-1])for(let w=2.4;w>=.6;w-=.1){const u=ends[s]+s*(w/2+.02);if(!free(u,w,.6))continue;if(!best||w>best.w)best={w,u};break}
+  if(best)out.push({o:'kitchen',...at(best.u),p:{w:+best.w.toFixed(2),d:.6,sink:'none',hob:'none',upper:false}});break}
+ return out}
 export const keyOf=KEY;
 export const eatenBy=(R,s)=>!!R.eaten?.has(KEY(s));
 

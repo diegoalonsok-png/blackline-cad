@@ -132,7 +132,7 @@ const SYM=(()=>{const T=Math.PI*2,S=[];
    if(p.hob!=='none'){const hw=Math.min(.58,W-.04);o.push(R(hx-hw/2,-.23,hx+hw/2,.23,.02));for(const [u,v,r] of [[-1,-1,.085],[1,-1,.06],[-1,1,.06],[1,1,.085]]){o.push(C(hx+u*hw*.24,v*.11,r),C(hx+u*hw*.24,v*.11,r*.45))}}return o},
   island(W,D){const td=Math.min(D,.95),o=[R(-W/2,D/2-td,W/2,D/2,.012),L([-W/2,D/2-td+.03],[W/2,D/2-td+.03])],n=Math.max(1,Math.floor(W/.62));if(D-td>.2)for(let i=0;i<n;i++){const x=(i-(n-1)/2)*.6;o.push(C(x,D/2-td-.18,.17),C(x,D/2-td-.18,.13))}return o},
   fridge(W,D){return [R(-W/2,-D/2,W/2,D/2,.02),R(-W/2+.025,-D/2+.06,W/2-.025,D/2-.025,.012),L([-W/2,-D/2+.04],[W/2,-D/2+.04]),R(-W/2+.06,-D/2,-W/2+.09,-D/2+.04,.006)]},
-  washer(W,D){const r=Math.min(W,D)*.38;return [R(-W/2,-D/2,W/2,D/2,.025),L([-W/2,D/2-.09],[W/2,D/2-.09]),C(0,-.03,r),C(0,-.03,r*.74),C(W/2-.1,D/2-.045,.022,12),R(-W/2+.06,D/2-.065,-W/2+.24,D/2-.03,.01)]},
+  washer(W,D,p={}){const r=Math.min(W,D)*.38;/* Secarropas: el tambor con las ondas de aire. */if(p.use==='dryer')return [R(-W/2,-D/2,W/2,D/2,.025),L([-W/2,D/2-.09],[W/2,D/2-.09]),C(0,-.03,r),...[-.4,0,.4].map(v=>L([-r*.5,-.03+v*r],[-r*.17,-.03+v*r+.02],[r*.17,-.03+v*r-.02],[r*.5,-.03+v*r])),C(W/2-.1,D/2-.045,.022,12)];return [R(-W/2,-D/2,W/2,D/2,.025),L([-W/2,D/2-.09],[W/2,D/2-.09]),C(0,-.03,r),C(0,-.03,r*.74),C(W/2-.1,D/2-.045,.022,12),R(-W/2+.06,D/2-.065,-W/2+.24,D/2-.03,.01)]},
   rug(W,D){const o=[R(-W/2,-D/2,W/2,D/2,.01),R(-W/2+.12,-D/2+.12,W/2-.12,D/2-.12,.005)];for(const s of [-1,1])for(let y=-D/2+.06;y<=D/2-.06;y+=.06)o.push(L([s*W/2,y],[s*(W/2+.04),y]));return o},
   lamp(W){const r=Math.min(.22,W/2);return [C(0,0,r),C(0,0,r*.3),L([-r*.55,0],[r*.55,0]),L([0,-r*.55],[0,r*.55])]},
  };

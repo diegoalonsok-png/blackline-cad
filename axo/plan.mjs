@@ -241,7 +241,7 @@ export function overheadOf(model,z,{solids,faces}){const O=globalThis.BlacklineO
   const it={z:1/0,polys:[]};for(const q of solids([p]))faces(q,(v,m)=>{for(const w of v)it.z=Math.min(it.z,w[2]);if(m[2]>.05)for(let i=1;i+1<v.length;i++)it.polys.push([v[0],v[i],v[i+1]].map(w=>[w[0],w[1]]))});if(it.polys.length)items.push(it)}
  return O.project(items,z,minus)}
 /** Nombre de cada parte, para saber a qué layer va. */
-export const namesOf=(spec,PIECES)=>p=>{const e=p.own?(spec.extra||[])[p.own-1]:null;return [p.n,e&&PIECES[e.o]?.en,e?.id,e?.n,typeof e?.name==='string'&&e.name].filter(Boolean).join(' ')};
+export const namesOf=(spec,PIECES)=>p=>{const e=p.own?(spec.extra||[])[p.own-1]:null;return [p.n,e&&(e.p?.use==='dryer'?'Tumble dryer':PIECES[e.o]?.en),e?.id,e?.n,typeof e?.name==='string'&&e.name].filter(Boolean).join(' ')};
 /** Un mueble o artefacto puesto como pieza se dibuja con su grafismo de planta, a la medida de su 3D y en sus ejes. */
 function drawnAs(P,q){const f=q.fr;if(!f||!P.hasSymbol?.(f[4])||q.kind==='floor'||q.kind==='stairs')return null;const a=-(f[2]||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);let u0=1/0,u1=-1/0,v0=1/0,v1=-1/0;
  for(let i=0;i<q.t.length;i+=3){const x=q.t[i]-f[0],y=q.t[i+1]-f[1],u=x*c-y*s,v=x*s+y*c;if(u<u0)u0=u;if(u>u1)u1=u;if(v<v0)v0=v;if(v>v1)v1=v}

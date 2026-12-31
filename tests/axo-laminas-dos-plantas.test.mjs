@@ -36,3 +36,14 @@ test('people never stand on a void and a section holds two at most',async()=>{
  assert.equal(L.length,2);assert.ok(L.some(q=>q.x===7&&q.z===1.8));assert.ok(L.every(q=>q.z<1||q.x===7||q.x<4));
  assert.ok(E.autoEntourage(o).filter(q=>q.c==='person').length<=2);
 });
+test('a landing against a wall bears on it, a free stair keeps its own support',()=>{
+ const x={o:'ustair',x:0,y:0,r:0,p:{h:2.9,w:1.1,d:.28,gap:.2,r:.162}},free=build({type:'blank',extra:[x]}),S=free.parts.find(p=>p.sup);assert.ok(S);
+ const held=build({type:'blank',extra:[x,{o:'wall',x:0,y:S.y+.2,r:0,p:{w:4,t:.2,h:2.7}}]});assert.ok(!held.parts.some(p=>p.sup));
+ assert.ok(house('05').parts.every(p=>!p.sup));
+});
+test('a laundry with room gets a dryer beside the washer and a worktop, clear of doors',async()=>{
+ const {revised}=await import('../axo/revision.mjs'),p=P.planOf(globalThis.CAD2DDxfParser.parse(readFileSync(new URL('../assets/ambientes/v1/amb-casa-2p-05.dxf',import.meta.url),'latin1'),{explodeInserts:true,tagBlocks:true})),E=P.piecesOf(revised(p),2.7,{roof:true});
+ const W=E.filter(q=>q.o==='washer'),dry=W.filter(q=>q.p?.use==='dryer');assert.equal(W.length,2);assert.equal(dry.length,1);assert.ok(Math.hypot(W[0].x-W[1].x,W[0].y-W[1].y)<.65);
+ const top=E.find(q=>q.o==='kitchen'&&q.p.sink==='none'&&q.p.hob==='none'&&Math.hypot(q.x-dry[0].x,q.y-dry[0].y)<2.6);assert.ok(top&&top.p.w>=.6);
+ for(const q of [...dry,top])for(const [cx,cy,r] of p.levels[0].plan.arcs)assert.ok(Math.hypot(q.x-cx,q.y-cy)>r-.02);
+});
