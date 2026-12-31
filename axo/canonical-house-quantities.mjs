@@ -2,7 +2,7 @@
  * 2D annotations stay in source coordinates; this is a separate computed
  * takeoff on the initial raised model, not a substitute for source BIM
  * heights or changes to the model after handoff. */
-import {planOf,layersOf,piecesOf} from './plan.mjs?v=6';
+import {planOf,layersOf,piecesOf} from './plan.mjs?v=7';
 import {revised} from './revision.mjs';
 import {labelsFromPlan} from './room-use.mjs';
 import {workspaceDetailImport} from './workspace-detail-source.mjs';

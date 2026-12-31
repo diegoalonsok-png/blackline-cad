@@ -21,7 +21,7 @@ export function hiddenFlights(parts,{px,far,cutAt,u}){
  return out;
 }
 /** Silueta fina de trazos: la convención para lo que está delante del plano de corte. */
-export function flightInk(parts,{px,pz,far,cutAt,u,T0=1}){const L=hiddenFlights(parts,{px,far,cutAt,u});if(!L.length)return '';const d=L.map(f=>[f.top,f.low].map(q=>'M'+q.map(([x,z])=>N(x)+' '+N(pz(z))).join('L')).join('')).join('');return `<path data-section-flight="front" d="${d}" fill="none" stroke="#5b636a" stroke-width="${N(.13*T0)}" stroke-dasharray="${N(1.1*T0)} ${N(.6*T0)}" stroke-linejoin="round"/>`}
+export function flightInk(parts,{px,pz,far,cutAt,u,T0=1}){const L=hiddenFlights(parts,{px,far,cutAt,u});if(!L.length)return '';const d=L.map(f=>[f.top,f.low].map(q=>'M'+q.map(([x,z])=>N(x)+' '+N(pz(z))).join('L')).join('')).join('');return `<path data-section-flight="front" d="${d}" fill="none" stroke="#858d94" stroke-width="${N(.1*T0)}" stroke-dasharray="${N(1.1*T0)} ${N(.6*T0)}" stroke-linejoin="round"/>`}
 /** Tramos cortados con muro detrás: [{line:[[x,z]…]}], x en papel y z en metros. */
 export function wallRails(parts,{px,far,cutAt,u}){
  if(cutAt==null)return [];

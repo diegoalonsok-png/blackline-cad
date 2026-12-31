@@ -3,11 +3,11 @@
    Each component is a closed native solid, not a screen-space decoration. */
 import {WHITE,A,C,PALE,BLACK,GLASS} from './colors.mjs';
 
-// Convex transverse sections in YZ, CCW viewed from +X.
-const ring=(x,w,z0,z1,t=.14)=>[
- [x,-w+t,z0],[x,w-t,z0],[x,w,z0+Math.min(.075,(z1-z0)*.25)],[x,w,z1-Math.min(.065,(z1-z0)*.25)],
- [x,w-t,z1],[x,-w+t,z1],[x,-w,z1-Math.min(.065,(z1-z0)*.25)],[x,-w,z0+Math.min(.075,(z1-z0)*.25)]
-];
+// Transverse sections in YZ, CCW viewed from +X: soft shoulders, firmer sill.
+const N=24,sg=v=>v<0?-1:1,sq=(v,e)=>sg(v)*Math.abs(v)**(2/e);
+const ring=(x,w,z0,z1,up=2.7)=>Array.from({length:N},(_,i)=>{const a=2*Math.PI*(i+.5)/N-Math.PI*.75,c=Math.cos(a),n=Math.sin(a);return [x,w*sq(c,n>0?up:5),(z0+z1)/2+(z1-z0)/2*sq(n,n>0?up:6)]});
+/** Glasshouse section: curved side glass that leans in and rolls into the roof. */
+const dome=(x,b,t,z)=>{const h=z-.80,R=[[b,.80],[b-(b-t)*.10,.80+h*.30],[b-(b-t)*.42,.80+h*.64],[t+.012,z-Math.min(.075,h*.16)],[t-.045,z-Math.min(.022,h*.05)],[t-.17,z]];return [...R.map(([y,v])=>[-y,v]).slice(0,1),...R.map(([y,v])=>[y,v]),...R.slice(1).reverse().map(([y,v])=>[-y,v])].map(([y,v])=>[x,y,v])};
 function loft(k,rings,c){
  const polys=[rings[0].slice().reverse()],n=rings[0].length;
  for(let i=1;i<rings.length;i++)for(let j=0;j<n;j++){
@@ -33,14 +33,15 @@ export function car(k,{c=A}={}){
  const axles=[-1.38,1.42],r=.35,cz=.35,arch=.40;
  // Raised underside follows both wheel arches. Narrow undertray below
  // connects the body without covering the visible sidewall of the tires.
- const archBottom=x=>Math.max(.21,...axles.map(a=>Math.abs(x-a)<arch?cz+Math.sqrt(arch*arch-(x-a)**2):.21));
- const lerp=(T,x)=>{let i=0;while(i<T.length-2&&x>T[i+1][0])i++;const [a,b]=[T[i],T[i+1]],u=Math.max(0,Math.min(1,(x-a[0])/(b[0]-a[0])));return a.slice(1).map((v,j)=>v+(b[j+1]-v)*u)};
+ const archBottom=x=>Math.max(.17,...axles.map(a=>Math.abs(x-a)<arch?cz+Math.sqrt(arch*arch-(x-a)**2):.17));
+ // Smooth interpolation through the stations: no creases between them.
+ const lerp=(T,x)=>{let i=0;while(i<T.length-2&&x>T[i+1][0])i++;const [a,b]=[T[i],T[i+1]],o=T[i-1]||a,d=T[i+2]||b,u=Math.max(0,Math.min(1,(x-a[0])/(b[0]-a[0])));return a.slice(1).map((v,j)=>{const w=b[j+1],m0=(w-(o[j+1]??v))/((b[0]-o[0])||1)*(b[0]-a[0]),m1=((d[j+1]??w)-v)/((d[0]-a[0])||1)*(b[0]-a[0]),h=u*u*(3-2*u),q=v+(w-v)*h+m0*(u*(1-u)*(1-u))-m1*(u*u*(1-u));return Math.max(Math.min(v,w)-.004,Math.min(Math.max(v,w)+.004,q))})};
  // Half width and shoulder height along the body, tail to nose.
- const SKIN=[[-2.25,.66,.80],[-2.18,.78,.875],[-2.02,.865,.915],[-1.70,.905,.925],[-1.00,.905,.905],[-.20,.89,.865],[.70,.895,.845],[1.42,.905,.825],[1.80,.88,.775],[2.05,.80,.705],[2.18,.69,.635],[2.25,.54,.565]];
- const cut=[[-2.25,.44],[-2.18,.33],[-2.02,.25],[2.02,.21],[2.18,.26],[2.25,.36]];
- const xs=new Set([...SKIN.map(q=>q[0]),-.6,.25,1.02]);for(const a of axles)for(const q of [-1,-.9,-.62,0,.62,.9,1])xs.add(+(a+q*arch).toFixed(4));
- loft(k,[...xs].sort((a,b)=>a-b).map(x=>{const [w,top]=lerp(SKIN,x),[low]=lerp(cut,x),z0=Math.max(low,archBottom(x));return ring(x,w,z0,Math.max(top,z0+.055),Math.min(.12,w*.16))}),c);
- k.box(0,0,.17,3.5,1.10,.08,BLACK);
+ const SKIN=[[-2.25,.60,.78],[-2.18,.74,.885],[-2.02,.855,.935],[-1.70,.905,.945],[-1.00,.900,.915],[-.20,.885,.880],[.70,.890,.865],[1.42,.905,.850],[1.80,.885,.805],[2.05,.815,.745],[2.18,.715,.690],[2.25,.60,.630]];
+ const cut=[[-2.25,.46],[-2.18,.34],[-2.02,.25],[1.95,.17],[2.18,.18],[2.25,.23]];
+ const xs=new Set([...SKIN.map(q=>q[0]),-2.11,-1.88,-.6,.25,1.02,1.62,1.93,2.12,2.22]);for(const a of axles)for(const q of [-1,-.9,-.62,0,.62,.9,1])xs.add(+(a+q*arch).toFixed(4));
+ loft(k,[...xs].sort((a,b)=>a-b).map(x=>{const [w,top]=lerp(SKIN,x),[low]=lerp(cut,x),z0=Math.max(low,archBottom(x));return ring(x,w,z0,Math.max(top,z0+.055))}),c);
+ k.box(0,0,.17,3.5,1.10,.05,BLACK);
  for(const x of axles)for(const s of [-1,1]){
   // Large flush wheels: slim tyre, turbine disc and dark hub.
   k.cyl(x,s*.80,cz,r,.22,BLACK,{axis:'y',mid:1});
@@ -51,24 +52,27 @@ export function car(k,{c=A}={}){
  }
  // Glasshouse in a single arc, from the windscreen base to the tail.
  const ROOF=[[-1.92,.60,.60,.925],[-1.62,.66,.585,1.035],[-1.25,.70,.575,1.165],[-.85,.725,.575,1.280],[-.42,.735,.580,1.352],[.02,.735,.580,1.378],[.40,.725,.575,1.345],[.76,.705,.575,1.215],[1.08,.680,.585,1.030],[1.36,.640,.600,.868]];
- loft(k,ROOF.map(([x,b,t,z])=>[[x,-b,.80],[x,b,.80],[x,t,z],[x,-t,z]]),GLASS);
- // Panoramic roof panel and body-coloured cant rails that draw the profile.
- loft(k,ROOF.slice(3,7).map(([x,,t,z])=>ring(x,t-.075,z-.02,z+.022,.03)),BLACK);
+ loft(k,ROOF.map(q=>dome(...q)),GLASS);
+ // Panoramic roof panel.
+ loft(k,ROOF.slice(3,7).map(([x,,t,z])=>ring(x,t-.09,z-.02,z+.020,6)),BLACK);
  for(const s of [-1,1]){
-  for(let i=1;i<ROOF.length;i++){const [a,b]=[ROOF[i-1],ROOF[i]];k.bar([a[0],s*(a[2]-.012),a[3]-.004],[b[0],s*(b[2]-.012),b[3]-.004],.052,c)}
   k.bar([-.34,s*.742,.86],[-.30,s*.592,1.335],.05,BLACK);
   k.bar([-1.62,s*.905,.60],[1.72,s*.905,.50],.020,BLACK);
-  // Slim mirrors and flush handles.
-  k.box(.80,s*.86,.90,.07,.16,.035,BLACK);
-  k.box(.77,s*.955,.915,.19,.13,.075,c);
-  k.box(.22,s*.897,.765,.20,.014,.022,PALE);
-  k.box(-.76,s*.905,.785,.20,.014,.022,PALE);
-  // Thin angular lamps, visible from the facade and three-quarter view.
-  fascia(k,2.236,[[s*.30,.525],[s*.585,.575],[s*.60,.612],[s*.30,.558]],WHITE,.030);
+  // Slim mirrors on a thin arm, flush handles.
+  k.bar([.80,s*.80,.895],[.78,s*.92,.915],.026,BLACK);
+  k.box(.77,s*.955,.90,.17,.12,.062,c);
+  k.box(.22,s*.890,.775,.20,.014,.020,PALE);
+  k.box(-.76,s*.900,.800,.20,.014,.020,PALE);
+  // Slender lamps that rise to the wings, with a daylight line below.
+  fascia(k,2.238,[[s*.33,.572],[s*.565,.600],[s*.585,.622],[s*.33,.590]],WHITE,.030);
+  fascia(k,2.246,[[s*.50,.320],[s*.58,.375],[s*.575,.470],[s*.53,.450]],BLACK,.014);
  }
- // Full-width rear light, lower intake, diffuser and plates.
- fascia(k,-2.248,[[-.62,.735],[.62,.735],[.63,.775],[-.63,.775]],C,.020);
- fascia(k,2.246,[[-.46,.375],[.46,.375],[.40,.475],[-.40,.475]],BLACK,.016);
- fascia(k,-2.246,[[-.50,.445],[.50,.445],[.44,.535],[-.44,.535]],BLACK,.016);
- fascia(k,-2.250,[[-.23,.60],[.23,.60],[.23,.69],[-.23,.69]],PALE,.014);
+ // Fine light bar across the nose, low intake with a chin line, plate.
+ fascia(k,2.247,[[-.31,.574],[.31,.574],[.31,.586],[-.31,.586]],PALE,.012);
+ fascia(k,2.246,[[-.42,.265],[.42,.265],[.46,.385],[-.46,.385]],BLACK,.016);
+ fascia(k,2.256,[[-.20,.455],[.20,.455],[.20,.525],[-.20,.525]],WHITE,.010);
+ // Tail: one light line, diffuser and plate.
+ fascia(k,-2.248,[[-.57,.700],[.57,.700],[.58,.735],[-.58,.735]],C,.020);
+ fascia(k,-2.246,[[-.46,.470],[.46,.470],[.40,.545],[-.40,.545]],BLACK,.016);
+ fascia(k,-2.250,[[-.20,.585],[.20,.585],[.20,.660],[-.20,.660]],PALE,.014);
 }
