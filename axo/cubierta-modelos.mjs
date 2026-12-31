@@ -1,0 +1,60 @@
+/* Axo · modelos de cubierta (31 dic 2026). Cada modelo es una lista de cuerpos; cada cuerpo, planos sobre una región en planta.
+ * La cubierta es el más alto de los cuerpos en cada punto. Todo sale de paños planos y la piel cierra sola. Puro. */
+const E=1e-7,dot=(a,b)=>a[0]*b[0]+a[1]*b[1],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],cross=(a,b)=>a[0]*b[1]-a[1]*b[0],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const area=P=>P.reduce((s,p,i)=>s+cross(p,P[(i+1)%P.length]),0)/2,val=(f,q)=>dot(f.n,q)+f.c,less=(a,b)=>({n:sub(a.n,b.n),c:a.c-b.c}),neg=f=>({n:f.n.map(v=>-v),c:-f.c}),mul=(f,k,b=0)=>({n:f.n.map(v=>v*k),c:f.c*k+b});
+/** [clave, en, es, grupo, sólo contorno convexo] */
+export const MODELS=[['clerestory','Flat with clerestory','Plana con lucernario','flat',1],['flatout','Flat + outward slope','Plana + agua hacia afuera','flat',1],['flatin','Flat + inward slope','Plana + agua hacia adentro','flat',1],
+ ['saltbox','Unequal gable','Dos aguas desiguales','gable',1],['gambrel','Gambrel','Dos aguas quebrada','gable',1],['barrel','Barrel vault','Curva en cañón','gable',1],['sawtooth','Sawtooth','Diente de sierra','gable',1],
+ ['pyramid','Pyramid','Piramidal','hip',1],['halfhip','Half-hip (jerkinhead)','Dos aguas con faldón','hip',1],['dutch','Dutch gable','Cuatro aguas con gablete','hip',1],['mansardhalf','Half-hipped gambrel','Quebrada con faldón','hip',1],['bellcast','Bell-cast','Cuatro aguas con alero quebrado','hip',1],
+ ['crossgable','Cross gable','Dos aguas cruzadas','cross',0],['frontgable','Hip with front gable','Cuatro aguas con frontón','cross',1],['gablewing','Gable with front gable','Dos aguas con frontón','cross',1],
+ ['cone','Conical','Cónica','tower',1],['spire','Pyramid spire','Aguja piramidal','tower',1],['conespire','Conical spire','Aguja cónica','tower',1]];
+export const isModel=m=>MODELS.some(q=>q[0]===m);
+/* Recorta un convexo por f ≥ 0. */
+function clip(P,f){const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],u=val(f,a),v=val(f,b);if(u>=-E)o.push(a);if(u>E&&v<-E||u<-E&&v>E){const t=u/(u-v);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}const r=o.filter((q,i)=>dist(q,o[(i+1)%o.length])>1e-6);return r.length>2&&area(r)>1e-6?r:null}
+const sides=P=>P.map((a,i)=>{const b=P[(i+1)%P.length],l=dist(a,b),n=[-(b[1]-a[1])/l,(b[0]-a[0])/l];return {n,c:-dot(n,a),a,b}});
+const minus=(P,Q)=>{let rest=P;const out=[];for(const s of sides(Q)){const o=clip(rest,neg(s));if(o)out.push(o);rest=clip(rest,s);if(!rest)break}return rest?out:[P]};
+const meet=(P,Q)=>{let r=P;for(const s of sides(Q)){r=clip(r,s);if(!r)return null}return r};
+const lower=(R,F)=>F.map((f,i)=>{let P=R;for(let j=0;j<F.length&&P;j++)if(j!==i)P=clip(P,less(F[j],f));return P&&{xy:P,f}}).filter(Boolean).filter((c,i,L)=>!L.slice(0,i).some(d=>same(c.f,d.f)));
+const same=(a,b)=>dist(a.n,b.n)<1e-6&&Math.abs(a.c-b.c)<1e-6;
+/* Pone un cuerpo sobre lo que ya hay: en cada lugar queda el más alto. */
+function raise(R,B){for(const b of B){let left=[b.xy];const next=[];for(const r of R){const I=meet(r.xy,b.xy);if(!I){next.push(r);continue}left=left.flatMap(p=>meet(p,r.xy)?minus(p,r.xy):[p]);for(const o of minus(r.xy,I))next.push({...r,xy:o});const d=less(b.f,r.f);if(Math.hypot(...d.n)<1e-9){next.push(d.c>1e-6?{...b,xy:I}:{...r,xy:I});continue}const up=clip(I,d),dn=clip(I,neg(d));if(up)next.push({...b,xy:up});if(dn)next.push({...r,xy:dn})}R=next.concat(left.map(xy=>({...b,xy})))}return R}
+const hull=L=>{const U=[];for(const q of L)if(!U.some(v=>dist(v,q)<1e-6))U.push(q);U.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const h=S=>{const o=[];for(const q of S){while(o.length>1&&cross(sub(o.at(-1),o.at(-2)),sub(q,o.at(-1)))<=1e-8)o.pop();o.push(q)}o.pop();return o};return [...h(U),...h(U.slice().reverse())]};
+function fuse(C){for(let go=true;go;){go=false;out:for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){if(!same(C[i].f,C[j].f))continue;const h=hull([...C[i].xy,...C[j].xy]),s=area(C[i].xy)+area(C[j].xy);if(Math.abs(area(h)-s)>1e-6*Math.max(1,s))continue;C[i]={...C[i],xy:h};C.splice(j,1);go=true;break out}}return C}
+/* Rectángulos más largos que entran en un contorno ortogonal: cada ala, de punta a punta. */
+function wings(P){const X=[...new Set(P.map(q=>+q[0].toFixed(5)))].sort((a,b)=>a-b),Y=[...new Set(P.map(q=>+q[1].toFixed(5)))].sort((a,b)=>a-b),inP=(x,y)=>{let k=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if((P[i][1]>y)!==(P[j][1]>y)&&x<(P[j][0]-P[i][0])*(y-P[i][1])/(P[j][1]-P[i][1])+P[i][0])k=!k;return k},on=(a,b,c,d)=>{for(let i=a;i<c;i++)for(let j=b;j<d;j++)if(!inP((X[i]+X[i+1])/2,(Y[j]+Y[j+1])/2))return false;return true},R=[];
+ for(let a=0;a<X.length-1;a++)for(let c=a+1;c<X.length;c++)for(let b=0;b<Y.length-1;b++)for(let d=b+1;d<Y.length;d++)if(on(a,b,c,d))R.push([a,b,c,d]);return R.filter(r=>!R.some(q=>q!==r&&q[0]<=r[0]&&q[1]<=r[1]&&q[2]>=r[2]&&q[3]>=r[3])).map(([a,b,c,d])=>[X[a],Y[b],X[c],Y[d]])}
+/** P: contorno de apoyo antihorario; rim: el mismo con alero; pieces: rim en convexos. Devuelve {cells,steps}. */
+export function modelCells(mode,P,rim,pieces,{pitch,direction,eave}){
+ const k=pitch/100,a=direction*Math.PI/180,n=[Math.cos(a),Math.sin(a)],m=[-n[1],n[0]],B=(v,L=P)=>{const q=L.map(p=>dot(p,v));return [Math.min(...q),Math.max(...q)]},[lo,hi]=B(n),[s0,s1]=B(m),D=hi-lo,W=s1-s0,mid=(lo+hi)/2,cen=(s0+s1)/2,up={n,c:-lo},dn={n:n.map(v=>-v),c:hi},st={n:m,c:-s0},en={n:m.map(v=>-v),c:s1},level=z=>({n:[0,0],c:z});
+ const G=[mul(up,k),mul(dn,k)],H=k*D/2,HIP=sides(P).map(s=>({n:s.n,c:s.c})),each=F=>pieces.flatMap(R=>lower(R,F)),band=(R,f0,f1)=>{let q=R;for(const f of [f0,f1])if(q&&f)q=clip(q,f);return q},cut=(F,...lim)=>pieces.flatMap(R=>{let q=R;for(const f of lim)q=q&&clip(q,f);return q?lower(q,F):[]});
+ const reach=Math.min(...HIP.map(f=>Math.max(...P.map(q=>val(f,q)))));/* Perfil por distancia al borde: [[d,z]…]. */
+ const profile=(F,L)=>{const seg=L.slice(1).map((q,i)=>{const p=L[i],g=(q[1]-p[1])/(q[0]-p[0]);return {g,b:p[1]-g*p[0],lo:i?p[0]:null,hi:i<L.length-2?q[0]:null}});return pieces.flatMap(R=>lower(R,F).flatMap(({xy,f})=>seg.map(s=>{const q=band(xy,s.lo===null?null:{n:f.n,c:f.c-s.lo},s.hi===null?null:{n:f.n.map(v=>-v),c:s.hi-f.c});return q&&{xy:q,f:mul(f,s.g,s.b)}}).filter(Boolean)))};
+ const front=(w,h)=>{/* Frontón: dos aguas que entran por el frente, con la cumbrera a lo largo de n. */const c=cen,l={n:m,c:w/2-c},r={n:m.map(v=>-v),c:w/2+c};return [cut([mul(l,k),mul(r,k)],{...l,c:l.c+eave},{...r,c:r.c+eave},{n:n.map(v=>-v),c:mid+Math.max(0,h)})]};
+ if(mode==='saltbox'){const t=.32,kb=H/(D*(1-t)),ka=H/(D*t);return each([mul(up,ka*.85),mul(dn,kb*.85)])}
+ if(mode==='gambrel')return each([mul(up,k*2.4),mul(up,k*.75,k*1.65*D*.17),mul(dn,k*2.4),mul(dn,k*.75,k*1.65*D*.17)]);
+ if(mode==='mansardhalf'){const b=k*1.65*D*.17,top=k*.75*D/2+b,z=k*2.4*D*.17;return each([mul(up,k*2.4),mul(up,k*.75,b),mul(dn,k*2.4),mul(dn,k*.75,b),mul(st,k*1.1,z+(top-z)*.1),mul(en,k*1.1,z+(top-z)*.1)])}
+ if(mode==='halfhip')return each([...G,mul(st,k*1.15,H*.55),mul(en,k*1.15,H*.55)]);
+ if(mode==='barrel'){const N=14,r=D/2,h=Math.min(r*.98,Math.max(.25,k*r)),Q=(r*r+h*h)/2/h,z=x=>Math.sqrt(Math.max(0,Q*Q-x*x))-(Q-h),F=[];for(let i=0;i<N;i++){const x0=-r+D*i/N,x1=x0+D/N,g=(z(x1)-z(x0))/(x1-x0);F.push({n:n.map(v=>v*g),c:z(x0)-g*(x0+mid)})}return each(F)}
+ if(mode==='sawtooth'){const N=Math.max(2,Math.min(8,Math.round(D/3.2))),w=D/N,out=[];for(let i=0;i<N;i++){const A=lo+w*i;out.push(...cut([mul({n,c:-A},k*1.3)],...(i?[{n,c:-A}]:[]),...(i<N-1?[{n:n.map(v=>-v),c:A+w}]:[])))}return out}
+ if(mode==='pyramid'||mode==='spire'){const c=[dot([mid,cen],[n[0],m[0]]),dot([mid,cen],[n[1],m[1]])],h=mode==='spire'?Math.min(D,W)*1.3*Math.max(.4,k/.35):k*Math.min(D,W)/2,F=HIP.map(f=>mul(f,1/Math.max(1e-6,val(f,c))));return mode==='spire'?profile(F,[[0,0],[.3,h*.09],[.62,h*.36],[1,h]]):each(F.map(f=>mul(f,h)))}
+ if(mode==='cone'||mode==='conespire'){const F=HIP.map(f=>mul(f,1/Math.max(1e-6,reachAt(f,P)))),r=Math.min(D,W)/2,h=mode==='cone'?k*r:r*2.4*Math.max(.4,k/.35);return mode==='cone'?each(F.map(f=>mul(f,h))):profile(F,[[0,0],[.3,h*.09],[.62,h*.36],[1,h]])}
+ if(mode==='bellcast')return profile(HIP,[[0,0],[reach*.28,reach*.28*k*.55],[reach,reach*.28*k*.55+reach*.72*k*1.5]]);
+ if(mode==='dutch'){/* Cuatro aguas abajo; arriba, un gablete en cada punta. */const s=Math.min(D*.27,W*.3),i0={n:m,c:-(s0+s)},i1={n:m.map(v=>-v),c:s1-s};return [...cut(G,i0,i1),...cut([...G,mul(st,k)],neg(i0)),...cut([...G,mul(en,k)],neg(i1))]}
+ if(mode==='flatout'||mode==='flatin'){/* Sobre el largo: el 58 % queda plano y el resto toma pendiente. */const L=Math.max(D,W),v=D>=W?n:m,b0=D>=W?lo:s0,x=b0+L*.58,A={n:v.map(q=>-q),c:x},C={n:v,c:-x};return [...cut([level(0)],A),...cut([mode==='flatin'?mul(C,k):mul({n:v.map(q=>-q),c:b0+L},k,.0)],C).map(c=>mode==='flatout'?{...c,f:{...c.f,c:c.f.c+.5}}:c)]}
+ if(mode==='clerestory'){const h=Math.max(.6,Math.min(1.4,D*k*.35)),w=[lo+D*.3,hi-D*.3],q=[s0+W*.2,s1-W*.2];return raise(each([level(0)]),cut([level(h)],{n,c:-w[0]},{n:n.map(v=>-v),c:w[1]},{n:m,c:-q[0]},{n:m.map(v=>-v),c:q[1]}))}
+ if(mode==='frontgable')return front(Math.min(D*.8,W*.42),0).reduce(raise,each(HIP.map(f=>mul(f,k))));
+ if(mode==='gablewing')return front(Math.min(D*.85,W*.45),0).reduce(raise,each(G));
+ if(mode==='crossgable'){if(P.length===4){const w=Math.min(D,W)*.62,c=cen,l={n:m,c:w/2-c},r={n:m.map(v=>-v),c:w/2+c};return raise(each(G),cut([mul(l,k*D/w),mul(r,k*D/w)],{...l,c:l.c+Math.min(eave,.3)},{...r,c:r.c+Math.min(eave,.3)}))}
+  let R=[];for(const [x0,y0,x1,y1] of wings(P)){const h=x1-x0>=y1-y0,F=h?[{n:[0,k],c:-y0*k},{n:[0,-k],c:y1*k}]:[{n:[k,0],c:-x0*k},{n:[-k,0],c:x1*k}],lim=[{n:[1,0],c:eave-x0},{n:[-1,0],c:x1+eave},{n:[0,1],c:eave-y0},{n:[0,-1],c:y1+eave}];R=raise(R,cut(F,...lim))}return R}
+ return null}
+const reachAt=(f,P)=>{const X=P.map(q=>q[0]),Y=P.map(q=>q[1]);return val(f,[(Math.min(...X)+Math.max(...X))/2,(Math.min(...Y)+Math.max(...Y))/2])};
+/** Contorno circular para las cónicas: el que cubre la caja, o el mismo si ya es casi redondo. */
+export function roundOutline(P){if(P.length>=16)return P;const c=P.reduce((s,q)=>[s[0]+q[0]/P.length,s[1]+q[1]/P.length],[0,0]),r=Math.max(...P.map(q=>dist(q,c)))/Math.cos(Math.PI/32);return Array.from({length:32},(_,i)=>[c[0]+r*Math.cos((i+.5)*Math.PI/16),c[1]+r*Math.sin((i+.5)*Math.PI/16)])}
+/** Piel cerrada de espesor vertical. Donde dos paños no llegan a la misma altura queda un escalón: steps, para levantar el muro. */
+export function skin(cells,rim,thick){
+ const C=fuse(cells.filter(c=>area(c.xy)>1e-5).map(c=>({...c,xy:c.xy.slice()}))),pts=[];for(const c of [...C.map(c=>c.xy),rim])for(const q of c)if(!pts.some(v=>dist(v,q)<2e-6))pts.push(q);
+ const snap=q=>pts.find(v=>dist(v,q)<2e-6)||q,split=P=>P.map(snap).flatMap((a,i,L)=>{const b=L[(i+1)%L.length],u=sub(b,a),l=dot(u,u);if(l<1e-12)return [];return pts.map(q=>({q,t:dot(sub(q,a),u)/l,d:Math.abs(cross(sub(q,a),u))/Math.sqrt(l)})).filter(q=>q.t>=-1e-9&&q.t<1-1e-9&&q.d<3e-6).sort((x,y)=>x.t-y.t).map(q=>q.q)}).filter((q,i,L)=>q!==L[(i+1)%L.length]);
+ const id=new Map(pts.map((q,i)=>[q,i])),edges=new Map(),faces=[],creases=[],steps=[];for(const c of C){c.xy=split(c.xy);c.xy.forEach((a,i)=>{const b=c.xy[(i+1)%c.xy.length],k=[id.get(a),id.get(b)].sort((x,y)=>x-y).join();if(!edges.has(k))edges.set(k,[]);edges.get(k).push({c,a,b})})}
+ const z=(c,q,t)=>[q[0],q[1],val(c.f,q)+(t?thick:0)];for(const c of C)faces.push(c.xy.map(q=>z(c,q,1)),c.xy.map(q=>z(c,q,0)).reverse());
+ for(const L of edges.values()){const flat=L.length===2&&[L[0].a,L[0].b].every(q=>Math.abs(val(L[0].c.f,q)-val(L[1].c.f,q))<2e-5);if(L.length>2)return null;if(flat){if(!same(L[0].c.f,L[1].c.f))creases.push([L[0].a,L[0].b]);continue}for(const {c,a,b} of L)faces.push([z(c,a,0),z(c,b,0),z(c,b,1),z(c,a,1)]);if(L.length===2){const hi=val(L[0].c.f,L[0].a)+val(L[0].c.f,L[0].b)>val(L[1].c.f,L[0].a)+val(L[1].c.f,L[0].b)?0:1,u=L[hi],w=L[1-hi].c;steps.push({a:u.a,b:u.b,lo:[val(w.f,u.a),val(w.f,u.b)],hi:[val(u.c.f,u.a),val(u.c.f,u.b)]})}}
+ const Z=C.flatMap(c=>c.xy.map(q=>val(c.f,q)));return {faces,cells:C.map(({xy,f})=>({xy,f})),rim,area:C.reduce((s,c)=>s+area(c.xy),0),zMin:Math.min(...Z),zMax:Math.max(...Z)+thick,creases,steps}}
