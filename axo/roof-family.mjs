@@ -1,6 +1,6 @@
 /* Dimensioned rectangular roof family and quantities use the existing exact
  * roofSkin faces; these routines do not alter the generated building. */
-import {convexOutline,area2} from './roof-geometry.mjs?v=2';
+import {convexOutline,area2} from './roof-geometry.mjs?v=3';
 const rad=Math.PI/180,unit=v=>((v%360)+360)%360;
 export function roofRectFrame(points){
  const p=convexOutline(points);if(!p||p.length!==4)return null;

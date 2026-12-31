@@ -1,5 +1,5 @@
 /* Parametric roof command for AXO; applies one ordinary undoable spec edit. */
-import {wallRectangle,roofOutline,roofSkin} from './roof-geometry.mjs?v=2';
+import {wallRectangle,roofOutline,roofSkin} from './roof-geometry.mjs?v=3';
 import {roofRectFrame,roofRectPoints,acrossRoof,roofQuantities} from './roof-family.mjs';
 import {outline} from './pieces.mjs';
 import {MATS} from './colors.mjs';

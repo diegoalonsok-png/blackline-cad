@@ -31,8 +31,9 @@ const bounds=(p,n)=>{const a=p.map(q=>dot(q,n));return [Math.min(...a),Math.max(
 // Split at all affine equality lines, so each cell lies on one exact plane.
 const OROOT=1e-7;
 const pointIn=(p,q)=>{let inside=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside}return inside};
-function orthFrame(input){
- if(!Array.isArray(input)||input.length<6||input.length>16||input.some(q=>!Array.isArray(q)||q.length!==2||q.some(v=>!Number.isFinite(v)||Math.abs(v)>10000)))return null;
+/* free: cualquier contorno ortogonal simple (U, Z, varias alas); si no, sólo L y T. */
+function orthFrame(input,free=false){
+ if(!Array.isArray(input)||input.length<6||input.length>(free?40:16)||input.some(q=>!Array.isArray(q)||q.length!==2||q.some(v=>!Number.isFinite(v)||Math.abs(v)>10000)))return null;
  let p=dedupe(input.map(q=>q.slice()));if(p.length<6||Math.abs(area2(p))<.04)return null;if(area2(p)<0)p.reverse();
  const origin=p[0],u=sub(p[1],origin),L=Math.hypot(...u);if(L<.05)return null;const ex=u.map(v=>v/L),ey=[-ex[1],ex[0]],local=q=>[dot(sub(q,origin),ex),dot(sub(q,origin),ey)],world=q=>[origin[0]+q[0]*ex[0]+q[1]*ey[0],origin[1]+q[0]*ex[1]+q[1]*ey[1]];
  p=p.map(local);
@@ -40,7 +41,7 @@ function orthFrame(input){
  for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],v=sub(b,a);if(Math.min(Math.abs(v[0]),Math.abs(v[1]))>OROOT||Math.hypot(...v)<.05)return null}
  const xs=[],ys=[];for(const q of p){for(const [i,S] of [[0,xs],[1,ys]]){const old=S.find(v=>Math.abs(v-q[i])<OROOT);if(old===undefined)S.push(q[i]);else q[i]=old}}
  for(let i=p.length-1;i>=0;i--){const a=p[(i-1+p.length)%p.length],b=p[i],c=p[(i+1)%p.length];if(Math.abs(cross(sub(b,a),sub(c,b)))<EPS&&dot(sub(b,a),sub(c,b))>0)p.splice(i,1)}
- if(![6,8].includes(p.length)||!simpleOrth(p))return null;
+ if(!(free?p.length>=6&&p.length<=20:[6,8].includes(p.length))||!simpleOrth(p))return null;if(free)return {p,ex,ey,origin,world};
  const reflex=p.filter((q,i)=>cross(sub(q,p[(i-1+p.length)%p.length]),sub(p[(i+1)%p.length],q))<0);
  // Six vertices = L. Eight with two reflex vertices: only T (both
  // reflex corners at opposite ends of the same central crossbar side).
@@ -58,21 +59,23 @@ function simpleOrth(p){
  }
  return true;
 }
-export function roofOutline(input,mode='hip'){
+export function roofOutline(input,mode='hip',free=false){
  const c=convexOutline(input);if(c)return c;
- const f=mode==='hip'?orthFrame(input):null;return f?f.p.map(f.world):null;
+ const f=mode==='hip'||free?orthFrame(input,free):null;return f?f.p.map(f.world):null;
 }
 const hull=p=>{const U=[];for(const q of p)if(!U.some(v=>dist(v,q)<EPS))U.push(q);const a=U.sort((u,v)=>Math.round(u[0]/EPS)-Math.round(v[0]/EPS)||Math.round(u[1]/EPS)-Math.round(v[1]/EPS)),walk=S=>{const L=[];for(const q of S){while(L.length>=2&&cross(sub(L.at(-1),L.at(-2)),sub(q,L.at(-1)))<=EPS)L.pop();L.push(q)}L.pop();return L};return [...walk(a),...walk(a.slice().reverse())]};
-function orthHip(f,{pitch,eave,thick}){
+function orthHip(f,{pitch,eave,thick,mode='hip',direction=90}){
  const P=f.p,E=edges(P),rim=E.map((q,i)=>crossLine({...E[(i+E.length-1)%E.length],c:E[(i+E.length-1)%E.length].c+eave},{...q,c:q.c+eave}));
  if(rim.some(q=>!q)||!simpleOrth(rim)||area2(rim)+EPS<area2(P)||P.some(q=>!pointIn(rim,q)&&eave>OROOT))return {error:'eave'};
- const k=pitch/100,seg=rim.map((a,i)=>{const b=rim[(i+1)%rim.length];return [{n:[1,0],c:-Math.max(a[0],b[0])},{n:[-1,0],c:Math.min(a[0],b[0])},{n:[0,1],c:-Math.max(a[1],b[1])},{n:[0,-1],c:Math.min(a[1],b[1])}]});
- const F=[];for(const s of seg)for(const g of s)if(!F.some(q=>dist(q.n,g.n)<EPS&&Math.abs(q.c-g.c)<EPS))F.push(g);
- const lines=[];for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const d=less(F[i],F[j]),L=Math.hypot(...d.n);if(L<EPS)continue;const a=d.n[0]<-EPS||Math.abs(d.n[0])<EPS&&d.n[1]<0?-1/L:1/L;const g=scaled(d,a);if(!lines.some(q=>dist(q.n,g.n)<EPS&&Math.abs(q.c-g.c)<EPS))lines.push(g)}
- const X=[...new Set(rim.map(q=>q[0]))].sort((a,b)=>a-b),Y=[...new Set(rim.map(q=>q[1]))].sort((a,b)=>a-b),cells=[],winner=q=>seg.map(s=>s.reduce((a,b)=>value(a,q)>=value(b,q)?a:b)).reduce((a,b)=>value(a,q)<=value(b,q)?a:b),evalZ=q=>k*(value(winner(q),q)-eave);
+ const flat=mode!=='hip',k=flat?1:pitch/100,rise=pitch/100,seg=rim.map((a,i)=>{const b=rim[(i+1)%rim.length];return [{n:[1,0],c:-Math.max(a[0],b[0])},{n:[-1,0],c:Math.min(a[0],b[0])},{n:[0,1],c:-Math.max(a[1],b[1])},{n:[0,-1],c:Math.min(a[1],b[1])}]});
+ const F=[];let top=false;if(flat){/* Una agua, dos aguas o mariposa: planos sobre todo el contorno. */const a=direction*Math.PI/180,w=[Math.cos(a),Math.sin(a)],n=[dot(w,f.ex),dot(w,f.ey)],[lo,hi]=bounds(P,n),mid=(lo+hi)/2,m=n.map(v=>-v);top=mode==='butterfly';F.push(...(mode==='shed'?[scaled({n,c:-lo},rise)]:mode==='gable'?[scaled({n,c:-lo},rise),scaled({n:m,c:hi},rise)]:[scaled({n,c:-mid},rise),scaled({n:m,c:mid},rise)]))}else for(const s of seg)for(const g of s)if(!F.some(q=>dist(q.n,g.n)<EPS&&Math.abs(q.c-g.c)<EPS))F.push(g);
+ const pairs=F=>{const lines=[];for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const d=less(F[i],F[j]),L=Math.hypot(...d.n);if(L<EPS)continue;const a=d.n[0]<-EPS||Math.abs(d.n[0])<EPS&&d.n[1]<0?-1/L:1/L;const g=scaled(d,a);if(!lines.some(q=>dist(q.n,g.n)<EPS&&Math.abs(q.c-g.c)<EPS))lines.push(g)}return lines},lines=flat||rim.length<=8?pairs(F):[];
+ const X=[...new Set(rim.map(q=>q[0]))].sort((a,b)=>a-b),Y=[...new Set(rim.map(q=>q[1]))].sort((a,b)=>a-b),cells=[],winner=q=>flat?F.reduce((a,b)=>(value(a,q)<=value(b,q))!==top?a:b):seg.map(s=>s.reduce((a,b)=>value(a,q)>=value(b,q)?a:b)).reduce((a,b)=>value(a,q)<=value(b,q)?a:b),edge=flat?0:eave,evalZ=q=>k*(value(winner(q),q)-edge);
  for(let i=0;i+1<X.length;i++)for(let j=0;j+1<Y.length;j++){const x=X[i],y=Y[j],X1=X[i+1],Y1=Y[j+1];if(!pointIn(rim,[(x+X1)/2,(y+Y1)/2]))continue;
-  let S=[[[x,y],[X1,y],[X1,Y1],[x,Y1]]];for(const l of lines)S=S.flatMap(p=>{const a=p.map(q=>value(l,q));if(Math.max(...a)<=EPS||Math.min(...a)>=-EPS)return [p];return [clip(p,l),clip(p,scaled(l,-1))].filter(q=>q.length>=3&&area2(q)>EPS)});
-  for(const xy of S){const q=xy.reduce((s,v)=>[s[0]+v[0]/xy.length,s[1]+v[1]/xy.length],[0,0]),g=winner(q);if(xy.some(v=>Math.abs(value(g,v)*k-eave*k-evalZ(v))>1e-6))return {error:'partition'};cells.push({xy,f:scaled(g,k,-eave*k)})}
+  let S=[[[x,y],[X1,y],[X1,Y1],[x,Y1]]],near=lines;
+  if(!flat&&rim.length>8){/* Sólo cuentan los lados que pueden ganar en esta celda: la distancia varía a lo sumo lo que se avanza. */const c=[(x+X1)/2,(y+Y1)/2],w=Math.max(X1-x,Y1-y)/2,D=seg.map(s=>Math.max(...s.map(g=>value(g,c)))),m=Math.min(...D),G=[];seg.forEach((s,i)=>{if(D[i]-w<=m+w+EPS)for(const g of s)if(!G.some(q=>dist(q.n,g.n)<EPS&&Math.abs(q.c-g.c)<EPS))G.push(g)});near=pairs(G)}
+  for(const l of near)S=S.flatMap(p=>{const a=p.map(q=>value(l,q));if(Math.max(...a)<=EPS||Math.min(...a)>=-EPS)return [p];return [clip(p,l),clip(p,scaled(l,-1))].filter(q=>q.length>=3&&area2(q)>EPS)});
+  for(const xy of S){const q=xy.reduce((s,v)=>[s[0]+v[0]/xy.length,s[1]+v[1]/xy.length],[0,0]),g=winner(q);if(xy.some(v=>Math.abs(value(g,v)*k-edge*k-evalZ(v))>1e-6))return {error:'partition'};cells.push({xy,f:scaled(g,k,-edge*k)})}
  }
  if(Math.abs(cells.reduce((s,c)=>s+area2(c.xy),0)-area2(rim))>Math.max(1e-6,area2(rim)*1e-7))return {error:'partition'};
  // Coalesce exact coplanar adjacent cells only if their union is convex.
@@ -91,13 +94,13 @@ function orthHip(f,{pitch,eave,thick}){
  if([...edgeMap.values()].some(a=>a.length>2)||ring.some((a,i)=>edgeMap.get(edgeKey(a,ring[(i+1)%ring.length]))?.length!==1)||[...edgeMap.values()].filter(a=>a.length===1).length!==ring.length)return {error:'partition'};
  const creases=[...edgeMap.values()].filter(a=>a.length===2&&(dist(a[0].f.n,a[1].f.n)>EPS||Math.abs(a[0].f.c-a[1].f.c)>EPS)).map(a=>[f.world(a[0].a),f.world(a[0].b)]);
  const localZ=cells.flatMap(c=>c.xy.map(evalZ)),worldCells=cells.map(c=>({xy:c.xy.map(f.world),f:{n:[c.f.n[0]*f.ex[0]+c.f.n[1]*f.ey[0],c.f.n[0]*f.ex[1]+c.f.n[1]*f.ey[1]],c:c.f.c-dot([c.f.n[0]*f.ex[0]+c.f.n[1]*f.ey[0],c.f.n[0]*f.ex[1]+c.f.n[1]*f.ey[1]],f.origin)}}));
- return {faces,cells:worldCells,rim:rim.map(f.world),area:area2(rim),zMin:Math.min(...localZ),zMax:Math.max(...localZ)+thick,mode:'hip',orthogonal:true,creases};
+ return {faces,cells:worldCells,rim:rim.map(f.world),area:area2(rim),zMin:Math.min(...localZ),zMax:Math.max(...localZ)+thick,mode,orthogonal:true,creases};
 }
 
-export function roofSkin(input,{mode='hip',pitch=35,direction=90,eave=.3,thick=.18}={}){
- const p=convexOutline(input),orth=!p&&mode==='hip'?orthFrame(input):null;if(!p&&!orth)return {error:'convex'};
+export function roofSkin(input,{mode='hip',pitch=35,direction=90,eave=.3,thick=.18,free=false}={}){
+ const p=convexOutline(input),orth=!p&&(mode==='hip'||free&&mode!=='mansard')?orthFrame(input,free):null;if(!p&&!orth)return {error:'convex'};
  if(!['shed','gable','hip','butterfly','mansard'].includes(mode)||![pitch,direction,eave,thick].every(Number.isFinite)||pitch<5||pitch>150||eave<0||eave>3||thick<.02||thick>1)return {error:'parameters'};
- if(orth)return orthHip(orth,{pitch,eave,thick});
+ if(orth)return orthHip(orth,{pitch,eave,thick,mode,direction});
  const rim=eaveOutline(p,eave);if(!rim)return {error:'eave'};
  const k=pitch/100,a=direction*Math.PI/180,n=[Math.cos(a),Math.sin(a)],[lo,hi]=bounds(p,n),mid=(lo+hi)/2;
  let F,max=false;
