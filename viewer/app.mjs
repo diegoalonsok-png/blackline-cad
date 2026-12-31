@@ -95,10 +95,10 @@ async function extractPdfPage(no,ratio=null,kind='scale'){
   s.ratio=ratio;s.dxf=ratio===null?null:dxf;s.scaleKind=ratio===null?null:kind;s.busy=false;
   if(ratio!==null)$('pdf-scale').value=String(+ratio.toFixed(8));
   setParsed(r,s.file,ratio===null?0:6,ratio===null?'pdf-paper':'pdf-model');
- }catch(e){if(token!==epoch||pdfState!==s)return;s.error=pdfError(e);s.busy=false;msg('load-status',s.file.name+' · '+L('Page not converted','Página no convertida'),'error');render()}
+ }catch(e){if(token!==epoch||pdfState!==s)return;s.error=pdfError(e);s.busy=false;if(e?.message==='No vector linework'&&globalThis.BLACKLINE_IMAGE){syncPdfControls();globalThis.BLACKLINE_IMAGE.fromPdf(s.doc,no,s.file.name).catch(()=>{});return}msg('load-status',s.file.name+' · '+L('Page not converted','Página no convertida'),'error');render()}
 }
 async function load(file){
- if(!file)return;const name=file.name||'',ext=name.split('.').at(-1).toLowerCase();if(!['dxf','dwg','pdf'].includes(ext)){msg('load-status',L('Choose a DXF, DWG or PDF file.','Elegí un archivo DXF, DWG o PDF.'),'error');return}if(file.size>limit){msg('load-status',L('The file exceeds the 40 MB local limit.','El archivo supera el límite local de 40 MB.'),'error');return}
+ if(!file)return;const name=file.name||'',ext=name.split('.').at(-1).toLowerCase(),image=globalThis.BLACKLINE_IMAGE;if(image?.is(file)){image.open(file);return}image?.begin();if(!['dxf','dwg','pdf'].includes(ext)){msg('load-status',L('Choose a DXF, DWG or PDF file.','Elegí un archivo DXF, DWG o PDF.'),'error');return}if(file.size>limit){msg('load-status',L('The file exceeds the 40 MB local limit.','El archivo supera el límite local de 40 MB.'),'error');return}
  const token=++epoch;cancelWorkers();closePdf();clearDrawing();msg('load-status',L('Opening locally…','Abriendo localmente…'));
  try{if(ext==='pdf'){const doc=await openVectorPdf(file);if(token!==epoch){await doc.destroy();return}pdfState={doc,file,pageNo:null,ratio:null,dxf:null,busy:false,exporting:false,error:'',info:null,exported:false};
   const selector=$('pdf-page'),choose=document.createElement('option');choose.value='';choose.textContent=L('Choose page','Elegí página');selector.append(choose);for(let i=1;i<=doc.numPages;i++){const opt=document.createElement('option');opt.value=String(i);opt.textContent=String(i)+' / '+doc.numPages;selector.append(opt)}selector.value=doc.numPages===1?'1':'';msg('load-status',name+' · '+doc.numPages+' '+L('page(s)','página(s)'));syncPdfControls();openPanel('pdf-panel');if(doc.numPages===1)await extractPdfPage(1);return}

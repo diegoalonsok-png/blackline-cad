@@ -8,7 +8,7 @@ import {kitchenOf} from './cocina.mjs';
 import {interpret} from './lectura.mjs';
 /* Blackline Axo · plantas DXF y DWG (23 dic 2026): se abren a escala y sus muros se pueden levantar. */
 import {framesOf,fitFrames,windowIds,removeDuplicatePiers,overlaps} from './ventanas.mjs';
-import '../cad-overhead.js';import '../cad-plan-view.js';import {read} from './vanos.mjs';import {levelsOf,stack} from './niveles.mjs?v=5';const EAVES=.22;/* espesor de la losa que sigue el alero dibujado */
+import '../cad-overhead.js';import '../cad-plan-view.js';import {read} from './vanos.mjs';import {levelsOf,stack} from './niveles.mjs?v=6';const EAVES=.22;/* espesor de la losa que sigue el alero dibujado */
 /** Hojas de una puerta plegable: siempre pares, de unos 65 cm. */
 export const foldsOf=w=>Math.max(2,Math.min(12,Math.round(w/.65/2)*2));
 const TAU=Math.PI*2,MM={1:25.4,2:304.8,4:1,5:10,6:1000,14:100},HIDE=/defpoints|cota|dim|texto?|text|hatch|sombre|\beje|axis|gri[dl]|viewport|auxiliar/i,GREEN=/plant(?:a?s)?$|planta?s?\b(?!a? (?:alta|baja))|arbol|árbol|tree|veget|person|people|gente|audit/i,RANK=[/muro|wall|pared|tabique|mamp|estruct|column/i,/puert|door|ventan|window|carp|vidri|glas|marco|batient|hoja/i,/escal|stair|bañ|sanit|cocin|artef|solad|proyec/i],rank=n=>{if(GREEN.test(n)&&!RANK[0].test(n))return 9;const i=RANK.findIndex(r=>r.test(n));return i<0?4:i};
