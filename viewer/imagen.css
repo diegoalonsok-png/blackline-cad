@@ -53,3 +53,5 @@ body[data-start=yes] main,body[data-image=yes] main{position:relative}
 @media(max-width:900px){#start{grid-template-columns:1fr;align-content:start}.start-text{padding:30px 20px 26px}#start-compare{border-left:0;border-top:1px solid var(--rule);min-height:360px}#image-stage{grid-template-columns:1fr;grid-template-rows:minmax(300px,1fr) auto;overflow:auto}#image-stage #image-panel{border-left:0;border-top:1px solid var(--rule)}}
 #image-stage .pair .go{padding:0 8px;white-space:nowrap}
 #start label.go{color:#fff}#image-stage .image-check{flex-direction:row;margin:0}
+
+#image-match{margin:12px 0 0;font-size:.94rem;color:var(--soft)}#image-match b{font-size:1.35rem;font-weight:680;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}#image-match[data-ok=yes] b{color:#1d5c39}#image-match[hidden]{display:none}
