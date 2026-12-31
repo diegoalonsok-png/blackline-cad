@@ -418,3 +418,9 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `axo/niveles.mjs`: para separar dos pisos sin título, un contorno de muro cuenta por sus lados.
 - Mind: `mend()` en `live-facts.mjs` corrige errores de tipeo en temperatura, pronóstico, cotización, weather y forecast. Una imagen adjunta con «pasalo a dxf» se convierte en la conversación.
 - Límites: los textos quedan como trazos (capa TEXTOS-IMAGEN), sin leer las letras; medido con 17 imágenes hechas a partir de plantas propias, no con escaneos de terceros.
+
+## 31 dic 2026 — Mind al instante, cortes C y D, losa y puertas
+- `mind/al-instante.mjs`: hora, fecha, cuentas, días que faltan y saludos con el reloj del equipo; `lookUp` muestra la enciclopedia de Search mientras el modelo escribe y queda como respuesta si la IA no puede.
+- Láminas: Corte C–C y D–D siempre en la lista, apagados (`thirdCut`, ids `cross2` y `long2`); no volver a prenderlos solos.
+- `axo/niveles.mjs` `toFace`: la losa llega a la cara exterior del muro y sobresale 2 cm.
+- `axo/revision.mjs` `sameDoors` (regla del responsable): cada puerta toma el ancho de su hoja dibujada y las de dormitorio salen iguales, salvo la que el dibujante hizo 10 cm distinta o más.
