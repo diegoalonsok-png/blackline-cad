@@ -480,3 +480,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Mind contesta en el idioma en que le escriben y no nombra programas de CAD de otras empresas.
 - «Mis bloques» (`cad2d-my-blocks`, en este navegador) es una sola biblioteca: la galería de ArqAssist en CAD2D3D, Mind y `/blocks/` (`blocks/mis-bloques.js`).
 - De una foto en perspectiva no se inventa la vista en planta: se usa el símbolo del objeto con la medida dada, y Mind lo dice. Un dibujo de líneas sí se calca.
+
+## 31 dic 2026 — Conversor de imagen: pasadas de chequeo
+- Pedido del responsable: que el paso de JPG/PNG a DXF/DWG deje **todo** el plano hecho con bloques de la biblioteca, contados, en el sentido de la imagen y cada uno en su capa.
+- `missed()` vuelve a mirar la tinta que no quedó dibujada. `convert/plano-chequeo.mjs` recorre lo que queda en líneas y lo cambia por sofá, silla, taburete, mesa de luz, mesa ratona, placard, alfombra, mesada con bacha o anafe, heladera o corrediza. Las marcas de eje van a EJES.
+- Lo que no se reconoce no se inventa: `doubts` marca esas zonas en el plano y la persona dice qué son.
