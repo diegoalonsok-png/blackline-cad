@@ -6,9 +6,10 @@ import {settle} from './sheets.mjs';
 import {unresolved} from './revision.mjs';
 import {drainageAudit,repairDrainage} from './drainage.mjs';
 import {sanitaryOrientation} from './sanitary-orientation.mjs';
+import {roomRules} from './reglas-ambiente.mjs';
 import {gradeAudit} from './access-grade.mjs';
 
-const review=({levels,extra,model})=>{const rows=levels.flatMap((L,i)=>look(L).map(e=>({...e,floor:i}))),seen=new Set(rows.filter(e=>e.drainage).map(e=>e.code+'|'+e.piece));return [...rows,...drainageAudit(extra).filter(e=>!seen.has(e.code+'|'+e.piece)),...(!levels.length?gradeAudit(model.spec,model):[]),...sanitaryOrientation({levels,extra,model}).issues]};
+const review=({levels,extra,model})=>{const rows=levels.flatMap((L,i)=>look(L).map(e=>({...e,floor:i}))),seen=new Set(rows.filter(e=>e.drainage).map(e=>e.code+'|'+e.piece));return [...rows,...drainageAudit(extra).filter(e=>!seen.has(e.code+'|'+e.piece)),...(!levels.length?gradeAudit(model.spec,model):[]),...sanitaryOrientation({levels,extra,model}).issues,...roomRules({levels,extra}).issues.filter(e=>!(e.gap!==undefined&&rows.some(q=>q.floor===e.floor&&/pared/.test(q.es)&&q.es.startsWith(e.es.split(':')[0]))))]};
 function safer(before,after,a,b){
  if(before.levels.length!==after.levels.length||before.extra.length!==after.extra.length||
     before.made.length!==after.made.length||unresolved({openings:before.made},after.made).length)return false;
@@ -25,6 +26,8 @@ export function review3D(model,{repair=false}={}){
  let cur=scene(model.spec,[],model),left=review(cur),fixed=0,passes=0;
  const initial=left;
  if(repair){const f=sanitaryOrientation(cur,{repair:true});if(f.fixed){cur=scene({...cur.model.spec,extra:f.extra});left=review(cur);fixed+=f.fixed}}
+ /* Reglas de ambiente: se corrigen siempre, al construir y al armar láminas. */
+ const rules=()=>{for(let i=0;i<3;i++){const f=roomRules(cur,{repair:true});if(!f.fixed)return;const next=scene({...cur.model.spec,extra:f.extra});if(next.levels.length!==cur.levels.length)return;cur=next;left=review(cur);fixed+=f.fixed}};if(repair)rules();
  if(repair){const d=repairDrainage(cur.extra);if(d.fixed){cur=scene({...cur.model.spec,extra:d.extra});left=review(cur);fixed+=d.fixed}}
  while(repair&&passes<4&&left.some(e=>e.moves?.length||e.doors?.length)){
   const edits=cur.levels.map(L=>{
@@ -40,6 +43,7 @@ export function review3D(model,{repair=false}={}){
   if(!safer(cur,next,left,after))break;
   cur=next;left=after;fixed+=n;
  }
+ if(repair)rules();
  return {model:cur.model,levels:cur.levels.length,initial,left,fixed,passes};
 }
 

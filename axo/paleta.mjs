@@ -15,10 +15,10 @@ export function catalogue(){
   if(!g)continue;
   if(o==='door'||o==='window'){
    const door=o==='door';
-   for(const [st,a,b,w=door?.9:1.5,h=door?2.1:1.2,sill=door?0:.9] of stylesOf(door)){
+   for(const [st,a,b,w=door?.9:1.5,h=door?2.1:1.2,sill=door?0:.9] of [...stylesOf(door)].sort((a,b)=>+!!bimOf({door,st:b[0]})?.mod-+!!bimOf({door,st:a[0]})?.mod)){
     const spec=bimOf({door,st});
-    const tags=/pocket/.test(spec?.op)?'corrediza embutida sliding pocket':/sliding/.test(spec?.op)?'corredera corrediza sliding':'';
-    list.push({id:o+':'+st,o,g,en:en+' · '+a,es:es+' · '+b,p:{w,h,sill,st},tags,operation:spec?.op||'standard',finish:spec?.tone});
+    const tags=(spec?.mod?'moderna moderno modern minimalista manija handle ':'')+(/pocket/.test(spec?.op)?'corrediza embutida sliding pocket':/sliding/.test(spec?.op)?'corredera corrediza sliding':'');
+    list.push({id:o+':'+st,o,g,en:en+' · '+a,es:es+' · '+b,p:{w,h,sill,st},tags,operation:spec?.mod?'modern':spec?.op||'standard',finish:spec?.tone});
    }
   }else if(o==='wall'){
    for(const [mt,t] of Object.entries({plaster:[.1,.15,.2],brick:[.12,.15,.18,.25,.3,.45],whitebrick:[.12,.18,.3],block:[.12,.15,.2],concrete:[.15,.18,.2,.25,.3],stone:[.3,.45],wood:[.12,.18],cladding:[.15],metal:[.1],glass:[.08]}).flatMap(([k,a])=>a.map(n=>[k,n]))){
@@ -76,7 +76,7 @@ export function mountPalette(A,ed,blocks,detail){
     field.setAttribute('aria-label',title);
     if(rows.some(([k])=>value===k))field.value=value;
    };
-   fill(op,[['standard','Clásicas','Classic'],...(cat==='door'?DOOR_MODELS:WINDOW_MODELS)],t('Opening','Apertura'));
+   fill(op,[['modern','Modernas','Modern'],['standard','Clásicas','Classic'],...(cat==='door'?DOOR_MODELS:WINDOW_MODELS)],t('Opening','Apertura'));
    fill(finish,FIN,t('Finish','Acabado'));
   }
   function kinds(){
