@@ -306,6 +306,8 @@ class Room:
         for ax,pos,a,b in s.d: (X if ax=='v' else Y).append(pos)
         for q in s.p:
             for v in (q[2] if q[0]=='poly' else [(q[2][0]-q[3],q[2][1]-q[3]),(q[2][0]+q[3],q[2][1]+q[3])] if q[0]=='circ' else []): X.append(v[0]); Y.append(v[1])
+        for q in s.p:   # el título y el nivel también entran en la vista
+            if q[0]=='text': X+=[q[2][0]-q[4]*len(q[3])*.3,q[2][0]+q[4]*len(q[3])*.3]; Y+=[q[2][1]-q[4],q[2][1]+q[4]]
         g=max(th*1.9,max(max(X)-min(X),max(Y)-min(Y))*.03); x0,x1,y0,y1=min(X)-g,max(X)+g,min(Y)-g,max(Y)+g; W,H=x1-x0,y1-y0; k=640/max(W,H); f=lambda v:('%.1f'%v).rstrip('0').rstrip('.'); P=lambda q:f((q[0]-x0)*k)+' '+f((y1-q[1])*k)
         sw={'MUROS':2.2,'PISO':.5,'GRIFERIA':.7,'PLACARD':.7,'ALACENAS':.7,'VENTANAS':.9}; o=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" width="%d" height="%d"><rect width="100%%" height="100%%" fill="#fff"/><g stroke="#14181c" fill="none" stroke-linejoin="round" stroke-linecap="round">'%(f(W*k),f(H*k),W*k,H*k)]
         body=[]
