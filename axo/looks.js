@@ -1,6 +1,6 @@
 /* Blackline Axo · tintas. */
 /* Luz teatral: el sol entra sólo por las ventanas y todo lo demás queda en una sombra pareja. c: tono de la sombra. */
-export const DRAMA={teatral:{c:[.62,.61,.6],alt:27},'teatral-verde':{c:[.54,.53,.54],alt:33}};
+export const DRAMA={teatral:{c:[.66,.65,.64],alt:27},'teatral-verde':{c:[.58,.57,.58],alt:33}};
 export const LOOKS={
  teatral:{paper:'#ffffff',line:'#2b2928',cut:'#4a4846',wallSide:'#f7f3ef',floor:['#f1ebe6',5],rooms:{bath:['#f3efec',7],kitchen:['#f1ebe6',5]},mono:true,inks:['#fbf8f5','#e3d2c4','#e6cfc8','#dcc6b0','#f7f4f1','#34312f','#fbfdfd','#a7ad98'],ground:'#f3efeb',edge:'#d5d0cb',shade:'#c9c4bf'},
  'teatral-verde':{paper:'#ffffff',line:'#1d4a2a',cut:'#1d4a2a',wallSide:'#ffffff',floor:['#ffffff',5],rooms:{bath:['#ffffff',7]},mono:true,inks:['#ffffff','#f4f6f3','#eef1ec','#e6ece3','#ffffff','#1d3d26','#f6fbf6','#2f6138'],ground:'#ffffff',edge:'#d2dad2',shade:'#c8cfc8'},
