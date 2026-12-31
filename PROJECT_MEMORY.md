@@ -464,3 +464,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Reglas del responsable: lo exportado respeta capas, bloques y espesores; **ningún espesor pasa de 0,30 mm** (muros 0,30); todo PorCapa. Tabla única en `axo/lamina-dxf.mjs` `STD` (nombres, color y espesor de la biblioteca; USA con nombres A-, P-, S-).
 - Si el plano cargado traía sus capas, la lámina sale con esos nombres (`ownLayers`). Lo que se ve detrás del corte o en fachada va en `CAPA-VISTA`; los rellenos, en `CAPA-RELLENO`.
 - Cada puerta, ventana, artefacto y mueble de la planta sale como bloque (`data-block`); los iguales comparten definición.
+
+## 31 dic 2026 — Imprimir lo exportado
+- Un DWG sin configuración de página sale con hoja de 0 × 0 y ningún CAD lo imprime. `sheetDXF` escribe la hoja real (ISO/IRAM o ARCH), Modelo a su escala y una presentación «Lamina»/«Sheet» con su ventana. `cad-pagina.mjs` agrega una A3 ajustada a cualquier DXF sin presentaciones antes de convertirlo a DWG.
+- Al abrir un archivo con presentaciones, CAD2D3D imprime en ese papel y a esa escala, sin sumar marco propio.
+- Pedido del responsable: **las marcas de corte y los ejes nunca en rojo**, ni en la exportación ni impresos.

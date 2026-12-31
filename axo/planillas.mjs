@@ -1,5 +1,5 @@
 /* Lámina de planillas: aberturas, solados, artefactos, zócalos y muros por ambiente. Todo sale medido del modelo. */
-import {kindOf} from './electrica.mjs?v=6';import {finishFor} from './room-finish.mjs?v=5';import {MATS} from './colors.mjs';
+import {kindOf} from './electrica.mjs?v=8';import {finishFor} from './room-finish.mjs?v=5';import {MATS} from './colors.mjs';
 const sum=(l,f)=>l.reduce((a,q)=>a+(Number.isFinite(f(q))?f(q):0),0);
 /* Solado que se propone mientras el ambiente no tenga uno asignado. */
 const PROPOSED=[[/bath|toilet|powder|laundry|kitchen/i,{US:['Porcelain tile, slip-resistant','Porcelanato antideslizante'],AR:['Porcelain tile, slip-resistant','Porcelanato antideslizante']}],[/garage|carport/i,{US:['Sealed concrete','Hormigón sellado'],AR:['Smooth concrete screed','Cemento alisado']}],[/terrace|patio|porch|balcony|deck|gallery/i,{US:['Exterior porcelain paver','Porcelanato exterior'],AR:['Exterior tile, slip-resistant','Cerámico exterior antideslizante']}],[/bed|closet|dressing|office|study/i,{US:['Engineered wood','Madera multicapa'],AR:['Engineered wood','Madera multicapa']}],[/./,{US:['Porcelain tile','Porcelanato'],AR:['Porcelain tile','Porcelanato']}]];

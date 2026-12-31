@@ -10270,10 +10270,13 @@ function cadImportDXFLayouts(list){
    return {x:+v.x.toFixed(3),y:+v.y.toFixed(3),w:+v.w.toFixed(3),h:+v.h.toFixed(3),cx:v.cx,cy:v.cy,scale:n,label:false,frozenLayers:(v.frozen||[]).map(nm=>state.layers.find(l=>l.name===nm)?.id).filter(Boolean)};
   });
   const paper=named(L.w,L.h);
-  return {name:String(L.name||('Layout '+(i+1))).slice(0,30),state:{...clone(base),paper,paperW:Math.max(L.w,L.h),paperH:Math.min(L.w,L.h),orientation:L.w>=L.h?'landscape':'portrait',margin:0,title:false,viewports:vps,titleFields:{...(base.titleFields||{}),plano:String(L.name||'').slice(0,80),lamina:''}}};
+  return {name:String(L.name||('Layout '+(i+1))).slice(0,30),state:{...clone(base),paper,paperW:Math.max(L.w,L.h),paperH:Math.min(L.w,L.h),orientation:L.w>=L.h?'landscape':'portrait',margin:0,title:false,frame:'none',viewports:vps,titleFields:{...(base.titleFields||{}),plano:String(L.name||'').slice(0,80),lamina:''}}};
  });
  cadLayouts=out;cadLayoutIdx=0;applyLayoutState(out[0].state);
  try{renderLayoutTabs();localStorage.setItem(CAD_LAYOUTS_KEY,JSON.stringify({index:0,list:cadLayouts.map(l=>({name:l.name,state:l.state}))}))}catch(e){}
+ /* El modelo se imprime en el papel que trae el archivo; si la hoja es una sola ventana a escala, también a esa escala. */
+ {const v=out[0].state,q=v.viewports.length===1&&v.viewports[0];$('paper').value=v.paper;$('orientation').value=v.orientation;if(v.paper==='CUSTOM'){$('paperW').value=v.paperW;$('paperH').value=v.paperH}
+  if(q&&q.w*q.h>.9*v.paperW*v.paperH){const o=[...$('plotScale').options].some(e=>e.value===String(q.scale));$('plotScale').value=o?String(q.scale):'custom';if(!o)$('customScale').value=q.scale;$('plotMargin').value='0'}}
  return out.length;
 }
 function cadApplyParsedDXF(parsed,name,reportContext={}){
@@ -11077,7 +11080,7 @@ function cadCtbInk(c,m){if(!(m.gray||m.screen<100)||!/^#[0-9a-f]{6}$/i.test(c))r
 /* Estilo visual de una ventana gráfica (26 dic 2026): grises y sólo líneas, además de los estilos de la hoja. */
 const CAD_VP_LOOKS=['color','mono','mono-hatch','gray','line','ctb'];
 function cadVpStyle(v,base){return CAD_VP_LOOKS.includes(v?.look)?v.look:base}
-function colorOutput(e,o){if(e.wipeout)return '#ffffff';if(o.style==='gray')return cadCtbInk(colorOutput(e,{...o,style:'color'}),{gray:true});if(o.style==='line')return e.type==='hatch'&&e.hatchStyle&&e.hatchStyle!=='solid'&&!cadIsGradient(e)?'#7a7a7a':'#161616';if(e.tone)return e.tone;/* Plano con su propia hoja clara: en blanco y negro sus rellenos claros quedan en gris o blanco, no en negro. */if(e.type==='hatch'&&(o.style==='mono'||o.style==='ctb'&&!cadCtbEntry(e))&&(!e.hatchStyle||e.hatchStyle==='solid')){const q=cadHexLum(e.color||layerFor(e)?.color);if(q&&q.l>.6&&cadLightSheetVisible(true)){const g=Math.round(255*(.2126*q.r+.7152*q.g+.0722*q.b)).toString(16).padStart(2,'0');return '#'+g+g+g}}if(o.style==='ctb'){const m=cadCtbEntry(e),src=cadSrcColor(e);if(!m)return '#161616';return cadCtbInk(m.color==='object'?cadNearWhite(src)?'#161616':src:m.color,m)}if(o.style==='mono-hatch')return e.type==='hatch'?(e.color||layerFor(e).color):'#161616';return o.style==='mono'?'#161616':(e.color||layerFor(e).color)}
+function colorOutput(e,o){if(e.wipeout)return '#ffffff';if(o.style==='gray')return cadCtbInk(colorOutput(e,{...o,style:'color'}),{gray:true});if(o.style==='line')return e.type==='hatch'&&e.hatchStyle&&e.hatchStyle!=='solid'&&!cadIsGradient(e)?'#7a7a7a':'#161616';if(e.tone)return e.tone;/* Plano con su propia hoja clara: en blanco y negro sus rellenos claros quedan en gris o blanco, no en negro. */if(e.type==='hatch'&&(o.style==='mono'||o.style==='ctb'&&!cadCtbEntry(e))&&(!e.hatchStyle||e.hatchStyle==='solid')){const q=cadHexLum(e.color||layerFor(e)?.color);if(q&&q.l>.6&&cadLightSheetVisible(true)){const g=Math.round(255*(.2126*q.r+.7152*q.g+.0722*q.b)).toString(16).padStart(2,'0');return '#'+g+g+g}}if(o.style==='ctb'){const m=cadCtbEntry(e),src=cadSrcColor(e);if(!m)return '#161616';return cadCtbInk(m.color==='object'?cadNearWhite(src)?'#161616':src:m.color,m)}if(o.style==='mono-hatch')return e.type==='hatch'&&!/MARCAS?[-_ ]?(DE[-_ ]?)?CORTE|SYMB-SECT|SECTION[-_ ]?MARK|NIVELES|ANNO-ELEV/i.test(layerFor(e)?.name||'')?(e.color||layerFor(e).color):'#161616';return o.style==='mono'?'#161616':(e.color||layerFor(e).color)}
 function escXML(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function makeSVG(o){
  if(o.viewports?.length&&!o.__vp){
