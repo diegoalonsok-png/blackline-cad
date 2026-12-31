@@ -81,7 +81,14 @@ test('Tour assets, anchors, native controls and accessible descriptions exist',(
   const films=[...html.matchAll(/<video ([^>]+)>/g)];
   assert.equal(films.length,33); // Existing 32 tours plus the real DWG/DXF Viewer tutorial.
   const viewer=html.match(/<figure class="film" data-film="viewer">\s*<video ([^>]+)>/);assert.ok(viewer,'Viewer tutorial included');
-  for(const attribute of ['src="media/viewer-en.mp4"','data-src-es="media/viewer-es.mp4"','poster="media/viewer-en.webp"','data-poster-es="media/viewer-es.webp"','aria-describedby="viewer-info"'])assert.ok(viewer[1].includes(attribute),attribute);
+  const attrs=Object.fromEntries([...viewer[1].matchAll(/([a-z-]+)="([^"]+)"/g)].map(m=>[m[1],m[2]]));
+  for(const [attribute,file] of Object.entries({src:'viewer-en.mp4','data-src-es':'viewer-es.mp4',poster:'viewer-en.webp','data-poster-es':'viewer-es.webp'})){
+    assert.equal(attrs[attribute].split('?')[0],'media/'+file,attribute);
+    assert.match(attrs[attribute],/\?v=[a-z0-9-]+$/i,'Explicit cache version');
+  }
+  assert.equal(attrs['aria-describedby'],'viewer-info');
+  const film=html.match(/<figure class="film" data-film="viewer">([\s\S]*?)<\/figure>/)[1];
+  assert.deepEqual([...film.matchAll(/data-start="([\d.]+)" data-start-es="([\d.]+)"/g)].map(m=>m.slice(1).map(Number)),[[0,0],[2.5,2.5],[5.5,5.5],[8.25,8.25]]);
   assert.ok(ids.includes('viewer-info'));
   assert.ok(html.includes('id="heroDrawing"') && html.includes('id="heroTour"'));
   for (const [,attrs] of films){
@@ -96,4 +103,37 @@ test('Tour assets, anchors, native controls and accessible descriptions exist',(
       }
     }
   }
+});
+
+test('Casa Pinos keeps the source intact, the four openings and the adjustable fins',async()=>{
+  const {pines}=await import('../portal/pines.mjs');
+  const {variant,nominal,cutList}=await api;
+  const sample=pines(source);
+  assert.deepEqual(source,JSON.parse(read('assets/pabellon.3djson')));
+  assert.deepEqual(sample.records.flatMap(r=>r.openings),source.records.flatMap(r=>r.openings));
+  assert.ok(sample.records.some(r=>r.name==='Hogar'));
+  assert.equal(sample.records.filter(r=>r.name.startsWith('Pérgola ')).length,10);
+  const roofs=sample.records.filter(r=>r.name.startsWith('Cubierta'));
+  const area=roofs.reduce((a,r)=>a+r.w*r.d,0);
+  assert.ok(Math.abs(area+.9*2.05-11.4*6.75)<1e-7);
+  for(const count of [4,8,14]) {
+    const copy=variant(sample,{...nominal,count,depth:800,angle:55});
+    const ids=copy.model.records.flatMap(r=>[r.id,...r.openings.map(o=>o.id)]);
+    assert.equal(ids.length,new Set(ids).size);
+    assert.ok(copy.model.records.every(r=>['slab','wall'].includes(r.type) && [r.w,r.d,r.h].every(v=>v>=.01)));
+    assert.equal(cutList(copy).trim().split('\n').length,1+count);
+  }
+});
+
+test('Pilar details fit both original sheets, and the façade has its own preview',()=>{
+  const h=read('portal/index.html');
+  const boxes=[...h.matchAll(/data-box="([\d ]+)"/g)];
+  assert.equal(boxes.length,6);
+  for (const [,q] of boxes) {
+    const [x,y,w,d]=q.split(' ').map(Number);
+    assert.ok(x>=0&&y>=0&&w>0&&d>0&&x+w<=2000&&y+d<=1764);
+  }
+  assert.ok(h.includes('src="media/pavilion-pines.webp"'));
+  assert.ok(fs.statSync(path.join(root,'portal/media/pavilion-pines.webp')).size<550000);
+  for(const lang of ['en','es'])assert.ok(h.includes('data-src-'+lang+'="media/lamina-pilar-'+lang+'.webp"'));
 });
