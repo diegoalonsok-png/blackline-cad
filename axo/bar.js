@@ -1,7 +1,7 @@
 /* Blackline Axo · barras de herramientas siempre a la vista, con dibujo y nombre (23 dic 2026). Se prenden y apagan (H), cada grupo se pliega
    y todas pueden quedar transparentes. Los menús de arriba guardan la lista completa.
    No tiene lógica propia: cada entrada es una pieza de la paleta o un comando que también se puede escribir. */
-import {PIECES,GROUPS} from './pieces.mjs';import {LOOKS,LOOK_NAMES} from './looks.js?v=3';
+import {PIECES,GROUPS} from './pieces.mjs';import {LOOKS,LOOK_NAMES} from './looks.js?v=8';
 export function toolbar({t,ed,store,nav,ask,fit,ink=null,lamps=null,aim=null,windows=null,roof=null}){
  const $=id=>document.getElementById(id),bar=$('bar'),fly=$('fly');let state=store.get('axo-bar2')||(innerWidth<=900?'off':'on'),fam=null;
  const el=(n,o={},...k)=>{const e=document.createElement(n);for(const [a,v] of Object.entries(o))a==='on'?e.addEventListener('click',v):a in e?e[a]=v:e.setAttribute(a,v);e.append(...k.filter(Boolean));return e};

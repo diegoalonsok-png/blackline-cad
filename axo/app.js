@@ -6,7 +6,7 @@ import {labelsFromPlan} from './room-use.mjs';
 import {workspaceDetailImport} from './workspace-detail-source.mjs';
 import {dwgPlanRead,planImportReview,mergePlanImport,cleanPlanImport,importWarning} from './plan-import.mjs?v=1';
 /* Blackline Axo · pantalla. El modelo se arma en el navegador; sólo un pedido que el intérprete local no entiende, o una foto, va a la IA. */
-import {LOOKS,LOOK_NAMES} from './looks.js?v=7';import {FlatStage} from './flat.js?v=17';
+import {LOOKS,LOOK_NAMES} from './looks.js?v=8';import {FlatStage} from './flat.js?v=17';
 import {modeller} from './edit.js?v=wood1';import {openingMenu} from './openings.js?v=5';import {navigator_} from './nav.js?v=7';import {toolbar} from './bar.js?v=25';import {filemenu} from './menu.js?v=4';import {toSTEP,readModel} from './files.mjs';
 import {mountPalette} from './paleta.mjs?v=4';
 import {pieceOrder} from './pedido-pieza.mjs';
@@ -20,7 +20,7 @@ let lang=new URLSearchParams(location.search).get('lang')||store.get('axo-lang')
 const t=(en,es)=>lang==='es'?es:en,num=(v,d=0)=>v.toLocaleString(lang==='es'?'es-AR':'en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
 const marked=[...document.querySelectorAll('[data-es],[data-es-aria],[data-es-placeholder]')].map(n=>({n,text:n.dataset.es?n.textContent:null,aria:n.getAttribute('aria-label'),ph:n.placeholder}));
 // Con WebGL, el dibujo fino; sin placa gráfica o con el 3D bloqueado, el mismo modelo en el lienzo 2D.
-let Engine=FlatStage;try{const probe=document.createElement('canvas'),gl=probe.getContext('webgl2');if(gl){gl.getExtension('WEBGL_lose_context')?.loseContext();Engine=(await import('./draw.js?v=23')).Stage}}catch{}
+let Engine=FlatStage;try{const probe=document.createElement('canvas'),gl=probe.getContext('webgl2');if(gl){gl.getExtension('WEBGL_lose_context')?.loseContext();Engine=(await import('./draw.js?v=24')).Stage}}catch{}
 const make=c=>{try{return new Engine(c)}catch{Engine=FlatStage;const n=c.cloneNode();c.replaceWith(n);return new FlatStage(n)}};
 const stage=make($('stage'));let spec=null,model=null,past=[],next_=[],explode=0,seen=false,ed=null,grips=null;
 /* ---------- Dibujo por pedido: sólo se pinta cuando algo cambia ---------- */

@@ -1,5 +1,5 @@
 /* Cut graphic treatments from existing AXO/Styles palettes. Presentation only. */
-import {LOOKS} from './looks.js?v=7';
+import {LOOKS} from './looks.js?v=8';
 export const SECTION_GRAPHICS=[
  ['material','Technical materials','Materiales técnicos'],
  ['palette','Palette cut tones','Tonos de corte de la paleta'],
@@ -20,6 +20,7 @@ export function sectionGraphics(kind,look){
  const fills=solid?Object.fromEntries(['neutral','concrete','masonry','wood','insulation'].map(k=>[k,solid])):{
   neutral:cut,concrete:mix(cut,paper,.28),masonry:mix(inks[4],cut,.3),wood:inks[1],insulation:inks[0]
  };
+ /* Paletas de una sola tinta: los materiales se separan con grises de la propia línea. */if(kind==='palette'&&new Set(Object.values(fills)).size<2)Object.assign(fills,{concrete:mix(cut,line,.06),masonry:mix(cut,line,.14),insulation:mix(cut,line,.03)});
  const hatches=Object.fromEntries(Object.entries(fills).map(([k,c])=>[k,luminance(c)<.20?'#ffffff':line]));
  return {kind,look:Object.hasOwn(LOOKS,look)?look:'techgrey',fills,hatches,line,window:inks[6],door:inks[1]};
 }
