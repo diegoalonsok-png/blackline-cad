@@ -120,7 +120,7 @@ header h1,header .brand{white-space:nowrap}
 #abierta-looks i{display:block;width:62px;height:24px;border:1.5px solid;border-radius:5px;box-sizing:border-box}
 #abierta #abierta-looks span{height:26px;width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere}
 
-.vpCard select{max-width:100%;min-width:0;text-overflow:ellipsis}#sheets .vpCard button{white-space:normal;overflow-wrap:anywhere}
+.vpCard select{max-width:100%;min-width:0;text-overflow:ellipsis}#sheets .vpCard button{white-space:normal;overflow-wrap:anywhere;height:auto}#sheets .vpCard{grid-auto-rows:max-content}
 
 /* Rueda de mover y girar al lado del cubo, la misma del CAD 3D (26 dic 2026). */
 #views{width:auto;grid-template-columns:122px 74px;column-gap:10px}#views>*{grid-column:1}#views>#orbit{grid-column:2;grid-row:1;align-self:center}
