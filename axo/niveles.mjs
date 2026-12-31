@@ -1,6 +1,6 @@
 /* Blackline Axo · pisos dibujados uno al lado del otro (25 dic 2026). Un plano suele traer planta baja y planta alta en la misma hoja:
    se reconocen por su título o por la escalera, se apilan haciendo coincidir muros y escalera, y se pone la losa entre pisos. */
-import {guards,inaccessible} from './barandas.mjs';
+import {guards,inaccessible} from './barandas.mjs?v=2';
 import {cover,join} from './cubierta.mjs';
 import {terraceDeck} from './drainage.mjs';
 const flat=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\\p|%%u/g,' ').replace(/\s+/g,' ').trim(),WALL=/muro|wall|pared|mamp|tabique/i,STAIR=/escal|stair/i,SLAB=.2;

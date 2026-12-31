@@ -41,7 +41,7 @@ import {slides,plainStyle,panels,operationOf} from './carpinteria.mjs';
 /* Blackline Axo · láminas (24 dic 2026): plantas, fachadas, cortes y axonometría del modelo, a escala, en una hoja con marco y rótulo.
    DIN/ISO A0–A4, ANSI A–E, ARCH A–E1 e IRAM. Los marcos y el formulario son los mismos del CAD (/cad-sheets.js). */
 import {stairInk,stairWells,slabEdge} from './escalera-corte.mjs';
-import {guards} from './barandas.mjs';import {stepArt,stairSteps} from './escalones.mjs?v=1';import {railInk,flightInk,frontInk,crossFlights,crossTrim,crossInk} from './barandas-corte.mjs?v=5';import {twinViews} from './vistas-iguales.mjs?v=1';
+import {guards} from './barandas.mjs?v=2';import {stepArt,stairSteps} from './escalones.mjs?v=1';import {railInk,flightInk,frontInk,crossFlights,crossTrim,crossInk} from './barandas-corte.mjs?v=5';import {twinViews} from './vistas-iguales.mjs?v=1';
 import {cover} from './cubierta.mjs';
 import {minus} from './niveles.mjs';
 import {sunAt} from './sun.mjs';import {detail as buildDetail,legendSVG,legendSize,TYPES as DET_TYPES,ROOFS as DET_ROOFS,FLOORS as DET_FLOORS,STYLES as DET_STYLES} from './detalle.mjs?v=6';import {sectionSlopeEdges,sectionSlopeSVG} from './section-annotations.mjs?v=2';import {entryOf,northSVG,entrySVG,turnOf,setTurn,houseKey} from './norte.mjs';import {LOOKS,LOOK_NAMES,DRAMA} from './looks.js?v=8';
