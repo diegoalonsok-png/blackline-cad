@@ -422,5 +422,13 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 ## 31 dic 2026 — Mind al instante, cortes C y D, losa y puertas
 - `mind/al-instante.mjs`: hora, fecha, cuentas, días que faltan y saludos con el reloj del equipo; `lookUp` muestra la enciclopedia de Search mientras el modelo escribe y queda como respuesta si la IA no puede.
 - Láminas: Corte C–C y D–D siempre en la lista, apagados (`thirdCut`, ids `cross2` y `long2`); no volver a prenderlos solos.
-- `axo/niveles.mjs` `toFace`: la losa llega a la cara exterior del muro y sobresale 2 cm.
+- `axo/niveles.mjs` `toFace`: la losa llega a la cara exterior del muro y sobresale 5 cm; `mendSlabs` corrige las casas guardadas al abrirlas.
 - `axo/revision.mjs` `sameDoors` (regla del responsable): cada puerta toma el ancho de su hoja dibujada y las de dormitorio salen iguales, salvo la que el dibujante hizo 10 cm distinta o más.
+
+## 31 dic 2026 — Láminas quietas, muebles contra la pared, losa a una pendiente y baños grandes
+- Regla del responsable: **editar un viewport no mueve a los demás**. `tidyViews()` (clave `blackline-axo-tidy-views`) viene apagado; la casilla «Reacomodar toda la lámina cuando edito una vista» lo prende. Una vista nueva va al hueco libre y, si no hay, pasa a otra lámina (`lodge`, `spill`). «Optimizar esta lámina» sigue siendo a pedido.
+- `axo/muebles-pared.mjs`: al abrir o levantar una casa, los muebles de pared que quedaron a menos de 30–45 cm se arriman al muro. En una edición (`sameHouse`) manda quien dibuja.
+- `axo/pendientes.mjs`: losa plana de hasta 12 m de ancho, una sola pendiente; dos aguas sólo si es más ancha.
+- `axo/barandas.mjs`: el borde del balcón apoyado en el muro no lleva baranda aunque la losa sobresalga.
+- Baño de 8–9 m² o más: bañadera y ducha, con el lavamanos en la pared del inodoro (casas 02–06 y 08).
+- Cada cambio en `axo/` sube **también** la versión de `app.js` en `axo/index.html`; si no, el navegador sigue con la anterior.

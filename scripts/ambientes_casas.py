@@ -203,11 +203,12 @@ def add(room, base):
         WA(0, 10.2 - h, W, 10.2 + h); CA(3.0, 10.1, 3.8, 10.3); r.door(X(3.0), 10.2, .8, 0, 90)
         sb = W - 2.6; WA(sb - h, 10.2, sb + h, 14.0); CA(sb - h, 12.6, sb + h, 13.3); r.door(X(sb), 13.3, .7, -90, 90)
         r.bed(X(2.5), 14.0, 180, 1.6); r.night(X(1.38), 14.0, 180, .45); r.night(X(3.62), 14.0, 180, .45); r.ward(X(sb - .62 - h), 10.2 + h, X(sb - h), 12.4, 'rRec', 'slide', 'W')
-        r.shower(X(W - 1.0), 13.0, X(W), 14.0, 'N'); r.glass(X(W - 1.0), 13.0, X(W - 1.0), 14.0); r.wc(X(W), 11.9, 90); r.bidet(X(W), 11.25, 90); r.top(X(sb + h + .1), 10.2 + h, X(sb + 1.25), 10.75); r.basin(X(sb + .7), 10.2 + h, 0, .5, .36, .07)
+        # Baño grande (regla de Diego): bañera y ducha. Inodoro, bidé y lavatorio en la misma pared; la bañera, en la del fondo.
+        r.shower(X(W - 1.0), 13.1, X(W), 14.0, 'N'); r.glass(X(W - 1.0), 13.1, X(W - 1.0), 14.0); r.tub(X(W - .85), 10.2 + h + .375, 0, 1.7, .75, 'in'); r.wc(X(W), 11.42, 90); r.bidet(X(W), 12.02, 90); r.top(X(W - .5), 12.34, X(W), 13.04); r.basin(X(W), 12.69, 90, .5, .36, .07)
         r.win((X(.8), 14.0, X(4.2), 14.2), 0, 0, 2); r.win((X(sb + .2), 14.0, X(W - 1.1), 14.2), 0, 0, 1)
         r.at(0, 0)
         for t_, x, y in [('Dormitorio 2', 2.1, 3.7), ('Dormitorio 3', (4.2 + W) / 2 - .4, 3.7), ('Baño', 1.3, 6.3), ('Hall', 4.0, 4.9), ('Escalera', 3.95, 6.3),
-                         ('Dormitorio principal', sb / 2, 10.75), ('Baño', sb + 1.0, 12.2)] + ([] if patio else [('Estar íntimo', W - 1.4, 9.6)]):
+                         ('Dormitorio principal', sb / 2, 10.75), ('Baño', sb + 1.05, 11.55)] + ([] if patio else [('Estar íntimo', W - 1.4, 9.6)]):
             r.text(t_, X(x), y, .18)
         r.cota('h', -.85, [X(0), X(4.2), X(W)]); r.cota('h', -1.35, [X(0), X(W)])
         r.cota('v', W + OX + .85, [0, 4.2, 5.6, 10.2, 14.0]); r.cota('v', W + OX + 1.35, [0, 14.0])
@@ -269,7 +270,7 @@ def add(room, base):
         A(0, 4.2 - h, W, 4.2 + h); K(4.4, 4.1, 5.2, 4.3); r.door(X(4.4), 4.2, .8, 0, -90)
         A(2.5 - h, 0, 2.5 + h, 4.2); K(2.4, 2.9, 2.6, 3.6); r.door(X(2.5), 3.6, .7, -90, -90)                       # vestidor → baño
         A(4.0 - h, 0, 4.0 + h, 4.2); K(3.9, 3.0, 4.1, 3.9)
-        r.ward(X(2.5 + h), 0, X(3.12), 2.7, 'rRe', 'open', 'E'); r.shower(X(0), 0, X(1.0), 1.2, 'S'); r.glass(X(0), 1.2, X(1.0), 1.2); r.wc(X(0), 2.0, -90); r.bidet(X(0), 2.7, -90); r.top(X(1.0), 4.2 - h - .5, X(2.2), 4.2 - h); r.basin(X(1.6), 4.2 - h, 180, .5, .36, .07)
+        r.ward(X(2.5 + h), 0, X(3.12), 2.7, 'rRe', 'open', 'E'); r.shower(X(0), 0, X(1.1), 1.05, 'S'); r.glass(X(0), 1.05, X(1.1), 1.05); r.wc(X(0), 1.5, -90); r.bidet(X(0), 2.12, -90); r.top(X(0), 2.5, X(.5), 3.3); r.basin(X(0), 2.9, -90, .5, .36, .07); r.tub(X(.85), 4.2 - h - .375, 180, 1.7, .75, 'in')
         r.bed(X(W), 2.0, 90, 1.6); r.night(X(W), .8, 90, .42); r.night(X(W), 3.2, 90, .42)
         r.win((X(4.8), -.2, X(7.8), 0), 0, 0, 2); r.win((X(1.3), -.2, X(2.1), 0), 0, 0, 1)
         r.ward(X(0), 4.2 + h, X(2.0), 4.82, 'ee', 'hinge', 'N')
@@ -363,7 +364,7 @@ def add(room, base):
         shell(r, [(0, 0), (W, 0), (W, D), (0, D)], OX)
         A(0, 6.6 - h, 7.3, 6.6 + h); K(6.2, 6.5, 7.0, 6.7); r.door(X(6.2), 6.6, .8, 0, -90)
         A(3.0 - h, 0, 3.0 + h, 6.6); K(2.9, 5.2, 3.1, 6.0); A(0, 3.6 - h, 3.0, 3.6 + h); K(1.9, 3.5, 2.6, 3.7); r.door(X(2.6), 3.6, .7, 180, 90)
-        r.ward(X(0), 4.0, X(.62), 6.4, 'rRe', 'open', 'E'); r.shower(X(0), 0, X(1.1), 1.2, 'S'); r.glass(X(0), 1.2, X(1.1), 1.2); r.wc(X(0), 1.9, -90); r.bidet(X(0), 2.55, -90); r.top(X(3.0 - h - .5), .9, X(3.0 - h), 2.3); r.basin(X(3.0 - h), 1.6, 90, .5, .36, .07); r.win((X(1.4), -.2, X(2.4), 0), 0, 0, 1)
+        r.ward(X(0), 4.0, X(.62), 6.4, 'rRe', 'open', 'E'); r.shower(X(0), 0, X(1.1), 1.05, 'S'); r.glass(X(0), 1.05, X(1.1), 1.05); r.wc(X(0), 1.55, -90); r.bidet(X(0), 2.2, -90); r.tub(X(.85), 3.6 - h - .375, 180, 1.7, .75, 'in'); r.top(X(3.0 - h - .5), .9, X(3.0 - h), 2.3); r.basin(X(3.0 - h), 1.6, 90, .5, .36, .07); r.win((X(1.4), -.2, X(2.4), 0), 0, 0, 1)
         A(7.3 - h, 2.6, 7.3 + h, 6.6); A(7.3, 2.6 - h, W, 2.6 + h); K(7.2, 3.4, 7.4, 4.3); r.door(X(7.3), 3.4, .9, 90, 90)      # escritorio del dormitorio
         r.desk(X(W - .6), 3.4, X(W), 5.4); r.chair(X(W - .95), 4.4, 90); r.win((X(W), 3.6, X(W + .2), 5.2), 0, 0, 2)
         r.bed(X(3.0 + h), 2.6, -90, 1.8); r.night(X(3.0 + h), 1.3, -90, .45); r.night(X(3.0 + h), 3.9, -90, .45); r.win((X(4.2), -.2, X(9.2), 0), 0, 0, 4)
@@ -374,7 +375,7 @@ def add(room, base):
         r.bed(X(0), 13.9, -90, 1.0); r.bed(X(0), 15.3, -90, 1.0); r.night(X(0), 14.6, -90, .36); r.ward(X(.05), 11.4 + h, X(3.0), 12.02, 'rRe', 'slide', 'N'); r.desk(X(4.35), 13.4, X(5.0 - h), 15.0); r.chair(X(4.0), 14.2, -90)
         r.bed(X(W), 14.0, 90, 1.4); r.night(X(W), 12.9, 90, .42); r.night(X(W), 15.1, 90, .42); r.ward(X(6.8), 11.4 + h, X(W - .05), 12.02, 'rRe', 'slide', 'N')
         r.win((X(1.0), D, X(4.0), D + .2), 0, 0, 2); r.win((X(6.0), D, X(9.0), D + .2), 0, 0, 2); r.at(0, 0)
-        for t_, x, y in [('Dormitorio principal', 5.4, 5.6), ('Vestidor', 1.7, 5.9), ('Baño', 1.6, 2.9), ('Escritorio', 8.4, 6.0), ('Sala de televisión', 5.0, 10.5), ('Baño', 1.6, 10.9), ('Escalera', 8.75, 7.6), ('Dormitorio 2', 2.6, 12.6), ('Dormitorio 3', 7.0, 12.7)]: r.text(t_, X(x), y, .18)
+        for t_, x, y in [('Dormitorio principal', 5.4, 5.6), ('Vestidor', 1.7, 5.9), ('Baño', 1.6, 1.8), ('Escritorio', 8.4, 6.0), ('Sala de televisión', 5.0, 10.5), ('Baño', 1.6, 10.9), ('Escalera', 8.75, 7.6), ('Dormitorio 2', 2.6, 12.6), ('Dormitorio 3', 7.0, 12.7)]: r.text(t_, X(x), y, .18)
         titulo(r, OX, 'PLANTA ALTA', 'N.P.T. +2,90')
 
     @room('amb-casa-2p-09', 'Casa compacta en dos plantas con frente libre para dos autos, lavadero, cocina con isla y tres dormitorios',
