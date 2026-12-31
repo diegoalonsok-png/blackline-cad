@@ -9,7 +9,7 @@ import {sanitaryOrientation} from './sanitary-orientation.mjs';
 import {roomRules} from './reglas-ambiente.mjs';
 import {gradeAudit} from './access-grade.mjs';
 
-const review=({levels,extra,model})=>{const rows=levels.flatMap((L,i)=>look(L).map(e=>({...e,floor:i}))),seen=new Set(rows.filter(e=>e.drainage).map(e=>e.code+'|'+e.piece));return [...rows,...drainageAudit(extra).filter(e=>!seen.has(e.code+'|'+e.piece)),...(!levels.length?gradeAudit(model.spec,model):[]),...sanitaryOrientation({levels,extra,model}).issues,...roomRules({levels,extra}).issues.filter(e=>!(e.gap!==undefined&&rows.some(q=>q.floor===e.floor&&/pared/.test(q.es)&&q.es.startsWith(e.es.split(':')[0]))))]};
+const review=({levels,extra,model})=>{const rows=levels.flatMap((L,i)=>look(L).map(e=>({...e,floor:i}))),seen=new Set(rows.filter(e=>e.drainage).map(e=>e.code+'|'+e.piece));return [...rows,...drainageAudit(extra).filter(e=>!seen.has(e.code+'|'+e.piece)),...(!levels.length?gradeAudit(model.spec,model):[]),...sanitaryOrientation({levels,extra,model}).issues,...roomRules({levels,extra,model}).issues.filter(e=>!(e.gap!==undefined&&rows.some(q=>q.floor===e.floor&&/pared/.test(q.es)&&q.es.startsWith(e.es.split(':')[0]))))]};
 function safer(before,after,a,b){
  if(before.levels.length!==after.levels.length||before.extra.length!==after.extra.length||
     before.made.length!==after.made.length||unresolved({openings:before.made},after.made).length)return false;

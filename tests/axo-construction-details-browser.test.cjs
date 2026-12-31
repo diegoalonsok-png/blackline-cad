@@ -27,7 +27,7 @@ test('browser: AXO model construction details are optional and export source geo
   const call=(method,params={})=>new Promise((ok,no)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);no(Error('CDP '+method))},method==='Page.printToPDF'?120000:45000);pending.set(id,{ok,no,timer});ws.send(JSON.stringify({id,method,params}))});
   const ev=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||expression);return r.result.value};
   const until=async expression=>{for(let until=Date.now()+45000;Date.now()<until;){if(await ev('Boolean('+expression+')').catch(()=>false))return;await sleep(125)}throw Error(expression+' '+errors.slice(-3).join(' '))};
-  await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await call('Runtime.enable');await call('Page.enable');await call('Page.addScriptToEvaluateOnNewDocument',{source:'try{localStorage.setItem("blackline-axo-auto-set","0")}catch{}'});await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await call('Page.navigate',{url:base+'/axo/?lang=es'});
   await until('window.AXO?.ready');
   const model={type:'blank',extra:[{o:'stair',x:3,y:2,p:{h:2.4,measured:true,d:.28,w:1.1}},{o:'slab',p:{w:4,d:5,h:.24}},{o:'column',p:{w:.3,d:.3,h:3}},{o:'beam',p:{w:3,d:.3,h:.4},z:2.8},{o:'group',parts:[{t:'box',k:'footing',x:0,y:0,z:-1,w:1.2,d:1.2,h:.35,c:4,rot:0}]}]};

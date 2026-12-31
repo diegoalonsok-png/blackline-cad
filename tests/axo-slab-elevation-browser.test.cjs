@@ -27,7 +27,7 @@ test('browser: AXO saved handoff elevation includes actual horizontal slab mesh 
   const call=(method,params={})=>new Promise((ok,no)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);no(Error('CDP '+method))},45000);pending.set(id,{ok,no,timer});ws.send(JSON.stringify({id,method,params}))});
   const ev=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||expression);return r.result.value};
   const until=async expression=>{for(let until=Date.now()+45000;Date.now()<until;){if(await ev('Boolean('+expression+')').catch(()=>false))return;await sleep(125)}throw Error(expression+' '+errors.slice(-3).join(' '))};
-  await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await call('Runtime.enable');await call('Page.enable');await call('Page.addScriptToEvaluateOnNewDocument',{source:'try{localStorage.setItem("blackline-axo-auto-set","0")}catch{}'});await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await call('Page.navigate',{url:base+'/axo/?lang=en'});await until('window.AXO?.ready');
   const prism=(x0,x1,y0,y1,z0,z1)=>{const b=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],t=b.map(q=>[q[0],q[1],z1]);return [b.slice().reverse(),t,...b.map((q,i)=>[q,b[(i+1)%4],t[(i+1)%4],t[i]])]};
   const walls=[{o:'wall',x:0,y:-7.6,p:{w:6,t:.2,h:2.7}},{o:'wall',x:0,y:7.6,p:{w:6,t:.2,h:2.7}},{o:'wall',x:-3,y:0,r:90,p:{w:15.2,t:.2,h:2.7}},{o:'wall',x:3,y:0,r:90,p:{w:15.2,t:.2,h:2.7}},{o:'wall',x:0,y:0,p:{w:6,t:.2,h:2.7}}];
