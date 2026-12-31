@@ -31,7 +31,8 @@ test('Casa Gabriela · barandas por el eje del DXF sólo en el frente y lateral 
  assert.equal(drawn(model,1.2).length,0);
  const top=drawn(model,4.4);
  assert.ok(top.length>4&&top.every(q=>q.closed&&q.pts.length===4));
- assert.equal(top.filter(q=>Math.hypot(q.pts[2][0]-q.pts[0][0],q.pts[2][1]-q.pts[0][1])>1).length,2);
+ /* Dos de la terraza y tres del borde del hueco de escalera. */
+ assert.equal(top.filter(q=>Math.hypot(q.pts[2][0]-q.pts[0][0],q.pts[2][1]-q.pts[0][1])>1).length,5);
 });
 
 test('Proyecto previo · la lámina completa las barandas una sola vez y deja intacta la fuente',()=>{

@@ -276,11 +276,11 @@ export function archPlan(model,z,{solids,faces,nameOf=()=>''}){const O=globalThi
   }
   if(p.k==='column'){const q={t:[],z0:1/0,z1:-1/0},T=[];for(const s of solids([p]))faces(s,(v,m)=>{for(const w of v){q.z0=Math.min(q.z0,w[2]);q.z1=Math.max(q.z1,w[2])}if(m[2]>.5)for(let i=1;i+1<v.length;i++)T.push([v[0],v[i],v[i+1]].map(w=>[w[0],w[1]]))});if(q.z0<z&&q.z1>z)cut.push(...T);return}
   // Pasamanos en doble línea y postes en su posición real, sólo en la planta de apoyo.
-  if(p.k==='railing'&&model.spec?.extra?.[p.own-1]?.o==='railing'){
+  if(p.k==='railing'&&(p.vg!=null||model.spec?.extra?.[p.own-1]?.o==='railing')){
    if(p.t!=='bar')return;
    const [x,y,h]=p.a,[X,Y,H]=p.b,e=model.spec.extra[p.own-1],scale=e.s||1;
-   const L=Math.hypot(X-x,Y-y),post=L<.001,base=post?Math.min(h,H):h-e.p.h*scale;
-   if(base>=z||base<z-1.6||p.s<.035*scale||(!post&&Math.abs(h-H)>.001))return;
+   const L=Math.hypot(X-x,Y-y),post=L<.001,base=p.vg!=null?p.vg:post?Math.min(h,H):h-e.p.h*scale;
+   if(base>=z||base<z-1.6||p.s<.035*(p.vg!=null?1:scale)||(!post&&Math.abs(h-H)>.001))return;
    const w=post?.09:.065;
    put('railing',{pts:O.rect((x+X)/2,(y+Y)/2,post?w:L,w,Math.atan2(Y-y,X-x)*180/Math.PI),closed:true});
    return;
