@@ -1,4 +1,8 @@
-import {nominal,variant,isFin,isRoof,parts,cutList,designUrl} from './pavilion.mjs?v=2';
+import {nominal,variant,isFin,isRoof as baseRoof,parts,cutList,designUrl} from './pavilion.mjs?v=2';
+import {pines} from './pines.mjs?v=1';
+
+const isRoof = r => baseRoof(r) || /^(Cubierta |Pérgola |Dintel de galería)/.test(r.name);
+const hasPool = records => records.some(r=>r.name==='Espejo de agua');
 
 const es = () => document.documentElement.lang === 'es';
 const text = (en,local) => es() ? local : en;
@@ -10,17 +14,19 @@ const color = (r,kind) => {
   if (kind === 'window') return 0x608fa6;
   if (kind === 'door') return 0x996e45;
   return ({'wood-walnut':0x946446,deck:0xb18252,'wood-oak':0xd8af7c,plaster:0xf2f0ea,
-    concrete:0xc6c6c3,'concrete-form':0xd0cdc6})[r.ifcMaterial] || 0xbec3c8;
+    stone:0x93816d,slate:0x524d48,travertine:0xcebaa2,
+    'color-black':0x302c2b,'color-blue':0x267782,'color-ivory':0xeee6d4,concrete:0xc6c6c3,'concrete-form':0xd0cdc6})[r.ifcMaterial] || 0xbec3c8;
 };
 
 function drawPlan(view,records) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','-6.65 -3.85 13.3 8.75');
+  svg.setAttribute('viewBox',hasPool(records)?'-6.35 -4 15.65 12.8':'-6.65 -3.85 13.3 8.75');
+  const extended=hasPool(records);
   for (const r of records.filter(r => !isRoof(r))) {
     for (const p of parts(r)) {
       if (r.type === 'wall' && (p.z-p.h/2 > 1.4 || p.z+p.h/2 < 1.4)) continue;
       const rect = document.createElementNS(svg.namespaceURI,'rect');
-      const finish = r.type==='slab' ? '#30353b' : '#' + color(r,p.kind).toString(16).padStart(6,'0');
+      const finish = r.type==='slab' && !extended ? '#30353b' : '#' + color(r,p.kind).toString(16).padStart(6,'0');
       for (const [k,v] of Object.entries({x:p.x-p.w/2,y:-p.d/2,width:p.w,height:p.d,
         fill:finish,stroke:'#11151b','stroke-width':.012,
         transform:'translate('+r.x+' '+(-r.y)+') rotate('+(-r.rot)+')'})) rect.setAttribute(k,v);
@@ -50,11 +56,13 @@ async function scene(view,orbit,update) {
     if (!canvas.isConnected) view.replaceChildren(canvas);
     if (!view.clientWidth || !view.clientHeight) return;
     const ratio = view.clientWidth / view.clientHeight;
-    const width = Math.max(15.4,(lift?13.1:10.65)*ratio);
+    const extended = hasPool(records);
+    const width = extended ? Math.max(19.5,(lift?15:13.2)*ratio) : Math.max(15.4,(lift?13.1:10.65)*ratio);
     const a = Number(orbit.value)*Math.PI/180, z=lift?3.05:1.65;
     Object.assign(camera,{left:-width/2,right:width/2,top:width/ratio/2,bottom:-width/ratio/2});
-    camera.position.set(19*Math.cos(a),19*Math.sin(a),z+10);
-    camera.lookAt(0,0,z);
+    const cx=extended?1.45:0, cy=extended?-2.35:0, target=extended?z+.32:z;
+    camera.position.set(cx+19*Math.cos(a),cy+19*Math.sin(a),target+(extended?7.5:10));
+    camera.lookAt(cx,cy,target);
     camera.updateProjectionMatrix();
     renderer.setSize(view.clientWidth,view.clientHeight,false);
     if(previous?.records!==records || previous?.lift!==lift) {
@@ -127,14 +135,15 @@ function transfer(study,link,status) {
 export async function start(dialog) {
   const response=await fetch('/assets/pabellon.3djson?v=20261217');
   if(!response.ok)throw new Error('Pavilion missing');
-  const source=await response.json();
+  const base=await response.json(), house=pines(base);
+  let source=house;
   const el=id=>dialog.querySelector('#'+id);
   const view=el('modelView'), status=el('transfer');
   const linkField=el('designUrl'), feedback=el('copyResult');
   const canTransfer=typeof BroadcastChannel==='function' && !!globalThis.crypto?.randomUUID;
   const manualImport=()=>text('Download 3DJSON and open it in the 3D editor.','Descargá el 3DJSON y abrilo en el editor 3D.');
   const fields=['count','depth','angle'].map(el);
-  const original=variant(source,nominal);
+  let original=variant(source,nominal);
   let current=original,compare=false,plan=true,raised=false,render;
   const selected=()=>compare?original:current;
   dialog.querySelector('.bench').hidden=false;
@@ -188,7 +197,8 @@ export async function start(dialog) {
   el('saveCsv').onclick=()=>download(new Blob([cutList(selected())],{type:'text/csv;charset=utf-8'}),'Blackline-Parasoles.csv');
   el('copyDesign').onclick=async()=>{
     const study=selected();
-    const href=designUrl(window.location.href,document.documentElement.lang,study);
+    const href=designUrl(window.location.href,document.documentElement.lang,study)
+      .replace('#pabellon=',source===house?'#pinos=':'#pabellon=');
     try {
       await navigator.clipboard.writeText(href);
       if(study===selected()) feedback.textContent=text('Link copied.','Enlace copiado.');
@@ -226,6 +236,12 @@ export async function start(dialog) {
   });
   if('ResizeObserver' in window)new ResizeObserver(redraw).observe(view);
   return design=>{
+    const next=design && location.hash.startsWith('#pabellon=') ? base : house;
+    if(source!==next) {
+      source=next;
+      current=original=variant(source,nominal);
+      raised=compare=false;
+    }
     if(design){
       current=variant(source,design);
       compare=false;

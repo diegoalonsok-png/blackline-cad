@@ -35,6 +35,16 @@ function filmControls(frame) {
     requested = false;
     video.src = src;
   }
+  // Buffer just the short Viewer clip near the viewport, never all the tutorials.
+  if (frame.dataset.film === 'viewer' && 'IntersectionObserver' in window &&
+      !motion.matches && !navigator.connection?.saveData) {
+    const warm = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      video.preload = 'auto';
+      warm.disconnect();
+    }, {rootMargin:'350px 0px'});
+    warm.observe(frame);
+  }
   let visible = false, manual = null, requested = false, failed = false;
 
   function label() {
@@ -162,7 +172,7 @@ async function openStudy(design) {
   const status = studio.querySelector('#loadStatus');
   status.textContent = es() ? 'Cargando el pabellón…' : 'Loading pavilion…';
   try {
-    setup ??= import('./studio.js?v=2').then(module => module.start(studio));
+    setup ??= import('./studio.js?v=3').then(module => module.start(studio));
     const update = await setup;
     status.textContent = '';
     if (studio.open) update(design);
@@ -181,16 +191,46 @@ if (studio.showModal) {
       openStudy();
     });
   });
+  // Older pavilion links still open the exact model they described.
+  const linkedDesign = () => readDesign(location.hash.replace(/^#pinos=/,'#pabellon='));
   const sharedDesign = () => {
-    const design = readDesign(location.hash);
+    const design = linkedDesign();
     if (design) openStudy(design);
     else if (studio.open) studio.close();
   };
   studio.addEventListener('close', () => {
     syncFilms();
-    if (readDesign(location.hash)) history.replaceState(history.state,'',location.pathname + location.search);
+    if (linkedDesign()) history.replaceState(history.state,'',location.pathname + location.search);
   });
   window.addEventListener('hashchange',sharedDesign);
   sharedDesign();
 }
 
+
+// Both sheets use the same 2000 by 1764 drawing coordinates. The blue outline
+// locates the enlarged view without altering any annotations or dimensions.
+const pilar = document.querySelector('#sheets-pilar');
+if (pilar) {
+  const detail = pilar.querySelector('#pilar-detail');
+  const map = pilar.querySelector('.pilar-map img');
+  const buttons = pilar.querySelectorAll('[data-box]');
+  const captions = pilar.querySelectorAll('#pilar-caption > span');
+  function sheetLanguage() {
+    const source = es() ? map.dataset.srcEs : map.dataset.srcEn;
+    map.alt = es() ? 'Casa Pilar, lámina completa a escala 1:100' : 'Pilar house, full drawing sheet at 1:100';
+    for (const link of pilar.querySelectorAll('a')) link.setAttribute('href',source);
+    detail.querySelector('image').setAttribute('href',source);
+  }
+  sheetLanguage();
+  document.addEventListener('portal-language',sheetLanguage);
+  buttons.forEach((button,index) => button.addEventListener('click',()=>{
+    const box = button.dataset.box;
+    detail.setAttribute('viewBox',box);
+    for (const rect of pilar.querySelectorAll('rect')) {
+      box.split(' ').forEach((value,i)=>rect.setAttribute(['x','y','width','height'][i],value));
+    }
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    captions.forEach((note,i)=>note.hidden=i!==index);
+  }));
+  pilar.querySelector('.pilar-options').hidden=false;
+}
