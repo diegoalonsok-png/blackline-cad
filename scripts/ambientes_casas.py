@@ -153,7 +153,7 @@ def add(room, base):
         r.cut(tx - h, 4.45, tx + h, 5.2); r.door(tx, 5.2, .7, -90, 90); r.wc(W, 4.0, 90); r.basin(W - .55, 5.6 - h, 180, .45, .34, .07)
         Wl(2.6 - h, 5.6, 2.6 + h, 9.0); Wl(0, 9.0 - h, 2.6, 9.0 + h)                   # lavadero
         r.cut(1.6, 8.9, 2.4, 9.1); r.door(2.4, 9.0, .8, 180, 90)
-        r.top(1.9, 5.6 + h, 2.6 - h, 6.9); r.sink(2.6 - h, 6.25, 90, .5, .42, 1); r.at(0, 0); r.rect('MOBILIARIO', .05, 7.6, .65, 8.2); r.circ('MOBILIARIO', .35, 7.9, .22, True, True)
+        r.top(1.9, 5.6 + h, 2.6 - h, 6.9); r.sink(2.6 - h, 6.25, 90, .5, .42, 1); r.washer(.05, 7.6); r.at(0, 0)
         # escalera en U: tramo de subida a la izquierda desde el estar, descanso contra la cochera, tramo de llegada a la derecha
         r.stairs(2.75, 6.76, 3.85, 9.0, 8); r.stairs(4.05, 6.76, 5.15, 9.0, 8); r.at(0, 0); r.rect('ESCALERA', 2.75, 5.6 + h, 5.15, 6.76); r.line('ESCALERA', (3.30, 8.85), (3.30, 7.0)); r.poly('ESCALERA', [(3.20, 7.18), (3.30, 7.0), (3.40, 7.18)], False, False); r.text('Sube', 3.30, 9.35, .14)
         if estudio:
@@ -174,7 +174,7 @@ def add(room, base):
         for i in range(1, int(W / .3)): r.line('PISO', (i * .3, 14.2), (i * .3, 16.2))
         r.rect('VEGETACION', 0, 16.2, W, 17.2); r.plant(1.2, 16.7, .4); r.plant(W - 1.2, 16.7, .4)
         if galeria:
-            r.at(0, 0); r.rect('ESCALERA', 0, 14.2, W, 14.32); [r.line('ESCALERA', (x, 14.2), (x, 16.2), True) for x in (.2, W / 2, W - .2)]; r.at(0, 0); r.rect('MESADAS', W - 2.2, 15.6, W, 16.2); r.text('Parrilla', W - 1.1, 15.4, .14); r.dining(1.4, 14.9, 3.4, 15.8, 3)
+            r.at(0, 0); r.rect('ESCALERA', 0, 14.2, W, 14.32); [r.line('ESCALERA', (x, 14.2), (x, 16.2), True) for x in (.2, W / 2, W - .2)]; r.at(0, 0); r.top(W - 2.2, 15.6, W, 16.2); r.text('Parrilla', W - 1.1, 15.4, .14); r.dining(1.4, 14.9, 3.4, 15.8, 3)
         CARS[id] = [(1.45, .25), (3.95, .25)]
         r.at(0, 0)
         for t_, x, y in [('Cochera', 2.7, 5.15), ('Lavadero', 1.3, 8.45), ('Toilette', tx + .55, 3.75), ('Hall', (5.4 + tx) / 2, 2.0), ('Escalera', 3.95, 6.3),
@@ -260,7 +260,7 @@ def add(room, base):
         r.win((.8, 14.0, W - .8, 14.2), 0, 0, 4)
         # galería con parrilla, pileta y jardín
         patio(r, W, 14.2, 21.0, 2.6); r.dining(1.4, 15.0, 3.6, 15.9, 3); r.top(W - 2.4, 14.5, W - .2, 15.1); r.sink(W - .8, 14.5, 0, .5, .42, 1); r.at(0, 0); r.text('Parrilla', W - 1.9, 14.8, .14)
-        r.at(0, 0); r.rect('PISO', .4, 17.4, 3.8, 20.6); r.rect('PISO', .55, 17.55, 3.65, 20.45); r.lounger(4.5, 17.8, 0); r.at(0, 0); r.rect('VEGETACION', 5.4, 17.4, W - .2, 20.6); r.plant(6.9, 19.2, .8)
+        r.at(0, 0); r.pool(.4, 17.4, 3.8, 20.6); r.lounger(4.5, 17.8, 0); r.at(0, 0); r.rect('VEGETACION', 5.4, 17.4, W - .2, 20.6); r.plant(6.9, 19.2, .8)
         CARS['amb-casa-2p-06'] = [(1.55, .25), (4.25, .25)]; r.at(0, 0)
         for t_, x, y in [('Cochera', 2.9, 5.15), ('Hall', 6.45, 2.9), ('Toilette', 7.75, 4.55), ('Escalera', 1.25, 6.2), ('Cocina', 4.8, 7.3), ('Estar comedor', 4.1, 9.9), ('Galería', 5.0, 16.4), ('Pileta', 2.1, 19.0), ('Jardín', 6.8, 17.75)]: r.text(t_, x, y, .18)
         capas(r, W, OX, -.95, [0, 5.6, 9.0, 14.0]); titulo(r, 0, 'PLANTA BAJA', 'N.P.T. +0,00')
@@ -280,7 +280,7 @@ def add(room, base):
         K(5.8, 6.0, 6.0, 6.7); r.door(X(5.9), 6.0, .7, 90, -90); r.wc(X(W), 7.35, 90); r.basin(X(6.9), 5.6 + h, 0, .5, .36, .07); r.shower(X(7.4), 5.6 + h, X(W), 6.7, 'S'); r.glass(X(7.4), 5.6 + h, X(7.4), 6.7)
         K(6.1, 10.1, 6.8, 10.3); r.door(X(6.1), 10.2, .7, 0, -90); r.wc(X(W), 9.6, 90); r.basin(X(6.5), 7.9 + h, 0, .5, .36, .07); r.shower(X(7.4), 7.9 + h, X(W), 9.0, 'S'); r.glass(X(7.4), 7.9 + h, X(7.4), 9.0)
         r.win((X(W), 6.9, X(W + .2), 7.6), 0, 0, 1); r.win((X(W), 9.2, X(W + .2), 9.9), 0, 0, 1)
-        r.at(0, 0); r.rect('MOBILIARIO', X(3.4), 6.0, X(4.8), 8.5, .05); r.rect('MOBILIARIO', X(3.5), 6.1, X(4.7), 8.4, .03); r.text('Mesa de juegos', X(4.1), 7.25, .12)
+        r.at(0, 0); r.game(X(3.4), 6.0, X(4.8), 8.5); r.at(0, 0); r.text('Mesa de juegos', X(4.1), 7.25, .12)
         r.bed(X(0), 12.4, -90, 1.4); r.night(X(0), 11.3, -90, .42); r.night(X(0), 13.5, -90, .42); r.ward(X(.05), 10.2 + h, X(2.6), 10.82, 'rRe', 'slide', 'N')
         r.bed(X(W), 12.4, 90, 1.4); r.night(X(W), 11.3, 90, .42); r.night(X(W), 13.5, 90, .42); r.ward(X(4.2 + h), 11.6, X(4.88), 13.9, 'rR', 'slide', 'E')
         r.win((X(.9), 14.0, X(3.4), 14.2), 0, 0, 2); r.win((X(5.2), 14.0, X(7.7), 14.2), 0, 0, 2); r.at(0, 0)
@@ -308,7 +308,7 @@ def add(room, base):
         # cocina comedor
         r.fridge(0, 10.2, -90); r.top(0, 10.6, .62, 14.6); r.sink(0, 12.0, -90, .8, .45, 2); r.top(1.6, 11.2, 2.5, 14.2); r.hob(2.05, 12.2, 0); [r.stool(2.85, y, 90) for y in (11.7, 12.5, 13.3)]
         r.dining(5.6, 11.6, 8.0, 12.6, 3); r.win((1.2, D, W - 1.0, D + .2), 0, 0, 4)
-        patio(r, W, D + .2, D + 5.0, 1.6); r.at(0, 0); r.at(0, 0); r.rect('VEGETACION', 0, D + 1.8, W, D + 5.0); r.plant(2.0, D + 3.4, .8); r.plant(W - 1.6, D + 3.8, .6); r.at(0, 0); r.rect('MESADAS', .1, D + .5, 1.8, D + 1.1); r.at(0, 0); r.text('Parrilla', .95, D + .8, .14)
+        patio(r, W, D + .2, D + 5.0, 1.6); r.at(0, 0); r.at(0, 0); r.rect('VEGETACION', 0, D + 1.8, W, D + 5.0); r.plant(2.0, D + 3.4, .8); r.plant(W - 1.6, D + 3.8, .6); r.at(0, 0); r.top(.1, D + .5, 1.8, D + 1.1); r.at(0, 0); r.text('Parrilla', .95, D + .8, .14)
         CARS['amb-casa-2p-07'] = [(5.25, .3), (8.0, .3)]; r.at(0, 0)
         for t_, x, y in [('Cochera', 6.6, 5.15), ('Baño', 1.7, 4.55), ('Estudio', 1.9, 2.95), ('Patio', 1.9, 7.15), ('Hall', 1.6, 6.15), ('Escalera', 4.65, 7.3), ('Estar', 7.0, 9.6), ('Cocina comedor', 4.4, 14.5), ('Jardín', W / 2, D + 2.2)]: r.text(t_, x, y, .18)
         capas(r, W, OX, -.95, [0, 5.6, 9.6, D]); titulo(r, 0, 'PLANTA BAJA', 'N.P.T. +0,00')
@@ -355,7 +355,7 @@ def add(room, base):
         r.top(0, 9.2, .62, 12.6); r.sink(0, 10.2, -90, .8, .45, 2); r.hob(0, 11.6, -90); r.fridge(0, 13.0, -90); r.top(1.7, 9.9, 2.6, 12.3); [r.stool(2.95, y, 90) for y in (10.4, 11.1, 11.8)]
         r.dining(1.6, 13.6, 4.0, 14.6, 3); r.sofa(W, 14.0, 90, 2.3); r.table(W - 1.75, 14.0, .38); r.armchair(W - 3.1, 15.0, -120)
         r.win((.8, D, 4.4, D + .2), 0, 0, 3); r.win((5.8, D, 9.2, D + .2), 0, 0, 3)
-        patio(r, W, D + .2, D + 4.4, 1.8); r.at(0, 0); r.at(0, 0); r.rect('MESADAS', .1, D + .5, 2.0, D + 1.1); r.at(0, 0); r.text('Parrilla', 1.05, D + .8, .14); r.at(0, 0); r.rect('VEGETACION', 0, D + 2.0, W, D + 4.4); r.plant(W - 1.8, D + 3.2, .7)
+        patio(r, W, D + .2, D + 4.4, 1.8); r.at(0, 0); r.at(0, 0); r.top(.1, D + .5, 2.0, D + 1.1); r.at(0, 0); r.text('Parrilla', 1.05, D + .8, .14); r.at(0, 0); r.rect('VEGETACION', 0, D + 2.0, W, D + 4.4); r.plant(W - 1.8, D + 3.2, .7)
         CARS['amb-casa-2p-08'] = [(1.55, .3), (4.35, .3)]; r.at(0, 0)
         for t_, x, y in [('Cochera', 3.0, 5.05), ('Porche', 7.3, 2.4), ('Hall', 8.9, 6.2), ('Dormitorio 4', 4.6, 8.15), ('Baño', 1.5, 7.2), ('Despensa', 4.6, 10.4), ('Toilette', 6.1, 10.7), ('Escalera', 8.75, 7.6), ('Cocina', 1.3, 13.1), ('Comedor', 2.8, 15.3), ('Estar', 7.4, 12.6), ('Jardín', W / 2, D + 2.4)]: r.text(t_, x, y, .18)
         capas(r, W, OX, -.95, [0, 5.4, 8.6, 11.6, D]); titulo(r, 0, 'PLANTA BAJA', 'N.P.T. +0,00')
@@ -388,11 +388,11 @@ def add(room, base):
         G(3.9 - h, F, 3.9 + h, 7.6); r.sofa(W, 7.4, 90, 2.1); r.table(W - 1.6, 7.4, .35); r.tv(3.9 + h, 7.0, -90, 1.1); r.win((4.6, F - .2, 6.9, F), 0, 0, 2)
         G(2.6 - h, 9.9, 2.6 + h, 14.2); G(0, 9.9 - h, 2.6, 9.9 + h); G(0, 11.5 - h, 2.6, 11.5 + h); G(0, 14.2 - h, 2.6 + h, 14.2 + h)
         r.cut(2.5, 10.3, 2.7, 11.0); r.door(2.6, 11.0, .7, -90, -90); r.wc(0, 10.7, -90); r.basin(1.3, 11.5 - h, 180, .45, .34, .07)
-        r.cut(2.5, 12.0, 2.7, 12.8); r.door(2.6, 12.0, .8, 90, 90); r.top(0, 11.9, .62, 13.2); r.sink(0, 12.6, -90, .5, .42, 1); r.at(0, 0); r.rect('MOBILIARIO', .9, 13.5, 1.5, 14.1); r.circ('MOBILIARIO', 1.2, 13.8, .22, True, True); r.win((-.2, 12.2, 0, 13.0), 0, 0, 1)
+        r.cut(2.5, 12.0, 2.7, 12.8); r.door(2.6, 12.0, .8, 90, 90); r.top(0, 11.9, .62, 13.2); r.sink(0, 12.6, -90, .5, .42, 1); r.washer(.9, 13.5); r.at(0, 0); r.win((-.2, 12.2, 0, 13.0), 0, 0, 1)
         r.dining(3.7, 10.2, 6.1, 11.2, 3)
         r.fridge(W, 12.8, 90); r.top(W - .62, 13.2, W, 16.8); r.sink(W, 14.2, 90, .8, .45, 2); r.top(4.0, 13.4, 4.95, 16.0); r.hob(4.475, 14.0, 0); [r.stool(3.65, y, -90) for y in (13.9, 14.7, 15.5)]
         r.ward(0, 14.2 + h, 2.2, 14.88, 'ee', 'hinge', 'N'); r.win((.8, D, 6.4, D + .2), 0, 0, 4)
-        patio(r, W, D + .2, D + 4.2, 1.6); r.at(0, 0); r.at(0, 0); r.rect('MESADAS', .1, D + .5, 1.8, D + 1.1); r.at(0, 0); r.text('Parrilla', .95, D + .8, .14); r.at(0, 0); r.rect('VEGETACION', 0, D + 1.8, W, D + 4.2); r.plant(W - 1.6, D + 3.0, .6)
+        patio(r, W, D + .2, D + 4.2, 1.6); r.at(0, 0); r.at(0, 0); r.top(.1, D + .5, 1.8, D + 1.1); r.at(0, 0); r.text('Parrilla', .95, D + .8, .14); r.at(0, 0); r.rect('VEGETACION', 0, D + 1.8, W, D + 4.2); r.plant(W - 1.6, D + 3.0, .6)
         CARS['amb-casa-2p-09'] = [(2.0, .35), (5.4, .35)]; r.at(0, 0)
         for t_, x, y in [('Estar', 5.6, 9.2), ('Hall', 3.25, 6.9), ('Escalera', 1.25, 6.0), ('Toilette', 1.6, 10.4), ('Lavadero', 1.6, 11.9), ('Comedor', 4.9, 11.9), ('Cocina', 5.9, 16.9), ('Jardín', W / 2, D + 2.2)]: r.text(t_, x, y, .18)
         capas(r, W, OX, -.95, [F, 9.9, 14.2, D]); titulo(r, 0, 'PLANTA BAJA', 'N.P.T. +0,00')

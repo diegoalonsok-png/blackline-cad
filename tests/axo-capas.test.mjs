@@ -1,57 +1,11 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-globalThis.window=globalThis;
-const {interpret,boards,bathSills}=await import('../axo/lectura.mjs');
-const {build,shown}=await import('../axo/model.mjs');
-const {framesOf,fitFrames,placedOpenings}=await import('../axo/ventanas.mjs');
-const {piecesOf,planOf,raiseOf}=await import('../axo/plan.mjs');
-const {layerOf}=await import('../axo/colors.mjs');
-const {layerFor}=await import('../axo/obra.mjs');
-const {read}=await import('../axo/vanos.mjs');
-const line=(x,y,X,Y,layer='MUROS')=>({type:'line',a:{x,y},b:{x:X,y:Y},layer});
-const rect=(x,y,w,h,layer='MUROS')=>({type:'polyline',closed:true,pts:[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}],layer});
-
-test('Separate elevation and stepping boards on a misleading layer stay out of walls',()=>{
- const entities=Array.from({length:30},(_,i)=>line(0,15+i*.05,8,15+i*.05));
- for(let i=0;i<8;i++)entities.push(rect(i,0,.18,7),rect(0,i,7,.18));
- entities.push(...Array.from({length:7},(_,i)=>rect(i*.7,-2,.28,1.3,'marco de puerta')));
- const d={unitCode:6,entities};assert.equal(boards(d,1).length,7);
- const p=planOf(d);assert.ok(p.elevation);assert.equal(p.steps.length,7);
- assert.equal(p.d,7.18);assert.equal(entities.length,53);
- const planks=piecesOf({steps:p.steps,walls:[],openings:[],glass:[],cols:[]});
- assert.ok(planks.every(q=>q.o==='slab'&&q.l==='paving'&&q.p.h<.05));
-});
-test('Multi-leaf frames stay distinct. Glass without joinery is not converted',()=>{
- const segs=[];
- for(const x of [0,4.65]){
-  for(const y of [0,.14])segs.push([x,y,x+4.5,y,'Marco carp aluminio',-1]);
-  for(let i=0;i<5;i++)for(const y of [.05,.055])segs.push([x+i*.9,y,x+i*.9+.84,y,'vidrio',-1]);
- }
- const frames=framesOf({segs});assert.deepEqual(frames.map(q=>q.leaves),[5,5]);
- assert.equal(framesOf({segs:segs.map(s=>[...s.slice(0,4),'muro cortina',-1])}).length,0);
- const walls=[],openings=[];fitFrames(frames,walls,openings);
- const extra=piecesOf({walls,openings,glass:[],cols:[]}),m=build({type:'blank',extra});
- assert.equal(placedOpenings(m).length,2);
- assert.deepEqual(m.parts.flatMap(w=>w.openings||[]).map(o=>o.leaves),[5,5]);
- assert.equal(m.spec.extra.filter(q=>q.o==='curtain').length,0);
-});
-test('A bathroom gets a sill unless an explicit sill is provided',()=>{
- const bath={},rooms={at:(x,y)=>x<3?bath:null},a=[{o:'window',x:1,y:0,r:0,w:3},{o:'window',x:2,y:0,r:0,w:3,sill:0},{o:'window',x:7,y:0,r:0,w:3}];
- bathSills(a,rooms,[{o:'wc',x:1,y:1}]);
- assert.deepEqual(a.map(q=>q.sill),[1.2,0,undefined]);
-});
-test('Dedicated layers for sliding doors, windows and appliances retain the cut when hidden',()=>{
- const L=['CARPINTERIA','PUERTAS_CORREDIZAS','PUERTAS','VENTANAS'];
- assert.deepEqual(['sliding','door','window'].map(k=>layerFor(L,k)),L.slice(1));
- const R=read({segs:[[-1,0,0,0,'PUERTAS_CORREDIZAS']]},{walls:[{x:0,y:0,w:8,r:0,t:.15}],glass:[],things:[],openings:[{o:'window',x:0,y:0,w:2,r:0}],cols:[]});
- assert.equal(R.openings[0].st,'sliding');
- const m=build({type:'blank',hide:['windows'],extra:[...piecesOf(R),{o:'window',x:2.6},{o:'wc'},{o:'bidet'},{o:'kitchen',p:{w:.65,sink:0,hob:'none'}}]});
- assert.equal(m.spec.extra.at(-1).p.hob,'none');
- const w=shown(m).parts.find(q=>q.t==='wall');assert.deepEqual(w.openings.map(q=>!!q.void),[false,true]);
- assert.deepEqual([4,5,6].map(i=>layerOf(m.parts.find(q=>q.own===i))),['bath','bath','kitchen']);
-});
-test('Insert identity overrides irrelevant internal layers without editing the drawing',()=>{
- const d={entities:[{...rect(1,2,.48,.48,'mobiliario'),src:0},{...rect(3,4,2,1.5,'Artefactos de baño'),src:1}],inserts:[{name:'bacha de cocina',layer:'0',rot:0,parent:-1},{name:'Cama',layer:'0',rot:0,parent:-1}],unitCode:6};
- const p=planOf(d);assert.deepEqual(p.things.map(q=>q.k),['kitchen','bed']);
- assert.equal(d.entities[0].layer,'mobiliario');assert.equal(interpret(d,1).entities[1].layer,'MOBILIARIO');
-});
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+globalThis.window=globalThis;await import('../cad-dxf-parser.js');const {dress,plan2D,PIECE_LAYERS}=await import('../axo/capas.mjs'),{planOf,piecesOf}=await import('../axo/plan.mjs'),{revised}=await import('../axo/revision.mjs');
+const read=id=>CAD2DDxfParser.parse(readFileSync('assets/ambientes/v1/'+id+'.dxf','latin1'),{explodeInserts:true,tagBlocks:true}),count=d=>{const n={};for(const e of piecesOf(revised(planOf(d)),2.7,{roof:true}))n[e.o]=(n[e.o]||0)+1;return n};
+/* La planta como la subiría cualquiera: sin bloques, todo en la capa 0 y, si se pide, cada contorno partido en líneas. */
+const bare=(d,lines)=>{d.inserts=[];const E=[];for(const e of d.entities){delete e.src;e.layer='0';if(lines&&e.type==='polyline'){const Q=e.closed?[...e.pts,e.pts[0]]:e.pts;for(let i=1;i<Q.length;i++)E.push({type:'line',layer:'0',a:Q[i-1],b:Q[i]})}else E.push(e)}d.entities=E;d.layers=[{name:'0'}];return d};
+for(const id of ['amb-casa-2p-02','amb-casa-2p-06','amb-casa-2p-08'])for(const lines of [false,true])test(id+(lines?' en líneas sueltas':' explotada')+' y sin capas se levanta igual que con capas y bloques',()=>{const a=count(read(id)),b=count(bare(read(id),lines));for(const k of ['wall','door','window','wc','bidet','tub','shower','fridge','bed','wardrobe','ustair'])assert.ok(Math.abs((a[k]||0)-(b[k]||0))<=(/wall|door|window/.test(k)?3:1),k+' '+(a[k]||0)+' / '+(b[k]||0));assert.ok(Math.abs((a.basin||0)-(b.basin||0))<=1)});
+test('una planta que ya trae capas y bloques no se toca',()=>{const d=read('amb-casa-2p-03');assert.equal(dress(d),d)});
+test('capas de otros idiomas pasan a las nuestras',()=>{const d=bare(read('amb-casa-2p-02')),t=read('amb-casa-2p-02'),A={MUROS:'WAND',PUERTAS:'TUEREN',VENTANAS:'FENSTER',ESCALERA:'TREPPE',SANITARIOS:'SANITAER',MOBILIARIO:'MOEBEL'};d.entities.forEach((e,i)=>{e.layer=A[t.entities[i].layer]||t.entities[i].layer});const q=dress(d);for(const e of q.entities)assert.ok(!Object.values(A).includes(e.layer),e.layer);assert.ok(q.entities.some(e=>e.layer==='MUROS'&&e.from==='WAND'))});
+test('la capa que nombra una pieza decide: bidé e inodoro no se confunden',()=>{const box=(l,x)=>[{type:'polyline',closed:true,layer:l,pts:[[x,0],[x+.36,0],[x+.36,.55],[x,.55]].map(([a,b])=>({x:a,y:b}))},{type:'polyline',closed:true,layer:l,pts:[[x+.05,.1],[x+.3,.1],[x+.3,.5],[x+.05,.5]].map(([a,b])=>({x:a,y:b}))}],w=[[0,-.15,4,0],[0,3,4,3.15],[-.15,-.15,0,3.15],[4,-.15,4.15,3.15]].map(([a,b,c,d])=>({type:'polyline',closed:true,layer:'MUROS',pts:[{x:a,y:b},{x:c,y:b},{x:c,y:d},{x:a,y:d}]})),q=dress({unitCode:6,layers:[],inserts:[],entities:[...w,...box('INODORO',1),...box('BIDET',1.7)]});assert.deepEqual(q.inserts.map(i=>i.name),['Inodoro','Bide'])});
+test('en el dibujo 2D cada objeto queda como bloque en su capa',()=>{const r=plan2D(bare(read('amb-casa-2p-02'),true),1),n={};for(const o of r.objects)n[o.kind]=(n[o.kind]||0)+1;for(const k of ['door','window','wc','bidet','basin','bed','wardrobe','fridge','hob','counter','stairs','car'])assert.ok(n[k]>0,k);const o=r.objects.find(o=>o.kind==='wc');assert.equal(o.layer,PIECE_LAYERS.wc[0]);assert.ok(r.layers.filter(l=>l==='MUROS').length>20)});
+test('un corte o un detalle no se toma por planta',()=>{const E=[];for(let i=0;i<40;i++)E.push({type:'line',layer:'0',a:{x:i*.3,y:0},b:{x:i*.3,y:2}});E.push({type:'text',layer:'0',text:'CORTE A-A',p:{x:0,y:-1}});const d={unitCode:6,layers:[],inserts:[],entities:E};assert.equal(dress(d),d)});

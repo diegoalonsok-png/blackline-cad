@@ -6,6 +6,8 @@ from shapely.ops import unary_union
 from ezdxf.enums import TextEntityAlignment
 # Espesores (centésimas de mm) de la norma del estudio, docs/architecture-plan-drawing-standard.md: muros 0,40; sanitarios 0,15; cocina y muebles 0,13; puertas y ventanas 0,09; vidrio y cotas 0,00.
 LAYERS={'MUROS':(7,40),'MUROS-RELLENO':(253,0),'PUERTAS':(30,9),'VENTANAS':(140,9),'VIDRIO':(150,0),'SANITARIOS':(4,15),'ARTEFACTOS':(4,13),'GRIFERIA':(8,15),'MESADAS':(7,13),'MOBILIARIO':(7,13),'ESCALERA':(6,13),'PLACARD':(8,13),'ALACENAS':(7,13),'PISO':(9,5),'TEXTOS':(7,9),'COTAS':(82,0)}
+# Bloque → su propia capa (los mismos nombres que pone el capataz, axo/capas.mjs).
+OWN={'Inodoro':'SANITARIOS-INODORO','Bide':'SANITARIOS-BIDE','Lavatorio':'SANITARIOS-LAVATORIO','Banera':'SANITARIOS-BANERA','Ducha':'SANITARIOS-DUCHA','Tablero':'MESADAS-VANITORY','Mesada':'MESADAS-COCINA','Pileta de':'SANITARIOS-PILETA-COCINA','Anafe':'ARTEFACTOS-ANAFE','Heladera':'ARTEFACTOS-HELADERA','Lavarropas':'ARTEFACTOS-LAVARROPAS','Cama':'MOBILIARIO-CAMA','Sofa':'MOBILIARIO-SOFA','Sillon':'MOBILIARIO-SILLON','Silla':'MOBILIARIO-SILLA','Banqueta':'MOBILIARIO-SILLA','Mesa de':'MOBILIARIO-MESA','Escritorio':'MOBILIARIO-ESCRITORIO','Maceta':'VEGETACION-MACETA'}
 class Room:
     def __init__(s): s.p=[]; s.w=[]; s.c=[]; s.d=[]; s.T=(0,0,0,1)
     def at(s,x,y,r=0,m=1):
@@ -44,7 +46,7 @@ class Room:
     def door(s,hx,hy,w,close,sweep=90,glass=False):
         """Bisagra (hx,hy), dirección de la hoja cerrada y giro de apertura."""
         s.at(hx,hy,close,1 ); k=1 if sweep>0 else -1; l='VIDRIO' if glass else 'PUERTAS'; e=.012 if glass else .04
-        s.arc(l,0,0,w,0,sweep,dash=True); s.at(hx,hy,close+sweep); s.rect(l,0,-e if k>0 else 0,w,0 if k>0 else e)
+        s.arc(l,0,0,w,0,sweep); s.at(hx,hy,close+sweep); s.rect(l,0,-e if k>0 else 0,w,0 if k>0 else e)
     def slide(s,x0,y0,x1,y1): s.at(0,0); s.rect('PUERTAS',x0,y0,x1,y1)
     def glass(s,x0,y0,x1,y1): s.at(0,0); e=.008; s.rect('VIDRIO',min(x0,x1)-(e if x0==x1 else 0),min(y0,y1)-(e if y0==y1 else 0),max(x0,x1)+(e if x0==x1 else 0),max(y0,y1)+(e if y0==y1 else 0))
     # artefactos: origen en el medio del respaldo, mirando a +y
@@ -146,6 +148,9 @@ class Room:
     def table(s,x,y,r): s.at(x,y); s.circ('MOBILIARIO',0,0,r); s.circ('PISO',0,0,r-.05)
     def desk(s,x0,y0,x1,y1): s.at(0,0); s.rect('MOBILIARIO',x0,y0,x1,y1)
     def tv(s,x,y,r=0,w=1.6): s.at(x,y,r); s.rect('MOBILIARIO',-w/2,0,w/2,.32); s.rect('MOBILIARIO',-w*.36,.1,w*.36,.15)
+    def washer(s,x0,y0,w=.6): s.at(0,0); s.rect('MOBILIARIO',x0,y0,x0+w,y0+w); s.circ('MOBILIARIO',x0+w/2,y0+w/2,.22,True,True)
+    def game(s,x0,y0,x1,y1): s.at(0,0); s.rect('MOBILIARIO',x0,y0,x1,y1,.05); s.rect('MOBILIARIO',x0+.1,y0+.1,x1-.1,y1-.1,.03)
+    def pool(s,x0,y0,x1,y1): s.at(0,0); s.rect('PISO',x0,y0,x1,y1); s.rect('PISO',x0+.15,y0+.15,x1-.15,y1-.15)
     def plant(s,x,y,r=.25):
         s.at(x,y); 
         for i in range(9): a=2*math.pi*i/9; b=a+.32; s.poly('MOBILIARIO',[(0,0),(r*.6*math.cos(a-.25),r*.6*math.sin(a-.25)),(r*math.cos(a),r*math.sin(a)),(r*.6*math.cos(a+.25),r*.6*math.sin(a+.25))])
@@ -258,12 +263,10 @@ class Room:
             elif q[0]=='circ': sp.add_circle(f(q[2]),q[3],dxfattribs=a)
             else: sp.add_text(q[3],height=q[4],dxfattribs={**a,'style':'OpenSans'}).set_placement(f(q[2]),align=TextEntityAlignment.MIDDLE_CENTER)
         live={id(q) for q in s.p}; own={}
-        # La tapa de un vanitory queda suelta en MESADAS: Axo la junta con sus bachas, como en el resto de la biblioteca.
+        # Regla general (31 dic 2026): todo objeto es un bloque en su capa, también puertas, ventanas, mamparas, escaleras y tapas de vanitory.
         def _bb(g):
             V=[v for q in g['items'] if id(q) in live for v in (q[2] if q[0]=='poly' else [q[2]])]
             return (min(v[0] for v in V),min(v[1] for v in V),max(v[0] for v in V),max(v[1] for v in V)) if V else None
-        for g in getattr(s,'_groups',[]):
-            if g['name']=='Mesada' and (b:=_bb(g)) and any(h['name']=='Lavatorio' and h['T'] and b[0]-.05<=h['T'][0]<=b[2]+.05 and b[1]-.05<=h['T'][1]<=b[3]+.05 for h in s._groups): g['loose']=True
         for g in getattr(s,'_groups',[]):
             g['now']=[] if g.get('loose') else [q for q in g['items'] if id(q) in live and q[1]!='BANQUINA']
             for q in g['now']: own[id(q)]=g
@@ -280,7 +283,7 @@ class Room:
                 V=[v for q in Q for v in (q[2] if q[0]=='poly' else [q[2]])]; x,y=min(v[0] for v in V),min(v[1] for v in V)
             c,sn=math.cos(math.radians(r)),math.sin(math.radians(r))
             f=lambda v,x=x,y=y,c=c,sn=sn:(round((v[0]-x)*c+(v[1]-y)*sn,6),round(-(v[0]-x)*sn+(v[1]-y)*c,6))
-            V=[f(v) for q in Q for v in (q[2] if q[0]=='poly' else [q[2]])]
+            V=[f(v) for q in Q for v in (q[2] if q[0]=='poly' else [(q[2][0]-q[3],q[2][1]-q[3]),(q[2][0]+q[3],q[2][1]+q[3])] if q[0]=='circ' and not r else [q[2]])]
             key=repr([(q[0],q[1],[f(v) for v in q[2]] if q[0]=='poly' else f(q[2]),q[3:] if q[0]=='poly' else q[3:]) for q in Q])
             if key not in made:
                 nm=g['name']
@@ -290,13 +293,17 @@ class Room:
                 if nm=='Mesada':
                     bx=[min(v[0] for q in Q for v in (q[2] if q[0]=='poly' else [q[2]])),min(v[1] for q in Q for v in (q[2] if q[0]=='poly' else [q[2]])),max(v[0] for q in Q for v in (q[2] if q[0]=='poly' else [q[2]])),max(v[1] for q in Q for v in (q[2] if q[0]=='poly' else [q[2]]))]
                     nm='Tablero de bano' if any(h['name']=='Lavatorio' and h['T'] and bx[0]-.05<=h['T'][0]<=bx[2]+.05 and bx[1]-.05<=h['T'][1]<=bx[3]+.05 for h in s._groups) else 'Mesada de cocina'
+                if nm=='Puerta': nm='Puerta vidriada' if any(q[1]=='VIDRIO' for q in Q) else 'Puerta'
                 base=nm+' %dx%d'%(round((max(v[0] for v in V)-min(v[0] for v in V))*100),round((max(v[1] for v in V)-min(v[1] for v in V))*100)); n=base; k=2
                 while n in d.blocks: n=base+' (%d)'%k; k+=1
                 b=d.blocks.new(n)
                 for q in Q: put(b,q,f)
                 made[key]=n
             lay=[q[1] for q in Q if q[1] not in ('GRIFERIA','PISO')] or [Q[0][1]]
-            m.add_blockref(made[key],(x,y),dxfattribs={'layer':max(sorted(set(lay)),key=lay.count),'rotation':r})
+            # Una capa por objeto: bidé y inodoro, placard y mesada no se confunden al pasar a 3D. El nombre empieza con la capa general, así se prenden y apagan juntas.
+            own=max(sorted(set(lay)),key=lay.count); kind=made[key].split(' ')[0]+(' '+made[key].split(' ')[1] if made[key].startswith(('Mesa','Tablero','Pileta','Sillon')) and len(made[key].split(' '))>1 else ''); ln=(own if 'natacion' in made[key] else OWN.get(kind)) or OWN.get(kind.split(' ')[0]) or own
+            if ln not in d.layers: base_=LAYERS.get(own,(7,13)); d.layers.add(ln,color=base_[0],lineweight=base_[1])
+            m.add_blockref(made[key],(x,y),dxfattribs={'layer':ln,'rotation':r})
         for ax,pos,a,b in s.d:
             P=((a,pos),(b,pos)) if ax=='h' else ((pos,a),(pos,b)); m.add_linear_dim(base=P[0],p1=P[0],p2=P[1],angle=0 if ax=='h' else 90,dimstyle='BL',dxfattribs={'layer':'COTAS'}).render()
         d.saveas(path)
@@ -343,7 +350,7 @@ for _n in ('door','slide','glass','wc','bidet','basin','top','tub','shower','tow
 # Piezas que van como bloque en el DXF: artefactos de baño y cocina, muebles, camas, sillas y mesas.
 PIECES={'wc':'Inodoro','bidet':'Bide','basin':'Lavatorio','top':'Mesada','tub':'Banera','shower':'Ducha','towel':'Toallero','sink':'Pileta de cocina','hob':'Anafe','fridge':'Heladera',
  'tall':'Columna de cocina','flue':'Campana','stool':'Banqueta','dining':'Mesa de comedor','sofa':'Sofa','lsofa':'Sofa en L','fire':'Hogar','lounger':'Reposera','bed':'Cama',
- 'night':'Velador','bench':'Banco','armchair':'Sillon individual','chair':'Silla','table':'Mesa redonda','desk':'Escritorio','tv':'Mueble bajo de TV','plant':'Maceta','closet':'Placard','ward':'Placard','island':'Isla cajonera','vanity':'Tocador'}
+ 'night':'Velador','bench':'Banco','armchair':'Sillon individual','chair':'Silla','table':'Mesa redonda','desk':'Escritorio','tv':'Mueble bajo de TV','plant':'Maceta','closet':'Placard','ward':'Placard','island':'Isla cajonera','vanity':'Tocador','door':'Puerta','win':'Ventana','glass':'Mampara','stairs':'Escalera','washer':'Lavarropas','game':'Mesa de juegos','pool':'Pileta de natacion'}
 def _piece(fn,name):
     def run(s,*a,**k):
         if not hasattr(s,'_groups'): s._groups=[]; s._open=[]; s._taken=set()

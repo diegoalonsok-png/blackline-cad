@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461405.9356944445
+2461406.658101852
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461405.9356944445
+2461406.658101852
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-230
+250
   9
 $SURFTAB1
  70
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{BDF6058B-AB42-4897-ADD3-9F4FFA9DD3E8}
+{6E1E45EB-1A1C-4B69-AB99-E51B002B9281}
   9
 $VERSIONGUID
   2
-{8FFECF69-0FD1-446C-90B5-E4A9CD4AA0BE}
+{85494373-CE0E-44D4-B2A6-78B1FB5636A4}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -2233,7 +2233,7 @@ LAYER
 100
 AcDbSymbolTable
  70
-21
+32
   0
 LAYER
   5
@@ -2736,6 +2736,270 @@ BARANDAS
 Continuous
 370
 18
+390
+13
+347
+21
+  0
+LAYER
+  5
+EE
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+SANITARIOS-DUCHA
+ 70
+0
+ 62
+4
+  6
+Continuous
+370
+15
+390
+13
+347
+21
+  0
+LAYER
+  5
+FE
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+SANITARIOS-INODORO
+ 70
+0
+ 62
+4
+  6
+Continuous
+370
+15
+390
+13
+347
+21
+  0
+LAYER
+  5
+105
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+MESADAS-VANITORY
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+13
+390
+13
+347
+21
+  0
+LAYER
+  5
+110
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+SANITARIOS-LAVATORIO
+ 70
+0
+ 62
+4
+  6
+Continuous
+370
+15
+390
+13
+347
+21
+  0
+LAYER
+  5
+11D
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+MOBILIARIO-CAMA
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+13
+390
+13
+347
+21
+  0
+LAYER
+  5
+14B
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+MOBILIARIO-SOFA
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+13
+390
+13
+347
+21
+  0
+LAYER
+  5
+15A
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+MOBILIARIO-SILLA
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+13
+390
+13
+347
+21
+  0
+LAYER
+  5
+163
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+MESADAS-COCINA
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+13
+390
+13
+347
+21
+  0
+LAYER
+  5
+17E
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ARTEFACTOS-ANAFE
+ 70
+0
+ 62
+4
+  6
+Continuous
+370
+13
+390
+13
+347
+21
+  0
+LAYER
+  5
+189
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+SANITARIOS-PILETA-COCINA
+ 70
+0
+ 62
+4
+  6
+Continuous
+370
+15
+390
+13
+347
+21
+  0
+LAYER
+  5
+1A1
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+SANITARIOS-BIDE
+ 70
+0
+ 62
+4
+  6
+Continuous
+370
+15
 390
 13
 347
@@ -3541,7 +3805,7 @@ ACAD
   0
 APPID
   5
-22D
+24D
 330
 3
 100
@@ -3555,7 +3819,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-22E
+24E
 330
 3
 100
@@ -5395,7 +5659,7 @@ BLOCK_RECORD
 100
 AcDbSymbolTable
  70
-31
+36
   0
 BLOCK_RECORD
   5
@@ -5499,7 +5763,7 @@ _CLOSEDBLANK
   0
 BLOCK_RECORD
   5
-B8
+A6
 330
 9
 100
@@ -5519,7 +5783,47 @@ Placard 65x220
   0
 BLOCK_RECORD
   5
-E2
+D0
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+Puerta 80x80
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+D7
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+Puerta 70x70
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+DE
 330
 9
 100
@@ -5539,7 +5843,27 @@ Ducha 90x90
   0
 BLOCK_RECORD
   5
-F4
+F1
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+Mampara 2x90
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+F7
 330
 9
 100
@@ -5559,7 +5883,27 @@ Inodoro 38x66
   0
 BLOCK_RECORD
   5
-FD
+101
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+Tablero de bano 80x45
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+108
 330
 9
 100
@@ -5579,7 +5923,7 @@ Lavatorio 50x38
   0
 BLOCK_RECORD
   5
-107
+113
 330
 9
 100
@@ -5599,7 +5943,7 @@ Cama 148x212
   0
 BLOCK_RECORD
   5
-113
+120
 330
 9
 100
@@ -5619,7 +5963,7 @@ Velador 42x42
   0
 BLOCK_RECORD
   5
-11E
+12B
 330
 9
 100
@@ -5639,7 +5983,7 @@ Placard 125x65
   0
 BLOCK_RECORD
   5
-136
+143
 330
 9
 100
@@ -5659,7 +6003,7 @@ Sofa 180x85
   0
 BLOCK_RECORD
   5
-140
+14E
 330
 9
 100
@@ -5667,7 +6011,7 @@ AcDbSymbolTableRecord
 100
 AcDbBlockTableRecord
   2
-Mesa ratona 0x0
+Mesa ratona 80x80
 340
 0
  70
@@ -5679,7 +6023,7 @@ Mesa ratona 0x0
   0
 BLOCK_RECORD
   5
-147
+155
 330
 9
 100
@@ -5699,7 +6043,7 @@ Silla 46x47
   0
 BLOCK_RECORD
   5
-150
+15F
 330
 9
 100
@@ -5719,7 +6063,7 @@ Mesada de cocina 240x60
   0
 BLOCK_RECORD
   5
-156
+166
 330
 9
 100
@@ -5739,7 +6083,7 @@ Anafe 60x52
   0
 BLOCK_RECORD
   5
-170
+181
 330
 9
 100
@@ -5759,7 +6103,27 @@ Pileta de cocina 60x45
   0
 BLOCK_RECORD
   5
-17A
+18C
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+Ventana 15x90
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+199
 330
 9
 100
@@ -5779,7 +6143,7 @@ Bide 36x53
   0
 BLOCK_RECORD
   5
-185
+1A5
 330
 9
 100
@@ -5799,7 +6163,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-18A
+1AA
 330
 9
 100
@@ -5819,7 +6183,7 @@ _OBLIQUE
   0
 BLOCK_RECORD
   5
-198
+1B8
 330
 9
 100
@@ -5839,7 +6203,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-1A7
+1C7
 330
 9
 100
@@ -5859,7 +6223,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-1B6
+1D6
 330
 9
 100
@@ -5879,7 +6243,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-1C5
+1E5
 330
 9
 100
@@ -5899,7 +6263,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-1D4
+1F4
 330
 9
 100
@@ -5919,7 +6283,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-1E3
+203
 330
 9
 100
@@ -5939,7 +6303,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-1F2
+212
 330
 9
 100
@@ -5959,7 +6323,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-201
+221
 330
 9
 100
@@ -5979,7 +6343,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-210
+230
 330
 9
 100
@@ -5999,7 +6363,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-21F
+23F
 330
 9
 100
@@ -6319,9 +6683,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-B9
+A7
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6345,9 +6709,9 @@ Placard 65x220
   0
 LWPOLYLINE
   5
-BB
+A9
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6377,9 +6741,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-BC
+AA
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6401,9 +6765,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-BD
+AB
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6429,9 +6793,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-BE
+AC
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6453,9 +6817,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-BF
+AD
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6477,9 +6841,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-C0
+AE
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6501,9 +6865,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-C1
+AF
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6525,9 +6889,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-C2
+B0
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6549,9 +6913,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-C3
+B1
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6573,9 +6937,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-C4
+B2
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6605,9 +6969,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-C5
+B3
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6633,9 +6997,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-C6
+B4
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6657,9 +7021,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-C7
+B5
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6681,9 +7045,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-C8
+B6
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6705,9 +7069,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-C9
+B7
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6729,9 +7093,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-CA
-330
 B8
+330
+A6
 100
 AcDbEntity
   8
@@ -6753,9 +7117,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-CB
+B9
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6777,9 +7141,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-CC
+BA
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6805,9 +7169,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-CD
+BB
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6837,9 +7201,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-CE
+BC
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6861,9 +7225,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-CF
+BD
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6885,9 +7249,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-D0
+BE
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6909,9 +7273,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-D1
+BF
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6933,9 +7297,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-D2
+C0
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6957,9 +7321,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-D3
+C1
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -6981,9 +7345,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-D4
+C2
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -7013,9 +7377,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-D5
+C3
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -7045,9 +7409,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-D6
+C4
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -7069,9 +7433,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-D7
+C5
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -7093,9 +7457,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-D8
+C6
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -7125,9 +7489,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-D9
+C7
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -7157,9 +7521,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-DA
+C8
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -7181,9 +7545,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-DB
+C9
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -7205,9 +7569,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-DC
+CA
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -7237,9 +7601,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-DD
+CB
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -7269,9 +7633,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-DE
+CC
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -7293,9 +7657,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-DF
+CD
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -7317,9 +7681,9 @@ AcDbPolyline
   0
 ENDBLK
   5
-BA
+A8
 330
-B8
+A6
 100
 AcDbEntity
   8
@@ -7329,9 +7693,309 @@ AcDbBlockEnd
   0
 BLOCK
   5
-E3
+D1
 330
-E2
+D0
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+Puerta 80x80
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+Puerta 80x80
+  1
+
+  0
+LWPOLYLINE
+  5
+D3
+330
+D0
+100
+AcDbEntity
+  8
+PUERTAS
+100
+AcDbPolyline
+ 90
+16
+ 70
+0
+ 10
+0.8
+ 20
+0.0
+ 10
+0.795618
+ 20
+-0.083623
+ 10
+0.782518
+ 20
+-0.166329
+ 10
+0.760845
+ 20
+-0.247214
+ 10
+0.730836
+ 20
+-0.325389
+ 10
+0.69282
+ 20
+-0.4
+ 10
+0.647214
+ 20
+-0.470228
+ 10
+0.594516
+ 20
+-0.535304
+ 10
+0.535304
+ 20
+-0.594516
+ 10
+0.470228
+ 20
+-0.647214
+ 10
+0.4
+ 20
+-0.69282
+ 10
+0.325389
+ 20
+-0.730836
+ 10
+0.247214
+ 20
+-0.760845
+ 10
+0.166329
+ 20
+-0.782518
+ 10
+0.083623
+ 20
+-0.795618
+ 10
+0.0
+ 20
+-0.8
+  0
+LWPOLYLINE
+  5
+D4
+330
+D0
+100
+AcDbEntity
+  8
+PUERTAS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.0
+ 20
+-0.0
+ 10
+0.0
+ 20
+-0.8
+ 10
+0.04
+ 20
+-0.8
+ 10
+0.04
+ 20
+0.0
+  0
+ENDBLK
+  5
+D2
+330
+D0
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+D8
+330
+D7
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+Puerta 70x70
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+Puerta 70x70
+  1
+
+  0
+LWPOLYLINE
+  5
+DA
+330
+D7
+100
+AcDbEntity
+  8
+PUERTAS
+100
+AcDbPolyline
+ 90
+16
+ 70
+0
+ 10
+0.7
+ 20
+-0.0
+ 10
+0.696165
+ 20
+0.07317
+ 10
+0.684703
+ 20
+0.145538
+ 10
+0.66574
+ 20
+0.216312
+ 10
+0.639482
+ 20
+0.284716
+ 10
+0.606218
+ 20
+0.35
+ 10
+0.566312
+ 20
+0.41145
+ 10
+0.520201
+ 20
+0.468391
+ 10
+0.468391
+ 20
+0.520201
+ 10
+0.41145
+ 20
+0.566312
+ 10
+0.35
+ 20
+0.606218
+ 10
+0.284716
+ 20
+0.639482
+ 10
+0.216312
+ 20
+0.66574
+ 10
+0.145538
+ 20
+0.684703
+ 10
+0.07317
+ 20
+0.696165
+ 10
+0.0
+ 20
+0.7
+  0
+LWPOLYLINE
+  5
+DB
+330
+D7
+100
+AcDbEntity
+  8
+PUERTAS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.04
+ 20
+-0.0
+ 10
+0.04
+ 20
+0.7
+ 10
+0.0
+ 20
+0.7
+ 10
+0.0
+ 20
+0.0
+  0
+ENDBLK
+  5
+D9
+330
+D7
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+DF
+330
+DE
 100
 AcDbEntity
   8
@@ -7355,9 +8019,9 @@ Ducha 90x90
   0
 LWPOLYLINE
   5
-E5
+E1
 330
-E2
+DE
 100
 AcDbEntity
   8
@@ -7387,105 +8051,105 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
+E2
+330
+DE
+100
+AcDbEntity
+  8
+PISO
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.45
+ 20
+0.45
+ 10
+0.0
+ 20
+0.0
+  0
+LWPOLYLINE
+  5
+E3
+330
+DE
+100
+AcDbEntity
+  8
+PISO
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.45
+ 20
+0.45
+ 10
+0.9
+ 20
+0.0
+  0
+LWPOLYLINE
+  5
+E4
+330
+DE
+100
+AcDbEntity
+  8
+PISO
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.45
+ 20
+0.45
+ 10
+0.9
+ 20
+0.9
+  0
+LWPOLYLINE
+  5
+E5
+330
+DE
+100
+AcDbEntity
+  8
+PISO
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.45
+ 20
+0.45
+ 10
+0.0
+ 20
+0.9
+  0
+LWPOLYLINE
+  5
 E6
 330
-E2
-100
-AcDbEntity
-  8
-PISO
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-0.45
- 20
-0.45
- 10
-0.0
- 20
-0.0
-  0
-LWPOLYLINE
-  5
-E7
-330
-E2
-100
-AcDbEntity
-  8
-PISO
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-0.45
- 20
-0.45
- 10
-0.9
- 20
-0.0
-  0
-LWPOLYLINE
-  5
-E8
-330
-E2
-100
-AcDbEntity
-  8
-PISO
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-0.45
- 20
-0.45
- 10
-0.9
- 20
-0.9
-  0
-LWPOLYLINE
-  5
-E9
-330
-E2
-100
-AcDbEntity
-  8
-PISO
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-0.45
- 20
-0.45
- 10
-0.0
- 20
-0.9
-  0
-LWPOLYLINE
-  5
-EA
-330
-E2
+DE
 100
 AcDbEntity
   8
@@ -7515,9 +8179,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-EB
+E7
 330
-E2
+DE
 100
 AcDbEntity
   8
@@ -7539,9 +8203,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-EC
+E8
 330
-E2
+DE
 100
 AcDbEntity
   8
@@ -7563,9 +8227,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-ED
+E9
 330
-E2
+DE
 100
 AcDbEntity
   8
@@ -7587,9 +8251,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-EE
+EA
 330
-E2
+DE
 100
 AcDbEntity
   8
@@ -7619,9 +8283,9 @@ AcDbPolyline
   0
 CIRCLE
   5
-EF
+EB
 330
-E2
+DE
 100
 AcDbEntity
   8
@@ -7639,9 +8303,9 @@ AcDbCircle
   0
 CIRCLE
   5
-F0
+EC
 330
-E2
+DE
 100
 AcDbEntity
   8
@@ -7659,9 +8323,9 @@ AcDbCircle
   0
 LWPOLYLINE
   5
-F1
+ED
 330
-E2
+DE
 100
 AcDbEntity
   8
@@ -7691,9 +8355,9 @@ AcDbPolyline
   0
 ENDBLK
   5
-E4
+E0
 330
-E2
+DE
 100
 AcDbEntity
   8
@@ -7703,9 +8367,79 @@ AcDbBlockEnd
   0
 BLOCK
   5
-F5
+F2
 330
+F1
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+Mampara 2x90
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+Mampara 2x90
+  1
+
+  0
+LWPOLYLINE
+  5
 F4
+330
+F1
+100
+AcDbEntity
+  8
+VIDRIO
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 10
+0.016
+ 20
+0.0
+ 10
+0.016
+ 20
+0.9
+ 10
+0.0
+ 20
+0.9
+  0
+ENDBLK
+  5
+F3
+330
+F1
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+F8
+330
+F7
 100
 AcDbEntity
   8
@@ -7729,9 +8463,9 @@ Inodoro 38x66
   0
 LWPOLYLINE
   5
-F7
+FA
 330
-F4
+F7
 100
 AcDbEntity
   8
@@ -7953,9 +8687,9 @@ AcDbPolyline
   0
 CIRCLE
   5
-F8
+FB
 330
-F4
+F7
 100
 AcDbEntity
   8
@@ -7973,9 +8707,9 @@ AcDbCircle
   0
 LWPOLYLINE
   5
-F9
+FC
 330
-F4
+F7
 100
 AcDbEntity
   8
@@ -8065,9 +8799,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-FA
+FD
 330
-F4
+F7
 100
 AcDbEntity
   8
@@ -8157,9 +8891,9 @@ AcDbPolyline
   0
 ENDBLK
   5
-F6
+F9
 330
-F4
+F7
 100
 AcDbEntity
   8
@@ -8169,9 +8903,79 @@ AcDbBlockEnd
   0
 BLOCK
   5
-FE
+102
 330
-FD
+101
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+Tablero de bano 80x45
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+Tablero de bano 80x45
+  1
+
+  0
+LWPOLYLINE
+  5
+104
+330
+101
+100
+AcDbEntity
+  8
+MESADAS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 10
+0.8
+ 20
+0.0
+ 10
+0.8
+ 20
+0.45
+ 10
+0.0
+ 20
+0.45
+  0
+ENDBLK
+  5
+103
+330
+101
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+109
+330
+108
 100
 AcDbEntity
   8
@@ -8195,9 +8999,9 @@ Lavatorio 50x38
   0
 LWPOLYLINE
   5
-100
+10B
 330
-FD
+108
 100
 AcDbEntity
   8
@@ -8419,9 +9223,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-101
+10C
 330
-FD
+108
 100
 AcDbEntity
   8
@@ -8643,9 +9447,9 @@ AcDbPolyline
   0
 CIRCLE
   5
-102
+10D
 330
-FD
+108
 100
 AcDbEntity
   8
@@ -8663,9 +9467,9 @@ AcDbCircle
   0
 CIRCLE
   5
-103
+10E
 330
-FD
+108
 100
 AcDbEntity
   8
@@ -8683,9 +9487,9 @@ AcDbCircle
   0
 LWPOLYLINE
   5
-104
+10F
 330
-FD
+108
 100
 AcDbEntity
   8
@@ -8715,9 +9519,9 @@ AcDbPolyline
   0
 ENDBLK
   5
-FF
+10A
 330
-FD
+108
 100
 AcDbEntity
   8
@@ -8727,9 +9531,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-108
+114
 330
-107
+113
 100
 AcDbEntity
   8
@@ -8753,9 +9557,9 @@ Cama 148x212
   0
 LWPOLYLINE
   5
-10A
+116
 330
-107
+113
 100
 AcDbEntity
   8
@@ -8785,9 +9589,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-10B
+117
 330
-107
+113
 100
 AcDbEntity
   8
@@ -9009,9 +9813,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-10C
+118
 330
-107
+113
 100
 AcDbEntity
   8
@@ -9233,9 +10037,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-10D
+119
 330
-107
+113
 100
 AcDbEntity
   8
@@ -9457,9 +10261,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-10E
+11A
 330
-107
+113
 100
 AcDbEntity
   8
@@ -9481,9 +10285,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-10F
+11B
 330
-107
+113
 100
 AcDbEntity
   8
@@ -9509,9 +10313,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-110
+11C
 330
-107
+113
 100
 AcDbEntity
   8
@@ -9533,9 +10337,9 @@ AcDbPolyline
   0
 ENDBLK
   5
-109
+115
 330
-107
+113
 100
 AcDbEntity
   8
@@ -9545,9 +10349,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-114
+121
 330
-113
+120
 100
 AcDbEntity
   8
@@ -9571,9 +10375,9 @@ Velador 42x42
   0
 LWPOLYLINE
   5
-116
+123
 330
-113
+120
 100
 AcDbEntity
   8
@@ -9603,9 +10407,9 @@ AcDbPolyline
   0
 CIRCLE
   5
-117
+124
 330
-113
+120
 100
 AcDbEntity
   8
@@ -9623,9 +10427,9 @@ AcDbCircle
   0
 LWPOLYLINE
   5
-118
+125
 330
-113
+120
 100
 AcDbEntity
   8
@@ -9647,9 +10451,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-119
+126
 330
-113
+120
 100
 AcDbEntity
   8
@@ -9671,9 +10475,9 @@ AcDbPolyline
   0
 ENDBLK
   5
-115
+122
 330
-113
+120
 100
 AcDbEntity
   8
@@ -9683,9 +10487,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-11F
+12C
 330
-11E
+12B
 100
 AcDbEntity
   8
@@ -9709,9 +10513,9 @@ Placard 125x65
   0
 LWPOLYLINE
   5
-121
+12E
 330
-11E
+12B
 100
 AcDbEntity
   8
@@ -9741,9 +10545,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-122
+12F
 330
-11E
+12B
 100
 AcDbEntity
   8
@@ -9765,9 +10569,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-123
+130
 330
-11E
+12B
 100
 AcDbEntity
   8
@@ -9793,9 +10597,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-124
+131
 330
-11E
+12B
 100
 AcDbEntity
   8
@@ -9817,9 +10621,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-125
+132
 330
-11E
+12B
 100
 AcDbEntity
   8
@@ -9841,9 +10645,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-126
+133
 330
-11E
+12B
 100
 AcDbEntity
   8
@@ -9865,9 +10669,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-127
+134
 330
-11E
+12B
 100
 AcDbEntity
   8
@@ -9889,97 +10693,41 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-128
+135
 330
-11E
-100
-AcDbEntity
-  8
-PLACARD
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-0.616
- 20
-0.052
- 10
-0.634
- 20
-0.052
- 10
-0.634
- 20
-0.632
- 10
-0.616
- 20
-0.632
-  0
-LWPOLYLINE
-  5
-129
-330
-11E
-100
-AcDbEntity
-  8
-PLACARD
-  6
-DASHED
- 48
-0.12
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-0.655
- 20
-0.2314
- 10
-1.22
- 20
-0.2314
-  0
-LWPOLYLINE
-  5
-12A
-330
-11E
-100
-AcDbEntity
-  8
-PLACARD
-  6
-DASHED
- 48
-0.12
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-0.655
- 20
-0.3809
- 10
-1.22
- 20
-0.3809
-  0
-LWPOLYLINE
-  5
 12B
+100
+AcDbEntity
+  8
+PLACARD
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.616
+ 20
+0.052
+ 10
+0.634
+ 20
+0.052
+ 10
+0.634
+ 20
+0.632
+ 10
+0.616
+ 20
+0.632
+  0
+LWPOLYLINE
+  5
+136
 330
-11E
+12B
 100
 AcDbEntity
   8
@@ -9997,727 +10745,783 @@ AcDbPolyline
  10
 0.655
  20
-0.5304
+0.2314
  10
 1.22
  20
-0.5304
+0.2314
   0
 LWPOLYLINE
-  5
-12C
-330
-11E
-100
-AcDbEntity
-  8
-PLACARD
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-0.004
- 20
-0.03
- 10
-0.3425
- 20
-0.03
- 10
-0.3425
- 20
-0.052
- 10
-0.004
- 20
-0.052
-  0
-LWPOLYLINE
-  5
-12D
-330
-11E
-100
-AcDbEntity
-  8
-PLACARD
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-0.2825
- 20
-0.06
- 10
-0.621
- 20
-0.06
- 10
-0.621
- 20
-0.082
- 10
-0.2825
- 20
-0.082
-  0
-LWPOLYLINE
-  5
-12E
-330
-11E
-100
-AcDbEntity
-  8
-PLACARD
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-0.05
- 20
-0.03
- 10
-0.05
- 20
-0.0
-  0
-LWPOLYLINE
-  5
-12F
-330
-11E
-100
-AcDbEntity
-  8
-PLACARD
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-0.575
- 20
-0.03
- 10
-0.575
- 20
-0.0
-  0
-LWPOLYLINE
-  5
-130
-330
-11E
-100
-AcDbEntity
-  8
-PLACARD
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-0.629
- 20
-0.03
- 10
-0.9675
- 20
-0.03
- 10
-0.9675
- 20
-0.052
- 10
-0.629
- 20
-0.052
-  0
-LWPOLYLINE
-  5
-131
-330
-11E
-100
-AcDbEntity
-  8
-PLACARD
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-0.9075
- 20
-0.06
- 10
-1.246
- 20
-0.06
- 10
-1.246
- 20
-0.082
- 10
-0.9075
- 20
-0.082
-  0
-LWPOLYLINE
-  5
-132
-330
-11E
-100
-AcDbEntity
-  8
-PLACARD
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-0.675
- 20
-0.03
- 10
-0.675
- 20
-0.0
-  0
-LWPOLYLINE
-  5
-133
-330
-11E
-100
-AcDbEntity
-  8
-PLACARD
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1.2
- 20
-0.03
- 10
-1.2
- 20
-0.0
-  0
-ENDBLK
-  5
-120
-330
-11E
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockEnd
-  0
-BLOCK
   5
 137
 330
-136
+12B
 100
 AcDbEntity
   8
-0
+PLACARD
+  6
+DASHED
+ 48
+0.12
 100
-AcDbBlockBegin
-  2
-Sofa 180x85
+AcDbPolyline
+ 90
+2
  70
 0
  10
-0.0
+0.655
  20
-0.0
- 30
-0.0
-  3
-Sofa 180x85
-  1
-
+0.3809
+ 10
+1.22
+ 20
+0.3809
+  0
+LWPOLYLINE
+  5
+138
+330
+12B
+100
+AcDbEntity
+  8
+PLACARD
+  6
+DASHED
+ 48
+0.12
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.655
+ 20
+0.5304
+ 10
+1.22
+ 20
+0.5304
   0
 LWPOLYLINE
   5
 139
 330
-136
+12B
 100
 AcDbEntity
   8
-MOBILIARIO
+PLACARD
 100
 AcDbPolyline
  90
-52
+4
  70
 1
  10
-0.82
+0.004
  20
--0.0
+0.03
  10
-0.830442
+0.3425
  20
-0.000684
+0.03
  10
-0.840706
+0.3425
  20
-0.002726
+0.052
  10
-0.850615
+0.004
  20
-0.00609
- 10
-0.86
- 20
-0.010718
- 10
-0.868701
- 20
-0.016532
- 10
-0.876569
- 20
-0.023431
- 10
-0.883468
- 20
-0.031299
- 10
-0.889282
- 20
-0.04
- 10
-0.89391
- 20
-0.049385
- 10
-0.897274
- 20
-0.059294
- 10
-0.899316
- 20
-0.069558
- 10
-0.9
- 20
-0.08
- 10
-0.9
- 20
-0.77
- 10
-0.899316
- 20
-0.780442
- 10
-0.897274
- 20
-0.790706
- 10
-0.89391
- 20
-0.800615
- 10
-0.889282
- 20
-0.81
- 10
-0.883468
- 20
-0.818701
- 10
-0.876569
- 20
-0.826569
- 10
-0.868701
- 20
-0.833468
- 10
-0.86
- 20
-0.839282
- 10
-0.850615
- 20
-0.84391
- 10
-0.840706
- 20
-0.847274
- 10
-0.830442
- 20
-0.849316
- 10
-0.82
- 20
-0.85
- 10
--0.82
- 20
-0.85
- 10
--0.830442
- 20
-0.849316
- 10
--0.840706
- 20
-0.847274
- 10
--0.850615
- 20
-0.84391
- 10
--0.86
- 20
-0.839282
- 10
--0.868701
- 20
-0.833468
- 10
--0.876569
- 20
-0.826569
- 10
--0.883468
- 20
-0.818701
- 10
--0.889282
- 20
-0.81
- 10
--0.89391
- 20
-0.800615
- 10
--0.897274
- 20
-0.790706
- 10
--0.899316
- 20
-0.780442
- 10
--0.9
- 20
-0.77
- 10
--0.9
- 20
-0.08
- 10
--0.899316
- 20
-0.069558
- 10
--0.897274
- 20
-0.059294
- 10
--0.89391
- 20
-0.049385
- 10
--0.889282
- 20
-0.04
- 10
--0.883468
- 20
-0.031299
- 10
--0.876569
- 20
-0.023431
- 10
--0.868701
- 20
-0.016532
- 10
--0.86
- 20
-0.010718
- 10
--0.850615
- 20
-0.00609
- 10
--0.840706
- 20
-0.002726
- 10
--0.830442
- 20
-0.000684
- 10
--0.82
- 20
-0.0
+0.052
   0
 LWPOLYLINE
   5
 13A
 330
-136
+12B
 100
 AcDbEntity
   8
-MOBILIARIO
+PLACARD
 100
 AcDbPolyline
  90
-52
+4
  70
 1
  10
--0.78
- 20
-0.0
- 10
--0.772168
- 20
-0.000513
- 10
--0.764471
- 20
-0.002044
- 10
--0.757039
- 20
-0.004567
- 10
--0.75
- 20
-0.008038
- 10
--0.743474
- 20
-0.012399
- 10
--0.737574
- 20
-0.017574
- 10
--0.732399
- 20
-0.023474
- 10
--0.728038
- 20
-0.03
- 10
--0.724567
- 20
-0.037039
- 10
--0.722044
- 20
-0.044471
- 10
--0.720513
- 20
-0.052168
- 10
--0.72
+0.2825
  20
 0.06
  10
--0.72
- 20
-0.79
- 10
--0.720513
- 20
-0.797832
- 10
--0.722044
- 20
-0.805529
- 10
--0.724567
- 20
-0.812961
- 10
--0.728038
- 20
-0.82
- 10
--0.732399
- 20
-0.826526
- 10
--0.737574
- 20
-0.832426
- 10
--0.743474
- 20
-0.837601
- 10
--0.75
- 20
-0.841962
- 10
--0.757039
- 20
-0.845433
- 10
--0.764471
- 20
-0.847956
- 10
--0.772168
- 20
-0.849487
- 10
--0.78
- 20
-0.85
- 10
--0.84
- 20
-0.85
- 10
--0.847832
- 20
-0.849487
- 10
--0.855529
- 20
-0.847956
- 10
--0.862961
- 20
-0.845433
- 10
--0.87
- 20
-0.841962
- 10
--0.876526
- 20
-0.837601
- 10
--0.882426
- 20
-0.832426
- 10
--0.887601
- 20
-0.826526
- 10
--0.891962
- 20
-0.82
- 10
--0.895433
- 20
-0.812961
- 10
--0.897956
- 20
-0.805529
- 10
--0.899487
- 20
-0.797832
- 10
--0.9
- 20
-0.79
- 10
--0.9
+0.621
  20
 0.06
  10
--0.899487
+0.621
  20
-0.052168
+0.082
  10
--0.897956
+0.2825
  20
-0.044471
- 10
--0.895433
- 20
-0.037039
- 10
--0.891962
- 20
-0.03
- 10
--0.887601
- 20
-0.023474
- 10
--0.882426
- 20
-0.017574
- 10
--0.876526
- 20
-0.012399
- 10
--0.87
- 20
-0.008038
- 10
--0.862961
- 20
-0.004567
- 10
--0.855529
- 20
-0.002044
- 10
--0.847832
- 20
-0.000513
- 10
--0.84
- 20
--0.0
+0.082
   0
 LWPOLYLINE
   5
 13B
 330
-136
+12B
+100
+AcDbEntity
+  8
+PLACARD
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.05
+ 20
+0.03
+ 10
+0.05
+ 20
+0.0
+  0
+LWPOLYLINE
+  5
+13C
+330
+12B
+100
+AcDbEntity
+  8
+PLACARD
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.575
+ 20
+0.03
+ 10
+0.575
+ 20
+0.0
+  0
+LWPOLYLINE
+  5
+13D
+330
+12B
+100
+AcDbEntity
+  8
+PLACARD
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.629
+ 20
+0.03
+ 10
+0.9675
+ 20
+0.03
+ 10
+0.9675
+ 20
+0.052
+ 10
+0.629
+ 20
+0.052
+  0
+LWPOLYLINE
+  5
+13E
+330
+12B
+100
+AcDbEntity
+  8
+PLACARD
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.9075
+ 20
+0.06
+ 10
+1.246
+ 20
+0.06
+ 10
+1.246
+ 20
+0.082
+ 10
+0.9075
+ 20
+0.082
+  0
+LWPOLYLINE
+  5
+13F
+330
+12B
+100
+AcDbEntity
+  8
+PLACARD
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.675
+ 20
+0.03
+ 10
+0.675
+ 20
+0.0
+  0
+LWPOLYLINE
+  5
+140
+330
+12B
+100
+AcDbEntity
+  8
+PLACARD
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+1.2
+ 20
+0.03
+ 10
+1.2
+ 20
+0.0
+  0
+ENDBLK
+  5
+12D
+330
+12B
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+144
+330
+143
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+Sofa 180x85
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+Sofa 180x85
+  1
+
+  0
+LWPOLYLINE
+  5
+146
+330
+143
+100
+AcDbEntity
+  8
+MOBILIARIO
+100
+AcDbPolyline
+ 90
+52
+ 70
+1
+ 10
+0.82
+ 20
+-0.0
+ 10
+0.830442
+ 20
+0.000684
+ 10
+0.840706
+ 20
+0.002726
+ 10
+0.850615
+ 20
+0.00609
+ 10
+0.86
+ 20
+0.010718
+ 10
+0.868701
+ 20
+0.016532
+ 10
+0.876569
+ 20
+0.023431
+ 10
+0.883468
+ 20
+0.031299
+ 10
+0.889282
+ 20
+0.04
+ 10
+0.89391
+ 20
+0.049385
+ 10
+0.897274
+ 20
+0.059294
+ 10
+0.899316
+ 20
+0.069558
+ 10
+0.9
+ 20
+0.08
+ 10
+0.9
+ 20
+0.77
+ 10
+0.899316
+ 20
+0.780442
+ 10
+0.897274
+ 20
+0.790706
+ 10
+0.89391
+ 20
+0.800615
+ 10
+0.889282
+ 20
+0.81
+ 10
+0.883468
+ 20
+0.818701
+ 10
+0.876569
+ 20
+0.826569
+ 10
+0.868701
+ 20
+0.833468
+ 10
+0.86
+ 20
+0.839282
+ 10
+0.850615
+ 20
+0.84391
+ 10
+0.840706
+ 20
+0.847274
+ 10
+0.830442
+ 20
+0.849316
+ 10
+0.82
+ 20
+0.85
+ 10
+-0.82
+ 20
+0.85
+ 10
+-0.830442
+ 20
+0.849316
+ 10
+-0.840706
+ 20
+0.847274
+ 10
+-0.850615
+ 20
+0.84391
+ 10
+-0.86
+ 20
+0.839282
+ 10
+-0.868701
+ 20
+0.833468
+ 10
+-0.876569
+ 20
+0.826569
+ 10
+-0.883468
+ 20
+0.818701
+ 10
+-0.889282
+ 20
+0.81
+ 10
+-0.89391
+ 20
+0.800615
+ 10
+-0.897274
+ 20
+0.790706
+ 10
+-0.899316
+ 20
+0.780442
+ 10
+-0.9
+ 20
+0.77
+ 10
+-0.9
+ 20
+0.08
+ 10
+-0.899316
+ 20
+0.069558
+ 10
+-0.897274
+ 20
+0.059294
+ 10
+-0.89391
+ 20
+0.049385
+ 10
+-0.889282
+ 20
+0.04
+ 10
+-0.883468
+ 20
+0.031299
+ 10
+-0.876569
+ 20
+0.023431
+ 10
+-0.868701
+ 20
+0.016532
+ 10
+-0.86
+ 20
+0.010718
+ 10
+-0.850615
+ 20
+0.00609
+ 10
+-0.840706
+ 20
+0.002726
+ 10
+-0.830442
+ 20
+0.000684
+ 10
+-0.82
+ 20
+0.0
+  0
+LWPOLYLINE
+  5
+147
+330
+143
+100
+AcDbEntity
+  8
+MOBILIARIO
+100
+AcDbPolyline
+ 90
+52
+ 70
+1
+ 10
+-0.78
+ 20
+0.0
+ 10
+-0.772168
+ 20
+0.000513
+ 10
+-0.764471
+ 20
+0.002044
+ 10
+-0.757039
+ 20
+0.004567
+ 10
+-0.75
+ 20
+0.008038
+ 10
+-0.743474
+ 20
+0.012399
+ 10
+-0.737574
+ 20
+0.017574
+ 10
+-0.732399
+ 20
+0.023474
+ 10
+-0.728038
+ 20
+0.03
+ 10
+-0.724567
+ 20
+0.037039
+ 10
+-0.722044
+ 20
+0.044471
+ 10
+-0.720513
+ 20
+0.052168
+ 10
+-0.72
+ 20
+0.06
+ 10
+-0.72
+ 20
+0.79
+ 10
+-0.720513
+ 20
+0.797832
+ 10
+-0.722044
+ 20
+0.805529
+ 10
+-0.724567
+ 20
+0.812961
+ 10
+-0.728038
+ 20
+0.82
+ 10
+-0.732399
+ 20
+0.826526
+ 10
+-0.737574
+ 20
+0.832426
+ 10
+-0.743474
+ 20
+0.837601
+ 10
+-0.75
+ 20
+0.841962
+ 10
+-0.757039
+ 20
+0.845433
+ 10
+-0.764471
+ 20
+0.847956
+ 10
+-0.772168
+ 20
+0.849487
+ 10
+-0.78
+ 20
+0.85
+ 10
+-0.84
+ 20
+0.85
+ 10
+-0.847832
+ 20
+0.849487
+ 10
+-0.855529
+ 20
+0.847956
+ 10
+-0.862961
+ 20
+0.845433
+ 10
+-0.87
+ 20
+0.841962
+ 10
+-0.876526
+ 20
+0.837601
+ 10
+-0.882426
+ 20
+0.832426
+ 10
+-0.887601
+ 20
+0.826526
+ 10
+-0.891962
+ 20
+0.82
+ 10
+-0.895433
+ 20
+0.812961
+ 10
+-0.897956
+ 20
+0.805529
+ 10
+-0.899487
+ 20
+0.797832
+ 10
+-0.9
+ 20
+0.79
+ 10
+-0.9
+ 20
+0.06
+ 10
+-0.899487
+ 20
+0.052168
+ 10
+-0.897956
+ 20
+0.044471
+ 10
+-0.895433
+ 20
+0.037039
+ 10
+-0.891962
+ 20
+0.03
+ 10
+-0.887601
+ 20
+0.023474
+ 10
+-0.882426
+ 20
+0.017574
+ 10
+-0.876526
+ 20
+0.012399
+ 10
+-0.87
+ 20
+0.008038
+ 10
+-0.862961
+ 20
+0.004567
+ 10
+-0.855529
+ 20
+0.002044
+ 10
+-0.847832
+ 20
+0.000513
+ 10
+-0.84
+ 20
+-0.0
+  0
+LWPOLYLINE
+  5
+148
+330
+143
 100
 AcDbEntity
   8
@@ -10939,9 +11743,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-13C
+149
 330
-136
+143
 100
 AcDbEntity
   8
@@ -11163,9 +11967,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-13D
+14A
 330
-136
+143
 100
 AcDbEntity
   8
@@ -11387,9 +12191,9 @@ AcDbPolyline
   0
 ENDBLK
   5
-138
+145
 330
-136
+143
 100
 AcDbEntity
   8
@@ -11399,9 +12203,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-141
+14F
 330
-140
+14E
 100
 AcDbEntity
   8
@@ -11409,7 +12213,7 @@ AcDbEntity
 100
 AcDbBlockBegin
   2
-Mesa ratona 0x0
+Mesa ratona 80x80
  70
 0
  10
@@ -11419,15 +12223,15 @@ Mesa ratona 0x0
  30
 0.0
   3
-Mesa ratona 0x0
+Mesa ratona 80x80
   1
 
   0
 CIRCLE
   5
-143
+151
 330
-140
+14E
 100
 AcDbEntity
   8
@@ -11445,9 +12249,9 @@ AcDbCircle
   0
 CIRCLE
   5
-144
+152
 330
-140
+14E
 100
 AcDbEntity
   8
@@ -11465,9 +12269,9 @@ AcDbCircle
   0
 ENDBLK
   5
-142
+150
 330
-140
+14E
 100
 AcDbEntity
   8
@@ -11477,9 +12281,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-148
+156
 330
-147
+155
 100
 AcDbEntity
   8
@@ -11503,9 +12307,9 @@ Silla 46x47
   0
 LWPOLYLINE
   5
-14A
+158
 330
-147
+155
 100
 AcDbEntity
   8
@@ -11727,9 +12531,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-14B
+159
 330
-147
+155
 100
 AcDbEntity
   8
@@ -11951,9 +12755,9 @@ AcDbPolyline
   0
 ENDBLK
   5
-149
+157
 330
-147
+155
 100
 AcDbEntity
   8
@@ -11963,9 +12767,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-151
+160
 330
-150
+15F
 100
 AcDbEntity
   8
@@ -11989,9 +12793,9 @@ Mesada de cocina 240x60
   0
 LWPOLYLINE
   5
-153
+162
 330
-150
+15F
 100
 AcDbEntity
   8
@@ -12021,9 +12825,9 @@ AcDbPolyline
   0
 ENDBLK
   5
-152
+161
 330
-150
+15F
 100
 AcDbEntity
   8
@@ -12033,9 +12837,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-157
+167
 330
-156
+166
 100
 AcDbEntity
   8
@@ -12059,9 +12863,9 @@ Anafe 60x52
   0
 LWPOLYLINE
   5
-159
+169
 330
-156
+166
 100
 AcDbEntity
   8
@@ -12283,361 +13087,361 @@ AcDbPolyline
   0
 CIRCLE
   5
-15A
-330
-156
-100
-AcDbEntity
-  8
-ARTEFACTOS
-100
-AcDbCircle
- 10
--0.15
- 20
-0.17
- 30
-0.0
- 40
-0.085
-  0
-CIRCLE
-  5
-15B
-330
-156
-100
-AcDbEntity
-  8
-GRIFERIA
-100
-AcDbCircle
- 10
--0.15
- 20
-0.17
- 30
-0.0
- 40
-0.038250000000000006
-  0
-LWPOLYLINE
-  5
-15C
-330
-156
-100
-AcDbEntity
-  8
-GRIFERIA
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--0.252
- 20
-0.17
- 10
--0.048
- 20
-0.17
-  0
-LWPOLYLINE
-  5
-15D
-330
-156
-100
-AcDbEntity
-  8
-GRIFERIA
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--0.15
- 20
-0.068
- 10
--0.15
- 20
-0.272
-  0
-CIRCLE
-  5
-15E
-330
-156
-100
-AcDbEntity
-  8
-ARTEFACTOS
-100
-AcDbCircle
- 10
-0.15
- 20
-0.17
- 30
-0.0
- 40
-0.085
-  0
-CIRCLE
-  5
-15F
-330
-156
-100
-AcDbEntity
-  8
-GRIFERIA
-100
-AcDbCircle
- 10
-0.15
- 20
-0.17
- 30
-0.0
- 40
-0.038250000000000006
-  0
-LWPOLYLINE
-  5
-160
-330
-156
-100
-AcDbEntity
-  8
-GRIFERIA
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-0.048
- 20
-0.17
- 10
-0.252
- 20
-0.17
-  0
-LWPOLYLINE
-  5
-161
-330
-156
-100
-AcDbEntity
-  8
-GRIFERIA
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-0.15
- 20
-0.068
- 10
-0.15
- 20
-0.272
-  0
-CIRCLE
-  5
-162
-330
-156
-100
-AcDbEntity
-  8
-ARTEFACTOS
-100
-AcDbCircle
- 10
--0.15
- 20
-0.4
- 30
-0.0
- 40
-0.085
-  0
-CIRCLE
-  5
-163
-330
-156
-100
-AcDbEntity
-  8
-GRIFERIA
-100
-AcDbCircle
- 10
--0.15
- 20
-0.4
- 30
-0.0
- 40
-0.038250000000000006
-  0
-LWPOLYLINE
-  5
-164
-330
-156
-100
-AcDbEntity
-  8
-GRIFERIA
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--0.252
- 20
-0.4
- 10
--0.048
- 20
-0.4
-  0
-LWPOLYLINE
-  5
-165
-330
-156
-100
-AcDbEntity
-  8
-GRIFERIA
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--0.15
- 20
-0.298
- 10
--0.15
- 20
-0.502
-  0
-CIRCLE
-  5
-166
-330
-156
-100
-AcDbEntity
-  8
-ARTEFACTOS
-100
-AcDbCircle
- 10
-0.15
- 20
-0.4
- 30
-0.0
- 40
-0.085
-  0
-CIRCLE
-  5
-167
-330
-156
-100
-AcDbEntity
-  8
-GRIFERIA
-100
-AcDbCircle
- 10
-0.15
- 20
-0.4
- 30
-0.0
- 40
-0.038250000000000006
-  0
-LWPOLYLINE
-  5
-168
-330
-156
-100
-AcDbEntity
-  8
-GRIFERIA
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-0.048
- 20
-0.4
- 10
-0.252
- 20
-0.4
-  0
-LWPOLYLINE
-  5
-169
-330
-156
-100
-AcDbEntity
-  8
-GRIFERIA
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-0.15
- 20
-0.298
- 10
-0.15
- 20
-0.502
-  0
-CIRCLE
-  5
 16A
 330
-156
+166
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbCircle
+ 10
+-0.15
+ 20
+0.17
+ 30
+0.0
+ 40
+0.085
+  0
+CIRCLE
+  5
+16B
+330
+166
+100
+AcDbEntity
+  8
+GRIFERIA
+100
+AcDbCircle
+ 10
+-0.15
+ 20
+0.17
+ 30
+0.0
+ 40
+0.038250000000000006
+  0
+LWPOLYLINE
+  5
+16C
+330
+166
+100
+AcDbEntity
+  8
+GRIFERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+-0.252
+ 20
+0.17
+ 10
+-0.048
+ 20
+0.17
+  0
+LWPOLYLINE
+  5
+16D
+330
+166
+100
+AcDbEntity
+  8
+GRIFERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+-0.15
+ 20
+0.068
+ 10
+-0.15
+ 20
+0.272
+  0
+CIRCLE
+  5
+16E
+330
+166
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbCircle
+ 10
+0.15
+ 20
+0.17
+ 30
+0.0
+ 40
+0.085
+  0
+CIRCLE
+  5
+16F
+330
+166
+100
+AcDbEntity
+  8
+GRIFERIA
+100
+AcDbCircle
+ 10
+0.15
+ 20
+0.17
+ 30
+0.0
+ 40
+0.038250000000000006
+  0
+LWPOLYLINE
+  5
+170
+330
+166
+100
+AcDbEntity
+  8
+GRIFERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.048
+ 20
+0.17
+ 10
+0.252
+ 20
+0.17
+  0
+LWPOLYLINE
+  5
+171
+330
+166
+100
+AcDbEntity
+  8
+GRIFERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.15
+ 20
+0.068
+ 10
+0.15
+ 20
+0.272
+  0
+CIRCLE
+  5
+172
+330
+166
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbCircle
+ 10
+-0.15
+ 20
+0.4
+ 30
+0.0
+ 40
+0.085
+  0
+CIRCLE
+  5
+173
+330
+166
+100
+AcDbEntity
+  8
+GRIFERIA
+100
+AcDbCircle
+ 10
+-0.15
+ 20
+0.4
+ 30
+0.0
+ 40
+0.038250000000000006
+  0
+LWPOLYLINE
+  5
+174
+330
+166
+100
+AcDbEntity
+  8
+GRIFERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+-0.252
+ 20
+0.4
+ 10
+-0.048
+ 20
+0.4
+  0
+LWPOLYLINE
+  5
+175
+330
+166
+100
+AcDbEntity
+  8
+GRIFERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+-0.15
+ 20
+0.298
+ 10
+-0.15
+ 20
+0.502
+  0
+CIRCLE
+  5
+176
+330
+166
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbCircle
+ 10
+0.15
+ 20
+0.4
+ 30
+0.0
+ 40
+0.085
+  0
+CIRCLE
+  5
+177
+330
+166
+100
+AcDbEntity
+  8
+GRIFERIA
+100
+AcDbCircle
+ 10
+0.15
+ 20
+0.4
+ 30
+0.0
+ 40
+0.038250000000000006
+  0
+LWPOLYLINE
+  5
+178
+330
+166
+100
+AcDbEntity
+  8
+GRIFERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.048
+ 20
+0.4
+ 10
+0.252
+ 20
+0.4
+  0
+LWPOLYLINE
+  5
+179
+330
+166
+100
+AcDbEntity
+  8
+GRIFERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.15
+ 20
+0.298
+ 10
+0.15
+ 20
+0.502
+  0
+CIRCLE
+  5
+17A
+330
+166
 100
 AcDbEntity
   8
@@ -12655,9 +13459,9 @@ AcDbCircle
   0
 CIRCLE
   5
-16B
+17B
 330
-156
+166
 100
 AcDbEntity
   8
@@ -12675,9 +13479,9 @@ AcDbCircle
   0
 CIRCLE
   5
-16C
+17C
 330
-156
+166
 100
 AcDbEntity
   8
@@ -12695,9 +13499,9 @@ AcDbCircle
   0
 CIRCLE
   5
-16D
+17D
 330
-156
+166
 100
 AcDbEntity
   8
@@ -12715,9 +13519,9 @@ AcDbCircle
   0
 ENDBLK
   5
-158
+168
 330
-156
+166
 100
 AcDbEntity
   8
@@ -12727,9 +13531,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-171
+182
 330
-170
+181
 100
 AcDbEntity
   8
@@ -12753,9 +13557,9 @@ Pileta de cocina 60x45
   0
 LWPOLYLINE
   5
-173
+184
 330
-170
+181
 100
 AcDbEntity
   8
@@ -12977,9 +13781,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-174
+185
 330
-170
+181
 100
 AcDbEntity
   8
@@ -13201,9 +14005,9 @@ AcDbPolyline
   0
 CIRCLE
   5
-175
+186
 330
-170
+181
 100
 AcDbEntity
   8
@@ -13221,9 +14025,9 @@ AcDbCircle
   0
 CIRCLE
   5
-176
+187
 330
-170
+181
 100
 AcDbEntity
   8
@@ -13241,9 +14045,9 @@ AcDbCircle
   0
 LWPOLYLINE
   5
-177
+188
 330
-170
+181
 100
 AcDbEntity
   8
@@ -13273,9 +14077,9 @@ AcDbPolyline
   0
 ENDBLK
   5
-172
+183
 330
-170
+181
 100
 AcDbEntity
   8
@@ -13285,9 +14089,223 @@ AcDbBlockEnd
   0
 BLOCK
   5
-17B
+18D
 330
-17A
+18C
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+Ventana 15x90
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+Ventana 15x90
+  1
+
+  0
+LWPOLYLINE
+  5
+18F
+330
+18C
+100
+AcDbEntity
+  8
+VENTANAS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 10
+0.15
+ 20
+0.0
+ 10
+0.15
+ 20
+0.9
+ 10
+0.0
+ 20
+0.9
+  0
+LWPOLYLINE
+  5
+190
+330
+18C
+100
+AcDbEntity
+  8
+VENTANAS
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.055
+ 20
+0.0
+ 10
+0.055
+ 20
+0.9
+  0
+LWPOLYLINE
+  5
+191
+330
+18C
+100
+AcDbEntity
+  8
+VENTANAS
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.095
+ 20
+0.0
+ 10
+0.095
+ 20
+0.9
+  0
+LWPOLYLINE
+  5
+192
+330
+18C
+100
+AcDbEntity
+  8
+VENTANAS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.04
+ 20
+0.0
+ 10
+0.11
+ 20
+0.0
+ 10
+0.11
+ 20
+0.05
+ 10
+0.04
+ 20
+0.05
+  0
+LWPOLYLINE
+  5
+193
+330
+18C
+100
+AcDbEntity
+  8
+VENTANAS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.04
+ 20
+0.425
+ 10
+0.11
+ 20
+0.425
+ 10
+0.11
+ 20
+0.475
+ 10
+0.04
+ 20
+0.475
+  0
+LWPOLYLINE
+  5
+194
+330
+18C
+100
+AcDbEntity
+  8
+VENTANAS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.04
+ 20
+0.85
+ 10
+0.11
+ 20
+0.85
+ 10
+0.11
+ 20
+0.9
+ 10
+0.04
+ 20
+0.9
+  0
+ENDBLK
+  5
+18E
+330
+18C
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+19A
+330
+199
 100
 AcDbEntity
   8
@@ -13311,9 +14329,9 @@ Bide 36x53
   0
 LWPOLYLINE
   5
-17D
+19C
 330
-17A
+199
 100
 AcDbEntity
   8
@@ -13403,9 +14421,9 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-17E
+19D
 330
-17A
+199
 100
 AcDbEntity
   8
@@ -13495,9 +14513,9 @@ AcDbPolyline
   0
 CIRCLE
   5
-17F
+19E
 330
-17A
+199
 100
 AcDbEntity
   8
@@ -13515,9 +14533,9 @@ AcDbCircle
   0
 LWPOLYLINE
   5
-180
+19F
 330
-17A
+199
 100
 AcDbEntity
   8
@@ -13547,9 +14565,9 @@ AcDbPolyline
   0
 CIRCLE
   5
-181
+1A0
 330
-17A
+199
 100
 AcDbEntity
   8
@@ -13567,9 +14585,9 @@ AcDbCircle
   0
 ENDBLK
   5
-17C
+19B
 330
-17A
+199
 100
 AcDbEntity
   8
@@ -13579,9 +14597,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-186
+1A6
 330
-185
+1A5
 100
 AcDbEntity
   8
@@ -13605,9 +14623,9 @@ AcDbBlockBegin
   0
 LINE
   5
-188
+1A8
 330
-185
+1A5
 100
 AcDbEntity
   8
@@ -13629,9 +14647,9 @@ AcDbLine
   0
 LINE
   5
-189
+1A9
 330
-185
+1A5
 100
 AcDbEntity
   8
@@ -13653,9 +14671,9 @@ AcDbLine
   0
 INSERT
   5
-18E
+1AE
 330
-185
+1A5
 100
 AcDbEntity
   8
@@ -13677,9 +14695,9 @@ _OBLIQUE
   0
 INSERT
   5
-190
+1B0
 330
-185
+1A5
 100
 AcDbEntity
   8
@@ -13701,9 +14719,9 @@ _OBLIQUE
   0
 LINE
   5
-192
+1B2
 330
-185
+1A5
 100
 AcDbEntity
   8
@@ -13725,9 +14743,9 @@ AcDbLine
   0
 MTEXT
   5
-193
+1B3
 330
-185
+1A5
 100
 AcDbEntity
   8
@@ -13751,9 +14769,9 @@ OpenSans
   0
 POINT
   5
-194
+1B4
 330
-185
+1A5
 100
 AcDbEntity
   8
@@ -13769,9 +14787,9 @@ AcDbPoint
   0
 POINT
   5
-195
+1B5
 330
-185
+1A5
 100
 AcDbEntity
   8
@@ -13787,9 +14805,9 @@ AcDbPoint
   0
 POINT
   5
-196
+1B6
 330
-185
+1A5
 100
 AcDbEntity
   8
@@ -13805,9 +14823,9 @@ AcDbPoint
   0
 ENDBLK
   5
-187
+1A7
 330
-185
+1A5
 100
 AcDbEntity
   8
@@ -13817,9 +14835,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-18B
+1AB
 330
-18A
+1AA
 100
 AcDbEntity
   8
@@ -13843,9 +14861,9 @@ _OBLIQUE
   0
 LINE
   5
-18D
+1AD
 330
-18A
+1AA
 100
 AcDbEntity
   8
@@ -13871,9 +14889,9 @@ AcDbLine
   0
 ENDBLK
   5
-18C
+1AC
 330
-18A
+1AA
 100
 AcDbEntity
   8
@@ -13883,9 +14901,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-199
+1B9
 330
-198
+1B8
 100
 AcDbEntity
   8
@@ -13909,9 +14927,9 @@ AcDbBlockBegin
   0
 LINE
   5
-19B
+1BB
 330
-198
+1B8
 100
 AcDbEntity
   8
@@ -13933,9 +14951,9 @@ AcDbLine
   0
 LINE
   5
-19C
+1BC
 330
-198
+1B8
 100
 AcDbEntity
   8
@@ -13957,9 +14975,9 @@ AcDbLine
   0
 INSERT
   5
-19D
+1BD
 330
-198
+1B8
 100
 AcDbEntity
   8
@@ -13981,9 +14999,9 @@ _OBLIQUE
   0
 INSERT
   5
-19F
+1BF
 330
-198
+1B8
 100
 AcDbEntity
   8
@@ -14005,9 +15023,9 @@ _OBLIQUE
   0
 LINE
   5
-1A1
+1C1
 330
-198
+1B8
 100
 AcDbEntity
   8
@@ -14029,9 +15047,9 @@ AcDbLine
   0
 MTEXT
   5
-1A2
+1C2
 330
-198
+1B8
 100
 AcDbEntity
   8
@@ -14055,9 +15073,9 @@ OpenSans
   0
 POINT
   5
-1A3
+1C3
 330
-198
+1B8
 100
 AcDbEntity
   8
@@ -14073,9 +15091,9 @@ AcDbPoint
   0
 POINT
   5
-1A4
+1C4
 330
-198
+1B8
 100
 AcDbEntity
   8
@@ -14091,9 +15109,9 @@ AcDbPoint
   0
 POINT
   5
-1A5
+1C5
 330
-198
+1B8
 100
 AcDbEntity
   8
@@ -14109,9 +15127,9 @@ AcDbPoint
   0
 ENDBLK
   5
-19A
+1BA
 330
-198
+1B8
 100
 AcDbEntity
   8
@@ -14121,9 +15139,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-1A8
+1C8
 330
-1A7
+1C7
 100
 AcDbEntity
   8
@@ -14147,9 +15165,9 @@ AcDbBlockBegin
   0
 LINE
   5
-1AA
+1CA
 330
-1A7
+1C7
 100
 AcDbEntity
   8
@@ -14171,9 +15189,9 @@ AcDbLine
   0
 LINE
   5
-1AB
+1CB
 330
-1A7
+1C7
 100
 AcDbEntity
   8
@@ -14195,9 +15213,9 @@ AcDbLine
   0
 INSERT
   5
-1AC
+1CC
 330
-1A7
+1C7
 100
 AcDbEntity
   8
@@ -14219,9 +15237,9 @@ _OBLIQUE
   0
 INSERT
   5
-1AE
+1CE
 330
-1A7
+1C7
 100
 AcDbEntity
   8
@@ -14243,9 +15261,9 @@ _OBLIQUE
   0
 LINE
   5
-1B0
+1D0
 330
-1A7
+1C7
 100
 AcDbEntity
   8
@@ -14267,9 +15285,9 @@ AcDbLine
   0
 MTEXT
   5
-1B1
+1D1
 330
-1A7
+1C7
 100
 AcDbEntity
   8
@@ -14293,9 +15311,9 @@ OpenSans
   0
 POINT
   5
-1B2
+1D2
 330
-1A7
+1C7
 100
 AcDbEntity
   8
@@ -14311,9 +15329,9 @@ AcDbPoint
   0
 POINT
   5
-1B3
+1D3
 330
-1A7
+1C7
 100
 AcDbEntity
   8
@@ -14329,9 +15347,9 @@ AcDbPoint
   0
 POINT
   5
-1B4
+1D4
 330
-1A7
+1C7
 100
 AcDbEntity
   8
@@ -14347,9 +15365,9 @@ AcDbPoint
   0
 ENDBLK
   5
-1A9
+1C9
 330
-1A7
+1C7
 100
 AcDbEntity
   8
@@ -14359,9 +15377,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-1B7
+1D7
 330
-1B6
+1D6
 100
 AcDbEntity
   8
@@ -14385,9 +15403,9 @@ AcDbBlockBegin
   0
 LINE
   5
-1B9
+1D9
 330
-1B6
+1D6
 100
 AcDbEntity
   8
@@ -14409,9 +15427,9 @@ AcDbLine
   0
 LINE
   5
-1BA
+1DA
 330
-1B6
+1D6
 100
 AcDbEntity
   8
@@ -14433,9 +15451,9 @@ AcDbLine
   0
 INSERT
   5
-1BB
+1DB
 330
-1B6
+1D6
 100
 AcDbEntity
   8
@@ -14457,9 +15475,9 @@ _OBLIQUE
   0
 INSERT
   5
-1BD
+1DD
 330
-1B6
+1D6
 100
 AcDbEntity
   8
@@ -14481,9 +15499,9 @@ _OBLIQUE
   0
 LINE
   5
-1BF
+1DF
 330
-1B6
+1D6
 100
 AcDbEntity
   8
@@ -14505,9 +15523,9 @@ AcDbLine
   0
 MTEXT
   5
-1C0
+1E0
 330
-1B6
+1D6
 100
 AcDbEntity
   8
@@ -14531,9 +15549,9 @@ OpenSans
   0
 POINT
   5
-1C1
+1E1
 330
-1B6
+1D6
 100
 AcDbEntity
   8
@@ -14549,9 +15567,9 @@ AcDbPoint
   0
 POINT
   5
-1C2
+1E2
 330
-1B6
+1D6
 100
 AcDbEntity
   8
@@ -14567,9 +15585,9 @@ AcDbPoint
   0
 POINT
   5
-1C3
+1E3
 330
-1B6
+1D6
 100
 AcDbEntity
   8
@@ -14585,9 +15603,9 @@ AcDbPoint
   0
 ENDBLK
   5
-1B8
+1D8
 330
-1B6
+1D6
 100
 AcDbEntity
   8
@@ -14597,9 +15615,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-1C6
+1E6
 330
-1C5
+1E5
 100
 AcDbEntity
   8
@@ -14623,9 +15641,9 @@ AcDbBlockBegin
   0
 LINE
   5
-1C8
+1E8
 330
-1C5
+1E5
 100
 AcDbEntity
   8
@@ -14647,9 +15665,9 @@ AcDbLine
   0
 LINE
   5
-1C9
+1E9
 330
-1C5
+1E5
 100
 AcDbEntity
   8
@@ -14671,9 +15689,9 @@ AcDbLine
   0
 INSERT
   5
-1CA
+1EA
 330
-1C5
+1E5
 100
 AcDbEntity
   8
@@ -14695,9 +15713,9 @@ _OBLIQUE
   0
 INSERT
   5
-1CC
+1EC
 330
-1C5
+1E5
 100
 AcDbEntity
   8
@@ -14719,9 +15737,9 @@ _OBLIQUE
   0
 LINE
   5
-1CE
+1EE
 330
-1C5
+1E5
 100
 AcDbEntity
   8
@@ -14743,9 +15761,9 @@ AcDbLine
   0
 MTEXT
   5
-1CF
+1EF
 330
-1C5
+1E5
 100
 AcDbEntity
   8
@@ -14769,9 +15787,9 @@ OpenSans
   0
 POINT
   5
-1D0
+1F0
 330
-1C5
+1E5
 100
 AcDbEntity
   8
@@ -14787,9 +15805,9 @@ AcDbPoint
   0
 POINT
   5
-1D1
+1F1
 330
-1C5
+1E5
 100
 AcDbEntity
   8
@@ -14805,9 +15823,9 @@ AcDbPoint
   0
 POINT
   5
-1D2
+1F2
 330
-1C5
+1E5
 100
 AcDbEntity
   8
@@ -14823,9 +15841,9 @@ AcDbPoint
   0
 ENDBLK
   5
-1C7
+1E7
 330
-1C5
+1E5
 100
 AcDbEntity
   8
@@ -14835,9 +15853,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-1D5
+1F5
 330
-1D4
+1F4
 100
 AcDbEntity
   8
@@ -14861,9 +15879,9 @@ AcDbBlockBegin
   0
 LINE
   5
-1D7
+1F7
 330
-1D4
+1F4
 100
 AcDbEntity
   8
@@ -14885,9 +15903,9 @@ AcDbLine
   0
 LINE
   5
-1D8
+1F8
 330
-1D4
+1F4
 100
 AcDbEntity
   8
@@ -14909,9 +15927,9 @@ AcDbLine
   0
 INSERT
   5
-1D9
+1F9
 330
-1D4
+1F4
 100
 AcDbEntity
   8
@@ -14933,9 +15951,9 @@ _OBLIQUE
   0
 INSERT
   5
-1DB
+1FB
 330
-1D4
+1F4
 100
 AcDbEntity
   8
@@ -14957,9 +15975,9 @@ _OBLIQUE
   0
 LINE
   5
-1DD
+1FD
 330
-1D4
+1F4
 100
 AcDbEntity
   8
@@ -14981,9 +15999,9 @@ AcDbLine
   0
 MTEXT
   5
-1DE
+1FE
 330
-1D4
+1F4
 100
 AcDbEntity
   8
@@ -15007,9 +16025,9 @@ OpenSans
   0
 POINT
   5
-1DF
+1FF
 330
-1D4
+1F4
 100
 AcDbEntity
   8
@@ -15025,9 +16043,9 @@ AcDbPoint
   0
 POINT
   5
-1E0
+200
 330
-1D4
+1F4
 100
 AcDbEntity
   8
@@ -15043,9 +16061,9 @@ AcDbPoint
   0
 POINT
   5
-1E1
+201
 330
-1D4
+1F4
 100
 AcDbEntity
   8
@@ -15061,9 +16079,9 @@ AcDbPoint
   0
 ENDBLK
   5
-1D6
+1F6
 330
-1D4
+1F4
 100
 AcDbEntity
   8
@@ -15073,9 +16091,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-1E4
+204
 330
-1E3
+203
 100
 AcDbEntity
   8
@@ -15099,9 +16117,9 @@ AcDbBlockBegin
   0
 LINE
   5
-1E6
+206
 330
-1E3
+203
 100
 AcDbEntity
   8
@@ -15123,9 +16141,9 @@ AcDbLine
   0
 LINE
   5
-1E7
+207
 330
-1E3
+203
 100
 AcDbEntity
   8
@@ -15147,9 +16165,9 @@ AcDbLine
   0
 INSERT
   5
-1E8
+208
 330
-1E3
+203
 100
 AcDbEntity
   8
@@ -15173,9 +16191,9 @@ _OBLIQUE
   0
 INSERT
   5
-1EA
+20A
 330
-1E3
+203
 100
 AcDbEntity
   8
@@ -15199,9 +16217,9 @@ _OBLIQUE
   0
 LINE
   5
-1EC
+20C
 330
-1E3
+203
 100
 AcDbEntity
   8
@@ -15223,9 +16241,9 @@ AcDbLine
   0
 MTEXT
   5
-1ED
+20D
 330
-1E3
+203
 100
 AcDbEntity
   8
@@ -15251,9 +16269,9 @@ OpenSans
   0
 POINT
   5
-1EE
+20E
 330
-1E3
+203
 100
 AcDbEntity
   8
@@ -15269,9 +16287,9 @@ AcDbPoint
   0
 POINT
   5
-1EF
+20F
 330
-1E3
+203
 100
 AcDbEntity
   8
@@ -15287,9 +16305,9 @@ AcDbPoint
   0
 POINT
   5
-1F0
+210
 330
-1E3
+203
 100
 AcDbEntity
   8
@@ -15305,9 +16323,9 @@ AcDbPoint
   0
 ENDBLK
   5
-1E5
+205
 330
-1E3
+203
 100
 AcDbEntity
   8
@@ -15317,9 +16335,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-1F3
+213
 330
-1F2
+212
 100
 AcDbEntity
   8
@@ -15343,9 +16361,9 @@ AcDbBlockBegin
   0
 LINE
   5
-1F5
+215
 330
-1F2
+212
 100
 AcDbEntity
   8
@@ -15367,9 +16385,9 @@ AcDbLine
   0
 LINE
   5
-1F6
+216
 330
-1F2
+212
 100
 AcDbEntity
   8
@@ -15391,9 +16409,9 @@ AcDbLine
   0
 INSERT
   5
-1F7
+217
 330
-1F2
+212
 100
 AcDbEntity
   8
@@ -15417,9 +16435,9 @@ _OBLIQUE
   0
 INSERT
   5
-1F9
+219
 330
-1F2
+212
 100
 AcDbEntity
   8
@@ -15443,9 +16461,9 @@ _OBLIQUE
   0
 LINE
   5
-1FB
+21B
 330
-1F2
+212
 100
 AcDbEntity
   8
@@ -15467,9 +16485,9 @@ AcDbLine
   0
 MTEXT
   5
-1FC
+21C
 330
-1F2
+212
 100
 AcDbEntity
   8
@@ -15495,9 +16513,9 @@ OpenSans
   0
 POINT
   5
-1FD
+21D
 330
-1F2
+212
 100
 AcDbEntity
   8
@@ -15513,9 +16531,9 @@ AcDbPoint
   0
 POINT
   5
-1FE
+21E
 330
-1F2
+212
 100
 AcDbEntity
   8
@@ -15531,9 +16549,9 @@ AcDbPoint
   0
 POINT
   5
-1FF
+21F
 330
-1F2
+212
 100
 AcDbEntity
   8
@@ -15549,9 +16567,9 @@ AcDbPoint
   0
 ENDBLK
   5
-1F4
+214
 330
-1F2
+212
 100
 AcDbEntity
   8
@@ -15561,9 +16579,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-202
+222
 330
-201
+221
 100
 AcDbEntity
   8
@@ -15587,9 +16605,9 @@ AcDbBlockBegin
   0
 LINE
   5
-204
+224
 330
-201
+221
 100
 AcDbEntity
   8
@@ -15611,9 +16629,9 @@ AcDbLine
   0
 LINE
   5
-205
+225
 330
-201
+221
 100
 AcDbEntity
   8
@@ -15635,9 +16653,9 @@ AcDbLine
   0
 INSERT
   5
-206
+226
 330
-201
+221
 100
 AcDbEntity
   8
@@ -15661,9 +16679,9 @@ _OBLIQUE
   0
 INSERT
   5
-208
+228
 330
-201
+221
 100
 AcDbEntity
   8
@@ -15687,9 +16705,9 @@ _OBLIQUE
   0
 LINE
   5
-20A
+22A
 330
-201
+221
 100
 AcDbEntity
   8
@@ -15711,9 +16729,9 @@ AcDbLine
   0
 MTEXT
   5
-20B
+22B
 330
-201
+221
 100
 AcDbEntity
   8
@@ -15739,9 +16757,9 @@ OpenSans
   0
 POINT
   5
-20C
+22C
 330
-201
+221
 100
 AcDbEntity
   8
@@ -15757,9 +16775,9 @@ AcDbPoint
   0
 POINT
   5
-20D
+22D
 330
-201
+221
 100
 AcDbEntity
   8
@@ -15775,9 +16793,9 @@ AcDbPoint
   0
 POINT
   5
-20E
+22E
 330
-201
+221
 100
 AcDbEntity
   8
@@ -15793,9 +16811,9 @@ AcDbPoint
   0
 ENDBLK
   5
-203
+223
 330
-201
+221
 100
 AcDbEntity
   8
@@ -15805,9 +16823,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-211
+231
 330
-210
+230
 100
 AcDbEntity
   8
@@ -15831,9 +16849,9 @@ AcDbBlockBegin
   0
 LINE
   5
-213
+233
 330
-210
+230
 100
 AcDbEntity
   8
@@ -15855,9 +16873,9 @@ AcDbLine
   0
 LINE
   5
-214
+234
 330
-210
+230
 100
 AcDbEntity
   8
@@ -15879,9 +16897,9 @@ AcDbLine
   0
 INSERT
   5
-215
+235
 330
-210
+230
 100
 AcDbEntity
   8
@@ -15905,9 +16923,9 @@ _OBLIQUE
   0
 INSERT
   5
-217
+237
 330
-210
+230
 100
 AcDbEntity
   8
@@ -15931,9 +16949,9 @@ _OBLIQUE
   0
 LINE
   5
-219
+239
 330
-210
+230
 100
 AcDbEntity
   8
@@ -15955,9 +16973,9 @@ AcDbLine
   0
 MTEXT
   5
-21A
+23A
 330
-210
+230
 100
 AcDbEntity
   8
@@ -15983,9 +17001,9 @@ OpenSans
   0
 POINT
   5
-21B
+23B
 330
-210
+230
 100
 AcDbEntity
   8
@@ -16001,9 +17019,9 @@ AcDbPoint
   0
 POINT
   5
-21C
+23C
 330
-210
+230
 100
 AcDbEntity
   8
@@ -16019,9 +17037,9 @@ AcDbPoint
   0
 POINT
   5
-21D
+23D
 330
-210
+230
 100
 AcDbEntity
   8
@@ -16037,9 +17055,9 @@ AcDbPoint
   0
 ENDBLK
   5
-212
+232
 330
-210
+230
 100
 AcDbEntity
   8
@@ -16049,9 +17067,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-220
+240
 330
-21F
+23F
 100
 AcDbEntity
   8
@@ -16075,9 +17093,9 @@ AcDbBlockBegin
   0
 LINE
   5
-222
+242
 330
-21F
+23F
 100
 AcDbEntity
   8
@@ -16099,9 +17117,9 @@ AcDbLine
   0
 LINE
   5
-223
+243
 330
-21F
+23F
 100
 AcDbEntity
   8
@@ -16123,9 +17141,9 @@ AcDbLine
   0
 INSERT
   5
-224
+244
 330
-21F
+23F
 100
 AcDbEntity
   8
@@ -16149,9 +17167,9 @@ _OBLIQUE
   0
 INSERT
   5
-226
+246
 330
-21F
+23F
 100
 AcDbEntity
   8
@@ -16175,9 +17193,9 @@ _OBLIQUE
   0
 LINE
   5
-228
+248
 330
-21F
+23F
 100
 AcDbEntity
   8
@@ -16199,9 +17217,9 @@ AcDbLine
   0
 MTEXT
   5
-229
+249
 330
-21F
+23F
 100
 AcDbEntity
   8
@@ -16227,9 +17245,9 @@ OpenSans
   0
 POINT
   5
-22A
+24A
 330
-21F
+23F
 100
 AcDbEntity
   8
@@ -16245,9 +17263,9 @@ AcDbPoint
   0
 POINT
   5
-22B
+24B
 330
-21F
+23F
 100
 AcDbEntity
   8
@@ -16263,9 +17281,9 @@ AcDbPoint
   0
 POINT
   5
-22C
+24C
 330
-21F
+23F
 100
 AcDbEntity
   8
@@ -16281,9 +17299,9 @@ AcDbPoint
   0
 ENDBLK
   5
-221
+241
 330
-21F
+23F
 100
 AcDbEntity
   8
@@ -16743,657 +17761,9 @@ AcDbPolyline
  20
 -0.15
   0
-LWPOLYLINE
-  5
-A4
-330
-17
-100
-AcDbEntity
-  8
-PUERTAS
-  6
-DASHED
- 48
-0.12
-100
-AcDbPolyline
- 90
-16
- 70
-0
- 10
-0.8999999999999999
- 20
-9.797174393178826e-17
- 10
-0.9043824837053813
- 20
-0.08362277061412288
- 10
-0.9174819194129553
- 20
-0.16632935265420756
- 10
-0.9391547869638771
- 20
-0.247213595499958
- 10
-0.9691636338859192
- 20
-0.3253893144606403
- 10
-1.007179676972449
- 20
-0.4000000000000001
- 10
-1.052786404500042
- 20
-0.47022820183397857
- 10
-1.1054841396180846
- 20
-0.5353044850870867
- 10
-1.1646955149129132
- 20
-0.5945158603819155
- 10
-1.2297717981660214
- 20
-0.6472135954999582
- 10
-1.2999999999999998
- 20
-0.6928203230275509
- 10
-1.3746106855393598
- 20
-0.7308363661140808
- 10
-1.452786404500042
- 20
-0.7608452130361228
- 10
-1.5336706473457924
- 20
-0.7825180805870445
- 10
-1.6163772293858771
- 20
-0.7956175162946186
- 10
-1.7
- 20
-0.8
-  0
-LWPOLYLINE
-  5
-A5
-330
-17
-100
-AcDbEntity
-  8
-PUERTAS
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-1.7
- 20
-0.0
- 10
-1.7
- 20
-0.8
- 10
-1.66
- 20
-0.8
- 10
-1.66
- 20
-2.4492935982947064e-18
-  0
-LWPOLYLINE
-  5
-A6
-330
-17
-100
-AcDbEntity
-  8
-PUERTAS
-  6
-DASHED
- 48
-0.12
-100
-AcDbPolyline
- 90
-16
- 70
-0
- 10
-2.3
- 20
-1.2
- 10
-2.373169924287357
- 20
-1.2038346732422087
- 10
-2.4455381835724315
- 20
-1.215296679486336
- 10
-2.516311896062463
- 20
-1.2342604385933926
- 10
-2.58471565015306
- 20
-1.2605181796501794
- 10
-2.65
- 20
-1.2937822173508928
- 10
-2.711449676604731
- 20
-1.3336881039375368
- 10
-2.7683914244512007
- 20
-1.3797986221658238
- 10
-2.820201377834176
- 20
-1.431608575548799
- 10
-2.866311896062463
- 20
-1.4885503233952688
- 10
-2.9062177826491067
- 20
-1.5499999999999998
- 10
-2.9394818203498203
- 20
-1.6152843498469398
- 10
-2.965739561406607
- 20
-1.6836881039375367
- 10
-2.9847033205136637
- 20
-1.7544618164275683
- 10
-2.996165326757791
- 20
-1.8268300757126426
- 10
-3.0
- 20
-1.9
-  0
-LWPOLYLINE
-  5
-A7
-330
-17
-100
-AcDbEntity
-  8
-PUERTAS
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-2.3
- 20
-1.8599999999999999
- 10
-3.0
- 20
-1.8599999999999999
- 10
-3.0
- 20
-1.9
- 10
-2.3
- 20
-1.9
-  0
-LWPOLYLINE
-  5
-A8
-330
-17
-100
-AcDbEntity
-  8
-VIDRIO
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-3.292
- 20
-0.0
- 10
-3.308
- 20
-0.0
- 10
-3.308
- 20
-0.9
- 10
-3.292
- 20
-0.9
-  0
-LWPOLYLINE
-  5
-A9
-330
-17
-100
-AcDbEntity
-  8
-MESADAS
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-2.65
- 20
-1.75
- 10
-3.45
- 20
-1.75
- 10
-3.45
- 20
-2.2
- 10
-2.65
- 20
-2.2
-  0
-LWPOLYLINE
-  5
-AA
-330
-17
-100
-AcDbEntity
-  8
-VENTANAS
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-4.2
- 20
-2.6
- 10
-4.3500000000000005
- 20
-2.6
- 10
-4.3500000000000005
- 20
-3.5
- 10
-4.2
- 20
-3.5
-  0
-LWPOLYLINE
-  5
-AB
-330
-17
-100
-AcDbEntity
-  8
-VENTANAS
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-4.255000000000001
- 20
-2.6
- 10
-4.255000000000001
- 20
-3.5
-  0
-LWPOLYLINE
-  5
-AC
-330
-17
-100
-AcDbEntity
-  8
-VENTANAS
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-4.295
- 20
-2.6
- 10
-4.295
- 20
-3.5
-  0
-LWPOLYLINE
-  5
-AD
-330
-17
-100
-AcDbEntity
-  8
-VENTANAS
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-4.24
- 20
-2.6
- 10
-4.3100000000000005
- 20
-2.6
- 10
-4.3100000000000005
- 20
-2.65
- 10
-4.24
- 20
-2.65
-  0
-LWPOLYLINE
-  5
-AE
-330
-17
-100
-AcDbEntity
-  8
-VENTANAS
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-4.24
- 20
-3.025
- 10
-4.3100000000000005
- 20
-3.025
- 10
-4.3100000000000005
- 20
-3.0749999999999997
- 10
-4.24
- 20
-3.0749999999999997
-  0
-LWPOLYLINE
-  5
-AF
-330
-17
-100
-AcDbEntity
-  8
-VENTANAS
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-4.24
- 20
-3.45
- 10
-4.3100000000000005
- 20
-3.45
- 10
-4.3100000000000005
- 20
-3.5
- 10
-4.24
- 20
-3.5
-  0
-LWPOLYLINE
-  5
-B0
-330
-17
-100
-AcDbEntity
-  8
-VENTANAS
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
--0.15
- 20
-2.7
- 10
-0.0
- 20
-2.7
- 10
-0.0
- 20
-3.6
- 10
--0.15
- 20
-3.6
-  0
-LWPOLYLINE
-  5
-B1
-330
-17
-100
-AcDbEntity
-  8
-VENTANAS
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--0.095
- 20
-2.7
- 10
--0.095
- 20
-3.6
-  0
-LWPOLYLINE
-  5
-B2
-330
-17
-100
-AcDbEntity
-  8
-VENTANAS
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--0.05499999999999999
- 20
-2.7
- 10
--0.05499999999999999
- 20
-3.6
-  0
-LWPOLYLINE
-  5
-B3
-330
-17
-100
-AcDbEntity
-  8
-VENTANAS
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
--0.11
- 20
-2.7
- 10
--0.039999999999999994
- 20
-2.7
- 10
--0.039999999999999994
- 20
-2.75
- 10
--0.11
- 20
-2.75
-  0
-LWPOLYLINE
-  5
-B4
-330
-17
-100
-AcDbEntity
-  8
-VENTANAS
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
--0.11
- 20
-3.1250000000000004
- 10
--0.039999999999999994
- 20
-3.1250000000000004
- 10
--0.039999999999999994
- 20
-3.1750000000000003
- 10
--0.11
- 20
-3.1750000000000003
-  0
-LWPOLYLINE
-  5
-B5
-330
-17
-100
-AcDbEntity
-  8
-VENTANAS
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
--0.11
- 20
-3.5500000000000003
- 10
--0.039999999999999994
- 20
-3.5500000000000003
- 10
--0.039999999999999994
- 20
-3.6
- 10
--0.11
- 20
-3.6
-  0
 TEXT
   5
-B6
+A4
 330
 17
 100
@@ -17429,7 +17799,7 @@ AcDbText
   0
 TEXT
   5
-B7
+A5
 330
 17
 100
@@ -17465,7 +17835,7 @@ AcDbText
   0
 INSERT
   5
-E0
+CE
 330
 17
 100
@@ -17485,13 +17855,57 @@ Placard 65x220
   0
 INSERT
   5
-F2
+D5
 330
 17
 100
 AcDbEntity
   8
-SANITARIOS
+PUERTAS
+100
+AcDbBlockReference
+  2
+Puerta 80x80
+ 10
+1.7
+ 20
+0.0
+ 30
+0.0
+ 50
+180.0
+  0
+INSERT
+  5
+DC
+330
+17
+100
+AcDbEntity
+  8
+PUERTAS
+100
+AcDbBlockReference
+  2
+Puerta 70x70
+ 10
+2.3
+ 20
+1.9
+ 30
+0.0
+ 50
+-90.0
+  0
+INSERT
+  5
+EF
+330
+17
+100
+AcDbEntity
+  8
+SANITARIOS-DUCHA
 100
 AcDbBlockReference
   2
@@ -17505,13 +17919,33 @@ Ducha 90x90
   0
 INSERT
   5
-FB
+F5
 330
 17
 100
 AcDbEntity
   8
-SANITARIOS
+VIDRIO
+100
+AcDbBlockReference
+  2
+Mampara 2x90
+ 10
+3.292
+ 20
+0.0
+ 30
+0.0
+  0
+INSERT
+  5
+FF
+330
+17
+100
+AcDbEntity
+  8
+SANITARIOS-INODORO
 100
 AcDbBlockReference
   2
@@ -17527,13 +17961,33 @@ Inodoro 38x66
   0
 INSERT
   5
-105
+106
 330
 17
 100
 AcDbEntity
   8
-SANITARIOS
+MESADAS-VANITORY
+100
+AcDbBlockReference
+  2
+Tablero de bano 80x45
+ 10
+2.65
+ 20
+1.75
+ 30
+0.0
+  0
+INSERT
+  5
+111
+330
+17
+100
+AcDbEntity
+  8
+SANITARIOS-LAVATORIO
 100
 AcDbBlockReference
   2
@@ -17549,13 +18003,13 @@ Lavatorio 50x38
   0
 INSERT
   5
-111
+11E
 330
 17
 100
 AcDbEntity
   8
-MOBILIARIO
+MOBILIARIO-CAMA
 100
 AcDbBlockReference
   2
@@ -17571,7 +18025,7 @@ Cama 148x212
   0
 INSERT
   5
-11A
+127
 330
 17
 100
@@ -17593,7 +18047,7 @@ Velador 42x42
   0
 INSERT
   5
-11C
+129
 330
 17
 100
@@ -17615,7 +18069,7 @@ Velador 42x42
   0
 INSERT
   5
-134
+141
 330
 17
 100
@@ -17635,13 +18089,13 @@ Placard 125x65
   0
 INSERT
   5
-13E
+14C
 330
 17
 100
 AcDbEntity
   8
-MOBILIARIO
+MOBILIARIO-SOFA
 100
 AcDbBlockReference
   2
@@ -17657,7 +18111,7 @@ Sofa 180x85
   0
 INSERT
   5
-145
+153
 330
 17
 100
@@ -17667,7 +18121,7 @@ MOBILIARIO
 100
 AcDbBlockReference
   2
-Mesa ratona 0x0
+Mesa ratona 80x80
  10
 1.65
  20
@@ -17677,13 +18131,13 @@ Mesa ratona 0x0
   0
 INSERT
   5
-14C
+15B
 330
 17
 100
 AcDbEntity
   8
-MOBILIARIO
+MOBILIARIO-SILLA
 100
 AcDbBlockReference
   2
@@ -17697,13 +18151,13 @@ Silla 46x47
   0
 INSERT
   5
-14E
+15D
 330
 17
 100
 AcDbEntity
   8
-MOBILIARIO
+MOBILIARIO-SILLA
 100
 AcDbBlockReference
   2
@@ -17719,13 +18173,13 @@ Silla 46x47
   0
 INSERT
   5
-154
+164
 330
 17
 100
 AcDbEntity
   8
-MESADAS
+MESADAS-COCINA
 100
 AcDbBlockReference
   2
@@ -17739,13 +18193,13 @@ Mesada de cocina 240x60
   0
 INSERT
   5
-16E
+17F
 330
 17
 100
 AcDbEntity
   8
-ARTEFACTOS
+ARTEFACTOS-ANAFE
 100
 AcDbBlockReference
   2
@@ -17761,13 +18215,13 @@ Anafe 60x52
   0
 INSERT
   5
-178
+18A
 330
 17
 100
 AcDbEntity
   8
-SANITARIOS
+SANITARIOS-PILETA-COCINA
 100
 AcDbBlockReference
   2
@@ -17783,13 +18237,53 @@ Pileta de cocina 60x45
   0
 INSERT
   5
-182
+195
 330
 17
 100
 AcDbEntity
   8
-SANITARIOS
+VENTANAS
+100
+AcDbBlockReference
+  2
+Ventana 15x90
+ 10
+4.2
+ 20
+2.6
+ 30
+0.0
+  0
+INSERT
+  5
+197
+330
+17
+100
+AcDbEntity
+  8
+VENTANAS
+100
+AcDbBlockReference
+  2
+Ventana 15x90
+ 10
+-0.15
+ 20
+2.7
+ 30
+0.0
+  0
+INSERT
+  5
+1A2
+330
+17
+100
+AcDbEntity
+  8
+SANITARIOS-BIDE
 100
 AcDbBlockReference
   2
@@ -17805,7 +18299,7 @@ Bide 36x53
   0
 DIMENSION
   5
-184
+1A4
 330
 17
 100
@@ -17859,7 +18353,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-197
+1B7
 330
 17
 100
@@ -17913,7 +18407,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-1A6
+1C6
 330
 17
 100
@@ -17967,7 +18461,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-1B5
+1D5
 330
 17
 100
@@ -18021,7 +18515,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-1C4
+1E4
 330
 17
 100
@@ -18075,7 +18569,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-1D3
+1F3
 330
 17
 100
@@ -18129,7 +18623,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-1E2
+202
 330
 17
 100
@@ -18183,7 +18677,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-1F1
+211
 330
 17
 100
@@ -18237,7 +18731,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-200
+220
 330
 17
 100
@@ -18291,7 +18785,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-20F
+22F
 330
 17
 100
@@ -18345,7 +18839,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-21E
+23E
 330
 17
 100
@@ -19487,7 +19981,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-22F
+24F
   0
 DICTIONARYVAR
   5
@@ -19499,7 +19993,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-30T22:27:24.432651+00:00
+1.4.5 @ 2026-12-31T18:47:40.734111+00:00
   0
 VISUALSTYLE
   5
@@ -20203,7 +20697,7 @@ X-Ray
   0
 DICTIONARYVAR
   5
-22F
+24F
 330
 2D
 100
@@ -20211,7 +20705,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-30T22:27:24.464158+00:00
+1.4.5 @ 2026-12-31T18:47:40.755190+00:00
   0
 ENDSEC
   0
