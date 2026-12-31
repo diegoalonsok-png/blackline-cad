@@ -354,3 +354,9 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - **Eléctrica** (`axo/electrica.mjs`): diez enchufes y dos bocas USB por habitación; mesada con cinco enchufes o más y luz bajo alacena; baño con centro, luz de espejo y dos enchufes; timbre. Todo en RGB 255,0,0. `check(E)` controla carga ≤ térmica ≤ cable, caída ≤ 3 % y que cada boca llegue al tablero. Siempre lleva el recuadro «Lámina ilustrativa y aproximada».
 - Pendientes en `axo/pendientes.mjs`: cubierta plana 1 % en Argentina, 1/4" por pie en EE. UU., 2 % en Europa; se puede cambiar.
 - `optimize()` reacomoda la hoja sola sin tocar escalas ni contenido; si entra en una hoja menor, la usa.
+
+## 31 dic 2026 — Mind responde rápido y conversa
+- Falla vista: «temperatura bs as» o «clima Buenos Aires» no se reconocían y caían en un modelo sin límite de tiempo (a veces el del equipo de la persona, que tarda minutos en encender).
+- `mind/live-facts.mjs` `skyIntent`: clima y pronóstico dichos de cualquier manera, con seguimiento («¿y mañana?», «¿y en Rosario?»). `functions/mind/weather.js`: cualquier ciudad (API de Wikipedia para el lugar, api.met.no para el tiempo, CC BY 4.0, sin clave). Está en `_routes.json`.
+- `think.js`: cada llamada a un modelo tiene límite y pasa a su reemplazo; la respuesta se escribe en vivo (`show`); en modo rápido el verificador da una sola vuelta corta (con los clásicos y en modo completo siguen todas).
+- `mind.js`: `PATIENCE`: 20 s para que empiece el modelo del equipo, 45 s de silencio del servidor. Si la IA descansa o tarda, contesta el módulo de internet de Search, sin gastar neuronas. No volver a dejar esperas sin fin.
