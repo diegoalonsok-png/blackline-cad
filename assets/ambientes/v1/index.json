@@ -714,6 +714,42 @@
 "d": 14.0
 },
 {
+"id": "amb-casa-2p-06",
+"es": "Casa en dos plantas con pileta y galería, cochera doble, sala de juegos y tres dormitorios · 8,40 × 14,00 m",
+"en": "Two-storey house with pool and porch, double garage, games room and three bedrooms · 8.40 × 14.00 m",
+"cat": "house",
+"type": "room",
+"w": 8.4,
+"d": 14.0
+},
+{
+"id": "amb-casa-2p-07",
+"es": "Casa en dos plantas con patio interior, estudio, cocina con isla larga y tres dormitorios en suite · 9,60 × 15,40 m",
+"en": "Two-storey house with inner courtyard, study, long-island kitchen and three en-suite bedrooms · 9.60 × 15.40 m",
+"cat": "house",
+"type": "room",
+"w": 9.6,
+"d": 15.4
+},
+{
+"id": "amb-casa-2p-08",
+"es": "Casa en dos plantas con dormitorio en planta baja, despensa, sala de televisión y cuatro dormitorios · 10,00 × 16,00 m",
+"en": "Two-storey house with ground-floor bedroom, pantry, TV room and four bedrooms · 10.00 × 16.00 m",
+"cat": "house",
+"type": "room",
+"w": 10.0,
+"d": 16.0
+},
+{
+"id": "amb-casa-2p-09",
+"es": "Casa compacta en dos plantas con frente libre para dos autos, lavadero, cocina con isla y tres dormitorios · 7,40 × 17,40 m",
+"en": "Compact two-storey house with open forecourt for two cars, laundry, island kitchen and three bedrooms · 7.40 × 17.40 m",
+"cat": "house",
+"type": "room",
+"w": 7.4,
+"d": 17.4
+},
+{
 "id": "amb-plac-01",
 "es": "Placard de 1,94 m con doble barral, estantes, cajones y zapatero · 2,40 × 1,80 m",
 "en": "1.94 m wardrobe with double rail, shelves, drawers and shoe rack · 2.40 × 1.80 m",
