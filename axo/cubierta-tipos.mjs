@@ -1,6 +1,9 @@
 /* Axo · tipos de cubierta (31 dic 2026): pasa una losa plana a una, dos, cuatro o más aguas y al revés, sobre el mismo contorno. Puro. */
-import {roofSkin,convexOutline,area2} from './roof-geometry.mjs?v=3';import {join,EAVE} from './cubierta.mjs?v=4';
-export const TYPES=[['flat','Flat','Plana'],['shed','One fall','Una agua'],['gable','Two falls','Dos aguas'],['hip','Four or more falls','Cuatro o más aguas'],['butterfly','Butterfly','Mariposa'],['mansard','Mansard','Mansarda']];
+import {roofSkin,convexOutline,area2} from './roof-geometry.mjs?v=3';import {MODELS} from './cubierta-modelos.mjs?v=1';import {join,EAVE} from './cubierta.mjs?v=4';
+export const TYPES=[['flat','Flat','Plana'],['shed','One fall','Una agua'],['gable','Two falls','Dos aguas'],['hip','Four or more falls','Cuatro o más aguas'],['butterfly','Butterfly','Mariposa'],['mansard','Mansard','Mansarda'],...MODELS.map(m=>m.slice(0,3))];
+/** Grupos del menú y modelos que piden un contorno rectangular o convexo. */
+export const GROUPS=[['Flat','Planas',['flat','clerestory','flatout','flatin']],['One and two falls','Una y dos aguas',['shed','gable','saltbox','butterfly','gambrel','barrel','sawtooth']],['Four falls','Cuatro aguas',['hip','pyramid','halfhip','dutch','mansard','mansardhalf','bellcast']],['Crossed','Cruzadas',['crossgable','frontgable','gablewing']],['Towers','Torres',['cone','spire','conespire']]];
+export const convexOnly=m=>m==='mansard'||!!MODELS.find(q=>q[0]===m)?.[4];
 export const isRoof=e=>['flatroof','roofskin','gable','hip'].includes(e?.o);
 const N=v=>+v.toFixed(3),square=e=>Math.abs(Math.sin((e.r||0)*Math.PI/90))<1e-3;
 const box=e=>{const t=Math.abs(Math.sin((e.r||0)*Math.PI/180))>.5,k=e.s||1,w=(t?e.p.d:e.p.w)*k/2,d=(t?e.p.w:e.p.d)*k/2;return [e.x-w,e.y-d,e.x+w,e.y+d]};
@@ -21,7 +24,7 @@ const span=P=>{const X=P.map(q=>q[0]),Y=P.map(q=>q[1]);return [Math.min(...X),Ma
 /** Pasa el techo de la pieza i a otro tipo. {extra,at} con at = índice de la cubierta nueva; {error} si no se puede. */
 export function convertRoof(extra,i,mode,{clean,pitch,eave,thick}={}){const e=extra[i];if(!isRoof(e))return {error:'kind'};if(e.rx||e.ry||e.rep)return {error:'turned'};
  const flatNow=e.o==='flatroof',ids=cluster(extra,i),rest=L=>extra.filter((_,j)=>!L.includes(j));
- if(e.o==='roofskin'&&mode!=='flat'){const p={...e.p,mode,free:!convexOutline(e.pts)};if(mode==='mansard'&&p.free)return {error:'mansard'};if((mode==='gable'||mode==='shed'||mode==='butterfly')&&e.p.mode!==mode)p.direction=across(e.pts);const n=clean({...e,p});return n?{extra:extra.map((q,j)=>j===i?n:q),at:i}:{error:'shape'}}
+ if(e.o==='roofskin'&&mode!=='flat'){const p={...e.p,mode,free:!convexOutline(e.pts)};if(convexOnly(mode)&&p.free)return {error:'mansard'};if(e.p.mode==='hip'&&mode!=='hip')p.direction=across(e.pts);const n=clean({...e,p});return n?{extra:extra.map((q,j)=>j===i?n:q),at:i}:{error:'shape'}}
  /* Contorno de apoyo: hasta la cara exterior de los muros, sin alero. */
  let outer,courts=[],holes=[];const flatEave=flatNow?(e.eave??(e.p.b===0?EAVE:0)):0;
  if(flatNow){if(!square(e))return {error:'turned'};const L=loopsOf(ids.map(j=>box(extra[j])));if(!L.length)return {error:'shape'};outer=L[0];courts=L.slice(1).filter(P=>area2(P)<0&&Math.abs(area2(P))>1);for(const j of ids)for(const H of extra[j].holes||[])holes.push(world(extra[j],H))}
@@ -30,8 +33,8 @@ export function convertRoof(extra,i,mode,{clean,pitch,eave,thick}={}){const e=ex
  const common={...(e.l?{l:e.l}:{}),...(typeof e.f==='number'?{f:e.f}:{})};
  if(mode==='flat'){if(flatNow)return {extra,at:i};const P=outer.map(q=>q.map(N)),w=eave??e.p?.eave??EAVE,rects=flatRects(P,w);if(!rects)return {error:'turned'};const L=rects.map(r=>clean({o:'flatroof',x:N((r[0]+r[2])/2),y:N((r[1]+r[3])/2),z:e.z,r:0,p:{w:N(r[2]-r[0]),d:N(r[3]-r[1]),h:.2,b:0},eave:w,...common})),keep=rest(ids),out=[...keep,...share(L,holes)];return {extra:out,at:keep.length}}
  const tries=flatNow?[.05,.4,.8,1.3]:[0];let base=flatNow?offset(outer,-flatEave):outer,done=null;if(flatNow&&(area2(base)<=0||base.length<4))base=outer;
- for(const t of tries){const P=t?calm(base,t):base,free=!convexOutline(P);if(free&&mode==='mansard')continue;const p={mode,pitch:pitch??30,direction:across(P),eave:eave??(flatEave||EAVE),thick:thick??.15,free,ends:true};if(!roofSkin(P,p).error){done={P,p};break}}
- if(!done){const b=span(base),P=[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]];/* Contorno que no se puede resolver exacto: sólo si el rectángulo casi no agrega superficie. */if(area2(base)/area2(P)<.92||courts.length)return {error:mode==='mansard'?'mansard':'shape'};done={P,p:{mode,pitch:pitch??30,direction:across(P),eave:eave??EAVE,thick:thick??.15,free:false,ends:true}}}
+ for(const t of tries){const P=t?calm(base,t):base,free=!convexOutline(P);if(free&&convexOnly(mode))continue;const p={mode,pitch:pitch??30,direction:across(P),eave:eave??(flatEave||EAVE),thick:thick??.15,free,ends:true};if(!roofSkin(P,p).error){done={P,p};break}}
+ if(!done){const b=span(base),P=[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]];/* Contorno que no se puede resolver exacto: sólo si el rectángulo casi no agrega superficie. */if(area2(base)/area2(P)<.92||courts.length)return {error:convexOnly(mode)?'mansard':'shape'};done={P,p:{mode,pitch:pitch??30,direction:across(P),eave:eave??EAVE,thick:thick??.15,free:false,ends:true}}}
  const c=span(done.P),x=N((c[0]+c[2])/2),y=N((c[1]+c[3])/2),n=clean({o:'roofskin',x,y,z:e.z,r:0,pts:done.P.map(q=>[q[0]-x,q[1]-y]),p:done.p,mt:'metal',...common,holes:[...holes,...courts.map(P=>offset(P.slice().reverse(),flatEave?-0:0))].map(P=>P.map(q=>[q[0]-x,q[1]-y]))});
  if(!n)return {error:'shape'};const keep=rest(ids);return {extra:[...keep,n],at:keep.length}}
 /** Eje de la pendiente por el lado corto. */

@@ -1,6 +1,7 @@
 /* AXO roof geometry: a piecewise planar, closed vertical-thickness skin.
    Convex profiles and exact orthogonal L/T hip; no bounding-box substitution.
    Equal hip falls are the lower envelope of signed inward edge distances. */
+import {MODELS,isModel,modelCells,roundOutline,skin} from './cubierta-modelos.mjs?v=1';
 const EPS=1e-8, dot=(a,b)=>a[0]*b[0]+a[1]*b[1], sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], cross=(a,b)=>a[0]*b[1]-a[1]*b[0], dist=(a,b)=>Math.hypot(...sub(a,b));
 export const area2=p=>p.reduce((s,a,i)=>s+cross(a,p[(i+1)%p.length]),0)/2;
 const dedupe=p=>p.filter((q,i)=>!i||dist(q,p[i-1])>EPS).filter((q,i,a)=>i!==a.length-1||dist(q,a[0])>EPS);
@@ -97,7 +98,19 @@ function orthHip(f,{pitch,eave,thick,mode='hip',direction=90}){
  return {faces,cells:worldCells,rim:rim.map(f.world),area:area2(rim),zMin:Math.min(...localZ),zMax:Math.max(...localZ)+thick,mode,orthogonal:true,creases};
 }
 
+/* Modelos compuestos: mismos paños planos y misma piel cerrada, armados en cubierta-modelos.mjs. */
+function modelRoof(input,{mode,pitch,direction,eave,thick,free}){
+ if(![pitch,direction,eave,thick].every(Number.isFinite)||pitch<5||pitch>150||eave<0||eave>3||thick<.02||thick>1)return {error:'parameters'};
+ let p=convexOutline(input);const o=!p&&free&&!MODELS.find(m=>m[0]===mode)[4]?orthFrame(input,true):null;if(!p&&!o)return {error:'convex'};
+ if(p&&/^cone/.test(mode))p=convexOutline(roundOutline(p));if(!p&&!o)return {error:'convex'};
+ let rim,pieces,P,to=q=>q,back=f=>f,dir=direction;
+ if(p){P=p;rim=eaveOutline(p,eave);if(!rim)return {error:'eave'};pieces=[rim]}
+ else{P=o.p;const E=edges(P);rim=E.map((q,i)=>crossLine({...E[(i+E.length-1)%E.length],c:E[(i+E.length-1)%E.length].c+eave},{...q,c:q.c+eave}));if(rim.some(q=>!q)||!simpleOrth(rim))return {error:'eave'};to=o.world;const X=[...new Set(rim.map(q=>q[0]))].sort((a,b)=>a-b),Y=[...new Set(rim.map(q=>q[1]))].sort((a,b)=>a-b);pieces=[];for(let i=0;i+1<X.length;i++)for(let j=0;j+1<Y.length;j++)if(pointIn(rim,[(X[i]+X[i+1])/2,(Y[j]+Y[j+1])/2]))pieces.push([[X[i],Y[j]],[X[i+1],Y[j]],[X[i+1],Y[j+1]],[X[i],Y[j+1]]]);
+  back=f=>{const n=[f.n[0]*o.ex[0]+f.n[1]*o.ey[0],f.n[0]*o.ex[1]+f.n[1]*o.ey[1]];return {n,c:f.c-dot(n,o.origin)}};dir=direction-Math.atan2(o.ex[1],o.ex[0])*180/Math.PI}
+ const C=modelCells(mode,P,rim,pieces,{pitch,direction:dir,eave});if(!C?.length)return {error:'partition'};const r=skin(C.map(c=>({xy:c.xy.map(to),f:back(c.f)})),rim.map(to),thick);
+ if(!r||Math.abs(r.area-Math.abs(area2(rim)))>Math.max(1e-3,Math.abs(area2(rim))*1e-5))return {error:'partition'};return {...r,mode,support:P.map(to)}}
 export function roofSkin(input,{mode='hip',pitch=35,direction=90,eave=.3,thick=.18,free=false}={}){
+ if(isModel(mode))return modelRoof(input,{mode,pitch,direction,eave,thick,free});
  const p=convexOutline(input),orth=!p&&(mode==='hip'||free&&mode!=='mansard')?orthFrame(input,free):null;if(!p&&!orth)return {error:'convex'};
  if(!['shed','gable','hip','butterfly','mansard'].includes(mode)||![pitch,direction,eave,thick].every(Number.isFinite)||pitch<5||pitch>150||eave<0||eave>3||thick<.02||thick>1)return {error:'parameters'};
  if(orth)return orthHip(orth,{pitch,eave,thick,mode,direction});
