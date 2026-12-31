@@ -2,7 +2,7 @@
    No sigue el borde de la tinta: lee cada línea por su eje, con rectas, arcos y círculos, y los muros llenos como sus dos caras.
    Después el capataz (axo/capas.mjs) pone cada cosa en su capa y en su bloque. Todo corre en el equipo de la persona. */
 import {plan2D,styleOf,PIECE_LAYERS} from '../axo/capas.mjs?v=1';
-import {pieces,draw,boxOf,openings,door,flights} from './plano-piezas.mjs?v=2';
+import {pieces,draw,boxOf,openings,door,flights} from './plano-piezas.mjs?v=3';
 import {symbolOf,windowOf,pairOf,balconies,SIZE} from './plano-bloques.mjs?v=1';
 const MAX=9e6,H=Math.hypot;
 
