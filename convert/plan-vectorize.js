@@ -11,6 +11,7 @@ function status(es,en,error=false){statusPair=[es,en];statusError=error;$('statu
 function translate(){
  document.documentElement.lang=lang;for(const n of document.querySelectorAll('[data-es]')){n.dataset.en??=n.textContent;n.textContent=L(n.dataset.es,n.dataset.en)}
  $('language').textContent=L('English','Español');$('back').href='/convert/?lang='+lang;$('mind').href='/mind/?lang='+lang;if(!$('mind-result').hidden&&$('mind-result').dataset.token)$('mind-result').href='/mind/?lang='+lang+'#mind-result='+$('mind-result').dataset.token;
+ deskLabels();
  if(statusPair)status(...statusPair,statusError);renderLoop();update();
 }
 function refValue(n){const key=n===1?'':'2';return {kind:$('referenceType'+key).value,points:n===1?points:points2,metres:Number($('metres'+key).value)*($('units'+key).value==='cm'?.01:1)}}
@@ -45,6 +46,7 @@ function update(){
  $('cancelLoop').hidden=!loopRunning;$('loopChoice').disabled=busy||!loopState?.choices?.length;$('diffOption').hidden=!drawing?.diff;$('diffLegend').hidden=!drawing?.diff||!$('showDiff').checked;
  $('rasterSettings').hidden=!!pdf&&method==='vector'&&$('mode').value==='auto';
  $('instructions').textContent=file?(marking?L('Marcá dos extremos de la referencia '+markTarget+'.','Mark both ends of reference '+markTarget+'.'):L('Comprobá que la referencia coincide con la cota.','Check that the reference matches the dimension.')):L('Cargá una planta para empezar.','Load a floor plan to begin.');
+ updateDesk();
 }
 function invalidate(){$('mind-result').hidden=true;loopRevision++;loopCancel=true;loopState=null;drawing=null;renderLoop();draw();update()}
 function resetLoop(){$('mind-result').hidden=true;loopState=null;renderLoop();$('showDiff').checked=false}
@@ -222,6 +224,87 @@ $('send-mind').onclick=async()=>{
  catch(e){console.warn('Vector handoff',e);try{w?.close()}catch{}note.textContent=L('No se completó el envío local. Descargá el DXF y el informe de escala y adjuntalos en Mind.','Local return did not finish. Download the DXF and scale report and attach them in Mind.')}
  finally{busy=false;update()}
 };
+// The sheet uses its original pixel grid. Zoom changes CSS size only, so
+// reference points and exported measurements are always in source coordinates.
+const paper=$('sample-sheet'),holder=$('canvasWrap'),header=document.querySelector('header');
+let example=null,zoom=1,previousSheet=null,previousPage=null,samplePending=false;
+function resizeSheet(reset=false){
+ const sheet=file?preview:paper;
+ const ratio=sheet.width/(sheet.height||1);
+ if(!(ratio>0)||!holder.clientWidth||!holder.clientHeight)return;
+ const width=Math.min(holder.clientWidth-24,(holder.clientHeight-12)*ratio);
+ const previous=sheet.getBoundingClientRect();
+ const cx=(holder.scrollLeft+holder.clientWidth/2)/Math.max(previous.width,holder.clientWidth);
+ const cy=(holder.scrollTop+holder.clientHeight/2)/Math.max(previous.height,holder.clientHeight);
+ if(reset)zoom=1;
+ sheet.style.width=Math.max(1,width*zoom)+'px';
+ holder.scrollLeft=reset?0:cx*holder.scrollWidth-holder.clientWidth/2;
+ holder.scrollTop=reset?0:cy*holder.scrollHeight-holder.clientHeight/2;
+ $('percent').textContent=Math.round(zoom*100)+' %';
+ $('less').disabled=zoom<=.5;
+ $('more').disabled=zoom>=6;
+}
+function zoomBy(next){
+ zoom=Math.min(6,Math.max(.5,Math.round(next*100)/100));
+ resizeSheet();
+}
+function deskLabels(){
+ const dark=document.documentElement.hasAttribute('data-dark');
+ $('dark').lastElementChild.textContent=dark?L('Fondo blanco','White background'):L('Fondo negro','Black background');
+ $('dark').setAttribute('aria-pressed',String(dark));
+ $('more').setAttribute('aria-label',L('Acercar','Zoom in'));
+ $('less').setAttribute('aria-label',L('Alejar','Zoom out'));
+ paper.alt=L('Planta de ejemplo de dos dormitorios, con cotas generales','Two-bedroom sample plan with overall dimensions');
+ preview.setAttribute('aria-label',L('Vista previa del plano','Floor plan preview'));
+ holder.setAttribute('aria-label',L('Área del dibujo','Drawing area'));
+ for(const a of document.querySelectorAll('[data-desk-link]'))a.href=a.dataset.deskLink+'?lang='+lang;
+}
+function updateDesk(){
+ const loaded=!!file;
+ paper.hidden=$('example-bar').hidden=loaded;
+ $('instructions').hidden=$('view-tools').hidden=preview.hidden=!loaded;
+ $('example-help').hidden=!loaded||file!==example;
+ $('sample').disabled=busy||samplePending||location.hash.startsWith('#mind-source=');
+ $('open-plan').disabled=busy||samplePending;
+ $('instructions').classList.toggle('active',marking&&loaded);
+ preview.classList.toggle('marking',marking&&loaded);
+ $('calibration').hidden=!loaded;
+ if(previousSheet!==file||previousPage!==pdfPage){
+  previousSheet=file;previousPage=pdfPage;
+  resizeSheet(true);
+ }
+}
+$('dark').onclick=()=>{
+ const on=document.documentElement.toggleAttribute('data-dark');
+ try{localStorage.setItem('blackline-styles-dark',on?'1':'0')}catch{}
+ deskLabels();
+};
+$('open-plan').onclick=()=>$('file').click();
+$('more').onclick=()=>zoomBy(zoom+.25);
+$('less').onclick=()=>zoomBy(zoom-.25);
+$('fit').onclick=()=>resizeSheet(true);
+$('sample').onclick=async()=>{
+ if(file||busy||samplePending)return;
+ samplePending=true;updateDesk();
+ try{
+  const r=await fetch(paper.src);
+  if(!r.ok)throw Error('Sample unavailable');
+  const blob=await r.blob();
+  if(file||busy)return;
+  example=new File([blob],'Blackline-075.png',{type:'image/png'});
+  await load(example);
+ }catch{status('No se pudo abrir el ejemplo. Elegí tu propio plano.','The sample could not be opened. Choose a file instead.',true)}
+ finally{samplePending=false;updateDesk()}
+};
+function layoutDesk(){
+ document.documentElement.style.setProperty('--head',header.offsetHeight+'px');
+ resizeSheet();
+}
+if('ResizeObserver' in window){
+ const observer=new ResizeObserver(layoutDesk);observer.observe(header);observer.observe(holder);
+}else window.addEventListener('resize',layoutDesk);
+layoutDesk();
+
 translate();
 (async()=>{if(!location.hash.startsWith('#mind-source='))return;try{vectorAPI=await import('../mind/plan-vector-handoff.mjs?v=1');const token=vectorAPI.parseVectorHash(location.hash,'mind-source'),r=token?await vectorAPI.readVectorSource(window.caches,token):null;if(r&&await load(r.file,r.meta))return;status('No se encontró el original de Mind o venció el enlace. Elegí el archivo manualmente.','Mind source not found or link expired. Select the file manually.',true)}catch(e){console.warn('Vector handoff',e);status('No se pudo abrir el original local. Elegí el archivo manualmente.','Could not open the local original. Select the file manually.',true)}})();
 })();

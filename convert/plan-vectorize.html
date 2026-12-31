@@ -5,45 +5,88 @@
 <title>Vectorize a floor plan to DXF or DWG | Blackline</title>
 <meta name="description" content="Convert JPG, PNG or PDF floor plans to editable CAD geometry with preview and a measured reference. Local processing in your browser.">
 <link rel="canonical" href="https://blackline-cad.org/convert/plan-vectorize"><link rel="alternate" hreflang="en" href="https://blackline-cad.org/convert/plan-vectorize" data-page><link rel="alternate" hreflang="x-default" href="https://blackline-cad.org/convert/plan-vectorize" data-page>
-<link rel="stylesheet" href="plan-vectorize.css?v=6">
-<script defer src="/cad-dxf-parser.js"></script><script defer src="cad.js"></script><script defer src="pdf.js"></script><script defer src="plan-trace.js?v=4"></script><script defer src="plan-openings.js?v=3"></script><script defer src="plan-architecture.js?v=4"></script><script defer src="plan-calibration.js?v=1"></script><script defer src="plan-loop.js?v=2"></script><script defer src="plan-vectorize.js?v=8"></script>
-<script type="application/ld+json" data-page>{"@context":"https://schema.org","@type":"WebPage","name":"Vectorize a floor plan to DXF or DWG | Blackline","description":"Convert JPG, PNG or PDF floor plans to editable CAD geometry with preview and a measured reference. Local processing in your browser.","url":"https://blackline-cad.org/convert/plan-vectorize","inLanguage":"en","dateModified":"2026-12-30","isPartOf":{"@type":"WebSite","name":"CAD2D3D by Blackline","url":"https://blackline-cad.org/"}}</script></head>
-<body><header><a id="back" href="/convert/">BLACKLINE / CONVERT</a><button id="language" type="button">Español</button></header>
-<main><p class="kicker" data-es="GEOMETRÍA CAD · METROS">CAD GEOMETRY · METRES</p>
-<h1 data-es="Vectorizar una planta">Vectorize a floor plan</h1>
-<p data-es="Convertí JPG, PNG o PDF a geometría editable DXF o DWG. Tus archivos se procesan localmente.">Convert JPG, PNG or PDF to editable DXF or DWG geometry. Your files are processed locally.</p>
-<div class="grid"><section class="panel">
-<h2 data-es="1. Cargar y calibrar">1. Load and calibrate</h2>
-<label id="drop" class="drop" for="file"><strong data-es="Elegir o soltar una planta">Choose or drop a floor plan</strong><span>JPG · PNG · PDF</span><input id="file" type="file" accept=".jpg,.jpeg,.png,.pdf"></label>
-<p id="filename" aria-live="polite"></p>
+<script src="/styles/dark.js?v=1"></script>
+<link rel="stylesheet" href="/styles/style.css?v=16">
+<link rel="stylesheet" href="plan-vectorize.css?v=desk-1">
+<script defer src="/cad-dxf-parser.js"></script><script defer src="cad.js"></script><script defer src="pdf.js"></script><script defer src="plan-trace.js?v=4"></script><script defer src="plan-openings.js?v=3"></script><script defer src="plan-architecture.js?v=4"></script><script defer src="plan-calibration.js?v=1"></script><script defer src="plan-loop.js?v=2"></script><script defer src="plan-vectorize.js?v=desk-1"></script>
+<script type="application/ld+json" data-page>{"@context":"https://schema.org","@type":"WebPage","name":"Vectorize a floor plan to DXF or DWG | Blackline","description":"Convert JPG, PNG or PDF floor plans to editable CAD geometry with preview and a measured reference. Local processing in your browser.","url":"https://blackline-cad.org/convert/plan-vectorize","inLanguage":"en","dateModified":"2026-12-31","isPartOf":{"@type":"WebSite","name":"CAD2D3D by Blackline","url":"https://blackline-cad.org/"}}</script></head>
+<body>
+<header>
+ <a class="brand" id="back" href="/convert/">Blackline <b data-es="Vectorizar">Vectorize</b></a>
+ <nav>
+  <a href="/portal/" data-desk-link="/portal/">Portal</a><a href="/">CAD2D3D BIM</a>
+  <a href="/axo/" data-desk-link="/axo/">Axo</a><a href="/plans/" data-desk-link="/plans/">Plans</a>
+  <a href="/convert/" data-desk-link="/convert/">Convert</a><a href="/styles/" data-desk-link="/styles/">Styles</a><a href="/viewer/" data-desk-link="/viewer/">Viewer</a>
+  <button type="button" id="open-plan" class="gold" data-es="Abrir plano">Open plan</button>
+  <button type="button" id="dark"><i aria-hidden="true"></i><span></span></button>
+  <button id="language" type="button">Español</button>
+ </nav>
+</header>
+<main class="work">
+ <section class="side panel" aria-labelledby="plan-title">
+  <h1 id="plan-title" data-es="Vectorizá una planta">Vectorize a floor plan</h1>
+  <p data-es="Pasá un JPG, PNG o PDF a DXF o DWG editable. El archivo se procesa en tu navegador.">Turn a JPG, PNG or PDF into an editable DXF or DWG. Your file stays in your browser.</p>
+  <label id="drop" class="drop" for="file"><strong data-es="Elegí un plano o arrastralo acá">Choose or drop a floor plan</strong><span data-es="JPG, PNG o PDF de hasta 50 MB">JPG, PNG or PDF up to 50 MB</span><input id="file" type="file" accept=".jpg,.jpeg,.png,.pdf"></label>
+  <p id="filename" aria-live="polite"></p>
+  <p id="example-help" class="notice" hidden data-es="Para probar, marcá los extremos de la cota horizontal superior e ingresá 8,60 m.">To try the sample, mark the ends of the top dimension and enter 8.60 m.</p>
 <label id="pageLabel" hidden><span data-es="Página del PDF">PDF page</span><input id="page" type="number" min="1" value="1" step="1"></label>
-<p data-es="Primero usá una cota escrita legible o una medida real comprobada. Marcá sus dos extremos y copiá el valor en metros o centímetros. La lectura de cotas en imágenes es manual (sin OCR automático).">Use a legible printed dimension or known real measurement first. Mark both ends and enter its value in metres or centimetres. Image dimensions are read manually (no automatic OCR).</p>
+  <h2 data-es="1. Calibrá la escala">1. Set the scale</h2>
+  <p class="hint" data-es="Marcá los extremos de una cota legible o de una medida conocida. Ingresá su valor a mano.">Mark the ends of a printed dimension or a known distance. Enter its value manually.</p>
 <label><span data-es="Origen de la medida">Measurement source</span><select id="referenceType"><option value="dimension" data-es="Cota escrita en el plano">Printed dimension on plan</option><option value="known" data-es="Medida real conocida o comprobada">Known or measured real distance</option><option value="door-estimate" data-es="Ancho de puerta interior (estimado)">Interior door width (estimated)</option><option value="wc-estimate" data-es="Medida de inodoro (estimada)">Toilet measurement (estimated)</option></select></label>
 <p id="referenceHint" class="notice" hidden></p>
-<div class="row"><button id="mark" type="button" disabled data-es="Marcar referencia">Mark reference</button><label><span data-es="Distancia entre puntos">Distance between points</span><input id="metres" type="number" min="0.0001" max="10000000" step="any" placeholder="5.00"></label><label><span data-es="Unidad">Unit</span><select id="units"><option value="m">m</option><option value="cm">cm</option></select></label></div>
-<label class="check"><input id="secondaryEnabled" type="checkbox"><span data-es="Comprobar con una segunda referencia (opcional)">Cross-check with a second reference (optional)</span></label>
+<div class="row measure"><button id="mark" type="button" disabled data-es="Marcar referencia">Mark reference</button><label><span data-es="Distancia entre puntos">Distance between points</span><input id="metres" type="number" min="0.0001" max="10000000" step="any" placeholder="5.00"></label><label><span data-es="Unidad">Unit</span><select id="units"><option value="m">m</option><option value="cm">cm</option></select></label></div>
+<label class="check"><input id="secondaryEnabled" type="checkbox"><span data-es="Comprobar con otra medida">Check a second measurement</span></label>
 <div id="referenceTwo" class="reference-two" hidden>
  <label><span data-es="Origen de la medida">Measurement source</span><select id="referenceType2"><option value="dimension" data-es="Cota escrita en el plano">Printed dimension on plan</option><option value="known" data-es="Medida real conocida o comprobada">Known or measured real distance</option><option value="door-estimate" data-es="Ancho de puerta interior (estimado)">Interior door width (estimated)</option><option value="wc-estimate" data-es="Medida de inodoro (estimada)">Toilet measurement (estimated)</option></select></label><p id="referenceHint2" class="notice" hidden></p>
- <div class="row"><button id="mark2" type="button" disabled data-es="Marcar referencia 2">Mark reference 2</button><label><span data-es="Distancia entre puntos">Distance between points</span><input id="metres2" type="number" min="0.0001" max="10000000" step="any" placeholder="3.00"></label><label><span data-es="Unidad">Unit</span><select id="units2"><option value="m">m</option><option value="cm">cm</option></select></label></div>
+ <div class="row measure"><button id="mark2" type="button" disabled data-es="Marcar referencia 2">Mark reference 2</button><label><span data-es="Distancia entre puntos">Distance between points</span><input id="metres2" type="number" min="0.0001" max="10000000" step="any" placeholder="3.00"></label><label><span data-es="Unidad">Unit</span><select id="units2"><option value="m">m</option><option value="cm">cm</option></select></label></div>
  <p class="notice" data-es="Se usa una única escala y se bloquean discrepancias superiores al 5 %. No se estira ni deforma el dibujo.">A single uniform scale is used; discrepancies above 5% are blocked. The drawing is never stretched or distorted.</p>
 </div>
 <label id="estimateConfirmation" class="check estimate" hidden><input id="confirmEstimated" type="checkbox"><span data-es="Acepto que las medidas son estimadas y requieren verificación antes de usar el dibujo.">I acknowledge the dimensions are estimated and require verification before use.</span></label>
 <p id="calibration" role="status" aria-live="polite"></p>
-<h2 data-es="2. Revisar contornos">2. Review geometry</h2>
+<h2 data-es="2. Revisá los contornos">2. Review geometry</h2>
 <label id="modeLabel" hidden><span data-es="Método PDF">PDF method</span><select id="mode"><option value="auto" data-es="Automático">Automatic</option><option value="raster" data-es="Trazar imagen renderizada">Trace rendered image</option></select></label>
-<div id="rasterSettings"><label><span data-es="Método para imágenes">Image method</span><select id="imageMethod"><option value="architectural" data-es="Reconstrucción arquitectónica (experimental)">Architectural reconstruction (experimental)</option><option value="raw" data-es="Calco de contornos original">Original outline trace</option></select></label>
+<div id="rasterSettings"><label><span data-es="Método para imágenes">Image method</span><select id="imageMethod"><option value="architectural" data-es="Reconstrucción arquitectónica">Architectural reconstruction</option><option value="raw" data-es="Calco de contornos original">Original outline trace</option></select></label>
 <div id="architectSettings"><label class="check"><input id="normalizeLight" type="checkbox" checked><span data-es="Compensar sombras e iluminación desigual">Compensate shadows and uneven lighting</span></label>
 <label class="check"><input id="exportBlocks" type="checkbox" checked><span data-es="Exportar elementos reconocidos como bloques CAD">Export recognized elements as CAD blocks</span></label>
-<label class="check"><input id="recognizeDoors" type="checkbox" checked><span data-es="Reconocer puertas batientes con evidencia geométrica">Recognize swing doors with geometric evidence</span></label><label class="check"><input id="recognizeWindows" type="checkbox" checked><span data-es="Reconocer posibles ventanas: jambas y líneas paralelas del símbolo">Recognize possible windows: observed jambs and parallel symbol lines</span></label><p class="notice" data-es="Las ventanas son candidatas editables; una corredera u otro símbolo parecido requiere revisión. No se rellenan vanos ni se inventan artefactos.">Window candidates are editable; sliding doors and similar symbols require review. Gaps are not filled and fixtures are not invented.</p>
-<p class="notice" data-es="Reconstruye franjas macizas o de doble línea conectadas, de espesor medido, y puertas candidatas solo si hay dos jambas, hoja y arco concordantes. Muebles, ventanas y textos quedan por revisar. Los espesores físicos son métricos; grosores gráficos son convencionales, no mediciones. Desmarcá bloques para editar polilíneas y arcos directamente.">Reconstructs solid or connected double-line strips of measured thickness and door candidates only with matching jambs, leaf and arc. Furniture, windows and text remain for review. Physical dimensions are metric; plotted lineweights are conventions, not measurements. Uncheck blocks to edit polylines and arcs directly.</p></div><label><span data-es="Umbral de tinta">Ink threshold</span><input id="threshold" type="range" min="30" max="240" value="160"></label><label class="check"><input id="invert" type="checkbox"><span data-es="Líneas claras sobre fondo oscuro">Light lines on dark background</span></label>
+<label class="check"><input id="recognizeDoors" type="checkbox" checked><span data-es="Reconocer puertas batientes con evidencia geométrica">Recognize swing doors with geometric evidence</span></label><label class="check"><input id="recognizeWindows" type="checkbox" checked><span data-es="Reconocer posibles ventanas: jambas y líneas paralelas del símbolo">Recognize possible windows: observed jambs and parallel symbol lines</span></label><details class="notes"><summary data-es="Qué revisar en la planta">What to check in the drawing</summary><p class="notice" data-es="Las ventanas son candidatas editables; una corredera u otro símbolo parecido requiere revisión. No se rellenan vanos ni se inventan artefactos.">Window candidates are editable; sliding doors and similar symbols require review. Gaps are not filled and fixtures are not invented.</p>
+<p class="notice" data-es="Reconstruye franjas macizas o de doble línea conectadas, de espesor medido, y puertas candidatas solo si hay dos jambas, hoja y arco concordantes. Muebles, ventanas y textos quedan por revisar. Los espesores físicos son métricos; grosores gráficos son convencionales, no mediciones. Desmarcá bloques para editar polilíneas y arcos directamente.">Reconstructs solid or connected double-line strips of measured thickness and door candidates only with matching jambs, leaf and arc. Furniture, windows and text remain for review. Physical dimensions are metric; plotted lineweights are conventions, not measurements. Uncheck blocks to edit polylines and arcs directly.</p></details></div><label><span data-es="Umbral de tinta">Ink threshold</span><input id="threshold" type="range" min="30" max="240" value="160"></label><label class="check"><input id="invert" type="checkbox"><span data-es="Líneas claras sobre fondo oscuro">Light lines on dark background</span></label>
 <label><span data-es="Ignorar motas menores a (px²)">Ignore specks smaller than (px²)</span><input id="minArea" type="number" min="1" max="100" value="4"></label></div>
-<button id="review" type="button" disabled data-es="Generar vista vectorial">Generate vector preview</button>
-<p id="status" role="status" aria-live="polite"></p><button id="cancelLoop" type="button" hidden data-es="Detener revisión">Stop review</button><p id="audit" class="notice" hidden aria-live="polite"></p>
+<button class="go" id="review" type="button" disabled data-es="Generar vista vectorial">Generate vector preview</button>
+<p id="audit" class="notice" hidden aria-live="polite"></p>
 <div id="loopPanel" hidden><h3 data-es="Capataz · contraste con planta">Foreman · source comparison</h3><p id="loopSummary" class="notice" aria-live="polite"></p><label><span data-es="Candidato a revisar">Candidate to review</span><select id="loopChoice"></select></label><p id="loopMetrics" class="notice"></p><ol id="loopLog" class="loop-log"></ol><p class="notice" data-es="El contraste mide geometría contra la tinta original; no aprueba semántica, capas de objetos ni aptitud constructiva. La lista conserva las propuestas y el original no se modifica.">Comparison measures geometry against original ink; it does not approve semantics, object layers or fitness for construction. Proposals remain available and the source is unchanged.</p></div>
-<h2 data-es="3. Descargar">3. Download</h2>
-<div class="row"><button id="dxf" type="button" disabled>DXF</button><button id="dwg" type="button" disabled>DWG</button><button id="calibration-report" type="button" disabled data-es="Informe de escala">Scale report</button></div>
-<p class="notice" data-es="El modo arquitectónico reconstruye muros candidatos en A-WALL-CANDIDATE y puertas candidatas en A-DOOR-CANDIDATE; conserva geometría pendiente de revisión en A-REVIEW. El calco original conserva contornos en RASTER_TRACE. Verificá cotas y deformaciones; los PDF mixtos se procesan como imagen completa.">Architectural mode reconstructs wall candidates on A-WALL-CANDIDATE and door candidates on A-DOOR-CANDIDATE; preserves geometry for review on A-REVIEW. Original trace preserves outlines on RASTER_TRACE. Check dimensions and distortion; mixed PDFs are processed as a full image.</p>
+<details class="notes"><summary data-es="Capas del archivo CAD">CAD file layers</summary><p class="notice" data-es="El modo arquitectónico reconstruye muros candidatos en A-WALL-CANDIDATE y puertas candidatas en A-DOOR-CANDIDATE; conserva geometría pendiente de revisión en A-REVIEW. El calco original conserva contornos en RASTER_TRACE. Verificá cotas y deformaciones; los PDF mixtos se procesan como imagen completa.">Architectural mode reconstructs wall candidates on A-WALL-CANDIDATE and door candidates on A-DOOR-CANDIDATE; preserves geometry for review on A-REVIEW. Original trace preserves outlines on RASTER_TRACE. Check dimensions and distortion; mixed PDFs are processed as a full image.</p></details>
 <div id="mind-transfer" class="notice" hidden><p id="mind-context"></p><button id="send-mind" type="button" disabled data-es="Enviar DXF e informe a Mind">Send DXF and report to Mind</button><p id="mind-transfer-status" role="status" aria-live="polite"></p><a id="mind-result" target="_blank" rel="noopener" hidden data-es="Abrir resultado en su conversación de Mind">Open result in its Mind conversation</a></div>
 <a id="mind" href="/mind/" data-es="Volver a Blackline Mind">Return to Blackline Mind</a>
-</section><section class="panel preview"><h2 data-es="Vista previa · referencia de escala">Preview · scale reference</h2><p id="instructions" data-es="Cargá una planta para empezar.">Load a floor plan to begin.</p><div class="row view-options"><label class="check"><input id="showSource" type="checkbox" checked><span data-es="Mostrar imagen original">Show source image</span></label><label class="check"><input id="showGeometry" type="checkbox" checked><span data-es="Mostrar CAD">Show CAD</span></label><label id="diffOption" class="check" hidden><input id="showDiff" type="checkbox"><span data-es="Mostrar diferencias">Show differences</span></label></div><div id="diffLegend" hidden><span data-es="Magenta: tinta faltante">Magenta: missing ink</span> · <span data-es="Azul: geometría sin soporte">Blue: unsupported geometry</span></div><div id="layerLegend" hidden><span class="key wall" data-es="Muros candidatos">Wall candidates</span> <span class="key door" data-es="Puertas candidatas">Door candidates</span> <span class="key window" data-es="Ventanas candidatas">Window candidates</span> <span class="key review" data-es="Por revisar">Review</span> <span class="key trace" data-es="Otros contornos">Other outlines</span></div><div id="canvasWrap"><canvas id="preview" width="1" height="1" aria-label="Plan preview"></canvas></div><p class="notice" data-es="Resultado aproximado, no BIM ni certificación dimensional. Alterná la imagen original y el CAD exportado para revisar.">Approximate output, not BIM or dimensional certification. Toggle the source image and exported CAD to review.</p></section></div>
-</main></body></html>
+ </section>
+ <section class="preview stage" aria-label="CAD">
+  <div class="toolbar">
+   <div id="example-bar">
+    <div><b data-es="Planta de ejemplo">Sample floor plan</b><span data-es="Casa de dos dormitorios · 75 m²">Two-bedroom house · 75 m²</span></div>
+    <button id="sample" type="button" data-es="Usar ejemplo">Use sample</button>
+   </div>
+   <div id="view-tools" hidden>
+    <h2 id="preview-title" data-es="Vista previa">Preview</h2>
+<div class="row view-options"><label class="check"><input id="showSource" type="checkbox" checked><span data-es="Original">Source</span></label><label class="check"><input id="showGeometry" type="checkbox" checked><span data-es="CAD">CAD</span></label><label id="diffOption" class="check" hidden><input id="showDiff" type="checkbox"><span data-es="Diferencias">Differences</span></label></div>
+   </div>
+  </div>
+  <p id="instructions" aria-live="polite" hidden></p>
+  <div id="diffLegend" hidden><span data-es="Magenta: tinta faltante">Magenta: missing ink</span> · <span data-es="Azul: geometría sin soporte">Blue: unsupported geometry</span></div><div id="layerLegend" hidden><span class="key wall" data-es="Muros candidatos">Wall candidates</span> <span class="key door" data-es="Puertas candidatas">Door candidates</span> <span class="key window" data-es="Ventanas candidatas">Window candidates</span> <span class="key review" data-es="Por revisar">Review</span> <span class="key trace" data-es="Otros contornos">Other outlines</span></div>
+  <div id="canvasWrap" tabindex="0">
+   <img id="sample-sheet" alt="Sample floor plan" src="house-075.png" width="1440" height="1440">
+   <canvas id="preview" width="1" height="1" hidden aria-label="Plan preview"></canvas>
+  </div>
+  <div class="desk-bottom">
+   <div id="zoom">
+    <button type="button" id="less" aria-label="Zoom out">−</button>
+    <output id="percent">100 %</output>
+    <button type="button" id="more" aria-label="Zoom in">+</button>
+    <button type="button" id="fit" data-es="Ajustar">Fit</button>
+   </div>
+  </div>
+  <div class="feedback"><p id="status" role="status" aria-live="polite"></p><button id="cancelLoop" type="button" hidden data-es="Detener revisión">Stop review</button></div>
+  <div class="out"><div class="row export"><button class="go" id="dxf" type="button" disabled>DXF</button><button id="dwg" type="button" disabled>DWG</button><button id="calibration-report" type="button" disabled data-es="Informe de escala">Scale report</button></div>
+    <span class="notice" data-es="Verificá la escala y la geometría antes de usar el archivo.">Check scale and geometry before using the file.</span>
+  </div>
+ </section>
+</main>
+</body></html>
