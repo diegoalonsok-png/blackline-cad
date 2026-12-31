@@ -47,3 +47,9 @@ test('a laundry with room gets a dryer beside the washer and a worktop, clear of
  const top=E.find(q=>q.o==='kitchen'&&q.p.sink==='none'&&q.p.hob==='none'&&Math.hypot(q.x-dry[0].x,q.y-dry[0].y)<2.6);assert.ok(top&&top.p.w>=.6);
  for(const q of [...dry,top])for(const [cx,cy,r] of p.levels[0].plan.arcs)assert.ok(Math.hypot(q.x-cx,q.y-cy)>r-.02);
 });
+test('the low wing of a two-storey house gets its own slab, also with an open front',async()=>{
+ const {roofFor}=await import('../axo/cubierta.mjs'),W=(x,y,r,w,z=0)=>({o:'wall',x,y,r,z,p:{w,t:.2,h:2.7}}),box=(x0,y0,x1,y1,z)=>[W((x0+x1)/2,y0,0,x1-x0,z),W((x0+x1)/2,y1,0,x1-x0,z),W(x0,(y0+y1)/2,90,y1-y0,z),W(x1,(y0+y1)/2,90,y1-y0,z)];
+ const house_=[...box(0,0,8,8,0),...box(0,0,8,8,2.9),{o:'slab',x:4,y:4,z:2.7,p:{w:8.2,d:8.2,h:.2}},/* ala con el frente abierto */W(-6,4,90,6),W(-3,7,0,6)],R=roofFor(build({type:'blank',extra:house_}).parts);
+ const low=R.filter(q=>q.z<3),area=low.reduce((n,q)=>n+q.p.w*q.p.d,0);assert.ok(area>30&&area<50,String(area));assert.ok(R.some(q=>q.z>5));
+ assert.ok(low.every(q=>q.x+q.p.w/2<=.2));
+});

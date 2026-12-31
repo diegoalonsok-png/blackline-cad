@@ -20,7 +20,23 @@ export function join(L,exact=false){const u=i=>[...new Set(L.flatMap(r=>[r[i],r[
 export const isAuto=e=>e?.o==='flatroof'&&e.p?.h===.2&&e.p?.b===0&&!e.r;
 /** Un ambiente suelto con un lado abierto (una cocina que da al estar) no cierra: su techo es el rectángulo de sus muros, si los muros lo rodean por tres lados. */
 function sides(W){const B=W.map(span),x0=Math.min(...B.map(b=>b[0])),y0=Math.min(...B.map(b=>b[1])),x1=Math.max(...B.map(b=>b[2])),y1=Math.max(...B.map(b=>b[3])),on=(k,v)=>B.filter(b=>Math.abs(b[k]-v)<.12&&(k%2?b[2]-b[0]:b[3]-b[1])>.3).reduce((n,b)=>n+(k%2?b[2]-b[0]:b[3]-b[1]),0);const n=[on(0,x0)/(y1-y0),on(2,x1)/(y1-y0),on(1,y0)/(x1-x0),on(3,y1)/(x1-x0)].filter(f=>f>.5).length;return n>=3&&(x1-x0)*(y1-y0)>=4?[[x0,y0,x1,y1]]:[]}
-export function roofFor(parts,thick=.2){const T=top(parts);if(!T)return [];let R=cover(T.W);const area=l=>l.reduce((n,r)=>n+(r[2]-r[0])*(r[3]-r[1]),0);if(area(R)<6)R=sides(T.W);const A=area(R);if(A<4)return [];
+/** Rectángulos de L sin lo que tapan los de M. */
+const less=(L,M)=>M.reduce((R,m)=>R.flatMap(r=>{if(m[0]>=r[2]-1e-6||m[2]<=r[0]+1e-6||m[1]>=r[3]-1e-6||m[3]<=r[1]+1e-6)return [r];const y0=Math.max(r[1],m[1]),y1=Math.min(r[3],m[3]);return [[r[0],r[1],r[2],y0],[r[0],y1,r[2],r[3]],[r[0],y0,Math.max(r[0],m[0]),y1],[Math.min(r[2],m[2]),y0,r[2],y1]].filter(q=>q[2]-q[0]>.01&&q[3]-q[1]>.01)}),L);
+/** Un ambiente con un frente abierto, vidriado entero o que da a una galería: alcanza con que los muros lo cierren por tres lados. */
+function halfOpen(W,M){const B=W.map(span).map(b=>({b,h:b[2]-b[0]>=b[3]-b[1]})),all=B.reduce((a,{b})=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])],[1/0,1/0,-1/0,-1/0]),lap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+ const cut=r=>{for(const {b,h} of B){const [i,j,k,l]=h?[1,3,0,2]:[0,2,1,3];if(lap(r[k],r[l],b[k],b[l])<(r[l]-r[k])*.7)continue;for(const v of [b[i],b[j]])if(v>r[i]+.4&&v<r[j]-.4){const p=[...r],q=[...r];p[j]=v;q[i]=v;return [...cut(p),...cut(q)]}}return [r]};
+ const side=(r,i)=>{const h=i%2===1,[k,l]=h?[0,2]:[1,3];return B.filter(q=>q.h===h&&q.b[i%2]<r[i]+.65&&q.b[i%2+2]>r[i]-.65).reduce((n,{b})=>n+lap(r[k],r[l],b[k],b[l]),0)/(r[l]-r[k])>.5};
+ return join(less([all],M)).flatMap(cut).filter(r=>Math.min(r[2]-r[0],r[3]-r[1])>1&&[0,1,2,3].filter(i=>side(r,i)).length>=3)}
+/** El ala baja de una casa de varias plantas también lleva su losa: lo que no tapa la planta de arriba ni una losa ya puesta. */
+function wings(parts,thick){const T=top(parts);if(!T)return [];const by=new Map(),out=[];
+ for(const w of parts)if(w.t==='wall'&&w.len>.3&&w.h>1.9&&w.z+w.h<T.z-1.5){const z=Math.round((w.z+w.h)*5)/5;if(!by.has(z))by.set(z,[]);by.get(z).push(w)}
+ for(const W of by.values()){if(W.length<3||W.reduce((n,w)=>n+w.len,0)<6)continue;const z=Math.max(...W.map(w=>w.z+w.h)),flat=parts.filter(p=>/^(roof|slab)$/.test(p.k||'')&&Math.abs((p.z??z)-z)<.5);if(flat.some(p=>p.t!=='box'||Math.abs(Math.sin((p.rot||0)*Math.PI/90))>.01))continue;
+  const up=parts.filter(w=>w.t==='wall'&&w.h>1.9&&w.z>z-.4&&w.z<z+.9),M=[...flat.map(p=>span({...p,len:p.w,th:p.d})),...(up.length>2?cover(up):[])],C=cover(W),bare=join([...less(C,M),...halfOpen(W,[...C,...M])]).filter(r=>Math.min(r[2]-r[0],r[3]-r[1])>.6);
+  if(bare.reduce((n,r)=>n+(r[2]-r[0])*(r[3]-r[1]),0)<4)continue;
+  for(const r of join(less(bare.map(r=>[r[0]-EAVE,r[1]-EAVE,r[2]+EAVE,r[3]+EAVE]),M)))if(Math.min(r[2]-r[0],r[3]-r[1])>.12)out.push({o:'flatroof',x:+((r[0]+r[2])/2).toFixed(3),y:+((r[1]+r[3])/2).toFixed(3),z:+z.toFixed(3),p:{w:+(r[2]-r[0]).toFixed(3),d:+(r[3]-r[1]).toFixed(3),h:thick,b:0}})}
+ return out.length>24?[]:out}
+export const roofFor=(parts,thick=.2)=>[...mainRoof(parts,thick),...wings(parts,thick)];
+function mainRoof(parts,thick=.2){const T=top(parts);if(!T)return [];let R=cover(T.W);const area=l=>l.reduce((n,r)=>n+(r[2]-r[0])*(r[3]-r[1]),0);if(area(R)<6)R=sides(T.W);const A=area(R);if(A<4)return [];
  const inside=(p,q)=>R.some(r=>p>r[0]&&p<r[2]&&q>r[1]&&q<r[3]);let has=0;for(const p of parts){/* El techo de un piso de abajo no cubre la casa. */if(!(p.k==='roof'||p.k==='slab')||(p.t==='box'||p.k==='slab')&&p.z<T.z-.45)continue;if(p.t!=='box'){has+=A;break}if(inside(p.x,p.y)||p.w*p.d>A*.3)has+=p.w*p.d}
  if(has>A*.5)return [];const L=R.length<=24?R:[T.W.map(span).reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])])];
  /* La losa de techo siempre vuela hacia afuera: protege el muro y da sombra en la fachada. */const E=EAVE;return join(L.map(r=>[r[0]-E,r[1]-E,r[2]+E,r[3]+E])).map(r=>({o:'flatroof',x:+((r[0]+r[2])/2).toFixed(3),y:+((r[1]+r[3])/2).toFixed(3),z:+T.z.toFixed(3),p:{w:+(r[2]-r[0]).toFixed(3),d:+(r[3]-r[1]).toFixed(3),h:thick,b:0}}))}
