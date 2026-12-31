@@ -88,10 +88,17 @@ const SYM=(()=>{const T=Math.PI*2,S=[];
   basin(W,D){const n=W>=1.25?2:1,o=[R(-W/2,-D/2,W/2,D/2,.012),L([-W/2+.008,-D/2+.025],[W/2-.008,-D/2+.025])],cell=W/n;
    for(let i=0;i<n;i++){const cx=-W/2+cell*(i+.5),bw=Math.min(.27,cell/2-.07),bd=Math.min(.19,D*.36),cy=-D/2+.04+bd+.01;o.push(R(cx-bw,cy-bd,cx+bw,cy+bd,Math.min(bw,bd)*.85),R(cx-bw+.022,cy-bd+.022,cx+bw-.022,cy+bd-.022,Math.min(bw,bd)*.72),C(cx,cy,.017,14),...tap(cx,Math.min(D/2-.045,cy+bd+.045),.06))}
    return o},
-  /* Auto moderno visto desde arriba, con la trompa hacia +x: carrocería redondeada, parabrisas, techo, luneta, espejos, capó y ópticas. */
-  car(W,D){const L_=Math.max(W,D),B=Math.min(W,D),k=L_/4.6,b=B/1.85,X=v=>v*k,Y=v=>v*b,P=(...q)=>({pts:q.map(([x,y])=>[X(x),Y(y)]),closed:true}),o=[R(-L_/2,-B/2,L_/2,B/2,[.30*k,.55*k,.55*k,.30*k])];
-   o.push(P([.30,-.66],[.30,.66],[.86,.80],[.86,-.80]),R(X(-.96),Y(-.68),X(.26),Y(.68),.1*k),P([-1.38,-.72],[-1.38,.72],[-1.0,.66],[-1.0,-.66]));
-   for(const s of [-1,1]){o.push(R(X(.56),Y(s<0?-1.06:.925),X(.74),Y(s<0?-.925:1.06),.04*k),L([X(1.0),Y(s*.56)],[X(2.0),Y(s*.42)]),L([X(1.92),Y(s*.86)],[X(2.2),Y(s*.52)]),L([X(-2.14),Y(s*.86)],[X(-2.25),Y(s*.56)]),L([X(-.1),Y(s*.925)],[X(-.1),Y(s*.8)]),L([X(-1.1),Y(s*.925)],[X(-1.1),Y(s*.8)]))}
+  /* Auto moderno visto desde arriba, con la trompa hacia +x: carrocería de líneas curvas, parabrisas, techo panorámico, luneta, espejos, nervios del capó y ópticas finas. */
+  car(W,D){const L_=Math.max(W,D),B=Math.min(W,D),k=L_/4.6,b=B/2.02,
+    /* Curva suave que pasa por los puntos dados. */
+    soft=(q,closed)=>{const n=q.length,at=i=>closed?q[(i+n)%n]:q[Math.max(0,Math.min(n-1,i))],out=[];for(let i=0;i<(closed?n:n-1);i++){const [p0,p1,p2,p3]=[at(i-1),at(i),at(i+1),at(i+2)];for(let j=0;j<5;j++){const t=j/5,h=v=>.5*(2*p1[v]+(p2[v]-p0[v])*t+(2*p0[v]-5*p1[v]+4*p2[v]-p3[v])*t*t+(3*p1[v]-p0[v]-3*p2[v]+p3[v])*t*t*t);out.push([h(0),h(1)])}}if(!closed)out.push(q[n-1]);return {pts:out.map(([x,y])=>[Math.max(-L_/2,Math.min(L_/2,x*k)),y*b]),closed:!!closed}},
+    both=(q,closed)=>[soft(q,closed),soft(q.map(([x,y])=>[x,-y]),closed)],mirror=q=>[...q,...q.slice().reverse().map(([x,y])=>[x,-y])];
+   const o=[soft(mirror([[2.3,.24],[2.24,.56],[2.02,.79],[1.5,.90],[.6,.885],[-.4,.89],[-1.35,.915],[-1.95,.85],[-2.22,.64],[-2.3,.28]]),true),
+    soft(mirror([[1.30,.24],[1.20,.56],[1.02,.70],[.52,.60],[.62,.22]]),true),
+    soft(mirror([[.44,.20],[.36,.55],[-.40,.585],[-1.02,.555],[-1.10,.20]]),true),
+    soft(mirror([[-1.20,.20],[-1.12,.555],[-1.72,.66],[-1.92,.50],[-1.96,.18]]),true)];
+   o.push(...both([[.90,.755],[.40,.675],[-.40,.69],[-1.25,.665],[-1.62,.72]]),...both([[2.12,.40],[1.75,.46],[1.32,.60]]),...both([[2.235,.30],[2.17,.55],[1.99,.755]]),...both([[2.19,.29],[2.11,.53],[1.95,.71]]),...both([[-2.25,.30],[-2.17,.58],[-2.0,.755]]),
+    ...both([[.98,.90],[.93,1.0],[.80,1.01],[.76,.90]]),...both([[-.32,.89],[-.34,.69]]));
    return W>=D?o:o.map(q=>({...q,pts:q.pts.map(([u,v])=>[v,-u])}))},
   tub(W,D){const L_=Math.max(W,D),S_=Math.min(W,D),o=[R(-L_/2,-S_/2,L_/2,S_/2,.02)],a=.065,head=Math.min(.32,S_*.42);o.push(R(-L_/2+a,-S_/2+a,L_/2-a,S_/2-a,[head,.1,.1,head]),C(L_/2-a-.13,0,.026,16),C(L_/2-a-.13,0,.012,10),...tap(L_/2-.035,0,.0,.022).slice(0,1),R(L_/2-a-.004,-.05,L_/2-a+.012,.05,.006));
    return W>=D?o:o.map(q=>({...q,pts:q.pts.map(([u,v])=>[v,-u])}))},
@@ -109,7 +116,7 @@ const SYM=(()=>{const T=Math.PI*2,S=[];
   armchair(W,D){return out.sofa(W,D,{seats:1})},
   chair(W,D){const o=[R(-W/2+.02,-D/2,W/2-.02,D/2-.06,.05)];o.push({pts:ring(0,D/2-.2,W/2,.2,24,Math.PI*.18,Math.PI*.82).map(([u,v])=>[u,Math.min(D/2,v)]),closed:false},{pts:ring(0,D/2-.24,W/2-.03,.2,24,Math.PI*.2,Math.PI*.8),closed:false});return o},
   table(W,D){return [R(-W/2,-D/2,W/2,D/2,.015),R(-W/2+.035,-D/2+.035,W/2-.035,D/2-.035,.01)]},
-  dining(W,D,p={}){const n=Math.max(1,Math.round((p.seats||6)/2)),tw=Math.min(W,n*.65+.25),td=Math.min(.95,D*.52),o=[R(-tw/2,-td/2,tw/2,td/2,.02),R(-tw/2+.035,-td/2+.035,tw/2-.035,td/2-.035,.01)],cw=.44,cd=Math.min(.48,(D-td)/2+.12);
+  dining(W,D,p={}){if(p.loose)return out.table(W,D);const n=Math.max(1,Math.round((p.seats||6)/2)),tw=Math.min(W,n*.65+.25),td=Math.min(.95,D*.52),o=[R(-tw/2,-td/2,tw/2,td/2,.02),R(-tw/2+.035,-td/2+.035,tw/2-.035,td/2-.035,.01)],cw=.44,cd=Math.min(.48,(D-td)/2+.12);
    const chair=(cx,s)=>{const y0=s*(td/2-.1),y1=s*(td/2-.1+cd);const lo=Math.min(y0,y1),hi=Math.max(y0,y1);o.push(R(cx-cw/2,lo,cx+cw/2,hi,.05),s>0?R(cx-cw/2+.03,hi-.06,cx+cw/2-.03,hi,.03):R(cx-cw/2+.03,lo,cx+cw/2-.03,lo+.06,.03))};
    for(let i=0;i<n;i++)for(const s of [-1,1])chair((i-(n-1)/2)*.65*Math.min(1,tw/(n*.65+.25)),s);return o},
   coffee(W,D){const r=Math.min(W,D)/2;return Math.abs(W-D)<.08?[C(0,0,r),C(0,0,r-.035)]:[R(-W/2,-D/2,W/2,D/2,Math.min(W,D)*.3),R(-W/2+.035,-D/2+.035,W/2-.035,D/2-.035,Math.min(W,D)*.26)]},

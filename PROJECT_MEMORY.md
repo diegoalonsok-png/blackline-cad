@@ -361,3 +361,10 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `think.js`: cada llamada a un modelo tiene límite y pasa a su reemplazo; la respuesta se escribe en vivo (`show`); en modo rápido el verificador da una sola vuelta corta (con los clásicos y en modo completo siguen todas).
 - `mind.js`: `PATIENCE`: 20 s para que empiece el modelo del equipo, 45 s de silencio del servidor. Si la IA descansa o tarda, contesta el módulo de internet de Search, sin gastar neuronas. No volver a dejar esperas sin fin.
 - Actualidad: si Search trae sólo enlaces, el modelo los lee y contesta (`heap`); la lista queda de reserva. Dólar en la Argentina: `functions/mind/dolar.js` (dolarapi.com, sin clave).
+
+## 2026-12-31 — Axo · Láminas en casas de dos plantas (primera tanda)
+- **Rendimiento:** el juego automático dibujaba todas las vistas de todos los ambientes sólo para medirlas. Ahora `shot()` mide con la cámara (`stage.sizing`) y cada lámina se dibuja al mostrarse; las vistas iniciales se dibujan de a una con aviso. En Chrome con WebGL por software, casa `amb-casa-2p-05` con 12 láminas: de más de 170 s sin terminar a unos 45 s; no medido en equipos reales.
+- **Escalas por defecto:** Argentina y Europa, plantas, vistas y cortes 1:100 (nunca 1:75; 1:50 a pedido); EE. UU., plantas y cortes 1/4", vistas 1/8". Dar detalle a un corte no cambia escalas ni formato (`settle`, `detailRoom`).
+- **Dibujo:** baranda empotrada y segundo tramo de escalera en corte (`axo/barandas-corte.mjs`), fachadas iguales una sola vez (`axo/vistas-iguales.mjs`), plantas encendidas o apagadas en 3D (`axo/plantas.mjs`), pendiente de cubierta, sombra gris clara regulable con color, sillas contra la mesa, lavarropas y sanitarios sin confundir, auto nuevo.
+- **Lámina:** selección múltiple por ventana y por cruce, barra de una fila, control de zoom movible, formato en grande en el rótulo.
+- **Pendiente:** menú del botón derecho con detalle, texto y escala; frente del auto; baranda de ambos lados en 3D con capa propia; las pruebas de navegador de grupo de viewports deben actualizarse al nuevo comportamiento.
