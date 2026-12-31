@@ -1,10 +1,13 @@
 import {sashPose,openFraction,openingMotion} from './opening-motion.mjs?v=1';
+import {MODERN_DOORS,MODERN_WINDOWS,modernSpec,modernLeaf} from './aberturas-modernas.mjs?v=1';
 import {FIN,DOOR_OPS,DOOR_PAT,WIN_OPS,WIN_PAT} from './catalogo-bim.mjs';
 // Added native closed-state families; the generated CAD/BIM source catalogue is unchanged.
 // Each operation has actual parts and/or drafting symbols; no animated kinematics are claimed.
 export const DOOR_MODELS=[...DOOR_OPS,['sectional','Portón seccional de cochera','Sectional garage',2.70,2.20,'seccional']];
 export const WINDOW_MODELS=[...WIN_OPS,['sash','Guillotina de dos hojas','Double-hung sash',1.00,1.40,.85,'guillotina'],['fixed-casement','Fijo + batiente','Fixed + casement',1.50,1.20,.90,'combinada'],['fixed-awning','Fijo + proyectante','Fixed + awning',1.20,1.20,.90,'combinada']];
 const lookup=[new Map(),new Map()];
+/** Modernas: primeras en la lista de estilos. */
+export const modern=door=>(door?MODERN_DOORS:MODERN_WINDOWS).map(q=>{lookup[+door].set(q[0],modernSpec(q));return q.slice(0,6)});
 export function variants(door){
  const out=[];
  for(const [op,es,en,w,h,sill] of (door?DOOR_MODELS:WINDOW_MODELS)){
@@ -44,6 +47,7 @@ export function operationOf(o){
 }
 export function bimLeaf(o,h,th,box,glass,black){
  const spec=bimOf(o);if(!spec)return false;
+ if(spec.mod){modernLeaf(spec.mod,o,h,th,box,glass);return true}
  const {pat,tone,kind,leaves,op}=spec,k=o.door?'door':'window',m='bim_'+tone,c=({white:0,black:5,oak:2,bronze:3,teak:2,walnut:5})[tone];
  let pose=null;const emit=(u,z,w,h,d,c,k,f=0,finish)=>box(u,z,w,h,d,c,k,f,finish,pose);const W=o.w,Z=o.sill,n=leaves,t=Math.min(.04,th*.46),rail=(u,z,w,h,d,f=0)=>{if(w>0&&h>0&&d>0)emit(u,z,w,h,d,c,k,f,m)},metal=(u,z,w,h,d,f=0)=>{if(w>0&&h>0&&d>0)emit(u,z,w,h,d,black,k,f)};
  const bFor=(w,h)=>Math.min(o.frame??.046,w*.12,h*.1);

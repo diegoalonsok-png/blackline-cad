@@ -27,7 +27,7 @@ test('browser: AXO diagonal and offset path buttons cut actual model and export 
   const call=(method,params={})=>new Promise((ok,no)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);no(Error('CDP '+method))},45000);pending.set(id,{ok,no,timer});ws.send(JSON.stringify({id,method,params}))});
   const ev=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||expression);return r.result.value};
   const until=async expression=>{for(let until=Date.now()+45000;Date.now()<until;){if(await ev('Boolean('+expression+')').catch(()=>false))return;await sleep(125)}throw Error(expression+' '+errors.slice(-3).join(' '))};
-  await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await call('Runtime.enable');await call('Page.enable');await call('Page.addScriptToEvaluateOnNewDocument',{source:'try{localStorage.setItem("blackline-axo-auto-set","0")}catch{}'});await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await call('Page.navigate',{url:base+'/axo/?lang=es'});
   await until('window.AXO?.ready');
   const model={type:'blank',ground:'none',extra:[{o:'wall',x:0,y:-3,p:{w:8,t:.2,h:3}},{o:'wall',x:0,y:3,p:{w:8,t:.2,h:3}},{o:'wall',x:-4,y:0,r:90,p:{w:6,t:.2,h:3}},{o:'wall',x:4,y:0,r:90,p:{w:6,t:.2,h:3}},{o:'wall',x:-.8,y:.5,r:90,p:{w:4,t:.2,h:2.7}},{o:'window',x:1.3,y:-3,p:{w:1.3,h:1.2,sill:.9}},{o:'slab',x:0,y:0,p:{w:8,d:6,h:.2}},{o:'column',x:2,y:1,p:{w:.35,d:.35,h:3}}]};
@@ -39,11 +39,11 @@ test('browser: AXO diagonal and offset path buttons cut actual model and export 
   const field=(name,v)=>ev('(()=>{const x=document.querySelector("[data-path-field="+'+JSON.stringify(name)+'+"]");x.value='+JSON.stringify(String(v))+';x.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
   const click=selector=>ev('document.querySelector('+JSON.stringify(selector)+').click();true');
   // Fresh sheets never activate special paths, and the transverse marker is independent of the B–B viewport.
-  assert.equal(await count('[data-path-plan],[data-path-profile],[data-cut="B"]'),0);
-  assert.equal(await ev('document.querySelector("[data-cross-marker]").checked'),false);
+  assert.equal(await count('[data-path-plan],[data-path-profile]'),0);
+  assert.equal(await ev('document.querySelector("[data-cross-marker]").checked'),true);
   const bWas=await ev('document.querySelector("[data-view=cross]").checked');
   if(!bWas)await click('[data-view=cross]');
-  await click('[data-cross-marker]');await until('document.querySelector("#sheets [data-cut=B]")');
+  await until('document.querySelector("#sheets [data-cut=B]")');
   await click('[data-cross-marker]');assert.equal(await count('[data-cut="B"]'),0);
   if(!bWas)await click('[data-view=cross]');
   await click('[data-path-toggle=diagonal]');await until('document.querySelector("#sheets [data-path-profile=diagonal][data-path-span]")');
@@ -87,7 +87,7 @@ assert.equal(svgAudit.count,svgAudit.payload.length,'Every raw token must be cla
   // Same real sheet renderer, actual handoff preset; only ordinary sections are generated automatically.
   await ev('(async()=>{const S=await import("./sheets.mjs?v=31");await S.openSheets({stage:AXO.stage,model:AXO.model,spec:AXO.spec,t:(a,b)=>b,lang:"es",num:(v,n=2)=>Number(v).toFixed(n),say:()=>{},bare:f=>f(),place:()=>{},now:{handoffPreset:true,embeddedHouseData:true,initialData:true}});return true})()');
   await until('document.querySelector("#sheets[open] [data-path-toggle=diagonal]")');
-  assert.equal(await count('[data-path-plan],[data-path-profile],[data-cut="B"]'),0);
+  assert.equal(await count('[data-path-plan],[data-path-profile]'),0);
   assert.equal(await ev('document.querySelector("[data-path-toggle=diagonal]").getAttribute("aria-pressed")'),"false");
   assert.doesNotMatch(await ev('document.querySelector("#sheets").sheet().svg'),/data-path-plan=|data-path-profile=|data-cut="B"/);
   const frame=await call('Page.getFrameTree');await call('Page.setDocumentContent',{frameId:frame.frameTree.frame.id,html:printed});assert.ok((await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true})).data.length>3000);

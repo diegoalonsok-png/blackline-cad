@@ -27,7 +27,7 @@ test('browser: AXO print preflight hides conflicting outlines, warns about conte
   const call=(method,params={})=>new Promise((ok,no)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);no(Error('CDP '+method))},45000);pending.set(id,{ok,no,timer});ws.send(JSON.stringify({id,method,params}))});
   const ev=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||expression);return r.result.value};
   const until=async expression=>{for(let until=Date.now()+45000;Date.now()<until;){if(await ev('Boolean('+expression+')').catch(()=>false))return;await sleep(125)}throw Error(expression+' '+errors.slice(-3).join(' '))};
-  await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await call('Runtime.enable');await call('Page.enable');await call('Page.addScriptToEvaluateOnNewDocument',{source:'try{localStorage.setItem("blackline-axo-auto-set","0")}catch{}'});await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await call('Page.navigate',{url:base+'/axo/?lang=en'});await until('window.AXO?.ready');
   const wall=(x,y,w,r=0)=>({o:'wall',x,y,z:0,r,p:{w,t:.2,h:2.7}}),model={type:'blank',ground:'none',ink:'line',extra:[wall(0,-3,8),wall(0,3,8),wall(-4,0,6,90),wall(4,0,6,90),{o:'flatroof',x:0,y:0,z:2.7,r:180,p:{w:8,d:6,h:.2,b:0}}]};
   await ev('AXO.put('+JSON.stringify(model)+');true');await call('Page.navigate',{url:base+'/axo/?sheet=handoff&lang=en#saved'});await until('AXO?.ready&&AXO.model.parts.some(p=>p.k==="roof")');

@@ -1,9 +1,9 @@
 import {sashPose} from './opening-motion.mjs?v=1';
 /* Blackline Axo · carpinterías (24 dic 2026). Cada estilo se arma con las medidas del vano: cambiarlo no toca el muro ni el hueco. */
-import {variants,bimLeaf} from './carpinteria.mjs';
+import {variants,bimLeaf,modern} from './carpinteria.mjs';
 import {A,BLACK,GLASS} from './colors.mjs';
-export const WINDOWS=[['panes','Fixed panes','Paños fijos'],['fixed','Single pane','Paño entero'],['sliding','Sliding','Corrediza'],['casement','Casement','De abrir'],['transom','With fanlight','Con banderola'],['grid','Small panes','Vidrio repartido'],['arch','Arched','De arco'],['louvre','Louvres','Celosía'],['shutters','With shutters','Con postigos'],...variants(false)];
-export const DOORS=[['plain','Plain','Lisa'],['panel','Panelled','De tableros'],['glazed','Glazed','Vidriada'],['double','Double','Doble hoja'],['half','Half glazed','Medio vidrio'],['folding','Glass folding','Plegable vidriada'],['sliding','Glazed sliding','Corrediza vidriada'],['pocket','Pocket door','Corrediza embutida'],['pocketGlass','Glazed pocket door','Embutida vidriada'],...variants(true)];
+export const WINDOWS=[['panes','Fixed panes','Paños fijos'],...modern(false),['fixed','Single pane','Paño entero'],['sliding','Sliding','Corrediza'],['casement','Casement','De abrir'],['transom','With fanlight','Con banderola'],['grid','Small panes','Vidrio repartido'],['arch','Arched','De arco'],['louvre','Louvres','Celosía'],['shutters','With shutters','Con postigos'],...variants(false)];
+export const DOORS=[['plain','Plain','Lisa'],...modern(true),['panel','Panelled','De tableros'],['glazed','Glazed','Vidriada'],['double','Double','Doble hoja'],['half','Half glazed','Medio vidrio'],['folding','Glass folding','Plegable vidriada'],['sliding','Glazed sliding','Corrediza vidriada'],['pocket','Pocket door','Corrediza embutida'],['pocketGlass','Glazed pocket door','Embutida vidriada'],...variants(true)];
 export const stylesOf=door=>door?DOORS:WINDOWS;
 export const styleOf=(v,door)=>stylesOf(door).some(s=>s[0]===v)?v:stylesOf(door)[0][0];
 /** Vano o: at, w, sill; alto h libre. box(u,z,ancho,alto,fondo,color,uso,corrimiento). band(dentro,fuera,fondo,color,uso) cierra una franja entre dos líneas (u,z). */

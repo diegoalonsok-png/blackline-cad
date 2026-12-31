@@ -27,7 +27,7 @@ const locale='es';test('browser: US architecture paper, editable regional preset
   const call=(method,params={})=>new Promise((ok,no)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);no(Error('CDP '+method))},45000);pending.set(id,{ok,no,timer});ws.send(JSON.stringify({id,method,params}))});
   const ev=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||expression);return r.result.value};
   const until=async expression=>{for(let until=Date.now()+45000;Date.now()<until;){if(await ev('Boolean('+expression+')').catch(()=>false))return;await sleep(125)}throw Error(expression+' '+errors.slice(-3).join(' '))};
-  const connect=async target=>{ws?.close();ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((ok,no)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',no,{once:true})});ws.addEventListener('message',handle);await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false})};
+  const connect=async target=>{ws?.close();ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((ok,no)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',no,{once:true})});ws.addEventListener('message',handle);await call('Runtime.enable');await call('Page.enable');await call('Page.addScriptToEvaluateOnNewDocument',{source:'try{localStorage.setItem("blackline-axo-auto-set","0")}catch{}'});await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false})};
   await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});
 
 
@@ -38,8 +38,9 @@ const locale='es';test('browser: US architecture paper, editable regional preset
   await until('document.querySelector("#sheets[open]")?.sheet()?.views.length');
   const before=await ev('(()=>{const a=document.querySelector("#sheets").sheet();return [a.k,a.family,a.name,a.w,a.h]})()');
   assert.equal(await ev('[...document.querySelector("#sheet-title-template").options].map(x=>x.value).join(",")'),'auto,US,DIN,IRAM');
+  await ev('document.querySelector("#sheet-region-format").click();true');
   await ev('(()=>{const e=document.querySelector("#sheet-level-region");e.value="US";e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
-  const groups=await ev('[...document.querySelectorAll("#sheets select")].map(x=>[...x.querySelectorAll("optgroup")].map(o=>({label:o.label,values:[...o.options].map(n=>+n.value)}))).find(g=>g.length===2&&g[0].values.includes(48)&&g[1].values.includes(120))');
+  const groups=await ev('[...document.querySelectorAll("#sheets select")].map(x=>[...x.querySelectorAll("optgroup")].map(o=>({label:o.label,values:[...o.querySelectorAll("option")].map(n=>+n.value)}))).find(g=>g.length===2&&g[0].values.includes(48)&&g[1].values.includes(120))');
   assert(groups,JSON.stringify(groups));assert(groups[0].values.includes(24)&&groups[0].values.includes(8));assert(groups[1].values.includes(1200));
   assert.deepEqual(await ev('(()=>{const a=document.querySelector("#sheets").sheet();return [a.k,a.family,a.name,a.w,a.h]})()'),before);
   const K=require('../cad-sheets.js');

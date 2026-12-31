@@ -30,7 +30,7 @@ test('browser: AXO movable detail palette inserts independent scaled reference v
   const call=(method,params={})=>new Promise((ok,no)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);no(Error('CDP '+method))},method==='Page.printToPDF'?120000:45000);pending.set(id,{ok,no,timer});ws.send(JSON.stringify({id,method,params}))});
   const ev=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||expression);return r.result.value};
   const until=async expression=>{for(let until=Date.now()+45000;Date.now()<until;){if(await ev('Boolean('+expression+')').catch(()=>false))return;await sleep(125)}throw Error(expression+' '+errors.slice(-3).join(' '))};
-  await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await call('Runtime.enable');await call('Page.enable');await call('Page.addScriptToEvaluateOnNewDocument',{source:'try{localStorage.setItem("blackline-axo-auto-set","0")}catch{}'});await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await call('Page.navigate',{url:base+'/axo/?lang=es'});
   await until('window.AXO?.ready');
 
@@ -41,7 +41,7 @@ test('browser: AXO movable detail palette inserts independent scaled reference v
   const select=(q,v)=>ev('(()=>{const e=document.querySelector('+JSON.stringify(q)+');e.value='+JSON.stringify(String(v))+';e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
   const click=q=>ev('document.querySelector('+JSON.stringify(q)+').click();true');
   assert.equal(await ev('document.querySelector("#sheets [data-reference-palette-open]").textContent'),'Biblioteca de detalles constructivos');assert.equal(await ev('document.querySelector("#sheet-construction").textContent'),'Generar desde el modelo');await click('#sheets [data-reference-palette-open]');await until('document.querySelector("#sheets [data-reference-card]")');
-  assert.deepEqual(await ev('[...document.querySelectorAll("#sheets [data-reference-card]")].slice(0,3).map(x=>x.dataset.referenceCard)'),['det-01','det-02','det-03']);assert.deepEqual(await ev('[...document.querySelectorAll("#sheets [data-reference-card]")].map(x=>x.dataset.referenceCard)'),richIds);
+  assert.equal(await ev('document.querySelector("#sheets [data-reference-category]").value'),'pro','regional details come first');assert.ok(await ev('document.querySelectorAll("#sheets [data-reference-card]").length')>=25);await select('#sheets [data-reference-category]','rich');assert.deepEqual(await ev('[...document.querySelectorAll("#sheets [data-reference-card]")].slice(0,3).map(x=>x.dataset.referenceCard)'),['det-01','det-02','det-03']);assert.deepEqual(await ev('[...document.querySelectorAll("#sheets [data-reference-card]")].map(x=>x.dataset.referenceCard)'),richIds);
   const suggestionIds=()=>ev('[...document.querySelectorAll("#sheets [data-reference-card]")].map(x=>x.dataset.referenceCard)');
   await click('#sheets [data-reference-suggested]');assert.deepEqual(new Set(await suggestionIds()),new Set(['det-04','det-05','ref-alu-vertical-section']));assert.equal((await state()).references.length,0,'suggestions never insert automatically');assert.equal(await ev('[...document.querySelector("#sheets [data-reference-scale]").options].some(q=>q.value==="15")'),true);
   await select('#sheets [data-reference-category]','rich');

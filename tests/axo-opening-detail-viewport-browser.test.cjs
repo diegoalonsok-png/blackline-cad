@@ -27,7 +27,7 @@ test('browser: AXO native window/door section detail viewports withdraw public c
   const call=(method,params={})=>new Promise((ok,no)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);no(Error('CDP '+method))},method==='Page.printToPDF'?120000:45000);pending.set(id,{ok,no,timer});ws.send(JSON.stringify({id,method,params}))});
   const ev=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||expression);return r.result.value};
   const until=async expression=>{for(let until=Date.now()+45000;Date.now()<until;){if(await ev('Boolean('+expression+')').catch(()=>false))return;await sleep(125)}throw Error(expression+' '+errors.slice(-3).join(' '))};
-  await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await call('Runtime.enable');await call('Page.enable');await call('Page.addScriptToEvaluateOnNewDocument',{source:'try{localStorage.setItem("blackline-axo-auto-set","0")}catch{}'});await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await call('Page.navigate',{url:base+'/axo/?lang=es'});
   await until('window.AXO?.ready');
   const spec={type:'blank',extra:[{o:'wall',x:0,y:-2,p:{w:6,h:2.8,t:.24},op:[{at:-1.5,w:1.2,sill:.85,h:1.15,st:'panes'},{at:1.2,w:.92,sill:0,h:2.1,door:true,st:'plain'}]},{o:'wall',x:3,y:0,r:90,p:{w:4,h:2.8,t:.31},op:[{at:0,w:1.8,sill:.7,h:1.4,st:'sliding'}]},{o:'wall',x:0,y:2,p:{w:6,h:2.8,t:.24}},{o:'wall',x:-3,y:0,r:90,p:{w:4,h:2.8,t:.24}},{o:'slab',x:0,y:0,z:-.2,p:{w:6,d:4,h:.2}}]};

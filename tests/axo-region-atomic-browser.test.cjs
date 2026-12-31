@@ -27,7 +27,7 @@ const locale='es';test('browser: compact residential region switch never erases 
   const call=(method,params={})=>new Promise((ok,no)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);no(Error('CDP '+method))},45000);pending.set(id,{ok,no,timer});ws.send(JSON.stringify({id,method,params}))});
   const ev=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||expression);return r.result.value};
   const until=async expression=>{for(let until=Date.now()+45000;Date.now()<until;){if(await ev('Boolean('+expression+')').catch(()=>false))return;await sleep(125)}throw Error(expression+' '+errors.slice(-3).join(' '))};
-  const connect=async target=>{ws?.close();ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((ok,no)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',no,{once:true})});ws.addEventListener('message',handle);await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false})};
+  const connect=async target=>{ws?.close();ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((ok,no)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',no,{once:true})});ws.addEventListener('message',handle);await call('Runtime.enable');await call('Page.enable');await call('Page.addScriptToEvaluateOnNewDocument',{source:'try{localStorage.setItem("blackline-axo-auto-set","0")}catch{}'});await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false})};
   await call('Runtime.enable');await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});
 
 
@@ -41,10 +41,16 @@ const locale='es';test('browser: compact residential region switch never erases 
   const top=await ev('(()=>{const p=document.querySelector("#sheets .bsForm"),r=document.querySelector("#sheet-level-region"),a=p.getBoundingClientRect(),b=r.getBoundingClientRect();return {count:document.querySelectorAll("#sheet-level-region").length,first:p.firstElementChild.contains(r),visible:b.top>=a.top&&b.bottom<=a.bottom&&b.left>=a.left&&b.right<=a.right,options:[...r.options].map(o=>o.value)}})()');assert.deepEqual(top,{count:1,first:true,visible:true,options:["AR","US","EU"]});
   const capture=()=>ev('(()=>{const d=document.querySelector("#sheets"),a=d.sheet();return a?{k:a.k,w:a.w,h:a.h,name:a.name,family:a.family,views:a.views.length,clash:a.clash,out:a.out,region:d.querySelector("#sheet-level-region").value,arts:[...d.querySelectorAll("[data-vp-art]")].map(x=>[x.getAttribute("data-vp-art"),x.getAttribute("transform")])}:null})()');
   const before=await capture();assert(before.arts.length>2,JSON.stringify(before));
+  await ev('(()=>{const i=document.querySelector("#sheet-region-format");if(!i.checked)throw Error("Country format must be on by default");i.click();return !i.checked})()');
   await ev('(()=>{const e=document.querySelector("#sheet-level-region");e.value="US";e.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
   const after=await capture();assert(after,"sheet must never become empty after presentation region change");
   assert.deepEqual([after.k,after.w,after.h,after.name,after.family,after.views,after.arts],[before.k,before.w,before.h,before.name,before.family,before.views,before.arts]);
   assert(after.clash<=before.clash&&after.out<=before.out);if(after.region!=="US"){assert.equal(after.region,before.region);assert(await ev('document.querySelector("#sheets").textContent.includes("No se cambió nada")'))}
   console.log("Atomic region",before,after);
+  /* Con la casilla puesta (lo habitual) la hoja pasa entera a la norma del país y vuelve. */
+  await ev('document.querySelector("#sheet-region-format").click();true');const go=v=>ev('(()=>{const e=document.querySelector("#sheet-level-region");for(const v of ["EU","'+v+'"]){e.value=v;e.dispatchEvent(new Event("change",{bubbles:true}))}return true})()');
+  await go("US");const us=await capture();assert.equal(us.family,"arch");assert.equal(us.region,"US");assert([48,96,192].includes(us.k),String(us.k));assert.equal(us.clash,0);assert.equal(us.out,0);assert.equal(us.views,before.views);
+  const svg=await ev('document.querySelector("#sheets").sheet().svg');assert.match(svg,/\d+&apos;-\d|\d+'-\d/);assert.match(svg,/SECTION A/i);
+  await go("AR");const ar=await capture();assert.equal(ar.family,"iram");assert([50,75,100,150,200].includes(ar.k),String(ar.k));assert.equal(ar.clash,0);assert.equal(ar.views,before.views);
  }finally{ws?.close();browser.kill('SIGKILL');server.closeAllConnections();await new Promise(r=>server.close(r));try{fs.rmSync(temp,{recursive:true,force:true})}catch{}}
 });
