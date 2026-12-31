@@ -410,3 +410,11 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - **Eléctrica a mano:** botón derecho en el plano eléctrico: agregar toma, centro o aplique donde se tocó, quitar la boca tocada, deshacer y volver a la automática. Circuitos, llaves, tablero y planilla se rehacen.
 - **Plans → Axo:** `/axo/#planta=amb-…` levanta una planta propia por su nombre; en Plans está el botón «Levantar en Axo».
 - **Visor rápido (31-12-2026):** `/viewer/` trae la planta de ejemplo ya dibujada en el HTML; el editor de láminas de Styles y los datos de la casa se bajan recién al pedirlos (antes, 261 descargas y 3,8 MB para mostrar una planta). El lector en segundo plano usa la misma versión de `engine.mjs` que la página, para no bajar todo dos veces.
+
+## 31 dic 2026 — De imagen a CAD
+- `convert/plano-imagen.mjs` (motor), `convert/plano-piezas.mjs` (qué es cada figura, vanos, escaleras y artefactos redibujados), `viewer/imagen.mjs` + `imagen-worker.mjs` + `imagen.css` (página `/viewer-legacy/`), `viewer/imagen-leer.mjs` (para otros módulos; lo usa Mind).
+- Lee las líneas por su eje, muros llenos, grises o de doble línea sin relleno; puertas y ventanas salen del vano, no del arco. La escala se estima por la pedada (28 cm), la puerta (80 cm) o el muro, y siempre se pide una medida real.
+- La portada compara `viewer/plano-escaneado.jpg` con `viewer/plano-cad.svg`; se rehace con `node scripts/plano-ejemplo-visor.mjs`.
+- `axo/niveles.mjs`: para separar dos pisos sin título, un contorno de muro cuenta por sus lados.
+- Mind: `mend()` en `live-facts.mjs` corrige errores de tipeo en temperatura, pronóstico, cotización, weather y forecast. Una imagen adjunta con «pasalo a dxf» se convierte en la conversación.
+- Límites: los textos quedan como trazos (capa TEXTOS-IMAGEN), sin leer las letras; medido con 17 imágenes hechas a partir de plantas propias, no con escaneos de terceros.
