@@ -87,6 +87,10 @@ class Room:
             R=.085 if n==4 else .12; s.circ('ARTEFACTOS',px,py,R); s.circ('GRIFERIA',px,py,R*.45)
             for u,v in ((1,0),(0,1)): s.line('GRIFERIA',(px-u*R*1.2,py-v*R*1.2),(px+u*R*1.2,py+v*R*1.2))
         [s.circ('GRIFERIA',-w*.25+w*.167*i,.04+d-.035,.014) for i in range(4)]
+    def dish(s,x,y,r=0,w=.60,d=.58):
+        """Lavavajillas bajo mesada: cuatro líneas de trazos, para que el lector 3D no lo tome por un mueble suelto."""
+        s.at(x,y,r); a=w/2
+        for p,q in (((-a,.02),(-a,d)),((a,.02),(a,d)),((-a,d-.02),(a,d-.02)),((-a,d-.12),(a,d-.12))): s.line('PISO',p,q,True)
     def fridge(s,x,y,r=0,w=.70,d=.65):
         s.at(x,y,r); s.rect('ARTEFACTOS',-w/2,.02,w/2,d-.05,.02); s.rect('ARTEFACTOS',-w/2,d-.05,w/2,d,.015); s.line('PISO',(-w/2,.02),(w/2,d-.05)); s.line('PISO',(w/2,.02),(-w/2,d-.05)); s.rect('GRIFERIA',w/2-.09,d,w/2-.06,d+.03)
     def tall(s,x0,y0,x1,y1): s.at(0,0); s.rect('MESADAS',x0,y0,x1,y1); s.line('PISO',(x0,y0),(x1,y1)); s.line('PISO',(x1,y0),(x0,y1))

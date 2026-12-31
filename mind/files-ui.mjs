@@ -1,6 +1,6 @@
 import {needsOwnedPlan,requireDXF} from './local-handoff.mjs?v=1';
 /* Blackline Mind · lo que se entrega: documentos, planillas, plantas a escala y su paso a 3D. */
-import * as P from './plans.mjs?v=16';
+import * as P from './plans.mjs?v=17';
 export {P};
 const Kit=()=>import('/search/make.mjs?v=4');
 export const FORMATS=[['docx','Word'],['pdf','PDF'],['pptx','PowerPoint'],['xlsx','Excel'],['csv','CSV'],['txt','TXT'],['md','Markdown'],['html','HTML']];
