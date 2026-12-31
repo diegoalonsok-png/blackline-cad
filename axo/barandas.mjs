@@ -18,7 +18,11 @@ export function inaccessible(r,plan){
  * de desplazar el pasamanos hacia adentro, incluidas las jambas de la salida. */
 export function guards(decks,z,walls,doors=[],plan={},existing=[]){
  const O=globalThis.BlacklineOverhead,active=new Set(),pool=[];
- for(const r of decks){
+ /* La losa de la casa sobresale unos centímetros y corre el balcón: ese borde sigue siendo el del muro, no lleva baranda. */
+ const flush=r=>{const q=[...r];for(const w of walls){const m=Math.abs(((w.r||0)%180+180)%180-90),h=m>89.5?1:m<.5?0:-1;if(h<0)continue;
+  const i=h?1:0,j=1-i,c=[w.x,w.y],lo=c[j]-w.w/2,hi=c[j]+w.w/2;if(Math.min(hi,q[j+2])-Math.max(lo,q[j])<.3)continue;
+  const a=c[i]+w.t/2,b=c[i]-w.t/2;if(q[i]-a>.001&&q[i]-a<.12)q[i]=a;if(b-q[i+2]>.001&&b-q[i+2]<.12)q[i+2]=b}return q};
+ for(const r0 of decks){const r=flush(r0);
   if(Math.min(r[2]-r[0],r[3]-r[1])<=.45)continue;
   const names=(plan.labels||[]).filter(q=>inside(r,q)).map(q=>label(q.s));
   if(inaccessible(r,plan))continue;
