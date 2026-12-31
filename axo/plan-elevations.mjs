@@ -7,8 +7,9 @@ export function levelText(z,lang='es',region='AR',unit=true){
  if(!finite(z))return '';
  if(region==='US'){
   if(Math.abs(z)<1e-8)return '±0′–0″';
-  const exact=Math.abs(z)/.0254,hundredths=Math.round(exact*100),feet=Math.floor(hundredths/1200),inch=(hundredths%1200)/100,rounded=Math.abs(exact-hundredths/100)>1e-7,sign=z>0?'+':'−';
-  return (rounded?'≈ ':'')+sign+feet+'′–'+inch.toFixed(2).replace(/\.?0+$/,'')+'″';
+  /* Pies, pulgadas y octavos, como se anota en obra. */
+  const e=Math.round(Math.abs(z)/.0254*8),feet=Math.floor(e/96),inch=Math.floor(e%96/8),f=e%8;if(!e)return '±0′–0″';
+  return (z>0?'+':'−')+feet+'′–'+inch+(f?' '+(f%4===0?'1/2':f%2===0?f/2+'/4':f+'/8'):'')+'″';
  }
  const sign=Math.abs(z)<.005?'±':z>0?'+':'−';
  return sign+new Intl.NumberFormat(lang==='es'?'es-AR':'en',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false}).format(Math.abs(z)<.005?0:Math.abs(z))+(unit?' m':'');

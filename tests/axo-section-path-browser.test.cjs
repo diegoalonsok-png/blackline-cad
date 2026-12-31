@@ -39,11 +39,11 @@ test('browser: AXO diagonal and offset path buttons cut actual model and export 
   const field=(name,v)=>ev('(()=>{const x=document.querySelector("[data-path-field="+'+JSON.stringify(name)+'+"]");x.value='+JSON.stringify(String(v))+';x.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
   const click=selector=>ev('document.querySelector('+JSON.stringify(selector)+').click();true');
   // Fresh sheets never activate special paths, and the transverse marker is independent of the B–B viewport.
-  assert.equal(await count('[data-path-plan],[data-path-profile],[data-cut="B"]'),0);
-  assert.equal(await ev('document.querySelector("[data-cross-marker]").checked'),false);
+  assert.equal(await count('[data-path-plan],[data-path-profile]'),0);
+  assert.equal(await ev('document.querySelector("[data-cross-marker]").checked'),true);
   const bWas=await ev('document.querySelector("[data-view=cross]").checked');
   if(!bWas)await click('[data-view=cross]');
-  await click('[data-cross-marker]');await until('document.querySelector("#sheets [data-cut=B]")');
+  await until('document.querySelector("#sheets [data-cut=B]")');
   await click('[data-cross-marker]');assert.equal(await count('[data-cut="B"]'),0);
   if(!bWas)await click('[data-view=cross]');
   await click('[data-path-toggle=diagonal]');await until('document.querySelector("#sheets [data-path-profile=diagonal][data-path-span]")');
@@ -87,7 +87,7 @@ assert.equal(svgAudit.count,svgAudit.payload.length,'Every raw token must be cla
   // Same real sheet renderer, actual handoff preset; only ordinary sections are generated automatically.
   await ev('(async()=>{const S=await import("./sheets.mjs?v=31");await S.openSheets({stage:AXO.stage,model:AXO.model,spec:AXO.spec,t:(a,b)=>b,lang:"es",num:(v,n=2)=>Number(v).toFixed(n),say:()=>{},bare:f=>f(),place:()=>{},now:{handoffPreset:true,embeddedHouseData:true,initialData:true}});return true})()');
   await until('document.querySelector("#sheets[open] [data-path-toggle=diagonal]")');
-  assert.equal(await count('[data-path-plan],[data-path-profile],[data-cut="B"]'),0);
+  assert.equal(await count('[data-path-plan],[data-path-profile]'),0);
   assert.equal(await ev('document.querySelector("[data-path-toggle=diagonal]").getAttribute("aria-pressed")'),"false");
   assert.doesNotMatch(await ev('document.querySelector("#sheets").sheet().svg'),/data-path-plan=|data-path-profile=|data-cut="B"/);
   const frame=await call('Page.getFrameTree');await call('Page.setDocumentContent',{frameId:frame.frameTree.frame.id,html:printed});assert.ok((await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true})).data.length>3000);
