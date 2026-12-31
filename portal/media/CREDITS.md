@@ -27,3 +27,7 @@ Son animaciones de presentación. En el pabellón se procesaron las mallas de `b
 ## Tutorial de bloques 2D (30 dic 2026)
 
 `insert-blocks-palette-es/en.mp4` y sus portadas WebP se vuelven a grabar desde el editor CAD real y su galería lateral. Se usa la vivienda pública `examples/plantas/casa-dos-plantas.dxf`; se busca un sofá, se elige su miniatura y se inserta con un clic en el espacio de trabajo. La prueba verifica un nuevo `blockRef` nativo a escala 1:1, su definición editable y que no se eliminó ninguna entidad previa. Grabación sin audio, con cursor, rótulos y zoom de presentación, vía `scripts/portal-films/film.py blocks-palette es|en`.
+
+## De un DWG a las láminas (31 dic 2026)
+
+`dwg-axo-es/en.mp4` (42 s) y sus portadas WebP graban el programa real en Chrome con la vivienda pública `assets/ambientes/v1/amb-casa-2p-02.dwg`: apertura en CAD2D3D, paso a Axo, láminas, lámina eléctrica y una toma agregada. Se sumaron el cursor, los rótulos y los movimientos de cámara, y se abreviaron las esperas. Guion: `scripts/portal-films/dxf-axo.py`.

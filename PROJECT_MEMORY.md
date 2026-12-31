@@ -456,3 +456,6 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Regla del responsable: **ningún caño cloacal asoma sobre el piso** en inodoro, bidé, bañera ni ducha; el lavatorio, la cocina y el lavarropas muestran la salida en la pared.
 - Regla del responsable: en todos los cortes se acotan ingreso de agua, llaves, flor o pico y desagüe (`heightsOf`, `heightDims`), con tabla por país (`OUTLET`: AR, EU, US). Son valores de referencia; manda la hoja técnica.
 - La ventilación del baño (Ø63) empalma en la columna cloacal, debajo del ramal. Codos siempre curvos, sin tramo recto suelto.
+
+## 31 dic 2026 — Tutorial «De un DWG a las láminas» en el portal
+- `portal/#learn-dwg-axo`: `dwg-axo-es/en.mp4` (42 s). Se graba con `scripts/portal-films/film.py dxf-axo es|en` y se comprime en dos pasadas a 295 kb/s para quedar bajo 1,75 MB. Los nombres de botones del guion tienen que ser los del programa en cada idioma.

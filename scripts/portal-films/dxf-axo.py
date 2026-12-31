@@ -31,7 +31,7 @@ if q.count() and q.is_visible() and not a.evaluate("AXO.model.parts.some(p=>p.t=
     x=a.locator('button[aria-label*="errar"],button[aria-label*="lose"]');old=R.img;R.shot(a);fade(old);R.hold(.6);press(a,q,.9,1,0)
 a.wait_for_function("AXO.model.parts.filter(p=>p.t==='wall').length>8",timeout=90000);time.sleep(4)
 for _ in range(6):
-    q=a.get_by_role('button',name=T('Vano libre','Open gap'),exact=False)
+    q=a.get_by_role('button',name=T('Vano libre','Opening'),exact=True)
     if a.get_by_text(T('Qué va en este hueco','What goes in this')).count()==0: break
     q.last.click();time.sleep(1.5)
 a.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())");time.sleep(1)
@@ -41,15 +41,15 @@ for q in a.locator('button:visible',has_text='×').all()[:2]:
 time.sleep(1);old=R.img;R.shot(a);R.mark();cap(T('4. La casa, levantada','4. The house, raised'),T('Dos plantas encimadas, con escalera, puertas y muebles','Two floors stacked, with stairs, doors and furniture'));fade(old,.5);R.hold(1.8)
 # 3. Láminas
 R.mark();cap(T('5. Tocá «Láminas»','5. Press “Sheets”'),T('Arma plantas, vistas y cortes a escala','It lays out plans, elevations and sections to scale'));q=a.locator('header').get_by_role('button',name=T('Láminas','Sheets'),exact=True);move(a,*center(q),1);click(a);R.hold(.4);time.sleep(5)
-q=a.get_by_role('button',name=T('Dibujar igual','Draw anyway'))
+q=a.get_by_role('button',name=T('Dibujar igual','Draw it as it is'))
 if q.count() and q.first.is_visible(): old=R.img;R.shot(a);fade(old);R.hold(1);move(a,*center(q.first),.8);click(a);R.hold(.3)
 a.wait_for_function("document.querySelector('#sheets[open]')?.sheet?.()?.svg",timeout=120000);time.sleep(9);old=R.img;R.shot(a);fade(old,.5);R.hold(1.6)
-big(a);R.show=False;A0=(.5,.5,1.05);old=R.img;R.img=sheet(*A0);fade(old);cap(T('Plantas acotadas','Dimensioned plans'),T('Ejes, cotas, ambientes y norte','Grid lines, dimensions, rooms and north'));go(A0,(.21,.24,.42),1.3);R.hold(1.9);cap(T('Cortes y fachadas','Sections and elevations'),T('Con niveles, a la misma escala','With levels, at the same scale'));go((.21,.24,.42),(.56,.2,.42),1.1);R.hold(1.9);go((.56,.2,.42),A0,.9)
+big(a);R.show=False;A0=(.5,.5,1.05);old=R.img;R.img=sheet(*A0);fade(old);cap(T('Plantas acotadas','Dimensioned plans'),T('Ejes, cotas, ambientes y norte','Grid lines, dimensions, rooms and north'));go(A0,(.21,.24,.42),1.3);R.hold(1.9);cap(T('Cortes y fachadas','Sections and elevations'),T('Con niveles, a la misma escala','With levels, at the same scale'));go((.21,.24,.42),(.76,.3,.44),1.1);R.hold(1.9);go((.76,.3,.44),A0,.9)
 # 4. Eléctrica
 old=R.img;R.shot(a);R.show=True;fade(old);R.mark();cap(T('6. Botón derecho sobre la hoja','6. Right-click the sheet'),T('Agregar instalaciones › Eléctrica','Add services › Electrical'))
 s=a.evaluate("(()=>{const s=[...document.querySelectorAll('#sheets svg')].sort((a,b)=>b.clientWidth-a.clientWidth)[0].getBoundingClientRect();return [s.x,s.y,s.width,s.height]})()")
 move(a,s[0]+s[2]*.045,s[1]+s[3]*.62,.9);R.click=9;a.mouse.click(*R.cur,button='right');time.sleep(.8);R.shot(a);R.hold(.7)
-q=a.locator('.vpContextMenu button').filter(has_text=T('instalaciones o planillas','services or schedules')).first
+q=a.locator('.vpContextMenu button').filter(has_text=T('instalaciones o planillas','installation or schedule sheet')).first
 if q.count()==0: q=a.locator('.vpContextMenu button').first
 move(a,*center(q),.6);click(a);time.sleep(.7);R.shot(a);R.hold(.6)
 q=a.locator('.vpContextMenu button:visible').filter(has_text=T('Instalación eléctrica','Electrical')).first;move(a,*center(q),.6);click(a);R.hold(.3)
@@ -61,4 +61,4 @@ q=a.locator('.vpContextMenu button:visible').filter(has_text=T('Agregar toma','A
 print('toma',q.count());n0=a.evaluate("document.querySelector('#sheets').sheet().svg.length")
 if q.count(): move(a,*center(q),.6);click(a);R.hold(.3);time.sleep(6);print('cambio',a.evaluate("document.querySelector('#sheets').sheet().svg.length")-n0);old=R.img;R.shot(a);fade(old);R.hold(.8)
 big(a);R.show=False;old=R.img;R.img=sheet(*A0);fade(old);u=(vp[0]+vp[2]/2-s[0])/s[2];v=(vp[1]+vp[3]/2-s[1])/s[3];B1=(min(.8,max(.2,u)),min(.8,max(.2,v)),.4);go(A0,B1,1.2);R.hold(2)
-R.mark();cap(T('9. Imprimí o guardá en PDF','9. Print or save as PDF'),T('También sale en DXF, por capas','It also exports to DXF, by layers'));go(B1,A0,1);R.hold(2)
+R.mark();cap(T('9. Imprimila o seguila en tu CAD','9. Print it or keep drawing in your CAD'),T('Botones «Lámina en DXF» y «Lámina en DWG», con capas y espesores','Buttons “Sheet as DXF” and “Sheet as DWG”, with layers and line weights'));go(B1,A0,1);R.hold(2.6)
