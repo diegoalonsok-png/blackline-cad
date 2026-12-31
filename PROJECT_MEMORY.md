@@ -474,3 +474,9 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `convert/plano-bloques.mjs` cambia por bloques lo que el primer pase deja en líneas; `organise(d,{want,drop,place})` recibe lo que la persona corrige: cantidades escritas, piezas sacadas y piezas puestas. `settle` lleva la puerta o ventana a su vano o al muro (y lo corta), y apoya los artefactos en la pared.
 - La interfaz está en `viewer/imagen-bloques.mjs`: cantidades, miniaturas para arrastrar, mover, girar, cambiar, quitar y deshacer. Los balcones con baranda nunca son muros. Muros a 0,30 mm como máximo. El DXF sale con hoja.
 - Nunca subir al repositorio imágenes ni planos del responsable: las pruebas dibujan su propia planta.
+
+## 31 dic 2026 — Mind, ayudante de toda la suite
+- `mind/ayudante.mjs` entiende (errores como «dxg», idioma del mensaje) y `mind/ayudante-ui.mjs` hace, en la computadora de la persona: imagen a DXF/DWG, planta a colores, abrir en CAD2D3D o Axo, escalar el plano o un objeto con una medida real, listar ambientes, listar y bajar bloques, y hacer un bloque 2D/3D desde un dibujo o una foto. La última imagen de la charla sigue disponible para los pedidos siguientes.
+- Mind contesta en el idioma en que le escriben y no nombra programas de CAD de otras empresas.
+- «Mis bloques» (`cad2d-my-blocks`, en este navegador) es una sola biblioteca: la galería de ArqAssist en CAD2D3D, Mind y `/blocks/` (`blocks/mis-bloques.js`).
+- De una foto en perspectiva no se inventa la vista en planta: se usa el símbolo del objeto con la medida dada, y Mind lo dice. Un dibujo de líneas sí se calca.
