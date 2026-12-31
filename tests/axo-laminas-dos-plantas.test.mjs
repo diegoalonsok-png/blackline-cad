@@ -53,3 +53,8 @@ test('the low wing of a two-storey house gets its own slab, also with an open fr
  const low=R.filter(q=>q.z<3),area=low.reduce((n,q)=>n+q.p.w*q.p.d,0);assert.ok(area>30&&area<50,String(area));assert.ok(R.some(q=>q.z>5));
  assert.ok(low.every(q=>q.x+q.p.w/2<=.2));
 });
+test('a section through the landing shows both flights from the front with their railings',async()=>{
+ const {frontFlights,frontInk}=await import('../axo/barandas-corte.mjs'),m=build({type:'blank',extra:[{o:'ustair',x:0,y:0,r:0,p:{h:2.9,w:1.1,d:.28,gap:.2,r:.162}}]}),land=m.parts.filter(p=>p.k==='stair'&&p.t==='box').sort((a,b)=>b.w-a.w)[0];
+ const o={px:q=>q[0]*10,far:q=>q[1],cutAt:land.y,u:10},{flights,rails}=frontFlights(m.parts,o);assert.equal(flights.length,2);assert.ok(rails.length>=4);assert.equal(flights.reduce((n,f)=>n+f.steps.length,0),16);
+ assert.doesNotMatch(frontInk(m.parts,{...o,pz:z=>-z*10}),/NaN|Infinity/);assert.equal(frontInk(m.parts.filter(p=>p.k!=='stair'),{...o,pz:z=>z}),'');
+});
