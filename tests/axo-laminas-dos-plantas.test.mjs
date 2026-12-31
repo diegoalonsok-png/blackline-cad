@@ -18,3 +18,21 @@ test('identical facades are found and each floor can be switched off',()=>{
  const m=house('05');const seen=a=>facade(m,a).items.map(q=>q.map(v=>typeof v==='number'?Math.round(v*100)+0||0:v));assert.deepEqual(seen(90),seen(270));assert.notDeepEqual(seen(0),seen(180));
  const F=floorsOf(m.parts);assert.equal(F.length,2);const low=without(m.parts,F,new Set([1])),up=without(m.parts,F,new Set([0]));assert.ok(low.length&&up.length);assert.ok(low.length<m.parts.length);assert.equal(without(m.parts,F,new Set()),m.parts);
 });
+test('stair steps are numbered once each, from 1, landing included',async()=>{
+ const {stairSteps,stepArt}=await import('../axo/escalones.mjs');
+ for(const e of [{o:'ustair',p:{h:2.9,w:1.1,d:.28,gap:.2,r:.162}},{o:'stair',p:{h:2.9,w:1,d:.28,r:.18}},{o:'stair',p:{h:2.9,w:1,d:.28,r:.18,open:true}}]){
+  const m=build({type:'blank',extra:[{x:0,y:0,r:30,z:0,...e}]}),S=stairSteps(m.parts);assert.equal(S.length,1);const n=Math.ceil(e.p.h/e.p.r-1e-6)-1;
+  assert.deepEqual(S[0].steps.map(q=>q.n),Array.from({length:n},(_,i)=>i+1));
+  const svg=stepArt(m.parts,{z:0,xy:p=>[p[0]*20,p[1]*20],u:20});assert.equal((svg.match(/<circle/g)||[]).length,n);assert.doesNotMatch(svg,/NaN/);assert.equal(stepArt(m.parts,{z:9,xy:p=>p,u:20}),'')}
+});
+test('wall handrail belongs to the railings layer and can be switched off',async()=>{
+ const {shown}=await import('../axo/model.mjs'),{layerOf}=await import('../axo/colors.mjs'),x={o:'ustair',x:0,y:0,r:0,p:{h:2.9,w:1.1,d:.28,gap:.2,r:.162}},m=build({type:'blank',extra:[x]});
+ assert.ok(m.parts.filter(p=>p.wr).length>=6);assert.ok(m.parts.filter(p=>p.k==='railing').every(p=>layerOf(p)==='railings'));
+ assert.ok(shown(build({...m.spec,hide:['railings']})).parts.every(p=>p.k!=='railing'));
+});
+test('people never stand on a void and a section holds two at most',async()=>{
+ const E=await import('../axo/entourage.mjs');await E.loadEntourage();const o={kind:'section',w:16,x0:1,x1:15,levels:[0,2.9],walls:[],id:'cross'};
+ const L=E.autoEntourage({...o,blocked:z=>z>1?[[4,9],[9,1e3]]:[],tread:{x:7,z:1.8,down:-1}}).filter(q=>q.c==='person');
+ assert.equal(L.length,2);assert.ok(L.some(q=>q.x===7&&q.z===1.8));assert.ok(L.every(q=>q.z<1||q.x===7||q.x<4));
+ assert.ok(E.autoEntourage(o).filter(q=>q.c==='person').length<=2);
+});
