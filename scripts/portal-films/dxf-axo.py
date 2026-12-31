@@ -58,6 +58,7 @@ a.wait_for_function("/data-electric-circuit/.test(document.querySelector('#sheet
 vp=a.evaluate("(()=>{const r=[...document.querySelectorAll('#sheets [data-vp^=rmE]')].map(e=>e.getBoundingClientRect()).sort((a,b)=>b.width*b.height-a.width*a.height)[0];return [r.x,r.y,r.width,r.height]})()")
 R.mark();cap(T('8. Agregá o sacá una toma','8. Add or remove an outlet'),T('Botón derecho en el lugar, sobre la planta','Right-click the spot on the plan'));move(a,vp[0]+vp[2]*.6,vp[1]+vp[3]*.38,.9);R.click=9;a.mouse.click(*R.cur,button='right');time.sleep(.8);R.shot(a);R.hold(.6)
 q=a.locator('.vpContextMenu button:visible').filter(has_text=T('Agregar toma','Add outlet')).first
-if q.count(): move(a,*center(q),.6);click(a);R.hold(.3);time.sleep(6);old=R.img;R.shot(a);fade(old);R.hold(.8)
+print('toma',q.count());n0=a.evaluate("document.querySelector('#sheets').sheet().svg.length")
+if q.count(): move(a,*center(q),.6);click(a);R.hold(.3);time.sleep(6);print('cambio',a.evaluate("document.querySelector('#sheets').sheet().svg.length")-n0);old=R.img;R.shot(a);fade(old);R.hold(.8)
 big(a);R.show=False;old=R.img;R.img=sheet(*A0);fade(old);u=(vp[0]+vp[2]/2-s[0])/s[2];v=(vp[1]+vp[3]/2-s[1])/s[3];B1=(min(.8,max(.2,u)),min(.8,max(.2,v)),.4);go(A0,B1,1.2);R.hold(2)
 R.mark();cap(T('9. Imprimí o guardá en PDF','9. Print or save as PDF'),T('También sale en DXF, por capas','It also exports to DXF, by layers'));go(B1,A0,1);R.hold(2)
