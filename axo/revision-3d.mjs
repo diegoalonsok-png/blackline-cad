@@ -7,9 +7,10 @@ import {unresolved} from './revision.mjs';
 import {drainageAudit,repairDrainage} from './drainage.mjs';
 import {sanitaryOrientation} from './sanitary-orientation.mjs';
 import {roomRules} from './reglas-ambiente.mjs';
+import {planRules} from './reglas-planta.mjs';
 import {gradeAudit} from './access-grade.mjs';
 
-const review=({levels,extra,model})=>{const rows=levels.flatMap((L,i)=>look(L).map(e=>({...e,floor:i}))),seen=new Set(rows.filter(e=>e.drainage).map(e=>e.code+'|'+e.piece));return [...rows,...drainageAudit(extra).filter(e=>!seen.has(e.code+'|'+e.piece)),...(!levels.length?gradeAudit(model.spec,model):[]),...sanitaryOrientation({levels,extra,model}).issues,...roomRules({levels,extra,model}).issues.filter(e=>!(e.gap!==undefined&&rows.some(q=>q.floor===e.floor&&/pared/.test(q.es)&&q.es.startsWith(e.es.split(':')[0]))))]};
+const review=({levels,extra,model})=>{const rows=levels.flatMap((L,i)=>look(L).map(e=>({...e,floor:i}))),seen=new Set(rows.filter(e=>e.drainage).map(e=>e.code+'|'+e.piece));return [...rows,...drainageAudit(extra).filter(e=>!seen.has(e.code+'|'+e.piece)),...(!levels.length?gradeAudit(model.spec,model):[]),...sanitaryOrientation({levels,extra,model}).issues,...planRules({levels,extra}).issues,...roomRules({levels,extra,model}).issues.filter(e=>!(e.gap!==undefined&&rows.some(q=>q.floor===e.floor&&/pared/.test(q.es)&&q.es.startsWith(e.es.split(':')[0]))))]};
 function safer(before,after,a,b){
  if(before.levels.length!==after.levels.length||before.extra.length!==after.extra.length||
     before.made.length!==after.made.length||unresolved({openings:before.made},after.made).length)return false;
@@ -25,6 +26,8 @@ function safer(before,after,a,b){
 export function review3D(model,{repair=false}={}){
  let cur=scene(model.spec,[],model),left=review(cur),fixed=0,passes=0;
  const initial=left;
+ /* Reglas de planta: esquinas de muros, camas, lavatorios y mesadas. No puede cambiar la cantidad de ambientes. */
+ if(repair)for(let i=0;i<3;i++){const f=planRules(cur,{repair:true});if(!f.fixed)break;const next=scene({...cur.model.spec,extra:f.extra});if(next.levels.length!==cur.levels.length||next.levels.some((L,j)=>L.rooms.length<cur.levels[j].rooms.length))break;cur=next;left=review(cur);fixed+=f.fixed}
  if(repair){const f=sanitaryOrientation(cur,{repair:true});if(f.fixed){cur=scene({...cur.model.spec,extra:f.extra});left=review(cur);fixed+=f.fixed}}
  /* Reglas de ambiente: se corrigen siempre, al construir y al armar láminas. */
  const rules=()=>{for(let i=0;i<3;i++){const f=roomRules(cur,{repair:true});if(!f.fixed)return;const next=scene({...cur.model.spec,extra:f.extra});if(next.levels.length!==cur.levels.length)return;cur=next;left=review(cur);fixed+=f.fixed}};if(repair)rules();
