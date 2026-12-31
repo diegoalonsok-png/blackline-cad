@@ -459,3 +459,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 
 ## 31 dic 2026 — Tutorial «De un DWG a las láminas» en el portal
 - `portal/#learn-dwg-axo`: `dwg-axo-es/en.mp4` (42 s). Se graba con `scripts/portal-films/film.py dxf-axo es|en` y se comprime en dos pasadas a 295 kb/s para quedar bajo 1,75 MB. Los nombres de botones del guion tienen que ser los del programa en cada idioma.
+
+## 31 dic 2026 — Láminas exportadas: capas, bloques y espesores
+- Reglas del responsable: lo exportado respeta capas, bloques y espesores; **ningún espesor pasa de 0,30 mm** (muros 0,30); todo PorCapa. Tabla única en `axo/lamina-dxf.mjs` `STD` (nombres, color y espesor de la biblioteca; USA con nombres A-, P-, S-).
+- Si el plano cargado traía sus capas, la lámina sale con esos nombres (`ownLayers`). Lo que se ve detrás del corte o en fachada va en `CAPA-VISTA`; los rellenos, en `CAPA-RELLENO`.
+- Cada puerta, ventana, artefacto y mueble de la planta sale como bloque (`data-block`); los iguales comparten definición.

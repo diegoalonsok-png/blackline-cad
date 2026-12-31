@@ -2,7 +2,7 @@
    artefactos leídos en la planta, elige las cámaras, el tanque, el calentador y las bajadas, traza los recorridos y les da diámetro y pendiente
    por país. Módulo puro: no toca el DOM ni el modelo. No reemplaza el proyecto de un matriculado. */
 import {pipework} from './accesorios.mjs?v=1';
-import {kindOf,boxHit,entryOf,dxfDocument} from './electrica.mjs?v=5';
+import {kindOf,boxHit,entryOf,dxfDocument} from './electrica.mjs?v=6';
 const R=Math.PI/180,hyp=Math.hypot,dist=(a,b)=>hyp(a[0]-b[0],a[1]-b[1]),add=(p,n,k)=>[p[0]+n[0]*k,p[1]+n[1]*k],r3=v=>+v.toFixed(3);
 /** Capas: color de impresión, nombre y capa DXF por país. */
 export const SYSTEMS={cold:{en:'Cold water',es:'Agua fría',rgb:'#0000ff',lay:['SAN_AGUA_FRIA','P-DOMW-COLD'],aci:5,dash:''},hot:{en:'Hot water',es:'Agua caliente',rgb:'#d0103a',lay:['SAN_AGUA_CALIENTE','P-DOMW-HOTW'],aci:240,dash:'3 .9'},sewer:{en:'Primary sewer',es:'Cloacal primario',rgb:'#f0301c',lay:['SAN_CLOACA_PRIMARIA','P-SANR-PIPE'],aci:1,dash:''},second:{en:'Waste branches',es:'Cloacal secundario',rgb:'#8a5a2b',lay:['SAN_CLOACA_SECUNDARIA','P-SANR-WAST'],aci:34,dash:''},vent:{en:'Vent',es:'Ventilación cloacal',rgb:'#00a03c',lay:['SAN_VENTILACION','P-SANR-VENT'],aci:3,dash:'1.6 .8'},storm:{en:'Storm drainage',es:'Pluvial',rgb:'#ffc400',lay:['SAN_PLUVIAL','P-STRM-PIPE'],aci:2,dash:''}};

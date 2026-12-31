@@ -1,6 +1,6 @@
 /* Dibujo de la instalación eléctrica en láminas: planta de luces, planta de tomas, corte, unifilar, planilla y referencias.
    Todo es vector: la arquitectura va apenas insinuada y mandan los símbolos. Medidas de papel en mm. */
-import {arc,runLine,spec,TONES,rating,voltsOf,check,socketsOf,audit,CABLE} from './electrica.mjs?v=5';
+import {arc,runLine,spec,TONES,rating,voltsOf,check,socketsOf,audit,CABLE} from './electrica.mjs?v=6';
 /* La instalación se imprime en rojo RGB 255,0,0; la otra opción da un color a cada circuito. */let INK='#ff0000',PINK='#ffd9d9',GR='#ff0000',MONO=true,SYSTEM=false;export const setInk=mode=>{SYSTEM=mode==='systems';MONO=mode!=='circuits'&&!SYSTEM;[INK,PINK,GR]=MONO?['#ff0000','#ffd9d9','#ff0000']:['#8f3d42','#e9c7c8','#5d5a57']};
 const F=n=>(Math.round(n*100)/100).toString(),R=Math.PI/180,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),path=(Q,z)=>'M'+Q.map(q=>F(q[0])+' '+F(q[1])).join('L')+(z?'Z':'');
 export const tone=(E,c)=>MONO?'#ff0000':SYSTEM?(c.pts[0].k!=='outlet'?'#ff0000':/^(L|TUG|G|C2|C5)$/.test(c.type)?'#0050ff':'#00913c'):TONES[E.circuits.indexOf(c)%TONES.length];
