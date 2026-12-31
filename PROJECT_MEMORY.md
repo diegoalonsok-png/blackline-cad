@@ -469,3 +469,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Un DWG sin configuración de página sale con hoja de 0 × 0 y ningún CAD lo imprime. `sheetDXF` escribe la hoja real (ISO/IRAM o ARCH), Modelo a su escala y una presentación «Lamina»/«Sheet» con su ventana. `cad-pagina.mjs` agrega una A3 ajustada a cualquier DXF sin presentaciones antes de convertirlo a DWG.
 - Al abrir un archivo con presentaciones, CAD2D3D imprime en ese papel y a esa escala, sin sumar marco propio.
 - Pedido del responsable: **las marcas de corte y los ejes nunca en rojo**, ni en la exportación ni impresos.
+
+## 31 dic 2026 — Conversor de imagen: segunda etapa con bloques
+- `convert/plano-bloques.mjs` cambia por bloques lo que el primer pase deja en líneas; `organise(d,{want,drop,place})` recibe lo que la persona corrige: cantidades escritas, piezas sacadas y piezas puestas. `settle` lleva la puerta o ventana a su vano o al muro (y lo corta), y apoya los artefactos en la pared.
+- La interfaz está en `viewer/imagen-bloques.mjs`: cantidades, miniaturas para arrastrar, mover, girar, cambiar, quitar y deshacer. Los balcones con baranda nunca son muros. Muros a 0,30 mm como máximo. El DXF sale con hoja.
+- Nunca subir al repositorio imágenes ni planos del responsable: las pruebas dibujan su propia planta.
