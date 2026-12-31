@@ -22,7 +22,7 @@ export function entourageSVG(id,{x,y,u,k=50,mirror=false,size=1,rot=0,ink=DEFAUL
  return `<g data-entourage="${id}" data-layer="${entLayer(q.cat,us)}" style="print-color-adjust:exact;-webkit-print-color-adjust:exact">${fill}${lines}</g>`;
 }
 /* Cada vista de la casa usa figuras propias: ni un árbol, auto ni persona se repite entre vistas mientras haya otros. */
-const ORDER=['front','back','right','left','long','cross','cross2'];
+const ORDER=['front','back','right','left','long','cross','cross2','long2'];
 /** Distribución inicial. Posiciones en metros desde el borde izquierdo de la vista; z: nivel donde apoya. */
 export function autoEntourage({kind,w,x0,x1,d=0,y0=0,y1=0,levels=[0],walls=[],blocked=null,tread=null,id=''}){
  const out=[],view=kind==='plan'?'pl':'el',turn=Math.max(0,ORDER.indexOf(id)),per=kind==='plan'?{person:0,car:1,tree:4}:{person:4,car:1,tree:2},used={},n=c=>{/* Sólo figuras sueltas; la sentada necesita un asiento y no se coloca sola. */const L=entourageList(c,view).filter(q=>c!=='person'||view==='pl'||q.id!=='pers073'&&q.w<=85);if(!L.length)return '';const i=(turn*per[c]+(used[c]=(used[c]??-1)+1))%L.length;/* Paso fijo que recorre toda la lista sin volver. */let g=Math.max(1,Math.round(L.length*.382));while(gcd(g,L.length)>1)g++;return L[i*g%L.length].id};

@@ -4,5 +4,5 @@ test('everything is open for 90 days, then automatic sections need a plan',async
  assert.equal(await autoSheets({...o,store:box(),ask:on('free')}),true);assert.equal(await autoSheets({...o,store:box(now-89*864e5),ask:on('free')}),true);
  assert.equal(await autoSheets({...o,store:box(old),ask:on('free')}),false);assert.equal(await autoSheets({...o,store:box(old),ask:on('pro')}),true);assert.equal(await autoSheets({...o,store:box(old),ask:on('studio')}),true);
  assert.equal(await autoSheets({...o,store:box(old),ask:on('trial',new Date(now-1e3).toISOString())}),false);
- assert.equal(await autoSheets({...o,store:box(old),ask:async()=>{throw Error('offline')}}),true);assert.equal(trialEnd(box(old),now),old+90*864e5);assert.deepEqual([...PAID],['long','cross','data'])});
+ assert.equal(await autoSheets({...o,store:box(old),ask:async()=>{throw Error('offline')}}),true);assert.equal(trialEnd(box(old),now),old+90*864e5);assert.deepEqual([...PAID],['long','cross','cross2','long2','data'])});
 test('the CAD asks for the same feature, only in paid plans',()=>{const r=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8'),p=r('cad-plan.js');assert.match(p,/ free:\{(?:(?!auto-sheets).)*\n/);assert.equal(p.match(/'bim','auto-sheets'/g).length,2);assert.match(r('cad3d-lamina.js'),/async function sheet\(fixed\)\{if\(!allowed\(\)\)return null/)});

@@ -52,6 +52,13 @@ function one(p,h){
  }
  return finish(R,actual,left,p);
 }
+/** Puertas (regla del estudio): el ancho es el de la hoja dibujada, y las de los dormitorios salen todas iguales.
+    Sólo queda distinta la que el dibujante marcó distinta en 10 cm o más. Después, en el modelo, cada una se cambia a mano y así queda. */
+export function sameDoors(p,R){const D=R.openings||[];if(!D.some(o=>o.o==='door'))return R;const walls=R.walls||[],out=D.map(o=>{if(o.o!=='door')return o;const a=(o.r||0)*Math.PI/180,u=[Math.cos(a),Math.sin(a)];let best=null;for(const q of p.arcs||[]){const [x,y,r,m]=q;if(!(r>=.55&&r<=1.3)||r>o.w*1.3||r<o.w*.55)continue;const dx=x-o.x,dy=y-o.y,l=dx*u[0]+dy*u[1],n=Math.abs(-dx*u[1]+dy*u[0]);if(n>.24||Math.abs(Math.abs(l)-o.w/2)>.34)continue;const s=Math.sign(Math.cos(m)*u[0]+Math.sin(m)*u[1]);if(!s||s*l>0)continue;const c=l+s*r/2,v=n+Math.abs(c);if(!best||v<best.v)best={v,r,c}}if(!best||Math.abs(best.r-o.w)<.004)return {...o,drawn:best?.r};return {...o,w:+best.r.toFixed(3),x:+(o.x+u[0]*best.c).toFixed(4),y:+(o.y+u[1]*best.c).toFixed(4),drawn:best.r}});
+ /* De dormitorio: de un lado se ve la cama o el nombre, y del otro no hay un baño ni un placard. */const near=(list,re)=>(p.labels||[]).filter(l=>re.test(String(l.s||l.text||''))).map(l=>[l.x,l.y]).concat(list),beds=near((R.things||[]).filter(t=>/^bed/.test(t.o||'')).map(t=>[t.x,t.y]),/dormitorio|habitaci|bed ?room|\bsuite|rec[aá]mara|alcoba|schlaf|chambre|camera|quarto/i),wet=near((R.things||[]).filter(t=>/^(wc|bidet|tub|shower)$/.test(t.o||'')).map(t=>[t.x,t.y]),/ba[ñn]o|toilet|bath|vestidor|walk.?in|closet/i);
+ const cut=(a,b,c,d)=>{const f=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return f(a,b,c)*f(a,b,d)<0&&f(c,d,a)*f(c,d,b)<0},lines=walls.map(w=>{const a=(w.r||0)*Math.PI/180,x=Math.cos(a)*w.w/2,y=Math.sin(a)*w.w/2;return [[w.x-x,w.y-y],[w.x+x,w.y+y]]}),sees=(q,L)=>L.some(b=>Math.hypot(b[0]-q[0],b[1]-q[1])<7&&!lines.some(l=>cut(q,b,...l))),room=out.map(o=>{if(o.o!=='door')return false;const a=(o.r||0)*Math.PI/180,S=[-.45,.45].map(d=>[o.x-Math.sin(a)*d,o.y+Math.cos(a)*d]);return S.some((q,i)=>sees(q,beds)&&!sees(S[1-i],wet))});
+ const W=out.filter((_,i)=>room[i]).map(o=>o.w);if(!W.length)return {...R,openings:out};const vote=new Map();for(const w of W){const k=Math.round(w*20)/20;vote.set(k,(vote.get(k)||0)+1)}/* Empate: la medida más cercana a 80 cm. */const top=[...vote].sort((a,b)=>b[1]-a[1]||Math.abs(a[0]-.8)-Math.abs(b[0]-.8))[0][0],w0=top>=.65&&top<=1.05?top:.8;
+ return {...R,bedroomDoor:w0,openings:out.map((o,i)=>{if(!room[i])return o;const own=o.drawn&&Math.abs(o.drawn-w0)>=.095&&o.drawn>=.65&&o.drawn<=1.1;return own?{...o,bedroom:true}:{...o,w:w0,bedroom:true}})}}
 function finish(R,actual,left,p){
  const loose=unresolved(R,actual),windows=windowIssues(R.frames||[],actual);
  const issues=(R.review?.issues||[]).filter(q=>!['loose','window','windowConflict'].includes(q.k)&&!(q.k==='door'&&actual.some(o=>{
@@ -62,7 +69,7 @@ function finish(R,actual,left,p){
  R.review={...R.review,issues:[...issues,...windows,...loose.map(o=>({k:'loose',x:o.x,y:o.y}))]};
  R.pending=left.filter(q=>['wall','extra','piece','kind','door'].includes(q.k)).map(q=>({k:q.k,x:q.x,y:q.y}));
  R.pending.push(...loose.map(o=>({k:'loose',x:o.x,y:o.y})));
- const review=reviewBathroomFixtures(p,R);review.R.pending.push(...review.doubtful);review.R.fixtureCorrections=review.corrected;return review.R;
+ const review=reviewBathroomFixtures(p,R);review.R.pending.push(...review.doubtful);review.R.fixtureCorrections=review.corrected;return sameDoors(p,review.R);
 }
 // Guardar sólo avisos localizables en cada planta, incluso al reabrir el proyecto.
 export function checksFor(R){
