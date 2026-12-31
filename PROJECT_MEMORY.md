@@ -432,3 +432,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `axo/barandas.mjs`: el borde del balcón apoyado en el muro no lleva baranda aunque la losa sobresalga.
 - Baño de 8–9 m² o más: bañadera y ducha, con el lavamanos en la pared del inodoro (casas 02–06 y 08).
 - Cada cambio en `axo/` sube **también** la versión de `app.js` en `axo/index.html`; si no, el navegador sigue con la anterior.
+
+## 31 dic 2026 — Desagües entre medianeras
+- Reglas del responsable (`axo/aguas.mjs`): los desagües no cruzan el medio de la casa; entre medianeras ningún caño, columna ni tanque entra en la medianera ni en el terreno vecino y la cloaca corre pegada a ella, del lado de adentro; el pluvial del fondo que tendría que pasar bajo los ambientes desagota en el patio (`patio:true`); todo caño que llega a la línea municipal sale recto hacia afuera (`street`).
+- `partySides`: un lateral ciego en todos los pisos es medianera. Se cambia a mano en «Capas de aguas» › Medianeras (`water-party`, guardado por casa).
+- Las casas `amb-casa-*` se regeneran **sólo** con `python3 scripts/ambientes_casas.py` (suma los bloques AUTO); `ambientes.py amb-casa-…` las deja sin autos.
