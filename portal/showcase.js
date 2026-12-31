@@ -170,9 +170,9 @@ async function openStudy(design) {
   if (!studio.open) studio.showModal();
   syncFilms();
   const status = studio.querySelector('#loadStatus');
-  status.textContent = es() ? 'Cargando el pabellón…' : 'Loading pavilion…';
+  status.textContent = es() ? 'Cargando el modelo…' : 'Loading model…';
   try {
-    setup ??= import('./studio.js?v=3').then(module => module.start(studio));
+    setup ??= import('./studio.js?v=4').then(module => module.start(studio));
     const update = await setup;
     status.textContent = '';
     if (studio.open) update(design);

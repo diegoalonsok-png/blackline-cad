@@ -113,7 +113,7 @@ const modelBlob = study => new Blob([JSON.stringify(study.model)],{type:'applica
 
 // Use the editor's existing single-file transfer and isolated sample backup.
 // Only a random, one-use key crosses the URL. The model stays in this browser.
-function transfer(study,link,status) {
+function transfer(study,link,status,name) {
   const id=crypto.randomUUID();
   const channel=new BroadcastChannel('blackline-convert-file-v1');
   const blob=modelBlob(study);
@@ -125,7 +125,7 @@ function transfer(study,link,status) {
   },30000);
   channel.onmessage=({data:m}) => {
     if(m?.type!=='request' || m.id!==id || typeof m.request!=='string')return;
-    channel.postMessage({type:'file',id,request:m.request,dim:'3d',name:'Blackline-Pavilion.3djson',blob});
+    channel.postMessage({type:'file',id,request:m.request,dim:'3d',name,blob});
     clearTimeout(expire);
     channel.close();
     status.textContent=text('Model sent to the editor.','Modelo enviado al editor.');
@@ -146,6 +146,7 @@ export async function start(dialog) {
   let original=variant(source,nominal);
   let current=original,compare=false,plan=true,raised=false,render;
   const selected=()=>compare?original:current;
+  const fileName=()=>source===house?'Blackline-Casa-Pinos.3djson':'Blackline-Pavilion.3djson';
   dialog.querySelector('.bench').hidden=false;
   const press=(id,v)=>el(id).setAttribute('aria-pressed',String(v));
   function redraw() {
@@ -157,7 +158,7 @@ export async function start(dialog) {
     press('lift',raised && !flat);
     el('lift').hidden=flat;
     dialog.querySelector('.orbit').hidden=flat;
-    view.setAttribute('aria-label',text('Pavilion with ','Pabellón con ')+selected().fins.length+text(' fins',' parasoles'));
+    view.setAttribute('aria-label',(source===house?text('Casa Pinos with ','Casa Pinos con '):text('Pavilion with ','Pabellón con '))+selected().fins.length+text(' fins',' parasoles'));
     if(flat)drawPlan(view,model.records);
     else render(model.records,raised);
   }
@@ -193,7 +194,7 @@ export async function start(dialog) {
   el('iso').onclick=()=>{plan=false;redraw();};
   el('lift').onclick=()=>{raised=!raised;redraw();};
   el('orbit').oninput=redraw;
-  el('saveModel').onclick=()=>download(modelBlob(selected()),'Blackline-Pavilion.3djson');
+  el('saveModel').onclick=()=>download(modelBlob(selected()),fileName());
   el('saveCsv').onclick=()=>download(new Blob([cutList(selected())],{type:'text/csv;charset=utf-8'}),'Blackline-Parasoles.csv');
   el('copyDesign').onclick=async()=>{
     const study=selected();
@@ -214,7 +215,7 @@ export async function start(dialog) {
   const send=el('sendModel');
   if(canTransfer){
     send.onclick=event=>{
-      try {transfer(selected(),send,status);}
+      try {transfer(selected(),send,status,fileName());}
       catch {event.preventDefault();status.textContent=manualImport();}
     };
   } else {
@@ -237,6 +238,7 @@ export async function start(dialog) {
   if('ResizeObserver' in window)new ResizeObserver(redraw).observe(view);
   return design=>{
     const next=design && location.hash.startsWith('#pabellon=') ? base : house;
+    el('studioTitle').textContent=next===house?text('Casa Pinos · Sunshades','Casa Pinos · Parasoles'):text('Pavilion · Sunshades','Pabellón · Parasoles');
     if(source!==next) {
       source=next;
       current=original=variant(source,nominal);

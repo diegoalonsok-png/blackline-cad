@@ -326,3 +326,10 @@ html[data-theme=light]{--grid:#0000000f}
  .pilar-options button{font-size:13px;padding:9px 12px}
  #pilar-detail{max-height:63svh}
 }
+/* Keep the selected example below the sticky navigation on direct links. */
+#viewer,#tools-3d{scroll-margin-top:calc(8px - clamp(52px,6vw,114px))}
+#sheets-pilar{scroll-margin-top:0}
+@media(max-width:720px){
+ #viewer,#tools-3d{scroll-margin-top:-38px}
+ #viewer .story{gap:22px}
+}
