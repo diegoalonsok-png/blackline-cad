@@ -19,6 +19,9 @@ export function stairData(d,p){
   const {c,k}=p.at,P=(e.pts||[e.a,e.b]).filter(Boolean).map(q=>[(q.x-c[0])*k,(q.y-c[1])*k]);
   for(let i=1;P.length>1&&i<P.length+Number(!!e.closed);i++)S.push([...P[i-1],...P[i%P.length],'stairs']);
  }
+ /* Cada tramo puede venir en su propio bloque: los que están uno al lado del otro son una misma escalera, y se leen juntos con su descanso. */
+ {const k=p.at.k,box=E=>{const Q=E.flatMap(e=>e.pts||[e.a,e.b]).filter(Boolean);return [Math.min(...Q.map(q=>q.x))*k,Math.min(...Q.map(q=>q.y))*k,Math.max(...Q.map(q=>q.x))*k,Math.max(...Q.map(q=>q.y))*k]},G=[...groups].filter(([ref,E])=>!/caracol|spiral/i.test(ref.name)&&E.every(e=>['line','polyline'].includes(e.type))).map(([ref,E])=>({ref,E,b:box(E)})),near=(a,b)=>Math.hypot(Math.max(0,a[0]-b[2],b[0]-a[2]),Math.max(0,a[1]-b[3],b[1]-a[3]))<.45;
+ for(const g of G)if(G.some(q=>q!==g&&near(q.b,g.b))){groups.delete(g.ref);for(const e of g.E){const {c}=p.at,P=(e.pts||[e.a,e.b]).filter(Boolean).map(q=>[(q.x-c[0])*k,(q.y-c[1])*k]);for(let i=1;P.length>1&&i<P.length+Number(!!e.closed);i++)S.push([...P[i-1],...P[i%P.length],'stairs'])}}}
  const round=[];
  for(const circle of spirals.filter(e=>e.type==='circle'&&e.r*p.at.k>.58)){
   const {c,r}=circle,k=p.at.k,dist=q=>Math.hypot(q.x-c.x,q.y-c.y);

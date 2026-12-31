@@ -58,3 +58,5 @@
  #styles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media print{header{position:static}#viewer-print-top{display:none!important}}
+
+.viewer-own #sheet>[data-example]{visibility:hidden}
