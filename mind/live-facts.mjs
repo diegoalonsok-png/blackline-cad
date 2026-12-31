@@ -20,9 +20,13 @@ const FILL=new Set('que cual es la el los las un una de del a al y o hay hace ha
 export function skyIntent(q){const s=fold(q);if(!SKY.test(s)||NOSKY.test(s)||s.length>140)return null;const raw=String(q).replace(/[¿?¡!.,;:()"«»]+/g,' ').split(/\s+/).filter(Boolean),keep=[];let started=false,done=false;for(const w of raw){const f=fold(w),x=!f||FILL.has(f);if(!x){if(done)return null;keep.push(w);started=true}else if(started&&/^(?:de|del|la|las|los|el)$/.test(f))keep.push(w);else if(started)done=true}
  while(keep.length&&FILL.has(fold(keep.at(-1))))keep.pop();const place=keep.join(' '),known=cities.find(c=>c[3].test(fold(place)));if(keep.length>4||!known&&!SKYASK.test(s))return null;
  return {kind:'weather',place:known&&known[0]==='ba'?'Buenos Aires':place,when:/\bpasado manana\b/.test(s)?2:/\b(?:manana|tomorrow)\b/.test(s)?1:0,rain:/\b(?:lluev\w*|llov\w*|lluvi\w*|rain\w*|paraguas|umbrella)\b/.test(s),week:/\b(?:semana|proximos|pronostico|forecast|week)\b/.test(s)}}
+/* Dólar en la Argentina, hoy. Otras monedas, otros años y las opiniones siguen por la conversación. */
+const DOLLAR=/\b(?:dolar|dolares|dollar)\b/,DOLLARASK=/\b(?:cuanto|a cuanto|cotiza\w*|precio|valor|esta|hoy|ahora|blue|oficial|mep|ccl|tarjeta|how much|rate|today)\b/,NODOLLAR=/\b(?:euro|real|peso mexicano|mexic\w*|chile\w*|colomb\w*|uruguay\w*|peru\w*|brasil\w*|histori\w*|ayer|manana|va a|futuro|invert\w*|conviene|compr[ao]r?|vend[eo]r?|por que|porque|why|should|19\d\d|20\d\d|metro|m2|presupuest\w*|obra|construc\w*)\b/;
+export function dollarIntent(q){const s=fold(q);return DOLLAR.test(s)&&DOLLARASK.test(s)&&!NODOLLAR.test(s)&&s.length<90?{kind:'dollar',only:(s.match(/\b(?:blue|oficial|mep|ccl|tarjeta)\b/)||[''])[0]}:null}
 export function liveIntent(q,old=[]){
  const s=fold(q),web=checkWeb.test(s)&&askWeb.test(s),previous=old.at(-1);
  if(sensitive(q))return web?{kind:'private'}:null;
+ const usd=dollarIntent(q);if(usd)return usd;
  let target=q,base=s,prior=previous?.liveQuery;
  // Follow-ups do not forward a private chat: only a prior explicit fact query.
  const follow=web&&!time.test(s)&&!weather.test(s)&&/^(?:y\s+)?(?:si\s+)?(?:te\s+)?(?:fija\w*|busca\w*|consulta\w*|mir[ae]\w*|check|search|look up|browse)(?:\s+(?:lo|eso|en|the|it|on|internet|web|online|google|por|please|favor|podes|you|can|if))*$/.test(s);
@@ -70,6 +74,9 @@ export async function answerLive(intent,{lang='es',fetcher=fetch,now=()=>Date.no
  if(intent.kind==='private')return say(t('Please rephrase the public question without personal information before searching the web.','Reformulá la pregunta pública sin datos personales antes de buscar en internet.'));
  if(intent.kind==='clarify')return say(t('What should I search for on the web?','¿Qué querés que busque en internet?'));
  if(intent.kind==='clarifyCity')return say(t('Which city and country?','¿De qué ciudad y país?'));
+ if(intent.kind==='dollar'){let d=null;try{const r=await fetcher('/mind/dolar',{cache:'no-store',credentials:'omit',signal});if(r.ok)d=await r.json()}catch{}const all=Array.isArray(d?.rates)?d.rates.filter(q=>Number.isFinite(q.venta)):[],want={oficial:['oficial'],blue:['blue'],mep:['bolsa'],ccl:['contadoconliqui'],tarjeta:['tarjeta']}[intent.only]||['oficial','blue','bolsa','contadoconliqui','tarjeta'],L=want.map(k=>all.find(q=>q.casa===k)).filter(Boolean);if(!L.length)return null;
+  const $=n=>'$ '+new Intl.NumberFormat(lang==='es'?'es-AR':'en-US',{maximumFractionDigits:2}).format(n),N={oficial:t('Official dollar','Dólar oficial'),blue:t('“Blue” dollar','Dólar blue'),bolsa:t('MEP dollar','Dólar MEP'),contadoconliqui:'CCL',tarjeta:t('Card dollar','Dólar tarjeta')};sources.push({title:'DolarApi',url:'https://dolarapi.com'});for(const q of L)append((N[q.casa]||q.nombre)+': '+(q.compra?t('buy ','compra ')+$(q.compra)+t(', sell ',', venta '):t('sell ','venta '))+$(q.venta)+'.',[1]);
+  const at=Math.max(...L.map(q=>Date.parse(q.at)).filter(Number.isFinite));if(at>0)append(t('Updated ','Actualizado: ')+new Intl.DateTimeFormat(lang==='es'?'es-AR':'en-GB',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',timeStyle:'short'}).format(at)+t(' (Buenos Aires).',' (hora de Buenos Aires).'));return {parts,sources}}
  if(intent.kind==='weather'){const d=await skyData(intent.place,{lang,fetcher,signal});return d?sayWeather(d,intent,lang):null}
  if(intent.kind==='current'){
   if(intent.time)append(t(`In ${intent.name} it is ${clock(now(),intent.zone,lang)} local time (device clock converted to the city time zone).`,`En ${intent.name} son las ${clock(now(),intent.zone,lang)} (hora local calculada con el reloj del dispositivo).`));
