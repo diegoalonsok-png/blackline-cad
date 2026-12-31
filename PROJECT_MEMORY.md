@@ -371,3 +371,4 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - **Pendiente:** si un viewport ampliado a 1:50 no entra en la hoja, se avisa y queda superpuesto: falta ofrecer pasarlo a una lámina nueva.
 - **Lavadero y escalera:** con lugar, el lavadero lleva secarropas y mesada (`laundryKit` en `axo/muebles.mjs`), fuera del barrido de las puertas. El tabique del descanso se omite cuando ya hay un muro pegado; descanso y tramo con el mismo espesor (15 cm).
 - **Cubierta de alas bajas:** `wings` en `axo/cubierta.mjs` pone losa a lo que no tapa la planta de arriba, también con un frente abierto. Barrido de 177 plantas del repositorio: sólo cambió la que tenía el ala sin techo.
+- **Corte por el descanso:** los tramos que quedan delante del plano se dibujan de frente, con escalones y baranda (`frontInk`).

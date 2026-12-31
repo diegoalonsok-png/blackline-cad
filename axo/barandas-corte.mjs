@@ -20,6 +20,20 @@ export function hiddenFlights(parts,{px,far,cutAt,u}){
    out.push({top:up?[[x0,foot],...top]:[...top,[x0,foot]],low:[[xs,Math.max(z0,foot)],[x1,z1]]})}}
  return out;
 }
+/** Escalera cortada por el descanso: los tramos de adelante, vistos de frente. [{a,b,steps:[z…],z0}] y sus barandas [[x,z],[x,z]]. */
+export function frontFlights(parts,{px,far,cutAt,u}){
+ if(cutAt==null)return {flights:[],rails:[]};const by=new Map(),flights=[],rails=[];
+ for(const p of parts){if(p.k!=='stair'||p.t!=='box'||Math.abs(Math.sin((p.rot||0)*Math.PI/90))>.001)continue;const q=span(p,px,far),k=p.own||0;if(!by.has(k))by.set(k,{cut:0,front:[]});const g=by.get(k);if(q.far<cutAt-.001)g.front.push(q);else if(q.near<=cutAt+.001)g.cut++}
+ for(const [own,{cut,front}] of by){if(!cut)continue;const F=new Map();for(const q of front){const k=Math.round(q.a/u*20)+'|'+Math.round(q.b/u*20);if(!F.has(k))F.set(k,[]);F.get(k).push(q)}let any=false;
+  for(const L of F.values()){const Z=[...new Set(L.map(q=>+q.z1.toFixed(3)))].sort((a,b)=>a-b),r=Z.length>1?(Z.at(-1)-Z[0])/(Z.length-1):0;if(Z.length<3||r<.1||r>.24)continue;any=true;flights.push({a:L[0].a,b:L[0].b,steps:Z,z0:Z[0]-r})}
+  if(any)for(const p of parts)if(p.k==='railing'&&p.t==='bar'&&(p.own||0)===own){const n=[p.a,p.b];if(n.some(q=>far(q)>cutAt+.001))continue;const A=[px(p.a),p.a[2]],B=[px(p.b),p.b[2]];if(Math.hypot(A[0]-B[0],(A[1]-B[1])*u)>.05*u)rails.push([A,B])}}
+ return {flights,rails};
+}
+/** De frente: cada escalón con su línea y los bordes del tramo. Trazo fino, porque está delante del plano; la baranda, apenas más marcada. */
+export function frontInk(parts,{px,pz,far,cutAt,u,T0=1}){const {flights,rails}=frontFlights(parts,{px,far,cutAt,u});if(!flights.length)return '';let d='',e='';
+ for(const f of flights){const top=f.steps.at(-1);for(const z of f.steps)d+=`M${N(f.a)} ${N(pz(z))}H${N(f.b)}`;e+=`M${N(f.a)} ${N(pz(f.z0))}V${N(pz(top))}M${N(f.b)} ${N(pz(f.z0))}V${N(pz(top))}M${N(f.a)} ${N(pz(f.z0))}H${N(f.b)}`}
+ const g=[...new Set(rails.map(([a,b])=>`M${N(a[0])} ${N(pz(a[1]))}L${N(b[0])} ${N(pz(b[1]))}`))].join('');
+ return `<g data-section-flight="frontal" fill="none" stroke-linejoin="round"><path d="${d}" stroke="#9aa1a7" stroke-width="${N(.09*T0)}"/><path d="${e}" stroke="#6f777e" stroke-width="${N(.12*T0)}"/>${g?`<path data-section-railing="front" d="${g}" stroke="#4d555c" stroke-width="${N(.13*T0)}"/>`:''}</g>`}
 /** Silueta fina de trazos: la convención para lo que está delante del plano de corte. */
 export function flightInk(parts,{px,pz,far,cutAt,u,T0=1}){const L=hiddenFlights(parts,{px,far,cutAt,u});if(!L.length)return '';const d=L.map(f=>[f.top,f.low].map(q=>'M'+q.map(([x,z])=>N(x)+' '+N(pz(z))).join('L')).join('')).join('');return `<path data-section-flight="front" d="${d}" fill="none" stroke="#858d94" stroke-width="${N(.1*T0)}" stroke-dasharray="${N(1.1*T0)} ${N(.6*T0)}" stroke-linejoin="round"/>`}
 /** Tramos cortados con muro detrás: [{line:[[x,z]…]}], x en papel y z en metros. */
