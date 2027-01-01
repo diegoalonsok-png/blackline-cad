@@ -4,9 +4,9 @@ import * as Q from './plano-chequeo.mjs?v=3';
 const H=Math.hypot;
 /** uno: a lo sumo uno de cada. lleva: lo que se busca de nuevo si falta (una lista adentro = cualquiera de esos). no: lo que nunca va ahí. */
 export const REGLAS={
- bano:{rotulo:['BANO','BANOS','ANO','TOILETTE','TOILET','SUITE','BATH','BATHROOM','WC','LAVABO','ASEO','BAD','BAGNO','BANHEIRO'],pista:['wc','bidet','shower','tub'],uno:['wc','bidet'],lleva:['wc','basin',['shower','tub']],no:['bed','wardrobe','sofa','armchair','desk','hob','fridge','sink','counter','coffee','dining','chair','stool','nightstand','rug','car']},
+ bano:{rotulo:['BANO','BANOS','ANO','TOILETTE','TOILET','SUITE','BATH','BATHROOM','WC','LAVABO','ASEO','BAD','BAGNO','BANHEIRO'],pista:['wc','bidet','shower','tub'],uno:['wc','bidet','basin','shower','tub'],lleva:['wc','basin',['shower','tub']],no:['bed','wardrobe','sofa','armchair','desk','hob','fridge','sink','counter','coffee','dining','chair','stool','nightstand','rug','car']},
  dormitorio:{rotulo:['DORMITORIO','DORM','PPAL','ITORIO','MITORIO','HABITACION','RECAMARA','ALCOBA','CUARTO','BEDROOM','SCHLAFZIMMER','CAMERA','QUARTO','CHAMBRE'],pista:['bed'],uno:[],lleva:['bed','wardrobe'],no:['hob','fridge','sink','counter','wc','bidet','basin','vanity','tub','shower','washer','car']},
- cocina:{rotulo:['COCINA','KITCHEN','KITCHENETTE','KUCHE','CUCINA','COZINHA','CUISINE'],pista:['hob','fridge'],uno:['hob','fridge'],lleva:['hob','sink','fridge'],no:['bed','wc','bidet','tub','shower','basin','vanity','wardrobe']},
+ cocina:{rotulo:['COCINA','KITCHEN','KITCHENETTE','KUCHE','CUCINA','COZINHA','CUISINE'],pista:['hob','fridge'],uno:['hob','sink','fridge'],lleva:['hob','sink','fridge'],no:['bed','wc','bidet','tub','shower','basin','vanity','wardrobe']},
  estar:{rotulo:['ESTAR','LIVING','COMEDOR','SALON','SALA','LOUNGE','DINING','SOGGIORNO','WOHNZIMMER','SEJOUR'],pista:['sofa','dining'],uno:[],lleva:[['sofa','armchair'],'dining'],no:['wc','bidet','tub','shower','basin','vanity','bed','hob','fridge','sink','counter']},
  lavadero:{rotulo:['LAVADERO','LAUNDRY','UTILITY','LAVANDERIA'],pista:[],uno:[],lleva:['washer'],no:['bed','wc','bidet','tub','shower','sofa','wardrobe','hob','fridge']},
  paso:{rotulo:['HALL','PASILLO','PASO','CORRIDOR','PALIER','FLUR','RECIBIDOR'],pista:[],uno:[],lleva:[],no:['wc','bidet','tub','shower','bed','hob','fridge','sink']}};
@@ -29,3 +29,7 @@ export function nombrar(R,blocks){for(const r of R){const n={};for(const b of bl
 export const prohibido=(r,kind)=>r?.tipos.size>0&&[...r.tipos].every(t=>REGLAS[t].no.includes(kind));
 /** Lo que el ambiente tendría que tener y no tiene. */
 export function faltan(r,blocks,R){const has=new Set(blocks.filter(b=>b.ids.length&&R.where(b.x,b.y)===r).map(b=>b.kind)),out=[];for(const t of r.tipos)for(const k of REGLAS[t].lleva)if(!(Array.isArray(k)?k:[k]).some(q=>has.has(q)))out.push(Array.isArray(k)?k[0]:k);return out}
+
+const ACENTO={BANO:'BAÑO',BANOS:'BAÑOS',HABITACION:'HABITACIÓN',SALON:'SALÓN',RECAMARA:'RECÁMARA',PPAL:'PPAL.'},SUELTAS=['EN','SUITE','PPAL','PRINCIPAL','SERVICIO'];
+/** El rótulo bien escrito, sólo si se entendieron todas sus palabras; si no, null y queda el trazo de la imagen. */
+export function rotuloLimpio(t){const q=String(t||'').trim();if(/^\d{1,3}[.,]\d{1,2} ?m[²2z:]$/i.test(q))return q.replace(/\./,',').replace(/ ?m[²2z:]$/i,' m²');const T=q.split(/\s+/).filter(Boolean),out=[];for(const w of T){if(/^[.·,-]$/.test(w)){out.push('·');continue}const p=plain(w);if(p.length<2)return null;const all=[...new Set([...Object.values(REGLAS).flatMap(r=>r.rotulo),...SUELTAS])].filter(n=>!/^(ITORIO|MITORIO|ANO|DORM)$/.test(n)),b=all.map(n=>[lev(p,n),n]).sort((x,y)=>x[0]-y[0])[0];if(b[0]>(b[1].length<4?0:b[1].length<6?1:b[1].length<9?2:3))return null;out.push(ACENTO[b[1]]||b[1])}return out.some(w=>w!=='·')?out.join(' '):null}
