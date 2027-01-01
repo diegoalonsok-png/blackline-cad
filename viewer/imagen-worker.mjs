@@ -1,5 +1,5 @@
 /* Blackline · lee la imagen fuera de la pantalla, para que la página nunca se trabe. */
-import {readImage,drawing,organise,dxf,scaleOf} from '/convert/plano-imagen.mjs?v=8';
+import {readImage,drawing,organise,dxf,scaleOf} from '/convert/plano-imagen.mjs?v=9';
 import {withPage} from '/cad-pagina.mjs?v=1';
 let R=null;
 /* El DXF sale con hoja: sin ella ningún CAD lo imprime. */const page=t=>{const b=withPage(new TextEncoder().encode(t));return new TextDecoder('latin1').decode(b)};

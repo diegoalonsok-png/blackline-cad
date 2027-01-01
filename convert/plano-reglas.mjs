@@ -9,7 +9,7 @@ export const REGLAS={
  cocina:{rotulo:['COCINA','KITCHEN','KITCHENETTE','KUCHE','CUCINA','COZINHA','CUISINE'],pista:['hob','fridge'],uno:['hob','sink','fridge'],lleva:['hob','sink','fridge'],no:['bed','wc','bidet','tub','shower','basin','vanity','wardrobe']},
  estar:{rotulo:['ESTAR','LIVING','COMEDOR','SALON','SALA','LOUNGE','DINING','SOGGIORNO','WOHNZIMMER','SEJOUR'],pista:['sofa','dining'],uno:[],lleva:[['sofa','armchair'],'dining'],no:['wc','bidet','tub','shower','basin','vanity','bed','hob','fridge','sink','counter']},
  lavadero:{rotulo:['LAVADERO','LAUNDRY','UTILITY','LAVANDERIA'],pista:[],uno:[],lleva:['washer'],no:['bed','wc','bidet','tub','shower','sofa','wardrobe','hob','fridge']},
- paso:{rotulo:['HALL','PASILLO','PASO','CORRIDOR','PALIER','FLUR','RECIBIDOR'],pista:[],uno:[],lleva:[],no:['wc','bidet','tub','shower','bed','hob','fridge','sink']}};
+ paso:{rotulo:['HALL','PASILLO','PASO','CORRIDOR','PALIER','FLUR','RECIBIDOR'],pista:[],uno:[],lleva:[],no:['wc','bidet','basin','vanity','tub','shower','washer','bed','hob','fridge','sink']}};
 /** Medidas en metros: la bañera es larga y grande, la ducha casi cuadrada, el lavatorio chico. */
 export const MEDIDAS={tub:{largo:[1.35,2],ancho:[.6,.95],forma:[1.55,3]},shower:{largo:[.68,1.4],ancho:[.65,1.25],forma:[1,1.55]},basin:{largo:[.32,.85],ancho:[.26,.62],forma:[1,2.2]},bed:{largo:[1.75,2.3],ancho:[.72,2.1],forma:[.9,2.9]}};
 export const mide=(kind,b)=>{const m=MEDIDAS[kind],L=Q.big(b),S=Q.low(b),f=L/S;return !m||L>=m.largo[0]&&L<=m.largo[1]&&S>=m.ancho[0]&&S<=m.ancho[1]&&f>=m.forma[0]&&f<=m.forma[1]};
