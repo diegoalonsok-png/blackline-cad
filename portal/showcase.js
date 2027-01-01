@@ -152,7 +152,8 @@ function filmControls(frame) {
   progress();
 }
 
-document.querySelectorAll('.film').forEach(filmControls);
+// A faulty card must not stop the others.
+document.querySelectorAll('.film').forEach(frame => { try { filmControls(frame); } catch (error) { console.warn('FILM', error); } });
 
 let setup;
 const syncFilms = () => document.dispatchEvent(new Event('portal-studio'));
