@@ -79,7 +79,7 @@ test('Tour assets, anchors, native controls and accessible descriptions exist',(
   assert.equal(new Set(ids).size,ids.length);
   for(const [,id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(id),id);
   const films=[...html.matchAll(/<video ([^>]+)>/g)];
-  assert.equal(films.length,34); // 32 tours, the DWG/DXF Viewer tutorial and the DWG-to-sheets tutorial.
+  assert.equal(films.length,36); // 32 tours, the DWG/DXF Viewer, DWG-to-sheets, photo-to-DWG and Mind house tutorials.
   const viewer=html.match(/<figure class="film" data-film="viewer">\s*<video ([^>]+)>/);assert.ok(viewer,'Viewer tutorial included');
   for(const attribute of ['src="media/viewer-en.mp4"','data-src-es="media/viewer-es.mp4"','poster="media/viewer-en.webp"','data-poster-es="media/viewer-es.webp"','aria-describedby="viewer-info"'])assert.ok(viewer[1].replace(/\?v=[\w-]+/g,'').includes(attribute),attribute);
   assert.ok(ids.includes('viewer-info'));

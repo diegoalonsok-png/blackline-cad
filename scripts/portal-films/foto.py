@@ -1,0 +1,17 @@
+# De una foto de un plano a DWG: abrir, enderezar, comparar y guardar. Lo ejecuta film.py.
+OUT=f'foto-dwg-{L}'
+g.close();g=c.new_page();quiet(g)
+def swap(sec=.35):old=R.img;R.shot(g);fade(old,sec)
+def ready():g.wait_for_function("['ok','warn','error'].includes(document.getElementById('image-status').dataset.kind)",timeout=90000);time.sleep(.5)
+g.goto(B+'/viewer-legacy/',wait_until='networkidle');time.sleep(1.2)
+if g.evaluate("document.documentElement.lang")!=L:g.locator('#language').click();time.sleep(.5)
+R.cur=(W*.6,H*.7);R.shot(g);cap(T('De una foto a un plano CAD','From a photo to a CAD plan'),T('La imagen no sale de tu computadora','The picture never leaves your computer'));R.hold(2)
+R.mark();g.set_input_files('#start-file',str(HERE/'capturas'/'foto-plano.jpg'));ready();g.evaluate("BLACKLINE_IMAGE.peek()");swap(.5);cap(T('1. Abrí la foto','1. Open the photo'),T('Aunque esté tomada de costado','Even if it was taken at an angle'));R.hold(1.8)
+R.mark();bt=g.locator('#image-quad-go');move(g,*center(bt),.7);click(g);time.sleep(1.2);swap();cap(T('2. Encuentra la hoja','2. It finds the sheet'),T('Podés correr cada esquina','You can drag every corner'));R.hold(1.6)
+bt=g.locator('#image-quad-ok');move(g,*center(bt),.6);click(g);time.sleep(.8);ready();g.evaluate("BLACKLINE_IMAGE.peek()");swap(.6);cap(T('Queda derecha y a escala','Straight and to scale'),T('La medida sale de las cotas del plano','The size is read from the written dimensions'));R.hold(2)
+R.mark();h=g.locator('#image-handle');x,y=center(h);move(g,x,y,.5);g.mouse.down();cap(T('3. Compará','3. Compare'),T('A la izquierda la foto, a la derecha el CAD','The photo on the left, the CAD on the right'));v=g.locator('#image-plan').bounding_box();move(g,v['x']+v['width']*.5,y,1.6,live=True,every=2);R.hold(.8);move(g,v['x']+8,y,1.6,live=True,every=2);g.mouse.up();R.hold(.4)
+camto(.9,(v['x']+v['width']*.27,v['y']+v['height']*.56,760));cap(T('Muros, puertas, escalera y artefactos','Walls, doors, stairs and fixtures'),T('Cada cosa en su capa y en su bloque','Each on its layer and in its block'));R.hold(2.4);camto(.8,(W/2,H/2,W))
+R.mark();cap(T('4. Guardalo','4. Save it'),T('DWG o DXF, en metros o en pies y pulgadas','DWG or DXF, in metres or in feet and inches'))
+bt=g.locator('#image-dwg');x,y=center(bt);camto(.7,(W-300,y+60,860));move(g,x,y,.7);click(g);g.wait_for_function("document.getElementById('image-status').dataset.kind==='ok'",timeout=60000);time.sleep(.6);swap();R.hold(1.4)
+bt=g.locator('#image-xlsx');move(g,*center(bt),.5);click(g);time.sleep(3.5);swap();cap(T('Y la planilla de Excel','And the Excel workbook'),T('Ambientes, puertas, ventanas, muros y materiales','Rooms, doors, windows, walls and materials'));R.hold(1.8)
+bt=g.locator('#image-pdf');move(g,*center(bt),.5);click(g);time.sleep(4);swap();cap(T('PDF a escala, SVG y PNG','PDF to scale, SVG and PNG'),T('Listo para imprimir a 1:100','Ready to print at 1:100'));R.hold(2)
