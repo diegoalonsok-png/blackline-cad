@@ -1391,6 +1391,8 @@
     webItems=mergeSharedHousePlans(webItems,sharedResidentialPlans(data.rows,raw,webArea,true).filter(x=>!Number.isFinite(x.area)));
    }
    webItems=mine.filter(x=>sitePlanMatches(x,raw,webArea)).concat(webItems);
+   // Sin plantas, prueba la misma idea con otras palabras o en el otro idioma.
+   if(!webItems.length&&window.BlacklineBucle)for(const r of window.BlacklineBucle.reformular(raw)){const L=candidates.filter(x=>sitePlanMatches(x,r.q,webArea));if(L.length){webItems=L;break;}}
    webStatus=webItems.length?'':T('No matching plans in the site library.','No hay plantas para esta búsqueda en el site.');paintWeb();
    if(data.errors?.length){const label=el.querySelector('.ft span');if(label)label.title=T('Unavailable collections: ','Colecciones no disponibles: ')+data.errors.join(', ');}
   }catch(e){if(epoch===webEpoch){webStatus=T('Plans site unavailable. Retry or open the site.','Site de plantas no disponible. Reintentá o abrí el sitio.');paintWeb();}}

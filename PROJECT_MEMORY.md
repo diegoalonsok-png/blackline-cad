@@ -644,3 +644,7 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - En el conversor: abrir en CAD2D3D, en Styles y en Axo; guardar en Plans y en Blocks (todos los bloques distintos, o el elegido). En Mind: «guardá esta planta en Plans».
 - La unidad (metros, pies y pulgadas, pulgadas) se elige al lado de guardar y se recuerda en `blackline-unidad`, también en Plans y Blocks.
 - `connect-src` lleva `blob:` para que ArqAssist pueda abrir esas plantas.
+
+## Búsquedas que se corrigen solas (1 ene 2027)
+- `search/bucle.js`: mide cuánto hablan los resultados de lo que se preguntó; si no alcanza, reformula (núcleo, otro idioma, palabra de otro país, versión corta), busca otra vez y suma sólo lo que responde. Hasta tres vueltas. Guarda en el navegador qué clase de reformulación sirvió, nunca las búsquedas.
+- Lo usan Search (web y biblioteca propia), las plantas de ArqAssist y el listado de bloques de Mind.
