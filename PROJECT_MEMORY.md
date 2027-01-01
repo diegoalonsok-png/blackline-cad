@@ -515,3 +515,7 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - El termotanque o calefón dibujado en la planta fija su lugar en aguas y en gas.
 - `axo/reglas-cocina.mjs`: lecturas dudosas corregidas por ambiente (cama con pileta adentro = isla; «lavarropas» en línea con la heladera sin otro anafe = cocina).
 - Corrección del responsable (31 dic, noche): **medidor sobre la pared, nunca suelto**; en AR/EU en la fachada más saliente, del lado de la cocina; cañería por el muro de ese lado, directo a la cocina y al calefón o termotanque, **sin cruzar la planta**; cocina sobre la mesada; termotanque al lado de la cocina (también en aguas). La isométrica se sacó de la lámina (`isoGas` queda en el código).
+- Calentador **colgado con la base a 1,20 m, nunca al piso** (gas y aguas); en USA el termotanque va sobre base de 18" (IRC/IFGC: fuente de ignición a 18" en garajes) y el calefón a 1,20 m. Las normas consultadas no fijan altura: es regla del responsable.
+- Reja de ventilación a 1 m o más del medidor.
+- Exportación de gas: capas `GAS_*` / `P-NGAS-*`, cada objeto en su bloque, todo PorCapa; `data-pipe-mm` exporta el caño con su ancho real (también en aguas) y `data-pipe-edge` no se exporta. Probado en DXF y DWG, abierto en CAD2D3D y editado con un lector independiente.
+- Botón «Bordes» y menú derecho: mostrar u ocultar los bordes de todos los viewports o sólo del elegido.
