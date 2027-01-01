@@ -1,5 +1,5 @@
 /* Dibujo de la instalación de aguas: plano general, referencias, planilla y notas. Todo es vector; cada sistema en su capa y su color. Medidas en mm de papel. */
-import {SYSTEMS,ORDER,RULES,sizeText,pipeText,bothSizes,nominalOf,materialTag,materialOf,MATERIALS,nameOf,mark,auditWater,slopeUS,drains,metres,FLOW,DU,HS4,WSFU} from './aguas.mjs?v=9';import {pipework,pipeArt,outer,fittingList} from './accesorios.mjs?v=1';
+import {SYSTEMS,ORDER,RULES,sizeText,pipeText,bothSizes,nominalOf,materialTag,materialOf,MATERIALS,nameOf,mark,auditWater,slopeUS,drains,metres,FLOW,DU,HS4,WSFU} from './aguas.mjs?v=10';import {pipework,pipeArt,outer,fittingList} from './accesorios.mjs?v=1';
 const F=n=>(Math.round(n*100)/100).toString(),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),path=(Q,z)=>'M'+Q.map(q=>F(q[0])+' '+F(q[1])).join('L')+(z?'Z':'');
 export const layersOf=v=>Object.fromEntries(ORDER.map(k=>[k,{on:v?.[k]?.on!==false,w:Math.max(.3,Math.min(4,+v?.[k]?.w||1))}]));
 const base_={cold:.4,hot:.4,sewer:.42,vent:.4,storm:.6},PIPE_EDGE={cold:'#00008c',hot:'#7d0820'},DEEP={sewer:'#8e0f04',second:'#4d3014',storm:'#7a5c00',vent:'#00702a'},wide=(r,E)=>drains(r)?(r.size>=(E.unit==='in'?3:100)?.85:r.size>=(E.unit==='in'?2:60)?.6:.42):r.sys==='storm'?.75:r.sys==='cold'||r.sys==='hot'?(r.n>6?.62:r.n>2?.5:.36):base_[r.sys];

@@ -1,4 +1,4 @@
-import {dress} from './capas.mjs?v=1';import {cleanMepSymbol,mepSymbolDxfRecords,mepSymbolLayer} from './mep-symbols.mjs?v=1';
+import {kitchenRules} from './reglas-cocina.mjs?v=1';import {dress} from './capas.mjs?v=1';import {cleanMepSymbol,mepSymbolDxfRecords,mepSymbolLayer} from './mep-symbols.mjs?v=1';
 import {isSpiral,spiralSpec} from './spiral-stair.mjs';
 import {mepSystem,colourHex} from './mep-sheet.mjs?v=3';
 import {observedBowls} from './basin-evidence.mjs';
@@ -22,7 +22,8 @@ function bent(e){const P=e.pts;if(e.closed||P.length<5||P.length>200)return null
 /** Entidades del lector DXF → tramos en metros, centrados en el origen. */
 /* El contorno cerrado del que salió cada línea: las mesadas y los placares que se tocan siguen siendo piezas distintas. */
 const OWN=new WeakMap();let CUR=null;
-export function planOf(d){/* El capataz pasa a nuestras capas y bloques la planta que no las trae. */if(!d.single)d=dress(d);d=interpret(d,d.k||(MM[d.unitCode]||0)/1000);const L=new Map((d.layers||[]).map(l=>[l.name,l])),S=[],A=[],O=[],T=[],V_=[];let rgb=null;const put=(a,b,l,src)=>{const v=[a.x,a.y,b.x,b.y];if(v.every(Number.isFinite)&&Math.hypot(v[2]-v[0],v[3]-v[1])>1e-9){const s=[...v,l,src??-1,...(mepSystem(l)&&rgb?[rgb]:[])];if(CUR)OWN.set(s,CUR);if(src>=0)T.push(s);if(!GREEN.test(l)||!d.inserts||src<0||S.length<30000)S.push(s)}};
+export function planOf(d){const p=planRaw(d);if(p?.things)p.things=kitchenRules(p.things);return p}
+function planRaw(d){/* El capataz pasa a nuestras capas y bloques la planta que no las trae. */if(!d.single)d=dress(d);d=interpret(d,d.k||(MM[d.unitCode]||0)/1000);const L=new Map((d.layers||[]).map(l=>[l.name,l])),S=[],A=[],O=[],T=[],V_=[];let rgb=null;const put=(a,b,l,src)=>{const v=[a.x,a.y,b.x,b.y];if(v.every(Number.isFinite)&&Math.hypot(v[2]-v[0],v[3]-v[1])>1e-9){const s=[...v,l,src??-1,...(mepSystem(l)&&rgb?[rgb]:[])];if(CUR)OWN.set(s,CUR);if(src>=0)T.push(s);if(!GREEN.test(l)||!d.inserts||src<0||S.length<30000)S.push(s)}};
  /* el muro curvo se parte en tramos de unos 30 cm, que siguen la curva */const K0=d.k||(MM[d.unitCode]||0)/1000;for(const e of d.entities){CUR=e.type==='polyline'&&e.closed&&(e.pts||[]).length>=4?e:null;const l=L.get(e.layer);if(l&&(l.visible===false||l.frozen)||HIDE.test(e.layer||''))continue;const n=e.layer||'0';rgb=colourHex(e.color)||colourHex(l?.color);
   // Árboles dibujados sin bloque: un círculo o una copa cerrada en la capa de vegetación.
   if(!(e.src>=0)&&/arbol|árbol|tree|veget|palmer|forest/i.test(n)){if(e.type==='circle')V_.push([e.c.x,e.c.y,e.r*2]);else if(e.type==='polyline'&&e.closed&&e.pts.length>5){const X=e.pts.map(q=>q.x),Y=e.pts.map(q=>q.y),w=Math.max(...X)-Math.min(...X),h=Math.max(...Y)-Math.min(...Y);if(Math.min(w,h)>Math.max(w,h)*.6)V_.push([(Math.max(...X)+Math.min(...X))/2,(Math.max(...Y)+Math.min(...Y))/2,(w+h)/2])}}
@@ -154,6 +155,7 @@ export function placeThings(things,W,inside,labels=[]){const wall=(x,y)=>{let m=
   else if(L/S>1.18&&S>=.28&&L<=.85&&(said(/ba[ñn]o|toilet|bath|\bwc\b/i,2.2)||near(/^(basin|bidet|shower|tub)$/,1.9)))t.k='wc'}
  /* Una mesa con sus sillas ya dibujadas no agrega otras encima. */
  for(const t of T)if(t.k==='dining'&&chairs.filter(c=>c.k==='chair'&&edge(t,c).gap<.6).length>=2)t.loose=true;
+ /* El ambiente decide lo dudoso: cocina en línea con la heladera, isla con pileta. */kitchenRules(T).forEach((q,i)=>{if(q!==T[i])T[i].k=q.k});
  return T.filter(t=>t.k!=='tree'||trees.push(t)<=60).map(t=>{const long=t.w>=t.d,L=Math.max(t.w,t.d),S=Math.min(t.w,t.d);
   // El lado largo del dibujo corresponde al ancho (sofá, mesada) o al fondo (cama, inodoro) de la pieza.
   const deep=/^(bed|wc|bidet)$/.test(t.k),base=t.r+((deep?!long:long)?0:90),opts=/chair/.test(t.k)?[0,90,180,270]:Math.abs(L-S)<.12?[0,90,180,270]:[0,180];let best=null;const near=t.k==='chair'?boardOf(t):null;
