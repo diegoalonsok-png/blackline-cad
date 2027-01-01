@@ -16,5 +16,5 @@ const ok=v=>v===undefined||v>.03&&v<30;
 export async function drawOne(i,{es=true,ask,seed}={}){if(i.piece){const P=PIECES.find(p=>p.id===i.piece);return design(P,{w:ok(i.w)?i.w:undefined,d:ok(i.d)?i.d:undefined,es,seed,seats:i.seats})}
  const r=await ask?.(i.say);if(!r?.strokes)return null;const p=dictate(new Pen(),r.strokes),W=i.w||(!i.d&&r.width)||0,D=i.d||0,b=fitTo(occlude(p.e.filter(e=>!e.pts||e.pts.length>1)),W,W&&D?D:0),c=D&&!W?fitTo(b.ents,b.w*D/b.d,D):b,f=v=>v.toFixed(2).replace('.',es?',':'.'),n=(es?r.name_es:r.name_en)||i.say;return {id:'pedido',cat:'other',name:`${n[0].toUpperCase()+n.slice(1)} ${f(c.w)} × ${f(c.d)}`,...c}}
 /** El bloque como DXF: una sola inserción, con sus tres espesores. */
-export async function dxfOf(b){const P=await import('/convert/plano-imagen.mjs?v=12'),LW=[0,30,13,5],E=b.ents.map(e=>({...e,lw:LW[e.w||2],layer:'MOBILIARIO'}));return P.dxf({entities:E,blocks:[{name:b.name.normalize('NFD').replace(/\p{M}/gu,''),layer:'MOBILIARIO',ids:E.map((_,i)=>i)}]})}
+export async function dxfOf(b){const P=await import('/convert/plano-imagen.mjs?v=13'),LW=[0,30,13,5],E=b.ents.map(e=>({...e,lw:LW[e.w||2],layer:'MOBILIARIO'}));return P.dxf({entities:E,blocks:[{name:b.name.normalize('NFD').replace(/\p{M}/gu,''),layer:'MOBILIARIO',ids:E.map((_,i)=>i)}]})}
 export {svg,PIECES};
