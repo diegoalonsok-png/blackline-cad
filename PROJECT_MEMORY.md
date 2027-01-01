@@ -19,6 +19,11 @@ Elevar CAD2D3D BIM (https://blackline-cad.org/) de la valoración de referencia 
 - Actualizar este registro al concluir cada cambio significativo: fecha UTC, objetivo, archivos, commit/PR, pruebas y resultados reales, limitaciones y próximo paso. Mantener un historial compacto, sin datos personales, claves o conversaciones privadas.
 - No atribuir una puntuación global a una prueba parcial ni declarar publicado lo no verificado. No realizar gastos no autorizados.
 
+## Enlaces de la suite y el conversor (1 ene 2027 UTC, PR #1095)
+- Portal, Convert y las dos guías enlazan el conversor de imágenes según el idioma. El enlace de Viewer Legacy sigue disponible y fuera del índice. Se conserva su motor y la portada actual.
+- La prueba portal-discovery recorre los seis mapas desde el portal mediante enlaces HTML. Antes faltaban tres destinos. Ahora se alcanzan las 445 páginas en tres enlaces o menos. Pasaron 59 pruebas y el control de anuncios.
+- Se pidió a Google el rastreo de /jpg-a-dwg/ y /image-to-cad/. Comprobar la indexación más adelante.
+
 ## Ciclo de confianza: Modelo → Comprobaciones → Memoria → Entorno de ejecución → Bucles → Trabajo en el que puedes confiar
 
 - **Modelo:** identificar el modelo neuronal o motor real, su versión, capacidades y límites; no confundir reglas con entrenamiento.
