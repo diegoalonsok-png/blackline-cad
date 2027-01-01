@@ -1438,8 +1438,6 @@ EXT.cancelArchitectureCommand=()=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')EXT.cancelArchitectureCommand()},true);
 let arqSkipProgram=false;
 EXT.drawArchitectureCommand=async (raw,forceNew=false)=>{
- // Una vivienda con su programa: primero la lista de ambientes, editable; recién después se arma y se ubica con un clic.
- if(!forceNew&&!arqSkipProgram&&/\d|\b(?:un|una|dos|tres|cuatro|cinco|one|two|three|four|five)\b/i.test(raw))try{const M=await import('/axo/programa.mjs?v=2'),d=M.asksDesign('armá una planta: '+raw),host=document.getElementById('canvasWrap');if(d&&host){const es=arqL('1','')==='1';document.getElementById('cadArqModels')?.remove();M.panel(host,{P:M.programOf(d),es,id:'cadArqPrograma',other:()=>{arqSkipProgram=true;EXT.drawArchitectureCommand(raw).finally(()=>{arqSkipProgram=false})},onDone:r=>{if(S().tool!=='select'||S().stage.length)CORE.cancelCadCommand?.();window.CAD2D_SPLIT_BRIDGE.armPaste({text:r.dxf,name:arqL('Planta nueva','New plan'),count:r.rows.length})}});return}}catch(e){console.warn('PROGRAMA',e)}
  // «casa de 90 m2»: se diseña y se muestran tres modelos; las casas guardadas quedan en el botón del cuadro.
  const area=arqSimpleHouseArea(raw);
  const savedHouse=arqSavedHouseRequest(raw);if(savedHouse){arqOpenHouseGallery(savedHouse);return;}
@@ -2153,6 +2151,11 @@ function arqRouteOf(raw){
 }
 window.CAD2D_ARQ_ROUTE=raw=>{const r=arqRouteOf(raw);return {kind:r.kind,area:r.area||null,length:r.length||null,category:r.category||null,object:r.object||null,docs:r.docs?String(r.docs.kind||r.docs.type||r.docs):null}};
 window.CAD2D_ARQ_SOLVE_PREVIEW=async raw=>{const plan=await solveArchitecture(String(raw||''));return {walls:plan.walls?.length||0,openings:plan.openings?.length||0,blocks:plan.blocks?.length||0,rooms:plan.rooms?.length||0,assumptions:plan.assumptions||[],warning:plan.warning||'',areaFits:plan.areaFits||[],variantDiversity:plan.variantDiversity||[],variantSummary:arqVariantSummary(plan)}};
+{const arqDrawNow=EXT.drawArchitectureCommand;EXT.drawArchitectureCommand=async(raw,forceNew=false)=>{
+ // Una vivienda con su programa: primero la lista de ambientes, editable; recién después se arma y se ubica con un clic.
+ if(!forceNew&&!arqSkipProgram&&/\d|\b(?:un|una|dos|tres|cuatro|cinco|one|two|three|four|five)\b/i.test(raw))try{const M=await import('/axo/programa.mjs?v=2'),d=M.asksDesign('armá una planta: '+raw),host=document.getElementById('canvasWrap');if(d&&host){const es=arqL('1','')==='1';document.getElementById('cadArqModels')?.remove();M.panel(host,{P:M.programOf(d),es,id:'cadArqPrograma',other:()=>{arqSkipProgram=true;EXT.drawArchitectureCommand(raw).finally(()=>{arqSkipProgram=false})},onDone:r=>{if(S().tool!=='select'||S().stage.length)CORE.cancelCadCommand?.();window.CAD2D_SPLIT_BRIDGE.armPaste({text:r.dxf,name:arqL('Planta nueva','New plan'),count:r.rows.length})}});return}}catch(e){console.warn('PROGRAMA',e)}
+ return arqDrawNow(raw,forceNew);
+}}
 /* Puente para Axo: el mismo motor de ARQASSIST, sin interfaz. Axo abre el CAD en un marco oculto (?arqBridge=1),
    pide propuestas o plantas guardadas y se lleva la elegida como DXF. No toca el dibujo ni la copia local de la persona. */
 if(new URLSearchParams(location.search).has('arqBridge')&&window.parent!==window){
