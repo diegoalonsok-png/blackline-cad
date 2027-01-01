@@ -623,3 +623,11 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `claseDe()` decide planta, objeto, dibujo de líneas o escena. Una planta nunca pasa por el bucle de objetos.
 - En Mind, «pasala a dxf/dwg» entrega archivos con cualquier imagen; antes, sin muros, no daba nada.
 - Reconocedor de piezas `piezas-3.bin` (clase barra): en 12 plantas propias, 91,5 % encontradas y 95,5 % correctas; el anterior, 90,2 y 93,9.
+
+## Plantas de foto a CAD, en bucle y en cuatro pasos (1 ene 2027)
+- `convert/imagen-limpia.mjs`: saca sombra, papel teñido y grano. `limpiar()` devuelve null si la hoja ya está limpia.
+- `planta()` en `viewer/imagen-worker.mjs`: lee, limpia, vuelve a leer, sube o baja el contraste mientras mejore y se queda con la lectura que nombra más piezas y explica mejor la tinta. Medido con 11 plantas propias ensuciadas a propósito: piezas encontradas 64,5 % sin limpiar y 78,4 % con la primera limpieza; el bucle elige además entre contrastes.
+- `consenso()` en `convert/plano-reconocer.mjs`: la red mira cuatro veces (más chico, más grande, en espejo) y vota.
+- `convert/plano-muros.mjs`: espesor parejo, como en la imagen o a medida; el eje no se mueve.
+- Panel en cuatro pasos (`viewer/imagen-pasos.mjs`): limpiar, medir, revisar, guardar. Recorte, imagen detrás con opacidad, lista de leído / supuesto / afuera, y capas que se apagan antes de guardar. DWG y DXF siempre a mano.
+- Direcciones propias: `/jpg-a-dwg/` y `/image-to-cad/`, generadas con `node scripts/paginas-imagen-cad.mjs` desde `viewer-legacy/index.html`. Correrlo después de tocar esa página. `/viewer-legacy/` sigue andando.

@@ -1,7 +1,7 @@
 /* Blackline · de una imagen (JPG, PNG o PDF escaneado) a un dibujo CAD de verdad (31 dic 2026).
    No sigue el borde de la tinta: lee cada línea por su eje, con rectas, arcos y círculos, y los muros llenos como sus dos caras.
    Después el capataz (axo/capas.mjs) pone cada cosa en su capa y en su bloque. Todo corre en el equipo de la persona. */
-import {plan2D,styleOf,PIECE_LAYERS} from '../axo/capas.mjs?v=2';
+import {unificar} from './plano-muros.mjs?v=1';import {plan2D,styleOf,PIECE_LAYERS} from '../axo/capas.mjs?v=2';
 import {pieces,draw,boxOf,openings,door,flights} from './plano-piezas.mjs?v=11';
 import * as Q from './plano-chequeo.mjs?v=3';
 import {ambientes,nombrar,prohibido,faltan,mide,rotuloLimpio,REGLAS} from './plano-reglas.mjs?v=4';
@@ -142,7 +142,7 @@ function missed(line,w,h,lw,L){const c=new Uint8Array(w*h),r=Math.max(2,Math.rou
 
 /** Endereza, pone a escuadra y pasa a metros con el eje y hacia arriba. k = metros por píxel. */
 export function drawing(R,k){const t=Math.abs(R.tilt)>.12?-R.tilt*Math.PI/180:0,cx=R.w/2,cy=R.h/2,rot=p=>t?[cx+(p[0]-cx)*Math.cos(t)-(p[1]-cy)*Math.sin(t),cy+(p[0]-cx)*Math.sin(t)+(p[1]-cy)*Math.cos(t)]:p;
- const WL=R.walls.map(p=>t?right(p.map(rot),Math.max(1.3,R.lw*.45)):p),L=close(square(R.lines.map(s=>({...s,a:rot(s.a),b:rot(s.b),pts:s.pts?.map(rot)})),R.lw,WL),R.lw),xy=p=>({x:+((p[0]+.5)*k).toFixed(4),y:+((R.h-p[1]-.5)*k).toFixed(4)}),E=[];
+ const WU=unificar(R.walls.map(p=>t?right(p.map(rot),Math.max(1.3,R.lw*.45)):p),k,R.espesor),WL=WU.P;R.espesores=WU.lista;const L=close(square(R.lines.map(s=>({...s,a:rot(s.a),b:rot(s.b),pts:s.pts?.map(rot)})),R.lw,WL),R.lw),xy=p=>({x:+((p[0]+.5)*k).toFixed(4),y:+((R.h-p[1]-.5)*k).toFixed(4)}),E=[];
  for(const q of WL){if(q.length>2)E.push({type:'polyline',layer:'0',closed:true,pts:q.map(v=>xy([v[0]-.5,v[1]-.5])),solid:true})}
  for(const s of L)E.push({type:'line',layer:'0',a:xy(s.a),b:xy(s.b)});
  for(const c of R.curves){const o=xy(rot(c.c));if(c.type==='circle'){E.push({type:'circle',layer:'0',c:o,r:+(c.r*k).toFixed(4)});continue}const f=-(c.from+t),g=f-c.sweep;E.push({type:'arc',layer:'0',c:o,r:+(c.r*k).toFixed(4),a0:Math.min(f,g),a1:Math.max(f,g)})}
@@ -168,7 +168,7 @@ function boxes(E,joined=false){const X=[],Y=[],add=(a,b,f)=>{if(Math.abs(a.x-b.x
 
 /** La escala, afinada con la pedada de la escalera si hay una: 28 cm varía mucho menos que el ancho de una puerta. */
 /** red: los pesos del reconocedor, si están. Con ellos la escala sale de lo que mide cada mueble. */
-export function scaleOf(R,red=null){const mirada=(k,fija)=>{if(!red||!R.tone)return null;const q=reconocer(red,{tone:R.tone,solid:R.muro,w:R.w,h:R.h},k,{fija});R.net={k:q.k,D:q.D};return q};const g=guess(R),W_=R.read||=readWords(R),t=R.walls.length&&g?.by==='wall'?g.px:R.tk||0,ok=k=>(!t||t*k>.03&&t*k<.75)&&Math.max(R.w,R.h)*k>2&&Math.max(R.w,R.h)*k<250;R.dims=null;/* Las cotas escritas mandan: con ellas la escala es exacta. */const D=dimensions(R,W_),s=scaleFrom(D,ok,g?.k||0,/* El espesor de un muro varía más que el ancho de una puerta. */g?.by==='wall'?.35:0);if(s){R.dims=s.list;mirada(s.k,true);return {k:s.k,by:'dim',n:s.n}}if(!g)return null;
+export function scaleOf(R,red=null,{votar=true}={}){const mirada=(k,fija)=>{if(!red||!R.tone)return null;const q=reconocer(red,{tone:R.tone,solid:R.muro,w:R.w,h:R.h},k,{fija,votar});R.net={k:q.k,D:q.D};return q};const g=guess(R),W_=R.read||=readWords(R),t=R.walls.length&&g?.by==='wall'?g.px:R.tk||0,ok=k=>(!t||t*k>.03&&t*k<.75)&&Math.max(R.w,R.h)*k>2&&Math.max(R.w,R.h)*k<250;R.dims=null;/* Las cotas escritas mandan: con ellas la escala es exacta. */const D=dimensions(R,W_),s=scaleFrom(D,ok,g?.k||0,/* El espesor de un muro varía más que el ancho de una puerta. */g?.by==='wall'?.35:0);if(s){R.dims=s.list;mirada(s.k,true);return {k:s.k,by:'dim',n:s.n}}if(!g)return null;
  let best=g;try{const F=flights(drawing(R,g.k).entities);if(F.length){const m=F.map(f=>f.m).sort((a,b)=>a-b)[F.length>>1],q=.28/m;if(q>.76&&q<1.32)best={...g,k:g.k*q,by:'stair'}}}catch{}
  /* Sin cotas ni escalera: la escala con la que más cosas miden lo que tienen que medir. */const q=mirada(best.k,best.by==='stair'),sure=q&&q.D.filter(o=>o.p>.45&&o.c!=='door').length;if(sure>=4)best={...best,k:q.k,by:best.by==='stair'?best.by:'fixtures'};else if(best.by==='wall'||best.by==='door'&&best.n<3){let top=null;for(const f of best.by==='door'?[1,.84,1.18]:[1,.72,.85,1.2,1.42,1.68,2]){const k=best.k*f;if(!ok(k))continue;let v=0;try{const o=organise(drawing(R,k),{sketch:true}),n=q=>o.count[q]||0;v=o.blocks.filter(b=>b.kind==='door').length*1.5+n('bed')*3+(n('wc')+n('bidet')+n('tub')+n('shower')+n('basin'))*2+(n('hob')+n('fridge')+n('sink'))*2+(n('sofa')+n('dining'))*1.5+n('armchair')-n('piece')*.4}catch{}v*=1-Math.abs(Math.log(f))*.12;if(!top||v>top.v+1e-9)top={v,f,k}}if(top&&top.v>2&&top.f!==1)best={...best,k:top.k,by:best.by==='door'?'door':'fixtures'}}
  /* Una cota leída a medias vale si coincide con eso. */const near=scaleFrom(dimensions(R,W_,.2).filter(d=>Math.abs(Math.log(d.k/best.k))<.05).map(d=>({...d,sure:.7})),ok);if(near){R.dims=near.list;return {k:near.k,by:'dim',n:near.n}}return best}
