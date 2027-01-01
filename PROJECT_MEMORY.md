@@ -584,3 +584,5 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Axo: PN fija y UP libera piezas (`pin:1` en la pieza). El número de grupo de cada pieza vive en el modelo (`k.gid`), no en el módulo.
 - Mind: si gpt-oss-120b no contesta, sigue Qwen 3.8 27B y después Gemma (`backup` en `functions/mind/think.js`). Nemotron 3 quedó afuera: Cloudflare lo dio de baja en nov 2026.
 - Conversor: guarda en metros, pies y pulgadas o sólo pulgadas, y escribe la medida de cada ambiente (capa COTAS-AMBIENTES). Vale también para el DWG.
+- Conversor (1 ene 2027): los muros se leen enteros y cada corte es un hueco (`gaps()` en `convert/plano-aberturas.mjs`); puerta y ventana se pegan al hueco y toman su ancho. 10 tipos de puerta y 11 de ventana, con nombre propio en el DXF. Cada bloque tiene ancho y fondo editables y la medida se puede escribir en el archivo (capa COTAS-PIEZAS). Dibujos de líneas claras: los muros salen del trazo oscuro y los muebles del claro (`faintness`).
+- Conversor: las piezas nuevas de la bandeja (28) salen del taller de bloques o de `more()` en `convert/plano-bloques.mjs`; su capa está en `MORE` y su grupo en `GROUPS`.
