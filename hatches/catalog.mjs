@@ -1,6 +1,6 @@
 /* Blackline Hatches · original architectural hatch patterns, drawn by rules from real sizes. No third-party pattern files are used.
    kind 'real': millimetres on site (a 240 mm brick is 240 mm). kind 'symbol': millimetres on paper; the drawing scale is applied when inserted. */
-import {weave} from './weave.mjs';
+import {weave} from './weave.mjs';import {mio} from './mios.mjs';
 export const CATS=[
  ['ansi','ANSI section lining','Norma ANSI','ANSI31 to ANSI38 and the material linings of ASME Y14.2, in paper millimetres','ANSI31 a ANSI38 y los rayados de materiales de ASME Y14.2, en milímetros de papel'],
  ['iso','ISO and DIN','Norma ISO y DIN','DIN 1356 building materials and ISO 128 line hatches, in paper millimetres','Materiales de obra según DIN 1356 y rayados de línea ISO 128, en milímetros de papel'],
@@ -22,7 +22,7 @@ export const CATS=[
 const S3=Math.sqrt(3),TAU=Math.PI*2;
 let LIST=null;
 export const all=()=>LIST||(LIST=make());
-export const byId=id=>all().find(p=>p.id===id)||null;
+export const byId=id=>/^hx-mio-/.test(id||'')?mio(id):all().find(p=>p.id===id)||null;
 function make(){
 const out=[],ids=new Set(),seen=new Set(),names=new Set();
 const add=(cat,slug,en,es,tile,o={})=>{const id='hx-'+cat+'-'+slug;if(ids.has(id))throw Error('repeated '+id);ids.add(id);const lines=weave(tile),mark=lines.map(l=>[l.a,l.x,l.y,l.dx,l.dy,...l.d].map(v=>v.toFixed(3)).join()).sort().join('|');

@@ -5694,7 +5694,7 @@ let cadHatchLibrary=null;
 function cadHatchDress(h){if(h.hatchStyle==='lib'&&cadHatchLibrary){h.dxfPattern=clone(cadHatchLibrary.pattern);if(cadHatchLibrary.ink)h.color=cadHatchLibrary.ink}return h}
 function cadHatchLibraryName(name){for(const id of ['hatchStyle','cadPropsHatchPattern'])for(const o of $(id)?.options||[])if(o.value==='lib')o.textContent=name}
 async function cadHatchLibraryUse(p,at){
- const [{byId},{toLines}]=await Promise.all([import('/hatches/catalog.mjs?v=2'),import('/hatches/weave.mjs')]),x=byId(p.id);if(!x)throw Error('Unknown hatch pattern');
+ const [{byId},{toLines}]=await Promise.all([import('/hatches/catalog.mjs?v=3'),import('/hatches/weave.mjs')]),x=byId(p.id);if(!x)throw Error('Unknown hatch pattern');
  const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:null,scale=x.kind==='symbol'?Math.max(1,Math.min(2000,Number(p.scale)||50)):1,name=/^es/i.test(document.documentElement.lang)?x.es:x.en;
  cadHatchLibrary={id:x.id,name,ink:hex(p.ink),fill:hex(p.fill),pattern:{name:x.pat,type:2,angle:0,scale:1,double:0,style:'lib',spacing:1,lines:toLines(x.lines,scale/U[state.unit])}};
  cadHatchLibraryName(name);$('hatchStyle').value='lib';$('hatchSpacing').value='1';$('hatchAngle').value='0';if(cadHatchLibrary.ink)$('hatchColor').value=cadHatchLibrary.ink;$('hatchStyle').dispatchEvent(new Event('change',{bubbles:true}));
@@ -5707,7 +5707,7 @@ async function cadHatchLibraryUse(p,at){
 /* Cambia el patrón de sombreados ya dibujados, con su fondo de color si lo trae. Lo usa el panel que se abre al tocar un sombreado. */
 const cadHatchTwin=(h,solid)=>state.entities.find(e=>e!==h&&e.type==='hatch'&&!e.wipeout&&(e.hatchStyle==='solid')===solid&&e.pts?.length===h.pts.length&&e.pts.every((q,i)=>dist(q,h.pts[i])<1e-6));
 async function cadHatchRestyle(ids,p){
- const [{byId},{toLines}]=await Promise.all([import('/hatches/catalog.mjs?v=2'),import('/hatches/weave.mjs')]),x=byId(p.id);if(!x)throw Error('Unknown hatch pattern');
+ const [{byId},{toLines}]=await Promise.all([import('/hatches/catalog.mjs?v=3'),import('/hatches/weave.mjs')]),x=byId(p.id);if(!x)throw Error('Unknown hatch pattern');
  const scale=x.kind==='symbol'?Math.max(1,Math.min(2000,Number(p.scale)||50)):1,name=/^es/i.test(document.documentElement.lang)?x.es:x.en,ink=x.ink||p.ink,out=[];saveHistory();
  for(const id of ids){let h=state.entities.find(e=>e.id===id);if(h?.type!=='hatch'||h.wipeout||layerFor(h).locked)continue;if(h.hatchStyle==='solid'){const t=cadHatchTwin(h,false);if(t)h=t}
   let back=h.hatchStyle==='solid'?null:cadHatchTwin(h,true);if(h.hatchStyle==='solid'&&x.fill){back=h;h={...clone(h),id:state.nextId++};state.entities.splice(state.entities.indexOf(back)+1,0,h)}
