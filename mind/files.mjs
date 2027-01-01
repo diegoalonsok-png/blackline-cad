@@ -1,5 +1,5 @@
 /* Blackline Mind · archivos. Todo se lee en este navegador: planos con el mismo lector de Axo, y textos de PDF, Word, Excel, CSV y texto. */
-import {survey,takeoff,brief} from './takeoff.mjs?v=1';import {csv,plain,table,workbook} from './table.mjs?v=1';
+import {survey,takeoff,brief} from './takeoff.mjs?v=2';import {csv,plain,table,workbook} from './table.mjs?v=1';
 const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(Error('script'));document.head.append(s)});
 const dwg=bytes=>partial=>new Promise((ok,no)=>{const w=new Worker('/cad-dwg-local-worker.js',{type:'module'}),end=(e,x)=>{clearTimeout(T);w.terminate();e?no(Error(e)):ok(x)},T=setTimeout(()=>end('time'),120000);w.onmessage=e=>e.data.error?end('dwg'):e.data.output?.byteLength?end(null,e.data.output):end('dwg');w.onerror=()=>end('dwg');const b=bytes.slice(0);w.postMessage({bytes:b,direction:'dwg-dxf',allowPartial:partial},[b])});
 const decode=b=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('windows-1252').decode(b)}};
@@ -8,7 +8,7 @@ export async function measure(model,spec,flat){const S=await import('/axo/sheets
 export async function readPlan(f,any=false){if(!window.CAD2DDxfParser)await script('/cad-dxf-parser.js?v=20261224-2');const b=await f.arrayBuffer();let x;if(/\.dwg$/i.test(f.name)){const go=dwg(b);x=decode(await go(false).catch(()=>go(true)))}else x=decode(b);
  const [P,C,M,U]=await Promise.all([import('/axo/plan.mjs'),import('/axo/check.mjs'),import('/axo/model.mjs'),import('/axo/muebles.mjs')]),flat=P.planOf(window.CAD2DDxfParser.parse(x,{explodeInserts:true,tagBlocks:true})),R=U.complete(flat,C.best(flat,P.raiseOf));if(!R.walls.length){if(any)return {dxf:x};throw Error('walls')}const spec={type:'blank',extra:P.piecesOf(R)};
  // La carpintería del plano ayuda a cerrar los ambientes; no se guarda con el modelo.
- Object.defineProperty(spec,'bars',{value:(await import('/axo/rooms.mjs')).barsOf(flat.segs)});return {spec,dxf:x,data:await measure(M.build(spec),spec,true)}}
+ Object.defineProperty(spec,'bars',{value:(await import('/axo/rooms.mjs')).barsOf(flat.segs)});const data=await measure(M.build(spec),spec,true);if(data&&!flat.levels)data.at=flat.at;return {spec,dxf:x,data}}
 const xml=s=>new DOMParser().parseFromString(s,'application/xml');
 async function office(f){await script('/convert/vendor/fflate.js');let big=false;const Z=window.fflate.unzipSync(new Uint8Array(await f.arrayBuffer()),{filter:q=>{if(!/\.(?:xml|rels)$/.test(q.name))return false;const ok=q.originalSize<1.2e8;if(!ok&&/^xl\/(?:worksheets|sharedStrings)/.test(q.name))big=true;return ok}}),at=n=>Z[n]?new TextDecoder().decode(Z[n]):'';
  if(/\.docx$/i.test(f.name))return {text:[...xml(at('word/document.xml')).getElementsByTagName('w:p')].map(p=>[...p.getElementsByTagName('*')].map(e=>e.nodeName==='w:t'?e.textContent:e.nodeName==='w:tab'?'\t':'').join('')).join('\n')};
