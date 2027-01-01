@@ -3067,6 +3067,7 @@ function blockInstanceGeometry(definition,ref){
  const w=Number(ref.params.width),h=Number(ref.params.depth);
  if(!Number.isFinite(w)||w<=0||w>1e8)return definition.entities;
  const base={layer:definition.libraryLayer0?'0':'openings',...(definition.libraryLayer0?{color:'#ffffff'}:{}),width:.05},P2=(x,y)=>P(x,y);
+ const own=(ref.params.tipo??param.defaults.tipo)&&window.CAD2D_APERTURES?.shape(param.kind,{...param.defaults,...ref.params},w,base);if(own)return own;
  const framed=(kind)=>{
   const t=Number(ref.params.frameWidth??param.defaults.frameWidth);
   const d=param.kind==='framed-window'?cadWindowDepthModel(ref,definition):Number(ref.params.frameDepth??param.defaults.frameDepth);
@@ -15003,7 +15004,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
 <script src="cad-tablas.js?v=20261218-estructura"></script><script src="cad-ficha.js?v=20261231-room-quantities3"></script><script src="cad-axo.js?v=20261224-kit"></script><script src="cad-transferir.js?v=20261229-sheet"></script><script src="cad-estilos.js?v=1"></script><script src="cad-entrada.js?v=20261224-1" defer></script><script src="cad-capas.js?v=20261230-us-profile1"></script>
 <script src="cad-bim.js?v=20261225-precision"></script>
-<script src="cad-aberturas-dxf.js?v=1"></script><script src="cad-aberturas.js?v=20261212-studio-openings"></script>
+<script src="cad-aberturas-tipos.js?v=1"></script><script src="cad-aberturas-dxf.js?v=2"></script><script src="cad-aberturas.js?v=20270101-tipos"></script>
 <!-- Legacy CALCOIA runtime retired; historical implementation retained in assets. -->
 <script src="cad-touch.js?v=20261203-gestures-v2"></script><script src="cad-quickbar.js?v=20261225-capataz"></script><script src="cad-cmd-resize.js?v=20261120-1850"></script><script src="cad-buy-guide.js?v=20261218-pro-bim"></script>
 <script src="cad-arq-tools.js?v=20261225-viewports"></script><script src="cad-block-browser.js?v=20261230-placares"></script><script src="cad2d-olimpiadas3-loader.js?v=20261124-demand-v11"></script>

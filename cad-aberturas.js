@@ -16,6 +16,7 @@ const TYPES=[
  {id:'window',icon:'▭',es:'Ventana corrediza',en:'Sliding window',kind:'framed-window',set:{mullion:false,vano:false,sliding:true}},
  {id:'mullion',icon:'◫',es:'Ventana con parteluz',en:'Window with mullion',kind:'framed-window',set:{mullion:true,vano:false,sliding:false}},
  {id:'vano',icon:'▯',es:'Vano libre',en:'Open bay',kind:'framed-window',set:{vano:true,mullion:false,sliding:false}},
+ ...(window.CAD2D_APERTURES?.types||[]),
 ];
 const defOf=e=>S().blocks?.[e?.blockName];
 // Known exported architectural openings have two rectangular jambs around
@@ -117,6 +118,7 @@ const choices=refs=>TYPES.filter(t=>refs.every(r=>family(r)===(t.kind==='framed-
 const k=()=>1000/CORE.U[S().unit]; // metros → unidades del modelo
 function typeOf(e){
  const info=openingInfo(e),p=info.params,kind=info.kind;
+ if(p.tipo)return 't-'+p.tipo;
  if(kind==='double-door')return 'double';
  if(kind==='swing-door')return p.mirror?'door-r':'door-l';
  return p.vano?'vano':p.mullion?'mullion':'window';
@@ -148,7 +150,7 @@ function swap(typeId,refs=selectedOpenings(),modelId=null){
  const name=definitionFor(type,refs,modelId);if(!name||!S().blocks[name]?.parametric)return 0;let n=0;
  for(const ref of refs){
   const info=openingInfo(ref),old=info.params;
-  const params={...S().blocks[name].parametric.defaults,...old,...type.set};
+  const params={...S().blocks[name].parametric.defaults,...old,...type.set};if(!type.tipo)delete params.tipo;
   // Profundidad del marco: ventana 12 cm, puerta 30 cm; nunca más que el muro.
   const wall=Number(ref.wallThickness)||old.frameDepth;
   params.frameDepth=info.centerOffset?old.frameDepth:Math.min(wall||Infinity,Number(old.frameDepth)||.12*k(),type.kind==='framed-window'?.15*k():Infinity);
@@ -185,9 +187,9 @@ const bar=(()=>{
   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const info=refs.length===1?openingInfo(refs[0]):null;
   const currentWidth=info?info.params.width*info.scale/k():null;
-  const cards=types.flatMap(t=>matchingModels(t).map(m=>({t,m}))).sort((a,b)=>Number.isFinite(currentWidth)?Math.abs(a.m.w-currentWidth)-Math.abs(b.m.w-currentWidth)||a.m.id.localeCompare(b.m.id):a.m.id.localeCompare(b.m.id));
+  const cards=types.flatMap(t=>matchingModels(t).slice(0,t.tipo?1:undefined).map(m=>({t,m}))).sort((a,b)=>(b.t.tipo?1:0)-(a.t.tipo?1:0)||(Number.isFinite(currentWidth)?Math.abs(a.m.w-currentWidth)-Math.abs(b.m.w-currentWidth)||a.m.id.localeCompare(b.m.id):a.m.id.localeCompare(b.m.id)));
   const w=refs.length===1?currentWidth:null;
-  el.innerHTML='<b>'+(refs.length===1?(family(refs[0])==='window'?L('Cambiar ventana','Replace window'):L('Cambiar puerta','Replace door')):refs.length+L(' aberturas seleccionadas',' selected openings'))+'</b><button type="button" data-close aria-label="'+L('Cerrar','Close')+'">×</button><span class="meta">'+(Number.isFinite(w)?L('Ancho: ','Width: ')+w.toFixed(2)+' m · ':'')+L('Conserva posición y hueco · el modelo se adapta al ancho existente','Preserves position and opening · model fits existing width')+'</span><div class="options">'+cards.map(({t,m})=>'<button type="button" data-swap="'+t.id+'" data-model="'+esc(m.id)+'" class="'+(refs.length===1&&refs[0].blockName.includes(m.id)&&cur.has(t.id)?'cur':'')+'">'+(window.CAD2D_OPENING_CATALOGUE?.preview?.(m.id)||preview(t))+'<span>'+esc(m.id)+'</span><small>'+esc(L(t.es,t.en))+' · '+m.w.toFixed(2)+' m '+L('nominal','nominal')+'</small></button>').join('')+'</div>'+
+  el.innerHTML='<b>'+(refs.length===1?(family(refs[0])==='window'?L('Cambiar ventana','Replace window'):L('Cambiar puerta','Replace door')):refs.length+L(' aberturas seleccionadas',' selected openings'))+'</b><button type="button" data-close aria-label="'+L('Cerrar','Close')+'">×</button><span class="meta">'+(Number.isFinite(w)?L('Ancho: ','Width: ')+w.toFixed(2)+' m · ':'')+L('Conserva posición y hueco · el modelo se adapta al ancho existente','Preserves position and opening · model fits existing width')+'</span><div class="options">'+cards.map(({t,m})=>'<button type="button" data-swap="'+t.id+'" data-model="'+esc(m.id)+'" class="'+(refs.length===1&&refs[0].blockName.includes(m.id)&&cur.has(t.id)?'cur':'')+'">'+(t.tipo?window.CAD2D_APERTURES.preview(t.tipo):window.CAD2D_OPENING_CATALOGUE?.preview?.(m.id)||preview(t))+'<span>'+esc(t.tipo?L(t.es,t.en):m.id)+'</span><small>'+esc(t.tipo?L('paramétrica','parametric'):L(t.es,t.en))+' · '+m.w.toFixed(2)+' m '+L('nominal','nominal')+'</small></button>').join('')+'</div>'+
   (!types.length?'<span class="meta">'+L('Seleccioná solo puertas o solo ventanas.','Select only doors or only windows.')+'</span>':'')+
   (refs.every(r=>family(r)==='door'&&!openingInfo(r).imported)?'<button type="button" data-flip>⇅ '+L('Invertir apertura','Flip opening')+'</button>':'');
  }
