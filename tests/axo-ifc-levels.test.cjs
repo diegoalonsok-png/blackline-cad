@@ -9,7 +9,8 @@ test('AXO IFC handoff preserves world Z including negative slab, assigned declar
  const slabs=r.filter(o=>o.type==='slab');assert.equal(slabs.find(o=>o.bimLevel.name==='PB').z,-.25);assert.equal(slabs.filter(o=>o.bimLevel.name==='PA'&&o.z===2.8).length,4);
  assert.deepEqual([...new Set(r.filter(o=>o.bimLevel).map(o=>o.bimLevel.name+'@'+o.bimLevel.elevation))].sort(),['PA@3.05','PB@0']);
  const known=r.filter(o=>o.ifcNativeProps?.NativeId?.startsWith('AXO:')&&o.ifcNativeProps.NativeType!=='mep-reference-2d'),mep=(k,l)=>known.filter(o=>o.ifcClass===k&&o.bimLevel?.name===l).length;
- assert.equal(known.length,55);assert.equal(new Set(known.map(o=>o.ifcNativeProps.NativeId)).size,55);
+ // 55 de instalaciones y la escalera, que ahora viaja con sus medidas.
+ assert.equal(known.length,56);assert.equal(new Set(known.map(o=>o.ifcNativeProps.NativeId)).size,56);
  for(const [k,pb,pa] of [['pipesegment',21,12],['lightfixture',5,5],['outlet',5,5],['electricdistributionboard',1,1]])assert.deepEqual([mep(k,'PB'),mep(k,'PA')],[pb,pa],k);
  const refs=r.filter(o=>o.ifcNativeProps?.NativeType==='mep-reference-2d');assert.equal(refs.length,2);assert.ok(refs.every(o=>!o.bimLevel),'2D display graphics remain references, not modelled storeys');
  const level=(r,o)=>r.filter(q=>q.type==='imported3d'&&q.ifcClass===o);assert.ok(level(r,'stair').every(o=>o.bimLevel?.name==='PB'));assert.equal(new Set(r.map(o=>o.id)).size,r.length);
@@ -40,7 +41,7 @@ test('Independent Web-IFC validates full AXO IFC4 classes, void/fill relations a
   for(const [k,a,b] of [['IFCWALL',7,8],['IFCSLAB',1,5],['IFCDOOR',4,4],['IFCWINDOW',9,9],['IFCPIPESEGMENT',21,12],['IFCLIGHTFIXTURE',5,5],['IFCOUTLET',5,5],['IFCELECTRICDISTRIBUTIONBOARD',1,1]])assert.deepEqual([list(k).filter(i=>labels.get(i)?.ifcStorey==='PB').length,list(k).filter(i=>labels.get(i)?.ifcStorey==='PA').length],[a,b],k+' containment');
   const identifiers=['IFCWALL','IFCSLAB','IFCDOOR','IFCWINDOW','IFCPIPESEGMENT','IFCLIGHTFIXTURE','IFCOUTLET','IFCELECTRICDISTRIBUTIONBOARD'].flatMap(k=>list(k).map(i=>api.GetLine(id,i).GlobalId.value));assert.equal(new Set(identifiers).size,identifiers.length);
   const found=new Set();api.StreamAllMeshes(id,m=>{let triangles=0;for(let i=0;i<m.geometries.size();i++){const g=api.GetGeometry(id,m.geometries.get(i).geometryExpressID);triangles+=g.GetIndexDataSize()/3;g.delete?.()}if(triangles)found.add(m.expressID)});
-  for(const k of ['IFCWALL','IFCSLAB','IFCSTAIR','IFCPIPESEGMENT','IFCLIGHTFIXTURE','IFCOUTLET','IFCELECTRICDISTRIBUTIONBOARD'])assert.ok(list(k).every(i=>found.has(i)),k+' geometry');
+  for(const k of ['IFCWALL','IFCSLAB','IFCSTAIRFLIGHT','IFCPIPESEGMENT','IFCLIGHTFIXTURE','IFCOUTLET','IFCELECTRICDISTRIBUTIONBOARD'])assert.ok(list(k).every(i=>found.has(i)),k+' geometry');
   const nativeIds=['IFCPIPESEGMENT','IFCLIGHTFIXTURE','IFCOUTLET','IFCELECTRICDISTRIBUTIONBOARD'].flatMap(k=>list(k).map(i=>labels.get(i)?.ifcNativeProps?.NativeId));assert.ok(nativeIds.every(i=>i?.startsWith('AXO:')));assert.equal(new Set(nativeIds).size,55);
   console.log('IFC4 complete-house audit',JSON.stringify({levels,counts,stairFlights:list('IFCSTAIRFLIGHT').length,rooms:list('IFCSPACE').length}));
   // A second IFC generated from the same geometry at a positive world datum.
