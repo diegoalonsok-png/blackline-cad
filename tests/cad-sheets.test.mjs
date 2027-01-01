@@ -17,7 +17,7 @@ test('elongated ISO and IRAM sizes, the municipal cover and the sheet typefaces'
  assert.ok(S.FONTS.length>=6&&S.FONTS.every(f=>!f.faces||f.faces.every(([u])=>existsSync(new URL('..'+u,import.meta.url)))));assert.match(S.font('osifont').css,/Osifont/);
  const svg=S.svg(M,'',{type:{font:'osifont',face:"@font-face{font-family:'Blackline Osifont';src:url(x)}"}});assert.match(svg,/data-bltype="osifont"><style>@font-face/);assert.match(svg,/\[data-bltype\] text,\[data-bltype\] tspan\{font-family:'Blackline Osifont'/);assert.ok(!S.svg(M).includes('<style>'));
  const d=S.dxf(M,1,{font:'osifont'});assert.match(d,/STYLE\r\n2\r\nBLACKLINE\r\n[\s\S]*osifont\.ttf/);assert.match(d,/7\r\nBLACKLINE\r\n/);
- const {TAG,TYPE,HEIGHTS}=await import('../axo/sheets.mjs');assert.ok(TAG.test('Sheet DIN/ISO A3×3 1:100'));assert.deepEqual(HEIGHTS.slice(0,5),[1.8,2.5,3.5,5,7]);assert.deepEqual(Object.keys(TYPE),['font','text','title','dim']);
+ const {TAG,TYPE,HEIGHTS}=await import('../axo/sheets.mjs');assert.ok(TAG.test('Sheet DIN/ISO A3×3 1:100'));assert.deepEqual(HEIGHTS.slice(0,5),[1.8,2.5,3.5,5,7]);assert.deepEqual(Object.keys(TYPE),['font','head','text','title','dim']);
  const ax=read('axo/sheets.mjs');assert.match(ax,/typeBar\(K,t,lang,el,\(\)=>compose\(\)\)/);assert.match(ax,/h=DIM;for\(const q of roomDims/);assert.match(ax,/zx=ox-4\*T0,h=DIM;/);assert.match(ax,/K\.dxf\(now\.S,1,\{font:TYPE\.font\}\)/);
  const cad=read('index.html');for(const n of ['A3x3','A0x2','LEGAL'])assert.match(cad,new RegExp('<select id="layoutPaper">[^]*?value="'+n+'"'));assert.match(cad,/A3x3:\[420,891\]/);
 });
