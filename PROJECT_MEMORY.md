@@ -638,3 +638,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Se baja desde el conversor, paso 4, y en Mind con «pasala a IFC».
 - Comprobado con IfcOpenShell 0.9 (esquema y reglas): 0 errores y toda la geometría válida en tres plantas convertidas. No se abrió en Revit ni en Archicad.
 - Supuestos: altura 2,70 m; antepecho 0,90 m; un nivel. Muros inclinados salen como muros, pero sin ambientes.
+
+## Enlaces de la suite y el conversor (1 ene 2027 UTC, PR #1095)
+- Portal, Convert y las dos guías enlazan el conversor de imágenes según el idioma. El enlace de Viewer Legacy sigue disponible y fuera del índice. Se conserva su motor y la portada actual.
+- La prueba portal-discovery recorre los seis mapas desde el portal mediante enlaces HTML. Antes faltaban tres destinos. Ahora se alcanzan las 445 páginas en tres enlaces o menos. Pasaron 59 pruebas y el control de anuncios.
+- Se pidió a Google el rastreo de /jpg-a-dwg/ y /image-to-cad/. Comprobar la indexación más adelante.
