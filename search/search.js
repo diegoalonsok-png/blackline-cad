@@ -942,4 +942,4 @@ document.addEventListener("keydown",e=>{
 });
 
 // Una pregunta que llega desde el CAD viene después del «#», que el navegador no envía al servidor.
-{const m=/^#q=(.+)$/.exec(location.hash);if(m){let q="";try{q=decodeURIComponent(m[1]).slice(0,300)}catch{}history.replaceState(null,"",location.pathname+location.search);if(q){$("q").value=q;$("q").dispatchEvent(new Event("input",{bubbles:true}));addEventListener("load",()=>setTimeout(()=>$("form").requestSubmit(),50))}}}
+{const m=/^#q=(.+)$/.exec(location.hash);if(m){let q="";if(new URLSearchParams(location.search).get("scope")==="images"){scope="images";updateScopes()}try{q=decodeURIComponent(m[1]).slice(0,300)}catch{}history.replaceState(null,"",location.pathname+location.search);if(q){$("q").value=q;$("q").dispatchEvent(new Event("input",{bubbles:true}));addEventListener("load",()=>setTimeout(()=>$("form").requestSubmit(),50))}}}
