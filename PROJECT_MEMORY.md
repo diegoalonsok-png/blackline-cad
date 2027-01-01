@@ -33,6 +33,10 @@ Elevar CAD2D3D BIM (https://blackline-cad.org/) de la valoración de referencia 
 - **Bucles:** recuperar la memoria anterior, experimentar, corregir, medir y conservar únicamente mejoras verificadas; limitar iteraciones y recursos, descartar regresiones y evitar duplicaciones.
 - **Trabajo en el que puedes confiar:** exigir evidencia reproducible, trazabilidad de commits, pruebas y estado de despliegue; declarar incertidumbres y bloqueos. No equiparar autoevaluación con validación independiente.
 
+## 2027-01-01 UTC — Mind, galería Aesthetic (PR #1185)
+- La tarjeta de cada planta en Mind dibuja seis muestras por página con el motor de Styles, en español e inglés. Incluye un ejemplo de Plans, selector de archivo, chat, escala, Original y vuelta a las muestras. Los efectos gráficos se guardan en SVG, PNG y PDF. Las copias DWG y DXF se dibujan con los colores y capas admitidos por el motor CAD.
+- Cambios acotados a mind, sus fechas y tests/mind-aesthetic.test.mjs. Se renderizaron 35 estilos sobre tres plantas. Las pruebas verifican la vuelta al original, el cambio de archivo y la lectura de exportaciones DWG y DXF. Pasaron 162 pruebas locales y se omitieron 3 por falta de Chrome local. En la vista previa se comprobó por clic y chat la selección de estilo, el retorno al original, la escala y el ancho móvil. Acceso directo al ejemplo local en /mind/?lang=es#estilos. Pendiente de decisión de publicación.
+
 ## 2026-11-28 — Cocinas residenciales DXF
 - Ocho variantes ref-kitchen-* añadidas en assets/arq-room-cad/v1, índice compartido por galería y ArqAssist; 826 entidades LINE/ARC/CIRCLE en metros, vistas SVG de la misma geometría. Reconstrucciones aproximadas de referencias, no calcos exactos. Capas A-WALLS, A-DOORS, A-WINDOWS, A-CASEWORK, A-EQUIPMENT, A-FIXTURES, A-FURNITURE. Entidades editables; no son bloques paramétricos nativos.
 - Índice 74cf164 y revisión de accesos 02c89c4; cad-block-browser.js 9b88839 actualiza caché del catálogo y ruta de búsquedas de ambientes. Las ocho plantas se leyeron con el parser real sin avisos, dos revisiones adicionales conservaron número de entidades y unidad.
