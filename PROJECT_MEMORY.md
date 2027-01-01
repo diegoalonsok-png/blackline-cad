@@ -605,3 +605,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `asksPlanList` (`mind/fotos.mjs`) entiende pisos, escalera, dormitorios, m², estilo y tipo.
 - IFC4 (`cad3d-lab.js`, `cad3dFixtureClass`): sanitarios a IFCSANITARYTERMINAL, heladera/lavarropas/anafe a IFCELECTRICAPPLIANCE, muebles con su tipo.
 - Conversor: un mueble sin nombre pasa sólo con contorno cerrado; islas de muro que no son columna se descartan; planos pintados por capas conservan el color cálido.
+
+## Banco contra la verdad, casas de dos plantas y bloques en polilíneas cerradas (1 ene 2027)
+- El conversor se mide contra las plantas propias de Plans (`assets/arq-tipologias/v1`, JPG + JSON con cada pieza en su lugar): de 79 % encontradas y 82 % correctas a 91 % y 93 % en 12 plantas. Reglas nuevas: color de capa como tinta, puerta sin arco dibujado = ventana, placard leído como sofá, escritorio con su silla, lavatorio doble, mesada del anafe a la heladera, nada dentro del vano.
+- Casas `amb-casa-2p-10`, `-11` y `-12` (`scripts/ambientes_casas.py`), diseño propio; Mind muestra primero las de dos plantas de la biblioteca y después las de la web.
+- `convert/bloque-trazo.mjs`: un dibujo pasa a bloque por las partes que encierra, en polilíneas cerradas; separa las vistas, descarta cotas y letras. El bloque y el archivo se llaman como lo que se pidió («Sillón»), en su capa.

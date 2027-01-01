@@ -1,6 +1,6 @@
 /* Blackline Mind · un plano en metros pasa a la costumbre de Estados Unidos, o al revés (1 ene 2027): cotas en pies y pulgadas, superficies en pies cuadrados
    y el dibujo en pulgadas a tamaño real. Trabaja sobre el DXF; muros, bloques y capas quedan iguales. */
-import {scaleDxf} from './ayudante.mjs?v=2';
+import {scaleDxf} from './ayudante.mjs?v=3';
 const flat=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 /** ¿Se pide cambiar de sistema de medidas el plano? {to:'us'|'m'} */
 export function asksUnits(q){const s=flat(q).replace(/[¿?¡!,]/g,' ').replace(/\s+/g,' ');if(s.length>320||/^(?:que|cuanto|cuantas?|how many|how much|what)\b/.test(s))return null;

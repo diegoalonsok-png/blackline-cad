@@ -1,5 +1,5 @@
 /* Blackline · lee la imagen fuera de la pantalla, para que la página nunca se trabe. */
-import {readImage,drawing,organise,dxf,scaleOf} from '/convert/plano-imagen.mjs?v=15';
+import {readImage,drawing,organise,dxf,scaleOf} from '/convert/plano-imagen.mjs?v=16';
 import {withPage} from '/cad-pagina.mjs?v=1';
 import {abrir} from '/convert/plano-reconocer.mjs?v=2';
 /* El reconocedor de piezas: 230 KB, se baja una vez y corre acá. Si no llega, quedan las reglas. */
