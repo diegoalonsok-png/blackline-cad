@@ -551,3 +551,9 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - **Pluvial de casas**: siempre por afuera y nunca rodea la casa. Con patio (adelante o atrás) o porch desagota ahí. A cordón sólo si el frente está sobre la línea municipal.
 - Regla general: **la menor cantidad de caño posible**.
 - Exportación de aguas: todo PorCapa; una capa por sistema más `_ACCESORIOS`, `_ARTEFACTOS` y `_TEXTO`, color de índice además del verdadero, y cada signo en su bloque. Comprobado con dos lectores ajenos (ezdxf para DXF, LibreDWG para DWG); **no** se abrió en un CAD de escritorio.
+
+## 1 ene 2027 — Normas con artículo en las instalaciones (`axo/normas.mjs`)
+- Pedido del responsable: aplicar en las instalaciones las normas de EE. UU. y de Argentina. Se aplica lo que se puede medir en la planta; cada regla lleva su artículo en «Comprobación de reglas». Lo que no se mide (pruebas, materiales, enmiendas locales) no se declara cumplido.
+- Argentina · Guía para ejecución de instalaciones sanitarias domiciliarias: 6.3 ventilación de extremo Ø110 en casas de una planta (con plantas altas es la columna prolongada; la subsidiaria sigue en Ø63); 5.2 y 5.3 caño de lluvia y embudo según la superficie (15×15 hasta 19 m², 20×20 hasta 43, 30×30 hasta 85, PVC; reemplaza al 20×20 fijo); principal enterrada a 0,80 m de la medianera. AEA 90364-7-770 (2017): estar con una boca de luz cada 18 m² y un toma cada 6 m², dormitorios con 2 o 3 tomas, tablero fuera de los baños.
+- EE. UU. · IPC: el baño ventila por el lavatorio y el ramal trabaja como ventilación húmeda (912); el sifón que pasa la tabla 909.1 lleva ventilación propia; 906.2, 607.2, 405.3.1 y 1106 con 4 pulg/h (la lluvia local se verifica). NEC: 210.52 D (cada lavatorio, también el segundo de uno doble), 210.52 H, 240.24 D y E.
+- Pruebas: `tests/axo-normas.test.mjs`.

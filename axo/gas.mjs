@@ -1,8 +1,8 @@
 /* Instalación de gas de anteproyecto (31 dic 2026): medidor afuera, troncal, derivaciones a cada artefacto, llaves, ventilaciones y conductos.
    AR: NAG-200 (proyecto 2025, secciones 4.6, 5.9, 6.4, 8.5 y anexo E) · EU: UNE 60670 y Renouard · US: IFGC 402.4, 304, 409.5.
    Módulo puro: no toca el DOM ni el modelo. No reemplaza el proyecto de un gasista matriculado. */
-import {grid,tree,slide,nearWall,freeWall,cell,pointOf,beyond,partySides,insideFlat} from './aguas.mjs?v=14';
-import {kindOf,entryOf,dxfDocument} from './electrica.mjs?v=8';
+import {grid,tree,slide,nearWall,freeWall,cell,pointOf,beyond,partySides,insideFlat} from './aguas.mjs?v=15';
+import {kindOf,entryOf,dxfDocument} from './electrica.mjs?v=9';
 const R=Math.PI/180,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),add=(p,n,k)=>[p[0]+n[0]*k,p[1]+n[1]*k],r3=v=>+v.toFixed(3),KW=860;
 /** Capas: gas y ventilación. En Argentina el gas va en rojo y la ventilación en verde (NAG-200, 8.5); en EE. UU. y Europa, el gas en amarillo. */
 export const ORDER=['pipe','vent'];

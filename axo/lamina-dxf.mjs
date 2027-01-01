@@ -1,7 +1,7 @@
 /* Lámina completa → DXF (31 dic 2026), para seguir dibujando en cualquier CAD: polilíneas, círculos, textos y rellenos, cada cosa en su capa,
    con su color y su espesor. Lee el SVG de la lámina, así que lo exportado es lo mismo que se imprime.
    Unidades: por defecto, metros reales a la escala de la lámina (USA: pulgadas); así las distancias se miden de verdad. */
-import {dxfDocument} from './electrica.mjs?v=8';import {SYSTEMS} from './aguas.mjs?v=14';import {DEEP,PIPE_EDGE,ink} from './aguas-lamina.mjs?v=17';import {fittingTone} from './accesorios.mjs?v=3';
+import {dxfDocument} from './electrica.mjs?v=9';import {SYSTEMS} from './aguas.mjs?v=15';import {DEEP,PIPE_EDGE,ink} from './aguas-lamina.mjs?v=18';import {fittingTone} from './accesorios.mjs?v=3';
 /* Aguas: cada color de la lámina pertenece a un sistema, y cada sistema tiene su capa de caños, accesorios, artefactos y textos. Así todo queda PorCapa:
    color verdadero en la capa y, para los CAD que no lo leen, el color de índice que corresponde. */
 const WET=new Map(Object.keys(SYSTEMS).flatMap(k=>[SYSTEMS[k].rgb,DEEP[k],PIPE_EDGE[k],ink(k),fittingTone(SYSTEMS[k].rgb)].filter(Boolean).map(c=>[parseInt(c.slice(1),16),k]))),SUB={fit:['_ACCESORIOS','-FITT',13],eq:['_ARTEFACTOS','-EQPM',18],text:['_TEXTO','-TEXT',0]},WET_BASE=/^(SAN_|P-DOMW|P-SANR-(?:PIPE|WAST|VENT)|P-STRM|P-ANNO-(?:TEXT|NOTE|LEGN|DETL)$|P-FIXT$|P-TANK$)/,NO_WET=/^(GAS_|P-NGAS|ELE_|E-)/;
