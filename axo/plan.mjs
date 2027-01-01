@@ -1,4 +1,4 @@
-import {kitchenRules} from './reglas-cocina.mjs?v=1';import {dress} from './capas.mjs?v=1';import {cleanMepSymbol,mepSymbolDxfRecords,mepSymbolLayer} from './mep-symbols.mjs?v=1';
+import {kitchenRules} from './reglas-cocina.mjs?v=2';import {dress} from './capas.mjs?v=1';import {cleanMepSymbol,mepSymbolDxfRecords,mepSymbolLayer} from './mep-symbols.mjs?v=1';
 import {isSpiral,spiralSpec} from './spiral-stair.mjs';
 import {mepSystem,colourHex} from './mep-sheet.mjs?v=3';
 import {observedBowls} from './basin-evidence.mjs';
@@ -155,7 +155,7 @@ export function placeThings(things,W,inside,labels=[]){const wall=(x,y)=>{let m=
   else if(L/S>1.18&&S>=.28&&L<=.85&&(said(/ba[ñn]o|toilet|bath|\bwc\b/i,2.2)||near(/^(basin|bidet|shower|tub)$/,1.9)))t.k='wc'}
  /* Una mesa con sus sillas ya dibujadas no agrega otras encima. */
  for(const t of T)if(t.k==='dining'&&chairs.filter(c=>c.k==='chair'&&edge(t,c).gap<.6).length>=2)t.loose=true;
- /* El ambiente decide lo dudoso: cocina en línea con la heladera, isla con pileta. */kitchenRules(T).forEach((q,i)=>{if(q!==T[i])T[i].k=q.k});
+ /* El ambiente decide lo dudoso: cocina en línea con la heladera, isla con pileta. */kitchenRules(T).forEach((q,i)=>{if(q!==T[i]){T[i].k=q.k;if(q.sub)T[i].sub=q.sub}});
  return T.filter(t=>t.k!=='tree'||trees.push(t)<=60).map(t=>{const long=t.w>=t.d,L=Math.max(t.w,t.d),S=Math.min(t.w,t.d);
   // El lado largo del dibujo corresponde al ancho (sofá, mesada) o al fondo (cama, inodoro) de la pieza.
   const deep=/^(bed|wc|bidet)$/.test(t.k),base=t.r+((deep?!long:long)?0:90),opts=/chair/.test(t.k)?[0,90,180,270]:Math.abs(L-S)<.12?[0,90,180,270]:[0,180];let best=null;const near=t.k==='chair'?boardOf(t):null;

@@ -514,3 +514,4 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Ninguna instalación ni planilla sale por defecto: el panel de láminas tiene una casilla por cada una (`systemTicks`), que la agrega o la saca.
 - El termotanque o calefón dibujado en la planta fija su lugar en aguas y en gas.
 - `axo/reglas-cocina.mjs`: lecturas dudosas corregidas por ambiente (cama con pileta adentro = isla; «lavarropas» en línea con la heladera sin otro anafe = cocina).
+- Corrección del responsable (31 dic, noche): **medidor sobre la pared, nunca suelto**; en AR/EU en la fachada más saliente, del lado de la cocina; cañería por el muro de ese lado, directo a la cocina y al calefón o termotanque, **sin cruzar la planta**; cocina sobre la mesada; termotanque al lado de la cocina (también en aguas). La isométrica se sacó de la lámina (`isoGas` queda en el código).

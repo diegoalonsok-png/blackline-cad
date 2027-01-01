@@ -1,6 +1,6 @@
 /* Dibujo de la instalación de gas: planta, corte, isométrica, planilla, referencias y notas. Los caños van con su diámetro exterior real,
    codos, tes y reducciones, como en la lámina de aguas. Todo es vector. Medidas en mm de papel. */
-import {systemsOf,ORDER,OD,RULES,gasSize,gasText,gasName,gasTag,flowText,loadText,ventText,auditGas} from './gas.mjs?v=1';
+import {systemsOf,ORDER,OD,RULES,gasSize,gasText,gasName,gasTag,flowText,loadText,ventText,auditGas} from './gas.mjs?v=2';
 import {pipework,pipeArt} from './accesorios.mjs?v=1';
 const F=n=>(Math.round(n*100)/100).toString(),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),path=(Q,z)=>'M'+Q.map(q=>F(q[0])+' '+F(q[1])).join('L')+(z?'Z':''),INK='#2b2927',hyp=Math.hypot;
 export const gasLayers=v=>Object.fromEntries(ORDER.map(k=>[k,{on:v?.[k]?.on!==false,w:Math.max(.3,Math.min(4,+v?.[k]?.w||1))}]));
@@ -37,7 +37,7 @@ export function planGas(E,floor,{X,Y,u,base=[],walls=[],T0=1,layers}){const L=ga
   /* En EE. UU. la línea de gas lleva su letra. */if(us)for(const r of RN)for(let i=1;i<r.pts.length;i++){const a=xy(r.pts[i-1]),b=xy(r.pts[i]),l=hyp(b[0]-a[0],b[1]-a[1]),n=Math.floor(l/14);for(let j=0;j<Math.max(n,l>6?1:0);j++){const t=(j+.5)/Math.max(n,1),x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;o+=`<g data-gas-letter><circle cx="${F(x)}" cy="${F(y)}" r="${F(z*.62)}" fill="#fff"/><text x="${F(x)}" y="${F(y+z*.36)}" font-size="${F(z)}" font-weight="700" text-anchor="middle" fill="${c}">G</text></g>`}}}
  for(const q of AP){const [x,y]=xy(q.p);o+=`<g data-gas-app="${q.k}">${(sym[q.k]||sym.instant)(x,y,S*1.15,S_.pipe.edge)}</g>`}
  for(const q of PT){const [x,y]=xy(q.p);if(q.k==='meter'){if(us)Z.add([x-S,y-S,x+S,y+S]);o+=`<g data-gas-meter>${sym.meter(x,y,S*1.1,S_.pipe.edge,us?'GM':'M')}</g>`}else if(q.k==='valve')o+=sym.valve(x,y,S*.95,S_.pipe.edge);else o+=sym.riser(x,y,S,S_.pipe.edge)}
- const M=PT.find(q=>q.k==='meter');if(M){const [x,y]=xy(M.p);o+=around(Z,x,y,S*1.1,us?['GAS METER (GM)',es?'afuera · '+loadTotal(E,num):'outdoors · '+loadTotal(E,num)]:[es?'MEDIDOR DE GAS':'GAS METER',(es?'gabinete en L.M. · ':'cabinet at street line · ')+loadTotal(E,num)],{z,c})}
+ const M=PT.find(q=>q.k==='meter');if(M){const [x,y]=xy(M.p);o+=around(Z,x,y,S*1.1,us?['GAS METER (GM)',es?'afuera · '+loadTotal(E,num):'outdoors · '+loadTotal(E,num)]:[es?'MEDIDOR DE GAS':'GAS METER',(es?'en la pared del frente · ':'on the front wall · ')+loadTotal(E,num)],{z,c})}
  for(const q of AP){const [x,y]=xy(q.p);o+=around(Z,x,y,S*1.05,[gasTag(q,es)+' · '+gasName(q,es,E.region)+(q.planned?' *':''),loadText(q.load,E,num)+(us?'':' · '+flowText(q.q,E,num))],{z,c:INK})}
  if(L.pipe.on)for(const r of RN.slice().sort((a,b)=>b.size-a.size)){const Q=longest(r.pts.map(xy));if(Q&&Q[2]>1.2)o+=tagLine(Z,Q[0],Q[1],(r.service?(us?es?'RED ':'SERVICE ':es?'De red ':'Service '):'T'+r.no+' · ')+runText(r,E,num),{z:z*.92,c,hw:bore(E,r.size,u,k)/2})}
  if(L.vent.on)for(const v of E.vents)if(v.floor===floor&&v.at)o+=around(Z,...v._b,2.4,[es?'Reja inf. y sup.':'Low and high vent',ventText(v,E)+(es?' c/u':' each')],{z:z*.92,c:S_.vent.ink});
