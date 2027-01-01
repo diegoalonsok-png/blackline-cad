@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {homography,corners,warp,plot,sheetSize} from '../viewer/imagen-mas.mjs';
+const Q=[[30,20],[170,35],[160,130],[20,120]],W=200,H=150,inside=(x,y)=>Q.every((a,i)=>{const b=Q[(i+1)%4];return (b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0])>=0});
+const photo=()=>{const d=new Uint8ClampedArray(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=inside(x,y)?240:50,i=(y*W+x)*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}return d};
+test('las cuatro esquinas van a las marcadas',()=>{const f=homography(100,80,Q);[[0,0],[100,0],[100,80],[0,80]].forEach((p,i)=>f(...p).forEach((v,j)=>assert.ok(Math.abs(v-Q[i][j])<1e-6)))});
+test('se encuentra la hoja sobre la mesa y queda derecha',()=>{const d=photo(),r=corners(d,W,H);assert.ok(r.found);r.C.forEach((p,i)=>assert.ok(Math.hypot(p[0]-Q[i][0],p[1]-Q[i][1])<5,String(p)));const o=warp(d,W,H,Q),[w,h]=sheetSize(Q);assert.deepEqual([o.w,o.h],[w,h]);let ok=0;for(let i=0;i<o.data.length;i+=4)if(o.data[i]>200)ok++;assert.ok(ok/(w*h)>.97)});
+test('el dibujo sale a escala: 10 m a 1:100 son 100 mm',()=>{const p=plot([{type:'line',layer:'MUROS',a:{x:0,y:0},b:{x:10,y:0}},{type:'circle',layer:'0',c:{x:5,y:2},r:1}],{scale:100});assert.ok(Math.abs(p.w-120)<.01);assert.ok(!/NaN/.test(p.svg))});

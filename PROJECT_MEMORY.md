@@ -578,3 +578,4 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Carátulas a pedido: `mind/caratula.mjs` (motivo, colores y letra por palabras; se guarda la receta, no la imagen). Clic derecho en la galería la quita.
 - Lámina con estilo y datos: `asksStyled` en `axo/pedido-laminas.mjs`, orden `estilo` en Axo; PDF, DXF o DWG desde Mind.
 - Search y Mind, sitios separados: Search ofrece en Mind lo que Mind sabe hacer (`MIND_DOES`, usa `asks` de `mind/explorar.mjs`) y le pasa pregunta y fuentes por este navegador (`#run=`); un enlace externo no arranca solo.
+- Conversor de imagen (`viewer/imagen-mas.mjs`): enderezar una foto de costado (busca la hoja, cuatro esquinas editables), Excel, PDF vectorial a escala, SVG, PNG limpio y salida en pies y pulgadas.
