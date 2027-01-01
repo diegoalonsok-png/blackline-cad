@@ -1,6 +1,6 @@
 /* Blackline Mind · un bloque con sólo pedirlo (1 ene 2027): «hacé un bloque de una cama de 1,80», «dibujame un auto», «bloque de un perro».
    Primero el catálogo del taller, dibujado a mano; lo que no está lo dibuja un modelo abierto con el mismo lápiz. */
-import {find,design,PIECES} from '../blocks/taller/catalogo.mjs?v=1';
+import {find,design,PIECES} from '../blocks/taller/catalogo.mjs?v=2';
 import {Pen,fitTo,occlude,dictate,svg} from '../blocks/taller/trazo.mjs?v=1';
 const flat=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim(),num=v=>+String(v).replace(',','.');
 const MAKE='dibuj\\w*|hac\\w*|haz|cre\\w*|arm\\w*|disen\\w*|gener\\w*|quiero|necesito|dame|constru\\w*|fabric\\w*|draw|make|create|design|build|need|want|give me';
