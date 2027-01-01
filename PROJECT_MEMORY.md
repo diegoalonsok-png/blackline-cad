@@ -582,3 +582,4 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Portada: videos `foto-dwg` (de una foto a un DWG) y `mind-casa` (de una frase a la casa completa). Se graban con `scripts/portal-films/film.py foto|mind-casa es|en`.
 - Axo: abrir la lámina ya no cambia la obra; los muros se unen en una copia (`sheets()` en `axo/app.js`).
 - Axo: PN fija y UP libera piezas (`pin:1` en la pieza). El número de grupo de cada pieza vive en el modelo (`k.gid`), no en el módulo.
+- Mind: si gpt-oss-120b no contesta, sigue Qwen 3.8 27B y después Gemma (`backup` en `functions/mind/think.js`). Nemotron 3 quedó afuera: Cloudflare lo dio de baja en nov 2026.
