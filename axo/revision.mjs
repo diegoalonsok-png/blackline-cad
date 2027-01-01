@@ -1,5 +1,6 @@
 /* Una revisión para el CAD, la mesa del capataz y la transferencia a Axo.
    Cada intento vuelve al trazado original. Ninguno modifica el archivo. */
+import {fieles,puertasFieles} from './muros-declarados.mjs?v=1';
 import {raiseOf,stacked,piecesOf} from './plan.mjs';
 import {best} from './check.mjs';
 import {complete} from './muebles.mjs';
@@ -38,6 +39,7 @@ function one(p,h){
  const a=best(p,raiseOf);
  // 2. Reconocer equipamiento por ambiente y completar los símbolos sueltos.
  const initial=complete(p,a);
+ /* Muros y vanos declarados por el plano: no se corrigen contra sus propias líneas. */if(p.declared){const D=p.declared,R=finish({...initial,things:fieles(D,initial.things||[])},made(initial,h),[],p);R.openings=puertasFieles(D,R.openings);R.things=fieles(D,R.things||[]);return R}
  // 3. Cotejar con las caras del dibujo, rectificar y volver a medir.
  const {R:fixed,left}=fix(p,initial,4,preserves);
  const R={...fixed,openings:[...fixed.openings],frames:[...(fixed.frames||[])]};
