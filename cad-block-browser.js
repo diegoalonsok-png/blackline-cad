@@ -594,7 +594,7 @@
   el.innerHTML=`<div class="hd"><b>BLACKLINE CAD · ${T('BLOCK BROWSER','EXPLORADOR DE BLOQUES')}</b><button data-a="min" title="${T('Collapse','Plegar')}">▁</button><button data-a="max" title="${T('Maximize','Maximizar')}">▢</button><button data-a="close" title="${T('Close · Esc','Cerrar · Esc')}">×</button></div>
 <div class="tabs">${Object.entries(VIEWS).map(([k,v])=>`<button data-v="${k}">${es()?v.es:v.en}</button>`).join('')}</div>
 <div class="tools"><input type="search" placeholder="${T('Search: toilet, kitchen, car, section, north…','Buscar: inodoro, cocina, auto, corte, norte…')}" value=""><label>${T('Size','Tamaño')} <input type="range" min="84" max="220" step="4" value="${st.size}"></label>${paperControls()}<button type="button" data-a="local-pack" title="Importar ZIP completos, DWG, DXF o paquete JSON local">${T("Import ZIP / DWG / DXF","Importar ZIP / DWG / DXF")}</button></div>
-<div class="arq-filter-strip" role="region" tabindex="0" aria-label="${T('Scrollable filters','Filtros desplazables')}"><div class="arq-source-tabs" role="tablist" aria-label="ArqAssist source"><button type="button" role="tab" aria-selected="true" data-source-tab="cad">${T("Editable CAD","CAD editable")}</button><button type="button" role="tab" aria-selected="false" data-source-tab="live">${T("Online images","Imágenes de arquitectura")}</button><button type="button" role="tab" aria-selected="false" data-web="site-plans">${T("Plans site · All","Site de plantas · Todas")}</button></div><div class="web-links"><button data-web="search">Buscar / Search</button><button data-web="file">Archivo / File</button><button data-web="url">URL</button></div><div class="area-links"><button data-web="all-houses">${T('All','Todas')}</button><button data-web="sheets">${T('Sheets','Láminas')}</button>${[['Baños','Bathrooms'],['Instalaciones sanitarias','Plumbing details'],['Cocinas','Kitchens'],['Dormitorios','Bedrooms'],['Placard + Vestidor','Closets & walk-ins'],['Detalles','Details'],['Cotas','Dimensions'],['Bloques de documentación','Documentation blocks']].map(([es,en])=>`<button data-web="ref-type" data-ref-type="${es}">${T(en,es)}</button>`).join('')}<button data-web="two-storey" data-storeys="2">${T('2-storey houses','Casas de 2 plantas')}</button>${[30,45,60,70,75,90,100,120,150,180,200,250].map(n=>`<button data-web="area" data-area="${n}">${n} m²</button>`).join('')}${ARQ_TYPOLOGIES.filter(([k])=>DEVELOPED_ARQ_TYPOLOGIES.has(k)).map(([k,es,en])=>`<button data-web="typology" data-typology="${k}">${T(en,es)}</button>`).join('')}</div></div><div class="arq-ref-filters"></div><div class="main"><div class="cats"></div><div class="grid"></div></div><div class="ft"></div>
+<div class="arq-filter-strip" role="region" tabindex="0" aria-label="${T('Scrollable filters','Filtros desplazables')}"><div class="arq-source-tabs" role="tablist" aria-label="ArqAssist source"><button type="button" role="tab" aria-selected="true" data-source-tab="cad">${T("Editable CAD","CAD editable")}</button><button type="button" role="tab" aria-selected="false" data-source-tab="live">${T("Online images","Imágenes de arquitectura")}</button><button type="button" role="tab" aria-selected="false" data-web="site-plans">${T("Plans site · All","Site de plantas · Todas")}</button><button type="button" role="tab" aria-selected="false" data-web="my-plans">${T("My plans","Mis plantas")}</button></div><div class="web-links"><button data-web="search">Buscar / Search</button><button data-web="file">Archivo / File</button><button data-web="url">URL</button></div><div class="area-links"><button data-web="all-houses">${T('All','Todas')}</button><button data-web="sheets">${T('Sheets','Láminas')}</button>${[['Baños','Bathrooms'],['Instalaciones sanitarias','Plumbing details'],['Cocinas','Kitchens'],['Dormitorios','Bedrooms'],['Placard + Vestidor','Closets & walk-ins'],['Detalles','Details'],['Cotas','Dimensions'],['Bloques de documentación','Documentation blocks']].map(([es,en])=>`<button data-web="ref-type" data-ref-type="${es}">${T(en,es)}</button>`).join('')}<button data-web="two-storey" data-storeys="2">${T('2-storey houses','Casas de 2 plantas')}</button>${[30,45,60,70,75,90,100,120,150,180,200,250].map(n=>`<button data-web="area" data-area="${n}">${n} m²</button>`).join('')}${ARQ_TYPOLOGIES.filter(([k])=>DEVELOPED_ARQ_TYPOLOGIES.has(k)).map(([k,es,en])=>`<button data-web="typology" data-typology="${k}">${T(en,es)}</button>`).join('')}</div></div><div class="arq-ref-filters"></div><div class="main"><div class="cats"></div><div class="grid"></div></div><div class="ft"></div>
 <span class="rz n" data-r="n"></span><span class="rz e" data-r="e"></span><span class="rz s" data-r="s"></span><span class="rz w" data-r="w"></span><span class="rz se" data-r="se"></span>`;
   document.body.append(el);place();
   const q=el.querySelector('input[type=search]');q.value=st.q;installHouseSwipe(el.querySelector('.grid'));installFilterStrip(el.querySelector('.arq-filter-strip'));
@@ -1155,7 +1155,7 @@
   for(const x of Object.values(commons?.query?.pages||{})){const m=x.imageinfo?.[0];if(!m||!/^image\//.test(m.mime||''))continue;add(String(x.title||'').replace(/^File:/,'').replace(/\.[a-z0-9]+$/i,''),m.thumburl,m.descriptionurl,m.extmetadata?.Artist?.value,m.extmetadata?.LicenseShortName?.value);}
   return rows;
  }
- function syncSourceTabs(){el?.querySelectorAll('[data-source-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.sourceTab===(liveRefs?'live':sitePlansMode?'site':'cad'))));el?.querySelector('[data-web=site-plans]')?.setAttribute('aria-selected',String(sitePlansMode&&!liveRefs));}
+ function syncSourceTabs(){el?.querySelectorAll('[data-source-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.sourceTab===(liveRefs?'live':sitePlansMode?'site':'cad'))));el?.querySelector('[data-web=site-plans]')?.setAttribute('aria-selected',String(sitePlansMode&&!liveRefs));const my=myPlansQuery(st.q)&&sitePlansMode&&!liveRefs;el?.querySelector('[data-web=my-plans]')?.setAttribute('aria-selected',String(my));if(my)el.querySelector('[data-web=site-plans]')?.setAttribute('aria-selected','false');}
  function leaveLiveRefs(){if(!liveRefs)return;liveRefs=false;refEpoch++;refController?.abort();refRows=[];refPrevious=null;el?.classList.remove('live-refs');}
  function switchReferenceTab(tab){
   if(tab==='cad'&&sitePlansMode&&!liveRefs)return openHouses('Casas',true);
@@ -1295,6 +1295,7 @@
   const a=button.dataset.web,q=el.querySelector('input[type=search]').value;
   if(a==='insert-trace')return CORE.toast(T('Legacy tool retired. Open Convert (/convert/).','Herramienta retirada. Abrí Convert (/convert/).'));
   if(['insert','dl-jpg'].includes(a))return CORE.toast('Las referencias de imagen están desactivadas en la galería.');
+  if(a==='my-plans')return openSitePlans(T('My plans','Mis plantas'));
   if(a==='sheets')return openWeb(T('Sheets','Láminas'));
   if(a==='site-plans')return openSitePlans('');
   if(a==='all-houses')return sitePlansMode?openSitePlans(''):openHouses('Casas',true)
@@ -1368,6 +1369,9 @@
    if(keys.some(k=>seen.has(k)))return false;keys.forEach(k=>seen.add(k));return true;
   });
  }
+ /* «Mis plantas»: las que la persona convirtió desde una imagen o guardó en este navegador. */
+ const myPlansQuery=q=>/^\s*(?:mis plantas|mis planos|my plans)\s*$/i.test(String(q||''));let myPlanRows=[];
+ async function myPlans(){for(const x of myPlanRows)try{URL.revokeObjectURL(x.cadUrl.split('#')[0])}catch(e){}myPlanRows=await (window.BL_MIS_PLANTAS?.galeria(T)??Promise.resolve([])).catch(()=>[]);return myPlanRows;}
  function openSitePlans(raw,onGenerate=null){
   houseGenerate=typeof onGenerate==='function'?onGenerate:null;
   houseSlide=0;leaveLiveRefs();stopHouseRefresh();sitePlansMode=true;houseMode=true;webMode=true;classicMode=false;commandGallery=true;selectionEpoch++;
@@ -1378,12 +1382,15 @@
  async function searchSitePlans(raw){
   stopHouseRefresh();webController?.abort();const epoch=++webEpoch;st.q=raw;webArea=parseArea(raw);searchPage=0;webItems=[];webStatus=T('Loading plans site…','Cargando site de plantas…');paintWeb();
   try{
+   const mine=await myPlans();if(epoch!==webEpoch||!sitePlansMode||!houseMode)return;
+   if(myPlansQuery(raw)){webItems=mine;webStatus=mine.length?'':T('No saved plans yet. Convert an image at /image-to-cad/ and press “Save to Plans”.','Todavía no guardaste plantas. Pasá una imagen en /jpg-a-dwg/ y tocá «Guardar en Plans».');return paintWeb();}
    const data=await readSitePlans();if(epoch!==webEpoch||!sitePlansMode||!houseMode)return;
    const candidates=data.rows.map(sitePlanDescriptor).filter(Boolean);
    webItems=candidates.filter(x=>sitePlanMatches(x,raw,webArea));
    if(webArea){const rank=(a,b)=>Math.abs(a.area-webArea)-Math.abs(b.area-webArea)||Number(!!(b.planId||b.cadUrl))-Number(!!(a.planId||a.cadUrl));webItems.sort(rank);if(!webItems.length&&houseGenerate){webItems=candidates.filter(x=>sitePlanMatches(x,raw,null)&&Number.isFinite(x.area)&&Math.abs(x.area-webArea)<=Math.max(15,webArea*.2)).sort(rank);}
     webItems=mergeSharedHousePlans(webItems,sharedResidentialPlans(data.rows,raw,webArea,true).filter(x=>!Number.isFinite(x.area)));
    }
+   webItems=mine.filter(x=>sitePlanMatches(x,raw,webArea)).concat(webItems);
    webStatus=webItems.length?'':T('No matching plans in the site library.','No hay plantas para esta búsqueda en el site.');paintWeb();
    if(data.errors?.length){const label=el.querySelector('.ft span');if(label)label.title=T('Unavailable collections: ','Colecciones no disponibles: ')+data.errors.join(', ');}
   }catch(e){if(epoch===webEpoch){webStatus=T('Plans site unavailable. Retry or open the site.','Site de plantas no disponible. Reintentá o abrí el sitio.');paintWeb();}}

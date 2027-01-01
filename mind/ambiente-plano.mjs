@@ -1,6 +1,6 @@
 /* Blackline Mind · pedidos sobre una parte del plano: «imprimí el baño», «pasame la cocina a DWG», «¿cuántos m² tiene el dormitorio?» (31 dic 2026).
    Todo sale del dibujo y se hace en este equipo. */
-import {mend} from './ayudante.mjs?v=5';
+import {mend} from './ayudante.mjs?v=6';
 const flat=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 /** Ambientes que se pueden nombrar: cómo los dice la persona y cómo los llama el plano. */
 export const ROOM={bath:[/\bbanos?\b|\btoilettes?\b|\bbath ?rooms?\b|\bbaths?\b|\baseos?\b/,/bano|toilet|bath|aseo|lavabo|suite/,'bathroom','baño'],kitchen:[/\bcocinas?\b|\bkitchens?\b/,/cocina|kitchen/,'kitchen','cocina'],bed:[/\bdormitorios?\b|\bhabitacion(?:es)?\b|\bcuartos?\b|\bpiezas?\b|\bbed ?rooms?\b|\brecamaras?\b/,/dormitorio|habitac|bed|recamara|cuarto/,'bedroom','dormitorio'],living:[/\bliving(?: ?rooms?)?\b|\bestar(?:es)?\b|\bcomedor(?:es)?\b|\bsalon(?:es)?\b|\bsalas?\b|\bdining(?: ?rooms?)?\b/,/estar|living|comedor|salon|dining|sala/,'living room','estar'],laundry:[/\blavaderos?\b|\blaundry\b/,/lavadero|laundry/,'laundry','lavadero'],hall:[/\bhall\b|\bpasillos?\b|\bcorridor\b|\bhallway\b/,/hall|pasillo|paso|corridor/,'hall','pasillo'],study:[/\bescritorio\b(?= (?:de la casa|del plano|de la planta))|\bestudio\b|\bstudy\b/,/estudio|escritorio|study|office/,'study','estudio']};

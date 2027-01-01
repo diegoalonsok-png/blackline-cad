@@ -78,3 +78,4 @@ body[data-start=yes] main,body[data-image=yes] main{position:relative}
 #image-step-4 summary{cursor:pointer;font-size:.92rem;font-weight:650;color:var(--ink);min-height:32px}#image-layers{display:grid;gap:2px;max-height:280px;overflow:auto}
 #image-stage .image-slide{grid-template-columns:minmax(0,1fr) auto}#image-stage .image-slide span{color:var(--ink);font-size:.95rem;text-align:left}#image-stage .image-slide output{grid-column:2;grid-row:1;margin:0}#image-stage .image-slide input{grid-row:2}
 #image-step-1 .pair .go,#image-stage #image-hand .go{width:100%}#image-step-1{align-items:stretch}#image-step-1 .pair:has(#image-quad-go[hidden]){display:none}
+#image-stage #image-panel{overflow-x:hidden}#image-panel .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#image-stage #image-panel .pair .go{white-space:normal;line-height:1.15;padding:6px 8px}#image-tray button,#image-panel .go{min-width:0;overflow-wrap:anywhere}
