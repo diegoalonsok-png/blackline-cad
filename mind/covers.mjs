@@ -30,4 +30,10 @@ export const COVERS=[
 ['pride-nonbinary','Pride: non-binary','Orgullo: no binario',0,'#fbf9ee','#fffef7','#ffffff','#d6d0b4','#201d24','#5a5560','#7a35b0','',.4],
 ['pride-pan','Pride: pansexual','Orgullo: pansexual',0,'#fffdf8','#ffffff','#ffffff','#d8d2c4','#1c1a20','#57515c','#c2005e','',.5],
 ['contrast','High contrast','Alto contraste',1,'#000000','#000000','#000000','#ffffff','#ffffff','#ffffff','#ffff00','',0]];
-export const image=(k,small)=>['search','light','contrast'].includes(k)?'':`/mind/covers/${k}${small?'-s':''}.webp?v=1`;
+/* Las que hace Mind a pedido: se guarda la receta en este navegador y el fondo se dibuja de nuevo. */
+import {row,url} from './caratula.mjs?v=1';
+const OWN='blackline-mind-covers',made=new Map();export const mine=()=>{try{const L=JSON.parse(localStorage.getItem(OWN)||'[]');return Array.isArray(L)?L.slice(0,24):[]}catch{return []}};
+const join=r=>{const c=row(r);if(!made.has(c[0])){COVERS.push(c);made.set(c[0],r)}return c[0]};for(const r of mine())try{join(r)}catch(e){console.warn('CARATULA',e)}
+export function addCover(r){const k=join(r);try{localStorage.setItem(OWN,JSON.stringify([...mine().filter(q=>q.seed!==r.seed),r].slice(-24)))}catch(e){console.warn('CARATULA',e)}return k}
+export function dropCover(k){const i=COVERS.findIndex(c=>c[0]===k);if(i<0||!made.has(k))return;COVERS.splice(i,1);const r=made.get(k);made.delete(k);try{localStorage.setItem(OWN,JSON.stringify(mine().filter(q=>q.seed!==r.seed)))}catch(e){console.warn('CARATULA',e)}}
+const pics=new Map();export const image=(k,small)=>{if(made.has(k)){if(!pics.has(k))pics.set(k,url(made.get(k)));return pics.get(k)}return ['search','light','contrast'].includes(k)?'':`/mind/covers/${k}${small?'-s':''}.webp?v=1`};
