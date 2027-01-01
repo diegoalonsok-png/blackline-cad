@@ -2,7 +2,7 @@
    Obras por autor, plantas con licencia libre, plantas nuevas con ArqAssist, medidas de los ambientes y planilla de datos.
    asks() sólo entiende el pedido y se prueba sin navegador; do_() lo hace con lo que le presta mind.js. */
 import {asksResize,asksSheet,asksTable} from './medidas.mjs?v=1';
-import {asksDesign,asksProgram,programOf,form,make} from '../axo/programa.mjs?v=1';
+import {asksDesign,asksProgram,programOf,form,make} from '../axo/programa.mjs?v=2';
 import {asksBlocks,drawOne,dxfOf,svg} from './bloques-pedido.mjs?v=1';
 export {asksDesign};
 const flat=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[“”"«»]/g,'').replace(/\s+/g,' ').trim(),WORD={un:1,una:1,uno:1,one:1,a:1,dos:2,two:2,tres:3,three:3,cuatro:4,four:4,cinco:5,five:5,seis:6,six:6,primer:1,primera:1,primero:1,first:1,segunda:2,segundo:2,second:2,tercera:3,tercer:3,tercero:3,third:3,cuarta:4,cuarto:4,fourth:4,quinta:5,quinto:5,fifth:5,ultima:-1,ultimo:-1,last:-1};
