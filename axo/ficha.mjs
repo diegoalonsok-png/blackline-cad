@@ -1,7 +1,7 @@
 import {drawingDefaults,drawingQuantities} from './architecture-display.mjs?v=1';
 /* Blackline Axo · datos de la casa (24 dic 2026): ambientes, superficies, niveles, muros y aberturas del modelo o de una planta levantada.
    Todo se mide sobre las piezas que hay en pantalla; no usa inteligencia artificial ni sale de la computadora. */
-import {roomsIn} from './rooms.mjs?v=6';import {refineRoomUses,setRoomOverride} from './room-use.mjs';import {PIECES} from './pieces.mjs';import {roomWallAreas} from './room-wall-areas.mjs?v=2';
+import {roomsIn} from './rooms.mjs?v=7';import {refineRoomUses,setRoomOverride} from './room-use.mjs';import {PIECES} from './pieces.mjs';import {roomWallAreas} from './room-wall-areas.mjs?v=2';
 const sum=l=>l.reduce((a,b)=>a+b,0);
 /** Lee el modelo armado (partes) y el pedido (piezas con nombre). */
 export function readHouse(model,spec){
