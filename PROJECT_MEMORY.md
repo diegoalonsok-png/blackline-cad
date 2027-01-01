@@ -506,3 +506,11 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `survey()` guarda la caja de cada ambiente y `data.at` el paso de metros del modelo a coordenadas del dibujo.
 - Regla del responsable: la entrada de agua del bidé va a 0,20 m.
 - Pedido en cola: mejoras de las láminas de instalaciones. **Gas no existe.** Orden propuesto: gas, unifilar y frente de tablero, control de choques y cómputo, axonometría de aguas, perfiles cloacales.
+
+### 31 dic 2026 · Lámina de gas y casillas de instalaciones
+- `axo/gas.mjs` (cálculo, reglas y DXF) y `axo/gas-lamina.mjs` (planta, corte, isométrica, planilla, referencias, notas). Lámina propia, ids `rmG*`.
+- Reglas del responsable: **no agregar estufas por defecto** (sólo si están dibujadas); medidor siempre afuera (AR/EU en la línea municipal, USA en la pared exterior); el caño llega grueso al medidor y sale más fino; codos marcados y espesor real; en corte la cañería va a la altura de la cocina (0,75 m); en USA por el cielorraso.
+- Color: AR rojo y ventilación verde (proyecto NAG-200 2025, 8.5); USA amarillo con letra G; Europa amarillo, **sin norma de color confirmada**. Diámetros: Renouard (AR/EU) e IFGC 402.4; los tests contrastan con la tabla E.4 de la NAG-200. El mínimo de ventilación europeo (125 cm²) y el caño de red falta confirmarlos con la norma vigente y la distribuidora.
+- Ninguna instalación ni planilla sale por defecto: el panel de láminas tiene una casilla por cada una (`systemTicks`), que la agrega o la saca.
+- El termotanque o calefón dibujado en la planta fija su lugar en aguas y en gas.
+- `axo/reglas-cocina.mjs`: lecturas dudosas corregidas por ambiente (cama con pileta adentro = isla; «lavarropas» en línea con la heladera sin otro anafe = cocina).
