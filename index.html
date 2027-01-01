@@ -2024,7 +2024,7 @@ function cadApplyArchitecturePlan(plan,origin,resolveBlock,replaceBatch=null){
   const wallLayer=plan.walls.length?layer('WALLS'):null;
   for(const w of plan.walls){
    if(hosts.has(w.id)||!Array.isArray(w.a)||!Array.isArray(w.b)||!(w.thickness>=.08&&w.thickness<=.5))throw Error('Invalid wall');
-   const A=point(...w.a),B=point(...w.b),L=dist(A,B)/k;if(!(L>.1))throw Error('Invalid wall length');
+   const A=point(...w.a),B=point(...w.b),L=dist(A,B)/k;/* Un tramo corto entre dos ambientes es válido; uno sin largo no dibuja nada. */if(L<.005)continue;if(!(L>.1)&&plan.openings.some(o=>o.host===w.id))throw Error('Invalid wall length');
    const openings=plan.openings.filter(o=>o.host===w.id).sort((a,b)=>a.offset-b.offset);
    for(let i=0;i<openings.length;i++){const o=openings[i];if(!['swing-door','double-door','framed-window'].includes(o.kind)||!Number.isFinite(o.offset)||!(o.width>=.3&&o.width<=5)||o.offset-o.width/2<=w.thickness/2||o.offset+o.width/2>=L-w.thickness/2||i&&openings[i-1].offset+openings[i-1].width/2>=o.offset-o.width/2)throw Error('Invalid or overlapping opening: '+w.id)}
    const at=t=>P(A.x+(B.x-A.x)*t/L,A.y+(B.y-A.y)*t/L);

@@ -46,7 +46,7 @@ function one(s){const where=place(s),d=metres(s),dir=way(s);
  if(has(s,'revis\\w*|control\\w*|verific\\w*|chequ\\w*|check|review|inspect'))return {do:'review'};
  return null}
 /* ---------- Cuentas sobre la planta ---------- */
-const box=r=>{const S=r.spans||[];return S.length?[Math.min(...S.map(s=>s.x0)),Math.min(...S.map(s=>s.y0)),Math.max(...S.map(s=>s.x1)),Math.max(...S.map(s=>s.y1))]:[r.x-r.w/2,r.y-r.d/2,r.x+r.w/2,r.y+r.d/2]};
+const box=r=>{const S=r.spans||[];return S.length?[Math.min(...S.map(s=>s.x0)),Math.min(...S.map(s=>s.y0)),Math.max(...S.map(s=>s.x1)),Math.max(...S.map(s=>s.y1))]:(()=>{/* Un mueble o un muro girado ocupa otra caja. */const c=Math.abs(Math.cos((r.r||0)*R)),n=Math.abs(Math.sin((r.r||0)*R)),a=(r.w*c+r.d*n)/2,b=(r.w*n+r.d*c)/2;return [r.x-a,r.y-b,r.x+a,r.y+b]})()};
 const frame=w=>[[Math.cos(w.r*R),Math.sin(w.r*R)],[-Math.sin(w.r*R),Math.cos(w.r*R)]];
 /** Por dónde cortar para agrandar un ambiente: {axis, at, by}. Todo lo que está más allá se corre, así los muros siguen unidos.
     solids: cajas [x0,y0,x1,y1] de lo que no se puede cortar (bloques, puertas, textos). */

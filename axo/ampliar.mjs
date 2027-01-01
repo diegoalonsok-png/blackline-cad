@@ -1,6 +1,6 @@
 /* Blackline Axo · reformas sobre la casa que está en pantalla (25 dic 2026): sumar un baño o un toilette y agrandar o achicar un ambiente.
    Todo se resuelve con las medidas del modelo, sin inteligencia artificial: si no hay lugar, lo dice y no toca nada. */
-import {levelsOf} from './sheets.mjs';import {flat,metres,place,roomsNamed,parse as orders,stretchAt,stretched,boxOf} from './ordenes.mjs?v=2';import {cleanPiece} from './pieces.mjs';import {build} from './model.mjs';import {readHouse} from './ficha.mjs';
+import {levelsOf} from './sheets.mjs';import {flat,metres,place,roomsNamed,parse as orders,stretchAt,stretched,boxOf} from './ordenes.mjs?v=3';import {cleanPiece} from './pieces.mjs';import {build} from './model.mjs';import {readHouse} from './ficha.mjs';
 const R=Math.PI/180,N=v=>+v.toFixed(4),turn=a=>((a%360)+360)%360,BATH='banos?|bathrooms?|toilettes?|toilets?|aseos?|baths?|en ?suite';
 /** Qué se pide: {do:'bath', small, where} o {do:'room', …}; null si no es una reforma. */
 export function asked(q){const s=flat(q);if(!s||s.length>200||/^(?:que|como|por que|cual|cuanto|what|how|why|which)\b/.test(s))return null;

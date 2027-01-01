@@ -9,7 +9,7 @@ let net=null;const load=async()=>net||=(async()=>{const u=new URL('./entender-re
 /** Qué pide una frase suelta: [{k, p}] de mayor a menor. */
 export async function guess(q){const {k,n,s,b,W}=await load(),x=traits(q);if(!x.length)return [];const r=Math.sqrt(x.length),z=k.map((_,c)=>{let v=0;for(const f of x)v+=W[c*n+f];return (v*s+b[c])/r}),m=Math.max(...z),e=z.map(v=>Math.exp(v-m)),t=e.reduce((a,c)=>a+c,0);return k.map((n,i)=>({k:n,p:e[i]/t})).sort((a,c)=>c.p-a.p)}
 /* ---------- De la frase a la orden ---------- */
-import {paper,sheetAsked} from './pedido.mjs?v=2';import {place} from './ordenes.mjs?v=2';
+import {paper,sheetAsked} from './pedido.mjs?v=2';import {place} from './ordenes.mjs?v=3';
 const OFF=/\b(?:sac\w*|sin|quit\w*|apag\w*|borr\w*|elimin\w*|ocult\w*|no|remove|delete|hide|without|off)\b/;
 const unit=s=>{const L=[...s.matchAll(/\b(pies y pulgadas|feet and inches|pulgadas?|inch(?:es)?|pies|feet|foot|imperial\w*|metros?|mts?|met(?:er|re)s?|metric\w*)\b/g)].map(m=>m[1]);if(!L.length)return null;const w=L.at(-1),to=/\b(?:a|en|to|into|al?) (?:las? |el |sistema )?(pies y pulgadas|feet and inches|pulgadas?|inch(?:es)?|pies|feet|imperial\w*|metros?|mts?|met(?:er|re)s?|metric\w*)\b/.exec(s)?.[1]||w,u=L.length>1&&/\bde\b|\bfrom\b/.test(s)?w:to;return /y pulg|and inch|imperial/.test(u)?'ftin':/pulg|inch/.test(u)?'in':/pies|feet|foot/.test(u)?'ft':'m'};
 /** Los datos de cada tipo de pedido. */
