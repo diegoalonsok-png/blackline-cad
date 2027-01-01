@@ -1,6 +1,6 @@
 /* Blackline Mind · contar, medir y editar el plano con palabras (31 dic 2026): «¿cuántas puertas tiene?», «sacá las sillas», «mové la mesa 50 cm a la derecha», «girá la heladera», «apagá la capa de textos», «deshacer».
    Trabaja sobre los bloques del DXF; lo demás del archivo queda igual. */
-import {mend,THINGS,thing} from './ayudante.mjs?v=3';
+import {mend,THINGS,thing} from './ayudante.mjs?v=4';
 const flat=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(),num=x=>+String(x).replace(',','.');
 const len=s=>{const r=/(\d+(?:[.,]\d+)?)\s*(mm|cm|centimetros?|m|mts?|metros?|meters?|ft|feet|pies?|in|inches|pulgadas?)(?![a-z0-9])/.exec(s);if(!r)return 0;const u=r[2];return num(r[1])*(u==='mm'?.001:/^c/.test(u)?.01:/^(?:ft|feet|pie)/.test(u)?.3048:/^(?:in|pulg)/.test(u)?.0254:1)};
 const kinds=s=>Object.keys(THINGS).filter(k=>new RegExp('\\b(?:'+THINGS[k].source+')\\b').test(s));
