@@ -3174,7 +3174,7 @@ function cad3dLoadWebIfc(){
  return cad3dWebIfcPromise;
 }
 const CAD3D_IFC_CLASS={IFCWALL:'wall',IFCWALLSTANDARDCASE:'wall',IFCCURTAINWALL:'wall',IFCDOOR:'door',IFCWINDOW:'window',IFCSLAB:'slab',IFCCOVERING:'slab',IFCROOF:'roof',IFCSTAIR:'stair',IFCSTAIRFLIGHT:'stair',IFCRAMP:'stair',IFCRAILING:'railing',
- IFCCOLUMN:'column',IFCBEAM:'beam',IFCMEMBER:'beam',IFCFOOTING:'footing',IFCFURNISHINGELEMENT:'furniture',IFCFURNITURE:'furniture',IFCGEOGRAPHICELEMENT:'plant',IFCPIPESEGMENT:'pipesegment',IFCDUCTSEGMENT:'ductsegment',IFCLIGHTFIXTURE:'lightfixture',IFCOUTLET:'outlet',IFCELECTRICDISTRIBUTIONBOARD:'electricdistributionboard'};
+ IFCCOLUMN:'column',IFCBEAM:'beam',IFCMEMBER:'beam',IFCFOOTING:'footing',IFCFURNISHINGELEMENT:'furniture',IFCFURNITURE:'furniture',IFCSANITARYTERMINAL:'furniture',IFCELECTRICAPPLIANCE:'furniture',IFCGEOGRAPHICELEMENT:'plant',IFCPIPESEGMENT:'pipesegment',IFCDUCTSEGMENT:'ductsegment',IFCLIGHTFIXTURE:'lightfixture',IFCOUTLET:'outlet',IFCELECTRICDISTRIBUTIONBOARD:'electricdistributionboard'};
 // Resolve direct spatial and material assignments once.
 // Storey labels do not imply an elevation: IFC placements and units vary.
 function cad3dIfcLabels(api,id,W){
@@ -14330,7 +14330,9 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
  }
  /* everything else, in its own BIM class, tessellated with colours */
  const CLS={wall:['IFCWALL','.NOTDEFINED.'],slab:['IFCSLAB','.FLOOR.'],roof:['IFCSLAB','.ROOF.'],stair:['IFCSTAIR','.NOTDEFINED.'],railing:['IFCRAILING','.HANDRAIL.'],column:['IFCCOLUMN','.COLUMN.'],beam:['IFCBEAM','.BEAM.'],footing:['IFCFOOTING','.NOTDEFINED.'],member:['IFCMEMBER','.NOTDEFINED.'],plate:['IFCPLATE','.NOTDEFINED.'],curtainwall:['IFCCURTAINWALL','.NOTDEFINED.'],covering:['IFCCOVERING','.NOTDEFINED.'],furniture:['IFCFURNITURE','.NOTDEFINED.'],plant:['IFCGEOGRAPHICELEMENT','.NOTDEFINED.'],proxy:['IFCBUILDINGELEMENTPROXY','.NOTDEFINED.'],pipesegment:['IFCPIPESEGMENT','.NOTDEFINED.'],ductsegment:['IFCDUCTSEGMENT','.NOTDEFINED.'],lightfixture:['IFCLIGHTFIXTURE','.NOTDEFINED.'],outlet:['IFCOUTLET','.NOTDEFINED.'],electricdistributionboard:['IFCELECTRICDISTRIBUTIONBOARD','.NOTDEFINED.']};
- for(const o of model.others||[]){
+ for(const o0 of model.others||[]){
+  /* Un inodoro es un artefacto sanitario y una heladera un electrodoméstico: cada uno en su clase, para que entre como familia de su categoría. */
+  const fix=cad3dFixtureClass(o0),o=fix?{...o0,cls:fix[2]}:o0;if(fix){CLS[fix[2]]=[fix[0],'.'+fix[1]+'.'];TYPE_OF[fix[2]]||=fix[0]==='IFCFURNITURE'?['IFCFURNITURETYPE','.NOTDEFINED.,.'+fix[1]+'.']:[fix[0]+'TYPE','.'+fix[1]+'.'];}
   const axo=o.cls==='stair'?cad3dAxoStair(o.native):null,pipe=o.cls==='pipesegment'||o.cls==='ductsegment'?cad3dStraightRun(o):null;
   const [cls,pre0]=CLS[o.cls]||CLS.proxy,pre=axo?'.'+axo.type+'.':pre0,lvl=storey(o.level),sd=o.solid;
   let pl,rep,qty=null;
@@ -14414,6 +14416,15 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
  }
  const stamp=(meta?.date||new Date().toISOString()).slice(0,19);
  return {report,content:"ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition [DesignTransferView]'),'2;1');\nFILE_NAME('CAD2D3D.ifc','"+stamp+"',('CAD2D3D'),('Blackline'),'Blackline CAD2D3D','CAD2D3D BIM','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n"+data.join('\n')+"\nENDSEC;\nEND-ISO-10303-21;\n"};
+}
+
+/** Clase IFC4 de un artefacto o mueble, por su nombre: [clase, tipo, clave]. null si queda como está. */
+function cad3dFixtureClass(o){
+ if(o.cls!=='furniture'&&o.cls!=='proxy')return null;
+ const s=[o.name,o.style,o.native?.kind,o.native?.block].filter(Boolean).join(' ').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[_-]+/g,' ');
+ const L=[['IFCSANITARYTERMINAL','BIDET',/\bbidet?\b/],['IFCSANITARYTERMINAL','URINAL',/mingitorio|urinal/],['IFCSANITARYTERMINAL','TOILETPAN',/inodoro|\bwc\b|toilet|water closet/],['IFCSANITARYTERMINAL','SHOWER',/ducha|shower/],['IFCSANITARYTERMINAL','BATH',/banera|bathtub|\btub\b|hidromasaje|jacuzzi/],['IFCSANITARYTERMINAL','WASHHANDBASIN',/lavatorio|lavabo|lavamanos|basin|vanitory|washbasin/],['IFCELECTRICAPPLIANCE','DISHWASHER',/lavavajilla|dishwasher/],['IFCSANITARYTERMINAL','SINK',/\bpileta (?:de )?(?:cocina|lavadero)|\bbacha\b|\bsink\b/],['IFCELECTRICAPPLIANCE','WASHINGMACHINE',/lavarropas|lavadora|washing machine|\bwasher\b/],['IFCELECTRICAPPLIANCE','TUMBLEDRYER',/secarropas|secadora|\bdryer\b/],['IFCELECTRICAPPLIANCE','FRIDGE_FREEZER',/heladera|refrigerador|nevera|fridge/],['IFCELECTRICAPPLIANCE','ELECTRICCOOKER',/anafe|\bhob\b|cooktop|\bhorno\b|\boven\b/],['IFCELECTRICAPPLIANCE','FREESTANDINGWATERHEATER',/termotanque|calefon|water heater/],['IFCELECTRICAPPLIANCE','MICROWAVE',/microondas|microwave/],['IFCFURNITURE','DESK',/escritorio|\bdesk\b/],['IFCFURNITURE','BED',/\bcama\b|\bbed\b|cucheta|\bcuna\b/],['IFCFURNITURE','SOFA',/\bsofa\b|couch/],['IFCFURNITURE','CHAIR',/\bsillas?\b|\bsillon\b|armchair|\bchair\b|banqueta|\bstool\b|reposera|sunbed/],['IFCFURNITURE','SHELF',/biblioteca|estante|bookcase|\bshelf\b/],['IFCFURNITURE','TABLE',/\bmesa\b|\btable\b/]];
+ for(const [cls,pre,re] of L)if(re.test(s))return [cls,pre,cls+'.'+pre];
+ return null;
 }
 
 /* Colour-grouped world triangles per object and per door/window (IFC, DXF 3D). */

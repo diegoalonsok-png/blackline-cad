@@ -61,7 +61,7 @@ test('browser: AXO CAD3D handoff exports real IFC4 with declared storeys and rei
   let details,sourceGuids;try{
    assert.equal(api.GetModelSchema(id),'IFC4');
    const list=k=>{const a=api.GetLineIDsWithType(id,W[k]);return Array.from({length:a.size()},(_,i)=>a.get(i))};
-   const val=x=>x?.value,classes=['IFCWALL','IFCSLAB','IFCDOOR','IFCWINDOW','IFCOPENINGELEMENT','IFCSTAIR','IFCSTAIRFLIGHT','IFCRAILING','IFCPIPESEGMENT','IFCDUCTSEGMENT','IFCLIGHTFIXTURE','IFCOUTLET','IFCELECTRICDISTRIBUTIONBOARD','IFCFURNITURE','IFCSPACE','IFCBUILDINGELEMENTPROXY'];
+   const val=x=>x?.value,classes=['IFCWALL','IFCSLAB','IFCDOOR','IFCWINDOW','IFCOPENINGELEMENT','IFCSTAIR','IFCSTAIRFLIGHT','IFCRAILING','IFCPIPESEGMENT','IFCDUCTSEGMENT','IFCLIGHTFIXTURE','IFCOUTLET','IFCELECTRICDISTRIBUTIONBOARD','IFCFURNITURE','IFCSANITARYTERMINAL','IFCELECTRICAPPLIANCE','IFCSPACE','IFCBUILDINGELEMENTPROXY'];
    const products=Object.fromEntries(classes.map(x=>[x,list(x)]));
    assert.equal(products.IFCWALL.length,15);assert.equal(products.IFCSLAB.length,6);assert.equal(products.IFCDOOR.length,8);assert.equal(products.IFCWINDOW.length,18);assert.equal(products.IFCOPENINGELEMENT.length,26);
    assert.equal(products.IFCSTAIR.length,1);assert.equal(products.IFCPIPESEGMENT.length,33);assert.equal(products.IFCLIGHTFIXTURE.length,10);assert.equal(products.IFCOUTLET.length,10);assert.equal(products.IFCELECTRICDISTRIBUTIONBOARD.length,2);
@@ -76,8 +76,8 @@ test('browser: AXO CAD3D handoff exports real IFC4 with declared storeys and rei
    for(const k of ['IFCWALL','IFCSLAB','IFCDOOR','IFCWINDOW','IFCSTAIRFLIGHT','IFCPIPESEGMENT','IFCLIGHTFIXTURE','IFCOUTLET','IFCELECTRICDISTRIBUTIONBOARD'])assert.ok(products[k].every(i=>geom.get(i)>0),k+' actual geometry');
    /* Familias: cada muro, losa, escalera, baranda, caño y mueble tiene su tipo; la escalera agrupa su tramo con contrahuellas reales; un mueble es uno, no uno por color. */
    const typed=new Set();for(const i of list('IFCRELDEFINESBYTYPE'))for(const q of api.GetLine(id,i).RelatedObjects)typed.add(val(q));
-   for(const k of ['IFCWALL','IFCSLAB','IFCDOOR','IFCWINDOW','IFCSTAIR','IFCSTAIRFLIGHT','IFCRAILING','IFCPIPESEGMENT','IFCFURNITURE'])assert.ok(products[k].length&&products[k].every(i=>typed.has(i)),k+' has a family type');
-   assert.equal(products.IFCFURNITURE.length,25);const fl=api.GetLine(id,products.IFCSTAIRFLIGHT[0]);assert.equal(val(fl.NumberOfRisers),17);assert.ok(Math.abs(val(fl.RiserHeight)-.17941)<1e-4);
+   for(const k of ['IFCWALL','IFCSLAB','IFCDOOR','IFCWINDOW','IFCSTAIR','IFCSTAIRFLIGHT','IFCRAILING','IFCPIPESEGMENT','IFCFURNITURE','IFCSANITARYTERMINAL'])assert.ok(products[k].length&&products[k].every(i=>typed.has(i)),k+' has a family type');
+   /* Los sanitarios y los artefactos, en su clase. */assert.equal(products.IFCFURNITURE.length+products.IFCSANITARYTERMINAL.length+products.IFCELECTRICAPPLIANCE.length,29,'muebles y artefactos');assert.ok(products.IFCSANITARYTERMINAL.length>=4);const fl=api.GetLine(id,products.IFCSTAIRFLIGHT[0]);assert.equal(val(fl.NumberOfRisers),17);assert.ok(Math.abs(val(fl.RiserHeight)-.17941)<1e-4);
    assert.equal(list('IFCCIRCLEPROFILEDEF').length,33,'straight pipes are swept solids');
    details={schema:api.GetModelSchema(id),storeys:[...storeys.values()],counts:Object.fromEntries(classes.map(k=>[k,products[k].length])),withMesh:Object.fromEntries(classes.map(k=>[k,products[k].filter(i=>geom.get(i)>0).length])),guidCount:guids.length};
   }finally{api.CloseModel(id)}

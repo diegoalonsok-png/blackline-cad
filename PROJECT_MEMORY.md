@@ -599,3 +599,9 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Avance en lista con certeza en el conversor y en Mind (`onStep`).
 - Mind muestra fotos (`mind/fotos.mjs`) con el módulo de imágenes de Search (`search/images.js`): sólo fotos con licencia, con autor, pedidas por Blackline. Sin tema escrito usa el de la charla.
 - Prueba del circuito completo: `tests/conversor-circuito.test.mjs` (planta sintética → DXF → Axo).
+
+## Plantas de la web en Mind; IFC por clase (1 ene 2027)
+- `/mind/imagenes` (POST: buscar; GET: miniatura): toma los resultados de Search (`findSites`), lee hasta 12 páginas y devuelve las imágenes que son plantas o fotos. Sin Wikimedia, Google ni Pinterest: para los dos últimos hay botones que abren la misma búsqueda. En Mind se puede pegar una imagen copiada.
+- `asksPlanList` (`mind/fotos.mjs`) entiende pisos, escalera, dormitorios, m², estilo y tipo.
+- IFC4 (`cad3d-lab.js`, `cad3dFixtureClass`): sanitarios a IFCSANITARYTERMINAL, heladera/lavarropas/anafe a IFCELECTRICAPPLIANCE, muebles con su tipo.
+- Conversor: un mueble sin nombre pasa sólo con contorno cerrado; islas de muro que no son columna se descartan; planos pintados por capas conservan el color cálido.
