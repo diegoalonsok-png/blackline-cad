@@ -631,3 +631,10 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `convert/plano-muros.mjs`: espesor parejo, como en la imagen o a medida; el eje no se mueve.
 - Panel en cuatro pasos (`viewer/imagen-pasos.mjs`): limpiar, medir, revisar, guardar. Recorte, imagen detrás con opacidad, lista de leído / supuesto / afuera, y capas que se apagan antes de guardar. DWG y DXF siempre a mano.
 - Direcciones propias: `/jpg-a-dwg/` y `/image-to-cad/`, generadas con `node scripts/paginas-imagen-cad.mjs` desde `viewer-legacy/index.html`. Correrlo después de tocar esa página. `/viewer-legacy/` sigue andando.
+
+## IFC2x3 abierto para programas BIM (1 ene 2027)
+- `axo/ifc-abierto.mjs`: `ifcDeDxf(dxf,{parse})` arma un IFC2x3 con muros (`IfcWallStandardCase`, eje, extrusión, capas de material y tipo), vanos dentro de su muro, puertas y ventanas que los llenan, losas, ambientes con superficie, muebles y sanitarios. Los identificadores son estables: la misma planta da los mismos.
+- Motivo: Revit abre IFC2x3 como modelo, e IFC4 sólo lo vincula como referencia. El IFC4 de mallas de CAD2D3D se conserva para eso.
+- Se baja desde el conversor, paso 4, y en Mind con «pasala a IFC».
+- Comprobado con IfcOpenShell 0.9 (esquema y reglas): 0 errores y toda la geometría válida en tres plantas convertidas. No se abrió en Revit ni en Archicad.
+- Supuestos: altura 2,70 m; antepecho 0,90 m; un nivel. Muros inclinados salen como muros, pero sin ambientes.
