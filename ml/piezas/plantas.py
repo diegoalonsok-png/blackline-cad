@@ -3,7 +3,7 @@ Todo el material es propio: piezas dibujadas acá, las del taller de bloques y l
 Cada escena sale como (imagen, muros, piezas) a 3 cm por píxel, con el trazo, el piso y la suciedad de una imagen de internet."""
 import json,math,random,os
 import numpy as np,cv2
-CL=['bed2','bed','sofa','sofal','armchair','chair','stool','table','round','coffee','desk','nightstand','wardrobe','wc','bidet','basin','tub','shower','hob','sink','fridge','washer','car','plant','tree','rug','sunbed','console','billiard','piano','grill','bike','door','person','stairs','elevator']
+CL=['bed2','bed','sofa','sofal','armchair','chair','stool','table','round','coffee','desk','nightstand','wardrobe','wc','bidet','basin','tub','shower','hob','sink','fridge','washer','car','plant','tree','rug','sunbed','console','billiard','piano','grill','bike','door','person','stairs','elevator','bar']
 CL=CL[:];ID={c:i for i,c in enumerate(CL)}
 PX=.03;R=random.Random()
 U=lambda a,b:R.uniform(a,b)
@@ -176,7 +176,7 @@ def g_hob():
     if P(.3):L.append(ln((-w/2,-d/2+.06),(w/2,-d/2+.06),w=0))
     return w,d,L
 def g_sink():
-    n=R.choice((1,1,1,2));dr=P(.35);w=n*U(.36,.46)+(U(.3,.45) if dr else 0)+.06;d=U(.38,.52);L=[box(-w/2,-d/2,w/2,d/2,U(0,.06))] if P(.85) else [];x=-w/2+.03;sg=R.choice((-1,1));bw=.4
+    n=R.choice((1,1,1,2));dr=P(.55);w=n*U(.36,.46)+(U(.3,.45) if dr else 0)+.06;d=U(.38,.52);L=[box(-w/2,-d/2,w/2,d/2,U(0,.06))] if P(.85) else [];x=-w/2+.03;sg=R.choice((-1,1));bw=.4
     for i in range(n): L.append(box(x,-d/2+.04,x+bw-.03,d/2-.07,U(.01,.09),0));L.append(ell(x+bw/2,-.02,.025,w=0)) if P(.7) else 0;x+=bw
     if dr:
         for i in range(R.randint(4,7)): y=-d/2+.08+i*.055;L.append(ln((x+.03,y),(w/2-.03,y),w=0)) if y<d/2-.06 else 0
@@ -324,6 +324,7 @@ def make(c):
 # ---- escena
 class Scene:
     def __init__(s,W,H): s.W,s.H=W,H;s.items=[];s.walls=[];s.free=[];s.occ=[];s.pat=[];s.extra=[]
+    def bar(s,b): s.items.append(('bar',(b[0]+b[2])/2,(b[1]+b[3])/2,0,b[2]-b[0],b[3]-b[1],[],False,b))
     def fits(s,b,g=.03): return all(b[2]<=o[0]+g or b[0]>=o[2]-g or b[3]<=o[1]+g or b[1]>=o[3]-g for o in s.occ)
     def add(s,c,x,y,a=0,it=None,over=False,force=False):
         """a: giro en grados; con 0 el respaldo mira a +y"""
@@ -406,13 +407,13 @@ def kitchen(s,rm):
             if sd in'ns': x=cx+u;y=rm[3]-(it[1]/2+(d-it[1])*U(.3,.7)*(c!='fridge')) if sd=='n' else rm[1]+(it[1]/2+(d-it[1])*U(.3,.7)*(c!='fridge'))
             else: y=cy+u;x=rm[2]-(it[1]/2+(d-it[1])*.5*(c!='fridge')) if sd=='e' else rm[0]+(it[1]/2+(d-it[1])*.5*(c!='fridge'))
             s.add(c,x,y,ANG[sd],it)
-    s.occ.append(q)
-    if P(.45): # isla o barra con banquetas
-        w,dd=U(1.4,2.8),U(.6,1.0);cx,cy=(rm[0]+rm[2])/2,(rm[1]+rm[3])/2;a=0 if sd in'ns' else 90;x,y=loc(sd,cx,cy,0,-((rm[3]-rm[1]) if sd in'ns' else (rm[2]-rm[0]))/2+d+U(.9,1.3)+dd/2);b=(x-(w if a==0 else dd)/2,y-(dd if a==0 else w)/2,x+(w if a==0 else dd)/2,y+(dd if a==0 else w)/2)
+    s.bar(q);s.occ.append(q)
+    if P(.62): # isla o barra con banquetas
+        w,dd=U(1.4,3.6),U(.55,1.05);cx,cy=(rm[0]+rm[2])/2,(rm[1]+rm[3])/2;a=0 if sd in'ns' else 90;x,y=loc(sd,cx,cy,0,-((rm[3]-rm[1]) if sd in'ns' else (rm[2]-rm[0]))/2+d+U(.9,1.3)+dd/2);b=(x-(w if a==0 else dd)/2,y-(dd if a==0 else w)/2,x+(w if a==0 else dd)/2,y+(dd if a==0 else w)/2)
         if s.fits(b) and b[0]>rm[0] and b[1]>rm[1] and b[2]<rm[2] and b[3]<rm[3]:
-            s.extra.append((box(*b)[0],1,1));n=int(w/.6);c=R.choice(('stool','stool','chair'));it=make(c)
+            s.extra.append((box(*b)[0],1,1));s.bar(b);n=int(w/U(.5,.75));c=R.choice(('stool','stool','chair'));it=make(c)
             for i in range(n): X,Y=loc(sd,x,y,(i-(n-1)/2)*w/n,dd/2+it[1]/2+U(-.2,.06));s.add(c,X,Y,ANG[sd]+180,it,force=True)
-            if P(.35): s.add(R.choice(('sink','hob')),*loc(sd,x,y,U(-.3,.3)*w,-.1),ANG[sd],force=True)
+            if P(.6): s.add(R.choice(('sink','sink','hob')),*loc(sd,x,y,U(-.3,.3)*w,-.1),ANG[sd],force=True)
             s.occ.append(b)
     if P(.35): dining(s,U(rm[0]+1,rm[2]-1),U(rm[1]+1,rm[3]-1),rm)
 def bath(s,rm):
