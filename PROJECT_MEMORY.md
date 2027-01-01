@@ -575,3 +575,4 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Toda función nueva de Cloudflare va también en `_routes.json`: sin eso contesta 405. `/mind/open` tiene dos caminos a Wikidata.
 - Libro de la casa (`houseSheets` en `axo/computo.mjs`): resumen, ambientes, puertas, ventanas, muros, instalaciones y un presupuesto por rubro con fórmulas. Se pide con palabras (`asksBook`) en Mind, Axo y ArqAssist; el CAD lo pide por `cad-lamina-auto.js`.
 - Bloques: lo que no está en `blocks/taller/catalogo.mjs` sale como «Borrador» y no entra a Mis bloques; para subir la calidad, se agrega la pieza dibujada a mano.
+- Carátulas a pedido: `mind/caratula.mjs` (motivo, colores y letra por palabras; se guarda la receta, no la imagen). Clic derecho en la galería la quita.
