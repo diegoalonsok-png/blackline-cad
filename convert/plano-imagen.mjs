@@ -5,7 +5,7 @@ import {plan2D,styleOf,PIECE_LAYERS} from '../axo/capas.mjs?v=2';
 import {pieces,draw,boxOf,openings,door,flights} from './plano-piezas.mjs?v=7';
 import * as Q from './plano-chequeo.mjs?v=3';
 import {ambientes,nombrar,prohibido,faltan,mide,rotuloLimpio,REGLAS} from './plano-reglas.mjs?v=3';
-import {readWords,dimensions,scaleFrom} from './plano-letras.mjs?v=1';
+import {readWords,dimensions,scaleFrom} from './plano-letras.mjs?v=2';
 import {symbolOf,windowOf,pairOf,balconies,SIZE,aberturaDe,insertar} from './plano-bloques.mjs?v=4';
 const MAX=9e6,H=Math.hypot;
 
@@ -138,7 +138,7 @@ function boxes(E,joined=false){const X=[],Y=[],add=(a,b,f)=>{if(Math.abs(a.x-b.x
  X.sort((p,q)=>p.c-q.c);const g=.045,out=[],seen=new Set();for(let i=0;i<X.length;i++)for(let j=i+1;j<X.length;j++){const a=X[i],b=X[j],w=b.c-a.c;if(w>3.6)break;if(w<.07)continue;const lo=Math.max(a.a,b.a)-g,hi=Math.min(a.b,b.b)+g,ga=a.f?.2:g,gb=b.f?.2:g;if(hi-lo<.07)continue;const R=Y.filter(y=>y.c>=lo&&y.c<=hi&&y.a<=a.c+ga&&y.b>=b.c-gb).map(y=>y.c).sort((p,q)=>p-q);if(R.length<2||R.length>40)continue;for(let m=0;m<R.length;m++)for(let n=m+1;n<R.length;n++){const h=R[n]-R[m];if(h<.07||h>3.6||Math.max(w,h)<.16)continue;const k=[a.c,b.c,R[m],R[n]].map(v=>Math.round(v*50)).join();if(seen.has(k))continue;seen.add(k);out.push([a.c,R[m],b.c,R[n]]);if(out.length>6000)return out}}return out}
 
 /** La escala, afinada con la pedada de la escalera si hay una: 28 cm varía mucho menos que el ancho de una puerta. */
-export function scaleOf(R){const g=guess(R),W_=R.read||=readWords(R),t=R.walls.length&&g?.by==='wall'?g.px:R.tk||0,ok=k=>(!t||t*k>.03&&t*k<.75)&&Math.max(R.w,R.h)*k>2&&Math.max(R.w,R.h)*k<250;R.dims=null;/* Las cotas escritas mandan: con ellas la escala es exacta. */const D=dimensions(R,W_),s=scaleFrom(D,ok);if(s){R.dims=s.list;return {k:s.k,by:'dim',n:s.n}}if(!g)return null;
+export function scaleOf(R){const g=guess(R),W_=R.read||=readWords(R),t=R.walls.length&&g?.by==='wall'?g.px:R.tk||0,ok=k=>(!t||t*k>.03&&t*k<.75)&&Math.max(R.w,R.h)*k>2&&Math.max(R.w,R.h)*k<250;R.dims=null;/* Las cotas escritas mandan: con ellas la escala es exacta. */const D=dimensions(R,W_),s=scaleFrom(D,ok,g?.k||0,/* El espesor de un muro varía más que el ancho de una puerta. */g?.by==='wall'?.35:0);if(s){R.dims=s.list;return {k:s.k,by:'dim',n:s.n}}if(!g)return null;
  let best=g;try{const F=flights(drawing(R,g.k).entities);if(F.length){const m=F.map(f=>f.m).sort((a,b)=>a-b)[F.length>>1],q=.28/m;if(q>.76&&q<1.32)best={...g,k:g.k*q,by:'stair'}}}catch{}
  /* Sin cotas ni escalera: la escala con la que más cosas miden lo que tienen que medir. */if(best.by==='wall'||best.by==='door'&&best.n<3){let top=null;for(const f of best.by==='door'?[1,.84,1.18]:[1,.72,.85,1.2,1.42,1.68,2]){const k=best.k*f;if(!ok(k))continue;let v=0;try{const o=organise(drawing(R,k),{sketch:true}),n=q=>o.count[q]||0;v=o.blocks.filter(b=>b.kind==='door').length*1.5+n('bed')*3+(n('wc')+n('bidet')+n('tub')+n('shower')+n('basin'))*2+(n('hob')+n('fridge')+n('sink'))*2+(n('sofa')+n('dining'))*1.5+n('armchair')-n('piece')*.4}catch{}v*=1-Math.abs(Math.log(f))*.12;if(!top||v>top.v+1e-9)top={v,f,k}}if(top&&top.v>2&&top.f!==1)best={...best,k:top.k,by:best.by==='door'?'door':'fixtures'}}
  /* Una cota leída a medias vale si coincide con eso. */const near=scaleFrom(dimensions(R,W_,.2).filter(d=>Math.abs(Math.log(d.k/best.k))<.05).map(d=>({...d,sure:.7})),ok);if(near){R.dims=near.list;return {k:near.k,by:'dim',n:near.n}}return best}
