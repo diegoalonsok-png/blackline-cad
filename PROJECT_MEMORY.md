@@ -586,7 +586,7 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Conversor: guarda en metros, pies y pulgadas o sólo pulgadas, y escribe la medida de cada ambiente (capa COTAS-AMBIENTES). Vale también para el DWG.
 - Conversor (1 ene 2027): los muros se leen enteros y cada corte es un hueco (`gaps()` en `convert/plano-aberturas.mjs`); puerta y ventana se pegan al hueco y toman su ancho. 10 tipos de puerta y 11 de ventana, con nombre propio en el DXF. Cada bloque tiene ancho y fondo editables y la medida se puede escribir en el archivo (capa COTAS-PIEZAS). Dibujos de líneas claras: los muros salen del trazo oscuro y los muebles del claro (`faintness`).
 - Conversor: las piezas nuevas de la bandeja (28) salen del taller de bloques o de `more()` en `convert/plano-bloques.mjs`; su capa está en `MORE` y su grupo en `GROUPS`.
-- Conversor, reconocedor propio (1 ene 2027): red chica en `convert/plano-reconocer.mjs`, pesos en `assets/piezas/piezas-2.bin` (230 KB), entrenada con plantas sintéticas hechas con material propio (`ml/piezas`: material.mjs → plantas.py → entrenar.py → exportar.py). Da pieza, lugar, medida, giro y escala. Corre en el equipo del usuario. Nueva versión de pesos = nuevo número de archivo en `viewer/imagen-worker.mjs`.
+- Conversor, reconocedor propio (1 ene 2027): red chica en `convert/plano-reconocer.mjs`, pesos en `assets/piezas/piezas-3.bin` (230 KB), entrenada con plantas sintéticas hechas con material propio (`ml/piezas`: material.mjs → plantas.py → entrenar.py → exportar.py). Da pieza, lugar, medida, giro y escala. Corre en el equipo del usuario. Nueva versión de pesos = nuevo número de archivo en `viewer/imagen-worker.mjs`.
 - Conversor, lectura: `sinColor` (pisos en color), `grises` (muros rellenos de gris o rosa), `sinRelleno` (pisos y alfombras llenos), `rectos` (muros a mano, a escuadra). Las piezas se colocan en tres vueltas; después se sacan repetidos y aberturas lejos del muro.
 - `axo/depurar.mjs`: antes de levantar cualquier planta saca puertas y ventanas a más de 60 cm de un muro y bloques repetidos encimados. Una puerta perdida inventaba ejes, terreno, cortes y fachadas.
 - Conversor, edición: el bloque gira en la bandeja al pasar el mouse y se agarra en ese sentido; botón derecho abre la edición; grips para estirar; duplicar. 84 bloques, uno por capa.
@@ -616,3 +616,10 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `viewer/imagen-worker.mjs` lo usa de entrada cuando Mind pide un bloque (`objeto:true`), y en el conversor cuando la lectura como planta no muestra muros a escuadra ni piezas (`esObjeto`). Un dibujo de líneas se sigue calcando como está, sin puertas ni muebles adivinados adentro.
 - Sale un solo bloque en su capa, contorno 0,25 mm y detalle 0,13 mm. Un nombre de archivo que es un código se guarda como «Objeto».
 - Límite: necesita un fondo bastante parejo. Con un fondo revuelto, Mind usa el símbolo de la biblioteca.
+
+## Cualquier imagen a CAD, en bucle (1 ene 2027)
+- `convert/imagen-bucle.mjs`: `mejorar()` prueba lecturas (objeto sobre fondo liso, objeto recortado de un fondo revuelto, escena entera), mide cada una contra los bordes de la imagen (`puntaje`), ajusta detalle y largo mínimo, y se queda con la mejor vuelta. Corta cuando deja de mejorar o a los 14 s.
+- `aprender()` guarda en el navegador (`blackline-trazo`) qué ajuste anduvo con cada clase de imagen, y la próxima empieza desde ahí. No sale del equipo.
+- `claseDe()` decide planta, objeto, dibujo de líneas o escena. Una planta nunca pasa por el bucle de objetos.
+- En Mind, «pasala a dxf/dwg» entrega archivos con cualquier imagen; antes, sin muros, no daba nada.
+- Reconocedor de piezas `piezas-3.bin` (clase barra): en 12 plantas propias, 91,5 % encontradas y 95,5 % correctas; el anterior, 90,2 y 93,9.
