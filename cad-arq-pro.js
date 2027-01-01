@@ -1436,7 +1436,10 @@ EXT.cancelArchitectureCommand=()=>{
  if(pick.active&&pick.mode==='arq-command'){pick.active=false;pick.points=[];CORE.schedule()}
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape')EXT.cancelArchitectureCommand()},true);
+let arqSkipProgram=false;
 EXT.drawArchitectureCommand=async (raw,forceNew=false)=>{
+ // Una vivienda con su programa: primero la lista de ambientes, editable; recién después se arma y se ubica con un clic.
+ if(!forceNew&&!arqSkipProgram&&/\d|\b(?:un|una|dos|tres|cuatro|cinco|one|two|three|four|five)\b/i.test(raw))try{const M=await import('/axo/programa.mjs?v=2'),d=M.asksDesign('armá una planta: '+raw),host=document.getElementById('canvasWrap');if(d&&host){const es=arqL('1','')==='1';document.getElementById('cadArqModels')?.remove();M.panel(host,{P:M.programOf(d),es,id:'cadArqPrograma',other:()=>{arqSkipProgram=true;EXT.drawArchitectureCommand(raw).finally(()=>{arqSkipProgram=false})},onDone:r=>{if(S().tool!=='select'||S().stage.length)CORE.cancelCadCommand?.();window.CAD2D_SPLIT_BRIDGE.armPaste({text:r.dxf,name:arqL('Planta nueva','New plan'),count:r.rows.length})}});return}}catch(e){console.warn('PROGRAMA',e)}
  // «casa de 90 m2»: se diseña y se muestran tres modelos; las casas guardadas quedan en el botón del cuadro.
  const area=arqSimpleHouseArea(raw);
  const savedHouse=arqSavedHouseRequest(raw);if(savedHouse){arqOpenHouseGallery(savedHouse);return;}
