@@ -1,6 +1,6 @@
 /* Axo · botón derecho sobre una cubierta o una losa (31 dic 2026): modelo de techo, pendiente, alero, espesor, material, lucarnas y agujeros. */
 import {pick} from './pick.mjs';import {Kit} from './model.mjs';import {PIECES,cleanPiece,addExtra,outline} from './pieces.mjs';import {MATS,layerOf} from './colors.mjs';
-import {roofSkin,convexOutline} from './roof-geometry.mjs?v=3';import {TYPES,GROUPS,isRoof,convertRoof,flatSet,cluster,convexOnly} from './cubierta-tipos.mjs?v=1';import {HOLED,toLocal,toWorld,cleanHole,shadow} from './agujeros.mjs?v=1';import {EAVE,roofFor} from './cubierta.mjs?v=6';import {DORMERS,dormerHole} from './lucarnas.mjs?v=1';
+import {roofSkin,convexOutline} from './roof-geometry.mjs?v=3';import {TYPES,GROUPS,isRoof,convertRoof,flatSet,cluster,convexOnly} from './cubierta-tipos.mjs?v=1';import {HOLED,toLocal,toWorld,cleanHole,shadow} from './agujeros.mjs?v=1';import {EAVE,roofFor} from './cubierta.mjs?v=7';import {DORMERS,dormerHole} from './lucarnas.mjs?v=1';
 const NS='http://www.w3.org/2000/svg',DRAWN=new Set(['rect','circle','polygon','ellipse','line']),MATERIALS=['metal','rooftile','terracotta','concrete','wood','grass'];
 /** Contorno en planta de una pieza dibujada cerrada, en metros del modelo, o null. */
 export function drawnHole(e){if(!DRAWN.has(e?.o)||e.rx||e.ry||e.o==='line'&&!(e.p?.close||closed(e.pts)))return null;let P=e.o==='line'?e.pts:outline(e);if(!P)return null;return cleanHole(toWorld(e,P))}
