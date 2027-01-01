@@ -1,5 +1,5 @@
 /* Bounded import provenance: AEC proxy graphics are reference geometry, not parametric AEC objects. */
-import {readDwgWithAecPolicy} from '../cad-dwg-aec.mjs?v=1';
+import {readDwgWithAecPolicy} from '../cad-dwg-aec.mjs?v=2';
 const aecType=t=>/^(?:AEC(?:_|[A-Z])|ACAD_PROXY_ENTITY)/i.test(t||'');
 const int=v=>Number.isSafeInteger(v)&&v>=0?Math.min(v,1e7):0;
 const types=v=>[...new Set((Array.isArray(v)?v:[]).filter(x=>typeof x==='string'&&/^[A-Z0-9_]+$/i.test(x)&&x.length<=80))].slice(0,80);

@@ -1,6 +1,6 @@
 /* QA-only no-perspective clone of Styles app.mjs?v=57. Shared source modules remain in /styles/. */
 import {openVectorPdf,inspectVectorPage,vectorDxf,validPdfScale,hasVectorGeometry} from '/viewer/pdf-vector.mjs?v=2';
-import {readDwgWithAecPolicy,parseAecOmissions} from '/cad-dwg-aec.mjs?v=1';
+import {readDwgWithAecPolicy,parseAecOmissions} from '/cad-dwg-aec.mjs?v=2';
 import {createRecognizer} from '/styles/opening-client.mjs?v=1';
 import {stylesPrintMarkup} from '/styles/print-sheet.mjs?v=1';
 /* Blackline Styles · interfaz. Todo pasa en el navegador. */
