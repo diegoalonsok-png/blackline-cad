@@ -1,7 +1,7 @@
 /* Blackline · qué es cada figura de un plano en imagen (31 dic 2026).
    Mide en metros y exige pruebas: la medida real del objeto, su forma y el muro en que se apoya. Ante la duda no adivina: queda como mueble.
    Los artefactos reconocidos se redibujan limpios, en su lugar y con su medida. */
-import {second,seats,headOf,likely} from './plano-bloques.mjs?v=3';
+import {second,seats,headOf,likely} from './plano-bloques.mjs?v=4';
 const H=Math.hypot,bb=P=>[Math.min(...P.map(p=>p.x)),Math.min(...P.map(p=>p.y)),Math.max(...P.map(p=>p.x)),Math.max(...P.map(p=>p.y))],W=b=>b[2]-b[0],V=b=>b[3]-b[1],big=b=>Math.max(W(b),V(b)),low=b=>Math.min(W(b),V(b)),mid=b=>[(b[0]+b[2])/2,(b[1]+b[3])/2],inside=(a,b,g=.03)=>a[0]>=b[0]-g&&a[1]>=b[1]-g&&a[2]<=b[2]+g&&a[3]<=b[3]+g,meet=(a,b,g=0)=>a[0]<=b[2]+g&&a[2]>=b[0]-g&&a[1]<=b[3]+g&&a[3]>=b[1]-g,join=L=>[Math.min(...L.map(b=>b[0])),Math.min(...L.map(b=>b[1])),Math.max(...L.map(b=>b[2])),Math.max(...L.map(b=>b[3]))],has=(b,p,g=0)=>p[0]>=b[0]-g&&p[0]<=b[2]+g&&p[1]>=b[1]-g&&p[1]<=b[3]+g;
 export const boxOf=e=>e.type==='line'?bb([e.a,e.b]):e.type==='polyline'?bb(e.pts):e.type==='circle'?[e.c.x-e.r,e.c.y-e.r,e.c.x+e.r,e.c.y+e.r]:bb(Array.from({length:9},(_,i)=>{const t=e.a0+(e.a1-e.a0)*i/8;return {x:e.c.x+e.r*Math.cos(t),y:e.c.y+e.r*Math.sin(t)}}));
 

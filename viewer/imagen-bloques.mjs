@@ -1,6 +1,6 @@
 /* Blackline Viewer · corregir a mano lo que se leyó de la imagen (31 dic 2026):
    cuántas piezas hay de cada una, y bloques en miniatura que se arrastran al plano, se mueven, se giran, se cambian o se sacan. */
-import {placed,settle} from '/convert/plano-imagen.mjs?v=5';import {SIZE} from '/convert/plano-bloques.mjs?v=3';
+import {placed,settle} from '/convert/plano-imagen.mjs?v=6';import {SIZE} from '/convert/plano-bloques.mjs?v=4';
 const NS='http://www.w3.org/2000/svg',BACK={n:0,s:180,w:90,e:-90},ALWAYS=['door','window','wc','bidet','basin','shower','tub'],TYPED=/^(door|window|wc|bidet|basin|tub|shower|hob|sink|fridge|washer|wardrobe|bed|sofa|armchair|chair|dining|desk|nightstand|stool|coffee)$/;
 const el=(t,a,p)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);p?.append(n);return n};
 /** Trazos de una pieza como camino SVG, con la función que pasa de metros a pantalla. */
