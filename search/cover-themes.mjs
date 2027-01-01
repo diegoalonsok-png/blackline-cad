@@ -1,7 +1,7 @@
 /* Search cover adaptations of the shared Mind palettes and wallpapers.
    Search keeps its own wordmark and functional layout; only the landing's
    presentation changes. All cover assets are same-origin and allowlisted. */
-import {COVERS,image} from '../mind/covers.mjs?v=2';
+import {COVERS,image} from '../mind/covers.mjs?v=3';
 const SYSTEM='system-ui,-apple-system,Segoe UI,sans-serif',MONO='ui-monospace,Consolas,monospace',SERIF='Georgia,"Times New Roman",serif',HEAVY='"Arial Black",Arial,sans-serif';
 const layouts={
  blackline:{weight:850,tracking:'-.065em',radius:'12px',gap:'32px'},
