@@ -31,3 +31,5 @@ Son animaciones de presentación. En el pabellón se procesaron las mallas de `b
 ## De un DWG a las láminas (31 dic 2026)
 
 `dwg-axo-es/en.mp4` (42 s) y sus portadas WebP graban el programa real en Chrome con la vivienda pública `assets/ambientes/v1/amb-casa-2p-02.dwg`: apertura en CAD2D3D, paso a Axo, láminas, lámina eléctrica y una toma agregada. Se sumaron el cursor, los rótulos y los movimientos de cámara, y se abreviaron las esperas. Guion: `scripts/portal-films/dxf-axo.py`.
+
+`foto-dwg-es/en.mp4` (28 s) y sus portadas graban el conversor real con una foto de costado del plano de ejemplo del propio sitio. Guion: `scripts/portal-films/foto.py`. `mind-casa-es/en.mp4` (44 s) graba Mind real: programa, planta, libro de Excel, bloques y carátula, todo resuelto en la computadora. Guion: `scripts/portal-films/mind-casa.py`. Sin imágenes de terceros.
