@@ -638,3 +638,9 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Se baja desde el conversor, paso 4, y en Mind con «pasala a IFC».
 - Comprobado con IfcOpenShell 0.9 (esquema y reglas): 0 errores y toda la geometría válida en tres plantas convertidas. No se abrió en Revit ni en Archicad.
 - Supuestos: altura 2,70 m; antepecho 0,90 m; un nivel. Muros inclinados salen como muros, pero sin ambientes.
+
+## Mis plantas y Mis bloques desde el conversor (1 ene 2027)
+- `cad-mis-plantas.js` (`window.BL_MIS_PLANTAS`): plantas de la persona en IndexedDB del navegador, siempre en metros. Las muestran Plans (`plans/mis-plantas.js`) y la pestaña «Mis plantas» de ArqAssist, que las inserta con sus capas y bloques. Como viven en el navegador, no pasan de un equipo a otro.
+- En el conversor: abrir en CAD2D3D, en Styles y en Axo; guardar en Plans y en Blocks (todos los bloques distintos, o el elegido). En Mind: «guardá esta planta en Plans».
+- La unidad (metros, pies y pulgadas, pulgadas) se elige al lado de guardar y se recuerda en `blackline-unidad`, también en Plans y Blocks.
+- `connect-src` lleva `blob:` para que ArqAssist pueda abrir esas plantas.
