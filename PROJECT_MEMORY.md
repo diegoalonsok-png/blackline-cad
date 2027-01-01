@@ -610,3 +610,9 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - El conversor se mide contra las plantas propias de Plans (`assets/arq-tipologias/v1`, JPG + JSON con cada pieza en su lugar): de 79 % encontradas y 82 % correctas a 91 % y 93 % en 12 plantas. Reglas nuevas: color de capa como tinta, puerta sin arco dibujado = ventana, placard leído como sofá, escritorio con su silla, lavatorio doble, mesada del anafe a la heladera, nada dentro del vano.
 - Casas `amb-casa-2p-10`, `-11` y `-12` (`scripts/ambientes_casas.py`), diseño propio; Mind muestra primero las de dos plantas de la biblioteca y después las de la web.
 - Bloque desde una imagen: el calco queda como estaba (Diego probó polilíneas cerradas y el sillón perdía líneas). Cambia sólo el nombre: bloque y archivo se llaman como lo que se pidió («Sillón») o, si no se dijo, como lo que se ve, en su capa (`mind/nombre-bloque.mjs`).
+
+## Foto de un objeto a CAD (1 ene 2027)
+- `convert/objeto-trazo.mjs` separa el objeto del fondo liso, saca la silueta entera y cerrada y deja sólo los bordes largos de adentro. No dibuja trama, brillo ni grano.
+- `viewer/imagen-worker.mjs` lo usa de entrada cuando Mind pide un bloque (`objeto:true`), y en el conversor cuando la lectura como planta no muestra muros a escuadra ni piezas (`esObjeto`). Un dibujo de líneas se sigue calcando como está, sin puertas ni muebles adivinados adentro.
+- Sale un solo bloque en su capa, contorno 0,25 mm y detalle 0,13 mm. Un nombre de archivo que es un código se guarda como «Objeto».
+- Límite: necesita un fondo bastante parejo. Con un fondo revuelto, Mind usa el símbolo de la biblioteca.
