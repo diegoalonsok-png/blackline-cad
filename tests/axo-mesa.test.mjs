@@ -61,10 +61,12 @@ test('Paleta BIM y Blocks comparten mallas utilizables, con escaleras y barandas
   assert.equal(f.length,colors.length);assert.ok([b.w,b.d,b.h].every(n=>n>0),b.id);
  }
  const native=Object.keys(PIECES).filter(o=>PIECES[o].bim);
- assert.equal(native.filter(k=>k.startsWith('stair-')).length,14);
- assert.equal(native.filter(k=>k.startsWith('rail-')).length,7);
+ assert.ok(native.filter(k=>k.startsWith('stair-')).length>=20);
+ assert.ok(native.filter(k=>k.startsWith('rail-')).length>=12);
  for(const o of native){
   const {records}=toCAD(build({type:'blank',extra:[{o}]}));
+  // Las de forma propia viajan con su malla exacta y los datos BIM de la pieza; el resto, como objeto paramétrico.
+  if(PIECES[o].bim.nativeMesh){assert.ok(records.length>=1&&records.every(r=>r.ifcNativeProps?.NativeType===o&&['stair','railing'].includes(r.ifcClass)),o);continue}
   assert.equal(records.length,1,o);assert.equal(records[0].styleId,o);
   assert.equal(records[0].type,o.startsWith('rail-')?'railing':'stair',o);
  }

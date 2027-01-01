@@ -3,10 +3,15 @@
 OUT=f'dwg-axo-{L}'
 PLANO=os.environ.get('PLANO',str(ROOT/'assets/ambientes/v1/amb-casa-2p-02.dwg'))
 c.add_init_script(f"localStorage.setItem('axo-language','{L}');localStorage.setItem('axo-lang','{L}')")
+VP={}
+def frame(*ids,air=1.12):
+    """Encuadre (centro y ancho) que abarca esas vistas, estén donde estén en la hoja."""
+    L=[VP[i] for i in ids if i in VP];assert L,(ids,list(VP));x0,y0=min(q[0] for q in L),min(q[1] for q in L);x1,y1=max(q[0]+q[2] for q in L),max(q[1]+q[3] for q in L)
+    return ((x0+x1)/2,(y0+y1)/2,min(1.05,max(x1-x0,(y1-y0)*(BIG.shape[0]/BIG.shape[1])*(W/H))*air))
 def big(page,sel=None):
     """La lámina entera en un cuadro grande, para acercarse sin perder nitidez."""
     global BIG
-    svg=page.evaluate("document.querySelector('#sheets').sheet().svg");h=c.new_page();h.set_viewport_size({'width':3600,'height':round(3600/1.4142)});h.set_content('<style>body{margin:0;background:#fff}svg{width:3600px!important;height:%dpx!important;display:block}</style>'%round(3600/1.4142)+svg);time.sleep(3);BIG=cv2.imdecode(np.frombuffer(h.screenshot(type='jpeg',quality=95),np.uint8),1);h.close()
+    svg=page.evaluate("document.querySelector('#sheets').sheet().svg");h=c.new_page();h.set_viewport_size({'width':3600,'height':round(3600/1.4142)});h.set_content('<style>body{margin:0;background:#fff}svg{width:3600px!important;height:%dpx!important;display:block}</style>'%round(3600/1.4142)+svg);time.sleep(3);BIG=cv2.imdecode(np.frombuffer(h.screenshot(type='jpeg',quality=95),np.uint8),1);VP.clear();VP.update(h.evaluate("""()=>Object.fromEntries([...document.querySelectorAll('[data-vp-border]')].map(r=>{const b=r.getBoundingClientRect();return [r.dataset.vpBorder,[b.x/innerWidth,b.y/innerHeight,b.width/innerWidth,b.height/innerHeight]]}))"""));h.close()
 def sheet(u,v,w):
     k=BIG.shape[1];ww=k*w;M=np.float32([[W*DPR/ww,0,W*DPR/2-u*k*W*DPR/ww],[0,W*DPR/ww,H*DPR/2-v*BIG.shape[0]*W*DPR/ww]]);return cv2.warpAffine(BIG,M,(int(W*DPR),int(H*DPR)),flags=cv2.INTER_AREA if ww>W*DPR else cv2.INTER_CUBIC,borderValue=(255,255,255))
 def go(a,b_,sec):
@@ -44,7 +49,7 @@ R.mark();cap(T('5. Tocá «Láminas»','5. Press “Sheets”'),T('Arma plantas,
 q=a.get_by_role('button',name=T('Dibujar igual','Draw it as it is'))
 if q.count() and q.first.is_visible(): old=R.img;R.shot(a);fade(old);R.hold(1);move(a,*center(q.first),.8);click(a);R.hold(.3)
 a.wait_for_function("document.querySelector('#sheets[open]')?.sheet?.()?.svg",timeout=120000);time.sleep(9);old=R.img;R.shot(a);fade(old,.5);R.hold(1.6)
-big(a);R.show=False;A0=(.5,.5,1.05);old=R.img;R.img=sheet(*A0);fade(old);cap(T('Plantas acotadas','Dimensioned plans'),T('Ejes, cotas, ambientes y norte','Grid lines, dimensions, rooms and north'));go(A0,(.21,.24,.42),1.3);R.hold(1.9);cap(T('Cortes y fachadas','Sections and elevations'),T('Con niveles, a la misma escala','With levels, at the same scale'));go((.21,.24,.42),(.76,.3,.44),1.1);R.hold(1.9);go((.76,.3,.44),A0,.9)
+big(a);R.show=False;A0=(.5,.5,1.05);old=R.img;R.img=sheet(*A0);fade(old);cap(T('Plantas acotadas','Dimensioned plans'),T('Baja y alta en la misma línea, con ejes y cotas','Ground and upper floor on the same line, with grid and dimensions'));F1,F2=frame('plan0','plan1'),frame('long','front') if 'front' in VP and frame('long','front')[2]<.6 else frame('long');go(A0,F1,1.3);R.hold(2.2);cap(T('Cortes y fachadas','Sections and elevations'),T('Con niveles, a la misma escala','With levels, at the same scale'));go(F1,F2,1.1);R.hold(1.9);go(F2,A0,.9)
 # 4. Eléctrica
 old=R.img;R.shot(a);R.show=True;fade(old);R.mark();cap(T('6. Botón derecho sobre la hoja','6. Right-click the sheet'),T('Agregar instalaciones › Eléctrica','Add services › Electrical'))
 s=a.evaluate("(()=>{const s=[...document.querySelectorAll('#sheets svg')].sort((a,b)=>b.clientWidth-a.clientWidth)[0].getBoundingClientRect();return [s.x,s.y,s.width,s.height]})()")

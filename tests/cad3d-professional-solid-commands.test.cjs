@@ -34,13 +34,13 @@ test('commands commit only validated results; XYZ translation preserves native B
  c.selected=[2];assert.equal(c.cad3dMirrorSelection('x',0,true),false);
 });
 test('solid mirror reverses triangle winding, keeps volume and defaults to copying',()=>{
- const t=Array.from(K.boxEdges(4,2,3,.2,'chamfer')),before=t.slice(),r={id:1,type:'box',layerId:'0'};
- const c={records:[r],selected:[1],cad3dSolidTriangles:()=>t.slice(),editableRecord:()=>true,cad3dMakeSolid:t=>t,text(){},cad3dCommitSolids:(ids,results)=>{c.ids=ids;c.result=results[0];return true}};
+ const t=Array.from(K.boxEdges(4,2,3,.2,'chamfer')),before=t.slice(),r={id:1,type:'boolean',layerId:'0'};
+ const c={records:[r],selected:[1],cad3dSolidTriangles:()=>t.slice(),editableRecord:()=>true,cad3dMakeSolid:t=>({type:'boolean',t}),text(m){c.said=m},serial:2,cad3dHistoryStart(){},setPlacement(){},redraw(){},renderProps(){}};
  vm.createContext(c);vm.runInContext(extract('function cad3dMirrorSelection(','function cad3dShellSelection(){'),c);
- assert(c.cad3dMirrorSelection('x',5,true));assert.equal(c.ids.length,0);meshEdges(c.result);
+ assert(c.cad3dMirrorSelection('x',5,true),c.said);assert.equal(c.records.length,2);assert.equal(c.records[0],r);c.result=c.records[1].t;assert.equal(c.records[1].id,2);meshEdges(c.result);
  assert(Math.abs(K.volume(c.result)-K.volume(before))<1e-8);
  assert(Math.abs(Math.min(...c.result.filter((_,i)=>i%3===0))-8)<1e-8);
- assert(c.cad3dMirrorSelection('z',0,false));assert.equal(c.ids[0],1);
+ c.records=[r];c.selected=[1];assert(c.cad3dMirrorSelection('z',0,false));assert.equal(c.records.length,1);assert.equal(c.records[0].id,1);
  assert(source.includes("['extrudeface','presspull','offsetface'].includes(a)"));
  assert(source.includes('var edgeCommand=raw.match'));
 });

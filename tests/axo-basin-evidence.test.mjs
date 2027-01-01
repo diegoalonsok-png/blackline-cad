@@ -8,7 +8,7 @@ test('nested observed outlines one bowl, paired distinct closed outlines two; ca
  assert.equal(observedBowls([...a,...ring(.32,.4,.19,.2)],{length:1.35}),1);assert.equal(observedBowls([],{length:1.4}),1);
 });
 test('Casa Gabriela wide laundry cabinet has one observed source bowl, not two because of its width',()=>{
- const p=planOf(CAD2DDxfParser.parse(readFileSync(new URL('../assets/ambientes/v1/amb-casa-2p-01.dxf',import.meta.url),'latin1'),{explodeInserts:true,tagBlocks:true}));const extra=piecesOf(revised(p),2.7,{roof:true}),sink=extra.find(t=>t.o==='basin'&&t.p.w>=1.3);assert.ok(sink);assert.equal(sink.p.bowls,1);assert.ok(extra.filter(t=>t.o==='basin').every(t=>t.p.bowls===1));
+ const p=planOf(CAD2DDxfParser.parse(readFileSync(new URL('../assets/ambientes/v1/amb-casa-2p-01.dxf',import.meta.url),'latin1'),{explodeInserts:true,tagBlocks:true}));const extra=piecesOf(revised(p),2.7,{roof:true}),/* La mesada del lavadero es un mueble bajo mesada con una sola bacha. */sink=extra.filter(t=>t.o==='kitchen'&&Math.abs(t.p.w-1.35)<.06&&Number.isFinite(t.p.sink));assert.equal(sink.length,1);assert.ok(Math.abs(sink[0].p.sink)<sink[0].p.w/2);assert.ok(extra.filter(t=>t.o==='basin').every(t=>t.p.bowls===1));
 });
 test('native double vanity contains two individual drains, preserves chosen bowl count and width',()=>{
  const before=RICH.on;try{RICH.on=false;const single=build({type:'blank',extra:[{o:'basin',p:{w:1.35,bowls:1}}]}),double=build({type:'blank',extra:[{o:'basin',p:{w:1.35,bowls:2}}]});
@@ -24,4 +24,4 @@ test('generated empty bathroom attempts a double when clear wall and circulation
  assert.equal(furnish(a,[{o:'basin',x:1.7,y:1.6,z:0}], [{x:1.7,y:1.6,s:'Baño'}]).length,0);
 });
 
-test('manual or source storage/laundry naming controls explicit Furnish even if raw source says bath',()=>{const a=room(3.4,3.2),r=a.rooms[0],labels=[{x:r.x,y:r.y,s:'Baño'}];r.name={en:'Storage',es:'Guardado'};r.nameSource='manual';assert.equal(furnish(a,[],labels).length,0);r.name={en:'Laundry',es:'Lavadero'};r.nameSource='source';assert.equal(furnish(a,[],labels).length,0);});
+test('manual or source storage/laundry naming controls explicit Furnish even if raw source says bath',()=>{const a=room(3.4,3.2),r=a.rooms[0],labels=[{x:r.x,y:r.y,s:'Baño'}];r.name={en:'Storage',es:'Guardado'};r.nameSource='manual';/* En guardado va un placard, nunca un baño. */assert.ok(furnish(a,[],labels).every(t=>t.o==='wardrobe'));r.name={en:'Laundry',es:'Lavadero'};r.nameSource='source';assert.equal(furnish(a,[],labels).length,0);});

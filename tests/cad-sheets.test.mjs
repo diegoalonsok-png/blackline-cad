@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {readFileSync,existsSync} from 'node:fs';
 const S=createRequire(import.meta.url)('../cad-sheets.js'),{pack,floorSheet,TAG}=await import('../axo/sheets.mjs'),read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
-test('every format keeps its paper size, its margins and a title block inside the frame',()=>{const L=S.formats();assert.equal(L.length,45);for(const f of L)for(const portrait of [undefined,true,false])for(const title of [undefined,'corner','strip','none','municipal']){const A=S.sheet({family:f.family,name:f.name,portrait,title}),F=A.frame;assert.ok(Math.abs(A.w*A.h-f.w*f.h)<1e-6,f.label);assert.ok(F.x>5&&F.y>5&&F.x+F.w<A.w-5&&F.y+F.h<A.h-5);if(A.block)assert.ok(A.block.x>=F.x-1e-6&&A.block.y>=F.y-1e-6&&A.block.x+A.block.w<=F.x+F.w+1e-6&&A.block.y+A.block.h<=F.y+F.h+1e-6,f.label);assert.ok(A.room.w>40&&A.room.h>40)}
+test('every format keeps its paper size, its margins and a title block inside the frame',()=>{const L=S.formats();assert.equal(L.length,47);assert.equal(new Set(L.map(f=>f.family+' '+f.name)).size,47);for(const f of L)for(const portrait of [undefined,true,false])for(const title of [undefined,'corner','strip','none','municipal']){const A=S.sheet({family:f.family,name:f.name,portrait,title}),F=A.frame;assert.ok(Math.abs(A.w*A.h-f.w*f.h)<1e-6,f.label);assert.ok(F.x>5&&F.y>5&&F.x+F.w<A.w-5&&F.y+F.h<A.h-5);if(A.block)assert.ok(A.block.x>=F.x-1e-6&&A.block.y>=F.y-1e-6&&A.block.x+A.block.w<=F.x+F.w+1e-6&&A.block.y+A.block.h<=F.y+F.h+1e-6,f.label);assert.ok(A.room.w>40&&A.room.h>40)}
  assert.deepEqual(['A4','A3','A2','A1','A0'].map(n=>S.find('iso',n)).map(f=>[Math.min(f.w,f.h),Math.max(f.w,f.h)]),[[210,297],[297,420],[420,594],[594,841],[841,1189]]);assert.equal(S.find('arch','D').w,914.4);assert.ok(Math.abs(S.find('ansi','D').w-863.6)<1e-9)});
 test('a drawing is placed off the title block at a usual scale',()=>{for(const f of S.formats()){const A=S.sheet({family:f.family,name:f.name}),us=f.family==='ansi'||f.family==='arch',k=S.bestFor(A,14,10,us),p=S.spot(A,14000/k,10000/k);assert.ok(p,f.label);const x1=p.x+7000/k,y1=p.y+5000/k;if(A.block&&A.kind==='corner')assert.ok(x1<=A.block.x||y1<=A.block.y,f.label)}});
 test('SVG and DXF carry the data, escaped',()=>{const A=S.sheet({family:'iso',name:'A3',lang:'es',fields:{project:'Casa <1> & patio',number:'A-1',title:'Planta ñ'}});assert.ok(S.svg(A).includes('Casa &lt;1&gt; &amp; patio'));const d=S.dxf(A,50);assert.match(d,/\$INSUNITS\r\n70\r\n4\r\n/);assert.ok(d.includes('21000')&&d.includes('14850')&&d.includes('\\U+00F1'))});
@@ -8,7 +8,7 @@ test('views are packed without overlap, off the title block',()=>{const A=S.shee
 test('the sheet on the floor of Axo is centred, labelled and can be recognised to change it',()=>{const A=S.sheet({family:'arch',name:'D'}),L=floorSheet(S,A,50,{min:[0,0,0],max:[10,6,3]},a=>a);assert.match(L[0].l,TAG);assert.equal(TAG.exec(L[0].l)[3],'50');assert.ok(L.every(q=>q.l===L[0].l&&q.l.length<=40))});
 test('wired into the CAD, ArqAssist, the 3D section and Axo',()=>{const cad=read('index.html');assert.match(cad,/cad-sheets\.js\?v=/);assert.match(cad,/cad-laminas\.js\?v=/);assert.match(cad,/cadSwapLayoutSheet/);assert.match(read('cad-arq-guide.js'),/data-cmd="LAMINA"/);assert.match(read('cad-arq-pro.js'),/BlacklineLaminas\?\.parse/);assert.match(read('cad3d-vistas.js'),/data-paper/);assert.match(read('axo/index.html'),/id="sheet"/);for(const f of JSON.parse(read('assets/arq-sheets/v1/index.json')))assert.ok(existsSync(new URL('../assets/arq-sheets/v1/'+f.dxf,import.meta.url)))});
 test('each viewport keeps its own scale and place, and the sheet can be arranged again',async()=>{const {viewports,nest}=await import('../axo/sheets.mjs');let n=0;const V=viewports({t:(a,b)=>a,el:()=>({}),K:S,compose:()=>n++,model:{bounds:{min:[0,0,0],max:[9,8,3]}},views:[],us:()=>false});V.sheet('iso A1');assert.equal(V.base(),0);assert.equal(V.at('plan0'),null);assert.equal(V.scale('plan0'),undefined);
- const q={id:'plan0',x:20,y:20,w:100,h:80};assert.equal(V.wrap(q,'<a/>\u0001<b/>'),'<g data-vp-art="plan0"><a/><b/></g>');V.keep([q]);assert.deepEqual(V.at('plan0'),{x:20,y:20});V.sheet('iso A2');assert.equal(V.at('plan0'),null);
+ const q={id:'plan0',x:20,y:20,w:100,h:80};{const w=V.wrap(q,'<a/>\u0001<b/>');assert.ok(w.startsWith('<g data-vp-art="plan0"><a/><g data-vp-footer><b/></g>')&&!w.includes('\u0001'));assert.match(w,/data-vp-border="plan0"[^>]* x="20" y="20" width="100" height="80"/)}V.keep([q]);assert.deepEqual(V.at('plan0'),{x:20,y:20});V.sheet('iso A2');assert.equal(V.at('plan0'),null);
  const A=S.sheet({family:'iso',name:'A1'}),P=nest([{w:60,h:40}],A,9,[{x:A.room.x,y:A.room.y,w:100,h:80}]);assert.equal(P.length,2);assert.ok(P[1].x>=P[0].x+P[0].w||P[1].y>=P[0].y+P[0].h)});
 test('elongated ISO and IRAM sizes, the municipal cover and the sheet typefaces',async()=>{
  const sz=(f,n)=>{const q=S.find(f,n);return [Math.min(q.w,q.h),Math.max(q.w,q.h)]};assert.deepEqual(sz('iso','A3x3'),[420,891]);assert.deepEqual(sz('iso','A4×5'),[297,1051]);assert.deepEqual(sz('iram','A0x2'),[1189,1682]);assert.equal(S.find('iso','A3x3').label,'DIN/ISO A3×3');assert.equal(S.key('A2×3'),'A2x3');
@@ -33,10 +33,10 @@ test('la lista de formatos ofrece cada lámina apaisada y vertical',()=>{
 test('cada viewport de planta, alzado o corte de Axo puede llevar su propio estilo visual',()=>{
   const src=readFileSync(new URL('../axo/sheets.mjs',import.meta.url),'utf8');
   assert.match(src,/const VLOOK=l=>l==='line'\|\|l==='colour'\|\|!!LOOKS\[l\]/);
-  assert.match(src,/const pick=v=>\{const theme0=T0\(\),ink=IK\(v\),theme=v\.mep\?'':TH\(v\),/);
-  assert.match(src,/\(\(\{v,s,x,y:y0,w,T,k\}\)=>\{const ink=IK\(v\),theme=TH\(v\);/);
+  assert.match(src,/const pick=v=>\{[^\n]{0,160}const theme0=T0\(\),ink=IK\(v\),theme=v\.mep\?'':TH\(v\),/);
+  assert.match(src,/\(\(\{v,s,x,y:y0,w,T,k\}\)=>\{const ink=IK\(v\),theme=TH\(v\)[,;]/);
   assert.match(src,/\(v=>\(\{v,id,s:trim\(v,pick\(v\)\)\}\)\)\(vl\(v,id\)\)/);
-  assert.match(src,/if\(q\.s&&!q\.T&&q\.v\.id!=='axon'\)\{const Y=el\('select'/);
+  assert.match(src,/Y\.dataset\.viewportLook=''/);
   assert.match(src,/t\('Visual style','Estilo visual'\)/);
   // Una vista con estilo propio no reutiliza la imagen de otra con otro estilo.
   assert.match(src,/key=v\.id\+\(v\.mep\?'~mep':''\)\+\(v\.el===0\?'-ink'\+\(v\.hierarchy!==false\):''\)\+\(plain\?'-line':''\)\+\(show\.shadow\?'':'-clean'\)\+\(theme\?'-'\+theme:''\)/);
@@ -55,7 +55,7 @@ test('una planta de la lámina puede llevar luces y sombras con el motor de la c
 
 test('la vista con luces lee el estilo de la lámina sin tropezar con el suyo',()=>{
   const src=readFileSync(new URL('../axo/sheets.mjs',import.meta.url),'utf8');
-  assert.match(src,/const pick=v=>\{const theme0=T0\(\),ink=IK\(v\),theme=v\.mep\?'':TH\(v\)/);
+  assert.match(src,/const pick=v=>\{[^\n]{0,160}const theme0=T0\(\),ink=IK\(v\),theme=v\.mep\?'':TH\(v\)/);
   assert.doesNotMatch(src,/const theme0=theme,/);
   // Con luces, los muros cortados y los nombres siguen dibujados en línea encima de la imagen.
   assert.match(src,/IK=v=>v\?\.vlit\?\(v\.vlook==='colour'\?'colour':'line'\):/);
@@ -95,7 +95,7 @@ test('la vista previa de la lámina se puede ampliar sin tocar el dibujo que se 
   const src=readFileSync(new URL('../cad-sheets.js',import.meta.url),'utf8'),axo=readFileSync(new URL('../axo/sheets.mjs',import.meta.url),'utf8'),sty=readFileSync(new URL('../styles/app.mjs',import.meta.url),'utf8');
   assert.match(src,/const Z=zoom\(view,\{lang\}\);/);
   assert.match(src,/return \{state:st,build,view,paint,zoom:Z\}/);
-  assert.match(axo,/f\.zoom\?\.apply\(\);VW\.show\(f\.view,P,S,k\)/);
-  assert.match(axo,/view\.addEventListener\('blzoom',\(\)=>\{if\(S&&P\.length\)show\(view,P,S,k0\)\}\)/);
+  assert.match(axo,/f\.zoom\?\.apply\(\);[^\n]*VW\.show\(f\.view,P,S,k\)/);
+  assert.match(axo,/view\.addEventListener\('blzoom',\(\)=>\{if\(S&&P\.length&&!groupDrag\)show\(view,P,S,k0\)\}\)/);
   assert.match(sty,/window\.BlacklineSheets\?\.zoom\(\$\('sheet'\)/);
 });
