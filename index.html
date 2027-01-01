@@ -8002,6 +8002,8 @@ function openCadUnitsDialog(){
  $('units').value=to;convertUnits(to);toast('Unidad de dibujo / Drawing units: '+labels[to]);
 }
 function convertUnits(to){if(!U[to]||state.unit===to)return;const ratio=U[state.unit]/U[to];saveHistory();state.entities=state.entities.map(e=>scaleDrawingEntity(e,ratio));for(const block of Object.values(state.blocks)){block.entities=block.entities.map(e=>scaleDrawingEntity(e,ratio));cadScaleLengthFields(block.parametric?.defaults,['width','depth','frameWidth','frameDepth'],ratio);}for(const style of Object.values(state.dimStyles||{}))cadConvertDimStyle(style,ratio);if(state.activeDimStyle&&state.dimStyles[state.activeDimStyle])applyDimStyleToForm(state.dimStyles[state.activeDimStyle]);state.view.scale/=ratio;state.grid=Math.max(.000001,state.grid*ratio);state.unit=to;$('gridSpacing').value=Number(state.grid.toPrecision(9));$('canvasUnits').textContent='· '+to;updateAll();log(`UNITS ${to}`)}
+/** La planta entera de pulgadas a metros o al revés: dibujo, cotas, superficies y medidas escritas. Un solo deshacer. */
+window.CAD2D_PLAN_UNITS=async(to,es=true)=>{if(!state.entities.length)return null;const {textTo}=await import('/mind/unidades.mjs?v=2');const unit=to==='m'?'m':'in';if(state.unit!==unit)convertUnits(unit);else saveHistory();$('units').value=unit;let dims=0,texts=0;const show=to==='m'?'drawing':'ft-in',fix=e=>{if(e.type==='dimension'){e.style={...(e.style||{}),displayUnit:show};if(to==='m')e.style.precision=Math.max(2,Number(e.style.precision)||0);dims++;if(e.label){e.label=textTo(String(e.label),to,es).replace(/^(\d+[.,]\d+) m$/,'$1')}}else if(e.type==='text'&&!e.attdef){const n=textTo(String(e.text||''),to,es);if(n!==e.text){e.text=n;texts++}}};for(const e of state.entities)fix(e);for(const b of Object.values(state.blocks))for(const e of b.entities||[])fix(e);for(const st of Object.values(state.dimStyles||{})){st.displayUnit=show;if(to==='m')st.precision=Math.max(2,Number(st.precision)||0)}const d=$('dimDisplayUnits');if(d)d.value=show;if(window.BlacklineUnits)BlacklineUnits.set(to==='m'?'m':'ftin');updateAll();return {dims,texts,unit}};
 $('units').onchange=e=>convertUnits(e.target.value);$('gridSpacing').onchange=e=>{const n=Number(e.target.value);if(n>0&&Number.isFinite(n)){state.grid=n;schedule()}else e.target.value=state.grid};$('precision').onchange=e=>state.precision=Number(e.target.value);$('lineWidth').onchange=e=>state.lineWidth=Math.max(0,Number.isFinite(Number(e.target.value))?Number(e.target.value):.25);
 $('newLayer').onclick=()=>{let name=window.prompt('Layer name:','NEW-LAYER');if(!name?.trim())return;saveHistory();const id='layer_'+Date.now();state.layers.push({id,name:name.trim(),color:'#b8cad6',visible:true,locked:false});state.layerId=id;updateAll()};$('cadLayerStatesBtn').onclick=cadLayerStatesDialog;$('removeLayer').onclick=()=>{if(state.layerId==='0'||state.layers.length<=1)return toast('Cannot delete base layer');if(state.entities.some(e=>e.layer===state.layerId)||Object.values(state.blocks).some(b=>(b.entities||[]).some(e=>e.layer===state.layerId)))return toast('Move or delete entities and block contents on this layer first');saveHistory();state.layers=state.layers.filter(l=>l.id!==state.layerId);state.layerId='0';updateAll()};$('deleteBtn').onclick=eraseSelected;$('duplicateBtn').onclick=duplicateSelected;$('gridToggle').onclick=()=>toggle('gridOn','gridToggle');$('snapToggle').onclick=()=>toggle('snapOn','snapToggle');$('orthoToggle').onclick=()=>toggle('orthoOn','orthoToggle');$('dynToggle').onclick=cadToggleDyn;$('dynToggle').classList.toggle('on',cadDynOn);$('dynToggle').setAttribute('aria-pressed',String(cadDynOn));$('polarToggle').onclick=()=>togglePolar();$('osnapToggle').onclick=()=>{toggle('osnapOn','osnapToggle');if(!state.osnapOn){otrkGuide=null;otrkAnchors=[]}};
 $('otrackToggle').onclick=toggleOtrack;
@@ -13969,7 +13971,16 @@ function initCadDimStylePalette(){
   ['ARQ 1:200',{arrowType:'tick',textHeight:.50,arrow:.40,precision:2,displayUnit:'drawing',extOffset:.20,extBeyond:.24}],
   ['ARQ cm 1:100',{arrowType:'tick',textHeight:.25,arrow:.20,precision:0,displayUnit:'cm',extOffset:.10,extBeyond:.12}],
   ['TÉCNICA flechas',{arrowType:'arrow',textHeight:.25,arrow:.25,precision:2,displayUnit:'drawing',extOffset:.05,extBeyond:.12}],
-  ['PUNTO',{arrowType:'dot',textHeight:.25,arrow:.25,precision:2,displayUnit:'drawing',extOffset:.05,extBeyond:.12}]
+  ['PUNTO',{arrowType:'dot',textHeight:.25,arrow:.25,precision:2,displayUnit:'drawing',extOffset:.05,extBeyond:.12}],
+  ['MÍNIMA 1:100',{arrowType:'none',textHeight:.20,arrow:.10,precision:2,displayUnit:'drawing',extOffset:.16,extBeyond:.04}],
+  ['PUNTO FINO 1:100',{arrowType:'dot',textHeight:.20,arrow:.09,precision:2,displayUnit:'drawing',extOffset:.14,extBeyond:.08}],
+  ['FLECHA ABIERTA 1:100',{arrowType:'open',textHeight:.22,arrow:.20,precision:2,displayUnit:'drawing',extOffset:.10,extBeyond:.10}],
+  ['DETALLE cm 1:20',{arrowType:'tick',textHeight:.05,arrow:.04,precision:1,displayUnit:'cm',extOffset:.02,extBeyond:.025}],
+  ['CARPINTERÍA mm 1:25',{arrowType:'arrow',textHeight:.0625,arrow:.055,precision:0,displayUnit:'mm',extOffset:.025,extBeyond:.03}],
+  ['INSTALACIONES 1:50',{arrowType:'open',textHeight:.10,arrow:.09,precision:2,displayUnit:'m',extOffset:.04,extBeyond:.04}],
+  ['URBANISMO 1:500',{arrowType:'tick',textHeight:1.25,arrow:1,precision:2,displayUnit:'m',extOffset:.5,extBeyond:.6}],
+  ['USA pies y pulgadas',{arrowType:'tick',textHeight:.23,arrow:.19,precision:0,displayUnit:'ft-in',extOffset:.10,extBeyond:.11}],
+  ['USA pulgadas, detalle',{arrowType:'arrow',textHeight:.06,arrow:.055,precision:0,displayUnit:'in-frac',extOffset:.025,extBeyond:.03}]
  ];
  const sec=document.createElement('section');sec.className='panel cad-palette';sec.id='cadDimStylePalette';
  sec.innerHTML='<div class="panel-title">Estilos de cota · Dim styles</div><div class="panel-content"><div class="cad-ds-grid" id="cadDsGrid"></div>'+
@@ -13978,7 +13989,7 @@ function initCadDimStylePalette(){
   '<label>Altura de texto<input type="number" id="cadDsText" min="0.001" step="any"></label>'+
   '<label>Tamaño de remate<input type="number" id="cadDsSize" min="0.001" step="any"></label>'+
   '<label>Decimales<select id="cadDsPrec"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>'+
-  '<label>Unidad del texto<select id="cadDsUnit"><option value="drawing">Del dibujo</option><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option></select></label>'+
+  '<label>Unidad del texto<select id="cadDsUnit"><option value="drawing">Del dibujo</option><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option><option value="ft-in">pies y pulgadas</option><option value="in-frac">pulgadas</option></select></label>'+
   '<label>Separación de líneas auxiliares<input type="number" id="cadDsGap" min="0" step="any"></label>'+
   '<label>Prolongación sobre la cota<input type="number" id="cadDsBeyond" min="0" step="any"></label>'+
   '<label>Color<input type="color" id="cadDsColor" value="#92c697"><input type="checkbox" id="cadDsColorOn" title="Usar color propio (si no, el de la capa)"></label>'+
@@ -14029,7 +14040,7 @@ function initCadDimStylePalette(){
 };
  const fromForm=()=>({...readDimensionStyle(),arrowType:$('cadDsArrow').value,color:$('cadDsColorOn').checked?$('cadDsColor').value:'',extOffset:Math.max(0,Number($('cadDsGap').value)||0),extBeyond:Math.max(0,Number($('cadDsBeyond').value)||0)});
  const writeForm=st=>{
-  $('cadDsArrow').value=st.arrowType||'arrow';$('cadDsText').value=+Number(st.textHeight).toFixed(4);$('cadDsSize').value=+Number(st.arrow).toFixed(4);$('cadDsPrec').value=String(st.precision);$('cadDsUnit').value=['mm','cm','m'].includes(st.displayUnit)?st.displayUnit:'drawing';
+  $('cadDsArrow').value=st.arrowType||'arrow';$('cadDsText').value=+Number(st.textHeight).toFixed(4);$('cadDsSize').value=+Number(st.arrow).toFixed(4);$('cadDsPrec').value=String(st.precision);$('cadDsUnit').value=['mm','cm','m','ft-in','in-frac'].includes(st.displayUnit)?st.displayUnit:'drawing';
   $('cadDsGap').value=+Number(st.extOffset||0).toFixed(4);$('cadDsBeyond').value=+Number(st.extBeyond>=0?st.extBeyond:st.textHeight*.5).toFixed(4);$('cadDsColorOn').checked=!!st.color;if(st.color)$('cadDsColor').value=st.color;
  };
  const push=()=>{ // formulario → estilo vigente (lo usan las cotas nuevas)
@@ -14981,7 +14992,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="assets/cad2d-cc0-curated-web-20261123.js?v=20261123-v1"></script>
 <script src="assets/cad2d-galerias.js?v=2"></script>
 <script src="assets/cad-arq-docs.js?v=20261230-reference-details-56"></script>
-<script src="cad-capataz.js?v=20261231-capas"></script><script src="cad-norte.js?v=1"></script><script src="cad-ordenes.js?v=20261226-bloques"></script><script src="cad-lamina-auto.js?v=2"></script><script defer src="/assets/ambientes/franja.js?v=20261231-ambientes-102"></script><script defer src="cad-ambientes.js?v=20261231-ambientes-102"></script><script src="cad-atajos.js?v=20261225a"></script><script src="cad-arq-pro.js?v=20270101-programa2"></script>
+<script src="cad-capataz.js?v=20261231-capas"></script><script src="cad-norte.js?v=1"></script><script src="cad-ordenes.js?v=20261226-bloques"></script><script src="cad-lamina-auto.js?v=2"></script><script defer src="/assets/ambientes/franja.js?v=20261231-ambientes-102"></script><script defer src="cad-ambientes.js?v=20261231-ambientes-102"></script><script src="cad-atajos.js?v=20261225a"></script><script src="cad-arq-pro.js?v=20270101-unidades"></script>
 <script src="cad-dxf-proxy-2d.js?v=20261203-aec-v2"></script>
 <script src="cad-dxf-parser.js?v=20261229-import-report-1"></script>
 <script src="cad-import-report.js?v=1"></script>

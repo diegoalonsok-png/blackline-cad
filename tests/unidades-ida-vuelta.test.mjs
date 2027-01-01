@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {toUS,toM,textTo} from '../mind/unidades.mjs';
+const width=t=>{const L=t.split(/\r?\n/),X=[];let s='';for(let i=0;i+1<L.length;i+=2){if(L[i].trim()==='2'&&L[i-2]?.trim()==='0')s=L[i+1].trim();if(s==='ENTITIES'&&L[i].trim()==='10')X.push(+L[i+1])}return Math.max(...X)-Math.min(...X)};
+test('una planta va a pulgadas y vuelve a metros con la misma medida',()=>{const t=fs.readFileSync(new URL('../examples/teaching-room-4x5.dxf',import.meta.url),'latin1'),u=toUS(t),m=toM(u.dxf);assert.ok(Math.abs(width(u.dxf)*.0254-width(t))<1e-3);assert.ok(Math.abs(width(m.dxf)-width(t))<1e-3);assert.equal(toM(m.dxf).same,true)});
+test('los textos escritos pasan al sistema métrico',()=>{assert.equal(textTo(`BEDROOM 11'-6" x 10'-0"`,'m'),'BEDROOM 3,51 m x 3,05 m');assert.equal(textTo('LIVING 210 sq ft','m'),'LIVING 19,51 m²');assert.equal(textTo(`SCALE 1/8" = 1'-0"`,'m'),'SCALE 1:96');assert.equal(textTo('Slope 1 in 12','m'),'Slope 1 in 12')});
+test('sin unidad declarada ni cotas en pies, lo dice y no adivina',()=>{const t='0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n100\n21\n0\n0\nENDSEC\n0\nEOF\n';assert.equal(toM(t).unknown,true);assert.ok(Math.abs(toM(t,{from:1}).dxf.match(/2\.54/)?.index)>0)});
