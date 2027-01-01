@@ -11,7 +11,7 @@ import {modeller} from './edit.js?v=wood1';import {openingMenu} from './openings
 import {mountPalette} from './paleta.mjs?v=4';
 import {pieceOrder} from './pedido-pieza.mjs';
 import {pick,onPlane} from './pick.mjs';
-import {toWalls,sameHouse} from './muebles-pared.mjs?v=1';import {mendSlabs} from './niveles.mjs?v=10';import {TYPES,ORDER,INKS,build,clean,shown,solids,faces,toCAD,toSTL,toOBJ,RICH,RICH_KIT} from './model.mjs?v=20270101b';import {LAYERS,layerOf} from './colors.mjs';
+import {toWalls,sameHouse} from './muebles-pared.mjs?v=1';import {mendSlabs} from './niveles.mjs?v=10';import {TYPES,ORDER,INKS,build,clean,shown,solids,faces,toCAD,toSTL,toOBJ,RICH,RICH_KIT} from './model.mjs?v=20270102b';import {LAYERS,layerOf} from './colors.mjs';
 import {apply} from './parse.mjs';import {openHouse,openKey,roomsOf,lampsOf,closedHouse,sunSide,sunRay} from './abierta.mjs?v=4';import {need,missing} from './kit.mjs';import {overlay,entryOf,houseKey,turnOf} from './norte.mjs';
 import {auditModel} from './ventanas.mjs';
 import {isPlanRequest} from './assist.js';

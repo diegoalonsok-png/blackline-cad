@@ -537,3 +537,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Regla: no hay muros sueltos. Cada punta toca otro muro y entre muro y muro sólo hay puerta, ventana o vano (`unite`, `grupos` tiene que dar 1).
 - Conversor: la puerta va en la parte angosta del pasillo (entre mochetas); un lugar chico con puerta de dos hojas enfrentada a la calle es hall de entrada, nunca baño, y el vano exterior es la puerta de entrada; una caja metida en un nicho que asoma del muro son estantes (`ESTANTES_…`).
 - Medido en 35 plantas de la biblioteca: puertas y ventanas declaradas = levantadas en todas.
+
+## 1 ene 2027 · Familias BIM en Axo e IFC4
+- `axo/family-types.mjs`: muro (`t`), losa (`h`) y techo plano (`h`, `b`) ya son familias con tipo, igual que puertas, ventanas, escaleras, barandas y sanitarios. Editar el tipo cambia todos los vinculados; largo, alto y contorno son de cada uno.
+- `cad3dEncodeIFCBim`: tipos para muro, losa, techo, escalera, tramo, baranda, caño, luminaria, toma, tablero y mueble (`familyOf`). Escalera recta = `IfcStair` + `IfcStairFlight` con contrahuellas reales; con descanso, `HALF_TURN_STAIR`. Caños rectos como sólido extruido. Un mueble de varios colores es un solo `IfcFurniture`.
+- Sigue como malla: el cuerpo de puertas, ventanas, escalera, baranda y muebles. Sin probar dentro de Revit ni de AutoCAD Architecture. La exportación IFC conserva su control de plan (`cad3dBimAllowed`): no se tocó.
