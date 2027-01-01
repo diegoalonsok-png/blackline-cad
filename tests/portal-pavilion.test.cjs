@@ -97,3 +97,4 @@ test('Tour assets, anchors, native controls and accessible descriptions exist',(
     }
   }
 });
+test('Every film card has the controls its script needs',()=>{const h=require('node:fs').readFileSync(require('node:path').join(__dirname,'../portal/index.html'),'utf8'),F=[...h.matchAll(/<figure class="[^"]*\bfilm\b[^"]*"[\s\S]*?<\/figure>/g)].map(m=>m[0]);assert.ok(F.length>=30);for(const f of F)for(const c of ['toggle','expand','transport','fallback'])assert.match(f,new RegExp('class="[^"]*\\b'+c+'\\b'),c+' · '+f.slice(0,90))});
