@@ -750,6 +750,33 @@
 "d": 17.4
 },
 {
+"id": "amb-casa-2p-10",
+"es": "Casa en dos plantas con patio al fondo, dormitorio en planta baja, estar familiar arriba y cinco dormitorios · 12,00 × 15,00 m",
+"en": "Two-storey house with back courtyard, ground-floor bedroom, upstairs family room and five bedrooms · 12.00 × 15.00 m",
+"cat": "house",
+"type": "room",
+"w": 12.0,
+"d": 15.0
+},
+{
+"id": "amb-casa-2p-11",
+"es": "Casa en dos plantas con jardín lateral, estar en doble altura, suite en planta baja, lavadero, escritorio y cinco dormitorios · 12,00 × 20,00 m",
+"en": "Two-storey house with side garden, double-height living room, ground-floor suite, laundry, study and five bedrooms · 12.00 × 20.00 m",
+"cat": "house",
+"type": "room",
+"w": 12.0,
+"d": 20.0
+},
+{
+"id": "amb-casa-2p-12",
+"es": "Casa angosta en dos plantas entre medianeras, con patio de luz, cochera, lavadero al fondo y tres dormitorios · 5,20 × 24,00 m",
+"en": "Narrow two-storey townhouse with light well, carport, rear laundry and three bedrooms · 5.20 × 24.00 m",
+"cat": "house",
+"type": "room",
+"w": 5.2,
+"d": 24.0
+},
+{
 "id": "amb-plac-01",
 "es": "Placard de 1,94 m con doble barral, estantes, cajones y zapatero · 2,40 × 1,80 m",
 "en": "1.94 m wardrobe with double rail, shelves, drawers and shoe rack · 2.40 × 1.80 m",
