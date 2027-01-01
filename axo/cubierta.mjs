@@ -1,7 +1,7 @@
 /* Blackline Axo · cubierta de la casa (25 dic 2026). Una lámina técnica nunca sale sin techo: si la obra no lo trae, se arma una losa plana sobre el contorno de los muros más altos. */
 const span=p=>{const a=((p.rot||0)+(p.along==='y'?90:0))*Math.PI/180,w=p.len/2,d=p.th/2,c=Math.abs(Math.cos(a)),n=Math.abs(Math.sin(a)),x=w*c+d*n,y=w*n+d*c;return [p.x-x,p.y-y,p.x+x,p.y+y]};
 /** Muros que llegan a lo más alto de la casa, sin contar cercos ni muros sueltos bajos. */
-function top(parts){const W=parts.filter(p=>p.t==='wall'&&p.len>.3&&p.h>1.9);if(W.length<3)return null;const by=new Map();for(const w of W){const z=Math.round((w.z+w.h)*10)/10;by.set(z,(by.get(z)||0)+w.len)}const all=W.reduce((n,w)=>n+w.len,0),z=[...by].filter(q=>q[1]>all*.12).sort((a,b)=>b[0]-a[0])[0]?.[0];if(z===undefined)return null;const T=W.filter(w=>Math.abs(w.z+w.h-z)<.35);return {z:Math.max(...T.map(w=>w.z+w.h)),W:T}}
+export function top(parts){const W=parts.filter(p=>p.t==='wall'&&p.len>.3&&p.h>1.9);if(W.length<3)return null;const by=new Map();for(const w of W){const z=Math.round((w.z+w.h)*10)/10;by.set(z,(by.get(z)||0)+w.len)}const all=W.reduce((n,w)=>n+w.len,0),z=[...by].filter(q=>q[1]>all*.12).sort((a,b)=>b[0]-a[0])[0]?.[0];if(z===undefined)return null;const T=W.filter(w=>Math.abs(w.z+w.h-z)<.35);return {z:Math.max(...T.map(w=>w.z+w.h)),W:T}}
 /** Rectángulos [x0,y0,x1,y1] que cubren el interior y los muros; los huecos de hasta 1,30 m entre muros se dan por cerrados. */
 export function cover(W,exact=false){const S=.1,R=6,B=W.map(span),x0=Math.min(...B.map(b=>b[0]))-1.2,y0=Math.min(...B.map(b=>b[1]))-1.2,nx=Math.ceil((Math.max(...B.map(b=>b[2]))+1.2-x0)/S),ny=Math.ceil((Math.max(...B.map(b=>b[3]))+1.2-y0)/S);if(nx*ny>4e6)return [];
  const wall=new Uint8Array(nx*ny),near=new Uint8Array(nx*ny),out=new Uint8Array(nx*ny),open=new Uint8Array(nx*ny),put=(m,a,b,c,d)=>{for(let j=Math.max(0,b);j<=Math.min(ny-1,d);j++)for(let i=Math.max(0,a);i<=Math.min(nx-1,c);i++)m[j*nx+i]=1};
@@ -23,7 +23,7 @@ function sides(W){const B=W.map(span),x0=Math.min(...B.map(b=>b[0])),y0=Math.min
 /** Rectángulos de L sin lo que tapan los de M. */
 const less=(L,M)=>M.reduce((R,m)=>R.flatMap(r=>{if(m[0]>=r[2]-1e-6||m[2]<=r[0]+1e-6||m[1]>=r[3]-1e-6||m[3]<=r[1]+1e-6)return [r];const y0=Math.max(r[1],m[1]),y1=Math.min(r[3],m[3]);return [[r[0],r[1],r[2],y0],[r[0],y1,r[2],r[3]],[r[0],y0,Math.max(r[0],m[0]),y1],[Math.min(r[2],m[2]),y0,r[2],y1]].filter(q=>q[2]-q[0]>.01&&q[3]-q[1]>.01)}),L);
 /** Un ambiente con un frente abierto, vidriado entero o que da a una galería: alcanza con que los muros lo cierren por tres lados. */
-function halfOpen(W,M){const B=W.map(span).map(b=>({b,h:b[2]-b[0]>=b[3]-b[1]})),all=B.reduce((a,{b})=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])],[1/0,1/0,-1/0,-1/0]),lap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+export function halfOpen(W,M){const B=W.map(span).map(b=>({b,h:b[2]-b[0]>=b[3]-b[1]})),all=B.reduce((a,{b})=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])],[1/0,1/0,-1/0,-1/0]),lap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
  const cut=r=>{for(const {b,h} of B){const [i,j,k,l]=h?[1,3,0,2]:[0,2,1,3];if(lap(r[k],r[l],b[k],b[l])<(r[l]-r[k])*.7)continue;for(const v of [b[i],b[j]])if(v>r[i]+.4&&v<r[j]-.4){const p=[...r],q=[...r];p[j]=v;q[i]=v;return [...cut(p),...cut(q)]}}return [r]};
  const side=(r,i)=>{const h=i%2===1,[k,l]=h?[0,2]:[1,3];return B.filter(q=>q.h===h&&q.b[i%2]<r[i]+.65&&q.b[i%2+2]>r[i]-.65).reduce((n,{b})=>n+lap(r[k],r[l],b[k],b[l]),0)/(r[l]-r[k])>.5};
  return join(less([all],M)).flatMap(cut).filter(r=>Math.min(r[2]-r[0],r[3]-r[1])>1&&[0,1,2,3].filter(i=>side(r,i)).length>=3)}
@@ -38,8 +38,10 @@ function wings(parts,thick){const T=top(parts);if(!T)return [];const by=new Map(
 /** Muebles que sólo están bajo techo: donde hay uno, aunque falte un cerramiento, hay casa y no patio. */
 export const DENTRO=/^(?:kitchen|fridge|hob|oven|bed|bunk|crib|wc|bidet|basin|shower|tub|sofa|sofal|tv|wardrobe|closet|nightstand|washer|bookcase)$/;
 export const roofFor=(parts,thick=.2,{extra=[]}={})=>[...mainRoof(parts,thick,extra.filter(e=>DENTRO.test(e?.o||'')&&!(e.z>1))),...wings(parts,thick)];
-function mainRoof(parts,thick=.2,adentro=[]){const T=top(parts);if(!T)return [];let R=cover(T.W);
- /* Un estar con un frente abierto o vidriado entero no cierra con sus muros, pero se techa igual. */if(R.length&&adentro.length){const suelto=adentro.filter(e=>!R.some(r=>e.x>r[0]&&e.x<r[2]&&e.y>r[1]&&e.y<r[3])),H=suelto.length?halfOpen(T.W,R).filter(r=>suelto.some(e=>e.x>r[0]&&e.x<r[2]&&e.y>r[1]&&e.y<r[3])):[];if(H.length)R=join([...R,...H])}
+/** Lo que cierran los muros y, además, el estar con un frente abierto o vidriado entero, si adentro hay muebles de interior. */
+export function coverIn(W,extra=[],exact=false){const R=cover(W,exact),adentro=extra.filter(e=>DENTRO.test(e?.o||'')&&!(e.z>1));if(!R.length||!adentro.length)return R;const suelto=adentro.filter(e=>!R.some(r=>e.x>r[0]&&e.x<r[2]&&e.y>r[1]&&e.y<r[3])),H=suelto.length?halfOpen(W,R).filter(r=>suelto.some(e=>e.x>r[0]&&e.x<r[2]&&e.y>r[1]&&e.y<r[3])):[];return H.length?join([...R,...H],exact):R}
+function mainRoof(parts,thick=.2,adentro=[]){const T=top(parts);if(!T)return [];let R=coverIn(T.W,adentro);
+
  const area=l=>l.reduce((n,r)=>n+(r[2]-r[0])*(r[3]-r[1]),0);if(area(R)<6)R=sides(T.W);const A=area(R);if(A<4)return [];
  const inside=(p,q)=>R.some(r=>p>r[0]&&p<r[2]&&q>r[1]&&q<r[3]);let has=0;for(const p of parts){/* El techo de un piso de abajo no cubre la casa. */if(!(p.k==='roof'||p.k==='slab')||(p.t==='box'||p.k==='slab')&&p.z<T.z-.45)continue;if(p.t!=='box'){has+=A;break}if(inside(p.x,p.y)||p.w*p.d>A*.3)has+=p.w*p.d}
  if(has>A*.5)return [];const L=R.length<=24?R:[T.W.map(span).reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])])];

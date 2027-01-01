@@ -648,3 +648,9 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 ## Búsquedas que se corrigen solas (1 ene 2027)
 - `search/bucle.js`: mide cuánto hablan los resultados de lo que se preguntó; si no alcanza, reformula (núcleo, otro idioma, palabra de otro país, versión corta), busca otra vez y suma sólo lo que responde. Hasta tres vueltas. Guarda en el navegador qué clase de reformulación sirvió, nunca las búsquedas.
 - Lo usan Search (web y biblioteca propia), las plantas de ArqAssist y el listado de bloques de Mind.
+
+## Láminas que se acomodan solas y techo completo (1 ene 2027)
+- `axo/despejar.mjs`: en cada vista busca rótulos que se pisan y los corre, hasta seis vueltas, sin cruzar muros. El pie «Origen…» va dentro del marco.
+- `coverIn()` en `axo/cubierta.mjs`: contorno de la casa, más el ambiente con un frente abierto o vidriado entero cuando adentro hay muebles de interior. Lo usan el techo y el piso, en las cuatro llamadas de `axo/app.js`: antes una lámina rehacía el techo sin ese dato.
+- `roofOf` en `axo/pendientes.mjs` ya no descarta la franja angosta que une dos losas.
+- `tests/axo-dos-laminas.browser.test.cjs` se agota por tiempo también en main en este equipo: queda por revisar.

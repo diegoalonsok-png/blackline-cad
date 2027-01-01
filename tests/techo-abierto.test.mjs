@@ -1,3 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {build} from '../axo/model.mjs';import {roofFor} from '../axo/cubierta.mjs';
 const W=(x,y,w,r=0)=>({o:'wall',x,y,r,p:{w,h:2.7,t:.15}}),C=[W(0,0,8),W(-4,3,6,90),W(4,3,6,90),W(0,6,8),/* estar con el lado derecho abierto */W(-4,10,8,90),W(0,14,8),W(4,7,2,90)],area=R=>R.reduce((n,r)=>n+r.p.w*r.p.d,0);
 test('un estar con un frente abierto lleva techo si adentro hay muebles de interior; un patio no',()=>{const E=[...C,W(4,12.5,3,90)],M=build({type:'blank',extra:E}).parts,sin=area(roofFor(M)),con=area(roofFor(M,.2,{extra:[...E,{o:'sofa',x:0,y:10}]})),patio=area(roofFor(M,.2,{extra:[...E,{o:'tree',x:0,y:10}]}));assert.ok(con>sin+50,sin+' → '+con);assert.equal(patio,sin)});
+test('una franja angosta entre dos losas cuenta como techo, sin junta inventada',async()=>{const {roofOf}=await import('../axo/pendientes.mjs'),W=[{x:0,y:-4,w:6,t:.2,r:0},{x:0,y:4,w:6,t:.2,r:0}],roof=(y,d,w=6)=>({t:'box',k:'roof',x:0,y,z:2.7,w,d,h:.2,rot:0});
+ const r=roofOf({parts:[roof(-2,3.85),roof(0,.15,5),roof(2,3.85)]},[{z:0,h:2.7,walls:W,items:[],rooms:[]}]);assert.equal(r.flat.length,3)});
