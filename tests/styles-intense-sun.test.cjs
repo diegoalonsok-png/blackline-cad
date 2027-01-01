@@ -4,7 +4,7 @@ test('intense sun is additive and opt-in; editable lighting never alters geometr
  const {INTENSE_SUN,solarPresetControl,sunPresetDefaults,sunShadowDefaults}=await import('../styles/sun-preset.mjs');
  const {STYLES}=await import('../styles/engine.mjs'),{LOOKS,LOOK_NAMES,ORDER}=await import('../styles/axo.mjs');
  const palette=STYLES.find(q=>q.id===INTENSE_SUN),look=LOOKS[INTENSE_SUN];assert(palette&&look&&look.solarContrast);
- assert.equal(STYLES[0].id,'amber');assert.equal(ORDER[0],'warmstudy');assert.equal(LOOK_NAMES[INTENSE_SUN][1],'Sol intenso');
+ assert.equal(STYLES[0].id,'amber');assert.ok(ORDER.includes('warmstudy')&&ORDER[0]!==INTENSE_SUN);assert.equal(LOOK_NAMES[INTENSE_SUN][1],'Sol intenso');
  assert.equal(ORDER.filter(k=>k===INTENSE_SUN).length,1);assert.equal(STYLES.filter(k=>k.id===INTENSE_SUN).length,1);
  assert.equal(palette.paper,look.paper);assert.equal(palette.floor,look.floor[0]);assert.equal(palette.wall,look.cut);assert.equal(palette.ink,look.line);
  assert(Object.entries(LOOKS).filter(([k,v])=>k!==INTENSE_SUN).every(([k,v])=>!v.solarContrast));

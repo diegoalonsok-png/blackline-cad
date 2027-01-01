@@ -8,7 +8,7 @@ test('calculator launcher delegates colors to theme CSS, keeping its size synchr
  assert.match(sync,/getBoundingClientRect/);
 });
 test('light and custom palettes cover calculator, layout buttons and plan badge',()=>{
- const css=read('blackline-modern.css'),patch=css.slice(css.indexOf('/* Theme-only correction:'));
+ const css=read('blackline-modern.css'),at=css.indexOf('/* Theme-only correction:'),next=css.indexOf('/*',at+2),patch=css.slice(at,next<0?undefined:next);
  for(const theme of ['.bl-light','[data-lexicon-background]']){
   for(const id of ['#cadEngineeringOpen','#cadSpaceTabs button','#cadPlanBadge'])assert.ok(patch.split('\n').some(s=>s.includes(theme)&&s.includes(id)));
  }

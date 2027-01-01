@@ -10,8 +10,8 @@
       "roundtrip_layer_lineweights_equal": true,
       "dxfaudit_errors": 0,
       "dxfaudit_fixes": 0,
-      "dwg_sha256": "e059a16b2c1b6494166501329608ac4dd8a8a4b8fdb2ab262fd9a3d1dcf1782b",
-      "dxf_sha256": "13136a2d6863967ea1a68f3d247c8672d3809ecc3472c762a4d74ba08048716f"
+      "dwg_sha256": "934e876ee533520e4f518e7549caeb71f7ff104398cc98bb8658d48bde78e970",
+      "dxf_sha256": "06ea6f032789d966edcb4ff6e3cb2ec8077597b225936660a6afe48800dd5722"
     },
     {
       "file": "stair-slab.dwg",
@@ -34,8 +34,8 @@
       "roundtrip_layer_lineweights_equal": true,
       "dxfaudit_errors": 0,
       "dxfaudit_fixes": 0,
-      "dwg_sha256": "522ed330427ed20a835076d014d6903f41cabd620d30be8323cb186207e02d00",
-      "dxf_sha256": "54074ac294c46436ef5304830145aa54c7ee18351273e7b85908f4749672786a"
+      "dwg_sha256": "19a5f068d82024eb1a92f5c3a7c11af450f05b7b6598e4e3ef556d92154ada67",
+      "dxf_sha256": "816c42edd4a330385db842adfcc6b3ed91fa91852469e09875f19bdb891f929b"
     },
     {
       "file": "window-jamb.dwg",
@@ -46,8 +46,8 @@
       "roundtrip_layer_lineweights_equal": true,
       "dxfaudit_errors": 0,
       "dxfaudit_fixes": 0,
-      "dwg_sha256": "9002eda7e4c940e664f06f633eca6380c1029324254dc2bc6a6732863bbecc83",
-      "dxf_sha256": "6f5423c8c41afc8c17f13983f1ea5fbaabea05bc22ad0f6952dbb017ca64f1fc"
+      "dwg_sha256": "81ac25dd8ac0b2e2d56a98ae92c499125d062c1d32011e112aa3a2c2d4d136da",
+      "dxf_sha256": "46ec530d1be1b34a0e296d7dd6db5e738f10a911a66b60d9efa18b308d93a1c8"
     },
     {
       "file": "window-sill.dwg",
@@ -58,8 +58,8 @@
       "roundtrip_layer_lineweights_equal": true,
       "dxfaudit_errors": 0,
       "dxfaudit_fixes": 0,
-      "dwg_sha256": "d77cda90e140f1934823f06053aaedee8c0ba5592a3f11a55f4db665d59f702b",
-      "dxf_sha256": "908071b8c969ea7b52aa20f8f3d6f82c5379f2aee69fc3325606e079d26afb25"
+      "dwg_sha256": "72fb6bd24bd0076a3097787b6b009cee2c8296ac28ffe5d74802825470103d4c",
+      "dxf_sha256": "99052924747e1c691adc0d97b52af46cf8f6b80b7c2efeee4495c9b09991d24a"
     },
     {
       "file": "column-beam.dwg",
