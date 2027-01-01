@@ -233,7 +233,9 @@ function clearResults(){
 function cadLookup(q){
  if(!window.BlacklineCadSearch||!window.BlacklineCadData)return;
  catalogue??=window.BlacklineCadSearch.create(window.BlacklineCadData);
- const {rows:matches,p}=catalogue.search(q,scope==="images"?"all":scope);
+ let {rows:matches,p}=catalogue.search(q,scope==="images"?"all":scope);
+ // Sin coincidencias en la biblioteca propia, prueba la misma idea con otras palabras.
+ if(!matches.length&&(localScope()||p?.catalogue)&&window.BlacklineBucle)for(const r of window.BlacklineBucle.reformular(q).slice(0,4)){const x=catalogue.search(r.q,scope==="images"?"all":scope);if(x.rows.length){matches=x.rows;break}}
  cadHits=scope==="images"?matches.filter(r=>r.type!=="commands"&&r.item.image):matches;cadQuery=p;
  if(reference){
    const allowed=q?new Set(cadHits.map(r=>r.type+"/"+r.item.id)):null;
@@ -811,6 +813,14 @@ $("form").addEventListener("submit",async e=>{
   if(typeof told?.query==="string"&&remote.length<4&&fold(told.query)!==fold(q))try{
    const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(6000),body:JSON.stringify({q:told.query,lang:language,category:"general",research:true})});
    if(res.ok){const data=await res.json();if(ticket!==epoch)return;remote=mergeResults((data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind}]:[]}),remote);serverOK=true;paint()}
+  }catch{}
+  if(ticket!==epoch)return;
+  // Si los enlaces no hablan de todo lo que se preguntó, reformula y busca de nuevo; entra sólo lo que mejora.
+  if(!quantum&&window.BlacklineBucle&&!analysis?.constraints.active&&!drawingSearch&&["all","web"].includes(scope)&&q.trim().split(/\s+/).length>1&&!ctrl.signal.aborted)try{
+   const B=window.BlacklineBucle,parse=data=>(data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind}]:[]});
+   await B.mejorar({q,rows:remote,vigente:()=>ticket===epoch&&!ctrl.signal.aborted,unir:(a,b)=>mergeResults(a,b),
+    buscar:async x=>{const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.any?.([ctrl.signal,AbortSignal.timeout(6000)])||ctrl.signal,body:JSON.stringify({q:x,lang:language,category:"general",research:true})});return res.ok?parse(await res.json()):[]},
+    alMejorar:r=>{remote=r;serverOK=true;paint()}});
   }catch{}
   if(ticket!==epoch)return;
   if(!quantum&&!$("localOnly").checked&&["all","web"].includes(scope)&&(analysis?.question||!theme&&q.trim().split(/\s+/).length>1)&&!analysis?.constraints.active&&!drawingSearch&&!told?.done)showOverview(q,ticket,AbortSignal.timeout(20000));
