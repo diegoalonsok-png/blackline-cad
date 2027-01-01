@@ -35,8 +35,12 @@ function wings(parts,thick){const T=top(parts);if(!T)return [];const by=new Map(
   if(bare.reduce((n,r)=>n+(r[2]-r[0])*(r[3]-r[1]),0)<4)continue;
   for(const r of join(less(bare.map(r=>[r[0]-EAVE,r[1]-EAVE,r[2]+EAVE,r[3]+EAVE]),M)))if(Math.min(r[2]-r[0],r[3]-r[1])>.12)out.push({o:'flatroof',x:+((r[0]+r[2])/2).toFixed(3),y:+((r[1]+r[3])/2).toFixed(3),z:+z.toFixed(3),p:{w:+(r[2]-r[0]).toFixed(3),d:+(r[3]-r[1]).toFixed(3),h:thick,b:0}})}
  return out.length>24?[]:out}
-export const roofFor=(parts,thick=.2)=>[...mainRoof(parts,thick),...wings(parts,thick)];
-function mainRoof(parts,thick=.2){const T=top(parts);if(!T)return [];let R=cover(T.W);const area=l=>l.reduce((n,r)=>n+(r[2]-r[0])*(r[3]-r[1]),0);if(area(R)<6)R=sides(T.W);const A=area(R);if(A<4)return [];
+/** Muebles que sólo están bajo techo: donde hay uno, aunque falte un cerramiento, hay casa y no patio. */
+export const DENTRO=/^(?:kitchen|fridge|hob|oven|bed|bunk|crib|wc|bidet|basin|shower|tub|sofa|sofal|tv|wardrobe|closet|nightstand|washer|bookcase)$/;
+export const roofFor=(parts,thick=.2,{extra=[]}={})=>[...mainRoof(parts,thick,extra.filter(e=>DENTRO.test(e?.o||'')&&!(e.z>1))),...wings(parts,thick)];
+function mainRoof(parts,thick=.2,adentro=[]){const T=top(parts);if(!T)return [];let R=cover(T.W);
+ /* Un estar con un frente abierto o vidriado entero no cierra con sus muros, pero se techa igual. */if(R.length&&adentro.length){const suelto=adentro.filter(e=>!R.some(r=>e.x>r[0]&&e.x<r[2]&&e.y>r[1]&&e.y<r[3])),H=suelto.length?halfOpen(T.W,R).filter(r=>suelto.some(e=>e.x>r[0]&&e.x<r[2]&&e.y>r[1]&&e.y<r[3])):[];if(H.length)R=join([...R,...H])}
+ const area=l=>l.reduce((n,r)=>n+(r[2]-r[0])*(r[3]-r[1]),0);if(area(R)<6)R=sides(T.W);const A=area(R);if(A<4)return [];
  const inside=(p,q)=>R.some(r=>p>r[0]&&p<r[2]&&q>r[1]&&q<r[3]);let has=0;for(const p of parts){/* El techo de un piso de abajo no cubre la casa. */if(!(p.k==='roof'||p.k==='slab')||(p.t==='box'||p.k==='slab')&&p.z<T.z-.45)continue;if(p.t!=='box'){has+=A;break}if(inside(p.x,p.y)||p.w*p.d>A*.3)has+=p.w*p.d}
  if(has>A*.5)return [];const L=R.length<=24?R:[T.W.map(span).reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])])];
  /* La losa de techo siempre vuela hacia afuera: protege el muro y da sombra en la fachada. */const E=EAVE;return join(L.map(r=>[r[0]-E,r[1]-E,r[2]+E,r[3]+E])).map(r=>({o:'flatroof',x:+((r[0]+r[2])/2).toFixed(3),y:+((r[1]+r[3])/2).toFixed(3),z:+T.z.toFixed(3),p:{w:+(r[2]-r[0]).toFixed(3),d:+(r[3]-r[1]).toFixed(3),h:thick,b:0}}))}

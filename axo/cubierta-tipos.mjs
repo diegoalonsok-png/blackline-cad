@@ -1,5 +1,5 @@
 /* Axo · tipos de cubierta (31 dic 2026): pasa una losa plana a una, dos, cuatro o más aguas y al revés, sobre el mismo contorno. Puro. */
-import {roofSkin,convexOutline,area2} from './roof-geometry.mjs?v=3';import {MODELS} from './cubierta-modelos.mjs?v=1';import {join,EAVE} from './cubierta.mjs?v=4';
+import {roofSkin,convexOutline,area2} from './roof-geometry.mjs?v=3';import {MODELS} from './cubierta-modelos.mjs?v=1';import {join,EAVE} from './cubierta.mjs?v=6';
 export const TYPES=[['flat','Flat','Plana'],['shed','One fall','Una agua'],['gable','Two falls','Dos aguas'],['hip','Four or more falls','Cuatro o más aguas'],['butterfly','Butterfly','Mariposa'],['mansard','Mansard','Mansarda'],...MODELS.map(m=>m.slice(0,3))];
 /** Grupos del menú y modelos que piden un contorno rectangular o convexo. */
 export const GROUPS=[['Flat','Planas',['flat','clerestory','flatout','flatin']],['One and two falls','Una y dos aguas',['shed','gable','saltbox','butterfly','gambrel','barrel','sawtooth']],['Four falls','Cuatro aguas',['hip','pyramid','halfhip','dutch','mansard','mansardhalf','bellcast']],['Crossed','Cruzadas',['crossgable','frontgable','gablewing']],['Towers','Torres',['cone','spire','conespire']]];

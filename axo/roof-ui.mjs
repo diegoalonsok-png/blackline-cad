@@ -3,7 +3,7 @@ import {wallRectangle,roofOutline,roofSkin} from './roof-geometry.mjs?v=3';
 import {roofRectFrame,roofRectPoints,acrossRoof,roofQuantities} from './roof-family.mjs';
 import {outline} from './pieces.mjs';
 import {MATS} from './colors.mjs';
-import {isAuto} from './cubierta.mjs?v=4';
+import {isAuto} from './cubierta.mjs?v=6';
 const formModes=[['shed','One fall','Una agua'],['gable','Two falls / gable','Dos aguas'],['hip','Hip / multiple falls','Cuatro o varias aguas'],['butterfly','Butterfly / valley','Mariposa / limahoya'],['mansard','Mansard / broken slope','Mansarda / pendiente quebrada']];
 const mats=['rooftile','metal','concrete','wood','terracotta'];
 const fmt=n=>Number(n.toFixed(4));
