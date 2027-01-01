@@ -73,7 +73,12 @@ test('browser: AXO CAD3D handoff exports real IFC4 with declared storeys and rei
    for(const [k,pb,pa] of [['IFCWALL',7,8],['IFCSLAB',1,5],['IFCDOOR',4,4],['IFCWINDOW',9,9],['IFCPIPESEGMENT',21,12],['IFCLIGHTFIXTURE',5,5],['IFCOUTLET',5,5],['IFCELECTRICDISTRIBUTIONBOARD',1,1]])assert.deepEqual([products[k].filter(i=>contained.get(i)==='PB').length,products[k].filter(i=>contained.get(i)==='PA').length],[pb,pa],k+' storey');
    sourceGuids=new Set(Object.values(products).flat().map(i=>val(api.GetLine(id,i).GlobalId)));const guids=Object.values(products).flat().map(i=>val(api.GetLine(id,i).GlobalId));assert.ok(guids.every(x=>typeof x==='string'&&x.length===22));assert.equal(new Set(guids).size,guids.length);
    const geom=new Map();api.StreamAllMeshes(id,m=>{let n=0;for(let j=0;j<m.geometries.size();j++){const g=api.GetGeometry(id,m.geometries.get(j).geometryExpressID);n+=g.GetIndexDataSize()/3;g.delete?.()}geom.set(m.expressID,n)});
-   for(const k of ['IFCWALL','IFCSLAB','IFCDOOR','IFCWINDOW','IFCSTAIR','IFCPIPESEGMENT','IFCLIGHTFIXTURE','IFCOUTLET','IFCELECTRICDISTRIBUTIONBOARD'])assert.ok(products[k].every(i=>geom.get(i)>0),k+' actual geometry');
+   for(const k of ['IFCWALL','IFCSLAB','IFCDOOR','IFCWINDOW','IFCSTAIRFLIGHT','IFCPIPESEGMENT','IFCLIGHTFIXTURE','IFCOUTLET','IFCELECTRICDISTRIBUTIONBOARD'])assert.ok(products[k].every(i=>geom.get(i)>0),k+' actual geometry');
+   /* Familias: cada muro, losa, escalera, baranda, caño y mueble tiene su tipo; la escalera agrupa su tramo con contrahuellas reales; un mueble es uno, no uno por color. */
+   const typed=new Set();for(const i of list('IFCRELDEFINESBYTYPE'))for(const q of api.GetLine(id,i).RelatedObjects)typed.add(val(q));
+   for(const k of ['IFCWALL','IFCSLAB','IFCDOOR','IFCWINDOW','IFCSTAIR','IFCSTAIRFLIGHT','IFCRAILING','IFCPIPESEGMENT','IFCFURNITURE'])assert.ok(products[k].length&&products[k].every(i=>typed.has(i)),k+' has a family type');
+   assert.equal(products.IFCFURNITURE.length,25);const fl=api.GetLine(id,products.IFCSTAIRFLIGHT[0]);assert.equal(val(fl.NumberOfRisers),17);assert.ok(Math.abs(val(fl.RiserHeight)-.17941)<1e-4);
+   assert.equal(list('IFCCIRCLEPROFILEDEF').length,33,'straight pipes are swept solids');
    details={schema:api.GetModelSchema(id),storeys:[...storeys.values()],counts:Object.fromEntries(classes.map(k=>[k,products[k].length])),withMesh:Object.fromEntries(classes.map(k=>[k,products[k].filter(i=>geom.get(i)>0).length])),guidCount:guids.length};
   }finally{api.CloseModel(id)}
   console.log('AXO full IFC independent audit',JSON.stringify(details));
@@ -89,7 +94,7 @@ test('browser: AXO CAD3D handoff exports real IFC4 with declared storeys and rei
   assert.deepEqual(back.levels,[{n:'PB',z:.25},{n:'PA',z:3.30}]);
   assert.equal(back.origin.unitMetres,1);assert.equal(back.origin.offset[2],-.25);
   assert.deepEqual(back.origin.levels.map(q=>[q.name,q.elevation,q.worldZ,q.localZ,q.verified]),[['PB',0,0,.25,true],['PA',3.05,3.05,3.3,true]]);
-  assert.ok(back.identities.length>140);assert.ok(back.identities.every(x=>sourceGuids.has(x.guid)));assert.equal(new Set(back.identities.map(x=>x.guid)).size,back.identities.length);
+  assert.ok(back.identities.length>90);assert.ok(back.identities.every(x=>sourceGuids.has(x.guid)));assert.equal(new Set(back.identities.map(x=>x.guid)).size,back.identities.length);
   assert.equal(back.identities.filter(x=>x.kind==='wall').length,15);assert.equal(back.identities.filter(x=>x.kind==='door').length,8);assert.equal(back.identities.filter(x=>x.kind==='window').length,18);
   assert.ok(Math.abs(back.bounds.min[2])<.01&&Math.abs(back.bounds.max[2]-6.35)<.03,'same local import geometry, original Z offset retained separately');
   await call('Page.reload',{});await until('AXO.spec.ifcOrigin?.levels?.length===2');

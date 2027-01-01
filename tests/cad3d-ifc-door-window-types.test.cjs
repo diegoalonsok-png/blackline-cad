@@ -10,7 +10,7 @@ test('IFC: equal doors share one IfcDoorType, different sizes get their own, all
  assert.equal(report.doorTypes,2);assert.equal(report.windowTypes,1);
  assert.equal((content.match(/=IFCDOORTYPE\(/g)||[]).length,2);assert.equal((content.match(/=IFCWINDOWTYPE\(/g)||[]).length,1);
  const rels=[...content.matchAll(/=IFCRELDEFINESBYTYPE\([^(]*\(([^)]*)\)/g)].map(m=>m[1].split(',').length).sort();
- assert.deepEqual(rels,[1,1,2]);
+ assert.deepEqual(rels,[1,1,1,2]); // el cuarto es la familia del muro
  assert.match(content,/IFCDOORTYPE\('[^']+',\$,'Puerta 900 x 2100 \\X2\\00B7\\X0\\ single-swing',\$,\$,\$,\$,\$,\$,\.DOOR\.,\.SINGLE_SWING_LEFT\.,\.F\.,\$\)/);
  assert.match(content,/=IFCRELDECLARES\(/);
 });

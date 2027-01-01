@@ -7,9 +7,12 @@ const cleanName=s=>String(s??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().sl
 const validId=s=>typeof s==='string'&&/^ft-[a-z0-9-]{1,40}$/.test(s);
 const stair=o=>/^(?:stair|ustair|spiral|stair-[\w-]+)$/.test(o);
 const rail=o=>/^(?:railing|rail-[\w-]+)$/.test(o);
-export const supportsType=o=>['door','window','glassdoor','wc','bidet','basin','tub','shower'].includes(o)||stair(o)||rail(o);
+/* Muros, losas y techos: el tipo fija el espesor (y el parapeto); el largo, el alto y el contorno son de cada uno. */
+const HOST={wall:['t'],slab:['h'],flatroof:['h','b']},host=o=>Object.hasOwn(HOST,o);
+export const supportsType=o=>host(o)||['door','window','glassdoor','wc','bidet','basin','tub','shower'].includes(o)||stair(o)||rail(o);
 export function typeKeys(o){
  if(!supportsType(o)||!PIECES[o])return [];
+ if(host(o))return PIECES[o].params.map(q=>q.key).filter(k=>HOST[o].includes(k));
  const independent=isOpening({o})?['sill','hg','sg']:stair(o)?['h','n','roofAccess','treadThickness',...(['stair','ustair'].includes(o)?['d']:[])]:rail(o)?['w','railRise']:[];
  return PIECES[o].params.map(q=>q.key).filter(k=>!independent.includes(k));
 }
@@ -60,7 +63,7 @@ function noNewCollisions(old,next,ids){
 function validate(spec,T,E,ids){
  const current=build(spec),candidate=typedInstances(E,T,true);if(candidate.some(e=>!e))return fail('Invalid linked family dimensions. No changes applied.','Dimensiones de familia vinculada no válidas. No se aplicaron cambios.');const m=build({...spec,familyTypes:T,extra:candidate});
  if(!preservesOpeningHosts(spec,current,candidate,ids,T))return fail('A linked opening would move, lose its wall or be clipped. No changes applied.','Un vano vinculado se desplazaría, perdería su muro o quedaría recortado. No se aplicaron cambios.');
- const others=ids.filter(i=>!isOpening(candidate[i-1]));
+ const others=ids.filter(i=>!isOpening(candidate[i-1])&&!host(candidate[i-1]?.o));/* Un muro más grueso siempre toca a sus vecinos: eso no es un choque. */
  // Conservatively compare owned geometry bounding boxes. Existing contacts
  // remain allowed, but a new substantial overlap is never forced.
  if(others.length&&!noNewCollisions(current,m,others))return fail('The type would create a new geometric overlap. No changes applied.','El tipo produciría una nueva superposición geométrica. No se aplicaron cambios.');
