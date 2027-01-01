@@ -1,0 +1,12 @@
+/* Blackline Hatches · los sombreados de la persona (1 ene 2027). Viven en este navegador, en blackline-mis-sombreados: una baldosa con sus trazos en enteros. */
+import {weave} from './weave.mjs';
+const K='blackline-mis-sombreados',ls=()=>{try{return globalThis.localStorage||null}catch{return null}},hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v.toLowerCase():'',limpio=s=>String(s||'').replace(/[\u0000-\u001f<>"&]/g,' ').replace(/\s+/g,' ').trim().slice(0,60),n2=(a,m=1e6)=>Array.isArray(a)&&a.length===2&&a.every(v=>Number.isFinite(v)&&Math.abs(v)<m);
+const leer=()=>{try{const v=JSON.parse(ls()?.getItem(K)||'[]');return Array.isArray(v)?v:[]}catch{return []}},cache=new Map();
+const bien=x=>x&&/^hx-mio-[a-z0-9]+$/.test(x.id)&&n2(x.A)&&n2(x.B)&&x.N>=8&&x.N<=1000&&Array.isArray(x.q)&&x.q.length>3&&x.q.length<12000&&x.q.every(Number.isFinite)&&x.view>0;
+/** Con la misma forma que los del catálogo. */
+export function armar(x){if(!bien(x))return null;const k=x.id+x.fecha,c=cache.get(k);if(c)return c;const s=[],N=x.N,X=(u,v)=>[u/N*x.A[0]+v/N*x.B[0],u/N*x.A[1]+v/N*x.B[1]];for(let i=0;i+3<x.q.length;i+=4)s.push([...X(x.q[i],x.q[i+1]),...X(x.q[i+2],x.q[i+3])]);let lines;try{lines=weave({A:x.A,B:x.B,s,N})}catch{return null}if(!lines.length)return null;const name=limpio(x.name)||'Sombreado',p={id:x.id,cat:'mine',en:name,es:name,tags:'mis sombreados my hatches imagen picture '+name,kind:'real',pat:('MIO_'+name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_|_$/g,'')).slice(0,24)+'_'+x.id.slice(-5).toUpperCase(),lines,view:x.view,fecha:x.fecha,...(hex(x.fill)&&hex(x.ink)?{fill:hex(x.fill),ink:hex(x.ink)}:{})};cache.set(k,p);return p}
+export const mios=()=>leer().map(armar).filter(Boolean).sort((a,b)=>b.fecha-a.fecha);
+export const mio=id=>armar(leer().find(x=>x?.id===id));
+/** Guarda y devuelve el sombreado listo para usar. Un nombre repetido se numera. Tira 'lleno' si el navegador no tiene más lugar. */
+export function guardar(x){const L=leer(),base=limpio(x.name)||'Sombreado';let name=base,i=2;while(L.some(y=>y.name===name))name=base+' '+i++;const r={id:'hx-mio-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,A:x.A,B:x.B,N:x.N,q:x.q,view:x.view,...(x.color&&hex(x.fill)&&hex(x.ink)?{fill:x.fill,ink:x.ink}:{}),fecha:Date.now()},p=armar(r);if(!p)throw Error('vacio');try{ls().setItem(K,JSON.stringify([...L,r]))}catch{throw Error('lleno')}return p}
+export const borrar=id=>{const s=ls();s&&s.setItem(K,JSON.stringify(leer().filter(x=>x?.id!==id)))};

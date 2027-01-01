@@ -659,3 +659,11 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `coverIn()` en `axo/cubierta.mjs`: contorno de la casa, más el ambiente con un frente abierto o vidriado entero cuando adentro hay muebles de interior. Lo usan el techo y el piso, en las cuatro llamadas de `axo/app.js`: antes una lámina rehacía el techo sin ese dato.
 - `roofOf` en `axo/pendientes.mjs` ya no descarta la franja angosta que une dos losas.
 - `tests/axo-dos-laminas.browser.test.cjs` se agota por tiempo también en main en este equipo: queda por revisar.
+
+## De una imagen a un sombreado (1 ene 2027)
+- `hatches/de-imagen.mjs` (puro): busca la pieza que se repite, la limpia con la mediana de todas sus repeticiones, prueba unas veinte lecturas (tinta, junta oscura, junta clara, bordes), puntúa cada una contra los bordes de la imagen, castiga puntas sueltas y trazos de más, y sigue ajustando la mejor. Sin repetición, el módulo es la imagen entera. Sin líneas claras, dibuja por tonos.
+- Trabaja sobre una baldosa que da la vuelta: no hay costuras. `partir()` escribe cada tramo con direcciones cortas, para que el PAT quede liviano.
+- `hatches/mios.mjs`: los guarda en el navegador (`blackline-mis-sombreados`, id `hx-mio-…`). `byId` del catálogo los encuentra, así que insertar, el panel de sombreados de CAD2D3D, PAT, DXF y SVG funcionan igual que con los propios del sitio.
+- `hatches/imagen.mjs`: panel en /hatches/ (subir, arrastrar, pegar, recortar, ancho real, detalle, colores). `hatches/index.html` sale de `scripts/hatches-pages.mjs`.
+- Mind: «pasá esta imagen a sombreado de ladrillo, 2 m de ancho», «hacelo por tonos», «mostrame mis sombreados».
+- Límite conocido: ladrillo muy gastado y canto rodado muy chico salen con trazos sueltos.
