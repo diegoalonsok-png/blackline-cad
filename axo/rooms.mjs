@@ -112,9 +112,11 @@ export function schedules(types,levels,es,num,extra=[],display=null){const us=di
 /** Los espacios principales: estar, comedor, cocina, dormitorios, estudio, cochera y otros de 6 m² o más. Baños, pasos y escaleras, no. */
 export const mainRoom=r=>r.area>=6&&!/^(Bathroom|Hall|Stairs|Storage|Laundry)/.test(r.name.en);
 /** Cotas interiores de los espacios principales: [{a,b,p,v}] en metros. off: distancia de la línea de cota al muro. */
+/** Locales húmedos y de paso: se acotan siempre, por chicos que sean; ahí importan los pasos libres. */
+const tightRoom=r=>r.area>=1&&/bath|toilet|powder|\bwc\b|kitchen|laundry|hall|corridor|passage|entry/i.test(r.name.en);
 export function roomDims(rooms,off,boxes=[]){const out=[],hit=(v,at,a,b)=>boxes.reduce((s,q)=>{const c=v?0:1,d=v?1:0,lo=Math.max(a,q[d]),hi=Math.min(b,q[d+2]);return at>q[c]-off*.12&&at<q[c+2]+off*.12&&hi>lo?s+hi-lo:s},0);
  // Cerca del muro, del lado y a la distancia que menos muebles cruza.
  const best=(v,lo,hi,a,b)=>{let o=null,c=1/0;const d=Math.min(off,(hi-lo)*.2);for(const k of [1,1.6,2.4])for(const s of v?[1,0]:[0,1]){const e=Math.min(d*k,(hi-lo)*.4),at=s?hi-e:lo+e,w=hit(v,at,a,b)+k*.05;if(w<c-1e-6){c=w;o=at}}return o};
- for(const r of rooms)if(mainRoom(r))for(const q of r.spans||[]){if(q.wx>=1){const y=best(0,q.y0,q.y1,q.x0,q.x1);out.push({a:[q.x0,y],b:[q.x1,y],p:[(q.x0+q.x1)/2,y],v:0,m:q.wx})}if(q.wy>=1){const x=best(1,q.x0,q.x1,q.y0,q.y1);out.push({a:[x,q.y0],b:[x,q.y1],p:[x,(q.y0+q.y1)/2],v:1,m:q.wy})}}return out}
+ for(const r of rooms)if(mainRoom(r)||tightRoom(r))for(const q of mainRoom(r)?r.spans||[]:[...(r.spans||[])].sort((a,b)=>b.wx*b.wy-a.wx*a.wy).slice(0,1)){const least=mainRoom(r)?1:.7;if(q.wx>=least){const y=best(0,q.y0,q.y1,q.x0,q.x1);out.push({a:[q.x0,y],b:[q.x1,y],p:[(q.x0+q.x1)/2,y],v:0,m:q.wx})}if(q.wy>=least){const x=best(1,q.x0,q.x1,q.y0,q.y1);out.push({a:[x,q.y0],b:[x,q.y1],p:[x,(q.y0+q.y1)/2],v:1,m:q.wy})}}return out}
 /** Ejes y cotas en cadena: posiciones de los muros paralelos a cada lado, sin repetir. */
 export function axesOf(walls){const pick=(v)=>{const L=walls.filter(w=>w.w>=.8&&Math.abs(Math.sin((w.r-(v?90:0))*Math.PI/180))<.02).map(w=>({p:v?w.x:w.y,L:w.w})).sort((a,b)=>a.p-b.p),out=[];for(const q of L){const z=out.at(-1);if(z&&q.p-z.p<.45){if(q.L>z.L)Object.assign(z,q)}else out.push({...q})}return out.map(q=>q.p)};return {x:pick(true),y:pick(false)}}
