@@ -6,7 +6,7 @@ import {kitchenHob} from './kitchen-hob.mjs';
 import {floorToilet,bidetVisual,sinkOpening,sinkDeck,recessedKitchenSink,closedToiletAsset} from './sanitary-visual.mjs?v=1';
 import {cleanIfcOrigin} from './ifc-origin.mjs';
 import {cleanWorkspaceDetails} from './workspace-detail-source.mjs';
-import {cleanPlanImport} from './plan-import.mjs?v=1';
+import {cleanPlanImport} from './plan-import.mjs?v=2';
 import {ifcStoreys,ifcStoreyAt,partStorey,ifcLevelMeta} from './ifc-levels.mjs';
 import {cleanAccessGrade,nativeHouseFFL,cleanPlanDatum} from './access-grade.mjs?v=3';
 import {nativeMep,mepReferenceOnly} from './mep-ifc.mjs';

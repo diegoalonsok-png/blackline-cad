@@ -1,5 +1,5 @@
 import {referenceCalibration,printWindow} from './calibration.mjs?v=1';
-import {readDwgWithAecPolicy,parseAecOmissions} from '/cad-dwg-aec.mjs?v=1';
+import {readDwgWithAecPolicy,parseAecOmissions} from '/cad-dwg-aec.mjs?v=2';
 import {UNITS,SCALES,unitFactor,effectiveFactor,makeSheet,suggestPaper,fitSuggestion,fitOnPaper,bounds,dist,segments,nearestSegment,nearestEntity,snapPoint,areaOf,polygonArea,measurementLabel,darkScreenInk,DARK_CANVAS} from './geometry.mjs?v=10';
 import {SETS,ROLES,DEFAULT_PALETTE,fromSet} from './presentation.mjs?v=2';
 import {LOOKS,presentationLook} from './looks.mjs?v=1';
