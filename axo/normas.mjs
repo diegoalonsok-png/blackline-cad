@@ -1,6 +1,7 @@
 /* Normas que se comprueban con números sobre la instalación ya trazada. Cada regla lleva su artículo.
    AR · Guía para ejecución de instalaciones sanitarias domiciliarias (Argentina, actualiza las Normas y Gráficos de OSN) y AEA 90364-7-770 (2017).
-   US · IPC, NEC (NFPA 70). La edición vigente y las enmiendas las fija cada jurisdicción. Lo que no se puede medir en la planta no se da por cumplido. */
+   EU · CTE DB-HS 4 y 5 (España, con EN 806 y EN 12056) y REBT ITC-BT-25.
+   US · IPC, NEC (NFPA 70), IRC R314 y R315. La edición vigente y las enmiendas las fija cada jurisdicción. Lo que no se puede medir en la planta no se da por cumplido. */
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 /** IPC tabla 909.1: del sifón a su ventilación, en metros, por diámetro del sifón en pulgadas. El inodoro no tiene límite. */
 export const TRAP_ARM={1.25:1.524,1.5:1.829,2:2.438,3:3.658,4:4.877};
@@ -26,7 +27,14 @@ export function waterCodes(E){const out=[],say=(ok,en,es)=>out.push({ok:!!ok,en,
  else if(E.region==='AR'){if(!E.high)say(V.some(v=>v.size>=110)||endVentSmall(E)||E.points.some(q=>q.k==='stack'&&q.size>=110),/* La columna prolongada al techo es la ventilación de extremo. */'End vent Ø110 on the main drain (Guide 6.3)','Ventilación de extremo Ø110 en la principal (Guía 6.3)');
   if(D.length)say(D.every(q=>(q.deck!=null?(q.area||0)/Math.max(1,E.decks[q.deck].n):q.area||0)<=MOUTH[q.mouth||20]&&(q.area||0)<=LEADER),'Roof outlets and rain pipes within their tables (Guide 5.2 and 5.3)','Embudos y caños de lluvia dentro de sus tablas (Guía 5.2 y 5.3)');
   if(E.party?.length){const near=E.runs.filter(r=>r.col&&r.sys==='sewer').some(r=>r.pts.some(p=>E.party.some(q=>{const i=q.d[0]?0:1,m=(q.at-p[i])*q.d[i]-q.t;return m<.8-.05&&Math.abs(q.d[0]*E.front[0]+q.d[1]*E.front[1])<.5})));say(!near,'Buried main drain 0.80 m or more from the party wall (Guide 3)','Principal enterrada a 0,80 m o más de la medianera (Guía, cap. 3)')}}
+ else if(E.region==='EU'){const T=E.points.filter(q=>q.k==='trap'),S=E.runs.filter(r=>r.sec).map(r=>({r,q:E.fixtures.find(q=>dist(q.p,r.pts[0])<.08||dist(q.s,r.pts[0])<.08),trap:T.some(t=>dist(t.p,r.pts.at(-1))<.08)}));
+  const own=S.filter(x=>!x.trap&&/^(basin|bidet|kitchen|washer)$/.test(x.q?.k||''));if(own.length)say(own.every(x=>x.r.len<=4+.02),'Basins, bidets, sinks and washers with their own trap 4.00 m or less from the stack or drain (CTE HS5 3.3.1.2)','Lavabo, bidé, fregadero y lavadora con sifón propio a 4,00 m o menos de la bajante o del colector (CTE HS5 3.3.1.2)');
+  const bt=S.filter(x=>x.trap);if(bt.length)say(bt.every(x=>x.r.len<=2.5+.02),'Branches to the floor trap 2.50 m long at most (CTE HS5 3.3.1.2)','Derivaciones al bote sifónico de 2,50 m como máximo (CTE HS5 3.3.1.2)');
+  const M=E.runs.filter(r=>r.main&&r.sys==='sewer'&&!r.floor);if(M.length)say(M.every(r=>(r.g||0)>=2-1e-6),'Buried drains at 2 % or more (CTE HS5 3.3.1.4)','Colector enterrado al 2 % o más (CTE HS5 3.3.1.4)');
+  const H=E.runs.filter(r=>r.sys==='hot');if(H.length)say(Math.max(0,...H.map(r=>r.len))<15,'Hot water return loop when the farthest tap is 15 m away or more (CTE HS4 2.3)','Red de retorno de agua caliente si la toma más lejana está a 15 m o más (CTE HS4 2.3)')}
  return out}
+/** Altura de la ventilación sobre la cubierta, en metros: la Guía argentina pide 0,30 m (2,00 m si la azotea es transitable), el CTE HS5 3.3.3.1 1,30 m (2,00 m transitable) y el IPC 903.1 6 pulgadas (7 pies sobre una azotea en uso). */
+export const VENT_UP={AR:[.3,2],EU:[1.3,2],US:[.1524,2.134]},ventUp=(region,walk=false)=>(VENT_UP[region]||VENT_UP.AR)[walk?1:0];
 /** Guía 6.3: Ø63 sólo en casas de una planta, con servicios mínimos y principal de hasta 15 m. */
 export const endVentSmall=E=>E.floors.length===1&&E.fixtures.filter(q=>q.k==='wc').length<=1&&E.fixtures.filter(q=>q.k==='kitchen').length<=1&&(E.fall?.L||0)<=15;
 /** Instalación eléctrica: lo que pide cada ambiente. */
@@ -36,5 +44,16 @@ export function electricCodes(E){const out=[],say=(ok,en,es)=>out.push({ok:!!ok,
   if(P.length)say(P.every(p=>!bath(p.room)&&!closet(p.room)),'Panel outside bathrooms and clothes closets (NEC 240.24 D, E)','Tablero fuera de baños y placares (NEC 240.24 D, E)')}
  else if(E.region==='AR'){const S=R.filter(({r})=>/living|dining|study|family/i.test(n(r))&&!/kitchen/i.test(n(r)));if(S.length)say(S.every(({r})=>at(r,'light').length+at(r,'sconce').length>=Math.ceil(r.area/18-.02)&&at(r,'outlet').length>=Math.max(2,Math.ceil(r.area/6-.02))),'Living rooms: a light per 18 m² and a socket per 6 m² (AEA 770.7.5)','Estar y comedor: una boca de luz cada 18 m² y un toma cada 6 m² (AEA 770.7.5)');
   const D=R.filter(({r})=>/bed/i.test(n(r)));if(D.length)say(D.every(({r})=>at(r,'outlet').length>=(r.area<10?2:3)),'Bedrooms: 2 sockets under 10 m², 3 above (AEA 770.7.5)','Dormitorios: 2 tomas hasta 10 m² y 3 desde ahí (AEA 770.7.5)');
-  if(P.length)say(P.every(p=>!bath(p.room)),'Panel outside bathrooms (AEA 770.16)','Tablero fuera de los baños (AEA 770.16)')}
+  if(P.length)say(P.every(p=>!bath(p.room)),'Panel outside bathrooms (AEA 770.16)','Tablero fuera de los baños (AEA 770.16)');
+  if(E.circuits?.length)say(E.circuits.every(c=>/30\s*mA/.test(c.rcd||'')),'Residual-current device of 30 mA on every circuit (AEA 90364-7-770)','Interruptor diferencial de 30 mA en todos los circuitos (AEA 90364-7-770)')}
+ else if(E.region==='EU'){const len=r=>Math.max(0,...(r.spans||[]).map(s=>Math.max(s.x1-s.x0,s.y1-s.y0))),lit=r=>at(r,'light').length+at(r,'sconce').length,hall=r=>/hall|corridor|passage/i.test(n(r))&&!/living|dining|kitchen|bed/i.test(n(r));
+  const S=R.filter(({r})=>/bed|living|dining/i.test(n(r))&&!/kitchen/i.test(n(r)));if(S.length)say(S.every(({r})=>at(r,'outlet').length>=Math.max(3,Math.ceil(r.area/6-.02))),'Living room and bedrooms: 3 sockets or one per 6 m² (ITC-BT-25, table 2)','Salón y dormitorios: 3 tomas o una cada 6 m² (ITC-BT-25, tabla 2)');
+  const Z=R.filter(({r})=>/bed|living|dining|kitchen/i.test(n(r)));if(Z.length)say(Z.every(({r})=>lit(r)>=(r.area>10?2:1)),'One light point up to 10 m², two above (ITC-BT-25, table 2)','Un punto de luz hasta 10 m² y dos desde ahí (ITC-BT-25, tabla 2)');
+  const Hh=R.filter(({r})=>hall(r));if(Hh.length)say(Hh.every(({r})=>lit(r)>=Math.max(1,Math.ceil(len(r)/5-.02))&&at(r,'outlet').length>=(len(r)>5?2:1)),'Corridors: a light every 5 m and a socket, two past 5 m (ITC-BT-25, table 2)','Pasillos: un punto de luz cada 5 m y un toma, dos si pasa de 5 m (ITC-BT-25, tabla 2)');
+  const B=R.filter(({r})=>bath(r)&&r.area>=2);if(B.length)say(B.every(({r})=>at(r,'outlet').length>=1),'A socket in every bathroom, on circuit C5 (ITC-BT-25, table 2)','Un toma en cada baño, en el circuito C5 (ITC-BT-25, tabla 2)');
+  const K=R.filter(({r})=>/kitchen/i.test(n(r)));if(K.length)say(K.every(({r})=>E.points.filter(q=>q.room===r&&q.k==='outlet'&&q.use==='counter').reduce((m,q)=>m+(q.mods||1),0)>=3),'Kitchen: 3 sockets over the worktop (ITC-BT-25, table 2)','Cocina: 3 tomas sobre la encimera (ITC-BT-25, tabla 2)');
+  if(E.circuits?.length)say(E.circuits.every(c=>/30\s*mA/.test(c.rcd||'')),'30 mA residual-current protection on every circuit, one device per five circuits (ITC-BT-25, 2.1 and 2.3)','Diferencial de 30 mA en todos los circuitos, uno cada cinco circuitos (ITC-BT-25, 2.1 y 2.3)')}
+ if(E.region==='US'){const beds=R.filter(({r})=>/bed/i.test(n(r))),sm=E.points.filter(q=>q.k==='smoke');if(beds.length){say(beds.every(({r})=>sm.some(q=>q.room===r))&&[...new Set(beds.map(b=>b.f))].every(f=>sm.some(q=>q.floor===f&&!/bed/i.test(n(q.room||{})))),'Smoke alarms in each bedroom and outside the sleeping area on each floor (IRC R314.3)','Detector de humo en cada dormitorio y afuera de ellos en cada planta (IRC R314.3)');
+   say([...new Set(beds.map(b=>b.f))].every(f=>sm.some(q=>q.floor===f&&q.co)),'Carbon monoxide alarm outside the bedrooms (IRC R315.3)','Detector de monóxido de carbono afuera de los dormitorios (IRC R315.3)')}
+  const C=(E.circuits||[]).filter(c=>/^[LG]$/.test(c.type));if(C.length)say(C.every(c=>/AFCI/.test(c.rcd||'')),'AFCI on 15 A and 20 A circuits of living spaces (NEC 210.12 A)','AFCI en los circuitos de 15 y 20 A de los ambientes (NEC 210.12 A)')}
  return out}

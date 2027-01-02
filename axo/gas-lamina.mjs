@@ -1,6 +1,6 @@
 /* Dibujo de la instalación de gas: planta, corte, isométrica, planilla, referencias y notas. Los caños van con su diámetro exterior real,
    codos, tes y reducciones, como en la lámina de aguas. Todo es vector. Medidas en mm de papel. */
-import {systemsOf,ORDER,OD,RULES,gasSize,gasText,gasName,gasTag,flowText,loadText,ventText,auditGas,BASE,TOP} from './gas.mjs?v=8';
+import {systemsOf,ORDER,OD,RULES,gasSize,gasText,gasName,gasTag,flowText,loadText,ventText,auditGas,BASE,TOP} from './gas.mjs?v=9';
 import {pipework,pipeArt,ruleRows} from './accesorios.mjs?v=3';
 /** Losas y muros que siguen a los otros pisos. */
 const slabWalls=(x0,x1,z0,top,{X,Y,u})=>{let o='';for(const x of [x0,x1-.2])for(const [a,b] of [[top+.85,top+.2],[z0-.15,z0-.8]])o+=`<path data-kind="wall" d="M${F(X(x))} ${F(Y(a))}H${F(X(x+.2))}V${F(Y(b))}H${F(X(x))}Z" fill="#eceae7" stroke="#8f8b85" stroke-width=".18"/>`;for(const z of [top+.85,z0-.8])o+=`<path data-kind="wall" d="M${F(X(x0-.25))} ${F(Y(z))}H${F(X(x1+.25))}" stroke="#8f8b85" stroke-width=".18" stroke-dasharray="6 1 1 1"/>`;return o};

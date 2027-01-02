@@ -1,8 +1,8 @@
 /* Instalación de gas de anteproyecto (31 dic 2026): medidor afuera, troncal, derivaciones a cada artefacto, llaves, ventilaciones y conductos.
    AR: NAG-200 (proyecto 2025, secciones 4.6, 5.9, 6.4, 8.5 y anexo E) · EU: UNE 60670 y Renouard · US: IFGC 402.4, 304, 409.5.
    Módulo puro: no toca el DOM ni el modelo. No reemplaza el proyecto de un gasista matriculado. */
-import {grid,tree,slide,nearWall,freeWall,cell,pointOf,beyond,partySides,insideFlat} from './aguas.mjs?v=16';
-import {kindOf,entryOf,dxfDocument} from './electrica.mjs?v=10';
+import {grid,tree,slide,nearWall,freeWall,cell,pointOf,beyond,partySides,insideFlat} from './aguas.mjs?v=18';
+import {kindOf,entryOf,dxfDocument} from './electrica.mjs?v=12';
 const R=Math.PI/180,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),add=(p,n,k)=>[p[0]+n[0]*k,p[1]+n[1]*k],r3=v=>+v.toFixed(3),KW=860;
 /** Capas: gas y ventilación. En Argentina el gas va en rojo y la ventilación en verde (NAG-200, 8.5); en EE. UU. y Europa, el gas en amarillo. */
 export const ORDER=['pipe','vent'];
@@ -77,12 +77,12 @@ export function auditGas(E){const out=[],say=(ok,en,es)=>out.push({ok:!!ok,en,es
  say(E.apps.every(q=>E.runs.some(r=>r.floor===q.floor&&r.pts.some(p=>dist(p,q.s)<.06))||q.floor&&E.points.some(p=>p.k==='riser'&&dist(p.p,q.s)<.06)),'Pipe reaches every appliance','La cañería llega a cada artefacto');
  if(E.high)say(!E.runs.some(r=>r.pts.some(p=>!insideFlat(E,r.floor,p))),'Flat above ground: meter in the common area, no pipe outside the flat','Departamento en altura: medidor en el sector común, ningún caño por fuera de la unidad');else say(!E.floors[0].rooms.at(...E.meter.p)&&E.meter.wall,'Meter outdoors, on a wall','Medidor fuera de la casa, sobre una pared');
  say(E.service.size>=Math.max(...E.runs.map(r=>r.size)),'Service pipe to the meter larger than the house line','El caño que llega al medidor es más grueso que el que sale');
- say(E.apps.every(q=>q.drop<=RU.drop+1e-6),`Pressure drop up to ${RU.drop} ${RU.unit} at full load`,`Caída de presión hasta ${c(RU.drop)} ${us?'pulg. c.a.':'mbar'} con todo encendido`);
+ say(E.apps.every(q=>q.drop<=RU.drop+1e-6),`Pressure drop up to ${RU.drop} ${RU.unit} at full load${us?' (IFGC 402.4)':''}`,`Caída de presión hasta ${c(RU.drop)} ${us?'pulg. c.a.':'mbar'} con todo encendido${us?' (IFGC 402.4)':''}`);
  say(E.runs.every(r=>r.v<=RU.vmax+.01),us?'Gas velocity within limits':`Gas velocity up to ${RU.vmax} m/s`,us?'Velocidad del gas dentro del límite':`Velocidad del gas hasta ${RU.vmax} m/s`);
- say(E.apps.every(q=>E.points.some(p=>p.k==='valve'&&p.of===q))&&E.points.some(p=>p.main),us?'Shut-off valve at each appliance, within 6 ft':'Main valve and one valve per appliance, in the same room',us?'Llave de corte en cada artefacto, a menos de 6 pies':'Llave general y una por artefacto, en el mismo local');
+ say(E.apps.every(q=>E.points.some(p=>p.k==='valve'&&p.of===q))&&E.points.some(p=>p.main),us?'Shut-off valve at each appliance, within 6 ft (IFGC 409.5.1)':'Main valve and one valve per appliance, in the same room',us?'Llave de corte en cada artefacto, a menos de 6 pies (IFGC 409.5.1)':'Llave general y una por artefacto, en el mismo local');
  /* La cocina y el secarropas no se hacen de cámara estanca: en un monoambiente la cocina comparte el local y se resuelve con la ventilación permanente, que se comprueba aparte. */say(E.apps.every(q=>/^(cook|dryer)$/.test(q.k)||!wetName.test(q.room.name?.en||'')||q.sealed),'Only sealed heaters in bedrooms and bathrooms','En dormitorios y baños, sólo calentadores de cámara estanca');
  say(E.apps.every(q=>!/^(tank|instant|boiler)$/.test(q.k)||q.sealed||!E.apps.some(z=>z.k==='cook'&&z.floor===q.floor&&dist(z.p,q.p)<.55)),'No open water heater right above the cooker','Ningún calentador de cámara abierta encima de la cocina');
- say(E.vents.every(v=>v.enough||v.at),us?'Combustion air by room volume or two openings':'Permanent vents, low and high, straight outdoors',us?'Aire de combustión por volumen del ambiente o dos aberturas':'Ventilación permanente inferior y superior, directa al exterior');
+ say(E.vents.every(v=>v.enough||v.at),us?'Combustion air by room volume or two openings (IFGC 304.5 and 304.6)':'Permanent vents, low and high, straight outdoors',us?'Aire de combustión por volumen del ambiente o dos aberturas (IFGC 304.5 y 304.6)':'Ventilación permanente inferior y superior, directa al exterior');
  say(E.high||E.vents.every(v=>!v.out||v.floor||dist(v.out,E.meter.p)>=1),us?'Openings 3 ft or more from the gas meter':'Vents 1 m or more from the gas meter',us?'Aberturas a 3 pies o más del medidor':'Rejas a 1 m o más del medidor');
  say(E.apps.every(q=>/^(cook|dryer)$/.test(q.k)||q.flue),'Flue for each heater','Evacuación de gases en cada calentador');
  if(E.party?.length)say(!E.runs.some(r=>r.pts.some(p=>E.party.some(q=>beyond(q,p,q.t-.03)))),'No gas pipe in the party walls','Ningún caño de gas en las medianeras');return out}
