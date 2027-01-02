@@ -670,3 +670,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Conversor: si la imagen es una trama (`esTrama`: una misma pieza la llena entera), `tomarTrama()` en `viewer/imagen-worker.mjs` la calca como trama y no la lee como planta. `viewer/imagen-trama.mjs` abre «Guardar como sombreado (hatch)»: a Hatches, o PAT, DXF y SVG a la computadora. La opción está para cualquier imagen en el paso 4. Comprobado: 0 falsas tramas en 49 imágenes de plantas, fotos y capturas; 59 de 77 texturas detectadas solas.
 - Ejes muy juntos en láminas: `separar()` en `axo/despejar.mjs` corre los globos y quiebra la línea.
 - JPG además de PNG (sobre blanco, calidad 0,93): en la planta con estilo y en las láminas de Mind, en Styles (`#jpg`) y en el conversor (`#image-jpg`). «Pasala al estilo Sol intenso en jpg» también la baja sola.
+
+## Láminas de Axo: unidades a la vista (1 ene 2027)
+- El selector «Unidades» (Metros · m² / Pies y pulgadas · ft²) está en el encabezado, al lado de «Láminas con rótulo», siempre visible. Cambia el país de la lámina con su papel, sus escalas y sus cotas.
+- Falla corregida: el país mostraba Argentina por defecto aunque las cotas siguieran en pies, y pasar a IRAM no cambiaba nada. Ahora el país sale de lo que está dibujado, IRAM o ISO llevan a metros y la elección se recuerda (`blackline-sheet-region`, atada a la unidad del CAD vigente).
+- El viewport circular ofrece siempre las dos familias de escalas, métricas y americanas.
