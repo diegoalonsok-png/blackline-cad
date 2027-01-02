@@ -27,3 +27,7 @@ test("el terreno se dibuja alrededor de la casa sin mover sus muros, cada cosa e
  /* El auto queda en la cochera, afuera de la casa. */const ins=pairs.findIndex(([c,v],i)=>c==="2"&&v==="AUTO EN PLANTA"&&pairs[i-1]?.[1]==="AcDbBlockReference"),x=+pairs[ins+1][1],y=+pairs[ins+2][1],b=houseBox(src);assert.ok(y+car.d<=b[1]+1e-6||x+car.w<=b[0]+1e-6||x>=b[2]-1e-6,"el auto no entra en la casa");
  /* El título de la lámina queda abajo del lote. */const t=pairs.findIndex(([c,v])=>c==="1"&&/^VIVIENDA/.test(v));assert.ok(t>0);
 });
+test("la implantación se ve entera: lote, casa, cochera, auto y patio",async()=>{globalThis.window??=globalThis;await import("../cad-dxf-parser.js");const {siteSVG}=await import("../mind/lote.mjs");
+ const R=choose(lib,asksLot("casa de 3 dormitorios en lote de 10 x 30 con cochera y patio")),best=R.find(r=>r.L),out=site(dxfOf(best.t.code),best.L,{es:true,car,tree}),s=siteSVG(globalThis.CAD2DDxfParser.parse(out,{explodeInserts:true,tagBlocks:true}).entities);
+ assert.match(s,/^<svg /);assert.match(s,/#edf5e8/);assert.match(s,/#f3ede3/);assert.match(s,/LÍNEA MUNICIPAL/);assert.match(s,/#4d6a8c/);assert.ok(!/<script/i.test(s));
+});
