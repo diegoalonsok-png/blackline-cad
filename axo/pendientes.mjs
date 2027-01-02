@@ -1,6 +1,6 @@
 /* Pendientes de cubiertas y pisos para las láminas (31 dic 2026). Techos inclinados: la pendiente real, medida en el modelo.
    Cubiertas planas y pisos con agua: pendiente de proyecto por país, editable; el modelo es horizontal y no se modifica. */
-import {solids,faces} from './model.mjs';import {kindOf,boxHit,facesOf,entryOf} from './electrica.mjs?v=9';
+import {solids,faces} from './model.mjs';import {kindOf,boxHit,facesOf,entryOf} from './electrica.mjs?v=10';
 const F=n=>(Math.round(n*100)/100).toString(),hyp=Math.hypot;
 /** En %: cubierta plana, ducha, baño, cochera y vereda. */
 export const SLOPES={AR:{roof:1,shower:2,bath:1,garage:1,out:2},US:{roof:2.083,shower:2.083,bath:0,garage:1.04,out:2.083},EU:{roof:2,shower:2,bath:1,garage:1,out:2}};

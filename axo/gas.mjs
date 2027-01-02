@@ -1,8 +1,8 @@
 /* Instalación de gas de anteproyecto (31 dic 2026): medidor afuera, troncal, derivaciones a cada artefacto, llaves, ventilaciones y conductos.
    AR: NAG-200 (proyecto 2025, secciones 4.6, 5.9, 6.4, 8.5 y anexo E) · EU: UNE 60670 y Renouard · US: IFGC 402.4, 304, 409.5.
    Módulo puro: no toca el DOM ni el modelo. No reemplaza el proyecto de un gasista matriculado. */
-import {grid,tree,slide,nearWall,freeWall,cell,pointOf,beyond,partySides,insideFlat} from './aguas.mjs?v=15';
-import {kindOf,entryOf,dxfDocument} from './electrica.mjs?v=9';
+import {grid,tree,slide,nearWall,freeWall,cell,pointOf,beyond,partySides,insideFlat} from './aguas.mjs?v=16';
+import {kindOf,entryOf,dxfDocument} from './electrica.mjs?v=10';
 const R=Math.PI/180,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),add=(p,n,k)=>[p[0]+n[0]*k,p[1]+n[1]*k],r3=v=>+v.toFixed(3),KW=860;
 /** Capas: gas y ventilación. En Argentina el gas va en rojo y la ventilación en verde (NAG-200, 8.5); en EE. UU. y Europa, el gas en amarillo. */
 export const ORDER=['pipe','vent'];
@@ -80,7 +80,7 @@ export function auditGas(E){const out=[],say=(ok,en,es)=>out.push({ok:!!ok,en,es
  say(E.apps.every(q=>q.drop<=RU.drop+1e-6),`Pressure drop up to ${RU.drop} ${RU.unit} at full load`,`Caída de presión hasta ${c(RU.drop)} ${us?'pulg. c.a.':'mbar'} con todo encendido`);
  say(E.runs.every(r=>r.v<=RU.vmax+.01),us?'Gas velocity within limits':`Gas velocity up to ${RU.vmax} m/s`,us?'Velocidad del gas dentro del límite':`Velocidad del gas hasta ${RU.vmax} m/s`);
  say(E.apps.every(q=>E.points.some(p=>p.k==='valve'&&p.of===q))&&E.points.some(p=>p.main),us?'Shut-off valve at each appliance, within 6 ft':'Main valve and one valve per appliance, in the same room',us?'Llave de corte en cada artefacto, a menos de 6 pies':'Llave general y una por artefacto, en el mismo local');
- say(E.apps.every(q=>!wetName.test(q.room.name?.en||'')||q.sealed),'Only sealed appliances in bedrooms and bathrooms','En dormitorios y baños, sólo artefactos de cámara estanca');
+ /* La cocina y el secarropas no se hacen de cámara estanca: en un monoambiente la cocina comparte el local y se resuelve con la ventilación permanente, que se comprueba aparte. */say(E.apps.every(q=>/^(cook|dryer)$/.test(q.k)||!wetName.test(q.room.name?.en||'')||q.sealed),'Only sealed heaters in bedrooms and bathrooms','En dormitorios y baños, sólo calentadores de cámara estanca');
  say(E.apps.every(q=>!/^(tank|instant|boiler)$/.test(q.k)||q.sealed||!E.apps.some(z=>z.k==='cook'&&z.floor===q.floor&&dist(z.p,q.p)<.55)),'No open water heater right above the cooker','Ningún calentador de cámara abierta encima de la cocina');
  say(E.vents.every(v=>v.enough||v.at),us?'Combustion air by room volume or two openings':'Permanent vents, low and high, straight outdoors',us?'Aire de combustión por volumen del ambiente o dos aberturas':'Ventilación permanente inferior y superior, directa al exterior');
  say(E.high||E.vents.every(v=>!v.out||v.floor||dist(v.out,E.meter.p)>=1),us?'Openings 3 ft or more from the gas meter':'Vents 1 m or more from the gas meter',us?'Aberturas a 3 pies o más del medidor':'Rejas a 1 m o más del medidor');

@@ -1,6 +1,6 @@
 /* Cómputo de la obra para Excel (1 ene 2027): instalaciones, aberturas y superficies que ya calculan las láminas, con una columna para el precio.
    Cantidades netas del modelo más el desperdicio indicado; no trae precios: los pone quien cotiza. Módulo puro. */
-import {outer} from './accesorios.mjs?v=3';import {gasSize,gasName} from './gas.mjs?v=7';
+import {outer} from './accesorios.mjs?v=3';import {gasSize,gasName} from './gas.mjs?v=8';
 const WASTE=1.1,r1=v=>Math.round(v*10)/10;
 const SYS={cold:['Cold water pipe','Caño de agua fría'],hot:['Hot water pipe','Caño de agua caliente'],sewer:['Soil drain pipe','Caño cloacal primario'],second:['Waste pipe','Caño cloacal secundario'],vent:['Vent pipe','Caño de ventilación'],storm:['Storm drain pipe','Caño pluvial']};
 const PT={trap:['Floor drain with trap','Pileta de patio'],access:['Cleanout','Boca de acceso'],chamber:['Inspection chamber','Cámara de inspección'],stormBox:['Rain inlet','Boca de desagüe abierta'],tank:['Roof tank','Tanque de reserva'],heater:['Water heater','Termotanque o calefón'],meter:['Water meter','Medidor de agua'],valve:['Shut-off valve','Llave de paso'],tap:['Hose bibb','Canilla de servicio'],downspout:['Downspout','Bajada pluvial'],stack:['Soil stack, per floor','Columna cloacal, por piso'],gate:['Main valve','Llave de paso general']};
