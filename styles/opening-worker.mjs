@@ -1,6 +1,6 @@
 /* Worker for Styles opening only. The same parser and recognition engine
  * run unchanged, and the complete data is returned before any export. */
-import '../cad-dxf-parser.js?v=20261224-3';
+import '../cad-dxf-parser.js?v=20270102';
 import {read} from './engine.mjs?v=22';
 const entries=[],MAX=2;
 self.onmessage=({data:d})=>{

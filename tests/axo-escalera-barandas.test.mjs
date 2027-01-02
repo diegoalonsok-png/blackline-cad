@@ -65,6 +65,7 @@ test('Unir paños accesibles, dejar libre el acceso y descontar barandas ya dibu
 test('Cortes A–A y B–B · rayado y perfil en gris, pluma de pelo también en los dos cantos del hueco',()=>{
  const cuts=viewsOf(model,model.spec,e=>e,true).filter(v=>v.side);
  assert.equal(cuts.length,2);
+ /* El corte automático pasa por un tramo; acá se mide el del ojo, con el otro tramo a la vista. */for(const v of cuts)if(v.az===90)v.side=[1,0,0,-11.72];
  for(const v of cuts)for(const u of [10,1000/75,20,40]){
   const i=v.az===90?1:0,px=p=>p[i]*u,pz=z=>-z*u,far=p=>i?-p[0]:p[1];
   const wells=stairWells(model.parts,px,pz,far,-v.side[3],u);

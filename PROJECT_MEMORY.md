@@ -703,3 +703,14 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 ## Color del sol y de la sombra por viewport (2 ene 2027)
 - Cortes, fachadas y axonometrías: «Color del sol» (limón a ocaso, o cualquiera) funciona sobre TODOS los estilos, también el ambiente ilustrado; va como capa `data-sun` aparte (`capaSol`) y no toca el dibujo. «Color de sombra» (gris, durazno, amarillo…) en las técnicas a mano. Por viewport: `luz` y `velo` en `D.vp[id]`. Con botón derecho y en el panel del viewport.
 - El corte blanco con sombra gris no pinta el sol salvo que se elija un color.
+
+## Cada cosa en su bloque, referencias legibles y lectura de Axo (2 ene 2027)
+
+- Pedido de Diego: no se corrigen las plantas del stock una por una; al traerlas o convertirlas a DXF/DWG, TODO lo que no es muro (puertas y ventanas incluidas) es un bloque con su nombre y su capa.
+- `axo/en-bloques.mjs` (`enBloques(text)`, `armar(text)`): texto DXF → mismo dibujo con bloques. Con capas propias manda la capa (`porCapas`, leído como Axo); sin capas, `plan2D` + `nombrar`. `esAuto` reconoce un auto en cualquier ángulo (29 de 33 dibujos de la biblioteca, sin falsos). Una planta metida entera en un bloque se abre antes.
+- Se llama en `assets/stock-layers.mjs` (todo el stock), `cadInsertDxfPlan`, apertura de Axo, Mind y el DWG de Plans. Los archivos del stock no se tocan.
+- `axo/depurar.mjs`: una puerta vecina cuyo barrido se pisa ya no cuenta como repetida.
+- CAD → Axo: los bloques de un ambiente insertado (Rooms) viajan anidados con su nombre (`buildDXFText`, `unwrapRooms`); antes 74 bloques llegaban fundidos en uno.
+- Detalle constructivo: `fitLegend` agranda las referencias hasta ocupar el alto del corte.
+- `clearAt`: el corte pasa por el medio de un tramo, con el otro tramo a la vista; no por el descanso.
+
