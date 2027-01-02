@@ -1,0 +1,75 @@
+# Viga simplemente apoyada por elementos finitos. Acero, perfil IPE 300, carga al medio.
+# Cada nudo tiene giro y descenso. Se arma la matriz de rigidez y se resuelve el sistema.
+const E = 210GPa
+const I = 8356cm4
+const L = 6m
+const P = 20kN
+
+objeto Matriz {
+  n: entero
+  d: [real]
+  fn ver(i: entero, j: entero) -> real { d[i * n + j] }
+  fn sumar(i: entero, j: entero, v: real) { d[i * n + j] += v }
+  fn poner(i: entero, j: entero, v: real) { d[i * n + j] = v }
+}
+
+fn matriz(n: entero) -> Matriz { Matriz(n: n, d: [0.0; n * n]) }
+
+# Gauss con pivote
+fn resolver(A: Matriz, b: [real]) -> [real] {
+  sea n = A.n
+  para c en 0..n {
+    mut p = c
+    para f en c + 1 .. n { si abs(A.ver(f, c)) > abs(A.ver(p, c)) { p = f } }
+    si p != c {
+      para k en 0..n { sea t = A.ver(c, k); A.poner(c, k, A.ver(p, k)); A.poner(p, k, t) }
+      sea t = b[c]; b[c] = b[p]; b[p] = t
+    }
+    para f en c + 1 .. n {
+      sea q = A.ver(f, c) / A.ver(c, c)
+      para k en c..n { A.sumar(f, k, -(q * A.ver(c, k))) }
+      b[f] -= q * b[c]
+    }
+  }
+  sea x = [0.0; n]
+  para r en 0..n {
+    sea i = n - 1 - r
+    mut s = b[i]
+    para k en i + 1 .. n { s -= A.ver(i, k) * x[k] }
+    x[i] = s / A.ver(i, i)
+  }
+  x
+}
+
+fn flecha(tramos: entero) -> m {
+  sea g = 2 * (tramos + 1)
+  sea h = valor(L) / tramos
+  sea k = valor(E * I) / h^3
+  sea A = matriz(g)
+  sea b = [0.0; g]
+  para e en 0..tramos {
+    sea i = 2 * e
+    sea m = [12.0, 6.0 * h, -12.0, 6.0 * h,  6.0 * h, 4.0 * h^2, -6.0 * h, 2.0 * h^2,  -12.0, -6.0 * h, 12.0, -6.0 * h,  6.0 * h, 2.0 * h^2, -6.0 * h, 4.0 * h^2]
+    para f en 0..4 { para c en 0..4 { A.sumar(i + f, i + c, k * m[f * 4 + c]) } }
+  }
+  b[tramos] = -valor(P)
+  # apoyos: descenso nulo en las puntas
+  para q en 0..2 {
+    sea a = q * 2 * tramos
+    para c en 0..g { A.poner(a, c, 0.0); A.poner(c, a, 0.0) }
+    A.poner(a, a, 1.0); b[a] = 0.0
+  }
+  sea x = resolver(A, b)
+  abs(x[tramos]) * 1m
+}
+
+prueba "coincide con la formula P L3 / 48 E I" {
+  sea teoria = P * L^3 / (48 * E * I)
+  exige abs(flecha(20) - teoria) < 0.001mm
+}
+
+fn principal() {
+  escribir("Flecha por elementos finitos: ", flecha(20) en mm)
+  escribir("Flecha por formula:           ", P * L^3 / (48 * E * I) en mm)
+  escribir("Limite L/300:                 ", L / 300 en mm)
+}

@@ -1,6 +1,14 @@
 # Memoria técnica compartida — CAD2D3D BIM by Blackline
 Fecha inicial: 2026-11-28. Registro de coordinación, no auditoría exhaustiva.
 
+## Trazo, el lenguaje propio (2027-01-02)
+- Carpeta `lenguaje/`, página `/lenguaje/` (con `noindex` y sin enlaces hasta que Diego confirme el nombre). Pedido de Diego: un lenguaje general y liviano, estilo Rust/C++, en ASCII, que corra directo, se repare y mejore solo, lo pueda usar cualquier IA y sirva de base a una edición nueva y aparte del sistema operativo. Blackline OS actual no se toca.
+- `nucleo.mjs`: texto → WebAssembly en memoria, tipos fijos, unidades físicas controladas, objetos con herencia, límites de lista, zonas de memoria. `vida.mjs`: diagnóstico, reparar, inventar, mejorar y el ciclo `vivir`. `trazo.mjs`: línea de órdenes. `GUIA.md`: referencia completa para IA.
+- Regla que no se cambia: toda copia se prueba aislada, sin red ni archivos; no se copia a otros equipos; una reparación nunca toca `prueba`, `siempre` ni `exige`.
+- `carrera/correr.mjs` mide contra otros 21 lenguajes y guarda `marcas.json`; rechaza una versión 25 % más lenta que su mejor marca. Haskell quedó afuera porque no se pudo medir sin que recordara el resultado.
+- Etapas: 1) núcleo (hecha); 2) textos como dato, módulos, enteros de 64 bits, errores en inglés; 3) memoria por dueño; 4) tensores, hilos y placa gráfica; 5) el lenguaje escrito en sí mismo; 6) salida nativa x86-64/ARM y primer arranque; 7) edición nueva del sistema.
+- Cobro: el lenguaje gratis; lo que se cobre va por el Stripe que ya usa la suite.
+
 ## Conversor de imagen: primero la escala y los muros (2027-01-02)
 - Orden fijo: cotas → escala exacta → muros pintados de negro → ventanas y puertas en los huecos → muebles como bloques en su medida real. `convert/plano-textos.mjs` (`leerHoja`), `convert/plano-pintar.mjs`, `convert/plano-imagen.mjs`.
 - Las cotas se leen en la imagen original (`ori`), no en la copia ampliada de trabajo: ampliada se emborronan y la escala sale mal.

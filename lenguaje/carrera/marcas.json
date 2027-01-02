@@ -1,0 +1,169 @@
+{
+ "fecha": "2027-01-02",
+ "equipo": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+ "unidad": "milisegundos por vuelta; menos es mejor",
+ "tareas": {
+  "1": "números reales: fractal de 200 × 200",
+  "2": "números enteros: 4 millones de pasos"
+ },
+ "puestos": [
+  {
+   "1": 8.7,
+   "2": 15.4,
+   "puesto": 1,
+   "n": "Rust",
+   "contraC": 0.94
+  },
+  {
+   "1": 8.72,
+   "2": 17.52,
+   "puesto": 2,
+   "n": "C",
+   "contraC": 1
+  },
+  {
+   "1": 8.79,
+   "2": 17.41,
+   "puesto": 3,
+   "n": "C++",
+   "contraC": 1
+  },
+  {
+   "1": 8.88,
+   "2": 17.85,
+   "puesto": 4,
+   "n": "Fortran",
+   "contraC": 1.02
+  },
+  {
+   "1": 9.17,
+   "2": 19,
+   "puesto": 5,
+   "n": "Go",
+   "contraC": 1.07
+  },
+  {
+   "1": 9.35,
+   "2": 19.8,
+   "puesto": 6,
+   "n": "Java",
+   "contraC": 1.1
+  },
+  {
+   "1": 9.39,
+   "2": 24.36,
+   "puesto": 7,
+   "n": "JavaScript",
+   "contraC": 1.22
+  },
+  {
+   "1": 8.91,
+   "2": 26.17,
+   "puesto": 8,
+   "n": "Ada",
+   "contraC": 1.24
+  },
+  {
+   "1": 10.1,
+   "2": 28.43,
+   "puesto": 9,
+   "n": "Lisp",
+   "contraC": 1.37
+  },
+  {
+   "1": 10.43,
+   "2": 30.4,
+   "puesto": 10,
+   "n": "Trazo",
+   "carga": 10.6,
+   "bytes": 813,
+   "contraC": 1.44
+  },
+  {
+   "1": 10.06,
+   "2": 34.35,
+   "puesto": 11,
+   "n": "OCaml",
+   "contraC": 1.5
+  },
+  {
+   "1": 8.93,
+   "2": 63.76,
+   "puesto": 12,
+   "n": "LuaJIT",
+   "contraC": 1.93
+  },
+  {
+   "1": 11.36,
+   "2": 54.38,
+   "puesto": 13,
+   "n": "Pascal",
+   "contraC": 2.01
+  },
+  {
+   "1": 21.7,
+   "2": 34.99,
+   "puesto": 14,
+   "n": "C#",
+   "contraC": 2.23
+  },
+  {
+   "1": 132.57,
+   "2": 67.25,
+   "puesto": 15,
+   "n": "Erlang",
+   "contraC": 7.64
+  },
+  {
+   "1": 114.11,
+   "2": 89.64,
+   "puesto": 16,
+   "n": "PHP",
+   "contraC": 8.18
+  },
+  {
+   "1": 106.92,
+   "2": 104.63,
+   "puesto": 17,
+   "n": "Lua",
+   "contraC": 8.56
+  },
+  {
+   "1": 349.72,
+   "2": 225.39,
+   "puesto": 18,
+   "n": "Ruby",
+   "contraC": 22.71
+  },
+  {
+   "1": 267.1,
+   "2": 331.14,
+   "puesto": 19,
+   "n": "Python",
+   "contraC": 24.06
+  },
+  {
+   "1": 537.87,
+   "2": 250.72,
+   "puesto": 20,
+   "n": "Perl",
+   "contraC": 29.71
+  },
+  {
+   "1": 380.4,
+   "2": 899.24,
+   "puesto": 21,
+   "n": "R",
+   "contraC": 47.32
+  },
+  {
+   "1": 967.98,
+   "2": 420.81,
+   "puesto": 22,
+   "n": "Tcl",
+   "contraC": 51.64
+  }
+ ],
+ "sin_medir": [],
+ "mejor": 1.26
+}

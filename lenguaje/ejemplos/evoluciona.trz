@@ -1,0 +1,16 @@
+# El programa se mejora solo: busca la viga de madera mas chica que cumple resistencia y flecha.
+# Solo puede tocar lo que dice "ajustable", y cada cambio tiene que pasar todas las reglas.
+ajustable ancho = 15cm entre 5cm y 30cm paso 1cm
+ajustable alto = 45cm entre 10cm y 60cm paso 1cm
+const L = 4.5m
+const q = 3kN/m
+fn tension() -> MPa { (q * L^2 / 8) / (ancho * alto^2 / 6) }
+fn flecha() -> m { 5 * q * L^4 / (384 * 11GPa * (ancho * alto^3 / 12)) }
+siempre "tension admisible" tension() <= 10MPa
+siempre "flecha menor que L/300" flecha() <= L / 300
+siempre "proporcion razonable" alto <= 3 * ancho
+mejorar menor ancho * alto
+fn principal() {
+  escribir("Viga de ", ancho en cm, " x ", alto en cm)
+  escribir("Tension ", tension() en MPa, ", flecha ", flecha() en mm)
+}

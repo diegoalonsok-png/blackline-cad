@@ -1,0 +1,8 @@
+#!/usr/bin/env node
+/* trazo <orden> archivo.trz · correr | probar | vivir | json | compilar | guia */
+import fs from 'fs';import {compilar,cargar,probar} from './nucleo.mjs';import {vivir,diagnostico} from './vida.mjs';
+const [o='guia',f,...r]=process.argv.slice(2);if(o==='guia'){console.log(fs.readFileSync(new URL('./GUIA.md',import.meta.url),'utf8'));process.exit()}const s=fs.readFileSync(f,'utf8');
+try{if(o==='correr'){const C=compilar(s);if(!C.principal)throw Error('falta «fn principal()»');const x=cargar(C,{salida:console.log,pinta:(p,w,h)=>{const q=f.replace(/\.\w+$/,'')+'.pgm';fs.writeFileSync(q,Buffer.concat([Buffer.from(`P5 ${w} ${h} 255\n`),Buffer.from(Uint8Array.from(p,v=>Math.max(0,Math.min(255,v*255))))]));console.log('imagen en '+q)}});x.principal()}
+else if(o==='probar'){const q=probar(compilar(s,{seguro:true}));for(const m of q.mal)console.log(`línea ${m.l}: ${m.n}: ${m.por}`);console.log(q.ok?'Todo bien.':'Hay fallas.');process.exitCode=q.ok?0:1}
+else if(o==='json')console.log(JSON.stringify(diagnostico(s),null,1));else if(o==='compilar'){const C=compilar(s),q=f.replace(/\.\w+$/,'')+'.wasm';fs.writeFileSync(q,C.bytes);console.log(q,C.bytes.length,'bytes')}
+else if(o==='vivir'){const v=vivir(s);for(const c of v.cambios)console.log(`${c.paso} · línea ${c.linea}: ${c.que} → ${c.pone}`);console.log(`${v.copias} copias probadas. ${v.ok?'Todo bien.':'Falta: línea '+v.falta?.linea+', '+v.falta?.que}`);if(r.includes('--guardar')&&v.src!==s){fs.writeFileSync(f+'.antes',s);fs.writeFileSync(f,v.src);console.log('Guardado. El texto anterior quedó en '+f+'.antes')}process.exitCode=v.ok?0:1}else throw Error('no conozco la orden «'+o+'»')}catch(e){console.error(e.linea!==undefined?`línea ${e.linea}: ${e.message}`:e.message);process.exit(1)}

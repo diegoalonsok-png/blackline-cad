@@ -1,0 +1,30 @@
+# Vida fisica: un cajon cae, rebota y se detiene. Las medidas llevan su unidad y el lenguaje las controla.
+objeto Cuerpo {
+  peso: kg
+  alto: m
+  v: m/s = 0m/s
+  siempre peso > 0kg
+  fn mover(dt: s, rebote: real) {
+    v -= gravedad * dt
+    alto += v * dt
+    si alto < 0m { alto = 0m; v = -v * rebote; si v < 0.05m/s { v = 0m/s } }
+  }
+  fn energia() -> J { peso * gravedad * alto + 0.5 * peso * v^2 }
+}
+fn hasta_quieto(c: Cuerpo) -> s {
+  sea dt = 1ms
+  mut t = 0s
+  mientras (c.alto > 0m || c.v != 0m/s) && t < 60s { c.mover(dt, 0.5); t += dt }
+  t
+}
+prueba "la primera caida tarda raiz(2 h / g)" {
+  sea c = Cuerpo(25kg, 3m)
+  mut t = 0s
+  mientras c.alto > 0m { c.mover(0.1ms, 0.0); t += 0.1ms }
+  exige abs(t - raiz(2 * 3m / gravedad)) < 1ms
+}
+fn principal() {
+  sea c = Cuerpo(peso: 25kg, alto: 3m)
+  escribir("Energia al soltarlo: ", c.energia() en J)
+  escribir("Queda quieto a los ", hasta_quieto(c) en s)
+}
