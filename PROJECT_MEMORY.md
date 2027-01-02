@@ -685,3 +685,6 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 
 ## Styles: croquis y viromes (1 ene 2027)
 - Seis estilos nuevos, por pedido de Diego, tomados de la técnica y no de dibujos ajenos: croquis a pluma con líneas pasadas, birome azul, grabado azul sobre crema, tinta todo rayado, corte blanco con sombra gris, tinta y aguada. Perillas en `styles/engine.mjs`: `over`, `va`, `cross`, `fill`, `plain`, `wash`.
+
+## Rooms: los ambientes no entraban en el dibujo (1 ene 2027)
+- `blockInsertionEntities` le ponía a cada pieza el nombre del bloque que la contiene. Si la pieza era otro bloque (bañera, puerta), el baño pasaba a contenerse a sí mismo y el dibujo caía en un bucle. Ahora el bloque anidado conserva su nombre y gira y escala con su padre. Prueba: `tests/bloque-anidado.test.mjs`.
