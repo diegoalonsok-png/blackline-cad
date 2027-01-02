@@ -3,23 +3,30 @@ on:
   workflow_dispatch:
   push:
     branches: ['perf-lamina-cortes*']
-  pull_request:
-    branches: [main]
-    paths: ['axo/sheets.mjs', 'axo/app.js', 'tests/axo-lamina-cortes-perf.browser.cjs', '.github/workflows/axo-lamina-cortes-perf.yml']
 permissions:
   contents: read
 jobs:
   perf:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        plan: [amb-casa-2p-05, amb-casa-2p-08, amb-depto-01, amb-suite-03]
+        variant: [antes, ahora]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Medir «Lámina con cortes» en Chrome con cinco plantas
-        run: PERF_OUT=perf.json node tests/axo-lamina-cortes-perf.browser.cjs
+      - name: Versión de main para comparar
+        if: matrix.variant == 'antes'
+        run: git checkout "$(git merge-base HEAD origin/main)" -- axo/
+      - name: Medir «Lámina con cortes» en Chrome
+        run: VARIANT=${{ matrix.variant }} PERF_OUT=perf.json node tests/axo-lamina-cortes-perf.browser.cjs ${{ matrix.plan }}
       - uses: actions/upload-artifact@v4
         with:
-          name: axo-lamina-cortes-perf
+          name: perf-${{ matrix.plan }}-${{ matrix.variant }}
           path: perf.json

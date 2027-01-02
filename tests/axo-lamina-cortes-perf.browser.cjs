@@ -38,8 +38,10 @@ const PLANS=process.argv.slice(2).length?process.argv.slice(2):['amb-casa-2p-05'
    await send('Profiler.enable');await send('Profiler.setSamplingInterval',{interval:500});await send('Profiler.start');
    const t0=await ev(`window.__t0=performance.now();document.getElementById('sheet-auto').click();__t0`);
    /* Listo: la lámina abierta, el aviso sin «trabajando» y un segundo sin tareas largas. */
-   let done=null;for(let i=0;i<2400;i++){const s=await ev(`(()=>{const open=!!document.querySelector('#sheets[open]'),busy=document.getElementById('say').className==='busy',last=__lt.length?__lt[__lt.length-1][0]+__lt[__lt.length-1][1]:__t0,now=performance.now();return {open,busy,last,now,text:document.getElementById('say').textContent.slice(0,160)}})()`);if(s.open&&!s.busy&&s.now-s.last>1500){done=s;break}await sleep(250)}
+   let done=null;for(let i=0;i<4800;i++){const s=await ev(`(()=>{const open=!!document.querySelector('#sheets[open]'),busy=document.getElementById('say').className==='busy',last=__lt.length?__lt[__lt.length-1][0]+__lt[__lt.length-1][1]:__t0,now=performance.now();return {open,busy,last,now,text:document.getElementById('say').textContent.slice(0,160)}})()`);if(s.open&&!s.busy&&s.now-s.last>1500){done=s;break}await sleep(250)}
    const prof=(await send('Profiler.stop')).profile;
+   /* El dibujo tiene que salir idéntico: huella de la lámina y ninguna imagen sin codificar. */
+   const sheet=done?await ev(`(async()=>{const d=document.querySelector('#sheets');const q=d?.sheet?.();if(!q?.svg)return null;const H=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,16),imgs=q.svg.match(/href="data:image[^"]*"/g)||[];return {sha:await H(q.svg),shaLines:await H(q.svg.replace(/href="data:image[^"]*"/g,'')),shaImages:await H(imgs.join('|')),len:q.svg.length,images:(q.svg.match(/<image /g)||[]).length,pending:(q.svg.match(/blackline-pending-image/g)||[]).length}})()`).catch(e=>({error:String(e)})):null;
    const r=await ev(`({lt:__lt.filter(x=>x[0]>=__t0-5),gap:__gap,gaps:__gaps.filter(x=>x[0]>=__t0-5).map(x=>[Math.round(x[0]-__t0),Math.round(x[1])]),t0:__t0})`);
    const lt=r.lt.map(([s,d])=>[Math.round(s-r.t0),Math.round(d)]),end=done?Math.round(done.last-r.t0):null;
    /* Perfil: tiempo propio y tiempo total por función. */
@@ -49,11 +51,11 @@ const PLANS=process.argv.slice(2).length?process.argv.slice(2):['amb-casa-2p-05'
    prof.samples.forEach((id,i)=>{const dt=(prof.timeDeltas[i+1]??0)/1000,n=byId.get(id);const k=key(n);self.set(k,(self.get(k)||0)+dt);const seen=new Set();let c=id;while(c!==undefined){const kk=key(byId.get(c));if(!seen.has(kk)){seen.add(kk);incl.set(kk,(incl.get(kk)||0)+dt)}c=parent.get(c)}});
    const top=(m,n)=>[...m].filter(([k])=>!/^\((program|idle|root|garbage collector)\)/.test(k)).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k,v])=>[Math.round(v),k]);
    const gc=Math.round([...self].filter(([k])=>/garbage/.test(k)).reduce((s,x)=>s+x[1],0));
-   const row={plan,done:!!done,total_ms:end,longtasks:lt.length,blocked_ms:lt.reduce((s,x)=>s+x[1],0),longest_ms:Math.max(0,...lt.map(x=>x[1])),maxFrameGap_ms:Math.round(r.gap),gc_ms:gc,say:done?.text,tasks:lt.sort((a,b)=>b[1]-a[1]).slice(0,12),errors:errs.slice(0,5),self:top(self,30),inclusive:top(incl,45)};
+   const row={plan,variant:process.env.VARIANT||'',sheet,done:!!done,total_ms:end,longtasks:lt.length,blocked_ms:lt.reduce((s,x)=>s+x[1],0),longest_ms:Math.max(0,...lt.map(x=>x[1])),maxFrameGap_ms:Math.round(r.gap),gc_ms:gc,say:done?.text,tasks:lt.sort((a,b)=>b[1]-a[1]).slice(0,12),errors:errs.slice(0,5),self:top(self,30),inclusive:top(incl,45)};
    out.push(row);console.log('PERF '+JSON.stringify(row));
    ws.close();await fetch('http://127.0.0.1:'+port+'/json/close/'+target.id).catch(()=>{});
   }
  }finally{browser.kill();server.close()}
- console.log('SUMMARY '+JSON.stringify(out.map(r=>({plan:r.plan,done:r.done,total_ms:r.total_ms,blocked_ms:r.blocked_ms,longest_ms:r.longest_ms,maxFrameGap_ms:r.maxFrameGap_ms}))));
+ console.log('SUMMARY '+JSON.stringify(out.map(r=>({plan:r.plan,variant:r.variant,sheet:r.sheet,done:r.done,total_ms:r.total_ms,blocked_ms:r.blocked_ms,longest_ms:r.longest_ms,maxFrameGap_ms:r.maxFrameGap_ms}))));
  if(process.env.PERF_OUT)fs.writeFileSync(process.env.PERF_OUT,JSON.stringify(out,null,1));
 })().catch(e=>{console.error(e);process.exit(1)});
