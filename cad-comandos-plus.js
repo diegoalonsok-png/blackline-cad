@@ -685,7 +685,9 @@ same(['PAGESETUP'],'PLOT');same(['EXPORT'],'EXPORTMENU');same(['DXFOUT'],'SAVE')
 same(['GRADIENT'],'HATCH');same(['DS','DSETTINGS'],'OSNAP');same(['LW','LWEIGHT'],'PROPERTIES');
 /* Órdenes de arquitectura con sus nombres habituales: llevan a la herramienta equivalente de CAD2D3D. */
 same(['WALLADD'],'MURO');same(['OPENINGADD'],'VANO');same(['SPACEADD','SPACEAUTOGENERATE'],'LOCAL');
-same(['AECSCHEDULEADD'],'SUPERFICIES');same(['STAIRADD'],'ESCALERA');same(['AECDIMADD'],'DIMCONTINUE');
+same(['AECSCHEDULEADD'],'SUPERFICIES');
+/* Simetría de órdenes (2 ene 2027): abreviaturas estándar que faltaban, hacia órdenes que ya existen. */
+same(['DST'],'DIMSTYLE');same(['TB'],'TABLE');same(['COLOUR'],'COLOR');same(['LE'],'QLEADER');same(['MEA','MEASUREGEOM'],'DIST');same(['STAIRADD'],'ESCALERA');same(['AECDIMADD'],'DIMCONTINUE');
 reg(['DOORADD','WINDOWADD','PUERTA','PUERTAS','VENTANAS'],()=>{try{document.querySelector('[data-tool="blockgallery"]')?.click()}catch(e){}CORE.toast('Elegí una puerta o ventana en la paleta BLOQUES → Openings: se alinea y corta el muro sola')});
 // Si el 3D está disponible, la orden se abre allí directamente (como en un CAD de escritorio); si no, se explica dónde está.
 const in3D=(names,what,cmd3d)=>reg(names,()=>{
