@@ -1,5 +1,5 @@
 /* Blackline Hatches · library page. */
-import {all,CATS,byId} from './catalog.mjs?v=3';import {pat,dxf,svg,factor} from './files.mjs';import {mios,borrar} from './mios.mjs';import {panel} from './imagen.mjs?v=1';
+import {all,CATS,byId} from './catalog.mjs?v=3';import {pat,dxf,svg,factor} from './files.mjs';import {mios,borrar} from './mios.mjs';import {panel} from './imagen.mjs?v=2';
 const $=id=>document.getElementById(id),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),Q=new URLSearchParams(location.search);
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},SIZE=36;
 let lang=Q.get('lang')==='es'||Q.get('lang')==='en'?Q.get('lang'):get('blackline-hatches-lang')==='es'?'es':'en',theme=get('blackline-hatches-theme')==='dark'?'dark':'light',cat=Q.get('category')==='mine'||CATS.some(c=>c.id===Q.get('category'))?Q.get('category'):'all',page=0,scale=50,own=null,cadSeen=0,open=null;

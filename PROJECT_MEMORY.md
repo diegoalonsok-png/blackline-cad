@@ -667,3 +667,5 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `hatches/imagen.mjs`: panel en /hatches/ (subir, arrastrar, pegar, recortar, ancho real, detalle, colores). `hatches/index.html` sale de `scripts/hatches-pages.mjs`.
 - Mind: «pasá esta imagen a sombreado de ladrillo, 2 m de ancho», «hacelo por tonos», «mostrame mis sombreados».
 - Límite conocido: ladrillo muy gastado y canto rodado muy chico salen con trazos sueltos.
+- Conversor: si la imagen es una trama (`esTrama`: una misma pieza la llena entera), `tomarTrama()` en `viewer/imagen-worker.mjs` la calca como trama y no la lee como planta. `viewer/imagen-trama.mjs` abre «Guardar como sombreado (hatch)»: a Hatches, o PAT, DXF y SVG a la computadora. La opción está para cualquier imagen en el paso 4. Comprobado: 0 falsas tramas en 49 imágenes de plantas, fotos y capturas; 59 de 77 texturas detectadas solas.
+- Ejes muy juntos en láminas: `separar()` en `axo/despejar.mjs` corre los globos y quiebra la línea.
