@@ -629,10 +629,12 @@ function render(research){
  const results=$("results"),summary=$("research");
  results.replaceChildren();summary.replaceChildren();
  const topicRow=rows.find(r=>r.entity&&r.content),theme=topicRow||analysis?.question&&asking?.about&&rows.find(r=>r.source==="Wikipedia"&&r.content&&entityKey(r.title)===entityKey(asking.about)),near=theme&&(theme===topicRow?!analysis?.question:true)?aboutTopic(theme,analysis?.question?asking.about:submitted):null;
- let ordered=rows.map((r,i)=>({r,s:(r.entity?20:0)+(near&&!r.entity&&!r.local?Math.min(9,near(r))*.12-(r.source==="Wikipedia"?.55:0):0)+(weights.get(new URL(r.url).hostname)||0)*.05-i/Math.max(1,rows.length)}))
+ let ordered=rows.map((r,i)=>({r,s:(r.entity?20:0)+(near&&!r.entity&&!r.local?Math.min(9,near(r))*.12-(r.source==="Wikipedia"?.55:0):0)+(weights.get(new URL(r.url).hostname)||0)*.05+(r.quality||0)*4-i/Math.max(1,rows.length)}))
   .sort((a,b)=>b.s-a.s).map(x=>x.r);
  // Con suficientes páginas que hablan del tema, las que sólo comparten el nombre no se muestran.
  if(near){const good=ordered.filter(r=>r.entity||r.local||near(r)>=2);if(good.length>=6)ordered=good}
+ // Con seis fuentes serias o más, las copias, los ensayos vendidos, los sitios de frases y las fichas de tienda no ocupan lugar.
+ {const serious=ordered.filter(r=>r.local||r.entity||(r.quality||0)>-.15);if(serious.length>=6)ordered=serious}
  const featured=topicRow;
  // La ficha del tema va primero; la biblioteca de planos, enseguida después, salvo que se haya pedido un plano.
  const main=$("catalogue").parentElement;if(main){const lib=cadQuery?.catalogue||!featured;main.insertBefore($("catalogue"),lib?$("localSummary"):$("next"))}
@@ -802,7 +804,7 @@ $("form").addEventListener("submit",async e=>{
    activeAgent=data.agent;
    remote=data.results.slice(0,60).flatMap(r=>{
     const u=clean(r?.url);
-    return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind,
+    return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind,quality:Math.max(-.5,Math.min(.5,+r.quality||0)),
       ...($("learn").checked&&validVector(r.features)?{features:r.features}:{})}]:[];
    });
    answer=(Array.isArray(data.answer)?data.answer:[]).flatMap(a=>{const u=clean(a?.url);return u&&typeof a.text==="string"&&remote.some(r=>r.url===u.href&&r.content.includes(a.text))?[{url:u.href,text:a.text}]:[]}).slice(0,3);
@@ -822,7 +824,7 @@ $("form").addEventListener("submit",async e=>{
    if(remote.filter(r=>near(r)>=2).length<6)try{
     const name=theme.title.replace(/\s*\([^)]*\)$/,""),full=(name+" "+theme.description.replace(/\([^)]*\)/g,"")).replace(/\s+/g," ").trim().slice(0,110);
     const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({q:full,lang:theme.lang||language,category:"general",research:true})});
-    if(res.ok){const data=await res.json();if(ticket!==epoch)return;remote=mergeResults((data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind}]:[]}),remote)}
+    if(res.ok){const data=await res.json();if(ticket!==epoch)return;remote=mergeResults((data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind,quality:Math.max(-.5,Math.min(.5,+r.quality||0))}]:[]}),remote)}
    }catch{}
    if(ticket!==epoch)return;
   }
@@ -834,12 +836,12 @@ $("form").addEventListener("submit",async e=>{
   // Con pocos enlaces, se busca otra vez con la pregunta ya corregida.
   if(typeof told?.query==="string"&&remote.length<4&&fold(told.query)!==fold(q))try{
    const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(6000),body:JSON.stringify({q:told.query,lang:language,category:"general",research:true})});
-   if(res.ok){const data=await res.json();if(ticket!==epoch)return;remote=mergeResults((data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind}]:[]}),remote);serverOK=true;paint()}
+   if(res.ok){const data=await res.json();if(ticket!==epoch)return;remote=mergeResults((data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind,quality:Math.max(-.5,Math.min(.5,+r.quality||0))}]:[]}),remote);serverOK=true;paint()}
   }catch{}
   if(ticket!==epoch)return;
   // Si los enlaces no hablan de todo lo que se preguntó, reformula y busca de nuevo; entra sólo lo que mejora.
   if(!quantum&&window.BlacklineBucle&&!analysis?.constraints.active&&!drawingSearch&&["all","web"].includes(scope)&&q.trim().split(/\s+/).length>1&&!ctrl.signal.aborted)try{
-   const B=window.BlacklineBucle,parse=data=>(data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind}]:[]});
+   const B=window.BlacklineBucle,parse=data=>(data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind,quality:Math.max(-.5,Math.min(.5,+r.quality||0))}]:[]});
    await B.mejorar({q,rows:remote,vigente:()=>ticket===epoch&&!ctrl.signal.aborted,unir:(a,b)=>mergeResults(a,b),
     buscar:async x=>{const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.any?.([ctrl.signal,AbortSignal.timeout(6000)])||ctrl.signal,body:JSON.stringify({q:x,lang:language,category:"general",research:true})});return res.ok?parse(await res.json()):[]},
     alMejorar:r=>{remote=r;serverOK=true;paint()}});
