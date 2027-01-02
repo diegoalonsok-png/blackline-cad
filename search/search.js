@@ -618,7 +618,7 @@ function excerptOf(text,q,max=300){
  const p=el("p");p.className="snippet";if(a>0)p.append("…");
  const part=t.slice(a,b),fp=f.length===t.length?f.slice(a,b):"";
  // Negrita sólo si el texto plegado conserva las posiciones (sin letras que cambien de largo al quitar acentos).
- const marks=[];if(fp)for(const k of keys){let i=-1;while((i=fp.indexOf(k,i+1))>=0){const s0=i,e0=i+k.length;if(s0>0&&/[\p{L}\p{N}]/u.test(fp[s0-1]))continue;marks.push([s0,e0])}}
+ const marks=[];if(fp)for(const k of keys){let i=-1;while((i=fp.indexOf(k,i+1))>=0){const s0=i;let e0=i+k.length;if(s0>0&&/[\p{L}\p{N}]/u.test(fp[s0-1]))continue;while(e0<fp.length&&e0-s0<k.length+3&&/[\p{L}]/u.test(fp[e0]))e0++;if(e0<fp.length&&/[\p{L}]/u.test(fp[e0]))continue;marks.push([s0,e0])}}
  marks.sort((x,y)=>x[0]-y[0]);let pos=0;
  for(const [s0,e0] of marks){if(s0<pos)continue;if(s0>pos)p.append(part.slice(pos,s0));p.append(el("b",part.slice(s0,e0)));pos=e0}
  p.append(part.slice(pos));if(b<t.length)p.append("…");
