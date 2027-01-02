@@ -4,7 +4,7 @@ import {outer} from './accesorios.mjs?v=3';import {OD} from './gas.mjs?v=9';
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 /** Distancia entre dos tramos en el espacio y el punto medio donde más se acercan. */
 export function gapOf(p1,q1,p2,q2){const d1=sub(q1,p1),d2=sub(q2,p2),r=sub(p1,p2),a=dot(d1,d1),e=dot(d2,d2),f=dot(d2,r);let s=0,t=0;if(a<1e-9&&e<1e-9){}else if(a<1e-9)t=cl(f/e);else{const c=dot(d1,r);if(e<1e-9)s=cl(-c/a);else{const b=dot(d1,d2),n=a*e-b*b;s=n>1e-9?cl((b*f-c*e)/n):0;t=(b*s+f)/e;if(t<0){t=0;s=cl(-c/a)}else if(t>1){t=1;s=cl((b-c)/a)}}}const A=p1.map((v,i)=>v+d1[i]*s),B=p2.map((v,i)=>v+d2[i]*t);return {d:Math.hypot(...sub(A,B)),p:A.map((v,i)=>(v+B[i])/2)}}
-export const TRADES={gas:['Gas','Gas','#e00000'],cold:['Cold water','Agua fría','#0000ff'],hot:['Hot water','Agua caliente','#c2003d'],elec:['Electrical','Electricidad','#e07b00'],drain:['Drainage and vent','Desagües y ventilación','#7a5230']};
+export const TRADES={gas:['Gas','Gas','#e00000'],cold:['Cold water','Agua fría','#00b4ff'],hot:['Hot water','Agua caliente','#c2003d'],elec:['Electrical','Electricidad','#e07b00'],drain:['Drainage and vent','Desagües y ventilación','#7a5230']};
 /* Separación libre pedida entre oficios, en metros; 0 es sólo que no se toquen. */
 export const CLEAR={'gas|elec':.1,'gas|hot':.1,'gas|cold':.03,'gas|drain':.03};
 const tap={basin:.55,kitchen:.55,wc:.3,bidet:.3,tub:.6,shower:1.1,washer:.9};
