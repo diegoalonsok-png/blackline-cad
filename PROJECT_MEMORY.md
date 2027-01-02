@@ -682,3 +682,6 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `convert/catalogo.mjs`: una lámina con varios muebles se separa pieza por pieza, sin sombras de piso ni números; cada una se agranda, se dibuja aparte y sale como bloque con la base en el piso. No confunde plantas ni fachadas con láminas de muebles.
 - Galería: cada bloque se guarda solo en Mis bloques (Blocks y ArqAssist), también los que se abren en CAD2D3D con capa SOMBRAS. Antes pasa por `convert/filtro.mjs` (nombre + red nsfwjs en el equipo): no entra contenido sexual, y si no se puede revisar, no se guarda.
 - Styles: sin nada para mostrar abre la planta típica; un mueble elegido en el CAD se muestra con su dibujo. Las imágenes de terceros no se suben al repo.
+
+## Styles: croquis y viromes (1 ene 2027)
+- Seis estilos nuevos, por pedido de Diego, tomados de la técnica y no de dibujos ajenos: croquis a pluma con líneas pasadas, birome azul, grabado azul sobre crema, tinta todo rayado, corte blanco con sombra gris, tinta y aguada. Perillas en `styles/engine.mjs`: `over`, `va`, `cross`, `fill`, `plain`, `wash`.
