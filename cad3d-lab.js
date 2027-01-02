@@ -15333,7 +15333,9 @@ function cad3dReferenceFromCAD2D(data,elevation=0){
 var cad3dLastBimImport=null;
 const CAD3D_ROOM_NAMES={bedroom:'Dormitorio',bed:'Dormitorio',suite:'Suite',bath:'Baño',bathroom:'Baño',toilette:'Toilette',toil:'Toilette',living:'Living',dining:'Comedor',kitchen:'Cocina',circulation:'Circulación',hall:'Hall',corridor:'Pasillo',laundry:'Lavadero',office:'Estudio',garage:'Cochera',storage:'Depósito',terrace:'Terraza'};
 /* Rooms of the open CAD2D plan, in 3D metres, only when the 3D walls were built from that plan. */
-function cad3dSpacesFromCAD2D(){
+/* Locales del plano 2D; si el modelo no viene del 2D, los que se pusieron en el 3D con LOCAL o SPACEADD (cad3d-locales.js). */
+function cad3dSpacesFromCAD2D(){const a=cad3dSpacesFromCAD2DPlan();if(a.length)return a;try{return window.BlacklineCAD3DRooms?.spaces?.()||[];}catch(e){return [];}}
+function cad3dSpacesFromCAD2DPlan(){
  const st=window.CAD2D_CORE?.state,imp=cad3dLastBimImport;if(!st||!imp||!records.some(r=>r.type==='wall'))return [];
  const k={mm:.001,cm:.01,m:1,in:.0254,ft:.3048}[st.unit];if(!k)return [];
  const U=window.CAD2D_CORE.U,f=U?.[st.unit]?1000/U[st.unit]:1/k,out=[],count={};
@@ -15903,7 +15905,7 @@ async function importCADFile(ev,prefer3D=false){
 
 var cad3dFileName='Untitled.3djson',cad3dFileHandle=null,cad3dAutosaveTimer=null,cad3dSaveBusy=false;
 const cad3dBackupKey=cad3dExampleTab?'blackline-cad3d-pavilion-backup-v1':'blackline-cad3d-document-backup-v1',cad3dSaveTimeKey='blackline-cad3d-savetime-v1';
-function cad3dDocumentData(){return {format:'BLACKLINE-CAD3D-1',units:'m',records,serial,underlay,layers,currentLayer,materials:cad3dCustomMaterials,lights:cad3dLights,...(window.BlacklineCAD3DCore?.hooks.site?{site:window.BlacklineCAD3DCore.hooks.site}:{}),...(cad3dBimGrid?{bimGrid:cad3dBimGrid}:{}),...(cad3dBimLinks.length?{bimLinks:cad3dBimLinks}:{})};}
+function cad3dDocumentData(){return {format:'BLACKLINE-CAD3D-1',units:'m',records,serial,underlay,layers,currentLayer,materials:cad3dCustomMaterials,lights:cad3dLights,...(window.BlacklineCAD3DCore?.hooks.site?{site:window.BlacklineCAD3DCore.hooks.site}:{}),...(cad3dBimGrid?{bimGrid:cad3dBimGrid}:{}),...(cad3dBimLinks.length?{bimLinks:cad3dBimLinks}:{}),...(window.BlacklineCAD3DRooms?.saved?.()?{spaces:window.BlacklineCAD3DRooms.saved()}:{})};}
 function cad3dSaveTime(){try{const v=localStorage.getItem(cad3dSaveTimeKey);return v===null?10:Number(v)||0;}catch(e){return 0;}}
 function cad3dBackup(silent=false){
  try{localStorage.setItem(cad3dBackupKey,JSON.stringify({name:cad3dFileName,date:Date.now(),data:cad3dDocumentData()}));if(!silent)text('Copia de seguridad 3D guardada en este navegador');return true;}
@@ -16175,7 +16177,7 @@ async function readJSON(e){
   if(underlay?.segments.length)fitUnderlay();
   else drawUnderlay();
   var ids=layers.map(function(l){return Number(l.id.split('-')[1])||0;}).concat(records.flatMap(function(r){return [r.id].concat((r.openings||[]).map(function(o){return o.id;}));}));
-  serial=ids.reduce(function(max,id){return Math.max(max,finite(id,0));},Math.max(1,finite(data.serial,0)))+1;selected=[];cad3dBimLinks=cad3dBimLinksSanitize(data.bimLinks);cad3dBimSyncTried.clear();cad3dHiddenObjects.clear();cad3dBimSyncSeen=null;cad3dBimGrid=cad3dBimGridSanitize(data.bimGrid);window.BlacklineCAD3DCore?.hooks.siteLoaded?.(data.site);cad3dLightRestore(data.lights);cad3dLightsSave(false);cad3dLightsUpdateScene();cad3dLightPaletteRender();redraw();cad3dBimGridDraw();renderProps();cad3dFileName=file.name.replace(/\.bak$/i,'').replace(/\.json$/i,'.3djson');cad3dFileHandle=null;cad3dHistory.entries=[];cad3dHistory.index=-1;cad3dHistory.chars=0;cad3dHistoryStart();cad3dHistoryMeshPrune();text(records.length+' objetos 3D cargados (sin alterar CAD2D)');return true;
+  serial=ids.reduce(function(max,id){return Math.max(max,finite(id,0));},Math.max(1,finite(data.serial,0)))+1;selected=[];cad3dBimLinks=cad3dBimLinksSanitize(data.bimLinks);cad3dBimSyncTried.clear();cad3dHiddenObjects.clear();cad3dBimSyncSeen=null;cad3dBimGrid=cad3dBimGridSanitize(data.bimGrid);try{window.BlacklineCAD3DRooms?.load?.(data.spaces);}catch(_e){}window.BlacklineCAD3DCore?.hooks.siteLoaded?.(data.site);cad3dLightRestore(data.lights);cad3dLightsSave(false);cad3dLightsUpdateScene();cad3dLightPaletteRender();redraw();cad3dBimGridDraw();renderProps();cad3dFileName=file.name.replace(/\.bak$/i,'').replace(/\.json$/i,'.3djson');cad3dFileHandle=null;cad3dHistory.entries=[];cad3dHistory.index=-1;cad3dHistory.chars=0;cad3dHistoryStart();cad3dHistoryMeshPrune();text(records.length+' objetos 3D cargados (sin alterar CAD2D)');return true;
  }catch(err){if(request===importSequence)text('No se pudo abrir .3DJSON: '+String(err.message||err));return false;}
 }
 window.addEventListener('keydown',function(ev){
