@@ -14434,6 +14434,8 @@ window.CAD2D_CORE=Object.freeze({
  },
  reflection:cadReflection,transformEntity,readSheet:cadReadXlsx,houseAnalysis:list=>cadHouseAnalysis(list),lightSheet:()=>cadLightSheetVisible(),get state(){return state},get canvas(){return canvas},zoomShortcut:cadZoomShortcut,get ctx(){return ctx},U,
  perfFrames:()=>cadPerfFrames.slice(),
+ /* Abre un DWG, DXF o proyecto como lo hace Abrir: lo usa cad-paso.js para las plantas que mandan los otros programas de la suite. */
+ openDrawing:f=>loadDrawingFile(f),
  plotOptions:()=>plotOptions(),
  dxf:Object.freeze({build:(entities,name,layers)=>buildDXFText(entities,name,layers),parse:(text,opts={})=>importDXF(text,'',{...opts,parseOnly:true})}),
  blockEdit:()=>cadBlockEdit,hasCadClipboard:()=>{cadReadSharedClipboard();return cadClipboard.length>0},editBlock:name=>cadEditBlockDefinition(name),
@@ -15008,7 +15010,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="cad-comandos-plus.js?v=20261222-paridad2"></script>
 <script src="cad-comandos-extra.js?v=20261215-spell-review-v1"></script>
 <script src="cad-bloques-dinamicos.js?v=20261127-bloques3"></script>
-<script src="cad-tablas.js?v=20261218-estructura"></script><script src="cad-ficha.js?v=20261231-room-quantities3"></script><script src="cad-axo.js?v=20261224-kit"></script><script src="cad-transferir.js?v=20261229-sheet"></script><script src="cad-estilos.js?v=1"></script><script src="cad-entrada.js?v=20261224-1" defer></script><script src="cad-capas.js?v=20261230-us-profile1"></script>
+<script src="cad-tablas.js?v=20261218-estructura"></script><script src="cad-ficha.js?v=20261231-room-quantities3"></script><script src="cad-axo.js?v=20261224-kit"></script><script src="cad-transferir.js?v=20261229-sheet"></script><script src="cad-paso.js?v=2"></script><script src="cad-estilos.js?v=1"></script><script src="cad-entrada.js?v=20261224-1" defer></script><script src="cad-capas.js?v=20261230-us-profile1"></script>
 <script src="cad-bim.js?v=20261225-precision"></script>
 <script src="cad-aberturas-tipos.js?v=1"></script><script src="cad-aberturas-dxf.js?v=2"></script><script src="cad-aberturas.js?v=20270101-tipos"></script>
 <!-- Legacy CALCOIA runtime retired; historical implementation retained in assets. -->
