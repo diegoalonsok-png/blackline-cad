@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {TECNICAS,caras,rayado} from '../axo/croquis.mjs';import {LOOKS,LOOK_NAMES} from '../axo/looks.js';
+/* Una pared de 200 × 140 px mirada de frente. */
+const pared=()=>{const w=200,h=140,n=w*h,pos=new Float32Array(n*4),nor=new Float32Array(n*4),col=new Uint8Array(n*4).fill(255),id=new Float32Array(n*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;pos.set([x/50,0,(h-y)/50,1],i);nor.set([0,-1,0,1],i);id[i]=1}return {w,h,pos,nor,col,id}};
+test('las ocho técnicas existen en Axo con nombre en los dos idiomas',()=>{assert.equal(Object.keys(TECNICAS).length,8);for(const k in TECNICAS){assert.ok(LOOKS[k].croquis,k);assert.equal(LOOK_NAMES[k].length,2)}});
+test('todas las tramas van a 45 grados',()=>{for(const k in TECNICAS)for(const q of TECNICAS[k].niveles)assert.equal(Math.abs(q[1]),45,k)});
+test('el rayado sale a 45 grados sobre la hoja aunque la cara fugue',()=>{const B=pared(),n=B.w*B.h,L=new Int32Array(n).fill(1),C={L,F:[null,{i:0,n,N:[.6,-.8,0],mat:1,x0:0,y0:0,x1:B.w-1,y1:B.h-1}]};B.orto=true;B.mira=[0,1,0];B.m=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];const S=rayado(B,C,new Float32Array(n).fill(.2),[{hasta:.9,ang:45,piso:45,gap:6,w:.5,hoja:true}],{u:1});assert.ok(S.length>20);for(const {p} of S){const a=p[0],b=p.at(-1);if(Math.hypot(b[0]-a[0],b[1]-a[1])<20)continue;const g=Math.abs(Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI);assert.ok(Math.abs(Math.min(g,180-g)-45)<4,g+'°')}});

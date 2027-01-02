@@ -688,3 +688,14 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 
 ## Rooms: los ambientes no entraban en el dibujo (1 ene 2027)
 - `blockInsertionEntities` le ponía a cada pieza el nombre del bloque que la contiene. Si la pieza era otro bloque (bañera, puerta), el baño pasaba a contenerse a sí mismo y el dibujo caía en un bucle. Ahora el bloque anidado conserva su nombre y gira y escala con su padre. Prueba: `tests/bloque-anidado.test.mjs`.
+## Croquis y viromes en cualquier vista: cortes, fachadas, perspectivas (1 ene 2027)
+- `axo/croquis.mjs` no es un filtro: lee la escena (`Stage.buffers()`: color, cara, normal, posición, luz), calcula el valor de cada cara (orientación + sombra arrojada + rincón) y dibuja trazos. Siete técnicas: pluma, birome azul, grabado azul, todo rayado, plumilla, corte blanco con sombra gris, tinta y acuarela.
+- REGLA de Diego: el rayado va SIEMPRE a 45° sobre la hoja, nunca acompaña la fuga de la cara. El tono se hace cerrando la trama; lo más oscuro cruza a 45° del otro lado. Raya ultrafina del color exacto de la tinta, líneas que se pasan de la esquina.
+- En láminas: botón derecho sobre el viewport → «A mano» / «Con sombra» / «Volver al dibujo normal». Papel blanco y trazo 1,3; suelto (Styles y axonometrías) usa su propio papel. En cortes y fachadas el sol de lámina entra arriba a la izquierda: la pared al sol queda casi limpia y la sombra la dan el alero y los vanos.
+- Ajustes de Diego (1 ene 2027, noche): contornos gruesos en silueta y corte, aristas finas; rayado ultrafino (`FINO`), sólo en la sombra y degradado de arriba hacia abajo; aguada y un acento de color; ocho técnicas (se sumó tinta y pasteles). En cortes y fachadas la acuarela va pareja: una mancha en una pared se lee como humedad.
+- El sol se pinta de amarillo (`dorar`): entra bajo por el corte y, además, por las ventanas del fondo (`buffers({haz:true})`). Los vidrios son casi transparentes y nunca se rayan.
+- REGLA de los cortes automáticos (`clearAt`): manda la escalera; si no hay, la profundidad del espacio que queda a la vista. Nunca a menos de 75 cm de una pared paralela ni a lo largo de un placar.
+- Interiores con cámara: si el sol elegido casi no entra, `Stage.buscarSol` busca la hora en que más pega adentro; planos de sol fuertes y sombras «encendidas» (violeta arriba, reflejo tibio abajo), nunca grises. Piso con sombra honda y cerrada al pie de los muebles. Papel crema suave y trazo de plumín (entra fino, carga, sale fino).
+
+## Láminas de Axo: el idioma sigue al país (1 ene 2027)
+- Con la interfaz en inglés la lista mostraba «Argentina» sólo porque las unidades estaban en metros, y los títulos salían en inglés. Ahora lo que dice el país es lo que se dibuja: Argentina/IRAM en castellano, USA en inglés, Europa en el idioma de la interfaz. Sin elección previa, en husos de Latinoamérica arranca en Argentina.

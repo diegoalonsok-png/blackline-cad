@@ -1,5 +1,5 @@
 /* Cut graphic treatments from existing AXO/Styles palettes. Presentation only. */
-import {LOOKS} from './looks.js?v=8';
+import {LOOKS} from './looks.js?v=9';
 export const SECTION_GRAPHICS=[
  ['material','Technical materials','Materiales técnicos'],
  ['palette','Palette cut tones','Tonos de corte de la paleta'],

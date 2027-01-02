@@ -1,6 +1,6 @@
 /* Blackline Axo · estudio de filmación (24 dic 2026): personas que caminan por la casa, con la cámara y el sol que se elijan, y sombras en vivo. */
 import {checkPath,pathEye} from './walk-path.mjs';
-import {LOOKS,LOOK_NAMES} from './looks.js?v=8';import {readHouse} from './ficha.mjs?v=4';import {roomsOf,lampsOf} from './abierta.mjs?v=4';import {objectLamps,mergeLamps} from '../styles/presentation.mjs';import {filmEffects,filmLight} from './film-style.mjs?v=1';
+import {LOOKS,LOOK_NAMES} from './looks.js?v=9';import {readHouse} from './ficha.mjs?v=4';import {roomsOf,lampsOf} from './abierta.mjs?v=4';import {objectLamps,mergeLamps} from '../styles/presentation.mjs';import {filmEffects,filmLight} from './film-style.mjs?v=1';
 import {crowd,ajar} from './stroll.mjs';import {sunAt,dayOf} from './sun.mjs';import {film} from './mp4.mjs?v=2';
 const el=(n,o={},...k)=>{const e=document.createElement(n);for(const [a,v] of Object.entries(o))a.startsWith('aria-')?e.setAttribute(a,v):e[a]=v;e.append(...k);return e};
 const SIZES=[['1920x1080','Full HD 16:9'],['1280x720','HD 16:9'],['1080x1920','9:16'],['1080x1080','1:1'],['640x360','640 × 360']],FPS=30;

@@ -7,7 +7,7 @@ import {stylesPrintMarkup} from '/styles/print-sheet.mjs?v=1';
 import {scopeScene,levelName,sourceRoomsAtLevel} from '/styles/level-view.mjs';
 import {interiorModel,interiorSheet} from '/styles/interior.mjs?v=25';
 import {stockText} from '/assets/stock-layers.mjs';
-import {STYLES as SHARED_STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from '/styles/engine.mjs?v=19';import {turnOf,setTurn} from '/axo/norte.mjs';import {detectNorth,degrees,northVector} from '/styles/solar-orientation.mjs?v=1';import * as AX from '/styles/axo.mjs?v=18';import {palette as furniturePalette} from '/styles/paleta.mjs?v=3';
+import {STYLES as SHARED_STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from '/styles/engine.mjs?v=19';import {turnOf,setTurn} from '/axo/norte.mjs';import {detectNorth,degrees,northVector} from '/styles/solar-orientation.mjs?v=1';import * as AX from '/styles/axo.mjs?v=19';import {palette as furniturePalette} from '/styles/paleta.mjs?v=3';
 import {objectPresentation,objectsPanel,TYPES_FOR_PALETTE} from '/styles/objects.mjs?v=3';
 let withStylesHouseData=null;/* Los datos de la casa se bajan al pedirlos. */
 // Intense sun is a geometrical 3D Styles preset, not a Viewer 2D palette.
