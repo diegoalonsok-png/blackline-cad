@@ -38,7 +38,10 @@ async function attach(container,name,blob){
  drag.addEventListener('dragstart',e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData(MIME,JSON.stringify({id}));});
  drag.addEventListener('click',()=>{const a=document.createElement('a');a.href='/?convertFile='+encodeURIComponent(id);a.target='_blank';a.rel='noopener';a.click();});
  const open=document.createElement('a');open.className='cad-open-link';open.href='/?convertFile='+encodeURIComponent(id);open.target='_blank';open.rel='noopener';open.textContent=L('Abrir en CAD'+dim.toUpperCase(),'Open in CAD'+dim.toUpperCase());
- n.append(drag,open);container.append(n);return true;
+ n.append(drag,open);
+ /* Una planta 2D también sigue en Axo (3D, cortes y láminas) y, si es DXF, en Styles (planta a color), con el paso común de la suite. */
+ const S=window.BlacklineSuite;if(dim==='2d'&&S?.menu){const ext=name.split('.').at(-1).toLowerCase(),ds=ext==='dxf'?['axo','styles']:ext==='dwg'?['axo']:[];if(ds.length)n.append(S.menu(()=>({blob,name}),{dests:ds,className:'cad-suite-open',onResult:r=>{if(!r.ok&&r.message){const p=document.createElement('p');p.className='cad-suite-note';p.textContent=r.message;n.append(p);setTimeout(()=>p.remove(),8000)}}}))}
+ container.append(n);return true;
 }
 window.BlacklineConvertTransfer=Object.freeze({attach,clear,classify});
 function init(){
