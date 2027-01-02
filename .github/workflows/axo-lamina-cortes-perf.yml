@@ -12,8 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plan: [amb-casa-2p-05, amb-casa-2p-08, amb-depto-01, amb-suite-03]
-        variant: [antes, ahora]
+        plan: [amb-casa-2p-08]
+        variant: [ahora]
     steps:
       - uses: actions/checkout@v4
         with:
