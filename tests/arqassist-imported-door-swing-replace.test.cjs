@@ -15,7 +15,7 @@ function harness(d){
  const types=section('const TYPES=','const defOf=');
  const code=types+section('function openingInfo','const isOpening=')+
  section('const family=','const k=')+';return {openingInfo,choices}';
- return new Function('defOf','KINDS',code)(defOf,KINDS);
+ return new Function('defOf','KINDS','window',code)(defOf,KINDS,{});
 }
 test('DXF DOOR_SWING from ArqAssist opens only the door family at actual span',()=>{
  for(const name of ['DOOR_SWING','PUERTA','DOOR_SWING (2)','DOOR_080_020','DOOR_080_020 (2)']){

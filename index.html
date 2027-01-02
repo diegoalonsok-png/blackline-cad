@@ -10330,7 +10330,7 @@ function cadParseDXFWorker(text,style,signal,options={}){
   const finish=(error,result)=>{if(finished)return;finished=true;clearTimeout(timer);signal?.removeEventListener('abort',cancel);worker?.terminate();if(cadDxfActiveJob===cancel)cadDxfActiveJob=null;if(error)reject(error);else resolve(result)};
   const cancel=()=>finish(Error('Importación cancelada; dibujo anterior conservado'));
   if(cadDxfActiveJob)cadDxfActiveJob();
-  try{worker=new Worker(new URL('cad-dxf-import-worker.js?v=20261229-import-report-1',document.baseURI));}
+  try{worker=new Worker(new URL('cad-dxf-import-worker.js?v=20270102-parser',document.baseURI));}
   catch(e){return finish(Error('No se pudo iniciar el lector DXF local: '+e.message))}
   cadDxfActiveJob=cancel;
   if(signal?.aborted)return cancel();signal?.addEventListener('abort',cancel,{once:true});
