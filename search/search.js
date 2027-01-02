@@ -516,7 +516,7 @@ function refinements(ordered){
    add(tr("Definition","Definición"),tr("What is ","¿Qué es ")+subject+"?");
  }
  // Los artículos relacionados del mismo tema como búsquedas de un toque.
- for(const r of ordered.filter(r=>r.source==="Wikipedia"&&!r.entity).slice(0,3)){const t=r.title.replace(/\s*\(([^)]*)\)$/," $1").trim();if(t&&fold(t)!==fold(subject))add(r.title.replace(/\s*\([^)]*\)$/,""),t)}
+ for(const r of ordered.filter(r=>r.source==="Wikipedia"&&!r.entity).slice(0,3)){const t=r.title.replace(/\s*\(([^)]*)\)$/," $1").trim();const label=r.title.replace(/\s*\([^)]*\)$/,"");if(t&&fold(t)!==fold(subject)&&fold(label)!==fold(subject)&&fold(label)!==fold(submitted))add(label,t)}
  add(tr("Images","Imágenes"),subject,"images");
  if(!report?.pending&&!report?.stopped)void offerSummary(ordered,epoch);
 }
