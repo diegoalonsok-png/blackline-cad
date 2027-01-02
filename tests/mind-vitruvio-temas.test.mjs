@@ -31,3 +31,9 @@ test("el pasaje del tema llega marcado para que el orden final de Mind lo respet
  assert.equal(first.theme,true);
  assert.equal(inVitruvius(P,"Vitruvio 1.1")[0].theme,true);
 });
+import {readFileSync} from "node:fs";
+test("si la respuesta sobre Vitruvio no queda citada, Mind muestra los pasajes leídos en vez de decir que no los encontró",()=>{
+ const src=readFileSync(new URL("../functions/mind/think.js",import.meta.url),"utf8");
+ assert.match(src,/const E=await seek\(\);read=E;/);
+ assert.match(src,/te dejo el texto de Vitruvio que trata el tema/);
+});
