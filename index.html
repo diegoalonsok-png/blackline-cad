@@ -4089,7 +4089,8 @@ function cadDisplayStrokeWidth(e,lay){const w=Number(e.width??e.lineweight??lay?
 /* Relleno con opacidad propia (e.opacity, 0,05 a 1). En papel se mezcla con el blanco de la hoja. */
 function cadHatchOpacity(e){const v=Number(e.opacity);return e.opacity!=null&&Number.isFinite(v)?Math.max(.05,Math.min(1,v)):1}
 function cadHatchPaperRGB(e,mono){const h=/^#([0-9a-f]{6})$/i.exec(e.color||layerFor(e)?.color||'');if(!h)return null;const o=cadHatchOpacity(e),v=[0,2,4].map(i=>1-(1-parseInt(h[1].slice(i,i+2),16)/255)*o),L=.2126*v[0]+.7152*v[1]+.0722*v[2];return mono?[L,L,L]:v}
-function cadHatchDisplayHidden(e){return e.type==='hatch'&&!e.wipeout&&!e.__cadDimSymbol&&(!cadShowHatches||cadHatchTransparency>=100)}
+/* El volumen de un mueble vectorial es parte del dibujo: lo maneja su capa SOMBRAS, no el botón de sombreados. */function cadIsShading(e){return e.type==='hatch'&&(e.shading===true||layerFor(e)?.name==='SOMBRAS')}
+function cadHatchDisplayHidden(e){return e.type==='hatch'&&!e.wipeout&&!e.__cadDimSymbol&&!cadIsShading(e)&&(!cadShowHatches||cadHatchTransparency>=100)}
 function cadRefreshDisplayOptions(){const b=$('cadLineweightToggle'),v=$('cadHatchToggle'),t=$('cadHatchTransparency');if(b){b.classList.toggle('on',cadShowLineweights);b.setAttribute('aria-pressed',String(cadShowLineweights))}if(v){v.classList.toggle('on',cadShowHatches);v.setAttribute('aria-pressed',String(cadShowHatches));v.textContent=cadShowHatches?'HATCH ON':'HATCH OFF'}if(t)t.textContent=cadHatchTransparency+'% ▾'}
 function cadSetDisplayOptions(){try{localStorage.setItem('blackline.cad.lineweight.display',cadShowLineweights?'1':'0');localStorage.setItem('blackline.cad.hatch.visible',cadShowHatches?'1':'0');localStorage.setItem('blackline.cad.hatch.transparency',String(cadHatchTransparency))}catch(e){}cadDrawEpoch++;cadLastFull=null;cadRefreshDisplayOptions();schedule()}
 /* ¿Hay una hoja clara a la vista? Un relleno sólido claro que cubre al menos un tercio de lo dibujado. */
@@ -4188,7 +4189,7 @@ function drawEntity(e,forceColor,selectedIds){const isSelected=selectedIds?selec
   return;
  }if(e.type==='dimension'){const color=forceColor||(isSelected?displayColors.selection:null);for(const part of dimensionPrimitives(e))drawEntity({...part,__cadDimSymbol:true},color,selectedIds);return}const lay=layerFor(e);if(!forceColor&&!lay.visible)return;ctx.save();ctx.strokeStyle=forceColor||(isSelected?displayColors.selection:cadScreenColor(e.color||lay.color));ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=isSelected?Math.max(2.5,cadDisplayStrokeWidth(e,lay)+1):cadDisplayStrokeWidth(e,lay);if(isSelected)ctx.setLineDash([5,3]);else{const dash=cadLinetypeDash(e,lay);if(dash)ctx.setLineDash(dash)}if(!isSelected&&e.pwidth>0&&(e.type==='polyline'||e.type==='rect'))ctx.lineWidth=Math.max(ctx.lineWidth,e.pwidth*state.view.scale);ctx.lineCap='round';ctx.lineJoin='round';if(e.type==='hatch'){
   if(cadHatchDisplayHidden(e)){ctx.restore();return;}
-  if(!e.wipeout&&!e.__cadDimSymbol)ctx.globalAlpha*=(1-cadHatchTransparency/100)*cadHatchOpacity(e);
+  if(!e.wipeout&&!e.__cadDimSymbol&&!cadIsShading(e))ctx.globalAlpha*=(1-cadHatchTransparency/100)*cadHatchOpacity(e);
   ctx.beginPath();tracePath({type:'polyline',pts:e.pts,closed:true});ctx.closePath();for(const hole of e.holes||[]){if(hole?.length>2){tracePath({type:'polyline',pts:hole,closed:true});ctx.closePath()}}ctx.setLineDash([]);
   if(cadIsGradient(e)&&!forceColor&&!isSelected){
    const b=boundsEntity(e);
@@ -14840,7 +14841,7 @@ async function cadDimUnits(mode,o={}){const Q=window.BlacklineUnits;if(!Q)return
 function cadOpenStyles(){const es=window.BlacklineUILanguage?.getLanguage?.()==='es',pick=state.entities.filter(e=>state.selected.includes(e.id)),E=(pick.length?pick:state.entities).filter(e=>layerFor(e).visible&&!e.cadHidden),lang='lang='+(es?'es':'en');
  if(!E.length||!('BroadcastChannel' in window)){window.open('/styles/?'+lang,'_blank','noopener');return}
  let dxf;try{dxf=buildDXFText(E,state.file,state.layers)}catch(e){console.warn('STYLES',e);window.open('/styles/?'+lang,'_blank','noopener');return}
- const id='cad-'+Math.random().toString(36).slice(2,12).padEnd(8,'0'),ch=new BroadcastChannel('blackline-styles'),end=setTimeout(()=>ch.close(),90000);ch.onmessage=e=>{if(e.data?.ready!==id)return;ch.postMessage({to:id,dxf,title:/^(Dibujo|Untitled|Drawing)/i.test(state.file)?'':String(state.file).replace(/\.[a-z0-9]+$/i,'')});clearTimeout(end);setTimeout(()=>ch.close(),500)};
+ const id='cad-'+Math.random().toString(36).slice(2,12).padEnd(8,'0'),ch=new BroadcastChannel('blackline-styles'),end=setTimeout(()=>ch.close(),90000);ch.onmessage=e=>{if(e.data?.ready!==id)return;ch.postMessage({to:id,dxf,picked:!!pick.length,title:/^(Dibujo|Untitled|Drawing)/i.test(state.file)?'':String(state.file).replace(/\.[a-z0-9]+$/i,'')});clearTimeout(end);setTimeout(()=>ch.close(),500)};
  window.open('/styles/?'+lang+'&from='+id,'_blank','noopener');toast(pick.length?(es?'Estilos: se abre con lo que elegiste':'Styles: opens with your selection'):(es?'Estilos: se abre con el dibujo entero. Para una sola planta, elegila antes':'Styles: opens with the whole drawing. For a single plan, select it first'))}
 window.cadOpenStyles=cadOpenStyles;document.addEventListener('click',e=>{if(!e.target.closest?.('[data-open-styles]'))return;e.preventDefault();cadOpenStyles()});
 window.cadDimUnits=cadDimUnits;document.addEventListener('change',e=>{if(e.target.matches?.('[data-dim-units]'))cadDimUnits(e.target.value)});addEventListener('load',cadDimUnitsUI);new MutationObserver(cadDimUnitsUI).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
@@ -14988,7 +14989,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="assets/cad2d-views-cuts-20261123.js"></script>
 <script src="assets/cad2d-elevations-curated-20261123.js?v=20261123-v1"></script>
 <script src="assets/cad2d-dynamic-openings-20261123.js?v=20261123-v1"></script>
-<script src="assets/blackline-select-premium.js?v=20261122-2"></script><script src="cad-mis-plantas.js?v=1"></script><script defer src="/search/bucle.js?v=1"></script><script src="cad-my-blocks.js?v=20261120-1940"></script>
+<script src="assets/blackline-select-premium.js?v=20261122-2"></script><script src="cad-mis-plantas.js?v=1"></script><script defer src="/search/bucle.js?v=1"></script><script src="cad-my-blocks.js?v=20270112-blocks"></script>
 <script src="assets/cad2d-quality-curation-20261123.js?v=20261123-curated1"></script>
 <script src="assets/cad2d-cc0-curated-web-20261123.js?v=20261123-v1"></script>
 <script src="assets/cad2d-galerias.js?v=2"></script>

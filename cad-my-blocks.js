@@ -13,8 +13,11 @@ const KEY='cad2d-my-blocks',CAT='Mis bloques',S=()=>CORE.state,P=CORE.P;
 const EXT=window.CAD2D_EXTENSIONS=window.CAD2D_EXTENSIONS||{commands:{},context:[],overlays:[],ribbon:{}};EXT.commands=EXT.commands||{};EXT.context=EXT.context||[];
 
 /* ---------- Biblioteca persistente ---------- */
-const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
-const save=list=>{try{localStorage.setItem(KEY,JSON.stringify(list));return true}catch(e){CORE.toast('No hay espacio en este navegador para guardar más bloques');return false}};
+/* Las manchas de un mueble detallado se guardan apretadas: cada punto, como salto desde el anterior en décimas de milímetro. */
+const abrir=r=>{for(const e of r.ents||[])if(typeof e.q==='string'){const v=e.q.split(' '),P=[];let x=0,y=0;for(let i=0;i+1<v.length;i+=2){x+=parseInt(v[i],36);y+=parseInt(v[i+1],36);P.push({x:x/1e4,y:y/1e4})}e.pts=P;delete e.q}return r},
+ cerrar=r=>({...r,ents:(r.ents||[]).map(e=>{if(e.type!=='hatch'||!e.pts)return e;let x=0,y=0;const {pts,...o}=e;o.q=pts.map(p=>{const a=Math.round(p.x*1e4),b=Math.round(p.y*1e4),s=(a-x).toString(36)+' '+(b-y).toString(36);x=a;y=b;return s}).join(' ');return o})});
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v.map(abrir):[]}catch(e){return []}};
+const save=list=>{try{localStorage.setItem(KEY,JSON.stringify(list.map(cerrar)));return true}catch(e){CORE.toast('No hay espacio en este navegador para guardar más bloques');return false}};
 function libEntry(rec){
  return {id:rec.id,name:rec.name,cat:CAT,family:rec.id,w:rec.w,d:rec.d,wMin:rec.w*.1,wMax:rec.w*10,dMin:rec.d*.1,dMax:rec.d*10,lockAspect:true,author:'Mis bloques',mine:true,
   gen(b,W,D){
@@ -22,13 +25,14 @@ function libEntry(rec){
    const arcPts=(c,R,a0,a1)=>{if(a1<=a0)a1+=360;const n=Math.max(8,Math.ceil((a1-a0)/8)),o=[];for(let i=0;i<=n;i++){const t=(a0+(a1-a0)*i/n)*Math.PI/180;o.push([X(c.x+R*Math.cos(t)),Y(c.y+R*Math.sin(t))])}return o};
    for(const e of rec.ents){
     if(e.type==='line')b.line(X(e.a.x),Y(e.a.y),X(e.b.x),Y(e.b.y));
+    else if(e.type==='polyline'&&Array.isArray(e.pts)&&(e.lw>0||e.lineweight>0))b.push({type:'polyline',pts:e.pts.map(q=>b.tp(X(q.x),Y(q.y))),closed:!!e.closed,lineweight:e.lw>0?e.lw/100:e.lineweight});
     else if(e.type==='polyline'&&Array.isArray(e.pts))b.poly(e.pts.map(q=>[X(q.x),Y(q.y)]),!!e.closed);
     else if(e.type==='rect')b.poly([[X(e.a.x),Y(e.a.y)],[X(e.b.x),Y(e.a.y)],[X(e.b.x),Y(e.b.y)],[X(e.a.x),Y(e.b.y)]],true);
     else if(e.type==='circle'){if(uni)b.circle(X(e.c.x),Y(e.c.y),e.r*r);else b.poly(arcPts(e.c,e.r,0,360),true)}
     else if(e.type==='arc'){const a0=e.a0*180/Math.PI,a1=e.a1*180/Math.PI;if(uni)b.arc(X(e.c.x),Y(e.c.y),e.r*r,a0,a1);else b.poly(arcPts(e.c,e.r,a0,a1),false)}
     else if(e.type==='ellipse'&&e.c){const n=48,o=[];for(let i=0;i<=n;i++){const t=i/n*2*Math.PI,rot=(e.rotation||0)*Math.PI/180,x=e.rx*Math.cos(t),y=e.ry*Math.sin(t);o.push([X(e.c.x+x*Math.cos(rot)-y*Math.sin(rot)),Y(e.c.y+x*Math.sin(rot)+y*Math.cos(rot))])}b.poly(o,true)}
     else if(e.type==='text'&&e.p)b.push({type:'text',p:b.tp(X(e.p.x),Y(e.p.y)),h:(e.h||.2)*sy,rotation:e.rotation||0,text:String(e.text||''),fontFamily:e.fontFamily||'Arial'});
-    else if(e.type==='hatch'&&Array.isArray(e.pts))b.push({type:'hatch',pts:e.pts.map(q=>b.tp(X(q.x),Y(q.y))),hatchStyle:e.hatchStyle||'solid'});
+    else if(e.type==='hatch'&&Array.isArray(e.pts))b.push({type:'hatch',pts:e.pts.map(q=>b.tp(X(q.x),Y(q.y))),hatchStyle:e.hatchStyle||'solid',...(/^#[0-9a-f]{6}$/i.test(e.color||'')?{color:e.color,shading:true}:{})});
    }
   }};
 }
@@ -43,8 +47,8 @@ load().forEach(register);
 
 /* ---------- Geometría de la selección, normalizada a su esquina inferior izquierda ---------- */
 const KEEP=new Set(['line','polyline','rect','circle','arc','ellipse','text','hatch']);
-function selectionGeometry(){
- const st=S(),sel=st.entities.filter(e=>st.selected.includes(e.id));
+function selectionGeometry(solo=null){
+ const st=S(),sel=solo||st.entities.filter(e=>st.selected.includes(e.id));
  const flat=[];for(const e of sel){if(e.type==='blockRef')flat.push(...CORE.blockChildren(e));else flat.push(e)}
  const ents=flat.filter(e=>KEEP.has(e.type)).map(e=>CORE.clone(e));
  if(!ents.length)return null;
@@ -55,7 +59,7 @@ function selectionGeometry(){
  const out=ents.map(e=>{const o={type:e.type};
   for(const k of ['a','b','c','p'])if(e[k])o[k]=mv(e[k]);
   if(e.pts)o.pts=e.pts.map(mv);
-  for(const k of ['r','a0','a1','rx','ry','rotation','h','closed','hatchStyle','fontFamily'])if(e[k]!==undefined)o[k]=e[k];
+  for(const k of ['r','a0','a1','rx','ry','rotation','h','closed','hatchStyle','fontFamily'])if(e[k]!==undefined)o[k]=e[k];if(e.type==='hatch'&&e.color)o.color=e.color;
   if(e.type==='text')o.text=String(e.text||'').slice(0,500);
   return o});
  return {ents:out,w:Math.max(1e-6,x1-x0),d:Math.max(1e-6,y1-y0),name:sel.length===1&&sel[0].type==='blockRef'?sel[0].blockName:''};
@@ -70,7 +74,10 @@ const KINDS=[
  [/[aá]rbol|tree|planta|plant|veget|arbust|palm/i,'Arbol'],[/\bauto|\bcar\b|vehic|camion|truck|moto/i,'Auto'],
  [/persona|people|person|human|hombre|mujer|figura/i,'Persona'],[/escaler|stair/i,'Escalera'],[/placard|armari|closet|ropero|mueble/i,'Mueble'],
  [/norte|north|flecha/i,'Norte'],[/r[oó]tulo|title|car[aá]tula/i,'Rotulo']];
+/* «LAMPARA_DE_ARCO_100X165_001» → «Lampara de arco». Un código no es un nombre. */
+const legible=n=>{const s=String(n||'').replace(/^\*.*|^(?:bl|block|bloque|objeto|imagen|image|group|grupo)(?:[ _-]?\d.*)?$/i,'').replace(/(?:[_\s]\d+X\d+)?(?:[_\s]\d{1,4})?$/i,'').replace(/[_]+/g,' ').trim();return /[a-záéíóúñ]{3}/i.test(s)&&!/[0-9a-f]{10}/i.test(s)?s[0].toUpperCase()+s.slice(1).toLowerCase():''};
 function autoName(g){
+ const propio=legible(g.name);if(propio){let n=propio,i=2;const L=load();while(L.some(r=>r.name===n))n=propio+' '+i++;return n}
  const st=S(),sel=st.entities.filter(e=>st.selected.includes(e.id));
  const hint=[g.name,...sel.map(e=>CORE.state.layers.find(l=>l.id===e.layer)?.name||''),...g.ents.filter(e=>e.type==='text').map(e=>e.text)].join(' ');
  let base=(KINDS.find(([re])=>re.test(hint))||[])[1];
@@ -79,15 +86,30 @@ function autoName(g){
  const re=new RegExp('^'+base+'(\\d+)$','i');let n=0;for(const r of load()){const m=re.exec(r.name);if(m)n=Math.max(n,+m[1])}
  return base+String(n+1).padStart(2,'0');
 }
-function addSelectionToMyBlocks(){
+/* Lo sexual no entra en la galería. El nombre se mira siempre; el dibujo, si trae volumen, en este equipo. */
+async function permitido(g,name){
+ try{const F=await import('/convert/filtro.mjs?v=1');if(F.textoProhibido(name+' '+(g.name||'')))return 'sexual';if(!g.ents.some(e=>e.type==='hatch'&&e.color))return '';
+  const k=480/Math.max(g.w,g.d),c=document.createElement('canvas');c.width=Math.max(8,Math.round(g.w*k));c.height=Math.max(8,Math.round(g.d*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);for(const e of g.ents)if(e.pts?.length>1){x.beginPath();e.pts.forEach((q,i)=>x[i?'lineTo':'moveTo'](q.x*k,c.height-q.y*k));if(e.type==='hatch'){x.closePath();x.fillStyle=e.color||'#999';x.fill()}else{if(e.closed)x.closePath();x.strokeStyle='#14181c';x.stroke()}}
+  const r=await F.revisar(c,name);return r.ok?'':r.motivo}catch(e){console.warn('[CAD2D blocks]',e);return 'sin-revisar'}}
+const AVISO={sexual:'Ese bloque no se guarda en la galería: no se admiten desnudos ni contenido sexual / Nudity and sexual content are not allowed in the gallery','sin-revisar':'No pude revisar el bloque; probá de nuevo / The block could not be checked; try again'};
+async function guardarBloque(g,name,solo){
+ const mal=await permitido(g,name);if(mal){if(!solo||mal==='sexual')CORE.toast(AVISO[mal]);return false}
+ const redondo=(k,v)=>typeof v==='number'?+v.toFixed(5):v,rec=JSON.parse(JSON.stringify({id:'mine-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,w:g.w,d:g.d,ents:g.ents},redondo));
+ if(JSON.stringify(cerrar(rec)).length>1500000){if(!solo)CORE.toast('El bloque es demasiado grande para guardarlo en Mis bloques');return false}
+ const list=load();list.push(rec);if(!save(list))return false;register(rec);window.CAD2D_ARQ_REFRESH?.();return true}
+/* Un mueble vectorial con volumen que llega al dibujo queda solo en la galería, una vez. */
+const vistos=new Set();async function incorporar(){
+ const st=S();if(!st?.blocks||CORE.blockEdit?.())return;const capa=id=>st.layers.find(l=>l.id===id)?.name;
+ for(const ref of st.entities){if(ref.type!=='blockRef'||vistos.has(ref.blockName))continue;const def=st.blocks[ref.blockName];vistos.add(ref.blockName);if(!def||def.xref||!def.entities?.some(e=>capa(e.layer)==='SOMBRAS'))continue;
+  const g=selectionGeometry([ref]);if(!g)continue;const name=legible(ref.blockName)||'Mueble',igual=load().some(r=>Math.abs(r.w-g.w)<.01&&Math.abs(r.d-g.d)<.01&&r.ents.length===g.ents.length);if(igual)continue;g.name=ref.blockName;
+  if(await guardarBloque(g,autoName(g)||name,true))CORE.toast('«'+name+'» quedó en la galería: Blocks y ArqAssist / Added to the gallery: Blocks and ArqAssist')}}
+setInterval(()=>{incorporar().catch(e=>console.warn('[CAD2D blocks]',e))},3000);
+async function addSelectionToMyBlocks(){
  const g=selectionGeometry();
  if(!g)return CORE.toast('Seleccioná un bloque o los objetos que querés guardar en Mis bloques');
  const name=autoName(g);
- const rec={id:'mine-'+Date.now().toString(36),name,w:g.w,d:g.d,ents:g.ents};
- if(JSON.stringify(rec).length>400000)return CORE.toast('El bloque es demasiado grande para guardarlo en Mis bloques');
- const list=load();list.push(rec);if(!save(list))return;
- register(rec);window.CAD2D_ARQ_REFRESH?.();
- CORE.toast('«'+name+'» guardado en Mis bloques · clic derecho sobre el bloque en la galería para renombrarlo o borrarlo');
+ if(!await guardarBloque(g,name))return;
+ CORE.toast('«'+name+'» guardado en la galería: Blocks y ArqAssist · clic derecho en la galería para renombrarlo o borrarlo / saved to the gallery: Blocks and ArqAssist');
 }
 function renameMyBlock(id,name){const list=load(),r=list.find(x=>x.id===id);if(!r)return;r.name=name;save(list);const e=LIB.library.find(x=>x.id===id);if(e)e.name=name;window.CAD2D_ARQ_REFRESH?.()}
 document.addEventListener?.('contextmenu',ev=>{
@@ -193,9 +215,9 @@ for(const k of ['ADDTOMYBLOCKS','AGREGARBLOQUE','MISBLOQUES+','GUARDARBLOQUE'])E
 for(const k of ['DIMSTYLEFROM','ESTILODECOTA','ESTILOCOTA+'])EXT.commands[k]=()=>dimStyleFromSelection();
 EXT.context.push(({item,active,count})=>{
  if(active||!count)return [];
- const st=S(),out=[item('Agregar a Mis bloques · AGREGARBLOQUE',()=>addSelectionToMyBlocks())];
+ const st=S(),out=[],ES=/^es/i.test(localStorage.getItem('cad2d-alias-language')||document.documentElement.lang||''),top=[item('＋ '+(ES?'Guardar en la galería · Blocks y ArqAssist':'Save to gallery · Blocks and ArqAssist'),()=>addSelectionToMyBlocks())];
  if(st.entities.some(e=>st.selected.includes(e.id)&&e.type==='dimension'))out.push(item('Crear estilo de cota con esta cota · ESTILODECOTA',()=>dimStyleFromSelection()));
- return out;
+ return {top,bottom:out};
 });
 window.CAD2D_MY_BLOCKS=Object.freeze({add:addSelectionToMyBlocks,remove:removeMyBlock,list:load,dimStyleFromSelection});
 })();
