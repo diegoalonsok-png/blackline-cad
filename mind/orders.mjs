@@ -1,3 +1,4 @@
+import {namedLook} from './aesthetic.mjs?v=2';
 /* Blackline Mind · órdenes sobre un plano que se tira en el chat: cambiar de formato, de estilo, imprimir en una hoja a escala o redibujar.
    Todo corre en la computadora de la persona, sin IA: el archivo no sale de su equipo y no gasta energía. */
 const flat=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
@@ -5,7 +6,8 @@ export const PAPER={A4:[297,210],A3:[420,297],A2:[594,420],A1:[841,594],A0:[1189
 /** Otras maneras de nombrar los estilos; el nombre propio de cada uno también vale. */
 const ALIAS=[[/acuarel|watercolou?r/,/acuarel|watercolou?r/],[/negativ|fondo negro|blueprint|cianotip/,/negativ|blueprint|cianotip/],[/lapiz|pencil|a mano/,/lapiz|pencil/],[/tinta|pluma|\bink\b/,/tinta|pluma|\bink\b/],[/blanco y negro|black and white|monocrom/,/blanco y negro|black|mono|tecnic/]];
 /** El estilo que se nombra en el pedido, entre los que hay. */
-export function styleIn(q,styles){const s=' '+flat(q).replace(/[^a-z0-9ñ]+/g,' ')+' ',by=styles.map(x=>({x,n:[x.es,x.en].map(flat).map(n=>n.replace(/[^a-z0-9ñ]+/g,' ').trim())})).filter(o=>o.n.some(n=>n.length>2&&s.includes(' '+n+' '))).sort((a,b)=>Math.max(...b.n.map(n=>n.length))-Math.max(...a.n.map(n=>n.length)));if(by.length)return by[0].x;
+export function styleIn(q,styles){const s=' '+flat(q).replace(/[^a-z0-9ñ]+/g,' ')+' ',id=namedLook(s),exact=styles.find(x=>x.id===id);if(exact)return exact;
+ for(const x of styles)if([x.es,x.en].some(n=>s.includes(' '+flat(n).replace(/[^a-z0-9ñ]+/g,' ').trim()+' ')))return x;
  for(const [ask,has] of ALIAS)if(ask.test(s)){const L=styles.filter(y=>has.test(flat(y.es+' '+y.en))),x=(/blanc|white|negr|black/.test(s)?null:L.find(y=>!/blanc|negr/.test(flat(y.es))))||L[0];if(x)return x}return null}
 /** Qué se pide hacer con el plano: {formats, paper, scale, style, redraw, dims}; null si no es una orden de este tipo. */
 export function order(q,styles=[]){const s=flat(q);if(!s||s.length>300||/^\s*(?:que|como|por que|cual|cuanto|what|how|why|which)\b/.test(s)||/\b(?:informe|report|memoria|presentacion|presentation|carta|letter|word|docx|power ?point|excel|xlsx|planilla|computo|materiales|ambientes|bloques?|blocks?|3d)\b/.test(s))return null;
@@ -21,7 +23,7 @@ export async function fit(size,{paper,scale}){const ok=async(k,p)=>{const f=awai
 /** DXF a DWG con el motor propio, en un hilo aparte. */
 export async function toDwg(text){const w=new Worker('/cad-dwg-local-worker.js?v=20261231-pagina',{type:'module'}),b=new TextEncoder().encode(text).buffer;try{return await new Promise((ok,no)=>{const q=setTimeout(()=>no(Error('time')),120000);w.onmessage=e=>{clearTimeout(q);e.data.error||!e.data.output?.byteLength?no(Error(e.data.error||'dwg')):ok(e.data.output)};w.onerror=()=>{clearTimeout(q);no(Error('dwg'))};w.postMessage({bytes:b,direction:'dxf-dwg'},[b])})}finally{w.terminate()}}
 /** Hace la orden y devuelve los archivos y lo que hay que contar. P: plans.mjs; K: make.mjs. */
-export async function run(o,{dxf,name,es,P,K}){const files=[],notes=[],base=name.replace(/\.(?:dwg|dxf)$/i,'')+(o.tag?' '+o.tag:''),t=(e,s)=>es?s:e,opt=o.dims||o.redraw?{dims:true}:{},own=o.style||opt.dims?await P.export_('mine',dxf,o.style,opt):(k=>k.armar(dxf))(await import('../axo/en-bloques.mjs?v=1').catch(()=>({armar:x=>x}))),cotas=opt.dims?(await P.updated('mine',dxf,opt)).done.dims:null;let place=null;
+export async function run(o,{dxf,name,es,P,K}){const files=[],notes=[],base=name.replace(/\.(?:dwg|dxf)$/i,'')+(o.tag?' '+o.tag:''),t=(e,s)=>es?s:e,opt={custom:o.custom,...(o.dims||o.redraw?{dims:true}:{})},own=o.style||opt.dims?await P.export_('mine',dxf,o.style,opt):(k=>k.armar(dxf))(await import('../axo/en-bloques.mjs?v=1').catch(()=>({armar:x=>x}))),cotas=opt.dims?(await P.updated('mine',dxf,opt)).done.dims:null;let place=null;
  for(const k of o.formats){if(k==='dxf')files.push({name:K.fileName(base,'dxf'),blob:new Blob([own],{type:'application/dxf'})});
   else if(k==='dwg')files.push({name:K.fileName(base,'dwg'),blob:new Blob([await toDwg(own)],{type:'application/acad'})});
   else{const figs=new Map(),size=async v=>{if(!figs.has(v))figs.set(v,await P.figure('mine',v,es,dxf,o.style,opt));return figs.get(v)};

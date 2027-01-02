@@ -5,14 +5,17 @@ import {stylesPrintMarkup} from './print-sheet.mjs?v=1';
 import {scopeScene,levelName,sourceRoomsAtLevel} from './level-view.mjs';
 import {interiorModel,interiorSheet} from './interior.mjs?v=26';
 import {stockText} from '../assets/stock-layers.mjs';
-import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from './engine.mjs?v=22';import {turnOf,setTurn} from '../axo/norte.mjs';import {detectNorth,degrees,northVector} from './solar-orientation.mjs?v=1';import * as AX from './axo.mjs?v=19';import {palette as furniturePalette} from './paleta.mjs?v=3';
+import {GALLERY,resolveStyle} from './plan-catalogue.mjs?v=1';
+import {passPlan,takePlan} from './plan-transfer.mjs?v=1';
+import {gallery} from './plan-gallery.mjs?v=1';
+import {STYLES,PAGES,PAPERS,read,sheet,dxf,swatches,planEffectState} from './engine.mjs?v=24';import {turnOf,setTurn} from '../axo/norte.mjs';import {detectNorth,degrees,northVector} from './solar-orientation.mjs?v=1';import * as AX from './axo.mjs?v=19';import {palette as furniturePalette} from './paleta.mjs?v=3';
 import {objectPresentation,objectsPanel,TYPES_FOR_PALETTE} from './objects.mjs?v=3';
 import {withStylesHouseData} from './house-data.mjs?v=2';
 import {nativeSheets} from './native-sheets.mjs?v=2';
 const $=id=>document.getElementById(id),store={get(k){try{return localStorage.getItem('blackline-styles-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('blackline-styles-'+k,v)}catch{}}};
 let loading=false,catalogItem=null,native=null,nativeEpoch=0,loadMetrics=null,loadStarted=0;
 const recognizer=createRecognizer(read,(...args)=>globalThis.CAD2DDxfParser.parse(...args));
-let es=(new URLSearchParams(location.search).get('lang')||store.get('lang')||'en')==='es',style={...STYLES.find(s=>s.id===store.get('style'))||STYLES[0]},scene=null,parsed=null,last=null,busy=0,fullDrawing=false,wallLayer=null;const L=(e,s)=>es?s:e;
+let es=(new URLSearchParams(location.search).get('lang')||store.get('lang')||'en')==='es',style={...resolveStyle(new URLSearchParams(location.search).get('style'))||resolveStyle(store.get('style'))||STYLES[0]},scene=null,parsed=null,last=null,busy=0,fullDrawing=false,wallLayer=null;const L=(e,s)=>es?s:e;
 const SHOW=[['floor','Floor pattern','Trama del piso',1],['shadow','Shadows','Sombras',1],['items','Furniture','Muebles',1],['rooms','Room names and areas','Nombre y superficie de ambientes',1],['dims','Dimensions','Cotas',1],['texts','Texts of the drawing','Textos del dibujo',0],['people','People','Personas',0],['garden','Trees around the plan','Árboles alrededor',0],['axes','Axes with bubbles','Ejes con sus círculos',0],['ground','Missing ground line in elevations and sections','Línea de piso que falte en vistas y cortes',1],['legend','Numbered room list','Lista numerada de ambientes',0],['swatches','Colour card on the sheet','Tarjeta de colores en la lámina',0],['north','North','Norte',1],['entry','Entrance triangle','Triángulo de la entrada',1]],show=Object.fromEntries(SHOW.map(q=>[q[0],q[3]]));
 // Explicit effect selections are independent of a selected plan palette.
 const planEffects={};let houseDataOn=false,housePaperChoice=store.get('house-data-paper')==='cream'?'cream':'white';const objectState=objectPresentation(),visibleScene=()=>objectState.derive(scene);
@@ -111,15 +114,16 @@ function drawInterior(){
 }
 function draw(){directBase=directPresented=null;if(loading)return;if(native?.active&&scene){nativeNotice(false);return native.sync(viewportConfig(),viewportMeta())}if(isSection(view))return drawInterior();if(view!=='plan')return draw3();if(!scene)return;presentDirect(make($('page').value,$('scale').value));const box=$('fit');box.hidden=last.fits;if(last.fits)return;const now=$('page').value,g=PAPERS.find(g=>g.list.some(q=>q[0]===now)),at=$('scale').value,big=(g.group==='screen'?PAPERS[0]:g).list.map(q=>q[0]).sort((a,b)=>PAGES[a][0]*PAGES[a][1]-PAGES[b][0]*PAGES[b][1]).find(k=>PAGES[k][0]*PAGES[k][1]>PAGES[now][0]*PAGES[now][1]*.99&&make(k,at).fits),p=document.createElement('p'),b=(t,f)=>{const n=document.createElement('button');n.type='button';n.textContent=t;n.onclick=f;return n},auto=make(now,'auto').scale;
  p.textContent=L(`At ${scaleName(at)} the drawing is cut off on this page.`,`A ${scaleName(at)} el dibujo queda cortado en esta hoja.`);box.replaceChildren(p,...(big?[b(L('Use ','Usar ')+paperName(big),()=>{$('page').value=big;draw()})]:[]),b(L('Keep the page, scale ','Dejar la hoja, escala ')+scaleName(auto),()=>{$('scale').value='auto';draw()}))}
-function lists(){const page=$('page').value||'a3p',at=$('scale').value||'auto';$('page').replaceChildren(...PAPERS.map(g=>{const o=document.createElement('optgroup');o.label=L(g.en,g.es);o.append(...g.list.map(([k,e,s])=>new Option(L(e,s),k)));return o}));$('page').value=page;$('scale').replaceChildren(new Option(L('Largest that fits','La mayor que entre'),'auto'),...(Un?.us?Un.SCALES.map(q=>q[0]):[20,25,50,75,100,125,150,200,250,500,1000]).map(k=>new Option(scaleName(k),k)));$('scale').value=at;if(!$('scale').value)$('scale').value='auto';if(Un){$('units').replaceChildren(...Object.entries(Un.NAMES(es)).map(([k,n])=>new Option(n,k)));$('units').value=Un.get()}}
+let receivedScale=null;
+function lists(){const page=$('page').value||'a3p',at=$('scale').value||'auto';$('page').replaceChildren(...PAPERS.map(g=>{const o=document.createElement('optgroup');o.label=L(g.en,g.es);o.append(...g.list.map(([k,e,s])=>new Option(L(e,s),k)));return o}));$('page').value=page;$('scale').replaceChildren(new Option(L('Largest that fits','La mayor que entre'),'auto'),...(Un?.us?Un.SCALES.map(q=>q[0]):[20,25,50,75,100,125,150,200,250,500,1000]).map(k=>new Option(scaleName(k),k)));if(receivedScale&&![...$('scale').options].some(o=>+o.value===receivedScale))$('scale').append(new Option(scaleName(receivedScale),receivedScale));$('scale').value=at;if(!$('scale').value)$('scale').value='auto';if(Un){$('units').replaceChildren(...Object.entries(Un.NAMES(es)).map(([k,n])=>new Option(n,k)));$('units').value=Un.get()}}
 function words(){document.documentElement.lang=es?'es':'en';const b=$('enhance-view');if(b)b.setAttribute('aria-pressed',String(presentation.enhanced));for(const n of document.querySelectorAll('[data-es]')){n.dataset.en??=n.textContent;n.textContent=es?n.dataset.es:n.dataset.en}$('lang').textContent=es?'English':'Español';label();houseButton();
- views();$('styles').classList.toggle('looks',view!=='plan');if(view!=='plan')$('styles').replaceChildren(...AX.ORDER.map(k=>{const q=AX.LOOKS[k],b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(k===look));b.tabIndex=k===look?0:-1;b.innerHTML=`<i style="background:${q.paper};--w:${q.cut||q.inks[1]};--f:${q.floor?.[0]||q.ground};--k:${q.line}"></i><span></span>`;b.lastChild.textContent=L(...AX.LOOK_NAMES[k]);b.onclick=()=>pickLook(k);return b}));else $('styles').replaceChildren(...STYLES.map(s=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(s.id===style.id));b.tabIndex=s.id===style.id?0:-1;b.innerHTML=`<i style="background:${s.paper};--w:${s.wall};--f:${s.floor};--k:${s.ink}"></i><span></span>`;b.lastChild.textContent=L(s.en,s.es);b.onclick=()=>pick(s);return b}));
+ views();$('plan-samples').hidden=view!=='plan';$('styles').classList.toggle('looks',view!=='plan');if(view!=='plan')$('styles').replaceChildren(...AX.ORDER.map(k=>{const q=AX.LOOKS[k],b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(k===look));b.tabIndex=k===look?0:-1;b.innerHTML=`<i style="background:${q.paper};--w:${q.cut||q.inks[1]};--f:${q.floor?.[0]||q.ground};--k:${q.line}"></i><span></span>`;b.lastChild.textContent=L(...AX.LOOK_NAMES[k]);b.onclick=()=>pickLook(k);return b}));else $('styles').replaceChildren(...GALLERY.map((s,i)=>{const b=document.createElement('button');b.dataset.number=String(i+1).padStart(2,'0');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(s.id===style.id));b.tabIndex=s.id===style.id?0:-1;b.innerHTML=`<i style="background:${s.paper};--w:${s.wall};--f:${s.floor};--k:${s.ink}"></i><span></span>`;b.lastChild.textContent=L(s.en,s.es);b.onclick=()=>pick(s);return b}));
  palette();card();
  const f=$('show');for(const n of f.querySelectorAll('label,.northturn,.plan-effects'))n.remove();f.append(...SHOW.map(([k,e,s])=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=!!show[k];i.onchange=()=>{show[k]=i.checked;draw()};l.append(i,L(e,s));return l}));if(view==='plan'){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.id='styles-full-drawing';i.checked=fullDrawing;i.onchange=()=>{if(!parsed)return;fullDrawing=i.checked;if(fullDrawing){show.texts=1;$('scale').value='auto'}understand(wallLayer);words()};l.append(i,L('Complete imported drawing','Dibujo importado completo'));f.append(l)}if(view==='plan'){const states=planEffectState(style,planEffects),group=document.createElement('div'),hint=document.createElement('small');group.className='plan-effects';group.setAttribute('role','group');group.setAttribute('aria-label',L('Presentation effects','Efectos de presentación'));for(const [key,id,en,sp] of [['topographic','styles-topographic-shadow','Topographic shadows','Sombras topográficas'],['warmLight','styles-warm-light','Warm light','Luz cálida']]){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.id=id;i.checked=states[key];i.disabled=!!style.flat;i.setAttribute('aria-describedby','plan-effects-note');i.onchange=()=>{planEffects[key]=i.checked;draw()};l.append(i,L(en,sp));group.append(l)}hint.id='plan-effects-note';hint.textContent=style.id===INTENSE_SUN?L('Neutral plan palette. Select Plan + perspective section or Perspective plan + perspective section for clipped direct sunlight on model surfaces.','Paleta neutra de planta. Elegí Planta + corte perspectivado o Planta en perspectiva + corte perspectivado para ver luz solar directa recortada sobre las superficies del modelo.'):style.flat?L('Effects are disabled for flat technical looks.','Los efectos están desactivados en los estilos técnicos planos.'):L('Illustrative long shadows and contour lines; warm glow at recognised windows. Shadows respect the master switch. For PDF, PNG and SVG.','Sombras largas y curvas de nivel ilustrativas; resplandor cálido en ventanas reconocidas. Las sombras respetan el interruptor general. Para PDF, PNG y SVG.');group.append(hint);f.append(group)}if(view==='plan'){f.append(northControl(),sunDirectionControl())}
  strip?.words();lists();rooms();objectPanel.refresh();$('title').placeholder=L('Floor plan','Plano de planta');$('styles').setAttribute('aria-label',L('Style','Estilo'))}
 let strip=null;const auto=s=>{for(const k of ['people','garden','axes','legend','swatches'])show[k]=s.on?.[k]||0};auto(style);
 function pick(s){style={...s};auto(s);store.set('style',s.id);if(s.id===INTENSE_SUN){chooseSunPreset(s.id);look=s.id;store.set('look3',look)}words();draw();$('styles').querySelector('[aria-checked=true]').focus()}
-$('styles').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();if(view!=='plan'){const i=AX.ORDER.indexOf(look);return pickLook(AX.ORDER[(i+d+AX.ORDER.length)%AX.ORDER.length])}const i=STYLES.findIndex(s=>s.id===style.id);pick(STYLES[(i+d+STYLES.length)%STYLES.length])});
+$('styles').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();if(view!=='plan'){const i=AX.ORDER.indexOf(look);return pickLook(AX.ORDER[(i+d+AX.ORDER.length)%AX.ORDER.length])}const i=GALLERY.findIndex(s=>s.id===style.id);pick(GALLERY[(i+d+GALLERY.length)%GALLERY.length])});
 const worker=(bytes,direction,partial)=>new Promise((ok,no)=>{const w=new Worker('/cad-dwg-local-worker.js',{type:'module'}),end=(e,x)=>{clearTimeout(q);w.terminate();e?no(Error(e)):ok(x)},q=setTimeout(()=>end('time'),120000);w.onmessage=e=>e.data.error?end(String(e.data.error)):end(null,e.data.output);w.onerror=()=>end('worker');w.postMessage({bytes,direction,allowPartial:partial},[bytes])});
 async function textOf(f){if(/\.dwg$/i.test(f.name)){const get=async p=>new TextDecoder().decode(await worker(await f.arrayBuffer(),'dwg-dxf',p));return get(false).catch(()=>get(true))}const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('windows-1252').decode(b)}}
 /* Nombres de los ambientes: los reconocidos ya vienen escritos; los demás quedan vacíos y no se rotulan hasta que la persona los nombra. */
@@ -176,6 +180,60 @@ $('try').onchange=async()=>{
 /* El capataz corrige el archivo original y el estilo se vuelve a aplicar sobre lo corregido. */
 $('foreman').onclick=async()=>{if(!need()||!source)return;try{const U=await import('/axo/obra-ui.mjs?v=5'),r=await U.onDXF(source,{es,dims:true});if(!r)return;let add=0;if(r.dxf!==source){source=r.dxf;parsed=window.CAD2DDxfParser.parse(source,{explodeInserts:true,tagBlocks:true});understand(wallLayer,{moves:r.done.filter(m=>Array.isArray(m.from)&&Array.isArray(m.to))})}if(r.result.dims){const d=(await import('./update.mjs?v=1')).redim(scene);scene=d.scene;add=d.made;draw()}
  say(`Foreman: ${r.done.length} corrections${r.layers.moved?`, ${r.layers.moved} objects in their layer`:''}${add?`, ${add} dimensions`:''}.${r.failed.length?` ${r.failed.length} could not be changed in this file.`:''}`,`Capataz: ${r.done.length} correcci${r.done.length===1?'ón':'ones'}${r.layers.moved?`, ${r.layers.moved} objetos en su capa`:''}${add?`, ${add} cotas`:''}.${r.failed.length?` ${r.failed.length} no se pudo cambiar en este archivo.`:''}`)}catch(e){console.warn('FOREMAN',e);say('The foreman could not recognise a house in this file. It needs walls that close rooms.','El capataz no reconoció una casa en este archivo. Necesita muros que cierren ambientes.')}};
+// Compare actual renders on demand. The original Analyse action remains independent.
+function comparePlans(){
+ if(view!=='plan'||!need()||!scene)return;
+ const el=(tag,attrs={},...children)=>{const n=Object.assign(document.createElement(tag),attrs);n.append(...children);return n};
+ const btn=(textContent,onclick,className='')=>el('button',{type:'button',textContent,onclick,className});
+ const title=L('Drawing styles','Estilos de dibujo');
+ const box=el('dialog',{className:'plan-compare',ariaLabel:title});
+ const S=visibleScene(),selected=style,options=GALLERY.map(s=>s.id===selected.id?selected:s);
+ const p={aesthetic:true,look:selected.id,code:'preview'},value=id=>options.find(s=>s.id===id);
+ const samples=gallery({p,standalone:true,el,btn,es:()=>es,t:L,keep:()=>{},
+   preview:id=>{
+     const st=value(id);
+     return sheet(S,st,{es,id:'preview',viewport:{W:300,H:210},scale:'auto',
+     show:{...show,people:st.on?.people||0,garden:st.on?.garden||0,swatches:0,legend:0,axes:0,rooms:0,texts:0,dims:0},effects:planEffects,
+     enhanced:presentation.enhanced,north:northTurn(),sunAzimuth:presentation.sunAzimuth,northBasis:northBasis()});
+   },
+   apply:id=>{box.close();if(id)pick(value(id))}
+ });
+ box.append(el('div',{className:'plan-compare-head'},el('strong',{textContent:title}),btn(L('Close','Cerrar'),()=>box.close())),samples.box);
+ box.onclose=()=>box.remove();
+ document.body.append(box);box.showModal();
+ samples.init(options);samples.sync(selected.id,'auto');
+}
+$('compare-looks').onclick=comparePlans;
+$('style-mind').onclick=async()=>{
+ if(view!=='plan'||!need()||!source)return;
+ const b=$('style-mind');b.disabled=true;
+ const name=$('title').value.trim()||$('try').selectedOptions[0]?.textContent||L('Plan','Planta');
+ try{
+   await passPlan('mind',{es,name,id:style.id,scale:last.scale||+$('scale').value,custom:style},()=>source);
+ }catch(e){
+   if(e.message==='popup')say('Allow pop-ups and try again.','Permití ventanas emergentes y reintentá.');
+   else say('Open Mind and drop the original drawing there.','Abrí Mind y soltá allí el dibujo original.');
+ }finally{b.disabled=false}
+};
+async function fromMind(){
+ const turn=++busy;beginLoad();
+ const result=await takePlan(location.hash,'styles',async({name,id,scale,custom,dxf})=>{
+   if(turn!==busy)return false;
+   style={...resolveStyle(id,custom)};auto(style);view='plan';
+   catalogItem={id:'mind',en:name,es:name};tries('catalog:mind');$('title').value=name.slice(0,40);
+   receivedScale=scale;words();$('scale').value=String(scale);$('page').value='a3l';
+   await openText(dxf,turn,true,false);
+   if(turn!==busy||source!==dxf||!scene||!last)return false;
+   if(!last.fits){
+     const fit=['a2l','a1l','a0l'].find(page=>make(page,scale).fits);
+     if(fit){$('page').value=fit;draw()}
+   }
+   return true;
+ });
+ if(turn!==busy)return;
+ if(result.status==='accepted')history.replaceState(null,'',location.pathname+location.search);
+ else if(loading){loadFailed();say('Send the plan again from Mind.','Volvé a enviar la planta desde Mind.')}
+}
 let source=null;$('mind').onclick=async()=>{if(!need()||!source)return;const id=Math.random().toString(36).slice(2,12);try{const c=await caches.open('blackline-paso');await c.put('/axo/paso/'+id,new Response(source));window.open('/mind/?lang='+(es?'es':'en')+'#plan='+id,'_blank','noopener')}catch{say('This browser does not allow it. Open Mind and drop the plan there.','Este navegador no lo permite. Abrí Mind y soltá el plano ahí.')}};
 /* ---------- Vistas 3D con el motor de Axo: casa abierta, planta en perspectiva y cámara (26 dic 2026) ---------- */
 let things3=[],rev3=0,pal=null;let src3=null,view='plan',look=AX.LOOKS[store.get('look3')]?store.get('look3'):'stone',info3=null,ask3=0,shot3=null;const aim={open:[35,35],top:[0,90]},cam={spot:0,corner:0,turn:0,lens:30,az:200},lit={on:false},cot={on:true},sh={on:false,c:store.get('shade3')||'#5b6478',k:+(store.get('shade3k')||40)};
@@ -308,7 +366,7 @@ function nativeCommit(base){
 function nativeNotice(redraw){
  const on=!!native?.active;$('native-sheet').setAttribute('aria-pressed',String(on));$('native-sheet').textContent=on?L('Exit Styles sheet editor','Salir del editor de láminas de Styles'):L('Edit sheet in Styles','Editar lámina en Styles');for(const id of ['dxf','dwg'])$(id).disabled=on||view!=='plan';$('sheet').classList.toggle('native-sheet-active',on);if(redraw)draw()
 }
-native=nativeSheets({panel:$('native-sheet-panel'),host:$('sheet'),render:renderNativeViewport,apply:applyNativeViewport,commit:nativeCommit,read:viewportConfig,t:L,views:AX.VIEWS,styleOf:k=>({...STYLES.find(s=>s.id===k)||STYLES[0]}),styleOptions:c=>c.view==='plan'?STYLES.map(s=>[s.id,L(s.en,s.es)]):AX.ORDER.map(k=>[k,L(...AX.LOOK_NAMES[k])]),notice:nativeNotice});
+native=nativeSheets({panel:$('native-sheet-panel'),host:$('sheet'),render:renderNativeViewport,apply:applyNativeViewport,commit:nativeCommit,read:viewportConfig,t:L,views:AX.VIEWS,styleOf:k=>({...STYLES.find(s=>s.id===k)||STYLES[0]}),styleOptions:c=>c.view==='plan'?GALLERY.map(s=>[s.id,L(s.en,s.es)]):AX.ORDER.map(k=>[k,L(...AX.LOOK_NAMES[k])]),notice:nativeNotice});
 
 tries();
 /* Baños, cocinas, habitaciones y casas de la biblioteca: se elige uno y toma el estilo que esté puesto. */
@@ -321,7 +379,7 @@ words();
 /* El CAD manda el dibujo abierto por un canal del propio navegador: no pasa por ningún servidor. */
 const query=new URLSearchParams(location.search),demo=query.get('interior');
 if(AX.ORDER.includes(query.get('look')))look=query.get('look');chooseSunPreset(look);
-const from=new URLSearchParams(location.search).get('from');if(from&&/^cad-[a-z0-9]{6,20}$/.test(from)&&'BroadcastChannel' in window){const ch=new BroadcastChannel('blackline-styles');ch.onmessage=e=>{const d=e.data;if(d?.to!==from||typeof d.dxf!=='string')return;ch.close();if(d.title)$('title').value=String(d.title).slice(0,40);open(new File([d.dxf],'drawing.dxf'),true).then(()=>{/* Nadie eligió nada en el CAD y el dibujo no tiene una planta: se muestra una típica, como siempre. */if(d.picked!==false||!scene||scene.ok)return;$('title').value='';$('try').value=TRY[0][0];$('try').onchange();const fin=setInterval(()=>{if(loading)return;clearInterval(fin);say('The CAD2D3D drawing has no floor plan, so here is a typical one. To style a piece of furniture, select it in the CAD first.','El dibujo de CAD2D3D no tiene una planta, así que te muestro una típica. Para darle estilo a un mueble, elegilo antes en el CAD.')},200)})};busy++;say('Opening the drawing from CAD2D3D…','Abriendo el dibujo de CAD2D3D…');ch.postMessage({ready:from})}else if(demo?.startsWith('amb-')&&TRY.some(([id])=>id===demo)){$('try').value=demo;$('try').onchange()}else fetch('/styles/example.dxf?v=2').then(r=>r.ok?r.blob():null).then(b=>{if(b&&!busy)open(new File([b],'example.dxf'),false)}).catch(()=>{});
+const from=new URLSearchParams(location.search).get('from');if(location.hash.startsWith('#style-plan='))fromMind();else if(from&&/^cad-[a-z0-9]{6,20}$/.test(from)&&'BroadcastChannel' in window){const ch=new BroadcastChannel('blackline-styles');ch.onmessage=e=>{const d=e.data;if(d?.to!==from||typeof d.dxf!=='string')return;ch.close();if(d.title)$('title').value=String(d.title).slice(0,40);open(new File([d.dxf],'drawing.dxf'),true).then(()=>{/* Nadie eligió nada en el CAD y el dibujo no tiene una planta: se muestra una típica, como siempre. */if(d.picked!==false||!scene||scene.ok)return;$('title').value='';$('try').value=TRY[0][0];$('try').onchange();const fin=setInterval(()=>{if(loading)return;clearInterval(fin);say('The CAD2D3D drawing has no floor plan, so here is a typical one. To style a piece of furniture, select it in the CAD first.','El dibujo de CAD2D3D no tiene una planta, así que te muestro una típica. Para darle estilo a un mueble, elegilo antes en el CAD.')},200)})};busy++;say('Opening the drawing from CAD2D3D…','Abriendo el dibujo de CAD2D3D…');ch.postMessage({ready:from})}else if(demo?.startsWith('amb-')&&TRY.some(([id])=>id===demo)){$('try').value=demo;$('try').onchange()}else fetch('/styles/example.dxf?v=2').then(r=>r.ok?r.blob():null).then(b=>{if(b&&!busy)open(new File([b],'example.dxf'),false).then(()=>{if(query.get('samples')==='1'&&busy===1&&scene)comparePlans()})}).catch(()=>{});
 globalThis.STYLES_APP=Object.freeze({open,get scene(){return scene},get presentedScene(){return visibleScene()},get objectRows(){return objectState.rows.map(r=>({id:r.id,kind:r.kind,visible:objectState.visible(r),replaceable:objectState.canReplace(r),replacement:objectState.replacement(r)}))},get last(){return last},get loadMetrics(){return loadMetrics&&{...loadMetrics}}});
 /* Zoom de la lámina (26 dic 2026): el mismo de las láminas de Axo y del CAD, con la rueda, el pellizco y los botones − / + / Ajustar. */
 {const z=()=>window.BlacklineSheets?.zoom($('sheet'),{lang:()=>/^es/i.test(document.documentElement.lang)?'es':'en'});if(window.BlacklineSheets)z();else{const s=document.createElement('script');s.src='/cad-sheets.js?v=9';s.onload=z;document.head.append(s)}}
