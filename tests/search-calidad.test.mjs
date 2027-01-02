@@ -73,3 +73,7 @@ test("una publicación de red social, una página de categoría o un examen resu
  const social=rankSources("Leonardo da Vinci facebook",[{rows:rows.slice(0,1).concat(rows.slice(3)),kind:"web",source:"t"}],"es").map(r=>new URL(r.url).hostname);
  assert.ok(social.includes("www.facebook.com"));
 });
+test("Search y Mind llevan el menú común de la suite",()=>{
+ const s=readFileSync(new URL("../search/index.html",import.meta.url),"utf8"),m=readFileSync(new URL("../mind/index.html",import.meta.url),"utf8"),js=readFileSync(new URL("../mind/mind.js",import.meta.url),"utf8");
+ assert.match(s,/assets\/suite-nav\.js/);assert.match(m,/assets\/suite-nav\.js\?v=1" data-place="menu"/);assert.match(m,/id="suiteOpen"/);assert.match(js,/BlacklineSuiteNav\?\.open\(\)/);
+});
