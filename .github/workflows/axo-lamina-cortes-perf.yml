@@ -1,0 +1,25 @@
+name: AXO lámina con cortes, tiempo hasta liberar el cursor
+on:
+  workflow_dispatch:
+  push:
+    branches: ['perf-lamina-cortes*']
+  pull_request:
+    branches: [main]
+    paths: ['axo/sheets.mjs', 'axo/app.js', 'tests/axo-lamina-cortes-perf.browser.cjs', '.github/workflows/axo-lamina-cortes-perf.yml']
+permissions:
+  contents: read
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Medir «Lámina con cortes» en Chrome con cinco plantas
+        run: PERF_OUT=perf.json node tests/axo-lamina-cortes-perf.browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axo-lamina-cortes-perf
+          path: perf.json
