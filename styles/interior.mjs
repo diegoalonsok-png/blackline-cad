@@ -5,7 +5,7 @@ import {northSVG} from './north-export.mjs?v=1';import {northVector,solarDirecti
 import {slabProfiles,levelReference} from './section-levels.mjs?v=3';
 import {piecesOf} from '../axo/plan.mjs';
 import {build,solids,faces} from '../axo/model.mjs';
-import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=8';
+import {LOOKS,LOOK_NAMES} from '../axo/looks.js?v=9';
 import {curtainParts,objectLamps,windowOpenings} from './presentation.mjs?v=2';
 import {detailMaterial,detailPatterns,patternFor,tone as detailTone} from './visual-detail.mjs?v=1';
 import {solarProjector,solarDetailSVG} from './solar-detail.mjs?v=9';
