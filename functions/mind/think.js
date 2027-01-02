@@ -1,5 +1,6 @@
 // Blackline Mind: varios modelos abiertos, cada uno con una función, coordinados por uno que reúne lo que dijeron.
 // La respuesta sale por partes, una línea JSON por vez, para que la página muestre qué región está trabajando de verdad. No se guarda ninguna conversación.
+import {load as recall,learned as fromUse,save as learn,vote as asVote} from "../../lib/mind-learn.mjs";
 import {LESSONS} from "../../lib/lessons.mjs";
 import {lessonsFor,sound as fair} from "../../lib/learn.mjs";
 import {MENU,engineer} from "../../lib/engineer.mjs";
@@ -156,7 +157,7 @@ skill, args: only if one of these saved skills does exactly what is asked, its n
    const [A,W,B]=await Promise.all([lim(articles(env,{subject:term,wide:look2||term,query:goal,lang,signal:AbortSignal.timeout(9000)}).then(r=>r.best.map(x=>({title:x.p.title,url:x.p.url,content:x.text.slice(0,1300)}))),9500,"encyclopedia"),
     lim(web({request:new Request(here+"/search/api",{method:"POST",headers:{Origin:here,"Sec-Fetch-Site":"same-origin","Content-Type":"application/json","CF-Connecting-IP":request.headers.get("CF-Connecting-IP")||""},body:JSON.stringify({q:term,category:"general",lang})}),env}).then(r=>r.json()).then(d=>(d.results||[]).filter(x=>x?.content?.length>60&&/^https?:/.test(x.url)).slice(0,8).map(x=>({title:flat(x.title,140),url:x.url,content:flat(x.content,900)}))),9500,"web"),
     old?lim(books(AbortSignal.timeout(14000)),14500,"books"):[]]);
-   let all=[...B.slice(0,16),...A,...W];if(all.length){const v=await near(env,goal,all.map(x=>x.title+": "+x.content));all=all.map((x,i)=>({...x,s:v[i]+(B.includes(x)?.04:0)+(B.includes(x)&&x.theme?.16:0)+weight(x.url)})).sort((a,b)=>b.s-a.s);const top=all[0].s;all=all.filter(x=>x.s>=top-.22).slice(0,light?4:9);if(light)all=all.map(x=>({...x,content:x.content.slice(0,700)}))}
+   let all=[...B.slice(0,16),...A,...W];if(all.length){const [v,L]=await Promise.all([near(env,goal,all.map(x=>x.title+": "+x.content)),Promise.race([recall(env.CROQUIS_QUOTA,all.map(x=>x.url)),new Promise(ok=>setTimeout(()=>ok(new Map()),600))])]);/* Lo aprendido del uso: suben las fuentes que sirvieron, bajan las que no. */all=all.map((x,i)=>({...x,s:v[i]+(B.includes(x)?.04:0)+(B.includes(x)&&x.theme?.16:0)+weight(x.url)+fromUse(x.url,L)})).sort((a,b)=>b.s-a.s);const top=all[0].s;all=all.filter(x=>x.s>=top-.22).slice(0,light?4:9);if(light)all=all.map(x=>({...x,content:x.content.slice(0,700)}))}
    // De las páginas mejor ubicadas se lee el texto, no sólo el resumen del buscador.
    {const web=all.filter(x=>W.some(y=>y.url===x.url));if(web.length&&!light){tell({on:"knowledge",why:"pages"});const c=AbortSignal.timeout(5500),d=await Promise.race([deepen(web,t=>near(env,goal,t),{signal:c}),new Promise(ok=>setTimeout(()=>ok(web),7000))]).catch(()=>web);pagesRead=d.filter(x=>x.read).length;const by=new Map(d.map(x=>[x.url,x]));all=all.map(x=>by.get(x.url)&&W.some(y=>y.url===x.url)?by.get(x.url):x)}}
    if(!all.length&&trouble.size)why.push([...trouble].map(x=>x.join(" ")).join("; "));tell({off:"knowledge",ms:Date.now()-t0,n:1,ok:all.length>0,found:Object.fromEntries([["books",B],["articles",A],["web",W]].map(([k,L])=>[k,all.filter(x=>L.some(y=>y.url===x.url)).length])),...(pagesRead?{pages:pagesRead}:{}),...(why.length?{note_:why.join("; ").slice(0,240)}:{})});return all};
@@ -169,7 +170,7 @@ skill, args: only if one of these saved skills does exactly what is asked, its n
     const dress=t=>{const urls=[];t=t.replace(/\s*\[(\d+)\]/g,(m,n)=>{const x=E[n-1];if(!x)return "";if(!urls.includes(x.url))urls.push(x.url);return ` [${urls.indexOf(x.url)+1}]`}).replace(/( \[\d+\])\1+/g,"$1");return {text:t,sources:urls.map(u=>({url:u,title:E.find(x=>x.url===u).title})),...(urls.length?{}:{loose:true})}},good=o=>o.text&&(o.sources.length||!VITRUVIUS.test(goal));
     // Se muestra en cuanto pasa la auditoría exacta, avisando que falta el verificador; después queda la versión final.
     if(t){const first=dress(t);if(good(first)&&!light)tell({...first,draft:true});t=await verify(t,src,goal,heard+"\n"+src,rules,4)}
-    const last=dress(t||"");if(good(last))return tell(last)}
+    const last=dress(t||"");if(good(last)){/* Cuenta que esas fuentes sirvieron para citar: sólo la página, nunca la pregunta. */const c=asVote({vote:0,sources:last.sources.map(x=>x.url)});if(c&&db)learn(db,c).catch(()=>{});return tell(last)}}
    // Lo que dice un autor antiguo no se contesta de memoria. Si se leyeron pasajes de Vitruvio pero la respuesta no quedó citada, se muestran los pasajes mismos, con su lugar.
    if(VITRUVIUS.test(goal)){const vs=read.filter(x=>/^https:\/\/vitruvius-digital-library\.org\//.test(x.url)).slice(0,3);
     if(vs.length){const say=x=>{const t=String(x.content||"").split(/\nLatin:/)[0].replace(/\s+/g," ").trim(),cut=t.length>420?t.slice(0,420).replace(/\s+\S*$/,"")+"…":t;return cut},name=x=>String(x.title).replace(/\s*\([^)]*\)\s*$/,"");
