@@ -63,15 +63,15 @@ async function compute(C){state.busy=true;try{const Mod=await rooms(),H=(global.
 let svg=null,check=0;
 function overlay(){
  requestAnimationFrame(overlay);const C=core(),view=C?.root?.querySelector('.view');if(!view)return;
- const show=(state.on||state.tags)&&!C.root.hidden&&C.modelRoot&&C.mode!=='walk';
+ const show=(state.on||state.tags)&&!C.root.hidden&&(C.modelRoot||C.fallback)&&C.mode!=='walk';
  if(!show){if(svg)svg.style.display='none';return}
  if(!svg){svg=node('svg',{class:'cad3dRooms','aria-hidden':'true'});svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;font:600 11px/1 Inter,Arial,sans-serif';view.append(svg)
   svg.addEventListener('click',e=>{const t=e.target.closest?.('[data-space]');if(!t)return;e.stopPropagation();rename(t.getAttribute('data-space'))})}
  svg.style.display='';
  if(!state.busy&&performance.now()-check>700){check=performance.now();const k=modelKey(C);if(k!==state.key){state.key=k;compute(C)}}
- const T=C.T,cam=C.camera,W=view.clientWidth,H=view.clientHeight,s=C.section,cut=s?.enabled&&s.axis==='z'?s.offset:null;
- const sig=state.ver+'|'+cam.matrixWorld.elements.map(q=>q.toFixed(3)).join()+(cam.zoom||1)+W+'x'+H+'|'+cut+'|'+state.on+state.tags;if(sig===state.ask)return;state.ask=sig;
- const v=new T.Vector3(),P=(x,y,z)=>{v.set(x,y,z).project(cam);return v.z>1||v.z<-1?null:[(v.x+1)/2*W,(1-v.y)/2*H]},out=[];
+ const T=C.T,cam=C.camera,W=view.clientWidth,H=view.clientHeight,s=C.section,cut=s?.enabled&&s.axis==='z'?s.offset:null,v=T&&cam?new T.Vector3():null;
+ /* Con placa gráfica, la cámara; en el visor compatible, su propia proyección. */const P=C.screen?(x,y,z)=>C.screen(x,y,z):(x,y,z)=>{if(!v)return null;v.set(x,y,z).project(cam);return v.z>1||v.z<-1?null:[(v.x+1)/2*W,(1-v.y)/2*H]};
+ const sig=state.ver+'|'+[P(0,0,0),P(1,2,3)].map(q=>q?q.map(n=>n.toFixed(2)).join(','):'-').join(';')+W+'x'+H+'|'+cut+'|'+state.on+state.tags;if(sig===state.ask)return;state.ask=sig;const out=[];
  const label=(p,t,o={})=>{const n=node('text',{x:p[0].toFixed(1),y:p[1].toFixed(1),fill:o.c||'#0f2740',stroke:'#ffffffe6','stroke-width':3,'paint-order':'stroke','stroke-linejoin':'round','text-anchor':'middle',...(o.s?{'font-size':o.s}:{}),...(o.w?{'font-weight':o.w}:{})},t);if(o.id){n.setAttribute('data-space',o.id);n.style.cssText='pointer-events:auto;cursor:pointer'}out.push(n)};
  const seen=sp=>cut===null||sp.z<=cut+.05&&sp.z+sp.h>=cut-.05;
  if(state.on)for(const sp of state.spaces){if(!seen(sp))continue;const z=sp.z+.02,ring=sp.outer.map(q=>P(q[0],q[1],z));
@@ -82,7 +82,7 @@ function overlay(){
 function rename(id){const sp=state.spaces.find(s=>s.id===id);if(!sp)return;const n=global.prompt(L('Nombre del local','Room name')+' ('+sqm(sp.area)+')',sp.name);if(n===null)return;const name=n.trim().slice(0,40);
  state.names=state.names.filter(s=>!(Math.abs(s.z-sp.z)<.3&&Math.hypot(s.x-sp.x,s.y-sp.y)<.01));if(name)state.names.push({z:sp.z,x:sp.x,y:sp.y,name});sp.name=name||sp.name;sp.auto=!name;state.ver++;state.ask='';state.key=''}
 async function place(C,on){state.on=on;if(on){await compute(C);state.key=modelKey(C);const n=state.spaces.length,m2=state.spaces.reduce((t,s)=>t+s.area,0);
-  C.text(n?L('LOCAL · ','ROOM · ')+n+L(' ambientes, ',' rooms, ')+sqm(m2)+L(' útiles. Clic en un nombre para cambiarlo. Van al IFC y al cómputo.',' usable. Click a name to rename it. They go to the IFC and the take-off.'):L('LOCAL · no hay recintos cerrados: cerrá los muros de cada nivel','ROOM · no closed rooms: close the walls of each level'))}
+  C.text(n?L('LOCAL · ','ROOM · ')+n+(n===1?L(' ambiente, ',' room, '):L(' ambientes, ',' rooms, '))+sqm(m2)+L(' útiles. Clic en un nombre para cambiarlo. Van al IFC y al cómputo.',' usable. Click a name to rename it. They go to the IFC and the take-off.'):L('LOCAL · no hay recintos cerrados: cerrá los muros de cada nivel','ROOM · no closed rooms: close the walls of each level'))}
  else C.text(L('LOCAL · rótulos ocultos','ROOM · labels hidden'))}
 function command(raw){const m=String(raw||'').trim().match(/^(\S+)(?:\s+(\S+))?/);if(!m)return false;const c=m[1].toUpperCase(),o=(m[2]||'').toUpperCase(),C=core();if(!C)return false;
  const off=/^(OFF|NO|OCULTAR|HIDE)$/.test(o),force=/^(ON|SI|SÍ|MOSTRAR|SHOW)$/.test(o);

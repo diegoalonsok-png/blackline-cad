@@ -41,4 +41,5 @@ test('se carga con el 3D, se guarda en el .3DJSON y alimenta el IFC y el cómput
  assert.match(lab,/\.\.\.\(window\.BlacklineCAD3DRooms\?\.saved\?\.\(\)\?\{spaces:window\.BlacklineCAD3DRooms\.saved\(\)\}:\{\}\)\};\}/);
  assert.match(lab,/cad3dBimGrid=cad3dBimGridSanitize\(data\.bimGrid\);try\{window\.BlacklineCAD3DRooms\?\.load\?\.\(data\.spaces\);\}catch\(_e\)\{\}/);
  assert.match(lab,/function cad3dSpacesFromCAD2D\(\)\{const a=cad3dSpacesFromCAD2DPlan\(\);if\(a\.length\)return a;try\{return window\.BlacklineCAD3DRooms\?\.spaces\?\.\(\)\|\|\[\];\}catch\(e\)\{return \[\];\}\}/);
+ assert.match(lab,/screen:function\(x,y,z\)\{if\(!root\)return null;var v=root\.querySelector\('\.view'\);if\(fallbackCanvas\)\{var p=fallbackProjector\(\)\(x,y,z\);return \[p\.x,p\.y\];\}/,'también en el visor compatible, sin placa gráfica');
  assert.doesNotMatch(R('cad3d-locales.js'),/AutoCAD|Autodesk|Revit/i)});
