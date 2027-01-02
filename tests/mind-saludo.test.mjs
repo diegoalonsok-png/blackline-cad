@@ -6,3 +6,5 @@ test("Mind devuelve el saludo en el idioma del mensaje",()=>{
  assert.equal(helloOf("Hallo, wer war Mies?"),"Hallo!");assert.equal(helloOf("Olá, quem foi Niemeyer?"),"Olá!");assert.equal(helloOf("Oi, tudo bem?"),"Oi!");
  assert.equal(helloOf("¿Qué es el brutalismo?"),null);assert.equal(helloOf("Historia del hormigón"),null);assert.equal(helloOf("Hilo de la charla"),null);assert.equal(helloOf("Holanda tiene..."),null);
  assert.ok(greets("¡Hola! El brutalismo es…"));assert.ok(!greets("El brutalismo es…"));});
+import {readFileSync} from "node:fs";
+test("Mind contesta en el idioma del mensaje, no en el de la página",()=>{const s=readFileSync(new URL("../functions/mind/think.js",import.meta.url),"utf8");assert.match(s,/Answer in the language of the user's latest message/)});
