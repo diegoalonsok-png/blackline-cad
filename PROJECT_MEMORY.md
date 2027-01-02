@@ -755,3 +755,5 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - `BlacklineCAD3DSheet.sheetSet()` (`cad3d-lamina.js`): el modelo visible del 3D viaja como .3djson por la caché `blackline-paso` y Axo lo abre con `?sheet=handoff`: el mismo sistema de láminas (formatos ISO/IRAM/ANSI, rótulos, letra, escalas por país, viewports, planillas, carpinterías, instalaciones si se tildan). Sin muros en el 3D y con planta en el 2D, viaja la planta (`BlacklineTransfer.axo`).
 - Se llega por Exportar › «Juego de láminas (Axo)», por el botón «Juego de láminas con rótulo» del panel de corte y por SHEETSET, SSM, SHEETS, LAMINAS. Axo recibe JSON en el paso (`js` en `axo/app.js`) con `openFile`, sin levantar la planta. No se tocó `axo/sheets.mjs`.
 - Comprobado en Node: la casa de prueba de 2 niveles da plantas por nivel, cuatro fachadas, axonometría y planilla (`tests/cad3d-juego-laminas.test.mjs`).
+
+- El .3djson que llega del 3D abre Axo con `openFile(f,{fresh:true})`: reemplaza el proyecto que Axo tenía guardado, no se suma a él (antes los muros del 3D caían dentro de la casa anterior).
