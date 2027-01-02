@@ -26,3 +26,8 @@ test("libro, capítulo y sección en palabras, en números o romanos",()=>{
  // «1.1» no alcanza a «1.10.2».
  assert.deepEqual(inVitruvius(P,"Vitruvio 1.1").map(x=>x.p.locus),["1.1.1"]);
 });
+test("el pasaje del tema llega marcado para que el orden final de Mind lo respete",()=>{
+ const [first]=inVitruvius(P,"¿Qué relación tuvo Leonardo da Vinci con Vitruvio?");
+ assert.equal(first.theme,true);
+ assert.equal(inVitruvius(P,"Vitruvio 1.1")[0].theme,true);
+});
