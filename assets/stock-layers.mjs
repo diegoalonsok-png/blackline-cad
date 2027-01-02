@@ -93,14 +93,16 @@ export async function stockText(response,url){
  let text;
  try{text=new TextDecoder('utf-8',{fatal:true}).decode(b)}
  catch{text=new TextDecoder('windows-1252').decode(b)}
- return stockDXF(text,url);
+ return armado(stockDXF(text,url));
 }
+/* Toda planta del stock sale con cada objeto en su bloque, con nombre y capa; los archivos del stock no se tocan. */
+async function armado(text){try{return (await import('../axo/en-bloques.mjs?v=1')).armar(text)}catch(e){console.warn('BLOQUES',e);return text}}
 // Al descargar conservar byte por byte los textos DXF originales (también ANSI).
 export async function stockBlob(blob,url){
  if(!paths.test(String(url)))return blob;
  const bytes=new Uint8Array(await blob.arrayBuffer()),chunks=[];
  for(let i=0;i<bytes.length;i+=16384)chunks.push(String.fromCharCode(...bytes.subarray(i,i+16384)));
- const before=chunks.join(''),after=stockDXF(before,url);
+ const before=chunks.join(''),after=await armado(stockDXF(before,url));
  if(before===after)return blob;
  return new Blob([Uint8Array.from(after,c=>c.charCodeAt(0))],{type:'application/dxf'});
 }

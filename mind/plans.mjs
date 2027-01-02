@@ -27,7 +27,7 @@ export async function updated(key,dxf,{dims,blocks}={}){let S=await scene(key,dx
 /** El DXF de la planta tal como se ve: estilo, cotas y bloques. */
 export async function export_(key,dxf,look,opt){const E=await import('/styles/engine.mjs'),{S}=await updated(key,dxf,opt),st=E.STYLES.find(s=>s.id===look);return st?E.dxf(S,st):E.dxf(S,E.STYLES[0],{cad:true})}
 let mineText='';
-export async function scene(key,dxf){if(key==='mine'&&dxf!==mineText){scenes.delete('mine');mineText=dxf}if(scenes.has(key))return scenes.get(key);const E=await import('/styles/engine.mjs');if(!window.CAD2DDxfParser)await script('/cad-dxf-parser.js?v=20261224-3');const S=E.read(window.CAD2DDxfParser.parse(dxf||await dxfOf(key),{explodeInserts:true,tagBlocks:true}));scenes.set(key,S);return S}
+export async function scene(key,dxf){if(key==='mine'&&dxf!==mineText){scenes.delete('mine');mineText=dxf}if(scenes.has(key))return scenes.get(key);const E=await import('/styles/engine.mjs');if(!window.CAD2DDxfParser)await script('/cad-dxf-parser.js?v=20270102');const S=E.read(window.CAD2DDxfParser.parse(dxf||await dxfOf(key),{explodeInserts:true,tagBlocks:true}));scenes.set(key,S);return S}
 /** Sólo el dibujo, a la escala pedida: {svg,w,h} con las medidas en milímetros de papel. */
 export const styles=()=>import('/styles/engine.mjs').then(E=>E.STYLES);
 export async function figure(key,scale,es,dxf,look='',opt){const E=await import('/styles/engine.mjs'),{S}=await updated(key,dxf,opt),own=E.STYLES.find(s=>s.id===look),st=own?{...own,cover:'line',ground:'',paper:own.paper}:{...E.STYLES[0],paper:'#ffffff',floor:'#ffffff',wall:'#1a1a1a',item:'#ffffff',ink:'#1a1a1a',green:'#ffffff',tile:'',hatch:'',tint:null,grid:'',ground:'',long:false,glow:'',mark:'#cccccc',cover:'line',flat:1};

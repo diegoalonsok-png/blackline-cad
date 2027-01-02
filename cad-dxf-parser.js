@@ -240,7 +240,7 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
   if(nonUniform&&(o.ext<0||!(Math.abs(o.sx)>0)||!(Math.abs(o.sy)>0)))return null;
   if(!(sc>0))return null;
   const name=defName(def.name);
-  if(!importedBlocks[name]){const list=[];walk(def.recs,[1,0,0,1,-def.base.x,-def.base.y],{layer:'0',color:undefined,linetype:sub.linetype,width:sub.width},1,list);if(!list.length)return null;const studioOpening=/^(?:WINDOW|VENTANA|DOOR|PUERTA)_\d{3,5}(?: \(\d+\))?$/i.test(def.name);importedBlocks[name]={name,entities:list.map(e=>{const c={...e};delete c.id;return c}),source:'dxf',preserveLayers:true,...(studioOpening?{studioOpening:true}:{})}}
+  if(!importedBlocks[name]){const list=[];walk(def.recs,[1,0,0,1,-def.base.x,-def.base.y],{layer:'0',color:undefined,linetype:sub.linetype,width:sub.width,rooms:/^Ambiente\b/.test(name)},1,list);if(!list.length)return null;const studioOpening=/^(?:WINDOW|VENTANA|DOOR|PUERTA)_\d{3,5}(?: \(\d+\))?$/i.test(def.name);importedBlocks[name]={name,entities:list.map(e=>{const c={...e};delete c.id;return c}),source:'dxf',preserveLayers:true,...(studioOpening?{studioOpening:true}:{})}}
   if(nonUniform){const ref={type:'blockRef',blockName:name,p:P(o.ix,o.iy),scale:1,scaleX:+o.sx.toPrecision(10),scaleY:+o.sy.toPrecision(10),rotation:o.rot*180/Math.PI,layer:lname,lineweight:common.width};if(common.color)ref.color=common.color;return ref}
   const ref={type:'blockRef',blockName:name,p:P(ix,iy),scale:+sc.toPrecision(10),rotation:Math.atan2(A[1],A[0])*180/Math.PI,layer:lname,lineweight:common.width};
   if(flip)ref.flipBlockX=true;if(common.color)ref.color=common.color;
@@ -309,6 +309,8 @@ function parse(text,opts={},dimensionStyle={textHeight:.2,arrow:.12,precision:2}
       // ATTRIB que siguen al INSERT: valores de los atributos de esta referencia.
       if(get(66,0)===1&&importedBlocks[ref.blockName]?.entities.some(c=>c.attdef)){const attrs={};let j=idx+1;for(;j<recs.length&&recs[j][0]==='ATTRIB';j++){const f=fields(recs[j][1]),t=f.str(2,'').trim().toUpperCase();if(t)attrs[t]=cleanMText(f.str(1,''))}if(Object.keys(attrs).length){ref.attrs=attrs;idx=j-1}}
       budgetEntity(ref);entities.push({...ref,id:entities.length+1});expanded++;continue}}
+     /* Un ambiente guardado como bloque conserva adentro sus bloques con nombre: bañera, puerta, cama. */
+     if(out&&ctx?.rooms&&Math.abs(m[0]-1)+Math.abs(m[1])+Math.abs(m[2])+Math.abs(m[3]-1)<1e-9){const ref=cadDxfBlockRef(def,{ix:ix+m[4],iy:iy+m[5],sx,sy,rot,ext,cols:get(70,1),rows:get(71,1)},lname,common,sub);if(ref){budgetEntity(ref);out.push(ref);expanded++;continue}}
      diag('simplified',type,depth?'nested-insert-expanded':'insert-expanded');
      const cols=Math.max(1,get(70,1)),rows=Math.max(1,get(71,1)),cs=get(44,0),rs=get(45,0);
      if(!Number.isSafeInteger(cols)||!Number.isSafeInteger(rows)||cols*rows>MAX_ENTITIES||cols*rows*Math.max(1,def.recs.length)>MAX_WALK-walkCount)abortImport('matriz INSERT excesiva');

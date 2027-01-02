@@ -1,7 +1,7 @@
 /* Blackline Axo · vistas de ambientes (31 dic 2026): de cada baño, cocina, dormitorio, estar o comedor salen la planta, las cuatro caras de
    muro, el corte en perspectiva y la isométrica abierta con sus rótulos. Todo se mide sobre el modelo; el modelo no se toca. */
 import {solids,faces} from './model.mjs';
-import {loops} from './caps.mjs?v=3';
+import {loops} from './caps.mjs?v=4';
 import {PIECES} from './pieces.mjs';
 const R=Math.PI/180,turn=p=>((p.rot||0)+(p.along==='y'?90:0))*R,fix=v=>+v.toFixed(3),F=v=>+v.toFixed(2);
 export const SIDES=[[0,'north','norte'],[90,'west','oeste'],[180,'south','sur'],[270,'east','este']];

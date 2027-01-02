@@ -1,3 +1,3 @@
 import '/cad-dxf-proxy-2d.js?v=20261203-aec-v2';
-import '/cad-dxf-parser.js?v=20261224-3';
+import '/cad-dxf-parser.js?v=20270102';
 self.onmessage=e=>{try{const {bytes}=e.data;if(!(bytes instanceof ArrayBuffer))throw Error('Invalid file');let text,encoding='UTF-8';try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{text=new TextDecoder('windows-1252').decode(bytes);encoding='Windows-1252'}const parsed=globalThis.CAD2DDxfParser.parse(text,{explodeInserts:true});if(!parsed.entities?.length)throw Error('No supported model-space entities');if(parsed.entities.length>60000)throw Error('More than 60,000 displayed entities: reduce the drawing before opening');self.postMessage({parsed:{entities:parsed.entities,layers:parsed.layers,unitCode:parsed.unitCode,diagnostics:parsed.diagnostics,warnings:parsed.warnings},encoding})}catch(err){self.postMessage({error:String(err?.message||err)})}};
