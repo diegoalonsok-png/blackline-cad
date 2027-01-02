@@ -37,3 +37,11 @@ test("si la respuesta sobre Vitruvio no queda citada, Mind muestra los pasajes l
  assert.match(src,/const E=await seek\(\);read=E;/);
  assert.match(src,/te dejo el texto de Vitruvio que trata el tema/);
 });
+test("en un pedido largo de fotos, el tema es el nombre propio y los mapas de ubicación quedan afuera",async()=>{
+ const F=await import("../mind/fotos.mjs");
+ assert.equal(F.nameOf("la catedral de Notre Dame de París y de su arquitectura gótica"),"catedral de Notre Dame de París");
+ assert.equal(F.nameOf("catedral de Notre Dame"),"");
+ assert.equal(F.nameOf("puentes colgantes"),"");
+ const src=readFileSync(new URL("../mind/fotos.mjs",import.meta.url),"utf8");
+ assert.match(src,/!MAP\.test\(p\.title\|\|''\)/);
+});
