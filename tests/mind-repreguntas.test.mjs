@@ -18,3 +18,11 @@ test("un pedido de varios bloques («sillas y mesas») busca cada cosa y no sól
  const {readFileSync}=await import("node:fs"),js=readFileSync(new URL("../mind/ayudante-ui.mjs",import.meta.url),"utf8");
  assert.match(js,/cada cosa por separado/);assert.match(js,/Bajá los bloques de \$\{dicho\} en DWG/);
 });
+test("«buscame plantas … en la biblioteca» busca en Plantas y no abre un dibujo nuevo",async()=>{
+ const E=await import("../mind/explorar.mjs");
+ assert.equal(E.asks("Buscame plantas de casas de 3 dormitorios en la biblioteca",{}).do,"libplans");
+ assert.equal(E.asks("¿Tenés plantas de oficinas?",{}).do,"libplans");
+ assert.equal(E.asks("Buscame plantas de la Villa Savoye",{}).do,"plans");
+ assert.equal(E.asks("Dibujame una casa de 3 dormitorios",{}).do,"design");
+ assert.equal(E.asks("Buscame plantas de casas en internet",{}).do,"planlist");
+});
