@@ -16347,7 +16347,9 @@ window.BlacklineCAD3D=Object.freeze({open:open,close:close,pavilion:cad3dPavilio
 window.BlacklineCAD3DCore={hooks:cad3dViewHooks,orbit:orbit,get section(){return cad3dSection;},
  get T(){return T;},get root(){return root;},get scene(){return scene;},get camera(){return camera;},get wide(){return perspectiveCamera;},get renderer(){return renderer;},get modelRoot(){return modelRoot;},
  get records(){return records;},get target(){return target;},get mode(){return viewMode;},get style(){return renderStyle;},get placing(){return placing;},get ground(){return sunGround;},get grid(){return gridHelper;},
- get eye(){return cad3dEyeZ;},set eye(z){cad3dEyeZ=z;},setMode:function(m,active){viewMode=m;activeView=active||m;syncViewControls();applyViewCamera();},
+ get eye(){return cad3dEyeZ;},set eye(z){cad3dEyeZ=z;},
+ /* Punto del modelo en píxeles del visor, con placa gráfica o sin ella (visor compatible); null si queda detrás de la cámara. */
+ screen:function(x,y,z){if(!root)return null;var v=root.querySelector('.view');if(fallbackCanvas){var p=fallbackProjector()(x,y,z);return [p.x,p.y];}if(!camera||!v)return null;var q=new T.Vector3(x,y,z).project(camera);return q.z>1||q.z<-1?null:[(q.x+1)*v.clientWidth/2,(1-q.y)*v.clientHeight/2];},get fallback(){return !!fallbackCanvas;},setMode:function(m,active){viewMode=m;activeView=active||m;syncViewControls();applyViewCamera();},
  visible:visibleRecord,opening:cad3DOpeningConfig,bounds:cad3dBounds,fit:fit3DModel,apply:applyViewCamera,redraw:redraw,preset:setViewPreset,remember:cad3dRememberView,setStyle:function(k){return setVisualStyle(k);},
  applySection:cad3dSectionApply,dae:function(){return cad3dEncodeDAE(cad3dNamedGroups(400000)).content;},
  /* Casa de ejemplo: reemplaza sólo lo que trajo el ejemplo anterior y conserva lo que la persona agregó. */
