@@ -6,7 +6,11 @@ Fecha inicial: 2026-11-28. Registro de coordinación, no auditoría exhaustiva.
 - Las cotas se leen en la imagen original (`ori`), no en la copia ampliada de trabajo: ampliada se emborronan y la escala sale mal.
 - Este camino entra sólo con 3 cotas o más que coinciden; sin ellas sigue la lectura anterior.
 - `convert/plano-claridad.mjs`: avisa cuando los muros son gris claro, hay mucha línea fina o la imagen es chica.
-- Pendiente: puertas corredizas (hoja paralela al muro, sin arco), puertas de arco punteado, escaleras leídas como muebles.
+- Lo dibujado manda (`convert/plano-hojas.mjs`): en cada hueco, puerta si se ve su hoja y su arco (lleno o punteado, del color que sea); corrediza si hay una hoja fina sobre la línea del vano y sin arco; ventana si hay vidrio de mocheta a mocheta. Una puerta sin hoja ni arco se borra. Dos o más hojas seguidas son un ventanal.
+- Lo que el reconocedor vio y las reglas soltaron vuelve como bloque en su medida real, con la espalda en su muro; «REF.» o «HELADERA» es una heladera; mesas redondas y sillones girados por su tinta.
+- Control antes del 3D (`resuelto` en `convert/plano-claridad.mjs`): con menos de 95 % resuelto, «Levantar en 3D» y «Abrir en Styles» avisan qué falta; un segundo toque lo pasa igual. Criterio de Diego: planta clara en 95 %, el 5 % a mano.
+- Comprobado con 6 tipologías de la biblioteca: 33 de 35 puertas, ninguna de más.
+- Pendiente: escaleras leídas como muebles, artefactos de más en baños con mucha línea fina, jardín.
 - ArqAssist: los ambientes propios usan el SVG como dibujo y como miniatura; `paintWeb` los muestra y marca el botón del ambiente buscado.
 
 ## Objetivo del responsable
