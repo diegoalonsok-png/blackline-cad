@@ -11,14 +11,17 @@ const here=location.pathname,T=(en,es)=>S.lang()==='es'?es:en;
 const current=([k,p])=>k==='cad'?here==='/'||here==='/index.html':here.startsWith(p);
 const mine=S.programs.find(current)?.[0]||'';
 const WORK=new Set(['axo','styles','viewer','image','hatches','textures','reality']);
-const nav=document.querySelector('header nav')||document.querySelector('nav.tabbar,body>nav,header')||null;if(!nav)return;
-const btn=document.createElement('button');btn.type='button';btn.dataset.suiteNav='';btn.setAttribute('aria-haspopup','dialog');
+/* En un programa de trabajo con la barra de herramientas medida (Axo), el script lleva data-place="menu": no se
+   agrega ningún botón al encabezado y la lista se abre desde el menú Archivo del programa (BlacklineSuiteNav.open). */
+const onlyMenu=document.currentScript?.dataset.place==='menu';
+const nav=onlyMenu?null:document.querySelector('header nav')||document.querySelector('nav.tabbar,body>nav,header')||null;if(!nav&&!onlyMenu)return;
+const btn=document.createElement('button');btn.type='button';btn.dataset.suiteNav='';if(!document.getElementById('suite-nav'))btn.id='suite-nav';btn.setAttribute('aria-haspopup','dialog');
 const sync=()=>{btn.textContent=T('Suite','Suite');btn.title=T('All the programs of the suite','Todos los programas de la suite');btn.setAttribute('aria-label',btn.title)};sync();
 /* Toma el aspecto de los botones o enlaces vecinos, para no desentonar con cada encabezado. */
-const near=nav.querySelector('a[data-mind]')||nav.querySelector('a[href^="/mind/"]')||[...nav.querySelectorAll('a,button')].filter(x=>!x.hreflang&&!x.closest('dialog,[role=menu]')).at(-1);
+const near=onlyMenu?null:nav.querySelector('a[data-mind]')||nav.querySelector('a[href^="/mind/"]')||[...nav.querySelectorAll('a,button')].filter(x=>!x.hreflang&&!x.closest('dialog,[role=menu]')).at(-1);
 if(near&&near.className&&!/brand|active|cta|logo/.test(near.className))btn.className=near.className;
 btn.style.cursor='pointer';/* Junto a un enlace de texto, el botón se ve como un enlace más: misma letra, mismo color, sin caja. */if(near&&near.tagName==='A'&&!btn.className){const c=getComputedStyle(near);btn.style.cssText+=';background:none;border:0;box-shadow:none;margin:0;cursor:pointer;font:inherit;font-family:'+c.fontFamily+';font-size:'+c.fontSize+';font-weight:'+c.fontWeight+';letter-spacing:'+c.letterSpacing+';color:'+c.color+';padding:'+c.padding+';line-height:'+c.lineHeight+';text-transform:'+c.textTransform}
-if(near&&near.parentElement&&nav.contains(near)){near.after(btn);if(getComputedStyle(near).display==='inline')btn.before(' ')}else nav.append(btn);
+if(onlyMenu)document.documentElement.dataset.suiteNav='menu';else if(near&&near.parentElement&&nav.contains(near)){near.after(btn);if(getComputedStyle(near).display==='inline')btn.before(' ')}else nav.append(btn);
 let D=null;
 function make(){
  const h=document.createElement('div'),R=h.attachShadow({mode:'open'});
@@ -36,6 +39,7 @@ function make(){
  }};
 }
 btn.onclick=e=>{e.preventDefault();(D||=make()).open()};
+window.BlacklineSuiteNav={open:()=>(D||=make()).open()};
 /* Pie común: la misma línea con todos los programas al final del pie de cada página, para que se pueda pasar de uno a otro desde cualquier lugar. */
 const foot=[...document.querySelectorAll('footer')].filter(f=>!f.closest('dialog,aside,[hidden]')).at(-1);
 if(foot&&!foot.querySelector('[data-suite-foot]')){const n=document.createElement('nav');n.dataset.suiteFoot='';n.style.cssText='display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:14px 0 0;padding:10px 0 0;border-top:1px solid color-mix(in srgb,currentColor 16%,transparent);font-size:13px;line-height:1.5;flex-basis:100%;width:100%';

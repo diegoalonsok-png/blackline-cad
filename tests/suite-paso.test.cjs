@@ -74,4 +74,5 @@ test('las demás páginas reciben el menú y el pie desde el acceso a Mind, meno
  const m=read('assets/mind-link.js');assert.match(m,/add\('suite-paso\.js',\(\)=>add\('suite-nav\.js'\)\)/);assert.match(m,/\(os\|games\)/);
  const n=read('assets/suite-nav.js');assert.match(n,/data-suite-foot/);assert.match(n,/querySelector\('\[data-suite-nav\]'\)/,'no se duplica si la página ya lo carga');
  assert.doesNotMatch(read('index.html'),/suite-nav\.js/,'la interfaz de CAD2D3D no cambia');
+ assert.match(read('axo/index.html'),/suite-nav\.js\?v=2" data-place="menu"/,'Axo no suma botones a su barra medida');assert.match(n,/dataset\.place==='menu'/);assert.match(n,/window\.BlacklineSuiteNav=/);assert.match(read('axo/menu.js'),/BlacklineSuiteNav\?/);
 });

@@ -7,7 +7,7 @@ import {workspaceDetailImport} from './workspace-detail-source.mjs';
 import {dwgPlanRead,planImportReview,mergePlanImport,cleanPlanImport,importWarning} from './plan-import.mjs?v=2';
 /* Blackline Axo · pantalla. El modelo se arma en el navegador; sólo un pedido que el intérprete local no entiende, o una foto, va a la IA. */
 import {floorsOf,without,floorName} from './plantas.mjs?v=1';import {LOOKS,LOOK_NAMES} from './looks.js?v=9';import {FlatStage} from './flat.js?v=17';
-import {modeller} from './edit.js?v=fijar1';import {openingMenu} from './openings.js?v=5';import {stairMenu} from './menu-escalera.mjs?v=1';import {roofMenu} from './menu-cubierta.mjs?v=2';import {roomsLibrary} from './ambientes-axo.mjs?v=2';import {navigator_} from './nav.js?v=7';import {toolbar} from './bar.js?v=25';import {filemenu} from './menu.js?v=5';import {toSTEP,readModel} from './files.mjs';
+import {modeller} from './edit.js?v=fijar1';import {openingMenu} from './openings.js?v=5';import {stairMenu} from './menu-escalera.mjs?v=1';import {roofMenu} from './menu-cubierta.mjs?v=2';import {roomsLibrary} from './ambientes-axo.mjs?v=2';import {navigator_} from './nav.js?v=7';import {toolbar} from './bar.js?v=25';import {filemenu} from './menu.js?v=6';import {toSTEP,readModel} from './files.mjs';
 import {mountPalette} from './paleta.mjs?v=4';
 import {pieceOrder} from './pedido-pieza.mjs';
 import {pick,onPlane} from './pick.mjs';
