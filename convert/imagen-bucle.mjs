@@ -1,7 +1,7 @@
 /* Blackline · el conversor que se corrige solo (1 ene 2027).
    Prueba varias maneras de leer una imagen, dibuja cada resultado encima de la original, mide cuánto coincide,
    ajusta y vuelve a probar hasta que no mejora. Lo que funcionó con una clase de imagen queda como punto de partida para la próxima. */
-import {objeto,escena,separar,gradientes,cadenas} from './objeto-trazo.mjs?v=2';
+import {objeto,escena,separar,gradientes,cadenas} from './objeto-trazo.mjs?v=5';
 const H=Math.hypot;
 /* Hasta 1500 px: más no agrega líneas y demora. */
 function chica(rgba,w,h,max=1500){const k=Math.max(w,h)/max;if(k<=1.07)return {px:rgba,w,h,k:1};const W=Math.round(w/k),Hh=Math.round(h/k),o=new Uint8Array(W*Hh*4);for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const x0=Math.floor(x*w/W),x1=Math.max(x0+1,Math.floor((x+1)*w/W)),y0=Math.floor(y*h/Hh),y1=Math.max(y0+1,Math.floor((y+1)*h/Hh));let r=0,g=0,b=0,n=0;for(let v=y0;v<y1;v++)for(let u=x0;u<x1;u++){const i=(v*w+u)*4;r+=rgba[i];g+=rgba[i+1];b+=rgba[i+2];n++}const j=(y*W+x)*4;o[j]=r/n;o[j+1]=g/n;o[j+2]=b/n;o[j+3]=255}return {px:o,w:W,h:Hh,k:w/W}}

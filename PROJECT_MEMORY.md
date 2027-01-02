@@ -675,3 +675,10 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - El selector «Unidades» (Metros · m² / Pies y pulgadas · ft²) está en el encabezado, al lado de «Láminas con rótulo», siempre visible. Cambia el país de la lámina con su papel, sus escalas y sus cotas.
 - Falla corregida: el país mostraba Argentina por defecto aunque las cotas siguieran en pies, y pasar a IRAM no cambiaba nada. Ahora el país sale de lo que está dibujado, IRAM o ISO llevan a metros y la elección se recuerda (`blackline-sheet-region`, atada a la unidad del CAD vigente).
 - El viewport circular ofrece siempre las dos familias de escalas, métricas y americanas.
+
+## Conversor: muebles a estilógrafo, para pegar en plantas, cortes y vistas (1 ene 2027)
+- Pedido de Diego: vectorización elegante para CAD, como dibujada con estilógrafo, con detalle fino y sombra; sin color por defecto, «no 3D malo», «no caricaturas» (nada de contornos gruesos), sin deformar el mueble y con las patas derechas. Color, materiales y matices quedan como opción.
+- `convert/volumen.mjs`: `estilografo()` = calco con pulso firme (`enderezar`), patas rehechas (`patas`), plomo y nivel (`escuadra`), detalle fino (`finas`, sólo donde la foto cambia de verdad) y sombra rayada (`rayado`, capa SOMBRAS). Cuatro espesores: 0,20 / 0,13 / 0,09 / 0,05 mm. «Para imprimir a» separa las rayas medio milímetro en el papel.
+- `convert/catalogo.mjs`: una lámina con varios muebles se separa pieza por pieza, sin sombras de piso ni números; cada una se agranda, se dibuja aparte y sale como bloque con la base en el piso. No confunde plantas ni fachadas con láminas de muebles.
+- Galería: cada bloque se guarda solo en Mis bloques (Blocks y ArqAssist), también los que se abren en CAD2D3D con capa SOMBRAS. Antes pasa por `convert/filtro.mjs` (nombre + red nsfwjs en el equipo): no entra contenido sexual, y si no se puede revisar, no se guarda.
+- Styles: sin nada para mostrar abre la planta típica; un mueble elegido en el CAD se muestra con su dibujo. Las imágenes de terceros no se suben al repo.

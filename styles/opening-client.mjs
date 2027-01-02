@@ -1,6 +1,6 @@
 /* Dedicated opening worker, with an identical main-thread fallback. No
  * persistent cache; canceling a pending job also releases its allocations. */
-export function createRecognizer(read,parse,{makeWorker=()=>new Worker(new URL('./opening-worker.mjs?v=1',import.meta.url),{type:'module'})}={}){
+export function createRecognizer(read,parse,{makeWorker=()=>new Worker(new URL('./opening-worker.mjs?v=3',import.meta.url),{type:'module'})}={}){
  let worker=null,active=null,serial=0;
  const dispose=()=>{worker?.terminate();worker=null};
  const cancel=()=>{if(!active)return;const r=active;active=null;clearTimeout(r.timer);dispose();r.reject(new DOMException('Plan change','AbortError'))};
