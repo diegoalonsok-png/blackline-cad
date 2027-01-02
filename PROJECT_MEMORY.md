@@ -741,3 +741,8 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - CAD2D3D recibe `/?mode=workspace#plan=<id>` con `cad-paso.js` (abre con `CAD2D_CORE.openDrawing`, nombre y tipo reales). Axo conserva el nombre y el tipo (DWG o DXF) de lo que recibe.
 - Pasos nuevos: Axo › Archivo (planta en CAD2D3D 2D, planta a color en Styles, guardar en Mis plantas); Plans (toda planta CAD → Axo y Styles, no sólo las `amb-`; Mis plantas va a CAD2D3D en DXF sin pasar por DWG); Styles (seguir en CAD2D3D con la planta a color, levantar en Axo); Convert (DWG/DXF → Axo, DXF → Styles).
 - `assets/suite-nav.js`: botón «Suite» junto a Mind en el encabezado y una línea «Suite Blackline» al final del pie, con todos los programas en el mismo orden y el idioma en la dirección. Llega a las ~420 páginas por `assets/mind-link.js` (menos `/os/` y `/games/`). No está en la interfaz de CAD2D3D (candado) ni en Search y Mind (su propio encabezado).
+
+## Simetría de órdenes, segunda tanda (2 ene 2027)
+- 3D (`run3DCommand`): NETWORKSRF, PATCH, OFFSETSRF, EXTENDSRF, REFINE, 3DP/3DPLOT/RAPIDPROTOTYPE, GENERATESECTION, CUBE, 3DZOOM, NORTHDIR; de arquitectura GRIDADD, LEVELADD, LEVELS, BRACEADD, MEMBERADD, STRUCTUREMEMBERADD, SCHEDULEADD, SECTIONADD, VERTICALSECTION, MASSELEMENTADD, WALLCONVERT (→ WALLFROM, la selección pasa a muro), AECOBJRELUPDATE (→ BIMSYNC). RC repite la última orden.
+- 2D: las mismas abren el 3D (`CAD2D_TO_3D`); DST, TB, COLOUR, LE, MEA/MEASUREGEOM van a DIMSTYLE, TABLE, COLOR, QLEADER y DIST (`cad-comandos-plus.js`).
+- Sin equivalente todavía, y por eso sin responder: ambientes y etiquetas en el 3D (SPACEADD, TAGADD, RM, RT, TG), plano de referencia (RP), caja de sección (BX), vuelo (3DFLY). Prueba: `tests/command-parity-2027-01.test.cjs`.
