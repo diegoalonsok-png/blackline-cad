@@ -1,5 +1,5 @@
 /* Blackline · lee la imagen fuera de la pantalla, para que la página nunca se trabe. */
-import {readImage,drawing,organise,dxf,scaleOf,placed} from '/convert/plano-imagen.mjs?v=23';
+import {readImage,drawing,organise,dxf,scaleOf,placed} from '/convert/plano-imagen.mjs?v=24';
 import {claridad,resuelto} from '/convert/plano-claridad.mjs?v=2';import {leerHoja} from '/convert/plano-textos.mjs?v=2';import {withPage} from '/cad-pagina.mjs?v=1';
 import {objeto,bloqueDe,claseDe,esDibujo,objetoClaro} from '/convert/objeto-trazo.mjs?v=5';import {mejorar} from '/convert/imagen-bucle.mjs?v=4';
 import {sombreado,esTrama,enFoto} from '/hatches/de-imagen.mjs?v=2';import {armar} from '/hatches/mios.mjs';import {fill} from '/hatches/weave.mjs';

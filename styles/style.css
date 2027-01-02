@@ -32,6 +32,7 @@ button,input,select{font:inherit;color:inherit;background:var(--paper);border:1p
 .axo3 input[type=checkbox]{min-height:0;width:18px;height:18px}
 .axo3 select{width:100%;font-size:16px}
 #styles.looks i:before{inset:9px 12px;border-width:6px}
+#styles button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}#styles i{flex:none}#styles i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}#styles i.con-muestra{height:auto;aspect-ratio:8/5}#styles i.con-muestra:before,#styles i.con-muestra:after{display:none}#styles i.con-muestra img{opacity:1}
 #swatch[hidden],.side [hidden],.f[hidden],details[hidden],fieldset[hidden]{display:none!important}
 /* Paleta de muebles: flota sobre la lámina, se mueve del título y cambia de tamaño desde la esquina. */
 .axo-f{margin-top:6px;justify-self:start}
