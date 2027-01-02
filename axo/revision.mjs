@@ -1,6 +1,6 @@
 /* Una revisión para el CAD, la mesa del capataz y la transferencia a Axo.
    Cada intento vuelve al trazado original. Ninguno modifica el archivo. */
-import {fieles,puertasFieles} from './muros-declarados.mjs?v=1';
+import {fieles,puertasFieles} from './muros-declarados.mjs?v=2';
 import {raiseOf,stacked,piecesOf} from './plan.mjs';
 import {best} from './check.mjs';
 import {complete} from './muebles.mjs';

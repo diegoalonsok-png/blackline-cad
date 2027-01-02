@@ -1,5 +1,5 @@
 import {depurar} from './depurar.mjs?v=2';
-import {declaredPlan} from './muros-declarados.mjs?v=1';import {kitchenRules} from './reglas-cocina.mjs?v=2';import {dress} from './capas.mjs?v=2';import {cleanMepSymbol,mepSymbolDxfRecords,mepSymbolLayer} from './mep-symbols.mjs?v=1';
+import {declaredPlan} from './muros-declarados.mjs?v=2';import {kitchenRules} from './reglas-cocina.mjs?v=2';import {dress} from './capas.mjs?v=2';import {cleanMepSymbol,mepSymbolDxfRecords,mepSymbolLayer} from './mep-symbols.mjs?v=1';
 import {isSpiral,spiralSpec} from './spiral-stair.mjs';
 import {mepSystem,colourHex} from './mep-sheet.mjs?v=3';
 import {observedBowls} from './basin-evidence.mjs';
