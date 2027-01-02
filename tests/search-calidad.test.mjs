@@ -49,3 +49,15 @@ test("dos resultados por sitio, salvo con site:",()=>{
  const rows=[1,2,3,4].map(i=>({url:"https://tienda.example.com/ladrillo-hueco-"+i,title:"Ladrillo hueco "+i+" x18x33 espesor muro",content:"Ladrillo hueco para muro de espesor "+(8+i)+" cm, uso en tabiques y muros."}));
  assert.equal(rankSources("ladrillo hueco espesor muro",[{rows,kind:"web",source:"t"}],"es").length,2);
 });
+test("una enciclopedia para chicos queda detrás de una fuente de nivel sobre el mismo tema",()=>{
+ const rows=[
+  row("https://ninos.kiddle.co/Leonardo_da_Vinci","Leonardo da Vinci para Niños","Leonardo di ser Piero da Vinci fue un polímata florentino del Renacimiento italiano, pintor, anatomista y arquitecto."),
+  row("https://historia.example.edu/renacimiento/leonardo","Leonardo da Vinci: pintor, ingeniero y tratadista del Renacimiento","Leonardo da Vinci fue un polímata florentino del Renacimiento italiano; sus cuadernos reúnen estudios de anatomía, hidráulica y arquitectura.")];
+ const out=rankSources("Leonardo da Vinci",[{rows,kind:"web",source:"t"}],"es").map(r=>new URL(r.url).hostname);
+ assert.equal(out[0],"historia.example.edu");
+});
+test("un homónimo entre paréntesis no entra como tema relacionado ni como búsqueda sugerida",()=>{
+ const src=readFileSync(new URL("../lib/topic.mjs",import.meta.url),"utf8"),js=readFileSync(new URL("../search/search.js",import.meta.url),"utf8");
+ assert.match(src,/Un homónimo con aclaración entre paréntesis/);
+ assert.match(js,/fold\(label\)!==fold\(subject\)&&fold\(label\)!==fold\(submitted\)/);
+});
