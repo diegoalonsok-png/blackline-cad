@@ -12117,7 +12117,7 @@ function cadNonUniformInsertion(block,point,sx,sy,angle){
    if(e.h!==undefined)e.h*=ay;if(e.type==='text')e.rotation=(Number(e.rotation)||0)+angle;
    if(e.type==='dimension'&&e.style){e.style={...e.style,textHeight:(e.style.textHeight||0)*ay,arrow:(e.style.arrow||0)*ay}}
    if(e.type==='blockRef'){e.scale=(Number(e.scale)||1)*k;e.rotation=(Number(e.rotation)||0)+angle}}
-  e.blockName=block.name;delete e.id;return e;
+  if(e.type!=='blockRef')e.blockName=block.name;/* un bloque anidado conserva su nombre: pisarlo lo hacía contenerse a sí mismo */delete e.id;return e;
  });
 }
 function blockInsertionEntities(block,point,scale,angle,sxy=null){
@@ -12146,7 +12146,8 @@ function blockInsertionEntities(block,point,scale,angle,sxy=null){
   if(e.type==='text')e.rotation=(Number(e.rotation)||0)+angle;
   if(e.type==='ellipse')e.rotation=(Number(e.rotation)||0)+theta;
   if(e.type==='arc'){e.a0+=theta;e.a1+=theta}
-  e.blockName=block.name;
+  /* Un bloque anidado conserva su nombre (pisarlo lo hacía contenerse a sí mismo) y gira y escala con el que lo contiene. */
+  if(e.type==='blockRef'){e.scale=(Number(e.scale)||1)*scale;e.rotation=(Number(e.rotation)||0)+angle}else e.blockName=block.name;
   delete e.id;
   return e;
  });
@@ -14994,7 +14995,7 @@ if(validId(id)){q.delete('convertFile');history.replaceState(null,'',location.pa
 <script src="assets/cad2d-cc0-curated-web-20261123.js?v=20261123-v1"></script>
 <script src="assets/cad2d-galerias.js?v=2"></script>
 <script src="assets/cad-arq-docs.js?v=20261230-reference-details-56"></script>
-<script src="cad-capataz.js?v=20261231-capas"></script><script src="cad-norte.js?v=1"></script><script src="cad-ordenes.js?v=20261226-bloques"></script><script src="cad-lamina-auto.js?v=4"></script><script defer src="/assets/ambientes/franja.js?v=20270101-ambientes-105"></script><script defer src="cad-ambientes.js?v=20270101-ambientes-105"></script><script src="cad-atajos.js?v=20261225a"></script><script src="cad-arq-pro.js?v=20270101-unidades"></script>
+<script src="cad-capataz.js?v=20261231-capas"></script><script src="cad-norte.js?v=1"></script><script src="cad-ordenes.js?v=20261226-bloques"></script><script src="cad-lamina-auto.js?v=4"></script><script defer src="/assets/ambientes/franja.js?v=20270101-ambientes-105"></script><script defer src="cad-ambientes.js?v=20270102"></script><script src="cad-atajos.js?v=20261225a"></script><script src="cad-arq-pro.js?v=20270101-unidades"></script>
 <script src="cad-dxf-proxy-2d.js?v=20261203-aec-v2"></script>
 <script src="cad-dxf-parser.js?v=20261229-import-report-1"></script>
 <script src="cad-import-report.js?v=1"></script>
