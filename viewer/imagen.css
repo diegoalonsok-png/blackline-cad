@@ -82,3 +82,4 @@ body[data-start=yes] main,body[data-image=yes] main{position:relative}
 
 .image-hatch{display:grid;gap:10px}.image-hatch[open]>*{margin-top:10px}.hatch-view{border:1px solid #c9ced2;border-radius:6px;background:#fff;overflow:hidden;aspect-ratio:4/3}.hatch-view:empty{display:none}.hatch-view svg{display:block;width:100%;height:100%}#image-stage .image-hatch input[type=range]{flex:1;min-width:0;width:auto}#image-stage .image-hatch .go{width:100%}#image-stage .image-hatch .trio .go{width:auto}
 #image-stage .image-hatch,#image-hatch>*{max-width:100%;min-width:0}#image-stage #hatch-note{color:#3f484f;font-size:.88rem;line-height:1.45;white-space:normal;width:100%;margin:10px 0 0}.image-hatch::details-content{min-width:0;max-width:100%}#image-step-4{min-width:0;align-items:stretch}
+#image-stage .trio.cuatro{grid-template-columns:repeat(4,1fr)}#image-stage .trio.cuatro .go{padding:0 6px}
