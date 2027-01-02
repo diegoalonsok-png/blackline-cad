@@ -1,6 +1,14 @@
 # Memoria técnica compartida — CAD2D3D BIM by Blackline
 Fecha inicial: 2026-11-28. Registro de coordinación, no auditoría exhaustiva.
 
+## Conversor de imagen: primero la escala y los muros (2027-01-02)
+- Orden fijo: cotas → escala exacta → muros pintados de negro → ventanas y puertas en los huecos → muebles como bloques en su medida real. `convert/plano-textos.mjs` (`leerHoja`), `convert/plano-pintar.mjs`, `convert/plano-imagen.mjs`.
+- Las cotas se leen en la imagen original (`ori`), no en la copia ampliada de trabajo: ampliada se emborronan y la escala sale mal.
+- Este camino entra sólo con 3 cotas o más que coinciden; sin ellas sigue la lectura anterior.
+- `convert/plano-claridad.mjs`: avisa cuando los muros son gris claro, hay mucha línea fina o la imagen es chica.
+- Pendiente: puertas corredizas (hoja paralela al muro, sin arco), puertas de arco punteado, escaleras leídas como muebles.
+- ArqAssist: los ambientes propios usan el SVG como dibujo y como miniatura; `paintWeb` los muestra y marca el botón del ambiente buscado.
+
 ## Objetivo del responsable
 Elevar CAD2D3D BIM (https://blackline-cad.org/) de la valoración de referencia indicada por el usuario de 8,20/10 a 9,85/10. Ambas cifras son referencia y objetivo del responsable, no medición independiente. Comparar con CAD web y flujos profesionales CAD/BIM; conservar diseño, inglés predeterminado, rapidez y gratuidad.
 
