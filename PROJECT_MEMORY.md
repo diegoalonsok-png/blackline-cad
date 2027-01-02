@@ -745,7 +745,7 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 ## Simetría de órdenes, segunda tanda (2 ene 2027)
 - 3D (`run3DCommand`): NETWORKSRF, PATCH, OFFSETSRF, EXTENDSRF, REFINE, 3DP/3DPLOT/RAPIDPROTOTYPE, GENERATESECTION, CUBE, 3DZOOM, NORTHDIR; de arquitectura GRIDADD, LEVELADD, LEVELS, BRACEADD, MEMBERADD, STRUCTUREMEMBERADD, SCHEDULEADD, SECTIONADD, VERTICALSECTION, MASSELEMENTADD, WALLCONVERT (→ WALLFROM, la selección pasa a muro), AECOBJRELUPDATE (→ BIMSYNC). RC repite la última orden.
 - 2D: las mismas abren el 3D (`CAD2D_TO_3D`); DST, TB, COLOUR, LE, MEA/MEASUREGEOM van a DIMSTYLE, TABLE, COLOR, QLEADER y DIST (`cad-comandos-plus.js`).
-- Sin equivalente todavía, y por eso sin responder: ambientes y etiquetas en el 3D (SPACEADD, TAGADD, RM, RT, TG), plano de referencia (RP), caja de sección (BX), vuelo (3DFLY). Prueba: `tests/command-parity-2027-01.test.cjs`.
+- Sin equivalente todavía, y por eso sin responder: plano de referencia (RP), caja de sección (BX), vuelo (3DFLY). Ambientes y etiquetas ya tienen (ver abajo). Prueba: `tests/command-parity-2027-01.test.cjs`.
 
 ## Muros unidos en el IFC (2 ene 2027)
 - `axo/ifc-uniones.mjs` (`uniones`): cada punta de muro que toca otro muro es una unión `IfcRelConnectsPathElements`, en la punta (ATSTART/ATEND, esquina o muro a continuación) o a lo largo (ATPATH, la T). Paralelos separados, otro nivel u otra altura no se unen. La misma función está copiada en `cad3d-lab.js` (`cad3dWallJoins`) para el IFC4 del 3D; `tests/ifc-uniones.test.mjs` comprueba que den lo mismo.
@@ -757,3 +757,9 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Comprobado en Node: la casa de prueba de 2 niveles da plantas por nivel, cuatro fachadas, axonometría y planilla (`tests/cad3d-juego-laminas.test.mjs`).
 
 - El .3djson que llega del 3D abre Axo con `openFile(f,{fresh:true})`: reemplaza el proyecto que Axo tenía guardado, no se suma a él (antes los muros del 3D caían dentro de la casa anterior).
+
+## Ambientes y etiquetas en el 3D (2 ene 2027)
+- `cad3d-locales.js` (`window.BlacklineCAD3DRooms`), último de la lista de carga del 3D en `index.html`. Se engancha a `hooks.command`: LOCAL, LOCALES, ROOM, RM, SPACE, SPACEADD, SPACEAUTOGENERATE, AMBIENTES → locales de todos los niveles; ROOMTAG/RT muestra u oculta los rótulos; TAGADD/TG/TAG/ETIQUETA → códigos P/V de las aberturas. `OFF` oculta.
+- No es una lectura nueva: usa `roomsOf` de `/axo/rooms.mjs` (la de las láminas de Axo) con `finishRects`, y el contorno sale de unir esos rectángulos (`outline`). Número por nivel: 101…, 201…. Los códigos de aberturas salen de `openingTypes`, los mismos de la planilla de carpinterías.
+- Rótulo chico sobre el piso del ambiente (nombre y m² o ft²), contorno punteado celeste; un clic en el nombre lo cambia. Con corte horizontal sólo se ven los del nivel cortado. Se recalcula solo al cambiar muros o equipamiento.
+- `cad3dSpacesFromCAD2D()` da los locales del 2D y, si el modelo no viene del 2D, los del 3D: así llegan al IFC4 (IfcSpace por nivel) y al cómputo. Se guardan en el .3DJSON (`spaces: {on, tags, names}`). Prueba: `tests/cad3d-locales.test.mjs`.
