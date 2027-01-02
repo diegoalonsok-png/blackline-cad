@@ -36,7 +36,7 @@ export function asksProgram(q,P){if(!P)return null;const s=flat(q).replace(/²/g
  if(/\b(?:arm\w*|gener\w*|hac\w*|haz|dibuj\w*|cre\w*|dale|listo|ok|si|adelante|construi\w*|pas\w*|quiero|build|make|draw|go|yes|create)\b/.test(s)&&(s.split(' ').length<5||F.length)&&!find.length&&!/\b(?:bloque|lamina|informe|imagen)\b/.test(s))return {do:'build',P:{...Q,formats:F.length?F:Q.formats}};return null}
 /** Arma la planta: ArqAssist la distribuye, el capataz la revisa, y se rematan muebles, toilette, medidas pedidas y rótulos.
     K: {engine, parse, raw, attend, es, step}. Devuelve {dxf, area, rows, left}. */
-export async function make(P,K){const {engine,parse,raw,es}=K,step=K.step||(()=>{}),[M,A,F]=await Promise.all([import('../mind/medidas.mjs?v=1'),import('../mind/ambiente-plano.mjs?v=2'),import('./rematar.mjs?v=1')]),centres=d=>A.centres(d,raw);let r=null,left=[],card=null,dxf='';
+export async function make(P,K){const {engine,parse,raw,es}=K,step=K.step||(()=>{}),[M,A,F]=await Promise.all([import('../mind/medidas.mjs?v=2'),import('../mind/ambiente-plano.mjs?v=2'),import('./rematar.mjs?v=1')]),centres=d=>A.centres(d,raw);let r=null,left=[],card=null,dxf='';
  const more=['laundry','study','garage'].filter(k=>P.rooms.some(q=>q.k===k));for(const skip of more.length?[[],['garage'],more]:[[]]){try{r=await engine.models(sentence(P,skip))}catch(e){if(typeof console!=='undefined')console.warn('PROGRAMA',e.message);continue}for(const c of r.cards||[])try{dxf=await engine.dxf(c.i);card=c;break}catch(e){console.warn('PROGRAMA',e.message)}if(card){left=[...new Set([...skip.map(k=>es?TYPES[k].es:TYPES[k].en),...(r.omitted||[])])];break}}
  if(!card)return null;
  if(K.attend)try{const a=await K.attend(dxf);if(a?.dxf)dxf=a.dxf}catch(e){console.warn('CAPATAZ',e)}

@@ -1,7 +1,7 @@
 /* Blackline · cada cosa de la planta en su bloque, con su nombre y su capa (2 ene 2027).
    Entra un DXF cualquiera, aunque todo venga en líneas sueltas; sale el mismo dibujo, sin mover un trazo, con autos, camas, sanitarios, placares,
    puertas y ventanas como bloques. Lo que ya era bloque con nombre queda igual. Se usa al traer plantas del stock, al abrir en Axo y al bajar DXF o DWG. */
-import {plan2D,speaks,PIECE_LAYERS,styleOf} from './capas.mjs?v=2';import {planOf,famOf} from './plan.mjs?v=15';
+import {plan2D,speaks,PIECE_LAYERS,styleOf} from './capas.mjs?v=2';import {planOf,famOf} from './plan.mjs?v=16';
 const R=Math.PI/180,MM={0:0,1:25.4,2:304.8,4:1,5:10,6:1000};
 function records(text){const l=text.split(/\r\n|\r|\n/),out=[];let r=null;for(let i=0;i+1<l.length;i+=2){const c=+l[i],v=l[i+1];if(c===0){r={t:v.trim(),g:[]};out.push(r)}r?r.g.push([c,v]):out.push(r={t:'',g:[[c,v]]})}return out}
 const str=(r,c)=>{for(const q of r.g)if(q[0]===c)return q[1].trim();return ''},one=(r,c,d)=>{for(const q of r.g)if(q[0]===c)return +q[1];return d},put=(r,c,v)=>{const q=r.g.find(q=>q[0]===c);if(q)q[1]=v;else r.g.push([c,v])};
