@@ -1,7 +1,7 @@
 /* Detalle de cada baño (31 dic 2026): planta y corte a 1:20 o 1:25, con los caños a su diámetro exterior real, codos, ramales, pendientes,
    alturas de salida y cotas a los ejes. El nombre de cada caño sale del material elegido (PVC, polipropileno, hidrobronce, cobre…).
    Todo se lee de la red calculada en aguas.mjs: el detalle nunca contradice al plano general. Metros → mm de papel. */
-import {SYSTEMS,pipeText,bothSizes,nameOf,metres,slopeUS} from './aguas.mjs?v=16';import {planWater,profile,merge,outletsOf,heightsOf,heightDims,chain,sym,ring,ink,PIPE_EDGE,DEEP,PH,inches} from './aguas-lamina.mjs?v=18';import {pipework,pipeArt,outer} from './accesorios.mjs?v=3';
+import {SYSTEMS,pipeText,bothSizes,nameOf,metres,slopeUS} from './aguas.mjs?v=18';import {planWater,profile,merge,outletsOf,heightsOf,heightDims,chain,sym,ring,ink,PIPE_EDGE,DEEP,PH,inches} from './aguas-lamina.mjs?v=19';import {pipework,pipeArt,outer} from './accesorios.mjs?v=3';
 const F=n=>(Math.round(n*100)/100).toString(),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 /** Baños de la casa, en orden de piso: los ambientes con inodoro, ducha o bañera. */
 export function bathsOf(E){const out=[];E.floors.forEach((L,f)=>{for(const r of L.rooms){const F_=E.fixtures.filter(q=>q.floor===f&&q.room===r);if(!F_.some(q=>/^(wc|shower|tub)$/.test(q.k)))continue;const S=r.spans?.length?r.spans:null,e=Math.sqrt(r.area)/2,b=S?[Math.min(...S.map(q=>q.x0)),Math.min(...S.map(q=>q.y0)),Math.max(...S.map(q=>q.x1)),Math.max(...S.map(q=>q.y1))]:[r.x-e,r.y-e,r.x+e,r.y+e];out.push({f,r,b,F:F_,i:out.length})}});return out}
