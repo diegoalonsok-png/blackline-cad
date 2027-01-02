@@ -596,7 +596,7 @@ async function askDirect(q,language,ticket,signal){
  const box=$("overview"),wait=el("p",tr("Reading the sources…","Leyendo las fuentes…"));wait.className="overview-wait";box.replaceChildren(el("h2",tr("Answer","Respuesta")),wait);let d=null;
  try{const res=await fetch("/search/answer",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal,body:JSON.stringify({q,lang:language,past:talked})});if(res.ok)d=await res.json()}catch{}
  if(ticket!==epoch)return null;box.replaceChildren();const src=(d?.sources||[]).filter(x=>/^https:\/\/(?:es|en)\.wikipedia\.org\//.test(x.url));if(!d?.parts?.length||src.length!==d.sources.length)return d;
- paintAnswer(box,el("h2",tr("Answer","Respuesta")),d.parts,src);firstAnswerMs??=performance.now()-asking.at;d.done=true;talked=[...talked,{q:String(d.query||q).slice(0,300),a:d.parts.flat().map(x=>x.text).join(" ").slice(0,900)}].slice(-3);if(d.sums?.length){const c=el("p",d.sums.join("  ·  "));c.className="answer-sums";box.querySelector("p").after(c)}if(report)showCounts();return d;
+ paintAnswer(box,el("h2",tr("Answer","Respuesta")),d.parts,src);firstAnswerMs??=performance.now()-asking.at;d.done=true;if(!src.length&&d.kind==="think"&&!d.sums?.length)d.ungrounded=true;talked=[...talked,{q:String(d.query||q).slice(0,300),a:d.parts.flat().map(x=>x.text).join(" ").slice(0,900)}].slice(-3);if(d.sums?.length){const c=el("p",d.sums.join("  ·  "));c.className="answer-sums";box.querySelector("p").after(c)}if(report)showCounts();return d;
 }
 function paintAnswer(box,h,parts,src){
  box.replaceChildren(h);const used=new Set();
@@ -605,15 +605,36 @@ function paintAnswer(box,h,parts,src){
  if(!used.size)return void box.append(el("small",tr("Answered by AI without consulting sources. Check anything important. You can keep asking.","Respondido por IA sin consultar fuentes. Verificá lo importante. Podés seguir preguntando.")));
  box.append(list,el("small",tr("Written by AI from these sources. It can be wrong: open them to check.","Escrito por IA a partir de estas fuentes. Puede equivocarse: abrilas para comprobar.")));
 }
+// Extracto como en un buscador: unas dos líneas alrededor de lo buscado, cortadas en palabra entera, con lo buscado en negrita.
+const SMALLW=new Set("the and for with from that this what who how when where which are was were del las los una uno con por para que como sobre entre desde quien cual cuando donde esta este son fue les des une pour dans qui est".split(" "));
+function excerptOf(text,q,max=300){
+ const t=String(text||"").replace(/\s+/g," ").trim(),f=fold(t),keys=[...new Set((fold(q).match(/[\p{L}\p{N}]{3,}/gu)||[]).filter(w=>!SMALLW.has(w)))];
+ let a=0,b=t.length;
+ if(t.length>max){
+  const hits=keys.map(k=>f.indexOf(k)).filter(i=>i>=0),at=hits.length?Math.min(...hits):0;
+  if(at>=max*.45){const dot=t.lastIndexOf(". ",at-1);a=dot>=0&&at-dot<max*.45?dot+2:Math.max(0,t.indexOf(" ",at-Math.round(max*.35))+1)}
+  b=Math.min(t.length,a+max);if(b<t.length){const cut=t.lastIndexOf(" ",b);if(cut>a+max*.6)b=cut}
+ }
+ const p=el("p");p.className="snippet";if(a>0)p.append("…");
+ const part=t.slice(a,b),fp=f.length===t.length?f.slice(a,b):"";
+ // Negrita sólo si el texto plegado conserva las posiciones (sin letras que cambien de largo al quitar acentos).
+ const marks=[];if(fp)for(const k of keys){let i=-1;while((i=fp.indexOf(k,i+1))>=0){const s0=i;let e0=i+k.length;if(s0>0&&/[\p{L}\p{N}]/u.test(fp[s0-1]))continue;while(e0<fp.length&&e0-s0<k.length+3&&/[\p{L}]/u.test(fp[e0]))e0++;if(e0<fp.length&&/[\p{L}]/u.test(fp[e0]))continue;marks.push([s0,e0])}}
+ marks.sort((x,y)=>x[0]-y[0]);let pos=0;
+ for(const [s0,e0] of marks){if(s0<pos)continue;if(s0>pos)p.append(part.slice(pos,s0));p.append(el("b",part.slice(s0,e0)));pos=e0}
+ p.append(part.slice(pos));if(b<t.length)p.append("…");
+ return p;
+}
 function render(research){
  lastResearch=research;
  const results=$("results"),summary=$("research");
  results.replaceChildren();summary.replaceChildren();
  const topicRow=rows.find(r=>r.entity&&r.content),theme=topicRow||analysis?.question&&asking?.about&&rows.find(r=>r.source==="Wikipedia"&&r.content&&entityKey(r.title)===entityKey(asking.about)),near=theme&&(theme===topicRow?!analysis?.question:true)?aboutTopic(theme,analysis?.question?asking.about:submitted):null;
- let ordered=rows.map((r,i)=>({r,s:(r.entity?20:0)+(near&&!r.entity&&!r.local?Math.min(9,near(r))*.12-(r.source==="Wikipedia"?.55:0):0)+(weights.get(new URL(r.url).hostname)||0)*.05-i/Math.max(1,rows.length)}))
+ let ordered=rows.map((r,i)=>({r,s:(r.entity?20:0)+(near&&!r.entity&&!r.local?Math.min(9,near(r))*.12-(r.source==="Wikipedia"?.55:0):0)+(weights.get(new URL(r.url).hostname)||0)*.05+(r.quality||0)*4-i/Math.max(1,rows.length)}))
   .sort((a,b)=>b.s-a.s).map(x=>x.r);
  // Con suficientes páginas que hablan del tema, las que sólo comparten el nombre no se muestran.
  if(near){const good=ordered.filter(r=>r.entity||r.local||near(r)>=2);if(good.length>=6)ordered=good}
+ // Con seis fuentes serias o más, las copias, los ensayos vendidos, los sitios de frases y las fichas de tienda no ocupan lugar.
+ {const serious=ordered.filter(r=>r.local||r.entity||(r.quality||0)>-.15);if(serious.length>=6)ordered=serious}
  const featured=topicRow;
  // La ficha del tema va primero; la biblioteca de planos, enseguida después, salvo que se haya pedido un plano.
  const main=$("catalogue").parentElement;if(main){const lib=cadQuery?.catalogue||!featured;main.insertBefore($("catalogue"),lib?$("localSummary"):$("next"))}
@@ -661,7 +682,7 @@ function render(research){
   const name=new URL(r.url).hostname.replace(/^www\./,"");
   const info=el("small","["+(i+1)+"] "+name+(r.kind==="academic"?tr(" · catalog"," · catálogo"):""));
   card.append(info,link(r.url,r.title||name));
-  if(r.content)card.append(el("p",r.local?T(r.content):r.content));
+  if(r.content)card.append(r.local?el("p",T(r.content)):excerptOf(r.content,submitted));
   if($("learn").checked&&!r.local){const b=el("button",T("Fuente útil"));b.onclick=()=>learnResult(r,ordered,b);card.append(b)}
   cards.append(card);
  }
@@ -697,12 +718,15 @@ async function showNext(q){const n=NEXT.find(x=>x[0].test(fold(q))),box=$("next"
  // Si lo que se escribió es un trabajo que Mind sabe hacer, se ofrece eso primero.
  try{const w=(await import("/mind/explorar.mjs?v=7")).asks(q),c=w&&MIND_DOES[w.do];if(!c||fold($("q").value).trim()!==fold(q).trim())return;const d=el("div");d.append(el("small","Blackline Mind"),el("b",tr(c[0],c[1])),el("span",tr(c[2],c[3])));const a=el("a",tr("Do it in Mind","Hacerlo en Mind")+" →");a.href="/mind/?lang="+tr("en","es")+"#run="+encodeURIComponent(q);a.onclick=()=>{a.href=toMind(q,false)};box.replaceChildren(d,a)}catch(e){console.warn("MIND",e)}}
 // Resumen con IA sobre los resultados ya visibles. Si no alcanza o no hay cupo, quedan los extractos citados.
-async function showOverview(q,ticket,signal){
+// Con «ground», la respuesta ya escrita sin fuentes queda a la vista y sólo se reemplaza si los enlaces encontrados la respaldan con citas.
+async function showOverview(q,ticket,signal,ground=false){
  const src=rows.filter(r=>!r.local&&(r.kind==="web"||!r.kind)&&r.content?.length>60).slice(0,5),box=$("overview");if(src.length<2)return;
- const h=el("h2",tr("AI overview","Resumen con IA")),wait=el("p",tr("Reading the sources…","Leyendo las fuentes…"));wait.className="overview-wait";box.replaceChildren(h,wait);
+ const h=el("h2",ground?tr("Answer","Respuesta"):tr("AI overview","Resumen con IA")),wait=el("p",tr("Reading the sources…","Leyendo las fuentes…"));wait.className="overview-wait";
+ if(ground){const note=box.querySelector(":scope>small:last-child");if(note)note.textContent=tr("Checking it against the sources found…","Contrastándola con las fuentes encontradas…")}else box.replaceChildren(h,wait);
  let parts=[];
- try{const res=await fetch("/search/overview",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal,body:JSON.stringify({q,lang,sources:src.map(({title,content})=>({title,content:content.slice(0,900)}))})});if(res.ok)parts=(await res.json()).parts||[]}catch{}
- if(ticket!==epoch)return;if(!parts.length)return box.replaceChildren();
+ try{const res=await fetch("/search/overview",{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal,body:JSON.stringify({q,lang,...(ground?{purpose:"mind-web"}:{}),sources:src.map(({title,content})=>({title,content:content.slice(0,900)}))})});if(res.ok)parts=(await res.json()).parts||[]}catch{}
+ if(ticket!==epoch)return;
+ if(!parts.length){if(!ground)return box.replaceChildren();const note=box.querySelector(":scope>small:last-child");if(note)note.textContent=tr("Answered by AI: the sources found do not confirm it. Check anything important. You can keep asking.","Respondido por IA: las fuentes encontradas no la confirman. Verificá lo importante. Podés seguir preguntando.");return}
  paintAnswer(box,h,parts,src);
  $("research").querySelector(":scope>small:only-child")?.remove();
 }
@@ -780,7 +804,7 @@ $("form").addEventListener("submit",async e=>{
    activeAgent=data.agent;
    remote=data.results.slice(0,60).flatMap(r=>{
     const u=clean(r?.url);
-    return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind,
+    return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind,quality:Math.max(-.5,Math.min(.5,+r.quality||0)),
       ...($("learn").checked&&validVector(r.features)?{features:r.features}:{})}]:[];
    });
    answer=(Array.isArray(data.answer)?data.answer:[]).flatMap(a=>{const u=clean(a?.url);return u&&typeof a.text==="string"&&remote.some(r=>r.url===u.href&&r.content.includes(a.text))?[{url:u.href,text:a.text}]:[]}).slice(0,3);
@@ -800,7 +824,7 @@ $("form").addEventListener("submit",async e=>{
    if(remote.filter(r=>near(r)>=2).length<6)try{
     const name=theme.title.replace(/\s*\([^)]*\)$/,""),full=(name+" "+theme.description.replace(/\([^)]*\)/g,"")).replace(/\s+/g," ").trim().slice(0,110);
     const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({q:full,lang:theme.lang||language,category:"general",research:true})});
-    if(res.ok){const data=await res.json();if(ticket!==epoch)return;remote=mergeResults((data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind}]:[]}),remote)}
+    if(res.ok){const data=await res.json();if(ticket!==epoch)return;remote=mergeResults((data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind,quality:Math.max(-.5,Math.min(.5,+r.quality||0))}]:[]}),remote)}
    }catch{}
    if(ticket!==epoch)return;
   }
@@ -812,18 +836,18 @@ $("form").addEventListener("submit",async e=>{
   // Con pocos enlaces, se busca otra vez con la pregunta ya corregida.
   if(typeof told?.query==="string"&&remote.length<4&&fold(told.query)!==fold(q))try{
    const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(6000),body:JSON.stringify({q:told.query,lang:language,category:"general",research:true})});
-   if(res.ok){const data=await res.json();if(ticket!==epoch)return;remote=mergeResults((data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind}]:[]}),remote);serverOK=true;paint()}
+   if(res.ok){const data=await res.json();if(ticket!==epoch)return;remote=mergeResults((data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind,quality:Math.max(-.5,Math.min(.5,+r.quality||0))}]:[]}),remote);serverOK=true;paint()}
   }catch{}
   if(ticket!==epoch)return;
   // Si los enlaces no hablan de todo lo que se preguntó, reformula y busca de nuevo; entra sólo lo que mejora.
   if(!quantum&&window.BlacklineBucle&&!analysis?.constraints.active&&!drawingSearch&&["all","web"].includes(scope)&&q.trim().split(/\s+/).length>1&&!ctrl.signal.aborted)try{
-   const B=window.BlacklineBucle,parse=data=>(data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind}]:[]});
+   const B=window.BlacklineBucle,parse=data=>(data.results||[]).slice(0,30).flatMap(r=>{const u=clean(r?.url);return u?[{url:u.href,title:String(r.title||"").slice(0,300),content:String(r.content||"").slice(0,1200),source:String(r.source||"").slice(0,60),kind:r.kind,quality:Math.max(-.5,Math.min(.5,+r.quality||0))}]:[]});
    await B.mejorar({q,rows:remote,vigente:()=>ticket===epoch&&!ctrl.signal.aborted,unir:(a,b)=>mergeResults(a,b),
     buscar:async x=>{const res=await fetch(endpoint(),{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},signal:AbortSignal.any?.([ctrl.signal,AbortSignal.timeout(6000)])||ctrl.signal,body:JSON.stringify({q:x,lang:language,category:"general",research:true})});return res.ok?parse(await res.json()):[]},
     alMejorar:r=>{remote=r;serverOK=true;paint()}});
   }catch{}
   if(ticket!==epoch)return;
-  if(!quantum&&!$("localOnly").checked&&["all","web"].includes(scope)&&(analysis?.question||!theme&&q.trim().split(/\s+/).length>1)&&!analysis?.constraints.active&&!drawingSearch&&!told?.done)showOverview(q,ticket,AbortSignal.timeout(20000));
+  if(!quantum&&!$("localOnly").checked&&["all","web"].includes(scope)&&(analysis?.question||!theme&&q.trim().split(/\s+/).length>1)&&!analysis?.constraints.active&&!drawingSearch&&(!told?.done||told.ungrounded))showOverview(q,ticket,AbortSignal.timeout(20000),!!told?.ungrounded);
   if(!quantum&&!analysis?.constraints.active&&!drawingSearch&&directOK&&!ctrl.signal.aborted&&rows.some(r=>!r.local)&&simpleSubject(q)){
    const featured=rows.find(r=>r.entity);
    try{
@@ -952,4 +976,6 @@ document.addEventListener("keydown",e=>{
 });
 
 // Una pregunta que llega desde el CAD viene después del «#», que el navegador no envía al servidor.
+// Una dirección con ?q= (la de los motores de búsqueda del navegador) se pasa al «#» y se borra de la barra antes de buscar, para que la pregunta no quede en el historial del servidor.
+{const sp=new URLSearchParams(location.search),v=sp.get("q");if(v&&!location.hash){sp.delete("q");history.replaceState(null,"",location.pathname+(sp.toString()?"?"+sp:"")+"#q="+encodeURIComponent(v.slice(0,300)))}}
 {const m=/^#q=(.+)$/.exec(location.hash);if(m){let q="";if(new URLSearchParams(location.search).get("scope")==="images"){scope="images";updateScopes()}try{q=decodeURIComponent(m[1]).slice(0,300)}catch{}history.replaceState(null,"",location.pathname+location.search);if(q){$("q").value=q;$("q").dispatchEvent(new Event("input",{bubbles:true}));addEventListener("load",()=>setTimeout(()=>$("form").requestSubmit(),50))}}}
