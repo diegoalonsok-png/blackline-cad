@@ -41,6 +41,11 @@ Elevar CAD2D3D BIM (https://blackline-cad.org/) de la valoración de referencia 
 - **Bucles:** recuperar la memoria anterior, experimentar, corregir, medir y conservar únicamente mejoras verificadas; limitar iteraciones y recursos, descartar regresiones y evitar duplicaciones.
 - **Trabajo en el que puedes confiar:** exigir evidencia reproducible, trazabilidad de commits, pruebas y estado de despliegue; declarar incertidumbres y bloqueos. No equiparar autoevaluación con validación independiente.
 
+## 2027-01-02 UTC — Mind y Styles, galería compartida de plantas (PR #1185)
+- Ambas aplicaciones leen los 41 estilos de planta de styles/plan-catalogue.mjs. La galería común presenta seis muestras por página sobre la planta elegida. Mind reconoce los números y los nombres en español e inglés. Styles conserva el estilo inicial Amarillo y su catálogo aparte para vistas 3D.
+- Abrir en Styles y Abrir en Mind pasan la fuente DXF original, el estilo, la escala y los colores personalizados dentro del mismo navegador y origen. Cada envío usa su propio identificador y se retira al aceptarse. Los controles de presentación de cada programa son locales. Analizar con Mind sigue disponible por separado.
+- Se renderizaron 41 estilos sobre tres plantas. SVG, PNG, JPG y PDF conservan los efectos. DWG y DXF usan capas y colores del motor CAD. Las pruebas cubren el retorno al original, los nombres, la lectura de DWG y DXF y el intercambio local. El editor queda intacto.
+
 ## 2026-11-28 — Cocinas residenciales DXF
 - Ocho variantes ref-kitchen-* añadidas en assets/arq-room-cad/v1, índice compartido por galería y ArqAssist; 826 entidades LINE/ARC/CIRCLE en metros, vistas SVG de la misma geometría. Reconstrucciones aproximadas de referencias, no calcos exactos. Capas A-WALLS, A-DOORS, A-WINDOWS, A-CASEWORK, A-EQUIPMENT, A-FIXTURES, A-FURNITURE. Entidades editables; no son bloques paramétricos nativos.
 - Índice 74cf164 y revisión de accesos 02c89c4; cad-block-browser.js 9b88839 actualiza caché del catálogo y ruta de búsquedas de ambientes. Las ocho plantas se leyeron con el parser real sin avisos, dos revisiones adicionales conservaron número de entidades y unidad.
