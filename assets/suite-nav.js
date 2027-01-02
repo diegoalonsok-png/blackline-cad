@@ -17,7 +17,7 @@ const sync=()=>{btn.textContent=T('Suite','Suite');btn.title=T('All the programs
 /* Toma el aspecto de los botones o enlaces vecinos, para no desentonar con cada encabezado. */
 const near=nav.querySelector('a[data-mind]')||nav.querySelector('a[href^="/mind/"]')||[...nav.querySelectorAll('a,button')].filter(x=>!x.hreflang&&!x.closest('dialog,[role=menu]')).at(-1);
 if(near&&near.className&&!/brand|active|cta|logo/.test(near.className))btn.className=near.className;
-btn.style.cursor='pointer';
+btn.style.cursor='pointer';/* Junto a un enlace de texto, el botón se ve como un enlace más: misma letra, mismo color, sin caja. */if(near&&near.tagName==='A'&&!btn.className){const c=getComputedStyle(near);btn.style.cssText+=';background:none;border:0;box-shadow:none;margin:0;cursor:pointer;font:inherit;font-family:'+c.fontFamily+';font-size:'+c.fontSize+';font-weight:'+c.fontWeight+';letter-spacing:'+c.letterSpacing+';color:'+c.color+';padding:'+c.padding+';line-height:'+c.lineHeight+';text-transform:'+c.textTransform}
 if(near&&near.parentElement&&nav.contains(near)){near.after(btn);if(getComputedStyle(near).display==='inline')btn.before(' ')}else nav.append(btn);
 let D=null;
 function make(){

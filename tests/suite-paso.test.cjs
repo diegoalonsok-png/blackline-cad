@@ -44,14 +44,14 @@ test('CAD2D3D abre la planta que llega por #plan= con su nombre y borra sólo es
  const store=cacheStore(),opened=[];let loaded=null;
  await (await store.api.open()).put('/axo/paso/abc1234567',new Response(DXF,{headers:{'x-name':encodeURIComponent('Casa Pilar.dxf')}}));
  await (await store.api.open()).put('/axo/paso/otra123456',new Response(DXF));
- const w={location:{hash:'#plan=abc1234567',pathname:'/',search:'?mode=workspace'},history:{replaceState:(a,b,u)=>{w.location.hash='';opened.push(u)}},document:{readyState:'complete',documentElement:{lang:'es'},getElementById:()=>({})},caches:store.api,File,Blob,TextDecoder,console,setTimeout:later,addEventListener(){},CAD2D_CORE:{state:{},toast(){}},loadDrawingFile:async f=>{loaded=f}};
+ const w={location:{hash:'#plan=abc1234567',pathname:'/',search:'?mode=workspace'},history:{replaceState:(a,b,u)=>{w.location.hash='';opened.push(u)}},document:{readyState:'complete',documentElement:{lang:'es'},getElementById:()=>({})},caches:store.api,File,Blob,TextDecoder,console,setTimeout:later,addEventListener(){},CAD2D_CORE:{state:{},toast(){},openDrawing:async f=>{loaded=f}}};
  w.window=w;vm.runInNewContext(read('cad-paso.js'),w);
  for(let i=0;i<50&&!loaded;i++)await wait(10);await wait(10);
  assert.ok(loaded);assert.equal(loaded.name,'Casa Pilar.dxf');assert.equal(await loaded.text(),DXF);assert.deepEqual(opened,['/?mode=workspace']);
  assert.equal(store.m.has('/axo/paso/abc1234567'),false);assert.equal(store.m.has('/axo/paso/otra123456'),true,'no toca las planta de otros');
 });
 test('CAD2D3D carga el receptor; Axo conserva el nombre y el tipo de lo que recibe',()=>{
- assert.match(read('index.html'),/cad-transferir\.js[^"]*"><\/script><script src="cad-paso\.js/);
+ assert.match(read('index.html'),/cad-transferir\.js[^"]*"><\/script><script src="cad-paso\.js/);assert.match(read('index.html'),/openDrawing:f=>loadDrawingFile\(f\)/);
  const a=read('axo/app.js');assert.match(a,/headers\.get\('x-name'\)/);assert.doesNotMatch(a,/new File\(\[await r\.blob\(\)\],'plano\.dxf'\)/);
  assert.match(a,/async function planDXF\(/);assert.match(a,/window\.BlacklineAxoPass=/);assert.match(read('axo/menu.js'),/BlacklineAxoPass\?\.\('cad'\)[^]*BlacklineAxoPass\?\.\('styles'\)[^]*BlacklineAxoPass\?\.\('keep'\)/);
  assert.match(read('axo/index.html'),/suite-paso\.js[^]*cad-mis-plantas\.js[^]*app\.js/);

@@ -10,7 +10,7 @@ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 const es=()=>(g.BlacklineUILanguage?.getLanguage?.()||document.documentElement.lang||'').startsWith('es');
 const say=(en,sp)=>{try{g.CAD2D_CORE?.toast?.(es()?sp:en)}catch(e){}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function ready(){for(let i=0;i<150;i++){if(typeof g.loadDrawingFile==='function'&&g.CAD2D_CORE?.state&&document.getElementById('canvasWrap'))return true;await wait(100)}return false}
+async function ready(){for(let i=0;i<150;i++){if(typeof g.CAD2D_CORE?.openDrawing==='function'&&g.CAD2D_CORE?.state&&document.getElementById('canvasWrap'))return true;await wait(100)}return false}
 async function take(){
  if(!('caches' in g))return say('This browser cannot receive the plan. Save it and open it here.','Este navegador no puede recibir la planta. Guardala y abrila acá.');
  let c;try{c=await caches.open('blackline-paso')}catch(e){return say('The plan did not arrive. Send it again.','La planta no llegó. Mandala de nuevo.')}
@@ -24,7 +24,7 @@ async function take(){
  if(!await ready())return say('CAD2D3D did not finish loading. Reload and send the plan again.','CAD2D3D no terminó de cargar. Recargá y mandá la planta de nuevo.');
  try{
   say('Opening '+name+'…','Abriendo '+name+'…');
-  await g.loadDrawingFile(new File([b],name,{type:dwg?'application/acad':'application/dxf'}));
+  await g.CAD2D_CORE.openDrawing(new File([b],name,{type:dwg?'application/acad':'application/dxf'}));
   await c.delete(KEY).catch(()=>{});
  }catch(e){console.warn('PASO',e);say('The plan could not be opened. Save it as DXF and open it here.','No se pudo abrir la planta. Guardala en DXF y abrila acá.')}
 }
