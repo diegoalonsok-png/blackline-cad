@@ -1,5 +1,5 @@
 /* Blackline Hatches · abre la imagen en este equipo y la pasa a sombreado. Lo usan la página de Hatches y Mind. */
-import {sombreado} from './de-imagen.mjs?v=1';
+import {sombreado} from './de-imagen.mjs?v=2';
 /** Archivo de imagen → {rgba,w,h} de hasta 1400 px, sobre blanco. */
 export async function pixeles(file,max=1400){const b=await createImageBitmap(file),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*k));c.height=Math.max(1,Math.round(b.height*k));const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(b,0,0,c.width,c.height);b.close?.();return {rgba:g.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height,canvas:c}}
 export {sombreado};

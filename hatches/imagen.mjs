@@ -1,5 +1,5 @@
 /* Blackline Hatches · el panel que pasa una imagen a sombreado (1 ene 2027). */
-import {pixeles,sombreado,informe} from './leer.mjs?v=1';import {armar,guardar} from './mios.mjs';
+import {pixeles,sombreado,informe} from './leer.mjs?v=2';import {armar,guardar} from './mios.mjs';
 const MM={mm:1,cm:10,m:1000,in:25.4,ft:304.8};
 export function panel({host,t,es,el,saved,insert,svg}){if(!host)return;
  const input=el('input',{type:'file',accept:'image/*',hidden:true}),drop=el('div',{className:'drop'}),box=el('div',{hidden:true}),L=[],say=(e,en,sp)=>{e.dataset.en=en;e.dataset.es=sp;e.textContent=t(en,sp);return e};
