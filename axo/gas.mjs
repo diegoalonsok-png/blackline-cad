@@ -6,7 +6,7 @@ import {kindOf,entryOf,dxfDocument} from './electrica.mjs?v=12';
 const R=Math.PI/180,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),add=(p,n,k)=>[p[0]+n[0]*k,p[1]+n[1]*k],r3=v=>+v.toFixed(3),KW=860;
 /** Capas: gas y ventilación. En Argentina el gas va en rojo y la ventilación en verde (NAG-200, 8.5); en EE. UU. y Europa, el gas en amarillo. */
 export const ORDER=['pipe','vent'];
-export const systemsOf=r=>({pipe:{en:'Gas piping',es:'Cañería de gas',rgb:r==='AR'?'#ff0000':'#ffc400',ink:r==='AR'?'#c40000':'#7a5c00',edge:r==='AR'?'#8e0000':'#5f4700',lay:r==='US'?'P-NGAS-PIPE':'GAS_CANERIA',aci:r==='AR'?1:2},vent:{en:'Vents and flues',es:'Ventilaciones y conductos',rgb:'#00a03c',ink:'#00702a',edge:'#00702a',lay:r==='US'?'P-NGAS-VENT':'GAS_VENTILACION',aci:3}});
+export const systemsOf=r=>({pipe:{en:'Gas piping',es:'Cañería de gas',rgb:'#ff0000',ink:'#c40000',edge:'#8e0000',lay:r==='US'?'P-NGAS-PIPE':'GAS_CANERIA',aci:1},vent:{en:'Vents and flues',es:'Ventilaciones y conductos',rgb:'#00a03c',ink:'#00702a',edge:'#00702a',lay:r==='US'?'P-NGAS-VENT':'GAS_VENTILACION',aci:3}});
 /** Medida comercial → diámetro interior en mm. */
 const BORE={AR:{13:16.6,19:22.2,25:27.9,32:36.6,38:42.5,51:53.8,63:69.6,76:81.6},EU:{15:13,18:16,22:20,28:26,35:33,42:40,54:51.6},US:{.5:15.8,.75:20.93,1:26.64,1.25:35.05,1.5:40.89,2:52.5,2.5:62.71,3:77.93}},INCH={13:'1/2',19:'3/4',25:'1',32:'1-1/4',38:'1-1/2',51:'2',63:'2-1/2',76:'3'},FR={.5:'1/2',.75:'3/4',1:'1',1.25:'1-1/4',1.5:'1-1/2',2:'2',2.5:'2-1/2',3:'3'};
 /** Diámetro exterior real, en mm: así se dibuja el caño. */
