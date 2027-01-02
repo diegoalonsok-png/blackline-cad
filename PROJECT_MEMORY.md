@@ -699,3 +699,7 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 
 ## Láminas de Axo: el idioma sigue al país (1 ene 2027)
 - Con la interfaz en inglés la lista mostraba «Argentina» sólo porque las unidades estaban en metros, y los títulos salían en inglés. Ahora lo que dice el país es lo que se dibuja: Argentina/IRAM en castellano, USA en inglés, Europa en el idioma de la interfaz. Sin elección previa, en husos de Latinoamérica arranca en Argentina.
+
+## Color del sol y de la sombra por viewport (2 ene 2027)
+- Cortes, fachadas y axonometrías: «Color del sol» (limón a ocaso, o cualquiera) funciona sobre TODOS los estilos, también el ambiente ilustrado; va como capa `data-sun` aparte (`capaSol`) y no toca el dibujo. «Color de sombra» (gris, durazno, amarillo…) en las técnicas a mano. Por viewport: `luz` y `velo` en `D.vp[id]`. Con botón derecho y en el panel del viewport.
+- El corte blanco con sombra gris no pinta el sol salvo que se elija un color.
