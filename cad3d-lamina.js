@@ -191,9 +191,19 @@ async function sheet(fixed){if(!allowed())return null;last=fixed;const PAPERS=fi
  const missing=tables.length+extras.length-placed.length;
  C.text(L('Lámina lista: ','Sheet ready: ')+r.layout+' · '+best.paper+' · '+(US()?U().scale(sc):'1:'+sc)+L('. Está en el dibujo 2D, en la solapa de abajo.','. It is in the 2D drawing, in the tab below.')+(missing?L(' No entraron '+missing+' piezas (corte, fachada o planilla): elegí una hoja más grande.',' '+missing+' items (section, elevation or schedule) did not fit: choose a larger sheet.'):L(' El capataz la revisó.',' Checked by the foreman.')));
  const host=global.BlacklineCAD3DHost;if(host&&!host.closed)host.focus();else if(global.BlacklineCAD3D?.enabled&&!new URLSearchParams(location.search).get('stay'))global.BlacklineCAD3D.close();return r}
+/** Juego de láminas con rótulo (2 ene 2027): el modelo del 3D, tal como está, pasa al sistema de láminas de Axo, el mismo de la suite:
+    plantas, cortes, vistas, planillas, carpinterías e instalaciones, con formato ISO, IRAM o ANSI, rótulo, letra y escalas de cada país.
+    Sin muros en el 3D pero con una planta en el 2D, viaja la planta. El archivo queda un momento en este navegador y Axo lo toma y lo borra. */
+const PASO='blackline-paso';
+function sheetSet(){const C=global.BlacklineCAD3DCore,V=C.records.filter(C.visible),T=global.BlacklineTransfer||global.opener?.BlacklineTransfer;
+ if(!V.some(r=>r.type==='wall')){if(T?.ready?.()){C.text(L('Juego de láminas: se abre Axo con la planta del 2D.','Sheet set: opening Axo with the 2D plan.'));return !!T.axo()}C.text(L('Todavía no hay muros en el modelo: dibujá o levantá la planta primero.','There are no walls in the model yet: draw or raise the plan first.'));return false}
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,9),w=global.open('/axo/?sheet=handoff&lang='+(EN()?'en':'es')+'#plan='+id,'_blank');
+ if(!w){C.text(L('El navegador bloqueó la pestaña nueva. Permitila y probá de nuevo.','The browser blocked the new tab. Allow it and try again.'));return false}
+ (async()=>{try{const c=await caches.open(PASO),name=L('modelo 3D','3D model')+'.3djson';await c.put('/axo/paso/'+id,new Response(JSON.stringify({format:'BLACKLINE-CAD3D-1',units:'m',records:V}),{headers:{'Content-Type':'application/json','x-name':encodeURIComponent(name)}}));setTimeout(()=>caches.open(PASO).then(q=>q.delete('/axo/paso/'+id)).catch(()=>{}),6e5);C.text(L('Juego de láminas: Axo arma plantas, cortes, vistas y planillas del modelo, con su rótulo.','Sheet set: Axo is building plans, sections, views and schedules of the model, with title block.'))}catch(e){console.warn('LAMINAS',e);try{w.close()}catch(_){}C.text(L('No se pudo enviar el modelo. Exportalo en .3DJSON y abrilo en Axo.','The model could not be sent. Export it as .3DJSON and open it in Axo.'))}})();
+ return true}
 /** Los niveles del modelo 3D, medidos, para preguntarle a Mind. */
 async function mind(){const C=global.BlacklineCAD3DCore,T=global.BlacklineTransfer||global.opener?.BlacklineTransfer,M=await import('/axo/rooms.mjs'),levels=[];for(const q of heights(C).filter(q=>q.l&&q.l.walls).slice(0,12)){const N=at(C,q.z+1.2),R=M.roomsOf(N.walls,N.things);levels.push({covered:R.covered||0,walls:N.walls.map(w=>({w:w.w,t:w.t,h:+w.rec.h||2.7,op:(w.rec.openings||[]).map(o=>({kind:o.kind,w:+o.w,h:+o.h}))})),rooms:R.map(r=>({name:r.name,area:r.area,spans:r.spans?.slice(0,1)}))})}
  if(!levels.length){C.text(L('Todavía no hay muros para medir en el modelo','There are no walls to measure in the model yet'));return false}return T?.study({name:L('Modelo del CAD 3D','3D CAD model'),levels})}
-global.BlacklineCAD3DSheet=Object.freeze({sheet,mind,foreman:bench,get last(){return last},heights:()=>heights(global.BlacklineCAD3DCore),dims,dimsOn,labels:on=>{hidden=on===false;ask=''},get labelsOn(){return !hidden}});
+global.BlacklineCAD3DSheet=Object.freeze({sheet,sheetSet,mind,foreman:bench,get last(){return last},heights:()=>heights(global.BlacklineCAD3DCore),dims,dimsOn,labels:on=>{hidden=on===false;ask=''},get labelsOn(){return !hidden}});
 requestAnimationFrame(overlay);
 })(typeof window==='undefined'?globalThis:window);
