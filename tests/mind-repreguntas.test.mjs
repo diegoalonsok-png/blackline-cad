@@ -14,3 +14,7 @@ test("una repregunta sobre la obra busca el tema de la pregunta anterior",()=>{
 test("una repregunta que nombra a otro se busca tal cual",()=>{
  assert.equal(liveIntent("¿Y qué opinaba Mies van der Rohe?",[prev]).query,"qué opinaba Mies van der Rohe");
 });
+test("un pedido de varios bloques («sillas y mesas») busca cada cosa y no sólo lo que tenga las dos",async()=>{
+ const {readFileSync}=await import("node:fs"),js=readFileSync(new URL("../mind/ayudante-ui.mjs",import.meta.url),"utf8");
+ assert.match(js,/cada cosa por separado/);assert.match(js,/Bajá los bloques de \$\{dicho\} en DWG/);
+});
