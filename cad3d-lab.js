@@ -14226,13 +14226,14 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
  const windowPartition=o=>{const n=Number(o.leaves)||1,id=String(o.styleId||'');if(n===2&&/^bl-carp3-(?:sash|fixed-awning)-/.test(id))return 'DOUBLE_PANEL_HORIZONTAL';return WIN_PART[n]||'NOTDEFINED'};
  const report={walls:0,openings:0,doors:0,windows:0,slabs:0,others:{}};
  /* walls */
+ const wallJoinList=[];
  for(const w of model.walls||[]){
   const a=(w.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),sx=w.x-c*w.w/2,sy=w.y-s*w.w/2,lvl=storey(w.level);
   const pl=place(lvl.pl,[sx,sy,(w.z||0)-lvl.elev],[c,s]);
   const axis=add('IFCSHAPEREPRESENTATION',axisCtx+",'Axis','Curve2D',("+add('IFCPOLYLINE','('+pt2([0,0])+','+pt2([w.w,0])+')')+'))');
   const body=extrude(rect(w.w/2,0,w.w,w.d),null,w.h);paint(body,w.color||[200,200,196]);
   const wall=add('IFCWALL',guid(w.guid)+',$,'+str(w.name||'Muro')+',$,'+str(w.style||'Muro')+','+pl+','+shape([axis,bodyRep([body],'SweptSolid')])+','+str(w.id)+',.STANDARD.');
-  contain(w.level,wall);report.walls++;
+  contain(w.level,wall);report.walls++;wallJoinList.push({a:[sx,sy],b:[sx+c*w.w,sy+s*w.w],t:w.d,k:String(lvl.pl)+'|'+(+(w.z||0)).toFixed(2),e:wall});
   const layers=(w.layers?.length?w.layers:[{material:w.material||'Muro',thickness:w.d}]).map(l=>add('IFCMATERIALLAYER',material(l.material)+','+num(l.thickness)+',$,'+str(l.material)+',$,$,$'));
   const set=add('IFCMATERIALLAYERSET','('+layers.join(',')+'),'+str((w.style||'Muro')+' '+Math.round(w.d*1000)+' mm')+',$');
   add('IFCRELASSOCIATESMATERIAL',guid()+',$,$,$,('+wall+'),'+add('IFCMATERIALLAYERSETUSAGE',set+',.AXIS2.,.POSITIVE.,'+num(-w.d/2)+',$'));
@@ -14274,6 +14275,8 @@ function cad3dEncodeIFCBim(model,randomBytes,meta){
   qto(wall,'Qto_WallBaseQuantities',{Length:w.w,Width:w.d,Height:w.h,GrossSideArea:w.w*w.h,NetSideArea:Math.max(0,w.w*w.h-openArea),GrossVolume:w.w*w.h*w.d,NetVolume:Math.max(0,(w.w*w.h-openArea)*w.d)});
   if(w.native)pset(wall,'Blackline_Native',w.native);
  }
+ /* Muros unidos en la esquina y en la T: el programa que recibe el IFC los limpia y los mueve juntos. */
+ for(const [i,j,ti,tj] of cad3dWallJoins(wallJoinList)){add('IFCRELCONNECTSPATHELEMENTS',guid()+',$,$,$,$,'+wallJoinList[i].e+','+wallJoinList[j].e+',(),(),.'+tj+'.,.'+ti+'.');report.wallJoins=(report.wallJoins||0)+1;}
  /* slabs, floors, roofs (flat: extruded profile with holes; pitched: tessellated) */
  for(const sl of model.slabs||[]){
   const lvl=storey(sl.level),a=(sl.rot||0)*Math.PI/180,roof=sl.kind==='roof';
@@ -14599,6 +14602,24 @@ function cad3dStraightRun(o){const L=Number(o.native?.ModeledLengthM),size=Numbe
  for(let i=0;i<V.length;i++){const d=V[i].map((x,k)=>x-a[k]-(H[i]-lo)*u[k]);if(Math.hypot(...d)>size*.75+.02)return null}
  return {size,ends:[a,a.map((v,k)=>v+u[k]*L)]}}
 function cad3dIfcReferenceOnly(r){return r?.type==='imported3d'&&r.ifcNativeProps?.NativeType==='mep-reference-2d'}
+/* Uniones de muros para el IFC: la misma función que axo/ifc-uniones.mjs (tests/ifc-uniones.test.mjs comprueba que den lo mismo). */
+function cad3dWallJoins(W){
+ /* Uniones de muros para el IFC (2 ene 2027): cada punta que toca otro muro es una unión, en su punta (ATSTART/ATEND) o a lo largo (ATPATH, la T).
+    W: [{a:[x,y],b:[x,y],t,k}] con eje de a a b, espesor t y nivel k. Devuelve [i,j,tipo de i,tipo de j] con i el muro que llega. */
+ const J=[],H=Math.hypot,tol=.06;
+ const frame=w=>{const dx=w.b[0]-w.a[0],dy=w.b[1]-w.a[1],L=H(dx,dy);return {L,ux:dx/(L||1),uy:dy/(L||1)}};
+ const F=W.map(frame);
+ /* ¿La punta p del muro A cae sobre el muro B? Da dónde de B, o nada. */
+ const onto=(p,A,B,f)=>{const qx=p[0]-B.a[0],qy=p[1]-B.a[1],u=qx*f.ux+qy*f.uy,v=Math.abs(-qx*f.uy+qy*f.ux),r=Math.max(A.t,B.t)/2+tol;if(v>B.t/2+tol||u<-r||u>f.L+r)return null;return u<=r?'ATSTART':u>=f.L-r?'ATEND':'ATPATH'};
+ for(let i=0;i<W.length;i++)for(let j=i+1;j<W.length;j++){const A=W[i],B=W[j],fa=F[i],fb=F[j];if(A.k!==B.k||!(fa.L>1e-6)||!(fb.L>1e-6))continue;
+  const par=Math.abs(fa.ux*fb.uy-fa.uy*fb.ux)<.05;
+  const ends=(X,Y,fy)=>{let best=null;for(const [p,n] of [[X.a,'ATSTART'],[X.b,'ATEND']]){const w=onto(p,X,Y,fy);if(w&&(!par||w!=='ATPATH')){const d=Math.min(H(p[0]-Y.a[0],p[1]-Y.a[1]),H(p[0]-Y.b[0],p[1]-Y.b[1]));if(!best||d<best.d)best={me:n,it:w,d}}}return best};
+  const ea=ends(A,B,fb),eb=ends(B,A,fa);if(!ea&&!eb)continue;
+  /* Paralelos sólo se unen punta con punta, uno a continuación del otro y en la misma línea. */
+  if(par){if(!ea||!eb)continue;const off=Math.abs(-(B.a[0]-A.a[0])*fa.uy+(B.a[1]-A.a[1])*fa.ux);if(off>tol)continue}
+  if(ea&&eb&&ea.it!=='ATPATH'&&eb.it!=='ATPATH')J.push([i,j,ea.me,eb.me]);else if(ea&&(!eb||ea.it!=='ATPATH'||eb.it==='ATPATH'))J.push([i,j,ea.me,ea.it]);else J.push([j,i,eb.me,eb.it])}
+ return J;
+}
 function exportIFC(){
  if(!cad3dBimAllowed())return;
  const visible=records.filter(visibleRecord),eligible=visible.filter(r=>!cad3dIfcReferenceOnly(r)),referenceCount=visible.length-eligible.length;
