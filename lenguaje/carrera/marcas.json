@@ -36,48 +36,48 @@
    "contraC": 1.02
   },
   {
+   "1": 9.36,
+   "2": 17.68,
+   "puesto": 5,
+   "n": "Trazo",
+   "carga": 11,
+   "bytes": 1241,
+   "contraC": 1.04
+  },
+  {
    "1": 9.17,
    "2": 19,
-   "puesto": 5,
+   "puesto": 6,
    "n": "Go",
    "contraC": 1.07
   },
   {
    "1": 9.35,
    "2": 19.8,
-   "puesto": 6,
+   "puesto": 7,
    "n": "Java",
    "contraC": 1.1
   },
   {
    "1": 9.39,
    "2": 24.36,
-   "puesto": 7,
+   "puesto": 8,
    "n": "JavaScript",
    "contraC": 1.22
   },
   {
    "1": 8.91,
    "2": 26.17,
-   "puesto": 8,
+   "puesto": 9,
    "n": "Ada",
    "contraC": 1.24
   },
   {
    "1": 10.1,
    "2": 28.43,
-   "puesto": 9,
+   "puesto": 10,
    "n": "Lisp",
    "contraC": 1.37
-  },
-  {
-   "1": 10.43,
-   "2": 30.4,
-   "puesto": 10,
-   "n": "Trazo",
-   "carga": 10.6,
-   "bytes": 813,
-   "contraC": 1.44
   },
   {
    "1": 10.06,
@@ -94,11 +94,11 @@
    "contraC": 1.93
   },
   {
-   "1": 11.36,
-   "2": 54.38,
+   "1": 11.56,
+   "2": 54.75,
    "puesto": 13,
    "n": "Pascal",
-   "contraC": 2.01
+   "contraC": 2.04
   },
   {
    "1": 21.7,
@@ -165,5 +165,5 @@
   }
  ],
  "sin_medir": [],
- "mejor": 1.26
+ "mejor": 1.04
 }

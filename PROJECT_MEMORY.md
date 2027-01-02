@@ -6,6 +6,7 @@ Fecha inicial: 2026-11-28. Registro de coordinación, no auditoría exhaustiva.
 - `nucleo.mjs`: texto → WebAssembly en memoria, tipos fijos, unidades físicas controladas, objetos con herencia, límites de lista, zonas de memoria. `vida.mjs`: diagnóstico, reparar, inventar, mejorar y el ciclo `vivir`. `trazo.mjs`: línea de órdenes. `GUIA.md`: referencia completa para IA.
 - Regla que no se cambia: toda copia se prueba aislada, sin red ni archivos; no se copia a otros equipos; una reparación nunca toca `prueba`, `siempre` ni `exige`.
 - `carrera/correr.mjs` mide contra otros 21 lenguajes y guarda `marcas.json`; rechaza una versión 25 % más lenta que su mejor marca. Haskell quedó afuera porque no se pudo medir sin que recordara el resultado.
+- Hecho el 2 ene a la noche: tipo `texto`, restos y divisiones por constante sin dividir; 5.º de 22, 1,04 veces C. Sigue, en orden: bytes, operaciones de bits, `entrada()`/`entregar()`; ejemplos compresor (contra gzip y xz) y base de datos; mensajes en inglés (`ingles.mjs`) y ejemplos en inglés; video para el portal con `scripts/portal-films/film.py` (es y en) y tarjeta en «Aprender»; quitar `noindex`.
 - Etapas: 1) núcleo (hecha); 2) textos como dato, módulos, enteros de 64 bits, errores en inglés; 3) memoria por dueño; 4) tensores, hilos y placa gráfica; 5) el lenguaje escrito en sí mismo; 6) salida nativa x86-64/ARM y primer arranque; 7) edición nueva del sistema.
 - Cobro: el lenguaje gratis; lo que se cobre va por el Stripe que ya usa la suite.
 
