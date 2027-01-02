@@ -598,10 +598,12 @@ async function askDirect(q,language,ticket,signal){
  if(ticket!==epoch)return null;box.replaceChildren();const src=(d?.sources||[]).filter(x=>/^https:\/\/(?:es|en)\.wikipedia\.org\//.test(x.url));if(!d?.parts?.length||src.length!==d.sources.length)return d;
  paintAnswer(box,el("h2",tr("Answer","Respuesta")),d.parts,src);firstAnswerMs??=performance.now()-asking.at;d.done=true;if(!src.length&&d.kind==="think"&&!d.sums?.length)d.ungrounded=true;talked=[...talked,{q:String(d.query||q).slice(0,300),a:d.parts.flat().map(x=>x.text).join(" ").slice(0,900)}].slice(-3);if(d.sums?.length){const c=el("p",d.sums.join("  ·  "));c.className="answer-sums";box.querySelector("p").after(c)}if(report)showCounts();return d;
 }
+// Las citas llevan el mismo número que el resultado en la lista de abajo cuando todas sus fuentes están en la lista.
+let shownUrls=[];
 function paintAnswer(box,h,parts,src){
- box.replaceChildren(h);const used=new Set();
- for(const line of parts){const p=el("p");for(const s of line){p.append(String(s.text)+" ");for(const n of s.ids){const x=src[n-1];if(!x)continue;used.add(n);const a=link(x.url,String(n));a.className="cite";a.title=x.title;p.append(a," ")}}box.append(p)}
- const list=el("div");list.className="overview-sources";for(const n of [...used].sort((a,b)=>a-b)){const x=src[n-1],a=link(x.url,"");a.append(el("small",n+" · "+new URL(x.url).hostname.replace(/^www\./,"")),el("b",x.title));list.append(a)}
+ box.replaceChildren(h);const used=new Set(),cited=[...new Set(parts.flat().flatMap(s=>s.ids))].filter(n=>src[n-1]),same=cited.length&&cited.every(n=>shownUrls.includes(src[n-1].url)),label=n=>same?shownUrls.indexOf(src[n-1].url)+1:n;
+ for(const line of parts){const p=el("p");for(const s of line){p.append(String(s.text)+" ");for(const n of s.ids){const x=src[n-1];if(!x)continue;used.add(n);const a=link(x.url,String(label(n)));a.className="cite";a.title=x.title;p.append(a," ")}}box.append(p)}
+ const list=el("div");list.className="overview-sources";for(const n of [...used].sort((a,b)=>label(a)-label(b))){const x=src[n-1],a=link(x.url,"");a.append(el("small",label(n)+" · "+new URL(x.url).hostname.replace(/^www\./,"")),el("b",x.title));list.append(a)}
  if(!used.size)return void box.append(el("small",tr("Answered by AI without consulting sources. Check anything important. You can keep asking.","Respondido por IA sin consultar fuentes. Verificá lo importante. Podés seguir preguntando.")));
  box.append(list,el("small",tr("Written by AI from these sources. It can be wrong: open them to check.","Escrito por IA a partir de estas fuentes. Puede equivocarse: abrilas para comprobar.")));
 }
@@ -677,6 +679,7 @@ function render(research){
    const h=el("h2",ordered.some(r=>!r.local)?tr("Sources and links","Fuentes y enlaces"):tr("More from Blackline","Más de Blackline"));
    cards.append(h);
  }
+ shownUrls=ordered.map(r=>r.url);
  for(const [i,r] of ordered.entries()){
   const card=el("article");card.className="result";
   const name=new URL(r.url).hostname.replace(/^www\./,"");
