@@ -342,3 +342,4 @@ body.with-search-cover:not(.has-results) .searchbox{border-radius:var(--cover-ra
 .cover-name{font-size:12px;font-weight:650;overflow-wrap:anywhere;line-height:1.2;min-height:2em}
 .cover-note,#coverLoad{font-size:13px;color:var(--muted);margin:4px 0 10px;line-height:1.4}
 .pal-image{flex-wrap:wrap}.pal-image #useSavedPicture{flex-basis:100%}
+#results .result p.snippet b{font-weight:620;color:var(--fg)}

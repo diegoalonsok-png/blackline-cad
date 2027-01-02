@@ -1,10 +1,10 @@
 import {publicFactEvidence} from '../../lib/mind-fact-evidence.mjs';
-import {findSites,inLanguage as ownLanguage} from "../../lib/web-search.mjs";
+import {findSites,inLanguage as ownLanguage,repair} from "../../lib/web-search.mjs";
 const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store, private","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex"};
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
 const cats=new Set(["general","images","news","science","documents"]);
 const ua="BlacklineSearch/1.0 (https://blackline-cad.org/search/)";
-function plain(s){return String(s||"").replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").trim()}
+function plain(s){return repair(String(s||"")).replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").trim()}
 function sanitize(r){try{const u=new URL(r.url);if(!["http:","https:"].includes(u.protocol)||u.username||u.password)return null;for(const k of [...u.searchParams.keys()])if(/^(utm_|fbclid$|gclid$|msclkid$|mc_cid$|mc_eid$|igshid$)/i.test(k))u.searchParams.delete(k);return {url:u.href,title:plain(r.title).slice(0,300),content:plain(r.content).slice(0,1200)}}catch{return null}}
 async function boundedJson(r,limit=2000000){if(!r.body)throw Error("no body");const reader=r.body.getReader();const decoder=new TextDecoder();let bytes=0,raw="";while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>limit){await reader.cancel();throw Error("too large")}raw+=decoder.decode(value,{stream:true})}return JSON.parse(raw+decoder.decode())}
 // Workers runtime: fetch() rejects redirect:"error" and, before newer compatibility dates, any `cache` option,
