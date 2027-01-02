@@ -1,0 +1,29 @@
+# Objetos, herencia y unidades
+objeto Forma {
+  nombre: entero
+  fn area() -> m2 { 0m2 }
+  fn doble() -> m2 { este.area() * 2 }
+}
+objeto Rect : Forma {
+  a: m
+  b: m = 2m
+  siempre a > 0m
+  fn area() -> m2 { a * b }
+}
+objeto Circ : Forma {
+  r: m
+  fn area() -> m2 { pi * r^2 }
+}
+fn suma(L: [Forma]) -> m2 {
+  mut s = 0m2
+  para i en 0..L.n { s += L[i].doble() }
+  s
+}
+prueba "herencia" {
+  sea L: [Forma] = [Rect(nombre: 1, a: 3m), Circ(2, 50cm)]
+  exige abs(suma(L) - (12m2 + pi * 0.5m2)) < 0.0001m2
+}
+fn principal() {
+  sea q = Rect(1, 3m)
+  escribir("area ", q.area(), " o ", q.area() en cm2)
+}

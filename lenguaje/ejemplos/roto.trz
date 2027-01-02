@@ -1,0 +1,15 @@
+# Este texto tiene errores a proposito: el lenguaje los encuentra y los corrige.
+const luz = 4m
+const carga = 2kN/m
+fn momento(q: N/m, l: m) -> J { q * l^2 / 8 }
+fn total(n: entero) -> J {
+  sea suma = 0J
+  para i en 0..n { suma += momnto(carga, luz) }
+  suma
+}
+fn margen() -> m { luz - 0.5 }
+prueba "momento" { exige momento(carga, luz) == 4000J }
+fn principal() {
+  escribir("Momento total ", total(3) en J)
+  escribir("Margen ", margen(
+}

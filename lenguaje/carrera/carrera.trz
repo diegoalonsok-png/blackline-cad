@@ -1,0 +1,20 @@
+# Dos tareas iguales en todos los lenguajes: real (fractal de 200 x 200) y entero (4 millones de pasos)
+fn reales() -> entero {
+  mut total = 0
+  para j en 0..200 { para i en 0..200 {
+    sea cx = real(i) / 100.0 - 1.5
+    sea cy = real(j) / 100.0 - 1.0
+    mut x = 0.0
+    mut y = 0.0
+    mut k = 0
+    mientras k < 200 && x * x + y * y <= 4.0 { sea t = x * x - y * y + cx; y = 2.0 * x * y + cy; x = t; k += 1 }
+    total += k
+  } }
+  total
+}
+fn enteros() -> entero {
+  mut x = 42
+  mut pares = 0
+  repetir 4000000 { x = (x * 171 + 11213) % 53125; si x % 2 == 0 { pares += 1 } }
+  pares
+}

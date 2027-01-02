@@ -1,0 +1,5 @@
+(declaim (optimize (speed 3)(safety 1)))
+(defun a()(let((s 0))(declare(fixnum s))(dotimes(j 200 s)(dotimes(i 200)(let((cx(-(/ (float i 1d0) 100d0)1.5d0))(cy(-(/ (float j 1d0) 100d0)1d0))(x 0d0)(y 0d0)(k 0))(declare(double-float cx cy x y)(fixnum k))(loop while(and(< k 200)(<= (+(* x x)(* y y))4d0))do(let((u(+(-(* x x)(* y y))cx)))(setf y(+(* 2d0 x y)cy) x u)(incf k)))(incf s k))))))
+(defun b()(let((x 42)(p 0))(declare(type(signed-byte 32) x p))(dotimes(i 4000000 p)(setf x(rem(+(* x 171)11213)53125))(when(= 0(rem x 2))(incf p)))))
+(defun principal()(let*((v(cdr sb-ext:*posix-argv*))(r 0))(dotimes(n(parse-integer(second v)))(setf r(if(string=(first v)"1")(a)(b))))(format t "~a~%" r)))
+(sb-ext:save-lisp-and-die "/tmp/b/car/lisp" :executable t :toplevel (lambda()(principal)(sb-ext:exit)) :save-runtime-options t)

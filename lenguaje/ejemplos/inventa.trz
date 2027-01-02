@@ -1,0 +1,24 @@
+# El lenguaje escribe las funciones que faltan a partir de ejemplos medidos.
+# Combina piezas de su propio codigo; las unidades descartan lo que no tiene sentido.
+inventar fn periodo(largo: m) -> s {
+  1m -> 2.00641s
+  2m -> 2.83749s
+  0.25m -> 1.0032s
+  4m -> 4.01282s
+}
+inventar fn flecha_apoyada(P: N, L: m, E: Pa, I: m4) -> m {
+  20kN, 6m, 210GPa, 8356cm4 -> 5.12891mm
+  10kN, 4m, 210GPa, 1943cm4 -> 3.26788mm
+  5kN, 3m, 11GPa, 7200cm4 -> 3.55114mm
+  8kN, 5m, 200GPa, 5790cm4 -> 1.79908mm
+}
+inventar fn frenado(v: m/s, roce: real) -> m {
+  20m/s, 0.7 -> 29.1349m
+  10m/s, 0.5 -> 10.1972m
+  30m/s, 0.8 -> 57.3592m
+  15m/s, 0.3 -> 38.2394m
+}
+fn principal() {
+  escribir("Un pendulo de 3 m tarda ", periodo(3m) en s)
+  escribir("A 25 m/s con piso mojado frena en ", frenado(25m/s, 0.4) en m)
+}

@@ -1,0 +1,69 @@
+# Una red neuronal desde cero: objetos, lista de pesos y descenso por gradiente. Aprende "o exclusivo".
+objeto Capa {
+  ent: entero
+  sal: entero
+  w: [real]
+  b: [real]
+  x: [real]
+  y: [real]
+  fn paso_adelante(v: [real]) {
+    para j en 0..ent { x[j] = v[j] }
+    para i en 0..sal {
+      mut s = b[i]
+      para j en 0..ent { s += w[i * ent + j] * x[j] }
+      y[i] = tanh(s)
+    }
+  }
+  # recibe el error de la salida, corrige sus pesos y deja el error de la entrada en atras
+  fn corregir(err: [real], atras: [real], ritmo: real) {
+    para j en 0..ent { atras[j] = 0.0 }
+    para i en 0..sal {
+      sea g = err[i] * (1.0 - y[i]^2)
+      para j en 0..ent {
+        atras[j] += g * w[i * ent + j]
+        w[i * ent + j] -= ritmo * g * x[j]
+      }
+      b[i] -= ritmo * g
+    }
+  }
+}
+fn capa(ent: entero, sal: entero) -> Capa {
+  sea w = [0.0; ent * sal]
+  para i en 0..w.n { w[i] = azar() * 2.0 - 1.0 }
+  Capa(ent, sal, w, [0.0; sal], [0.0; ent], [0.0; sal])
+}
+objeto Red {
+  a: Capa
+  b: Capa
+  e1: [real]
+  e2: [real]
+  fn pensar(p: real, q: real) -> real {
+    zona { }
+    e2[0] = p; e2[1] = q
+    a.paso_adelante(e2)
+    b.paso_adelante(a.y)
+    b.y[0]
+  }
+  fn aprender(p: real, q: real, meta: real, ritmo: real) -> real {
+    sea d = este.pensar(p, q) - meta
+    e2[0] = d
+    b.corregir(e2, e1, ritmo)
+    a.corregir(e1, e2, ritmo)
+    d^2
+  }
+}
+fn entrenar(vueltas: entero) -> Red {
+  sea r = Red(capa(2, 8), capa(8, 1), [0.0; 8], [0.0; 2])
+  repetir vueltas {
+    para p en 0..2 { para q en 0..2 { r.aprender(real(p), real(q), real((p + q) % 2), 0.1) } }
+  }
+  r
+}
+prueba "aprende la regla" {
+  sea r = entrenar(4000)
+  para p en 0..2 { para q en 0..2 { exige abs(r.pensar(real(p), real(q)) - real((p + q) % 2)) < 0.1 } }
+}
+fn principal() {
+  sea r = entrenar(20000)
+  para p en 0..2 { para q en 0..2 { escribir(p, " , ", q, "  ->  ", r.pensar(real(p), real(q))) } }
+}

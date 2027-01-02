@@ -1,0 +1,27 @@
+# Una maquina virtual de pila escrita en el lenguaje: lee codigos y los ejecuta.
+# 0 parar, 1 poner n, 2 sumar, 3 restar, 4 guardar n, 5 traer n, 6 saltar n si no es cero
+objeto Maquina {
+  codigo: [entero]
+  pila: [entero]
+  memoria: [entero]
+  fn correr() -> entero {
+    mut p = 0
+    mut t = 0
+    mientras codigo[p] != 0 {
+      sea c = codigo[p]
+      si c == 1 { pila[t] = codigo[p + 1]; t += 1; p += 2 }
+      sino si c == 2 { t -= 1; pila[t - 1] += pila[t]; p += 1 }
+      sino si c == 3 { t -= 1; pila[t - 1] -= pila[t]; p += 1 }
+      sino si c == 4 { t -= 1; memoria[codigo[p + 1]] = pila[t]; p += 2 }
+      sino si c == 5 { pila[t] = memoria[codigo[p + 1]]; t += 1; p += 2 }
+      sino { t -= 1; si pila[t] != 0 { p = codigo[p + 1] } sino { p += 2 } }
+    }
+    memoria[0]
+  }
+}
+# suma 1 + 2 + ... + n
+fn suma_hasta(n: entero) -> entero {
+  Maquina([1, 0, 4, 0, 1, n, 4, 1, 5, 0, 5, 1, 2, 4, 0, 5, 1, 1, 1, 3, 4, 1, 5, 1, 6, 8, 0], [0; 64], [0; 8]).correr()
+}
+prueba "suma de 1 a 100" { exige suma_hasta(100) == 5050 }
+fn principal() { escribir("1 + 2 + ... + 1000 = ", suma_hasta(1000)) }

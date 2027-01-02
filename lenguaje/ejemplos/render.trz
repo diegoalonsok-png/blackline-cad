@@ -1,0 +1,49 @@
+# Un trazador de rayos: tres esferas de yeso sobre un piso, con sol y sombra propia.
+objeto V { x: real; y: real; z: real
+  fn mas(o: V, k: real) -> V { V(x + o.x * k, y + o.y * k, z + o.z * k) }
+  fn por(o: V) -> real { x * o.x + y * o.y + z * o.z }
+  fn unidad() -> V { sea k = 1.0 / raiz(este.por(este)); V(x * k, y * k, z * k) }
+}
+objeto Bola { c: V; r: real
+  # distancia al golpe, o -1 si el rayo pasa de largo
+  fn golpe(o: V, d: V) -> real {
+    sea q = o.mas(c, -1.0)
+    sea b = q.por(d)
+    sea s = b * b - q.por(q) + r * r
+    si s < 0.0 { devolver -1.0 }
+    sea t = -b - raiz(s)
+    si t > 0.0001 { t } sino { -1.0 }
+  }
+}
+fn luz(E: [Bola], sol: V, o: V, d: V) -> real {
+  mut t = 1e9
+  mut cual = -1
+  para i en 0..E.n { sea g = E[i].golpe(o, d); si g > 0.0 && g < t { t = g; cual = i } }
+  si d.y < 0.0 && -o.y / d.y < t { t = -o.y / d.y; cual = E.n }
+  si cual < 0 { devolver 0.86 + 0.14 * d.y }
+  sea p = o.mas(d, t)
+  mut n = V(0.0, 1.0, 0.0)
+  si cual < E.n { n = p.mas(E[cual].c, -1.0).unidad() }
+  mut sombra = 1.0
+  para i en 0..E.n { si E[i].golpe(p.mas(n, 0.001), sol) > 0.0 { sombra = 0.0 } }
+  0.30 + 0.12 * n.y + 0.55 * max(0.0, n.por(sol)) * sombra
+}
+fn imagen(w: entero, h: entero) -> [real] {
+  sea E = [Bola(V(-1.3, 1.0, 5.0), 1.0), Bola(V(0.9, 0.7, 4.2), 0.7), Bola(V(0.1, 0.35, 3.1), 0.35)]
+  sea sol = V(-0.5, 0.8, -0.45).unidad()
+  sea ojo = V(0.0, 1.3, -1.2)
+  sea M = [0.0; w * h]
+  para j en 0..h { para i en 0..w {
+    zona { # todo lo que se crea para este punto se libera solo
+      mut s = 0.0
+      para k en 0..4 {
+        sea u = (real(i) + 0.25 + 0.5 * real(k % 2) - 0.5 * w) / h
+        sea v = (0.5 * h - real(j) - 0.25 - 0.5 * real(div(k, 2))) / h
+        s += luz(E, sol, ojo, V(u, v - 0.08, 1.35).unidad())
+      }
+      M[j * w + i] = s / 4.0
+    }
+  } }
+  M
+}
+fn principal() { pintar(imagen(640, 400), 640, 400) }
