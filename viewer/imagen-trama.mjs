@@ -1,6 +1,6 @@
 /* Blackline Viewer · la imagen es una trama (1 ene 2027): se guarda como sombreado en la computadora o en Blackline Hatches.
    Si la misma pieza llena toda la imagen, lo dice y abre esta opción; si no, queda a mano en el paso Guardar. */
-import {paso} from './imagen-pasos.mjs?v=3';
+import {paso} from './imagen-pasos.mjs?v=4';
 const $=id=>document.getElementById(id),es=()=>document.documentElement.lang==='es',L=(a,b)=>es()?a:b,A=()=>globalThis.BLACKLINE_IMAGE,box=$('image-hatch'),MM={m:1000,cm:10,mm:1,ft:304.8,in:25.4};
 let file=null,I=null,R=null,turno=0,H=null,nota='';const mods=async()=>H??={...await import('/hatches/leer.mjs?v=2'),...await import('/hatches/de-imagen.mjs?v=2'),...await import('/hatches/mios.mjs'),...await import('/hatches/files.mjs')};
 const nota_=t=>{$('hatch-note').textContent=nota=t},botones=on=>{for(const k of ['save','pat','dxf','svg'])$('hatch-'+k).disabled=!on};

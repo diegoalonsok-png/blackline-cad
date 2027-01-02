@@ -669,3 +669,4 @@ Modo opcional Presentación en el mismo panel Render; iluminación ambiental pro
 - Límite conocido: ladrillo muy gastado y canto rodado muy chico salen con trazos sueltos.
 - Conversor: si la imagen es una trama (`esTrama`: una misma pieza la llena entera), `tomarTrama()` en `viewer/imagen-worker.mjs` la calca como trama y no la lee como planta. `viewer/imagen-trama.mjs` abre «Guardar como sombreado (hatch)»: a Hatches, o PAT, DXF y SVG a la computadora. La opción está para cualquier imagen en el paso 4. Comprobado: 0 falsas tramas en 49 imágenes de plantas, fotos y capturas; 59 de 77 texturas detectadas solas.
 - Ejes muy juntos en láminas: `separar()` en `axo/despejar.mjs` corre los globos y quiebra la línea.
+- JPG además de PNG (sobre blanco, calidad 0,93): en la planta con estilo y en las láminas de Mind, en Styles (`#jpg`) y en el conversor (`#image-jpg`). «Pasala al estilo Sol intenso en jpg» también la baja sola.
