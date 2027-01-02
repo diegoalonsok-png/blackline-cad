@@ -1,0 +1,64 @@
+# Semantica de bolsillo: corrige palabras mal escritas y encuentra de que tema habla una frase.
+fn distancia(a: texto, b: texto) -> entero {
+  mut fila = [0; b.n + 1]
+  para j en 0..fila.n { fila[j] = j }
+  para i en 0..a.n {
+    mut antes = fila[0]
+    fila[0] = i + 1
+    para j en 0..b.n {
+      sea arriba = fila[j + 1]
+      mut mejor = antes
+      si a[i] != b[j] { mejor += 1 }
+      si arriba + 1 < mejor { mejor = arriba + 1 }
+      si fila[j] + 1 < mejor { mejor = fila[j] + 1 }
+      fila[j + 1] = mejor
+      antes = arriba
+    }
+  }
+  fila[b.n]
+}
+objeto Tema { nombre: texto; palabras: [texto] }
+objeto Lector {
+  temas: [Tema]
+  fn corregir(p: texto) -> texto {
+    mut mejor = p
+    mut d = 1 + div(p.n, 3)
+    para i en 0..temas.n { para j en 0..temas[i].palabras.n {
+      sea q = temas[i].palabras[j]
+      sea k = distancia(p, q)
+      si k < d { d = k; mejor = q }
+    } }
+    mejor
+  }
+  fn tema(frase: [texto]) -> texto {
+    mut gana = "sin tema"
+    mut puntos = 0
+    para i en 0..temas.n {
+      mut s = 0
+      para f en 0..frase.n { para j en 0..temas[i].palabras.n {
+        si este.corregir(frase[f]) == temas[i].palabras[j] { s += 1 }
+      } }
+      si s > puntos { puntos = s; gana = temas[i].nombre }
+    }
+    gana
+  }
+}
+fn lector() -> Lector {
+  Lector([
+    Tema("estructura", ["viga", "columna", "carga", "flecha", "apoyo", "hormigon"]),
+    Tema("instalaciones", ["cloaca", "pluvial", "agua", "gas", "medidor", "cable"]),
+    Tema("espacio", ["patio", "luz", "ventana", "escalera", "cocina", "dormitorio"])
+  ])
+}
+prueba "corrige y entiende" {
+  sea l = lector()
+  exige l.corregir("bentana") == "ventana"
+  exige l.corregir("hormigom") == "hormigon"
+  exige l.tema(["la", "vga", "y", "la", "colunna"]) == "estructura"
+}
+fn principal() {
+  sea l = lector()
+  sea frase = ["el", "patjo", "da", "lus", "a", "la", "cosina"]
+  para i en 0..frase.n { escribir(frase[i], " -> ", l.corregir(frase[i])) }
+  escribir("Habla de: " + l.tema(frase))
+}
