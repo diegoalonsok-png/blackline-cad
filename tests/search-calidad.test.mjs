@@ -34,7 +34,18 @@ test("con el tema resuelto, los artículos relacionados comparten su nombre en e
 });
 test("la página muestra extractos de buscador y acepta ?q= sin dejarlo en la dirección",()=>{
  const js=readFileSync(new URL("../search/search.js",import.meta.url),"utf8");
- assert.match(js,/function excerptOf\(text,q,max=300\)/);
+ assert.match(js,/function excerptOf\(text,q,max=300,title=""\)/);
  assert.match(js,/sp\.delete\("q"\)/);
  assert.match(js,/told\.ungrounded/);
+});
+test("segunda tanda: extractos limpios, fotos sólo con tema, búsquedas relacionadas y sin el anuncio de Quantum",()=>{
+ const js=readFileSync(new URL("../search/search.js",import.meta.url),"utf8"),html=readFileSync(new URL("../search/index.html",import.meta.url),"utf8");
+ assert.match(js,/añadir al carrito\|agregar al carrito/);
+ assert.match(js,/Una pregunta sin un tema claro no lleva fotos al costado/);
+ assert.match(js,/tr\("Works by ","Obras de "\)/);
+ assert.match(html,/id="premium"[^>]*hidden/);
+});
+test("dos resultados por sitio, salvo con site:",()=>{
+ const rows=[1,2,3,4].map(i=>({url:"https://tienda.example.com/ladrillo-hueco-"+i,title:"Ladrillo hueco "+i+" x18x33 espesor muro",content:"Ladrillo hueco para muro de espesor "+(8+i)+" cm, uso en tabiques y muros."}));
+ assert.equal(rankSources("ladrillo hueco espesor muro",[{rows,kind:"web",source:"t"}],"es").length,2);
 });

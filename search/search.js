@@ -394,6 +394,8 @@ function renderRelated(){
 let sideTerm="";
 async function besidePhotos(q,topic,ticket,signal){
  const name=topic?topic.title.replace(/\s*\([^)]*\)$/,""):(analysis?.subject||q).replace(/^(?:recetas?|c[oó]mo (?:se )?(?:hace|hacer|preparar|cocinar)|precios? de|fotos? de|im[aá]genes de|recipes? for|how to (?:make|cook)|best|mejores?|pictures of|photos of)\s+(?:(?:de|del|la|las|el|los|un|una|an?|the)\s+)*/i,"").replace(/\s+(?:recipes?|recetas?|precios?|price|(?:19|20)\d\d)$/i,"");if(!window.BlacklineImages?.beside||name.length>90)return;
+ // Una pregunta sin un tema claro no lleva fotos al costado: «muro de ladrillo» traía mapas y edificios al azar.
+ if(analysis?.question&&(!topic||!topic.entity&&!fold(analysis.subject||q).includes(fold(topic.title.replace(/\s*\([^)]*\)$/,"")))))return;
  try{const rows=await window.BlacklineImages.beside({title:topic?.title,lang:topic?.lang,terms:[name],lead:topic?.image},signal);
   if(ticket!==epoch)return;sideTerm=name;sidePhotos=rows.length>1||topic?rows:[];renderRelated()}catch{}
 }
@@ -500,14 +502,21 @@ function refinements(ordered){
    b.onclick=()=>{scope=type;updateScopes();submitText(q)};wrap.append(b);
  };
  if(intents.length&&fold(subject)!==fold(submitted))add(subject,subject);
- const building=credit||/\b(?:villa|museo|edificio|templo|puente|casa|palacio|iglesia|catedral|museum|temple|bridge|palace|cathedral|panteon|pantheon)\b/.test(fold(subject));
+ const featured=rows.find(r=>r.entity&&r.content),person=!!featured&&/\(\s*(?:c\.\s*)?\d{3,4}\s*[–−-]\s*(?:c\.\s*)?\d{3,4}\s*\)|\b(?:painter|architect|writer|polymath|sculptor|philosopher|composer|scientist|poet|novelist|engineer|pintor|pintora|arquitect[oa]|escritor|escritora|escultor|escultora|fil[oó]sofo|compositor|cient[ií]fic[oa]|poeta|novelista|ingenier[oa]|pol[ií]mata)\b/i.test(featured.description||"");
+ const building=!person&&(credit||/\b(?:villa|museo|edificio|templo|puente|casa|palacio|iglesia|catedral|museum|temple|bridge|palace|cathedral|panteon|pantheon)\b/.test(fold(subject)));
  if(building){
    if(!intents.includes("place"))add(tr("Location","Ubicación"),tr("Where is ","¿Dónde está ")+subject+"?");
    if(!intents.includes("date"))add(tr("When was it built?","¿Cuándo se construyó?"),tr("When was "+subject+" built?","¿Cuándo se construyó "+subject+"?"));
    add(tr("Floor plans","Plantas"),tr(subject+" floor plans","Planos de "+subject),"all");
+ }else if(person){
+   // Una persona: sus obras y, si es arquitecto, sus plantas; nunca «¿Qué es…?».
+   add(tr("Works","Obras"),tr("Works by ","Obras de ")+subject);
+   if(/\b(?:architect|arquitect[oa]|architecte|architetto|urbanist|urbanista|engineer|ingenier[oa])\b/.test(fold(featured.description+" "+featured.content.slice(0,300))))add(tr("Floor plans","Plantas"),tr(subject+" floor plans","Planos de "+subject),"all");
  }else if(!intents.includes("definition")&&!intents.includes("person")&&!analysis.compare){
    add(tr("Definition","Definición"),tr("What is ","¿Qué es ")+subject+"?");
  }
+ // Los artículos relacionados del mismo tema como búsquedas de un toque.
+ for(const r of ordered.filter(r=>r.source==="Wikipedia"&&!r.entity).slice(0,3)){const t=r.title.replace(/\s*\(([^)]*)\)$/," $1").trim();if(t&&fold(t)!==fold(subject))add(r.title.replace(/\s*\([^)]*\)$/,""),t)}
  add(tr("Images","Imágenes"),subject,"images");
  if(!report?.pending&&!report?.stopped)void offerSummary(ordered,epoch);
 }
@@ -609,14 +618,16 @@ function paintAnswer(box,h,parts,src){
 }
 // Extracto como en un buscador: unas dos líneas alrededor de lo buscado, cortadas en palabra entera, con lo buscado en negrita.
 const SMALLW=new Set("the and for with from that this what who how when where which are was were del las los una uno con por para que como sobre entre desde quien cual cuando donde esta este son fue les des une pour dans qui est".split(" "));
-function excerptOf(text,q,max=300){
- const t=String(text||"").replace(/\s+/g," ").trim(),f=fold(t),keys=[...new Set((fold(q).match(/[\p{L}\p{N}]{3,}/gu)||[]).filter(w=>!SMALLW.has(w)))];
+function excerptOf(text,q,max=300,title=""){
+ // Fuera el índice alfabético, los botones de tienda y los menús que algunos sitios dejan en su descripción.
+ const t=String(text||"").replace(/(?:\b\p{Lu}\s){6,}\p{Lu}?\b/gu," ").replace(/\b(?:añadir al carrito|agregar al carrito|add to cart|comprar ahora|buy now|ordenar por (?:precio|popularidad)[^.…]{0,40}|sort by (?:price|popularity)[^.…]{0,40}|leer más|read more|ver más|see more)\b/giu," ").replace(/\s+/g," ").replace(/^[\s…:.,;|·-]+/,"").trim(),f=fold(t),keys=[...new Set((fold(q).match(/[\p{L}\p{N}]{3,}/gu)||[]).filter(w=>!SMALLW.has(w)))];
  let a=0,b=t.length;
  if(t.length>max){
   const hits=keys.map(k=>f.indexOf(k)).filter(i=>i>=0),at=hits.length?Math.min(...hits):0;
   if(at>=max*.45){const dot=t.lastIndexOf(". ",at-1);a=dot>=0&&at-dot<max*.45?dot+2:Math.max(0,t.indexOf(" ",at-Math.round(max*.35))+1)}
   b=Math.min(t.length,a+max);if(b<t.length){const cut=t.lastIndexOf(" ",b);if(cut>a+max*.6)b=cut}
  }
+ if(!t||title&&(fold(t)===fold(title)||fold(title).includes(fold(t))))return null;
  const p=el("p");p.className="snippet";if(a>0)p.append("…");
  const part=t.slice(a,b),fp=f.length===t.length?f.slice(a,b):"";
  // Negrita sólo si el texto plegado conserva las posiciones (sin letras que cambien de largo al quitar acentos).
@@ -685,7 +696,7 @@ function render(research){
   const name=new URL(r.url).hostname.replace(/^www\./,"");
   const info=el("small","["+(i+1)+"] "+name+(r.kind==="academic"?tr(" · catalog"," · catálogo"):""));
   card.append(info,link(r.url,r.title||name));
-  if(r.content)card.append(r.local?el("p",T(r.content)):excerptOf(r.content,submitted));
+  if(r.content){const x=r.local?el("p",T(r.content)):excerptOf(r.content,submitted,300,r.title);if(x)card.append(x)}
   if($("learn").checked&&!r.local){const b=el("button",T("Fuente útil"));b.onclick=()=>learnResult(r,ordered,b);card.append(b)}
   cards.append(card);
  }
