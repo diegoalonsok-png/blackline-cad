@@ -61,3 +61,15 @@ test("un homónimo entre paréntesis no entra como tema relacionado ni como bús
  assert.match(src,/Un homónimo con aclaración entre paréntesis/);
  assert.match(js,/fold\(label\)!==fold\(subject\)&&fold\(label\)!==fold\(submitted\)/);
 });
+test("una publicación de red social, una página de categoría o un examen resuelto quedan detrás del artículo",()=>{
+ const body="Leonardo da Vinci fue un polímata florentino del Renacimiento italiano, pintor, anatomista, arquitecto e ingeniero.";
+ const rows=[
+  row("https://www.facebook.com/culturizando/posts/leonardo-da-vinci-1","Culturizando - Leonardo da Vinci fue un polímata...",body),
+  row("https://estudyando.example.com/category/historia","Temas educativos sobre Historia",body),
+  row("https://examenes.example.com/examen/historia-del-arte","Examen de Historia del Arte | Exámenes resueltos de selectividad",body),
+  row("https://museo.example.org/coleccion/leonardo-da-vinci","Leonardo da Vinci: vida y obra",body)];
+ const out=rankSources("Leonardo da Vinci",[{rows,kind:"web",source:"t"}],"es").map(r=>new URL(r.url).hostname);
+ assert.equal(out[0],"museo.example.org");
+ const social=rankSources("Leonardo da Vinci facebook",[{rows:rows.slice(0,1).concat(rows.slice(3)),kind:"web",source:"t"}],"es").map(r=>new URL(r.url).hostname);
+ assert.ok(social.includes("www.facebook.com"));
+});
